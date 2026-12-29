@@ -5930,7 +5930,7 @@
     },
     "rang": 90,
     "geste": "bas",
-    "prise": "poing",
+    "prise": "anse",
     "dessins": {
       "main": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-1.6,-.6L-3.4,7L-1.2,7.6L.2,.6ZM.4,-.6L3,6.6L1,7.6L-.8,.6Z\" fill=\"#7d5a38\" stroke=\"#1f1712\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/><path d=\"M-3.6,6C-5,10 -4.6,15 -2.6,18L2.4,18C4.4,15 4.6,10 3.2,6Q0,3.6 -3.6,6Z\" fill=\"#8a6440\" stroke=\"#1f1712\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><path d=\"M-3.6,6C-5,10 -4.6,15 -2.6,18L-1,18C-2.6,14 -2.6,9 -1.6,5Z\" fill=\"#5f4327\"/><path d=\"M1,8Q3,12 1.4,16.6Q-.4,13 1,8Z\" fill=\"#d9c8a8\"/><path d=\"M-2.2,17L-3.8,23.4L-2.4,23.8L-.6,18ZM1.6,17L3.4,22.6L4.6,22L3,16.4Z\" fill=\"#7d5a38\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linejoin=\"round\"/><path d=\"M-2.8,18.4C-3.6,22 -2.6,25 .2,25.8C2.8,25 3.6,22 2.6,18.4Q0,16.8 -2.8,18.4Z\" fill=\"#8a6440\" stroke=\"#1f1712\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><path d=\"M-1.8,24.4C-4.6,27 -5.4,31 -4.4,33.6C-2,32 -.6,28.4 -.2,25.4ZM1.4,24.6C2.6,28 4,31.6 6.4,33C7,29.6 5.4,26 2.8,23.6Z\" fill=\"#8a6440\" stroke=\"#1f1712\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/><circle cx=\"1.2\" cy=\"21.6\" r=\"0.6\" fill=\"#1f1712\" stroke=\"#1f1712\" stroke-width=\"0\"/></svg>"
     }
@@ -6090,7 +6090,7 @@
     },
     "rang": 90,
     "geste": "bas",
-    "prise": "poing",
+    "prise": "anse",
     "dessins": {
       "main": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><ellipse cx=\"0.6\" cy=\"1.0\" rx=\"2\" ry=\"2.4\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"1.8\"/><ellipse cx=\"0\" cy=\"4.6\" rx=\"1.5\" ry=\"2.4\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"1.8\"/><ellipse cx=\"-0.6\" cy=\"8.2\" rx=\"2\" ry=\"2.4\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"1.8\"/><ellipse cx=\"0\" cy=\"11.8\" rx=\"1.5\" ry=\"2.4\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"1.8\"/><ellipse cx=\"0.6\" cy=\"15.4\" rx=\"2\" ry=\"2.4\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"1.8\"/><ellipse cx=\"0\" cy=\"19.0\" rx=\"1.5\" ry=\"2.4\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"1.8\"/><ellipse cx=\"0.6\" cy=\"1.0\" rx=\"2\" ry=\"2.4\" fill=\"none\" stroke=\"#9aa2ae\" stroke-width=\".9\"/><ellipse cx=\"0\" cy=\"4.6\" rx=\"1.5\" ry=\"2.4\" fill=\"none\" stroke=\"#9aa2ae\" stroke-width=\".9\"/><ellipse cx=\"-0.6\" cy=\"8.2\" rx=\"2\" ry=\"2.4\" fill=\"none\" stroke=\"#9aa2ae\" stroke-width=\".9\"/><ellipse cx=\"0\" cy=\"11.8\" rx=\"1.5\" ry=\"2.4\" fill=\"none\" stroke=\"#9aa2ae\" stroke-width=\".9\"/><ellipse cx=\"0.6\" cy=\"15.4\" rx=\"2\" ry=\"2.4\" fill=\"none\" stroke=\"#9aa2ae\" stroke-width=\".9\"/><ellipse cx=\"0\" cy=\"19.0\" rx=\"1.5\" ry=\"2.4\" fill=\"none\" stroke=\"#9aa2ae\" stroke-width=\".9\"/><path d=\"M-2.6,20.6Q0,19 2.6,20.6L2,26Q0,27 -2,26Z\" fill=\"#5f6774\" stroke=\"#1f1712\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/></svg>"
     }
@@ -6228,11 +6228,13 @@
     "kind": "piece",
     "categorie": "accessoire",
     "emplacement": {
-      "id": "dos"
+      "id": "main_libre"
     },
-    "rang": 12,
+    "rang": 89,
+    "geste": "bas",
+    "prise": "anse",
     "dessins": {
-      "dos": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M15.4,-.4L14.4,-50\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M15.4,-.4L14.4,-50\" fill=\"none\" stroke=\"var(--bois, #4d3b27)\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M8,-52.4Q14.4,-49 21,-52.6\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M8,-52.4Q14.4,-49 21,-52.6\" fill=\"none\" stroke=\"var(--bois, #4d3b27)\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M10,-51.6Q14.4,-50.2 18.6,-51.6\" fill=\"none\" stroke=\"#e2d3ac\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12.6,-51.4H16.6L17.2,-46.6L15.8,-45L14.8,-47L13.2,-45.4Z\" fill=\"#b7a47c\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linejoin=\"round\"/><path d=\"M19.4,-52L21.4,-52.4L22.6,-45L21.2,-41.6L20,-45Z\" fill=\"var(--cuir, #857c52)\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linejoin=\"round\"/><path d=\"M9,-51.6L8,-44.6M8,-44.6L7,-41.6M8,-44.6L9.2,-41.8\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M13.2,-30L17,-28.6M13.4,-27.6L16.8,-26.2\" fill=\"none\" stroke=\"#b7a47c\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+      "main": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M2.6,30L1.2,-15.4\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"3.0999999999999996\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M2.6,30L1.2,-15.4\" fill=\"none\" stroke=\"var(--bois, #4d3b27)\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-3.6,.4L2.4,-.2\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"3.0999999999999996\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-3.6,.4L2.4,-.2\" fill=\"none\" stroke=\"var(--bois, #4d3b27)\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-5.6,-17Q.8,-14.2 7,-17.4\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"4.0\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-5.6,-17Q.8,-14.2 7,-17.4\" fill=\"none\" stroke=\"var(--bois, #4d3b27)\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-3.8,-17.6Q.8,-15.4 5,-17.8L5.4,-14.4L4,-12.6L2.6,-14L-1.4,-14L-2.8,-12.4L-4,-14.4Z\" fill=\"#b7a47c\" stroke=\"#1f1712\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/><path d=\"M-1.6,-16.2L-1.8,-13.8M1.6,-15.8L1.8,-13.8\" fill=\"none\" stroke=\"#857c52\" stroke-width=\".5\" stroke-linecap=\"round\"/><path d=\"M.8,29H4.4V31.4H.8Z\" fill=\"#33363d\" stroke=\"#1f1712\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/></svg>"
     }
   },
   {
