@@ -24,11 +24,11 @@ const humain = (portees: Element[], autres: Partial<Portee> = {}): Apparence => 
 });
 
 /** Le début du contour d'une main, ouverte ou fermée, et celui de ses griffes. */
-const MAIN = ['M-3,-1.9C', 'M-3.2,-1.4C'], GRIFFES = ['M4.4,-2.2Q', 'M-.8,-.2Q'];
+const MAIN = ['M-4.4,-1.8C', 'Q-2.6,-3.8 .4,-4.1L', 'M-1.4,-3.7C'], GRIFFES = ['M4.4,-2.2Q', 'M3.3,-3.6Q'];
 /** Chaque main de `svg`, dans l'ordre du dessin : où il commence, où il se tient, et s'il porte des griffes. */
 const poingsDe = (svg: string) => [...svg.matchAll(new RegExp(`<g transform="translate\\((-?[\\d.]+),(-?[\\d.]+)\\) rotate\\((-?[\\d.]+)\\) scale\\(-?[\\d.]+,-?[\\d.]+\\)">((?:<path [^>]*>)+)</g>`, 'g'))]
-  .filter((m) => MAIN.some((d) => m[4].includes(`d="${d}`)))
-  .map((m) => ({ index: m.index, x: +m[1], y: +m[2], pente: +m[3], griffu: GRIFFES.some((d) => m[4].includes(`d="${d}`)) }));
+  .filter((m) => MAIN.some((d) => m[4].includes(d)))
+  .map((m) => ({ index: m.index, x: +m[1], y: +m[2], pente: +m[3], griffu: GRIFFES.some((d) => m[4].includes(`d="${d}`)), ferme: !m[4].includes(MAIN[0]) }));
 /** Où `svg` pose l'arme de dessin `dessin`, de combien elle penche, et à quelle échelle. */
 const armePortee = (svg: string, dessin: string) => {
   const index = svg.indexOf(dessin);
@@ -505,8 +505,8 @@ describe('figurines depuis l’apparence de l’hôte', () => {
 describe('les traits et la pose d’un porteur', () => {
   const epee: Element = { cle: { champ: 'apparence', id: 'epee' }, label: 'Épée', point: 'main', mains: 1 };
   const dague: Element = { cle: { champ: 'apparence', id: 'dague' }, label: 'Dague', point: 'secondaire', mains: 1 };
-  const gens = (id: string, portees: Element[] = [], autres: { deFace?: boolean } = {}) =>
-    ({ ...humain([{ cle: { champ: 'tete', id: 'humain' }, label: 'Tête' }, ...portees], { palette: { cheveux: '#3a2a1a' } }), id: id as CombattantProjete['id'], ...autres });
+  const gens = (id: string, portees: Element[] = [], autres: { deFace?: boolean } = {}, espece = 'humain') =>
+    ({ ...humain([{ cle: { champ: 'tete', id: espece }, label: 'Tête' }, ...portees], { palette: { cheveux: '#3a2a1a' } }), id: id as CombattantProjete['id'], ...autres });
   const IDS = Array.from({ length: 24 }, (_, i) => `porteur-${i}`);
 
   it('un porteur garde ses traits d’un dessin à l’autre, et tous ne se ressemblent pas', () => {
@@ -559,6 +559,46 @@ describe('les traits et la pose d’un porteur', () => {
         expect(y + leve + 40 * echelle * Math.cos(r)).toBeCloseTo(0, 0);
       }
     });
+
+  it.each([['epee', 1], ['epee', 2], ['dague', 1], ['masse', 1], ['arc', 1], ['arbalete', 1], ['arbalete', 2], ['zweihander', 2], ['grande_hache', 2], ['hallebarde', 1], ['hallebarde', 2]] as const)('campé de face, chaque main serrée sur l’arme %s à %i main(s) la tient en travers de son avant-bras, son poignet du côté du coude, son pouce en haut', (id, mains) => {
+    for (const espece of ['humain', 'orc', 'skaven']) for (const porteur of IDS.slice(0, 12)) {
+      const svg = figurine(gens(porteur, [{ cle: { champ: 'apparence', id }, label: id, point: 'main', mains }], { deFace: true }, espece), 'heros');
+      const pivot = (piece: string) => (/data-pivot="(-?[\d.]+),(-?[\d.]+)"/.exec(svg.slice(svg.indexOf(`data-piece="${piece}"`)))!).slice(1).map(Number);
+      for (const cote of poingsDe(svg).filter(({ ferme }) => ferme).length === 2 ? ['gauche', 'droite'] : ['droite']) {
+        const [coude, main] = [pivot(`avant-bras-${cote}`), pivot(`main-${cote}`)];
+        const dessin = svg.slice(svg.indexOf(`data-piece="main-${cote}"`)), ou = `${espece} ${porteur}, main ${cote}`;
+        const [, pente, sx] = /rotate\((-?[\d.]+)\) scale\((-?[\d.]+),/.exec(dessin)!.map(Number);
+        const [, ax, ay, bx, by] = /<path d="M(-?[\d.]+),(-?[\d.]+)Q-2\.6,-3\.[48][^"]*?(-?[\d.]+),(-?[\d.]+)Z"/.exec(dessin)!.map(Number);
+        const r = (pente * Math.PI) / 180, [x, y] = [((ax + bx) / 2) * Math.sign(sx), (ay + by) / 2];
+        const [vx, vy, cx, cy] = [x * Math.cos(r) - y * Math.sin(r), x * Math.sin(r) + y * Math.cos(r), coude[0] - main[0], coude[1] - main[1]];
+        expect((vx * cx + vy * cy) / (Math.hypot(vx, vy) * Math.hypot(cx, cy)), ou).toBeGreaterThan(0.98);
+        /** L'angle entre l'avant-bras et ce que serre la main, du côté du pouce. */
+        const angle = (Math.acos((-cx * Math.sin(r) + cy * Math.cos(r)) / Math.hypot(cx, cy)) * 180) / Math.PI;
+        expect(angle, ou).toBeGreaterThan(44);
+        expect(angle, ou).toBeLessThan(122);
+      }
+    }
+  });
+
+  it('campé de face, une main vide a le pouce du côté du corps', () => {
+    for (const porteur of IDS) {
+      const svg = figurine(gens(porteur, [], { deFace: true }), 'heros');
+      for (const [cote, sens] of [['gauche', 1], ['droite', -1]] as const) {
+        const [, axe, , sy] = /rotate\((-?[\d.]+)\) scale\((-?[\d.]+),(-?[\d.]+)\)/.exec(svg.slice(svg.indexOf(`data-piece="main-${cote}"`)))!.map(Number);
+        const r = (axe * Math.PI) / 180;
+        /** Le pouce est au-dessus de la main dans son repère : où il va à l'écran, et combien il monte. */
+        const [x, y] = [Math.sign(sy) * Math.sin(r), -Math.sign(sy) * Math.cos(r)];
+        expect(x * sens - y, `${porteur}, main ${cote}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('un objet dans chaque main, la droite lâchant le sien pour une arme', () => {
+    const objet = (id: string): Element => ({ cle: { champ: 'piece', id }, label: id });
+    const trace = (id: string) => /<path d="([^"]+)"/.exec(gardeRobe.flatMap((l) => (l.kind === 'piece' && l.id === id && l.dessins?.main ? [l.dessins.main] : []))[0])![1];
+    const tient = (portees: Element[], face: boolean) => ['sebile-en-main', 'bequille'].map((id) => figurine(gens('mendiant', [objet('sebile-en-main'), objet('bequille'), ...portees], { deFace: face }), 'heros').includes(`d="${trace(id)}"`));
+    for (const face of [true, false]) expect([tient([], face), tient([epee], face)]).toEqual([[true, true], [true, false]]);
+  });
 
   it('campé de face, chaque pièce nomme celle qui la porte et le point où elle tourne ; un pion n’en a aucune', () => {
     const svg = figurine(gens('porteur', [epee], { deFace: true }), 'heros');

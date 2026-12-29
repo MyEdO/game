@@ -6212,7 +6212,6 @@
     },
     "appearance": {
       "species": "orc",
-      "tenue": "mendiant",
       "armurePortee": true
     },
     "grantGroups": [
@@ -6454,7 +6453,6 @@
     },
     "appearance": {
       "species": "gobelin",
-      "tenue": "mendiant",
       "armurePortee": true
     },
     "grantGroups": [
@@ -109337,7 +109335,7 @@
         }
       },
       "habit": {
-        "id": "habit-de-champion-norse"
+        "id": "armure-d-adella"
       }
     },
     "followsCharacterRules": true,
@@ -115327,8 +115325,7 @@
       "note": "EERC 126 l.7"
     },
     "appearance": {
-      "species": "zombie",
-      "tenue": "mendiant"
+      "species": "zombie"
     },
     "genre": {
       "id": "zombie"
