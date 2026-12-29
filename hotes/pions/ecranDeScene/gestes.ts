@@ -84,7 +84,7 @@ function brancherLesNoms(s: SceneMontee): void {
   });
 }
 
-/** Branche les gestes de la scène, dont les écoutes de la fenêtre finissent avec `vie`. */
+/** Branche les gestes de la scène, dont les écoutes de la fenêtre, la marche et le dessin en attente finissent avec `vie`. */
 export function brancherLaScene(s: SceneMontee, vie: AbortSignal): void {
   addEventListener('pointerdown', (ev) => { s.auDoigt = ev.pointerType === 'touch'; }, { capture: true, signal: vie });
   brancherLesNoms(s);
@@ -95,6 +95,7 @@ export function brancherLaScene(s: SceneMontee, vie: AbortSignal): void {
   }, { signal: vie });
   addEventListener('keydown', (e) => presserUneTouche(s, e), { signal: vie });
   reconnaitreLesGestes(s.champ, { glisser: (dx, dy) => glisserLaVue(s, dx, dy), zoomer: (pas) => zoomerLaVue(s, pas) });
+  vie.addEventListener('abort', () => { clearTimeout(s.nette); s.marche?.arreter(); }, { once: true });
   s.champ.addEventListener('click', (ev) => cliquerLeChamp(s, ev));
   s.champ.addEventListener('pointermove', (ev) => survolerLeChamp(s, ev));
 }
