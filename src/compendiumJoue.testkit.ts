@@ -53,6 +53,7 @@ import {
   idDuDiscriminant,
   jeuDuFormulaire,
   litteralFige,
+  parNoeud,
   pasDeVariante,
   pasDuNoeud,
   RANG,
@@ -211,10 +212,10 @@ function porteDesChamps(noeud: unknown, vus = new Set<unknown>()): boolean {
 /** Le champ de nœud `noeud` est-il un conteneur hors liste qui laisse des champs sous lui : objet ou record en chacune
  *  de ses formes (`ouverts`), dont la descente porte un champ du périmètre (`porteDesChamps`) ? Un conteneur sans champ
  *  sous lui est le seul chemin qui l'écrit : il reste au périmètre. */
-const conteneurHorsListe = (noeud: unknown): boolean => {
+const conteneurHorsListe = parNoeud((noeud: unknown): boolean => {
   const formes = ouverts([noeud]).filter((n) => !estTransparent(n));
   return formes.length > 0 && formes.every((n) => ['object', 'record'].includes(defDe(n)?.type ?? '')) && porteDesChamps(noeud);
-};
+});
 
 /** Le champ de nœud `noeud` est-il un CONTENEUR REQUIS hors liste (`conteneurHorsListe`) : présent dans toute donnée
  *  valide, ni absent ni nul (`admetLAbsence`) ? Sa présence n'est pas un choix d'auteur, pas plus que celle d'un
