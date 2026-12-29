@@ -26,18 +26,19 @@ import {
   REGLAGE_DU_TOUR,
 } from './contenu';
 import { COMPOSITION, type LIVRE } from './livre';
-import { prologue } from './prologue';
+import { GUIDE } from './guide';
 
 /** Ce que le projet déclare à l'ouverture de sa partie : les héros qu'engage son groupe, l'effectif de la plus grande bande
  *  (`effectifMax`, MyEdO/game#5215), sa campagne sur la carte de Mordheim, ses profils, son réglage du tour et son livre
  *  (MyEdO/game#5215), la succession d'un patron mort, son meilleur Homme
  *  de main en Commandement, valeur d'adaptation (MyEdO/game#5276), une réserve (MyEdO/game#5474), et la richesse de
- *  départ d'une bande, 50 CO au premier membre de chaque compagnie, valeur d'adaptation (MyEdO/game#7875), ses
+ *  départ d'une bande, 50 CO et les 5 du butin de la semaine 0 au premier membre de chaque compagnie, valeurs d'adaptation
+ *  (MyEdO/game#7875 ; MyEdO/game#5215), ses
  *  niveaux de difficulté (`NIVEAUX`), sous sa composition (`COMPOSITION`). */
 export const JEU: ContenuDUnJeu<typeof LIVRE> = {
   id: 'malepierre',
   tailleDuGroupe: 20, formatDuContenu: null, successionDuPatron: { skill: { id: 'commandement' } }, offreLesPretires: false,
-  richesseDeDepartDeCompagnie: { gold: 50, silver: 0, brass: 0 }, profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR, niveaux: NIVEAUX,
+  richesseDeDepartDeCompagnie: { gold: 55, silver: 0, brass: 0 }, profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR, niveaux: NIVEAUX,
   composition: COMPOSITION,
   campagnes: [malepierre], scenarios: [],
 };
@@ -56,7 +57,7 @@ export const ouvrir = (graine: number, coeur?: Coeur, richesse = JEU.richesseDeD
 const SEMAINE = ['convalescence', 'avancement-de-carriere-5e', 'entrainement-au-combat-5e', 'entrainement-au-combat'];
 
 /** La campagne du projet, sa carte et ses compagnies de départ, que sa page joue et observe. */
-export const partie = partieDeCampagne(malepierre, JEU, { ouverture: OUVERTURE, semaine: SEMAINE, prologue });
+export const partie = partieDeCampagne(malepierre, JEU, { ouverture: OUVERTURE, semaine: SEMAINE, guide: GUIDE });
 
 /** Le brouillon `d` levé dans la partie de `o` jusqu'à sa présentation, chaque tirage par la porte des jets
  *  (`Partie.leverLeBrouillon`). #6118 */

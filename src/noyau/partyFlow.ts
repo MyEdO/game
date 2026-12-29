@@ -1789,7 +1789,8 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
     return true;
   }
   const aBatir = 'fiche' in heros ? { fiche: heros.fiche, ...garanti(nee, heros.fiche.ref, 'naissance de la recrue') } : heros;
-  const bati = ensureBourse(herosDeLEngagement(aBatir, s.forgerUnId, s.catalogue), s.forgerUnId, s.catalogue);
+  const neuf = ensureBourse(herosDeLEngagement(aBatir, s.forgerUnId, s.catalogue), s.forgerUnId, s.catalogue);
+  const bati = options.aServi ? { ...neuf, gages: { payeeJusqua: semaineCourante(s) - 1 } } : neuf;
   const { heros: recrute, succession } = reprendreLeHeros(s.succession, bati);
   const ownership = { ...s.net.ownership, [recrute.id]: seat };
   if (entree.ou === 'groupe') {
@@ -1948,8 +1949,9 @@ function ouvrirLesMutationsDeNaissance(get: Get, set: Set, heroId: string): void
 
 /** Ce qu'un recrutement engage : à gages, sa première semaine payée d'avance par sa compagnie ; `promis` : les gages de la
  *  semaine que son affiche annonce, en sous de cuivre ; `dejaPaye` : l'effectif de départ d'une compagnie du monde, dont
- *  l'avance n'est pas due. MyEdO/game#5222 ; MyEdO/game#5602 ; MyEdO/game#7875 */
-export interface OptionsDeRecrutement { aGages?: true; promis?: number; dejaPaye?: true }
+ *  l'avance n'est pas due ; `aServi` : un homme prêté qui a déjà combattu, sous contrat jusqu'à la semaine d'avant, sans prime à
+ *  payer (`rappelerLesPretes`). MyEdO/game#5222 ; MyEdO/game#5602 ; MyEdO/game#7875 ; MyEdO/game#5215 */
+export interface OptionsDeRecrutement { aGages?: true; promis?: number; dejaPaye?: true; aServi?: true }
 
 /** Les options d'un membre engagé dans la compagnie `compagnie` : à gages quand elle a déjà son chef. PUR. CRB 101 l.17 ; MyEdO/game#7875 */
 export const optionsDuMembre = (s: Parameters<typeof effectifDeLaCompagnie>[0], compagnie: IdDeCompagnie): OptionsDeRecrutement =>

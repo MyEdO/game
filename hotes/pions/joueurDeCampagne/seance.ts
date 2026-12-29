@@ -5,6 +5,7 @@ import type { Visite } from '../immersion';
 import type { SorteDePartie } from '../../../src/hote/coop/protocol';
 import { type CoupJoue, type PartieDeLHote, journalRelu } from '../../../src/hote/jouerLeJeu';
 import { type AffaireOuverte, type LancementDePartie, ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
+import type { IssueDeLaSemaineZero } from '../../../src/hote/guide';
 import type { IssueDeRencontre, RencontreClose } from '../../../src/hote/rencontre';
 import type { SemaineAPreparer } from '../../../src/hote/semaine';
 import { type JeuQuiRelitSesSauvegardes, avisDesRetraits } from '../../../src/hote/sauvegardes';
@@ -100,6 +101,17 @@ export interface Campagne {
   motDuRetour: string;
 }
 
+/** Ce que la séance tient d'une partie neuve dont le jeu a un guide (`Guide`), de la faction choisie à la bande qui se fonde : la vraie campagne, d'où elle s'ouvre, sa faction, sa
+ *  graine et son cœur ; la semaine 0 en cours (`restes` : la troupe prêtée telle qu'elle en est, `finir` : ce qui l'arrête), comment elle a fini et qui en revient. MyEdO/game#5215 */
+export interface SemaineZero extends Pick<Campagne, 'campagne' | 'roster' | 'fond'> {
+  faction: string;
+  graine: number;
+  coeur: ReturnType<PartieDuJoueur['coeur']>;
+  enCours: { restes: ReturnType<PartieDuJoueur['preter']>; finir: () => void } | null;
+  issue: IssueDeLaSemaineZero | null;
+  pretes: ReturnType<ReturnType<PartieDuJoueur['preter']>> | undefined;
+}
+
 /** Ce que la séance tient de sa partie et de ce que le joueur y regarde. */
 export interface EtatDeSeance {
   depart: LancementDePartie['depart'];
@@ -107,6 +119,9 @@ export interface EtatDeSeance {
   retour: Retour;
   sortie: Sortie;
   tableEnLigne?: TableDeLaSession;
+  semaineZero: SemaineZero | null;
+  /** Le niveau (`Guide.niveaux`) que le joueur tient à l'écran qui les offre ; `null` : il n'est pas ouvert. */
+  niveauTenu: string | null;
   joueur: PartieDuJoueur;
   o: PartieDuJoueur['o'];
   /** La visite du site où le groupe est arrivé avec son employeur, jouée dans sa partie dérivée. */
@@ -229,7 +244,7 @@ export function etatDeDepart(jeu: Campagne, lancement: LancementDePartie, retour
   const etat = o.partie.etat();
   const bilanDu = !!reprise && tableEnLigne?.sorte === 'semaine' && etat.tourDeCampagne!.numero > 1;
   return {
-    depart, reprise, retour, sortie, tableEnLigne, joueur, o, visite: null, bandeDeLaSemaine: new Map(), chemin: [], aborde: null, parole: null, sujet: null,
+    depart, reprise, retour, sortie, tableEnLigne, semaineZero: null, niveauTenu: null, joueur, o, visite: null, bandeDeLaSemaine: new Map(), chemin: [], aborde: null, parole: null, sujet: null,
     ouvert: null, domaine: null, membre: null, troupe: null, renvoyer: false, onglet: 'combat', deroule: '', regard: REGARD_NEUF,
     enPlace: reprise && etat.scene ? joueur.lieu() : undefined, origine: null, origineDite: false, pret: null, enComposition: null,
     semaine: null, semainePassee: null, bilanDu, vecue: semaineAuJournal(etat, bilanDu), tourVecu: null, momentsLus: 0, auQuartierPris: false, depuis: 0, voyageDepuis: 0, routeDepuis: null,
@@ -245,6 +260,8 @@ export const table = (seance: Pick<EtatDeSeance, 'visite' | 'o'>) => seance.visi
 export const etat = (seance: Pick<EtatDeSeance, 'visite' | 'o'>) => table(seance).partie.etat();
 /** La bande telle que sa semaine l'a prise : ses pages montrent encore qui la quitte ou meurt pendant qu'elle se joue. */
 export const retenirLaBande = (seance: Seance) => { seance.bandeDeLaSemaine = new Map(etat(seance).party.map((h) => [h.id, h])); };
+/** Le niveau où se joue la partie, celui que le guide conseille d'abord si elle n'en a pas. */
+export const niveauDe = (seance: Seance): string => etat(seance).niveau ?? seance.campagne.guide!.conseiller(null).niveau;
 // La campagne a des origines à choisir au départ. MyEdO/game#7827
 export const enHistoire = (seance: Seance) => !!etat(seance).campaignNarratif?.origines.length;
 // La partie se joue en scène : le lieu en plein écran, d'où s'ouvrent la carte, le carnet et la compagnie, un seul à

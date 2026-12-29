@@ -36,6 +36,9 @@ import {
   type Combatant,
   type FxDuLieu,
   type HerosEngage,
+  type HommePrete,
+  type Livre,
+  type RecrueDuProfil,
   type Jeu as Partie,
   type SaveGame,
   type MeteoDuLieu,
@@ -209,10 +212,10 @@ const VERBES_DE_L_EFFECTIF: ReadonlySet<string> = new Set([NOM_DE_VERBE.renvoyer
 /** Le lancement d'une partie joueur : le lieu d'où elle part (`depart`, absent : celui de la compagnie de sa faction), le niveau de
  *  difficulté où elle s'ouvre (`niveau`, absent : celui de la sauvegarde, sinon le jeu tel quel), et la
  *  sauvegarde qu'elle reprend, ou la graine, le cœur de règles et les factions à des joueurs d'une partie neuve, la sienne
- *  en tête. */
+ *  en tête, et les hommes que sa semaine 0 lui a prêtés, qui se présentent parmi ses premières recrues. */
 export type LancementDePartie = { depart?: string; niveau?: string } & (
   | { reprise: ReturnType<PartieDeCampagne['sauver']> }
-  | { reprise?: undefined; graine: number; coeur?: Coeur; factions?: readonly string[] }
+  | { reprise?: undefined; graine: number; coeur?: Coeur; factions?: readonly string[]; pretes?: readonly HommePrete[] }
 );
 
 /** La partie joueur de `campagne` au `lancement`, ses héros gardés au roster `roster` de son jeu, s'il en garde, les batailles que
@@ -371,8 +374,21 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
       if (aUnPatron() && venu) poser(jouerLeJeu(o, { type: NOM_DE_VERBE.engagerLeHeros, args: [jeu.args[0]] }, panneau));
       if (recrues && !partieEnCours(etat()) && !refusDePrendreLOffre(etat(), recrues.etablissement, recrues.offre)) {
         poser(jouerLeJeu(o, { type: NOM_DE_VERBE.prendreLOffre, args: [recrues.etablissement, recrues.offre] }, panneau));
+        if (!lancement.reprise && lancement.pretes) poser(jouerLeResultat(o, o.partie.rappelerLesPretes(lancement.pretes), panneau));
       }
       return parti ? redigerLEntree(parti) : null;
+    },
+    /** Lève dans le groupe la troupe `troupe` qu'on lui prête, ses dés joués d'office ; rend ce qu'il en reste quand on le lui demande : chacun, son
+     *  engagement tant qu'il vit. MyEdO/game#5215 */
+    preter(troupe: readonly RecrueDuProfil<Livre>[]): () => HommePrete[] {
+      const { faction } = garanti(compagnieParId(etat(), etat().compagnieDuGroupe), 'groupe', 'compagnie du groupe');
+      const leves = troupe.map((recrue, i) => {
+        const engagement = garanti(o.partie.leverUneRecrue(() => engagementDeLaRecrue(o.partie, etat(), recrue, hashSeed(`prete/${etat().suiteDesBrouillons.graine}/${i}`), faction)), `${i}`, 'homme prêté');
+        jouerLeJeu(o, { type: NOM_DE_VERBE.recruterLeHeros, args: [engagement] }, null);
+        jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, () => null);
+        return { recrue, engagement, id: etat().party.slice(-1)[0].id };
+      });
+      return () => leves.map(({ recrue, engagement, id }) => ({ recrue, engagement: etat().party.some((h) => h.id === id && !h.dead) ? engagement : null }));
     },
     sauvegardable: () => sauvegardable(etat()),
     entrer,

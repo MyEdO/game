@@ -11,12 +11,16 @@ import {
   enHistoire,
   etat,
   fermer,
+  niveauDe,
   refusDeRepartir,
   refusDuGeste,
   seJoueEnScene,
   table,
 } from './seance';
 import { type PageDuDomaine, vueDeGestion } from '../partieDeGestion';
+import { garanti } from '../../../src/lib/garanti';
+import { apparenceDuGuide } from '../../../src/hote/guide';
+import { portraitDePnj } from '../page';
 import { groupeALaTable } from '../../../src/hote/joueurDeCampagne';
 import { finDeCampagneEnScene, recitDeLaFenetre, recitEnScene } from '../../../src/hote/recit';
 import { HALTE_SLOT, lireLaSauvegarde, refusDeGarder } from '../../../src/hote/sauvegardes';
@@ -76,10 +80,28 @@ const ICONES_DES_OFFRES: Readonly<Record<string, string>> = { [SITE_DU_LIEU]: 's
 const PAGES_DU_DOMAINE = ['tenir', 'gouverner', 'garder'] as const satisfies readonly PageDuDomaine[];
 /** Une ligne du journal que la scène du groupe dit : ni la date d'un jour, ni ce que son récit tait. */
 const deScene = (l: Ligne): boolean => !l.horsRecit && !l.id.startsWith('journal/jour/');
+/** Le choix du niveau `choisi`, la semaine 0 finie ou passée, ce que le guide en conseille, ou en cours de partie. */
+const rendreLeNiveau = (seance: Seance, s: ReturnType<typeof etat>, choisi: string) => {
+  const neuve = seance.semaineZero, guide = (neuve ?? seance).campagne.guide!;
+  seance.barre.replaceChildren();
+  seance.route.hidden = true;
+  seance.section.classList.add('en-scene');
+  seance.afficher({ type: 'repos', refus: null });
+  seance.grandeScene.montrerLeDepart(s, { niveau: {
+    titre: t('ecran.niveau.titre'), sousTitre: t('ecran.niveau.sousTitre'), niveaux: neuve ? guide.niveaux : guide.niveaux.map((n) => ({ ...n, change: n.change.filter((c) => !c.auDepart) })), choisi, refus: seance.refus,
+    parole: neuve && { nom: guide.qui.label, portrait: portraitDePnj(apparenceDuGuide(guide)), texte: guide.conseiller(neuve.issue).dit },
+    geste: { nom: t(neuve ? 'ecran.niveau.commencer' : 'ecran.niveau.reprendre'), touche: 'Entrée', attrs: 'data-geste="jouer-au-niveau"' },
+    outils: neuve ? [
+      { nom: t(neuve.issue ? 'ecran.niveau.rejouer' : 'ecran.niveau.semaineZero'), touche: 'S', attrs: 'data-geste="semaine-zero"' },
+      { nom: t('ecran.groupe.factions.changer'), touche: 'Échap', attrs: 'data-geste="factions"' },
+    ] : [{ nom: seance.motDuRetour, touche: 'Échap', attrs: 'data-geste="niveau"' }],
+  } }, seance.joueur.sceneDuDepart());
+};
 export const rendre = (seance: Seance) => {
   seance.section.setAttribute('aria-busy', String(seance.calculDu));
   const s = etat(seance);
   musique.jouer(musiqueDeLaTable(table(seance)));
+  if (seance.niveauTenu) return rendreLeNiveau(seance, s, seance.niveauTenu);
   const { lieu, disposition, monde, commerce, domaine, duJet, zones: vue } = vueDeGestion(table(seance), seance.panneau, (_, jeu) => refusDuGeste(seance, jeu));
   const { ici, employeur } = groupeALaTable(table(seance));
   const lieuActuel = seance.joueur.lieu();
@@ -431,9 +453,10 @@ const enPause = (seance: Seance, s: ReturnType<typeof etat>, sous: string): Part
   const refus = refusDeGarder(s), aJour = !seance.visite && refus === null;
   return {
     sous, reglesDuJeu: seance.projet.composition.regles, catalogue: s.catalogue, bourse: { argent, precision: `${enLettres(membres.length, true)} membre${membres.length > 1 ? 's' : ''}, ${enLettres(prets)} prêt${prets > 1 ? 's' : ''}` },
-    garde: seance.tableEnLigne ? null : gardeDeLaPartie(seance.garde, seance.projet, {
+    niveau: seance.campagne.guide && !seance.tableEnLigne ? { nom: t('ecran.niveau.entree'), touche: 'N', attrs: 'data-geste="niveau"', precision: garanti(seance.campagne.guide.niveaux.find((n) => n.id === niveauDe(seance)), 'niveau', 'niveau de la partie').nom, fermee: refus } : null,
+    garde: seance.tableEnLigne || seance.semaineZero ? null : gardeDeLaPartie(seance.garde, seance.projet, {
       aJour, auJourLeJour: auJourLeJour(seance) || !aLaSemaine(seance), refus: seance.visite ? 'Finissez votre visite d’abord.' : refus, sauver: () => seance.campagne.sauver(seance.o, new Date().toISOString()), reprendre: (autre) => { fermer(seance); seance.retour(autre); },
     }),
-    sortie: { nom: seance.sortie.auMenu, touche: 'T', attrs: joue({ quitter: true }), precision: seance.tableEnLigne ? null : aJour ? 'La partie est déjà gardée' : 'Elle reprendra à sa dernière sauvegarde' },
+    sortie: { nom: seance.sortie.auMenu, touche: 'T', attrs: joue({ quitter: true }), precision: seance.tableEnLigne ? null : seance.semaineZero ? 'La semaine 0 ne se garde pas' : aJour ? 'La partie est déjà gardée' : 'Elle reprendra à sa dernière sauvegarde' },
   };
 };

@@ -35,7 +35,7 @@ function pause(page: PageDeLaPause, { ecrits = [], aJour = true, refus = null }:
   document.body.addEventListener('click', aLaPage);
   const garde = gardeDeLaPartie(stockage, JEU, { refus, aJour, auJourLeJour: false, sauver: () => sauver('2026-12-27T01:00:00.000Z'), reprendre });
   ouverte = ouvrirLaPauseDeScene(place, page, {
-    menu: () => ({ partie: { sous: 'Le camp', bourse: null, garde, reglesDuJeu: {}, catalogue: partie.etat().catalogue, sortie: { nom: 'Partir', touche: 'T', attrs: 'data-jeu=\'{"quitter":true}\'', precision: null } }, raccourcis: [], reglages: () => reglagesEnScene(stockage, reglesDuStockage(stockage), null, {}) }),
+    menu: () => ({ partie: { sous: 'Le camp', niveau: null, bourse: null, garde, reglesDuJeu: {}, catalogue: partie.etat().catalogue, sortie: { nom: 'Partir', touche: 'T', attrs: 'data-jeu=\'{"quitter":true}\'', precision: null } }, raccourcis: [], reglages: () => reglagesEnScene(stockage, reglesDuStockage(stockage), null, {}) }),
     dessins, fermer, regler: (r) => { jouerUnReglage(stockage, reglesDuStockage(stockage), r, null); },
   });
   const presser = (motif: string) => place.querySelector<HTMLElement>(motif)!.click();

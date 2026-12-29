@@ -237,6 +237,16 @@ async function entrer(page, clic, par) {
   await page.locator('[data-piece="entrees"]').waitFor({ state: 'hidden' })
 }
 
+/** Fonde la bande de la faction `faction` : sa semaine 0 passée si elle est `due`, au niveau conseillé, les bulles du guide tues. MyEdO/game#5215 */
+async function fonderLaBande(page, clic, faction, due) {
+  await clic(`${JOUEUR} [data-id="faction/${faction}"]`)
+  await clic(`${JOUEUR} .fonder [data-id="choisir/${faction}"]`)
+  if (due) await clic('.gs-guide [data-guide="passer"]')
+  await toutTient(page, 'le choix du niveau')
+  await clic(`${JOUEUR} [data-geste="jouer-au-niveau"]`)
+  await clic('.gs-guide [data-guide="passer"]')
+}
+
 async function campagne(page, clic) {
   await reglerLaCadence(clic, 'auto')
   await entrer(page, clic, 'jouer')
@@ -249,9 +259,11 @@ async function campagne(page, clic) {
   }
   await clic(`${JOUEUR} [data-id="faction/bande-de-mordheim"]`)
   await clic(`${JOUEUR} .fonder [data-id="choisir/bande-de-mordheim"]`)
+  await toutTient(page, 'la carte de la semaine 0')
+  await clic('.gs-guide [data-guide="passer"]')
+  await page.locator(`${JOUEUR} [data-geste="jouer-au-niveau"]`).waitFor()
   await page.keyboard.press('Escape')
-  await clic(`${JOUEUR} [data-id="faction/${FACTION}"]`)
-  await clic(`${JOUEUR} .fonder [data-id="choisir/${FACTION}"]`)
+  await fonderLaBande(page, clic, FACTION, false)
   assert.equal(await page.locator(LANCER).count(), 0, 'sans chef, la cité ne s’offre pas')
   await toutTient(page, 'les chefs')
   await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)
@@ -284,8 +296,7 @@ const chevauchements = (page) => page.evaluate(() => {
  *  couvrent. MyEdO/game#7875 */
 async function frise(page, clic) {
   await entrer(page, clic, 'jouer')
-  await clic(`${JOUEUR} [data-id="faction/${FACTION}"]`)
-  await clic(`${JOUEUR} .fonder [data-id="choisir/${FACTION}"]`)
+  await fonderLaBande(page, clic, FACTION, true)
   await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)
   await engagerJusqua(page, 15)
   await clic(`${LANCER}:not([aria-disabled="true"])`)

@@ -21,13 +21,14 @@ import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { COMPOSITION, IDS_DES_BANDES, type Bande } from '../livre';
 import { OUVERTURE } from '../contenu';
+import { GUIDE } from '../guide';
 import { demarrer } from '../page';
 import { JEU, partie } from '../partie';
 import { IA_EN_LIGNE } from './bandes.testkit';
 
 const MORDHEIM = 'bande-de-mordheim';
 const CATALOGUE = composerLeJeu(COMPOSITION);
-const ouvrirLaPage = (stockage?: Stockage, graine?: () => number) => pageDeLaFaction({ demarrer, jeu: JEU, partie }, stockage, graine);
+const ouvrirLaPage = (stockage?: Stockage, graine?: () => number, semaineZero?: 'due') => pageDeLaFaction({ demarrer, jeu: JEU, partie }, stockage, graine, semaineZero);
 type Page = ReturnType<typeof ouvrirLaPage>;
 
 /** Ce que l'ouverture pose au monde : les Effets à venir, leur échéance, et la date de la partie. */
@@ -337,6 +338,80 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     expect(autre.$('.rang-des-ecus')).not.toBeNull();
     echap();
     expect([autre.$('.joueur-de-campagne'), entreeDeLAccueil(autre.racine, 'jouer')?.disabled]).toEqual([null, false]);
+  }, 60_000);
+
+  /** Le niveau que tient l'écran où il se choisit, `null` ailleurs. */
+  const niveauTenu = (p: Page) => p.$('[data-niveau][aria-pressed="true"]')?.dataset.niveau ?? null;
+  /** Combien des recrues offertes ont déjà combattu pour la bande. */
+  const servis = (p: Page) => p.tous('.gs-fondation .gs-compagnon[data-regarde$="/a-servi"]').length;
+
+  it('la semaine 0 se joue une fois : sa bataille, son bilan, puis le niveau conseillé et la bande qui se fonde, ses prêtés parmi les recrues ; rien n’en est gardé (MyEdO/game#5215)', () => {
+    const stockage = stockageEnMemoire(), p = ouvrirLaPage(stockage, undefined, 'due');
+    p.choisir(MORDHEIM);
+    expect([p.tous('.gs-membre').length, niveauTenu(p)], 'trois hommes devant la carte').toEqual([3, null]);
+    p.clic('.gs-cite [data-id="sortir"]:not([aria-disabled="true"])');
+    for (let n = 0; n < 60 && !niveauTenu(p); n++) {
+      if (combatOuvert()) jouerAuClic(p.$('.joueur-de-campagne .combat')!, () => !combatOuvert());
+      else avancer(p);
+    }
+    expect(niveauTenu(p), 'le niveau conseillé').not.toBeNull();
+    expect(stockage.getItem(p.cle), 'la semaine 0 ne se garde pas').toBeNull();
+    p.clic('[data-geste="jouer-au-niveau"]');
+    p.prendreUnChef();
+    expect(servis(p), 'ceux qui en reviennent se présentent').toBeGreaterThan(0);
+    expect(p.gardee()!.tourDeCampagne!.numero).toBe(1);
+    const autre = ouvrirLaPage();
+    autre.choisir('clan-eshin');
+    autre.prendreUnChef();
+    expect(servis(autre), 'vécue, elle ne se rejoue pas d’office').toBe(0);
+  }, 120_000);
+
+  it('la semaine 0 se passe d’un geste, se rejoue du choix du niveau, et rend les factions (MyEdO/game#5215)', async () => {
+    const p = ouvrirLaPage(stockageEnMemoire(), undefined, 'due');
+    const passer = async () => { await vi.advanceTimersByTimeAsync(300); document.querySelector<HTMLElement>('.gs-guide:not([hidden]) [data-guide="passer"]')!.click(); };
+    p.choisir(MORDHEIM);
+    await passer();
+    expect(niveauTenu(p)).toBe('aventure');
+    p.clic('[data-geste="semaine-zero"]');
+    expect([p.tous('.gs-membre').length, niveauTenu(p)], 'rejouée').toEqual([3, null]);
+    await passer();
+    p.clic('[data-geste="factions"]');
+    expect(p.$('.rang-des-ecus')).not.toBeNull();
+  }, 60_000);
+
+  it.each(['perdue', 'anéantis'] as const)('la semaine 0 %s rend la main au choix du niveau, la Découverte conseillée (MyEdO/game#5215)', (fin) => {
+    const prologue = GUIDE.prologue.bind(GUIDE);
+    let ouverte: ReturnType<typeof partie.ouvrir>;
+    const espion = vi.spyOn(GUIDE, 'prologue').mockImplementation((faction) => {
+      const zero = prologue(faction);
+      return { ...zero, partie: { ...zero.partie, ouvrir: (...entrees) => (ouverte = zero.partie.ouvrir(...entrees)) } };
+    });
+    try {
+      const p = ouvrirLaPage(stockageEnMemoire(), undefined, 'due');
+      p.choisir(MORDHEIM);
+      if (fin === 'anéantis') changer(ouverte!.partie, { partyWiped: true });
+      else changer(ouverte!.partie, ({ party }) => ({ party: party.map((h) => ({ ...h, fate: 0, wounds: { ...h.wounds, current: 1 }, items: [] })) }));
+      p.clic('.gs-cite [data-id="sortir"]:not([aria-disabled="true"])');
+      for (let n = 0; n < 60 && !niveauTenu(p); n++) {
+        if (combatOuvert()) jouerAuClic(p.$('.joueur-de-campagne .combat')!, () => !combatOuvert());
+        else avancer(p);
+      }
+      expect(niveauTenu(p)).toBe('decouverte');
+    } finally {
+      espion.mockRestore();
+    }
+  }, 120_000);
+
+  it('le niveau se change au menu, la partie reprise telle quelle (MyEdO/game#5215)', () => {
+    const p = enVille(), avant = p.gardee()!;
+    presser('Escape');
+    p.clic('[data-geste="niveau"]');
+    expect([niveauTenu(p), p.$('.gs-niveaux')!.textContent!.includes('Bourse')], 'sans la bourse de départ, déjà donnée').toEqual(['aventure', false]);
+    p.clic('[data-niveau="decouverte"]');
+    p.clic('[data-geste="jouer-au-niveau"]');
+    const apres = p.gardee()!;
+    expect(apres.party.map((h) => h.id)).toEqual(avant.party.map((h) => h.id));
+    expect([avant, apres].map((s) => s.reglageDuTour!.lieutenants?.destin)).toEqual([undefined, 1]);
   }, 60_000);
 
   it('l’observation du monde reste offerte et s’ouvre sur la cité au tour 1', () => {
