@@ -296,7 +296,7 @@ function herosDuBrouillon(h: EngagementDuBrouillon, idNeuf: FabriqueDId, des: So
   if (h.plan !== undefined) {
     const { label, aLEngagement } = garanti(entreeDe('plansDeCarriere', h.plan, cat), h.plan, 'plan de l’engagement');
     hero = { ...hero, planDeCarriere: h.plan };
-    if (aLEngagement) applyOps(hero, aLEngagement, { idNeuf, auteurId: null, catalogue: cat, label: dataLabel(label) });
+    if (aLEngagement) applyOps(hero, aLEngagement, { idNeuf, auteurId: null, catalogue: cat, label: dataLabel(label), source: { kind: 'planDeCarriere', id: h.plan } });
   }
   for (const { niveau, ref } of h.initialisation?.designations ?? []) {
     const verdict = designationDeCompetence(hero, niveau, ref, cat);

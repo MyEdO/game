@@ -470,7 +470,10 @@ export function gagesEnMots(prix: Money | null, argent: Money): { texte: string;
 /** Les places de lieutenant encore `libres` dans la bande du groupe, et ses membres sans rang qui commandent (`sansCommandement`), chacun au geste qui l'y nomme (`refusDeNommer`). MyEdO/game#7875 */
 export interface NominationsEnScene { libres: number; candidats: { nom: string; jeu: JeuDeLHote; refus: string | null }[] }
 
-/** Le groupe et ce qu'il emporte : le nom de sa faction, ses membres libres (`rangesEnBande`), combien sont `prets` à se battre (`membresDebout`, une Blessure au moins), sa `bourse` (`bourseEnScene`), son `argent` et ce que lui coûte sa `semaine` (`coutDeLaSemaine`), les jours que tiennent ses vivres (`vivresDuGroupe`), la place qu'il lui reste, et, dès qu'un membre porte trop, le geste qui répartit la charge (`repartirLaCharge`). */
+/** Les membres du groupe prêts à se battre : debout (`membresDebout`), une Blessure au moins. */
+export const pretsDuGroupe = (s: Partie) => membresDebout(s, s.compagnieDuGroupe).filter((h) => h.wounds.current > 0);
+
+/** Le groupe et ce qu'il emporte : le nom de sa faction, ses membres libres (`rangesEnBande`), combien sont `prets` à se battre (`pretsDuGroupe`), sa `bourse` (`bourseEnScene`), son `argent` et ce que lui coûte sa `semaine` (`coutDeLaSemaine`), les jours que tiennent ses vivres (`vivresDuGroupe`), la place qu'il lui reste, et, dès qu'un membre porte trop, le geste qui répartit la charge (`repartirLaCharge`). */
 export function groupeEnScene(s: Partie): { repartir: { jeu: JeuDeLHote; refus: string | null } | null; nom: string | null; membres: MarcheurEnScene[]; prets: number; bourse: string; argent: Money; semaine: ReturnType<typeof gagesEnMots>; vivres: number | null; places: string; nominations: NominationsEnScene | null } {
   const cat = catalogueDu(s);
   const membres = vivantsDuGroupe(s);
@@ -485,7 +488,7 @@ export function groupeEnScene(s: Partie): { repartir: { jeu: JeuDeLHote; refus: 
       libres: Math.max(0, regle.max - ranges.filter(({ membre }) => membre.rang === 'lieutenant').length),
       candidats: ranges.flatMap(({ h, membre }) => (membre.rang || sansCommandement(h, cat) ? [] : [{ nom: membre.nom, jeu: { type: NOM_DE_VERBE.designerLeLieutenant, args: [h.id] }, refus: humanizeRefus(refusDeNommer(s, h.id), cat) }])),
     } : null,
-    nom: entreeDe('factions', compagnieParId(s, s.compagnieDuGroupe)?.faction, cat)?.label ?? null, prets: membresDebout(s, s.compagnieDuGroupe).filter((h) => h.wounds.current > 0).length,
+    nom: entreeDe('factions', compagnieParId(s, s.compagnieDuGroupe)?.faction, cat)?.label ?? null, prets: pretsDuGroupe(s).length,
     membres: ranges.map(({ h, membre }) => ({
       ...membre, qui: metierDe(h, cat), caractere: caractereDe(h, cat).map((r) => r.libelle).join(' · ') || null,
       renvoi: { jeu: intentionDeRenvoi(h.id), refus: humanizeRefus(refusDeRenvoyer(s, h.id), cat) },

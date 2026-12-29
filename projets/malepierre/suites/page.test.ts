@@ -3,7 +3,7 @@
  *  de la partie, et le monde que l'on y joue ou que l'on y observe. MyEdO/game#5215 */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { entreeDe, type Jeu as Partie } from '../../../src/noyau';
-import { neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
+import { changer, neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { tenantDe } from '../../../src/engine/factions';
 import { t } from '../../../src/i18n';
 import type { Stockage } from '../../../src/lib/stockage';
@@ -40,11 +40,13 @@ function enVille(faction: Bande = MORDHEIM): Page {
   p.clic('[data-geste="commencer"]:enabled');
   return p;
 }
-/** La bande de la faction `faction` en ville, sa partie quittée puis reprise dans un monde réduit (`neGarderQue`). */
-function enVilleReduite(faction: Bande = MORDHEIM): Page {
+/** La bande de la faction `faction` en ville, sa partie quittée puis reprise dans un monde réduit (`neGarderQue`), la garde de la
+ *  Fosse à ses `gardiens` premiers membres. */
+function enVilleReduite(faction: Bande = MORDHEIM, gardiens?: number): Page {
   const { stockage } = enVille(faction), duGroupe = { ...JEU, id: `${JEU.id}-joueur` };
   const o = partie.recharger(lireLaSauvegarde(stockage, duGroupe, AUTO_SLOT)!);
   neGarderQue(o.partie, { factions: [faction], ...IA_EN_LIGNE });
+  changer(o.partie, ({ compagnies }) => ({ compagnies: compagnies.map((c) => (c.position?.lieu === IA_EN_LIGNE.garde ? { ...c, reserve: c.reserve.slice(0, gardiens) } : c)) }));
   ecrireLaSauvegarde(stockage, duGroupe, AUTO_SLOT, partie.sauver(o, '2026-01-01T00:00:00.000Z'));
   o.partie.fermer();
   return ouvrirLaPage(stockage);
@@ -331,7 +333,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
   }, 60_000);
 
   it('la bande sort dans un quartier gardé : la bataille s’ouvre, se joue au clic, et rend son issue au monde, dont le tour se clôt', () => {
-    const p = enVilleReduite('clan-eshin');
+    const p = enVilleReduite('clan-eshin', 1);
     p.clic(AUX_ORDRES);
     p.clic('.gs-quartier[data-quartier="fosse"]');
     p.clic('.gs-cite [data-id="sortir"]');

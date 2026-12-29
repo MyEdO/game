@@ -54,7 +54,7 @@ import { commandesDe, nomDeLaCommande } from './comptoirEnScene';
 import { compositionDeLInterlude, depotDeLInterlude, echeancesDeLInterlude } from './ecran/interlude';
 import { chargeDuMembre } from './charge';
 import { avecCout, type Element, type Jeu } from './elements';
-import { bandeEnScene, groupeEnScene, type MembreDeLaBande } from './enScene';
+import { bandeEnScene, groupeEnScene, pretsDuGroupe, type MembreDeLaBande } from './enScene';
 import { jouerLeJeu, jouerLeResultat, lignesSuivantes, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
 import { rouvrirLaSauvegarde } from './partie';
 import type { PartieDeCampagne } from './partieDeCampagne';
@@ -388,7 +388,7 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
       return {
         ...enTete(s, v.semaines * joursParSemaine(cat)),
         vivres: groupe.vivres, argent: groupe.argent, cout: toBrass(cout) > 0 ? [t(repasPayes(s) ? 'ecran.semaine.cout' : 'ecran.semaine.gages', { prix: formatMoney(cout) }), ...(toBrass(groupe.argent) >= toBrass(cout) ? [t('ecran.semaine.restera', { reste: formatMoney(fromBrass(toBrass(groupe.argent) - toBrass(cout))) })] : [])].join(' · ') : null,
-        meneurs, groupes: [...new Set(hommes.map((m) => m.mission?.id))].map((id) => hommes.filter((m) => m.mission?.id === id)), prets: groupe.prets, alertes: [...alertesDe(s, membres, [...bande.values()].filter((m) => !restants.has(m.id)).map((m) => m.nom)), ...(v.gaspille ? [t('ecran.semaine.gaspille', { montant: formatMoney(v.gaspille) })] : []), ...echeancesDeLInterlude(v).map((e) => e.texte)], commencee: !!s.interlude,
+        meneurs, groupes: [...new Set(hommes.map((m) => m.mission?.id))].map((id) => hommes.filter((m) => m.mission?.id === id)), prets: pretsDuGroupe(s).filter((h) => membres.some((m) => m.id === h.id)).length, alertes: [...alertesDe(s, membres, [...bande.values()].filter((m) => !restants.has(m.id)).map((m) => m.nom)), ...(v.gaspille ? [t('ecran.semaine.gaspille', { montant: formatMoney(v.gaspille) })] : []), ...echeancesDeLInterlude(v).map((e) => e.texte)], commencee: !!s.interlude,
         depots: v.depots.map((d) => ({ id: d.uid, nom: libelleDuDepot(d), effet: t('ecran.semaine.retirer'), issues: [], refus: humanizeRefus(d.refus, cat), jeu: gesteDe(d.geste), tenue: retraits.has(cle(gesteDe(d.geste))) })),
         choix: {
           guerison: guerisonDe(s, choisis.map((h) => porteurParId(s, h.id)!), cat),

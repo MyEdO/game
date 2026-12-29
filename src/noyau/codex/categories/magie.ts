@@ -23,7 +23,8 @@ import { type RangeeDe, deDeTirageDe, rangeesDe } from '../../../data/schemas/ra
 import type * as miscastDef from '../../../data/schemas/defs/magie/miscast';
 import { type DiceSpec, formatDice } from '../../../engine/dice';
 import type { GameOp } from '../../../data/schemas/grammaire/mecanique/typesDesOps';
-import { LIBELLE_DE_GRAVITE, type OpAuPeche } from '../../../engine/miscast';
+import { LIBELLE_DE_GRAVITE, type OpAuPeche, contrecoupALier } from '../../../engine/miscast';
+import { lierLesTirages } from '../../../engine/flowCore';
 import { effetDeContrecoup, humanizeCastBonus, humanizeNiMod, humanizeScopeDeMagie } from '../mots/flux';
 import { humanizeCondition } from '../mots/conditions';
 import { humanizeFormula, humanizePerSL } from '../mots/nombres';
@@ -88,7 +89,6 @@ function miscastAmountLabel(a: unknown): string {
     if ('sinPoints' in a) return tr('codex.miscast.sinPoints');
     if ('sum' in a) return (a as { sum: unknown[] }).sum.map(miscastAmountLabel).join(' + ');
     if ('dice' in a) return formatDice((a as { dice: DiceSpec }).dice);
-    if ('tire' in a && 'de' in a) return miscastAmountLabel(a.de);
   }
   return String(a);
 }
@@ -165,7 +165,8 @@ function dureeDeRangee(d: NonNullable<MiscastRowEntry['duration']>): string {
 /** Item Codex d'une entrée de table miscast (Incantation Imparfaite / Colère des dieux) — plage d100 →
  *  nom, effet immédiat (`ops`, dialecte) + Test imbriqué éventuel + relance : ses jets sur la table de sa gravité, celle
  *  de la table à défaut (`gravite`) ; celle d'une rangée à table du Domaine ne se joue qu'à défaut de cette table. */
-function miscastRowItem(e: MiscastRowEntry, table: EntreeDuDataset<'imparfaites'>, cat: Catalogue): CodexItem {
+function miscastRowItem(rangee: MiscastRowEntry, table: EntreeDuDataset<'imparfaites'>, cat: Catalogue): CodexItem {
+  const e = lierLesTirages(contrecoupALier(rangee), (de) => de);
   const relance = e.domainTable ? undefined : e.relance;
   const visee = relance?.gravite ?? table.gravite;
   return depuisEnveloppe(e, {

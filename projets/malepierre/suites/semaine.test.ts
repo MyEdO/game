@@ -111,7 +111,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
   }, 240_000);
 
   it('qui la bourse ne paie pas s’annonce avant la semaine, hors du compte des prêts, et le bilan dit son départ', () => {
-    const p = enBande('mercenaires-de-marienburg', 'tout', 'arquebusier');
+    const p = enBande('bande-de-mordheim', 'tout', 'arquebusier');
     presser('r');
     const annonces = p.tous(dans('.gs-pret p')).map((e) => e.textContent!);
     const noms = /^(.+) quitte(?:nt)? la bande cette semaine\.$/.exec(annonces.find((x) => /la bande cette semaine/.test(x)) ?? '')?.[1];
@@ -119,5 +119,13 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     presser('Enter');
     jusquAuBilan(p);
     expect(p.tous(dans('.gs-suivi .gs-ligne')).map((e) => e.textContent!).filter((x) => x.includes('impayé')).length).toBe(noms!.split(/, | et /).length);
+  }, 120_000);
+
+  it('un seul s’en va impayé : les prêts se comptent parmi ceux qui restent', () => {
+    enBande('mercenaires-de-marienburg', 'tout', 'arquebusier');
+    presser('r');
+    const annonces = [...document.querySelectorAll(dans('.gs-pret p'))].map((e) => e.textContent);
+    expect(annonces, 'prémisse : l’un part').toContainEqual(expect.stringMatching(/ quitte la bande cette semaine\.$/));
+    expect(annonces[0]).toBe('Tous prêts à se battre');
   }, 120_000);
 });
