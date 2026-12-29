@@ -42,7 +42,7 @@ export function combattantsReecrits<E extends Readonly<Record<ChampAuxCombattant
   etat: E,
   f: (c: Combatant, champ: ChampAuxCombattants) => Combatant | typeof ECRIT_EN_PLACE,
   avant?: E,
-): Partial<E> {
+): Partial<Pick<E, ChampAuxCombattants>> {
   const ecriture: Partial<Record<ChampAuxCombattants, unknown>> = {};
   for (const [champ, ...chemin] of CHEMINS_DES_COMBATTANTS) {
     const courant = champ in ecriture ? ecriture[champ] : etat[champ];
@@ -50,7 +50,7 @@ export function combattantsReecrits<E extends Readonly<Record<ChampAuxCombattant
     const suivi = auBoutDuChemin(courant, avant?.[champ], chemin, (c) => f(c, champ));
     if (suivi !== courant) ecriture[champ] = suivi;
   }
-  return ecriture as Partial<E>;
+  return ecriture as Partial<Pick<E, ChampAuxCombattants>>;
 }
 
 /** L'écriture de `etat` où `f` a muté EN PLACE chaque combattant qu'elle dit changé (`ECRIT_EN_PLACE`). `avant` comme
