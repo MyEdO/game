@@ -4,6 +4,7 @@ import { partieDuBrasInutilisable } from '../bras';
 import { cannotWieldTwoHanded, handAmputated } from '../trauma';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { porteLeMarqueur } from '../../data/schemas/catalogue/marqueurs';
 import { groupeDeSiege, qualityInstance } from '../../data/schemas/catalogue/objets';
 import {
   bouclierQuiAFrappe,
@@ -62,12 +63,10 @@ export function activeLoadout(c: Combatant): WeaponLoadout | null {
   return c.loadouts.find((l) => l.id === c.activeLoadoutId) ?? c.loadouts[0];
 }
 
-/** Résolution ALTERNATIVE d'attaque DÉRIVÉE (ADE II 8 l.233 : « Toutes les machines de guerre...
- *  utilisent... Projectiles [Machine de guerre], à l'exception du bélier, qui utilise Force ») — la SEULE
- *  arme de MÊLÉE du Groupe `machine-de-guerre` est le bélier : aucun id en dur, dérivé du Groupe + du type
- *  (comme le décompte d'équipage dérive du Groupe). Lu par `combatValue` (`Weapon.resolveChar`). */
-function warMachineResolveChar(it: Pick<ItemInstance, 'kind' | 'weaponGroup'>): 'force' | undefined {
-  return it.weaponGroup === 'machine-de-guerre' && it.kind === 'melee' ? 'force' : undefined;
+/** Caractéristique qui remplace la Compétence pour manier `it` : la Force, à une arme de mêlée d'un Groupe
+ *  `meleeParLaForce`. Lu par `combatValue` (`Weapon.resolveChar`). ADE II 08 l.233 */
+function warMachineResolveChar(it: Pick<ItemInstance, 'kind' | 'weaponGroup'>, cat: Catalogue): 'force' | undefined {
+  return it.kind === 'melee' && !!it.weaponGroup && porteLeMarqueur('weaponGroup', 'meleeParLaForce', it.weaponGroup, cat) ? 'force' : undefined;
 }
 
 /** Machine de guerre nécessitant une ÉQUIPE (ADE II 8 l.233, capacité `posteServi` ; Groupe d'engins de siège) :
@@ -116,7 +115,7 @@ function projeterLArmeDeLObjet(
     qualities: it.qualities, subType: it.subType, weaponGroup: it.weaponGroup, defaultAmmo: it.defaultAmmo,
     reload: indiceDeRecharge(it, cat), damageTaken: it.damageTaken,
     ...(it.teinte ? { teinte: it.teinte } : {}), apparence: it.apparence, hands: weaponHands(it, ctx, cat), hand, uid,
-    mountSide: it.mountSide, resolveChar: warMachineResolveChar(it),
+    mountSide: it.mountSide, resolveChar: warMachineResolveChar(it, cat),
   });
   return applyEnchants(appliquerProfilDuTrait(arme, profil, cat, objet), it.enchants ?? []);
 }

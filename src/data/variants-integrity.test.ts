@@ -23,6 +23,7 @@ import * as creatureTemplatesDef from './schemas/defs/creatures/creatureTemplate
 import * as trappingsDef from './schemas/defs/objets/trappings';
 import * as creaturesDef from './schemas/defs/creatures/creatures';
 import * as weaponGroupsDef from './schemas/defs/combat/weaponGroups';
+import * as grappleDef from './schemas/defs/combat/grapple';
 import * as maneuversDef from './schemas/defs/creatures/maneuvers';
 import * as miscastDef from './schemas/defs/magie/miscast';
 import * as reglesDef from './schemas/defs/regles/regles';
@@ -85,6 +86,7 @@ const SHAPE_BY_FILE = new Map<string, string[]>([
   [trappingsDef.file, [...trappingsDef.cles]],
   [creaturesDef.file, [...creaturesDef.cles]],
   [creatureTemplatesDef.file, [...creatureTemplatesDef.cles]],
+  [grappleDef.file, [...grappleDef.cles]],
   [weaponGroupsDef.file, [...weaponGroupsDef.cles]],
   [maneuversDef.file, [...maneuversDef.cles]],
   [miscastDef.file, [...miscastDef.cles]],
@@ -323,6 +325,7 @@ const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
   [creaturesDef.file, creaturesDef.VARIANT_RESOLVED_FIELDS],
   [creatureTemplatesDef.file, creatureTemplatesDef.VARIANT_RESOLVED_FIELDS],
   [weaponGroupsDef.file, weaponGroupsDef.VARIANT_RESOLVED_FIELDS],
+  [grappleDef.file, grappleDef.VARIANT_RESOLVED_FIELDS],
   [maneuversDef.file, maneuversDef.VARIANT_RESOLVED_FIELDS],
   [miscastDef.file, miscastDef.VARIANT_RESOLVED_FIELDS],
   [reglesDef.file, reglesDef.VARIANT_RESOLVED_FIELDS],

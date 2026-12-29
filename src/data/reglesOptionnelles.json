@@ -257,7 +257,7 @@
     "id": "combat-sur-la-defensive",
     "type": "reglesOptionnelles",
     "label": "Sur la Défensive",
-    "ref": "LDB 13 l.118",
+    "ref": "LDB 13 l.108-110",
     "source": {
       "book": "livre-de-base",
       "page": 158
@@ -265,7 +265,7 @@
     "group": "Combat",
     "kind": "flag",
     "default": true,
-    "hint": "Action « Sur la Défensive » : +20 aux Tests de défense jusqu’au prochain tour. Désactiver retire cette Action."
+    "hint": "Action « Sur la Défensive » : choisissez une Compétence, bonus à ses Tests de défense jusqu’au prochain tour. Désactiver retire cette Action."
   },
   {
     "id": "combat-deviation-critique",

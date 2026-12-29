@@ -109,11 +109,11 @@ import { precipitationTestMods } from './seaWeather';
 import { hitLocationByShape } from './localisationDuCoup';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { passifsDesObjetsPortes } from './passifsDObjet';
-import { maxBy } from './pick';
 import {
   combatTestPenaltyParts,
   drDesEtats,
   drDesEffets,
+  ligneDeLaPosture,
   drPassifs,
   desavantageDesEtats,
   sourcesDAvantage,
@@ -504,6 +504,9 @@ export type ModeDeDefenseArmee = Exclude<DefenseMode, 'substituee'>;
  *  `defenseModifiers` pour le mode choisi. `sansAllonge` : l'attaquant ignore la règle de l'arme plus longue ;
  *  `autrePartie` : l'attaquant. LDB 14 l.79, l.184 ; LDB 43 l.204 ; CRB 024 l.31 ; CRB 021 l.336 */
 export type LignesDeDefense = Record<ModeDeDefenseArmee, LigneDeModificateur[]> & { sansAllonge?: true } & Pick<EtatTestCtx, 'autrePartie'>;
+/** Ce contre quoi une défense se joue : l'arme dont le défenseur pare, celle qui le frappe, et les lignes de contexte du
+ *  mode. LDB 13 l.161-167 ; LDB 14 l.79, l.82, l.184 ; LDB 62 l.298-302 */
+export interface ContexteDeDefense { parryWeapon?: Weapon; vsWeapon?: Weapon; defenseEnv?: LignesDeDefense }
 /** Une défense par Compétence substituée : la valeur nue, le nom et la référence de `competence`, celui qui la jette à la
  *  place de la cible (`par`, absent quand elle se défend elle-même) et les lignes de DR de son Test.
  *  LDB 09 l.207, l.287 ; CRB 021 l.262 ; DPG 28 l.23 ; EW 19 l.116 */
@@ -1026,8 +1029,8 @@ export function psychDRAdjust(attacker: Combatant, target: Combatant | null, cat
       ? p.sourceId === target.id && sousPeur(p) && !dejaComptees.has(p.type)
       : adr.vs === 'group'
         ? !!p.active && !!p.cible && vise(p.cible, sourceCombattant(target), 'appartenance', attacker, cat) // LDB 21 l.41 ; #3045
-        : !!p.active; // 'any' : Amour/Camaraderie (défense), dès lors qu'actif
-    if (!applies || (adr.amount < 0 && fearCancelled)) continue; // malus de Peur effacé par Haine/Amour
+        : !!p.active; // LDB 21 l.75
+    if (!applies || (adr.amount < 0 && fearCancelled)) continue; // LDB 21 l.41, l.75
     if (adr.vs === 'source') dejaComptees.add(p.type);
     dr += adr.amount;
   }
@@ -1320,7 +1323,7 @@ export function defenseModifiers(
   verser(out, ...drDesEffets(defender, etat, cat));
   if (mode === 'parade') verser(out, ...drDesEtats(defender, etat, cat), ...drPassifs(defender, etat, cat), ...desavantageDesEtats(defender, etat, cat));
   if (mode !== 'substituee') verser(out, ...sourcesDAvantage(defender, testDeDefenseArmee(defender, mode, weapon, cat), SANS_ETAT_DE_PARTIE, cat));
-  if (defender.defensiveStance) verser(out, ligneDeRegle('sur-la-defensive', 'sur-la-defensive', undefined, cat));
+  verser(out, ligneDeLaPosture(defender, defenseTestOf(defender, mode, weapon, sub?.competence, cat).skill, cat));
   if (mode !== 'substituee') verser(out, ...(defenseEnv?.[mode] ?? []));
   if (mode === 'parade') {
     verser(out, parryPenalty(defender, weapon, cat));
@@ -1544,7 +1547,7 @@ export function testDuDefenseur(
   vsWeapon: Weapon | undefined = undefined, // LDB 62 l.298-302
   sub: SubstitutionJetee | undefined = undefined, // la Compétence substituée (mode 'substituee')
   cat: Catalogue = catalogueDuProcessus(),
-): { jet: JetDeTest; cible: Cible; base: number; modsDR: readonly LigneDeDR[] } {
+): { jet: JetDeTest & { readonly teste: TestDesigne }; cible: Cible; base: number; modsDR: readonly LigneDeDR[] } {
   const defVal = defenseValue(defender, mode, parryWeapon, sub, cat);
   const teste = mode !== 'substituee' ? testDeDefenseArmee(defender, mode, parryWeapon, cat) : sub && { skill: sub.competence };
   if (!teste) throw new Error('testDuDefenseur : défense substituée sans Compétence');
@@ -2039,28 +2042,6 @@ export function rangedDefenseModes(
 
 /** `defender` ne s'oppose à une Melee Attack que par l'Esquive : Bestial, ou battu. LDB 85 l.59 ; CRB 115 l.23 ; CRB 021 l.63 */
 export const esquiveSeule = (defender: Combatant, cat: Catalogue): boolean => traitCapability(defender.traits, 'bestial', cat) || !!effetActif(defender, EFFET_BATTU);
-
-/** Meilleure défense AUTO contre un tir (cible NON-héros, ou résolution synchrone) : parmi les modes
- *  RAW autorisés (`rangedDefenseModes`), celui de plus haute valeur effective. `undefined` = aucune
- *  défense → tir non opposé. La Parade utilise l'arme Protectrice 2+ si présente, sinon la main. */
-export function bestRangedDefense(
-  resolveTrapping: TrappingResolver,
-  attacker: Combatant,
-  defender: Combatant,
-  weapon: Weapon,
-  distanceTiles: number | undefined,
-  los: boolean,
-  metresPerTile: number,
-  bouclierDuBinome: Weapon | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): { mode: 'parade' | 'esquive'; parryWeapon?: Weapon; bouclierDuBinome?: Weapon } | undefined {
-  const modes = rangedDefenseModes(resolveTrapping, attacker, defender, weapon, distanceTiles, los, metresPerTile, bouclierDuBinome, cat);
-  if (!modes.length) return undefined;
-  const parryWeapon = defaultParryWeapon(defender, cat, rangedOpposeWeapon(defender.weapons, cat)?.uid);
-  const valOf = (m: 'parade' | 'esquive') => defenseValue(defender, m, m === 'parade' ? parryWeapon : undefined, undefined, cat);
-  const best = maxBy(modes, valOf)!.item; // `modes` non vide (garde ci-dessus) ; first-max = mode le plus défensif.
-  return best === 'parade' ? { mode: best, parryWeapon, bouclierDuBinome } : { mode: best, bouclierDuBinome };
-}
 
 /** Résout une attaque à distance (Test de Projectiles, non opposé). */
 export function resolveRanged(

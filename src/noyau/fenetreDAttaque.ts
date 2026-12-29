@@ -15,23 +15,21 @@ import { attackModesFor } from '../engine/combatFeatures/dispatch';
 import { attaqueDeLEtape, etapeDAttaqueCourante } from './etapeDAttaque';
 import { refusDAnnulerLAttaque } from './combat/jetDAttaque';
 import { FLOWS } from './rollFlowSpecs';
-import { parryWeaponOf } from './combat/oppositionDuCoup';
+import { contexteEnMelee, defenseAuTir, defenseChoisie } from './combat/choixDeDefense';
 import { sansSesAcquis } from '../engine/suspension';
 import { composeRollLabel, stepPrecision, type RollLabelRef } from './rollSeam';
 import { oppositionDuCoup, type OppositionEnVue } from './jetsEnVue';
-import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
+import { echelleDe } from '../geometry/grid';
 import { porteurParId } from './monde/combatants';
 import { attackWeaponOf, crowdEligible, tireSansEquipe, tourbillonOffert, paireDeLaDoubleFrappe, manoeuvreOfferte } from './combat/arme';
 import { victimeEnVue, refusDeLApercu, localisationAuPalierOuverte, critiqueALocaliser } from './combat/resolution';
 import { previewAttack, previewDefense } from './combat/apercu';
-import { distanceDeLAttaque, feinteDuCoupEnAttente, defenseEnv, tirImposeEnAttente } from './combat/environnement';
+import { distanceDeLAttaque, feinteDuCoupEnAttente, tirImposeEnAttente } from './combat/environnement';
 import { surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock } from './combat/defense';
 import { faitsAuJet, opposantDuCoup } from './combat/critique';
-import { defenseDeMelee } from './combatManeuvers';
 import { defenseDuPilote } from './airVoyageFlow';
 import { quiDefend } from './conduiteDeCoque';
 import { agitEnHeros, tenuParUnHumain } from './sieges';
-import { bouclierDuBinomeEnJeu } from './combat/surnombre';
 import { avantageDiffere, coupDApresLElan } from './combat/advantagePool';
 import type { FaitApplique } from '../engine/faits';
 import {
@@ -49,7 +47,6 @@ import type { AttackResult, RollBreakdown } from '../engine/combat';
 import type { CibleMesuree } from '../engine/tests';
 import {
   crowdMod,
-  bestRangedDefense,
   locationLabel,
   localisationsAbsentes,
   peutRetenirSesCoups,
@@ -255,25 +252,20 @@ function refDuNomDuJet(attaquant: Combatant, arme: Weapon | undefined, kind: 'me
 }
 
 /** La défense que `cible` opposera au coup de `arme` que `attaquant` prépare (`previewDefense`, ses lignes de contexte
- *  comprises), `sub` la Compétence qu'une feinte lui impose, à défaut celle de sa station (`defenseDeMelee`) ;
+ *  comprises), `sub` la Compétence qu'une feinte lui impose, à défaut celle qu'elle choisit (`defenseChoisie`) ;
  *  pour un véhicule, celle de qui se défend à sa place (`quiDefend`) ; `undefined` quand rien ne s'y oppose. LDB 13 l.135 ;
  *  EDOC 07 l.314 ; DPG 28 l.23 ; EW 19 l.116 */
 export function defenseAttendueDe(s: Jeu & Partial<CatalogueDeLaPartie>, attaquant: Combatant, cible: Combatant, arme: Weapon, sub?: SubstitutionJetee): (ReturnType<typeof previewDefense> & Pick<AttackResult, 'opposant'>) | undefined {
   const cat = catalogueDu(s);
   if (arme.manoeuvre?.acquisAdversesSuspendus) cible = sansSesAcquis(cible, arme.manoeuvre); // AA 12 l.30
-  const auTir = arme.type === 'distance'
-    ? bestRangedDefense(objetDuNarratif(s.campaignNarratif, cat), attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme, cat),
-      true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, cible, cat), cat)
-    : undefined;
-  const defenseur = auTir ? cible : quiDefend(s, attaquant, cible);
-  if (arme.type === 'distance' ? !auTir : !defenseur) return undefined;
-  if (defenseur && defenseur.id !== cible.id) return { ...previewDefense(defenseur, { vsWeapon: arme, sub: defenseDuPilote(s, defenseur, cible) }, cat), opposant: defenseur.id };
-  const station = auTir || sub ? undefined : defenseDeMelee(cible, undefined, cat, s.battle?.combatants ?? []).competenceSubstituee;
-  const substitut = sub ?? (station && substitutionJetee(cible, station, cat));
-  return previewDefense(cible, {
-    ...(auTir && { mode: auTir.mode, parryWeapon: auTir.parryWeapon }), vsWeapon: arme, ...(substitut && { sub: substitut }),
-    defenseEnv: defenseEnv(s, cible, attaquant, parryWeaponOf(cible, { parryWeaponUid: auTir?.parryWeapon?.uid }, cat)),
-  }, cat);
+  const tir = arme.type === 'distance' ? defenseAuTir(s, attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme, cat)) : undefined;
+  const defenseur = tir ? tir.meilleure && cible : quiDefend(s, attaquant, cible);
+  if (!defenseur) return undefined;
+  if (tir?.meilleure) return previewDefense(cible, { mode: tir.meilleure.mode, parryWeapon: tir.meilleure.parryWeapon, vsWeapon: arme, defenseEnv: tir.lignes, ...(sub && { sub }) }, cat);
+  const contre = contexteEnMelee(s, defenseur, attaquant, arme);
+  if (defenseur.id !== cible.id) return { ...previewDefense(defenseur, { ...contre, sub: defenseDuPilote(s, defenseur, cible) }, cat), opposant: defenseur.id };
+  const { mode, sub: station } = sub ? { mode: undefined, sub } : defenseChoisie(cible, cat, contre, s.battle?.combatants);
+  return previewDefense(cible, { ...contre, ...(station ? { sub: station } : mode && mode !== 'substituee' ? { mode } : {}) }, cat);
 }
 
 /** La fenêtre de l'attaque que joue l'étape courante (`etapeDAttaqueCourante`), `null` hors d'elle. PUR. */

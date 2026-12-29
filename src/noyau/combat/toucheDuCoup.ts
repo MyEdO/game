@@ -93,7 +93,8 @@ import { echelleDe } from '../../geometry/grid';
 import { type Catalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { loadRegister, objetSourceDeLArme, reloadProgressOf } from '../../engine/weaponLoad';
 import { setReloadProgress } from '../../engine/items/munitions';
-import { bestDefenseMode, refusDeLaPiece } from '../combatManeuvers';
+import { refusDeLaPiece } from '../combatManeuvers';
+import { bestDefenseMode, contexteEnMelee } from './choixDeDefense';
 import { horsDuTirEnSelle, mountOf } from '../mount';
 import { emitCombatEvent } from '../combatEvents';
 import { inBattleId } from '../monde/combatants';
@@ -298,7 +299,8 @@ function critiqueMalgreLaDefaite(get: Get, set: SetFn, attacker: Combatant, targ
 function montrerLeCoup(get: Get, set: SetFn, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, coup: EntreeDuCoup): void {
   const { battle, catalogue: cat } = get();
   const kind = weapon.type === 'distance' ? 'distance' : 'melee';
-  const defense = kind === 'distance' || isInanimate(target) ? 'aucune' : bestDefenseMode(target, cat);
+  const jouee = res.defenderDetail?.mode;
+  const defense = kind === 'distance' || isInanimate(target) ? 'aucune' : jouee && jouee !== 'substituee' ? jouee : bestDefenseMode(target, cat, contexteEnMelee(get(), target, attacker, weapon));
   if (attacker.pos && target.pos) {
     const tournee = kind === 'distance' && battle && horsDuTirEnSelle(get(), battle, attacker, target, weapon, cat) ? mountOf(battle, attacker) : undefined;
     set((s: Jeu) => avecLesCapsDuGeste(s, [...(tournee ? [[tournee, target] as const] : []), [attacker, target], [target, attacker]]));

@@ -391,9 +391,6 @@ export const combat = {
   // d'achat/chargement quand carquois et coffre sont vides ; LDB 62 l.110-123, MDG 12 l.412-426).
   'ammo.artillerie': 'Boulet et poudre',
   'ammo.poudreIngenierie': 'Balles et poudre',
-  'ammo.arc': 'Flèches',
-  'ammo.arbalete': 'Carreaux',
-  'ammo.fronde': 'Billes',
   'ammo.generic': 'munitions',
   // ── #1318 V8c₅ — CRITIQUE DE STRUCTURE de siège (`engine/structureCritical.ts`, AA 10 l.112-127). La ligne
   // d'un Critique de Structure (entrée `critiqueDeStructure`, `redigerLEntree`, `hote/journal.ts`) dit sa rangée.

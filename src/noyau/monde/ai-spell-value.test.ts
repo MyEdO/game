@@ -179,7 +179,7 @@ describe('spellActionValue — la valeur réelle de tout effet, sur une seule é
   });
   it('« Sur la défensive » baisse le coup attendu', () => {
     const coup = (cible: Combatant) => expectedDamage(arme('adverse', 'ennemi'), cible, MELEE, { kind: 'melee' }, CAT);
-    expect(coup({ ...allie(), defensiveStance: true })).toBeLessThan(coup(allie()));
+    expect(coup({ ...allie(), defensiveStance: { id: 'corps-a-corps' } })).toBeLessThan(coup(allie()));
   });
   it('les effets d’un sort se jouent ensemble : toucher plus souvent et frapper plus fort valent plus que leur somme', () => {
     expect(valeur([FORCE, COMBAT], allie())).toBeGreaterThan(valeur([FORCE], allie()) + valeur([COMBAT], allie()));

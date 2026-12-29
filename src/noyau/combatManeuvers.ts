@@ -37,14 +37,12 @@ import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
 import { gacherLaVisee } from './visee';
 import { comptePorteursDeSuite, confierLaSuite } from './effets/suites';
 import { drainPendingLog, enfilerAuJournal } from './effets/journal';
-import { conditionsTenues } from './soldeDuJet';
+import { chancesDuJet, conditionsTenues } from './soldeDuJet';
 import { entiteDAction, evDuGeste, journaliser } from './combatLog';
 import {
-  type DefenseMode,
-  type ModeDeDefenseArmee,
-  defenseValue,
+  type ContexteDeDefense,
   esquiveSeule,
-  defenseBaseValue,
+  substitutionJetee,
   DEFENSE_LABEL,
   baseTestModLines,
   lignesDuRound,
@@ -60,6 +58,7 @@ import {
 import { defenseDuVehicule, seDeplace } from '../engine/coque';
 import { isInanimate, peutLancerLeTest, vivante } from '../engine/structures';
 import {
+  cibleDe,
   estJete,
   reverseRoll,
   type TestResult,
@@ -114,9 +113,13 @@ import { jetDeLOpposition, oppositionDeLEtape } from './cascade';
 import { tenuParUnHumain } from './sieges';
 import { idDansLaSequence, jouerLaSequence, monoStep, openChoice, openSequence, ouvrirLEtape } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
-import { maxBy } from '../engine/pick';
 import { garanti } from '../lib/garanti';
-import { designeGaranti, rollLine } from './ligneDeJet';
+import { designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
+import type { JeuAvecCatalogue } from './combat/arme';
+import { catalogueDu } from '../engine/catalogueDu';
+import { bestDefenseMode, contexteEnMelee, defenseChoisie } from './combat/choixDeDefense';
+import type { DefenseCandidate } from '../engine/meilleureDefense';
+import { ligneDeDefense } from './combat/apercu';
 import { defenseSurfaced } from './netOwnership';
 import { corpsDuCouple, inBattleId } from './monde/combatants';
 import { sourcesEnVue } from './monde/porteurs';
@@ -157,7 +160,7 @@ import { type Scene } from './monde/scene';
 import type { IdDIntimidation } from './designations';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import { profilDuPorteur } from '../engine/statblock';
-import { combatSubstitute, fearsBy } from '../engine/skillCombatApps';
+import { fearsBy } from '../engine/skillCombatApps';
 import { valeurDuChefDeGuerre, withinVoice } from './monde/commandTeam';
 import { influenceOuverte, sensibleAuCharme } from '../engine/influence';
 import { auditoireGagne } from '../engine/persuasion';
@@ -678,14 +681,14 @@ export function frappeDArmeJouable(battle: BattleState, c: Combatant, cat: Catal
   return refusSansFrappeDArme(battle, c, cat) === null;
 }
 
-/** Adversaire de mêlée VALIDE pour l'action « Au Contact » d'un héros (LDB 62 l.176, Option « Longueur
- *  d'arme ») : ennemi vivant Engagé avec `mover` ET tel qu'une différence d'allonge soit PERTINENTE —
- *  l'un des deux porte une arme de mêlée plus longue que Courte (sinon « au contact » ne reclasse rien).
- *  Source UNIQUE de l'éligibilité (option de la hotbar + clic). Pure. */
-export function auContactEligible(mover: Combatant, foe: Combatant): boolean {
-  if (campOf(foe) === campOf(mover) || !isEngagedWith(mover, foe)) return false;
+/** Pourquoi `mover` ne peut pas passer au contact de `foe`, `null` s'il le peut : l'option `combat-longueur-arme`
+ *  éteinte, ou aucun ennemi Engagé dont l'arme de mêlée, ou la sienne, est plus longue que Courte. Verdict de l'offre,
+ *  du survol et du clic. LDB 62 l.172, l.176 */
+export function refusAuContact(mover: Combatant, foe: Combatant, cat: Catalogue): RaisonDuRefus | null {
+  if (!regleActive('combat-longueur-arme', cat)) return { motif: 'regleEteinte', regle: { id: 'combat-longueur-arme' } };
   const longer = (c: Combatant) => longerThanShort(c.weapons.find((x) => x.type === 'melee'));
-  return longer(mover) || longer(foe);
+  const eligible = campOf(foe) !== campOf(mover) && isEngagedWith(mover, foe) && (longer(mover) || longer(foe));
+  return eligible ? null : { motif: 'sansCandidatDuContexte' };
 }
 
 /** Adversaire VALIDE pour l'action d'Empoignade d'un héros (LDB 14 l.161) : un combattant avec qui
@@ -760,11 +763,8 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
     // (AA 10 l.169/171). DIRECTE (canon/baliste) : ciblage de combattant classique. Flag DONNÉE, zéro liste en dur.
       if (w) out.push({ id: tenue ? 'poste' : `poste:${poste.item.uid}`, label: `Servir ${w.label}${rang}${cout ? ` (${cout.points} ${jaugeDuCatalogue(cout.en.id, cat).label})` : ''}`, icon: 'action/servir-l-engin', ...(piece ? { targeting: 'zone', kind: piece.kind, def: piece.def, modeDAvantage: piece.modeDAvantage } : { targeting: 'melee' }), weaponUid: w.uid, ...(tenue ? {} : { pieceATenir: poste.item.uid }), ...(refus ? { refus } : {}), cost: { action: true, advantage: piece?.avantage ?? 0 }, ...(w.indirect && !piece ? { indirect: true } : {}) });
   }
-  // (3) « Au Contact » (LDB 62 l.176, Option « Longueur d'arme », règle optionnelle `combat-longueur-arme`) :
-  //     Test opposé de Corps à corps pour entrer dans la longueur d'arme. Dispo si la règle est ON, l'Action
-  //     dispo, l'attaque permise, et un adversaire Engagé présente une différence d'allonge pertinente. Choix EXPLICITE de
-  //     l'« Attaque ▾ », pas une frappe.
-  if (regleActive('combat-longueur-arme', cat) && actionDispo && !refusDAttaquer(active, 'all', cat) && battle.combatants.some((c) => auContactEligible(active, c)))
+  // (3) « Au Contact » (`refusAuContact`). LDB 62 l.176
+  if (actionDispo && !refusDAttaquer(active, 'all', cat) && battle.combatants.some((c) => !refusAuContact(active, c, cat)))
     out.push({ id: 'aucontact', label: 'Au contact', icon: 'action/attaquer', targeting: 'aucontact', cost: { action: true, advantage: 0 } });
   // (4) Empoignade EN COURS : Test opposé de Force pour l'Action, ou « Briser » (Avantage supérieur, sans Action). LDB 14 l.161
   if (battle.combatants.some((c) => !refusDEmpoignade(scene, battle, active, c, undefined, cat)))
@@ -888,14 +888,36 @@ export function refusDeCibleDeManoeuvre(scene: Scene | null, battle: BattleState
 /** Une réaction opposée au jet de l'attaquant. */
 type ReactionDeManoeuvre = Exclude<NonNullable<ManeuverDef['defense']>, 'resist'>;
 
-/** La réaction que `tgt` oppose à une manœuvre, sa valeur et sa base nue ; `null` : il ne peut pas se défendre
- *  (`cannotDefend`), ou ne peut lancer ce Test. LDB 16 l.135 ; MDG 13 l.610 ; LDB 12 l.160 */
-export function reactionDe(tgt: Combatant, defense: ReactionDeManoeuvre, cat: Catalogue): { teste: TestDesigne; valeur: number; base: number } | null {
-  const teste = maneuverDefenseTest(tgt, defense, cat);
-  if (cannotDefend(tgt, cat) || !peutLancerLeTest(tgt, teste)) return null;
-  const valeur = maneuverDefenseValue(tgt, defense, cat);
-  if (defense === 'init') return { teste, valeur, base: valeur };
-  return { teste, valeur, base: defenseBaseValue(tgt, defense === 'auto' ? bestDefenseMode(tgt, cat) : defense, undefined, undefined, cat) };
+/** Une réaction prête à jeter : ce qu'elle teste, son libellé et la ligne de son jet. */
+interface ReactionJetee { teste: TestDesigne; libelle: string; ligne: RollLineParts }
+
+/** La réaction `defense` de `tgt` contre `attaquant` : ce qu'elle teste, son libellé, et la ligne de son jet, montée comme
+ *  toute défense (`ligneDeDefense`) sous ses lignes de contexte. LDB 85 l.290 ; LDB 14 l.79, l.82, l.184 */
+function ligneDeLaReaction(s: JeuAvecCatalogue, attaquant: Combatant, tgt: Combatant, defense: ReactionDeManoeuvre): ReactionJetee {
+  const cat = catalogueDu(s);
+  if (defense === 'init') {
+    const teste: TestDesigne = { characteristic: 'initiative' };
+    return { teste, libelle: CHAR_LABELS.initiative, ligne: rollLine({ actor: tgt, test: { ...teste, enDefense: true }, difficulty: 'intermediaire', whenHolds: conditionsTenues(s) }, cat) };
+  }
+  const contre = contexteEnMelee(s, tgt, attaquant, undefined);
+  const mode = defense === 'auto' ? bestDefenseMode(tgt, cat, contre) : defense;
+  return {
+    teste: designeGaranti(defenseTestOf(tgt, mode, contre.parryWeapon, undefined, cat), tgt.id), libelle: DEFENSE_LABEL[mode],
+    ligne: ligneDeDefense(tgt, { ...contre, mode }, cat),
+  };
+}
+
+/** Ce que vaut la réaction de `defenseur` pour qui l'estime : ses chances sur cent, le jet lu comme son dé le lira
+ *  (`chancesDuJet`). CRB 024 l.50-63 */
+const valeurDeLaReaction = (s: JeuAvecCatalogue, defenseur: Combatant, { teste, ligne }: Pick<ReactionJetee, 'teste' | 'ligne'>): number =>
+  100 * chancesDuJet(s, { porteur: defenseur.id, teste, enDefense: true }, cibleDe(ligne));
+
+/** La réaction que `tgt` oppose à une manœuvre de `attaquant` (`ligneDeLaReaction`) ; `null` : il ne peut pas se défendre
+ *  (`cannotDefend`), ou ne peut lancer ce Test. LDB 16 l.135 ; MDG 13 l.610 */
+export function reactionDe(s: JeuAvecCatalogue, attaquant: Combatant, tgt: Combatant, defense: ReactionDeManoeuvre): ReactionJetee | null {
+  if (cannotDefend(tgt, catalogueDu(s))) return null;
+  const reaction = ligneDeLaReaction(s, attaquant, tgt, defense);
+  return peutLancerLeTest(tgt, reaction.teste) ? reaction : null;
 }
 
 /** Émet la ZONE (le corps de côté `cote` ancré à `center`, ± rayon, clippée à la scène) que `de` pose, au rendu `rendu` de sa manœuvre — montre
@@ -966,14 +988,16 @@ export const roundsDeLaFumee = (attacker: Combatant, def: ManoeuvreComposee, cat
 /** Ce que vaut la manœuvre de zone `def` centrée sur `cible` : le mal espéré de ses touches (`malDeLaManoeuvre`) sur les
  *  adversaires, moins celui sur les siens, chacun à la chance de gagner son Test opposé, et celui de sa fumée (`malDeLaFumee`), sans Test ; `undefined` si elle ne se centre pas
  *  sur `cible`. Lu par l'IA, du Souffle d'un Sort. LDB 85 l.318-331 ; CRB 115 l.41 */
-export function valeurDeLaZone(scene: Scene | null, battle: BattleState, voile: VoileDeVue, possessions: Possession[], attacker: Combatant, def: ManoeuvreComposee, indice: number, cible: Combatant, cat: Catalogue, lieu: ReturnType<typeof faitsDuLieu>): number | undefined {
-  const { affected, center } = ciblesDeManoeuvre(scene, battle, voile, possessions, attacker, def, cible, cat);
+export function valeurDeLaZone(s: JeuAvecCatalogue, attacker: Combatant, def: ManoeuvreComposee, indice: number, cible: Combatant, lieu: ReturnType<typeof faitsDuLieu>): number | undefined {
+  if (!s.battle) return undefined;
+  const cat = catalogueDu(s);
+  const { affected, center } = ciblesDeManoeuvre(s.scene, s.battle, voileDuLieu(s, attacker), s.possessions, attacker, def, cible, cat);
   if (center?.id !== cible.id) return undefined;
   const attaque = typeof def.stat === 'object' ? testValue(attacker, { skill: def.stat }, undefined, cat) : combatValue(attacker, def.stat === 'capacite-de-combat' ? 'melee' : 'distance', undefined, cat);
   const oppose = def.defense && def.defense !== 'resist' ? def.defense : undefined;
   const enfume = roundsDeLaFumee(attacker, def, cat) > 0;
-  return affected.reduce((s, t) => s + (campOf(t) === campOf(attacker) ? -FRIENDLY_FIRE_AVERSION : 1) * (malDeLaManoeuvre(attacker, def, t, indice, cat, lieu)
-    * (oppose ? chanceDeLOppose(attaque, maneuverDefenseValue(t, oppose, cat)) : 1) + (enfume ? malDeLaFumee(attacker, def, t, cat, lieu) : 0)), 0);
+  return affected.reduce((total, t) => total + (campOf(t) === campOf(attacker) ? -FRIENDLY_FIRE_AVERSION : 1) * (malDeLaManoeuvre(attacker, def, t, indice, cat, lieu)
+    * (oppose ? chanceDeLOppose(attaque, valeurDeLaReaction(s, t, ligneDeLaReaction(s, attacker, t, oppose))) : 1) + (enfume ? malDeLaFumee(attacker, def, t, cat, lieu) : 0)), 0);
 }
 
 /** La touche de `def` sur `tgt`, en donnée (`ToucheDeManoeuvre`) : l'Indice de l'attaque, ou les Dégâts contre `tgt` du
@@ -1104,7 +1128,7 @@ export function resolveManeuver(
 
   // Ceux que nul siège ne tient (`defenseSurfaced`, #989) se défendent d'abord, sur place ; les autres, dans leur fenêtre.
   const defenses = new Map(atk && def.defense && def.defense !== 'resist' && def.effects?.length
-    ? etapesDeDefense(attacker, def, def.defense, { indice, atk, spent, projectile: incantation }, atteintes, cat).map((etape) => [etape.actorId, etape] as const) : []);
+    ? etapesDeDefense(get(), attacker, def, def.defense, { indice, atk, spent, projectile: incantation }, atteintes).map((etape) => [etape.actorId, etape] as const) : []);
   const tenues: BuiltCascadeStep[] = [];
   for (const tgt of atteintes) {
     const etape = defenses.get(tgt.id);
@@ -1123,40 +1147,21 @@ export function resolveManeuver(
   return rendreLaMain();
 }
 
-/** Valeur de Test de la RÉACTION opposée à une manœuvre pour `tgt` (lue par `reactionDe`) : Initiative
- *  (Regard pétrifiant), sinon Esquive/Parade (`auto` = la meilleure). Portée par l'étape de cascade (base/target). */
-function maneuverDefenseValue(tgt: Combatant, defense: NonNullable<ManeuverDef['defense']>, cat: Catalogue): number {
-  if (defense === 'init') return effectiveChar(tgt, 'initiative', cat);
-  const mode = defense === 'auto' ? bestDefenseMode(tgt, cat) : (defense === 'resist' ? 'esquive' : defense);
-  return defenseValue(tgt, mode, undefined, undefined, cat);
-}
-/** Ce que teste la réaction opposée à une manœuvre pour `tgt` (mirroir de `maneuverDefenseValue`). */
-function maneuverDefenseTest(tgt: Combatant, defense: NonNullable<ManeuverDef['defense']>, cat: Catalogue): TestDesigne {
-  if (defense === 'init') return { characteristic: 'initiative' };
-  const mode = defense === 'auto' ? bestDefenseMode(tgt, cat) : (defense === 'resist' ? 'esquive' : defense);
-  return designeGaranti(defenseTestOf(tgt, mode, undefined, undefined, cat), tgt.id);
-}
-/** Libellé du cadre de jet de la réaction (« Initiative » / « Esquive » / « Parade ») — dépend de `tgt` pour `auto`. */
-function maneuverDefenseLabel(tgt: Combatant, defense: NonNullable<ManeuverDef['defense']>, cat: Catalogue): string {
-  if (defense === 'init') return CHAR_LABELS.initiative;
-  const mode = defense === 'auto' ? bestDefenseMode(tgt, cat) : (defense === 'resist' ? 'esquive' : defense);
-  return DEFENSE_LABEL[mode];
-}
-
 /** L'étape où se défend chacune des `cibles` de la manœuvre `def` qui peut lui réagir (`reactionDe`), contre le jet figé `atk` de
  *  l'attaquant. LDB 16 l.135 */
 function etapesDeDefense(
-  attacker: Combatant, def: ManoeuvreComposee, defense: ReactionDeManoeuvre,
-  { indice, atk, spent, projectile }: { indice: number; atk: TestResult; spent: number; projectile?: IncantationDuProjectile }, cibles: readonly Combatant[], cat: Catalogue,
+  s: JeuAvecCatalogue, attacker: Combatant, def: ManoeuvreComposee, defense: ReactionDeManoeuvre,
+  { indice, atk, spent, projectile }: { indice: number; atk: TestResult; spent: number; projectile?: IncantationDuProjectile }, cibles: readonly Combatant[],
 ): BuiltCascadeStep[] {
+  const cat = catalogueDu(s);
   const label = dataLabel(def.label);
   const arme = creatureAttacks(traitsPortes(attacker, cat), cat).find((a) => a.def.id === def.id && !!def.subType);
   const test: TestDesigne = typeof def.stat === 'object' ? { skill: structuredClone(def.stat) } : attackTestOf(attacker, arme && freeAttackWeapon(arme, cat), def.stat === 'capacite-de-combat' ? 'melee' : 'distance', { cat });
   return cibles.flatMap((actor) => {
-    const reaction = isOutOfAction(actor, cat) ? null : reactionDe(actor, defense, cat);
+    const reaction = isOutOfAction(actor, cat) ? null : reactionDe(s, attacker, actor, defense);
     return reaction ? monoStep({
-      id: `maneuverDef-${actor.id}`, kind: 'defenseDeManoeuvre', actor, enDefense: true, label, rollLabel: maneuverDefenseLabel(actor, defense, cat),
-      teste: reaction.teste, difficulty: 'intermediaire', montee: rollLine({ actor, test: reaction.teste, difficulty: 'intermediaire', valeur: reaction.valeur, valeurEtrangere: true }, cat),
+      id: `maneuverDef-${actor.id}`, kind: 'defenseDeManoeuvre', actor, enDefense: true, label, rollLabel: reaction.libelle,
+      teste: reaction.teste, difficulty: 'intermediaire', montee: reaction.ligne,
       stake: combatStakeRef('combat-manoeuvre-defense', { entryId: def.id, ...(def.enjeu ? { values: def.enjeu } : {}) }, cat),
       meta: {
         opposed: { aT: atk, attackerId: attacker.id, attackerName: nomDe(attacker), test, attackerLabel: label },
@@ -1172,26 +1177,6 @@ function esquiver(attacker: Combatant, def: ManeuverDef, tgt: Combatant): void {
   floatTag(tgt, def.defense === 'init' ? t('fx.resists') : t('fx.dodge'));
 }
 
-/** Le défenseur choisit sa meilleure réaction : Parade (Corps à corps) ou Esquive (Agilité + avances,
- *  pénalité d'Encombrement incluse) — la plus haute valeur ; l'Esquive seule quand il ne pare pas
- *  (`esquiveSeule`). Avec `combatants`, la Compétence que lui ouvre sa station d'un véhicule en marche
- *  (`substitutDeLaStation`) quand elle vaut mieux. EDOC 07 l.314. Vit ICI (feuille) : SOURCE UNIQUE, importée par
- *  `combat/` et `rollFlowSpecs` sans cycle. */
-export function bestDefenseMode(defender: Combatant, cat?: Catalogue): 'parade' | 'esquive';
-export function bestDefenseMode(defender: Combatant, cat: Catalogue, combatants: readonly Combatant[]): DefenseMode;
-export function bestDefenseMode(defender: Combatant, cat: Catalogue = catalogueDuProcessus(), combatants: readonly Combatant[] = []): DefenseMode {
-  if (esquiveSeule(defender, cat)) return sansEsquive(defender) ? 'parade' : 'esquive';
-  const valeur = (mode: ModeDeDefenseArmee) => defenseValue(defender, mode, undefined, undefined, cat);
-  const mode = !sansEsquive(defender) && valeur('esquive') > valeur('parade') ? 'esquive' : 'parade';
-  const station = substitutDeLaStation(defender, combatants, cat);
-  return station && station.value > valeur(mode) ? 'substituee' : mode;
-}
-
-/** La Compétence en laquelle la station que `defender` tient d'un véhicule en marche lui permet de se défendre
- *  (`combatSubstitute`), sa valeur jointe : la plus haute, `undefined` sans aucune. EDOC 07 l.314 */
-const substitutDeLaStation = (defender: Combatant, combatants: readonly Combatant[], cat: Catalogue): { skillId: string; value: number } | undefined =>
-  maxBy(combatSubstitute(defender, null, 'defense', cat, vehiculeDeBord(combatants, defender, cat)).map(({ skillId }) => ({ skillId, value: testValue(defender, { skill: { id: skillId } }, undefined, cat) })), (x) => x.value)?.item;
-
 /** La Compétence en laquelle `defender` défend la Melee Attack de `attacker` qui le feinte : celle du Talent de
  *  `attacker` (`feinteDe`), quand `attacker` a le Momentum et `defender` non ; `undefined` sinon. CRB 021 l.262 */
 export function feinteOfferte(battle: Parameters<typeof spendableAdvantage>[0], attacker: Combatant, defender: Combatant, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
@@ -1201,9 +1186,14 @@ export function feinteOfferte(battle: Parameters<typeof spendableAdvantage>[0], 
 
 /** La feinte que l'IA attaquante prend (`feinteOfferte`) : quand la Compétence de la feinte vaut moins que la meilleure
  *  défense de `defender` (`bestDefenseMode`). CRB 021 l.262 */
-export function feinteDeLIA(battle: Parameters<typeof spendableAdvantage>[0], attacker: Combatant, defender: Combatant, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
-  const competence = feinteOfferte(battle, attacker, defender, cat);
-  return competence && testValue(defender, { skill: competence }, undefined, cat) < defenseValue(defender, bestDefenseMode(defender, cat), undefined, undefined, cat) ? competence : undefined;
+export function feinteDeLIA(s: JeuAvecCatalogue, attacker: Combatant, defender: Combatant, arme: Weapon): RefDesignee | undefined {
+  const cat = catalogueDu(s);
+  const competence = feinteOfferte(s.battle, attacker, defender, cat);
+  if (!competence) return undefined;
+  const contre = contexteEnMelee(s, defender, attacker, arme);
+  const valeur = ({ mode, sub }: DefenseCandidate): number =>
+    valeurDeLaReaction(s, defender, { teste: designeGaranti(defenseTestOf(defender, mode, contre.parryWeapon, sub?.competence, cat), defender.id), ligne: ligneDeDefense(defender, { ...contre, mode, sub }, cat) });
+  return valeur({ mode: 'substituee', sub: substitutionJetee(defender, competence, cat) }) < valeur({ mode: bestDefenseMode(defender, cat, contre) }) ? competence : undefined;
 }
 
 /** Les réactions que la fenêtre de Défense de `defender` offre contre une Melee Attack (`esquiveSeule`). LDB 85 l.59 ;
@@ -1214,13 +1204,12 @@ const reactionsDeMelee = (defender: Combatant, cat: Catalogue): Pick<DefenseDue,
 };
 
 /** La défense que la fenêtre de Défense de `defender` ouvre contre une Melee Attack : la Compétence `feinte` seule quand
- *  l'attaquant le feinte (`feinteOfferte`), sinon sa meilleure (`bestDefenseMode`) parmi ses réactions
+ *  l'attaquant le feinte (`feinteOfferte`), sinon sa meilleure (`defenseChoisie`) parmi ses réactions
  *  (`reactionsDeMelee`) et celle de sa station parmi `combatants`. CRB 021 l.262 ; CRB 021 l.63 ; EDOC 07 l.314 */
-export const defenseDeMelee = (defender: Combatant, feinte: RefDesignee | undefined, cat: Catalogue, combatants: readonly Combatant[]): Pick<DefenseDue, 'mode' | 'modes' | 'competenceSubstituee' | 'feinte'> => {
+export const defenseDeMelee = (defender: Combatant, feinte: RefDesignee | undefined, cat: Catalogue, contre: ContexteDeDefense, combatants: readonly Combatant[]): Pick<DefenseDue, 'mode' | 'modes' | 'competenceSubstituee' | 'feinte'> => {
   if (feinte) return { mode: 'substituee', competenceSubstituee: { ...feinte }, feinte: true };
-  const mode = bestDefenseMode(defender, cat, combatants);
-  const station = mode === 'substituee' ? substitutDeLaStation(defender, combatants, cat) : undefined;
-  return { mode, ...(station ? { competenceSubstituee: { id: station.skillId } } : {}), ...reactionsDeMelee(defender, cat) };
+  const { mode, sub } = defenseChoisie(defender, cat, contre, combatants);
+  return { mode, ...(sub ? { competenceSubstituee: sub.competence } : {}), ...reactionsDeMelee(defender, cat) };
 };
 
 // ---------------------------------------------------------------------------

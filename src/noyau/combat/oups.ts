@@ -194,7 +194,7 @@ export function ouvrirLeTour(get: Get, set: SetFn, turn: number): boolean {
   let reserveTenue: BattleState['reserveTenue'];
   const engageAuDebutDuTour = actif && isEngaged(actif, battle.combatants, get().catalogue) ? actif.id : undefined; // CRB 115 l.374
   if (actif) {
-    actif.defensiveStance = false;
+    actif.defensiveStance = undefined;
     actif.dualStrikeDefensePenalty = undefined;
     actif.bouclierAFrappe = undefined;
     actif.aCouru = undefined;

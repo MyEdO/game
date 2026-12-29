@@ -519,7 +519,7 @@ describe('le croyant de l’IA au contact d’une cible interdite (LDB 40 l.25-3
     glacis();
     engage(h, n);
     runEnemyAI(banc.getState, banc.setState, 'h');
-    expect([vif().defensiveStance, vif('nain').wounds.current, vif().sinPoints ?? 0]).toEqual([true, 30, 0]);
+    expect([vif().defensiveStance, vif('nain').wounds.current, vif().sinPoints ?? 0]).toEqual([expect.objectContaining({ id: expect.any(String) }), 30, 0]);
   });
 
   it.each([[{ autre: false }], [{ groupe: 'humain' }]])('toutes ses cibles interdites, ou aucune, il se bat : %o', (cas) => {
@@ -550,6 +550,7 @@ it('supprimer la panoplie en main n’arme pas la suivante sans la porte (LDB 31
 
 describe('Au contact et l’Empoignade passent la porte de leur verbe (LDB 62 l.176 ; LDB 14 l.161)', () => {
   it.each([['ouvrirLAuContact'], ['ouvrirLEmpoignade']] as const)('%s : le prêtre est averti, et le Péché tombe au Test joué', (verbe) => {
+    banc = ouvrirLeBanc({ catalogue: catalogueAvec({}, { ...CAT.composition, regles: { ...CAT.composition.regles, 'combat-longueur-arme': true } }) });
     const [h, n] = [tenuPar('sigmar', 'pretre'), nain()];
     engage(h, n);
     if (verbe === 'ouvrirLEmpoignade') { h.grapplingWith = ['nain']; n.grapplingWith = ['h']; }

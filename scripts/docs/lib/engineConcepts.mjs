@@ -174,6 +174,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/magieDesObjets.ts', 'Magie des objets : éveil, sommeil, entretien et échéance'],
   ['src/engine/massBattle.ts', 'Bataille de masse'],
   ['src/engine/siegeDUnePlace.ts', "Siège d'une place : vivres, faim, reddition, maladie du camp"],
+  ['src/engine/meilleureDefense.ts', 'Choix de la défense : Parade, Esquive, tir opposé'],
   ['src/engine/menace.ts', 'Menace (psychologie)'],
   ['src/engine/milieux.ts', 'Milieux : inclusion d’un milieu dans un autre'],
   ['src/engine/usagesDeSeance.ts', 'Usages par séance des Talents'],

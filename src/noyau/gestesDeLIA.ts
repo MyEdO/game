@@ -10,7 +10,7 @@ import { surFichesFigees } from '../engine/fichesFigees';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { flowPorteUneOp, spellEffectOps, spellOps, type Flow } from '../engine/flowCore';
 import { forceDuPorteur } from '../engine/characteristics';
-import { armeADesarmer, armeDeLaParadeOuDeLaMain, combatValue, coupSansJet, defenseValue, hitLocation } from '../engine/combat';
+import { armeADesarmer, armeDeLaParadeOuDeLaMain, combatValue, coupSansJet, hitLocation } from '../engine/combat';
 import { armeLeModeDeTouche, distraireDe } from '../engine/combatFeatures/dispatch';
 import {
   canTakeAction,
@@ -47,6 +47,8 @@ import { paDuBouclier } from '../engine/armourBypass';
 import { SOURCE_DE_L_IVRESSE } from '../engine/passifsDIvresse';
 import { opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
 import { maxBy } from '../engine/pick';
+import { bestDefenseMode, competenceDeDefenseDe, contexteEnMelee } from './combat/choixDeDefense';
+import { ligneDeDefense } from './combat/apercu';
 import { PSY } from '../engine/psych/registry';
 import { isFrenzied, sousPeur, spendResolveForPsychImmunity } from '../engine/psychology';
 import { campOf, effectivelyHostile } from '../engine/relations';
@@ -80,7 +82,7 @@ import { etapeDeDissipation, sortsDissipables } from './combat/incantation';
 import { immuniseALaPeurDe } from './combat/psychologie';
 import { conduiteAuChoixDuJoueur } from './combat/gratuites';
 import {
-  adversairesADesarmer, adversairesAIntimider, alliesDuRang, animauxADresser, animauxAInfluencer, ciblesGagnees, dressageContre, sensiblesACharmer, avantageDebite, availableAttacks, battementFoes, battementRemoval, bestDefenseMode, ciblesDeManoeuvre,
+  adversairesADesarmer, adversairesAIntimider, alliesDuRang, animauxADresser, animauxAInfluencer, ciblesGagnees, dressageContre, sensiblesACharmer, avantageDebite, availableAttacks, battementFoes, battementRemoval, ciblesDeManoeuvre,
   distraireFoes, frappesDArmeDuTour, gratuitesRestantes, meilleurTestDuDistraire, refusDeCibleDeManoeuvre, roundsDeLaFumee,
   type AttackOption,
 } from './combatManeuvers';
@@ -660,7 +662,7 @@ const EFFET_DU_MODE: Record<ModeDeTouche, (x: Plateau, cible: Combatant) => numb
   },
   // Chacun des siens au contact en profite, lui au prochain Tour. CRB 021 l.63
   battement: (x, c) => {
-    if (bestDefenseMode(c, x.cat) !== 'parade' || plusGrand(x, c)) return 0;
+    if (bestDefenseMode(c, x.cat, contexteEnMelee(x.s, c, x.moi, armeDeMelee(x.moi))) !== 'parade' || plusGrand(x, c)) return 0;
     const battu = cloneSousLesOps(c, opsAuDeclencheur(x, 'onBattement'), { kind: 'action', id: 'battement-de-lame' }, x.cat);
     return adversairesEngages({ active: c, battle: x.battle }, x.cat).reduce((n, sien) => n + bestAttackEV(sien, battu, x.cat) - x.coup(sien, c), 0);
   },
@@ -671,8 +673,11 @@ const EFFET_DU_MODE: Record<ModeDeTouche, (x: Plateau, cible: Combatant) => numb
 };
 
 /** La chance que la frappe l'emporte sur la meilleure défense de `c` au DR du Désarmement (`DR_DU_DESARMEMENT`). CRB 021 l.195 */
-const chanceDeDesarmer = (x: Plateau, c: Combatant, arme: Weapon): number =>
-  chanceDeLOppose(combatValue(x.moi, 'melee', arme, x.cat) - 10 * DR_DU_DESARMEMENT, defenseValue(c, bestDefenseMode(c, x.cat), undefined, undefined, x.cat));
+function chanceDeDesarmer(x: Plateau, c: Combatant, arme: Weapon): number {
+  const contre = contexteEnMelee(x.s, c, x.moi, arme);
+  const { target } = ligneDeDefense(c, { ...contre, mode: bestDefenseMode(c, x.cat, contre) }, x.cat);
+  return chanceDeLOppose(combatValue(x.moi, 'melee', arme, x.cat) - 10 * DR_DU_DESARMEMENT, target);
+}
 
 const armerLeMode: ValeurDuGeste = (x, { def: { modeDeTouche: mode } }) => {
   const { action } = x.decision;
@@ -705,15 +710,17 @@ const prendreLaPosture: ValeurDuGeste = (x, { def: { stance } }) => {
 };
 
 /** Un sursis : les coups de ses engagés le feraient tomber ce Round, et un autre des siens s'en sert ; la garde vaut les
- *  Blessures et la chute qu'elle écarte (`pertesDe`). LDB 13 « OPTION : Sur la défensive » ; CRB 034 l.43 */
-const prendreLaDefensive: ValeurDuGeste = (x) => {
+ *  Blessures et la chute qu'elle écarte (`pertesDe`), sur la Compétence de l'offre. LDB 13 l.108-110 ; CRB 034 l.43-45 */
+const prendreLaDefensive: ValeurDuGeste = (x, { args: { competenceDeDefense } }) => {
   const { moi, cat } = x;
   const engages = adversairesEngages({ active: moi, battle: x.battle }, cat);
   const subies = (c: Combatant): number => engages.reduce((n, m) => n + bestAttackEV(m, c, cat), 0);
   const chute = (blessures: number): number => Math.min(1, blessures / moi.wounds.current) * HORIZON_DE_BENEFICE * bestAttackEV(moi, x.foe, cat);
   const avant = subies(moi);
   if (avant < moi.wounds.current || !unDesSiensAgit(x)) return [];
-  const apres = subies({ ...moi, defensiveStance: true });
+  const defensiveStance = competenceDeDefenseDe(x.battle, moi, competenceDeDefense, cat);
+  if (!defensiveStance) return [];
+  const apres = subies({ ...moi, defensiveStance });
   return [{ valeur: avant - apres + chute(avant) - chute(apres) }];
 };
 

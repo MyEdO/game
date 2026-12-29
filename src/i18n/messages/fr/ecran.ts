@@ -474,6 +474,7 @@ export const ecran = {
   'ecran.offre.secours-a-la-coque': 'Secourir',
   'ecran.offre.dissipation-sort': 'Dissiper ce sort',
   'ecran.offre.avantage': 'Compétence',
+  'ecran.offre.defensive': 'Défensive',
   'ecran.offre.manoeuvre-sur-soi': 'Manœuvre',
   'ecran.offre.manoeuvre-sur-soi-gratuite': 'Manœuvre gratuite',
   'ecran.offre.attaque-trait': 'Autre attaque',
