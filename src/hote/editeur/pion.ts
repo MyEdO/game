@@ -88,7 +88,7 @@ export function inspecteurDEntite(s: SessionDEdition, ent: Scene['entities'][num
     ...(ent.kind === 'prop' ? [...lumiere(ent, s.catalogue), ...places(s, ent), ...identifiantsDesActions(ent)] : []),
     ...(ent.postes?.length ? poste(s, ent, ent.postes[0]) : []),
     ...(ent.postes?.length || ent.vehicule
-      ? equipe(s, ent, 'equipage', ent.crewIds ?? [], (crewIds) => ({ geste: 'entite', patch: { crewIds } }))
+      ? equipe(s, ent, EQUIPAGE, ent.crewIds ?? [], (crewIds) => ({ geste: 'entite', patch: { crewIds } }))
       : []),
     ...(ent.kind === 'personnage' ? [...inventaire(s, ent), ...carrieres(s, ent), ...profilDeLEntite(s, ent), ...sorts(s, ent), ...rencontres(s, ent), formulaireDeLaTroupe(), ...elementsDuTirage(s, 'tirage')] : []),
     ...couverture(s, 'entite/couvre', ent.couvre, (couvre) => ({ geste: 'entite', patch: { couvre } })),
@@ -123,17 +123,14 @@ function lumiere(ent: Scene['entities'][number], cat: Catalogue): (Choix | Ligne
 const personnagesHors = (s: SessionDEdition, ent: Scene['entities'][number]) =>
   sceneEditee(s).entities.filter((e) => e.kind === 'personnage' && e.id !== ent.id);
 
-/** Le libellé de chaque équipe d'une entité, et sa consigne sans personnage à y mettre. */
-const EQUIPES = {
-  equipage: ['ecran.editeur.equipage', 'ecran.editeur.equipage.aucun'],
-  'poste/servants': ['ecran.editeur.poste.servants', 'ecran.editeur.poste.servants.aucun'],
-} as const;
+/** Chaque équipe d'une entité : son id, son libellé, et sa consigne sans personnage à y mettre. */
+const EQUIPAGE = { id: 'equipage', libelle: 'ecran.editeur.equipage', aucun: 'ecran.editeur.equipage.aucun' } as const;
+const SERVANTS = { id: 'poste/servants', libelle: 'ecran.editeur.poste.servants', aucun: 'ecran.editeur.poste.servants.aucun' } as const;
 
-/** L'équipe `ids` de l'entité `ent` de la session `s` sous l'id `id` : chaque personnage de la scène hors d'elle, pressé
+/** L'équipe `ids` de l'entité `ent` de la session `s`, `quelle` : chaque personnage de la scène hors d'elle, pressé
  *  s'il en est, qui l'y ajoute à la fin ou l'en retire (`jeu`) ; sans personnage, la consigne d'en poser. */
-function equipe(s: SessionDEdition, ent: Scene['entities'][number], id: keyof typeof EQUIPES, ids: readonly string[], jeu: (ids: string[]) => GesteDEdition): (Choix | Ligne)[] {
+function equipe(s: SessionDEdition, ent: Scene['entities'][number], { id, libelle, aucun }: typeof EQUIPAGE | typeof SERVANTS, ids: readonly string[], jeu: (ids: string[]) => GesteDEdition): (Choix | Ligne)[] {
   const candidats = personnagesHors(s, ent);
-  const [libelle, aucun] = EQUIPES[id];
   if (!candidats.length) return [ligne(id, t(aucun))];
   return [choix(id, t(libelle), candidats.map((c) => {
     const a = ids.includes(c.id);
@@ -191,7 +188,7 @@ function poste(s: SessionDEdition, ent: Scene['entities'][number], p: NonNullabl
       boutonDEdition('poste/arc/omni', t('ecran.editeur.poste.arc.omni'), { geste: 'poste', patch: { arc: null } }, !p.side),
       ...FIRE_ARCS.map((a) => boutonDEdition(`poste/arc/${a}`, t(`ecran.editeur.poste.arc.${a}`), { geste: 'poste', patch: { arc: a } }, p.side === a)),
     ]),
-    ...equipe(s, ent, 'poste/servants', servants, (ids) => ({ geste: 'poste', patch: { servants: ids } })),
+    ...equipe(s, ent, SERVANTS, servants, (ids) => ({ geste: 'poste', patch: { servants: ids } })),
     ...(servants.length ? [choix('poste/chef', t('ecran.editeur.poste.chef'), servants.map((id) =>
       boutonDEdition(`poste/chef/${id}`, nom(id), { geste: 'poste', patch: { servants: [id, ...servants.filter((i) => i !== id)] } }, servants[0] === id)))] : []),
   ];

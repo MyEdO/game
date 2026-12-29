@@ -28,7 +28,7 @@ export const MAIN_RENDUE = Symbol('#2689 main rendue : un porteur tient la suite
  * Un appelant a DEUX formes, et pas de troisième : il confie sa suite (`confierLaSuite`), ou il passe
  * par `jouerFlowEntier` ci-dessous — qui NOMME le fait qu'il n'a pas de suite. Un appel dont le retour
  * tombe par terre n'est ni l'un ni l'autre, et le scan de forme le refuse
- * (`roll-seam-exclusivity-guard.test.ts`).
+ * (`signal-differe-consomme-guard.test.ts`).
  */
 export type SignalDeSuite = typeof MAIN_RENDUE | undefined;
 

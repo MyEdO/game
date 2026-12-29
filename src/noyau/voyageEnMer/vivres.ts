@@ -80,7 +80,7 @@ export function buildSeasicknessSteps(get: Get, set: Set, sea: SeaVoyageState): 
     });
     return buildBand(get, {
       id, kind: 'mer-mal-de-mer', label,
-      stake: stakeRef('voyage', 'mer-mal-de-mer', { values: { disease: refLabelDuCatalogue('maladies', { id: diseaseId }, undefined, catalogue) } }, catalogue),
+      stake: stakeRef('voyage', 'mer-mal-de-mer', { entryId: diseaseId, values: { disease: refLabelDuCatalogue('maladies', { id: diseaseId }, undefined, catalogue) } }, catalogue),
       difficulty: 'intermediaire', meta: { diseaseId }, porteurs,
     });
   };
@@ -111,7 +111,7 @@ export function buildScurvySteps(get: Get, set: Set, avant?: ReadonlyMap<string,
   const disease = refLabelDuCatalogue('maladies', { id: 'scorbut' }, undefined, catalogue);
   const bande = buildBand(get, {
     id: 'mer-scorbut', kind: 'mer-scorbut', label: t('sv.scurvy'),
-    stake: stakeRef('voyage', 'mer-scorbut', { values: { disease } }, catalogue),
+    stake: stakeRef('voyage', 'mer-scorbut', { entryId: 'scorbut', values: { disease } }, catalogue),
     difficulty: 'intermediaire',
     porteurs: appeles.map(({ porteur, contraction }) => {
       const soup = (porteur.regimeDeBord?.joursDeSoupe ?? 0) >= JOURS_DE_SOUPE_REGULIERS;

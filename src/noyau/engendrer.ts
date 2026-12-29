@@ -12,7 +12,6 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { TirageDePersonnage, TirageDuGenerateur } from '../data/schemas/grammaire/generateur';
-import { makeRNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import type { CodexTarget } from '../engine/ruleRefs';
 import { entreeDeConsequencePerdue, entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
@@ -29,7 +28,7 @@ import { sansLesFichesGardees } from './combatPlacement';
 import { membreParId, placeDuHeros, porteurDuFlow } from './compagnies';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
-import { avecLePnj, desGardes, etablissementTire, etapesSansDe, tirageDeLEtape, tirer } from './generateur';
+import { avecLePnj, desGardes, etablissementTire, etapesSansDe, tirageDeLEtape, auxDes } from './generateur';
 import { ecrireActeur, rencontreEngagee } from './monde/combatants';
 import { faireNaitre } from './naissances';
 import type { CascadeStepMeta } from './pendings/etape';
@@ -47,7 +46,7 @@ import { etablissementAjoute, etablissementNeuf, majLieu } from './worldMapEdit'
 type Engendrer = Extract<Effect, { type: 'engendrer' }>;
 type Generateur = EntreeDuDataset<'generateurs'>;
 type Des = TirageDuGenerateur['des'];
-type Rangees = ReturnType<typeof tirer>['rangees'];
+type Rangees = ReturnType<typeof auxDes>['rangees'];
 
 /** La séquence qui reçoit les étapes : celle en vol, sinon la sienne. */
 const sequenceDAccueil = (s: Jeu): PendingCascade['purpose'] => ancreDeLaCascade(s) ?? revealPurpose('sequence', false)(s);
@@ -105,7 +104,7 @@ export function refusDEngendrer(s: Jeu & Partial<CatalogueDeLaPartie>, effet: En
 /** L'entrée du journal qui dit la rangée que l'étape `etape` a tirée au dé `des[etape.id]`, au seul MJ quand la sortie la
  *  tait (`etapeTue`). GMI 01 l.38-64 */
 function rangeeDite(gen: Generateur, etape: Generateur['etapes'][number], des: Des, cat: Catalogue): EntreeDuJournal {
-  const { cible, libelle } = rangeeDeLEtape(etape, tirer(gen, makeRNG(0), cat, des).rangees, cat);
+  const { cible, libelle } = rangeeDeLEtape(etape, auxDes(gen, des, cat).rangees, cat);
   const dite = entreeDeDonnee(cible, { nature: 'rangeeCommune', jet: garanti(des[etape.id], etape.id, 'dé de l’étape'), libelle });
   return etapeTue(gen.sortie, etape.id) ? { ...dite, auMJ: true } : dite;
 }
@@ -118,7 +117,7 @@ function tirerLaSuite(get: Get, set: Set, gen: Generateur, des: Des, effet: Enge
   const cat = get().catalogue;
   const [etape] = etapesSansDe(gen, des, cat);
   if (!etape) return { des };
-  const table = tirageDeLEtape(etape, tirer(gen, makeRNG(0), cat, des).rangees, cat);
+  const table = tirageDeLEtape(etape, auxDes(gen, des, cat).rangees, cat);
   const tue = etapeTue(gen.sortie, etape.id);
   const enSilence = tue ? deEnSilence(get, tableSpec(table, cat)) : undefined;
   if (enSilence !== undefined) {
@@ -161,7 +160,7 @@ export interface RangeeDuTirage { etape: { id: string; label: string }; cible: C
 /** Les rangées du tirage `tirage` de `gen`, relues de ses dés sous `cat`, des seules étapes que `montree` retient et dont il
  *  garde le dé. PUR. */
 export function rangeesDuTirage(gen: Generateur, { des }: TirageDuGenerateur, montree: (etape: string) => boolean, cat: Catalogue): RangeeDuTirage[] {
-  const { rangees } = tirer(gen, makeRNG(0), cat, des);
+  const { rangees } = auxDes(gen, des, cat);
   return gen.etapes.filter((e) => montree(e.id) && des[e.id] !== undefined && rangees[e.id] !== undefined)
     .map((e) => ({ etape: { id: e.id, label: e.label }, ...rangeeDeLEtape(e, rangees, cat) }));
 }
@@ -197,7 +196,7 @@ function ecrireLEtablissement(get: Get, set: Set, gen: Parameters<typeof etablis
 function ecrireLaSortie(get: Get, set: Set, gen: Generateur, lus: Des, effet: Engendrer, porteurId: string | undefined): EntreeDuJournal[] {
   const { scene, catalogue: cat } = get();
   const { sortie } = gen;
-  const { des, rangees } = tirer(gen, makeRNG(0), cat, lus);
+  const { des, rangees } = auxDes(gen, lus, cat);
   const tirage: TirageDuGenerateur = { generateur: effet.generateur, des };
   if (sortie.genre === 'affaire') {
     const text = gen.etapes.filter((etape) => rangees[etape.id] !== undefined).map((etape) => t('engendrer.affaire.etape', { etape: dataLabel(etape.label), resultat: rangeeDeLEtape(etape, rangees, cat).libelle })).join(' ');

@@ -63,22 +63,22 @@ const critiqueSousLeNi: CastResult = { cast: false, roll: 22, target: 60, sl: dr
 
 describe('l’incantation au journal : une issue dérivée de son résultat (#4574)', () => {
   it('le résultat dit l’issue : échec, sous le NI, lancé (LDB 46 l.22-24)', () => {
-    expect(incanter({ cast: false, roll: 87, target: 60, sl: drFixe(-2), isCritical: false, isFumble: false, niRequired: 6 })).toEqual([expect.objectContaining({ issue: { id: 'echec' } })]);
-    expect(incanter({ ...critiqueSousLeNi, isCritical: false })).toEqual([expect.objectContaining({ issue: { id: 'sousLeNi', dr: 3, ni: 6 } })]);
-    expect(incanter({ cast: true, roll: 21, target: 60, sl: drFixe(7), isCritical: false, isFumble: false, niRequired: 6 })).toEqual([expect.objectContaining({ issue: { id: 'lance', dr: 7 } })]);
+    expect(incanter({ cast: false, roll: 87, target: 60, sl: drFixe(-2), isCritical: false, isFumble: false, niRequired: 6 })).toEqual([expect.objectContaining({ issue: { genre: 'echec' } })]);
+    expect(incanter({ ...critiqueSousLeNi, isCritical: false })).toEqual([expect.objectContaining({ issue: { genre: 'sousLeNi', dr: 3, ni: 6 } })]);
+    expect(incanter({ cast: true, roll: 21, target: 60, sl: drFixe(7), isCritical: false, isFumble: false, niRequired: 6 })).toEqual([expect.objectContaining({ issue: { genre: 'lance', dr: 7 } })]);
   });
 
   it('la Puissance totale qui lance un Sort sous son NI se dit Puissance totale, une seule source (LDB 46 l.31)', () => {
     expect(applyFullPower(critiqueSousLeNi).cast, 'la Puissance totale change le résultat').toBe(true);
     expect(incanter(critiqueSousLeNi, 'puissance')).toEqual([
-      { sorte: 'incantation', lanceur: 'Lanceur', sort: { id: SORT.id }, issue: { id: 'puissanceTotale' } },
+      { sorte: 'incantation', lanceur: 'Lanceur', sort: { id: SORT.id }, issue: { genre: 'puissanceTotale' } },
     ]);
   });
 
   it('la Puissance totale qui ne change rien laisse au Sort son DR, et se dit au critique de l’issue (LDB 46 l.31)', () => {
     const lance: CastResult = { ...critiqueSousLeNi, cast: true, sl: drFixe(7) };
     expect(applyFullPower(lance)).toMatchObject({ cast: true, sl: lance.sl });
-    expect(incanter(lance, 'puissance')).toEqual([{ sorte: 'incantation', lanceur: 'Lanceur', sort: { id: SORT.id }, issue: { id: 'lance', dr: 7, critique: 'puissance' } }]);
+    expect(incanter(lance, 'puissance')).toEqual([{ sorte: 'incantation', lanceur: 'Lanceur', sort: { id: SORT.id }, issue: { genre: 'lance', dr: 7, critique: 'puissance' } }]);
   });
 });
 
@@ -91,11 +91,11 @@ describe('la fenêtre d’incantation projette la même issue du jet (LDB 46 l.2
   };
 
   it('refus, échec, Maladresse, réussite sous le NI, Sort lancé', () => {
-    expect(issue({ cast: false, roll: 0, target: 0, sl: drFixe(0), isCritical: false, isFumble: false })).toEqual({ id: 'nonMaitrisee', competence: { skill: { id: 'langue', spec: 'magick' } } });
-    expect(issue({ cast: false, roll: 87, target: 60, sl: drFixe(-2), isCritical: false, isFumble: false, niRequired: 6 })).toEqual({ id: 'echec' });
-    expect(issue({ cast: false, roll: 88, target: 60, sl: drFixe(-2), isCritical: false, isFumble: true, niRequired: 6 })).toEqual({ id: 'maladresse' });
-    expect(issue({ ...critiqueSousLeNi, isCritical: false })).toEqual({ id: 'tropFaible', dr: 3, ni: 6 });
-    expect(issue({ cast: true, roll: 21, target: 60, sl: drFixe(7), isCritical: false, isFumble: false, niRequired: 6 })).toEqual({ id: 'lance' });
+    expect(issue({ cast: false, roll: 0, target: 0, sl: drFixe(0), isCritical: false, isFumble: false })).toEqual({ genre: 'nonMaitrisee', competence: { skill: { id: 'langue', spec: 'magick' } } });
+    expect(issue({ cast: false, roll: 87, target: 60, sl: drFixe(-2), isCritical: false, isFumble: false, niRequired: 6 })).toEqual({ genre: 'echec' });
+    expect(issue({ cast: false, roll: 88, target: 60, sl: drFixe(-2), isCritical: false, isFumble: true, niRequired: 6 })).toEqual({ genre: 'maladresse' });
+    expect(issue({ ...critiqueSousLeNi, isCritical: false })).toEqual({ genre: 'tropFaible', dr: 3, ni: 6 });
+    expect(issue({ cast: true, roll: 21, target: 60, sl: drFixe(7), isCritical: false, isFumble: false, niRequired: 6 })).toEqual({ genre: 'lance' });
   });
 });
 
@@ -117,7 +117,7 @@ describe('le refus d’incanter sans la Compétence (LDB 09 l.17 ; LDB 17 l.24)'
       expect(incantationEnCours(banc.getState()), 'aucun effet d’Incantation Critique demandé').toBeNull();
       expect(entrees.filter((e) => e.sorte === 'fait'), 'aucun effet appliqué').toEqual([]);
       expect(entrees.filter((e) => e.sorte === 'incantation')).toEqual([
-        { sorte: 'incantation', lanceur: 'Lanceur', sort: { id: sort.id }, issue: { id: 'nonMaitrisee', competence: { skill: { id: 'langue', spec: 'magick' } } } },
+        { sorte: 'incantation', lanceur: 'Lanceur', sort: { id: sort.id }, issue: { genre: 'nonMaitrisee', competence: { skill: { id: 'langue', spec: 'magick' } } } },
       ]);
     });
   }
@@ -155,10 +155,10 @@ describe('la Focalisation au journal : une issue dérivée de son résultat (#45
 
   it('le dé posé décide seul de la réussite : un échec naturel devient une réussite, et l’inverse', () => {
     const versReussite = deposer(87, 4);
-    expect(versReussite.entrees).toEqual([expect.objectContaining({ issue: expect.objectContaining({ id: 'reussie' }) })]);
+    expect(versReussite.entrees).toEqual([expect.objectContaining({ issue: expect.objectContaining({ genre: 'reussie' }) })]);
     expect(versReussite.acquis, 'le progrès cumule le DR du dé posé').toBeGreaterThan(0);
     const versEchec = deposer(21, 97);
-    expect(versEchec.entrees).toEqual([expect.objectContaining({ issue: { id: 'echec' } })]);
+    expect(versEchec.entrees).toEqual([expect.objectContaining({ issue: { genre: 'echec' } })]);
     expect(versEchec.acquis ?? 0, 'un échec n’ajoute aucun DR').toBe(0);
   });
 
@@ -173,7 +173,7 @@ describe('la Focalisation au journal : une issue dérivée de son résultat (#45
       expect(acquis, 'la réussite forcée gagne du DR').toBeGreaterThan(0);
       expect(entrees).toEqual([
         { sorte: 'fait', fait: { genre: 'reserve', cible: 'L', camp: 'groupe', champ: 'resilience', valeur: -1, total: 1 }, nom: 'Lanceur' },
-        { sorte: 'focalisation', lanceur: 'Lanceur', sort: { id: SORT.id }, issue: { id: 'reussie', dr: acquis } },
+        { sorte: 'focalisation', lanceur: 'Lanceur', sort: { id: SORT.id }, issue: { genre: 'reussie', dr: acquis } },
       ]);
     }
   });

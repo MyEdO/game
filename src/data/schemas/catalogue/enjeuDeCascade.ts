@@ -53,8 +53,8 @@ export function enjeuParleSousCatalogue(stake: Parameters<typeof enjeuParle>[0] 
   return stake && 'from' in stake ? !!porteurDEnjeu(stake.from, cat) : enjeuParle(stake);
 }
 
-/** Un Enjeu dérivé se forme quand la source nomme une entrée sous `cat`. */
-export function derivedStake(from: EffectSource | undefined, cat: Catalogue): DerivedStake | undefined {
-  if (!from || !porteurDEnjeu(from, cat)) return undefined;
+/** L'Enjeu dérivé de l'entité `from`, que porte une fiche sous `cat`. */
+export function derivedStake(from: EffectSource, cat: Catalogue): DerivedStake {
+  if (!porteurDEnjeu(from, cat)) throw new Error(`derivedStake('${from.kind}/${from.id}') : aucune fiche — une surface qui LANCE dit ce qu'elle met en jeu`);
   return { from: { kind: from.kind, id: from.id } };
 }

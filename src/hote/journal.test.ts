@@ -312,11 +312,11 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
     const defenseur = { ...campDe('endurance', { sujet: { teste: { characteristic: 'endurance' }, difficulte: 'intermediaire', precision: { libelle: fixtureText('Étreinte') } }, roll: 21, cible: 55, dr: 3 }), nom: fixtureText('Brawn'), dr: 3 };
     const opposition = (vainqueur: VainqueurOppose, drAccorde?: number): EntreeDuJournal =>
       ({ sorte: 'opposition', attaquant, defenseur: { ...defenseur, ...(drAccorde ? { drAccorde } : {}) }, vainqueur });
-    expect(redigerLEntree(opposition('defenseur'))).toBe('Gobelin (Force/Athlétisme) 33/40 (DR +0) vs Brawn (Endurance — Étreinte) 21/55 (DR +3) — résiste.');
-    expect(redigerLEntree(opposition('attaquant'))).toBe('Gobelin (Force/Athlétisme) 33/40 (DR +0) vs Brawn (Endurance — Étreinte) 21/55 (DR +3) — l’emporte.');
+    expect(redigerLEntree(opposition('defenseur'))).toBe('Gobelin (Force/Athlétisme) 33/40 (DR +0) vs Brawn (Endurance — Étreinte) 21/55 (DR +3) — Brawn l’emporte.');
+    expect(redigerLEntree(opposition('attaquant'))).toBe('Gobelin (Force/Athlétisme) 33/40 (DR +0) vs Brawn (Endurance — Étreinte) 21/55 (DR +3) — Gobelin l’emporte.');
     expect(redigerLEntree(opposition('egalite'))).toBe('Gobelin (Force/Athlétisme) 33/40 (DR +0) vs Brawn (Endurance — Étreinte) 21/55 (DR +3) — égalité, rien ne se passe.');
     // LDB 62 l.280
-    expect(redigerLEntree(opposition('defenseur', 1))).toBe('Gobelin (Force/Athlétisme) 33/40 (DR +0) vs Brawn (Endurance — Étreinte) 21/55 (DR +3+1) — résiste.');
+    expect(redigerLEntree(opposition('defenseur', 1))).toBe('Gobelin (Force/Athlétisme) 33/40 (DR +0) vs Brawn (Endurance — Étreinte) 21/55 (DR +3+1) — Brawn l’emporte.');
   });
 
   it('un dé nu : son total, avec son unité, porteur ou non', () => {
@@ -371,22 +371,22 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
 
 describe('le journal rédige un coup (#4574)', () => {
   const camps: CampsDuCoup = { attaquant: fixtureText('Brawn'), cible: fixtureText('Gobelin') };
-  const touche: ToucheDuCoup = { id: 'touche', ...camps, forme: 'humanoide', mitigation: { pa: 'touches', be: 'deduit' } };
+  const touche: ToucheDuCoup = { genre: 'touche', ...camps, forme: 'humanoide', mitigation: { pa: 'touches', be: 'deduit' } };
   const chiffres = (c: Partial<ChiffresDuCoup> = {}): ChiffresDuCoup => ({ lieu: 'corps', relance: false, critique: false, degats: 9, blessures: 5, ...c });
   const coup = (issue: ToucheDuCoup = touche, c: Partial<ChiffresDuCoup> = {}, plus: Partial<Extract<EntreeDuCoup, { chiffres: unknown }>> = {}): EntreeDuCoup =>
     ({ sorte: 'coup', issue, chiffres: chiffres(c), ...plus });
 
   it('un coup sans touche se dit par son issue', () => {
-    expect(redigerLEntree({ sorte: 'coup', issue: { id: 'manque', ...camps } })).toBe('Brawn manque Gobelin.');
-    expect(redigerLEntree({ sorte: 'coup', issue: { id: 'rateEtAvantage', ...camps, unite: 'avantage', n: 1 } })).toBe('Brawn rate son attaque ; Gobelin gagne +1 Avantage.');
-    expect(redigerLEntree({ sorte: 'coup', issue: { id: 'rateEtAvantage', ...camps, unite: 'momentum', n: 3 } })).toBe('Brawn rate son attaque ; Gobelin gagne +3 Élan.');
-    expect(redigerLEntree({ sorte: 'coup', issue: { id: 'echangeNeutre', ...camps } })).toBe("Échange neutre : ni Brawn ni Gobelin ne prend l'avantage.");
+    expect(redigerLEntree({ sorte: 'coup', issue: { genre: 'manque', ...camps } })).toBe('Brawn manque Gobelin.');
+    expect(redigerLEntree({ sorte: 'coup', issue: { genre: 'rateEtAvantage', ...camps, unite: 'avantage', n: 1 } })).toBe('Brawn rate son attaque ; Gobelin gagne +1 Avantage.');
+    expect(redigerLEntree({ sorte: 'coup', issue: { genre: 'rateEtAvantage', ...camps, unite: 'momentum', n: 3 } })).toBe('Brawn rate son attaque ; Gobelin gagne +3 Élan.');
+    expect(redigerLEntree({ sorte: 'coup', issue: { genre: 'echangeNeutre', ...camps } })).toBe("Échange neutre : ni Brawn ni Gobelin ne prend l'avantage.");
     // EERC 030 l.39
-    expect(redigerLEntree({ sorte: 'coup', issue: { id: 'localisationAbsente', ...camps, lieu: 'tete' } })).toBe('Brawn touche Gobelin (Tête), mais cette Localisation est absente : le coup rate.');
-    expect(redigerLEntree({ sorte: 'coup', issue: { id: 'horsDePortee', attaquant: camps.attaquant } })).toBe('Brawn : cible hors de portée.');
+    expect(redigerLEntree({ sorte: 'coup', issue: { genre: 'localisationAbsente', ...camps, lieu: 'tete' } })).toBe('Brawn touche Gobelin (Tête), mais cette Localisation est absente : le coup rate.');
+    expect(redigerLEntree({ sorte: 'coup', issue: { genre: 'horsDePortee', attaquant: camps.attaquant } })).toBe('Brawn : cible hors de portée.');
     // LDB 62 l.272
-    expect(redigerLEntree({ sorte: 'coup', issue: { id: 'repoussement', ...camps, metres: 2, bloque: false } })).toBe('Brawn repousse Gobelin de 2 m (Perturbante).');
-    expect(redigerLEntree({ sorte: 'coup', issue: { id: 'repoussement', ...camps, metres: 3, bloque: true } })).toBe('Brawn repousse Gobelin de 3 m (Perturbante — recul bloqué).');
+    expect(redigerLEntree({ sorte: 'coup', issue: { genre: 'repoussement', ...camps, metres: 2, bloque: false } })).toBe('Brawn repousse Gobelin de 2 m (Perturbante).');
+    expect(redigerLEntree({ sorte: 'coup', issue: { genre: 'repoussement', ...camps, metres: 3, bloque: true } })).toBe('Brawn repousse Gobelin de 3 m (Perturbante — recul bloqué).');
   });
 
   it('une touche dit sa Localisation, ses Dégâts, ce qui les a mitigés et ses Blessures (LDB 18 l.53, l.55)', () => {
@@ -418,14 +418,14 @@ describe('le journal rédige un coup (#4574)', () => {
   it('chaque incident suit la ligne du coup, sur les noms du coup (LDB 14 l.106, l.116 ; LDB 43 l.107)', () => {
     const avec = (incidents: IncidentDuCoup[]) => redigerLEntree(coup(touche, {}, { incidents }));
     const tete = 'Brawn touche Gobelin (Corps) : 9 dégâts − 4 (Endurance et armure) = 5 Blessures.';
-    expect(avec([{ id: 'tirDansLeTas', reussiteDueAuBonus: true }])).toBe(`${tete} Tir dans le tas : Gobelin est touché au hasard (succès dû au bonus → 0 DR).`);
-    expect(avec([{ id: 'tirDansLeTas', reussiteDueAuBonus: false }])).toBe(`${tete} Tir dans le tas : Gobelin est touché au hasard.`);
-    expect(avec([{ id: 'tirDevieDansLaMelee' }])).toBe(`${tete} Le tir dévie dans la mêlée et touche Gobelin !`);
-    expect(avec([{ id: 'riposte' }])).toBe(`${tete} Brawn contre-attaque en défendant.`);
-    expect(avec([{ id: 'reactionDeBouclier' }])).toBe(`${tete} Brawn riposte du bouclier comme si c’était son Action.`);
-    expect(avec([{ id: 'reveil' }, { id: 'riposte' }])).toBe(`${tete} Brawn réveille Gobelin en l’attaquant. Brawn contre-attaque en défendant.`);
-    expect(avec([{ id: 'martyr', pretre: fixtureText('Prêtre') }])).toBe('Brawn touche Gobelin (Corps). Martyr : Prêtre reçoit les Dégâts à la place de Gobelin.');
-    expect(redigerLEntree({ sorte: 'coup', issue: { id: 'manque', ...camps }, incidents: [{ id: 'riposte' }] })).toBe('Brawn manque Gobelin. Brawn contre-attaque en défendant.');
+    expect(avec([{ genre: 'tirDansLeTas', reussiteDueAuBonus: true }])).toBe(`${tete} Tir dans le tas : Gobelin est touché au hasard (succès dû au bonus → 0 DR).`);
+    expect(avec([{ genre: 'tirDansLeTas', reussiteDueAuBonus: false }])).toBe(`${tete} Tir dans le tas : Gobelin est touché au hasard.`);
+    expect(avec([{ genre: 'tirDevieDansLaMelee' }])).toBe(`${tete} Le tir dévie dans la mêlée et touche Gobelin !`);
+    expect(avec([{ genre: 'riposte' }])).toBe(`${tete} Brawn contre-attaque en défendant.`);
+    expect(avec([{ genre: 'reactionDeBouclier' }])).toBe(`${tete} Brawn riposte du bouclier comme si c’était son Action.`);
+    expect(avec([{ genre: 'reveil' }, { genre: 'riposte' }])).toBe(`${tete} Brawn réveille Gobelin en l’attaquant. Brawn contre-attaque en défendant.`);
+    expect(avec([{ genre: 'martyr', pretre: fixtureText('Prêtre') }])).toBe('Brawn touche Gobelin (Corps). Martyr : Prêtre reçoit les Dégâts à la place de Gobelin.');
+    expect(redigerLEntree({ sorte: 'coup', issue: { genre: 'manque', ...camps }, incidents: [{ genre: 'riposte' }] })).toBe('Brawn manque Gobelin. Brawn contre-attaque en défendant.');
   });
 
   it('un coup est au ton neutre', () => {
@@ -434,9 +434,9 @@ describe('le journal rédige un coup (#4574)', () => {
 
   it('la forme refuse un id hors vocabulaire, une charge étrangère, une chaîne brute en nom', () => {
     // @ts-expect-error un id hors du vocabulaire fermé
-    const horsVocabulaire: IncidentDuCoup = { id: 'parade' };
+    const horsVocabulaire: IncidentDuCoup = { genre: 'parade' };
     // @ts-expect-error une charge étrangère à son id
-    const charge: IncidentDuCoup = { id: 'riposte', encaisses: 2 };
+    const charge: IncidentDuCoup = { genre: 'riposte', encaisses: 2 };
     // @ts-expect-error un nom brut ne se pose pas sur un champ `PlayerText`
     const brut: CampsDuCoup = { attaquant: 'Brawn', cible: camps.cible };
     expect([horsVocabulaire, charge, brut]).toHaveLength(3);
@@ -452,16 +452,16 @@ describe('le journal rédige une incantation et une Focalisation (#4574)', () =>
   const langue = { skill: { id: 'langue', spec: 'magick' } } as const;
 
   it('chaque issue d’incantation a sa phrase (LDB 46 l.22-24, l.28-32 ; VDM 02 l.55 ; #98)', () => {
-    expect(redigerLEntree(incantation({ id: 'echec' }))).toBe(`Elsa échoue à incanter ${nomDuSort}.`);
-    expect(redigerLEntree(incantation({ id: 'sousLeNi', dr: 2, ni: 6 }))).toBe(`Elsa incante ${nomDuSort} mais sans assez de puissance (DR 2 < NI 6).`);
-    expect(redigerLEntree(incantation({ id: 'lance', dr: 4 }))).toBe(`Elsa lance ${nomDuSort} (DR 4).`);
-    expect(redigerLEntree(incantation({ id: 'rituelEchoue' }))).toBe(`Elsa : le Rituel ${nomDuSort} échoue.`);
-    expect(redigerLEntree(incantation({ id: 'puissanceTotale' }))).toBe(`Elsa lance ${nomDuSort} (Puissance totale — Critique).`);
-    expect(redigerLEntree(incantation({ id: 'nonMaitrisee', competence: langue }))).toBe(`Elsa ne maîtrise pas ${testSkillLabel(langue)} et ne peut pas incanter ${nomDuSort}.`);
-    expect(redigerLEntree(incantation({ id: 'lance', dr: 4, garanti: true }))).toBe(`Elsa lance ${nomDuSort} (DR 4, réussite garantie, sans jet).`);
-    expect(redigerLEntree(incantation({ id: 'lance', dr: 4, critique: 'critique' }))).toBe(`Elsa — Incantation CRITIQUE : ${nomDuSort} (DR 4), effet Incantation Critique choisi.`);
-    expect(redigerLEntree(incantation({ id: 'lance', dr: 4, critique: 'puissance' }))).toBe(`Elsa — Incantation CRITIQUE : ${nomDuSort} (DR 4), Puissance totale.`);
-    expect(redigerLEntree(incantation({ id: 'lance', dr: 4, critique: 'ineluctable' }))).toBe(`Elsa — Incantation CRITIQUE : ${nomDuSort} (DR 4), Force inéluctable : le Sort ne peut pas être Dissipé.`);
+    expect(redigerLEntree(incantation({ genre: 'echec' }))).toBe(`Elsa échoue à incanter ${nomDuSort}.`);
+    expect(redigerLEntree(incantation({ genre: 'sousLeNi', dr: 2, ni: 6 }))).toBe(`Elsa incante ${nomDuSort} mais sans assez de puissance (DR 2 < NI 6).`);
+    expect(redigerLEntree(incantation({ genre: 'lance', dr: 4 }))).toBe(`Elsa lance ${nomDuSort} (DR 4).`);
+    expect(redigerLEntree(incantation({ genre: 'rituelEchoue' }))).toBe(`Elsa : le Rituel ${nomDuSort} échoue.`);
+    expect(redigerLEntree(incantation({ genre: 'puissanceTotale' }))).toBe(`Elsa lance ${nomDuSort} (Puissance totale — Critique).`);
+    expect(redigerLEntree(incantation({ genre: 'nonMaitrisee', competence: langue }))).toBe(`Elsa ne maîtrise pas ${testSkillLabel(langue)} et ne peut pas incanter ${nomDuSort}.`);
+    expect(redigerLEntree(incantation({ genre: 'lance', dr: 4, garanti: true }))).toBe(`Elsa lance ${nomDuSort} (DR 4, réussite garantie, sans jet).`);
+    expect(redigerLEntree(incantation({ genre: 'lance', dr: 4, critique: 'critique' }))).toBe(`Elsa — Incantation CRITIQUE : ${nomDuSort} (DR 4), effet Incantation Critique choisi.`);
+    expect(redigerLEntree(incantation({ genre: 'lance', dr: 4, critique: 'puissance' }))).toBe(`Elsa — Incantation CRITIQUE : ${nomDuSort} (DR 4), Puissance totale.`);
+    expect(redigerLEntree(incantation({ genre: 'lance', dr: 4, critique: 'ineluctable' }))).toBe(`Elsa — Incantation CRITIQUE : ${nomDuSort} (DR 4), Force inéluctable : le Sort ne peut pas être Dissipé.`);
   });
 
   it('chaque étape du déroulé d’un Sort a sa phrase, de ton neutre (LDB 46 l.111 ; LDB 85 l.302 ; LDB 47 l.340 ; LDB 40 l.36)', () => {
@@ -477,30 +477,30 @@ describe('le journal rédige une incantation et une Focalisation (#4574)', () =>
   });
 
   it('chaque issue de Focalisation a sa phrase (LDB 46 l.128-132)', () => {
-    expect(redigerLEntree(focalisation({ id: 'reussie', dr: 4 }))).toBe(`Elsa focalise ${nomDuSort} (+4 DR).`);
-    expect(redigerLEntree(focalisation({ id: 'echec' }))).toBe(`Elsa échoue à focaliser ${nomDuSort}.`);
+    expect(redigerLEntree(focalisation({ genre: 'reussie', dr: 4 }))).toBe(`Elsa focalise ${nomDuSort} (+4 DR).`);
+    expect(redigerLEntree(focalisation({ genre: 'echec' }))).toBe(`Elsa échoue à focaliser ${nomDuSort}.`);
   });
 
   it('une Focalisation critique dit son critique à la place de sa réussite (LDB 46 l.136 ; VDM 02 l.145)', () => {
-    expect(redigerLEntree(focalisation({ id: 'reussie', dr: 4, critique: 'lancable' }))).toBe(`Elsa — Focalisation CRITIQUE : ${nomDuSort} est lançable au prochain Round (NI 0) !`);
-    expect(redigerLEntree(focalisation({ id: 'reussie', dr: 4, critique: 'bonus' }))).toBe(`Elsa — Focalisation CRITIQUE : ${nomDuSort} (+4 DR, plus le Bonus de Force Mentale).`);
+    expect(redigerLEntree(focalisation({ genre: 'reussie', dr: 4, critique: 'lancable' }))).toBe(`Elsa — Focalisation CRITIQUE : ${nomDuSort} est lançable au prochain Round (NI 0) !`);
+    expect(redigerLEntree(focalisation({ genre: 'reussie', dr: 4, critique: 'bonus' }))).toBe(`Elsa — Focalisation CRITIQUE : ${nomDuSort} (+4 DR, plus le Bonus de Force Mentale).`);
   });
 
   it('la perte d’une réserve de Focalisation a sa phrase (LDB 46 l.130, l.144)', () => {
-    expect(redigerLEntree(focalisation({ id: 'perdue', dr: 3 }))).toBe(`Elsa perd les 3 DR focalisés sur ${nomDuSort}.`);
+    expect(redigerLEntree(focalisation({ genre: 'perdue', dr: 3 }))).toBe(`Elsa perd les 3 DR focalisés sur ${nomDuSort}.`);
   });
 
   it('une incantation et une Focalisation sont au ton neutre', () => {
-    expect([tonDeLEntree(incantation({ id: 'echec' })), tonDeLEntree(focalisation({ id: 'reussie', dr: 1 }))]).toEqual(['neutre', 'neutre']);
+    expect([tonDeLEntree(incantation({ genre: 'echec' })), tonDeLEntree(focalisation({ genre: 'reussie', dr: 1 }))]).toEqual(['neutre', 'neutre']);
   });
 
   it('la forme refuse un id hors vocabulaire, une charge étrangère, une chaîne brute en nom', () => {
     // @ts-expect-error un id hors du vocabulaire fermé
-    const horsVocabulaire: IssueDeLIncantation = { id: 'maladresse' };
+    const horsVocabulaire: IssueDeLIncantation = { genre: 'maladresse' };
     // @ts-expect-error une charge étrangère à son id
-    const charge: IssueDeLaFocalisation = { id: 'echec', dr: 2 };
+    const charge: IssueDeLaFocalisation = { genre: 'echec', dr: 2 };
     // @ts-expect-error un nom brut ne se pose pas sur un champ `PlayerText`
-    const brut: EntreeDuJournal = { sorte: 'incantation', lanceur: 'Elsa', sort, issue: { id: 'echec' } };
+    const brut: EntreeDuJournal = { sorte: 'incantation', lanceur: 'Elsa', sort, issue: { genre: 'echec' } };
     expect([horsVocabulaire, charge, brut]).toHaveLength(3);
   });
 });
@@ -1367,7 +1367,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     passageConnu: [[{ motif: 'passageConnu', peril: 'Rochers' }, 'Cobaye connaît le passage : Rochers, sans Test.']],
     salissuresAuPire: [[{ motif: 'salissuresAuPire', niveau: 5 }, 'Cobaye : les Salissures sont déjà au pire (niveau 5).']],
     bourseIntacte: [[{ motif: 'bourseIntacte' }, t('if.noPurseEvent')]],
-    extenuePendantLEtape: [[{ motif: 'extenuePendantLEtape', activite: 'Récupérer' }, 'Cobaye, Exténué pendant cette Étape, ne peut pas Récupérer.']],
+    etatPendantLEtape: [[{ motif: 'etatPendantLEtape', etat: { id: 'extenue' }, activite: 'Récupérer' }, 'Cobaye, Exténué pendant cette Étape, ne peut pas Récupérer.']],
     sansRumeurNeuve: [[{ motif: 'sansRumeurNeuve' }, 'Cobaye n’apprend aucune rumeur neuve sur un marché connu.']],
     marinSansFiche: [[{ motif: 'marinSansFiche' }, 'Cobaye tombe sur un marin de l’équipage, qui n’a pas de fiche : sans effet.']],
     chuteSansDegat: [[{ motif: 'chuteSansDegat' }, t('fall.jumpSafe', { name: 'Cobaye' })]],

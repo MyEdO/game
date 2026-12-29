@@ -17,7 +17,6 @@ import { testScene } from '../scenes/test-fixture';
 import { seedBattleRng } from './battleRng';
 import { hasCondition, COND, stacks } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
-import type { CascadeStep } from './pendings/cascade';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -74,7 +73,7 @@ describe('#500 — BattleZone.onCross à Test : Forêt d’épines (LDB 48 l.749
     const { hero, caster } = setup();
     applyZoneCrossings(banc.getState, banc.setState, hero, { x: 5, y: 10 }, [{ x: 5, y: 10 }, { x: 6, y: 10 }]);
     const p = banc.getState().pendingCascade!;
-    const step = p.participants.find((s) => s.kind === 'testDeclenche')! as CascadeStep;
+    const step = p.participants.find((s) => s.kind === 'testDeclenche')!;
     // Force le jet ÉCHOUÉ (pattern forcé du repo — `gesundheit-sl-scene.hors-store.test.ts` — bypass le d100).
     banc.setState({
       pendingCascade: {

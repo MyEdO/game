@@ -33,7 +33,7 @@ import type { CascadeStep } from '../pendings/cascade';
 import { capEnCombat } from '../planDeNavire';
 import { refuserGeste } from '../refusVisible';
 import { idDansLaSequence, openBand } from '../rollSeam';
-import { crewTestContributors, navigationDuNavire, shipCrewAssignments, withCrewActed } from '../shipCrew';
+import { navigationDuNavire, shipCrewAssignments, titulairesDuTestDEquipage, withCrewActed } from '../shipCrew';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { batteryBlock } from '../targetingModes';
 import { gacherLaVisee } from '../visee';
@@ -103,7 +103,7 @@ function lacherLaBordee(get: Get, set: SetFn, ship: Combatant, target: Combatant
  *  sur place. Rend `false` quand elle est refusée ou retenue. Sous le pilote de l'IA, un servant que son dieu ou sa Conscience
  *  retient la tait. MDG 14 l.39, l.128 ; LDB 40 l.25-31 ; LDB 41 l.76 */
 export function ouvrirLaBordee(get: Get, set: SetFn, shipId: string, targetId: string): boolean {
-  const { battle, scene, party, catalogue } = get();
+  const { battle, scene, catalogue } = get();
   const ship = inBattleId(battle, shipId);
   const target = inBattleId(battle, targetId);
   if (!battle || !ship?.pos || !target?.pos) return false;
@@ -116,7 +116,7 @@ export function ouvrirLaBordee(get: Get, set: SetFn, shipId: string, targetId: s
     ? (tireur, faits) => (refuseParSonDieu(get, set, tireur, faits) ? null : franchirLaConscience(get, set, tireur, faits) || null)
     : (tireur, faits) => franchirLaPorte(get, set, tireur, faits, { verbe: 'ouvrirLaBordee', args: [shipId, targetId] }) || null);
   if (!passe) return false;
-  const titulaires = crewTestContributors(ship, battle.combatants, 'batterie', new Set(party.map((h) => h.id)), navigationDuNavire(get, ship), undefined, catalogue);
+  const titulaires = titulairesDuTestDEquipage(get, ship, battle.combatants, 'batterie');
   if (!titulaires.length) return refuser({ motif: 'bordeeSansServant', navire: nomDe(ship) });
   const { rows, meta } = rangeesDEquipage(get, ship, {
     type: 'batterie', titulaires, aBord: battle.combatants, avaries: ship, pont: (marin) => marin.envPrecipitation,

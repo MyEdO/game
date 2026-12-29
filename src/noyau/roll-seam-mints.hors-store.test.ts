@@ -106,34 +106,6 @@ describe('#1262 — monoStep : un porteur, un jet, une cible', () => {
     }, CATALOGUE)!;
     expect(step.reveal!.title).toBe('Ce qui vient d’arriver');
   });
-
-  /**
-   * LE RÉSIDUEL DU MURAGE, FIGÉ (#1262 V2 L6d) — `MonoSpec.stake` est requis à la DÉCLARATION, mais sa
-   * valeur peut être `undefined` (aucun enjeu déclaré, aucun porteur résoluble). Ce que fait la porte
-   * alors n'est PAS ce qu'elle fait d'une cible non calculable, et la différence est un CHOIX :
-   *  · cible non calculable → `undefined` : l'étape serait un jet fantôme, validé sans qu'aucun dé ne
-   *    tombe — mieux vaut ne rien ouvrir ;
-   *  · enjeu muet → l'étape s'ouvre QUAND MÊME (le jet est dû ; le taire coûterait au joueur son jet),
-   *    et le refus est JOURNALISÉ (DEV : throw ; PROD : `console.error`).
-   * Sans ce contrat, transformer le journal en `return undefined` passerait toutes les suites, et un
-   * jet DÛ disparaîtrait en silence — exactement ce que ce chantier combat.
-   */
-  it('enjeu MUET → l’étape s’ouvre QUAND MÊME, et le refus est journalisé (PROD simulée)', () => {
-    vi.stubEnv('DEV', false);
-    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const step = monoStep({ id: 'muet', kind: cleDeFixture('k'), label: fixtureText('Jet dû'), actor: hero('H1'), difficulty: 'intermediaire', stake: undefined, ligne: { test: { characteristic: 'force-mentale' } } }, CATALOGUE);
-    expect(step, 'le jet DÛ ne disparaît pas : l’étape existe').toBeTruthy();
-    expect(step!.target, 'et elle lance pour de vrai (cible calculée)').toBe(40);
-    expect(stepInteraction(step!)).toBe('jet');
-    expect(spy).toHaveBeenCalledTimes(1);
-    expect(String(spy.mock.calls[0][0])).toMatch(/enjeu MUET/);
-  });
-
-  it('enjeu MUET en DEV → THROW : la dégradation se voit au premier passage', () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    expect(() => monoStep({ id: 'muet', kind: cleDeFixture('k'), label: fixtureText('Jet dû'), actor: hero('H1'), difficulty: 'intermediaire', stake: undefined, ligne: { test: { characteristic: 'force-mentale' } } }, CATALOGUE))
-      .toThrow(/enjeu MUET/);
-  });
 });
 
 describe('#1262 — tableStep : une table se pose dé à lancer', () => {
@@ -326,6 +298,7 @@ describe('#1262 — pushBand : la bande APPENDUE porte sa possession (assertion 
 
   it('DEUX porteurs de sièges distincts → bande de GROUPE, et la rangée de l’INVITÉ reste à JOUER', () => {
     pushBand(banc.getState, banc.setState, {
+      stake: { authored: 'Le Test.' },
       id: 'peur', kind: 'psychologieDeCombat', label: fixtureText('Peur'), difficulty: 'intermediaire',
       porteurs: [{ actor: h1, ligne: { test: { characteristic: 'force-mentale' } } }, { actor: h2, ligne: { test: { characteristic: 'force-mentale' } } }],
     });
@@ -340,6 +313,7 @@ describe('#1262 — pushBand : la bande APPENDUE porte sa possession (assertion 
 
   it('porteur UNIQUE de l’invité → l’étape le NOMME, et la fenêtre va à SON siège (jamais à l’hôte)', () => {
     pushBand(banc.getState, banc.setState, {
+      stake: { authored: 'Le Test.' },
       id: 'terreur', kind: 'psychologieDeCombat', label: fixtureText('Terreur'), difficulty: 'intermediaire',
       porteurs: [{ actor: h1, ligne: { test: { characteristic: 'force-mentale' } } }],
     });
@@ -352,7 +326,7 @@ describe('#1262 — pushBand : la bande APPENDUE porte sa possession (assertion 
   });
 
   it('zéro porteur → rien n’est appendu (aucune règle mise en jeu)', () => {
-    pushBand(banc.getState, banc.setState, { id: 'vide', kind: cleDeFixture('k'), label: fixtureText('L'), difficulty: 'intermediaire', porteurs: [] });
+    pushBand(banc.getState, banc.setState, { stake: { authored: 'Le Test.' }, id: 'vide', kind: cleDeFixture('k'), label: fixtureText('L'), difficulty: 'intermediaire', porteurs: [] });
     expect(banc.getState().pendingCascade).toBeNull();
   });
 });
@@ -386,7 +360,7 @@ describe('#1262 V2 — la FILE d’entretien et la FABRIQUE de nuit n’accepten
 
   it('la FABRIQUE de bandes refuse une étape manuscrite, et rend une bande possédée', () => {
     // @ts-expect-error — `nightBands` ENTRE à la marque : rien de manuscrit ne rejoint une séquence par là.
-    nightBands([LITTERAL]);
+    void (() => nightBands([LITTERAL]));
     const [band] = nightBands([minte()]);
     expect(band.participants!.map((r) => r.id), 'le porteur descend en RANGÉE').toEqual(['H1']);
     expect(band.actorId, 'porteur unique → la fenêtre va à SON siège').toBe('H1');

@@ -35,7 +35,7 @@ import { type RapportDeRencontre } from './tourDeCampagne/rencontre';
 import type { CreatorDraft, StepId } from './creation/brouillon';
 import type { GesteDuBrouillon } from './creation/vueDeLaCreation';
 import type { MachinerieDuNoyau } from './machinerieDuNoyau';
-import { appeler, brancheePour, brancher, demander, fermer, ouvrirLesAppels, poserLInstantane, type ResultatDeLAppel } from './partie/appels';
+import { appeler, brancheePour, brancher, demander, fermer, ouvrirLesAppels, poserLInstantane, suspendre, type ResultatDeLAppel } from './partie/appels';
 import { jouerLeFlowDeScene, refusDeGererUnLieuDeReserve, remettreLesDotations, sousLAutorite, type DemandeDeDotation, type FlowFourni } from './partie/gestes';
 
 /** Une intention : l'appel d'une action du noyau, au nom du siège `siege` s'il est posé. */
@@ -116,6 +116,8 @@ export interface Partie {
    *  Chaque ligne de combat reçue qui nomme son entité pousse son geste, comme chez l'hôte. Le premier instantané, ou un
    *  `lignesAuJournal` qui recule (une autre partie), devient la référence sans ligne, ni geste, ni `marqueGagnee`. `neuve` et `autreScene` (`InstantaneApplique`) servent l'écran de l'hôte. */
   recevoir: (instantane: Record<string, unknown>) => ResultatDeLAppel & { neuve: boolean; autreScene: boolean };
+  /** Suspend la partie entre deux appels (`ProprietaireDuJeu.suspendre`) : le prochain la rebranche. MyEdO/game#7945 */
+  suspendre: () => void;
   fermer: () => void;
 }
 
@@ -236,6 +238,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       });
       return { ...resultat, ...drapeaux };
     },
+    suspendre: () => suspendre(appels),
     fermer: () => fermer(appels),
   };
 }

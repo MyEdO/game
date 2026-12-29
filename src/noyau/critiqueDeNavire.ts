@@ -140,7 +140,7 @@ const aBordSansFiche = (etat: ReturnType<Get>, coque: Combatant, deCampagne: boo
  *  jeu l'hébergeant d'ici là (`pnjsHeberges`). MDG 13 l.668 */
 function eclatsSurUnMembre(get: Get, set: Set, poste: PosteDuBord, eclats: GameOp[], auteurId: string | null, rangee: string): Applique {
   const { catalogue, forgerUnId, gameTime } = get();
-  const membre = membreDuBord(poste, forgerUnId('membre-du-bord'), sourceDeLaGraine, catalogue);
+  const membre = membreDuBord(get(), poste, forgerUnId('membre-du-bord'), sourceDeLaGraine);
   set({ pnjsHeberges: [...get().pnjsHeberges, { poste, fiche: membre }] });
   const avant = comptePorteursDeSuite(get());
   const dit = applyOps(membre, eclats, { idNeuf: forgerUnId, auteurId, effectId: rangee, catalogue, now: gameTime, ...crochetsDeBlessure(get, set) });

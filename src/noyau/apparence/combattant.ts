@@ -179,7 +179,7 @@ function occupeLaTete(portee: Portee, cat: Catalogue): boolean {
 
 /** Les couleurs que `c` a tirées (`HeroDetails`), au nuancier de leur rangée (#5415) : ses cheveux, et la première de ses
  *  couleurs d'yeux, la palette n'ayant qu'un emplacement `yeux`. LDB 05 l.716, l.744-768 */
-function couleursTirees(c: Combatant, cat: Catalogue): Couleurs {
+export function couleursTirees(c: Pick<Combatant, 'details'>, cat: Catalogue): Couleurs {
   const cheveux = couleurTiree('cheveux', c.details?.cheveux, cat);
   const yeux = couleurTiree('yeux', c.details?.yeux?.[0], cat);
   return { ...(cheveux ? { cheveux } : {}), ...(yeux ? { yeux } : {}) };

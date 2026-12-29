@@ -8,18 +8,20 @@
  * refusé, un appui long montre aussi ce qui se joue, sans le jouer ; le toucher suivant cache. MyEdO/game#7513
  */
 import { apercu as apercuDuKit, bulle as bulleDuKit, esc, type Apercu } from './kit';
-import { lignesDApercu } from './pages';
+import { lignesDApercu, prose, type LecteurDeTable } from './pages';
 
 /** L'espace d'une ponctuation haute ou d'un guillemet de `texte`, insécable : la ligne ne se coupe ni avant l'une, ni à
  *  l'intérieur des autres. */
-const insecables = (texte: string): string => texte.replace(/(?<=\S) (?=[»:;!?])|(?<=«) |(?<=\d) (?=(?:CO|sc|j|km|m|L|Enc|DR|PX|%)(?![\p{L}\d]))|(?<=\d CO) (?=\d)/gu, '\u00a0');
+const insecables = (texte: string): string => texte.replace(/(?<=\S) (?=[»:;!?])|(?<=«) |(?<=\d) (?=(?:CO|sc|couronnes?|pistoles?|sous?|j|km|m|L|Enc|DR|PX|%)(?![\p{L}\d]))|(?<=\d CO) (?=\d)/gu, '\u00a0');
 
+/** Ce dont le texte ne se met pas en forme : une saisie, qui reste au joueur, et ce qui n'est pas du texte. */
+const BRUT = 'textarea, style, script';
 /** Rend insécables (`insecables`) les espaces des textes d'une racine ; ceux d'une saisie restent au joueur. */
 export function poserLesInsecables(racine: ParentNode): void {
   const marcheur = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
   while (marcheur.nextNode()) {
     const n = marcheur.currentNode as Text, dit = insecables(n.data);
-    if (dit !== n.data && !n.parentElement?.closest('textarea, style, script')) n.data = dit;
+    if (dit !== n.data && !n.parentElement?.closest(BRUT)) n.data = dit;
   }
 }
 
@@ -31,7 +33,7 @@ export function gloserAvec(glossaire: Record<string, string>): (racine: ParentNo
   return (racine) => {
     poserLesInsecables(racine);
     const marcheur = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, {
-      acceptNode: (n) => (n.parentElement?.closest('button, [data-bulle], [data-apercu], svg, .bulle-du-jeu, .apercu-du-jeu') || !presente.test(n.nodeValue ?? '') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+      acceptNode: (n) => (n.parentElement?.closest(`${BRUT}, button, [data-bulle], [data-apercu], svg, .bulle-du-jeu, .apercu-du-jeu`) || !presente.test(n.nodeValue ?? '') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
     });
     const noeuds: Text[] = [];
     while (marcheur.nextNode()) noeuds.push(marcheur.currentNode as Text);
@@ -56,8 +58,8 @@ export function gloserAvec(glossaire: Record<string, string>): (racine: ParentNo
   };
 }
 
-/** La bulle et l'aperçu de la page, posés par `installerLesSurvols`, le rendu du texte d'un aperçu, et ce qu'ils qualifient, là où il était quand ils l'ont montré. */
-interface Survols { bulle: HTMLElement; apercu: HTMLElement; texte: (texte: string) => Node[]; montre?: { porteur: HTMLElement; ou: DOMRect } }
+/** La bulle et l'aperçu de la page, posés par `installerLesSurvols`, ce qui lit les tables du texte d'un aperçu, et ce qu'ils qualifient, là où il était quand ils l'ont montré. */
+interface Survols { bulle: HTMLElement; apercu: HTMLElement; table?: LecteurDeTable; montre?: { porteur: HTMLElement; ou: DOMRect } }
 
 function cacher({ bulle, apercu }: Survols) {
   bulle.hidden = true;
@@ -85,12 +87,9 @@ function element(html: string): HTMLElement {
   return modele.content.firstElementChild as HTMLElement;
 }
 
-function poserLApercu({ apercu, texte }: Survols, porteur: HTMLElement, a: Apercu) {
-  const corps = document.createElement('div');
-  corps.className = 'corps-apercu';
+function poserLApercu({ apercu, table }: Survols, porteur: HTMLElement, a: Apercu) {
   const dits = [a.faits, a.texte].filter(Boolean).join('\n\n');
-  if (dits) corps.append(...texte(dits));
-  const rendu = element(apercuDuKit({ nom: esc(a.nom), nature: a.nature && esc(a.nature), corps: a.corps ?? `${a.lignes ? lignesDApercu(a.lignes) : ''}${dits ? corps.outerHTML : ''}`, planche: a.planche, pied: a.pied && esc(a.pied) }));
+  const rendu = element(apercuDuKit({ nom: esc(a.nom), nature: a.nature && esc(a.nature), corps: a.corps ?? `${a.lignes ? lignesDApercu(a.lignes) : ''}${dits ? `<div class="corps-apercu">${prose([dits], 'aperçu', { table })}</div>` : ''}`, planche: a.planche, pied: a.pied && esc(a.pied) }));
   apercu.className = `${rendu.className} apercu-du-jeu`;
   apercu.replaceChildren(...rendu.childNodes);
   poserLesInsecables(apercu);
@@ -172,20 +171,23 @@ function brancherLeToucher(survols: Survols, vie: AbortSignal | undefined): () =
   return () => suite;
 }
 
-/** Pose les survols une fois pour toute la page, le temps de `vie`, sans elle celui du document ; `texte` rend le texte d'un
- *  aperçu dans son corps. */
-export function installerLesSurvols(texte: (texte: string) => Node[], vie?: AbortSignal): void {
+/** Pose les survols une fois pour toute la page, le temps de `vie`, sans elle celui du document ; `table` lit les tables du
+ *  texte d'un aperçu (`prose`). */
+export function installerLesSurvols({ table, vie }: { table?: LecteurDeTable; vie?: AbortSignal } = {}): void {
   const bulle = element(bulleDuKit(''));
   bulle.classList.add('bulle-du-jeu');
   const apercu = element(apercuDuKit({ nom: '' }));
   apercu.classList.add('apercu-du-jeu');
-  const survols: Survols = { bulle, apercu, texte };
+  const survols: Survols = { bulle, apercu, table };
   const cacherLesSurvols = () => cacher(survols);
   cacherLesSurvols();
   document.body.append(bulle, apercu);
   vie?.addEventListener('abort', () => { bulle.remove(); apercu.remove(); });
   const suiteDuToucher = brancherLeToucher(survols, vie);
-  document.addEventListener('mouseover', (ev) => montrer(survols, ev.target), { signal: vie });
+  // Le survol qu'un doigt fait naître après son toucher ne montre rien : `brancherLeToucher` l'a fait.
+  let doigt = false;
+  for (const type of ['pointerdown', 'pointermove'] as const) document.addEventListener(type, (ev) => { doigt = ev.pointerType === 'touch'; }, { capture: true, signal: vie });
+  document.addEventListener('mouseover', (ev) => { if (!doigt) montrer(survols, ev.target); }, { signal: vie });
   document.addEventListener('focusin', (ev) => montrer(survols, ev.target), { signal: vie });
   document.addEventListener('scroll', () => {
     const { porteur, ou } = survols.montre ?? {}, la = porteur?.getBoundingClientRect();

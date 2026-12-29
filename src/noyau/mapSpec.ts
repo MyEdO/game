@@ -1024,9 +1024,7 @@ function assertAuthoredIds(spec: MapSpec, scene: Scene, cat: Catalogue): void {
     appearance(overlay.appearance, `wallLegend['${ch}']`);
   }
   for (const seg of scene.walls ?? []) {
-    const source = `arête (${seg.x},${seg.y},${seg.side}) z${seg.z ?? 0}`;
-    structure(seg.structure, source);
-    appearance(seg.appearance, source);
+    for (const [juger, id] of [[structure, seg.structure], [appearance, seg.appearance]] as const) juger(id, `arête (${seg.x},${seg.y},${seg.side}) z${seg.z ?? 0}`);
   }
   for (const [ch, rec] of Object.entries(spec.cells ?? {})) {
     appearance(rec.wall?.structure, `cells.${ch}.wall.structure`); // apparence de façade (cf. `CellRecipe`)

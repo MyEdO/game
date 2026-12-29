@@ -39,7 +39,7 @@ import { dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { WORLD_STEP_OWNER, type CascadeStep } from './pendings/cascade';
 import { setCadence } from '../engine/cadence';
-import { avanceEtapeCascade, cascadeDeTest, draineEtapes, exposesAuRisque, TESTE_DE_TEST } from './cascade.testkit';
+import { avanceEtapeCascade, cascadeDeTest, draineCascade, draineEtapes, type PoseDe, exposesAuRisque, TESTE_DE_TEST } from './cascade.testkit';
 import type { WorldMap } from './worldMap';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -66,9 +66,9 @@ function setGroupPurse(m: Money): void {
 function failCurrent(): void {
   const p = banc.getState().pendingCascade!;
   const cur = p.participants[p.cursor];
-  const ko = (t: number) => ({ roll: 100, target: t, sl: -5, success: false });
-  const at = (patch: Record<string, unknown>) =>
-    banc.setState({ pendingCascade: { ...p, participants: p.participants.map((s, i) => (i === p.cursor ? { ...s, ...patch } as CascadeStep : s)) } });
+  const ko = (t: number) => ({ roll: 100, target: t, sl: drFixe(-5), success: verdictFixe(false) });
+  const at = (patch: Pick<Partial<CascadeStep>, 'participants' | 'result'>) =>
+    banc.setState({ pendingCascade: { ...p, participants: p.participants.map((s, i) => (i === p.cursor ? { ...s, ...patch } : s)) } });
   if (cur.participants) at({ participants: cur.participants.map((r) => (r.result ? r : { ...r, result: ko(r.target) })) });
   else if (cur.target != null && !cur.result) at({ result: ko(cur.target) });
   else if (cur.de && !cur.de.result) banc.getState().jetLancer('cascadeTirage', cur.id);
@@ -86,19 +86,12 @@ function walkCascade(): string[] {
   return kinds;
 }
 
-/** Force les Tests du camp à ÉCHOUER (pour exercer l'Exposition) : verrouille un échec sur l'étape
- *  courante avant de la valider. Renvoie, par étape traversée, son `kind` et son nombre de RANGÉES. */
+/** Pose 100 sur le dé de chaque Test, mono ou de rangée ; tout autre dé est lancé. */
+const TEST_RATE: PoseDe = (etape, rangee) => (rangee || etape.target != null ? 100 : undefined);
+
+/** Force les Tests du camp à ÉCHOUER (pour exercer l'Exposition). Renvoie, par étape traversée, son `kind` et son nombre de RANGÉES. */
 function walkCascadeAbriFails(): { kind: string; rows: number }[] {
-  const seen: { kind: string; rows: number }[] = [];
-  let guard = 0;
-  while (banc.getState().pendingCascade && guard++ < 60) {
-    const p = banc.getState().pendingCascade!;
-    const cur = p.participants[p.cursor];
-    seen.push({ kind: cur.kind, rows: cur.participants?.length ?? 0 });
-    failCurrent();
-    banc.getState().jetValider('cascade');
-  }
-  return seen;
+  return draineEtapes(banc.getState, 60, TEST_RATE).map((e) => ({ kind: e.kind, rows: e.participants?.length ?? 0 }));
 }
 
 const hero = (p: Partial<Combatant> = {}): Combatant =>
@@ -328,28 +321,6 @@ describe('couchage À BORD (MDG) — le navire n’est pas un bivouac', () => {
 });
 
 describe('repos MULTI-JOURS (#347) — chaîne de cascades nuit-par-nuit, jamais un jet pré-résolu', () => {
-  const forceFailCurrent = failCurrent; // même geste (bande ou mono), sur la nuit courante de la chaîne
-
-  /** Déroule TOUTE la chaîne de nuits (échecs garantis sur chaque étape-jet) jusqu'à ce qu'aucune
-   *  cascade ne reste pendante — renvoie le nombre de fois où une cascade de nuit s'est ouverte. */
-  function walkNightChain(maxSteps = 200): number {
-    let nights = 0;
-    let sawEmpty = true;
-    let guard = 0;
-    while (guard++ < maxSteps) {
-      const p = banc.getState().pendingCascade;
-      if (!p) {
-        if (!sawEmpty) { nights++; sawEmpty = true; }
-        if (!banc.getState().pendingCascade) break; // rien d'autre ne s'ouvrira
-        continue;
-      }
-      sawEmpty = false;
-      forceFailCurrent();
-      banc.getState().jetValider('cascade');
-    }
-    return nights;
-  }
-
   it('2 nuits d’affilée sans ration : CHAQUE nuit est SA PROPRE cascade influençable, non pré-résolue', () => {
     const starving = hero({ id: 'h1', label: 'Hilda', hunger: { days: 1, tests: 0, failures: 0 } });
     banc.setState({ party: [starving], scene: emptyScene('scene-test', 10, 10), pendingRest: null }); // camp (gratuit) → aucune bourse à semer
@@ -367,7 +338,7 @@ describe('repos MULTI-JOURS (#347) — chaîne de cascades nuit-par-nuit, jamais
     expect(banc.getState().party[0].hunger!.tests).toBe(0); // DIFFÉRÉ, pas roulé en eager
 
     // Valider la nuit 1 (échec garanti) → conséquence appliquée UNE fois.
-    forceFailCurrent();
+    failCurrent();
     banc.getState().jetValider('cascade');
     expect(banc.getState().party[0].hunger!.tests).toBe(1);
     expect(banc.getState().party[0].hunger!.failures).toBe(1); // 1er échec (l.422)
@@ -415,7 +386,7 @@ describe('repos MULTI-JOURS (#347) — chaîne de cascades nuit-par-nuit, jamais
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true }, jours: 4 });
     banc.getState().fenetreChoisir('repos', 'pitance', 'rien', 'h1');
     banc.getState().fenetreValider('repos');
-    walkNightChain();
+    draineCascade(banc.getState, 200, TEST_RATE);
 
     expect(banc.getState().pendingCascade).toBeNull(); // toute la chaîne close, aucune reste pendante
     const h = banc.getState().party[0];

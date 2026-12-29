@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** Les onglets Équipement et Magie de l'atelier : possessions en tableaux par Catégorie à leur Qté, objet libre, bourse
+/** Les onglets Équipement et Magie de l'atelier : possessions par Catégorie à leur nombre, objet libre, bourse
  *  saisie ou tirée par le noyau, Domaine et Dieu, réserves de sorts. Chaque geste écrit l'entité, et l'encadré montre la
  *  fiche que le noyau rend pour elle. MyEdO/game#5816 */
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -39,12 +39,12 @@ describe('Possessions', () => {
   /** Une arme de mêlée du catalogue. */
   const arme = entreesDuCodex('trappings').find((x) => x.sub?.startsWith('Armes de mêlée'))!;
 
-  it('une arme ajoutée par la cascade va au tableau de sa Catégorie, à ses faits ; sa Qté écrite, ou l’arme rajoutée, en compte autant à la fiche', () => {
+  it('une arme ajoutée par la cascade va au rayon de sa Catégorie, à ses faits ; son nombre écrit, ou l’arme rajoutée, en compte autant à la fiche', () => {
     const racine = page();
     choisir(racine, 'ajouterPossession', arme.id);
-    const ligne = racine.querySelector<HTMLElement>(`tr.possession[data-k="id:${arme.id}"]`)!;
-    expect(ligne.closest('table')!.dataset.categorie).toBe('Armes de mêlée');
-    expect([...ligne.querySelectorAll('td')].slice(1, 4).map((td) => td.textContent)).toEqual([arme.sub!.split(' · ')[1], faitsDuCodex('trappings', arme.id).Dégâts, faitsDuCodex('trappings', arme.id).Allonge]);
+    const ligne = racine.querySelector<HTMLElement>(`[data-possession="id:${arme.id}"]`)!;
+    expect(ligne.closest<HTMLElement>('.rayon')!.dataset.categorie).toBe('Armes de mêlée');
+    for (const fait of [arme.sub!.split(' · ')[1], faitsDuCodex('trappings', arme.id).Dégâts, faitsDuCodex('trappings', arme.id).Allonge]) expect(ligne.querySelector('small')!.textContent).toContain(fait);
     saisir(racine, 'qte', `id:${arme.id}`, '2');
     expect(ecrite(racine).inventaire).toEqual({ [arme.id]: { porte: true, count: 2 } });
     expect(ficheDuNoyau(ecrite(racine)).possessions.filter((p) => p.renvoi?.id === arme.id).reduce((n, p) => n + p.nombre, 0)).toBe(2);
@@ -57,19 +57,18 @@ describe('Possessions', () => {
   const [armeDeProfil, armeTenue] = profils.flatMap(({ id }) => (entreeDe('creatures', id, cat)!.trappings.length ? ficheDuNoyau(personnageDuProfil(id)).possessions : [])
     .filter((p) => p.renvoi?.categorie === 'trappings' && entreeDe('trappings', p.renvoi.id, cat)?.categorie === 'melee').map((p) => [id, p.renvoi!.id] as const))[0];
 
-  it('l’objet que la fiche tient sans son auteur se retire aussi, son arme avec lui, et se remet par la liste (MyEdO/game#7800)', () => {
+  it('l’objet que la fiche tient sans son auteur s’en va aussi à zéro, son arme avec lui, et se remet par la liste (MyEdO/game#7800)', () => {
     const racine = page();
     choisir(racine, 'profil', armeDeProfil);
     const tenue = () => ficheDuNoyau(ecrite(racine)).possessions.some((p) => p.renvoi?.id === armeTenue);
     const attaques = () => ficheDuNoyau(ecrite(racine)).armes.length;
     const avant = attaques();
     expect(tenue()).toBe(true);
-    presser(racine, 'retirerPossession', `id:${armeTenue}`);
+    presser(racine, 'onglet', 'equipement');
+    saisir(racine, 'qte', `id:${armeTenue}`, '0');
     expect([tenue(), ecrite(racine).inventaire, attaques() <= avant]).toEqual([false, { [armeTenue]: { count: 0 } }, true]);
     choisir(racine, 'ajouterPossession', armeTenue);
     expect([tenue(), attaques()]).toEqual([true, avant]);
-    saisir(racine, 'qte', `id:${armeTenue}`, '0');
-    expect(tenue(), 'une Qté à 0 le retire').toBe(false);
   });
 
   it('un objet d’équipement à Qté 2 se montre « ×2 » dans l’encadré', () => {
@@ -88,14 +87,18 @@ describe('Possessions', () => {
     expect(ecrite(racine).objetsLibres).toEqual([{ texte: 'Lettre de test', count: { fixed: 2 } }]);
     presser(racine, 'partirDeRien');
     presser(racine, 'onglet', 'equipement');
-    expect(racine.querySelector('tr.possession[data-k="texte:Lettre de test"]')).toBeNull();
+    expect(racine.querySelector('[data-possession="texte:Lettre de test"]')).toBeNull();
     ouvrir(racine);
     presser(racine, 'onglet', 'equipement');
-    const ligne = racine.querySelector<HTMLElement>('tr.possession[data-k="texte:Lettre de test"]')!;
-    expect(ligne.closest('table')!.dataset.categorie).toBe('Autres objets');
+    const ligne = racine.querySelector<HTMLElement>('[data-possession="texte:Lettre de test"]')!;
+    expect(ligne.closest<HTMLElement>('.rayon')!.dataset.categorie).toBe('Autres objets');
     expect(ligne.querySelector<HTMLInputElement>('[data-a="qte"]')!.value).toBe('2');
     expect(possessionMontree(racine, 'Lettre de test')).toContain(t('ecran.fiche.nombre', { nombre: 2 }));
-    presser(racine, 'retirerPossession', 'texte:Lettre de test');
+    const enleverUn = () => racine.querySelector<HTMLElement>('[data-possession="texte:Lettre de test"] [data-pas="-1"]')!.click();
+    presser(racine, 'onglet', 'equipement');
+    enleverUn();
+    expect(ecrite(racine).objetsLibres).toEqual([{ texte: 'Lettre de test' }]);
+    enleverUn();
     expect(ecrite(racine).objetsLibres).toBeUndefined();
   });
 });
@@ -142,7 +145,7 @@ describe('Magie', () => {
     expect(ecrite(racine).combat!.talents).toEqual([{ id: beni, spec: dieu }]);
     const benedictions = entreeDe('gods', dieu, cat)!.blessings!;
     expect(ficheDuNoyau(ecrite(racine)).prieres.length).toBe(benedictions.length);
-    expect([...racine.querySelectorAll<HTMLElement>('table.sorts tr.sort')].map((r) => r.dataset.k).sort()).toEqual([...benedictions].sort());
+    expect([...racine.querySelectorAll<HTMLElement>('[data-sort]')].map((r) => r.dataset.sort).sort()).toEqual([...benedictions].sort());
     choisir(racine, 'ajouterTalent', invocation);
     choisir(racine, 'specialiserLAjout', '', { sorte: 'talents' });
     presser(racine, 'onglet', 'magie');
@@ -192,7 +195,7 @@ describe('Magie', () => {
     expect(offerts.sort()).toEqual(ouverts.sort());
   });
 
-  it('« Tout ajouter » d’une réserve écrit chacun de ses sorts, que la fiche tient en tableau sous sa liste', () => {
+  it('« Tout ajouter » d’une réserve écrit chacun de ses sorts, que la fiche tient sous sa liste', () => {
     const racine = page();
     presser(racine, 'onglet', 'magie');
     const domaine = cles(racine, 'domaine').find((k) => k !== '(aucun)')!;
@@ -204,7 +207,7 @@ describe('Magie', () => {
     presser(racine, 'toutAjouter', reserve.dataset.liste!);
     expect(ecrite(racine).combat!.spells).toEqual(offerts);
     expect(racine.querySelector('details.reserve')).toBeNull();
-    expect([...racine.querySelectorAll<HTMLElement>('table.sorts tr.sort')].map((r) => r.dataset.k)).toEqual(offerts);
+    expect([...racine.querySelectorAll<HTMLElement>('[data-sort]')].map((r) => r.dataset.sort)).toEqual(offerts);
     montreLaFiche(racine, ecrite(racine));
   });
 });

@@ -213,7 +213,7 @@ const GESTES_DU_BROUILLON = {
   variante: (d: CreatorDraft, cat: Catalogue, facultatif: string | null) => withVariante(d, facultatif, cat),
   tirerLaCarriere: (d: CreatorDraft, _cat: Catalogue) => d,
   tirerLaVariante: (d: CreatorDraft, _cat: Catalogue, _jetDeCarriere: number) => d,
-  classe: (d: CreatorDraft, _cat: Catalogue, id: string) => withClasse(d, id),
+  classe: (d: CreatorDraft, _cat: Catalogue, facultatif: string | null) => withClasse(d, facultatif),
   carriere: (d: CreatorDraft, _cat: Catalogue, id: string) => withCareer(d, id),
   dotationDuNiveauSuivant: (d: CreatorDraft, cat: Catalogue, rang: number) => withDotationDuNiveauSuivant(d, rang, cat),
   restrictions: (d: CreatorDraft, _cat: Catalogue, ignorees: boolean) => withIgnoreRestrictions(d, ignorees),
@@ -353,8 +353,12 @@ type JetDeCreation =
  *  la tirée, chacune refusée tant que le jet n'a pas tiré ce signe. ADE II 03 l.63 */
 type TableDesVariantes = { signe: Nomme; de: DeDeTable; variantes: { id: string; nom: PlayerText; min: number; max: number; tiree: boolean; refus: RaisonDuRefus | null }[] };
 
-/** Ce qu'un choix règle ; `null` quand son id le dit. */
+/** Ce que règle un choix que la page nomme à elle seule. */
+type QuoiDeLaPage = 'famille' | 'lignee' | 'tirees' | 'classe' | 'carriere' | 'methode' | 'variante' | 'signe' | 'talentDeCarriere' | 'choixYeux' | 'choixSecondeCouleur' | 'reglerLAge' | 'sexe' | 'motivation';
+
+/** Ce qu'un choix règle. */
 type SujetDuChoix =
+  | { genre: 'page'; quoi: QuoiDeLaPage }
   | { genre: 'carac'; cle: CharKey; composition: CompositionDeLaCaracteristique | null }
   | { genre: 'jetEcarte' }
   | { genre: 'augmentation'; cle: CharKey; niveau: PlayerText | null }
@@ -485,19 +489,23 @@ export type RubriqueDeCreation =
   | { genre: 'nomDuHeros'; id: string; valeur: string }
   | { genre: 'geste'; id: string; geste: GesteDuBrouillon; donnees: DonneesDuGeste | null; presse: boolean; refus: RaisonDuRefus | null }
   | { genre: 'jet'; id: string; jet: JetDeCreation }
-  | { genre: 'choix'; id: string; sujet: SujetDuChoix | null; options: OptionDeCreation[]; compteur?: ReglageDuCompteur; desc?: string }
+  | { genre: 'choix'; id: string; sujet: SujetDuChoix; options: OptionDeCreation[]; compteur?: ReglageDuCompteur; desc?: string }
   | { genre: 'valeur'; id: string; donnee: DonneeDeValeur; desc: string | null };
 
 const gesteDe = (id: string, g: GesteDuBrouillon, donnees: DonneesDuGeste | null = null, refus: RaisonDuRefus | null = null, presse = false): RubriqueDeCreation =>
   ({ genre: 'geste', id, geste: g, donnees, presse, refus });
 const jet = (id: string, j: JetDeCreation): RubriqueDeCreation => ({ genre: 'jet', id, jet: j });
-const choix = (id: string, sujet: SujetDuChoix | null, options: OptionDeCreation[], compteur?: ReglageDuCompteur, desc?: string): RubriqueDeCreation =>
+const choix = (id: string, sujet: SujetDuChoix, options: OptionDeCreation[], compteur?: ReglageDuCompteur, desc?: string): RubriqueDeCreation =>
   ({ genre: 'choix', id, sujet, options, ...(compteur ? { compteur } : {}), ...(desc ? { desc } : {}) });
 /** Les options d'une table au dé dans l'ordre de ses rangées, comme le livre la donne (LDB 04 l.91) ; celles qu'aucune
  *  rangée ne tire viennent après, dans leur ordre. */
 const dansLOrdreDuJet = (options: OptionDeCreation[]): OptionDeCreation[] => {
   const min = (o: OptionDeCreation): number => (o.genre === 'nom' && o.plage ? o.plage.min : Infinity);
   return [...options].sort((a, b) => min(a) - min(b));
+};
+const dansLOrdreDesNoms = (options: OptionDeCreation[]): OptionDeCreation[] => {
+  const nom = (o: OptionDeCreation): string => (o.genre === 'nom' ? o.nom : '');
+  return [...options].sort((a, b) => nom(a).localeCompare(nom(b), 'fr'));
 };
 const nomme = (nom: PlayerText, g: GesteDuBrouillon, choisie: boolean, refus: RaisonDuRefus | null = null, renvoi: CibleDuCompendium | null = null): OptionDeCreation => ({ genre: 'nom', nom, geste: g, choisie, refus, renvoi });
 /** Le choix de l'utilisation du Talent `id` à `adresse` : chaque utilisation de `pool` par le geste `nom`, `choisie`
@@ -622,12 +630,12 @@ function pageDeLEspece(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catal
     ...(!de ? [] : [d.speciesRoll
       ? jet('tirage', { tirage: 'espece', de, jet: d.speciesRoll.roll, especes: d.speciesRoll.ids.map((id) => ({ id, nom: dataLabel(offertes.find((s) => s.id === id)!.label) })) })
       : gesteDe('tirage', geste('tirerLEspece'), { genre: 'tirage', de, gain: procedureDe(d).especeAcceptee })]),
-    choix('famille', null, dansLOrdreDuJet(familles.map((f) => {
+    choix('famille', { genre: 'page', quoi: 'famille' }, dansLOrdreDuJet(familles.map((f) => {
       const id = sp && f === famille ? sp.id : f.especes[0].id;
       const g = geste('espece', id);
       return { ...nomme(dataLabel(f.famille), g, f === famille, null, renvoyable('especes', id, dataLabel(f.famille), cat).renvoi), ...gainDuChoix(g), ...plage(f) };
     }))),
-    ...(contexte.choixComplets || lignees.length > 1 ? [choix('lignee', null, lignees.map((s) => {
+    ...(contexte.choixComplets || lignees.length > 1 ? [choix('lignee', { genre: 'page', quoi: 'lignee' }, lignees.map((s) => {
       const g = geste('espece', s.id);
       return { ...nomme(dataLabel(s.variant ?? s.label), g, s.id === sp?.id, null, renvoyable('especes', s.id, dataLabel(s.variant ?? s.label), cat).renvoi), ...gainDuChoix(g) };
     }))] : []),
@@ -651,15 +659,16 @@ function carriereEnVue(d: CreatorDraft, cat: Catalogue): CarriereEnVue {
 }
 
 /** 2) La carrière (LDB 05 l.204-212) : le tirage et ses relances, le second lancer offert à chaque jet dont la carrière
- *  a une variante (AA 02 l.109-111 ; VDM 03 l.17-19), les carrières tirées, la classe puis la carrière, chacune à la plage
+ *  a une variante (AA 02 l.109-111 ; VDM 03 l.17-19), les carrières tirées, la classe ou toutes puis la carrière, chacune à la plage
  *  de sa rangée au dé de la table (LDB 05 l.214-299), les
  *  restrictions de race et les Côtiers (MDG 09 l.9), la carrière choisie en vue (`carriereEnVue`). */
 function pageDeLaCarriere(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catalogue): RubriqueDeCreation[] {
   const offertes = carrieresOffertes(d, cat);
   const carriere = offertes.find((c) => c.id === d.careerId);
-  const classe = d.classeOuverte ?? carriere?.class.id;
-  const choixDeCarriere = contexte.choixComplets ? offertes : offertes.filter((c) => c.class.id === classe);
+  const classe = d.classeOuverte === undefined ? carriere?.class.id ?? null : d.classeOuverte;
+  const choixDeCarriere = contexte.choixComplets || classe === null ? offertes : offertes.filter((c) => c.class.id === classe);
   const sp = draftSpecies(d, cat);
+  const enOrdre = contexte.choixComplets || classe !== null ? dansLOrdreDuJet : dansLOrdreDesNoms;
   const tirees = sp ? [...new Set(d.careerRolls.flatMap((r) => offreDuJet(sp, r, cat)))] : [];
   const quotaDeDotations = gainDeCarriere(d, cat).dotations ?? 0;
   const table = sp && !d.admis?.carrieres ? tableDeCarrieres(sp.refCareer?.id, d.coastalSwap, cat) : null;
@@ -681,12 +690,14 @@ function pageDeLaCarriere(d: CreatorDraft, contexte: ContexteDeCreation, cat: Ca
           ...d.careerRolls.flatMap((r, i) => (varianteDuJet(d, i, cat)
             ? [gesteDe(`variante/${i}`, geste('tirerLaVariante', i), { genre: 'variante', carriere: { id: r.id, nom: libelleDeCarriere(d, r.id, cat) } })]
             : [])),
-          choix('tirees', null, tirees.map((id) => ({ ...nomme(libelleDeCarriere(d, id, cat), geste('carriere', id), id === d.careerId, null, renvoyable('careers', id, libelleDeCarriere(d, id, cat), cat).renvoi), ...plage(id) }))),
+          choix('tirees', { genre: 'page', quoi: 'tirees' }, tirees.map((id) => ({ ...nomme(libelleDeCarriere(d, id, cat), geste('carriere', id), id === d.careerId, null, renvoyable('careers', id, libelleDeCarriere(d, id, cat), cat).renvoi), ...plage(id) }))),
         ]
       : [gesteDe('tirage', geste('tirerLaCarriere'), { genre: 'tirage', de, gain: procedureDe(d).carriere.premier })]),
-    choix('classe', null, collectionDuCatalogue('classes', cat).filter((cl) => offertes.some((c) => c.class.id === cl.id))
-      .map((cl) => nomme(libelleOuAbsence(cl, 'classe', cl.id), geste('classe', cl.id), cl.id === classe))),
-    ...(contexte.choixComplets || classe ? [choix('carriere', null, dansLOrdreDuJet(choixDeCarriere.map((c) => ({ ...nomme(libelleDeCarriere(d, c.id, cat), geste('carriere', c.id), c.id === d.careerId, null, renvoyable('careers', c.id, libelleDeCarriere(d, c.id, cat), cat).renvoi), ...plage(c.id) }))))] : []),
+    choix('classe', { genre: 'page', quoi: 'classe' }, [
+      nomme(t('crea.vue.toutesLesClasses'), geste('classe', null), classe === null),
+      ...collectionDuCatalogue('classes', cat).filter((cl) => offertes.some((c) => c.class.id === cl.id)).map((cl) => nomme(libelleOuAbsence(cl, 'classe', cl.id), geste('classe', cl.id), cl.id === classe)),
+    ]),
+    choix('carriere', { genre: 'page', quoi: 'carriere' }, enOrdre(choixDeCarriere.map((c) => ({ ...nomme(libelleDeCarriere(d, c.id, cat), geste('carriere', c.id), c.id === d.careerId, null, renvoyable('careers', c.id, libelleDeCarriere(d, c.id, cat), cat).renvoi), ...plage(c.id) })))),
     gesteDe('restrictions', geste('restrictions', !d.ignoreRestrictions), null, null, d.ignoreRestrictions),
     ...(coastalSwapAvailable(d, cat) ? [gesteDe('cotiers', geste('cotiers', !d.coastalSwap), null, d.careerRolls.length ? { motif: 'cotiersAvantLeJet' } : null, d.coastalSwap)] : []),
     ...(carriere ? [valeur('carriereChoisie', { genre: 'carriere', id: carriere.id, nom: libelleDeCarriere(d, carriere.id, cat), carriere: carriereEnVue(d, cat), renvoi: renvoyable('careers', carriere.id, carriere.label, cat).renvoi }, carriere.desc ?? null)] : []),
@@ -702,7 +713,7 @@ function pageDeLaCarriere(d: CreatorDraft, contexte: ContexteDeCreation, cat: Ca
 
 /** Le compteur `c` en choix de ses valeurs, de son plancher à son plafond (`bornesDuCompteur`) : une valeur au-delà de
  *  ce qui reste à répartir se refuse. */
-function compteur(d: CreatorDraft, c: Compteur, id: string, sujet: SujetDuChoix | null, valeur: number | null, cat: Catalogue, desc?: string): RubriqueDeCreation {
+function compteur(d: CreatorDraft, c: Compteur, id: string, sujet: SujetDuChoix, valeur: number | null, cat: Catalogue, desc?: string): RubriqueDeCreation {
   const { min, max } = bornesDuCompteur(d, c, cat);
   const courante = valeurDuCompteur(d, c);
   const { total, quota } = repartitionDuCompteur(d, c, cat);
@@ -814,7 +825,7 @@ function pageDesCaracteristiques(d: CreatorDraft, cat: Catalogue): RubriqueDeCre
   /** Le sujet du compteur de la réserve `champ` : elle, et la part de l'espèce en Destin et Résilience. */
   const reserve = (champ: 'fate' | 'resilience'): SujetDuChoix => ({ genre: 'reserves', champ, espece: sp && reserves ? { nom: famille(sp), destin: reserves.fate, resilience: reserves.resilience } : null });
   return [
-    choix('methode', null, METHODES.map((m): OptionDeCreation => ({ genre: 'methode', methode: m, gain: gainDeLaMethode(d, m, cat), geste: geste('methode', m), choisie: d.charMode === m, refus: null }))),
+    choix('methode', { genre: 'page', quoi: 'methode' }, METHODES.map((m): OptionDeCreation => ({ genre: 'methode', methode: m, gain: gainDeLaMethode(d, m, cat), geste: geste('methode', m), choisie: d.charMode === m, refus: null }))),
     ...(d.charMode === 'repartition' ? []
       : [paires.length ? gesteDe('tirage', relancer, gainDeLaRelance()) : gesteDe('tirage', geste('tirerLesCaracteristiques'))]),
     ...(sp ? [valeur('carac/mouvement', { genre: 'mouvement', n: sp.movement, espece: famille(sp) }, desc('mouvement'))] : []),
@@ -845,7 +856,7 @@ function pageDeLaVariante(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[]
   const choisie = varianteChoisie(d, cat);
   return [
     gesteDe('tirage', geste('tirerUneVariante')),
-    choix('variante', null, [
+    choix('variante', { genre: 'page', quoi: 'variante' }, [
       nomme(t('crea.vue.aucuneVariante'), geste('variante', null), d.variante === null),
       ...variantesOffertes(d, cat).map((pose) => {
         const cle = garanti(cleDuTrait(pose), pose.id, 'clé de la variante');
@@ -906,7 +917,7 @@ function pageDuSigne(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
     d.starRollValue === undefined
       ? gesteDe('tirage', geste('tirerLeSigne'), { genre: 'tirage', de, gain })
       : jet('tirage', { tirage: 'signe', de, jet: d.starRollValue, signe: tire ? { id: tire.id, nom: dataLabel(tire.label) } : null, gain, tables: tablesDesVariantes(d.starRollValue, d.starRoll, cat) }),
-    choix('signe', null, signesAuChoix(cat).map((s) => {
+    choix('signe', { genre: 'page', quoi: 'signe' }, signesAuChoix(cat).map((s) => {
       const g = geste('signe', s.id);
       return { ...nomme(dataLabel(s.label), g, s.id === d.star, null, renvoyable('stars', s.id, s.label, cat).renvoi), gain: { px: starXp(apresLeGeste(d, g, cat)) }, plage: { de, min: s.min, max: s.max } };
     })),
@@ -1052,7 +1063,7 @@ function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
         ])] : []),
       ];
     }),
-    choix('talentDeCarriere', null, careerTalentOptions(d, cat).flatMap((o) => o.choices ?? [o.selected!]).map((r): OptionDeCreation => {
+    choix('talentDeCarriere', { genre: 'page', quoi: 'talentDeCarriere' }, careerTalentOptions(d, cat).flatMap((o) => o.choices ?? [o.selected!]).map((r): OptionDeCreation => {
       const nom = refLabel('talents', r, undefined, cat);
       return { genre: 'talent', nom, talent: talentEnVue(r, duNiveau, cat), geste: geste('talentDeCarriere', r), choisie: memeRef(d.careerTalent, r), refus: refusDuTalentVise(probe, r, cat) };
     })),
@@ -1155,8 +1166,8 @@ function choixDeCouleurDesYeux(d: CreatorDraft, cat: Catalogue): RubriqueDeCreat
     });
   };
   return [
-    choix('choixYeux', null, optionsDeCouleur(0)),
-    ...(premierePourUnePaire ? [choix('choixSecondeCouleur', null, [
+    choix('choixYeux', { genre: 'page', quoi: 'choixYeux' }, optionsDeCouleur(0)),
+    ...(premierePourUnePaire ? [choix('choixSecondeCouleur', { genre: 'page', quoi: 'choixSecondeCouleur' }, [
       { genre: 'uneSeuleCouleur', geste: geste('couleurDesYeux', 1, null), choisie: !d.yeux?.[1], refus: null },
       ...optionsDeCouleur(1),
     ])] : []),
@@ -1175,7 +1186,7 @@ function reglageDeLAge(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   if (!plage) return [];
   const { age } = d;
   const ages = age === undefined ? [plage.min] : [-100, -10, -1, 1, 10, 100].map((n) => age + n).filter((n) => n >= plage.min && n <= plage.max);
-  return [choix('reglerLAge', null, ages.map((n) => nombre(n, geste('age', n), false)))];
+  return [choix('reglerLAge', { genre: 'page', quoi: 'reglerLAge' }, ages.map((n) => nombre(n, geste('age', n), false)))];
 }
 
 /** 6) L'identité ; le nom d'emprunt de la race s'offre à côté du sien ; la Motivation, quand le modèle en porte une
@@ -1185,7 +1196,7 @@ function pageDeLIdentite(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] 
   const race = sp && documentDeRace(sp.refChar.id, cat);
   const emprunt = race?.nomDEmprunt && documentDeRace(race.nomDEmprunt.id, cat);
   return [
-    choix('sexe', null, sexesAdmis(d, cat).map((s) => nomme(dataLabel(libelleDeValeur(sexeSchema, s)), geste('sexe', s), s === d.apparence.sex))),
+    choix('sexe', { genre: 'page', quoi: 'sexe' }, sexesAdmis(d, cat).map((s) => nomme(dataLabel(libelleDeValeur(sexeSchema, s)), geste('sexe', s), s === d.apparence.sex))),
     gesteDe('nom', geste('tirerUnNom'), { genre: 'nom', race: race && emprunt ? dataLabel(race.individu) : null }),
     ...(emprunt ? [gesteDe('nom-d-emprunt', geste('tirerUnNom', true), { genre: 'nom', race: dataLabel(emprunt.individu) })] : []),
     { genre: 'nomDuHeros', id: 'nomDuHeros', valeur: d.label },
@@ -1194,7 +1205,7 @@ function pageDeLIdentite(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] 
     ...reglageDeLAge(d, cat),
     ...choixDeCouleurDesYeux(d, cat),
     ...(d.jetDeLaDestinee === undefined && destineeDuBrouillon(d, cat) ? [gesteDe('destinee', geste('tirerLaDestinee'))] : predictionDuBrouillon(d, cat)),
-    ...(modeleDe({ progression: procedureDe(d).progression }).motivation ? [choix('motivation', null, collectionDuCatalogue('motivations', cat).map((m) =>
+    ...(modeleDe({ progression: procedureDe(d).progression }).motivation ? [choix('motivation', { genre: 'page', quoi: 'motivation' }, collectionDuCatalogue('motivations', cat).map((m) =>
       nomme(dataLabel(m.label), geste('motivation', m.id), m.id === d.motivation, null, renvoyable('motivations', m.id, m.label, cat).renvoi)))] : []),
   ];
 }

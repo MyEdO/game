@@ -9,11 +9,11 @@ import {
   type GesteDeScene, type TitreDeScene, type ValeurDeScene,
 } from './piecesDeScene';
 
-/** Ceux d'un camp qui partagent une fiche : `attrs` l'ouvre, `moins` et `plus` en règlent le nombre ; `tenue` : l'un d'eux est choisi sur le terrain. */
-export interface LigneDuCamp { id: string; nom: string; sousTitre: string; nombre: number; attrs: string; moins: string; plus: string; tenue: boolean }
-/** Un camp : sa force dite, qui le dirige, les siens ou ce qu'il est `vide`, la liste où en choisir un de plus (HTML du kit), ses autres gestes et ce qu'ils ont fait. */
+/** Ceux d'un camp qui partagent une fiche : `attrs` l'ouvre, `moins`, `plus` et la saisie `compte` en règlent le nombre ; `tenue` : l'un d'eux est choisi sur le terrain. */
+export interface LigneDuCamp { id: string; nom: string; sousTitre: string; nombre: number; attrs: string; moins: string; plus: string; compte: string; tenue: boolean }
+/** Un camp : qui le dirige, les siens ou ce qu'il est `vide`, la liste où en choisir un de plus (HTML du kit), ses autres gestes et ce qu'ils ont fait. */
 export interface CampEnScene {
-  cle: string; titre: string; force: string | null; quiDirige: readonly ValeurDeScene[];
+  cle: string; titre: string; quiDirige: readonly ValeurDeScene[];
   lignes: readonly LigneDuCamp[]; vide: string; ajout: string; gestes: readonly GesteDeScene[];
 }
 /** Un réglage du combat ou ce qui s'en est mesuré : ses valeurs, ses gestes, ce qu'il en dit. */
@@ -30,12 +30,12 @@ export type VueDeLaRencontre =
 /** Le gabarit de la rencontre. */
 export const RENCONTRE_DE_SCENE = { cadres: [], socle: [], classe: 'grande-scene' } as const;
 
-const ligne = ({ id, nom, sousTitre, nombre, attrs, moins, plus, tenue }: LigneDuCamp, d: DessinsDeLHote): string =>
+const ligne = ({ id, nom, sousTitre, nombre, attrs, moins, plus, compte, tenue }: LigneDuCamp, d: DessinsDeLHote): string =>
   `<div class="gs-effectif">${membreDeScene({ id, nom, dits: sousTitre ? [sousTitre] : [], attrs, tenu: tenue }, d)}${
-    moinsPlus(`<b class="chiffres">${nombre}</b>`, { dessins: { moins: d.icone('interface/retirer'), plus: d.icone('interface/ajouter') }, taille: 'petit', attrsMoins: moins, attrsPlus: plus })}</div>`;
+    moinsPlus(`<b class="chiffres"><input type="number" min="0" value="${nombre}" aria-label="Combien de ${esc(nom)}" ${compte}></b>`, { dessins: { moins: d.icone('interface/retirer'), plus: d.icone('interface/ajouter') }, taille: 'petit', attrsMoins: moins, attrsPlus: plus })}</div>`;
 
 const camp = (c: CampEnScene, d: DessinsDeLHote): string => `<div class="gs-camp" data-camp="${esc(c.cle)}">${panneauDeScene({
-  titre: c.titre, sousTitre: c.force, cle: c.cle,
+  titre: c.titre, cle: c.cle,
   corps: `<div class="gs-dirige"><h3>Dirigés par</h3>${modesDeScene(c.quiDirige)}</div>${c.lignes.length ? c.lignes.map((l) => ligne(l, d)).join('') : `<p>${esc(c.vide)}</p>`}`,
   pied: `<div class="gs-renfort">${c.ajout}</div>${outilsDeScene(c.gestes)}`,
 }, d)}</div>`;

@@ -3,7 +3,7 @@
  * (`envoyerLaBande`) ou une affaire du tour (`partieDeLAffaire`), clé par clé selon sa part (`PART_DES_CLES`), et son retour
  * au monde (`rendreLaBande`). MyEdO/game#5325
  */
-import { fluxDerive } from '../engine/dice';
+import { graineDerivee } from '../engine/dice';
 import type { RaisonDuRefus } from '../engine/journal';
 import { ELAN_NUL } from '../engine/elan';
 import type { AttackResult, IssueDuGroupe, RollBreakdown } from '../engine/combat';
@@ -109,8 +109,8 @@ function partieDerivee(source: Monde, compagnie: IdDeCompagnie, portee: (c: Comp
   const exclusifsTenus = monde.objectives.filter((o) => exclusifs.has(o.id) && !etat.objectives.some((sien) => sien.id === o.id)).map((o) => o.id);
   const personnagesTenus = [...new Set([...monde.personnagesTenus, ...nommesPlaces(herosPlaces(monde), monde.catalogue)])].filter((id) => !nommesPlaces(herosPlaces(etat), monde.catalogue).includes(id));
   return {
-    ...snapshotSave({ ...etat, ...clesNeuves(monde.gameTime), exclusifsTenus, personnagesTenus, tourDeCampagne: etat.tourDeCampagne && { ...etat.tourDeCampagne, graine: fluxDerive(graine, numero, ...segments, 'tour').graine() }, suiteDesBrouillons: { graine: fluxDerive(graine, numero, ...segments, 'brouillons').graine(), rang: 0 } }, new Date(0).toISOString()),
-    tirage: fluxDerive(graine, numero, ...segments).graine(),
+    ...snapshotSave({ ...etat, ...clesNeuves(monde.gameTime), exclusifsTenus, personnagesTenus, tourDeCampagne: etat.tourDeCampagne && { ...etat.tourDeCampagne, graine: graineDerivee(graine, numero, ...segments, 'tour') }, suiteDesBrouillons: { graine: graineDerivee(graine, numero, ...segments, 'brouillons'), rang: 0 } }, new Date(0).toISOString()),
+    tirage: graineDerivee(graine, numero, ...segments),
   };
 }
 

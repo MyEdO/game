@@ -67,7 +67,7 @@ export function appliquerLaPerte(get: Get, set: SetFn, step: CascadeStep, tire: 
   lanceur.focus = reste > 0 ? { ...lanceur.focus!, dr: reste } : undefined;
   const modParDR = garanti(perteDeFocalisation(cat), step.id, 'perte de Focalisation').modParDR;
   return [
-    { sorte: 'focalisation', lanceur: nomDe(lanceur), sort: { id: sort }, issue: { id: 'perdue', dr: perdus } },
+    { sorte: 'focalisation', lanceur: nomDe(lanceur), sort: { id: sort }, issue: { genre: 'perdue', dr: perdus } },
     ...applyMiscast(get, set, lanceur, 'mineure', { ...contrecoup, mod: perdus * modParDR }),
   ];
 }
@@ -91,7 +91,7 @@ export function applyFocusInterruption(get: Get, set: SetFn, focuser: Combatant,
     enfilerAuJournal(get, set, perdreDeLaFocalisation(get, set, focuser, sort, perte.de, !!composant), focuser.id);
     return;
   }
-  const lines: EntreeDuJournal[] = [{ sorte: 'focalisation', lanceur: nomDe(focuser), sort: { id: spell }, issue: { id: 'perdue', dr } }];
+  const lines: EntreeDuJournal[] = [{ sorte: 'focalisation', lanceur: nomDe(focuser), sort: { id: spell }, issue: { genre: 'perdue', dr } }];
   const contrecoup = optionsDuContrecoup(focuser, sort, 'focalisation', !!composant, cat);
   focuser.focus = undefined;
   if (!sansContrecoup) lines.push(...applyMiscast(get, set, focuser, 'mineure', { ...contrecoup, horsDuTest: true }));

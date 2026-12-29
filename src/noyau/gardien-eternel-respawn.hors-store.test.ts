@@ -1,6 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { faitsDe } from '../engine/faits';
+import type { EntreeDuJournal } from '../engine/journal';
 import { ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
@@ -8,13 +9,14 @@ import { sortirDeLaRencontre } from '../engine/conditions';
 import { constaterDeces } from '../engine/fortune';
 import { fireScheduledEffects } from './effets/effets';
 import { seedBattleRng } from './battleRng';
+import { jouerLesAppelsEnAttente } from './summonFlow';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
 import type { Scene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
 import { mergeCreatureProfile } from './monde/resolveursDuNarratif';
 import { findCreatureById } from '../data';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 
 /**
@@ -25,7 +27,7 @@ import { sourceDeLaGraine } from './rollSeam';
  * (`crochetsDInvocation`) et PROGRAMME une entrée dans `scheduledEffects` (file horloge, Lot 0) à
  * `gameTime + d10 jours` ; l'échéance, franchie par `avancerLeTemps`/`fireScheduledEffects`, RÉ-INVOQUE la
  * créature (`applySummon`) près de sa position de mort. Les « précautions » = le `cancelFlag` (un Effet de
- * scène/MJ le pose → l'entrée est consommée sans reconstitution).
+ * scène le pose → l'entrée est consommée sans reconstitution).
  */
 const GUARD_CREATURE = 'predateur-sanglant';
 const CANCEL_FLAG = 'ghur-source-securisee';
@@ -55,6 +57,12 @@ function slayAndSchedule(gameTime = 0) {
   draineCascade(h.get as never);
   const se = h.state().scheduledEffects;
   return { h, se, executeAt: se[0]?.executeAt as number };
+}
+
+/** L'horloge atteint `gameTime` dans la rencontre encore disputée. */
+function echoirEnRencontre(h: ReturnType<typeof harness>, gameTime: number, etat: Record<string, unknown> = {}): void {
+  h.set({ battle: { ...h.state().battle, over: null }, pendingVictory: null, gameTime, ...etat });
+  fireScheduledEffects(h.get as never, h.set as never);
 }
 
 describe('Trait Gardien éternel — reconstitution différée (op scheduleRespawn onDeath → file horloge)', () => {
@@ -104,8 +112,7 @@ describe('Trait Gardien éternel — reconstitution différée (op scheduleRespa
 
   it('franchir l’échéance ré-invoque la créature (de retour en jeu), et vide la file', () => {
     const { h, executeAt } = slayAndSchedule();
-    h.set({ gameTime: executeAt }); // l'horloge atteint l'échéance
-    fireScheduledEffects(h.get as never, h.set as never);
+    echoirEnRencontre(h, executeAt);
     const respawned = h.state().battle.combatants.filter((x: Combatant) => !x.dead && x.creatureId === GUARD_CREATURE);
     expect(respawned).toHaveLength(1);
     expect(respawned[0].id).toBe('gardien'); // à la place de son cadavre
@@ -118,20 +125,61 @@ describe('Trait Gardien éternel — reconstitution différée (op scheduleRespa
 
   it('avant l’échéance, rien ne se reconstitue (l’entrée reste en file)', () => {
     const { h, executeAt } = slayAndSchedule();
-    h.set({ gameTime: executeAt - 1 });
-    fireScheduledEffects(h.get as never, h.set as never);
+    echoirEnRencontre(h, executeAt - 1);
     expect(h.state().battle.combatants.filter((x: Combatant) => !x.dead).length).toBe(0);
     expect(h.state().scheduledEffects).toHaveLength(1);
   });
 
   it('cancelFlag posé (précautions prises) → l’échéance ne reconstitue rien, entrée consommée', () => {
     const { h, executeAt } = slayAndSchedule();
-    h.set({ flags: { [CANCEL_FLAG]: true }, gameTime: executeAt });
-    fireScheduledEffects(h.get as never, h.set as never);
+    echoirEnRencontre(h, executeAt, { flags: { [CANCEL_FLAG]: true } });
     expect(h.state().battle.combatants.filter((x: Combatant) => !x.dead).length).toBe(0);
     expect(h.state().scheduledEffects).toHaveLength(0);
   });
 });
+
+describe('Gardien éternel — reconstitué hors rencontre, il garde son lieu (Middenheim 04 p.115)', () => {
+  beforeEach(() => seedBattleRng(20260627));
+  const HEROS = combattantDeTest({ id: 'h', kind: 'heros', label: 'Kurt', wounds: blessuresDeBase(20) });
+  const ailleurs = (): Scene => ({ ...scene(), id: 'ailleurs' });
+  /** Le Gardien tombé, la rencontre close, l'échéance franchie pendant que le groupe se tient dans `lieu`. */
+  const echoirDans = (lieu: Scene, etat: Record<string, unknown> = {}) => {
+    const { h, executeAt } = slayAndSchedule(500);
+    h.set({ battle: null, pendingVictory: null, mode: 'exploration', party: [structuredClone(HEROS)], partyPos: { x: 2, y: 2 }, scene: lieu, enSceneDepuis: 500, gameTime: executeAt, ...etat });
+    fireScheduledEffects(h.get as never, h.set as never);
+    jouerLesAppelsEnAttente(h.get, h.set);
+    return h;
+  };
+  const revenus = (h: ReturnType<typeof harness>) => (h.state().battle?.combatants ?? []).filter((c: Combatant) => c.kind === 'ennemi');
+
+  it('le groupe resté sur place le voit revenir où il est tombé : le combat s’ouvre', () => {
+    const h = echoirDans(scene());
+    expect(h.state().mode).toBe('battle');
+    expect(revenus(h).map((c: Combatant) => [c.creatureId, c.pos!.x, c.pos!.y])).toEqual([[GUARD_CREATURE, 6, 6]]);
+    expect(faitsDe(h.state().battle.log.flatMap((l: { entree?: EntreeDuJournal }) => l.entree ?? [])).filter((f) => f.genre === 'presence')).toEqual([{ genre: 'presence', cible: revenus(h)[0].id, camp: 'hostile', raison: 'reconstitution', valeur: 1 }]);
+    expect([h.state().scheduledEffects, h.state().scene.entities, h.state().scene.encounters]).toEqual([[], [], []]);
+  });
+
+  it('le groupe parti, il l’attend dans sa scène, et l’affronte à son retour', () => {
+    const h = echoirDans(ailleurs());
+    expect([h.state().battle, h.state().scheduledEffects.length]).toEqual([null, 1]);
+    h.set({ scene: scene() });
+    jouerLesAppelsEnAttente(h.get, h.set);
+    expect([revenus(h).length, h.state().scheduledEffects.length]).toEqual([1, 0]);
+  });
+
+  it('une rencontre disputée ailleurs ne le voit pas venir', () => {
+    const { h, executeAt } = slayAndSchedule(500);
+    echoirEnRencontre(h, executeAt, { scene: ailleurs() });
+    expect(h.state().scheduledEffects).toHaveLength(1);
+  });
+
+  it('les précautions prises, rien ne revient', () => {
+    const h = echoirDans(scene(), { flags: { [CANCEL_FLAG]: true } });
+    expect([h.state().battle, h.state().scheduledEffects]).toEqual([null, []]);
+  });
+});
+
 describe("Gardien éternel — `ref:'self'` reconstitue la FICHE du défunt, quel qu'en soit le porteur (#1882, LDB 76 l.11)", () => {
   beforeEach(() => seedBattleRng(20260627));
   /** Tue un combattant SPAWNÉ par la couture réelle, franchit l'échéance, rend l'incarnation revenue. */
@@ -142,8 +190,7 @@ describe("Gardien éternel — `ref:'self'` reconstitue la FICHE du défunt, que
     draineCascade(h.get as never);
     const se = h.state().scheduledEffects;
     expect(se).toHaveLength(1);
-    h.set({ gameTime: se[0].executeAt });
-    fireScheduledEffects(h.get as never, h.set as never);
+    echoirEnRencontre(h, se[0].executeAt);
     const revenus = h.state().battle.combatants.filter((x: Combatant) => !x.dead);
     expect(revenus).toHaveLength(1);
     return revenus[0];

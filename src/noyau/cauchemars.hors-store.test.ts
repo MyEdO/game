@@ -21,7 +21,7 @@ const catalogueDeCauchemars = (nonCumulable: boolean) => catalogueDeTest({
   }],
   'etats.json': [
     {
-      type: 'etats', id: 'extenue', label: 'Exténué', nonCumulable, marqueCouleur: '#6a6a90',
+      type: 'etats', id: 'extenue', label: 'Exténué', nonCumulable, renduParLeRepos: true, marqueCouleur: '#6a6a90',
       source: { book: 'livre-de-base', page: 168 }, passive: [{ op: 'testMod', amount: -10 }],
     },
     ...['hemorragique', 'empoisonne', 'a-terre', 'munition-logee'].map((id) => ({

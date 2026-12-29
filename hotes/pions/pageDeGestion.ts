@@ -6,7 +6,7 @@ import { zonesDesSauvegardes, type JeuQuiRelitSesSauvegardes } from '../../src/h
 import type { Stockage } from '../../src/lib/stockage';
 import { brancherLesElements, type DessinsDeLHote } from '../kit/elements';
 import { OUVRIR_LE_MENU } from '../kit/ouverture';
-import { combatOuvert, fermerLeCombat } from './ecranDeCombat';
+import { combatOuvert } from './ecranDeCombat';
 import { afficher } from './pageDeGestion/dessin';
 import { cliquerAuxOptions, cliquerSurLaVue, jouerSurLaPage } from './pageDeGestion/gestes';
 import { ouvrirLaGestion, poserLaPause, type Gestion } from './pageDeGestion/tenue';
@@ -34,7 +34,7 @@ export const vueDeLAccueil = (stockage: Stockage | null, jeu: JeuQuiRelitSesSauv
 /** Échap ferme le combat, la pause, puis le premier panneau que la page montre. */
 function echapper(g: Gestion, ev: KeyboardEvent): void {
   if (ev.key !== 'Escape' || !g.racine.isConnected) return;
-  if (combatOuvert()) return fermerLeCombat();
+  if (combatOuvert()) return;
   if (!g.pause.hidden) return void (ev.preventDefault(), poserLaPause(g, false));
   if ((ev.target as Element).closest('input, textarea, select')) return;
   const visible = (motif: string) => [...g.racine.querySelectorAll<HTMLElement>(motif)].find((b) => !b.closest('[hidden]'));

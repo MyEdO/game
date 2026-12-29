@@ -57,6 +57,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   piegeALame: enumNomme({ opposeDeForce: 'Test opposé de Force', arrachement: 'lame arrachée sans Test' }).optional(),
   /** CRB 086 l.246 */
   parade: z.boolean().optional(),
+  /** LDB 62 l.250 ; CRB 086 l.232-234 */
+  empale: z.boolean().optional(),
   /** Taille : endommage l'armure ou le bouclier frappé. */
   damagesArmour: z.boolean().optional(),
   /** Poudre noire / Explosion : Incident de Tir et terreur (Nerveux). */
@@ -107,6 +109,10 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   sansAvantage: z.boolean().optional(),
   /** Arme d'équipe : sous-effectif (Indice), pénalité par Défaut redoublé. */
   crewedTeam: z.number().optional(),
+  /** ADE II 08 l.233 */
+  posteServi: z.boolean().optional(),
+  /** LDB 62 l.335 ; CRB 086 l.294-296 */
+  aRecharger: z.boolean().optional(),
   /** Protectrice : Indice PA en opposant. */
   parryAP: z.boolean().optional(),
   /** CRB 087 l.32-40 */
@@ -175,6 +181,10 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   siege: z.boolean().optional(),
   /** Bélier : la pièce n'endommage QUE les portes, lu par `engine/structures`. ADE II 8 l.249 */
   ram: z.boolean().optional(),
+  /** LDB 60 l.30 ; CRB 084 l.11-13 */
+  encaisse: z.boolean().optional(),
+  /** LDB 60 l.50 ; CRB 084 l.41-43 */
+  casseSurMaladresse: z.boolean().optional(),
   /** Incassable : insensible aux dégâts et à la destruction. */
   unbreakable: z.boolean().optional(),
   /** DPG 34 l.167 */
@@ -201,6 +211,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   pushback: { label: 'Repousse' },
   piegeALame: { label: 'Piège-lame', hint: 'Ce que fait le choix de piéger la lame : un Test opposé de Force, ou l’arracher sans Test' },
   parade: { label: 'Parade', hint: 'Arme de parade du combat à deux armes' },
+  empale: { label: 'Empale', hint: 'Ses Coups Critiques percent les points faibles d’une armure' },
   damagesArmour: { label: 'Dommages à l’armure' },
   firearm: { label: 'Arme à feu' },
   canFireWhileEngaged: { label: 'Tir au contact' },
@@ -226,6 +237,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   sansAvantage: { label: 'Sans Avantage', hint: 'L’attaquant ne gagne ni ne perd d’Avantage à cette attaque' },
   sansOpposition: { label: 'Sans opposition', hint: 'L’attaque de l’arme n’offre aucun mode de défense' },
   crewedTeam: { label: 'Équipe de servants', hint: 'Pénalité par Défaut redoublé du sous-effectif' },
+  posteServi: { label: 'Se sert en poste', hint: 'L’Indice est le nombre de servants qu’il faut à l’arme' },
+  aRecharger: { label: 'À recharger', hint: 'L’Indice est le total de DR du Test étendu qui recharge l’arme' },
   parryAP: { label: 'Armure de parade' },
   sangle: { label: 'Port sanglé du bouclier' },
   paDeBouclier: { label: 'Bouclier', hint: 'L’Indice compte en PA, +1 DR en opposant, une seule fois' },
@@ -260,6 +273,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   apIgnoredOnImpaleCrit: { label: 'Armure ignorée sur un critique d’empalement' },
   siege: { label: 'Siège' },
   ram: { label: 'Éperonnage' },
+  encaisse: { label: 'Encaisse les Dégâts', hint: 'L’Indice est le nombre de Dégâts sans effet sur l’objet, et sa sauvegarde contre la casse' },
+  casseSurMaladresse: { label: 'Casse sur une Maladresse', hint: 'Une armure casse sous une Blessure critique où elle est portée' },
   unbreakable: { label: 'Incassable' },
   paIrreductibles: { label: 'PA irréductibles', hint: 'Ni un Talent ni un Atout de l’attaquant ne réduisent les PA de la pièce ; ce qui ignore toute l’armure les ignore' },
   magic: { label: 'Attaques magiques' },

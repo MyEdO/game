@@ -14,6 +14,8 @@ import {
   drPerdusSousLesPieces,
   encombrementDesPieces,
   equipConflicts,
+  estTestDAttaque,
+  skillCharacteristicById,
   gabaritDObjet,
   isWearable,
   leDieuReprouveLePort,
@@ -92,8 +94,8 @@ const auPalier = (r: readonly ObjetEnRayon[], palier: number): string[] => {
  *  (`maniement`) une Compétence de Corps à corps ou de Projectiles de sa fiche ou de sa carrière (`progression`). */
 function manie(h: Pick<Heros, 'c'>, id: string, cat: Catalogue): boolean {
   if (GROUPES_SANS_COMPETENCE.has(articleDuCatalogue(id).groupe as GroupeDeLaForge)) return true;
-  const deCarriere = progression(h.c, cat).competences.filter((k) => k.ref.id === 'corps-a-corps' || k.ref.id === 'projectiles');
-  const skills = [...h.c.skills, ...deCarriere.filter((k) => !h.c.skills.some((s) => s.id === k.ref.id && s.spec === k.ref.spec)).map((k) => ({ ...k.ref, characteristic: k.ref.id === 'projectiles' ? 'capacite-de-tir' as const : 'capacite-de-combat' as const, advances: 0 }))];
+  const deCarriere = progression(h.c, cat).competences.filter((k) => estTestDAttaque(k.ref.id));
+  const skills = [...h.c.skills, ...deCarriere.filter((k) => !h.c.skills.some((s) => s.id === k.ref.id && s.spec === k.ref.spec)).map((k) => ({ ...k.ref, characteristic: skillCharacteristicById(k.ref.id, cat), advances: 0 }))];
   return maniement({ ...h.c, skills }, id, cat).maitrise;
 }
 /** Les armes que la forge vend au héros `h` à son palier : celles qu'il manie (`manie`), hors celles que son dieu

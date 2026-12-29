@@ -13,7 +13,7 @@ import { porteLesDetails } from '../../data/schemas/catalogue/creation';
 import type { Combatant } from '../../engine/types';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
-import { idDuCorps, type Scene, type SceneEntity } from './scene';
+import { idDuCorps, type AuMoinsUnPorteurDeFiche, type Scene, type SceneEntity } from './scene';
 import { spawnEnemy } from './spawn';
 import { profilDuPorteur, type PorteurDeFiche } from '../../engine/statblock';
 import { parcoursDe } from '../../engine/pnjDeCarriere';
@@ -32,7 +32,7 @@ import type { Sexe } from '../../data/schemas/grammaire/valeurs/apparence';
 import { generateName } from '../../engine/names';
 import { tirerLesDetails } from '../../engine/creation';
 import type { SourceDeDes } from '../../engine/dice';
-import { sourceDeLaGraine, sourceSansDe } from '../rollSeam';
+import { sourceDeLaGraine, sourceSousIdentite, sourceSansDe } from '../rollSeam';
 
 /** Le porteur de fiche d'une entité et l'apparence qui l'accompagne — preset de PNJ nommé (#671),
  *  statbloc, sous l'espèce de sa créature s'il en porte une (#5766), fiche de héros (#5704), puis son corps : sa créature, portée à son parcours de carrière s'il en a un (`parcoursDe`, #773), sa
@@ -53,6 +53,15 @@ function porteurDeFiche(ent: SceneEntity, presetDe: ResolveurDePreset, cat: Cata
   if (ent.vehicule) return entreeDe('vehicles', ent.vehicule.id, cat)?.hull ? { porteur: { vehicule: ent.vehicule.id }, appearance: ent.appearance } : undefined;
   if (ent.engin) return entreeDe('siegeEngines', ent.engin.id, cat) ? { porteur: { engin: ent.engin.id }, appearance: ent.appearance } : undefined;
   return undefined;
+}
+
+/** Les champs d'entité qui portent la fiche `p`, à l'inverse de `porteurDeFiche`. */
+export function corpsDuPorteur(p: PorteurDeFiche): AuMoinsUnPorteurDeFiche {
+  if (p.presetId !== undefined) return { presetId: p.presetId };
+  if (p.statblock) return { statblock: p.statblock };
+  if (p.heros) return { heros: p.heros };
+  if (p.vehicule !== undefined) return { vehicule: { id: p.vehicule } };
+  return p.engin !== undefined ? { engin: { id: p.engin } } : { creature: { id: p.ref } };
 }
 
 /** La fiche de l'entité `ent` est-elle celle d'un individu nommé (`isNamed`) : son statbloc, sa créature
@@ -76,6 +85,10 @@ export function individuDeRace(ent: Pick<SceneEntity, 'kind' | 'creature' | 'her
   return race === undefined ? undefined : { race, sexe: sexeDuPorteur({ appearanceOverride: ent.appearance, creatureId: creature?.id }, cat) ?? 'M' };
 }
 
+/** Les dés de la fiche de `ent` : ceux de `des`, sous l'identité `ent.individu` à la place de son id. MyEdO/game#7945 */
+const desDe = ({ id, individu }: SceneEntity, des: SourceDeDes): SourceDeDes =>
+  (individu === undefined ? des : sourceSousIdentite(des, id, individu));
+
 /**
  * Le NOM d'une entité de scène (#1463 S3, #1882) : celui que l'auteur écrit (`label`), sinon celui que l'individu
  * de race (`individuDeRace`) tire à `des` (`generateName`, #3712), sinon celui de sa fiche, dans l'ordre de
@@ -88,7 +101,7 @@ export function nomDEntite(
   if (ent.label) return ent.label;
   if (ent.kind !== 'personnage') return undefined;
   const individu = individuDeRace(ent, cat);
-  const tire = individu && generateName(individu.race, individu.sexe, ent.id, des, cat);
+  const tire = individu && generateName(individu.race, individu.sexe, ent.id, desDe(ent, des), cat);
   if (tire) return tire;
   if (ent.presetId) {
     const preset = presetDe(ent.presetId);
@@ -119,7 +132,7 @@ function fiche(
   ent: SceneEntity, p: NonNullable<ReturnType<typeof porteurDeFiche>>, presetDe: ResolveurDePreset,
   des: SourceDeDes, resolveTrapping: TrappingResolver | undefined, cat: Catalogue,
 ): Combatant {
-  const c = spawnEnemy(p.porteur, ent.id, ent.z ? { ...ent.pos, z: ent.z } : { ...ent.pos }, des, {
+  const c = spawnEnemy(p.porteur, ent.id, ent.z ? { ...ent.pos, z: ent.z } : { ...ent.pos }, desDe(ent, des), {
     appearance: p.appearance, inventaire: ent.inventaire, objetsLibres: ent.objetsLibres, resolveTrapping,
     optionals: ent.combat?.optionals, spells: ent.combat?.spells, randomChars: ent.combat?.randomChars, graineDuTirage: ent.combat?.graineDuTirage, // LDB 76/78
     skills: ent.combat?.skills, // AA 10 l.142-146
@@ -139,7 +152,7 @@ function fiche(
   if (ent.combat?.barre) c.barre = structuredClone(ent.combat.barre);
   const individu = individuDeRace(ent, cat);
   if (individu && porteLesDetails(cat)) {
-    c.details = tirerLesDetails(individu.race, ent.id, des, cat).details;
+    c.details = tirerLesDetails(individu.race, ent.id, desDe(ent, des), cat).details;
   }
   return c;
 }

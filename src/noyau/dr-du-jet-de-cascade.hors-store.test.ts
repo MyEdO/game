@@ -56,7 +56,7 @@ const rangee = (id: string, over: Partial<BatchParticipant> = {}): BatchParticip
 
 /** La bande de `rows`, montée par la porte (`bandStep`). */
 const bande = (rows: BatchParticipant[], over: Partial<BandSpec> = {}): BuiltCascadeStep =>
-  bandStep({ id: 'bande', kind: KIND, label: fixtureText('Bande'), ...over }, rows)!;
+  bandStep({ stake: { authored: 'Le Test.' }, id: 'bande', kind: KIND, label: fixtureText('Bande'), ...over }, rows)!;
 
 const etape = (): CascadeStep => g().pendingCascade!.participants[0];
 const lancerLesRangees = (...ids: string[]) => { for (const id of ids) g().jetLancer('cascadeEnBande', id); };

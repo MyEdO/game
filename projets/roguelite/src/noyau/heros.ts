@@ -37,6 +37,7 @@ import {
   type Combatant,
   type CharKey,
   type ConditionInstance,
+  ETATS_HORS_DE_COMBAT,
 } from '../../../../src/noyau';
 
 /** La spécialisation `spec` de la Compétence `id` désignée à l'emplacement « (Au choix) » du niveau `niveau`. */
@@ -94,11 +95,11 @@ export function brouillonDeLaRecrue(partie: Pick<Partie, 'leverLeTirage' | 'etat
   choisir('species', 'lignee', ({ geste }) => geste.geste === 'espece' && geste.args[0] === espece, `espèce ${espece}`);
   choisir('career', 'carriere', ({ geste }) => geste.geste === 'carriere' && geste.args[0] === carriere, `carrière ${carriere}`);
   lever(offre('chars', 'tirage'), 'tirage des Caractéristiques');
-  for (const { id } of choix('chars').filter((r) => r.sujet?.genre === 'augmentation')) {
+  for (const { id } of choix('chars').filter((r) => r.sujet.genre === 'augmentation')) {
     const bonus = options('chars', id).filter((o): o is Extract<OptionDeCreation, { genre: 'nombre' }> => o.genre === 'nombre' && !o.refus);
     if (bonus.length) jouer(bonus.reduce((m, o) => (o.n > m.n ? o : m)), id);
   }
-  const reserves = choix('chars').filter((r) => r.sujet?.genre === 'reserves');
+  const reserves = choix('chars').filter((r) => r.sujet.genre === 'reserves');
   reserves.forEach(({ id }, i) => {
     const libres = options('chars', id).filter((o): o is Extract<OptionDeCreation, { genre: 'nombre' }> => o.genre === 'nombre' && !o.refus);
     jouer(i < reserves.length - 1 ? libres[rng.int(0, libres.length - 1)] : libres.reduce((m, o) => (o.n > m.n ? o : m)), id);
@@ -106,7 +107,7 @@ export function brouillonDeLaRecrue(partie: Pick<Partie, 'leverLeTirage' | 'etat
   const plan = planDe({ career: carriere, planDeCarriere: profil }, cat);
   /** Les Compétences de la page `page`, les utiles d'abord, puis par rang au plan, puis au hasard de la graine. */
   const parPriorite = (page: PageDeCreation) => choix(page).flatMap(({ id, sujet }) => {
-    if (sujet?.genre !== 'competence') return [];
+    if (sujet.genre !== 'competence') return [];
     const ref = { id: sujet.id, spec: sujet.spec };
     const rang = (plan ? rangDansLePlan(plan, { genre: 'competence', ref }) : undefined) ?? Number.MAX_SAFE_INTEGER;
     return [{ id, utile: utile(ref) ? 0 : 1, rang, tirage: rng.int(0, 999) }];
@@ -124,12 +125,12 @@ export function brouillonDeLaRecrue(partie: Pick<Partie, 'leverLeTirage' | 'etat
   }
   const designations = identite.designations ?? [];
   for (const { id, spec } of designations.filter((x) => x.niveau === 1)) {
-    const specialite = choix('skills.career').find((r) => r.sujet?.genre === 'specialite' && r.sujet.competence.id === id);
+    const specialite = choix('skills.career').find((r) => r.sujet.genre === 'specialite' && r.sujet.competence.id === id);
     const cible = specialite?.options.find(({ geste }) => geste.geste === 'specialiteDeCarriere' && geste.args[1] === spec);
     jouer(cible, `désignation ${id} (${spec}) au niveau 1`);
   }
   jouer(offre('skills.career', 'defaut'), 'répartition des Compétences de carrière');
-  const allocation = () => choix('skills.career').filter((r) => r.sujet?.genre === 'competence').map(({ id, options: offertes }) => ({
+  const allocation = () => choix('skills.career').filter((r) => r.sujet.genre === 'competence').map(({ id, options: offertes }) => ({
     id, offertes, n: offertes.find((o): o is Extract<OptionDeCreation, { genre: 'nombre' }> => o.genre === 'nombre' && o.choisie)?.n ?? 0,
   }));
   const dotees = allocation().map(({ n }) => n).filter((n) => n > 0).sort((a, b) => b - a);
@@ -238,6 +239,6 @@ export function causesDEtat(c: Combatant, e: ConditionInstance): string[] {
     }),
     ...(c.activeEffects ?? []).filter((x) => x.opsPerRound?.some((o) => o.op === 'condition' && o.id.id === e.id))
       .map((x) => `Reposé à chaque fin de Round par ${x.label}${x.duration.scale === 'rounds' ? `, encore ${x.duration.left} Round${x.duration.left > 1 ? 's' : ''}` : ''}.`),
-    ...(e.id === 'inconscient' && c.wounds.current <= 0 ? ['À 0 Blessure.'] : []),
+    ...(e.id === ETATS_HORS_DE_COMBAT.personne && c.wounds.current <= 0 ? ['À 0 Blessure.'] : []),
   ];
 }

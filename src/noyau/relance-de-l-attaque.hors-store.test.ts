@@ -248,14 +248,14 @@ describe('la victime d’un tir', () => {
     chance(banc);
     const { victimes, touche } = frappe(banc);
     expect(victimes).toEqual(avant.victimes);
-    expect(touche).toMatchObject({ damage: avant.touche.damage! + 1, woundsLost: avant.touche.woundsLost! + 1, incidents: [{ id: 'tirDansLeTas', reussiteDueAuBonus: false }] });
+    expect(touche).toMatchObject({ damage: avant.touche.damage! + 1, woundsLost: avant.touche.woundsLost! + 1, incidents: [{ genre: 'tirDansLeTas', reussiteDueAuBonus: false }] });
   });
 
   it('dans le tas, réussi par le seul bonus : 0 DR, puis 1 DR par la Chance', () => {
     const banc = tirer(true, 80);
-    expect(frappe(banc).touche).toMatchObject({ attackerDetail: { sl: 0 }, incidents: [{ id: 'tirDansLeTas', reussiteDueAuBonus: true }] });
+    expect(frappe(banc).touche).toMatchObject({ attackerDetail: { sl: 0 }, incidents: [{ genre: 'tirDansLeTas', reussiteDueAuBonus: true }] });
     chance(banc);
-    expect(frappe(banc).touche).toMatchObject({ attackerDetail: { sl: 1 }, incidents: [{ id: 'tirDansLeTas', reussiteDueAuBonus: true }] });
+    expect(frappe(banc).touche).toMatchObject({ attackerDetail: { sl: 1 }, incidents: [{ genre: 'tirDansLeTas', reussiteDueAuBonus: true }] });
   });
 
   it('dans le tas, le Critique garde sa Localisation choisie', () => {
@@ -608,7 +608,7 @@ describe('dans le tas, réussi par le seul bonus, à 0 DR (LDB 14 l.106)', () =>
     imposerLesD100(80, 50);
     lancerLAttaque(banc.getState());
     const sl = () => frappe(banc).touche.attackerDetail!.sl;
-    expect(frappe(banc).touche.incidents).toEqual([{ id: 'tirDansLeTas', reussiteDueAuBonus: true }]);
+    expect(frappe(banc).touche.incidents).toEqual([{ genre: 'tirDansLeTas', reussiteDueAuBonus: true }]);
     expect(sl()).toBe(0);
     banc.getState().jetAjouterUnDR('cascade', idDeLAttaque(banc.getState()));
     expect(sl()).toBe(1);
@@ -775,7 +775,7 @@ describe('le double d’un tir se lit sur le Test joué (LDB 13 l.183 ; LDB 14 l
     const banc = attaqueOuverte(ARC, 6, {}, { aTrois: true, dansLeTas: true });
     imposerLesD100(de, 50);
     lancerLAttaque(banc.getState());
-    expect(frappe(banc).touche).toMatchObject({ hit: true, critical: true, incidents: [{ id: 'tirDansLeTas', reussiteDueAuBonus }] });
+    expect(frappe(banc).touche).toMatchObject({ hit: true, critical: true, incidents: [{ genre: 'tirDansLeTas', reussiteDueAuBonus }] });
     banc.getState().jetValider('cascade');
     expect(derouler(banc).filter((e) => e.startsWith('jetDeMaladresse'))).toEqual([]);
   });

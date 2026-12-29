@@ -3,6 +3,7 @@
  *  sa scène : chaque geste rend une rencontre neuve, écrite par la session d'édition de sa scène
  *  (`editionDeLaRencontre`). MyEdO/game#7507, MyEdO/game#6553 */
 import type { IssueDuCombat } from '../../src/hote/combat';
+import { pluriel } from '../../src/i18n';
 import { jsonCanonique } from '../../src/lib/jsonCanonique.mjs';
 import { numerote } from '../../src/lib/numerote';
 import { editer, EFFECTIF_MAX, findTierEntry, sourceDeLaGraine, tirerUneBande, type Bande } from '../../src/noyau';
@@ -10,10 +11,13 @@ import {
   auNomFixe,
   editionDeLaRencontre,
   libelleDe,
+  memePersonne,
   nomme,
   personnageDuProfil,
   sceneEditee,
+  sousTitreDeCarriere,
   sousTitreDOffice,
+  titreDeCarriere,
   type Equipe,
   type Scene,
   type SceneEntity,
@@ -45,9 +49,9 @@ export function membresDe({ scene, combat }: RencontreGardee): Enrole[] {
 /** Le nom `nom` sans le numéro que `numerote` lui donne. */
 export const sansNumero = (nom: string): string => nom.replace(/ \d+$/, '');
 
-/** Ce que deux exemplaires d'un PNJ ont d'égal : l'entité hors son id, sa case, son étage, son numéro et la disposition de
+/** Ce que deux exemplaires d'un PNJ ont d'égal : l'entité hors son id, l'identité de ses tirages, sa case, son étage, son numéro et la disposition de
  *  ses raccourcis. */
-function pnjDe({ id: _i, pos: _p, z: _z, label, combat: { barre: _b, ...combat } = {}, ...entite }: SceneEntity) {
+function pnjDe({ id: _i, individu: _n, pos: _p, z: _z, label, combat: { barre: _b, ...combat } = {}, ...entite }: SceneEntity) {
   return { entite: Object.keys(combat).length ? { ...entite, combat } : entite, nom: label && sansNumero(label) };
 }
 type Barre = NonNullable<NonNullable<SceneEntity['combat']>['barre']>;
@@ -85,17 +89,18 @@ function lignesDe(r: RencontreGardee, camp: Equipe): Enrole[][] {
 const ligneDe = (r: RencontreGardee, id: string): Enrole[] =>
   (['allie', 'ennemi'] as const).flatMap((camp) => lignesDe(r, camp)).find((l) => l.some((m) => m.entite.id === id))!;
 
-/** Le nom d'une ligne de `nombre` exemplaires de `ent` : son nom, sans numéro à plusieurs ; sans nom, celui de son profil. */
+/** Le nom d'une ligne de `nombre` exemplaires de `ent` : son nom, sans numéro à plusieurs ; sans nom, son
+ *  Niveau de carrière, ou son profil. */
 function nomDeLaLigne(ent: SceneEntity, nombre: number): string {
   if (ent.label) return nombre > 1 ? sansNumero(ent.label) : ent.label;
-  return ent.creature ? libelleDe('creatures', ent.creature.id) : auNomFixe(ent).label ?? ent.id;
+  return ent.creature ? titreDeCarriere(ent)?.titre ?? libelleDe('creatures', ent.creature.id) : auNomFixe(ent).label ?? ent.id;
 }
 
 /** Les deux camps de la rencontre à lancer de `r` : leurs lignes et leur valeur (`valeurDuCamp`). */
 export function lireLaRencontre(r: RencontreGardee): Record<Equipe, { lignes: Ligne[]; valeur: number }> {
   const lire = (camp: Equipe) => ({
     lignes: lignesDe(r, camp).map((l): Ligne => ({
-      ids: l.map((m) => m.entite.id), nom: nomDeLaLigne(l[0].entite, l.length), sousTitre: sousTitreDOffice(l[0].entite), nombre: l.length,
+      ids: l.map((m) => m.entite.id), nom: nomDeLaLigne(l[0].entite, l.length), sousTitre: sousTitreDeCarriere(l[0].entite) ?? sousTitreDOffice(l[0].entite), nombre: l.length,
     })),
     valeur: valeurDuCamp(r.scene, r.combat, camp),
   });
@@ -145,7 +150,7 @@ function sansLesExemplaires(r: RencontreGardee, ids: readonly string[]): Rencont
 
 /** `r` où le PNJ `entite` entre `fois` fois au camp `camp`, dans sa ligne s'il y est déjà. */
 export function ajouter(r: RencontreGardee, camp: Equipe, entite: SceneEntity, fois: number): Resultat {
-  const { rencontre, refus } = poserAuCamp(r, camp, [{ entite, fois }]);
+  const { rencontre, refus } = poserAuCamp(r, camp, [{ entite: memePersonne(entite), fois }]);
   return { rencontre, refus };
 }
 
@@ -170,7 +175,7 @@ export function changerDeTerrain(r: RencontreGardee, terrain: Omit<RencontreGard
   let rencontre: RencontreGardee = { nom: r.nom, ...terrain };
   const refus: string[] = [];
   for (const camp of ['allie', 'ennemi'] as const) {
-    const posee = poserAuCamp(rencontre, camp, lignesDe(r, camp).map((l) => ({ entite: l[0].entite, fois: l.length, ia: l[0].membre.ai })));
+    const posee = poserAuCamp(rencontre, camp, lignesDe(r, camp).map((l) => ({ entite: memePersonne(l[0].entite), fois: l.length, ia: l[0].membre.ai })));
     rencontre = posee.rencontre;
     refus.push(...posee.refus);
   }
@@ -254,8 +259,8 @@ export interface EssaiDuTirage { tirage: Tirage; mesure?: MesureDeLaRencontre; e
 
 /** Tire une bande (`tirer`) face aux alliés de `r`, la mesure, et la corrige jusqu'à ce que ses combats se lisent au danger
  *  demandé : les mêmes profils en plus ou moins grand nombre, d'autres quand le nombre n'y suffit plus. Rend chaque combat
- *  joué, un par appel, puis la bande la plus proche. Sans allié ou sans bande, le seul tirage. MyEdO/game#7799 */
-export function* tirerAuDanger(r: RencontreGardee, ordre: Ordre, precedent: MemoireDuTirage = []): Generator<EssaiDuTirage, void> {
+ *  joué, un par appel, ou une part quand `ceder` le dit (`mesurerLaRencontre`), puis la bande la plus proche. Sans allié ou sans bande, le seul tirage. MyEdO/game#7799 */
+export function* tirerAuDanger(r: RencontreGardee, ordre: Ordre, precedent: MemoireDuTirage = [], ceder?: () => boolean): Generator<EssaiDuTirage, void> {
   let tirage = tirer(r, ordre, precedent);
   yield { tirage, essai: 1 };
   if (tirage.rencontre === r || tirage.visee.source === 'groupeNeuf') return;
@@ -266,7 +271,7 @@ export function* tirerAuDanger(r: RencontreGardee, ordre: Ordre, precedent: Memo
   for (let essai = 1; essai <= ESSAIS_DU_TIRAGE; essai++) {
     const { scene, combat } = tirage.rencontre;
     let mesure: MesureDeLaRencontre | undefined;
-    for (mesure of mesurerLaRencontre(scene, combat!, ordre.graine + essai * COMBATS_MESURES, COMBATS_MESURES)) {
+    for (mesure of mesurerLaRencontre(scene, combat!, ordre.graine + essai * COMBATS_MESURES, COMBATS_MESURES, ceder)) {
       yield { tirage, mesure, essai };
       if (horsDePortee(mesure, ordre.danger)) break;
     }
@@ -293,15 +298,17 @@ const virgule = (n: number): string => n.toLocaleString('fr-FR', { maximumFracti
  *  gagnent : son danger, le nom qu'il porte, les deux noms que l'erreur type de cette part n'écarte pas, et ce que les
  *  combats donnent, alliés tombés compris. */
 export function lireLaMesure(m: Omit<MesureDeLaRencontre, 'joues'>): { danger: Danger; libelle: string; phrase: string } {
+  /** Combien des alliés, en moyenne par combat, sont dans le cas que dit le verbe, au singulier puis au pluriel. */
+  const enMoyenne = (fois: number, [un, plusieurs]: readonly [string, string]) => (fois ? [`${virgule(fois / m.combats)} ${fois / m.combats >= 2 ? plusieurs : un}`] : []);
   const part = m.victoires / m.combats;
   const erreur = Math.sqrt((part * (1 - part)) / m.combats);
   const [doux, dur] = [part + erreur, part - erreur].map((x) => findTierEntry(DANGERS, Math.max(0, x))!.libelle);
-  const { engages, horsDeCombat, morts } = m.parCamp.allie;
-  const [tombes, sur] = [(horsDeCombat + morts) / m.combats, engages / m.combats];
+  const { engages, horsDeCombat, morts, fuites } = m.parCamp.allie;
+  const pertes = [...enMoyenne(horsDeCombat + morts, ['tombe', 'tombent']), ...enMoyenne(fuites, ['s’enfuit', 's’enfuient'])];
   return {
     danger: dangerDe(m).id,
     libelle: doux === dur ? doux : `${doux} à ${dur.toLowerCase()}`,
-    phrase: `Sur ${m.combats} combat${m.combats > 1 ? 's' : ''}, vos alliés ${m.victoires ? `en gagnent ${m.victoires}` : 'n’en gagnent aucun'}. En moyenne, ${tombes ? `${virgule(tombes)} allié${tombes >= 2 ? 's' : ''} sur ${virgule(sur)} ${tombes >= 2 ? 'tombent' : 'tombe'}` : 'aucun allié ne tombe'}.`,
+    phrase: `Sur ${m.combats} combat${m.combats > 1 ? 's' : ''}, vos alliés ${m.victoires ? `en gagnent ${m.victoires}` : 'n’en gagnent aucun'}. ${pertes.length ? `En moyenne, sur ${Math.round(engages / m.combats)} allié${pluriel(Math.round(engages / m.combats))}, ${pertes.join(' et ')}` : 'Aucun ne tombe'}.`,
   };
 }
 

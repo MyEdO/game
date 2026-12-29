@@ -269,7 +269,7 @@ describe('la Résistance à la Magie contre un parchemin de Zone, en 5e (CRB 115
     const { combatants, log } = g().battle!;
     return [
       combatants.filter((c) => c.wounds.current < c.wounds.max && c.kind === 'ennemi').map((c) => c.id),
-      log.some(({ entree }) => entree.sorte === 'incantation' && entree.issue.id === 'echec'),
+      log.some(({ entree }) => entree.sorte === 'incantation' && entree.issue.genre === 'echec'),
     ];
   };
   it('un Souffle lu ne touche personne quand un résistant n’est que dans son cône, et le dit (CRB 070 l.443)', () => {

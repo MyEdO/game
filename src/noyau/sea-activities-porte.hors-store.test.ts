@@ -147,8 +147,7 @@ describe('#1262 V2 L5 — les Activités en mer passent par la PORTE', () => {
 
   /**
    * Chemin GÉNÉRIQUE (`merActiviteGenerique`) : AUCUNE Activité de contexte 'mer' ne l'emprunte
-   * aujourd'hui (`activities.json` : les trois entrées 'mer' sont `seaChart`, `opportunityTrade` et
-   * `crewTraining` — cette dernière bloquée par `seaActivityBlocked`), mais la donnée est éditable au
+   * aujourd'hui (chaque entrée 'mer' d'`activities.json` a son résolveur), mais la donnée est éditable au
    * Compendium. Le `def` étant un ARGUMENT du mint, il s'exerce avec une Activité 'mer' SANS résolveur
    * dérivée d'une entrée réelle d'`activities.json`, à DEUX compétences (le choix de la meilleure est exercé).
    */

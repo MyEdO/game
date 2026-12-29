@@ -1,12 +1,10 @@
 /**
- * CLIQUET NOMINATIF « une Activité à JET dit son ENJEU » (#1117 L3) — troisième pendant des cliquets
- * du chantier, à l'étage de l'ACTIVITÉ : les deux autres tiennent les étapes de cascade et les
- * coquilles de modale, celui-ci la DONNÉE qui les alimente.
+ * Une Activité à JET dit son ENJEU (#1117 L3) : garde de la DONNÉE qui alimente les étapes de cascade.
  *
  * Le prédicat de jet est celui du moteur (`activityRolls`), pas un grep : une Activité LANCE si elle
  * déclare des `tests`/`freeSkill`, ou si son résolveur dérive la compétence du héros
  * (Revenus, Artisanat, Apprentissage, Réputation). Symétrie EXIGÉE dans les deux sens :
- *  - une Activité qui LANCE porte son enjeu (stock restant nominatif, décroissant) ;
+ *  - une Activité qui LANCE porte son enjeu ;
  *  - une Activité SANS Test n'en porte AUCUN (pas de zone d'enjeu muette au pied du volet).
  */
 import { describe, it, expect } from 'vitest';
@@ -19,13 +17,10 @@ import {
   regles, skills, symptoms, etats, talents, qualities, spells, characteristics, psychologies,
 } from './index';
 
-/** Activités à JET encore SANS enjeu — chacune motivée. Retirer un id d'ici est le geste de solde. */
-const SANS_ENJEU: Record<string, string> = {};
-
 /** Les Activités dont une règle porte les Tests : l'issue qu'elle désigne, et la règle. ADE II 04 l.102-115 */
 const ISSUES_DE_REGLE = new Map(regles.flatMap((r) => (r.creationDArtefact ? [[r.creationDArtefact.produitFini.id as string, r.id] as const] : [])));
 
-describe('cliquet — une Activité à JET dit son ENJEU (#1117 L3)', () => {
+describe('une Activité à JET dit son ENJEU (#1117 L3)', () => {
   const aJet = ACTIVITIES.filter((a) => activityRolls(a));
 
   it('le prédicat de jet classe le catalogue réel : Mendier lance et se joue, Récupérer ne lance pas', () => {
@@ -33,12 +28,8 @@ describe('cliquet — une Activité à JET dit son ENJEU (#1117 L3)', () => {
     expect(aJet.map((a) => a.id)).not.toContain('recuperer'); // EDOC 8 l.176
   });
 
-  it('toute Activité qui lance porte son enjeu (stock restant EXACTEMENT celui énuméré)', () => {
-    const sans: string[] = aJet.filter((a) => !a.stake).map((a) => a.id).sort();
-    const neufs = sans.filter((id) => !(id in SANS_ENJEU));
-    expect(neufs, 'Activité à jet SANS enjeu — le joueur doit savoir ce que son Test met en jeu (`stake`, activities.json)').toEqual([]);
-    const perimes = Object.keys(SANS_ENJEU).filter((id) => !sans.includes(id));
-    expect(perimes, 'stock PÉRIMÉ : ces Activités ont désormais leur enjeu — retirer leur ligne').toEqual([]);
+  it('toute Activité qui lance porte son enjeu', () => {
+    expect(aJet.filter((a) => !a.stake).map((a) => a.id), 'Activité à jet SANS enjeu — le joueur doit savoir ce que son Test met en jeu (`stake`, activities.json)').toEqual([]);
   });
 
   it('aucune Activité SANS Test ne porte d’enjeu (pas de zone muette au pied du volet)', () => {

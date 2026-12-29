@@ -91,7 +91,7 @@
 .chemin .reste { stroke: #777777; stroke-width: calc(3px / var(--k, 1)); stroke-dasharray: calc(1px / var(--k, 1)) calc(8px / var(--k, 1)); }
 .chemin .hors-plan { opacity: .4; }
 .chemin .arret { fill: color-mix(in srgb, var(--zone) 35%, transparent); stroke: var(--zone); stroke-width: calc(3px / var(--k, 1)); }
-.mots-de-la-visee { position: absolute; z-index: 2000000; translate: -50% -100%; margin-top: calc(-18px / var(--k, 1)); padding: 0 .4em; pointer-events: none; white-space: nowrap; font: 600 calc(15px / var(--k, 1)) "Spectral", serif; color: var(--ivoire); background: color-mix(in srgb, var(--chene-nuit) 82%, transparent); }
+.mots-de-la-visee { position: absolute; z-index: 2000000; translate: -50% -100%; margin-top: calc(-18px / var(--k, 1)); padding: 0 .4em; pointer-events: none; white-space: pre; text-align: center; font: 600 calc(15px / var(--k, 1)) "Spectral", serif; color: var(--ivoire); background: color-mix(in srgb, var(--chene-nuit) 82%, transparent); }
 .mots-de-la-visee:empty { display: none; }
 .champ-de-bataille[data-jeu] { --repos: pointer; }
 .porte-du-tour {
@@ -99,12 +99,15 @@
   background: color-mix(in srgb, var(--or-eclat) 22%, transparent); border: 3px solid var(--or-eclat); border-radius: 6px;
 }
 .porte-du-tour:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--or-eclat) 48%, transparent); }
+/* les offres d'une entité du champ (`porterLesOffresDuChamp`) : leur pied au-dessus d'elle, à l'échelle de la scène fixe quel que soit le zoom */
+.pions > .pastilles-entite { z-index: 1000000; transform: translate(-50%, -100%) scale(calc(var(--echelle, 1) / var(--k, 1))); transform-origin: 50% 100%; }
 .combat-ecran .plateau-sol { pointer-events: none; }
 .combat-ecran .plateau-sol .case { pointer-events: auto; }
 .combat-ecran .case.jouable { cursor: pointer; stroke: var(--or-eclat); stroke-width: 1.5; }
-.combat-ecran .pion.a-placer { cursor: pointer; }
+.combat-ecran :is(.pion.a-placer, #ordre .rangs .rang) { cursor: pointer; }
 .combat-ecran .case.presence { stroke: var(--ivoire); stroke-width: 2.5; }
-.combat-ecran .case.jouable:hover { stroke: var(--ivoire); stroke-width: 3; }
+@media (hover: hover) { .combat-ecran .case.jouable:hover { stroke: var(--ivoire); stroke-width: 3; } }
+.combat-ecran .case.touchee { stroke: var(--ivoire); stroke-width: 3; }
 .combat-ecran > .main, .combat-ecran > .attente-du-tour {
   position: absolute; inset: auto var(--bord) max(10px, env(safe-area-inset-bottom, 0px)); z-index: 4;
   max-height: 100%; display: flex; flex-direction: column; align-items: center; pointer-events: none;

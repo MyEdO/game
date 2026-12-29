@@ -8,7 +8,7 @@
 :where(#actif-portrait){position:absolute;left:calc(50% - 480px + 343px);bottom:82px;width:96px;height:118px}
 :where(#actif-nom){position:absolute;left:calc(50% - 480px + 311px);bottom:34px;width:160px}
 :where(#liste){left:calc(50% - 480px + 460px);bottom:160px;width:300px}
-:where(.pastille-entite){position:absolute;transform:translateX(-50%)}
+:where(.pastilles-entite){position:absolute;transform:translateX(-50%)}
 
 /* le round */
 #round .fond{display:flex;align-items:center;gap:12px;padding:0 14px}
@@ -110,7 +110,8 @@
 #etat .portes em{font-size:13px}
 #etat.avec-rapides .portes{flex:none}
 
-/* l'offre que porte une entité du champ */
+/* les offres que porte une entité du champ, côte à côte */
+.pastilles-entite{display:flex;gap:8px}
 .pastille-entite{display:flex;flex-direction:column;align-items:center;gap:2px}
 .pastille-entite span{font-size:12px;color:var(--ivoire-doux);white-space:nowrap}
 

@@ -5,10 +5,10 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe, newDraft, parseRefKey, recrueDeLaCarriere } from '../../../src/noyau';
 import { replier } from '../../../src/lib/ordre.mjs';
 import {
-  aidesDeCreation, carrieresOuvertes, especesDeCreation, especesDuProfil, fautesDuPersonnage, ficheDIndividuNomme, leve, niveauxDeLaCarriere,
+  aidesDeCreation, carrieresOuvertes, entreesDuCodex, especesDeCreation, especesDuProfil, fautesDuPersonnage, ficheDIndividuNomme, leve, niveauxDeLaCarriere,
   personnageDuProfil, profilDeLEspece, profilsDuBestiaire, tirageDuHasard,
 } from '../atelier';
-import { arbreDesPnj, cleDAide } from '../listes';
+import { arbreDesPnj, cleDAide, ficheDuCodex } from '../listes';
 import { projetDeLAtelier } from '../page';
 import { chargerLePnjEnCours } from '../mesPnj';
 import { cat, choisir, cles, galerie, garder, garderEnTroupe, gardes, GRAINE, montreLaFiche, nomMontre, page, presser } from './page.testkit';
@@ -106,6 +106,8 @@ describe('« Quel PNJ ? »', () => {
     }
     expect([carrieres.entrees, carrieres.groupes!.flatMap((c) => c.entrees ?? [])]).toEqual([undefined, []]);
     expect(carrieres.groupes!.every((c) => c.groupes!.every((g) => g.entrees!.length === niveauxDeLaCarriere(parseRefKey(g.entrees![0].cle).spec!).length && g.entrees!.every((e) => e.precision!.startsWith(g.nom))))).toBe(true);
+    const precision = (cle: string) => carrieres.groupes!.flatMap((c) => c.groupes!.flatMap((g) => g.entrees!)).find((e) => e.cle === cle)!.precision;
+    expect(['1|pyromancien', '1|sorcier', '1|soldat'].map(precision)).toEqual(['Pyromancien, Niveau 1 · Sorcier, Magie des Arcanes (Feu)', 'Sorcier, Niveau 1', 'Soldat, Niveau 1']);
   });
 
   it('la fiche de l’entrée tenue se lit à côté : profil, Niveau de carrière, modèle', () => {
@@ -114,7 +116,9 @@ describe('« Quel PNJ ? »', () => {
     const premiereDe = (b: NonNullable<typeof profils.groupes>[number]): { cle: string; nom: string } => b.entrees?.[0] ?? premiereDe(b.groupes![0]);
     for (const { cle, nom } of [profils, niveaux, modeles].map(premiereDe)) {
       taper(racine, nom);
-      racine.querySelector(`.deroulant [data-k="${cle}"]`)!.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      const ligne = racine.querySelector(`.deroulant [data-k="${cle}"]`)!;
+      ligne.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+      ligne.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
       const fiche = racine.querySelector('.fiche-de-liste')!.textContent!;
       const { id: source, spec: id } = parseRefKey(cle);
       expect(fiche, cle).toContain(id !== undefined && source !== 'profil' ? entreeDe('careers', id, cat)!.label : nom);
@@ -158,6 +162,18 @@ describe('« Quel PNJ ? »', () => {
     const tire = prendre(anonyme.id);
     expect([tire.nom === anonyme.label, ['M', 'F'].includes(tire.sexe!)]).toEqual([false, true]);
     for (const p of [nomme, bete]) expect(prendre(p.id)).toEqual({ nom: p.label, sexe: undefined });
+  });
+
+  it('« sorcière du feu » trouve la carrière de Sorcier de ce domaine', () => {
+    const racine = page();
+    taper(racine, 'sorcière du feu');
+    expect(premier(racine).textContent).toMatch(/Sorcier, .*\(Feu\)/);
+  });
+
+  it('une carrière d’un livre non traduit n’en montre pas le texte anglais', () => {
+    const anglais = entreesDuCodex('books').filter((b) => entreeDe('books', b.id, cat)?.langue === 'VO').map((b) => b.sub);
+    const { id } = entreesDuCodex('careers').find((c) => c.desc && anglais.includes(c.source?.book))!;
+    expect(ficheDuCodex('careers', id)!.texte).toBeUndefined();
   });
 
   it('« Mes personnages » se filtre sans accents, d’un côté comme de l’autre', () => {

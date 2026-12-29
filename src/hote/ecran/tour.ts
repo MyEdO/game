@@ -5,9 +5,6 @@ import {
   DESSINS_DES_PARTS,
   findSpellById,
   niDuSortPour,
-  formatSpellDuration,
-  formatSpellRange,
-  formatSpellTarget,
   apercuDuPreview,
   referenceDuSujet,
   armeDeLaRecharge,
@@ -47,6 +44,7 @@ import {
   libelleDElan,
   libelleDeLUnite,
   depenseOfferteDe,
+  faitsDeLancement,
   verbeDeJetDe,
   etatDeLaJauge,
   jaugesTenues,
@@ -237,14 +235,14 @@ const EMPLACEMENTS_FIXES: ReadonlySet<string> = new Set(['action', 'aucun']);
 function ficheDuSort(etat: Jeu, lanceur: Combatant, id: string, cout: (typeof ACTIONS)[number]['coutAction'], cat: Catalogue): Required<Pick<Bouton, 'page'>> & Pick<Bouton, 'detail'> {
   const s = garanti(findSpellById(id), id, 'sort de la fiche');
   const ni = niDuSortPour(etat, lanceur, s, cat);
+  const r = renvoyable('spells', id, s.label, cat);
+  const { portee, cible, duree } = faitsDeLancement(s, cat);
   const faits = ([
     [t('codex.fiche.cout2'), t(`ecran.economie.${cout}`)],
     [t('codex.fiche.niveauDIncantation'), ni === null ? null : String(ni)],
-    [t('codex.fiche.portee'), s.range ? formatSpellRange(s.range) : null],
-    [t('codex.fiche.cible'), s.target ? formatSpellTarget(s.target) : null],
-    [t('codex.fiche.duree'), s.duration ? formatSpellDuration(s.duration, cat) : null],
+    ...[portee, cible, duree].flatMap((f): [string, string][] => (f ? [[f.label, f.value]] : [])),
   ] as const).flatMap(([libelle, valeur]): [string, string][] => (valeur === null ? [] : [[libelle, valeur]]));
-  const page = garanti(voletDuTerme(`sort/${id}`, renvoyable('spells', id, s.label, cat), ICONE_DE_SORT, cat, { faits }).page, id, 'page du sort');
+  const page = garanti(voletDuTerme(`sort/${id}`, r, ICONE_DE_SORT, cat, { faits }).page, id, 'page du sort');
   return { page, detail: [page.nom, ...page.elements.flatMap((e) => (e.type === 'puce' && e.valeur !== null ? [`${e.libelle} : ${e.valeur}`] : []))].join('\n') };
 }
 
@@ -256,8 +254,8 @@ const PLACE_DE_LA_SURFACE: Record<(typeof ACTIONS)[number]['surface'], NonNullab
   'gouttiere-arche': 'outils', frise: 'outils', 'bandeau-de-phase': 'outils', interlude: 'outils', 'pastille-entite': 'champ', 'coin-de-tour': 'fin',
 };
 
-/** La touche d'une offre de la barre, par l'id de son action ; une autre n'en a pas. */
-const TOUCHES_DES_OFFRES: Partial<Record<string, Touche>> = { 'fin-de-tour': 'fin_de_tour' };
+/** La touche d'une offre de la barre, par la surface de son action ; une autre n'en a pas. */
+const TOUCHE_DE_LA_SURFACE: Partial<Record<(typeof ACTIONS)[number]['surface'], Touche>> = { 'coin-de-tour': 'fin_de_tour' };
 
 /** L'action d'une offre de la barre, par son id. */
 const actionDeLOffre = (id: string) => garanti(ACTIONS.find((a) => a.id === id), id, 'action de l’offre');
@@ -276,7 +274,7 @@ function partDuTour(e: (typeof ACTIONS)[number]['coutAction'], valeurs: Bouton[]
 function tourTenu(raison: string, sorties: Bouton[]): Choix {
   const fin = actionDeLOffre('fin-de-tour');
   return partDuTour('aucun', [...sorties, {
-    type: 'bouton', id: fin.id, libelle: fin.label, jeu: { suite: [] }, presse: false, focus: false, detail: null, touche: TOUCHES_DES_OFFRES[fin.id] ?? null, refus: raison, icone: fin.icon,
+    type: 'bouton', id: fin.id, libelle: fin.label, jeu: { suite: [] }, presse: false, focus: false, detail: null, touche: TOUCHE_DE_LA_SURFACE[fin.surface] ?? null, refus: raison, icone: fin.icon,
     place: PLACE_DE_LA_SURFACE[fin.surface],
   }]);
 }
@@ -291,8 +289,8 @@ function tourTenu(raison: string, sorties: Bouton[]): Choix {
  *  candidats ouverts : chaque candidat ouvert un bouton qui le nomme et joue son geste, ouvert sur la page de son sort
  *  (`ficheDuSort`) ou de sa munition, son stock (`unitesDeLObjet`) en exemplaires comme un objet du héros (`nombre`) ; sans candidat ouvert, ni fermé d'un refus dit (`REFUS_DITS`), elle n'est
  *  pas projetée. Une offre sans geste, dont la case attend un paramètre que seule la console choisit, n'a pas de bouton.
- *  Chaque offre porte la place de la barre où se dessine son action (`PLACE_DE_LA_SURFACE`), et le candidat d'une
- *  pastille du champ l'entité qui le porte (`sur`).
+ *  Chaque offre porte la place de la barre où se dessine son action (`PLACE_DE_LA_SURFACE`), et celle
+ *  du champ, ou chacun de ses candidats, l'entité qui la porte (`sur`).
  *  Hors de la barre ouverte, un combat en cours ne porte que les sorties du ciblage que la carte
  *  tient et la fin du tour fermée (`tourTenu`). */
 export function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Choix[] {
@@ -309,10 +307,12 @@ export function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c
     const { category, id } = cibleCodex(rule);
     return apercuDuRenvoyable(renvoyable(category, id, label, cat), cat);
   };
+  const porteePar = (o: (typeof offres)[number], porteur: string | undefined): Pick<Bouton, 'sur'> =>
+    (['champ', 'etat'].includes(PLACE_DE_LA_SURFACE[action(o).surface]) && porteur !== undefined ? { sur: porteur } : {});
   const jeuDe = (g: GesteDuNoyau): Bouton['jeu'] => ({ type: g.verbe, args: g.args });
   const bouton = (o: (typeof offres)[number]): Bouton => ({
-    type: 'bouton', id: o.id, libelle: action(o).label, jeu: jeuDe(garanti(o.geste, o.id, 'geste de l’offre')), presse: o.armee, focus: false, detail: null, touche: TOUCHES_DES_OFFRES[o.id] ?? null, refus: humanizeRefus(o.refus, cat), icone: action(o).icon,
-    apercu: apercuDeLAction(action(o)), ...place(o),
+    type: 'bouton', id: o.id, libelle: action(o).label, jeu: jeuDe(garanti(o.geste, o.id, 'geste de l’offre')), presse: o.armee, focus: false, detail: null, touche: TOUCHE_DE_LA_SURFACE[action(o).surface] ?? null, refus: humanizeRefus(o.refus, cat), icone: action(o).icon,
+    apercu: apercuDeLAction(action(o)), ...place(o), ...porteePar(o, o.porteur),
   });
   if (raison !== null) return [tourTenu(raison, offres.map(bouton))];
   const pageDuCandidat = (o: (typeof offres)[number], k: (typeof offres)[number]['candidats'][number]): Pick<Bouton, 'page' | 'detail'> => {
@@ -327,7 +327,7 @@ export function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c
     const valeurs = o.candidats.flatMap((k): Bouton[] => (k.geste && (k.refus === null || REFUS_DITS.has(k.refus.motif)) ? [{
       type: 'bouton', id: `${o.id}/${Object.values(k.ctx).join('/')}`, libelle: k.nom, jeu: jeuDe(k.geste), presse: k.armee, focus: false,
       touche: null, refus: humanizeRefus(k.refus, cat), ...pageDuCandidat(o, k),
-      ...(['champ', 'etat'].includes(PLACE_DE_LA_SURFACE[action(o).surface]) && k.porteur !== undefined ? { sur: k.porteur } : {}),
+      ...porteePar(o, k.porteur),
     }] : []));
     return valeurs.length ? [{
       type: valeurs.length > CHOIX_EN_BOUTONS ? 'liste' : 'choix', id: `offre/${o.id}`, ton: o.candidats.some((k) => k.armee) ? 'alerte' : 'neutre', libelle: nomDePastille(o.id), focus: false, refus: null, icone: action(o).icon, valeurs,

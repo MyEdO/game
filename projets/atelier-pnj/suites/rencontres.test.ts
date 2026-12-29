@@ -6,6 +6,7 @@ import { plateauxDesProjets } from '../../../src/hote/plateauxDesProjets';
 import { chebyshev, editer, type GesteDEdition } from '../../../src/noyau';
 import {
   editionDeLaRencontre,
+  ficheDuPersonnage,
   nomme,
   personnageDuProfil,
   sceneEditee,
@@ -98,6 +99,25 @@ describe('ajouter', () => {
     const { rencontre, refus } = ajouter(vide(), 'ennemi', GOBELIN, cases + 1);
     const [[, poses]] = lignes(rencontre, 'ennemi');
     expect(refus).toEqual([`Gobelin : posé ${poses} fois sur ${cases + 1}, faute de place`]);
+  });
+});
+
+describe('la fiche d’un personnage gardé', () => {
+  const garde = varie(nomme(personnageDuProfil('humain', 'pnj-3'), 'Berta'), true, 7);
+  const fiche = (ent: Scene['entities'][number]) => ficheDuPersonnage(nomme(ent, 'Berta'));
+
+  it('est la même dans la rencontre, à chaque exemplaire et sur un autre terrain', () => {
+    const { rencontre } = ajouter(vide(), 'ennemi', garde, 2);
+    const ailleurs = changerDeTerrain(rencontre, { scene: plateaux[0], combat: null }).rencontre;
+    const poses = [rencontre, ailleurs].flatMap((r) => ids(r, 'ennemi').map((id) => pion(r, id)));
+    expect(poses).toHaveLength(4);
+    for (const p of poses) expect(fiche({ ...p, id: garde.id })).toEqual(fiche(garde));
+  });
+
+  it('un profil sans nom tire la sienne à chaque exemplaire', () => {
+    const { rencontre } = ajouter(vide(), 'ennemi', varie(personnageDuProfil('humain'), true), 2);
+    const [a, b] = ids(rencontre, 'ennemi').map((id) => fiche(pion(rencontre, id)));
+    expect(a).not.toEqual(b);
   });
 });
 
@@ -261,19 +281,19 @@ describe('les dangers', () => {
   });
 
   it('une mesure se lit sur la même échelle, en une phrase', () => {
-    const pertes = { engages: 0, horsDeCombat: 0, morts: 0 };
+    const pertes = { engages: 0, horsDeCombat: 0, morts: 0, fuites: 0 };
     const mesure = (victoires: number, impasses = 0) => lireLaMesure({ combats: 20, victoires, defaites: 20 - victoires - impasses, impasses, parCamp: { allie: pertes, ennemi: pertes } });
     for (const { id, seuil } of DANGERS) expect(mesure(Math.ceil(seuil * 20)).danger).toBe(id);
-    expect(mesure(20)).toEqual({ danger: 'facile', libelle: 'Facile', phrase: 'Sur 20 combats, vos alliés en gagnent 20. En moyenne, aucun allié ne tombe.' });
-    expect(mesure(0)).toEqual({ danger: 'mortelle', libelle: 'Mortelle', phrase: 'Sur 20 combats, vos alliés n’en gagnent aucun. En moyenne, aucun allié ne tombe.' });
+    expect(mesure(20)).toEqual({ danger: 'facile', libelle: 'Facile', phrase: 'Sur 20 combats, vos alliés en gagnent 20. Aucun ne tombe.' });
+    expect(mesure(0)).toEqual({ danger: 'mortelle', libelle: 'Mortelle', phrase: 'Sur 20 combats, vos alliés n’en gagnent aucun. Aucun ne tombe.' });
     expect(mesure(0, 20).danger).toBe('mortelle');
     expect(lireLaMesure({ combats: 1, victoires: 1, defaites: 0, impasses: 0, parCamp: { allie: pertes, ennemi: pertes } }).phrase).toMatch(/^Sur 1 combat, vos alliés en gagnent 1\./);
   });
 
-  it('au bord de deux dangers, dit les deux ; les alliés tombés, morts compris, se comptent par combat', () => {
-    const allie = { engages: 80, horsDeCombat: 30, morts: 6 };
+  it('au bord de deux dangers, dit les deux ; les alliés tombés, morts compris, et ceux qui ont fui se comptent par combat', () => {
+    const allie = { engages: 80, horsDeCombat: 30, morts: 6, fuites: 10 };
     const lue = lireLaMesure({ combats: 20, victoires: 13, defaites: 7, impasses: 0, parCamp: { allie, ennemi: allie } });
-    expect(lue).toEqual({ danger: 'equilibree', libelle: 'Équilibrée à difficile', phrase: 'Sur 20 combats, vos alliés en gagnent 13. En moyenne, 1,8 allié sur 4 tombe.' });
+    expect(lue).toEqual({ danger: 'equilibree', libelle: 'Équilibrée à difficile', phrase: 'Sur 20 combats, vos alliés en gagnent 13. En moyenne, sur 4 alliés, 1,8 tombe et 0,5 s’enfuit.' });
     expect(lireLaMesure({ combats: 20, victoires: 10, defaites: 10, impasses: 0, parCamp: { allie, ennemi: allie } }).libelle).toBe('Difficile');
   });
 });

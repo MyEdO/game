@@ -80,6 +80,7 @@ import {
   meneurDuMonde,
   stepInteraction,
   casesDeLaPose,
+  armedIntentPortee,
   porteesDuTour,
   tileFromKey,
   campDuGroupe,
@@ -229,6 +230,7 @@ import {
   couperLeTrajet,
   type EndroitDeLaCarte,
   interlocuteursEnScene,
+  estATousLesSieges,
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
 
@@ -585,6 +587,8 @@ export interface OffreEnVue {
   /** Le geste qui joue l'offre sans argument (`Offre.geste`) ; `null` : elle s'offre par candidat, ou sa case attend un
    *  paramètre que seule la console choisit. */
   geste: GesteDuNoyau | null;
+  /** L'entité du champ qui porte l'offre sans argument (`Offre.porteurId`). */
+  porteur?: string;
   /** Les candidats d'une offre qui s'offre par candidat (le sort, l'arme, l'attaque de trait), chacun nommé, le
    *  contexte qui le désigne (`offreDesignee`), le geste qui le joue et la raison qui le refuse ; vide pour une offre
    *  sans argument. */
@@ -738,12 +742,12 @@ export interface Apercu {
  *  l'état (`null` : l'état ne le nomme pas). Un hôte le dit en ses mots ; jamais un id. */
 export type ProprietaireDeLaFenetre = { genre: 'tous' } | { genre: 'aucun' } | { genre: 'porteur'; nom: string | null };
 
-/** Le propriétaire d'une fenêtre (`fenetreDuJeu`) : `'*'`, tous ; sans id, aucun (`modalOwnerOf`) ; un id, son porteur
+/** Le propriétaire d'une fenêtre (`fenetreDuJeu`) : tous les sièges (`estATousLesSieges`) ; sans id, aucun (`modalOwnerOf`) ; un id, son porteur
  *  (`nomEnVue`). */
-export const proprietaireDeLaFenetre = (etat: Jeu, id: string | undefined | null): ProprietaireDeLaFenetre => {
-  if (id == null) return { genre: 'aucun' };
-  if (id === '*') return { genre: 'tous' };
-  return { genre: 'porteur', nom: nomEnVue(etat, id) };
+export const proprietaireDeLaFenetre = (etat: Jeu, proprietaire: string | undefined | null): ProprietaireDeLaFenetre => {
+  if (proprietaire == null) return { genre: 'aucun' };
+  if (estATousLesSieges(proprietaire)) return { genre: 'tous' };
+  return { genre: 'porteur', nom: nomEnVue(etat, proprietaire) };
 };
 
 /** `c` est hors du combat : mort, ou sorti de la rencontre. */
@@ -925,6 +929,8 @@ function horsCarteEnVue(terrain: string | null, cat: Catalogue): TerrainEnVue['h
 
 /** La clé d'une case de la scène (`tileKey`) : celle d'une case à jouer (`casesAtteignables`) et d'une case dessinée. */
 export const cleDeLaCase = (x: number, y: number, z: number): string => tileKey(x, y, z);
+/** La case d'une clé (`cleDeLaCase`). */
+export const caseDeLaCle = (cle: string): Pt => tileFromKey(cle);
 
 /** La hauteur d'affichage de chaque case de chaque couche (`TerrainEnVue.hauteursParCouche`), des cases `couches` de
  *  chaque couche, rangée par rangée. */
@@ -1251,7 +1257,10 @@ function offresEnVue(etat: Jeu, offres: readonly Offre[]): OffreEnVue[] {
     if (Object.keys(o.args).length) {
       const nom = o.candidat ?? (o.porteurId === undefined ? undefined : nomEnVue(etat, o.porteurId));
       vue.candidats.push({ nom: garanti(nom, o.actionId, 'nom du candidat de l’offre'), ...(o.porteurId === undefined ? {} : { porteur: o.porteurId }), ctx: o.args, geste: o.geste, refus, armee });
-    } else vue.geste = o.geste;
+    } else {
+      vue.geste = o.geste;
+      vue.porteur = o.porteurId;
+    }
     if (o.gate.ok) {
       vue.n++;
       vue.refus = null;
@@ -1362,6 +1371,14 @@ function laCarteAttend(etat: EtatPourLaProjection): boolean {
 export function consigneDeLaCarte(etat: EtatPourLaProjection): string | null {
   const attendue = etatDeLaBarre(etat).forme === 'spectatrice' ? null : consigneDuCiblage(() => etat);
   return attendue && t('consigne.phase', { phase: attendue.phase, consigne: t(attendue.consigne) });
+}
+
+/** Ce que le geste `arme` de l'actif, nommé à sa barre, attend du joueur : sa cible, d'aller en prendre une s'il n'y en a aucune (`vises`), ou l'endroit où il se joue ;
+ *  `null` sans geste armé. */
+export function consigneDuGesteArme(etat: EtatPourLaProjection, arme: { libelle: string } | undefined, vises: boolean): string | null {
+  if (!arme || (etat.localIntent === null && !etat.battle?.action) || etatDeLaBarre(etat).forme === 'spectatrice') return null;
+  const portee = armedIntentPortee(() => etat), auSol = portee === 'portee-mouvement' || portee === 'portee-course' || portee === 'portee-saut';
+  return t('consigne.phase', { phase: arme.libelle, consigne: t(auSol ? 'consigne.endroit' : vises ? 'consigne.cible' : 'consigne.sansCible') });
 }
 
 /** Ce que l'actif peut faire du sol de la scène au déplacement libre (`solDuTour`) ; `null` hors du tour du joueur (par

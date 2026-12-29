@@ -1,6 +1,6 @@
 import { HORS_PROJET } from './idsDEntites';
 import { describe, it, expect } from 'vitest';
-import { creatureToCombatant, projeterLaBete, statblockToCombatant, skillsFromBook, spawnEnemy, type SpawnExtras } from './spawn';
+import { creatureToCombatant, projeterLaBete, statblockToCombatant, spawnEnemy, type SpawnExtras } from './spawn';
 import { profilDeLaBete, type Possession } from '../../engine/possession';
 import { isTerritorial } from '../../engine/traits/dispatch';
 import { entiteFootTiles, entitySize, footprintN, footprintTiles } from './footprint';
@@ -760,13 +760,6 @@ describe('PNJ de campagne — compétences/talents/sorts de la donnée (Eusapia 
     expect(tirage(1)).not.toEqual(tirage(2));
     expect(tirage()).not.toEqual(tirage(1));
     expect(tirage()).toEqual(CHAR_KEYS.map((k) => statblockToCombatant(sb, 'e1', sourceDeLaGraine, at, undefined, { randomChars: true }).characteristics[k]));
-  });
-
-  it('skillsFromBook : ref structurée (id + value) → SkillInstance ; id inconnu du catalogue → ignoré', () => {
-    const chars = { 'capacite-de-combat': 45 } as any;
-    const [cc] = skillsFromBook([{ id: 'corps-a-corps', spec: 'bagarre', value: 50 }], chars, 'spec:t', sourceDeLaGraine, cat);
-    expect(cc).toMatchObject({ id: 'corps-a-corps', characteristic: 'capacite-de-combat', advances: 5 });
-    expect(skillsFromBook([{ id: 'competence-inexistante', value: 50 }], chars, 'spec:t', sourceDeLaGraine, cat)).toEqual([]); // rien d'inventé
   });
 
   // #614 — un PNJ/bête custom (`LivingRef.custom`) porte la MÊME overlay de spawn qu'une créature du bestiaire.

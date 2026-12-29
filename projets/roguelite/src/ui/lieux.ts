@@ -42,7 +42,7 @@ function enseigne(e: J.PartieDuRoguelite, b: J.Etablissement) {
   const etape = etablissementDeQuete(e) === b.id ? J.etapeCourante(e)! : null;
   return {
     id: b.id, nom: b.nom, role: b.role, icone: b.icone, ruine, etape: etape?.titre, peutBatir,
-    soins: b.id === 'hospice' && !ruine && e.roster.some(J.aSoigner),
+    soins: !!b.soigne && !ruine && e.roster.some(J.aSoigner),
   };
 }
 

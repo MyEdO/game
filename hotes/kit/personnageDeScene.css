@@ -22,17 +22,45 @@
 .gs-gardes > footer { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: calc(8 * var(--u)) calc(26 * var(--u)); margin-top: auto; padding-left: calc(24 * var(--u)); background: rgba(var(--gs-fond), .95); }
 .gs-gardes > footer > p { font: 500 max(17px, calc(24 * var(--u)))/1.25 Alegreya, serif; }
 .gs-gardes > footer > .gs-appel { width: auto; min-width: calc(330 * var(--u)); padding-inline: calc(40 * var(--u)); white-space: nowrap; margin-left: auto; }
-/* les réglages d'un seul, à côté de lui */
-.en-reglage { grid-template: auto minmax(0, 1fr) / calc(330 * var(--u)) minmax(0, 1fr); gap: calc(14 * var(--u)) calc(40 * var(--u)); }
-.gs-saisie { min-width: 0; min-height: 0; display: flex; flex-direction: column; pointer-events: auto; }
+/* les réglages d'un seul, à côté de lui, son grand bouton toujours à la même place */
+.en-reglage { grid-template: auto minmax(0, 1fr) auto / calc(360 * var(--u)) minmax(0, 1fr); gap: calc(14 * var(--u)) calc(24 * var(--u)); }
+.en-reglage > .gs-pied { grid-area: 2 / 1; }
+.en-reglage > .gs-appel { grid-area: 3 / 1; align-self: end; pointer-events: auto; }
+.gs-saisie { --gs-rubrique: max(16px, calc(19 * var(--u))); --gs-etiquette: var(--gs-rubrique); grid-area: 2 / 2 / 4 / 3; min-width: 0; min-height: 0; display: flex; flex-direction: column; pointer-events: auto; }
 .gs-saisie > .gs-onglets { flex: none; flex-wrap: wrap; gap: calc(4 * var(--u)); }
 .gs-chrome .gs-saisie > .gs-onglets > button { padding-inline: calc(13 * var(--u)); font-size: max(16px, calc(24 * var(--u))); }
 .gs-saisie > .gs-panneau { flex: 0 1 auto; padding-top: calc(20 * var(--u)); }
 .gs-saisie > .gs-panneau > .gs-corps { margin-top: 0; padding-inline: calc(28 * var(--u)); }
 .gs-chrome .gs-saisie .bloc { background: none; }
 .gs-chrome .gs-saisie :is(.rub, .rubrique) { text-shadow: none; }
-.gs-chrome .gs-saisie .etiquette { font: 500 15px/1.2 "Alegreya Sans", sans-serif; letter-spacing: normal; text-transform: none; font-variant: normal; }
-.gs-chrome.gs-personnages .segments > button { padding: 5px 12px 6px; }
+.gs-chrome.gs-personnages .segments > button { padding: 6px 14px 7px; }
+.gs-chrome .gs-saisie :is(.glose, .message, .case-a-cocher, .segments > button, .plaque, .champ > :is(input, textarea)) { font-size: max(16px, calc(19 * var(--u))); line-height: 1.3; }
+.gs-chrome .gs-saisie .etiquette { font-family: "Alegreya Sans", sans-serif; font-weight: 500; letter-spacing: normal; text-transform: none; font-variant: normal; }
+.gs-chrome .gs-saisie .monnaie { min-width: 28px; height: 28px; font-size: 15px; line-height: 28px; border-radius: 14px; }
+/* une chose qui se règle : son nom et ce qui la situe, son réglage, son total, son retrait */
+.gs-a-regler-tous { --gs-pas: max(130px, calc(124 * var(--u))); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 0 calc(40 * var(--u)); }
+.gs-a-regler-tous > div > p { display: flex; justify-content: flex-end; gap: calc(12 * var(--u)); }
+.gs-a-regler-tous > div:has(.gs-retrait) > :is(p, .gs-a-regler) { padding-right: 44px; }
+.gs-a-regler-tous > div > p > small { width: var(--gs-pas); text-align: center; }
+.gs-a-regler-tous > div > p > small + small { width: max(46px, calc(46 * var(--u))); text-align: right; }
+.gs-a-regler { display: flex; align-items: center; gap: calc(12 * var(--u)); min-height: 52px; padding: 4px 0; border-bottom: 1px solid rgba(var(--gs-relief), .11); }
+.gs-a-regler > span { flex: 1; min-width: 0; }
+.gs-a-regler b { display: block; font: 500 max(17px, calc(21 * var(--u)))/1.2 Alegreya, serif; }
+.gs-a-regler small { display: block; font-size: max(14px, calc(17 * var(--u))); }
+.gs-a-regler > .moins-plus { flex: none; justify-content: center; width: var(--gs-pas); gap: 6px; }
+.gs-a-regler > .moins-plus > .bouton-rond.petit { width: max(36px, calc(35 * var(--u))); height: max(36px, calc(35 * var(--u))); }
+.gs-a-regler > .moins-plus > .chiffres { width: 46px; }
+.gs-a-regler > .moins-plus input { box-sizing: border-box; width: 100%; height: max(36px, calc(35 * var(--u))); padding: 0; appearance: textfield; border: 1px solid var(--gs-rond); background: rgba(var(--gs-noir), .5); color: var(--gs-os); font: 700 max(18px, calc(20 * var(--u))) "Alegreya Sans", sans-serif; text-align: center; }
+.gs-a-regler > .moins-plus input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.gs-a-regler > strong { flex: none; width: max(46px, calc(46 * var(--u))); text-align: right; font: 700 max(20px, calc(25 * var(--u)))/1 "Alegreya Sans", sans-serif; color: var(--gs-marque); }
+.gs-chrome .gs-retrait { flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin-right: -44px; margin-left: calc(4px - 12 * var(--u)); color: var(--gs-os-2); font: 400 26px/1 "Alegreya Sans", sans-serif; }
+.gs-chrome .gs-retrait:hover { color: var(--gs-perte); }
+.gs-precisions { flex: 1 1 200px; display: flex; gap: 8px; }
+.gs-precisions > * { flex: 1; min-width: 0; }
+.gs-identite { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px calc(40 * var(--u)); }
+.gs-identite > div { display: grid; gap: 14px; align-content: start; }
+.gs-identite textarea { min-height: max(130px, calc(200 * var(--u))); }
+.rayon + .rayon { margin-top: calc(18 * var(--u)); }
 /* au téléphone, une seule colonne qui défile, et le geste principal toujours en vue */
 @media (max-width: 899px) {
   .gs-personnages:is(.gs-tous, .en-reglage) { grid-template: none / minmax(0, 1fr); grid-auto-rows: max-content; overflow: auto; }
@@ -40,10 +68,15 @@
   .gs-personnages :is(.gs-naissance, .gs-saisie) > .gs-panneau { max-height: none; }
   .gs-personnages :is(.gs-naissance, .gs-saisie) .gs-corps, .gs-galerie { overflow: visible; }
   .gs-personnages.en-reglage { padding-bottom: 0; }
+  .gs-saisie { grid-area: auto; }
   .en-reglage > .gs-pied { display: none; }
-  .gs-saisie > .gs-panneau > footer, .gs-gardes > footer { position: sticky; z-index: 2; bottom: 0; }
+  .en-reglage > .gs-appel, .gs-gardes > footer { grid-area: auto; position: sticky; z-index: 2; bottom: 0; }
   .gs-tous:has(> .gs-gardes > footer) > .gs-naissance { display: none; }
   .gs-gardes > footer > .gs-appel { width: 100%; margin: 0; }
   .gs-gardes > footer { padding: calc(10 * var(--u)) 0 0; column-gap: 8px; }
   .gs-gardes > footer > p { padding-left: 10px; }
+  .gs-a-regler-tous > div + div > p { display: none; }
+  .gs-a-regler:has(> .gs-precisions) { flex-wrap: wrap; }
+  .gs-a-regler > .gs-precisions { order: 3; flex-basis: 100%; }
+  .gs-a-regler-tous > div:has(.gs-retrait) > .gs-a-regler:not(:has(> .gs-retrait)) { padding-right: 0; }
 }

@@ -142,6 +142,7 @@ describe('#1426 socle — un siège qui POSSÈDE le monde VOIT son dé (porteur 
     expect(seatOwns(get(), 0, h.id), 'précondition : le siège MJ POSSÈDE bien ce héros').toBe(true);
     expect(surfaceHerosDe(h, cleDeFixture('x'), 'Résistance'), 'possédé par le siège MJ n’est pas CONDUIT par lui — le joueur roule son héros').toBe('M');
     const bande = buildBand(get, {
+      stake: { authored: 'Le Test.' },
       id: 'b', kind: cleDeFixture('x'), label: fixtureText('Bande'), difficulty: 'intermediaire',
       porteurs: [{ actor: h, ligne: { test: { skill: { id: 'resistance' }, characteristic: 'endurance' } } }],
     })!;

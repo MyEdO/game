@@ -245,8 +245,8 @@ export function destinAvantLesDegats(cible: Combatant, decision: AttackResult['d
 }
 
 /** L'issue d'une attaque niée par le Destin de `cible` : tenue pour manquée. CRB 025 l.25 */
-export function issueNiee(attaquant: Combatant, cible: Combatant, sort: CampsDuCoup['sort']): CampsDuCoup & { id: 'manque' } {
-  return { id: 'manque', attaquant: nomDe(attaquant), cible: nomDe(cible), ...(sort ? { sort } : {}) };
+export function issueNiee(attaquant: Combatant, cible: Combatant, sort: CampsDuCoup['sort']): CampsDuCoup & { genre: 'manque' } {
+  return { genre: 'manque', attaquant: nomDe(attaquant), cible: nomDe(cible), ...(sort ? { sort } : {}) };
 }
 
 /** Ouvre la fenêtre de Destin `p` : elle prend le slot `pendingFateSave` s'il est libre, sinon son rang dans la file
@@ -375,7 +375,7 @@ function repoussePerturbante({ etat, attacker, target, res }: LectureDeTouche): 
   const meters = Math.max(0, res.netSL);
   const recul = reculPerturbant(etat, attacker, target, meters, catalogueDu(etat));
   return {
-    issue: { id: 'repoussement', attaquant: nomDe(attacker), cible: nomDe(target), metres: meters, bloque: recul?.bloque ?? meters > 0 },
+    issue: { genre: 'repoussement', attaquant: nomDe(attacker), cible: nomDe(target), metres: meters, bloque: recul?.bloque ?? meters > 0 },
     ecrire: () => [], suite: 'repoussePerturbante',
   };
 }
@@ -384,14 +384,14 @@ function repoussePerturbante({ etat, attacker, target, res }: LectureDeTouche): 
  *  l'après-coup joue (`applyShieldReaction`) ; une touche sans Test opposé garde ses Dégâts. CRB 021 l.592 */
 function repousseAuBouclier({ attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
   if (!res.defenderDetail) return null;
-  return { issue: { id: 'repousseAuBouclier', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'repousseAuBouclier' };
+  return { issue: { genre: 'repousseAuBouclier', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'repousseAuBouclier' };
 }
 
 /** Beat Blade : la touche renonce à ses Dégâts, et son après-coup joue l'événement `onBattement` ; contre un adversaire
  *  de Taille supérieure, la touche garde ses Dégâts. CRB 021 l.63 ; CRB 115 l.204-215 */
 function battement({ etat, attacker, target }: LectureDeTouche): ReturnType<EffetDuMode> {
   if (sizeGap(target.size, attacker.size, catalogueDu(etat)) > 0) return null;
-  return { issue: { id: 'battement', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'battement' };
+  return { issue: { genre: 'battement', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'battement' };
 }
 
 /** Le DR final du Test opposé (CRB 036 l.40) à partir duquel la frappe désarme. CRB 021 l.195 */
@@ -403,7 +403,7 @@ export const DR_DU_DESARMEMENT = 4;
 function desarmement({ etat, attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
   if (res.netSL < DR_DU_DESARMEMENT || sizeGap(target.size, attacker.size, catalogueDu(etat)) > 0) return null;
   if (!armeDeLaParadeOuDeLaMain(target, res.parryWeapon, objetDuNarratif(etat.campaignNarratif, catalogueDu(etat)))) return null;
-  return { issue: { id: 'desarmement', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'desarmement' };
+  return { issue: { genre: 'desarmement', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'desarmement' };
 }
 
 /** Dirty Fighting : la frappe à mains nues au corps qui inflige une Blessure renonce à ses Dégâts, et son après-coup
@@ -411,7 +411,7 @@ function desarmement({ etat, attacker, target, res }: LectureDeTouche): ReturnTy
  *  CRB 021 l.191 */
 function coupBas({ attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
   if (res.location !== 'corps' || !(res.woundsLost ?? 0) || porteurDeCritique(target) !== 'personnage') return null;
-  return { issue: { id: 'coupBas', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'coupBas' };
+  return { issue: { genre: 'coupBas', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'coupBas' };
 }
 
 // ── Registre ──────────────────────────────────────────────────────────────────────────────────────
@@ -582,7 +582,7 @@ export const TABLES = {
       toucher: ({ etat, attacker, target, res }) => {
         if (!res.hit || !uneAttaqueLeReveille(target, catalogueDu(etat)) || traitCapability(attacker.traits, 'wakelessBite')) return { res };
         return {
-          res: { ...res, autoKill: false, incidents: [...(res.incidents ?? []), { id: 'reveil' }] },
+          res: { ...res, autoKill: false, incidents: [...(res.incidents ?? []), { genre: 'reveil' }] },
           ecrire: ({ get, set }) => reveiller(get, set, target, { par: 'attaque', auteur: attacker }),
         };
       },
@@ -694,7 +694,7 @@ export const TABLES = {
           ? blessuresApresAbsorption(blessuresDuProjectile(attacker, priest, spell, raw, lieu, cat), { amorti })
           : woundsFromHit(weapon, priest, lieu, raw - amorti, -paIgnoresParLaTouche(priest, lieu, weapon, jetPourToucherDe(res), cat), 1, attacker, cat, 0, res.netSL);
         return {
-          res: { ...res, woundsLost: 0, degatsTransferes: true, incidents: [...(res.incidents ?? []), { id: 'martyr', pretre: nomDe(priest) }] },
+          res: { ...res, woundsLost: 0, degatsTransferes: true, incidents: [...(res.incidents ?? []), { genre: 'martyr', pretre: nomDe(priest) }] },
           encaisse: { porteur: priest, pb: taken },
           ecrire: ({ get, set }) => {
             const consequences: Applique = [];

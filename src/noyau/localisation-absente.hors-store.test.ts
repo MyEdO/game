@@ -143,7 +143,7 @@ describe.each(COEURS)('la carcasse de porc, %s (EERC 030 l.39)', (coeur) => {
     ouvrirLaFenetre(d);
     lancerLAttaque(banc.getState());
     // La défense du porc se rejette à chaque pose : le jet qui la perd reste.
-    for (let i = 0; i < 40 && (i === 0 || attaqueEnCours(banc.getState())!.result!.issue.id === 'manque'); i++) banc.getState().jetImposerLeResultat('cascade', roll, idDeLAttaque(banc.getState()));
+    for (let i = 0; i < 40 && (i === 0 || attaqueEnCours(banc.getState())!.result!.issue.genre === 'manque'); i++) banc.getState().jetImposerLeResultat('cascade', roll, idDeLAttaque(banc.getState()));
     const res = attaqueEnCours(banc.getState())!.result!;
     banc.getState().jetValider('cascade');
     const etapes = draineCascade(banc.getState);
@@ -153,7 +153,7 @@ describe.each(COEURS)('la carcasse de porc, %s (EERC 030 l.39)', (coeur) => {
   it('un jet réussi de 50 touche la Tête et rate, de la fenêtre au journal, sans rien ni pour personne', () => {
     const { res, etapes, perdues, gains } = jouer(50);
     expect(res.attackerDetail).toMatchObject({ roll: 50, success: true });
-    expect(res).toMatchObject({ hit: false, advantageTo: null, woundsLost: 0, critical: false, issue: { id: 'localisationAbsente', lieu: 'tete' } });
+    expect(res).toMatchObject({ hit: false, advantageTo: null, woundsLost: 0, critical: false, issue: { genre: 'localisationAbsente', lieu: 'tete' } });
     expect([perdues, gains]).toEqual([0, [0, 0]]);
     expect(etapes).not.toContain('jetDeMaladresse');
     expect(lignes()).toMatch(RATE('Tête'));
@@ -161,7 +161,7 @@ describe.each(COEURS)('la carcasse de porc, %s (EERC 030 l.39)', (coeur) => {
 
   it('un jet réussi de 05 touche le Corps et blesse à l’épée', () => {
     const { res, perdues } = jouer(5);
-    expect(res).toMatchObject({ hit: true, location: 'corps', issue: { id: 'touche' } });
+    expect(res).toMatchObject({ hit: true, location: 'corps', issue: { genre: 'touche' } });
     expect(perdues).toBeGreaterThan(0);
     expect(lignes()).not.toContain('absente');
   });
@@ -169,7 +169,7 @@ describe.each(COEURS)('la carcasse de porc, %s (EERC 030 l.39)', (coeur) => {
   it('seuls la Tête, le Bras gauche et la Jambe gauche manquent', () => {
     const touches = ([[50, 'tete'], [6, 'brasG'], [7, 'brasD'], [5, 'corps'], [8, 'jambeG'], [9, 'jambeD']] as const).map(([roll, lieu]) => {
       const res = frapper(ouvrirSur(coeur, 'carcasse-de-porc'), roll);
-      expect(res.issue.id === 'localisationAbsente' ? res.issue.lieu : res.location).toBe(lieu);
+      expect(res.issue.genre === 'localisationAbsente' ? res.issue.lieu : res.location).toBe(lieu);
       return [lieu, res.hit];
     });
     expect(touches).toEqual([['tete', false], ['brasG', false], ['brasD', true], ['corps', true], ['jambeG', false], ['jambeD', true]]);
@@ -187,7 +187,7 @@ describe.each(COEURS)('la carcasse de porc, %s (EERC 030 l.39)', (coeur) => {
   it('Test opposé gagné à la Tête : aucun camp ne gagne ni ne perd l’Avantage (LDB 13 l.123)', () => {
     const d = ouvrirSur(coeur, 'carcasse-de-porc');
     const res = finishMelee(d.H, d.v, d.epee, jet(50), JET_PERDU, 'parade', { catalogue: d.cat }, undefined, [], undefined, undefined, d.epee, false, undefined, undefined, undefined, d.cat);
-    expect(res).toMatchObject({ hit: false, advantageTo: null, issue: { id: 'localisationAbsente' }, defenderDetail: { success: false } });
+    expect(res).toMatchObject({ hit: false, advantageTo: null, issue: { genre: 'localisationAbsente' }, defenderDetail: { success: false } });
     expect(faitsAuJet(banc.getState(), res, d.epee, d.H, d.v, false, false)).toEqual([]);
     expect(appliquer(d, res)).toMatchObject({ perdues: 0, critiques: 0, gains: [0, 0] });
   });
@@ -204,7 +204,7 @@ describe.each(COEURS)('la carcasse de porc, %s (EERC 030 l.39)', (coeur) => {
     const arc = d.arme('arc');
     const tir = resolveAttack(banc.getState, d.H, d.v, arc, jeterLeD100)!;
     expect(tirAuHasard(banc.getState(), d.H, d.v, arc, tir.res, {})).toBeNull();
-    expect(tir.res).toMatchObject({ hit: false, attackerDetail: { success: true }, issue: { id: 'localisationAbsente', lieu: 'tete' } });
+    expect(tir.res).toMatchObject({ hit: false, attackerDetail: { success: true }, issue: { genre: 'localisationAbsente', lieu: 'tete' } });
   });
 
   it('le tir dans le tas qui vise le porc frappe la victime tirée, à sa propre Localisation (LDB 14 l.106)', () => {
@@ -217,7 +217,7 @@ describe.each(COEURS)('la carcasse de porc, %s (EERC 030 l.39)', (coeur) => {
     vi.spyOn(battleRng(), 'int').mockImplementation((_min, max) => (max === 100 ? 50 : max));
     const arc = d.arme('arc');
     const tir = resolveAttack(banc.getState, d.H, d.v, arc, jeterLeD100, undefined, false, true)!;
-    expect(tir.res.issue).toMatchObject({ id: 'localisationAbsente', lieu: 'tete' });
+    expect(tir.res.issue).toMatchObject({ genre: 'localisationAbsente', lieu: 'tete' });
     const { eligibles, touche } = tirAuHasard(banc.getState(), d.H, d.v, arc, tir.res, { dansLeTas: true })!;
     expect(eligibles.map((c) => c.id)).toContain('orc');
     expect(touche(vivant('orc'))).toMatchObject({ hit: true, location: 'tete' });
@@ -303,7 +303,7 @@ describe('le mutant Sans tête au cœur 5e : le coup garde sa Localisation (CRB 
   it('un double réussi sur une Localisation absente n’est pas une défaite : aucun Critique sec (CRB 036 l.72-74)', () => {
     const d = ouvrirSur('5e', 'orc', COUPEE);
     const res = finishMelee(d.H, d.v, d.epee, jet(11), JET_PERDU, 'parade', { catalogue: d.cat }, undefined, [], undefined, undefined, d.epee, false, undefined, undefined, undefined, d.cat);
-    expect(res).toMatchObject({ hit: false, issue: { id: 'localisationAbsente', lieu: 'brasG' } });
+    expect(res).toMatchObject({ hit: false, issue: { genre: 'localisationAbsente', lieu: 'brasG' } });
     const { compte } = coupAuJet(d.v, res, d.epee, d.H, d.cat);
     expect(avantagesAuJet(banc.getState().battle, res, d.epee, d.H, d.v, compte, false, d.cat)).toEqual([]);
     expect(appliquer(d, res)).toMatchObject({ perdues: 0, critiques: 0, etapes: [] });
@@ -462,7 +462,7 @@ describe('ce que le rendu montre d’un coup qui ne touche pas', () => {
   ] as const)('%s, %s', (_nom, coeur, extras, attaque, defense, id, issue, flottant) => {
     const d = ouvrirSur(coeur, 'orc', extras as never);
     const res = opposer(d, attaque, defense);
-    expect(res.issue.id).toBe(id);
+    expect(res.issue.genre).toBe(id);
     expect(effetDuCoup(() => { appliquer(d, res); })).toMatchObject({ quoi: 'coup', issue, flottants: [{ genre: flottant }] });
   });
 });

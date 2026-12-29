@@ -94,10 +94,10 @@ it('annonce la réaction sociale choisie sous le même catalogue que ses options
   expect(lire(autre)?.test).toBe(privee?.test);
 });
 
-it.each<[string, Catalogue, ModeDeDefenseArmee, { id: string; unite?: string; n?: number }]>([
-  ['au cœur 4e, l’Esquive gagnée donne l’Avantage', CATALOGUE, 'esquive', { id: 'rateEtAvantage', unite: 'avantage', n: 1 }],
-  ['au cœur 5e, la Parade gagnée donne le Momentum', catalogueDuJeu5e(), 'parade', { id: 'rateEtAvantage', unite: 'momentum', n: 1 }],
-  ['au cœur 5e, l’Esquive gagnée ne donne rien', catalogueDuJeu5e(), 'esquive', { id: 'manque' }],
+it.each<[string, Catalogue, ModeDeDefenseArmee, { genre: string; unite?: string; n?: number }]>([
+  ['au cœur 4e, l’Esquive gagnée donne l’Avantage', CATALOGUE, 'esquive', { genre: 'rateEtAvantage', unite: 'avantage', n: 1 }],
+  ['au cœur 5e, la Parade gagnée donne le Momentum', catalogueDuJeu5e(), 'parade', { genre: 'rateEtAvantage', unite: 'momentum', n: 1 }],
+  ['au cœur 5e, l’Esquive gagnée ne donne rien', catalogueDuJeu5e(), 'esquive', { genre: 'manque' }],
 ])('l’issue du coup manqué dit le gain du défenseur d’après ses faits, %s (LDB 13 l.123 ; CRB 037 l.11)', (_nom, catalogue, mode, attendue) => {
   banc.recomposer(catalogue);
   seedBattleRng(7);
@@ -133,5 +133,5 @@ it.each<[string, ModeDeDefenseArmee, boolean, number, number, string, string]>([
   g().jetLancer('cascade', idDeLaDefense(g()));
   g().jetImposerLeResultat('cascade', defense, idDeLaDefense(g()));
   const vue = fenetreDeDefense(g())!.issue!;
-  expect([vue.coup.issue.id, vue.genre]).toEqual([issue, genre]);
+  expect([vue.coup.issue.genre, vue.genre]).toEqual([issue, genre]);
 });

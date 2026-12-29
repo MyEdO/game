@@ -342,7 +342,7 @@ describe('cumul de la Focalisation (LDB 12 l.174 ; LDB 46 l.150 ; CRB 070 l.59, 
   it('4e : une réussite à DR négatif retire son DR à la réserve, sans descendre sous 0', () => {
     focaliser(57, { sort: SORT_B.id, c: enArmure(5) });
     const jet = g().journal.find((e) => e.sorte === 'focalisation');
-    expect(jet).toMatchObject({ issue: { id: 'reussie', dr: -1 } });
+    expect(jet).toMatchObject({ issue: { genre: 'reussie', dr: -1 } });
     expect(w().focus).toEqual({ spell: SORT_B.id, domaine: DOMAINE_B.id, dr: 4 });
     focaliser(57, { sort: SORT_B.id, c: enArmure(0) });
     expect(w().focus).toEqual({ spell: SORT_B.id, domaine: DOMAINE_B.id, dr: 0 });
@@ -354,6 +354,6 @@ describe('cumul de la Focalisation (LDB 12 l.174 ; LDB 46 l.150 ; CRB 070 l.59, 
       focaliser(87, { sort: SORT_B.id, c: lanceur({ focus: { spell: SORT_B.id, dr } }) });
       expect(w().focus).toEqual({ spell: SORT_B.id, domaine: DOMAINE_B.id, dr });
     }
-    expect(g().journal.filter((e) => e.sorte === 'focalisation' && e.issue.id === 'perdue')).toEqual([]);
+    expect(g().journal.filter((e) => e.sorte === 'focalisation' && e.issue.genre === 'perdue')).toEqual([]);
   });
 });

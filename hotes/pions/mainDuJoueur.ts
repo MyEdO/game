@@ -8,7 +8,7 @@
  */
 import { garnitureDuRapide } from '../../src/hote/ecran/tour';
 import { zonesDeLEcran } from '../../src/hote/ecran/ensemble';
-import type { PanneauDeLHote } from '../../src/hote/elements';
+import type { Bouton, PanneauDeLHote } from '../../src/hote/elements';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { clesARetenir, fenetreDuCombat, fenetreSansLecture, seDeploie } from '../../src/hote/fenetreDeCombat';
 import { recitDeLaFenetre, recitEnScene } from '../../src/hote/recit';
@@ -20,6 +20,7 @@ import {
   cleDeLaCase,
   clicDuCombattant,
   consigneDeLaCarte,
+  consigneDuGesteArme,
   motsDeLaCase, motsDuCombattant,
   occupantsEnVue,
   projeter,
@@ -46,6 +47,7 @@ export const idDuRang = (el: HTMLElement): string => el.dataset.id!.slice('ordre
 export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTMLElement, o: PartieDeLHote, panneau: PanneauDeLHote, refus: string | null, dessins: DessinsDeLHote, retenue: string | null, pressee?: string, garnie?: string | null): { jeteurs: string[]; aRetenir: ReadonlySet<string> } {
   const etat = o.partie.etat();
   montrerLaZone(plateau, etat, null);
+  retirerLesOffres(plateau);
   const projection = projeter(etat, 0, o.lignes, PROJECTION_SANS_BORNE);
   const champ = champDuClic(etat, projection);
   const designation = { projection, champ, occupants: occupantsEnVue(etat, projection) };
@@ -95,7 +97,8 @@ export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTM
     return { jeteurs, aRetenir: new Set() };
   }
   const scene = fenetre ? monterLeGabarit('fenetreDeCombat', { ...sansChrome, ...fenetreDuCombat(etat, projection, fenetre, zones, retenue) }, dessins) : monterLeGabarit('combat', sansChrome, dessins, { pressee, enScene, garniture: (garnie && garnitureDuRapide(etat, garnie)) || undefined });
-  const consigne = fenetre ? null : consigneDeLaCarte(etat);
+  const offertes = [...zones['combat.rapides'], ...zones['combat.offres'].flatMap((c) => c.valeurs)];
+  const consigne = fenetre ? null : consigneDeLaCarte(etat) ?? consigneDuGesteArme(etat, offertes.find((e): e is Bouton => e.type === 'bouton' && e.presse), viseur);
   main.innerHTML = `<div class="scene-fixe">${scene}${refus ? avisDeLaScene(esc(refus)) : consigne ? avisDeLaScene(esc(consigne), { consigne: true }) : ''}</div>`;
   return { jeteurs, aRetenir: fenetre ? clesARetenir(zones) : new Set() };
 }
@@ -117,13 +120,17 @@ export function montrerLaZone(plateau: HTMLElement, etat: Parameters<typeof zone
   plateau.querySelector('.plateau-sol')!.append(dessin);
 }
 
-/** Retire du plateau `plateau`, du `chrome` et de la zone `main` la main du joueur : aucun jeu sur le plateau ni dans l'ordre du tour, aucune cible marquée, aucune porte offerte, aucune zone montrée, les
+/** Retire du plateau `plateau` les portes et les offres de ses entités que l'écran de combat y a posées. */
+const retirerLesOffres = (plateau: HTMLElement): void => plateau.querySelectorAll('.porte-du-tour, .pastilles-entite').forEach((el) => el.remove());
+
+/** Retire du plateau `plateau`, du `chrome` et de la zone `main` la main du joueur : aucun jeu sur le plateau ni dans l'ordre du tour, aucune cible marquée, aucune porte ni offre d'une entité, aucune zone montrée, les
  *  zones vidées. */
 export function retirerLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTMLElement): void {
   for (const el of [...plateau.querySelectorAll<HTMLElement | SVGElement>('[data-jeu]'), ...chrome.querySelectorAll<HTMLElement>(RANGS_A_JOUER)]) delete el.dataset.jeu;
-  for (const el of plateau.querySelectorAll('.porte-du-tour, .plateau-sol > .zone-visee')) el.remove();
-  for (const el of plateau.querySelectorAll<HTMLElement | SVGElement>('.jouable, .ciblable, .a-placer')) {
-    el.classList.remove('jouable', 'ciblable', 'a-placer', 'en-main');
+  retirerLesOffres(plateau);
+  for (const el of plateau.querySelectorAll('.plateau-sol > .zone-visee, .mots-de-la-visee.de-la-case')) el.remove();
+  for (const el of plateau.querySelectorAll<HTMLElement | SVGElement>('.jouable, .ciblable, .a-placer, .touchee')) {
+    el.classList.remove('jouable', 'ciblable', 'a-placer', 'en-main', 'touchee');
     delete el.dataset.bulle;
   }
   main.innerHTML = '';
