@@ -1,8 +1,8 @@
 /**
  * Tout coup reçu passe par les défenses de sa victime : la manœuvre, la touche sans jet propre, l'aire d'un tir, le coup
- * qui atteint l'équipage d'une coque. LDB 85 l.98, l.170, l.278, l.318-320 ; LDB 47 l.24, l.410, l.509 ; LDB 62 l.254 ;
- * LDB 48 l.302 ; LDB 14 l.159 ; LDB 62 l.76 ; AA 08 l.93 ; ADE II 04 l.479 ; CRB 025 l.25 ; CRB 070 l.71 ;
- * CRB 086 l.212 ; MDG 13 l.582 ; #3263
+ * qui atteint l'équipage d'une coque. LDB 85 l.98, l.170, l.278, l.318-320 ; LDB 47 l.24, l.410, l.509 ; LDB 62 l.252 ;
+ * LDB 48 l.302 ; LDB 14 l.157 ; LDB 62 l.76 ; AA 49 l.17 ; ADE II 21 l.477 ; CRB 025 l.25 ; CRB 070 l.71 ;
+ * CRB 086 l.212 ; MDG 68 l.20 ; #3263
  */
 import { issueDeMarge } from '../engine/issueDeTest';
 import { describe, expect, it } from 'vitest';
@@ -163,7 +163,7 @@ describe('la manœuvre : la victime sauve avant tout effet (LDB 85 l.98, l.278, 
     expect([aveugles(esquive), perdues(esquive, 'w')]).toEqual([[true, false], 0]);
   });
 
-  it.each([['déjoué par l’obsidienne', 30, false], ['l’obsidienne rate', 31, true]] as const)('l’attribut de Domaine, le Souffle %s (ADE II 04 l.479)', (_nom, de, atteint) => {
+  it.each([['déjoué par l’obsidienne', 30, false], ['l’obsidienne rate', 31, true]] as const)('l’attribut de Domaine, le Souffle %s (ADE II 21 l.477)', (_nom, de, atteint) => {
     const b = souffleLumineux(lePorteur());
     soufflerJusquAuBout(b, 99, de);
     expect([aveugles(b), perdues(b, 'v') > 0]).toEqual([[atteint, true], atteint]);
@@ -179,7 +179,7 @@ describe('la manœuvre : la victime sauve avant tout effet (LDB 85 l.98, l.278, 
     expect(aveugles(b)[0]).toBe(atteint);
   });
 
-  it.each([['sauve', 30, 0], ['rate', 31, 1]] as const)('Souffle d’un Sort contre la pierre d’obsidienne : %s au dé %i (LDB 47 l.509 ; ADE II 04 l.479)', (_nom, de, blesse) => {
+  it.each([['sauve', 30, 0], ['rate', 31, 1]] as const)('Souffle d’un Sort contre la pierre d’obsidienne : %s au dé %i (LDB 47 l.509 ; ADE II 21 l.477)', (_nom, de, blesse) => {
     const v = corps('v', 8, { items: [{ ...itemFromTrappingById('obsidienne-de-test', idsDeTest, undefined, undefined, CAT)!, uid: 'pierre', equipped: true }] });
     recomputeLoadout(v, CAT);
     const b = monter([corps('l', 5, { kind: 'ennemi', characteristics: { endurance: 60, 'capacite-de-tir': 100 } }), v]);
@@ -234,7 +234,7 @@ function exploser(victime: Fiche, auteur: Fiche = {}, catalogue: Catalogue = CAT
   return b;
 }
 
-describe('la touche sans jet propre passe par les modificateurs de touche (LDB 62 l.254 ; CRB 086 l.212)', () => {
+describe('la touche sans jet propre passe par les modificateurs de touche (LDB 62 l.252 ; CRB 086 l.212)', () => {
   it.each([['sauvée : ni Dégât ni effet de touche', 8, false], ['ratée : les deux', 7, true]] as const)('cible secondaire d’une Explosion, %s', (_nom, de, touche) => {
     const b = exploser({ traits: [DEMON] });
     expect(perdues(b, 'v'), 'rien avant le dé').toBe(0);
@@ -422,7 +422,7 @@ describe('le Critique d’un échange perdu est un coup reçu (LDB 14 l.3 ; LDB 
   });
 });
 
-describe('le mode de touche renonce aux Dégâts, le Coup Critique demeure (LDB 62 l.272 ; LDB 14 l.3)', () => {
+describe('le mode de touche renonce aux Dégâts, le Coup Critique demeure (LDB 62 l.270 ; LDB 14 l.3)', () => {
   it('l’arme Perturbante au double : les seules Blessures sont celles de la Blessure critique', () => {
     const arme = { ...HACHE, qualities: [{ id: 'perturbante' }] } as unknown as Weapon;
     const b = monter([corps('l', 7, { kind: 'ennemi', modeDeTouche: 'repousse' }), corps('v', 8)]);
@@ -435,7 +435,7 @@ describe('le mode de touche renonce aux Dégâts, le Coup Critique demeure (LDB 
   });
 });
 
-describe('l’aire d’un tir (LDB 62 l.254 ; AA 08 l.93 ; LDB 47 l.24)', () => {
+describe('l’aire d’un tir (LDB 62 l.252 ; AA 49 l.17 ; LDB 47 l.24)', () => {
   const tir = (over: Partial<AttackResult> = {}): AttackResult => ({
     hit: true, attackerRoll: 31, netSL: 3, location: 'corps', damage: 12, woundsLost: 9, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST, ...over,
   });
@@ -473,7 +473,7 @@ describe('l’aire d’un tir (LDB 62 l.254 ; AA 08 l.93 ; LDB 47 l.24)', () => 
   });
 });
 
-describe('la bordée sur une cible déjà à terre (MDG 14 l.128 ; LDB 47 l.24)', () => {
+describe('la bordée sur une cible déjà à terre (MDG 73 l.73 ; LDB 47 l.24)', () => {
   it.each([['sous le Bouclier anti-flèches : pas d’aire', true], ['sans lui : le voisin souffre l’Explosion', false]] as const)('%s', (_nom, garde) => {
     const activeEffects = garde ? [{ label: 'Bouclier', bonus: 0, duration: { scale: 'permanent' }, arrowWard: { radiusM: 0 } }] as unknown as Combatant['activeEffects'] : [];
     const b = monter([corps('auteur', 1), corps('cible', 10, { kind: 'ennemi', dead: true }), corps('mage', 9, { kind: 'ennemi', activeEffects }), corps('v', 12, { kind: 'ennemi' })]);
@@ -513,7 +513,7 @@ describe('une touche sans Dégâts est un coup reçu (LDB 85 l.98 ; LDB 62 l.76 
     expect(lancer({ fate: 1 }, DESTIN_5E, { sansPrise }).getState().pendingFateSave).toBeNull();
   });
 
-  it.each([['sauvé', 8, false], ['non sauvé', 7, true]] as const)('l’Empoignade d’un coup %s (LDB 14 l.159)', (_nom, de, tenue) => {
+  it.each([['sauvé', 8, false], ['non sauvé', 7, true]] as const)('l’Empoignade d’un coup %s (LDB 14 l.157)', (_nom, de, tenue) => {
     const b = monter([corps('l', 7, { kind: 'ennemi' }), corps('v', 8, { traits: [DEMON] })]);
     const poings = unarmedWeapon(undefined, CAT);
     applyAttackResult(b.getState, b.setState, relu(b, 'l'), relu(b, 'v'), poings, toucheAuJetPose(relu(b, 'l'), relu(b, 'v'), poings, jet, 2, { deFace: false }, false), { suite: { passe: PASSE, grapple: true } });
@@ -522,7 +522,7 @@ describe('une touche sans Dégâts est un coup reçu (LDB 85 l.98 ; LDB 62 l.76 
   });
 });
 
-describe('le premier coup amorti vaut contre un Projectile magique (LSS 42 l.65 ; LDB 46 l.101)', () => {
+describe('le premier coup amorti vaut contre un Projectile magique (LSS 42 l.65 ; LDB 46 l.104)', () => {
   const BE = 3;
   it('le premier Projectile est amorti, le second non', () => {
     const b = monter([corps('l', 1, { kind: 'ennemi' }), amortir(corps('v', 8))]);
@@ -566,7 +566,7 @@ describe('l’arme retournée contre son porteur (LDB 14 l.29-34)', () => {
   });
 });
 
-describe('le marin atteint à travers la coque a sa propre sauvegarde (MDG 13 l.582 ; LDB 85 l.98)', () => {
+describe('le marin atteint à travers la coque a sa propre sauvegarde (MDG 68 l.20 ; LDB 85 l.98)', () => {
   const jet = { label: 'CC', base: 60, modifier: 0, target: 60, roll: 43, success: verdictFixe(true), sl: drFixe(2), difficulty: 'intermediaire' as const };
   const DEJA = { sauvegarde: { sauve: true } } as unknown as Pick<AttackResult, 'sauvegarde'>;
   const coups: Record<string, (att: Combatant, nav: Combatant) => CoupDeTouche> = {

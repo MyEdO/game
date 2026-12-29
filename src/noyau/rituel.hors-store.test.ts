@@ -1,6 +1,6 @@
 /**
  * RITUEL hors combat (`noyau/rituelFlow.ts`) — joué par l'Activité `accomplir-un-rituel` et par les verbes de magie : ses
- * composants, son sacrifice, sa boucle, ses effets ou ses conséquences. VDM 02 l.129-141, l.361-393, l.777
+ * composants, son sacrifice, sa boucle, ses effets ou ses conséquences. VDM 10 l.129-141, VDM 12 l.3-35, VDM 13 l.13
  */
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -102,7 +102,7 @@ const HORS_D_ETAT: [string, (b: Banc) => void, string][] = [
 ];
 
 /** Focalise un Round en Critique, l'Incantation Imparfaite de ce Round tirée à « Propos ésotériques » : l'Incantation est
- *  bloquée 1d10 Rounds. LDB 46 l.54-55, l.136 */
+ *  bloquée 1d10 Rounds. LDB 46 l.56-57, l.139 */
 const focaliserEnPerdantLesMots = (b: Banc, mineure: number, majeure: number) => {
   focaliser(b, 11);
   const tables: string[] = [];
@@ -117,7 +117,7 @@ const focaliserEnPerdantLesMots = (b: Banc, mineure: number, majeure: number) =>
 };
 const offre = (b: Banc, cle: string) => etape(b)!.options!.find((x) => x.key === cle)!;
 
-describe.each([false, true])('Imprégner un bâton en Activité, sous `magie-vdm-incantation` à %s (VDM 02 l.608-614, l.777)', (vdm) => {
+describe.each([false, true])('Imprégner un bâton en Activité, sous `magie-vdm-incantation` à %s (VDM 12 l.250-256, VDM 13 l.13)', (vdm) => {
   it('dépense l’Activité, le bâton de combat et la Chance, focalise la moitié du NI, incante, et reçoit le bâton enchanté', () => {
     const { banc, id } = ouvrir({ vdm });
     const avant = activites(banc);
@@ -137,7 +137,7 @@ describe.each([false, true])('Imprégner un bâton en Activité, sous `magie-vdm
     expect(incantationEnCours(banc.getState())).toBeNull();
   });
 
-  it('manque son Incantation : ses composants sont perdus, sa réserve vidée, rien n’est reçu (VDM 02 l.614)', () => {
+  it('manque son Incantation : ses composants sont perdus, sa réserve vidée, rien n’est reçu (VDM 12 l.256)', () => {
     const { banc, id } = ouvrir({ vdm });
     pratiquer(banc.getState, id, ACTIVITE, { spellId: RITUEL });
     payer(banc);
@@ -149,7 +149,7 @@ describe.each([false, true])('Imprégner un bâton en Activité, sous `magie-vdm
     expect(rituelAuJournal(banc)).toBe(1);
   });
 
-  it('réussit son Test d’Incantation sans le NI : le Rituel échoue comme un autre (VDM 02 l.391)', () => {
+  it('réussit son Test d’Incantation sans le NI : le Rituel échoue comme un autre (VDM 12 l.33)', () => {
     const { banc, id } = ouvrir({ vdm });
     pratiquer(banc.getState, id, ACTIVITE, { spellId: RITUEL });
     payer(banc);
@@ -188,7 +188,7 @@ describe('la période module le Rituel accompli comme Activité (DSLF 060 l.35)'
   });
 });
 
-describe('Le tour du Rituel lit l’état d’après ce qui le précède (VDM 02 l.129-141, l.391)', () => {
+describe('Le tour du Rituel lit l’état d’après ce qui le précède (VDM 10 l.129-141, VDM 12 l.33)', () => {
   const commencer = (o: Parameters<typeof ouvrir>[0] = {}) => {
     const ouvert = ouvrir(o);
     pratiquer(ouvert.banc.getState, ouvert.id, ACTIVITE, { spellId: RITUEL });
@@ -213,7 +213,7 @@ describe('Le tour du Rituel lit l’état d’après ce qui le précède (VDM 02
     expect(offre(banc, 'incanter').refus).toBeUndefined();
   });
 
-  it('une Imparfaite à deux lancers ne le rouvre qu’après le second (LDB 46 l.54)', () => {
+  it('une Imparfaite à deux lancers ne le rouvre qu’après le second (LDB 46 l.56)', () => {
     const { banc } = commencer();
     focaliser(banc, 11);
     const suite: string[] = [];
@@ -304,7 +304,7 @@ describe('Le tour du Rituel lit l’état d’après ce qui le précède (VDM 02
   });
 });
 
-describe('La boucle du Rituel (VDM 02 l.129-141, l.361-393)', () => {
+describe('La boucle du Rituel (VDM 10 l.129-141, VDM 12 l.3-35)', () => {
   const commencer = (o: Parameters<typeof ouvrir>[0] = {}) => {
     const ouvert = ouvrir(o);
     pratiquer(ouvert.banc.getState, ouvert.id, ACTIVITE, { spellId: RITUEL });
@@ -397,7 +397,7 @@ describe('La boucle du Rituel (VDM 02 l.129-141, l.361-393)', () => {
     expect(heros(banc).focus).toBeUndefined();
   });
 
-  it.each([[ROUNDS_ACTIVITE - 1, false], [ROUNDS_ACTIVITE, true]])('manquer l’Incantation après %i Rounds de Focalisation est une Incantation imparfaite : %s, la réserve aboutie se jugeant à la moitié du NI (LDB 46 l.132)', (rounds, imparfaite) => {
+  it.each([[ROUNDS_ACTIVITE - 1, false], [ROUNDS_ACTIVITE, true]])('manquer l’Incantation après %i Rounds de Focalisation est une Incantation imparfaite : %s, la réserve aboutie se jugeant à la moitié du NI (LDB 46 l.135)', (rounds, imparfaite) => {
     const { banc } = commencer();
     payer(banc);
     focaliserN(banc, rounds);
@@ -435,7 +435,7 @@ describe('La boucle du Rituel (VDM 02 l.129-141, l.361-393)', () => {
     expect([etape(banc)?.kind, ...tient()]).toEqual(['focalisation', false, true]);
   });
 
-  it('un lanceur à plusieurs Domaines choisit celui du bâton, son premier présélectionné (VDM 12 l.48)', () => {
+  it('un lanceur à plusieurs Domaines choisit celui du bâton, son premier présélectionné (VDM 73 l.11)', () => {
     const { banc } = commencer({ domaines: ['feu', 'cieux'] });
     expect([etape(banc)?.kind, etape(banc)?.options?.map((x) => x.key), etape(banc)?.defaultChoice]).toEqual(['domaineDuRituel', ['feu', 'cieux', 'renoncer'], 'feu']);
     expect(objets(banc, 'baton-de-combat')).toHaveLength(1);
@@ -471,7 +471,7 @@ describe('La boucle du Rituel (VDM 02 l.129-141, l.361-393)', () => {
   });
 });
 
-describe('Le Rituel lu d’un grimoire (LDB 47 l.21 ; VDM 12 l.644-645)', () => {
+describe('Le Rituel lu d’un grimoire (LDB 47 l.21 ; VDM 76 l.22-23)', () => {
   it('s’offre à l’Activité sans être appris, au NI quadruplé puis réduit de moitié', () => {
     const { banc, id } = ouvrir({ sorts: [], objets: ['baton-de-combat', 'grimoire'] });
     pratiquer(banc.getState, id, ACTIVITE, { spellId: RITUEL });

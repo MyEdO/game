@@ -77,7 +77,7 @@ describe('la côte de Lustrie', () => {
     }
   });
 
-  it('la forge bâtie ouvre son atelier au forgeron de la colonie, que nul autre lieu ne lui ouvre (LDB 23 l.76 ; MyEdO/game#7464)', () => {
+  it('la forge bâtie ouvre son atelier au forgeron de la colonie, que nul autre lieu ne lui ouvre (LDB 23 l.74 ; MyEdO/game#7464)', () => {
     const o = ouvrir(11);
     const { passer, agir } = pilote(o);
     try {

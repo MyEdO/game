@@ -1,0 +1,795 @@
+{
+  "quoi": "LISTE DE DÉCOUPE d’un livre de `Source/` — UNE entrée par FICHIER, dans l’ordre du livre. C’est la DONNÉE que le découpeur (`scripts/raw/split-*.mjs`) et le re-coupeur (`scripts/raw/recouper-source.mjs`) consomment : un livre de plus est UN fichier de ce dossier, zéro ligne de code. Elle se tire du SOMMAIRE IMPRIMÉ du livre — ouvertures de chapitre et entrées de PREMIER RANG ; une entrée en RETRAIT est une sous-section et n’ouvre rien, une série de fiches de même gabarit (les Carrières) reste dans le fichier de la section qui l’introduit. `titre` = le TITRE du fichier (`NNN - <titre>.md`, passé par `nomAscii` à l’écriture) ; `ouverture` = le TITRE IMPRIMÉ sur lequel le fichier ouvre, ABSENT quand le fichier n’en porte aucun (couverture, feuille de personnage) ; `chapitre` = le CHAPITRE du livre auquel le fichier appartient, tel que le sommaire l’imprime — ABSENT des pièces hors chapitre (couverture, sommaire, crédits, index, feuille de personnage) ; les entrées d’un même chapitre sont CONTIGUËS. `page` et `pageFin` = la PLAGE de pages PDF 1-based du fichier, LUE AU LIVRE — les outils la COPIENT, aucun ne la calcule. Deux fichiers voisins PARTAGENT une page quand la section suivante n’ouvre pas la sienne (`pageFin(i) = page(i+1)`) ; une page sans texte suit le fichier qui la précède. La coupe se fait à la LIGNE du titre (`lib/marker-pages.mjs#couperAuxTitres`), pas à la page. `onglets` = les ONGLETS DE CHAPITRE imprimés par le livre, `[{ chiffre, pages: [a, b] }]` : le chiffre romain et l’ÉTENDUE de pages PDF, LUS AU PDF par la sonde `scripts/raw/onglets.py` — `null` déclaré pour un livre qui n’en imprime aucun. L’étendue va de la PREMIÈRE à la DERNIÈRE page qui IMPRIME l’onglet : une page paire en frontière de chapitre, qui n’en imprime pas, n’est rattachée à aucun chiffre. `gabaritOnglet` = ce que la sonde lit, MESURÉ au PDF : `police` (nom sans préfixe de sous-ensemble), `tailles` (les corps imprimés en pt, liste non vide, croissante, sans doublon) et `bandeHaute` (profondeur en pt, sous le haut de la page, que le HAUT de l’onglet ne dépasse pas) ; `null` si et seulement si `onglets` vaut `null`. `gabaritTitre` = les typographies des TITRES D’ENTRÉE que lit la sonde `scripts/raw/sonde-titres.mjs`, MESURÉES au PDF, chacune `{ police, taille? }` : `titre` (celle qu’un run de tête de ligne CONTIENT), `accompagnement` (celles qui peuvent la suivre dans ce run : spécialité en italique, sort en gras italique), `encadre` (titre d’encadré ou de tableau, en tête de run), `capitales` (titre de section en petites capitales, noms de créature compris), `intertitre` (titre du fil du texte d’un corps plus petit, en tête de run : événements, niveaux de carrière) et `exclusions` (une ligne qui en porte une n’est pas un titre), `glyphes` (les polices d’ORNEMENT, `{ police, role, caracteres }`, rôle et caractères MESURÉS au PDF : `titre` — le glyphe ouvre un intertitre, à toute taille de sa police —, `puce`, `onglet` ; un span de l’une d’elles en tête de ligne n’est ni titre ni corps ; dans le `.md`, un caractère d’un glyphe `titre` suivi d’un gras seul est ce titre, glyphe FUITÉ) ; `null` pour un livre non sondé. `sansFolio` = `true` DÉCLARÉ au niveau du LIVRE, à côté de `book`, pour un document qui n’imprime AUCUN folio (fiches de personnage autonomes), constat LU AU PDF : la famille `sans-folio` de `scripts/raw/check-source-format.mjs` ne juge alors aucun de ses chapitres ; ABSENT de tout autre livre, jugé chapitre par chapitre. `policeFolio` = la police du FOLIO IMPRIMÉ en pied de page, DÉCLARÉE au niveau du LIVRE, à côté de `book`, MESURÉE au PDF : un fragment de son nom, en minuscules, que le nom de police du folio CONTIENT (lu par `scripts/raw/releve-schemas-de-progression.py`) ; ABSENT quand le livre compose son folio dans la police par défaut de `scripts/raw/lib/pdf_geometrie.py#POLICE_FOLIO`. Intégrité : `scripts/raw/decoupes.test.mjs`.",
+  "book": "mer-des-griffes",
+  "gabaritOnglet": {
+    "police": "DwarvenAxeBB",
+    "tailles": [
+      22
+    ],
+    "bandeHaute": 40
+  },
+  "gabaritTitre": null,
+  "onglets": [
+    {
+      "chiffre": "I",
+      "pages": [
+        8,
+        11
+      ]
+    },
+    {
+      "chiffre": "II",
+      "pages": [
+        12,
+        21
+      ]
+    },
+    {
+      "chiffre": "III",
+      "pages": [
+        22,
+        32
+      ]
+    },
+    {
+      "chiffre": "IV",
+      "pages": [
+        33,
+        37
+      ]
+    },
+    {
+      "chiffre": "V",
+      "pages": [
+        38,
+        43
+      ]
+    },
+    {
+      "chiffre": "VI",
+      "pages": [
+        44,
+        51
+      ]
+    },
+    {
+      "chiffre": "VII",
+      "pages": [
+        52,
+        61
+      ]
+    },
+    {
+      "chiffre": "VIII",
+      "pages": [
+        62,
+        66
+      ]
+    },
+    {
+      "chiffre": "IX",
+      "pages": [
+        67,
+        83
+      ]
+    },
+    {
+      "chiffre": "X",
+      "pages": [
+        84,
+        91
+      ]
+    },
+    {
+      "chiffre": "XI",
+      "pages": [
+        92,
+        95
+      ]
+    },
+    {
+      "chiffre": "XII",
+      "pages": [
+        96,
+        106
+      ]
+    },
+    {
+      "chiffre": "XIII",
+      "pages": [
+        107,
+        124
+      ]
+    },
+    {
+      "chiffre": "XIV",
+      "pages": [
+        125,
+        131
+      ]
+    },
+    {
+      "chiffre": "XV",
+      "pages": [
+        132,
+        141
+      ]
+    },
+    {
+      "chiffre": "XVI",
+      "pages": [
+        144,
+        164
+      ]
+    }
+  ],
+  "fichiers": [
+    {
+      "titre": "Couverture",
+      "page": 1,
+      "pageFin": 2
+    },
+    {
+      "titre": "CREDITS",
+      "ouverture": "CRÉDITS",
+      "page": 3,
+      "pageFin": 6
+    },
+    {
+      "titre": "SOMMAIRE",
+      "ouverture": "SOMMAIRE",
+      "page": 7,
+      "pageFin": 7
+    },
+    {
+      "titre": "LA MER DES GRIFFES",
+      "ouverture": "LA MER DES GRIFFES",
+      "chapitre": "LA MER DES GRIFFES",
+      "page": 8,
+      "pageFin": 8
+    },
+    {
+      "titre": "Une mer cruelle",
+      "ouverture": "Une mer cruelle",
+      "chapitre": "LA MER DES GRIFFES",
+      "page": 9,
+      "pageFin": 9
+    },
+    {
+      "titre": "Chronologie de la Mer des Griffes",
+      "ouverture": "CHRONOLOGIE DE LA MER DES GRIFFES",
+      "chapitre": "LA MER DES GRIFFES",
+      "page": 10,
+      "pageFin": 11
+    },
+    {
+      "titre": "La Bretonnie et le Wasteland",
+      "ouverture": "LA BRETONNIE ET LE WASTELAND • •",
+      "chapitre": "LA BRETONNIE ET LE WASTELAND",
+      "page": 12,
+      "pageFin": 12
+    },
+    {
+      "titre": "La cote bretonnienne",
+      "ouverture": "LA CÔTE BRETONNIENNE",
+      "chapitre": "LA BRETONNIE ET LE WASTELAND",
+      "page": 12,
+      "pageFin": 14
+    },
+    {
+      "titre": "Le Wasteland",
+      "ouverture": "LE WASTELAND",
+      "chapitre": "LA BRETONNIE ET LE WASTELAND",
+      "page": 15,
+      "pageFin": 15
+    },
+    {
+      "titre": "Marienburg",
+      "ouverture": "MARIENBURG",
+      "chapitre": "LA BRETONNIE ET LE WASTELAND",
+      "page": 16,
+      "pageFin": 18
+    },
+    {
+      "titre": "Magie des mers",
+      "ouverture": "Magie des mers",
+      "chapitre": "LA BRETONNIE ET LE WASTELAND",
+      "page": 18,
+      "pageFin": 19
+    },
+    {
+      "titre": "Les elfes sur la Mer des Griffes",
+      "ouverture": "LES ELFES SUR LA MER DES GRIFFES",
+      "chapitre": "LA BRETONNIE ET LE WASTELAND",
+      "page": 20,
+      "pageFin": 21
+    },
+    {
+      "titre": "La cote du Nordland",
+      "ouverture": "LA CÔTE DU NORDLAND",
+      "chapitre": "LA CÔTE DU NORDLAND",
+      "page": 22,
+      "pageFin": 22
+    },
+    {
+      "titre": "La Marine imperiale",
+      "ouverture": "LA MARINE IMPÉRIALE",
+      "chapitre": "LA CÔTE DU NORDLAND",
+      "page": 23,
+      "pageFin": 24
+    },
+    {
+      "titre": "Traditions",
+      "ouverture": "TRADITIONS",
+      "chapitre": "LA CÔTE DU NORDLAND",
+      "page": 24,
+      "pageFin": 26
+    },
+    {
+      "titre": "Dietershafen",
+      "ouverture": "DIETERSHAFEN",
+      "chapitre": "LA CÔTE DU NORDLAND",
+      "page": 27,
+      "pageFin": 29
+    },
+    {
+      "titre": "Neues Emskrank",
+      "ouverture": "NEUES EMSKRANK",
+      "chapitre": "LA CÔTE DU NORDLAND",
+      "page": 29,
+      "pageFin": 30
+    },
+    {
+      "titre": "Norden",
+      "ouverture": "NORDEN",
+      "chapitre": "LA CÔTE DU NORDLAND",
+      "page": 31,
+      "pageFin": 32
+    },
+    {
+      "titre": "La cote de l'Ostland",
+      "ouverture": "LA CÔTE DE L'OSTLAND",
+      "chapitre": "LA CÔTE DE L’OSTLAND",
+      "page": 33,
+      "pageFin": 33
+    },
+    {
+      "titre": "Salkalten",
+      "ouverture": "SALKALTEN",
+      "chapitre": "LA CÔTE DE L’OSTLAND",
+      "page": 34,
+      "pageFin": 36
+    },
+    {
+      "titre": "Schonfeld",
+      "ouverture": "SCHÖNFELD",
+      "chapitre": "LA CÔTE DE L’OSTLAND",
+      "page": 37,
+      "pageFin": 37
+    },
+    {
+      "titre": "Le Pays des Trolls",
+      "ouverture": "LE PAYS DES TROLLS • Un désert infesté de monstres",
+      "chapitre": "LE PAYS DES TROLLS",
+      "page": 38,
+      "pageFin": 38
+    },
+    {
+      "titre": "Les Terres Bilieuses",
+      "ouverture": "LES TERRES BILIEUSES",
+      "chapitre": "LE PAYS DES TROLLS",
+      "page": 39,
+      "pageFin": 41
+    },
+    {
+      "titre": "Throgg, le roi des trolls",
+      "ouverture": "THROGG, LE ROI DES TROLLS",
+      "chapitre": "LE PAYS DES TROLLS",
+      "page": 42,
+      "pageFin": 43
+    },
+    {
+      "titre": "Kraka Ravnsvake",
+      "ouverture": "KRAKA RAVNSVAKE",
+      "chapitre": "KRAKA RAVNSVAKE",
+      "page": 44,
+      "pageFin": 44
+    },
+    {
+      "titre": "La forteresse naine norse",
+      "ouverture": "LA FORTERESSE NAINE NORSE",
+      "chapitre": "KRAKA RAVNSVAKE",
+      "page": 44,
+      "pageFin": 44
+    },
+    {
+      "titre": "Les nains norses",
+      "ouverture": "LES NAINS NORSES",
+      "chapitre": "KRAKA RAVNSVAKE",
+      "page": 45,
+      "pageFin": 46
+    },
+    {
+      "titre": "Kraka Ravnsvake",
+      "ouverture": "KRAKA RAVNSVAKE",
+      "chapitre": "KRAKA RAVNSVAKE",
+      "page": 46,
+      "pageFin": 47
+    },
+    {
+      "titre": "Marine de Kraka Ravnsvake",
+      "ouverture": "MARINE DE KRAKA RAVNSVAKE",
+      "chapitre": "KRAKA RAVNSVAKE",
+      "page": 48,
+      "pageFin": 51
+    },
+    {
+      "titre": "La cote des Skaelings",
+      "ouverture": "LA CÔTE DES SKAELINGS • •",
+      "chapitre": "LA CÔTE DES SKAELINGS",
+      "page": 52,
+      "pageFin": 52
+    },
+    {
+      "titre": "Les pillards norses",
+      "ouverture": "LES PILLARDS NORSES",
+      "chapitre": "LA CÔTE DES SKAELINGS",
+      "page": 53,
+      "pageFin": 54
+    },
+    {
+      "titre": "Les Skaelings",
+      "ouverture": "LES SKAELINGS",
+      "chapitre": "LA CÔTE DES SKAELINGS",
+      "page": 55,
+      "pageFin": 56
+    },
+    {
+      "titre": "Kirkjugardur Langskipa",
+      "ouverture": "KIRKJUGARÐUR LANGSKIPA",
+      "chapitre": "LA CÔTE DES SKAELINGS",
+      "page": 57,
+      "pageFin": 58
+    },
+    {
+      "titre": "Olg Blodsalt",
+      "ouverture": "OLG BLÓÐSALT",
+      "chapitre": "LA CÔTE DES SKAELINGS",
+      "page": 59,
+      "pageFin": 60
+    },
+    {
+      "titre": "Carrieres norses",
+      "ouverture": "Carrières norses",
+      "chapitre": "LA CÔTE DES SKAELINGS",
+      "page": 61,
+      "pageFin": 61
+    },
+    {
+      "titre": "La cote des Bjornlings",
+      "ouverture": "LA CÔTE DES BJORNLINGS • •",
+      "chapitre": "LA CÔTE DES BJORNLINGS",
+      "page": 62,
+      "pageFin": 63
+    },
+    {
+      "titre": "Les Bjornlings",
+      "ouverture": "LES BJORNLINGS",
+      "chapitre": "LA CÔTE DES BJORNLINGS",
+      "page": 63,
+      "pageFin": 64
+    },
+    {
+      "titre": "Skjold",
+      "ouverture": "SKJOLD",
+      "chapitre": "LA CÔTE DES BJORNLINGS",
+      "page": 64,
+      "pageFin": 66
+    },
+    {
+      "titre": "La classe Cotier",
+      "ouverture": "LA CLASSE CÔTIER",
+      "chapitre": "LA CLASSE CÔTIER",
+      "page": 67,
+      "pageFin": 67
+    },
+    {
+      "titre": "Artilleur de navire",
+      "ouverture": "ARTILLEUR DE NAVIRE",
+      "chapitre": "LA CLASSE CÔTIER",
+      "page": 68,
+      "pageFin": 69
+    },
+    {
+      "titre": "Chansonnier",
+      "ouverture": "CHANSONNIER",
+      "chapitre": "LA CLASSE CÔTIER",
+      "page": 70,
+      "pageFin": 71
+    },
+    {
+      "titre": "Marin",
+      "ouverture": "MARIN",
+      "chapitre": "LA CLASSE CÔTIER",
+      "page": 72,
+      "pageFin": 73
+    },
+    {
+      "titre": "Naufrageur",
+      "ouverture": "NAUFRAGEUR",
+      "chapitre": "LA CLASSE CÔTIER",
+      "page": 74,
+      "pageFin": 75
+    },
+    {
+      "titre": "Nautonier",
+      "ouverture": "NAUTONIER",
+      "chapitre": "LA CLASSE CÔTIER",
+      "page": 76,
+      "pageFin": 77
+    },
+    {
+      "titre": "Officier",
+      "ouverture": "OFFICIER",
+      "chapitre": "LA CLASSE CÔTIER",
+      "page": 78,
+      "pageFin": 79
+    },
+    {
+      "titre": "Pretre marin de Manann",
+      "ouverture": "PRÊTRE MARIN DE MANANN Humain",
+      "chapitre": "LA CLASSE CÔTIER",
+      "page": 80,
+      "pageFin": 81
+    },
+    {
+      "titre": "Ratisseur de plages",
+      "ouverture": "RATISSEUR DE PLAGES",
+      "chapitre": "LA CLASSE CÔTIER",
+      "page": 82,
+      "pageFin": 83
+    },
+    {
+      "titre": "Le culte de Manann",
+      "ouverture": "LE CULTE DE MANANN • •",
+      "chapitre": "LE CULTE DE MANANN",
+      "page": 84,
+      "pageFin": 89
+    },
+    {
+      "titre": "Zelotes et etrangetes",
+      "ouverture": "ZÉLOTES ET ÉTRANGETÉS",
+      "chapitre": "LE CULTE DE MANANN",
+      "page": 90,
+      "pageFin": 90
+    },
+    {
+      "titre": "Miracles de Manann",
+      "ouverture": "MIRACLES DE MANANN",
+      "chapitre": "LE CULTE DE MANANN",
+      "page": 91,
+      "pageFin": 91
+    },
+    {
+      "titre": "Le culte de Stromfels",
+      "ouverture": "LE CULTE DE STROMFELS • L'adoration proscrite et sanglante du dieu des prédateurs",
+      "chapitre": "LE CULTE DE STROMFELS",
+      "page": 92,
+      "pageFin": 93
+    },
+    {
+      "titre": "Pretre de Stromfels",
+      "ouverture": "PRÊTRE DE STROMFELS Humain",
+      "chapitre": "LE CULTE DE STROMFELS",
+      "page": 94,
+      "pageFin": 94
+    },
+    {
+      "titre": "Miracles de Stromfels",
+      "ouverture": "MIRACLES DE STROMFELS",
+      "chapitre": "LE CULTE DE STROMFELS",
+      "page": 95,
+      "pageFin": 95
+    },
+    {
+      "titre": "Navires et construction navale",
+      "ouverture": "NAVIRES ET CONSTRUCTION NAVALE • Règles de base pour fabriquer un bateau et équiper un vaisseau •",
+      "chapitre": "NAVIRES ET CONSTRUCTION NAVALE",
+      "page": 96,
+      "pageFin": 97
+    },
+    {
+      "titre": "Construire un navire",
+      "ouverture": "CONSTRUIRE UN NAVIRE",
+      "chapitre": "NAVIRES ET CONSTRUCTION NAVALE",
+      "page": 98,
+      "pageFin": 101
+    },
+    {
+      "titre": "Traits et Ameliorations",
+      "ouverture": "AMÉLIORATIONS",
+      "chapitre": "NAVIRES ET CONSTRUCTION NAVALE",
+      "page": 101,
+      "pageFin": 103
+    },
+    {
+      "titre": "Pieces d'artillerie",
+      "ouverture": "PIÈCES D'ARTILLERIE",
+      "chapitre": "NAVIRES ET CONSTRUCTION NAVALE",
+      "page": 104,
+      "pageFin": 105
+    },
+    {
+      "titre": "Nouveaux Atouts et Defauts d'arme",
+      "ouverture": "NOUVEAUX ATOUTS ET DÉFAUTS D'ARME",
+      "chapitre": "NAVIRES ET CONSTRUCTION NAVALE",
+      "page": 106,
+      "pageFin": 106
+    },
+    {
+      "titre": "Navigation maritime",
+      "ouverture": "NAVIGATION MARITIME • Piloter un navire sur les mers et éviter les périls des océans •",
+      "chapitre": "NAVIGATION MARITIME",
+      "page": 107,
+      "pageFin": 107
+    },
+    {
+      "titre": "Petits navires sur l'ocean",
+      "ouverture": "PETITS NAVIRES SUR L'OCÉAN",
+      "chapitre": "NAVIGATION MARITIME",
+      "page": 107,
+      "pageFin": 107
+    },
+    {
+      "titre": "Progression",
+      "ouverture": "PROGRESSION",
+      "chapitre": "NAVIGATION MARITIME",
+      "page": 108,
+      "pageFin": 109
+    },
+    {
+      "titre": "Manoeuvres",
+      "ouverture": "MANŒUVRES",
+      "chapitre": "NAVIGATION MARITIME",
+      "page": 109,
+      "pageFin": 109
+    },
+    {
+      "titre": "Meteo",
+      "ouverture": "MÉTÉO",
+      "chapitre": "NAVIGATION MARITIME",
+      "page": 110,
+      "pageFin": 111
+    },
+    {
+      "titre": "Orientation",
+      "ouverture": "ORIENTATION",
+      "chapitre": "NAVIGATION MARITIME",
+      "page": 112,
+      "pageFin": 112
+    },
+    {
+      "titre": "Course-poursuite",
+      "ouverture": "COURSE-POURSUITE",
+      "chapitre": "NAVIGATION MARITIME",
+      "page": 113,
+      "pageFin": 114
+    },
+    {
+      "titre": "Collisions",
+      "ouverture": "COLLISIONS",
+      "chapitre": "NAVIGATION MARITIME",
+      "page": 115,
+      "pageFin": 115
+    },
+    {
+      "titre": "Perils en mer",
+      "ouverture": "PÉRILS EN MER",
+      "chapitre": "NAVIGATION MARITIME",
+      "page": 116,
+      "pageFin": 118
+    },
+    {
+      "titre": "Infliger des degats aux navires",
+      "ouverture": "INFLIGER DES DÉGÂTS AUX NAVIRES",
+      "chapitre": "NAVIGATION MARITIME",
+      "page": 119,
+      "pageFin": 120
+    },
+    {
+      "titre": "Reparer les navires",
+      "ouverture": "RÉPARER LES NAVIRES",
+      "chapitre": "NAVIGATION MARITIME",
+      "page": 120,
+      "pageFin": 120
+    },
+    {
+      "titre": "Coups Critiques sur un navire",
+      "ouverture": "CRITIQUES SUR UN NAVIRE",
+      "chapitre": "NAVIGATION MARITIME",
+      "page": 121,
+      "pageFin": 124
+    },
+    {
+      "titre": "Navigation a bord de grands vaisseaux",
+      "ouverture": "NAVIGATION À BORD DE GRANDS VAISSEAUX • •",
+      "chapitre": "NAVIGATION À BORD DE GRANDS VAISSEAUX",
+      "page": 125,
+      "pageFin": 125
+    },
+    {
+      "titre": "Tests d'equipage",
+      "ouverture": "TESTS D'ÉQUIPAGE",
+      "chapitre": "NAVIGATION À BORD DE GRANDS VAISSEAUX",
+      "page": 125,
+      "pageFin": 126
+    },
+    {
+      "titre": "Types de test d'equipage",
+      "ouverture": "TYPES DE TEST D'ÉQUIPAGE",
+      "chapitre": "NAVIGATION À BORD DE GRANDS VAISSEAUX",
+      "page": 126,
+      "pageFin": 127
+    },
+    {
+      "titre": "Moral",
+      "ouverture": "MORAL",
+      "chapitre": "NAVIGATION À BORD DE GRANDS VAISSEAUX",
+      "page": 128,
+      "pageFin": 129
+    },
+    {
+      "titre": "Maladies",
+      "ouverture": "MALADIES",
+      "chapitre": "NAVIGATION À BORD DE GRANDS VAISSEAUX",
+      "page": 129,
+      "pageFin": 129
+    },
+    {
+      "titre": "Provisions",
+      "ouverture": "PROVISIONS",
+      "chapitre": "NAVIGATION À BORD DE GRANDS VAISSEAUX",
+      "page": 129,
+      "pageFin": 130
+    },
+    {
+      "titre": "Mercenaires",
+      "ouverture": "MERCENAIRES",
+      "chapitre": "NAVIGATION À BORD DE GRANDS VAISSEAUX",
+      "page": 130,
+      "pageFin": 131
+    },
+    {
+      "titre": "Longs voyages",
+      "ouverture": "LONGS VOYAGES",
+      "chapitre": "LONGS VOYAGES",
+      "page": 132,
+      "pageFin": 133
+    },
+    {
+      "titre": "Evenements en mer",
+      "ouverture": "ÉVÉNEMENTS EN MER",
+      "chapitre": "LONGS VOYAGES",
+      "page": 134,
+      "pageFin": 137
+    },
+    {
+      "titre": "Activites en mer",
+      "ouverture": "ACTIVITÉS EN MER",
+      "chapitre": "LONGS VOYAGES",
+      "page": 138,
+      "pageFin": 138
+    },
+    {
+      "titre": "Commerce maritime",
+      "ouverture": "COMMERCE MARITIME",
+      "chapitre": "LONGS VOYAGES",
+      "page": 139,
+      "pageFin": 143
+    },
+    {
+      "titre": "Bestiaire",
+      "ouverture": "BESTIAIRE",
+      "chapitre": "BESTIAIRE",
+      "page": 144,
+      "pageFin": 144
+    },
+    {
+      "titre": "Baudroye",
+      "ouverture": "Baudroye",
+      "chapitre": "BESTIAIRE",
+      "page": 144,
+      "pageFin": 144
+    },
+    {
+      "titre": "Crabe boxeur, anguille macheprise, stylet",
+      "ouverture": "Crabe boxeur",
+      "chapitre": "BESTIAIRE",
+      "page": 145,
+      "pageFin": 145
+    },
+    {
+      "titre": "Elementaire de mer",
+      "ouverture": "Élémentaire de mer",
+      "chapitre": "BESTIAIRE",
+      "page": 146,
+      "pageFin": 146
+    },
+    {
+      "titre": "Gargantuan",
+      "ouverture": "Gargantuan",
+      "chapitre": "BESTIAIRE",
+      "page": 147,
+      "pageFin": 147
+    },
+    {
+      "titre": "Kharibde",
+      "ouverture": "Kharibde",
+      "chapitre": "BESTIAIRE",
+      "page": 148,
+      "pageFin": 148
+    },
+    {
+      "titre": "Wyrm des mers, Syrene",
+      "ouverture": "Wyrm des mers",
+      "chapitre": "BESTIAIRE",
+      "page": 149,
+      "pageFin": 150
+    },
+    {
+      "titre": "Hydre d'os, sangsue des abysses",
+      "ouverture": "Sangsue des abysses",
+      "chapitre": "BESTIAIRE",
+      "page": 150,
+      "pageFin": 150
+    },
+    {
+      "titre": "Leviathan-phare et leviathan noir",
+      "ouverture": "Léviathan-phare et léviathan noir",
+      "chapitre": "BESTIAIRE",
+      "page": 151,
+      "pageFin": 151
+    },
+    {
+      "titre": "Triton",
+      "ouverture": "Triton",
+      "chapitre": "BESTIAIRE",
+      "page": 152,
+      "pageFin": 153
+    },
+    {
+      "titre": "Capitaine Jaego Roth, corsaire de Sartosa",
+      "ouverture": "CAPITAINE JAEGO ROTH, CORSAIRE DE SARTOSA",
+      "chapitre": "BESTIAIRE",
+      "page": 154,
+      "pageFin": 155
+    },
+    {
+      "titre": "Long Drong Silver, capitaine des pirates tueurs",
+      "ouverture": "LONG DRONG SILVER, CAPITAINE DES PIRATES TUEURS",
+      "chapitre": "BESTIAIRE",
+      "page": 156,
+      "pageFin": 157
+    },
+    {
+      "titre": "Wulfrik, champion des Sarls",
+      "ouverture": "WULFRIK, CHAMPION DES SARLS",
+      "chapitre": "BESTIAIRE",
+      "page": 158,
+      "pageFin": 159
+    },
+    {
+      "titre": "Archiseigneur des mers, Vrisk Gratte-le-fer",
+      "ouverture": "ARCHISEIGNEUR DES MERS VRISK GRATTE-LE-FER",
+      "chapitre": "BESTIAIRE",
+      "page": 160,
+      "pageFin": 161
+    },
+    {
+      "titre": "INDEX",
+      "ouverture": "INDEX • •",
+      "page": 162,
+      "pageFin": 164
+    }
+  ]
+}

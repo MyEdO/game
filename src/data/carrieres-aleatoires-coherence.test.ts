@@ -1,10 +1,10 @@
 /**
  * #3578 L2a — SENS du Tableau des Classes et Carrières aléatoires, lu sur `careers.json` et
  * `carrieres-aleatoires.json` ensemble (le refine d'un fichier n'en lit aucun autre) :
- *  - une portion (MDG 09 l.9) ne porte que des carrières d'UNE Classe, et l'étendue qu'elle couvre dans sa
+ *  - une portion (MDG 39 l.9) ne porte que des carrières d'UNE Classe, et l'étendue qu'elle couvre dans sa
  *    colonne ne porte que des carrières d'UNE autre Classe, la Classe remplacée ;
- *  - une carrière d'une variante (AA 02 l.109-128 ; VDM 03 l.17-31) ou qui se choisit à la place d'une autre (ADE I 07 l.11-23 ;
- *    Middenheim 09 l.57 ; AA 05 l.135-140 ; VDM 03 l.11) porte ses `races` (AA 02 l.137 ; ADE I 07 l.11 ; LDB 08 l.1676), qui
+ *  - une carrière d'une variante (AA 10 l.5-24 ; VDM 14 l.17-31) ou qui se choisit à la place d'une autre (ADE I 40 l.11-23 ;
+ *    Middenheim 54 l.11 ; AA 24 l.23-28 ; VDM 14 l.11) porte ses `races` (AA 10 l.32 ; ADE I 40 l.11 ; LDB 08 l.1672), qui
  *    l'admettent au tirage.
  */
 import { describe, expect, it } from 'vitest';
@@ -47,7 +47,7 @@ function sansRaces(documents: readonly Colonne[], careers: readonly Carriere[]):
 const DOCUMENTS = carrieresAleatoires;
 const CARRIERES = careers;
 
-describe('portions du Tableau des Classes et Carrières aléatoires — remplacement d’une Classe (MDG 09 l.9)', () => {
+describe('portions du Tableau des Classes et Carrières aléatoires — remplacement d’une Classe (MDG 39 l.9)', () => {
   it.each(['4e', '5e'] as const)('sous le cœur %s, chaque portion est d’une Classe, et remplace une étendue d’une seule autre Classe', (coeur) => {
     const documents = collectionDuCatalogue('carrieresAleatoires', composer(bibliothequeDe(catalogueDuBanc()), { regles: {}, coeur }));
     expect(ecartsDeSens(documents, CARRIERES)).toEqual([]);
@@ -75,7 +75,7 @@ describe('portions du Tableau des Classes et Carrières aléatoires — remplace
   });
 });
 
-describe('races des carrières offertes en plus du tirage (AA 02 l.109-137 ; ADE I 07 l.11-23)', () => {
+describe('races des carrières offertes en plus du tirage (AA 10 l.5-32 ; ADE I 40 l.11-23)', () => {
   it('toute carrière d’une variante ou qui porte `aLaPlaceDe` a des `races`', () => {
     expect(sansRaces(DOCUMENTS, CARRIERES)).toEqual([]);
   });
@@ -90,22 +90,22 @@ describe('races des carrières offertes en plus du tirage (AA 02 l.109-137 ; ADE
 
 /** Bornes imprimées, `de-à` par colonne, `–` pour une carrière que la colonne ne tire pas. */
 const LIVRE: readonly [ref: string, carriere: string, bornes: Record<string, string>][] = [
-  ['Middenheim 09 l.15', 'apothicaire', { middenheim: '1-1', middenland: '1-1', nordland: '1-1' }],
-  ['Middenheim 09 l.20', 'pretre', { middenheim: '7-11', middenland: '7-11', nordland: '7-10' }],
-  ['Middenheim 09 l.46', 'villageois', { middenheim: '50-54', middenland: '46-50', nordland: '44-48' }],
-  ['Middenheim 09 l.74', 'frere-loup', { middenheim: '66-68', middenland: '59-60', nordland: '57-58' }],
-  ['Middenheim 09 l.75', 'batelier', { middenheim: '–', middenland: '61-62', nordland: '59-60' }],
-  ['Middenheim 09 l.80', 'contrebandier', { middenheim: '69-69', middenland: '71-71', nordland: '71-72' }],
-  ['Middenheim 09 l.96', 'soldat', { middenheim: '96-99', middenland: '96-99', nordland: '96-99' }],
-  ['Middenheim 09 l.97', 'tueur', { middenheim: '–', middenland: '–', nordland: '–' }],
-  ['Middenheim 09 l.98', 'pretre-guerrier', { middenheim: '100-100', middenland: '100-100', nordland: '100-100' }],
-  ['NADJ 14 l.106', 'juriste', { gnome: '46-46' }],
-  ['NADJ 14 l.107', 'erudit', { gnome: '47-48' }],
-  ['NADJ 14 l.124', 'mineur', { gnome: '89-96' }],
-  ['NADJ 14 l.125', 'villageois', { gnome: '97-100' }],
+  ['Middenheim 53 l.15', 'apothicaire', { middenheim: '1-1', middenland: '1-1', nordland: '1-1' }],
+  ['Middenheim 53 l.20', 'pretre', { middenheim: '7-11', middenland: '7-11', nordland: '7-10' }],
+  ['Middenheim 53 l.46', 'villageois', { middenheim: '50-54', middenland: '46-50', nordland: '44-48' }],
+  ['Middenheim 54 l.28', 'frere-loup', { middenheim: '66-68', middenland: '59-60', nordland: '57-58' }],
+  ['Middenheim 54 l.29', 'batelier', { middenheim: '–', middenland: '61-62', nordland: '59-60' }],
+  ['Middenheim 54 l.34', 'contrebandier', { middenheim: '69-69', middenland: '71-71', nordland: '71-72' }],
+  ['Middenheim 54 l.50', 'soldat', { middenheim: '96-99', middenland: '96-99', nordland: '96-99' }],
+  ['Middenheim 54 l.51', 'tueur', { middenheim: '–', middenland: '–', nordland: '–' }],
+  ['Middenheim 54 l.52', 'pretre-guerrier', { middenheim: '100-100', middenland: '100-100', nordland: '100-100' }],
+  ['NADJ 50 l.51', 'juriste', { gnome: '46-46' }],
+  ['NADJ 50 l.52', 'erudit', { gnome: '47-48' }],
+  ['NADJ 50 l.69', 'mineur', { gnome: '89-96' }],
+  ['NADJ 50 l.70', 'villageois', { gnome: '97-100' }],
 ];
 
-describe('bornes des colonnes Middenheim et Gnome au livre (Middenheim 09 l.13-98 ; NADJ 14 l.81-125)', () => {
+describe('bornes des colonnes Middenheim et Gnome au livre (Middenheim 53 l.13-46, Middenheim 54 l.3-52 ; NADJ 50 l.26-70)', () => {
   it.each(LIVRE)('%s — %s', (_ref, carriere, bornes) => {
     for (const [colonne, attendu] of Object.entries(bornes)) {
       const rangee = DOCUMENTS.find((d) => d.id === colonne)!.entries.find((r) => r.id === carriere);
@@ -114,15 +114,15 @@ describe('bornes des colonnes Middenheim et Gnome au livre (Middenheim 09 l.13-9
   });
 });
 
-/** Second lancer du VDM, `de-à:carrière` par rangée imprimée (VDM 03 l.23-31). */
+/** Second lancer du VDM, `de-à:carrière` par rangée imprimée (VDM 14 l.23-31). */
 const SECONDS_LANCERS: readonly [ref: string, carriere: string, rangees: string][] = [
-  ['VDM 03 l.26', 'apothicaire', '1-15:alchimiste-ordinaire 16-100:apothicaire'],
-  ['VDM 03 l.27', 'sorcier', '1-95:sorcier 96-100:magister-vigilant'],
-  ['VDM 03 l.29', 'garde', '1-15:bedeau 16-100:garde'],
-  ['VDM 03 l.31', 'mystique', '1-10:devin 11-100:mystique'],
+  ['VDM 14 l.26', 'apothicaire', '1-15:alchimiste-ordinaire 16-100:apothicaire'],
+  ['VDM 14 l.27', 'sorcier', '1-95:sorcier 96-100:magister-vigilant'],
+  ['VDM 14 l.29', 'garde', '1-15:bedeau 16-100:garde'],
+  ['VDM 14 l.31', 'mystique', '1-10:devin 11-100:mystique'],
 ];
 
-describe('variantes du VDM au livre (VDM 03 l.17-31)', () => {
+describe('variantes du VDM au livre (VDM 14 l.17-31)', () => {
   it.each(SECONDS_LANCERS)('%s — %s', (_ref, carriere, rangees) => {
     const variante = DOCUMENTS.find((d) => d.kind === 'variante' && d.carriere?.id === carriere);
     expect(variante, `aucune variante de « ${carriere} »`).toBeDefined();

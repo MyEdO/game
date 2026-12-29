@@ -1,6 +1,6 @@
 /**
  * LE NŒUD `choix` HORS COMBAT (#1463 β2) : le lanceur du groupe tranche chaque choix d'un Sort, une fois
- * par lancer ; un choix qui coûte des Avantages n'est pas offert hors combat. LDB 14 l.219.
+ * par lancer ; un choix qui coûte des Avantages n'est pas offert hors combat. LDB 14 l.217.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -51,7 +51,7 @@ describe('choix d’un Sort lancé hors combat', () => {
   });
 });
 
-describe('choix à coût d’Avantage hors combat (LDB 14 l.219)', () => {
+describe('choix à coût d’Avantage hors combat (LDB 14 l.217)', () => {
   const flux: Flow = { kind: 'sequence', etapes: [
     { kind: 'choix', invite: 'Dépenser un Avantage', options: [{ id: 'oui', label: 'Oui', cout: { en: 'avantage', points: 1 }, flow: poser('a-terre') }, { id: 'non', label: 'Non', flow: poser('sonne') }] },
     poser('aveugle'),
@@ -69,7 +69,7 @@ describe('choix à coût d’Avantage hors combat (LDB 14 l.219)', () => {
   });
 });
 
-describe('choix dû : une branche se paie, sans renoncer (VDM 02 l.612, l.505)', () => {
+describe('choix dû : une branche se paie, sans renoncer (VDM 12 l.254, l.147)', () => {
   const perdre = (resource: 'fortune' | 'determination' | 'fate', on: 'caster' | 'heros'): Flow => ({ kind: 'effet', effet: { type: 'ops', on, ops: [{ op: 'gainResource', resource, amount: -1 }] } });
   const du = (on: 'caster' | 'heros'): Flow => ({ kind: 'choix', invite: 'Sacrifice', options: (['fortune', 'determination', 'fate'] as const).map((id) => ({ id, label: id, flow: perdre(id, on) })) });
   const ouvrir = (reserves: { fortune: number; resolve: number; fate: number }, scene: boolean) => {
@@ -176,7 +176,7 @@ describe('le choix qu’un Sort impose n’offre pas « Renoncer »', () => {
   it.each([
     ['malediction-de-douleur-paralysante', 6], // LDB 49 l.43-48
     ['menace-rampante', 3], // LDB 49 l.85
-    ['chut', 3], // VDM 08 l.299
+    ['chut', 3], // VDM 51 l.63
   ] as const)('%s : ses %i voies dans une seule fenêtre, chacune nommée', (sort, n) => {
     const vues = fenetres(sort);
     expect(vues.map((o) => o.length)).toEqual([n]);

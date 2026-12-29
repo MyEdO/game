@@ -120,7 +120,7 @@ export function constaterDeces(c: Combatant, cause: CauseDuDeces, auteur: string
 const DECAPITATION = 'decapitation';
 
 /** `c` a-t-il été tué depuis `minutes` au plus à la minute `now`, sans être décapité ? Une mort que rien n'a encore
- *  notifiée est de l'instant. VDM 06 l.270 */
+ *  notifiée est de l'instant. VDM 39 l.29 */
 export function peutEtreRanime(c: Combatant, minutes: number, now: number | undefined): boolean {
   if (!c.dead || !c.deces || c.critEntriesSuffered?.includes(DECAPITATION)) return false;
   return c.deces.a === undefined ? !c.mortNotifiee : now !== undefined && now - c.deces.a <= minutes;
@@ -130,7 +130,7 @@ export function peutEtreRanime(c: Combatant, minutes: number, now: number | unde
 export const minutesDuCorpsPerdu = (c: Pick<Combatant, 'corpsPerdu'>, now: number): number =>
   (c.corpsPerdu ? Math.max(0, (c.corpsPerdu.jusqua ?? Infinity) - now) : 0);
 
-/** Défait ce que `constaterDeces` a constaté : `c` rentre dans la rencontre, ses États gardés, et sa prochaine mort se notifiera. VDM 09 l.500 */
+/** Défait ce que `constaterDeces` a constaté : `c` rentre dans la rencontre, ses États gardés, et sa prochaine mort se notifiera. VDM 57 l.264 */
 export function defaireLeDeces(c: Combatant): void {
   c.dead = false;
   for (const cle of ['deces', 'mortNotifiee', 'slainNotified', 'zeroNotifie', 'roundsAvantMortParCritiques', 'suffocationCountdown'] as const) delete c[cle];
@@ -146,7 +146,7 @@ export function releverDesMorts(c: Combatant, a: Applique, cat: Catalogue = cata
 /** L'auteur que la cause d'une mort nomme : l'assaillant d'un coup. #5347 */
 export const auteurDeLaCause = (cause: CauseDuDeces): string | null => (cause.genre === 'coup' ? cause.assaillantId ?? null : null);
 
-/** Le sort lancé qui tue, d'après la cause de la mort ; `undefined` si aucun. VDM 10 l.517 ; LDB 48 l.341 */
+/** Le sort lancé qui tue, d'après la cause de la mort ; `undefined` si aucun. VDM 63 l.271 ; LDB 48 l.341 */
 export const sortDeLaCause = (cause: CauseDuDeces | undefined): EffectSource | undefined =>
   ((cause?.genre === 'coup' || cause?.genre === 'effet' || cause?.genre === 'bannissement') && cause.source?.lancer ? cause.source : undefined);
 

@@ -1,8 +1,8 @@
 /**
  * Le Trait psychologique acquis, un fait (#4574, #6840) : sur le flux réel, chaque producteur dit EXACTEMENT le fait
  * `effet` de l'op `grantPsychTrait` qu'il pose, l'individu visé nommé par `envers`, à la place de sa ligne ; une Cible
- * hors des options reste sans objet ; le trauma des cauchemars est le fait `psychologie`. ADE II 09 l.9, l.11, l.15 ;
- * VDM 10 l.326 ; LDB 21 l.95
+ * hors des options reste sans objet ; le trauma des cauchemars est le fait `psychologie`. ADE II 31 l.5, l.7, ADE II 32 l.5 ;
+ * VDM 63 l.80 ; LDB 21 l.95
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -72,7 +72,7 @@ const traitAccorde = (c: Combatant, type: string, cible: CiblePsy, envers?: Desi
   genre: 'effet', cible: c.id, camp: campOf(c), op: { op: 'grantPsychTrait', psychType: { id: type }, target: refDeCible(cible) }, valeur: 1, ...(envers ? { envers } : {}),
 }, source);
 
-describe('Animosité sur Destin dépensé (ADE II 09 l.15) : le fait de l’octroi suit la dépense', () => {
+describe('Animosité sur Destin dépensé (ADE II 32 l.5) : le fait de l’octroi suit la dépense', () => {
   const assaillant = (groups: string[]) => combattantDeTest({ id: 'e1', label: 'Brigand du banc', kind: 'ennemi', fate: 0, groups });
   const cause = { genre: 'coup', assaillantId: 'e1' } as const;
   const fenetre = (h: Combatant) => ({ heroId: h.id, source: 'hit', cause, avantLeCoup: instantaneAvantLeCoup(h) }) as const;
@@ -103,7 +103,7 @@ describe('Animosité sur Destin dépensé (ADE II 09 l.15) : le fait de l’octr
   });
 });
 
-describe('Étape `cibleAcquise` (ADE II 09 l.9, l.15 ; #3045) : la Cible choisie, ou aucune', () => {
+describe('Étape `cibleAcquise` (ADE II 31 l.5, ADE II 32 l.5 ; #3045) : la Cible choisie, ou aucune', () => {
   /** Hardi frôle la mort face à un tueur à deux Cibles, rate son Calme : l'étape `cibleAcquise` attend. */
   const frolerLaMort = () => {
     const h = hardi();
@@ -129,7 +129,7 @@ describe('Étape `cibleAcquise` (ADE II 09 l.9, l.15 ; #3045) : la Cible choisie
   });
 });
 
-describe('Phobie du noir (ADE II 09 l.9-11) : le fait de l’octroi clôt la rangée de la Terreur', () => {
+describe('Phobie du noir (ADE II 31 l.5-7) : le fait de l’octroi clôt la rangée de la Terreur', () => {
   const spectre = () => combattantDeTest({ id: 'e1', label: 'Spectre du banc', kind: 'ennemi', fate: 0, groups: ['skaven'] });
   const echec = { success: false, sl: -1 };
   /** Ce que la branche ratée d'une Terreur d'Indice 1 applique (`appliquerLaBrancheDePsychologie`) : 2 Brisé, puis la Peur. */
@@ -164,7 +164,7 @@ describe('Phobie du noir (ADE II 09 l.9-11) : le fait de l’octroi clôt la ran
   });
 });
 
-describe('Trait envers la personne choisie (VDM 10 l.326) : l’individu nommé à la naissance du fait', () => {
+describe('Trait envers la personne choisie (VDM 63 l.80) : l’individu nommé à la naissance du fait', () => {
   const SOURCE = { kind: 'sort', id: 'sort-du-banc' } as const;
   const LIBELLE = 'Sort du banc';
   const effet: Effect = { type: 'ops', ops: [{ op: 'grantPsychTrait', psychType: { id: 'prejuge' }, envers: 'personneChoisie' }] };

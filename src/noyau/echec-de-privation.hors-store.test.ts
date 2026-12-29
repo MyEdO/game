@@ -1,6 +1,6 @@
 /**
  * Les dés de la Faim et de la Soif à la porte : ceux d'un Test raté la nuit comme ceux d'échecs imposés par l'aventure.
- * LDB 18 l.338-342 ; CRB 037 l.63-67
+ * LDB 18 l.336-340 ; CRB 037 l.63-67
  */
 import { describe, expect, it } from 'vitest';
 import type { Combatant } from '../engine/types';
@@ -24,7 +24,7 @@ const imposer = (banc: ReturnType<typeof bancDe>, besoin: 'faim' | 'soif', days:
 const D10 = { n: 1, sides: 10 };
 const pertesMitigees = (banc: ReturnType<typeof bancDe>) => faitsDe(banc.getState().journal).flatMap((f) => (f.genre === 'blessures' && f.mitigation ? [f.valeur] : []));
 
-describe('chaque échec après le premier ouvre son d10 (LDB 18 l.340, l.342)', () => {
+describe('chaque échec après le premier ouvre son d10 (LDB 18 l.338, l.340)', () => {
   it('le premier échec imposé ne demande aucun dé', () => {
     const banc = bancDe(heros(20));
     expect(imposer(banc, 'soif', 1)).toEqual([]);

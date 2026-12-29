@@ -1,4 +1,4 @@
-/** AA 06 l.556 ; CRB 116 l.7 ; #6164 */
+/** AA 41 l.5 ; CRB 116 l.7 ; #6164 */
 import { describe, expect, it } from 'vitest';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { remplacerLesEntrees, sourceDuCoeur } from '../data/catalogueAvec.testkit';
@@ -54,7 +54,7 @@ describe.each([
   });
 });
 
-// LDB 18 l.15 ; CRB 038 l.9 ; LDB 41 l.170 ; AA 06 l.556
+// LDB 18 l.15 ; CRB 038 l.9 ; LDB 41 l.170 ; AA 41 l.5
 it.each([
   { coeur: '4e', mode: 'ldb', regime: 'ldb', aZero: 'aTerreEtDecompte' },
   { coeur: '4e', mode: 'aa', regime: 'aa', aZero: 'aTerreEtDecompte' },
@@ -68,7 +68,7 @@ it.each([
   expect(jeuDeCritique(true, cat)).toBe(tablesDuCoeur);
 });
 
-// LDB 18 l.46 ; CRB 038 l.96-98 ; AA 07 l.65-67 ; #1595 c.6219992594
+// LDB 18 l.46 ; CRB 038 l.96-98 ; AA 45 l.43-45 ; #1595 c.6219992594
 it.each([
   { coeur: '4e', mode: 'ldb', exact: false, exces: true },
   { coeur: '5e', mode: 'ldb', exact: true, exces: true },
@@ -106,7 +106,7 @@ const testsDeLaNuit = (cat: ReturnType<typeof guerison>) => {
   return { kinds, blessures: dormeur.wounds.current };
 };
 
-// LDB 18 l.296 ; CRB 038 l.13 ; LDB 21 l.95
+// LDB 18 l.294 ; CRB 038 l.13 ; LDB 21 l.95
 describe('Moment de la récupération', () => {
   it.each([
     { coeur: '4e', moment: 'apresLeSommeil', kinds: ['recuperation', 'cauchemar'] },

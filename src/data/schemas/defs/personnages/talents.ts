@@ -1,5 +1,5 @@
 import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
-/** LDB 05 l.484 */
+/** LDB 06 l.168 */
 import { z } from 'zod';
 import { combatFeatureSchema } from '../../grammaire/valeurs/combat';
 import { sizeCategorySchema } from '../../grammaire/valeurs/profil';
@@ -34,7 +34,7 @@ const DECLENCHEURS_DE_L_ELAN_EN_JEU: readonly string[] = ['onGainCondition', 'on
 export const file = 'talents.json';
 export const famille = 'entite';
 
-/** Ce que la ligne « Tests » d'un Talent donne au Test qu'elle vise. CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530 ; LDB 10 l.796 ; MDG 09 l.54 */
+/** Ce que la ligne « Tests » d'un Talent donne au Test qu'elle vise. CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530 ; LDB 10 l.796 ; MDG 39 l.54 */
 export const donneDuTalentSchema = enumNomme({
   avantage: 'l’Avantage',
   unites: 'le DR ou le dé des unités, au mieux',
@@ -57,7 +57,7 @@ const testMatchSchema = nommerChamps(z.strictObject({
   apresLUsage: z.literal(true).optional(),
   /** CRB 021 l.688 */
   siAugmentee: z.literal(true).optional(),
-  /** CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530, l.562 ; MDG 09 l.54 ; absent : LDB 10 l.19 ; CRB 021 l.5 */
+  /** CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530, l.562 ; MDG 39 l.54 ; absent : LDB 10 l.19 ; CRB 021 l.5 */
   donne: donneDuTalentSchema.optional(),
   /** CRB 021 l.530 */
   jusqua: difficultySchema.optional(),
@@ -119,10 +119,10 @@ const doc = document(
     specs: specsSchema.optional(),
     size: sizeCategorySchema.optional(),
     specsSource: specsSourceSchema.optional(),
-    /** EDOC 12 l.170-192 ; #3045 */
+    /** EDOC 084 l.119-141 ; #3045 */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
     grantSpecGroups: z.literal(true).optional(),
-    /** LDB 46 l.177 ; VDM 02 l.190-192 */
+    /** LDB 46 l.180 ; VDM 10 l.190-192 */
     grantsArcaneDomain: z.literal(true).optional(),
     specsOpen: z.boolean().optional(),
     /** LDB 10 l.80, l.311 ; HEPG 29 l.9-11 ; LDB 43 l.129 ; LDB 48 l.229 */

@@ -42,7 +42,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  *   2. dé SAISI (option de confort « Dés fixés ») ;
  *   3. dé de RÉSILIENCE (LDB 17 l.68 : « au lieu de lancer les dés pour un Test, vous choisissez le
  *      résultat »), au-dessus de son plancher.
- * Mesuré sur l'incantation et la Focalisation : Talent lié et armure. LDB 46 l.22-24, l.130, l.150 ; LDB 10 l.19 ;
+ * Mesuré sur l'incantation et la Focalisation : Talent lié et armure. LDB 46 l.22-24, l.133, l.153 ; LDB 10 l.19 ;
  * CRB 024 l.58-63. Au cœur 5e : le `describe` « cœur 5e » en fin de fichier. Les trois voies du Contre-sort, sur sa
  * bande : `contre-sort-en-etapes.hors-store.test.ts`.
  */
@@ -151,17 +151,17 @@ const DICTION = () => mage({ items: [], talents: [{ talentId: 'diction-instincti
 /** Harmonisation aethyrique ×2 (Focalisation), sans armure. */
 const HARMO = () => mage({ items: [], talents: [{ talentId: 'harmonisation-aethyrique', times: 2 }] });
 const TEMPETE = { atSea: true, wind: 'violente-tempete' };
-/** Pierre gardienne d'atténuation (VDM 14 l.167) : −2 DR d'Incantation, +2 DR de Dissipation. */
+/** Pierre gardienne d'atténuation (VDM 86 l.52) : −2 DR d'Incantation, +2 DR de Dissipation. */
 const ATTENUATION = { phenomena: [{ id: 'pierre-gardienne-attenuation' }] };
 
 const INC = castTestDRModsInconditionnels;
 const SUR = castTestDRModsSurReussite;
 
 describe('castTestDRModsInconditionnels et castTestDRModsSurReussite — gates par composante (#948)', () => {
-  it('armure (LDB 46 l.150) : INCONDITIONNELLE en Incantation et Focalisation, ABSENTE en Dissipation', () => {
+  it('armure (LDB 46 l.153) : INCONDITIONNELLE en Incantation et Focalisation, ABSENTE en Dissipation', () => {
     expect(INC(ARME(), 'incantation', { spell: SORT('feu'), env: {} }), 'armure gatée sur la réussite en Incantation').toBe(-PA);
-    expect(INC(ARME(), 'focalisation', { spell: SORT('feu'), env: {} }), 'armure absente de la Focalisation (l.150 la nomme)').toBe(-PA);
-    expect(INC(ARME(), 'dissipation', { env: {} }), 'armure appliquée au Contre-sort (l.22-24 · l.156)').toBe(0);
+    expect(INC(ARME(), 'focalisation', { spell: SORT('feu'), env: {} }), 'armure absente de la Focalisation (l.153 la nomme)').toBe(-PA);
+    expect(INC(ARME(), 'dissipation', { env: {} }), 'armure appliquée au Contre-sort (l.22-24 · l.159)').toBe(0);
     for (const kind of ['incantation', 'focalisation', 'dissipation'] as const) {
       expect(SUR(ARME(), kind, { spell: SORT('feu'), env: {} }), `${kind} : armure rangée dans la part de réussite`).toBe(0);
     }
@@ -177,7 +177,7 @@ describe('castTestDRModsInconditionnels et castTestDRModsSurReussite — gates p
     expect(INC(DICTION(), 'dissipation', { env: {} }), 'Talent appliqué à un Contre-sort RATÉ').toBe(0);
   });
 
-  it('mer (MDG 02 l.181-185) : le kind choisit la VARIANTE, réussite comme échec, la Dissipation n’en a aucune', () => {
+  it('mer (MDG 11 l.11-15) : le kind choisit la VARIANTE, réussite comme échec, la Dissipation n’en a aucune', () => {
     expect(INC(NU(), 'incantation', { spell: SORT('cieux'), sea: TEMPETE, env: {} }), 'Cieux en Violente tempête : +1 DR d’Incantation muet').toBe(1);
     expect(INC(NU(), 'focalisation', { spell: SORT('cieux'), sea: TEMPETE, env: {} }), 'la variante d’Incantation fuit vers la Focalisation').toBe(0);
     expect(INC(NU(), 'focalisation', { spell: SORT('feu'), sea: TEMPETE, env: {} }), 'Feu en mer : −1 DR de Focalisation muet').toBe(-1);
@@ -187,14 +187,14 @@ describe('castTestDRModsInconditionnels et castTestDRModsSurReussite — gates p
     expect(SUR(NU(), 'incantation', { spell: SORT('cieux'), sea: TEMPETE, env: {} }), 'modificateur de mer rangé dans la part de réussite').toBe(0);
   });
 
-  it('vent du Domaine (VDM 04 l.50) : Incantation ET Focalisation, réussies comme ratées, jamais la Dissipation', () => {
+  it('vent du Domaine (VDM 23 l.29) : Incantation ET Focalisation, réussies comme ratées, jamais la Dissipation', () => {
     expect(INC(NU(), 'incantation', { spell: SORT('lumiere'), env: {} }), 'Hysh : −1 DR d’Incantation muet').toBe(-1);
     expect(INC(NU(), 'focalisation', { spell: SORT('lumiere'), env: {} }), 'Hysh : −1 DR de Focalisation muet').toBe(-1);
     expect(INC(NU(), 'dissipation', { spell: SORT('lumiere'), env: {} }), 'le Contre-sort a hérité du Vent d’un Sort').toBe(0);
     expect(SUR(NU(), 'incantation', { spell: SORT('lumiere'), env: {} }), 'vent du Domaine rangé dans la part de réussite').toBe(0);
   });
 
-  it('lieu (VDM 14 l.167) : chaque kind lit SA clé, sous l’option, réussite comme échec', () => {
+  it('lieu (VDM 86 l.52) : chaque kind lit SA clé, sous l’option, réussite comme échec', () => {
     reglerLaPartie('magie-vdm-environnementale', true);
     expect(INC(NU(), 'incantation', { spell: SORT('feu'), env: ATTENUATION }), 'Atténuation : −2 DR d’Incantation muet').toBe(-2);
     expect(INC(NU(), 'dissipation', { env: ATTENUATION }), 'Atténuation : +2 DR de Dissipation muet').toBe(2);
@@ -249,7 +249,7 @@ describe('castTestDRModsInconditionnels et castTestDRModsSurReussite — gates p
 
 /**
  * TROIS VOIES × DEUX NIVEAUX D'ARMURE, sur le chemin RÉEL du noyau — la portée de l'armure
- * (LDB 46 l.150 · l.22-24) se mesure ici par la DIFFÉRENCE entre PA 0 et PA 2, sur chacune des trois voies. Une voie
+ * (LDB 46 l.153 · l.22-24) se mesure ici par la DIFFÉRENCE entre PA 0 et PA 2, sur chacune des trois voies. Une voie
  * qui n'appliquerait pas la source rendrait le même DR aux deux niveaux.
  */
 const PAS = [0, 2] as const;
@@ -305,7 +305,7 @@ describe('Focalisation — trois voies, même DR à dé égal (#948)', () => {
       const hero = focalisateur(pa);
       poser(hero);
       setDesFixes(true);
-      // Voie 1 — dé NATUREL : DR 4 du dé 01 sous 41, +1 du Talent, −1 par PA. LDB 12 l.92 ; LDB 10 l.19 ; LDB 46 l.150
+      // Voie 1 — dé NATUREL : DR 4 du dé 01 sous 41, +1 du Talent, −1 par PA. LDB 12 l.92 ; LDB 10 l.19 ; LDB 46 l.153
       const attendu = 4 + 1 - pa;
       const naturel = auDeNaturel(hero, DE);
       expect([naturel.roll, naturel.dr], 'dé naturel : DR hors de la source').toEqual([DE, attendu]);
@@ -329,13 +329,13 @@ describe('Focalisation — trois voies, même DR à dé égal (#948)', () => {
 
   it('l’armure fait bien BOUGER le DR de Focalisation (contrôle positif de la mesure)', () => {
     const drDe = (pa: number) => auDeNaturel(focalisateur(pa), DE).dr;
-    expect([drDe(0), drDe(2)], 'armure inerte en Focalisation (LDB 46 l.150)').toEqual([5, 3]);
+    expect([drDe(0), drDe(2)], 'armure inerte en Focalisation (LDB 46 l.153)').toEqual([5, 3]);
   });
 });
 
 /**
  * PORTÉE de l'armure sur les TROIS voies de l'incantation (#948, cf. `withCastTestDRMods`, `engine/magic.ts`) : à dé
- * égal, PA 0 et PA 2 rendent un DR d'Incantation qui DIFFÈRE de 2. LDB 46 l.150
+ * égal, PA 0 et PA 2 rendent un DR d'Incantation qui DIFFÈRE de 2. LDB 46 l.153
  */
 describe('portée de l’armure — trois voies × PA 0/2 (#948)', () => {
   const incDR = (pa: number) => {
@@ -360,7 +360,7 @@ describe('portée de l’armure — trois voies × PA 0/2 (#948)', () => {
     expect(a.resil, 'PA 0 — Résilience hors de la source').toBe(a.naturel);
     expect(b.saisi, 'PA 2 — dé saisi hors de la source').toBe(b.naturel);
     expect(b.resil, 'PA 2 — Résilience hors de la source').toBe(b.naturel);
-    expect(a.naturel - b.naturel, 'armure inerte à l’Incantation (LDB 46 l.150)').toBe(2);
+    expect(a.naturel - b.naturel, 'armure inerte à l’Incantation (LDB 46 l.153)').toBe(2);
   });
 });
 

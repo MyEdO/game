@@ -1,9 +1,9 @@
 /**
- * LES DOMINOS par le SOCLE DE SÉQUENCE — NADJ 16 l.105 : « pour jouer, chaque joueur effectue un Test
+ * LES DOMINOS par le SOCLE DE SÉQUENCE — NADJ 63 l.7 : « pour jouer, chaque joueur effectue un Test
  * opposé de Pari Accessible (+20). En cas d'égalité, les joueurs comparent le résultat de leur dé
  * d'unités pour ce Test. Celui qui a le nombre le plus bas gagne. »
  *
- * La clause du jeu remplace le départage général (NADJ 16 l.105 ; #1921 c.6233078802) : à DR égal, la valeur ne départage pas.
+ * La clause du jeu remplace le départage général (NADJ 63 l.7 ; #1921 c.6233078802) : à DR égal, la valeur ne départage pas.
  */
 import { nomDe } from '../engine/nom';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -68,7 +68,7 @@ function issue(tieBreak: DepartageDeSequence | undefined, mien: Camp, sien: Camp
   return get().tavernGames?.result?.resultat.winner;
 }
 
-describe('Les dominos — NADJ 16 l.105', () => {
+describe('Les dominos — NADJ 63 l.7', () => {
   beforeEach(() => {
     banc.setState({ battle: null, party: [], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
     seedBattleRng(3);
@@ -141,7 +141,7 @@ describe('Les dominos — NADJ 16 l.105', () => {
     expect(issue('units-lowest', { roll: 19, nue: 40, sl: 3 }, { roll: 30, nue: 40, sl: 2 })).toBe('joueur');
   });
 
-  it('SANS clause (régime rapide, NADJ 16 l.11), le départage général s’applique : la valeur la plus haute (LDB 12 l.160)', () => {
+  it('SANS clause (régime rapide, NADJ 54 l.11), le départage général s’applique : la valeur la plus haute (LDB 12 l.160)', () => {
     banc.recomposer(catalogueDuBanc({ [TAVERN_FAST_RULE]: true }));
     expect(findTavernGameById('dominos', get().catalogue)?.tieBreak, 'le régime rapide ne joue pas la clause').toBeUndefined();
     expect(issue(undefined, { roll: 22, nue: 30, sl: 2 }, { roll: 27, nue: 60, sl: 2 })).toBe('adversaire');

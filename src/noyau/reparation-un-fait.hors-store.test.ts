@@ -1,6 +1,6 @@
 /**
  * La réparation, un fait (#4574, #6952) : réparer un objet chez l'artisan dit la dépense par le fait `argent` du
- * porteur, puis l'objet remis en état par le fait `objet` `reparee`. LDB 62 l.135 ; LDB 63 l.64
+ * porteur, puis l'objet remis en état par le fait `objet` `reparee`. LDB 62 l.133 ; LDB 63 l.62
  */
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc } from './banc.testkit';
@@ -34,7 +34,7 @@ const catalogue = catalogueDeTest({
   'merchants.json': [{ id: 'artisan-de-fixture', type: 'merchants', label: 'Artisan de fixture', categorie: { categories: ['melee'] }, resaleRate: 0.5, bargainSkill: 45 }],
 });
 
-describe('marchand.reparer dit la dépense et l’objet remis en état par leurs faits (LDB 62 l.135)', () => {
+describe('marchand.reparer dit la dépense et l’objet remis en état par leurs faits (LDB 62 l.133)', () => {
   it('lame au prix de fixture de 1200 sous, 1 Dégât : argent −120 sous, puis objet réparé', () => {
     const banc = ouvrirLeBanc({ catalogue });
     const lame = { uid: 'l1', trappingId: 'lame-de-fixture', label: fixtureText('Lame de fixture'), kind: 'melee', damage: { plusBF: true, flat: 4 },

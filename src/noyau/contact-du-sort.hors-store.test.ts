@@ -1,8 +1,8 @@
 /**
  * Le contact d'un Sort en combat (`contactDuSort.ts`) : le Test que le lanceur fait pour toucher sa cible, après l'incantation
- * réussie et avant ses effets. Opposé contre l'adversaire (LDB 46 l.105 ; CRB 070 l.35), simple contre l'allié au cœur 4e,
- * acquis contre qui ne se défend pas (LDB 16 l.113) ; la Localisation d'un Projectile vient de son dé (VDM 02 l.99-101) ; une
- * arme qui prolonge le contact le fait à sa Compétence et à son allonge (VDM 02 l.103). Sorts et armes sont des fixtures.
+ * réussie et avant ses effets. Opposé contre l'adversaire (LDB 46 l.108 ; CRB 070 l.35), simple contre l'allié au cœur 4e,
+ * acquis contre qui ne se défend pas (LDB 16 l.113) ; la Localisation d'un Projectile vient de son dé (VDM 10 l.99-101) ; une
+ * arme qui prolonge le contact le fait à sa Compétence et à son allonge (VDM 10 l.103). Sorts et armes sont des fixtures.
  */
 import { describe, expect, it } from 'vitest';
 import { livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -274,7 +274,7 @@ describe('l’arme qui prolonge le contact', () => {
 });
 
 describe('le Vent qui reste sur la cible d’un contact manqué', () => {
-  it.each([['« visée »', CAT, ['e']], ['« affectée »', CAT_VDM, []]] as const)('la cible %s par le Domaine (LDB 46 l.123 ; VDM 02 l.126)', (_nom, cat, marquees) => {
+  it.each([['« visée »', CAT, ['e']], ['« affectée »', CAT_VDM, []]] as const)('la cible %s par le Domaine (LDB 46 l.126 ; VDM 10 l.126)', (_nom, cat, marquees) => {
     mise({ cat });
     lancer(DU_DOMAINE, 'e', { defense: 3 });
     jouer(97);

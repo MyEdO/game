@@ -2,7 +2,7 @@ import { auxDes } from '../engine/maladie.testkit';
 /**
  * LA FICHE VIVANTE D'UN PNJ DE SCÈNE (#2333) : ce que la partie écrit sur lui se garde (`fichesDesPnj`) et se relit
  * partout où la partie le lit (`ficheDuPnjDeScene`) — prière, combat, taverne, temps, save.
- * LDB 40 l.25 ; LDB 41 l.17 ; LDB 09 l.260 ; NADJ 16 l.34 ; #5056 La sœur, ses sorts, la Colère et les jeux de taverne sont
+ * LDB 40 l.25 ; LDB 41 l.17 ; LDB 09 l.260 ; NADJ 57 l.7 ; #5056 La sœur, ses sorts, la Colère et les jeux de taverne sont
  * ceux que ce fichier déclare (`pnjPriant.testkit.ts`).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -277,7 +277,7 @@ describe('le PNJ qui sort d’un combat garde sa fiche', () => {
     expect(s().fichesDesPnj.map((g) => g.fiche.id), 'la brute, debout, garde la sienne').toEqual(['brute']);
   });
 
-  it('en fuite quand la rencontre s’achève, elle quitte la scène et le registre (VDM 11 l.267)', () => {
+  it('en fuite quand la rencontre s’achève, elle quitte la scène et le registre (VDM 69 l.29)', () => {
     monte();
     combat('enc-adverse');
     frapper('brute', [{ op: 'effetDurable', effet: 'bete-en-fuite' }]);
@@ -300,7 +300,7 @@ describe('le PNJ qui sort d’un combat garde sa fiche', () => {
 describe('l’adversaire de taverne garde sa fiche', () => {
   beforeEach(() => { banc.recomposer(catalogueDuBanc({ 'jeux-de-taverne': true })); });
 
-  it('Lutte : l’Exténué de l’attrition touche la sœur et lui reste (NADJ 16 l.34)', () => {
+  it('Lutte : l’Exténué de l’attrition touche la sœur et lui reste (NADJ 57 l.7)', () => {
     const [a] = tousLesHerosDeScenario(idsDeTest) as Combatant[];
     banc.setState({ party: [a], battle: null, pendingCascade: null, journal: [] });
     s().lancerLaScene(sceneDeLaSoeur());
@@ -311,7 +311,7 @@ describe('l’adversaire de taverne garde sa fiche', () => {
     expect(hasCondition(soeur(), COND.extenue)).toBe(true);
   });
 
-  it('Beuverie : la sœur qui rate son Test de Résistance à l’alcool reste ivre hors de la partie (NADJ 16 l.90 ; LDB 09 l.485)', () => {
+  it('Beuverie : la sœur qui rate son Test de Résistance à l’alcool reste ivre hors de la partie (NADJ 61 l.9 ; LDB 09 l.483)', () => {
     const [a] = tousLesHerosDeScenario(idsDeTest) as Combatant[];
     banc.setState({ party: [a], battle: null, pendingCascade: null, journal: [] });
     s().lancerLaScene(sceneDeLaSoeur());
@@ -327,7 +327,7 @@ describe('l’adversaire de taverne garde sa fiche', () => {
 });
 
 describe('le registre et le temps', () => {
-  it('un État daté expire à l’avance de l’horloge ; la guérison du jour agit sur la fiche gardée (LDB 72 l.18 ; LDB 18 l.296)', () => {
+  it('un État daté expire à l’avance de l’horloge ; la guérison du jour agit sur la fiche gardée (LDB 72 l.18 ; LDB 18 l.294)', () => {
     monte();
     const fiche = soeur();
     applyOps(fiche, [{ op: 'condition', id: { id: 'a-terre' }, value: 1, durationHours: 1 }, { op: 'wounds', amount: 4, ignoreTB: true, ignoreAP: true }], { idNeuf: s().forgerUnId, now: s().gameTime } as never);
@@ -341,7 +341,7 @@ describe('le registre et le temps', () => {
     expect(soeur().wounds.current).toBeGreaterThan(avant);
   });
 
-  it('deux jours franchis décomptent la convalescence de la fiche gardée comme celle du héros (LDB 18 l.222)', () => {
+  it('deux jours franchis décomptent la convalescence de la fiche gardée comme celle du héros (LDB 18 l.220)', () => {
     monte();
     const dechirure = { uid: 'd', label: 'Déchirure de fixture', location: 'brasG', kind: 'dechirure', severity: 'mineur', recoveryDays: 5, recoveryTotal: 5 } as const;
     const fiche = { ...soeur(), traumas: [{ ...dechirure }], criticalWounds: 1 };

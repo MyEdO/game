@@ -1,6 +1,6 @@
 /**
  * LE FAMILIER QUE CRÉE UN RITUEL (#7465) : ses choix et leurs modificateurs du NI (`spells.json › ritual.familier`), dans
- * l'ordre où ils s'appliquent. VDM 02 l.497-533
+ * l'ordre où ils s'appliquent. VDM 12 l.139-175
  *
  * Structures du domaine (`structureDuDomaine`) : chacune n'a qu'un def.
  */
@@ -14,7 +14,7 @@ import { structureDuDomaine } from './interne/domaine';
 
 const TICKET = 7465;
 
-/** Le tarif d'un familier supplémentaire. VDM 02 l.513 */
+/** Le tarif d'un familier supplémentaire. VDM 12 l.155 */
 const supplementaireSchema = structureDuDomaine(nommerChamps(z.strictObject({
   ni: castingNumberModSchema,
   sacrifices: z.number().int().min(1),
@@ -23,7 +23,7 @@ const supplementaireSchema = structureDuDomaine(nommerChamps(z.strictObject({
   sacrifices: { label: 'Nombre de sacrifices' },
 }), { raison: 'le tarif d’un familier supplémentaire : seul le Rituel qui le crée le compose', ticket: TICKET });
 
-/** Une ligne des Traits de familier. VDM 02 l.520-533 */
+/** Une ligne des Traits de familier. VDM 12 l.162-175 */
 const traitOffertSchema = structureDuDomaine(nommerChamps(z.strictObject({
   trait: traitInstanceSchema,
   ni: castingNumberModSchema,
@@ -33,13 +33,13 @@ const traitOffertSchema = structureDuDomaine(nommerChamps(z.strictObject({
 }), { raison: 'un Trait de familier et son prix en NI : seul le Rituel qui le crée le compose', ticket: TICKET });
 
 export const familierDuRituelSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  /** VDM 13 l.203-210 */
+  /** VDM 82 l.23-30 */
   domaineDuChaos: ref('domain'),
-  /** VDM 02 l.513 */
+  /** VDM 12 l.155 */
   supplementaire: supplementaireSchema,
-  /** VDM 02 l.520-533 */
+  /** VDM 12 l.162-175 */
   traits: listeSansCle(z.array(traitOffertSchema)),
-  /** VDM 02 l.501 */
+  /** VDM 12 l.143 */
   idee: castingNumberModSchema,
 }), {
   domaineDuChaos: { label: 'Domaine d’un lanceur de Magie du Chaos', hint: 'Son Domaine de création, quand son seul Talent de lanceur est la Magie du Chaos' },

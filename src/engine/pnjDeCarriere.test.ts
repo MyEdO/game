@@ -1,5 +1,5 @@
 /**
- * PNJ de carrière (#773) : EDO 11 l.17-21, arbitrages R1-R4 du 2026-11-08. Un profil de 30 partout, porté à son
+ * PNJ de carrière (#773) : EDO 79 l.13-17, arbitrages R1-R4 du 2026-11-08. Un profil de 30 partout, porté à son
  * parcours sur les carrières réelles du Livre de base.
  */
 import { describe, it, expect } from 'vitest';
@@ -51,7 +51,7 @@ const porte = (p: ParcoursDeCarriere, id = 'pnj', sous = cat): Combatant => {
 const avances = (c: Combatant, id: string, spec?: string) => c.skills.find((s) => s.id === id && s.spec === spec)?.advances;
 const talentsDuNiveau = (carriere: string, niveau: number) => levelsForCareer(carriere, cat).find((l) => l.niveau === niveau)!.talents.flatMap((t) => ('id' in t ? [t.id] : []));
 
-describe('porterAuParcours — +5 par Niveau atteint à ce qui est disponible (EDO 11 l.19, R1)', () => {
+describe('porterAuParcours — +5 par Niveau atteint à ce qui est disponible (EDO 79 l.15, R1)', () => {
   const doktor = porte({ carrieres: { medecin: 3 } });
   it('une Caractéristique apparue au Niveau k reçoit 5 × (N − k + 1)', () => {
     expect(doktor.characteristics).toMatchObject({
@@ -82,7 +82,7 @@ describe('plusieurs carrières : la somme sur tous les Niveaux traversés (R2)',
   });
 });
 
-describe('au moins un Talent par Niveau atteint (EDO 11 l.19)', () => {
+describe('au moins un Talent par Niveau atteint (EDO 79 l.15)', () => {
   it('le Talent choisi compte pour son Niveau ; chaque autre Niveau en tire un des siens', () => {
     const c = porte({ carrieres: { medecin: 3 }, talentsDeCarriere: { medecin: [{ id: 'chirurgie' }] } });
     const ids = c.talents.map((t) => t.talentId);
@@ -142,7 +142,7 @@ describe('Compétences « Au choix » : désignées par l’auteur, sinon tirée
   });
 });
 
-describe('une Compétence incompatible avec une déjà tenue ne se pose pas (VDM 03 l.522)', () => {
+describe('une Compétence incompatible avec une déjà tenue ne se pose pas (VDM 19 l.59)', () => {
   const dons = (c: Combatant) => [avances(c, 'psychometrie'), avances(c, 'augure')];
   it('la première carrière du parcours garde la sienne', () => {
     expect(dons(porte({ carrieres: { devin: 1, astromancien: 1 } }))).toEqual([5, undefined]);
@@ -203,14 +203,14 @@ describe('dotations de la carrière actuelle et de ses Niveaux inférieurs, sans
     expect(plume.items!.map((i) => i.trappingId)).toEqual(['plume-d-oie']);
     expect(porte({ carrieres: { artiste: 1 } }).items!.map((i) => i.trappingId)).toEqual([expect.stringMatching(/^(pinceau|ciseau|plume-d-oie)$/)]);
   });
-  it('le Maître artilleur ne porte au sac aucune pièce d’artillerie, quelle qu’elle soit (AA 02 l.339 ; #4143)', () => {
+  it('le Maître artilleur ne porte au sac aucune pièce d’artillerie, quelle qu’elle soit (AA 10 l.230 ; #4143)', () => {
     const piece = emplacementsDeDotation(dotationsDuPnj('artilleur', 4, cat), cat).find((e) => e.sorte === 'branches' && e.ref.of.every((b) => 'type' in b && b.type === 'engin'))!;
     for (const j of valeursDeLEmplacement(piece, { size: 'moyenne' }, cat)) {
       const artilleur = porte({ carrieres: { artilleur: 4 }, dotationsDeCarriere: { [piece.adresse]: j } });
       expect(artilleur.items!.filter((i) => findSiegeEngineById(i.trappingId) !== undefined), `choix ${j}`).toEqual([]);
     }
   });
-  it('le Statut est celui du Niveau atteint de la carrière actuelle : le Doktor de l’exemple est Argent 5 (EDO 11 l.27)', () => {
+  it('le Statut est celui du Niveau atteint de la carrière actuelle : le Doktor de l’exemple est Argent 5 (EDO 79 l.23)', () => {
     expect(actorStatus(porte({ carrieres: { medecin: 3 } }), cat)).toEqual({ tier: 'argent', standing: 5 });
   });
 });
@@ -229,7 +229,7 @@ describe('armes au choix du PNJ : joker d’un Groupe d’armes, joker à Atout 
   });
 });
 
-describe('Atouts au choix d’une dotation de Haute Qualité : le Noble 4 (LDB 08 l.987, arbitrage #4053)', () => {
+describe('Atouts au choix d’une dotation de Haute Qualité : le Noble 4 (LDB 08 l.983, arbitrage #4053)', () => {
   const habits = () => emplacementsDeDotation(dotationsDuPnj('noble', 4, cat), cat).find((e) => e.sorte === 'atout' && 'id' in e.ref && e.ref.id === 'costume-de-cour' && e.ref.qualityChoice === 'haute')!;
   const habitsDeHauteQualite = (c: Combatant) => c.items!.filter((i) => i.trappingId === 'costume-de-cour' && craftAtoutCount(i, cat) === 2);
   const quantite = (c: Combatant) => habitsDeHauteQualite(c).reduce((n, i) => n + unitesDeLObjet(i), 0);
@@ -267,13 +267,13 @@ describe('refusDuParcours et parcoursRetouche', () => {
   });
 });
 
-describe('argentDuPnj — l’argent du PNJ qui n’en porte pas, dans sa Bourse (EDO 11 l.42-46)', () => {
+describe('argentDuPnj — l’argent du PNJ qui n’en porte pas, dans sa Bourse (EDO 79 l.38-42)', () => {
   const tire = (id: string) => {
     const c = porte({ carrieres: { medecin: 3 } }, id);
     argentDuPnj(c, sourceDeLaGraine, cat);
     return bourseInstanceOf(c);
   };
-  it('le Doktor (Argent 5) porte 5d10 pistoles d’argent, sans Test (EDO 11 l.46), à la graine de son id', () => {
+  it('le Doktor (Argent 5) porte 5d10 pistoles d’argent, sans Test (EDO 79 l.42), à la graine de son id', () => {
     const pistoles = ['langstrasse', 'a', 'b', 'c', 'd', 'e'].map((id) => toBrass(tire(id)!.money!) / 12);
     expect(pistoles.every((p) => Number.isInteger(p) && p >= 5 && p <= 50), pistoles.join(', ')).toBe(true);
     expect(tire('langstrasse')).toEqual(tire('langstrasse'));
@@ -286,7 +286,7 @@ describe('argentDuPnj — l’argent du PNJ qui n’en porte pas, dans sa Bourse
   });
 });
 
-describe('porterAuParcours — l’argent et les mentions imprimés aux Niveaux atteints (EDO 11 l.19, l.44)', () => {
+describe('porterAuParcours — l’argent et les mentions imprimés aux Niveaux atteints (EDO 79 l.15, l.40)', () => {
   it('le Marchand de Niveau 2 porte les 3d10 pistoles du Niveau 1 et les 20 couronnes du Niveau 2, sans revenu de Statut', () => {
     for (const id of ['a', 'b', 'c']) {
       const c = porte({ carrieres: { marchand: 2 } }, id);

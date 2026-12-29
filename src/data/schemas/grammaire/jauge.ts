@@ -8,7 +8,7 @@ import { enumNomme } from './valeurs/enums';
 import { sourceRefSchema } from './valeurs/source';
 
 /** Ce que la partie constate à un lieu chaque période d'une jauge de lieu (`noyau/humeurDesLieux.ts`), et d'un chef, d'un poste ou d'une compagnie (`noyau/viesDesChefs.ts`).
- *  EERC 103 l.13 ; EERC 108 l.5-39 ; AA 04 l.32 ; MyEdO/game#7711 */
+ *  EERC 103 l.13 ; EERC 108 l.5-39 ; AA 19 l.11 ; MyEdO/game#7711 */
 export const constatDeJaugeSchema = enumNomme({
   corvee: 'La milice est aux travaux',
   sansCorvee: 'La milice n’est pas aux travaux',
@@ -99,7 +99,7 @@ export const facteurDuneJaugeDeLieuSchema = nommerChamps(z.strictObject({
   return ({ jauge, facteur }, ctx) => refuserLeFacteurInconnu(jauge.id, facteur.id, cat(), ctx, ['facteur', 'id']);
 })), { jauge: { label: 'Jauge du lieu' }, facteur: { label: 'Facteur', texte: { regime: 'technique' } } });
 
-/** MDG 15 l.28, l.89, l.128 */
+/** MDG 78 l.28, MDG 79 l.11, l.50 */
 export const humeurLueSchema = structureDuDomaine(nommerChamps(z.strictObject({
   jauge: ref('jauge', undefined, 'navire'),
   modDePort: z.number(),

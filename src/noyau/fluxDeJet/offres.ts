@@ -74,7 +74,7 @@ export const fermetureDeLAnnulation = <P extends PendingBase, Slot extends Pendi
   if (toujours) return null;
   return !spec.multi && spec.jetImpose?.(p as unknown as Slot) ? 'jetImpose' : null;
 };
-/** La voie d'INVERSION du slot (LDB 23 l.209/218 ; LDB 10) : l'acteur, le dé courant, le Test visé et l'ÉVALUATION
+/** La voie d'INVERSION du slot (LDB 23 l.207/216 ; LDB 10) : l'acteur, le dé courant, le Test visé et l'ÉVALUATION
  *  de la rangée, ou ce qui la ferme. La MÊME pour le verbe, sa disponibilité, son aperçu et `fermetures`. Offerte selon
  *  l'`inversion` de la politique du cœur (LDB 12 l.42 ; CRB 024 l.50-54), ou par le jeton de l'acteur (`inverseSansAvantage`). */
 export const voieDInversion = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, s: JeuLu, get: Get<Jeu>, p: P, slot: Slot):

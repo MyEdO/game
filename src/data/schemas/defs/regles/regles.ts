@@ -67,7 +67,7 @@ export const famille = 'entite';
  *  `exempteDesLAllonge` en exempte l'attaque d'une arme de cette Allonge ou plus longue ; `skills`, `when` et `mendicite`
  *  bornent la rangée aux Tests de ces Compétences, sous cette Condition jugée sur le testeur, et aux seuls Tests de
  *  mendicité (`modificateursDeStatut`, `engine/skills.ts`). LDB 08 l.57-83 ; CRB 028 l.78-82 ; CRB 024 l.50-54, l.67-75 ;
- *  CRB 086 l.126 ; CRB 036 l.153-171, l.203, l.240-241 ; LDB 14 l.116 */
+ *  CRB 086 l.126 ; CRB 036 l.153-171, l.203, l.240-241 ; LDB 14 l.114 */
 const rangeeSchema = nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string().min(1),
@@ -127,7 +127,7 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   test: testFixeAVoiesSchema,
   /** LDB 09 l.91 */
   siReticente: z.literal(true).optional(),
-  /** LDB 09 l.170-176 ; EDO 11 l.89-95 */
+  /** LDB 09 l.170-176 ; EDO 80 l.11-17 */
   ...cibleEtendueSchema.partial().shape,
   structure: ref('structure').optional(),
 }).superRefine((t, ctx) => {
@@ -164,13 +164,13 @@ const doc = document(
     groupesDeSymptomes: listeCle(groupeDeSymptomesSchema, 'id', { espace: {} }).optional(),
     exclusDeCorruption: refs('creature', { min: 1 }).optional(),
     motifExclusionDeCorruption: maisonSchema.optional(),
-    /** LDB 14 l.183 ; CRB 036 l.243 */
+    /** LDB 14 l.181 ; CRB 036 l.243 */
     chargeAvecLaTailleDeLaMonture: z.boolean().optional(),
-    /** AA 09 l.46 */
+    /** AA 67 l.31 */
     montureNonDresseeSansTour: z.boolean().optional(),
     /** LDB 13 l.114 ; CRB 036 l.5 */
     cibleEngageeExigee: z.boolean().optional(),
-    /** LDB 62 l.335 ; CRB 086 l.296 */
+    /** LDB 62 l.333 ; CRB 086 l.296 */
     rechargeParTestEtendu: z.boolean().optional(),
     /** LDB 16 l.113 ; CRB 036 l.183 */
     resultatChoisi: z.boolean().optional(),
@@ -178,7 +178,7 @@ const doc = document(
     peurInfligee: peurInfligeeSchema.optional(),
     /** LDB 09 l.219 */
     ciblesDetournees: z.literal(true).optional(),
-    /** LDB 18 l.296 ; CRB 038 l.13 */
+    /** LDB 18 l.294 ; CRB 038 l.13 */
     momentDeLaRecuperation: enumNomme({ apresLeSommeil: 'Après une nuit de sommeil', finDuJour: 'À la fin de chaque jour' }).optional(),
     /** CRB 038 l.27 */
     soinDesAnimauxParSoinAuxAnimaux: z.boolean().optional(),
@@ -188,30 +188,30 @@ const doc = document(
     plaiesOuvertes: z.boolean().optional(),
     /** LDB 12 l.195 ; CRB 024 l.146 */
     augmentationExigee: enumNomme({ toujours: 'Toujours', competenceAvancee: 'Pour une Compétence avancée' }).optional(),
-    /** LDB 18 l.329-342 ; CRB 037 l.57-67 */
+    /** LDB 18 l.327-340 ; CRB 037 l.57-67 */
     penaliteDEchec: enumNomme({ caracteristiques: 'Pénalité aux Caractéristiques', desavantage: 'Désavantage' }).optional(),
     /** CRB 037 l.57-67 */
     chuteSansCritique: z.boolean().optional(),
     /** LDB 15 l.82 ; CRB 032 l.43 */
     reductionDeChute: quantiteDuTestSchema.optional(),
     degatsDeChute: degatsDeChuteSchema.optional(),
-    /** EDOC 07 l.328 */
+    /** EDOC 047 l.19 */
     chuteDuSautManque: z.number().int().positive().optional(),
     /** CRB 032 l.23, l.39 */
     sautAuMouvement: sautAuMouvementSchema.optional(),
-    /** AA 09 l.114, l.124-136 */
+    /** AA 69 l.9, l.19-31 */
     desarconnement: desarconnementSchema.optional(),
-    /** EDOC 07 l.180-182 */
+    /** EDOC 043 l.45-47 */
     traine: traineSchema.optional(),
     /** LDB 15 l.80 */
     lachePrise: refs('etat', { min: 1 }).optional(),
-    /** AA 09 l.40 */
+    /** AA 67 l.25 */
     tirEnSelle: tirEnSelleSchema.optional(),
-    /** AA 09 l.56-59 */
+    /** AA 67 l.41-44 */
     elanEnSelle: elanEnSelleSchema.optional(),
-    /** AA 09 l.86-88 */
+    /** AA 68 l.23-25 */
     renversement: renversementSchema.optional(),
-    /** AA 09 l.63 */
+    /** AA 67 l.48 */
     calmeDeLaMonture: quantiteDuTestSchema.optional(),
     /** LDB 09 l.265 ; CRB 039 l.201 */
     plancherDuSoin: z.number().int().min(0).optional(),
@@ -219,43 +219,43 @@ const doc = document(
     protegesDuSoin: quantiteDuTestSchema.optional(),
     /** CRB 039 l.201 */
     soinAuRepos: z.literal(true).optional(),
-    /** ADE II 04 l.94, l.98, l.371 ; ZI 13 l.877 */
+    /** ADE II 21 l.94, l.98, l.369 ; ZI 49 l.19 */
     creationDArtefact: creationDArtefactSchema.optional(),
     /** DPG 33 l.17, l.37, l.43 */
     runesNaines: runesNainesSchema.optional(),
-    /** LDB 23 l.76-95 ; CRB 048 l.100-127 */
+    /** LDB 23 l.74-93 ; CRB 048 l.100-127 */
     artisanat: baremeDArtisanatSchema.optional(),
     preparations: preparationsSchema.optional(),
-    /** ADE II 04 l.278 */
+    /** ADE II 21 l.276 */
     recuperationDeMunition: recuperationDeMunitionSchema.optional(),
     /** `null` : une variante qui n'en admet pas. LDB 08 l.46, l.59 */
     opinionsExtremes: opinionsExtremesSchema.nullable().optional(),
-    /** LDB 46 l.31 ; VDM 02 l.55 ; CRB 070 l.16 */
+    /** LDB 46 l.31 ; VDM 10 l.55 ; CRB 070 l.16 */
     puissanceTotale: enumNomme({ lance: 'Lance le Sort', lanceEtDizaines: 'Lance le Sort, dizaines du dé en Surincantation' }).optional(),
-    /** LDB 46 l.32 ; VDM 02 l.56 ; CRB 070 l.17 */
+    /** LDB 46 l.32 ; VDM 10 l.56 ; CRB 070 l.17 */
     forceIneluctableExigeLeNi: z.boolean().optional(),
     /** CRB 070 l.19, l.79 */
     magieMineureSimple: z.boolean().optional(),
-    /** LDB 46 l.113 ; CRB 070 l.45 */
+    /** LDB 46 l.116 ; CRB 070 l.45 */
     composant: composantSchema.optional(),
-    /** LDB 46 l.173 ; VDM 02 l.165 ; CRB 070 l.135 */
+    /** LDB 46 l.176 ; VDM 10 l.165 ; CRB 070 l.135 */
     malepierreEpuisable: z.boolean().optional(),
     /** CRB 070 l.139 */
     sansMalepierre: sansMalepierreSchema.optional(),
-    /** LDB 46 l.156 ; VDM 02 l.178 ; CRB 070 l.149 */
+    /** LDB 46 l.159 ; VDM 10 l.178 ; CRB 070 l.149 */
     drApresContreSort: enumNomme({ net: 'Le DR net du Test opposé', incantation: 'Le DR du Test d’Incantation' }).optional(),
-    /** LDB 47 l.21 ; VDM 12 l.644-645 ; CRB 070 l.121-123 */
+    /** LDB 47 l.21 ; VDM 76 l.22-23 ; CRB 070 l.121-123 */
     niDuGrimoire: z.array(castingNumberModSchema).optional(),
     /** CRB 070 l.123 */
     grimoireSurincante: z.boolean().optional(),
-    /** LDB 46 l.89 ; VDM 02 l.157 ; CRB 070 l.127-129 */
+    /** LDB 46 l.92 ; VDM 10 l.157 ; CRB 070 l.127-129 */
     influenceCorruptrice: influenceCorruptriceSchema.optional(),
     contrecoupDuChaos: contrecoupSchema.optional(),
-    /** VDM 02 l.205-215 ; CRB 070 l.81-91 */
+    /** VDM 10 l.205-215 ; CRB 070 l.81-91 */
     table: ref('tableDeSurincantation').optional(),
     /** CRB 070 l.75 */
     plafond: formuleSansTirageSchema.optional(),
-    /** LDB 46 l.130-136 ; VDM 02 l.131-145 ; CRB 070 l.57-63 */
+    /** LDB 46 l.133-139 ; VDM 10 l.131-145 ; CRB 070 l.57-63 */
     reserve: enumNomme({
       parSort: 'D’un Sort, lancé au NI 0 une fois aboutie',
       parVentAuNi: 'D’un Vent, retranchée du NI',
@@ -263,13 +263,13 @@ const doc = document(
     }).optional(),
     /** CRB 070 l.63, l.65 */
     perteDeFocalisation: perteDeFocalisationSchema.optional(),
-    /** LDB 46 l.144 ; CRB 070 l.65 */
+    /** LDB 46 l.147 ; CRB 070 l.65 */
     etatInterrompt: z.boolean().optional(),
-    /** VDM 02 l.186 ; CRB 070 l.155 */
+    /** VDM 10 l.186 ; CRB 070 l.155 */
     drDeSonPropreSort: z.number().int().nonnegative().optional(),
     /** LDB 10 l.19 ; CRB 021 l.5 */
     drParNiveau: z.number().int().positive().optional(),
-    /** LDB 09 l.562-564 ; CRB 030 l.25, l.27 */
+    /** LDB 09 l.560-562 ; CRB 030 l.25, l.27 */
     fourrage: z.record(methodeDeFourrageSchema, quantiteDuTestSchema).optional(),
     /** LSS 38 l.13-27 */
     passage: passageSchema.optional(),
@@ -279,7 +279,7 @@ const doc = document(
     tenebres: tenebresSchema.optional(),
     /** LDB 17 l.81-83 */
     acteReconnu: gainDActeReconnuSchema.optional(),
-    /** LDB 40 l.29, l.97 */
+    /** LDB 40 l.29, l.95 */
     actesDeFoi: actesDeFoiSchema.optional(),
     /** `target` : la victime ; `caster` : l'auteur. LDB 40 l.25-31 */
     condition: conditionSurLaVue('Condition de la règle').superRefine((v, ctx) => walkConditionLeaves(v, (c) => {
@@ -288,9 +288,9 @@ const doc = document(
     acteRuineux: echangeDActeRuineuxSchema.optional(),
     /** LDB 15 l.90-94 ; CRB 032 l.108-114 */
     obstaclesDePoursuite: ref('table', undefined, 'tiree').optional(),
-    /** AA 10 l.306-421 */
+    /** AA 83 l.3-48, AA 83 l.50-114 */
     courseComplexe: courseComplexeSchema.optional(),
-    /** LDB 15 l.119 */
+    /** LDB 15 l.117 */
     epreuvesDePoursuite: epreuvesDePoursuiteSchema.optional(),
     /** LDB 19 l.35, l.48, l.58 ; CRB 043 l.26, l.33, l.40 */
     gains: gainsDeCorruptionSchema.optional(),
@@ -306,9 +306,9 @@ const doc = document(
     cibleRetenue: z.literal(true).optional(),
     /** CRB 036 l.187 */
     defenseRenoncable: z.literal(true).optional(),
-    /** LDB 62 l.135 ; CRB 031 l.17 */
+    /** LDB 62 l.133 ; CRB 031 l.17 */
     reparation: reparationParUnHerosSchema.optional(),
-    /** LDB 46 l.105 */
+    /** LDB 46 l.108 */
     contactDeLAllie: z.boolean().optional(),
     /** CRB 070 l.35 */
     contactPar: refs('skill', { min: 1 }).optional(),

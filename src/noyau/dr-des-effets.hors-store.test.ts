@@ -336,7 +336,7 @@ describe('Test combiné : la seconde lecture reçoit de son porteur ce que reço
   });
 });
 
-describe.each(['4e', '5e'] as const)('au cœur %s, le lancement lit les modificateurs du Test ordinaire de sa Compétence, une fois (LDB 14 l.95)', (coeur) => {
+describe.each(['4e', '5e'] as const)('au cœur %s, le lancement lit les modificateurs du Test ordinaire de sa Compétence, une fois (LDB 14 l.93)', (coeur) => {
   const cat = CATALOGUES[coeur];
   const mage = (over: Partial<Combatant> = {}) => combattantDeTest({
     id: 'h', kind: 'heros', characteristics: { sociabilite: 40, intelligence: 40, 'force-mentale': 40 },
@@ -397,7 +397,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le `skillMod` que porte chaqu
     expect(ecarts(entreeDe(jeu, id, cat)!)).toEqual({ ...attendu, 'survie-en-exterieur': 0 });
   });
 
-  it('le bonus d’une arme maudite vaut aux coups portés avec elle, pas avec une autre (VDM 12 l.827)', () => {
+  it('le bonus d’une arme maudite vaut aux coups portés avec elle, pas avec une autre (VDM 78 l.54)', () => {
     const dague = { ...MELEE, uid: 'dague', subType: 'base', trappingId: 'dague-voleuse-de-chance' };
     const arme = (passive: unknown): Combatant => porteur(0, {
       weapons: [MELEE, dague],

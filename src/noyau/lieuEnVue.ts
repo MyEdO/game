@@ -179,7 +179,7 @@ function gestesDuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPla
 
 /** Ce que le groupe fait du recrutement au service `svc`, le tableau d'annonces de son lieu, sinon son auberge : répondre aux
  *  affiches qu'il lit (`affichesLues`), ou décliner celle qu'on lui propose, et se dire prêt à partir à gages, ou ne plus
- *  l'être (`peutSOffrir`). EDO 01 l.204-218 ; DSLF 102 l.9 ; MyEdO/game#5602 ; MyEdO/game#7781 */
+ *  l'être (`peutSOffrir`). EDO 09 l.127-141 ; DSLF 102 l.9 ; MyEdO/game#5602 ; MyEdO/game#7781 */
 function recrutementAuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPlaceService): GesteDuService[] {
   const groupe = compagnieParId(s, s.compagnieDuGroupe);
   const lieu = groupe?.position?.lieu;

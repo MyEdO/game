@@ -8,7 +8,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 
 /**
  * Trait Redoutable (Zoo Impérial) — au début de son tour, la créature complète ses Avantages jusqu'à
- * son *Indice* (`value` de l'instance), sauf si Empêtré/Inconscient/Surpris (ZI 14 l.1006). Câblé 100% en
+ * son *Indice* (`value` de l'instance), sauf si Empêtré/Inconscient/Surpris (ZI 53 l.35). Câblé 100% en
  * DONNÉE : trigger `onTurnStart` → Flow gardé (`compare` sur les États) → op `topUpAdvantage` dont
  * l'`amount: '$indice'` est baké à la valeur d'instance par `withArg`. Aucun code spécifique à Redoutable.
  */
@@ -42,14 +42,14 @@ describe('Trait Redoutable (ZI) — Avantage minimum = Indice au début du tour'
     expect(c.advantage).toBe(1);
   });
 
-  it('Empêtré → ne gagne PAS d’Avantage (garde, ZI 14 l.1006)', () => {
+  it('Empêtré → ne gagne PAS d’Avantage (garde, ZI 53 l.35)', () => {
     const c = mk({ traits: [{ id: 'redoutable', value: 2 }] as never, advantage: elanFixe(0)});
     poserLEtat(c, COND.empetre, 1, catalogueDuProcessus());
     fire(c);
     expect(c.advantage).toBe(0);
   });
 
-  it('Inconscient → ne gagne PAS d’Avantage (garde, ZI 14 l.1006)', () => {
+  it('Inconscient → ne gagne PAS d’Avantage (garde, ZI 53 l.35)', () => {
     const c = mk({ traits: [{ id: 'redoutable', value: 2 }] as never, advantage: elanFixe(0)});
     poserLEtat(c, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     fire(c);

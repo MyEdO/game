@@ -1,6 +1,6 @@
 /** L'artillerie naine au combat : le pointage du canon Tonnerre, le tir surchargé du canon à flammes, la table des
  *  Incidents de Tir ; la portée d'une pièce et l'Incident de Tir d'une bordée. DPG 24 l.9, l.19 ; DPG 27 l.11-18, l.38, l.42,
- *  l.54, l.133 ; LDB 62 l.198-206 ; MDG 12 l.412-426, l.466 ; MDG 14 l.39, l.128 */
+ *  l.54, l.133 ; LDB 62 l.196-204 ; MDG 57 l.45-59, MDG 58 l.29 ; MDG 72 l.34, MDG 73 l.73 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { findTrappingById } from '../data';
 import { resolveVolley } from '../engine/volley';
@@ -192,7 +192,7 @@ describe('table des Incidents de Tir du Dwarf Player’s Guide (DPG 27 l.11-18)'
     expect(lieux).toEqual(['tete', 'brasG', 'corps', 'jambeG', 'jambeD']);
   });
 
-  it('l’arme à Salve d’Aux Armes garde sa table des Incidents par Salve (AA 10 l.264) ; celle du livre, non', () => {
+  it('l’arme à Salve d’Aux Armes garde sa table des Incidents par Salve (AA 79 l.38) ; celle du livre, non', () => {
     const cat = avecLaTable();
     const demandes = (engin: string) => {
       const { vif, arme } = servir(engin, cat);
@@ -219,7 +219,7 @@ describe('table des Incidents de Tir du Dwarf Player’s Guide (DPG 27 l.11-18)'
   });
 });
 
-describe('tir indirect (DPG 27 l.38, l.54 ; AA 10 l.169, l.171)', () => {
+describe('tir indirect (DPG 27 l.38, l.54 ; AA 78 l.35, l.37)', () => {
   const TIR = refDeRegle('tir-indirect'), SOUTIEN = refDeRegle('soutien');
   /** Les lignes du tir de `engin` sur la cible, derrière un mur si `mur`, `guetteurs` alliés la voyant, à `augmentation` en Projectiles. */
   function tir(engin: string, { mur = false, guetteurs = 0, augmentation = 5 } = {}) {
@@ -250,12 +250,12 @@ describe('tir indirect (DPG 27 l.38, l.54 ; AA 10 l.169, l.171)', () => {
     expect(tir('catapulte-a-rancunes')).toEqual({ blocked: null, horsDeVue: undefined, soutien: undefined, observe: undefined });
   });
 
-  it('la pénalité du mortier est une Difficulté, sous le plafond des circonstances (DPG 27 l.54 ; LDB 14 l.95)', () => {
+  it('la pénalité du mortier est une Difficulté, sous le plafond des circonstances (DPG 27 l.54 ; LDB 14 l.93)', () => {
     const { vif, arme } = servir('mortier-nain');
     expect(attackEnv(banc.getState, vif('chef'), vif('cible'), arme()).env.find((l) => l.ref?.id === 'tir-observe')).toMatchObject({ value: -20, famille: 'circonstance' });
   });
 
-  it('un pilonnage dépense son tir et joue sa Maladresse, comme un tir direct (LDB 14 l.19 ; LDB 62 l.335)', () => {
+  it('un pilonnage dépense son tir et joue sa Maladresse, comme un tir direct (LDB 14 l.19 ; LDB 62 l.333)', () => {
     const pilonner = (de: number) => {
       const { vif, arme } = servir('mortier-nain', catalogueDuBanc({ 'incidents-de-tir-dpg': true }));
       banc.getState().armerLAttaque('poste');
@@ -304,7 +304,7 @@ function monter({ postes, cases, metres = 2, camp = 'heros' }: Monture): void {
   });
 }
 
-describe('portée d’une pièce : celle de la munition qu’elle porte (LDB 62 l.198-206 ; MDG 12 l.412-426)', () => {
+describe('portée d’une pièce : celle de la munition qu’elle porte (LDB 62 l.196-204 ; MDG 57 l.45-59)', () => {
   beforeEach(() => { banc = ouvrirLeBanc(); seedBattleRng(7); });
   const survolRefuse = (): unknown => currentTargetingMode(banc.getState).affordance?.(banc.getState, de('nef'), de('cible'));
   const refusDuGeste = () => { banc.setState({ refus: null }); g().ouvrirLaBordee('nef', 'cible'); const r = g().refus?.raison ?? null; banc.setState({ pendingCascade: null }); return r; };
@@ -348,7 +348,7 @@ describe('portée d’une pièce : celle de la munition qu’elle porte (LDB 62 
   });
 });
 
-describe('bordée ratée : chaque pièce lit son Incident sur son d100 (MDG 14 l.128)', () => {
+describe('bordée ratée : chaque pièce lit son Incident sur son d100 (MDG 73 l.73)', () => {
   beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'incidents-de-tir-dpg': true }) }); seedBattleRng(7); });
   const TABLE = 'incidentDeTir';
   /** Le tirage de la table posé sur `die`, les autres dés sur `autres`. */

@@ -41,7 +41,7 @@ export interface Batterie { kind: Combatant['kind']; facing: Dir8; mise: MiseEnB
 /** Un camp : les vivants de `heros` (couture d'ENTRÉE `entreeEnRencontre`, #2312 ; ni morts ni éjectés), sous `kind`,
  *  formés depuis `depart` face aux `cibles`, hors des cases `prises` (`formationDeCombat`), qu'ils prennent à leur tour, et
  *  derrière les `machines` de siège qu'ils mettent d'abord en batterie (`mettreEnBatterie`, MyEdO/game#7632).
- *  Leurs armes ACTIVES se re-dérivent de leurs objets : usée ou détruite au combat précédent, une arme le reste. LDB 62 l.135 */
+ *  Leurs armes ACTIVES se re-dérivent de leurs objets : usée ou détruite au combat précédent, une arme le reste. LDB 62 l.133 */
 export function formerLesHeros(s: JeuDuNoyau, heros: readonly Combatant[], kind: Combatant['kind'], depart: Pt, cibles: readonly Pt[], prises: Set<string>, sortie: Applique, machines: readonly MachineDeSiege[] = []): { heros: Combatant[]; batteries: Batterie[] } {
   const scene = garanti(s.scene, 'scene', 'scène du combat');
   const vivants = heros.filter((h) => !h.dead && !h.outOfRencontre);
@@ -64,7 +64,7 @@ export function formerLesHeros(s: JeuDuNoyau, heros: readonly Combatant[], kind:
 /** Les bêtes des héros `heros` entrés en bataille parmi `enBataille`, chacune projetée par `projeterLaBete` puis entrée
  *  comme un héros (`entreeEnRencontre`, #6143 ; writeback #618 dans `finalizeBattle`) : leurs montures (#621), chacune
  *  sous son cavalier, sauf celle d'un des `aPied`, qui sert une machine, puis leurs bêtes-compagnons (#4804), voisines de leur maître, à leur propre tour.
- *  LDB 14 l.179 ; LDB 75 l.11 ; LDB 13 l.14 */
+ *  LDB 14 l.177 ; LDB 75 l.11 ; LDB 13 l.14 */
 export function betesDesHeros(s: JeuDuNoyau, heros: readonly Combatant[], enBataille: Pick<BattleState, 'combatants' | 'zones'>, sortie: Applique, aPied: ReadonlySet<string> = new Set()): { montures: Combatant[]; compagnons: Combatant[] } {
   const { possessions, catalogue: cat } = s;
   const scene = garanti(s.scene, 'scene', 'scène du combat');

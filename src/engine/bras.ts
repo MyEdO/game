@@ -24,11 +24,11 @@ export function prosthesisCancels(c: Porteur, t: Trauma, aspect: 'movement' | 'a
   });
 }
 
-/** Ce que la séquelle `t` a fait perdre : son `atteinte`, celle de sa fiche à défaut. LDB 18 l.243-281 ; CRB 038 l.254-302 */
+/** Ce que la séquelle `t` a fait perdre : son `atteinte`, celle de sa fiche à défaut. LDB 18 l.241-279 ; CRB 038 l.254-302 */
 export const partiePerdue = (t: Trauma, cat: Catalogue): Trauma['atteinte'] =>
   t.atteinte ?? entreeDe('traumas', t.traumaId, cat)?.effetCrb?.atteinte;
 
-/** LDB 18 l.243, l.263 ; CRB 038 l.260+272+280. Une main immobilisée ou privée de quatre doigts existe
+/** LDB 18 l.241, l.261 ; CRB 038 l.260+272+280. Une main immobilisée ou privée de quatre doigts existe
  * encore. La prothèse compense l'usage sans effacer la perte ni les PX investis. */
 export function perteDeLaMainPrincipale(c: Porteur, cat: Catalogue): Trauma | undefined {
   return c.traumas?.find((t) => t.location === brasDeLaMain('main') && partiePerdue(t, cat) === 'main');

@@ -87,7 +87,7 @@ import { startAdvantagePools } from './advantagePool';
 /**
  * SURPRISE NAVALE (couche Mer) traduite en AVANTAGE DE POSITION — PAS de tour gratuit (une coque n'a ni Action ni
  * psychologie ; l'État Surpris LDB 16 ne s'y transpose pas → arbitrage sobre, maison). L'assaillant NON repéré a eu le
- * temps de se PLACER : chaque coque ambusher se rapproche à ~portée MOYENNE du canon (75 m, MDG 12 l.403) de sa
+ * temps de se PLACER : chaque coque ambusher se rapproche à ~portée MOYENNE du canon (75 m, MDG 57 l.37) de sa
  * cible et vire pour amener son bord le plus armé EN BATTERIE. Repérés (Perception réussie, `noSurprise`) → non appelée :
  * placement authoré (~150 m, aucun avantage). Mute pos + facing.
  */
@@ -99,7 +99,7 @@ function applyNavalSurprisePosition(get: Get, set: Set, surprisedSide: 'groupe' 
   const victims = battle.combatants.filter((c) => estNavire(c, cat) && campOf(c) === campSurpris && c.pos);
   if (!ambushers.length || !victims.length) return;
   const mpt = sceneMetresPerTile(scene);
-  const gap = Math.max(1, Math.round(75 / mpt)); // ~portée moyenne du canon (MDG 12 l.403)
+  const gap = Math.max(1, Math.round(75 / mpt)); // ~portée moyenne du canon (MDG 57 l.37)
   const facing = { ...get().facing };
   for (const amb of ambushers) {
     const victim = victims.reduce((a, b) => (distanceAuSol(scene, corpsDe(amb)!, corpsDe(b)!, cat) < distanceAuSol(scene, corpsDe(amb)!, corpsDe(a)!, cat) ? b : a));
@@ -126,7 +126,7 @@ function applyNavalSurprisePosition(get: Get, set: Set, surprisedSide: 'groupe' 
 
 /** L'Initiative de l'ouverture déterminée : l'ordre se pose (`combatOrder`), sans les objets inanimés hors coque, qui restent
  *  ciblables dans `battle.combatants` (`isInanimate`), ses égalités exactes se départagent (`ouvrirLeDepartage`), puis
- *  l'ouverture du combat se poursuit. LDB 13 l.31 ; CRB 033 l.29 ; MDG 14 ; LDB 62 l.331 */
+ *  l'ouverture du combat se poursuit. LDB 13 l.31 ; CRB 033 l.29 ; MDG 73 ; LDB 62 l.329 */
 export function reprendreLOuverture(get: Get, set: Set, ouverture: NonNullable<PendingCascade['ouvertureDuCombat']>): void {
   const { battle, scene, catalogue } = get();
   if (!battle || !scene) return;
@@ -141,7 +141,7 @@ export function reprendreLOuverture(get: Get, set: Set, ouverture: NonNullable<P
 
 /** L'ouverture d'un combat dont l'ordre est posé : effets « début de combat », météo, Vents, orage, Surprise, crochets du
  *  Round 1, puis la pause de début de Round une fois la séquence d'ouverture close (borne `roundBoundary`). LDB 13 l.21-23 ;
- *  LDB 17 l.25 ; LDB 46 l.179-189 ; EDOC 8 l.82 ; MDG 13 l.185 */
+ *  LDB 17 l.25 ; LDB 46 l.182-192 ; EDOC 052 l.35 ; MDG 63 l.26 */
 function poursuivreLOuverture(get: Get, set: Set, { surprise }: NonNullable<PendingCascade['ouvertureDuCombat']>): void {
   const battle = get().battle;
   if (!battle) return;
@@ -267,7 +267,7 @@ function enrolerLesCombattants(o: OuvertureDuCombat): Pick<BattleState, 'combata
   const { montures, compagnons } = betesDesHeros(get(), heros.filter((h) => !h.outOfRencontre), { combatants: enPlace, zones }, sortie, aLaPiece);
   enPlace.push(...montures, ...compagnons);
   enPlace.push(...attelageDuNavire(o, enPlace, rencontre));
-  // MSRC 14 l.159-161
+  // MSRC 43 l.68-70
   const { cordes, amarrages } = poserLesGrappins(enc.grappins, scene, enPlace, cat);
   const combatants = structuresDesZones([...enPlace, ...cordes], zones, scene, cat);
   if (isMerScene(scene)) embarquerLeGroupe(o, combatants, [...heros, ...compagnons]);
@@ -317,7 +317,7 @@ function distinguerLesNomsTires(roster: readonly MembreEnrole[], corps: readonly
 }
 
 /** Les membres de la rencontre, chacun sous l'id de son entité (`Combatant.id === SceneEntity.id`), que `finalizeBattle` réconcilie, et les
- *  invocations posées dans la scène, au camp que leur Sort leur donne. #2333 ; LDB 46 l.93 ; MSRC 07 l.48-58 ; MDG 13 l.569-580 */
+ *  invocations posées dans la scène, au camp que leur Sort leur donne. #2333 ; LDB 46 l.96 ; MSRC 29 l.7-17 ; MDG 68 l.7-18 */
 function enrolerLaRencontre(o: OuvertureDuCombat): Combatant[] {
   const { get, scene, cat, enc, sortie } = o;
   const parId = new Map(scene.entities.map((e) => [e.id, e]));
@@ -343,7 +343,7 @@ function enrolerLaRencontre(o: OuvertureDuCombat): Combatant[] {
 }
 
 /** La coque que la rencontre désigne comme le navire de campagne prend son état : ses avaries, ses améliorations, sa charge et ses
- *  pièces. #30 ; MDG 12 l.293-311 */
+ *  pièces. #30 ; MDG 56 l.97-115 */
 function donnerSaCoqueAuGroupe({ get, cat }: OuvertureDuCombat, roster: readonly MembreEnrole[], corps: readonly Combatant[]): void {
   const { vessel, travelPlan } = get();
   const [rang, autre] = roster.flatMap(({ m }, i) => (m.navireDeCampagne ? [i] : []));
@@ -363,7 +363,7 @@ function donnerSaCoqueAuGroupe({ get, cat }: OuvertureDuCombat, roster: readonly
   if (vessel.label) coque.label = vessel.label;
 }
 
-/** Chaque membre que la rencontre dit à cheval monte SUR sa monture, dont il partage la position. LDB 14 l.179 */
+/** Chaque membre que la rencontre dit à cheval monte SUR sa monture, dont il partage la position. LDB 14 l.177 */
 function mettreEnSelle(roster: readonly MembreEnrole[], corps: readonly Combatant[], cat: Catalogue): void {
   roster.forEach(({ m: { ridesEntityId } }, i) => {
     const monture = ridesEntityId && corps[roster.findIndex(({ ent }) => ent.id === ridesEntityId.id)];
@@ -384,7 +384,7 @@ const capALaPose = ({ scene, cat }: OuvertureDuCombat, corps: readonly Combatant
 };
 
 /** Les structures destructibles encore debout, en Combattants inertes (`kind: 'pnj'`, que `checkBattleOver` ne compte pas) : leur
- *  `structureEdge` retient l'arête que leur destruction abat. Une porte secrète masquée n'en est pas. AA 10 l.94-127 */
+ *  `structureEdge` retient l'arête que leur destruction abat. Une porte secrète masquée n'en est pas. AA 77 l.3-35 */
 function structuresDressees(scene: Scene, cat: Catalogue): Combatant[] {
   return (scene.walls ?? []).filter((w) => !!w.structure && !structureIsDown(scene, w) && !porteMasquee(scene, w)).flatMap((w) => {
     const data = entreeDe('structures', w.structure, cat);
@@ -412,13 +412,13 @@ function attelageDuNavire(o: OuvertureDuCombat, enPlace: readonly Combatant[], r
 }
 
 /** En mer, le groupe est à bord de sa coque, celle de campagne sinon la première de son camp : hors de l'ordre et du rendu, il joue les
- *  Tests d'équipage. MDG 14 l.39 */
+ *  Tests d'équipage. MDG 72 l.34 */
 function embarquerLeGroupe({ get, cat }: OuvertureDuCombat, combatants: readonly Combatant[], passagers: readonly Combatant[]): void {
   const coque = combatants.find((c) => estLeNavireDeCampagne(c, get().vessel)) ?? combatants.find((c) => estNavire(c, cat) && campOf(c) === 'groupe');
   if (coque) coque.crewIds = [...new Set([...(coque.crewIds ?? []), ...passagers.map((c) => c.id)])];
 }
 
-/** Arme chaque corps, sert les pièces et pose chacun à sa case, à son altitude et à sa station. MDG 12-13 ; #7491 */
+/** Arme chaque corps, sert les pièces et pose chacun à sa case, à son altitude et à sa station. MDG 54-70 ; #7491 */
 function installerLesCorps({ get, scene, cat, resolveTrapping, sortie }: OuvertureDuCombat, combatants: Combatant[], batteries: readonly Batterie[]): void {
   const { vessel, travelPlan } = get();
   for (const c of combatants) chargerLesArmesDuCombattant(resolveTrapping, c, cat);
@@ -442,7 +442,7 @@ function installerLesCorps({ get, scene, cat, resolveTrapping, sortie }: Ouvertu
   for (const c of combatants) sortie.push(...accorderLaStation(combatants, c, station));
 }
 
-/** La Surprise que la rencontre déclare a-t-elle lieu ? LDB 13 ; EDOC 08 l.157 */
+/** La Surprise que la rencontre déclare a-t-elle lieu ? LDB 13 ; EDOC 053 l.31 */
 function surpriseALOuverture({ get, enc, opts }: OuvertureDuCombat): boolean {
   const etape = get().travelPlan;
   const groupeProtege = enc.surprise === 'groupe' && (opts?.noSurprise === 'groupe' || (!!etape?.land && groupeAuxAguets(etape.stage)));
@@ -450,7 +450,7 @@ function surpriseALOuverture({ get, enc, opts }: OuvertureDuCombat): boolean {
 }
 
 /** La bataille à son ouverture : personne n'est actif (`turn: -1`) tant que `lancerLeRound` n'a pas posé le premier tour, et l'ordre
- *  attend la phase d'Initiative (`reprendreLOuverture`). LDB 17 l.25 ; AA 11 l.53-65 */
+ *  attend la phase d'Initiative (`reprendreLOuverture`). LDB 17 l.25 ; AA 84 l.51-63 */
 function batailleOuverte({ get, cat, enc, sortie }: OuvertureDuCombat, combatants: Combatant[], surprise: boolean): Omit<BattleState, 'zones'> {
   return {
     combatants, order: [], baseOrder: [], turn: -1, round: 1, action: null, selectedSpellId: null, reachable: new Map(),

@@ -1,4 +1,4 @@
-/** Un Sort actif, lu une fois : son refus et sa dissipation. LDB 46 l.119, l.160 ; LDB 40 l.17 */
+/** Un Sort actif, lu une fois : son refus et sa dissipation. LDB 46 l.122, l.163 ; LDB 40 l.17 */
 import { describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -82,7 +82,7 @@ function dissiper(banc: Banc, sortId: string): void {
   avanceEtapeCascade(banc.getState, () => 11);
 }
 
-describe('un Sort actif ne se relance pas (LDB 46 l.119)', () => {
+describe('un Sort actif ne se relance pas (LDB 46 l.122)', () => {
   it.each([['zone', MUR], ['vortex', TORNADE], ['effet porté', ARMURE], ['invocation', FANTOMES]])('%s : refusé à son lanceur, au joueur comme à son offre, ouvert à l’autre', (_, id) => {
     const banc = ouvrir();
     expect(refus(banc, id)).toBeNull();
@@ -121,14 +121,14 @@ describe('un Sort actif ne se relance pas (LDB 46 l.119)', () => {
     expect(refus(banc, MUR)).toBeNull();
   });
 
-  it('un Sort Instantané a pris fin, ce qu’il laisse ne le refuse pas (LDB 46 l.119)', () => {
+  it('un Sort Instantané a pris fin, ce qu’il laisse ne le refuse pas (LDB 46 l.122)', () => {
     const banc = ouvrir();
     lancer(banc, ECLAIR);
     expect(lu(banc, 'a').activeEffects).toHaveLength(1);
     expect(refus(banc, ECLAIR)).toBeNull();
   });
 
-  it('le Sort dont le texte permet plusieurs exemplaires se relance (VDM 04)', () => {
+  it('le Sort dont le texte permet plusieurs exemplaires se relance (VDM 22-27)', () => {
     const banc = ouvrir();
     lancer(banc, EDIFICE);
     expect(banc.getState().battle?.zones).toHaveLength(1);
@@ -147,7 +147,7 @@ describe('un Sort actif ne se relance pas (LDB 46 l.119)', () => {
   });
 });
 
-describe('un Sort durable se dissipe, quoi qu’il tienne (LDB 46 l.160)', () => {
+describe('un Sort durable se dissipe, quoi qu’il tienne (LDB 46 l.163)', () => {
   const offres = (banc: Banc) => ACTION_CANDIDATES['sorts-dissipables']({ active: lu(banc, 'b'), battle: banc.getState().battle!, state: banc.getState() } as never);
 
   it.each([[MUR, 'a'], [TORNADE, 'a']])('une zone : offerte sur son lanceur, puis plus une case (%s)', (id, support) => {

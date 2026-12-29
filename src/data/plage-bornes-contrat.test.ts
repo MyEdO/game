@@ -218,7 +218,7 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
     const PLAFOND_D_UNE_OP = /^spells\.json\[\]\..*\bops\[\]$/;
     // Un RANG maximal n'est PAS une fourchette : `talents.json › max` est le nombre de fois qu'un
     // Talent peut être pris (`null` = sans limite, `{bonusOf}` = un Bonus de Caractéristique), celui
-    // d'une option de Surincantation le nombre de fois que le lanceur la reprend, celui d'une op le plafond de la quantité que ses DR font croître, ou de la Caractéristique qu'elle relève. VDM 05 l.304
+    // d'une option de Surincantation le nombre de fois que le lanceur la reprend, celui d'une op le plafond de la quantité que ses DR font croître, ou de la Caractéristique qu'elle relève. VDM 33 l.74
     // Aucun d100 ne le traverse — il n'a pas de borne basse à porter.
     expect(
       [...new Set(M.borneHauteSeule.map((s) => `${s.doc}${s.chemin}`))].filter((c) => !RANGS_MAXIMAUX.includes(c) && !PLAFOND_D_UNE_OP.test(c)),
@@ -228,9 +228,9 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
 
   it('E — une borne `null` ne s’admet qu’à travers `plageOuverteSchema`, composé aux positions NOMMÉES, et la donnée n’en porte qu’à elles', () => {
     // Une bande ouverte est une borne que le livre n'imprime pas ; le lookup l'ouvre (`tableOuverte`,
-    // `src/engine/tables.ts`). LDB 07 l.49, l.70 ; MDG 15 l.382 ; MDG 12 l.131 ; AA 10 l.127 ;
-    // MDG 13 l.71, l.75, l.140, l.315, l.319, l.342, l.379, l.393 ; MDG 14 l.188, l.199 ;
-    // MDG 15 l.33, l.37, l.135, l.174 ; VDM 12 l.433 ; AA 07 l.105, l.131, l.157, l.183 ; LDB 40 l.86 ; EDOC 08 l.230.
+    // `src/engine/tables.ts`). LDB 07 l.49, l.70 ; MDG 81 l.76 ; MDG 55 l.24 ; AA 77 l.35 ;
+    // MDG 61 l.35, l.39, MDG 62 l.30, MDG 64 l.12, l.16, l.39, MDG 65 l.29, l.43 ; MDG 74 l.57, l.68 ;
+    // MDG 78 l.33, l.37, MDG 79 l.56, l.95 ; VDM 75 l.326 ; AA 46 l.38, l.63, l.88, l.113 ; LDB 40 l.86 ; EDOC 054 l.51.
     const bornesOuvertes = new Set<unknown>(Object.values(plageOuverteSchema.shape));
     const paires = NOEUDS_DE_DOCUMENT.flatMap(([site, n]) => {
       const bornes = typeDe(n) === 'object' ? enfantsDe(n).filter((e) => e.cle === 'min' || e.cle === 'max') : [];
@@ -276,7 +276,7 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
     }
   });
 
-  // MDG 14 l.188, l.199
+  // MDG 74 l.57, l.68
   it('E — le Moral d’équipage garde ses deux bouts ouverts', () => {
     const paliers = jauges.find((j) => j.id === crewMorale.jauge.id)?.paliers ?? [];
     expect([paliers.filter((p) => p.min === null).length, paliers.filter((p) => p.max === null).length]).toEqual([1, 1]);
@@ -367,7 +367,7 @@ describe('Couverture des tables de création', () => {
     ...versDisque(celestialHouses[0]), ...repere(id, min, max),
   });
 
-  it('les repères des demeures couvrent 1 à 10 dans tout ordre (ADE II 03 l.504-512)', () => {
+  it('les repères des demeures couvrent 1 à 10 dans tout ordre (ADE II 20 l.98-106)', () => {
     const premieres = demeure('premieres', 1, 5);
     const suivantes = demeure('suivantes', 6, 10);
     expect(validateDataset('astrology.json', [suivantes, premieres], catalogueDuProcessus())).toBeNull();
@@ -376,7 +376,7 @@ describe('Couverture des tables de création', () => {
     expect(validateDataset('astrology.json', [{ ...premieres, max: 5.5 }, { ...suivantes, min: 6.5 }], catalogueDuProcessus())).toMatch(/entier/i);
   });
 
-  it.each(['yeux', 'cheveux'] as const)('%s : les rangées de chaque race couvrent le dé de son tableau, en bornes entières (LDB 05 l.744-768)', (tableau) => {
+  it.each(['yeux', 'cheveux'] as const)('%s : les rangées de chaque race couvrent le dé de son tableau, en bornes entières (LDB 06 l.428-452)', (tableau) => {
     const cat = catalogueDuProcessus();
     const races = collectionDuCatalogue('races', cat);
     const avec = (entries: unknown[]) => validateDataset('races.json', races.map((r) => (r.id === 'gnome' ? { ...r, [tableau]: { ...r[tableau], entries } } : r)), cat);
@@ -436,7 +436,7 @@ describe('Couverture des tables de création', () => {
     expect(erreursDesSignes([simple, signe('doublon', 1, 3), rangee, varianteA, varianteB])).toMatch(/stars\.json/);
   });
 
-  it('la rangée porte ses champs imprimés, ses variantes ne les répètent pas. ADE II 03 l.42-63', () => {
+  it('la rangée porte ses champs imprimés, ses variantes ne les répètent pas. ADE II 18 l.15-36', () => {
     expect(erreursDesSignes([simple, rangee, { ...varianteA, desc: 'Un signe.' }, varianteB])).toMatch(/variante « variante-a » porte desc/);
     const { desc: _desc, ...sansDesc } = rangee;
     expect(erreursDesSignes([simple, sansDesc, varianteA, varianteB])).toMatch(/rangée « rangee » ne porte pas desc/);

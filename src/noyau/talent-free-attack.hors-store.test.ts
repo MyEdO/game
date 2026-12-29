@@ -58,7 +58,7 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     expect(h.freeAttacksThisRound?.['assaut-feroce']).toBe(1); // le talent a tiré son attaque supplémentaire, 1× ce Round
   });
 
-  // Mode « Avantage de groupe » (AA 11 l.11-13, l.30-38) : une invocation alliée naît projetée sur la
+  // Mode « Avantage de groupe » (AA 84 l.11-13, l.29-37) : une invocation alliée naît projetée sur la
   // réserve de son camp, et sa porte lit le solde que `campSpend` débite.
   it('Assaut féroce (mode groupe) : une invocation alliée paie sur la réserve du camp', () => {
     setRule('combat-aa-avantage-groupe', true);

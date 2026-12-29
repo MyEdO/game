@@ -1,4 +1,4 @@
-/** Les verrous d'une porte et d'un contenant : leur document, ce qui les ouvre, et l'état qu'ils gardent. LDB 09 l.166-176 ; EDO 11 l.89-95 ; CRB 027 l.144-170 ; DPG 34 l.301 */
+/** Les verrous d'une porte et d'un contenant : leur document, ce qui les ouvre, et l'état qu'ils gardent. LDB 09 l.166-176 ; EDO 80 l.11-17 ; CRB 027 l.144-170 ; DPG 34 l.301 */
 import { describe, expect, it } from 'vitest';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

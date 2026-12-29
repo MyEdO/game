@@ -274,7 +274,7 @@ describe('parseProject — validation du format projet', () => {
     expect(() => validateScene(scenes, undefined, undefined, CAT)).not.toThrow();
   });
 
-  it('MapPlace.port (Index des ports, MDG 15) survit au round-trip via parseProject', () => {
+  it('MapPlace.port (Index des ports, MDG 78-81) survit au round-trip via parseProject', () => {
     // Un Lieu-port complet : taille/richesse/production/surplus/demande/cosmopolite/signal — édité
     // par la section « Port » de WorldMapEditor, préservé tel quel par le round-trip du projet.
     const port = {
@@ -642,7 +642,7 @@ describe('distancesDepuis — distances depuis un lieu sur un ensemble de routes
   });
 });
 
-describe('produitsDuProfil — colonne Produits d’un profil commercial (MDG 15 l.320)', () => {
+describe('produitsDuProfil — colonne Produits d’un profil commercial (MDG 81 l.15)', () => {
   it('le marqueur « commerce » nomme la plaque tournante ; seules les marchandises se listent', () => {
     const { plaque, marchandises } = produitsDuProfil([PLAQUE, POISSON], CAT);
     expect(plaque).toBeTruthy();

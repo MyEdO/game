@@ -1,7 +1,7 @@
 /**
  * JOUR DU CALENDRIER (`jourDuCalendrierSchema`) — un seul nœud {mois, jour}, jugé au parse sous le catalogue : le mois
  * existe et le jour est l'un des siens. Aux deux portes : le Compendium (`enregistrerEntree`) et le fichier
- * (`validateDataset`). La météo doit aussi porter chaque saison de `saisonSchema`. EDO 12 l.32-47, l.66-180
+ * (`validateDataset`). La météo doit aussi porter chaque saison de `saisonSchema`. EDO 84 l.24-39, l.57-203
  */
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest, type LivreDeTest } from '../catalogue/catalogueDeTest.testkit';

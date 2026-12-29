@@ -1,6 +1,6 @@
 /**
  * L'ÉCLUSE d'un fleuve (`river-perils.json › perils[].ecluse`) : le Test qui y fait entrer un bateau, ce que coûte son
- * échec au bateau et à la porte, ce que les coupables en doivent. MSRC 06 l.69-85 ; MyEdO/game#7624
+ * échec au bateau et à la porte, ce que les coupables en doivent. MSRC 24 l.21-36 ; MyEdO/game#7624
  *
  * Structures du domaine (`structureDuDomaine`) : le péril fluvial seul les compose.
  */
@@ -31,14 +31,14 @@ const palierDEchecSchema = structureDuDomaine(nommerChamps(z.strictObject({
 }), DE_L_ECLUSE);
 
 export const ecluseSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  /** La Difficulté du Test d'Agilité de qui n'a pas augmenté la Navigation du bateau. MSRC 06 l.71 */
+  /** La Difficulté du Test d'Agilité de qui n'a pas augmenté la Navigation du bateau. MSRC 24 l.23 */
   difficulty: difficultySchema,
   /** Du DR le plus haut au plus bas. */
   paliers: listeSansCle(z.array(palierDEchecSchema).min(1)),
-  /** Une porte de l'écluse : son Bonus d'Endurance et ses Blessures. MSRC 06 l.73 */
+  /** Une porte de l'écluse : son Bonus d'Endurance et ses Blessures. MSRC 24 l.25 */
   bonusDEndurance: z.number().int(),
   blessuresDeLaPorte: tirageSchema,
-  /** Les travaux d'une porte abîmée : le Test du charpentier et sa valeur, ses heures, les Blessures qu'il rend, le prix d'un point, l'amende. MSRC 06 l.73 */
+  /** Les travaux d'une porte abîmée : le Test du charpentier et sa valeur, ses heures, les Blessures qu'il rend, le prix d'un point, l'amende. MSRC 24 l.25 */
   travaux: structureDuDomaine(nommerChamps(z.strictObject({ charpentier: z.number().int(), difficulty: difficultySchema, heures: tirageSchema, blessures: tirageSchema, brassParPoint: z.number(), amendeOr: tirageSchema }), {
     charpentier: { label: 'Métier du charpentier' }, difficulty: { label: 'Difficulté' }, heures: { label: 'Heures' }, blessures: { label: 'Blessures rendues' }, brassParPoint: { label: 'Prix du point (sous de cuivre)' }, amendeOr: { label: 'Amende (couronnes)' },
   }), DE_L_ECLUSE),

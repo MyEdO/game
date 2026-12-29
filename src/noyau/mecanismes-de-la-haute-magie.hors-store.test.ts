@@ -1,6 +1,6 @@
 /**
  * Les mécanismes que la Haute Magie apporte aux Sorts : option sous un Test, dissipation, aura qui se renforce, zone qui se
- * déplace, quantité tirée une fois, errance, relance gardée d'un Domaine. HEPG 40 ; HEPG 42 ; VDM 02 l.70-97 ; #7492
+ * déplace, quantité tirée une fois, errance, relance gardée d'un Domaine. HEPG 40 ; HEPG 42 ; VDM 10 l.70-97 ; #7492
  */
 import { describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
@@ -107,7 +107,7 @@ describe('Zone posée où le Sort est lancé, puis déplacée comme un vortex (H
   });
 });
 
-describe('Errance (HEPG 42 l.137 ; VDM 08 l.111)', () => {
+describe('Errance (HEPG 42 l.137 ; VDM 48 l.67)', () => {
   poserLesSorts(...SORTS);
   /** La cible erre à l'est au début de son Tour ; rend sa case. */
   function errance(cible: SurchargeDeCombattant, autre: SurchargeDeCombattant = { pos: { x: 1, y: 1 } }) {

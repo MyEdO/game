@@ -84,7 +84,7 @@ const drDesEffetsActifs = (c: Combatant, vise: (b: NonNullable<ActiveEffect['drB
 
 /** Les passifs des objets que possède `c`, une fois par fiche et par Spécialisation : un objet ne
  *  vaut que s'il lui sert (`sertAuPorteur`), et le bonus de Compétence d'un objet lié à un Domaine (`estLieAUnDomaine`) que
- *  pour ceux qu'il sert (`sertLeDomaine`), `domaine` compris. VDM 12 l.9-11 ; CRB 099 l.9-11 ; HEPG 41 l.31 */
+ *  pour ceux qu'il sert (`sertLeDomaine`), `domaine` compris. VDM 72 l.5-7 ; CRB 099 l.9-11 ; HEPG 41 l.31 */
 function passifsDesObjets(c: Combatant, domaine: string | undefined, cat: Catalogue): PassiveMod[] {
   const comptes = new Set<string>();
   return (c.items ?? []).flatMap((it) => {
@@ -99,15 +99,15 @@ function passifsDesObjets(c: Combatant, domaine: string | undefined, cat: Catalo
 }
 
 /** Ce qui borne un `skillDRBonus` : le Domaine du sort, les milieux et le contexte du Test, et l'issue qu'il exige.
- *  MDG 09 l.232, l.236 ; LDB 47 l.366 */
+ *  MDG 41 l.83, l.87 ; LDB 47 l.366 */
 interface ContexteDuBonusDeDR extends Pick<JetDeTest, 'contexte' | 'psych' | 'chaosMagic'> { domaine?: string; milieux?: () => readonly string[]; surReussite?: boolean }
 
 /** Les DR à la Compétence `skill` (Spécialisation comprise) que porte `c`, une ligne par passif ou effet, au nom de son
  *  octroyeur et liée à sa fiche : op `skillDRBonus` de ses Traits, passifs et passifs projetés (`drDesOps`), de ses objets
  *  (`passifsDesObjets`) ou d'un effet actif (`drDesEffetsActifs`). Le `contexte` du Test borne chaque bonus : son Domaine à
  *  celui du Sort, ses milieux à ceux où se fait le Test (`trouveDans`), son contexte à celui du Test (`contexteTenu`), et ce qu'il lit, les bonus d'un Test réussi
- *  (`surReussite`) ou de toute issue. Distincts de `skillMod` (valeur du Test). LDB 10 l.19 ; LDB 85 l.29 ; MDG 09 l.228 ;
- *  MDG 14 l.275 ; LDB 18 l.61, l.72 ; DSLF 125 l.16 ; CRB 046 l.17 */
+ *  (`surReussite`) ou de toute issue. Distincts de `skillMod` (valeur du Test). LDB 10 l.19 ; LDB 85 l.29 ; MDG 41 l.79 ;
+ *  MDG 76 l.41 ; LDB 18 l.61, l.72 ; DSLF 125 l.16 ; CRB 046 l.17 */
 export function skillDRBonusLines(c: Combatant, skill: RefDesignee, contexte: ContexteDuBonusDeDR = {}, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
   const { domaine, chaosMagic, milieux = () => [], surReussite = false } = contexte;
   const matches = (s: RefDesignee | undefined, d?: string, m?: readonly string[], r?: true, q?: ContexteDeTest, chaos?: true): boolean => s != null && refCouvre(s, skill)
@@ -120,7 +120,7 @@ export function skillDRBonusLines(c: Combatant, skill: RefDesignee, contexte: Co
   ];
 }
 
-/** Ops `offTerrainMod` des passifs du combattant (`opsDuPorteur`), effets actifs compris. MDG 16 l.17 ; MSRC 15 l.150 ;
+/** Ops `offTerrainMod` des passifs du combattant (`opsDuPorteur`), effets actifs compris. MDG 82 l.17 ; MSRC 52 l.9 ;
  *  LDB 42 l.33. PUR. */
 function offTerrainOps(c: Combatant, cat: Catalogue): Extract<GameOp, { op: 'offTerrainMod' }>[] {
   return opsDuPorteur(c, 'offTerrainMod', cat);
@@ -143,12 +143,12 @@ export function requiredTerrains(c: Combatant, cat: Catalogue = catalogueDuProce
 }
 
 /** `c` est-il dans son élément sous la surface : son terrain d'élection (`requiredTerrains`) est celui d'une voie de plongée,
- *  et il y est ? MDG 16 l.17-19 ; DPG 30 l.115 */
+ *  et il y est ? MDG 82 l.17-19 ; DPG 30 l.115 */
 export const estDansLEau = (c: Combatant, cat: Catalogue): boolean =>
   !c.offTerrain && requiredTerrains(c, cat).some((id) => collectionDuCatalogue('voiesDeDeplacement', cat).some((v) => v.terrain?.id === id));
 
 /** Mouvement IMPOSÉ hors de son terrain (op `offTerrainMod.mSet` — Créature marine : « son M tombe à 1 »,
- *  MDG 16 l.17 ; Aquatique : « ne peut pas se déplacer sur la terre ferme », MSRC 15 l.150 → 0), actif seulement
+ *  MDG 82 l.17 ; Aquatique : « ne peut pas se déplacer sur la terre ferme », MSRC 52 l.9 → 0), actif seulement
  *  quand le drapeau POSITIONNEL `c.offTerrain` est posé. Plusieurs sources → la plus contraignante (min).
  *  `null` = pas de contrainte. Lu par `effectiveMovement`. PUR. */
 export function offTerrainMoveCap(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number | null {
@@ -158,7 +158,7 @@ export function offTerrainMoveCap(c: Combatant, cat: Catalogue = catalogueDuProc
 }
 
 /** Les malus de DR à TOUS les Tests hors de son terrain (op `offTerrainMod.testDR` — Créature marine :
- *  « tous les Tests qu'elle effectue subissent –2 DR », MDG 16 l.17), gatés par `c.offTerrain`, une ligne par op, au nom du
+ *  « tous les Tests qu'elle effectue subissent –2 DR », MDG 82 l.17), gatés par `c.offTerrain`, une ligne par op, au nom du
  *  Trait ou de l'effet qui la porte. PUR. */
 export function offTerrainTestDRLines(c: Combatant, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
   if (!c.offTerrain) return [];
@@ -166,7 +166,7 @@ export function offTerrainTestDRLines(c: Combatant, cat: Catalogue = catalogueDu
 }
 
 /** Suffocation hors de son terrain (op `offTerrainMod.suffocates` — Créature marine : « doivent être
- *  immergées pour respirer correctement (…) sinon elles se mettent à suffoquer », MDG 16 l.19), gaté par
+ *  immergées pour respirer correctement (…) sinon elles se mettent à suffoquer », MDG 82 l.19), gaté par
  *  `c.offTerrain`. Consommé par `suffocationTick` (`engine/suffocation.ts`) — SOURCE UNIQUE avec le
  *  drapeau d'effet `suffocates` (sorts) ; aucun `hasTrait` de créature nommée. PUR. */
 export function offTerrainSuffocates(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
@@ -175,7 +175,7 @@ export function offTerrainSuffocates(c: Combatant, cat: Catalogue = catalogueDuP
 }
 
 /** Les lignes de DR aux Tests d'une CARACTÉRISTIQUE (op `charDRBonus` — chanson « Camarades
- *  d'équipage » : +1 DR aux Tests de Sociabilité, MDG 09 l.236) : Traits, passifs (`passifsADR`), auras et effets actifs, hors
+ *  d'équipage » : +1 DR aux Tests de Sociabilité, MDG 41 l.87) : Traits, passifs (`passifsADR`), auras et effets actifs, hors
  *  `testBrut` (`drDesTestsBruts`) ; `surReussite` lit les bonus d'un Test réussi, sinon ceux de toute issue. */
 export function charDRBonusOf(c: Combatant, char: CharKey | undefined, cat: Catalogue = catalogueDuProcessus(), surReussite = false): LigneDeDR[] {
   if (!char) return [];
@@ -195,7 +195,7 @@ export const assautFausse = (cible: Combatant, mode: Weapon['type'], effet: 'bou
  *  États en pourcentage : LDB 16 l.13, l.29, l.37, l.137 ; en DR : CRB 036 l.153, l.159, l.163 ; en Avantage :
  *  CRB 042 l.13, l.61, l.109. Traits et effets : LDB 85 l.253, l.257 ; LRCC 23 l.411. Circonstance : LDB 14 l.48 ; LSS 38 l.76.
  *  Psychologie, la seule source de l'affliction (`vs`) : CRB 041 l.25. Les ops bornées à des environnements
- *  (`environments`) sont celles que rend `opts.milieu`, et lui seul (ADE II 04 l.504). */
+ *  (`environments`) sont celles que rend `opts.milieu`, et lui seul (ADE II 21 l.502). */
 export function incomingAttackLines(
   cible: Combatant, mode: 'melee' | 'distance',
   opts: { attaquant?: Combatant; flankRear?: boolean; deja?: readonly LigneDeModificateur[]; sansCouvert?: boolean; milieu?: EnvironnementDeScene } = {},
@@ -265,7 +265,7 @@ export function incomingAttackLines(
 const adverseDuDehors = (attaquant: Combatant | undefined, cible: Combatant, src: CodexTarget | undefined): boolean =>
   !!attaquant && campOf(attaquant) !== campOf(cible) && !attaquant.passifsProjetes?.some((p) => memeSource(p.src, src));
 
-/** La Condition `cond` d'un modificateur de Test, l'autre partie `cibleDuSort` figée en l'id de `cible`. VDM 08 l.548 */
+/** La Condition `cond` d'un modificateur de Test, l'autre partie `cibleDuSort` figée en l'id de `cible`. VDM 51 l.312 */
 export function figerLaCible(cond: ConditionDuTest, cible: Combatant | undefined): ConditionDuTest {
   switch (cond.kind) {
     case 'all': case 'any': return { ...cond, of: cond.of.map((x) => figerLaCible(x, cible)) };
@@ -279,8 +279,8 @@ export function figerLaCible(cond: ConditionDuTest, cible: Combatant | undefined
 }
 
 /** Ce que l'op passive `incomingTestMod` de `cible`, projetée sur elle comprise (`passifsProjetes`), impose à un Test au `sujet` opposé à elle, sous l'environnement `milieu`
- *  de la Scène : sur la cible du jet et sur son DR, chaque unité sous ses pools (`sousLesPools`). ADE II 04 l.498, l.501, l.504 ;
- *  LDB 46 l.119 ; LDB 47 l.212 */
+ *  de la Scène : sur la cible du jet et sur son DR, chaque unité sous ses pools (`sousLesPools`). ADE II 21 l.496, l.499, l.502 ;
+ *  LDB 46 l.122 ; LDB 47 l.212 */
 export function incomingTestLines(
   cible: Combatant, sujet: SujetDuJet & Pick<EtatTestCtx, 'contexte' | 'psych'>, milieu: EnvironnementDeScene | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): { surLaCible: ModLine[]; surLeDR: LigneDeDR[] } {
@@ -294,7 +294,7 @@ export function incomingTestLines(
 const montantSubi = (m: PassiveMod): number => (m.op as Extract<GameOp, { op: 'incomingTestMod' }>).amount;
 
 /** La source des ops du contexte `ctx` est-elle un Sort (ni Bénédiction ni Miracle), le contrecoup d'un Sort, ou un objet
- *  magique ? La créature magique se lit sur le lanceur (`attackHasKeyword`). VDM 13 l.514, l.518, l.548-550 */
+ *  magique ? La créature magique se lit sur le lanceur (`attackHasKeyword`). VDM 83 l.155, l.159, l.189-191 */
 export function sourceMagique(ctx: Pick<OpsCtx, 'source' | 'sourceSpellId' | 'weapon'>, cat: Catalogue): boolean {
   if (estMagique(ctx.weapon, cat)) return true;
   const source: EffectSource | undefined = ctx.sourceSpellId ? { kind: 'sort', id: ctx.sourceSpellId } : ctx.source;
@@ -307,12 +307,12 @@ export function sourceMagique(ctx: Pick<OpsCtx, 'source' | 'sourceSpellId' | 'we
   }
 }
 
-/** Le Domaine de `source` : celui du Sort, ou le Domaine lui-même. VDM 13 l.510 */
+/** Le Domaine de `source` : celui du Sort, ou le Domaine lui-même. VDM 83 l.151 */
 export const domaineDeLaSource = (source: EffectSource | undefined, cat: Catalogue): string | undefined =>
   (source?.kind === 'sort' ? entreeDe('spells', source.id, cat)?.domain?.id : source?.kind === 'domaine' ? source.id : undefined);
 
 /** Ce que subit `cible` sous `ctx` lui vient-il de magie : d'une source magique (`sourceMagique`), ou d'un autre, lanceur ou
- *  assaillant, qui porte le Trait Magique (`attackHasKeyword`) ? VDM 13 l.514, l.518 */
+ *  assaillant, qui porte le Trait Magique (`attackHasKeyword`) ? VDM 83 l.155, l.159 */
 export const vientDeMagie = (cible: Combatant, ctx: Pick<OpsCtx, 'source' | 'sourceSpellId' | 'weapon' | 'caster'>, cat: Catalogue): boolean =>
   sourceMagique(ctx, cat) || (!!ctx.caster && ctx.caster.id !== cible.id && attackHasKeyword(ctx.caster, 'magic', cat));
 
@@ -335,9 +335,9 @@ export type PassiveKind =
   | 'sensoriel'    // organe perdu : rien
   | 'maladie'      // symptôme de maladie : Détermination SEULE (pas Insensible)
   | 'faim'         // pénalité de Faim : « Plus besoin de manger »
-  | 'magique'      // effet ACTIF (ActiveEffect) : inconditionnel ; pool selon sa SOURCE (`poolDeNonCumul` : Sorts LDB 46 l.119, même Prière LDB 40 l.19), sinon sommé ; expire seul
+  | 'magique'      // effet ACTIF (ActiveEffect) : inconditionnel ; pool selon sa SOURCE (`poolDeNonCumul` : Sorts LDB 46 l.122, même Prière LDB 40 l.19), sinon sommé ; expire seul
   | 'etat'         // pénalité/effet d'un État (LDB 16) : pool NON-CUMUL, le pire seul (LDB 16 l.13) ; Exténué ×stacks
-  | 'ivresse'      // pénalité d'Ivresse (LDB 09 l.475) : sommée (LDB 14 l.95) ; écartée par la suspension de sa source (`sourceSuspended`)
+  | 'ivresse'      // pénalité d'Ivresse (LDB 09 l.473) : sommée (LDB 14 l.93) ; écartée par la suspension de sa source (`sourceSuspended`)
   | 'intrinseque'; // trait/mutation/qualité : inconditionnel ET ADDITIF (Σ dans la base — corps/équipement permanent)
 
 /** Effet PASSIF porté par un élément (trauma/trait/mutation/qualité…) : une op + son profil d'annulation.

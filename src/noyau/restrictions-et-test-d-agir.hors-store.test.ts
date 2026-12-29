@@ -1,5 +1,5 @@
 /** Ce qu'un effet ôte à son porteur (op `restriction`, `suppressTalents: 'tous'`) et le Test qui garde son tour
- *  (op `testDAgir`), lus par `conditionGating` et l'ouverture du tour. LDB 48 l.35 ; LDB 51 l.33, l.49 ; LDB 71 l.35 ; VDM 04 l.495 ; VDM 08 l.328, l.344 ; LRCC 23 l.279 */
+ *  (op `testDAgir`), lus par `conditionGating` et l'ouverture du tour. LDB 48 l.35 ; LDB 51 l.33, l.49 ; LDB 71 l.35 ; VDM 27 l.246 ; VDM 51 l.92, l.108 ; LRCC 23 l.279 */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { findSpellById, type SpellData } from '../data';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';

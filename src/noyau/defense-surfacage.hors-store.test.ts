@@ -279,7 +279,7 @@ function playWindow(seed: number, pa: Partial<Omit<AttaqueDue, 'result' | 'defen
 }
 
 describe('#989 R1 — le contexte d’opposition TRAVERSE la fenêtre (pas de Dégâts à deux vitesses)', () => {
-  it('A — « Retenir ses coups » (AA 07 l.59-61) survit à l’interposition : le Critique est supprimé', () => {
+  it('A — « Retenir ses coups » (AA 45 l.37-39) survit à l’interposition : le Critique est supprimé', () => {
     // Graine DÉTERMINISTE : une attaque qui touche en Critique à travers la fenêtre, SANS withhold.
     let seed = 0;
     for (let sd = 1; sd <= 400 && !seed; sd++) { const r = playWindow(sd, {}); if (r.hit && r.critical) seed = sd; }

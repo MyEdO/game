@@ -120,18 +120,18 @@ export function coeurDeLaPartie(cat: Catalogue | null): Coeur {
 /** La règle optionnelle `regle` est-elle offerte sous le cœur `coeur` : sans cœur, elle l'est sous tous. #6161 */
 export const regleOffertePour = (regle: OptionalRule, coeur: Coeur): boolean => regle.coeur === undefined || regle.coeur === coeur;
 
-/** AA 06 l.556 ; CRB 116 l.7 ; #6164 */
+/** AA 41 l.5 ; CRB 116 l.7 ; #6164 */
 export function blessuresAuxArmesOffertes(cat: Catalogue): boolean {
   const option = entreeDe('reglesOptionnelles', 'combat-aa-blessures', cat);
   return !!option && regleOffertePour(option, coeurDeLaPartie(cat)) && !!entreeDe('books', 'aux-armes', cat);
 }
 
-/** La clé historique ldb désigne les tables du cœur de partie. AA 06 l.556 ; CRB 116 l.7 ; #6164 */
+/** La clé historique ldb désigne les tables du cœur de partie. AA 41 l.5 ; CRB 116 l.7 ; #6164 */
 export function varianteDesBlessures(cat: Catalogue): 'aa' | 'ldb' {
   return cat.composition.regles['combat-aa-blessures'] === 'aa' && blessuresAuxArmesOffertes(cat) ? 'aa' : 'ldb';
 }
 
-// La garde lit le régime effectif, même sans règle dans le livre de la partie. AA 06 l.556 ; CRB 116 l.7
+// La garde lit le régime effectif, même sans règle dans le livre de la partie. AA 41 l.5 ; CRB 116 l.7
 function blessuresEnVigueur(cat: Catalogue): 'coeur' | 'aa' {
   return varianteDesBlessures(cat) === 'aa' ? 'aa' : 'coeur';
 }
@@ -172,7 +172,7 @@ export function regleActive(id: RegleOptionnelleId, cat: Catalogue): RuleValue |
 }
 
 /** Entrée OUVERTE sous `cat` (carrière, espèce, objet, Activité, température, jauge, option de création, palier de Saturation, phénomène arcanique) : sans `gatedByRule`, ou sa règle optionnelle active.
- *  ADE I 07 l.9 ; NADJ 14 l.5 ; ADE II 02 l.110 ; EDOC 08 l.90 ; VDM 14 l.26 ; #4208 ; #7422 */
+ *  ADE I 40 l.9 ; NADJ 48 l.5 ; ADE II 08 l.9 ; EDOC 052 l.43 ; VDM 85 l.16 ; #4208 ; #7422 */
 export const ouvertParSaRegle = (
   entree: Pick<EntreeDuDataset<'careers'> | EntreeDuDataset<'species'> | EntreeDuDataset<'trappings'> | EntreeDuDataset<'activities'> | EntreeDuDataset<'weatherTemperatures'> | EntreeDuDataset<'jauges'> | EntreeDuDataset<'optionsDeCreation'>, 'gatedByRule'>,
   cat: Catalogue,

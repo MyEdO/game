@@ -83,7 +83,7 @@ describe('Identité unifiée SceneEntity ↔ Combatant (fix embuscade)', () => {
   });
 });
 
-describe('checkBattleOver — un camp sans personne en action est vaincu, quel qu’objet inanimé lui reste (LDB 13 l.19 ; MDG 13 l.119 ; MDG 14 l.128)', () => {
+describe('checkBattleOver — un camp sans personne en action est vaincu, quel qu’objet inanimé lui reste (LDB 13 l.19 ; MDG 62 l.9 ; MDG 73 l.73)', () => {
   const chariot = vehiculeDuLivreDeTest('chariot-du-livre-de-test');
   const chariotTerrestre = { ...chariot, voies: [{ voie: { id: 'terrestre' as const } }] };
   const vehicules = { 'vehicles.json': [navireAPorteDuLivreDeTest(), chariotTerrestre] };
@@ -138,7 +138,7 @@ describe('checkBattleOver — un camp sans personne en action est vaincu, quel q
     expect(banc.getState().battle!.over).toBeNull();
   });
 
-  it('une monture de scène hostile debout, les autres ennemis à terre : la bataille reste ouverte (LDB 14 l.184 ; CRB 036 l.243)', () => {
+  it('une monture de scène hostile debout, les autres ennemis à terre : la bataille reste ouverte (LDB 14 l.182 ; CRB 036 l.243)', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     banc.setState({ party: [hero], battle: null });
     banc.getState().lancerLaScene(testScene());
@@ -170,7 +170,7 @@ describe('checkBattleOver — un camp sans personne en action est vaincu, quel q
     expect(banc.getState().battle!.over).toBe('victoire');
   });
 
-  it('l’équipage d’une coque fuit en déroute : la coque est prise dans la même passe → victoire (MDG 13 l.419 ; MSRC 14 l.163-165)', () => {
+  it('l’équipage d’une coque fuit en déroute : la coque est prise dans la même passe → victoire (MDG 65 l.68 ; MSRC 43 l.72-74)', () => {
     banc = ouvrirLeBanc({ catalogue: catalogueAvec(vehicules, catalogueDuBanc({ 'deroute-seuil-fuite': 50 }).composition) });
     startFixtureCombat();
     const coque = poser(porteurs[0][1], 'coque-en-deroute', 'ennemi');
@@ -184,7 +184,7 @@ describe('checkBattleOver — un camp sans personne en action est vaincu, quel q
     expect(banc.getState().battle!.over).toBe('victoire');
   });
 
-  describe('woundsThreshold sur une coque à équipage (MDG 15 l.137)', () => {
+  describe('woundsThreshold sur une coque à équipage (MDG 79 l.58)', () => {
     const coqueEquipee = (): Combatant => {
       startFixtureCombat();
       const coque = poser(porteurs[0][1], 'coque-cible', 'ennemi');

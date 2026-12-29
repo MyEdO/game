@@ -1,7 +1,7 @@
 /**
  * LE TIREUR TIRE SA MUNITION (#5252) : un tireur du camp des héros, allié à fiche compris, et un héros quel que soit son
  * camp tirent la munition chargée dans leur arme (`tireSesMunitions`) ; une créature adverse apparue de sa fiche tire son
- * arme nue. LDB 62 l.121, l.231 ; #126
+ * arme nue. LDB 62 l.119, l.229 ; #126
  */
 import { describe, it, expect } from 'vitest';
 import { firedWeapon } from './combat/arme';

@@ -285,7 +285,7 @@ export function rejoindreUnLieu(get: Get, set: Set, faction: Id<'faction'> | und
 }
 
 /** Les soldats de `hommes`, de la faction `faction`, sont sans maître au lieu `lieu` : notés au tour (`TourDeCampagne.disperses`), ils se feront brigands à sa clôture si les siens
- *  désertent (`ReglageDuTour.deserteurs`), sans faction, ils le font aussi ; sinon, et la milice et le Guet, ils quittent le jeu. AA 02 l.103 ; MyEdO/game#7713 */
+ *  désertent (`ReglageDuTour.deserteurs`), sans faction, ils le font aussi ; sinon, et la milice et le Guet, ils quittent le jeu. AA 09 l.11 ; MyEdO/game#7713 */
 function disperser(get: Get, set: Set, faction: Id<'faction'> | undefined, lieu: IdDeLieu, hommes: EffectifDuLieu): void {
   const { tourDeCampagne: tour, reglageDuTour } = get();
   const soldats = auxPostes(hommes, ['garnison']);
@@ -300,7 +300,7 @@ export interface GarnisonChassee { readonly hommes: number; readonly refuge: IdD
  *  une autre faction, la milice et le Guet y restent, au service de qui le tient, et la garnison rejoint un lieu de sa faction
  *  (`rejoindreUnLieu`), son chef avec elle, redevenu un homme. `captifs` : les vainqueurs font des prisonniers ; la garnison d'un lieu clos (`MapPlace.assaut`), ou sans refuge, se rend
  *  avec son chef, et d'un lieu ouvert, ceux qui sont à terre (`LotDePrisonniers`). Le poste d'un chef mort est vacant (`viderLePoste`), ses morts sont à remplacer
- *  (`compterLesMorts`), et les complices qu'on y avait partent avec elle. Rend la garnison chassée, s'il y en a une. ADE II 08 l.124 ; MyEdO/game#7707 */
+ *  (`compterLesMorts`), et les complices qu'on y avait partent avec elle. Rend la garnison chassée, s'il y en a une. ADE II 29 l.15 ; MyEdO/game#7707 */
 export function rendreLaGarde(get: Get, set: Set, id: IdDeCompagnie, captifs: boolean): GarnisonChassee | undefined {
   const garde = garanti(compagnieParId(get(), id), id, 'garde du lieu');
   const { lieu } = garanti(garde.position, id, 'lieu de la garde');
@@ -438,7 +438,7 @@ export interface Affectation {
 
 /** Ce qui refuse à la compagnie `c` l'affectation `a` où un bout est un rôle de l'équipage : le navire n'est pas avec elle ; un rôle
  *  dont ce n'est pas le métier (`CrewRoleData.profil`), ou, à l'embauche, sans solde ; un départ de lieu que le bord ne peut loger
- *  (`postesRecrutables`) ; `null` : le bord les prend et les rend. PUR. MDG 12 l.21 ; MDG 14 l.293-302 */
+ *  (`postesRecrutables`) ; `null` : le bord les prend et les rend. PUR. MDG 54 l.21 ; MDG 77 l.11-20 */
 function refusDuBord(s: Jeu & CatalogueDeLaPartie, c: Compagnie, a: Affectation): RaisonDuRefus | null {
   const roles = [a.de, a.vers].flatMap(({ role }) => (role === undefined ? [] : [garanti(entreeDe('crewRoles', role, s.catalogue), role, 'rôle d’équipage')]));
   if (!roles.length) return null;
@@ -475,7 +475,7 @@ function auPoste(s: Jeu & CatalogueDeLaPartie, c: Compagnie, profil: HommeDuLieu
  *  ville où elle se tient, ou dont elle n'est ni le tenant, elle ou l'un des siens, ni le chef du poste (`commandeLePoste`) ; la milice menée hors de son lieu, ou
  *  hors de ses saisons (`effectifEnArmes`) ; un Guet que le lieu n'a pas, ou d'une autre faction ; un poste dont le chef la tient pour rivale (`estRival`) ; un poste qui refuse de servir (`postesRefuses`), sauf à
  *  quitter un travail ; un rôle que le bord refuse (`refusDuBord`), un travail impossible (`refusDuTravail`) ; plus d'hommes que le poste
- *  n'en a ; `null` : elle les affecte. PUR. MSRC 13 l.276-278 ; Middenheim 01 l.752 */
+ *  n'en a ; `null` : elle les affecte. PUR. MSRC 40 l.269-271 ; Middenheim 07 l.309 */
 export function refusDAffecter(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, a: Affectation): RaisonDuRefus | null {
   if (s.battle) return { motif: 'tourApresLeCombat' };
   if (s.tourDeCampagne?.rencontres.length) return { motif: 'tourRevele' };
@@ -609,7 +609,7 @@ export function perdreDesHommes(get: Get, set: Set, ids: readonly IdDeCompagnie[
 
 /** Les hommes venus d'un lieu dans les compagnies `ids`, en nombre ou en fiche, qui sortent d'un combat contre `adverses` hommes : une part `aguerrissement-pct` de chaque
  *  troupe, arrondie au-dessus, monte d'un niveau (`montees`), au plus un homme par adversaire ; rend, par compagnie où il en monte, combien. Valeur maison.
- *  ADE II 08 l.41-42 ; MyEdO/game#7709 */
+ *  ADE II 27 l.27-28 ; MyEdO/game#7709 */
 export function aguerrirLesSurvivants(get: Get, set: Set, ids: readonly IdDeCompagnie[], adverses: number): { compagnie: IdDeCompagnie; hommes: number }[] {
   const cat = catalogueDu(get());
   const part = regle('aguerrissement-pct', cat);

@@ -94,7 +94,7 @@ describe('trappings — `enc` typé HONNÊTEMENT (number ou cas spéciaux non-en
 describe('trappings — vocabulaire d’Allonge FERMÉ au CHARGEMENT (fail-fast)', () => {
   // Gabarit = une entrée RÉELLE du catalogue (la Hallebarde) : seule l'Allonge varie.
   const entry = (reach: unknown) => [{ ...rows.find((t) => t.id === 'hallebarde')!, reach }];
-  it('un libellé de l’axe (LDB 62 l.158-164) ou « Variable » (l.31) passe', () => {
+  it('un libellé de l’axe (LDB 62 l.156-162) ou « Variable » (l.31) passe', () => {
     for (const r of [...Object.values(REACH_LABELS), REACH_VARIABLE, null]) {
       expect(validateDataset('trappings.json', entry(r), catalogueDuProcessus())).toBeNull();
     }
@@ -151,14 +151,14 @@ describe('trappings — Disponibilité : les 4 classes, la marque « ND », ou r
       [
         // Tiret en colonne Disponibilité (LDB 62 l.28) : le livre n'imprime AUCUNE valeur.
         'mains-nues',
-        // Hors table d'équipement : malepierre (LDB 45 l.113-119, ch.46 l.164-173 — le livre ne lui
-        // donne ni prix ni Disponibilité nulle part), sel sacré (MDG 10 l.112-122, prose seule),
-        // carte marine (MDG 15 l.289 — produite par une Activité, sa valeur est PAR INSTANCE).
+        // Hors table d'équipement : malepierre (LDB 45 l.113-119, ch.46 l.167-176 — le livre ne lui
+        // donne ni prix ni Disponibilité nulle part), sel sacré (MDG 48 l.109-119, prose seule),
+        // carte marine (MDG 80 l.27 — produite par une Activité, sa valeur est PAR INSTANCE).
         'malepierre-brute', 'malepierre-raffinee', 'sel-sacre', 'carte-marine',
-        // Artefacts magiques (VDM 12) : le chapitre ne tabule ni Prix ni Disponibilité pour eux — ni
+        // Artefacts magiques (VDM 71) : le chapitre ne tabule ni Prix ni Disponibilité pour eux — ni
         // pour les potions (il chiffre le COÛT DES INGRÉDIENTS d'une cuvée, pas un prix de vente), ni
         // pour les grimoires nommés, les pierres de pouvoir et les objets maudits. Seules les robes de
-        // sorcier (VDM 12 folio 151) ont une ligne Coût/Enc/Disponibilité, et la portent.
+        // sorcier (VDM 71 folio 151) ont une ligne Coût/Enc/Disponibilité, et la portent.
         'baton-enchante', 'parchemin-de-sort',
         'l-ami-debauche', 'concentre-de-pouvoir', 'lotion-capillaire', 'musc-de-sanglier', 'nectar-de-beaute',
         'nectar-de-veracite', 'nectar-de-vitalite', 'panacea-universalis', 'potion-d-invisibilite',
@@ -171,7 +171,7 @@ describe('trappings — Disponibilité : les 4 classes, la marque « ND », ou r
         'dague-voleuse-de-chance', 'dechireur-de-sociabilite', 'epee-de-retenue',
         'fibule-d-attraction-non-souhaitee', 'fleau-d-attention-non-sollicitee', 'hache-de-fureur-incessante',
         'pistolet-de-solitude-involontaire', 'poings-d-ignominie',
-        // Anneau d'Opsianon (EDO 11 l.247-263) : objet d'intrigue décrit en prose, hors de toute table
+        // Anneau d'Opsianon (EDO 82 l.77-93) : objet d'intrigue décrit en prose, hors de toute table
         // d'équipement — l'Appendice ne lui imprime ni Prix ni Disponibilité.
         'anneau-d-opsianon',
       ].filter((id) => !sansValeur.includes(id)),
@@ -215,7 +215,7 @@ describe('trappings — Prix : un montant, la marque « ND », ou rien', () => {
   });
 
   it('un prix ABSENT du livre reste absent — jamais un `{0,0,0}` qui dirait « gratuit »', () => {
-    // Prose sans table (MDG 10 l.112-122 sel sacré, MDG 15 l.289 carte marine) : rien à imprimer.
+    // Prose sans table (MDG 48 l.109-119 sel sacré, MDG 80 l.27 carte marine) : rien à imprimer.
     for (const id of ['sel-sacre', 'carte-marine']) expect(rows.find((t) => t.id === id)!.price).toBeNull();
   });
 });
@@ -229,7 +229,7 @@ describe('trappings — Prix : un montant, la marque « ND », ou rien', () => {
  * `itemFromTrappingById` — le comportement ne change pas, l'affirmation disparaît).
  */
 describe('trappings — Enc : aucune valeur inventée pour une entrée hors table', () => {
-  it('sel sacré et carte marine n’ont pas d’Enc imprimé (MDG 10 l.112-122, MDG 15 l.289)', () => {
+  it('sel sacré et carte marine n’ont pas d’Enc imprimé (MDG 48 l.109-119, MDG 80 l.27)', () => {
     for (const id of ['sel-sacre', 'carte-marine']) expect(rows.find((t) => t.id === id)!.enc).toBeNull();
   });
 

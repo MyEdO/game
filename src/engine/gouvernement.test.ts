@@ -16,14 +16,14 @@ const DIESDORF = lire({
     { id: 'hayek', label: 'Capitaine Hayek', corps: 'La garnison', sansVote: true, penchants: { defense: 2, ordre: 1 } },
   ],
 });
-/** PDT 05 l.125-137, l.143 */
+/** PDT 22 l.37-49, l.55 */
 const POUR_LES_TAXES = [['chancelier', 2], ['champion', 1], ['emmanuelle', 2], ['ar-ulric', 1], ['lois', 3]] as const;
 const INDECIS = [['lafarel', 1], ['katarina', 3], ['zimperlich', 1], ['middenmarshalls', 1], ['sorciers', 1], ['pavarotti', 1]] as const;
 const MIDDENHEIM = lire({
   label: 'La cour du Graf', seigneur: { label: 'Le Graf', seuil: 9 },
   sieges: [...POUR_LES_TAXES, ...INDECIS].map(([id, poids]) => ({ id, label: id, poids })),
 });
-/** EDO 10 l.27-34 */
+/** EDO 74 l.9-16 */
 const BOGENHAFEN = lire({
   label: 'Conseil municipal',
   sieges: [
@@ -34,7 +34,7 @@ const BOGENHAFEN = lire({
     { id: 'magistrat', label: 'Heinz Richter', sansVote: true, penchants: { ordre: 2 } },
   ],
 });
-/** MSR 04 l.327 */
+/** MSR 22 l.21 */
 const KEMPERBAD = lire({
   label: 'Conseil des treize',
   sieges: [{ id: 'guildes', label: 'Élus des guildes', poids: 7, pourvu: 'election' }, { id: 'familles', label: 'Élus des familles', poids: 6, pourvu: 'election' }],
@@ -114,7 +114,7 @@ describe('les positions', () => {
 });
 
 describe('recettesDuJour', () => {
-  it('dix pistoles par an et par habitant imposé, au niveau de l’impôt (EDOC 05 l.240)', () => {
+  it('dix pistoles par an et par habitant imposé, au niveau de l’impôt (EDOC 027 l.7)', () => {
     const lever = (impot: 'bas' | 'ordinaire' | 'haut') => recettesDuJour(1000, { pistoles: 10, imposes: 40, joursParAn: 400, impot });
     expect([lever('bas'), lever('ordinaire'), lever('haut')]).toEqual([90, 120, 150]);
   });

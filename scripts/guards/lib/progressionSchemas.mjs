@@ -21,7 +21,7 @@
 // l'englobe, qu'un seul schéma imprime (`titreDeLaProse`, le titre imprimé d'une Carrière d'un livre VO au label FR ;
 // HEPG glisse un sous-titre d'espèce entre le nom de la Carrière et sa prose). Les titres d'une table sont sa bannière, sa section, les sections du même chapitre au folio de la table, et la Carrière
 // que nomme sa légende imprimée (`titresDeTable`), comparés à l'égalité après `normTitle` ; une table dont le folio
-// titre plusieurs Carrières revient à la seule que nomme sa légende (VDM `13` l.565, l.597) ; deux tables
+// titre plusieurs Carrières revient à la seule que nomme sa légende (VDM `83` l.206, l.238) ; deux tables
 // qui réclament la même Carrière sont départagées par le titre imprimé, qui prime la légende. Le folio
 // n'est pas un support de jointure : un `source.page` faux apparierait deux Carrières entre elles (#1640).
 // Il est CONFRONTÉ : `folioEcarts` (folio déclaré par
@@ -89,7 +89,7 @@ const LEGENDES_DE_SCHEMA = [
 ]
 
 /** La Carrière que nomme une légende de schéma, ou `null` pour tout autre titre ; balises HTML écartées
- *  (`<sup>`, LDB `08` l.3584). PURE. @param {string} titre @returns {string | null} */
+ *  (`<sup>`, LDB `08` l.3578). PURE. @param {string} titre @returns {string | null} */
 export function carriereDeLegende(titre) {
   const nu = titre.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
   for (const motif of LEGENDES_DE_SCHEMA) {
@@ -103,7 +103,7 @@ export function carriereDeLegende(titre) {
  * Les titres IMPRIMÉS d'une table — sa bannière ou sa légende, le titre de sa section, les titres des
  * sections de son chapitre ouvertes au folio de la table —, et ses LÉGENDES : la Carrière que nomme sa
  * bannière, sa section ou le bloc qui la précède s'il est une légende de schéma (`carriereDeLegende`)
- * (le bloc qui précède porte la bannière extraite en table distincte, ADE I `07` l.85). PURE.
+ * (le bloc qui précède porte la bannière extraite en table distincte, ADE I `40` l.83). PURE.
  * @param {import('../../../src/data/schemas/source/decoupe.ts').Section[]} sections
  * @param {import('../../../src/data/schemas/source/decoupe.ts').Section} section la section de la table
  * @param {{ titre?: string }} table @param {import('../../../src/data/schemas/source/decoupe.ts').Bloc} block
@@ -237,7 +237,7 @@ export function auditProgressionSchemas(sources = {}) {
     // La clé étant portée par le LIVRE, indexer aussi la forme sans parenthèse ne crée pas de collision.
     const noms = [c.label, c.labelF, emplacement.quote].filter((x) => typeof x === 'string')
     const labels = [...noms, ...noms.map((l) => l.replace(/\s*\([^)]*\)/g, ''))]
-    // La prose peut suivre le titre d'un NIVEAU, que d'autres Carrières impriment aussi (AA `03` l.187) : sa section
+    // La prose peut suivre le titre d'un NIVEAU, que d'autres Carrières impriment aussi (AA `13` l.16) : sa section
     // ne nomme la Carrière que si aucun schéma du livre n'imprime ses noms.
     const imprimee = labels.some((l) => titresImprimes.has(`${book}::${normTitle(l)}`))
     const prose = imprimee ? undefined : titreDeLaProse(c, book, lecteur, (t) => titresImprimes.get(`${book}::${normTitle(t)}`) ?? 0)

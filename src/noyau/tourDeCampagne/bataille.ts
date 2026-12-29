@@ -215,10 +215,10 @@ export function reprendreApresLeLieu(get: Get, set: Set): void {
 }
 
 /** La règle qui résume une rencontre aux dés du monde (`resumerLaRencontre`), cause de son issue au journal.
- *  ADE II 08 l.120-124 ; MyEdO/game#7010 */
+ *  ADE II 29 l.11-15 ; MyEdO/game#7010 */
 export const REGLE_DE_L_ESCARMOUCHE = { kind: 'regle', id: 'escarmouche-hors-scene' } as const satisfies EffectSource;
 
-/** L'issue d'une rencontre, lue au camp 0, de l'issue d'une bataille (`battleOutcome`). ADE II 08 l.124 */
+/** L'issue d'une rencontre, lue au camp 0, de l'issue d'une bataille (`battleOutcome`). ADE II 29 l.15 */
 export const ISSUE_DE_LA_BATAILLE = { allie: 'victoire', ennemi: 'defaite', egalite: 'impasse' } as const satisfies Record<IssueDeLaBataille, Extract<RapportDeRencontre, { issue: unknown }>['issue']>;
 
 /** Le monde d'avant une rencontre, que son issue lit (`avantLaRencontre`), ses morts en ensemble. */
@@ -312,10 +312,10 @@ export function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuT
   else ('lieu' in rencontre ? cloreApresLesBrasDeFer : reprendreLeTour)(get, set);
 }
 
-/** Ce que la solde (`lignesDeLaSolde`) et la faim (`lignesDeLaFaim`) ajoutent aux Tests de Puissance du camp `ids`. PUR. ADE II 08 l.56 */
+/** Ce que la solde (`lignesDeLaSolde`) et la faim (`lignesDeLaFaim`) ajoutent aux Tests de Puissance du camp `ids`. PUR. ADE II 27 l.42 */
 const lignesDesTroupes = (s: Jeu, ids: readonly IdDeCompagnie[]): ModLine[] => [...lignesDeLaSolde(s, ids), ...lignesDeLaFaim(s, ids)];
 
-/** Les Rounds de bataille d'un siège. ADE II 08 l.124 */
+/** Les Rounds de bataille d'un siège. ADE II 29 l.15 */
 const ROUNDS_D_UN_SIEGE = 5;
 
 /** Le camp de la rencontre `r` qui donne l'assaut à l'enceinte de son lieu (`MapPlace.assaut`, `campAssaillant`), 0 ou 1 ;
@@ -331,14 +331,14 @@ function campAuComplice(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>)
   return ([0, 1] as const).find((i) => aUnComplice(s, r.lieu.lieu, r.camps[i]) && r.camps[1 - i].some((id) => compagnieParId(s, id)?.garde));
 }
 
-/** Ce que coûte à la Puissance de la garde le désordre d'un complice, hors d'une enceinte : l'issue du Sabotage. PUR. ADE II 08 l.106 */
+/** Ce que coûte à la Puissance de la garde le désordre d'un complice, hors d'une enceinte : l'issue du Sabotage. PUR. ADE II 28 l.50 */
 const desordreDuComplice = (cat: Catalogue): number =>
   garanti(entreeDe('activities', 'sabotage', cat)?.issues?.find((o) => 'palier' in o && o.palier === 'normal')?.battle?.find((b) => b.target === 'startMight')?.amount, 'sabotage', 'issue du Sabotage');
 
 /** La Puissance de départ des deux camps de la rencontre `r` (`puissancesDeDepart`), le camp 0 en allié : la vue de leurs
  *  membres debout et de leurs hommes en nombre, et l'apport de leurs machines de guerre (`puissanceDesMachines`). À un
  *  siège (`campDuSiege`) que l'assaillant n'a pas de quoi forcer (`forceLEnceinteDe`), chaque défenseur compte
- *  `ASSAILLANTS_PAR_DEFENSEUR` fois ; à un siège, le défenseur a l'apport des travaux du lieu (`puissanceDesTravaux`). Un complice de l'assaillant (`campAuComplice`) lui ouvre l'enceinte, ou désorganise une garde sans enceinte (`desordreDuComplice`). PUR. ADE II 08 l.24-34, l.304 ; MyEdO/game#7672 */
+ *  `ASSAILLANTS_PAR_DEFENSEUR` fois ; à un siège, le défenseur a l'apport des travaux du lieu (`puissanceDesTravaux`). Un complice de l'assaillant (`campAuComplice`) lui ouvre l'enceinte, ou désorganise une garde sans enceinte (`desordreDuComplice`). PUR. ADE II 27 l.10-20, ADE II 29 l.195 ; MyEdO/game#7672 */
 function puissancesDeLaRencontre(s: Jeu & Partial<CatalogueDeLaPartie>, r: Extract<RencontreDuTour, { camps: unknown }>): ReturnType<typeof puissancesDeDepart> {
   const cat = catalogueDu(s);
   const siege = campDuSiege(s, r);
@@ -358,7 +358,7 @@ function puissancesDeLaRencontre(s: Jeu & Partial<CatalogueDeLaPartie>, r: Extra
   return puissancesDeDepart(vues[0], vues[1], cat, { allie, ennemi });
 }
 
-/** Les Rounds de bataille de la rencontre `r` : ceux d'un siège (`campDuSiege`), un seul sinon. PUR. ADE II 08 l.124 */
+/** Les Rounds de bataille de la rencontre `r` : ceux d'un siège (`campDuSiege`), un seul sinon. PUR. ADE II 29 l.15 */
 export const roundsDeLaRencontre = (s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): number => (campDuSiege(s, r) === undefined ? 1 : ROUNDS_D_UN_SIEGE);
 
 /** Les hommes debout de chaque camp de la rencontre `r`. PUR. */
@@ -413,7 +413,7 @@ const leGroupeYPrendPart = (s: Jeu, r: Extract<RencontreDuTour, { camps: unknown
 const RENCONTRE_CONTRE = { troupe: 'troupe-adverse', chef: 'chef-adverse' } as const;
 
 /** Le chef du camp adverse de la rencontre `r` : le premier debout de ses membres qui commande un poste (`MembreDeLaReserve.chef`),
- *  sinon le premier debout né d'un profil du bestiaire ; `undefined` : aucun. PUR. ADE II 08 l.225 */
+ *  sinon le premier debout né d'un profil du bestiaire ; `undefined` : aucun. PUR. ADE II 29 l.116 */
 export function chefAdverse(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): { heros: Combatant; profil: string } | undefined {
   const membres = r.camps[1].flatMap((id) => {
     const debout = new Set(membresDebout(s, id).map((h) => h.id));
@@ -425,7 +425,7 @@ export function chefAdverse(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown
 /** Le plateau des Scènes de combat de la rencontre `r` où le groupe joue sa bataille : celui de la rencontre
  *  (`plateauDeLaRencontre`), où des soldats en nombre du camp adverse, autant que le groupe a de héros debout, et son chef, s'il en a un (`chefAdverse`), tiennent la place
  *  de l'adversaire (`sceneAuxAdversaires`), chacun sa rencontre ; `undefined` : le groupe n'est dans aucune scène, le camp adverse n'a pas
- *  d'hommes en nombre, ou ce plateau pas de place pour eux. Valeur maison. ADE II 08 l.137-145, l.225 ; MyEdO/game#7672 */
+ *  d'hommes en nombre, ou ce plateau pas de place pour eux. Valeur maison. ADE II 29 l.28-36, l.116 ; MyEdO/game#7672 */
 function plateauDeLaBataille(s: Jeu & CatalogueDeLaPartie, r: Extract<RencontreDuTour, { camps: unknown }>, id: string): Scene | undefined {
   const { scene, rencontre } = plateauDeLaRencontre(s, r);
   const auteur = s.scene ? sceneAuteurDuRegistre(scene) : undefined;
@@ -447,7 +447,7 @@ function plateauDeLaBataille(s: Jeu & CatalogueDeLaPartie, r: Extract<RencontreD
 
 /** Ouvre la bataille où le groupe joue la première rencontre en attente, à la Puissance `puissances` de chaque camp : ses Rounds
  *  (`roundsDeLaRencontre`), ses Scènes, celles de combat contre la troupe adverse et son chef (`plateauDeLaBataille`), la solde et la faim de ses troupes (`lignesDesTroupes`), et sa
- *  suite, la clôture `suivreLaBataille`. ADE II 08 l.114-124 ; MyEdO/game#7672 */
+ *  suite, la clôture `suivreLaBataille`. ADE II 29 l.5-15 ; MyEdO/game#7672 */
 function ouvrirLaBataille(get: Get, rencontre: Extract<RencontreDuTour, { camps: unknown }>, puissances: { allie: number; ennemi: number }): void {
   const s = get();
   const avant = avantLaRencontre(s, rencontre);
@@ -466,7 +466,7 @@ function ouvrirLaBataille(get: Get, rencontre: Extract<RencontreDuTour, { camps:
 /** Ouvre le Round de bataille `round` de la première rencontre en attente, `puissances` celle de chaque camp : le Test
  *  spectaculaire de Puissance de chacun, sous la solde et la faim de ses troupes (`lignesDesTroupes`), par la porte des jets (`openSequence`), que
  *  l'applier de l'escarmouche conclut à l'étape du camp 1. Aux dés du monde (`rencontreAuxDesDuMonde`), chaque étape nomme une compagnie de son camp
- *  (`metaDesVoyageurs`) et se joue d'office. ADE II 08 l.56, l.120-124 ; MyEdO/game#5982 */
+ *  (`metaDesVoyageurs`) et se joue d'office. ADE II 27 l.42, ADE II 29 l.11-15 ; MyEdO/game#5982 */
 export function ouvrirLeRound(get: Get, set: Set, rencontre: Extract<RencontreDuTour, { camps: unknown }>, round: number, puissances: readonly [number, number]): void {
   const s = get();
   const cat = catalogueDu(s);
@@ -494,7 +494,7 @@ export function ouvrirLeRound(get: Get, set: Set, rencontre: Extract<RencontreDu
  *  déjà décidée, sans dé, à la plus haute (`suivreLIssue`) ; sinon la bataille que le groupe y joue s'il a de la Puissance (`leGroupeYPrendPart`,
  *  `ouvrirLaBataille`), ou, sans lui, son premier Round (`ouvrirLeRound`). Rien sinon.
  *  Le complice qu'un camp avait dans la place y sert (`servirLeComplice`).
- *  ADE II 08 l.120-124 ; MyEdO/game#7010 ; MyEdO/game#7672 */
+ *  ADE II 29 l.11-15 ; MyEdO/game#7010 ; MyEdO/game#7672 */
 export function resumerLaRencontre(get: Get, set: Set): void {
   const s = get();
   const rencontre = s.tourDeCampagne!.rencontres[0];
@@ -588,7 +588,7 @@ export function ecrireLeJournalDuRapport(get: Get, avant: Jeu, rapport: RapportD
 /** Retire du monde les membres `engages` des compagnies d'une affaire que son rapport `rapport` ne rend pas à elles : à la
  *  geôle ceux qu'il rend détenus (`mettreAuxFers`) ; les autres quittent le monde (`laisserPartirLeHeros`) comme ils ont quitté
  *  la partie dérivée, impayés, damnés ou à la retraite, sans ce que le rapport porte d'eux : leurs biens passés à un autre, leur
- *  sortie (`EtatDeSuccession.retires`). LDB 75 l.5 ; LDB 19 l.89 ; LDB 05 l.800 ; MyEdO/game#7658 */
+ *  sortie (`EtatDeSuccession.retires`). LDB 75 l.5 ; LDB 19 l.89 ; LDB 06 l.482 ; MyEdO/game#7658 */
 export function retirerLesAbsents(get: Get, set: Set, engages: readonly Combatant[], rapport: RapportDeRencontre): void {
   const rendus = [...rapport.party, ...('compagnies' in rapport ? rapport.compagnies.flatMap((c) => c.reserve.map((m) => m.heros)) : [])];
   const portes = new Set([...rapport.possessions, ...rendus.flatMap((h) => h.items ?? [])].map((x) => x.uid));

@@ -15,7 +15,7 @@ export type FormeAuChoix = { de: 'trappings'; id: string; groupe: string } | { d
 
 const RIEN: Flow = { kind: 'sequence', etapes: [] };
 
-/** Les ops de `sort` qui donnent une forme, sous la branche que chaque Condition ouvre à `lanceur`. VDM 11 l.451-457 */
+/** Les ops de `sort` qui donnent une forme, sous la branche que chaque Condition ouvre à `lanceur`. VDM 69 l.213-219 */
 export function opsDeFormeDuSort(sort: Pick<SpellData, 'effects'>, lanceur: Combatant, cat: Catalogue): Extract<GameOp, { op: 'grantWeapon' | 'polymorph' }>[] {
   const donneUneForme = (o: GameOp) => (o.op === 'grantWeapon' || o.op === 'polymorph' ? [o] : []);
   if (!spellEffectOps(sort.effects).some((o) => donneUneForme(o).length)) return [];

@@ -30,7 +30,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * #1657 B3-2b-c — LA COQUE SUIT LE COUP JUSQU'À LA CHUTE.
  *
  * La hauteur dont on tombe est celle de la TABLE, lue par (Taille du bateau × station) —
- * `MDG 13 l.682`. Elle n'est donc PAS dans le nœud : c'est le CONTEXTE de la coque qui la donne, et ce
+ * `MDG 70 l.33`. Elle n'est donc PAS dans le nœud : c'est le CONTEXTE de la coque qui la donne, et ce
  * contexte doit survivre à la cadence du héros (le nœud part par la porte, le jet se joue dans une
  * fenêtre, la branche d'échec ne s'applique que plus tard, depuis une étape SÉRIALISÉE).
  *
@@ -46,8 +46,8 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const get = () => banc.getState();
 const set: Banc['setState'] = (e) => banc.setState(e);
 
-/** Le patrouilleur : 25 m → Taille MOYENNE (MDG 12 l.128) — 2d10 m au gréement, 25 m au nid-de-pie.
- *  Le nid-de-pie est une AMÉLIORATION d'instance (MDG 12 l.299), posée sur la coque du trajet. */
+/** Le patrouilleur : 25 m → Taille MOYENNE (MDG 55 l.21) — 2d10 m au gréement, 25 m au nid-de-pie.
+ *  Le nid-de-pie est une AMÉLIORATION d'instance (MDG 56 l.103), posée sur la coque du trajet. */
 function coqueMoyenne(): Combatant {
   const c = vehicleCombatant(findVehicleById('bateau-de-patrouille')!)!;
   return { ...c, upgrades: [{ id: 'nid-de-pie' }] };
@@ -56,10 +56,10 @@ function coqueMoyenne(): Combatant {
 /** CE QUE LE JOUEUR LIT : une chute jouée COMBAT OUVERT va au journal de COMBAT
  *  (`combatLog.journaliser`, seule surface ouverte alors) ; hors combat, au journal d'exploration. */
 const lu = (): string[] => [...(get().battle?.log ?? []).map((e) => texteRedige(e.entree)), ...get().journal.map((e) => texteRedige(e))];
-/** Les faits de chute du journal du combat puis de celui de la partie. LDB 15 l.80 ; MDG 13 l.682 */
+/** Les faits de chute du journal du combat puis de celui de la partie. LDB 15 l.80 ; MDG 70 l.33 */
 const chutesLues = () => faitsDe([...(get().battle?.log ?? []).map((e) => e.entree), ...get().journal]).flatMap((f) => (f.genre === 'chute' ? [f] : []));
 
-/** Le nœud RÉEL de « Mât brisé » (MDG 13 l.716) — jamais un littéral. */
+/** Le nœud RÉEL de « Mât brisé » (MDG 70 l.66) — jamais un littéral. */
 const noeudMatBrise = () => critiqueLu('navire', 'greement', 10).crewHit!.test!;
 
 function aBord(party: Combatant[], coque: Combatant): void {
@@ -75,7 +75,7 @@ function aBord(party: Combatant[], coque: Combatant): void {
 }
 
 describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coque', () => {
-  it('(i) la bande PORTE l’id de la coque, et la Taille s’en déduit (MDG 12 l.124-131)', () => {
+  it('(i) la bande PORTE l’id de la coque, et la Taille s’en déduit (MDG 55 l.17-24)', () => {
     const coque = coqueMoyenne();
     const [gabier, vigie] = tousLesHerosDeScenario(idsDeTest).slice(0, 2);
     const party = [{ ...gabier, station: 'greement' }, { ...vigie, station: 'nid-de-pie' }];
@@ -89,7 +89,7 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
     for (const h of get().party) expect(h.wounds.current, `${h.id} : quelqu’un est tombé avant le jet`).toBe(h.wounds.max);
   });
 
-  it('(ii) l’ÉCHEC fait tomber chacun de SA hauteur : 2d10 m au gréement, 25 m au nid-de-pie (l.686)', () => {
+  it('(ii) l’ÉCHEC fait tomber chacun de SA hauteur : 2d10 m au gréement, 25 m au nid-de-pie (MDG 70 l.36)', () => {
     const coque = coqueMoyenne();
     const [gabier, vigie] = tousLesHerosDeScenario(idsDeTest).slice(0, 2);
     const party = [{ ...gabier, station: 'greement' }, { ...vigie, station: 'nid-de-pie' }];
@@ -110,11 +110,11 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
     // déjà lisible sur les étapes ouvertes, AVANT qu'aucune Blessure ne tombe.
     const ouvertes = get().pendingCascade!.participants.filter((s) => s.kind === 'operationsDe');
     const pourLe = (id: string) => ouvertes.filter((s) => s.actorId === id);
-    expect(pourLe(gabier.id).map((s) => s.de!.spec), 'gréement d’une coque Moyenne = 2d10 m (l.686), puis les Dégâts')
+    expect(pourLe(gabier.id).map((s) => s.de!.spec), 'gréement d’une coque Moyenne = 2d10 m (MDG 70 l.36), puis les Dégâts')
       .toEqual([{ n: 2, sides: 10 }]);
-    expect(pourLe(gabier.id).map((s) => s.label), 'le dé de hauteur nomme sa table (MDG 13 l.682)')
+    expect(pourLe(gabier.id).map((s) => s.label), 'le dé de hauteur nomme sa table (MDG 70 l.33)')
       .toEqual([t('op.chute.deHauteur', { table: garanti(findFallTable('tomberDuGreement', catalogueDuProcessus()), 'tomberDuGreement', 'table').label })]);
-    expect(pourLe(vigie.id).map((s) => s.de!.spec), 'nid-de-pie : hauteur FIXE (25 m, l.687) — seuls les Dégâts se tirent')
+    expect(pourLe(vigie.id).map((s) => s.de!.spec), 'nid-de-pie : hauteur FIXE (25 m, MDG 70 l.36) — seuls les Dégâts se tirent')
       .toEqual([{ n: 1, sides: 10 }]);
     for (const h of get().party) expect(h.wounds.current, `${h.id} a encaissé AVANT ses dés`).toBe(pvAvant.get(h.id));
 
@@ -123,12 +123,12 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
     const de = (id: string) => get().party.find((h) => h.id === id)!;
     const perte = (id: string) => pvAvant.get(id)! - de(id).wounds.current;
     const chutes = chutesLues();
-    expect(chutes.map((f) => f.table), 'MDG 13 l.682').toEqual([{ id: 'tomberDuGreement' }, { id: 'tomberDuGreement' }]);
+    expect(chutes.map((f) => f.table), 'MDG 70 l.33').toEqual([{ id: 'tomberDuGreement' }, { id: 'tomberDuGreement' }]);
     const hauteurDe = (c: Combatant) => garanti(chutes.find((f) => f.cible === c.id), c.id, 'chute').valeur;
-    expect(hauteurDe(de(gabier.id)), 'gréement d’une coque Moyenne = 2d10 m (l.686)').toBeGreaterThanOrEqual(2);
+    expect(hauteurDe(de(gabier.id)), 'gréement d’une coque Moyenne = 2d10 m (MDG 70 l.37)').toBeGreaterThanOrEqual(2);
     expect(hauteurDe(de(gabier.id))).toBeLessThanOrEqual(20);
-    expect(hauteurDe(de(vigie.id)), 'nid-de-pie d’une coque Moyenne = 25 m, hauteur FIXE (l.687)').toBe(25);
-    expect(hauteurDe(de(vigie.id)), 'l.680 : le nid-de-pie tombe de plus haut').toBeGreaterThan(hauteurDe(de(gabier.id)));
+    expect(hauteurDe(de(vigie.id)), 'nid-de-pie d’une coque Moyenne = 25 m, hauteur FIXE (MDG 70 l.36)').toBe(25);
+    expect(hauteurDe(de(vigie.id)), 'MDG 70 l.31 : le nid-de-pie tombe de plus haut').toBeGreaterThan(hauteurDe(de(gabier.id)));
     expect(perte(gabier.id), 'le gabier n’est pas tombé').toBeGreaterThan(0);
     expect(perte(vigie.id), 'la vigie n’est pas tombée').toBeGreaterThan(0);
     // 3 × 25 + 1d10 dépasse tout Bonus d'Endurance : la vigie est À Terre (LDB 15 l.84).
@@ -180,7 +180,7 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
     expect(ouverte, 'aucun dé de chute : la coque de la FILE n’a pas été retrouvée').toBeTruthy();
     expect(ouverte!.de!.spec, 'coque Moyenne au gréement').toEqual({ n: 2, sides: 10 });
     draineCascade(get);
-    expect(chutesLues().map((f) => [f.cible, f.table]), 'MDG 13 l.682').toEqual([[gabier.id, { id: 'tomberDuGreement' }]]);
+    expect(chutesLues().map((f) => [f.cible, f.table]), 'MDG 70 l.33').toEqual([[gabier.id, { id: 'tomberDuGreement' }]]);
     const tombe = get().battle!.combatants.find((c) => c.id === gabier.id)!;
     expect(tombe.wounds.current, 'le gabier n’est pas tombé').toBeLessThan(tombe.wounds.max);
     banc.setState({ battle: null } as never);
@@ -232,7 +232,7 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
     const bande = bandeTriggeredTest(get, set, [...party, gabier], noeudMatBrise(), 'sonde-inline', { auteurId: null, idNeuf: idsDeTest, label: 'Mât brisé', hull: coque });
     expect(bande!.participants!.map((p) => p.id), 'le PNJ ne prend PAS de rangée').toEqual(party.map((h) => h.id));
     // #1508 : la voie inline ANNONCE elle aussi son dé. Aucun siège ne tient ce PNJ → le socle le tire
-    // d'office, et la HAUTEUR ouverte est celle de SA coque (Moyenne = 2d10 m, MDG 13 l.682) : c'est là
+    // d'office, et la HAUTEUR ouverte est celle de SA coque (Moyenne = 2d10 m, MDG 70 l.33) : c'est là
     // que se lit « la même coque », pas dans une valeur déjà encaissée.
     const hauteur = get().pendingCascade!.participants.find((p) => p.de && p.actorId === 'gabier');
     expect(hauteur, `la chute n’a ouvert aucun dé : ${JSON.stringify(get().pendingCascade?.participants.map((p) => p.id))}`).toBeTruthy();

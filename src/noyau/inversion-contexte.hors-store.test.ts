@@ -1,8 +1,8 @@
 /**
  * Inversion de Test (LDB 12 l.42) : chaque source ne s'offre que sur les Tests que son passage vise
  * (contexte de Test), et l'aperçu comme la condition du Talent sont l'issue que la rangée écrit.
- * ADE II 09 l.33 (jeton de Convalescence), LDB 21 l.9/l.27, LDB 23 l.218, LDB 10 l.899/l.966,
- * EDOC 8 l.172, MDG 09 l.54
+ * ADE II 34 l.11 (jeton de Convalescence), LDB 21 l.9/l.27, LDB 23 l.216, LDB 10 l.899/l.966,
+ * EDOC 053 l.46, MDG 39 l.54
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -66,7 +66,7 @@ function bande(banc: Banc, h: Combatant, etape: ChampsDeBande, rangee: Partial<B
 const rangee = (banc: Banc) => banc.getState().pendingCascade!.participants[0].participants![0];
 const PSY: ChampsDeBande = { kind: cleDeFixture('psychologieDeCombat'), contexte: 'psych' };
 
-describe('jeton de Convalescence sur une bande de Psychologie (ADE II 09 l.33 ; LDB 21 l.9)', () => {
+describe('jeton de Convalescence sur une bande de Psychologie (ADE II 34 l.11 ; LDB 21 l.9)', () => {
   it('Peur, cible 55, dé 64 : offert, aperçu 46 réussite DR +1 ; le clic inverse la rangée et consomme le jeton', () => {
     const banc = ouvrirLeBanc();
     bande(banc, jeton(heros('H'), JETON_CONVALESCENCE), PSY);
@@ -181,7 +181,7 @@ describe('Pansement de fortune (LDB 10 l.899) : seulement avec des Bandages', ()
   });
 });
 
-describe('Pratiquer une Compétence (EDOC 8 l.172)', () => {
+describe('Pratiquer une Compétence (EDOC 053 l.46)', () => {
   it('réussite : jeton de la Compétence pratiquée, consommé sur un Test de cette Compétence', () => {
     const banc = ouvrirLeBanc();
     const h = heros('H', { skills: [{ skillId: 'athletisme', advances: 0 }] as never });

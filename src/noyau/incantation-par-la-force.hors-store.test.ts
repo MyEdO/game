@@ -1,7 +1,7 @@
 /**
- * Un lanceur incante et contre sur la Caractéristique que son Trait nomme (MDG 16 l.113 ; VDM 13 l.36 ; LDB 46 l.156), plus
+ * Un lanceur incante et contre sur la Caractéristique que son Trait nomme (MDG 85 l.29 ; VDM 80 l.28 ; LDB 46 l.159), plus
  * les 10 de sa Langue (Magick) au 5e (CRB 115 l.280), et
- * son jet porte celle de sa valeur ; la Bête des marais naît au profil de son cœur (LDB 79 l.14 ; CRB 106 l.183). Joués sur le
+ * son jet porte celle de sa valeur ; la Bête des marais naît au profil de son cœur (LDB 79 l.15 ; CRB 106 l.183). Joués sur le
  * catalogue du jeu.
  */
 import { sourceDeLaGraine } from './rollSeam';
@@ -68,7 +68,7 @@ describe.each(COEURS)('Lanceurs de sorts sur la Force, %s', (coeur) => {
     });
   });
 
-  it('le jet de Focalisation teste la Caractéristique de sa valeur : la Force Mentale, l’Endurance du Fabriqué au 5e (LDB 46 l.128 ; CRB 115 l.70)', () => {
+  it('le jet de Focalisation teste la Caractéristique de sa valeur : la Force Mentale, l’Endurance du Fabriqué au 5e (LDB 46 l.131 ; CRB 115 l.70)', () => {
     const c = spawnEnemy({ ref: 'elementaire-incarne-du-feu' }, 'e', undefined, sourceDeLaGraine, {}, cat);
     c.skills.push({ id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 10 });
     const attendue = coeur === '5e' ? 'endurance' : 'force-mentale';
@@ -78,14 +78,14 @@ describe.each(COEURS)('Lanceurs de sorts sur la Force, %s', (coeur) => {
   });
 });
 
-it('4e, un Avantage : l’Élémentaire de mer lance son Tourbillon sur un dé bas (LDB 46 l.123-125)', () => {
+it('4e, un Avantage : l’Élémentaire de mer lance son Tourbillon sur un dé bas (LDB 46 l.126-128)', () => {
   const cat = CATALOGUES['4e'];
   const c = spawnEnemy({ ref: 'elementaire-de-mer' }, 'e', undefined, sourceDeLaGraine, {}, cat);
   poserLElan(c, 1);
   expect(resolveCasting(c, entreeDe('spells', 'tourbillon', cat)!, 5, 'intermediaire', 0, {}, {}, {}, [], cat)).toMatchObject({ cast: true, target: 69 });
 });
 
-describe('Contre-sort de l’Élémentaire de mer (LDB 46 l.156)', () => {
+describe('Contre-sort de l’Élémentaire de mer (LDB 46 l.159)', () => {
   let banc: Banc;
   beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CATALOGUES['4e'] }); });
 
@@ -121,7 +121,7 @@ describe('Contre-sort de l’Élémentaire de mer (LDB 46 l.156)', () => {
 });
 
 describe('La Bête des marais, par cœur', () => {
-  const IMPRIME = { '4e': 0, '5e': 10 } as const; // LDB 79 l.14 ; CRB 106 l.183
+  const IMPRIME = { '4e': 0, '5e': 10 } as const; // LDB 79 l.15 ; CRB 106 l.183
 
   it.each(COEURS)('%s : Intelligence imprimée à toute naissance', (coeur) => {
     const cat = CATALOGUES[coeur];

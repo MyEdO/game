@@ -1,5 +1,5 @@
 /** Les pouvoirs à recharge des baguettes en jeu : l'Imparfaite Mineure ignorée, les Vents défavorables ignorés, les Blessures
- *  perdues contre des DR. ADE II 04 l.442, l.450-452 ; MyEdO/game#741 */
+ *  perdues contre des DR. ADE II 21 l.440, l.448-450 ; MyEdO/game#741 */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -118,12 +118,12 @@ describe('ignorer les Vents défavorables', () => {
     c.activeEffects = [effet];
     expect(mods(c)).toEqual([-30, 10]);
   });
-  it('une Prière n’est ni gênée ni portée par les Vents (LDB 46 l.181)', () => {
+  it('une Prière n’est ni gênée ni portée par les Vents (LDB 46 l.184)', () => {
     expect(mods(lanceur('interdit'), { ...SORTILEGE, famille: 'invocation' })).toEqual([0, 0]);
   });
 });
 
-describe('le NI que réduit un bâton (VDM 12 l.48)', () => {
+describe('le NI que réduit un bâton (VDM 73 l.11)', () => {
   it('se dit sur la ligne du jet, avant comme après le dé', () => {
     lanceur('baton');
     const dite = libelleDuLancement(entreeDe('spells', SORT, CAT)!, NI - 1);
@@ -171,7 +171,7 @@ describe('perdre des Blessures contre des DR', () => {
     incanter(81);
     expect(offre()).toBeNull();
   });
-  it('aucune offre sur un Sort dissipé, dont la fenêtre ne dit rien (LDB 46 l.156)', () => {
+  it('aucune offre sur un Sort dissipé, dont la fenêtre ne dit rien (LDB 46 l.159)', () => {
     lanceur('interdit');
     incanter(81);
     const pc = incantationEnCours(banc.getState())!;

@@ -2,8 +2,8 @@
  * Le livre de la création de personnage (`engine/creation`) : espèces de quatre races dont deux gatées par leur règle,
  * le Tableau des Races aléatoires de chaque combinaison de ces règles, les documents de race et de couleur, un
  * Tableau des Signes à sous-tirage, et une colonne du Tableau des Carrières avec sa portion et une variante.
- * LDB 04 l.91-101 ; LDB 05 l.214-299, l.701-768 ; NADJ 14 l.66-75 ; ADE II 02 l.112-121 ; ADE II 03 l.36-63 ;
- * MDG 09 l.9 ; AA 02 l.109-128
+ * LDB 04 l.91-101 ; LDB 05 l.214-299, LDB 06 l.385-452 ; NADJ 50 l.11-20 ; ADE II 08 l.11-20 ; ADE II 18 l.9-36 ;
+ * MDG 39 l.9 ; AA 10 l.5-24
  */
 import { catalogueDeTest, documentDeRaceDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { profilDeTest } from './combattantDeTest.testkit';

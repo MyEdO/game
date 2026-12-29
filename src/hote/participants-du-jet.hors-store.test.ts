@@ -2,7 +2,7 @@
  * Le réglage des participants d'un Test de groupe, à la fenêtre de l'hôte : une rangée de valeurs, chacune la liste
  * qu'un clic pose ; pressées, celles qui ôtent un participant retenu. LDB 12 l.189 ; #6561
  * Le réglage de la voie d'un Test « de X ou de Y » : chaque voie que le groupe peut tenter, nommée, la retenue pour valeur.
- * LDB 12 l.195 ; EDOC 08 l.27
+ * LDB 12 l.195 ; EDOC 050 l.9
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';

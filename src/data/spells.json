@@ -2431,7 +2431,7 @@
         }
       }
     ],
-    "maison": "ZI 13 l.406 : le sort garde 2 points d’Encombrement de pièces de créature au plus, les plus précieuses d’abord ; il ne touche pas au-delà, le lanceur est avisé. La journée de vivres se choisit parmi ceux de la cible (LDB 47 l.97), #6255."
+    "maison": "ZI 46 l.144 : le sort garde 2 points d’Encombrement de pièces de créature au plus, les plus précieuses d’abord ; il ne touche pas au-delà, le lanceur est avisé. La journée de vivres se choisit parmi ceux de la cible (LDB 47 l.97), #6255."
   },
   {
     "id": "coup-de-vent",
@@ -8062,7 +8062,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "11",
+          "ch": "69",
           "parts": [
             {
               "kind": "blocs",
@@ -8949,7 +8949,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "11",
+          "ch": "69",
           "parts": [
             {
               "kind": "blocs",
@@ -9344,7 +9344,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "11",
+          "ch": "69",
           "parts": [
             {
               "kind": "blocs",
@@ -10038,7 +10038,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "07",
+          "ch": "45",
           "parts": [
             {
               "kind": "blocs",
@@ -11410,7 +11410,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "10",
+          "ch": "63",
           "parts": [
             {
               "kind": "blocs",
@@ -11921,7 +11921,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "10",
+          "ch": "63",
           "parts": [
             {
               "kind": "blocs",
@@ -12148,7 +12148,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "10",
+          "ch": "63",
           "parts": [
             {
               "kind": "blocs",
@@ -12433,7 +12433,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "10",
+          "ch": "63",
           "parts": [
             {
               "kind": "blocs",
@@ -12672,7 +12672,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "10",
+          "ch": "63",
           "parts": [
             {
               "kind": "blocs",
@@ -12847,7 +12847,7 @@
         }
       ]
     },
-    "maison": "Valeur maison : le Livre de base donne la longueur et l’épaisseur du mur sans sa hauteur ; elle est d’un mètre, comme aux Vents de Magie (VDM 10 l.493), #6255."
+    "maison": "Valeur maison : le Livre de base donne la longueur et l’épaisseur du mur sans sa hauteur ; elle est d’un mètre, comme aux Vents de Magie (VDM 63 l.247), #6255."
   },
   {
     "id": "purification",
@@ -13234,7 +13234,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "13",
       "parts": [
         {
           "kind": "blocs",
@@ -13287,7 +13287,7 @@
       "page": 32
     },
     "famille": "arcane",
-    "maison": "Valeur maison : la tête est celle d’un adversaire tombé, que ses compagnons connaissaient (ADE2 02 l.780), #6255."
+    "maison": "Valeur maison : la tête est celle d’un adversaire tombé, que ses compagnons connaissaient (ADE2 13 l.27), #6255."
   },
   {
     "id": "broyeur-d-os",
@@ -13315,7 +13315,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "13",
       "parts": [
         {
           "kind": "blocs",
@@ -13384,7 +13384,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "13",
       "parts": [
         {
           "kind": "blocs",
@@ -13772,7 +13772,7 @@
       "page": 32
     },
     "famille": "arcane",
-    "maison": "Valeur maison : les créatures choisies dans la Zone d’Effet sont le lanceur et ses alliés (ADE2 02 l.808), #5332."
+    "maison": "Valeur maison : les créatures choisies dans la Zone d’Effet sont le lanceur et ses alliés (ADE2 13 l.55), #5332."
   },
   {
     "id": "goinfre-costaud",
@@ -13803,7 +13803,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "13",
       "parts": [
         {
           "kind": "blocs",
@@ -13987,7 +13987,7 @@
       "page": 33
     },
     "famille": "arcane",
-    "maison": "Valeur maison : seul un adversaire du lanceur souhaite rejeter le don (Test de Calme Complexe) ; un allié l'accepte (ADE2 02 l.827), #5332."
+    "maison": "Valeur maison : seul un adversaire du lanceur souhaite rejeter le don (Test de Calme Complexe) ; un allié l'accepte (ADE2 13 l.74), #5332."
   },
   {
     "id": "goutemort",
@@ -14012,7 +14012,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "13",
       "parts": [
         {
           "kind": "blocs",
@@ -14079,7 +14079,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "13",
       "parts": [
         {
           "kind": "blocs",
@@ -14254,7 +14254,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "13",
       "parts": [
         {
           "kind": "blocs",
@@ -15431,7 +15431,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "04",
+          "ch": "27",
           "parts": [
             {
               "kind": "blocs",
@@ -16144,7 +16144,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "05",
+          "ch": "33",
           "parts": [
             {
               "kind": "blocs",
@@ -16823,7 +16823,7 @@
       "matiere": "metal",
       "magique": false
     },
-    "maison": "LDB 48 l.448 laisse les effets au MJ. Valeur maison révisable : l'objet d'or vaut cinq fois son prix, comme sous Splendeur Ombreuse ; l'arme devient Peu fiable et l'armure Volumineuse, comme les objets altérés de VDM 05 l.496."
+    "maison": "LDB 48 l.448 laisse les effets au MJ. Valeur maison révisable : l'objet d'or vaut cinq fois son prix, comme sous Splendeur Ombreuse ; l'arme devient Peu fiable et l'armure Volumineuse, comme les objets altérés de VDM 33 l.266."
   },
   {
     "id": "metal-changeant",
@@ -16948,7 +16948,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "05",
+          "ch": "33",
           "parts": [
             {
               "kind": "blocs",
@@ -17508,7 +17508,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "09",
+          "ch": "57",
           "parts": [
             {
               "kind": "blocs",
@@ -17873,7 +17873,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "09",
+          "ch": "57",
           "parts": [
             {
               "kind": "blocs",
@@ -18939,7 +18939,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "08",
+          "ch": "51",
           "parts": [
             {
               "kind": "blocs",
@@ -19534,7 +19534,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "08",
+          "ch": "51",
           "parts": [
             {
               "kind": "blocs",
@@ -19866,7 +19866,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "08",
+          "ch": "51",
           "parts": [
             {
               "kind": "blocs",
@@ -21450,7 +21450,7 @@
         }
       }
     ],
-    "maison": "L’eau rendue saine le reste jusqu’à la fin de la saison, et vaut pour tout le lieu où se tient le groupe (LDB 48 l.712), #6255."
+    "maison": "L’eau rendue saine le reste jusqu’à la fin de la saison, et vaut pour tout le lieu où se tient le groupe (LDB 48 l.710), #6255."
   },
   {
     "id": "eau-de-la-terre",
@@ -21632,7 +21632,7 @@
         ]
       }
     },
-    "maison": "Un mur debout arrête le trajet, ses fondations tenues pour de la pierre ; un sol pavé, dallé ou rocheux ne s’ouvre ni au départ ni à l’arrivée. Lecture révisable de LDB 48 l.725."
+    "maison": "Un mur debout arrête le trajet, ses fondations tenues pour de la pierre ; un sol pavé, dallé ou rocheux ne s’ouvre ni au départ ni à l’arrivée. Lecture révisable de LDB 48 l.723."
   },
   {
     "id": "ecorce",
@@ -22230,7 +22230,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "06",
+          "ch": "39",
           "parts": [
             {
               "kind": "blocs",
@@ -22515,7 +22515,7 @@
         }
       ]
     },
-    "maison": "LDB 48 l.786 : ôter ses chaussures fait partie du lancement et ne coûte rien ; le contact avec la terre se lit au sol naturel de la case. Valeur maison révisable."
+    "maison": "LDB 48 l.784 : ôter ses chaussures fait partie du lancement et ne coûte rien ; le contact avec la terre se lit au sol naturel de la case. Valeur maison révisable."
   },
   {
     "id": "bonne-volonte",
@@ -28536,16 +28536,8 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "103",
       "parts": [
-        {
-          "kind": "blocs",
-          "sec": "tableau-des-effets-de-l-allure-demoniaque",
-          "secOcc": 1,
-          "b0": 0,
-          "b1": 0,
-          "sum": "373e94d88879f3ff"
-        },
         {
           "kind": "blocs",
           "sec": "allure-demoniaque",
@@ -28682,7 +28674,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "103",
       "parts": [
         {
           "kind": "blocs",
@@ -28755,7 +28747,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "103",
       "parts": [
         {
           "kind": "blocs",
@@ -28836,7 +28828,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "103",
       "parts": [
         {
           "kind": "blocs",
@@ -29234,7 +29226,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "103",
       "parts": [
         {
           "kind": "blocs",
@@ -29342,7 +29334,7 @@
       "page": 80
     },
     "famille": "chaos",
-    "maison": "Valeur maison : le démon qui habite le corps lui donne le Trait Démoniaque 8+, que le livre ne chiffre pas, et combat du côté du lanceur (EDOC 13 l.339), #6255."
+    "maison": "Valeur maison : le démon qui habite le corps lui donne le Trait Démoniaque 8+, que le livre ne chiffre pas, et combat du côté du lanceur (EDOC 103 l.78), #6255."
   },
   {
     "id": "explosion-de-corruption",
@@ -29370,7 +29362,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "103",
       "parts": [
         {
           "kind": "blocs",
@@ -29452,7 +29444,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "103",
       "parts": [
         {
           "kind": "blocs",
@@ -29803,7 +29795,7 @@
     },
     "famille": "chaos",
     "once": "parDomaine",
-    "maison": "Valeur maison : tout à son obsession, la cible ne fait aucune Action (EDOC 13 l.368). L’objet de la cible est tout objet pris, volé ou reçu d’elle (l.363). La difficulté monte d’un cran à chaque échec suivi, jusqu’à Très difficile, et une réussite la rend à Accessible (l.368), #6255."
+    "maison": "Valeur maison : tout à son obsession, la cible ne fait aucune Action (EDOC 103 l.107). L’objet de la cible est tout objet pris, volé ou reçu d’elle (l.102). La difficulté monte d’un cran à chaque échec suivi, jusqu’à Très difficile, et une réussite la rend à Accessible (l.107), #6255."
   },
   {
     "id": "odieux-messager",
@@ -29828,7 +29820,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "103",
       "parts": [
         {
           "kind": "blocs",
@@ -29906,7 +29898,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "103",
       "parts": [
         {
           "kind": "blocs",
@@ -29939,7 +29931,7 @@
                       "source": {
                         "book": "ennemi-dans-l-ombre-compagnon",
                         "page": 81,
-                        "note": "EDOC 13 l.392"
+                        "note": "EDOC 103 l.131"
                       }
                     }
                   },
@@ -30491,7 +30483,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "104",
       "parts": [
         {
           "kind": "blocs",
@@ -30552,7 +30544,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "104",
       "parts": [
         {
           "kind": "blocs",
@@ -30646,7 +30638,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "104",
       "parts": [
         {
           "kind": "blocs",
@@ -30786,7 +30778,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "104",
       "parts": [
         {
           "kind": "blocs",
@@ -30928,7 +30920,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "104",
       "parts": [
         {
           "kind": "blocs",
@@ -31070,7 +31062,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "104",
       "parts": [
         {
           "kind": "blocs",
@@ -31204,7 +31196,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "104",
       "parts": [
         {
           "kind": "blocs",
@@ -31281,7 +31273,7 @@
       "page": 82
     },
     "famille": "chaos",
-    "maison": "Valeur maison : le feu se perçoit à la portée du Sort, un rayon d’Intelligence en mètres, par ceux qui s’y trouvent quand il jaillit (EDOC 13 l.481), #6255."
+    "maison": "Valeur maison : le feu se perçoit à la portée du Sort, un rayon d’Intelligence en mètres, par ceux qui s’y trouvent quand il jaillit (EDOC 104 l.90), #6255."
   },
   {
     "id": "la-main-pourpre",
@@ -31313,7 +31305,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "104",
       "parts": [
         {
           "kind": "blocs",
@@ -31379,7 +31371,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "104",
       "parts": [
         {
           "kind": "blocs",
@@ -31463,7 +31455,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "104",
       "parts": [
         {
           "kind": "blocs",
@@ -31554,7 +31546,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "104",
       "parts": [
         {
           "kind": "blocs",
@@ -31810,7 +31802,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "104",
       "parts": [
         {
           "kind": "blocs",
@@ -31880,7 +31872,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "104",
       "parts": [
         {
           "kind": "blocs",
@@ -32030,7 +32022,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "104",
       "parts": [
         {
           "kind": "blocs",
@@ -32238,7 +32230,7 @@
     },
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "17",
+      "ch": "61",
       "parts": [
         {
           "kind": "blocs",
@@ -32314,7 +32306,7 @@
     },
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "17",
+      "ch": "61",
       "parts": [
         {
           "kind": "blocs",
@@ -32381,7 +32373,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 98,
-      "note": "MSRC 17 l.149"
+      "note": "MSRC 61 l.27"
     }
   },
   {
@@ -35044,7 +35036,7 @@
     },
     "descRef": {
       "book": "aux-armes",
-      "ch": "06",
+      "ch": "40",
       "parts": [
         {
           "kind": "blocs",
@@ -35101,7 +35093,7 @@
     },
     "descRef": {
       "book": "aux-armes",
-      "ch": "06",
+      "ch": "40",
       "parts": [
         {
           "kind": "blocs",
@@ -35170,7 +35162,7 @@
     },
     "descRef": {
       "book": "aux-armes",
-      "ch": "06",
+      "ch": "40",
       "parts": [
         {
           "kind": "blocs",
@@ -35223,7 +35215,7 @@
     },
     "descRef": {
       "book": "aux-armes",
-      "ch": "06",
+      "ch": "40",
       "parts": [
         {
           "kind": "blocs",
@@ -35295,7 +35287,7 @@
     },
     "descRef": {
       "book": "aux-armes",
-      "ch": "06",
+      "ch": "40",
       "parts": [
         {
           "kind": "blocs",
@@ -35352,7 +35344,7 @@
     },
     "descRef": {
       "book": "aux-armes",
-      "ch": "06",
+      "ch": "40",
       "parts": [
         {
           "kind": "blocs",
@@ -35459,7 +35451,7 @@
     },
     "descRef": {
       "book": "aux-armes",
-      "ch": "06",
+      "ch": "40",
       "parts": [
         {
           "kind": "blocs",
@@ -35563,7 +35555,7 @@
     },
     "descRef": {
       "book": "aux-armes",
-      "ch": "06",
+      "ch": "40",
       "parts": [
         {
           "kind": "blocs",
@@ -35624,7 +35616,7 @@
     },
     "descRef": {
       "book": "aux-armes",
-      "ch": "06",
+      "ch": "40",
       "parts": [
         {
           "kind": "blocs",
@@ -42648,7 +42640,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "01",
+      "ch": "07",
       "parts": [
         {
           "kind": "blocs",
@@ -42745,7 +42737,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "01",
+      "ch": "07",
       "parts": [
         {
           "kind": "blocs",
@@ -42820,7 +42812,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "01",
+      "ch": "07",
       "parts": [
         {
           "kind": "blocs",
@@ -42896,7 +42888,7 @@
     },
     "descRef": {
       "book": "middenheim",
-      "ch": "02",
+      "ch": "31",
       "parts": [
         {
           "kind": "blocs",
@@ -42968,7 +42960,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "10",
+      "ch": "50",
       "parts": [
         {
           "kind": "blocs",
@@ -43026,7 +43018,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "10",
+      "ch": "50",
       "parts": [
         {
           "kind": "blocs",
@@ -43185,7 +43177,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "10",
+      "ch": "50",
       "parts": [
         {
           "kind": "blocs",
@@ -43268,7 +43260,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "10",
+      "ch": "50",
       "parts": [
         {
           "kind": "blocs",
@@ -43341,7 +43333,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "10",
+      "ch": "50",
       "parts": [
         {
           "kind": "blocs",
@@ -43469,7 +43461,7 @@
       "page": 87
     },
     "famille": "invocation",
-    "maison": "Valeur maison : les suivants du Chaos sont les membres des Groupes Chaos, Cultiste, Mutants, Homme-bête et Démon (MDG 10 l.278), #6255."
+    "maison": "Valeur maison : les suivants du Chaos sont les membres des Groupes Chaos, Cultiste, Mutants, Homme-bête et Démon (MDG 50 l.49), #6255."
   },
   {
     "id": "navigation-benie",
@@ -43489,7 +43481,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "10",
+      "ch": "50",
       "parts": [
         {
           "kind": "blocs",
@@ -43566,7 +43558,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "10",
+      "ch": "50",
       "parts": [
         {
           "kind": "blocs",
@@ -43697,7 +43689,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "10",
+      "ch": "50",
       "parts": [
         {
           "kind": "blocs",
@@ -43756,7 +43748,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "11",
+      "ch": "53",
       "parts": [
         {
           "kind": "blocs",
@@ -43879,7 +43871,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "11",
+      "ch": "53",
       "parts": [
         {
           "kind": "blocs",
@@ -43949,7 +43941,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "11",
+      "ch": "53",
       "parts": [
         {
           "kind": "blocs",
@@ -44032,7 +44024,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "11",
+      "ch": "53",
       "parts": [
         {
           "kind": "blocs",
@@ -44093,7 +44085,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "11",
+      "ch": "53",
       "parts": [
         {
           "kind": "blocs",
@@ -44168,7 +44160,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "11",
+      "ch": "53",
       "parts": [
         {
           "kind": "blocs",
@@ -44242,7 +44234,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "11",
+      "ch": "53",
       "parts": [
         {
           "kind": "blocs",
@@ -44309,7 +44301,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "02",
+      "ch": "11",
       "parts": [
         {
           "kind": "blocs",
@@ -44447,7 +44439,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "02",
+      "ch": "11",
       "parts": [
         {
           "kind": "blocs",
@@ -44485,7 +44477,7 @@
     "domain": {
       "id": "vie"
     },
-    "maison": "Les tonneaux du bord sont les plus nombreux qui s’y soient trouvés pleins depuis qu’on y boit. Valeur maison révisable (MDG 02 l.212)."
+    "maison": "Les tonneaux du bord sont les plus nombreux qui s’y soient trouvés pleins depuis qu’on y boit. Valeur maison révisable (MDG 11 l.41)."
   },
   {
     "id": "tourbillon",
@@ -44521,7 +44513,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "02",
+      "ch": "11",
       "parts": [
         {
           "kind": "blocs",
@@ -44727,7 +44719,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "02",
+      "ch": "11",
       "parts": [
         {
           "kind": "blocs",
@@ -44804,7 +44796,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "02",
+      "ch": "11",
       "parts": [
         {
           "kind": "blocs",
@@ -44869,7 +44861,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "02",
+      "ch": "11",
       "parts": [
         {
           "kind": "blocs",
@@ -44983,7 +44975,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "04",
+      "ch": "27",
       "parts": [
         {
           "kind": "blocs",
@@ -45069,7 +45061,7 @@
       "id": "lumiere"
     },
     "famille": "arcane",
-    "maison": "Valeur maison : une créature qui a le Trait Vol se tient en l’air, et quitte le contact du sol, sauf À Terre ou Inconsciente (VDM 04 l.270 ; LDB 85 l.433), #6255."
+    "maison": "Valeur maison : une créature qui a le Trait Vol se tient en l’air, et quitte le contact du sol, sauf À Terre ou Inconsciente (VDM 27 l.21 ; LDB 85 l.433), #6255."
   },
   {
     "id": "bibliothecaire-instantane-de-meissner",
@@ -45093,7 +45085,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "04",
+      "ch": "27",
       "parts": [
         {
           "kind": "blocs",
@@ -45190,7 +45182,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "04",
+      "ch": "27",
       "parts": [
         {
           "kind": "blocs",
@@ -45318,7 +45310,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "04",
+      "ch": "27",
       "parts": [
         {
           "kind": "blocs",
@@ -45409,7 +45401,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "04",
+      "ch": "27",
       "parts": [
         {
           "kind": "blocs",
@@ -45590,7 +45582,7 @@
       "id": "lumiere"
     },
     "famille": "arcane",
-    "maison": "L’effondrement partiel d’une structure touchée vaut les 20 Dégâts de la crevasse qui se referme. Valeur maison révisable (VDM 04 l.339)."
+    "maison": "L’effondrement partiel d’une structure touchée vaut les 20 Dégâts de la crevasse qui se referme. Valeur maison révisable (VDM 27 l.90)."
   },
   {
     "id": "distorsion-temporelle",
@@ -45619,7 +45611,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "04",
+      "ch": "27",
       "parts": [
         {
           "kind": "blocs",
@@ -45687,7 +45679,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "04",
+      "ch": "27",
       "parts": [
         {
           "kind": "blocs",
@@ -45819,7 +45811,7 @@
         ]
       }
     ],
-    "maison": "Le Round de plus que coûte chaque agrandissement prend l’Action d’un tour du lanceur, comme le lancer ; la forme courbe est un demi-cercle autour de lui ; l’ouverture, au milieu du mur, a un mètre de large. Valeurs maison révisables (VDM 04 l.359, #6255)."
+    "maison": "Le Round de plus que coûte chaque agrandissement prend l’Action d’un tour du lanceur, comme le lancer ; la forme courbe est un demi-cercle autour de lui ; l’ouverture, au milieu du mur, a un mètre de large. Valeurs maison révisables (VDM 27 l.110, #6255)."
   },
   {
     "id": "edifice-illumine",
@@ -45835,7 +45827,7 @@
       "kind": "area",
       "span": "diameter",
       "metres": 10,
-      "maison": "10 mètres de diamètre : la source nomme le bâtiment sans le chiffrer (VDM 04 l.375)."
+      "maison": "10 mètres de diamètre : la source nomme le bâtiment sans le chiffrer (VDM 27 l.126)."
     },
     "duration": {
       "kind": "clock",
@@ -45846,7 +45838,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "04",
+      "ch": "27",
       "parts": [
         {
           "kind": "blocs",
@@ -45957,7 +45949,7 @@
                 "kind": "area",
                 "span": "diameter",
                 "metres": 20,
-                "maison": "20 mètres de diamètre : la source nomme le bâtiment sans le chiffrer (VDM 04 l.375)."
+                "maison": "20 mètres de diamètre : la source nomme le bâtiment sans le chiffrer (VDM 27 l.126)."
               }
             }
           },
@@ -45970,7 +45962,7 @@
                 "kind": "area",
                 "span": "diameter",
                 "metres": 40,
-                "maison": "40 mètres de diamètre : la source nomme le bâtiment sans le chiffrer (VDM 04 l.375)."
+                "maison": "40 mètres de diamètre : la source nomme le bâtiment sans le chiffrer (VDM 27 l.126)."
               }
             }
           }
@@ -46000,7 +45992,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "04",
+      "ch": "27",
       "parts": [
         {
           "kind": "blocs",
@@ -46285,7 +46277,7 @@
       "id": "lumiere"
     },
     "famille": "arcane",
-    "maison": "La source brûle ce que le livre lui donne : une torche 1 heure (CRB 100 l.56), une lampe à huile 4 heures et une petite flamme 8 (LDB 74 l.52). Valeurs maison : une lanterne et une lampe tempête brûlent la même huile, un brasero que l’on nourrit la journée que le Sort permet au plus ; le joueur nomme la source qu’il touche, sa lumière à sa place (VDM 04 l.416), #6255."
+    "maison": "La source brûle ce que le livre lui donne : une torche 1 heure (CRB 100 l.56), une lampe à huile 4 heures et une petite flamme 8 (LDB 74 l.52). Valeurs maison : une lanterne et une lampe tempête brûlent la même huile, un brasero que l’on nourrit la journée que le Sort permet au plus ; le joueur nomme la source qu’il touche, sa lumière à sa place (VDM 27 l.167), #6255."
   },
   {
     "id": "intention-inspiree",
@@ -46310,7 +46302,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "04",
+      "ch": "27",
       "parts": [
         {
           "kind": "blocs",
@@ -46421,7 +46413,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "04",
+      "ch": "27",
       "parts": [
         {
           "kind": "blocs",
@@ -46502,7 +46494,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "04",
+      "ch": "27",
       "parts": [
         {
           "kind": "blocs",
@@ -46607,7 +46599,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "04",
+      "ch": "27",
       "parts": [
         {
           "kind": "blocs",
@@ -46743,7 +46735,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "04",
+      "ch": "27",
       "parts": [
         {
           "kind": "blocs",
@@ -46838,7 +46830,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "04",
+      "ch": "27",
       "parts": [
         {
           "kind": "blocs",
@@ -47048,7 +47040,7 @@
       "id": "lumiere"
     },
     "famille": "arcane",
-    "maison": "Un décor sans Encombrement se soulève s’il ne dépasse pas 1 mètre ; l’orbe porte l’objet une fois par Round, sans coûter l’Action. Valeur maison révisable (VDM 04 l.507)."
+    "maison": "Un décor sans Encombrement se soulève s’il ne dépasse pas 1 mètre ; l’orbe porte l’objet une fois par Round, sans coûter l’Action. Valeur maison révisable (VDM 27 l.258)."
   },
   {
     "id": "yeux-de-volans",
@@ -47071,7 +47063,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "04",
+      "ch": "27",
       "parts": [
         {
           "kind": "blocs",
@@ -47153,7 +47145,7 @@
       "id": "lumiere"
     },
     "famille": "arcane",
-    "maison": "Le regard porte à (Initiative) mètres, et n’y reconnaît que les mutations du corps. Valeur maison révisable (VDM 04 l.533)."
+    "maison": "Le regard porte à (Initiative) mètres, et n’y reconnaît que les mutations du corps. Valeur maison révisable (VDM 27 l.284)."
   },
   {
     "id": "armure-de-fer-blanc",
@@ -47184,7 +47176,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "05",
+      "ch": "33",
       "parts": [
         {
           "kind": "blocs",
@@ -47281,7 +47273,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "05",
+      "ch": "33",
       "parts": [
         {
           "kind": "blocs",
@@ -47328,7 +47320,7 @@
     },
     "famille": "arcane",
     "plusieursExemplaires": true,
-    "maison": "Un phénomène naturel est ici tout ce qui blesse la surface sans être une attaque, un Sort ni une magie. Valeur maison révisable (#6255). S’abriter derrière le Bouclier, c’est se tenir dans sa Zone d’Effet, qui que l’on soit. Lecture révisable (VDM 05 l.269)."
+    "maison": "Un phénomène naturel est ici tout ce qui blesse la surface sans être une attaque, un Sort ni une magie. Valeur maison révisable (#6255). S’abriter derrière le Bouclier, c’est se tenir dans sa Zone d’Effet, qui que l’on soit. Lecture révisable (VDM 33 l.39)."
   },
   {
     "id": "boussole-d-argent-de-puchta",
@@ -47357,7 +47349,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "05",
+      "ch": "33",
       "parts": [
         {
           "kind": "blocs",
@@ -47440,7 +47432,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "05",
+      "ch": "33",
       "parts": [
         {
           "kind": "blocs",
@@ -47519,7 +47511,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "05",
+      "ch": "33",
       "parts": [
         {
           "kind": "blocs",
@@ -47699,7 +47691,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "05",
+      "ch": "33",
       "parts": [
         {
           "kind": "blocs",
@@ -47793,7 +47785,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "05",
+      "ch": "33",
       "parts": [
         {
           "kind": "blocs",
@@ -47882,7 +47874,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "05",
+      "ch": "33",
       "parts": [
         {
           "kind": "blocs",
@@ -48044,7 +48036,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "05",
+      "ch": "33",
       "parts": [
         {
           "kind": "blocs",
@@ -48249,7 +48241,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "05",
+      "ch": "33",
       "parts": [
         {
           "kind": "blocs",
@@ -48352,7 +48344,7 @@
     "famille": "arcane",
     "missile": true,
     "damage": 2,
-    "maison": "Enlever l’acide : une Action et un Test d’Athlétisme Intermédiaire (+0), comme l’État En flammes (LDB 16). Valeur maison révisable (#7548). La gravure, une douzaine de mots par Round, et la rune secrète, qu’un autre sorcier Doré révèle par ce Sort, sont un message que les joueurs se disent : le jeu n’a pas de texte gravé, et rien n’en dépend (VDM 05 l.395).",
+    "maison": "Enlever l’acide : une Action et un Test d’Athlétisme Intermédiaire (+0), comme l’État En flammes (LDB 16). Valeur maison révisable (#7548). La gravure, une douzaine de mots par Round, et la rune secrète, qu’un autre sorcier Doré révèle par ce Sort, sont un message que les joueurs se disent : le jeu n’a pas de texte gravé, et rien n’en dépend (VDM 33 l.165).",
     "missileContre": {
       "kind": "all",
       "of": [
@@ -48396,7 +48388,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "05",
+      "ch": "33",
       "parts": [
         {
           "kind": "blocs",
@@ -48545,7 +48537,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "05",
+      "ch": "33",
       "parts": [
         {
           "kind": "blocs",
@@ -48655,7 +48647,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "05",
+      "ch": "33",
       "parts": [
         {
           "kind": "blocs",
@@ -48720,7 +48712,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "05",
+      "ch": "33",
       "parts": [
         {
           "kind": "blocs",
@@ -48836,7 +48828,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "05",
+      "ch": "33",
       "parts": [
         {
           "kind": "blocs",
@@ -48924,7 +48916,7 @@
       "id": "metal"
     },
     "famille": "arcane",
-    "maison": "Valeur maison : aucun autre usage que la réparation et le frittage décrits n'est admis, la source réservant les « usages créatifs » à l'approbation d'un MJ absent (VDM 05 l.496), #5332. Le frittage aide les Tests de Métier (Forgeron) de l’heure qui suit, de +1 DR. Valeur maison révisable (VDM 05 l.496).",
+    "maison": "Valeur maison : aucun autre usage que la réparation et le frittage décrits n'est admis, la source réservant les « usages créatifs » à l'approbation d'un MJ absent (VDM 33 l.266), #5332. Le frittage aide les Tests de Métier (Forgeron) de l’heure qui suit, de +1 DR. Valeur maison révisable (VDM 33 l.266).",
     "cibleObjet": {
       "dans": "possessions",
       "matiere": "metal"
@@ -48955,7 +48947,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "05",
+      "ch": "33",
       "parts": [
         {
           "kind": "blocs",
@@ -49055,7 +49047,7 @@
       "id": "metal"
     },
     "famille": "arcane",
-    "maison": "Valeur maison : l’artisan compétent est le marchand dont l’étal vend ce genre d’objet, et il la reconnaît sans Test (VDM 05 l.502-508), #6255."
+    "maison": "Valeur maison : l’artisan compétent est le marchand dont l’étal vend ce genre d’objet, et il la reconnaît sans Test (VDM 33 l.272-278), #6255."
   },
   {
     "id": "almanach",
@@ -49077,7 +49069,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "06",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -49386,7 +49378,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "06",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -49453,7 +49445,7 @@
       "id": "vie"
     },
     "famille": "arcane",
-    "maison": "Valeur maison : le mort revient à 1 Blessure, la source ne rendant que la vie (VDM 06 l.270). MyEdO/game#6255"
+    "maison": "Valeur maison : le mort revient à 1 Blessure, la source ne rendant que la vie (VDM 39 l.29). MyEdO/game#6255"
   },
   {
     "id": "cercueil-de-jade",
@@ -49483,7 +49475,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "06",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -49611,7 +49603,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "06",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -49736,7 +49728,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "06",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -49848,7 +49840,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "06",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -49928,7 +49920,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "06",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -50019,7 +50011,7 @@
       "id": "vie"
     },
     "famille": "arcane",
-    "maison": "Valeur maison : la Forêt de Sang vaut une palissade de pieux, BE 5 et 30 Blessures (AA 10), sous les coups ; tout feu qui la touche la brûle (VDM 06 l.335), #6255."
+    "maison": "Valeur maison : la Forêt de Sang vaut une palissade de pieux, BE 5 et 30 Blessures (AA 76), sous les coups ; tout feu qui la touche la brûle (VDM 39 l.94), #6255."
   },
   {
     "id": "croissance-vitale",
@@ -50047,7 +50039,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "06",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -50254,7 +50246,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "06",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -50613,7 +50605,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "06",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -50710,7 +50702,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "06",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -50829,7 +50821,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "06",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -50915,7 +50907,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "06",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -51089,7 +51081,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "06",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -51180,7 +51172,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "06",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -51265,7 +51257,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "06",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -51490,7 +51482,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "07",
+      "ch": "45",
       "parts": [
         {
           "kind": "blocs",
@@ -51590,7 +51582,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "07",
+      "ch": "45",
       "parts": [
         {
           "kind": "blocs",
@@ -51663,7 +51655,7 @@
       "id": "cieux"
     },
     "famille": "arcane",
-    "maison": "Le Sort dit en une fois toute l’intention de la cible : les questions suivantes de l’incantation n’ont plus d’objet. Toucher la cible, c’est l’avoir à portée de main, sans autre Test que l’Incantation. Valeur maison révisable (VDM 07 l.297-299)."
+    "maison": "Le Sort dit en une fois toute l’intention de la cible : les questions suivantes de l’incantation n’ont plus d’objet. Toucher la cible, c’est l’avoir à portée de main, sans autre Test que l’Incantation. Valeur maison révisable (VDM 45 l.64-66)."
   },
   {
     "id": "ennemi-previsible",
@@ -51687,7 +51679,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "07",
+      "ch": "45",
       "parts": [
         {
           "kind": "blocs",
@@ -51739,7 +51731,7 @@
       "id": "cieux"
     },
     "famille": "arcane",
-    "maison": "Les (Bonus d’Initiative) Rounds d’avance se jouent en distance : 8 m de marche par Round, celle d’un Mouvement de 4. Valeur maison révisable (VDM 07 l.315)."
+    "maison": "Les (Bonus d’Initiative) Rounds d’avance se jouent en distance : 8 m de marche par Round, celle d’un Mouvement de 4. Valeur maison révisable (VDM 45 l.82)."
   },
   {
     "id": "lames-d-azur",
@@ -51762,7 +51754,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "07",
+      "ch": "45",
       "parts": [
         {
           "kind": "blocs",
@@ -52084,7 +52076,7 @@
       "id": "cieux"
     },
     "famille": "arcane",
-    "maison": "Les lames frappent l’adversaire Engagé au début du Round, avant toute attaque, et qui charge le lanceur dès son arrivée ; celui qui tient une arme Longue, à la fin du Round, son attaque passée. Valeur maison révisable (VDM 07 l.333)."
+    "maison": "Les lames frappent l’adversaire Engagé au début du Round, avant toute attaque, et qui charge le lanceur dès son arrivée ; celui qui tient une arme Longue, à la fin du Round, son attaque passée. Valeur maison révisable (VDM 45 l.100)."
   },
   {
     "id": "lentille-celeste",
@@ -52108,7 +52100,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "07",
+      "ch": "45",
       "parts": [
         {
           "kind": "blocs",
@@ -52204,7 +52196,7 @@
       "id": "cieux"
     },
     "famille": "arcane",
-    "maison": "Le lanceur observe les étoiles dès l’incantation, dehors et hors de la vue du soleil ; le bonus du prochain Test d’Orientation se perd après un jour. Valeur maison révisable (VDM 07 l.341)."
+    "maison": "Le lanceur observe les étoiles dès l’incantation, dehors et hors de la vue du soleil ; le bonus du prochain Test d’Orientation se perd après un jour. Valeur maison révisable (VDM 45 l.108)."
   },
   {
     "id": "lueur-stellaire",
@@ -52228,7 +52220,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "07",
+      "ch": "45",
       "parts": [
         {
           "kind": "blocs",
@@ -52330,7 +52322,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "07",
+      "ch": "45",
       "parts": [
         {
           "kind": "blocs",
@@ -52450,7 +52442,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "07",
+      "ch": "45",
       "parts": [
         {
           "kind": "blocs",
@@ -52539,7 +52531,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "07",
+      "ch": "45",
       "parts": [
         {
           "kind": "blocs",
@@ -52751,7 +52743,7 @@
       "id": "cieux"
     },
     "famille": "arcane",
-    "maison": "Le Test d’Exposition des Rounds suivants est Intermédiaire (+0) ; diriger le mistral ailleurs coûte l’Action du lanceur. Valeur maison révisable (VDM 07 l.402). La glace gagne 3 centimètres par Round au même endroit et porte un homme à 12, au quatrième. Un échec d’Exposition, soit 10 points de Caractéristique, se retire par heure. Valeur maison révisable (VDM 07 l.402-404)."
+    "maison": "Le Test d’Exposition des Rounds suivants est Intermédiaire (+0) ; diriger le mistral ailleurs coûte l’Action du lanceur. Valeur maison révisable (VDM 45 l.169). La glace gagne 3 centimètres par Round au même endroit et porte un homme à 12, au quatrième. Un échec d’Exposition, soit 10 points de Caractéristique, se retire par heure. Valeur maison révisable (VDM 45 l.169-171)."
   },
   {
     "id": "nettoyage-impeccable",
@@ -52776,7 +52768,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "07",
+      "ch": "45",
       "parts": [
         {
           "kind": "blocs",
@@ -52891,7 +52883,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "07",
+      "ch": "45",
       "parts": [
         {
           "kind": "blocs",
@@ -52980,7 +52972,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "07",
+      "ch": "45",
       "parts": [
         {
           "kind": "blocs",
@@ -53134,7 +53126,7 @@
       "id": "cieux"
     },
     "famille": "arcane",
-    "maison": "Le lancer annoncé est le prochain Test du lanceur sur la Compétence choisie, ou la prochaine attaque qui le vise. Le moment opportun que dit le Test réussi : le temps du lendemain. Valeur maison révisable (VDM 07 l.439-443)."
+    "maison": "Le lancer annoncé est le prochain Test du lanceur sur la Compétence choisie, ou la prochaine attaque qui le vise. Le moment opportun que dit le Test réussi : le temps du lendemain. Valeur maison révisable (VDM 45 l.206-210)."
   },
   {
     "id": "projection-astrale",
@@ -53158,7 +53150,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "07",
+      "ch": "45",
       "parts": [
         {
           "kind": "blocs",
@@ -53365,7 +53357,7 @@
       "id": "cieux"
     },
     "famille": "arcane",
-    "maison": "Le corps endormi est Sans défense, sans Action ni Mouvement ; l’esprit revient par son Action, d’où qu’il soit, et le corps s’éveille à la fin du Round ; à la fin du Sort, le lanceur qui n’est pas revenu dit s’il revient à temps. Valeur maison révisable (VDM 07 l.453)."
+    "maison": "Le corps endormi est Sans défense, sans Action ni Mouvement ; l’esprit revient par son Action, d’où qu’il soit, et le corps s’éveille à la fin du Round ; à la fin du Sort, le lanceur qui n’est pas revenu dit s’il revient à temps. Valeur maison révisable (VDM 45 l.220)."
   },
   {
     "id": "que-soufflent-les-quatre-vents",
@@ -53394,7 +53386,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "07",
+      "ch": "45",
       "parts": [
         {
           "kind": "blocs",
@@ -53524,7 +53516,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "07",
+      "ch": "45",
       "parts": [
         {
           "kind": "blocs",
@@ -53725,7 +53717,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "07",
+      "ch": "45",
       "parts": [
         {
           "kind": "blocs",
@@ -53816,7 +53808,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "08",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -53931,7 +53923,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "08",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -54011,7 +54003,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "08",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -54170,7 +54162,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "08",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -54364,7 +54356,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "08",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -54503,7 +54495,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "08",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -54623,7 +54615,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "08",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -54791,7 +54783,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "08",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -54947,7 +54939,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "08",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -55175,7 +55167,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "08",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -55210,7 +55202,7 @@
       "id": "ombres"
     },
     "famille": "arcane",
-    "maison": "La taille d’une maison : 10 mètres dans sa plus grande dimension. Aucun décor n’est tenu pour un point de repère connu. Valeur maison révisable (VDM 08 l.403-405)."
+    "maison": "La taille d’une maison : 10 mètres dans sa plus grande dimension. Aucun décor n’est tenu pour un point de repère connu. Valeur maison révisable (VDM 51 l.167-169)."
   },
   {
     "id": "ombre-errante",
@@ -55234,7 +55226,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "08",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -55401,7 +55393,7 @@
       "id": "ombres"
     },
     "famille": "arcane",
-    "maison": "L’ombre meurt au Round qu’elle finit dans le noir, hors du soleil et de toute lumière qui l’atteigne : la portée des lumières tient lieu des 44 mètres. Valeur maison révisable (VDM 08 l.449)."
+    "maison": "L’ombre meurt au Round qu’elle finit dans le noir, hors du soleil et de toute lumière qui l’atteigne : la portée des lumières tient lieu des 44 mètres. Valeur maison révisable (VDM 51 l.213)."
   },
   {
     "id": "poches-profondes",
@@ -55426,7 +55418,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "08",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -55503,7 +55495,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "08",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -55584,7 +55576,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "08",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -55690,7 +55682,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "08",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -56069,7 +56061,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "08",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -56214,7 +56206,7 @@
         ]
       }
     },
-    "maison": "Le Test de Calme se joue après chaque attaque que le traître livre ; est très dangereux de sauter, de traverser une zone qui blesse, d’attaquer plus grand que soi de deux crans de Taille. Valeur maison révisable (VDM 08 l.546, l.548)."
+    "maison": "Le Test de Calme se joue après chaque attaque que le traître livre ; est très dangereux de sauter, de traverser une zone qui blesse, d’attaquer plus grand que soi de deux crans de Taille. Valeur maison révisable (VDM 51 l.310, l.312)."
   },
   {
     "id": "amarante",
@@ -56238,7 +56230,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "09",
+      "ch": "57",
       "parts": [
         {
           "kind": "blocs",
@@ -56422,7 +56414,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "09",
+      "ch": "57",
       "parts": [
         {
           "kind": "blocs",
@@ -56593,7 +56585,7 @@
       "id": "mort"
     },
     "famille": "arcane",
-    "maison": "Le lanceur choisit où et comment il ouvre le réceptacle ; mal ouvert, le fantôme de la victime n’obéit à personne. Valeur maison révisable (VDM 09 l.267). Une Imparfaite de Télépathie brise le réceptacle, que l’âme ait servi d’intermédiaire ou non (VDM 09 l.269)."
+    "maison": "Le lanceur choisit où et comment il ouvre le réceptacle ; mal ouvert, le fantôme de la victime n’obéit à personne. Valeur maison révisable (VDM 57 l.31). Une Imparfaite de Télépathie brise le réceptacle, que l’âme ait servi d’intermédiaire ou non (VDM 57 l.33)."
   },
   {
     "id": "apercu-de-la-mort",
@@ -56627,7 +56619,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "09",
+      "ch": "57",
       "parts": [
         {
           "kind": "blocs",
@@ -56872,7 +56864,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "09",
+      "ch": "57",
       "parts": [
         {
           "kind": "blocs",
@@ -57074,7 +57066,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "09",
+      "ch": "57",
       "parts": [
         {
           "kind": "blocs",
@@ -57217,7 +57209,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "09",
+      "ch": "57",
       "parts": [
         {
           "kind": "blocs",
@@ -57633,7 +57625,7 @@
       "id": "mort"
     },
     "famille": "arcane",
-    "maison": "Les 50 % d’« ailleurs » se partagent entre les autres Localisations au prorata de leur part du Tableau (LDB 13 l.137-145). Valeur maison révisable (VDM 09 l.337)."
+    "maison": "Les 50 % d’« ailleurs » se partagent entre les autres Localisations au prorata de leur part du Tableau (LDB 13 l.137-145). Valeur maison révisable (VDM 57 l.101)."
   },
   {
     "id": "embrasser-son-destin",
@@ -57666,7 +57658,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "09",
+      "ch": "57",
       "parts": [
         {
           "kind": "blocs",
@@ -57777,7 +57769,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "09",
+      "ch": "57",
       "parts": [
         {
           "kind": "blocs",
@@ -57865,7 +57857,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "09",
+      "ch": "57",
       "parts": [
         {
           "kind": "blocs",
@@ -57956,7 +57948,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "09",
+      "ch": "57",
       "parts": [
         {
           "kind": "blocs",
@@ -58190,7 +58182,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "09",
+      "ch": "57",
       "parts": [
         {
           "kind": "blocs",
@@ -58428,7 +58420,7 @@
       "id": "mort"
     },
     "famille": "arcane",
-    "maison": "Le Sort garde la dépouille visée, en attente tant qu’elle n’a pas été pillée ; un d4 désigne le membre du premier pilleur. Valeur maison révisable (VDM 09 l.415)."
+    "maison": "Le Sort garde la dépouille visée, en attente tant qu’elle n’a pas été pillée ; un d4 désigne le membre du premier pilleur. Valeur maison révisable (VDM 57 l.179)."
   },
   {
     "id": "parent-sauvage-de-zandox",
@@ -58452,7 +58444,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "09",
+      "ch": "57",
       "parts": [
         {
           "kind": "blocs",
@@ -58522,7 +58514,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "09",
+      "ch": "57",
       "parts": [
         {
           "kind": "blocs",
@@ -58674,7 +58666,7 @@
       "id": "mort"
     },
     "famille": "arcane",
-    "maison": "Valeur maison : les créatures végétales sont celles du Groupe des Farfadets, dryades, lémures et hommes-arbres (VDM 09 l.450)."
+    "maison": "Valeur maison : les créatures végétales sont celles du Groupe des Farfadets, dryades, lémures et hommes-arbres (VDM 57 l.214)."
   },
   {
     "id": "shyish-a-decouvert",
@@ -58699,7 +58691,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "09",
+      "ch": "57",
       "parts": [
         {
           "kind": "blocs",
@@ -58822,7 +58814,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "09",
+      "ch": "57",
       "parts": [
         {
           "kind": "blocs",
@@ -59023,7 +59015,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "09",
+      "ch": "57",
       "parts": [
         {
           "kind": "blocs",
@@ -59095,7 +59087,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "10",
+      "ch": "63",
       "parts": [
         {
           "kind": "blocs",
@@ -59264,7 +59256,7 @@
       "id": "feu"
     },
     "famille": "arcane",
-    "maison": "Valeur maison : embrasés, le sol, l’eau et la pierre de la zone brûlent le temps du Sort, et donnent 1 État En flammes à qui y entre ou s’y tient à la fin du Round (VDM 10 l.267), #6255."
+    "maison": "Valeur maison : embrasés, le sol, l’eau et la pierre de la zone brûlent le temps du Sort, et donnent 1 État En flammes à qui y entre ou s’y tient à la fin du Round (VDM 63 l.21), #6255."
   },
   {
     "id": "blizzard-ardent-d-ygethmor",
@@ -59295,7 +59287,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "10",
+      "ch": "63",
       "parts": [
         {
           "kind": "blocs",
@@ -59424,7 +59416,7 @@
       "id": "feu"
     },
     "famille": "arcane",
-    "maison": "Moment des Dégâts et du Test : la fin de chaque Round, dès celui du lancer, comme les zones voisines (LDB 48 l.100 ; VDM 10 l.480 ; VDM 15 l.358). Valeur maison révisable (#7548). Un seul jet de 25 % par Round vaut pour tous les feux du décor de la zone. Valeur maison révisable (#6255)."
+    "maison": "Moment des Dégâts et du Test : la fin de chaque Round, dès celui du lancer, comme les zones voisines (LDB 48 l.100 ; VDM 63 l.234 ; VDM 97 l.124). Valeur maison révisable (#7548). Un seul jet de 25 % par Round vaut pour tous les feux du décor de la zone. Valeur maison révisable (#6255)."
   },
   {
     "id": "cognat-de-l-atre",
@@ -59448,7 +59440,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "10",
+      "ch": "63",
       "parts": [
         {
           "kind": "blocs",
@@ -59619,7 +59611,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "10",
+      "ch": "63",
       "parts": [
         {
           "kind": "blocs",
@@ -59883,7 +59875,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "10",
+      "ch": "63",
       "parts": [
         {
           "kind": "blocs",
@@ -60084,7 +60076,7 @@
       "id": "feu"
     },
     "famille": "arcane",
-    "maison": "Les vêtements et les possessions sont ignifugés : aucun feu du jeu ne consume ce que l’on porte (VDM 10 l.343)."
+    "maison": "Les vêtements et les possessions sont ignifugés : aucun feu du jeu ne consume ce que l’on porte (VDM 63 l.97)."
   },
   {
     "id": "embrasement",
@@ -60109,7 +60101,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "10",
+      "ch": "63",
       "parts": [
         {
           "kind": "blocs",
@@ -60228,7 +60220,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "10",
+      "ch": "63",
       "parts": [
         {
           "kind": "blocs",
@@ -60408,7 +60400,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "10",
+      "ch": "63",
       "parts": [
         {
           "kind": "blocs",
@@ -60562,7 +60554,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "10",
+      "ch": "63",
       "parts": [
         {
           "kind": "blocs",
@@ -60709,7 +60701,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "10",
+      "ch": "63",
       "parts": [
         {
           "kind": "blocs",
@@ -60798,7 +60790,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "10",
+      "ch": "63",
       "parts": [
         {
           "kind": "blocs",
@@ -61052,7 +61044,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "10",
+      "ch": "63",
       "parts": [
         {
           "kind": "blocs",
@@ -61153,7 +61145,7 @@
       "id": "feu"
     },
     "famille": "arcane",
-    "maison": "Un litre d’alcool fort vaut dix verres d’alcool rude (`alcool-rude-verre`). Le plat épicé pris à l’Échec donne 1 État Exténué pour un jour, le livre ne chiffrant pas les problèmes de digestion (VDM 10 l.466). Valeur maison révisable (#6255)."
+    "maison": "Un litre d’alcool fort vaut dix verres d’alcool rude (`alcool-rude-verre`). Le plat épicé pris à l’Échec donne 1 État Exténué pour un jour, le livre ne chiffrant pas les problèmes de digestion (VDM 63 l.220). Valeur maison révisable (#6255)."
   },
   {
     "id": "sang-bouillant",
@@ -61175,7 +61167,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "10",
+      "ch": "63",
       "parts": [
         {
           "kind": "blocs",
@@ -61376,7 +61368,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "10",
+      "ch": "63",
       "parts": [
         {
           "kind": "blocs",
@@ -61491,7 +61483,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "10",
+      "ch": "63",
       "parts": [
         {
           "kind": "blocs",
@@ -61606,7 +61598,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "10",
+      "ch": "63",
       "parts": [
         {
           "kind": "blocs",
@@ -61771,7 +61763,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "11",
+      "ch": "69",
       "parts": [
         {
           "kind": "blocs",
@@ -61828,7 +61820,7 @@
       "id": "bete"
     },
     "famille": "arcane",
-    "maison": "Valeur maison : la monture appelée est un Sanglier (`sanglier`), l'un des trois exemples du texte, faute de région modélisée (VDM 11 l.257), #5332."
+    "maison": "Valeur maison : la monture appelée est un Sanglier (`sanglier`), l'un des trois exemples du texte, faute de région modélisée (VDM 69 l.19), #5332."
   },
   {
     "id": "bete-indomptee",
@@ -61849,7 +61841,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "11",
+      "ch": "69",
       "parts": [
         {
           "kind": "blocs",
@@ -62142,7 +62134,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "11",
+      "ch": "69",
       "parts": [
         {
           "kind": "blocs",
@@ -62228,7 +62220,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "11",
+      "ch": "69",
       "parts": [
         {
           "kind": "blocs",
@@ -62333,7 +62325,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "11",
+      "ch": "69",
       "parts": [
         {
           "kind": "blocs",
@@ -62411,7 +62403,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "11",
+      "ch": "69",
       "parts": [
         {
           "kind": "blocs",
@@ -62684,7 +62676,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "11",
+      "ch": "69",
       "parts": [
         {
           "kind": "blocs",
@@ -62759,7 +62751,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "11",
+      "ch": "69",
       "parts": [
         {
           "kind": "blocs",
@@ -62846,7 +62838,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "11",
+      "ch": "69",
       "parts": [
         {
           "kind": "blocs",
@@ -62915,7 +62907,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "11",
+      "ch": "69",
       "parts": [
         {
           "kind": "blocs",
@@ -62999,7 +62991,7 @@
       "id": "bete"
     },
     "famille": "arcane",
-    "maison": "L’odorat porte à (Initiative) mètres. Valeur maison révisable (VDM 11 l.434)."
+    "maison": "L’odorat porte à (Initiative) mètres. Valeur maison révisable (VDM 69 l.196)."
   },
   {
     "id": "transe-ambree",
@@ -63028,7 +63020,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "11",
+      "ch": "69",
       "parts": [
         {
           "kind": "blocs",
@@ -63250,7 +63242,7 @@
       "id": "bete"
     },
     "famille": "arcane",
-    "maison": "Valeur maison : seule une cible adversaire du lanceur tente le Test de Calme Difficile (−20) pour résister ; le lanceur et ses alliés sont des cibles volontaires (VDM 11 l.446-448), #5332. La cible ne garde aucun souvenir de sa transe : figée, elle n’en a rien tiré que le jeu puisse lui ôter (VDM 11 l.446)."
+    "maison": "Valeur maison : seule une cible adversaire du lanceur tente le Test de Calme Difficile (−20) pour résister ; le lanceur et ses alliés sont des cibles volontaires (VDM 69 l.208-210), #5332. La cible ne garde aucun souvenir de sa transe : figée, elle n’en a rien tiré que le jeu puisse lui ôter (VDM 69 l.208)."
   },
   {
     "id": "transformation-de-kadon",
@@ -63273,7 +63265,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "11",
+      "ch": "69",
       "parts": [
         {
           "kind": "blocs",
@@ -63475,7 +63467,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "11",
+      "ch": "69",
       "parts": [
         {
           "kind": "blocs",
@@ -63648,7 +63640,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "11",
+      "ch": "69",
       "parts": [
         {
           "kind": "blocs",
@@ -63777,7 +63769,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "11",
+      "ch": "69",
       "parts": [
         {
           "kind": "blocs",
@@ -63844,7 +63836,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "11",
+      "ch": "69",
       "parts": [
         {
           "kind": "blocs",
@@ -63911,7 +63903,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "11",
       "parts": [
         {
           "kind": "blocs",
@@ -63977,7 +63969,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "11",
       "parts": [
         {
           "kind": "blocs",
@@ -64060,7 +64052,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "11",
       "parts": [
         {
           "kind": "blocs",
@@ -64159,7 +64151,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "11",
       "parts": [
         {
           "kind": "blocs",
@@ -64244,7 +64236,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "11",
       "parts": [
         {
           "kind": "blocs",
@@ -64335,7 +64327,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "11",
       "parts": [
         {
           "kind": "blocs",
@@ -64429,7 +64421,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "11",
       "parts": [
         {
           "kind": "blocs",
@@ -64509,7 +64501,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "11",
       "parts": [
         {
           "kind": "blocs",
@@ -64571,7 +64563,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "15",
+      "ch": "97",
       "parts": [
         {
           "kind": "blocs",
@@ -64725,7 +64717,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "15",
+      "ch": "97",
       "parts": [
         {
           "kind": "blocs",
@@ -64898,7 +64890,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "15",
+      "ch": "97",
       "parts": [
         {
           "kind": "blocs",
@@ -64981,7 +64973,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "15",
+      "ch": "97",
       "parts": [
         {
           "kind": "blocs",
@@ -65091,7 +65083,7 @@
       "id": "magie-du-marais-de-mona"
     },
     "famille": "arcane",
-    "maison": "Valeur maison : tirer avec une arme à poudre, c’est tester Projectiles (Poudre noire) ou Projectiles (Ingénierie) (VDM 15 l.350), #6255."
+    "maison": "Valeur maison : tirer avec une arme à poudre, c’est tester Projectiles (Poudre noire) ou Projectiles (Ingénierie) (VDM 97 l.116), #6255."
   },
   {
     "id": "piqures-de-moustiques",
@@ -65122,7 +65114,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "15",
+      "ch": "97",
       "parts": [
         {
           "kind": "blocs",
@@ -65291,7 +65283,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "15",
+      "ch": "97",
       "parts": [
         {
           "kind": "blocs",
@@ -65378,7 +65370,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "15",
+      "ch": "98",
       "parts": [
         {
           "kind": "blocs",
@@ -65427,7 +65419,7 @@
     "duration": null,
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -65481,7 +65473,7 @@
     "duration": null,
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -65528,7 +65520,7 @@
     "duration": null,
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -65590,7 +65582,7 @@
     "duration": null,
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -65650,7 +65642,7 @@
             "source": {
               "book": "vents-de-la-magie",
               "page": 29,
-              "note": "VDM 02 l.513"
+              "note": "VDM 12 l.155"
             }
           },
           "sacrifices": 2
@@ -65665,7 +65657,7 @@
               "source": {
                 "book": "vents-de-la-magie",
                 "page": 30,
-                "note": "VDM 02 l.524"
+                "note": "VDM 12 l.166"
               }
             }
           },
@@ -65678,7 +65670,7 @@
               "source": {
                 "book": "vents-de-la-magie",
                 "page": 30,
-                "note": "VDM 02 l.525"
+                "note": "VDM 12 l.167"
               }
             }
           },
@@ -65691,7 +65683,7 @@
               "source": {
                 "book": "vents-de-la-magie",
                 "page": 30,
-                "note": "VDM 02 l.526"
+                "note": "VDM 12 l.168"
               }
             }
           },
@@ -65705,7 +65697,7 @@
               "source": {
                 "book": "vents-de-la-magie",
                 "page": 30,
-                "note": "VDM 02 l.527"
+                "note": "VDM 12 l.169"
               }
             }
           },
@@ -65718,7 +65710,7 @@
               "source": {
                 "book": "vents-de-la-magie",
                 "page": 30,
-                "note": "VDM 02 l.528"
+                "note": "VDM 12 l.170"
               }
             }
           },
@@ -65731,7 +65723,7 @@
               "source": {
                 "book": "vents-de-la-magie",
                 "page": 30,
-                "note": "VDM 02 l.529"
+                "note": "VDM 12 l.171"
               }
             }
           },
@@ -65744,7 +65736,7 @@
               "source": {
                 "book": "vents-de-la-magie",
                 "page": 30,
-                "note": "VDM 02 l.530"
+                "note": "VDM 12 l.172"
               }
             }
           },
@@ -65758,7 +65750,7 @@
               "source": {
                 "book": "vents-de-la-magie",
                 "page": 30,
-                "note": "VDM 02 l.531"
+                "note": "VDM 12 l.173"
               }
             }
           },
@@ -65772,7 +65764,7 @@
               "source": {
                 "book": "vents-de-la-magie",
                 "page": 30,
-                "note": "VDM 02 l.532"
+                "note": "VDM 12 l.174"
               }
             }
           },
@@ -65786,7 +65778,7 @@
               "source": {
                 "book": "vents-de-la-magie",
                 "page": 30,
-                "note": "VDM 02 l.533"
+                "note": "VDM 12 l.175"
               }
             }
           }
@@ -65796,7 +65788,7 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 29,
-            "note": "VDM 02 l.513"
+            "note": "VDM 12 l.155"
           },
           "maison": "Valeur maison : le NI double après le tarif du familier supplémentaire et les Traits, avant le grimoire et l’Activité ; le livre ne dit pas l’ordre. #7465"
         }
@@ -65863,7 +65855,7 @@
         ]
       }
     },
-    "maison": "Valeurs maison (#7465) : le troisième familier et les suivants coûtent autant que le second ; seuls comptent les familiers créés encore en vie. Le réceptacle est un objet du sac du lanceur, détruit dès le début du Rituel, réussi ou manqué. Un lanceur de la seule Magie du Chaos crée son familier sous le Domaine de la Démonologie, que le livre range sur la même ligne. Un Trait qui ôte à une catégorie ce qui la fait lui est refusé : « Sans parole » au familier de sorts, qui n’incanterait plus, « Sans bras » au familier de combat, qui ne tiendrait plus ses armes. Un familier ne crée ni ne lie de familier : c’est un sorcier qui « imprègne le réceptacle » (VDM 02 l.509)."
+    "maison": "Valeurs maison (#7465) : le troisième familier et les suivants coûtent autant que le second ; seuls comptent les familiers créés encore en vie. Le réceptacle est un objet du sac du lanceur, détruit dès le début du Rituel, réussi ou manqué. Un lanceur de la seule Magie du Chaos crée son familier sous le Domaine de la Démonologie, que le livre range sur la même ligne. Un Trait qui ôte à une catégorie ce qui la fait lui est refusé : « Sans parole » au familier de sorts, qui n’incanterait plus, « Sans bras » au familier de combat, qui ne tiendrait plus ses armes. Un familier ne crée ni ne lie de familier : c’est un sorcier qui « imprègne le réceptacle » (VDM 12 l.151)."
   },
   {
     "id": "creer-une-pierre-de-pouvoir",
@@ -65877,7 +65869,7 @@
     "duration": null,
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -65930,7 +65922,7 @@
     "duration": null,
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -65974,7 +65966,7 @@
     "duration": null,
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -66024,7 +66016,7 @@
     "duration": null,
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -66068,7 +66060,7 @@
     "duration": null,
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -66178,7 +66170,7 @@
         ]
       }
     },
-    "maison": "Valeur maison : le bâton de combat, consommé dès le début du Rituel, est le seul objet exigé ; l’attirail et les décorations du Domaine (VDM 02 l.608), sans prix au livre, sont compris. Aucun composant d’incantation, donc aucune protection contre l’Incantation Imparfaite. La baguette en métal équivalente n’est pas offerte. #6925"
+    "maison": "Valeur maison : le bâton de combat, consommé dès le début du Rituel, est le seul objet exigé ; l’attirail et les décorations du Domaine (VDM 12 l.250), sans prix au livre, sont compris. Aucun composant d’incantation, donc aucune protection contre l’Incantation Imparfaite. La baguette en métal équivalente n’est pas offerte. #6925"
   },
   {
     "id": "invocation-de-demon",
@@ -66192,7 +66184,7 @@
     "duration": null,
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -66248,7 +66240,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -66321,7 +66313,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -66394,7 +66386,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -66461,7 +66453,7 @@
     "duration": null,
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -66505,7 +66497,7 @@
     "duration": null,
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -66555,11 +66547,11 @@
     "duration": null,
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "lier-un-esprit-sup-a-sup-une-pierre-de-pouvoir",
+          "sec": "lier-un-esprit-a-une-pierre-de-pouvoir",
           "secOcc": 1,
           "b0": 5,
           "b1": 6,
@@ -66711,7 +66703,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -68320,7 +68312,7 @@
           ]
         }
       },
-      "maison": "« Risquent de s’effondrer », que le livre ne chiffre pas : la fissure inflige au mur une Blessure critique, tirée au Tableau des Critiques des structures (AA 10 l.127), dont une rangée est l’effondrement. Valeur maison révisable (#7548)."
+      "maison": "« Risquent de s’effondrer », que le livre ne chiffre pas : la fissure inflige au mur une Blessure critique, tirée au Tableau des Critiques des structures (AA 77 l.35), dont une rangée est l’effondrement. Valeur maison révisable (#7548)."
     },
     "duration": {
       "kind": "instant"
@@ -76552,7 +76544,7 @@
     "source": {
       "book": "guide-frenchy",
       "page": 524,
-      "note": "Le guide en fait un sort ordinaire ; VDM 02 l.375 en fait un Rituel dérivé de Créer un Fabriqué (VDM 02 l.428), dont il ne fixe ni les PX, ni les Conditions, ni les Sacrifices, ni les Conséquences ; MyEdO/game#5888"
+      "note": "Le guide en fait un sort ordinaire ; VDM 12 l.17 en fait un Rituel dérivé de Créer un Fabriqué (VDM 12 l.70), dont il ne fixe ni les PX, ni les Conditions, ni les Sacrifices, ni les Conséquences ; MyEdO/game#5888"
     },
     "titreVO": "Create Construct"
   },
@@ -79753,7 +79745,7 @@
       "dans": "possessions",
       "sol": true
     },
-    "maison": "L’objet préservé échappe au temps qu’il fait : la pluie diluvienne ne gâte pas sa poudre (EDOC 08 l.82). « Un grand bateau fluvial » se lit à l’emprise de la grande barge (25 m). Le bateau préservé ne perd ni coque ni voiles aux périls du voyage, abordage de la rive compris. Valeurs maison révisables (#6255)."
+    "maison": "L’objet préservé échappe au temps qu’il fait : la pluie diluvienne ne gâte pas sa poudre (EDOC 052 l.35). « Un grand bateau fluvial » se lit à l’emprise de la grande barge (25 m). Le bateau préservé ne perd ni coque ni voiles aux périls du voyage, abordage de la rive compris. Valeurs maison révisables (#6255)."
   },
   {
     "id": "suspendre-la-mort",

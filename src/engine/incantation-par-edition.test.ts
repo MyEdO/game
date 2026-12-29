@@ -1,6 +1,6 @@
 /**
  * L'incantation sous ses trois livres : le même jet, joué au Livre de base, sous l'option `magie-vdm-incantation` et au
- * cœur 5e. LDB 46-47 ; VDM 02 ; CRB 070.
+ * cœur 5e. LDB 46-47 ; VDM 10-13 ; CRB 070.
  */
 import { issueDeMarge } from './issueDeTest';
 import { describe, expect, it } from 'vitest';
@@ -62,7 +62,7 @@ const PROJECTILE = sort({ id: 'projectile-du-temoin', missile: true, damage: 4 }
 const lance = (roll: number, sl: number, ni = 0): CastResult => ({ cast: sl >= ni, roll, target: 60, sl: drFixe(sl), isCritical: roll % 11 === 0, isFumble: false, niRequired: ni });
 const jet = (roll: number, sl: number, success = true): TestResult => ({ roll, target: 50, success: verdictFixe(success), sl: drFixe(sl), isDouble: roll % 11 === 0 });
 
-describe('Dégâts d’un Projectile magique (LDB 46 l.101 ; VDM 02 l.68, l.198 ; CRB 070 l.31, l.77-91)', () => {
+describe('Dégâts d’un Projectile magique (LDB 46 l.104 ; VDM 10 l.68, l.198 ; CRB 070 l.31, l.77-91)', () => {
   const degats = (dr: number, verses: number) => sous((cat) => degatsDuProjectile(mage(), 4, dr, verses, 'arcane', cat));
 
   it('DR 5 : Dégâts + BFM + 5 au Livre de base, Dégâts + BFM sous une table', () => {
@@ -82,7 +82,7 @@ describe('Dégâts d’un Projectile magique (LDB 46 l.101 ; VDM 02 l.68, l.198 
   });
 });
 
-describe('Incantation Critique (LDB 46 l.26-32 ; VDM 02 l.52-56 ; CRB 070 l.16-19)', () => {
+describe('Incantation Critique (LDB 46 l.26-32 ; VDM 10 l.52-56 ; CRB 070 l.16-19)', () => {
   it('un Sort de Magie Mineure n’est jamais critique au CRB, un Sort d’Arcane l’est partout', () => {
     expect(sous((cat) => incantationCritique({ isCritical: true }, MINEUR, cat))).toEqual([true, true, false]);
     expect(sous((cat) => incantationCritique({ isCritical: true }, ARCANE, cat))).toEqual([true, true, true]);
@@ -95,7 +95,7 @@ describe('Incantation Critique (LDB 46 l.26-32 ; VDM 02 l.52-56 ; CRB 070 l.16-1
   });
 });
 
-describe('Surincantation (LDB 47 l.13-21 ; VDM 02 l.194-215 ; CRB 070 l.73-91)', () => {
+describe('Surincantation (LDB 47 l.13-21 ; VDM 10 l.194-215 ; CRB 070 l.73-91)', () => {
   it('le budget du CRB s’arrête à BI + BFM, celui de VDM n’a pas de plafond', () => {
     expect(sous((cat) => castOvercastBudget(ARCANE, lance(1, 14, 4), undefined, mage(), cat))).toEqual([5, 10, 4 + 3]);
     expect(sous((cat) => castOvercastBudget(ARCANE, lance(1, 14, 4), undefined, mage({ characteristics: { ...mage().characteristics, 'force-mentale': 55 } }), cat))[2]).toBe(4 + 5);
@@ -139,7 +139,7 @@ describe('Option d’un Sort payée en Surincantation (`PerSL.de: \'option\'`, C
   });
 });
 
-describe('Réserve de Focalisation (LDB 46 l.128-136 ; VDM 02 l.131-145 ; CRB 070 l.57-63)', () => {
+describe('Réserve de Focalisation (LDB 46 l.131-139 ; VDM 10 l.131-145 ; CRB 070 l.57-63)', () => {
   const focalise = (dr: number, p: Partial<Combatant> = {}) => mage({ focus: { spell: 'sort-du-temoin', dr }, ...p } as Partial<Combatant>);
 
   it('une réserve de 6 : NI 0 au Livre de base, NI moins 6 à VDM, DR plus 6 au CRB', () => {
@@ -187,7 +187,7 @@ describe('Réserve de Focalisation (LDB 46 l.128-136 ; VDM 02 l.131-145 ; CRB 07
   });
 });
 
-describe('Dissipation, Influences, composants (LDB 46 l.89, l.113, l.156 ; VDM 02 l.157-186 ; CRB 070 l.45, l.127, l.149, l.155)', () => {
+describe('Dissipation, Influences, composants (LDB 46 l.92, l.116, l.159 ; VDM 10 l.157-186 ; CRB 070 l.45, l.127, l.149, l.155)', () => {
   it('Contre-sort perdu : le DR net du Test opposé, ou au CRB celui du Test d’Incantation', () => {
     const contre = jet(90, -5, false);
     expect(sous((cat) => counterspellOutcomeFrom(mage(), contre, { ...jet(40, 1), base: 50 }, cat).drDuSort)).toEqual([6, 6, 1]);
@@ -213,7 +213,7 @@ describe('Dissipation, Influences, composants (LDB 46 l.89, l.113, l.156 ; VDM 0
     expect(sous((cat) => politiqueDIncantation('influenceCorruptrice', cat).tableRelevee)).toEqual([undefined, undefined, true]);
   });
 
-  it('le Vent du Domaine pèse sur l’incantation et la Focalisation, sauf où la variante le retire (VDM 04 l.48-56 ; CRB 071)', () => {
+  it('le Vent du Domaine pèse sur l’incantation et la Focalisation, sauf où la variante le retire (VDM 23 l.27-35 ; CRB 071)', () => {
     const domaine = { domain: { id: 'domaine-du-temoin' } } as never;
     for (const test of ['incantation', 'focalisation'] as const) expect(sous((cat) => domainWindDR(domaine, test, {}, cat)), test).toEqual([-1, -1, 0]);
   });

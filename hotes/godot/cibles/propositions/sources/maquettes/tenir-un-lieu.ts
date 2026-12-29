@@ -1,7 +1,7 @@
 /**
  * Tenir un lieu (#7672) : Grünburg, dont le groupe commande la garnison, à la page de ses services : ses hommes par poste,
  * ses travaux de défense, ses chefs, ses habitants ; le même lieu vu d'un groupe qui n'y commande rien
- * (MSRC 13 l.276-282 ; EERC 103 l.11-41 ; EERC 104 l.25 ; EERC 108 l.5-17 ; ADE II 08 l.55-56).
+ * (MSRC 40 l.269-274 ; EERC 103 l.11-41 ; EERC 104 l.25 ; EERC 108 l.5-17 ; ADE II 27 l.41-42).
  */
 import type { Bouton, Element, Entite, Jeu } from '../../../../../../src/hote/elements.ts';
 import { bouton, choix, entite, jauge, ligne, puce } from './elements.ts';

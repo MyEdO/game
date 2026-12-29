@@ -4,7 +4,7 @@
  * l'interlude s'y ouvre. Carrière, établissements, marchandise, bateaux, table d'expédition, règle et Activités sont
  * DÉCLARÉS ici, sur la forme des Activités de Lustria 88 : gain à `income` sous Statut compté, expédition financée, bateau
  * construit au rabais de Bois, vivres assurés, et un Test de Ragot modifié par la Taille du lieu.
- * Lustria 88 l.9, l.29-35, l.43-52, l.62-87 ; LDB 23 l.118
+ * Lustria 88 l.9, l.29-35, l.43-52, l.62-87 ; LDB 23 l.116
  */
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -67,7 +67,7 @@ const LIVRE = {
     ],
   }],
   'stakes.json': [{ id: TABLE, type: 'stakes', label: 'Expédition de fixture', cascade: 'combat', template: 'Fixture.', form: 'descripteur', source }],
-  'reglesOptionnelles.json': [{ type: 'reglesOptionnelles', id: REGLE_TAILLE, label: 'Taille de fixture', ref: 'LDB 23 l.118', maison: 'fixture', group: 'Activités', kind: 'flag', default: false }],
+  'reglesOptionnelles.json': [{ type: 'reglesOptionnelles', id: REGLE_TAILLE, label: 'Taille de fixture', ref: 'LDB 23 l.116', maison: 'fixture', group: 'Activités', kind: 'flag', default: false }],
   'activities.json': [
     {
       type: 'activities', id: SPECTACLE, label: 'Spectacle de fixture', contexts: ['interlude'], source, resolver: 'income',

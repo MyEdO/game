@@ -1396,7 +1396,7 @@ describe('un véhicule endommagé', () => {
     expect([horsDUsage(), allure(), avant.char - lu('char').wounds.current > 0]).toEqual([true, 0, true]);
     expect(avant[hero()] - lu(hero()).wounds.current, 'la Blessure de Cassé et la chute').toBeGreaterThan(1);
   });
-  it('encore au trot à l’échéance, Cassé est un Accident (EDOC 07 l.276)', () => {
+  it('encore au trot à l’échéance, Cassé est un Accident (EDOC 044 l.95)', () => {
     forcer(8);
     franchirLeRound(banc, [hero()]);
     expect([subir(95), horsDUsage()]).toEqual([[], true]);

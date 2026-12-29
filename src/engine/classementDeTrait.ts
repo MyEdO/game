@@ -17,7 +17,7 @@ import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs/armure.ts
 export type Plage = { min: number; max: number };
 /** Indice par Localisation : chaque Localisation, son nombre de PA (`lireParLocalisation`). */
 export type ParLocalisation = Record<HitLocation, number>;
-/** Une pièce d'armure de la table : ses Emplacements, ses PA, la matière de son Groupe. LDB 63 l.41-58 */
+/** Une pièce d'armure de la table : ses Emplacements, ses PA, la matière de son Groupe. LDB 63 l.39-56 */
 export type PieceDArmure = { locs: readonly HitLocation[]; pa?: number; matiere?: MatiereDArmure };
 /** La pièce d'armure nommée, ou `undefined` (`emplacementsDesPieces`). */
 export type PiecesDArmure = (nom: string) => PieceDArmure | undefined;
@@ -31,7 +31,7 @@ export type IndiceRelatif = { bonusOf: CharKey } | { sum: [{ bonusOf: CharKey },
 
 const libelle = (loc: HitLocation): string => fr[`hitloc.${loc}`];
 
-/** Les Emplacements d'armure. LDB 63 l.13 ; LDB 63 l.39-58. */
+/** Les Emplacements d'armure. LDB 63 l.13 ; LDB 63 l.37-56. */
 export const ZONES_D_ARMURE: readonly { label: string; locs: readonly HitLocation[] }[] = [
   { label: libelle('tete'), locs: ['tete'] },
   { label: 'Bras', locs: ['brasG', 'brasD'] },
@@ -47,9 +47,9 @@ const AUTRES_ZONES: Readonly<Record<string, readonly HitLocation[]>> = {
   ailes: ['brasG', 'brasD'],
   'pattes arrieres': ['jambeG', 'jambeD'],
   'membres posterieurs': ['jambeG', 'jambeD'],
-  // ACE 05 l.2038
+  // ACE 45 l.140
   poitrine: ['corps'],
-  // LDB 63 l.101
+  // LDB 63 l.99
   tous: LOCALISATIONS_DE_COUP,
 };
 
@@ -60,7 +60,7 @@ const ZONES = new Map<string, readonly HitLocation[]>([
   ...Object.entries(AUTRES_ZONES),
 ]);
 
-/** Pièce nommée hors de la table → la pièce de la table qu'elle désigne. LDB 63 l.55-56 ; MSR 09 l.1503. */
+/** Pièce nommée hors de la table → la pièce de la table qu'elle désigne. LDB 63 l.53-54 ; MSR 74 l.22. */
 const PIECES_HORS_TABLE: Readonly<Record<string, string>> = { casque: 'heaume' };
 
 /** Localisations d'une zone nommée (« Tête », « Pattes avant »), ou `undefined`. */
@@ -72,11 +72,11 @@ export const localisationsDeLoc = (loc: string | null | undefined): HitLocation[
 const singulier = (mot: string): string => mot.replace(/s$/, '');
 
 /** Nom de pièce comparable : replié, chaque mot sans sa marque du pluriel, « en » lu « de » (« veste en
- *  cuir », EDOC 11 l.169). */
+ *  cuir », EDOC 065 l.24). */
 const nomDePiece = (nom: string): string => norm(nom).split(/\s+/).map((m) => (m === 'en' ? 'de' : singulier(m))).join(' ');
 
 /** Noms des Aspects d'Armure à toutes les Localisations, au singulier, et la matière que chacun nomme.
- *  LDB 63 l.97-103 ; LDB 85 l.39 ; docs/raw/4e/combat.md « Parenthèse de l'Armure dans les profils » ; #1463. */
+ *  LDB 63 l.95-101 ; LDB 85 l.39 ; docs/raw/4e/combat.md « Parenthèse de l'Armure dans les profils » ; #1463. */
 const ASPECTS_A_TOUTES_LOCALISATIONS: ReadonlyMap<string, MatiereDArmure | undefined> = new Map(([
   ['legere', 'leather'], ['moyenne', 'metal'], ['lourde', 'metal'], ['cuir', 'leather'], ['plate', 'metal'],
   ['peau', 'peau'], ['ecaille', 'peau'], ['fourrure', 'peau'], ['chitine', 'peau'], ['divers', undefined],
@@ -98,11 +98,11 @@ export function aspectAToutesLocalisations(aspect: string): boolean {
 }
 
 /** La pièce d'armure nommée, lue au catalogue des armures (`{ label, localisation, pa, subType }`) : le nom de la pièce,
- *  ou son début quand le profil sous-entend la matière (« Calotte et Veste de cuir », EDO 03 l.303), qui ne désigne pas
+ *  ou son début quand le profil sous-entend la matière (« Calotte et Veste de cuir », EDO 28 l.22), qui ne désigne pas
  *  une pièce propre à une règle optionnelle (`gatedByRule`, « Veste de brigandine »). Sa matière
  *  est celle de son Groupe (`subType`), que `matiereDuGroupe` lit à chaque lecture. Un nom que le catalogue ne
  *  nomme pas, ou dont les pièces candidates divergent par leurs Emplacements, rend `undefined`. LDB 63 l.13 ;
- *  LDB 63 l.39-58. */
+ *  LDB 63 l.37-56. */
 export function emplacementsDesPieces(
   catalogue: readonly { label: string; localisation?: string | null; pa?: number | null; subType?: { id: string } | null; gatedByRule?: { id: string } }[],
   matiereDuGroupe: (groupe: string) => MatiereDArmure | undefined = () => undefined,
@@ -139,8 +139,8 @@ export function lirePlage(texte: string): Plage | undefined {
 }
 
 /** Indice par Localisation d'une parenthèse qui nomme des zones ou des pièces d'armure : chaque groupe
- *  prend l'Indice qui le suit (AA 09 l.184 ; MCLB 02 l.698), le dernier groupe sans Indice prend
- *  l'Indice imprimé hors de la parenthèse (PDT 09 l.536), et une Localisation que la parenthèse ne nomme
+ *  prend l'Indice qui le suit (AA 70 l.48 ; MCLB 13 l.132), le dernier groupe sans Indice prend
+ *  l'Indice imprimé hors de la parenthèse (PDT 51 l.61), et une Localisation que la parenthèse ne nomme
  *  pas n'a aucun PA. Un nom ni zone ni pièce, une Localisation qui reçoit deux Indices différents ou un
  *  groupe sans Indice rendent `undefined`. */
 export function lireParLocalisation(texte: string, { indice, pieces }: ContexteDeParenthese = {}): ParLocalisation | undefined {
@@ -173,7 +173,7 @@ export function lireAspectIndice(texte: string): { aspect: string; indice: numbe
   return m ? { aspect: m[1], indice: Number(m[2]) } : undefined;
 }
 
-/** Indice relatif imprimé (« BF +4 », Middenheim 04 l.40 ; « BF +3 », VDM 02 l.479) : « B » suivi du sigle
+/** Indice relatif imprimé (« BF +4 », Middenheim 39 l.18 ; « BF +3 », VDM 12 l.121) : « B » suivi du sigle
  *  d'une Caractéristique, puis un nombre signé facultatif ; `undefined` sinon. */
 export function lireIndiceRelatif(texte: string, caracs: CaracDuSigle): IndiceRelatif | undefined {
   const m = /^B(\S+?)\s*(?:([+\-–−])\s*(\d+))?$/.exec(texte.trim());
@@ -195,7 +195,7 @@ export function formaterIndiceRelatif(f: FormuleSansTirage, sigle: (k: CharKey) 
 }
 
 /** Matière d'un Aspect d'Armure : celle que nomme le premier mot de chacun de ses groupes (le dernier élément
- *  d'un mot composé, « Demi-plate »), la même pour tous, ou `undefined`. LDB 63 l.97 ; LDB 85 l.39 */
+ *  d'un mot composé, « Demi-plate »), la même pour tous, ou `undefined`. LDB 63 l.95 ; LDB 85 l.39 */
 function matiereDeLAspect(aspect: string): MatiereDArmure | undefined {
   const matieres = nomDePiece(aspect).split(/\s*,\s*|\s+et\s+/).map((groupe) => ASPECTS_A_TOUTES_LOCALISATIONS.get(singulier(groupe.split(' ')[0].split('-').pop() ?? '')));
   return matieres.every((m) => m === matieres[0]) ? matieres[0] : undefined;
@@ -205,7 +205,7 @@ function matiereDeLAspect(aspect: string): MatiereDArmure | undefined {
  *  de son Aspect (« Peau 1 », « Légère », « Cuir »). Des pièces de matières différentes valent `metal` quand, à
  *  chaque Localisation protégée, les PA des pièces de métal atteignent l'Indice imprimé, et `undefined` sinon ;
  *  une zone nommée sans pièce rend `undefined`. docs/raw/4e/combat.md « Parenthèse de l'Armure dans les
- *  profils » ; LDB 63 l.41-58 ; #1463 */
+ *  profils » ; LDB 63 l.39-56 ; #1463 */
 export function lireMatiere(texte: string, contexte: ContexteDeParenthese = {}): MatiereDArmure | undefined {
   const noms = texte.split(/\s*,\s*|\s+et\s+/).map((s) => /^(.*?)(?:\s+\d+)?$/.exec(s.trim())?.[1] ?? '').filter(Boolean);
   const pieces = noms.map((nom) => (localisationsDeZone(nom) ? undefined : contexte.pieces?.(nom)));

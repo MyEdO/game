@@ -1,4 +1,4 @@
-/** Ce qui fait tomber un cavalier de sa monture, et de quelle hauteur. AA 09 l.114, l.124, l.128-130, l.136 */
+/** Ce qui fait tomber un cavalier de sa monture, et de quelle hauteur. AA 69 l.9, l.19, l.23-25, l.31 */
 import { z } from 'zod';
 import { TESTS_DE_REGLE } from '../../../engine/ruleRefs';
 import { structureDuDomaine } from './interne/domaine';
@@ -28,7 +28,7 @@ const causeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   saufPartage: { label: 'Sauf État partagé', hint: 'La cause ne vaut pas quand l’autre corps du couple porte le même État' },
 }), { raison: 'un État qui fait tomber le cavalier de sa monture, que seule la fiche de cette chute compose', ticket: 6388 });
 
-/** L'État dont la source retient le cavalier, et le Test qui le fait compter à la Taille de sa monture. AA 09 l.134 */
+/** L'État dont la source retient le cavalier, et le Test qui le fait compter à la Taille de sa monture. AA 69 l.29 */
 const accrocheSchema = structureDuDomaine(nommerChamps(z.strictObject({
   etat: ref('etat'),
   test: enumNomme({ [sAccrocher]: 'S’accrocher à sa monture' }),

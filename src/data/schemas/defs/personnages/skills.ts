@@ -30,22 +30,22 @@ const doc = document(
     races: refs('race').optional(),
     /** DPG 32 l.17 */
     secretDuMetier: z.literal(true).optional(),
-    /** VDM 03 l.598-607 */
+    /** VDM 20 l.18-27 */
     carrieresPrealables: refs('career', { min: 1 }).optional(),
-    /** VDM 03 l.598 ; valeur maison, #7842 */
+    /** VDM 20 l.18 ; valeur maison, #7842 */
     contreUnTalentAleatoire: z.number().int().min(1).optional(),
-    /** VDM 03 l.522 */
+    /** VDM 19 l.59 */
     incompatible: incompatibleSchema.optional(),
     specs: specsSchema.optional(),
     specsSource: specsSourceSchema.optional(),
     specsOpen: z.boolean().optional(),
     /** LDB 09 l.250 */
     sansSpecialisation: z.literal(true).optional(),
-    /** LDB 09 l.571 */
+    /** LDB 09 l.569 */
     specsSoeursDeBase: z.boolean().optional(),
-    /** LDB 09 l.312 */
+    /** LDB 09 l.310 */
     specsDeBase: z.array(z.string()).optional(),
-    /** CRB 038 l.218-302 ; VDM 04 l.428. Sollicitation particulière, en plus de movement et senses. */
+    /** CRB 038 l.218-302 ; VDM 27 l.179. Sollicitation particulière, en plus de movement et senses. */
     sollicitation: enumNomme({
       appuis: 'Appuis au sol', appuisIndispensables: 'Évitement sur les deux appuis', priseDouble: 'Prise des deux mains',
       parole: 'Parole', menace: 'Inspiration de la peur', attrait: 'Attrait personnel',
@@ -71,7 +71,7 @@ const doc = document(
      *  nommée, ou il est sensible à ses paroles (`sensibleAuCharme`) ; `enMarche` : le porteur tient `station` d'un véhicule qui
      *  se déplace ; `joueLAction` : la défense dans la Compétence joue cette action sur l'attaquant, du verdict du Test ;
      *  `leveSurEchec` : la défense perdue lève, chez tous, la Peur que cette action du porteur a causée. LDB 09 l.103-108,
-     *  l.204-207, l.287 ; EDOC 07 l.314 */
+     *  l.204-207, l.287 ; EDOC 047 l.5 */
     combatSubstitute: nommerChamps(z.strictObject({
       role: z.enum(['defense', 'attaque', 'lesDeux']),
       gate: enumNomme({ peur: 'A peur du porteur', sensible: 'Sensible à ses paroles', enMarche: 'Véhicule en marche' }),

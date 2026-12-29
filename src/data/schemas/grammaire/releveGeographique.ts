@@ -12,7 +12,7 @@ import { structureDuDomaine } from './interne/domaine';
 
 const AU_SEUL_LIEU = { raison: 'la ligne d’index géographique d’un livre : seul le lieu du catalogue la porte', ticket: 7493 };
 
-/** Des hommes d'armes en nombre, et leur qualité. MSRC 13 l.276-282 ; LSS 15 l.140-144 */
+/** Des hommes d'armes en nombre, et leur qualité. MSRC 40 l.269-274 ; LSS 15 l.140-144 */
 export const troupeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   effectif: z.number().int().positive(),
   qualite: enumNomme({ a: 'soldats entraînés et équipés', b: 'troupes moyennes', c: 'troupes mal entraînées' }),

@@ -14,7 +14,7 @@ export const EFFET_DU_RABAIS_D_INTERMEDE = 'rabais-d-intermede';
 /** L'adversaire battu par un Battement. CRB 021 l.63 */
 export const EFFET_BATTU = 'battue';
 
-/** L'animal que Bête indomptée fait fuir. VDM 11 l.267 */
+/** L'animal que Bête indomptée fait fuir. VDM 69 l.29 */
 export const EFFET_BETE_EN_FUITE = 'bete-en-fuite';
 
 /** L'adversaire distrait par un Distraire. LDB 10 l.364 ; CRB 021 l.199 */
@@ -23,11 +23,11 @@ export const EFFET_DISTRAIT = 'distrait';
 /** `c` est-il distrait (`EFFET_DISTRAIT`). LDB 10 l.364 ; CRB 021 l.199 */
 export const estDistrait = (c: Pick<Combatant, 'activeEffects'>): boolean => effetAgit(c, EFFET_DISTRAIT);
 
-/** ADE II 04 l.451 */
+/** ADE II 21 l.449 */
 const EFFET_VENTS_IGNORES = 'vents-defavorables-ignores';
 
 /** `c` ignore-t-il les modificateurs négatifs des Vents : l'effet, tant que l'objet qui le lui donne agit (`objetAgissant`).
- *  ADE II 04 l.442, l.451 */
+ *  ADE II 21 l.440, l.449 */
 export function ignoreLesVentsDefavorables(c: Pick<Combatant, 'activeEffects' | 'items' | 'weapons'>): boolean {
   const effet = effetAgissant(c, EFFET_VENTS_IGNORES);
   const src = effet?.source;
@@ -35,7 +35,7 @@ export function ignoreLesVentsDefavorables(c: Pick<Combatant, 'activeEffects' | 
 }
 
 /** Pose `effect`, à la place de ceux qu'un autre lancer du même sort par le même lanceur a posés, et, `sansCumul`, de celui de
- *  la même source, sur la même Caractéristique. LDB 46 l.119 ; LDB 47 l.17 ; DPG 21 l.127 */
+ *  la même source, sur la même Caractéristique. LDB 46 l.122 ; LDB 47 l.17 ; DPG 21 l.127 */
 export function applyActiveEffect(target: Combatant, effect: ActiveEffect, a: Applique, cat: Catalogue = catalogueDuProcessus(), sansCumul = false) {
   const { spell: sp, lancement, source: src } = effect;
   const remplace = (e: ActiveEffect): boolean => e.characteristic === effect.characteristic && (sp

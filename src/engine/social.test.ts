@@ -191,7 +191,7 @@ describe('statusCharmLabel', () => {
   });
 });
 
-describe('Statut EFFECTIF — le Standing temporaire de Réputation compte pendant l’aventure (LDB 23 l.234)', () => {
+describe('Statut EFFECTIF — le Standing temporaire de Réputation compte pendant l’aventure (LDB 23 l.232)', () => {
   it('un héros Argent 1 passe la Condition « au moins Argent 2 » une fois son Standing monté de +1', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Vétéran', seed: 1601 }, sansOption);
     const cond = { kind: 'status' as const, atLeast: { tier: 'argent' as const, standing: 2 } };

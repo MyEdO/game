@@ -3,7 +3,7 @@
  * à la fois ; son quota, une pièce de son Échelon par niveau et par mois commencé, payé à la clôture de l'interlude ou resté
  * dû, puis effacé par son travail ; et le receleur qui écoule ses objets à la moitié de leur valeur, dans la limite du mois.
  * Sorte, Activités, carrières, objets, carte et héros DÉCLARÉS par la suite. DSLF 061 l.5-13 ; DSLF 066 l.19-21, l.31-35 ;
- * MCLB 06 l.80-88
+ * MCLB 45 l.80-88
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

@@ -79,7 +79,7 @@ const apportDeRangeeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   prixPct: { label: 'Prix des offres (%)', hint: 'La variation signée du prix des offres, jamais des couchages' },
 }), DU_GENERATEUR);
 
-/** Ce que rend un générateur : un PNJ de carrière (EDO 11 l.17-21), une affaire, ce qu'un héros garde sur sa fiche sous la
+/** Ce que rend un générateur : un PNJ de carrière (EDO 79 l.13-17), une affaire, ce qu'un héros garde sur sa fiche sous la
  *  règle optionnelle `rule`, seul ou `avec` un compagnon, ou un établissement de la carte (`placeServiceSchema`) de la sorte
  *  `sorte`, composé dans l'ordre de ses `apports`. */
 export const sortieDuGenerateurSchema = z.discriminatedUnion('genre', [

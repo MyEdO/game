@@ -73,7 +73,7 @@ describe.each(COEURS)('l’issue de l’attaque, cœur %s', (_nom, catalogue) =>
     expect([d.flammes('a'), d.flammes('b')]).toEqual([attendu, 0]);
   });
 
-  it.each([['à 69', 69, 1], ['à 65', 65, 0]])('l’arme Dangereuse qui rate %s, LDB 62 l.315', (_cas, attaque, attendu) => {
+  it.each([['à 69', 69, 1], ['à 65', 65, 0]])('l’arme Dangereuse qui rate %s, LDB 62 l.313', (_cas, attaque, attendu) => {
     const d = duel(catalogue(), [enflammeSi('onAttackResolved', MALADRESSE)]);
     d.a.weapons[0].qualities.push({ id: 'dangereuse' } as never);
     d.frappe(attaque, 5);

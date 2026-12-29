@@ -1,5 +1,5 @@
 /** La fiche dit qu'un objet dort, pourquoi si la Particularité est connue, et offre de le nourrir chaque matin, sur le
- *  scénario de test qui le montre. ADE II 04 l.159-172, l.289-297 */
+ *  scénario de test qui le montre. ADE II 21 l.159-172, l.287-295 */
 import { expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';

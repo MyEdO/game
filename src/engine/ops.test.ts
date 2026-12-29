@@ -1,6 +1,6 @@
 /**
  * engine/ops — vocabulaire d'effets partagé (sorts / tables de contrecoup /
- * mutations) : formules, applicateur, pose des effets actifs (LDB 46 l.119, LDB 40 l.19, LDB 14 l.95).
+ * mutations) : formules, applicateur, pose des effets actifs (LDB 46 l.122, LDB 40 l.19, LDB 14 l.93).
  */
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -165,7 +165,7 @@ describe('immunité psychologique sous le catalogue de l’opération', () => {
   });
 });
 
-describe('corruptionExposure ramenée à rien par l’abri : le fait de Corruption écarté par une protection (LDB 19 l.29 ; VDM 05 l.269)', () => {
+describe('corruptionExposure ramenée à rien par l’abri : le fait de Corruption écarté par une protection (LDB 19 l.29 ; VDM 33 l.39)', () => {
   const ABRI = [{ label: 'Abri', bonus: 0, duration: { scale: 'permanent' }, corruptionEase: 5 }] as Combatant['activeEffects'];
   const exposer = (c: Combatant) => applyOps(c, [{ op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
 
@@ -238,7 +238,7 @@ describe('resolveFormula', () => {
   });
 });
 
-describe('`{minimum, of}` — la borne basse est un terme de la formule (AA 07 l.113, LDB 18 l.110)', () => {
+describe('`{minimum, of}` — la borne basse est un terme de la formule (AA 46 l.45, LDB 18 l.110)', () => {
   /** « inutilisable pour 1d10 – (Bonus d'Endurance) Rounds (minimum de 1) ». */
   const CHOC_AU_BRAS: Formula = { minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, facteur: -1 } }] } };
 
@@ -413,7 +413,7 @@ describe('applyOps — opérations unitaires', () => {
     expect(c.wounds.current).toBe(12);
   });
 
-  it('heal : munition Empaleuse logée bloque le soin (LDB 62 l.250, plafonné SOURCE UNIQUE `applyHealWounds`)', () => {
+  it('heal : munition Empaleuse logée bloque le soin (LDB 62 l.248, plafonné SOURCE UNIQUE `applyHealWounds`)', () => {
     const c = hero({ wounds: blessuresDeBase(12, 8), conditions: [{ id: 'munition-logee', value: 1 }] });
     const lines = applyOps(c, [{ op: 'heal', amount: 5 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
     expect(c.wounds.current).toBe(11); // 12 − 1 munition logée, pas 13→12
@@ -545,7 +545,7 @@ describe('applyOps — opérations unitaires', () => {
     expect(faitsDe(lines)).toEqual([{ genre: 'effet', cible: c.id, camp: 'groupe', op: { op: 'charMod', characteristic: 'endurance', mod: 20 }, valeur: 1 }]);
   });
 
-  // #125 — Aux Armes « main/bras inutilisable Nd10[-BE] Rounds » (l.2557/2562/2588) : effet TEMPORAIRE,
+  // #125 — Aux Armes « main/bras inutilisable Nd10[-BE] Rounds » (AA 46 l.45/50/75) : effet TEMPORAIRE,
   // durée intrinsèque à l'entrée de Critique (pas du ctx — la résolution AA n'en porte pas).
   it("maxWeaponHands : durationRounds INLINE → ActiveEffect à durée ROUNDS, indépendant du ctx", () => {
     const c = hero();
@@ -567,7 +567,7 @@ describe('applyOps — opérations unitaires', () => {
     expect(c.activeEffects![0].duration).toEqual({ scale: 'rounds', left: 3 });
   });
 
-  it('maxWeaponHands : « 1d10 – (Bonus d’Endurance) Rounds (minimum de 1) » — la borne est DANS la formule (AA 07 l.113)', () => {
+  it('maxWeaponHands : « 1d10 – (Bonus d’Endurance) Rounds (minimum de 1) » — la borne est DANS la formule (AA 46 l.45)', () => {
     const c = hero({ characteristics: { ...hero().characteristics, endurance: 45 } }); // BE 4
     const rng: RNG = deFixe(1); // 1d10 tiré au plus bas (1) − BE 4 → −3, borné à 1 par `{minimum}`
     opsAuxDes(c, [{
@@ -652,7 +652,7 @@ describe('applyOps — opérations unitaires', () => {
     });
   });
 
-  // AA 07 l.144
+  // AA 46 l.75
   describe("op disarm (#153 — « lâche l'objet tenu »)", () => {
     const withWeapon = (): Combatant => {
       const c = hero({ items: [{ uid: 'w1', label: 'Épée', kind: 'melee', equipped: true, qualities: [], enc: 1 } as never] });
@@ -689,8 +689,8 @@ describe('applyOps — opérations unitaires', () => {
       expect(c.loadouts![0].main).toBeUndefined();
     });
 
-    // #476 — Poing de fer ogre (ADE II 02 l.735) : capacité `disarmImmune` (`ItemCapabilities`).
-    it("capacité disarmImmune (ADE II 02 l.735) → refuse le désarmement, l'arme reste tenue", () => {
+    // #476 — Poing de fer ogre (ADE II 12 l.93) : capacité `disarmImmune` (`ItemCapabilities`).
+    it("capacité disarmImmune (ADE II 12 l.93) → refuse le désarmement, l'arme reste tenue", () => {
       const c = hero({ items: [{ ...itemFromTrappingById(armeFixee, idsDeTest, undefined, undefined, cat)!, uid: 'w1', equipped: true }] });
       c.loadouts = [{ id: 'l1', main: 'w1' }];
       c.activeLoadoutId = 'l1';
@@ -750,7 +750,7 @@ describe('applyOps — opérations unitaires', () => {
       expect(faitsDe(lines)).toMatchObject([{ genre: 'objet', issue: 'lachee' }]);
     });
 
-    // AA 08 l.236
+    // AA 55 l.15
     it('gantelet verrouillé : le 1ᵉʳ évènement pose la retenue, dite par son seul fait `effet` ; le 2ᵉ la lève, dite par sa fin, et fait lâcher', () => {
       const c = hero({ items: [{ ...itemFromTrappingById(lame, idsDeTest, undefined, undefined, cat)!, uid: 'w1', equipped: true }, { ...itemFromTrappingById(gantelet, idsDeTest, undefined, undefined, cat)!, uid: 'g1', equipped: true }] });
       c.loadouts = [{ id: 'l1', main: 'w1' }];
@@ -802,7 +802,7 @@ describe('applyOps — opérations unitaires', () => {
     expect(defauts()).toEqual([]);
   });
 
-  it('reduceToZero : la perte de tous les PB, l’Avantage perdu, À Terre ; aucune ligne (LDB 40 l.76 ; LDB 18 l.15 ; LDB 14 l.219)', () => {
+  it('reduceToZero : la perte de tous les PB, l’Avantage perdu, À Terre ; aucune ligne (LDB 40 l.76 ; LDB 18 l.15 ; LDB 14 l.217)', () => {
     const c = hero({ advantage: elanFixe(3)});
     const journal = applyOps(c, [{ op: 'reduceToZero' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
     expect(journal.map((e) => e.sorte === 'fait' && e.fait)).toEqual([
@@ -885,20 +885,20 @@ describe('applyActiveEffect — pose réelle (applyOps charMod) puis effectiveCh
     const u = hero(); lancer(u, benediction); lancer(u, benediction);
     expect(effectiveChar(u, 'capacite-de-combat', cat)).toBe(u.characteristics['capacite-de-combat'] + 7);
   });
-  it('Sorts entre eux : meilleur bonus et pire pénalité (LDB 46 l.119)', () => {
+  it('Sorts entre eux : meilleur bonus et pire pénalité (LDB 46 l.122)', () => {
     const c = hero(); pose(c, 10, sort('s1')); pose(c, 20, sort('s2')); pose(c, -10, sort('s3'));
     expect(effectiveChar(c, 'force', cat)).toBe(40);
   });
-  it('objet −10 + Sort −10 se somment (LDB 14 l.95)', () => {
+  it('objet −10 + Sort −10 se somment (LDB 14 l.93)', () => {
     const c = hero(); pose(c, -10, { source: { kind: 'objet', id: 'o' } }); pose(c, -10, sort('s'));
     expect(effectiveChar(c, 'force', cat)).toBe(10);
   });
-  it('un même Sort d’un même lanceur n’est actif qu’une fois : la nouvelle pose remplace (LDB 46 l.119)', () => {
+  it('un même Sort d’un même lanceur n’est actif qu’une fois : la nouvelle pose remplace (LDB 46 l.122)', () => {
     const c = hero(); pose(c, 10, sort('s')); pose(c, 20, sort('s'));
     expect(c.activeEffects!.filter((e) => e.characteristic === 'force').map((e) => e.bonus)).toEqual([20]);
   });
 
-  it('buff de F/E/FM recale les Blessures max (LDB 05 l.1000)', () => {
+  it('buff de F/E/FM recale les Blessures max (LDB 06 l.682)', () => {
     const c = hero();
     c.wounds = blessuresPosees(c, undefined, undefined, cat);
     expect(c.wounds.max).toBe(14); // 3 + 2×4 + 3
@@ -1031,7 +1031,7 @@ describe("op:'rollTable' — tirage sur table par fourchette (findTableEntry, so
     expect((c.traits ?? []).some((tr) => tr.id === 'nerveux')).toBe(true);
   });
 
-  it('mod : modificateur CONSTANT ajouté au jet (Haute Alchimie « 1d10 + 3 », VDM 03 l.696)', () => {
+  it('mod : modificateur CONSTANT ajouté au jet (Haute Alchimie « 1d10 + 3 », VDM 21 l.75)', () => {
     const c = hero();
     // d10=5, mod=3 → 5+3=8 → rangée 3-8 (condition sonné), PAS la rangée 9 (nerveux).
     const rng: RNG = deFixe(5);
@@ -1084,7 +1084,7 @@ describe("op:'charDamage' — perte PERMANENTE de Caractéristique (jamais sous 
   });
 });
 
-describe('op `gainResource` — EXACTEMENT le fait `reserve` de la variation réelle ; un `amount` négatif retire (VDM 12 l.831)', () => {
+describe('op `gainResource` — EXACTEMENT le fait `reserve` de la variation réelle ; un `amount` négatif retire (VDM 78 l.58)', () => {
   const reserve = (c: Combatant, champ: 'fate' | 'fortune', valeur: number, total: number, duree?: object) =>
     ({ genre: 'reserve', cible: c.id, camp: 'groupe', champ, valeur, total, ...(duree ? { duree } : {}) });
   it('±n, au plancher du compteur, à 0 : la variation réelle, rien quand rien ne bouge', () => {
@@ -1095,7 +1095,7 @@ describe('op `gainResource` — EXACTEMENT le fait `reserve` de la variation ré
     expect(entreesDe(c, [{ op: 'gainResource', resource: 'fortune', amount: -1 }])).toEqual([]);
     expect([c.fortune, c.fate]).toEqual([0, 1]);
   });
-  it('la Détermination et la Résilience varient sur leur champ (VDM 02 l.505, l.612)', () => {
+  it('la Détermination et la Résilience varient sur leur champ (VDM 12 l.147, l.254)', () => {
     const c = hero({ resolve: 1, resilience: 2 });
     applyOps(c, [{ op: 'gainResource', resource: 'determination', amount: -1 }, { op: 'gainResource', resource: 'perteDeResilience', amount: -1 }], { auteurId: null, idNeuf: idsDeTest });
     expect([c.resolve, c.resilience]).toEqual([0, 1]);
@@ -1145,7 +1145,7 @@ describe('loseTurn — le tour perdu garde sa cause, l’entité qui joue les op
     expect(() => applyOps(combattantDeTest(), [{ op: 'loseTurn' }], ctx)).toThrow();
   });
 
-  it('l’Action prise par un autre geste garde sa cause, que l’ouverture du tour lit (VDM 02 l.139)', () => {
+  it('l’Action prise par un autre geste garde sa cause, que l’ouverture du tour lit (VDM 10 l.139)', () => {
     const prise = combattantDeTest();
     applyOps(prise, [{ op: 'loseTurn', what: 'action', cause: 'prise' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, source: { kind: 'action', id: 'action-de-la-fixture-6586' } });
     expect([prise.loseNextAction, prise.loseNextMovement]).toEqual([{ kind: 'action', id: 'action-de-la-fixture-6586', cause: 'prise' }, undefined]);
@@ -1167,7 +1167,7 @@ describe('op `narrative` : une entrée `narration`, la prose de la donnée telle
   });
 });
 
-describe('op `wounds` à une jambe au hasard, `testMod` en jours (AA 10 l.392 ; DSLF 030 l.38)', () => {
+describe('op `wounds` à une jambe au hasard, `testMod` en jours (AA 83 l.86 ; DSLF 030 l.38)', () => {
   it('un d2 désigne la jambe, dont les PA se déduisent', () => {
     const c = combattantDeTest();
     const des: DiceSpec[] = [];

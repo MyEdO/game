@@ -82,7 +82,7 @@ const malVuDe = (c: Combatant, devant: readonly string[], cat: Catalogue): boole
 /** Statut EFFECTIF : le Statut de carrière décalé de la SOMME des passifs `statusMod`, puis des Échelons perdus
  *  (`echelonMod`), jusqu'au plus bas, relevé au plus haut `plancher`. Un passif à `groupes` ne compte que devant un public
  *  `devant` (les ids de ses Groupes) qui en est ; un public qui le tient pour un criminel (`malVuDe`) lui compte un
- *  Échelon de moins, et au plus bas aucun Standing. SEUL lecteur du Statut d'un personnage. LDB 08 l.101, LDB 23 l.234 ;
+ *  Échelon de moins, et au plus bas aucun Standing. SEUL lecteur du Statut d'un personnage. LDB 08 l.101, LDB 23 l.232 ;
  *  CRB 048 l.206 ; DPG 19 l.101 ; LDB 10 l.300 */
 export function actorStatus(c: Combatant, cat: Catalogue = catalogueDuProcessus(), devant?: readonly string[]): Status {
   const mods = passiveMods(c, cat).flatMap(({ op }) => (op.op === 'statusMod' && (!op.groupes || op.groupes.some((g) => groupMatch(g, devant ?? [], cat))) ? [op] : []));
@@ -185,7 +185,7 @@ export function statusMeets(actual: Status, need: Status): boolean {
 
 /** Le Statut que l'interlocuteur de Statut `sien` prête à `c` à un Test de `competence` : celui de `c` à ce Test
  *  (`statutAuTest`, devant le public `devant`), ou un Échelon au-dessus de `sien` quand un objet qui sert `c` le lui vaut et
- *  qu'il y gagne, ou qu'un de ses Talents l'y tient toujours devant ce public (`echelonAuDessusSauf`). ADE II 04 l.269 ;
+ *  qu'il y gagne, ou qu'un de ses Talents l'y tient toujours devant ce public (`echelonAuDessusSauf`). ADE II 21 l.267 ;
  *  CRB 021 l.440 */
 export function statutPourLInterlocuteur(c: Combatant, competence: string, sien: Status, cat: Catalogue = catalogueDuProcessus(), devant: readonly string[] = []): StatutCompare {
   const propre = statutAuTest(c, competence, cat, devant);
@@ -207,7 +207,7 @@ export type StatutDesGains = Status & { impose?: true };
  *  deux (`statutAuMoins`). PUR. LSS 41 l.9 */
 export const statutDesGains = (sien: Status, statut: StatutDesGains | undefined): Status => (statut?.impose ? statut : statutAuMoins(sien, statut));
 
-/** Le modificateur de DR de la rangée que donne `de` sur la table Capricieux. PUR. MSRC 15 l.162-170 */
+/** Le modificateur de DR de la rangée que donne `de` sur la table Capricieux. PUR. MSRC 52 l.21-29 */
 export const drDuCapricieux = (de: number, cat: Catalogue = catalogueDuProcessus()): number =>
   findTableEntry(collectionDuCatalogue('tableauCapricieux', cat), de).dr;
 

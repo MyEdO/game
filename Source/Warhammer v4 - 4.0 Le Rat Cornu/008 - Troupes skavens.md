@@ -136,7 +136,7 @@ Lorsque le globe se brise, il libère un nuage de gaz toxique de 3 mètres de di
 
 | Arme                  | Prix | Enc. | Disponibilité | Portée | Dégâts  | Atouts et Défauts                                                              |
 |-----------------------|------|------|---------------|--------|---------|--------------------------------------------------------------------------------|
-| Pistolet à malepierre | –    | 1    | –             | 30     | +8      | Dangereuse, Dévastatrice, Malepierre,<br>Perforante, Pistolet, Recharge 1      |
-| Mousquet à malepierre | –    | 2    | –             | 40     | +7      | Dangereuse, Dévastatrice, Malepierre,<br>Perforante, Recharge 2                |
-| Jezaïl à malepierre   | –    | 4    | –             | 120    | +11     | Dangereuse, Empaleuse, Malepierre,<br>Perforante, Pointue, Précise, Recharge 4 |
+| Pistolet à malepierre | –    | 1    | –             | 30     | +8      | Dangereuse, Dévastatrice, Malepierre, Perforante, Pistolet, Recharge 1         |
+| Mousquet à malepierre | –    | 2    | –             | 40     | +7      | Dangereuse, Dévastatrice, Malepierre, Perforante, Recharge 2                   |
+| Jezaïl à malepierre   | –    | 4    | –             | 120    | +11     | Dangereuse, Empaleuse, Malepierre, Perforante, Pointue, Précise, Recharge 4    |
 | Globe de vent toxique | –    | 0    | –             | BFx3   | Spécial | –                                                                              |

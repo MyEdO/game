@@ -134,7 +134,7 @@ describe('l’horloge des chemins réels tire l’échéancier (#668)', () => {
 });
 
 /** L'équipage collectif (`CampaignVessel.porteurDeLEquipage`) avance avec l'horloge, sans cycle de fiche, au port comme
- *  en mer ; à quai, chaque journée franchie compte un repas frais. MDG 14 l.39, l.232 ; #4243 */
+ *  en mer ; à quai, chaque journée franchie compte un repas frais. MDG 72 l.34, MDG 75 l.31 ; #4243 */
 describe('l’équipage collectif avance avec l’horloge (#4243)', () => {
   /** La cogue de campagne à 15 inscrits, à quai à `escale` ou en mer, dont l'équipage porte `equipage`. */
   function navire(equipage: CampaignVessel['porteurDeLEquipage'], escale?: string): void {
@@ -151,7 +151,7 @@ describe('l’équipage collectif avance avec l’horloge (#4243)', () => {
     expect(faitsDe(get().journal)).toContainEqual({ genre: 'maladie', cible: WORLD_STEP_OWNER, camp: 'groupe', id: 'verole-urticante', issue: 'guerie', valeur: -1 });
   });
 
-  it('à quai, son scorbut décompte sa Durée ; en mer aux biscuits, non (MDG 14 l.232)', () => {
+  it('à quai, son scorbut décompte sa Durée ; en mer aux biscuits, non (MDG 75 l.31)', () => {
     const scorbut = () => maladieAuxDes('scorbut', makeRNG(2))!;
     const aux = { joursSansVivreFrais: 30, joursDeSoupe: 0 };
     navire({ diseases: [scorbut()], regimeDeBord: aux }, 'port');

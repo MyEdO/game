@@ -1,6 +1,6 @@
 /**
  * Un effet actif ouvre un terrain infranchissable comme un Trait : chemins, Mouvement et Tests hors de lui ; fini au milieu, son
- * porteur y est immergé. LDB 42 l.33 ; MDG 16 l.17 ; MSRC 16 l.7-9
+ * porteur y est immergé. LDB 42 l.33 ; MDG 82 l.17 ; MSRC 53 l.7-9
  */
 import { describe, expect, it } from 'vitest';
 import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';

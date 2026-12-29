@@ -138,7 +138,7 @@ describe('structures.json — le schéma n’accepte qu’une graphie par état 
   const base = {
     id: 'x-banc', type: 'structures', label: 'X', kind: 'mur',
     char: { BE: 1, B: 1 }, traits: [], source: { book: 'aux-armes', page: 119 },
-    // `size` est EXIGÉE de toute entrée (AA 10 l.98) et exige à son tour son `maison` : le banc
+    // `size` est EXIGÉE de toute entrée (AA 77 l.7) et exige à son tour son `maison` : le banc
     // d'opacité porte les deux pour n'éprouver QUE la graphie d'`occulte`.
     size: 'grande', maison: 'banc — Taille et raison hors sujet ici',
   };
@@ -162,6 +162,6 @@ describe('structures.json — le schéma n’accepte qu’une graphie par état 
   });
 
   it('`occulte: false` AVEC son `maison` passe', () => {
-    expect(parse({ ...base, occulte: false, maison: 'AA 10 l.65 — enclos d’animaux' }).success).toBe(true);
+    expect(parse({ ...base, occulte: false, maison: 'AA 76 l.58 — enclos d’animaux' }).success).toBe(true);
   });
 });

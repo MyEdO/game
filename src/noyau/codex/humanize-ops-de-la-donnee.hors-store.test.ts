@@ -141,9 +141,9 @@ describe('humanize — registre JOUEUR', () => {
     expect(firstKebab(phrase)).toBeUndefined();
   });
 
-  it('op `fall` : la CHUTE dit sa table, jamais son id de table (#1657, MDG 13 l.676)', () => {
+  it('op `fall` : la CHUTE dit sa table, jamais son id de table (#1657, MDG 70 l.27)', () => {
     const chute = humanizeOp({ op: 'fall', hauteur: { table: { id: 'tomberDuGreement' } } }, CAT);
-    // MDG 13 l.676, l.682-686
+    // MDG 70 l.27, l.33-37
     expect(chute).toBe(
       'tombe de la hauteur que dit « Tomber du gréement » (Gréement 1d10/2d10/3d10 m, Nid-de-pie 12/25/40 m, selon la Taille du bateau)',
     );
@@ -212,7 +212,7 @@ it('un Effet qui n’est pas une liste d’opérations se dit par son libellé, 
 it.each([
   ['horreurs-noires', /pour tous ceux qui la voient, .*6 DR, tombe sous Peur 4 .*4 DR, tombe sous Peur 3 .*2 DR, tombe sous Peur 2 .*tombe sous Peur 1/],
   ['cendre-et-poussiere', /vortex.*pour tous ceux qui la voient, .*4 DR, tombe sous Peur 2/],
-])('%s : sa zone dit ce qu’éprouve qui la voit, vortex ou non (VDM 08 l.374 ; VDM 09 l.302)', (id, dite) => {
+])('%s : sa zone dit ce qu’éprouve qui la voit, vortex ou non (VDM 51 l.138 ; VDM 57 l.66)', (id, dite) => {
   const lues: string[] = [];
   walkFlow(spells.find((s) => s.id === id)!.effects as Flow, (n) => { if (n.kind === 'effet' && n.effet.type === 'ops') lues.push(...n.effet.ops.map((op) => humanizeOp(op, CAT))); });
   expect(lues.join(' ')).toMatch(dite);

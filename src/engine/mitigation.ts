@@ -2,7 +2,7 @@
  * L'ATTÉNUATION des Dégâts subis (op passive `mitigateIncoming`), par les Traits du porteur, ses objets portés et ses effets actifs :
  * SEULE lecture, partagée par le coup d'arme (`woundsFromHit`), le Projectile magique (`evaluateMissile`), l'op `wounds`,
  * l'attaque annulée (`incomingDamageNullified`) et l'absorption d'une touche (`hitModifiers`). Module FEUILLE : aucune
- * dépendance vers `ops`/`combat`. LDB 85 l.134 ; ADE II 04 l.468, l.481, l.483
+ * dépendance vers `ops`/`combat`. LDB 85 l.134 ; ADE II 21 l.466, l.479, l.481
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -26,11 +26,11 @@ export interface Attenuation<M extends Mode> {
   objet?: ItemInstance;
 }
 
-/** Une atténuation de Dégâts qu'un Test du porteur obtient. VDM 11 l.288 */
+/** Une atténuation de Dégâts qu'un Test du porteur obtient. VDM 69 l.50 */
 export type AmortiParTest = Attenuation<'degats'>['op'] & { test: object };
 
 /** Les atténuations de mode `mode` que portent les Traits et les objets portés ou tenus de `c`, ou que posent sur lui ses effets
- *  actifs et les auras subies (`passifsPosesSur`). MDG 10 l.278 ; VDM 06 l.315 */
+ *  actifs et les auras subies (`passifsPosesSur`). MDG 50 l.49 ; VDM 39 l.74 */
 export function attenuationsSubies<M extends Mode>(c: Combatant, mode: M, cat: Catalogue = catalogueDuProcessus()): Attenuation<M>[] {
   const estDuMode = (op: OpPassive): op is Extract<OpDAttenuation, { mode: M }> => op.op === 'mitigateIncoming' && op.mode === mode;
   return [
@@ -52,7 +52,7 @@ export interface SourceDeDegats { types: readonly string[]; magique: boolean; pr
 
 type Portee = NonNullable<Extract<OpDAttenuation, { mode: 'degats' }>['contre']>;
 
-/** Les provenances d'une source que nomme chaque valeur de `contre.provenance`. DPG 34 l.149 ; VDM 04 l.495 */
+/** Les provenances d'une source que nomme chaque valeur de `contre.provenance`. DPG 34 l.149 ; VDM 27 l.246 */
 const PROVENANCES: Record<NonNullable<Portee['provenance']>, readonly SourceDeDegats['provenance'][]> = {
   coup: ['melee', 'distance'], distanceOuSort: ['distance', 'sort'], autre: ['autre'],
 };
@@ -69,7 +69,7 @@ export function joueContre(contre: Portee | undefined, source: SourceDeDegats | 
 }
 
 /** Les Types par lesquels une Immunité juge `source` : aucun pour un coup d'arme ; ceux de son Domaine pour un Sort qui en a,
- *  à défaut les siens ; et `magique` pour ce qui l'est. LDB 85 l.174 ; ZI 08 l.28 ; VDM 10 l.152 */
+ *  à défaut les siens ; et `magique` pour ce qui l'est. LDB 85 l.174 ; ZI 35 l.27 ; VDM 61 l.25 */
 function typesJugesParLImmunite(source: SourceDeDegats, cat: Catalogue): readonly string[] {
   if (PROVENANCES.coup.includes(source.provenance)) return [];
   const duDomaine = source.types.filter((t) => entreeDe('damageTypes', t, cat)?.domain);
@@ -78,7 +78,7 @@ function typesJugesParLImmunite(source: SourceDeDegats, cat: Catalogue): readonl
 
 /** Les Dégâts de `source` sur `defender` sont-ils NULLIFIÉS, par une atténuation (`attenuationsSubies` de mode `nullify`) ou,
  *  hors d'un coup d'arme, par une Immunité à leur Type (`immunityTypes`) ? `source` inconnue : par ce qui annule tout.
- *  LDB 85 l.134, l.174 ; VDM 11 l.509 */
+ *  LDB 85 l.134, l.174 ; VDM 69 l.271 */
 export function incomingDamageNullified(defender: Combatant, source: SourceDeDegats | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return attenuationsSubies(defender, 'nullify', cat).some(({ op }) => joueContre(op.contre, source, cat))
     || (!!source && typesJugesParLImmunite(source, cat).some((t) => immunityTypes(defender.traits, cat).includes(t)));
@@ -96,20 +96,20 @@ export const vientDUnSort = (sort: string | undefined, cat: Catalogue): boolean 
 
 /** Les Dégâts `degats` de `source` que `c` subit : d'une attaque, moins Robuste et ses atténuations de mode `degats` ; d'une
  *  autre perte (`horsAttaque`), moins celles qui la désignent. `sansBlessure` : à 0, ils ne blessent pas. LDB 10 l.1043 ;
- *  ADE II 04 l.483 ; LSS 05 l.53 ; DPG 34 l.149, l.201 */
+ *  ADE II 21 l.481 ; LSS 05 l.53 ; DPG 34 l.149, l.201 */
 export function degatsReduits(c: Combatant, degats: number, source: SourceDeDegats, cat: Catalogue, horsAttaque = false): { degats: number; sansBlessure: boolean } {
   const jouent = attenuationsSubies(c, 'degats', cat).filter(({ op }) => !op.test && (!horsAttaque || !!op.contre) && joueContre(op.contre, source, cat));
   const reste = jouent.reduce((n, { op }) => n - resolveFormula(op.amount, c, undefined, undefined, undefined, undefined, undefined, {}, cat), degats - (horsAttaque ? 0 : talentDamageReduction(c, cat)));
   return { degats: reste, sansBlessure: reste <= 0 && jouent.some(({ op }) => op.coupNulSansBlessure) };
 }
 
-/** Ce qu'un Test de `c` retranche des Dégâts d'un coup de `source`, à jouer par la porte des jets. VDM 11 l.288 */
+/** Ce qu'un Test de `c` retranche des Dégâts d'un coup de `source`, à jouer par la porte des jets. VDM 69 l.50 */
 export const amortiParTestDe = (c: Combatant, source: SourceDeDegats, cat: Catalogue): AmortiParTest | undefined =>
   attenuationsSubies(c, 'degats', cat).flatMap(({ op }) => (op.test && joueContre(op.contre, source, cat) ? [{ ...op, test: op.test }] : []))[0];
 
 /** Les `blessures` que `auteur` inflige à `c`, divisées par la plus forte de ses atténuations qui visent un Groupe de
  *  l'auteur, arrondies au supérieur, puis bornées à son plafond ; un Miracle `sort` qui blesse en inflige
- *  `blessuresDeMiracle` de plus. ADE II 04 l.468 ; DPG 34 l.173 ; CRB 021 l.316 */
+ *  `blessuresDeMiracle` de plus. ADE II 21 l.466 ; DPG 34 l.173 ; CRB 021 l.316 */
 export function blessuresInfligeesPar(auteur: Combatant | undefined, c: Combatant, nues: number, cat: Catalogue = catalogueDuProcessus(), sort?: string): number {
   const plafond = Math.min(...attenuationsSubies(c, 'plafond', cat).map(({ op }) => op.blessures));
   if (!auteur || auteur.id === c.id) return Math.min(plafond, nues);
@@ -121,7 +121,7 @@ export function blessuresInfligeesPar(auteur: Combatant | undefined, c: Combatan
 }
 
 /** Les `blessures` d'un coup, moins le Bonus d'Endurance qu'un amorti compte une seconde fois, jusqu'à une, puis celles que
- *  l'objet de la cible en retranche ; celles que l'attaquant rend s'y ajoutent s'il en reste. ADE II 04 l.481 ; LSS 42 l.65 ;
+ *  l'objet de la cible en retranche ; celles que l'attaquant rend s'y ajoutent s'il en reste. ADE II 21 l.479 ; LSS 42 l.65 ;
  *  DSLF 024 l.11 */
 export const blessuresApresAbsorption = (blessures: number, { absorption = 0, amorti = 0, report = 0 }: { absorption?: number; amorti?: number; report?: number }): number => {
   const reste = Math.max(0, Math.max(Math.min(1, blessures), blessures - amorti) - absorption);

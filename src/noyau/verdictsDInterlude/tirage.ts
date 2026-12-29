@@ -171,7 +171,7 @@ export const libelleDuModificateur = (m: ModificateurDIntermede): PlayerText => 
 };
 
 /** L'entrée du modificateur `m` de la période, `sur` les revenus ou l'argent placé : son pourcentage, ou le gain tiré deux
- *  fois. LDB 22 l.5 ; LDB 23 l.164-170, l.191 ; Salzenmund 71 l.95 */
+ *  fois. LDB 22 l.5 ; LDB 23 l.162-168, l.189 ; Salzenmund 71 l.95 */
 export const entreeDuModificateur = (m: ModificateurDIntermede & ({ pct: number } | { meilleurDeDeux: true; pct?: undefined }), sur: 'revenus' | 'depots', cat: Catalogue): EntreeDuJournal => {
   const rangee = rangeeDuModificateur(m, cat);
   return entreeDeDonnee(RULE_REF['evenements-d-intermede'], { nature: 'modDeLaPeriode', sur, ...(m.pct === undefined ? { meilleurDeDeux: true } : { pct: m.pct }), ...(rangee ? { rangee } : {}) });

@@ -103,30 +103,30 @@ export type RuleId =
   | 'navigation-chavirage'
   | 'apprentissage-particulier'
   | 'plan-de-l-invention'
-  /** Modificateurs d'exposition aux maladies transmises par l'eau (`MSRC 16`). */
+  /** Modificateurs d'exposition aux maladies transmises par l'eau (`MSRC 53-56`). */
   | 'exposition-hydrique'
-  /** Précipitations de la Mer des Griffes, qui modulent les Tests en mer (`MDG 13`). */
+  /** Précipitations de la Mer des Griffes, qui modulent les Tests en mer (`MDG 63`). */
   | 'meteo-maritime'
   | 'navigation-maritime'
   | 'echouer-en-mer'
   | 'navigation-echouage'
   | 'lieu-de-l-entretien-du-navire'
-  /** ADE II 08 l.55-56 */
+  /** ADE II 27 l.41-42 */
   | 'cout-de-la-guerre'
-  /** AA 04 l.319-321 ; ADE II 08 l.56 */
+  /** AA 21 l.261-263 ; ADE II 27 l.42 */
   | 'affamer-une-place'
-  /** VDM 12 l.23 ; CRB 099 l.9 */
+  /** VDM 72 l.19 ; CRB 099 l.9 */
   | 'objet-d-un-autre-domaine'
   /** DSLF 060 l.49-51 */
   | 'bras-de-fer-en-ville'
   | 'statut'
-  /** Métier (Charpentier) au lieu de Métier (Constructeur de navires) pour réparer un navire (`MDG 13 l.639`). */
+  /** Métier (Charpentier) au lieu de Métier (Constructeur de navires) pour réparer un navire (`MDG 69 l.5`). */
   | 'reparer-les-navires'
-  /** MSRC 7 l.109-111 */
+  /** MSRC 30 l.5-7 */
   | 'reparer-des-bateaux'
   /** LDB 22 l.5 */
   | 'evenements-d-intermede'
-  /** LDB 46 l.150-152 ; CRB 070 l.143 */
+  /** LDB 46 l.153-155 ; CRB 070 l.143 */
   | 'repousser-les-vents'
   /** SWC 05 l.31-43 */
   | 'conduite-de-coque'
@@ -221,7 +221,7 @@ export const estRegleAUneRangee = (id: string): id is RegleChiffree =>
  * `tests`) par `testDeRegle` (`src/engine/reglesChiffrees.ts`) : aucun site n'écrit sa compétence, sa
  * Difficulté ni son libellé — ni l'ouvreur, ni le jet, ni l'écran qui l'annonce ou le propose. Seule
  * substitution de site : la compétence du cavalier (`chevaucher`, `src/noyau/mount.ts`,
- * LDB 14 l.179). Clés = ids des fiches : la SITUATION que le Test tranche, jamais sa compétence. #1173
+ * LDB 14 l.177). Clés = ids des fiches : la SITUATION que le Test tranche, jamais sa compétence. #1173
  */
 export const TESTS_DE_REGLE = {
   course: ['courir'],

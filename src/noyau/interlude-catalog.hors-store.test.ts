@@ -1,6 +1,6 @@
 /**
  * Catalogue d'Activités d'interlude data-driven (`activities.json`) — Activités d'Altdorf
- * (ACE 12 l.9-67) branchées dans le flux d'interlude :
+ * (ACE 93 l.9-55) branchées dans le flux d'interlude :
  *  - gate géographique `where` résolu contre le lieu courant (carte du monde ↔ scène) ;
  *  - Pénitence : ±Péché (op sinMod), Exténué DIFFÉRÉ à la clôture, Maladresse → Colère des dieux ;
  *  - Tester des objets magiques : identification (voie ACE, coexiste avec l'ADE II) + Exposition ;
@@ -238,7 +238,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     expect(st().left).toBe(2);
   });
 
-  it('Recherche universitaire d’un sort du Chaos : le coût remisé débité, une prise de plus et 1 seul Point de Corruption (ACE 12 l.55 ; LDB 10 l.705-709)', () => {
+  it('Recherche universitaire d’un sort du Chaos : le coût remisé débité, une prise de plus et 1 seul Point de Corruption (ACE 93 l.55 ; LDB 10 l.705-709)', () => {
     const h = hero();
     h.talents.push({ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 });
     const tzeentch = chaosSpellsOf('tzeentch');

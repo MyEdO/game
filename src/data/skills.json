@@ -60,7 +60,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre-compagnon",
           "page": 34,
-          "note": "EDOC 08 l.161"
+          "note": "EDOC 053 l.35"
         }
       },
       {
@@ -390,7 +390,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 120,
-      "note": "LDB 09 l.136-154 ; EDOC 07 l.314"
+      "note": "LDB 09 l.136-154 ; EDOC 047 l.5"
     },
     "combatSubstitute": {
       "role": "defense",
@@ -556,7 +556,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 35,
-          "note": "ADE II 02 l.924"
+          "note": "ADE II 14 l.33"
         }
       },
       {
@@ -696,7 +696,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 36,
-          "note": "ADE II 02 l.965"
+          "note": "ADE II 15 l.29"
         }
       },
       {
@@ -705,7 +705,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 152,
-          "note": "MDG 16 l.403"
+          "note": "MDG 93 l.27"
         },
         "pool": false
       },
@@ -1018,7 +1018,7 @@
     "specs": [],
     "descRef": {
       "book": "pouvoir-derriere-le-trone",
-      "ch": "12",
+      "ch": "73",
       "parts": [
         {
           "kind": "blocs",
@@ -1338,13 +1338,13 @@
         "source": {
           "book": "mort-sur-le-reik-compagnon",
           "page": 98,
-          "note": "MSRC 17 l.167"
+          "note": "MSRC 61 l.45"
         },
         "alsoIn": [
           {
             "book": "ennemi-dans-l-ombre-compagnon",
             "page": 77,
-            "note": "EDOC 13 l.204",
+            "note": "EDOC 098 l.37",
             "quote": "Langue (Langue obscure)"
           }
         ]
@@ -1380,15 +1380,15 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 0,
-          "sum": "195bffe96de42422"
+          "sum": "aa1a7801ad6942c4"
         },
         {
           "kind": "blocs",
           "sec": "option-caracteristiques-alternatives-pour-l-intimidation",
           "secOcc": 1,
           "b0": 1,
-          "b1": 3,
-          "sum": "6dd17a022b7e14c7"
+          "b1": 2,
+          "sum": "136bdfe8bb68726b"
         }
       ]
     },
@@ -1667,7 +1667,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 37,
-          "note": "ADE II 02 l.1006"
+          "note": "ADE II 16 l.17"
         }
       },
       {
@@ -1676,7 +1676,7 @@
         "source": {
           "book": "middenheim",
           "page": 89,
-          "note": "MCLB 02 l.1843"
+          "note": "MCLB 25 l.124"
         },
         "pool": false
       },
@@ -1686,7 +1686,7 @@
         "source": {
           "book": "aux-armes",
           "page": 10,
-          "note": "AA 02 l.169"
+          "note": "AA 10 l.64"
         }
       },
       {
@@ -1804,7 +1804,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre-compagnon",
           "page": 122,
-          "note": "EDOC 16 l.1069"
+          "note": "EDOC 145 l.1042"
         },
         "pool": false
       }
@@ -2205,7 +2205,7 @@
         "source": {
           "book": "aux-armes",
           "page": 18,
-          "note": "AA 02 l.471"
+          "note": "AA 10 l.358"
         }
       },
       {
@@ -2568,7 +2568,7 @@
         "source": {
           "book": "middenheim",
           "page": 72,
-          "note": "MCLB 02 l.1321"
+          "note": "MCLB 20 l.107"
         },
         "pool": false
       },
@@ -2578,7 +2578,7 @@
         "source": {
           "book": "middenheim",
           "page": 106,
-          "note": "MCLB 02 l.2425"
+          "note": "MCLB 30 l.160"
         }
       },
       {
@@ -2587,7 +2587,7 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 36,
-          "note": "VDM 03 l.74"
+          "note": "VDM 15 l.37"
         }
       },
       {
@@ -2596,7 +2596,7 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 56,
-          "note": "VDM 04 l.82"
+          "note": "VDM 24 l.30"
         }
       },
       {
@@ -2605,7 +2605,7 @@
         "source": {
           "book": "zoo-imperial",
           "page": 70,
-          "note": "ZI 07 l.119"
+          "note": "ZI 33 l.55"
         },
         "pool": false
       },
@@ -2615,7 +2615,7 @@
         "source": {
           "book": "zoo-imperial",
           "page": 35,
-          "note": "ZI 04 l.42"
+          "note": "ZI 16 l.41"
         },
         "pool": false
       },
@@ -2625,7 +2625,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 151,
-          "note": "MDG 16 l.360"
+          "note": "MDG 92 l.30"
         },
         "pool": false
       },
@@ -2635,7 +2635,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 149,
-          "note": "MDG 16 l.303"
+          "note": "MDG 91 l.24"
         },
         "pool": false
       },
@@ -2645,7 +2645,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 155,
-          "note": "MDG 16 l.462"
+          "note": "MDG 94 l.32"
         },
         "pool": false
       },
@@ -2655,7 +2655,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 56,
-          "note": "MDG 07 l.230"
+          "note": "MDG 34 l.36"
         }
       },
       {
@@ -2664,7 +2664,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 20,
-          "note": "ADE II 02 l.247"
+          "note": "ADE II 08 l.146"
         }
       },
       {
@@ -2673,7 +2673,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 36,
-          "note": "ADE II 02 l.965"
+          "note": "ADE II 15 l.29"
         }
       },
       {
@@ -2682,7 +2682,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 37,
-          "note": "ADE II 02 l.1012"
+          "note": "ADE II 16 l.23"
         }
       },
       {
@@ -2753,7 +2753,7 @@
         "source": {
           "book": "zoo-imperial",
           "page": 130,
-          "note": "ZI 14 l.737"
+          "note": "ZI 52 l.694"
         },
         "pool": false
       },
@@ -2763,7 +2763,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 127,
-          "note": "MDG 14 l.321"
+          "note": "MDG 77 l.38"
         },
         "pool": false
       },
@@ -3078,13 +3078,13 @@
         "source": {
           "book": "livre-de-base",
           "page": 54,
-          "note": "LDB 08 l.250"
+          "note": "LDB 08 l.248"
         },
         "alsoIn": [
           {
             "book": "livre-de-base",
             "page": 130,
-            "note": "LDB 09 l.504",
+            "note": "LDB 09 l.502",
             "quote": "Guildes (au choix)"
           }
         ]
@@ -3095,13 +3095,13 @@
         "source": {
           "book": "zoo-imperial",
           "page": 35,
-          "note": "ZI 04 l.42"
+          "note": "ZI 16 l.41"
         },
         "alsoIn": [
           {
             "book": "archives-de-l-empire-1",
             "page": 91,
-            "note": "ADE I 07 l.196",
+            "note": "ADE I 40 l.194",
             "quote": "Signes secrets (Ranger)"
           }
         ]
@@ -3112,7 +3112,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 37,
-          "note": "ADE II 02 l.1012"
+          "note": "ADE II 16 l.23"
         }
       },
       {
@@ -3121,7 +3121,7 @@
         "source": {
           "book": "aux-armes",
           "page": 32,
-          "note": "AA 03 l.267"
+          "note": "AA 14 l.51"
         }
       },
       {
@@ -3130,7 +3130,7 @@
         "source": {
           "book": "aux-armes",
           "page": 34,
-          "note": "AA 03 l.345"
+          "note": "AA 15 l.45"
         }
       },
       {
@@ -3139,7 +3139,7 @@
         "source": {
           "book": "aux-armes",
           "page": 36,
-          "note": "AA 03 l.427"
+          "note": "AA 16 l.49"
         }
       },
       {
@@ -3148,7 +3148,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre",
           "page": 143,
-          "note": "EDO 10 l.736"
+          "note": "EDO 77 l.58"
         }
       },
       {
@@ -3157,7 +3157,7 @@
         "source": {
           "book": "mort-sur-le-reik",
           "page": 23,
-          "note": "MSR 03 l.544"
+          "note": "MSR 17 l.118"
         },
         "pool": false
       },
@@ -3396,7 +3396,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.90"
+          "note": "MDG 54 l.89"
         }
       },
       {
@@ -3405,7 +3405,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.97"
+          "note": "MDG 54 l.96"
         },
         "pool": false
       },
@@ -3415,7 +3415,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.98"
+          "note": "MDG 54 l.97"
         }
       },
       {
@@ -3424,7 +3424,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.100"
+          "note": "MDG 54 l.99"
         }
       },
       {
@@ -3433,7 +3433,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.101"
+          "note": "MDG 54 l.100"
         }
       },
       {
@@ -3442,7 +3442,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.103"
+          "note": "MDG 54 l.102"
         }
       },
       {
@@ -3451,7 +3451,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.104"
+          "note": "MDG 54 l.103"
         }
       },
       {
@@ -3460,7 +3460,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.105"
+          "note": "MDG 54 l.104"
         }
       },
       {
@@ -3693,7 +3693,7 @@
     "acces": "avancee",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "19",
       "parts": [
         {
           "kind": "blocs",
@@ -3701,14 +3701,14 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 4,
-          "sum": "1adfd062f4f45897"
+          "sum": "f26c9a2448169825"
         }
       ]
     },
     "source": {
       "book": "vents-de-la-magie",
       "page": 44,
-      "note": "VDM 03 « AUGURE (INT) »"
+      "note": "VDM 19 « AUGURE (INT) »"
     },
     "incompatible": [
       {
@@ -3725,7 +3725,7 @@
     "acces": "avancee",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "20",
       "parts": [
         {
           "kind": "blocs",
@@ -3740,12 +3740,12 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 47,
-      "note": "VDM 03 l.583, l.609"
+      "note": "VDM 20 l.3, l.29"
     },
     "races": [
       "humain"
     ],
-    "maison": "Le livre ne chiffre pas l’échange contre un Talent aléatoire : 5 points, le palier haut d’une Compétence d’espèce (LDB 05 l.484) ; valeur maison, MyEdO/game#7842",
+    "maison": "Le livre ne chiffre pas l’échange contre un Talent aléatoire : 5 points, le palier haut d’une Compétence d’espèce (LDB 06 l.168) ; valeur maison, MyEdO/game#7842",
     "carrieresPrealables": [
       "mystique",
       "sorcier-de-village",

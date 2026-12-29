@@ -10,7 +10,7 @@
 // markdown/casse/accents dépouillés) apparaît dans le texte du chapitre cité. Absence = violation.
 // Tolérances documentées : parenthèse finale du titre (« Artilleur (mise à jour AA) ») retirée avant
 // comparaison — c'est une annotation d'édition, pas le nom RAW ; articles/prépositions français
-// élidés OU non (« Empreint de la Magie » data vs « Empreint de Magie » EDOC 13 l.254) retirés des
+// élidés OU non (« Empreint de la Magie » data vs « Empreint de Magie » EDOC 101 l.9) retirés des
 // DEUX côtés avant comparaison. Réf sans chapitre NUMÉRIQUE résoluble (« AA Annexe III »,
 // « ADE II ch. Les Ogres ») = hors sujet (rien à chapitrer) : périmètre de check-refs/check-code-refs.
 // Cliquet NOMINATIF PAR SITE (`scripts/raw/entity-in-chapter-stock.json`, écart `ecartDuVolet` de
@@ -65,7 +65,7 @@ export function normalizeLoose(s) {
 }
 
 // Tolère les articles/prépositions français élidés OU non entre la version data et le verbatim RAW
-// (cas #600 : « Empreint de la Magie » (talents.json) vs « Empreint de Magie » (EDOC 13 l.254)) —
+// (cas #600 : « Empreint de la Magie » (talents.json) vs « Empreint de Magie » (EDOC 101 l.9)) —
 // mots-outils retirés des DEUX côtés de la comparaison, jamais du texte affiché.
 const STOPWORDS_RE = /\b(de|du|des|le|la|les|un|une)\b/g
 const CONTRACTED_STOPWORDS_RE = /\b[dl]'/g

@@ -94,11 +94,11 @@ import { activiteDeLEdition, refusDeLaGeole } from './accueil';
 import { coutDeLActivite } from './offre';
 
 /** La Possession `t` se commande-t-elle en artefact : d'un genre au prix et au temps de création donnés, elle peut
- *  recevoir une capacité, ou elle est un artefact entier sans elle. ADE II 04 l.36, l.71, l.79 */
+ *  recevoir une capacité, ou elle est un artefact entier sans elle. ADE II 21 l.36, l.71, l.79 */
 export const seCommandeEnArtefact = (t: Pick<TrappingData, 'id' | 'categorie' | 'shield' | 'artefact' | 'specsSource'>, cat: Catalogue): boolean =>
   seCommande(t, cat) && (acheveSansCapacite(t) || capacitesDeLOuvrage(t.id, cat).length > 0);
 
-/** L'ouvrage `t` au Sort ou au Groupe et aux capacités que choisit `c`. ADE II 04 l.79 */
+/** L'ouvrage `t` au Sort ou au Groupe et aux capacités que choisit `c`. ADE II 21 l.79 */
 export function ouvrageCompose(t: Pick<EntreeDuDataset<'trappings'>, 'id'>, c: Pick<CompositionDActivite, 'atouts' | 'cibles'>, cat: Catalogue): NonNullable<ChoixDuFlow['ouvrage']> {
   const vise = { ouvrage: t.id, cibles: c.cibles };
   const spec = sortDeLOuvrage(vise, cat) ?? groupeDeLOuvrage(vise, cat);
@@ -107,7 +107,7 @@ export function ouvrageCompose(t: Pick<EntreeDuDataset<'trappings'>, 'id'>, c: P
 }
 
 /** L'artefact que commande `c` (`ouvrageCompose`), sans capacité pour qui en est déjà un (`acheveSansCapacite`) ; `undefined` :
- *  il lui manque l'ouvrage, son Sort ou son Groupe, ou une capacité. ADE II 04 l.79 */
+ *  il lui manque l'ouvrage, son Sort ou son Groupe, ou une capacité. ADE II 21 l.79 */
 export function ouvrageACommander(def: Pick<ActivityDef, 'flow'>, c: Pick<CompositionDActivite, 'ouvrage' | 'atouts' | 'cibles'>, cat: Catalogue): ChoixDuFlow['ouvrage'] {
   const t = entreeDe('trappings', c.ouvrage, cat);
   if (!commandeDOuvrage(def) || !t) return undefined;
@@ -117,8 +117,8 @@ export function ouvrageACommander(def: Pick<ActivityDef, 'flow'>, c: Pick<Compos
 }
 
 /** Refus de l'artefact que commande à `h` la composition `c` de `def`, hors de son prix : ouvrage à choisir, inconnu, d'un genre sans
- *  prix ni temps de création, Sort ou Groupe, puis capacité à choisir, hors commerce, composant absent du sac. ADE II 04 l.71, l.79-85 ;
- *  ZI 13 l.760 */
+ *  prix ni temps de création, Sort ou Groupe, puis capacité à choisir, hors commerce, composant absent du sac. ADE II 21 l.71, l.79-85 ;
+ *  ZI 48 l.11 */
 export function refusDeLArtefact(h: Combatant, def: Pick<ActivityDef, 'flow'>, c: Pick<CompositionDActivite, 'ouvrage' | 'atouts' | 'cibles'>, conclue: boolean, cat: Catalogue): RaisonDuRefus | null {
   if (c.ouvrage === undefined) return conclue ? { motif: 'choixAFaire', choix: 'ouvrage' } : null;
   const t = findTrappingEnVente(c.ouvrage, cat);
@@ -233,9 +233,9 @@ export interface CompositionDActivite {
   /** Les apports à l'Entreprise fondée ou développée, en sous de cuivre, par héros. ADE3 06 l.24 */
   apports?: Record<IdDeHeros, number>;
   /** L'associé du preneur, par défaut lui-même : celui dont l'axe `apport` règle l'apport, ou qui crée l'artefact avec
-   *  lui. ADE3 06 l.24 ; ADE II 04 l.98 */
+   *  lui. ADE3 06 l.24 ; ADE II 21 l.98 */
   associe?: IdDeHeros;
-  /** La pièce de créature versée à la séance de l'artefact (`ingredientsDeLaSeance`). ADE II 04 l.98 */
+  /** La pièce de créature versée à la séance de l'artefact (`ingredientsDeLaSeance`). ADE II 21 l.98 */
   ingredient?: IdDObjet;
   creancier?: IdDeCreancier;
   /** La Compétence que sert l'atelier de l'Entreprise fondée. ADE3 11 l.19 */
@@ -258,14 +258,14 @@ const POSE_DE_L_AXE = { talent: 'talentId', objet: 'itemUid', sort: 'spellId', g
 /** Un axe de la composition qui pose une valeur dans le brouillon. */
 export type AxeDuBrouillon = keyof typeof POSE_DE_L_AXE;
 
-/** Ce qui empêche l'ouvrage `ouvrage` aux Atouts `atouts` de recevoir encore la capacité magique `id` (`qualiteSuperflue`). ADE II 04 l.251, l.351, l.371 */
+/** Ce qui empêche l'ouvrage `ouvrage` aux Atouts `atouts` de recevoir encore la capacité magique `id` (`qualiteSuperflue`). ADE II 21 l.249, l.349, l.369 */
 export function refusDeLaCapacite(ouvrage: string, id: string, cat: Catalogue, atouts: readonly string[]): RaisonDuRefus | null {
   const t = garanti(entreeDe('trappings', ouvrage, cat), ouvrage, 'ouvrage au catalogue');
   return qualiteSuperflue({ subType: groupeDeLArme(t, cat), qualities: [...t.qualities.map(qualityInstance), ...atouts.map((q) => ({ id: q }))] }, { id }, cat);
 }
 
 /** Les capacités magiques que peut encore recevoir l'ouvrage `ouvrage` aux Atouts `atouts` : celles de son genre d'artefact
- *  que rien n'empêche (`refusDeLaCapacite`). ADE II 04 l.25-36 */
+ *  que rien n'empêche (`refusDeLaCapacite`). ADE II 21 l.25-36 */
 export function capacitesDeLOuvrage(ouvrage: string | undefined, cat: Catalogue, atouts: readonly string[] = []): string[] {
   const t = entreeDe('trappings', ouvrage, cat);
   const genre = t && genreDArtefactDe(t, cat);
@@ -273,13 +273,13 @@ export function capacitesDeLOuvrage(ouvrage: string | undefined, cat: Catalogue,
 }
 
 /** Les capacités magiques que l'artisan de la commande `def` peut encore donner à l'ouvrage `ouvrage` (`capacitesDeLOuvrage`), hors
- *  celles qu'un autre peuple que le sien sait seul forger (`forgeeParGroupes`). ADE II 04 l.79, l.343, l.347 */
+ *  celles qu'un autre peuple que le sien sait seul forger (`forgeeParGroupes`). ADE II 21 l.79, l.341, l.345 */
 export function capacitesACommander(def: Pick<ActivityDef, 'flow'>, ouvrage: string | undefined, cat: Catalogue, atouts: readonly string[] = []): string[] {
   const siens = groupesDeLArtisan(def, cat);
   return capacitesDeLOuvrage(ouvrage, cat, atouts).filter((id) => saitForger(siens, [{ id }], cat));
 }
 
-/** Les groupes de l'artisan qui fait l'ouvrage commandé par `def`. ADE II 04 l.79 */
+/** Les groupes de l'artisan qui fait l'ouvrage commandé par `def`. ADE II 21 l.79 */
 export const groupesDeLArtisan = (def: Pick<ActivityDef, 'flow'>, cat: Catalogue): string[] =>
   groupsFor({ creature: entreeDe('creatures', commandeDOuvrage(def)?.artisans.artisan.profil.id, cat) }, cat);
 
@@ -333,7 +333,7 @@ export function refusDeLaComposition(s: EtatDInterlude, heroId: string, c: Compo
 const refusDuDeEnVol = (s: EtatDInterlude, heroId: string): RaisonDuRefus | null =>
   (s.pendingCascade ? { motif: 'deEnAttente', qui: nomDuHeros(s, heroId) } : null);
 
-/** Refus, au héros `heroId`, d'abandonner l'ouvrage `uid` : son Test, ou sa séance d'artefact, est ouvert. LDB 23 l.102 */
+/** Refus, au héros `heroId`, d'abandonner l'ouvrage `uid` : son Test, ou sa séance d'artefact, est ouvert. LDB 23 l.100 */
 export const refusDAbandonner = (s: EtatDInterlude, heroId: string, uid: IdDeChantier): RaisonDuRefus | null =>
   (s.pendingCascade?.participants.some(({ meta }) => meta?.chantier === uid || meta?.activiteEnCours?.chantier?.uid === uid) ? { motif: 'deEnAttente', qui: nomDuHeros(s, heroId) } : null);
 
@@ -376,7 +376,7 @@ function refusDeComposer(s: EtatDInterlude, heroId: string, c: CompositionDActiv
 }
 
 /** La cible que désigne la composition `c` de `def`, parmi celles que connaît la partie (`ciblesDesignables`) ; `undefined` sans
- *  choix, ou sur une cible qui ne s'offre plus. LDB 23 l.215-218, l.240 */
+ *  choix, ou sur une cible qui ne s'offre plus. LDB 23 l.213-216, l.238 */
 export const cibleDeLaComposition = (s: EtatDInterlude, heroId: string, def: ActivityDef, { cibles }: Pick<CompositionDActivite, 'cibles'>): CibleNommee | undefined =>
   (cibles.cible === undefined ? undefined : ciblesDesignables(s, heroId, def.designe ?? []).find((x) => cleDeLaCible(x.designee) === cibles.cible));
 
@@ -404,7 +404,7 @@ export const refusDeLaValeur = (s: EtatDInterlude, heroId: string, c: Compositio
 
 /** Refus d'acquitter la Faveur `favorId` par une Activité : celui de l'Activité, une Faveur que le héros ne
  *  porte pas ou qu'on lui doit, puis une Faveur Importante, qui ne s'acquitte pas par Activité. Verdict UNIQUE de
- *  `settleFavorActivity` et du volet. LDB 23 l.147-151 */
+ *  `settleFavorActivity` et du volet. LDB 23 l.145-149 */
 export function refusDAcquitterUneFaveur(s: EtatDInterlude, heroId: string, favorId: string): RaisonDuRefus | null {
   const h = herosDe(s, heroId);
   const def = h && activiteDeLEdition(h, 'rachatDeFaveur', catalogueDu(s));

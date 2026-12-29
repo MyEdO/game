@@ -29,7 +29,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "044",
       "parts": [
         {
           "kind": "blocs",
@@ -159,7 +159,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "044",
       "parts": [
         {
           "kind": "blocs",
@@ -229,7 +229,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "044",
       "parts": [
         {
           "kind": "blocs",
@@ -299,7 +299,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "044",
       "parts": [
         {
           "kind": "blocs",
@@ -861,7 +861,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "044",
       "parts": [
         {
           "kind": "blocs",
@@ -963,7 +963,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "044",
       "parts": [
         {
           "kind": "blocs",
@@ -1037,7 +1037,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "044",
       "parts": [
         {
           "kind": "blocs",
@@ -1142,7 +1142,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "044",
       "parts": [
         {
           "kind": "blocs",
@@ -1244,7 +1244,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "044",
       "parts": [
         {
           "kind": "blocs",
@@ -1418,7 +1418,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.90"
+      "note": "MDG 54 l.89"
     },
     "alsoIn": [
       {
@@ -1570,7 +1570,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.92"
+      "note": "MDG 54 l.91"
     },
     "alsoIn": [
       {
@@ -1751,7 +1751,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.93"
+      "note": "MDG 54 l.92"
     },
     "alsoIn": [
       {
@@ -1990,7 +1990,7 @@
         }
       ]
     },
-    "maison": "EER 066 l.89 imprime un seul Mouvement, à l’échelle fluviale (EER 066 l.7 renvoie à MSRC 07), et une seule longueur : la longueur maritime reprend les 35 m. Profil maritime, non imprimé : rangée « Moyenne » (21-35 m) de MDG 12 l.128, avirons principaux (M 5), voile secondaire (M 6 − 2 = 4 ; MDG 12 l.135), 8 membres d’équipage à la voile, Manœuvre sans modificateur. Avirons : les 28 rameurs du plein banc (EER 066 l.5, l.81) valent équipage minimum et équipage du navire. Spécialisation de Voile « Chaland », celle du bateau de patrouille, pour « Voile (Bateau de patrouille) » (EER 066 l.31). Empreinte de 4 cases, celle des navires de 35 m. Mâts : un par 25 m de long, que le livre ne compte pas.",
+    "maison": "EER 066 l.89 imprime un seul Mouvement, à l’échelle fluviale (EER 066 l.7 renvoie à MSRC 26), et une seule longueur : la longueur maritime reprend les 35 m. Profil maritime, non imprimé : rangée « Moyenne » (21-35 m) de MDG 55 l.21, avirons principaux (M 5), voile secondaire (M 6 − 2 = 4 ; MDG 55 l.28), 8 membres d’équipage à la voile, Manœuvre sans modificateur. Avirons : les 28 rameurs du plein banc (EER 066 l.5, l.81) valent équipage minimum et équipage du navire. Spécialisation de Voile « Chaland », celle du bateau de patrouille, pour « Voile (Bateau de patrouille) » (EER 066 l.31). Empreinte de 4 cases, celle des navires de 35 m. Mâts : un par 25 m de long, que le livre ne compte pas.",
     "enc": 180,
     "voies": [
       {
@@ -2064,7 +2064,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.94"
+      "note": "MDG 54 l.93"
     },
     "purchase": {
       "price": {
@@ -2233,7 +2233,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.95"
+      "note": "MDG 54 l.94"
     },
     "purchase": {
       "price": {
@@ -2398,7 +2398,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.96"
+      "note": "MDG 54 l.95"
     },
     "purchase": {
       "price": {
@@ -2541,7 +2541,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.97"
+      "note": "MDG 54 l.96"
     },
     "purchase": {
       "price": {
@@ -3612,7 +3612,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.98"
+      "note": "MDG 54 l.97"
     },
     "purchase": {
       "price": {
@@ -3834,7 +3834,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.99"
+      "note": "MDG 54 l.98"
     },
     "purchase": {
       "price": {
@@ -4020,7 +4020,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.100"
+      "note": "MDG 54 l.99"
     },
     "purchase": {
       "price": {
@@ -4191,7 +4191,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.101"
+      "note": "MDG 54 l.100"
     },
     "purchase": {
       "price": {
@@ -4377,7 +4377,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.102"
+      "note": "MDG 54 l.101"
     },
     "purchase": {
       "price": {
@@ -4545,7 +4545,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.103"
+      "note": "MDG 54 l.102"
     },
     "purchase": {
       "price": {
@@ -4841,7 +4841,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.104"
+      "note": "MDG 54 l.103"
     },
     "purchase": {
       "price": {
@@ -4963,7 +4963,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.105"
+      "note": "MDG 54 l.104"
     },
     "purchase": {
       "price": {
@@ -5209,7 +5209,7 @@
       "page": 76,
       "note": "SWC 05 l.25"
     },
-    "maison": "EDOC 07 l.190 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette.",
+    "maison": "EDOC 044 l.9 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette.",
     "enc": 10,
     "chargement": 16,
     "traction": {
@@ -5306,7 +5306,7 @@
       "page": 79,
       "note": "SWC 05 l.143-149"
     },
-    "maison": "Nom français maison. Char léger dont il garde les chiffres (SWC 05 l.25) ; sa Contenance de navire est le chargement du char, sa longueur de 3 m et sa Manœuvrabilité 0 sont des valeurs maison. EDOC 07 l.190 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette. Mouvement 20 et altitude maximum de 1500 pieds : ceux du gyrocoptère, le livre n’en imprime aucun. Sa « small bolt thrower » est l’Œil d’Aigle, la seule que sert un homme seul ; douze carreaux.",
+    "maison": "Nom français maison. Char léger dont il garde les chiffres (SWC 05 l.25) ; sa Contenance de navire est le chargement du char, sa longueur de 3 m et sa Manœuvrabilité 0 sont des valeurs maison. EDOC 044 l.9 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette. Mouvement 20 et altitude maximum de 1500 pieds : ceux du gyrocoptère, le livre n’en imprime aucun. Sa « small bolt thrower » est l’Œil d’Aigle, la seule que sert un homme seul ; douze carreaux.",
     "enc": 10,
     "traction": {
       "par": "animaux",
@@ -5423,7 +5423,7 @@
       "page": 79,
       "note": "SWC 05 l.143-149"
     },
-    "maison": "Nom français maison. Char léger dont il garde les chiffres (SWC 05 l.25) ; sa Contenance de navire est le chargement du char, sa longueur de 3 m et sa Manœuvrabilité 0 sont des valeurs maison. EDOC 07 l.190 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette. Mouvement 8, celui de la bête qui le tire.",
+    "maison": "Nom français maison. Char léger dont il garde les chiffres (SWC 05 l.25) ; sa Contenance de navire est le chargement du char, sa longueur de 3 m et sa Manœuvrabilité 0 sont des valeurs maison. EDOC 044 l.9 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette. Mouvement 8, celui de la bête qui le tire.",
     "enc": 10,
     "traction": {
       "par": "animaux",
@@ -5528,7 +5528,7 @@
       "page": 76,
       "note": "SWC 05 l.26"
     },
-    "maison": "EDOC 07 l.190 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette.",
+    "maison": "EDOC 044 l.9 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette.",
     "enc": 20,
     "chargement": 24,
     "traction": {
@@ -5622,7 +5622,7 @@
       "page": 76,
       "note": "SWC 05 l.27"
     },
-    "maison": "EDOC 07 l.190 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette.",
+    "maison": "EDOC 044 l.9 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette.",
     "enc": 15,
     "chargement": 24,
     "traction": {
@@ -5721,7 +5721,7 @@
       "page": 76,
       "note": "SWC 05 l.28"
     },
-    "maison": "EDOC 07 l.190 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette.",
+    "maison": "EDOC 044 l.9 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette.",
     "enc": 25,
     "chargement": 24,
     "traction": {
@@ -5820,7 +5820,7 @@
       "page": 76,
       "note": "SWC 05 l.29"
     },
-    "maison": "EDOC 07 l.190 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette.",
+    "maison": "EDOC 044 l.9 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette.",
     "enc": 50,
     "chargement": 32,
     "traction": {
@@ -5914,7 +5914,7 @@
       "page": 60,
       "note": "TOS 24 l.29"
     },
-    "maison": "EDOC 07 l.190 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette. Le livre n’imprime aucun prix : il ne se vend pas.",
+    "maison": "EDOC 044 l.9 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette. Le livre n’imprime aucun prix : il ne se vend pas.",
     "enc": 15,
     "chargement": 26,
     "traction": {
@@ -6003,7 +6003,7 @@
       "page": 60,
       "note": "TOS 24 l.30"
     },
-    "maison": "EDOC 07 l.190 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette. Le livre n’imprime aucun prix : il ne se vend pas.",
+    "maison": "EDOC 044 l.9 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette. Le livre n’imprime aucun prix : il ne se vend pas.",
     "enc": 20,
     "chargement": 30,
     "traction": {
@@ -6189,7 +6189,7 @@
         }
       ]
     },
-    "maison": "Nom français maison. TOS 24 l.46 imprime « Armoured » sans matériau : Blindage de bronze, le plus léger des deux (MDG 12 l.226-234). Empreinte de 4 cases, celle des navires de 50 m. Douze carreaux par pièce. TOS 24 n’imprime pas de prix : le navire ne s’achète pas.",
+    "maison": "Nom français maison. TOS 24 l.46 imprime « Armoured » sans matériau : Blindage de bronze, le plus léger des deux (MDG 56 l.32-39). Empreinte de 4 cases, celle des navires de 50 m. Douze carreaux par pièce. TOS 24 n’imprime pas de prix : le navire ne s’achète pas.",
     "voies": [
       {
         "voie": {
@@ -7571,7 +7571,7 @@
         }
       ]
     },
-    "maison": "La table imprime une Contenance de 600 et 30 mètres de long (DPG 30 l.44), le texte 800 et 30 pieds (l.71, l.73) : la table vaut. Le couvert de ses bords bas est celui de la barge fluviale (AA 10 l.23).",
+    "maison": "La table imprime une Contenance de 600 et 30 mètres de long (DPG 30 l.44), le texte 800 et 30 pieds (l.71, l.73) : la table vaut. Le couvert de ses bords bas est celui de la barge fluviale (AA 76 l.17).",
     "purchase": {
       "price": {
         "gold": 500,
@@ -8846,7 +8846,7 @@
       },
       "availability": "rare"
     },
-    "maison": "Disponibilité et Encombrement non imprimés, ni la longueur et le Mouvement à l’échelle fluviale : ceux de la Grande barge (MSRC 07), le Mouvement un cran au-dessus. Mâts : un par 25 m de long, que le livre ne compte pas."
+    "maison": "Disponibilité et Encombrement non imprimés, ni la longueur et le Mouvement à l’échelle fluviale : ceux de la Grande barge (MSRC 26), le Mouvement un cran au-dessus. Mâts : un par 25 m de long, que le livre ne compte pas."
   },
   {
     "id": "navire-dragon",

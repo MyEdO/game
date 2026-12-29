@@ -1,8 +1,8 @@
 /**
- * ÉQUIPE des machines de guerre (ADE II 8 « Le théâtre de la guerre » l.233) ; la pénalité d'Équipe
+ * ÉQUIPE des machines de guerre (ADE II 26-29 « Le théâtre de la guerre » l.233) ; la pénalité d'Équipe
  * incomplète est une rangée de la règle `equipe-incomplete-machine-de-guerre`. 3ᵉ courbe de sous-effectif, DISTINCTE de
- * `crewedPenalty` (AA/MDG 12, `engine/crewedWeapon.ts` : recharge ×2 + Défauts escaladés) et
- * `undercrewPenalty` (MDG 14, `engine/crewMorale.ts` : tranches de 10 % → DR navire plafonné) — PAS de
+ * `crewedPenalty` (AA/MDG 58, `engine/crewedWeapon.ts` : recharge ×2 + Défauts escaladés) et
+ * `undercrewPenalty` (MDG 71-77, `engine/crewMorale.ts` : tranches de 10 % → DR navire plafonné) — PAS de
  * réutilisation de leur mécanique, ni de la Qualité `arme-d-equipe` (qui porterait leur courbe à elles).
  * L'Équipe requise vit en DONNÉE sur l'arme via la Qualité `equipe` (Indice = effectif requis).
  */
@@ -24,8 +24,8 @@ export interface WarMachineCrewPenalty {
   unusable: boolean;
 }
 
-/** Pénalité de sous-effectif d'une machine de guerre (ADE II 8 l.233). `present` = effectif présent
- *  (headcount brut — le RAW ne pose ICI aucune exigence de Compétence, à la différence d'AA 10 l.230/MDG 12 l.444),
+/** Pénalité de sous-effectif d'une machine de guerre (ADE II 29 l.124). `present` = effectif présent
+ *  (headcount brut — le RAW ne pose ICI aucune exigence de Compétence, à la différence d'AA 79 l.5/MDG 58 l.7),
  *  `required` = Équipe requise (Indice de la Qualité `equipe`). PUR. */
 export function warMachineCrewPenalty(present: number, required: number): WarMachineCrewPenalty {
   if (required <= 0) return { incomplete: false, unusable: false };
@@ -33,23 +33,23 @@ export function warMachineCrewPenalty(present: number, required: number): WarMac
   return { incomplete: p < required, unusable: p < required / 2 };
 }
 
-/** ADE II 08 l.233 */
+/** ADE II 29 l.124 */
 export function warMachineCrewRequired(w: Pick<Weapon, 'qualities'> | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   return qualiteACapacite(w, 'posteServi', cat)?.indice ?? 0;
 }
 
-/** ADE II 08 l.233 */
+/** ADE II 29 l.124 */
 export function warMachineFireWeapon(weapon: Weapon, present: number, cat: Catalogue = catalogueDuProcessus()): Weapon {
   const required = warMachineCrewRequired(weapon, cat);
   if (required <= 0) return weapon;
   return warMachineCrewPenalty(present, required).incomplete ? { ...weapon, crewTeamIncomplete: true } : weapon;
 }
 
-/** L'équipe que demande une pièce, au moins un homme. ADE II 08 l.233 ; AA 10 l.230 */
+/** L'équipe que demande une pièce, au moins un homme. ADE II 29 l.124 ; AA 79 l.5 */
 export const equipeDeLaPiece = (piece: QualityCarrier, cat: Catalogue): number => Math.max(1, warMachineCrewRequired(piece, cat), crewedTeamIndice(piece, cat));
 
 /** Les servants d'une pièce en état d'agir (`exposedCrew`), et parmi eux ceux qui ont la Compétence de son Groupe.
- *  AA 10 l.146, l.230 ; MDG 12 l.444 */
+ *  AA 78 l.13, AA 79 l.5 ; MDG 58 l.7 */
 export interface ServiceDeLaPiece {
   aptes: number;
   qualifies: number;
@@ -63,7 +63,7 @@ export function serviceDeLaPiece(poste: ShipPoste, chef: Combatant, combatants: 
 }
 
 /** `weapon` telle que la tire ce service : l'Arme d'équipe, la machine de guerre et les servants manquants. Partagé par le
- *  tir d'une pièce et la bordée. MDG 12 l.450-462 ; ADE II 08 l.233 ; DPG 27 l.7 */
+ *  tir d'une pièce et la bordée. MDG 58 l.13-25 ; ADE II 29 l.124 ; DPG 27 l.7 */
 export function armeServie(weapon: Weapon, { aptes, qualifies }: ServiceDeLaPiece, cat: Catalogue): Weapon {
   const manquants = entreeDe('siegeEngines', weapon.trappingId, cat)?.malusParServant ? equipeDeLaPiece(weapon, cat) - qualifies : 0;
   const servie = warMachineFireWeapon(crewedFireWeapon(weapon, qualifies, cat), aptes, cat);

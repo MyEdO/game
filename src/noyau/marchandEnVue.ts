@@ -47,7 +47,7 @@ import type { UniteAchetable } from '../data/schemas/merchants.types';
 
 /** Un article de l'étal : son nom, sa quantité en stock, son prix unitaire (`null` : sans prix), ce que le panier en
  *  tient, et son ajout au panier ; pour une bête, ses Traits Dressé reconnus (`null` : pas encore) et le geste qui les juge ;
- *  `surCommande`, s'il se fabrique. AA 09 l.67 */
+ *  `surCommande`, s'il se fabrique. AA 68 l.5 */
 export interface ArticleEnVue { id: string; nom: string; stock: number; prix: Money | null; auPanier: number; recoursDeGuilde: boolean; surCommande?: LigneDAchat['surCommande']; ajouter: GesteFermable; dressage?: { reconnus: string[] | null; juger: GesteFermable } }
 
 /** Une famille de l'étal, son nom de l'onglet (`nomCourt`) s'il est autre, et ses articles, du plus courant au plus rare puis par nom. */

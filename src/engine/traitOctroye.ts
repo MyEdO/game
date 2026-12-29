@@ -18,7 +18,7 @@ import { domaineOuvertAuxGroupes, groupesDe } from './groups';
 
 type OctroiDeTrait = Extract<GameOp, { op: 'grantTrait' }>;
 
-/** EDOC 13 l.245 ; LDB 85 l.207 ; LDB 47 l.5-11 ; LDB 51 l.5 ; ADE II 02 l.773. */
+/** EDOC 100 l.20 ; LDB 85 l.207 ; LDB 47 l.5-11 ; LDB 51 l.5 ; ADE II 13 l.20. */
 export function choixDuTrait(id: string, porteur: Combatant, cat: Catalogue = catalogueDuProcessus()): ChoixDOp[] {
   const trait = entreeDe('traits', id, cat);
   if (!trait?.capabilities?.spellcaster) return [];
@@ -34,7 +34,7 @@ export function choixDuTrait(id: string, porteur: Combatant, cat: Catalogue = ca
   return [...arcanes, ...chaos];
 }
 
-/** Les tables de Cibles qu'un octroi de Trait ou une pose de Qualité tire, une par tirage. EDOC 12 l.217, l.234 ; ADE II 04 l.118-133 */
+/** Les tables de Cibles qu'un octroi de Trait ou une pose de Qualité tire, une par tirage. EDOC 084 l.166, l.183 ; ADE II 21 l.118-133 */
 export function tablesDuTirage(o: Pick<OctroiDeTrait, 'target'>): TableDeCibles[] {
   const cible = o.target;
   return cible ? Array.from({ length: cible.pick }, () => cible.table.id) : [];
@@ -43,7 +43,7 @@ export function tablesDuTirage(o: Pick<OctroiDeTrait, 'target'>): TableDeCibles[
 type OctroiPose = Pick<OctroiDeTrait, 'trait' | 'target' | 'indiceParDR' | 'choix' | 'sAjoute'>;
 
 /** Les Traits que pose un octroi à `porteur` : `indiceParDR` au DR (LDB 47 l.420) ajouté à l'Indice, le premier choix d'un
- *  Trait à choisir, une pose par Cible de `cibles` (EDOC 12 l.217, l.234). */
+ *  Trait à choisir, une pose par Cible de `cibles` (EDOC 084 l.166, l.183). */
 export function posesOctroyees(o: OctroiPose, porteur: Combatant, cibles: readonly string[], drs: DrsDuCtx, cat: Catalogue): TraitPose[] {
   const { value, ...pose } = o.trait;
   if (o.choix) {
@@ -59,7 +59,7 @@ export function posesOctroyees(o: OctroiPose, porteur: Combatant, cibles: readon
 /**
  * Les instances qu'accorde un Trait octroyé à `porteur`, chacune à la provenance `src` : l'Indice formulé se
  * lit sur le `lanceur` (LDB 47 l.441), plus `indiceParDR` au DR `sl` (LDB 47 l.420) ; chaque Cible déjà tirée
- * (`cibles`, une par table de `tablesDuTirage`) donne une instance (EDOC 12 l.217, l.234), aucun dé ne se tirant ici
+ * (`cibles`, une par table de `tablesDuTirage`) donne une instance (EDOC 084 l.166, l.183), aucun dé ne se tirant ici
  * (`traitsSansTirage`). SEULE résolution d'un Trait octroyé.
  */
 export function traitsOctroyes(
@@ -71,7 +71,7 @@ export function traitsOctroyes(
 }
 
 /** Les instances qu'un passif confère à `porteur`, à la provenance `src`, sans dé : ni table de Cibles, ni fourchette
- *  (`traitsSansTirage`). ADE II 04 l.482 */
+ *  (`traitsSansTirage`). ADE II 21 l.480 */
 export function traitsConferes(o: OctroiPose, porteur: Combatant, src: EffectSource | undefined, cat: Catalogue): TraitInstance[] {
   if (o.target) throw new Error(`« ${src?.id ?? o.trait.id} » : le Trait d'un passif ne tire pas sa Cible.`);
   return traitsSansTirage(posesOctroyees(o, porteur, [], {}, cat), { id: porteur.id, indice: indiceSurLeProfil(porteur, cat) }, cat, { src })

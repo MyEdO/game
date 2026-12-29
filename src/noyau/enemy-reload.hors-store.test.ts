@@ -26,7 +26,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const rangedOf = (c: Combatant): Weapon => c.weapons.find((w) => w.type === 'distance')!;
 
 /**
- * #126 — Recharge (Indice) (LDB 62 l.333-335) ne distingue pas héros/ennemi : « Une arme déchargée
+ * #126 — Recharge (Indice) (LDB 62 l.331-333) ne distingue pas héros/ennemi : « Une arme déchargée
  * possédant ce défaut nécessite un Test étendu de Projectiles […] pour être rechargée. » Un tireur ENNEMI
  * suit donc le MÊME cycle `loaded`/rechargement que le héros (spawn chargé → tir → déchargé → Test étendu),
  * sans état ni chemin parallèle. Ces tests figent la parité de bout en bout.
@@ -58,7 +58,7 @@ const hitResult: AttackResult = {
   critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
 };
 
-describe('#126 — Rechargement des ennemis (parité héros, LDB 62 l.333-335)', () => {
+describe('#126 — Rechargement des ennemis (parité héros, LDB 62 l.331-333)', () => {
   it('(a) un ennemi fraîchement spawné avec une arme à Recharge démarre CHARGÉ (peut tirer au tour 1, pas de softlock)', () => {
     // L'armement de créature est en Traits (« À distance (Arbalète) +9 (60) », arg = id `arbalete` du
     // catalogue `trappings`) : l'Indice de Recharge est résolu par la Qualité du trapping au spawn.

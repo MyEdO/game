@@ -137,7 +137,7 @@ function lesVoix(conseil: AuConseil, cle: string, d: Deliberation, pour: string,
   };
 }
 
-/** Les sièges du conseil, ceux en élection puis ceux à prendre d'abord, qui les tient, l'élection qui y court, et le héros qui se présenterait à celui que l'on regarde. MSR 04 l.327 */
+/** Les sièges du conseil, ceux en élection puis ceux à prendre d'abord, qui les tient, l'élection qui y court, et le héros qui se présenterait à celui que l'on regarde. MSR 22 l.21 */
 function lesCharges({ s, place, g, joue, siens, miens }: AuConseil, compose: CompositionAuConseil) {
   const { scrutins = {} } = villeDe(s, place.id, g);
   const nom = (id: string) => siens.find((h) => h.id === id);
@@ -159,7 +159,7 @@ function lesCharges({ s, place, g, joue, siens, miens }: AuConseil, compose: Com
   };
 }
 
-/** Ce que la ville a, ce qu'elle règle, et ce que le groupe peut proposer d'y changer. EDOC 05 l.238-240 ; EDO 10 l.27 */
+/** Ce que la ville a, ce qu'elle règle, et ce que le groupe peut proposer d'y changer. EDOC 027 l.5-7 ; EDO 74 l.9 */
 function laVille(conseil: AuConseil, compose: CompositionAuConseil) {
   const { s, place, g, miens, electeurs } = conseil;
   const cat = catalogueDu(s);

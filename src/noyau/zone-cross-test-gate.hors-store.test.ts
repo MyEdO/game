@@ -1,5 +1,5 @@
 /**
- * #500 — Test à la traversée de zone (`BattleZone.onCross`). Forêt d'épines (LDB 48 l.749) :
+ * #500 — Test à la traversée de zone (`BattleZone.onCross`). Forêt d'épines (LDB 48 l.747) :
  * « quiconque tente de traverser la zone à pied sans posséder le Talent Magie des Arcanes (Vie) doit
  * réussir un Test d'Agilité Difficile (-20). Un échec signifie qu'il gagne 1 État Hémorragique et un
  * État Empêtré, qui utilise votre Force Mentale pour sa Force. » Exécution RUNTIME (complète le test
@@ -35,7 +35,7 @@ const CROSS_TEST_ZONE: BattleZone = {
   { op: 'condition', id: { id: 'empetre' }, escapeStrength: { charOf: 'force-mentale' } }),
 };
 
-describe('#500 — BattleZone.onCross à Test : Forêt d’épines (LDB 48 l.749)', () => {
+describe('#500 — BattleZone.onCross à Test : Forêt d’épines (LDB 48 l.747)', () => {
   function setup(heroTalents: Combatant['talents'] = []) {
     const H = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     H.talents = [...H.talents, ...heroTalents];

@@ -65,7 +65,7 @@ export function poserLeGroupe(get: Get, set: Set, pt: Pt, marche = false): boole
   bus.emit(EVT.SCENE_DIRTY);
   const meneur = meneurDuMonde(get());
   if (meneur && !memeCase(from, pt)) applyZoneCrossings(get, set, meneur, from, [pt]);
-  if (get().partyPos !== pt) return true; // le Test d'une barrière l'a ramené, ou l'y tient. VDM 04 l.373-380
+  if (get().partyPos !== pt) return true; // le Test d'une barrière l'a ramené, ou l'y tient. VDM 27 l.124-131
   if (meneur && !memeCase(from, pt)) emettreLeDeplacement(get, set, meneur);
   eclairerLesPassages(get, set);
   checkTriggers(get, set, marche ? from : undefined);

@@ -1,6 +1,6 @@
 /**
  * LES COMPAGNIES DE MERCENAIRES (MyEdO/game#7860) : ce que coûte de les louer, pour qui elles se battent, ce qui les fait changer de camp, et comment un
- * héros en prend la tête. AA 04 l.32, l.57, l.88-92 ; AU2 55 l.83
+ * héros en prend la tête. AA 19 l.11, AA 21 l.5, l.35-39 ; AU2 55 l.83
  */
 import { describe, expect, it } from 'vitest';
 import type { PartieAuGroupe } from '../hote/partie';

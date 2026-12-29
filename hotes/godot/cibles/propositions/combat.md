@@ -59,12 +59,12 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
   |---|---|---|---|
   | Attaque (`combat-jet-d-attaque`, `relance-*`) | opposé (LDB 13 l.122-123) | Réussite / Échec | `localisation` Corps sur l'Orc ; raté, `avantage` +1 à l'Orc |
   | Défense (`jet-de-defense`) | opposé | Échec | `localisation` Bras droit sur Ilyanwe |
-  | Contre-sort (`contre-sort`) | opposé (LDB 46 l.156) | Réussite | `dissipation` du Sort de la Chamane |
+  | Contre-sort (`contre-sort`) | opposé (LDB 46 l.159) | Réussite | `dissipation` du Sort de la Chamane |
   | Fuite (`fuite`, Test de Calme) | simple (LDB 15 l.63-68) | Échec | `etat` Brisé +3 sur Ilyanwe |
   | Corruption (`test-de-corruption-*`) | simple (LDB 19 l.44-54) | Échec / Réussite | `corruption` +2 sur Berta ; aucune à la Résilience |
   | Marchandage (`marchandage`) | opposé (LDB 59 l.43) | Réussite | `prix` −10 %, le prix conclu au survol |
   | Incantation (`incantation`) | simple (LDB 46 l.24) | Réussite | `sort` lancé sur l'Orc |
-  | Dissipation, Focalisation | étendu (LDB 46 l.160, LDB 46 l.128-151) | Réussite / Critique | aucune ; le cumul sur le DR visé |
+  | Dissipation, Focalisation | étendu (LDB 46 l.163, LDB 46 l.131-154) | Réussite / Critique | aucune ; le cumul sur le DR visé |
   | Test de compétence, péripétie de la route | simple (LDB 12 l.5-7) | Réussite / Échec | aucune ; échec de la route : `retard` +1 j, `etat` Exténué +1 |
 
 - À valider : les pictogrammes des conséquences (`PICTO_DE_LA_CONSEQUENCE`, `sources/rendu.js`), pris au kit :
@@ -139,7 +139,7 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
   laiton plein ; la plaque « Commencer le round » commet. « Agir en premier » est la rubrique de la première carte,
   avec ou sans la préemption du Tir rapide ; l'annonce dit « Round 2 · le round débute » dans les deux états.
 - Berta seule est offerte : Ilyanwe est déjà en tête de l'ordre (`src/noyau/turnEconomy.ts:43`).
-- La carte porte son coût, « 1 Chance » (LDB 17 l.25 ; une arme Rapide le rendrait gratuit, LDB 62 l.298-300,
+- La carte porte son coût, « 1 Chance » (LDB 17 l.25 ; une arme Rapide le rendrait gratuit, LDB 62 l.296-298,
   `turnEconomy.ts:61`) ; la Chance de Berta en médaillon à gauche de la plaque.
 - Reste, hors maquette : le noyau dépense la Chance au clic de la carte (`choixDuCombat`, `src/noyau/combat/fenetres.ts`), la
   maquette au clic de la plaque (transversal §6 n° 4) ; le Tir rapide (LDB 11 l.97-103) : `debut-du-round-tir-rapide`, plus bas.
@@ -164,7 +164,7 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
 - Verbes : le destinataire d'une ligne, `fenetreChoisir('victoire', 'ligne', …)`, reprenable jusqu'à la fermeture, qui
   livre chaque ligne à son destinataire, à défaut au premier héros (`destinerLaLigne`, `livrerLeButin`) ; « Dépecer », `fenetreChoisir('victoire', 'depecer',
   creatureId)` ; « Reprendre », `fenetreFermer('victoire')`.
-- Réfs : dépeçage ZI 13 l.302-314, offert aux seules créatures à profil de récolte (`creaturesDeLaRecolte`,
+- Réfs : dépeçage ZI 46 l.54-66, offert aux seules créatures à profil de récolte (`creaturesDeLaRecolte`,
   `src/noyau/effets/butin.ts`) : ni l'Orc ni le Gobelin n'en ont, d'où le Grand Loup de l'exemple.
 - Valeurs d'exemple (donnée de scène) : 20 PX, 14/6, les pertes, les trois objets et leurs destinataires ; « Reprendre »
   (charte), le libellé du jeu (`verbe.victoire.fermer`).
@@ -174,8 +174,8 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
   `src/i18n/messages/fr/`) : « Défaite » et « Reprendre » ; « Combat rompu » et « Reprendre » ; « Repoussés » et
   « Poursuivre la bataille » ; « Le groupe a péri » et « Retour au menu ».
 - Verbes : `fenetreFermer('defaite')`, `fenetreFermer('fuite')`, `fenetreFermer('repli')`, `fenetreFermer('aneantissement')`.
-- Réfs : le repli est la défaite d'une Scène de combat de bataille de masse, la bataille continue (ADE II 08 l.175,
-  l.223 ; `src/noyau/issueDeCombat.ts:71-84`) ; l'anéantissement ramène au menu (`issueDeCombat.ts:67`).
+- Réfs : le repli est la défaite d'une Scène de combat de bataille de masse, la bataille continue (ADE II 29 l.66,
+  ADE II 29 l.114 ; `src/noyau/issueDeCombat.ts:71-84`) ; l'anéantissement ramène au menu (`issueDeCombat.ts:67`).
 - À valider : la ligne de conséquence sous le cartouche (« Le combat est perdu, la compagnie reprend pied sur les
   lieux. », « Les héros sont soignés, la bataille continue. », « Aucun héros ne tient debout. ») est une phrase
   d'exemple, absente du jeu ; cartouche centré, comme `fin-defaite`.
@@ -213,7 +213,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   « Porte-bouclier (2 Av.) » (Aucun, Dégâts, Repousser) ou « Riposte » (Oui, Non).
 - Verbes : `jetRegler('cascade', 'reaction' | 'armeDeParade' | 'porteBouclier' | 'riposte', valeur, étape)`, puis
   `jetLancer('cascade', étape)` ; « Résilience », `jetForcerLaReussite('cascade', étape)`. Pas d'« Annuler ».
-- Réfs : LDB 13 l.167 (réaction), LDB 13 l.123, AA 13 l.76-84 (Porte-bouclier : bouclier, 2 Avantages, une fois par
+- Réfs : LDB 13 l.167 (réaction), LDB 13 l.123, AA 86 l.75-83 (Porte-bouclier : bouclier, 2 Avantages, une fois par
   Round), LDB 10 l.1028-1037 (Riposte : arme Rapide) ; ce que le noyau offre : `src/noyau/fenetreDeDefense.ts:118-140` ;
   libellés `reglage.cascade.*`, `defense.porteBouclier`, `defense.secondaire` (`src/i18n/messages/fr/`).
 - À valider : deux images parce que le noyau n'offre jamais Porte-bouclier et Riposte ensemble (l'un veut un bouclier
@@ -238,7 +238,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   `servirLePoste`, `pousserLEngin` ; pastilles `gagnerLAvantage`, `utiliserLObjet`, `poserLObjet`,
   `prendreLaPanoplie` ; médaillon et État, `depenserLaDetermination`.
 - Réfs : LDB 15 l.45-49, LDB 16 l.35, LDB 10 l.103, l.364, LDB 21 l.31, LDB 14 (Viser), LDB 13 l.106 et l'arbitrage
-  #3595 (`docs/raw/4e/combat.md:262`) pour la pièce, MDG 09 l.44-46 (Commandant d'équipe) ; monter en selle au
+  #3595 (`docs/raw/4e/combat.md:262`) pour la pièce, MDG 39 l.44-46 (Commandant d'équipe) ; monter en selle au
   Mouvement : valeur maison (`actions.json`, `mise-en-selle`).
 - À valider : pastilles réduites, libellé en ligne et non dessous, dans ces trois états seulement ; le médaillon de
   Détermination et la niche des États gagneraient tous les états « tour » une fois validés ; emplacements rapides
@@ -282,7 +282,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   cible qui ne teste pas).
 - Verbes : `jetRegler('cascade', 'arme' | 'localisation' | 'deuxArmes' | 'retenirSesCoups' | 'empoigner', valeur)`,
   `jetLancer('cascade')`, `jetForcerLaReussite('cascade')`, `jetAnnuler('cascade')`.
-- Réfs : LDB 10 l.767-773, LDB 14 l.78 (main secondaire, −20), LDB 14 l.159, AA 07 l.59-61 ; conditions de chaque
+- Réfs : LDB 10 l.767-773, LDB 14 l.78 (main secondaire, −20), LDB 14 l.157, AA 45 l.37-39 ; conditions de chaque
   réglage : `src/noyau/fenetreDAttaque.ts:166-253` ; libellés `reglage.attaque.*`, `attaque.armeSecondaire`,
   `attaque.empoigner.note` (`src/i18n/messages/fr/`).
 - À valider : deux images, le noyau n'offrant « Empoigner » qu'à mains nues, sans choix d'arme ; « Des deux armes »
@@ -329,7 +329,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   éteinte, et sa note du jeu (« Corde tenue : Immobilisante, Portée 20. ») ; à droite la cible du tir, sans dé.
 - Verbes : `jetRegler('cascade', 'sansLaCorde', bool)`, `jetRegler('cascade', 'localisation', lieu)`,
   `jetLancer('cascade')`, `jetForcerLaReussite('cascade')`, `jetAnnuler('cascade')`.
-- Réfs : ADE II 02 l.717 ; offerte au tir d'un héros dont l'arme porte `ropeMode` (`src/noyau/fenetreDAttaque.ts:182`,
+- Réfs : ADE II 12 l.75 ; offerte au tir d'un héros dont l'arme porte `ropeMode` (`src/noyau/fenetreDAttaque.ts:182`,
   `:244-246`, `src/data/trappings.json`, `lance-harpon`) ; libellés `reglage.attaque.sansLaCorde`,
   `attaque.sansLaCorde.noteTenue` (`src/i18n/messages/fr/`).
 - À valider : le Lance-harpon, arme d'ogre, est hors de la fiche de Berta ; seuil 33 d'exemple (CT de Berta) ; la
@@ -351,7 +351,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   « −10 au Test ») et sa monture (« Cheval ») ; la carte pressée passe en laiton plein, « Cibler » commet, « Annuler »
   referme. Sur le champ, le couple est cerné de cire.
 - Verbes : `fenetreChoisir('cibleDeMonture', 'cible', id)`, `fenetreFermer('cibleDeMonture')`.
-- Réfs : LDB 14 l.180 (cavalier ou monture ; −10 en combat rapproché à qui vise le cavalier et est plus petit que la
+- Réfs : LDB 14 l.178 (cavalier ou monture ; −10 en combat rapproché à qui vise le cavalier et est plus petit que la
   monture) ; `src/noyau/choixDeFenetre.ts:247-252`, `src/noyau/modalArbiter.ts:170` ; `fenetre.cibleDeMonture`,
   `verbe.cibleDeMonture.cible`, `verbe.cibleDeMonture.fermer` (`src/i18n/messages/fr/`).
 - À valider : carte puis plaque alors que le noyau clôt la fenêtre à la pose du choix (l'hôte tient la carte) ; le
@@ -362,7 +362,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   servante, « Pilonnage », la consigne du jeu (« Cliquez la case où poser la zone. ») et « Annuler » ; sur le champ,
   l'aire du tir suit la case survolée, son centre plus marqué.
 - Verbes : la case, `cliquerLaCase` ; « Annuler », `fenetreFermer('viseeDeSiege')`.
-- Réfs : AA 10 l.169, l.171 (catapulte, mortier : tir indirect) ; `src/noyau/combat/fenetres.ts`, `src/noyau/combat/gestes/attaque.ts` (`poserLePointDImpact`),
+- Réfs : AA 78 l.35, l.37 (catapulte, mortier : tir indirect) ; `src/noyau/combat/fenetres.ts`, `src/noyau/combat/gestes/attaque.ts` (`poserLePointDImpact`),
   `src/noyau/modalArbiter.ts:340`, `src/noyau/combat/` ; `fenetre.viseeDeSiege`, `consigne.poseDeLaZone`,
   `verbe.viseeDeSiege.fermer` (`src/i18n/messages/fr/`).
 - À valider : le gabarit de `seconde-frappe` (consigne et un geste de sortie, aucune plaque pleine) ; aire d'une case

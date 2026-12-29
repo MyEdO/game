@@ -155,7 +155,7 @@ describe('Fearless (Enemy) (CRB 021 l.258 ; lecture A43 de #6165)', () => {
     ]).toEqual([true, false, false, true]);
     expect(sansPeurVs(brave('skaven'), ennemi('skaven'), CRB)).toBe(false);
   });
-  it('l’ennemi peut être un individu : lui seul, aux deux cœurs (AA 06 l.495)', () => {
+  it('l’ennemi peut être un individu : lui seul, aux deux cœurs (AA 40 l.33)', () => {
     const contre = (id: string) => sourceCombattant(combattantDeTest({ id, kind: 'ennemi', wounds: blessuresDeBase(10), groups: ['skaven'] }));
     const lui = brave(ciblePsy.individu('chef'));
     expect(['chef', 'autre'].map((id) => [psychImmuneToFrom(lui, contre(id), 'peur', CRB), sansPeurVs(lui, contre(id), LDB)])).toEqual([[true, true], [false, false]]);

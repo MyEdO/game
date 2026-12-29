@@ -36,13 +36,13 @@ const DOCUMENTS = {
   nuitDuChat: { id: 'document-la-nuit-du-chat', titre: 'La nuit du chat', prose: '« Une insomnie de plus, capitaine. La traversée est éprouvante pour tous. »' },
 };
 /** Poste d'artillerie ARMÉ (#241) : le `poste()` doté de son coffre (`coffre`, chaque munition du catalogue par son id, sa
- *  quantité) et de sa munition choisie, la première. MDG 12 l.412-426 */
+ *  quantité) et de sa munition choisie, la première. MDG 57 l.45-59 */
 function armedPoste(trappingId, side, coffre) {
   return { ...poste(trappingId, side), munitions: coffre, selectedAmmo: { id: Object.keys(coffre)[0] } };
 }
 
 // #241 — fond de cale du Grimm au départ, pour 43 personnes et 4 jours.
-// MDG 14 l.242
+// MDG 76 l.9
 const GRIMM_WATER_LITRES = dailyWaterLitres('mediane') * 43 * 4;
 
 /** Entité-COQUE brute (navire = Combattant à PV, `vehicule` de `vehicles.json`) — chemin `entities` du
@@ -65,12 +65,12 @@ function seaRows(w, h, footprints) {
   return rows;
 }
 
-/** Compétences NAVALES d'un marin représentant (MDG 14 l.39) : le Timonier tient la Voile, l'Artilleur la
+/** Compétences NAVALES d'un marin représentant (MDG 72 l.34) : le Timonier tient la Voile, l'Artilleur la
  *  Poudre noire — de quoi que le navire MANŒUVRE et FASSE FEU à la couche Mer (Tests d'équipage). */
 const HELM_SKILLS = [{ id: 'voile', value: 55 }, { id: 'ramer', value: 45 }];
 const GUN_SKILLS = [{ id: 'projectiles', spec: 'poudre-noire', value: 55 }];
 
-/** Membre d'équipage exposé (MDG 14) SANS ref de bestiaire dédiée (aucune créature générique
+/** Membre d'équipage exposé (MDG 71-77) SANS ref de bestiaire dédiée (aucune créature générique
  *  « marin »/« matelot » au catalogue, cf. journal) : CustomStatblock minimal justifié (règle stricte 7 —
  *  omission documentée, pas un « MJ décide »). `skills` (optionnel) : compétences navales du représentant.
  *  `appearance` : descripteur d'apparence EXPLICITE de l'entité. */
@@ -192,9 +192,9 @@ scenes.push(scene({
               flow: flowOf([
                 effetDArgentDuGroupe({ gold: 40 }),
                 // saboteurDR: -2 [maison] — le sabotage discret de l'affréteuse Kramer pèse sur les Tests
-                // d'équipage de COMBAT dès le départ (MDG 14 l.45-47), posé par cette MÊME commission qui
+                // d'équipage de COMBAT dès le départ (MDG 72 l.40-42), posé par cette MÊME commission qui
                 // embarque Kramer à bord. Levé au démasquage (nuit du chat) via `adjustVessel { saboteurDR: 0 }`.
-                // crew : roster SALARIÉ du Grimm, Loup impérial de 55 m, grand navire (paie hebdo `tickCampaignVesselWeek`, `crew-roles.json`). MDG 12 l.99, l.124-131 ; #216
+                // crew : roster SALARIÉ du Grimm, Loup impérial de 55 m, grand navire (paie hebdo `tickCampaignVesselWeek`, `crew-roles.json`). MDG 54 l.98, MDG 55 l.17-24 ; #216
                 {
                   type: 'setVessel', navire: { id: 'loup-imperial' }, label: 'Le Grimm',
                   morale: 75, hullCurrent: 180, hullMax: 180, saboteurDR: -2, waterLitres: GRIMM_WATER_LITRES,
@@ -375,14 +375,14 @@ resetIds();
 scenes.push(scene({
   id: 'ls-abordage-cogue',
   label: 'La Dent de Manann — voile noire sous le vent (J4)',
-  // MDG 15 l.147
+  // MDG 79 l.68
   desc:
     "La cogue pirate intercepte le Grimm en haute mer. Sommation complète : fouille " +
     "de cale et pillage, PUIS un prisonnier à sacrifier à Stromfels. Frère Aldo nomme l'ennemi à voix haute.",
   visibilite: { id: 'brouillard' },
   base: 'eau',
   legend: { '=': 'planches' },
-  // COUCHE MER (10 m/case, MDG 13 l.361 : 1 point de Distance = 10 m → 1 case ; portées 50/75/150 m = 5/7,5/15
+  // COUCHE MER (10 m/case, MDG 65 l.11 : 1 point de Distance = 10 m → 1 case ; portées 50/75/150 m = 5/7,5/15
   // cases). Le combat se joue en NAVIRE-UNITÉ (équipage passager, tour de coque, Bordée) : l'IA de coque
   // (`runShipAI`) manœuvre la Dent de Manann pour aligner sa bordée puis fait feu ; le joueur joue le tour du Grimm.
   // Les coques s'ouvrent à ~150 m (15 cases) : l'approche se JOUE sur plusieurs Rounds.
@@ -452,7 +452,7 @@ resetIds();
 scenes.push(scene({
   id: 'ls-quai-erengrad',
   label: 'Erengrad — le port kislevite',
-  // MDG 15 l.440-505
+  // MDG 81 l.132-195
   desc:
     "Erengrad (Taille 4, Richesse 4, surplus Laine +1). Négoce, rumeurs, et une nuit où " +
     "le chat du bord tombe malade.",
@@ -537,7 +537,7 @@ scenes.push(scene({
           {
             id: 'superviser-reparation',
             label: 'Superviser la réparation',
-            // MDG 13 l.647
+            // MDG 69 l.13
             flow: flowOf([{ type: 'extendedTest', skill: { id: 'metier', spec: 'charpentier' }, difficulty: 'complexe', label: 'Réparation temporaire du Grimm', drCible: 5, flag: 'ls_coque_reparee' }]),
             next: { id: 'rp1' },
           },
@@ -681,7 +681,7 @@ scenes.push(scene({
 const worldMap = {
   id: 'carte-loup-et-saumure',
   label: 'La Mer des Griffes — Salzenmund ⇄ Erengrad',
-  // MDG 15 l.451, l.460 ; EDOC 08 l.27 ; ADE I 01 l.87
+  // MDG 81 l.143, l.152 ; EDOC 050 l.9 ; ADE I 05 l.37
   regions: [
     { id: 'nordland', label: 'Nordland', savoir: 'nordland', provenanceDuSavoir: { source: { book: 'ennemi-dans-l-ombre-compagnon', page: 31 } },
       milieux: ['foret', 'regions-cotieres', 'marais-tempere'], provenanceDesMilieux: { source: { book: 'archives-de-l-empire-1', page: 8 } }, etendue: 'grande-province', provenanceDeLEtendue: { maison: 'le Nordland, grande province de l’Empire' } },
@@ -692,7 +692,7 @@ const worldMap = {
       id: 'salzenmund', region: { id: 'nordland' }, label: 'Salzenmund', pos: { x: 25, y: 60 }, scene: { id: 'ls-quai-salzenmund' }, motif: 'lieu/port',
       backdrop: { id: 'port' }, // #371
       port: { ref: 'salzenmund' }, // #217 — Taille/Richesse/Production/Surplus/Demande RAW coulent du catalogue
-      // `temple` : `naval-ports.json#salzenmund.desc` (MDG 15 l.451) — Frère Aldo (NPC de la scène) l'incarne (bénédiction du départ, #360).
+      // `temple` : `naval-ports.json#salzenmund.desc` (MDG 81 l.143) — Frère Aldo (NPC de la scène) l'incarne (bénédiction du départ, #360).
       services: [
         { id: 'auberge', kind: { id: 'auberge' }, label: 'Auberge du Port' },
         { id: 'forgeron', kind: { id: 'forgeron' }, label: 'Arsenal du Port' },
@@ -712,7 +712,7 @@ const worldMap = {
       backdrop: { id: 'port' },
       port: { ref: 'erengrad' }, // #217
       // `guilde` : la guilde marchande d'Erengrad (dlg-rumeur-olg, prime sur Olg Blóðsalt) ; `chantier` :
-      // `naval-ports.json#erengrad.surplus` (MDG 15 l.460) — le Charpentier de bord (NPC de la scène, réparation du Grimm) l'incarne (#360).
+      // `naval-ports.json#erengrad.surplus` (MDG 81 l.152) — le Charpentier de bord (NPC de la scène, réparation du Grimm) l'incarne (#360).
       services: [
         { id: 'auberge', kind: { id: 'auberge' }, label: 'Auberge du Quai' },
         { id: 'guilde', kind: { id: 'guilde' }, label: 'Guilde marchande' },

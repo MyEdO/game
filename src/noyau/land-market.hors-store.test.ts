@@ -107,7 +107,7 @@ function vendre(lotId: string): void {
   draineCascadeDifferee(get, () => banc.reprendreLesEnAttente());
 }
 
-describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
+describe('#58 — commerce de cargaison terrestre (MSRC 40)', () => {
   beforeEach(() => freshState());
 
   it('ouvrirLeMarche génère des offres d’achat (disponibilité 2 temps + Taille de cargaison)', () => {
@@ -205,7 +205,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     expect(variation, get().journal.map((e) => texteRedige(e)).join('\n')).toBe(20);
   });
 
-  it('le bradage de cargaison brade à la moitié du prix de base (Lieu de Commerce, l.160)', () => {
+  it('le bradage de cargaison brade à la moitié du prix de base (Lieu de Commerce, MSRC 40 l.156)', () => {
     setCarrierCargo([{ uid: 'lot-3', cargoId: 'metal', enc: 20, basePriceGold: 3 }]);
     banc.setState({ landMarket: { placeId: 'A', label: 'Grünburg', market: structuredClone(marcheDuLieu(landMap.places[0], conditionCtxDe(banc.getState()))!), offers: [] } } as never);
     const before = partyMoneyTotal(get).gold;
@@ -233,7 +233,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     expect(partyMoneyTotal(get).gold).toBe(before);
   });
 
-  it('l’achat de cargaison REFUSE un lot de moins de minCargoEnc (l.131)', () => {
+  it('l’achat de cargaison REFUSE un lot de moins de minCargoEnc (MSRC 40 l.128)', () => {
     seedBattleRng(3);
     entrerALaHalle();
     const offer = get().landMarket!.offers[0];
@@ -243,7 +243,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     expect(partyMoneyTotal(get).gold).toBe(before);
   });
 
-  it('un vin Bon reste Bon après sauvegarde et changement d’unité du prix (MSRC 13 l.95, l.166)', () => {
+  it('un vin Bon reste Bon après sauvegarde et changement d’unité du prix (MSRC 40 l.93, l.162)', () => {
     const catalogue = get().catalogue;
     const fiche = catalogue['land-cargo.json'];
     const id = 'vin-eau-de-vie';
@@ -300,7 +300,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     return get().journal.slice(j0);
   }
 
-  it('l’Évaluation du vin écrit exactement la qualité jugée, réussie comme ratée, sans le dé (MSRC 13 l.95)', () => {
+  it('l’Évaluation du vin écrit exactement la qualité jugée, réussie comme ratée, sans le dé (MSRC 40 l.93)', () => {
     const bon = evaluerLeVinAuDe(5);
     freshState();
     const mediocre = evaluerLeVinAuDe(95);
@@ -321,7 +321,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     expect([entree, nue].map((e) => e.sorte)).toEqual(['qualiteJugee', 'qualiteJugee']);
   });
 
-  it('le marché en vue, en données : bourse, prix par Enc et estimation en Money, le lot par son id de cargaison, le vin mal évalué à son rang faux, non fiable (MSRC 13 l.95)', () => {
+  it('le marché en vue, en données : bourse, prix par Enc et estimation en Money, le lot par son id de cargaison, le vin mal évalué à son rang faux, non fiable (MSRC 40 l.93)', () => {
     const id = 'vin-eau-de-vie';
     setCarrierCargo([{ uid: 'lot-a', cargoId: 'metal', enc: 10, basePriceGold: 3 }]);
     evaluerLeVinAuDe(100);
@@ -332,7 +332,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     expect(m.cargaison.flatMap((c) => c.lots.map((l) => [l.uid, l.cargo, l.prixParEnc]))).toEqual([['lot-a', 'metal', { gold: 3, silver: 0, brass: 0 }]]);
   });
 
-  it('chaque candidat à l’Évaluation du vin jette à sa propre Difficulté : désigner l’évaluateur la change (MSRC 13 l.95)', () => {
+  it('chaque candidat à l’Évaluation du vin jette à sa propre Difficulté : désigner l’évaluateur la change (MSRC 40 l.93)', () => {
     seedBattleRng(3);
     entrerALaHalle();
     const wine = get().landMarket!.offers.find((o) => o.wine)!;
@@ -361,7 +361,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     expect(get().landMarket!.offers.find((o) => o.cargoId === wine.cargoId)!.vinEvalue).toBeUndefined();
   });
 
-  it('rumeur commerciale (l.180) : le bien se vend au DOUBLE au Lieu DÉSIGNÉ par la rumeur du board (#99)', () => {
+  it('rumeur commerciale (MSRC 40 l.176) : le bien se vend au DOUBLE au Lieu DÉSIGNÉ par la rumeur du board (#99)', () => {
     const mkt = { taille: 4, richesse: 3, produits: ['vivres', 'commerce-terre'] };
     const lot: CargoLot = { uid: 'lot-5', cargoId: 'vivres', enc: 100, basePriceGold: 1 };
     const rum: RumeurDePrix = { genre: 'prix', porteur: get().compagnieDuGroupe, placeId: lieuDeTest('A'), biens: ['vivres'], mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: 'rangee-de-test', jour: 0 };

@@ -1,5 +1,5 @@
 /** La magie d'un objet porté dort, s'éveille et s'éteint sur une partie : lieu, heure, porteur, échéance, entretien.
- *  ADE II 04 l.159-172, l.289-297 */
+ *  ADE II 21 l.159-172, l.287-295 */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue, catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -327,7 +327,7 @@ it('`agit: sac` agit au sac, son absence attend que l’objet soit porté', () =
   expect([tire('pesante', false), tire('discrete', false), tire('discrete', true)]).toEqual([true, false, true]);
 });
 
-it('posé au sol puis ramassé, l’objet compte ses jours de tenue à neuf (l.159)', () => {
+it('posé au sol puis ramassé, l’objet compte ses jours de tenue à neuf (ADE II 21 l.159)', () => {
   const b = partie(heros([instance('lame', 'o', [{ id: 'ardente' }, { id: 'devote', arg: 'sigmar' }], { equipped: true })]));
   b.setState({ partyPos: { x: 1, y: 1 } });
   avancer(b, 40 * JOUR);

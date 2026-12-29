@@ -1,6 +1,6 @@
 /**
  * Chasser, pêcher et piéger en voyage : l'Activité d'Étape que ferme l'équipement manquant, et le gibier qu'elle vise,
- * offerts, refusés ou joués au banc, sur un catalogue de fixture. LDB 09 l.562-564 ; EDOC 08 l.131-133, l.145 ;
+ * offerts, refusés ou joués au banc, sur un catalogue de fixture. LDB 09 l.560-562 ; EDOC 053 l.5-7, l.19 ;
  * CRB 030 l.25-27 ; DSLF 121 l.13-15 ; DSLF 124 l.7-22, l.30-39 ; les bêtes de chasse qui y aident, DSLF 126 l.61
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -83,7 +83,7 @@ const TALENT = {
   ] } }] },
 } as unknown as NonNullable<LivreDeTest['talents.json']>[number]; // ids de fixture hors de l'index des ids
 
-/** La rencontre « Temps libre » de fixture : chaque héros choisit une Activité de voyage supplémentaire. EDOC 08 l.195 */
+/** La rencontre « Temps libre » de fixture : chaque héros choisit une Activité de voyage supplémentaire. EDOC 054 l.16 */
 const TEMPS_LIBRE: RangeeDEtape['consequence'] = { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'activiteDeVoyageSupplementaire' }] } };
 
 /** L'enjeu de fixture des Activités, sous `enjeu`. */
@@ -249,7 +249,7 @@ describe('le Talent dont la ligne « Tests » nomme la chasse ajoute son niveau 
   });
 });
 
-describe('l’Activité supplémentaire suit le même accès (EDOC 08 l.195)', () => {
+describe('l’Activité supplémentaire suit le même accès (EDOC 054 l.16)', () => {
   // Survie 50 au dé de 5 : 5 DR, dont le Succès tire la Rencontre.
   const auChoix = () => etapeEnCours()?.kind === 'choixDActiviteSupplementaire';
 
@@ -407,7 +407,7 @@ describe('le gibier que vise la chasse (DSLF 121 l.15)', () => {
     expect(prises()).toEqual([['ration', 4]]);
   });
 
-  it('l’Activité supplémentaire offre le gibier de la route, et joue celui qu’elle choisit (EDOC 08 l.195)', () => {
+  it('l’Activité supplémentaire offre le gibier de la route, et joue celui qu’elle choisit (EDOC 054 l.16)', () => {
     composer({ tempsLibre: true });
     poserAu('lande', 'bois', avecArc({ activityId: 'recherche' }));
     partir();
@@ -508,7 +508,7 @@ describe('les bêtes de chasse aident au Test de la chasse (DSLF 126 l.61 ; DSLF
     expect(enRoute()).toEqual([['h', 60, [ace]]]);
   });
 
-  it('la bête qui a aidé à l’Étape n’aide plus à l’Activité supplémentaire ; l’autre, oui (EDOC 08 l.195)', () => {
+  it('la bête qui a aidé à l’Étape n’aide plus à l’Activité supplémentaire ; l’autre, oui (EDOC 054 l.16)', () => {
     composer({ betes: true, tempsLibre: true });
     const [rex] = poserAvec([chasseur('h'), chasseur('b', { activityId: 'recherche' })], [['h', 'Rex']]);
     expect(enRoute()?.[0]).toEqual(['h', 60, [rex]]);

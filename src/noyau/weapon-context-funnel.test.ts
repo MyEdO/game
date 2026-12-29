@@ -58,7 +58,7 @@ describe('firedWeapon — règles d’arme contextuelles repliées sur le profil
   });
 });
 
-describe('attackerFumbled/defenderFumbled — escalade de Maladresse par Doigts amputés (LDB 18 l.251, #144)', () => {
+describe('attackerFumbled/defenderFumbled — escalade de Maladresse par Doigts amputés (LDB 18 l.249, #144)', () => {
   it('N doigts perdus sur la main IMPLIQUÉE + jet raté (non-double) d’unité ≤ N → Maladresse', () => {
     const atk = mk({ traumas: [fingers('brasD', 2)] });
     const miss = { attackerDetail: { roll: 42, success: false } } as unknown as AttackResult; // unité 2 ≤ N=2, pas un double

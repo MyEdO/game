@@ -180,7 +180,7 @@ describe('purgeExpiredSummons', () => {
     expect(purgeExpiredSummons(h.get, h.set, b, 2)).toHaveLength(0); // pas encore
     const invoque = garanti(b.combatants.find((x) => x.summon), loup, 'loup invoqué');
     const gone = purgeExpiredSummons(h.get, h.set, b, 3); // round 3 ≥ 3 → dissipe
-    expect(faitsDe(gone), 'LDB 46 l.93 : EXACTEMENT sa sortie de la rencontre').toEqual([{ genre: 'presence', cible: invoque.id, camp: campOf(invoque), raison: 'finDInvocation', valeur: -1 }]);
+    expect(faitsDe(gone), 'LDB 46 l.96 : EXACTEMENT sa sortie de la rencontre').toEqual([{ genre: 'presence', cible: invoque.id, camp: campOf(invoque), raison: 'finDInvocation', valeur: -1 }]);
     expect(b.combatants.some((x) => x.summon)).toBe(false);
     expect(b.order).toEqual([c.id]);
     expect(b.baseOrder).toEqual([c.id]);

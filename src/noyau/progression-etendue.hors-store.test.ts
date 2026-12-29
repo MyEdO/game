@@ -24,7 +24,7 @@ import { imposerLesD100 } from './battleRng.testkit';
 
 /**
  * Progression d'un Test ÉTENDU (LDB 12 l.170-185) : la fenêtre annonce le cumul que le résolveur applique.
- * Peur de combat (LDB 21 l.25 ; Sans Peur LDB 10 l.1051), poste servi (MDG 12 l.450-464 ; LDB 62 l.333),
+ * Peur de combat (LDB 21 l.25 ; Sans Peur LDB 10 l.1051), poste servi (MDG 58 l.13-27 ; LDB 62 l.331),
  * règle optionnelle « DR 0 = ±1 » (LDB 12 l.185).
  */
 let banc: Banc;
@@ -106,7 +106,7 @@ const servant = (id: string): Combatant =>
     skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 10 }], talents: [], weapons: [unarmedWeapon()],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 } });
 
-describe('Poste servi à effectif COMPLET — la cible appliquée est celle annoncée (MDG 12 l.450-464)', () => {
+describe('Poste servi à effectif COMPLET — la cible appliquée est celle annoncée (MDG 58 l.13-27)', () => {
   it('canon Recharge 6, Arme d’équipe 3, trois servants : cible 6 ; 4 DR + DR 2 → la pièce est chargée', () => {
     const crew = ['g1', 'g2', 'g3'];
     const poste = { side: 'tribord', loaded: false, reloadProgress: 4, crewIds: crew,
@@ -126,7 +126,7 @@ describe('Poste servi à effectif COMPLET — la cible appliquée est celle anno
   });
 });
 
-describe('La Recharge, Test étendu, se projette en `sorte: \'etendu\'` (LDB 62 l.335 ; LDB 12 l.174)', () => {
+describe('La Recharge, Test étendu, se projette en `sorte: \'etendu\'` (LDB 62 l.333 ; LDB 12 l.174)', () => {
   it('arbalète Recharge 2 : l’étape mono se projette en Test étendu avant le dé, puis le cumul s’applique', () => {
     const arbalete = { uid: 'arb', label: 'Arbalète', type: 'distance', group: 'arbalete', damage: { flat: 9, plusBF: false }, range: 60,
       reload: 2, loaded: false, reloadProgress: 0, qualities: [{ id: 'recharge', value: 2 }] } as unknown as Weapon;
@@ -153,7 +153,7 @@ describe('Règle optionnelle « DR 0 = ±1 » lue par le pas canonique (LDB 12 l
   });
 });
 
-describe('Focalisation — Test étendu, un échec cumule son DR négatif (LDB 46 l.130 ; LDB 12 l.174)', () => {
+describe('Focalisation — Test étendu, un échec cumule son DR négatif (LDB 46 l.133 ; LDB 12 l.174)', () => {
   /** Sort d'Arcane propre au catalogue de la partie, à NI 8. */
   const SORT = 'focalisation-propre-au-banc';
   const catalogueDuSort = () => {
@@ -185,7 +185,7 @@ describe('Focalisation — Test étendu, un échec cumule son DR négatif (LDB 4
   });
 });
 
-describe('Cartographie à deux (EDOC 8 l.161) : la progression suit l’ordre du résolveur', () => {
+describe('Cartographie à deux (EDOC 053 l.35) : la progression suit l’ordre du résolveur', () => {
   it('progression 1, échec DR −1 puis réussite DR 1 : la progression appliquée est 1', () => {
     const carto = (id: string): Combatant => combattantDeTest({ id, label: id, kind: 'heros', weapons: [unarmedWeapon()],
       skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] });

@@ -1,7 +1,7 @@
 /**
  * LES VOYAGEURS D'UN TRAJET (MyEdO/game#7127) : le groupe hors tour, sur `travelPlan`, ou une compagnie du tour de campagne,
  * sur son trajet (`TourDeCampagne.trajets`) ; leur effectif, l'état de leurs Étapes, lu et écrit par une seule paire keyée
- * par eux, et leur nom au `meta` d'une étape de la chaîne d'Étape. EDOC 08 l.9 ; Lustria 83 l.9
+ * par eux, et leur nom au `meta` d'une étape de la chaîne d'Étape. EDOC 048 l.9 ; Lustria 83 l.9
  */
 import { abriTrouve, activitesDeVoyage, stageAssignmentFromRoles } from '../engine/activities';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -30,8 +30,8 @@ import type { CascadeStepMeta } from './pendings/etape';
 export const marcheursDe = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): Combatant[] =>
   (voyageurs === 'groupe' ? s.party : effectifDesVoyageurs(s, voyageurs).filter((h) => !isOutOfAction(h, catalogueDu(s))));
 
-/** L'état des Étapes d'un trajet, porté par `travelPlan` hors tour et par son `TrajetDuTour` au tour. EDOC 08 l.9, l.90 ;
- *  EDOC 09 l.21 */
+/** L'état des Étapes d'un trajet, porté par `travelPlan` hors tour et par son `TrajetDuTour` au tour. EDOC 048 l.9, EDOC 052 l.43 ;
+ *  EDOC 055 l.13 */
 export type EtatDEtape = Pick<NonNullable<Jeu['travelPlan']>, 'etapes' | 'etapesOuvertes' | 'postes' | 'stage' | 'extendedProgress' | 'diseasesAtStart' | 'vivresGates' | 'etapeDesBetes' | 'montureEnFuite'>;
 
 /** Le trajet d'Étapes des voyageurs : l'état de ses Étapes, sa route (`routeId`) et sa longueur (`km`), celles du plan hors
@@ -61,7 +61,7 @@ function alliesDuTesteur(s: EtatDeJeu, heroId: string): readonly Combatant[] {
 
 /** Le Test de `heroId` au `contexte` naît-il d'une rencontre d'expédition : hors combat, sur une route qui résume ses
  *  Étapes (`etapeResumee`), celui de l'Empoisonnement, ou la Contraction (`maladieDeFinDeCombat`) qui suit, dans la cascade
- *  ouverte, le tirage d'une table de rencontre. Lustria 83 l.118, l.125, l.128 ; Lustria 88 l.60 */
+ *  ouverte, le tirage d'une table de rencontre. Lustria 83 l.118, l.125, l.129 ; Lustria 88 l.60 */
 function suitUneRencontre(s: EtatDeJeu & Partial<CatalogueDeLaPartie>, heroId: string, contexte: ContexteDeTest | undefined): boolean {
   if (s.battle || (contexte !== 'contraction' && contexte !== 'poison')) return false;
   const cat = catalogueDu(s);
@@ -74,7 +74,7 @@ function suitUneRencontre(s: EtatDeJeu & Partial<CatalogueDeLaPartie>, heroId: s
 
 /** Ce que l'état dit d'un Test de `heroId` au `contexte` à ses jetons d'inversion : ses compagnons (`alliesDuTesteur`), s'il
  *  suit une rencontre (`suitUneRencontre`), et les cibles qu'il concerne (`testConcerneLaCible`). Lustria 88 l.60 ;
- *  LDB 23 l.218 ; CRB 048 l.212 */
+ *  LDB 23 l.216 ; CRB 048 l.212 */
 export const requeteDuTesteur = (s: EtatDeJeu & Partial<CatalogueDeLaPartie>, heroId: string, contexte: ContexteDeTest | undefined): Pick<ReverseQuery, 'allies' | 'suiteDeRencontre' | 'concerne'> => ({
   allies: () => alliesDuTesteur(s, heroId), concerne: (c) => testConcerneLaCible(s, heroId, c), ...(suitUneRencontre(s, heroId, contexte) ? { suiteDeRencontre: true } : {}),
 });
@@ -156,7 +156,7 @@ export const dureParSesEtapes = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageur
 /** Change de `n` le nombre d'Étapes du trajet des `voyageurs`, au minimum 1. Quand le trajet dure ce que durent ses Étapes
  *  (`dureParSesEtapes`), son rang d'Étape est gardé : au tour de campagne, ses heures de marche suivent dans le même
  *  rapport, et son arrivée avec elles ; hors tour, ses km parcourus.
- *  EDOC 08 l.27 ; Lustria 83 l.17, l.122, l.127 ; LSS 37 l.18, l.22, l.25, l.27 */
+ *  EDOC 050 l.9 ; Lustria 83 l.17, l.122, l.127 ; LSS 37 l.18, l.22, l.25, l.27 */
 export function changerLesEtapes(set: Set, voyageurs: VoyageursDuTrajet, n: number): void {
   set((s: Jeu) => {
     const etapes = garanti(trajetDEtape(s, voyageurs)?.etapes, 'etapes', 'Étapes du trajet');
@@ -174,7 +174,7 @@ export function changerLesEtapes(set: Set, voyageurs: VoyageursDuTrajet, n: numb
 }
 
 /** Clés `<idPorteur>|<idMaladie>` des maladies que portent les `voyageurs` et leurs bêtes et serviteurs (`betesHorsRencontre`) :
- *  l'empreinte de départ d'un trajet. EDOC 09 l.21 */
+ *  l'empreinte de départ d'un trajet. EDOC 055 l.13 */
 export const maladiesAuDepart = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): string[] =>
   [...effectifDesVoyageurs(s, voyageurs), ...betesHorsRencontre(s, voyageurs)].flatMap((h) => (h.diseases ?? []).map((d) => cleDeMaladieDeVoyage(h.id, d.id)));
 
@@ -198,7 +198,7 @@ export function joursANourrir(s: Pick<Jeu, 'worldMap'> & Partial<CatalogueDeLaPa
 
 /** Le poste de chaque marcheur des `voyageurs` sur la route `route`, dont il reste `aNourrir` jours à nourrir (`joursANourrir`), parmi les Activités de son
  *  profil (`stageAssignmentFromRoles`, `activitesDeVoyage`), ceux que leurs vivres n'y portent pas à nourrir
- *  (`aCourtDeVivres`), hors d'une route à auberges. EDOC 08 l.131 ; LDB 51 l.195 ; MyEdO/game#7616 */
+ *  (`aCourtDeVivres`), hors d'une route à auberges. EDOC 053 l.5 ; LDB 51 l.195 ; MyEdO/game#7616 */
 export function postesDeLaRoute(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: string, aNourrir: number): EtatDEtape['postes'] {
   const cat = catalogueDu(s);
   const marcheurs = marcheursDe(s, voyageurs);
@@ -208,7 +208,7 @@ export function postesDeLaRoute(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs
 
 /** L'état initial des `etapes` Étapes, en `jours` jours, du trajet des `voyageurs` sur la route `route` : aucune ouverte, le
  *  poste de chaque marcheur (`postesDeLaRoute`) et les maladies au départ (`maladiesAuDepart`). Le constructeur des deux départs.
- *  EDOC 08 l.9, l.23 ; EDOC 09 l.21 */
+ *  EDOC 048 l.9, EDOC 050 l.5 ; EDOC 055 l.13 */
 export const etatInitialDEtape = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: string, etapes: number, jours: number): EtatDEtape =>
   ({ etapes, etapesOuvertes: 0, postes: postesDeLaRoute(s, voyageurs, route, joursANourrir(s, marcheursDe(s, voyageurs), [{ route: { id: route }, jours, etapes }])), diseasesAtStart: maladiesAuDepart(s, voyageurs) });
 

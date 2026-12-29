@@ -83,7 +83,7 @@ export function parseTalentRef(text: string, lireId: LireId, lireSpec: LireSpec,
 const nommeUnTrait = (texte: string, lectures: LecturesDeTrait, cat: Catalogue): boolean =>
   !!entreeDe('traits', lectures.id(parseStatEntry(texte).name, cat), cat);
 
-/** MDG 16 l.226 */
+/** MDG 88 l.56 */
 function aspectEtDifficulte(texte: string, lireSpec: LecturesDeTrait['spec'], cat: Catalogue): { aspect?: string; difficulte?: Difficulty } {
   const m = /^(?:(.*?),\s*)?Difficulté\s+(.+)$/i.exec(texte.trim());
   if (!m) return { aspect: texte };
@@ -100,7 +100,7 @@ export function parseTraitInstance(text: string, lectures: LecturesDeTrait, cat:
   const trait: TraitPose = { id: lectures.id(p.name, cat) };
   const def = entreeDe('traits', trait.id, cat);
   const value = p.bonus ?? p.indice;
-  // ZI 03 l.75, l.77
+  // ZI 15 l.19, l.21
   const groupes = [p.arg, ...(p.suites ?? [])].filter((g): g is string => g != null);
   const conferes = traitAdmet(trait.id, 'confere', cat) ? groupes.filter((g) => nommeUnTrait(g, lectures, cat)) : [];
   const pieces = traitAdmet(trait.id, 'parLocalisation', cat) ? lectures.emplacementsDesPieces(cat) : undefined;
@@ -120,7 +120,7 @@ export function parseTraitInstance(text: string, lectures: LecturesDeTrait, cat:
       trait.value = classe.indice;
     }
   }
-  // LDB 63 l.41-58 ; LDB 85 l.39
+  // LDB 63 l.39-56 ; LDB 85 l.39
   const matiere = traitAdmet(trait.id, 'matiere', cat) ? groupes.filter((x) => !conferes.includes(x)).map((g) => lireMatiere(g, { indice: value, pieces })).find((m) => m !== undefined) : undefined;
   if (matiere) trait.matiere = matiere;
   const lu = aspect != null && traitAdmet(trait.id, 'difficulty', cat) ? aspectEtDifficulte(aspect, lectures.spec, cat) : { aspect };
@@ -137,7 +137,7 @@ export function parseTraitInstance(text: string, lectures: LecturesDeTrait, cat:
   return trait;
 }
 
-/** AA 08 l.136 */
+/** AA 51 l.28 */
 export function splitIndice(raw: string): { label: string; indice?: number } {
   const m = raw.trim().match(/^(.*?[^\s+])\s*\(?(\d+)\s*[A-Za-zÀ-ÿ]*\)?\s*$/);
   if (m && m[2] != null && m[1].trim()) return { label: m[1].trim(), indice: parseInt(m[2], 10) };

@@ -91,7 +91,7 @@ export const prendre = (banc: Banc, id: string, ...options: string[]) => {
 /** Le côté en mètres du gabarit de la fenêtre. */
 export const cote = (banc: Banc) => (fenetreDIncantation(banc.getState())!.zone!.forme as { cote: number }).cote;
 export const capacite = (banc: Banc) => fenetreDIncantation(banc.getState())!.surincantation!.cibles?.capacite ?? 0;
-/** Touche la cible d'un Sort de contact et jette les dés de ses effets, tant que ces étapes tiennent la main. LDB 46 l.105 */
+/** Touche la cible d'un Sort de contact et jette les dés de ses effets, tant que ces étapes tiennent la main. LDB 46 l.108 */
 function jeterLesDes(banc: Banc): void {
   for (let c = banc.getState().pendingCascade; c && ['contactDuSort', 'operationsDe'].includes(c.participants[c.cursor].kind); c = banc.getState().pendingCascade)
     avanceEtapeCascade(banc.getState, (e) => (e.target != null ? 1 : undefined));
@@ -99,7 +99,7 @@ function jeterLesDes(banc: Banc): void {
 export function valider(banc: Banc): void {
   banc.getState().jetValider('cascade');
   const suite = banc.getState().pendingCascade;
-  if (suite?.participants[suite.cursor].kind === 'deDuSort') { // VDM 05 l.302
+  if (suite?.participants[suite.cursor].kind === 'deDuSort') { // VDM 33 l.72
     avanceEtapeCascade(banc.getState);
     banc.getState().jetValider('cascade');
   }

@@ -42,7 +42,7 @@ import { contourDeLaPart, type PartDeZone } from './monde/zones';
 export function hoverTargeting(get: () => Jeu, active: Combatant, target: Combatant): HoverTargeting {
   const battle = get().battle;
   if (!battle || battle.over || !active.pos || !target.pos) return { kind: 'none' };
-  // Un engin de siège INERTE (immune, RAW AA 10 l.175-193) n'est JAMAIS une cible d'attaque/sort/soin : pas de
+  // Un engin de siège INERTE (immune, RAW AA 78 l.41-59) n'est JAMAIS une cible d'attaque/sort/soin : pas de
   // réticule — on vise son équipage (combattants ordinaires), pas la pièce. (Structures/véhicules NE sont pas `inert`.)
   if (target.inert) return { kind: 'none' };
   return currentTargetingMode(get).affordance?.(get, active, target) ?? { kind: 'none' };

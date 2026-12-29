@@ -18,11 +18,11 @@ export interface ContagionSpec {
   nombre: number;
   /** Le jour (`dayIndex`) de l'exposition, celui dont une protection la rend sans objet. CRB 039 l.29, l.201 */
   jour: number;
-  /** L'exposition n'a lieu que si un d100 tombe à ce pourcentage ou dessous. LDB 66 l.5 ; ACE 04 l.246 */
+  /** L'exposition n'a lieu que si un d100 tombe à ce pourcentage ou dessous. LDB 66 l.5 ; ACE 23 l.56 */
   pourcent?: number;
 }
 
-/** LDB 20 l.206 ; MDG 14 l.208 */
+/** LDB 20 l.206 ; MDG 75 l.7 */
 function bandeDeContagion(
   get: Get,
   porteurs: readonly PorteurABord[],
@@ -55,7 +55,7 @@ function bandeDeContagion(
   });
 }
 
-/** L'étape du d100 qui décide si `due` a lieu. LDB 66 l.5 ; ACE 04 l.246 */
+/** L'étape du d100 qui décide si `due` a lieu. LDB 66 l.5 ; ACE 23 l.56 */
 const etapeDuRisque = (get: Get, due: ContagionSpec, rang: number): BuiltCascadeStep => {
   const { diseaseName, porteurId, pourcent, jour } = due;
   const { catalogue, gameTime } = get();
@@ -96,7 +96,7 @@ function bandesDeContagion(get: Get, set: Set, dues: readonly ContagionSpec[]): 
     bandeDeContagion(get, porteurs, `contagion-${maladie}-j${jour}-${get().gameTime}`, maladie, 0, rangs.values()) ?? []);
 }
 
-/** Le d100 d'un risque tombé : l'exposition a lieu à son pourcentage ou dessous. LDB 66 l.5 ; ACE 04 l.246 */
+/** Le d100 d'un risque tombé : l'exposition a lieu à son pourcentage ou dessous. LDB 66 l.5 ; ACE 23 l.56 */
 export const appliquerLeRisqueDeContagion: CascadeApplier = (get, set, step) => {
   const due = garanti(step.meta?.expositionDue, step.id, 'exposition du risque');
   if (!step.result?.success) return {};

@@ -129,7 +129,7 @@ function sansLeLot(items: readonly ItemInstance[], lot: readonly ItemInstance[])
   return items.filter((i) => !uids.has(i.uid));
 }
 
-/** L'objet arrivé à son porteur : non équipé, sa tenue (`tenuDepuis`) à compter de nouveau. ADE II 04 l.159 */
+/** L'objet arrivé à son porteur : non équipé, sa tenue (`tenuDepuis`) à compter de nouveau. ADE II 21 l.159 */
 const arrive = ({ tenuDepuis: _, ...objet }: ItemInstance): ItemInstance => ({ ...objet, equipped: false });
 
 /** `items` avec le lot `lot` (son objet en tête) : l'objet arrive (`arrive`) libre, son contenu garde son contenant.
@@ -302,7 +302,7 @@ export function patchDesGriefs(
 }
 
 /** Reprojette l'équipement des porteurs (`porteurALEquipementEffectif`, `armuresSousLesRegles`) lorsqu'une règle d'équipement
- *  ou l'état chargé change. Les armes déjà capturées par un jet restent dans ses pendings. AA 02 l.17, l.21 ; AA 08 l.65 ;
+ *  ou l'état chargé change. Les armes déjà capturées par un jet restent dans ses pendings. AA 04 l.7, l.11 ; AA 48 l.55 ;
  *  #4208 */
 export function patchDeLEquipement(
   s: Pick<Jeu, 'party' | 'battle' | 'serieSubie' | 'possessions' | 'compagnies' | 'detenus' | 'sequence'>,

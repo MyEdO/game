@@ -167,7 +167,7 @@ function effetsDesVents(battle: BattleState, roll: number, catalogue: Catalogue,
 }
 
 /** Joue la force des Vents Tourbillonnants du combat, un dé du monde que le MJ seul lit, puis le Test de Perception Facile de
- *  chaque combattant en action à Seconde vue, dont une réussite la dit à son camp. LDB 46 l.179-189 */
+ *  chaque combattant en action à Seconde vue, dont une réussite la dit à son camp. LDB 46 l.182-192 */
 export function tirerLesVents(get: Get, set: SetFn): void {
   const { battle, catalogue } = get();
   if (!battle) return;
@@ -188,7 +188,7 @@ export function tirerLesVents(get: Get, set: SetFn): void {
 }
 
 /** Tire le Flux magique du Round où souffle une Tempête de Magie (`fluxDuLieu`), puis ouvre le Test de Focalisation de chaque combattant
- *  en action qui tient un appui arcanique. VDM 14 l.94 */
+ *  en action qui tient un appui arcanique. VDM 85 l.84 */
 export function tirerLeFlux(get: Get, set: SetFn): void {
   const { battle, catalogue } = get();
   if (!battle) return;
@@ -215,7 +215,7 @@ export function tirerLeFlux(get: Get, set: SetFn): void {
   jouerLaSequence(get, set, { title: t('step.fluxMagique'), icon, purpose: 'combat', steps });
 }
 
-/** Le choix du Flux magique que `porteur` tient de son appui arcanique ; à défaut, celui de l'un de ses Domaines. VDM 14 l.94 */
+/** Le choix du Flux magique que `porteur` tient de son appui arcanique ; à défaut, celui de l'un de ses Domaines. VDM 85 l.84 */
 function choixDuFlux(get: Get, porteur: Combatant): BuiltCascadeStep | undefined {
   const { battle, catalogue } = get();
   const lieu = fluxDuLieu(magieDuLieu(get(), porteur), catalogue);
@@ -405,7 +405,7 @@ export const GENRES_D_ETAPE = ['forceDesVents', 'ventsReperes', 'fluxMagique', '
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** LDB 46 l.183-189 ; SWC 06 l.69-79 */
+    /** LDB 46 l.186-192 ; SWC 06 l.69-79 */
     forceDesVents: (get, set, step) => {
       const { battle, catalogue, forgerUnId } = get();
       const roll = step.de?.result?.total;
@@ -414,13 +414,13 @@ export const TABLES = {
       set({ battle: { ...battle, windsOfMagic: { roll, mod: windsModFromRoll(roll, catalogue), connusDe: [] } } });
       journaliser(get, set, [], 'etat', { extra: lignes.map(({ entree, porteur }) => ev('etat', entree, porteur.id)) });
     },
-    /** LDB 46 l.181 */
+    /** LDB 46 l.184 */
     ventsReperes: (get, set, step, porteur) => {
       const { battle } = get();
       const vents = battle?.windsOfMagic;
       if (vents && porteur && step.result?.success) set({ battle: { ...battle, windsOfMagic: { ...vents, connusDe: [...new Set([...vents.connusDe, campOf(porteur)])] } } });
     },
-    /** VDM 14 l.94 */
+    /** VDM 85 l.84 */
     fluxMagique: (get, set, step) => {
       const { battle } = get();
       const roll = step.table?.result?.roll;
@@ -491,7 +491,7 @@ export const TABLES = {
       },
     },
     {
-      // LDB 46 l.179-189
+      // LDB 46 l.182-192
       id: 'winds-of-magic-round',
       phase: 'onRoundEnd',
       order: 21,
@@ -500,7 +500,7 @@ export const TABLES = {
       },
     },
     {
-      // VDM 14 l.94
+      // VDM 85 l.84
       id: 'flux-magique-round',
       phase: 'onRoundEnd',
       order: 22,
@@ -513,12 +513,12 @@ export const TABLES = {
       run: ({ get, set, sink }) => fireRoundStartTriggers(get, set, sink),
     },
     {
-      id: 'outnumbered', // LDB 14 l.110
+      id: 'outnumbered', // LDB 14 l.108
       phase: 'onRoundEnd',
       order: 55,
       run: ({ get, battle, sink }) => {
         const { catalogue } = get();
-        if (groupAdvantage(catalogue)) return; // AA 11 l.44
+        if (groupAdvantage(catalogue)) return; // AA 84 l.43
         for (const c of battle.combatants) {
           if (isOutOfAction(c, catalogue) || elanDe(c) <= 0 || !porteLaReserve(c)) continue;
           const surnombre = [c, partenaireDElan(c)].some((x) => x && surnombreSubi(battle.combatants, x, catalogue));
@@ -549,7 +549,7 @@ export const TABLES = {
       phase: 'onRoundEnd',
       order: 77,
       run: ({ get, set, battle }) => {
-        // LDB 16 l.105 ; AA 07 l.7 ; #1595 c.6240485441
+        // LDB 16 l.105 ; AA 42 l.7 ; #1595 c.6240485441
         const { catalogue } = get();
         battle.bleedDoomed = battle.combatants.filter((c) => hemorragieImmediate(c, catalogue)).map((c) => c.id);
         const steps = battle.combatants.map((c) => etapeDAgonie(get, c)).filter((e) => e !== undefined);
@@ -557,7 +557,7 @@ export const TABLES = {
       },
     },
     {
-      // AA 07 l.127
+      // AA 46 l.59
       id: 'finger-loss-escalation',
       phase: 'onRoundEnd',
       order: 76.7,
@@ -572,9 +572,9 @@ export const TABLES = {
       run: ouvrirLesTestsDuRound,
     },
     {
-      id: 'zones-round-tick', // VDM 10 l.277, l.480 ; VDM 15 l.358 ; LDB 48 l.100 ; EDOC 13 l.321-325
+      id: 'zones-round-tick', // VDM 63 l.31, l.234 ; VDM 97 l.124 ; LDB 48 l.100 ; EDOC 103 l.60-64
       phase: 'onRoundEnd',
-      order: 77, // la Suffocation qu'une zone pose joue ce Round (`suffoquerDesLaPose`). VDM 09 l.300
+      order: 77, // la Suffocation qu'une zone pose joue ce Round (`suffoquerDesLaPose`). VDM 57 l.64
       run: ({ get, set, battle, sink }) => {
         const { scene, catalogue } = get();
         const voit = (c: Combatant, p: Pt): boolean => !!scene && !!c.pos && losClear(scene, pointDeVueDe(c, c.pos), p, voileDuLieu(get(), c), catalogue);

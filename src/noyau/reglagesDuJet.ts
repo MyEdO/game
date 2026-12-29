@@ -60,37 +60,37 @@ export const VERBE_DE_REGLAGE = 'jetRegler' as const satisfies keyof VerbeDeRegl
 /** Les réglages de chaque flux de jet qui en a, et la forme de leur valeur. */
 export interface ReglagesDuJet {
   cascade: {
-    /** La Localisation d'un corps, ou l'emplacement d'une coque ; `null` : au hasard. LDB 14 l.73 ; EDOC 07 l.314 */
+    /** La Localisation d'un corps, ou l'emplacement d'une coque ; `null` : au hasard. LDB 14 l.73 ; EDOC 047 l.5 */
     localisation: IdDeLieuVisable | null;
     /** LDB 17 l.68 */
     localisationDuCritique: HitLocation;
     /** `null` : l'arme par défaut du loadout actif. */
     arme: IdDArme | null;
-    /** AA 08 l.69-77 */
+    /** AA 48 l.59-67 */
     atoutOptionnel: IdDAtoutOptionnel;
     /** LDB 10 l.767-773 */
     deuxArmes: boolean;
-    /** AA 07 l.59-61 */
+    /** AA 45 l.37-39 */
     retenirSesCoups: boolean;
     /** CRB 021 l.262 */
     feinte: boolean;
     /** DPG 34 l.437 */
     imposerLeDe: boolean;
-    /** ADE II 02 l.717 */
+    /** ADE II 12 l.75 */
     sansLaCorde: boolean;
-    /** LDB 14 l.159 */
+    /** LDB 14 l.157 */
     empoigner: boolean;
     /** DPG 21 l.203 */
     tourbillon: boolean;
-    /** AA 12 l.9, l.28 */
+    /** AA 85 l.9, l.28 */
     manoeuvre: boolean;
-    /** AA 12 l.13 */
+    /** AA 85 l.13 */
     localisationAuPalier: HitLocation;
     /** `renoncement` : aucune défense, où la règle l'offre (`defenseRenoncable`). LDB 13 l.123 ; LDB 09 l.105, l.207, l.287 ; CRB 036 l.187 */
     reaction: ModeDeDefenseArmee | IdDeDefenseSubstituee | 'renoncement';
     /** `null` : la main principale. */
     armeDeParade: IdDArme | null;
-    /** AA 13 l.84 ; `null` : aucune. */
+    /** AA 86 l.83 ; `null` : aucune. */
     porteBouclier: ReactionDeBouclier | null;
     /** LDB 10 l.1037 */
     riposte: boolean;
@@ -104,13 +104,13 @@ export interface ReglagesDuJet {
     issue: IdDOptionDEtape;
     /** Les participants du Test de groupe de l'étape (`CascadeStep.candidats`), dont le lanceur et ceux qui l'assistent. LDB 12 l.187-200 ; ADE3 71 l.11 ; #6561 */
     participants: readonly IdDeCombattant[];
-    /** La voie du Test de groupe à voies de l'étape (`CascadeStep.voies`). LDB 12 l.195 ; EDOC 08 l.27 */
+    /** La voie du Test de groupe à voies de l'étape (`CascadeStep.voies`). LDB 12 l.195 ; EDOC 050 l.9 */
     voie: IdDeVoie;
     /** L'Avantage dépensé par la manœuvre de l'étape (`meta.avantage`), au moins 1. LDB 85 l.290 */
     avantage: number;
     /** Le Domaine où l'étape focalise son Sort (`meta.domaine`) ou le lance (`effectiveSpellOf`). HEPG 35 l.29 ; HEPG 37 l.11 */
     domaine: IdDeDomaineDuLancement;
-    /** La chanson de marin que l'étape entonne (`meta.chanson`). MDG 09 l.32-40 */
+    /** La chanson de marin que l'étape entonne (`meta.chanson`). MDG 39 l.32-40 */
     chanson: IdDeChanson;
     /** L'acte du soin que joue l'étape en combat (`meta.soin`). */
     acte: IdDActeDeSoin;
@@ -124,19 +124,19 @@ export interface ReglagesDuJet {
     effetCritique: 'critique' | 'puissance' | 'ineluctable';
     /** LDB 47 */
     formeConjuree: IdDeFormeConjuree;
-    /** VDM 09 l.345-353 */
+    /** VDM 57 l.109-117 */
     choixDeCibles: IdDeChoixDeCibles;
-    /** La branche `oui` de l'effet racine `choix` du Sort (`effectiveSpellOf`). VDM 09 l.310 */
+    /** La branche `oui` de l'effet racine `choix` du Sort (`effectiveSpellOf`). VDM 57 l.74 */
     effetAuChoix: IdDOptionDuSort;
-    /** Le cap des poussées au choix du Sort, `loin` : à l'opposé du lanceur (`effectiveSpellOf`). VDM 06 l.427 */
+    /** Le cap des poussées au choix du Sort, `loin` : à l'opposé du lanceur (`effectiveSpellOf`). VDM 39 l.186 */
     directionDePoussee: IdDeCapDePoussee;
     /** LDB 40 l.42 */
     discret: boolean;
-    /** Les Blessures que le lanceur d'un Sort échoué perd, une par DR ajouté (op `blessuresContreDR`). ADE II 04 l.452 */
+    /** Les Blessures que le lanceur d'un Sort échoué perd, une par DR ajouté (op `blessuresContreDR`). ADE II 21 l.450 */
     blessuresContreDR: number;
-    /** EDOC 13 l.276 */
+    /** EDOC 103 l.15 */
     jetsDeTable: number;
-    /** Les pas alloués à chaque axe de la Surincantation (`REGLAGE_DE_L_AXE`). LDB 47 l.15-17 ; LDB 41 l.21-27 ; VDM 02 l.201-215 */
+    /** Les pas alloués à chaque axe de la Surincantation (`REGLAGE_DE_L_AXE`). LDB 47 l.15-17 ; LDB 41 l.21-27 ; VDM 10 l.201-215 */
     surincantationPortee: number;
     surincantationZone: number;
     surincantationDuree: number;
@@ -151,15 +151,15 @@ export interface ReglagesDuJet {
     /** Ce que la carte tient à la place de la fenêtre : la désignation des cibles supplémentaires (LDB 47), la pose de
      *  la zone ; `null` : la fenêtre. */
     carte: 'cibles' | 'zone' | null;
-    /** Le virage de la manœuvre d'un navire, en crans d'octant, un des `viragesAdmis`. MDG 13 l.49-75 */
+    /** Le virage de la manœuvre d'un navire, en crans d'octant, un des `viragesAdmis`. MDG 61 l.13-39 */
     virage: number;
     /** L'avance d'un aéronef, en mètres, de 0 à `distanceMaximaleEnVol`. DPG 28 l.19 ; DPG 29 l.54, l.58 */
     distance: number;
   };
   cascadeEnBande: {
-    /** L'arme dont le héros de la rangée frappe la porte de l'étape (`meta.porte`) ; `null` : à mains nues. EDO 11 l.93 */
+    /** L'arme dont le héros de la rangée frappe la porte de l'étape (`meta.porte`) ; `null` : à mains nues. EDO 80 l.15 */
     arme: IdDArme | null;
-    /** La voie du Test de la rangée, parmi celles que son porteur peut tenter (`BatchParticipant.voies`). LDB 12 l.195 ; EDOC 08 l.27 */
+    /** La voie du Test de la rangée, parmi celles que son porteur peut tenter (`BatchParticipant.voies`). LDB 12 l.195 ; EDOC 050 l.9 */
     voie: IdDeVoie;
   };
 }
@@ -230,7 +230,7 @@ const offreDeLAvantage = (s: Jeu & Partial<CatalogueDeLaPartie>): FermetureDuJet
   return attaquant && attaqueDeCle(traitsPortes(attaquant, catalogueDu(s)), String(e?.meta?.attaque), catalogueDu(s), attaquant)?.modeDAvantage === 'variable' ? null : 'nonOffert';
 };
 
-/** L'arme d'une rangée ne se règle que sur l'étape courante qui frappe une porte (`meta.porte`). EDO 11 l.93 */
+/** L'arme d'une rangée ne se règle que sur l'étape courante qui frappe une porte (`meta.porte`). EDO 80 l.15 */
 const offreDeLArmeDEnfoncement = ({ pendingCascade: pc }: Jeu): FermetureDuJet | null => (pc?.participants[pc.cursor]?.meta?.porte ? null : 'nonOffert');
 
 /** La voie d'une rangée ne se règle que là où elle en porte plusieurs, avant son dé. LDB 12 l.195 */
@@ -330,7 +330,7 @@ export const REGLAGES_DU_JET = {
     armeDeParade: { ...avant, portee: 'rangee', offre: offreDeLaDefense },
     porteBouclier: { ...avant, portee: 'rangee', offre: offreDeLaDefense },
     riposte: { ...avant, portee: 'rangee', offre: offreDeLaDefense },
-    // L'actif tient la barre, sur la bande de tout l'équipage. MDG 14 l.9
+    // L'actif tient la barre, sur la bande de tout l'équipage. MDG 72 l.5
     virage: { ...horsDuJet, portee: 'rangee', offre: (s) => (manoeuvreCourante(s) ? null : 'nonOffert'), porteurDeLaValeur: ({ battle }) => battle?.order[battle.turn] },
     distance: { ...avant, portee: 'rangee', offre: (s) => (distanceAChoisir(s) ? null : 'nonOffert') },
   },

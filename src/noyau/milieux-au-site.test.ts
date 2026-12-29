@@ -1,6 +1,6 @@
 /**
  * LES MILIEUX D'UN SITE DE LA CARTE (MyEdO/game#7466) : la région qui en déclare l'emporte ; sinon les zones du décor du
- * cadre, chacune par son `milieu` ou celui de son motif, et le terrain nu hors d'elles. VDM 12 l.147 ; MSRC 04 l.17, l.61
+ * cadre, chacune par son `milieu` ou celui de son motif, et le terrain nu hors d'elles. VDM 75 l.40 ; MSRC 07 l.5, MSRC 08 l.11
  *
  * La carte : un bois de conifères (x 10..30) et une lande (x 20..40) qui se recouvrent, un bosquet du même motif que le
  * bois (x 60..70) qui déclare la prairie, un lac (x 80..90) sans milieu, une mer (y 50..90) et la côte boisée (y 0..40).
@@ -89,7 +89,7 @@ describe('les milieux d’une route (`milieuxAuSite`)', () => {
     expect(surLaRoute('sous-bois', large)).toEqual([FORET]);
   });
 
-  it('le terrain nu s’ajoute à la route qui sort des zones, pas à celle qui n’en sort pas (MSRC 04 l.61)', () => {
+  it('le terrain nu s’ajoute à la route qui sort des zones, pas à celle qui n’en sort pas (MSRC 08 l.11)', () => {
     expect([surLaRoute('traversee', carte(NUE)), surLaRoute('sous-bois', carte(NUE))]).toEqual([[CONIFERES, FORET, PRAIRIE], [CONIFERES, FORET]]);
   });
 

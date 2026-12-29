@@ -16,7 +16,7 @@ const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: cat }); });
 
-/** Humains (Reiklander), « Affable *ou* Perspicace » (LDB 05 l.490) : Perspicace, la Sociabilité reste nue. */
+/** Humains (Reiklander), « Affable *ou* Perspicace » (LDB 06 l.174) : Perspicace, la Sociabilité reste nue. */
 const PERSPICACE = { [adresseDeCreation.especeTalent(0)]: { id: 'perspicace' } };
 
 describe('Test de Sociabilité vs groupe haï (dialogue) — malus psy appliqué (LDB 21, P3)', () => {

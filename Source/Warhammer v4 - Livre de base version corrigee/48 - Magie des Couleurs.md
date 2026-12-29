@@ -679,9 +679,7 @@ Vous invoquez de délicats brins d'*Ulgu* dans l'esprit de votre cible, faisant 
 Vous créez un Portail d'Ombre d'*Ulgu* à travers l'Aethyr. Vous disparaissez de votre emplacement actuel et apparaissez immédiatement à une distance en mètres pouvant être égale jusqu'à votre Force Mentale. Tous les ennemis *Engagés* avec vous au moment de votre disparition ou réapparition gagnent l'État *Surpris*.
 
 
-<span id="page-254-0" data-folio="253"></span>
-
-# **Le Domaine de la Vie**
+# <span id="page-254-0" data-folio="253"></span>**Le Domaine de la Vie**
 
 
 

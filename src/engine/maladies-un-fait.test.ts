@@ -2,7 +2,7 @@ import { enJours, auxDes, avecSesTemps, tickDisease } from './maladie.testkit';
 /**
  * Une conséquence de maladie, un fait (#4574 lot D) : chaque producteur de contraction rend exactement le fait `maladie`
  * de son porteur, jamais une ligne ; un immunisé ne contracte rien ; la Durée allongée ou raccourcie se dit par
- * `dureeDeMaladie`, ses jours réels. LDB 20 l.10-14, l.127-129, l.200 ; EDOC 08 l.122 ; LDB 41 l.84 ; MSRC 04 l.186
+ * `dureeDeMaladie`, ses jours réels. LDB 20 l.10-14, l.127-129, l.200 ; EDOC 052 l.75 ; LDB 41 l.84 ; MSRC 10 l.91
  */
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -29,7 +29,7 @@ const toux = idDeFixtureSousCatalogue('symptome', 'toux-du-banc', undefined, vid
 const pousse = idDeFixtureSousCatalogue('symptome', 'pousse-du-banc', undefined, vide);
 const rale = idDeFixtureSousCatalogue('symptome', 'rale-du-banc', undefined, vide);
 const febrile = idDeFixtureSousCatalogue('maladie', 'febrile-du-banc', undefined, vide);
-/** Les ops de symptôme de la maladie fébrile, celles que joue sa Poussée : la Toux portée Grave, sinon le Râle gagné. EDOC 08 l.104-108 */
+/** Les ops de symptôme de la maladie fébrile, celles que joue sa Poussée : la Toux portée Grave, sinon le Râle gagné. EDOC 052 l.57-61 */
 const gain: Extract<GameOp, { op: 'grantSymptom' }> = { op: 'grantSymptom', disease: { id: febrile }, symptom: { id: rale }, gravite: 'grave' };
 const toussePlus: Extract<GameOp, { op: 'aggravateSymptom' }> = { op: 'aggravateSymptom', disease: { id: febrile }, symptom: { id: toux }, gravite: 'grave', sinon: [gain] };
 const catalogue = catalogueDeTest({
@@ -90,7 +90,7 @@ describe('contraction : un producteur, un fait `maladie` (LDB 20 l.10-14)', () =
 });
 
 describe('Durée de maladie : allongée ou raccourcie de ses jours réels (`dureeDeMaladie`)', () => {
-  it('ré-exposé, la Durée s’allonge du dé tiré (EDOC 08 l.122)', () => {
+  it('ré-exposé, la Durée s’allonge du dé tiré (EDOC 052 l.75)', () => {
     const c = heros({ diseases: [portee('fievre-du-banc', 5)] });
     expect(seulFait(avecSesTemps(desEnSuite([6]), catalogue, (ouvrir) => contractDiseaseOnce(c, 'fievre-du-banc', ouvrir, undefined, catalogue))))
       .toEqual({ genre: 'dureeDeMaladie', cible: 'h', camp: 'groupe', id: 'fievre-du-banc', valeur: 6 });
@@ -103,7 +103,7 @@ describe('Durée de maladie : allongée ou raccourcie de ses jours réels (`dure
     expect(c.diseases![0].convalescenceBlessed).toBe(true);
   });
 
-  it('3 jours par DR sur 2 jours restants : −1, au plancher d’un jour (MSRC 04 l.186)', () => {
+  it('3 jours par DR sur 2 jours restants : −1, au plancher d’un jour (MSRC 10 l.91)', () => {
     const c = heros({ diseases: [portee('fievre-du-banc', 2)] });
     const a = applyOps(c, [{ op: 'reduceDiseaseDays', jours: 0, joursParDR: { every: 1, amount: 1 } }], { ...contexte, issue: issueDeMarge(3) });
     expect(seulFait(a)).toEqual({ genre: 'dureeDeMaladie', cible: 'h', camp: 'groupe', id: 'fievre-du-banc', valeur: -1 });
@@ -111,7 +111,7 @@ describe('Durée de maladie : allongée ou raccourcie de ses jours réels (`dure
   });
 });
 
-describe('symptôme gagné, aggravé ou atténué : le fait `effet` de son op, à la source de la maladie (EDOC 08 l.104-108 ; LDB 20 l.159)', () => {
+describe('symptôme gagné, aggravé ou atténué : le fait `effet` de son op, à la source de la maladie (EDOC 052 l.57-61 ; LDB 20 l.159)', () => {
   const sourceMaladie = { source: { kind: 'maladie' as const, id: febrile } };
   const { sinon: _echelon, ...aggravation } = toussePlus;
   const effetDe = (op: unknown, duree?: unknown) => ({ genre: 'effet', cible: 'h', camp: 'groupe', op, valeur: 1, ...(duree ? { duree } : {}) });

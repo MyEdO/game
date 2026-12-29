@@ -105,7 +105,7 @@ describe('`reveiller` : un bruit, un contact, un coup (LDB 47 l.277)', () => {
   it('une drogue sans réveil au livre tient au bruit, au contact et au coup', () => {
     expect([{ par: 'bruit' } as const, { par: 'contact' } as const, attaque].map((c) => apres(sommeil(false), c))).toEqual([true, true, true]);
   });
-  it('celle dont le livre dit ce que coûte le réveil forcé cède au coup (MSRC 04 l.258)', () => {
+  it('celle dont le livre dit ce que coûte le réveil forcé cède au coup (MSRC 10 l.161)', () => {
     const coute: Partial<Combatant> = { activeEffects: [{ label: 'Drogue', bonus: 0, duration: { scale: 'rounds', left: 3 }, effects: [{ trigger: 'onReveilDuDormeur', on: 'soi', flow: { kind: 'sequence', etapes: [] } }] }] as never };
     expect([{ par: 'bruit' } as const, attaque].map((c) => apres(coute, c))).toEqual([true, false]);
   });

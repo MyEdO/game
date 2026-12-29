@@ -1,6 +1,6 @@
 /**
  * Le Surnombre pondéré par la Taille (#6163) : chaque camp compte ses unités par leur Taille au cœur `5e`, une au `4e`.
- * CRB 115 l.246-256 ; CRB 115 l.308 ; CRB 021 l.137 ; CRB 036 l.191, l.246 ; LDB 14 l.110 ; LDB 10 l.765 ; arbitrage #4202.
+ * CRB 115 l.246-256 ; CRB 115 l.308 ; CRB 021 l.137 ; CRB 036 l.191, l.246 ; LDB 14 l.108 ; LDB 10 l.765 ; arbitrage #4202.
  */
 import { describe, it, expect } from 'vitest';
 import { surnombreDeLAttaque, surnombreSubi } from './surnombre';
@@ -112,7 +112,7 @@ describe('au cœur 5e, chaque camp compte ses unités par leur Taille (CRB 115 l
   });
 });
 
-describe('au cœur 4e, toute Taille compte pour une (LDB 14 l.110)', () => {
+describe('au cœur 4e, toute Taille compte pour une (LDB 14 l.108)', () => {
   it('deux humains surpassent un Ogre, quatre Grandes une Monstrueuse à 4 contre 1', () => {
     const ogre = heros('grande');
     expect(surnombreSubi(melee(ogre, ennemis(2)), ogre, CAT_4E)).toEqual({ attaquants: 2, defenseurs: 1, mod: ligne(CAT_4E, 'deux-contre-un') });

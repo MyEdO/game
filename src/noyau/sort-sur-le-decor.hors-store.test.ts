@@ -1,6 +1,6 @@
 /**
  * Un Sort qui vise une structure ou un bâtiment : la porte s'abat, le bâtiment s'effondre sur ceux qu'il tient, et ce qui est
- * fortifié ne cède qu'au DR qu'il exige. Lustria 53 l.151-165 ; DSLF 079 l.13 ; AA 10 l.127
+ * fortifié ne cède qu'au DR qu'il exige. Lustria 53 l.151-165 ; DSLF 079 l.13 ; AA 77 l.35
  */
 import { describe, expect, it } from 'vitest';
 import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';

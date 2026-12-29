@@ -1,7 +1,7 @@
 /**
  * #7465 — l'équipement du familier créé : ses Possessions de départ (son armure, sa dague, son grimoire, et jusqu'à deux
  * armes choisies) naissent dans son sac, leur seule maison ; il les tient en combat, à sa Force tirée, et ce qu'il y perd,
- * y abîme ou y cède ne revient pas. Une bête ordinaire garde ses armes de fiche, et son bât hors de la rencontre. VDM 13 l.495-505
+ * y abîme ou y cède ne revient pas. Une bête ordinaire garde ses armes de fiche, et son bât hors de la rencontre. VDM 83 l.136-146
  */
 import { describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -42,7 +42,7 @@ type Bete = Possession & { nature: 'bete' };
 const cat = catalogueDuBanc();
 const COMBAT = 'familier-de-combat';
 const FEU = { domaine: 'feu' };
-/** VDM 13 l.497 */
+/** VDM 83 l.138 */
 const GROUPES = ['base', 'deux-mains', 'fleau', 'escrime', 'parade'];
 
 const beteDe = (id: string, plus: Partial<Bete> = {}): Bete =>
@@ -87,7 +87,7 @@ function naitreAux(banc: Banc, armes: string[]): CascadeStep[] {
   return vues;
 }
 
-describe('jusqu’à deux armes à la naissance (l.497)', () => {
+describe('jusqu’à deux armes à la naissance (VDM 83 l.138)', () => {
   it.each<[string, string[], string[]]>([
     ['aucune : une seule étape', [AUCUNE_ARME], []],
     ['une, puis rien de plus', ['fleau', AUCUNE_ARME], ['fleau']],
@@ -114,7 +114,7 @@ describe('jusqu’à deux armes à la naissance (l.497)', () => {
     expect(armes.find((a) => a.key === 'zweihander')).toMatchObject({ label: 'Zweihänder', detail: 'Deux-mains, Dégâts +BF+5' });
   });
 
-  it('garder les choix proposés : les armes que la fiche imprime, dites avant de choisir (l.246)', () => {
+  it('garder les choix proposés : les armes que la fiche imprime, dites avant de choisir (VDM 82 l.66)', () => {
     const banc = ouvrir();
     choisir(banc, 'rien');
     expect(etape(banc)!.options![0].detail).toMatch(/Armes : Zweihänder, Dague$/);
@@ -130,7 +130,7 @@ describe('jusqu’à deux armes à la naissance (l.497)', () => {
   });
 });
 
-describe('portées en combat, à la place de celles de la fiche (l.497-499)', () => {
+describe('portées en combat, à la place de celles de la fiche (VDM 83 l.138-140)', () => {
   it.each([[[]], [['fleau']], [['rapiere', 'main-gauche']], [['grande-hache', 'dague']], [['dague', 'dague']]])('%j : elles seules, et l’armure de plates une fois', (armes) => {
     const c = projete(nee(COMBAT, armes));
     expect(portes(c)).toEqual([...ARMURE, ...armes].sort());
@@ -150,7 +150,7 @@ describe('portées en combat, à la place de celles de la fiche (l.497-499)', ()
     expect(coup.damage).toBe(bonus(effectiveChar(c, 'force', cat)) + 5 + coup.netSL!);
   });
 
-  it.each([['familier-de-sorts', ['dague', 'grimoire']], ['familier-de-pouvoir', ['dague']]])('%s : ce que donne sa fiche naît dans son sac, sa dague à sa Force tirée (l.497-499)', (id, attendus) => {
+  it.each([['familier-de-sorts', ['dague', 'grimoire']], ['familier-de-pouvoir', ['dague']]])('%s : ce que donne sa fiche naît dans son sac, sa dague à sa Force tirée (VDM 83 l.138-140)', (id, attendus) => {
     for (const face of [() => 1, (sides: number) => sides]) {
       const p = neAuxFaces(face, (des) => nee(id, undefined, des));
       const c = projete(p);
@@ -161,7 +161,7 @@ describe('portées en combat, à la place de celles de la fiche (l.497-499)', ()
     }
   });
 
-  it('une arme quitte son sac, une autre y entre : il ne tient que la seconde, magique comprise (l.505)', () => {
+  it('une arme quitte son sac, une autre y entre : il ne tient que la seconde, magique comprise (VDM 83 l.146)', () => {
     const p = nee(COMBAT, ['dague']);
     for (const q of [p, ecrireLeCorpsDeLaBete(p, projete(p), cat)]) {
       const c = projete({ ...q, items: [...q.items.filter((i) => i.trappingId !== 'dague'), objet('silence')] });
@@ -175,7 +175,7 @@ describe('portées en combat, à la place de celles de la fiche (l.497-499)', ()
     expect(c.traits!.filter((t) => t.id === 'arme' || t.id === 'armure')).toEqual([]);
   });
 
-  it('fondue en une armure d’une pièce, son armure reste de départ ; mêlée d’une pièce acquise, non (LDB 63 l.95-103)', () => {
+  it('fondue en une armure d’une pièce, son armure reste de départ ; mêlée d’une pièce acquise, non (LDB 63 l.93-101)', () => {
     const regle = composerLeJeu({ regles: { 'armure-regles-rapides': true } });
     const pieces = nee(COMBAT, []).items;
     const fonte = (items: ItemInstance[]) => armuresSousLesRegles(items, regle).map((i) => [i.trappingId, i.possessionDeDepart]);
@@ -276,7 +276,7 @@ describe('ses objets n’ont qu’une maison, son sac', () => {
     expect(familier(banc).items).toEqual(copie(banc).items);
   });
 
-  it('le set qu’il a en main le reste, d’un combat à l’autre et sauvegarde relue, comme un héros (LDB 14 l.138)', () => {
+  it('le set qu’il a en main le reste, d’un combat à l’autre et sauvegarde relue, comme un héros (LDB 14 l.136)', () => {
     const banc = enCombat(['fleau', 'dague']);
     const enMain = (c: Combatant) => c.weapons.map((w) => w.trappingId);
     expect(enMain(copie(banc))).toEqual(['fleau', 'dague']);

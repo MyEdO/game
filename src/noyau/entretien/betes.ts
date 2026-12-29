@@ -25,7 +25,7 @@ import { jourSansSoins } from '../../engine/provisions';
 import { joursParSemaine } from '../../engine/clock';
 
 /** Achète pour une semaine la pitance des bêtes `betes` dont la dernière ne couvre plus le jour `jour` (`noterPourLaBete`) ;
- *  rend celles qui restent sans pitance. AA 09 l.167 */
+ *  rend celles qui restent sans pitance. AA 70 l.31 */
 const acheterLesPitances = (ent: Entretien, jour: number, betes: readonly PlaceDeLaBete[]): { payees: ReadonlySet<string>; sansPitance: ReadonlySet<string> } => {
   const payees = new Set<string>();
   const sansPitance = new Set<string>();
@@ -51,11 +51,11 @@ const estEnVille = (ent: Entretien, lieu: Logement | null, compagnie: IdDeCompag
   const ici = lieu ? lieu.noeud.lieu : compagnie && compagnieParId(ent.etat, compagnie)?.position?.lieu;
   return !!ici && memeVille({ villeDuLieu: (id) => villeDuLieu(ent.etat.worldMap, id) }, ici, la);
 };
-/** Les écuries de sa compagnie dans la ville où se tient la bête de `place`. AA 09 l.15 */
+/** Les écuries de sa compagnie dans la ville où se tient la bête de `place`. AA 66 l.9 */
 const ecuriesDeLaBete = (ent: Entretien, { lieu, compagnie }: PlaceDeLaBete) =>
   ent.ecuriesDEntreprise.filter((e) => e.compagnies.has(compagnie) && estEnVille(ent, lieu, compagnie, e.ref.lieu));
 /** Celles de `betes` que soignent à la minute `minute` ceux du poste de leurs écuries (`ecuriesDeLaBete`), un investisseur
- *  dans la ville ou non. AA 09 l.15, l.470 */
+ *  dans la ville ou non. AA 66 l.9, AA 74 l.206 */
 const soigneesAuPoste = (ent: Entretien, betes: readonly PlaceDeLaBete[], minute: number): PlaceDeLaBete[] => {
   const heros = [...ent.party.map((h) => ({ h, lieu: null })), ...ent.servicesDeLaReserve.map(({ membre }) => ({ h: membre.heros, lieu: lieuALaBorne(membre, minute) }))]
     .filter(({ h }) => !absent(ent, inBattleId(ent.bataille, h.id) ?? h));
@@ -65,11 +65,11 @@ const soigneesAuPoste = (ent: Entretien, betes: readonly PlaceDeLaBete[], minute
       .slice(0, e.palefreniers(presence) * regle('animaux-par-soigneur-a-l-ecurie', ent.cat))];
   }, []);
 };
-/** La bête de `place` est-elle de celles qui se nourrissent ? LSS 41 l.45 ; VDM 13 l.554 */
+/** La bête de `place` est-elle de celles qui se nourrissent ? LSS 41 l.45 ; VDM 83 l.195 */
 const seNourrit = (ent: Entretien, { heros, possession: p }: PlaceDeLaBete): boolean =>
   p.nature === 'bete' && p.convalescente === undefined && !traitCapability(heros.traits, 'sansSubsistance', ent.cat);
-/** Ce que reçoit chacune des `betes` du jour : pitance, écurie, soin d'un membre. LDB 09 l.254, l.265, l.521, l.523 ; AA 09 l.13,
- *  l.15, l.167 ; LDB 66 l.14 ; LSS 41 l.45 ; VDM 13 l.554 */
+/** Ce que reçoit chacune des `betes` du jour : pitance, écurie, soin d'un membre. LDB 09 l.254, l.265, l.519, l.521 ; AA 66 l.7,
+ *  AA 66 l.9, AA 70 l.31 ; LDB 66 l.14 ; LSS 41 l.45 ; VDM 83 l.195 */
 const soinsDuJour = (ent: Entretien, { d, minuit }: Jour, betes: readonly PlaceDeLaBete[]) => {
   // Une bête sans lieu à ce minuit n'y mange ni n'y est soignée, comme son maître : ses maladies le vivent.
   const aUnePlace = ({ lieu, compagnie }: PlaceDeLaBete) => lieu !== null || compagnie === ent.etat.compagnieDuGroupe || ent.compagniesAuMonde.has(compagnie);

@@ -56,7 +56,7 @@ describe('campGain — mode Livre de base (défaut) : per-combattant, INCHANGÉ'
   });
 });
 
-describe('campGain — mode « Avantage de groupe » : réserve du camp (AA 11 l.11-13)', () => {
+describe('campGain — mode « Avantage de groupe » : réserve du camp (AA 84 l.11-13)', () => {
   it('un gain d’un héros va dans la réserve des alliés et se projette sur tout le camp', () => {
     reglerLaPartie('combat-aa-avantage-groupe', true);
     const a = mk('h1', 'heros');
@@ -166,7 +166,7 @@ describe('reconcileAdvantageToPool — bidirectionnel (octroi/dépense par op)',
   });
 });
 
-describe('Renversement (variante AA 13 l.92-98) — vole 1 dans la réserve adverse', () => {
+describe('Renversement (variante AA 86 l.91-97) — vole 1 dans la réserve adverse', () => {
   const renverseur = (): Combatant => mk('h1', 'heros', { talents: [{ talentId: 'renversement', times: 1 }] } as Partial<Combatant>);
   const melee = { type: 'melee', label: 'Épée' } as Weapon;
   const gagne = { advantageTo: 'attaquant' as const, hit: true };
@@ -199,7 +199,7 @@ describe('Renversement (variante AA 13 l.92-98) — vole 1 dans la réserve adve
   });
 });
 
-it('arme sans Avantage : sa touche n’en génère pas, le tireur n’en a donc pas gagné ce Round (EW 19 l.66 ; LDB 14 l.219)', () => {
+it('arme sans Avantage : sa touche n’en génère pas, le tireur n’en a donc pas gagné ce Round (EW 19 l.66 ; LDB 14 l.217)', () => {
   const catalogue = catalogueDuDuel({ coeur: '4e', regles: {} }, { qualities: [qualiteDeFixture('sans-avantage-fx', { sansAvantage: true })] });
   const [tireur, cible] = [mk('h1', 'heros', { advantage: elanFixe(2) }), mk('e1', 'ennemi')];
   const arme = (qualities: object[]) => ({ type: 'distance', label: 'Lance', qualities }) as unknown as Weapon;
@@ -251,7 +251,7 @@ describe('Renversement d’un distrait (#4785, arbitrage 2026-11-23) — Distrai
   });
 });
 
-describe('roundEndAdvantageTransfer — domination de fin de Round (AA 11 l.44)', () => {
+describe('roundEndAdvantageTransfer — domination de fin de Round (AA 84 l.43)', () => {
   it('le camp majoritaire prend 1 Avantage à l’autre + reprojette', () => {
     reglerLaPartie('combat-aa-avantage-groupe', true);
     const combatants = [mk('h1', 'heros'), mk('h2', 'heros'), mk('e1', 'ennemi')];
@@ -264,7 +264,7 @@ describe('roundEndAdvantageTransfer — domination de fin de Round (AA 11 l.44)'
   });
 });
 
-describe('creditOpposingAdvantage — fournisseur ctx.onOpposingAdvantage (Redoutable AA, MDG 16 l.13)', () => {
+describe('creditOpposingAdvantage — fournisseur ctx.onOpposingAdvantage (Redoutable AA, MDG 82 l.13)', () => {
   it('mode groupe : crédite la réserve ADVERSE de `n` et re-projette', () => {
     reglerLaPartie('combat-aa-avantage-groupe', true);
     const a = mk('h1', 'heros');
@@ -305,14 +305,14 @@ describe('Redoutable — clause AA bout-en-bout (op topUpAdvantage{feedOpposingP
     expect(a.advantage).toBe(3); // projection
   });
 
-  it('réserve adverse vide : le camp dominant gagne 1 Avantage, rien n’est pris ; à égalité, rien ne se dit (AA 11 l.44)', () => {
+  it('réserve adverse vide : le camp dominant gagne 1 Avantage, rien n’est pris ; à égalité, rien ne se dit (AA 84 l.43)', () => {
     reglerLaPartie('combat-aa-avantage-groupe', true);
     const adverses = makeGet([mk('h1', 'heros'), mk('e1', 'ennemi'), mk('e2', 'ennemi')], { allies: 0, adversaires: 0 }).battle;
     expect(roundEndAdvantageTransfer(adverses)).toEqual([{ sorte: 'compte', compte: { flux: 'combat', quoi: 'domination', camp: 'adversaires', pris: false, reserves: { allies: 0, adversaires: 1 } } }]);
     expect(roundEndAdvantageTransfer(makeGet([mk('h1', 'heros'), mk('e1', 'ennemi')], { allies: 2, adversaires: 2 }).battle)).toEqual([]);
   });
 
-  it('garde-fou Empêtré/Inconscient/Surpris (MDG 16 l.11) : op gatée par la donnée → RIEN ne part au camp adverse, MÊME avec Avantage déjà plein (le cas que le proxy `c.advantage >= indice` ratait)', () => {
+  it('garde-fou Empêtré/Inconscient/Surpris (MDG 82 l.11) : op gatée par la donnée → RIEN ne part au camp adverse, MÊME avec Avantage déjà plein (le cas que le proxy `c.advantage >= indice` ratait)', () => {
     reglerLaPartie('combat-aa-avantage-groupe', true);
     const a = mk('h1', 'heros');
     // Avantage déjà À l'Indice (le proxy `c.advantage >= indice` aurait crédité la réserve adverse ici).
@@ -342,7 +342,7 @@ describe('Redoutable — clause AA bout-en-bout (op topUpAdvantage{feedOpposingP
   });
 });
 
-// La clause d'Avantage de groupe est conditionnée au MODULE DE RÈGLES (MDG 16 l.13 : « Si vous utilisez
+// La clause d'Avantage de groupe est conditionnée au MODULE DE RÈGLES (MDG 82 l.13 : « Si vous utilisez
 // les règles d'Avantage de groupe du supplément Aux Armes ! »), jamais au livre d'origine du PORTEUR :
 // l'entrée `redoutable` est UNIQUE et ses porteurs la subissent à l'identique quelle que soit leur
 // provenance, sous le seul gate `groupAdvantage()`.
@@ -392,7 +392,7 @@ describe('Redoutable — la clause AA suit le MODULE de règles, pas le livre du
 });
 
 describe('startAdvantagePools — positionnement initial auto-dérivé', () => {
-  it('Surnombre calculé sur les combattants actifs (AA 11 l.60-62)', () => {
+  it('Surnombre calculé sur les combattants actifs (AA 84 l.58-60)', () => {
     const all = [mk('h1', 'heros'), mk('h2', 'heros'), mk('h3', 'heros'), mk('e1', 'ennemi')];
     expect(startAdvantagePools(all, false)).toEqual({ allies: 3, adversaires: 0 }); // ×3 → +3 aux alliés
   });
@@ -403,33 +403,33 @@ describe('startAdvantagePools — positionnement initial auto-dérivé', () => {
   });
 });
 
-describe('startAdvantagePools — marqueurs de rencontre (Menace/Manœuvrabilité/Terrain, AA 11 l.53-65)', () => {
-  it('Manœuvrabilité (+2, l.4158) crédite le camp marqué', () => {
+describe('startAdvantagePools — marqueurs de rencontre (Menace/Manœuvrabilité/Terrain, AA 84 l.51-63)', () => {
+  it('Manœuvrabilité (+2, AA 84 l.54) crédite le camp marqué', () => {
     const all = [mk('h1', 'heros'), mk('e1', 'ennemi')];
     expect(startAdvantagePools(all, false, { maneuverability: 'groupe' })).toEqual({ allies: 2, adversaires: 0 });
   });
 
-  it('Menace « très dangereuse » (+3, l.4160) crédite le camp qui EST la menace', () => {
+  it('Menace « très dangereuse » (+3, AA 84 l.56) crédite le camp qui EST la menace', () => {
     const all = [mk('h1', 'heros'), mk('e1', 'ennemi')];
     expect(startAdvantagePools(all, false, { threat: { camp: 'ennemis', tier: 'tresDangereuse' } })).toEqual({ allies: 0, adversaires: 3 });
   });
 
-  it('Menace « extrême » (+5, l.4161) côté alliés (ex. Trait de créature allié)', () => {
+  it('Menace « extrême » (+5, AA 84 l.57) côté alliés (ex. Trait de créature allié)', () => {
     const all = [mk('h1', 'heros'), mk('e1', 'ennemi')];
     expect(startAdvantagePools(all, false, { threat: { camp: 'groupe', tier: 'extreme' } })).toEqual({ allies: 5, adversaires: 0 });
   });
 
-  it('Terrain léger (+1, l.4166, heavy absent)', () => {
+  it('Terrain léger (+1, AA 84 l.62, heavy absent)', () => {
     const all = [mk('h1', 'heros'), mk('e1', 'ennemi')];
     expect(startAdvantagePools(all, false, { terrain: { camp: 'ennemis' } })).toEqual({ allies: 0, adversaires: 1 });
   });
 
-  it('Terrain lourd (+2, l.4167)', () => {
+  it('Terrain lourd (+2, AA 84 l.63)', () => {
     const all = [mk('h1', 'heros'), mk('e1', 'ennemi')];
     expect(startAdvantagePools(all, false, { terrain: { camp: 'groupe', heavy: true } })).toEqual({ allies: 2, adversaires: 0 });
   });
 
-  it('se cumule avec le Surnombre auto-dérivé (circonstances distinctes, AA 11 l.51)', () => {
+  it('se cumule avec le Surnombre auto-dérivé (circonstances distinctes, AA 84 l.49)', () => {
     const all = [mk('h1', 'heros'), mk('h2', 'heros'), mk('h3', 'heros'), mk('e1', 'ennemi')]; // Surnombre ×3 → +3 alliés
     expect(startAdvantagePools(all, false, { threat: { camp: 'ennemis', tier: 'dangereuse' } })).toEqual({ allies: 3, adversaires: 1 });
   });

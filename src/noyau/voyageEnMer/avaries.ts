@@ -13,7 +13,7 @@ import type { BuiltCascadeStep } from '../stepBrand';
 import { t } from '../../i18n';
 import { activeSeaPrecipitation } from './journal';
 
-/** Pénalité du Test de Force de dégagement d'un ÉCHOUAGE (MDG 13 l.471), dérivée au jet de
+/** Pénalité du Test de Force de dégagement d'un ÉCHOUAGE (MDG 67 l.9), dérivée au jet de
  *  `strandingPenalty` : Encombrement du navire + de sa cargaison. */
 function seaStrandingPenalty(get: Get): ModLine[] {
   const { vessel, catalogue } = get();
@@ -24,7 +24,7 @@ function seaStrandingPenalty(get: Get): ModLine[] {
 }
 
 /** Étape MONO « Dégagement » (Test de Force, #444) d'un Échouage, aux malus `seaStrandingPenalty`. `undefined` = aucun PJ
- *  éligible à la Force. MDG 13 l.469-471 */
+ *  éligible à la Force. MDG 67 l.7-9 */
 export function etapeDeDegagement(get: Get): BuiltCascadeStep | undefined {
   const test = { characteristic: 'force' as const };
   return monoStep({
@@ -36,7 +36,7 @@ export function etapeDeDegagement(get: Get): BuiltCascadeStep | undefined {
   }, get().catalogue);
 }
 
-/** Ligne du Test du VAISSEAU (MDG 12 l.60, MDG 13 l.125, l.148) : l'Endurance de la coque, tenue par le
+/** Ligne du Test du VAISSEAU (MDG 54 l.59, MDG 62 l.15, l.38) : l'Endurance de la coque, tenue par le
  *  porteur MONDE de `monoStep`. */
 export function ligneDuVaisseau(hull: Combatant, cat: Catalogue) {
   return { test: { characteristic: 'endurance' as const }, valeur: effectiveChar(hull, 'endurance', cat) };

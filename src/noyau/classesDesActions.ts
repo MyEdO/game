@@ -78,7 +78,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   leverLaMain: 'invité',
   // ═══ invité : GROUPE — composition (chaque siège SES emplacements, tranchée par `ROUTES`), carnet d'enquête (#670,
   // `TOUJOURS` : épingle de groupe, nouveauté vue par siège), et le geste d'un héros du groupe hors combat, au siège de ce
-  // héros (1ᵉʳ argument) : son Activité de marche (EDOC 05), sa mise à la table de jeu. ═══
+  // héros (1ᵉʳ argument) : son Activité de marche (EDOC 053), sa mise à la table de jeu. ═══
   recruterLeHeros: 'invité', renvoyerLeHeros: 'invité', remplacerLeHeros: 'invité', epinglerLIndice: 'invité', epinglerLObjectif: 'invité',
   affecterAuRang: 'invité', marquerLesIndices: 'invité', affecterAuRoleDeMarche: 'invité', jouerALaTaverne: 'invité',
   engagerLeHeros: 'invité', mettreEnReserve: 'invité',

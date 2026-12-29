@@ -99,7 +99,7 @@ import type { SouffleDuSort, LigneDeSouffle } from './lancer';
 /**
  * OUVRE à la porte de dé de monde la Dispersion `d` (#1508) : le dé de direction du diagramme, puis, si sa rangée décale,
  * celui de distance ; l'applier `dispersionDe` pose ce qui tombe à la case d'arrivée (`scatter`) et la suite de l'appelant
- * attend ses dés. LDB 14 l.142-151 ; CRB 036 l.257-259
+ * attend ses dés. LDB 14 l.140-149 ; CRB 036 l.257-259
  */
 export function ouvrirLaDispersion(set: SetFn, d: DispersionDifferee, cat: Catalogue): void {
   const direction = d.direction === undefined;
@@ -143,12 +143,12 @@ export function choixDuDesarmer(attaquant: Combatant, porteur: Combatant, arme: 
 export const distancesDuDesarmement = (): number[] =>
   Array.from({ length: DISTANCE_DU_DESARMEMENT.n * (DISTANCE_DU_DESARMEMENT.sides - 1) + 1 }, (_, i) => DISTANCE_DU_DESARMEMENT.n + i);
 
-/** Les directions du diagramme de Dispersion qui décalent l'objet (`rangeeADistance`), par leur dé. LDB 14 l.144-151 */
+/** Les directions du diagramme de Dispersion qui décalent l'objet (`rangeeADistance`), par leur dé. LDB 14 l.142-149 */
 export const directionsQuiDecalent = (cat: Catalogue): number[] =>
   Array.from({ length: facesDuDe(deDeDispersion(cat)) }, (_, i) => i + 1).filter((n) => rangeeADistance(rangeeDeDispersion(n, cat)));
 
 /** La direction qui éloigne le plus de `porteur` l'arme que `attaquant` fait voler à `distancePosee` pieds, la première du
- *  diagramme à égalité. LDB 10 l.306 ; LDB 14 l.144-151 */
+ *  diagramme à égalité. LDB 10 l.306 ; LDB 14 l.142-149 */
 export function directionQuiEloigne(get: Get, attaquant: Combatant, porteur: Combatant, distancePosee: number): number {
   const s = get();
   const vers = garanti(porteur.pos, porteur.id, 'case du désarmé');
@@ -158,7 +158,7 @@ export function directionQuiEloigne(get: Get, attaquant: Combatant, porteur: Com
 
 /** L'élan au verdict `jet` du Test opposé de Corps à corps que `meneur` mène contre `adversaire` : le vainqueur gagne +1
  *  Avantage, le vaincu perd le sien ; l'égalité parfaite ne change rien. Rend les faits des pertes. LDB 12 l.160 ;
- *  LDB 14 l.208, l.219 ; CRB 037 l.11, l.17 ; AA 11 l.42-44 */
+ *  LDB 14 l.206, l.217 ; CRB 037 l.11, l.17 ; AA 84 l.41-43 */
 export function departagerLElan(get: Get, meneur: Combatant, adversaire: Combatant, jet: CascadeRoll): CombatEvent[] {
   if (jet.statuQuo) return [];
   const cat = get().catalogue;
@@ -193,7 +193,7 @@ function ordonnerAuxInvoques(get: Get, set: SetFn, op: Extract<GameOp, { op: 'do
 }
 
 /** Les crochets d'`applyOps` qui JOUENT les ops `summon` et `donnerUnOrdre` et PROGRAMMENT l'op `scheduleRespawn` (`OpsCtx.onInvocation`,
- *  `onOrdre`, `onReconstitution`) : l'invocateur est le porteur de l'effet, ou le lanceur du sort (`surLaCible` : autour de la zone qui joue l'op, ou de la cible, EDOC 13 l.321, l.443), dont le contexte porte la durée, les
+ *  `onOrdre`, `onReconstitution`) : l'invocateur est le porteur de l'effet, ou le lanceur du sort (`surLaCible` : autour de la zone qui joue l'op, ou de la cible, EDOC 103 l.60, EDOC 104 l.52), dont le contexte porte la durée, les
  *  DR et l'identité. #5698 */
 export function crochetsDInvocation(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onInvocation' | 'onReconstitution' | 'onOrdre'>> {
   return {
@@ -208,7 +208,7 @@ export function crochetsDInvocation(get: Get, set: SetFn): Required<Pick<OpsCtx,
   };
 }
 
-/** Le cap de `corps` vers le personnage debout le plus proche ; `null` seul. VDM 11 l.274 */
+/** Le cap de `corps` vers le personnage debout le plus proche ; `null` seul. VDM 69 l.37 */
 export function sensDuPlusProche(battle: BattleState, scene: Scene, corps: Combatant, cat: Catalogue): { gx: number; gy: number } | null {
   const echelle = echelleDe(scene);
   const autres = battle.combatants.filter((c) => c.pos && c.id !== corps.id && c.id !== corps.riderId && !isInanimate(c) && !isOutOfAction(c, cat));
@@ -216,7 +216,7 @@ export function sensDuPlusProche(battle: BattleState, scene: Scene, corps: Comba
   return proche ? sensDepuis(corps.pos!, proche.pos!, echelle) : null;
 }
 
-/** Le crochet d'`applyOps` qui JOUE les ops `aLAutreEnSelle` et `desarconner` (`OpsCtx.onCavalier`). VDM 11 l.263 */
+/** Le crochet d'`applyOps` qui JOUE les ops `aLAutreEnSelle` et `desarconner` (`OpsCtx.onCavalier`). VDM 69 l.25 */
 export function crochetDuCavalier(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onCavalier'>> {
   return {
     onCavalier: (op, cible, ctx) => {
@@ -235,7 +235,7 @@ export function crochetDuCavalier(get: Get, set: SetFn): Required<Pick<OpsCtx, '
 }
 
 /** La source d'une Peur ou d'une Terreur que l'effet `source` de l'auteur `auteurId` inspire à `cible` : le Sort lui-même, sinon
- *  (`deLAuteur` compris) l'auteur, qui ne s'effraie pas lui-même. LDB 21 l.56 ; VDM 08 l.374 ; VDM 09 l.302 ; VDM 10 l.555 */
+ *  (`deLAuteur` compris) l'auteur, qui ne s'effraie pas lui-même. LDB 21 l.56 ; VDM 51 l.138 ; VDM 57 l.66 ; VDM 63 l.309 */
 function sourceDeLaFrayeur(battle: BattleState, cible: Combatant, auteurId: string, source: EffectSource | undefined, deLAuteur: boolean, cat: Catalogue): SourceEnVue | undefined {
   if (source?.kind === 'sort' && !deLAuteur) return { genre: 'etiquette', id: idDEtiquetteDeSort(auteurId, source.id), label: refLabel('spells', { id: source.id }, undefined, cat), groups: [] };
   const auteur = auteurId === cible.id ? undefined : inBattleId(battle, auteurId);
@@ -245,7 +245,7 @@ function sourceDeLaFrayeur(battle: BattleState, cible: Combatant, auteurId: stri
 /** Le crochet d'`applyOps` qui fait éprouver à `cible` la Peur ou la Terreur qu'un effet lui inspire (`OpsCtx.onFrayeur`),
  *  sur-le-champ : la Peur se pose et rend ses lignes, la Terreur ouvre son Test à la bande des passes de Round, et la suite l'attend. Rien pour qui est
  *  hors d'action, immunisé, allié connu, ou a déjà affronté la source, dont la Peur portée ne fait que monter. Celle d'un Sort finit
- *  avec lui. Relancé, il garde la plus tardive de ses fins. LDB 21 l.25, l.41, l.54-56 ; LDB 10 l.1051 ; CRB 041 l.23, l.43 ; VDM 08 l.372-374 ; VDM 09 l.298-302 */
+ *  avec lui. Relancé, il garde la plus tardive de ses fins. LDB 21 l.25, l.41, l.54-56 ; LDB 10 l.1051 ; CRB 041 l.23, l.43 ; VDM 51 l.136-138 ; VDM 57 l.62-66 */
 export function crochetDeLaFrayeur(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onFrayeur'>> {
   return {
     onFrayeur: (cible, frayeur, auteurId, ctx) => {
@@ -302,7 +302,7 @@ export const quiRetientLeDecor = (battle: BattleState, scene: Scene, corps: Comb
   battle.combatants.filter((c) => campOf(c) !== campOf(caster) && !isInanimate(c) && !isOutOfAction(c, cat) && auContact(scene, corps, c, cat))
     .sort((a, b) => effectiveChar(b, par, cat) - effectiveChar(a, par, cat))[0];
 
-/** Le sens du courant où se tient `corps`, d'une zone qui en a un (`BattleZone.courant`). ADE II 08 l.319 */
+/** Le sens du courant où se tient `corps`, d'une zone qui en a un (`BattleZone.courant`). ADE II 29 l.210 */
 export const sensDuCourant = (battle: BattleState, scene: Scene, corps: Combatant, cat: Catalogue): (typeof DIR8_DELTA)[Dir8] | undefined => {
   const courant = battle.zones?.find((z) => z.courant && zoneCovers(z, corps, scene, cat))?.courant;
   return courant && DIR8_DELTA[courant];
@@ -310,7 +310,7 @@ export const sensDuCourant = (battle: BattleState, scene: Scene, corps: Combatan
 
 /** TÉLÉPORTATION (op `teleport`) de sa cible, lanceur compris : elle entre dans la file `battle.teleportes`, dont la tête
  *  choisit sa case d'arrivée au mode `teleportation`, parmi les cases que sa distance atteint (`teleportationEnTete`).
- *  Rend si elle se téléporte : hors grille, sans file ; hors de combat, non. LDB 47 l.517-519 ; VDM 08 l.247 ; HEPG 30 */
+ *  Rend si elle se téléporte : hors grille, sans file ; hors de combat, non. LDB 47 l.517-519 ; VDM 51 l.11 ; HEPG 30 */
 export function crochetDeTeleportation(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onTeleportation'>> {
   return {
     onTeleportation: (op, metres, cible, ctx) => {
@@ -333,7 +333,7 @@ export function crochetDeTeleportation(get: Get, set: SetFn): Required<Pick<OpsC
 }
 
 /** Hors combat, demande au siège de `lanceur` où surgit le décor ou le bâtiment `c`, à `cases` cases au plus, l'écart d'Est en Ouest puis
- *  celui du Nord au Sud (étape `arriveeDuDecor`) ; ni le groupe ni une personne de la scène ne l'accueillent. Sans siège, il reste. VDM 08 l.403 */
+ *  celui du Nord au Sud (étape `arriveeDuDecor`) ; ni le groupe ni une personne de la scène ne l'accueillent. Sans siège, il reste. VDM 51 l.167 */
 function demanderLArriveeDuDecor(get: Get, set: SetFn, lanceur: Combatant, c: Combatant, cases: number, source: string): void {
   const { catalogue: cat, partyPos } = get(), scene = garanti(get().scene, c.id, 'scène du décor téléporté'), ici = garanti(c.pos, c.id, 'case du décor téléporté');
   if (!surfaceOf(get, lanceur.id)) return;
@@ -394,13 +394,13 @@ function casesDeLEmpreinte(scene: Scene, id: string, cat: Catalogue): Set<string
   return new Set(ent ? casesDuDecor(scene, ent, cat).map((p) => tileKey(p.x, p.y, p.z)) : []);
 }
 
-/** Les occupants de l'empreinte du décor `id`, qu'il emmène. VDM 08 l.403 */
+/** Les occupants de l'empreinte du décor `id`, qu'il emmène. VDM 51 l.167 */
 function occupantsDuDecor(scene: Scene, b: Pick<BattleState, 'combatants'>, id: string, cat: Catalogue): Combatant[] {
   const cases = casesDeLEmpreinte(scene, id, cat);
   return b.combatants.filter((o) => o.pos && !porteParLaScene(o, cat) && cases.has(tileKey(Math.round(o.pos.x), Math.round(o.pos.y), o.pos.z)));
 }
 
-/** Les cases à `cases` cases au plus où tient l'empreinte du décor `c`, sur nul autre que ceux qu'il emmène. VDM 08 l.403 */
+/** Les cases à `cases` cases au plus où tient l'empreinte du décor `c`, sur nul autre que ceux qu'il emmène. VDM 51 l.167 */
 function arriveesDuDecor(scene: Scene, b: Pick<BattleState, 'combatants'>, c: Combatant, cases: number, env: MoveEnv, cat: Catalogue): Map<string, number> {
   const depart = garanti(c.pos, c.id, 'case du décor téléporté'), ent = garanti(decorDeLaScene(scene, c.id), c.id, 'décor téléporté');
   const emmenes = occupantsDuDecor(scene, b, c.id, cat);
@@ -412,7 +412,7 @@ function arriveesDuDecor(scene: Scene, b: Pick<BattleState, 'combatants'>, c: Co
   return new Map([...flyReachable(sansLeDecor(scene, c.id), depart, cases, { ...env, blocked: new Set(), noStop: undefined }, cat)].filter(([k]) => libre(k)));
 }
 
-/** Le bâtiment que borde la structure `c`, et ceux qui s'y trouvent. VDM 08 l.403 */
+/** Le bâtiment que borde la structure `c`, et ceux qui s'y trouvent. VDM 51 l.167 */
 function batimentDe(scene: Scene, b: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue): { corps: string; occupants: Combatant[] } | undefined {
   const corps = c.structureEdge && batimentDeLArete(scene, c.structureEdge);
   if (!corps) return undefined;
@@ -420,7 +420,7 @@ function batimentDe(scene: Scene, b: Pick<BattleState, 'combatants'>, c: Combata
   return { corps, occupants: b.combatants.filter((o) => o.pos && !porteParLaScene(o, cat) && cases.has(`${Math.round(o.pos.x)},${Math.round(o.pos.y)}`)) };
 }
 
-/** Les cases à `cases` cases au plus où la structure `c` peut mener son bâtiment, sur nul autre que ses occupants. VDM 08 l.403 */
+/** Les cases à `cases` cases au plus où la structure `c` peut mener son bâtiment, sur nul autre que ses occupants. VDM 51 l.167 */
 function arriveesDuBatiment(scene: Scene, b: Pick<BattleState, 'combatants'>, c: Combatant, cases: number, cat: Catalogue): Map<string, number> {
   const depart = garanti(c.pos, c.id, 'case de la structure'), bati = batimentDe(scene, b, c, cat), possibles = new Map<string, number>([[tileKey(depart.x, depart.y, depart.z), 0]]);
   if (!bati) return possibles;
@@ -435,7 +435,7 @@ function arriveesDuBatiment(scene: Scene, b: Pick<BattleState, 'combatants'>, c:
   return possibles;
 }
 
-/** Le bâtiment de la structure `c` surgit, elle en `pt`, avec ses murs, ses portes et ceux qui s'y trouvent. VDM 08 l.403 */
+/** Le bâtiment de la structure `c` surgit, elle en `pt`, avec ses murs, ses portes et ceux qui s'y trouvent. VDM 51 l.167 */
 export function teleporterLeBatiment(get: Get, set: SetFn, c: Combatant, pt: Pt): void {
   const { battle, scene, catalogue: cat, partyPos } = get();
   const bati = scene && batimentDe(scene, battle ?? SANS_COMBATTANT, c, cat);
@@ -454,7 +454,7 @@ export function teleporterLeBatiment(get: Get, set: SetFn, c: Combatant, pt: Pt)
   deplacerLesOccupants(battle, apres, bati.occupants, { dx, dy, dz: 0 }, cat);
 }
 
-/** `occupants` suivent de `d` ce qui les emmène dans `scene`. VDM 08 l.403 */
+/** `occupants` suivent de `d` ce qui les emmène dans `scene`. VDM 51 l.167 */
 function deplacerLesOccupants(battle: BattleState, scene: Scene, occupants: readonly Combatant[], d: { dx: number; dy: number; dz: number }, cat: Catalogue): void {
   for (const o of occupants.filter((e) => !e.mountId)) {
     const depart = garanti(o.pos, o.id, 'case de l’occupant');
@@ -464,7 +464,7 @@ function deplacerLesOccupants(battle: BattleState, scene: Scene, occupants: read
   }
 }
 
-/** Le décor `c` surgit en `pt` avec ce qu'il porte et ceux qui s'y trouvent. VDM 08 l.403 */
+/** Le décor `c` surgit en `pt` avec ce qu'il porte et ceux qui s'y trouvent. VDM 51 l.167 */
 export function teleporterLeDecor(get: Get, set: SetFn, c: Combatant, pt: Pt): void {
   const { battle, scene, catalogue: cat, partyPos } = get();
   if (!scene || !c.pos) return;
@@ -510,7 +510,7 @@ function eprouverAuxBouts(get: Get, set: SetFn, t: Teleportation, centre: Pt): v
 type OpEtats = NonNullable<OpDeTeleportation['surLesEngages']>['etats'];
 
 /** La tête de la file `teleportes` quitte sa case pour `pt`, l'une de ses cases en surbrillance : elle y arrive, ou elle
- *  disparaît jusqu'au Round suivant. La file passe à la suivante. LDB 47 l.517-519 ; LDB 48 l.679, l.725 ; CRB 071 l.319, l.563 */
+ *  disparaît jusqu'au Round suivant. La file passe à la suivante. LDB 47 l.517-519 ; LDB 48 l.679, l.723 ; CRB 071 l.319, l.563 */
 export function poserLeTeleporte(get: Get, set: SetFn, pt: Pt): void {
   const { battle, scene, catalogue: cat } = get();
   const [tete, ...reste] = battle?.teleportes ?? [];
@@ -556,7 +556,7 @@ function laisserDevier(get: Get, set: SetFn, t: Teleportation, test: FlowTest): 
 }
 
 /** Le téléporté arrive en `pt` : qui l'occupe est rejeté quand l'op le dit, sinon il arrive à la case libre la plus proche. Les
- *  hostiles à son contact prennent les États de l'arrivée. LDB 48 l.679, l.725 ; CRB 071 l.319 */
+ *  hostiles à son contact prennent les États de l'arrivée. LDB 48 l.679, l.723 ; CRB 071 l.319 */
 function faireArriver(get: Get, set: SetFn, t: Teleportation, pt: Pt): void {
   const { battle, scene, catalogue: cat } = get();
   const c = battle && inBattleId(battle, t.id);
@@ -611,7 +611,7 @@ export function rejeterLOccupant(get: Get, set: SetFn, id: string, t: Teleportat
   bus.emit(EVT.SCENE_DIRTY);
 }
 
-/** Les téléportations dues au franchissement : la zone épuisée (`decayZones`) rend qui l'attendait. LDB 48 l.725 ; CRB 071 l.319 */
+/** Les téléportations dues au franchissement : la zone épuisée (`decayZones`) rend qui l'attendait. LDB 48 l.723 ; CRB 071 l.319 */
 export function arriveesDues(get: Get, set: SetFn): void {
   for (const zone of (get().battle?.zones ?? []).filter((z) => z.arrivee && zoneEpuisee(z, get().gameTime))) {
     journaliser(get, set, changerLesZones(get, set, (get().battle?.zones ?? []).filter((z) => z !== zone)), 'sort');
@@ -621,14 +621,14 @@ export function arriveesDues(get: Get, set: SetFn): void {
   }
 }
 
-/** `id` a disparu, seul ou emmené (`corpsEntraines`), son arrivée en attente dans une zone. LDB 48 l.725 ; CRB 071 l.319 */
+/** `id` a disparu, seul ou emmené (`corpsEntraines`), son arrivée en attente dans une zone. LDB 48 l.723 ; CRB 071 l.319 */
 export const estDisparu = (battle: BattleState | null, id: string): boolean => !!battle?.zones?.some(({ arrivee }) => {
   const c = arrivee && inBattleId(battle, arrivee.id);
   return !!c && corpsEntraines(battle, c).some((k) => k.id === id);
 });
 
 /** Ce que vaut pour `c` d'arriver en `p` par l'op `op` : les États qu'elle pose à ses hostiles, moins ceux qu'elle pose à
- *  son camp et les coups de qui reste à son contact, et, porté là par autrui (`depuisLeLanceur`), son meilleur coup. LDB 48 l.679, l.725 ; CRB 071 l.319 */
+ *  son camp et les coups de qui reste à son contact, et, porté là par autrui (`depuisLeLanceur`), son meilleur coup. LDB 48 l.679, l.723 ; CRB 071 l.319 */
 function valeurDeLArrivee(scene: Scene, battle: BattleState, c: Combatant, op: OpDeTeleportation, p: Pt, cat: Catalogue): number {
   const { surLOccupant, surLesEngages } = op;
   const menace = (etats: OpEtats, sur: readonly Combatant[]): number =>
@@ -674,7 +674,7 @@ function arriveeDuMoteur(get: Get, lanceur: Combatant): Pt {
  *  (`BattleState.reconstitutions`), délai, nombre et Blessures tirés à la porte (`DES_DUNE_OP`). `SELF_REF` se
  *  résout au porteur de fiche du défunt (`Combatant.porteurDeFiche`, #1882). Un INSTANTANÉ minimal du défunt (id/name/kind/pos)
  *  sert de lanceur à `applySummon` au déclenchement. Le `cancelFlag` (précautions) reste désamorçable par un Effet de
- *  scène. Sans position (hors grille) : pas de point de reconstitution, rien n'est programmé. Middenheim 04 p.115 ; SWC 06 l.85 */
+ *  scène. Sans position (hors grille) : pas de point de reconstitution, rien n'est programmé. Middenheim 38 p.115 ; SWC 06 l.85 */
 function programmerLaReconstitution(
   get: Get, set: SetFn, actor: Combatant, op: Extract<GameOp, { op: 'scheduleRespawn' }>, { echeance, nombre, blessures }: ReconstitutionTiree, source: EffectSource | undefined,
 ): EntreeDuJournal[] {
@@ -737,10 +737,10 @@ export function souffleDuSort(caster: Combatant, spell: SortJoue, souffle: Souff
 export function menerLeCouple(get: Get, set: SetFn, c: Combatant, chemin: Pt[], traversees: Pt[], allure?: 'course'): boolean {
   const battle = garanti(get().battle, c.id, 'combat du déplacement');
   const from = { ...garanti(c.pos, c.id, 'case du mobile') };
-  if (isActionLocked(c, get().catalogue)) lacherLeBouclierDuBinome(get, set, c); // fuite forcée : ZI 13 l.193
+  if (isActionLocked(c, get().catalogue)) lacherLeBouclierDuBinome(get, set, c); // fuite forcée : ZI 44 l.57
   const corps = corpsEntraines(battle, c);
   placerLeCouple(battle, get().scene, c, chemin[chemin.length - 1], get().catalogue);
-  displaceSmaller(get, set, mountOf(battle, c) ?? c); // un grand « dégage » les plus petits sous son empreinte (85 l.373-374)
+  displaceSmaller(get, set, mountOf(battle, c) ?? c); // un grand « dégage » les plus petits sous son empreinte (LDB 85 l.374)
   apresLaMarche(get, c, chemin);
   for (const k of corps) get().orienterSelonLeChemin(k.id, chemin);
   for (const k of corps) bus.emit(EVT.ANIM_MOVE, { id: k.id, path: chemin, ...(allure ? { allure } : {}) });

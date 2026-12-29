@@ -4,7 +4,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 type OpDe<K extends GameOp['op']> = Extract<GameOp, { op: K }>;
 /** Une op que la conséquence certaine d'un cycle applique sans jet (`applyOnFailInline`, engine/disease) : montants et
- *  valeurs littéraux, l'octroi d'un symptôme à sa maladie. MSRC 16 l.95, l.136 ; LDB 20 l.159 */
+ *  valeurs littéraux, l'octroi d'un symptôme à sa maladie. MSRC 55 l.38, l.78 ; LDB 20 l.159 */
 export type OpDuCycleCertain =
   | (OpDe<'aggravateSymptom'> & { sinon?: OpDuCycleCertain[] })
   | (OpDe<'grantSymptom'> & { disease: NonNullable<OpDe<'grantSymptom'>['disease']> })

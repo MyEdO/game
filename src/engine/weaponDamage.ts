@@ -1,4 +1,4 @@
-/** LDB 62 l.135, l.262 */
+/** LDB 62 l.133, l.260 */
 import type { Combatant, Weapon, WeaponEnchant, ArmourBypass, WeaponRangeSpec, AmmoRangeMod } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -21,7 +21,7 @@ function effectiveDamageTaken(w: Pick<Weapon, 'damageTaken' | 'qualities'>, cat:
   return Math.max(0, (w.damageTaken ?? 0) - (qualiteACapacite(w, 'encaisse', cat)?.indice ?? 0));
 }
 
-/** LDB 62 l.135 ; LDB 85 l.35 ; LDB 21 l.33 ; Lustria 38 l.31 */
+/** LDB 62 l.133 ; LDB 85 l.35 ; LDB 21 l.33 ; Lustria 38 l.31 */
 export function effectiveWeaponDamage(
   w: Weapon,
   force: { bf: number; passif: number },
@@ -67,14 +67,14 @@ export function effectiveWeaponRange(weapon: { range?: WeaponRangeSpec | null },
  * Replie les ALTÉRATIONS d'une arme (op `augmentWeapon` / arme invoquée) dans son profil de combat :
  * Atouts ajoutés (Magique → `estMagique` → touche l'Éthéré ; Percutante…), bonus de Dégâts (ajouté
  * au `flat` de la `WeaponDamageSpec`), ignorance de PA, effets « à la touche » (→ `w.onHitEffects`, lus par
- * `effectsOf`), et — sens DÉGRADANT (VDM 05, *Défaut*) — qualités retirées (`removeQualities`/`removeType`),
+ * `effectsOf`), et — sens DÉGRADANT (VDM 33, *Défaut*) — qualités retirées (`removeQualities`/`removeType`),
  * passifs d'arme conférés (`passive`) et neutralisation des enchantements pré-existants (`suppressEnchants`).
  * Appelé par `recomputeLoadout` → l'arme dérivée `c.weapons` est DÉJÀ altérée, donc visible partout
  * (récap, popover, preview) ET appliquée à la résolution. Sans altération : arme inchangée.
  */
 export function applyEnchants(w: Weapon, enchants: Omit<WeaponEnchant, 'id'>[]): Weapon {
   if (!enchants.length) return w;
-  // VDM 05
+  // VDM 28-33
   const live = enchants.some((e) => e.suppressEnchants) ? enchants.filter((e) => e.suppressEnchants) : enchants;
   const out: Weapon = { ...w, qualities: [...(w.qualities ?? [])] };
   let dmgPlus = 0;
@@ -107,7 +107,7 @@ export function applyEnchants(w: Weapon, enchants: Omit<WeaponEnchant, 'id'>[]):
   return out;
 }
 
-/** LDB 62 l.135 */
+/** LDB 62 l.133 */
 export function isImprovised(
   w: Pick<Weapon, 'damage' | 'damageTaken' | 'qualities'>,
   cat: Catalogue = catalogueDuProcessus(),
@@ -118,7 +118,7 @@ export function isImprovised(
   return dt > 0 && flat >= 0 && flat - dt <= 0;
 }
 
-/** LDB 62 l.31, l.58, l.135 ; ADE II 08 l.249 */
+/** LDB 62 l.31, l.58, l.133 ; ADE II 29 l.140 */
 export function improvisedProfile(
   w: Weapon,
   resolveTrapping: TrappingResolver | undefined,
@@ -148,18 +148,18 @@ export interface WeaponContext {
   charged?: boolean;
   /** L'attaquant est monté (`Combatant.mountId`). */
   mounted?: boolean;
-  /** L'attaquant manie l'arme sans Augmentation dans la Spé de son Groupe (`manieSansAugmentation`). LDB 62 l.139 ;
+  /** L'attaquant manie l'arme sans Augmentation dans la Spé de son Groupe (`manieSansAugmentation`). LDB 62 l.137 ;
    *  CRB 086 l.19 */
   sansAugmentation?: boolean;
-  /** LDB 62 l.176 */
+  /** LDB 62 l.174 */
   auContact?: boolean;
-  /** ADE II 08 l.249 */
+  /** ADE II 29 l.140 */
   improvised?: boolean;
-  /** ADE II 02 l.717 ; #476 */
+  /** ADE II 12 l.75 ; #476 */
   harpoonRopeCut?: boolean;
-  /** AA 08 l.190, l.314, l.343 */
+  /** AA 53 l.11, AA 57 l.46, AA 59 l.7 */
   maniement?: ManiementRetenu;
-  /** AA 10 l.148 ; ZI 13 l.193 */
+  /** AA 78 l.15 ; ZI 44 l.57 */
   sansEquipe?: boolean;
   /** Celui que l'arme frappe, dont les Groupes ouvrent les `contre`. EER 010 l.539 ; EER 010 l.579 ; EER 093 l.33 */
   cible?: PorteurDeGroupes;
@@ -175,7 +175,7 @@ export interface WeaponContext {
   atoutsReleves?: readonly QualityRef[];
 }
 
-/** AA 10 l.148 ; ZI 13 l.193 */
+/** AA 78 l.15 ; ZI 44 l.57 */
 export function sansEquipe(presents: number): boolean {
   return presents <= 1;
 }
@@ -194,8 +194,8 @@ export function retraitsDits(
 
 /** `w` sous la conséquence `c` d'un maniement ou d'un tir sans équipe : ses qualités de même id remplacées par
  *  `qualites`, ses retraits (`removedQualities`, `removedTypes`) étendus, ses Dégâts décalés de `damageBonus` ; `w` tel
- *  quel sans conséquence. Le DR de `c` pèse sur le Test (`attackModifiers`). AA 08 l.190 ; AA 08 l.314 ; AA 08 l.343 ;
- *  AA 10 l.148 ; ZI 13 l.193 ; LDB 62 l.139 ; CRB 086 l.19 ; CRB 086 l.98 */
+ *  quel sans conséquence. Le DR de `c` pèse sur le Test (`attackModifiers`). AA 53 l.11 ; AA 57 l.46 ; AA 59 l.7 ;
+ *  AA 78 l.15 ; ZI 44 l.57 ; LDB 62 l.137 ; CRB 086 l.19 ; CRB 086 l.98 */
 export function armeSousLaConsequence(w: Weapon, c: ConsequenceDeManiement | undefined): Weapon {
   if (!c || (!c.qualities?.length && !c.removeQualities?.length && !c.removeType && !c.damageBonus)) return w;
   const remplacees = c.qualities ?? [];
@@ -215,8 +215,8 @@ export const supplementDeLaFrappe = ({ bonusDegats, qualities: qualites }: Pick<
   ...(qualites ? { qualities: qualites.map((id) => ({ id })) } : {}),
 });
 
-/** L'arme `w` s'emploie-t-elle comme improvisée dans le contexte `ctx`. LDB 62 l.58, l.135, l.176 ; AA 08 l.212 ;
- *  ADE II 08 l.249 ; CRB 086 l.23 */
+/** L'arme `w` s'emploie-t-elle comme improvisée dans le contexte `ctx`. LDB 62 l.58, l.133, l.174 ; AA 53 l.23 ;
+ *  ADE II 29 l.140 ; CRB 086 l.23 */
 function sEmploieImprovisee(w: Weapon, ctx: WeaponContext | undefined, cat: Catalogue): boolean {
   if (isImprovised(w, cat)) return true;
   if (ctx?.charged === false && w.capabilities?.improvisedWithoutCharge) return true;
@@ -225,8 +225,8 @@ function sEmploieImprovisee(w: Weapon, ctx: WeaponContext | undefined, cat: Cata
   return !!(ctx?.auContact && longerThanShort(w)) || !!ctx?.improvised;
 }
 
-/** L'arme employée `arme` dans le contexte `ctx`, et ce que son porteur en change. LDB 62 l.58/135/139/147/176/184/188 ;
- *  AA 08 l.190 ; AA 08 l.212 ; AA 08 l.314 ; AA 08 l.343 ; ADE II 02 l.717 ; AA 10 l.148 ; ZI 13 l.193 ; CRB 086 l.19 ; CRB 086 l.23 ; CRB 086 l.27 ; CRB 086 l.31 ;
+/** L'arme employée `arme` dans le contexte `ctx`, et ce que son porteur en change. LDB 62 l.58/133/137/145/174/182/186 ;
+ *  AA 53 l.11 ; AA 53 l.23 ; AA 57 l.46 ; AA 59 l.7 ; ADE II 12 l.75 ; AA 78 l.15 ; ZI 44 l.57 ; CRB 086 l.19 ; CRB 086 l.23 ; CRB 086 l.27 ; CRB 086 l.31 ;
  *  CRB 021 l.302, l.640 ; EER 010 l.539 ; EER 010 l.579 ; EER 093 l.33 ; DPG 21 l.179 */
 export function effectiveWeapon(arme: Weapon, ctx: WeaponContext | undefined, cat: Catalogue = catalogueDuProcessus()): Weapon {
   const employee = armeEmployee(arme, ctx, cat);
@@ -250,15 +250,15 @@ function armeEmployee(arme: Weapon, ctx: WeaponContext | undefined, cat: Catalog
     : servie;
   if (sEmploieImprovisee(w, ctx, cat)) return { arme: improvisedProfile(w, undefined, cat), improvisee: true };
   const enMain = (a: Weapon) => ({ arme: a, improvisee: false });
-  // ADE II 02 l.717
+  // ADE II 12 l.75
   if (ctx?.harpoonRopeCut) return enMain({ ...w, range: 60, qualities: w.qualities.filter((q) => q.id !== 'immobilisante') });
-  // AA 08 l.190 ; AA 08 l.314 ; AA 08 l.343
+  // AA 53 l.11 ; AA 57 l.46 ; AA 59 l.7
   const manie = armeSousLaConsequence(w, ctx?.maniement);
   if (!ctx?.sansAugmentation) return enMain(manie);
-  return enMain(armeSousLaConsequence(manie, sansAugmentationDuGroupe(manie, cat))); // LDB 62 l.139 ; LDB 62 l.147 ; CRB 086 l.19 ; CRB 086 l.31
+  return enMain(armeSousLaConsequence(manie, sansAugmentationDuGroupe(manie, cat))); // LDB 62 l.137 ; LDB 62 l.145 ; CRB 086 l.19 ; CRB 086 l.31
 }
 
-/** LDB 62 l.135, l.262 */
+/** LDB 62 l.133, l.260 */
 export function damageWeapon(w: Weapon, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (isUnbreakable(w, cat)) return false;
   w.damageTaken = (w.damageTaken ?? 0) + 1;

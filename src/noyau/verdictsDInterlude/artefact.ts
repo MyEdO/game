@@ -49,12 +49,12 @@ import { refusDeLaGeole, refusAvantLesActivites, refusDAccueil } from './accueil
 import { refusDeCible, retireUnTraitAuChoix, acquisDAbord, objetsAEcouler, opQuiEcoule, opsDeReussite } from './cibles';
 import type { CiblesDActivite, CiblesChoisies } from './cibles';
 
-/** Qui tient le Savoir (Magie) d'un artefact (`savant`) et qui tient son Métier (`artisan`). ADE II 04 l.98 */
+/** Qui tient le Savoir (Magie) d'un artefact (`savant`) et qui tient son Métier (`artisan`). ADE II 21 l.98 */
 export interface RolesDArtefact { savant: Combatant; artisan: Combatant }
 
 /** Les rôles de l'artefact `ouvrage` que `h` crée par `def`, seul ou avec `associe` : à deux, chacun tient le sien, au plus haut
  *  Niveau le plus faible des deux ; sinon le refus du rôle qui manque, celui de l'associé quand `h` tient l'autre.
- *  ADE II 04 l.98 */
+ *  ADE II 21 l.98 */
 export function rolesDeLArtefact(s: EtatDInterlude, h: Combatant, associe: Combatant | undefined, def: DefDeLOuvrage, ouvrage: string | undefined): RolesDArtefact | { refus: RaisonDuRefus } {
   const cat = catalogueDu(s);
   const duo = associe && associe.id !== h.id ? associe : undefined;
@@ -72,7 +72,7 @@ export function rolesDeLArtefact(s: EtatDInterlude, h: Combatant, associe: Comba
 }
 
 /** Refus de la création d'un artefact par `heroId` avec l'associé de `c` : les rôles (`rolesDeLArtefact`) ; brouillon en
- *  cours sans associé, seul un héros qui ne tient aucun des deux est refusé. ADE II 04 l.92, l.98 */
+ *  cours sans associé, seul un héros qui ne tient aucun des deux est refusé. ADE II 21 l.92, l.98 */
 export function refusDesRoles(s: EtatDInterlude, h: Combatant, def: DefDeLOuvrage, ouvrage: string | undefined, c: Pick<CompositionDActivite, 'associe'>, conclue: boolean): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   if (!conclue && c.associe === undefined) return refusDuMetier(s, h, def, ouvrage) && refusDuSavoir(h, cat);
@@ -83,7 +83,7 @@ export function refusDesRoles(s: EtatDInterlude, h: Combatant, def: DefDeLOuvrag
 /** Refus d'engager un Artisanat : tirage, Talent choisi (`parTalent`) déjà pris cette séance ou d'un artefact, Métier, outils ou atelier absents (`refusDuMetier`), que nul Talent encore à choisir ne lève (composition non conclue), ou, d'un artefact (`creeUnArtefact`), ses rôles
  *  (`refusDesRoles`), puis l'ouvrage composé (inconnu, hors commerce, Sort qu'il porte, composant absent de son sac, matériaux hors de la bourse). Sans ouvrage choisi,
  *  seul le héros est jugé ; brouillon en cours, qui tient le Savoir (Magie) d'un artefact compose sans Métier.
- *  Verdict UNIQUE de l'ouvrage composé (`refusDeLaComposition`) et du volet. LDB 23 l.74-78 ; ADE II 04 l.92-98 ; ZI 13 l.760 ;
+ *  Verdict UNIQUE de l'ouvrage composé (`refusDeLaComposition`) et du volet. LDB 23 l.72-76 ; ADE II 21 l.92-98 ; ZI 48 l.11 ;
  *  CRB 021 l.149 */
 export function refusDArtisanat(
   s: EtatDInterlude & EtatDuMarche, heroId: string, def: DefDeLOuvrage, c: Pick<CompositionDActivite, 'ouvrage' | 'cibles' | 'atouts' | 'defauts' | 'associe'>, conclue = true,
@@ -157,7 +157,7 @@ export function refusDeGraver(s: EtatDInterlude, h: Combatant, def: ActivityDef,
 }
 
 /** Refus de la séance qui grave une rune sur un objet que nul héros n'a plus (`exemplairesDuHeros`), brisé, ou qui ne la reçoit
- *  plus (`qualiteSuperflue`) ; `null` d'un autre ouvrage. LDB 23 l.102 ; DPG 33 l.7, l.17 */
+ *  plus (`qualiteSuperflue`) ; `null` d'un autre ouvrage. LDB 23 l.100 ; DPG 33 l.7, l.17 */
 export function refusDeLObjetGrave(s: EtatDInterlude, { rune }: OuvrageEnCours): RaisonDuRefus | null {
   if (!rune) return null;
   const objet = herosPlaces(s).flatMap((x) => exemplairesDuHeros(s, x)).find((i) => i.uid === rune.objet.uid);
@@ -165,7 +165,7 @@ export function refusDeLObjetGrave(s: EtatDInterlude, { rune }: OuvrageEnCours):
   return objet.destroyed ? { motif: 'objetBrise' } : qualiteSuperflue(objet, { id: rune.id }, catalogueDu(s));
 }
 
-/** Refus des `composants` de l'ouvrage `ouvrage` que `h` ne porte pas (`prisesDesComposants`). ZI 13 l.760 */
+/** Refus des `composants` de l'ouvrage `ouvrage` que `h` ne porte pas (`prisesDesComposants`). ZI 48 l.11 */
 export const refusDesComposants = (h: Combatant, ouvrage: string, composants: readonly ComposantEssentiel[], cat: Catalogue): RaisonDuRefus | null => {
   const lu = prisesDesComposants(h, composants, cat);
   if (!('manque' in lu)) return null;
@@ -197,7 +197,7 @@ export function ciblesDActivite(s: EtatDInterlude, h: Combatant, def: ActivityDe
 
 /** Refus de la cible d'une Activité du catalogue : celle de son résolveur, puis le Trait psychologique au choix ; avant le
  *  choix de ses cibles (`choisie` faux), seule une cible qui manque au héros la ferme. L'Activité offerte au familier
- *  (`activiteOfferte` `auFamilier`) vise un familier créé du héros. VDM 02 l.783 */
+ *  (`activiteOfferte` `auFamilier`) vise un familier créé du héros. VDM 13 l.19 */
 export function refusDeCibleDActivite(s: EtatDInterlude, h: Combatant, def: ActivityDef, opts: CiblesChoisies, choisie: boolean): RaisonDuRefus | null {
   const cibles = ciblesDActivite(s, h, def);
   const ecoule = opQuiEcoule(def);

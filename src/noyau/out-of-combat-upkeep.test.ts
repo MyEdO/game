@@ -424,7 +424,7 @@ describe.each([
     expect(stacks(r.party[0], 'inconscient')).toBe(1);
   });
 
-  it('Hémorragique à 0 Blessure : rien n’est sauté, les dés tombent aux mêmes Rounds (LDB 16 l.105 ; AA 07 l.5-7 ; CRB 042 l.53-55)', () => {
+  it('Hémorragique à 0 Blessure : rien n’est sauté, les dés tombent aux mêmes Rounds (LDB 16 l.105 ; AA 42 l.5-7 ; CRB 042 l.53-55)', () => {
     const r = oracle(() => ({ party: [mk({ current: 0, endurance: 30, fate: 3, conditions: [{ id: 'hemorragique', value: 1 }] }), mk({ id: 'debout' })] }), 10, (e) => (e.kind === 'agonie' ? 98 : 10));
     expect(jets(r).length + r.etapes.length).toBeGreaterThan(1);
   });

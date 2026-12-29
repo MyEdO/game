@@ -23,10 +23,10 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * #25 — MUNITIONS PAR POSTE (MDG 12 l.412-426 « Munitions pour pièces d'artillerie ») : le poste porte
+ * #25 — MUNITIONS PAR POSTE (MDG 57 l.45-59 « Munitions pour pièces d'artillerie ») : le poste porte
  * son STOCK (`ShipPoste.ammo`) et sa SÉLECTION persistante (`ShipPoste.ammoUid`) ; le pool du chef =
  * stock du poste ∪ sa besace (`compatibleAmmo`, source unique), consommé au tir (`consumeAmmo`).
- * + INCIDENT D'ARME D'ÉQUIPE (ch.12 l.464) : « Si une arme dotée du Défaut Arme d'équipe subit un
+ * + INCIDENT D'ARME D'ÉQUIPE (MDG 58 l.27) : « Si une arme dotée du Défaut Arme d'équipe subit un
  * Incident de tir, tous les membres de son équipage sont affectés. »
  */
 const chars = { 'capacite-de-combat': 30, 'capacite-de-tir': 40, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
@@ -52,7 +52,7 @@ const foeHull = (): Combatant =>
     characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 40, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
     wounds: blessuresDeBase(60), advantage: elanFixe(0), conditions: [], weapons: [], skills: [], talents: [], armour: { corps: 0 }, crewIds: [] })) as unknown as Combatant;
 
-describe('Stock de munitions du poste (MDG 12 l.412-426)', () => {
+describe('Stock de munitions du poste (MDG 57 l.45-59)', () => {
   it('compatibleAmmo du chef = stock du POSTE (en tête) ∪ sa besace ; selectedAmmo suit poste.ammoUid', () => {
     const boulet = ammoItem('boulet', 'boulet-et-poudre', 'Boulet et poudre', 5);
     const mitraille = ammoItem('mitraille', 'mitraille-et-poudre', 'Mitraille et poudre', 3);
@@ -114,8 +114,8 @@ describe('Stock de munitions du poste (MDG 12 l.412-426)', () => {
 
   /**
    * BORDÉE MANQUÉE (#1019) — le Test d'équipage de Tir de batterie TIENT LIEU du jet de touche de chaque
-   * pièce (MDG 14 l.128) : raté (total < 1 DR, l.13), la bordée n'inflige RIEN. Mais les pièces ONT fait
-   * feu : elles se déchargent (LDB 62 l.333) et brûlent leur munition (MDG 12 l.412-426). Contrat d'ÉTAT —
+   * pièce (MDG 73 l.73) : raté (total < 1 DR, MDG 72 l.9), la bordée n'inflige RIEN. Mais les pièces ONT fait
+   * feu : elles se déchargent (LDB 62 l.331) et brûlent leur munition (MDG 57 l.45-59). Contrat d'ÉTAT —
    * la poudre d'une bordée manquée n'est pas gratuite (une fusion des deux boucles la rendrait gratuite).
    */
   it('Test d’équipage RATÉ : 0 Dégât, mais la pièce est DÉCHARGÉE, la munition CONSOMMÉE, et le journal dit que la bordée MANQUE', () => {
@@ -145,8 +145,8 @@ describe('Stock de munitions du poste (MDG 12 l.412-426)', () => {
 
 /**
  * La munition se fixe au CHARGEMENT — VERSANT PIÈCE : le coup d'une pièce porte SA
- * munition (`ShipPoste.loadedAmmoUid`, posée par `loadWeapon` au Test étendu de recharge, MDG 12 l.464 /
- * LDB 62 l.335) ; en changer sur une pièce chargée la DÉCHARGE. Aucune munition n'est détruite hors tir.
+ * munition (`ShipPoste.loadedAmmoUid`, posée par `loadWeapon` au Test étendu de recharge, MDG 58 l.27 /
+ * LDB 62 l.333) ; en changer sur une pièce chargée la DÉCHARGE. Aucune munition n'est détruite hors tir.
  */
 describe('Munition FIXÉE AU CHARGEMENT — pièces d’artillerie', () => {
   const mkBattle = (hull: Combatant, crew: Combatant[], order: string[]) =>
@@ -234,7 +234,7 @@ describe('Munition FIXÉE AU CHARGEMENT — pièces d’artillerie', () => {
     expect(volley[0].ammo!.uid).not.toBe('boulet');
   });
 
-  // Le Test étendu de rechargement d'une pièce (LDB 62 l.335) est une DÉPENSE d'équipage : reprendre la
+  // Le Test étendu de rechargement d'une pièce (LDB 62 l.333) est une DÉPENSE d'équipage : reprendre la
   // pièce (nouveau chef, relève) ne le remplace pas. Seule une pièce dont le cycle n'a JAMAIS commencé est
   // amorcée à la mise en batterie. Sans ce gate, changer de servant rechargerait gratis.
   it('reprendre une pièce qui a TIRÉ ne la recharge pas (le Test étendu en cours survit à la relève)', () => {
@@ -255,7 +255,7 @@ describe('Munition FIXÉE AU CHARGEMENT — pièces d’artillerie', () => {
   });
 });
 
-describe('Incident de tir d’une Arme d’équipe (MDG 12 l.466) — tous les servants affectés', () => {
+describe('Incident de tir d’une Arme d’équipe (MDG 58 l.29) — tous les servants affectés', () => {
   it('applyOups misfire sur le chef d’une pièce Arme d’équipe → l’AIDE encaisse aussi', () => {
     const poste = mkPoste([]);
     const chef = mkCrew('chef');
@@ -273,7 +273,7 @@ describe('Incident de tir d’une Arme d’équipe (MDG 12 l.466) — tous les s
     draineCascade(get);
     const blessures = (id: string) => get().battle!.combatants.find((c) => c.id === id)!.wounds.current;
     expect(blessures('chef')).toBeLessThan(12); // le tireur encaisse (Bras principal)
-    expect(blessures('aide')).toBeLessThan(12); // « tous les membres de son équipage sont affectés » (l.464)
+    expect(blessures('aide')).toBeLessThan(12); // « tous les membres de son équipage sont affectés » (MDG 58 l.27)
   });
 
   it('arme SANS Arme d’équipe → l’Incident ne frappe que le tireur (règle LDB inchangée)', () => {

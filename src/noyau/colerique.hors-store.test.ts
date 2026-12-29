@@ -1,7 +1,7 @@
 /**
  * COLÉRIQUE, de bout en bout sans store (#1463 β2) : le palier se paie sur le surplus au-delà du NI, la personne se désigne,
  * l'amitié ouvre le Test de Calme Accessible, la durée suit le palier et l'horloge retire le Trait.
- * VDM 10 l.323-331. Décideur non surfacé et lecture d'« amis » : #3045.
+ * VDM 63 l.77-85. Décideur non surfacé et lecture d'« amis » : #3045.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -75,7 +75,7 @@ const accordes = (c: Combatant) => ({
   echeances: (c.activeEffects ?? []).filter((e) => e.grantedPsychTrait).map((e) => (e.duration.scale === 'clock' ? e.duration.until : null)),
 });
 
-describe('Colérique hors combat — le lanceur du groupe tranche tout (VDM 10 l.323-329)', () => {
+describe('Colérique hors combat — le lanceur du groupe tranche tout (VDM 63 l.77-83)', () => {
   function auCamp() {
     const [w, s, p] = groupeDeScenario(idsDeTest, 'sorcier', 'soldat', 'pretre');
     w.spells = [...(w.spells ?? []), SOURCE.id];
@@ -141,7 +141,7 @@ describe('Colérique hors combat — le lanceur du groupe tranche tout (VDM 10 l
     expect(accordes(heros(s.id)).traits.map((t) => t.type)).toEqual(['animosite']);
   });
 
-  it('l’échéance d’horloge retire le Trait (VDM 10 l.331)', () => {
+  it('l’échéance d’horloge retire le Trait (VDM 63 l.85)', () => {
     const { banc, w, s, p, heros } = auCamp();
     reussirEtJouer(banc, 2, { personne: p.label, calme: 100 });
     banc.getState().avancerLHorloge(bfm(w) * HEURE - 1);

@@ -1,6 +1,6 @@
 /**
  * Le TABLEAU DE MARQUE d'une partie de taverne en cours (`tavernBoard`, `tavernFlow.ts`), lu par la surface du noyau
- * (`sequenceBoardOf`) sur les jeux réels de `tavernGames.json` (`NADJ 16`) :
+ * (`sequenceBoardOf`) sur les jeux réels de `tavernGames.json` (`NADJ 54`) :
  *  · fléchettes, l.97 : un total d'EXACTEMENT 501, la note du passage sur le camp qui lance ;
  *  · Cerevis, l.90 : le compte de chouettes, le plus bas l'emporte, sans cible ;
  *  · Alvatafl, l.20, l.25-28 : 48 nains contre 12 elfes, la cible d'un camp est plus de la moitié des pièces d'en face.
@@ -30,7 +30,7 @@ function partie(gameId: string) {
   return board!;
 }
 
-describe('tavernBoard — NADJ 16', () => {
+describe('tavernBoard — NADJ 54', () => {
   it('fléchettes (l.97) : cible 501 pour les deux camps, la note du passage sur le seul camp qui lance', () => {
     const b = partie('flechettes');
     expect(b.camps.map((c) => c.target)).toEqual([501, 501]);

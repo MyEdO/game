@@ -96,7 +96,7 @@ function ouvrirLaDefense(banc: Banc, arme: Weapon, skills = competences): void {
   g().jetRegler('cascade', 'reaction', 'parade', idDeLaDefense(g()));
 }
 
-// LDB 62 l.151 ; LDB 10 l.50
+// LDB 62 l.149 ; LDB 10 l.50
 describe('Parade sous le catalogue de sa partie', () => {
   it.each([
     ['griffes-de-poing', 1, true],

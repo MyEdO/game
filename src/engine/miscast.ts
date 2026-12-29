@@ -1,7 +1,7 @@
 /**
  * Incantations Imparfaites & Colère des dieux — Livre de base, « Les règles
  * magiques » (Tableaux des Incantations Imparfaites Mineures p.234 / Majeures
- * p.235, LDB 46 l.34-80) et « Les prières » (Tableau de la Colère des dieux
+ * p.235, LDB 46 l.34-83) et « Les prières » (Tableau de la Colère des dieux
  * p.221, LDB 40 l.52-86).
  *
  * Conception : table-driven et FIDÈLE. Le moteur lit la rangée du dé posé sur sa table (+10 par Point
@@ -50,7 +50,7 @@ import type { Surmenage } from './surmenage';
 /** TOS 27 l.19 : `complication`, ce que Dhar fait au monde. */
 export type MiscastSeverity = 'mineure' | 'majeure' | 'colere' | 'complication';
 
-/** Le nom de la table d'une gravité, celui de l'étape qui la tire et du tirage au journal. LDB 46 l.34-80 ; LDB 40 l.52-86 */
+/** Le nom de la table d'une gravité, celui de l'étape qui la tire et du tirage au journal. LDB 46 l.34-83 ; LDB 40 l.52-86 */
 export const LIBELLE_DE_GRAVITE: Readonly<Record<MiscastSeverity, MsgKey>> = {
   mineure: 'step.incantationImparfaiteMineure',
   majeure: 'step.incantationImparfaiteMajeure',
@@ -59,7 +59,7 @@ export const LIBELLE_DE_GRAVITE: Readonly<Record<MiscastSeverity, MsgKey>> = {
 };
 
 /** Un tirage sur une table d'Incantation Imparfaite ou de Colère des dieux : sa gravité, son jet effectif (Péché compris),
- *  la rangée atteinte, désignée dans la catégorie Codex des rangées. LDB 46 l.34-80 ; LDB 40 l.46 */
+ *  la rangée atteinte, désignée dans la catégorie Codex des rangées. LDB 46 l.34-83 ; LDB 40 l.46 */
 export interface TirageDeFiasco { gravite: MiscastSeverity; jet: number; rangee: CodexTarget }
 
 export interface MiscastResult {
@@ -82,7 +82,7 @@ export interface MiscastResult {
   /** Le Sort du contrecoup se lance sur l'un de ceux qui se tiennent dans cette aire, tiré au hasard. TT 11 l.70 */
   sortAuHasard?: JsonRow['sortAuHasard'];
   /** RELANCE prescrite par la ligne tirée : le tirage s'ARRÊTE avant de relancer (`ops` vide, rien
-   *  d'appliqué), et l'appelant pilote la relance niveau par niveau. LDB 46 l.54-55 ; VDM 02 l.238-240 */
+   *  d'appliqué), et l'appelant pilote la relance niveau par niveau. LDB 46 l.56-57 ; VDM 10 l.239-241 */
   relance?: JsonRow['relance'];
 }
 
@@ -122,7 +122,7 @@ export const miscastTables = (cat: Catalogue) => datasetDe<typeof miscastDef>(ca
 /** La table que tire la gravité `severity` parmi celles de l'édition de la partie (`entreeDeLEdition`) : celle qui la
  *  déclare (`gravite`) sans en remplacer aucune, ou la table qui la remplace (`tableQuiRemplace`), les tables `levees` n'en
  *  remplaçant aucune ; `duDomaine`, la table qu'un Domaine tire à la place de la Mineure et de la Majeure.
- *  LDB 46 l.34-80 · LDB 40 l.52-86 · VDM 02 l.218-263 · CRB 070 l.161-209 · TT 11 l.23 */
+ *  LDB 46 l.34-83 · LDB 40 l.52-86 · VDM 10 l.218-267 · CRB 070 l.161-209 · TT 11 l.23 */
 export function miscastTableId(severity: MiscastSeverity, cat: Catalogue, levees?: readonly string[], duDomaine?: string): string {
   if (duDomaine !== undefined) return duDomaine;
   const toutes: EntreeDe<typeof miscastDef>[] = cat[FICHIER_DES_MISCAST] ?? [];
@@ -187,10 +187,10 @@ function mkTest(t: NestedTest, rowId: string, cat: Catalogue): Flow {
 // ---------------------------------------------------------------------------
 
 /**
- * Composant d'incantation (LDB 46 l.111, règle optionnelle) — transformation PURE de la sévérité
+ * Composant d'incantation (LDB 46 l.114, règle optionnelle) — transformation PURE de la sévérité
  * d'une Incantation Imparfaite quand le lanceur a sacrifié un composant adapté au Sort :
  * « toute Incantation Imparfaite Majeure devient Mineure, et aucune Incantation Imparfaite Mineure
- * n'a d'effet ». `null` = annulée (aucun effet). N'affecte PAS la Colère des dieux (l.113 : les
+ * n'a d'effet ». `null` = annulée (aucun effet). N'affecte PAS la Colère des dieux (l.116 : les
  * composants ne concernent que les Sorts d'Arcane et de Domaine, pas les Prières).
  */
 export function componentDowngrade(severity: MiscastSeverity): MiscastSeverity | null {
@@ -202,7 +202,7 @@ export function componentDowngrade(severity: MiscastSeverity): MiscastSeverity |
 /**
  * Table que le DOMAINE du lanceur déclare sous la clé de rôle de la rangée (`domains.json` →
  * `tables`). `undefined` : la rangée n'en demande aucune, ou la tradition du lanceur ne la déclare pas,
- * et la `relance` de la rangée se joue. VDM 02 l.238
+ * et la `relance` de la rangée se joue. VDM 10 l.239
  */
 function domainRowTable(row: Row, domainId: string | undefined, cat: Catalogue) {
   return row.domainTable && entreeDe('domains', domainId, cat)?.tables?.[row.domainTable];
@@ -234,7 +234,7 @@ export function rollMiscast(
   if (row.domainTable && surmenage) return { tirage, ops: [], targetOps: [], testFlow: surmenage.marque };
   const tableDuDomaine = domainRowTable(row, domainId, cat);
 
-  // La table de Marques du Domaine prime sur la relance de sa rangée. VDM 02 l.238
+  // La table de Marques du Domaine prime sur la relance de sa rangée. VDM 10 l.239
   if (row.relance && !tableDuDomaine) return { tirage, ops: [], targetOps: [], relance: row.relance };
 
   const ops = rowOps(row, sinPoints, tableDuDomaine, cat);

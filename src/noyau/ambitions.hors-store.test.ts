@@ -6,7 +6,7 @@
  * désigné, la partie pour le groupe (MyEdO/game#7020). CRB 017 l.68. L'Ambition
  * accomplie se paie au solde de sa dernière étape, une fois, à chaque héros sous son édition ; la séance s'achève à l'Effet
  * `sessionEnd` et à l'ouverture d'un interlude ; le carnet fixe l'Ambition d'un emplacement (`fixerLAmbition`), un par place
- * des sortes d'Ambition sous le cœur de la partie (`sortesDAmbition.json`). LDB 05 l.732, l.795-841 ; CRB 017 l.13, l.25,
+ * des sortes d'Ambition sous le cœur de la partie (`sortesDAmbition.json`). LDB 06 l.416, l.477-523 ; CRB 017 l.13, l.25,
  * l.70 ; CRB 076 l.73 ; CRB 101 l.17 ; MyEdO/game#7315 ; MyEdO/game#7318
  */
 import { describe, expect, it } from 'vitest';
@@ -236,7 +236,7 @@ const destins = (banc: Banc, ids: readonly string[]) => ids.map((id) => garanti(
 /** Les héros `a1` et `a2` rendus au modèle 4e, celui d'un héros sans `progression`. */
 const au4e = (banc: Banc) => banc.setState((s) => ecrireActeur(s, ['a1', 'a2'], ({ progression: _progression, ...h }) => h));
 
-describe('une Ambition de groupe de la partie, accomplie (LDB 05 l.837, l.841 ; CRB 017 l.68, l.70)', () => {
+describe('une Ambition de groupe de la partie, accomplie (LDB 06 l.519, l.523 ; CRB 017 l.68, l.70)', () => {
   it('5e : +1 Destin à chaque héros au solde, réserve comprise, rien de plus à la séance, qui consomme son solde et garde l’objectif libre', () => {
     const banc = ouvrir();
     poserAuFlowDe(banc, 'huatl', 'a1');
@@ -290,7 +290,7 @@ describe('une Ambition de groupe de la partie, accomplie (LDB 05 l.837, l.841 ; 
   });
 });
 
-describe('l’Ambition personnelle d’un héros 4e, accomplie (LDB 05 l.795-799)', () => {
+describe('l’Ambition personnelle d’un héros 4e, accomplie (LDB 06 l.477-481)', () => {
   it('la courte : 50 PX, la longue : 500 PX, au solde de la dernière étape ; le progrès d’une étape ne rapporte rien', () => {
     const banc = ouvrir();
     au4e(banc);
@@ -312,7 +312,7 @@ describe('l’Ambition personnelle d’un héros 4e, accomplie (LDB 05 l.795-799
  *  tient et celles qu'il offre. */
 const choix = (banc: Banc) => carnetEnVue(banc.getState()).choix.map((c) => [c.heros?.id ?? 'groupe', c.place.id, c.tenue, c.offertes.map((o) => o.ambition.id)]);
 
-describe('la retraite, à la place des 500 PX (LDB 05 l.797-802, l.839-842)', () => {
+describe('la retraite, à la place des 500 PX (LDB 06 l.479-484, l.521-524)', () => {
   const VETERANS = ['a1', 'a2'];
   /** Le banc au cœur 4e, ses héros crédités de 300 PX puis dépouillés, `ambitionId` accomplie. */
   const accomplir = (ambitionId: string, qui: string, flags: readonly string[]): Banc => {
@@ -428,7 +428,7 @@ describe('la retraite, à la place des 500 PX (LDB 05 l.797-802, l.839-842)', ()
   });
 });
 
-describe('une sorte d’Ambition qu’un effet ferme à son porteur (op `restriction`, EDOC 13 l.542)', () => {
+describe('une sorte d’Ambition qu’un effet ferme à son porteur (op `restriction`, EDOC 104 l.151)', () => {
   it('ne s’offre plus à lui, se refuse au geste, reste offerte à l’autre, et revient à l’échéance', () => {
     const banc = ouvrir();
     const fermee: GameOp = { op: 'restriction', gating: { ambitions: ['ambition-courte'] } };
@@ -444,7 +444,7 @@ describe('une sorte d’Ambition qu’un effet ferme à son porteur (op `restric
   });
 });
 
-describe('une Ambition que l’Effet `ambitionLost` nomme (ADE II 09 l.21)', () => {
+describe('une Ambition que l’Effet `ambitionLost` nomme (ADE II 33 l.7)', () => {
   const perdre = (banc: Banc, ambitionId: string, heroId: string) => applyEffects(banc.getState, banc.setState, [{ type: 'ambitionLost', ambitionId, heroId }]);
 
   it('échoue, rend sa place et ne s’offre plus à lui, mais encore à l’autre', () => {
@@ -548,7 +548,7 @@ describe('la séance s’achève (LDB 17 l.41 ; CRB 076 l.73)', () => {
   });
 });
 
-describe('l’Ambition d’un emplacement se fixe au carnet (LDB 05 l.732, l.812 ; CRB 017 l.13, l.68)', () => {
+describe('l’Ambition d’un emplacement se fixe au carnet (LDB 06 l.416, l.494 ; CRB 017 l.13, l.68)', () => {
   it('sous le cœur 5e, un emplacement par héros, réserve comprise, et un du groupe ; sous le cœur 4e, un à court et un à long terme pour chacun', () => {
     const banc = ouvrir(true);
     banc.getState().mettreEnReserve('a2');
@@ -561,7 +561,7 @@ describe('l’Ambition d’un emplacement se fixe au carnet (LDB 05 l.732, l.812
     ]);
   });
 
-  it('4e : une Ambition accomplie garde sa place jusqu’à la fin de la séance, puis la rend (LDB 05 l.795, l.837)', () => {
+  it('4e : une Ambition accomplie garde sa place jusqu’à la fin de la séance, puis la rend (LDB 06 l.477, l.519)', () => {
     const banc = ouvrir();
     au4e(banc);
     banc.getState().fixerLAmbition('dette', 'a1');
@@ -640,7 +640,7 @@ describe('l’Ambition d’un emplacement se fixe au carnet (LDB 05 l.732, l.812
     expect(deA1()).toEqual([['dette-payee', 'cheval-faite'], [['dette', ['livre']], ['cheval', ['livre']]]]);
   });
 
-  it('Météo radieuse, l’Ambition tenue accomplie dans la séance : celle de plus attend la suivante, et la place reste prise jusqu’à la fin de la séance (LDB 05 l.795)', () => {
+  it('Météo radieuse, l’Ambition tenue accomplie dans la séance : celle de plus attend la suivante, et la place reste prise jusqu’à la fin de la séance (LDB 06 l.477)', () => {
     const banc = ouvrir();
     au4e(banc);
     banc.getState().fixerLAmbition('dette', 'a1');

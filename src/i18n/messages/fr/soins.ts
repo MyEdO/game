@@ -8,7 +8,7 @@ export const soins = {
   'dz.deDIncubation': 'Incubation de « {disease} »',
   'dz.deDeDuree': 'Durée de « {disease} »',
   'dz.deDAllonge': 'Prolongation de « {disease} »',
-  // Résidu de Résistance qui survit à l'infection et décroît de 1/jour (MSRC 16 l.132) — chip NOMMÉE
+  // Résidu de Résistance qui survit à l'infection et décroît de 1/jour (MSRC 55 l.74) — chip NOMMÉE
   // de la ligne de jet, qui porte la pénalité en clair (#1685).
   'dz.residualMod': 'Séquelle d’infection',
   // Unités d'incubation/durée (`formatDiseaseTime`) et échelle du restant (`formatRemaining`).
@@ -43,7 +43,7 @@ export const soins = {
   'rest.refus.instable': 'à stabiliser (pas de repos réparateur)',
   'rest.refus.prive': 'privé de vivres ou d’eau (pas de récupération)',
   'rest.refus.soinBloque': 'soin bloqué à 0 Blessure (aucune Blessure soignée)',
-  // ── #1318 V8c₃ — TRAUMATISMES (`engine/trauma.ts`, `tra.*`, LDB 18 / AA 07). La LOCALISATION vient
+  // ── #1318 V8c₃ — TRAUMATISMES (`engine/trauma.ts`, `tra.*`, LDB 18 / AA 42-46). La LOCALISATION vient
   // de `locationLabel(loc, bodyShape)` (`engine/types.ts`) : treize lignes rendaient l'id d'impact brut
   // (« la déchirure (jambeG) », « Fracture mal ressoudée (tete) »).
   'tra.remissionCrb': '{name} : {label} ({loc}) entre en rémission partielle (−1 DR aux Tests sollicitant la zone).',
@@ -128,7 +128,7 @@ export const soins = {
   'medic.interrupted': "{healer} interrompt l'opération — le travail est à refaire.",
   'medic.plaie': '{plaie} · {localisation}',
   'medic.chirurgie': 'Chirurgie',
-  // ── #1318 V8c₅ — IVRESSE (`engine/drunkenness.ts`, `drunk.*`, LDB 09 l.471-487).
+  // ── #1318 V8c₅ — IVRESSE (`engine/drunkenness.ts`, `drunk.*`, LDB 09 l.469-485).
   'drunk.failedTest': '{name} : {n} échec(s) à l’alcool{malus}.',
   'drunk.malus': ', {malus} aux {caracteristiques}',
   'drunk.isDrunk': '{name} est IVRE ! {desc}',

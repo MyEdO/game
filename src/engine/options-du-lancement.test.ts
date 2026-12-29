@@ -1,6 +1,6 @@
 /**
  * Les options de Surincantation propres à un Sort ou ouvertes par un Talent : leur schéma, leur offre, le reste commun en DR
- * et la base d'un pas d'axe quand une option change la valeur du Sort. LDB 47 l.15-17 ; VDM 02 l.203
+ * et la base d'un pas d'axe quand une option change la valeur du Sort. LDB 47 l.15-17 ; VDM 10 l.203
  */
 import { describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';

@@ -55,7 +55,7 @@ import { testOuvert } from './testDeScene.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-/** Humains (Reiklander), « Affable *ou* Perspicace » (LDB 05 l.490) : Perspicace, la Sociabilité reste nue. */
+/** Humains (Reiklander), « Affable *ou* Perspicace » (LDB 06 l.174) : Perspicace, la Sociabilité reste nue. */
 const PERSPICACE = { [adresseDeCreation.especeTalent(0)]: { id: 'perspicace' } };
 
 /** Le gain RAW de Mendier, tel qu'authoré : (Bonus de Sociabilité × DR) × heures. */
@@ -175,7 +175,7 @@ describe('Modificateurs de situation d’un Test de flux (LDB 09 l.97 : discours
     expect(ecart(heros(45))).toBe(-10);
   });
 
-  /** Vers du Reik (MSRC 16 l.134) : la cloque au VISAGE est la lésion apparente du catalogue —
+  /** Vers du Reik (MSRC 55 l.76) : la cloque au VISAGE est la lésion apparente du catalogue —
    *  `symptoms.json › vers-du-reik.visiblePassive` gaté par `visibleLocations`. */
   function avecLesionVisible(loc: 'tete' | 'corps'): Combatant {
     const h = heros(45);
@@ -196,7 +196,7 @@ describe('Modificateurs de situation d’un Test de flux (LDB 09 l.97 : discours
     expect(ecart(avecLesionVisible('corps'))).toBe(-10); // témoin : rien de visible
   });
 
-  /** MUTATION : retirer `!semble(c, 'sansTache', cat)` d'`aPassifVisible` (`engine/trauma.ts`) : la lésion se voit encore. EDOC 13 l.288 */
+  /** MUTATION : retirer `!semble(c, 'sansTache', cat)` d'`aPassifVisible` (`engine/trauma.ts`) : la lésion se voit encore. EDOC 103 l.27 */
   it('sous l’Aspect sublime, la lésion ne se voit plus ; sous un leurre d’une autre forme, si', () => {
     reglerLaPartie('mendier-discours', -10);
     reglerLaPartie('mendier-apparence-bonus', 10);
@@ -402,7 +402,7 @@ describe('Mendier de bout en bout, par le Flow de son offre (LDB 09 l.97-99)', (
   });
 
   /**
-   * L'ENJEU du gain — `LDB 23 l.166`, sous la règle `argent-a-gaspiller`. La clause d'« Argent à gaspiller » porte sur TOUTE pièce en
+   * L'ENJEU du gain — `LDB 23 l.164`, sous la règle `argent-a-gaspiller`. La clause d'« Argent à gaspiller » porte sur TOUTE pièce en
    * bourse à la clôture, sans exception pour la provenance : les sous mendiés y passent comme les
    * autres, et seul un dépôt bancaire y échappe. C'est ce que le `stake` de l'Activité annonce au
    * joueur AVANT qu'il n'engage son Activité.
@@ -418,7 +418,7 @@ describe('Mendier de bout en bout, par le Flow de son offre (LDB 09 l.97-99)', (
     banc.setState({ bank: [{ uid: 'depot-1', heroId: heroId(), kind: 'planque', brass: 60, rate: 5 }] });
     banc.getState().fenetreValider('interlude');
     draineCascade(banc.getState, 200, poseSansEffet);
-    expect(bourse(), 'LDB 23 l.166 : les pièces restantes sont perdues').toBe(0);
+    expect(bourse(), 'LDB 23 l.164 : les pièces restantes sont perdues').toBe(0);
     expect(banc.getState().bank).toEqual([{ uid: 'depot-1', heroId: banc.getState().party[0].id, kind: 'planque', brass: 60, rate: 5 }]);
     retablirLaPartie('argent-a-gaspiller');
   });

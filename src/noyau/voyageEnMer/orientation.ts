@@ -25,7 +25,7 @@ import { garanti } from '../../lib/garanti';
 import { buildVoyageCrewStep, titulairesDuTest, etapeDEquipageOuDuMonde } from './equipage';
 import { patchSea } from './journal';
 
-/** Signal (phare ou clocher) du port d'arrivée du voyage en cours ; absent, aucun. MDG 13 l.332-350 */
+/** Signal (phare ou clocher) du port d'arrivée du voyage en cours ; absent, aucun. MDG 64 l.29-47 */
 export function signalDuPortDArrivee(get: Get): SignalDuPort | undefined {
   const plan = get().travelPlan;
   const worldMap = get().worldMap as WorldMap | undefined;
@@ -60,12 +60,12 @@ export function distanceDeReperageDeLEmbuscade(get: Get, ambush: NonNullable<Map
 
 export const METRES_PAR_MILLE_MARIN = 1852;
 
-/** L'Orientation du jour. MDG 13 l.308-310 ; MDG 15 l.289 */
+/** L'Orientation du jour. MDG 64 l.5-7 ; MDG 80 l.27 */
 export function etapesDOrientation(get: Get): BuiltCascadeStep[] {
   const carte = { id: 'carte-marine' } as const;
   const aLaCarte = evalCondition({ kind: 'hasItem', objet: carte, duTrajet: true }, conditionCtxDe(get()), get().catalogue);
   const etape = buildVoyageCrewStep(get, 'orientation', 'equipage-orientation', {
-    distanceVueM: Number.POSITIVE_INFINITY, // MDG 13 l.308-310
+    distanceVueM: Number.POSITIVE_INFINITY, // MDG 64 l.5-7
     ...(aLaCarte ? { surLeDR: [{ label: refLabelDuCatalogue('trappings', carte, undefined, get().catalogue), famille: 'jet', dr: regle('mer-carte-orientation-dr', get().catalogue), ref: { category: 'trappings', id: carte.id } }] } : {}),
   });
   return etape ? [etape] : [];

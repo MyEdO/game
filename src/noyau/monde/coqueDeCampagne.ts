@@ -61,7 +61,7 @@ export function prendreLesPieces(coque: Combatant, vessel: PorteurDePieces, post
 }
 
 /** Les pièces en état que le navire `vessel` a à bord sans sa scène : celles de sa fiche, et celles que d'autres postes lui ont
- *  laissées (`CampaignVessel.pieces`). PUR. MDG 12 l.412-426 */
+ *  laissées (`CampaignVessel.pieces`). PUR. MDG 57 l.45-59 */
 export function piecesABord(vessel: CampaignVessel, cat: Catalogue): ShipPoste[] {
   const serie = postesDeLaCoque(undefined, entreeDe('vehicles', vessel.vehicleId, cat)) ?? [];
   const uids = uidsDesPieces(vessel, serie);
@@ -71,7 +71,7 @@ export function piecesABord(vessel: CampaignVessel, cat: Catalogue): ShipPoste[]
 }
 
 /** Les pièces du navire `vessel` après un Critique : celles d'`avant` que `restent` ne compte plus sont perdues, celles qu'il a mises
- *  hors service le restent. PUR. MDG 13 l.761, l.763 */
+ *  hors service le restent. PUR. MDG 70 l.109, l.111 */
 export function perdreLesPieces(vessel: CampaignVessel, avant: readonly ShipPoste[], restent: readonly ShipPoste[]): NonNullable<CampaignVessel['pieces']> {
   const perdues = avant.filter((p) => !restent.some((r) => r.item.uid === p.item.uid));
   const touchees = [...perdues, ...restent.filter((p) => p.horsService)];
@@ -83,7 +83,7 @@ export function perdreLesPieces(vessel: CampaignVessel, avant: readonly ShipPost
 }
 
 /** Les pièces du navire `vessel` après le combat de sa coque `coque`, armée aux `postes` : celles qu'elle tient encore, dans leur
- *  état ; celles qu'elle a perdues, détruites ; celles d'autres postes, inchangées. PUR. MDG 13 l.763 ; DPG 34 l.431 */
+ *  état ; celles qu'elle a perdues, détruites ; celles d'autres postes, inchangées. PUR. MDG 70 l.111 ; DPG 34 l.431 */
 export function rendreLesPieces(coque: Combatant, vessel: PorteurDePieces, postes: readonly AuthoredShipPoste[], cat: Catalogue): NonNullable<CampaignVessel['pieces']> {
   const uids = uidsDesPieces(vessel, postes);
   const rendues = postes.map((auteur, i) => {
@@ -98,7 +98,7 @@ export function rendreLesPieces(coque: Combatant, vessel: PorteurDePieces, poste
 }
 
 /** Pose sur `coque`, neuve de sa fiche, l'état que garde le véhicule possédé `p` : ses Blessures, ses États, ses pièces. Mute
- *  `coque`. EDOC 07 l.266-286 ; EW 17 l.20-40 */
+ *  `coque`. EDOC 044 l.85-105 ; EW 17 l.20-40 */
 export function reprendreLaCoque(coque: Combatant, p: Possession & { nature: 'vehicule' }, cat: Catalogue): void {
   if (p.wounds) coque.wounds = { ...coque.wounds, current: p.wounds.current };
   if (p.conditions) projeterLesEtats(coque, structuredClone(p.conditions));
@@ -107,7 +107,7 @@ export function reprendreLaCoque(coque: Combatant, p: Possession & { nature: 've
 }
 
 /** Le véhicule possédé `p` sous l'état de sa coque `coque` : ses Blessures, absentes au maximum, ses États persistants
- *  (`synchroniserLesEtatsNavals`) et ses pièces (`rendreLesPieces`). PUR. EDOC 07 l.266-286 ; EW 17 l.20-40 */
+ *  (`synchroniserLesEtatsNavals`) et ses pièces (`rendreLesPieces`). PUR. EDOC 044 l.85-105 ; EW 17 l.20-40 */
 export function garderLaCoque(p: Possession & { nature: 'vehicule' }, coque: Combatant, cat: Catalogue): Possession {
   const { current, max } = coque.wounds;
   const etats: Pick<Combatant, 'conditions'> = { conditions: [] };
@@ -120,7 +120,7 @@ export function garderLaCoque(p: Possession & { nature: 'vehicule' }, coque: Com
 }
 
 /** Les pièces de `vessel` face à l'armement de sa fiche : ce que l'achat `achats` y remet, chaque pièce détruite à sa place, celles
- *  d'autres postes comprises, coffre vide, puis chaque munition à un coffre, et ce qui s'achète, `achats` compris. PUR. MDG 12 l.412-426 */
+ *  d'autres postes comprises, coffre vide, puis chaque munition à un coffre, et ce qui s'achète, `achats` compris. PUR. MDG 57 l.45-59 */
 export function regarnirLesPieces(
   vessel: Pick<CampaignVessel, 'uid' | 'vehicleId' | 'pieces'>, achats: QuantitesDeVivres, cat: Catalogue,
 ): { pieces: CampaignVessel['pieces']; perdues: Map<Id<'engin'>, number>; munitions: Map<Id<'trapping'>, number> } {

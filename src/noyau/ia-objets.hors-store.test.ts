@@ -1,6 +1,6 @@
 /**
  * Les objets que le moteur emploie à son tour, par les gestes du joueur : le consommable qui sert (LDB 13 l.106), le parchemin
- * (ADE II 04 l.418-424), l'anneau de sort (ADE II 04 l.465) et la baguette des vents (ADE II 04 l.451). MyEdO/game#7545
+ * (ADE II 21 l.416-422), l'anneau de sort (ADE II 21 l.463) et la baguette des vents (ADE II 21 l.449). MyEdO/game#7545
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -169,7 +169,7 @@ describe('le Sort lu sur un objet', () => {
     e.characteristics.intelligence = 39;
   });
 
-  it('il lit le parchemin offensif sur un adversaire à portée, et le parchemin se détruit (l.422)', () => {
+  it('il lit le parchemin offensif sur un adversaire à portée, et le parchemin se détruit (ADE II 21 l.420)', () => {
     const d = lecteur();
     const avant = d.H.wounds.current;
     expect(tour(d).supports).toEqual([PARCHEMIN]);
@@ -181,12 +181,12 @@ describe('le Sort lu sur un objet', () => {
     expect(tour(d).supports).toEqual([PARCHEMIN]);
     expect([objetDe(d.E, PARCHEMIN), reluDans(g, d.H).wounds.current < avant]).toEqual([undefined, true]);
   });
-  it.each([['le Talent', { lit: false }], ['la Langue', { magick: false }]])('sans %s qu’il exige, il s’abstient (l.420)', (_, manque) => {
+  it.each([['le Talent', { lit: false }], ['la Langue', { magick: false }]])('sans %s qu’il exige, il s’abstient (ADE II 21 l.418)', (_, manque) => {
     const d = lecteur(manque);
     expect(tour(d), 'il approche au lieu de lire').toEqual({ usages: [], supports: [], bouge: true });
     expect(objetDe(d.E, PARCHEMIN)).toBeDefined();
   });
-  it('à qui reçoit la Corruption, celle que coûte la lecture se compte (l.418)', () => {
+  it('à qui reçoit la Corruption, celle que coûte la lecture se compte (ADE II 21 l.416)', () => {
     const lit = (uid: string, sort: string, followsCharacterRules: boolean) => {
       const d = lecteur({ uid, sort });
       Object.assign(d.E, { followsCharacterRules });
@@ -195,7 +195,7 @@ describe('le Sort lu sur un objet', () => {
     expect(lit(PARCHEMIN_NOIR, ETINCELLE, true), 'une étincelle ne la vaut pas').toEqual([]);
     expect([lit(PARCHEMIN_NOIR, ETINCELLE, false), lit(PARCHEMIN, ETINCELLE, true), lit(PARCHEMIN_NOIR, FOUDRE, true)]).toEqual([[PARCHEMIN_NOIR], [PARCHEMIN], [PARCHEMIN_NOIR]]);
   });
-  it('il lance l’anneau une fois, puis plus pendant sa recharge (l.465)', () => {
+  it('il lance l’anneau une fois, puis plus pendant sa recharge (ADE II 21 l.463)', () => {
     const d = lecteur({ lit: false, magick: false, uid: ANNEAU });
     expect(tour(d).supports).toEqual([ANNEAU]);
     expect(objetDe(d.E, ANNEAU)?.usagesDePouvoir).toBeDefined();
@@ -214,7 +214,7 @@ describe('le Sort lu sur un objet', () => {
   });
 });
 
-describe('la baguette sous les Vents (l.451)', () => {
+describe('la baguette sous les Vents (ADE II 21 l.449)', () => {
   const lanceur = (mod: number) => {
     const d = duel((e) => {
       e.items = [porter(BAGUETTE)];

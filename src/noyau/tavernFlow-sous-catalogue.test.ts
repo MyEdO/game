@@ -21,7 +21,7 @@ function catalogueDeLaTable(label: string, rangee: string, effet: EffetDePot, ou
     }],
     'reglesOptionnelles.json': [{
       id: 'jeux-de-taverne', type: 'reglesOptionnelles', label: 'Jeux de taverne', source,
-      ref: 'NADJ 16 l.9', group: 'Activités', kind: 'flag', default: false,
+      ref: 'NADJ 54 l.9', group: 'Activités', kind: 'flag', default: false,
     }],
     regles: { 'jeux-de-taverne': ouverte },
   });

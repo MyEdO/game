@@ -33,7 +33,7 @@ function catalogueDeRecolte(harvest: HarvestProfile, size: SizeCategory) {
 const cataloguePetit = catalogueDeRecolte(rare, 'petite');
 
 describe('harvest — Précieuses Entrailles (ZI)', () => {
-  // ZI 13 l.302-314, LDB 10 l.943
+  // ZI 46 l.54-66, LDB 10 l.943
   it('relit le profil et le même talent de taille sous A, B, puis A', () => {
     const catalogueGrand = catalogueDeRecolte(exotique, 'grande');
     const lire = (cat: typeof catalogueGrand) => {
@@ -48,7 +48,7 @@ describe('harvest — Précieuses Entrailles (ZI)', () => {
     expect([lire(catalogueGrand), lire(cataloguePetit), lire(catalogueGrand)]).toEqual([a, b, a]);
   });
 
-  // ZI 13 l.413
+  // ZI 46 l.150
   it('exemple du livre, 4 Enc et le prix selon la conservation', () => {
     const conserve = harvestYield(exotique, 'grande', 0, 'conserve');
     expect(conserve.enc).toBe(4);
@@ -56,18 +56,18 @@ describe('harvest — Précieuses Entrailles (ZI)', () => {
     expect(formatMoney(harvestYield(exotique, 'grande', 0, 'pourri').total)).toBe('3 CO');
   });
 
-  // ZI 13 l.401-404
+  // ZI 46 l.139-142
   it('Frais double le prix standard', () => {
     expect(formatMoney(harvestYield(exotique, 'grande', 0, 'frais').total)).toBe('48 CO');
   });
 
-  // ZI 13 l.302-308
+  // ZI 46 l.54-60
   it('produit la quantité exploitable selon la Taille', () => {
     expect((['inf-moyenne', 'moyenne', 'grande', 'enorme', 'monstrueuse'] as const)
       .map((taille) => harvestYield(exotique, taille, 0, 'conserve').enc)).toEqual([1, 2, 4, 8, 16]);
   });
 
-  // ZI 13 l.314
+  // ZI 46 l.66
   it('chaque Degré d’échec retire un cran de quantité, jusqu’à 0', () => {
     expect(harvestYield(exotique, 'grande', 0, 'conserve').enc).toBe(4);
     expect(harvestYield(exotique, 'grande', -1, 'conserve').enc).toBe(2);
@@ -77,12 +77,12 @@ describe('harvest — Précieuses Entrailles (ZI)', () => {
     expect(harvestYield(exotique, 'enorme', -2, 'conserve').enc, 'exemple du livre').toBe(2);
   });
 
-  // ZI 13 l.304-308
+  // ZI 46 l.56-60
   it('lit la Taille par l’id du Trait', () => {
     expect(harvestSizeOf({ traits: [{ id: 'taille', arg: 'monstrueuse' }] }, cataloguePetit)).toBe('monstrueuse');
   });
 
-  // ZI 13 l.304
+  // ZI 46 l.56
   it('« Inférieure à Moyenne » regroupe les trois catégories sous Moyenne', () => {
     expect(harvestSizeOf({ traits: [{ id: 'taille', arg: 'petite' }] }, cataloguePetit)).toBe('inf-moyenne');
     expect(harvestSizeOf({ traits: [{ id: 'taille', arg: 'tresPetite' }] }, cataloguePetit)).toBe('inf-moyenne');
@@ -102,7 +102,7 @@ describe('harvest — Précieuses Entrailles (ZI)', () => {
   });
 });
 
-// ZI 13 l.760
+// ZI 48 l.11
 it('chaque créature d’un composant essentiel se récolte, sur elle ou sur une de son genre', () => {
   const cat = catalogueDuProcessus();
   const pieces = collectionDuCatalogue('trappings', cat).filter((t) => t.specsSource === 'creatures')

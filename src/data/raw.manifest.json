@@ -29,7 +29,7 @@
     "id": "4e/bestiaire#l-argent-des-pnj-edo",
     "type": "raw.manifest",
     "label": "L'argent des PNJ (EDO)",
-    "bloque": "`creatures.json` écrit en texte l'argent de quatre profils nommés (« 1 CO » d'Eusapia Balacanon, « 2d10 pistoles d'argent » d'Isrogdal l'Empressé, EDO 11 l.44) : un spawn de créature ne lit pas ses `trappings`, cet argent n'est donc pas matérialisé"
+    "bloque": "`creatures.json` écrit en texte l'argent de quatre profils nommés (« 1 CO » d'Eusapia Balacanon, « 2d10 pistoles d'argent » d'Isrogdal l'Empressé, EDO 79 l.40) : un spawn de créature ne lit pas ses `trappings`, cet argent n'est donc pas matérialisé"
   },
   {
     "id": "4e/magie#seconde-vue",
@@ -60,21 +60,21 @@
     "type": "raw.manifest",
     "label": "Sorts de Contact — bâton enchanté (ajout VDM)",
     "ticket": "#6925",
-    "bloque": "Le bâton qui attire Dhar donne son −1 au NI sans son coût, l’Exposition Mineure à la Corruption et son Test quotidien tant qu’il est porté (VDM 12 l.50) : un effet déclenché d’objet (`effects`, `onDayStart`) ne lit pas la spécialisation de l’objet porté, la Condition `hasItem` comparant l’objet par son seul id."
+    "bloque": "Le bâton qui attire Dhar donne son −1 au NI sans son coût, l’Exposition Mineure à la Corruption et son Test quotidien tant qu’il est porté (VDM 73 l.13) : un effet déclenché d’objet (`effects`, `onDayStart`) ne lit pas la spécialisation de l’objet porté, la Condition `hasItem` comparant l’objet par son seul id."
   },
   {
     "id": "4e/magie#rituels-liste-vdm",
     "type": "raw.manifest",
     "label": "Rituels — liste (VDM)",
     "ticket": "#6925",
-    "bloque": "Seuls « Créer un familier » (VDM 02 l.497-533), « Imprégner un bâton » et « Lien spirituel » (ADE3 70 l.9-23) se jouent. En dette, leurs sacrifices, épreuves de chaque Round, conditions de lieu, conséquences ou effets n’étant pas joués : Art de la malédiction, Corrompre une pierre gardienne, Créer un Fabriqué, Créer une pierre de pouvoir, Créer une propriété de pierre gardienne, Les Faux croisées, Graver une pierre d’ogham, Invocation de démon, Invocation de l’élémentaire incarné de la Mort, Invocation de Jack des Cendres, Invocation du Prédateur sanglant, Lever une malédiction, Lier une bête monstrueuse, Lier un esprit à une pierre de pouvoir, Matérialiser le marais-vivant, et les trois Rituels de Lords of Stone and Steel (LSS 55 l.29-43), Éveiller l’idole de Gork (ou Mork), Éveiller l’idole de Gork (ou Mork) (Énorme), Éveiller l’idole de Gork (ou Mork) (Monstrueuse). Les invocations n’ont aucune créature durable hors combat ; un Rituel ne se joue pas en combat (VDM 02 l.361-764)."
+    "bloque": "Seuls « Créer un familier » (VDM 12 l.139-175), « Imprégner un bâton » et « Lien spirituel » (ADE3 70 l.9-23) se jouent. En dette, leurs sacrifices, épreuves de chaque Round, conditions de lieu, conséquences ou effets n’étant pas joués : Art de la malédiction, Corrompre une pierre gardienne, Créer un Fabriqué, Créer une pierre de pouvoir, Créer une propriété de pierre gardienne, Les Faux croisées, Graver une pierre d’ogham, Invocation de démon, Invocation de l’élémentaire incarné de la Mort, Invocation de Jack des Cendres, Invocation du Prédateur sanglant, Lever une malédiction, Lier une bête monstrueuse, Lier un esprit à une pierre de pouvoir, Matérialiser le marais-vivant, et les trois Rituels de Lords of Stone and Steel (LSS 55 l.29-43), Éveiller l’idole de Gork (ou Mork), Éveiller l’idole de Gork (ou Mork) (Énorme), Éveiller l’idole de Gork (ou Mork) (Monstrueuse). Les invocations n’ont aucune créature durable hors combat ; un Rituel ne se joue pas en combat (VDM 12 l.3-406)."
   },
   {
     "id": "4e/combat#tableau-des-incidents-de-tir-d-artillerie-par-salve",
     "type": "raw.manifest",
     "label": "Tableau des Incidents de Tir d'Artillerie par Salve",
     "ticket": "#1595",
-    "bloque": "Réparation des Structures, aucun site ne la résout (train Corr-C) : Test de Métier (Charpentier) ou (Maçon) Accessible (+20) hors combat (AA 10 l.132) ; Test étendu Très Difficile (−30), 20 DR, en combat (AA 10 l.134)"
+    "bloque": "Réparation des Structures, aucun site ne la résout (train Corr-C) : Test de Métier (Charpentier) ou (Maçon) Accessible (+20) hors combat (AA 77 l.39) ; Test étendu Très Difficile (−30), 20 DR, en combat (AA 77 l.41)"
   },
   {
     "id": "4e/deplacement#option-attraper-froid",
@@ -153,21 +153,21 @@
     "type": "raw.manifest",
     "label": "Navigation fluviale — Tests de Navigation (MSRC)",
     "ticket": "#2589",
-    "bloque": "Test d'Agilité du jour (MSRC 7 l.17) sans mécanique : le barreur-poste et le barreur sans Voile se modélisent au système de voyage sur l'eau unique (#2588 Q2/Q3). #2589 réécrit l'étape du jour et son applier `riverAgility` (facteur posé sur `river.dayAgilityFactor`), les facteurs d'échec et d'Échec spectaculaire, leur donnée `river-navigation.json › rowingAgility` et son schéma, l'enjeu `stakes.json › river-agility`, la fiche `regles.json › navigation-agilite-de-rame` et la section Codex de la Navigation fluviale"
+    "bloque": "Test d'Agilité du jour (MSRC 27 l.11) sans mécanique : le barreur-poste et le barreur sans Voile se modélisent au système de voyage sur l'eau unique (#2588 Q2/Q3). #2589 réécrit l'étape du jour et son applier `riverAgility` (facteur posé sur `river.dayAgilityFactor`), les facteurs d'échec et d'Échec spectaculaire, leur donnée `river-navigation.json › rowingAgility` et son schéma, l'enjeu `stakes.json › river-agility`, la fiche `regles.json › navigation-agilite-de-rame` et la section Codex de la Navigation fluviale"
   },
   {
     "id": "4e/deplacement#degats-infliges-aux-vehicules-edoc",
     "type": "raw.manifest",
     "label": "Dégâts infligés aux véhicules (EDOC)",
     "ticket": "#673",
-    "bloque": "Sièges/chargement (EDOC 07 l.347) : la part infligée à un élément du chargement n'est pas jouée, seul un occupant l'encaisse."
+    "bloque": "Sièges/chargement (EDOC 047 l.38) : la part infligée à un élément du chargement n'est pas jouée, seul un occupant l'encaisse."
   },
   {
     "id": "4e/maladies#maladie-type",
     "type": "raw.manifest",
     "label": "Maladie (Type)",
     "ticket": "#3040",
-    "bloque": "Maladie (Pourriture de Nurgle) du Tableau des effets de l'Allure démoniaque (EDOC 13 l.239) posée sans Type : la Pourriture de Nurgle (LRCC 65 l.55-84) n'entre pas dans `maladies.json`, dont le schéma n'exprime ni une Difficulté de Contraction par source d'infection (`contractDifficulty` unique), ni une Durée « jusqu'à la mort » (`duration` en dés), ni des symptômes acquis par paliers à un Test de Résistance hebdomadaire (`dailyTest` quotidien, symptômes fixes)"
+    "bloque": "Maladie (Pourriture de Nurgle) du Tableau des effets de l'Allure démoniaque (EDOC 100 l.14) posée sans Type : la Pourriture de Nurgle (LRCC 65 l.55-84) n'entre pas dans `maladies.json`, dont le schéma n'exprime ni une Difficulté de Contraction par source d'infection (`contractDifficulty` unique), ni une Durée « jusqu'à la mort » (`duration` en dés), ni des symptômes acquis par paliers à un Test de Résistance hebdomadaire (`dailyTest` quotidien, symptômes fixes)"
   },
   {
     "id": "4e/psychologie#vice-cible-talent-et-trait",
@@ -180,14 +180,14 @@
     "type": "raw.manifest",
     "label": "Rencontres d'Étape",
     "ticket": "#4005",
-    "bloque": "Rangées jouées : EDOC 08 l.195, l.198, l.225, l.227, l.230, l.232, l.233. Rangées à effet de règle non jouées : EDOC 08 l.194, l.197, l.213, l.215, l.228, l.231. La rangée l.197 relève d'un arbitrage. Rangées renvoyées au MJ sans arbitrage : EDOC 08 l.192, l.193, l.196, l.207-212, l.214, l.216, l.226, l.229."
+    "bloque": "Rangées jouées : EDOC 054 l.16, l.19, l.46, l.48, l.51, l.53, l.54. Rangées à effet de règle non jouées : EDOC 054 l.15, l.18, l.34, l.36, l.49, l.52. La rangée l.18 relève d'un arbitrage. Rangées renvoyées au MJ sans arbitrage : EDOC 054 l.13, l.14, l.17, l.28-33, l.35, l.37, l.47, l.50."
   },
   {
     "id": "4e/deplacement#phase-d-arrivee",
     "type": "raw.manifest",
     "label": "Phase d'arrivée",
     "ticket": "#4155",
-    "bloque": "Jouée : EDOC 09 l.21. Non jouées : EDOC 09 l.19, l.23."
+    "bloque": "Jouée : EDOC 055 l.13. Non jouées : EDOC 055 l.11, l.15."
   },
   {
     "id": "4e/lustrie#cites-temples-butin-et-consequences",
@@ -280,7 +280,7 @@
     "id": "4e/chasse#chasser-comme-activite-hunting-as-endeavour",
     "type": "raw.manifest",
     "label": "Chasser comme Activité (Hunting as Endeavour)",
-    "bloque": "Le rendement suit LDB 09 l.563 par EDOC 08 l.145 : la VF prime sur DSLF 118 l.15."
+    "bloque": "Le rendement suit LDB 09 l.561 par EDOC 053 l.19 : la VF prime sur DSLF 118 l.15."
   },
   {
     "id": "4e/chasse#chiens-de-chasse-et-leurs-dressages-hounds",

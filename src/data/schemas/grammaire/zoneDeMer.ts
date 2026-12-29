@@ -77,7 +77,7 @@ export const zoneDeMerSchema = structureDuDomaine(nommerChamps(z.strictObject({
   maison: { label: 'Arbitrage maison' },
 }), ADMISSION);
 
-/** Un palier de Salissures de la coque, ses pénalités et son coût de nettoyage. MDG 13 l.148 */
+/** Un palier de Salissures de la coque, ses pénalités et son coût de nettoyage. MDG 62 l.38 */
 export const palierDeSalissuresSchema = structureDuDomaine(nommerChamps(proseAdressable(z.strictObject({
   niveau: z.number(),
   manDR: z.number(),

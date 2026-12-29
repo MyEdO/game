@@ -8,7 +8,7 @@ import { AUX_ARMES_DE_TEST, catalogueDeTest, REGLES_DES_FLUX } from '../data/sch
 import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
 
 /** Les règles de la sortie du combat (`isOutOfAction`), et la fiche « Attaquer » qui verrouille la cible de mêlée sous
- *  chaque cœur. LDB 18 l.46 ; AA 07 l.65 ; LDB 13 l.114 ; CRB 036 l.5 */
+ *  chaque cœur. LDB 18 l.46 ; AA 45 l.43 ; LDB 13 l.114 ; CRB 036 l.5 */
 const cat = catalogueDeTest({
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'regles.json': [{
@@ -53,7 +53,7 @@ describe('Engagé — pose / levée (LDB 13 l.169-171)', () => {
     b.dead = true;
     expect(isEngaged(a, [a, b, c], cat)).toBe(false);
   });
-  it('la sortie du combat se lit sous le catalogue reçu : un figurant à 0 Blessure sous la Mort Subite d’Aux Armes (AA 07 l.65)', () => {
+  it('la sortie du combat se lit sous le catalogue reçu : un figurant à 0 Blessure sous la Mort Subite d’Aux Armes (AA 45 l.43)', () => {
     const mortSubite = catalogueDeTest({
       ...AUX_ARMES_DE_TEST,
       'reglesOptionnelles.json': REGLES_DES_FLUX, regles: { 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'tous' },

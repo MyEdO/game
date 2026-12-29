@@ -1,5 +1,5 @@
 /** L'incantation d'un Sort, par cœur : son composant, son tableau de Surincantation.
- *  LDB 46 l.113 ; VDM 02 l.198-215 ; CRB 070 l.45-91 */
+ *  LDB 46 l.116 ; VDM 10 l.198-215 ; CRB 070 l.45-91 */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { diceSpecSchema } from './valeurs/des';
@@ -9,7 +9,7 @@ import { chiffresDuTestSchema } from './sort';
 import { structureDuDomaine } from './interne/domaine';
 
 /** Le composant d'un Sort : son prix en sous de cuivre quand le NI est 0, la part du NI qu'il coûte au-delà en pistoles
- *  d'argent. LDB 46 l.113 ; CRB 070 l.45 */
+ *  d'argent. LDB 46 l.116 ; CRB 070 l.45 */
 export const composantSchema = structureDuDomaine(nommerChamps(z.strictObject({
   prixSansNi: z.number().int().positive().optional(),
   partDuNi: z.number().positive(),
@@ -52,7 +52,7 @@ export const sansMalepierreSchema = structureDuDomaine(nommerChamps(z.strictObje
   accomplis: { label: 'profils accomplis', hint: 'Pour eux, la malepierre n’est pas une Influence corruptrice' },
 }), { raison: 'la malepierre des Skavens : seul le def des règles la compose', ticket: 7377 });
 
-/** Ce que fait la proximité d'une Influence corruptrice à un Test d'Incantation ou de Focalisation. LDB 46 l.89 ; VDM 02 l.157 ;
+/** Ce que fait la proximité d'une Influence corruptrice à un Test d'Incantation ou de Focalisation. LDB 46 l.92 ; VDM 10 l.157 ;
  *  CRB 070 l.127-129 */
 export const influenceCorruptriceSchema = structureDuDomaine(nommerChamps(z.strictObject({
   chiffres: chiffresDuTestSchema.optional(),

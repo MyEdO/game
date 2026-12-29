@@ -606,7 +606,7 @@ function distancesLibresVers(scene: Scene, buts: readonly (Pt & { distance?: num
 }
 
 /** Les places d'où un corps `mobile` prendrait `cible` à sa `portee` de mêlée, que l'appelant juge : toute case de chaque
- *  couche autour d'elle ; au déplacement libre, seize points autour d'elle (`pointDeContact`). LDB 62 l.163-164 */
+ *  couche autour d'elle ; au déplacement libre, seize points autour d'elle (`pointDeContact`). LDB 62 l.161-162 */
 export function placesAPortee(scene: Scene, mobile: Pick<Combatant, 'size' | 'footprint'>, cible: Corps, portee: number, cat: Catalogue = catalogueDuProcessus()): Pt[] {
   const t = cible.pos;
   if (scene.deplacement === 'libre') {

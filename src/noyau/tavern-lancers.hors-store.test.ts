@@ -2,15 +2,15 @@
  * LES JEUX DE LANCERS (#1279 S3) — la famille (7) VOLÉE du socle et la famille (8) CAMPS
  * ASYMÉTRIQUES, mesurées là où elles décident.
  *
- * Verbatim des règles en cause (`Source/…/16 - JEUX DE TAVERNE.md`) :
- *  · l.42 « vous avez droit à trois coups pour abattre les 16 quilles […] Le total est le nombre de
+ * Verbatim des règles en cause (NADJ 54-69) :
+ *  · NADJ 58 l.9 « vous avez droit à trois coups pour abattre les 16 quilles […] Le total est le nombre de
  *    quilles que vous abattez. Si vous obtenez un Critique, vous renversez toutes les quilles. » ;
- *  · l.70 « Un Critique vous permet à la place d'encercler la cible suivante sur la table, ce qui
+ *  · NADJ 60 l.7 « Un Critique vous permet à la place d'encercler la cible suivante sur la table, ce qui
  *    vous fait gagner plus de points. » ;
- *  · l.97 « Le but est de marquer un total d'exactement 501 points. Si vous marquez plus, votre tour
+ *  · NADJ 62 l.7 « Le but est de marquer un total d'exactement 501 points. Si vous marquez plus, votre tour
  *    est terminé, et les points marqués par votre dernière fléchette sont ignorés. » ;
- *  · l.57 « le joueur à qui appartient la boule qui a le plus de DR gagne » ;
- *  · l.25-28 « Si vous obtenez un Critique, vous remportez automatiquement la partie, pour peu qu'une
+ *  · NADJ 59 l.7 « le joueur à qui appartient la boule qui a le plus de DR gagne » ;
+ *  · NADJ 56 l.7-10 « Si vous obtenez un Critique, vous remportez automatiquement la partie, pour peu qu'une
  *    des conditions suivantes soit remplie : vous êtes le joueur nain et le nombre obtenu sur le dé
  *    des unités est égal ou inférieur au nombre de pièces elfes que vous avez prises […]. Sinon, le
  *    premier camp à prendre plus de la moitié des pièces de son adversaire l'emporte. Si les deux

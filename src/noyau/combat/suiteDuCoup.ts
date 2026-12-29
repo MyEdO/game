@@ -86,7 +86,7 @@ import { resumeEnemyTurn } from './passageDuTour';
 
 /**
  * Fait tomber le dé du PREMIER tir restant à la porte (étape `deDePiece`, à tous les sièges quand aucun ne tient le tireur), touché ou non (`incidentDuCoup`), puis naître son coup sur la
- * cible vivante (`toucheAuJetPose`), et l'applique par la couture du coup (MDG 14 l.128) ; les suivants voyagent dans sa suite (`enchainement: 'bordee'`), si
+ * cible vivante (`toucheAuJetPose`), et l'applique par la couture du coup (MDG 73 l.73) ; les suivants voyagent dans sa suite (`enchainement: 'bordee'`), si
  * bien qu'une fenêtre ouverte par un coup (sauvegarde, Critique) les reprend à sa fermeture. Une cible
  * hors de combat ne reçoit plus rien. Toutes les pièces ont fait feu : chaque tir dépense sa munition avant le premier coup.
  * Rend `true` quand un coup a suspendu.
@@ -285,7 +285,7 @@ export function jouerLaSuiteDuCoup(get: Get, set: SetFn, attacker: Combatant, ta
       }
       break;
     case 'chaine': suspendu = resumeCleaveChain(get, set, attacker, target, enchainement, touche.hit, restitution); break; // la chaîne reprend où elle s'est arrêtée
-    case 'bordee': // l'Action rendue APRÈS le `markActed` de l'application (MDG 14 l.37), puis le coup suivant
+    case 'bordee': // l'Action rendue APRÈS le `markActed` de l'application (MDG 72 l.32), puis le coup suivant
       { const b = get().battle; if (b) set({ battle: rendreLAction(b, enchainement.actedAvant) }); }
       suspendu = jouerLesTirsDeBordee(get, set, enchainement);
       break;
@@ -295,9 +295,9 @@ export function jouerLaSuiteDuCoup(get: Get, set: SetFn, attacker: Combatant, ta
       break;
     case 'tirRapide': suspendu = runPreemptShots(get, set, enchainement.faits); break; // la boucle des tireurs reprend (#997)
     case 'aucun': break; // le site d'origine a tranché : aucun balayage ne suit ce coup
-    case 'defenseVisee': // LDB 14 l.116
+    case 'defenseVisee': // LDB 14 l.114
     case 'apresCoup': suspendu = jouerLApresCoup(get, set, enchainement.queue); break; // LDB 10 l.1037 ; LDB 85 l.71
-    case 'subie': suspendu = poursuivreLaSerie(get, set) === MAIN_RENDUE; break; // MDG 15 l.144, l.148
+    case 'subie': suspendu = poursuivreLaSerie(get, set) === MAIN_RENDUE; break; // MDG 79 l.65, l.69
   }
   if (suspendu) return true;
   if (restitution && !portee) set({ battle: rendreLAction(get().battle!, restitution.prevActed) });
@@ -379,7 +379,7 @@ export function resumeMeleeAfterSuspension(
   get: Get, set: SetFn, attackerId: string, targetId: string, weapon: Weapon, res: AttackResult,
   // Ce que la fenêtre a tranché, et ce que la fenêtre de SAUVEGARDE (#1508) suspend EN PLUS du
   // Critique : les drapeaux du coup que l'applier doit rendre à l'identique (une Empoignade reprise
-  // sans son drapeau infligerait des Dégâts, LDB 14 l.159), et la chaîne de balayage parquée.
+  // sans son drapeau infligerait des Dégâts, LDB 14 l.157), et la chaîne de balayage parquée.
   coup: ApplicationDuCoup,
 ): void {
   const attacker = porteurParId(get(), attackerId);
@@ -433,7 +433,7 @@ export function resolveDeviation(get: Get, set: SetFn, etapeId: string, dev: Pen
 
 /** REPRISE du coup qu'une fenêtre de Blessure critique ou le tirage de sa Localisation a suspendu, `critiques` tranchées : un coup d'arme
  *  ré-entre `applyAttackResult` (après-coup compris) ; `critiques` absentes, une touche de Projectile passe encore ses sauvegardes ; une touche sans jet propre ré-entre son seul pipeline
- *  (MDG 13 l.582) ; une touche de Projectile ré-entre son application, puis joue le rebond d'« Attaques en chaîne » (`LDB 47 l.340`) qu'elle déclarait, sur les PB frais. */
+ *  (MDG 68 l.20) ; une touche de Projectile ré-entre son application, puis joue le rebond d'« Attaques en chaîne » (`LDB 47 l.340`) qu'elle déclarait, sur les PB frais. */
 export function reprendreLeCoup(get: Get, set: SetFn, dev: CoupALocaliser, critiques: readonly DecisionDeCritique[] | undefined): void {
   if (dev.mode === 'melee') {
     resumeMeleeAfterSuspension(get, set, dev.attackerId, dev.targetId, dev.weapon, dev.res, { critiques, suite: dev.suite });

@@ -1,6 +1,6 @@
 /**
  * La STATION à bord d'un marin (`affecterALaStation`, `shipCrew.ts`) : où il se trouve quand un Critique frappe une
- * présence (`MDG 13 l.678`). Contrat déclaré (`actionsDuNoyau.ts`) : épinglée sur `party` ET `battle.combatants`,
+ * présence (`MDG 70 l.29`). Contrat déclaré (`actionsDuNoyau.ts`) : épinglée sur `party` ET `battle.combatants`,
  * détachée par `null`, sans défaut.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -15,7 +15,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const marin = () => combattantDeTest({ id: 'm', label: 'M', kind: 'heros' });
 const stationDe = (ou: 'party' | 'battle') => (ou === 'party' ? banc.getState().party : banc.getState().battle!.combatants).find((c) => c.id === 'm')!.station;
 
-describe('affecterALaStation — MDG 13 l.678', () => {
+describe('affecterALaStation — MDG 70 l.29', () => {
   it('épingle une station du catalogue sur le marin du groupe ET de la bataille, puis la détache', () => {
     const station = stations.find((s) => s.id === 'greement')!.id;
     const m = marin();

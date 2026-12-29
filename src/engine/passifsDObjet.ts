@@ -1,7 +1,7 @@
 /**
  * Les ops PASSIVES des objets portés ou tenus d'un porteur, par la fiche de l'objet ou par ses Qualités : SEULE lecture,
  * que partagent les collecteurs de modificateurs (`passiveMods`), de Talents (`talentsOctroyes`) et de Traits
- * (`synchroniserLesTraitsConferes`). ADE II 04 l.216-228
+ * (`synchroniserLesTraitsConferes`). ADE II 21 l.214-226
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -17,7 +17,7 @@ import type { EffectSource, ItemInstance } from './types';
 import { isHeld } from './weaponLoad';
 
 /** `it` agit-il sur son porteur : porté ou tenu, ou tenu en main principale quand sa fiche l'exige (`enMainPrincipale`).
- *  ADE II 04 l.442 */
+ *  ADE II 21 l.440 */
 export const objetAgissant = (c: PorteurDObjets, it: Pick<ItemInstance, 'uid' | 'equipped' | 'enMainPrincipale'>): boolean =>
   (it.enMainPrincipale ? (c.weapons ?? []).some((w) => w.uid === it.uid && w.hand === 'main') : isHeld(c, it));
 
@@ -47,7 +47,7 @@ export const cleDuDonDeQualite = <D extends object>({ id, instance: { arg } }: R
 
 /** Lit les ops de PORTEUR que `retient` garde des Qualités qui servent un porteur par ses objets (`qualitesQuiServent`), chaque op
  *  d'une Qualité une fois par exemplaire de l'objet qui en porte le plus (`donsRetenus`). LDB 60 l.54 ; CRB 084 l.47 ;
- *  ADE II 04 l.212, l.216 ; DPG 33 l.19 */
+ *  ADE II 21 l.210, l.214 ; DPG 33 l.19 */
 function lecteurDesQualites(retient: (op: OpPassive) => boolean): (c: PorteurDObjets, cat: Catalogue) => PassifsDObjet[] {
   const sert = (op: OpPassive): boolean => duPorteur(op) && retient(op);
   /** L'objet a-t-il une Qualité qui donne une de ces ops à son porteur ? */
@@ -62,7 +62,7 @@ function lecteurDesQualites(retient: (op: OpPassive) => boolean): (c: PorteurDOb
 const toute = (): boolean => true;
 
 /** Les passifs de fiche des objets portés ou tenus de `c`, un par objet du catalogue, leurs gabarits lus sur sa
- *  spécialisation. ADE II 04 l.468 */
+ *  spécialisation. ADE II 21 l.466 */
 export const passifsDeFicheDesObjets = lecteurDesFiches(toute);
 
 /** Les ops de PORTEUR des Qualités qui servent `c` par ses objets (`lecteurDesQualites`). */
@@ -76,6 +76,6 @@ const deTalent = (op: OpPassive): boolean => op.op === 'grantTalent' || op.op ==
 const talentsDesFiches = lecteurDesFiches(deTalent);
 const talentsDesQualites = lecteurDesQualites(deTalent);
 
-/** De `passifsDesObjetsPortes`, ce qui octroie ou suspend un Talent. ADE II 04 l.228 ; ZI 13 l.906 */
+/** De `passifsDesObjetsPortes`, ce qui octroie ou suspend un Talent. ADE II 21 l.226 ; ZI 49 l.47 */
 export const talentsDesObjetsPortes = (c: PorteurDObjets, cat: Catalogue): PassifsDObjet[] =>
   [...talentsDesFiches(c), ...talentsDesQualites(c, cat)];

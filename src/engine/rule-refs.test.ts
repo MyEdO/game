@@ -29,7 +29,7 @@ import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
  *  forme. CLIQUET : ce jeu suit le TYPE clé pour clé. Une clé oubliée ici ferait sortir du scan tout
  *  littéral qui la porte, et le stock mesuré s'effondrerait sans qu'aucune règle soit liée (sonde A
  *  ci-dessous). La famille `'jet'` dit « hors du plafond des Difficultés » : `combineMods` ne combine
- *  que les circonstances (`LDB 14 l.48/95`) — aucun drapeau ne double cette information. */
+ *  que les circonstances (`LDB 14 l.48/93`) — aucun drapeau ne double cette information. */
 const MODLINE_KEYS = new Set(['label', 'value', 'dr', 'famille', 'ref', 'by']);
 
 /** L'expression est-elle syntaxiquement une CHAÎNE ? (`ModLine.value` est un nombre.) */

@@ -1,7 +1,7 @@
 /**
  * Intimider, Encourager, Seigneur de guerre et le transfert d'Avantage au cœur `4e` (#6165), joués sous le jeu des tests
  * 4e (`DUEL_4E`), depuis le LDB, chacun avec son témoin `5e` (`DUEL_5E`) : LDB 09 l.124-128, l.204-207, l.273, l.287 ;
- * LDB 10 l.1079-1085 ; LDB 14 l.208 ; LDB 21 l.9 ; LDB 85 l.179 ; M1, M3 de #6901.
+ * LDB 10 l.1079-1085 ; LDB 14 l.206 ; LDB 21 l.9 ; LDB 85 l.179 ; M1, M3 de #6901.
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -115,7 +115,7 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
     banc.jusquA((s) => combatAdvanceBlocked(s) || !tientLeTour(s.battle, E.id));
   }
 
-  describe('Intimider (LDB 09 l.273, l.287 ; LDB 14 l.208)', () => {
+  describe('Intimider (LDB 09 l.273, l.287 ; LDB 14 l.206)', () => {
     it('4e : opposé au meilleur Calme en vue, la Peur d’Indice 1 sur Bonus de Force + DR cibles, l’adversaire choisi d’abord, +1 Avantage au gagnant', () => {
       const { H: [H], E } = combat([herosDeLElan()], 3);
       vif(E[2]).skills = [...vif(E[2]).skills, { id: 'calme', characteristic: 'force-mentale', advances: 20 }];
@@ -221,7 +221,7 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
       expect(calme([{ talentId: SENSIBLE, times: 1 }]) - calme([])).toBe(-2);
     });
 
-    it('4e : le Calme opposé à Intimider résiste aussi à une Compétence d’influence, aux deux voies (VDM 04 l.428)', () => {
+    it('4e : le Calme opposé à Intimider résiste aussi à une Compétence d’influence, aux deux voies (VDM 27 l.179)', () => {
       const INFLUENCE = { op: 'testMod', amount: 2, unite: 'dr', contexte: 'influence' };
       const deLIA = (ops: object[]): number => {
         const { E: [E] } = combat([herosDeLElan()], 1, IMPERTURBABLE_4E);
@@ -243,7 +243,7 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
       expect(duHeros([INFLUENCE]) - duHeros([])).toBe(2);
     });
 
-    it('4e : un jeton contre un Trait Psychologique inverse le Calme du héros intimidé (ADE II 09 l.33)', () => {
+    it('4e : un jeton contre un Trait Psychologique inverse le Calme du héros intimidé (ADE II 34 l.11)', () => {
       const { H: [H], E: [C] } = combat([herosDeLElan()], 1, IMPERTURBABLE_4E, true);
       poser(H, [{ op: 'grantReverseToken', skill: { id: 'calme' }, contexte: 'psych' }]);
       startIntimider(banc.getState, banc.setState, vif(C), 'intimider', H.id);

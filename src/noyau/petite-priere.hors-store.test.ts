@@ -1,5 +1,5 @@
 /**
- * « Petites Prières » (LDB 25 l.22-24) — câblage effet de scène : un NON-Béni qui prie sur un site
+ * « Petites Prières » (LDB 25 l.20-22) — câblage effet de scène : un NON-Béni qui prie sur un site
  * sacré peut être exaucé (1d100 secret, seuil relevé par la Compétence Prière) ; exaucé → la récompense
  * authorée (Flow) s'applique. Gaté par l'option `priere-petites`.
  */
@@ -57,7 +57,7 @@ describe('Petites Prières (LDB 25) — effet de scène', () => {
     expect(banc.getState().party[0].xp).toBe(50);
   });
 
-  it('un d100 que le MJ seul lit : à 01 il ouvre la récompense, à 50 rien d’autre (LDB 25 l.24)', () => {
+  it('un d100 que le MJ seul lit : à 01 il ouvre la récompense, à 50 rien d’autre (LDB 25 l.22)', () => {
     const leDe = [{ kind: 'effetDe', spec: { n: 1, sides: 100 }, auMJ: true }];
     expect([prierAuDe(1), banc.getState().party[0].xp]).toEqual([leDe, 50]);
     expect([prierAuDe(50), banc.getState().party[0].xp, banc.getState().journal]).toEqual([leDe, 0, []]);

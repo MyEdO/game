@@ -1,5 +1,5 @@
 /**
- * Un objet porté confère les Traits de sa fiche et de ses Qualités, et les reprend quand il se retire. ADE II 04 l.482 ;
+ * Un objet porté confère les Traits de sa fiche et de ses Qualités, et les reprend quand il se retire. ADE II 21 l.480 ;
  * Lustria 39 l.31
  */
 import { describe, expect, it } from 'vitest';

@@ -1,7 +1,7 @@
 /**
  * La pièce qui joue une manœuvre au lieu d'un tir : un seul jet du servant contre une Esquive par corps, sur la cible, autour
  * d'elle et entre elle et l'engin, au prix de la pièce. Et le tir indirect, qui paie comme le tir direct. Joué par les gestes du
- * noyau, sur deux engins et leurs pièces de fixture. EW 19 l.5-19, l.66 ; AA 10 l.169-171 ; #7491
+ * noyau, sur deux engins et leurs pièces de fixture. EW 19 l.5-19, l.66 ; AA 78 l.35-37 ; #7491
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
@@ -280,7 +280,7 @@ describe('au milieu des Esquives', () => {
   });
 });
 
-describe('le tir indirect paie comme le tir direct (AA 10 l.169-171 ; EW 19 l.5-9)', () => {
+describe('le tir indirect paie comme le tir direct (AA 78 l.35-37 ; EW 19 l.5-9)', () => {
   const bombarder = (de: number): void => {
     lancer({ engin: 'mortier-de-test', prix: 4 });
     g().armerLAttaque('poste');

@@ -1,7 +1,7 @@
 /**
  * Les ouvrages d'un héros d'un interlude à l'autre (MyEdO/game#7490) : plusieurs à la fois, chacun à son Test étendu, un travail à
  * DR fixe coté par ses options et achevé selon elles, mené sur place, à plusieurs et aidé, abandonné, gardé en sauvegarde.
- * LDB 23 l.76-102 ; CRB 048 l.98-127 ; LSS 42 l.13-73
+ * LDB 23 l.74-100 ; CRB 048 l.98-127 ; LSS 42 l.13-73
  *
  * Activités, objet, sortes d'établissement DÉCLARÉS par la suite.
  */
@@ -173,7 +173,7 @@ describe('un travail à DR fixe (LSS 42 l.46-73)', () => {
   });
 });
 
-describe('plusieurs ouvrages à la fois (LDB 23 l.102)', () => {
+describe('plusieurs ouvrages à la fois (LDB 23 l.100)', () => {
   it('chacun avance seul, et le choix dit lequel poursuivre', () => {
     const banc = monter([heros(A, FORGERON)]);
     pratiquer(banc.getState, A, ARTISANAT, { ouvrage: OUVRAGE });

@@ -146,11 +146,13 @@ Les cavaliers ont été payés pour divulguer cette information s'ils venaient �
 
 Si les Personnages interrogent le cavalier sur l'identité de l'agent de Gausser, il dit qu'il n'en sait rien ; mais lorsqu'on lui demande si celui-ci portait des vêtements pourpres, il répond : *« Elle portait un très beau chapeau violet. »*
 
-### CAVALIER DU FLÉAU **M CC CT F E I Ag Dex Int FM Soc B**
+### CAVALIER DU FLÉAU
+
+| M   | CC  | CT  | F   | E   | I   | Ag  | Dex | Int | FM  | Soc | B   |
+|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|
+| 4   | 50  | 40  | 45  | 30  | 30  | 45  | 30  | 30  | 30  | 30  | 13  |
 
 **Compétences :** Calme 40, Chevaucher (Cheval) 60, Corps à corps (Base) 65, Emprise sur les animaux 40, Langue (Bataille) 40, Perception 45, Projectiles (Poudre noire) 45, Résistance 45, Soin aux animaux 40, Survie en
-
-4 50 40 45 30 30 45 30 30 30 30 13
 
 extérieur 40 **Talents :** Cavalier émérite, Guerrier né
 

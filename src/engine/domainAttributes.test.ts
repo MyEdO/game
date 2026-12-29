@@ -313,7 +313,7 @@ describe('Cieux — arc d’Azyr (LDB 48 l.106) : géométrie on:{near} + bypass
   });
 });
 
-describe('Magie des mers (MDG 02 l.177-185) — 4 Domaines, seaModifier (DomainData)', () => {
+describe('Magie des mers (MDG 11 l.7-15) — 4 Domaines, seaModifier (DomainData)', () => {
   const feuSpell = { label: 'Test Feu', ecole: 'Magie des Arcanes', subType: 'Feu', domain: { id: 'feu' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
   const vieSpell = { label: 'Test Vie', ecole: 'Magie des Arcanes', subType: 'Vie', domain: { id: 'vie' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
   const cieuxSpell = { label: 'Test Cieux', ecole: 'Magie des Arcanes', subType: 'Cieux', domain: { id: 'cieux' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
@@ -341,7 +341,7 @@ describe('Magie des mers (MDG 02 l.177-185) — 4 Domaines, seaModifier (DomainD
     expect(domainSeaWidensCritFumble(otherSpell, true, CATALOGUE)).toBe(false);
   });
 
-  it('Feu (Aqshy, l.182) : « Les Tests de Focalisation pour ce Domaine subissent -1 DR »', () => {
+  it('Feu (Aqshy, MDG 11 l.11) : « Les Tests de Focalisation pour ce Domaine subissent -1 DR »', () => {
     expect(domainSeaFocalisationDR(feuSpell, true, CATALOGUE)).toBe(-1);
     const w = caster('feu');
     const off = resolveFocus(w, feuSpell, seq([21]), 'intermediaire', false, undefined, undefined, {}, CATALOGUE); // 21 : succès non-double, DR 2
@@ -349,7 +349,7 @@ describe('Magie des mers (MDG 02 l.177-185) — 4 Domaines, seaModifier (DomainD
     expect(sea.dr).toBe(Math.max(0, off.dr - 1));
   });
 
-  it("Vie (Ghyran, l.186) : « Les DR des Tests de Focalisation sont doublés sur les mers »", () => {
+  it("Vie (Ghyran, MDG 11 l.15) : « Les DR des Tests de Focalisation sont doublés sur les mers »", () => {
     expect(domainSeaFocalisationDoubled(vieSpell, true, CATALOGUE)).toBe(true);
     const w = caster('vie');
     const off = resolveFocus(w, vieSpell, seq([21]), 'intermediaire', false, undefined, undefined, {}, CATALOGUE);
@@ -357,12 +357,12 @@ describe('Magie des mers (MDG 02 l.177-185) — 4 Domaines, seaModifier (DomainD
     expect(sea.dr).toBe(off.dr * 2);
   });
 
-  it("Vie (Ghyran, l.186) : « une Focalisation Critique donne une Incantation Imparfaite Majeure au lieu de Mineure »", () => {
+  it("Vie (Ghyran, MDG 11 l.15) : « une Focalisation Critique donne une Incantation Imparfaite Majeure au lieu de Mineure »", () => {
     expect(domainSeaFocusCritMiscastMajeure(vieSpell, true, CATALOGUE)).toBe(true);
     expect(domainSeaFocusCritMiscastMajeure(feuSpell, true, CATALOGUE)).toBe(false); // seul Vie porte ce marqueur
   });
 
-  it("Cieux (Azyr, l.184) : « +1 DR » en Violente tempête, « -1 DR » en Calme plat sur l'Incantation", () => {
+  it("Cieux (Azyr, MDG 11 l.13) : « +1 DR » en Violente tempête, « -1 DR » en Calme plat sur l'Incantation", () => {
     expect(domainSeaIncantationDR(cieuxSpell, true, 'violente-tempete', CATALOGUE)).toBe(1);
     expect(domainSeaIncantationDR(cieuxSpell, true, 'calme-plat', CATALOGUE)).toBe(-1);
     expect(domainSeaIncantationDR(cieuxSpell, true, 'legere-brise', CATALOGUE)).toBe(0); // vent neutre : silence RAW
@@ -374,7 +374,7 @@ describe('Magie des mers (MDG 02 l.177-185) — 4 Domaines, seaModifier (DomainD
     expect(calm.sl).toBe(off.sl - 1);
   });
 
-  it("Bête (Ghur, l.180) : Critique/Maladresse d'Incantation déclenchés aussi sur un résultat finissant par 0, en mer", () => {
+  it("Bête (Ghur, MDG 11 l.9) : Critique/Maladresse d'Incantation déclenchés aussi sur un résultat finissant par 0, en mer", () => {
     expect(domainSeaWidensCritFumble(beteSpell, true, CATALOGUE)).toBe(true);
     const w = caster('bete');
     // 40 (succès, pas un double) : Critique seulement si widen (Bête + mer).
@@ -396,7 +396,7 @@ describe('Bete — Peur 1 pour 1d10 Rounds apres un Sort de la Bete reussi (LDB 
   });
 });
 
-describe('Rubrique de VENT du Domaine (VDM 04 l.48-56, folio 55) — windModifiers (DomainData)', () => {
+describe('Rubrique de VENT du Domaine (VDM 23 l.27-35, folio 55) — windModifiers (DomainData)', () => {
   const hyshSpell = { label: 'Test Lumière', ecole: 'Magie des Arcanes', subType: 'Lumière', domain: { id: 'lumiere' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
   const metalSpell = { label: 'Test Métal', ecole: 'Magie des Arcanes', subType: 'Métal', domain: { id: 'metal' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
 
@@ -422,7 +422,7 @@ describe('Rubrique de VENT du Domaine (VDM 04 l.48-56, folio 55) — windModifie
     expect(domainWindDR(metalSpell, 'focalisation', undefined, CATALOGUE)).toBe(0);
   });
 
-  it("l'assistant qui chante annule les DEUX pénalités (l.52) — circonstance signalée par l'appelant", () => {
+  it("l'assistant qui chante annule les DEUX pénalités (VDM 23 l.31) — circonstance signalée par l'appelant", () => {
     const chante = { circumstances: ['assistance-chantee'] };
     expect(domainWindDR(hyshSpell, 'incantation', chante, CATALOGUE)).toBe(0);
     expect(domainWindDR(hyshSpell, 'focalisation', chante, CATALOGUE)).toBe(0);

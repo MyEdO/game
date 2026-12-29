@@ -32,7 +32,7 @@ const doc = document(
     parent: { label: 'Lieu parent', inverseCodex: true, hint: 'Lieu englobant dans la hiérarchie de la carte ; absent = racine' },
     prefix: { label: 'Préfixe du nom', hint: 'Aucun consommateur mesuré, valeur nulle sur toutes les entrées' },
     suffix: { label: 'Suffixe du nom', hint: 'Aucun consommateur mesuré hors de ce document' },
-    taille: { label: 'Taille', hint: 'Indice de Taille de la communauté (1 hameau, 2 village, 3 ville, 4 grande ville), MSRC 13 l.44-50' },
+    taille: { label: 'Taille', hint: 'Indice de Taille de la communauté (1 hameau, 2 village, 3 ville, 4 grande ville), MSRC 40 l.43-49' },
     provenanceDeLaTaille: { label: 'Provenance de la taille', hint: 'Le livre et la page, ou la raison maison de la Taille' },
     releve: { label: 'Relevé géographique', hint: 'La ligne que l’index géographique d’un livre donne au lieu : dirigeant, population, Richesse, production, garnison et milice' },
   },

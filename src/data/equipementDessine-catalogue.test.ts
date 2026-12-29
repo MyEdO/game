@@ -187,7 +187,7 @@ describe('armes dessinées — armes rangées (#2948)', () => {
     expect(ranges.map((w) => [w.subType, armeDeDessin(w, undefined, catalogueDuProcessus()).hands])).toEqual([['base', 1]]);
   });
 
-  it('une baliste équipée (AA 10 l.179) n’entre dans aucun set : ni tenue, ni rangée', () => {
+  it('une baliste équipée (AA 78 l.45) n’entre dans aucun set : ni tenue, ni rangée', () => {
     const c = porteur({ kind: 'heros', items: [{ ...porte('arme-simple'), uid: 'arme-simple' }, baliste()] });
     recomputeLoadout(c, catalogueDuProcessus());
     expect(c.loadouts!.map((lo) => lo.main)).toEqual(['arme-simple', undefined]);

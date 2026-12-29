@@ -13,7 +13,7 @@ import {
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
-/** Compétence de Navigation d'une Cogue (`propulsionsDuNavire`, MDG 13 l.18-19). */
+/** Compétence de Navigation d'une Cogue (`propulsionsDuNavire`, MDG 60 l.8-9). */
 const NAVIGATION = propulsionsDuNavire('cogue', undefined, 'maritime', catalogueDuProcessus())[0].competence;
 
 // Marin minimal (carac d'instance = Dex → valeur prévisible = Dex + avances), calqué sur crew-roles.test.ts.
@@ -30,7 +30,7 @@ const hull = (crewIds: string[], creatureId = 'cogue'): Combatant =>
 
 const getWith = (vessel: unknown): Get => (() => ({ vessel, catalogue: catalogueDuProcessus() })) as unknown as Get;
 
-describe('shipCrewAssignments — équipage → rôles pour un Test (MDG 14)', () => {
+describe('shipCrewAssignments — équipage → rôles pour un Test (MDG 71-77)', () => {
   it('rôle ÉPINGLÉ respecté ; rôle HORS du type de Test exclu', () => {
     const timonier = mk('t', 50, [{ id: 'voile', advances: 30, spec: 'cogue' }], 'timonier');
     const artilleur = mk('g', 50, [{ id: 'projectiles', advances: 30, spec: 'poudre-noire' }], 'artilleur');
@@ -40,7 +40,7 @@ describe('shipCrewAssignments — équipage → rôles pour un Test (MDG 14)', (
     expect(a[0].crew.id).toBe('t');
   });
 
-  it('plusieurs membres au MÊME rôle (MDG 14 l.9 « plusieurs Personnages peuvent contribuer ») → tous contribuent', () => {
+  it('plusieurs membres au MÊME rôle (MDG 72 l.5 « plusieurs Personnages peuvent contribuer ») → tous contribuent', () => {
     const c1 = mk('a', 30, [{ id: 'voile', advances: 20, spec: 'cogue' }], 'timonier'); // Voile 50
     const c2 = mk('b', 60, [{ id: 'voile', advances: 20, spec: 'cogue' }], 'timonier'); // Voile 80
     const ship = hull(['a', 'b']);
@@ -56,7 +56,7 @@ describe('shipCrewAssignments — équipage → rôles pour un Test (MDG 14)', (
   });
 });
 
-describe('shipDefaultRoles — défaut GLOBAL : essentiel rempli en 1er + PJ étalés (MDG 14)', () => {
+describe('shipDefaultRoles — défaut GLOBAL : essentiel rempli en 1er + PJ étalés (MDG 72)', () => {
   it('remplit l’ESSENTIEL d’abord puis étale (pas 2 sur le même poste spécifique)', () => {
     const cap = mk('cap', 50, [{ id: 'commandement', advances: 30 }]); // → Capitaine
     const nav = mk('nav', 50, [{ id: 'orientation', advances: 30 }]);   // → Navigateur
@@ -78,7 +78,7 @@ describe('shipDefaultRoles — défaut GLOBAL : essentiel rempli en 1er + PJ ét
     expect(roles.has('ko'), 'l’Inconscient n’est pas posté Mousse').toBe(false);
   });
 
-  it('Voile sans Augmentation n’est pas une formation : ni Timonier ni Mousse par défaut (MDG 14 l.25, LDB 09 l.30)', () => {
+  it('Voile sans Augmentation n’est pas une formation : ni Timonier ni Mousse par défaut (MDG 72 l.21, LDB 09 l.30)', () => {
     const cap = mk('cap', 50, [{ id: 'commandement', advances: 30 }]);
     const profane = mk('profane', 60, [{ id: 'voile', advances: 0, spec: 'cogue' }]);
     const roles = shipDefaultRoles([cap, profane], 'progression', NAVIGATION);
@@ -86,7 +86,7 @@ describe('shipDefaultRoles — défaut GLOBAL : essentiel rempli en 1er + PJ ét
     expect(roles.has('profane'), 'il ne peut pas tenter le Test de Voile').toBe(false);
   });
 
-  it('un rôle ÉPINGLÉ est respecté et peut être MULTI (l.9)', () => {
+  it('un rôle ÉPINGLÉ est respecté et peut être MULTI (MDG 72 l.5)', () => {
     const a = mk('a', 50, [{ id: 'voile', advances: 20, spec: 'cogue' }], 'timonier');
     const b = mk('b', 60, [{ id: 'voile', advances: 20, spec: 'cogue' }], 'timonier');
     const roles = shipDefaultRoles([a, b], 'manoeuvre', NAVIGATION);
@@ -108,7 +108,7 @@ describe('shipMoraleScore — pont campagne → combat', () => {
     expect(varierLaJaugeDuNavire(getWith(vessel), refuse, autre, jaugeDuMoral(catalogueDuProcessus()), -3)).toEqual([]);
   });
 
-  it('le DR plat du palier de Moral joue à tout Test d’équipage du navire de campagne, jamais à une autre coque (MDG 14 l.187-202)', () => {
+  it('le DR plat du palier de Moral joue à tout Test d’équipage du navire de campagne, jamais à une autre coque (MDG 74 l.56-71)', () => {
     const ship = hull([], 'cogue');
     const autre = hull([], 'cogue');
     const dr = (score: number, coque = ship) => {
@@ -121,7 +121,7 @@ describe('shipMoraleScore — pont campagne → combat', () => {
   });
 });
 
-describe('la Compétence d’un rôle sous la propulsion en vigueur (MDG 13 l.17-19 ; MDG 14 l.24-32)', () => {
+describe('la Compétence d’un rôle sous la propulsion en vigueur (MDG 60 l.7-9 ; MDG 72 l.20-28)', () => {
   it('le Timonier teste celle de la propulsion ; le Mousse garde son choix de Voile ou de Ramer', () => {
     const marin = mk('m', 30, [{ id: 'voile', spec: 'cogue', advances: 20 }, { id: 'ramer', advances: 5 }, { id: 'metier', spec: 'ingenieur', advances: 10 }]);
     const teste = (roleId: string, competence: typeof NAVIGATION) => crewRoleValue(marin, entreeDe('crewRoles', roleId, catalogueDuProcessus())!, competence).used;
@@ -134,7 +134,7 @@ describe('la Compétence d’un rôle sous la propulsion en vigueur (MDG 13 l.17
 
 describe('crewTestContributors — sens transmis au RANKING du marin représentant (#158)', () => {
   it('Test VISUEL (phare, sense "vue") : ne pénalise pas un marin sourd dans le choix du représentant', () => {
-    // Deux marins « vigie », aucun PJ → UN représentant choisi par crewRoleValue (l.39/41).
+    // Deux marins « vigie », aucun PJ → UN représentant choisi par crewRoleValue (MDG 72 l.34/36).
     const deaf = { ...mk('deaf', 40, [{ id: 'perception', advances: 0 }], 'vigie'), traumas: [traumaById('surdite', 'tete')] } as Combatant;
     const hearing = mk('hearing', 30, [{ id: 'perception', advances: 0 }], 'vigie');
     const ship = hull([deaf.id, hearing.id]);

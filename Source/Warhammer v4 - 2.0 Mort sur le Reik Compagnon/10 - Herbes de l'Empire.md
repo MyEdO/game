@@ -1,0 +1,209 @@
+*Pages PDF 10-16*
+
+### <span id="page-9-0" data-folio="10"></span>**HERBES DE L'EMPIRE**
+
+La liste qui suit est une sélection d'herbes communément utilisées à travers l'Empire, enrichie de conseils sur leurs usages et leur préparation tirés de *La Concordance générale des herbes communes selon les régions* d'Hortensia Flaquepeton. Cette liste a beau ne pas être exhaustive, elle constitue une bonne base pour étendre le répertoire de tout herboriste ou apothicaire en herbe.
+
+### **Agurk**
+
+**Préparation :** Infusion, Potion
+
+Inhaler les vapeurs d'une infusion d'agurk provoque de légers tremblements (Dextérité –20) pendant trois heures, sauf si le Personnage réussit un Test de **Résistance Intermédiaire (+0)** ou s'il est immunisé au poison.
+
+Sous forme de potion, l'agurk est un poison potentiellement mortel. Elle inflige 2 États *Empoisonné*, qui peuvent être combattus par un Test de **Résistance Complexe (–10)**.
+
+#### UN SOIN ELFIQUE
+
+Cette herbe est généralement connue sous le nom d'agurk, mais dans le Moot, on l'appelle la grelottelle. Elle est appelée *Zitterwort* dans l'Empire, *Trema* en Tilée, et *Gysenblat* en Norsca. Les elfes l'appellent *Echryddeillen*. Elle pousse dans les prairies au sol sec, mais pas trop sableux. Pour la préparer, retirez les tiges et jetez-les. Faites sécher les feuilles près du feu pendant au moins une semaine. Cette herbe améliore la circulation sanguine, et peut aider les personnes atteintes d'un gros rhume à s'en débarrasser. Elle ne doit surtout pas être utilisée en cas de fièvre, car elle fait augmenter la température corporelle. Pour utiliser l'herbe, placez quelques feuilles dans un bol d'eau bouillante, faites-les infuser une minute ou deux, ou jusqu'à ce que l'eau prenne de la couleur, et laissez le patient inhaler les vapeurs pendant trois à quatre minutes. Le patient devrait alors se mettre à trembler : assurez-vous qu'il est à l'aise et gardez-le à l'œil les trois ou quatre heures suivantes. Si les tremblements persistent, vous pouvez lui administrer un sédatif léger. Assurez-vous de bien jeter l'infusion qui reste, et ne laissez personne en boire : elle peut causer des convulsions mortelles si elle est avalée.
+
+#### <span id="page-10-0" data-folio="11"></span>**Alfunas**
+
+**Préparation :** Cataplasme
+
+Les feuilles charnues de cette plante, broyées et réduites en pâte, permettent de diviser par deux le temps de guérison d'un os cassé ou disloqué. Pour cela, appliquez une dose de pâte sur la blessure tous les jours jusqu'à ce qu'elle soit totalement guérie.
+
+#### LES DÉLICES DU REBOUTEUX
+
+Alfunas est le nom elfique de cette plante, et celui par lequel elle est le plus connue à travers l'Empire. Et pour cause, les elfes des bois ont le quasi-monopole de sa production. Dans le Moot, on l'appelle *ossille*, les Bretonniens l'appellent *ossefeuille*, et les Tiléens *ossoripa*. Certains érudits l'appellent *folium emendata*.
+
+Pour que la pâte atteigne son plein potentiel, il est conseillé de la laisser reposer dans un bocal fermé dans un lieu frais et sec, comme une cave à légumes, pendant au moins deux semaines. Faites attention à ne pas la laisser s'assécher : quand vous commencez à voir des craquelures à la surface de la pâte, scellez le bocal avec de la cire ou fermez-le hermétiquement avec un bouchon en liège.
+
+### **Aromage**
+
+**Préparation :** Infusion, Potion
+
+L'aromage appartient à la même famille que la feuille de mage, mais ses effets sont légèrement différents. Au lieu d'augmenter l'énergie magique, elle la diminue. Un lanceur de sorts qui boit une infusion d'aromage subit un malus de –10 à tous ses Tests d'Incantation pendant un nombre d'heures égal à 10 moins son Bonus d'Endurance. Il bénéficie cependant d'un bonus de +10 à ses Tests pour résister aux effets magiques dirigés contre lui pendant ce temps.
+
+Une potion d'aromage a les mêmes avantages et inconvénients qu'une infusion, mais ses effets ne durent qu'une heure. Cependant, pendant cette heure, toute personne ayant consommé une potion d'aromage apparaîtra complètement banale pour les Personnages doués de Seconde vue, et toute trace de magie qu'elle portait sur elle avant deviendra indétectable. Cet effet cesse si elle fait quoi que ce soit de magique pendant ce temps. Les répurgateurs de tout l'Empire ont essayé de faire oublier à tous cette propriété de l'aromage, avec un succès mitigé.
+
+#### L'AMIE DU RÉPURGATEUR
+
+Dans le Moot, on appelle cette plante aromage. Elle est aussi connue sous les noms de *unzauber*, fléau du sorcier, *feuille contraire* et l'amie du répurgateur. En apparence, elle ressemble à une feuille de mage, et les deux peuvent aisément être confondues par un œil profane. Une fois séchées, ses feuilles peuvent être consommées sous forme d'infusion, et aident le patient à résister à toute blessure ayant une cause magique. Il convient d'entreposer l'aromage séché séparément d'autres ingrédients magiques comme la racine de tombe ou la feuille de mage, car la proximité avec cette plante peut leur faire perdre de leur pouvoir.
+
+### DEUX SUR TROIS, C'EST PAS SI MAL
+
+L'apothicaire Fritz Schubert a un problème. Il y a quelques semaines, un individu louche, mais visiblement fortuné est venu le consulter pour lui demander une préparation à base d'aromage, dont Fritz n'avait jamais entendu parler. L'individu, un certain Schultz Langhosen, a commandé trois potions. Il a payé une belle somme pour qu'elles soient prêtes rapidement. Fritz a tout de suite accepté cette offre étrange, bien qu'il n'ait eu en réserve que de quoi faire deux potions. Certain qu'elles n'auraient aucun effet utile de toute façon, il en a concocté trois, dont une fausse, d'apparence similaire aux deux autres, mais complètement inutile.
+
+Il y a trois jours, Schultz Langhosen a été brûlé sur l'échafaud en tant que sorcier dissident, et les autorités sont à la recherche de ses deux complices, qui eux ont mystérieusement réussi à échapper à un répurgateur et au sorcier officiel avec qui il travaille. Maintenant, les deux partenaires en colère de Langhosen et le répurgateur sont à la recherche de l'apothicaire terrifié qui a désespérément besoin d'aide pour prouver son innocence. Si tant est qu'il soit innocent…
+
+### **Cervolent**
+
+**Préparation :** Infusion, Cataplasme
+
+Le cervolent est une neurotoxine très légère. Son infusion a un goût amer, et, si elle est ajoutée à une boisson, son goût pourra être détecté par un Test de **Perception Complexe (–10)**. Un Personnage qui boit une infusion de cervolent doit réussir un Test de **Résistance Intermédiaire (+0)** ou subir un malus de –10 à ses jets d'Intelligence et de Force mentale pendant 2d10+4 heures. Une personne ne peut recevoir qu'une dose à la fois ; toute dose supplémentaire est sans effet. Le Trait Immunité (Poison) annule complètement les effets du cervolent.
+
+Un cataplasme obtenu à partir de cette plante a un effet complètement différent : appliquée à une blessure récente, elle permet d'annuler un État *Hémorragique*. Cependant, à partir de deux doses, il faut faire un Test de **Résistance Intermédiaire (+0)** pour éviter les mêmes effets néfastes qu'avec une infusion de cervolent, comme décrit ci-dessus.
+
+#### <span id="page-11-0" data-folio="12"></span>CERVOLENT
+
+Je sais que certaines personnes ne considèrent cette plante que comme un simple poison, mais elle s'avère très utile dans des cas extrêmes d'hystérie nerveuse, pour empêcher un patient de se blesser, par exemple, ou bien lorsqu'une douleur ou infection empêche le patient de dormir. Si la dose est rigoureusement contrôlée, et que la température et la respiration du patient sont surveillées, j'estime que le danger est négligeable. Cette plante pousse dans les zones marécageuses et abonde souvent près des nénuphars. Pour l'utiliser, il faut d'abord tremper la racine dans de l'eau salée pendant trois jours et trois nuits pour en laver toute impureté, puis la sécher dans une casserole près du feu pendant deux jours, ou jusqu'à ce qu'elle résonne comme du bois lorsqu'on la frappe avec une fourchette. Il faut alors la râper finement, la mélanger avec un peu de noix de muscade si possible, puis la placer dans un petit sac de tissu et l'accrocher dans la cheminée pour la fumer pendant deux jours. La poudre ainsi obtenue doit alors être infusée pendant deux jours dans un volume d'eau auquel on aura ajouté un filet de vinaigre. Le liquide doit ensuite être filtré, et peut désormais être ajouté en petite quantité à du thé sucré ou du vin chaud.
+
+### **Feuille d'araignée**
+
+**Préparation :** Cataplasme, Cru
+
+Un cataplasme de feuille d'araignée maintenu contre une plaie avec un bandage serré retire un État *Hémorragique* par DR obtenu au Test de **Guérison** qu'a dû faire la personne qui a posé le bandage.
+
+Cette plante est moins efficace crue. Une simple feuille d'araignée placée sous un bandage retire un État *Hémorragique* si le Test de **Guérison** est réussi.
+
+### FEUILLE D'ARAIGNÉE
+
+Cette herbe tient son nom de la forme et la disposition de ses longues feuilles étroites. Le tout ressemble à une araignée empalée sur une tige, les pattes en l'air. Dans toutes les régions du Vieux Monde, on l'appelle par un nom qui veut dire « feuille d'araignée ». Dans des contrées reculées, certains guérisseurs (des humains, pour la plupart) enroulent même la plante dans des toiles d'araignée avant de l'appliquer sur une blessure, persuadés qu'une espèce d'affinité magique entre la plante et l'animal renforcera la puissance du traitement. D'après mon expérience, il n'en est rien.
+
+### **Feuille de mage**
+
+**Préparation :** Cru
+
+La feuille de mage se mange fraîche, et garde ses pouvoirs pendant une semaine après sa récolte. Comme son nom le suggère, elle est utilisée exclusivement par les lanceurs de sorts. Une dose donne au lanceur un bonus de +10 à son prochain Test d'**Incantation**, mais pour chaque nouvelle dose prise, il faut lancer 1d10. Si le résultat est inférieur ou égal au nombre de doses déjà prises ce jour-là, la plante ne fait pas effet.
+
+#### L'AUBAINE DU SORCIER
+
+Au départ, je n'étais pas sûre de traiter de cette herbe, étant donné qu'elle n'a aucune propriété médicinale. Cependant, ses effets magiques sont assez connus pour que je mentionne ses différents noms à travers les régions, cela évitera à mes lecteurs de croire qu'il existe plusieurs plantes avec les mêmes propriétés. Les elfes l'appellent *daionillyseiwyn*, ce qui, si j'en crois mes recherches, veut dire « la bonne plante ». En Norsca, elle s'appelle *troldblat*, en Bretonnie la *feuille sorcière*, en Tilée *folimaggi* (une version abâtardie de l'appellation classique *folia magii*) et enfin, *draodill* en Albion, ce qu'on pourrait traduire par « La feuille des Druides ».
+
+### <span id="page-12-0" data-folio="13"></span>TRIAGE SUR LE REIK
+
+En descendant le fleuve, les Personnages croisent une barge aux occupants très mal en point. Ils souffrent tous d'une terrible maladie, mais leurs multiples symptômes ne sont pas tout à fait les mêmes d'une personne à l'autre. À cause des tremblements inexpliqués, des maux de tête insupportables, des nausées, des saignements, et autres maux qui affligent l'équipage, la barge n'a eu le droit d'accoster nulle part où aurait pu se trouver un Doktor. Il est évident que, si personne n'aide les matelots, plusieurs mourront. Ce n'est que grâce aux soins de l'herboriste bretonnienne Marie Du Pont, qui se trouvait par hasard sur le bateau pour assurer le bon transport de ses précieuses herbes médicinales, qu'ils ont pu survivre jusque-là !
+
+L'équipage l'ignore, mais l'herboriste est en fait la cause de leur tourment. Quelques jours plus tôt, à cause de sacs d'herbes séchées mal emballées et d'un tonneau de brandy percé, certaines de ses préparations ont contaminé les réserves d'eau douce de la barge. À petites doses, la plupart de ses herbes sont thérapeutiques, mais de grandes quantités mélangées n'importe comment peuvent être particulièrement dangereuses ! Marie étudie encore les herbes de l'Empire, et ne connaît pas tous leurs effets. Elle cherche désespérément un antidote pour chaque malade avant qu'il ne soit trop tard, et récompensera tout herboriste spécialiste de la flore locale qui pourra l'aider !
+
+#### *Gesundheit* **Préparation :** Cataplasme
+
+Un cataplasme de feuilles de *gesundheit* appliqué sur une *Blessure Purulente* (**WFJDR**, p. 186) permet au patient de faire un Test de **Résistance Accessible (+20)** en réduire la durée d'un jour par DR obtenu. Cette opération peut être réalisée seulement une fois par jour, avec un cataplasme frais à chaque fois, et ce jusqu'à ce que la blessure cesse d'être *Purulente*.
+
+### ÇA SOIGNE TOUT !
+
+*Gesundheit*, comme chacun le sait, signifie « bonne santé » en reikspiel. Un nom aussi rudimentaire fait penser que la connaissance de cette plante remonte à des temps très anciens. Les elfes l'appellent *Leoleghas*, et les Bretonniens *feuille de blessure*. Dans le Moot, on l'appelle le « soigne-tout »
+
+C'est une herbe très simple à utiliser : écrasez les feuilles pour libérer leur sève et faites-en un cataplasme. Certaines personnes aiment ajouter d'autres herbes médicinales selon la nature de la blessure, mais selon mon expérience, ce n'est pas utile.
+
+### **Herbuste**
+
+**Préparation :** Infusion
+
+Cette herbe est un léger stimulant, et une tasse d'herbuste permet d'augmenter le score d'Initiative d'un Personnage de +10 pendant 1d10+4 minutes. Après ce laps de temps, le Personnage doit faire un Test de **Résistance Accessible (+20**) ou subir un État *Exténué* par niveau d'échec. Ceux qui disposent du Trait Immunité (Poison) peuvent profiter des bénéfices de l'herbuste sans jamais devenir *Exténué*.
+
+#### <span id="page-13-0" data-folio="14"></span>MA PETITE CHOUCHOUTE
+
+Aussi connu sous le nom de sautille, plante gigote, et *folia vitae*, cette plante pousse dans les grandes plaines ensoleillées, surtout celles qui ont été laissées en jachère après avoir servi l'année précédente. On sèche la racine, on la râpe, puis on la laisse infuser dans du vinaigre dilué pendant dix jours. Ensuite, on fait bouillir la mixture, on la filtre, avant de la laisser reposer quatre jours dans un endroit sombre et frais. Sucrée avec du miel ou ajoutée à du thé ou du vin chaud, cette préparation apporte un soulagement temporaire aux patients qui souffrent de maux
+
+de tête, de somnolence ou de léthargie. Utilisez-la avec parcimonie : ses effets ne durent pas sur le long terme, et quand ils s'estompent, l'état du patient est souvent pire qu'au départ.
+
+### **Juck**
+
+**Préparation :** Cru, Cataplasme
+
+Cette herbe est surtout utilisée pour faire des farces, et elle est particulièrement appréciée des enfants des campagnes. Ils frottent un peu de la sève des feuilles sur la peau de leur pauvre victime, et 1d10 minutes plus tard, la zone touchée commence à la démanger de façon incontrôlable. Le Personnage subit alors un malus de –20 à tous ses Tests pendant 2d10 + 40 minutes, à cause de la distraction que provoquent la démangeaison et le besoin de se gratter. Un Test de **Force Mentale Intermédiaire (+0)** peut être réalisé pour ignorer la démangeaison pendant 10 minutes : un seul DR obtenu réduit le malus de 10, obtenir au moins deux DR annule le malus deux DR.
+
+Une utilisation plus utile (mais moins connue) de cette plante est le traitement des engelures. Un cataplasme de juck permet d'accélérer le temps de guérison. Une dose soigne 1d10 Points de blessure perdus lors d'une Exposition à de basses températures (**WFJDR**, p. 181). Ce traitement peut être appliqué une fois par jour.
+
+#### JUCK CE QUI FAUT
+
+Aussi appelée sève d'ortie, *klosaft*, plante à gratter, et autres noms ayant la même signification, cette plante est très connue des enfants des campagnes, qui l'utilisent pour leurs farces. Elle pousse dans les forêts et fleurit avant que les arbres n'aient assez de feuilles pour obstruer la lumière du jour. La sève de cette plante peut aussi être utilisée pour ramener les sensations dans la peau en cas d'engourdissements causés par le froid ou une blessure. Une fois, j'ai utilisé sa forme concentrée : je l'ai faite bouillir jusqu'à atteindre une consistance de crème chaude, et je l'ai appliquée sur une engelure. J'ai réussi à ramener des sensations dans le pied d'un patient qu'il aurait fallu sinon amputer. En raison des démangeaisons qu'elle cause, il est parfois nécessaire de l'administrer avec en complément un léger sédatif, surtout si vous en utilisez à plusieurs reprises, ou sur
+
+une large zone comme une jambe entière.
+
+#### **Racine des tombes**
+
+**Préparation :** Cru, Cataplasme, Potion
+
+Étalée sur une arme, la sève coagulée issue du tubercule de cette plante est nocive pour les créatures qui ont le Trait Mort-vivant, et leur inflige un État *Empoisonné* si elles ne réussissent pas un Test de **Résistance Complexe (–10)**.
+
+Un cataplasme de racine des tombes, appliqué à une *Blessure Purulente* causée par une créature *Mort-vivante* qui a le Trait Infecté, donne au patient un bonus de +20 à tous les Tests qu'il pourra faire pour résister à sa blessure pendant la journée. Il n'a aucun effet sur les *Blessure Purulentes* provoquées par des créatures qui ne sont pas mort-vivantes.
+
+Assez étrangement, toute personne qui consomme une potion de racine de tombes préparée correctement devient soudain d'une pâleur cadavérique, et sa peau devient froide au toucher pendant 1d10+2 heures. Si la potion a d'autres effets plus utiles, la plupart des herboristes l'ignorent.
+
+#### LA TOMBE, ÇA COMPTE
+
+Aussi appelée *grabwort*, doigt du mort, fléau des esprits et racine de Morr, cette plante est attirée par les endroits sombres et isolés au sol légèrement humide. Elle se développe particulièrement bien dans les cimetières, ce qui pousse certaines personnes à croire qu'elle tire ses propriétés étranges des énergies magiques des corps enterrés. La racine séchée et râpée peut être utilisée dans de nombreuses préparations et sorts utiles contre les morts-vivants : elle semble avoir le même effet sur eux qu'un poison sur une créature vivante. Une infusion de sa racine semble n'avoir aucun effet particulier sur un patient vivant, à part des vomissements à fortes doses. Chose moins connue, un cataplasme chaud concocté à partir de ses feuilles et racines accélère la guérison des blessures infectées causées par des créatures mort-vivantes.
+
+### **Rouille mouchetée**
+
+**Préparation :** Cru, Potion
+
+Cette plante peut être utilisée pour traiter la *Vérole du Tanneur* (**WFJDR**, p. 187). Si le patient reçoit une dose par jour jusqu'à ce qu'il soit guéri, il bénéficie d'un bonus de +10 à tous les Tests en lien avec la maladie.
+
+Une potion de rouille mouchetée ne permet pas de prévenir l'arrivée de la *Vérole du Tanneur*, mais elle peut être utilisée pour la traiter une fois qu'elle est là. Chaque dose réduit la durée de la maladie de 1d10 jours. Prendre plus d'une dose par jour provoque des *Nausées* (**WFJDR**, p. 189) pendant les 1d10 heures suivantes.
+
+#### <span id="page-14-0" data-folio="15"></span>UNE DÉCOCTION REPOSANTE
+
+Les habitants du Moot l'appellent feuille de rêve, Les Tiléens *dormifolio*, et les elfes *paraudiel*. Cette plante pousse principalement dans les prairies, et est particulièrement abondante à la fin de l'hiver, quand la neige commence à fondre. On la cueille aussi dans les zones marécageuses dégagées et le long des cours d'eau dont les rives ne sont pas trop hautes. C'est un excellent sédatif et somnifère qui peut être combiné avec d'autres ingrédients sans effets secondaires. Pour un résultat optimal, portez de l'eau à ébullition, laissez-la refroidir une minute ou deux avant d'y placer quelques feuilles séchées. Si l'eau est trop chaude, l'infusion sera amère et perdra en efficacité. Les feuilles peuvent également être ajoutées à du thé ou du vin chaud ; un peu de miel permet d'adoucir l'âcreté qu'elles apportent.
+
+### VÉROLÉ
+
+Cette herbe se distingue des autres plantes utilisées pour soigner la vérole : elle est la seule qui doit être mangée, et non appliquée sur les rougeurs comme un onguent. Beaucoup ont essayé de s'en servir ainsi, sans succès.
+
+Les feuilles ont un goût amer, et il est possible d'ajouter une cuillère de miel à une dose, surtout si le patient est un enfant. Éviter le surdosage, qui peut provoquer des constipations.
+
+### *Schlafenkraut*
+
+**Préparation :** Infusion, Potion
+
+Une infusion de *schlafenkraut* provoque un sommeil normal 2d10+10 minutes après sa consommation. Pendant les quatre premières heures de ce sommeil, les chances d'être réveillé par un bruit sont divisées par deux. Un patient réveillé pendant ce temps doit réussir un Test de **Résistance Intermédiaire (+0)** ou subir trois États *Exténué*. Après quatre heures, les effets de l'herbe se dissipent, et le patient dort normalement.
+
+Une potion de *schlafenkraut* marche de la même façon, mais fait effet plus rapidement et moins longtemps. Elle provoque un sommeil normal 1d10 minutes après ingestion, mais les chances d'être réveillé ne sont divisées par deux que pendant les deux premières heures de sommeil.
+
+Un Personnage peut résister aux effets de la potion en faisant un Test de **Calme Intermédiaire (+0)**. Même s'il est réussi, un **Test de Résistance** est nécessaire pour échapper à l'État *Exténué*. Le Trait Immunité (Poison) annule complètement les effets de la *schlafenkraut.*
+
+### **Sobriandre**
+
+**Préparation :** Cru
+
+La sobriandre est un tubercule au goût amer qui a l'étrange pouvoir de supprimer les effets de l'alcool. Un Personnage qui en mange gagne un bonus de +20 à tous ses Tests de **Résistance à l'Alcool** pendant les 24 heures suivantes.
+
+#### <span id="page-15-0" data-folio="16"></span>SOBRIANDRE
+
+Selon la tradition halfling, la connaissance de cette plante nous a été accordée par la déesse Esméralda elle-même, après que son premier mari Bibogenitus nous a fait cadeau de ses connaissances sur les techniques de brassage et de vinification. Dans le Moot, on l'appelle la racine de sobriété, et les elfes l'appellent *corrylliamid*. Elle se trouve au plus profond de la forêt, et pousse souvent entre les racines des arbres lornalims, ou aux pieds de chênes centenaires. La racine doit être épluchée et rôtie doucement dans un four à basse température, jusqu'à ce qu'elle soit aussi moelleuse que des panais bien cuits. Elle peut alors être mangée.
+
+#### **Tarrabeth**
+
+**Préparation :** Cataplasme
+
+Appliqué à une blessure, un cataplasme de tarrabeth provoque un sommeil de 24 heures chez le patient. Le Test de Résistance effectué pour regagner des Points de Blessure (voir **WFJDR**, p. 181) est **Très Facile (+60)** ce jour-là.
+
+Étalée sur une lame, ou, comme c'est plus souvent le cas, sur la pointe d'une flèche, la dose sera trop petite pour provoquer un lourd sommeil, utilisation pour laquelle la plante est connue. Cependant, les personnes blessées par une arme ainsi préparée se sentiront quand même terriblement fatiguées, et devront réussir un Test de **Résistance Intermédiaire (+0)** ou subir un État *Exténué*. Une dose de tarrabeth peut être appliquée sur une seule arme, ou trois flèches ou carreaux.
+
+#### TARRABETH
+
+*Tarrabeth* est un nom elfique, et l'herbe abonde surtout dans les profondeurs des forêts qui abritent les elfes des bois. Cette plante a très peu d'autres noms, même si j'ai déjà entendu des personnes l'appeler « herbe de l'Empereur » dans certaines villes. La plupart du temps, c'était des humains qui se l'étaient procurée par des moyens malhonnêtes, et utilisaient un nom humain pour ne pas attirer l'attention sur eux. Pour tirer le meilleur de cette plante, il faut faire bouillir ses feuilles jusqu'à leur dissolution complète, puis filtrer la mixture, et la faire réduire jusqu'à ce qu'elle atteigne une consistance de fromage fondu, et la laisser refroidir.
+
+### **Valériane**
+
+**Préparation :** Infusion
+
+Une tasse d'infusion de valériane permet de restaurer un Point de Blessure. On peut en boire une dose par jour, mais elle n'a aucun effet sur les Blessures critiques.
+
+### THÉ CORSÉ
+
+La valériane est appelée thé corsé dans le Moot, ce qui a tendance à embrouiller les visiteurs étrangers. Cependant, selon le contexte, tous les halflings savent immédiatement si c'est de la plante ou du thé dont on parle. Les elfes l'appellent *taillegas* et les Bretonniens *thé du médecin*.
+
+Il est important de laisser sécher les feuilles à l'air libre, dans un endroit frais et sec. Avant de les faire infuser, inspectez minutieusement chaque feuille pour vous assurer qu'elles ne sont pas contaminées par de l'oïdium, un champignon particulièrement friand de valériane. La moindre trace peut rendre le thé inefficace, voire toxique.
+
+#### **Varena**
+
+**Préparation :** Cru
+
+La varena est un stimulant qui rend inutile le besoin de repos. Elle est surtout utilisée lors des convalescences où le patient, pour une raison ou pour une autre, ne peut pas se reposer. Pendant 1d10 heures après en avoir consommé une dose, le Personnage est considéré comme En repos, mais peut continuer à vaquer à ses activités. Si le Personnage se repose, les bénéfices en sont doublés. Quand les effets s'estompent, il souffre d'un mal de tête atroce, et subit un État *Exténué* pendant une heure.
+
+#### LE CADEAU DE LA DÉESSE
+
+Certains herboristes de l'Empire et de Tilée croient que cette plante tient son nom de la déesse humaine Verena. Moi-même, je n'adhère pas à cette théorie : elle est aussi appelée de la même façon en Norsca et à Kislev, où le culte d'Ulric est bien plus répandu que celui de Verena. Cette plante pousse sur le versant sud de collines de craie, où il y a beaucoup de soleil et peu de vent. Les feuilles sont cueillies, nettoyées, trempées dans de l'eau salée pendant deux semaines, avant d'être bouillies et servies comme des épinards. Un peu de beurre et de poivre noir améliorent grandement leur goût. À titre personnel, je ne m'en sers pas sur mes patients en convalescence, car le mal de tête qu'il provoque quand l'effet stimulant s'estompe peut facilement annuler tous les bienfaits que le patient aura reçus. Je le conseille néanmoins à ceux qui doivent monter la garde, ou passer la nuit à chercher des voyageurs disparus : en somme, à toute personne qui doit rester éveillée à une heure où elle dort habituellement, et qui peut se permettre d'en payer le prix plus tard.

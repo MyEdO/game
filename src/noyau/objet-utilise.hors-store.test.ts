@@ -1,5 +1,5 @@
-/** L'usage d'un objet et ce qu'il déclenche chez son porteur (`onObjetUtilise`). ADE II 04 l.154, l.162, l.169, l.180,
- *  l.182, l.212 ; CRB 070 l.161-184 ; MyEdO/game#738 */
+/** L'usage d'un objet et ce qu'il déclenche chez son porteur (`onObjetUtilise`). ADE II 21 l.154, l.162, l.169, l.178,
+ *  ADE II 21 l.180, l.210 ; CRB 070 l.161-184 ; MyEdO/game#738 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -85,7 +85,7 @@ const jouerA = (de: number) => {
 };
 
 const A_PEINE = 'magie-a-peine-liee';
-/** Un objet au mot de commande que personne n'a identifié. ADE II 04 l.161 */
+/** Un objet au mot de commande que personne n'a identifié. ADE II 21 l.161 */
 const ENDORMIE: Partial<ItemInstance> = { identified: false, qualities: [{ id: A_PEINE }, { id: 'mot-de-commande' }] };
 
 describe('un objet dont on dépense l’usage', () => {

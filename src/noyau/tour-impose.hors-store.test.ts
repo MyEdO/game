@@ -1,5 +1,5 @@
 /** Ce qu'un effet impose au tour de son porteur (op `tourImpose`), au joueur comme à l'IA : l'attaque du plus proche, l'errance,
- *  la marche vers une créature ; et les refus qui le nomment. LDB 21 l.33 ; AA 06 l.531 ; PDTC 27 l.192, l.383 ; VDM 08 l.345-346 */
+ *  la marche vers une créature ; et les refus qui le nomment. LDB 21 l.33 ; AA 40 l.69 ; PDTC 27 l.192, l.383 ; VDM 51 l.109-110 */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { findSpellById, type SpellData } from '../data';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';

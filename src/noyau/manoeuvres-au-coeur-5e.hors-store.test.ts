@@ -173,7 +173,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       expect([distrait(E)?.duration, distrait(E)?.source, elanDe(vif(E))]).toEqual([{ scale: 'rounds', left: 2 }, { kind: 'talent', id: DISTRAIRE }, 1]);
     });
 
-    it('au cœur 4e sous l’Avantage de groupe, l’op `spendAdvantage` d’un Talent déclenché par le Distraire vide la réserve du camp de la cible (AA 11 l.30)', () => {
+    it('au cœur 4e sous l’Avantage de groupe, l’op `spendAdvantage` d’un Talent déclenché par le Distraire vide la réserve du camp de la cible (AA 84 l.29)', () => {
       const depense = { id: 'depense-de-test', type: 'talents', label: 'Dépense de test', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null,
         effects: [{ trigger: 'onDistraction', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'spendAdvantage' }] } } }] };
       const cat = catalogueDuDistraire({ regles: { 'combat-aa-avantage-groupe': true } }, depense);

@@ -68,7 +68,7 @@ export const graineDerivee = (...cle: Parameters<typeof fluxDerive>): number => 
 export interface DiceSpec {
   n: number;
   sides: number;
-  /** Multiplicateur du total des dés, avant `plus` (NADJ 15 l.112). */
+  /** Multiplicateur du total des dés, avant `plus` (NADJ 51 l.112). */
   fois?: number;
   plus?: number;
   /** Un dé seul : sur sa plus haute face, un autre s'ajoute, et ainsi de suite. CRB 067 l.436 */

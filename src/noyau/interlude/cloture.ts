@@ -161,7 +161,7 @@ function cloreLesEntreprises(get: Get, set: Set): void {
  *  (`ecrireActeur`), le niveau perdu des établissements sans entretien (`dechoir`), les gens qui manquent aux autres engagés pour l'interlude suivant (`remplacer`), les intérêts de ses Entreprises et les quotas de ses
  *  membres (`reglerLesInterets`, `reglerLesQuotas`) avant le gaspillage, le gaspillage, puis les
  *  sommes remises. Rend les entrées du journal qui le disent et les impayés des intérêts manqués. LDB 23 l.15, l.33,
- *  l.191 ; CRB 044 l.25 ; CRB 048 l.53, l.176 ; ADE3 07 l.19 ; DSLF 058 l.7 */
+ *  l.189 ; CRB 044 l.25 ; CRB 048 l.53, l.176 ; ADE3 07 l.19 ; DSLF 058 l.7 */
 function appliquerLeDevis(get: Get, set: Set, devis: DevisDeCloture): { lignes: EntreeDuJournal[]; impayes: SuiteDuReposDInterlude['impayes'] } {
   const lines: EntreeDuJournal[] = [];
   for (const { heroId, niveau } of devis.retrogradations) {
@@ -224,7 +224,7 @@ function aiderLesOuvrages(get: Get, set: Set): void {
 /** Clôture : applique le devis (`devisDeCloture`, `appliquerLeDevis`) que le récap affiche, puis le temps passe (repos
  *  standard, nourri sous la règle `argent-a-gaspiller`, payé chaque jour sans elle), puis les Tests de gain des
  *  devoirs du rang. Touche toutes les bourses : geste du groupe, la validation de l'interlude
- *  (`fenetreValider('interlude')`). LDB 23 l.15-17, l.33, l.191 ; CRB 047 l.93 ; CRB 048 l.19, l.176 ; ADE3 07 l.19 ;
+ *  (`fenetreValider('interlude')`). LDB 23 l.15-17, l.33, l.189 ; CRB 047 l.93 ; CRB 048 l.19, l.176 ; ADE3 07 l.19 ;
  *  MyEdO/game#7129 */
 export function cloreLInterlude(get: Get, set: Set): void {
   const itl = get().interlude;
@@ -234,7 +234,7 @@ export function cloreLInterlude(get: Get, set: Set): void {
   cloreLesEntreprises(get, set);
   aiderLesOuvrages(get, set);
   oublierLInterlude(set);
-  // LDB 23 l.149 ; #509
+  // LDB 23 l.147 ; #509
   resetInterruptedFavorProgress(get, set);
   set({ interlude: null, ambitionsSoldees: [], screen: 'campaign', ...touchActors(get()) });
   for (const l of lines) get().ecrireAuJournal(l);
@@ -263,7 +263,7 @@ function jouerLesSuitesDeCloture(get: Get, set: Set, suites: Pick<SuiteDuReposDI
   openSequence(get, set, { title: msg('if.chargesDuPouvoirTitre'), icon: 'caracteristique/soc', purpose: INTERLUDE_PURPOSE, steps: etapes });
 }
 
-/** ACE 12 l.15 ; CRB 048 l.19 ; ADE II 8 ; ADE3 07 l.27-29 */
+/** ACE 93 l.15 ; CRB 048 l.19 ; ADE II 26-29 ; ADE3 07 l.27-29 */
 function terminerLInterludeApresLeRepos(get: Get, set: Set, suite: SuiteDuReposDInterlude): void {
   if (suite.lots.length) {
     const avant = comptePorteursDeSuite(get());
@@ -277,7 +277,7 @@ function terminerLInterludeApresLeRepos(get: Get, set: Set, suite: SuiteDuReposD
     for (const l of after) get().ecrireAuJournal(l);
     return cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'terminerLInterlude', suite: { ...suite, lots: [] } }]);
   }
-  // La séquence ouverte la dernière tient la main : la bataille s'ouvre d'abord, sous les Tests de clôture. ADE II 08 l.65
+  // La séquence ouverte la dernière tient la main : la bataille s'ouvre d'abord, sous les Tests de clôture. ADE II 28 l.9
   if (get().massBattle?.phase === 'prep') {
     engagerLaBataille(get, set);
     set({ screen: 'massBattle' });
@@ -304,7 +304,7 @@ export const TABLES = {
     reprendreLesRevenus,
   },
   appliers: {
-    /** La Particularité que désigne le dé, puis la suivante (`seMeprendre`). ADE II 04 l.51-52 */
+    /** La Particularité que désigne le dé, puis la suivante (`seMeprendre`). ADE II 21 l.51-52 */
     qualiteDObjet: (get, set, step, hero) => {
       const total = step.de?.result?.total;
       const tenue = step.meta?.etude;
@@ -338,7 +338,7 @@ export const TABLES = {
     /** Ce que choisit le héros de l'étape pour une op de son Entreprise (`appliquerLeChoixDeLEntreprise`).
      *  ADE3 09 l.107, l.123, l.127 ; ADE3 16 l.31 ; ADE3 17 l.37 */
     choixDeLEntreprise: (get, set, step, hero) => (hero ? { applique: appliquerLeChoixDeLEntreprise(get, set, step, hero.id) } : undefined),
-    /** Le Personnage à qui l'enseignant prête un rang de Talent (`appliquerLeChoixDuPret`). AA 12 l.41 */
+    /** Le Personnage à qui l'enseignant prête un rang de Talent (`appliquerLeChoixDuPret`). AA 85 l.40 */
     choixDuPret: (get, set, step, hero) => (hero ? { applique: appliquerLeChoixDuPret(get, set, step, hero.id) } : undefined),
     /** La rangée de la suite jouée pour le héros de l'étape (`etapeDeLaSuite`). ADE3 18 l.31 */
     suiteDEvenement: (get, set, step, hero) => {
@@ -417,7 +417,7 @@ export const TABLES = {
       travaillerSelonSaConscience(get, set, garanti(meta, id, 'travail payé'), garanti(de?.result, id, 'dé tombé').total);
       return { applique: [] };
     },
-    /** L'ordre donné ou non, l'employé fait son travail, bâclé sur un échec. AA 09 l.467 */
+    /** L'ordre donné ou non, l'employé fait son travail, bâclé sur un échec. AA 74 l.203 */
     ordreALExecutant: (get, set, step) => {
       const meta = garanti(step.meta, step.id, 'travail payé');
       faireLeTravailPaye(get, set, meta, step.result?.success ? undefined : meta.malus);

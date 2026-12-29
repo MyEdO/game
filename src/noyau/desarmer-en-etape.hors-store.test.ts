@@ -1,7 +1,7 @@
 /**
  * Désarmer du LDB, étape de la cascade (LDB 10 l.306) : le Test opposé de Corps à corps du meneur contre le Corps à corps
  * de l'adversaire, figé à l'ouverture, que le meneur doit remporter (LDB 12 l.160) ; l'élan du vainqueur et du vaincu
- * (LDB 14 l.208, l.219), la conséquence par paliers de marge, puis l'Action. Le Talent, l'action et la lame sont des
+ * (LDB 14 l.206, l.217), la conséquence par paliers de marge, puis l'Action. Le Talent, l'action et la lame sont des
  * fixtures du catalogue.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -202,7 +202,7 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
   describe('l’arme fixée à la main par la fiche d’un objet du narratif (#6720)', () => {
     const GANTELET = 'gantelet-du-narratif';
     /** `e` tient sa lame sous la fiche d'un objet du narratif fixé à la main, sans objet possédé : seule cette fiche,
-     *  résolue par `objetDuNarratif`, dit que l'arme ne tombe pas. ADE II 02 l.735 */
+     *  résolue par `objetDuNarratif`, dit que l'arme ne tombe pas. ADE II 12 l.93 */
     function fixerParLeNarratif(): string {
       const uid = duel();
       const lame = garanti(entreeDe('trappings', LAME, CAT), LAME, 'lame de la fixture');
@@ -263,14 +263,14 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
       expect([elanDe(vif('h')), elanDe(vif('e')), banc.getState().battle!.acted]).toEqual([1, 0, true]);
     });
 
-    it('aux mêmes dés, deux Avantages donnent au défenseur 2 DR contre 1 et il conserve sa lame (LDB 14 l.215)', () => {
+    it('aux mêmes dés, deux Avantages donnent au défenseur 2 DR contre 1 et il conserve sa lame (LDB 14 l.213)', () => {
       const lame = duel({ e: { advantage: elanFixe(2) } });
       expect(desarmer(30, 50)).toEqual(['desarmer']);
       expect([tient('e', lame), auSol()]).toEqual([true, []]);
       expect([elanDe(vif('h')), elanDe(vif('e')), banc.getState().battle!.acted]).toEqual([0, 3, true]);
     });
 
-    it('avec 3 DR contre 2, le héros fait perdre au défenseur sa lame et ses deux Avantages (LDB 14 l.219)', () => {
+    it('avec 3 DR contre 2, le héros fait perdre au défenseur sa lame et ses deux Avantages (LDB 14 l.217)', () => {
       const lame = duel({ e: { advantage: elanFixe(2) } });
       expect(desarmer(30, 30)).toEqual(['desarmer', 'dispersionDe', 'dispersionDe']);
       expect([tient('e', lame), elanDe(vif('h')), elanDe(vif('e'))]).toEqual([false, 1, 0]);
@@ -365,7 +365,7 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
     } finally { resetCadence(); }
   });
 
-  it('la réussite prend le Talent de l’action et les DR d’effet du Corps à corps et de sa Caractéristique (LDB 10 l.19, l.306 ; MDG 09 l.232, l.236)', () => {
+  it('la réussite prend le Talent de l’action et les DR d’effet du Corps à corps et de sa Caractéristique (LDB 10 l.19, l.306 ; MDG 41 l.83, l.87)', () => {
     const dr = (opts: Parameters<typeof duel>[0]): number => {
       duel(opts);
       deDeCombat(95);

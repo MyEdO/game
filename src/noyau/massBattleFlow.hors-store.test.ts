@@ -121,9 +121,9 @@ const catalogueDeBataille = catalogueDeTest({
     ...LIVRE_DES_COMPETENCES['reglesOptionnelles.json'],
     { id: 'combat-methode-initiative', type: 'reglesOptionnelles', label: 'Méthode d’Initiative', ref: 'LDB 13 l.29',
       group: 'Combat', kind: 'mode', default: 'fixed-i', options: ['fixed-i', 'roll-i', 'roll-bi'] },
-    { id: 'vents-tourbillonnants', type: 'reglesOptionnelles', label: 'Vents Tourbillonnants', ref: 'LDB 46 l.179-189',
+    { id: 'vents-tourbillonnants', type: 'reglesOptionnelles', label: 'Vents Tourbillonnants', ref: 'LDB 46 l.182-192',
       group: 'Magie', kind: 'mode', default: 'off', options: ['off', 'scene', 'round'] },
-    { id: 'interlude-assister-coute-un-creneau', type: 'reglesOptionnelles', label: 'Créneau de soutien', ref: 'ADE II 08 l.65',
+    { id: 'interlude-assister-coute-un-creneau', type: 'reglesOptionnelles', label: 'Créneau de soutien', ref: 'ADE II 28 l.9',
       group: 'Activités', kind: 'flag', default: true },
   ],
   'skills.json': [
@@ -253,7 +253,7 @@ const groupeDeBataille = () => [
 
 /** Amorce une bataille avec un groupe de test et le RNG seedé. Par défaut ouvre AUSSI un
  *  interlude doté du budget d'Activités (3 par héros) : c'est le budget UNIQUE dans lequel puise la
- *  préparation de bataille (ADE II 8 l.65 / LDB 23 l.5). Ses Rounds présentent trois Scènes écrites. `interludeLeft: 0` (ou absence) simule une
+ *  préparation de bataille (ADE II 28 l.9 / LDB 23 l.5). Ses Rounds présentent trois Scènes écrites. `interludeLeft: 0` (ou absence) simule une
  *  bataille SANS interlude (aucune préparation possible → Round 1 direct). */
 function start(
   spec: Partial<MassBattleSpec> = {},
@@ -387,7 +387,7 @@ describe('amorcerLaBataille / état', () => {
   });
 });
 
-describe('Situation par Round (l.114-116) — sous-ensemble, pas tout le catalogue', () => {
+describe('Situation par Round (ADE II 29 l.5-7) — sous-ensemble, pas tout le catalogue', () => {
   it('une situation authorée est présentée telle quelle (≠ catalogue complet)', () => {
     start({ situations: [['motivation', 'ligne-de-mire']] });
     auRound();
@@ -417,7 +417,7 @@ describe('Situation par Round (l.114-116) — sous-ensemble, pas tout le catalog
   });
 });
 
-describe('Discours inspirant (l.71)', () => {
+describe('Discours inspirant (ADE II 28 l.15)', () => {
   it('un succès accorde +10 au Test de Puissance du premier Round, que le journal dit', () => {
     start();
     prep('inspire');
@@ -440,7 +440,7 @@ describe('Discours inspirant (l.71)', () => {
     expect(comptes(entrees)).toEqual([C({ flux: 'batailleDeMasse', quoi: 'resolution', activite: A('inspire'), effets: [], reussie: false, enchaine: [] })]);
   });
 
-  it('sa Difficulté est DÉRIVÉE de l’écart de Puissance (l.71), par le canal générique des Activités', () => {
+  it('sa Difficulté est DÉRIVÉE de l’écart de Puissance (ADE II 28 l.15), par le canal générique des Activités', () => {
     start({ puissanceAlliee: 70, puissanceEnnemie: 40 });
     prep('inspire');
     expect(etape()?.difficulty).toBe('facile');
@@ -452,26 +452,26 @@ describe('Discours inspirant (l.71)', () => {
   });
 });
 
-describe('Activités de bataille pré-combat (l.79-106)', () => {
+describe('Activités de bataille pré-combat (ADE II 28 l.23-50)', () => {
   it('Planification réussie : +10 permanent aux Tests de Puissance ; débloque l\'Infiltration', () => {
     start({}, partyWithWarLore());
     prep('planification');
     expect(etape()?.meta?.activite).toBe('planification');
     jeterAuDR(3);
     const mb = mbState();
-    expect(mb.modificateurAllie).toBe(10); // Succès (DR 3 < 6) → +10 (l.81)
+    expect(mb.modificateurAllie).toBe(10); // Succès (DR 3 < 6) → +10 (ADE II 28 l.25)
     expect(mb.planned).toBe(true);
     expect(mb.activitiesDone).toContain('planification');
   });
 
-  it('Planification Stupéfiante (DR ≥ 6) : +20 (l.89)', () => {
+  it('Planification Stupéfiante (DR ≥ 6) : +20 (ADE II 28 l.25)', () => {
     start({}, partyWithWarLore(undefined, 40));
     prep('planification');
     jeterAuDR(6);
     expect(mbState().modificateurAllie).toBe(20);
   });
 
-  it('Sabotage requiert le Repérage ; réduit la Puissance ennemie de départ (l.104-106)', () => {
+  it('Sabotage requiert le Repérage ; réduit la Puissance ennemie de départ (ADE II 28 l.48-50)', () => {
     start();
     prep('sabotage');
     expect(etape()).toBeNull();
@@ -484,7 +484,7 @@ describe('Activités de bataille pré-combat (l.79-106)', () => {
     expect(armyMight(mbState().ennemi)).toBe(50);
   });
 
-  it('Rassembler des forces (l.96) : Stupéfiant → +10 de Puissance de DÉPART (le plafond suit)', () => {
+  it('Rassembler des forces (ADE II 28 l.40) : Stupéfiant → +10 de Puissance de DÉPART (le plafond suit)', () => {
     start({ puissanceAlliee: 50 }, groupeDeBataille().map((h) => aguerri(h, 'commandement', 40)));
     prep('rassembler-des-forces');
     jeterAuDR(6);
@@ -502,7 +502,7 @@ describe('Activités de bataille pré-combat (l.79-106)', () => {
   });
 });
 
-describe('Meneur qui ne peut pas tenter (LDB 09 l.30, ADE II 8 l.65, l.116) : refus NOMMÉ, jamais un remplaçant', () => {
+describe('Meneur qui ne peut pas tenter (LDB 09 l.30, ADE II 28 l.9, ADE II 29 l.7) : refus NOMMÉ, jamais un remplaçant', () => {
   /** Met un héros hors d'action par la couture des États (LDB 16 l.113). */
   const ko = (h: Combatant): Combatant => { const c = structuredClone(h); poserLEtat(c, 'inconscient', 1, banc.getState().catalogue, { auteur: null }); return c; };
 
@@ -551,7 +551,7 @@ describe('Meneur qui ne peut pas tenter (LDB 09 l.30, ADE II 8 l.65, l.116) : re
     expect(derniereLigne()).toEqual({ motif: 'postedCannot', qui: [a.label, b.label], action: 'Motivation' });
   });
 
-  it('Scène de Round : aucun PJ posté → refus nommé, aucun Personnage élu d’office (ADE II 08 l.118)', () => {
+  it('Scène de Round : aucun PJ posté → refus nommé, aucun Personnage élu d’office (ADE II 29 l.9)', () => {
     start({ situations: [['motivation']] }, groupeDeBataille(), { interludeLeft: 0 });
     banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'motivation');
     expect(etape()).toBeNull();
@@ -560,7 +560,7 @@ describe('Meneur qui ne peut pas tenter (LDB 09 l.30, ADE II 8 l.65, l.116) : re
   });
 });
 
-describe('Test combiné d\'Activité (l.75/102) — un jet vs deux compétences', () => {
+describe('Test combiné d\'Activité (ADE II 28 l.19/46) — un jet vs deux compétences', () => {
   it('un effet de DR à chaque Compétence du Repérage compte à chacune des deux lectures (LDB 10 l.19 ; LDB 12 l.206)', () => {
     const lire = (bonus: number): number[] => {
       start({}, groupeDeBataille().map((h) => Object.assign(h, { activeEffects: [{ label: 'Œil vif', bonus: 0, duration: { scale: 'adventure' }, drBonus: ['chevaucher', 'perception'].map((id, i) => ({ skill: { id }, bonus: bonus * (i + 1) })) }] as never })));
@@ -675,7 +675,7 @@ describe('Test combiné d\'Activité (l.75/102) — un jet vs deux compétences'
   });
 });
 
-describe('Scènes cinématiques — les PJ postés y participent (l.116-118)', () => {
+describe('Scènes cinématiques — les PJ postés y participent (ADE II 29 l.7-9)', () => {
   it('deux PJ résolvent deux Scènes ; les deltas se CUMULENT avant le clash', () => {
     start({ situations: [['ligne-de-mire', 'compte-a-rebours']] });
     auRound();
@@ -703,7 +703,7 @@ describe('Scènes cinématiques — les PJ postés y participent (l.116-118)', (
     expect(derniereLigne()).toEqual({ motif: 'allActed' });
   });
 
-  it('Ligne de mire : le général tombe sur un SUCCÈS (l.208, DR < 6 suffit) → −10', () => {
+  it('Ligne de mire : le général tombe sur un SUCCÈS (ADE II 29 l.99, DR < 6 suffit) → −10', () => {
     start({ situations: [['ligne-de-mire']] });
     auRound();
     engager('ligne-de-mire');
@@ -711,7 +711,7 @@ describe('Scènes cinématiques — les PJ postés y participent (l.116-118)', (
     expect(armyMight(mbState().ennemi)).toBe(55 - 10); // −5 (succès) −5 (général tombé)
   });
 
-  it('Survol : le général ne tombe (−15) qu\'au Succès Stupéfiant (DR ≥ 6, l.217)', () => {
+  it('Survol : le général ne tombe (−15) qu\'au Succès Stupéfiant (DR ≥ 6, ADE II 29 l.108)', () => {
     start({ situations: [['survol'], ['survol']] });
     auRound();
     engager('survol');
@@ -757,7 +757,7 @@ describe('Scènes cinématiques — les PJ postés y participent (l.116-118)', (
     expect([quatrieme, cinquieme, quatrieme].map(survolAvec)).toEqual([50, 35, 50]);
   });
 
-  it('Survol : Échec Stupéfiant impose une Charge au Round suivant (l.217)', () => {
+  it('Survol : Échec Stupéfiant impose une Charge au Round suivant (ADE II 29 l.108)', () => {
     const origine = banc.getState().catalogue;
     const survol = entreeDe('activities', 'survol', origine)!;
     const charge = entreeDe('activities', 'charge', origine)!;
@@ -790,7 +790,7 @@ describe('Scènes cinématiques — les PJ postés y participent (l.116-118)', (
   });
 });
 
-describe('Scène MENACE (Intrus l.219)', () => {
+describe('Scène MENACE (Intrus ADE II 29 l.110)', () => {
   /** C12 (#7079) — MUTATION : rétablir l'annonce des menaces au journal (`massBattleFlow.ts`, `engagerLaBataille`). */
   it('l’engagement sous une Menace n’écrit rien au journal : la Vue de bataille porte sa pénalité', () => {
     start({ situations: [['intrus', 'ligne-de-mire']], sceneEncounters: { intrus: { id: 'enc-x' } } });
@@ -822,7 +822,7 @@ describe('Scène MENACE (Intrus l.219)', () => {
   });
 });
 
-describe('Enchaînement de Scènes (l.169) : Compte à rebours échoué → Motivation imposée', () => {
+describe('Enchaînement de Scènes (ADE II 29 l.60) : Compte à rebours échoué → Motivation imposée', () => {
   it('impose la Scène de Motivation au Round suivant, que le journal dit avec l’échec', () => {
     start({ situations: [['compte-a-rebours'], ['ligne-de-mire']] });
     auRound();
@@ -840,7 +840,7 @@ describe('Enchaînement de Scènes (l.169) : Compte à rebours échoué → Moti
   });
 });
 
-describe('Compte à rebours réussi (l.169)', () => {
+describe('Compte à rebours réussi (ADE II 29 l.60)', () => {
   it('le journal dit l’effet appliqué, son camp résolu, sans enchaînement', () => {
     start({ situations: [['compte-a-rebours']] });
     auRound();
@@ -853,7 +853,7 @@ describe('Compte à rebours réussi (l.169)', () => {
   });
 });
 
-describe('Scène de COMBAT — touches ET kills (l.139)', () => {
+describe('Scène de COMBAT — touches ET kills (ADE II 29 l.30)', () => {
   it('massBattleTrackHit ne compte que les touches HÉROS → ENNEMI', () => {
     start({ situations: [['charge']] });
     auRound();
@@ -872,7 +872,7 @@ describe('Scène de COMBAT — touches ET kills (l.139)', () => {
     expect(cs.hitters).toEqual(['h1', 'h2']);
   });
 
-  it('Charge (l.139) : réduction = −1/touche + −2/kill (5 touches + 1 kill = −7)', () => {
+  it('Charge (ADE II 29 l.30) : réduction = −1/touche + −2/kill (5 touches + 1 kill = −7)', () => {
     start({ situations: [['charge']] });
     auRound();
     const mb = mbState();
@@ -890,7 +890,7 @@ describe('Scène de COMBAT — touches ET kills (l.139)', () => {
   });
 });
 
-describe('Duel (l.225) — vraie Scène de combat + intervention', () => {
+describe('Duel (ADE II 29 l.116) — vraie Scène de combat + intervention', () => {
   it('solo (1 frappeur) : ennemi −20', () => {
     start({ situations: [['duel']] });
     auRound();
@@ -919,7 +919,7 @@ describe('Duel (l.225) — vraie Scène de combat + intervention', () => {
     expect(mbState().imposed).toContain('charge');
   });
 
-  it('DÉFAITE du duel (le champion allié perd) → ALLIÉ −20 et la bataille CONTINUE (l.223)', () => {
+  it('DÉFAITE du duel (le champion allié perd) → ALLIÉ −20 et la bataille CONTINUE (ADE II 29 l.114)', () => {
     start({ situations: [['duel']] });
     auRound();
     const mb = mbState();
@@ -1036,7 +1036,7 @@ describe('jalons de la bataille de masse (C18, #7051)', () => {
   });
 });
 
-describe('Percée (l.173) — vraie Scène de COMBAT + enchaînement sur DÉFAITE', () => {
+describe('Percée (ADE II 29 l.64) — vraie Scène de COMBAT + enchaînement sur DÉFAITE', () => {
   it('VICTOIRE : allié +10 (plafonné au départ), pas de Charge imposée', () => {
     start({ situations: [['percee']], sceneEncounters: { percee: { id: 'enc-x' } } });
     auRound();
@@ -1047,7 +1047,7 @@ describe('Percée (l.173) — vraie Scène de COMBAT + enchaînement sur DÉFAIT
       battle: null,
     });
     banc.getState().fenetreFermer('victoire');
-    expect(armyMight(mbState().allie)).toBe(Math.min(50 + 10, 50)); // plafonné à la Puissance de départ (l.135)
+    expect(armyMight(mbState().allie)).toBe(Math.min(50 + 10, 50)); // plafonné à la Puissance de départ (ADE II 29 l.26)
     expect(mbState().imposed).not.toContain('charge');
   });
 
@@ -1069,9 +1069,9 @@ describe('Percée (l.173) — vraie Scène de COMBAT + enchaînement sur DÉFAIT
   });
 });
 
-describe('Tenez votre position (l.161) — Point de rupture + bonus cumulatif', () => {
+describe('Tenez votre position (ADE II 29 l.52) — Point de rupture + bonus cumulatif', () => {
   /** Ouvre la tenue après `heldRounds` Rounds déjà tenus, au Point de rupture `breakpoint`, tenue par le premier PJ,
-   *  aguerri au Corps à corps. L'armée ennemie porte le solde de ces Rounds (ADE II 8 l.163). */
+   *  aguerri au Corps à corps. L'armée ennemie porte le solde de ces Rounds (ADE II 29 l.54). */
   function openHold(heldRounds = 0, breakpoint = 0) {
     start({ situations: [['tenez-votre-position']], puissanceEnnemie: 55 - 2 * heldRounds }, groupeDeBataille().map((h) => aguerri(h, 'corps-a-corps', 40, 'base')));
     auRound();
@@ -1081,7 +1081,7 @@ describe('Tenez votre position (l.161) — Point de rupture + bonus cumulatif', 
   /** Le PJ jette à DR 1, puis l'armée à `net` DR de plus. */
   const opposer = (net: number) => { jeterAuDR(1); jeterAuDR(1 + net); };
 
-  it('les PJ jettent d’abord ; l’armée s’oppose à eux à sa Puissance nue, bonifiée de +10 par Round tenu (l.161-163)', () => {
+  it('les PJ jettent d’abord ; l’armée s’oppose à eux à sa Puissance nue, bonifiée de +10 par Round tenu (ADE II 29 l.52-54)', () => {
     openHold(2);
     const pj = etape()!;
     expect(pj.kind).toBe('bataille-tenue');
@@ -1137,7 +1137,7 @@ describe('Tenez votre position (l.161) — Point de rupture + bonus cumulatif', 
     expect(comptes(entrees)).toEqual([C({ flux: 'batailleDeMasse', quoi: 'rupture', scene: A('tenez-votre-position'), pointDeRupture: 12, seuil: 10 })]);
   });
 
-  it('le 5e Round tenu vaut −2, puis la déroute, sans relance promise (ADE II 08 l.163)', () => {
+  it('le 5e Round tenu vaut −2, puis la déroute, sans relance promise (ADE II 29 l.54)', () => {
     openHold(4, 0);
     const entrees = capterLesEntrees(banc);
     opposer(3);
@@ -1148,7 +1148,7 @@ describe('Tenez votre position (l.161) — Point de rupture + bonus cumulatif', 
   });
 });
 
-describe('Les postés d’une action en sont les participants, réglés par les joueurs (LDB 12 l.187-200 ; ADE II 08 l.118)', () => {
+describe('Les postés d’une action en sont les participants, réglés par les joueurs (LDB 12 l.187-200 ; ADE II 29 l.9)', () => {
   it('un seul PJ posté → CE PJ jette la Scène, seul', () => {
     start({ situations: [['ligne-de-mire']] });
     auRound();
@@ -1222,7 +1222,7 @@ describe('Les postés d’une action en sont les participants, réglés par les 
   });
 });
 
-describe('Activité SOUTENABLE — Planification (l.81 : « peut aider au Test »)', () => {
+describe('Activité SOUTENABLE — Planification (ADE II 28 l.25 : « peut aider au Test »)', () => {
   /** Le soldat à `fort` Augmentations en Savoir (Guerre), le chasseur à `faible`. */
   const savants = (fort: number, faible: number): Combatant[] => {
     const [soldat, chasseur] = groupeDeBataille();
@@ -1280,7 +1280,7 @@ describe('Activité SOUTENABLE — Planification (l.81 : « peut aider au Test �
     expect(e.actorId).toBe(meneur);
   });
 
-  // #257 ; ADE II 08 l.65, l.81
+  // #257 ; ADE II 28 l.9, l.25
   it('le meneur jette avec le Soutien d’un posté : CHACUN dépense son Activité', () => {
     start({}, savants(40, 5));
     const [a, b] = banc.getState().party.map((h) => h.id);
@@ -1319,7 +1319,7 @@ describe('Activité SOUTENABLE — Planification (l.81 : « peut aider au Test �
   });
 });
 
-describe('Rassemblement (ADE II 8 l.122)', () => {
+describe('Rassemblement (ADE II 29 l.13)', () => {
   /** Ouvre un Round avec le premier PJ à `pb` Blessures (et ses `conditions`), puis déclenche le Rassemblement. */
   function rallyBlesse(pb = 1, conditions: Combatant['conditions'] = []) {
     start({ situations: [['motivation']] });
@@ -1405,7 +1405,7 @@ describe('Rassemblement (ADE II 8 l.122)', () => {
     expect(sac()).toEqual([]);
   });
 
-  it('« tous les Personnages » (l.122) : un PJ NON blessé ouvre aussi son Rassemblement', () => {
+  it('« tous les Personnages » (ADE II 29 l.13) : un PJ NON blessé ouvre aussi son Rassemblement', () => {
     start({ situations: [['motivation']] });
     banc.setState({ massBattle: { ...mbState(), phase: 'round', awaitingNext: true }, screen: 'massBattle' });
     const premier = banc.getState().party[0];
@@ -1415,7 +1415,7 @@ describe('Rassemblement (ADE II 8 l.122)', () => {
   });
 });
 
-describe('Budget PARTAGÉ (C2b) — ADE II 8 l.65 : « comme à l\'accoutumée, ils ne peuvent participer qu\'à un maximum de trois Activités »', () => {
+describe('Budget PARTAGÉ (C2b) — ADE II 28 l.9 : « comme à l\'accoutumée, ils ne peuvent participer qu\'à un maximum de trois Activités »', () => {
   it('une préparation de bataille DÉCRÉMENTE `interlude.perHero.left` (budget UNIQUE)', () => {
     start({}, partyWithWarLore());
     const hero = banc.getState().party[0].id;
@@ -1427,7 +1427,7 @@ describe('Budget PARTAGÉ (C2b) — ADE II 8 l.65 : « comme à l\'accoutumée, 
 
   it('un héros ne peut faire que 3 Activités AU TOTAL (mix prépa bataille + interlude normale) — la 4ᵉ est REFUSÉE', () => {
     // GROUPE À UN SEUL HÉROS : son budget d'interlude (3) est le SEUL budget de préparation → l'épuiser
-    // épuise toute la préparation (le budget est UNIQUE, l.65). Repérage réussi débloque le Sabotage.
+    // épuise toute la préparation (le budget est UNIQUE, ADE II 28 l.9). Repérage réussi débloque le Sabotage.
     start({}, partyWithWarLore(groupeDeBataille().slice(0, 1)));
     const [hero] = banc.getState().party.map((h) => h.id);
     expect(leftOf(hero)).toBe(3);
@@ -1465,7 +1465,7 @@ describe('Budget PARTAGÉ (C2b) — ADE II 8 l.65 : « comme à l\'accoutumée, 
   });
 });
 
-describe('Test spectaculaire, avancement & issue (l.120/124)', () => {
+describe('Test spectaculaire, avancement & issue (ADE II 29 l.11/15)', () => {
   it('chaque armée jette sa Puissance courante et retire à l’autre 10 + son DR, 5 au moins, sans faire avancer le Round', () => {
     start({ plannedRounds: 3, puissanceAlliee: 60, puissanceEnnemie: 40 });
     auRound();
@@ -1483,7 +1483,7 @@ describe('Test spectaculaire, avancement & issue (l.120/124)', () => {
     expect(vue.gestes[0].heros, 'le Rassemblement nomme qui le tente').toBe(banc.getState().party[0].id);
   });
 
-  it('l’armée alliée jette sous sa préparation, celle du Discours inspirant au premier Round seul (l.71, l.81)', () => {
+  it('l’armée alliée jette sous sa préparation, celle du Discours inspirant au premier Round seul (ADE II 28 l.15, ADE II 28 l.25)', () => {
     start({ plannedRounds: 3, modificateurAllie: 20 });
     banc.setState({ massBattle: { ...mbState(), firstRoundBonus: 10 } });
     auRound();
@@ -1527,7 +1527,7 @@ describe('Test spectaculaire, avancement & issue (l.120/124)', () => {
   });
 });
 
-describe('Clôture (ADE II 08 l.124)', () => {
+describe('Clôture (ADE II 29 l.15)', () => {
   it('le Rassemblement se tient après le dernier Round, avant l’issue', () => {
     start({ plannedRounds: 1 });
     auRound();
@@ -1595,7 +1595,7 @@ describe('Modèle Combattant-armée (Blessures = Puissance)', () => {
     expect(ally.psychImmune).toBe(true);
   });
 
-  it('un gain de Scène est plafonné NATURELLEMENT à la Puissance de départ (l.135)', () => {
+  it('un gain de Scène est plafonné NATURELLEMENT à la Puissance de départ (ADE II 29 l.26)', () => {
     start({ puissanceAlliee: 50, situations: [['motivation']] });
     auRound();
     engager('motivation');
@@ -1617,7 +1617,7 @@ describe('Modèle Combattant-armée (Blessures = Puissance)', () => {
   });
 });
 
-describe('Le facteur environnemental pèse sur la bataille (ADE II 08 l.309-322)', () => {
+describe('Le facteur environnemental pèse sur la bataille (ADE II 29 l.200-213)', () => {
   type Facteur = NonNullable<LivreDeTest['mass-battle.json']>['hazards']['entries'][number];
   const EVENT = { category: 'massBattleHazards', id: 'facteur-du-banc' } as const;
   /** Une bataille au Round 1 où pèse un facteur `effets`, que lève la Scène « lever-le-facteur » quand il a une `fin`. */
@@ -1682,7 +1682,7 @@ describe('Le facteur environnemental pèse sur la bataille (ADE II 08 l.309-322)
     expect(mbState().hazard).toEqual({ id: EVENT.id });
   });
 
-  it('il finit au bout d’un Round de plus quand sa fin le dit (l.320)', () => {
+  it('il finit au bout d’un Round de plus quand sa fin le dit (ADE II 29 l.211)', () => {
     poser({ fin: { rounds: 1 } }, { spec: { plannedRounds: 4 } });
     const entrees = capterLesEntrees(banc);
     lever(1);
@@ -1695,7 +1695,7 @@ describe('Le facteur environnemental pèse sur la bataille (ADE II 08 l.309-322)
     expect(facteurs(entrees)).toEqual([{ nature: 'aleaDeBataille', suite: 'finira', rounds: 1 }, { nature: 'aleaDeBataille', suite: 'fini', puissance: 0 }]);
   });
 
-  it('il ne pèse plus que sur l’ennemi quand sa fin le dit (l.319)', () => {
+  it('il ne pèse plus que sur l’ennemi quand sa fin le dit (ADE II 29 l.210)', () => {
     poser({ fin: { resteALEnnemi: true } });
     const entrees = capterLesEntrees(banc);
     lever(1);
@@ -1706,7 +1706,7 @@ describe('Le facteur environnemental pèse sur la bataille (ADE II 08 l.309-322)
     expect(mbState().situation).toEqual(['motivation', 'ligne-de-mire']);
   });
 
-  it('sa pénalité va aux Tests de Puissance de la seule armée alliée, dans la Vue comme au jet (l.322)', () => {
+  it('sa pénalité va aux Tests de Puissance de la seule armée alliée, dans la Vue comme au jet (ADE II 29 l.213)', () => {
     poser({ puissance: -10 });
     expect(batailleEnVue(banc.getState())?.armees.map((a) => a.bonus)).toEqual([-10, 0]);
     banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true);
@@ -1715,7 +1715,7 @@ describe('Le facteur environnemental pèse sur la bataille (ADE II 08 l.309-322)
     expect(etape()?.target).toBe(55);
   });
 
-  it('chaque point de Puissance que perd l’armée alliée va à l’ennemie, au-delà de son départ, et retombe quand il est levé (l.321)', () => {
+  it('chaque point de Puissance que perd l’armée alliée va à l’ennemie, au-delà de son départ, et retombe quand il est levé (ADE II 29 l.212)', () => {
     poser({ releve: true, fin: {} }, { spec: { plannedRounds: 4 } });
     const entrees = capterLesEntrees(banc);
     choquer(99, 1);
@@ -1731,13 +1731,13 @@ describe('Le facteur environnemental pèse sur la bataille (ADE II 08 l.309-322)
     expect(facteurs(entrees).slice(-1)[0]).toEqual({ nature: 'aleaDeBataille', suite: 'fini', puissance: perduParLesAllies });
   });
 
-  it('les morts relevés tiennent l’armée ennemie debout quand le même choc l’abattrait (l.120, l.321)', () => {
+  it('les morts relevés tiennent l’armée ennemie debout quand le même choc l’abattrait (ADE II 29 l.11, ADE II 29 l.212)', () => {
     poser({ releve: true }, { spec: { puissanceEnnemie: 6 } });
     choquer(50, 50);
     expect(armyMight(mbState().ennemi)).toBeGreaterThan(0);
   });
 
-  it('chaque héros vivant joue sa fin de Round, puis la troupe alliée passe son Test, dont l’échec joue le sien (l.315-316)', () => {
+  it('chaque héros vivant joue sa fin de Round, puis la troupe alliée passe son Test, dont l’échec joue le sien (ADE II 29 l.206-207)', () => {
     poser({
       finDeRound: perte('groupe', 2),
       troupe: { test: { ...testDe('resistance'), difficulty: 'facile' }, value: 35, echec: perte('groupe', 1) },
@@ -1754,14 +1754,14 @@ describe('Le facteur environnemental pèse sur la bataille (ADE II 08 l.309-322)
     expect(mbState().awaitingNext).toBe(true);
   });
 
-  it('la troupe qui réussit son Test ne fait rien subir (l.316)', () => {
+  it('la troupe qui réussit son Test ne fait rien subir (ADE II 29 l.207)', () => {
     poser({ troupe: { test: { ...testDe('resistance'), difficulty: 'facile' }, value: 35, echec: perte('groupe', 1) } });
     choquer();
     jeter(10);
     expect(blessures()).toEqual([0, 0]);
   });
 
-  it('tenter une Scène, c’est se déplacer : chacun de ses participants, et lui seul, le subit (l.314, l.320)', () => {
+  it('tenter une Scène, c’est se déplacer : chacun de ses participants, et lui seul, le subit (ADE II 29 l.205, ADE II 29 l.211)', () => {
     poser({
       occupants: [{ when: { kind: 'personnageJoueur', who: 'target' }, passive: [{ op: 'effetsDeclenches', effects: [{ trigger: 'onDeplacement', on: 'soi', flow: perte('target', 2) }] }] }],
     });
@@ -1790,7 +1790,7 @@ describe('Le facteur environnemental pèse sur la bataille (ADE II 08 l.309-322)
     expect(redigerLEntree(entreeDeDonnee(EVENT, { nature: 'aleaDeBataille', ...suite }))).toBe(phrase);
   });
 
-  it('la Scène qui exige une lame refuse qui n’en porte pas (l.318)', () => {
+  it('la Scène qui exige une lame refuse qui n’en porte pas (ADE II 29 l.209)', () => {
     poser({ fin: {} }, { champs: { lame: true } });
     engager('lever-le-facteur', 'soldat-du-banc');
     expect(derniereLigne()).toMatchObject({ motif: 'postedCannot' });
@@ -1799,7 +1799,7 @@ describe('Le facteur environnemental pèse sur la bataille (ADE II 08 l.309-322)
     expect(etape()).toMatchObject({ kind: 'bataille-scene', actorId: 'soldat-du-banc' });
   });
 
-  it('la sortie de la bataille ôte aux héros les pièges qu’ils y ont repérés (l.314)', () => {
+  it('la sortie de la bataille ôte aux héros les pièges qu’ils y ont repérés (ADE II 29 l.205)', () => {
     poser({});
     applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'groupe', label: 'Source', ops: [{ op: 'effetDurable', effet: 'pieges-reperes' }] }]);
     const reperes = () => banc.getState().party.filter((h) => h.activeEffects?.some((e) => e.effectId === 'pieges-reperes')).length;
@@ -1813,7 +1813,7 @@ describe('Aléa & fermeture', () => {
   /** La bataille sans interlude : le Round 1 s'ouvre sur son écran, où la fenêtre tient la main. */
   const enRound = () => start({}, undefined, { interludeLeft: 0 });
 
-  it('l’aléa `null` ouvre le tirage de la table des facteurs environnementaux, que le journal dit (ADE II 08 l.309-322)', () => {
+  it('l’aléa `null` ouvre le tirage de la table des facteurs environnementaux, que le journal dit (ADE II 29 l.200-213)', () => {
     enRound();
     const entrees = capterLesEntrees(banc);
     banc.getState().fenetreChoisir('batailleDeMasse', 'alea', null);
@@ -1824,7 +1824,7 @@ describe('Aléa & fermeture', () => {
     expect(entrees).toContainEqual(entreeDeDonnee({ category: 'massBattleHazards', id: 'peur' }, { nature: 'aleaDeBataille' }));
   });
 
-  it('le facteur se choisit par l’id de sa ligne, que l’état, le journal et la Vue désignent (`fenetreChoisir`, ADE II 08 l.309)', () => {
+  it('le facteur se choisit par l’id de sa ligne, que l’état, le journal et la Vue désignent (`fenetreChoisir`, ADE II 29 l.200)', () => {
     enRound();
     const entrees = capterLesEntrees(banc);
     banc.getState().fenetreChoisir('batailleDeMasse', 'alea', 'peur');

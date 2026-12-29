@@ -1,6 +1,6 @@
 /**
- * IDENTITÉ d'un état `heros` à l'affichage (EDO 02 l.112-127, #686) : le couple espèce × sexe du héros
- * se FIGE à sa désignation (EDO 02 l.114, choix `designationHeros.heros`) ; `identitesResolues` y lit la ligne,
+ * IDENTITÉ d'un état `heros` à l'affichage (EDO 16 l.37-52, #686) : le couple espèce × sexe du héros
+ * se FIGE à sa désignation (EDO 16 l.39, choix `designationHeros.heros`) ; `identitesResolues` y lit la ligne,
  * `nommer` substitue ses repères dans une prose de paquet. Chemin réel : Effet `designerHeros`, puis le
  * choix du héros au noyau.
  */
@@ -25,13 +25,13 @@ const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: cat }); });
 
-const P27 = { book: 'ennemi-dans-l-ombre', page: 27, note: 'EDO 02 l.114-125' } as const;
-const L127 = { book: 'ennemi-dans-l-ombre', page: 27, note: 'EDO 02 l.127' } as const;
+const P27 = { book: 'ennemi-dans-l-ombre', page: 27, note: 'EDO 16 l.39-50' } as const;
+const L127 = { book: 'ennemi-dans-l-ombre', page: 27, note: 'EDO 16 l.52' } as const;
 
 const narratif = (): NarratifBlock => ({
   ...emptyNarratif(),
   etats: [{
-    id: 'sosie', label: 'Le sosie', source: { book: 'ennemi-dans-l-ombre', page: 26, note: 'EDO 02 l.91' },
+    id: 'sosie', label: 'Le sosie', source: { book: 'ennemi-dans-l-ombre', page: 26, note: 'EDO 16 l.17' },
     forme: {
       kind: 'heros',
       identite: {

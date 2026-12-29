@@ -248,7 +248,7 @@ describe('un porteur qu’aucun siège ne tient use de ses Talents de lui-même'
     expect(jeter(p, -2).sources ?? []).toEqual([]);
   });
 
-  it('le Test qui prend l’usage prend aussi l’effet de son prochain Test (VDM 05 l.435)', () => {
+  it('le Test qui prend l’usage prend aussi l’effet de son prochain Test (VDM 33 l.205)', () => {
     const p = pnj({ talents: [{ talentId: TALENT, times: 1 }], activeEffects: [{ label: 'Essai', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'testMod', amount: 2, unite: 'dr', characteristic: 'force', usage: 'prochain' }] }] as never });
     const b = seul(catAvec(SANS_MALUS), heros({ talents: [] }));
     b.setState({ party: [b.getState().party[0], p] });

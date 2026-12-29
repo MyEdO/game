@@ -370,14 +370,14 @@ import type * as landCargoDef from './schemas/defs/commerce/land-cargo';
 import type * as contrebandeDef from './schemas/defs/commerce/contrebande';
 
 /** La donnée de l'Empoignade : `init` à la touche déclarée, `win` par issue du Test gagné, jouée avec `ctx.issue` au DR par
- *  l'étape `issueDEmpoignade`. LDB 14 l.159-169 */
+ *  l'étape `issueDEmpoignade`. LDB 14 l.157-167 */
 export const GRAPPLE = datasetDe<typeof grappleDef>(grappleJson);
 
-/** Tables d'exposition hydrique (MSRC 16 l.13-57), lues par `engine/waterExposure.ts`. */
+/** Tables d'exposition hydrique (MSRC 54 l.5-55), lues par `engine/waterExposure.ts`. */
 export type WaterExposureData = DatasetDe<typeof waterExposureDef>;
-/** Un modificateur d'exposition hydrique (MSRC 16 l.13, l.23-47). */
+/** Un modificateur d'exposition hydrique (MSRC 54 l.5, l.15-39). */
 export type WaterExposureModifier = WaterExposureData['modificateurs'][number];
-/** Mode d'exposition hydrique (MSRC 16 l.5, l.37). */
+/** Mode d'exposition hydrique (MSRC 53 l.5, MSRC 54 l.29). */
 export type WaterExposureMode = WaterExposureModifier['appliesTo'][number];
 export const WATER_EXPOSURE = datasetDe<typeof waterExposureDef>(waterExposureJson);
 
@@ -454,7 +454,7 @@ const STAKE_ENTRY_POOLS = {
   mutations: (id) => mutations.some((m) => m.id === id),
   mutationTables: (id) => mutationTables.some((t) => t.id === id),
   // Un jeu de taverne PORTE sa règle (sa fiche Codex la recopie verbatim) : c'est le foyer des effets
-  // qu'une partie inflige (l'ivresse d'un jeu à boire, NADJ 16 l.90).
+  // qu'une partie inflige (l'ivresse d'un jeu à boire, NADJ 61 l.9).
   tavernGames: (id) => TAVERN_GAMES.some((g) => g.id === id),
   // Catégories atteignables par l'ENTITÉ SOURCE d'un effet (`CATEGORY_BY_SOURCE_KIND`, engine/types) —
   // la table est TOTALE côté source, donc le pool l'est aussi : sans elles, un jet exigé par un objet
@@ -469,19 +469,19 @@ const STAKE_ENTRY_POOLS = {
   especes: (id) => !!findSpeciesById(id),
   // La carrière de la rangée tirée du Tableau des Classes et Carrières aléatoires (`carrieresAleatoires`). LDB 05 l.214
   careers: (id) => !!findCareerById(id),
-  // Le signe de la rangée tirée du Tableau des Signes astrologiques (`stars.json`). ADE II 03 l.36
+  // Le signe de la rangée tirée du Tableau des Signes astrologiques (`stars.json`). ADE II 18 l.9
   stars: (id) => stars.some((s) => s.id === id),
   regles: (id) => regles.some((r) => r.id === id),
   actions: (id) => findActionById(id) !== undefined,
   activities: (id) => ACTIVITIES.some((a) => a.id === id),
-  // L'acte d'une Motivation (`motivations.json`, source `motivation`) : sa fiche porte la règle. LDB 05 l.431-443
+  // L'acte d'une Motivation (`motivations.json`, source `motivation`) : sa fiche porte la règle. LDB 06 l.115-127
   motivations: (id) => motivations.some((m) => m.id === id),
   sortesDAmbition: (id) => sortesDAmbition.some((s) => s.id === id),
   jauges: (id) => jauges.some((j) => j.id === id),
   optionsDeCreation: (id) => optionsDeCreation.some((o) => o.id === id),
   // La pression d'une voie sous la surface (`pression.effects`, source `voieDeDeplacement`) : sa fiche porte la règle. DPG 30 l.119
   voiesDeDeplacement: (id) => voiesDeDeplacement.some((v) => v.id === id),
-  // L'effet d'un lieu sur le dé d'une incantation (`chiffres`, source `phenomene`) : sa fiche porte la règle. EDOC 13 l.258
+  // L'effet d'un lieu sur le dé d'une incantation (`chiffres`, source `phenomene`) : sa fiche porte la règle. EDOC 101 l.13
   arcanePhenomena: (id) => findArcanePhenomenonById(id, catalogueDuProcessus()) !== undefined,
   // L'effet d'un Domaine au lancement (`casterOps`, source `domaine`) : sa fiche porte la règle. MyEdO/game#5888
   domains: (id) => findDomainById(id) !== undefined,
@@ -493,16 +493,16 @@ const STAKE_ENTRY_POOLS = {
   skills: (id) => !!byId('skill', id),
   // La RANGÉE tirée d'une table d'effets (rangée à `id`) : le foyer du Test qu'elle exige (`consequence`).
   effectTableRows: (id) => rangeesNommees().some((r) => r.rangee.id === id),
-  // La RANGÉE tirée d'une table de Critiques de coque : le foyer du coup à l'équipage (`crewHit.test`). MSRC 07 l.78
+  // La RANGÉE tirée d'une table de Critiques de coque : le foyer du coup à l'équipage (`crewHit.test`). MSRC 29 l.35
   rangeesDeCritiqueDeCoque: (id) => critiquesDeCoque.some((d) => d.entries.some((r) => r.id === id)),
   // La RANGÉE tirée d'une table d'Incantation Imparfaite ou de Colère des dieux.
   imparfaiteRows: (id) => catalogueDuProcessus()['miscast.json'].some((table) => table.entries.some((r) => r.id === id)),
-  // Le profil de voyage qui porte le Test au départ (`orientation`) : le foyer de son enjeu. EDOC 08 l.27
+  // Le profil de voyage qui porte le Test au départ (`orientation`) : le foyer de son enjeu. EDOC 050 l.9
   profilsDeVoyage: (id) => profilsDeVoyage.some((p) => p.id === id),
-  // L'incident de monte dont la séquelle porte le Test (`siForcee.price`) : le foyer de son enjeu. EDOC 07 l.159
+  // L'incident de monte dont la séquelle porte le Test (`siForcee.price`) : le foyer de son enjeu. EDOC 043 l.24
   incidentsMonture: (id) => entreeDe('incidentsMonture', id, catalogueDuProcessus()) !== undefined,
   // Le temps d'Étape qui porte le Test de son épreuve ou de sa suite (`epreuve`, `consequence`) : le foyer de son enjeu.
-  // EDOC 08 l.86 ; LSS 35 l.65 ; Lustria 83 l.56
+  // EDOC 052 l.39 ; LSS 35 l.65 ; Lustria 83 l.56
   weatherConditions: (id) => entreeDe('weatherConditions', id, catalogueDuProcessus()) !== undefined,
   // La règle optionnelle qui inflige l'effet (source `regleOptionnelle`) : sa fiche porte la règle.
   reglesOptionnelles: (id) => OPTIONAL_RULES.some((r) => r.id === id),
@@ -745,7 +745,7 @@ export type DomainData = EntreeDe<typeof domainsDef>;
 /** Sort (LDB 46-50), son id fermé sur l'union générée (`Id<'spell'>`). */
 export type SpellData = EntreeDe<typeof spellsDef>;
 
-/** Signe astral (ADE II 3), une rangée du Tableau des Signes astrologiques (`stars.json`). */
+/** Signe astral (ADE II 18), une rangée du Tableau des Signes astrologiques (`stars.json`). */
 export type StarData = RangeeDe<typeof signesAstrologiques>;
 /** Lieu (Glorieux Reikland, LDB) : hiérarchie par `parent` (label d'un autre lieu). */
 type LocationData = EntreeDe<typeof locationsDef>;
@@ -786,7 +786,7 @@ export const regles = datasetDe<typeof reglesDef>(reglesJson);
 /** Tables numériques de Disponibilité & de Troc (LDB 59 « Faire son marché » p.290-291) — app-owned
  *  éditable ; consommé par `engine/disponibilite` (mêmes références). */
 export const disponibilite = datasetDe<typeof disponibiliteDef>(disponibiliteJson);
-/** Barèmes de la récolte d'une créature, lus par `engine/harvest`. ZI 13 l.275-314, l.387-404 */
+/** Barèmes de la récolte d'une créature, lus par `engine/harvest`. ZI 46 l.27-66, l.125-142 */
 export const recolte = datasetDe<typeof recolteDef>(recolteJson);
 /** Maladie (LDB 20), son id fermé sur l'union générée (`Id<'maladie'>`) ; le cycle vit dans `engine/disease`. */
 export type DiseaseDef = EntreeDe<typeof maladiesDef>;
@@ -812,7 +812,7 @@ export function findTraitById(id: string): TraitData | undefined {
   return entreeDe('traits', id, catalogueDuProcessus());
 }
 export const qualities = datasetDe<typeof qualitiesDef>(qualitiesJson);
-/** Jeux de taverne (NADJ 16), servis par régime par `findTavernGameById` (`engine/tavernGame.ts`). */
+/** Jeux de taverne (NADJ 54), servis par régime par `findTavernGameById` (`engine/tavernGame.ts`). */
 export const TAVERN_GAMES = datasetDe<typeof tavernGamesDef>(tavernGamesJson);
 export const fabricationAtouts = (): QualityData['id'][] => objetsSousCatalogue.fabricationAtouts(catalogueDuProcessus());
 /** Symptômes de maladie (LDB 20) — entités de DONNÉE éditables au Codex (passive/onTick/capabilities). */
@@ -842,10 +842,10 @@ const mutationParId = indexParId('mutations', mutations);
 export function findMutationById(id: string | null | undefined): MutationData | undefined {
   return mutationParId(id);
 }
-/** AA 10 l.175-193 ; ADE II 08 l.235-247. */
+/** AA 78 l.41-59 ; ADE II 29 l.126-138. */
 export const siegeEngines = () => catalogueDesEngins;
 
-/** AA 02 l.17, l.21 */
+/** AA 04 l.7, l.11 */
 export const trappingsEffectifs = (): TrappingData[] => collectionDuCatalogue('trappings', catalogueDuProcessus());
 
 
@@ -862,7 +862,7 @@ export const trappingsEnVente = (): TrappingData[] => objetsSousCatalogue.trappi
 
 export const findTrappingEnVente = (id: string): TrappingData | undefined =>
   objetsSousCatalogue.findTrappingEnVente(id, catalogueDuProcessus());
-/** LDB 63 l.39-58 */
+/** LDB 63 l.37-56 */
 export const emplacementsDesPiecesDuCatalogue = memoParIdentite((cat: Catalogue) =>
   emplacementsDesPieces(collectionDuCatalogue('trappings', cat), (id) => objetsSousCatalogue.matiereDuGroupe(id, cat)));
 /** Véhicules / embarcations à coque — FOYER UNIQUE app-owned (data-driven). Trois facettes par
@@ -878,7 +878,7 @@ export const findVehicleById: (id: string) => VehicleData | undefined = vehicule
 export const MERCHANT_ARCHETYPES = datasetDe<typeof merchantsDef>(merchantsJson);
 export const findMerchantArchetypeById: (id: string) => MerchantArchetypeDef | undefined = indexParId('merchants', MERCHANT_ARCHETYPES);
 
-/** Structures destructibles de siège (ADE II 8) — catalogue app-owned éditable au Codex. Modèle à PV
+/** Structures destructibles de siège (ADE II 29) — catalogue app-owned éditable au Codex. Modèle à PV
  *  calqué sur la facette `hull` des véhicules ; lu par `engine/structures.ts` (`structureCombatant`). */
 export const structures = datasetDe<typeof structuresDef>(structuresJson);
 const structureParId = indexParId('structures', structures);
@@ -888,14 +888,14 @@ export const structureAppearances = datasetDe<typeof structureAppearanceDef>(str
 /** Apparence PARTAGÉE d'une structure d'arête (mur/porte), au type de son schéma (`schemas/defs/scene/structureAppearance.ts`). */
 export type StructureAppearanceDef = EntreeDe<typeof structureAppearanceDef>;
 
-/** ADE II 08 l.13-321. */
+/** ADE II 26 l.11-13, ADE II 27 l.3-42, ADE II 28 l.3-54, ADE II 29 l.3-212. */
 const massBattle = datasetDe<typeof massBattleDef>(massBattleJson);
 export const massBattlePowerEstimate = massBattle.powerEstimate;
 export const massBattleMightModifiers = massBattle.mightModifiers;
 export const massBattleStructures = massBattle.structures;
 export const massBattleTravaux = massBattle.travaux;
 export const massBattleHazards = massBattle.hazards.entries;
-/** Le dé des Facteurs environnementaux (ADE II 08 l.311), lu sur leur nœud à l'appel. */
+/** Le dé des Facteurs environnementaux (ADE II 29 l.202), lu sur leur nœud à l'appel. */
 export const massBattleHazardsDie = (): DeDeTable => deDeLaTableTiree(massBattle.hazards);
 
 /** LES matières du monde (#1686) — donnée pure, UN document, le domaine PORTÉ par l'entrée. */
@@ -935,11 +935,11 @@ export const matieresCouvrantes = (): RoofMaterialDef[] => matieresDe('roof').fi
 export const tablesDeLocalisation = datasetDe<typeof localisationDef>(localisationJson);
 
 /** Taille de navire MDG (catégorie dérivée de la LONGUEUR, tableau CARACTÉRISTIQUES DE BATEAU STANDARD,
- *  MDG 12 l.122-131 : 1-10 m Minuscule … 81 m+ Monstrueuse) — ids stables des bandes d'installation. */
+ *  MDG 55 l.15-24 : 1-10 m Minuscule … 81 m+ Monstrueuse) — ids stables des bandes d'installation. */
 export type ShipSize = 'minuscule' | 'tres-petite' | 'petite' | 'moyenne' | 'grande' | 'enorme' | 'monstrueuse';
 /** Trait naval ou Amélioration (`naval-traits.json`), keyé par id STABLE (`NavalTraitRef.id`). */
 type NavalTraitData = EntreeDe<typeof navalTraitsDef>;
-/** Traits & Améliorations de navire (MDG 12) — catalogue app-owned éditable au Codex. La DONNÉE (`desc`
+/** Traits & Améliorations de navire (MDG 54-58) — catalogue app-owned éditable au Codex. La DONNÉE (`desc`
  *  verbatim + effet) vit ici ; `engine/navalTraits.ts` ne fait que la LIRE (aucune valeur codée en dur).
  *  `kind` distingue Trait (construction) et Amélioration (ajout/retrait) ; `ranked` = prend un Indice
  *  (« Renforcé 2 », « Peu maniable 1 »). L'EFFET mécanique passe par la langue UNIQUE des ops (`passive: OpPassive[]`,
@@ -955,7 +955,7 @@ const traitNavalParId = indexParId('navalTraits', NAVAL_TRAITS);
 export function findNavalTrait(id: string): NavalTraitData | undefined {
   return traitNavalParId(id);
 }
-/** Index des ports de la Mer des Griffes (#217, MDG 15 l.440-505) — catalogue app-owned éditable au
+/** Index des ports de la Mer des Griffes (#217, MDG 81 l.132-195) — catalogue app-owned éditable au
  *  Codex, consommé PAR RÉFÉRENCE depuis un lieu de la carte du monde (`MapPlace.port.ref`,
  *  `noyau/worldMap.ts`). `production`/`surplus`/`demande` sont keyés par id de la voie `mer` de `cargoes.json`
  *  (+ marqueurs `commerce-mer`/`minimum-vital`), même vocabulaire que `PortProfile` (`engine/seaVoyage.ts`). */
@@ -966,30 +966,30 @@ export function findNavalPortById(id: string): NavalPortData | undefined {
   return portNavalParId(id);
 }
 
-/** LOT 1 #422 : 4 datasets NAVAUX de contenu (tables MDG 12/13/15) exposés au Codex — mêmes garanties
+/** LOT 1 #422 : 4 datasets NAVAUX de contenu (tables MDG 54-58/59-70/78-81) exposés au Codex — mêmes garanties
  *  de référence LIVE (singleton ESM, même fichier physique relu par `engine/seaNavigation.ts`,
  *  `engine/seaWeather.ts`, `engine/shipBuild.ts`) que `WATER_EXPOSURE` ci-dessus. Types réutilisés DEPUIS le schéma zod (`schemas/defs/**`, porte
  *  `datasetDe`) — pas de redéclaration divergente. */
 export const seaNavigation = datasetDe<typeof seaNavigationDef>(seaNavigationJson);
-/** MDG 13 l.422-562 */
+/** MDG 66 l.3-43, MDG 67 l.3-104 */
 export const seaPerils = datasetDe<typeof seaPerilsDef>(seaPerilsJson);
 export type SeaWeatherData = DatasetDe<typeof seaWeatherDef>;
 export const seaWeather = datasetDe<typeof seaWeatherDef>(seaWeatherJson);
 export const shipConstruction = datasetDe<typeof shipConstructionDef>(shipConstructionJson);
-/** Événements de bord et d'escale, Voyage rapide (MDG 15 l.32-261), lus par `engine/seaVoyage.ts`. */
+/** Événements de bord et d'escale, Voyage rapide (MDG 78 l.32-77, MDG 79 l.3-181), lus par `engine/seaVoyage.ts`. */
 export type SeaEventsData = DatasetDe<typeof seaEventsDef>;
 export const seaEvents = datasetDe<typeof seaEventsDef>(seaEventsJson);
 
-/** MSRC 07 */
+/** MSRC 26-32 */
 export const riverNavigation = datasetDe<typeof riverNavigationDef>(riverNavigationJson);
 /** EER 014 l.7-45 */
 export const airNavigation = datasetDe<typeof airNavigationDef>(airNavigationJson);
 
-/** Règles de négoce (#3433) : MDG 15 maritime, MSRC 13 terrestre — lues par `engine/seaVoyage.ts`,
+/** Règles de négoce (#3433) : MDG 81 maritime, MSRC 40 fluvial — lues par `engine/seaVoyage.ts`,
  *  `engine/landCargo.ts` et `engine/cargo.ts`. */
 export type SeaCargoData = DatasetDe<typeof seaCargoDef>;
 export const seaCargo = datasetDe<typeof seaCargoDef>(seaCargoJson);
-/** Paies et constats du bord qui déplacent le Moral d'équipage. MDG 14 l.133-178 */
+/** Paies et constats du bord qui déplacent le Moral d'équipage. MDG 74 l.3-48 */
 export const crewMorale = datasetDe<typeof crewMoraleDef>(crewMoraleJson);
 export const landCargo = datasetDe<typeof landCargoDef>(landCargoJson);
 /** Règles de la contrebande. Salzenmund 69 l.35-42 ; Salzenmund 71 l.9-113 */
@@ -1000,7 +1000,7 @@ export const contrebande = datasetDe<typeof contrebandeDef>(contrebandeJson);
  *  (`src/noyau/worldMap.ts`). `port`/`marche` y donnent le libellé, l'icône et le fond par défaut du port et du
  *  marché d'un lieu, qui gardent leur propre schéma riche — id STABLE → libellé/icône d'affichage du hub de lieu. */
 export const lieuxServices = datasetDe<typeof lieuxServicesDef>(lieuxServicesJson);
-/** Chanson de marins (MDG 09 l.218-248), payload du Talent Chanson de marin ; ses ops jouées par `chanterLaChanson`
+/** Chanson de marins (MDG 41 l.69-99), payload du Talent Chanson de marin ; ses ops jouées par `chanterLaChanson`
  *  (`noyau/combat/gestes/equipage`). */
 export type SeaShantyData = EntreeDe<typeof seaShantiesDef>;
 export const seaShanties = datasetDe<typeof seaShantiesDef>(seaShantiesJson);
@@ -1008,13 +1008,13 @@ const chansonMarinParId = indexParId('seaShanties', seaShanties);
 export function findSeaShantyById(id: string): SeaShantyData | undefined {
   return chansonMarinParId(id);
 }
-/** Rôles d'équipage naval (MDG 14 « Tests d'équipage ») — catalogue app-owned éditable au Codex.
+/** Rôles d'équipage naval (MDG 71-77 « Tests d'équipage ») — catalogue app-owned éditable au Codex.
  *  Chaque rôle mappe une (ou plusieurs, ex. Mousse = Voile/Ramer → meilleure) Compétence par `id` STABLE
  *  (+ `spec` pour Artilleur/Cuisinier/Chansonnier). Le `desc` est le verbatim de la colonne « Tâches ».
- *  Solde d'un rôle (MDG 14 l.293-302 « Exemples de mercenaires ») : coûts quotidien/hebdomadaire
+ *  Solde d'un rôle (MDG 77 l.11-20 « Exemples de mercenaires ») : coûts quotidien/hebdomadaire
  *  verbatim ; `source` = correspondance RAW explicite, `maison` = correspondance arbitrée. #216 */
 export type CrewRoleData = EntreeDe<typeof crewRolesDef>;
-/** Type de Test d'équipage — MDG 14. Sa `rule` ADRESSE le passage MDG 14 (`cibleCodex`) ; l'ENJEU AFFICHÉ
+/** Type de Test d'équipage — MDG 71-77. Sa `rule` ADRESSE le passage MDG 71-77 (`cibleCodex`) ; l'ENJEU AFFICHÉ
  *  est le descripteur d'EFFET du `kind` joué (`stakes.json`, cascade `voyage`, `voyageStakeRef`). */
 export type CrewTestTypeData = DatasetDe<typeof crewTestTypesDef>['types'][number];
 /** Station à bord d'un véhicule (`stations.json`) : cible de `ShipCrewHit.crewTarget.stations`, de
@@ -1088,9 +1088,9 @@ export type AxisData = EntreeDe<typeof axesDef>;
  *  `skills.json`/`talents.json` — résolus par `axisScore` (`src/engine/axes.ts`). Intégrité des ids
  *  vérifiée par `axes-integrity.test.ts` (patron `book-source-integrity.test.ts`). */
 export const allAxes = datasetDe<typeof axesDef>(axesJson);
-/** Le dé du Tableau de couleur des yeux (`eyes.json`, LDB 05 l.744) ; les rangées vivent dans le document de chaque race. */
+/** Le dé du Tableau de couleur des yeux (`eyes.json`, LDB 06 l.428) ; les rangées vivent dans le document de chaque race. */
 export const tableauDesYeux = datasetDe<typeof couleurDesYeux>(eyesJson);
-/** Le dé du Tableau de couleur des cheveux (`hairs.json`, LDB 05 l.758) ; les rangées vivent dans le document de chaque race. */
+/** Le dé du Tableau de couleur des cheveux (`hairs.json`, LDB 06 l.442) ; les rangées vivent dans le document de chaque race. */
 export const tableauDesCheveux = datasetDe<typeof couleurDesCheveux>(hairsJson);
 
 /** Calendrier impérial — tables de CONTENU éditables au Codex (cf. `engine/clock.ts` pour la mécanique). */
@@ -1098,7 +1098,7 @@ export const calendarMonths = datasetDe<typeof calendarMonthsDef>(calendarMonths
 export const calendarIntercalary = datasetDe<typeof calendarIntercalaryDef>(calendarIntercalaryJson);
 export const calendarWeekdays = datasetDe<typeof calendarWeekdaysDef>(calendarWeekdaysJson);
 export const calendarPhases = datasetDe<typeof calendarPhasesDef>(calendarPhasesJson);
-/** Table de Météo de voyage TERRESTRE (EDOC 8). `saisons` = plages du dé `die` → météo par saison ;
+/** Table de Météo de voyage TERRESTRE (EDOC 048-054). `saisons` = plages du dé `die` → météo par saison ;
  *  `conditions` = EFFETS par météo (mêmes formes de donnée que `sea-weather.json`). Éditable au Codex. */
 const weatherData = datasetDe<typeof weatherDef>(weatherJson);
 /** 1 entrée par saison, `entries` = plages de son dé `die` → météo (lecture par `weatherFromRoll`, `weatherDie`). */
@@ -1117,9 +1117,9 @@ export function seasonLabel(id: string): PlayerText {
 export const weatherConditions = weatherData.conditions;
 /** Températures de la météo, terre et mer (cadence et difficulté du Test d'Exposition, eau du jour en mer). */
 export const weatherTemperatures = weatherData.temperatures;
-/** Caractéristiques réputées « physiques » (liste MAISON, EDOC 8 l.82 non chiffrée), lues à l'appel. */
+/** Caractéristiques réputées « physiques » (liste MAISON, EDOC 052 l.35 non chiffrée), lues à l'appel. */
 export const weatherPhysicalTestChars = (): CharKey[] => weatherData.physicalTestChars;
-/** Textes d'aide de la création (conventions de noms, espérance de vie, tailles moyennes, Ambitions), LDB 05 l.596-787 ;
+/** Textes d'aide de la création (conventions de noms, espérance de vie, tailles moyennes, Ambitions), LDB 06 l.280-469 ;
  *  les jets d'Âge et de Taille vivent dans le document de chaque race (`races.json`). */
 export const details = datasetDe<typeof detailsDef>(detailsJson);
 /** Semences d'une scène NEUVE (#1716) — lues par `emptyScene` (`noyau/monde/scene.ts`), éditables au Codex. */
@@ -1132,8 +1132,8 @@ export const stars: StarData[] = rangeesDe<typeof signesAstrologiques>(starsJson
 export const starDie = (): DeDeTable => creationSousCatalogue.starDie(catalogueDuProcessus());
 /** Le dé qui départage les variantes d'un même seuil (`StarData.sub`), lu à l'appel. */
 export const starSubDie = (): DeDeTable => deDeLaTableTiree(starsJson.sub);
-/** Les 5 demeures célestes (ADE II 3 l.502-512, « Déterminer les demeures célestes ») — ossature
- *  narrative du thème astral (flavor pur, aucun effet mécanique). `rand` = borne haute de sa bande imprimée (l.504-512). */
+/** Les 5 demeures célestes (ADE II 20 l.96-106, « Déterminer les demeures célestes ») — ossature
+ *  narrative du thème astral (flavor pur, aucun effet mécanique). `rand` = borne haute de sa bande imprimée (ADE II 20 l.98-106). */
 export const celestialHouses = datasetDe<typeof astrologyDef>(astrologyJson);
 /** Apparences d'espèce (app-owned, éditable) — lues par le Codex (`noyau/codex/categories/tables.ts`), la
  *  composition (`noyau/apparence/composition.ts`) et `scripts/personnage-3d/base/`. */
@@ -1207,9 +1207,9 @@ export const jauges = datasetDe<typeof jaugesDef>(jaugesJson);
 /** Les sortes de Contact (`contacts.json`, MyEdO/game#7420). */
 export const contacts = datasetDe<typeof contactsDef>(contactsJson);
 
-/** Les Motivations (`motivations.json`). LDB 05 l.431-443 */
+/** Les Motivations (`motivations.json`). LDB 06 l.115-127 */
 export const motivations = datasetDe<typeof motivationsDef>(motivationsJson);
-/** Les sortes d'Ambition (`sortesDAmbition.json`). LDB 05 l.793-841 ; CRB 017 l.13-25, l.68-70 */
+/** Les sortes d'Ambition (`sortesDAmbition.json`). LDB 06 l.475-523 ; CRB 017 l.13-25, l.68-70 */
 export const sortesDAmbition = datasetDe<typeof sortesDAmbitionDef>(sortesDAmbitionJson);
 /** Un plan de carrière d'archétype (`plans-de-carriere.json`, #5600). */
 export type PlanDeCarriere = EntreeDe<typeof plansDeCarriereDef>;
@@ -1242,45 +1242,45 @@ export type PregenDef = EntreeDe<typeof pregensDef>;
 export const oups = rangeesDe<typeof tableauDesOups>(oupsJson);
 /** Ce que la création offre en plus de ses étapes. DPG 19 l.95 ; HEPG 19 l.13 ; HEPG 20 l.5 */
 export const optionsDeCreation = datasetDe<typeof optionsDeCreationDef>(optionsDeCreationJson);
-/** Les documents du Tableau des Talents aléatoires (LDB 05 l.514-531), patron `mutationTables` : le dé est
+/** Les documents du Tableau des Talents aléatoires (LDB 06 l.198-215), patron `mutationTables` : le dé est
  *  un champ de l'entrée-document — app-owned éditable au Codex (`setDataset`), même référence. */
 export const talentsAleatoires = datasetDe<typeof tableDesTalentsAleatoires>(talentsAleatoiresJson);
 /** Le document vivant que désigne le tirage d'une espèce. */
 export const tableDeTalents = (table: TirageDeTalents['table']) => creationSousCatalogue.tableDeTalents(table, catalogueDuProcessus());
 /** Les documents du Tableau des Classes et Carrières aléatoires (LDB 05 l.214-299), par `kind` : une colonne
- *  par colonne imprimée, les portions (MDG 09 l.9) et les variantes (AA 02 l.109-128) — app-owned éditable au
+ *  par colonne imprimée, les portions (MDG 39 l.9) et les variantes (AA 10 l.5-24) — app-owned éditable au
  *  Codex (`setDataset`), même référence. */
 export const carrieresAleatoires = datasetDe<typeof tableDesCarrieresAleatoires>(carrieresAleatoiresJson);
-/** LDB 05 l.210-214 ; MDG 09 l.9 */
+/** LDB 05 l.210-214 ; MDG 39 l.9 */
 export function tableDeCarrieres(colonne: string | undefined, avecPortion: boolean): { die: DeDeTable; entries: RangeeDe<typeof tableDesCarrieresAleatoires>[] } {
   return carrieresSousCatalogue.tableDeCarrieres(colonne, avecPortion, catalogueDuProcessus());
 }
-/** ADE I 07 l.9-23 ; Middenheim 09 l.57 ; AA 05 l.135-140 ; VDM 03 l.11 */
+/** ADE I 40 l.9-23 ; Middenheim 54 l.11 ; AA 24 l.23-28 ; VDM 14 l.11 */
 export function substitutionsDe(tiree: string, sp: SpeciesData): string[] {
   return carrieresSousCatalogue.substitutionsDe(tiree, sp, catalogueDuProcessus());
 }
-/** AA 02 l.109-128 ; VDM 03 l.17-31 */
+/** AA 10 l.5-24 ; VDM 14 l.17-31 */
 export function varianteDe(tiree: string, sp: SpeciesData) {
   return carrieresSousCatalogue.varianteDe(tiree, sp, catalogueDuProcessus());
 }
-/** AA 02 l.109-113 ; VDM 03 l.17-19 ; ADE I 07 l.9-23 */
+/** AA 10 l.5-9 ; VDM 14 l.17-19 ; ADE I 40 l.9-23 */
 export function offreDuJet(sp: SpeciesData, jet: { id: string; second?: { id: string } }): string[] {
   return carrieresSousCatalogue.offreDuJet(sp, jet, catalogueDuProcessus());
 }
-/** Les documents du Tableau des Races aléatoires, un par table imprimée (LDB 04 l.93-101 ; NADJ 14 l.66-75 ;
- *  ADE II 02 l.112-121), chaque rangée l'espèce nominale de sa race — app-owned éditable au Codex (`setDataset`),
+/** Les documents du Tableau des Races aléatoires, un par table imprimée (LDB 04 l.93-101 ; NADJ 50 l.11-20 ;
+ *  ADE II 08 l.11-20), chaque rangée l'espèce nominale de sa race — app-owned éditable au Codex (`setDataset`),
  *  même référence. */
 export const especesAleatoires = datasetDe<typeof tableauDesRacesAleatoires>(especesAleatoiresJson);
 /** La seule table du Tableau des Races aléatoires dont les races des rangées égalent `races`, lue à l'appel. */
 export function tableDesRacesAleatoires(races: ReadonlySet<string>): (typeof especesAleatoires)[number] {
   return creationSousCatalogue.tableDesRacesAleatoires(races, catalogueDuProcessus());
 }
-/** Les documents du tableau corps ou esprit de la mutation, un par race (LDB 19 l.76-81 ; ADE II 02 l.172-177 ;
- *  NADJ 15 l.174) — app-owned éditable au Codex (`setDataset`), même référence ; chaque rangée tire l'une des deux
+/** Les documents du tableau corps ou esprit de la mutation, un par race (LDB 19 l.76-81 ; ADE II 08 l.71-76 ;
+ *  NADJ 53 l.5) — app-owned éditable au Codex (`setDataset`), même référence ; chaque rangée tire l'une des deux
  *  natures (`affinerDataset` de `schemas/defs/sante/mutation-nature.ts`). */
 export const mutationNature = datasetDe<typeof tableauDeLaNatureDeMutation>(mutationNatureJson);
-/** Les documents du Tableau des cargaisons, un par voie et colonne saisonnière (MDG 15 l.403-417 ;
- *  MSRC 13 l.69-78) — app-owned éditable au Codex (`setDataset`), même référence. */
+/** Les documents du Tableau des cargaisons, un par voie et colonne saisonnière (MDG 81 l.96-110 ;
+ *  MSRC 40 l.67-76) — app-owned éditable au Codex (`setDataset`), même référence. */
 export const cargaisonsAleatoires = datasetDe<typeof tableauDesCargaisons>(cargaisonsAleatoiresJson);
 /** Les tables de sites à fouiller (`sites.json`, Lustria 84 l.21-51), app-owned éditables au Codex (`setDataset`), même
  *  référence. */
@@ -1321,8 +1321,8 @@ export function findSpeciesById(id: string | undefined): SpeciesData | undefined
 export const especesCrb = datasetDe<typeof especesCrbDef>(especesCrbJson);
 /** Les profils standard (`profilsStandardDe`) de `species.json`. */
 export const profilsStandard = (): string[] => porteursSousCatalogue.profilsStandardDe(species);
-/** La fiche spawnable non créature que désigne `id` : coque de `vehicles.json` (facette `hull`, MDG 13) ou engin du
- *  catalogue des engins de siège (AA 10, ADE II 08), réduite à son libellé et sa source ; la clé `definition` d'un élément 3D
+/** La fiche spawnable non créature que désigne `id` : coque de `vehicles.json` (facette `hull`, MDG 59-70) ou engin du
+ *  catalogue des engins de siège (AA 75-83, ADE II 08), réduite à son libellé et sa source ; la clé `definition` d'un élément 3D
  *  `vehicule` la nomme (#2987). */
 export function findFicheDeVehicule(id: string): { readonly label: string; readonly source: { readonly book: string } | undefined } | undefined {
   const coque = findVehicleById(id);
@@ -1348,7 +1348,7 @@ export function taillesDeLaRace(race: string): import('../engine/size').SizeCate
   return [...new Set(species.filter((sp) => sp.refChar.id === race).map(speciesSize))];
 }
 
-/** LDB 05 l.208-214, l.314-316 ; MDG 09 l.9 */
+/** LDB 05 l.208-214, l.314-316 ; MDG 39 l.9 */
 export function careersForSpecies(sp: SpeciesData, ignoreRestrictions = false): CareerData[] {
   return carrieresSousCatalogue.careersForSpecies(sp, ignoreRestrictions, catalogueDuProcessus());
 }
@@ -1446,7 +1446,7 @@ export function groupesLabel(ids: readonly string[]): PlayerText {
   return groupesLabelSousCatalogue(ids, catalogueDuProcessus());
 }
 /** Type de Souffle — argument du Trait Souffle et règle du Type, composée par `souffleDuType`
- *  (`engine/creatureAttacks.ts`). Registre SSOT (`breath-types.json`). LDB 85 l.322-329 ; EDOC 13 l.237 */
+ *  (`engine/creatureAttacks.ts`). Registre SSOT (`breath-types.json`). LDB 85 l.322-329 ; EDOC 100 l.12 */
 export type BreathTypeData = EntreeDe<typeof breathTypesDef>;
 export const breathTypes = datasetDe<typeof breathTypesDef>(breathTypesJson);
 /** Le Type de Souffle `id` (id STABLE) du catalogue du processus, sous sa forme effective (`composer`). */
@@ -1595,7 +1595,7 @@ export function choixDeLaSpec(feuille: FeuilleDeSpec): { id: string; label: stri
  *  une entrée résolue par le filtre déclaré de l'univers, campagne comprise. Une source de lieux n'a ni pool, ni entrée :
  *  son sujet se pose en jeu. Le pool borne le CHOIX joueur ;
  *  l'univers (⊇ pool) est le catalogue de l'entrée qui la déclare (`catalogueSpecs`, `grammaire/ref.ts`), le
- *  Triton compris (MDG 16 l.303). */
+ *  Triton compris (MDG 91 l.24). */
 export const SPEC_SOURCES = tableTotale(
   Object.keys(SOURCES_DE_SPECS) as SpecsSource[],
   (src): { pool(): string[]; label(id: string): string; entree(id: string): Readonly<Record<string, unknown>> | undefined; admetEntree(entree: { readonly id: string }): boolean } => {

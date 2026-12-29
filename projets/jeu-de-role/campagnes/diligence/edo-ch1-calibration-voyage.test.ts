@@ -21,7 +21,7 @@ import { parseProject, ProjetRefuse, type ProjectDoc } from '../../../../src/noy
  * tronçon par tronçon par le chemin du moteur que consomme l'écran de carte (`travelSpeed` +
  * `travelPlanCalc` + `baseHoursPerDay`).
  *
- * EDO 01 l.13, EDO 01 l.17, LDB 51 l.193, LDB 51 l.208
+ * EDO 07 l.7, EDO 08 l.5, LDB 51 l.193, LDB 51 l.208
  *
  * La provenance du kilométrage, de la vitesse et du dé de péril de chaque tronçon vit dans la donnée
  * (`MapRoute.provenances`), éditable au studio.
@@ -79,7 +79,7 @@ describe('Chapitre 1 de jeu (EDO) — la chaîne La Diligence → Altdorf tient 
     expect(troncons.reduce((n, r) => n + r.km, 0)).toBe(190);
   });
 
-  it('en diligence : 2,11 journées, dans la fourchette 1,5 à 2,5 (EDO 01 l.13)', () => {
+  it('en diligence : 2,11 journées, dans la fourchette 1,5 à 2,5 (EDO 07 l.7)', () => {
     for (const r of troncons) expect(r.speed?.diligence, r.id).toBe(15);
     expect(jours('diligence')).toBeCloseTo(2.11, 2);
     expect(jours('diligence')).toBeGreaterThanOrEqual(1.5);
@@ -89,11 +89,11 @@ describe('Chapitre 1 de jeu (EDO) — la chaîne La Diligence → Altdorf tient 
   // `LDB 51 l.208` (#2533).
   it('les trois tronçons ont le d10 de péripétie éteint (`perilDie: 0`), chacun cité au passage d’EDO qui le dit', () => {
     expect(troncons.map((r) => r.perilDie)).toEqual([0, 0, 0]);
-    expect(troncons.map((r) => r.provenances?.perilDie?.source?.note)).toEqual(['EDO 02 l.13', 'EDO 02 l.180', 'EDO 02 l.189']);
+    expect(troncons.map((r) => r.provenances?.perilDie?.source?.note)).toEqual(['EDO 14 l.5', 'EDO 16 l.104', 'EDO 17 l.9']);
     for (const r of troncons) expect(r.provenances?.speed?.maison, r.id).toBeTruthy();
   });
 
-  it('à pied (Mouvement 4) : 7,92 journées, dans la fourchette 6 à 8 (EDO 01 l.13) — vitesse NON surchargée', () => {
+  it('à pied (Mouvement 4) : 7,92 journées, dans la fourchette 6 à 8 (EDO 07 l.7) — vitesse NON surchargée', () => {
     for (const r of troncons) expect(r.speed?.pied, r.id).toBeUndefined();
     expect(jours('pied')).toBeCloseTo(7.92, 2);
     expect(jours('pied')).toBeGreaterThanOrEqual(6);

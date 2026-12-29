@@ -1,6 +1,6 @@
 /**
  * LES MILIEUX D'UN SITE DE LA CARTE (MyEdO/game#7466) : ce que lisent les règles du terrain où se tient un lieu ou une
- * route, déclaré par sa région ou dessiné par le décor de son cadre, et l'eau de ses routes ou dessinée à sa portée. PUR. VDM 12 l.147 ; MSRC 04 l.17
+ * route, déclaré par sa région ou dessiné par le décor de son cadre, et l'eau de ses routes ou dessinée à sa portée. PUR. VDM 75 l.40 ; MSRC 07 l.5
  */
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import {
@@ -60,7 +60,7 @@ function dessinDuSite(carte: WorldMap, ou: OuSurLaCarte, cat: Catalogue) {
 /** Les milieux de terre du site `ou` de la carte `carte` : ceux que déclare sa région (`milieuxDe`) ; sinon ceux que dessinent,
  *  au décor de son cadre (`dessinDuSite`), les zones qui contiennent le lieu ou que touche le tracé de la route, chacune par son
  *  `milieu` ou celui de son motif, hors des eaux (`milieuxDessines`), et celui du terrain nu du décor pour le lieu ou la part de
- *  route qu'aucune de ces zones ne couvre. MSRC 04 l.61 ; MyEdO/game#7466 */
+ *  route qu'aucune de ces zones ne couvre. MSRC 08 l.11 ; MyEdO/game#7466 */
 function terresDuSite(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined, cat: Catalogue): readonly string[] {
   const declares = milieuxDe(carte, regionDe(carte, ou));
   const dessin = !declares.length && carte && ou && dessinDuSite(carte, ou, cat);
@@ -136,7 +136,7 @@ export function lieuxALaRonde(carte: WorldMap, depuis: IdDeLieu, km: number): Ma
 }
 
 /** Les milieux naturels à `km` au plus du lieu `depuis` de la carte `carte` : les siens (`milieuxAuSite`), ceux de ses voisins (`lieuxALaRonde`), chacun au
- *  premier lieu qui le porte, et ceux que le décor y dessine ; aucun que des hommes ont bâti (`milieux.json`, `bati`). LDB 48 l.702 */
+ *  premier lieu qui le porte, et ceux que le décor y dessine ; aucun que des hommes ont bâti (`milieux.json`, `bati`). LDB 48 l.700 */
 export function naturelsALaRonde(carte: WorldMap, depuis: IdDeLieu, km: number, cat: Catalogue): { milieu: string; lieu?: IdDeLieu }[] {
   const trouves = [
     ...lieuxALaRonde(carte, depuis, km).flatMap(({ id }) => milieuxAuSite(carte, { lieu: id }, cat).map((milieu) => ({ milieu, lieu: id }))),
@@ -149,7 +149,7 @@ export function naturelsALaRonde(carte: WorldMap, depuis: IdDeLieu, km: number, 
 const milieuxRetenus = memoByRef((_carte: WorldMap) => memoParIdentite((_cat: Catalogue) => new Map<string, readonly string[]>()));
 
 /** Les milieux du site `ou` de la carte `carte` : ceux de sa terre (`terresDuSite`) et de ses eaux (`eauxDuSite`), lus une
- *  fois par site. VDM 12 l.147 ; MSRC 04 l.61 ; LDB 10 l.915 */
+ *  fois par site. VDM 75 l.40 ; MSRC 08 l.11 ; LDB 10 l.915 */
 export function milieuxAuSite(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined, cat: Catalogue): readonly string[] {
   if (!carte || !ou) return [];
   const retenus = milieuxRetenus(carte)(cat);

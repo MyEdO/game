@@ -39,7 +39,7 @@ const battle = (combatants: Combatant[]): BattleState =>
 const mkGet = (combatants: Combatant[]): (() => JeuDuNoyau) =>
   (() => ({ battle: battle(combatants), facing: {}, gameTime: 0, ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
 
-describe('firedAttackBlock — PORTÉE MINIMALE (machines de siège ADE II 08 l.251/253)', () => {
+describe('firedAttackBlock — PORTÉE MINIMALE (machines de siège ADE II 29 l.142/144)', () => {
   it('minimale « courte » : tir REFUSÉ à Bout Portant (motif `tirTropProche`), AUTORISÉ à Moyenne', () => {
     const g = gunner(rangedMachine('courte'));
     // Portée 120 m : Bout Portant ≤ 12 m (≤6 cases), Courte ≤ 60 m, Moyenne ≤ 120 m.
@@ -58,7 +58,7 @@ describe('firedAttackBlock — PORTÉE MINIMALE (machines de siège ADE II 08 l.
   });
 });
 
-// ── Canon à flammes nain : 2 + DR En flammes à la touche, ZONE incluse (l.243) ──────────────────────────
+// ── Canon à flammes nain : 2 + DR En flammes à la touche, ZONE incluse (ADE II 29 l.134) ──────────────────────────
 const foe = (id: string, x: number): Combatant =>
   (blessuresSurLeProfil({ id, name: id, kind: 'ennemi', pos: { x, y: 0 }, wounds: blessuresDeBase(20), advantage: elanFixe(0),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
@@ -87,7 +87,7 @@ const flameCannon = (): Weapon => {
 
 const enFlammes = (c: Combatant) => (c.conditions ?? []).find((x) => x.id === 'en-flammes')?.value;
 
-describe('Canon à flammes nain — 2 + DR En flammes (ADE II 8 l.243)', () => {
+describe('Canon à flammes nain — 2 + DR En flammes (ADE II 29 l.134)', () => {
   it('porte bien ses onHitEffects issus de la DONNÉE + Dégâts « Spéciaux » (0 Blessure)', () => {
     const w = flameCannon();
     expect(w.onHitEffects?.length).toBeGreaterThan(0);

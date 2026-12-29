@@ -64,17 +64,17 @@ export function arcaneDomainIdOf(c: Combatant, cat: Catalogue = catalogueDuProce
   return arcaneDomainOf(c, cat);
 }
 
-/** Domaine du Chaos du lanceur (EDOC 13) : la spécialisation du talent à `castingKind:'chaos'` (Magie du
+/** Domaine du Chaos du lanceur (EDOC 085-106) : la spécialisation du talent à `castingKind:'chaos'` (Magie du
  *  Chaos — Nurgle/Slaanesh/Tzeentch/Indivisible), ou undefined. Miroir d'`arcaneDomainOf` — source DONNÉE
  *  (`combat.castingKind`), consommée par tout Sort d'Arcanes du Chaos « se manifestant selon le Domaine »
  *  (Allure démoniaque : sélection de la colonne du Tableau des aspects démoniaques). Sans Talent Magie du
- *  Chaos → undefined (un Sort d'Arcanes du Chaos est réservé aux porteurs du Talent, EDOC 13 l.264-266). */
+ *  Chaos → undefined (un Sort d'Arcanes du Chaos est réservé aux porteurs du Talent, EDOC 103 l.3-5). */
 export function chaosDomainOf(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   for (const t of effectiveTalents(c, cat)) if (castingKindOf(t.talentId, cat) === 'chaos') return t.spec;
   return undefined;
 }
 
-/** Le sort relève-t-il de la Magie du Chaos : par sa famille, ou par son lanceur (`chaosDomainOf`). EDOC 13 l.264-266 */
+/** Le sort relève-t-il de la Magie du Chaos : par sa famille, ou par son lanceur (`chaosDomainOf`). EDOC 103 l.3-5 */
 export function estMagieDuChaos(spell: { famille?: string }, caster: Combatant | undefined, cat: Catalogue): boolean {
   return spell.famille === 'chaos' || (caster !== undefined && chaosDomainOf(caster, cat) !== undefined);
 }
@@ -235,7 +235,7 @@ export function reloadDRBonus(c: Combatant, weapon: Weapon | undefined, cat: Cat
 }
 
 /** Les Actions que `porteur` dépense pour recharger `arme` (munition fusionnée) servie par `present` membres d'équipage.
- *  CRB 086 l.264-266, l.294-296 ; CRB 021 l.498 ; AA 10 l.236-241 (maison) */
+ *  CRB 086 l.264-266, l.294-296 ; CRB 021 l.498 ; AA 79 l.11-16 (maison) */
 export function actionsDeRecharge(porteur: Combatant, arme: Weapon, present: number | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   const reduit = featuresOf(porteur, cat).some(({ def }) => def.reduitLaRecharge) ? 1 : 0;
   const repetee = coupsRestants(porteur, arme, cat) > 0 ? 1 : 0;
@@ -263,7 +263,7 @@ export const poursuitQuiSeDesengage = (c: Combatant, cat: Catalogue): boolean =>
 
 /** Ce que les Talents de `c`, qui court par `mouvementPar` au rôle `role`, apportent à sa poursuite (`poursuite`) : les DR
  *  de ses Tests et son Mouvement de plus ; `surTerrain` dit si l'un des milieux de la spécialisation est celui de la
- *  course. AA 13 l.68 ; CRB 021 l.161, l.278, l.510, l.538, l.628, l.656 */
+ *  course. AA 86 l.67 ; CRB 021 l.161, l.278, l.510, l.538, l.628, l.656 */
 export function apportsDePoursuite(
   c: Combatant, course: { role: RoleDansLaPoursuite; mouvementPar: string; surTerrain: (milieux: readonly string[]) => boolean }, cat: Catalogue,
 ): { drs: LigneDeDR[]; mouvement: number } {
@@ -286,7 +286,7 @@ export function shieldAdvantageLevel(c: Combatant, parryWeapon: Weapon | undefin
   return levelSum(c, (d) => !!d.shieldAdvantage, cat);
 }
 
-/** Réaction défensive à coût d'Avantages de réserve (Porte-Bouclier variante AA 13 l.84) : coût en
+/** Réaction défensive à coût d'Avantages de réserve (Porte-Bouclier variante AA 86 l.83) : coût en
  *  Avantages (0 = capacité absente) de la réaction offerte quand on se défend au Bouclier. Bouclier requis
  *  (`isShieldItem`). GÉNÉRIQUE — tout talent effectif déclarant `advantageDefenseReaction`. */
 export function shieldReactionCost(c: Combatant, parryWeapon: Weapon | undefined, cat: Catalogue = catalogueDuProcessus()): number {
@@ -328,7 +328,7 @@ export function contresEpuisees(c: Combatant, contre: ContreSurDefense): number 
   return contre.plafond != null && portees >= contre.plafond ? portees : null;
 }
 
-/** Le porteur lance-t-il deux fois le dé `genre` pour garder l'un par ses capacités de combat ? MSRC 17 l.307 ; AA 13 l.57 */
+/** Le porteur lance-t-il deux fois le dé `genre` pour garder l'un par ses capacités de combat ? MSRC 61 l.183 ; AA 86 l.57 */
 export const capaciteDeDeuxJets = (c: Combatant, genre: GenreDeDeuxJets, cat: Catalogue): boolean =>
   featuresOf(c, cat).some(({ def }) => def.deuxJets?.includes(genre));
 
@@ -337,7 +337,7 @@ export const effetDeDeuxJets = (c: Combatant, genre: GenreDeDeuxJets): ActiveEff
   effetsAgissants(c).find((e) => e.deuxJets?.includes(genre));
 
 /** Le porteur lance-t-il deux fois le dé `genre` pour garder l'un, par ses capacités de combat ou un effet actif ?
- *  MSRC 17 l.307 ; LDB 41 l.170 */
+ *  MSRC 61 l.183 ; LDB 41 l.170 */
 export function lanceDeuxFois(c: Combatant, genre: GenreDeDeuxJets, cat: Catalogue = catalogueDuProcessus()): boolean {
   return capaciteDeDeuxJets(c, genre, cat) || effetDeDeuxJets(c, genre) !== undefined;
 }
@@ -349,29 +349,29 @@ export function outnumberCountBonus(c: Combatant, camp: NonNullable<CombatFeatur
 
 
 
-/** Poids d'un combattant au décompte de domination de fin de Round (AA 11 l.44) : 1, ou 2 pour un porteur
- *  de Coude-à-coude en mode « Avantage de groupe » (l.4387, « compte comme deux combattants »). */
+/** Poids d'un combattant au décompte de domination de fin de Round (AA 84 l.43) : 1, ou 2 pour un porteur
+ *  de Coude-à-coude en mode « Avantage de groupe » (AA 86 l.43, « compte comme deux combattants »). */
 export function advantageTransferWeight(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return featuresOf(c, cat).reduce((m, { def }) => Math.max(m, def.transferWeight ?? 1), 1);
 }
 
-/** Artilleur / Rechargement rapide — variante AA (l.4353/4434) : recharger compte comme une Action
+/** Artilleur / Rechargement rapide — variante AA (AA 86 l.9) : recharger compte comme une Action
  *  Évaluer → +1 Avantage supplémentaire au rechargement. Lu par le flux de rechargement (mode groupe). */
 export function reloadGrantsAssessAdvantage(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.reloadAssessAdvantage);
 }
 
-/** Cavalier émérite — variante AA (l.4369) : Taille considérée = celle de la monture contre la Peur/
+/** Cavalier émérite — variante AA (AA 86 l.25) : Taille considérée = celle de la monture contre la Peur/
  *  Terreur causée UNIQUEMENT par la Taille de l'adversaire. Lu par la résolution de peur montée. */
 export function fearSizeAsMount(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.fearSizeAsMount);
 }
 
-/** `c` dirige-t-il l'Action de sa monture sans Test ni Action ? AA 09 l.30 */
+/** `c` dirige-t-il l'Action de sa monture sans Test ni Action ? AA 67 l.15 */
 export const dirigeSansAction = (c: Combatant, cat: Catalogue): boolean => featuresOf(c, cat).some(({ def }) => def.dirigeSansAction);
 
-/** Coût d'Avantage d'une Retraite stratégique (Désengagement, mode groupe AA 11 l.37 : 2 Avantages) pour
- *  `c` : abaissé au `retreatCost` déclaré par un Talent (Impitoyable AA 13 l.74 → 1). Défaut 2. Lu par le
+/** Coût d'Avantage d'une Retraite stratégique (Désengagement, mode groupe AA 84 l.36 : 2 Avantages) pour
+ *  `c` : abaissé au `retreatCost` déclaré par un Talent (Impitoyable AA 86 l.73 → 1). Défaut 2. Lu par le
  *  Désengagement en mode « Avantage de groupe ». */
 export function retreatAdvantageCost(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return featuresOf(c, cat).reduce((m, { def }) => (def.retreatCost != null ? Math.min(m, def.retreatCost) : m), 2);
@@ -389,7 +389,7 @@ export function canDisengageWithLessAdvantage(c: Combatant, cat: Catalogue = cat
   return featuresOf(c, cat).some(({ def }) => def.disengageWithLessAdvantage);
 }
 
-/** Battement — variante AA (l.4361) : le combattant porte le Talent qui l'autorise à déclarer une manœuvre
+/** Battement — variante AA (AA 86 l.17) : le combattant porte le Talent qui l'autorise à déclarer une manœuvre
  *  de Battement (Action, Test de Corps à corps NON opposé retirant de l'Avantage à la réserve adverse). */
 export function hasBattement(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.battement);
@@ -637,7 +637,7 @@ export function maxEncumbranceFactor(capabilities: { encumbranceFactor?: number 
   return capabilities.reduce((f, d) => (d.encumbranceFactor ? Math.max(f, d.encumbranceFactor) : f), 1);
 }
 
-/** Encombrement portable ×N (ADE II 2 l.748, folio 31) : facteur MULTIPLICATIF sur (Bonus de Force +
+/** Encombrement portable ×N (ADE II 12 l.106, folio 31) : facteur MULTIPLICATIF sur (Bonus de Force +
  *  Bonus d'Endurance), porté par le Trait RACIAL (`capabilities.encumbranceFactor`, Ogre) — composé par
  *  `items.maxEncumbrance`. 1 = aucune capacité de ce type (aucun effet sur `maxEncumbrance`). */
 export function traitEncumbranceFactor(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
@@ -651,13 +651,13 @@ export function hasSurgery(c: Combatant, cat: Catalogue = catalogueDuProcessus()
   return featuresOf(c, cat).some(({ def }) => def.surgery);
 }
 
-/** Commandant d'équipe (AA 13 l.29-35) : le combattant porte le Talent qui l'autorise à diriger une
+/** Commandant d'équipe (AA 86 l.29-35) : le combattant porte le Talent qui l'autorise à diriger une
  *  équipe d'artillerie (Arme d'équipe) à portée de voix. Lu par l'affordance + la substitution de score. */
 export function hasCommandTeam(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.commandTeam);
 }
 
-/** Chansons de marin CONNUES du combattant (MDG 09 l.36 : « Chaque fois qu'un Personnage achète un
+/** Chansons de marin CONNUES du combattant (MDG 39 l.36 : « Chaque fois qu'un Personnage achète un
  *  nouveau niveau dans ce Talent, il apprend une nouvelle chanson ») — les SPECS de ses acquisitions du
  *  Talent à `seaShanty` (ids de `sea-shanties.json`, résolus en `SeaShantyData` par `findSeaShantyById`). */
 export function knownShanties(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {

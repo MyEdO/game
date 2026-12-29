@@ -1,6 +1,6 @@
 /**
  * CE QU'UNE ESPÈCE IMPRIME DE SES CARACTÉRISTIQUES au-delà d'une base en nombre, DE SA NAISSANCE et DE SES INTERDITS (#7465).
- * ADE3 68 ; VDM 13
+ * ADE3 68 ; VDM 79-83
  *
  * Structures du domaine (`structureDuDomaine`) : chacune n'a qu'un def.
  */
@@ -27,7 +27,7 @@ export const caracteristiqueDeCompetenceSchema = structureDuDomaine(
 );
 
 /** Ce que reçoit à sa naissance un familier de l'espèce : ses Compétences à +5 et à +3, et le nombre de ses Talents, ou tous.
- *  ADE3 68 l.41 ; VDM 13 l.424 */
+ *  ADE3 68 l.41 ; VDM 83 l.65 */
 export const naissanceDEspeceSchema = structureDuDomaine(nommerChamps(z.strictObject({
   plus5: z.number().int().positive(),
   plus3: z.number().int().positive(),
@@ -39,7 +39,7 @@ export const naissanceDEspeceSchema = structureDuDomaine(nommerChamps(z.strictOb
 }), { raison: 'les quotas de naissance d’un familier : seule son espèce les fixe', ticket: 7465 });
 
 /** Les Compétences et les Talents que l'espèce n'apprend jamais, `choix: 'toutes'` : chacune de ses spécialisations.
- *  VDM 13 l.440, l.532 ; VDM 02 l.788 */
+ *  VDM 83 l.81, l.173 ; VDM 13 l.24 */
 export const interditsDEspeceSchema = structureDuDomaine(nommerChamps(z.strictObject({
   skills: listeSansCle(z.array(refOuSpec('skill', undefined, 'specOuChoixFacultatifs'))),
   talents: listeSansCle(z.array(refOuSpec('talent', undefined, 'specOuChoixFacultatifs'))),

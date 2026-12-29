@@ -642,7 +642,7 @@
     "label": "Crampes abdominales",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "16",
+      "ch": "56",
       "parts": [
         {
           "kind": "blocs",
@@ -1934,7 +1934,7 @@
     "label": "Délire",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "11",
+      "ch": "81",
       "parts": [
         {
           "kind": "blocs",
@@ -1957,7 +1957,7 @@
     "label": "Gonflement",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "11",
+      "ch": "81",
       "parts": [
         {
           "kind": "blocs",
@@ -1988,7 +1988,7 @@
     "label": "Rage meurtrière",
     "descRef": {
       "book": "middenheim",
-      "ch": "05",
+      "ch": "44",
       "parts": [
         {
           "kind": "blocs",
@@ -2028,7 +2028,7 @@
     "label": "Vers de carie",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "16",
+      "ch": "55",
       "parts": [
         {
           "kind": "blocs",
@@ -2212,7 +2212,7 @@
     "label": "Vers du Reik",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "16",
+      "ch": "55",
       "parts": [
         {
           "kind": "blocs",
@@ -2364,7 +2364,7 @@
     "label": "Honte",
     "descRef": {
       "book": "mort-sur-le-reik",
-      "ch": "08",
+      "ch": "53",
       "parts": [
         {
           "kind": "blocs",
@@ -2376,11 +2376,11 @@
         }
       ]
     },
-    "maison": "Absente des symptômes de LDB 20 (l.137-217), la Honte de MSR 08 l.76 reste textuelle, sans effet chiffré : le malus de Sociabilité des Démangeaisons (LDB 20 l.163), symptôme des mêmes Poux, porte déjà la gêne. Lecture de #6280, révisable.",
+    "maison": "Absente des symptômes de LDB 20 (l.137-217), la Honte de MSR 53 l.25 reste textuelle, sans effet chiffré : le malus de Sociabilité des Démangeaisons (LDB 20 l.163), symptôme des mêmes Poux, porte déjà la gêne. Lecture de #6280, révisable.",
     "source": {
       "book": "mort-sur-le-reik",
       "page": 69,
-      "note": "MSR 08 l.68"
+      "note": "MSR 53 l.17"
     }
   },
   {

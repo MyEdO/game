@@ -480,12 +480,12 @@ const etatDeVilleSchema = z.strictObject({
   tentatives: z.record(z.string(), z.int().positive()).optional(), percees: z.record(z.string(), z.strictObject({ integrite: z.string(), revenu: z.number().positive().optional() })).optional(), proposition: z.number().optional(),
 });
 
-/** La solde des hommes d'une compagnie (`Compagnie.solde`) à la frontière de la save. ADE II 08 l.55-56 */
+/** La solde des hommes d'une compagnie (`Compagnie.solde`) à la frontière de la save. ADE II 27 l.41-42 */
 const soldeSchema = z.strictObject({
   demie: z.literal(true).optional(), impayee: z.strictObject({ jours: z.int().positive(), tenueJusquA: z.int().nonnegative().optional() }).optional(),
 }).optional();
 
-/** Le contrat d'une compagnie franche (`Compagnie.franche`) à la frontière de la save, à l'heure `maintenant`. AA 04 l.57 */
+/** Le contrat d'une compagnie franche (`Compagnie.franche`) à la frontière de la save, à l'heure `maintenant`. AA 21 l.5 */
 const francheSchema = (maintenant: number) => z.strictObject({
   capitaine: z.string().min(1).optional(), depuis: z.number().max(maintenant), jusqua: z.number().optional(), rejointe: z.number().max(maintenant).optional(), sansCapitaine: z.number().max(maintenant).optional(),
 }).optional();
@@ -562,7 +562,7 @@ function objetsRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
 const designeSchema = z.strictObject({ id: z.string(), nom: z.string() });
 
 /** Une rumeur (`noyau/rumeurs.ts`) à la frontière de la save : son porteur, et la compagnie dont elle parle, jugés par leur
- *  forme seule, comme l'auteur d'un grief. MSRC 13 l.180 ; MyEdO/game#7023 ; MyEdO/game#7128 */
+ *  forme seule, comme l'auteur d'un grief. MSRC 40 l.176 ; MyEdO/game#7023 ; MyEdO/game#7128 */
 const rumeurSchema = z.discriminatedUnion('genre', [
   z.strictObject({
     genre: z.literal('prix'), porteur: z.string().min(1), placeId: z.string(), biens: z.array(z.string()).min(1), mult: z.number().positive(),
@@ -575,7 +575,7 @@ const rumeurSchema = z.discriminatedUnion('genre', [
 
 /** Les rumeurs de `data` (`EtatDeJeu.rumeurs`) sont-elles refusées : par leur porte (`rumeurSchema`), entendues après le jour
  *  de la save, un Lieu hors de la carte de l'état, un site qui n'en est pas un, une garnison d'un lieu qui ne compte pas ses hommes ; pour celles de prix, un bien que le catalogue ne porte pas (`cargoes`), une rangée absente de sa table
- *  (`rangeeDeRumeur`) ou muette dans son sens (`biensDeLaRumeur`) ? MSRC 13 l.180 ; MyEdO/game#7023 ; MyEdO/game#7128 */
+ *  (`rangeeDeRumeur`) ou muette dans son sens (`biensDeLaRumeur`) ? MSRC 40 l.176 ; MyEdO/game#7023 ; MyEdO/game#7128 */
 function rumeursRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const lues = z.array(rumeurSchema).safeParse(data.rumeurs);
   const enTable = ({ rangee, table, sens }: Extract<z.output<typeof rumeurSchema>, { genre: 'prix' }>) => {
@@ -614,7 +614,7 @@ const cargaisonsRefusees = (data: DonneesDeSave, cat: Catalogue): boolean =>
   [data.vessel?.cargo, ...(data.possessions ?? []).map((p) => p.cargo)].some((lots) => lots !== undefined && !lotsAdmis(lots, cat));
 
 /** Une pièce du navire de campagne ou d'un véhicule possédé de `data` est-elle d'un engin, ou son coffre d'une munition, que le catalogue ne porte
- *  pas, ou en quantité qui n'est pas un entier positif ? MDG 12 l.412-426 */
+ *  pas, ou en quantité qui n'est pas un entier positif ? MDG 57 l.45-59 */
 const piecesRefusees = ({ vessel, possessions }: DonneesDeSave, cat: Catalogue): boolean => [vessel, ...(possessions ?? [])].flatMap((x) => (x && 'pieces' in x && x.pieces) || []).some(({ item, ammo }) =>
   !entreeDe('siegeEngines', item.trappingId, cat) || (ammo ?? []).some((m) => !entreeDe('trappings', m.trappingId, cat) || !z.int().positive().safeParse(m.qty).success));
 
@@ -750,7 +750,7 @@ function evenementsDInterludeRefuses(data: DonneesDeSave, cat: Catalogue): boole
 }
 
 /** Les champs de l'état des Étapes d'un trajet (`EtatDEtape`), à la frontière de la save : ceux d'un trajet du tour
- *  (`TrajetDuTour`) comme ceux du plan du groupe (`travelPlan`). EDOC 08 l.9, l.90 ; EDOC 09 l.21 ; MyEdO/game#7127 */
+ *  (`TrajetDuTour`) comme ceux du plan du groupe (`travelPlan`). EDOC 048 l.9, EDOC 052 l.43 ; EDOC 055 l.13 ; MyEdO/game#7127 */
 const champsDeLEtatDEtape = {
   etapes: z.int().positive().optional(),
   etapesOuvertes: z.int().nonnegative().optional(),

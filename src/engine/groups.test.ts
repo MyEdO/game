@@ -188,13 +188,13 @@ describe('Groupes — dérivation par id canonique & matching strict (LDB 21, P3
   });
 });
 
-describe('Groupes du Tableau des Obsessions portés par le moteur (EDOC 12 l.180-181)', () => {
-  it('Mutants : le porteur d’au moins une mutation (EDOC 12 l.56, l.181), après ses Groupes déclarés', () => {
+describe('Groupes du Tableau des Obsessions portés par le moteur (EDOC 084 l.129-130)', () => {
+  it('Mutants : le porteur d’au moins une mutation (EDOC 084 l.5, l.130), après ses Groupes déclarés', () => {
     expect(groupesDe({ groups: ['race-a'], mutations: [{ id: 'mutation-fixture' }] }, cat)).toEqual(['race-a', 'mutants']);
     expect(groupesDe({ groups: ['race-a'], mutations: [] }, cat)).toEqual(['race-a']);
   });
 
-  it('Cavalerie : le combattant monté (AA 04 l.205)', () => {
+  it('Cavalerie : le combattant monté (AA 21 l.150)', () => {
     expect(groupesDe({ mountId: 'monture' }, cat)).toEqual(['cavalerie']);
   });
 
@@ -243,7 +243,7 @@ describe('`exceptGroups` retranche ses porteurs de tout Groupe-cible, joker ou c
     expect(groupMatch('animaux-sauvages', groupesDe({ groups: ['race-a'] }, cat), cat)).toBe(false);
   });
 
-  it('cas canonique : Effrayé ou Haine (Animaux sauvages), EDOC 12 l.186, voit une bête ; ni une bête domestique, ni une bête Dressée, ni un monstre', () => {
+  it('cas canonique : Effrayé ou Haine (Animaux sauvages), EDOC 084 l.135, voit une bête ; ni une bête domestique, ni une bête Dressée, ni un monstre', () => {
     const cible = ciblePsy.groupe('animaux-sauvages');
     const effraye = combattantDeTest({ id: 'effraye', psychTraits: [{ type: 'phobie', cible, indice: 0 }] });
     const haineux = combattantDeTest({ id: 'haineux', psychTraits: [{ type: 'haine', cible }] });
@@ -277,7 +277,7 @@ describe('schéma de groups.json : un id de Groupe suit le motif des Groupes (#1
   });
 });
 
-describe('racesDe : les Groupes marqués Race (ADE II 09 l.15 ; #3045)', () => {
+describe('racesDe : les Groupes marqués Race (ADE II 32 l.5 ; #3045)', () => {
   const races = GROUPES.filter((g) => g.race).map((g) => g.id);
   const autres = GROUPES.filter((g) => !g.race).map((g) => g.id);
 
@@ -297,7 +297,7 @@ describe('selonLOrdreDesGroupes — l’ordre de `groups.json`', () => {
   });
 });
 
-describe('Groupes d’un fait de fiche, lus par `groupesDe` (EDOC 12 l.170-192 ; #3045)', () => {
+describe('Groupes d’un fait de fiche, lus par `groupesDe` (EDOC 084 l.119-141 ; #3045)', () => {
   it('un Talent porté accorde ses `grantGroups` ; un Talent sans Groupe, rien', () => {
     expect(groupesDe({ talents: [{ talentId: 'talent-a-groupes' }] }, cat)).toEqual(['groupe-du-talent']);
     expect(groupesDe({ talents: [{ talentId: 'talent-sans-groupe' }] }, cat)).toEqual([]);

@@ -31,7 +31,7 @@ import { donneDuTalentSchema } from '../../../data/schemas/defs/personnages/tale
 import { testDeFouleSchema } from '../../../data/schemas/grammaire/sort';
 
 /** Libellé du coût d'un nœud `choix`, commun à la fenêtre du choix, à la phrase joueur et au détail technique ; `sorte`
- *  celui de l'élan. AA 08 l.87 */
+ *  celui de l'élan. AA 49 l.11 */
 export function libelleDuCout(cout: CoutDuChoix, sorte: 'cout' | 'coutEnToutesLettres', cat: Catalogue): PlayerText {
   const points = cout.points === INDICE_TEMPLATE ? 'X' : cout.points;
   if (cout.en === 'determination') return t('determination.cout', { cout: points });

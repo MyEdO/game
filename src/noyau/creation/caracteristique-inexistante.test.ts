@@ -1,7 +1,7 @@
 /**
  * Une Caractéristique qu'une espèce n'a pas (`null` à sa base, forme du profil de créature) : 0 sans jet ni Point sous les
  * trois méthodes, aucune Augmentation de carrière, aucun signe astral ni dépense de PX ; un total négatif ramené à 0 sous
- * sa règle. LDB 77 l.109 ; ADE II 03 l.38 ; CRB 014 l.5, l.15, l.17 ; CRB 102 l.19 (MyEdO/game#5216)
+ * sa règle. LDB 77 l.109 ; ADE II 18 l.11 ; CRB 014 l.5, l.15, l.17 ; CRB 102 l.19 (MyEdO/game#5216)
  */
 import { describe, it, expect } from 'vitest';
 import { composerLeJeu } from '../../hote/catalogue';
@@ -72,7 +72,7 @@ describe('aucune Augmentation ne la monte', () => {
   });
 });
 
-describe('aucun signe astral ne la modifie (ADE II 03 l.38)', () => {
+describe('aucun signe astral ne la modifie (ADE II 18 l.11)', () => {
   it('sous la création 4e, le `charMod` d’un signe sur elle la laisse à 0 au héros comme à l’aperçu', () => {
     const regles = { 'creation-signes-astraux': true } as const;
     const signe = collectionDuCatalogue('stars', composerLeJeu({ regles })).find((s) => s.ops?.some((op) => op.op === 'charMod'));

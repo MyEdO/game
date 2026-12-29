@@ -2,7 +2,7 @@
  * Immunité (Type) : « Tous les Dégâts de ce *Type*, y compris les Dégâts Critiques, sont ignorés. » —
  * LDB 85 l.174. Le Type se lit à la source : Type de Souffle (porte `has … what:'immunity'`), `typeDeDegats` d'un
  * État (`degatsDeLEtatIgnores`). Immunité (Magie flamboyante) : Domaine du Feu, `immuneToSpellDomain`, lu
- * aussi par les zones persistantes (`zoneSansEffetSur`). ZI 08 l.28 ; VDM 10 l.152 ; VDM 13 l.24.
+ * aussi par les zones persistantes (`zoneSansEffetSur`). ZI 35 l.27 ; VDM 61 l.25 ; VDM 80 l.16.
  * Classe de coups (`coups`) : `immuniteAuCoup` ; Blessures critiques (`critiques`) : `immuniseAuxCritiques`. EERC 030 l.17.
  */
 import { desDe } from '../engine/dice.testkit';
@@ -78,7 +78,7 @@ type Sort = EntreeDuDataset<'spells'>;
 const SOURCE = { book: 'livre-de-test', page: 1 };
 /** Immunité de test : la capacité de l'Immunité (Type), le Type en argument. */
 const IMMUNITE = { id: 'immunite-de-test', type: 'traits', label: 'Immunité de test', desc: 'Texte.', source: SOURCE, specsSource: 'damageTypes', capabilities: { damageImmunityByArg: true } };
-/** Un Type de test rattaché au Domaine du Feu, comme la Magie flamboyante. ZI 08 l.28 */
+/** Un Type de test rattaché au Domaine du Feu, comme la Magie flamboyante. ZI 35 l.27 */
 const FLAMBOYANCE = { id: 'flamboyance-de-test', type: 'damage-types', label: 'Flamboyance de test', source: SOURCE, domain: { id: 'feu' } };
 const SORT = { type: 'spells', ecole: 'Magie des Arcanes', subType: 'Feu', cn: 6, range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' }, target: { kind: 'special', texte: 'Spécial' }, desc: 'Texte.', source: SOURCE, domain: { id: 'feu' }, famille: 'arcane' } as const;
 /** Projectile magique du Domaine du Feu : Dégâts +4, En flammes. */
@@ -176,7 +176,7 @@ describe('Immunité (Type) — Dégâts typés ignorés (LDB 85 l.174)', () => {
     expect(hasCondition(vivant(E.id), COND.empoisonne)).toBe(true);
   });
 
-  it('En flammes sur une Immunité (Feu) : aucune Blessure en fin de Round (VDM 10 l.152)', () => {
+  it('En flammes sur une Immunité (Feu) : aucune Blessure en fin de Round (VDM 61 l.25)', () => {
     banc.getState().ensemencerLeTirage(2);
     const { E } = setup();
     E.traits = immunites('feu');
@@ -229,7 +229,7 @@ describe('Immunité (Froid) — le bestiaire et les Sorts livrés (EERC 077 l.17
   });
 });
 
-describe('Immunité (Magie flamboyante) — Domaine du Feu (ZI 08 l.28)', () => {
+describe('Immunité (Magie flamboyante) — Domaine du Feu (ZI 35 l.27)', () => {
   beforeEach(ouvrir);
 
   const projectileDuFeu = PROJECTILE_DU_FEU;
@@ -269,7 +269,7 @@ const immuniseAuDomaine = (pos: Pt) => creature('immunise', pos, immunites('feu'
 const exposeAuDomaine = (pos: Pt) => creature('expose', pos, immunites('poison'));
 
 /** Les zones lisent le catalogue qu'on leur passe, hors de toute partie branchée. */
-describe('Immunité (Magie flamboyante) — zones persistantes du Domaine du Feu (ZI 08 l.28)', () => {
+describe('Immunité (Magie flamboyante) — zones persistantes du Domaine du Feu (ZI 35 l.27)', () => {
   const lanceur = () => { const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'L', seed: 1 }); h.characteristics['force-mentale'] = 90; return h; };
 
   it('Mur du Feu traversé : l’Immunité au Type du Domaine ne subit rien, l’autre brûle', () => {
@@ -395,7 +395,7 @@ describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB
     expect(lignes.join()).not.toContain('sans effet');
   });
 
-  it('la hache d’armes : rien avec Assommante choisie, des Blessures avec Taille, choisie ou par défaut (AA 08 l.69-77)', () => {
+  it('la hache d’armes : rien avec Assommante choisie, des Blessures avec Taille, choisie ou par défaut (AA 48 l.59-67)', () => {
     const cat = jeu(coeur);
     const hache = arme('hache-d-armes', cat);
     const type = (w: Weapon) => { const r = coup(w, carcasse(cat), cat); return [r.issue.genre === 'touche' ? r.issue.immunite : r.issue.genre, r.woundsLost! > 0]; };
@@ -404,7 +404,7 @@ describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB
     expect(type(hache)).toEqual([undefined, true]);
   });
 
-  it('la lance, la flèche, le bâton pointu et la balle n’ôtent rien (LDB 62 l.248, l.250)', () => {
+  it('la lance, la flèche, le bâton pointu et la balle n’ôtent rien (LDB 62 l.246, l.248)', () => {
     const cat = jeu(coeur, coeur === '4e' ? { 'combat-aa-armement': true } : {});
     const types = [arme('lance', cat), chargee('arc', 'fleche', cat), chargee('arc', 'baton-pointu', cat), chargee('pistolet', 'balle-et-poudre', cat)]
       .map((w) => coup(w, carcasse(cat), cat)).map((r) => [r.issue.genre === 'touche' ? r.issue.immunite : r.issue.genre, r.woundsLost]);
@@ -420,7 +420,7 @@ describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB
     expect(coup(arme('lance', cat), combattantDeTest({ id: 'b', kind: 'ennemi' }), cat).woundsLost).toBeGreaterThan(0);
   });
 
-  it('une aire Empaleuse épargne les carcasses, le dit, et blesse leur voisin (LDB 62 l.254 ; CRB 086 l.212)', () => {
+  it('une aire Empaleuse épargne les carcasses, le dit, et blesse leur voisin (LDB 62 l.252 ; CRB 086 l.212)', () => {
     const cat = jeu(coeur);
     banc = ouvrirLeBanc({ catalogue: cat });
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
@@ -458,7 +458,7 @@ describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB
 });
 
 describe('Immunité à une classe de coups : retenue et mise à mort d’office', () => {
-  it.each([['crb', '5e', {}], ['aa', '4e', { 'combat-aa-blessures': 'aa' }]] as const)('la lance retenue, régime %s, n’ôte rien à la carcasse (CRB 038 l.57-59 ; AA 07 l.59, l.61)', (_regime, coeur, regles) => {
+  it.each([['crb', '5e', {}], ['aa', '4e', { 'combat-aa-blessures': 'aa' }]] as const)('la lance retenue, régime %s, n’ôte rien à la carcasse (CRB 038 l.57-59 ; AA 45 l.37, l.39)', (_regime, coeur, regles) => {
     const cat = jeu(coeur, regles);
     const res = resolveMeleePassive(attaquant(), carcasse(cat), arme('lance', cat), JET, { catalogue: cat }, 'corps', [], undefined, true);
     expect(res).toMatchObject({ retenu: true, woundsLost: 0, sansPrise: 'immunite', issue: { immunite: 'empaleuse' } });
@@ -575,7 +575,7 @@ describe.each(COEURS)('Immunité aux Critiques, %s (EERC 030 l.17 ; LDB 85 l.174
     expect(ecartees(auJournal())).toHaveLength(lignes);
   });
 
-  it('Amorphe et les trois carcasses y sont immunisés (EDO 11 l.226)', () => {
+  it('Amorphe et les trois carcasses y sont immunisés (EDO 82 l.57)', () => {
     const cat = jeu(coeur);
     expect(immuniseAuxCritiques({ traits: [{ id: 'amorphe' }] }, cat)).toBe(true);
     expect(immuniseAuxCritiques({ traits: [{ id: 'immunite', arg: 'poison' }] }, cat)).toBe(false);

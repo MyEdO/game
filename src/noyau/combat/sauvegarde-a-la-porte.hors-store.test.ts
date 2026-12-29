@@ -14,7 +14,7 @@
  *  - AUCUNE scission par kind de porteur : un démon touché par un héros reçoit la MÊME étape ;
  *  - le Projectile magique suspend PAR CIBLE, sans rien rouler en silence ;
  *  - un dé déclaré ARRÊTE la chaîne des modifiers : aucun modifier d'ordre supérieur (Martyr
- *    LDB 43 l.107, Perturbante LDB 62 l.272-274) ne mute quoi que ce soit avant le dé, ni deux fois ;
+ *    LDB 43 l.107, Perturbante LDB 62 l.270-272) ne mute quoi que ce soit avant le dé, ni deux fois ;
  *  - ce que l'appelant allait faire APRÈS le coup (maillon de balayage, Action d'une frappe gratuite)
  *    est parqué sur SON étape, par IDENTITÉ, et rendu à la reprise.
  */
@@ -251,7 +251,7 @@ describe('un coup IGNORÉ ne porte aucun effet de touche (onHit des Traits de l�
     expect(empetre(frappe(5))).toBeDefined();
   });
 
-  // LDB 85 l.75 ; LDB 85 l.134 ; LDB 14 l.159
+  // LDB 85 l.75 ; LDB 85 l.134 ; LDB 14 l.157
   it.each(['ethere'] as const)('Constricteur sur une touche SANS PRISE (%s), non ignorée : Empêtré', (sansPrise) => {
     const serpent = mk('ennemi', 'serpent', { pos: { x: 0, y: 0 }, traits: [{ id: 'constricteur' }] as never });
     const cible = mk('heros', 'cible', { pos: { x: 1, y: 0 } });
@@ -262,7 +262,7 @@ describe('un coup IGNORÉ ne porte aucun effet de touche (onHit des Traits de l�
   });
 });
 
-// LDB 62 l.307 ; LDB 85 l.98
+// LDB 62 l.305 ; LDB 85 l.98
 describe('Atout Taille : un coup IGNORÉ n’entame pas l’armure', () => {
   const frappe = (de: number): Combatant => {
     const heros = mk('heros', 'h', { pos: { x: 0, y: 0 } });
@@ -629,13 +629,13 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT, à la validation
   function secondeMainEnAA(critique: boolean, current: number, cibleOver: Partial<Combatant> = {}) {
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     const heros = mk('heros', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never);
-    const cible = mk('ennemi', 'cible', blessuresSurLeProfil({ pos: { x: 1, y: 0 }, characteristics: nul(), talents: [{ talentId: 'chanceux', times: 1 }] /* AA 07 l.67 : hors Mort subite */, wounds: blessuresDeBase(30, current), ...cibleOver }) as never);
+    const cible = mk('ennemi', 'cible', blessuresSurLeProfil({ pos: { x: 1, y: 0 }, characteristics: nul(), talents: [{ talentId: 'chanceux', times: 1 }] /* AA 45 l.45 : hors Mort subite */, wounds: blessuresDeBase(30, current), ...cibleOver }) as never);
     const voisin = mk('ennemi', 'voisin', { pos: { x: 0, y: 1 } } as never); // LDB 10 l.773
     setBattle([heros, cible, voisin]);
     const premiere = {
       ...touche(), critical: critique, attackerDetail: { roll: 30, target: 50, success: true, sl: 3 },
       ...(cannotDefend(cible, banc.getState().catalogue) ? {} : PARADE_MANQUEE), // LDB 16 l.135
-      ...(critique || current === 0 ? { critLocation: 'corps' } : {}), // LDB 18 l.53, l.55 ; AA 07 l.25
+      ...(critique || current === 0 ? { critLocation: 'corps' } : {}), // LDB 18 l.53, l.55 ; AA 45 l.5
     } as AttackResult;
     banc.setState({ ...attaquePosee({ attackerId: heros.id, targetId: cible.id, location: 'corps', dualMode: true, result: premiere } as never) });
     banc.getState().jetValider('cascade');
@@ -644,9 +644,9 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT, à la validation
     return { crits, jet: banc.getState().pendingDualStrike?.jet };
   }
 
-  it("(iii ter) 'aa', Coup Critique qui fait aussi passer à 0 : la 2ᵉ frappe lit le d100 NU, pas le jet décalé (LDB 10 l.773 ; AA 07 l.36, l.42)", () => {
+  it("(iii ter) 'aa', Coup Critique qui fait aussi passer à 0 : la 2ᵉ frappe lit le d100 NU, pas le jet décalé (LDB 10 l.773 ; AA 45 l.15, l.21)", () => {
     const { crits, jet } = secondeMainEnAA(true, 2);
-    expect(crits.map((s) => s.reveal?.origine), 'une seule Blessure critique (AA 07 l.42)').toEqual(['coup-critique']);
+    expect(crits.map((s) => s.reveal?.origine), 'une seule Blessure critique (AA 45 l.21)').toEqual(['coup-critique']);
     const dice = crits[0].reveal!.dice!;
     expect(jet).toBeDefined();
     expect(dice - jet!, 'le +10 par Blessure au-delà de 0 est hors de la valeur').toBeGreaterThan(0);

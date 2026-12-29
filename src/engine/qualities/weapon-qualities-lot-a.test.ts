@@ -16,7 +16,7 @@ import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.te
 import { ETATS_DU_COMBAT, LOCALISATION_DU_COMBAT, QUALITES_D_ARME, REGLES_DU_COMBAT } from '../armesDeTest.testkit';
 
 /**
- * Lot A — les 10 derniers Atouts/Défauts d'armes (LDB 62 l.229-302 / LDB 62 l.313-331) :
+ * Lot A — les 10 derniers Atouts/Défauts d'armes (LDB 62 l.227-300 / LDB 62 l.311-329) :
  * À Répétition, Immobilisante, Perturbante, Piège-lame, Protectrice, Rapide,
  * Dangereuse, Épuisante, Imprécise, Lente. Tests PURS (moteur).
  */
@@ -42,7 +42,7 @@ function fighter(over: Partial<Combatant> = {}): Combatant {
   }) as Combatant;
 }
 
-describe('préséance `beats` (LDB 62 l.302/323)', () => {
+describe('préséance `beats` (LDB 62 l.300/321)', () => {
   it('Imprécise prend le dessus sur Précise (les deux présentes → Précise inerte)', () => {
     const keys = resolveQualities(w(['imprecise', 'precise']), cat).map((r) => r.def.key);
     expect(keys).toContain('Imprécise');
@@ -55,7 +55,7 @@ describe('préséance `beats` (LDB 62 l.302/323)', () => {
   });
 });
 
-describe('Imprécise — −1 DR à l’attaque (LDB 62 l.323)', () => {
+describe('Imprécise — −1 DR à l’attaque (LDB 62 l.321)', () => {
   it('attackDRAdjust = −1, Test réussi comme raté', () => {
     expect(attackDRAdjust(w(['imprecise']), true, cat)).toBe(-1);
     expect(attackDRAdjust(w(['imprecise']), false, cat)).toBe(-1);
@@ -63,7 +63,7 @@ describe('Imprécise — −1 DR à l’attaque (LDB 62 l.323)', () => {
   });
 });
 
-describe('Lente — +1 DR à TOUTE défense adverse + frappe en dernier (LDB 62 l.329-331)', () => {
+describe('Lente — +1 DR à TOUTE défense adverse + frappe en dernier (LDB 62 l.327-329)', () => {
   it('vsDefenseDRAdjust = +1 (Parade ET Esquive : appliqué hors du bloc parade de finishMelee)', () => {
     expect(vsDefenseDRAdjust(w(['lente']), cat)).toBe(1);
   });
@@ -84,7 +84,7 @@ describe('Lente — +1 DR à TOUTE défense adverse + frappe en dernier (LDB 62 
   });
 });
 
-describe('Rapide — −10 à la parade adverse non-Rapide + pré-emption (LDB 62 l.298-302)', () => {
+describe('Rapide — −10 à la parade adverse non-Rapide + pré-emption (LDB 62 l.296-300)', () => {
   it('rapideParryMod : −10 contre parade non-Rapide, 0 si l’arme de parade est Rapide', () => {
     expect(rapideParryMod(w(['rapide']), w([]), cat)).toBe(-10);
     expect(rapideParryMod(w(['rapide']), w(['rapide']), cat)).toBe(0);
@@ -104,7 +104,7 @@ describe('Rapide — −10 à la parade adverse non-Rapide + pré-emption (LDB 6
   });
 });
 
-describe('Dangereuse — Maladresse sur tout Test raté incluant un 9 (LDB 62 l.315)', () => {
+describe('Dangereuse — Maladresse sur tout Test raté incluant un 9 (LDB 62 l.313)', () => {
   const arme = w(['dangereuse']);
   it('9 aux unités ou aux dizaines, Test RATÉ → Maladresse', () => {
     expect(dangerousNine(arme, 49, false, cat)).toBe(true); // unités
@@ -118,7 +118,7 @@ describe('Dangereuse — Maladresse sur tout Test raté incluant un 9 (LDB 62 l.
   });
 });
 
-describe('Épuisante — Percutante/Dévastatrice seulement en Charge (LDB 62 l.319)', () => {
+describe('Épuisante — Percutante/Dévastatrice seulement en Charge (LDB 62 l.317)', () => {
   it('hors Charge : les Atouts de Dégâts de l’arme sont inertes', () => {
     const arme = w(['epuisante', 'percutante', 'devastatrice']);
     const step = qualityDamageStep(arme, { effDR: 1, units: 6, charged: false }, [], cat);
@@ -131,14 +131,14 @@ describe('Épuisante — Percutante/Dévastatrice seulement en Charge (LDB 62 l.
   });
 });
 
-describe('À répétition — chargeur (LDB 62 l.229/231)', () => {
+describe('À répétition — chargeur (LDB 62 l.227/229)', () => {
   it('magazineSize lit l’Indice', () => {
     expect(magazineSize(w([['a-repetition', 4], ['recharge', 5]], { type: 'distance' }), cat)).toBe(4);
     expect(magazineSize(w([['recharge', 2]], { type: 'distance' }), cat)).toBeUndefined();
   });
 });
 
-describe('Protectrice — Indice PA partout en opposant (LDB 62 l.294-296)', () => {
+describe('Protectrice — Indice PA partout en opposant (LDB 62 l.292-294)', () => {
   it('protectriceQuiCompte lit l’Indice du bouclier de parade', () => {
     expect(protectriceQuiCompte(w([['protectrice', 2], 'defensive']), undefined, 'melee', cat)?.pa).toBe(2);
     expect(protectriceQuiCompte(w(['defensive']), undefined, 'melee', cat)?.pa).toBeUndefined();

@@ -111,7 +111,7 @@ describe('#1016 — CLIC de carte : le ciblage détenu par une fenêtre hors-mod
     expect(pa?.weaponUid).toBe('o');
   });
 
-  it('pilonnage indirect (`pendingSiegeAim`) : le clic-CASE appartient à l’ARTILLEUR (AA 10)', () => {
+  it('pilonnage indirect (`pendingSiegeAim`) : le clic-CASE appartient à l’ARTILLEUR (AA 75-83)', () => {
     setup();
     banc.setState({ pendingSiegeAim: { gunnerId: 'h2', weaponUid: 'm', radius: 1, rangeTiles: null }, pendingFateSave: { heroId: 'h3', source: 'slow', cause: { genre: 'agonie' } } });
     expect(applyIntent(2, 'cliquerLaCase', [{ x: 3, y: 3 }])).toBe('refusee');

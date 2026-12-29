@@ -44,7 +44,7 @@ const STATE_FIELDS = {
   pendingMountTarget: { init: null, resetOn: ['combatStart'] },
   pendingInteract: { init: null, resetOn: ['scene', 'combatStart'] },
   /** LOT DE DÉS d'un étal (#1426) : ouvert AVANT l'écran de marché/port, refermé à sa validation. */
-  // Désignation NON annulable (EDO 02 l.91) : elle survit au changement de scène jusqu'au choix.
+  // Désignation NON annulable (EDO 16 l.17) : elle survit au changement de scène jusqu'au choix.
   pendingDesignationHeros: { init: null, resetOn: [] },
   pendingCascade: { init: null, resetOn: ['scene', 'combatStart'] },
   // Pile de cascades SUSPENDUES (noyau/cascade.ts) : DOIT survivre à `scene`/`combatStart` (c'est

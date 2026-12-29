@@ -12,7 +12,7 @@ import { siegeMultiplier } from './structures';
 import { t } from '../i18n';
 
 /** Les Dégâts d'une arme dont le champ `damage` imprimé n'est pas la vérité inconditionnelle (#135) : `belier` (cap
- *  `ram`, ADE II 8 l.249, `repli`) ; `siege` (cap `siege`, ADE II 8 l.292, `mult`) ; `aLaTouche` (`onHitEffects` sans
+ *  `ram`, ADE II 29 l.140, `repli`) ; `siege` (cap `siege`, ADE II 29 l.183, `mult`) ; `aLaTouche` (`onHitEffects` sans
  *  `damage`) ; `contre` (une clause de l'arme ou de ses qualités contre un Groupe). */
 export type DegatsConditionnels = { genre: 'belier'; repli: WeaponDamageSpec } | { genre: 'siege'; mult: number } | { genre: 'aLaTouche' }
   | { genre: 'contre'; clause: NonNullable<TrappingData['contre']> };
@@ -60,7 +60,7 @@ const armeDeBase: Weapon = { label: '', type: 'melee', damage: { plusBF: false, 
  *  structure réelle n'existe à l'affichage d'une fiche catalogue (Codex), hors combat. */
 const SIEGE_TARGET = { bodyShape: 'structure' } satisfies Pick<Combatant, 'bodyShape'>;
 
-/** ADE II 08 l.249/292 ; VDM 05 l.326 ; EER 010 l.539 ; EER 010 l.579 ; EER 093 l.33 */
+/** ADE II 29 l.140/183 ; VDM 33 l.96 ; EER 010 l.539 ; EER 010 l.579 ; EER 093 l.33 */
 export function degatsConditionnels(w: PorteurDeDegats, cat: Catalogue = catalogueDuProcessus()): DegatsConditionnels[] {
   const siegeMult = siegeMultiplier(w, SIEGE_TARGET, cat);
   const conditions: DegatsConditionnels[] = [];

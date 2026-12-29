@@ -37,7 +37,7 @@ afterEach(() => resetRule('combat-aa-avantage-groupe'));
 const g = () => banc.getState();
 
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 30, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
-/** La Hache de Hardi : Taille (LDB 62 l.307). */
+/** La Hache de Hardi : Taille (LDB 62 l.305). */
 const HACHE: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [{ id: 'taille' }] };
 const SHIELD: Weapon = { ...weaponFromItem(itemFromTrappingById('bouclier', idsDeTest)!), label: 'Bouclier', trappingId: 'bouclier', type: 'melee', qualities: [{ id: 'protectrice', value: 2 }] } as Weapon;
 
@@ -251,7 +251,7 @@ describe('la touche se prévoit sur le plan des Blessures critiques que l’appl
 describe('la touche se prévoit après les modificateurs de touche que l’application joue', () => {
   it('Martyr (LDB 43 l.107) : le prêtre perd les Blessures, la cible garde les siennes et son Avantage', () => {
     const pretre = mk('p1', 'ennemi', { pos: { x: 2, y: 0 } });
-    const { defenderDetail: _sans, ...sansOpposition } = TOUCHE; // LDB 14 l.219 ; LDB 16 l.135
+    const { defenderDetail: _sans, ...sansOpposition } = TOUCHE; // LDB 14 l.217 ; LDB 16 l.135
     poserLAttaque(hardi({ advantage: elanFixe(0)}), brute({ conditions: [{ id: 'surpris', value: 1 }], activeEffects: [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 3 }, martyrGuard: { pretre: 'p1', ajoutAuBE: { bonusOf: 'endurance' } } }] }), sansOpposition, undefined, [pretre]);
     const { faits, applique } = preverPuisValider();
     expect(faits.filter((f) => f.genre === 'blessures')).toEqual([{ genre: 'blessures', ...sur('p1', 'hostile'), valeur: -1 }]);

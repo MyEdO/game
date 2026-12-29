@@ -93,7 +93,7 @@ describe('hors commerce — VENTE et TROC refusés, avec leur raison', () => {
     expect(sellRefusal(itemFromTrappingById('hallebarde', idsDeTest)!, findTrappingById)).toBeNull(); // contre-épreuve
   });
 
-  it('VENTE : une instance PRÉ-VALUÉE reste vendable (Carte marine, MDG 15 l.289)', () => {
+  it('VENTE : une instance PRÉ-VALUÉE reste vendable (Carte marine, MDG 80 l.27)', () => {
     const carte = itemFromTrappingById('carte-marine', idsDeTest)!;
     expect(sellRefusal(carte, findTrappingById)).not.toBeNull(); // sans valeur d'instance : rien à vendre
     carte.valeurDeMarche = { gold: 4, silver: 0, brass: 0 };

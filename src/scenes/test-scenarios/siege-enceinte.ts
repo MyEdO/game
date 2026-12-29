@@ -290,7 +290,7 @@ function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const party = groupeDeScenario(idNeuf, 'soldat', 'chasseur', 'sorcier', 'tueur');
   // Le SOLDAT sait SERVIR les pièces de rempart : on lui octroie la Projectiles du Groupe de CHAQUE pièce
   // (Baliste→Arbalète, Canon→Poudre noire). Sans cette Spé, il ne COMPTE PAS dans l'effectif d'équipe
-  // (AA 10 l.230) → la pièce qu'il prend tirerait en sous-effectif. Dérivé des pièces (aucun libellé en dur).
+  // (AA 79 l.5) → la pièce qu'il prend tirerait en sous-effectif. Dérivé des pièces (aucun libellé en dur).
   const gunner0 = party[0];
   for (const tid of ['baliste', 'canon-petit'])
     for (const ref of projForPiece(tid, cat))

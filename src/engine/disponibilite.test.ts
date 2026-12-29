@@ -268,7 +268,7 @@ describe('hors commerce — `isTradable` et le chemin ACHAT', () => {
   });
 });
 
-describe('la Disponibilité d’une herbe hors saison (MSRC 04 l.21)', () => {
+describe('la Disponibilité d’une herbe hors saison (MSRC 07 l.9)', () => {
   it('hors saison, chaque classe baisse d’un cran et l’Exotique devient introuvable ; en saison ou sans saisons, rien ne change', () => {
     expect(AVAILABILITIES.map((av) => disponibiliteEnSaison(av, ['printemps'], 'automne'))).toEqual([...AVAILABILITIES.slice(1), null]);
     expect(AVAILABILITIES.map((av) => disponibiliteEnSaison(av, ['printemps', 'automne'], 'automne'))).toEqual([...AVAILABILITIES]);

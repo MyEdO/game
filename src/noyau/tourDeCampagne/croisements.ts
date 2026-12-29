@@ -125,7 +125,7 @@ export function seParlent(s: Jeu & Partial<CatalogueDeLaPartie>): (a: Compagnie,
 
 /** La rencontre de ce tour à la place assiégée `p`, où se tiennent les compagnies `presentes` : l'assaut du camp dont une compagnie l'a ordonné (`ASSAILLIR`), sans
  *  les camps rivaux ; sinon, en rase campagne (`RencontreDuTour.rase`), la sortie d'une compagnie enfermée qui l'a ordonnée, ou les secours arrivés ce tour (fait `arrivee`), que la
- *  garde rejoint si son camp vaut les assiégeants (`hommesDeLaPlace`) ; sinon les seuls camps rivaux, qui se disputent la place. PUR. AA 04 l.319-321 ; EER 071 l.13-19 */
+ *  garde rejoint si son camp vaut les assiégeants (`hommesDeLaPlace`) ; sinon les seuls camps rivaux, qui se disputent la place. PUR. AA 21 l.261-263 ; EER 071 l.13-19 */
 function rencontreDuSiege(s: Jeu, p: PlaceAssiegee, presentes: readonly Compagnie[], battent: (a: Compagnie, b: Compagnie) => boolean): Omit<Extract<RencontreDuTour, { camps: unknown; lieu: RefDeLieu }>, 'fait'>[] {
   const { ordres, numero } = s.tourDeCampagne!;
   const lieu = { lieu: p.lieu };
@@ -283,7 +283,7 @@ export function embuscadesDuTour(s: Jeu): { bande: IdDeCompagnie; proie: IdDeCom
 
 /** La minute où le trajet de la compagnie `id` au tour de `s` passe le seuil de sa prochaine Étape (`seuilDEtape`) : la
  *  première où ses km faits le passent (`minuteDuSeuil`) ; aucune sans
- *  Étape à venir avant son arrivée. PUR. EDOC 08 l.9 ; MyEdO/game#7127 */
+ *  Étape à venir avant son arrivée. PUR. EDOC 048 l.9 ; MyEdO/game#7127 */
 function minuteDeLEtapeSuivante(s: Jeu, id: IdDeCompagnie): number[] {
   const tr = s.tourDeCampagne!.trajets[id];
   const trajet = trajetDEtape(s, { compagnie: id });
@@ -309,7 +309,7 @@ export function minuteDuProchainPas(s: Jeu): number {
 
 /** Les Étapes que chaque trajet du tour de `s` à arriver après `gameTime` atteint à sa minute (`partFaite`), à la loi de
  *  `etapesDuJour`, jouées par sa chaîne, tenue ou non (`tenuParUnHumain`). Rend `true` quand la séquence d'une Étape
- *  attend ; rien quand une séquence attend déjà. EDOC 08 l.9 ; Lustria 83 l.9 ; MyEdO/game#7127 ; MyEdO/game#7138 */
+ *  attend ; rien quand une séquence attend déjà. EDOC 048 l.9 ; Lustria 83 l.9 ; MyEdO/game#7127 ; MyEdO/game#7138 */
 export function ouvrirLesEtapesAuPas(get: Get, set: Set): boolean {
   for (const { id } of get().compagnies) {
     if (sequenceEnAttente(get())) return false;

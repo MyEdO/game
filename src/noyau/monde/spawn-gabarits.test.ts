@@ -164,7 +164,7 @@ const GRAND_GRIFFON = griffon('grand-griffon-de-test', 'enorme', [{ id: 'dresse-
 const GRIFFON_SAUVAGE = griffon('griffon-sauvage-de-test', 'grande', []);
 
 /** Un Tableau des Corruptions physiques par table que la règle `corruption-tables-edoc` désigne, chacun d'une seule
- *  mutation qui le signe. EDOC 12 l.63 */
+ *  mutation qui le signe. EDOC 084 l.12 */
 const MUTATION_DU_TABLEAU = { physique: 'mutation-du-livre-de-base-de-test', 'edoc-phys-khorne': 'mutation-de-khorne-de-test', 'edoc-phys-nurgle': 'mutation-de-nurgle-de-test' } as const;
 const TABLEAUX_DE_TEST = Object.entries(MUTATION_DU_TABLEAU).map(([id, mutation]) => ({
   id, type: 'mutationTables', label: id, die: { n: 1, sides: 100 }, entries: [{ id: mutation, min: 1, max: 100 }],
@@ -413,17 +413,17 @@ describe('gabarit du Troll du Chaos — Bénédiction des Dieux sombres (TT 10 l
     expect(mutationsDesDeuxChemins(cat)).toEqual([[t, t], [t, t]]);
   });
 
-  it('sous `corruption-tables-edoc` à Khorne, à la colonne de Khorne (EDOC 12 l.63)', () => {
+  it('sous `corruption-tables-edoc` à Khorne, à la colonne de Khorne (EDOC 084 l.12)', () => {
     const t = MUTATION_DU_TABLEAU['edoc-phys-khorne'];
     expect(mutationsDesDeuxChemins(sousLaRegle('khorne'))).toEqual([[t, t], [t, t]]);
   });
 
-  it('sous `corruption-tables-edoc` à une autre Puissance, à la colonne de l’alignement du Trait (EDOC 12 l.58)', () => {
+  it('sous `corruption-tables-edoc` à une autre Puissance, à la colonne de l’alignement du Trait (EDOC 084 l.7)', () => {
     const t = MUTATION_DU_TABLEAU['edoc-phys-khorne'];
     expect(mutationsDesDeuxChemins(sousLaRegle('nurgle'))).toEqual([[t, t], [t, t]]);
   });
 
-  it('une Mutation sans alignement tire au Tableau du Livre de base, quelle que soit la règle (EDOC 12 l.58)', () => {
+  it('une Mutation sans alignement tire au Tableau du Livre de base, quelle que soit la règle (EDOC 084 l.7)', () => {
     const sous = sousLaRegle('nurgle');
     const mutant = spawnEnemy({ ref: MUTANT.id }, 'mutant-1', undefined, sourceDeLaGraine, undefined, sous);
     expect((mutant.mutations ?? []).map((m) => m.id)).toEqual([MUTATION_DU_TABLEAU.physique]);

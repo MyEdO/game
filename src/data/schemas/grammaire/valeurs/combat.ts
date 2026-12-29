@@ -12,12 +12,12 @@ import { incantationLibreSchema, castingKindSchema, apprentissageDesSortsSchema,
 import { formuleSansTirageSchema } from './formules';
 import { dosesEnPlusSchema, concoctionSchema, objetPrevuSchema } from './ouvrages';
 
-/** Les modes de touche qu'un combattant arme avant sa Melee Attack, qui la consomme. LDB 62 l.272-274 ; CRB 021 l.63 ;
+/** Les modes de touche qu'un combattant arme avant sa Melee Attack, qui la consomme. LDB 62 l.270-272 ; CRB 021 l.63 ;
  *  CRB 021 l.191 ; CRB 021 l.195 */
 export const modeDeToucheSchema = enumNomme({ repousse: 'Repousser', battement: 'Battement', desarmement: 'Désarmement', coupBas: 'Coup bas' });
 export type ModeDeTouche = z.infer<typeof modeDeToucheSchema>;
 
-/** Les Blessures critiques qu'une règle nomme, par l'id de leur rangée. AA 10 l.397 */
+/** Les Blessures critiques qu'une règle nomme, par l'id de leur rangée. AA 83 l.91 */
 export const blessureNommeeSchema = enumNomme({ 'cheville-tordue': 'Cheville tordue' });
 
 /** CRB 087 l.38 */
@@ -207,14 +207,14 @@ const capacitesDeCombatSchema = z.lazy(() =>
     moveDeFuite: z.literal(true).optional(),
     /** Le porteur dont un adversaire se Désengage peut tenter la fiche `desengagement` › `poursuivre`. CRB 021 l.510 */
     poursuitQuiSeDesengage: z.literal(true).optional(),
-    /** AA 13 l.68 ; CRB 021 l.161, l.278, l.510, l.538, l.628, l.656 */
+    /** AA 86 l.67 ; CRB 021 l.161, l.278, l.510, l.538, l.628, l.656 */
     poursuite: apportDePoursuiteSchema.optional(),
     // ── Défense / Avantage ─────────────────────────────────────────────────────
     /** Porte-Bouclier (LDB 10 l.972) : +niveau Avantage quand on se défend au Bouclier et qu'on PERD le
      *  Test opposé (consolation d'une situation désespérée — pas sur une défense gagnée). */
     shieldAdvantage: z.boolean().optional(),
     /** Réaction défensive à coût d'Avantages de réserve (Porte-Bouclier variante « Avantage de groupe »,
-     *  AA 13 l.84) : quand on se défend au Bouclier, 1×/Round, dépenser `cost` Avantages soit pour causer des
+     *  AA 86 l.83) : quand on se défend au Bouclier, 1×/Round, dépenser `cost` Avantages soit pour causer des
      *  Dégâts « comme s'il s'agissait de son Action », soit pour repousser l'attaquant de 2 m et se
      *  désengager. Déclarée en DONNÉE (variante `variants[].combat`, active en mode Avantage de groupe) ;
      *  offerte par le chooser de défense (`shieldReactionCost`), débitée par `campSpend`, résolue par
@@ -229,22 +229,22 @@ const capacitesDeCombatSchema = z.lazy(() =>
     counterDeclaredPerLevel: z.boolean().optional(),
     /** Renversement : en gagnant le Test opposé de Corps à corps, prend TOUS les Avantages adverses au lieu de +1. */
     stealAdvantage: z.boolean().optional(),
-    /** Renversement — variante « Avantage de groupe » (AA 13 l.92-98) : prend 1 Avantage dans la réserve
+    /** Renversement — variante « Avantage de groupe » (AA 86 l.91-97) : prend 1 Avantage dans la réserve
      *  ADVERSE (au lieu de tout l'Avantage individuel de l'adversaire), l'ajoute à sa réserve, sans Dégât. */
     stealOne: z.boolean().optional(),
-    /** Coude-à-coude — variante « Avantage de groupe » (AA 13 l.43) : « compte comme deux combattants »
+    /** Coude-à-coude — variante « Avantage de groupe » (AA 86 l.43) : « compte comme deux combattants »
      *  au décompte de domination de fin de Round (transfert d'Avantage). Poids par défaut 1. */
     transferWeight: z.number().optional(),
-    /** Artilleur / Rechargement rapide — variante « Avantage de groupe » (AA 13 l.9/90) : recharger une
+    /** Artilleur / Rechargement rapide — variante « Avantage de groupe » (AA 86 l.9/89) : recharger une
      *  arme pendant un combat compte comme une Action Évaluer → +1 Avantage supplémentaire au rechargement. */
     reloadAssessAdvantage: z.boolean().optional(),
-    /** Cavalier émérite — variante « Avantage de groupe » (AA 13 l.25) : Taille considérée égale à celle de
+    /** Cavalier émérite — variante « Avantage de groupe » (AA 86 l.25) : Taille considérée égale à celle de
      *  la monture pour résister à la Peur/Terreur causée UNIQUEMENT par la Taille de l'adversaire. */
     fearSizeAsMount: z.boolean().optional(),
-    /** Le porteur dirige l'Action de sa monture sans Test ni Action. AA 09 l.30 */
+    /** Le porteur dirige l'Action de sa monture sans Test ni Action. AA 67 l.15 */
     dirigeSansAction: z.boolean().optional(),
-    /** Impitoyable — variante « Avantage de groupe » (AA 13 l.74) : le coût d'Avantage d'une Retraite
-     *  stratégique (Désengagement, défaut 2 Avantages, AA 11 l.37) tombe à cette valeur pour le porteur. */
+    /** Impitoyable — variante « Avantage de groupe » (AA 86 l.73) : le coût d'Avantage d'une Retraite
+     *  stratégique (Désengagement, défaut 2 Avantages, AA 84 l.36) tombe à cette valeur pour le porteur. */
     retreatCost: z.number().optional(),
     /** Impitoyable (LDB 10 l.591) : au Désengagement « Sacrifier l'Avantage », GARDE niveau Avantages au
      *  lieu de tomber à 0 (× niveau). */
@@ -252,10 +252,10 @@ const capacitesDeCombatSchema = z.lazy(() =>
     /** Impitoyable (LDB 10 l.591) : peut Sacrifier l'Avantage pour se Désengager MÊME avec moins d'Avantage
      *  que ses adversaires (relâche la garde de supériorité stricte). */
     disengageWithLessAdvantage: z.boolean().optional(),
-    /** Battement — variante « Avantage de groupe » (AA 13 l.17) : manœuvre d'Action retirant de l'Avantage
+    /** Battement — variante « Avantage de groupe » (AA 86 l.17) : manœuvre d'Action retirant de l'Avantage
      *  à la réserve ADVERSE (−1 sur Succès de Corps à corps, −1 de plus à 6 DR). Le porteur peut la déclarer. */
     battement: z.boolean().optional(),
-    /** Le Distraire que le porteur déclare au prix de son Mouvement. LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199 */
+    /** Le Distraire que le porteur déclare au prix de son Mouvement. LDB 10 l.364 ; AA 86 l.51 ; CRB 021 l.199 */
     distraire: distraireSchema.optional(),
     /** Le Test opposé de Corps à corps du Désarmer que le porteur déclare pour une Action. LDB 10 l.306 */
     desarmer: z.literal(true).optional(),
@@ -335,7 +335,7 @@ const capacitesDeCombatSchema = z.lazy(() =>
     // ── Économie / social ──────────────────────────────────────────────────────
     /** Négociateur : LDB 10 l.818 ; appliqué par `engine/bargain`. */
     bargainBonus: z.boolean().optional(),
-    /** Au-delà du dernier niveau, toute l'assistance. LDB 10 l.419-440, l.866-884 ; AA 12 l.41 */
+    /** Au-delà du dernier niveau, toute l'assistance. LDB 10 l.419-440, l.866-884 ; AA 85 l.40 */
     auditoire: auditoireSchema.optional(),
     /** Suborneur : la part d'un pot-de-vin que chaque niveau laisse à payer, en pour cent ; au-delà du dernier, la sienne. LDB 11 l.63 */
     partDuPotDeVin: z.array(z.number().int().min(1).max(100)).min(1).optional(),
@@ -375,7 +375,7 @@ const capacitesDeCombatSchema = z.lazy(() =>
     guerisonEnPlus: z.number().int().min(1).optional(),
     /** Chirurgie (LDB 10) : débloque le mode de soin chirurgical (healing/partyFlow : fracture/amputation). */
     surgery: z.boolean().optional(),
-    /** AA 07 l.67 ; CRB 038 l.98 */
+    /** AA 45 l.45 ; CRB 038 l.98 */
     exclutMortSubite: z.literal(true).optional(),
     // ── Incantation (apprentissage des sorts — grimoire.ts) ──────────────────────
     /** Talent de lanceur (LDB 10) : famille d'incantation qu'il ouvre (Magie mineure → 'mineure',
@@ -388,15 +388,15 @@ const capacitesDeCombatSchema = z.lazy(() =>
     surincantationParNiveau: z.number().int().min(1).optional(),
     /** LDB 10 l.625, l.681-687, l.705-709, l.715 ; CRB 021 l.31-35, l.115-121, l.346, l.466, l.744 */
     apprentissage: apprentissageDesSortsSchema.optional(),
-    /** Commandant d'équipe (AA 13 l.29-35) : peut DIRIGER une équipe servant une Arme d'équipe « à portée
+    /** Commandant d'équipe (AA 86 l.29-35) : peut DIRIGER une équipe servant une Arme d'équipe « à portée
      *  de voix » (Test de Commandement Intermédiaire) — sur réussite, l'équipe tire au score de Projectiles
      *  du Personnage. Lu par `hasCommandTeam` (affordance + substitution `noyau/monde/commandTeam`). */
     commandTeam: z.boolean().optional(),
-    /** Chanson de marin (MDG 09 l.32-40) : peut ENTONNER une chanson de marin connue (une spec du Talent =
-     *  une chanson apprise, l.36) — Test de Divertissement (Chant), effet 3 min + DR sur tout l'équipage,
+    /** Chanson de marin (MDG 39 l.32-40) : peut ENTONNER une chanson de marin connue (une spec du Talent =
+     *  une chanson apprise, MDG 39 l.36) — Test de Divertissement (Chant), effet 3 min + DR sur tout l'équipage,
      *  une seule chanson par quart. Lu par `shantySingers` (affordance) + `chanterLaChanson` (state). */
     seaShanty: z.boolean().optional(),
-    /** Les dés que le porteur lance deux fois pour garder l'un (`lanceDeuxFois`, garde `rollSeam.gardeDeDeuxJets`). MSRC 17 l.307 */
+    /** Les dés que le porteur lance deux fois pour garder l'un (`lanceDeuxFois`, garde `rollSeam.gardeDeDeuxJets`). MSRC 61 l.183 */
     deuxJets: z.array(genreDeDeuxJetsSchema).optional(),
   }), { offHandPenalty: { label: "malus de main secondaire" }, attackModes: { label: "modes d’attaque" }, dualStrikeDefense: { label: "pénalité de défense après double frappe" }, secondeArmeSansMomentum: { label: "seconde arme sans Momentum" }, paradeADeuxArmes: { label: "formes qui gagnent la Parade à deux armes", texte: { regime: "technique" } }, degatsEnPlus: { label: "Dégâts en plus" }, slayer: { label: "tueur" }, damageReduction: { label: "réduction des dégâts" }, critExtraWounds: { label: "Blessures critiques supplémentaires" }, rangedAPIgnore: { label: "armure ignorée au tir" }, ignoreCalledShotHead: { label: "qualités qui ignorent la visée à la tête" }, localisationVisee: { label: "pénalité de Localisation visée" }, defautsIgnores: { label: "Défauts ignorés" }, qualitesDesImprovisees: { label: "Atouts des armes improvisées" }, reglesIgnorees: { label: "règles ignorées" }, sniper: { label: "tireur d’élite" }, initiativeBonus: { label: "bonus d’Initiative" }, strikeFirstRanged: { label: "tirer le premier" }, reloadDR: { label: "DR de rechargement" }, reduitLaRecharge: { label: "Recharge réduite de 1" }, runBonus: { label: "bonus de course" }, fleeBonus: { label: "bonus de fuite" }, fuiteSansBrise: { label: "aucun Brisé en choisissant de Fuir" }, moveDeFuite: { label: "un déplacement de plus au Désengagement", hint: "Un Mouvement entier, à part de celui du Tour, qui ne rapproche pas de l’adversaire quitté" }, dirigeSansAction: { label: "dirige sa monture sans Action" }, poursuitQuiSeDesengage: { label: "poursuit qui se Désengage", hint: "À la fin du Tour de l’adversaire parti, un Test : réussi, un Mouvement vers lui, dégagé de tous les autres" }, poursuite: { label: "apport à la poursuite" }, shieldAdvantage: { label: "Avantage du bouclier" }, advantageDefenseReaction: { label: "réaction défensive avec Avantage" }, counterOnDefenseWin: { label: "riposte après défense réussie" }, counterRequiresFastParry: { label: "riposte avec parade rapide" }, counterDeclaredPerLevel: { label: "riposte déclarée, plafond par Niveau" }, stealAdvantage: { label: "vol d’Avantage" }, stealOne: { label: "voler un point" }, transferWeight: { label: "poids transféré" }, reloadAssessAdvantage: { label: "Avantage d’évaluation au rechargement" }, fearSizeAsMount: { label: "Taille de la monture pour la Peur" }, retreatCost: { label: "coût de retraite" }, keepAdvantageOnDisengage: { label: "conserver l’Avantage au désengagement" }, disengageWithLessAdvantage: { label: "désengagement avec moins d’Avantage" }, battement: { label: "battement" }, distraire: { label: "distraction" }, desarmer: { label: "désarmer au Test opposé" }, feinte: { label: "défense imposée par la feinte" }, couvreLeDesengagement: { label: "couvre le désengagement des alliés" }, gardeLAvantagePerdu: { label: "Avantage perdu, gardé au contact du rang" }, transmetLElanAuRang: { label: "Momentum transmis au rang" }, esquiveDegage: { label: "l’Esquive gagnée dégage", hint: "Deux yards de déplacement, plus Engagé avec l’attaquant, sans attaque gratuite" }, chuteToujoursDeliberee: { label: "toute chute est délibérée" }, armeLeModeDeTouche: { label: "mode de touche armé" }, outnumberCount: { label: "nombre pour la supériorité numérique" }, braveheart: { label: "courage" }, gainReduit: { label: "un pion de moins au gain", hint: "États dont chaque gain compte un pion de moins" }, frenesieMaitrisee: { label: "Frénésie maîtrisée", hint: "Entre en Frénésie sans Test et n’en sort pas Exténué" }, fearImmune: { label: "immunité à la Peur" }, immunitePsyEnvers: { label: "immunités psychologiques envers le groupe", hint: "Envers le groupe de la spécialisation, toute source sans spécialisation" }, pionsIgnores: { label: "pions d’État ignorés" }, cransDeCouvert: { label: "crans de couvert" }, degatsDArmureEnPlus: { label: "PA entamés en plus par niveau" }, indiceDAtoutEnPlus: { label: "Indice d’Atout relevé par niveau" }, severiteEnPlus: { label: "sévérité des Coups Critiques" }, etatsSansEffetSurLAttaque: { label: "États sans effet sur l’attaque" }, surprendreDEnDessous: { label: "attaque d’en dessous" }, tourbillon: { label: "tourbillon", hint: "Prix en Points de Chance" }, focusNoMiscastOnDouble: { label: "aucune Imparfaite sur un double réussi de Focalisation" }, castNoMiscastOnDouble: { label: "aucune Imparfaite sur un double réussi d’incantation" }, imparfaiteMineure: { label: "au résultat d’une Imparfaite Mineure", hint: "Au choix du porteur ; sous 01, aucune Imparfaite" }, blessuresDeMiracle: { label: "Blessures en plus d’un Miracle" }, incantationLibre: { label: "incantation en Action gratuite", hint: "Contre le Momentum" }, reparationPlusRapide: { label: "temps de réparation divisé par", hint: "Avec une Augmentation au moins dans le Métier" }, causesFear: { label: "Peur provoquée" }, peurChiffree: { label: "Peur provoquée, chiffrée", hint: "Indice de Peur du porteur, ou celui de sa Taille" }, reverseFailed: { label: "inverser les échecs" }, bargainBonus: { label: "bonus de marchandage" }, auditoire: { label: "auditoire multiplié" }, partDuPotDeVin: { label: "part payée d’un pot-de-vin, par niveau" }, encumbranceBonus: { label: "bonus d’encombrement", hint: "Points d’Encombrement portés en plus, par niveau" }, forceOpposee: { label: "DR aux Tests opposés de Force", hint: "Par niveau" }, relanceAdverseSurDouble: { label: "relance du jet adverse sur un double", hint: "Aux Tests opposés de ces Compétences" }, doubleLeProgresEtendu: { label: "DR doublés d’un Test étendu", hint: "Chaque Test réussi de ces Compétences" }, echelonAuDessusSauf: { label: "un Échelon au-dessus, sauf de", hint: "Face à un membre de ces Groupes, les Statuts se comparent" }, aupresDUnEchelonSuperieur: { label: "auprès d’un Échelon supérieur", hint: "Ces Compétences y perdent leur pénalité et y gagnent l’Avantage" }, revenus: { label: "gains de Carrière" }, entreeEnCarriere: { label: "entrée en Carrière" }, augmentationsA: { label: "Augmentations à prix fixe" }, dosesEnPlus: { label: "doses en plus", hint: "Par ouvrage fabriqué et par niveau" }, concoction: { label: "ouvrages sans atelier", hint: "Une Activité gratuite par séance ; l’ouvrage est perdu à l’intermède suivant" }, compteDoubleDansLEquipage: { label: "compte pour deux dans l’équipage", hint: "Sur ces eaux" }, corruptionThreshold: { label: "seuil de Corruption", hint: "Points ajoutés au seuil, par niveau" }, sansMalusParSeance: { label: "un Test sans modificateur négatif par séance" }, objetPrevu: { label: "objet prévu" }, guerisonEnPlus: { label: "Blessures guéries en plus par Test" }, surgery: { label: "chirurgie" }, exclutMortSubite: { label: "exclusion de la Mort Subite" }, domain: { label: "Domaine ouvert" }, surincantationParNiveau: { label: "DR de Surincantation par niveau", hint: "Ajoutés au surplus d’un Sort lancé du Domaine ouvert" }, castingKind: { label: "type d’incantation" }, apprentissage: { label: "apprentissage des Sorts" }, commandTeam: { label: "équipe commandée" }, seaShanty: { label: "chant de marin" }, deuxJets: { label: "deux jets, en garder un", hint: "Dés que le porteur lance deux fois avant de choisir le résultat gardé" } }),
 );

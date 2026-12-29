@@ -1,5 +1,5 @@
 /**
- * Les SPÉCIAUX d'un jeu de taverne au FLUX (NADJ 16 l.82) : figés à l'ouverture par siège, ils règlent
+ * Les SPÉCIAUX d'un jeu de taverne au FLUX (NADJ 60 l.19) : figés à l'ouverture par siège, ils règlent
  * la Difficulté des Tests du SEUL joueur qui a le Talent — jamais celle de son vis-à-vis.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -57,7 +57,7 @@ beforeEach(() => {
   banc.setState({ battle: null, party: [], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
 });
 
-describe('L’Arène — Tireur d’élite, « un cran plus facile » (NADJ 16 l.82)', () => {
+describe('L’Arène — Tireur d’élite, « un cran plus facile » (NADJ 60 l.19)', () => {
   it('les Cornes passent à Facile pour le tireur, et restent Accessibles pour son vis-à-vis', () => {
     const a = heros(0, true);
     const b = heros(1, false);

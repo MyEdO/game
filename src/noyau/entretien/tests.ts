@@ -34,7 +34,7 @@ type TestDeNuit = Extract<Parameters<UpkeepDeferTest>[0], { difficulty: Difficul
 type DeDEntretien<S = Exclude<Parameters<UpkeepDeferTest>[0], TestDeNuit>> = S extends { kind: unknown } ? Pick<S, Extract<keyof S, 'kind' | 'tirage' | 'de' | 'pourcent'>> : never;
 
 /** Un Test de Résistance d'entretien DIFFÉRÉ, prêt à devenir une étape de cascade de nuit, ou un tirage de Localisation
- *  (`tirage`, MSRC 16 l.134 ; LDB 20 l.176). */
+ *  (`tirage`, MSRC 55 l.76 ; LDB 20 l.176). */
 export type DeferredUpkeepTest = {
   heroId: string;
   label: string;
@@ -59,7 +59,7 @@ export type DeferredUpkeepTest = {
   base?: never; test?: never; difficulty?: never; mods?: never; modsDR?: never; target?: never; clamped?: never;
 });
 
-/** Le temps que subit en route le voyageur `heroId` (`tempsSubiPar`), aucun hors d'un trajet. EDOC 08 l.82 ; Lustria 83 l.56 */
+/** Le temps que subit en route le voyageur `heroId` (`tempsSubiPar`), aucun hors d'un trajet. EDOC 052 l.35 ; Lustria 83 l.56 */
 const tempsDuVoyageur = (s: Jeu, heroId: string): Weather | undefined => (trajetDEtape(s, voyageursDuHeros(s, heroId)) ? tempsSubiPar(s, heroId) : undefined);
 
 /** Le Test d'entretien `spec` du héros `h` au jour `d` sous le temps `temps` qu'il subit (`tempsDuVoyageur`), prêt à devenir
@@ -70,7 +70,7 @@ export function testDEntretien(h: Combatant, d: number, spec: Parameters<UpkeepD
   if (spec.kind === 'echeance-de-jauge') return { ...commun, kind: spec.kind, de: spec.de };
   if (spec.kind === 'epreuve-de-maladie') return { ...commun, kind: spec.kind, tirage: spec.tirage };
   if (spec.kind === 'risque-de-maladie') return { ...commun, kind: spec.kind, pourcent: spec.pourcent };
-  // MSRC 16 l.134 ; LDB 20 l.176
+  // MSRC 55 l.76 ; LDB 20 l.176
   if (spec.tirage) return { ...commun, kind: spec.kind, tirage: spec.tirage };
   // Les modificateurs du producteur passent TELS QUELS : ce site ne re-classe rien (famille) et ne perd rien
   // (renvoi Codex) — il transporte.
@@ -130,7 +130,7 @@ export function contracte(get: Get, set: Set, onContagion: (c: ContagionSpec) =>
   };
 }
 
-/** Le Test de Résistance de l'entretien quotidien. LDB 18 l.338 ; AA 09 l.15 */
+/** Le Test de Résistance de l'entretien quotidien. LDB 18 l.336 ; AA 66 l.9 */
 export const RESISTANCE = { skill: { id: 'resistance' }, characteristic: 'endurance' } as const;
 
 /** CRB 038 l.31, CRB 039 l.173-175. Un seul jet d'évolution, quel que soit le nombre
@@ -158,5 +158,5 @@ export function cloreLesPlaiesDuJour(c: Combatant, jour: number, dernierJour: nu
 }
 
 /** Le Test de la bête dont les soins sont négligés un jour, ou la pitance impayée (`sansPitance`), différé à la cascade de
- *  nuit. AA 09 l.15, l.167 */
+ *  nuit. AA 66 l.9, AA 70 l.31 */
 export const testDeLaBeteNegligee = (sansPitance = false) => ({ kind: 'animal-neglige', label: t(sansPitance ? 'step.animalSansPitance' : 'step.animalNeglige'), test: { ...RESISTANCE, contexte: 'etat' }, difficulty: 'intermediaire' }) as const;

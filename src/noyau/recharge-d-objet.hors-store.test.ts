@@ -1,6 +1,6 @@
 /**
  * Un objet à recharge s'use, reste à son porteur et se refuse jusqu'à l'heure où son pouvoir revient ; un objet qui se
- * porte ne sert que porté. ADE II 04 l.465-468
+ * porte ne sert que porté. ADE II 21 l.463-466
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';

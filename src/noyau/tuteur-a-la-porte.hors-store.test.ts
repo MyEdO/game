@@ -2,7 +2,7 @@
  * Le prix du tuteur d'Apprentissage particulier et d'Entraînement est une valeur liée (`prixDuTuteur`) dont le dé passe
  * par la porte des dés de monde à la prise de l'Activité (`lierLaSuite`, MyEdO/game#5489) ; le prix tiré se juge et se
  * paie par `bourseFlow`, sur la bourse du héros qui pratique ; refusé, l'Activité n'est pas consommée.
- * LDB 23 l.66-72, l.132-136 ; CRB 048 l.214-226 ; CRB 046 l.13 ; LDB 22 l.135
+ * LDB 23 l.64-70, l.130-134 ; CRB 048 l.214-226 ; CRB 046 l.13 ; LDB 22 l.135
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

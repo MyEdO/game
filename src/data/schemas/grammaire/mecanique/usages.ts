@@ -72,13 +72,13 @@ export const perteLocaliseeSchema = structureDuDomaine(nommerChamps(z.strictObje
  *  combat comme en scène, et son Test
  *  porte des voies au choix. #2967 #5676 */
 export const flowDeConsommableSchema: z.ZodType<FlowDeConsommableAuteur> = mecaniqueDe({ ...REGIMES_DES_HEROS_VISES, opsDuWalkerDeCombat: 'admis', opsDifferees: 'admis', voiesDuTest: 'admis', dureeDeLaSource: 'admis' }).flow;
-/** MSRC 04 l.77-93 ; ZI 13 l.450 */
+/** MSRC 09 l.7-23 ; ZI 47 l.21 */
 export const preparationDObjetSchema = nommerChamps(z.strictObject({
   id: preparationSchema,
   consumable: flowDeConsommableSchema.optional(),
   consumableDuration: consumableDurationSchema.optional(),
   dose: periodeDeDoseSchema.optional(),
-  /** ZI 13 l.586 */
+  /** ZI 47 l.153 */
   dosesParUsage: z.number().int().min(1).optional(),
 }), {
   id: { label: 'Préparation' },
@@ -90,8 +90,8 @@ export const preparationDObjetSchema = nommerChamps(z.strictObject({
 const effetsDeLaLectureSchema = flowDeConsommableSchema.optional();
 const metaDesEffetsDeLaLecture = { effects: { label: 'Effets à l’usage réussi' } };
 /** Le Sort que lance un objet : lu par un Test de Langue (parchemin), ou lancé `sansTest` (anneau de sort), celui de sa fiche
- *  (`spell`) ou de sa spécialisation ; ou les runes d'une famille, frappées sur l'objet posé. ADE II 04 l.418-422, l.459-467 ;
- *  VDM 12 l.61-67 ; SHP 06 l.23 ; DPG 34 l.441-443 */
+ *  (`spell`) ou de sa spécialisation ; ou les runes d'une famille, frappées sur l'objet posé. ADE II 21 l.416-420, l.457-465 ;
+ *  VDM 74 l.9-15 ; SHP 06 l.23 ; DPG 34 l.441-443 */
 export const lectureDeSortSchema = z.union([variante('Lu par un Test', nommerChamps(z.strictObject({
   talent: ref('talent'),
   langue: specDe('skill', 'langue'),
@@ -130,7 +130,7 @@ export const lectureDeSortSchema = z.union([variante('Lu par un Test', nommerCha
   outillage: { label: 'Outils en possession' },
 }))]);
 /** Un usage du prisme de pouvoir posé au lieu : le Test étendu de son porteur, et le Vent qu'il isole ; sans lui, il échange
- *  celui que le lieu favorise. VDM 03 l.775-787 */
+ *  celui que le lieu favorise. VDM 21 l.154-166 */
 export const refractionDObjetSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   voie: enumNomme({ attirer: 'Isoler un Vent d’une source de Dhar', alterer: 'Changer un Vent en un autre' }),
   test: testFixeSchema,
@@ -142,7 +142,7 @@ export const refractionDObjetSchema = nommerChamps(porteurDeTestFixe(z.strictObj
   ...metaDesChamps(cibleEtendueSchema, { exigees: true }),
   de: { label: 'Vent réfracté', hint: 'Absent : celui que le lieu favorise, échangé contre celui du porteur' },
 });
-/** VDM 12 l.75-79 */
+/** VDM 74 l.23-27 */
 export const ecritureDeSortSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   talent: ref('talent'),
   outil: ref('trapping'),

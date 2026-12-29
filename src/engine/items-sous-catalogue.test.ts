@@ -61,7 +61,7 @@ describe('la valeur qui classe l’objet le plus précieux (LDB 22 l.107)', () =
     expect(plusPrecieux([couronne, bijou])).toBe(bijou);
   });
 
-  it('une munition née de son paquet vaut le prix du lot, pas celui du lot par unité (LDB 62 l.115)', () => {
+  it('une munition née de son paquet vaut le prix du lot, pas celui du lot par unité (LDB 62 l.113)', () => {
     const paquet = objet('munition-par-douze-de-fixture');
     expect(paquet.qty).toBe(12);
     const couronne = objet('possession-a-une-couronne');
@@ -110,7 +110,7 @@ const ARME = 'arme-privee-a-profils';
 const ARMEMENT_AA = 'combat-aa-armement';
 const registre = catalogueDeTest({
   'reglesOptionnelles.json': [
-    { id: ARMEMENT_AA, type: 'reglesOptionnelles', label: 'Armement de test', group: 'Combat', kind: 'flag', default: false, ref: 'AA 08 l.63-77', source: SOURCE_REVISEE },
+    { id: ARMEMENT_AA, type: 'reglesOptionnelles', label: 'Armement de test', group: 'Combat', kind: 'flag', default: false, ref: 'AA 48 l.53-67', source: SOURCE_REVISEE },
   ],
   'qualities.json': ['imprimee-a', 'imprimee-b', 'revisee-a', 'revisee-b'].map<NonNullable<LivreDeTest['qualities.json']>[number]>((id) => ({
     id, type: 'qualities', label: id, polarite: 'atout', subType: 'arme', desc: 'Qualité de la fixture.', source: SOURCE,

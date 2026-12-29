@@ -246,7 +246,7 @@ export function destinerLaLigne(get: Get, set: SetFn, uid: IdDeLigneDeButin, her
   set({ pendingVictory: { ...pv, destinataires: { ...pv.destinataires, [uid]: heroId } } });
 }
 
-/** Les créatures que le choix `victoire.depecer` offre : les vaincues de `pendingVictory` à profil de récolte. ZI 13 */
+/** Les créatures que le choix `victoire.depecer` offre : les vaincues de `pendingVictory` à profil de récolte. ZI 41-50 */
 export function creaturesDeLaRecolte(s: Jeu, cat: Catalogue = catalogueDuProcessus()): string[] {
   const pv = s.pendingVictory;
   if (!pv) return [];
@@ -256,7 +256,7 @@ export function creaturesDeLaRecolte(s: Jeu, cat: Catalogue = catalogueDuProcess
 /** Refus du dépeçage de la créature `creatureId` de la victoire : ses pièces sont déjà récoltées ; `null` sinon. */
 export const refusDeDepecer = (s: Jeu, creatureId: string): RaisonDuRefus | null => (s.pendingVictory?.harvested?.includes(creatureId) ? { motif: 'piecesDejaRecoltees' } : null);
 
-/** Les créatures que le choix `victoire.depecer` accepte : celles de la récolte que rien ne refuse. ZI 13 */
+/** Les créatures que le choix `victoire.depecer` accepte : celles de la récolte que rien ne refuse. ZI 46 */
 export function creaturesADepecer(s: Jeu, cat: Catalogue = catalogueDuProcessus()): string[] {
   return creaturesDeLaRecolte(s, cat).filter((id) => refusDeDepecer(s, id) === null);
 }
@@ -279,7 +279,7 @@ export function donnerLObjet(e: Extract<Effect, { type: 'giveTrapping' }>, env: 
   const ne = objetDuDon(etat, e, etat.forgerUnId, destinataire ?? undefined);
   const ecrit = destinataire ? ecrireLeGrimoire(ne, jetsDeLIdentite(ne.uid), cat) : ne;
   const it = e.heroId ? ecrit : quitterSonPorteur(ecrit, undefined, cat);
-  // Butin magique : qualités ajoutées, objet non identifié, aura connue. ADE II 04 l.43-52 ; LDB 10 l.336
+  // Butin magique : qualités ajoutées, objet non identifié, aura connue. ADE II 21 l.43-52 ; LDB 10 l.336
   if (e.identified === false) it.identified = false;
   if (e.magicKnown) it.magicKnown = true; // aura détectée en fenêtre de loot → suit l'objet
   if (e.detectTriedBy) it.detectTriedBy = [...e.detectTriedBy];

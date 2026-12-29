@@ -1,5 +1,5 @@
 /**
- * Tables d'Imparfaites/Colère pleinement mécaniques (LDB 46 l.34-80, 40 l.52-86) :
+ * Tables d'Imparfaites/Colère pleinement mécaniques (LDB 46 l.34-83, 40 l.52-86) :
  * ops émises par les tables, pénalités/blocages d'incantation temporisés, plafond
  * de DR de Prière, Tests imbriqués à palier (« Purifier la chair »).
  */
@@ -190,8 +190,8 @@ describe('tables migrées — sweep d\'application', () => {
 
   it.each([
     { sev: 'colere', id: 'colere-tenez-compte-de-mes-enseignements', skill: 'priere', mod: -10, echelle: 'rounds', peche: 1, ref: 'LDB 40 l.58' },
-    { sev: 'mineure', id: 'mineure-langue-maladroite', skill: 'langue', mod: -10, echelle: 'rounds', peche: 0, ref: 'LDB 46 l.50' },
-    { sev: 'majeure', id: 'majeure-vue-assombrie', skill: 'focalisation', mod: -20, echelle: 'clock', peche: 0, ref: 'LDB 46 l.71' },
+    { sev: 'mineure', id: 'mineure-langue-maladroite', skill: 'langue', mod: -10, echelle: 'rounds', peche: 0, ref: 'LDB 46 l.52' },
+    { sev: 'majeure', id: 'majeure-vue-assombrie', skill: 'focalisation', mod: -20, echelle: 'clock', peche: 0, ref: 'LDB 46 l.74' },
   ] as const)('« $id » ($ref) : $mod à tout Test de la Compétence, lancement compris, le temps tiré', ({ sev, id, skill, mod, echelle, peche }) => {
     const r = Array.from({ length: 100 }, (_, i) => tirerAuDe(sev, i + 1, cat, { peche })).find((x) => x.tirage.rangee.id === id)!;
     const c = hero();
@@ -272,13 +272,13 @@ describe('mitigation déclarée des Blessures — donnée → lierLesOps → app
     throw new Error(`rangée « ${rowId} » introuvable`);
   }
 
-  it('« Choc aethyrique » (LDB 46 l.63) : « qui ignorent le Bonus d\'Endurance et les PA »', () => {
+  it('« Choc aethyrique » (LDB 46 l.66) : « qui ignorent le Bonus d\'Endurance et les PA »', () => {
     const w = woundsOf('majeure', 'majeure-choc-aethyrique');
     expect(w.ignoreTB).toBe(true);
     expect(w.ignoreAP).toBe(true);
   });
 
-  it('« Poupée de chiffon » (LDB 46 l.69) : « qui ignorent les PA » — le Bonus d\'Endurance, lui, s\'applique', () => {
+  it('« Poupée de chiffon » (LDB 46 l.72) : « qui ignorent les PA » — le Bonus d\'Endurance, lui, s\'applique', () => {
     const w = woundsOf('majeure', 'majeure-poupee-de-chiffon');
     expect(w.ignoreTB).toBe(false);
     expect(w.ignoreAP).toBe(true);

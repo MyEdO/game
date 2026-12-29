@@ -52,7 +52,7 @@ describe('checkPartyWiped — invariant global hors combat', () => {
     expect(banc.getState().partyWiped).toBe(true);
   });
 
-  it('au tour de campagne, l’évanoui qui se réveillera tient le groupe ; privé à 0 Blessure, mort ou damné, il est perdu (LDB 17 l.31 ; LDB 18 l.338 ; MyEdO/game#7743)', () => {
+  it('au tour de campagne, l’évanoui qui se réveillera tient le groupe ; privé à 0 Blessure, mort ou damné, il est perdu (LDB 17 l.31 ; LDB 18 l.336 ; MyEdO/game#7743)', () => {
     const inconscient = { conditions: [{ id: 'inconscient', value: 1 }] } as Partial<Combatant>;
     const zero = blessuresDeBase(12, 0);
     const affame = { hunger: { days: 1 } } as Partial<Combatant>;

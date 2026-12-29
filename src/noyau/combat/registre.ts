@@ -256,7 +256,7 @@ function reprendreLesOups(get: Get, set: SetFn, step: CascadeStep, reprise: Extr
   return applique.length ? { applique, dejaDites: true } : undefined;
 }
 
-/** Le Test qui ignore un Incident de tir est jeté : la Maladresse se rejoue avec son issue. VDM 03 l.717 */
+/** Le Test qui ignore un Incident de tir est jeté : la Maladresse se rejoue avec son issue. VDM 21 l.96 */
 const appliquerLIncidentEvite: CascadeApplier = (get, set, step) => {
   if (step.casse?.reprise.mode !== 'oups' || !estJete(step.result)) return;
   return reprendreLesOups(get, set, step, step.casse.reprise, new Map(step.casse.des).set(CLE_INCIDENT_EVITE, step.result.success ? 1 : 0));
@@ -296,7 +296,7 @@ export const TABLES = {
     },
     [COURSE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaCourse(get, set, { ...step, result: step.result }), dejaDites: true } : {}),
     // L'État `meta.etat` retiré (`issueDeLaRecuperation`), puis l'Action du testeur (`payerLesActions`). LDB 16 l.66, l.84 ;
-    // ZI 02 l.176. L'État d'un véhicule (`meta.hullId`) est levé par son équipage ; en voyage, une manche suit l'autre.
+    // ZI 13 l.51. L'État d'un véhicule (`meta.hullId`) est levé par son équipage ; en voyage, une manche suit l'autre.
     liberation: (get, set, step, hero) => {
       const coqueId = step.meta?.hullId;
       const porteur = garanti(coqueId === undefined ? hero : coqueParId(get(), String(coqueId)), step.id, 'porteur de la récupération');
@@ -327,7 +327,7 @@ export const TABLES = {
       return { applique: [...sortie, ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)] };
     },
     // L'élan au verdict de l'opposition figée (`departagerLElan`), la conséquence d'une victoire (`jouerLeDesarmer`), puis
-    // le coût de l'action (`payerLesActions`). LDB 10 l.306 ; LDB 12 l.160 ; LDB 14 l.208, l.219
+    // le coût de l'action (`payerLesActions`). LDB 10 l.306 ; LDB 12 l.160 ; LDB 14 l.206, l.217
     desarmer: (get, set, step) => {
       if (!estJete(step.result)) return {};
       const battle = garanti(get().battle, step.id, 'combat du Désarmer');
@@ -346,7 +346,7 @@ export const TABLES = {
       reglerLIncantation(set, (pc) => ({ epreuvesDesOptions: { ...pc.epreuvesDesOptions, [cle]: result.success } }));
       return { applique: [] };
     },
-    // Un dé d'un Sort (`pousserLeDeDuSort`) : l'incantation figée le retient, le lancer garanti reprend. VDM 05 l.302 ; HEPG 42 l.163
+    // Un dé d'un Sort (`pousserLeDeDuSort`) : l'incantation figée le retient, le lancer garanti reprend. VDM 33 l.72 ; HEPG 42 l.163
     deDuSort: (get, set, step) => {
       const de = step.de?.result?.total;
       const cle = step.meta?.cleDuDe;
@@ -371,7 +371,7 @@ export const TABLES = {
     // L'issue de la règle de l'action (`rule`) au DR net de l'opposition figée, sur les cibles qu'il gagne (`ciblesGagnees`) :
     // la Peur (`peurInfligee`), de sa cause, de qui ne l'ignore pas (`immuniseALaPeurDe`), ou l'influence
     // (`ciblesDetournees`, `jouerLInfluence`) ; l'Avantage du gagnant et les pertes du perdant ; puis l'Action
-    // (`payerLesActions`). LDB 09 l.105-108, l.204, l.217-219, l.273, l.287 ; LDB 12 l.160 ; LDB 14 l.208, l.219 ; LDB 85 l.179 ; CRB 037 l.33-35 ; CRB 041 l.17
+    // (`payerLesActions`). LDB 09 l.105-108, l.204, l.217-219, l.273, l.287 ; LDB 12 l.160 ; LDB 14 l.206, l.217 ; LDB 85 l.179 ; CRB 037 l.33-35 ; CRB 041 l.17
     intimider: (get, set, step) => {
       if (!estJete(step.result)) return {};
       const battle = garanti(get().battle, step.id, 'combat d’Intimider');
@@ -393,7 +393,7 @@ export const TABLES = {
       set(touchActors(get()));
       return { applique: [...poses, ...(gain ? [entreeDeFait(gagnant, gain, { entite: { kind: 'action', id: action.id } })] : []), ...pertes.map((e) => e.entree), ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)] };
     },
-    // `resolveBattement` au Test jeté, puis l'Action (`payerLesActions`). LDB 10 l.103 ; AA 13 l.17
+    // `resolveBattement` au Test jeté, puis l'Action (`payerLesActions`). LDB 10 l.103 ; AA 86 l.17
     battement: (get, set, step) => {
       if (!estJete(step.result)) return {};
       const battle = garanti(get().battle, step.id, 'combat du Battement');
@@ -403,7 +403,7 @@ export const TABLES = {
       set(touchActors(get()));
       return { applique: [...issue, ...payerLesActions(get, set, [attaquant.id, ...participantsDuJet(step)], step.meta?.source)] };
     },
-    // AA 07 l.117
+    // AA 46 l.49
     mainEnsanglantee: (get, set, step) => {
       const { mainGatee, coupRetenu } = step.meta ?? {};
       if (!mainGatee || !coupRetenu || !estJete(step.result)) return {};
@@ -479,8 +479,8 @@ export const TABLES = {
       return {};
     },
     // L'Avantage du vainqueur et les pertes du vaincu, l'Action (`payerLesActions`), puis l'issue : la réussite insère le
-    // choix du vainqueur, l'échec le laisse à l'adversaire (`armePlusLongue`), l'égalité ne change rien. LDB 62 l.176 ;
-    // LDB 12 l.160 ; LDB 14 l.208, l.219 ; CRB 037 l.11, l.17 ; AA 11 l.42-44
+    // choix du vainqueur, l'échec le laisse à l'adversaire (`armePlusLongue`), l'égalité ne change rien. LDB 62 l.174 ;
+    // LDB 12 l.160 ; LDB 14 l.206, l.217 ; CRB 037 l.11, l.17 ; AA 84 l.41-43
     auContact: (get, set, step) => {
       if (!estJete(step.result)) return {};
       const battle = garanti(get().battle, step.id, 'combat d’Au contact');
@@ -499,7 +499,7 @@ export const TABLES = {
       });
       return { applique, ...(choix ? { insert: [choix] } : {}) };
     },
-    // Le choix du vainqueur d'Au contact. LDB 62 l.176
+    // Le choix du vainqueur d'Au contact. LDB 62 l.174
     issueDAuContact: (get, set, step) => {
       const battle = garanti(get().battle, step.id, 'combat d’Au contact');
       const mover = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'vainqueur d’Au contact');
@@ -521,7 +521,7 @@ export const TABLES = {
       if (choisi !== RENONCER_A_LA_FRAPPE) porterLaFrappe(get, set, frappeur, garanti(step.meta?.frappe, step.id, 'frappe accordée'), choisi);
       return { applique: drainPendingLog(get, set).map((e) => e.entree), ...confierLaSuiteDeLEtape(set, step, coupEnCours(get()) ? MAIN_RENDUE : undefined) };
     },
-    // Le choix d'ouverture : le Test inséré, ou briser, sans l'Action. LDB 14 l.161
+    // Le choix d'ouverture : le Test inséré, ou briser, sans l'Action. LDB 14 l.159
     ouvertureDEmpoignade: (get, set, step) => {
       const battle = garanti(get().battle, step.id, 'combat d’Empoignade');
       const actor = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'Empoigné qui agit');
@@ -538,8 +538,8 @@ export const TABLES = {
       return { applique: [entreeDeGeste({ id: actor.id, nom: nomDe(actor) }, { verbe: 'briserLEmpoignade', cible: { id: foe.id, nom: nomDe(foe) } }), ...sortie] };
     },
     // Le prix du Test (la gratuite `membre`, sinon `payerLesActions`), la prise résolue ce tour (`cleDeLaPriseResolue`),
-    // l'Avantage du vainqueur et les pertes du vaincu, puis l'issue : la réussite insère le choix du vainqueur, l'égalité ne change rien. LDB 14 l.161, l.167, l.208,
-    // l.219 ; LDB 12 l.160 ; LDB 85 l.405 ; AA 11 l.42-44 ; CRB 037 l.11
+    // l'Avantage du vainqueur et les pertes du vaincu, puis l'issue : la réussite insère le choix du vainqueur, l'égalité ne change rien. LDB 14 l.159, l.165, l.206,
+    // l.217 ; LDB 12 l.160 ; LDB 85 l.405 ; AA 84 l.41-43 ; CRB 037 l.11
     empoignade: (get, set, step) => {
       if (!estJete(step.result)) return {};
       const cat = get().catalogue;
@@ -570,7 +570,7 @@ export const TABLES = {
       });
       return { applique: paye, ...(choix ? { insert: [choix] } : {}) };
     },
-    // L'issue choisie par le vainqueur (`resolveGrappleWin`). LDB 14 l.161
+    // L'issue choisie par le vainqueur (`resolveGrappleWin`). LDB 14 l.159
     issueDEmpoignade: (get, set, step) => {
       const battle = garanti(get().battle, step.id, 'combat d’Empoignade');
       const actor = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'vainqueur d’Empoignade');
@@ -620,7 +620,7 @@ export const TABLES = {
       return rendreLaTouche(step, () => ({ applique: [...suites, ...reprendreApresSauvegarde(get, set, ws.suite, { sauvegarde: { sauve } })] }));
     },
     /** L'objet qui absorbe se décharge, et la suite du coup RÉ-ENTRE à son site d'origine avec les Blessures retranchées.
-     *  ADE II 04 l.481 */
+     *  ADE II 21 l.479 */
     absorption: (get, set, step, porteur) => {
       const a = step.absorption;
       const total = step.de?.result?.total;
@@ -632,7 +632,7 @@ export const TABLES = {
       return rendreLaTouche(step, () => ({ applique: [...suites, ...reprendreApresSauvegarde(get, set, a.suite, { absorption: total })] }));
     },
     /** Le Test tombé amortit le coup, qui RÉ-ENTRE à son site d'origine ; réduit à 0 Dégât par lui, il est renvoyé
-     *  (`renvoyerLeCoup`), sur un corps que tire un dé quand plusieurs s'offrent. VDM 11 l.288 */
+     *  (`renvoyerLeCoup`), sur un corps que tire un dé quand plusieurs s'offrent. VDM 69 l.50 */
     amortiDuCoup: (get, set, step, porteur) => {
       const a = step.meta?.amortiDuCoup;
       if (!a || !estJete(step.result)) return;
@@ -666,14 +666,14 @@ export const TABLES = {
     jetDeMaladresse: appliquerLeDeDeLaCasse,
     [INCIDENT_EVITE_KIND]: appliquerLIncidentEvite,
     /** Le dé de direction de la Dispersion est tombé : la rangée qui décale ouvre le dé de distance, sinon ce qui tombe se
-     *  pose ; le dé de distance tombé, borné au plafond, pose ce qui tombe. LDB 14 l.142-151 ; CRB 021 l.195 */
+     *  pose ; le dé de distance tombé, borné au plafond, pose ce qui tombe. LDB 14 l.140-149 ; CRB 021 l.195 */
     dispersionDe: (get, set, step) => {
       const d = step.meta?.dispersion;
       if (!d || !step.de?.result) return;
       const total = step.de.result.total;
       if (d.direction !== undefined) faireTomber(get, set, d, d.direction, Math.min(total * METRES_PAR_UNITE[d.unite], d.plafondM ?? Infinity));
       else if (!rangeeADistance(rangeeDeDispersion(total, get().catalogue))) {
-        // Un impact dévie toujours, un occupant est toujours rejeté, un errant marche : la rangée sans direction se rejette. CRB 071 l.239, l.319 ; VDM 08 l.345
+        // Un impact dévie toujours, un occupant est toujours rejeté, un errant marche : la rangée sans direction se rejette. CRB 071 l.239, l.319 ; VDM 51 l.109
         if (d.chute.genre === 'impact' || d.chute.genre === 'eruption' || d.chute.genre === 'errance') ouvrirLaDispersion(set, d, get().catalogue);
         else faireTomber(get, set, d, total, 0);
       }
@@ -682,7 +682,7 @@ export const TABLES = {
       return { applique: [] };
     },
     /** L'Imparfaite Mineure est ignorée, et l'objet qui la piège se décharge ; sinon, ou l'objet perdu à la décision, elle se
-     *  tire. L'écrit où le Sort s'inscrivait est achevé ou perdu avec elle. ADE II 04 l.450 ; VDM 12 l.79 */
+     *  tire. L'écrit où le Sort s'inscrivait est achevé ou perdu avec elle. ADE II 21 l.448 ; VDM 74 l.27 */
     imparfaiteARelancer: (get, _set, step, caster) => {
       const ctx = step.incantationImparfaite;
       if (!ctx || !caster) return;
@@ -748,7 +748,7 @@ export const TABLES = {
       const saisit = step.chosen === 'saisir' && spendableAdvantage(get().battle, attaquant) > 0;
       return { applique: saisit ? saisirEnLAir(get, set, attaquant, porteur, dz.arme) : desarmer(get, set, attaquant, porteur, dz.arme, 'chute') };
     },
-    // VDM 08 l.403
+    // VDM 51 l.167
     arriveeDuDecor: (get, set, step) => {
       const a = step.meta?.arriveeDuDecor, n = Number(step.chosen), { scene, catalogue: cat } = get();
       if (!a || !scene || step.chosen == null) return;
@@ -761,7 +761,7 @@ export const TABLES = {
       bus.emit(EVT.SCENE_DIRTY);
       return { applique: [] };
     },
-    // LDB 18 l.53, l.55 ; AA 07 l.32
+    // LDB 18 l.53, l.55 ; AA 45 l.11
     localisationDuCoup: (get, set, step) => {
       const coup = step.meta?.coupALocaliser;
       if (!coup) return;
@@ -801,7 +801,7 @@ export const TABLES = {
     /** La distance de l'arme désarmée est choisie, ou sa saisie : saisie, elle va au vainqueur ; sinon, au palier de la
      *  direction, l'étape `directionDuDesarmer` la suit, et sans lui elle vole à cette distance dans une direction de la
      *  Dispersion. LDB 10 l.306 */
-    // CRB 037 l.45 ; AA 12 l.57
+    // CRB 037 l.45 ; AA 85 l.56
     localisationDeCritique: (get, set, step) => {
       const porteur = porteurParId(get(), step.actorId ?? '');
       if (!porteur || porteur.dead) return {};
@@ -871,7 +871,7 @@ export const TABLES = {
       ouvrirLaSerieSubie(get, set, cible, op, step.de.result.total, step.meta?.apresSuite);
       return { applique: [], suite: [] };
     },
-    /** Le nombre de projectiles de la volée est tombé, le tir compris : les autres se résolvent. ADE II 04 l.287 */
+    /** Le nombre de projectiles de la volée est tombé, le tir compris : les autres se résolvent. ADE II 21 l.285 */
     nombreDeLaVolee: (get, set, step) => {
       const q = step.meta?.volee;
       if (!q || !step.de?.result) return;
@@ -885,13 +885,13 @@ export const TABLES = {
       jouerFlowEntier(jouerLApresCoup(get, set, { ...q, suite: { ...suite, dualMain } }) ? MAIN_RENDUE : undefined);
       return { applique: [] };
     },
-    /** Le dé de la première pièce est tombé : son coup part, les autres suivent. MDG 14 l.128 */
+    /** Le dé de la première pièce est tombé : son coup part, les autres suivent. MDG 73 l.73 */
     deDePiece: (get, set, step) => {
       const { tirs: [tir, ...tirs], ...bordee } = garanti(step.meta?.bordee, step.id, 'bordée');
       jouerFlowEntier(jouerLesTirsDeBordee(get, set, { ...bordee, tirs: [{ ...tir, de: garanti(step.de?.result, step.id, 'dé de la pièce').total }, ...tirs] }) ? MAIN_RENDUE : undefined);
       return { applique: [] };
     },
-    /** AA 10 l.112-127 */
+    /** AA 77 l.20-35 */
     critiqueDeStructure: (get, set, step) => {
       const { structureId, auteurId, coup } = garanti(step.meta?.critiqueDeStructure, step.id, 'Critique de Structure');
       const structure = inBattleId(get().battle, structureId);
@@ -902,7 +902,7 @@ export const TABLES = {
       cloreLaReprise(get, set, structure, applique, auteurId ?? '');
       return { applique, dejaDites: true };
     },
-    /** La cible du projectile suivant de la volée est désignée. ADE II 04 l.287 */
+    /** La cible du projectile suivant de la volée est désignée. ADE II 21 l.285 */
     cibleDeLaVolee: (get, set, step) => {
       const q = step.meta?.volee;
       if (!q || step.chosen === undefined) return;
@@ -912,7 +912,7 @@ export const TABLES = {
       jouerFlowEntier(tirerDeLaVolee(get, set, tireur, cible, q) ? MAIN_RENDUE : undefined);
       return { applique: [] };
     },
-    /** La munition retrouvée intacte gît à la case de la cible manquée. ADE II 04 l.278 */
+    /** La munition retrouvée intacte gît à la case de la cible manquée. ADE II 21 l.276 */
     recuperationDeMunition: (get, set, step) => {
       const perdue = step.meta?.munitionPerdue;
       if (perdue && step.result?.success) lacherAuSol(get, set, perdue.objet, perdue.pos);
@@ -954,7 +954,7 @@ export const TABLES = {
      * La LIGNE tirée (`result.id` via le dé posé, jamais un re-lookup local) résout le contrecoup. Une
      * ligne à RELANCE n'applique RIEN : elle INSÈRE les étapes des lancers suivants (`relance`), pilotables à leur
      * tour, chez qui un dé effectif d'au moins `relancerDes` insère une étape de plus sur la même table ; la table qui
-     * relance `sansRemplacement` n'en remplace plus aucune pour toute la descendance. LDB 46 l.54-55 ; EERC 022 l.48-60
+     * relance `sansRemplacement` n'en remplace plus aucune pour toute la descendance. LDB 46 l.56-57 ; EERC 022 l.48-60
      */
     tableDIncantationImparfaite: (get, set, step, caster) => {
       const ctx = step.incantationImparfaite;
@@ -1042,7 +1042,7 @@ export const TABLES = {
      *  défense `defSL` s'ajoute au jet du défenseur), dont la victoire porte l'op `breakBlade`. Piéger sous `arrachement`
      *  arrache la lame sans Test (`applyBladeTrap`), saisie au vol si l'option le dit ; l'option qui tente la brisure route
      *  d'abord un Test de Force Très difficile, `defSL` en bonus de DR, dont les deux branches portent `breakBlade` et
-     *  dont l'issue fait la brisure. Les Tests sont CADENCE-AWARE (`runCombatFlow`). LDB 62 l.278-280 ; LDB 14 l.3 ;
+     *  dont l'issue fait la brisure. Les Tests sont CADENCE-AWARE (`runCombatFlow`). LDB 62 l.276-278 ; LDB 14 l.3 ;
      *  CRB 086 l.270-272 */
     piegeALame: (get, set, step) => {
       const pbt = step.piegeLame;
@@ -1078,7 +1078,7 @@ export const TABLES = {
         return;
       }
       const bt: BladeTrapFreeze = { attackerId: attacker.id, weaponUid: pbt.weapon.uid!, mode: { regime: 'opposeDeForce' } };
-      // `defenderMustWin` : le piégeur est le jeteur de ce Test, la lame ne s'arrache qu'à SA victoire. LDB 62 l.280
+      // `defenderMustWin` : le piégeur est le jeteur de ce Test, la lame ne s'arrache qu'à SA victoire. LDB 62 l.278
       runCombatFlow({ get, set, target: defender, caster: attacker, label: 'Piège-lame', piegeALame: bt },
         testFlow<Effect>({ characteristic: 'force', label: 'Piège-lame', stake, ...drDuPiege, opposed: { attacker: 'force', defenderMustWin: true } }, breakBlade, EMPTY_FLOW));
     },
@@ -1224,7 +1224,7 @@ export const TABLES = {
     )),
   ],
   clotures: {
-    /** La manche de l'équipage du navire en voyage (`mancheDeLEquipage`). MDG 13 l.670-674 ; MDG 12 l.331-350 */
+    /** La manche de l'équipage du navire en voyage (`mancheDeLEquipage`). MDG 70 l.21-25 ; MDG 56 l.135-154 */
     secourirLaCoque: (get, set, { meta }) => pushStep(set, coutureDeLEquipage(get, meta), accueilDuMonde),
     apresCoup: (get, set, c) => { jouerFlowEntier(jouerLApresCoup(get, set, c.queue) ? MAIN_RENDUE : undefined); },
     commencerLaSerieSubie: (get, set, c) => jouerFlowEntier(commencerLaSerieSubie(get, set, c)),

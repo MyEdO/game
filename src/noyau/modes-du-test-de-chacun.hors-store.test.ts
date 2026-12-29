@@ -1,6 +1,6 @@
 /**
  * Les trois modes du Test que chaque héros fait (`chacun`) : `tous`, `unSuffit`, et `pourSoi`, dont chaque héros porte sa
- * branche ; et la voie que chacun prend quand le Test en admet plusieurs. EDOC 08 l.227 ; Lustria 83 l.114-127
+ * branche ; et la voie que chacun prend quand le Test en admet plusieurs. EDOC 054 l.48 ; Lustria 83 l.114-127
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';

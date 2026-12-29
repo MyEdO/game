@@ -119,7 +119,7 @@ export const etapesQuiAttendent = (s: Jeu, acteur: Combatant) =>
  *  `depenserLaDetermination` et de son offre `gesteDeDetermination`, d'abord l'offre de la dépense par l'édition de la
  *  partie (`characteristics.options`), puis le choix dû qui attend `porteur` (`choixDu`), dont il est
  *  peut-être le prix ; au Test étendu ouvert de qui le peut, les Critiques s'ignorent en toute édition et hors combat
- *  (`testEtenduDuPorteur`, HEPG 45 l.73). LDB 17 l.59-61 ; LDB 09 l.487 ; CRB 025 l.11 ; VDM 02 l.612 */
+ *  (`testEtenduDuPorteur`, HEPG 45 l.73). LDB 17 l.59-61 ; LDB 09 l.485 ; CRB 025 l.11 ; VDM 12 l.254 */
 export function refusDeDepenserLaDetermination(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, option: OptionDeDetermination, etat?: string): RaisonDuRefus | null {
   const etendu = option === 'ignorerLesCritiques' ? testEtenduDuPorteur(s, porteur) : null;
   if (etendu) return refusAuTestEtendu(s, porteur, etendu);

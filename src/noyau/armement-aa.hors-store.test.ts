@@ -8,7 +8,7 @@ import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 const REGLE = 'combat-aa-armement';
 const qualites = (id: string) => findTrappingById(id)?.qualities.map((q) => q.id);
 
-describe('Option commune des profils d’armement (AA 02 l.17-21 ; AA 08 l.63-77)', () => {
+describe('Option commune des profils d’armement (AA 04 l.7-11 ; AA 48 l.53-67)', () => {
   afterEach(() => resetRule(REGLE));
 
   it.each([

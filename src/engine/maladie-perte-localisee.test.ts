@@ -1,5 +1,5 @@
 import { enJours, auxDes, tickDisease } from './maladie.testkit';
-/** La Localisation d'une maladie et la perte qu'elle déclare. MSRC 16 l.134 ; LDB 20 l.176 ; CRB 039 l.179-181 ; Lustria 79 l.105 */
+/** La Localisation d'une maladie et la perte qu'elle déclare. MSRC 55 l.76 ; LDB 20 l.176 ; CRB 039 l.179-181 ; Lustria 79 l.105 */
 import { describe, it, expect } from 'vitest';
 import type { z } from 'zod';
 import type { Difficulty, HitLocation } from './types';
@@ -86,7 +86,7 @@ function journee(c: ReturnType<typeof malade>) {
 const rateA = (roll: number) => issueDeTest({ roll, target: 50, ...issue(-3, false) }, { requis: 0 }, cat);
 const symptomesDe = (c: ReturnType<typeof malade>) => c.diseases![0].symptoms.map((s) => [s.symptom, !!s.deLaLocalisation]);
 
-describe('le tirage de la Localisation part à la porte (MSRC 16 l.134 ; LDB 20 l.176)', () => {
+describe('le tirage de la Localisation part à la porte (MSRC 55 l.76 ; LDB 20 l.176)', () => {
   it('au premier jour actif, une seule fois, à la forme du porteur, sans un dé du moteur', () => {
     const c = malade(gangrene);
     expect(journee(c)).toEqual([{ kind: 'localisation-de-maladie', label: gangrene, tirage: { forme: 'humanoide' }, meta: { diseaseName: gangrene } }]);

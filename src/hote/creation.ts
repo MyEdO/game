@@ -193,7 +193,7 @@ function jetTombe(r: Rubrique<'jet'>, cat: Catalogue): Jet {
 }
 
 /** La page de la bourse tombée `j`, nommée `libelle` : ses dés et leurs faces quand son Statut en a, ce
- *  Statut et la formule de son gain. LDB 05 l.576-578 ; CRB 016 l.15-21 */
+ *  Statut et la formule de son gain. LDB 06 l.260-262 ; CRB 016 l.15-21 */
 function pageDeLaBourse(j: Extract<Rubrique<'jet'>['jet'], { tirage: 'bourse' }>, libelle: string): Entite {
   return entite('bourse', libelle, [
     ...(j.faces.length ? [puce('de', formatDice(j.de), j.faces.join(t('crea.vue.separateur')))] : []),
@@ -213,7 +213,7 @@ function auDePose(o: Rubrique<'choix'>['options'][number], rangees: readonly Ran
 /** La plage `v` au dé `de` de sa table, telle que le tableau imprimé l'écrit (`fourchette`). */
 const plage = (de: DeDeTable, v: { min: number; max: number }): string => fourchette(v.min, v.max, facesDuDe(de));
 
-/** La page du jet du signe `j`, nommée `libelle` : ce que vaut le signe gardé tel que le dé l'a tiré (ADE II 03 l.36), s'il vaut des PX ;
+/** La page du jet du signe `j`, nommée `libelle` : ce que vaut le signe gardé tel que le dé l'a tiré (ADE II 18 l.9), s'il vaut des PX ;
  *  la table du d10 de chaque signe qui en porte une, chaque variante à sa plage, la tirée pressée, refusée tant que le
  *  jet n'a pas tiré ce signe, la note du signe qui la porte. */
 function pageDuSigneTire(j: Extract<Rubrique<'jet'>['jet'], { tirage: 'signe' }>, libelle: string, cat: Catalogue): Entite {
@@ -425,7 +425,7 @@ function pageDuChoix(r: Rubrique<'choix'>, libelle: string, faits: () => Puce[],
 }
 
 /** La page du signe astral `v` : sa constellation, son ciel (`Fond` de son id), son nom classique, ses dates, ce
- *  qu'il montre au ciel, ses attributs de départ (au ton d'alerte, un malus), sa description `desc`. ADE II 03 l.36-63 */
+ *  qu'il montre au ciel, ses attributs de départ (au ton d'alerte, un malus), sa description `desc`. ADE II 18 l.9-36 */
 function pageDuSigne(v: Extract<Rubrique<'valeur'>['donnee'], { genre: 'signe' }>, desc: string | null, cat: Catalogue): Entite {
   const fait = (id: string, cle: MsgKey, valeur: string | null) => (valeur ? [puce(id, t(cle), valeur)] : []);
   return entite('signe', v.nom, [
@@ -477,7 +477,7 @@ const nomsEnEntite = (id: string, nom: string, prefixe: string, choses: readonly
 
 /** La page de l'espèce choisie `v` : le nombre de ses Compétences de race, son Mouvement, ses Points supplémentaires,
  *  son Destin et sa Résilience, ses Caractéristiques (`pucesDesCaracteristiques`), ses Talents de race, sa description
- *  `desc`. LDB 05 l.337, l.426-458, l.484 */
+ *  `desc`. LDB 06 l.21, l.110-142, l.168 */
 function pageDeLEspece(id: string, v: ValeurDe<'espece'>, desc: string | null, cat: Catalogue): Entite {
   const e = v.espece;
   return entite(id, v.nom, [
@@ -495,7 +495,7 @@ function pageDeLEspece(id: string, v: ValeurDe<'espece'>, desc: string | null, c
 }
 
 /** La page de la carrière choisie `v` : sa classe et son Niveau 1, son Statut, ses dotations, ses Augmentations, ses
- *  Compétences et ses Talents de carrière, sa description `desc`. LDB 05 l.204-212, l.459, l.535, l.552 */
+ *  Compétences et ses Talents de carrière, sa description `desc`. LDB 05 l.204-212, LDB 06 l.143, l.219, l.236 */
 function pageDeLaCarriere(id: string, v: ValeurDe<'carriere'>, desc: string | null, cat: Catalogue): Entite {
   const c = v.carriere;
   return entite(id, v.nom, [
@@ -537,7 +537,7 @@ const pageDuBagage = (libelle: string, objets: ValeurDe<'bagage'>['objets'], cat
  *  gardés leur Destin, une langue courante ses points, un astre du thème son signe ; une entité, un Talent ou le nom du
  *  héros (`nom`) se nomment au libellé, l'espèce, la carrière et la variante choisies aussi, leur page en vue
  *  (`pageDeLEspece`, `pageDeLaCarriere`, `pageDeLaVariante`) ; un trait du physique tiré porte à sa page le dé de sa table et ses jets (`de`).
- *  LDB 05 l.701-768 */
+ *  LDB 06 l.385-452 */
 function puceDeValeur(r: Rubrique<'valeur'>, faits: () => Puce[], cat: Catalogue): Puce {
   const v = r.donnee;
   const [libelle, valeur, detail] = ((): [string, string | null, string | null] => {

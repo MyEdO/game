@@ -6,41 +6,45 @@ Nom : Erina Eberhauer **Âge :** 24 **Race :** Humain **Statut :** Or 1
 
 **Carrière :** Sorcier **Joueur : Niveau de Carrière :** Maitre Sorcier
 
-|              | CARACTÉRISTIQUES |    |    |    |    |    | DESTIN<br>RÉSILIENCE |     | EXPÉRIENCE |        |             |   |                                     |            |        |                          |      |
-|--------------|------------------|----|----|----|----|----|----------------------|-----|------------|--------|-------------|---|-------------------------------------|------------|--------|--------------------------|------|
-|              | CC               | CT | F  | E  | I  | Ag | Dex                  | Int |            | FM Soc | Destin<br>3 |   | Résilience Détermination Motivation |            |        | Actuelle Dépensée Totale |      |
-| Initiales    | 34               | 31 | 30 | 31 | 33 | 27 | 29                   | 38  | 32         | 31     | Chance<br>3 | 3 | 3                                   | Excellence |        | 2175                     | 2175 |
-| Augmentation | 10               |    |    |    |    | 10 |                      | 10  | 10         |        |             |   | MOUVEMENT                           |            |        |                          |      |
-| Courantes    | 44               | 31 | 30 | 31 | 33 | 37 | 29                   | 48  | 42         | 31     | Mouvement   | 4 | Marche                              | 8          | Course |                          | 16   |
+|              | CC  | CT  | F   | E   | I   | Ag  | Dex | Int | FM  | Soc |
+|--------------|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|
+| Initiales    | 34  | 31  | 30  | 31  | 33  | 27  | 29  | 38  | 32  | 31  |
+| Augmentation | 10  |     |     |     |     | 10  |     | 10  | 10  |     |
+| Courantes    | 44  | 31  | 30  | 31  | 33  | 37  | 29  | 48  | 42  | 31  |
 
-| COMPÉTENCES DE BASE<br>Nom |     | Charac. | Aug. | Comp. |
-|----------------------------|-----|---------|------|-------|
-| Art                        | Dex | 29      |      | 29    |
-| Athlétisme                 | Ag  | 37      |      | 37    |
-| Calme                      | FM  | 42      | 10   | 52    |
-| Charme                     | Soc | 31      |      | 31    |
-| Chevaucher                 | Ag  | 37      |      | 37    |
-| Commandement               | Soc | 31      | 5    | 36    |
-| Conduite d'attelage        | Ag  | 37      |      | 37    |
-| Corps à corps              | CC  | 44      |      | 44    |
-| Corps à corps (Base)       | CC  | 44      | 10   | 54    |
-| Discrétion                 | Ag  | 37      |      | 37    |
-| Divertissement             | Soc | 31      |      | 31    |
-| Emprise animaux            | FM  | 42      |      | 42    |
-| Escalade                   | F   | 30      |      | 30    |
-| Esquive                    | Ag  | 37      | 10   | 47    |
-| Intimidation               | F   | 30      |      | 30    |
-| Intuition                  | I   | 33      | 10   | 43    |
-| Marchandage                | Soc | 31      |      | 31    |
-| Orientation                | I   | 33      |      | 33    |
-| Pari                       | Int | 48      |      | 48    |
-| Perception                 | I   | 33      | 10   | 43    |
-| Ragot                      | Soc | 31      | 3    | 34    |
-| Ramer                      | F   | 30      |      | 30    |
-| Résistance                 | E   | 31      |      | 31    |
-| Résistance à l'alcool      | E   | 31      |      | 31    |
-| Subornation                | Soc | 31      |      | 31    |
-| Survie en extérieur        | Int | 48      |      | 48    |
+| Destin | Chance | Résilience | Détermination | Motivation | Expérience actuelle | Expérience dépensée | Expérience totale | Mouvement | Marche | Course |
+|--------|--------|------------|---------------|------------|---------------------|---------------------|-------------------|-----------|--------|--------|
+| 3      | 3      | 3          | 3             | Excellence |                     | 2175                | 2175              | 4         | 8      | 16     |
+
+| COMPÉTENCES DE BASE   |     |         |      |       |
+|-----------------------|-----|---------|------|-------|
+| Nom                   |     | Charac. | Aug. | Comp. |
+| Art                   | Dex | 29      |      | 29    |
+| Athlétisme            | Ag  | 37      |      | 37    |
+| Calme                 | FM  | 42      | 10   | 52    |
+| Charme                | Soc | 31      |      | 31    |
+| Chevaucher            | Ag  | 37      |      | 37    |
+| Commandement          | Soc | 31      | 5    | 36    |
+| Conduite d'attelage   | Ag  | 37      |      | 37    |
+| Corps à corps         | CC  | 44      |      | 44    |
+| Corps à corps (Base)  | CC  | 44      | 10   | 54    |
+| Discrétion            | Ag  | 37      |      | 37    |
+| Divertissement        | Soc | 31      |      | 31    |
+| Emprise animaux       | FM  | 42      |      | 42    |
+| Escalade              | F   | 30      |      | 30    |
+| Esquive               | Ag  | 37      | 10   | 47    |
+| Intimidation          | F   | 30      |      | 30    |
+| Intuition             | I   | 33      | 10   | 43    |
+| Marchandage           | Soc | 31      |      | 31    |
+| Orientation           | I   | 33      |      | 33    |
+| Pari                  | Int | 48      |      | 48    |
+| Perception            | I   | 33      | 10   | 43    |
+| Ragot                 | Soc | 31      | 3    | 34    |
+| Ramer                 | F   | 30      |      | 30    |
+| Résistance            | E   | 31      |      | 31    |
+| Résistance à l'alcool | E   | 31      |      | 31    |
+| Subornation           | Soc | 31      |      | 31    |
+| Survie en extérieur   | Int | 48      |      | 48    |
 
 ### COMP. GROUPÉES ET AVANCÉES
 
@@ -55,8 +59,8 @@ Nom : Erina Eberhauer **Âge :** 24 **Race :** Humain **Statut :** Or 1
 
 | TALENTS                  |              |                                                                           |
 |--------------------------|--------------|---------------------------------------------------------------------------|
-| Nom                      | Nbre<br>pris | Description                                                               |
-| Destinée                 | 1            | La capitale est une cité en évolution<br>jusqu'à votre sacrifice solennel |
+| Nom                      | Nbre pris    | Description                                                               |
+| Destinée                 | 1            | La capitale est une cité en évolution jusqu'à votre sacrifice solennel    |
 | Harmonisation aethyrique | 1            | Moins d'Incantations Imparfaites                                          |
 | Linguistique             | 1            | Test d'Int pour apprendre une langue                                      |
 | Lire/Écrire              | 1            | Vous pouvez lire et écrire                                                |
@@ -77,9 +81,10 @@ Bâton de combat Besace de composants
 
 Bourse Dague Vêtements
 
-|     |              | ARMURE |    |                  |
-|-----|--------------|--------|----|------------------|
-| Nom | Localisation | Enc    | PA | Atouts / Défauts |
+#### ARMURE
+
+| Nom | Localisation | Enc | PA  | Atouts / Défauts |
+|-----|--------------|-----|-----|------------------|
 
 # ARMES
 
@@ -91,7 +96,7 @@ Bourse Dague Vêtements
 | RICHESSE DE DÉPART                                 |                             |    |           |              |   |
 |----------------------------------------------------|-----------------------------|----|-----------|--------------|---|
 |                                                    | 1 Couronne d'Or (CO)        |    | RICHESSES | ENCOMBREMENT |   |
-| Vous commencez avec 5d10 pistoles<br>d'argent (/–) | = 20 pistoles d'argent (/–) | sc |           | Armes        | 2 |
+| Vous commencez avec 5d10 pistoles d'argent (/–)    | = 20 pistoles d'argent (/–) | sc |           | Armes        | 2 |
 |                                                    | = 240 sous de cuivre (sc)   |    |           | Armure       | 0 |
 |                                                    |                             | /- |           | Possessions  | 1 |
 |                                                    |                             |    |           | Enc Max.     | 6 |
@@ -153,7 +158,7 @@ Nom : Golthog **Âge :** 39 **Race :** Ogre **Statut :** Argent
 
 | CARACTÉRISTIQUES |    |    |    |    |    |    |     |     |    |        |
 |------------------|----|----|----|----|----|----|-----|-----|----|--------|
-|                  | CC | CT | F  | E  | I  | Ag | Dex | Int |    | FM Soc |
+|                  | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc    |
 | Initiales        | 40 | 23 | 47 | 51 | 20 | 27 | 22  | 19  | 33 | 27     |
 | Augmentation     | 5  |    |    | 5  |    |    |     |     | 5  |        |
 | Courantes        | 45 | 23 | 47 | 56 | 20 | 27 | 22  | 19  | 38 | 27     |
@@ -213,15 +218,15 @@ Cotte de mailles Dague Heaume Uniforme Veste de cuir Zweihänder
 
 #### TALENTS
 
-| Nom                             | Nbre<br>pris | Description                                                                       |
+| Nom                             | Nbre pris    | Description                                                                       |
 |---------------------------------|--------------|-----------------------------------------------------------------------------------|
 | Combat déloyal                  | 1            | +1 Dégât pendant les Bagarres                                                     |
-| Résistance (Poisons<br>ingérés) | 1            | Réussite automatique au premier Test de<br>Résistance au poison de chaque Session |
-| Savoir-vivre (Soldats)          | 1            | Vous savez vous fondre avec<br>d'autres soldats                                   |
+| Résistance (Poisons ingérés)    | 1            | Réussite automatique au premier Test de Résistance au poison de chaque Session    |
+| Savoir-vivre (Soldats)          | 1            | Vous savez vous fondre avec d'autres soldats                                      |
 | Taille (Grande)                 | 1            | Voir WFJDR, p. 342.                                                               |
 | Très fort                       | 1            | +5 Force (inclus)                                                                 |
-| Vice (Nourriture)               | 1            | Test de Calme pour refuser à<br>manger                                            |
-| Vision nocturne                 | 1            | Vous voyez même quand la<br>lumière est faible                                    |
+| Vice (Nourriture)               | 1            | Test de Calme pour refuser à manger                                               |
+| Vision nocturne                 | 1            | Vous voyez même quand la lumière est faible                                       |
 
 ## ARMURES
 

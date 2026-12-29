@@ -55,7 +55,7 @@ describe("Atouts d'arme (LDB Les armes)", () => {
     };
     expect(hit(['Perforante']).woundsLost! - hit([]).woundsLost!).toBe(1);
   });
-  describe('Perforante — matériau (LDB 62 l.270)', () => {
+  describe('Perforante — matériau (LDB 62 l.268)', () => {
     const arme = (perforante: boolean): Weapon =>
       ({ label: 'W', type: 'melee', damage: { plusBF: false, flat: 0 }, qualities: perforante ? [{ id: 'perforante' }] : [] } as unknown as Weapon);
     const piece = (over: Partial<ItemInstance>): ItemInstance =>
@@ -92,7 +92,7 @@ describe("Atouts d'arme (LDB Les armes)", () => {
       expect(woundsFromHit(arme(false), t, 'corps', 100, 0, 1, undefined)).toBe(100 - 3 - 4);
     });
   });
-  // Pointue, LDB 62 l.288 : « Gagnez un bonus de +1 DR à tout Test réussi quand vous attaquez avec
+  // Pointue, LDB 62 l.286 : « Gagnez un bonus de +1 DR à tout Test réussi quand vous attaquez avec
   // cette arme. » Le contrat porte sur le DR DU TEST — l'opposition, l'Avantage et les Dégâts en dérivent.
   const duel = (q: string[], cc: number, defCC: number, roll: number) => {
     const atk = fighter(cc, { qualities: q.map((s) => parseQualityInstance(s)!) });
@@ -103,7 +103,7 @@ describe("Atouts d'arme (LDB Les armes)", () => {
     expect([base.hit, base.netSL, base.advantageTo]).toEqual([false, 0, null]);
     const pointue = duel(['Pointue'], 50, 50, 44); // DR 2 contre DR 1
     expect([pointue.hit, pointue.netSL, pointue.advantageTo]).toEqual([true, 1, 'attaquant']);
-    const imprecise = duel(['Imprécise'], 50, 50, 44); // DR 0 contre DR 1 (LDB 62 l.323)
+    const imprecise = duel(['Imprécise'], 50, 50, 44); // DR 0 contre DR 1 (LDB 62 l.321)
     expect([imprecise.hit, imprecise.netSL, imprecise.advantageTo]).toEqual([false, 1, 'defenseur']);
   });
   it('Pointue : MUET sur un Test d’attaque RATÉ (CC 40 vs CC 30, jet 45 — l’attaquant l’emporte en échouant)', () => {
@@ -210,7 +210,7 @@ describe('Sur la défensive (+20 en défense, LDB Combat l.118)', () => {
     ...opts,
   });
   it('un défenseur sur la défensive est plus dur à toucher (même jet)', () => {
-    // Le +20 se mesure sur le DR de la défense (l.118), jamais sur un départage d'égalité : à CC 40,
+    // Le +20 se mesure sur le DR de la défense (LDB 14 l.116), jamais sur un départage d'égalité : à CC 40,
     // le défenseur passe de DR 0 (cible 40) à DR 2 (cible 60) sur le même dé, et dépasse l'attaquant.
     const atk = mk(50);
     const open = mk(40); // Parade = CC 40
@@ -358,7 +358,7 @@ describe('Localisation', () => {
 });
 
 describe('Localisation par forme du corps (LDB « Point d’Impact des Créatures » p.312)', () => {
-  it('le quadrupède a son tableau, ou celui de l’humanoïde sans sa règle optionnelle (AA 09 l.92-106)', () => {
+  it('le quadrupède a son tableau, ou celui de l’humanoïde sans sa règle optionnelle (AA 68 l.29-43)', () => {
     const bornes = [1, 16, 17, 56, 57, 67, 68, 78, 79, 89, 90, 100];
     expect(bornes.map((r) => hitLocationByShape(r, 'quadrupede'))).toEqual(['tete', 'tete', 'corps', 'corps', 'brasG', 'brasG', 'brasD', 'brasD', 'jambeG', 'jambeG', 'jambeD', 'jambeD']);
     const cat = catalogueDuProcessus();
@@ -433,7 +433,7 @@ describe('Difficulté (canon : Accessible/Complexe/Difficile)', () => {
     expect(keys).not.toContain('moyen');
     expect(keys).not.toContain('epique');
   });
-  it('Difficultés extrêmes EDO (App.2 l.156-165) : Presque Impossible −40, Impossible −50', () => {
+  it('Difficultés extrêmes EDO (EDO 81 l.55-64) : Presque Impossible −40, Impossible −50', () => {
     expect(modificateurDeDifficulte('presqueImpossible', '4e')).toBe(-40);
     expect(modificateurDeDifficulte('impossible', '4e')).toBe(-50);
   });
@@ -611,7 +611,7 @@ describe('Magie — Focalisation', () => {
 });
 
 describe('Magie — effets actifs (buffs temporisés)', () => {
-  it('effectiveChar applique le meilleur bonus, sans cumul entre Sorts (LDB 46 l.119)', () => {
+  it('effectiveChar applique le meilleur bonus, sans cumul entre Sorts (LDB 46 l.122)', () => {
     const c = caster({ 'capacite-de-combat': 35 });
     c.activeEffects = [
       { label: 'A', source: { kind: 'sort', id: 's-A' }, characteristic: 'capacite-de-combat', bonus: 10, duration: { scale: 'rounds', left: 6 } },
@@ -628,7 +628,7 @@ describe('Magie — effets actifs (buffs temporisés)', () => {
     expect(effectiveChar(c, 'capacite-de-combat')).toBe(35);
   });
   // Pénalités (omission-majeure corrigée) : meilleur bonus + pire pénalité, sommés.
-  it('effectiveChar applique le meilleur bonus ET la pire pénalité des Sorts (LDB 46 l.119)', () => {
+  it('effectiveChar applique le meilleur bonus ET la pire pénalité des Sorts (LDB 46 l.122)', () => {
     const c = caster({ agilite: 40 });
     c.activeEffects = [
       { label: 'buff', source: { kind: 'sort', id: 's-buff' }, characteristic: 'agilite', bonus: 10, duration: { scale: 'rounds', left: 6 } },
@@ -637,7 +637,7 @@ describe('Magie — effets actifs (buffs temporisés)', () => {
     ];
     expect(effectiveChar(c, 'agilite')).toBe(50); // 40 + max(10,20) + min(-10) = 40+20-10
   });
-  it('effectiveChar garde la pénalité la PIRE entre deux Sorts (LDB 46 l.119)', () => {
+  it('effectiveChar garde la pénalité la PIRE entre deux Sorts (LDB 46 l.122)', () => {
     const c = caster({ dexterite: 45 });
     c.activeEffects = [
       { label: 'a', source: { kind: 'sort', id: 's-a' }, characteristic: 'dexterite', bonus: -10, duration: { scale: 'rounds', left: 6 } },
@@ -747,7 +747,7 @@ describe('Magie — compétences Avancées (gating)', () => {
     }
   });
 
-  it('Dissipation (LDB 46 l.156) : Test opposé — gagné → dissipé ; perdu → le Sort garde le DR NET', () => {
+  it('Dissipation (LDB 46 l.159) : Test opposé — gagné → dissipé ; perdu → le Sort garde le DR NET', () => {
     const chanteur = caster({ intelligence: 40 }, [{ id: 'langue', spec: 'magick', characteristic: 'intelligence' as const, advances: 10 }]);
     const castT = { roll: 40, target: 50, base: 50, success: verdictFixe(true), sl: drFixe(1), isDouble: false };
     const gagne = counterspellOutcomeFrom(chanteur, { roll: 10, target: 80, success: verdictFixe(true), sl: drFixe(7), isDouble: false }, castT);
@@ -819,7 +819,7 @@ describe('Création de héros', () => {
     expect(hero.skills.length).toBeGreaterThan(0);
     expect(hero.wounds.max).toBeGreaterThan(0);
     expect(hero.movement).toBe(4);
-    // 40 augmentations de carrière (+5 × 8) + 24 d'espèce (3×+5 + 3×+3, LDB 05 l.484)
+    // 40 augmentations de carrière (+5 × 8) + 24 d'espèce (3×+5 + 3×+3, LDB 06 l.168)
     const totalAdv = hero.skills.reduce((s, sk) => s + sk.advances, 0);
     expect(totalAdv).toBe(64);
   });

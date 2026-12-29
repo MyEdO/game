@@ -1,7 +1,7 @@
 /**
  * LES SORTES D'AMBITION (MyEdO/game#7318) : ce qu'une Ambition d'une sorte rapporte et la place qu'elle prend
  * (`sortesDAmbition.json`), qui peut la porter, combien, et ce qu'elle fait tenir tant qu'elle court.
- * LDB 05 l.793-841 ; CRB 017 l.13-25, l.68-70 ; DPG 22 l.7, l.33, l.39-49, l.59-67
+ * LDB 06 l.475-523 ; CRB 017 l.13-25, l.68-70 ; DPG 22 l.7, l.33, l.39-49, l.59-67
  */
 import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
@@ -76,7 +76,7 @@ const talentDAmbitionSchema = structureDuDomaine(nommerChamps(z.strictObject({
  *  ce prochain héros, parent du mort (`repriseParUnParent`), si, au carnet de tous ceux qui peuvent la porter, elle paie aussi
  *  les autres quand le premier l'accomplit (`commune`), et si l'accomplie garde sa place jusqu'à la fin de la séance (`suivanteALaSeance`). Celle qui prend la place d'une autre en suit les exclusions et
  *  les places, moins ce que ses propres `places` en limitent au départ.
- *  LDB 05 l.795-800, l.837-842 ; CRB 017 l.23-25, l.68-70 ; DPG 22 l.7, l.33, l.59, l.67, l.73 ; DPG 21 l.39-49 ; HEPG 17 l.11, l.46 */
+ *  LDB 06 l.477-482, l.519-524 ; CRB 017 l.23-25, l.68-70 ; DPG 22 l.7, l.33, l.59, l.67, l.73 ; DPG 21 l.39-49 ; HEPG 17 l.11, l.46 */
 export const ambitionDUnCoeurSchema = structureDuDomaine(nommerChamps(z.strictObject({
   when: conditionCondCtxSchema.optional(),
   exclusiveDe: refs('sorteDAmbition', { min: 1 }).optional(),

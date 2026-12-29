@@ -1,4 +1,4 @@
-/** L'Incident de Tir, par cœur. LDB 14 l.34 ; CRB 036 l.102-113 ; et les tirs perdus d'une Salve. AA 10 l.277 */
+/** L'Incident de Tir, par cœur. LDB 14 l.34 ; CRB 036 l.102-113 ; et les tirs perdus d'une Salve. AA 79 l.51 */
 import { z } from 'zod';
 import { tableTiree } from './document';
 import { metaDesChamps, nommerChamps } from './meta';
@@ -67,7 +67,7 @@ export const incidentDeTirSchema = structureDuDomaine(nommerChamps(z.strictObjec
   raison: 'l’Incident de Tir d’un cœur, que seul le Tableau des Oups ! compose', ticket: 7371,
 });
 
-/** Un tir perdu d'une Salve : sa distance au hasard, en mètres, et la Difficulté de l'Esquive de qui est sur son trajet. AA 10 l.277 ; EW 19 l.102 */
+/** Un tir perdu d'une Salve : sa distance au hasard, en mètres, et la Difficulté de l'Esquive de qui est sur son trajet. AA 79 l.51 ; EW 19 l.102 */
 export const tirPerduSchema = structureDuDomaine(nommerChamps(z.strictObject({ distance: diceSpecSchema, esquive: difficultySchema }), {
   distance: { label: 'distance', hint: 'En mètres' },
   esquive: { label: 'difficulté de l’Esquive' },

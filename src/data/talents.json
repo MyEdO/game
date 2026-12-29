@@ -10,7 +10,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 36,
-      "note": "LDB 05 l.484"
+      "note": "LDB 06 l.168"
     }
   },
   {
@@ -387,7 +387,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "13",
+          "ch": "86",
           "parts": [
             {
               "kind": "blocs",
@@ -735,7 +735,7 @@
     "test": null,
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "83",
       "parts": [
         {
           "kind": "blocs",
@@ -781,7 +781,7 @@
         }
       ]
     },
-    "maison": "VDM 13 l.493 ne dit pas d'où le familier aide : 4 mètres, comme l'Assistant animal (ADE3 71 l.11). Il aide sans Augmentation dans la Compétence (LDB 12 l.195), que VDM 13 l.440 lui interdit d'acquérir en Focalisation et en Langue (Magick). Les Tests de Recherche, admis « pourvu qu'il s'agisse de découvertes ou d'innovations magiques », n'en profitent pas : aucun Test ne dit l'objet de sa recherche. MyEdO/game#7465"
+    "maison": "VDM 83 l.134 ne dit pas d'où le familier aide : 4 mètres, comme l'Assistant animal (ADE3 71 l.11). Il aide sans Augmentation dans la Compétence (LDB 12 l.195), que VDM 83 l.81 lui interdit d'acquérir en Focalisation et en Langue (Magick). Les Tests de Recherche, admis « pourvu qu'il s'agisse de découvertes ou d'innovations magiques », n'en profitent pas : aucun Test ne dit l'objet de sa recherche. MyEdO/game#7465"
   },
   {
     "id": "attirant",
@@ -822,7 +822,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre-compagnon",
           "page": 66,
-          "note": "EDOC 12 l.82 ; table p. 66 : EDOC 13 l.125"
+          "note": "EDOC 084 l.31 ; table p. 66 : EDOC 093 l.9"
         },
         "pool": false
       }
@@ -984,7 +984,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "13",
+          "ch": "86",
           "parts": [
             {
               "kind": "blocs",
@@ -1060,7 +1060,7 @@
     "test": null,
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "091",
       "parts": [
         {
           "kind": "blocs",
@@ -1616,7 +1616,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "13",
+          "ch": "86",
           "parts": [
             {
               "kind": "blocs",
@@ -2498,7 +2498,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "12",
+          "ch": "75",
           "parts": [
             {
               "kind": "blocs",
@@ -2870,7 +2870,7 @@
     },
     "descRef": {
       "book": "aux-armes",
-      "ch": "13",
+      "ch": "86",
       "parts": [
         {
           "kind": "blocs",
@@ -3016,7 +3016,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "13",
+          "ch": "86",
           "parts": [
             {
               "kind": "blocs",
@@ -3898,7 +3898,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "13",
+          "ch": "86",
           "parts": [
             {
               "kind": "blocs",
@@ -4017,7 +4017,7 @@
     "test": null,
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "091",
       "parts": [
         {
           "kind": "blocs",
@@ -4103,7 +4103,7 @@
     "test": null,
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "091",
       "parts": [
         {
           "kind": "blocs",
@@ -4497,7 +4497,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "83",
       "parts": [
         {
           "kind": "blocs",
@@ -4575,7 +4575,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "83",
       "parts": [
         {
           "kind": "blocs",
@@ -4654,7 +4654,7 @@
     },
     "descRef": {
       "book": "nuits-agitees-et-dures-journees",
-      "ch": "15",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -4732,7 +4732,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "83",
       "parts": [
         {
           "kind": "blocs",
@@ -4817,7 +4817,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "83",
       "parts": [
         {
           "kind": "blocs",
@@ -4920,7 +4920,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "83",
       "parts": [
         {
           "kind": "blocs",
@@ -5017,7 +5017,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "83",
       "parts": [
         {
           "kind": "blocs",
@@ -5087,7 +5087,7 @@
     "test": null,
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "101",
       "parts": [
         {
           "kind": "blocs",
@@ -5139,7 +5139,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "83",
       "parts": [
         {
           "kind": "blocs",
@@ -5209,7 +5209,7 @@
     "test": null,
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "101",
       "parts": [
         {
           "kind": "blocs",
@@ -5227,7 +5227,7 @@
       "page": 79
     },
     "codexOnly": true,
-    "maison": "DETTE de vocabulaire (#3001) : l'aura de ce Talent s'écrit (portée `rangeChar: 'force-mentale'`, `porteurCompris`, `sourceUnique`), mais pas son bonus : `skillDRBonus` sans Domaine vaudrait aussi pour la dissipation et pour tout Test de Langue (Magick), quand le livre ne nomme que « Tous les Sorts lancés » (EDOC 13, folio 79). Rien ne l'octroie en jeu. Le libellé imprimé par la source est « Empreint de Magie »."
+    "maison": "DETTE de vocabulaire (#3001) : l'aura de ce Talent s'écrit (portée `rangeChar: 'force-mentale'`, `porteurCompris`, `sourceUnique`), mais pas son bonus : `skillDRBonus` sans Domaine vaudrait aussi pour la dissipation et pour tout Test de Langue (Magick), quand le livre ne nomme que « Tous les Sorts lancés » (EDOC 101, folio 79). Rien ne l'octroie en jeu. Le libellé imprimé par la source est « Empreint de Magie »."
   },
   {
     "id": "ergoteur",
@@ -6024,7 +6024,7 @@
         "max": 1,
         "descRef": {
           "book": "aux-armes",
-          "ch": "13",
+          "ch": "86",
           "parts": [
             {
               "kind": "blocs",
@@ -6414,7 +6414,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "13",
+          "ch": "86",
           "parts": [
             {
               "kind": "blocs",
@@ -7267,7 +7267,7 @@
         "max": 1,
         "descRef": {
           "book": "aux-armes",
-          "ch": "13",
+          "ch": "86",
           "parts": [
             {
               "kind": "blocs",
@@ -8482,7 +8482,7 @@
       }
     ],
     "rendu": null,
-    "maison": "Qui connaît La Main Pourpre arrache une mèche à qui il touche au corps à corps, une par victime ; elle ne s’use pas (EDOC 13 l.493). Sans combat, elle se prend à la dérobée, par le Test opposé d’Escamotage contre Perception de la poche vidée (DSLF 027 l.19), une fois l’heure par personne. Valeur maison révisable (#6255).",
+    "maison": "Qui connaît La Main Pourpre arrache une mèche à qui il touche au corps à corps, une par victime ; elle ne s’use pas (EDOC 104 l.102). Sans combat, elle se prend à la dérobée, par le Test opposé d’Escamotage contre Perception de la poche vidée (DSLF 027 l.19), une fois l’heure par personne. Valeur maison révisable (#6255).",
     "passive": [
       {
         "op": "gesteOffert",
@@ -9002,7 +9002,7 @@
         "source": {
           "book": "archives-de-l-empire-1",
           "page": 32,
-          "note": "ADE I 02 l.267"
+          "note": "ADE I 15 l.246"
         }
       }
     ],
@@ -11177,7 +11177,7 @@
           "page": 360,
           "note": "CRB 115 l.212"
         },
-        "maison": "Le CRB n'a plus ce Talent et range le Halfling dans Average (CRB 115 l.212). Le gnome, « a little taller than halflings » (CRB 104 l.285), et le familier de combat, « approchant la taille d'un halfling » (VDM 13 l.201), le suivent."
+        "maison": "Le CRB n'a plus ce Talent et range le Halfling dans Average (CRB 115 l.212). Le gnome, « a little taller than halflings » (CRB 104 l.285), et le familier de combat, « approchant la taille d'un halfling » (VDM 82 l.21), le suivent."
       }
     ]
   },
@@ -11470,7 +11470,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "13",
+          "ch": "86",
           "parts": [
             {
               "kind": "blocs",
@@ -11851,7 +11851,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "13",
+          "ch": "86",
           "parts": [
             {
               "kind": "blocs",
@@ -12008,7 +12008,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "13",
+          "ch": "86",
           "parts": [
             {
               "kind": "blocs",
@@ -13036,7 +13036,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre-compagnon",
           "page": 77,
-          "note": "EDOC 13 l.206"
+          "note": "EDOC 098 l.39"
         }
       },
       {
@@ -13148,7 +13148,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 64,
-          "note": "MDG 09 l.95"
+          "note": "MDG 40 l.41"
         }
       },
       {
@@ -13161,7 +13161,7 @@
         "source": {
           "book": "livre-de-base",
           "page": 73,
-          "note": "LDB 08 l.1295"
+          "note": "LDB 08 l.1291"
         }
       },
       {
@@ -13186,7 +13186,7 @@
         "source": {
           "book": "aux-armes",
           "page": 44,
-          "note": "AA 04 l.120"
+          "note": "AA 21 l.67"
         }
       },
       {
@@ -13195,7 +13195,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 35,
-          "note": "ADE II 02 l.926"
+          "note": "ADE II 14 l.35"
         }
       },
       {
@@ -13204,7 +13204,7 @@
         "source": {
           "book": "archives-de-l-empire-1",
           "page": 32,
-          "note": "ADE I 02 l.276"
+          "note": "ADE I 15 l.255"
         }
       },
       {
@@ -13213,7 +13213,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 151,
-          "note": "MDG 16 l.362"
+          "note": "MDG 92 l.32"
         },
         "pool": false
       },
@@ -13223,7 +13223,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 151,
-          "note": "MDG 16 l.362"
+          "note": "MDG 92 l.32"
         },
         "pool": false
       },
@@ -13233,7 +13233,7 @@
         "source": {
           "book": "zoo-imperial",
           "page": 35,
-          "note": "ZI 04 l.44"
+          "note": "ZI 16 l.43"
         },
         "pool": false
       },
@@ -13243,7 +13243,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre-compagnon",
           "page": 83,
-          "note": "EDOC 13 l.524"
+          "note": "EDOC 104 l.133"
         },
         "pool": false
       },
@@ -13253,7 +13253,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 56,
-          "note": "MDG 07 l.250"
+          "note": "MDG 34 l.56"
         },
         "pool": false
       },
@@ -13300,7 +13300,7 @@
         "source": {
           "book": "nuits-agitees-et-dures-journees",
           "page": 83,
-          "note": "NADJ 13 l.572"
+          "note": "NADJ 47 l.205"
         }
       },
       {
@@ -13309,7 +13309,7 @@
         "source": {
           "book": "mort-sur-le-reik-compagnon",
           "page": 101,
-          "note": "MSRC 17 l.333"
+          "note": "MSRC 61 l.209"
         }
       },
       {
@@ -15959,7 +15959,7 @@
     "test": null,
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "08",
       "parts": [
         {
           "kind": "blocs",
@@ -15996,7 +15996,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "08",
       "parts": [
         {
           "kind": "blocs",
@@ -16048,7 +16048,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "06",
+      "ch": "34",
       "parts": [
         {
           "kind": "blocs",
@@ -16092,7 +16092,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "09",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -16134,7 +16134,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "09",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -17564,7 +17564,7 @@
     "test": null,
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "17",
+      "ch": "61",
       "parts": [
         {
           "kind": "blocs",
@@ -17580,7 +17580,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 100,
-      "note": "MSRC 17 l.307"
+      "note": "MSRC 61 l.183"
     },
     "combat": {
       "deuxJets": [

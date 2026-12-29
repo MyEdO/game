@@ -1,5 +1,5 @@
 /**
- * TEMPS D'ACTION, PORTÉE DES TESTS ET ÉCHÉANCE DES GESTES, joués : chaque Sort fait ce que son livre annonce. ADE3 34 ; LDB 48 ; LDB 49 ; VDM 04 ; VDM 11 ; DSLF 024 ; LDB 41 ; CRB 066 ; CRB 070
+ * TEMPS D'ACTION, PORTÉE DES TESTS ET ÉCHÉANCE DES GESTES, joués : chaque Sort fait ce que son livre annonce. ADE3 34 ; LDB 48 ; LDB 49 ; VDM 22-27 ; VDM 11 ; DSLF 024 ; LDB 41 ; CRB 066 ; CRB 070
  */
 import { describe, expect, it } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
@@ -120,7 +120,7 @@ describe('Malédiction de douleur paralysante (LDB 49 l.36-50)', () => {
 });
 
 describe('le malus que la zone laisse en la quittant', () => {
-  it('`moveMod.sansCumul` : plusieurs sorties ne pèsent qu’une fois (VDM 11 l.376)', () => {
+  it('`moveMod.sansCumul` : plusieurs sorties ne pèsent qu’une fois (VDM 69 l.138)', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'heros', 8), loin()]);
     const poser = (sansCumul: boolean) => {
       const c = pion('x', 'ennemi', 1);
@@ -136,7 +136,7 @@ const actif = (b: Banc) => b.getState().battle!.order[b.getState().battle!.turn]
 /** La partie enregistrée puis relue. */
 const relire = (b: Banc): void => { const { battle } = b.getState(); b.setState({ battle: { ...structuredClone(battle!), reachable: new Map() } }); };
 
-describe('Distorsion temporelle (VDM 04 l.349)', () => {
+describe('Distorsion temporelle (VDM 27 l.100)', () => {
   const lancee = () => {
     const b = ouvrir('4e', [pion('ami1', 'heros', 4), pion('e1', 'ennemi', 9), mage(), pion('e2', 'ennemi', 10), pion('ami2', 'heros', 6, { conditions: [{ id: 'hemorragique', value: 1 }] as never }), loin()]);
     b.setState((s) => ({ battle: { ...s.battle!, turn: 2 } }));
@@ -176,7 +176,7 @@ describe('Distorsion temporelle (VDM 04 l.349)', () => {
   });
 });
 
-describe('Vitesse de Lykos (VDM 09 l.500)', () => {
+describe('Vitesse de Lykos (VDM 57 l.264)', () => {
   const tue = (enCombat = true, cause: object = { genre: 'effet' }) => {
     const b = ouvrir('4e', [pion('e1', 'ennemi', 9), mage(), pion('ami', 'heros', 1), loin()], enCombat);
     lancer(b, 'vitesse-de-lykos');
@@ -295,7 +295,7 @@ describe('Filet d’Amyntok (LDB 48 l.353)', () => {
   });
 });
 
-describe('Halo purificateur (VDM 04 l.416)', () => {
+describe('Halo purificateur (VDM 27 l.167)', () => {
   const MAGE = { skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }] } as never;
   const sous = (halo: boolean, x = 6) => {
     const b = ouvrir('4e', [mage(), pion('sorcier', 'heros', x, MAGE), pion('ennemi', 'ennemi', 25, MAGE)]);

@@ -1,7 +1,7 @@
 /**
  * « Objets magiques qui dorment » (MyEdO/game#738) : quatre lames et une armure dont la magie dépend d'un astre, d'un mot
  * de commande, d'un sang à verser chaque matin, d'un dieu ou d'une échéance ; un coffre tire un objet magique au hasard ;
- * un péager lit le document qu'on lui présente. ADE II 04 l.23-41, l.159-172, l.289-297, l.498
+ * un péager lit le document qu'on lui présente. ADE II 21 l.23-41, l.159-172, l.287-295, l.496
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { campaignStart, MINUTES_PER_DAY } from '../../engine/clock';
@@ -17,7 +17,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { groupeDeScenario } from './_heros';
 import type { TestScenario } from './_shared';
 
-/** La durée de l'enchantement temporaire. ADE II 04 l.293 */
+/** La durée de l'enchantement temporaire. ADE II 21 l.291 */
 const JOURS_DE_L_ENCHANTEMENT = 2;
 
 const construireLaCour = (cat: Catalogue): Scene => buildScene({

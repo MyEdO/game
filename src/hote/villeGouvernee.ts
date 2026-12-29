@@ -111,7 +111,7 @@ function lesVoix(v: Ville, geste: Geste): Service {
   ], commentTranche(v)) };
 }
 
-/** Les sièges du conseil, et le héros qui se présente à l'un d'eux. MSR 04 l.327 */
+/** Les sièges du conseil, et le héros qui se présente à l'un d'eux. MSR 22 l.21 */
 function lesCharges(v: Ville, c: NonNullable<Ville['charges']>, geste: Geste): Service {
   const { vu, briguer, statutExige } = c;
   const pourvu = (x: typeof vu) => t(`ecran.gouverner.pourvu.${x.pourvu ?? 'fonction'}`);
@@ -132,7 +132,7 @@ function lesCharges(v: Ville, c: NonNullable<Ville['charges']>, geste: Geste): S
   ], t('ecran.gouverner.noteDesCharges')) };
 }
 
-/** Ce que la ville a, ses règles, et ce que le groupe propose d'y changer. EDOC 05 l.238-240 */
+/** Ce que la ville a, ses règles, et ce que le groupe propose d'y changer. EDOC 027 l.5-7 */
 function laVille(v: Ville, geste: Geste): Service {
   const { ville: x } = v, regle = x.vue?.regle;
   const changements = x.vue?.issues.filter((i) => !i.sinon) ?? [], proposee = changements.find((i) => i === x.vue?.choisie) ?? changements[0];

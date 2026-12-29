@@ -6,7 +6,7 @@ import type { Scene } from '../../noyau/monde/scene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
- * BÉLIER — PORTE (ADE II 8 « Le théâtre de la guerre » l.233) : consommateur LIVE du modèle ENGIN DE
+ * BÉLIER — PORTE (ADE II 29 l.124) : consommateur LIVE du modèle ENGIN DE
  * SIÈGE CREWÉ — le bélier n'est PAS une arme portée en solo : c'est un EMPLACEMENT (poste `ShipPoste`,
  * `Combatant.mannedPoste`/`postes`) servi par une ÉQUIPE (Qualité `equipe`, Indice 6), exactement comme les
  * autres machines de guerre. Le SOLDAT (héros, id STABLE `soldat-de-test`) est le CHEF de pièce (`crewIds[0]`,
@@ -31,7 +31,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
  */
 const RAM_CREW = [
   idDuHerosDeScenario('soldat'), // chef de pièce (crewIds[0]) : un héros, seul à manier le bélier
-  'enemy-siege-belier-2', 'enemy-siege-belier-3', 'enemy-siege-belier-4', 'enemy-siege-belier-5', 'enemy-siege-belier-6', // 5 servants PNJ (Équipe 6, ADE II 8 l.233)
+  'enemy-siege-belier-2', 'enemy-siege-belier-3', 'enemy-siege-belier-4', 'enemy-siege-belier-5', 'enemy-siege-belier-6', // 5 servants PNJ (Équipe 6, ADE II 29 l.124)
 ];
 
 // Affût posé à (4,8), footprint 2×2 (`t.siegeFootprint`) couvrant les colonnes x=4..5 — la colonne x=5 EST
@@ -98,7 +98,8 @@ export const scenario: TestScenario = {
   icon: 'scenario/siege',
   title: 'Bélier — porte',
   tests:
-    "Bélier ADE II = engin de siège CREWÉ (ch.08 l.233), jamais une arme portée : posé en EMPLACEMENT " +
+    // ADE II 29 l.124
+    "Bélier ADE II = engin de siège CREWÉ, jamais une arme portée : posé en EMPLACEMENT " +
     "(poste), servi par une Équipe de 6 (le Soldat = chef, 5 servants PNJ) — Équipe incomplète bake −20, " +
     "sous la moitié rend l'affût INUTILISABLE (`firedAttackBlock`). Le chef POUSSE l'engin (Lot 2 #156 : " +
     "mouvement simple, aucun jet, plafonné à la vitesse maison, engin+servants translatent en formation) " +

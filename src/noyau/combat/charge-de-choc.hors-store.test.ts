@@ -1,4 +1,4 @@
-/** La Charge de la Cavalerie de choc, sous les deux cœurs. AA 09 l.83-90 */
+/** La Charge de la Cavalerie de choc, sous les deux cœurs. AA 68 l.20-27 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { testScene } from '../../scenes/test-fixture';
@@ -120,7 +120,7 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
     throw new Error('aucun Mouvement ne porte si loin');
   };
 
-  it('la créature qui rate son Esquive subit 4 + Bonus de Force de la monture, et la Charge frappe sa cible (l.86)', () => {
+  it('la créature qui rate son Esquive subit 4 + Bonus de Force de la monture, et la Charge frappe sa cible (AA 68 l.23)', () => {
     const id = charge();
     rate('a');
     const { frappe } = charger();
@@ -192,7 +192,7 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
     expect(banc.getState().battle!.movementUsed).toBeGreaterThan(0);
   });
 
-  it('l’Esquive ratée ralentit même quand l’armure absorbe tous les Dégâts (l.86-88)', () => {
+  it('l’Esquive ratée ralentit même quand l’armure absorbe tous les Dégâts (AA 68 l.23-25)', () => {
     const id = charge({ cible: { x: 20, y: 8 } });
     const portee = porter(id, 5);
     vif('cible').pos = { x: DEPART.x + portee + 2, y: 8 };
@@ -211,7 +211,7 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
     expect(charger().frappe).toMatchObject({ targetId: 'cible' });
   });
 
-  it('arrêtée, elle se résout contre une créature à l’Allonge, au choix du joueur s’il y en a plusieurs (l.88)', () => {
+  it('arrêtée, elle se résout contre une créature à l’Allonge, au choix du joueur s’il y en a plusieurs (AA 68 l.25)', () => {
     const monter = (deux: boolean) => {
       const id = charge({ cible: { x: 20, y: 8 }, passage: [{ id: 'a', x: 7, y: 8 }, { id: 'b', x: 20, y: 9 }, ...(deux ? [{ id: 'c', x: 21, y: 9 }] : [])] });
       const portee = porter(id, 6);
@@ -250,7 +250,7 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
     expect(attaqueEnCours(banc.getState())).toBeTruthy();
   });
 
-  it('une créature de la Taille de la monture arrête sa progression (l.88)', () => {
+  it('une créature de la Taille de la monture arrête sa progression (AA 68 l.25)', () => {
     const id = charge({ passage: [{ id: 'a', x: 7, y: 8, taille: 'grande' }] });
     const plan = attackPlan(banc.getState, vif(id), vif('cible'));
     expect(plan.kind).toBe('bloque');
@@ -277,7 +277,7 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
     expect(JSON.stringify(banc.getState().battle!.log)).toContain('"sorte":"coup"');
   });
 
-  describe('la créature armée qui n’a pas agi peut frapper au lieu d’esquiver (l.90)', () => {
+  describe('la créature armée qui n’a pas agi peut frapper au lieu d’esquiver (AA 68 l.27)', () => {
     const armer = (id: string, cc: number) => { vif(id).weapons = [{ ...EPEE, uid: `epee-${id}` }]; vif(id).characteristics['capacite-de-combat'] = cc; };
     const attaques = (id: string) => vif(id).freeAttacksThisRound?.['cavalerie-de-choc'] ?? 0;
 

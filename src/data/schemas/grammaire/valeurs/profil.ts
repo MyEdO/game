@@ -15,7 +15,7 @@ import { enumNomme } from './enums';
 export const charKeySchema = enumNomme(CHAR_LABELS);
 
 /** Une Caractéristique et sa valeur IMPRIMÉE (`OptionalSwap['grant']`, `src/engine/statEntry.ts`) : l'octroi d'une
- *  variante « swap » (ZI 1 l.251). */
+ *  variante « swap » (ZI 08 l.33). */
 export const caracteristiqueChiffreeSchema = nommerChamps(
   z.strictObject({ characteristic: charKeySchema, value: nommerNoeud(z.number(), { nom: 'valeur' }) }),
   { characteristic: { label: 'caractéristique' }, value: { label: 'valeur' } },

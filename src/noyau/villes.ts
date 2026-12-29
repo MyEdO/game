@@ -1,7 +1,7 @@
 /**
  * LES VILLES GOUVERNÉES (MyEdO/game#7769), lues et écrites : quel gouvernement administre un lieu, les héros qui y siègent, sa caisse, et
  * ses délibérations ouvertes, une affaire du catalogue ou l'élection à un siège, avec la position de chaque voix. SEUL écrivain de
- * `EtatDeJeu.villes`. EERC 100 l.63 ; EDO 10 l.27-34 ; EDOC 05 l.238-240
+ * `EtatDeJeu.villes`. EERC 100 l.63 ; EDO 74 l.9-16 ; EDOC 027 l.5-7
  */
 import type { DeliberationEnCours, EtatDeVille, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -64,7 +64,7 @@ export const recettes = (s: VilleEnJeu, g: Gouvernement, impot: NiveauDImpot = '
 export const impotLeve = (s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, impot: NiveauDImpot = 'ordinaire', jours?: number): number =>
   Math.round((recettes(s, g, impot, jours) * paysDuLieu(s, lieu).habitants) / 100);
 
-/** Les ouvriers qu'emploie aux rues la ville de `habitants` âmes : aucun, si elle les a laissées (`rues`). PUR. MCLB 02 l.2303 */
+/** Les ouvriers qu'emploie aux rues la ville de `habitants` âmes : aucun, si elle les a laissées (`rues`). PUR. MCLB 30 l.38 */
 export const ouvriersDe = (s: VilleEnJeu, { habitants }: Pick<Gouvernement, 'habitants'>, rues: SoinDesRues = 'tenues'): number =>
   (rues === 'laissees' ? 0 : ouvriersDesRues(habitants, regle('habitants-par-ouvrier-des-rues', catalogueDu(s))));
 

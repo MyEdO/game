@@ -60,7 +60,7 @@ beforeEach(() => {
 
 describe('#253 — FAIM du bilan : étape de cascade influençable, pas un jet tissé', () => {
   it('affamé sans ration → jet de Faim DIFFÉRÉ (non pré-résolu), Chance proposable, résolu 1×', () => {
-    // A affamé (1 jour sans manger) et sans ration → le Test de Faim tombe cette nuit (l.417 : tous les 2 jours).
+    // A affamé (1 jour sans manger) et sans ration → le Test de Faim tombe cette nuit (LDB 18 l.340 : tous les 2 jours).
     const a = hero({ id: 'A', label: 'Affamée', hunger: { days: 1, tests: 0, failures: 0 }, fortune: 2 });
     const b = hero({ id: 'B', label: 'Repue', items: [ration('r1')] }); // B mange sa ration → aucun jet
     banc.setState({ party: [a, b] });
@@ -89,7 +89,7 @@ describe('#253 — FAIM du bilan : étape de cascade influençable, pas un jet t
     banc.getState().jetValider('cascade');
     const aEnd = banc.getState().party.find((h) => h.id === 'A')!;
     expect(aEnd.hunger!.tests).toBe(1); // exactement UN Test résolu
-    expect(aEnd.hunger!.failures).toBe(1); // 1er échec → −10 F/E (l.422), pas de double-décompte
+    expect(aEnd.hunger!.failures).toBe(1); // 1er échec → −10 F/E (LDB 18 l.340), pas de double-décompte
   });
 });
 
@@ -97,7 +97,7 @@ describe('#253 — CONTAGION de promiscuité : étape de cascade influençable',
   it('un compagnon contagieux → jet de Contraction DIFFÉRÉ pour le sain, Chance proposable, contracté 1×', () => {
     const sick = contractDisease('verole-urticante', { incubation: 'instant', duration: enJours(5) })!;
     const a = hero({ id: 'A', label: 'Malade', diseases: [sick] });
-    expect(contagiousDiseases(a).length).toBe(1); // garde : la maladie est bien active + contagieuse (l.206)
+    expect(contagiousDiseases(a).length).toBe(1); // garde : la maladie est bien active + contagieuse (LDB 20 l.121)
     const b = hero({ id: 'B', label: 'Sain', fortune: 2 });
     banc.setState({ party: [a, b] });
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });
@@ -139,7 +139,7 @@ describe("#253 — AVANCE D'HORLOGE (avancerLeTemps) : bilan en cascade influen�
     expect(faim).toBeTruthy();
     expect(faim!.participants!.map((r) => r.id)).toEqual(['A']);
     const aNow = banc.getState().party.find((h) => h.id === 'A')!;
-    expect(aNow.hunger!.days).toBe(2); // jour ENREGISTRÉ (l.201) mais Test NON roulé (différé)
+    expect(aNow.hunger!.days).toBe(2); // jour ENREGISTRÉ (LDB 18 l.340) mais Test NON roulé (différé)
     expect(aNow.hunger!.tests).toBe(0);
     expect(aNow.hunger!.failures).toBe(0);
 
@@ -176,7 +176,7 @@ describe("#253 — AVANCE D'HORLOGE (avancerLeTemps) : bilan en cascade influen�
     banc.getState().jetRelancer('cascadeEnBande', 'A');
     expect(lu().fortune).toBe((fortuneBefore ?? 0) - 1);
 
-    // LDB 09 l.485 : le 1er Test fixe l'échéance, quelle que soit l'issue du DR.
+    // LDB 09 l.483 : le 1er Test fixe l'échéance, quelle que soit l'issue du DR.
     banc.getState().jetValider('cascade');
     expect([aDessouler(lu()), porteurDIvresse(lu())?.duration.scale]).toEqual([false, 'clock']);
   });

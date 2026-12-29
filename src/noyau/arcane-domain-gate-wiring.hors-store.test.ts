@@ -49,7 +49,7 @@ function sorcierHumain(): Combatant {
 }
 
 
-describe('acheterLeTalent — arcaneDomainGate câblé (VDM 02 l.190-192)', () => {
+describe('acheterLeTalent — arcaneDomainGate câblé (VDM 10 l.190-192)', () => {
   it('REFUSE un 2e Domaine (Cieux) tant que le Domaine précédent (Feu) n\'est pas assez maîtrisé', () => {
     const h = elfProphete();
     banc.setState({ party: [h] });
@@ -73,7 +73,7 @@ describe('acheterLeTalent — arcaneDomainGate câblé (VDM 02 l.190-192)', () =
   });
 });
 
-describe('acheterLeTalent — Maxi de Magie des Arcanes compté par Domaine (LDB 46 l.177)', () => {
+describe('acheterLeTalent — Maxi de Magie des Arcanes compté par Domaine (LDB 46 l.180)', () => {
   it('ACCEPTE un Domaine sombre (Nécromancie) en plus de Feu', () => {
     const h = sorcierHumain();
     banc.setState({ party: [h] });

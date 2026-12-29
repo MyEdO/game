@@ -123,7 +123,7 @@ describe('Utiliser un consommable en combat (store) — Action gratuite, LDB 13 
 });
 
 describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
-  /** Ouvre la recharge du Tour, la jette au d100 `de` (dés fixés) et la valide. LDB 62 l.335 */
+  /** Ouvre la recharge du Tour, la jette au d100 `de` (dés fixés) et la valide. LDB 62 l.333 */
   function rechargerAuDe(de: number): void {
     banc.getState().rechargerLArme();
     avanceEtapeCascade(banc.getState, () => de);
@@ -264,7 +264,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
 
   // La munition se fixe au CHARGEMENT et l'état de charge vit sur CHAQUE ARME : charger sélectionne une
   // munition, et deux armes à distance gèrent chacune leur rechargement et leur munition. Test étendu de
-  // rechargement : LDB 62 l.335.
+  // rechargement : LDB 62 l.333.
   const am2 = () => ({ uid: 'am2', label: 'Carreau perçant', kind: 'ammo', qualities: [{ id: 'perforante' }], enc: 0, equipped: false, subType: 'arbalete', qty: 3 } as ItemInstance);
 
   // CONTRAT CENTRAL du modèle par-arme : deux armes à distance dans deux SETS, chacune son cycle. Changer
@@ -531,7 +531,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
   // L'arme DÉRIVE d'un objet possédé : son registre de charge est l'ITEM, pas l'instance re-fabriquée à
   // chaque re-dérivage du set. Le contrat se mesure donc par `reloadProgressOf` — une remise à zéro écrite
   // sur la copie laisserait ce test rouge.
-  it('interruption : un héros touché en plein rechargement repart de zéro, DANS le registre de son arme (LDB 62 l.335)', () => {
+  it('interruption : un héros touché en plein rechargement repart de zéro, DANS le registre de son arme (LDB 62 l.333)', () => {
     const { H, E } = archer();
     H.items = [
       { uid: 'w-arb', label: 'Arbalète', kind: 'distance', subType: 'arbalete', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [{ id: 'recharge', value: 1 }], enc: 1, equipped: true },

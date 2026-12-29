@@ -1,7 +1,7 @@
 /**
  * LE VÉHICULE POSSÉDÉ SUR LA ROUTE : les gestes qui attellent et dételent, ce qui l'empêche de rouler, ses allures, sa
  * charge, ses bêtes sous les Tests de la route, et le même attelage au passage payé, à la poursuite, à la sauvegarde.
- * Joué sur un véhicule attelé, un véhicule à moteur et deux bêtes de fixture. EDOC 07 l.140-146, l.229-253 ; SWC 05 l.11-13, l.63-65, l.161 ; #6875 ; #7491
+ * Joué sur un véhicule attelé, un véhicule à moteur et deux bêtes de fixture. EDOC 043 l.5-11, EDOC 044 l.48-72 ; SWC 05 l.11-13, l.63-65, l.161 ; #6875 ; #7491
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { idDeFixture } from '../data/idDeFixture.testkit';

@@ -1,5 +1,5 @@
 /**
- * POSTES d'Activité d'une Étape de voyage (EDOC 8) — module FEUILLE (convention « baril ») :
+ * POSTES d'Activité d'une Étape de voyage (EDOC 053) — module FEUILLE (convention « baril ») :
  * n'importe RIEN de `travelFlow` (ré-exporté par lui). Chaque héros tient ≤1 Activité ; depuis la
  * Phase B (voyage terrestre), TOUS les jets de l'Étape (Activités + Exposition de fin d'Étape) passent
  * par la CASCADE influençable du JOUR (`purpose:'travelDay'`) au lieu d'être auto-résolus inline —
@@ -13,7 +13,7 @@
  *    l'agrégation (fourrage cumulé, camp, cartes, Rencontre), puis la fin d'Étape (`travelFlow`) qui INSÈRE les jets
  *    d'Exposition sur TOUS les postes tenus, ceux de l'Activité supplémentaire compris (op du groupe
  *    `activiteDeVoyageSupplementaire` : un choix par héros, puis sa bande et son bilan).
- *    EDOC 08 l.90, l.131, l.133, l.195
+ *    EDOC 052 l.43, EDOC 053 l.5, l.7, EDOC 054 l.16
  */
 import {
   abriTrouve,
@@ -155,7 +155,7 @@ export interface StageContext {
   livingIds: string[];
   /** Résultats des postes déjà validés cette Étape — l'agrégation les relit (fourrage/camp/carte/Rencontre). */
   results: TravelActivityResult[];
-  /** Héros dont le camp a retiré un Exténué pendant l'Étape (`etapePosteCamp`). EDOC 08 l.176 */
+  /** Héros dont le camp a retiré un Exténué pendant l'Étape (`etapePosteCamp`). EDOC 053 l.50 */
   relevesDuCamp: string[];
   /** Les héros que le fourrage de l'Étape ravitaille, chacun avec les rations (`uid`) qu'il en a reçues. Lustria 83 l.119 */
   ravitailles: Record<string, string[]>;
@@ -165,16 +165,16 @@ export interface StageContext {
   integrite?: IntegriteDuLieu;
 }
 
-/** EDOC 08 l.176 */
+/** EDOC 053 l.50 */
 function etatQuiFerme(hero: Combatant, def: ActivityDef, stage: StageContext): ActivityDef['fermeeParLEtat'] {
   const etat = def.fermeeParLEtat;
   return etat && (stacks(hero, etat.id) > 0 || stage.relevesDuCamp.includes(hero.id)) ? { id: etat.id } : undefined;
 }
 
-/** Un Plein air réussi à l'Étape `stage` dispense le groupe de tout Test d'Exposition dû au mauvais temps. EDOC 08 l.141 */
+/** Un Plein air réussi à l'Étape `stage` dispense le groupe de tout Test d'Exposition dû au mauvais temps. EDOC 053 l.15 */
 export const dispenseParLePleinAir = (stage: StageContext): boolean => aggregateActivityOutcomes(stage.results).gates.includes('suppressExposure');
 
-/** EDOC 08 l.157. */
+/** EDOC 053 l.31. */
 export const groupeAuxAguets = (stage: StageContext | undefined): boolean => !!stage && guetVeille(stage.results);
 
 /** Reconstruit une réf de compétence libre depuis le meta sérialisé d'une étape. */
@@ -198,13 +198,13 @@ function posteDuMeta(meta?: CascadeStepMeta): StagePosting | undefined {
 }
 
 /** Modificateur météo au Test d'une Activité — DONNÉE (`ActivityDef.weatherMod`, plus d'`id` en dur) :
- *  Plein air (l.106) / Approvisionnement (l.56) portent leur table météo ; les autres n'en ont pas. */
+ *  Plein air (EDOC 053 l.15) / Approvisionnement (EDOC 053 l.19) portent leur table météo ; les autres n'en ont pas. */
 function weatherModOf(def: ActivityDef, weather: Weather): number {
   return def.weatherMod?.[weather] ?? 0;
 }
 
 /** Mods CIRCONSTANCIELS d'une rangée BATCH d'Activité (SOURCE UNIQUE avec le mono) : Météo
- *  (`weatherMod`, l.106/56) + « Tests physiques » de la pluie diluvienne (l.82). La DIFFICULTÉ n'y est
+ *  (`weatherMod`, EDOC 053 l.15/19) + « Tests physiques » de la pluie diluvienne (EDOC 052 l.35). La DIFFICULTÉ n'y est
  *  PAS (#1072) : elle voyage en donnée de LIGNE (`RollParticipant.difficulty`), rendue en texte + valeur
  *  par `RollLine`. `undefined` si aucun mod (rien à détailler). */
 function stageActivityMods(weather: Weather, wMod: number, pMod: number, cat: Catalogue): ModLine[] | undefined {
@@ -217,7 +217,7 @@ function stageActivityMods(weather: Weather, wMod: number, pMod: number, cat: Ca
 
 /** Le groupe en route pour le mode de voyage courant (`GroupeEnRoute`) : à pied, le Mouvement effectif le plus lent
  *  (`partyWalkSpeed`, ou `aPied` que l'appelant tient déjà) ; en selle, le M le plus faible des montures possédées ; en véhicule, le Déplacement du véhicule, la `marche` d'un véhicule possédé.
- *  `undefined` si non déterminable (mode `monture` sans aucune bête). EDOC 8 l.25 */
+ *  `undefined` si non déterminable (mode `monture` sans aucune bête). EDOC 050 l.7 */
 function groupeEnRoute(party: Combatant[], possessions: Possession[], mode: TravelMode, cat: Catalogue, aPied?: number, marche?: number): GroupeEnRoute | undefined {
   if (mode === 'monture') {
     const mounts = partyMounts(party, possessions, cat);
@@ -229,8 +229,8 @@ function groupeEnRoute(party: Combatant[], possessions: Possession[], mode: Trav
 
 /** Le nombre d'Étapes du `trajet` (`stageCount`) pour les `marcheurs` que l'appelant résout (le groupe, ou les membres
  *  debout d'une compagnie), sur la base de sa route (`MapRoute.etapes`) et le profil de voyage de sa région
- *  (`profilDeVoyageDeLaRoute`), lu au départ ; `undefined` sur une route sans Étape (`routeSansEtape`). EDOC 8 l.23,
- *  l.25 ; MyEdO/game#7014 ; MyEdO/game#7525. `aPied` : la vitesse à pied de ces marcheurs, que l'appelant tient déjà ;
+ *  (`profilDeVoyageDeLaRoute`), lu au départ ; `undefined` sur une route sans Étape (`routeSansEtape`). EDOC 050 l.5,
+ *  EDOC 050 l.7 ; MyEdO/game#7014 ; MyEdO/game#7525. `aPied` : la vitesse à pied de ces marcheurs, que l'appelant tient déjà ;
  *  `marche` : celle du véhicule possédé qu'ils mènent (`tractionDe`). */
 export function etapesDuTrajet(s: Pick<Jeu, 'worldMap' | 'possessions'> & { catalogue: Catalogue }, trajet: Pick<NonNullable<Jeu['travelPlan']>, 'routeId' | 'km' | 'mode'>, marcheurs: Combatant[], aPied?: number, marche?: number): number | undefined {
   if (routeSansEtape(s.worldMap, trajet.routeId)) return undefined;
@@ -243,7 +243,7 @@ export function etapesDuTrajet(s: Pick<Jeu, 'worldMap' | 'possessions'> & { cata
  *  (`assertIdsUniques`), la première du trajet garde les ids nus. */
 export const suffixeDEtape = (index: number | undefined): string => (index ? `-etape-${index + 1}` : '');
 
-/** Les Étapes du trajet `plan`, fixées à son départ. EDOC 8 l.9 */
+/** Les Étapes du trajet `plan`, fixées à son départ. EDOC 048 l.9 */
 const etapesDuPlan = (plan: TrajetDEtape): number => garanti(plan.etapes, plan.routeId, 'Étapes du trajet');
 
 /** Les vivants de l'effectif des `voyageurs` (`effectifDesVoyageurs`) qui ne sont pas hors de la rencontre. */
@@ -278,8 +278,8 @@ function posteDuMoment(hero: Combatant, poste: StagePosting | undefined, temps: 
 }
 
 /**
- * Ouvre l'Étape de rang `index` (EDOC 8) du trajet des `voyageurs` : pose l'Étape en cours (`StageContext`), que sa fin
- * lit avec ou sans poste (EDOC 08 l.90 ; LSS 37 l.5), clôt l'Étape de repos de la précédente (`etapeDeRepos`) et son abri
+ * Ouvre l'Étape de rang `index` (EDOC 048-054) du trajet des `voyageurs` : pose l'Étape en cours (`StageContext`), que sa fin
+ * lit avec ou sans poste (EDOC 052 l.43 ; LSS 37 l.5), clôt l'Étape de repos de la précédente (`etapeDeRepos`) et son abri
  * (`quitterLAbriDeLEtape`), puis construit la bande des postes (`bandeDePostes`), chaque
  * héros à son `posteDuMoment`, et le pas d'agrégation
  * `etapeBilan` (fourrage cumulé, camp, cartes, Rencontre, suite du temps), avec ou sans poste tenu. Sa fin vient à l'ouverture de la
@@ -290,7 +290,7 @@ export function buildStageSteps(get: Get, set: Set, voyageurs: VoyageursDuTrajet
   const plan = trajetDEtape(get(), voyageurs);
   if (!plan) return [];
   const enRoute = voyageursEnRoute(get(), voyageurs);
-  // EDOC 08 l.176
+  // EDOC 053 l.50
   for (const h of enRoute) {
     cloreLEtapeDeRepos(h, dayIndex(get().gameTime) - 1);
     quitterLAbriDeLEtape(h);
@@ -353,13 +353,13 @@ function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: readonly 
     const def = activityById(posting.activityId, cat);
     if (!def) return [];
     const wMod = weatherModOf(def, weather);
-    // EDOC 08 l.82
+    // EDOC 052 l.35
     const duTemps = (test: TestDesigne): ModLine[] => {
       const pMod = weatherTestMods(subi, effectiveSkillCharKey(hero, test, undefined, cat), cat).reduce((n, l) => n + l.value, 0);
       return stageActivityMods(weather, wMod, pMod, cat) ?? [];
     };
     const specs = travelActivitySpecs(hero, def, { mods: duTemps, stages, freeSkill: posting.freeSkill, voies: voiesDuGibier(def, posting.gibier, cat) }, cat);
-    return specs.length ? [{ hero, posting, def, spec: specs[0], specs }] : []; // poste non tenu (`postingTenu`, EDOC 8 l.172)
+    return specs.length ? [{ hero, posting, def, spec: specs[0], specs }] : []; // poste non tenu (`postingTenu`, EDOC 053 l.46)
   });
   const soutiens = soutienDesBetes(get(), voyageurs, tenus.flatMap(({ hero, posting, def, spec }) =>
     (spec.test && !spec.refus && chasseAvecDesBetes(def, posting.gibier, cat) ? [{ hero, test: spec.test }] : [])));
@@ -375,7 +375,7 @@ function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: readonly 
       // Activité SANS Test (Récupérer) : pas de rangée de jet — un pas d'affichage dont l'applier applique l'issue.
       steps.push(displayStep({ id: `poste-${hero.id}${suffixe}`, kind: 'etapePoste', actorId: hero.id, icon: def.icon, label: dataLabel(def.label), meta: { ...metaDuPoste(posting), ...metaDesVoyageurs(voyageurs) } }));
     } else {
-      // Test ÉTENDU (Établir des cartes, EDOC 8 l.161) : la rangée porte sa progression cumulée (drDone AVANT ce jet,
+      // Test ÉTENDU (Établir des cartes, EDOC 053 l.35) : la rangée porte sa progression cumulée (drDone AVANT ce jet,
       // `spec.drTarget`), que `etapeBilan` accumule.
       const betes = soutiens.get(hero.id);
       batchParts.push({
@@ -405,7 +405,7 @@ function cleDuPoste(p: StagePosting): string {
 
 /** Chaque poste d'Activité de voyage offert au héros `hero` là où vit le `gibier` : les `activites` de l'Étape, une fois par
  *  Compétence offerte à Pratiquer une Compétence, la chasse au petit gibier puis à chaque gibier, chacun fermé par
- *  son accès réservé ou par la raison qui empêche `hero` de le tenter (`refusCandidatActivite`, `competencesAPratiquer`). PUR. EDOC 08 l.131, l.172, l.176 ; DSLF 121 l.13-15 */
+ *  son accès réservé ou par la raison qui empêche `hero` de le tenter (`refusCandidatActivite`, `competencesAPratiquer`). PUR. EDOC 053 l.5, l.46, l.50 ; DSLF 121 l.13-15 */
 function postesOfferts(hero: Combatant, gibier: readonly string[], activites: readonly ActivityDef[], cat: Catalogue): { poste: StagePosting; label: PlayerText; refus: RaisonDuRefus | null }[] {
   return activites.flatMap((def): ReturnType<typeof postesOfferts> => {
     if (!def.freeSkill) {
@@ -453,7 +453,7 @@ function activitesEnVue(s: Jeu, ou: readonly OuSurLaCarte[], cat: Catalogue): Ac
 }
 
 /** Le rôle de marche de chaque membre vivant du groupe (`MarcheurEnVue`), sous la règle des Étapes de voyage ; aucun sans
- *  elle. PUR. EDOC 08 l.131 ; MyEdO/game#7024 */
+ *  elle. PUR. EDOC 053 l.5 ; MyEdO/game#7024 */
 export function marcheursEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): MarcheurEnVue[] {
   const cat = catalogueDu(s);
   if (!regle('voyage-etapes', cat)) return [];
@@ -486,7 +486,7 @@ export function marcheursEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): MarcheurE
 
 /** Le choix de l'Activité supplémentaire du héros `heros[index]` des `voyageurs` (`choix` : les clés déjà choisies par ceux
  *  d'avant) : chaque Activité de voyage qu'il peut tenir, une option par Compétence offerte à Pratiquer une Compétence et par
- *  gibier de la route, ou renoncer. EDOC 08 l.172, l.176, l.195 */
+ *  gibier de la route, ou renoncer. EDOC 053 l.46, l.50, EDOC 054 l.16 */
 function choixDActiviteSupplementaire(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDuTrajet, heros: readonly string[], index: number, choix: readonly string[]): BuiltCascadeStep | undefined {
   const plan = trajetDEtape(s, voyageurs);
   const stage = plan?.stage;
@@ -504,7 +504,7 @@ function choixDActiviteSupplementaire(s: Jeu & { catalogue: Catalogue }, voyageu
   });
 }
 
-/** Ouvre le choix de l'Activité supplémentaire de chaque héros vivant, dans la séquence en cours. EDOC 08 l.195 */
+/** Ouvre le choix de l'Activité supplémentaire de chaque héros vivant, dans la séquence en cours. EDOC 054 l.16 */
 export function ouvrirLActiviteSupplementaire(get: Get, set: Set): [] {
   const heros = voyageursEnRoute(get(), 'groupe').map((h) => h.id);
   const choix = choixDActiviteSupplementaire(get(), 'groupe', heros, 0, []);
@@ -513,7 +513,7 @@ export function ouvrirLActiviteSupplementaire(get: Get, set: Set): [] {
 }
 
 /** La bande de l'Activité supplémentaire que tiennent les `heros` des `voyageurs` à leurs `choix`, chacun
- *  à son `posteDuMoment`, et son bilan (`etapeBilanSupplementaire`), qui ne solde que les résultats neufs. EDOC 08 l.195 */
+ *  à son `posteDuMoment`, et son bilan (`etapeBilanSupplementaire`), qui ne solde que les résultats neufs. EDOC 054 l.16 */
 function bandeSupplementaire(get: Get, voyageurs: VoyageursDuTrajet, heros: readonly string[], choix: readonly string[]): BuiltCascadeStep[] {
   const s = get();
   const plan = trajetDEtape(s, voyageurs);
@@ -538,7 +538,7 @@ function bandeSupplementaire(get: Get, voyageurs: VoyageursDuTrajet, heros: read
 // ── APPLIERS des étapes de l'Étape (purpose `travelDay`) : conséquence RAW par `kind`, moteur PUR ──
 
 /** Ce qu'une issue d'Étape individuelle donne à son titulaire `hero`, des `voyageurs` : son Étape de repos
- *  (`etapeDeRepos`), ou la rumeur qui circule, gardée par sa compagnie (`entendreUneRumeur`). EDOC 08 l.153, l.176 */
+ *  (`etapeDeRepos`), ou la rumeur qui circule, gardée par sa compagnie (`entendreUneRumeur`). EDOC 053 l.27, l.50 */
 function donnerLIssueIndividuelle(get: Get, set: Set, voyageurs: VoyageursDuTrajet, hero: Combatant, issue: StageOutcome | undefined): Applique {
   if (issue === 'countsAsRest') {
     hero.etapeDeRepos = { du: dayIndex(get().gameTime) };
@@ -552,7 +552,7 @@ function donnerLIssueIndividuelle(get: Get, set: Set, voyageurs: VoyageursDuTraj
  *  contexte d'Étape (l'agrégation `etapeBilan` la relira) avec les `betes` qui l'ont aidé, puis ce qu'elle donne à son titulaire
  *  (`donnerLIssueIndividuelle`) ; sans effet pour qui a souffert pendant l'Étape de l'État qui ferme l'Activité
  *  (`fermeeParLEtat`). Partagé par le pas d'affichage (`etapePoste`, sans Test) et le pas BATCH
- *  (`etapePosteEnBande`, avec Test). EDOC 08 l.176 */
+ *  (`etapePosteEnBande`, avec Test). EDOC 053 l.50 */
 function applyPoste(
   get: Get, set: Set, voyageurs: VoyageursDuTrajet, hero: Combatant, def: ActivityDef, posting: StagePosting,
   { result: roll = null, teste, support }: Partial<Pick<BatchParticipant, 'result' | 'teste' | 'support'>> = {},
@@ -574,7 +574,7 @@ function applyPoste(
 }
 
 /** L'épreuve de traversée du temps `weather` (`WeatherCondition.epreuve`) à l'ouverture de l'Étape de rang `index`,
- *  distincte de l'Exposition de fin d'Étape ; aucune sans. EDOC 08 l.86, l.127 ; LSS 35 l.65, l.75-77 */
+ *  distincte de l'Exposition de fin d'Étape ; aucune sans. EDOC 052 l.39, l.80 ; LSS 35 l.65, l.75-77 */
 export function etapeDeLEpreuve({ catalogue: cat }: { catalogue: Catalogue }, voyageurs: VoyageursDuTrajet, weather: Weather, index: number): BuiltCascadeStep[] {
   const { epreuve, label } = weatherCondition(weather, cat);
   return epreuve
@@ -584,7 +584,7 @@ export function etapeDeLEpreuve({ catalogue: cat }: { catalogue: Catalogue }, vo
 
 /** Le Test d'EXPOSITION des `heros` sous la température de la Météo de l'Étape `stage`, à l'adresse `id`, l'abri du
  *  groupe fourni ou non (`abri`) : la fabrique commune, sur la route d'Étape ; rien sans température qui expose.
- *  EDOC 08 l.90 ; LDB 18 l.326-334 */
+ *  EDOC 052 l.43 ; LDB 18 l.324-332 */
 function expositionDeLEtape(
   heros: readonly Combatant[], stage: StageContext, abri: boolean, id: string, cat: Catalogue,
 ): ReturnType<typeof exposureWaveBand> {
@@ -598,7 +598,7 @@ function expositionDeLEtape(
 }
 
 /** Le Test d'EXPOSITION de l'Étape des `voyageurs` au `moment` où sa température le place (`aLOuverture`), pour leurs héros
- *  vivants, sous leur Tente s'ils en ont une, sous la règle optionnelle de la température. EDOC 08 l.90 ; Lustria 83 l.40 */
+ *  vivants, sous leur Tente s'ils en ont une, sous la règle optionnelle de la température. EDOC 052 l.43 ; Lustria 83 l.40 */
 export function buildExposureSteps(
   state: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDuTrajet, stage: StageContext, moment: 'ouverture' | 'fin',
 ): ReturnType<typeof exposureWaveBand> {
@@ -612,7 +612,7 @@ export function buildExposureSteps(
 }
 
 /** Ouvre, dans la séquence en cours, le Test d'EXPOSITION des héros vivants des `heros` qui cherchent hors du camp, sans
- *  abri : aucun sous une Météo clémente ni après un Plein air réussi à l'Étape. EDOC 08 l.90, l.141, l.233 */
+ *  abri : aucun sous une Météo clémente ni après un Plein air réussi à l'Étape. EDOC 052 l.43, EDOC 053 l.15, EDOC 054 l.54 */
 export function ouvrirLeTestDExposition(get: Get, set: Set, heros: readonly string[]): [] {
   const { catalogue: cat } = get();
   const stage = garanti(trajetDEtape(get(), 'groupe')?.stage, 'testDExposition', 'Étape terrestre en cours');
@@ -650,7 +650,7 @@ export const GENRES_HOTES = ['etapePosteFini'] as const;
  *  cumulé et les Activités qui les donnent, les `prises` de chaque chasseur de gibier, la progression des cartes (Test
  *  ÉTENDU inter-Étapes, jets cumulés dans l'ordre des rangées comme leurs barres), et les camps de TOUTE l'Étape avec l'indice du premier camp neuf, celui que la chaîne
  *  de camp ouvre (`etapePosteCamp` relit la liste entière). Lu par son application.
- *  EDOC 8 l.161, l.180 ; LDB 12 l.170-185 ; DSLF 121 l.15 ; MyEdO/game#7466 */
+ *  EDOC 053 l.35, l.54 ; LDB 12 l.170-185 ; DSLF 121 l.15 ; MyEdO/game#7466 */
 function bilanDeLEtape(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDuTrajet, depuis: number) {
   const plan = trajetDEtape(s, voyageurs);
   const tous = plan?.stage?.results;
@@ -676,7 +676,7 @@ function bilanDeLEtape(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDu
 
 /** La progression des `jets` de carte depuis `prev` vers `cible`, le jet qui l'achève (`acheveur`), et `objet`, l'Activité
  *  du premier jet telle que le groupe la connaît ; à une réussite par Étape (`reussiteParEtape`), une seule compte.
- *  EDOC 8 l.161 ; LDB 12 l.170-185 ; LSS 36 l.31 */
+ *  EDOC 053 l.35 ; LDB 12 l.170-185 ; LSS 36 l.31 */
 function carteDeLEtape(jets: readonly JetDEtendu[], prev: number, cible: number, cat: Catalogue) {
   const def = garanti(activityById(jets[0].activityId, cat), jets[0].activityId, 'Activité du Test étendu');
   const reussi = jets.findIndex((j) => j.success);
@@ -688,7 +688,7 @@ function carteDeLEtape(jets: readonly JetDEtendu[], prev: number, cible: number,
 }
 
 /** Applique à l'auteur du jet `acheveur`, qui achève un Test étendu, ce que son Activité déclare à l'achèvement
- *  (`extended.acheve`). EDOC 8 l.161 */
+ *  (`extended.acheve`). EDOC 053 l.35 */
 function appliquerLAchevement(get: Get, set: Set, acheveur: JetDEtendu): Applique {
   const def = garanti(activityById(acheveur.activityId, get().catalogue), acheveur.activityId, 'Activité du Test étendu');
   const ops = def.extended && 'acheve' in def.extended ? def.extended.acheve : undefined;
@@ -750,7 +750,7 @@ export function epreuvesDeFaimDeLEtape(get: Get, voyageurs: VoyageursDuTrajet): 
 }
 
 /** Solde le bilan `bilanDeLEtape(depuis)` des `voyageurs` : les rations, les prises, la progression des cartes, et la chaîne
- *  de camp insérée. EDOC 8 l.145, l.161, l.180 ; LDB 09 l.558-560 */
+ *  de camp insérée. EDOC 053 l.19, l.35, l.54 ; LDB 09 l.556-558 */
 function solderLeBilan(get: Get, set: Set, voyageurs: VoyageursDuTrajet, depuis: number): { applique: Applique; insert: BuiltCascadeStep[] } | undefined {
   const bilan = bilanDeLEtape(get(), voyageurs, depuis);
   if (!bilan) return undefined;
@@ -787,7 +787,7 @@ function solderLeBilan(get: Get, set: Set, voyageurs: VoyageursDuTrajet, depuis:
 
 /** Les PB que rend au `patient` le camp `camp` de `campeur` : tout le jet de Guérison (`healWoundsDelta`) d'un camp qui
  *  offre ses DR et soigne, aucun de celui dont le Test ne soigne pas ; de tout autre, du premier DR sa Guérison et 1, d'un DR
- *  de plus 1. EDOC 08 l.180 ; LDB 09 l.260 ; Lustria 83 l.88 ; LSS 36 l.27 */
+ *  de plus 1. EDOC 053 l.54 ; LDB 09 l.260 ; Lustria 83 l.88 ; LSS 36 l.27 */
 function soinDuCamp({ camp, sl }: DrARepartir, campeur: Combatant, patient: Combatant, soignes: readonly string[], cat: Catalogue): number {
   const bi = bonusDe(campeur, 'intelligence', undefined, cat);
   if (camp) return camp.soigne ? cappedHealAmount(patient, healWoundsDelta(bi, sl, true, HEAL_SKILL), cat) : 0;
@@ -801,8 +801,8 @@ const etatsSoignesAuCamp = ({ camp }: DrARepartir, patient: Combatant, cat: Cata
 
 /** La dépense du `index`-ième camp de `camps`, `restant` retraits ou DR encore à dépenser ; un camp qui offre ses DR et a
  *  retiré un Exténué ne fait qu'en retirer. Les patients sont les voyageurs, les bêtes et les serviteurs qui les suivent
- *  (`betesHorsRencontre`) ; un blessé que le camp ne soigne pas porte sa raison (`raisonDeModeDeSoin`). EDOC 08 l.180 ;
- *  LDB 09 l.260, l.521 ; VDM 13 l.548 ; Lustria 83 l.88 ; LSS 36 l.27 ; #4158 ; #7465 */
+ *  (`betesHorsRencontre`) ; un blessé que le camp ne soigne pas porte sa raison (`raisonDeModeDeSoin`). EDOC 053 l.54 ;
+ *  LDB 09 l.260, l.519 ; VDM 83 l.189 ; Lustria 83 l.88 ; LSS 36 l.27 ; #4158 ; #7465 */
 function choixDuCamp(
   s: Jeu & { catalogue: Catalogue },
   voyageurs: VoyageursDuTrajet,
@@ -878,13 +878,13 @@ export const TABLES = {
       set(touchActors(get()));
       return {};
     },
-    /** EDOC 08 l.86, l.127 ; LSS 35 l.65, l.75-77 */
+    /** EDOC 052 l.39, l.80 ; LSS 35 l.65, l.75-77 */
     etapeEpreuve: (get, set, step) => {
       const temps = garanti(step.meta?.temps, step.id, 'temps de l’Étape') as Weather;
       const { epreuve, label } = weatherCondition(temps, get().catalogue);
       return jouerLeFlowDeLaCompagnie(get, set, referentDesVoyageurs(get(), voyageursDuMeta(step.meta)), garanti(epreuve, temps, 'épreuve de traversée'), label);
     },
-    /** EDOC 08 l.161, l.182-233 ; EDOC 09 l.5 ; Lustria 83 l.56, l.60, l.80, l.108 ; LSS 37 l.5 */
+    /** EDOC 053 l.35, EDOC 054 l.3-54 ; EDOC 054 l.58 ; Lustria 83 l.56, l.60, l.80, l.108 ; LSS 37 l.5 */
     etapeBilan: (get, set, step) => {
       const voyageurs = voyageursDuMeta(step.meta);
       const solde = solderLeBilan(get, set, voyageurs, 0);
@@ -905,9 +905,9 @@ export const TABLES = {
       pousseSi(solde.insert, profil.cadence ? deDeRencontreDeLEtape(profil, voyageurs, tables, id, catalogue, inverse) : etapeDeRencontre(get, voyageurs, tables, id, inverse));
       return solde;
     },
-    /** EDOC 08 l.195 ; EDOC 09 l.5 */
+    /** EDOC 054 l.16 ; EDOC 054 l.58 */
     etapeBilanSupplementaire: (get, set, step) => solderLeBilan(get, set, voyageursDuMeta(step.meta), Number(step.meta?.depuis ?? 0)),
-    /** EDOC 08 l.172, l.195 */
+    /** EDOC 053 l.46, EDOC 054 l.16 */
     choixDActiviteSupplementaire: (get, _set, step) => {
       if (!step.chosen) return;
       const meta = garanti(step.meta, step.id, 'meta du choix d’Activité supplémentaire');
@@ -938,7 +938,7 @@ export const TABLES = {
       if (usage === 'extenue') {
         lignes.push(...retirerLEtat(patient, 'extenue', 1, get().catalogue, { libelle: t('step.campement') }));
         const stage = trajetDEtape(get(), voyageurs)?.stage;
-        // EDOC 08 l.176
+        // EDOC 053 l.50
         if (stage && !stage.relevesDuCamp.includes(patientId)) ecrireLEtatDEtape(set, voyageurs, (e) => ({ ...e, stage: { ...stage, relevesDuCamp: [...stage.relevesDuCamp, patientId] } }));
       } else if (camp.camp) {
         // Lustria 83 l.88 ; LSS 36 l.27
@@ -948,7 +948,7 @@ export const TABLES = {
           ? reussirLeSoin(patient, bi, camp.sl, soin, catalogue).log
           : avecLesDus(get, set, (ouvrir) => resolveSoinDEtat(patient, garanti(actesDeSoin(catalogue).find((acte) => acte === usage), usage, 'soin du camp'), camp.sl, true, soin, catalogue, bi, ouvrir, dayIndex(gameTime)))));
       } else {
-        // EDOC 08 l.180, CRB 038 l.31. Seuls les PB effectivement rendus soignent la plaie du jour.
+        // EDOC 053 l.54, CRB 038 l.31. Seuls les PB effectivement rendus soignent la plaie du jour.
         const { catalogue } = get();
         const gain = applyHealWounds(patient, soinDuCamp(camp, campeur, patient, soignes, catalogue), lignes, {}, catalogue);
         if (gain > 0 && plaiesOuvertesActives(catalogue)) lignes.push(...panserLaPlaie(patient));
@@ -961,7 +961,7 @@ export const TABLES = {
       pousseSi(insert, prochainChoix);
       return { applique: lignes, insert };
     },
-    /** EDOC 08 l.27 ; Lustria 83 l.17 */
+    /** EDOC 050 l.9 ; Lustria 83 l.17 */
     etapeOrientation: (get, set, step) => {
       const voyageurs = voyageursDuMeta(step.meta);
       const plan = garanti(trajetDEtape(get(), voyageurs), 'etapeOrientation', 'trajet en cours');

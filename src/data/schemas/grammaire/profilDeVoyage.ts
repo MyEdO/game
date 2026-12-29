@@ -1,7 +1,7 @@
 /**
  * Le MODIFICATEUR D'ÉTAPES d'un profil de voyage (`profils-de-voyage.json`) : `quand` sur le groupe en route, il
  * `ajoute` une quantité au nombre d'Étapes ou `divise` le total (arrondi inférieur, maison), dans l'ordre du profil
- * (`stageCount`). EDOC 08 l.25 ; Lustria 83 l.15
+ * (`stageCount`). EDOC 050 l.7 ; Lustria 83 l.15
  *
  * Les TABLES DU JOUR d'un profil : la table que chaque jour de trajet tire, sans dé de péril, et combien de fois.
  * SYL 09 l.51-55, l.130 ; SYL 10 l.25 ; SYL 11 l.29

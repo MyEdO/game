@@ -1,5 +1,5 @@
 /**
- * Entraînement (LDB 23 l.130-136) : Compétence de Base/Caractéristique hors carrière, Compétence Avancée ; aucun Test
+ * Entraînement (LDB 23 l.128-134) : Compétence de Base/Caractéristique hors carrière, Compétence Avancée ; aucun Test
  * (achat direct, comme Passer commande/Banque), le dé du tuteur posé à la porte (`prixDuTuteur`).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -47,7 +47,7 @@ function pickChar(): EntrainementOption {
   return o;
 }
 
-describe('Entraînement (LDB 23 l.130-136)', () => {
+describe('Entraînement (LDB 23 l.128-134)', () => {
   it('Compétence de Base hors carrière : coût EXACT = PX doublé hors carrière (LDB 07 l.91) + (PX + 1d10) sc de tuteur', () => {
     const heroId = setup();
     hero().xp = 2000;

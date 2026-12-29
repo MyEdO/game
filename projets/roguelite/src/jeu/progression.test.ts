@@ -122,7 +122,7 @@ describe('progression : plan conseillé', () => {
     expect(coutDuPremierNiveau(r.achats)).toBe(totalDe(plan));
   });
 
-  it('en 4e le plan achète une seule des deux options d’un emplacement ouvert. VDM 05 l.84', () => {
+  it('en 4e le plan achète une seule des deux options d’un emplacement ouvert. VDM 30 l.36', () => {
     const { c } = alchimiste4eAvecMetiers(9, createHero);
     const optionDuMetier = (r: { id: string; spec?: string }) => r.id === 'metier' && (r.spec === 'forgeron' || r.spec === 'orfevre');
     const metiers = (hero: Combatant) => progression(hero, JEU_4E).competences
@@ -147,7 +147,7 @@ describe('progression : plan conseillé', () => {
     expect(competencesTenues({ ...joue, careerLevel: 2 })).toBe(8);
   });
 
-  it.each([5, 4])('signale le refus de passage quand Musicien est au seuil sans désignation (CC +%i). LDB 08 l.1354', (cc) => {
+  it.each([5, 4])('signale le refus de passage quand Musicien est au seuil sans désignation (CC +%i). LDB 08 l.1350', (cc) => {
     const { e, h } = soldat4e(20_000);
     const c = h.c;
     c.careerSlotChoices = {};

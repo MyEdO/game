@@ -124,7 +124,7 @@ const psychBands = (get: Get, cat: Catalogue) => makeBandFactory<PsychDue>({
   situation: ({ decl: d, icon, label }, { index }) => ({
     id: `psych-${d.kind}-${index}`, kind: 'psychologieDeRencontre', icon, label,
     psychologieDeRencontre: d,
-    contexte: 'psych', // ADE II 09 l.33 ; LDB 21 l.9
+    contexte: 'psych', // ADE II 34 l.11 ; LDB 21 l.9
     stake: combatStakeRef('rencontre-psychologie', { entryId: d.kind, values: { indice: d.indice } }, cat),
     // Les deux issues annoncent les ops du catalogue d’ouverture. La validation dérive la
     // branche réalisée avec le catalogue alors courant de la partie (#1117).

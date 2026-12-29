@@ -24,9 +24,9 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * DUEL JUDICIAIRE (#471, NADJ 06 l.175-192) — deux mécaniques indépendantes de `EncounterDef` :
- * `victoryCondition: { type: 'firstBlood' }` (premier sang, PAR-COUP, l.175-177) et `banRanged`
- * (restriction d'armes à distance, dérogeable, l.181). Patron calqué sur `woundsThreshold` (#215,
+ * DUEL JUDICIAIRE (#471, NADJ 21 l.125-142) — deux mécaniques indépendantes de `EncounterDef` :
+ * `victoryCondition: { type: 'firstBlood' }` (premier sang, PAR-COUP, NADJ 21 l.125-127) et `banRanged`
+ * (restriction d'armes à distance, dérogeable, NADJ 21 l.131). Patron calqué sur `woundsThreshold` (#215,
  * `victoryCondition.hors-store.test.ts`) et le harnais `applyAttackResult` direct de `at-terre.hors-store.test.ts`.
  */
 
@@ -43,7 +43,7 @@ function setup(scene: Scene = testScene()) {
   return { H, E };
 }
 
-describe('Duel judiciaire — premier sang (#471, NADJ 06 l.175-177)', () => {
+describe('Duel judiciaire — premier sang (#471, NADJ 21 l.125-127)', () => {
   it("un coup à PILE le seuil (3 Blessures, défaut) → le combat CONTINUE (« plus de 3 »)", () => {
     const { H, E } = setup();
     E.wounds = blessuresDeBase(10, 10, E);
@@ -96,7 +96,7 @@ describe('Duel judiciaire — premier sang (#471, NADJ 06 l.175-177)', () => {
     expect(banc.getState().party[0].dead).toBeFalsy();
   });
 
-  it("0 Blessure (fin standard, RAW l.177) reste active en parallèle — même sous firstBlood, avec des coups ≤ seuil", () => {
+  it("0 Blessure (fin standard, RAW NADJ 21 l.127) reste active en parallèle — même sous firstBlood, avec des coups ≤ seuil", () => {
     setup();
     // Tous les ennemis directement à 0 PB et morts : la fin STANDARD (incapacité), indépendante du premier sang.
     const b = banc.getState().battle!;
@@ -130,7 +130,7 @@ describe('Duel judiciaire — premier sang (#471, NADJ 06 l.175-177)', () => {
   });
 });
 
-describe('Duel judiciaire — restriction d\'armes à distance (#471, NADJ 06 l.181)', () => {
+describe('Duel judiciaire — restriction d\'armes à distance (#471, NADJ 21 l.131)', () => {
   const RANGED: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [] };
 
   it('banRanged actif : resolveAttack REFUSE une arme à distance — chemin JOUEUR', () => {
@@ -171,7 +171,7 @@ describe('Duel judiciaire — restriction d\'armes à distance (#471, NADJ 06 l.
     expect(r).not.toBeNull();
   });
 
-  it("duel firstBlood SANS banRanged posé : interdit PAR DÉFAUT (#471 défaut 1, NADJ 06 l.181 « la plupart »)", () => {
+  it("duel firstBlood SANS banRanged posé : interdit PAR DÉFAUT (#471 défaut 1, NADJ 21 l.131 « la plupart »)", () => {
     const { H, E } = setup();
     H.weapons = [RANGED];
     H.pos = { x: 0, y: 0 };

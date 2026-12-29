@@ -1,5 +1,5 @@
-/** Le parchemin de sort lu en jeu : son Test, sa destruction, ses Expositions, la Résistance à la Magie d’une Zone. ADE II 04 l.418-424 ; CRB 115 l.174 ; CRB 070 l.16 ; VDM 12 l.61-69 ;
- *  LDB 09 l.312 ; LDB 10 l.651 ; MyEdO/game#741 */
+/** Le parchemin de sort lu en jeu : son Test, sa destruction, ses Expositions, la Résistance à la Magie d’une Zone. ADE II 21 l.416-422 ; CRB 115 l.174 ; CRB 070 l.16 ; VDM 74 l.9-17 ;
+ *  LDB 09 l.310 ; LDB 10 l.651 ; MyEdO/game#741 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -63,7 +63,7 @@ const AJOUTS: Parameters<typeof catalogueAvec>[0] = {
   }],
 };
 const CAT = catalogueAvec(AJOUTS);
-/** La langue que tout Personnage parle (LDB 09 l.312). */
+/** La langue que tout Personnage parle (LDB 09 l.310). */
 const DE_TOUS = entreeDe('skills', 'langue', CAT)!.specsDeBase![0];
 
 let banc: Banc;
@@ -95,7 +95,7 @@ function lire(h: Combatant, item: ItemInstance, de: number) {
 const expositions = () => corruptionsDues(banc.getState()).map((p) => p.niveau);
 
 describe('lire un parchemin', () => {
-  it('réussi, lance le Sort sans que son NI compte et détruit le parchemin (ADE II 04 l.422)', () => {
+  it('réussi, lance le Sort sans que son NI compte et détruit le parchemin (ADE II 21 l.420)', () => {
     const p = parchemin(SORT);
     const h = lecteur(p, { magick: 10 });
     const { res, fenetre } = lire(h, p, 6);
@@ -104,13 +104,13 @@ describe('lire un parchemin', () => {
     expect(porte(h, p.uid)).toBe(false);
     expect(expositions(), 'un Sort d’Arcane commun n’expose pas').toEqual([]);
   });
-  it('raté, ne lance rien et garde le parchemin (ADE II 04 l.422)', () => {
+  it('raté, ne lance rien et garde le parchemin (ADE II 21 l.420)', () => {
     const p = parchemin(SORT);
     const h = lecteur(p, { magick: 1 });
     expect(lire(h, p, 98).res.cast).toBe(false);
     expect(porte(h, p.uid)).toBe(true);
   });
-  it('expose à la Corruption selon le Domaine, une fois le Sort lancé seulement (ADE II 04 l.418)', () => {
+  it('expose à la Corruption selon le Domaine, une fois le Sort lancé seulement (ADE II 21 l.416)', () => {
     const rate = parchemin(SORT_NOIR);
     lire(lecteur(rate), rate, 98);
     expect(expositions()).toEqual([]);
@@ -118,7 +118,7 @@ describe('lire un parchemin', () => {
     lire(lecteur(reussi), reussi, 6);
     expect(expositions()).toEqual(['moderee']);
   });
-  it('n’use d’aucun composant du lecteur : le Sort compte comme lancé avec (ADE II 04 l.424)', () => {
+  it('n’use d’aucun composant du lecteur : le Sort compte comme lancé avec (ADE II 21 l.422)', () => {
     const p = parchemin(SORT);
     const h = lecteur(p);
     const composant = objetDeTest('composant-d-incantation', { uid: 'composant', sortLie: SORT });
@@ -128,7 +128,7 @@ describe('lire un parchemin', () => {
   });
 });
 
-describe('la langue du parchemin (ADE II 04 l.420 ; VDM 12 l.63-65)', () => {
+describe('la langue du parchemin (ADE II 21 l.418 ; VDM 74 l.11-13)', () => {
   it('en Magick, Test Intermédiaire ; dans une autre langue, Difficile, et tout Personnage parle reikspiel', () => {
     const enMagick = parchemin(SORT);
     expect(lire(lecteur(enMagick), enMagick, 6).fenetre.ligne!.difficulty).toBe('intermediaire');

@@ -233,7 +233,7 @@ describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', ()
     expect(parMode(CAT_5E, scene('jour'), assaillant)).toEqual({ parade: [], esquive: [] });
   });
 
-  it('l’Esquive d’un cavalier garde sa ligne ; sans attaquant (Désengagement), l’Esquive seule, même dans le noir (LDB 14 l.184 ; LDB 15 l.49)', () => {
+  it('l’Esquive d’un cavalier garde sa ligne ; sans attaquant (Désengagement), l’Esquive seule, même dans le noir (LDB 14 l.182 ; LDB 15 l.49)', () => {
     const cavalier = pareur({ mountId: 'h' });
     expect(parMode(CAT_4E, scene('jour'), assaillant, cavalier)).toEqual({ parade: [], esquive: [-20] });
     expect(parMode(CAT_4E, scene('tenebres'), assaillant, cavalier)).toEqual({ parade: [-20], esquive: [-20] });

@@ -4,7 +4,7 @@
  *
  * La valeur d'un effet n'est PAS lue dans une catégorie : ses `GameOp` se mesurent sur qui les subit (`MESURE_DES_OPS`),
  * celles que sa fiche montre jouées ENSEMBLE sur un clone (`bienfaitDesOps`), pesées à la chance de chaque issue, × fiabilité
- * d'incantation (`landProb`, fourni par l'appelant) × opposition (Sorts de Contact/résistés, LDB 46 l.103-105).
+ * d'incantation (`landProb`, fourni par l'appelant) × opposition (Sorts de Contact/résistés, LDB 46 l.106-108).
  *
  * ZÉRO `battleRng()`/`rollTest`/entropie : le planning doit rester déterministe (coop/tests
  * reproductibles). Les magnitudes de dés sont des MOYENNES (`formulaExpectation`), jamais tirées.
@@ -368,7 +368,7 @@ export const degatsMoyensDuSort = (caster: Combatant, spell: SpellData, degats: 
   finite(degatsDuProjectile(caster, degats, AVG_DR, 0, overcastSourceOf(spell), cat), degats);
 
 /** Composante de Projectile magique (flag `missile`, hors `GameOp`) : ses Dégâts au DR moyen, sans pas de Surincantation
- *  (`degatsDuProjectile`), et ceux de son option, mitigés BE/PA selon `ignoreBE`/`bypass` (LDB 46 l.99-101), 1 Blessure au moins dès qu'il frappe,
+ *  (`degatsDuProjectile`), et ceux de son option, mitigés BE/PA selon `ignoreBE`/`bypass` (LDB 46 l.102-104), 1 Blessure au moins dès qu'il frappe,
  *  comme `evaluateMissile` (CRB 036 l.48). 0 si non-missile, ou si l'objet que le sort détruit n'est pas porté. */
 function missileComponent(caster: Combatant, target: Combatant | null, spell: SpellData, cat: Catalogue, drs: DrsDuCtx): number {
   if (target && spell.cibleObjet && objetViseSur(caster, target, spell, cat)?.lieu !== 'surLui') return 0;
@@ -405,7 +405,7 @@ function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null,
   if (op.op === 'wounds') {
     if (target && op.onlyGroups && !op.onlyGroups.some((g) => groupMatch(g, groupesDe(target, cat), cat))) return 0;
     let dmg = finite(formulaExpectation(op.amount, caster, cat, target ?? GENERIC_DUMMY(cat), indice, stacks), 0) + slBonus(drs, op.parDR);
-    // LDB 46 l.101
+    // LDB 46 l.104
     if (op.projectile) return sort ? frappeDuProjectile(caster, target, sortDuProjectile(sort, op, dmg), cat, drs) : 0;
     // `wounds` d'`applyOps` (`engine/ops/blessures.ts`) IGNORE BE+PA par DÉFAUT — on ne déduit que si explicitement `false`.
     if (target) dmg -= (op.ignoreTB === false ? finite(bonus(effectiveChar(target, 'endurance', cat)), 0) : 0) + (op.ignoreAP === false || op.bypassArmour ? mitigationDuCorps(target, op.bypassArmour, cat) : 0);
@@ -431,7 +431,7 @@ function opsSurLaCible(caster: Combatant, cible: Combatant, effets: FlowDeSort |
   return spellOps(reecrireFlow(effets, brancheOuverte(combatConditionCtx(cible, { caster, catalogue: cat }, lieu), cat)), 'target');
 }
 
-/** Le Flow joué par `auteur` sur `cible`, chaque valeur qu'il tire une fois liée à son espérance. MDG 15 l.244 */
+/** Le Flow joué par `auteur` sur `cible`, chaque valeur qu'il tire une fois liée à son espérance. MDG 79 l.164 */
 const tiragesAttendus = <F>(flow: F, auteur: Combatant, cible: Combatant | null, cat: Catalogue): F =>
   lierLesTirages(flow, (de) => Math.max(0, Math.round(finite(formulaExpectation(de, auteur, cat, cible ?? GENERIC_DUMMY(cat)), 0))));
 
@@ -559,7 +559,7 @@ const FORCE_DUNE_INCANTATION_ACQUISE = 2 * POIDS_DE_LINCANTATION;
 
 /** Ce que vaut par Round l'incantation de `c` : la chance moyenne de lancer le Sort le plus facile de chacun de ses Domaines,
  *  de moitié celle de le focaliser quand il l'est, au poids d'une incantation à une chance sur deux ; hors du Sort `juge`, dont
- *  l'effet se mesure. LDB 46 l.22-24, l.130 ; VDM 15 l.406 */
+ *  l'effet se mesure. LDB 46 l.22-24, l.133 ; VDM 98 l.37 */
 function forceDeLIncantation(c: Combatant, juge: string | undefined, cat: Catalogue): number {
   const faciles = new Map<string | undefined, SpellData>();
   for (const id of c.spells ?? []) {
@@ -587,7 +587,7 @@ function actionParRound(c: Combatant, adverse: Combatant, { coupNu: nu, sourceSp
 }
 
 /** Le Mouvement d'une manœuvre de la coque `c` sous le vent du jour et de ses effets, ses avaries et sa charge comptées ; aucun à qui coule.
- *  MDG 13 l.68-75, l.261-297 */
+ *  MDG 61 l.32-39, MDG 63 l.98-134 */
 function mouvementDeLaCoque(c: Combatant, lieu: Lieu | undefined, cat: Catalogue): number {
   const etat = { travelPlan: null, vessel: null, ...lieu?.voyage, catalogue: cat };
   const allure = shipManeuverParams(c, voieEnVigueur(c, undefined, cat), cat, propulsionEnJeu(() => etat, c).propulsion.id, ventSurLaCoque(etat, c));
@@ -719,7 +719,7 @@ function malDeLaPeur(c: Combatant, source: Combatant, rounds: number, ctx: OpEva
     * Math.max(0, -bienfaitDesOps(source, c, [{ op: 'beginPsych', psychType: { id: subie.kind }, indice: subie.indice, sourceId: source.id }], { ...ctx, passifs: undefined, touche: undefined, horizon: rounds }));
 }
 
-/** Les Tests d'équipage qu'un combat demande à la coque `c` : la manœuvre, et la batterie de qui porte des pièces. MDG 14 l.13 */
+/** Les Tests d'équipage qu'un combat demande à la coque `c` : la manœuvre, et la batterie de qui porte des pièces. MDG 72 l.9 */
 const testsDEquipage = (c: Combatant, cat: Catalogue): readonly string[] => (estNavire(c, cat) ? ['manoeuvre', ...(c.postes?.length ? ['batterie'] : [])] : []);
 
 /** Ce que valent pour `c` les Tests d'un combat face à `adverse` (`testsDuCombat`, `testsDEquipage`), à la part des combats qui
@@ -853,7 +853,7 @@ function pionsFatals(id: string, c: Combatant, ctx: OpEvalCtx, cat: Catalogue): 
 /** Au-delà, aucun compte ne se cherche plus. */
 const PIONS_D_UN_ETAT = 256;
 
-/** La part déjà comptée du plus proche des seuils où ses États coulent la coque `c` ; aucune hors d'un navire. MDG 13 l.670-672 */
+/** La part déjà comptée du plus proche des seuils où ses États coulent la coque `c` ; aucune hors d'un navire. MDG 70 l.21-23 */
 const partCoulee = (c: Combatant, ctx: OpEvalCtx, cat: Catalogue): number =>
   (estNavire(c, cat) ? Math.min(1, Math.max(0, ...c.conditions.map(({ id }) => stacks(c, id, cat) / pionsFatals(id, c, ctx, cat)))) : 0);
 /** Les Blessures de la coque `c` que l'eau embarquée n'a pas noyées, toutes perdues quand elle coule ; aucune hors d'un navire. */
@@ -941,7 +941,7 @@ function gainSousLesEffets(auteur: Combatant, sujet: Combatant, adverse: Combata
   return total;
 }
 
-/** Le mal que fait à la coque `sujet`, à la part des Rounds où il la prend, le tourbillon `id` : sa course, et ses Dégâts. MDG 13 l.522-533 */
+/** Le mal que fait à la coque `sujet`, à la part des Rounds où il la prend, le tourbillon `id` : sa course, et ses Dégâts. MDG 67 l.65-76 */
 const malDuTourbillon = (id: string, auteur: Combatant, sujet: Combatant, ctx: OpEvalCtx, cat: Catalogue): number =>
   PART_DUNE_GARDE * ctx.horizon * (mouvementParRound(sujet, ctx.lieu, cat) - bienfaitDesOps(auteur, sujet, [{ op: 'wounds', amount: garanti(findWhirlpool(id, cat), id, 'tourbillon').ic }], ctx));
 
@@ -1137,7 +1137,7 @@ export function opValue(op: GameOp, caster: Combatant, subject: Combatant, ctx: 
 export const chanceDeLOppose = (attaque: number, defense: number): number =>
   !Number.isFinite(attaque) || !Number.isFinite(defense) ? 0.5 : Math.max(0.1, Math.min(0.95, 0.5 + (attaque - defense) / 200));
 
-/** La chance approchée qu'un contact de `auteur`, sans arme, passe la meilleure défense de `cible`. LDB 46 l.103-105 */
+/** La chance approchée qu'un contact de `auteur`, sans arme, passe la meilleure défense de `cible`. LDB 46 l.106-108 */
 const chanceAuContact = (auteur: Combatant, cible: Combatant, cat: Catalogue): number =>
   chanceDeLOppose(effectiveChar(auteur, 'capacite-de-combat', cat), Math.max(effectiveChar(cible, 'capacite-de-combat', cat), effectiveChar(cible, 'agilite', cat)));
 
@@ -1388,7 +1388,7 @@ function valeurDeLElan(c: Combatant, avantage: number, ctx: OpEvalCtx, cat: Cata
 /** La probabilité, déterministe, que le Sort `spell` de `caster` passe les Tests que sa cible lui oppose : celui de Contact
  *  (`testDuContact`), la Capacité de Combat du lanceur contre la meilleure de la CC et de l'Agilité de la cible, ou seule
  *  quand il est simple ; et la résistance de la cible (`opposed`), une chance sur deux tant que sa garde est ouverte, comme à
- *  `oppositionDue` (`contactDuSort.ts`). LDB 46 l.103-105 ; #6035 */
+ *  `oppositionDue` (`contactDuSort.ts`). LDB 46 l.106-108 ; #6035 */
 export function oppositionDiscount(spell: SpellData, caster: Combatant, target: Combatant | null, cat: Catalogue, lieu?: Lieu): number {
   return chanceDeToucher(spell, caster, target, cat) * (resisteAuSort(spell, caster, target, cat, lieu) ? 0.5 : 1);
 }
@@ -1479,7 +1479,7 @@ export function meilleureCible(caster: Combatant, flow: FlowDeSort, cibles: read
   return mieux && mieux.value > 0 ? mieux.item : undefined;
 }
 
-/** Combien de fois `lanceur` désigne, à la répartition `n` d'un lancer de DR `drs`. VDM 06 l.427 */
+/** Combien de fois `lanceur` désigne, à la répartition `n` d'un lancer de DR `drs`. VDM 39 l.186 */
 export function nombreDeDesignations(n: Pick<NoeudDeRepartition<unknown>, 'count' | 'parDR'>, drs: DrsDuCtx, lanceur: Combatant, cat: Catalogue): number {
   const referent = caracDuCombattant(lanceur, cat);
   return Math.floor(formulaExpectation(n.count ?? 0, lanceur, cat) + quantiteParDR(n.parDR, drs, referent, cat));

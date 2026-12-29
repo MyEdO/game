@@ -146,7 +146,7 @@ describe('la fiche en données (#4574)', () => {
       expect([tenue, rangee, besace, lie, aLier, vrac].map((x) => par.get(x.uid)?.etat)).toEqual([
         { sorte: 'enMain' }, { sorte: 'autrePanoplie' }, { sorte: 'portee' }, { sorte: 'composant', lie: 'Mur de feu' }, { sorte: 'composant', lie: null }, null,
       ]);
-      expect([ecrit, vierge].map((x) => par.get(x.uid)?.etat), 'le contenu d’un grimoire (VDM 12 l.643-651)').toEqual([
+      expect([ecrit, vierge].map((x) => par.get(x.uid)?.etat), 'le contenu d’un grimoire (VDM 76 l.21-29)').toEqual([
         { sorte: 'grimoire', sorts: [expect.objectContaining({ libelle: 'Mur de feu', renvoi: expect.objectContaining({ categorie: 'spells', id: 'mur-de-feu' }) })] }, { sorte: 'grimoire', sorts: [] },
       ]);
       expect([tenue, rangee, besace, vrac].map((x) => par.get(x.uid)?.icone), 'le Groupe, la forme, la fiche, le repli')

@@ -1,6 +1,6 @@
 /**
  * #6232 — Un Sort vise un navire et agit sur lui : sa coque porte les effets actifs, que lisent la manœuvre, le voyage et
- * l'horloge, et l'op de navire se joue au navire de campagne. MDG 10 l.262-268, l.284 ; MDG 11 l.215, l.225 ; LDB 42 l.60
+ * l'horloge, et l'op de navire se joue au navire de campagne. MDG 50 l.33-39, l.55 ; MDG 53 l.72, l.82 ; LDB 42 l.60
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
@@ -102,7 +102,7 @@ describe('Cible « navire »', () => {
     expect(lancer(COURANTS.id)).toMatchObject({ motif: 'conditionDeLancement' });
   });
 
-  it('à quai, la coque sans trajet ne se vise pas, et la feuille du navire se joue au navire de campagne (MDG 11 l.225)', () => {
+  it('à quai, la coque sans trajet ne se vise pas, et la feuille du navire se joue au navire de campagne (MDG 53 l.82)', () => {
     banc.setState({ travelPlan: null });
     const humeur = () => etatDeLaJauge(g().vessel!.jauges, entreeDe('jauges', 'humeur-de-manann', g().catalogue)!).score, avant = humeur();
     expect([lancer(HUMEUR.id), humeur() - avant, lancer(VOILES.id)]).toMatchObject([null, 3, { motif: 'conditionDeLancement' }]);
@@ -238,7 +238,7 @@ describe('« Préservation » du bateau (ISS 14 l.19)', () => {
   });
 });
 
-describe('Voilier, Compétence et dissipation (LDB 42 l.17, l.51 ; LDB 46 l.119, l.158)', () => {
+describe('Voilier, Compétence et dissipation (LDB 42 l.17, l.51 ; LDB 46 l.122, l.161)', () => {
   it('« voiles » admet le voilier, refuse la galère sans voile ni la barque', () => {
     expect(lancer(VOILES.id)).toBeNull();
     const sansVoiles = g().catalogue['vehicles.json']!.find((v) => (v.propulsions ?? []).length > 0 && v.propulsions!.every((p) => entreeDe('propulsions', p.propulsion.id, g().catalogue)?.colonne === 'avirons'))!;

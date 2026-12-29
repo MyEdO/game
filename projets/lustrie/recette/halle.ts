@@ -29,7 +29,7 @@ function halle(o: PartieDeLHote) {
   choisir('swamp-town');
   passer();
   agir(o.partie.jouerLeFlowDeScene({ label: 'Avance du marchand', flow: flowFromEffects([effetDArgentDuGroupe({ gold: 100 })]) }));
-  /** Ouvre la halle chaque jour jusqu'à celui où `cherche` y trouve. MSRC 13 l.143 */
+  /** Ouvre la halle chaque jour jusqu'à celui où `cherche` y trouve. MSRC 40 l.140 */
   const enHalle = <T>(cherche: (marche: NonNullable<ReturnType<typeof marcheEnVue>>) => T | undefined): T => {
     for (let jour = 0; jour < SEJOUR; jour++) {
       choisir(NOM_DE_VERBE.ouvrirLeMarche);

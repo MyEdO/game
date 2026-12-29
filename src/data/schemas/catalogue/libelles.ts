@@ -243,7 +243,7 @@ export function ouListe(options: readonly string[]): PlayerText {
   return dataLabel(options.join(` ${t('ref.ou')} `));
 }
 
-/** LDB 62 l.33, l.66 ; AA 08 l.136, l.304 ; ADE II 04 l.118-133 */
+/** LDB 62 l.33, l.66 ; AA 51 l.28, AA 57 l.36 ; ADE II 21 l.118-133 */
 export function qualityRefLabel(q: QualityInstance, cat: Catalogue): PlayerText {
   const base = refLabel('qualities', { id: q.id, spec: q.arg }, undefined, cat);
   if (q.majoration != null) return dataLabel(base + ' +' + q.majoration);
@@ -257,8 +257,8 @@ export function qualityRefLabel(q: QualityInstance, cat: Catalogue): PlayerText 
 type VoieDeclaree = { readonly skill?: RefASpecialisation; readonly characteristic?: CharKey; readonly duTrajet?: true };
 /** Ce que déclare un Test : sa voie, son Test d'équipage, et ses voies au choix (`ou`). */
 export type TestDeclare = VoieDeclaree & { readonly crewTestType?: string; readonly ou?: readonly VoieDeclaree[] };
-/** Le libellé d'un Test : sa voie, puis ses voies au choix, liées par « ou ». LDB 14 l.155 ; LDB 46 l.24 ;
- *  MDG 15 l.138 ; EDOC 08 l.27 */
+/** Le libellé d'un Test : sa voie, puis ses voies au choix, liées par « ou ». LDB 14 l.153 ; LDB 46 l.24 ;
+ *  MDG 79 l.59 ; EDOC 050 l.9 */
 export function testSkillLabel(test: { readonly skill: RefASpecialisation } | { readonly characteristic: CharKey }, cat: Catalogue): PlayerText;
 export function testSkillLabel(test: TestDeclare, cat: Catalogue): PlayerText | undefined;
 export function testSkillLabel(test: TestDeclare, cat: Catalogue): PlayerText | undefined {
@@ -311,7 +311,7 @@ function libelleDeLaPossession(ref: DotationDePossession, cat: Catalogue): Playe
       return refLabel('siegeEngines', ref, undefined, cat);
   }
 }
-/** LDB 08 l.1130 */
+/** LDB 08 l.1126 */
 export function trappingRefLabel(ref: BrancheDeDotation | ObjetMagiqueOffert, cat: Catalogue): PlayerText {
   if ('pick' in ref) return libelleDuParmi(ref.pick, ref.of.map((option) => trappingRefLabel(option, cat)));
   if ('lot' in ref) {

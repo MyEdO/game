@@ -15,7 +15,7 @@ import type { TraitsDesignes } from '../statEntry';
 import type { GabaritDObjet } from './gabarit';
 import { isWearable } from './port';
 
-/** LDB 61 l.5 · LDB 10 l.271 · ADE II 02 l.748 · CRB 021 l.644, l.660 */
+/** LDB 61 l.5 · LDB 10 l.271 · ADE II 12 l.106 · CRB 021 l.644, l.660 */
 export function maxEncumbrance(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const factor = traitEncumbranceFactor(c, cat);
   const profil = lectureDuProfil((k) => caracDeProfil(c, k, cat));
@@ -31,7 +31,7 @@ export function tableDEssayage(it: GabaritDObjet, cat: Catalogue): string | unde
 
 /** Comment l'armure `it` va au héros `porteur`, `undefined` tant qu'il doit l'essayer : une armure faite pour lui, ou dont
  *  la Taille de naissance joue sa propre pénalité (`possessionASaTaille`), lui va ; faite pour quelqu'un d'une autre
- *  Taille, elle ne lui va pas. ADE3 22 l.11-33 ; ADE II 02 l.750 */
+ *  Taille, elle ne lui va pas. ADE3 22 l.11-33 ; ADE II 12 l.108 */
 export function essaiPour(it: GabaritDObjet, porteur: Pick<Combatant, 'id' | 'size'>, cat: Catalogue): EssaiDArmure | undefined {
   const { mesures } = it;
   if (!mesures || mesures.pour?.id === porteur.id || !tableDEssayage(it, cat) || !possessionASaTaille(it.sizeFor, porteur.size)) return 'bien';
@@ -55,16 +55,16 @@ export function quitterSonPorteur(it: ItemInstance, pour: Pick<Combatant, 'id' |
 type PorteurDeCharge = Pick<Combatant, 'id' | 'size'> & { traits?: TraitsDesignes };
 
 /** L'Encombrement des objets `items` de `porteur`, ou sans personne qui les porte (gabarits, possession sans corps).
- *  LDB 60 l.18, l.62 · LDB 61 l.21, l.29 · LDB 64 l.5 · ADE II 02 l.748 · CRB 084 l.39 · HEPG 09 l.74 · #616 */
+ *  LDB 60 l.18, l.62 · LDB 61 l.21, l.29 · LDB 64 l.5 · ADE II 12 l.106 · CRB 084 l.39 · HEPG 09 l.74 · #616 */
 export function itemsEncumbrance(items: readonly GabaritDObjet[], cat: Catalogue = catalogueDuProcessus(), porteur: PorteurDeCharge | undefined = undefined): number {
   return items.reduce((s, i) => s + encombrementPorte(i, porteur, cat), 0);
 }
 
 /** Ce que l'objet `i` compte dans l'Encombrement de son porteur, ses pièces comprises ; l'armure mal ajustée à `porteur`
  *  (`essaiPour`), en entier même portée ; le double chez qui tout objet pèse double (`encombrementDouble`), sauf magique ou
- *  de son propre départ (`possessionDeDepart`). ADE3 22 l.27 ; VDM 13 l.501 */
+ *  de son propre départ (`possessionDeDepart`). ADE3 22 l.27 ; VDM 83 l.142 */
 export function encombrementPorte(i: GabaritDObjet, porteur: PorteurDeCharge | undefined, cat: Catalogue): number {
-  if (i.inside || i.horsDuMonde) return 0; // VDM 08 l.482
+  if (i.inside || i.horsDuMonde) return 0; // VDM 51 l.246
   if (!!i.equipped && i.subType === 'protheses') return 0; // LDB 73
   const enc = encDeLObjet(i, cat);
   const worn = !!i.equipped && isWearable(i, cat) && !(porteur && essaiPour(i, porteur, cat) === 'mal');

@@ -423,7 +423,7 @@ it('la mort par op d’un héros se tranche à sa fenêtre si un humain le tient
   expect([g().pendingFateSave?.heroId, vifPartout('h').fate, !!vifPartout('h').dead]).toEqual(['h', 1, false]);
 });
 
-it('chaque dieu à pénitences a un Serviteur ; un aspect a celui de son dieu (LDB 40 l.93 ; DSLF 005 l.3)', () => {
+it('chaque dieu à pénitences a un Serviteur ; un aspect a celui de son dieu (LDB 40 l.91 ; DSLF 005 l.3)', () => {
   const dieux = collectionDuCatalogue('gods', CAT).filter((d) => d.penitences);
   expect(dieux.length).toBeGreaterThan(10);
   expect(dieux.filter((d) => !serviteurDe(d.id, CAT)).map((d) => d.id)).toEqual([]);
@@ -470,7 +470,7 @@ describe('151+ : le jugement dernier (LDB 40 l.86)', () => {
   });
 });
 
-it('chaque rangée de la Colère porte ce qu’elle fait : ops, ops sur les cibles, ou Test (LDB 40 l.52-87)', () => {
+it('chaque rangée de la Colère porte ce qu’elle fait : ops, ops sur les cibles, ou Test (LDB 40 l.52-86)', () => {
   const { entries } = CAT['miscast.json']!.find((t) => t.gravite === 'colere')!;
   expect(entries.filter((r) => !r.ops?.length && !r.targetOps?.length && !r.test).map((r) => r.id)).toEqual([]);
 });

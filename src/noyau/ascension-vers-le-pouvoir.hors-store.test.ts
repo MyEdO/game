@@ -2,7 +2,7 @@
  * L'ASCENSION VERS LE POUVOIR (MyEdO/game#6002) : une carrière d'ascension (`ascension`) ne monte à un niveau supérieur
  * qu'avec l'offrande de son niveau courant (`Combatant.offrandeAuNiveau`), que pose un recrutement dans la compagnie du
  * porteur et qu'efface la montée ; la règle `ascension-vers-le-pouvoir` éteinte en dispense, comme la création au-delà du
- * premier niveau. La prise de lieu se joue au tour (`src/hote/tour.hors-store.test.ts`). MSRC 17 l.301-303
+ * premier niveau. La prise de lieu se joue au tour (`src/hote/tour.hors-store.test.ts`). MSRC 61 l.177-179
  *
  * Carrières et niveaux DÉCLARÉS par la suite.
  */
@@ -65,7 +65,7 @@ const membre = (banc: Banc, id: string): Combatant => banc.getState().party.find
 const refusPose = (banc: Banc): RaisonDuRefus | undefined => banc.getState().refus?.raison;
 const refusDOffrande = (h: Combatant): RaisonDuRefus => ({ motif: 'careerRefused', qui: nomDe(h), raison: { motif: 'offrandeExigee' } });
 
-describe('l’Ascension vers le pouvoir (MSRC 17 l.303)', () => {
+describe('l’Ascension vers le pouvoir (MSRC 61 l.179)', () => {
   it('sans offrande, la montée au niveau suivant d’une carrière d’ascension est refusée', () => {
     const banc = bancDu([porteur('elu')]);
     banc.getState().changerDeCarriere('elu', ELU, 2);

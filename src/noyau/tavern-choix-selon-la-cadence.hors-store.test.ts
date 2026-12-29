@@ -1,6 +1,6 @@
 /**
  * LES CHOIX DE TAVERNE SELON LA CADENCE (#7854) : en Rapide, chaque choix d'un héros tenu par un siège attend le joueur, ses
- * jets se jouent d'office ; en Auto, la partie va au bout sans l'ouvrir. NADJ 16 l.17, l.25, l.70, l.88, l.97, l.117
+ * jets se jouent d'office ; en Auto, la partie va au bout sans l'ouvrir. NADJ 55 l.7, NADJ 56 l.7, NADJ 60 l.7, NADJ 61 l.7, NADJ 62 l.7, NADJ 65 l.7
  */
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

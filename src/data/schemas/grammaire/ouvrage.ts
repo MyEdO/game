@@ -1,7 +1,7 @@
 /**
  * L'OUVRAGE qu'une Activité fait mener à un héros d'un interlude à l'autre (`activities.json › ouvrage`, MyEdO/game#7490) : un
  * objet du catalogue, coté par le barème d'Artisanat (`regles.json › artisanat`), un travail à DR fixe que ses options cotent,
- * ou une rune sur un objet possédé. Lu par `engine/ouvrages.ts` et `noyau/interlude/`. LDB 23 l.76-102 ; CRB 048 l.98-127 ;
+ * ou une rune sur un objet possédé. Lu par `engine/ouvrages.ts` et `noyau/interlude/`. LDB 23 l.74-100 ; CRB 048 l.98-127 ;
  * LSS 42 l.15-73 ; DPG 33 l.7-19
  */
 import { z } from 'zod';
@@ -23,7 +23,7 @@ const gammeDArtisanatSchema = structureDuDomaine(nommerChamps(z.strictObject({ g
   gamme: { label: 'Gamme', hint: 'La plus forte pièce du prix listé' }, dr: { label: 'DR' },
 }), admission('les DR d’une gamme de prix : seul le barème d’Artisanat en compte'));
 
-/** Ce que cote un ouvrage d'Artisanat. LDB 23 l.76-95 ; CRB 048 l.100-127 */
+/** Ce que cote un ouvrage d'Artisanat. LDB 23 l.74-93 ; CRB 048 l.100-127 */
 export const baremeDArtisanatSchema = structureDuDomaine(nommerChamps(z.strictObject({
   gammes: listeCle(gammeDArtisanatSchema, 'gamme', { min: { taille: 1, message: 'le barème cote chaque gamme de prix' } }),
   difficulties: z.record(availabilitySchema, difficultySchema),

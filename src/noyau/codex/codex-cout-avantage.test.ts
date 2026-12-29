@@ -1,4 +1,4 @@
-// AA 08 l.87
+// AA 49 l.11
 import { describe, it, expect } from 'vitest';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
@@ -42,7 +42,7 @@ describe('Codex des qualités — aucun template d’instance n’atteint le jou
     ).toEqual([]);
   });
 
-  it('Taillade : le coût resté TEMPLATE se lit « X », comme le livre l’imprime (AA 08 l.87)', () => {
+  it('Taillade : le coût resté TEMPLATE se lit « X », comme le livre l’imprime (AA 49 l.11)', () => {
     const taillade = entreeDe('qualities', 'taillade', CAT)!;
     const phrase = humanizeFlowSentence(taillade.effects![0].flow, AUCUN_ETAT, CAT);
     expect(phrase).toContain('(X Avantage)');

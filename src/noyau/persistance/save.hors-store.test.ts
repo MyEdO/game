@@ -344,7 +344,7 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
     expect(retraits).toEqual({ regles: [], etats: [], groupes: [], entrees: { plansDeCarriere: ['plan-hors-catalogue'] }, profils: [] });
   });
 
-  it('les Terreurs subies d’un héros traversent l’écriture et la relecture de la save (ADE II 09 l.9)', () => {
+  it('les Terreurs subies d’un héros traversent l’écriture et la relecture de la save (ADE II 31 l.5)', () => {
     const terreursSubies = [{ brise: 2, groupes: ['skaven'] }, { brise: 1, groupes: [] }];
     const save = snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), party: [{ ...heros('h'), terreursSubies }] as unknown as EtatDeJeu['party'] }), 'x');
     const lue = lireSave(exporterLaSauvegarde(save), null);
@@ -400,7 +400,7 @@ describe('le point de reprise — l’arrivée dans une autre scène d’une cam
   });
 });
 
-it('un engin, une munition ou un nombre inconnus aux pièces du navire refusent la save (MDG 12 l.412-426)', () => {
+it('un engin, une munition ou un nombre inconnus aux pièces du navire refusent la save (MDG 57 l.45-59)', () => {
   const lue = (trappingId: string, munition: object = {}) => {
     const vessel = { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() };
     const { item, ammo } = hydratePoste({ engin: { id: 'canon-moyen' }, munitions: { 'boulet-et-poudre': 3 } }, 'navire-1-canon-moyen-0');

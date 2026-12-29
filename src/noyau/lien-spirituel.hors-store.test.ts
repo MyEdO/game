@@ -1,6 +1,6 @@
 /**
  * RITUEL DU LIEN SPIRITUEL, joué de bout en bout par l'Activité `accomplir-un-rituel` et par les verbes de magie : la bête
- * qu'il vise, son NI, la naissance du familier, son échec. ADE3 68 l.5-41 ; ADE3 70 l.5-23, l.47 ; VDM 02 l.361-393, l.777
+ * qu'il vise, son NI, la naissance du familier, son échec. ADE3 68 l.5-41 ; ADE3 70 l.5-23, l.47 ; VDM 12 l.3-35, VDM 13 l.13
  */
 import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';

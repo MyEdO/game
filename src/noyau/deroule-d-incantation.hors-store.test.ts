@@ -3,8 +3,8 @@
  * les étapes qu'aucune issue ni aucun fait ne dit (`etapeDuSort`), les étapes restées sans objet (`sortResiste`,
  * `sortSousLeNi`, `souffleSansType`, `imparfaiteAbsorbee`), et les lignes qu'une Vue ou un fait disent déjà, jouées sur le
  * flux réel du banc.
- * LDB 46 l.24, l.28-32, l.111, l.123-125, l.136, l.140 ; LDB 85 l.302 ; LDB 10 l.344, l.556 ; LDB 47 l.28-31, l.340, l.509 ;
- * LDB 40 l.36 ; LDB 14 l.219 ; LDB 43 l.139-145 ; LDB 12 l.160
+ * LDB 46 l.24, l.28-32, l.114, l.126-128, l.139, l.143 ; LDB 85 l.302 ; LDB 10 l.344, l.556 ; LDB 47 l.28-31, l.340, l.509 ;
+ * LDB 40 l.36 ; LDB 14 l.217 ; LDB 43 l.139-145 ; LDB 12 l.160
  */
 import { issueDeMarge } from '../engine/issueDeTest';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -81,9 +81,9 @@ const SOUFFLE = {
 
 const CAT = catalogueDeTest({
   'reglesOptionnelles.json': [
-    ...REGLES_DES_FLUX, drapeau('magie-vdm-incantation', 'VDM 02 l.5-7'), drapeau('magie-sorcellerie', 'LDB 49 l.5'), drapeau('magie-vdm-environnementale', 'VDM 14 l.26'), drapeau('magie-tenue-du-vent', 'LDB 46 l.150'),
-    drapeau('combat-plafond-avantage-bi', 'LDB 14 l.197'),
-    { type: 'reglesOptionnelles', id: 'combat-plafond-avantage', label: 'Plafond d’Avantage', ref: 'LDB 14 l.198', group: 'Combat', kind: 'param', default: 10, min: 1, max: 20 },
+    ...REGLES_DES_FLUX, drapeau('magie-vdm-incantation', 'VDM 10 l.5-7'), drapeau('magie-sorcellerie', 'LDB 49 l.5'), drapeau('magie-vdm-environnementale', 'VDM 85 l.16'), drapeau('magie-tenue-du-vent', 'LDB 46 l.153'),
+    drapeau('combat-plafond-avantage-bi', 'LDB 14 l.195'),
+    { type: 'reglesOptionnelles', id: 'combat-plafond-avantage', label: 'Plafond d’Avantage', ref: 'LDB 14 l.196', group: 'Combat', kind: 'param', default: 10, min: 1, max: 20 },
     { type: 'reglesOptionnelles', id: 'priere-repetee-peche', label: 'Péché d’une Prière répétée', ref: 'LDB 41 l.17', maison: 'fixture', group: 'Prières', kind: 'param', default: 1, min: 0, max: 3 }],
   'regles.json': [...LIVRE_DES_COMPETENCES['regles.json'], ...REGLES_DE_MAGIE],
   'surincantation.json': TABLES_DE_SURINCANTATION,
@@ -298,7 +298,7 @@ describe('Maladresse d’une Prière (LDB 40 l.46)', () => {
   });
 });
 
-describe('Vents convergents (LDB 46 l.123-125 ; LDB 14 l.219)', () => {
+describe('Vents convergents (LDB 46 l.126-128 ; LDB 14 l.217)', () => {
   /** H puis A lancent SF sur le même ennemi au même Round : la tranche du second. */
   const secondLancer = (a: Partial<Combatant> = {}): { tranche: EntreeDuJournal[]; A: Combatant; X: Combatant } => {
     const H = pion('h', 'heros', 0, [LANCEUR]);
@@ -327,7 +327,7 @@ describe('Vents convergents (LDB 46 l.123-125 ; LDB 14 l.219)', () => {
   });
 });
 
-describe('Focalisation : composant et Harmonisation aethyrique (LDB 46 l.111, l.136, l.140 ; LDB 10 l.556)', () => {
+describe('Focalisation : composant et Harmonisation aethyrique (LDB 46 l.114, l.139, l.143 ; LDB 10 l.556)', () => {
   const focaliseur = (talents: string[], items: Combatant['items'] = []): Combatant => pion('h', 'heros', 0, talents, {
     characteristics: { 'force-mentale': 30 }, spells: [S], items,
     skills: [{ id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 10 }],

@@ -103,7 +103,7 @@ describe('Détection in-carrière (LDB 07 l.91 : hors-carrière → coût ×2)',
   });
 });
 
-describe('coutDuTalent — 100 + 100 × déjà achetées (l.102)', () => {
+describe('coutDuTalent — 100 + 100 × déjà achetées (LDB 07 l.105)', () => {
   it('1ʳᵉ = 100, 2ᵉ = 200, 3ᵉ = 300', () => {
     expect(talentCost(0)).toBe(100);
     expect(talentCost(1)).toBe(200);
@@ -175,7 +175,7 @@ describe('Achat un par un (mutation du héros, PX déduits)', () => {
     expect(raisonDe(buyTalent(h, talent.id))).toEqual({ motif: 'talentMax' });
     expect(h.xp).toBe(1000);
   });
-  it('buyTalent : un nouveau Domaine est un nouveau Talent Magie des Arcanes (LDB 46 l.177)', () => {
+  it('buyTalent : un nouveau Domaine est un nouveau Talent Magie des Arcanes (LDB 46 l.180)', () => {
     const h = hero(1000);
     h.talents.push({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 });
     expect(buyTalent(h, 'magie-des-arcanes', 'cieux')).toEqual({ ok: true, cost: 100 });
@@ -207,7 +207,7 @@ describe('Compléter / Changer de Carrière (LDB 07 l.111-140, LDB 07 l.144)', (
   });
 
   // Héros qui COMPLÈTE le Niveau 1 : les 3 caracs DE CARRIÈRE à 5 Augmentations (et pas les
-  // 7 autres — l.125 : « toutes les Caractéristiques… disponibles à votre Niveau »),
+  // 7 autres — LDB 07 l.124 : « toutes les Caractéristiques… disponibles à votre Niveau »),
   // 8 compétences du Niveau à 5, 1 talent du Niveau.
   const completedHero = (xp: number): Combatant =>
     ({
@@ -247,7 +247,7 @@ describe('Compléter / Changer de Carrière (LDB 07 l.111-140, LDB 07 l.144)', (
     h.talents = [];
     expect(isCareerLevelComplete(h, 1, completionOpts(1))).toBe(false);
   });
-  it('niveau 2 : seuil 10, compétences CUMULATIVES (l.78) mais talent du niveau COURANT (l.100)', () => {
+  it('niveau 2 : seuil 10, compétences CUMULATIVES (l.78) mais talent du niveau COURANT (LDB 07 l.103)', () => {
     const h = completedHero(0);
     h.careerLevel = 2;
     h.charAdvances = { 'capacite-de-combat': 10, force: 10, endurance: 10, agilite: 10 };
@@ -313,7 +313,7 @@ describe('Compléter / Changer de Carrière (LDB 07 l.111-140, LDB 07 l.144)', (
     expect(raisonDe(refused)).toEqual({ motif: 'pxInsuffisants' });
   });
 
-  it("changeCareer : `careerHistory` garde chaque Carrière portée à son plus haut Niveau atteint, qu'une rétrogradation ne baisse pas (AA 12 l.5 ; EDOC 13 l.143)", () => {
+  it("changeCareer : `careerHistory` garde chaque Carrière portée à son plus haut Niveau atteint, qu'une rétrogradation ne baisse pas (AA 85 l.5 ; EDOC 095 l.13)", () => {
     const h = completedHero(1000); // career: 'Test', Niveau 1
     const ctx = { completed: true, sameClass: true, targetLevelExists: true };
     for (const [career, level] of [['Érudit', 1], ['Érudit', 2], ['Test', 1]] as const) expect(changeCareer(h, career, level, ctx).ok).toBe(true);
@@ -351,7 +351,7 @@ describe('mentorBlocks — Augmentation hors carrière + mentor (LDB 07 l.89)', 
   });
 });
 
-describe('les Carrières préalables d’une Compétence, et ce qui l’exclut (VDM 03 l.522, l.598-609)', () => {
+describe('les Carrières préalables d’une Compétence, et ce qui l’exclut (VDM 19 l.59, VDM 20 l.18-29)', () => {
   const psychometrie = { kind: 'competence', competence: { id: 'psychometrie' } } as const;
   const augure = { kind: 'competence', competence: { id: 'augure' } } as const;
   const humain = (carriere: Partial<Combatant>): Combatant => ({ ...hero(1000), species: 'humains-reiklander', ...carriere });

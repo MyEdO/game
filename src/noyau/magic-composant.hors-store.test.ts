@@ -1,7 +1,7 @@
 /**
- * Composants d'incantation, règle courante (LDB 46 l.107-113 ; arbitrage #4132 du 2026-11-16) : objet
- * d'inventaire lié à un Sort, consumé au point d'incantation ; achat (LDB 46 l.113, LDB 49 l.5) ; liaison
- * du joueur et du PNJ ; perte de Blessures du lanceur ogre (ADE II 02 l.766).
+ * Composants d'incantation, règle courante (LDB 46 l.110-116 ; arbitrage #4132 du 2026-11-16) : objet
+ * d'inventaire lié à un Sort, consumé au point d'incantation ; achat (LDB 46 l.116, LDB 49 l.5) ; liaison
+ * du joueur et du PNJ ; perte de Blessures du lanceur ogre (ADE II 13 l.13).
  */
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -63,7 +63,7 @@ function mageInBattle(): Combatant {
 
 const reussite: CastResult = { cast: true, roll: 20, target: 60, sl: drFixe(4), isCritical: false, isFumble: false };
 
-describe('composant d’incantation au point d’incantation (LDB 46 l.111)', () => {
+describe('composant d’incantation au point d’incantation (LDB 46 l.114)', () => {
   it('Imparfaite Majeure → Mineure, le composant est consumé', () => {
     const hero = mageInBattle();
     hero.items = [...(hero.items ?? []), lie(SPELL)];
@@ -124,7 +124,7 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.111)', ()
     expect(composants(orc)).toEqual([]);
   });
 
-  it('la Colère des dieux n’est jamais dégradée : sa table s’ouvre telle quelle (LDB 46 l.111 ; LDB 40 l.36)', () => {
+  it('la Colère des dieux n’est jamais dégradée : sa table s’ouvre telle quelle (LDB 46 l.114 ; LDB 40 l.36)', () => {
     const hero = mageInBattle();
     banc.setState({ pendingCascade: null });
     const out = applyMiscast(banc.getState, banc.setState, hero, 'colere', { componentDowngrade: true });
@@ -132,7 +132,7 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.111)', ()
   });
 });
 
-describe('achat d’un composant (LDB 46 l.113 ; LDB 49 l.5)', () => {
+describe('achat d’un composant (LDB 46 l.116 ; LDB 49 l.5)', () => {
   function acheter(spellId: string): { avant: Combatant; apres: Combatant } {
     const avant = { ...withBourseMoney(mage(), toMoney({ gold: 100 }), idsDeTest), spells: [spellId] };
     banc.setState({ party: [avant] });
@@ -194,7 +194,7 @@ describe('liaison par le joueur (arbitrage #4132 « Choisi à l’acquisition »
     expect(composants(banc.getState().party[0]).find((it) => it.uid === uid)?.sortLie).toBe('envol');
   });
 
-  it('la fiche offre chacun de ses Sorts qui prennent un composant, et plus rien une fois lié (LDB 46 l.113)', () => {
+  it('la fiche offre chacun de ses Sorts qui prennent un composant, et plus rien une fois lié (LDB 46 l.116)', () => {
     const h = { ...erina(), spells: ['envol', 'lumiere', 'chute'] };
     banc.setState({ party: [h] });
     const uid = composants(h)[0].uid;
@@ -238,7 +238,7 @@ describe('liaison d’un PNJ au spawn : ses Sorts connus dans l’ordre, en cycl
     expect(composants(c).map((it) => it.sortLie)).toEqual(Array.from({ length: 10 }, (_, i) => sorts[i % sorts.length]));
   });
 
-  it('Middenheim 02 l.2566-70 : Kanker Flett apparaît avec ses composants et son équipement de fiche', () => {
+  it('Middenheim 31 l.139 : Kanker Flett apparaît avec ses composants et son équipement de fiche', () => {
     const decor = testScene();
     const scene = avecRencontres({ ...decor, entities: decor.entities.filter((e) => e.kind === 'heroStart') }, [{
       id: 'kanker', enemies: [{ creature: { id: 'kanker-flett' }, pos: { x: 16, y: 11 } }],
@@ -259,7 +259,7 @@ describe('liaison d’un PNJ au spawn : ses Sorts connus dans l’ordre, en cycl
   });
 });
 
-describe('lanceur ogre sans ingrédient (ADE II 02 l.766)', () => {
+describe('lanceur ogre sans ingrédient (ADE II 13 l.13)', () => {
   function ogre(...items: ReturnType<typeof objetDeTest>[]): Combatant {
     const o = createHero({ idNeuf: idsDeTest, speciesId: 'ogres', careerId: 'boucher-ogre', label: 'Ogre', seed: 5 });
     o.items = [...(o.items ?? []).filter((it) => !itemCapability(it, 'isRations') && !itemCapability(it, 'isSpellComponent')), ...items];

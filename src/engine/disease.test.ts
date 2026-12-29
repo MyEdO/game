@@ -194,7 +194,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     expect(c.diseases![0].minutesLeft).toBe(5 * MINUTES_PER_DAY);
   });
 
-  it('durée en HEURES (MDG 14 l.220, « par heure ») : le Test de fin que déclare la maladie part DANS la journée', () => {
+  it('durée en HEURES (MDG 75 l.19, « par heure ») : le Test de fin que déclare la maladie part DANS la journée', () => {
     const dz = contracter('mal-de-mer-temporaire', seq([]))!; // incubation instantanée (0) ; durée fixe 1 heure
     expect(dz.phase).toBe('active');
     expect(dz.minutesLeft).toBe(60);
@@ -208,7 +208,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     expect(faitsDe(log).filter((f) => f.genre === 'maladie')).toEqual([{ genre: 'maladie', cible: c.id, camp: campOf(c), id: 'mal-de-mer-temporaire', issue: 'guerie', valeur: -1 }]);
   });
 
-  it('Test de fin déclaré par la maladie, raté même d’un échec Stupéfiant : une Durée de plus, rien de Persistant (MDG 14 l.220)', () => {
+  it('Test de fin déclaré par la maladie, raté même d’un échec Stupéfiant : une Durée de plus, rien de Persistant (MDG 75 l.19)', () => {
     const c = sick({ diseases: [contracter('mal-de-mer-temporaire', seq([]))!] });
     const { specs, defer } = porteEntretien();
     avancer(c, 60, seq([]), defer);
@@ -264,7 +264,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     expect(issues).toEqual([['brume-du-banc', true, false], ['mal-de-mer', true, false], ['verole-du-banc', false, true]]);
   });
 
-  it('trois jours d’un bloc pour la forme d’un jour : un seul Test dû au pas, puis un Test par Durée écoulée (MDG 14 l.220)', () => {
+  it('trois jours d’un bloc pour la forme d’un jour : un seul Test dû au pas, puis un Test par Durée écoulée (MDG 75 l.19)', () => {
     const c = sick({ diseases: [contracter('mal-de-mer', seq([]))!] });
     const { specs, defer } = porteEntretien();
     avancer(c, 3 * MINUTES_PER_DAY, seq([]), defer);
@@ -274,7 +274,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     expect(c.diseases!.map((d) => [d.id, d.minutesLeft, d.endTestPending])).toEqual([['mal-de-mer', MINUTES_PER_DAY, undefined]]);
   });
 
-  it('trois jours d’un bloc, succès au deuxième Test : guérie et immunisée (MDG 14 l.220)', () => {
+  it('trois jours d’un bloc, succès au deuxième Test : guérie et immunisée (MDG 75 l.19)', () => {
     const c = sick({ diseases: [contracter('mal-de-mer', seq([]))!] });
     const { specs, defer } = porteEntretien();
     avancer(c, 3 * MINUTES_PER_DAY, seq([]), defer);
@@ -283,7 +283,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     expect(c.maladiesSurvecues).toEqual(['mal-de-mer']);
   });
 
-  it('forme d’une heure sur un jour : les Tests s’enchaînent jusqu’au succès (MDG 14 l.220, « par heure »)', () => {
+  it('forme d’une heure sur un jour : les Tests s’enchaînent jusqu’au succès (MDG 75 l.19, « par heure »)', () => {
     const c = sick({ diseases: [contracter('mal-de-mer-temporaire', seq([]))!] });
     const { specs, defer } = porteEntretien();
     avancer(c, MINUTES_PER_DAY, seq([]), defer);
@@ -295,7 +295,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
   it.each([
     ['mal-de-mer-temporaire', 24, 60],
     ['mal-de-mer', 1, MINUTES_PER_DAY],
-  ] as const)('%s, un jour tout en échec : %i Test(s) de fin, puis une Durée pleine devant elle (MDG 14 l.220)', (id, tests, reste) => {
+  ] as const)('%s, un jour tout en échec : %i Test(s) de fin, puis une Durée pleine devant elle (MDG 75 l.19)', (id, tests, reste) => {
     const c = sick({ diseases: [contracter(id, seq([]))!] });
     const { specs, defer } = porteEntretien();
     avancer(c, MINUTES_PER_DAY, seq([]), defer);
@@ -340,7 +340,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     consequence(c, tick, { success: false }, seq([5]));
     consequence(c, persist, { success: false, sl: -3 }, seq([5]));
     expect(c.diseases!.map((d) => d.id)).toEqual(['blessure-purulente']);
-    expect(c.diseases![0].phase).toBe('active'); // contractée « instantanément » (l.32)
+    expect(c.diseases![0].phase).toBe('active'); // contractée « instantanément » (LDB 20 l.27)
   });
 
   it('tickDisease(defer) : DIFFÈRE les Tests (cycle Blessé + persistant), n’en roule AUCUN, résolus par les applicateurs', () => {
@@ -538,7 +538,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
   });
 });
 
-// ── Maladies transmises par l'eau (MSRC 16, Mort sur le Reik Compagnon) ──────────────────────────
+// ── Maladies transmises par l'eau (MSRC 53-56, Mort sur le Reik Compagnon) ──────────────────────────
 import { COND, testStatePenalty, combatTestPenalty } from './conditions';
 import { passiveMods } from './trauma';
 
@@ -554,7 +554,7 @@ const activeDisease = (symptomId: string, extra: Partial<import('./disease').Dis
   minutesLeft: 40 * MINUTES_PER_DAY, durationMinutes: 40 * MINUTES_PER_DAY, ...extra,
 });
 
-describe('MSRC 16 — Crampes abdominales : pénalité GLOBALE de Test (testMod, pas charMod)', () => {
+describe('MSRC 53-56 — Crampes abdominales : pénalité GLOBALE de Test (testMod, pas charMod)', () => {
   it('−20 à TOUS les Tests via testMod global (sans fausser les stats dérivées)', () => {
     const c = fullSick({ diseases: [activeDisease('crampes-abdominales')] });
     // Le passif est un testMod global : consommé par testStatePenalty/combatTestPenalty, JAMAIS un charMod.
@@ -567,19 +567,19 @@ describe('MSRC 16 — Crampes abdominales : pénalité GLOBALE de Test (testMod,
   });
 });
 
-describe('Corpus MSRC 16 — passage du symptôme vers les Tests de combat', () => {
+describe('Corpus MSRC 53-56 — passage du symptôme vers les Tests de combat', () => {
   it('le modificateur global des Crampes abdominales atteint le combat', () => {
     const c = fullSick({ diseases: [activeDisease('crampes-abdominales')] });
     expect(combatTestPenalty(c)).toBe(-20);
   });
 });
 
-describe('MSRC 16 — Vers de carie : phase active PERSISTANTE (dégénérescence quotidienne jusqu’à la Mort, l.90-103)', () => {
+describe('MSRC 55 — Vers de carie : phase active PERSISTANTE (dégénérescence quotidienne jusqu’à la Mort, l.90-103)', () => {
   it('la durée du corpus vaut une semaine et le cycle continue à dégénérer à partir de J+8', () => {
     const ficheDuCorpus = maladieAuxDes('vers-de-carie', seq([]), { incubation: 'instant' }, catalogueDu({}));
     expect(ficheDuCorpus?.durationMinutes).toBe(8 * MINUTES_PER_DAY);
     const c = fullSick({ diseases: [contracter('vers-de-carie', seq([]), { incubation: 'instant' })!] });
-    expect(c.diseases![0].durationMinutes).toBe(8 * MINUTES_PER_DAY); // MSRC 16 l.82
+    expect(c.diseases![0].durationMinutes).toBe(8 * MINUTES_PER_DAY); // MSRC 55 l.25
     const steps: { kind: string }[] = [];
     const defer = (s: { kind: string }) => steps.push(s);
     for (let d = 0; d < 7; d++) avancer(c, MINUTES_PER_DAY, seq([]), defer);
@@ -604,7 +604,7 @@ describe('MSRC 16 — Vers de carie : phase active PERSISTANTE (dégénérescenc
   });
 });
 
-describe('MSRC 16 — Vers du Reik : −10 Soc GATÉ visibilité (l.140) + éclatement au 7ᵉ jour', () => {
+describe('MSRC 55 — Vers du Reik : −10 Soc GATÉ visibilité (l.140) + éclatement au 7ᵉ jour', () => {
   it('la Localisation de la cloque part à la porte au premier jour actif, sans un dé du moteur', () => {
     const { specs, defer } = porteEntretien();
     const c = fullSick({ diseases: [contracter('vers-du-reik', seq([]), { incubation: enJours(1) })!] });
@@ -635,7 +635,7 @@ describe('MSRC 16 — Vers du Reik : −10 Soc GATÉ visibilité (l.140) + écla
     expect(c.conditions.find((x) => x.id === 'sonne')?.value).toBe(1);
   });
 
-  it('éclatement à 1 PB : la perte réelle, puis l’État À Terre de 0 PB (MSRC 16 l.136 ; LDB 18 l.15)', () => {
+  it('éclatement à 1 PB : la perte réelle, puis l’État À Terre de 0 PB (MSRC 55 l.78 ; LDB 18 l.15)', () => {
     const c = fullSick({ diseases: [contracter('vers-du-reik', seq([]), { incubation: 'instant' })!] });
     for (let d = 0; d < 6; d++) avancer(c, MINUTES_PER_DAY, seq([]), ignore);
     c.wounds.current = 1;
@@ -648,26 +648,26 @@ describe('MSRC 16 — Vers du Reik : −10 Soc GATÉ visibilité (l.140) + écla
   });
 });
 
-// ── Corrections coordinateur : permanence des Traits de table (l.103) + rampe d'incubation (l.138) ──
+// ── Corrections coordinateur : permanence des Traits de table (MSRC 55 l.40) + rampe d'incubation (MSRC 55 l.66) ──
 import { activeDiseaseTestMod } from './disease';
 import { dropExpiredGrantedTraits } from './grantedTraits';
 import { deFixe, desDuTest, desEnSuite } from './dice.testkit';
 import { opsAuxDes } from './opsAuxDes.testkit';
 
-describe('MSRC 16 — Vers de carie : Traits de table PERMANENTS (l.103)', () => {
+describe('MSRC 55 — Vers de carie : Traits de table PERMANENTS (MSRC 55 l.40)', () => {
   it('grantTrait SANS durée = effet permanent → survit à la guérison + à un balayage d’effets expirés', () => {
     const c = fullSick();
     applyOps(c, [{ op: 'grantTrait', trait: { id: 'nerveux' } }], { auteurId: null, idNeuf: idsDeTest, catalogue }); // rangée 9 de la table
     expect((c.traits ?? []).some((t) => t.id === 'nerveux')).toBe(true);
     const eff = (c.activeEffects ?? []).find((e) => e.grantedTrait?.id === 'nerveux');
-    expect(eff?.duration.scale).toBe('permanent'); // ni horloge ni Rounds → jamais purgé (l.103)
+    expect(eff?.duration.scale).toBe('permanent'); // ni horloge ni Rounds → jamais purgé (MSRC 55 l.40)
     c.diseases = []; // la maladie se termine…
     dropExpiredGrantedTraits(c, []); // …aucun effet EXPIRÉ → le Trait demeure
     expect((c.traits ?? []).some((t) => t.id === 'nerveux')).toBe(true);
   });
 });
 
-describe('MSRC 16 — Vers du Reik : rampe −5/30j sur TOUTE l’infection + décroissance −1/j après la fin (l.138)', () => {
+describe('MSRC 55 — Vers du Reik : rampe −5/30j sur TOUTE l’infection + décroissance −1/j après la fin (MSRC 55 l.74)', () => {
   it('rampe pendant l’incubation (0 → −5 à 30 j → −10 à 60 j)', () => {
     const c = fullSick({ diseases: [contracter('vers-du-reik', seq([]), { incubation: enJours(200), duration: enJours(7) })!] });
     expect(c.diseases![0].phase).toBe('incubation');

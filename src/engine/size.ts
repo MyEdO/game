@@ -2,7 +2,7 @@
  * Trait de créature **Taille** (LDB `85 - Traits de creature.md` l.342-344). Modélisé en INDEX ordinal
  * (0..6) car la mécanique est une COMPARAISON d'écart entre combattants, pas une valeur testée ; sous le `5e`, la
  * comparaison se fait sur les cinq crans du CRB (CRB 115 l.206-216). « Moyenne » = standard implicite des espèces
- * jouables (LDB 14 l.128), sans Trait. Cf. analyse : docs/superpowers/specs/2026-06-07-taille-analyse-reference.md
+ * jouables (LDB 14 l.126), sans Trait. Cf. analyse : docs/superpowers/specs/2026-06-07-taille-analyse-reference.md
  *
  * Données règles (cranCRB, shipboardEnc, blessures, vehicleEnc, degatsDeTaille) : document `sizes.json` du catalogue.
  */
@@ -41,7 +41,7 @@ export const SIZE_ORDER: Record<SizeCategory, number> = {
 const taillesDe = (cat: Catalogue) => datasetDe<typeof sizesDef>(garanti(cat['sizes.json'], 'sizes.json', 'document sizes.json'));
 
 
-/** Enc qu'un être occupe à bord (place d'Équipage/Contenance selon sa Taille), au catalogue `cat`. MDG 12 l.27-35 */
+/** Enc qu'un être occupe à bord (place d'Équipage/Contenance selon sa Taille), au catalogue `cat`. MDG 54 l.27-35 */
 export const sizeShipboardEnc = (cat: Catalogue): Record<SizeCategory, number> => taillesDe(cat).shipboardEnc;
 
 /** Enc qu'un être occupe dans le chargement d'un véhicule terrestre selon sa Taille, au catalogue `cat`. SWC 05 l.11 */
@@ -61,11 +61,11 @@ export const SIZE_LABEL: Record<SizeCategory, string> = {
   monstrueuse: 'Monstrueuse',
 };
 
-/** Taille effective (défaut Moyenne : standard implicite des espèces jouables, LDB 14 l.128). */
+/** Taille effective (défaut Moyenne : standard implicite des espèces jouables, LDB 14 l.126). */
 export const effectiveSize = (size?: SizeCategory): SizeCategory => size ?? 'moyenne';
 
 /** Une possession taillée pour `sizeFor` (absent : objet ordinaire du catalogue) est-elle à la Taille de son porteur
- *  `porteur` ? ADE II 2 l.651 ; ADE II 2 l.750 ; LDB 10 l.939-943 */
+ *  `porteur` ? ADE II 12 l.7 ; ADE II 12 l.108 ; LDB 10 l.939-943 */
 export const possessionASaTaille = (sizeFor: SizeCategory | undefined, porteur: SizeCategory | undefined): boolean =>
   sizeFor === undefined ? SIZE_ORDER[effectiveSize(porteur)] <= SIZE_ORDER.moyenne : sizeFor === effectiveSize(porteur);
 
@@ -85,7 +85,7 @@ export const sizeGap = (a: SizeCategory | undefined, b: SizeCategory | undefined
   cranDeTaille(a, cat) - cranDeTaille(b, cat);
 
 /** Ce qu'une armure gagne à chaque cran de Taille sous chaque cœur : rien au `4e`, où elle suit la version des possessions
- *  (ADE II 02 l.748), le barème par cran au `5e`. CRB 087 l.56 */
+ *  (ADE II 12 l.106), le barème par cran au `5e`. CRB 087 l.56 */
 const ARMURE_PAR_CRAN: Record<Coeur, (cat: Catalogue) => { enc: number; price: number } | undefined> = {
   '4e': () => undefined,
   '5e': (cat) => taillesDe(cat).versionDePossession?.armureParCran,
@@ -114,7 +114,7 @@ export function dosesALaTaille(doses: number, s: SizeCategory | undefined, d: Do
 export interface PossessionVersionnable { armure: boolean; famille: string | undefined; sizeFor?: SizeCategory }
 
 /** La version à la Taille `taille` d'une possession ordinaire : son Encombrement à cette Taille et le facteur de son prix ;
- *  `undefined` quand cette Taille n'en a pas, dont la Moyenne, pour qui la possession ordinaire est faite. ADE II 02 l.748 ;
+ *  `undefined` quand cette Taille n'en a pas, dont la Moyenne, pour qui la possession ordinaire est faite. ADE II 12 l.106 ;
  *  CRB 087 l.56 */
 function versionALaTaille(taille: SizeCategory, armure: boolean, cat: Catalogue): { enc: (enc: number) => number; prix: number } | undefined {
   if (taille === 'moyenne') return undefined;
@@ -129,7 +129,7 @@ function versionALaTaille(taille: SizeCategory, armure: boolean, cat: Catalogue)
 
 /** La Taille pour laquelle naît, chez un porteur de Taille `porteur`, un objet de l'entrée `entree` : celle de son entrée
  *  quand elle est faite pour une Taille, sinon celle du porteur quand une version existe pour elle et pour sa famille, sinon
- *  aucune (objet ordinaire). ADE II 02 l.649, l.651, l.748 ; CRB 087 l.56 ; #4091 */
+ *  aucune (objet ordinaire). ADE II 12 l.5, l.7, l.106 ; CRB 087 l.56 ; #4091 */
 export function tailleALaNaissance(entree: PossessionVersionnable, porteur: SizeCategory | undefined, cat: Catalogue): SizeCategory | undefined {
   if (entree.sizeFor) return entree.sizeFor;
   const taille = effectiveSize(porteur);
@@ -139,7 +139,7 @@ export function tailleALaNaissance(entree: PossessionVersionnable, porteur: Size
 }
 
 /** La version de Taille que porte un objet fait pour `sizeFor` quand son entrée `entree` ne l'est pas pour cette Taille :
- *  son Encombrement et le facteur de son prix ; `undefined` pour un objet de la Taille de son entrée. ADE II 02 l.748 ;
+ *  son Encombrement et le facteur de son prix ; `undefined` pour un objet de la Taille de son entrée. ADE II 12 l.106 ;
  *  CRB 087 l.56 */
 export function versionDeLObjet(sizeFor: SizeCategory | undefined, entree: PossessionVersionnable, cat: Catalogue): { enc: (enc: number) => number; prix: number } | undefined {
   return sizeFor && sizeFor !== entree.sizeFor ? versionALaTaille(sizeFor, entree.armure, cat) : undefined;
@@ -149,17 +149,17 @@ export function versionDeLObjet(sizeFor: SizeCategory | undefined, entree: Posse
 export const versionnable = (t: { categorie: string; subType?: { id: string } | null; sizeFor?: SizeCategory }): PossessionVersionnable =>
   ({ armure: t.categorie === 'armor', famille: t.subType?.id, sizeFor: t.sizeFor });
 
-/** La version de Taille de l'objet `i`, lue sur sa fiche au catalogue `cat` (`versionDeLObjet`). ADE II 02 l.748 ; CRB 087 l.56 */
+/** La version de Taille de l'objet `i`, lue sur sa fiche au catalogue `cat` (`versionDeLObjet`). ADE II 12 l.106 ; CRB 087 l.56 */
 export function versionDeLInstance(i: { trappingId?: string; sizeFor?: SizeCategory }, cat: Catalogue): ReturnType<typeof versionDeLObjet> {
   const t = i.sizeFor && i.trappingId ? entreeDe('trappings', i.trappingId, cat) : undefined;
   return t && versionDeLObjet(i.sizeFor, versionnable(t), cat);
 }
 
-/** Le facteur de prix de la version de Taille de l'objet `i` ; 1 sans version. ADE II 02 l.748 ; CRB 087 l.56 */
+/** Le facteur de prix de la version de Taille de l'objet `i` ; 1 sans version. ADE II 12 l.106 ; CRB 087 l.56 */
 export const facteurDePrixDeLObjet = (i: { trappingId?: string; sizeFor?: SizeCategory }, cat: Catalogue): number => versionDeLInstance(i, cat)?.prix ?? 1;
 
 /** Le facteur de prix de l'objet de la fiche `t` qui naît chez un porteur de Taille `porteur` (`tailleALaNaissance`) ; 1 pour
- *  un objet ordinaire. ADE II 02 l.748 ; CRB 087 l.56 ; #4091 */
+ *  un objet ordinaire. ADE II 12 l.106 ; CRB 087 l.56 ; #4091 */
 export function facteurDePrixALaNaissance(t: Parameters<typeof versionnable>[0], porteur: SizeCategory | undefined, cat: Catalogue): number {
   const v = versionnable(t);
   return versionDeLObjet(tailleALaNaissance(v, porteur, cat), v, cat)?.prix ?? 1;
@@ -167,7 +167,7 @@ export function facteurDePrixALaNaissance(t: Parameters<typeof versionnable>[0],
 
 /** L'objet `i` est-il impossible à utiliser pour un porteur de Taille `porteur` : hors de sa Taille (`possessionASaTaille`)
  *  et de ceux que le catalogue `cat` dit impossibles ainsi, par sa fiche, ou par son Groupe quand il est fait pour plus petit.
- *  ADE II 02 l.750 ; ADE II 04 l.306 */
+ *  ADE II 12 l.108 ; ADE II 21 l.304 */
 export function impossibleHorsDeSaTaille(i: { trappingId?: string; sizeFor?: SizeCategory }, porteur: SizeCategory | undefined, cat: Catalogue): boolean {
   if (i.trappingId === undefined || possessionASaTaille(i.sizeFor, porteur)) return false;
   const { impossiblesHorsDeTaille = [], groupesImpossiblesTropPetits = [] } = taillesDe(cat).versionDePossession ?? {};
@@ -176,13 +176,13 @@ export function impossibleHorsDeSaTaille(i: { trappingId?: string; sizeFor?: Siz
   return SIZE_ORDER[effectiveSize(i.sizeFor)] < SIZE_ORDER[effectiveSize(porteur)] && groupesImpossiblesTropPetits.some((g) => g === groupe);
 }
 
-/** Le compte au Surnombre de chaque Taille sous chaque cœur. LDB 14 l.110 ; CRB 115 l.246-252 */
+/** Le compte au Surnombre de chaque Taille sous chaque cœur. LDB 14 l.108 ; CRB 115 l.246-252 */
 const COMPTE_AU_SURNOMBRE: Record<Coeur, (s: SizeCategory, cat: Catalogue) => number> = {
   '4e': () => 1,
   '5e': (s, cat) => taillesDe(cat).compteAuSurnombre[s],
 };
 
-/** Le nombre de créatures que compte un être de Taille `s` au Surnombre, au cœur de `cat`. LDB 14 l.110 ; CRB 115 l.246-252 */
+/** Le nombre de créatures que compte un être de Taille `s` au Surnombre, au cœur de `cat`. LDB 14 l.108 ; CRB 115 l.246-252 */
 export const compteAuSurnombre = (s: SizeCategory | undefined, cat: Catalogue): number =>
   COMPTE_AU_SURNOMBRE[coeurDeLaPartie(cat)](effectiveSize(s), cat);
 
@@ -278,7 +278,7 @@ export function woundsForSize(bonusDe: (k: CharKey) => number, size: SizeCategor
 }
 
 /**
- * Taille conférée par une liste de talents (LDB 10 l.943, ADE II 02 l.257, #572) : la catégorie du
+ * Taille conférée par une liste de talents (LDB 10 l.943, ADE II 08 l.156, #572) : la catégorie du
  * PREMIER talent qui en porte une (`sizeOf`, lecture de `TalentData.size` injectée par l'appelant : cette
  * feuille n'importe pas le catalogue), sinon null. Générique — aucun id de talent nommé ici.
  */

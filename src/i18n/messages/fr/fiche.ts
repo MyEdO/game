@@ -121,7 +121,7 @@ export const fiche = {
   'eff.possession.espece': 'Animal trouvé',
   'eff.possession.jeune': 'Jeune à {chance} % ou moins',
   'eff.membreAuHasard.de': 'Membre du bord touché, au hasard',
-  // ── Exposition hydrique (MSRC 16 — Maladies transmises par l'eau). ──
+  // ── Exposition hydrique (MSRC 53-56 — Maladies transmises par l'eau). ──
   'eff.maladieDeLEau': 'Maladie transmise par l’eau',
   'eff.titreDeLEau': 'Eau souillée',
   'eff.expositionHydrique': 'Exposition hydrique ({mode}){detail}',
@@ -290,7 +290,7 @@ export const fiche = {
   'traitArg.range': 'Portée',
   'traitArg.paren': '({what})',
   // ── #1318 V8c₅ — EMPLACEMENTS DE CARRIÈRE et Domaines d'Arcane (`engine/careerSlots.ts`, `slot.*`,
-  // LDB 10 « Schéma des Talents » / LDB 46 l.177, repris VDM 02 l.190-192). `reason` → `refus.designateRefused`.
+  // LDB 10 « Schéma des Talents » / LDB 46 l.180, repris VDM 10 l.190-192). `reason` → `refus.designateRefused`.
   // Emplacement de spécialisation NON DÉSIGNÉ, régime LIBRE (`LDB 09 l.40`) — porte unique de rendu
   // `data/index.ts#choixLabel`, composée par `skillRefLabel` et `advancementLabel`. #1548
   'ref.auChoix': '{base} ({mot})',
@@ -300,7 +300,7 @@ export const fiche = {
   // Liants des faces d'affichage de la donnée (#1988) — lus AUSSI par les parseurs de saisie « format
   // livre » (`data/refFormatLivre.ts`) : l'affichage et la saisie partagent la même clé.
   'ref.ou': 'ou',
-  // Le Savoir du lieu traversé d'un Test « de X ou de Y » (`duTrajet`). EDOC 08 l.27
+  // Le Savoir du lieu traversé d'un Test « de X ou de Y » (`duTrajet`). EDOC 050 l.9
   'ref.duLieu': '{base} du lieu',
   // Tête de « n parmi », partagée par le texte (`advancementLabel`) et les chips (`EntityChoice`).
   'ref.parmi': '{n} parmi :',

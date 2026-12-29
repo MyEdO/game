@@ -102,7 +102,7 @@ describe('Convalescence des Blessures critiques (LDB 18)', () => {
     const c = C({ traumas: avecSequelles([], [t]), criticalWounds: 1 });
     const { specs: collected, defer } = porteFracture();
     expect(faitsDe(tickTraumaRecovery(c, 1, defer, cat)), 'la fracture guérie se dit').toEqual([guerie(t.traumaId!, 'jambeD')]);
-    expect(collected[0]?.test, 'LDB 18 l.202 — « Test de Résistance »').toEqual({ skill: { id: 'resistance' } });
+    expect(collected[0]?.test, 'LDB 18 l.200 — « Test de Résistance »').toEqual({ skill: { id: 'resistance' } });
     expect(collected[0]?.kind).toBe('convalescence-fracture'); // Test de fin DIFFÉRÉ en étape
     expect(c.traumas!.length).toBe(0); // la fracture est retirée (résolution déférée)
     expect(c.criticalWounds).toBe(0);
@@ -112,7 +112,7 @@ describe('Convalescence des Blessures critiques (LDB 18)', () => {
     expect(faitsDe(log)).toEqual([{ ...guerie('fracture-mal-ressoudee-membre', 'jambeD'), valeur: 1 }]);
   });
 
-  it('fracture : Test de Résistance de fin RATÉ → séquelle permanente (−5 Ag) (l.300)', () => {
+  it('fracture : Test de Résistance de fin RATÉ → séquelle permanente (−5 Ag) (LDB 18 l.200)', () => {
     const t = tk('fracture', 'mineur', 'jambeG', { be: 4, d10: 5 }); // 35 jours
     const c = C({ traumas: avecSequelles([], [t]), criticalWounds: 1 });
     const { specs, defer } = porteFracture();
@@ -133,7 +133,7 @@ describe('Convalescence des Blessures critiques (LDB 18)', () => {
     expect(c.traumas!.length).toBe(0);
   });
 
-  it('fracture « réduite » par la Guérison (treatTrauma dans la semaine) → pas de Test de fin (l.302)', () => {
+  it('fracture « réduite » par la Guérison (treatTrauma dans la semaine) → pas de Test de fin (LDB 18 l.202)', () => {
     const t = tk('fracture', 'mineur', 'jambeG', { be: 4, d10: 5 }); // 35 j ; fenêtre = >28
     const c = C({ traumas: avecSequelles([], [t]) });
     expect(hasTreatableTrauma(c, cat)).toBe(true); // dans la semaine
@@ -145,7 +145,7 @@ describe('Convalescence des Blessures critiques (LDB 18)', () => {
     expect(c.traumas!.length).toBe(0);
   });
 
-  it('treatTrauma : déchirure mineure raccourcie −1 j −1/DR, une fois ; majeure non accélérée (l.326)', () => {
+  it('treatTrauma : déchirure mineure raccourcie −1 j −1/DR, une fois ; majeure non accélérée (LDB 18 l.220-229)', () => {
     const mineure = C({ traumas: avecSequelles([], [tk('dechirure', 'mineur', 'jambeD', { be: 4, d10: 5 })]) }); // 26 j
     expect(faitsDe(treatTrauma(mineure, 3, undefined, cat))).toEqual([etape('dechirure-jambe-mineure', 'jambeD', { etape: 'raccourcie', jours: 4, reste: 22 })]);
     expect(mineure.traumas![0].recoveryDays).toBe(22); // −(1+3)
@@ -157,7 +157,7 @@ describe('Convalescence des Blessures critiques (LDB 18)', () => {
     expect(majeure.traumas![0].recoveryDays).toBe(before); // pas d'accélération
   });
 
-  it('fracture à la TÊTE mal ressoudée → séquelle de Langue permanente (l.300/309)', () => {
+  it('fracture à la TÊTE mal ressoudée → séquelle de Langue permanente (LDB 18 l.200)', () => {
     const t = tk('fracture', 'majeur', 'tete', { be: 4, d10: 5 });
     const c = C({ traumas: avecSequelles([], [t]), skills: [{ id: 'langue', spec: 'reikspiel', advances: 20, characteristic: 'intelligence' } as never] });
     const { specs, defer } = porteFracture();
@@ -186,14 +186,14 @@ describe('Convalescence des Blessures critiques (LDB 18)', () => {
   });
 
   it('parité #365 : prose migrée en donnée (traumas.json), byte-identique à l’ancien code en dur', () => {
-    // Séquelle de fracture mal ressoudée (LDB 18 l.202) — desc lue depuis la fiche.
+    // Séquelle de fracture mal ressoudée (LDB 18 l.200) — desc lue depuis la fiche.
     const membre = C({});
     applyFractureEnd(membre, false, 'mineur', 'jambeG', cat);
     expect(membre.traumas![0].desc).toBe('Sur un échec, vous subirez une pénalité permanente à tous vos Tests d’Agilité pour une blessure au Bras, à la Jambe ou au Torse.');
     const tete = C({});
     applyFractureEnd(tete, false, 'majeur', 'tete', cat);
     expect(tete.traumas![0].desc).toBe('Sur un échec, vous subirez une pénalité permanente à tous vos Tests de Langue s’il s’agit d’une blessure à la tête mal guérie.');
-    // Plaie chirurgicale d'amputation (LDB 18 l.239).
+    // Plaie chirurgicale d'amputation (LDB 18 l.237).
     expect(amputationWoundDesc(cat)).toBe('Toutes les amputations nécessitent d’être traitées par la chirurgie, ce qui signifie qu’une Blessure ne peut pas être soignée tant que vous n’êtes pas passé entre les mains d’un chirurgien.');
   });
 
@@ -233,7 +233,7 @@ describe('#1318 V8c₃ — aucune ligne de séquelle ne rend un ID de Localisati
   });
 });
 
-/** La séquelle guérie se dit par le fait de sa pose, signé −1 : la fiche que la pose a nommée, sa Localisation. LDB 18 l.222 ;
+/** La séquelle guérie se dit par le fait de sa pose, signé −1 : la fiche que la pose a nommée, sa Localisation. LDB 18 l.220 ;
  *  LDB 43 l.97 */
 describe('séquelle guérie : le fait `sequelle` −1 de la fiche posée', () => {
   it('`cureCriticalWound` à 2 sur deux Blessures critiques et une amputation : deux guérisons, l’amputation reste', () => {

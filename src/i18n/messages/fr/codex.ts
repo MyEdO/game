@@ -2452,7 +2452,7 @@ export const codex = {
   'codex.fiche.facteur': '× {n}',
   'codex.fiche.taillesBarresParCategorie': 'Tailles — barres par catégorie',
   'codex.fiche.cranDeTailleCRB': 'Cran de Taille (CRB 115 l.206-216)',
-  'codex.fiche.encombrementOccupeABordSelonLa': 'Encombrement occupé à bord selon la Taille (MDG 12 l.27-35)',
+  'codex.fiche.encombrementOccupeABordSelonLa': 'Encombrement occupé à bord selon la Taille (MDG 54 l.27-35)',
   'codex.fiche.encombrementSurUnVehicule': 'Encombrement sur un véhicule terrestre selon la Taille (SWC 05 l.11)',
   'codex.fiche.enc': '{n} Enc',
   'codex.fiche.empreinteDeGrilleParDefautCote': 'Empreinte de grille par défaut — côté N de N×N (LDB 15 l.12 dit « 2, 4 ou même plus » sans barème : valeurs MAISON)',

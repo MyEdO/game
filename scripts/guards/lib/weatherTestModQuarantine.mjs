@@ -1,4 +1,4 @@
-// QUARANTAINE d'import des CANAUX météo (EDOC 8 l.82, #341 ; MDG 13 l.185, #1936). Les étages
+// QUARANTAINE d'import des CANAUX météo (EDOC 052 l.35, #341 ; MDG 63 l.26, #1936). Les étages
 // propriétaires des LECTEURS de canal vivent dans deux couches (`src/engine`, `src/noyau`) qu'aucun dossier
 // `interne/` ne regroupe (#2724) : seuls ces étages les importent.
 // Module ESM pur (node nu).
@@ -23,7 +23,7 @@ export function scanNamedImport(contenu, symbol) {
 export const CHANNEL_SYMBOL = 'weatherTestMods';
 export const CHANNEL_ALLOWED = ['src/engine/combat.ts', 'src/noyau/ligneDeJet.ts', 'src/noyau/travelPostes.ts'];
 
-/** Le LECTEUR des Précipitations sur le pont (MDG 13 l.185, #1936) : le monteur canonique d'une ligne de
+/** Le LECTEUR des Précipitations sur le pont (MDG 63 l.26, #1936) : le monteur canonique d'une ligne de
  *  jet (déclaration `pont`) et les étages du moteur de combat (`Combatant.envPrecipitation`). */
 export const PRECIP_SYMBOL = 'precipitationTestMods';
 export const PRECIP_ALLOWED = ['src/engine/combat.ts', 'src/noyau/ligneDeJet.ts'];

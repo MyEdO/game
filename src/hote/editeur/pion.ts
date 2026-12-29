@@ -221,7 +221,7 @@ function inventaire(s: SessionDEdition, ent: Scene['entities'][number]): (Choix 
 }
 
 /** Le parcours de carrière du personnage `ent`, s'il part d'une fiche du catalogue de la session `s`
- *  (`ficheDePersonnage`, EDO 11 l.19), au porteur de son profil : chaque carrière, la dernière actuelle, à son Niveau
+ *  (`ficheDePersonnage`, EDO 79 l.15), au porteur de son profil : chaque carrière, la dernière actuelle, à son Niveau
  *  ou à retirer ; les Talents choisis de chacun de ses Niveaux atteints ; la Compétence de chacun de ses emplacements à
  *  choix ; une carrière à ajouter, qui devient l'actuelle, parmi celles qu'ouvre l'espèce de naissance de la fiche quand elle
  *  en a une (`carriereOuverteA`, ADE3 68 l.5), qui n'offre ni Compétence ni Talent interdit à cette espèce (`interditALEspece`) ; chaque emplacement de dotation de l'actuelle, l'emplacement

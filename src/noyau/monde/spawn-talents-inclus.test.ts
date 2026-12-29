@@ -60,11 +60,11 @@ const tir = (value: number, arg: string) => ({ id: 'a-distance', value, arg, ran
 
 describe.each([['la créature', engage], ['le bloc de scène', copie]] as const)('l’attaque imprimée de %s', (_porte, naitre) => {
   it.each([
-    ['le Triton (MDG 16 l.307, l.327) : 7 + 6 + 3', 79, [cogneur(3)], lame(16, 'trident-de-test'), 16],
-    ['Long Drong, épée (MDG 16) : 5 + 4 + 1', 56, [cogneur(1), tireur(1)], lame(10), 10],
-    ['Long Drong, pistolet (MDG 16) : l’Indice oublie le bonus', 56, [cogneur(1), tireur(1)], tir(8, 'pistolet-de-test'), 9],
+    ['le Triton (MDG 91 l.28, l.48) : 7 + 6 + 3', 79, [cogneur(3)], lame(16, 'trident-de-test'), 16],
+    ['Long Drong, épée (MDG 93) : 5 + 4 + 1', 56, [cogneur(1), tireur(1)], lame(10), 10],
+    ['Long Drong, pistolet (MDG 93) : l’Indice oublie le bonus', 56, [cogneur(1), tireur(1)], tir(8, 'pistolet-de-test'), 9],
     ['Wolfgard Hohmann : 4 + 4, l’Indice oublie le bonus', 42, [cogneur(1)], lame(8), 9],
-    ['le cultiste de la Lune, arc long (ZI 07 l.121) : 4 + 4 + 2', 40, [tireur(2)], tir(10, 'arc-de-test'), 10],
+    ['le cultiste de la Lune, arc long (ZI 33 l.57) : 4 + 4 + 2', 40, [tireur(2)], tir(10, 'arc-de-test'), 10],
     ['un Indice qui ne compte qu’une part du bonus', 40, [cogneur(3)], lame(9), 11],
     ['un Indice sous Bonus de Force et arme', 40, [cogneur(1)], lame(6), 7],
     ['une arme sans Dégâts au catalogue', 40, [cogneur(2)], lame(9, 'relique-de-test'), 9],
@@ -73,7 +73,7 @@ describe.each([['la créature', engage], ['le bloc de scène', copie]] as const)
     expect([c.weapons[0].damage, coup(c)]).toMatchObject([{ flat: trait.value }, degats]);
   });
 
-  it('Brise-Krag (ZI 02 l.112-118) : ses Cornes à 13, à l’attaque comme à la gratuite, sa Charge en plus', () => {
+  it('Brise-Krag (ZI 12 l.36-42) : ses Cornes à 13, à l’attaque comme à la gratuite, sa Charge en plus', () => {
     const c = naitre(profil(65, [cogneur(2), { id: CHARGEUR, times: 3 }], { id: 'arme', value: 13, arg: 'Cornes nasales', natural: true }, { id: 'cornes', value: 13 }));
     expect([coup(c), coup(c, gratuite(c, 'cornes'))]).toEqual([13, 13]);
     c.chargedThisTurn = true;

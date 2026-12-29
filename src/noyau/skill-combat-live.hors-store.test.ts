@@ -98,7 +98,7 @@ describe('Substitution sociale en défense LIVE (LDB 09 l.287)', () => {
   });
 });
 
-describe('Cumuler l’Avantage par une Compétence LIVE (LDB 09 l.305-308)', () => {
+describe('Cumuler l’Avantage par une Compétence LIVE (LDB 09 l.303-306)', () => {
   beforeEach(() => { banc.setState({ screen: 'campaign' }); });
 
   it('Intuition réussie → +1 Avantage (plafonné au Bonus d’Int) et Action consommée', () => {
@@ -139,7 +139,7 @@ describe('Cumuler l’Avantage par une Compétence LIVE (LDB 09 l.305-308)', () 
   });
 });
 
-/** LDB 09 l.305-308 ; CRB 020 l.147-213 ; #6168 */
+/** LDB 09 l.303-306 ; CRB 020 l.147-213 ; #6168 */
 describe('Cumuler l’Avantage par une Compétence suit le cœur de la partie', () => {
   beforeEach(() => { banc.setState({ screen: 'campaign' }); });
 

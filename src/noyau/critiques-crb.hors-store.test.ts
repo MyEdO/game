@@ -267,7 +267,7 @@ it.each([undefined, { mode: 'auChoix' }] as const)('une Blessure sans Test pose 
   }
 });
 
-// AA 06 l.556 ; LDB 41 l.170 ; CRB 038 l.76
+// AA 41 l.5 ; LDB 41 l.170 ; CRB 038 l.76
 it.each([true, false])('Sauvagerie sous AA suit la rangée du cœur jusqu’au dernier soin, maintien de la variante %s', (maintien) => {
   const { banc, cible, cat } = duel();
   const aa = composer(bibliothequeDe(cat), { coeur: '5e', regles: { 'combat-aa-blessures': 'aa' } });

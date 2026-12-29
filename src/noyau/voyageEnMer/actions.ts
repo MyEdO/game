@@ -12,7 +12,7 @@ import { reparerPourDeBon } from './reparationPermanente';
 import { reparerAuPort } from './reparationAuPort';
 import { reparerParLeGroupe, portCareenVessel, installerLAmelioration } from './chantier';
 
-/** Les choix du port (`CorpsDesChoix`, MDG 15 l.244) : la relâche à terre. */
+/** Les choix du port (`CorpsDesChoix`, MDG 79 l.164) : la relâche à terre. */
 export function choixDuVoyageEnMer(get: Get, set: Set) {
   return {
     relacheATerre: { accorder: (accorder) => trancherLaRelache(get, set, accorder) },

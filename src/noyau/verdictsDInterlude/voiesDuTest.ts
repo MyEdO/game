@@ -147,7 +147,7 @@ const tientLeTestDeLEquipe = (s: Pick<EtatDInterlude, 'party'>, h: Combatant, ch
   chantier !== undefined && (!s.party.some(({ id }) => id === chantier.ouvrage.specialiste) ? (chantier.ouvrage.equipiers ?? []).some((id) => id !== h.id) : chantier.ouvrage.specialiste === h.id);
 
 /** La Difficulté qu'impose au Test de `h` l'ouvrage à DR fixe `o` de `def`, engagé (`chantier`) ou que compose sa période
- *  (`difficulteDeLOuvrage`). VDM 03 l.663-679, l.734-787 */
+ *  (`difficulteDeLOuvrage`). VDM 21 l.42-58, l.113-166 */
 function difficulteDuTravail(s: EtatDInterlude, h: Combatant, def: ActivityDef, o: OuvrageFixe, chantier: Chantier | undefined): Difficulty | undefined {
   if (chantier) return difficulteDeLOuvrage(o, optionsRetenues(o, chantier.ouvrage), chantier.ouvrage.aPreparer === true);
   const c = s.interlude?.perHero[h.id]?.composition;
@@ -161,7 +161,7 @@ const drDeLObjet = (objet: Chantier['ouvrage']['objet'], cat: Catalogue): LigneD
 /** Voies du Test de l'ouvrage que `h` engage ou poursuit (`chantier`) par `def` : du Métier dont il a l'outillage
  *  (`metierDeLOuvrage`), à la Difficulté de l'objet qu'il fait ou de la rune qu'il grave (`coteDeLaRune`), sinon celles de l'Activité et de son
  *  équipe, à celle du travail (`difficulteDuTravail`) ; `undefined` sans objet en cours ou sans Métier.
- *  LDB 23 l.76-95 ; LSS 42 l.17, l.50 ; DPG 33 l.7, l.33 */
+ *  LDB 23 l.74-93 ; LSS 42 l.17, l.50 ; DPG 33 l.7, l.33 */
 function voiesDeLOuvrage(s: EtatDInterlude, h: Combatant, def: ActivityDef, chantier: Chantier | undefined): { voies?: VoieDActivite[]; mods?: ModLine[]; surLeDR?: LigneDeDR[] } | undefined {
   const fixe = ouvrageFixeDe(def);
   const { objet, rune } = chantier?.ouvrage ?? {};
@@ -184,8 +184,8 @@ function voiesDeLOuvrage(s: EtatDInterlude, h: Combatant, def: ActivityDef, chan
 
 /** Voies du Test d'Activité que son résolveur DÉRIVE du héros (`OUVERTURE` `derivee`), et les
  *  modificateurs qu'il pose ; `{}` = les voies déclarées par la donnée ; `undefined` = la cible ou la
- *  compétence que l'ouverture lit manque. LDB 08 l.110, LDB 23 l.66-102, LDB 23 l.220-234, ACE 12 l.21,
- *  ADE II 4 l.41, VDM 02 l.129-141, ADE3 11 l.19 */
+ *  compétence que l'ouverture lit manque. LDB 08 l.110, LDB 23 l.64-100, LDB 23 l.218-232, ACE 93 l.21,
+ *  ADE II 21 l.41, VDM 10 l.129-141, ADE3 11 l.19 */
 function voiesDuTest(
   s: EtatDInterlude, h: Combatant, def: ActivityDef, cibles: CiblesChoisies,
 ): { voies?: VoieDActivite[]; mods?: ModLine[]; surLeDR?: LigneDeDR[]; contexte?: ContexteDeTest } | undefined {
@@ -266,11 +266,11 @@ function voiesDuTest(
   }
 }
 
-/** Le bonus au Test d'apprentissage d'un Talent après `echecs` tentatives ratées. LDB 23 l.72 */
+/** Le bonus au Test d'apprentissage d'un Talent après `echecs` tentatives ratées. LDB 23 l.70 */
 export const bonusDesEchecs = (echecs: number): number => 10 * echecs;
 
 /** La ligne du Soutien que ses familiers et les employés de son Entreprise donnent au héros `h` sur le Test `test` d'une
- *  Activité ; aucune sans aidant. PUR. LDB 12 l.195 ; VDM 13 l.528 ; ADE3 11 l.21 */
+ *  Activité ; aucune sans aidant. PUR. LDB 12 l.195 ; VDM 83 l.169 ; ADE3 11 l.21 */
 export function soutienDInterlude(s: EtatDInterlude, h: Combatant, test: SujetDuJet): ModLine[] {
   const cat = catalogueDu(s);
   const familiers = animauxDuHeros(s, h, { auFamilier: true }).map((p) => laBeteHorsRencontre(p, cat));

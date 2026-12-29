@@ -1,5 +1,5 @@
 /** Les armes magiques : ce que la donnée d'une Qualité donne à l'arme, à qui la tient et à qui la porte.
- *  ADE II 04 l.208-251 ; MyEdO/game#739 */
+ *  ADE II 21 l.206-249 ; MyEdO/game#739 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -64,7 +64,7 @@ function porteur(cat: Catalogue, tenue: ItemInstance | undefined, { fourreau, sa
 }
 const ennemi = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({ id: 'e', kind: 'ennemi', ...over });
 
-describe.each(COEURS)('ce que la Qualité donne selon le type de l’arme (ADE II 04 l.224, l.233), cœur %s', (_nom, cat) => {
+describe.each(COEURS)('ce que la Qualité donne selon le type de l’arme (ADE II 21 l.222, l.231), cœur %s', (_nom, cat) => {
   it('au corps à corps : la Qualité conférée et la Caractéristique ; à distance : ni l’une ni l’autre', () => {
     const base = effectiveChar(porteur(cat, arme('epee', 'melee')), 'capacite-de-combat', cat);
     const [lame, arc] = [porteur(cat, arme('epee', 'melee', 'vive-fx')), porteur(cat, arme('arc', 'distance', 'vive-fx'))];
@@ -85,7 +85,7 @@ it('l’Initiative de combat au cœur 4e compte l’ajout de l’arme (LDB 13 l.
   expect(valeur('vive-fx') - valeur()).toBe(10);
 });
 
-describe.each(COEURS)('utilisateur et porteur (ADE II 04 l.212), cœur %s', (_nom, cat) => {
+describe.each(COEURS)('utilisateur et porteur (ADE II 21 l.210), cœur %s', (_nom, cat) => {
   const immunise = (c: Combatant) => psychImmuneToFrom(c, sourceCombattant(ennemi()), 'peur', cat);
   it('une Qualité `agit: fourreau` immunise l’arme tenue ou rangée dans un set, jamais au fond du sac', () => {
     const hardie = () => arme('hardie', 'melee', 'hardie-fx');
@@ -96,12 +96,12 @@ describe.each(COEURS)('utilisateur et porteur (ADE II 04 l.212), cœur %s', (_no
     const hardie = () => arme('hardie', 'melee', 'hardie-en-main-fx');
     expect([porteur(cat, hardie()), porteur(cat, arme('epee', 'melee'), { fourreau: hardie() })].map(immunise)).toEqual([true, false]);
   });
-  it('la Peur que donne l’arme se lit tant qu’elle est tenue (l.223)', () => {
+  it('la Peur que donne l’arme se lit tant qu’elle est tenue (ADE II 21 l.221)', () => {
     const peur = (c: Combatant) => fearSourceFor(ennemi(), sourceCombattant(c), undefined, cat);
     expect([porteur(cat, arme('terrible', 'melee', 'terrible-fx')), porteur(cat, arme('epee', 'melee'), { fourreau: arme('terrible', 'melee', 'terrible-fx') })].map(peur))
       .toEqual([{ kind: 'peur', indice: 1 }, null]);
   });
-  it('les États nommés se taisent pendant un combat, et pèsent hors de lui (l.226)', () => {
+  it('les États nommés se taisent pendant un combat, et pèsent hors de lui (ADE II 21 l.224)', () => {
     const extenue = (over: Partial<Combatant>) => porteur(cat, arme('v', 'melee', 'vigoureuse-fx'), { conditions: [{ id: 'extenue', value: 2 }] as Combatant['conditions'], ...over });
     const penalite = (c: Combatant) => combatTestPenalty(c, {}, cat);
     const nu = porteur(cat, arme('epee', 'melee'), { conditions: [{ id: 'extenue', value: 2 }] as Combatant['conditions'], initiative: 30 });
@@ -110,7 +110,7 @@ describe.each(COEURS)('utilisateur et porteur (ADE II 04 l.212), cœur %s', (_no
   });
 });
 
-it('la garde par Force Mentale ne vaut que contre le Trait qu’elle nomme ; la plus dure l’emporte (l.240)', () => {
+it('la garde par Force Mentale ne vaut que contre le Trait qu’elle nomme ; la plus dure l’emporte (ADE II 21 l.238)', () => {
   const feroce = porteur(CAT_4E, arme('f', 'melee', 'feroce-fx'));
   const [bete, homme] = [ennemi({ traits: [{ id: 'bestial' }] as Combatant['traits'] }), ennemi()];
   expect([bete, homme].map((a) => gardeParFM(a, feroce, CAT_4E)?.difficulty)).toEqual(['complexe', undefined]);
@@ -118,7 +118,7 @@ it('la garde par Force Mentale ne vaut que contre le Trait qu’elle nomme ; la 
   expect([bete, homme].map((a) => gardeParFM(a, feroce, CAT_4E)?.difficulty)).toEqual(['complexe', 'accessible']);
 });
 
-describe('Avantage compté en plus face à une créature Instable (l.241)', () => {
+describe('Avantage compté en plus face à une créature Instable (ADE II 21 l.239)', () => {
   let banc: Banc;
   beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT_4E }); });
   const pertes = (...ids: string[]) => {
@@ -135,16 +135,16 @@ describe('Avantage compté en plus face à une créature Instable (l.241)', () =
   });
 });
 
-it('contre l’arme qui ignore les armures non magiques, la pièce magique protège (l.221)', () => {
+it('contre l’arme qui ignore les armures non magiques, la pièce magique protège (ADE II 21 l.219)', () => {
   const vetu = (...ids: string[]) => combattantDeTest({ items: [{ uid: 'plastron', label: 'plastron', kind: 'armor', subType: 'plaque', pa: 2, locs: ['corps'], enc: 1, equipped: true, qualities: ids.map((id) => ({ id })) }] as ItemInstance[] });
   expect([vetu(), vetu('magique-fx')].map((c) => bypassedAP(c, 'corps', 'nonMagic', 2, CAT_4E))).toEqual([2, 0]);
 });
 
-it('les Dégâts fixes d’une Qualité s’ajoutent au coup (l.284)', () => {
+it('les Dégâts fixes d’une Qualité s’ajoutent au coup (ADE II 21 l.282)', () => {
   expect(qualityDamageStep({ qualities: [{ id: 'plus-un-fx' }] }, { effDR: 2, units: 7 }, [], CAT_4E)).toEqual({ dmgDR: 2, bonus: 1 });
 });
 
-it('les Blessures d’une arme de fléau doublent contre la créature nommée, elle seule (l.245)', () => {
+it('les Blessures d’une arme de fléau doublent contre la créature nommée, elle seule (ADE II 21 l.243)', () => {
   const lame = { ...porteur(CAT_4E, arme('f', 'melee')).weapons[0], qualities: [{ id: 'fleau-fx', arg: 'fimir' }] } as Combatant['weapons'][number];
   const pertes = (degats: number, ...groups: string[]) => woundsFromHit(lame, ennemi({ groups }), 'corps', degats, 0, 1, undefined, CAT_4E);
   const nue = pertes(12);
@@ -161,7 +161,7 @@ describe.each(COEURS)('ce que l’arme change au tour, cœur %s', (_nom, cat) =>
   } as never });
   const degaines = () => banc.getState().battle!.log.filter(({ entree }) => entree.sorte === 'geste' && entree.geste.verbe === 'degainer').length;
 
-  it('l’arme qui sort du fourreau déclenche ce qu’elle porte ; celle que l’autre set tient aussi, non (l.225)', () => {
+  it('l’arme qui sort du fourreau déclenche ce qu’elle porte ; celle que l’autre set tient aussi, non (ADE II 21 l.223)', () => {
     const rage = () => arme('rage', 'melee', 'rageuse-fx');
     auTour(porteur(cat, arme('epee', 'melee'), { fourreau: rage() }));
     banc.getState().prendreLaPanoplie('h', 'autre');
@@ -173,7 +173,7 @@ describe.each(COEURS)('ce que l’arme change au tour, cœur %s', (_nom, cat) =>
     expect(isFrenzied(vif())).toBe(false);
   });
 
-  it('l’Action de plus : une au Round nommé, l’Action prise, l’arme tenue ou au fourreau (l.238)', () => {
+  it('l’Action de plus : une au Round nommé, l’Action prise, l’arme tenue ou au fourreau (ADE II 21 l.236)', () => {
     const offerte = (h: Combatant, round = 1, acted = true) => {
       auTour(h, round);
       banc.setState({ battle: { ...banc.getState().battle!, acted } });
@@ -196,7 +196,7 @@ describe.each(COEURS)('ce que l’arme change au tour, cœur %s', (_nom, cat) =>
     expect([battle, { ...battle, actionsDePlus: 1 }].map((b) => wastesAction(vif(), b, null, cat))).toEqual([true, false]);
   });
 
-  it('au début du Round, le joueur choisit un Atout que l’arme n’a pas, pour ce Round (l.249)', () => {
+  it('au début du Round, le joueur choisit un Atout que l’arme n’a pas, pour ce Round (ADE II 21 l.247)', () => {
     auTour(porteur(cat, arme('m', 'melee', 'changeante-fx', 'lourde-fx')));
     const options = () => banc.getState().pendingCascade?.participants.find((e) => e.kind === 'choixDOp')?.options?.map((o) => o.key);
     const declencher = () => fireTriggers(banc.getState, vif(), 'onRoundStart', { set: banc.setState });

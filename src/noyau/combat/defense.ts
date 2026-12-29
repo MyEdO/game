@@ -84,7 +84,7 @@ export function coupEnCours(s: Pick<Jeu, 'pendingCascade' | 'suspendedCascades'>
 /** L'étape de choix Piéger ou Critique d'une parade Piège-lame, avec ses lignes de portée et d'issue : le flux de la mêlée
  *  et l'outillage de recette la poussent (`pushChoice`). Sous `arrachement`, chaque option dit aussi si le défenseur saisit
  *  la lame (offert quand `saisie`) et s'il tente de la briser. Le défaut est le choix de l'IA : piéger, saisir si elle le
- *  peut, tenter la brisure ; le geste du Critique en parade, lame à portée. LDB 62 l.278-280 ; CRB 086 l.270-272 */
+ *  peut, tenter la brisure ; le geste du Critique en parade, lame à portée. LDB 62 l.276-278 ; CRB 086 l.270-272 */
 export function choixPiegeLame(
   pbt: PendingBladeTrap, defenseur: Combatant, attaquant: Combatant, parade: Weapon, regime: NonNullable<QualityCapabilities['piegeALame']>, saisie: boolean,
 ): ChoiceSpec {
@@ -108,7 +108,7 @@ export function choixPiegeLame(
 
 /** Pousse le choix Piéger/Critique (`choixPiegeLame`) et y suspend le Coup Critique sur l'attaquant, avec l'attaquant
  *  d'avant le coup. Sous `arrachement`, la saisie au vol est offerte au défenseur qui porte un effet `onSaisieEnLAir`, a
- *  du Momentum à dépenser et une main libre qui peut tenir la lame. LDB 62 l.278 ; LDB 17 l.32 ; CRB 086 l.272 ;
+ *  du Momentum à dépenser et une main libre qui peut tenir la lame. LDB 62 l.276 ; LDB 17 l.32 ; CRB 086 l.272 ;
  *  CRB 021 l.195 */
 export function proposerLePiegeALame(get: Get, set: SetFn, pbt: PendingBladeTrap, defenseur: Combatant, attaquant: Combatant, parade: Weapon): void {
   const etat = get();
@@ -127,7 +127,7 @@ export function proposerLePiegeALame(get: Get, set: SetFn, pbt: PendingBladeTrap
 
 /** Les modes de défense de `target` contre le tir de `attacker` à `distanceTiles` cases, qui que tienne `target` ; vide
  *  quand aucune défense n'est due. Le SEUL prédicat de l'ouverture (`verdictDeDefenseReactive`, `surfacedDefensePending`) et du
- *  hasard qui l'attend (`tirAuHasard`). LDB 14 l.40, l.44, l.116 ; LDB 62 l.296 */
+ *  hasard qui l'attend (`tirAuHasard`). LDB 14 l.40, l.44, l.114 ; LDB 62 l.294 */
 export function modesDeDefenseDus(s: JeuAvecCatalogue, attacker: Combatant, target: Combatant, weapon: Weapon, distanceTiles?: number): ReturnType<typeof rangedDefenseModes> {
   if (etapeDeLaDefense(s) || isInanimate(target)) return [];
   const cat = catalogueDu(s);
@@ -201,7 +201,7 @@ function verdictDeDefenseReactive(s: JeuAvecCatalogue, attacker: Combatant, targ
   const jeteur = (weapon?.type === 'melee' ? quiDefend(s, attacker, target) : undefined) ?? target;
   if (!defenseSurfaced(s, jeteur)) return { refus: 'non-surfacee' };
   if (s.battle && motifDeSeparation(s.battle.combatants, attacker, target, cat, weapon?.uid)) return { refus: 'bord-ferme' };
-  // TIR : LDB 62 l.296 ; LDB 14 l.40 ; LDB 14 l.44. LoS acquise : l'IA ne tire que si elle voit (doAttack).
+  // TIR : LDB 62 l.294 ; LDB 14 l.40 ; LDB 14 l.44. LoS acquise : l'IA ne tire que si elle voit (doAttack).
   if (weapon?.type === 'distance') {
     const distanceTiles = distanceDeLAttaque(s, attacker, target, weapon, cat);
     const modes = modesDeDefenseDus(s, attacker, target, weapon, distanceTiles);
@@ -297,8 +297,8 @@ export function maybeOpenDefense(
  *
  * Gardes : jet d'attaquant posé, sans jet de défense au résultat, qui que tienne le défenseur (celle qu'aucun siège ne
  * tient se joue d'office) ; défenseur capable de défendre (`cannotDefend`) et animé ;
- * coup que nul n'oppose (CRB 086 l.246), tir dans le tas (LDB 14 l.106) et pilonnage de zone
- * (AA 10 l.169/171) n'ouvrent aucune fenêtre ;
+ * coup que nul n'oppose (CRB 086 l.246), tir dans le tas (LDB 14 l.104) et pilonnage de zone
+ * (AA 78 l.35/37) n'ouvrent aucune fenêtre ;
  * gardes RAW de mode (portée de mêlée Allonge comprise —
  * RAW-3 ; `rangedDefenseModes` : un tir sans mode reste NON OPPOSÉ, LDB 13 l.125).
  *
@@ -325,7 +325,7 @@ export function surfacedDefensePending(s: JeuAvecCatalogue, attacker: Combatant,
 export function openSurfacedDefense(get: Get, set: SetFn, attacker: Combatant, target: Combatant, weapon: Weapon, pa: AttaqueJetee): boolean {
   if (!surfacedDefensePending(get(), attacker, target, weapon, pa)) return false;
   // Contexte d'OPPOSITION transporté À L'IDENTIQUE de l'appel inline (`resolveAttack`) : `env` (breakdown
-  // d'attaque), « Retenir ses coups » (AA 07 l.59-61) et le proxy des Dégâts du jet figé — sans
+  // d'attaque), « Retenir ses coups » (AA 45 l.37-39) et le proxy des Dégâts du jet figé — sans
   // eux, la même attaque donnerait des Dégâts différents selon qu'elle traverse ou non la fenêtre.
   const { env } = attackEnv(get, attacker, target, weapon);
   const { dmgProxy } = pa.result;
@@ -372,7 +372,7 @@ export function heldGroundStanceBlock(battle: BattleState, c: Combatant, echelle
 /** « TIRER DANS LE TAS » est-il armable ? Même contrat de retour que `heldGroundStanceBlock`. Une posture du tireur,
  * armable face à une cible dont le groupe atteint un seuil de `crowdMod`, ou dont le tir serait dans la mêlée
  * (`engagesDuTirDansLaMelee` non vide). `target` absente = question de contexte (la console arme avant toute cible) :
- * une telle cible suffit. LDB 14 l.106 ; LDB 14 l.116 ; CRB 036 l.199 ; CRB 036 l.205 */
+ * une telle cible suffit. LDB 14 l.104 ; LDB 14 l.114 ; CRB 036 l.199 ; CRB 036 l.205 */
 export function intoCrowdStanceBlock(scene: Scene | null, battle: BattleState, c: Combatant, weapon: Weapon | undefined = undefined, target: Combatant | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   if (!tireSesMunitions(c)) return { motif: 'stanceHeroOnlyCrowd' };
   const tir = weapon ? weapon.type === 'distance' : c.weapons.some((w) => w.type === 'distance');

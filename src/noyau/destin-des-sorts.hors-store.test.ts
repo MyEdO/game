@@ -35,7 +35,7 @@ poserLeDataset('domains', (livre) => [...livre, {
   effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'aveugle' } }] } } }],
 }] as never);
 
-/** Trait de fixture immunisé aux Sorts du Domaine du destin. VDM 13 l.24 */
+/** Trait de fixture immunisé aux Sorts du Domaine du destin. VDM 80 l.16 */
 const IMMUNISE = idDeFixture('trait', 'immunise-au-destin');
 /** Trait de sauvegarde de fixture « 1d10 ≥ Indice » ; un Indice de 1 sauve toujours. LDB 85 l.98 */
 const SAUVEGARDE = idDeFixture('trait', 'sauvegarde-des-sorts');
@@ -48,7 +48,7 @@ const BLESSE_ET_AVEUGLE = { kind: 'effet', effet: { type: 'ops', on: 'target', o
 
 /** Sort offensif non Projectile de fixture : 4 Blessures et Aveuglé. */
 const SORT = sortDeTest('sort-du-destin', { label: 'Sort du destin', effects: BLESSE_ET_AVEUGLE } as Partial<SpellData>) as SpellData;
-/** Le même, à Test opposé (Force Mentale). LDB 46 l.103 */
+/** Le même, à Test opposé (Force Mentale). LDB 46 l.106 */
 const SORT_OPPOSE = sortDeTest('sort-oppose-du-destin', { label: 'Sort opposé du destin', effects: BLESSE_ET_AVEUGLE, opposed: { characteristic: 'force-mentale' } } as Partial<SpellData>) as SpellData;
 /** Sort offensif du Domaine du destin, sans autre effet que 4 Blessures. */
 const SORT_DU_DOMAINE = sortDeTest('sort-du-domaine-du-destin', {
@@ -108,7 +108,7 @@ describe('cœur 5e : sort non Projectile, une fenêtre par cible, dans l’ordre
     expect(coups, 'la négation se dit au journal').toMatchObject([{ issue: { genre: 'manque', cible: 'h1', sort: { id: SORT.id } } }]);
   });
 
-  it('Test opposé perdu par H1, puis nié ; la cible qui a résisté n’a pas de fenêtre : LDB 46 l.103', () => {
+  it('Test opposé perdu par H1, puis nié ; la cible qui a résisté n’a pas de fenêtre : LDB 46 l.106', () => {
     const { banc, mage } = combat('5e', [heros('h1', 3), heros('h2', 5)]);
     const g = banc.getState;
     applyCast(g, banc.setState, PASSE, mage, [vivant(banc, 'h1'), vivant(banc, 'h2')], SORT_OPPOSE, INCANTATION, false, undefined,
@@ -118,7 +118,7 @@ describe('cœur 5e : sort non Projectile, une fenêtre par cible, dans l’ordre
     expect([g().pendingFateSave, etat(banc, 'h1'), etat(banc, 'h2')]).toEqual([null, { blessures: 12, destin: 0, aveugle: false }, { blessures: 12, destin: 1, aveugle: false }]);
   });
 
-  it('une cible immunisée au Domaine du sort n’a pas de fenêtre : VDM 13 l.24', () => {
+  it('une cible immunisée au Domaine du sort n’a pas de fenêtre : VDM 80 l.16', () => {
     const { banc, mage } = combat('5e', [heros('h1', 3, { traits: [{ id: IMMUNISE }] as Combatant['traits'] })]);
     applyCast(banc.getState, banc.setState, PASSE, mage, [vivant(banc, 'h1')], SORT_DU_DOMAINE, INCANTATION, false);
     expect(banc.getState().pendingFateSave).toBeNull();

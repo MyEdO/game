@@ -131,7 +131,7 @@ describe('#1262 lot 2 — l’entretien de fin de Round du héros d’un INVITÉ
     expect(seatOwns(g(), 1, H.id), 'la fenêtre est au siège 1, qui possède le porteur').toBe(true);
   });
 
-  it('Perte de sang AA (AA 07 l.5) : l’Inconscience n’est pas prononcée inline, le Test devient une étape', () => {
+  it('Perte de sang AA (AA 42 l.5) : l’Inconscience n’est pas prononcée inline, le Test devient une étape', () => {
     seedBattleRng(4);
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     const H = setupCoop();
@@ -225,7 +225,7 @@ describe('#1262 lot 2 — les deux prédicats du circuit sont COUPLÉS (le déca
  * Le porteur est chargé d'États choisis pour que le CANAL de la ligne se voie à la CIBLE, pas
  * seulement au découpage : 2 Sonné (−10/pion) et une aura de combat −20 (LDB 85 l.262). Hors canal
  * combat — celui du montage manuscrit — le pool retient le Sonné (−20) et ignore l'aura ; le canal
- * `combat` y somme l'aura, son propre pool (LDB 14 l.95). Une ligne montée sur l'autre canal rate donc
+ * `combat` y somme l'aura, son propre pool (LDB 14 l.93). Une ligne montée sur l'autre canal rate donc
  * la cible de 20 points, et ces tests tombent.
  */
 describe('#1262 lot 4 — les producteurs mintés : la CIBLE ne bouge pas, la base se DÉCOMPOSE', () => {
@@ -242,7 +242,7 @@ describe('#1262 lot 4 — les producteurs mintés : la CIBLE ne bouge pas, la ba
   const sommeLigne = (s: { base?: number; mods?: { value: number }[] }): number =>
     (s.base ?? 0) + (s.mods ?? []).reduce((t, m) => t + m.value, 0);
 
-  it('Perte de sang AA (AA 07 l.5) : cible INCHANGÉE (`testValue`), base NUE et États en lignes nommées', () => {
+  it('Perte de sang AA (AA 42 l.5) : cible INCHANGÉE (`testValue`), base NUE et États en lignes nommées', () => {
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     const H = porteurCharge();
     H.wounds.current = 0;
@@ -256,7 +256,7 @@ describe('#1262 lot 4 — les producteurs mintés : la CIBLE ne bouge pas, la ba
     expect(sommeLigne(step), 'base + Σ mods = cible : aucun écart « autres »').toBe(step.target);
     expect(step.mods?.some((m) => m.value === -20), 'les 2 Sonné sortent en ligne NOMMÉE').toBe(true);
     expect(step.rollLabel, 'Compétence dérivée du catalogue — même libellé qu’avant').toBe('Résistance');
-    expect(step.difficulty, 'AA 07 l.5 : « Test de Résistance Intermédiaire (+0) »').toBe('intermediaire');
+    expect(step.difficulty, 'AA 42 l.5 : « Test de Résistance Intermédiaire (+0) »').toBe('intermediaire');
     expect({ actorId: step.actorId, stake: !!step.stake })
       .toEqual({ actorId: H.id, stake: true });
   });

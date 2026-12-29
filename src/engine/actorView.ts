@@ -45,7 +45,7 @@ import { champParesseux } from '../lib/paresseux';
 import { effectiveMovement } from './encumbrance';
 import { meleeReachRank } from './engagement';
 
-/** Les États de `c` dont des pions sont dus à des sorts lancés, chacun avec ces sorts. EDOC 13 l.443 */
+/** Les États de `c` dont des pions sont dus à des sorts lancés, chacun avec ces sorts. EDOC 104 l.52 */
 export const sortsDesEtatsDe = (c: Pick<Combatant, 'conditions'>): [string, EffectSource[]][] =>
   (c.conditions ?? []).flatMap((x): [string, EffectSource[]][] => {
     const sorts = (x.pionsLies ?? []).flatMap((p) => (p.source?.lancer ? [p.source] : []));

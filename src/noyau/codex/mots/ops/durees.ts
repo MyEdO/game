@@ -62,7 +62,7 @@ function actesInterdits(g: Extract<GameOp, { op: 'restriction' }>['gating'], cat
   ];
 }
 
-/** La rangée de la table `table` que l'op joue sans dé (`rangee`) : ses ops, sinon la table qui la porte. VDM 03 l.485 */
+/** La rangée de la table `table` que l'op joue sans dé (`rangee`) : ses ops, sinon la table qui la porte. VDM 19 l.22 */
 function rangeeDite(o: Extract<GameOp, { op: 'rollTable' }>, table: string, cat: Catalogue): string {
   const choisie = rangeeChoisie(o, cat);
   return choisie ? choisie.ops.filter((op) => op.op !== 'leverLEffetDurable').map((op) => humanizeOp(op, cat)).join(' ; ')

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { recordDIds } from '../ref';
 import { enumNomme } from './enums';
 
-/** `ShipSize` (`src/data/index.ts`) — les sept Tailles de bateau du tableau standard (`MDG 12 l.124-131`),
+/** `ShipSize` (`src/data/index.ts`) — les sept Tailles de bateau du tableau standard (`MDG 55 l.17-24`),
  *  dérivées de la LONGUEUR par `shipSizeOfLength` (`src/engine/shipBuild.ts`). Déclarées ICI une fois :
  *  `ship-construction` (colonne Taille), `sea-perils` (bornes min/max) et `tables-de-coque` (bandes de la
  *  table « Tomber du gréement ») les lisent, aucun ne les réécrit. */
@@ -17,10 +17,10 @@ export const shipSizeSchema = enumNomme({
   monstrueuse: 'Monstrueuse',
 });
 
-/** Le bord d'un poste d'artillerie. MDG 12-13 */
+/** Le bord d'un poste d'artillerie. MDG 54-70 */
 export const posteSideSchema = enumNomme({ proue: 'Proue', tribord: 'Tribord', poupe: 'Poupe', babord: 'Bâbord' });
 
-/** Le coffre d'une pièce : chaque munition du catalogue par son id, sa quantité. MDG 12 l.412-426 */
+/** Le coffre d'une pièce : chaque munition du catalogue par son id, sa quantité. MDG 57 l.45-59 */
 export const coffreDePieceSchema = recordDIds('trapping', nommerNoeud(z.number().int().min(1), { nom: 'quantité' }), 'ammunition');
 
 /** `{x,y}` en CASES de grille — position d'un poste de pont (`vehicles.json`) comme case d'ABORD

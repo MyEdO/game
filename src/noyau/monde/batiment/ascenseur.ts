@@ -1,4 +1,4 @@
-/** L'ASCENSEUR NAIN d'une façade (AU1 p. 7 ; Livre d'Ubersreik, ch. 5 l. 139) : sa cage de charpente croisée et ses poulies, et ce qui y monte
+/** L'ASCENSEUR NAIN d'une façade (AU1 p. 7 ; BIU 17 l.16) : sa cage de charpente croisée et ses poulies, et ce qui y monte
  *  et descend, la cabine et son contrepoids. MyEdO/game#7264 */
 import { atelierDeBati, flush, patine, type AtelierDeBati, type LotDeBati, type PointDeBati } from '../bati/atelier';
 import type { Conduit } from '../bati/cheminees';

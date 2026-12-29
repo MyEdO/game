@@ -27,10 +27,10 @@ export function qualityInstance(q: QualiteDObjetRef): QualityInstance {
   };
 }
 
-/** Qualité d'OBJET magique : `capabilities.objetMagique`. ADE II 04 l.214 ; VDM 12 l.786 */
+/** Qualité d'OBJET magique : `capabilities.objetMagique`. ADE II 21 l.212 ; VDM 78 l.13 */
 const estQualiteMagique = (q: QualityData | undefined): boolean => q?.capabilities?.objetMagique === true;
 
-/** LDB 60 l.9-32 ; VDM 12 l.784-786 */
+/** LDB 60 l.9-32 ; VDM 78 l.11-13 */
 export const fabricationAtouts = memoParIdentite((cat: Catalogue): QualityData['id'][] =>
   collectionDuCatalogue('qualities', cat)
     .filter((q) => q.polarite === 'atout' && q.subType === 'objet' && !estQualiteMagique(q))
@@ -38,24 +38,24 @@ export const fabricationAtouts = memoParIdentite((cat: Catalogue): QualityData['
 );
 
 /** Atouts et Défauts qu'un ouvrage d'Artisanat peut viser : les Atouts de Fabrication (`fabricationAtouts`) et
- *  les Défauts d'Objet de la donnée (`qualities.json`). LDB 60 l.9-62, LDB 23 l.78 */
+ *  les Défauts d'Objet de la donnée (`qualities.json`). LDB 60 l.9-62, LDB 23 l.76 */
 export const qualitesDArtisanat = memoParIdentite((cat: Catalogue) => ({
   atouts: fabricationAtouts(cat),
   defauts: collectionDuCatalogue('qualities', cat).filter((q) => q.polarite === 'defaut' && q.subType === 'objet').map((q) => q.id),
 }));
 
 /** Les capacités magiques qu'un artefact peut recevoir (`artefacts`), toutes ou celles du genre `genre`, hors des runes naines
- *  (`rune`). ADE II 04 l.25-36 ; DPG 33 l.9 */
+ *  (`rune`). ADE II 21 l.25-36 ; DPG 33 l.9 */
 export const capacitesMagiques = (cat: Catalogue, genre?: Id<'artefact'>): QualityData['id'][] =>
   collectionDuCatalogue('qualities', cat)
     .filter((q) => estQualiteMagique(q) && !q.rune && q.artefacts && (genre === undefined || q.artefacts.some((a) => a === genre)))
     .map((q) => q.id);
 
-/** Les matières d'ouvrage du catalogue. ZI 13 l.762-772, l.807-817 */
+/** Les matières d'ouvrage du catalogue. ZI 48 l.13-23, l.57-67 */
 export const matieresDOuvrage = memoParIdentite((cat: Catalogue): QualityData['id'][] =>
   collectionDuCatalogue('qualities', cat).filter((q) => q.matiere).map((q) => q.id));
 
-/** L'objet `t` est-il d'un des Groupes et de la matière que nomme `filtre` ? ZI 13 l.762-772 ; DPG 33 l.31, 34 l.7 */
+/** L'objet `t` est-il d'un des Groupes et de la matière que nomme `filtre` ? ZI 48 l.13-23 ; DPG 33 l.31, 34 l.7 */
 const repondAuFiltreDObjet = (
   t: Pick<TrappingData, 'subType' | 'weaponGroup' | 'matiere'>,
   filtre: { readonly groupes?: readonly string[]; readonly matiere?: string }, cat: Catalogue,
@@ -77,7 +77,7 @@ export function supportRunique(genre: Id<'artefact'>, objet: ObjetOuvre, cat: Ca
   return admet(runique?.supports) ? 'support' : admet(runique?.voisins) ? 'voisin' : undefined;
 }
 
-/** Les matières que peut recevoir l'objet `t`. ZI 13 l.762-772, l.807-817 */
+/** Les matières que peut recevoir l'objet `t`. ZI 48 l.13-23, l.57-67 */
 export const matieresDeLObjet = (t: Pick<TrappingData, 'categorie' | 'subType' | 'weaponGroup' | 'matiere'> | undefined, cat: Catalogue): QualityData['id'][] =>
   (t ? matieresDOuvrage(cat).filter((id) => {
     const m = entreeDe('qualities', id, cat)?.matiere;
@@ -109,7 +109,7 @@ export function avecLaQualite(base: readonly QualityInstance[], q: QualityInstan
   return base.map((x, i) => (i === rang && monte(x) ? { ...x, value: (x.value ?? 1) + (q.value ?? 1) } : x));
 }
 
-/** AA 10 l.136 */
+/** AA 78 l.3 */
 export const groupeDeSiege = (id: string | null | undefined, cat: Catalogue): boolean =>
   !!id && porteLeMarqueur('weaponGroup', 'siege', id, cat);
 
@@ -117,7 +117,7 @@ export const groupeDeSiege = (id: string | null | undefined, cat: Catalogue): bo
 export const objetOuvre = (w: { trappingId?: string; subType?: string | null }, cat: Catalogue): ObjetOuvre | undefined =>
   (w.trappingId === undefined ? undefined : { type: groupeDeSiege(w.subType, cat) ? 'engin' : 'trapping', id: w.trappingId });
 
-/** LDB 63 l.41-58 */
+/** LDB 63 l.39-56 */
 export function matiereDuGroupe(id: string | null | undefined, cat: Catalogue): MatiereDArmure | undefined {
   const groupe = entreeDe('weaponGroups', id, cat);
   return groupe?.kind === 'armour' ? groupe.matiere : undefined;
@@ -133,7 +133,7 @@ export function groupeLuSous(id: string, cat: Catalogue): string {
 /** Une référence de Groupe : l'id d'un objet du moteur, ou la référence `{ id }` d'une entrée de catalogue. */
 type RefDeGroupe = string | { readonly id: string };
 
-/** Le Groupe d'une arme sous `cat` (`groupeLuSous`) : celui qui la régit (`weaponGroup`), sinon son `subType`. AA 10 l.178-193 */
+/** Le Groupe d'une arme sous `cat` (`groupeLuSous`) : celui qui la régit (`weaponGroup`), sinon son `subType`. AA 78 l.44-59 */
 export function groupeDeLArme(arme: { readonly weaponGroup?: RefDeGroupe | null; readonly subType?: RefDeGroupe | null }, cat: Catalogue): string | undefined {
   const ref = arme.weaponGroup ?? arme.subType;
   return ref == null ? undefined : groupeLuSous(typeof ref === 'string' ? ref : ref.id, cat);
@@ -147,7 +147,7 @@ export interface StrateDArmure { readonly types: readonly string[]; readonly pa:
 
 /** Les strates de l'armure d'une pièce `trappingId`, de l'intérieure à l'extérieure : chaque armure d'une pièce dont elle
  *  remplace tous les types y ajoute les siens et ses PA au-delà de la précédente. Aucune hors armure d'une pièce.
- *  CRB 087 l.89 ; LDB 63 l.97 ; #6986 */
+ *  CRB 087 l.89 ; LDB 63 l.95 ; #6986 */
 export function stratesDeLaBande(trappingId: string, cat: Catalogue): readonly StrateDArmure[] {
   const remplace: readonly string[] | undefined = entreeDe('trappings', trappingId, cat)?.remplace;
   if (!remplace) return [];
@@ -166,19 +166,19 @@ export function stratesDeLaBande(trappingId: string, cat: Catalogue): readonly S
 }
 
 /** Les matières qu'une armure d'une pièce de matière `matiere` contient sous la sienne (`remplace`) : le cuir sous la maille
- *  et la plate au cœur 5e, aucune au cœur 4e. CRB 087 l.89 ; LDB 63 l.97 */
+ *  et la plate au cœur 5e, aucune au cœur 4e. CRB 087 l.89 ; LDB 63 l.95 */
 export const matieresDoublees = (matiere: MatiereDArmure, cat: Catalogue): ReadonlySet<MatiereDArmure> => new Set(bandes(cat)
   .filter((b) => matiereDuGroupe(b.subType?.id, cat) === matiere)
   .flatMap((b) => (b.remplace as readonly string[]).flatMap((t) => matiereDuGroupe(t, cat) ?? []))
   .filter((m) => m !== matiere));
 
-/** La couche la plus extérieure des types d'armure de matière `matiere`, 0 sans type. LDB 63 l.60, l.74 */
+/** La couche la plus extérieure des types d'armure de matière `matiere`, 0 sans type. LDB 63 l.58, l.72 */
 export const coucheDeLaMatiere = (matiere: MatiereDArmure, cat: Catalogue): number =>
   Math.max(0, ...collectionDuCatalogue('weaponGroups', cat).flatMap((g) => (g.kind === 'armour' && g.matiere === matiere ? [g.couche] : [])));
 
 /** Les armures d'une pièce actives qui peuvent absorber l'objet `trappingId`, de la plus courte `remplace` à la plus
  *  longue : pour une pièce, celles qui remplacent son type ; pour une armure d'une pièce, elle-même et celles qui
- *  remplacent tous ses types. LDB 63 l.97 ; CRB 087 l.89 ; #4208 */
+ *  remplacent tous ses types. LDB 63 l.95 ; CRB 087 l.89 ; #4208 */
 export function bandesDe(trappingId: string, cat: Catalogue): readonly TrappingData[] {
   const objet = entreeDe('trappings', trappingId, cat);
   if (!objet || objet.categorie !== 'armor' || objet.capabilities?.armureDeMonture) return [];
@@ -228,32 +228,32 @@ export function trappingDesObjetsPuisDuCatalogue(
   return objets.get(id) ?? entreeDe('trappings', id, typeof cat === 'function' ? cat() : cat);
 }
 
-/** ZI 13 l.861 ; VDM 12 l.3 ; ADE II 04 l.490 */
+/** ZI 49 l.3 ; VDM 71 l.3 ; ADE II 21 l.488 */
 export const armesChoisissables = memoParIdentite((cat: Catalogue) => trappingsEnVente(cat)
   .filter((t) => (t.categorie === 'melee' || t.categorie === 'distance') && t.damage != null && !t.unarmed)
   .filter((t) => !estMagiqueDeNaissance(t, cat))
   .map((t: TrappingData) => ({ id: t.id, label: t.label, groupe: groupeDeLArme(t, cat), sizeFor: t.sizeFor, reserveeA: t.reserveeA?.id }))
   .sort((a, b) => parLibelle(a.label, b.label)));
 
-/** L'objet `t` est-il magique de naissance : un artefact, ou porteur d'une Qualité magique ? ADE II 04 l.25-36 */
+/** L'objet `t` est-il magique de naissance : un artefact, ou porteur d'une Qualité magique ? ADE II 21 l.25-36 */
 const estMagiqueDeNaissance = (t: TrappingData, cat: Catalogue): boolean =>
   !!t.artefact || t.qualities.some((r) => estQualiteMagique(entreeDe('qualities', r.id, cat)));
 
 /** Le genre d'artefact de l'objet `t` : le sien, sinon celui qui le couvre quand on l'enchante (`artefacts.json`, `categories`,
- *  `shield`) ; `undefined` : aucun. ADE II 04 l.25-36 */
+ *  `shield`) ; `undefined` : aucun. ADE II 21 l.25-36 */
 export const genreDArtefactDe = (t: Pick<TrappingData, 'categorie' | 'shield' | 'artefact'>, cat: Catalogue): EntreeDuDataset<'artefacts'> | undefined =>
   collectionDuCatalogue('artefacts', cat).find(({ id, categories, shield }) =>
     (t.artefact ? id === t.artefact.id : t.shield ? shield : categories?.includes(t.categorie)));
 
 type DotationDObjet = Extract<TrappingRef, { id: string; type?: never }>;
-/** Un objet ordinaire dont une capacité magique est au choix. ADE II 04 l.25-36 */
+/** Un objet ordinaire dont une capacité magique est au choix. ADE II 21 l.25-36 */
 export type ObjetAEnchanter = Pick<DotationDObjet, 'id' | 'count'> & { qualityChoice: 'magique'; spec?: never; value?: never; appearance?: never };
 /** Un objet qu'un joker magique offre : un artefact du livre, sa spécialisation au choix quand la rangée la tire, ou un objet
  *  à enchanter. */
 export type ObjetMagiqueOffert = DotationDObjet | ObjetAEnchanter;
 
 /** Les objets que donnent les Tableaux des artefacts magiques, sans leur tirage de Particularité, réservé à la génération
- *  aléatoire. ADE II 04 l.21-36, l.154, l.434-505 */
+ *  aléatoire. ADE II 21 l.21-36, l.154, l.432-503 */
 const objetsMagiquesOfferts = memoParIdentite((cat: Catalogue): ObjetMagiqueOffert[] => {
   const enVente = new Map(trappingsEnVente(cat).map((t) => [t.id, t]));
   const vues = new Set<string>();
@@ -277,11 +277,11 @@ const objetsMagiquesOfferts = memoParIdentite((cat: Catalogue): ObjetMagiqueOffe
   return [...offerts.values()];
 });
 
-/** L'objet `t` est-il une arme que son genre d'artefact couvre ? ADE II 04 l.27 */
+/** L'objet `t` est-il une arme que son genre d'artefact couvre ? ADE II 21 l.27 */
 const estArmeDArtefact = (t: TrappingData, cat: Catalogue): boolean =>
   (t.categorie === 'melee' || t.categorie === 'distance') && !!genreDArtefactDe(t, cat)?.categories?.includes(t.categorie);
 
-/** Les objets que le joker magique `ref` offre : tous, ou les seules armes. LDB 08 l.2470 ; HEPG 26 l.17 */
+/** Les objets que le joker magique `ref` offre : tous, ou les seules armes. LDB 08 l.2466 ; HEPG 26 l.17 */
 export const objetsMagiquesChoisissables = (ref: JokerMagique, cat: Catalogue): ObjetMagiqueOffert[] =>
   objetsMagiquesOfferts(cat).filter((o) => ref.wildcard === 'objetMagique' || estArmeDArtefact(garanti(entreeDe('trappings', o.id, cat), o.id, 'objet magique offert'), cat));
 
@@ -294,7 +294,7 @@ export type JokerDArme = Extract<JokerDeDotation, { wildcard: 'arme' }>;
 export type JokerMagique = Exclude<JokerDeDotation, JokerDArme>;
 
 /** L'objet possédé `objet` répond-il au joker `ref` : une arme choisissable, du Groupe qu'il nomme, ou un objet, une arme, magique de
- *  naissance ou par ses qualités ? LDB 08 l.2470 ; HEPG 26 l.17 */
+ *  naissance ou par ses qualités ? LDB 08 l.2466 ; HEPG 26 l.17 */
 export function repondAuJoker(ref: JokerDeDotation, objet: ObjetPossede, cat: Catalogue): boolean {
   if (ref.wildcard === 'arme') return armesChoisissables(cat).some((a) => a.id === objet.id && (ref.groupe === undefined || a.groupe === ref.groupe.id));
   const t = entreeDe('trappings', objet.id, cat);

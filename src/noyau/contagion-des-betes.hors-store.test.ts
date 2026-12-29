@@ -1,7 +1,7 @@
 /**
  * La bête possédée du groupe contracte les maladies comme un héros, sans la Corruption (#6306) : en fin de rencontre,
  * entre porteurs en voyage, et elle garde l'immunité d'une maladie guérie. LDB 20 l.25, l.90, l.127-129, l.206 ;
- * LDB 18 l.298
+ * LDB 18 l.296
  */
 import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -118,7 +118,7 @@ describe('la bête du groupe en fin de rencontre (LDB 20 l.25, l.90 ; #6306)', (
 
   it.each([
     { cas: 'blessure non pansée', panser: false, attendu: [`maladieDeFinDeCombat:chien`] },
-    { cas: 'blessure pansée (LDB 18 l.298)', panser: true, attendu: [] },
+    { cas: 'blessure pansée (LDB 18 l.296)', panser: true, attendu: [] },
   ])('critique sur la bête, $cas : Infection mineure due $attendu', ({ panser, attendu }) => {
     const adverse = combattantDeTest({ id: 'adverse', kind: 'ennemi', label: 'Adverse', porteurDeFiche: FICHE_DE_TEST });
     const { b } = enRencontre(adverse, (c) => {

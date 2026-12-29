@@ -30,7 +30,7 @@ function autresPersonnes(f: Formula, cat: Catalogue): string {
 // GameOp
 // ---------------------------------------------------------------------------
 
-/** Libellé JOUEUR du volet matériau d'`armourPierce.bypass` (LDB 62 l.270) — `undefined`/nombre = pas de volet matériau. */
+/** Libellé JOUEUR du volet matériau d'`armourPierce.bypass` (LDB 62 l.268) — `undefined`/nombre = pas de volet matériau. */
 const armourBypassCatLabel = (b: ArmourBypass | undefined): string | undefined =>
   typeof b === 'object' ? t('codex.op.perceArmure.pa', { n: b.nonMetal }) : typeof b === 'string' ? libelleDeValeur(armourBypassCategorieSchema, b) : undefined;
 

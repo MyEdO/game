@@ -1,4 +1,4 @@
-/** Les atouts d'armure et de bouclier magiques du catalogue, joués sur l'objet porté. ADE II 04 l.343-396 */
+/** Les atouts d'armure et de bouclier magiques du catalogue, joués sur l'objet porté. ADE II 21 l.341-394 */
 import { describe, expect, it } from 'vitest';
 import { bypassedAP } from './armourBypass';
 import { critiqueIgnore, finishMelee } from './combat';
@@ -45,7 +45,7 @@ const enVigueur = (c: Combatant, i = 0) => qualitesEnVigueur(c, c.items![i]).map
 /** Une flamme qui embrase à la touche. */
 const EMBRASE: Flow<EffectOp> = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'en-flammes' } }] } };
 
-describe('gromril et ithilmar (ADE II 04 l.343, l.347)', () => {
+describe('gromril et ithilmar (ADE II 21 l.341, l.345)', () => {
   it('la plate en gromril a 3 PA, la maille en gromril garde les siens', () => {
     expect(porteur(objet('plastron', 'armure-en-gromril')).armour!.corps).toBe(3);
     expect(porteur(objet('cotte-de-mailles', 'armure-en-gromril')).armour!.corps).toBe(porteur(objet('cotte-de-mailles')).armour!.corps);
@@ -65,7 +65,7 @@ describe('gromril et ithilmar (ADE II 04 l.343, l.347)', () => {
   });
 });
 
-describe('ce que donne tout objet magique (ADE II 04 l.349, l.385)', () => {
+describe('ce que donne tout objet magique (ADE II 21 l.347, l.383)', () => {
   it('le premier Dégât du jour ne coûte rien, le second use la pièce', () => {
     const c = porteur(objet('plastron', 'armure-de-chance'));
     damageArmour(c, 'corps');
@@ -79,7 +79,7 @@ describe('ce que donne tout objet magique (ADE II 04 l.349, l.385)', () => {
   });
 });
 
-describe('les atouts d’armure (ADE II 04 l.364-370)', () => {
+describe('les atouts d’armure (ADE II 21 l.362-368)', () => {
   it('soulagement : la pièce fait tirer deux fois la Blessure critique, là où elle est portée', () => {
     const c = porteur(objet('plastron', 'armure-de-soulagement'));
     const auPlusBas = (loc: HitLocation) => capacitesDeLArmureA(c, loc).some((x) => x.critiqueAuPlusBas);
@@ -124,7 +124,7 @@ describe('les atouts d’armure (ADE II 04 l.364-370)', () => {
   });
 });
 
-describe('les atouts de bouclier (ADE II 04 l.392-396)', () => {
+describe('les atouts de bouclier (ADE II 21 l.390-394)', () => {
   const protectrice = (attaque: 'melee' | 'distance', ...qualites: string[]) => protectriceQuiCompte(weaponFromItem(objet('bouclier-grand', ...qualites), 'secondaire'), undefined, attaque)?.pa;
   it('le grand bouclier en gromril a Protectrice 4 ; celui de Ptolos 3 au corps à corps, 5 contre les projectiles', () => {
     expect([protectrice('melee', 'bouclier-en-gromril'), protectrice('distance', 'bouclier-en-gromril')]).toEqual([4, 4]);

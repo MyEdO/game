@@ -26,7 +26,7 @@ export function usureDeLaFonte(pa: number, pieces: readonly ItemInstance[], cat:
 
 /** L'armure d'une pièce `id` qui fond `fondues` sous l'uid de `reprise` (`fondues[0]`) : les qualités qu'aucune pièce
  *  de son livre ne porte à leur type (`qualitesDesPiecesDuLivre`), ni la fiche d'une pièce propre à une règle,
- *  l'état d'identification d'une pièce non identifiée. LDB 63 l.97 ; ADE3 26 l.8-33 ; #4208 */
+ *  l'état d'identification d'une pièce non identifiée. LDB 63 l.95 ; ADE3 26 l.8-33 ; #4208 */
 function armureDeLaFonte(id: string, fondues: readonly [ItemInstance, ...ItemInstance[]], cat: Catalogue): ItemInstance {
   const [reprise] = fondues;
   const bande = instanceDuGabarit(garanti(gabaritDObjet(id, undefined, undefined, cat), id, 'armure d’une pièce'), reprise.uid);
@@ -67,12 +67,12 @@ function armureDeLaFonte(id: string, fondues: readonly [ItemInstance, ...ItemIns
 /** Les objets `items`, chaque pièce d'armure fondue dans une armure d'une pièce de sa Taille qui peut l'absorber (`bandesDe`) : pour
  *  chaque objet, celle qui remplace le plus des types d'armure du porteur, à égalité la plus petite. Le kit compte la
  *  première armure d'une pièce de chaque id, portée d'abord, qui reste la reprise de sa fonte et peut fondre dans une plus
- *  grande ; les autres restent à part. Même référence sans pièce à fondre. LDB 63 l.95-103 ; CRB 087 l.89 ;
+ *  grande ; les autres restent à part. Même référence sans pièce à fondre. LDB 63 l.93-101 ; CRB 087 l.89 ;
  *  CRB 087 l.56 ; #4208 ; #4091 */
 export function fondreLesArmures(items: ItemInstance[], cat: Catalogue): ItemInstance[] {
   const premiere = (l: readonly ItemInstance[]): ItemInstance => l.find((i) => i.equipped) ?? l[0];
   const estUneBande = (i: ItemInstance): boolean => !!i.trappingId && !!entreeDe('trappings', i.trappingId, cat)?.remplace;
-  // Seules des pièces d'une même Taille et des mêmes mesures fondent ensemble. ADE II 02 l.748 ; CRB 087 l.56 ; #4091 ;
+  // Seules des pièces d'une même Taille et des mêmes mesures fondent ensemble. ADE II 12 l.106 ; CRB 087 l.56 ; #4091 ;
   // ADE3 22 l.11-33
   const cle = (id: string, i: ItemInstance): string =>
     `${id}|${i.sizeFor ?? ''}|${i.mesures && tableDEssayage(i, cat) ? jsonCanonique(i.mesures) : ''}`;

@@ -1,7 +1,7 @@
 /**
  * LES ÉCLAIREURS AU TOUR DE CAMPAGNE (`ReglageDuTour.eclaireurs`, MyEdO/game#7875) : une bande envoie un membre par tour à un lieu
  * qu'elle ne voit pas. Il est au loin (`Compagnie.eclaireur`) jusqu'à la clôture du tour, où ses Tests tombent à l'insu de tous et où son
- * rapport, vrai ou faux, s'écrit dans ce dont la bande se souvient (`noyau/vueDesBandes.ts`). ADE II 08 l.102
+ * rapport, vrai ou faux, s'écrit dans ce dont la bande se souvient (`noyau/vueDesBandes.ts`). ADE II 28 l.46
  */
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -41,7 +41,7 @@ function testDe(h: Combatant, cle: (typeof TESTS)[number], cat: Catalogue): Test
 }
 
 /** Celui de la compagnie `c` qui part en éclaireur, hors son chef : le membre debout dont la moins bonne des deux lectures du Test combiné est la meilleure, ses `chances`
- *  sur cent ; `undefined` : personne. PUR. ADE II 08 l.102 ; LDB 12 l.202-206 */
+ *  sur cent ; `undefined` : personne. PUR. ADE II 28 l.46 ; LDB 12 l.202-206 */
 export function meilleurEclaireur(s: EnJeu, c: Compagnie): { membre: Combatant; heros: string; chances: number } | undefined {
   const cat = catalogueDu(s), chef = chefDeBande(s, c.id)?.id;
   return membresDebout(s, c.id).filter((h) => h.id !== chef)
@@ -95,7 +95,7 @@ function preneurDEclaireur(s: EnJeu, c: Compagnie, lieu: IdDeLieu): Compagnie | 
 }
 
 /** L'éclaireur `h` de la compagnie `id` rentre du lieu `lieu` : son rapport, ou l'Échec Stupéfiant qui le fait prendre s'il ne sème pas ses
- *  poursuivants ; bredouille sans poursuivant. ADE II 08 l.102 ; LDB 18 l.46 */
+ *  poursuivants ; bredouille sans poursuivant. ADE II 28 l.46 ; LDB 18 l.46 */
 function rentrer(get: Get, set: SetFn, id: IdDeCompagnie, h: Combatant, lieu: IdDeLieu): void {
   const s: EnJeu = get();
   const cat = catalogueDu(s);

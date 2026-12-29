@@ -15,7 +15,7 @@
   "source": {
     "book": "archives-de-l-empire-2",
     "page": 39,
-    "note": "Tableau des Signes astrologiques, ADE II 03 l.42-63"
+    "note": "Tableau des Signes astrologiques, ADE II 18 l.15-36"
   },
   "entries": [
     {
@@ -48,7 +48,7 @@
       ],
       "descRef": {
         "book": "archives-de-l-empire-2",
-        "ch": "03",
+        "ch": "19",
         "parts": [
           {
             "kind": "blocs",
@@ -95,7 +95,7 @@
       ],
       "descRef": {
         "book": "archives-de-l-empire-2",
-        "ch": "03",
+        "ch": "19",
         "parts": [
           {
             "kind": "blocs",
@@ -142,7 +142,7 @@
       ],
       "descRef": {
         "book": "archives-de-l-empire-2",
-        "ch": "03",
+        "ch": "19",
         "parts": [
           {
             "kind": "blocs",
@@ -189,7 +189,7 @@
       ],
       "descRef": {
         "book": "archives-de-l-empire-2",
-        "ch": "03",
+        "ch": "19",
         "parts": [
           {
             "kind": "blocs",
@@ -236,7 +236,7 @@
       ],
       "descRef": {
         "book": "archives-de-l-empire-2",
-        "ch": "03",
+        "ch": "19",
         "parts": [
           {
             "kind": "blocs",
@@ -283,7 +283,7 @@
       ],
       "descRef": {
         "book": "archives-de-l-empire-2",
-        "ch": "03",
+        "ch": "19",
         "parts": [
           {
             "kind": "blocs",
@@ -330,7 +330,7 @@
       ],
       "descRef": {
         "book": "archives-de-l-empire-2",
-        "ch": "03",
+        "ch": "19",
         "parts": [
           {
             "kind": "blocs",
@@ -377,7 +377,7 @@
       ],
       "descRef": {
         "book": "archives-de-l-empire-2",
-        "ch": "03",
+        "ch": "19",
         "parts": [
           {
             "kind": "blocs",
@@ -422,7 +422,7 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 43,
-        "note": "ADE II 03 l.209"
+        "note": "ADE II 19 l.142"
       }
     },
     {
@@ -452,7 +452,7 @@
       ],
       "descRef": {
         "book": "archives-de-l-empire-2",
-        "ch": "03",
+        "ch": "19",
         "parts": [
           {
             "kind": "blocs",
@@ -495,7 +495,7 @@
       ],
       "descRef": {
         "book": "archives-de-l-empire-2",
-        "ch": "03",
+        "ch": "19",
         "parts": [
           {
             "kind": "blocs",
@@ -538,7 +538,7 @@
       ],
       "descRef": {
         "book": "archives-de-l-empire-2",
-        "ch": "03",
+        "ch": "19",
         "parts": [
           {
             "kind": "blocs",
@@ -585,7 +585,7 @@
       ],
       "descRef": {
         "book": "archives-de-l-empire-2",
-        "ch": "03",
+        "ch": "19",
         "parts": [
           {
             "kind": "blocs",
@@ -628,7 +628,7 @@
       ],
       "descRef": {
         "book": "archives-de-l-empire-2",
-        "ch": "03",
+        "ch": "19",
         "parts": [
           {
             "kind": "blocs",
@@ -672,7 +672,7 @@
       ],
       "descRef": {
         "book": "archives-de-l-empire-2",
-        "ch": "03",
+        "ch": "19",
         "parts": [
           {
             "kind": "blocs",
@@ -715,7 +715,7 @@
       ],
       "descRef": {
         "book": "archives-de-l-empire-2",
-        "ch": "03",
+        "ch": "19",
         "parts": [
           {
             "kind": "blocs",
@@ -758,7 +758,7 @@
       ],
       "descRef": {
         "book": "archives-de-l-empire-2",
-        "ch": "03",
+        "ch": "19",
         "parts": [
           {
             "kind": "blocs",
@@ -801,7 +801,7 @@
       ],
       "descRef": {
         "book": "archives-de-l-empire-2",
-        "ch": "03",
+        "ch": "19",
         "parts": [
           {
             "kind": "blocs",
@@ -848,7 +848,7 @@
       ],
       "descRef": {
         "book": "archives-de-l-empire-2",
-        "ch": "03",
+        "ch": "19",
         "parts": [
           {
             "kind": "blocs",
@@ -878,7 +878,7 @@
       "appearance": "une étoile très lumineuse",
       "descRef": {
         "book": "archives-de-l-empire-2",
-        "ch": "03",
+        "ch": "19",
         "parts": [
           {
             "kind": "blocs",
@@ -915,7 +915,7 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 47,
-        "note": "ADE II 03 l.403"
+        "note": "ADE II 19 l.336"
       }
     },
     {
@@ -943,7 +943,7 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 47,
-        "note": "ADE II 03 l.403"
+        "note": "ADE II 19 l.336"
       }
     },
     {
@@ -971,7 +971,7 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 47,
-        "note": "ADE II 03 l.403"
+        "note": "ADE II 19 l.336"
       }
     },
     {
@@ -999,7 +999,7 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 47,
-        "note": "ADE II 03 l.403"
+        "note": "ADE II 19 l.336"
       }
     }
   ]

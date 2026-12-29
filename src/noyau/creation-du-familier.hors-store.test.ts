@@ -1,6 +1,6 @@
 /**
  * #7465 — l'op `naitreLeFamilier` jouée sur le lanceur : la Possession du familier créé, les Points que son maître lui cède,
- * les choix de sa naissance, son Domaine et les Traits du Rituel. VDM 02 l.507-533 ; VDM 13 l.203-210, l.382-440
+ * les choix de sa naissance, son Domaine et les Traits du Rituel. VDM 12 l.149-175 ; VDM 82 l.23-30, VDM 83 l.23-81
  */
 import { describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -29,7 +29,7 @@ type Domaine = Creation['domain']['id'];
 const COMBAT = 'familier-de-combat';
 const POUVOIR = 'familier-de-pouvoir';
 const SORTS = 'familier-de-sorts';
-/** Les Possessions de départ aux choix proposés. VDM 13 l.246, l.497-499 */
+/** Les Possessions de départ aux choix proposés. VDM 82 l.66, VDM 83 l.138-140 */
 const DEPART: Partial<Record<Fiche, string[]>> = {
   [COMBAT]: ['brassards', 'jambieres-d-acier', 'heaume', 'plastron', 'zweihander', 'dague'], [POUVOIR]: ['dague'], [SORTS]: ['grimoire', 'dague'],
 };
@@ -70,7 +70,7 @@ const empreints = (b: Banc) => {
   return talents(b).filter((id) => tous.includes(id));
 };
 
-describe('l’op crée la Possession de son lanceur, puis la fait naître (VDM 13 l.203-210, l.384-424)', () => {
+describe('l’op crée la Possession de son lanceur, puis la fait naître (VDM 82 l.23-30, VDM 83 l.25-65)', () => {
   it.each<[Fiche, Domaine, string[]]>([
     [COMBAT, 'feu', ['empreint-d-aqshy']], [POUVOIR, 'feu', ['empreint-d-aqshy']], [SORTS, 'feu', ['empreint-d-aqshy']],
     [COMBAT, 'necromancie', []], [POUVOIR, 'necromancie', []], [SORTS, 'demonologie', []], [POUVOIR, 'sorcellerie', []], [POUVOIR, 'magie-naturelle', []],
@@ -96,7 +96,7 @@ describe('l’op crée la Possession de son lanceur, puis la fait naître (VDM 1
     avanceEtapeCascade(banc.getState, () => face);
     draineCascade(banc.getState);
     const { charsRolled } = familier(banc);
-    expect(charsRolled!['capacite-de-combat'], 'VDM 13 l.401 : 1d10 + 30').toBe(face + 30);
+    expect(charsRolled!['capacite-de-combat'], 'VDM 83 l.42 : 1d10 + 30').toBe(face + 30);
     const [tirages] = banc.getState().journal.slice(avant).flatMap((e) => (e.sorte === 'tirages' ? [e] : []));
     expect(tirages.entrees).toHaveLength(des.length);
     expect(tirages.entrees[0]).toMatchObject({ sorte: 'de', roll: face, deFixe: true });
@@ -141,7 +141,7 @@ describe('l’op crée la Possession de son lanceur, puis la fait naître (VDM 1
   });
 });
 
-describe('le Domaine de création (VDM 13 l.384-386)', () => {
+describe('le Domaine de création (VDM 83 l.25-27)', () => {
   const designees = (b: Banc) => Object.values(Object.assign({}, ...Object.values(familier(b).corps!.careerSlotChoices ?? {})) as Record<string, string>).sort();
 
   it('désigne la carrière à venir : Focalisation et Magie des Arcanes du même Domaine', () => {
@@ -151,7 +151,7 @@ describe('le Domaine de création (VDM 13 l.384-386)', () => {
   });
 });
 
-describe('les Traits du Rituel (VDM 02 l.520-533)', () => {
+describe('les Traits du Rituel (VDM 12 l.162-175)', () => {
   it.each([
     ['amphibie', undefined], ['foulee', undefined], ['infravision', undefined], ['protection', 10], ['vol', 20],
   ])('%s %s : porté par le familier né', (id, value) => {
@@ -161,7 +161,7 @@ describe('les Traits du Rituel (VDM 02 l.520-533)', () => {
     expect(porte!.value).toBe(value);
   });
 
-  it.each(['minuscule', 'tresPetite', undefined] as const)('Taille %s : prime sur Petit, ses Blessures à la table des Tailles (l.415 ; LDB 85 l.393-401)', (taille) => {
+  it.each(['minuscule', 'tresPetite', undefined] as const)('Taille %s : prime sur Petit, ses Blessures à la table des Tailles (VDM 83 l.56 ; LDB 85 l.393-401)', (taille) => {
     const banc = naitre(SORTS, 'feu', taille ? [{ id: 'taille', arg: taille }] : []);
     const c = projete(banc);
     const { catalogue: cat } = banc.getState();
@@ -173,7 +173,7 @@ describe('les Traits du Rituel (VDM 02 l.520-533)', () => {
   });
 });
 
-describe('les Points cédés (VDM 13 l.420)', () => {
+describe('les Points cédés (VDM 83 l.61)', () => {
   const reserves = (b: Banc) => [familier(b).corps!.fate, familier(b).corps!.resilience];
   const imprimees = (b: Banc, id: string) => { const f = entreeDe('species', entreeDe('creatures', id, b.getState().catalogue)!.especeDeNaissance!.id, b.getState().catalogue)!.fate; return [f.fate, f.resilience]; };
 

@@ -1,5 +1,5 @@
 /**
- * LE BILLET d'un passage payant — EDO 01 l.142 (billet d'auteur : forfait par place, payé une fois,
+ * LE BILLET d'un passage payant — EDO 09 l.67 (billet d'auteur : forfait par place, payé une fois,
  * d'avance, marchandable) et LDB 51 l.178 (billet IMPLICITE d'une route sans billet d'auteur : classe × km).
  *
  * UNE offre par départ (`offreDePassage`), lue par l'écran de départ (`WorldMapView`) ET par le débit
@@ -45,7 +45,7 @@ export type OffreDePassage =
       cle: string;
       /** PNJ vendeur d'un billet marchandable. */
       vendeurPresetId?: string;
-      /** Issue du Marchandage d'un billet d'AUTEUR (EDO 01 l.142). */
+      /** Issue du Marchandage d'un billet d'AUTEUR (EDO 09 l.67). */
       issue?: BargainOutcome;
     };
 
@@ -117,7 +117,7 @@ function offreIci(get: Get, routeId: string, vehicule: string): OffreDePassage |
   return worldMap && ici && route ? offreDePassage(worldMap, route, vehicule, ici.id, billetEnMain, marchandagesDeBillet) : null;
 }
 
-/** « Marchander » le billet (EDO 01 l.142) : Test opposé contre le vendeur du preset, UN par billet. */
+/** « Marchander » le billet (EDO 09 l.67) : Test opposé contre le vendeur du preset, UN par billet. */
 export function marchanderLeBillet(get: Get, set: Set, routeId: string, vehicule: string): void {
   if (get().battle || get().pendingCascade) return;
   const offre = offreIci(get, routeId, vehicule);

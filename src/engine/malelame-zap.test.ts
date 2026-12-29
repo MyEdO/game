@@ -1,7 +1,7 @@
 /**
  * L'Atout ZAP ! et la décharge de la malelame à deux mains jouent par l'arme de CATALOGUE que désigne l'`arg`
- * d'un Trait Arme de statbloc, et la décharge du technomage par celle de son Trait À distance. MDG 16 l.537 ;
- * ZI 13 l.199 ; ZI 13 l.222 ; LDB 85 l.9, l.31-35 ; #4202.
+ * d'un Trait Arme de statbloc, et la décharge du technomage par celle de son Trait À distance. MDG 95 l.64 ;
+ * ZI 44 l.63 ; ZI 44 l.85 ; LDB 85 l.9, l.31-35 ; #4202.
  */
 import { describe, it, expect } from 'vitest';
 import type { Combatant, Weapon } from './types';
@@ -33,7 +33,7 @@ const PEAU: TraitInstance = { id: 'armure', arg: 'Peau', value: 3, matiere: 'pea
 const blessures = (arg: string, c: Combatant): number =>
   woundsFromHit(weaponFromTrait({ id: 'arme', value: 8, arg }, undefined, undefined, catalogueDuProcessus()) ?? undefined, c, 'corps', 100, 0, 1, undefined);
 
-describe('ZAP ! par la malelame à une main du catalogue (MDG 16 l.537)', () => {
+describe('ZAP ! par la malelame à une main du catalogue (MDG 95 l.64)', () => {
   it('ignore les PA d’une armure en métal', () => {
     const c = cible(MAILLES);
     expect(blessures('malelame-a-une-main', c)).toBe(100 - bonus(c.characteristics.endurance));
@@ -54,7 +54,7 @@ describe('ZAP ! par la malelame à une main du catalogue (MDG 16 l.537)', () => 
 const blessuresDe = (w: Weapon, c: Combatant): number => woundsFromHit(w, c, 'corps', 100, 0, 1, undefined);
 const malelameADeuxMains = (): Weapon => weaponFromTrait({ id: 'arme', value: 8, arg: 'malelame-a-deux-mains' }, undefined, undefined, catalogueDuProcessus())!;
 
-describe('la malelame à deux mains porte l’Atout Zzap ! (LRCC 21 l.73 ; ZI 13 l.199)', () => {
+describe('la malelame à deux mains porte l’Atout Zzap ! (LRCC 21 l.73 ; ZI 44 l.63)', () => {
   it('ignore les PA d’une armure en métal', () => {
     const c = cible(MAILLES);
     expect(blessuresDe(malelameADeuxMains(), c)).toBe(100 - bonus(c.characteristics.endurance));
@@ -69,7 +69,7 @@ describe('la malelame à deux mains porte l’Atout Zzap ! (LRCC 21 l.73 ; ZI 13
     expect(qualityArmourBypasses(applyEnchants(malelameADeuxMains(), [{ bypass: 2 }]))).toEqual(['metal']);
   });
 
-  it('usée jusqu’à l’Arme improvisée, elle perd sa décharge et ses effets à la touche (LDB 62 l.135)', () => {
+  it('usée jusqu’à l’Arme improvisée, elle perd sa décharge et ses effets à la touche (LDB 62 l.133)', () => {
     const c = cible(MAILLES);
     const improvisee = improvisedProfile(malelameADeuxMains(), undefined, catalogueDuProcessus());
     expect(improvisee.onHitEffects).toBeUndefined();
@@ -80,7 +80,7 @@ describe('la malelame à deux mains porte l’Atout Zzap ! (LRCC 21 l.73 ; ZI 13
   });
 });
 
-/** L'arme du Trait À distance « Malelame » +7 (48) du technomage, lue sur le statbloc réel apparu (ZI 13 l.222). */
+/** L'arme du Trait À distance « Malelame » +7 (48) du technomage, lue sur le statbloc réel apparu (ZI 44 l.85). */
 const decharge = (): Weapon => {
   const technomage = creatureToCombatant(findCreatureById('technomage-du-clan-skryre')!, 'technomage', sourceDeLaGraine, { x: 0, y: 0 });
   const trait = technomage.traits!.find((t) => t.id === 'a-distance' && t.value === 7)!;
@@ -88,7 +88,7 @@ const decharge = (): Weapon => {
 };
 const CUIR: TraitInstance = { id: 'armure', parLocalisation: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 }, matiere: 'leather' };
 
-describe('la décharge de malelame du technomage ignore les PA des armures métalliques (ZI 13 l.199, l.222)', () => {
+describe('la décharge de malelame du technomage ignore les PA des armures métalliques (ZI 44 l.63, l.85)', () => {
   it('porte les Dégâts et la Portée du statbloc', () => {
     expect(decharge()).toMatchObject({ trappingId: 'decharge-de-malelame', type: 'distance', damage: { plusBF: false, flat: 7 }, range: 48 });
   });

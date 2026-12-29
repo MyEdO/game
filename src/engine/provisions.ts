@@ -1,11 +1,11 @@
 /**
  * Faim et Soif : Tests de privation, pénalités et dégâts, lus sur la règle `faim-et-soif` (`penaliteDEchec`,
  * `chuteSansCritique`, rangée `test-suivant`) et sur le Talent porteur de `subsisterAvecPeu`. `isDeprived` est lu par
- * `rest.ts`. LDB 18 l.336-342 ; LDB 10 l.139 ; CRB 037 l.61-67
+ * `rest.ts`. LDB 18 l.334-340 ; LDB 10 l.139 ; CRB 037 l.61-67
  *
  * La nourriture vient du garde-manger (`GardeManger`) choisi par l'appelant : les objets `isRations` du sac
  * (`rationsDuSac`, LDB 66 l.20), ou la cale du navire à bord en mer (`caleDuGroupe`). L'accès à l'eau aussi (`hasWater`) :
- * à sec en mer (`vessel.waterLitres`, MDG 14) ou sous la règle optionnelle `penurie-d-eau`.
+ * à sec en mer (`vessel.waterLitres`, MDG 71-77) ou sous la règle optionnelle `penurie-d-eau`.
  * Manger à nouveau remet les compteurs et les malus de faim à zéro (valeur maison, le canon est muet).
  *
  * Le collecteur `passiveMods` lit les pénalités dans `passifsDePrivation`.
@@ -53,7 +53,7 @@ import { entreeDeFait, faitDeMartyr, faitDePossession, faitDePrivation, objetPos
 
 export { hungerCharPenalties, thirstCharPenalties } from './passifsDePrivation';
 
-/** Ids du Test que le RAW nomme pour la Faim comme pour la Soif : `LDB 18 l.338/340/342`. Les DIRE
+/** Ids du Test que le RAW nomme pour la Faim comme pour la Soif : `LDB 18 l.336/338/340`. Les DIRE
  *  au lieu de ne transmettre qu'un nombre laisse le monteur de ligne décomposer `resVal` en Niveau
  *  de Compétence nu + composantes nommées (un héros Empoisonné lit « −10 Empoisonné » sur l'étape). */
 const RESISTANCE_TEST = Object.freeze({ skill: { id: 'resistance' }, characteristic: 'endurance' } as const satisfies TestIds); // #2097
@@ -62,53 +62,53 @@ const RESISTANCE_TEST = Object.freeze({ skill: { id: 'resistance' }, characteris
 export interface HungerState {
   /** Jours consécutifs sans manger. */
   days: number;
-  /** Tests de faim déjà tentés (le suivant est à −10 × tests, LDB 18 l.338). */
+  /** Tests de faim déjà tentés (le suivant est à −10 × tests, LDB 18 l.336). */
   tests: number;
-  /** Échecs cumulés : 1ᵉʳ → −10 F/E ; 2ᵉ et suivants → −10 autres caracs + 1d10 dégâts (LDB 18 l.342). */
+  /** Échecs cumulés : 1ᵉʳ → −10 F/E ; 2ᵉ et suivants → −10 autres caracs + 1d10 dégâts (LDB 18 l.340). */
   failures: number;
   /** Journée DÉJÀ couverte : `true` par un repas (`feedFromMeal`) ; sinon par le vivre dit (`RepasDuJour`), la seconde
    *  moitié de la demi-ration de Brouet (LDB 10 l.139), ou par des en-cas, qui n'en disent aucun (TAV 16 l.89). */
   coveredDay?: true | { repas: RepasDuJour };
   /** Journées de suite couvertes par des en-cas. TAV 16 l.89 */
   enCas?: number;
-  /** Les portions mangées du jour (`mangerUnePortion`). ADE II 02 l.748 */
+  /** Les portions mangées du jour (`mangerUnePortion`). ADE II 12 l.106 */
   portions?: ('repas' | 'enCas')[];
 }
 
-/** État de soif d'un personnage (absent = désaltéré). Miroir de `HungerState` (LDB 18 l.340). */
+/** État de soif d'un personnage (absent = désaltéré). Miroir de `HungerState` (LDB 18 l.338). */
 export interface ThirstState {
   /** Jours consécutifs sans eau. */
   days: number;
-  /** Tests de soif déjà tentés (le suivant est à −10 × tests, LDB 18 l.338). */
+  /** Tests de soif déjà tentés (le suivant est à −10 × tests, LDB 18 l.336). */
   tests: number;
-  /** Échecs cumulés : 1ᵉʳ → −10 Int/FM/Soc ; 2ᵉ et suivants → −10 autres + 1d10 dégâts (LDB 18 l.340). */
+  /** Échecs cumulés : 1ᵉʳ → −10 Int/FM/Soc ; 2ᵉ et suivants → −10 autres + 1d10 dégâts (LDB 18 l.338). */
   failures: number;
   /** Après la chute à 0, BE jours pour boire. CRB 037 l.65 */
   joursAvantMort?: number;
 }
 
-/** Les facteurs de consommation des Traits de `c` se multiplient. ADE II 02 l.748 */
+/** Les facteurs de consommation des Traits de `c` se multiplient. ADE II 12 l.106 */
 export function traitConsumptionFactor(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return [...new Set((c.traits ?? []).map((t) => t.id))].reduce((f, id) => f * (entreeDe('traits', id, cat)?.capabilities?.consumptionFactor ?? 1), 1);
 }
 
 /** Le facteur de consommation de chaque Qualité des objets de `c` qui en porte un, chacune comptée une fois.
- *  ADE II 04 l.164 */
+ *  ADE II 21 l.164 */
 const facteursDesQualites = (c: Combatant, cat: Catalogue): Map<string, number> =>
   new Map((c.items ?? []).flatMap((it) => qualitesQuiServent(c, it, cat).flatMap(({ id, caps }) => (caps?.consumptionFactor ? [[id, caps.consumptionFactor] as const] : []))));
 
 /** Les parts d'un jour de `c`, en rations : `due`, tous les facteurs de consommation multipliés ; `normale`, ceux de ses
- *  Traits seuls, qui le nourrit. ADE II 04 l.164 ; ADE II 02 l.748 */
+ *  Traits seuls, qui le nourrit. ADE II 21 l.164 ; ADE II 12 l.106 */
 function partsDuJour(c: Combatant, facteurs: ReadonlyMap<string, number>, cat: Catalogue): { due: number; normale: number } {
   const normale = traitConsumptionFactor(c, cat);
   return { due: [...facteurs.values()].reduce((n, f) => n * f, normale), normale };
 }
 
-/** L'effet qui suspend jusqu'au repas du lendemain ce qu'inflige la Qualité `id`. ADE II 04 l.164 */
+/** L'effet qui suspend jusqu'au repas du lendemain ce qu'inflige la Qualité `id`. ADE II 21 l.164 */
 const effetDePartEntiere = (id: string): string => `part-entiere:${id}`;
 
 /** Les Qualités `facteurs` de `c` après son repas du jour `jour` : mangée entière, la part due suspend ce qu'elles
- *  infligent ; sinon la suspension tombe. ADE II 04 l.164 */
+ *  infligent ; sinon la suspension tombe. ADE II 21 l.164 */
 function solderLaPartDue(c: Combatant, facteurs: ReadonlyMap<string, number>, entiere: boolean, jour: number, log: Applique, cat: Catalogue): void {
   const dues = new Set(entiere ? [...facteurs.keys()].map(effetDePartEntiere) : []);
   const levees = removeActiveEffects(c, (e) => !!e.effectId?.startsWith(effetDePartEntiere('')) && !dues.has(e.effectId), log, cat);
@@ -125,7 +125,7 @@ export function rationCount(c: Combatant, cat: Catalogue = catalogueDuProcessus(
 
 /** Donne `n` rations glanées (`ItemInstance.sauvage`), une par une, au membre de `membres` qui en porte le moins (le premier à égalité), sans plafond
  *  par membre ; rend le fait de possession de chaque receveur, avec ses unités de rations, dans l'ordre du premier don,
- *  sous `source`, ce qui les donne. Mute les sacs. LDB 09 l.554, l.558-560 */
+ *  sous `source`, ce qui les donne. Mute les sacs. LDB 09 l.552, l.556-558 */
 export function donnerLesRations(membres: readonly Combatant[], n: number, idNeuf: FabriqueDId, cat: Catalogue, source: SourceDuFait): Applique {
   const recues = new Map<Combatant, ItemInstance[]>();
   for (let i = 0; i < n && membres.length; i++) {
@@ -138,17 +138,17 @@ export function donnerLesRations(membres: readonly Combatant[], n: number, idNeu
   return [...recues].map(([h, rations]) => entreeDeFait(h, faitDePossession(h, objetPossede(rations[0], cat), rations.reduce((u, r) => u + unitesDeLObjet(r), 0)), source));
 }
 
-/** Sans provisions depuis ≥ 1 jour → pas de récupération naturelle (PB/Exténué), LDB 18 l.338. */
+/** Sans provisions depuis ≥ 1 jour → pas de récupération naturelle (PB/Exténué), LDB 18 l.336. */
 export function isStarving(c: Combatant): boolean {
   return (c.hunger?.days ?? 0) >= 1;
 }
 
-/** Sans eau depuis ≥ 1 jour (LDB 18 l.340). Comme la faim, bloque la récupération naturelle. */
+/** Sans eau depuis ≥ 1 jour (LDB 18 l.338). Comme la faim, bloque la récupération naturelle. */
 export function isThirsty(c: Combatant): boolean {
   return (c.thirst?.days ?? 0) >= 1;
 }
 
-/** « Ni nourriture ni boisson … ne peuvent pas récupérer » (LDB 18 l.338) : affamé OU assoiffé bloque le repos. */
+/** « Ni nourriture ni boisson … ne peuvent pas récupérer » (LDB 18 l.336) : affamé OU assoiffé bloque le repos. */
 export function isDeprived(c: Combatant): boolean {
   return isStarving(c) || isThirsty(c);
 }
@@ -166,7 +166,7 @@ function rassasier(c: Combatant, couverte: Pick<HungerState, 'coveredDay' | 'por
 
 /** `c` mange une portion, repas ou en-cas (`enCas`), jugée non sans objet (`opSansObjet`). La journée se couvre à la
  *  dernière des portions normales (`partsDuJour`) : par un repas si toutes en sont, sinon par des en-cas. Au repas, il
- *  mange encore jusqu'à la part due (`feedFromMeal`). Mute `c`. TAV 16 l.89 ; ADE II 02 l.748 ; ADE II 04 l.164 */
+ *  mange encore jusqu'à la part due (`feedFromMeal`). Mute `c`. TAV 16 l.89 ; ADE II 12 l.106 ; ADE II 21 l.164 */
 export function mangerUnePortion(c: Combatant, enCas: boolean, cat: Catalogue): Applique {
   if (c.dead) return [];
   const h: HungerState = c.hunger ?? { days: 0, tests: 0, failures: 0 };
@@ -187,8 +187,8 @@ export function nourrirParLeFourrage(membres: readonly Combatant[], cat: Catalog
   return membres.filter((h) => estNourriParLeFourrage(h, cat)).flatMap((h) => feedFromMeal(h));
 }
 
-/** Un jour dont les soins sont négligés : la bête n'est pas nourrie ce jour-là, sans Test de Faim. Mute `c`. AA 09 l.13 ;
- *  LDB 18 l.338 ; valeur maison `animal-neglige` (`stakes.json`) */
+/** Un jour dont les soins sont négligés : la bête n'est pas nourrie ce jour-là, sans Test de Faim. Mute `c`. AA 66 l.7 ;
+ *  LDB 18 l.336 ; valeur maison `animal-neglige` (`stakes.json`) */
 export function jourSansSoins(c: Combatant): void {
   c.hunger = { days: (c.hunger?.days ?? 0) + 1, tests: 0, failures: 0 };
 }
@@ -236,13 +236,13 @@ function mourirDeSoif(c: Combatant, log: Applique, cat: Catalogue): void {
   fateSaveOrDie(c, { genre: 'effet', source: { kind: 'regle', id: 'faim-et-soif' } }, null, false, log, cat);
 }
 
-/** Le dé que le prochain échec de `c` à ce `besoin` demande à la porte, `null` sans dé. LDB 18 l.340, l.342 ; CRB 037 l.65-67 */
+/** Le dé que le prochain échec de `c` à ce `besoin` demande à la porte, `null` sans dé. LDB 18 l.338, l.340 ; CRB 037 l.65-67 */
 export const deDuProchainEchec = (c: Combatant, besoin: Besoin): DiceSpec | null => deDePrivation((etatDe(c, besoin)?.failures ?? 0) + 1);
 
 /** Un Test de `besoin` de `c` à son issue : `true` réussi, `false` raté, `impose` pour l'échec d'un jour que l'aventure
  *  impose. `de` est le dé que l'échec demande (`deDuProchainEchec`), déjà tombé. La pénalité et la chute sont celles de la
  *  Faim et Soif (`penaliteDEchec`, `chuteSansCritique`) ; hors d'elle, `perdre` retire les Blessures, que `martyr` reçoit à la place de `c` (`OpsCtx.martyrDe`). Rend `perdLEndurance` quand la faim fait tomber à zéro : la perte
- *  a son dé (`perdreLEndurance`). LDB 18 l.338-342 ; CRB 037 l.63-67 ; LDB 43 l.107 */
+ *  a son dé (`perdreLEndurance`). LDB 18 l.336-340 ; CRB 037 l.63-67 ; LDB 43 l.107 */
 export function appliquerLeTestDePrivation(
   c: Combatant, besoin: Besoin, issue: boolean | 'impose', de: number | null, cat: Catalogue, perdre: NonNullable<OpsCtx['onPerteHorsCoup']>,
   martyr: ReturnType<NonNullable<OpsCtx['martyrDe']>> = null,
@@ -292,7 +292,7 @@ export function perdreLEndurance(c: Combatant, de: number, cat: Catalogue): Appl
 }
 
 /** Le malus du Test de privation suivant d'`etat`, compté ; le malus au DR entre dans la cible avant le verdict du Test.
- *  LDB 18 l.338 ; CRB 037 l.63 */
+ *  LDB 18 l.336 ; CRB 037 l.63 */
 function malusDePrivation(etat: HungerState | ThirstState, cat: Catalogue) {
   const rang = etat.tests;
   if (momentDeLaRecuperation(cat) === 'finDuJour') etat.tests++;
@@ -300,13 +300,13 @@ function malusDePrivation(etat: HungerState | ThirstState, cat: Catalogue) {
   return { suivant, value: 'value' in suivant ? suivant.value || 0 : 0, dr: estLigneDeDR(suivant) ? suivant.dr || 0 : 0 };
 }
 
-/** Le Test de privation au malus `m`, tel que le remet l'entretien. LDB 18 l.338 ; CRB 037 l.63 */
+/** Le Test de privation au malus `m`, tel que le remet l'entretien. LDB 18 l.336 ; CRB 037 l.63 */
 const testDePrivation = (besoin: Besoin, base: number, { suivant, value, dr }: ReturnType<typeof malusDePrivation>): Parameters<UpkeepDeferTest>[0] => ({
   kind: besoin, label: t(besoin === 'faim' ? 'prov.faim' : 'prov.soif'), base, test: RESISTANCE_TEST, difficulty: 'intermediaire',
   ...('value' in suivant ? { mods: [{ ...suivant, value }] } : { modsDR: estLigneDeDR(suivant) && dr ? [suivant] : [] }),
 });
 
-/** Le Test de Faim de `c` hors de ses jours sans manger. Mute `c`. LDB 18 l.338 ; Lustria 83 l.119 */
+/** Le Test de Faim de `c` hors de ses jours sans manger. Mute `c`. LDB 18 l.336 ; Lustria 83 l.119 */
 export const testDeFaimHorsDesJours = (c: Combatant, base: number, cat: Catalogue): Parameters<UpkeepDeferTest>[0] =>
   testDePrivation('faim', base, malusDePrivation(c.hunger ??= { days: 0, tests: 0, failures: 0 }, cat));
 
@@ -372,7 +372,7 @@ export function entamerLesVivresAssures(membres: readonly Combatant[], recueil: 
 export const eauAssureeParmi = (membres: readonly Combatant[]): boolean => membres.some((h) => !h.dead && hasActiveFlag(h, 'eauAssuree'));
 
 /** Les jours que le sac de `c` nourrit (`dailyFoodUpkeep`), sa journée déjà couverte comprise ; `Infinity` : il ne connaît
- *  pas la faim. LDB 10 l.139 ; LDB 48 l.762 ; ADE II 02 l.748 */
+ *  pas la faim. LDB 10 l.139 ; LDB 48 l.760 ; ADE II 12 l.106 */
 export function joursDeVivres(c: Combatant, cat: Catalogue): number {
   if (porteLOp(c, 'noHunger', cat)) return Infinity;
   const { due, normale } = partsDuJour(c, facteursDesQualites(c, cat), cat);
@@ -381,7 +381,7 @@ export function joursDeVivres(c: Combatant, cat: Catalogue): number {
 }
 
 /** Les rations dont le sac de `c` nourrit `jours` jours, l'inverse de `joursDeVivres` ; 0 : il ne connaît pas la faim.
- *  LDB 10 l.139 ; LDB 48 l.762 ; ADE II 02 l.748 */
+ *  LDB 10 l.139 ; LDB 48 l.760 ; ADE II 12 l.106 */
 export function rationsPour(c: Combatant, jours: number, cat: Catalogue): number {
   if (hasActiveFlag(c, 'noHunger')) return 0;
   const repas = Math.ceil(Math.max(0, jours - (c.hunger?.coveredDay ? 1 : 0)) / (subsisteAvecPeu(c, cat) ? 2 : 1));
@@ -393,7 +393,7 @@ type Nourris = Pick<ReadonlySet<string>, 'has'>;
 const PERSONNE: Nourris = new Set();
 
 /** Les rations qui manquent à chacun des vivants de `membres` pour `jours` jours, ce que les autres sacs ont de trop servi
- *  d'abord à leur table, ceux des `nourris` compris. LDB 18 l.338 ; MyEdO/game#7827 */
+ *  d'abord à leur table, ceux des `nourris` compris. LDB 18 l.336 ; MyEdO/game#7827 */
 export function manquesDeVivres(membres: readonly Combatant[], jours: number, cat: Catalogue, nourris: Nourris = PERSONNE): Map<Combatant, number> {
   const comptes = membres.filter((h) => !h.dead).map((h) => ({ h, manque: (nourris.has(h.id) ? 0 : rationsPour(h, jours, cat)) - rationCount(h) }));
   let enTrop = comptes.reduce((n, { manque }) => n + Math.max(0, -manque), 0);
@@ -405,7 +405,7 @@ export function manquesDeVivres(membres: readonly Combatant[], jours: number, ca
   }));
 }
 
-/** Les jours que les vivants de `membres` tiennent à leur table (`manquesDeVivres`), les `nourris` sans y manger ; `Infinity` : nul n'a faim. LDB 18 l.338 */
+/** Les jours que les vivants de `membres` tiennent à leur table (`manquesDeVivres`), les `nourris` sans y manger ; `Infinity` : nul n'a faim. LDB 18 l.336 */
 export function joursALaTable(membres: readonly Combatant[], cat: Catalogue, nourris: Nourris = PERSONNE): number {
   if (!membres.some((h) => !h.dead && !nourris.has(h.id) && rationsPour(h, 3, cat) > 0)) return Infinity;
   let jours = 0;
@@ -413,14 +413,14 @@ export function joursALaTable(membres: readonly Combatant[], cat: Catalogue, nou
   return jours;
 }
 
-/** Ceux de `membres` que ni leur sac ni la table ne nourrissent `jours` jours (`manquesDeVivres`). LDB 18 l.338 */
+/** Ceux de `membres` que ni leur sac ni la table ne nourrissent `jours` jours (`manquesDeVivres`). LDB 18 l.336 */
 export const aCourtDeVivres = (membres: readonly Combatant[], jours: number, cat: Catalogue): Combatant[] => [...manquesDeVivres(membres, jours, cat).keys()];
 
 /** LDB 10 l.139 */
 const subsisteAvecPeu = (c: Combatant, cat: Catalogue): boolean => passiveMods(c, cat).some((m) => m.op.op === 'subsisterAvecPeu');
 
 /** `joursEntreLesTests` : les jours sans manger entre deux Tests de Faim ; `jour` : celui du repas. La part due qui manque
- *  retombe à la part normale. LDB 10 l.139 ; LDB 18 l.338, l.342 ; LDB 48 l.762 ; ADE II 02 l.748 ; ADE II 04 l.164 ;
+ *  retombe à la part normale. LDB 10 l.139 ; LDB 18 l.336, l.340 ; LDB 48 l.760 ; ADE II 12 l.106 ; ADE II 21 l.164 ;
  *  Lustria 83 l.119 */
 export function dailyFoodUpkeep(
   c: Combatant,
@@ -434,7 +434,7 @@ export function dailyFoodUpkeep(
   const res: FoodUpkeepResult = { ate: false, rationConsumed: false, log: [], vivres: [] };
   if (c.dead) return res;
   const facteurs = facteursDesQualites(c, cat);
-  // LDB 48 l.762
+  // LDB 48 l.760
   if (porteLOp(c, 'noHunger', cat)) {
     res.ate = true;
     c.hunger = undefined;
@@ -445,7 +445,7 @@ export function dailyFoodUpkeep(
   const avecPeu = subsisteAvecPeu(c, cat);
   const h: HungerState = c.hunger ?? { days: 0, tests: 0, failures: 0 };
 
-  // LDB 10 l.139 ; ADE II 02 l.748
+  // LDB 10 l.139 ; ADE II 12 l.106
   let repas: RepasDuJour;
   let entiere: boolean;
   if (h.coveredDay) {
@@ -484,7 +484,7 @@ export function dailyFoodUpkeep(
     return res;
   }
 
-  // LDB 18 l.342 ; LDB 10 l.139 ; Lustria 83 l.119
+  // LDB 18 l.340 ; LDB 10 l.139 ; Lustria 83 l.119
   h.coveredDay = undefined;
   h.portions = undefined;
   h.days += 1;
@@ -499,7 +499,7 @@ export interface WaterUpkeepResult {
   log: EntreeDuJournal[];
 }
 
-/** LDB 18 l.340 et CRB 037 l.65. Le premier jour sans eau impose déjà un Test. */
+/** LDB 18 l.338 et CRB 037 l.65. Le premier jour sans eau impose déjà un Test. */
 export function dailyWaterUpkeep(
   c: Combatant, hasWater: boolean, resVal: number, defer: UpkeepDeferTest, cat: Catalogue = catalogueDuProcessus(),
 ): WaterUpkeepResult {
@@ -512,29 +512,29 @@ export function dailyWaterUpkeep(
     return res;
   }
   const s: ThirstState = c.thirst ?? { days: 0, tests: 0, failures: 0 };
-  s.days += 1; // chaque JOUR sans eau nécessite un Test (LDB 18 l.340)
+  s.days += 1; // chaque JOUR sans eau nécessite un Test (LDB 18 l.338)
   c.thirst = s;
   defer(testDePrivation('soif', resVal, malusDePrivation(s, cat)));
   return res;
 }
 
-/** Contenance d'un tonneau d'eau douce, en litres. MDG 14 l.242 */
+/** Contenance d'un tonneau d'eau douce, en litres. MDG 76 l.9 */
 export const LITRES_PAR_TONNEAU = 145;
 
-/** Les tonneaux d'eau du bord, pleins et vides. MDG 14 l.242 ; MDG 02 l.212 */
+/** Les tonneaux d'eau du bord, pleins et vides. MDG 76 l.9 ; MDG 11 l.41 */
 export const tonneauxDuBord = ({ waterLitres = 0, tonneauxDEau = 0 }: { waterLitres?: number; tonneauxDEau?: number }): number =>
   Math.max(tonneauxDEau, Math.ceil(waterLitres / LITRES_PAR_TONNEAU));
 
-/** L'eau du bord une fois `litres` bus : les tonneaux vidés restent. MDG 14 l.242 */
+/** L'eau du bord une fois `litres` bus : les tonneaux vidés restent. MDG 76 l.9 */
 export const boireLEauDuBord = (bord: { waterLitres: number; tonneauxDEau?: number }, litres: number): { waterLitres: number; tonneauxDEau: number } =>
   ({ waterLitres: Math.max(0, bord.waterLitres - litres), tonneauxDEau: tonneauxDuBord(bord) });
 
 /** Un lot de la cale : `rations` jours-homme d'un vivre (`sea-navigation.json` `longsVoyages.vivresDeCale`)
- *  embarqués à la minute `entre` (`gameTime`). MDG 14 l.238, l.245-252, l.263 */
+ *  embarqués à la minute `entre` (`gameTime`). MDG 76 l.5, l.11-18, l.29 */
 export interface LotDeVivres { vivre: Id<'trapping'>; entre: number; rations: number }
 
 /** Quantités demandées à l'avitaillement : jours-homme par vivre, unités par matériel, munition ou pièce d'artillerie.
- *  MDG 14 l.248-252 ; EER 014 l.79 ; MDG 12 l.412-426 */
+ *  MDG 76 l.14-18 ; EER 014 l.79 ; MDG 57 l.45-59 */
 export type QuantitesDeVivres = Partial<Record<Id<'trapping'> | Id<'engin'>, number>>;
 
 /** Quantités de carburant demandées, en Enc par marchandise (commande d'avitaillement). EER 014 l.43 */
@@ -550,12 +550,12 @@ export function rationsDuVivre(lots: readonly LotDeVivres[] | undefined, vivre: 
   return rationsDeCale((lots ?? []).filter((l) => l.vivre === vivre));
 }
 
-/** MDG 14 l.238, l.263 */
+/** MDG 76 l.5, l.29 */
 export function vivrePerissable(vivre: Id<'trapping'>, cat: Catalogue = catalogueDuProcessus()): boolean {
   return !itemCapability(garanti(entreeDe('trappings', vivre, cat), vivre, 'vivre de la cale'), 'isRations');
 }
 
-/** MDG 14 l.238 ; LDB 47 l.93-97 */
+/** MDG 76 l.5 ; LDB 47 l.93-97 */
 export function lotPerime(lot: LotDeVivres, now: number, cat: Catalogue = catalogueDuProcessus()): boolean {
   return vivrePerissable(lot.vivre, cat) && dayIndex(now) - dayIndex(lot.entre) >= regle('mer-vivres-frais-peremption-jours', cat);
 }
@@ -588,7 +588,7 @@ export interface RepasDeLaCale { lots: LotDeVivres[]; manque: number; aJeun: boo
  *  (auberge, hôte : `feedFromMeal`), absent s'il n'a pas mangé ou a mêlé plusieurs vivres. */
 export type RepasDuJour = Id<'trapping'> | 'repas' | undefined;
 
-/** MDG 14 l.230-232 */
+/** MDG 75 l.29-31 */
 export function noterLeRepas(
   p: Pick<PorteurDeMaladies, 'regimeDeBord' | 'diseases'>,
   repas: RepasDuJour,
@@ -616,7 +616,7 @@ export function lassitudeDuJour(c: Pick<Combatant, 'regimeDeBord'>, cat: Catalog
   return lassitude && seul.jours === lassitude.apresJours + 1 ? lassitude : undefined;
 }
 
-/** MDG 14 l.166, l.171, l.179, l.238, l.263 */
+/** MDG 74 l.36, l.41, l.49, MDG 76 l.5, l.29 */
 export function mangerLaCale(
   lots: readonly LotDeVivres[],
   bouches: number,
@@ -649,7 +649,7 @@ export function mangerLaCale(
   return { lots: cale.filter((l) => l.rations > 0), manque, aJeun, repas };
 }
 
-/** MDG 14 l.238, l.263 */
+/** MDG 76 l.5, l.29 */
 export function rationsDeLaCale(cale: { lots: LotDeVivres[] }, now: number, cat: Catalogue = catalogueDuProcessus()): GardeManger {
   return (besoin) => {
     const r = mangerLaCale(cale.lots, besoin, 1, now, cat);

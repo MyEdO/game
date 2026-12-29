@@ -180,7 +180,7 @@ describe('incantation et Focalisation', () => {
     expect(domainesDuLancement(apres, choc, cat())).toEqual(domainesDuLancement(avant, choc, cat()));
   });
 
-  it('une dissipation se soutient par tout Domaine partagé, pas par le seul premier (LDB 46 l.162 ; HEPG 35 l.23)', () => {
+  it('une dissipation se soutient par tout Domaine partagé, pas par le seul premier (LDB 46 l.165 ; HEPG 35 l.23)', () => {
     const lanceur = (id: string, ...domaines: string[]) => hallor({ id, talents: arcanes(...domaines) });
     const [seul, autre] = [lanceur('b', 'cieux', 'vie'), lanceur('c', 'mort')];
     expect(soutenuPartners(lanceur('a', 'feu', 'vie'), [seul, autre], cat()).map((c) => c.id)).toEqual(['b']);

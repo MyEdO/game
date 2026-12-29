@@ -1,4 +1,4 @@
-/** La journée en selle au-delà de l'endurance des bêtes, jouée à la porte. EDOC 07 l.142-174 */
+/** La journée en selle au-delà de l'endurance des bêtes, jouée à la porte. EDOC 043 l.7-39 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { drDuPourcentage } from '../engine/politiqueDuCoeur';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -74,7 +74,7 @@ const tirer = (step: CascadeStep, id: string) => jouer(step, { table: { ...step.
 /** L'étape du tirage des Incidents de monte, la première heure de trop ratée. */
 const ouvrirLeTirage = (bete: Possession, km = 80) => { partir(bete, km); return tester(enSelle()[0], false).insert[0]; };
 
-describe('la journée en selle au-delà de l’endurance (EDOC 07 l.142-146)', () => {
+describe('la journée en selle au-delà de l’endurance (EDOC 043 l.7-11)', () => {
   it('dans l’endurance de l’allure : ni État ni Test', () => {
     partir(monture('cheval-de-monte'), 40);
     expect(enSelle()).toEqual([]);
@@ -122,7 +122,7 @@ describe('la journée en selle au-delà de l’endurance (EDOC 07 l.142-146)', (
   });
 });
 
-describe('le tirage des Incidents de monte (EDOC 07 l.148-174)', () => {
+describe('le tirage des Incidents de monte (EDOC 043 l.13-39)', () => {
   it('Sangle cassée : la bête la garde, son cavalier teste Chevaucher Complexe', () => {
     const tirage = ouvrirLeTirage(monture('cheval-de-monte'));
     const { applique, insert } = tirer(tirage, 'sangle-cassee');
@@ -132,7 +132,7 @@ describe('le tirage des Incidents de monte (EDOC 07 l.148-174)', () => {
     expect(insert[0].mods ?? []).toEqual([]);
   });
 
-  it('la Sangle déjà cassée pèse −20 sur le Test de Chevaucher suivant (l.174)', () => {
+  it('la Sangle déjà cassée pèse −20 sur le Test de Chevaucher suivant (EDOC 043 l.39)', () => {
     const { insert: [chute] } = tirer(ouvrirLeTirage(monture('cheval-de-monte', 'sangle-cassee')), 'perte-d-un-fer');
     expect(chute.mods).toEqual([expect.objectContaining({ value: -20, ref: { category: 'incidentsMonture', id: 'sangle-cassee' } })]);
   });
@@ -168,7 +168,7 @@ describe('le tirage des Incidents de monte (EDOC 07 l.148-174)', () => {
   });
 });
 
-describe('le pied dans l’étrier, en route (EDOC 07 l.176-182)', () => {
+describe('le pied dans l’étrier, en route (EDOC 043 l.41-47)', () => {
   /** Les États du cavalier que le journal dit, dans l'ordre. */
   const dits = () => banc.getState().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.cible === 'h' ? [`${e.fait.id} ${e.fait.valeur}`] : []));
   it.each([

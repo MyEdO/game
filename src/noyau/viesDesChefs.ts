@@ -1,6 +1,6 @@
 /**
  * LA VIE DES CHEFS EN PARTIE (MyEdO/game#7711) : qui est chef, d'un poste d'un lieu ou d'une compagnie que mène l'ordinateur, ce que la partie
- * constate de lui, et son compte à la clôture du tour (`engine/vieDeChef.ts`). AA 04 l.32
+ * constate de lui, et son compte à la clôture du tour (`engine/vieDeChef.ts`). AA 19 l.11
  */
 import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';

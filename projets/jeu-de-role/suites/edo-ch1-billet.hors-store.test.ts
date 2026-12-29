@@ -1,7 +1,7 @@
 /**
  * #2534 — le billet de la diligence du chapitre 1, sur le paquet RÉEL committé.
  *
- * EDO 01 l.142, LDB 51 l.178, LDB 10 l.818
+ * EDO 09 l.67, LDB 51 l.178, LDB 10 l.818
  * Arbitrage #2547 (2026-10-09).
  */
 import {
@@ -73,8 +73,8 @@ function arriver(lieu: string): void {
   draineCascade(get);
 }
 
-/** Au virage : le corps de Kastor se fouille, le sosie se désigne (EDO 02 l.91), les Documents 3 et 4
- *  se lisent (l.93-95), puis `edo-ch1-corps-kastor-fouille` ouvre le tronçon 2. */
+/** Au virage : le corps de Kastor se fouille, le sosie se désigne (EDO 16 l.17), les Documents 3 et 4
+ *  se lisent (EDO 16 l.19-21), puis `edo-ch1-corps-kastor-fouille` ouvre le tronçon 2. */
 function fouillerLeCorps(): void {
   poserLeGroupe(get, banc.setState, { x: 36, y: 3 });
   get().jouerAction('cadavre-kastor-lieberung', 'fouiller');
@@ -147,7 +147,7 @@ describe('(a) le billet La Diligence → Sept Rayons se paie UNE fois, au dépar
   });
 });
 
-describe('(b) prix des paliers par passager (EDO 01 l.142 ; LDB 59 l.43 ; LDB 10 l.818)', () => {
+describe('(b) prix des paliers par passager (EDO 09 l.67 ; LDB 59 l.43 ; LDB 10 l.818)', () => {
   const tarif = tarifDuBillet();
   const issue = (won: boolean, drNet: number, negotiator = false): BargainOutcome => ({ won, drNet, negotiator });
   it('perdu → 4/- au toit', () => {

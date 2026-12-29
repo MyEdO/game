@@ -5,7 +5,7 @@
  * (`cible-sous-couverture`) entre dans `attackModifiers` par `env` (cf. combat/).
  * La table de couvert n'est pas exhaustive (LDB 14 l.48 : « servez-vous de ces exemples comme guide »)
  * — la classification des décors/créatures est une extrapolation des étalons ; celle des STRUCTURES
- * d'arête est authored et sourcée (`couvertPenalty`, `AA 10 l.23`).
+ * d'arête est authored et sourcée (`couvertPenalty`, `AA 76 l.17`).
  */
 import {
   Scene,
@@ -183,7 +183,7 @@ const masseHorsGrille = (scene: Scene, x: number, y: number, cat: Catalogue): bo
 
 /**
  * Arêtes de la case CIBLE dont le côté REGARDE l'attaquant, au tir comme au corps à corps — une en
- * approche cardinale, deux en diagonale. GRANDEUR MAISON (`AA 10 l.23`), au même titre que le seuil
+ * approche cardinale, deux en diagonale. GRANDEUR MAISON (`AA 76 l.17`), au même titre que le seuil
  * d'angle mort plus bas et `STEP_MAX_M` (`relief.ts`) : l'arête de SA PROPRE case du côté d'où vient
  * le coup, locale à la cible, indépendante du trajet du rayon. Les arêtes DIAGONALES (`\`,`/`) n'en
  * sont jamais : `edgeOf` ne connaît que le cardinal, comme `wallBetween`.
@@ -203,15 +203,15 @@ function aretesAbritantes(from: Pt, to: Pt): { x: number; y: number; side: 'N' |
 
 /**
  * Couvert que les STRUCTURES d'arête abritant la cible offrent à celle-ci : leur `couvertPenalty`
- * (`AA 10 l.28-51`, barème `couvertDepuisDifficulte`). Une arête sans `structure`, ou dont la Structure
- * n'a pas de `couvertPenalty` (`AA 10 l.42`, `AA 10 l.50`, `ADE II 8 l.282-288`), n'en donne aucun ;
- * une arête ABATTUE non plus (`AA 10 l.127`).
+ * (`AA 76 l.21-44`, barème `couvertDepuisDifficulte`). Une arête sans `structure`, ou dont la Structure
+ * n'a pas de `couvertPenalty` (`AA 76 l.35`, `AA 76 l.43`, `ADE II 29 l.173-179`), n'en donne aucun ;
+ * une arête ABATTUE non plus (`AA 77 l.35`).
  *
- * MÊME ÉTAGE SEULEMENT (`AA 10 l.23`) : `structures.json` ne porte aucun champ du défenseur perché ; d'un
+ * MÊME ÉTAGE SEULEMENT (`AA 76 l.17`) : `structures.json` ne porte aucun champ du défenseur perché ; d'un
  * étage à l'autre, les arêtes arrêtent le trajet à leur hauteur (`regardSurLaGrille`).
  *
  * FENÊTRE : `croisee` dit ce que vaut une croisée ouverte (`croiseeOuverte`), du couvert de son mur
- * (`none` sans Structure). Au tir, un cran de moins (`cranDeCouvertEnMoins`, `AA 10 l.122`, arbitrage
+ * (`none` sans Structure). Au tir, un cran de moins (`cranDeCouvertEnMoins`, `AA 77 l.30`, arbitrage
  * #1712 du 2026-09-08) ; en mêlée, la règle `combat-croisee-melee-difficulte` (`LDB 14 l.86`, arbitrage
  * #4105 du 2026-11-13).
  *
@@ -249,7 +249,7 @@ export function couvertDuCoup(scene: Scene, attaquant: Corps, cible: Corps, croi
 
 /** Couvert de la cible d'un tir : celui du `trajet` (`lineOfSightCover` vers la case visée) et celui des
  *  arêtes qui l'abritent entre les deux corps (`couvertDArete`, croisée à un cran de moins). Au déplacement libre, le
- *  regard du `trajet` a tout compté. `AA 10 l.23`. */
+ *  regard du `trajet` a tout compté. `AA 76 l.17`. */
 export function couvertDuTir(scene: Scene, trajet: CoverClass, tireur: Corps, cible: Corps, cat: Catalogue = catalogueDuProcessus()): CoverClass {
   if (scene.deplacement === 'libre') return trajet;
   return worst(trajet, couvertDArete(scene, tireur, cible, cranDeCouvertEnMoins, cat));
@@ -279,7 +279,7 @@ export const distanceDeVue = (scene: Scene | null, a: PointVu, b: PointVu, cat: 
 const rayonDuPoint = (scene: Scene, p: PointVu, cat: Catalogue): number | undefined =>
   (p.size === undefined && p.footprint === undefined ? undefined : rayonDuCorps(p, sceneMetresPerTile(scene), cat));
 
-/** La portée du voile à l'`echelle` du plan, infinie sans : la case au contact se voit toujours. EDOC 08 l.76, l.82 ;
+/** La portée du voile à l'`echelle` du plan, infinie sans : la case au contact se voit toujours. EDOC 052 l.31, l.35 ;
  *  Lustria 83 l.48, l.56 */
 export const porteeDuVoile = ({ porteeM }: VoileDeVue, echelle: Echelle): number => (porteeM === undefined ? Infinity : casesDansLaPortee(porteeM, echelle));
 
@@ -292,7 +292,7 @@ export const corpsInterposes = (combattants: readonly Combatant[]): PointVu[] =>
  * d'autres combattants (couvert imparfait, extrapolation `14` l.75). `voile` = portée de la vue et cases enfumées
  * (Souffle (Fumée)) qui BLOQUENT entièrement la vue (RAW « bloquant les Lignes de vue ») —
  * y compris si le tireur ou la cible est DANS la fumée. `blocked:true` = pas de tir (la Ligne de Vue
- * est requise pour tirer, `13` l.114). Le couvert des arêtes qui abritent la cible se mesure entre CORPS
+ * est requise pour tirer, `13` l.112). Le couvert des arêtes qui abritent la cible se mesure entre CORPS
  * (`couvertDuTir`), jamais ici.
  *
  * Un corps ne couvre qu'à l'altitude des deux bouts ; une fumée, entre deux altitudes, n'arrête la vue que si le bout qui est à la
@@ -368,7 +368,7 @@ function cielDe(scene: Scene, p: Pt, cat: Catalogue): number {
 }
 
 /** Un corps volant de `de` à `vers`, à `monteeM` mètres de haut au plus, ne traverse-t-il rien de solide : son trajet passe au plus haut
- *  que `cielDe` lui laisse aux deux bouts. VDM 08 l.486 */
+ *  que `cielDe` lui laisse aux deux bouts. VDM 51 l.250 */
 export function trajetDegage(scene: Scene, de: PiedPose, vers: PiedPose, monteeM: number, cat: Catalogue): boolean {
   const h = Math.min(hauteurDe(scene, de) + monteeM, cielDe(scene, de, cat) - PIEDS_VISES_M, cielDe(scene, vers, cat) - PIEDS_VISES_M);
   return scene.deplacement === 'libre' ? !espaceDeLaScene(scene, cat).regard({ ...de, h }, { ...vers, cotes: [h, h, h] }).blocked
@@ -376,7 +376,7 @@ export function trajetDegage(scene: Scene, de: PiedPose, vers: PiedPose, monteeM
 }
 
 /** Un corps va-t-il sous terre de `de` à `vers` sans mur debout ni bloc plein d'un des `terrains` sur son trajet droit ?
- *  LDB 48 l.725 */
+ *  LDB 48 l.723 */
 export function trajetSousTerre(scene: Scene, de: Pt, vers: Pt, terrains: readonly string[], cat: Catalogue): boolean {
   if (scene.deplacement === 'libre') return !espaceDeLaScene(scene, cat).separe(de, vers);
   const z = de.z ?? 0;
@@ -391,7 +391,7 @@ export function trajetSousTerre(scene: Scene, de: Pt, vers: Pt, terrains: readon
 export const losClear = (scene: Scene, from: PointVu, to: PointVu, voile: VoileDeVue = SANS_VOILE, cat: Catalogue = catalogueDuProcessus()): boolean =>
   !lineOfSightCover(scene, from, to, [], voile, cat).blocked;
 
-/** `c` est-il à couvert total du point `p` : aucune Ligne de Vue de `p` vers lui, voile exclu ? VDM 10 l.279 */
+/** `c` est-il à couvert total du point `p` : aucune Ligne de Vue de `p` vers lui, voile exclu ? VDM 63 l.33 */
 export const aCouvertDuPoint = (scene: Scene, c: Combatant, p: PointVu, cat: Catalogue): boolean =>
   !!c.pos && !losClear(scene, p, pointDeVueDe(c, c.pos), undefined, cat);
 

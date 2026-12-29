@@ -2,7 +2,7 @@
  * LES VORTEX ALÉATOIRES : une zone de combat qui se déplace (`BattleZone.vortex`), à sa pose puis à la fin du tour de son
  * lanceur, et touche ce qu'elle balaie (`toucherLesCouverts`). Direction, Test, dés : une étape chacun, au siège du lanceur.
  * Celle que son lanceur dirige (`vortex.dirige`) suit le cap ou la place qu'il lui donne ; sans Tableau de mouvements, elle ne porte
- * que l'aire des effets de son Sort. VDM 02 l.70-97 ; HEPG 46 l.133, l.243
+ * que l'aire des effets de son Sort. VDM 10 l.70-97 ; HEPG 46 l.133, l.243
  */
 import { casesDansLaPortee, distanceEntre, rayonDuDisque } from '../../engine/grid';
 import { DIR8_ORDER, secteurDe, type Dir8 } from '../../geometry/dir8';
@@ -97,7 +97,7 @@ export function changerLaZone(get: Get, set: SetFn, zone: BattleZone & { id: str
   return suivante ? finies : [entreeDeZone(zone, 'dissipee'), ...finies];
 }
 
-/** Le centre où naît le vortex `zone` de `lanceur` vers `cap`, et ceux qu'il couvre là et à qui son Sort s'en prend. VDM 02 l.78 ; LDB 40 l.25-31 */
+/** Le centre où naît le vortex `zone` de `lanceur` vers `cap`, et ceux qu'il couvre là et à qui son Sort s'en prend. VDM 10 l.78 ; LDB 40 l.25-31 */
 function departDuVortex(get: Get, { vortex: { rayon, lancer } }: ZoneVortex, lanceur: Combatant, cap: Dir8): { centre: Pt; agresses: Combatant[] } {
   const { scene, battle, catalogue: cat } = get();
   const centre = centreAuContact(scene, { ...lanceur, pos: garanti(lanceur.pos, lanceur.id, 'case du lanceur') }, rayon, cap, cat);
@@ -113,7 +113,7 @@ export function dissiperLeVortex(get: Get, set: SetFn, id: string): EntreeDuJour
 
 /** Invoque les vortex que déclare `vortex.mouvement`, chacun au cap que le lanceur choisit : le siège qui le tient à une étape,
  *  sinon le meilleur (`meilleurCap`), de ceux qu'aucun dieu qui le tient ne réprouve tant qu'il en reste ; `auPoint`, il est déjà en place.
- *  VDM 02 l.78 ; VDM 07 l.465 ; HEPG 42 l.225 */
+ *  VDM 10 l.78 ; VDM 45 l.232 ; HEPG 42 l.225 */
 export function invoquerLesVortex(get: Get, set: SetFn, lanceur: Combatant, zone: BattleZone, vortex: VortexDeZone): EntreeDuJournal[] {
   const lignes: EntreeDuJournal[] = [];
   const pilote = tenuParUnHumain(get(), lanceur.id);
@@ -142,7 +142,7 @@ export function invoquerLesVortex(get: Get, set: SetFn, lanceur: Combatant, zone
 }
 
 /** Pose le vortex `id` au contact de son lanceur vers `cap`, admis par la porte, puis joue le Test de sa trajectoire ; refusé, il
- *  se dissipe. VDM 02 l.78 ; LDB 40 l.25-31 ; LDB 41 l.76 */
+ *  se dissipe. VDM 10 l.78 ; LDB 40 l.25-31 ; LDB 41 l.76 */
 export function lancerVers(get: Get, set: SetFn, id: string, cap: Dir8): EntreeDuJournal[] {
   const v = vortexDe(get, id);
   if (!v?.lanceur.pos) return v ? changerLaZone(get, set, v.zone, null) : [];
@@ -163,14 +163,14 @@ export function lancerVers(get: Get, set: SetFn, id: string, cap: Dir8): EntreeD
   return lignes;
 }
 
-/** Le Test réussi garde le cap choisi ; raté, le Tableau de mouvements le tire. VDM 02 l.79 */
+/** Le Test réussi garde le cap choisi ; raté, le Tableau de mouvements le tire. VDM 10 l.79 */
 function suivreLaTrajectoire(get: Get, set: SetFn, { zoneId, cap }: EtapeDeVortex, reussi: boolean): void {
   if (reussi && cap) { ouvrirLaDistance(get, set, zoneId, cap); return; }
   const v = vortexDe(get, zoneId);
   if (v) pushStep(set, () => etapeDeDirection(get, v.zone), revealPurpose('combat', false));
 }
 
-/** L'étape qui tire la direction du vortex `zone` à son Tableau de mouvements. VDM 02 l.82-97 */
+/** L'étape qui tire la direction du vortex `zone` à son Tableau de mouvements. VDM 10 l.82-97 */
 const etapeDeDirection = (get: Get, zone: ZoneVortex): BuiltCascadeStep | undefined => tableStep({
   id: `vortexDirection-${zone.id}-${garanti(get().battle, zone.id, 'combat du vortex').round}`, kind: 'vortexDirection', icon: 'navigation/des', actorId: zone.casterId,
   label: t('step.vortex.direction', { sort: dataLabel(zone.label) }), table: { tableId: tableauDe(zone).id },
@@ -187,17 +187,17 @@ function ouvrirLaDistance(get: Get, set: SetFn, zoneId: string, cap: Dir8, des?:
   }, revealPurpose('combat', false));
 }
 
-/** Les murs et portes debout de `scene` sans Structure, chacun un objet inanimé sur son arête, hors de la bataille. VDM 09 l.302 */
+/** Les murs et portes debout de `scene` sans Structure, chacun un objet inanimé sur son arête, hors de la bataille. VDM 57 l.66 */
 export const obstaclesNus = (scene: Scene, cat: Catalogue): Combatant[] => (scene.walls ?? [])
   .filter((w) => !w.structure && !estUneEchelle(w) && !structureIsDown(scene, w))
   .map((w) => corpsDeLArete(scene, w, cat));
 
-/** Le rayon du cœur `coeur` d'un vortex de `lanceur`, dans l'unité du plan de `scene`. VDM 09 l.300 */
+/** Le rayon du cœur `coeur` d'un vortex de `lanceur`, dans l'unité du plan de `scene`. VDM 57 l.64 */
 const rayonDuCoeur = (scene: Scene | null, coeur: NonNullable<VortexDeZone['mouvement']['coeur']>, lanceur: Combatant, cat: Catalogue): number =>
   rayonDuDisque('diameter', valeurSansTirage(coeur.diametre, lanceur, cat), echelleDe(scene));
 
 /** Touche `mover` et l'autre corps de son couple, qui parcourent `path`, par chaque vortex où ils entrent, et par son cœur, une
- *  fois chacun par déplacement du vortex. VDM 07 l.491 ; VDM 09 l.300-302 */
+ *  fois chacun par déplacement du vortex. VDM 45 l.258 ; VDM 57 l.64-66 */
 export function toucherQuiEntre(get: Get, set: SetFn, mover: Combatant, path: readonly Pt[]): void {
   const { battle, catalogue: cat, scene } = get();
   for (const zone of battle?.zones?.filter(estVortex) ?? []) {
@@ -220,7 +220,7 @@ export function toucherQuiEntre(get: Get, set: SetFn, mover: Combatant, path: re
 }
 
 /** Déplace le vortex `zoneId` de `metres` vers `cap`, ou le laisse sur place, puis touche une fois chacun de ceux qu'il balaie ;
- *  hors de la carte, ou éphémère, il disparaît. VDM 02 l.79-97 ; VDM 10 l.541 */
+ *  hors de la carte, ou éphémère, il disparaît. VDM 10 l.79-97 ; VDM 63 l.295 */
 function deplacer(get: Get, set: SetFn, zoneId: string, cap: Dir8 | null, metres: number): EntreeDuJournal[] {
   const v = vortexDe(get, zoneId);
   if (!v) return [];
@@ -368,7 +368,7 @@ function lacher(get: Get, set: SetFn, zone: ZoneVortex, lanceur: Combatant): Ent
   return lignes;
 }
 
-/** Produit au centre de `parent` un vortex plus petit, qui se déplace une fois aussitôt. VDM 10 l.541 */
+/** Produit au centre de `parent` un vortex plus petit, qui se déplace une fois aussitôt. VDM 63 l.295 */
 function produireUnPetit(get: Get, set: SetFn, parent: ZoneVortex, petits: NonNullable<VortexDeZone['mouvement']['petits']>, rayon: number): void {
   const { touches: _touches, touchesAuCoeur: _touchesAuCoeur, ...mobile } = parent.vortex;
   const { lancer, mouvement: { mouvements } } = mobile;
@@ -384,7 +384,7 @@ function produireUnPetit(get: Get, set: SetFn, parent: ZoneVortex, petits: NonNu
 
 /** Ouvre le déplacement de ce Round des vortex du lanceur `parId`, à la fin de son tour, ou de tous ceux qui ne se sont pas
  *  déplacés, à la fin du Round ; `false` : aucun n'est dû. Celui que son lanceur dirige attend son choix (`etapeDuCap`) ; hors d'état
- *  d'agir, il le laisse au Tableau, ou le lâche. La séquence reprend le passage de tour. VDM 02 l.82 ; HEPG 46 l.133, l.243 */
+ *  d'agir, il le laisse au Tableau, ou le lâche. La séquence reprend le passage de tour. VDM 10 l.82 ; HEPG 46 l.133, l.243 */
 export function ouvrirLeDeplacementDesVortex(get: Get, set: SetFn, parId?: string): boolean {
   const { battle } = get();
   if (!battle || battle.over) return false;

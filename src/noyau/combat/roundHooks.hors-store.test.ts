@@ -39,7 +39,7 @@ const catalogueDeRound = (regles: LivreDeTest['regles'] = {}, documents: LivreDe
     type: 'reglesOptionnelles', id: 'combat-round-secondes', label: 'Durée du round', ref: 'LDB 13 l.13',
     group: 'Combat', kind: 'param', default: 5, min: 1, max: 60,
   }, {
-    type: 'reglesOptionnelles', id: 'vents-tourbillonnants', label: 'Vents Tourbillonnants', ref: 'LDB 46 l.179-189',
+    type: 'reglesOptionnelles', id: 'vents-tourbillonnants', label: 'Vents Tourbillonnants', ref: 'LDB 46 l.182-192',
     group: 'Magie', kind: 'mode', default: 'off', options: ['off', 'scene', 'round'],
   }, ...REGLES_D_INCANTATION],
   'etats.json': [{ id: 'extenue', type: 'etats', label: 'Exténué', marqueCouleur: '#779966', source }],
@@ -196,7 +196,7 @@ describe('roundHooks — Durée « + » PNJ (LDB 47 l.311, #543) : arbitrage —
   });
 });
 
-describe('Vents Tourbillonnants : le jet de Seconde vue de chaque combattant, un seul corps aux deux grains (LDB 46 l.179-189)', () => {
+describe('Vents Tourbillonnants : le jet de Seconde vue de chaque combattant, un seul corps aux deux grains (LDB 46 l.182-192)', () => {
   const voyant = (id: string, initiative: number, over: SurchargeDeCombattant = {}): Combatant => combatant({
     id, label: id.toUpperCase(), kind: 'heros', characteristics: { initiative },
     talents: [{ talentId: 'seconde-vue', times: 1 }], skills: [{ id: 'perception', characteristic: 'initiative', advances: 0 }], ...over,
@@ -222,7 +222,7 @@ describe('Vents Tourbillonnants : le jet de Seconde vue de chaque combattant, un
   });
 });
 
-describe('roundHooks — Surnombre (LDB 14 l.110, LDB 10 l.765)', () => {
+describe('roundHooks — Surnombre (LDB 14 l.108, LDB 10 l.765)', () => {
   it('le Surnombre retire 1 Avantage : un fait à la source de sa règle, avec son reste', () => {
     const cible = combatant({ id: 'c', label: 'Cible', kind: 'heros', advantage: elanFixe(2)});
     const adversaires = [combatant({ id: 'e0' }), combatant({ id: 'e1' })];
@@ -256,7 +256,7 @@ describe('roundHooks — Surnombre (LDB 14 l.110, LDB 10 l.765)', () => {
   });
 });
 
-// LDB 18 l.345-346
+// LDB 18 l.343-344
 it('décompte le souffle selon la durée du round du Get', () => {
   const roundsDeTrois = catalogueDeRound({ 'combat-round-secondes': 3 });
   const roundsDeSept = catalogueDeRound({ 'combat-round-secondes': 7 });
@@ -290,7 +290,7 @@ it('maintient ou retire l’affliction privée de sa source morte selon le catal
   expect([jouer(avecAffliction), jouer(catalogueDeBase), jouer(avecAffliction)]).toEqual([eteinte, [], eteinte]);
 });
 
-// AA 07 l.127
+// AA 46 l.59
 it('aggrave la séquelle à partir de la fiche du catalogue du round', () => {
   const sous = (label: string) => catalogueDeRound({}, {
     'traumas.json': [{ id: idSequelle, type: 'traumas', label, desc: 'Séquelle du témoin.', source }],
@@ -314,7 +314,7 @@ it('aggrave la séquelle à partir de la fiche du catalogue du round', () => {
   ]);
 });
 
-// AA 07 l.65 ; LDB 46 l.93
+// AA 45 l.43 ; LDB 46 l.96
 it('dissipe au round suivant selon la Mort Subite du catalogue de la bataille', () => {
   const sansMortSubite = catalogueDeRound({ 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'off' }, AUX_ARMES_DE_TEST);
   const avecMortSubite = catalogueDeRound({ 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'tous' }, AUX_ARMES_DE_TEST);

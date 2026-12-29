@@ -93,7 +93,7 @@ import { competencesTenues } from './competencesTenues';
 /** Règles optionnelles « caractéristique alternative » (POINT UNIQUE de la famille) : la liaison
  *  règle ↔ compétence ↔ Caractéristique vit ENTIÈREMENT sur l'entrée de `skills.json`
  *  (`SkillData.altChar` : `gatedByRule` + `from` + `chars` par valeur de règle) — Métier comme Savoir
- *  (LDB 09 l.358), Intimidation (LDB 09 l.294). Une compétence de plus = une entrée de donnée, zéro
+ *  (LDB 09 l.356), Intimidation (LDB 09 l.294). Une compétence de plus = une entrée de donnée, zéro
  *  ligne ici. Renvoie la CharKey à utiliser (inchangée si aucune règle ne s'applique).
  *  (Une carac alternative PAR ENTITÉ est portée par la DONNÉE — `SkillInstance.characteristic`, lue par
  *  effectiveSkillCharKey en amont — ou, pour l'incantation, par un Trait (`castingChar`, `castingCharKey`).) */
@@ -162,13 +162,13 @@ function niveauAuTest(c: Combatant, sujet: SujetDuJet & Pick<FlowTest, 'value'>,
 }
 
 /** Les passifs des Sorts de `c` que porte l'`adversaire` face à qui il teste : ceux que lit une op `contreLePorteur`.
- *  VDM 13 l.469-485 */
+ *  VDM 83 l.110-126 */
 const passifsDesSortsDe = (c: Combatant, adversaire: Combatant | undefined): PassiveMod[] =>
   effetsAgissants(adversaire ?? {}).filter((e) => e.spell?.casterId === c.id)
     .flatMap((e) => (e.passive ?? []).map((op): PassiveMod => ({ op, src: effectRef(e), label: e.label })));
 
 /** Les remplacements de Compétence ouverts à `c` : ceux de ses passifs, et ceux que son Sort lui ouvre face à
- *  l'`adversaire` qui le porte (`contreLePorteur`). VDM 13 l.469-485 ; HEPG 37 l.101 */
+ *  l'`adversaire` qui le porte (`contreLePorteur`). VDM 83 l.110-126 ; HEPG 37 l.101 */
 export function remplacementsOuverts(c: Combatant, adversaire: Combatant | undefined, cat: Catalogue) {
   const retenus = (passifs: readonly PassiveMod[], contreLePorteur: boolean) => passifs.flatMap((passif) =>
     (passif.op.op === 'competenceALaPlace' && !!passif.op.contreLePorteur === contreLePorteur ? [{ op: passif.op, passif }] : []));
@@ -177,7 +177,7 @@ export function remplacementsOuverts(c: Combatant, adversaire: Combatant | undef
 
 /** Ce que `c` emploie à la place de la Compétence, ou de la Caractéristique, du `sujet` (op passive `competenceALaPlace`), et
  *  le passif qui l'ouvre : la Caractéristique imposée, sinon la meilleure de ses Compétences, si elle vaut mieux ou si celle
- *  du Test lui manque. Le Test garde les modificateurs de sa propre Compétence (maison). SOURCE UNIQUE. VDM 13 l.469-485 ; LDB 48 l.353 ; HEPG 37 l.101 */
+ *  du Test lui manque. Le Test garde les modificateurs de sa propre Compétence (maison). SOURCE UNIQUE. VDM 83 l.110-126 ; LDB 48 l.353 ; HEPG 37 l.101 */
 export function competenceEmployee(c: Combatant, sujet: SujetContextualise, cat: Catalogue = catalogueDuProcessus()): { teste: TestDesigne; passif: PassiveMod } | undefined {
   const { skill, characteristic, psych, etat, adversaire } = sujet;
   const offertes = remplacementsOuverts(c, adversaire, cat).flatMap(({ op, passif }) => ((!op.skill || hasSkillAdvance(c, op.skill, cat))
@@ -382,9 +382,9 @@ export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catal
 /** Le personnage POSSÈDE-t-il la Compétence (Base = toujours ; Avancée = au moins une Augmentation) ?
  *  LDB 09 l.25, LDB 09 l.30. `spec` cible une spécialisation précise (sinon la première instance de l'id,
  *  comme `skillBaseValue`). Une Compétence `specsSoeursDeBase` dont le porteur a augmenté UNE
- *  Spécialisation est de Base dans toutes les autres : LDB 09 l.571 ; une Spécialisation isolée (`specIsolee`) ne s'ouvre
+ *  Spécialisation est de Base dans toutes les autres : LDB 09 l.569 ; une Spécialisation isolée (`specIsolee`) ne s'ouvre
  *  que par ses propres Augmentations et n'ouvre aucune sœur : DPG 21 l.31-33. Une op `competenceDeBase` la rend de Base au
- *  porteur : Lustria 86 l.82 ; CRB 115 l.11, l.280. Une Spécialisation de `specsDeBase` est de Base pour tous : LDB 09 l.312. */
+ *  porteur : Lustria 86 l.82 ; CRB 115 l.11, l.280. Une Spécialisation de `specsDeBase` est de Base pour tous : LDB 09 l.310. */
 function tientEnPropre(c: Combatant, ref: RefDesignee, cat: Catalogue, contexte?: ContexteDeTest, adversaire?: Combatant): boolean {
   const sd = entreeDe('skills', ref.id, cat);
   if (!sd) return false;
@@ -426,7 +426,7 @@ function auxVentsDesSorts(c: Combatant, op: CompetenceDeBase, cat: Catalogue): C
 
 /** Les Augmentations de `c` dans la Compétence `ref` : celles de la première instance qu'il porte, sinon les plus hautes que
  *  lui donne une op `competenceDeBase` ; aucune quand ses acquis sont suspendus. LDB 09 l.17 ; CRB 115 l.33, l.182 ;
- *  AA 12 l.30 */
+ *  AA 85 l.30 */
 export function augmentationsDe(c: Combatant, ref: RefDesignee, cat: Catalogue): number {
   if (acquisSuspendus(c)) return 0;
   const inst = competencesTenues(c).find((s) => competenceCouverte(ref, s, cat));
@@ -729,7 +729,7 @@ export function testValueSplit(
 
 /** Le Soutien de chacun de ceux dont l'aura soutient `meneur` sur `sujet` (op `assistance` de ses `passifsProjetes`), le plus fort
  *  de ses auras, celui de tout aidant sans `bonus` ; des seuls `employes` hors du jeu (`horsJeu`) au besoin. ADE3 71 l.11 ;
- *  VDM 13 l.493 ; ADE3 11 l.21 */
+ *  VDM 83 l.134 ; ADE3 11 l.21 */
 function assistances(meneur: Combatant, { skill }: SujetDuJet, employes = false): Map<string, number> {
   const out = new Map<string, number>();
   for (const { op, de, horsJeu } of passifsRecus(meneur)) {
@@ -753,7 +753,7 @@ export const assiste = (meneur: Combatant, aidant: Combatant, sujet: SujetDuJet)
 /** Les aidants qui peuvent soutenir `leader` sur `sujet`, dans l'ordre de `party`, sans plafond : chaque autre membre
  *  qui peut tenter (`peutTenter`), qui a son Augmentation là où `soutien` l'exige (`augmentationExigee`) ou qui l'assiste
  *  (`assiste`), qu'aucun passif ne condamne au Test (−100), et qu'`eligible` admet (la géométrie, côté état).
- *  LDB 12 l.195-196 ; LDB 18 l.259 ; CRB 024 l.146 */
+ *  LDB 12 l.195-196 ; LDB 18 l.257 ; CRB 024 l.146 */
 export function aidantsEligibles(
   party: readonly Combatant[],
   leader: Combatant,
@@ -772,7 +772,7 @@ export function aidantsEligibles(
 
 /** Le Soutien que les aidants `aidants` (ids, dans l'ordre du groupe) donnent à `leader` sur `sujet` : la source de la
  *  rangée `aide` de `soutien` quand elle est en vigueur, que tous donnent ensemble ; sinon le bonus des plus forts sous
- *  le plafond (`ids.length === count`), chacun le sien (`assistances`). LDB 12 l.198 ; CRB 024 l.144-146 ; VDM 13 l.493 */
+ *  le plafond (`ids.length === count`), chacun le sien (`assistances`). LDB 12 l.198 ; CRB 024 l.144-146 ; VDM 83 l.134 */
 export function soutienDe(leader: Combatant, sujet: SujetDuJet, aidants: readonly string[], cat: Catalogue = catalogueDuProcessus()): SupportDetail {
   const aide = ligneDeRegle('soutien', 'aide', undefined, cat);
   if (aide && !('sens' in aide)) throw new Error('Règle « soutien » : la rangée « aide » en vigueur n’est pas une source d’Avantage.');
@@ -803,10 +803,10 @@ export interface OptionsDuGroupe {
   /** Les aidants que la règle du Test tient pour formés, par id, comptés avant les autres : ni Augmentation, ni valeur, ni
    *  géométrie ne les écartent. Qui les fournit juge leur état (`betesDeChasse`). DSLF 126 l.61 */
   dresses?: readonly string[];
-  /** Le nombre d'aidants au plus, que la règle du Test borne en deçà du plafond du jeteur, à toute édition. MDG 12 l.464 */
+  /** Le nombre d'aidants au plus, que la règle du Test borne en deçà du plafond du jeteur, à toute édition. MDG 58 l.27 */
   aidantsMax?: number;
   /** Qui peut mener ou jeter seul le Test au lieu de qui possède sa Compétence (`possesses`), la mise hors d'action
-   *  restant exclue ; les aidants n'en dépendent pas (`aidantsEligibles`). LDB 46 l.156 ; LDB 85 l.205-207 */
+   *  restant exclue ; les aidants n'en dépendent pas (`aidantsEligibles`). LDB 46 l.159 ; LDB 85 l.205-207 */
   tenter?: (c: Combatant) => boolean;
   /** Ce qui décide les sources d'Avantage de chaque membre, que sa chance compte : le contexte du Test et ses Conditions
    *  (`sourcesDAvantage`), et les sources que sa ligne lui déclare. CRB 024 l.50-54 ; CRB 021 l.5 */

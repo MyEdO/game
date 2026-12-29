@@ -137,7 +137,7 @@ describe('le journal rédige la possession et la donnée désignée', () => {
     }
   });
 
-  it('un signe, un ascendant, une demeure céleste et une mutation tirés se disent par leur jet (ADE II 03 l.36-63, l.496, l.514 ; LDB 85 l.245)', () => {
+  it('un signe, un ascendant, une demeure céleste et une mutation tirés se disent par leur jet (ADE II 18 l.9-36, ADE II 20 l.90, l.108 ; LDB 85 l.245)', () => {
     const signe = { category: 'stars', id: 'le-danseur' } as const;
     expect([
       redigerLEntree(entreeDeDonnee(signe, { nature: 'signeTire', jet: 51 })),
@@ -150,7 +150,7 @@ describe('le journal rédige la possession et la donnée désignée', () => {
     ]);
   });
 
-  it('un Talent tiré se dit par son jet et le libellé du Talent qu’il désigne (LDB 05 l.484)', () => {
+  it('un Talent tiré se dit par son jet et le libellé du Talent qu’il désigne (LDB 06 l.168)', () => {
     for (const { id } of talents) {
       const entree = entreeDeDonnee({ category: 'talents', id }, { nature: 'talentTire', jet: 67 });
       expect(redigerLEntree(entree), id).toBe(t('crea.journal.talentTire', { jet: 67, talent: refLabel('talents', { id }) }));
@@ -207,7 +207,7 @@ describe('le journal rédige l’Avantage perdu : en partie, son reste ; à zér
   });
 });
 
-describe('le journal rédige la Faim et la Soif (LDB 18 l.338-342)', () => {
+describe('le journal rédige la Faim et la Soif (LDB 18 l.336-340)', () => {
   it('chaque besoin dit qu’il y tombe, qu’il s’y aggrave ou qu’il en sort, au ton du groupe', () => {
     const h = heros();
     const issues: IssueDePrivation[] = [{ valeur: 1 }, { valeur: 1, aggrave: true }, { valeur: -1 }];
@@ -226,7 +226,7 @@ describe('le journal rédige la Faim et la Soif (LDB 18 l.338-342)', () => {
   });
 });
 
-describe('le journal rédige l’Exposition et la privation d’air (LDB 18 l.330, l.334, l.344-346 ; CRB 037 l.57-59)', () => {
+describe('le journal rédige l’Exposition et la privation d’air (LDB 18 l.328, l.332, l.342-344 ; CRB 037 l.57-59)', () => {
   const sur = { cible: 'h', camp: 'groupe' } as const;
   it.each<[string, FaitApplique, string]>([
     ['froid, 1er échec', { genre: 'privation', ...sur, besoin: 'froid', valeur: 1 }, 'Cobaye grelotte — −10 Capacité de Tir/Agilité/Dextérité (Exposition au froid).'],
@@ -254,7 +254,7 @@ describe('le journal rédige l’Exposition et la privation d’air (LDB 18 l.33
   });
 });
 
-describe('le journal rédige le dessoûlage et la réparation (LDB 09 l.485 ; LDB 63 l.64 ; LDB 62 l.135)', () => {
+describe('le journal rédige le dessoûlage et la réparation (LDB 09 l.483 ; LDB 63 l.62 ; LDB 62 l.133)', () => {
   const sur = { cible: 'h', camp: 'groupe' } as const;
   it('l’ivresse qui se dissipera, et dans quel délai ; l’objet remis en état, par son nom', () => {
     expect([
@@ -264,7 +264,7 @@ describe('le journal rédige le dessoûlage et la réparation (LDB 09 l.485 ; LD
   });
 });
 
-describe('le journal rédige la chute (LDB 15 l.80 ; MDG 13 l.682)', () => {
+describe('le journal rédige la chute (LDB 15 l.80 ; MDG 70 l.33)', () => {
   const sur = { cible: 'h', camp: 'groupe' } as const;
   it('sa hauteur, et la table d’où elle vient', () => {
     const table = garanti(findFallTable('tomberDuGreement', catalogueDuProcessus()), 'chute', 'table de hauteur');
@@ -315,7 +315,7 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
     expect(redigerLEntree(opposition('defenseur'))).toBe('Gobelin (Force/Athlétisme) 33/40 (DR +0) vs Brawn (Endurance — Étreinte) 21/55 (DR +3) — Brawn l’emporte.');
     expect(redigerLEntree(opposition('attaquant'))).toBe('Gobelin (Force/Athlétisme) 33/40 (DR +0) vs Brawn (Endurance — Étreinte) 21/55 (DR +3) — Gobelin l’emporte.');
     expect(redigerLEntree(opposition('egalite'))).toBe('Gobelin (Force/Athlétisme) 33/40 (DR +0) vs Brawn (Endurance — Étreinte) 21/55 (DR +3) — égalité, rien ne se passe.');
-    // LDB 62 l.280
+    // LDB 62 l.278
     expect(redigerLEntree(opposition('defenseur', 1))).toBe('Gobelin (Force/Athlétisme) 33/40 (DR +0) vs Brawn (Endurance — Étreinte) 21/55 (DR +3+1) — Brawn l’emporte.');
   });
 
@@ -331,7 +331,7 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
     expect(redigerLEntree({ sorte: 'dePose', nom: null, des: { n: 5, sides: 100 }, chacunSous: 20, roll: 2 }), 'un lot lu dé par dé').toBe('5d100, dont 2 à 20 ou moins.');
   });
 
-  it('un Test d’équipage : son DR total et son verdict, au ton du verdict (MDG 14 l.13)', () => {
+  it('un Test d’équipage : son DR total et son verdict, au ton du verdict (MDG 72 l.9)', () => {
     const test = (dr: number, reussi: boolean): EntreeDuJournal => ({ sorte: 'testDEquipage', libelle: fixtureText('Tir de batterie'), dr, reussi });
     expect([test(2, true), test(-3, false)].map(redigerLEntree)).toEqual(['Test d’équipage (Tir de batterie) : DR +2, réussi.', 'Test d’équipage (Tir de batterie) : DR −3, raté.']);
     expect([test(2, true), test(-3, false)].map(tonDeLEntree)).toEqual(['reussite', 'echec']);
@@ -384,7 +384,7 @@ describe('le journal rédige un coup (#4574)', () => {
     // EERC 030 l.39
     expect(redigerLEntree({ sorte: 'coup', issue: { genre: 'localisationAbsente', ...camps, lieu: 'tete' } })).toBe('Brawn touche Gobelin (Tête), mais cette Localisation est absente : le coup rate.');
     expect(redigerLEntree({ sorte: 'coup', issue: { genre: 'horsDePortee', attaquant: camps.attaquant } })).toBe('Brawn : cible hors de portée.');
-    // LDB 62 l.272
+    // LDB 62 l.270
     expect(redigerLEntree({ sorte: 'coup', issue: { genre: 'repoussement', ...camps, metres: 2, bloque: false } })).toBe('Brawn repousse Gobelin de 2 m (Perturbante).');
     expect(redigerLEntree({ sorte: 'coup', issue: { genre: 'repoussement', ...camps, metres: 3, bloque: true } })).toBe('Brawn repousse Gobelin de 3 m (Perturbante — recul bloqué).');
   });
@@ -395,7 +395,7 @@ describe('le journal rédige un coup (#4574)', () => {
     expect(redigerLEntree({ sorte: 'coup', issue: touche, chiffres: { relance: false, critique: false, degats: 9, blessures: 5 } })).toBe('Brawn touche Gobelin : 9 dégâts − 4 (Endurance et armure) = 5 Blessures.');
   });
 
-  it('les termes d’une touche : Structure, Atout Siège, coque, Sort (AA 10 l.98 ; ADE II 08 l.292 ; MDG 13 l.603 ; LDB 46 l.30)', () => {
+  it('les termes d’une touche : Structure, Atout Siège, coque, Sort (AA 77 l.7 ; ADE II 29 l.183 ; MDG 68 l.41 ; LDB 46 l.30)', () => {
     const structure = { ...touche, structure: { be: 6, mult: 3, taille: 'enorme', tailleAttaquant: 'moyenne' } } as const;
     expect(redigerLEntree(coup(structure, { lieu: undefined, degats: 25, blessures: 7 }))).toBe('Brawn touche Gobelin : 25 dégâts − 18 (Endurance 6 × 3, soit 18, Taille Énorme contre Moyenne, et armure) = 7 Blessures.');
     expect(redigerLEntree(coup({ ...touche, siege: 2 }, { lieu: undefined, degats: 7, blessures: 10 }))).toBe('Brawn touche Gobelin : 7, doublés (Atout Siège), soit 14 dégâts − 4 (Endurance et armure) = 10 Blessures.');
@@ -406,7 +406,7 @@ describe('le journal rédige un coup (#4574)', () => {
     expect(redigerLEntree(coup({ ...sort, mitigation: { pa: 'ignores', be: 'ignore' } }, { degats: 8, blessures: 8 }))).toBe(`Brawn lance ${refLabel('spells', { id: 'sort-de-test' })} sur Gobelin (Corps) : 8 dégâts − 0 (rien) = 8 Blessures.`);
   });
 
-  it('une touche sans prise ne chiffre rien ; l’Éthéré, le Bouclier anti-flèches et l’Empoignade se disent (LDB 85 l.134 ; LDB 14 l.159)', () => {
+  it('une touche sans prise ne chiffre rien ; l’Éthéré, le Bouclier anti-flèches et l’Empoignade se disent (LDB 85 l.134 ; LDB 14 l.157)', () => {
     expect(redigerLEntree(coup(touche, {}, { sansPrise: 'sauvegarde' }))).toBe('Brawn touche Gobelin (Corps), mais la sauvegarde ignore le coup.');
     expect(redigerLEntree(coup({ ...touche, surSoi: true }, {}, {}))).toMatch(/^Brawn se touche \(Corps\) : /);
     expect(redigerLEntree(entreeDeDonnee({ category: 'issuesDIncidentDeTir', id: 'arme-qui-explose' }, { nature: 'maladresse', nom: fixtureText('Brawn'), jet: 9, libelle: fixtureText('L’arme explose.') }))).toBe('Brawn — Maladresse ! 9 : L’arme explose.');
@@ -415,7 +415,7 @@ describe('le journal rédige un coup (#4574)', () => {
     expect(redigerLEntree(coup(touche, {}, { sansPrise: 'empoignade' }))).toBe('Brawn touche Gobelin (Corps). Brawn empoigne Gobelin : ils sont Empoignés et Gobelin gagne l’État Empêtré.');
   });
 
-  it('chaque incident suit la ligne du coup, sur les noms du coup (LDB 14 l.106, l.116 ; LDB 43 l.107)', () => {
+  it('chaque incident suit la ligne du coup, sur les noms du coup (LDB 14 l.104, l.114 ; LDB 43 l.107)', () => {
     const avec = (incidents: IncidentDuCoup[]) => redigerLEntree(coup(touche, {}, { incidents }));
     const tete = 'Brawn touche Gobelin (Corps) : 9 dégâts − 4 (Endurance et armure) = 5 Blessures.';
     expect(avec([{ genre: 'tirDansLeTas', reussiteDueAuBonus: true }])).toBe(`${tete} Tir dans le tas : Gobelin est touché au hasard (succès dû au bonus → 0 DR).`);
@@ -451,7 +451,7 @@ describe('le journal rédige une incantation et une Focalisation (#4574)', () =>
   const focalisation = (issue: IssueDeLaFocalisation): EntreeDuJournal => ({ sorte: 'focalisation', lanceur, sort, issue });
   const langue = { skill: { id: 'langue', spec: 'magick' } } as const;
 
-  it('chaque issue d’incantation a sa phrase (LDB 46 l.22-24, l.28-32 ; VDM 02 l.55 ; #98)', () => {
+  it('chaque issue d’incantation a sa phrase (LDB 46 l.22-24, l.28-32 ; VDM 10 l.55 ; #98)', () => {
     expect(redigerLEntree(incantation({ genre: 'echec' }))).toBe(`Elsa échoue à incanter ${nomDuSort}.`);
     expect(redigerLEntree(incantation({ genre: 'sousLeNi', dr: 2, ni: 6 }))).toBe(`Elsa incante ${nomDuSort} mais sans assez de puissance (DR 2 < NI 6).`);
     expect(redigerLEntree(incantation({ genre: 'lance', dr: 4 }))).toBe(`Elsa lance ${nomDuSort} (DR 4).`);
@@ -464,7 +464,7 @@ describe('le journal rédige une incantation et une Focalisation (#4574)', () =>
     expect(redigerLEntree(incantation({ genre: 'lance', dr: 4, critique: 'ineluctable' }))).toBe(`Elsa — Incantation CRITIQUE : ${nomDuSort} (DR 4), Force inéluctable : le Sort ne peut pas être Dissipé.`);
   });
 
-  it('chaque étape du déroulé d’un Sort a sa phrase, de ton neutre (LDB 46 l.111 ; LDB 85 l.302 ; LDB 47 l.340 ; LDB 40 l.36)', () => {
+  it('chaque étape du déroulé d’un Sort a sa phrase, de ton neutre (LDB 46 l.114 ; LDB 85 l.302 ; LDB 47 l.340 ; LDB 40 l.36)', () => {
     const elsa = { id: 'e', nom: lanceur };
     const cas: readonly (readonly [EtapeDuSort, string])[] = [
       [{ etape: 'imparfaiteDegradee', lanceur: elsa }, "Elsa : le composant ramène l'Incantation Imparfaite Majeure à Mineure."],
@@ -476,17 +476,17 @@ describe('le journal rédige une incantation et une Focalisation (#4574)', () =>
     expect(cas.map(([etape]) => [redigerLEntree(entreeDEtapeDuSort(etape)), tonDeLEntree(entreeDEtapeDuSort(etape))])).toEqual(cas.map(([, phrase]) => [phrase, 'neutre']));
   });
 
-  it('chaque issue de Focalisation a sa phrase (LDB 46 l.128-132)', () => {
+  it('chaque issue de Focalisation a sa phrase (LDB 46 l.131-135)', () => {
     expect(redigerLEntree(focalisation({ genre: 'reussie', dr: 4 }))).toBe(`Elsa focalise ${nomDuSort} (+4 DR).`);
     expect(redigerLEntree(focalisation({ genre: 'echec' }))).toBe(`Elsa échoue à focaliser ${nomDuSort}.`);
   });
 
-  it('une Focalisation critique dit son critique à la place de sa réussite (LDB 46 l.136 ; VDM 02 l.145)', () => {
+  it('une Focalisation critique dit son critique à la place de sa réussite (LDB 46 l.139 ; VDM 10 l.145)', () => {
     expect(redigerLEntree(focalisation({ genre: 'reussie', dr: 4, critique: 'lancable' }))).toBe(`Elsa — Focalisation CRITIQUE : ${nomDuSort} est lançable au prochain Round (NI 0) !`);
     expect(redigerLEntree(focalisation({ genre: 'reussie', dr: 4, critique: 'bonus' }))).toBe(`Elsa — Focalisation CRITIQUE : ${nomDuSort} (+4 DR, plus le Bonus de Force Mentale).`);
   });
 
-  it('la perte d’une réserve de Focalisation a sa phrase (LDB 46 l.130, l.144)', () => {
+  it('la perte d’une réserve de Focalisation a sa phrase (LDB 46 l.133, l.147)', () => {
     expect(redigerLEntree(focalisation({ genre: 'perdue', dr: 3 }))).toBe(`Elsa perd les 3 DR focalisés sur ${nomDuSort}.`);
   });
 
@@ -559,9 +559,9 @@ describe('le journal rédige le Round d’un Test étendu, par son test et sa ph
   });
 
   it('la forme refuse la rupture d’un test qui ne se rompt pas, et un porteur à un test collectif', () => {
-    // @ts-expect-error la Focalisation ne rompt rien au cœur LDB (LDB 46 l.130)
+    // @ts-expect-error la Focalisation ne rompt rien au cœur LDB (LDB 46 l.133)
     const rompue: EntreeDuJournal = { sorte: 'etendu', test: 'focalisation', porteur, objet: fixtureText('Dôme'), cumul: 0, cible: 7, echoue: true };
-    // @ts-expect-error la dissipation est collective : un test d'équipe ne porte pas de meneur (LDB 46 l.160)
+    // @ts-expect-error la dissipation est collective : un test d'équipe ne porte pas de meneur (LDB 46 l.163)
     const menee: EntreeDuJournal = { sorte: 'etendu', test: 'dissipation', porteur, objet: fixtureText('Dôme'), cumul: 2, cible: 3, echoue: true };
     // @ts-expect-error la chirurgie n'est un Test étendu qu'au cœur LDB, où son cumul ne se rompt pas (LDB 10 l.184 ; CRB 038 l.88)
     const passeRompue: EntreeDuJournal = { sorte: 'etendu', test: 'chirurgie', porteur, objet: fixtureText('Kurt'), cumul: 0, cible: 7, echoue: true };
@@ -581,13 +581,13 @@ describe('le journal rédige un tirage d’Incantation Imparfaite ou de Colère 
   /** La ligne du tirage que le moteur rend pour ce dé posé. */
   const ligne = (...args: Parameters<typeof tirerAuDe>): string | null => redigerLEntree({ sorte: 'fiasco', tirage: tirerAuDe(...args).tirage });
 
-  it('chaque gravité dit sa table, son jet et sa rangée (LDB 46 l.34-80 ; LDB 40 l.46, l.52-86)', () => {
+  it('chaque gravité dit sa table, son jet et sa rangée (LDB 46 l.34-83 ; LDB 40 l.46, l.52-86)', () => {
     expect(ligne('mineure', 7, LDB)).toBe('Incantation Imparfaite Mineure (7) : Lait caillé');
     expect(ligne('majeure', 12, LDB)).toBe('Incantation Imparfaite Majeure (12) : Choc aethyrique');
     expect(ligne('colere', 7, LDB, { peche: 1 })).toBe('Colère des dieux (17) : Prouvez votre dévotion');
   });
 
-  it('la rangée dite est celle de la table du jet, quelle que soit la règle en vigueur (VDM 02 l.218-263)', () => {
+  it('la rangée dite est celle de la table du jet, quelle que soit la règle en vigueur (VDM 10 l.218-267)', () => {
     const vdm = rollMiscast('majeure', 0, undefined, { tableId: 'miscast-majeure-vdm', roll: 12 }, LDB).tirage;
     expect(redigerLEntree({ sorte: 'fiasco', tirage: vdm })).toBe('Incantation Imparfaite Majeure (12) : Marche de la mort');
     const ldb = rollMiscast('majeure', 0, undefined, { tableId: 'miscast-majeure', roll: 12 }, VDM).tirage;
@@ -630,7 +630,7 @@ describe('le journal rédige la Blessure critique d’un combattant (#4574)', ()
   const critique = (sur: Partial<CritiqueDuCombattant> = {}): EntreeDuJournal =>
     ({ sorte: 'critique', critique: { localisation: 'corps', rangee: { category: corpsLdb, id: 'rangee-de-test' }, mortelle: false, ...sur } });
 
-  it('chaque forme dit sa Localisation, sa rangée et sa létalité, ponctuée une fois (LDB 18 l.53 ; AA 07 l.32)', () => {
+  it('chaque forme dit sa Localisation, sa rangée et sa létalité, ponctuée une fois (LDB 18 l.53 ; AA 45 l.11)', () => {
     expect(redigerLEntree(critique())).toBe('Blessure critique (Corps) — rangee-de-test.');
     expect(redigerLEntree(critique({ mortelle: true }))).toBe('Blessure critique (Corps) — rangee-de-test — MORT !');
     expect(redigerLEntree(critique({ rangee: { category: corpsLdb, id: 'rangee !' } }))).toBe('Blessure critique (Corps) — rangee !');
@@ -676,7 +676,7 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
   /** Les rangées de la table maritime livrée, chacune avec sa Localisation. */
   const rangeesMaritimes = rangeesDeCritiqueDeCoque(catalogueDuProcessus()).flatMap(({ document, rangee }) => (document.tables.includes('navire') ? [{ loc: document.localisation.id, rangee }] : []));
 
-  it('chaque forme dit sa Localisation, sa rangée et l’Indice d’Éclats qui s’applique, ponctuée une fois (MDG 13 l.662/694)', () => {
+  it('chaque forme dit sa Localisation, sa rangée et l’Indice d’Éclats qui s’applique, ponctuée une fois (MDG 70 l.13/45)', () => {
     expect(redigerLEntree(critique())).toBe('Critique de véhicule (coque) : rangee-de-test.');
     expect(redigerLEntree(critique({ eclats: 4 }))).toBe('Critique de véhicule (coque) : rangee-de-test — Éclats 4.');
     expect(redigerLEntree(critique({ rangee: { category: RANGEES, id: 'rangee !' } }))).toBe('Critique de véhicule (coque) : rangee !');
@@ -686,7 +686,7 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
     expect(tonDeLEntree(critique())).toBe('neutre');
   });
 
-  it('l’Indice d’Éclats du Critique principal est dit même sans marin exposé (MDG 13 l.662)', () => {
+  it('l’Indice d’Éclats du Critique principal est dit même sans marin exposé (MDG 70 l.13)', () => {
     const { loc, rangee } = garanti(rangeesMaritimes.find((r) => r.rangee.shrapnel), 'maritime', 'rangée à Éclats');
     const marin = combattantDeTest({ id: 'marin', label: 'Marin' });
     for (const [cas, equipage, equipageEpargne] of [['équipage vide', [], undefined], ['équipage épargné', [marin], true]] as const) {
@@ -705,7 +705,7 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
     expect(redigerLEntree({ sorte: 'critiqueDeNavire', critique: tire.critique })).toContain(`(${refLabel('localisationsDeCoque', { id: 'coque' })}) : ${premiere.label}`);
   });
 
-  it('le coup à l’Équipage se dit sur l’entrée du Critique : marin exposé, repli, station fermée (MDG 13 l.582 ; MSRC 07 l.70, l.94)', () => {
+  it('le coup à l’Équipage se dit sur l’entrée du Critique : marin exposé, repli, station fermée (MDG 68 l.20 ; MSRC 29 l.27, l.51)', () => {
     const tete = redigerLEntree(critique());
     expect(redigerLEntree({ sorte: 'critiqueDeNavire', critique: { localisation: 'equipage', marin: fixtureText('Marin') } })).toBe('Équipage touché : Marin encaisse le coup.');
     expect(redigerLEntree(critique({ repliSansExpose: true }))).toBe(`Coup à l'Équipage qui n'atteint aucun marin : il porte sur coque. ${tete}`);
@@ -714,7 +714,7 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
   });
 
   it('la forme refuse une rangée sans sa table et une phrase à la place du Critique', () => {
-    // @ts-expect-error le marin exposé ne porte aucune rangée : rien n'est résolu sur la coque (MDG 13 l.582)
+    // @ts-expect-error le marin exposé ne porte aucune rangée : rien n'est résolu sur la coque (MDG 68 l.20)
     const marinEtRangee: CritiqueDuNavire = { localisation: 'equipage', marin: fixtureText('Marin'), rangee: { category: RANGEES, id: 'rangee-de-test' } };
     // @ts-expect-error un Critique de coque ne nomme aucun marin
     const coqueEtMarin: CritiqueDuNavire = { localisation: 'coque', rangee: { category: RANGEES, id: 'rangee-de-test' }, marin: fixtureText('Marin') };
@@ -732,7 +732,7 @@ describe('le journal rédige un Critique de Structure (#4574)', () => {
   const critique = (sur: Partial<CritiqueDeStructure> = {}): EntreeDuJournal =>
     ({ sorte: 'critiqueDeStructure', critique: { rangee: { category: CATEGORIE_DES_CRITIQUES_DE_STRUCTURE, id: 'rangee-de-test' }, ...sur } });
 
-  it('chaque forme dit sa rangée, Triviale ou Effondrement, ponctuée une fois (AA 10 l.116-127)', () => {
+  it('chaque forme dit sa rangée, Triviale ou Effondrement, ponctuée une fois (AA 77 l.24-35)', () => {
     expect(redigerLEntree(critique())).toBe('Critique de Structure : rangee-de-test.');
     expect(redigerLEntree(critique({ triviale: true }))).toBe('Critique de Structure : rangee-de-test (Triviale).');
     expect(redigerLEntree(critique({ effondree: true }))).toBe('Critique de Structure : rangee-de-test — Effondrement !');
@@ -756,7 +756,7 @@ describe('le journal rédige un Critique de Structure (#4574)', () => {
 });
 
 describe('le journal rédige l’Effondrement d’une Structure et la chute de sa passerelle (#4574)', () => {
-  it('chaque forme se dit comme le noyau la rédigeait, sur le nom gelé de l’entrée (AA 10 l.125-127)', () => {
+  it('chaque forme se dit comme le noyau la rédigeait, sur le nom gelé de l’entrée (AA 77 l.33-35)', () => {
     const effondrement: EntreeDuJournal = { sorte: 'effondrementDeStructure', structure: fixtureText('La palissade') };
     const chute: EntreeDuJournal = { sorte: 'chuteDeLaPasserelle', nom: fixtureText('Gustav'), sansSurface: false, enVol: false };
     const chuteSansSurface: EntreeDuJournal = { sorte: 'chuteDeLaPasserelle', nom: fixtureText('Gustav'), sansSurface: true, enVol: false };
@@ -795,7 +795,7 @@ describe('le journal rédige la pose et la dissipation d’une zone de bataille 
   });
 });
 
-describe('le journal rédige les lignes de grappin (MSRC 14 l.159-161 ; EDO 11 l.95)', () => {
+describe('le journal rédige les lignes de grappin (MSRC 43 l.68-70 ; EDO 80 l.17)', () => {
   it('chaque fait se dit sur les noms gelés de l’entrée, la coque retenue avec la raison de son refus', () => {
     const grappin = (fait: Extract<EntreeDuJournal, { sorte: 'grappin' }>['fait']): EntreeDuJournal => ({ sorte: 'grappin', fait });
     const barge = nomDe(combattantDeTest({ id: 'mouette', label: 'La Mouette' }));
@@ -896,7 +896,7 @@ describe('le journal rédige l’entrée dans une Psychologie (#5876)', () => {
   });
 });
 
-describe('le journal rédige le Trait psychologique accordé envers un individu, et le trauma des cauchemars (#6840 ; ADE II 09 l.9, l.15 ; VDM 10 l.326 ; LDB 21 l.95)', () => {
+describe('le journal rédige le Trait psychologique accordé envers un individu, et le trauma des cauchemars (#6840 ; ADE II 31 l.5, ADE II 32 l.5 ; VDM 63 l.80 ; LDB 21 l.95)', () => {
   const sur = { cible: 'h', camp: 'groupe' } as const;
   const animosite = refLabel('psychologies', { id: 'animosite' });
   it.each<[string, FaitApplique, string]>([
@@ -921,7 +921,7 @@ describe('le journal rédige le repas du Talent (LDB 10 l.864, l.915)', () => {
   });
 });
 
-describe('le journal rédige la Faveur par son issue, le Niveau de carrière perdu et le Standing par leur raison (LDB 23 l.33, l.139-151 ; CRB 048 l.19-25, l.206)', () => {
+describe('le journal rédige la Faveur par son issue, le Niveau de carrière perdu et le Standing par leur raison (LDB 23 l.33, l.137-149 ; CRB 048 l.19-25, l.206)', () => {
   const faveur = { sorte: 'faveur', nom: fixtureText('Cobaye'), niveau: 'majeure', owedTo: fixtureText('un noble') } as const;
   const sur = { cible: 'h', camp: 'groupe' } as const;
   it.each<[string, EntreeDuJournal, string]>([
@@ -948,7 +948,7 @@ describe('le journal rédige la Faveur par son issue, le Niveau de carrière per
   });
 });
 
-describe('le journal rédige une désignation, chose par chose (LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.326)', () => {
+describe('le journal rédige une désignation, chose par chose (LDB 09 l.34-44 ; LDB 46 l.116 ; VDM 63 l.80)', () => {
   const sur = { cible: 'h', camp: 'groupe' } as const;
   it.each<[string, FaitApplique, string]>([
     ['l’emplacement de Compétence', { genre: 'designation', ...sur, valeur: 0, designe: { quoi: 'creneau', competence: { id: 'competence-du-banc' } } },
@@ -990,7 +990,7 @@ describe('le journal rédige une progression acquise, chose par chose, et la dé
   });
 });
 
-describe('le journal rédige l’ouvrage par son étape, le dépôt par son issue et un fait différé par son échéance (CRB 048 l.59, l.64, l.163-169 ; LDB 23 l.76, l.164-172, l.182, l.191 ; ACE 12 l.45-65)', () => {
+describe('le journal rédige l’ouvrage par son étape, le dépôt par son issue et un fait différé par son échéance (CRB 048 l.59, l.64, l.163-169 ; LDB 23 l.74, l.162-170, l.180, l.189 ; ACE 93 l.45-65)', () => {
   const sur = { cible: 'h', camp: 'groupe' } as const;
   const ouvrage = { genre: 'ouvrage', ...sur, ouvrage: { id: 'ouvrage-du-banc' } } as const;
   const label = refLabel('trappings', { id: 'ouvrage-du-banc' });
@@ -1025,7 +1025,7 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
     expect(redigerLEntree(e)).toBe(texte);
   });
 
-  it('Mécénat posé : le Test du retrait est celui que déclare l’Activité de Mécénat du catalogue, sa Compétence à sa Difficulté (ACE 12 l.49)', () => {
+  it('Mécénat posé : le Test du retrait est celui que déclare l’Activité de Mécénat du catalogue, sa Compétence à sa Difficulté (ACE 93 l.49)', () => {
     const livre = livreDe(catalogueDuProcessus());
     const source = { book: 'livre-de-base', page: 1 };
     const cat = catalogueDeTest({
@@ -1075,7 +1075,7 @@ describe('le journal rédige l’entrée dans la rencontre, raison par raison, p
     expect(redigerLEntree(e)).toBe(texte);
   });
 
-  it('la réserve d’abordage se compte à part (MDG 15 l.141)', () => {
+  it('la réserve d’abordage se compte à part (MDG 79 l.62)', () => {
     expect(redigerLEntree(entreeDeCompte({ flux: 'combat', quoi: 'reserveDAbordage', navire: { id: 'n', nom: fixtureText('La Mouette') }, restant: 16 })))
       .toBe('La Mouette : 16 marin(s) encore en réserve pour l’abordage.');
   });
@@ -1106,7 +1106,7 @@ describe('le journal rédige la mort, cause par cause (LDB 18 l.34 ; CRB 038 l.9
   });
 });
 
-describe('le journal rédige l’issue d’une maladie, issue par issue (LDB 20 l.10-14, l.172-178, l.200 ; EDOC 08 l.122)', () => {
+describe('le journal rédige l’issue d’une maladie, issue par issue (LDB 20 l.10-14, l.172-178, l.200 ; EDOC 052 l.75)', () => {
   const sur = { cible: 'h', camp: 'groupe' } as const;
   const disease = refLabel('maladies', { id: 'mal-du-banc' });
   const vers = refLabel('maladies', { id: 'suite-du-banc' });
@@ -1125,7 +1125,7 @@ describe('le journal rédige l’issue d’une maladie, issue par issue (LDB 20 
   });
 });
 
-describe('le journal rédige un score du navire, l’effectif de son équipage et une solde impayée (MDG 14 l.143, l.293-302 ; MDG 13 l.148)', () => {
+describe('le journal rédige un score du navire, l’effectif de son équipage et une solde impayée (MDG 74 l.13, MDG 77 l.11-20 ; MDG 62 l.38)', () => {
   const coque = () => combattantDeTest({ id: 'n', label: 'La Sirène', kind: 'heros', items: [] });
   const PAS_DE_PAIE = { id: 'pas-de-paie', nom: 'Pas de paie' };
   it.each<[string, FaitApplique, string, string]>([
@@ -1152,7 +1152,7 @@ describe('le journal rédige un score du navire, l’effectif de son équipage e
   });
 });
 
-describe('le journal rédige l’eau et la cargaison d’un porteur, le reste d’un vivre de cale et le port d’une commission (MDG 14 l.242 ; MDG 15 l.33-36, l.249, l.259 ; #6869)', () => {
+describe('le journal rédige l’eau et la cargaison d’un porteur, le reste d’un vivre de cale et le port d’une commission (MDG 76 l.9 ; MDG 78 l.33-36, MDG 79 l.169, l.179 ; #6869)', () => {
   const coque = () => combattantDeTest({ id: 'n', label: 'La Sirène', kind: 'heros', items: [] });
   const VIN = { id: 'vin', nom: 'Vin' };
   const CHARRETTE = { id: 'pos-1', nom: 'Charrette' };
@@ -1180,7 +1180,7 @@ describe('le journal rédige l’eau et la cargaison d’un porteur, le reste d�
   });
 });
 
-describe('le journal rédige l’Amélioration installée, une réussite, et la commission livrée (MDG 12 l.199 ; MDG 15 l.259 ; #6869)', () => {
+describe('le journal rédige l’Amélioration installée, une réussite, et la commission livrée (MDG 56 l.5 ; MDG 79 l.179 ; #6869)', () => {
   const coque = () => combattantDeTest({ id: 'n', label: 'La Sirène', kind: 'heros', items: [] });
   const chantier = { libelle: fixtureText('Chantier') };
   it.each<[string, FaitApplique, string, string]>([
@@ -1681,16 +1681,16 @@ describe('C15 — l’hôte rédige chaque rapport de calcul ou de tirage, natur
   const navigation = { category: 'seaNavigation', id: 'seaNavigation' } as const;
   const meteo = { precipitations: 'aucune', temperature: 'froide', visibilite: 'degage', vent: 'legere-brise' } as const;
   it.each<[string, NonNullable<Parameters<typeof entreeDeDonnee>[1]>, CodexTarget, string]>([
-    ['météo en mer (MDG 13 l.164)', { nature: 'meteoEnMer', meteo, ventDe: 'nord', cap: 'est' }, { category: 'seaWeather', id: 'seaWeather' },
+    ['météo en mer (MDG 63 l.5)', { nature: 'meteoEnMer', meteo, ventDe: 'nord', cap: 'est' }, { category: 'seaWeather', id: 'seaWeather' },
       t('sv.weatherOfDay', { weather: seaWeatherLabel(meteo, cat), from: 'nord', heading: 'est' })],
-    ['vent du fleuve (MSRC 07 l.21-33)', { nature: 'ventDuFleuve', force: 'modere', direction: 'contraire' }, { category: 'riverNavigation', id: 'riverNavigation' },
+    ['vent du fleuve (MSRC 28 l.5-17)', { nature: 'ventDuFleuve', force: 'modere', direction: 'contraire' }, { category: 'riverNavigation', id: 'riverNavigation' },
       t('fleuve.ventDuJour', { force: riverForceLabel('modere', cat), dir: t('fleuve.ventContraire') })],
-    ['repères au signal (MDG 13 l.334, l.350)', { nature: 'reperes', dr: 3, phare: { signal: 'clocher', dr: 2 }, repere: fixtureText('Le cap tient.') }, navigation,
+    ['repères au signal (MDG 64 l.31, l.47)', { nature: 'reperes', dr: 3, phare: { signal: 'clocher', dr: 2 }, repere: fixtureText('Le cap tient.') }, navigation,
       'Orientation (DR +3, Clocher +2) : Le cap tient.'],
-    ['repères sans signal (MDG 13 l.306-330)', { nature: 'reperes', dr: 2, repere: fixtureText('Le cap tient.') }, navigation, 'Orientation (DR +2) : Le cap tient.'],
-    ['cale surchargée (MDG 12 l.72-77)', { nature: 'caleSurchargee', palier: fixtureText('Lourde'), pct: 130, m: -1, dr: -2 }, { category: 'vehicles', id: 'cogue' },
+    ['repères sans signal (MDG 64 l.3-27)', { nature: 'reperes', dr: 2, repere: fixtureText('Le cap tient.') }, navigation, 'Orientation (DR +2) : Le cap tient.'],
+    ['cale surchargée (MDG 54 l.71-76)', { nature: 'caleSurchargee', palier: fixtureText('Lourde'), pct: 130, m: -1, dr: -2 }, { category: 'vehicles', id: 'cogue' },
       'Cale SURCHARGÉE (130 % de la Contenance) : Lourde — -1 M, -2 DR Manœuvre.'],
-    ['changement de cap (MDG 13 l.321)', { nature: 'changementDeCap', cote: 'babord', rangee: fixtureText('Le navire pique.') }, navigation,
+    ['changement de cap (MDG 64 l.18)', { nature: 'changementDeCap', cote: 'babord', rangee: fixtureText('Le navire pique.') }, navigation,
       'Changement de cap (dérive bâbord) : Le navire pique.'],
     ['lieu risqué, dégradé (LSS 38 l.96-98)', { nature: 'integrite', risque: fixtureText('Secousse'), jet: 40, score: 10, issue: 'degradation', palier: fixtureText('Fragile') }, { category: 'regles', id: 'souterrain' },
       'Secousse : 50 (40 + 10), le plafond se fissure. Le lieu est désormais Fragile.'],
@@ -1699,13 +1699,13 @@ describe('C15 — l’hôte rédige chaque rapport de calcul ou de tirage, natur
     ['dans les branches, au combat (EER 014 l.109)', { nature: 'perche', nom: fixtureText('Anna'), hauteur: 7, redescend: false }, { category: 'etats', id: 'ecrase' }, 'Anna est dans les branches, à 7 mètres du sol, sans une blessure, jusqu’à la fin du combat.'],
     ['dans les branches, en route (EER 014 l.109)', { nature: 'perche', nom: fixtureText('Anna'), hauteur: 7, redescend: true }, { category: 'etats', id: 'ecrase' }, 'Anna finit dans les branches, à 7 mètres du sol, sans une blessure, puis redescend.'],
     ['ensevelis dégagés (LSS 38 l.104)', { nature: 'degagement', dr: 11, cible: 10, reussi: true }, { category: 'regles', id: 'souterrain' }, 'Les ensevelis se dégagent (DR 11 sur 10).'],
-    ['Problème de véhicule (EDOC 07 l.259-264)', { nature: 'problemeDeVehicule', vehicule: fixtureText('Coche') }, { category: 'problemesVehicule', id: 'accident' },
+    ['Problème de véhicule (EDOC 044 l.78-83)', { nature: 'problemeDeVehicule', vehicule: fixtureText('Coche') }, { category: 'problemesVehicule', id: 'accident' },
       `Problème de véhicule (Coche) : ${refLabel('problemesVehicule', { id: 'accident' })}.`],
-    ['ouvrage commandé (ADE II 04 l.83)', { nature: 'ouvrageAuTravail', etat: 'commande', nom: fixtureText('Brawn'), semaines: 8 }, { category: 'trappings', id: 'epee' },
+    ['ouvrage commandé (ADE II 21 l.83)', { nature: 'ouvrageAuTravail', etat: 'commande', nom: fixtureText('Brawn'), semaines: 8 }, { category: 'trappings', id: 'epee' },
       `Brawn commande ${refLabel('trappings', { id: 'epee' })} : 8 semaines de travail.`],
-    ['ouvrage recommencé (ADE II 04 l.114-115)', { nature: 'ouvrageAuTravail', etat: 'recommence', nom: fixtureText('Brawn'), semaines: 8 }, { category: 'trappings', id: 'epee' },
+    ['ouvrage recommencé (ADE II 21 l.114-115)', { nature: 'ouvrageAuTravail', etat: 'recommence', nom: fixtureText('Brawn'), semaines: 8 }, { category: 'trappings', id: 'epee' },
       `L’artisan recommence à ses frais ${refLabel('trappings', { id: 'epee' })} de Brawn : 8 semaines de travail.`],
-    ['ouvrage en retard (ADE II 04 l.111)', { nature: 'ouvrageAuTravail', etat: 'enRetard', nom: fixtureText('Brawn'), semaines: 2 }, { category: 'trappings', id: 'epee' },
+    ['ouvrage en retard (ADE II 21 l.111)', { nature: 'ouvrageAuTravail', etat: 'enRetard', nom: fixtureText('Brawn'), semaines: 2 }, { category: 'trappings', id: 'epee' },
       `${refLabel('trappings', { id: 'epee' })} de Brawn demande encore 2 semaines de travail.`],
   ])('%s', (_cas, detail, cible, texte) => {
     expect(redigerLEntree(entreeDeDonnee(cible, detail))).toEqual(texte);
@@ -1731,7 +1731,7 @@ describe('C15 — l’hôte rédige chaque rapport de calcul ou de tirage, natur
   });
   const gagne = (joueur: number, adversaire: number, rounds: number): TavernGameResult => ({ winner: 'joueur', dr: { joueur, adversaire }, rounds });
   it.each<[string, Cloture, string]>([
-    ['pot (NADJ 16 l.17)', cloture('pot-de-fixture', { forme: 'pot', mise: 10 }, gagne(2, 0, 3)),
+    ['pot (NADJ 55 l.7)', cloture('pot-de-fixture', { forme: 'pot', mise: 10 }, gagne(2, 0, 3)),
       `Pot de fixture — Anna contre Berthold, gagné : 3 manches à ${formatMoney(fromBrass(10))} la mise.`],
     ['torchon', cloture('torchon-de-fixture', { forme: 'torchon' }, gagne(1, 0, 2)), 'Torchon de fixture — Anna contre Berthold, gagné : 1 point contre 0 en 2 lancers.'],
     ['équipe', cloture('equipe-de-fixture', { forme: 'equipe' }, gagne(2, 1, 6)), 'Équipe de fixture — Anna contre Berthold, gagné : 2 buts contre 1 en 6 tours.'],
@@ -1739,7 +1739,7 @@ describe('C15 — l’hôte rédige chaque rapport de calcul ou de tirage, natur
     ['volée, l’unité du jeu au pluriel', cloture('volee-de-fixture', { forme: 'volee' }, gagne(3, 1, 2)), 'Volée de fixture — Anna contre Berthold, gagné : 3 pièces prises contre 1 en 2 manches.'],
     ['étendu', cloture('etendu-de-fixture', { forme: 'etendu' }, gagne(10, 4, 3)), 'Étendu de fixture — Anna contre Berthold, gagné : 10 DR cumulés contre 4 en 3 manches'],
     ['opposé', cloture('oppose-de-fixture', { forme: 'oppose' }, gagne(3, 1, 1)), 'Opposé de fixture — Anna contre Berthold, gagné : DR 3 contre 1'],
-    ['opposé au départage (NADJ 16 l.105)', cloture('oppose-de-fixture', { forme: 'oppose', departage: { mien: 2, sien: 7 } }, gagne(2, 2, 1)),
+    ['opposé au départage (NADJ 63 l.7)', cloture('oppose-de-fixture', { forme: 'oppose', departage: { mien: 2, sien: 7 } }, gagne(2, 2, 1)),
       'Opposé de fixture — Anna contre Berthold, gagné : DR 2 contre 2 — À DR égal, dé d’unités 2 contre 7 : le plus bas l’emporte'],
     ['abandon', cloture('etendu-de-fixture', { forme: 'etendu' }, { winner: 'adversaire', dr: { joueur: 1, adversaire: 0 }, rounds: 2 }, true),
       'Étendu de fixture — Anna contre Berthold, perdu : Anna abandonne. 1 DR cumulés contre 0 en 2 manches'],

@@ -52,14 +52,14 @@ export interface OptionsDeLEntretien {
   /** Les membres du groupe dont la nuit à l'auberge s'ouvre à `reposDepuis` : leurs bêtes y sont à l'écurie, jusqu'au
    *  minuit suivant si la nuit n'en franchit aucun (`ecurieJusquAu`). LDB 66 l.14 */
   maitresALAuberge?: readonly string[];
-  /** Ceux du groupe qui ont refusé les vivres de leur table au repos ouvert à `reposDepuis` : ils y jeûnent. LDB 18 l.342 ; MyEdO/game#7827 */
+  /** Ceux du groupe qui ont refusé les vivres de leur table au repos ouvert à `reposDepuis` : ils y jeûnent. LDB 18 l.340 ; MyEdO/game#7827 */
   jeuneurs?: ReadonlySet<string>;
-  /** Le camp de la compagnie du groupe à l'aube du jour `day` : ses `campeurs`. LDB 09 l.554 ; MyEdO/game#5859 */
+  /** Le camp de la compagnie du groupe à l'aube du jour `day` : ses `campeurs`. LDB 09 l.552 ; MyEdO/game#5859 */
   onCamp: (campeurs: Combatant[], day: number) => void;
 }
 
 /** Les écuries des Entreprises en fonction (`entrepriseEnFonction`) : leur nœud, ce qu'y investit chaque héros, les compagnies
- *  de ceux-ci, et ceux du poste qui y soigne, à l'œuvre (`estALOeuvre`) selon la `presence` du patron. AA 09 l.15, l.470 ; ADE3 15 l.21 */
+ *  de ceux-ci, et ceux du poste qui y soigne, à l'œuvre (`estALOeuvre`) selon la `presence` du patron. AA 66 l.9, AA 74 l.206 ; ADE3 15 l.21 */
 const ecuriesDesEntreprises = (etat: Jeu & CatalogueDeLaPartie, compagnieParHeros: ReadonlyMap<string, IdDeCompagnie>, cat: Catalogue) => etablissementsDEntreprise(etat).flatMap((ref) => {
   const e = entrepriseEnFonction(etat, ref);
   const ouvertes = e ? apportsEffectifs(etat, ref).flatMap(({ apporte }) => apporte.ecurie ?? []) : [];
@@ -114,7 +114,7 @@ export function faitsDeLEntretien(get: Get, set: Set, opts: OptionsDeLEntretien,
     { compagnie: etat.compagnieDuGroupe, membres: party },
     ...autresBandes.map((compagnie) => ({ compagnie, membres: effectifDesVoyageurs(etat, { compagnie }) })),
   ];
-  // LDB 18 l.340 ; MDG 14 l.238, l.242
+  // LDB 18 l.338 ; MDG 76 l.5, l.9
   const aBord = get().travelPlan?.sea != null;
   const cale = caleDuGroupe(get());
   // Lustria 88 l.68 ; LSS 36 l.15
@@ -147,7 +147,7 @@ export function faitsDeLEntretien(get: Get, set: Set, opts: OptionsDeLEntretien,
     notes: new Map() as Carnet,
     /** Les couverts. LDB 57 l.36 ; MyEdO/game#7129 */
     couverts: new Map() as Carnet,
-    /** La pitance des bêtes. AA 09 l.167 */
+    /** La pitance des bêtes. AA 70 l.31 */
     pitances: new Map() as Carnet,
     /** Leurs écuries. LDB 66 l.14 */
     ecuries: new Map() as Carnet,
@@ -192,7 +192,7 @@ export const veilleursDuLieu = (ent: Entretien, sceneId: string | undefined) => 
   const sceneDuLieu = sceneId === undefined ? undefined : sceneDuRegistre(sceneId);
   return sceneDuLieu ? veilleursDeLaScene({ ...ent.etat, scene: sceneDuLieu }) : [];
 };
-/** L'eau que donne le lieu `lieu`, sinon le pays. LDB 48 l.712 ; LDB 49 l.20 */
+/** L'eau que donne le lieu `lieu`, sinon le pays. LDB 48 l.710 ; LDB 49 l.20 */
 export const eauAuLieu = (ent: Entretien, lieu: IdDeLieu | undefined): boolean => (lieu === undefined ? undefined : eauDuLieu(ent.etat, lieu)) ?? ent.eauDuPays;
 export const assure = (ent: Entretien, h: Combatant): boolean => ent.assurees.has(ent.compagnieParHeros.get(h.id));
 /** Le membre `id` est-il nourri et logé par son travail le jour qui finit à la minute `borne` : il travaille depuis une

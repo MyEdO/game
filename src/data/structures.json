@@ -20,9 +20,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 89,
-      "note": "ADE II 08 l.284"
+      "note": "ADE II 29 l.175"
     },
-    "maison": "Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : battant d’une habitation ordinaire, l’encombrement d’une créature Grande — il n’a ni la masse ni l’épaisseur d’un ouvrage d’enceinte."
+    "maison": "Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : battant d’une habitation ordinaire, l’encombrement d’une créature Grande — il n’a ni la masse ni l’épaisseur d’un ouvrage d’enceinte."
   },
   {
     "id": "porte-blindee",
@@ -45,9 +45,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 89,
-      "note": "ADE II 08 l.285"
+      "note": "ADE II 29 l.176"
     },
-    "maison": "Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : même battant qu’une porte ordinaire, bardé de métal : le renfort change son Bonus d’Endurance, pas son encombrement — Grande."
+    "maison": "Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : même battant qu’une porte ordinaire, bardé de métal : le renfort change son Bonus d’Endurance, pas son encombrement — Grande."
   },
   {
     "id": "porte-de-ville",
@@ -68,9 +68,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 89,
-      "note": "ADE II 08 l.286"
+      "note": "ADE II 29 l.177"
     },
-    "maison": "Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : vantail d’une enceinte urbaine, à l’échelle du rempart qu’il perce — Énorme, comme le mur de pierre de l’exemple RAW."
+    "maison": "Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : vantail d’une enceinte urbaine, à l’échelle du rempart qu’il perce — Énorme, comme le mur de pierre de l’exemple RAW."
   },
   {
     "id": "mur-en-bois",
@@ -90,9 +90,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 89,
-      "note": "ADE II 08 l.287"
+      "note": "ADE II 29 l.178"
     },
-    "maison": "Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : paroi de bois d’un bâtiment ou d’un enclos, à hauteur d’homme — encombrement d’une créature Grande, pas d’un rempart."
+    "maison": "Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : paroi de bois d’un bâtiment ou d’un enclos, à hauteur d’homme — encombrement d’une créature Grande, pas d’un rempart."
   },
   {
     "id": "mur-en-pierre",
@@ -113,9 +113,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 89,
-      "note": "ADE II 08 l.288"
+      "note": "ADE II 29 l.179"
     },
-    "maison": "Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : rempart de pierre maçonné (Impénétrable) — c’est la Structure de l’exemple RAW, « un mur de pierre Énorme »."
+    "maison": "Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : rempart de pierre maçonné (Impénétrable) — c’est la Structure de l’exemple RAW, « un mur de pierre Énorme »."
   },
   {
     "id": "cloture-en-clayonnage",
@@ -134,10 +134,10 @@
       "book": "aux-armes",
       "page": 119
     },
-    "maison": "opacité maison : aucun folio ne déclare une Structure transparente (LDB 14 l.86, LDB 85 l.329). Décision maison déduite d’AA 10 l.65 : une barrière d’enclos se regarde par-dessus, elle ne coupe pas la Ligne de Vue. Elle garde son couvert Intermédiaire (AA 10 l.41) et reste INFRANCHISSABLE. Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : barrière d’enclos tressée, à hauteur d’homme — encombrement d’une créature Grande, jamais celui d’un rempart.",
+    "maison": "opacité maison : aucun folio ne déclare une Structure transparente (LDB 14 l.86, LDB 85 l.329). Décision maison déduite d’AA 76 l.58 : une barrière d’enclos se regarde par-dessus, elle ne coupe pas la Ligne de Vue. Elle garde son couvert Intermédiaire (AA 76 l.34) et reste INFRANCHISSABLE. Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : barrière d’enclos tressée, à hauteur d’homme — encombrement d’une créature Grande, jamais celui d’un rempart.",
     "descRef": {
       "book": "aux-armes",
-      "ch": "10",
+      "ch": "76",
       "parts": [
         {
           "kind": "blocs",
@@ -168,10 +168,10 @@
       "book": "aux-armes",
       "page": 120
     },
-    "maison": "opacité maison : aucun folio ne déclare une Structure transparente (LDB 14 l.86, LDB 85 l.329). Décision maison déduite d’AA 10 l.70 : on voit à travers une grille. Elle n’a aucune Pénalité de Couvert (N/A, AA 10 l.42) et reste INFRANCHISSABLE une fois baissée. Corps à corps maison (LDB 13 l.114, décision de Clément du 2026-11-13, #4105) : « Non, pas de coup » — baissée, la herse sépare comme la meurtrière, ni mêlée ni Engagement à travers elle ; le tir passe toujours entre les barreaux. Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : grille de fer qui ferme l’entrée principale d’une forteresse, à l’échelle de la porte de ville et du rempart qu’elle défend — Énorme.",
+    "maison": "opacité maison : aucun folio ne déclare une Structure transparente (LDB 14 l.86, LDB 85 l.329). Décision maison déduite d’AA 76 l.62 : on voit à travers une grille. Elle n’a aucune Pénalité de Couvert (N/A, AA 76 l.35) et reste INFRANCHISSABLE une fois baissée. Corps à corps maison (LDB 13 l.114, décision de Clément du 2026-11-13, #4105) : « Non, pas de coup » — baissée, la herse sépare comme la meurtrière, ni mêlée ni Engagement à travers elle ; le tir passe toujours entre les barreaux. Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : grille de fer qui ferme l’entrée principale d’une forteresse, à l’échelle de la porte de ville et du rempart qu’elle défend — Énorme.",
     "descRef": {
       "book": "aux-armes",
-      "ch": "10",
+      "ch": "76",
       "parts": [
         {
           "kind": "blocs",
@@ -201,10 +201,10 @@
       "book": "aux-armes",
       "page": 120
     },
-    "maison": "Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : panneau de bois mobile fait pour couvrir quelques hommes en progression — encombrement d’une créature Grande.",
+    "maison": "Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : panneau de bois mobile fait pour couvrir quelques hommes en progression — encombrement d’une créature Grande.",
     "descRef": {
       "book": "aux-armes",
-      "ch": "10",
+      "ch": "76",
       "parts": [
         {
           "kind": "blocs",
@@ -234,10 +234,10 @@
       "book": "aux-armes",
       "page": 120
     },
-    "maison": "Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : mur d’habitation à colombage, une cloison de bâtiment à hauteur d’étage — encombrement d’une créature Grande.",
+    "maison": "Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : mur d’habitation à colombage, une cloison de bâtiment à hauteur d’étage — encombrement d’une créature Grande.",
     "descRef": {
       "book": "aux-armes",
-      "ch": "10",
+      "ch": "76",
       "parts": [
         {
           "kind": "blocs",
@@ -267,10 +267,10 @@
       "book": "aux-armes",
       "page": 120
     },
-    "maison": "Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : courtine de château en pierre maçonnée : l’exemple littéral du RAW, « un mur de pierre Énorme (avec un BE de 6) ».",
+    "maison": "Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : courtine de château en pierre maçonnée : l’exemple littéral du RAW, « un mur de pierre Énorme (avec un BE de 6) ».",
     "descRef": {
       "book": "aux-armes",
-      "ch": "10",
+      "ch": "76",
       "parts": [
         {
           "kind": "blocs",
@@ -300,10 +300,10 @@
       "book": "aux-armes",
       "page": 120
     },
-    "maison": "Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : muraille de blocs de pierre massive, au moins aussi épaisse qu’une courtine de château — Énorme.",
+    "maison": "Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : muraille de blocs de pierre massive, au moins aussi épaisse qu’une courtine de château — Énorme.",
     "descRef": {
       "book": "aux-armes",
-      "ch": "10",
+      "ch": "76",
       "parts": [
         {
           "kind": "blocs",
@@ -333,10 +333,10 @@
       "book": "aux-armes",
       "page": 120
     },
-    "maison": "Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : mur de pierre permanent d’un relais fortifié — la Structure que nomme l’exemple RAW, « un mur de pierre Énorme ».",
+    "maison": "Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : mur de pierre permanent d’un relais fortifié — la Structure que nomme l’exemple RAW, « un mur de pierre Énorme ».",
     "descRef": {
       "book": "aux-armes",
-      "ch": "10",
+      "ch": "76",
       "parts": [
         {
           "kind": "blocs",
@@ -367,10 +367,10 @@
       "book": "aux-armes",
       "page": 120
     },
-    "maison": "opacité maison : aucun folio ne déclare une Structure transparente (LDB 14 l.86, LDB 85 l.329). Arbitrage utilisateur 2026-11-13 (#4105, commentaire 6849608906) : « Le coup passe par-dessus clôture, muret ou bastingage avec le malus de couvert de l'obstacle (-10 à -30) ; fenêtre -30 ; meurtrière : pas de coup. » Le muret se regarde par-dessus, il ne coupe pas la Ligne de Vue. Il garde son couvert Complexe (AA 10 l.48) et reste INFRANCHISSABLE. Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : muret de pierres empilées sans mortier, à hauteur d’appui (Limite d’Encombrement 30) — encombrement d’une créature Grande.",
+    "maison": "opacité maison : aucun folio ne déclare une Structure transparente (LDB 14 l.86, LDB 85 l.329). Arbitrage utilisateur 2026-11-13 (#4105, commentaire 6849608906) : « Le coup passe par-dessus clôture, muret ou bastingage avec le malus de couvert de l'obstacle (-10 à -30) ; fenêtre -30 ; meurtrière : pas de coup. » Le muret se regarde par-dessus, il ne coupe pas la Ligne de Vue. Il garde son couvert Complexe (AA 76 l.41) et reste INFRANCHISSABLE. Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : muret de pierres empilées sans mortier, à hauteur d’appui (Limite d’Encombrement 30) — encombrement d’une créature Grande.",
     "descRef": {
       "book": "aux-armes",
-      "ch": "10",
+      "ch": "76",
       "parts": [
         {
           "kind": "blocs",
@@ -400,10 +400,10 @@
       "book": "aux-armes",
       "page": 120
     },
-    "maison": "Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : clôture de pieux de bois plantés, à hauteur d’homme — encombrement d’une créature Grande, à la différence du terrassement continu qu’elle borde.",
+    "maison": "Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : clôture de pieux de bois plantés, à hauteur d’homme — encombrement d’une créature Grande, à la différence du terrassement continu qu’elle borde.",
     "descRef": {
       "book": "aux-armes",
-      "ch": "10",
+      "ch": "76",
       "parts": [
         {
           "kind": "blocs",
@@ -435,10 +435,10 @@
       "book": "aux-armes",
       "page": 120
     },
-    "maison": "Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : battant épais bardé de fer d’une forteresse ou d’un grand bâtiment : une porte, donc l’encombrement d’une créature Grande.",
+    "maison": "Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : battant épais bardé de fer d’une forteresse ou d’un grand bâtiment : une porte, donc l’encombrement d’une créature Grande.",
     "descRef": {
       "book": "aux-armes",
-      "ch": "10",
+      "ch": "76",
       "parts": [
         {
           "kind": "blocs",
@@ -468,10 +468,10 @@
       "book": "aux-armes",
       "page": 120
     },
-    "maison": "Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : contrefort de terre empilée sur toute une ligne de défense — une masse à l’échelle du rempart de l’exemple RAW, Énorme.",
+    "maison": "Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : contrefort de terre empilée sur toute une ligne de défense — une masse à l’échelle du rempart de l’exemple RAW, Énorme.",
     "descRef": {
       "book": "aux-armes",
-      "ch": "10",
+      "ch": "76",
       "parts": [
         {
           "kind": "blocs",
@@ -500,9 +500,9 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 66,
-      "note": "MSRC 12 l.105"
+      "note": "MSRC 39 l.101"
     },
-    "maison": "Bonus d’Endurance et Blessures maison (MSRC 12 l.111 n’en donne aucun) : l’Endurance de la Barge moyenne (AA 10 l.37), les Blessures d’une Clôture en clayonnage (AA 10 l.41), pour une section de bordage. Opacité maison : la coque est « surélevée au-dessus du pont, environ à hauteur de taille » (MSRC 12 l.111), on voit et on frappe par-dessus avec son couvert (arbitrage #4105 du 2026-11-13). Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : un bordage à hauteur de taille, Moyenne."
+    "maison": "Bonus d’Endurance et Blessures maison (MSRC 39 l.107 n’en donne aucun) : l’Endurance de la Barge moyenne (AA 76 l.30), les Blessures d’une Clôture en clayonnage (AA 76 l.34), pour une section de bordage. Opacité maison : la coque est « surélevée au-dessus du pont, environ à hauteur de taille » (MSRC 39 l.107), on voit et on frappe par-dessus avec son couvert (arbitrage #4105 du 2026-11-13). Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : un bordage à hauteur de taille, Moyenne."
   },
   {
     "id": "sabord",
@@ -519,9 +519,9 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 99,
-      "note": "MDG 12 l.358"
+      "note": "MDG 56 l.162"
     },
-    "maison": "Bonus d’Endurance et Blessures maison (MDG 12 l.364-366 n’en donne aucun) : ceux d’une Solide porte en bois (AA 10 l.50), une trappe refermable de bordé. Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : une trappe de bordé, Moyenne."
+    "maison": "Bonus d’Endurance et Blessures maison (MDG 56 l.168-170 n’en donne aucun) : ceux d’une Solide porte en bois (AA 76 l.43), une trappe refermable de bordé. Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : une trappe de bordé, Moyenne."
   },
   {
     "id": "murs-blindes",
@@ -542,8 +542,8 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 65,
-      "note": "MSRC 12 l.78"
+      "note": "MSRC 39 l.77"
     },
-    "maison": "Bonus d’Endurance, Blessures et Trait maison (MSRC 12 l.85 n’en donne aucun) : ceux d’une Porte blindée (ADE II 08 l.285), un mur de superstructure bardé de plaques de fer. Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : un mur de cabine à hauteur d’homme, Grande."
+    "maison": "Bonus d’Endurance, Blessures et Trait maison (MSRC 39 l.83 n’en donne aucun) : ceux d’une Porte blindée (ADE II 29 l.176), un mur de superstructure bardé de plaques de fer. Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : un mur de cabine à hauteur d’homme, Grande."
   }
 ]

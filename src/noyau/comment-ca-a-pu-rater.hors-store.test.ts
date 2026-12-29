@@ -318,7 +318,7 @@ describe('« Comment ça a pu rater ? » emporte les Tests que le coup a posés 
     });
   }
 
-  it('le Test d’un Atout de l’arme attend le choix, puis ne se pose pas (Assommante, LDB 62 l.235)', () => {
+  it('le Test d’un Atout de l’arme attend le choix, puis ne se pose pas (Assommante, LDB 62 l.233)', () => {
     const { banc, H, E } = casque(1);
     const avant = etatDuPorteur(H);
     frapper(banc, E, H, [10, 90], { ...MELEE, qualities: [{ id: 'assommante' }] });

@@ -117,7 +117,7 @@ describe('la défense dans une Compétence sociale', () => {
     expect(vif(H).influencesDeRencontre).toEqual({ charmer: 'ceRound' });
   });
 
-  it('perdue au Charme : plus offerte, ses détournements levés chez tous, la Peur de l’Intimidation gardée, ses Avantages perdus une fois (LDB 14 l.219)', () => {
+  it('perdue au Charme : plus offerte, ses détournements levés chez tous, la Peur de l’Intimidation gardée, ses Avantages perdus une fois (LDB 14 l.217)', () => {
     const { H: [H], E: [E, F] } = combat([herosDeLElan()], 2);
     effrayer(E, H);
     jouerLInfluence(g, bataille(), vif(H), 'charmer', [vif(F)], 'gagne');

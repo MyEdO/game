@@ -1,7 +1,7 @@
 /**
  * Groupes composites et Groupes de Sans Peur (Ennemi) (#1463, #3045) : un composite (`GroupData.inclut`) vise tout
- * membre de l'un des Groupes qu'il inclut (Q13 A) ; Cavalerie se dérive de la monture (AA 04 l.205), la Taille
- * supérieure à Grande de la Taille courante (VDM 13 l.256, l.430) ; Sans Peur
+ * membre de l'un des Groupes qu'il inclut (Q13 A) ; Cavalerie se dérive de la monture (AA 21 l.150), la Taille
+ * supérieure à Grande de la Taille courante (VDM 82 l.76, VDM 83 l.71) ; Sans Peur
  * prend son Ennemi dans `groups.json` hors des Groupes relatifs (LDB 10 l.1051).
  */
 import { describe, it, expect } from 'vitest';
@@ -72,7 +72,7 @@ describe('Groupe composite (`inclut`)', () => {
   });
 });
 
-describe('Cavalerie, dérivée de la monture (AA 04 l.205 ; Q13 A)', () => {
+describe('Cavalerie, dérivée de la monture (AA 21 l.150 ; Q13 A)', () => {
   it('un combattant monté la porte, un combattant à pied non', () => {
     expect(groupesDe(mk({ mountId: 'cheval' }), cat)).toContain('cavalerie');
     expect(groupesDe(mk(), cat)).not.toContain('cavalerie');
@@ -87,7 +87,7 @@ describe('Cavalerie, dérivée de la monture (AA 04 l.205 ; Q13 A)', () => {
   });
 });
 
-describe('Taille supérieure à Grande, dérivée de la Taille courante (VDM 13 l.256, l.430)', () => {
+describe('Taille supérieure à Grande, dérivée de la Taille courante (VDM 82 l.76, VDM 83 l.71)', () => {
   it('Sans Peur (Taille Grande ou plus petite) vaut jusqu’à Grande, et cesse au-delà', () => {
     const brave = mk({ id: 'b', talents: [{ talentId: SANS_PEUR, spec: 'grande-ou-plus-petite', times: 1 }] });
     sousLeCatalogue(() => {

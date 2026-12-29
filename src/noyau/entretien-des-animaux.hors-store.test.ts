@@ -1,7 +1,7 @@
 /**
  * L'entretien quotidien des bêtes possédées qui suivent le groupe (#6146) : un soigneur à Soin aux animaux en garde six,
- * chaque bête négligée fait un Test de Résistance par jour, et son Échec la laisse Exténuée. LDB 09 l.523 ;
- * AA 09 l.13, l.15, l.470 ; LDB 18 l.338 ; LDB 66 l.14
+ * chaque bête négligée fait un Test de Résistance par jour, et son Échec la laisse Exténuée. LDB 09 l.521 ;
+ * AA 66 l.7, l.9, AA 74 l.206 ; LDB 18 l.336 ; LDB 66 l.14
  */
 import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -65,7 +65,7 @@ const appeles = (steps: ReturnType<typeof buildNightCascade>['steps'], kind: str
 const ECHEC = 96;
 const REUSSITE = 5;
 
-describe('bête négligée (AA 09 l.15)', () => {
+describe('bête négligée (AA 66 l.9)', () => {
   it.each([1, 3])('sleepParty sur %i nuit(s), groupe sans soigneur : un Échec par jour, un Exténué par Échec sur la possession', (nuits) => {
     const b = banc([heros('h1')], [bete('mule', 'h1')]);
     lesDesA(5, ECHEC, () => { sleepParty(b.getState, b.setState as never, nuits, { fedDaily: 'offert' }); draineEtapes(b.getState); });
@@ -73,7 +73,7 @@ describe('bête négligée (AA 09 l.15)', () => {
     expect(possession(b, 'mule').corps?.hunger?.days).toBe(nuits);
   });
 
-  it('une bête dressée que porte `sansSubsistance` ne se garde ni ne se néglige : ni faim, ni Test (VDM 13 l.554)', () => {
+  it('une bête dressée que porte `sansSubsistance` ne se garde ni ne se néglige : ni faim, ni Test (VDM 83 l.195)', () => {
     const sobre = bete('sobre', 'h1', { ref: { custom: { type: 'statblock', label: 'Sobre', char: { M: 4, force: 30, endurance: 30, B: 12 }, traits: [{ id: 'dresse-dompte' }, { id: 'familier-cree' }] } } });
     const b = banc([heros('h1')], [sobre, bete('mule', 'h1')]);
     const { steps } = buildNightCascade(b.getState, b.setState as never, pendingDe(['h1']), { fedDaily: 'offert' });
@@ -121,7 +121,7 @@ describe('bête négligée (AA 09 l.15)', () => {
   });
 });
 
-describe('répartition des bêtes entre les soigneurs (AA 09 l.15 ; LDB 09 l.523)', () => {
+describe('répartition des bêtes entre les soigneurs (AA 66 l.9 ; LDB 09 l.521)', () => {
   it('un soigneur couvre six bêtes, les siennes d’abord : seule la septième dans l’ordre du registre teste', () => {
     const autres = ['b1', 'b2', 'b3', 'b4', 'b5', 'b6'].map((uid) => bete(uid, 'h2'));
     const b = banc([heros('h1', true), heros('h2')], [...autres, bete('sienne', 'h1')], { 'animaux-par-soigneur': 6 });
@@ -222,7 +222,7 @@ describe('à l’auberge, l’écurie soigne la bête du maître qui y dort (LDB
   });
 });
 
-describe('l’écurie d’une Entreprise de la compagnie (AA 09 l.15 ; ADE3 15 l.21)', () => {
+describe('l’écurie d’une Entreprise de la compagnie (AA 66 l.9 ; ADE3 15 l.21)', () => {
   const [RELAIS, RELAIS_VORACE] = ['relais-de-fixture', 'relais-vorace-de-fixture'];
   const source = { book: 'archives-de-l-empire-3', page: 21 };
   const niveau = (plus: object) => ({ price: { montant: { brass: 100 }, payeur: 'heros' }, source, ...plus });
@@ -363,7 +363,7 @@ describe('l’écurie d’une Entreprise de la compagnie (AA 09 l.15 ; ADE3 15 l
     ['sous l’œil du patron, douze', DOS_TOURNE, {}, 12],
     ['le patron dans un autre quartier, douze', DOS_TOURNE, { ici: AILLEURS, location: DEPOSEES, etat: EN_QUARTIERS }, 12],
     ['le patron dans une autre ville, aucune', DOS_TOURNE, { ici: AILLEURS, location: DEPOSEES }, 0],
-  ])('un palefrenier %s (AA 09 l.467-470)', (_cas, marques, { ici = VILLE, ...options }, couvertes) => {
+  ])('un palefrenier %s (AA 74 l.203-206)', (_cas, marques, { ici = VILLE, ...options }, couvertes) => {
     expect(nuit({ marques, ici }, options).negligees).toEqual(TREIZE.slice(couvertes));
   });
 
@@ -378,7 +378,7 @@ describe('l’écurie d’une Entreprise de la compagnie (AA 09 l.15 ; ADE3 15 l
   });
 });
 
-describe('entretien laborieux des animaux (règle maison, AA 09 l.13)', () => {
+describe('entretien laborieux des animaux (règle maison, AA 66 l.7)', () => {
   it('Accessible : le soigneur fait un Test de Soin aux animaux Accessible ; son Échec fait tester ses bêtes', () => {
     const b = banc([heros('h1', true)], [bete('mule', 'h1')], { 'entretien-des-animaux-laborieux': 'accessible' });
     const { steps } = buildNightCascade(b.getState, b.setState as never, pendingDe(['h1']), { fedDaily: 'offert' });
@@ -398,7 +398,7 @@ describe('entretien laborieux des animaux (règle maison, AA 09 l.13)', () => {
   });
 });
 
-describe('la pitance du demigriffon (AA 09 l.167)', () => {
+describe('la pitance du demigriffon (AA 70 l.31)', () => {
   const SEMAINE = 2 * 240;
   const demigriffon = (uid: string, ownerId: string, id = 'demigriffon-adulte'): Bete => ({ ...bete(uid, ownerId), ref: { id } });
   function auBanc(sous: number, betes: Bete[], ids: string[] = ['h1']): Banc {

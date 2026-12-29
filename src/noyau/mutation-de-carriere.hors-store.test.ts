@@ -2,7 +2,7 @@
  * LA MUTATION À L'ENTRÉE D'UN NIVEAU DE CARRIÈRE (MyEdO/game#6002) : une carrière qui la déclare
  * (`mutationALEntreeDeNiveau`) ouvre, à chaque Niveau atteint pour la première fois (`careerHistory`), un dé de monde de
  * sa chance ; sa réussite ouvre la séquence de mutation, débit de Points compris, la table physique prise à sa colonne.
- * Un héros né de la création joue ce dé pour chaque Niveau qu'il a atteint. EDOC 13 l.143 ; LDB 19 l.76 ; MSRC 17 l.95
+ * Un héros né de la création joue ce dé pour chaque Niveau qu'il a atteint. EDOC 095 l.13 ; LDB 19 l.76 ; MSRC 60 l.29
  *
  * Carrières et niveaux DÉCLARÉS par la suite.
  */
@@ -73,7 +73,7 @@ const pose = (de: number): PoseDe => (etape) => {
 const genres = (etapes: readonly CascadeStep[]) => etapes.map((e) => e.kind);
 const heros = (banc: Banc): Combatant => banc.getState().party[0];
 
-describe('la mutation à l’entrée d’un Niveau de carrière (EDOC 13 l.143)', () => {
+describe('la mutation à l’entrée d’un Niveau de carrière (EDOC 095 l.13)', () => {
   it('le dé réussi ouvre la séquence de mutation : Points débités, table physique à la colonne de la carrière', () => {
     const banc = bancDuHeros(CULTE);
     const fm = bonus(effectiveChar(heros(banc), 'force-mentale', CATALOGUE));
@@ -126,7 +126,7 @@ describe('la mutation à l’entrée d’un Niveau de carrière (EDOC 13 l.143)'
     expect([heros(banc).careerLevel, banc.getState().pendingCascade]).toEqual([2, null]);
   });
 
-  it('un héros né de la création au Niveau 2 joue un dé par Niveau atteint ; d’une carrière sans elle, aucun (MSRC 17 l.95)', () => {
+  it('un héros né de la création au Niveau 2 joue un dé par Niveau atteint ; d’une carrière sans elle, aucun (MSRC 60 l.29)', () => {
     const naissance = (career: string) => {
       const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
       const brouillon = brouillonAuxJets(withCareer(withSpecies(newDraft(1, CATALOGUE), HUMAIN), career), 'presentation', CATALOGUE);

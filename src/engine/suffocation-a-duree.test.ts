@@ -6,7 +6,7 @@ import { LIVRE_D_EXPOSITION } from './expositionDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps } from './ops';
 
-/** LDB 18 l.344-346 ; CRB 037 l.51 ; CRB 038 l.154 */
+/** LDB 18 l.342-344 ; CRB 037 l.51 ; CRB 038 l.154 */
 describe.each(['4e', '5e'] as const)('Suffocation en Rounds au cœur %s', (coeur) => {
   const catalogue = composer(LIVRE_D_EXPOSITION, { coeur, regles: {} });
   const contexte = { catalogue, idNeuf: idsDeTest, auteurId: null, label: 'Souffle' };
@@ -35,7 +35,7 @@ describe.each(['4e', '5e'] as const)('Suffocation en Rounds au cœur %s', (coeur
     expect(h.suffocationCountdown).toBeUndefined();
   });
 
-  it('posée après le décompte du Round, elle le joue, une fois, et se renouvelle sans se doubler (VDM 09 l.300)', () => {
+  it('posée après le décompte du Round, elle le joue, une fois, et se renouvelle sans se doubler (VDM 57 l.64)', () => {
     const h = blesseDeTest(2, { kind: 'heros', ...(coeur === '5e' ? { progression: coeur } : {}), characteristics: { endurance: 30 } });
     const pertes = [true, true, true, true, false].map((dedans) => {
       endOfRound(h, idsDeTest, undefined, catalogue);

@@ -1,6 +1,6 @@
 /**
  * L'Avantage de groupe : deux réserves de camp, projetées sur l'élan de chaque combattant (`mirrorPools`), orchestrées
- * par `noyau/combat/advantagePool`. AA 11 l.3-67
+ * par `noyau/combat/advantagePool`. AA 84 l.3-65
  */
 import { poserLElan } from './elan';
 import { campOf } from './relations';
@@ -10,13 +10,13 @@ import { catalogueBranche, rule } from './policy';
 
 export type AdvantageCamp = 'allies' | 'adversaires';
 
-/** Les deux réserves d'Avantage de la bataille (AA 11 l.11). */
+/** Les deux réserves d'Avantage de la bataille (AA 84 l.11). */
 export interface AdvantagePools {
   allies: number;
   adversaires: number;
 }
 
-/** AA 11 l.5 */
+/** AA 84 l.5 */
 export function groupAdvantage(cat?: Catalogue): boolean {
   const lu = cat ?? catalogueBranche();
   if (lu && regleActive('combat-aa-avantage-groupe', lu) === undefined) return false;
@@ -24,7 +24,7 @@ export function groupAdvantage(cat?: Catalogue): boolean {
 }
 
 /** Réserve d'un combattant : le camp du groupe (`campOf`) → réserve des alliés ; tout autre, neutre compris → réserve
- *  des adversaires (AA 11 l.11-13). */
+ *  des adversaires (AA 84 l.11-13). */
 export function advantageCampOf(c: Pick<Combatant, 'kind' | 'activeEffects'>): AdvantageCamp {
   return campOf(c) === 'groupe' ? 'allies' : 'adversaires';
 }
@@ -38,33 +38,33 @@ export function addToPool(pools: AdvantagePools, camp: AdvantageCamp, n: number)
   pools[camp] = Math.max(0, pools[camp] + n);
 }
 
-/** Projette la réserve de son camp sur l'élan de chaque combattant de `combatants`. AA 11 l.11-13 */
+/** Projette la réserve de son camp sur l'élan de chaque combattant de `combatants`. AA 84 l.11-13 */
 export function mirrorPools(pools: AdvantagePools, combatants: Combatant[]): void {
   for (const c of combatants) poserLElan(c, pools[advantageCampOf(c)]);
 }
 
-// ── Table d'Avantage initial (AA 11 l.51-65) ─────────────────────────────────────────────────────
+// ── Table d'Avantage initial (AA 84 l.49-63) ─────────────────────────────────────────────────────
 // « Seul le modificateur le plus élevé applicable à une circonstance donnée doit être accordé pour
 //   cette circonstance. Les Avantages sont générés dans la réserve du camp qui en bénéficie. »
 
-/** Niveau de Menace d'un camp (AA 11 l.57-59) : dangereuse=1, très dangereuse=3, extrême=5. */
+/** Niveau de Menace d'un camp (AA 84 l.55-57) : dangereuse=1, très dangereuse=3, extrême=5. */
 export type ThreatTier = 'dangereuse' | 'tresDangereuse' | 'extreme';
 const THREAT_ADVANTAGE: Record<ThreatTier, number> = { dangereuse: 1, tresDangereuse: 3, extreme: 5 };
 
 export interface InitialAdvantageCircumstances {
-  /** Manœuvrabilité (monté, araignées dans les arbres…) : +2 au camp (AA 11 l.56). */
+  /** Manœuvrabilité (monté, araignées dans les arbres…) : +2 au camp (AA 84 l.54). */
   maneuverability?: AdvantageCamp;
-  /** Menace (ogre / manticore / dragon…) : +1/3/5 selon le palier (AA 11 l.57-59). */
+  /** Menace (ogre / manticore / dragon…) : +1/3/5 selon le palier (AA 84 l.55-57). */
   threat?: { camp: AdvantageCamp; tier: ThreatTier };
-  /** Surnombre (AA 11 l.60-62) : +1 (>×1), +2 (≥×2), +3 (≥×3) au camp le plus nombreux. */
+  /** Surnombre (AA 84 l.58-60) : +1 (>×1), +2 (≥×2), +3 (≥×3) au camp le plus nombreux. */
   outnumber?: { camp: AdvantageCamp; ratio: number };
-  /** Surprise : un camp a déclenché un assaut inattendu → +2 (AA 11 l.63). */
+  /** Surprise : un camp a déclenché un assaut inattendu → +2 (AA 84 l.61). */
   surprise?: AdvantageCamp;
-  /** Terrain : couvert léger / position tenue = +1 ; couvert lourd / pont = +2 (AA 11 l.64-65). */
+  /** Terrain : couvert léger / position tenue = +1 ; couvert lourd / pont = +2 (AA 84 l.62-63). */
   terrain?: { camp: AdvantageCamp; heavy: boolean };
 }
 
-/** Avantage de Surnombre (AA 11 l.60-62) selon le ratio de combattants. */
+/** Avantage de Surnombre (AA 84 l.58-60) selon le ratio de combattants. */
 export function outnumberAdvantage(ratio: number): number {
   if (ratio >= 3) return 3;
   if (ratio >= 2) return 2;
@@ -72,7 +72,7 @@ export function outnumberAdvantage(ratio: number): number {
   return 0;
 }
 
-/** Réserves de départ selon le positionnement tactique initial (AA 11 l.47-67). Chaque circonstance
+/** Réserves de départ selon le positionnement tactique initial (AA 84 l.45-65). Chaque circonstance
  *  crédite la réserve du camp qui en bénéficie. */
 export function initialAdvantagePools(circ: InitialAdvantageCircumstances): AdvantagePools {
   const pools = emptyPools();
@@ -84,15 +84,15 @@ export function initialAdvantagePools(circ: InitialAdvantageCircumstances): Adva
   return pools;
 }
 
-// ── Transfert de fin de Round (AA 11 l.44) ───────────────────────────────────────────────────────
+// ── Transfert de fin de Round (AA 84 l.43) ───────────────────────────────────────────────────────
 
 /**
- * « PERDRE UN AVANTAGE » (AA 11 l.44) : à la fin du Round, le camp DOMINANT (le plus de combattants ;
+ * « PERDRE UN AVANTAGE » (AA 84 l.43) : à la fin du Round, le camp DOMINANT (le plus de combattants ;
  * à égalité, celui qui tient l'avantage tactique — non modélisable, on ne transfère pas) prend 1
  * Avantage à la réserve du camp défavorisé ; si celle-ci est vide, le dominant en gagne 1.
  *
  * `weightOf` pondère chaque combattant au décompte (Coude-à-coude variante AA « compte comme deux
- * combattants », AA 13 l.43) ; injecté par la couche state qui connaît les Talents. Mute `pools`.
+ * combattants », AA 86 l.43) ; injecté par la couche state qui connaît les Talents. Mute `pools`.
  */
 export function dominationTransfer(
   pools: AdvantagePools,
@@ -107,7 +107,7 @@ export function dominationTransfer(
     if (advantageCampOf(c) === 'allies') allies += weightOf(c);
     else adversaires += weightOf(c);
   }
-  if (allies === adversaires) return null; // AA 11 l.44
+  if (allies === adversaires) return null; // AA 84 l.43
   const dominant: AdvantageCamp = allies > adversaires ? 'allies' : 'adversaires';
   const weak: AdvantageCamp = dominant === 'allies' ? 'adversaires' : 'allies';
   const pris = pools[weak] > 0;

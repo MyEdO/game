@@ -47,10 +47,10 @@ const MINUIT = 0;
 export const prochaineRevueDuVent = (minute: number, cat: Catalogue = catalogueDuProcessus()): number =>
   minute + Math.min(...[dawnMinute(cat), MIDI, duskMinute(cat), MINUIT].map((heure) => minutesUntilNext(minute, heure) || MINUTES_PER_DAY));
 
-/** La force du vent qui change d'un cran, `forcit` ou non. EER 014 l.13 ; MSRC 07 l.21. PUR. */
+/** La force du vent qui change d'un cran, `forcit` ou non. EER 014 l.13 ; MSRC 28 l.5. PUR. */
 export const forceApresLaBascule = (force: string, forcit: boolean, cat: Catalogue): string => basculesDeForce(riverForces(cat), force, [forcit]);
 
-/** Le vent de force `force` peut-il aller dans les deux sens ? MSRC 07 l.21. PUR. */
+/** Le vent de force `force` peut-il aller dans les deux sens ? MSRC 28 l.5. PUR. */
 export const deuxSensPossibles = (force: string, cat: Catalogue): boolean =>
   forceApresLaBascule(force, true, cat) !== forceApresLaBascule(force, false, cat);
 

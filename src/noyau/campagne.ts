@@ -93,7 +93,7 @@ function coutDeLaProchaine(places: PlacesDAmbition, auDepart: boolean, prises: J
  *  (`coutDeLaProchaine`), ni, au départ, au-delà des `places` propres à sa sorte. Sans `places`, chaque Ambition tenue a son
  *  emplacement, et une de plus (`recue`) s'ouvre à côté d'une Ambition en cours. Accomplie, une Ambition garde sa place
  *  jusqu'à la fin de la séance si son cœur le veut (`suivanteALaSeance`). PUR.
- *  EDOC 13 l.542 ; LDB 05 l.732, l.795-799, l.812, l.837-841 ; LDB 22 l.60 ; CRB 017 l.13, l.23, l.68 ; CRB 101 l.17 ; DPG 22 l.7, l.33, l.41, l.59 ;
+ *  EDOC 104 l.151 ; LDB 06 l.416, l.477-481, l.494, l.519-523 ; LDB 22 l.60 ; CRB 017 l.13, l.23, l.68 ; CRB 101 l.17 ; DPG 22 l.7, l.33, l.41, l.59 ;
  *  MyEdO/game#7312 ; MyEdO/game#7315 ; MyEdO/game#7318 */
 export function emplacementsDAmbition(s: Jeu & Partial<CatalogueDeLaPartie>): EmplacementDAmbition[] {
   const cat = catalogueDu(s);
@@ -263,7 +263,7 @@ export function sortiesDeCampagne(get: Get, set: Set) {
   } satisfies Partial<SortiesDeFenetre>;
 }
 
-/** Le héros désigné pour l'état de campagne (`CorpsDesChoix`, EDO 02 l.91), parmi les vivants (`OUVERTS_DU_CHOIX`) :
+/** Le héros désigné pour l'état de campagne (`CorpsDesChoix`, EDO 16 l.17), parmi les vivants (`OUVERTS_DU_CHOIX`) :
  *  son identité se fige, la suite du Flow se joue. */
 export function choixDeCampagne(get: Get, set: Set) {
   return {
@@ -313,7 +313,7 @@ const texteDeLaRumeur = (r: NonNullable<ReturnType<typeof rangeeDeRumeur>>) => (
  * hors de la pile, toutes posées d'un coup (`poserLesEtapes`), le geste qui déclare celle qui se déclare, et la sorte sous laquelle elle a été prise (`comme`). Les emplacements d'Ambition (`choix`,
  * `emplacementsDAmbition`) qui en tiennent ou en offrent, chacun à sa place, `seule` pour son porteur ou non : l'Ambition tenue, la raison qui la garde (`refus`), et chaque
  * offerte avec ce qu'elle rapporte, son récit, ses étapes et le geste qui la choisit, à sa sorte ou comme une autre (`comme`).
- * MSRC 13 l.180 ; MyEdO/game#7023 ; MyEdO/game#7231 ; MyEdO/game#7315 ; MyEdO/game#7128
+ * MSRC 40 l.176 ; MyEdO/game#7023 ; MyEdO/game#7231 ; MyEdO/game#7315 ; MyEdO/game#7128
  */
 export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const cat = catalogueDu(s);

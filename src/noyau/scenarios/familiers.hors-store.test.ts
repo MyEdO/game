@@ -1,7 +1,7 @@
 /**
  * #7465 — le scénario « Les familiers » joué par ses gestes, sans poser d'état : le Rituel de Liese à l'intermède et
  * l'Activité qu'elle offre à son familier, le combat où il entre, puis le chat que Hedda dresse et se lie.
- * VDM 02 l.497-533, l.779-790 ; ADE3 68 l.5-41 ; ADE3 70 l.7-23
+ * VDM 12 l.139-175, VDM 13 l.15-26 ; ADE3 68 l.5-41 ; ADE3 70 l.7-23
  */
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
@@ -39,7 +39,7 @@ const bete = (b: Banc, ownerId: string) => garanti(b.getState().possessions.find
 const etape = (b: Banc) => { const p = b.getState().pendingCascade; return p?.participants[p.cursor]; };
 const jouer = (b: Banc, choix?: string) => avanceEtapeCascade(b.getState, (e) => (e.target != null ? REUSSI : undefined), () => choix);
 
-/** Focalise tant que le tour le propose, puis incante ; rend le nombre de Focalisations. VDM 02 l.361-371 */
+/** Focalise tant que le tour le propose, puis incante ; rend le nombre de Focalisations. VDM 12 l.3-13 */
 function focaliserEtIncanter(b: Banc): number {
   let n = 0;
   for (; etape(b)!.defaultChoice === 'focaliser'; n++) { jouer(b, 'focaliser'); jouer(b); expect(etape(b)?.kind).toBe('tourDuRituel'); }

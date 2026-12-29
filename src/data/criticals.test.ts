@@ -44,7 +44,7 @@ describe('collection de documents-tables — un document par jeu × famille de L
 });
 
 describe.each(CRITIQUE_DOCS.map((d) => [d.id, d] as const))('espace de tirage du dé de la table (%s)', (_id, doc) => {
-  it('couvre les faces de son dé sans trou ni chevauchement, bandes ouvertes comprises (AA 07 l.105, l.131, l.157, l.183)', () => {
+  it('couvre les faces de son dé sans trou ni chevauchement, bandes ouvertes comprises (AA 46 l.38, l.63, l.88, l.113)', () => {
     expect(doc.entries.filter((e) => e.min === null)).toHaveLength(doc.jeu === 'crb' ? 1 : 0);
     const bandes = tableOuverte(doc.entries);
     for (let r = 1; r <= facesDuDe(deDeLaTableTiree(doc)); r++) {
@@ -55,7 +55,7 @@ describe.each(CRITIQUE_DOCS.map((d) => [d.id, d] as const))('espace de tirage du
   it('exactement une entrée létale, au plafond (« 00 ») ou ouverte', () => {
     const letales = doc.entries.filter((e) => e.lethal);
     expect(letales.map((e) => e.id)).toHaveLength(1);
-    expect(letales[0].max).toBe(doc.jeu === 'ldb' ? facesDuDe(deDeLaTableTiree(doc)) : null); // LDB 18 ; AA 07 l.105, l.131, l.157, l.183
+    expect(letales[0].max).toBe(doc.jeu === 'ldb' ? facesDuDe(deDeLaTableTiree(doc)) : null); // LDB 18 ; AA 46 l.38, l.63, l.88, l.113
   });
 });
 

@@ -39,18 +39,18 @@ const enemyHull = (pos = { x: 9, y: 5 }): Combatant =>
     wounds: blessuresDeBase(90), advantage: elanFixe(0), conditions: [], weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [], crewIds: [] });
 
 /**
- * PORTÉE D'UNE BORDÉE — les BANDES du socle (`LDB 62 l.198-206` : Bout portant ÷10, Courte ÷2, Moyenne,
+ * PORTÉE D'UNE BORDÉE — les BANDES du socle (`LDB 62 l.196-204` : Bout portant ÷10, Courte ÷2, Moyenne,
  * Longue ×2, Extrême ×3 ; au-delà = hors de portée). Le clic ne doit refuser QU'au-delà d'Extrême — en
  * deçà le tir part avec le modificateur de sa bande. Échelle par défaut : 2 m/case.
  */
-describe('bordée — la portée se juge aux BANDES, jamais à la Portée moyenne (LDB 62 l.198-206)', () => {
+describe('bordée — la portée se juge aux BANDES, jamais à la Portée moyenne (LDB 62 l.196-204)', () => {
   const canon = 75; // Portée moyenne de la pièce du bord (m) → Longue = 150 m, Extrême = 225 m
   const monter = (cible: Combatant) => {
     seedBattleRng(7);
     banc.setState({ battle: { combatants: [firingShip(), gunnerPJ(), cible], order: ['ship'], turn: 0, round: 1, acted: false, log: [] } as never, party: [gunnerPJ()], facing: { ship: 'N' }, refus: null, scene: null as never });
   };
 
-  it.each([['nul à bord', [], []], ['l’équipage loin des pièces', ['gunner'], []]])('%s ne sert les pièces du bord : le refus se dit, aucun Test ne s’ouvre (MDG 14 l.39)', (_cas, crewIds, servants) => {
+  it.each([['nul à bord', [], []], ['l’équipage loin des pièces', ['gunner'], []]])('%s ne sert les pièces du bord : le refus se dit, aucun Test ne s’ouvre (MDG 72 l.34)', (_cas, crewIds, servants) => {
     monter(enemyHull());
     const navire = { ...firingShip(), crewIds, postes: [{ ...battPoste(), crewIds: servants }] };
     const { battle } = banc.getState();
@@ -76,7 +76,7 @@ describe('bordée — la portée se juge aux BANDES, jamais à la Portée moyenn
   });
 });
 
-describe('flux tirDeBatterie (store) — bordée jouable bout-en-bout (MDG 14 l.128)', () => {
+describe('flux tirDeBatterie (store) — bordée jouable bout-en-bout (MDG 73 l.73)', () => {
   it('ouvrirLaBordee ouvre le Test des Artilleurs (bord auto) ; roll ; Feu ! → la coque encaisse', () => {
     seedBattleRng(7);
     banc.setState({ battle: { combatants: [firingShip(), gunnerPJ(), enemyHull()], order: ['ship'], turn: 0, round: 1, acted: false, log: [] } as never, party: [gunnerPJ()], facing: { ship: 'N' }, scene: null as never });
@@ -103,7 +103,7 @@ describe('flux tirDeBatterie (store) — bordée jouable bout-en-bout (MDG 14 l.
     expect(bordeeEnCours(banc.getState())).toBeUndefined();
   });
 
-  it('Recharge : une pièce qui a tiré est DÉCHARGÉE (pas de 2e bordée avant rechargement, MDG 12 / LDB 62)', () => {
+  it('Recharge : une pièce qui a tiré est DÉCHARGÉE (pas de 2e bordée avant rechargement, MDG 54-58 / LDB 62)', () => {
     seedBattleRng(7);
     banc.setState({ battle: { combatants: [firingShip(), gunnerPJ(), enemyHull()], order: ['ship'], turn: 0, round: 1, acted: false, log: [] } as never, party: [gunnerPJ()], facing: { ship: 'N' }, scene: null as never });
     banc.getState().ouvrirLaBordee('ship', 'target');
@@ -142,7 +142,7 @@ describe('flux tirDeBatterie (store) — bordée jouable bout-en-bout (MDG 14 l.
     banc.getState().jetValider('cascade');
     tomberLesDes(banc.getState);
     expect(banc.getState().battle!.crewActed?.['ship']).toContain('gunner'); // l'Artilleur a agi ce Round
-    // Parallélisme (MDG 14 l.37) : la bordée est une tâche d'équipage, elle NE consomme PAS le tour du navire
+    // Parallélisme (MDG 72 l.32) : la bordée est une tâche d'équipage, elle NE consomme PAS le tour du navire
     // (≠ `acted`) → manœuvre + bordée(s) + recharge coexistent le même Round, bornées par l'équipage (crewActed).
     expect(banc.getState().battle!.acted).toBe(false);
   });
@@ -162,7 +162,7 @@ const sailor = (id: string): Combatant =>
 /** Coque cible AVEC équipage exposé. */
 const crewedHull = (crewIds: string[]): Combatant => ({ ...enemyHull(), crewIds } as Combatant);
 
-describe('Visibilité maritime de la bordée jouée (MDG 13 l.233-242 ; MDG 14 l.128)', () => {
+describe('Visibilité maritime de la bordée jouée (MDG 63 l.74-83 ; MDG 73 l.73)', () => {
   const jouer = (distance: number, visibilite: string, mode: 'joueur' | 'ia') => {
     banc.abandonner();
     seedBattleRng(7);
@@ -231,7 +231,7 @@ const setupNaval = (poste: ShipPoste, hull: Combatant, extra: Combatant[] = []) 
   tomberLesDes(banc.getState);
 };
 
-describe('bordée à munition à AIRE — balaie l’équipage exposé du navire cible (MDG 13 × ch.12)', () => {
+describe('bordée à munition à AIRE — balaie l’équipage exposé du navire cible (MDG 59-70 × ch.12)', () => {
   it('Tir de zone → la coque encaisse ET jusqu’à Indice marins exposés sont touchés', () => {
     const crew = [sailor('m1'), sailor('m2'), sailor('m3')];
     setupNaval(aireePoste([{ id: 'tir-de-zone', value: 2 }]), crewedHull(['m1', 'm2', 'm3']), crew);
@@ -271,7 +271,7 @@ describe('bordée à munition à AIRE — balaie l’équipage exposé du navire
   });
 });
 
-describe('Cumul de rôles d’équipage (Manque de bras, MDG 14 l.53)', () => {
+describe('Cumul de rôles d’équipage (Manque de bras, MDG 72 l.48)', () => {
   it('cumul → +2 crans de Difficulté : cible PLUS DURE (−20)', () => {
     const cap = combattantDeTest({ id: 'cap', label: 'Cap', kind: 'heros', skills: [{ id: 'commandement', characteristic: 'sociabilite', advances: 30 }] });
     const [normal, cumul] = [false, true].map((engage) => rangeeDuRole(banc.getState, cap, 'capitaine', { cumul: engage }));
@@ -279,13 +279,13 @@ describe('Cumul de rôles d’équipage (Manque de bras, MDG 14 l.53)', () => {
   });
 });
 
-// ── Chaque coup de bordée par la couture du coup, selon sa CIBLE (MDG 14 l.128 « un ennemi », EDOC 07 l.332) ──
+// ── Chaque coup de bordée par la couture du coup, selon sa CIBLE (MDG 73 l.73 « un ennemi », EDOC 047 l.23) ──
 describe('bordée — chaque coup passe par la couture du coup, quelle que soit la cible', () => {
   /** Créature ciblée : corps localisé, PA 2 partout. */
   const pirate = (traits: unknown[] = []): Combatant =>
     (blessuresSurLeProfil({ ...sailor('target'), label: 'Pirate', wounds: blessuresDeBase(30), armour: { tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 2, jambeD: 2 },
       characteristics: { ...sailor('x').characteristics, endurance: 30 }, traits })) as unknown as Combatant;
-  /** Coque SANS profil naval (EDOC 07 l.332-334). */
+  /** Coque SANS profil naval (EDOC 047 l.23-25). */
   const chariot = (): Combatant => ({ ...enemyHull(), label: 'Chariot', creatureId: undefined } as unknown as Combatant);
   const deuxPieces = (): ShipPoste[] => [battPoste(), { ...battPoste(), item: { ...battPoste().item, uid: 'canon2' } } as ShipPoste];
   const monter = (cible: Combatant, postes = [battPoste()]) => {
@@ -301,7 +301,7 @@ describe('bordée — chaque coup passe par la couture du coup, quelle que soit 
   const critiquesDites = () => banc.getState().battle!.log.filter((l) => l.kind === 'critique').map((l) => redigerLEntree(l.entree));
   const cible = () => banc.getState().battle!.combatants.find((c) => c.id === 'target')!;
 
-  it('annulée à sa fenêtre, la bordée ne coûte rien : la pièce reste chargée, ses servants libres (MDG 14 l.53, l.128)', () => {
+  it('annulée à sa fenêtre, la bordée ne coûte rien : la pièce reste chargée, ses servants libres (MDG 72 l.48, MDG 73 l.73)', () => {
     monter(pirate());
     const chargee = () => banc.getState().battle!.combatants.find((c) => c.id === 'ship')!.postes![0].loaded;
     const avant = chargee();
@@ -319,7 +319,7 @@ describe('bordée — chaque coup passe par la couture du coup, quelle que soit 
     tomberLesDes(banc.getState);
     expect(cible().wounds.current).toBeLessThan(30);
     expect(cible().conditions.filter((c) => /navire|voie-d-eau/.test(c.id))).toEqual([]);
-    expect(banc.getState().battle!.acted, 'la bordée ne consomme pas l’Action du navire (MDG 14 l.37)').toBe(false);
+    expect(banc.getState().battle!.acted, 'la bordée ne consomme pas l’Action du navire (MDG 72 l.32)').toBe(false);
   });
 
   it('chariot : un double inflige des Blessures, et son Critique se dit sans table', () => {
@@ -354,7 +354,7 @@ describe('bordée — chaque coup passe par la couture du coup, quelle que soit 
     expect(banc.getState().battle!.acted, 'l’Action du navire rendue après la reprise').toBe(false);
   });
 
-  it('aire sur un chariot : le rayon de l’Explosion balaie qui se tient à côté (EDOC 07 l.332)', () => {
+  it('aire sur un chariot : le rayon de l’Explosion balaie qui se tient à côté (EDOC 047 l.23)', () => {
     const voisin = { ...sailor('m1'), pos: { x: 9, y: 6 } } as Combatant;
     seedBattleRng(7);
     const ship = { ...firingShip(), postes: [aireePoste([{ id: 'a-explosion', value: 4 }])] } as Combatant;
@@ -370,7 +370,7 @@ describe('bordée — chaque coup passe par la couture du coup, quelle que soit 
 });
 
 // ── Sonde du juge promue (#1906) : un VRAI véhicule routier (`chariot-lourd`, schéma `vehicles`), en cible puis en tireur ──
-describe('bordée et véhicule routier réel (chariot-lourd) — EDOC 07 l.332-334, MDG 14 l.128', () => {
+describe('bordée et véhicule routier réel (chariot-lourd) — EDOC 047 l.23-25, MDG 73 l.73', () => {
   const lourd = (over: Partial<Combatant>): Combatant =>
     ({ ...enemyHull(), creatureId: 'chariot-lourd', label: 'Chariot lourd', ...over } as Combatant);
 

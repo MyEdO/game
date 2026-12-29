@@ -86,7 +86,7 @@ const LIVRE = {
   'planDeBestiaire.json': [{ id: idDeFixtureSousCatalogue('planDeBestiaire', RACE, undefined, VIDE), type: 'planDeBestiaire' as const, label: 'Plan des clients', race: { id: RACE }, echelle: 1, localisations: 'humanoide' as const, maison: 'fixture' }],
 };
 const CAT = catalogueAvec(LIVRE);
-/** Sans la Conscience professionnelle, qui change la paie de l'engagé. AA 09 l.450-471 */
+/** Sans la Conscience professionnelle, qui change la paie de l'engagé. AA 74 l.186-206 */
 const CAT_SANS_CONSCIENCE = catalogueAvec(LIVRE, { regles: { [CONSCIENCE_PROFESSIONNELLE]: false } });
 const CAT_5E = catalogueAvec(LIVRE, { regles: {}, coeur: '5e' });
 /** Le premier groupe est le conteur, le second une famille, l'hôte le géant ; le lit est commun. */

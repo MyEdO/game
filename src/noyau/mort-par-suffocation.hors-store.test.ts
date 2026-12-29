@@ -1,4 +1,4 @@
-/** La mort lente par suffocation, en combat et hors combat : LDB 18 l.34, l.346 ; LDB 17 l.29. */
+/** La mort lente par suffocation, en combat et hors combat : LDB 18 l.34, l.344 ; LDB 17 l.29. */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';

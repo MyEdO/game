@@ -42,7 +42,7 @@ const offertes = (h: Combatant, talent: string) => buildAdvancementView({ ...HOR
   .filter((k) => k.startsWith(`${talent}|`)).map((k) => k.slice(talent.length + 1)).sort();
 const duGenre = (talent: string, ...genres: string[]) =>
   genres.flatMap((g) => runesDuGenre(talent === ORDINAIRE ? 'runes' : 'runesMajeures', g as never, cat)).sort();
-/** Les runes du Talent `talent` qu'un tuteur enseigne à `h`, hors de sa Carrière. LDB 23 l.68 */
+/** Les runes du Talent `talent` qu'un tuteur enseigne à `h`, hors de sa Carrière. LDB 23 l.66 */
 const auTuteur = (h: Combatant, talent: string) => learnableTalents(h, cat).filter((o) => o.id === talent).map((o) => o.spec).sort();
 const toutes = (talent: string) => duGenre(talent, 'rune-d-arme', 'rune-d-armure', 'talisman-runique', 'rune-de-protection', 'rune-d-ingenierie');
 

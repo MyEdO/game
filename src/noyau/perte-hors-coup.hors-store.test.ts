@@ -1,6 +1,6 @@
 /**
  * La Blessure critique d'une perte de Blessures hors d'un coup, par chaque chemin du jeu.
- * LDB 18 l.17, l.44-46, l.53 ; AA 07 l.25 ; LDB 16 l.115 ; CRB 037 l.43, l.67 ; CRB 038 l.9
+ * LDB 18 l.17, l.44-46, l.53 ; AA 45 l.5 ; LDB 16 l.115 ; CRB 037 l.43, l.67 ; CRB 038 l.9
  */
 import { poserLIssue, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { describe, expect, it } from 'vitest';
@@ -46,17 +46,17 @@ const VERS_DU_REIK = {
 };
 const FAMILLES: Famille[] = [
   {
-    nom: 'exposition (LDB 18 l.330)',
+    nom: 'exposition (LDB 18 l.328)',
     avant: (b) => jouer(b, { type: 'exposureNight', kind: 'froid', count: 2, target: 'groupe' }),
     jouer: (b) => jouer(b, { type: 'exposureNight', kind: 'froid', count: 1, target: 'groupe' }),
   },
   {
-    nom: 'faim (LDB 18 l.340)',
+    nom: 'faim (LDB 18 l.338)',
     avant: (b) => jouer(b, { type: 'inflictHunger', jours: 2, target: 'groupe' }),
     jouer: (b) => jouer(b, { type: 'inflictHunger', jours: 1, target: 'groupe' }),
   },
   {
-    nom: 'soif (LDB 18 l.342)',
+    nom: 'soif (LDB 18 l.340)',
     avant: (b) => jouer(b, { type: 'inflictThirst', jours: 2, target: 'groupe' }),
     jouer: (b) => jouer(b, { type: 'inflictThirst', jours: 1, target: 'groupe' }),
   },
@@ -118,7 +118,7 @@ describe.each([['du cœur 4e', {}], ['d’Aux Armes', { 'combat-aa-blessures': '
     expect(excedent.critEntriesSuffered!.map((id) => findCritEntrySuffered(id)?.table), 'à la Localisation Corps').toEqual(['corps']);
   });
 
-  it('maladie, cycle certain (MSRC 16 l.136) : la perte à 0 Blessure', () => {
+  it('maladie, cycle certain (MSRC 55 l.78) : la perte à 0 Blessure', () => {
     const f: Famille = { nom: 'maladie', porteur: { diseases: [VERS_DU_REIK] }, avant: (b) => b.setState({ gameTime: 480, lastUpkeepDay: 0 }), jouer: (b) => { b.getState().avancerLeTemps(MINUTES_PER_DAY); } };
     expect([1, 0].map((pb) => critiques(apres(f, catalogueDuBanc(regles), pb)))).toEqual([0, 1]);
   });

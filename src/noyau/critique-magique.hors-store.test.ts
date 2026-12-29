@@ -1,7 +1,7 @@
 /**
  * #7465 — les États réservés à la magie (`etatsDeSourceMagique`) que pose une Blessure critique ne touchent le familier créé
  * que d'un coup magique : son arme, son Sort ou son auteur, à l'application, à la prévision et aux réouvertures de plaies ;
- * les autres porteurs n'y voient aucune différence. VDM 13 l.514
+ * les autres porteurs n'y voient aucune différence. VDM 83 l.155
  */
 import { describe, expect, it } from 'vitest';
 import { blesseDeTest, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';

@@ -1,9 +1,9 @@
 /**
  * Table de classement d'un Trait imprimé (#1463) : fourchette, Indice par Localisation, Aspect et Indice.
- * Fixtures : textes de profils imprimés (ZI 13 l.31, ZI 04 l.233, AA 09 l.184, LDB 78 l.58, PDT 09 l.52,
- * PDT 09 l.536, ACE 05 l.2038, MCLB 02 l.101, MCLB 02 l.698, MSR 09 l.1503, EDO 03 l.303, EDOC 11 l.169 ;
- * Aspects d'Armure : LDB 77 l.95, LDB 78 l.58, MSR 09 l.766, VDM 11 l.228, NADJ 05 l.193, NADJ 05 l.229,
- * NADJ 05 l.305, NADJ 05 l.347, NADJ 13 l.508, NADJ 13 l.556, et les autres graphies du relevé des profils
+ * Fixtures : textes de profils imprimés (ZI 41 l.31, ZI 19 l.101, AA 70 l.48, LDB 78 l.58, PDT 46 l.42,
+ * PDT 51 l.61, ACE 45 l.140, MCLB 08 l.101, MCLB 13 l.132, MSR 74 l.22, EDO 28 l.22, EDOC 065 l.24 ;
+ * Aspects d'Armure : LDB 77 l.95, LDB 78 l.58, MSR 66 l.67, VDM 68 l.52, NADJ 16 l.37, NADJ 16 l.73,
+ * NADJ 16 l.147, NADJ 16 l.187, NADJ 47 l.141, NADJ 47 l.189, et les autres graphies du relevé des profils
  * d'Armure (#1463).
  */
 import { describe, it, expect } from 'vitest';
@@ -19,7 +19,7 @@ import {
   localisationsDeZone,
 } from './classementDeTrait';
 
-/** Catalogue d'armures de fixture, colonne Emplacements de LDB 63 l.42-58. */
+/** Catalogue d'armures de fixture, colonne Emplacements de LDB 63 l.40-56. */
 const pieces = emplacementsDesPieces([
   { label: 'Calotte de cuir', localisation: 'Tête' },
   { label: 'Veste de cuir', localisation: 'Bras, Corps' },
@@ -149,7 +149,7 @@ describe('aspectAToutesLocalisations', () => {
 });
 
 describe('lireMatiere', () => {
-  /** Catalogue de fixture à Groupes et PA, LDB 63 l.41-58 ; matières des Groupes de `weaponGroups.json`. */
+  /** Catalogue de fixture à Groupes et PA, LDB 63 l.39-56 ; matières des Groupes de `weaponGroups.json`. */
   const MATIERES: Record<string, 'leather' | 'metal'> = { 'cuir-souple': 'leather', 'cuir-bouilli': 'leather', mailles: 'metal', plate: 'metal' };
   const table = emplacementsDesPieces([
     { label: 'Calotte de cuir', localisation: 'Tête', pa: 1, subType: { id: 'cuir-souple' } },
@@ -161,18 +161,18 @@ describe('lireMatiere', () => {
     { label: 'Plastron', localisation: 'Corps', pa: 2, subType: { id: 'plate' } },
     { label: "Jambières d'acier", localisation: 'Jambes', pa: 2, subType: { id: 'plate' } },
   ], (groupe) => MATIERES[groupe]);
-  it('pièces de la table : la matière de leur Groupe (MCLB 02 l.101, EDO 03 l.303, EDO 02 l.284)', () => {
+  it('pièces de la table : la matière de leur Groupe (MCLB 08 l.101, EDO 28 l.22, EDO 19 l.78)', () => {
     expect(lireMatiere('Plastron et Heaume', { indice: 2, pieces: table })).toBe('metal');
     expect(lireMatiere('Calotte et veste de cuir', { indice: 1, pieces: table })).toBe('leather');
     expect(lireMatiere('Chemise de mailles', { indice: 2, pieces: table })).toBe('metal');
     expect(lireMatiere('Casque', { indice: 2, pieces: table })).toBe('metal');
   });
-  it('deux matières : métal quand les pièces de métal atteignent l’Indice partout, sinon inconnue (EDOC 10 l.130)', () => {
+  it('deux matières : métal quand les pièces de métal atteignent l’Indice partout, sinon inconnue (EDOC 059 l.107)', () => {
     expect(lireMatiere('Veste de cuir et cotte de mailles', { indice: 2, pieces: table })).toBe('metal');
     expect(lireMatiere('Calotte de cuir et Plastron', { indice: 2, pieces: table })).toBeUndefined();
     expect(lireMatiere('Jambières', { indice: 1, pieces: table })).toBeUndefined();
   });
-  it('Aspect : règles rapides, ensembles, nature du corps (LDB 63 l.97 ; LDB 85 l.39)', () => {
+  it('Aspect : règles rapides, ensembles, nature du corps (LDB 63 l.95 ; LDB 85 l.39)', () => {
     expect(lireMatiere('Légère 2')).toBe('leather');
     expect(lireMatiere('Moyenne')).toBe('metal');
     expect(lireMatiere('Lourde 3')).toBe('metal');

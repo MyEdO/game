@@ -2,7 +2,7 @@
  * Les mécaniques que demandent les derniers Sorts de magie noire, jouées par des Sorts de fixture : les victimes prises autour de la
  * cible, le Test par pion, les portes jumelles, la frappe à la ronde, l'acquis perdu, le Trait psychologique au choix et projeté, le
  * ciel composé, le Test avant un acte hostile en zone et au Tir rapide, et le Sort ouvert chassé par sa seule Imparfaite.
- * TOS 28 ; EDOC 13 l.295, l.416 ; #7492
+ * TOS 28 ; EDOC 103 l.34, EDOC 104 l.25 ; #7492
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -198,7 +198,7 @@ describe('L’acquis perdu (TOS 28 l.115-117)', () => {
   });
 });
 
-describe('Les Sorts du Chaos (EDOC 13 l.293-295)', () => {
+describe('Les Sorts du Chaos (EDOC 103 l.32-34)', () => {
   poserLesSorts(...SORTS);
   it('sous leur option, un double prend au lanceur une Augmentation de son choix', () => {
     const jouer = (option: boolean) => {
@@ -288,7 +288,7 @@ describe('Le Test avant un acte hostile (TOS 28 l.13)', () => {
   });
 });
 
-describe('Le Sort ouvert chassé (EDOC 13 l.416)', () => {
+describe('Le Sort ouvert chassé (EDOC 104 l.25)', () => {
   poserLesSorts(...SORTS);
   it('par la seule Imparfaite du Sort reçu, qui efface celui qui l’ouvrait', () => {
     const jouer = (sort: string) => {

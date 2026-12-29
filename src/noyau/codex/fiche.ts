@@ -286,7 +286,7 @@ export const valeurFR = (fichier: string, champ: string, valeur: string): string
   libelleDeValeur(noeudDuChamp(fichier, champ), valeur);
 
 /** Le Test d'Exposition d'une température (`weather.json › temperatures[]`), lu par sa fiche et par la météo marine ;
- *  `null` sans Test. MDG 13 l.202-224 ; EDOC 08 l.90 ; Lustria 83 l.40 */
+ *  `null` sans Test. MDG 63 l.43-65 ; EDOC 052 l.43 ; Lustria 83 l.40 */
 export const testDeTemperature = (t: EntreeDuDataset<'weatherTemperatures'>, cat: Catalogue): string | null =>
   t.difficulty && t.exposure
     ? tr(t.aLOuverture ? 'codex.fiche.testALOuverture' : 'codex.fiche.testToutesLesH', { testEveryHours: String(t.testEveryHours), v: libelleDeDifficulte(t.difficulty, coeurDeLaPartie(cat)), exposure: libelleDeValeur(temperatureSchema.shape.exposure, t.exposure) })
@@ -373,7 +373,7 @@ function crewTargetLabel(cible: CrewTarget, cat: Catalogue): string {
   return cible.stations.map((id) => refLabelAuCatalogue('stations', { id }, undefined, cat)).join(' · ');
 }
 
-// ── LOT 1 #422 : famille NAVALE (MDG 12/13/15) — Ports, Progression, Navigation, Périls, Météo,
+// ── LOT 1 #422 : famille NAVALE (MDG 54-58/59-70/78-81) — Ports, Progression, Navigation, Périls, Météo,
 //    Construction navale. Ports & sous-tableaux de construction restent des CATÉGORIES-tableau (une
 //    fiche par entité, patron `criticalsTete`) ; Navigation/Périls/Météo sont des FICHES DE RÈGLE
 //    UNIQUES (dataset-objet, MÊME patron que `waterExposure`, #157 suite) — chaque config imbriquée
@@ -382,7 +382,7 @@ function crewTargetLabel(cible: CrewTarget, cat: Catalogue): string {
 /** Libellé FR d'une entrée de `production`/`surplus`/`demande` d'un Port (`naval-ports.json`) ou d'un Lieu relevé
  *  (`locations.json`), et sa précision, indice ou nature : le
  *  catalogue `cargoes.json` porte tout le vocabulaire de la colonne. Une MARCHANDISE ouvre un lien
- *  cross-réf vers sa fiche ; un MARQUEUR (`echangeable: false`, MDG 15 l.320) n'a pas de fiche — il
+ *  cross-réf vers sa fiche ; un MARQUEUR (`echangeable: false`, MDG 81 l.15) n'a pas de fiche — il
  *  s'annonce en texte simple, avec son qualificatif `hint` lu EN DONNÉE (« plaque tournante » /
  *  « rien à échanger »), jamais un suffixe codé ici ni un texte par id. */
 export function cargoRow(id: string, qty: number | string | undefined, cat: Catalogue): CodexRow {

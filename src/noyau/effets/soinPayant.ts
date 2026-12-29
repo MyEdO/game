@@ -17,7 +17,7 @@ import type { RaisonDuRefus } from '../../engine/journal';
 import { estBeni } from './refus';
 
 /** Le héros qui fait la Petite Prière `e`, ou la raison qu'elle ne se fasse pas : option éteinte, personne pour prier,
- *  ou un Béni, qui prie normalement (`dite` : seul refus que l'effet dit au journal). LDB 25 l.22-24 ; PUR. */
+ *  ou un Béni, qui prie normalement (`dite` : seul refus que l'effet dit au journal). LDB 25 l.20-22 ; PUR. */
 export function priantDeLaPetitePriere(s: Pick<Jeu, 'party'> & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'petitePriere' }>): { priant: Combatant } | { refus: RaisonDuRefus; dite?: true } {
   const cat = catalogueDu(s);
   if (!regle('priere-petites', cat)) return { refus: { motif: 'regleEteinte', regle: { id: 'priere-petites' } } };

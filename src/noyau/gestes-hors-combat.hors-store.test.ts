@@ -179,7 +179,7 @@ describe('buildAdvancementView — chaque rangée achetable est le geste de son 
 });
 
 describe('simulerAchatsDeProgression', () => {
-  it('rejoue la désignation d’Artiste, la remise sur Art et les achats suivants jusqu’au premier refus. AA 02 l.397-401 ; LDB 10 l.70', () => {
+  it('rejoue la désignation d’Artiste, la remise sur Art et les achats suivants jusqu’au premier refus. AA 10 l.286-290 ; LDB 10 l.70', () => {
     avecGroupe([heros('cartographe', { xp: 130, talents: [], skills: [], charAdvances: {}, careerSlotChoices: {} })], (partie) => {
       const etat = partie.etat();
       const initial = etat.party[0];
@@ -302,7 +302,7 @@ describe('gesteDAchatDuSort — apprendre un sort désigné', () => {
   });
 });
 
-describe('un Rituel par la Magie du Chaos (VDM 02 l.381-383)', () => {
+describe('un Rituel par la Magie du Chaos (VDM 12 l.23-25)', () => {
   it('ne coûte que ses PX : ni prise du Talent, ni Corruption, le Talent au Maxi, et la prise gratuite reste due', () => {
     const w = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707 }), spells: [], xp: 1000, corruption: 0 };
     w.talents = [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }];

@@ -42,7 +42,7 @@ import { comptePorteursDeSuite, confierLaSuite } from '../effets/suites';
 import { journaliser } from '../combatLog';
 
 
-/** Pose ce qui tombe de la Dispersion `d` à sa case d'arrivée, la rangée `direction` décalée de `metres`. LDB 14 l.142-151 ;
+/** Pose ce qui tombe de la Dispersion `d` à sa case d'arrivée, la rangée `direction` décalée de `metres`. LDB 14 l.140-149 ;
  *  CRB 021 l.195 */
 export function faireTomber(get: Get, set: SetFn, d: DispersionDifferee, direction: number, metres: number): void {
   const s = get();

@@ -4,7 +4,7 @@
  * Le canon décrit le couvert de DEUX façons, qui sont la même : la table de difficulté du combat le
  * nomme par un ÉTALON d'objet (`LDB 14 l.72/81/86` — haie, barrière en bois, mur de pierre), le
  * « Tableau des Structures Courantes » par la DIFFICULTÉ qu'un assaillant subit pour tirer sur qui
- * s'y abrite (`AA 10 l.23`, colonne `l.28-51`). Les deux graphies portent le même rang ;
+ * s'y abrite (`AA 76 l.17`, colonne `l.21-44`). Les deux graphies portent le même rang ;
  * `couvertDepuisDifficulte` est la seule couture entre elles. Le modificateur de chaque classe est la rangée de la
  * règle `cible-sous-couverture` (`engine/reglesChiffrees.ts`).
  *
@@ -23,10 +23,10 @@ export const couvertLePlusProtecteur = (a: CoverClass, b: CoverClass): CoverClas
   (COVER_ORDER.indexOf(b) > COVER_ORDER.indexOf(a) ? b : a);
 
 /** Difficulté de tir → classe de couvert. Bijection sur les quatre Difficultés que la colonne
- *  « Pénalité de Couvert » porte (`AA 10 l.28-51`) : mêmes modificateurs, un rang pour un rang. */
+ *  « Pénalité de Couvert » porte (`AA 76 l.21-44`) : mêmes modificateurs, un rang pour un rang. */
 export const couvertDepuisDifficulte = (d: CouvertDifficulty): CoverClass =>
   COVER_ORDER[COUVERT_DIFFICULTES.indexOf(d)];
 
-/** Le couvert dégradé d'UN cran (`AA 10 l.122`, Percée). `none` reste `none` : le canon n'a pas de
+/** Le couvert dégradé d'UN cran (`AA 77 l.30`, Percée). `none` reste `none` : le canon n'a pas de
  *  cran sous l'absence de couvert. */
 export const cranDeCouvertEnMoins = (c: CoverClass): CoverClass => COVER_ORDER[Math.max(0, COVER_ORDER.indexOf(c) - 1)];

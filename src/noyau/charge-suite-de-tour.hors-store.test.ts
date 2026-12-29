@@ -766,7 +766,7 @@ describe('#3059 — la Charge d’un héros MANUEL fait « être Chargé » ; sa
     expect(b().turn, 'le tour reste au joueur').toBe(0);
   });
 
-  it('L’Auto-combat charge d’une main ensanglantée : le Test raté rend la main sans frappe, l’IA re-décide et le combat avance. AA 07 l.117', () => {
+  it('L’Auto-combat charge d’une main ensanglantée : le Test raté rend la main sans frappe, l’IA re-décide et le combat avance. AA 46 l.49', () => {
     banc = ouvrirLeBanc({ cadence: 'auto' });
     const h = {
       ...mk('h', 'heros', { x: 4, y: 0 }), items: [{ uid: 'sw', label: 'Épée', kind: 'melee', qualities: [] }] as never,

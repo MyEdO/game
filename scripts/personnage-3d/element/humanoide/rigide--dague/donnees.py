@@ -1,5 +1,5 @@
 """Données de `humanoide--rigide--dague` (le Sorcier, #3743) : la dague (`src/data/apparences.json`), possession de la
-classe Lettrés (LDB 05 l.562), et son fourreau ; Clément, 2026-11-09 : « Et il a aussi une dague » (#3743).
+classe Lettrés (LDB 06 l.246), et son fourreau ; Clément, 2026-11-09 : « Et il a aussi une dague » (#3743).
 
 Illustration directrice : ligne de `INDEX.md` du recueil `illustrations-wfrp` « Sorcier | sorcier | `carrieres/sorcier.png` |
 Livre de Base | 94 | certaine » (hors dépôt). Ce qu'elle montre : à la hanche gauche, derrière la liasse de rouleaux, une

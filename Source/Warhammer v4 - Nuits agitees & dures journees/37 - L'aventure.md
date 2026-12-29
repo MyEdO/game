@@ -1,0 +1,227 @@
+*Pages PDF 59-65*
+
+### <span id="page-58-0" data-folio="57"></span>**L'AVENTURE**
+
+### **Présentation des protagonistes**
+
+Le mariage de la baronne Nastassia von Saponatheim avec le baron Karl Heinz von Liebwitz, d'Ambosstein, promet d'être l'un des événements sociaux les plus en vue de la saison. Tout ce qu'il y a de grand, de noble et de raffiné dans l'Empire se rassemble pour les célébrations du château Grauenberg.
+
+Nastassia, seize ans, est l'image même de la beauté virginale. Son fiancé, Karl Heinz, est un beau jeune homme athlétique d'un an son aîné, l'héritier et le frère cadet de la gravin Maria Ulrike.
+
+Cela paraît être le mariage idéal. Bien que le baron Karl Heinz soit lié à la riche et puissante maison Liebwitz de Nuln, il héritera de bien peu de terres, et demeure destiné à l'anonymat. En comparaison, la baronne Nastassia, fille unique du graf Wilhelm von Saponatheim, héritera de tout le duché de Saponatheim et de ses vassaux jurés, dont Bögenhafen, l'une des villes commerciales les plus actives du Reikland. Cependant, en raison d'une série de mauvaises décisions prises par ses ancêtres, la Maison Saponatheim demeure relativement pauvre. Ainsi, une famille possède l'argent et l'autre la terre. Les deux maisons attendent cette union avantageuse depuis des années.
+
+### **Les autres hypothèses**
+
+Si vous jouez la campagne, les Personnages seront dans la suite de la gravin Maria Ulrike : les personnages de Statut Or seront logés dans les suites réservées à sa famille (*Emplacement 19*), et d'autres dans les logements des serviteurs réservés pour la fête (*Emplacement 12*).
+
+Si *Le Mariage de Nastassia* est joué comme une aventure indépendante et que les PJ arrivent à l'invitation d'un autre noble convié à la fête, ils sont logés dans les chambres qui lui sont réservées. S'ils sont invités par les Saponatheim eux-mêmes, les personnages de Statut Or seront installés dans une ou deux des plus petites chambres d'invités (*Emplacements 15 et 17*) tandis que les autres seront envoyés dans les quartiers des domestiques.
+
+### **Résumé des intrigues**
+
+### **Intrigue n° 1 - Anciennes querelles**
+
+En ce qui concerne les problèmes juridiques, les accusations de von Dammenblatz contre la gravin Maria Ulrike ont été rejetées. Qu'ils soient résolus par le procès au combat, ou déterminés plus tard par les avocats qui examinent les crimes de Dammenblatz, la Gravin est innocentée de toutes les accusations. Toutefois, si le baron Eberhardt von Dammenblatz est contraint d'accepter cette issue légale, il est loin de considérer l'affaire comme réglée.
+
+Bien qu'il n'ait pas été invité au mariage, ses agents sont à l'œuvre pour discréditer la famille von Liebwitz et saboter le mariage. Si elle est encore en vie, c'est Dominique Herveaux qui est envoyée pour gérer la situation.
+
+
+#### <span id="page-59-0" data-folio="58"></span>**Intrigue n° 2 - Amours contrariées**
+
+Comme beaucoup de mariages nobles, cette union est davantage liée à la position, aux terres et à l'influence de la famille qu'à l'amour. Nastassia et Karl Heinz ne se sont rencontrés que bien peu de fois, depuis les fiançailles dans leur enfance. Malheureusement, Nastassia a fréquenté beaucoup plus souvent un autre homme. Elle est aujourd'hui follement amoureuse de Joachim Bitterfeld, un apprenti bijoutier d'Altdorf. Les deux jeunes gens entretiennent depuis quelque temps une liaison ardente, mais non consommée. Incapable de persuader son père de s'opposer à l'union programmée, Nastassia a décidé de s'enfuir avec son amoureux la nuit précédant le mariage.
+
+### **Intrigue n° 3 - Un objet de collection**
+
+Le graf Wilhelm von Saponatheim est le vétéran de nombreuses guerres et il est devenu un collectionneur avide de curiosités militaires. Grâce à un contact chez les Princes des Principautés Frontalières, il a récemment acquis une antique épée ornementée provenant des désertiques Terres des Morts, qui trône à la place d'honneur de sa collection dans le hall principal. Il a l'intention d'offrir la lame en cadeau de mariage à son futur gendre.
+
+Ce que le graf Wilhelm ne sait pas, c'est que l'arme a été pillée dans une ancienne tombe. Son propriétaire légitime veut la récupérer et ne laissera pas quelque chose d'aussi trivial que la mort le dissuader de retrouver et de récupérer son bien le plus précieux. De plus, si le cadeau est livré avec la malédiction toujours intacte, les Ambosstein peuvent supposer que le graf Wilhelm tentait d'assassiner Karl Heinz, ce qui n'est pas la meilleure façon de commencer un mariage.
+
+### **Intrigue n° 4 - Une question d'affaires**
+
+Le graf Johann von Gient, un cousin éloigné des von Saponatheim, est récemment revenu de Marienburg, où il dirigeait une entreprise familiale. Joueur compulsif, il a perdu beaucoup d'argent et s'est retrouvé avec des dettes de jeu s'élevant à plusieurs milliers de couronnes d'or, la plupart contractées auprès du redoutable seigneur du crime, Albrecht le Poisson.
+
+Pour le bien de sa réputation, Albrecht ne peut pas laisser cette affaire en suspens. Il a dépêché deux de ses voyous les plus présentables pour discuter calmement avec von Gient et lui offrir une dernière chance de régler sa dette.
+
+### **Intrigue n° 5 - Actes innommables**
+
+L'hédonisme et la décadence de quelques éléments de la noblesse du Vieux Monde sont légendaires. Certains, surtout les jeunes et les insensés, cherchent à pousser leur recherche du plaisir jusqu'aux ultimes limites, et ce sont des proies faciles pour le Dieu du Chaos Slaanesh et ses cultistes.
+
+Parmi les nombreux nobles présents au mariage, on trouve des adeptes dévoués du Prince du Plaisir, qui prévoient d'enfreindre toutes les lois morales et de se livrer à un rituel épouvantable. Si Brecht Kavenner ou le mutant Gustaf Rechtschandler d'*Une nuit à l'opéra* sont encore en vie, ils sont impliqués dans tous les rites infernaux qui se déroulent.
+
+### **Intrigue n° 6 - Dans les meilleures familles**
+
+Les von Saponatehim cachent un terrible secret : même si Nastassia l'ignore, elle n'est pas la seule enfant du graf Wilhelm. Son frère Manfred est un faible d'esprit et, malgré sa condition, il est l'unique héritier légitime du duché de Saponatheim.
+
+Prétendant qu'il est mort à la naissance, la famille a jusqu'à présent réussi à le dissimuler dans une cellule crasseuse au sous-sol. Mais si son existence venait à être connue, le mariage, et l'alliance entre les Ambosstein et les von Saponatheim, serait sérieusement menacée. Si Nastassia n'est plus l'héritière incontestée du graf Wilhelm, elle ne peut pas apporter les terres de la famille à son mariage avec Karl Heinz : les Ambosstein seront scandalisés par cette tromperie, et les von Saponatheim seront gravement humiliés.
+
+#### **Intrigue n° 7 - Le Tigre rose**
+
+La duchesse douairière de Telland possède un fabuleux rubis, de couleur légèrement rosée, avec un défaut en forme de tête de chat, qu'elle porte pour les occasions les plus importantes. Un voleur de bijoux tout aussi légendaire, connu sous le nom de Spectre, a décidé de voler le rubis et fera une tentative lors des célébrations de mariage.
+
+Le Spectre n'est pas le seul à s'intéresser au rubis. Le Tigre rose a été volé au Raja Shrimant Rao d'Ind il y a cinq ans, et un groupe d'agents *marqués* a été envoyé pour le récupérer. Se faisant passer pour des amuseurs, ils attendent le bon moment pour frapper et récupérer la gemme. Et, bien sûr, il y a Glimbrin, qui aime tous les bijoux…
+
+### **Événements**
+
+La cérémonie du mariage doit commencer à midi, le Festag (le dernier jour de la semaine de huit jours dans l'Empire). Les invités commencent à arriver l'après-midi de l'Angestag (l'avant-dernier jour de la semaine), et les vingt-quatre heures précédant le mariage seront assez mouvementées.
+
+Voici en gros ce qui se passera pendant cette période, sous réserve de ce que les Personnages décideront de faire et de tous les ajustements, changements et événements supplémentaires que vous déciderez d'apporter. Plus il y en a, plus on s'amuse !
+
+
+### <span id="page-60-0" data-folio="59"></span>**Angestag, après-midi**
+
+Le défilé des invités arrivant par la route et la rivière se transforme en invasion. Vers 15 heures, le navire de croisière « Empereur Wilhelm » transportant la plupart des von Liebwitz (en supposant que la Grande comtesse Emmanuelle a tiré quelques ficelles pour s'approprier le navire ; sinon, la Gravin et son personnel arrivent par barge) arrive au milieu d'une grande agitation. Bien que la Comtesse n'assiste pas au mariage en personne, elle a fait parvenir de nombreux présents apportés par la petite délégation de Nuln, les von Liebwitz qui sont venus avec leurs cousins Ambosstein.
+
+Pendant ce temps, les barges personnelles des autres nobles invités s'amarrent à l'embarcadère du château. Des échauffourées occasionnelles éclatent entre les membres de l'équipage lorsque deux ou plusieurs bateaux arrivent en même temps. Les nobles, surtout les plus humbles, sont très conscients de leur statut, convaincus de leur préséance protocolaire : chacun a son opinion sur le bateau qui doit être le prochain à accoster, et aucun n'aime qu'on le fasse attendre.
+
+### **Angestag, soirée**
+
+Une fête est organisée dans la Grande Salle pour accueillir les invités. Le graf Wilhelm von Saponatheim n'a pas ménagé ses efforts, engageant même pour l'occasion le légendaire chef bretonnien Marcel de Morceaux. Des animateurs de toutes sortes amusent les invités, dont une troupe d'acrobates de la lointaine Ind. Les commérages et les scandales circulent dans la salle, tandis que la noblesse réunie se met à faire ce que les nobles font de mieux.
+
+Au milieu de ces réjouissances, les Personnages observateurs remarqueront certaines choses.
+
+Un Test de **Perception Intermédiaire (+0)** (**Accessible (+20)** pour les artistes) révèle que les acrobates de l'Ind ne se produisent pas dans la salle exactement comme le font les autres artistes. Ils commencent par se déplacer, ramassant l'argent jeté par terre comme tout le monde, mais au bout de quelques minutes, ils prêtent attention à un groupe de nobles du Telland. Tout Courtisan qui comprend cela peut faire un Test d'**Intelligence Accessible (+20)** pour se rappeler que la comtesse Clothilde de Telland, qui est assise avec le groupe en question, a exhibé un rubis rose toute la saison. Cette pierre aurait été achetée par son fils lors de son dernier voyage en Ind. Le groupe peut également remarquer qu'un « Halfling » richement habillé, Glimbrin déguisé, observe attentivement la Comtesse et les artistes indiens.
+
+S'il est confronté, Glimbrin haussera un sourcil bien haut, ce qu'il a appris de Plantule, son amie halfling de *Nuits agitées aux Trois Plumes*, et tente de s'éclipser.
+
+Un Test d'**Intuition Intermédiaire (+0)** permet de remarquer que la future mariée, bien que rayonnante extérieurement, regarde autour d'elle de temps en temps comme si elle scrutait la salle à la recherche de quelqu'un ou de quelque chose. De plus, elle ignore son fiancé, qui, lui, semble fasciné par une belle épée, futur cadeau de mariage de la part de son nouveau beau-père. La lame est exposée dans un coffret de verre à la vue de tous. Karl Heinz passe une grande partie de la soirée à discuter avec le
+
+graf Wilhelm, tous deux très enthousiastes sur la conception de l'objet. Alors que le vin coule à flot, Karl Heinz ne peut s'empêcher de se vanter des actes héroïques qu'il accomplira avec une telle épée à son côté.
+
+Un Test de **Perception Intermédiaire (+0)** (**Accessible (+20)** pour les Courtisans, **Facile (+40)** pour les Roublards) permet de repérer deux invités qui ne semblent pas à leur place (cette information est automatique pour tout Personnage ayant le Talent Étiquette (Nobles)). Ils sont bien habillés, comme les autres, mais leurs vêtements ne leur vont pas. Ils sont très discrets mais ne semblent pas connaître d'autres personnes à la fête. Les Courtisans peuvent penser que ce sont des marchands de province qui ont, d'une manière ou d'une autre, dégoté une invitation, mais les Roublards sauront sans aucun doute possible que ce sont des criminels. À un moment donné de la soirée, les deux hommes s'installent à une table au fond de la salle, de part et d'autre d'un jeune invité, et ont un échange à voix basse, mais visiblement animé. Les Courtisans peuvent tenter un Test d'**Intelligence Intermédiaire (+0)** pour savoir que le jeune invité est un cousin des von Saponatheim, le graf Johann von Gient, revenu récemment de Marienburg.
+
+Vous pouvez ajouter d'autres incidents et événements à volonté. Par exemple, de jeunes nobles ivres peuvent décider de se battre en duel dans la salle ou ailleurs dans le château.
+
+Un couple pourrait s'éclipser et être pris en flagrant délit dans une chambre à coucher, une crypte ou un bosquet. Un serviteur des invités peut essayer de glisser une pièce d'argenterie von Saponatheim sous ses vêtements, ou proposer de vendre des secrets de famille à un rival. Des plaisanteries, des menus larcins et des actes de vandalisme peuvent se produire. Le vin coule à flots et les jeunes nobles pleins d'entrain s'amusent, de sorte que presque tout peut arriver.
+
+
+<span id="page-61-0" data-folio="60"></span>La fête se termine vers 23 heures. Les invités errent, titubent et sont transportés dans les différentes chambres d'hôtes. Nastassia est l'une des premières à quitter sa table, prétextant une migraine. À minuit, la grande salle est déserte, à l'exception de quelques serviteurs qui nettoient les vestiges du festin et d'un groupe de vieux Barons bourrus rassemblés autour d'un tonneau de brandy, reconstituant bruyamment diverses batailles historiques sur une table vide à l'aide de salières, de verres à vin et de morceaux de fruits.
+
+### **Minuit**
+
+Les voyous d'Albrecht (*Intrigue n° 4*) se rendent dans la chambre de von Gient, après avoir soudoyé l'un des domestiques pour en connaître l'emplacement. Il y a un cri étouffé (nécessitant un Test de **Perception Intermédiaire (+0)** pour savoir s'il est à proximité), puis tout redevient calme.
+
+Les deux hommes quittent la pièce au bout d'une dizaine de minutes, après l'avoir dépouillée de tous ses objets de valeur. Ils se faufilent hors du château et descendent vers la rivière, où un bateau les attend pour les ramener chez eux à Marienburg.
+
+### **00h15**
+
+Il y a de l'agitation au pied des escaliers menant à la Tour du Soleil. Le graf Wilhelm a titubé et s'est effondré, entraînant bruyamment une armure au sol. Le visage pâle, haletant, il bégaie de façon incohérente au sujet d'un monstre dans sa chambre. Une fouille rapide des domestiques ne révèle aucune trace d'intrusion.
+
+Le Graf a déjà échoué à un Test de Psychologie Terreur 3 et a 3 États *Brisé* ; il est impossible de lui faire entendre raison. Les Personnages peuvent essayer de le calmer de manière conventionnelle, bien que les serviteurs puissent mal interpréter leurs intentions et essayer de le « protéger ». Une fois calmé, il affirme avoir été réveillé par une silhouette à la fois rayonnante et hargneuse à la tête putréfiée et portant des bijoux en or. La créature n'a pas tenté de lui faire du mal, mais elle semblait en colère et aboyait dans une langue étrangère.
+
+L'apparition était Inta-Dapesht, un spectre de Néhékhara (*Intrigue n° 3*). Il a été dérangé lorsque sa tombe a été pillée et que l'épée récemment acquise par le Graf a été volée. Il est resté à proximité de ce dernier, bouillonnant de colère, mais profitant de sa nature éthérée pour se dissimuler dans un mur proche.
+
+Une fois que le Graf a retrouvé ses esprits, il demande avec insistance aux Personnages d'exorciser le spectre ou de faire « disparaître » l'épée. Il déclare que l'on ne peut pas laisser la lame tomber entre les mains des Ambosstein avec la malédiction, car ils prendront tout cadeau de ce genre comme une atteinte à leur famille. Il ne peut pas non plus refuser sans explication au jeune marié ce cadeau qu'il aime tant.
+
+L'esprit apparaîtra à nouveau, Trait Terreur 3, faisant crier le Graf qui s'évanouit. Malheureusement, Inta-Dapesht ne parle que l'ancienne langue de Néhékhara. Il est peu probable qu'un des Personnages puisse la parler, mais un Test de **Langue (Magick) Très difficile (-30)** ou de **Langue (Arabien)**  permettra à un Personnage de saisir des mots bizarres à la volée, et de reconstituer le message, suffisamment pour le comprendre. Si Inta-Dapesht est attaqué ou offensé d'une quelconque manière, en d'autres termes, si l'épée n'est pas emballée et renvoyée à Néhékhara, il attaquera. Dans le cas contraire, il accompagnera l'épée jusqu'à sa tombe, punissant quiconque interfère ou retarde son retour.
+
+### **00h30**
+
+Un cri provient de la chambre de von Gient. Une servante, dont il s'était attaché les services pour la nuit, s'est rendue dans sa chambre et a constaté qu'elle était littéralement sens dessus dessous.
+
+Von Gient est mort, attaché au lit, et semble avoir été sévèrement battu. Le plus étrange, c'est qu'un hareng frais demeure coincé entre ses dents. Un Test de **Savoir (Marienburg) Très facile (+60)**, ou un Test d'**Intelligence Intermédiaire (+0)** (**Facile (+40)** pour les Rançonneurs ; **Accessible (+20)** pour les Roublards), permet à un Personnage de reconnaître la signature du redouté Seigneur du crime de Marienburg, Albrecht le Poisson.
+
+### **00h45**
+
+À l'extérieur des appartements de la famille von Saponatheim, les serviteurs interceptent un jeune invité qui semble s'être perdu. Il paraît trop ivre pour parler, incapable même de donner son nom ou celui de sa famille pour qu'on puisse le diriger vers les bons quartiers.
+
+Il s'agit de Joachim Bitterfeld, l'apprenti bijoutier d'Altdorf qui prévoit de s'enfuir avec la baronne Nastassia. Il s'est perdu et fait semblant d'être ivre dans l'espoir de pouvoir continuer, seul, à chercher la chambre de Nastassia. Un Test d'**Intuition** ou de **Résistance à l'alcool Accessible (+20)** réussi révélera que son ivresse est feinte. Toute personne qui tente de le fouiller constatera qu'il porte sur lui deux ensembles de vêtements, l'un étant un déguisement pour Nastassia, afin qu'ils puissent se faufiler ensemble hors du château.
+
+Si on le laisse seul, Joachim continuera à chercher la chambre de Nastassia. Il peut causer des perturbations de temps en temps en se trompant de chambre dans différentes parties du château, et peut être utilisé comme une distraction ou une complication supplémentaire, quand et où vous le souhaitez.
+
+#### **1h00**
+
+De nombreux serviteurs du château sont maintenant fin saouls, ayant terminé les fonds de verres et de bouteilles qu'ils ont découverts en nettoyant les restes du festin. Abandonné seul dans les caves, Manfred (*Intrigue n° 6*) a réussi à se libérer. Il fait irruption dans les cuisines, brisant le cou de deux serviteurs avant que quiconque ne comprenne ce qui se passe. Avec la force du désespoir, il échappe à toutes les tentatives pour l'arrêter et se dirige vers la salle principale.
+
+S'il n'est pas intercepté, Manfred passera par les appartements familiaux, dans la Tour du Soleil et jusqu'à la chambre principale pour tuer son père. Son manque d'acuité mentale est plus que compensé par sa force physique et sa rage.
+
+Arrêter Manfred est une affaire délicate. En tant que noble, malgré sa condition, il est théoriquement illégal pour un inférieur de lui faire violence. Le graf Wilhelm peut passer outre si Manfred peut être maîtrisé rapidement et sans bruit, et renvoyé dans les caves avant que quelqu'un d'étranger à la
+
+
+<span id="page-62-0" data-folio="61"></span>famille n'apprenne la vérité. Si Manfred est blessé, il y aura des conséquences : paradoxalement, celles du meurtre de Manfred peuvent être moins graves, si personne en dehors de la famille n'apprend son existence. Sa mort, après tout, résout un problème pour la famille en laissant Nastassia héritière incontestée du graf Wilhelm. Cependant, si l'existence de Manfred est révélée, ses assassins paieront cher sa mort et l'humiliation de la famille.
+
+### **1h15**
+
+Nastassia quitte sa chambre pour aller à la recherche de Joachim (voir 12h45). Si elle rencontre quelqu'un en chemin, elle fait semblant d'être somnambule et ne résiste pas si on tente de la réveiller et de la ramener dans sa chambre. Elle attend alors quelques minutes avant de repartir à la recherche de son amoureux secret.
+
+Toute personne qui entre par la suite dans sa chambre découvre un mot à l'attention de son père, posé sur sa coiffeuse. Cette note explique qu'elle s'est enfuie avec son véritable amour plutôt que d'accepter ce mariage arrangé.
+
+#### **1h30**
+
+En se faisant passer pour un invité au mariage, l'agent de Dammenblatz (*Intrigue n° 1*) se rend dans la chambre d'un autre invité (choisissez un invité de votre cru, de préférence en rapport avec les Personnages, ou utilisez simplement un noble mineur) pour partager une bouteille de brandy, ou pour d'autres activités nocturnes. L'agent assassine alors discrètement l'invité, puis porte le corps dans la chambre de la Gravin. S'il rencontre quelqu'un, l'agent fera semblant d'être ivre : il utilisera Représentation (Interprétation) de son mieux. L'agent prétend que l'autre invité s'est saoulé jusque'à tomber inconscient, impossible à réveiller, et il acceptera de l'aide pour lui faire regagner sa chambre. L'agent attendra alors quinze minutes avant de réessayer.
+
+L'agent entre discrètement dans la chambre de la Gravin, et libère des vapeurs de Fleur de lune (**WFJDR**, p. 306) à partir d'un petit pot à feu pour s'assurer qu'elle reste endormie. Le corps est ensuite abandonné non loin de son lit, et un poignard ensanglanté posé près de sa main.
+
+L'agent disperse ensuite les pages d'un fascicule scandaleux dans la chambre. Bien qu'il prétende décrire et illustrer les rites de « L'IMPRESSION DU PLÉZIR », il s'agit de simple pornographie et ne renferme aucune information hérétique (ou utile).
+
+Enfin, l'agent appelle la femme de chambre de la Gravin et se cache sous le lit, pendant que la femme de chambre découvre le corps, prévoyant de s'éclipser lorsque l'alarme sera donnée. Si la fuite s'avère difficile, l'agent se fond dans la foule des invités et des serviteurs attirés par les cris de la servante.
+
+#### **1h45**
+
+Sauf empêchement, Nastassia et Joachim se retrouvent et se faufilent dans l'aile fermée pour qu'elle puisse se changer, ce qui prend environ dix minutes, puis les deux « jeunes nobles » tentent de se faufiler hors du château.
+
+#### **2h00**
+
+Six jeunes nobles (*Intrigue n° 5*) sortent de différentes chambres d'invités et se dirigent vers la cave à vin. S'ils sont interrogés, ils font semblant de vouloir se servir plus de vin et de brandy.
+
+Une fois dans les caves, les cultistes barricadent la porte de l'intérieur et entament leur cérémonie. Si Kavenner est vivant, c'est lui qui dirige le rituel. Si Rechtshandler est en vie et devenu un mutant, il se cache dans un coin, sanglotant sur son triste sort. Un chant grave et, à l'occasion, un gémissement et un cri étouffé peuvent être entendus à travers la porte de la cave si quelqu'un écoute attentivement avec un Test de **Perception Accessible (+20)**.
+
+
+<span id="page-63-0" data-folio="62"></span>Les cultistes lancent un sort qui invoquera un certain nombre de démonettes au château. Une fois l'invocation terminée, les adeptes dévérouillent la porte de la cave et les démonettes se déchaînent à travers le château dans une orgie de destruction, de douleur, et pire encore. Vous devez décider du nombre de démonettes à invoquer en fonction des capacités des Personnages : il doit être suffisant pour assurer un combat acharné au groupe de PJ et aux alliés qu'il peut rassembler, mais pas assez pour provoquer un massacre unilatéral. Si les choses semblent échapper à tout contrôle, il suffit d'envoyer d'autres soldats du graf Wilhelm pour les aider.
+
+### **2h15**
+
+Quatre *marqués* (*Intrigue n° 7*) se faufilent hors des logements des artistes et se dirigent vers les chambres de la duchesse douairière Clothilde. Ils peuvent être rencontrés où vous le souhaitez au cours des 5 à 10 minutes suivantes, alors qu'ils tentent de localiser leur cible. Ils sont bien entraînés, extrêmement méfiants, et ils éviteront les rencontres chaque fois que c'est possible.
+
+À peu près au même moment, le graf Josef von Angendorf redevient le voleur de bijoux notoire, le Spectre. Une silhouette vêtue de noir se glisse par la fenêtre de la chambre d'amis du graf Josef et grimpe à l'extérieur du château vers la chambre de la duchesse douairière.
+
+Si les *marqués* récupèrent le rubis, il tuent la duchesse en guise de représailles et quittent furtivement le château, volant un bateau pour descendre la rivière.
+
+Si le Spectre vole le rubis avant les *marqués*, ils sortent par la fenêtre à la poursuite du voleur. Si les Personnages sont impliqués, cela peut mener à une dangereuse mais très divertissante course suivie d'une lutte sur les murs et les toits du château.
+
+Peu importe qui vole la gemme, Glimbrin attend sur le toit et observe la fuite. À contrecœur, il admet qu'il ne peut espérer arrêter aucun des adversaires, alors il recherche tous les Personnages qui se sont montrés amicaux par le passé. Il explique que la gemme a été volée et les encourage à la poursuivre.
+
+Si les Personnages parviennent à récupérer la gemme volée, Glimbrin tentera à son tour de la leur voler, ou leur offrira en échange un certain nombre de petites babioles, et même des engins explosifs s'il a eu quelque succès dans ses tentatives pendant *Une nuit à l'Opéra*. S'il est pressé, et ne voit aucun moyen de récupérer la gemme, il entamera un discours passionné sur le fait que cette gemme est nécessaire pour défendre ses terres natales de la destruction totale. Ce qui, bien sûr, est un pur mensonge.
+
+#### **Festag, matin**
+
+En supposant que le château n'est pas fermé à cause de l'attaque démoniaque, les serviteurs commencent à s'activer vers 5 heures du matin. Certains se dirigent vers les cuisines pour préparer le petit déjeuner du mariage, d'autres vers les chambres de leurs aristocrates d'employeurs, prêts à les assister dans leur toilette et à les aider à s'habiller pour le grand jour.
+
+En peu de temps, des cris d'horreur et d'indignation se font entendre de différents endroits du château au fur et à mesure que l'on découvre les conséquences des événements de la nuit. C'est l'occasion pour vous d'impliquer les Personnages dans toute intrigue leur ayant échappé jusqu'à présent.
+
+### **Les fugitifs**
+
+Si la mariée et son amoureux ont réussi à quitter le château, la gravin Maria Ulrike enverra les Personnages à leur poursuite. « *C'est une situation très délicate* », explique-t-elle. « *Ils doivent être retrouvés avant que la nouvelle ne se répande. Peu importe ce que vous aurez à faire, qui vous devez soudoyer, ou de combien. Assurez-vous simplement qu'ils soient tous les deux de retour avant la fin de la journée. Je ferai ce que je peux pour ralentir les choses ici ; je prétendrai qu'elle est malade, mais le mariage doit avoir lieu. Et ne faites pas de mal au jeune homme ; ce n'est pas vraiment sa faute. Amenez-les moi tous les deux directement, et assurez-vous que personne d'autre ne vous aperçoit* ».
+
+Le couple en fuite s'est dirigé vers la rivière, avec l'intention de voler un petit bateau amarré en aval du château. Ils ont prévu de descendre jusqu'à Altdorf, où Joachim connaît une prêtresse de Shallya prête à les marier, bien qu'elle ne sache pas qui est Nastassia (la mariée utilisera un faux nom). Ensuite, Joachim ira chercher ses affaires dans son logement, ayant déjà pris congé de son maître pour débuter sa vie de compagnon. Il prévoit de se rendre à Marienburg avec sa nouvelle épouse, pour y chercher fortune.
+
+Vous pouvez décider de l'avancement du projet des deux époux. À l'aube, ils seront peut-être à mi-chemin d'Altdorf, mais les aventuriers pourront les rattraper en quelques heures. Joachim n'est pas un marin expérimenté et ne connaît pas bien le bateau volé.
+
+Il se peut aussi que le couple ait été retardé avant d'embarquer, Joachim ayant essayé de trouver un bateau approprié à voler. Ils ont peut-être été repérés par un batelier ou un autre garde, et comme la coutume du fleuve est de pendre les voleurs de bateaux sans procès, les aventuriers peuvent arriver juste à temps pour leur sauver la vie. Après tout, personne ne croira une jeune fille, habillée en homme, rien de moins? lorsqu'elle sera prise en train d'essayer de voler un bateau et qu'elle tentera de se tirer d'affaire en prétendant être la jeune mariée du château ! La véritable tragédie serait alors que les Personnages arrivent trop tard.
+
+#### **L'héritier**
+
+Même si la fuite de Manfred a été empêchée et que son existence demeure un secret, les von Saponatheim, sous la pression de leur future belle-famille, ont décidé qu'il devait être envoyé en secret le plus loin possible, et sous un faux nom. La gravin Maria Ulrike a demandé à son médecin personnel de droguer l'héritier du château de Grauenberg avec un puissant sédatif, et a ordonné aux Personnages de l'escorter jusqu'au Grand Hospice de Shallya à Frederheim (juste au nord d'Altdorf ), ou à une institution similaire, ailleurs dans l'Empire.
+
+Le voyage peut être aussi compliqué ou simple selon ce que vous souhaitez. Manfred est doté d'une très robuste constitution, et la drogue peut ne pas permettre de le garder sous contrôle. Certains rivaux des von Saponatheim, ou pire, un agent travaillant pour le baron von Dammenblatz, ou peut
+
+
+<span id="page-64-0" data-folio="63"></span>être les Toppenheimer, pourraient faire circuler la rumeur selon laquelle le véritable héritier de Saponatheim serait déplacé en secret, et compliquer encore plus la vie des aventuriers. Même si tout se passe bien, tout long voyage dans l'Empire comporte de grands et de petits périls, surtout lorsque l'on transporte un humain non coopératif.
+
+#### **L'assassin**
+
+La gravin Maria Ulrike ne doute pas que von Dammenblatz soit derrière la tentative de la faire accuser du meurtre de la nuit. Si l'assassin n'a pas encore été capturé, les Personnages sont envoyés pour finir le travail. « *Ne tuez cet idiot travaillant pour Dammenblatz que si vous le devez* », ordonne-t-elle. « *De telles êtres sont bien plus précieuses vivantes. Si je peux faire en sorte que ce crétin les dénonce au tribunal, je peux renverser la situation et mettre fin à cette misérable affaire une fois pour toutes*. »
+
+C'est assez facile à dire pour une noble, bien sûr. Traquer et capturer un assassin habile, surtout aussi talentueux que Dominique Herveaux, si elle vit encore, n'est pas simple, même pour un groupe d'aventuriers chevronnés. Mais s'ils réussissent leur mission, ils y gagneront la gratitude éternelle de la Gravin et sa détermination à les garder, ainsi que leurs connaissances dangereuses, près d'elle pour le reste de leur vie.
+
+#### **Les cultistes**
+
+Parmi les adeptes de Slaanesh figurent les jeunes et stupides descendants de certaines familles importantes (vous pouvez choisir lesquelles en fonction des besoins de votre campagne), et la gravin Maria Ulrike est déterminée à les arrêter et à les identifier tous, sans laisser les répurgateurs en avoir la moindre trace (en particulier le toujours vigilant Matthias Hubkind, page 34, qui est peut-être encore sur sa piste depuis Nuln). Ceux des maisons alliées seront gentiment mais fermement morigénés sur leurs manières, et leurs méfaits seront couverts ; ceux des maisons rivales deviendront des atouts précieux, fournissant un levier social et politique contre leurs familles.
+
+Un objectif secondaire, du moins pour la Gravin, sera d'identifier les autres branches du culte qui ont séduit les jeunes nobles, et de s'assurer de deux choses : tout d'abord, que ses membres soient punis pour avoir compromis des nobles ; ensuite, qu'ils ne soient pas en état de dénoncer les jeunes aristocrates et de les mettre, à l'avenir, dans l'embarras, eux ou leurs familles. Un groupe de mercenaires, sans lien établi avec une quelconque maison noble, constitue un instrument commode pour une telle tâche. Cela pourrait même constituer une aventure secondaire intéressante si vos joueurs ont envie de jouer d'autres Personnages durant un certain temps.
+
+Si Kavenner ou Rechtshandler sont impliqués dans l'invocation, la Gravin est prompte et sans pitié dans son jugement : elle désire que l'on se saisisse d'eux, qu'ils soient brûlés et leurs cendres enfouies. Elle ordonne ensuite à ses serviteurs d'effacer toute trace de preuve la reliant, elle ou sa cousine la Comtesse, à l'un d'entre eux.
+
+#### **La gemme**
+
+Si la duchesse douairière Clothilde de Telland a survécu, elle voudra récupérer son rubis ; sinon, on s'intéressera à la fois à la recherche de la pierre et des meurtriers de la vénérable dame. Bien que la gravin Maria Ulrike n'ait aucun intérêt direct dans cette affaire, ni à la localisation de la gemme, si elle, ou plutôt ses agents, peuvent résoudre le problème, le prestige en rejaillira sur sa maison.
+
+Les *marqués* se dirigent vers Marienburg en descendant le Reik, avec l'intention de prendre le bateau pour l'Ind dès que possible, à moins que le Spectre ou Glimbrin n'aient volé la gemme en premier, auquel cas ils sont sur la piste du coupable. Traîner un noble devant les tribunaux pour vol sera une affaire délicate, mais si les Personnages peuvent apporter des preuves convaincantes à la Gravin, celle-ci prendra l'affaire en main. Cependant, plutôt que de faire arrêter le graf Josef von Angendorf, elle tentera de le transformer en un complice réticent, qui sera utilisé sous la menace d'un chantage chaque fois que la Gravin aura besoin d'acquérir un objet dans des circonstances peu légales. Si les Personnages essaient plutôt d'attraper Glimbrin, ils auront du pain sur la planche, car c'est le dernier coup du gnome avant de rassembler les produits de ses rapines, puis de retourner aux Landes miroitantes, chez lui, à Glimdwarrow.

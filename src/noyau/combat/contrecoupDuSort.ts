@@ -61,7 +61,7 @@ import { resolveSpell } from './arme';
  * Tire sur la table d'Incantation Imparfaite / Colère des dieux et applique au
  * LANCEUR les effets mécaniques modélisés (États, Blessures ignorant BE+PA,
  * réduction à 0 + Inconscient). Retourne les entrées de journal. `horsDuTest` : l'Imparfaite ne naît pas d'un Test
- * d'Incantation ou de Focalisation, aucun objet n'offre de l'ignorer. ADE II 04 l.450
+ * d'Incantation ou de Focalisation, aucun objet n'offre de l'ignorer. ADE II 21 l.448
  */
 export const applyMiscast = (get: Get, set: SetFn, caster: Combatant, severity: MiscastSeverity, opts?: OptionsDeLImparfaite): EntreeDuJournal[] =>
   declencherLImparfaite(get, set, caster, severity, opts).lignes;
@@ -92,12 +92,12 @@ export function jouerLaColereDuTest(get: Get, set: SetFn, c: Combatant, { de, ma
 
 /** `applyMiscast`, et ce qu'il est advenu de l'Imparfaite : évitée, à décider par le lanceur (`imparfaiteAIgnorer`), ou subie. */
 export function declencherLImparfaite(get: Get, set: SetFn, caster: Combatant, severity: MiscastSeverity, opts?: OptionsDeLImparfaite): { lignes: EntreeDuJournal[]; issue: 'evitee' | 'aDecider' | 'subie' } {
-  if (opts?.sujets && !opts.sujets.length) return { lignes: [], issue: 'evitee' }; // EDOC 13 l.232
+  if (opts?.sujets && !opts.sujets.length) return { lignes: [], issue: 'evitee' }; // EDOC 100 l.7
   // CRB 070 l.127-129
   const relevee = severity === 'mineure' && politiqueDIncantation('influenceCorruptrice', get().catalogue).tableRelevee && castNearCorruption(get, caster);
   let due: MiscastSeverity = relevee || (severity === 'mineure' && opts?.toutesMajeures) ? 'majeure' : severity;
   const lignes: EntreeDuJournal[] = [];
-  // LDB 46 l.111 ; CRB 070 l.43
+  // LDB 46 l.114 ; CRB 070 l.43
   if (opts?.componentDowngrade && !opts.sansRemede && due !== 'colere') {
     const downgraded = componentDowngrade(due);
     if (downgraded === null) return { lignes: [entreeDeSansObjet(nomDe(caster), { motif: 'imparfaiteAbsorbee' })], issue: 'evitee' };
@@ -105,7 +105,7 @@ export function declencherLImparfaite(get: Get, set: SetFn, caster: Combatant, s
     lignes.push(entreeDEtapeDuSort({ etape: 'imparfaiteDegradee', lanceur: { id: caster.id, nom: nomDe(caster) } }));
   }
   const ignoree = !opts?.sansRemede && (severity === 'mineure' || due === 'mineure') ? maladresseIgnoree(get, set, caster) : null;
-  // Ce que le lanceur ignore, ceux de sa zone le subissent. EDOC 13 l.232
+  // Ce que le lanceur ignore, ceux de sa zone le subissent. EDOC 100 l.7
   const sujets = ignoree ? autresSujets(caster, opts?.sujets) : opts?.sujets;
   if (ignoree) {
     lignes.push(ignoree);
@@ -178,7 +178,7 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
   };
   // Ops IMMÉDIATS de la rangée (États, Blessures et leur mitigation DÉCLARÉE, Corruption,
   // pénalités/blocages d'incantation, réduction à 0) — applicateur unique, AVANT le Test imbriqué
-  // que la même rangée porte (LDB 46 l.55-75, LDB 40 l.56-86).
+  // que la même rangée porte (LDB 46 l.57-78, LDB 40 l.56-86).
   /** Contexte d'application des ops de la rangée. */
   const { ctx: opsCtx, metres } = cadrerLeContrecoup(m, caster, {
     idNeuf: get().forgerUnId,
@@ -207,7 +207,7 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
     if (demandesDeDes(ops, cible, ctx).length) remettre(cible, ctx, { kind: 'effet', effet: { type: 'ops', on: 'target', ops } });
     else absorber(applyOps(cible, ops, ctx));
   };
-  // CRB 070 l.173, l.196, l.207, l.209 ; EDOC 13 l.232
+  // CRB 070 l.173, l.196, l.207, l.209 ; EDOC 100 l.7
   const porteurs = ctx.sujets ? ctx.sujets.map((id) => actorIn(get(), id)).filter((c): c is Combatant => !!c && !c.dead) : [caster];
   const eprouves = porteurs.flatMap((porteur) => {
     const { autour } = m;
@@ -281,7 +281,7 @@ export function denouerLeContrecoup(get: Get, set: SetFn, { contrecoup, resultat
 }
 
 /** Le crochet d'`applyOps` qui JOUE l'op `incantationImparfaite` (`OpsCtx.onImparfaite`) : elle ne naît pas d'un Test d'Incantation
- *  ou de Focalisation (`horsDuTest`), et se tire à la table du Domaine de `cible` (`domaineDeLImparfaite`). ADE II 04 l.162, l.450 ;
+ *  ou de Focalisation (`horsDuTest`), et se tire à la table du Domaine de `cible` (`domaineDeLImparfaite`). ADE II 21 l.162, l.448 ;
  *  TT 11 l.23 */
 export function crochetDImparfaite(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onImparfaite'>> {
   return {

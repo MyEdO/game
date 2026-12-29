@@ -36,7 +36,7 @@ const catMeteo = catalogueDeTest({
     availability: null, qualities: [], price: null, source,
   })),
   'reglesOptionnelles.json': [{
-    id: 'mer-eau-litres-mediane', type: 'reglesOptionnelles', label: 'Régime médian', ref: 'MDG 14 l.242',
+    id: 'mer-eau-litres-mediane', type: 'reglesOptionnelles', label: 'Régime médian', ref: 'MDG 76 l.9',
     group: 'Voyage', kind: 'param', default: 3, min: 2, max: 3, source,
   }],
   'weather.json': {
@@ -91,25 +91,25 @@ const catMeteo = catalogueDeTest({
   },
 });
 
-/** Somme des lignes du canal Précipitations (MDG 13 l.185-200). */
+/** Somme des lignes du canal Précipitations (MDG 63 l.26-41). */
 const precipMod = (precip: string, skill?: Parameters<typeof precipitationTestMods>[1]): number =>
   precipitationTestMods(precip, skill, catMeteo).reduce((s, m) => s + m.value, 0);
 
-it('nomme le document de météo manquant (MDG 13 l.164)', () => {
+it('nomme le document de météo manquant (MDG 63 l.5)', () => {
   const vide = catalogueDeTest({});
   expect(() => meteoDeMer(vide)).toThrow('document sea-weather.json');
   expect(() => windForces(vide)).toThrow('document sea-weather.json');
 });
 
-describe('vents — rose, aspect, mise à jour (MDG 13 l.249-271)', () => {
-  it('aspect : cap nord + vent du nord = de face ; + vent du sud = arrière ; + vent d’est/ouest = latéral (l.262-270)', () => {
+describe('vents — rose, aspect, mise à jour (MDG 63 l.89-108)', () => {
+  it('aspect : cap nord + vent du nord = de face ; + vent du sud = arrière ; + vent d’est/ouest = latéral (MDG 63 l.99-107)', () => {
     expect(windAspect('nord', 'nord')).toBe('face');
     expect(windAspect('nord', 'sud')).toBe('arriere');
     expect(windAspect('nord', 'est')).toBe('lateral');
     expect(windAspect('ouest', 'est')).toBe('arriere');
   });
 
-  it('un changement mène d’un cran, plus fort ou plus léger ; un bout de l’échelle ne mène qu’à son voisin (l.272)', () => {
+  it('un changement mène d’un cran, plus fort ou plus léger ; un bout de l’échelle ne mène qu’à son voisin (MDG 63 l.108)', () => {
     const forces = windForces(catMeteo);
     expect(forces).toHaveLength(6);
     expect(basculesDeForce(forces, 'vent-modere', [])).toBe('vent-modere');
@@ -121,7 +121,7 @@ describe('vents — rose, aspect, mise à jour (MDG 13 l.249-271)', () => {
   });
 });
 
-describe('windEffect / windAdjustedM — EFFET DU VENT (MDG 13 l.275-285 ; Clinfoc ch.12 l.256-264)', () => {
+describe('windEffect / windAdjustedM — EFFET DU VENT (MDG 63 l.112-122 ; Clinfoc MDG 56 l.61-69)', () => {
   it('vent modéré arrière : +25 % voiles / +0 % autres ; de face : −50 % / −10 %', () => {
     expect(windEffect('vent-modere', 'arriere', 'none', catMeteo)).toMatchObject({ pctSail: 25, pctOther: 0 });
     expect(windEffect('vent-modere', 'face', 'none', catMeteo)).toMatchObject({ pctSail: -50, pctOther: -10 });
@@ -138,7 +138,7 @@ describe('windEffect / windAdjustedM — EFFET DU VENT (MDG 13 l.275-285 ; Clinf
     expect(windAdjustedM(6, windEffect('vent-violent', 'lateral', 'none', catMeteo), 'autres')).toBe(6); // autres : −5 % → 5,7 → 6
   });
 
-  it('brise fraîche latérale : Virement de bord + 10 % (le bonus exige un Test réussi, l.302-304)', () => {
+  it('brise fraîche latérale : Virement de bord + 10 % (le bonus exige un Test réussi, MDG 63 l.138-140)', () => {
     const c = windEffect('brise-fraiche', 'lateral', 'none', catMeteo);
     expect(c.virement).toBe(true);
     expect(c.pctSail).toBe(10);
@@ -152,7 +152,7 @@ describe('windEffect / windAdjustedM — EFFET DU VENT (MDG 13 l.275-285 ; Clinf
     expect(windEffect('legere-brise', 'arriere', 'clinfoc', catMeteo).pctOther).toBe(0);
   });
 
-  it('Gréement de course (MSRC 12 l.137) : +10 % voiles vent arrière/de côté ; vent contraire malus réduit de 5 %', () => {
+  it('Gréement de course (MSRC 39 l.133) : +10 % voiles vent arrière/de côté ; vent contraire malus réduit de 5 %', () => {
     // Vent arrière : std +25 % → +35 % ; vent de côté : std +25 % (avec Virement conservé) → +35 %.
     expect(windEffect('vent-modere', 'arriere', 'greement', catMeteo).pctSail).toBe(35);
     const lat = windEffect('vent-modere', 'lateral', 'greement', catMeteo);
@@ -169,7 +169,7 @@ describe('windEffect / windAdjustedM — EFFET DU VENT (MDG 13 l.275-285 ; Clinf
   });
 });
 
-describe('effets d’ambiance — Précipitations / Température / Visibilité (MDG 13 l.187-242)', () => {
+describe('effets d’ambiance — Précipitations / Température / Visibilité (MDG 63 l.28-83)', () => {
   it('Visibilité : Brume −1 DR au-delà de 20 m ; Purée de pois −3 DR au-delà de 5 m ; rien en deçà', () => {
     expect(visibilityDRPenalty('brume', 25, catMeteo)).toBe(-1);
     expect(visibilityDRPenalty('brume', 15, catMeteo)).toBe(0);
@@ -228,7 +228,7 @@ describe('effets d’ambiance — Précipitations / Température / Visibilité (
     expect(temperatureDef('mediane', catMeteo).testEveryHours).toBeUndefined();
     expect(dailyWaterLitres('caniculaire', catMeteo)).toBe(4);
     expect(dailyWaterLitres('chaude', catMeteo)).toBe(3);
-    expect(dailyWaterLitres('mediane', catMeteo)).toBe(3); // régime de bord « 2 à 3 litres » (MDG 14 l.242)
+    expect(dailyWaterLitres('mediane', catMeteo)).toBe(3); // régime de bord « 2 à 3 litres » (MDG 76 l.9)
   });
   it('règle `mer-eau-litres-mediane` surchargée (borne basse 2 L) : suit la surcharge', () => {
     const deuxLitres = catalogueDeTest({ ...livreDe(catMeteo), regles: { 'mer-eau-litres-mediane': 2 } });
@@ -238,7 +238,7 @@ describe('effets d’ambiance — Précipitations / Température / Visibilité (
     }
   });
 
-  it('seaExposureTestsPerDay : Tests d’Exposition d’une journée en mer par bande de Température (MDG 13 l.107, l.185, l.202-224 ; décision A1 #1595)', () => {
+  it('seaExposureTestsPerDay : Tests d’Exposition d’une journée en mer par bande de Température (MDG 61 l.68, MDG 63 l.26, l.43-65 ; décision A1 #1595)', () => {
     expect(seaExposureTestsPerDay('caniculaire', catMeteo)).toBe(4); // 8 ÷ 2
     expect(seaExposureTestsPerDay('glaciale', catMeteo)).toBe(4); // 8 ÷ 2
     expect(seaExposureTestsPerDay('chaude', catMeteo)).toBe(2); // 8 ÷ 4
@@ -249,7 +249,7 @@ describe('effets d’ambiance — Précipitations / Température / Visibilité (
   });
 });
 
-describe('`baseTestModLines` — les Précipitations lisent la Compétence que l’appelant déclare (MDG 13 l.185, #1936)', () => {
+describe('`baseTestModLines` — les Précipitations lisent la Compétence que l’appelant déclare (MDG 63 l.26, #1936)', () => {
   const surLePont = (): Combatant => (blessuresSurLeProfil({
     id: 'x', label: 'X', kind: 'heros', characteristics: {}, skills: [], talents: [], traits: [],
     conditions: [], activeEffects: [], liveTraits: [], weapons: [], armour: [],

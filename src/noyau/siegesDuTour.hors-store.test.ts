@@ -67,7 +67,7 @@ function assiegee({ garde = 10, camp = 12, profil, sous = {}, vivres }: Siege = 
   return { o: vivres ? rouverte(o, (s) => auxVivres(s, { ...vivres, enfermee: true }), sous.sous ?? JOUR) : o, ligue };
 }
 
-describe('camper devant une enceinte gardée (AA 04 l.319)', () => {
+describe('camper devant une enceinte gardée (AA 21 l.261)', () => {
   it('nul combat ; un camp qui vaut la garde ferme les routes, et la place vit sur ses réserves', () => {
     const { o } = assiegee();
     fermer(o, () => {
@@ -131,7 +131,7 @@ describe('camper devant une enceinte gardée (AA 04 l.319)', () => {
   });
 });
 
-describe('l’assaut, la sortie et les secours (AA 04 l.319-321 ; EER 071 l.13-19)', () => {
+describe('l’assaut, la sortie et les secours (AA 21 l.261-263 ; EER 071 l.13-19)', () => {
   it('le camp qui assaille force la garde derrière ses murs', () => {
     const { o, ligue } = assiegee({ garde: 3, camp: 60 });
     fermer(o, () => {
@@ -167,7 +167,7 @@ describe('l’assaut, la sortie et les secours (AA 04 l.319-321 ; EER 071 l.13-1
   });
 });
 
-describe('la faim (ADE II 08 l.56)', () => {
+describe('la faim (ADE II 27 l.42)', () => {
   it('deux jours sans vivres : le chef retient la garnison autant de jours que son DR, ou elle se rend prisonnière', () => {
     const [tient, cede] = [1, 96].map((de) => {
       const { o } = assiegee({ vivres: { rations: 0, faim: 1 } });
@@ -271,7 +271,7 @@ describe('se rendre (EERC 102 l.45 ; EER 071 l.33)', () => {
   });
 });
 
-describe('l’IA devant une place (AA 04 l.319-321)', () => {
+describe('l’IA devant une place (AA 21 l.261-263)', () => {
   it('elle assaille la garde qu’elle vaut derrière ses murs, attend celle qu’elle enferme, et lève un siège qu’elle ne peut tenir', () => {
     const conduite = (camp: number) => {
       const { o, ligue } = assiegee({ camp });

@@ -1,4 +1,4 @@
-/** La santé à bord : contagion, scorbut, épuisement, mal de mer et eau contaminée. MDG 14 l.24-222 */
+/** La santé à bord : contagion, scorbut, épuisement, mal de mer et eau contaminée. MDG 72 l.20-50, MDG 73 l.3-75, MDG 74 l.3-71, MDG 75 l.3-21 */
 import { enJours, maladieAuxDes } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
@@ -36,7 +36,7 @@ import { freshState, get, set, banc, stepCascade, cataloguesDuJour, etatDuPeril,
 
 poserLeBancDeMer();
 
-describe('Contagion de proximité en mer (LDB 20 l.206 ; MDG 14 l.208)', () => {
+describe('Contagion de proximité en mer (LDB 20 l.206 ; MDG 75 l.7)', () => {
   beforeEach(freshState);
 
   it('la journée détaillée expose les PJ à l’équipage jusqu’au crépuscule avant la halte', () => {
@@ -121,7 +121,7 @@ describe('Entretien-survie maritime — #272 résiduel (Scorbut/Épuisement : la
     for (let k = 0; k < jours; k++) noterLeRepas(porteur, k < soupe ? SOUPE : BISCUITS);
   }
 
-  /** Chaque Personnage a passé 30 jours sans vivre frais. MDG 14 l.230 */
+  /** Chaque Personnage a passé 30 jours sans vivre frais. MDG 75 l.29 */
   function moisSansFraisDuGroupe(): void {
     for (const h of get().party) repasSansFrais(h, 30);
   }
@@ -140,7 +140,7 @@ describe('Entretien-survie maritime — #272 résiduel (Scorbut/Épuisement : la
   const scorbutDeLEquipage = () => (get().vessel!.porteurDeLEquipage?.diseases ?? []).map((d) => d.id);
   const contractionsDeLEquipage = () => get().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'maladie' && e.fait.cible === WORLD_STEP_OWNER);
 
-  it('Scorbut : au 30e jour de biscuits, l’équipage collectif teste à 40 ; l’échec lui donne le scorbut (MDG 14 l.230 ; #4243)', () => {
+  it('Scorbut : au 30e jour de biscuits, l’équipage collectif teste à 40 ; l’échec lui donne le scorbut (MDG 75 l.29 ; #4243)', () => {
     journeeDeLEquipage(29, { [BISCUITS]: 500 }, 41);
     expect(scorbutDeLEquipage(), 'd100 41 contre 40 : échec').toEqual(['scorbut']);
     const contractions = contractionsDeLEquipage();
@@ -149,7 +149,7 @@ describe('Entretien-survie maritime — #272 résiduel (Scorbut/Épuisement : la
     expect(get().vessel!.porteurDeLEquipage!.regimeDeBord).toEqual({ joursSansVivreFrais: 30, joursDeSoupe: 0 });
   });
 
-  it('Scorbut : la rangée collective réussit à 40 (MDG 14 l.230)', () => {
+  it('Scorbut : la rangée collective réussit à 40 (MDG 75 l.29)', () => {
     journeeDeLEquipage(29, { [BISCUITS]: 500 }, 40);
     expect(scorbutDeLEquipage()).toEqual([]);
   });
@@ -171,19 +171,19 @@ describe('Entretien-survie maritime — #272 résiduel (Scorbut/Épuisement : la
     expect(get().pendingRest, 'la journée avance jusqu’à la halte').toBeTruthy();
   });
 
-  it('Scorbut : un jour de vivre frais remet le mois à zéro, aucun Test au 30e jour (MDG 14 l.230-232)', () => {
+  it('Scorbut : un jour de vivre frais remet le mois à zéro, aucun Test au 30e jour (MDG 75 l.29-31)', () => {
     journeeDeLEquipage(29, { [FRAIS]: 500 }, 99);
     expect(scorbutDeLEquipage()).toEqual([]);
     expect(get().vessel!.porteurDeLEquipage!.regimeDeBord).toEqual({ joursSansVivreFrais: 0, joursDeSoupe: 0 });
   });
 
-  it('Scorbut : 15 jours de soupe mangée par l’équipage font son Test Facile, 80 (MDG 14 l.230)', () => {
+  it('Scorbut : 15 jours de soupe mangée par l’équipage font son Test Facile, 80 (MDG 75 l.29)', () => {
     journeeDeLEquipage(29, { [SOUPE]: 500 }, 80, 14);
     expect(scorbutDeLEquipage(), 'le 15e jour de soupe est celui de la journée').toEqual([]);
     expect(get().vessel!.porteurDeLEquipage!.regimeDeBord!.joursDeSoupe, 'le mois de soupe repart à zéro après le Test').toBe(0);
   });
 
-  it('Scorbut d’un Personnage : sa Durée ne décompte, soins compris, qu’au jour où il mange du frais, le repas écrit avant le pas de maladie (MDG 14 l.232)', () => {
+  it('Scorbut d’un Personnage : sa Durée ne décompte, soins compris, qu’au jour où il mange du frais, le repas écrit avant le pas de maladie (MDG 75 l.31)', () => {
     const [aLAuberge, enMer, soignant] = get().party;
     for (const h of [aLAuberge, enMer]) h.diseases = [maladieAuxDes('scorbut', makeRNG(2))!];
     soignant.skills = [...(soignant.skills ?? []).filter((s) => s.id !== 'guerison'), { id: 'guerison', advances: 10, characteristic: 'intelligence' }];
@@ -191,12 +191,12 @@ describe('Entretien-survie maritime — #272 résiduel (Scorbut/Épuisement : la
     feedFromMeal(aLAuberge);
     enMer.items = [...(enMer.items ?? []), itemFromTrappingById(BISCUITS, idsDeTest)!];
     get().avancerLeTemps(MINUTES_PER_DAY);
-    // LDB 09 l.265 ; MDG 14 l.232
+    // LDB 09 l.265 ; MDG 75 l.31
     expect(aLAuberge.diseases![0].minutesLeft).toBe(avant - MINUTES_PER_DAY - (get().gameTime % MINUTES_PER_DAY));
     expect(enMer.diseases![0].minutesLeft).toBe(avant);
   });
 
-  it('Résistance (Maladie) : chaque rangée de Test de contraction, PJ et équipage, porte la menace maladie — scorbut et tonneau exposé (LDB 10 l.1016-1020 ; MDG 14 l.209, l.230)', () => {
+  it('Résistance (Maladie) : chaque rangée de Test de contraction, PJ et équipage, porte la menace maladie — scorbut et tonneau exposé (LDB 10 l.1016-1020 ; MDG 75 l.8, l.29)', () => {
     moisSansFraisDuGroupe();
     const equipage: Pick<Combatant, 'regimeDeBord'> = {};
     repasSansFrais(equipage, 29);
@@ -210,7 +210,7 @@ describe('Entretien-survie maritime — #272 résiduel (Scorbut/Épuisement : la
     expect(rangees('mer-scorbut')).toEqual(attendu);
   });
 
-  it('Scorbut : 15 jours de soupe MANGÉE font le Test Facile du Personnage, la soupe portée sans être mangée non (MDG 14 l.230)', () => {
+  it('Scorbut : 15 jours de soupe MANGÉE font le Test Facile du Personnage, la soupe portée sans être mangée non (MDG 75 l.29)', () => {
     const [mangeur, porteur] = get().party;
     repasSansFrais(mangeur, 30, 15);
     repasSansFrais(porteur, 30, 14);
@@ -273,12 +273,12 @@ describe('Entretien-survie maritime — #272 résiduel (Scorbut/Épuisement : la
   });
 });
 
-/** ÉPUISEMENT : MDG 13 l.62, l.111 ; MDG 14 l.24-32, l.69 ; #1595 (issuecomment-6153321990). */
-describe('Épuisement — les impliqués testent à la fin de la Période de travail (MDG 13 l.111, #1595)', () => {
+/** ÉPUISEMENT : MDG 61 l.26, l.72 ; MDG 72 l.20-28, MDG 73 l.15 ; #1595 (issuecomment-6153321990). */
+describe('Épuisement — les impliqués testent à la fin de la Période de travail (MDG 61 l.72, #1595)', () => {
   beforeEach(freshState);
 
   /** Joue les étapes, comme un joueur, jusqu'à la bande d'Épuisement ; `voie` tranche le choix de
-   *  Progression (MDG 14 l.63), sinon son défaut. `undefined` si la journée se clôt sans la bande. */
+   *  Progression (MDG 73 l.9), sinon son défaut. `undefined` si la journée se clôt sans la bande. */
   function jusquaLaBande(opts: { poser?: PoseDe; voie?: 'nav' | 'crew' }): CascadeStep | undefined {
     for (let i = 0; i < 120 && get().pendingCascade && get().pendingCascade!.purpose !== 'seaExhaustion'; i++) {
       avanceEtapeCascade(get, opts.poser, (st) => (st.kind === 'merProgressionChoix' ? opts.voie : undefined));
@@ -398,7 +398,7 @@ describe('Épuisement — les impliqués testent à la fin de la Période de tra
   });
 });
 
-describe('Mal de mer — #460 (MDG 14 l.211-222, câblage jamais branché, cycle de maladie réutilisé)', () => {
+describe('Mal de mer — #460 (MDG 75 l.10-21, câblage jamais branché, cycle de maladie réutilisé)', () => {
   beforeEach(freshState);
 
   /** Bande du mal de mer de la maladie `diseaseId` : une rangée par porteur, chacune avec SON verdict. */
@@ -417,7 +417,7 @@ describe('Mal de mer — #460 (MDG 14 l.211-222, câblage jamais branché, cycle
     expect(voisin.diseases ?? [], 'la réussite ne contracte rien').toHaveLength(0);
   });
 
-  it('applier `mer-mal-de-mer` : réussir le Test du premier voyage immunise au `mal-de-mer` ; celui du mauvais temps, à rien (MDG 14 l.217-220)', () => {
+  it('applier `mer-mal-de-mer` : réussir le Test du premier voyage immunise au `mal-de-mer` ; celui du mauvais temps, à rien (MDG 75 l.16-19)', () => {
     const [a, b] = get().party;
     a.diseases = [];
     b.diseases = [];
@@ -554,7 +554,7 @@ describe('Mal de mer — #460 (MDG 14 l.211-222, câblage jamais branché, cycle
     expect(get().pendingRest).toBeTruthy();
   });
 
-  it('immunisé au `mal-de-mer` : toujours appelé à la bande du mauvais temps, de sa maladie (MDG 14 l.218, l.220)', () => {
+  it('immunisé au `mal-de-mer` : toujours appelé à la bande du mauvais temps, de sa maladie (MDG 75 l.17, l.19)', () => {
     set({ net: mjAuSiege1(get().net) });
     set({ party: get().party.map((h) => ({ ...h, maladiesSurvecues: ['mal-de-mer'] })) });
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
@@ -567,7 +567,7 @@ describe('Mal de mer — #460 (MDG 14 l.211-222, câblage jamais branché, cycle
   });
 });
 
-describe('Tonneau d\'eau contaminé — #460 (MDG 14 l.209, `vessel.waterLitres` seul — la petite bière y échappe)', () => {
+describe('Tonneau d\'eau contaminé — #460 (MDG 75 l.8, `vessel.waterLitres` seul — la petite bière y échappe)', () => {
   beforeEach(freshState);
 
   /** Une journée de mer jour par jour, solo, mer calme : seul le tonneau (et ce que le test pose) met un Test en jeu. */
@@ -599,7 +599,7 @@ describe('Tonneau d\'eau contaminé — #460 (MDG 14 l.209, `vessel.waterLitres`
     expect(get().travelPlan!.sea!.waterContaminated).toEqual({ diseaseId: 'peste-noire' });
   });
 
-  it('l’équipage collectif porteur ACTIF de vérole urticante fait le Test à 40 ; l’échec contamine le tonneau (MDG 14 l.209 ; #4243)', () => {
+  it('l’équipage collectif porteur ACTIF de vérole urticante fait le Test à 40 ; l’échec contamine le tonneau (MDG 75 l.8 ; #4243)', () => {
     set({ vessel: { ...get().vessel!, porteurDeLEquipage: { diseases: [actif('verole-urticante')] } } });
     journeeAuTonneau();
     const [rangee] = bandeDuTonneau('mer-tonneau-contamine').participants!;
@@ -617,7 +617,7 @@ describe('Tonneau d\'eau contaminé — #460 (MDG 14 l.209, `vessel.waterLitres`
     expect(get().travelPlan!.sea!.waterContaminated).toBeUndefined();
   });
 
-  it('PARITÉ : les 5 maladies contaminant le tonneau le DÉCLARENT en donnée, et elles seules (MDG 14 l.209 ; LSS 61 l.95-103)', () => {
+  it('PARITÉ : les 5 maladies contaminant le tonneau le DÉCLARENT en donnée, et elles seules (MDG 75 l.8 ; LSS 61 l.95-103)', () => {
     const declares = get().catalogue['maladies.json'].filter((m) => m.contaminatesWaterBarrel).map((m) => m.id).sort();
     expect(declares).toEqual(['courante-galopante', 'fievre-du-ventre-noir', 'flux-sanglant', 'peste-noire', 'verole-urticante']);
   });
@@ -634,7 +634,7 @@ describe('Tonneau d\'eau contaminé — #460 (MDG 14 l.209, `vessel.waterLitres`
     expect(get().pendingRest).toBeTruthy();
   });
 
-  it.each(['courante-galopante', 'flux-sanglant'])('tonneau contaminé par %s : Endurance Facile des PJ et seuil de l’équipage (MDG 14 l.209 ; LDB 20 l.41, l.64)', (diseaseId) => {
+  it.each(['courante-galopante', 'flux-sanglant'])('tonneau contaminé par %s : Endurance Facile des PJ et seuil de l’équipage (MDG 75 l.8 ; LDB 20 l.41, l.64)', (diseaseId) => {
     const [heros, ...autres] = get().party;
     set({ party: [{
       ...heros,

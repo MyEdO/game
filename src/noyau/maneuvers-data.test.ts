@@ -90,7 +90,7 @@ describe('manœuvres = donnée éditable (GameOp)', () => {
   });
 });
 
-/** LDB 85 l.320-329 ; EDOC 13 l.237 ; MDG 16 l.226 ; LDB 16 l.70 */
+/** LDB 85 l.320-329 ; EDOC 100 l.12 ; MDG 88 l.56 ; LDB 16 l.70 */
 describe('Souffle = la manœuvre `souffle` composée avec la règle de son Type', () => {
   const TYPES: EntreeVivante<BreathTypeData>[] = [
     { id: 'perce-fixture', type: 'breath-types', label: 'Perce', bypass: 'all', etat: idDeFixture('etat', 'empoisonne'), rendu: { id: idDeFixture('rendu', 'souffle') } },

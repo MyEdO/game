@@ -1,6 +1,6 @@
 /**
  * LA SOLDE DES TROUPES (MyEdO/game#7672, MyEdO/game#5349) : ce que coûte chaque jour une compagnie qui mène des hommes en
- * nombre (`Compagnie.effectif`), sous la règle optionnelle `cout-de-la-guerre`. ADE II 08 l.55-56
+ * nombre (`Compagnie.effectif`), sous la règle optionnelle `cout-de-la-guerre`. ADE II 27 l.41-42
  */
 import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -31,13 +31,13 @@ import { constater } from './viesDesChefs';
 import { designeLeLieu } from './worldMap';
 import { t } from '../i18n';
 
-/** La règle de la solde, enjeu de son Test et source de ses lignes. ADE II 08 l.55-56 */
+/** La règle de la solde, enjeu de son Test et source de ses lignes. ADE II 27 l.41-42 */
 export const REGLE_DE_LA_SOLDE = { kind: 'regle', id: 'cout-de-la-guerre' } as const satisfies EffectSource;
-/** Les jours impayés au bout desquels la troupe part. ADE II 08 l.56 */
+/** Les jours impayés au bout desquels la troupe part. ADE II 27 l.42 */
 const JOURS_SANS_SOLDE = 2;
 
 /** Ce que coûtent par jour les hommes en nombre de la compagnie `c` : la somme de leurs Statuts, celui de la carrière de leur profil
- *  (`creatures.carriere`). PUR. ADE II 08 l.56 */
+ *  (`creatures.carriere`). PUR. ADE II 27 l.42 */
 export function soldeDuJour(c: Pick<Compagnie, 'effectif'>, cat: Catalogue): Money {
   return fromBrass(troupesDe(c.effectif).reduce((somme, { id, nombre }) => {
     const carriere = entreeDe('creatures', id, cat)?.carriere;
@@ -46,7 +46,7 @@ export function soldeDuJour(c: Pick<Compagnie, 'effectif'>, cat: Catalogue): Mon
   }, 0));
 }
 
-/** Une semaine des épées de la compagnie `id` : la solde qu'elle verse à ses hommes en nombre, entière ou à demi, et les gages de chaque membre debout. PUR. ADE II 08 l.55-56 ; LDB 75 l.5 */
+/** Une semaine des épées de la compagnie `id` : la solde qu'elle verse à ses hommes en nombre, entière ou à demi, et les gages de chaque membre debout. PUR. ADE II 27 l.41-42 ; LDB 75 l.5 */
 export function semaineDesEpees(s: EtatDesCompagnies & CatalogueDeLaPartie, id: IdDeCompagnie): Money {
   const c = compagnieParId(s, id);
   const cat = s.catalogue;
@@ -55,13 +55,13 @@ export function semaineDesEpees(s: EtatDesCompagnies & CatalogueDeLaPartie, id: 
 }
 
 /** Ce que coûtent `jours` jours de la compagnie `c` à qui la paie : la solde de ses hommes en nombre, entière ou à demi ; d'une compagnie franche, ses épées
- *  (`semaineDesEpees`), membres compris. PUR. ADE II 08 l.55-56 ; AA 04 l.57 */
+ *  (`semaineDesEpees`), membres compris. PUR. ADE II 27 l.41-42 ; AA 21 l.5 */
 const duPour = (s: EtatDesCompagnies & CatalogueDeLaPartie, c: Compagnie, jours: number): Money => fromBrass(Math.ceil(c.franche
   ? (toBrass(semaineDesEpees(s, c.id)) * jours) / joursParSemaine(s.catalogue)
   : (toBrass(soldeDuJour(c, s.catalogue)) * jours) / (c.solde?.demie ? 2 : 1)));
 
 /** Ce que la solde des compagnies `ids` ajoute aux Tests de Puissance de leur camp : la pire ligne de celles de leurs hommes en
- *  nombre, demi-solde, ou impayés que leur commandant retient ; vide sinon. PUR. ADE II 08 l.56 */
+ *  nombre, demi-solde, ou impayés que leur commandant retient ; vide sinon. PUR. ADE II 27 l.42 */
 export function lignesDeLaSolde(s: Pick<Jeu, 'compagnies'> & Partial<CatalogueDeLaPartie>, ids: readonly IdDeCompagnie[]): ModLine[] {
   const cat = catalogueDu(s);
   if (!regle('cout-de-la-guerre', cat)) return [];
@@ -108,7 +108,7 @@ function laisserPartirLaTroupe(get: Get, set: Set, id: IdDeCompagnie): void {
 /** La solde des jours franchis depuis la minute `debut`, à la clôture d'un tour, sous la règle `cout-de-la-guerre` : chaque compagnie hors
  *  d'une garde, et de la faction des déserteurs, qui vit de ce qu'elle prend (`ReglageDuTour.deserteurs`), paie ses hommes en nombre, entiers ou à demi ; une compagnie de l'IA dont la faction compte des hommes à un lieu (`compteLesSiens`)
  *  est payée par lui, valeur maison ; une compagnie franche sous contrat l'est par qui l'emploie, sans cette règle aussi, une faction s'acquittant toujours. Impayés deux jours, ils partent, sauf si le meilleur commandant debout de qui les paie réussit le Test qui les retient
- *  autant de jours que son DR (`retenirLaTroupe`), posé en une séquence. ADE II 08 l.55-56 */
+ *  autant de jours que son DR (`retenirLaTroupe`), posé en une séquence. ADE II 27 l.41-42 */
 export function solderLesTroupes(get: Get, set: Set, debut: number): void {
   const cat = catalogueDu(get());
   const jour = dayIndex(get().gameTime);
@@ -148,7 +148,7 @@ export function solderLesTroupes(get: Get, set: Set, debut: number): void {
 }
 
 /** L'issue du Test `step` qui retient une troupe impayée : réussi, elle tient encore autant de jours que son DR ; raté, elle part
- *  (`laisserPartirLaTroupe`). ADE II 08 l.56 */
+ *  (`laisserPartirLaTroupe`). ADE II 27 l.42 */
 export function retenirLaTroupe(get: Get, set: Set, step: CascadeStep): void {
   const s = get();
   const [id] = garanti(step.meta?.compagnies, step.id, 'compagnie impayée');

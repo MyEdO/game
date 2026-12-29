@@ -24,15 +24,15 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * Le Critique ne dépend pas de la perte de Blessures : LDB 13 l.183, LDB 13 l.161 (dépassement) ; AA 07 l.25, MDG 13 l.654,
- * MDG 12 l.234, AA 10 l.114. Un aiguillage par type de cible (Structure, coque, personnage), comme
+ * Le Critique ne dépend pas de la perte de Blessures : LDB 13 l.183, LDB 13 l.161 (dépassement) ; AA 45 l.5, MDG 70 l.5,
+ * MDG 56 l.39, AA 77 l.22. Un aiguillage par type de cible (Structure, coque, personnage), comme
  * `applyCriticalToTarget`.
  */
 
 const SANS_PA: ArmourPoints = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 };
 const chars = (end: number) => ({ 'capacite-de-combat': 30, 'capacite-de-tir': 40, force: 30, endurance: end, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 });
 
-// ── Coque : la bordée (MDG 14 l.128) ─────────────────────────────────────────────────────────────
+// ── Coque : la bordée (MDG 73 l.73) ─────────────────────────────────────────────────────────────
 const gunnerPJ = (): Combatant => combattantDeTest({ id: 'gunner', label: 'Artilleur', kind: 'heros', characteristics: chars(30), wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], fortune: 2, resilience: 1,
   skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 30 }], talents: [], weapons: [],
   armour: { ...SANS_PA }, movement: 4, pos: { x: 5, y: 5 } });
@@ -57,13 +57,13 @@ function bordeeSur(cible: Combatant, graine: number) {
 
 describe('Critique d’une coque, à 0 Blessure comme blindée', () => {
 
-  it('RICOCHE : double réussi sur une coque BE 20, 0 Blessure → le Critique de navire est subi (MDG 13 l.654)', () => {
+  it('RICOCHE : double réussi sur une coque BE 20, 0 Blessure → le Critique de navire est subi (MDG 70 l.5)', () => {
     const { apres } = bordeeSur(coque(200), 7);
     expect(apres.wounds.current).toBe(90);
     expect(apres.criticalWounds).toBe(1);
   });
 
-  it('coque blindée : le Blindage n’est jamais sacrifié et le Critique est subi, sur chaque graine (MDG 12 l.234)', () => {
+  it('coque blindée : le Blindage n’est jamais sacrifié et le Critique est subi, sur chaque graine (MDG 56 l.39)', () => {
     for (let graine = 1; graine <= 12; graine++) {
       const { apres } = bordeeSur(coque(40, 2), graine);
       expect(apres.armour?.corps, `graine ${graine} : Blindage sacrifié`).toBe(2);
@@ -73,7 +73,7 @@ describe('Critique d’une coque, à 0 Blessure comme blindée', () => {
 });
 
 // ── Personnage et créature ─────────────────────────────────────────────────────────────────────
-/** Arme Inoffensive (LDB 62 l.327) : aucune Blessure minimale, le BE absorbe tout. */
+/** Arme Inoffensive (LDB 62 l.325) : aucune Blessure minimale, le BE absorbe tout. */
 const gourdin: Weapon = { label: 'Gourdin', type: 'melee', damage: { plusBF: false, flat: 0 }, qualities: [{ id: 'inoffensive' }] };
 /** Double réussi, par la couture du jeu (`rederivePassiveAttack` → `applyHit`). */
 const doubleAbsorbe = (attaquant: Combatant, cible: Combatant): AttackResult =>
@@ -129,7 +129,7 @@ describe('Critique d’un personnage ou d’une créature dont le coup est absor
   });
 });
 
-// ── Structure : AA 10 l.114 ────────────────────────────────────────────────────────────────────
+// ── Structure : AA 77 l.22 ────────────────────────────────────────────────────────────────────
 const fleche: Weapon = { label: 'Flèche', type: 'distance', damage: { plusBF: false, flat: 0 }, qualities: [] };
 function mur(structure = 'mur-en-pierre', graine = 1): { S: Combatant; H: Combatant } {
   banc.getState().ensemencerLeTirage(graine);
@@ -145,7 +145,7 @@ function mur(structure = 'mur-en-pierre', graine = 1): { S: Combatant; H: Combat
   return { S: b.combatants.find((c) => c.bodyShape === 'structure')!, H: b.combatants.find((c) => c.kind === 'heros')! };
 }
 
-describe('Critique d’une Structure (AA 10 l.114)', () => {
+describe('Critique d’une Structure (AA 77 l.22)', () => {
 
   it('double sur un Mur en pierre (Impénétrable), 0 Blessure : aucune levée humanoïde, le mur reste intact', () => {
     const { S, H } = mur();

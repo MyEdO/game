@@ -227,7 +227,7 @@ describe('les autres coups et l’opposition d’une bande', () => {
   const ARC = { type: 'distance', uid: 'arc', label: 'Arc', damage: { plusBF: false, flat: 8 }, range: 60, qualities: [], loaded: true } as never;
   /** Le tirage de la victime parmi les engagés : le premier rang. */
   const SEUL_ENGAGE = 0;
-  /** L’archer maudit e1 tire sur h2, que son allié e2 tient au contact : `de` ne manque que par le tir dans la mêlée. LDB 14 l.116 */
+  /** L’archer maudit e1 tire sur h2, que son allié e2 tient au contact : `de` ne manque que par le tir dans la mêlée. LDB 14 l.114 */
   const tirer = (de: number): void => {
     enCombat(2, 2);
     Object.assign(lu('e1'), { pos: { x: 17, y: 10 }, weapons: [ARC], characteristics: { ...lu('e1').characteristics, 'capacite-de-tir': 60 }, skills: [] });

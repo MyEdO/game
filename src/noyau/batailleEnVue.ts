@@ -1,5 +1,5 @@
 /**
- * LA BATAILLE DE MASSE EN VUE (#3328) — ce qu'un hôte montre de la bataille qui tient la main (ADE II 8) : le Round,
+ * LA BATAILLE DE MASSE EN VUE (#3328) — ce qu'un hôte montre de la bataille qui tient la main (ADE II 26-29) : le Round,
  * chaque armée et sa Puissance, la Menace qui pèse sur les Tests, puis chaque Scène de la situation du Round, son effet,
  * sa position quand elle se tient, les PJ libres qui s'y postent, et le verbe qui l'engage, fermé par son verdict
  * (`refusDuChoixNomme`) ; l'aléa du Round, ou les gestes qui le tirent ; le Test spectaculaire, ou entre deux
@@ -74,13 +74,13 @@ export interface BatailleEnVue {
   issue: { gagnant: Equipe | null; texte: string; rounds: string } | null;
 }
 
-/** La position d'une Scène qui se tient : son Point de rupture, ou sa déroute. ADE II 8 l.161 */
+/** La position d'une Scène qui se tient : son Point de rupture, ou sa déroute. ADE II 29 l.52 */
 function positionDe(mb: MassBattleState, id: string, rupture: number): string {
   const etat = mb.sceneState[id];
   return etat?.broken ? t('mbf.positionPerdue') : t('mbf.pointDeRupture', { bp: etat?.breakpoint ?? 0, max: rupture });
 }
 
-/** Les Scènes de la situation du Round, chacune avec ses postes et son engagement. ADE II 8 l.114-118 */
+/** Les Scènes de la situation du Round, chacune avec ses postes et son engagement. ADE II 29 l.5-9 */
 function scenesDuRound(s: Jeu & Partial<CatalogueDeLaPartie>, mb: MassBattleState, cat: Catalogue): SceneEnVue[] {
   const libres = herosLibres(mb, s.party);
   return mb.situation.map((id): SceneEnVue => {
@@ -131,7 +131,7 @@ export function batailleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): BatailleEn
   };
 }
 
-/** L'issue de la bataille terminée : le camp qui l'emporte, ou aucun vainqueur. ADE II 8 l.124 */
+/** L'issue de la bataille terminée : le camp qui l'emporte, ou aucun vainqueur. ADE II 29 l.15 */
 function issueDe(mb: MassBattleState): NonNullable<BatailleEnVue['issue']> {
   const rounds = t('mbf.rounds', { n: mb.round });
   if (mb.outcome === 'allie' || mb.outcome === 'ennemi') return { gagnant: mb.outcome, texte: t('mbf.issue', { armee: mb[mb.outcome].label }), rounds };

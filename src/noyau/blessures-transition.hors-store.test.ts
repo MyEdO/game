@@ -1,6 +1,6 @@
 /**
  * Le propriétaire de l'état hors du web (`proprietaireDuJeu.ts`) applique la transition du jeu après chaque
- * écriture : le maximum des Blessures suit ses porteurs (LDB 05 l.1000, LDB 48 l.23), à chaque chemin de combattant
+ * écriture : le maximum des Blessures suit ses porteurs (LDB 06 l.682, LDB 48 l.23), à chaque chemin de combattant
  * de l'état, et le courant suit le delta (LDB 48 l.27).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';

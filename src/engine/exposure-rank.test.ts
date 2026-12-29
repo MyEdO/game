@@ -8,7 +8,7 @@ import { combattantDeTest } from './combattantDeTest.testkit';
 
 const cat = catalogueDExposition();
 
-/** Rang d'échec d'Exposition déduit des effets déjà posés (#3517). LDB 18 l.330/334. */
+/** Rang d'échec d'Exposition déduit des effets déjà posés (#3517). LDB 18 l.328/332. */
 const dummy = (): Combatant => combattantDeTest({ kind: 'heros' });
 
 describe('exposureFailureRank — rang d’échec lu des effets d’Exposition du héros', () => {

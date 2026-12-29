@@ -5,7 +5,7 @@
 > (l = lignes du fichier `Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md`).
 > Abréviations : [`sources.md`](../sources.md). Index : [`00-index.md`](00-index.md).
 >
-> ⚠️ **Tables de Critiques** (Tête / Bras / Torse / Jambe, `LDB 18 l.56-187`) — déjà transcrites verbatim dans
+> ⚠️ **Tables de Critiques** (Tête / Bras / Torse / Jambe, `LDB 18 l.56-186`) — déjà transcrites verbatim dans
 > **[combat.md § Critiques et Frappe Mortelle](combat.md#critiques-et-frappe-mortelle)** (lignes 542–641).
 > Ce fichier ne les re-transcrit **pas** — renvoi systématique.
 > Les champs **Implémente** référencent le [rapport calculé](../implemente.generated.md) (`npm run raw:implemente`).
@@ -39,7 +39,7 @@
 
 **Exemple.** 10 Dégâts au bras, Bonus d'Endurance 3, 1 Point d'Armure : tu perds 6 Blessures. (LDB 18 l.13)
 
-**Jamais sous 0.** Et perdre des Blessures ne donne aucun malus. (LDB 18 l.19, LDB 18 l.300)
+**Jamais sous 0.** Et perdre des Blessures ne donne aucun malus. (LDB 18 l.19, LDB 18 l.298)
 
 #### Perdre des Blessures › À 0 Blessure
 
@@ -48,7 +48,7 @@
 
 **Un coup de plus qui te blesse** : une Blessure critique. (LDB 18 l.17) <!-- id: zero-coup -->
 
-**Tout coup de plus qui te blesse** : une Blessure critique, avec +10 au lancer par Blessure. (AA 07 l.25, AA 07 l.36) <!-- remplace: zero-coup --> <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+**Tout coup de plus qui te blesse** : une Blessure critique, avec +10 au lancer par Blessure. (AA 45 l.5, AA 45 l.15) <!-- remplace: zero-coup --> <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
 
 ### Preuves
 
@@ -80,15 +80,15 @@ BE et PA réduisent les Dégâts **sauf indication contraire** (certaines règle
 
 - **Un Coup critique** : ton adversaire fait un double réussi, même s'il te reste des Blessures. (LDB 18 l.23)
 - **Un coup qui te ferait passer sous 0 Blessure.** (LDB 18 l.17, LDB 18 l.23) <!-- id: quand-zero -->
-- **Un coup qui te fait tomber à 0 Blessure**, ou qui te blesse alors que tu y es déjà. (AA 07 l.25, AA 07 l.36) <!-- remplace: quand-zero --> <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+- **Un coup qui te fait tomber à 0 Blessure**, ou qui te blesse alors que tu y es déjà. (AA 45 l.5, AA 45 l.15) <!-- remplace: quand-zero --> <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
 
 #### Subir une Blessure critique › Sur quel tableau lancer
 
 - **Coup critique** : 1d100 pour l'endroit, sans inverser le jet d'attaque, puis 1d100 sur le tableau de cet endroit. (LDB 18 l.53)
 - **Sous 0 Blessure** : 1d100 sur le tableau de l'endroit touché. Si tu as moins de Blessures en trop que ton Bonus d'Endurance, −20 au lancer, au minimum 01. (LDB 18 l.17) <!-- id: overflow -->
-- **À 0 Blessure** : 1d100 sur le tableau de l'endroit touché, +10 par Blessure en trop. (AA 07 l.36) <!-- remplace: overflow --> <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+- **À 0 Blessure** : 1d100 sur le tableau de l'endroit touché, +10 par Blessure en trop. (AA 45 l.15) <!-- remplace: overflow --> <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
 
-**Un coup** n'inflige qu'une seule Blessure critique. (AA 07 l.42) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+**Un coup** n'inflige qu'une seule Blessure critique. (AA 45 l.21) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
 
 #### Subir une Blessure critique › Ce que tu subis
 
@@ -97,7 +97,7 @@ BE et PA réduisent les Dégâts **sauf indication contraire** (certaines règle
 
 **Inconscient** : tu le restes jusqu'à la fin de la rencontre ou jusqu'à des soins médicaux, sauf si le tableau dit autre chose. (LDB 18 l.53)
 
-**Un résultat sans nombre de Blessures** est une Blessure triviale : elle ne compte pas parmi celles qui te font mourir. (AA 07 l.79) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+**Un résultat sans nombre de Blessures** est une Blessure triviale : elle ne compte pas parmi celles qui te font mourir. (AA 46 l.13) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
 
 ### Preuves
 
@@ -130,9 +130,9 @@ Exemple : BE 4, 2 PB restants, 8 Dégâts → dépassement 6 ≥ BE → **pas** 
 
 **Dis-le avant de lancer** : tu ignores les Coups critiques que tu obtiens. (LDB 18 l.30) <!-- id: retenir -->
 
-**Dis-le avant de lancer** : tu n'infliges une Blessure critique que si ta cible tombe à 0. (AA 07 l.59) <!-- remplace: retenir --> <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+**Dis-le avant de lancer** : tu n'infliges une Blessure critique que si ta cible tombe à 0. (AA 45 l.37) <!-- remplace: retenir --> <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
 
-**Impossible** avec un projectile, un sort ou une arme qui met En Flammes. Ton arme perd Empaleuse, Percutante, Perforante et Taille. (AA 07 l.61) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+**Impossible** avec un projectile, un sort ou une arme qui met En Flammes. Ton arme perd Empaleuse, Percutante, Perforante et Taille. (AA 45 l.39) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
 
 ### Preuves
 
@@ -176,7 +176,7 @@ Table : table/aaCriticalsJambe <!-- 4e --> <!-- remplace: critiques-jambe --> <!
 
 ### Preuves
 
-> ⚠️ **Les quatre tableaux de Critiques (Tête / Bras / Torse / Jambe, `LDB 18 l.56-187`) sont transcrits verbatim dans [combat.md § Critiques et Frappe Mortelle](combat.md#critiques-et-frappe-mortelle) (lignes 542–641). Ne pas re-transcrire ici.**
+> ⚠️ **Les quatre tableaux de Critiques (Tête / Bras / Torse / Jambe, `LDB 18 l.56-186`) sont transcrits verbatim dans [combat.md § Critiques et Frappe Mortelle](combat.md#critiques-et-frappe-mortelle) (lignes 542–641). Ne pas re-transcrire ici.**
 
 **Procédure de tirage** (`LDB 18 l.53-55`) :
 
@@ -207,8 +207,8 @@ Résultat **00** dans l'un des quatre tableaux = **mort instantanée** (Décapit
 - **Inconscient, à 0 Blessure, avec plus de Blessures critiques que ton Bonus d'Endurance** : tu meurs à la fin du Round, sauf si on guérit l'une d'elles d'ici là. (LDB 18 l.34)
 - **Un résultat « Mort »** sur un tableau des Blessures critiques. (LDB 18 l.38)
 - **Inconscient, avec un ennemi armé Engagé contre toi** : il peut te tuer s'il le veut. (LDB 18 l.36) <!-- id: achever -->
-- **Inconscient, face à un ennemi armé** : il peut te tuer s'il y dépense une Action. (AA 07 l.75) <!-- remplace: achever --> <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
-- **Une Blessure triviale** ne compte pas dans ce total. (AA 07 l.79) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+- **Inconscient, face à un ennemi armé** : il peut te tuer s'il y dépense une Action. (AA 46 l.9) <!-- remplace: achever --> <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+- **Une Blessure triviale** ne compte pas dans ce total. (AA 46 l.13) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
 
 **Pour y échapper** : un Point de Destin, s'il t'en reste. (LDB 18 l.40)
 
@@ -240,9 +240,9 @@ Résultat **00** dans l'un des quatre tableaux = **mort instantanée** (Décapit
 
 **Une cible qui subit plus de Dégâts qu'il ne lui reste de Blessures** meurt, ou tombe Inconsciente, au choix. (LDB 18 l.46) <!-- id: subite -->
 
-**Pour les adversaires sans importance** : brigands, petits cultistes. Jamais pour les Personnages ni pour les PNJ au Talent *Chanceux*. (AA 07 l.65, AA 07 l.67) <!-- remplace: subite-qui --> <!-- 4e -->
+**Pour les adversaires sans importance** : brigands, petits cultistes. Jamais pour les Personnages ni pour les PNJ au Talent *Chanceux*. (AA 45 l.43, AA 45 l.45) <!-- remplace: subite-qui --> <!-- 4e -->
 
-**Une cible qui tombe à 0 Blessure** est morte ou Inconsciente, au choix du MJ. (AA 07 l.65) <!-- remplace: subite --> <!-- 4e -->
+**Une cible qui tombe à 0 Blessure** est morte ou Inconsciente, au choix du MJ. (AA 45 l.43) <!-- remplace: subite --> <!-- 4e -->
 
 ### Preuves
 
@@ -271,21 +271,21 @@ Jeu sans MJ (règle 7) : un héros qui combat dans le camp adverse reste un PJ a
 | Test de Résistance à la fin | Accessible (+20) | Intermédiaire (+0) |
 | Raté, pour toujours | −5 | −10 |
 
-(LDB 18 l.198, LDB 18 l.202, LDB 18 l.208, LDB 18 l.212)
+(LDB 18 l.196, LDB 18 l.200, LDB 18 l.206, LDB 18 l.210)
 
-**Tant que l'os n'est pas guéri** : (LDB 18 l.200, LDB 18 l.210)
+**Tant que l'os n'est pas guéri** : (LDB 18 l.198, LDB 18 l.208)
 
-- **Bras ou jambe** : le membre ne sert plus. Compte-le comme perdu. (LDB 18 l.200)
-- **Tête** : −30 aux Tests de Langue, et tu ne prends que du liquide. (LDB 18 l.200)
-- **Corps** : −30 de Force et d'Agilité, Mouvement divisé par deux. (LDB 18 l.200)
+- **Bras ou jambe** : le membre ne sert plus. Compte-le comme perdu. (LDB 18 l.198)
+- **Tête** : −30 aux Tests de Langue, et tu ne prends que du liquide. (LDB 18 l.198)
+- **Corps** : −30 de Force et d'Agilité, Mouvement divisé par deux. (LDB 18 l.198)
 
-**Le malus pour toujours** touche les Tests d'Agilité, ou les Tests de Langue si c'est la tête. (LDB 18 l.202)
+**Le malus pour toujours** touche les Tests d'Agilité, ou les Tests de Langue si c'est la tête. (LDB 18 l.200)
 
-**Pour éviter le Test de Résistance** : un Test de Guérison de la même Difficulté, réussi dans la semaine, et un bandage gardé tout du long. S'il se défait, un second Test de Guérison dans les 24 heures. (LDB 18 l.204, LDB 18 l.212)
+**Pour éviter le Test de Résistance** : un Test de Guérison de la même Difficulté, réussi dans la semaine, et un bandage gardé tout du long. S'il se défait, un second Test de Guérison dans les 24 heures. (LDB 18 l.202, LDB 18 l.210)
 
 ### Preuves
 
-Source : `LDB 18 l.193-213`.
+Source : `LDB 18 l.191-211`.
 
 Un traumatisme **Fracture** est soit **Mineure** soit **Majeure**. La Localisation touchée est **inutilisable** tant que l'os n'est pas guéri. Les effets selon la localisation sont communs aux deux variantes :
 
@@ -295,7 +295,7 @@ Un traumatisme **Fracture** est soit **Mineure** soit **Majeure**. La Localisati
 | **Tête** | Régime liquide obligatoire, −30 aux Tests de Langue |
 | **Torse** | −30 en Force et en Agilité ; Mouvement ÷ 2 |
 
-### Fracture (Mineure) — `LDB 18 l.197-204`
+### Fracture (Mineure) — `LDB 18 l.195-202`
 
 L'os est fracturé mais aligné ; peut guérir sans intervention chirurgicale.
 
@@ -304,20 +304,20 @@ L'os est fracturé mais aligné ; peut guérir sans intervention chirurgicale.
 - À la fin : Test de **Résistance Accessible (+20)**. Succès → guérison complète. Échec → pénalité **permanente −5** aux Tests liés (Agilité pour Bras/Jambe/Torse ; Tests de Langue pour Tête).
 - Avec un **Test de Guérison Accessible (+20) réussi dans la semaine** suivant la fracture : pas de Test de Résistance requis (zone bandée et immobile pendant toute la guérison). Si le bandage est défait : second Test de Guérison dans les 24 h pour éviter le Test de Résistance final.
 
-### Fracture (Majeure) — `LDB 18 l.207-213`
+### Fracture (Majeure) — `LDB 18 l.205-211`
 
-L'os est salement fracturé ou a éclaté : « Il est fort peu probable qu'il se soigne correctement sans intervention médicale » (`LDB 18 l.208`).
+L'os est salement fracturé ou a éclaté : « Il est fort peu probable qu'il se soigne correctement sans intervention médicale » (`LDB 18 l.206`).
 
 **Guérison** :
 - Durée : **40 + 1d10 jours** (10 jours supplémentaires).
 - Tous les Tests de guérison passent en **Intermédiaire (+0)** (au lieu de Accessible +20).
 - Pénalité permanente en cas d'échec : **−10** (au lieu de −5).
 
-**Sources RAW** : `LDB 18 l.197-204` (Mineure) ; `LDB 18 l.207-213` (Majeure).
+**Sources RAW** : `LDB 18 l.195-202` (Mineure) ; `LDB 18 l.205-211` (Majeure).
 
 **Voir aussi** : [Amputation — Membre amputé](#9-amputation--choc-traitement-et-séquelles-permanentes) ; [Guérison des Blessures Critiques](#11-guérison-des-blessures-critiques--aide-médicale-et-chirurgie).
 
-**Implémente :** [État calculé](../implemente.generated.md#4etraumatismefracture-majeure-ldb-18-l-207-213)
+**Implémente :** [État calculé](../implemente.generated.md#4etraumatismefracture-majeure-ldb-18-l-205-211)
 
 ---
 
@@ -334,13 +334,13 @@ L'os est salement fracturé ou a éclaté : « Il est fort peu probable qu'il se
 | Guérison | 30 jours moins ton Bonus d'Endurance | autant, puis −10 encore pendant la même durée |
 | Test de Guérison réussi | 1 jour de moins, et 1 de plus par DR, une seule fois | ne raccourcit rien |
 
-(LDB 18 l.220, LDB 18 l.222, LDB 18 l.229, LDB 18 l.231)
+(LDB 18 l.218, LDB 18 l.220, LDB 18 l.227, LDB 18 l.229)
 
 ### Preuves
 
-Source : `LDB 18 l.215-231`.
+Source : `LDB 18 l.213-229`.
 
-### Déchirure musculaire (Mineure) — `LDB 18 l.219-222`
+### Déchirure musculaire (Mineure) — `LDB 18 l.217-220`
 
 Un muscle est déchiré : **−10 à tous les Tests** concernant la Localisation touchée. Si **Jambe** : Mouvement ÷ 2.
 
@@ -348,7 +348,7 @@ Un muscle est déchiré : **−10 à tous les Tests** concernant la Localisation
 - Durée : **30 − BE jours**.
 - Un Test de **Guérison réussi** réduit cette durée d'1 jour (+ 1 par DR supplémentaire). Cet avantage ne peut être obtenu **qu'une seule fois**.
 
-### Déchirure musculaire (Majeure) — `LDB 18 l.226-231`
+### Déchirure musculaire (Majeure) — `LDB 18 l.224-229`
 
 Pénalité portée à **−20** (même localisation/Mouvement que Mineure).
 
@@ -358,11 +358,11 @@ Pénalité portée à **−20** (même localisation/Mouvement que Mineure).
 
 La Compétence Guérison ne raccourcit pas la Majeure (elle informe seulement que le membre est inutilisable jusqu'à guérison complète).
 
-**Sources RAW** : `LDB 18 l.219-222` (Mineure) ; `LDB 18 l.226-231` (Majeure).
+**Sources RAW** : `LDB 18 l.217-220` (Mineure) ; `LDB 18 l.224-229` (Majeure).
 
 **Voir aussi** : [Guérison des Blessures Critiques](#11-guérison-des-blessures-critiques--aide-médicale-et-chirurgie).
 
-**Implémente :** [État calculé](../implemente.generated.md#4etraumatismedechirure-musculaire-majeure-ldb-18-l-226-231)
+**Implémente :** [État calculé](../implemente.generated.md#4etraumatismedechirure-musculaire-majeure-ldb-18-l-224-229)
 
 ---
 
@@ -372,9 +372,9 @@ La Compétence Guérison ne raccourcit pas la Majeure (elle informe seulement qu
 
 #### Perdre un membre › Sur le coup
 
-1. **Test de Résistance**, de la Difficulté écrite après « Amputation ». Raté, tu tombes À Terre. (LDB 18 l.237)
-2. **Raté à −2 DR ou pire** : 1 État Sonné aussi. **À −4 DR ou pire** : tu es Inconscient. (LDB 18 l.237)
-3. **Il faut un chirurgien.** Avant lui, cette Blessure critique ne guérit pas. (LDB 18 l.239, LDB 18 l.318)
+1. **Test de Résistance**, de la Difficulté écrite après « Amputation ». Raté, tu tombes À Terre. (LDB 18 l.235)
+2. **Raté à −2 DR ou pire** : 1 État Sonné aussi. **À −4 DR ou pire** : tu es Inconscient. (LDB 18 l.235)
+3. **Il faut un chirurgien.** Avant lui, cette Blessure critique ne guérit pas. (LDB 18 l.237, LDB 18 l.316)
 
 #### Perdre un membre › Ce que tu perds
 
@@ -395,13 +395,13 @@ La Compétence Guérison ne raccourcit pas la Majeure (elle informe seulement qu
 | Langue | Tu rates tout Test de Langue parlée. |
 | Dents | −1 de Sociabilité par paire. Passé la moitié (16 humain, 18 elfe, 20 nain ou halfling), tes repas durent deux fois plus longtemps. |
 
-(LDB 18 l.243-285)
+(LDB 18 l.241-283)
 
 ### Preuves
 
-Source : `LDB 18 l.233-285`.
+Source : `LDB 18 l.231-283`.
 
-### Mécanique de choc (`LDB 18 l.237-239`)
+### Mécanique de choc (`LDB 18 l.235-237`)
 
 Quand un résultat de Critique indique **Amputation (Difficulté)**, Test de **Résistance** à la difficulté indiquée :
 
@@ -412,13 +412,13 @@ Quand un résultat de Critique indique **Amputation (Difficulté)**, Test de **R
 | Échec (−2 DR ou pire) | État *À Terre* + État *Sonné* |
 | Échec (−4 DR ou pire) | État *À Terre* + *Sonné* + *Inconscient* |
 
-> « À chaque fois que vous subissez une Blessure critique où il est indiqué *Amputation (Difficulté)*, vous devez réussir un Test de **Résistance** (la difficulté est indiquée entre parenthèses) ou gagner 1 État *À Terre*. Sur un échec (−2 DR) ou pire, vous recevez également un État *Sonné*. Si vous échouez avec au moins −4 DR, gagnez un État *Inconscient*. » — `LDB 18 l.237`
+> « À chaque fois que vous subissez une Blessure critique où il est indiqué *Amputation (Difficulté)*, vous devez réussir un Test de **Résistance** (la difficulté est indiquée entre parenthèses) ou gagner 1 État *À Terre*. Sur un échec (−2 DR) ou pire, vous recevez également un État *Sonné*. Si vous échouez avec au moins −4 DR, gagnez un État *Inconscient*. » — `LDB 18 l.235`
 
-### Traitement (`LDB 18 l.239`)
+### Traitement (`LDB 18 l.237`)
 
 Toute amputation nécessite une **Chirurgie** pour être traitée. La blessure ne peut pas guérir sans intervention d'un chirurgien (voir [§ 11](#11-guérison-des-blessures-critiques--aide-médicale-et-chirurgie)).
 
-### Séquelles permanentes par partie amputée (`LDB 18 l.242-285`)
+### Séquelles permanentes par partie amputée (`LDB 18 l.240-283`)
 
 | Partie | Effets permanents |
 |---|---|
@@ -434,11 +434,11 @@ Toute amputation nécessite une **Chirurgie** pour être traitée. La blessure n
 | **Orteils** | −1 permanent Agilité + −1 permanent Capacité de Combat par orteil perdu. |
 | **Pied** | Mouvement ÷ 2 permanent + −20 aux Tests de mobilité (Esquive inclus). Deux pieds : marche quasi impossible. |
 
-**Sources RAW** : `LDB 18 l.237-285`.
+**Sources RAW** : `LDB 18 l.235-283`.
 
 **Voir aussi** : [Chirurgie](#11-guérison-des-blessures-critiques--aide-médicale-et-chirurgie) ; États → [etats.md](etats.md).
 
-**Implémente :** [État calculé](../implemente.generated.md#4etraumatismesequelles-permanentes-par-partie-amputee-ldb-18-l-242-285)
+**Implémente :** [État calculé](../implemente.generated.md#4etraumatismesequelles-permanentes-par-partie-amputee-ldb-18-l-240-283)
 
 ---
 
@@ -448,10 +448,10 @@ Toute amputation nécessite une **Chirurgie** pour être traitée. La blessure n
 
 #### Retrouver des Blessures › Par le repos
 
-- **Une fois par jour, après une bonne nuit** : Test de Résistance Accessible (+20). Tu retrouves ton DR + ton Bonus d'Endurance en Blessures. (LDB 18 l.296)
-- **Une journée entière de repos** : ton Bonus d'Endurance en plus. (LDB 18 l.296)
-- **Sans boire ni manger** : rien. (LDB 18 l.338)
-- **Une flèche, un carreau ou une balle encore dans le corps** : 1 Blessure de chacun ne guérit pas. L'ôter demande un Test de Guérison Intermédiaire (+0), et un chirurgien pour une balle. (LDB 62 l.250)
+- **Une fois par jour, après une bonne nuit** : Test de Résistance Accessible (+20). Tu retrouves ton DR + ton Bonus d'Endurance en Blessures. (LDB 18 l.294)
+- **Une journée entière de repos** : ton Bonus d'Endurance en plus. (LDB 18 l.294)
+- **Sans boire ni manger** : rien. (LDB 18 l.336)
+- **Une flèche, un carreau ou une balle encore dans le corps** : 1 Blessure de chacun ne guérit pas. L'ôter demande un Test de Guérison Intermédiaire (+0), et un chirurgien pour une balle. (LDB 62 l.248)
 
 #### Retrouver des Blessures › Par la Compétence Guérison
 
@@ -462,7 +462,7 @@ Toute amputation nécessite une **Chirurgie** pour être traitée. La blessure n
 
 ### Preuves
 
-Source : `LDB 18 l.289-300`.
+Source : `LDB 18 l.287-298`.
 
 Un personnage est **blessé** s'il a perdu au moins 1 PB. Il n'y a **aucune pénalité** à être blessé (les PB perdus représentent petites coupures et bleus).
 
@@ -472,11 +472,11 @@ Un personnage est **blessé** s'il a perdu au moins 1 PB. Il n'y a **aucune pén
 
 **Guérison par repos** : pour chaque **journée de repos complet**, récupère également **BE** PB (sans Test).
 
-**Guérison assistée** (`LDB 18 l.298`) : via Compétence Guérison ou matériel (bandages, cataplasmes). Avec matériel stérile → pas d'Infection suite à la blessure. Voir Compétence Guérison (LDB 09).
+**Guérison assistée** (`LDB 18 l.296`) : via Compétence Guérison ou matériel (bandages, cataplasmes). Avec matériel stérile → pas d'Infection suite à la blessure. Voir Compétence Guérison (LDB 09).
 
-> « Une fois par jour, vous pouvez tenter, sans aide médicale, un Test de **Résistance Accessible (+20)**, après avoir passé une bonne nuit de sommeil. Vous guérissez un nombre de Points de Blessure équivalent à votre DR + Bonus d'Endurance. » — `LDB 18 l.296`
+> « Une fois par jour, vous pouvez tenter, sans aide médicale, un Test de **Résistance Accessible (+20)**, après avoir passé une bonne nuit de sommeil. Vous guérissez un nombre de Points de Blessure équivalent à votre DR + Bonus d'Endurance. » — `LDB 18 l.294`
 
-**Sources RAW** : `LDB 18 l.289-300`.
+**Sources RAW** : `LDB 18 l.287-298`.
 
 **Voir aussi** : Compétence Guérison → [competences.md](competences.md) (LDB 09 l.255-269) ; [Guérison des Blessures Critiques](#11-guérison-des-blessures-critiques--aide-médicale-et-chirurgie) ; Faim/Soif → [§ 13](#13-faim-et-soif) (sans provisions : pas de récupération naturelle).
 
@@ -490,17 +490,17 @@ Un personnage est **blessé** s'il a perdu au moins 1 PB. Il n'y a **aucune pén
 
 #### Guérir une Blessure critique › Quand elle est guérie
 
-Quand tous ses États sont retirés et tous ses malus passagers terminés. (LDB 18 l.304)
+Quand tous ses États sont retirés et tous ses malus passagers terminés. (LDB 18 l.302)
 
 #### Guérir une Blessure critique › « Aide médicale »
 
-- **La Compétence Guérison.** (LDB 18 l.310)
-- **Un bandage, un cataplasme de guérison**, ou l'équivalent. Traitée au cataplasme, elle ne donne pas d'Infection mineure. (LDB 18 l.311, LDB 72 l.20)
-- **Un sort ou une prière** qui guérit des Blessures. (LDB 18 l.312)
+- **La Compétence Guérison.** (LDB 18 l.308)
+- **Un bandage, un cataplasme de guérison**, ou l'équivalent. Traitée au cataplasme, elle ne donne pas d'Infection mineure. (LDB 18 l.309, LDB 72 l.20)
+- **Un sort ou une prière** qui guérit des Blessures. (LDB 18 l.310)
 
 #### Guérir une Blessure critique › « Chirurgie »
 
-**Les malus écrits restent** jusqu'à ce que tu voies un chirurgien, ou que la magie ou un dieu en fasse l'office. (LDB 18 l.316)
+**Les malus écrits restent** jusqu'à ce que tu voies un chirurgien, ou que la magie ou un dieu en fasse l'office. (LDB 18 l.314)
 
 **Le Talent *Chirurgie*** permet de traiter ces Blessures critiques, hors combat. (LDB 10 l.182, LDB 10 l.184)
 
@@ -511,28 +511,28 @@ Quand tous ses États sont retirés et tous ses malus passagers terminés. (LDB 
 
 ### Preuves
 
-Source : `LDB 18 l.303-320`.
+Source : `LDB 18 l.301-318`.
 
-**Gravement Blessé** (`LDB 18 l.304`) : au moins une Blessure critique présente. Les Blessures critiques ne sont pas guéries tant que tous les États associés n'ont pas été retirés ET que les modificateurs non permanents n'ont pas été supprimés.
+**Gravement Blessé** (`LDB 18 l.302`) : au moins une Blessure critique présente. Les Blessures critiques ne sont pas guéries tant que tous les États associés n'ont pas été retirés ET que les modificateurs non permanents n'ont pas été supprimés.
 
-### Aide Médicale (`LDB 18 l.307-312`)
+### Aide Médicale (`LDB 18 l.305-310`)
 
 Certaines entrées des Tableaux de Critiques exigent une **Aide Médicale** pour retirer un État ou lever une restriction. Formes acceptées :
 - Compétence Guérison (Test réussi).
 - Bandage, cataplasme ou équivalent.
 - Sort ou Prière de soin.
 
-### Chirurgie (`LDB 18 l.314-320`)
+### Chirurgie (`LDB 18 l.312-318`)
 
 Certaines entrées exigent une **Chirurgie** (indiquée dans le résultat). Les pénalités persistent jusqu'à intervention d'un chirurgien compétent (barbier-chirurgien, magie, prière). Une amputation ne peut pas guérir sans chirurgie.
 
-> « Certaines blessures requièrent bien plus que l'application de cataplasmes à l'odeur nauséabonde et quelques points de suture. » — `LDB 18 l.316`
+> « Certaines blessures requièrent bien plus que l'application de cataplasmes à l'odeur nauséabonde et quelques points de suture. » — `LDB 18 l.314`
 
-**Sources RAW** : `LDB 18 l.304-305` (Gravement Blessé) ; `LDB 18 l.307-312` (Aide Médicale) ; `LDB 18 l.314-320` (Chirurgie).
+**Sources RAW** : `LDB 18 l.302-303` (Gravement Blessé) ; `LDB 18 l.305-310` (Aide Médicale) ; `LDB 18 l.312-318` (Chirurgie).
 
 **Voir aussi** : Compétence Guérison → [competences.md](competences.md) ; [Fractures](#7-fractures-mineure--majeure) ; [Déchirures](#8-déchirures-musculaires-mineure--majeure) ; [Amputation](#9-amputation--choc-traitement-et-séquelles-permanentes).
 
-**Implémente :** [État calculé](../implemente.generated.md#4etraumatismechirurgie-ldb-18-l-314-320)
+**Implémente :** [État calculé](../implemente.generated.md#4etraumatismechirurgie-ldb-18-l-312-318)
 
 ---
 
@@ -542,7 +542,7 @@ Certaines entrées exigent une **Chirurgie** (indiquée dans le résultat). Les 
 
 #### Dormir dehors › Froid et chaleur
 
-**Test de Résistance toutes les 4 heures** dans le gel, un désert brûlant ou une tempête. Toutes les 2 heures si les conditions sont extrêmes. (LDB 18 l.328)
+**Test de Résistance toutes les 4 heures** dans le gel, un désert brûlant ou une tempête. Toutes les 2 heures si les conditions sont extrêmes. (LDB 18 l.326)
 
 | Échec | Froid | Chaleur |
 |---|---|---|
@@ -550,19 +550,19 @@ Certaines entrées exigent une **Chirurgie** (indiquée dans le résultat). Les 
 | Deuxième | −10 dans toutes les autres Caractéristiques | −10 dans toutes les autres Caractéristiques, 1 État Exténué |
 | Les suivants | 1d10 Dégâts sans compter l'armure, au moins 1 Blessure. À 0 Blessure, tu es Inconscient | 1d10 Dégâts sans compter l'armure, au moins 1 Blessure |
 
-(LDB 18 l.330, LDB 18 l.334)
+(LDB 18 l.328, LDB 18 l.332)
 
 - **+20 contre le froid** : tu te reposes dans un sac de couchage. (LDB 74 l.60)
 - **Une pénalité contre le froid** : tu n'as pas de bon manteau. Le livre ne la chiffre pas. (LDB 65 l.44)
-- **Contre la chaleur** : te débarrasser d'un objet lourd annule un échec. (LDB 18 l.332)
+- **Contre la chaleur** : te débarrasser d'un objet lourd annule un échec. (LDB 18 l.330)
 
 ### Preuves
 
-Source : `LDB 18 l.327-334`.
+Source : `LDB 18 l.325-332`.
 
 Après **4 heures** dans un environnement difficile (températures négatives, désert brûlant, tempête), un Test de **Résistance** est requis. En conditions **extrêmes** : toutes les **2 heures**.
 
-### Chaleur (`LDB 18 l.330-332`)
+### Chaleur (`LDB 18 l.328-330`)
 
 | Échec n° | Effet |
 |---|---|
@@ -572,7 +572,7 @@ Après **4 heures** dans un environnement difficile (températures négatives, d
 
 Se débarrasser d'une Possession lourde annule 1 Test échoué.
 
-### Froid (`LDB 18 l.334`)
+### Froid (`LDB 18 l.332`)
 
 | Échec n° | Effet |
 |---|---|
@@ -580,11 +580,11 @@ Se débarrasser d'une Possession lourde annule 1 Test échoué.
 | 2e | Toutes les autres Caractéristiques −10 |
 | 3e+ | 1d10 Dégâts (ignorent PA ; minimum 1 PB). À 0 PB : *Inconscient* immédiat |
 
-**Sources RAW** : `LDB 18 l.327-334`.
+**Sources RAW** : `LDB 18 l.325-332`.
 
 **Voir aussi** : Possessions accordant bonus/malus aux Tests d'Exposition (LDB 65 l.44 / LDB 74 l.60).
 
-**Implémente :** [État calculé](../implemente.generated.md#4etraumatismefroid-ldb-18-l-334)
+**Implémente :** [État calculé](../implemente.generated.md#4etraumatismefroid-ldb-18-l-332)
 
 ---
 
@@ -600,19 +600,19 @@ Se débarrasser d'une Possession lourde annule 1 Test échoué.
 | Premier échec | −10 en Intelligence, Force Mentale et Sociabilité | −10 en Force et Endurance |
 | Les suivants | −10 dans toutes les autres Caractéristiques, et 1d10 Dégâts sans compter l'armure, au moins 1 Blessure | −10 dans toutes les autres Caractéristiques, et 1d10 Dégâts sans compter l'armure, au moins 1 Blessure |
 
-(LDB 18 l.340, LDB 18 l.342)
+(LDB 18 l.338, LDB 18 l.340)
 
-- **−10 de plus** à chaque nouveau Test. (LDB 18 l.338)
+- **−10 de plus** à chaque nouveau Test. (LDB 18 l.336)
 
-**Sans boire ni manger.** Tu ne récupères ni Blessures ni État Exténué par le repos. (LDB 18 l.338)
+**Sans boire ni manger.** Tu ne récupères ni Blessures ni État Exténué par le repos. (LDB 18 l.336)
 
 ### Preuves
 
-Source : `LDB 18 l.337-343`.
+Source : `LDB 18 l.335-341`.
 
 Tests de Résistance de difficulté croissante (−10 supplémentaires par Test raté). Sans provisions : **impossible de récupérer des PB** ou de se débarrasser de l'État *Exténué* naturellement.
 
-### Eau (`LDB 18 l.340`)
+### Eau (`LDB 18 l.338`)
 
 Test de Résistance chaque **jour** sans eau.
 
@@ -621,7 +621,7 @@ Test de Résistance chaque **jour** sans eau.
 | 1er | −10 Intelligence + −10 Force Mentale + −10 Sociabilité |
 | 2e+ | Toutes les autres Caractéristiques −10 + 1d10 Dégâts (ignorent PA ; minimum 1 PB) |
 
-### Nourriture (`LDB 18 l.342`)
+### Nourriture (`LDB 18 l.340`)
 
 Test de Résistance tous les **deux jours** sans nourriture.
 
@@ -632,11 +632,11 @@ Test de Résistance tous les **deux jours** sans nourriture.
 
 **En-cas de taverne** (`TAV 16 l.89`) : ils tiennent la faim en échec un nombre de jours égal au Bonus d'Endurance, puis viennent les Tests ([Plats d'une taverne](economie.md#boissons-plats-et-lits-dune-taverne-tav)).
 
-**Sources RAW** : `LDB 18 l.337-343`.
+**Sources RAW** : `LDB 18 l.335-341`.
 
 **Voir aussi** : Provisions / rations → [deplacement.md](deplacement.md#provisions-en-voyage) (consommation par jour), [maladies.md](maladies.md#provisions-et-privations-en-mer--eau-rations-faim-mdg) (eau, rations, faim en mer) ; [Guérison des PB](#10-guérison-des-points-de-blessure) (sans provisions : pas de récupération).
 
-**Implémente :** [État calculé](../implemente.generated.md#4etraumatismenourriture-ldb-18-l-342)
+**Implémente :** [État calculé](../implemente.generated.md#4etraumatismenourriture-ldb-18-l-340)
 
 ---
 
@@ -646,23 +646,23 @@ Test de Résistance tous les **deux jours** sans nourriture.
 
 #### Quand ça tourne mal › Se noyer ou étouffer
 
-**Si tu t'y es préparé.** Tu retiens ton souffle 10 secondes par point de Bonus d'Endurance. (LDB 18 l.346)
+**Si tu t'y es préparé.** Tu retiens ton souffle 10 secondes par point de Bonus d'Endurance. (LDB 18 l.344)
 
-**Si tu es pris de court.** Tu étouffes tout de suite. (LDB 18 l.346)
+**Si tu es pris de court.** Tu étouffes tout de suite. (LDB 18 l.344)
 
-**À chaque Round sans air.** Tu perds 1 Blessure. À 0, tu es Inconscient, et tu meurs après ton Bonus d'Endurance en Rounds. (LDB 18 l.346)
+**À chaque Round sans air.** Tu perds 1 Blessure. À 0, tu es Inconscient, et tu meurs après ton Bonus d'Endurance en Rounds. (LDB 18 l.344)
 
 ### Preuves
 
-Source : `LDB 18 l.346`.
+Source : `LDB 18 l.344`.
 
 **Retenir son souffle** (préparation) : durée = **BE × 10 secondes** sans Test.
 
 **Suffocation soudaine** (sans préparation) : perd **1 PB par Round**. À 0 PB → État *Inconscient* immédiat. Après un nombre de Rounds égal au **BE** à 0 PB → mort.
 
-> « Vous perdez 1 Point de blessure par Round que vous passez à suffoquer. Si vos Points de blessure passent à 0, gagnez immédiatement l'État Inconscient. Après cela, et au bout d'un nombre de Rounds égal à votre Bonus d'Endurance, vous mourez par suffocation ou par noyade. » — `LDB 18 l.346`
+> « Vous perdez 1 Point de blessure par Round que vous passez à suffoquer. Si vos Points de blessure passent à 0, gagnez immédiatement l'État Inconscient. Après cela, et au bout d'un nombre de Rounds égal à votre Bonus d'Endurance, vous mourez par suffocation ou par noyade. » — `LDB 18 l.344`
 
-**Sources RAW** : `LDB 18 l.346`.
+**Sources RAW** : `LDB 18 l.344`.
 
 **Voir aussi** : États → [etats.md](etats.md) ; sorts infligeant Suffocation (Ombres étrangleuses, Transmutation de Chamon).
 

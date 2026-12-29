@@ -15,8 +15,8 @@ import { enJours, auxDes, maladieAuxDes, vivreUnJour } from '../engine/maladie.t
  * PORTÉE : l'ÉTAT NOMMÉ chez le symptôme source — ni le canal « maladie », ni même le symptôme entier.
  * LDB 17 l.61 : « Retirez un État : si vous retirez l'État à Terre, regagnez 1 Point de Blessure
  * lorsque vous vous mettez debout. » — UN État, et rien d'autre. La fièvre et son −10 aux Tests
- * Physiques et de Sociabilité (l.170, même ligne) tiennent pendant toute la fenêtre. L'Exténué du
- * Malaise (l.188, « dont vous ne pourrez vous défaire qu'une fois votre maladie guérie ») en est le
+ * Physiques et de Sociabilité (LDB 20 l.170, même ligne) tiennent pendant toute la fenêtre. L'Exténué du
+ * Malaise (LDB 20 l.188, « dont vous ne pourrez vous défaire qu'une fois votre maladie guérie ») en est le
  * second témoin — il survit à toutes les dépenses.
  *
  * Le chemin est le VRAI : le noyau (`depenserLaDetermination`), sur un héros dont la Fièvre est passée
@@ -62,7 +62,7 @@ const malade = (): Combatant => {
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     diseases: [maladieAuxDes('pneumonie', seq([5, 5, 5]))!],
   }) as unknown as Combatant;
-  // Chemin RAW : le Test quotidien raté fait passer la Fièvre en (Grave) → EDOC 08 l.104.
+  // Chemin RAW : le Test quotidien raté fait passer la Fièvre en (Grave) → EDOC 052 l.57.
   const dz = c.diseases![0];
   dz.symptoms = dz.symptoms.map((s) => (s.symptom === 'fievre' ? { ...s, gravite: 'grave' as const } : s));
   vivreUnJour(c, auxDes(seq([])), () => {});
@@ -208,7 +208,7 @@ describe('la fenêtre ne déborde jamais du symptôme dépensé (LDB 20 l.188)',
     const c0 = banc.getState().battle!.combatants[0];
     expect(stacks(c0, 'extenue'), 'l’Exténué est parti sans que la maladie soit guérie').toBe(1);
     // Le Malaise ne CÈDE pas à la Détermination : son op porteuse déclare `resolveWindow: 'none'`
-    // (l.188) — la dépense est refusée, aucune fenêtre, et la Fièvre n'est pas touchée non plus.
+    // (LDB 20 l.170) — la dépense est refusée, aucune fenêtre, et la Fièvre n'est pas touchée non plus.
     expect(c0.resolve, 'le point a été consommé pour rien').toBe(2);
     expect(symptomSuppressed(c0, 'malaise')).toBe(false);
     expect(symptomSuppressed(c0, 'fievre'), 'la Fièvre a été suspendue par une dépense sur l’Exténué').toBe(false);

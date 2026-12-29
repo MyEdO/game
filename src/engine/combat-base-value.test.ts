@@ -69,7 +69,7 @@ describe('combatBaseValue — Niveau de Compétence NU (LDB 09 l.17)', () => {
     expect(combatBaseValue(c, 'melee', epee, { cat })).toBe(40);
   });
 
-  it('arme à résolution ALTERNATIVE (ADE II 8 l.233) : Caractéristique nommée, sans mod char-qualifié', () => {
+  it('arme à résolution ALTERNATIVE (ADE II 29 l.124) : Caractéristique nommée, sans mod char-qualifié', () => {
     const belier = { label: 'Bélier', type: 'melee', resolveChar: 'force', damage: 6, qualities: [] } as unknown as Weapon;
     const c = hero({ skills: SKILLS_CC, activeEffects: fx([{ testModChar: 'force', testMod: -10 }]) });
     expect(combatBaseValue(c, 'melee', belier, { cat })).toBe(30);
@@ -96,7 +96,7 @@ describe('identité combatValue = combatBaseValue + modificateurs (plafond −30
       expect(combatValue(c, 'melee', epee, cat)).toBe(combatBaseValue(c, 'melee', epee, { cat }) + mods);
     });
   }
-  it('les modificateurs de la VALEUR échappent au plafond de Difficulté (LDB 14 l.91-96)', () => {
+  it('les modificateurs de la VALEUR échappent au plafond de Difficulté (LDB 14 l.89-94)', () => {
     const c = hero({ skills: SKILLS_CC, activeEffects: fx([{ testModChar: 'capacite-de-combat', testMod: -40 }]) });
     expect(combineMods([{ label: 'x', value: -40, famille: 'circonstance' }], cat)).toBe(-30); // le plafond, LUI, ampute
     expect(combatValue(c, 'melee', epee, cat)).toBe(10); // 50 − 40, PAS 50 − 30
@@ -119,7 +119,7 @@ describe('defenseBaseValue / defenseValueMods — Esquive, Parade, substitution 
     expect(defenseValue(c, 'esquive', undefined, undefined, cat)).toBe(5); // 45 − 40, PAS 45 − 30
   });
 
-  it('Esquive : Déchirure musculaire majeure de jambe en ligne nommée, sommée à l’Agilité d’Encombrement (LDB 14 l.95, #1827)', () => {
+  it('Esquive : Déchirure musculaire majeure de jambe en ligne nommée, sommée à l’Agilité d’Encombrement (LDB 14 l.93, #1827)', () => {
     const jambe = traumaAuxDes(dechirureFractureFicheId('dechirure', 'majeur', 'jambeD'), { be: 3, d10: 5 }, 'jambeD', cat);
     const c = hero({ enc: 14, traumas: avecSequelles([], [jambe]) });
     const parts = defenseValueModParts(c, 'esquive', undefined, cat);

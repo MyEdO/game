@@ -1,8 +1,8 @@
 /**
  * #4574, classe A : le geste annoncé des navires et du fleuve. Une manœuvre de navire en combat se dit au journal du
  * combat ; l'éperonnage, la chanson entonnée et le barrage déblayé se disent par leur geste ; un Test que personne ne
- * peut tenter faute de barreur se dit par son refus. MDG 13 l.49, l.442-462 ; MDG 09 l.36-38 ; MSRC 07 l.41, l.128,
- * l.136 ; LDB 09 l.30
+ * peut tenter faute de barreur se dit par son refus. MDG 61 l.13, MDG 66 l.23-43 ; MDG 39 l.36-38 ; MSRC 28 l.25, MSRC 31 l.11,
+ * MSRC 31 l.19 ; LDB 09 l.30
  */
 import { documentDeCritiques } from '../engine/shipCritical.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -66,8 +66,8 @@ const catalogue = catalogueDeTest({
   'river-perils.json': {
     id: 'river-perils', type: 'river-perils', label: 'Dangers de la fixture', source: SOURCE,
     perils: [
-      { id: BARRAGE, label: 'Barrage (fixture)', kind: 'obstacle', obstacle: { endurance: tirage, enduranceMult: 10, blessures: tirage, ramDamage: 10 }, ref: 'MSRC 07 l.128', source: SOURCE },
-      { id: ROCHERS, label: 'Rochers (fixture)', kind: 'perception', onHit: { hullDamage: 5 }, ref: 'MSRC 07 l.140', source: SOURCE },
+      { id: BARRAGE, label: 'Barrage (fixture)', kind: 'obstacle', obstacle: { endurance: tirage, enduranceMult: 10, blessures: tirage, ramDamage: 10 }, ref: 'MSRC 31 l.11', source: SOURCE },
+      { id: ROCHERS, label: 'Rochers (fixture)', kind: 'perception', onHit: { hullDamage: 5 }, ref: 'MSRC 31 l.23', source: SOURCE },
     ],
   },
 });
@@ -92,7 +92,7 @@ const auCombat = (combatants: Combatant[], facing: Record<string, string>) => ba
   party: [], scene: null as never, travelPlan: null, facing, vessel: null, journal: [],
 } as never);
 
-describe('une manœuvre de navire en combat se dit au journal du combat (C15 ; MDG 13 l.49)', () => {
+describe('une manœuvre de navire en combat se dit au journal du combat (C15 ; MDG 61 l.13)', () => {
   it('virer de bord : le geste du navire et son nouveau cap, le journal d’exploration intact', () => {
     const n = coque('n', 'La Mouette', NAVIRE);
     auCombat([n], { n: 'N' });
@@ -103,7 +103,7 @@ describe('une manœuvre de navire en combat se dit au journal du combat (C15 ; M
     expect(g().journal).toEqual([]);
   });
 
-  it('avancer jusqu’à une coque au cap opposé : l’avance, puis l’éperonnage de plein fouet et les faits des deux coques (C21 ; MDG 13 l.442-462)', () => {
+  it('avancer jusqu’à une coque au cap opposé : l’avance, puis l’éperonnage de plein fouet et les faits des deux coques (C21 ; MDG 66 l.23-43)', () => {
     const n = coque('n', 'La Mouette', NAVIRE, { pos: { x: 2, y: 2 } });
     const v = coque('v', 'Le Brochet', NAVIRE, { pos: { x: 4, y: 2 } });
     auCombat([n, v], { n: 'E', v: 'O' });
@@ -119,7 +119,7 @@ describe('une manœuvre de navire en combat se dit au journal du combat (C15 ; M
   });
 });
 
-describe('la chanson entonnée se dit par son geste, nommée par son entrée de Codex (C23 ; MDG 09 l.36-38)', () => {
+describe('la chanson entonnée se dit par son geste, nommée par son entrée de Codex (C23 ; MDG 39 l.36-38)', () => {
   it('le chanteur entonne la chanson de fixture : le seul geste, sans durée', () => {
     const n = coque('n', 'La Mouette', NAVIRE);
     const s = marin('s', 'Griet');
@@ -130,7 +130,7 @@ describe('la chanson entonnée se dit par son geste, nommée par son entrée de 
   });
 });
 
-describe('le fleuve sans barreur : les Tests non tentés se disent par leur refus (C20 ; MSRC 07 l.41, l.136 ; LDB 09 l.30)', () => {
+describe('le fleuve sans barreur : les Tests non tentés se disent par leur refus (C20 ; MSRC 28 l.25, MSRC 31 l.19 ; LDB 09 l.30)', () => {
   const route: MapRoute = { id: 'r', a: { id: 'a' }, b: { id: 'b' }, km: 10, modes: ['barge-fluviale'], voie: { id: 'fluvial' }, inns: true, perilDie: 0 } as never;
   /** La barque de fixture sur le trajet, au vent `windForce`/`windDir`, sans personne à bord qui tienne la barre. */
   const surLaBarque = (windForce: string, windDir: string) => {
@@ -154,7 +154,7 @@ describe('le fleuve sans barreur : les Tests non tentés se disent par leur refu
     ]);
   });
 
-  it('un péril à détecter sans barreur : le refus du Test d’Agilité à la place du jet, puis les Dégâts à la coque, son BE déduit (MSRC 07 l.46)', () => {
+  it('un péril à détecter sans barreur : le refus du Test d’Agilité à la place du jet, puis les Dégâts à la coque, son BE déduit (MSRC 29 l.5)', () => {
     surLaBarque('calme', 'arriere');
     const step = { id: 'river-peril-0', kind: 'fleuveTestDePeril' as const, label: fixtureText('Péril'), meta: { perilId: ROCHERS, chancePct: 100 } };
     const { applique, ouvertes } = appliquerEnChaine(g, banc.setState, step as never, deMin);
@@ -164,7 +164,7 @@ describe('le fleuve sans barreur : les Tests non tentés se disent par leur refu
     ] });
   });
 
-  it('un péril à détecter, un barreur du groupe : son Test d’Agilité s’ouvre à la porte, la coque attend son issue (MSRC 07 l.136)', () => {
+  it('un péril à détecter, un barreur du groupe : son Test d’Agilité s’ouvre à la porte, la coque attend son issue (MSRC 31 l.19)', () => {
     surLaBarque('calme', 'arriere');
     const s = marin('s', 'Griet');
     banc.setState(({ travelPlan }) => ({ party: [s], travelPlan: { ...travelPlan, river: { ...travelPlan!.river, day: { timonier: s.id } } } as unknown as TravelPlan }));
@@ -174,7 +174,7 @@ describe('le fleuve sans barreur : les Tests non tentés se disent par leur refu
     expect(g().travelPlan!.vehicle!.wounds.current).toBe(30);
   });
 
-  it('le barrage sans débris à dégager, déblayé à la main : le geste du groupe, nommé par son entrée de Codex (MSRC 07 l.128)', () => {
+  it('le barrage sans débris à dégager, déblayé à la main : le geste du groupe, nommé par son entrée de Codex (MSRC 31 l.11)', () => {
     surLaBarque('calme', 'arriere');
     const step = { id: 'river-peril-0-obstacle', kind: 'fleuveChoixDObstacle' as const, label: fixtureText('Barrage'), chosen: 'deblayer', meta: { perilId: BARRAGE } };
     const issue = applierDe('fleuveChoixDObstacle')!(g, banc.setState, step as never, undefined, { steps: [step as never], index: 0 });

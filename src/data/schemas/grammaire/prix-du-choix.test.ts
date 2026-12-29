@@ -4,7 +4,7 @@ import { prixDuChoixSchema, prixSchema } from './mecanique/valeursDOp';
 
 /** CONTRAT (MyEdO/game#5489) : seul le prix d'un nœud `choix` DÉFINIT une valeur liée (`{tire, de}`, `de` requis), tirée
  *  à la porte au départ du Flow ; le prix des autres porteurs reste sans tirage ; la Condition `money` ne lit qu'un
- *  montant. MDG 15 l.244-246 */
+ *  montant. MDG 79 l.164-166 */
 const RANCON = { tire: 'rancon', de: { times: { of: { dice: { n: 2, sides: 10 } }, facteur: 240 } } };
 const prix = (brass: unknown) => ({ montant: { brass }, payeur: 'groupe' });
 const messages = (r: { error?: { issues: { message: string }[] } }): string[] => (r.error?.issues ?? []).map((i) => i.message);

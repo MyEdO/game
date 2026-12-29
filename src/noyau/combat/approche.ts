@@ -15,7 +15,7 @@ import { pilotedByHuman } from '../netOwnership';
 import type { AttaqueDue } from '../pendings/attaque';
 
 /** Mène `mobile` et les corps qu'il emmène au bout de `chemin` : les plus petits dégagés, les corps orientés, les zones traversées. Rend les corps
- *  dont le glissé est à attendre. LDB 14 l.179 ; LDB 85 l.373-374 */
+ *  dont le glissé est à attendre. LDB 14 l.177 ; LDB 85 l.373-374 */
 export function menerAuBout(get: Get, set: Set, mobile: Combatant, dest: Pt, chemin: Pt[], allure?: 'charge'): readonly string[] | undefined {
   const { battle, scene, catalogue: cat } = get();
   if (!battle) return undefined;

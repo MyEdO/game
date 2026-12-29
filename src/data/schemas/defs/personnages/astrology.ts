@@ -1,5 +1,5 @@
 /**
- * Schéma de `astrology.json` — Demeures célestes (ADE II 3 l.502-512), lu en `celestialHouses`
+ * Schéma de `astrology.json` — Demeures célestes (ADE II 20 l.96-106), lu en `celestialHouses`
  * (`src/data/index.ts`).
  */
 import type { z } from 'zod';

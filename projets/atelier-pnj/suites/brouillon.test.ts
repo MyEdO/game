@@ -152,7 +152,7 @@ describe('la fiche qui suit l’écart de deux brouillons', () => {
     expect(rang(suivi)).toBeLessThan(rang(tenu));
   });
 
-  it('les spécialisations d’un Talent partagent son Maxi, celles d’un Domaine non (LDB 10 l.18 ; LDB 46 l.177)', () => {
+  it('les spécialisations d’un Talent partagent son Maxi, celles d’un Domaine non (LDB 10 l.18 ; LDB 46 l.180)', () => {
     const ent = auNiveau1(D);
     const deux = (id: string) => specialisationsDe('talents', id)!.slice(0, 2)
       .reduce<SceneEntity>((x, { id: spec }) => auRangDuTalent(x, { id, spec }, 99), { ...ent, heros: { ...ent.heros!, talents: [] } });

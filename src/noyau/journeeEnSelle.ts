@@ -1,5 +1,5 @@
 /** LA JOURNÉE DES BÊTES, en selle ou attelées à un véhicule possédé : celles qu'on pousse au-delà de leur endurance, leurs
- *  Incidents de monte, et le prix de celles qu'on force malgré leurs séquelles. EDOC 07 l.142-174 ; #6408 ; MyEdO/game#7478 */
+ *  Incidents de monte, et le prix de celles qu'on force malgré leurs séquelles. EDOC 043 l.7-39 ; #6408 ; MyEdO/game#7478 */
 import { meteoDuLieu } from './meteoDuLieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -50,13 +50,13 @@ import { ecrireLEtatDEtape, trajetDEtape } from './voyageursDuTrajet';
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = ['rythmeEnSelle', 'rythmeEnSelleIncident', 'rythmeEnSelleChute', 'rythmeEnSelleEpuisement', 'rythmeEnSelleBete'] as const;
 
-/** L'id de la table des Incidents de monte. EDOC 07 l.148-155 */
+/** L'id de la table des Incidents de monte. EDOC 043 l.13-20 */
 const INCIDENTS_DE_MONTE = 'incidents-monte';
 
 /** Ce qu'une étape ou une heure applique, et les étapes qui la suivent. */
 interface Suite { applique: Applique; insert: BuiltCascadeStep[] }
 
-/** La table tirable des Incidents de monte du catalogue lu. EDOC 07 l.148-155 */
+/** La table tirable des Incidents de monte du catalogue lu. EDOC 043 l.13-20 */
 const tableDesIncidents = memoParIdentite((cat: Catalogue) => {
   const rangees = collectionDuCatalogue('incidentsMonture', cat);
   return new Map<string, TableStepDef>(rangees.length ? [[INCIDENTS_DE_MONTE, {
@@ -84,7 +84,7 @@ function prendreLesEtats(get: Get, set: Set, uid: string, ...etats: string[]): A
 }
 
 /** L'heure de trop de la bête `uid`, `heures` restant à courir avec elle : un État Exténué, puis son Test de Résistance.
- *  EDOC 07 l.146 */
+ *  EDOC 043 l.11 */
 function heureDeTrop(get: Get, set: Set, uid: string, heures: number): Suite {
   const applique = prendreLesEtats(get, set, uid, COND.extenue);
   const insert: BuiltCascadeStep[] = [];
@@ -100,7 +100,7 @@ function heureDeTrop(get: Get, set: Set, uid: string, heures: number): Suite {
 }
 
 /** La bête `uid` après une heure de trop : plus d'États Exténué que son Bonus d'Endurance, elle s'effondre ; sinon elle
- *  court les `heures` qui restent. EDOC 07 l.146 */
+ *  court les `heures` qui restent. EDOC 043 l.11 */
 function suiteDeLHeure(get: Get, set: Set, uid: string, heures: number): Suite {
   const cat = get().catalogue;
   const possession = possessionDeLaBete(get, uid);
@@ -121,7 +121,7 @@ function suiteDeLHeure(get: Get, set: Set, uid: string, heures: number): Suite {
 
 /** La fatigue du jour des `betes`, en selle ou attelées, à l'`allure` choisie, pour `heures` de route après `dejaFaites` le même jour : ce
  *  que prend chacune, forcée au-delà de l'allure que ses séquelles imposent, et sa première heure de trop.
- *  EDOC 07 l.142-146, l.167 ; #340 ; #6875 ; MyEdO/game#7478 */
+ *  EDOC 043 l.7-11, l.32 ; #340 ; #6875 ; MyEdO/game#7478 */
 export function fatigueDuJour(get: Get, set: Set, betes: readonly { profile: ProfilDeRoute; possession: PartyMount['possession'] }[], heures: number, allure: Allure, dejaFaites: number): Suite {
   const cat = get().catalogue;
   const suites = betes.flatMap((m): Suite[] => {
@@ -136,14 +136,14 @@ export function fatigueDuJour(get: Get, set: Set, betes: readonly { profile: Pro
 const betesMenees = (s: Pick<Jeu, 'party' | 'possessions'>): Bete[] =>
   s.party.filter((h) => !h.dead && !h.outOfRencontre).flatMap((h) => betesDuHeros(h, s.possessions));
 
-/** Les séquelles de la bête `p` dont le forçage a un prix. EDOC 07 l.159 */
+/** Les séquelles de la bête `p` dont le forçage a un prix. EDOC 043 l.24 */
 const sequellesAPrix = (p: Bete, cat: Catalogue) => sequellesDeLaBete(p, cat).filter((i) => i.mount?.siForcee?.price);
 
-/** La bête `p` doit-elle le prix de ses séquelles pour un jour de route : forcée, ou emmenée avec sa cargaison ? EDOC 07 l.159 */
+/** La bête `p` doit-elle le prix de ses séquelles pour un jour de route : forcée, ou emmenée avec sa cargaison ? EDOC 043 l.24 */
 const obligee = (p: Bete, cat: Catalogue): boolean =>
   sequellesAPrix(p, cat).length > 0 && (!!p.forcage?.ordre || !!p.cargo?.some((lot) => lot.enc > 0));
 
-/** Une bête du groupe allonge-t-elle d'une Étape (`etapeDePlus`) son trajet par Étapes, que nulle n'a encore allongé ? EDOC 07 l.159 */
+/** Une bête du groupe allonge-t-elle d'une Étape (`etapeDePlus`) son trajet par Étapes, que nulle n'a encore allongé ? EDOC 043 l.24 */
 function allongentLeTrajet(get: Get): boolean {
   const trajet = trajetDEtape(get(), 'groupe');
   return trajet?.etapes !== undefined && !trajet.etapeDesBetes
@@ -151,7 +151,7 @@ function allongentLeTrajet(get: Get): boolean {
 }
 
 /** La bête `uid` paie le prix du jour de chacune de ses séquelles à prix, joué sur elle ; rien quand elle l'a payé ce jour.
- *  EDOC 07 l.159 ; MyEdO/game#7478 */
+ *  EDOC 043 l.24 ; MyEdO/game#7478 */
 export function payerLePrixDuJour(get: Get, set: Set, uid: string): void {
   const jour = dayIndex(get().gameTime);
   const p = possessionDeLaBete(get, uid);
@@ -166,7 +166,7 @@ export function payerLePrixDuJour(get: Get, set: Set, uid: string): void {
 }
 
 /** Ce que les bêtes blessées qu'on emmène coûtent au jour de route qui s'ouvre : le prix de celles qu'on oblige ce matin,
- *  puis l'Étape de plus du trajet ; aucune étape quand rien n'est dû. EDOC 07 l.159 ; MyEdO/game#7478 */
+ *  puis l'Étape de plus du trajet ; aucune étape quand rien n'est dû. EDOC 043 l.24 ; MyEdO/game#7478 */
 export function etapeDesBetesMenees(get: Get): BuiltCascadeStep[] {
   const cat = get().catalogue;
   const betesObligees = betesMenees(get()).filter((p) => obligee(p, cat)).map((p) => p.uid);
@@ -177,7 +177,7 @@ export function etapeDesBetesMenees(get: Get): BuiltCascadeStep[] {
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** EDOC 07 l.146 */
+    /** EDOC 043 l.11 */
     rythmeEnSelle: (get, set, step) => {
       if (!step.result) return;
       const uid = garanti(step.meta?.beteLiee, step.id, 'bête en selle');
@@ -193,7 +193,7 @@ export const TABLES = {
       }));
       return { applique, insert };
     },
-    /** EDOC 07 l.148-174 */
+    /** EDOC 043 l.13-39 */
     rythmeEnSelleIncident: (get, set, step, cavalier) => {
       const tiree = step.table?.result;
       if (!tiree || !cavalier) return;
@@ -224,7 +224,7 @@ export const TABLES = {
       }, cat));
       return { applique, insert };
     },
-    /** EDOC 07 l.167, l.174, l.180 */
+    /** EDOC 043 l.32, l.39, l.45 */
     rythmeEnSelleChute: (get, set, step, cavalier) => {
       if (!step.result || !cavalier) return;
       const uid = garanti(step.meta?.beteLiee, step.id, 'bête en selle');
@@ -234,7 +234,7 @@ export const TABLES = {
       }
       return suiteDeLHeure(get, set, uid, Number(garanti(step.meta?.hours, step.id, 'heures à courir')));
     },
-    /** EDOC 07 l.159 */
+    /** EDOC 043 l.24 */
     rythmeEnSelleBete: (get, set, step) => {
       const obligees = garanti(step.meta?.betesObligees, step.id, 'bêtes obligées') as string[];
       for (const p of betesMenees(get()).filter((b) => obligees.includes(b.uid))) payerLePrixDuJour(get, set, p.uid);
@@ -243,7 +243,7 @@ export const TABLES = {
       const { lignes } = jouerLesOpsDuMonde(get, set, [{ op: 'etapes', n: 1 }], { label: step.label, referent: () => undefined, heros: () => get().party.map((h) => h.id) });
       return { applique: lignes };
     },
-    /** EDOC 07 l.146 */
+    /** EDOC 043 l.11 */
     rythmeEnSelleEpuisement: (get, set, step) => {
       if (!step.result || step.result.success) return;
       return { applique: detruireLaPossession(get, set, garanti(step.meta?.beteLiee, step.id, 'bête effondrée'), { libelle: t('tf.mortDEpuisement') }, { genre: 'effet', source: { kind: 'etat', id: COND.extenue } }) };

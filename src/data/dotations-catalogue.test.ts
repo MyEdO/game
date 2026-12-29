@@ -10,7 +10,7 @@
  * en silence — c'est cet angle mort qui avait laissé passer `tueur-3`.
  *
  * PÉRIMÈTRE : les TROIS datasets qui portent des dotations — `careerLevels.json` et `classes.json`
- * (dotations de PERSONNAGE), `creatures.json` (les Possessions d'un statbloc, MDG `16 - Bestiaire.md`
+ * (dotations de PERSONNAGE), `creatures.json` (les Possessions d'un statbloc, MDG `85 - Bestiaire.md`
  * l.407 pour `long-drong-silver`). Le catalogue et les trois portes sont les mêmes pour les trois :
  * une possession NOMMÉE est une référence, quel que soit son porteur. Une carrière propre au 5e ne donne que des objets
  * que le 5e offre (`entreeDeLEdition`).
@@ -129,8 +129,8 @@ describe('dotations : ce que le catalogue NOMME est une référence (#1463 L-ref
   /**
    * ARBITRAGE ÉPINGLÉ : deux entrées du catalogue portent le MÊME libellé « Carreau » — `carreau`
    * (munition d'arbalète) et `carreau-de-baliste` (munition de siège). Les dotations que le livre
-   * écrit « arbalète (de poing) et dix carreaux » (`LDB 08` l.1435, l.1543, l.2826, l.3239, l.3396 ;
-   * `MDG 09` l.401 ; `MDG 14` l.340) visent l'arbalète — distinction que `MDG 12` l.379 pose explicitement. L'index
+   * écrit « arbalète (de poing) et dix carreaux » (`LDB 08 l.1431, l.1539, l.2822, l.3235, l.3392 ;
+   * `MDG 43 l.61 ; `MDG 77 l.57) visent l'arbalète — distinction que `MDG 57 l.13 pose explicitement. L'index
    * libellé → ids n'est donc PAS injectif : sans cet arbitrage, un appariement par libellé peut poser
    * la mauvaise munition en silence.
    */
@@ -178,7 +178,7 @@ describe('dotations : ce que le catalogue NOMME est une référence (#1463 L-ref
 describe('choix de dotation dans le corpus', () => {
   const cat = catalogueDuProcessus();
 
-  it('le Maître artilleur choisit sa pièce d’artillerie parmi les douze engins d’AA, résolue en engin possédé (AA 02 l.339 ; AA 10 l.175-193 ; #4053)', () => {
+  it('le Maître artilleur choisit sa pièce d’artillerie parmi les douze engins d’AA, résolue en engin possédé (AA 10 l.230 ; AA 78 l.41-59 ; #4053)', () => {
     const dotations = dotationsDuPnj('artilleur', 4, cat);
     const piece = emplacementsDeDotation(dotations, cat).find((e) => e.sorte === 'branches' && e.ref.of.every((b) => 'type' in b && b.type === 'engin'))!;
     expect(valeursDeLEmplacement(piece, { size: 'moyenne' }, cat).map((v) => libelleDeLaValeur(piece, v, cat))).toEqual([

@@ -1,6 +1,6 @@
 /**
  * Une séance d'intermède qui pose une Qualité choisie sur un objet possédé (MyEdO/game#7464) : la rune apprise que l'objet
- * reçoit, à la cote de sa fiche, posée chez qui porte l'objet. DPG 33 l.7-19, l.29, l.49 ; LDB 23 l.102
+ * reçoit, à la cote de sa fiche, posée chez qui porte l'objet. DPG 33 l.7-19, l.29, l.49 ; LDB 23 l.100
  *
  * Runes, forme, objets et Activité DÉCLARÉS par la suite.
  */
@@ -168,7 +168,7 @@ describe('la gravure (DPG 33 l.7-9, l.19)', () => {
   });
 });
 
-describe('l’objet quitte le graveur (LDB 23 l.102)', () => {
+describe('l’objet quitte le graveur (LDB 23 l.100)', () => {
   it('donné à un allié, la gravure continue et la rune se pose chez lui, défaut volontaire compris', () => {
     const { banc, uid } = engagee();
     banc.actions.transmettreLObjet(uid, B);

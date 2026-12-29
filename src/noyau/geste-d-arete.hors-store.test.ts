@@ -30,7 +30,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
  * PORTEUR d'un geste d'arête (#700, #2190) : UNE réponse pour `franchirLArete`, quelle que soit la capacité
- * de l'arête (`noyau/gesteDArete.ts`) — Engagé : LDB 15 l.43-49 ; cavalier : LDB 14 l.179 (#2205) ;
+ * de l'arête (`noyau/gesteDArete.ts`) — Engagé : LDB 15 l.43-49 ; cavalier : LDB 14 l.177 (#2205) ;
  * `from` falsifié (#2190). Chaque refus est NOMMÉ par `refuserGeste` (`noyau/refusVisible.ts`) : la bannière
  * `refus` en combat, le journal hors combat.
  */
@@ -220,7 +220,7 @@ describe('#3611 — toute destination hostile se refuse, dite, sans lever ni dé
   });
 });
 
-describe('couple monté (LDB 14 l.179 ; CRB 032 l.53 ; #2205) : refus NOMMÉ qui désigne « Descendre »', () => {
+describe('couple monté (LDB 14 l.177 ; CRB 032 l.53 ; #2205) : refus NOMMÉ qui désigne « Descendre »', () => {
   for (const c of CAS) {
     it(`${c.geste} : cavalier actif → piedATerreRequis`, () => {
       const { H, foe } = combat(c.scene(), c.de);

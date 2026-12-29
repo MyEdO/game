@@ -193,7 +193,7 @@ export const montantEnMonnaie = (brass: Formula, cat: Catalogue): { valeur: stri
 /** La valeur seule d'un montant (`montantEnMonnaie`). */
 export const montantEnSous = (brass: Formula, cat: Catalogue): string => montantEnMonnaie(brass, cat).valeur;
 
-/** Un nombre, ou le nom des Points de Péché du lanceur. MDG 10 l.284 */
+/** Un nombre, ou le nom des Points de Péché du lanceur. MDG 50 l.55 */
 export const nombreOuPeche = (v: number | object): string => (typeof v === 'number' ? String(v) : t('codex.miscast.sinPoints'));
 
 /** Le libellé du palier de la jauge `jauge` au score `score`, sinon ce score. */

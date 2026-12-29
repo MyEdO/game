@@ -1,7 +1,7 @@
 /**
  * Ce que le groupe apprend d'un objet se dit par un fait `objet` sur l'objet désigné (#6859) : l'identification, la
  * recherche, la Détection d'artefact et l'Évaluation, sur le flux réel, sous un catalogue de fixtures. Un objet révélé
- * n'a qu'une forme, le champ `identified` absent (#4880). ADE II 04 l.43-52 ; ACE 12 l.29-42 ; LDB 10 l.336 ; LDB 59 l.41
+ * n'a qu'une forme, le champ `identified` absent (#4880). ADE II 21 l.43-52 ; ACE 93 l.29-42 ; LDB 10 l.336 ; LDB 59 l.41
  */
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -127,7 +127,7 @@ const etat = (banc: Banc, uid = 'art1') => {
   return { identified: it.identified, magicKnown: it.magicKnown, suspectedQualities: it.suspectedQualities };
 };
 
-describe('l’identification d’un artefact, Savoir (Magie) Intermédiaire (ADE II 04 l.43-52)', () => {
+describe('l’identification d’un artefact, Savoir (Magie) Intermédiaire (ADE II 21 l.43-52)', () => {
   /** MUTATION : `magie` retirée de la branche réunie (`interlude/`) — rouge. */
   it('C1 — Savoir 60, d100 05, DR +6 : identifié, magie connue', () => {
     const h = alma([art([Q0])], 50);
@@ -217,7 +217,7 @@ describe('l’identification d’un artefact, Savoir (Magie) Intermédiaire (ADE
     expect(jouerLActivite(banc, IDENTIFICATION, 50, 95)).toEqual([E(h, { issue: 'meprise', valeur: 0 }, SI)]);
   });
 
-  it('C9a — sans Savoir (Magie), l’Activité se refuse (ADE II 04 l.41)', () => {
+  it('C9a — sans Savoir (Magie), l’Activité se refuse (ADE II 21 l.41)', () => {
     const h = { ...alma([art([Q0])]), skills: [] };
     const banc = intermede(h);
     pratiquer(banc.getState, 'a', IDENTIFICATION, { itemUid: 'art1' });
@@ -225,7 +225,7 @@ describe('l’identification d’un artefact, Savoir (Magie) Intermédiaire (ADE
     expect(banc.getState().refus?.raison).toEqual({ motif: 'noSavoirMagie', qui: nomDe(h) });
   });
 
-  it('C9b — un Test de Savoir (Magie) Intermédiaire, l’Activité consommée (ADE II 04 l.41)', () => {
+  it('C9b — un Test de Savoir (Magie) Intermédiaire, l’Activité consommée (ADE II 21 l.41)', () => {
     const h = alma([art([Q0])]);
     const banc = intermede(h);
     pratiquer(banc.getState, 'a', IDENTIFICATION, { itemUid: 'art1' });
@@ -237,7 +237,7 @@ describe('l’identification d’un artefact, Savoir (Magie) Intermédiaire (ADE
   });
 });
 
-describe('la recherche sur un artefact, Recherche Complexe (ACE 12 l.29-42)', () => {
+describe('la recherche sur un artefact, Recherche Complexe (ACE 93 l.29-42)', () => {
   /** MUTATION : seuil `paliers.normal` au lieu d'`impressionnant` — rouge (C11). */
   it('C10 — Recherche 40, d100 05, DR +4 : identifié, magie connue', () => {
     const h = alma([art([])]);

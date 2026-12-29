@@ -221,7 +221,7 @@ function refusDuGesteDeJet(verbe: RollVerb, flux: unknown, pid: unknown): Raison
 }
 
 /** Joue `corps`, qui clôt la fenêtre de `h`, puis l'issue des Tests qu'elle portait (`issuesDesTests`) ; une fenêtre
- *  qui porte encore ses jets les garde pour sa prochaine clôture. MSRC 16 l.146 ; LDB 17 l.81 */
+ *  qui porte encore ses jets les garde pour sa prochaine clôture. MSRC 56 l.9 ; LDB 17 l.81 */
 export function cloreLesJets(h: RollFlowHandlers, get: Get, set: Set, corps: () => void): void {
   const issues = h.issuesDesTests(get);
   const avant = comptePorteursDeSuite(get());
@@ -444,7 +444,7 @@ export const FLOWS = paresseux({
         const opp = stepOpposedFreeze(st);
         // Chance « +1 DR » (LDB 17 l.24) sur un Test OPPOSÉ : on RE-OPPOSE le jet défenseur amélioré (+1 DR)
         // à l'attaquant FIGÉ (1ʳᵉ position) — le +1 peut FAIRE BASCULER l'issue (calque `disengage.bonus.derive`).
-        // `bonusSL` (Piège-lame, LDB 62 l.280) s'AJOUTE en plus au DR du défenseur dans l'opposition (pas au
+        // `bonusSL` (Piège-lame, LDB 62 l.278) s'AJOUTE en plus au DR du défenseur dans l'opposition (pas au
         // `sl` reporté, qui reste le DR propre +1).
         const jet = avecLeDRSiRate(st, bumpSL(st.result));
         return { result: opp ? opposedCascadeRoll(hydrateTR({ ...jet, base: st.base }), opp, st.target!, st.base) : jet };

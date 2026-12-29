@@ -1,6 +1,6 @@
 /**
  * La Durée d'une maladie, délai (`delaiDeMaladieSchema`) ou « jusqu'au traitement » ; ses phases ; l'épreuve qu'elle tire au
- * dé ; l'incision d'un symptôme. LDB 20 l.13 ; MSR 08 l.74 ; Lustria 79 l.17-19, l.111-126 ; CRB 039 l.153.
+ * dé ; l'incision d'un symptôme. LDB 20 l.13 ; MSR 53 l.23 ; Lustria 79 l.17-19, l.111-126 ; CRB 039 l.153.
  *
  * Structures du domaine (`structureDuDomaine`) : le document des maladies compose les siennes, la météo son poids sur les
  * Tests de contraction (`modDeContractionSchema`).
@@ -19,7 +19,7 @@ import { porteurDeTestFixe, testFixeSchema } from './mecanique/tests';
 import { estOpDuCycleCertain } from '../../../engine/opsDuCycleCertain';
 import { structureDuDomaine } from './interne/domaine';
 
-/** Durée d'une maladie : un délai, ou jusqu'à son traitement. MSR 08 l.74 ; LDB 20 l.13 */
+/** Durée d'une maladie : un délai, ou jusqu'à son traitement. MSR 53 l.23 ; LDB 20 l.13 */
 export const dureeDeMaladieSchema = z.union([
   delaiDeMaladieSchema,
   nommerNoeud(enumNomme({ jusquAuTraitement: 'jusqu’au traitement' }), { label: 'jusqu’au traitement' }),

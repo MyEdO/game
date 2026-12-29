@@ -811,7 +811,7 @@ sans plancher sous une case). Au noyau, le test du plan du navire (`src/noyau/pl
 pièce montée et son servant ne recouvrent ni meuble, ni fût de mât, ni trappe, ni échelle, ni la pièce d'un autre poste,
 ne franchissent ni mur ni porte, et reposent sur un plancher. Une garde qui refuse un poste se passe en décalant la pièce
 d'une case ou en la tournant, jamais en la retirant ni en vidant une cabine dessinée : le nombre de pièces par bord est
-celui de l'illustration qui les place (MDG 12 pour la caraque). Aucun décor du pont du dessous ne traverse une case
+celui de l'illustration qui les place (MDG 56 pour la caraque). Aucun décor du pont du dessous ne traverse une case
 (`src/noyau/planDeNavire.test.ts`). Rendre un GLB seul par `rendu.py --input` ; un véhicule sans ponts par `planche.py`, de profil, de trois-quarts et
 de dessus dans une `planche.png`, AVANT au-dessus d'APRÈS quand `--avant` nomme le dossier du GLB d'avant la retouche :
 

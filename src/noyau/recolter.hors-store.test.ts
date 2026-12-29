@@ -1,7 +1,7 @@
 /**
  * RÉCOLTER (MyEdO/game#5491) : la réussite du Test de Savoir (Herbes) offre les herbes de saison des zones à une journée
  * de marche, une dose de chacune au plus, au coût en DR de leur Disponibilité ; le DR non dépensé est perdu.
- * MSRC 04 l.57-70
+ * MSRC 08 l.7-20
  *
  * Activité, herbes, milieux, carte, régions et herboriste DÉCLARÉS par la suite. La carte : Hameau (conifères) — 5 h de
  * marche — Pré (prairie) — 4 h — Mont (montagne), la seconde route dans un marais, une journée de route de 6 h.
@@ -116,7 +116,7 @@ const choisir = (banc: Banc, cle: string) => avanceEtapeCascade(banc.getState, u
 const recues = (banc: Banc, h: Combatant) => (banc.getState().party.find((x) => x.id === h.id)?.items ?? [])
   .map((it) => it.trappingId).filter((id): id is string => id !== undefined && HERBES.includes(id)).sort();
 
-describe('Récolter (MSRC 04 l.57-70)', () => {
+describe('Récolter (MSRC 08 l.7-20)', () => {
   it('offre les herbes de saison du lieu, du lieu atteint en une journée et de la route qui en part, pas celles du lieu au-delà', () => {
     const { banc } = pratiquerLaRecolte(true, 10);
     expect(offertes(banc)).toEqual([DES_PINS, DES_PRES, DU_MARAIS, 'terminer']);

@@ -55,7 +55,7 @@ const niveauxValides = (h: Combatant, niveau: number): boolean[] =>
   Array.from({ length: niveau - 1 }, (_, i) => buildAdvancementView({ ...HORS_COMBAT, catalogue: catalogue() }, { ...h, careerLevel: i + 1 }).completed);
 
 describe('entrée d’un héros au niveau N', () => {
-  it.each(['4e', '5e'] as const)('un chasseur entre au niveau 3 en %s : niveaux 1 et 2 validés, PX inchangés, Richesse au Statut du niveau 3, Argent 1 (LDB 08 l.3514)', (procedure) => {
+  it.each(['4e', '5e'] as const)('un chasseur entre au niveau 3 en %s : niveaux 1 et 2 validés, PX inchangés, Richesse au Statut du niveau 3, Argent 1 (LDB 08 l.3508)', (procedure) => {
     const d = brouillon(procedure, 'chasseur');
     const h = recruter(d, 3);
     expect(h.careerLevel).toBe(3);
@@ -71,7 +71,7 @@ describe('entrée d’un héros au niveau N', () => {
     expect(niveauxValides(h, 3)).toEqual([true, true]);
   });
 
-  it('un dé de bourse qui manque au Statut du niveau 3 refuse l’engagement, sans consommer d’id ; levé, il l’admet (LDB 05 l.574-580 ; ZI 14 l.57-62)', () => {
+  it('un dé de bourse qui manque au Statut du niveau 3 refuse l’engagement, sans consommer d’id ; levé, il l’admet (LDB 06 l.258-264 ; ZI 52 l.5-9)', () => {
     const d = brouillon('4e', 'soldat');
     expect(draftStatus(d, 3, catalogue())).toEqual({ tier: 'argent', standing: 5 });
     const avant = banc.getState().prochainId;
@@ -185,7 +185,7 @@ describe('engagement par plan et par budget (MyEdO/game#5601)', () => {
       .toEqual([[], avant, { motif: 'budgetInvalide', ...b }]);
   });
 
-  it('une recrue au budget paie ses gages au Statut du niveau atteint, lu sans consommer d’id ; elle reçoit la Richesse de ce niveau plus le reliquat de son argent (LDB 05 l.574-580)', () => {
+  it('une recrue au budget paie ses gages au Statut du niveau atteint, lu sans consommer d’id ; elle reçoit la Richesse de ce niveau plus le reliquat de son argent (LDB 06 l.258-264)', () => {
     const d = brouillon('4e', 'chasseur');
     const engage: HerosEngage = { brouillon: d, id: 'n3', plan: PLAN, budget: budget(5) };
     const niveau = niveauDeLEngagement(engage, catalogue());
@@ -231,7 +231,7 @@ describe('remplacement : la Bourse du remplacé et la dotation d’un autre hér
     expect(toBrass(bourseOf(z))).toBe(bourseDeA + dotation);
   });
 
-  it('chasseur édité en marchand : la Bourse du marchand recruté, sans rien garder de l’ancienne, une édition ou deux (LDB 05 l.574)', () => {
+  it('chasseur édité en marchand : la Bourse du marchand recruté, sans rien garder de l’ancienne, une édition ou deux (LDB 06 l.258)', () => {
     const marchand = brouillon('4e', 'marchand');
     banc.getState().recruterLeHeros({ brouillon: marchand, id: 'temoin' });
     banc.getState().recruterLeHeros({ brouillon: brouillon('4e', 'chasseur'), id: 'a' });

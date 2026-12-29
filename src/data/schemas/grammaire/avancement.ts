@@ -31,7 +31,7 @@ import {
   specRef,
 } from './ref';
 
-/** LDB 05 l.484, l.514-531 */
+/** LDB 06 l.168, l.198-215 */
 const tirage = tirageSurTable(ref(idDe('talentsAleatoires', undefined, { nue: true })));
 export type TirageDeTalents = z.output<typeof tirage>;
 
@@ -48,7 +48,7 @@ export function avancement<T extends TypeEntite>(type: T, options: readonly z.Zo
   return unionDeFormes([reference, pick(type, options), ...options]);
 }
 
-/** LDB 05 l.484, l.514-531 */
+/** LDB 06 l.168, l.198-215 */
 export const talentDEspece = avancement('talent', [tirage]);
 
 /** Un emplacement d'avancement de `type`, à la sortie du parse (`avancement`). */
@@ -63,7 +63,7 @@ export function rangDeLEmplacement(emplacements: readonly object[], cible: RefAS
   });
 }
 
-/** EDOC 13 l.143 */
+/** EDOC 095 l.13 */
 export const mutationALEntreeDeNiveauSchema = structureDuDomaine(nommerChamps(
   z.strictObject({ chance: z.number().int().min(1).max(100), colonnes: z.partialRecord(mutationKindSchema, chaosAlignSchema).optional() }),
   { chance: { label: 'Chance (%)' }, colonnes: { label: 'Colonne du Tableau des mutations, par nature' } },

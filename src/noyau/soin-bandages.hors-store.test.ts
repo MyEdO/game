@@ -1,7 +1,7 @@
 /**
  * Les Bandages dans le soin (#3059 I3) : le Test déclaré (Guérison / Dextérité), les Bandages engagés, et l'issue que
- * sa validation applique. LDB 74 l.41 ; LDB 09 l.260-261 ; LDB 16 l.107 ; LDB 18 l.308-311 ;
- * LDB 10 l.19, l.897-899 ; LDB 23 l.209. Valeurs de lacune (orchestrateur, 2026-11-03) : une unité s'use, la Dextérité
+ * sa validation applique. LDB 74 l.41 ; LDB 09 l.260-261 ; LDB 16 l.107 ; LDB 18 l.306-309 ;
+ * LDB 10 l.19, l.897-899 ; LDB 23 l.207. Valeurs de lacune (orchestrateur, 2026-11-03) : une unité s'use, la Dextérité
  * retire 1 État, Intermédiaire (+0).
  */
 import { etapeDuSoinDe, forcerLeSoin, imposerAuSoin, lancerLeSoin, poserLIssue, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
@@ -250,7 +250,7 @@ describe('Hémorragie sous Bandages (LDB 09 l.261 ; LDB 74 l.41)', () => {
   });
 });
 
-describe('Blessures et Aide Médicale sous Bandages (LDB 09 l.260 ; LDB 18 l.311)', () => {
+describe('Blessures et Aide Médicale sous Bandages (LDB 09 l.260 ; LDB 18 l.309)', () => {
   it('soin de Blessures réussi : la Blessure Critique de la rencontre est pansée (`woundDressed`) seulement sous Bandages', () => {
     for (const avec of [true, false]) {
       combat([hero({ id: 'doc', skills: GUERISON, items: [bandage('b1')] }), hero({ id: 'al', label: 'Al', wounds: blessuresDeBase(12, 3), tookCriticalThisFight: true, pos: { x: 2, y: 1 } })]);
@@ -271,7 +271,7 @@ describe('Blessures et Aide Médicale sous Bandages (LDB 09 l.260 ; LDB 18 l.311
     expect(!!enCombat('al').woundDressed).toBe(false);
   });
 
-  // LDB 18 l.311 ; LDB 16 l.107 ; décision de l'orchestrateur (2026-11-03, #3059) : le Bandage seul est une Aide Médicale.
+  // LDB 18 l.309 ; LDB 16 l.107 ; décision de l'orchestrateur (2026-11-03, #3059) : le Bandage seul est une Aide Médicale.
   it.each<[string, Partial<Combatant>, [boolean | undefined, number | undefined, number]]>([
     ['une séquelle en attente est levée, l’Hémorragique sans verrou reste', { conditions: [{ id: 'hemorragique', value: 3 }], traumas: [{ traumaId: 'z', awaitingMedicalAid: true }] as never }, [false, 3, 1]],
     ['un Hémorragique verrouillé « par Aide Médicale » est retiré', { conditions: [{ id: 'hemorragique', value: 1, unlockBy: 'medicalAid' }] }, [undefined, undefined, 1]],
@@ -294,7 +294,7 @@ describe('Blessures et Aide Médicale sous Bandages (LDB 09 l.260 ; LDB 18 l.311
     expect(banc.getState().medic?.acte).toBeUndefined();
   });
 
-  it.each([['soi-même', 'doc'], ['un autre', 'al']])('poser un Bandage sur %s porte l’Aide Médicale, sans Test ni Compétence, d’une Action (LDB 18 l.311 ; AA 11 l.98)', (_qui, id) => {
+  it.each([['soi-même', 'doc'], ['un autre', 'al']])('poser un Bandage sur %s porte l’Aide Médicale, sans Test ni Compétence, d’une Action (LDB 18 l.309 ; AA 84 l.95)', (_qui, id) => {
     const blesse = { traumas: [{ traumaId: 'z', awaitingMedicalAid: true }] as never };
     combat([hero({ id: 'doc', wounds: blessuresDeBase(12), items: [bandage('b1')], ...(id === 'doc' ? blesse : {}) }), hero({ id: 'al', label: 'Al', wounds: blessuresDeBase(12), pos: { x: 2, y: 1 }, ...(id === 'al' ? blesse : {}) })]);
     const g = banc.getState;
@@ -315,7 +315,7 @@ describe('Blessures et Aide Médicale sous Bandages (LDB 09 l.260 ; LDB 18 l.311
       validerLeSoin(banc);
       expect(enCombat('al').traumas![0].awaitingMedicalAid).toBe(!avec);
       const aides = banc.getState().battle!.log.slice(avant).map((l) => l.entree).filter((e) => e.sorte === 'fait' && e.fait.genre === 'aideMedicale');
-      expect(aides.map((e) => (e.sorte === 'fait' ? e.fait.cible : null)), 'une Aide Médicale par acte (LDB 18 l.308-311)').toEqual(avec ? ['al'] : []);
+      expect(aides.map((e) => (e.sorte === 'fait' ? e.fait.cible : null)), 'une Aide Médicale par acte (LDB 18 l.306-309)').toEqual(avec ? ['al'] : []);
       expect(enCombat('doc').items!.length).toBe(avec ? 0 : 1);
       const usees = banc.getState().battle!.log.slice(avant).flatMap(({ entree: e }) => (e.sorte === 'fait' && e.fait.genre === 'possession' ? [[e.fait.cible, e.fait.valeur, e.source]] : []));
       expect(usees, 'l’unité usée se dit chez son porteur, sous l’acte de Soin').toEqual(avec ? [['doc', -1, { entite: { kind: 'action', id: 'soins' } }]] : []);
@@ -323,7 +323,7 @@ describe('Blessures et Aide Médicale sous Bandages (LDB 09 l.260 ; LDB 18 l.311
   });
 });
 
-describe('+DR des Talents « Tests : » et inversion sur le soin (LDB 10 l.19, l.897-899 ; LDB 23 l.209)', () => {
+describe('+DR des Talents « Tests : » et inversion sur le soin (LDB 10 l.19, l.897-899 ; LDB 23 l.207)', () => {
   it('Pansement de fortune en Round de combat : la Guérison réussie gagne +1 DR au jet', () => {
     const doc = hero({ id: 'doc', skills: GUERISON, talents: [{ talentId: 'pansement-de-fortune', times: 1 }] as never });
     for (let seed = 1; seed < 40; seed++) {

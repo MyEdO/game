@@ -229,7 +229,7 @@ export function sortiesDeLaCreation(get: Get, set: Set) {
  *  demeure céleste sur le même Tableau ; chaque Talent d'espèce tiré sur sa table, et la spécialisation d'un Talent que
  *  personne ne choisit (1dN parmi les libres) ; chaque d10 de la bourse de départ, et les dés de chaque dotation ; chaque
  *  réservoir du nom (1dN), chaque jet du physique, et la prédiction de sa mort sur la table de son Talent. LDB 04 l.91 ; LDB 10 l.315 ; CRB 006 l.5-17 ; CRB 021 l.203 ; LDB 76 l.45 ; LDB 85 l.245 ;
- *  LDB 05 l.208-212, l.337, l.484, l.552, l.574-580, l.621-633, l.701-768 ; LDB 10 l.17 ; CRB 006 l.29 ; AA 02 l.109-113 ; ADE II 03 l.36-63, l.496, l.514 ; HEPG 19 l.13, l.27 ; HEPG 20 l.9 ; #6048 */
+ *  LDB 05 l.208-212, LDB 06 l.21, l.168, l.236, l.258-264, l.305-317, l.385-452 ; LDB 10 l.17 ; CRB 006 l.29 ; AA 10 l.5-9 ; ADE II 18 l.9-36, ADE II 20 l.90, l.108 ; HEPG 19 l.13, l.27 ; HEPG 20 l.9 ; #6048 */
 export const GENRES_D_ETAPE = [
   'tirageDEspece',
   'tirageDEspeceParCarriere',
@@ -256,7 +256,7 @@ export const GENRES_D_ETAPE = [
 type GenreDeLaCreation = (typeof GENRES_D_ETAPE)[number];
 
 /** Les d10 des dix 2d10 du brouillon `d`, deux par Caractéristique dans l'ordre de `CHAR_KEYS`, au rang de sa relance.
- *  LDB 05 l.337, l.341 */
+ *  LDB 06 l.21, l.25 */
 const etapesDesCaracteristiques = (d: CreatorDraft, porteur: string): (BuiltCascadeStep | undefined)[] =>
   CHAR_KEYS.flatMap((k) => [k, k]).map((k, i) => dieStep({
     id: `jetDeCaracteristique-${porteur}-${d.charRerolls}-${i}`, kind: 'jetDeCaracteristique', actorId: porteur, spec: { n: 1, sides: 10 },
@@ -264,7 +264,7 @@ const etapesDesCaracteristiques = (d: CreatorDraft, porteur: string): (BuiltCasc
   }));
 
 /** Les d10 qui manquent à la bourse du brouillon `d` au Statut du niveau `niveau`, au rang de leur face
- *  (`facesDeLaBourse`), puis les dés de chaque dotation sans total (`desDesDotations`). LDB 05 l.552, l.574-580 */
+ *  (`facesDeLaBourse`), puis les dés de chaque dotation sans total (`desDesDotations`). LDB 06 l.236, l.258-264 */
 function etapesDesPossessions(d: CreatorDraft, porteur: string, cat: Catalogue, niveau?: number): (BuiltCascadeStep | undefined)[] {
   const { tier, standing } = draftStatus(d, niveau, cat);
   const { n, sides } = gainDeStatut(tier, standing).de;
@@ -285,7 +285,7 @@ const etapeDuPlan = (porteur: string, { cle, spec: { n, sides }, libelle, graine
 });
 
 /** Un dé par réservoir encore à tirer du nom du brouillon `d` (`jetsDuNom`), à autant de faces qu'il a d'éléments ; aucun
- *  pour un réservoir d'un seul. LDB 05 l.621-633 ; NADJ 15 l.55-72 ; ADE II 02 l.325-382 */
+ *  pour un réservoir d'un seul. LDB 06 l.305-317 ; NADJ 51 l.55-72 ; ADE II 08 l.224-281 */
 function etapesDuNom(d: CreatorDraft, porteur: string, cat: Catalogue): (BuiltCascadeStep | undefined)[] {
   if (!d.jetsDuNom) return [];
   const { race, rangs } = d.jetsDuNom;
@@ -300,7 +300,7 @@ function etapesDuNom(d: CreatorDraft, porteur: string, cat: Catalogue): (BuiltCa
 const LIBELLE_DU_TRAIT = { age: 'crea.vue.age', height: 'crea.vue.taille', yeux: 'crea.vue.yeux', cheveux: 'crea.vue.cheveux' } as const;
 
 /** Les dés de chaque jet du physique du brouillon `d` (`desDuPhysique`), au rang de chacun dans son trait ; aucune étape
- *  pour un trait sans dé. LDB 05 l.701-768 */
+ *  pour un trait sans dé. LDB 06 l.385-452 */
 const etapesDuPhysique = (d: CreatorDraft, porteur: string, cat: Catalogue): (BuiltCascadeStep | undefined)[] =>
   desDuPhysique(d, cat).flatMap(({ trait, de: { n, sides } }, i, des) => (n === 0 ? [] : [dieStep({
     id: `jetDuPhysique-${porteur}-${trait}-${des.slice(0, i).filter((x) => x.trait === trait).length}`, kind: 'jetDuPhysique', actorId: porteur, spec: { n, sides },
@@ -312,7 +312,7 @@ const deDeLaCreation = (kind: GenreDeLaCreation, porteur: string, faces: number,
   dieStep({ id: `${kind}-${porteur}`, kind, label, actorId: porteur, spec: { n: 1, sides: faces }, ...(meta && { meta }) });
 
 /** Les Tableaux des Races aléatoires (`especesAleatoires`), un par table imprimée : la ligne tirée est l'espèce
- *  nominale de sa race. LDB 04 l.93-101 ; NADJ 14 l.66-75 ; ADE II 02 l.112-121 */
+ *  nominale de sa race. LDB 04 l.93-101 ; NADJ 50 l.11-20 ; ADE II 08 l.11-20 */
 const tablesDesRaces = memoParIdentite((cat: Catalogue) => new Map(collectionDuCatalogue('especesAleatoires', cat).map((doc): [string, TableStepDef] => [doc.id, {
   label: dataLabel(doc.label),
   die: deDeLaTableTiree(doc),
@@ -322,8 +322,8 @@ const tablesDesRaces = memoParIdentite((cat: Catalogue) => new Map(collectionDuC
 }])));
 
 /** Le Tableau des Classes et Carrières aléatoires, une table par colonne, et par colonne avec sa portion
- *  (`tableDeCarrieres`), et la table de chaque variante : la ligne tirée est la carrière. LDB 05 l.214-299 ; MDG 09 l.9 ;
- *  AA 02 l.109-128 ; VDM 03 l.17-31 */
+ *  (`tableDeCarrieres`), et la table de chaque variante : la ligne tirée est la carrière. LDB 05 l.214-299 ; MDG 39 l.9 ;
+ *  AA 10 l.5-24 ; VDM 14 l.17-31 */
 const tablesDesCarrieres = memoParIdentite((cat: Catalogue) => new Map(collectionDuCatalogue('carrieresAleatoires', cat).map((doc): [string, TableStepDef] => {
   const { die, entries } = doc.kind === 'variante'
     ? { die: deDeLaTableTiree(doc), entries: doc.entries }
@@ -338,7 +338,7 @@ const tablesDesCarrieres = memoParIdentite((cat: Catalogue) => new Map(collectio
 })));
 
 /** L'étape du jet de carrière de `d` sur la table de sa colonne, avec les Côtiers s'il les a pris (`coastalSwap`) ;
- *  aucune sans espèce. LDB 05 l.210-212 ; MDG 09 l.9 */
+ *  aucune sans espèce. LDB 05 l.210-212 ; MDG 39 l.9 */
 function etapeDeLaCarriere(d: CreatorDraft, porteur: string, cat: Catalogue): BuiltCascadeStep | undefined {
   return jetSurLaColonne(d, porteur, cat, { id: `tirageDeCarriere-${porteur}-${d.careerRolls.length}`, kind: 'tirageDeCarriere' });
 }
@@ -350,7 +350,7 @@ function jetSurLaColonne(d: CreatorDraft, porteur: string, cat: Catalogue, propr
 }
 
 /** L'étape du second lancer du jet de carrière `i` de `d`, sur la table de sa variante (`varianteDuJet`) ; aucune
- *  sans variante à tirer. AA 02 l.109-113 ; VDM 03 l.17-19 */
+ *  sans variante à tirer. AA 10 l.5-9 ; VDM 14 l.17-19 */
 function etapeDuSecondLancer(d: CreatorDraft, porteur: string, cat: Catalogue, i: number): BuiltCascadeStep | undefined {
   const variante = varianteDuJet(d, i, cat);
   return variante && tableStep({
@@ -363,7 +363,7 @@ function etapeDuSecondLancer(d: CreatorDraft, porteur: string, cat: Catalogue, i
 const tableDuSousTirage = (signes: string, rangee: string): string => `${signes}/${rangee}`;
 
 /** Le Tableau des Signes astrologiques, une ligne par rangée imprimée, et la table du sous-tirage de chaque rangée à
- *  variantes ; aucune pour un catalogue sans signes. ADE II 03 l.42-63 */
+ *  variantes ; aucune pour un catalogue sans signes. ADE II 18 l.15-36 */
 const tablesDesSignes = memoParIdentite((cat: Catalogue): ReadonlyMap<string, TableStepDef> => {
   const rangees = collectionDuCatalogue('stars', cat).filter((s) => !s.sub);
   if (!rangees.length) return new Map();
@@ -386,7 +386,7 @@ const tablesDesSignes = memoParIdentite((cat: Catalogue): ReadonlyMap<string, Ta
 });
 
 /** L'étape du jet du signe astral du porteur `porteur` sur le Tableau des Signes astrologiques, ou, au jet `jet` d'une
- *  rangée à variantes, sur la table de son sous-tirage. ADE II 03 l.36, l.63 */
+ *  rangée à variantes, sur la table de son sous-tirage. ADE II 18 l.9, l.36 */
 function etapeDuSigne(porteur: string, cat: Catalogue, jet?: number): BuiltCascadeStep | undefined {
   const signes = cat['stars.json'].id;
   const commun = { actorId: porteur, label: t('crea.etape.signe'), stake: stakeRef('flux', 'signe-astrologique', undefined, cat) };
@@ -399,7 +399,7 @@ function etapeDuSigne(porteur: string, cat: Catalogue, jet?: number): BuiltCasca
 }
 
 /** L'étape du jet de l'ascendant, ou de la demeure céleste `demeure`, du porteur `porteur` sur le Tableau des Signes
- *  astrologiques. ADE II 03 l.496, l.514 */
+ *  astrologiques. ADE II 20 l.90, l.108 */
 function etapeDeLAstrologie(porteur: string, cat: Catalogue, demeure?: { id: string; label: string }): BuiltCascadeStep | undefined {
   return tableStep({
     id: `tirageDeLAstrologie-${porteur}-${demeure?.id ?? 'ascendant'}`, kind: 'tirageDeLAstrologie', actorId: porteur,
@@ -419,7 +419,7 @@ function etapeDeLaDestinee(d: CreatorDraft, porteur: string, cat: Catalogue): Bu
 }
 
 /** Les Tableaux des Talents aléatoires (`talentsAleatoires`), un par table imprimée : la ligne tirée est le Talent.
- *  LDB 05 l.514-531 ; CRB 006 l.31-54 */
+ *  LDB 06 l.198-215 ; CRB 006 l.31-54 */
 const tablesDesTalents = memoParIdentite((cat: Catalogue) => new Map(collectionDuCatalogue('talentsAleatoires', cat).map((doc): [string, TableStepDef] => {
   const { die, entries } = tableDeTalents({ id: doc.id }, cat);
   return [doc.id, {
@@ -431,7 +431,7 @@ const tablesDesTalents = memoParIdentite((cat: Catalogue) => new Map(collectionD
   }];
 })));
 
-/** L'étape du jet du Talent d'espèce `tirage` sur sa table. LDB 05 l.484 ; CRB 006 l.29 */
+/** L'étape du jet du Talent d'espèce `tirage` sur sa table. LDB 06 l.168 ; CRB 006 l.29 */
 function etapeDuTalent(porteur: string, cat: Catalogue, { adresse, rang, table }: TirageDeTalentAFaire): BuiltCascadeStep | undefined {
   return tableStep({
     id: `tirageDeTalent-${porteur}-${adresse}-${rang}`, kind: 'tirageDeTalent', label: t('ref.talentAleatoire'), actorId: porteur,
@@ -439,7 +439,7 @@ function etapeDuTalent(porteur: string, cat: Catalogue, { adresse, rang, table }
   });
 }
 
-/** Les étapes de la relance du Talent d'espèce tiré à `adresse`, aucune s'il n'est pas un doublon. LDB 05 l.484 */
+/** Les étapes de la relance du Talent d'espèce tiré à `adresse`, aucune s'il n'est pas un doublon. LDB 06 l.168 */
 const etapesDeLaRelance = (d: CreatorDraft, porteur: string, cat: Catalogue, adresse: string): (BuiltCascadeStep | undefined)[] =>
   speciesTalentRandomDrawn(d, cat).filter((x) => x.adresse === adresse && x.doublon).map((x) => etapeDuTalent(porteur, cat, { ...x, rang: x.rang + 1 }));
 
@@ -687,7 +687,7 @@ export const TABLES = {
       return { applique: [entreeDeDonnee({ category: 'careers', id }, { nature: 'carriereTiree', jet: roll })], ...(suivante && { insert: [suivante] }) };
     },
     /** La carrière de la rangée de la variante que le dé tombé atteint, au jet de carrière de l'étape
-     *  (`avecLeSecondLancer`). AA 02 l.109-113 */
+     *  (`avecLeSecondLancer`). AA 10 l.5-9 */
     secondLancerDeCarriere: (get, set, step) => {
       const ou = ouMene(get, step.actorId);
       const i = garanti(step.meta?.jetDeCarriere, step.id, 'jet de carrière du second lancer');
@@ -695,13 +695,13 @@ export const TABLES = {
       ecrire(get, set, ou, avecLeSecondLancer(menee(get, ou).brouillon, i, roll, get().catalogue));
       return { applique: [entreeDeDonnee({ category: 'careers', id }, { nature: 'carriereTiree', jet: roll })] };
     },
-    /** La face du d10 suivant des dix 2d10 (`avecLaFaceDeCaracteristique`). LDB 05 l.337 */
+    /** La face du d10 suivant des dix 2d10 (`avecLaFaceDeCaracteristique`). LDB 06 l.21 */
     jetDeCaracteristique: (get, set, step) => {
       const ou = ouMene(get, step.actorId);
       ecrire(get, set, ou, avecLaFaceDeCaracteristique(menee(get, ou).brouillon, garanti(step.de?.result, step.id, 'dé tombé').roll));
     },
     /** Le signe de la rangée que le d100 tombé atteint (`avecLeJetDuSigne`) ; une rangée à variantes appelle son
-     *  sous-tirage. ADE II 03 l.36-63 */
+     *  sous-tirage. ADE II 18 l.9-36 */
     tirageDuSigne: (get, set, step) => {
       const ou = ouMene(get, step.actorId);
       const c = menee(get, ou);
@@ -712,7 +712,7 @@ export const TABLES = {
       ecrire(get, set, ou, avecLeJetDuSigne(c.brouillon, roll, undefined, cat));
       return { applique };
     },
-    /** La variante de la rangée du jet de l'étape que le dé tombé atteint (`avecLeJetDuSigne`). ADE II 03 l.63 */
+    /** La variante de la rangée du jet de l'étape que le dé tombé atteint (`avecLeJetDuSigne`). ADE II 18 l.36 */
     sousTirageDuSigne: (get, set, step) => {
       const ou = ouMene(get, step.actorId);
       const jet = garanti(step.meta?.jetDuSigne, step.id, 'jet du signe');
@@ -721,7 +721,7 @@ export const TABLES = {
       return { applique: [entreeDeDonnee({ category: 'stars', id }, { nature: 'signeTire', jet: roll })] };
     },
     /** La rangée imprimée que le d100 tombé atteint, posée à l'ascendant ou à la demeure céleste de l'étape
-     *  (`avecLeJetDeLAstre`). ADE II 03 l.496, l.514 */
+     *  (`avecLeJetDeLAstre`). ADE II 20 l.90, l.108 */
     tirageDeLAstrologie: (get, set, step) => {
       const ou = ouMene(get, step.actorId);
       const { roll, id } = garanti(step.table?.result, step.id, 'ligne tirée');
@@ -730,7 +730,7 @@ export const TABLES = {
       return { applique: [entreeDeDonnee({ category: 'stars', id }, { nature: 'astreTire', jet: roll, ...(demeure && { demeure }) })] };
     },
     /** Le Talent d'espèce de la rangée que le jet tombé atteint (`avecLeJetDuTalent`) ; un doublon dont la procédure impose
-     *  la relance appelle le rang suivant. LDB 05 l.484 ; CRB 006 l.29 */
+     *  la relance appelle le rang suivant. LDB 06 l.168 ; CRB 006 l.29 */
     tirageDeTalent: (get, set, step) => {
       const ou = ouMene(get, step.actorId);
       const c = menee(get, ou);
@@ -754,13 +754,13 @@ export const TABLES = {
       const spec = specialisationsLibres(brouillon, cible, cat)[garanti(step.de?.result, step.id, 'dé tombé').total - 1];
       ecrire(get, set, ou, avecLaSpecialisation(brouillon, cible, garanti(spec, step.id, 'spécialisation tombée'), cat));
     },
-    /** La face du d10 suivant de la bourse (`facesDeLaBourse`). LDB 05 l.574-580 */
+    /** La face du d10 suivant de la bourse (`facesDeLaBourse`). LDB 06 l.258-264 */
     jetDeBourse: (get, set, step) => {
       const ou = ouMene(get, step.actorId);
       const { brouillon } = menee(get, ou);
       ecrire(get, set, ou, { ...brouillon, facesDeLaBourse: [...brouillon.facesDeLaBourse, garanti(step.de?.result, step.id, 'dé tombé').roll] });
     },
-    /** Le total naturel des dés de la dotation de l'étape, sous son adresse (`jetsDesDotations`). LDB 05 l.552 */
+    /** Le total naturel des dés de la dotation de l'étape, sous son adresse (`jetsDesDotations`). LDB 06 l.236 */
     jetDeDotation: (get, set, step) => {
       const ou = ouMene(get, step.actorId);
       const { brouillon } = menee(get, ou);
@@ -775,7 +775,7 @@ export const TABLES = {
       const { porteur, faces } = garanti(brouillon.desDuPlan, step.id, 'dés du plan');
       ecrire(get, set, ou, { ...brouillon, desDuPlan: { porteur, faces: { ...faces, [cle]: garanti(step.de?.result, step.id, 'dé tombé').roll } } });
     },
-    /** Le rang tombé dans le réservoir suivant du nom (`avecLesRangsDuNom`). LDB 05 l.621-633 */
+    /** Le rang tombé dans le réservoir suivant du nom (`avecLesRangsDuNom`). LDB 06 l.305-317 */
     jetDuNom: (get, set, step) => {
       const ou = ouMene(get, step.actorId);
       const { brouillon } = menee(get, ou);
@@ -783,7 +783,7 @@ export const TABLES = {
       ecrire(get, set, ou, avecLesRangsDuNom(brouillon, race, [...rangs, garanti(step.de?.result, step.id, 'dé tombé').roll], get().catalogue));
     },
     /** Le total naturel des dés du trait de l'étape (`avecLeJetDuPhysique`) ; le dé en plus qu'il appelle s'insère
-     *  (`desDuTrait`). LDB 05 l.701-768 */
+     *  (`desDuTrait`). LDB 06 l.385-452 */
     jetDuPhysique: (get, set, step) => {
       const ou = ouMene(get, step.actorId);
       const { brouillon: avant, porteur } = menee(get, ou);

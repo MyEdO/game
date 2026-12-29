@@ -1,6 +1,6 @@
 /**
  * LE SIÈGE D'UNE PLACE (MyEdO/game#7708) : les vivres d'un lieu enfermé, la faim de sa garnison, ce qu'elle consent pour se
- * rendre, et ce que le camp coûte à l'assiégeant. AA 04 l.319-321 ; ADE II 08 l.56 ; valeurs maison
+ * rendre, et ce que le camp coûte à l'assiégeant. AA 21 l.261-263 ; ADE II 27 l.42 ; valeurs maison
  */
 
 /** Les conditions de reddition, de la plus douce à la plus dure. EERC 102 l.45 */
@@ -14,14 +14,14 @@ export interface VivresDUnePlace { readonly rations: number; readonly faim?: num
 
 /** Les jours que garde une place close pour ses hommes. EERC 103 l.29 ; valeur maison */
 export const JOURS_DE_RESERVE = 28;
-/** Les jours sans vivres au bout desquels une garnison se rend ou se disperse. ADE II 08 l.56 */
+/** Les jours sans vivres au bout desquels une garnison se rend ou se disperse. ADE II 27 l.42 */
 export const JOURS_SANS_VIVRES = 2;
 /** Les jours de résistance où une garnison consent à chaque condition. Valeur maison. */
 const SEUILS: Record<ConditionDeReddition, number> = { libreSortie: 7, prisonniers: 0, pillage: -4 };
 /** Ce que valent à la résistance des secours en marche, et un assaut que l'assiégeant est de taille à gagner. Valeurs maison. */
 const ESPOIR_DE_SECOURS = 14;
 const MURS_INTENABLES = -7;
-/** La part des hommes d'un camp que la maladie prend par semaine, et en hiver. AA 04 l.319 ; valeurs maison */
+/** La part des hommes d'un camp que la maladie prend par semaine, et en hiver. AA 21 l.261 ; valeurs maison */
 const MALADIE_DU_CAMP = 1 / 20;
 const MALADIE_D_HIVER = 1 / 10;
 

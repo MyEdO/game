@@ -32,7 +32,7 @@ const catalogue = catalogueDeTest({
     id: 'combat-cadavre-recent', type: 'reglesOptionnelles', label: 'Cadavre récent', ref: 'LDB 85 l.17',
     group: 'Combat', kind: 'flag', default: true,
   }, {
-    id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation révisée', ref: 'VDM 02 l.5-7',
+    id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation révisée', ref: 'VDM 10 l.5-7',
     group: 'Magie', kind: 'flag', default: false,
   }],
   'regles.json': REGLES_DE_MAGIE,

@@ -213,7 +213,7 @@ describe('spellActionValue — la valeur réelle de tout effet, sur une seule é
   });
 });
 
-describe('oppositionDiscount — Sorts de Contact / résistés (LDB 46 l.103-105)', () => {
+describe('oppositionDiscount — Sorts de Contact / résistés (LDB 46 l.106-108)', () => {
   const caster = () => combatant({ characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 40, 'force-mentale': 40, sociabilite: 40 } });
   const target = () => combatant({ id: 'h', characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 40, 'force-mentale': 40, sociabilite: 40 } });
   const spell = (opposed?: SpellData['opposed']): SpellData => ({ id: idDeFixtureSousCatalogue('spell', 'opposition-du-score', undefined, CAT), type: 'spells', label: 'Sort', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', opposed, source: SOURCE });
@@ -237,7 +237,7 @@ describe('oppositionDiscount — Sorts de Contact / résistés (LDB 46 l.103-105
  * (`combatValue + combineMods`). Aucune garde ne l'observait : un changement de règle de combinaison
  * déplaçait ses probabilités en silence (mesuré : 0,20 → 0,10 à 4 pions Exténué, l'espérance de
  * dégâts divisée par deux). Ici la marche est EXIGÉE, pion par pion : chaque État coûte ses 10 points
- * de cible (`LDB 16 l.11`), jamais absorbés par le plafond des Difficultés (`LDB 14 l.48/95`).
+ * de cible (`LDB 16 l.11`), jamais absorbés par le plafond des Difficultés (`LDB 14 l.48/93`).
  */
 describe('hitProbability — chaque pion d’État coûte sa marche à l’IA (CC 40, monotone)', () => {
   const cible = () => combatant({ id: 'B', kind: 'heros', pos: { x: 1, y: 0 } });
@@ -318,7 +318,7 @@ it('le clone conserve la limite de pions de son propre catalogue', () => {
   }
 });
 
-describe('expectedSpellOutput — Projectile magique (LDB 46 l.101 ; CRB 070 l.31, l.77)', () => {
+describe('expectedSpellOutput — Projectile magique (LDB 46 l.104 ; CRB 070 l.31, l.77)', () => {
   it('le DR moyen pèse sur l’espérance au Livre de base, jamais au cœur 5e, faute de DR versé', () => {
     const projectile = { id: idDeFixtureSousCatalogue('spell', 'projectile-du-score', undefined, CAT), type: 'spells', label: 'Projectile', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: SOURCE, missile: true, damage: 5 } satisfies SpellData;
     const L = combatant(); // BFM 4

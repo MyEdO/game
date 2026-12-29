@@ -1,4 +1,4 @@
-/** CE QU'UNE CAPACITÉ MAGIQUE FAIT À SON OBJET (MyEdO/game#740). ADE II 04 l.343-396 */
+/** CE QU'UNE CAPACITÉ MAGIQUE FAIT À SON OBJET (MyEdO/game#740). ADE II 21 l.341-394 */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { structureDuDomaine } from './interne/domaine';
@@ -16,7 +16,7 @@ import { weaponRangeSpecSchema } from './valeurs/armes';
 
 const admission = (raison: string, ticket = 740) => ({ raison, ticket });
 
-/** ADE II 04 l.393-394 */
+/** ADE II 21 l.391-392 */
 export const protectriceMajoreeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   value: z.number(),
   contre: enumNomme({ distance: 'Arme à distance' }).optional(),
@@ -25,7 +25,7 @@ export const protectriceMajoreeSchema = structureDuDomaine(nommerChamps(z.strict
   contre: { label: 'Contre', hint: 'Vide, contre toute attaque' },
 }), admission('la majoration de l’Atout Protectrice : seule la capacité d’une Qualité la déclare'));
 
-/** ADE II 04 l.368, l.370, l.395 ; SKC 23 l.33 */
+/** ADE II 21 l.366, l.368, l.393 ; SKC 23 l.33 */
 export const sauvegardeSchema = nommerChamps(z.strictObject({
   faces: z.number(),
   sens: enumNomme({ auMoins: 'au moins', auPlus: 'au plus' }),
@@ -38,7 +38,7 @@ export const sauvegardeSchema = nommerChamps(z.strictObject({
   contre: { label: 'Contre', hint: 'Vide, contre toute attaque ; d’une pièce d’armure, celle qui touche où elle est portée' },
 });
 
-/** ADE II 04 l.147 */
+/** ADE II 21 l.147 */
 export const severiteDesCritiquesSchema = structureDuDomaine(nommerChamps(z.strictObject({
   value: z.number(),
   localisations: z.array(critTableSchema).min(1),
@@ -58,7 +58,7 @@ export const baisseDIndiceSchema = structureDuDomaine(nommerChamps(z.strictObjec
   jamaisAZeroAvec: { label: 'Jamais sous 1 avec', hint: 'L’objet qui a cette autre Qualité garde un Indice d’au moins 1' },
 }), admission('ce qu’une Qualité retire à l’Indice d’une autre : seule la capacité d’une Qualité le déclare', 7464));
 
-/** Ce qu'une Qualité donne à son objet, sans condition ou selon l'objet. ADE II 04 l.216, l.224, l.239, l.266-270 ; DPG 34 l.33, l.45 */
+/** Ce qu'une Qualité donne à son objet, sans condition ou selon l'objet. ADE II 21 l.214, l.222, l.237, l.264-268 ; DPG 34 l.33, l.45 */
 export const donsDeLaQualite = () => ({
   effects: z.array(mecaniqueDe({ 'grantPsychTrait.envers': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
   passive: passifsDe(mecaniqueDe({ suspensionsPassives: 'admis', 'grantTrait.sAjoute': 'admis', 'grantTalent.sAjoute': 'admis', 'aura.rayonRunique': 'admis' }).gameOp).optional(),
@@ -91,7 +91,7 @@ export const projectionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   effects: { label: 'Effets déclenchés' },
 }), admission('le tir sans Dégâts que projette l’arme tenue : seule la capacité d’une Qualité le déclare', 7464));
 
-/** ADE II 04 l.287 */
+/** ADE II 21 l.285 */
 export const voleeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   count: diceSpecSchema,
   radiusM: z.number().positive(),
@@ -100,7 +100,7 @@ export const voleeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   radiusM: { label: 'Rayon (m)', hint: 'Autour de la cible principale, les cibles secondaires possibles' },
 }), admission('la volée d’un projectile qui se divise : seule la capacité d’une Qualité la déclare', 739));
 
-/** ADE II 04 l.278 */
+/** ADE II 21 l.276 */
 export const recuperationDeMunitionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   chance: z.number().int().min(1).max(100),
   chanceSurSolDefavorable: z.number().int().min(1).max(100),
@@ -118,8 +118,8 @@ export const LIBELLES_DES_DONS = {
 } as const;
 
 /** Ce qu'une Qualité, dont les capacités ont la forme `capacites`, ajoute ou retire à l'objet de ce type, d'un de ces Groupes, ou
- *  qui en a au moins `exemplaires` et au plus `exemplairesMax` : la clause joue une fois par objet, non par exemplaire. ADE II 04 l.224, l.228, l.233, l.343,
- *  l.365 ; DPG 33 l.19 ; DPG 34 l.225 */
+ *  qui en a au moins `exemplaires` et au plus `exemplairesMax` : la clause joue une fois par objet, non par exemplaire. ADE II 21 l.222, l.226, l.231, l.341,
+ *  ADE II 21 l.363 ; DPG 33 l.19 ; DPG 34 l.225 */
 export const clauseDObjetDe = <C,>(capacites: z.ZodType<C>) => structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
   type: genreDArmeSchema.optional(),
   groupes: refs('weaponGroup', { min: 1 }).optional(),
@@ -139,10 +139,10 @@ export const clauseDObjetDe = <C,>(capacites: z.ZodType<C>) => structureDuDomain
   remove: { label: 'Qualités retirées' },
 }), 'clauseDObjetDe', 'clause', { capabilities: capacites }), admission('ce qu’une Qualité donne selon son objet : seule `qualities.json` le déclare'));
 
-/** D'où une Qualité agit encore sur son porteur, l'objet ni porté ni tenu : au fourreau, ou où qu'il soit sur lui. ADE II 04 l.171, l.212 */
+/** D'où une Qualité agit encore sur son porteur, l'objet ni porté ni tenu : au fourreau, ou où qu'il soit sur lui. ADE II 21 l.171, l.210 */
 export const porteeDeLaQualiteSchema = enumNomme({ fourreau: 'Même au fourreau', sac: 'Même au sac' });
 
-/** Ce que l'objet prend chaque matin à son porteur pour que sa magie persiste. ADE II 04 l.172 */
+/** Ce que l'objet prend chaque matin à son porteur pour que sa magie persiste. ADE II 21 l.172 */
 export const entretienDObjetSchema = structureDuDomaine(nommerChamps(z.strictObject({
   blessures: z.number().int().positive(),
   reprise: z.number().int().positive(),
@@ -152,7 +152,7 @@ export const entretienDObjetSchema = structureDuDomaine(nommerChamps(z.strictObj
 }), { raison: 'l’entretien quotidien d’un objet : seule une Qualité le déclare', ticket: 738 });
 
 /** Le grief qu'un peuple garde contre qui porte l'objet : `visite`, la table (`tables.json`) dont la première rangée se joue
- *  à chaque interlude de ce porteur ; `sauf`, les Qualités de l'objet qui l'en délient. ADE II 04 l.160, l.361, l.363 */
+ *  à chaque interlude de ce porteur ; `sauf`, les Qualités de l'objet qui l'en délient. ADE II 21 l.160, l.359, l.361 */
 export const griefDeQualiteSchema = structureDuDomaine(nommerChamps(z.strictObject({
   peuple: ref('groupe'),
   visite: ref('table', undefined, 'parValeur'),

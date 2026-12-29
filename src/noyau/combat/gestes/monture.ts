@@ -88,14 +88,14 @@ function ordonnerParLaBarre(get: Get, set: Set, sens: 'plonger' | 'remonter'): v
   ordonnerLaProfondeur(get, set, garanti(coqueQuiPlonge(battle, active, catalogue), active.id, 'coque qui plonge'), sens);
 }
 
-/** L'actif `active` donne tout son Mouvement du Tour pour une monture, dit par `entrees`. LDB 14 l.182 ; EDOC 07 l.328 */
+/** L'actif `active` donne tout son Mouvement du Tour pour une monture, dit par `entrees`. LDB 14 l.180 ; EDOC 047 l.19 */
 function prendreLaMonture(get: Get, set: Set, active: Combatant, entrees: CombatEvent[]): void {
   const battle = garanti(get().battle, active.id, 'combat de la mise en selle');
   set({ battle: { ...battle, ...prendreToutLeMouvement(battle, active, echelleDe(get().scene), get().catalogue), moveSnapshot: null, action: null, reachable: new Map(), log: prolonger(get(), battle.log, entrees) } });
 }
 
 /** L'actif `active` quitte son bord ou sa selle, puis saute sur `monture` en marche (`sauterEnSelle`), pour son Mouvement.
- *  EDOC 07 l.328-330 */
+ *  EDOC 047 l.19-21 */
 function sauterSurLaMonture(get: Get, set: Set, active: Combatant, monture: Combatant, cle: TestDe<'sauter-en-marche'>): void {
   const battle = garanti(get().battle, active.id, 'combat du saut en selle'), scene = garanti(get().scene, active.id, 'scène du saut en selle'), { catalogue, forgerUnId } = get();
   const quittee = mountOf(battle, active), faits: Applique = [];
@@ -118,8 +118,8 @@ function sauterSurLaMonture(get: Get, set: Set, active: Combatant, monture: Comb
 export function gestesDeMonture(get: Get, set: Set) {
   return {
     // ── Combat monté : Monter / Descendre — MAISON [entériné 2026-07-17] (« Met les en Maison pour le
-    // moment », #526) : aucune clause de coût citable (LDB 14/15/09 + AA 9 fouillés en entier) ;
-    // cadre RAW du combat monté : LDB 14 l.175-187. ──
+    // moment », #526) : aucune clause de coût citable (LDB 14/15/09 + AA 65-74 fouillés en entier) ;
+    // cadre RAW du combat monté : LDB 14 l.173-185. ──
     // Enfourcher/descendre ne demande AUCUN jet (Chevaucher sans Test si l'on a la Compétence, LDB 09 l.112)
     // → ce n'est PAS une Action (critère : tout jet = une Action) : c'est juste du MOUVEMENT (repositionnement
     // sur/hors la monture). On consomme donc le Mouvement du tour, pas l'Action — on peut enfourcher PUIS attaquer.
@@ -169,7 +169,7 @@ export function gestesDeMonture(get: Get, set: Set) {
     perdreDeLAltitude: () => piloterLAppareil(get, set, 'perdre-de-l-altitude'),
     plonger: () => ordonnerParLaBarre(get, set, 'plonger'),
     remonter: () => ordonnerParLaBarre(get, set, 'remonter'),
-    // AA 09 l.63
+    // AA 67 l.48
     calmerLaMonture: (etat: string) => {
       const barre = barreDuGeste(get());
       if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
@@ -184,7 +184,7 @@ export function gestesDeMonture(get: Get, set: Set) {
         combatConditionCtx(active, {}, faitsDuLieu(get)), { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: monture.id, ops: [{ op: 'removeCondition', id: { id: etat }, value: aLaReussite, valueParDR: parDR }] } }, EMPTY_FLOW, { actorId: active.id });
       bus.emit(EVT.SCENE_DIRTY);
     },
-    // AA 09 l.27-30, l.44-53 ; LDB 40 l.25-31
+    // AA 67 l.13-15, l.29-38 ; LDB 40 l.25-31
     dirigerLaMonture: (cibleId: string) => {
       const barre = barreDuGeste(get());
       if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);

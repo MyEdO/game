@@ -1,7 +1,7 @@
 /**
  * Trois modes de ciblage du registre (`targetingModes.ts`), lus par la surface du noyau : le réticule de la
  * Surincantation +Cible (`LDB 47 l.28`), les candidats de la Frappe Mortelle (`LDB 14 l.9`) et la case valide d'une pose
- * de zone (portée en cases, Ligne de vue : `LDB 46 l.121`).
+ * de zone (portée en cases, Ligne de vue : `LDB 46 l.124`).
  */
 import { ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../engine/armesDeTest.testkit';
 import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
@@ -18,7 +18,7 @@ const CAT = catalogueDeTest({
   ...LIVRE_DE_SCENE,
   'lightLevels.json': LIVRE_D_AMBIANCE['lightLevels.json'].filter((niveau) => niveau.id === 'jour'),
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
-    { id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation du témoin', ref: 'VDM 02 l.5-7',
+    { id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation du témoin', ref: 'VDM 10 l.5-7',
       group: 'Magie', kind: 'flag', default: false },
   ],
   'regles.json': REGLES_DE_MAGIE,
@@ -87,7 +87,7 @@ describe('Frappe Mortelle — LDB 14 l.9', () => {
   });
 });
 
-describe('pose de zone — portée et Ligne de vue (LDB 46 l.121)', () => {
+describe('pose de zone — portée et Ligne de vue (LDB 46 l.124)', () => {
   it('une case dans la portée est valide, une case au-delà ne l’est pas', () => {
     const { hero } = combat();
     banc.setState({ pendingSiegeAim: { gunnerId: 'h1', weaponUid: 'w', radius: 2, rangeTiles: 3 } as never });

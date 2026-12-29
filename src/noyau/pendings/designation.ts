@@ -41,5 +41,5 @@ export type SortGaranti = { casterId: string; targetId: string; spellId: string;
 /** L'engin que mène un Test de Conduite et ceux qu'il traverse, dans l'ordre de sa route. EW 18 l.37 */
 export interface EperonnageEnRoute { coqueId: string; corps: string[] }
 
-/** Le décor qui surgit ailleurs, et les écarts en cases où il tient. VDM 08 l.403 */
+/** Le décor qui surgit ailleurs, et les écarts en cases où il tient. VDM 51 l.167 */
 export interface ArriveeDuDecor { decorId: string; source: string; ecarts: [dx: number, dy: number][]; dx?: number }

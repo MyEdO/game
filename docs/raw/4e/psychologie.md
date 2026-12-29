@@ -56,12 +56,12 @@ Les instincts et émotions influencent fortement la façon dont les personnages 
 > « Nos instincts et nos émotions ont une très forte influence sur la façon dont nous réagissons en fonction des circonstances. » — `LDB 21 l.5`
 
 - Lieu, lecture recommandée, révisable (#3045) : une scène porte des Groupes (`Scene.groups`) et en est la source, en vue partout dans la scène, en combat comme hors combat (`etiquetteDeScene`) ; elle n'a ni Taille, ni Indice de statbloc, ni hostilité, ni menace, et ni un Groupe joker ni un Groupe relatif ne la visent. Lecture contraire : seuls les personnes et les créatures sont des sources.
-- Objet possédé, lecture recommandée, révisable (#3045, Q4) : la fiche de la possession porte ses Groupes. Sa présence en vue déclenche la Psychologie quand un autre personnage le porte sur lui ou tient l’arme dans son set actif. Un objet dans un contenant ou détruit est absent de cette vue. Le personnage qui le porte conserve ses propres Groupes. Les Tests d’approche d’une Peur due à cette possession prennent pour position celle de son porteur tant que la possession est exposée et en vue (`LDB 21 l.27`). Un Symbole religieux porte Figures/Symboles religieux (`LDB 65 l.27`) et l’Insigne de milice porte Figures/Symboles d’autorité (`LDB 08 l.541`, `EDOC 12 l.178-179`).
-- Emprises plus fines, lectures révisables sans porteur (#3045) : la magie d'une zone de sort (Q1), le feu des zones de sort (Q3), l'eau d'un terrain (Q8) et l'élément qui a presque tué le porteur d'une Animosité acquise (Q16, `ADE II 09 l.15`) n'ont aucun porteur ; le lieu porte l'étiquette par `Scene.groups`.
-- Cibles de conduite, lecture révisable sans porteur de catalogue (#3629) : les Groupes qu'un statbloc définit par la conduite ou le jugement de son porteur, comme les maigrichons (`LDB 77 l.66`), les nains lâches (`MCLB 02 l.2015`), les Ulricains pas assez zélés (`MCLB 03 l.107`), les créanciers, les réactionnaires et les utilisateurs de mystracine (`MCLB 07 l.299`), n'ont aucun porteur de catalogue : l'auteur les pose sur le statbloc (`CustomStatblock.groups`), et la lumière (`ZI 05 l.310`) ou le sel (`MSRC 15 l.50`) sur le lieu (`Scene.groups`). Lecture contraire : un porteur se déduit de sa carrière ou de ses possessions.
-- Porteurs de catalogue, lecture recommandée, révisable (#3045) : les carrières de guerre, d'autorité et religieuses portent les Figures/Symboles du même nom (Q14 A) ; les carrières religieuses, chaque culte qui accorde des Bénédictions (par le Talent Béni), le Trait Béni et Traudl Bauer portent `religion` ; Sorcier dissident, Sorcier de village et Johen portent `sorcieres` (`LDB 08 l.1867`) ; les Humains de Middenheim et du Middenland portent `teutogen` ; les Traits Dressé, les animaux de `LDB 70 l.13-26` (chevaux, chiens, mule, poney, poulet, singe, pigeon) et le mouton et le cochon du coût de l'animal (`EDOC 07 l.100-101`) portent `animaux-domestiques` (Q7 A) ; une liste fermée de bêtes (loup, ours, araignée géante, serpent, griffon, demigriffon, vouivre, manticore, hydre, chimère, chat sauvage, lion de guerre de Chrace), avec les créatures de leur genre, porte `predateur` (`LDB 79 l.163`). La prose `maison` de chaque entrée de `groups.json` nomme ses porteurs. Lecture contraire : seule une donnée d'auteur (statbloc de scène) range un combattant dans ces Groupes.
-- Porteurs du bestiaire, lecture recommandée, révisable (#3045) : chaque créature porte le Groupe de nature que son livre lui donne, sur son entrée ou par son `genre` ; hors des bêtes monstrueuses de `LDB 79`, `monstres` va à une liste fermée : arachnarok, razorgor, gueule d'effroi, preyton, cockatrice, chimère, grand taurus, léviathan, sirène, wyrm des mers, volée de noctecorbes, expérience unique du clan Moulder, et les créatures fantastiques des Terres du Sud (stégadon, cornu, carnosaure, `ZI 10 l.30`) au Zoo impérial ; baudroye, crabe boxeur, anguille mâcheprise, gargantuan, kharibde, sangsue des abysses, léviathan-phare, léviathan noir (`MDG 16 l.5`) et l'hydre d'os, bête elle aussi (`MDG 16 l.215`), en Mer des Griffes. Hors de cette liste : le stylet, poisson comestible (`MDG 16 l.75`), la syrène bleue, morte-vivante, et le brochet du Stir, le rat-loup et le rat ogre briseur d'os, que leur texte dit monstres en passant (`ZI 04 l.59`, `l.160`, `l.199`). Une nuée porte les Groupes de ses membres ; un PNJ au profil humain sans espèce écrite porte `humain` ; le rat géant porte `rats`, le rhinox `grandes-betes` (`ADE II 02 l.983`). Sans Groupe de nature : l'amibe (`ZI 05 l.11`), le Triton, les esprits de la nature, les élémentaires, ce qui est fabriqué par magie et les familiers, dont l'auteur pose le Groupe de leur forme sur le statbloc (`CustomStatblock.groups`). Lecture contraire : `monstres` réservé aux bêtes monstrueuses de `LDB 79`.
-- Porteurs de fiche, lecture recommandée, révisable (#3045) : qui lance des sorts porte `magie` (Talents Magie des Arcanes, Magie mineure, Sorcier !, Magie du Chaos, Bénédiction de Tzeentch (`EDOC 13 l.85`), Trait Lanceur de Sorts, et Triton (`MDG 16 l.311`) ; Q1 A) ; la Magie du Chaos porte aussi le Groupe des suivants de son Dieu (Khorne, Nurgle, Slaanesh, Tzeentch) ; le porteur d'une maladie déclarée porte `maladie`, symptômes suspendus compris (Q2 A) ; un combattant *En flammes* et l'Élémentaire incarné du Feu portent `feu` (Q3 A) ; qui pratique la Démonologie, Magie des Arcanes ou Lanceur de Sorts qui nomme ce Domaine (`EDOC 13 l.198`, `LDB 79 l.73`, `LDB 50 l.9`), porte `demonologue` (`EDOC 13 l.606`) ; le Trait Béni porte les Groupes de son culte, comme le Talent. Un État ou une maladie porte son Groupe tant qu'il dure (`groupesDe`). Coupé : le Démoniste (`LDB 08 l.3343`), qui n'octroie pas le Domaine. Un sorcier qui se cache reste perçu `magie` (`groupesPercus` ne retire que les Groupes des Traits dissimulés). Lecture contraire : seuls les Traits de créature portent ces Groupes.
+- Objet possédé, lecture recommandée, révisable (#3045, Q4) : la fiche de la possession porte ses Groupes. Sa présence en vue déclenche la Psychologie quand un autre personnage le porte sur lui ou tient l’arme dans son set actif. Un objet dans un contenant ou détruit est absent de cette vue. Le personnage qui le porte conserve ses propres Groupes. Les Tests d’approche d’une Peur due à cette possession prennent pour position celle de son porteur tant que la possession est exposée et en vue (`LDB 21 l.27`). Un Symbole religieux porte Figures/Symboles religieux (`LDB 65 l.27`) et l’Insigne de milice porte Figures/Symboles d’autorité (`LDB 08 l.539`, `EDOC 084 l.127-128`).
+- Emprises plus fines, lectures révisables sans porteur (#3045) : la magie d'une zone de sort (Q1), le feu des zones de sort (Q3), l'eau d'un terrain (Q8) et l'élément qui a presque tué le porteur d'une Animosité acquise (Q16, `ADE II 32 l.5`) n'ont aucun porteur ; le lieu porte l'étiquette par `Scene.groups`.
+- Cibles de conduite, lecture révisable sans porteur de catalogue (#3629) : les Groupes qu'un statbloc définit par la conduite ou le jugement de son porteur, comme les maigrichons (`LDB 77 l.66`), les nains lâches (`MCLB 27 l.74`), les Ulricains pas assez zélés (`MCLB 37 l.57`), les créanciers, les réactionnaires et les utilisateurs de mystracine (`MCLB 51 l.139`), n'ont aucun porteur de catalogue : l'auteur les pose sur le statbloc (`CustomStatblock.groups`), et la lumière (`ZI 28 l.21`) ou le sel (`MSRC 48 l.14`) sur le lieu (`Scene.groups`). Lecture contraire : un porteur se déduit de sa carrière ou de ses possessions.
+- Porteurs de catalogue, lecture recommandée, révisable (#3045) : les carrières de guerre, d'autorité et religieuses portent les Figures/Symboles du même nom (Q14 A) ; les carrières religieuses, chaque culte qui accorde des Bénédictions (par le Talent Béni), le Trait Béni et Traudl Bauer portent `religion` ; Sorcier dissident, Sorcier de village et Johen portent `sorcieres` (`LDB 08 l.1863`) ; les Humains de Middenheim et du Middenland portent `teutogen` ; les Traits Dressé, les animaux de `LDB 70 l.13-26` (chevaux, chiens, mule, poney, poulet, singe, pigeon) et le mouton et le cochon du coût de l'animal (`EDOC 041 l.96-97`) portent `animaux-domestiques` (Q7 A) ; une liste fermée de bêtes (loup, ours, araignée géante, serpent, griffon, demigriffon, vouivre, manticore, hydre, chimère, chat sauvage, lion de guerre de Chrace), avec les créatures de leur genre, porte `predateur` (`LDB 79 l.163`). La prose `maison` de chaque entrée de `groups.json` nomme ses porteurs. Lecture contraire : seule une donnée d'auteur (statbloc de scène) range un combattant dans ces Groupes.
+- Porteurs du bestiaire, lecture recommandée, révisable (#3045) : chaque créature porte le Groupe de nature que son livre lui donne, sur son entrée ou par son `genre` ; hors des bêtes monstrueuses de `LDB 79`, `monstres` va à une liste fermée : arachnarok, razorgor, gueule d'effroi, preyton, cockatrice, chimère, grand taurus, léviathan, sirène, wyrm des mers, volée de noctecorbes, expérience unique du clan Moulder, et les créatures fantastiques des Terres du Sud (stégadon, cornu, carnosaure, `ZI 38 l.3`) au Zoo impérial ; baudroye, crabe boxeur, anguille mâcheprise, gargantuan, kharibde, sangsue des abysses, léviathan-phare, léviathan noir (`MDG 82 l.5`) et l'hydre d'os, bête elle aussi (`MDG 88 l.45`), en Mer des Griffes. Hors de cette liste : le stylet, poisson comestible (`MDG 84 l.39`), la syrène bleue, morte-vivante, et le brochet du Stir, le rat-loup et le rat ogre briseur d'os, que leur texte dit monstres en passant (`ZI 17 l.9`, `ZI 19 l.29`, `l.67`). Une nuée porte les Groupes de ses membres ; un PNJ au profil humain sans espèce écrite porte `humain` ; le rat géant porte `rats`, le rhinox `grandes-betes` (`ADE II 15 l.47`). Sans Groupe de nature : l'amibe (`ZI 21 l.11`), le Triton, les esprits de la nature, les élémentaires, ce qui est fabriqué par magie et les familiers, dont l'auteur pose le Groupe de leur forme sur le statbloc (`CustomStatblock.groups`). Lecture contraire : `monstres` réservé aux bêtes monstrueuses de `LDB 79`.
+- Porteurs de fiche, lecture recommandée, révisable (#3045) : qui lance des sorts porte `magie` (Talents Magie des Arcanes, Magie mineure, Sorcier !, Magie du Chaos, Bénédiction de Tzeentch (`EDOC 091 l.15`), Trait Lanceur de Sorts, et Triton (`MDG 91 l.32`) ; Q1 A) ; la Magie du Chaos porte aussi le Groupe des suivants de son Dieu (Khorne, Nurgle, Slaanesh, Tzeentch) ; le porteur d'une maladie déclarée porte `maladie`, symptômes suspendus compris (Q2 A) ; un combattant *En flammes* et l'Élémentaire incarné du Feu portent `feu` (Q3 A) ; qui pratique la Démonologie, Magie des Arcanes ou Lanceur de Sorts qui nomme ce Domaine (`EDOC 098 l.31`, `LDB 79 l.73`, `LDB 50 l.9`), porte `demonologue` (`EDOC 105 l.28`) ; le Trait Béni porte les Groupes de son culte, comme le Talent. Un État ou une maladie porte son Groupe tant qu'il dure (`groupesDe`). Coupé : le Démoniste (`LDB 08 l.3339`), qui n'octroie pas le Domaine. Un sorcier qui se cache reste perçu `magie` (`groupesPercus` ne retire que les Groupes des Traits dissimulés). Lecture contraire : seuls les Traits de créature portent ces Groupes.
 
 **Sources RAW** :
 - `LDB 21 l.5-11` — introduction générale
@@ -267,20 +267,20 @@ Omissions : le Statut d'une « situation » (l.23), dont rien en jeu ne porte la
 
 **Acquise sur un Destin dépensé** (ADE II, règle optionnelle `psycho-acquisition-optionnelle`) :
 
-> « Si la cible est un membre de la propre Race du Personnage, il obtient une *Animosité* envers les Reiklanders, les miliciens, les nains impériaux, etc., plutôt que juste les humains ou les nains. Si la cible est un membre d'une autre Race, le Personnage est plus susceptible de développer une *Animosité* pour la Race entière, par exemple les nains, les humains, les orcs ou les elfes. » — `ADE II 09 l.15`
+> « Si la cible est un membre de la propre Race du Personnage, il obtient une *Animosité* envers les Reiklanders, les miliciens, les nains impériaux, etc., plutôt que juste les humains ou les nains. Si la cible est un membre d'une autre Race, le Personnage est plus susceptible de développer une *Animosité* pour la Race entière, par exemple les nains, les humains, les orcs ou les elfes. » — `ADE II 32 l.5`
 
 - Les Races sont les Groupes à marqueur `race` (`racesDe`) : celles du porteur se lisent sur son appartenance, celles du tueur sur sa vue perçue (`groupesPercus`) ; ses sous-groupes sont ses Groupes perçus hors Race (`ciblesDAnimositeAcquise`) ; les candidats suivent l'ordre de `groups.json`.
-- Animosité déjà possédée envers la Cible retenue, sur la fiche ou suspendue par un effet : la *Haine* remplace toutes ses instances (`traitAcquis`, « celle-ci devient de la *Haine* », `ADE II 09 l.15`) ; l'étape `cibleAcquise` dit, à chaque Cible, le Trait qu'elle donnera.
+- Animosité déjà possédée envers la Cible retenue, sur la fiche ou suspendue par un effet : la *Haine* remplace toutes ses instances (`traitAcquis`, « celle-ci devient de la *Haine* », `ADE II 32 l.5`) ; l'étape `cibleAcquise` dit, à chaque Cible, le Trait qu'elle donnera.
 - *Haine* déjà possédée envers la Cible retenue, lecture recommandée, révisable (#3045) : l'Animosité s'acquiert à côté de la *Haine*. Lecture contraire : la *Haine* l'absorbe et rien ne s'acquiert.
 - *Haine* qui remplace une Animosité suspendue par un effet ou accordée pour une durée, lecture recommandée, révisable (#3045) : elle se pose sur la fiche, permanente et non suspendue, et l'affliction active de l'Animosité remplacée se désactive (`desactiverLAfflictionSansTrait`). Lecture contraire : la *Haine* hérite de la suspension ou de la durée de l'Animosité.
 - Tueur de la Race du Personnage : le joueur choisit parmi ses sous-groupes, à l'étape `cibleAcquise` ; un porteur non surfacé prend le premier dans l'ordre de `groups.json`.
 - Tueur d'une autre Race, lecture recommandée, révisable (#3045) : le joueur choisit entre sa Race et ses sous-groupes ; un porteur non surfacé prend la Race. Lecture contraire : la Race seule.
-- Tueur sans sous-groupe, lecture révisable (#3045) : de même Race, l'individu (« en prenant pour cible l'individu ou l'élément qui l'a presque tué », `ADE II 09 l.15`) ; d'une autre Race, la Race. Lecture contraire : de même Race, la Race.
+- Tueur sans sous-groupe, lecture révisable (#3045) : de même Race, l'individu (« en prenant pour cible l'individu ou l'élément qui l'a presque tué », `ADE II 32 l.5`) ; d'une autre Race, la Race. Lecture contraire : de même Race, la Race.
 - Tueur sans Race, lecture révisable (#3045) : ses Groupes perçus au choix, sinon l'individu. Lecture contraire : toujours l'individu.
 
 **Sources RAW** :
 - `LDB 21 l.17-21` — définition complète d'Animosité, effets actifs, conditions de fin
-- `ADE II 09 l.15` — Animosité acquise sur un Destin dépensé, Haine sur une Animosité déjà possédée
+- `ADE II 32 l.5` — Animosité acquise sur un Destin dépensé, Haine sur une Animosité déjà possédée
 
 **Voir aussi** : Haine (Cible), Préjugé (Cible)
 **Implémente :** [État calculé](../implemente.generated.md#4epsychologieanimosite-cible)
@@ -421,7 +421,7 @@ Omissions : le Statut d'une « situation » (l.23), dont rien en jeu ne porte la
 **Sources RAW** :
 - `LDB 21 l.43-50` — définition, succès/échec, comportement obligatoire, conditions de fin
 
-**Préjugé (Étrangers)**, lecture recommandée, révisable (#3045) : le Groupe relatif `etranger` (`VDM 05 l.142` ; `relatif: etrangersAuPorteur`) vise tout combattant hors du camp du porteur et que ne vise pas un de ses liens (Amour, Camaraderie : `triggerOn: threatened`, `LDB 21 l.75`, `l.81`) ; le « groupe » d'un PNJ est son camp. Un interlocuteur de Test social est étranger, sauf si ses Groupes sont visés par un de ces liens (Q15 A). Lecture contraire : les non-natifs de la région de la scène.
+**Préjugé (Étrangers)**, lecture recommandée, révisable (#3045) : le Groupe relatif `etranger` (`VDM 31 l.15` ; `relatif: etrangersAuPorteur`) vise tout combattant hors du camp du porteur et que ne vise pas un de ses liens (Amour, Camaraderie : `triggerOn: threatened`, `LDB 21 l.75`, `l.81`) ; le « groupe » d'un PNJ est son camp. Un interlocuteur de Test social est étranger, sauf si ses Groupes sont visés par un de ces liens (Q15 A). Lecture contraire : les non-natifs de la région de la scène.
 
 **Implémente :** [État calculé](../implemente.generated.md#4epsychologieprejuge-cible)
 
@@ -456,13 +456,13 @@ Omissions : le Statut d'une « situation » (l.23), dont rien en jeu ne porte la
 
 #### Gagner ou perdre un Trait › En cours de partie <!-- option: Gagner un Trait en cours de partie -->
 
-**Phobie.** À chaque Terreur ratée, note tes États *Brisé*. Quand le total atteint ton Bonus de Force Mentale, gagne une *Phobie*, une Peur 1 liée à ce qui t'a terrorisé, et remets le compte à zéro. (ADE II 9 l.9, ADE II 9 l.11)
+**Phobie.** À chaque Terreur ratée, note tes États *Brisé*. Quand le total atteint ton Bonus de Force Mentale, gagne une *Phobie*, une Peur 1 liée à ce qui t'a terrorisé, et remets le compte à zéro. (ADE II 31 l.5, ADE II 31 l.7)
 
-**Animosité.** Après avoir dépensé un Point de Destin pour survivre, réussis un Test de Calme Intermédiaire (+0) ou gagne une *Animosité* envers ce qui a failli te tuer. Si tu l'avais déjà, elle devient de la *Haine*. (ADE II 9 l.15)
+**Animosité.** Après avoir dépensé un Point de Destin pour survivre, réussis un Test de Calme Intermédiaire (+0) ou gagne une *Animosité* envers ce qui a failli te tuer. Si tu l'avais déjà, elle devient de la *Haine*. (ADE II 32 l.5)
 
-**Trauma.** Si l'une de tes Ambitions devient impossible sous tes yeux, réussis un Test de Calme Accessible (+20) ou gagne un *Trauma*, à inventer avec la table. (ADE II 9 l.21)
+**Trauma.** Si l'une de tes Ambitions devient impossible sous tes yeux, réussis un Test de Calme Accessible (+20) ou gagne un *Trauma*, à inventer avec la table. (ADE II 33 l.7)
 
-**Perdre un Trait.** Le MJ peut t'en retirer un si tu l'as bien joué. Tu peux aussi en retirer un au lieu de regagner un Point de Résilience. (ADE II 9 l.27)
+**Perdre un Trait.** Le MJ peut t'en retirer un si tu l'as bien joué. Tu peux aussi en retirer un au lieu de regagner un Point de Résilience. (ADE II 34 l.5)
 
 ### Preuves
 
@@ -508,19 +508,19 @@ Peur spécifique envers un Type de créature, un objet ou une situation.
 
 **Phobie du noir** (ADE II, règle optionnelle `psycho-acquisition-optionnelle`) :
 
-> « Cette *Phobie* est liée à la cause de la *Terreur* qu'il a subi le plus récemment ou le plus souvent. Elle doit avoir un rapport avec une créature ou une situation que le Personnage peut rencontrer fréquemment. » — `ADE II 09 l.9`
+> « Cette *Phobie* est liée à la cause de la *Terreur* qu'il a subi le plus récemment ou le plus souvent. Elle doit avoir un rapport avec une créature ou une situation que le Personnage peut rencontrer fréquemment. » — `ADE II 31 l.5`
 
-- Seul un combattant qui suit les règles de Personnage mémorise (`followsCharacterRules` : un héros, sous contrôle de l'IA compris, ou un PNJ modélisé qui les déclare ; « Personnages », `ADE II 09 l.5`, l.9) ; un autre PNJ ne mémorise aucune Terreur.
-- Chaque Terreur subie se mémorise avec ses États *Brisé* et les Groupes perçus de sa cause (`Combatant.terreursSubies`), par un seul point d'écriture (`subirLaTerreur`) qu'empruntent la passe de Round d'un combattant en combat (rangée surfacée ou jet sans pilote) et la rencontre hors combat, où la cause est le PNJ de la scène qui la porte ; la Phobie vient quand leur cumul atteint le Bonus de Force Mentale, et la mémoire se vide dès la Phobie acquise, avant même le choix de sa Cible (`ADE II 09 l.11`).
+- Seul un combattant qui suit les règles de Personnage mémorise (`followsCharacterRules` : un héros, sous contrôle de l'IA compris, ou un PNJ modélisé qui les déclare ; « Personnages », `ADE II 30 l.5`, ADE II 31 l.5) ; un autre PNJ ne mémorise aucune Terreur.
+- Chaque Terreur subie se mémorise avec ses États *Brisé* et les Groupes perçus de sa cause (`Combatant.terreursSubies`), par un seul point d'écriture (`subirLaTerreur`) qu'empruntent la passe de Round d'un combattant en combat (rangée surfacée ou jet sans pilote) et la rencontre hors combat, où la cause est le PNJ de la scène qui la porte ; la Phobie vient quand leur cumul atteint le Bonus de Force Mentale, et la mémoire se vide dès la Phobie acquise, avant même le choix de sa Cible (`ADE II 31 l.7`).
 - Lecture recommandée, révisable (#3045) : le joueur choisit, à l'étape `cibleAcquise`, entre les Groupes de la cause la plus récente et les Groupes les plus fréquents des causes, tous les ex æquo compris (`ciblesDePhobieDuNoir`), dans l'ordre de `groups.json` ; un porteur non surfacé prend le premier Groupe de la plus récente, ou, si elle n'en offre aucun, le premier des plus fréquents. Lecture contraire : toujours la cause la plus récente ; ou, à fréquence égale, aucun Groupe n'est « le plus souvent » subi et seule la plus récente s'offre.
 - Terreur sans créature pour cause (Terreur d'auteur, `inflictPsychology`), lecture recommandée, révisable (#3045) : ses États *Brisé* comptent au seuil, sa cause n'offre aucun Groupe ; tant qu'aucune cause mémorisée n'offre de Groupe, aucune Phobie ne vient et le compteur reste. Lecture contraire : une Phobie de la situation elle-même.
 - Un Groupe mémorisé puis retiré de `groups.json` ne compte ni comme cause la plus récente ni comme la plus fréquente.
-- Terreur résistée (Calme réussi, aucun État *Brisé*), lecture recommandée, révisable (#3045) : elle ne se mémorise pas, « souffre de *Terreur* » se lisant comme les États *Brisé* subis (`ADE II 09 l.9`). Lecture contraire : toute Terreur affrontée compte comme cause pour « le plus souvent », avec zéro État *Brisé*.
+- Terreur résistée (Calme réussi, aucun État *Brisé*), lecture recommandée, révisable (#3045) : elle ne se mémorise pas, « souffre de *Terreur* » se lisant comme les États *Brisé* subis (`ADE II 31 l.5`). Lecture contraire : toute Terreur affrontée compte comme cause pour « le plus souvent », avec zéro État *Brisé*.
 - Phobie déjà possédée envers la Cible retenue, lecture recommandée, révisable (#3045) : une seconde Phobie s'acquiert. Lecture contraire : la Phobie possédée suffit et rien ne s'acquiert, ou son Indice augmente (« Vous pouvez vouloir augmenter l'*Indice* de *Peur* si la *Phobie* est particulièrement forte. » — `LDB 21 l.87`).
 
 **Sources RAW** :
 - `LDB 21 l.85-89` — définition ; traitement comme Peur 1
-- `ADE II 09 l.9-11` — Phobie du noir : seuil, cause, remise à zéro
+- `ADE II 31 l.5-7` — Phobie du noir : seuil, cause, remise à zéro
 
 **Implémente :** [État calculé](../implemente.generated.md#4epsychologiephobie)
 
@@ -749,11 +749,11 @@ Applique les mêmes règles que le Préjugé des personnages.
 
 La *Cible* peut être un groupe de COMPORTEMENT, que ni l'espèce ni la carrière ne confèrent (`groups.json`) :
 
-> « **Traits :** À distance (Arbalète) +9 (60), Arme (Épées) +7, Armure (Veste de cuir) 1, Préjugé (Criminels, Personnes qui ne leur offrent rien) » — `EDO 02 l.301`
+> « **Traits :** À distance (Arbalète) +9 (60), Arme (Épées) +7, Armure (Veste de cuir) 1, Préjugé (Criminels, Personnes qui ne leur offrent rien) » — `EDO 19 l.94`
 
-> « **Traits :** Arme (Poings) +3, Préjugé (Rustres et Idiots) » — `EDO 02 l.327`
+> « **Traits :** Arme (Poings) +3, Préjugé (Rustres et Idiots) » — `EDO 19 l.120`
 
-**Sources RAW** : `LDB 85 l.274` — renvoi LDB 21 ; cibles de comportement `EDO 02 l.301`, `EDO 02 l.327`
+**Sources RAW** : `LDB 85 l.274` — renvoi LDB 21 ; cibles de comportement `EDO 19 l.94`, `EDO 19 l.120`
 
 ---
 
@@ -878,9 +878,9 @@ Exemples de groupes : hommes-bêtes, peaux-vertes, monstres, hors-la-loi, sigmar
 
 Confère le Trait *Haine* (`confereTrait`, `talents.json`), sa spécialisation pour Cible : un Groupe de `groups.json` (`specsSource: ciblesPsy`), dérivé à la lecture par le même chemin que le Trait posé (`traitsConferes`, `parsePsychTraits`), pour un héros comme pour un PNJ. Sous un effet de suppression des Traits psy (Baume pour un esprit blessé, `LDB 43 l.70`), un Trait conféré n'est plus effectif.
 
-- Pluriel ramené au Groupe : Morts-vivants → `mort-vivant` (`MDG 16 l.362`), Cultistes → `cultiste` (`EDOC 10 l.130`), Suivants du Chaos → `chaos` (`MDG 11 l.127`).
-- Groupes de culte, portés par le culte (`gods.json`, `grantGroups`) : Manannites → `manannite` (`MDG 11 l.127`), Suivants de Stromfels → `stromfelsien` (`MDG 09 l.700`).
-- Hérétiques (`LDB 08 l.1718`), lecture recommandée, révisable (#3045) : le Groupe `heretiques` inclut les cultistes, adorateurs des Puissances de la Ruine. Lecture contraire : les seuls porteurs déclarés du Groupe.
+- Pluriel ramené au Groupe : Morts-vivants → `mort-vivant` (`MDG 92 l.32`), Cultistes → `cultiste` (`EDOC 059 l.107`), Suivants du Chaos → `chaos` (`MDG 52 l.45`).
+- Groupes de culte, portés par le culte (`gods.json`, `grantGroups`) : Manannites → `manannite` (`MDG 52 l.45`), Suivants de Stromfels → `stromfelsien` (`MDG 46 l.51`).
+- Hérétiques (`LDB 08 l.1714`), lecture recommandée, révisable (#3045) : le Groupe `heretiques` inclut les cultistes, adorateurs des Puissances de la Ruine. Lecture contraire : les seuls porteurs déclarés du Groupe.
 
 **Sources RAW** : `LDB 10 l.548` ; effets à la page 190 = `LDB 21 l.37-39`
 
@@ -892,7 +892,7 @@ Confère le Trait *Haine* (`confereTrait`, `talents.json`), sa spécialisation p
 
 Talent qui confère le Trait psychologique *Vice* ; sa Cible est un vice (alcool, nourriture, stupéfiants, plaisir), pas un Groupe : Test de Psychologie à la confrontation, abandon au Vice jusqu'à la perte de connaissance, État *Exténué*.
 
-**Sources RAW** : `ADE II 02 l.258-265` (Talent) ; `ADE II 02 l.267-269` (Trait)
+**Sources RAW** : `ADE II 08 l.157-164` (Talent) ; `ADE II 08 l.166-168` (Trait)
 
 **Implémente :** [État calculé](../implemente.generated.md#4epsychologievice-cible-talent-et-trait)
 
@@ -914,10 +914,10 @@ Talent qui confère le Trait psychologique *Vice* ; sa Cible est un vice (alcool
 
 **L'Ennemi est un Groupe**, lecture recommandée, révisable (Q13 A, #3045) : la spécialisation de Sans Peur est un id de `groups.json` hors des Groupes relatifs (source `groupesDAppartenance`, la sous-liste `CIBLE_D_APPARTENANCE`), lue par `sansPeurVs` comme une Cible de Groupe.
 - Pluriel ramené au Groupe existant : Criminels → `criminel`, Gardes → `garde`, Hommes-bêtes → `homme-bete`, Morts-vivants → `mort-vivant`, Peaux-vertes → `peau-verte`.
-- Groupes de spécialisation : Animaux (`LDB 08 l.3518`), Hors-la-loi (`LDB 08 l.1854`, `LDB 10 l.1051`), Hérétiques (`LDB 08 l.1732`), Intrus (`LDB 08 l.1203`), Miliciens (`LDB 08 l.486`), Naufrageurs (`LDB 08 l.2930`), Patrouilleurs fluviaux (`LDB 08 l.2584`), Patrouilleurs routiers (`LDB 08 l.3127`), Primes (`LDB 08 l.1559`), Rats (`LDB 08 l.596`), Sorciers dissidents et Vampires (`LDB 10 l.1051`), Sorcières (`LDB 08 l.1909`), Chaos (`AA 03 l.421`), Cavalerie (`AA 04 l.205`), Grandes bêtes (`ADE II 02 l.967`).
+- Groupes de spécialisation : Animaux (`LDB 08 l.3512`), Hors-la-loi (`LDB 08 l.1850`, `LDB 10 l.1051`), Hérétiques (`LDB 08 l.1728`), Intrus (`LDB 08 l.1199`), Miliciens (`LDB 08 l.484`), Naufrageurs (`LDB 08 l.2926`), Patrouilleurs fluviaux (`LDB 08 l.2580`), Patrouilleurs routiers (`LDB 08 l.3123`), Primes (`LDB 08 l.1555`), Rats (`LDB 08 l.594`), Sorciers dissidents et Vampires (`LDB 10 l.1051`), Sorcières (`LDB 08 l.1905`), Chaos (`AA 16 l.43`), Cavalerie (`AA 21 l.150`), Grandes bêtes (`ADE II 15 l.31`).
 - Composites (`inclut`) : Animaux = bêtes et animaux domestiques ; Animaux sauvages = bêtes, hormis les animaux domestiques et les monstres (`LDB 78 l.5`, `LDB 79 l.5`), donc hormis toute bête Dressée ; Chaos = démons, cultistes et mutants. Tout Groupe-cible, joker ou composite, retranche les porteurs de ses Groupes exclus (`exceptGroups`). Lecture contraire : les hommes-bêtes dans Chaos (« les véritables enfants du Chaos », `LDB 83 l.11`).
 - Cavalerie : tout combattant monté (`mountId`), dérivée comme Mutants. Lecture contraire : un Groupe déclaré par les seules troupes montées du bestiaire.
-- Choix du joueur, lecture révisable (#3045) : le pool propose toute cette sous-liste, étiquettes du Tableau des Obsessions comprises (feu, eau, pauvreté, bonheur, richesse, objets inanimés, `EDOC 12 l.170`), qui ne sont pas des ennemis au sens de « l'ennemi spécifié quand vous le rencontrez » (`LDB 10 l.1051`). Lecture contraire : un pool restreint aux Groupes de personnes et de créatures.
+- Choix du joueur, lecture révisable (#3045) : le pool propose toute cette sous-liste, étiquettes du Tableau des Obsessions comprises (feu, eau, pauvreté, bonheur, richesse, objets inanimés, `EDOC 084 l.119`), qui ne sont pas des ennemis au sens de « l'ennemi spécifié quand vous le rencontrez » (`LDB 10 l.1051`). Lecture contraire : un pool restreint aux Groupes de personnes et de créatures.
 
 **Sources RAW** :
 - `LDB 10 l.1051` — définition, Test Accessible (+20), liste d'ennemis courants
@@ -955,7 +955,7 @@ La **récupération** de l'État Brisé se fait par Test de Calme (Difficulté s
 
 Un Point de **Détermination** permet d'être immunisé à la Psychologie jusqu'à la fin du prochain Round.
 
-> « Détermination (LDB 17 l.59) : immunité à la Psychologie jusqu'à la fin du prochain Round. » — commentaire `psychology.ts l.158`
+> « Détermination (LDB 17 l.59) : immunité à la Psychologie jusqu'à la fin du prochain Round. » — commentaire `psychology.ts`
 
 Cette immunité ne supprime pas les afflictions déjà actives de façon permanente — elle **retarde** les déclencheurs : à expiration, les effets psy reprennent si la source est toujours présente.
 

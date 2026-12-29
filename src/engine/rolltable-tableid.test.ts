@@ -17,8 +17,8 @@ import { garanti } from '../lib/garanti';
 import { opsAuxDes } from './opsAuxDes.testkit';
 
 /**
- * Op `rollTable` variante `table` (dé-stub Allure démoniaque, EDOC 13) + multiplicité `extraRollsPerStep`
- * (couplée au PAS de Surincantation alloué à la Durée, `ctx.overcastDurationSteps` — EDOC 13 l.270-276,
+ * Op `rollTable` variante `table` (dé-stub Allure démoniaque, EDOC 085-106) + multiplicité `extraRollsPerStep`
+ * (couplée au PAS de Surincantation alloué à la Durée, `ctx.overcastDurationSteps` — EDOC 103 l.9-15,
  * « pour chaque +2 DR, vous pouvez à la fois prolonger la durée et refaire un jet ») + op `rollMutation`
  * (mutation PERMANENTE). Résolution de table via `tables.json` (`findEffectTableById`, fail-fast), lookup
  * `[min,max]` (source unique `findTableEntry`). RNG figé (dé = valeur `int`).
@@ -57,7 +57,7 @@ describe('op rollTable — variante table (tables.json)', () => {
     }, fixed(1))).toThrow(/« allure-demoniaque-nurgle »/);
   });
 
-  it('extraRollsPerStep : 1 jet + N par pas de Surincantation Durée (EDOC 13 l.270-276)', () => {
+  it('extraRollsPerStep : 1 jet + N par pas de Surincantation Durée (EDOC 103 l.9-15)', () => {
     const roll = (overcastDurationSteps: number, perStep: number) => {
       const c = dummy();
       opsAuxDes(c, [{ op: 'rollTable', table: { id: 'allure-demoniaque-nurgle' }, extraRollsPerStep: perStep }], { catalogue, auteurId: null, idNeuf: idsDeTest, overcastDurationSteps, defaultDurationRounds: 3 }, fixed(3));
@@ -71,7 +71,7 @@ describe('op rollTable — variante table (tables.json)', () => {
     expect((c.activeEffects ?? []).filter((e) => e.grantedTrait)).toHaveLength(1);
   });
 
-  it('chosenTableRolls DÉCLINE le jet (EDOC 13 l.276 « vous pouvez ») sans jamais dépasser les pas alloués', () => {
+  it('chosenTableRolls DÉCLINE le jet (EDOC 103 l.15 « vous pouvez ») sans jamais dépasser les pas alloués', () => {
     const roll = (overcastDurationSteps: number, chosenTableRolls: number | undefined) => {
       const c = dummy();
       opsAuxDes(c, [{ op: 'rollTable', table: { id: 'allure-demoniaque-nurgle' }, extraRollsPerStep: 1 }], { catalogue, auteurId: null, idNeuf: idsDeTest, overcastDurationSteps, chosenTableRolls, defaultDurationRounds: 3 }, fixed(3));
@@ -100,7 +100,7 @@ describe('op rollTable — variante table (tables.json)', () => {
   });
 });
 
-describe('op rollMutation — durée du Sort par défaut, permanent en option (EDOC 13 l.276)', () => {
+describe('op rollMutation — durée du Sort par défaut, permanent en option (EDOC 103 l.15)', () => {
   it('attache et journalise la mutation tirée dans la table du catalogue privé', () => {
     const table = 'table-corruption-du-temoin';
     expect(entreeDe('mutationTables', table, catalogue)).toBeUndefined();

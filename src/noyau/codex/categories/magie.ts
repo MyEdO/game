@@ -49,7 +49,7 @@ import * as vents from '../../../data/schemas/defs/magie/vents-tourbillonnants';
 import type { CleCodex } from '../../../data/schemas/_cles-de-dataset.generated';
 
 
-/** Rubriques d'ANATOMIE D'UN RITUEL (`VDM 02 l.377-393`) portées par `ritual` : rendues
+/** Rubriques d'ANATOMIE D'UN RITUEL (`VDM 12 l.19-35`) portées par `ritual` : rendues
  *  dans l'ORDRE imprimé, en lignes `text` (Markdown verbatim passé à `<Prose>`). `NI`, `PX
  *  d'apprentissage` et `Description` n'y figurent pas : ils vivent dans les faits d'en-tête et la
  *  prose de la fiche. */
@@ -71,8 +71,8 @@ const ritualSection = (r: EntreeDuDataset<'spells'>['ritual']): CodexSection | n
       }
     : null;
 
-/** Fait de Rituel imprimé avec sa PARENTHÈSE de difficulté réduite (`VDM 02 l.398` : « **NI :** 50
- *  (25) », `l.400` : « **PX d'apprentissage :** 200 (100) ») — la rubrique **Type** du Rituel dit
+/** Fait de Rituel imprimé avec sa PARENTHÈSE de difficulté réduite (`VDM 12 l.40` : « **NI :** 50
+ *  (25) », `VDM 12 l.42` : « **PX d'apprentissage :** 200 (100) ») — la rubrique **Type** du Rituel dit
  *  à qui elle s'ouvre, `ritualReduction` (`src/engine/grimoire.ts`) l'applique au lanceur. */
 const withReduced = (value: unknown, reduced: number | undefined): unknown =>
   value == null || reduced == null ? value : `${value} (${reduced})`;
@@ -114,7 +114,7 @@ function miscastOpRow(o: GameOp | OpAuPeche, cat: Catalogue): CodexRow {
       return { t: 'ref', category: 'etats', id, label, show, ...(dur ? { badge: dur } : {}) };
     }
     case 'wounds': {
-      // LDB 46 l.63, l.69 ; LDB 40 l.66.
+      // LDB 46 l.66, l.72 ; LDB 40 l.66.
       const ignore = [o.ignoreTB ? tr('codex.fiche.leBonusDEndurance') : null, o.ignoreAP ? tr('codex.fiche.lesPa') : null].filter(Boolean);
       // CRB 042 l.41, l.53
       const drapeaux = `${o.jusquAZero ? tr('codex.fiche.jusquAZero') : ''}${o.critiqueAZero ? tr('codex.fiche.critiqueAZero') : ''}`;
@@ -280,7 +280,7 @@ function faitsDeLaTouche(s: SortDuCodex, cat: Catalogue): (CodexFact | null)[] {
 
 export const CATEGORIES_MAGIE = {
   arcanePhenomena: {
-    ordre: 'livre', label: 'codex.fiche.magieEnvironnementale', group: 'magie', sourceRef: 'VDM 14',
+    ordre: 'livre', label: 'codex.fiche.magieEnvironnementale', group: 'magie', sourceRef: 'VDM 85',
     build: (_bibliotheque, cat) => {
       const d = cat[fichierPhenomenes];
       if (!d) return [];
@@ -407,7 +407,7 @@ export const CATEGORIES_MAGIE = {
         ...faitsDeLaTouche(s, cat),
       ),
       sections: sections(
-        // VDM 02 l.377-393
+        // VDM 12 l.19-35
         ritualSection(s.ritual),
         spellFlowSection(s.effects, ETATS_DU_CODEX, undefined, cat),
         effectsSection(s.declenches, ETATS_DU_CODEX, tr('codex.fiche.aLaSuiteDuSort'), cat),
@@ -441,7 +441,7 @@ export const CATEGORIES_MAGIE = {
   },
   ventsTourbillonnants: {
     ordre: 'livre', label: 'codex.fiche.ventsTourbillonnants', group: 'magie',
-    // LDB 46 l.179-189
+    // LDB 46 l.182-192
     build: (_bibliotheque, cat) => {
       const tableau = cat[vents.file];
       if (!tableau) return [];

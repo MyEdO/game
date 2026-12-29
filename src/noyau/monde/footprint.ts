@@ -41,7 +41,7 @@ export function sizeFootprint(size: SizeCategory | undefined = undefined, cat: C
 }
 
 /** Côté N de l'empreinte d'une ENTITÉ — accesseur UNIQUE qui DÉCOUPLE l'empreinte de grille de la Taille
- *  créature : `footprint` explicite (objet à empreinte propre — un NAVIRE, MDG 12, qui occupe N cases sans
+ *  créature : `footprint` explicite (objet à empreinte propre — un NAVIRE, MDG 54-58, qui occupe N cases sans
  *  être une créature) prime ; sinon dérivée de la Taille créature (`size`). Un navire n'a donc PAS de `size`
  *  (→ aucune Peur de Taille / Piétinement / ×Dégâts) tout en occupant ses cases. */
 export function footprintN(c: { size?: SizeCategory; footprint?: number }, cat: Catalogue = catalogueDuProcessus()): number {
@@ -135,7 +135,7 @@ export function entiteFootTiles(ent: SceneEntity, mpt: number, cat: Catalogue = 
 }
 
 /** Le plus fort Degré d'Exposition à la Corruption des décors de `scene` ; avec un `corps`, de ceux dont il occupe une
- *  case ou une case voisine, à son étage, les `contenus` tus. LDB 19 l.40 ; VDM 04 l.511 ; MyEdO/game#5215 */
+ *  case ou une case voisine, à son étage, les `contenus` tus. LDB 19 l.40 ; VDM 27 l.262 ; MyEdO/game#5215 */
 export function expositionDesDecors(scene: Scene, corps: Corps | null, cat: Catalogue = catalogueDuProcessus(), contenus: readonly string[] = []): ExposureLevel | null {
   const mpt = sceneMetresPerTile(scene);
   const voisin = (e: SceneEntity): boolean => !corps || ((e.z ?? 0) === (corps.pos.z ?? 0)
@@ -312,7 +312,7 @@ export function distanceDeContact(scene: Scene | null, a: Combatant, b: Combatan
   return Math.max(horizontalDeContact(scene, a, b, a.pos, b.pos, cat), verticalTiles(a.pos.h ?? 0, b.pos.h ?? 0, sceneMetresPerTile(scene)));
 }
 
-/** La portée du contact dans l'unité du plan de `scene` : une case sur une grille. LDB 15 l.12 ; LDB 62 l.163-164 */
+/** La portée du contact dans l'unité du plan de `scene` : une case sur une grille. LDB 15 l.12 ; LDB 62 l.161-162 */
 export function porteeDuContact(scene: Scene | null): number {
   const echelle = echelleDe(scene);
   return estContinue(echelle) ? reachTiles(null, echelle) : 1;
@@ -332,6 +332,6 @@ export function pointDeContact(scene: Scene, cible: CorpsEnPlace, rayonM: number
   return sol === null ? null : { ...p, z: espace.pointA(p, sol).z };
 }
 
-/** Deux combattants sont-ils au contact (`distanceDeContact`) ? LDB 13 l.114 ; LDB 62 l.163-164 */
+/** Deux combattants sont-ils au contact (`distanceDeContact`) ? LDB 13 l.114 ; LDB 62 l.161-162 */
 export const auContact = (scene: Scene | null, a: Combatant, b: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean =>
   distanceDeContact(scene, a, b, cat) <= porteeDuContact(scene);

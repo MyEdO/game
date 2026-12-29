@@ -1,7 +1,7 @@
 /**
- * IDENTITÉ d'un état `heros` à l'affichage d'une prose de paquet (EDO 02 l.112-127, #686) : la prose
+ * IDENTITÉ d'un état `heros` à l'affichage d'une prose de paquet (EDO 16 l.37-52, #686) : la prose
  * STOCKÉE reste verbatim, seul le texte rendu nomme le héros désigné. Le couple espèce × sexe se FIGE
- * au choix du héros (`coupleDIdentite`, EDO 02 l.114) ; les textes restent dans `identite.lignes`.
+ * au choix du héros (`coupleDIdentite`, EDO 16 l.39) ; les textes restent dans `identite.lignes`.
  * Fonctions PURES ; le rendu les lit par `useIdentites`.
  */
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';

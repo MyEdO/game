@@ -109,7 +109,7 @@ export interface SemaineEnVue {
   commencee: boolean;
 }
 
-/** Ce que rapportent les Activités que la page met en avant, en mots de joueur ; `argent` : de quoi vivre. ADE II 04 l.219 ; LDB 23 l.17-85, l.110-126, l.178-205 ; CRB 048 l.74-96, l.139-157, l.180-182, l.214-226 */
+/** Ce que rapportent les Activités que la page met en avant, en mots de joueur ; `argent` : de quoi vivre. ADE II 21 l.218 ; LDB 23 l.17-83, l.108-124, l.176-203 ; CRB 048 l.74-96, l.139-157, l.180-182, l.214-226 */
 const EFFETS: Readonly<Partial<Record<string, { dit: MsgKey; argent?: true }>>> = {
   convalescence: { dit: 'ecran.semaine.effet.convalescence' }, 'entrainement-au-combat': { dit: 'ecran.semaine.effet.entrainementAuCombatTeste' }, 'entrainement-au-combat-5e': { dit: 'ecran.semaine.effet.entrainementAuCombat' },
   entrainement: { dit: 'ecran.semaine.effet.entrainement' }, 'entrainement-5e': { dit: 'ecran.semaine.effet.entrainement' }, learn: { dit: 'ecran.semaine.effet.apprendre' },
@@ -172,7 +172,7 @@ export function jouerSansLeJoueur(o: PartieDeLHote, panneau: CoupJoue['panneau']
 /** Ce que coûte la semaine à la bande : ses repas quand le tour les paie, et ses gages. LDB 57 l.36 ; LDB 75 l.5 */
 const coutDe = (s: Partie): Money => coutDeLaSemaine(s) ?? gagesDuGroupe(s);
 
-/** Ce que la semaine rend à ceux de `membres` qui sont blessés, et ce qui empêche les autres de guérir. PUR. LDB 18 l.296 ; CRB 038 l.13 */
+/** Ce que la semaine rend à ceux de `membres` qui sont blessés, et ce qui empêche les autres de guérir. PUR. LDB 18 l.294 ; CRB 038 l.13 */
 function guerisonDe(s: Partie, membres: readonly NonNullable<ReturnType<typeof porteurParId>>[], cat: ReturnType<typeof catalogueDu>): string[] {
   const blesses = membres.filter((h) => h.wounds.current < h.wounds.max);
   const verdicts = blesses.map((h) => ({ h, cause: refusDeRecuperation(h, cat) }));

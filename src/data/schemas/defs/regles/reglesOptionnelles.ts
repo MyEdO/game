@@ -12,7 +12,7 @@ import { ecartDeValeur, type FormeDeControle } from '../../grammaire/formeDeCont
 export const file = 'reglesOptionnelles.json';
 export const famille = 'entite';
 
-/** CRB 038 l.96-98 ; AA 07 l.65-67. Les variantes décrivent le réglage sans changer sa valeur stockée. */
+/** CRB 038 l.96-98 ; AA 45 l.43-45. Les variantes décrivent le réglage sans changer sa valeur stockée. */
 export const VARIANT_RESOLVED_FIELDS = ['label', 'ref', 'source', 'hint', 'libelles'] as const;
 
 /** La forme que déclare l'entrée brute `entry`, ce qui lui manque pour en déclarer une (un `mode` propose au moins

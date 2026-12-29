@@ -17,12 +17,12 @@ const sursauteDansSonSommeil = (dormeur: Combatant, cat: Catalogue): boolean =>
     && spellOps(e.flow, 'target').some((o) => o.op === 'removeCondition' && o.id?.id === COND.inconscient)));
 
 /** Une attaque tire-t-elle `dormeur` de son sommeil : un effet qu'il porte dit qu'il sursaute, ou ce que coûte son réveil
- *  forcé (`onReveilDuDormeur`) ? LDB 47 l.277 ; MSRC 04 l.258 */
+ *  forcé (`onReveilDuDormeur`) ? LDB 47 l.277 ; MSRC 10 l.161 */
 export const uneAttaqueLeReveille = (dormeur: Combatant, cat: Catalogue): boolean => isMagicallyAsleep(dormeur)
   && (sursauteDansSonSommeil(dormeur, cat) || sourcesDesEffetsActifs(dormeur, cat).some((s) => s.effects.some((e) => e.trigger === 'onReveilDuDormeur')));
 
 /** Réveille `dormeur` de `cause`, puis joue ce que son réveil forcé déclenche (`onReveilDuDormeur`). Rien si son sommeil ne
- *  cède pas à cette cause. LDB 47 l.277 ; LDB 16 l.113 ; MSRC 04 l.258 */
+ *  cède pas à cette cause. LDB 47 l.277 ; LDB 16 l.113 ; MSRC 10 l.161 */
 export function reveiller(get: Get, set: SetFn, dormeur: Combatant, cause: CauseDeReveil): Applique {
   const lignes: Applique = [];
   if (!isMagicallyAsleep(dormeur)) return lignes;

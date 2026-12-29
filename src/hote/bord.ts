@@ -14,7 +14,7 @@ import { bouton, ligne, puce, type Apercu, type Element, type Entite, type Formu
 import { NOM_DE_VERBE } from './verbes.generated';
 
 const entite = (id: string, nom: string, elements: Element[]): Entite => ({ type: 'entite', id: 'bord/' + id, nom, elements, ton: 'neutre' });
-/** Le Moral d'un équipage se compte sur cent. MDG 14 l.184-202 */
+/** Le Moral d'un équipage se compte sur cent. MDG 74 l.53-71 */
 const MORAL_ENTIER = 100;
 const fixe = (nom: string, valeur: string): Saisie => ({ type: 'fixe', nom, id: nom, valeur, optionnel: false });
 
@@ -22,7 +22,7 @@ type VueDuBord = NonNullable<ReturnType<typeof bordEnVue>>;
 type RoleABord = VueDuBord['roles'][number];
 type Activite = VueDuBord['heros'][number]['activites'][number];
 
-/** Un rôle au survol : sa Compétence, les Tests d'équipage où il compte double (MDG 14 l.21), ses tâches. */
+/** Un rôle au survol : sa Compétence, les Tests d'équipage où il compte double (MDG 72 l.17), ses tâches. */
 const apercuDuRole = (r: RoleABord): Apercu => ({
   nom: r.label, nature: t(r.essentiel.length ? 'ecran.bord.roleEssentiel' : 'ecran.bord.role'), ...(r.desc ? { texte: r.desc } : {}),
   lignes: [{ nom: t('codex.fiche.competence'), valeur: r.competence }, ...(r.essentiel.length

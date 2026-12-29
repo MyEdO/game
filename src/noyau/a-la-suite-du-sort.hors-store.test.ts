@@ -1,6 +1,6 @@
 /**
  * Un effet qui dépend de la cause se joue si et seulement si cette cause est ce Sort, lancé par ce lanceur.
- * EDOC 13 l.443, l.457, l.469, l.562 ; VDM 10 l.517 ; VDM 15 l.320 ; LDB 46 l.101 ; LDB 48 l.286 ; #6249, #7548
+ * EDOC 104 l.52, l.66, l.78, l.171 ; VDM 63 l.271 ; VDM 97 l.86 ; LDB 46 l.104 ; LDB 48 l.286 ; #6249, #7548
  */
 import { describe, expect, it } from 'vitest';
 import { composerLeJeu } from '../hote/catalogue';

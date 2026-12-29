@@ -1,5 +1,5 @@
 /** Le double raté que la fenêtre d'une Maladresse dit est celui du Test joué, jamais le jet de la touche déviée.
- *  LDB 14 l.19, l.116 ; LDB 62 l.315 ; CRB 036 l.203 ; #7853 */
+ *  LDB 14 l.19, l.114 ; LDB 62 l.313 ; CRB 036 l.203 ; #7853 */
 import { expect, it } from 'vitest';
 import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import type { Weapon } from '../engine/types';

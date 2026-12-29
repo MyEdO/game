@@ -25,7 +25,7 @@ import { lancerLAttaque } from '../attaque.testkit';
 
 /**
  * #4105 lot 2 : le coup par-dessus un obstacle bas prend le couvert de l'arête qui abrite sa cible, celui du tir.
- * Décision du 2026-11-13 (#4105, commentaire 6849608906) ; AA 10 l.48 ; LDB 14 l.72 ; LDB 14 l.86.
+ * Décision du 2026-11-13 (#4105, commentaire 6849608906) ; AA 76 l.41 ; LDB 14 l.72 ; LDB 14 l.86.
  * Plan `courDeFerme`, combattants posés par `placeCombatant`.
  */
 let banc: Banc;

@@ -59,7 +59,7 @@ function negociant(idNeuf: FabriqueDId): Combatant {
   const epee = itemFromGive({ trappingId: 'epee-batarde', teinte: { id: 'aethyrique' }, qualities: ['de-plaies-atroces'] }, idNeuf, undefined, undefined, contexteDeNaissanceDObjet(h));
   epee.identified = false;
   const maille = itemFromTrappingById('chemise-de-mailles', idNeuf, undefined, contexteDeNaissanceDObjet(h))!;
-  maille.usure = { corps: 2 }; // LDB 63 l.64
+  maille.usure = { corps: 2 }; // LDB 63 l.62
   maille.equipped = true;
   const dague = itemFromTrappingById('dague', idNeuf, undefined, contexteDeNaissanceDObjet(h))!; // un objet à vendre
   const selle = itemFromTrappingById('selle-et-harnais', idNeuf, undefined, contexteDeNaissanceDObjet(h))!;
@@ -173,10 +173,10 @@ export const scenario: TestScenario = {
     // LDB 63
     'd’armure souple/Flexible/rigide avec échange auto, cape cosmétique, 2 sets d’armes) ; Troc (onglet du ' +
     'panneau marchand : ratio de Disponibilité, échange objet↔objet sans argent) ; Aubergiste → jeux de taverne ' +
-    // NADJ 16
+    // NADJ 54-69
     '(Effet openTavernGames, option `jeux-de-taverne` pré-activée).',
   partyNote: 'Négociant (épée non identifiée + maille endommagée + dague) + Maître d’armes (sac garni)',
-  // Jeux de taverne pré-activés (NADJ 16) — modifiable au panneau Règles maison, comme le Voyage par Étapes.
+  // Jeux de taverne pré-activés (NADJ 54) — modifiable au panneau Règles maison, comme le Voyage par Étapes.
   rules: { 'jeux-de-taverne': true },
   construire: (idNeuf, cat) => ({ party: [negociant(idNeuf), maitreArmes(idNeuf)], scene: construireScene(cat) }),
 };

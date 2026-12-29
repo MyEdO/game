@@ -31,7 +31,7 @@ function construireNarratif(): NarratifBlock {
         traits: [
           { id: 'a-distance', value: 9, arg: 'arbalete', range: 60 },
           { id: 'arme', value: 9, arg: 'Hache' },
-          { id: 'armure', parLocalisation: { tete: 1, brasG: 1, brasD: 1, corps: 1, jambeG: 0, jambeD: 0 }, matiere: 'leather' }, // EDO 03 l.303 ; LDB 63 l.42, l.45
+          { id: 'armure', parLocalisation: { tete: 1, brasG: 1, brasD: 1, corps: 1, jambeG: 0, jambeD: 0 }, matiere: 'leather' }, // EDO 28 l.22 ; LDB 63 l.40, l.43
         ],
         skills: [
           { id: 'metier', spec: 'construction-de-bateaux', value: 49 },
@@ -81,7 +81,7 @@ function construireScene(cat: Catalogue): Scene {
             },
             {
               id: 'accepter-partie-cartes',
-              // CHEMIN JOUEUR de « il leur propose une partie » (`EDO 01 l.200`) : sans lui, le rôle
+              // CHEMIN JOUEUR de « il leur propose une partie » (`EDO 09 l.123`) : sans lui, le rôle
               // `tavernGame` de l'entité est une affordance morte — authorée, jamais atteignable au clic.
               label: 'Accepter la partie de cartes qu’il propose.',
               icon: 'navigation/des',
@@ -129,9 +129,9 @@ function construireScene(cat: Catalogue): Scene {
     // irrésoluble → `FicheAbsente` (`noyau/monde/sceneNpc.ts`, #1882).
     entities: [
       // JOUEUR de taverne AUTHORÉ (#1279 S4) : « il leur propose une partie d'Impératrice Écarlate »
-      // (`EDO 01 l.200`), et la mise plancher qu'il accepte est de 2 pistoles d'argent — « considère
-      // comme une perte de temps de jouer pour moins de 2/- » (`EDO 01 l.202`), soit 24 sous.
-      // Jeu posé : `dominos` ; le jeu du RAW, l'Impératrice écarlate (`NADJ 16 l.133-139`), manque à
+      // (`EDO 09 l.123`), et la mise plancher qu'il accepte est de 2 pistoles d'argent — « considère
+      // comme une perte de temps de jouer pour moins de 2/- » (`EDO 09 l.125`), soit 24 sous.
+      // Jeu posé : `dominos` ; le jeu du RAW, l'Impératrice écarlate (`NADJ 68 l.3-9`), manque à
       // `tavernGames.json` (#1921).
       { id: 'npc-phillipe', kind: 'personnage', pos: { x: 5, y: 4 }, presetId: 'edo-phillipe-descartes', dialogueId: { id: 'dlg-phillipe' }, label: 'Phillipe Descartes',
         tavernGame: { id: 'dominos', stakeBrass: 24 } },

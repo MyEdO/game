@@ -270,7 +270,7 @@ export function talentsAjoutesPar(talentId: string, cat: Catalogue = catalogueDu
 /**
  * Talents ajoutés aux listes de carrière par les talents possédés (`talentsAjoutesPar`) OU par un Trait porté
  * (« peut acheter les Talents suivants comme s'ils étaient des Augmentations de Carrière au coût en PX normal »,
- * MDG 07 l.252 — Marque de Khorne) OU par ce que posent sur lui ses effets et d'autres porteurs (`passifsPosesSur` ; Salzenmund 65 l.90 ; ADE3 14 l.21) : l'op `grantCareerTalent` (data-driven, par id).
+ * MDG 34 l.58 — Marque de Khorne) OU par ce que posent sur lui ses effets et d'autres porteurs (`passifsPosesSur` ; Salzenmund 65 l.90 ; ADE3 14 l.21) : l'op `grantCareerTalent` (data-driven, par id).
  */
 export function careerTalentAdditions(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): RefASpecialisation[] {
   return [...passifsAppris(hero, cat), ...passifsPosesSur(hero)].flatMap((op) => (op.op === 'grantCareerTalent' ? [op.talent] : []));
@@ -304,7 +304,7 @@ export const talentsVendusParListe = (cat: Catalogue): Set<string> =>
     .flatMap((e) => listesDeTalents(e.passive ?? []).flatMap((l) => l.talents.map((t) => t.id))));
 
 /** Ajouts de carrière DÉPLIÉS en références désignées : un ajout à `choix` couvre son pool (LDB 10 l.467/745 ;
- *  EDOC 13 l.524). Lecture UNIQUE des ajouts, Compétences (`competenceEnCarriere`) comme Talents
+ *  EDOC 104 l.133). Lecture UNIQUE des ajouts, Compétences (`competenceEnCarriere`) comme Talents
  *  (`talentsAjoutesALaCarriere`). */
 export function deplierAjouts(ajouts: readonly RefASpecialisation[], kind: 'skill' | 'talent', cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
   return ajouts.flatMap((a): RefDesignee[] =>

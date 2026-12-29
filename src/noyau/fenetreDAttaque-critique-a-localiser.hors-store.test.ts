@@ -37,7 +37,7 @@ function attaqueForcee(current: number) {
   H.resilience = 1;
   E.pos = { x: 11, y: 10 };
   E.wounds = blessuresDeBase(30, current, E);
-  E.talents = [{ talentId: 'chanceux', times: 1 }] as never; // AA 07 l.67 : hors Mort subite
+  E.talents = [{ talentId: 'chanceux', times: 1 }] as never; // AA 45 l.45 : hors Mort subite
   banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), movementUsed: 0, movedPreAction: false, acted: false } });
   cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
   seedBattleRng(3);

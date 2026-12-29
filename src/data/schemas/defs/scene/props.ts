@@ -117,7 +117,7 @@ const doc = document(
     // `tone` (#1245, L4) = APPARENCE seule (`lightTones.json` : couleur/intensité/vacillement),
     // résolue au bord du rendu ; le RAYON reste la seule chose que le moteur lise d'une source.
     light: lumiereDuModeleSchema.optional(),
-    /** VDM 06 l.347 */
+    /** VDM 39 l.106 */
     vegetal: z.literal(true).optional(),
     /** TOS 23 l.9-21 */
     mat: z.literal(true).optional(),

@@ -114,12 +114,12 @@ describe('option `magie-vdm-environnementale` — entrée du registre', () => {
     expect(def?.group).toBe('Magie');
     expect(def?.kind).toBe('flag');
     expect(def?.default).toBe(false);
-    expect(def?.ref).toMatch(/^VDM 14/);
+    expect(def?.ref).toMatch(/^VDM 85 l\.16/);
     expect(OPTIONAL_RULES.filter((r) => r.id === RULE)).toHaveLength(1);
   });
 });
 
-describe('champs du chapitre VDM 14 livrés avec les lecteurs', () => {
+describe('champs du chapitre VDM 84-93 livrés avec les lecteurs', () => {
   it('les bornes, le dé de Round et les justifications de lieu sont déclarés', () => {
     const mod = (id: string) => findArcanePhenomenonById(id)?.testMods?.[0];
     expect(mod('jonction-tellurique')).toMatchObject({ dr: 1, drMax: 3 });

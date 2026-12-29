@@ -14,7 +14,7 @@ const livre = livreDe(catalogueDuBanc());
 const sousRegles = (regles: Composition['regles']) => catalogueDeTest({ ...livre, regles: { ...livre.regles, ...regles } });
 const cat = sousRegles({});
 
-describe('combineMods — Combiner les Difficultés (LDB 14 l.91-96)', () => {
+describe('combineMods — Combiner les Difficultés (LDB 14 l.89-94)', () => {
   it('plafonne la somme des malus à -30', () => {
     expect(combineMods([{ label: 'a', value: -20, famille: 'circonstance' }, { label: 'b', value: -20, famille: 'circonstance' }], cat)).toBe(-30);
   });
@@ -80,7 +80,7 @@ describe('combineMods — Combiner les Difficultés (LDB 14 l.91-96)', () => {
  * des dizaines de milliers de tirages plutôt que sur des cas choisis. Deux invariants :
  *
  *  1. `combineMods(toutes) === combineMods(circonstances) + Σ(lignes jet)` — le plafond ne mord que
- *     d'un côté de la frontière (`LDB 14 l.48/95`), donc rien de ce qu'il coupe aux circonstances ne
+ *     d'un côté de la frontière (`LDB 14 l.48/93`), donc rien de ce qu'il coupe aux circonstances ne
  *     peut être remboursé aux modificateurs du jeteur, ni l'inverse ;
  *  2. un écrêtage NON NUL implique au moins une circonstance — sans quoi la ligne montée nommerait
  *     un « plafond Difficultés » qu'aucune entrée de la table ne justifie.
@@ -127,7 +127,7 @@ describe('combineMods — séparabilité des familles (balayage aléatoire déte
   });
 });
 
-describe('combineMods — plafonds de Difficulté réglables (LDB 14 l.95, règle optionnelle)', () => {
+describe('combineMods — plafonds de Difficulté réglables (LDB 14 l.93, règle optionnelle)', () => {
   it('combat-plafond-bonus-difficulte → 20 : la somme des bonus plafonne à +20 (défaut +60)', () => {
     expect(combineMods([{ label: 'a', value: 40, famille: 'circonstance' }, { label: 'b', value: 40, famille: 'circonstance' }], cat)).toBe(60);
     const modifie = sousRegles({ 'combat-plafond-bonus-difficulte': 20 });
@@ -140,7 +140,7 @@ describe('combineMods — plafonds de Difficulté réglables (LDB 14 l.95, règl
   });
 });
 
-describe("weaponReachPenalty — Longueur d'arme (LDB 62 l.172, règle optionnelle)", () => {
+describe("weaponReachPenalty — Longueur d'arme (LDB 62 l.170, règle optionnelle)", () => {
   const w = (reach: string | null) => ({ type: 'melee', reach }) as unknown as Weapon;
   it('off (défaut) : aucun malus de longueur', () => {
     expect(weaponReachPenalty(w('Très courte'), w('Longue'), cat)).toBeNull();
@@ -155,7 +155,7 @@ describe("weaponReachPenalty — Longueur d'arme (LDB 62 l.172, règle optionnel
     expect(weaponReachPenalty(w('Moyenne'), w('Moyenne'), cat)).toBeNull();
     expect(weaponReachPenalty(w('Moyenne'), undefined, cat)).toBeNull();
   });
-  // LDB 62 l.172 compare deux LONGUEURS ; l.31 donne « Variable » à l'Arme improvisée, et l.156-164
+  // LDB 62 l.170 compare deux LONGUEURS ; l.31 donne « Variable » à l'Arme improvisée, et l.154-162
   // n'échelonnent que les sept Allonges. Une longueur non ordonnable n'affirme donc rien.
   it('on : Allonge « Variable » (LDB 62 l.31) — aucune comparaison, dans les DEUX sens', () => {
     const cat = sousRegles({ 'combat-longueur-arme': true });
@@ -197,7 +197,7 @@ describe('defenseModifiers — Avantage hors plafond, circonstances plafonnées 
     expect(combineMods(mods, cat)).toBe(80);
   });
 
-  it('la CIRCONSTANCE se plafonne (LDB 14 l.95), les modificateurs du jeteur s’ajoutent à côté', () => {
+  it('la CIRCONSTANCE se plafonne (LDB 14 l.93), les modificateurs du jeteur s’ajoutent à côté', () => {
     // Esquive en terrain profond (−30, entrée de table l.82) + 2 pions Aveuglé (−20, État → jet) + Maniement de deux armes
     // (−10, Talent → jet) + Avantage +30 (jet). La combinaison ne borne QUE la neige : −30 (circonstances) + (30 − 20 − 10) = −30.
     const d = combattantDeTest({ advantage: elanFixe(3), conditions: [{ id: 'aveugle', value: 2 }], dualStrikeDefensePenalty: -10 });
@@ -212,7 +212,7 @@ describe('defenseModifiers — Avantage hors plafond, circonstances plafonnées 
 /**
  * PARTITION CIBLE/JETEUR (#1218) — Parasité (trait de la CIBLE) et l'Allonge de SON arme pèsent sur
  * la cible : `famille: 'circonstance'`, donc plafonnées avec les autres circonstances
- * (`LDB 14 l.48`, `l.96`). La divergence n'est visible qu'en combat SATURÉ : sous −30 de circonstances, les
+ * (`LDB 14 l.48`, `l.94`). La divergence n'est visible qu'en combat SATURÉ : sous −30 de circonstances, les
  * deux −10 classés `jet` s'ajoutaient hors plafond (−50) ; classés `circonstance`, le plafond les
  * absorbe (−30).
  */

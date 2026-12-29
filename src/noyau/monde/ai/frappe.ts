@@ -99,19 +99,19 @@ export function routeAvecFranchissements(scene: Scene, buts: readonly Pt[], env:
 }
 /** Le vivier de cibles de l'ennemi, sans ceux qu'aucune attaque ne peut viser (`inattaquable`) ni ceux qu'il n'aperçoit pas (`apercoit`) : les héros, puis les combattants que vise sa pulsion (`ciblesDePulsion`), sans
  *  doublon ni combattant dont il est détourné (`detourneDe`). SEULE lecture du vivier : tout choix ou jugement
- *  d'une cible de l'IA part de là. #3045 ; LDB 09 l.219 ; RM 48 l.257-259 ; VDM 09 l.433 */
+ *  d'une cible de l'IA part de là. #3045 ; LDB 09 l.219 ; RM 48 l.257-259 ; VDM 57 l.197 */
 export function adversairesDe(input: Pick<EnemyTurnInput, 'enemy' | 'heroes' | 'ciblesDePulsion' | 'combatants' | 'catalogue'>): Combatant[] {
   return [...input.heroes, ...(input.ciblesDePulsion ?? []).filter((c) => c.pos && !input.heroes.some((h) => h.id === c.id))]
     .filter((c) => !detourneDe(input.enemy, c, input.combatants ?? input.heroes, input.catalogue) && !inattaquable(c, input.catalogue) && apercoit(input.enemy, c, input.catalogue, 'adversaire'));
 }
-/** Les combattants que lit le Surnombre d'une décision (LDB 14 l.110) : ceux de la bataille, à défaut l'escouade et
+/** Les combattants que lit le Surnombre d'une décision (LDB 14 l.108) : ceux de la bataille, à défaut l'escouade et
  *  les adversaires. */
 export function combattantsDeLaDecision(input: EnemyTurnInput): readonly Combatant[] {
   return input.combatants ?? [...(input.squad ?? []), ...adversairesDe(input).filter((c) => campOf(c) !== campOf(input.enemy))];
 }
 /** Les Rounds de feu dont la pilote laisse la marge à sa coque avant de lâcher les armes. */
 const ROUNDS_DE_FEU_TENUS = 3;
-/** La coque qui porte `c` brûle-t-elle plus vite qu'elle ne le supporte, `c` ayant de quoi l'éteindre ? MDG 13 l.586 ;
+/** La coque qui porte `c` brûle-t-elle plus vite qu'elle ne le supporte, `c` ayant de quoi l'éteindre ? MDG 68 l.24 ;
  *  EER 014 l.68, l.79 */
 export function coqueQuiSePerd(combattants: Combatant[], c: Combatant, cat: Catalogue): boolean {
   const coque = shipOfCrew(combattants, c.id);
@@ -126,7 +126,7 @@ interface ContexteDeLaFrappe {
   resolveTrapping: TrappingResolver;
 }
 /** Les modificateurs que lit l'estimation de la frappe de `attaquant` sur `cible` : au tir à `tir.dist` cases, sinon
- *  en mêlée, Surnombre compris (LDB 14 l.110) ; ce que sa monture donne à l'attaquant (CRB 032 l.55). */
+ *  en mêlée, Surnombre compris (LDB 14 l.108) ; ce que sa monture donne à l'attaquant (CRB 032 l.55). */
 export function optionsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, cible: Combatant, tir?: { dist: number }, cat: Catalogue = catalogueDuProcessus()): OptionsDeLaFrappe {
   const monture = sourcesDeMonture(ctx.combattants, attaquant);
   if (tir) return { kind: 'distance', monture, distanceTiles: tir.dist, metresPerTile: sceneMetresPerTile(ctx.scene), resolveTrapping: ctx.resolveTrapping };

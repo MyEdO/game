@@ -73,7 +73,7 @@ describe('la vente de cargaison au port — cascade Ragot → acheteur → March
     expect(get().vessel!.cargo).toHaveLength(1); // rien vendu
   });
 
-  it('port producteur, Ragot raté → aucune recherche d’acheteur ne suit : le lot reste à la cale, la rangée seule dit l’échec (MDG 15 l.365-371)', async () => {
+  it('port producteur, Ragot raté → aucune recherche d’acheteur ne suit : le lot reste à la cale, la rangée seule dit l’échec (MDG 81 l.59-65)', async () => {
     const hero = tousLesHerosDeScenario(idsDeTest)[0];
     setSkill(hero, 'ragot', 0);
     setup({ taille: 4, richesse: 4, production: ['bois-mer'] }, [hero]);
@@ -87,7 +87,7 @@ describe('la vente de cargaison au port — cascade Ragot → acheteur → March
 
   it('port SANS relation au bien (gossip nul), acheteur GARANTI (Taille énorme → cible ≥ 100), groupe INCONSCIENT (aucun marchandeur) → vente conclue au prix d’offre', async () => {
     // relation 'sansProduction' (bois absent de production/surplus) : gossip=null, cible=(taille+demande)×10.
-    // Aucun marchandeur : nul ne peut tenter le Test (LDB 09 l.30). MDG 15 l.384
+    // Aucun marchandeur : nul ne peut tenter le Test (LDB 09 l.30). MDG 81 l.78
     const hero = tousLesHerosDeScenario(idsDeTest)[0];
     poserLEtat(hero, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
     setup({ taille: 10, richesse: 4, production: [] }, [hero]);
@@ -109,9 +109,9 @@ describe('la vente de cargaison au port — cascade Ragot → acheteur → March
     expect(get().journal).toEqual([]);
   });
 
-  it('1ʳᵉ recherche d’acheteur ratée (d100 > nombre visé), la 2ᵉ sur la moitié du lot au MÊME nombre visé trouve preneur (MDG 15 l.361)', async () => {
+  it('1ʳᵉ recherche d’acheteur ratée (d100 > nombre visé), la 2ᵉ sur la moitié du lot au MÊME nombre visé trouve preneur (MDG 81 l.55)', async () => {
     const hero = tousLesHerosDeScenario(idsDeTest)[0];
-    setup({ taille: 5, richesse: 1, production: [] }, [hero]); // nombre visé 50 (MDG 15 l.361)
+    setup({ taille: 5, richesse: 1, production: [] }, [hero]); // nombre visé 50 (MDG 81 l.55)
     imposerLesD100(51, 50);
     get().fenetreChoisir('port', 'vendre', 'lot-1');
     await drain();
@@ -174,7 +174,7 @@ function setupBuy(party: Combatant[], offerEnc = 20, basePrice = 10): void {
 describe('l’achat de cargaison au port — Marchandage d’achat SURFACÉ par cascade openRoll (#266)', () => {
   beforeEach(() => setRule('test-bandes-auto', 'off'));
 
-  it('groupe VIDE / sans bourse → refusé AVANT tout jet : la bourse ne couvre pas le prix plancher (MDG 15 l.334)', () => {
+  it('groupe VIDE / sans bourse → refusé AVANT tout jet : la bourse ne couvre pas le prix plancher (MDG 81 l.29)', () => {
     // Sans marchandeur, le plancher est le prix plein : 10 Enc × 10 CO. Aucune bourse → refus du devis.
     setupBuy([]);
     acheterAuMarche(get, 'port', 'navire-1', 'bois-mer', 10);
@@ -183,7 +183,7 @@ describe('l’achat de cargaison au port — Marchandage d’achat SURFACÉ par 
     expect(get().refus?.raison).toEqual({ motif: 'bourseInsuffisante', cout: toMoney({ gold: 100 }) });
   });
 
-  it('avec un marchandeur, le refus dit que son prix est celui du meilleur Marchandage, sous l’estimation (MDG 15 l.334)', () => {
+  it('avec un marchandeur, le refus dit que son prix est celui du meilleur Marchandage, sous l’estimation (MDG 81 l.29)', () => {
     const hero = tousLesHerosDeScenario(idsDeTest)[0];
     setSkill(hero, 'marchandage', 90);
     setupBuy([hero]);
@@ -239,7 +239,7 @@ describe('l’achat de cargaison au port — Marchandage d’achat SURFACÉ par 
 /** Le Marchandage de cargaison courant joué au dé `d100` du marchandeur, la vente conclue ; rend la variation du prix. */
 const marchandeEtLit = (d100: number): number | null => marchanderEtLire(get, () => banc.reprendreLesEnAttente(), d100);
 
-describe('Marchandage portuaire et Négociateur (MDG 15 l.334/384 → LDB 59 l.43, LDB 10 l.818 ; arbitrage #2547)', () => {
+describe('Marchandage portuaire et Négociateur (MDG 81 l.29/78 → LDB 59 l.43, LDB 10 l.818 ; arbitrage #2547)', () => {
   beforeEach(() => setRule('test-bandes-auto', 'off'));
 
   it('achat : PJ Négociateur gagnant de 6 DR ou plus → remise de 30 %', () => {

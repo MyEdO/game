@@ -106,13 +106,13 @@ export function viser(get: Get, set: SetFn, tireur: Combatant, cible: Combatant 
 
 // ── La recharge et la dissipation : des Tests de groupe de la cascade (LDB 12 l.187-200) ───────────────────
 
-/** Le genre d'étape de la recharge d'une arme. LDB 62 l.335 */
+/** Le genre d'étape de la recharge d'une arme. LDB 62 l.333 */
 export const RECHARGE_KIND = 'recharge';
-/** Le genre d'étape de la dissipation d'un Sort durable. LDB 46 l.158-162 */
+/** Le genre d'étape de la dissipation d'un Sort durable. LDB 46 l.161-165 */
 export const DISSIPATION_KIND = 'dissipation';
 /** Le genre d'étape du Test d'entrée en Frénésie. LDB 21 l.31 */
 export const FRENESIE_KIND = 'frenesie';
-/** Le genre d'étape d'un Round de Test étendu de Focalisation. LDB 46 l.128-132 */
+/** Le genre d'étape d'un Round de Test étendu de Focalisation. LDB 46 l.131-135 */
 export const FOCALISATION_KIND = 'focalisation';
 /** Le genre d'étape du Test de Calme qui laisse approcher une source de Peur. LDB 21 l.27 */
 export const APPROCHE_KIND = 'approche';
@@ -120,7 +120,7 @@ export const APPROCHE_KIND = 'approche';
 export const COURSE_KIND = 'course';
 
 /** `c` a-t-il encore une Action à donner ce Round : son tour n'est pas passé, son Action n'est pas déjà due, et il n'est
- *  pas déjà engagé sur une coque. LDB 13 l.23 ; MDG 14 l.53 */
+ *  pas déjà engagé sur une coque. LDB 13 l.23 ; MDG 72 l.48 */
 export function aUneActionADonner(battle: BattleState, c: Combatant): boolean {
   return !aAgiCeRound(battle, c.id) && !c.loseNextAction && !Object.values(battle.crewActed ?? {}).some((ids) => ids.includes(c.id));
 }
@@ -128,7 +128,7 @@ export function aUneActionADonner(battle: BattleState, c: Combatant): boolean {
 /** L'Action de chacun de `payeurs` : l'actif paie par son tour (`markActed`), ou par son Mouvement quand l'action
  *  `source` coûte le Mouvement (`coutDeLAction`) ; un combattant sans tour propre, par son engagement du Round sur sa coque
  *  (`crewActed`) ; un autre, par l'Action de son tour à venir (op `loseTurn`). Rend les faits du journal.
- *  LDB 13 l.23, l.106 ; LDB 12 l.189 ; MDG 14 l.37, l.53 ; VDM 02 l.139 ; LDB 10 l.364 */
+ *  LDB 13 l.23, l.106 ; LDB 12 l.189 ; MDG 72 l.32, l.48 ; VDM 10 l.139 ; LDB 10 l.364 */
 export function payerLesActions(get: Get, set: SetFn, aPayer: readonly string[], source: EffectSource | undefined): Applique {
   const battle = get().battle;
   if (!battle) {
@@ -160,7 +160,7 @@ export function payerLesActions(get: Get, set: SetFn, aPayer: readonly string[],
 }
 
 /** L'étape du Test de la recharge de `arme` par `porteur` (`armeDeLaRecharge`), tentée par le porteur et l'équipage de la
- *  pièce qui a encore son Action, un seul aidant adjacent au jeteur. LDB 62 l.335 ; MDG 12 l.450-464 ; LDB 12 l.187-200 */
+ *  pièce qui a encore son Action, un seul aidant adjacent au jeteur. LDB 62 l.333 ; MDG 58 l.13-27 ; LDB 12 l.187-200 */
 function etapeDeRecharge(get: Get, porteur: Combatant, arme: Weapon, { chargee, piece, present }: ReturnType<typeof armeDeLaRecharge>, indice: number): BuiltCascadeStep | undefined {
   const s = get();
   const cat = s.catalogue;
@@ -188,7 +188,7 @@ function etapeDeRecharge(get: Get, porteur: Combatant, arme: Weapon, { chargee, 
 /** Ouvre la recharge de `arme` par `porteur` (`armeDeLaRecharge`) vers son seuil (`seuilDeRecharge`) : le geste sans
  *  Test (`rechargerSansTest`) hors Test étendu, sinon l'étape de son Test (`etapeDeRecharge`). Rend `'resolue'` jouée sur
  *  place, `'ouverte'` quand sa fenêtre attend, `undefined` sans recharge. Lue par `rechargerLArme` et le tour de l'IA.
- *  LDB 62 l.335 ; CRB 086 l.296 */
+ *  LDB 62 l.333 ; CRB 086 l.296 */
 export function ouvrirLaRecharge(get: Get, set: SetFn, porteur: Combatant, arme: Weapon): 'resolue' | 'ouverte' | undefined {
   const cat = get().catalogue;
   const vers = armeDeLaRecharge(objetDuNarratif(get().campaignNarratif, cat), porteur, arme, get().battle?.combatants, cat);
@@ -205,7 +205,7 @@ export function ouvrirLaRecharge(get: Get, set: SetFn, porteur: Combatant, arme:
 /** La recharge de `arme` par `porteur` portée à `avance` : l'arme chargée (`acheverLaRecharge`) ou son cumul
  *  écrit (`setReloadProgress`), l'Action de chacun de `payeurs` (`payerLesActions`) et l'équipage sans tour propre de la
  *  pièce engagé sur sa coque (`crewActed`) ; rend l'entrée `etendu` de la recharge et les faits du paiement.
- *  MDG 12 l.444-460 ; MDG 14 l.39, l.53 */
+ *  MDG 58 l.7-23 ; MDG 72 l.34, l.48 */
 function finirLaRecharge(
   get: Get, set: SetFn, porteur: Combatant, arme: Weapon,
   avance: { cumul: number; indice: number; chargee: boolean; unite?: 'actions' }, payeurs: readonly string[], source: EffectSource | undefined,
@@ -226,7 +226,7 @@ function finirLaRecharge(
 }
 
 /** Le geste de recharge sans Test de `arme` par `porteur` : son Action, ajoutée au cumul vers `indice`, ses Actions de
- *  recharge (`seuilDeRecharge`). CRB 086 l.294-296 ; CRB 034 l.9 ; AA 10 l.236-241 (maison) */
+ *  recharge (`seuilDeRecharge`). CRB 086 l.294-296 ; CRB 034 l.9 ; AA 79 l.11-16 (maison) */
 function rechargerSansTest(get: Get, set: SetFn, porteur: Combatant, arme: Weapon, { piece }: ReturnType<typeof armeDeLaRecharge>, indice: number): void {
   const cumul = reloadProgressOf(porteur, arme) + 1;
   const source = entiteDAction(piece ? 'rechargement-piece' : 'rechargement');
@@ -236,7 +236,7 @@ function rechargerSansTest(get: Get, set: SetFn, porteur: Combatant, arme: Weapo
 
 /** Applique la recharge jetée `step` : cumul du Test étendu (`progresDeRecharge`), Avantage d'Évaluer du jeteur, et
  *  l'Action du porteur et des participants, l'aidant exempté hors `recharge-aidant-depense-son-action`
- *  (`finirLaRecharge`). LDB 62 l.335 ; LDB 13 l.106 (arbitrage #3595) ; AA 13 l.9, l.90 ; MDG 12 l.464 */
+ *  (`finirLaRecharge`). LDB 62 l.333 ; LDB 13 l.106 (arbitrage #3595) ; AA 86 l.9, l.89 ; MDG 58 l.27 */
 export function appliquerLaRecharge(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
   const battle = garanti(get().battle, step.id, 'combat de la recharge');
@@ -252,7 +252,7 @@ export function appliquerLaRecharge(get: Get, set: SetFn, step: CascadeStep & { 
 }
 
 /** Le Sort `spellId` de `casterId` prend fin sur `porteurs` : ses effets et ses États, ses zones, celles des scènes quittées comprises, ses invoqués, puis la fin de ses
- *  effets (`jouerLesFinsDEffet`) et ce qu'elle pose encore de lui. LDB 46 l.160 ; LRCC 23 l.69 ; ADE3 27 l.21 `atteinte`, ce qui le lève, se dit
+ *  effets (`jouerLesFinsDEffet`) et ce qu'elle pose encore de lui. LDB 46 l.163 ; LRCC 23 l.69 ; ADE3 27 l.21 `atteinte`, ce qui le lève, se dit
  *  entre ce qui part et ce que cette fin entraîne. */
 export function leverLeSort(get: Get, set: SetFn, porteurs: readonly Combatant[], { spellId, casterId }: { spellId: string; casterId?: string }, dissipe: boolean, atteinte: Applique = []): Applique {
   const lignes: Applique = [];
@@ -280,7 +280,7 @@ export function leverLeSort(get: Get, set: SetFn, porteurs: readonly Combatant[]
 /** Le contexte du jet naturel de Focalisation de `spell` par `lanceur` : la mer, la magie du lieu, ses lignes et leur somme
  *  (`castContextMods` sans cible, Vents Tourbillonnants), et les sources d'Avantage du lieu (`sourcesDeFocalisation`). Lu par
  *  l'étape (`etapeDeFocalisation`), et avant le dé (`jete` faux : les seuls Vents que `lanceur` a perçus) par l'estimation de
- *  l'IA (`buildAiInput`). LDB 48 l.203, l.690 ; LDB 46 l.179-189 ; CRB 070 l.71 */
+ *  l'IA (`buildAiInput`). LDB 48 l.203, l.688 ; LDB 46 l.182-192 ; CRB 070 l.71 */
 export function jetNaturelDeFocalisation(
   s: Jeu, lanceur: Combatant, spell: SpellLike, cat: Catalogue, jete = true, rituel?: RituelEnCours,
 ): { sea: ReturnType<typeof seaMagicContext>; env: MagieDuTest; mods: ModLine[]; extraMod: number; sources: LigneDeSource[] } {
@@ -294,14 +294,14 @@ export function jetNaturelDeFocalisation(
 }
 
 /** Le Sort que focalise l'étape `step`, au Domaine et par le Vent où elle le focalise (`meta.domaine`, `meta.canal`).
- *  HEPG 35 l.29 ; EDOC 13 l.416 */
+ *  HEPG 35 l.29 ; EDOC 104 l.25 */
 export function sortDeLaFocalisation(step: Pick<CascadeStep, 'meta'>, cat: Catalogue): SpellData & Pick<SpellLike, 'canal'> {
   const sort = garanti(entreeDe('spells', String(step.meta?.sort), cat), String(step.meta?.sort), 'Sort focalisé');
   const { domaine, canal } = step.meta ?? {};
   return { ...sort, ...(domaine ? { domain: { id: String(domaine) } as SpellData['domain'] } : {}), ...(canal ? { canal: String(canal) } : {}) };
 }
 
-/** Le Critique et la Maladresse du Round de Focalisation jeté `step`, dé choisi compris. LDB 46 l.136, l.140 ; LDB 17 l.68 */
+/** Le Critique et la Maladresse du Round de Focalisation jeté `step`, dé choisi compris. LDB 46 l.139, l.143 ; LDB 17 l.68 */
 export function critiqueDeLaFocalisation(s: Jeu, step: Pick<CascadeStep, 'id' | 'actorId' | 'meta'> & { result: CascadeRoll }, cat: Catalogue): Pick<FocusResult, 'isCritical' | 'isFumble'> {
   const caster = garanti(actorIn(s, step.actorId ?? ''), step.id, 'lanceur de la Focalisation');
   const { roll, success } = step.result;
@@ -339,7 +339,7 @@ export function appliquerLApproche(get: Get, set: SetFn, step: CascadeStep & { r
 }
 
 /** L'étape du Test de Course de `active` le long de `chemin`, au Test du cavalier quand il est monté (`testDuCavalier`).
- *  Lue par `ouvrirLaCourse`. LDB 15 l.41 ; LDB 14 l.179 */
+ *  Lue par `ouvrirLaCourse`. LDB 15 l.41 ; LDB 14 l.177 */
 export function etapeDeCourse(get: Get, active: Combatant, chemin: readonly Pt[]): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const test = testDuCavalier(garanti(get().battle, active.id, 'combat de la Course'), active, testDeRegle('course', 'courir', cat), cat);
@@ -356,7 +356,7 @@ export function etapeDeCourse(get: Get, active: Combatant, chemin: readonly Pt[]
  *  de Course (`budgetDuTourDeCourse`, au DR du jet), et l'Action est prise, celle de sa monture et la sienne, sauf s'il la
  *  dirige librement (`courtSansAction`) ; gratuite (`courseGratuite`), elle n'en prend pas au coureur et verse sa distance
  *  dans la réserve (`reserveDeCourse`). Le Test jeté ferme l'annulation du déplacement.
- *  LDB 15 l.41 ; AA 09 l.27-30 ; LDB 15 l.18-31 ; LDB 21 l.27 ; CRB 035 l.37 ; CRB 036 l.239 */
+ *  LDB 15 l.41 ; AA 67 l.13-15 ; LDB 15 l.18-31 ; LDB 21 l.27 ; CRB 035 l.37 ; CRB 036 l.239 */
 export function appliquerLaCourse(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
   const battle = garanti(get().battle, step.id, 'combat de la Course');
   const scene = garanti(get().scene, step.id, 'scène de la Course');

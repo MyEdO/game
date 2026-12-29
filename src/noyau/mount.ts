@@ -1,5 +1,5 @@
 /**
- * Combat monté (LDB 14 l.175-187) — APPAIRAGE cavalier↔monture, DYNAMIQUE (Monter/Descendre en jeu).
+ * Combat monté (LDB 14 l.173-185) — APPAIRAGE cavalier↔monture, DYNAMIQUE (Monter/Descendre en jeu).
  * Un cavalier (`mountId`) et sa monture (`riderId`) sont deux Combattants distincts ; le couple PARTAGE
  * la position et l'empreinte de la MONTURE (souvent Grande → 2×2). Module-feuille pur (aucun import de
  * combat/) : mute les combattants, l'appelant (store) re-set la bataille + émet SCENE_DIRTY.
@@ -86,7 +86,7 @@ export const isMount = (c: Combatant): boolean => !!c.riderId;
 /** La bête `c` de `combatants` n'a pas de tour d'initiative propre (exclue de `battle.order`) : montée, si un de ses Traits
  *  porte `skittishMount` sous `cat` ou, quand `montureNonDresseeSansTour` de la fiche `diriger-la-monture` le dit, si aucun
  *  dressage n'en fait une `montureDeGuerre` ; tirant son véhicule (`tireLaCoque`), si elle n'est pas dressée pour la guerre
- *  (`montureNonDressee`). LDB 14 l.182 ; AA 09 l.44-46 ; CRB 115 l.274 ; SWC 05 l.157 */
+ *  (`montureNonDressee`). LDB 14 l.180 ; AA 67 l.29-31 ; CRB 115 l.274 ; SWC 05 l.157 */
 export function sansTourPropre(combatants: readonly Combatant[], c: Combatant, cat: Catalogue): boolean {
   if (c.riderId) return isSkittishMount(c.traits, cat) || (!!entreeDe('regles', DIRIGER, cat)?.montureNonDresseeSansTour && montureNonDressee(c, cat));
   return !!vehiculeDeBord(combatants, c, cat) && tireLaCoque(c, cat) && montureNonDressee(c, cat);
@@ -102,26 +102,26 @@ function retenuAuHarnais(combatants: readonly Combatant[], c: Combatant, cat: Ca
 /** La fiche de l'Action dirigée, et la clé d'imputation (`freeAttacksThisRound`) de l'Action de la monture. */
 export const DIRIGER = 'diriger-la-monture';
 
-/** `monture` a-t-elle déjà joué son Action de ce Round, à son tour (`advanceTurn`) ou dirigée par son cavalier ? AA 09 l.27 */
+/** `monture` a-t-elle déjà joué son Action de ce Round, à son tour (`advanceTurn`) ou dirigée par son cavalier ? AA 67 l.13 */
 export const actionDeLaMonturePrise = (monture: Combatant): boolean => !!monture.freeAttacksThisRound?.[DIRIGER];
 
-/** L'Action de ce Round de `monture` est prise. AA 09 l.27 */
+/** L'Action de ce Round de `monture` est prise. AA 67 l.13 */
 export function prendreLActionDeLaMonture(monture: Combatant): void {
   monture.freeAttacksThisRound = { ...monture.freeAttacksThisRound, [DIRIGER]: (monture.freeAttacksThisRound?.[DIRIGER] ?? 0) + 1 };
 }
 
-/** Celui dont le geste de `c` est l'acte : le cavalier qui a dirigé l'Action de sa monture à son Tour, sinon `c`. AA 09 l.27-30 ; LDB 40 l.25-31 */
+/** Celui dont le geste de `c` est l'acte : le cavalier qui a dirigé l'Action de sa monture à son Tour, sinon `c`. AA 67 l.13-15 ; LDB 40 l.25-31 */
 export function auteurDeLActe(battle: BattleState | null, c: Combatant, cat: Catalogue): Combatant {
   const cavalier = battle && c.riderId && sansTourPropre(battle.combatants, c, cat) && actionDeLaMonturePrise(c) ? inBattleId(battle, c.riderId) : undefined;
   return cavalier && tientLeTour(battle, cavalier.id) ? cavalier : c;
 }
 
 /** `cavalier` dirige-t-il `monture` sans Test ni Action : le Talent (`dirigeSansAction`), et la Compétence Chevaucher de cette
- *  monture (`chevaucher`). AA 09 l.30 ; LDB 10 l.154 ; CRB 021 l.538 */
+ *  monture (`chevaucher`). AA 67 l.15 ; LDB 10 l.154 ; CRB 021 l.538 */
 export const dirigeLibrement = (cavalier: Combatant, monture: Combatant, cat: Catalogue): boolean =>
   dirigeSansAction(cavalier, cat) && possesses(cavalier, chevaucher(monture, cat), cat);
 
-/** `c` lance-t-il sa monture à la Course sans y mettre son Action (`dirigeLibrement`) ? AA 09 l.30 */
+/** `c` lance-t-il sa monture à la Course sans y mettre son Action (`dirigeLibrement`) ? AA 67 l.15 */
 export function courtSansAction(battle: BattleState, c: Combatant, cat: Catalogue): boolean {
   const monture = mountOf(battle, c);
   return !!monture && dirigeLibrement(c, monture, cat);
@@ -129,7 +129,7 @@ export function courtSansAction(battle: BattleState, c: Combatant, cat: Catalogu
 
 /** Les adversaires que `monture` peut frapper à son Allonge, moins `exclus`. Dressée pour la guerre, ou de tour
  *  propre (`sansTourPropre`), tous ; sinon ceux qui se sont Engagés avec elle, à défaut tous, à défaut aucun si elle est
- *  Nerveuse. AA 09 l.44-53 ; LDB 13 l.169-171 ; LDB 09 l.219 */
+ *  Nerveuse. AA 67 l.29-38 ; LDB 13 l.169-171 ; LDB 09 l.219 */
 export function ciblesDeLaMonture(scene: Scene | null, battle: BattleState, monture: Combatant, cat: Catalogue, exclus: readonly string[] = []): Combatant[] {
   const allonge = meleeReachTiles(monture.weapons, echelleDe(scene));
   const aPortee = battle.combatants.filter((c) => peutPrendrePourCible(monture, c, cat) && !!c.pos && !exclus.includes(c.id)
@@ -140,7 +140,7 @@ export function ciblesDeLaMonture(scene: Scene | null, battle: BattleState, mont
 }
 
 /** Les cibles parmi lesquelles `cavalier` dirige sa monture : toutes celles d'une monture dressée pour la guerre ; d'une autre, la
- *  seule qu'elle prend. AA 09 l.48-53 */
+ *  seule qu'elle prend. AA 67 l.33-38 */
 export function ciblesDirigees(scene: Scene | null, battle: BattleState, cavalier: Combatant, cat: Catalogue): Combatant[] {
   const monture = mountOf(battle, cavalier);
   if (!monture) return [];
@@ -165,7 +165,7 @@ export const mountOf = (battle: BattleState, rider: Combatant): Combatant | unde
 
 /** Le Bonus de Force et la Taille des Dégâts d'une Charge montée, selon `chargeAvecLaTailleDeLaMonture` de la fiche
  *  `combat-monte` sous `cat` ; `undefined` hors Charge ou sans monture. SOURCE UNIQUE du jet d'origine et de ses
- *  re-dérivations. LDB 14 l.183 ; CRB 036 l.243 */
+ *  re-dérivations. LDB 14 l.181 ; CRB 036 l.243 */
 export const chargeDmgProxy = (combatants: Combatant[] | undefined, rider: Combatant, fromCharge: boolean | undefined, cat: Catalogue): AttackOptions['dmgProxy'] => {
   const m = fromCharge && rider.mountId ? combatants?.find((c) => c.id === rider.mountId) : undefined;
   if (!m) return undefined;
@@ -175,18 +175,18 @@ export const chargeDmgProxy = (combatants: Combatant[] | undefined, rider: Comba
 };
 
 /** Ce qui change les Dégâts d'un coup de `attacker` sans toucher à son jet : la Charge montée (`chargeDmgProxy`), et la
- *  marque d'une attaque gratuite ou supplémentaire. LDB 14 l.183 ; CRB 115 l.220 */
+ *  marque d'une attaque gratuite ou supplémentaire. LDB 14 l.181 ; CRB 115 l.220 */
 export const dmgProxyDuCoup = (combatants: Combatant[] | undefined, attacker: Combatant, coup: { fromCharge?: boolean; gratuite?: boolean }, cat: Catalogue): AttackOptions['dmgProxy'] => {
   const charge = chargeDmgProxy(combatants, attacker, coup.fromCharge, cat);
   return coup.gratuite ? { ...charge, gratuite: true } : charge;
 };
 /** Le corps qui porte `c` parmi `combatants`, dont il partage la case et l'empreinte : sa monture, ou le véhicule sans
- *  ponts où il tient une station (`vehiculeDeBord`), sinon le sien. LDB 14 l.179 ; #7491 */
+ *  ponts où il tient une station (`vehiculeDeBord`), sinon le sien. LDB 14 l.177 ; #7491 */
 export const corpsQuiPorte = (combatants: readonly Combatant[], c: Combatant): Combatant =>
   (c.mountId ? combatants.find((x) => x.id === c.mountId) : undefined) ?? vehiculeDeBord(combatants, c) ?? c;
 
 /** Le corps qu'un recul, une traction ou une poussée de `c` déplace : celui qui le porte (`corpsQuiPorte`) ; aucun quand
- *  la scène tient ce corps (`porteParLaScene`). LDB 14 l.179 ; #7491 */
+ *  la scène tient ce corps (`porteParLaScene`). LDB 14 l.177 ; #7491 */
 export function corpsQuiRecule(combatants: readonly Combatant[], c: Combatant): Combatant | undefined {
   const corps = corpsQuiPorte(combatants, c);
   return corps !== c && porteParLaScene(corps) ? undefined : corps;
@@ -200,7 +200,7 @@ export const combatGeomOfList = (combatants: Combatant[], c: Combatant): Combata
 };
 
 /** Géométrie de COMBAT d'un combattant : le corps qui le porte (`corpsQuiPorte`), la COQUE de la pièce de mêlée qu'il sert s'il est chef d'un engin de siège de mêlée servi
- *  (#210 — bélier ADE II 8 : c'est la pièce qui frappe, pas le chef qui la sert), sinon lui-même.
+ *  (#210 — bélier ADE II 29 : c'est la pièce qui frappe, pas le chef qui la sert), sinon lui-même.
  *  Substitution PAR-ACTEUR (indépendante de toute arme) : réservée au côté DÉFENSEUR/cible d'une attaque
  *  (l'arme employée par l'attaquant est hors-sujet pour la géométrie de SA cible) et aux usages hors attaque
  *  (mouvement, Peur, distance de combat générique). Côté ATTAQUANT d'une attaque → `attackGeomOf`
@@ -227,7 +227,7 @@ export const attackGeomOf = (battle: BattleState, c: Combatant, weapon: Weapon |
 
 /** Arme de MÊLÉE de `attacker` la plus UTILE contre `target` — chaque candidate évaluée avec SA PROPRE
  *  géométrie (`attackGeomOfList`, #BUG-A) et parmi celles À PORTÉE, celle qui peut effectivement BLESSER
- *  `target` gagne sur celle qui ne le peut pas (`structureImmune`, ADE II 8 l.249 : seul un Bélier
+ *  `target` gagne sur celle qui ne le peut pas (`structureImmune`, ADE II 29 l.140 : seul un Bélier
  *  abîme une porte) — jamais un `if` bélier : règle GÉNÉRALE « utile bat inutile », qui rejoue pour toute
  *  future immunité d'arme/cible. Repli sur la 1ʳᵉ candidate à portée (même immunisée) si aucune n'est utile
  *  — mieux vaut un choix cohérent qu'aucun. `undefined` si aucune arme de mêlée n'atteint la cible. */
@@ -261,7 +261,7 @@ export const ARME_INTROUVABLE = { vues: 0, dites: new Set<string>() };
 
 /** Choix d'arme d'ATTAQUE PAR-ARME (#BUG-A) : l'arme EXPLICITE `weaponUid` si posée (pièce servie
  *  épinglée par l'option « Servir », ou choix de l'IA), sinon la mêlée PERSONNELLE la plus UTILE à
- *  portée, hors l'arme qui tient un pion (`armeTientUnPion`, LDB 62 l.258) (`meleeWeaponInRangeList` sur `personalWeaponsOf` — géométrie propre + `structureImmune` ; la
+ *  portée, hors l'arme qui tient un pion (`armeTientUnPion`, LDB 62 l.256) (`meleeWeaponInRangeList` sur `personalWeaponsOf` — géométrie propre + `structureImmune` ; la
  *  pièce de siège servie n'est JAMAIS auto-choisie, cf. `personalWeaponsOf`), sinon le fallback générique
  *  `assertAttackWeapon` (préfère une arme à distance). Remplace tout `assertAttackWeapon(weapons, adj)`
  *  où `adj` était calculé PAR-ACTEUR (bug vécu : une arme personnelle héritait de l'allonge de la coque
@@ -292,7 +292,7 @@ export function pickAttackWeapon(scene: Scene | null, battle: BattleState, attac
   return pickAttackWeaponList(scene, battle.combatants, attacker, target, weaponUid);
 }
 
-/** Cavalier émérite (AA 13 l.25) : Taille EFFECTIVE de `self` face à la Peur/Terreur causée par la TAILLE
+/** Cavalier émérite (AA 86 l.25) : Taille EFFECTIVE de `self` face à la Peur/Terreur causée par la TAILLE
  *  de l'adversaire. Le porteur du Talent, une fois monté, compte la Taille de sa MONTURE (« confiant une
  *  fois monté »). `undefined` (→ l'appelant retombe sur `self.size`) s'il n'a pas le Talent ou n'est pas
  *  monté. Passé à `fearSourceFor(self, foe, ⇐)` : seul le versant Taille est concerné, jamais un
@@ -303,14 +303,14 @@ export function riderFearSize(battle: BattleState, self: Combatant): SizeCategor
 }
 
 /** Le Test que fait le cavalier de `monture` : Chevaucher, à la Spécialisation de cette monture quand son profil en porte une que
- *  la Compétence connaît. LDB 14 l.179 ; LDB 09 l.112 ; AA 09 l.59 */
+ *  la Compétence connaît. LDB 14 l.177 ; LDB 09 l.112 ; AA 67 l.44 */
 export function chevaucher(monture: Combatant | undefined, cat: Catalogue): RefDesignee {
   const spec = profilDuPorteur(monture?.porteurDeFiche, cat)?.specialisationDeDressage;
   return { id: 'chevaucher', ...(spec && entreeDe('skills', 'chevaucher', cat)?.specs?.some((s) => s.id === spec) ? { spec } : {}) };
 }
 
 /** Le Test de fiche que jette `c` dans `battle`, sur la seule voie de Chevaucher en selle (`chevaucher`) : la Course, le saut et la
- *  poursuite. LDB 14 l.179 ; CRB 036 l.239 */
+ *  poursuite. LDB 14 l.177 ; CRB 036 l.239 */
 export function testDuCavalier<T extends { readonly skill?: RefDesignee; readonly ou?: unknown }>(battle: BattleState, c: Combatant, test: T, cat: Catalogue): T {
   const monture = mountOf(battle, c);
   return monture ? { ...test, skill: chevaucher(monture, cat), ou: undefined } : test;
@@ -345,7 +345,7 @@ export function canMount(scene: Scene | null, rider: Combatant, mount: Combatant
 }
 
 /** `rider` enfourche `mount` : appairage + le cavalier monte SUR la monture (partage sa position) ; le lien posé, émis dans
- *  `a`. LDB 14 l.179 */
+ *  `a`. LDB 14 l.177 */
 export function mountUp(rider: Combatant, mount: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
   rider.mountId = mount.id;
   mount.riderId = rider.id;
@@ -354,7 +354,7 @@ export function mountUp(rider: Combatant, mount: Combatant, a: Applique, cat: Ca
   a.push(entreeDeFait(rider, { genre: 'monture', cible: rider.id, camp: campOf(rider), monture: { id: mount.id, nom: nomDe(mount) }, valeur: 1 }));
 }
 
-/** AA 09 l.184 ; #4135. */
+/** AA 70 l.48 ; #4135. */
 export function harnacher(rider: Combatant, mount: Combatant): void {
   const bardes = (rider.items ?? []).filter((it) => itemCapability(it, 'armureDeMonture'));
   if (!bardes.length) return;
@@ -409,14 +409,14 @@ export function dismount(battle: BattleState, scene: Scene, rider: Combatant, a:
 }
 
 /** Le corps qui compte à un Test opposé de Force : `c`, à la Taille de sa monture quand il s'y est accroché
- *  (`ConditionInstance.tenuEnSelle`). AA 09 l.134 */
+ *  (`ConditionInstance.tenuEnSelle`). AA 69 l.29 */
 export function corpsQuiForce(battle: BattleState | null | undefined, c: Combatant): Combatant {
   const monture = battle && c.conditions.some((e) => e.tenuEnSelle) ? mountOf(battle, c) : undefined;
   return monture ? { ...c, size: monture.size } : c;
 }
 
-// ── Combat monté : Mouvement & modificateurs de combat (LDB 14 l.179-184) ──────────────────────────
-/** Le Mouvement (caractéristique) effectif d'un combattant : celui de sa MONTURE s'il est cavalier (LDB 14 l.179),
+// ── Combat monté : Mouvement & modificateurs de combat (LDB 14 l.177-182) ──────────────────────────
+/** Le Mouvement (caractéristique) effectif d'un combattant : celui de sa MONTURE s'il est cavalier (LDB 14 l.177),
  *  sinon le sien. Celui que lisent la Course et la Charge (LDB 15 l.18-31). */
 export function mouvementDeMarche(battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return effectiveMovement(mountOf(battle, c) ?? c, cat);
@@ -444,7 +444,7 @@ export function echelleDeMarche(battle: BattleState, c: Combatant, echelle: Eche
 
 /** Les mètres que couvre la Fuite de `c`, son Mouvement augmenté de `fleeMovementBonus` : le Mouvement du tour quand il se
  *  court (`allure`, fiche `mouvement`), sinon la Course de la table et ses Traits (`runMultiplier`), Rampant n'interdisant
- *  que l'Action de Course (MSRC 15 l.182). LDB 15 l.68 ; CRB 035 l.55 */
+ *  que l'Action de Course (MSRC 52 l.41). LDB 15 l.68 ; CRB 035 l.55 */
 export function metresDeFuite(battle: BattleState, c: Combatant, cat: Catalogue): number {
   const geom = mountOf(battle, c) ?? c;
   const m = mouvementDeMarche(battle, c, cat) + fleeMovementBonus(c, cat);
@@ -457,7 +457,7 @@ export function metresDeFuite(battle: BattleState, c: Combatant, cat: Catalogue)
  *  le Vol en mètres (`mouvementDeVol`) s'il porte plus loin. LDB 15 l.18-31 ; CRB 035 l.9 ; LDB 85 l.433.
  *  Plancher d'une case de `casesDansLaPortee` sur la Marche : `maison`, lacune (LDB 15 l.12 ne règle que la grille à
  *  2 m), #4127. Les mètres accordés à qui agit (`actionSupplementaire`) l'emportent s'ils portent plus loin. Nul au harnais d'un navire
- *  (`retenuAuHarnais`). VDM 09 l.500 */
+ *  (`retenuAuHarnais`). VDM 57 l.264 */
 export function mountMovement(battle: BattleState, c: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): number {
   if (retenuAuHarnais(battle.combatants, c, cat)) return 0;
   const vol = mouvementDeVol(mountOf(battle, c) ?? c, cat) ?? 0;
@@ -471,7 +471,7 @@ export const mouvementDonne = (scene: Scene | null, battle: BattleState, c: Comb
   ({ movementUsed: mountMovement(battle, c, echelleDe(scene), cat) });
 
 /** Ce que `loseTurn` doit au Tour de `c` (`loseNextAction`, `loseNextMovement`), pris sur le budget rendu : au repli de
- *  `ouvrirLeTour`, ou sur le Tour ouvert (`crochetDuTourPerdu`). VDM 02 l.139 */
+ *  `ouvrirLeTour`, ou sur le Tour ouvert (`crochetDuTourPerdu`). VDM 10 l.139 */
 export function prendreLesPertes({ scene, catalogue }: Pick<ReturnType<Get>, 'scene' | 'catalogue'>, battle: BattleState, c: Combatant): Partial<Pick<BattleState, 'movementUsed' | 'acted' | 'reserveTenue'>> {
   const { loseNextAction: action, loseNextMovement: mouvement } = c;
   c.loseNextAction = action && unTourDeMoins(action);
@@ -490,7 +490,7 @@ export const crochetDuTourPerdu = (get: Get, set: SetFn): Required<Pick<OpsCtx, 
   },
 });
 
-/** Le Mouvement qui compte pour la Course : celui de la Marche (`mouvementDeMarche`, LDB 14 l.179) + le Sprinter de
+/** Le Mouvement qui compte pour la Course : celui de la Marche (`mouvementDeMarche`, LDB 14 l.177) + le Sprinter de
  *  celui qui agit (LDB 11 l.41-47). Lu par `courseEnCases`. */
 export function mouvementDeCourse(battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return mouvementDeMarche(battle, c, cat) + runMovementBonus(c, cat);
@@ -621,7 +621,7 @@ export const raisonDuMouvementRefuse = (c: Combatant, motif: NonNullable<ReturnT
   (motif === 'piedATerreRequis' ? { motif, action: { id: 'pied-a-terre' } } : { motif, qui: nomDe(c) });
 
 /** Le cavalier `c` peut-il encore tourner sa monture ? À son tour, tant qu'il lui reste du Mouvement qu'il n'a pas cédé
- *  (`immobile`). AA 09 l.27, l.40 */
+ *  (`immobile`). AA 67 l.13, l.25 */
 export const peutTournerSaMonture = (battle: BattleState, c: Combatant, echelle: Echelle, immobile: boolean, cat: Catalogue): boolean =>
   !immobile && battle.order[battle.turn] === c.id && refusDuMouvement(battle, c, echelle, cat) === null;
 
@@ -643,7 +643,7 @@ function plateFormeDe(combatants: readonly Combatant[], c: Combatant, cat: Catal
  *  Qui frappe plus petit que ce qui le porte : sa monture, dans le Groupe `armeDuGroupe` de la rangée, sinon la
  *  plate-forme (`plateFormeDe`). Qui vise une cible portée en étant plus petit que sa monture, ou qu'une bête en état du
  *  véhicule dont elle tient la plate-forme, sauf l'arme d'Allonge `exempteDesLAllonge` ou plus longue.
- *  LDB 14 l.180-181 ; CRB 036 l.240-241 ; SWC 05 l.157 */
+ *  LDB 14 l.178-179 ; CRB 036 l.240-241 ; SWC 05 l.157 */
 export function mountedAttackMods(battle: BattleState, attacker: Combatant, target: Combatant | null, weapon: Weapon, cat: Catalogue): LigneDeModificateur[] {
   if (!target) return [];
   const canal = weapon.type === 'distance' ? 'distance' : 'melee';
@@ -671,14 +671,14 @@ export function mountedAttackMods(battle: BattleState, attacker: Combatant, targ
 
 /** La ligne d'Esquive d'un cavalier ou des gens d'un véhicule à plate-forme, même perdue (`plateFormeDe`), sauf qui ignore la
  *  règle `esquive-montee` ; aucune à pied. Producteur de l'Esquive de `defenseEnv`, que lisent le jet résolu, la défense
- *  réactive et le pré-jet (#1153 L4). LDB 14 l.184 ; LDB 10 l.30 ; CRB 036 l.244 ; CRB 021 l.698-700 ; SWC 05 l.157 */
+ *  réactive et le pré-jet (#1153 L4). LDB 14 l.182 ; LDB 10 l.30 ; CRB 036 l.244 ; CRB 021 l.698-700 ; SWC 05 l.157 */
 export function mountedDodgeMods(combatants: readonly Combatant[], defender: Combatant, cat: Catalogue): LigneDeModificateur[] {
   const l = (defender.mountId || plateFormeDe(combatants, defender, cat)) && !reglesIgnorees(defender, undefined, cat).has('esquive-montee') ? ligneDeRegle('esquive-montee', 'esquive-montee', undefined, cat) : null;
   return l ? [l] : [];
 }
 
 /** Le cavalier `tireur` à l'arme `arme` tire-t-il hors des côtés que sa monture lui laisse (`tirEnSelle`), au cap de celle-ci ?
- *  Faux à pied, sans cap, et à qui ignore la règle. AA 09 l.40 */
+ *  Faux à pied, sans cap, et à qui ignore la règle. AA 67 l.25 */
 export function horsDuTirEnSelle(etat: Parameters<typeof capEnCombat>[0], battle: BattleState, tireur: Combatant, cible: Combatant, arme: Weapon, cat: Catalogue): boolean {
   const monture = mountOf(battle, tireur);
   const cotes = entreeDe('regles', 'tir-en-selle', cat)?.tirEnSelle?.[arme.hands === 2 ? 'deuxMains' : 'uneMain'];
@@ -693,7 +693,7 @@ export function horsDuTirEnSelle(etat: Parameters<typeof capEnCombat>[0], battle
 export const montureNonDressee = (monture: Combatant, cat: Catalogue): boolean => !hasCapability(monture, 'montureDeGuerre', cat);
 
 /** Ce que la selle fait de l'élan de `c` dans `battle` (`elanEnSelle`, `src/engine/elan.ts`), d'après la fiche `avantages-de-la-monture` ;
- *  `undefined` à pied, et au couple qui garde deux réserves. AA 09 l.56-59 */
+ *  `undefined` à pied, et au couple qui garde deux réserves. AA 67 l.41-44 */
 export function elanEnSelle(battle: BattleState | null | undefined, c: Combatant, cat: Catalogue): ElanEnSelle | undefined {
   const regle = battle && entreeDe('regles', 'avantages-de-la-monture', cat)?.elanEnSelle;
   if (!regle) return undefined;
@@ -718,19 +718,19 @@ export function sourcesDeMonture(combattants: readonly Combatant[] | undefined, 
   return l ? [l] : [];
 }
 
-/** La monture `p`, une possession en jeu ou aucune, est à `rider` et l'accepte (`accepteUnCavalier`). AA 09 l.157 ; #4804 */
+/** La monture `p`, une possession en jeu ou aucune, est à `rider` et l'accepte (`accepteUnCavalier`). AA 70 l.21 ; #4804 */
 const accepteSonMaitre = (p: Possession | undefined, rider: Combatant): boolean =>
   p?.nature !== 'bete' || (p.ownerId === rider.id && accepteUnCavalier(profilDeLaBete(p), rider));
 
 /** Le Test que `c` passe pour sauter sur `corps`, véhicule ou monture (règle `sauter-en-marche`) : aucun à l'arrêt ; à la même
- *  allure quand le corps qu'il quitte tient la même bande de `conduite-de-coque` (`maison`). EDOC 07 l.328-330 */
+ *  allure quand le corps qu'il quitte tient la même bande de `conduite-de-coque` (`maison`). EDOC 047 l.19-21 */
 export function sautVers(combatants: readonly Combatant[], c: Combatant, corps: Combatant, cat: Catalogue): TestDe<'sauter-en-marche'> | undefined {
   if (!seDeplace(corps)) return undefined;
   const bande = (v: Combatant) => rangeesDeRegle('conduite-de-coque', cat).filter(({ seuil }) => (seuil ?? 0) <= (v.conduite?.allure ?? 0)).length;
   return bande(corpsQuiPorte(combatants, c)) === bande(corps) ? 'meme-allure' : 'allure-differente';
 }
 
-/** `corps`, une monture, vient de suivre `chemin` : son allure de ce Round, en points de Mouvement. EDOC 07 l.182, l.330 */
+/** `corps`, une monture, vient de suivre `chemin` : son allure de ce Round, en points de Mouvement. EDOC 043 l.47, EDOC 047 l.21 */
 export function noterLAllure(battle: BattleState, scene: Scene, corps: Combatant, chemin: readonly Pt[]): void {
   if (isVehicle(corps) || (!corps.mountable && !corps.riderId)) return;
   const unites = chemin.slice(1).reduce((n, p, i) => n + distanceEntre(echelleDe(scene), chemin[i], p), 0);
@@ -742,7 +742,7 @@ export function noterLAllure(battle: BattleState, scene: Scene, corps: Combatant
 const seMonte = (m: Combatant): boolean => !!m.mountable || !!m.activeEffects?.some((e) => e.grantedTrait && traitCapability([e.grantedTrait], 'monture'));
 
 /** La monture en marche `m` que `c` peut rejoindre d'un saut, à pied, en selle ou à bord : au contact du corps qui le porte,
- *  libre et de son camp, ou montée par quiconque. EDOC 07 l.328 */
+ *  libre et de son camp, ou montée par quiconque. EDOC 047 l.19 */
 const peutYSauter = (battle: BattleState, scene: Scene | null, c: Combatant, m: Combatant, cat: Catalogue): boolean =>
   seDeplace(m) && !isVehicle(m) && m.id !== c.mountId && !c.riderId && !isOutOfAction(c, cat) && !isOutOfAction(m, cat) && !!c.pos && !!m.pos
   && (!!m.riderId || (seMonte(m) && campOf(m) === campOf(c))) && accepteUnCavalier(m, c) && auContact(scene, corpsQuiPorte(battle.combatants, c), m);

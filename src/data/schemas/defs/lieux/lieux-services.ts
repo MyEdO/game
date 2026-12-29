@@ -47,7 +47,7 @@ const doc = document(
     /** Ce que tout établissement de ce type offre au groupe (`placeServices`). */
     offres: offresDEtablissementSchema.optional(),
     /** Les ateliers (`trappings.json`, `outillage`) où travaille un artisan dans la ville d'un établissement de cette sorte
-     *  en fonction (`metierDeLOuvrage`). LDB 23 l.76 */
+     *  en fonction (`metierDeLOuvrage`). LDB 23 l.74 */
     ateliers: refs('trapping', { min: 1 }).optional(),
     /** Les niveaux où se développe un établissement de cette sorte, le niveau k au rang k − 1 ; l'établissement part du
      *  niveau 0, sa sorte et ce qu'il écrit. */

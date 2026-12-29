@@ -38,7 +38,7 @@ function setup(careerId: string) {
   return h.id;
 }
 
-describe('Gate de Classe (LDB 23 l.197 / AA 12 l.5) — appliqué au chemin réel', () => {
+describe('Gate de Classe (LDB 23 l.195 / AA 85 l.5) — appliqué au chemin réel', () => {
   it("Observer une cible (Roublards) : un Roublard garde la Difficulté déclarée, un Guerrier la subit +1 Niveau", () => {
     const roublardId = setup('charlatan'); // classe roublards
     pratiquer(banc.getState, roublardId, 'observer-une-cible', { cible: faireConnaitreUnLieu(banc) });
@@ -55,7 +55,7 @@ describe('Gate de Classe (LDB 23 l.197 / AA 12 l.5) — appliqué au chemin rée
     ['Guerrier actuel', 'soldat', undefined, 'complexe'],
     ['ex-Guerrier reconverti en Érudit', 'erudit', { soldat: 1, erudit: 1 }, 'complexe'],
     ['Érudit qui n’a jamais été Guerrier', 'erudit', undefined, 'difficile'],
-  ] as const)('Tir parfait de Fanmaris (AA 12 l.5, « n’a jamais appartenu ») : %s (carrière %s)', (_cas, carriere, historique, difficulte) => {
+  ] as const)('Tir parfait de Fanmaris (AA 85 l.5, « n’a jamais appartenu ») : %s (carrière %s)', (_cas, carriere, historique, difficulte) => {
     const id = setup(carriere);
     const h = banc.getState().party[0];
     h.skills = [...h.skills, { id: 'projectiles', spec: 'arc', characteristic: 'capacite-de-tir', advances: 5 } as (typeof h.skills)[number]];
@@ -92,7 +92,7 @@ describe('Gate de Classe (LDB 23 l.197 / AA 12 l.5) — appliqué au chemin rée
   });
 });
 
-describe('Fabuleuse Vente de Punchausen (AA 12 l.45-49) — la vente dite par son fait d’argent', () => {
+describe('Fabuleuse Vente de Punchausen (AA 85 l.44-48) — la vente dite par son fait d’argent', () => {
   it('réussie, 2d10 posés à 7 : le fait de 7 pistoles, à la source de l’Activité', () => {
     const heroId = setup('soldat');
     pratiquer(banc.getState, heroId, 'punchausen');
@@ -106,7 +106,7 @@ describe('Fabuleuse Vente de Punchausen (AA 12 l.45-49) — la vente dite par so
   });
 });
 
-describe('Entraînement au Combat (LDB 23 l.205-209) — jeton d’inversion SCOPÉ à la Compétence testée', () => {
+describe('Entraînement au Combat (LDB 23 l.203-207) — jeton d’inversion SCOPÉ à la Compétence testée', () => {
   it('succès → grantReverseToken scopé, consommable une fois pour la Compétence testée', () => {
     const heroId = setup('soldat');
     pratiquer(banc.getState, heroId, 'entrainement-au-combat');
@@ -124,7 +124,7 @@ describe('Entraînement au Combat (LDB 23 l.205-209) — jeton d’inversion SCO
   });
 });
 
-describe('Réputation (LDB 23 l.228-234) — coût dépensé DANS TOUS LES CAS, Standing +1/+2/-1', () => {
+describe('Réputation (LDB 23 l.226-232) — coût dépensé DANS TOUS LES CAS, Standing +1/+2/-1', () => {
   it('succès : +1 Standing (statusMod) retenu pour la clôture, coût débité', () => {
     const heroId = setup('agitateur'); // classe citadins
     pratiquer(banc.getState, heroId, 'reputation');
@@ -140,7 +140,7 @@ describe('Réputation (LDB 23 l.228-234) — coût dépensé DANS TOUS LES CAS, 
   });
 });
 
-describe('Semer la dissension (LDB 23 l.236-248) — DEUX Activités, la 2ᵉ gatée par le succès de la 1ʳᵉ', () => {
+describe('Semer la dissension (LDB 23 l.234-246) — DEUX Activités, la 2ᵉ gatée par le succès de la 1ʳᵉ', () => {
   it('Émeute refusée avant le succès du Repérage ; débloquée après, sans redire le Repérage réussi', () => {
     const heroId = setup('agitateur');
     const cible = faireConnaitreUnLieu(banc);
@@ -162,7 +162,7 @@ describe('Semer la dissension (LDB 23 l.236-248) — DEUX Activités, la 2ᵉ ga
     banc.setState((s) => issueDActivite(s, { roll: 1, success: verdictFixe(true), sl: drFixe(2) }));
     const emeute = capterLesEntrees(banc);
     banc.getState().jetValider('cascade');
-    expect(emeute.map((e) => e.sorte === 'fait' && [e.fait.genre, e.fait.cible]), 'la fenêtre a montré le verdict : le journal ne dit que la foule acquise et son oreille (LDB 23 l.246-248)').toEqual([['effet', heroId], ['effet', heroId]]);
+    expect(emeute.map((e) => e.sorte === 'fait' && [e.fait.genre, e.fait.cible]), 'la fenêtre a montré le verdict : le journal ne dit que la foule acquise et son oreille (LDB 23 l.244-246)').toEqual([['effet', heroId], ['effet', heroId]]);
     expect(banc.getState().interlude!.perHero[heroId].dissensionReady).toBe(false); // consommé
   });
 });

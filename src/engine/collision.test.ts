@@ -19,11 +19,11 @@ const mkHull = (E: number, wounds: number): Combatant =>
   })) as unknown as Combatant;
 
 /**
- * COLLISIONS & ÉPERONNAGE (MDG 13 l.422-463). Indice de Collision = Bonus d'Endurance + Bonus de
- * Blessures restantes (l.444). Chaque navire reçoit l'IC de l'AUTRE + le M du causeur (frontal = +M total).
+ * COLLISIONS & ÉPERONNAGE (MDG 66 l.3-44). Indice de Collision = Bonus d'Endurance + Bonus de
+ * Blessures restantes (MDG 66 l.25). Chaque navire reçoit l'IC de l'AUTRE + le M du causeur (frontal = +M total).
  * Facteurs : milieu ×2, poupe +2 PA, s'éloigne −M, manœuvre (DR ± l'IC des deux). Coups → Localisation Coque.
  */
-describe('collisionIndex — BE + Bonus de Blessures restantes (MDG 13 l.442)', () => {
+describe('collisionIndex — BE + Bonus de Blessures restantes (MDG 66 l.23)', () => {
   it('exemple RAW : E20 (BE 2) + 15 Blessures (BB 1) → IC 3', () => {
     expect(collisionIndex(mkHull(20, 15), cat)).toBe(3);
   });
@@ -32,7 +32,7 @@ describe('collisionIndex — BE + Bonus de Blessures restantes (MDG 13 l.442)', 
   });
 });
 
-describe('resolveCollision — chacun reçoit l’IC de l’AUTRE + le M du causeur (l.446)', () => {
+describe('resolveCollision — chacun reçoit l’IC de l’AUTRE + le M du causeur (MDG 66 l.25)', () => {
   const causer = { ic: 9, m: 5 };
   const victim = { ic: 3, m: 2 };
 
@@ -42,7 +42,7 @@ describe('resolveCollision — chacun reçoit l’IC de l’AUTRE + le M du caus
     expect(r.victim.damage).toBe(9 + 5); // 14
   });
 
-  it('collision FRONTALE : chacun reçoit l’IC de l’autre + le M TOTAL des deux (l.462)', () => {
+  it('collision FRONTALE : chacun reçoit l’IC de l’autre + le M TOTAL des deux (MDG 66 l.41)', () => {
     const r = resolveCollision(causer, victim, { frontal: true });
     expect(r.causer.damage).toBe(3 + 7); // 10
     expect(r.victim.damage).toBe(9 + 7); // 16

@@ -143,7 +143,7 @@ describe('Piétinement en combat (store)', () => {
     expect(pa.result!.defenderDetail, 'Test opposé').toBeDefined();
   });
 
-  // LDB 13 l.123 ; LDB 14 l.219.
+  // LDB 13 l.123 ; LDB 14 l.217.
   it('Piétinement perdu (CC=1) : l’adversaire gagne +1 Avantage, le piétineur perd tout le sien', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
@@ -416,7 +416,7 @@ describe('Piétinement en combat (store)', () => {
     expect(pc.participants[pc.cursor]?.kind, 'la fenêtre de Blessure critique attend le héros').toBe('deviation');
     avanceEtapeCascade(banc.getState, undefined, (etape) => (etape.kind === 'deviation' ? 'devier' : undefined));
     banc.avancer(4000);
-    // Le héros, seul de sa bande, est à 0 Blessure : son Commandement la tient (MSRC 14 l.163).
+    // Le héros, seul de sa bande, est à 0 Blessure : son Commandement la tient (MSRC 43 l.72).
     expect(avanceEtapeCascade(banc.getState, () => 1), 'la déroute du héros seul').toBe('deroute');
     banc.avancer(4000);
     const st = banc.getState();

@@ -1,6 +1,6 @@
 /**
  * L'ATTÉNUATION QUE POSE UN SORT, jouée : coup, chute, Souffle, Projectile et op `wounds` lisent les mêmes effets actifs.
- * LDB 48 l.254-262, l.428-435 ; LDB 85 l.134, l.174, l.278 ; VDM 04 l.487-495 ; VDM 06 l.309-315, l.474-487 ; CRB 071 l.147-153
+ * LDB 48 l.254-262, l.428-435 ; LDB 85 l.134, l.174, l.278 ; VDM 27 l.238-246 ; VDM 39 l.68-74, l.233-246 ; CRB 071 l.147-153
  */
 import { describe, expect, it } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
@@ -78,7 +78,7 @@ const chute = (b: Banc, metres = 4): number =>
   subir(b, [{ op: 'fall', hauteur: { metres } }], { des: new Map([[cleDeDe(0, 'degats'), 5]]), onTestImpose: () => {} });
 const feu = (plus: Partial<Extract<GameOp, { op: 'wounds' }>> = {}): GameOp => ({ op: 'wounds', amount: 8, ignoreTB: true, ignoreAP: true, typeDeDegats: { id: 'feu' }, ...plus });
 
-describe('Chute de feuilles (VDM 06 l.315)', () => {
+describe('Chute de feuilles (VDM 39 l.74)', () => {
   it('3 Dégâts de moins d’une arme contondante, aucun d’une épée', () => {
     expect([ouvrir(), lancer(ouvrir(), 'chute-de-feuilles')].map((b) => [coup(b, GOURDIN), coup(b, EPEE)])).toEqual([[7, 7], [4, 7]]);
   });
@@ -96,7 +96,7 @@ describe('Chute de feuilles (VDM 06 l.315)', () => {
   });
 });
 
-describe('Manteau miroitant (VDM 04 l.495)', () => {
+describe('Manteau miroitant (VDM 27 l.246)', () => {
   const vetu = (coeur: Coeur = '4e', ennemi: Partial<Combatant> = {}) => lancer(ouvrir(coeur, {}, ennemi), 'manteau-miroitant');
   it.each(['4e', '5e'] as const)('un coup n’inflige que son DR, en Blessures, au cœur %s', (coeur) => {
     expect(coup(vetu(coeur), EPEE, { dr: 4 })).toBe(4);
@@ -112,7 +112,7 @@ describe('Manteau miroitant (VDM 04 l.495)', () => {
   });
 });
 
-describe('Transformation en arbre (VDM 06 l.484)', () => {
+describe('Transformation en arbre (VDM 39 l.243)', () => {
   it('la hache et le feu blessent, l’épée et la chute non', () => {
     const arbre = () => lancer(ouvrir(), 'transformation-en-arbre');
     expect(coup(arbre(), HACHE)).toBeGreaterThan(0);
@@ -184,7 +184,7 @@ describe("Écaille d'acier (LDB 48 l.434)", () => {
   });
 });
 
-describe('Capuche vengeresse (VDM 11 l.288)', () => {
+describe('Capuche vengeresse (VDM 69 l.50)', () => {
   // Bonus de Force Mentale 4 ; au Calme 40, le dé 12 donne 3 DR, le dé 99 un échec.
   const vetu = (autres?: Combatant[], ennemi: Partial<Combatant> = {}) => lancer(ouvrir('4e', {}, ennemi, autres), 'capuche-vengeresse');
   /** Joue le coup `w` au Test `de` ; rend les Blessures perdues de chacun, et les Tests de Calme joués. */
@@ -209,7 +209,7 @@ describe('Capuche vengeresse (VDM 11 l.288)', () => {
     lancer(b, 'capuche-vengeresse', { par: 'e', sur: 'e' });
     expect(jouer(b, arme({ damage: { plusBF: false, flat: 2 } } as Partial<Weapon>), 12)).toEqual({ tests: 1, perdues: { mage: 0, e: 3, loin: 0 } });
   });
-  it('le coup renvoyé qui abattrait un héros lui ouvre sa sauvegarde du Destin (VDM 11 l.288)', () => {
+  it('le coup renvoyé qui abattrait un héros lui ouvre sa sauvegarde du Destin (VDM 69 l.50)', () => {
     const b = vetu([pion('voisin', 'heros', 7, { fate: 1, wounds: { ...blessuresDeBase(PV), current: 1 }, species: 'humains-reiklander' }), pion('loin', 'ennemi', 20)], { pos: { x: 25, y: 5 } });
     jouer(b, arme({ type: 'distance', damage: { plusBF: false, flat: 2 } } as Partial<Weapon>), 12);
     expect(lu(b, 'voisin').wounds.current).toBe(0);

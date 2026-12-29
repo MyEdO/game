@@ -68,7 +68,7 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     expect(new Set(factions.map((f) => f.blason!.embleme)).size, 'chacune son emblème').toBe(8);
   });
 
-  it('un candidat qui part avec son avance n’entre pas au groupe, l’écran le dit et l’offre continue (AA 09 l.465)', () => {
+  it('un candidat qui part avec son avance n’entre pas au groupe, l’écran le dit et l’offre continue (AA 74 l.201)', () => {
     for (let graine = 1; graine <= 40; graine++) {
       const { joueur, etat, jouer, chef } = fonder('clan-eshin', graine);
       chef();

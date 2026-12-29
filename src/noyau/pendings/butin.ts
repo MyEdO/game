@@ -6,7 +6,7 @@ import type { IdDeLigneDeButin } from '../designations';
 import type { LancerDuSort } from './coup';
 
 /** Une répartition en cours de désignation : `rang` sur `total`, parmi les combattants `ids`. `groupes`, d'une répartition sans
- *  effets propres : le lancer qui touche, et qui la Zone d'Effet couvre encore autour de chaque désignable. VDM 06 l.427 ; VDM 07 l.465 */
+ *  effets propres : le lancer qui touche, et qui la Zone d'Effet couvre encore autour de chaque désignable. VDM 39 l.186 ; VDM 45 l.232 */
 export interface RepartitionEnCours {
   noeud: NoeudDeRepartition<Effect>; rang: number; total: number; ids: readonly string[];
   groupes?: { lancer: LancerDuSort; couverts: Readonly<Record<string, readonly string[]>> };

@@ -205,7 +205,7 @@ describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings
   });
 });
 
-/** EDO 12 l.173-220 ; LDB 66 l.12-16 */
+/** EDO 84 l.196-244 ; LDB 66 l.12-16 */
 describe('La nuit d’auberge sous le Catalogue de la partie', () => {
   const repasOffert = { ...couchageRepas, price: { brass: 0 } };
   const catalogueDeLaNuit = (prix: number, aube: number, couchages: NonNullable<LivreDeTest['lieux-services.json']>[number]['couchages']) =>

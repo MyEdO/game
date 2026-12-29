@@ -183,8 +183,8 @@ describe('combat-deviation-critique — offre de Déviation Critique (LDB 63 l.3
   });
 });
 
-// ── Règle 3 : « Tir dans un corps à corps » (combat-tir-dans-la-melee, LDB 14 l.112-116) ──
-describe('combat-tir-dans-la-melee — −20 + tir égaré (LDB 14 l.112-116)', () => {
+// ── Règle 3 : « Tir dans un corps à corps » (combat-tir-dans-la-melee, LDB 14 l.110-114) ──
+describe('combat-tir-dans-la-melee — −20 + tir égaré (LDB 14 l.110-114)', () => {
   const bow: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, range: 30, qualities: [] } as Weapon;
 
   // « Tir dans la mêlée » = la cible est Engagée avec un ALLIÉ du tireur. Tireur HÉROS (arc), cible

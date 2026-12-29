@@ -1,7 +1,7 @@
 /**
  * LOT 4 — CONTEXTE D'ESCOUADE & COORDINATION (déterministe, sans dé). Trois comportements émergents :
  *  (a) FEU CONCENTRÉ — l'IA converge sur la cible Engagée avec ses alliés (surnombre RAW : meilleure
- *      proba de toucher → plus de dégâts attendus). Une coque de l'escouade n'y compte pas (LDB 14 l.110).
+ *      proba de toucher → plus de dégâts attendus). Une coque de l'escouade n'y compte pas (LDB 14 l.108).
  *  (b) ÉVITEMENT du DANGER — entre deux cases d'approche équidistantes, l'IA choisit la MOINS exposée à
  *      la menace des héros (danger-map).
  *  (c) `squad` OPTIONNEL — sans escouade, l'action est STRICTEMENT identique au Lot 3.
@@ -55,7 +55,7 @@ describe('Lot 4 — FEU CONCENTRÉ (surnombre RAW)', () => {
     { situation: 'voisin à une case', x: 12, engageAvecLaCible: false, cible: 'alone', gain: 0 },
     { situation: 'engagé à une case', x: 12, engageAvecLaCible: true, cible: 'flanked', gain: 1 },
     { situation: 'engagé à deux cases avec une Lance', x: 13, engageAvecLaCible: true, cible: 'flanked', gain: 1 },
-  ])('l’IA évalue le Surnombre : $situation (LDB 14 l.110)', ({ x, engageAvecLaCible, cible, gain }) => {
+  ])('l’IA évalue le Surnombre : $situation (LDB 14 l.108)', ({ x, engageAvecLaCible, cible, gain }) => {
     const e = mk('e', 'ennemi', { x: 10, y: 10 });
     const flanked = mk('flanked', 'heros', { x: 11, y: 10 });
     const alone = mk('alone', 'heros', { x: 9, y: 10 });
@@ -102,7 +102,7 @@ describe('Lot 4 — FEU CONCENTRÉ (surnombre RAW)', () => {
     expect(estimation()).toBeLessThan(enSurnombre);
   });
 
-  it('une Barque reliée à la cible ne compte pas (LDB 14 l.110)', () => {
+  it('une Barque reliée à la cible ne compte pas (LDB 14 l.108)', () => {
     const e = mk('e', 'ennemi', { x: 10, y: 10 }, { weapons: [MELEE] });
     const flanked = mk('flanked', 'heros', { x: 11, y: 10 });
     const alone = mk('alone', 'heros', { x: 9, y: 10 });

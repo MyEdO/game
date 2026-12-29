@@ -1,7 +1,7 @@
 /**
  * Une Caractéristique d'espèce tirée d'un profil à 5 (base −5) : sous la création 4e, un seul d10, aux deux sites de
  * tirage, le brouillon (`draftChars`, `buildHero`) et le moteur (`createHero`) ; sous `creation-5e`, base plus 2d10,
- * plancher 0. LDB 05 l.337-339 ; LDB 77 l.109, l.111 ; CRB 102 l.19 (MyEdO/game#5216)
+ * plancher 0. LDB 06 l.21-23 ; LDB 77 l.109, l.111 ; CRB 102 l.19 (MyEdO/game#5216)
  */
 import { describe, it, expect } from 'vitest';
 import { composerLeJeu } from '../../hote/catalogue';
@@ -55,7 +55,7 @@ describe('sous la création 4e, la Caractéristique à base −5 ne lance qu’u
     expect(valeurs(socs)).toEqual(UN_D10);
   });
 
-  it('réassignée : la première face de la paire qu’elle tient (maison révisable #5216, LDB 77 l.111 ; LDB 05 l.339)', () => {
+  it('réassignée : la première face de la paire qu’elle tient (maison révisable #5216, LDB 77 l.111 ; LDB 06 l.23)', () => {
     const d = withCharMode(tire(VARIEES, cat4e), 'reassigne');
     const paires = charRollPairs(d);
     expect(CHAR_KEYS.map((_, j) => draftChars(withAssignment(d, SOC, j), cat4e)[SOC])).toEqual(paires.map(([a]) => a));

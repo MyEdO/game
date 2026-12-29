@@ -122,11 +122,11 @@ export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant |
   return c ? apportsDeLaFiche(c, jet, cible, catalogueDu(s), partieDuPorteur(s, c, jet)) : { cible, q: { ...jet.teste }, dr: 0, malus: 0, reussite: 0, office: null, echec: false };
 }
 
-/** Le Test `jet` que le porteur `c` jette deux fois (`jetteDeuxFois`). VDM 07 l.422 */
+/** Le Test `jet` que le porteur `c` jette deux fois (`jetteDeuxFois`). VDM 45 l.189 */
 const deuxJetsDe = (s: PartieLue, c: Combatant | null, jet: JetDUneFiche): Pick<ReturnType<LectureDuPorteur>, 'deuxJets'> =>
   (c && jetteDeuxFois(c, jet, catalogueDu(s)) ? { deuxJets: true } : {});
 
-/** Les DR et le plafond de DR que le porteur de `jet` ajoute à `cible` (`LectureDuPorteur`, `apportsDuPorteur`), son dé jeté. LDB 10 l.19 ; MDG 16 l.17 ; LDB 40 l.57 */
+/** Les DR et le plafond de DR que le porteur de `jet` ajoute à `cible` (`LectureDuPorteur`, `apportsDuPorteur`), son dé jeté. LDB 10 l.19 ; MDG 82 l.17 ; LDB 40 l.57 */
 export function lireLePorteur(s: PartieLue, jet: JetDeTest, cible: Cible): ReturnType<LectureDuPorteur> {
   const { teste } = jet;
   if ('puissance' in teste) return { toute: 0, reussite: 0 };

@@ -39,7 +39,7 @@ const catalogue = catalogueDeTest({
     type: 'reglesOptionnelles', id: 'combat-se-fatiguer', label: 'Se fatiguer', ref: 'LDB 16 l.97',
     group: 'Combat', kind: 'flag', default: false,
   }, {
-    type: 'reglesOptionnelles', id: 'vents-tourbillonnants', label: 'Vents Tourbillonnants', ref: 'LDB 46 l.179-189',
+    type: 'reglesOptionnelles', id: 'vents-tourbillonnants', label: 'Vents Tourbillonnants', ref: 'LDB 46 l.182-192',
     group: 'Magie', kind: 'mode', default: 'off', options: ['off', 'scene', 'round'],
   }],
   'skills.json': [

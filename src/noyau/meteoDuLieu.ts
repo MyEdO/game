@@ -3,7 +3,7 @@
  * l'Exposition, le repos et le rendu. Chaque axe se replie seul, après celui qu'un Sort impose (`meteosDuCiel`) : le temps est celui du jour de voyage terrestre actif, ou
  * de l'Étape de la compagnie du groupe au tour de campagne, sinon celui de la scène ; la visibilité celle du facteur
  * environnemental d'une bataille de masse, sinon du jour de mer actif, sinon de la scène. Un intérieur n'en a
- * aucun. #2533 c.6071899887 ; EDOC 08 l.82 ; ADE II 08 l.317
+ * aucun. #2533 c.6071899887 ; EDOC 052 l.35 ; ADE II 29 l.208
  */
 import type { BattleState, Jeu } from './etat';
 import type { TravelRecapDay } from './travelFlow';
@@ -47,7 +47,7 @@ export interface MeteoDuLieu {
   subi?: Weather;
   visibilite?: string;
   /** La portée (m) où ce temps borne la vue (`weatherVisibiliteM`), à son créneau ou à toute heure de l'Étape, abri compris.
-   *  EDOC 08 l.76, l.82 ; Lustria 83 l.48, l.52, l.56 */
+   *  EDOC 052 l.31, l.35 ; Lustria 83 l.48, l.52, l.56 */
   visibiliteM?: number;
 }
 
@@ -68,7 +68,7 @@ export function jourDeVoyageActif(plan: Jeu['travelPlan']): TravelRecapDay | und
   return plan.recap ? plan.recap.days[plan.recap.days.length - 1] : plan.log?.[plan.log.length - 1];
 }
 
-/** Le temps du JOUR de voyage actif (EDOC 08 l.52-59), `undefined` hors voyage terrestre ou règle Étapes éteinte. */
+/** Le temps du JOUR de voyage actif (EDOC 052 l.7-14), `undefined` hors voyage terrestre ou règle Étapes éteinte. */
 export function activeDayWeather(etat: Pick<Jeu, 'travelPlan'>): Weather | undefined {
   return jourDeVoyageActif(etat.travelPlan)?.weather?.id;
 }
@@ -101,7 +101,7 @@ export function meteoDuLieu(etat: EtatDeLaMeteo, compagnie: IdDeCompagnie | unde
 }
 
 /** Le temps que subit le porteur `id`, héros ou bête (`placeDuPorteur`), là où se tient sa compagnie (`compagnieDeLaPlace`,
- *  `meteoDuLieu`), celui du groupe pour qui n'a pas de place ; aucun dans une geôle. EDOC 08 l.82 ; Lustria 83 l.56 */
+ *  `meteoDuLieu`), celui du groupe pour qui n'a pas de place ; aucun dans une geôle. EDOC 052 l.35 ; Lustria 83 l.56 */
 export function tempsSubiPar(etat: EtatDeLaMeteo & EtatDesPlaces & Pick<Jeu, 'compagnieDuGroupe' | 'possessions'>, id: string): Weather | undefined {
   const place = placeDuPorteur(etat, id);
   if (place?.ou === 'geole' || place?.ou === 'horsDuMonde') return undefined;
@@ -109,7 +109,7 @@ export function tempsSubiPar(etat: EtatDeLaMeteo & EtatDesPlaces & Pick<Jeu, 'co
 }
 
 /** Le degré `id` de `axe` tel qu'il est où se tient `c` : décalé du plus fort des crans des zones du combat qui l'ont à leur portée
- *  (`BattleZone.cielAlentour`), sans sortir de l'échelle. MDG 13 l.226-247 ; HEPG 46 l.135 */
+ *  (`BattleZone.cielAlentour`), sans sortir de l'échelle. MDG 63 l.67-87 ; HEPG 46 l.135 */
 export function cielAlentour<T extends string | undefined>(etat: Partial<Pick<Jeu, 'battle' | 'scene'>> & Partial<CatalogueDeLaPartie>, c: Combatant, axe: 'visibilite' | 'vent', id: T): T | string {
   const { battle, scene = null } = etat;
   const corps = corpsDe(c);
@@ -127,19 +127,19 @@ export function cielAlentour<T extends string | undefined>(etat: Partial<Pick<Je
 }
 
 /** Le voile de la vue de `regard` au lieu : ce que lui bloquent les zones en jeu (`zonesEnJeu`), hors les vapeurs qu'il perce (de
- *  personne, toutes), et la portée où le temps la borne. SOURCE UNIQUE de l'exploration et du combat. EDOC 08 l.76, l.82 ;
- *  Lustria 83 l.48, l.56 ; MDG 06 l.261 ; DPG 34 l.183 */
+ *  personne, toutes), et la portée où le temps la borne. SOURCE UNIQUE de l'exploration et du combat. EDOC 052 l.31, l.35 ;
+ *  Lustria 83 l.48, l.56 ; MDG 29 l.130 ; DPG 34 l.183 */
 export function voileDuLieu(etat: EtatDeLaMeteo & { battle: Pick<BattleState, 'zones'> | null }, regard: Combatant | null): VoileDeVue {
   const zones = zonesEnJeu(etat);
   const percees = regard && zones?.some((z) => z.vapeur) ? vapeursPercees(regard, catalogueDu(etat)) : null;
   return { fumee: losBlockingTiles(zones, percees), porteeM: meteoDuLieu(etat).visibiliteM };
 }
 
-/** L'heure, et si le groupe est en plein air : en voyage hors d'un combat, ou là où aucune scène n'est un intérieur. ADE II 04 l.167 */
+/** L'heure, et si le groupe est en plein air : en voyage hors d'un combat, ou là où aucune scène n'est un intérieur. ADE II 21 l.167 */
 export const circonstancesDuGroupe = (s: Pick<Jeu, 'gameTime' | 'travelPlan' | 'battle' | 'scene'>): CirconstancesDeLaMagie =>
   ({ gameTime: s.gameTime, pleinAir: (s.travelPlan !== null && !s.battle) || !s.scene || !isIndoor(s.scene) });
 
-/** Les météos imposées au jour de mer : celles du navire, puis celles du ciel. MDG 15 l.247 ; TOS 28 l.164 */
+/** Les météos imposées au jour de mer : celles du navire, puis celles du ciel. MDG 79 l.167 ; TOS 28 l.164 */
 export const meteosDuJourDeMer = (s: Pick<Jeu, 'vessel' | 'meteosDuCiel' | 'compagnieDuGroupe' | 'gameTime'>): MeteoImposeeDuNavire[] =>
   [...meteosActives(s.vessel?.meteosImposees, s.gameTime), ...cielDe(s, s.compagnieDuGroupe)];
 
@@ -147,7 +147,7 @@ export const meteosDuJourDeMer = (s: Pick<Jeu, 'vessel' | 'meteosDuCiel' | 'comp
 const AXES_EN_MER: readonly AxeDuCiel[] = ['precipitations', 'temperature', 'visibilite', 'vent'];
 const AXES_A_TERRE: readonly AxeDuCiel[] = ['temps', 'visibilite'];
 
-/** Les valeurs offertes pour `axe` : à terre, les temps que tirent les saisons. EDOC 08 l.52-59 ; MDG 13 l.187-299 */
+/** Les valeurs offertes pour `axe` : à terre, les temps que tirent les saisons. EDOC 052 l.7-14 ; MDG 63 l.28-136 */
 function valeursDeLAxe(axe: AxeDuCiel, cat: Catalogue): ChoixDOp[] {
   const mer = meteoDeMer(cat);
   const fiches: readonly { id: string; label: string }[] = axe === 'precipitations' ? mer.precipitations

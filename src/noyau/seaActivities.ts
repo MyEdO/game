@@ -1,4 +1,4 @@
-/** MDG 15 l.265-271 */
+/** MDG 80 l.3-9 */
 import { activityById, activitiesFor, specsAuTest, travelActivitySpec, travelActivitySpecs, type ActivityDef } from '../engine/activities';
 import { appliquerIssueActivite, applyOpsDeLActivite, voiesDeLActivite } from './activityIssue';
 import { issueDeTest } from '../engine/issueDeTest';
@@ -63,9 +63,9 @@ import { encLibreNominale, type CarrierStateSlice } from './carriers';
 /** Choix d'un héros pour la semaine : une Activité du catalogue 'mer' (+ mise du Commerce d'opportunité). */
 export interface SeaActivityPick {
   activityId: string;
-  /** Commerce d'opportunité (l.276) : couronnes d'or investies. */
+  /** Commerce d'opportunité (MDG 80 l.13) : couronnes d'or investies. */
   investGold?: number;
-  /** Planque gratuite lors de la Cartographie (l.292) : couronnes d'or cachées. */
+  /** Planque gratuite lors de la Cartographie (MDG 80 l.29) : couronnes d'or cachées. */
   stashGold?: number;
 }
 
@@ -84,19 +84,19 @@ export function activitesDuNavireEnResolution(pending: PendingSeaActivities | nu
 }
 
 /** Les bourses des porteurs du groupe (`porteursDeLaCotisation`), en CO, moins ce qu'y engagent déjà les choix de la semaine des héros autres que `pid` : leurs
- *  mises (MDG 15 l.275) et leurs planques (l.291). PUR. */
+ *  mises (MDG 80 l.13) et leurs planques (l.29). PUR. */
 function boursesLibres(s: CarrierStateSlice & Pick<Jeu, 'pendingSeaActivities'> & Partial<CatalogueDeLaPartie>, pid: string): number {
   const engage = Object.entries(s.pendingSeaActivities?.picks ?? {}).reduce((n, [id, p]) => (id === pid || !p ? n : n + (p.investGold ?? 0) + (p.stashGold ?? 0)), 0);
   return Math.floor(toBrass(bourseDeLaCotisation(s)) / PA_PER_CO) - engage;
 }
 
-/** Plafond de mise du Commerce d'opportunité du héros `pid`, en CO (MDG 15 l.275) : l'Enc libre non surchargé du navire
+/** Plafond de mise du Commerce d'opportunité du héros `pid`, en CO (MDG 80 l.13) : l'Enc libre non surchargé du navire
  *  (`encLibreNominale`), borné par les bourses du groupe que les autres choix de la semaine laissent libres. PUR. */
 export function plafondDeMiseDOpportunite(s: CarrierStateSlice & Pick<Jeu, 'pendingSeaActivities'> & Partial<CatalogueDeLaPartie>, pid: string): number {
   return Math.max(0, Math.min(encLibreNominale(s, catalogueDu(s)), boursesLibres(s, pid)));
 }
 
-/** Plafond de la planque de Cartographie du héros `hero`, en CO (MDG 15 l.291) : sa bourse, bornée par les bourses du
+/** Plafond de la planque de Cartographie du héros `hero`, en CO (MDG 80 l.29) : sa bourse, bornée par les bourses du
  *  groupe que les autres choix de la semaine laissent libres. PUR. */
 export function plafondDePlanque(s: CarrierStateSlice & Pick<Jeu, 'pendingSeaActivities'> & Partial<CatalogueDeLaPartie>, hero: Combatant): number {
   return Math.max(0, Math.min(Math.floor(toBrass(bourseOf(hero)) / PA_PER_CO), boursesLibres(s, hero.id)));
@@ -106,12 +106,12 @@ export function plafondDePlanque(s: CarrierStateSlice & Pick<Jeu, 'pendingSeaAct
 export function seaActivityBlocked(s: CarrierStateSlice & Partial<CatalogueDeLaPartie>, def: ActivityDef): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   if (def.resolver === 'shipMaintenance' && !entreeDe('vehicles', s.vessel?.vehicleId, cat)?.ship) return { motif: 'entretienSansNavire' };
-  if (def.resolver === 'crewTraining' && !(s.vessel && nombreDInscrits(s.vessel))) return { motif: 'aucunMarinAEntrainer' }; // MDG 15 l.295
+  if (def.resolver === 'crewTraining' && !(s.vessel && nombreDInscrits(s.vessel))) return { motif: 'aucunMarinAEntrainer' }; // MDG 80 l.33
   if (def.resolver === 'opportunityTrade' && encLibreNominale(s, cat) <= 0) return { motif: 'navireSansEncLibre' };
   return null;
 }
 
-/** Test d'une Activité en mer à compétence FIXE (MDG 15 l.273-289) ; le chemin générique dérive la
+/** Test d'une Activité en mer à compétence FIXE (MDG 80 l.11-27) ; le chemin générique dérive la
  *  sienne du héros (`travelActivitySpec`). Spec par ID (#1341). */
 function seaActivityTest(def: ActivityDef, cat: Catalogue): { skill: RefDesignee } | undefined {
   if (def.resolver === 'seaChart') { const sk = def.tests?.[0]?.skill; return sk && { skill: sk }; }
@@ -120,8 +120,8 @@ function seaActivityTest(def: ActivityDef, cat: Catalogue): { skill: RefDesignee
 }
 
 /** Refus NOMMÉ de CE héros pour une Activité en mer dont il ne peut pas tenter le Test (`peutTenter`), ou qui ne peut
- *  rien enseigner à l'équipage (`refusDeLaFormation`) : l'Activité est un choix (MDG 15 l.267), offerte FERMÉE avec sa raison.
- *  LDB 09 l.30 ; MDG 15 l.295 ; #2588. PUR. */
+ *  rien enseigner à l'équipage (`refusDeLaFormation`) : l'Activité est un choix (MDG 80 l.5), offerte FERMÉE avec sa raison.
+ *  LDB 09 l.30 ; MDG 80 l.33 ; #2588. PUR. */
 export function seaActivityRefus(s: CarrierStateSlice & Partial<CatalogueDeLaPartie>, hero: Combatant, def: ActivityDef): RaisonDuRefus | undefined {
   const cat = catalogueDu(s);
   if (def.resolver === 'shipMaintenance') return undefined;
@@ -144,7 +144,7 @@ function eligibleSeaActivityPicks(get: Get, picks: Record<string, SeaActivityPic
   return out;
 }
 
-/** Étape MONO « Cartographie » (l.288-290, `merActiviteCarte`) : Métier (Cartographe), Complexe (−10). */
+/** Étape MONO « Cartographie » (MDG 80 l.26-28, `merActiviteCarte`) : Métier (Cartographe), Complexe (−10). */
 function buildSeaChartStep(hero: Combatant, def: ActivityDef, pick: SeaActivityPick, cat: Catalogue): BuiltCascadeStep | undefined {
   const chart = seaActivityTest(def, cat)!;
   const test: RollRequest['test'] = chart;
@@ -201,7 +201,7 @@ function buildSeaActivitiesCascade(get: Get, set: Set, picks: Record<string, Sea
   return { steps, file };
 }
 
-/** MDG 15 l.267 */
+/** MDG 80 l.5 */
 function validerLaSemaine(get: Get, set: Set): void {
   const pending = garanti(get().pendingSeaActivities, 'activitesEnMer', 'Activités du navire ouvertes');
   const { steps, file } = buildSeaActivitiesCascade(get, set, pending.picks);
@@ -282,9 +282,9 @@ export function creerActionsDesActivitesEnMer(get: Get, set: Set) {
 
 // ── Seam de jet (#273 Étape 2) — appliers des étapes migrées vers la cascade ──────────────────────
 
-/** Les choix de la semaine (`CorpsDesChoix`, MDG 15 l.267), chacun pour le héros `pid`, parmi les valeurs que l'état
+/** Les choix de la semaine (`CorpsDesChoix`, MDG 80 l.5), chacun pour le héros `pid`, parmi les valeurs que l'état
  *  ouvre (`OUVERTS_DU_CHOIX`) : l'Activité, qui efface la mise et la planque de la précédente, la mise du Commerce
- *  d'opportunité (l.276), la planque de la Cartographie (l.292). */
+ *  d'opportunité (MDG 80 l.13), la planque de la Cartographie (l.29). */
 export function choixDeLaSemaineEnMer(get: Get, set: Set) {
   const choisir = (pid: string, pick: SeaActivityPick | null) => {
     const pending = garanti(get().pendingSeaActivities, 'activitesEnMer', 'semaine en mer ouverte');
@@ -393,7 +393,7 @@ function refusDesTestsDEntretien(hero: Combatant, def: ActivityDef, cat: Catalog
 }
 
 /** Ce qui ferme aux matériaux du bord la réparation du Critique `cle` : ce qu'il a emporté se remplace, ce que sa ligne ne rend que de
- *  fortune veut la terre, comme la cale sèche. MDG 13 l.707-764 ; MDG 15 l.305 */
+ *  fortune veut la terre, comme la cale sèche. MDG 70 l.57-112 ; MDG 80 l.43 */
 function refusDuLieu(get: Get, cle: string): RaisonDuRefus | undefined {
   const { catalogue, pendingSeaActivities } = get();
   const { reparation } = entreeDuCritiqueDeNavire(cle, catalogue).entree;
@@ -531,7 +531,7 @@ function soinDUsure(get: Get, set: Set, etat: EtatDEntretien, faits: Applique, s
   const debit = debiterPiecesDetachees(etat.vessel, get().party, etat.taille, source, get().catalogue);
   if (!debit) return { motif: 'entretienSansPieces', enc: etat.taille };
   faits.push(...debit.faits);
-  // MDG 15 l.303
+  // MDG 80 l.41
   set({ party: debit.party, vessel: { ...debit.vessel, usure: undefined } });
   faits.push(...appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'heal', amount: etat.usure }] }, {
     idNeuf: get().forgerUnId, auteurId: null, source: source.entite,
@@ -544,7 +544,7 @@ function soinDesBlessures(get: Get, set: Set, etat: EtatDEntretien, n: number, f
   const debit = debiterPiecesDetachees(etat.vessel, get().party, enc, source, get().catalogue);
   if (!debit) return { motif: 'entretienSansPieces', enc };
   faits.push(...debit.faits);
-  // MDG 15 l.305
+  // MDG 80 l.43
   set({ party: debit.party, vessel: debit.vessel });
   faits.push(...appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'heal', amount: n }] }, {
     idNeuf: get().forgerUnId, auteurId: null, source: source.entite,
@@ -572,7 +572,7 @@ function soinDuCritique(
   const cale = removeCargo(debit.vessel.cargo ?? [], BOIS_DE_REPARATION, bois);
   if (cale.removed !== bois) return { motif: 'entretienSansMateriaux', enc: etat.taille };
   faits.push(...debit.faits);
-  // MDG 15 l.305
+  // MDG 80 l.43
   const critiques = (etat.vessel.criticals ?? []).filter((_, i) => i !== index);
   set({ party: debit.party });
   faits.push(...fixerLesCritiquesDuNavire(get, set, { ...debit.vessel, cargo: cale.lots }, critiques));
@@ -636,7 +636,7 @@ export const TABLES = {
     merEntretienBlessures: appliquerEntretien,
     merEntretienMateriaux: appliquerEntretien,
     merEntretienCritique: appliquerEntretien,
-    /** MDG 15 l.287-291 */
+    /** MDG 80 l.25-29 */
     'merActiviteCarte': (get, set, step, hero) => {
       if (!step.result || !hero) return;
       const stashGold = typeof step.meta?.stashGold === 'number' ? step.meta.stashGold : 0;

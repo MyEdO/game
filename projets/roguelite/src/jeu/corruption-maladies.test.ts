@@ -109,7 +109,7 @@ describe('la fiche montre la Corruption et les maladies', () => {
     expect(fiche).toContain(`${m.label} · incubation · 4 j`);
   });
 
-  it('les Poux durent jusqu’à leur traitement, et leur incubation se décompte (LDB 20 l.13 ; MSR 08 l.74)', () => {
+  it('les Poux durent jusqu’à leur traitement, et leur incubation se décompte (LDB 20 l.13 ; MSR 53 l.23)', () => {
     const e = nouvellePartie(8);
     const h = e.roster[0];
     const surLaFiche = () => rendre(ecranDuHeros({ e, congediement: null }, h.c.id, null));

@@ -1,6 +1,6 @@
 /**
  * La pièce magique au comptoir : ce qu'une échoppe fait de magique, ce que sa commande engage avant de se payer, puis les Activités que son
- * commanditaire lui doit et sa remise. MyEdO/game#7875 ; ADE II 04 l.79-115 ; CRB 048 l.121-123
+ * commanditaire lui doit et sa remise. MyEdO/game#7875 ; ADE II 21 l.79-115 ; CRB 048 l.121-123
  */
 import { describe, expect, it } from 'vitest';
 import { bourseBrass, withBourseMoney } from '../engine/bourse';

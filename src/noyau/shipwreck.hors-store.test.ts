@@ -40,10 +40,10 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() }); });
 
 /**
  * NAUFRAGE (#244, cascade #269) — séquence de survie unique branchée aux deux sites de coulée (avarie de
- * voyage, combat naval). Chaque héros conscient à bord tente un Test de Natation (LDB 09 l.372) — une
+ * voyage, combat naval). Chaque héros conscient à bord tente un Test de Natation (LDB 09 l.370) — une
  * ÉTAPE de cascade INFLUENÇABLE (Chance/Pacte/Résilience) par héros piloté par un humain (défaut des tests :
  * `combat-cadence` = 'manuel', héros non `aiControlled` → `humanControlled` vrai) ; un groupe SANS pilote
- * humain se résout inline. Les rescapés s'échouent, les noyés meurent (LDB 18 l.344), le navire + la
+ * humain se résout inline. Les rescapés s'échouent, les noyés meurent (LDB 18 l.342), le navire + la
  * cargaison sombrent (`vessel` → null, IMMÉDIAT). Tous noyés → défaite.
  */
 const get = () => banc.getState();
@@ -334,7 +334,7 @@ describe('beginShipwreck — repli IA/rafale (aucun pilote humain à bord) : inl
   });
 });
 
-describe('voyage — une coque à 0 Blessure navigue (MDG 13 l.654, l.672)', () => {
+describe('voyage — une coque à 0 Blessure navigue (MDG 70 l.5, l.23)', () => {
   beforeEach(freshState);
 
   it('runSeaDay déroule la journée sur une coque à 0 : ni naufrage ni perte du navire', () => {
@@ -358,7 +358,7 @@ describe('voyage — une coque à 0 Blessure navigue (MDG 13 l.654, l.672)', () 
   });
 });
 
-describe('ce qui sombre avec un navire (#6877 ; MDG 13 l.672 ; Lustria 87 l.35)', () => {
+describe('ce qui sombre avec un navire (#6877 ; MDG 70 l.23 ; Lustria 87 l.35)', () => {
   beforeEach(freshState);
 
   /** Le lot `cargoId` perdu de la cale (`enc` signé), son reste `total`, sur la coque `coque` du navire de campagne. */
@@ -445,11 +445,11 @@ describe('détection en combat — coque de campagne coulée → naufrage (pas d
     hull.id = 'hull-campagne'; hull.kind = 'ennemi';
     hull.crewIds = heroes.map((h) => h.id);
     hull.wounds = { ...hull.wounds, current: 0 };
-    if (coulee) poserLEtat(hull, 'naufrage', 1, catalogueDuProcessus(), { auteur: null }); // MDG 13 l.672
+    if (coulee) poserLEtat(hull, 'naufrage', 1, catalogueDuProcessus(), { auteur: null }); // MDG 70 l.23
     return hull;
   };
 
-  it('coque à 0 Blessure sans État naufrage : le combat continue, le navire reste (MDG 13 l.654)', () => {
+  it('coque à 0 Blessure sans État naufrage : le combat continue, le navire reste (MDG 70 l.5)', () => {
     const heroes = get().party.slice(0, 2).map((h) => swim(h, 200));
     const hull = coqueDeCampagne(heroes, false);
     const battle = {

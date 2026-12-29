@@ -183,7 +183,7 @@ function entretien(get: Banc['getState'], herosEnEntretien = get().party) {
 const stock = (get: Banc['getState'], id: string) =>
   (get().vessel!.cargo ?? []).filter((l) => l.cargoId === id).reduce((enc, l) => enc + l.enc, 0);
 
-describe('Entretien du navire (MDG 15 l.301-305)', () => {
+describe('Entretien du navire (MDG 80 l.39-43)', () => {
   it.each([
     ['mer', CHARPENTIER, -10], ['port', CONSTRUCTEUR, 0], ['chantier', CHARPENTIER, 30],
   ] as const)('applique le modificateur de lieu en %s au Test d’Usure et au Test Critique', (lieu, metier, mod) => {
@@ -315,7 +315,7 @@ describe('Entretien du navire (MDG 15 l.301-305)', () => {
     const entrees = capterLesEntrees({ getState: get, setState: set });
     tester(get, 1);
     const coque = get().travelPlan!.vehicle!;
-    expect(faitsDe(entrees).flatMap((f) => (f.genre === 'etat' ? [f] : [])), 'la Voie d’eau colmatée, dite sur la coque (MDG 15 l.305)')
+    expect(faitsDe(entrees).flatMap((f) => (f.genre === 'etat' ? [f] : [])), 'la Voie d’eau colmatée, dite sur la coque (MDG 80 l.43)')
       .toEqual([{ genre: 'etat', cible: coque.id, camp: campOf(coque), id: 'voie-d-eau', valeur: -1 }]);
     expect(get().vessel!.criticals).toEqual([autre]);
     expect(get().travelPlan!.vehicle!.critEntriesSuffered).toEqual([autre]);
@@ -323,7 +323,7 @@ describe('Entretien du navire (MDG 15 l.301-305)', () => {
     choisir(get, 'terminer');
   });
 
-  it('le mât brisé ne se remet en état qu’à terre (MDG 13 l.716)', () => {
+  it('le mât brisé ne se remet en état qu’à terre (MDG 70 l.66)', () => {
     const { getState: get, setState: set } = fixture('mer', { criticals: ['cordages-rompus'] });
     subirLesCritiques({ getState: get, setState: set }, { file: [{ id: 'greement' }], equipageEpargne: true }, { critique: 10 });
     entretien(get);

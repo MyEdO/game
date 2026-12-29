@@ -218,7 +218,7 @@ function* descenteVers(n: Noeud): Generator<{ o: unknown; cle: string }> {
   }
 }
 
-/** L'entité porteuse du nœud ; celle d'un geste offert de table est la rangée qui porte l'op. LDB 40 l.52-87 */
+/** L'entité porteuse du nœud ; celle d'un geste offert de table est la rangée qui porte l'op. LDB 40 l.52-86 */
 function sourceDuNoeud(n: Noeud): Noeud['source'] {
   if (n.source || porteDe(n) !== 'gesteOffert') return n.source;
   return miscastRowSource(([...descenteVers(n)].find(({ cle }) => cle === 'ops')!.o as { id: string }).id);

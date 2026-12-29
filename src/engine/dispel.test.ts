@@ -1,5 +1,5 @@
 /**
- * engine/dispel — Dissipation de sorts permanents (LDB 46 l.158-162), partie PURE.
+ * engine/dispel — Dissipation de sorts permanents (LDB 46 l.161-165), partie PURE.
  * Énumération (regroupée par sort+lanceur) et retrait propre des effets marqués à l'incantation (Stage 1).
  */
 import { elanFixe } from './elan.testkit';

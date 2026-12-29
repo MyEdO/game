@@ -101,7 +101,7 @@ describe('#1479 — MATRICE des Tests de mer : ordres × siège, pour CHAQUE kin
 
   /**
    * L'EXPOSITION DE NUIT/SCÈNE N'EST PAS SOUS LES ORDRES D'UNE TRAVERSÉE (#1479) — même RÈGLE
-   * (LDB 18 l.326-334, même applier), autre ROUTE : « cap tenu, ne me réveillez pas » ne commande
+   * (LDB 18 l.324-332, même applier), autre ROUTE : « cap tenu, ne me réveillez pas » ne commande
    * que l'entretien du BORD (`merExposition`). Un ordre de traversée qui éteindrait aussi
    * l'Exposition d'un camp ou d'un effet de scène volerait au joueur un jet qu'il doit faire
    * (« A partir du moment ou je dois faire un jet, il doit apparaitre », utilisateur 2026-08-24) —

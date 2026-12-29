@@ -6,7 +6,7 @@
 //
 // QUI POSSÈDE QUOI : `docs/ajouter-un-livre-source.md` § « Format canonique » DÉFINIT la forme ;
 // ce script la MESURE et NOMME les dossiers hors format ; `src/data/books.json` reste la source
-// unique des livres à `dir`. Les dossiers FR encore hors registre (les quatre pré-pipeline) sont
+// unique des livres à `dir`. Les dossiers FR encore hors registre sont
 // atteints par BALAYAGE de `Source/` sur les préfixes de `PREFIXES_FR` — sans quoi un dossier
 // suivi mais non enregistré échapperait à toute garde.
 //
@@ -149,8 +149,6 @@ export const RACINE_SOURCE = 'Source'
 export const PREFIXES_FR = [
   'Warhammer v4 - ',
   'WH - V4 - ',
-  'WH4_FR_',
-  "Boite d'Initiation",
 ]
 
 /** Les familles d'écart, dans l'ordre du rapport. Chacune est un défaut de FORME distinct. */

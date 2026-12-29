@@ -47,7 +47,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { planEnMer, planDeDescente } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
-/** La réparation temporaire d'un navire et son Test d'Endurance de suivi. MDG 13 l.647-649 ; MSRC 7 l.115-117 */
+/** La réparation temporaire d'un navire et son Test d'Endurance de suivi. MDG 69 l.13-15 ; MSRC 30 l.11-13 */
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 const get = () => banc.getState();
@@ -79,13 +79,13 @@ function jouerLeTest(st: CascadeStep, roll: number, face: number): Applique {
 }
 
 /** Le fait des Dégâts `n` de la réparation qui cède, sur `coque`, sous la source de son dé ; `camp`, celui de la coque.
- *  MDG 13 l.649 */
+ *  MDG 69 l.15 */
 const degatsDeLaReparation = (coque: Combatant, n: number, camp: Camp = 'groupe'): Applique => [{
   sorte: 'fait', nom: nomDe(coque), source: { libelle: t('sv.reparationTemporaireDegats') },
   fait: { genre: 'blessures', cible: coque.id, camp, valeur: -n, mitigation: 'sans' },
 }];
 
-describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.649, MDG 14 l.120)', () => {
+describe('mer — réparation temporaire de l’Entretien du soir (MDG 69 l.15, MDG 73 l.65)', () => {
   const seaMap: WorldMap = {
     id: 'm', label: 'Mer des Griffes',
     places: [
@@ -130,7 +130,7 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.649,
     expect(testsDeReparation(journee())[0].difficulty).toBe('difficile');
   });
 
-  it('l’Entretien du soir, qui remplace le Test de réparation temporaire, se joue à sa Difficulté au jet de chaque membre (MDG 13 l.647, MDG 14 l.120 ; MDG 14 l.13)', () => {
+  it('l’Entretien du soir, qui remplace le Test de réparation temporaire, se joue à sa Difficulté au jet de chaque membre (MDG 69 l.13, MDG 73 l.65 ; MDG 72 l.9)', () => {
     prendreLaMer();
     const entretien = () => journee().find((s) => s.kind === 'equipage-entretien')!;
     const parDefaut = entretien();
@@ -140,7 +140,7 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.649,
     const tresDifficile = entretien();
     expect(membresHorsDifficulte(tresDifficile, 'tresDifficile')).toEqual([]);
     expect(tresDifficile.meta?.aggregateFlatDR).toBe(parDefaut.meta?.aggregateFlatDR);
-    // MDG 14 l.122
+    // MDG 73 l.67
     expect(parDefaut.meta?.aggregateDRMods).toEqual([{ label: t('sv.entretienSansMetier'), famille: 'jet', dr: -2, ref: { category: 'regles', id: 'test-equipage-entretien' } }]);
     expect(modificateurDeDifficulte(defaut, '4e'), 'le défaut est dans la fourchette Complexe à Très Difficile').toBeLessThanOrEqual(modificateurDeDifficulte('complexe', '4e'));
   });
@@ -170,7 +170,7 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.649,
     expect(steps[i + 1]?.kind).toBe('mer-reparation-temporaire');
   });
 
-  it('la réparation au port lève « Réparation temporaire » (−1) : plus aucun Test (MDG 13 l.641, l.649)', () => {
+  it('la réparation au port lève « Réparation temporaire » (−1) : plus aucun Test (MDG 69 l.7, l.15)', () => {
     prendreLaMer();
     reparerAuSoir();
     expect(testsDeReparation(journee())).toHaveLength(1);
@@ -187,7 +187,7 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.649,
     expect(testsDeReparation(journee())).toEqual([]);
   });
 
-  it('une coque que l’Entretien a remplie se répare encore au port, à 0 CO, et le Test cesse (MDG 13 l.641)', () => {
+  it('une coque que l’Entretien a remplie se répare encore au port, à 0 CO, et le Test cesse (MDG 69 l.7)', () => {
     set({ vessel: { ...get().vessel!, wounds: { current: 49, max: 50 } } });
     prendreLaMer();
     reparerAuSoir();
@@ -219,7 +219,7 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.649,
   });
 });
 
-describe('combat naval — la Manœuvre du navire réparé est suivie du Test d’Endurance (MDG 13 l.649)', () => {
+describe('combat naval — la Manœuvre du navire réparé est suivie du Test d’Endurance (MDG 69 l.15)', () => {
   const helm = (): Combatant =>
     combattantDeTest({ id: 'helm', label: 'Timonier', kind: 'heros',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
@@ -283,7 +283,7 @@ describe('combat naval — la Manœuvre du navire réparé est suivie du Test d�
     expect(testsJoues()).toEqual([]);
   });
 
-  it('pendant une descente du fleuve, le Test est celui du fleuve (Accessible) ; règle maison de Navigation désactivée : aucun (MSRC 7 l.117)', () => {
+  it('pendant une descente du fleuve, le Test est celui du fleuve (Accessible) ; règle maison de Navigation désactivée : aucun (MSRC 30 l.13)', () => {
     composerLesRegles({ 'mer-reparation-temporaire-difficulte': 'difficile' });
     manoeuvrer(true, true);
     expect(testsJoues()).toEqual(['fleuve-reparation-temporaire:accessible']);
@@ -293,7 +293,7 @@ describe('combat naval — la Manœuvre du navire réparé est suivie du Test d�
   });
 });
 
-describe('fleuve — réparation temporaire d’une coque percée (MSRC 7 l.115-117)', () => {
+describe('fleuve — réparation temporaire d’une coque percée (MSRC 30 l.11-13)', () => {
   function batelier(): Combatant {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'batelier', label: 'Gunnar', seed: 11, id: 'r-gunnar' });
     for (const [id, advances, spec] of [['ramer', 50], ['voile', 45, 'chaland'], ['metier', 40, 'construction-de-bateaux']] as const) {
@@ -419,7 +419,7 @@ describe('fleuve — réparation temporaire d’une coque percée (MSRC 7 l.115-
     expect(jouees.filter((s) => s.kind === 'fleuve-reparation-temporaire')).toEqual([]);
   });
 
-  it('le calfatage d’une coque percée se joue à la Difficulté de la règle maison, réparateur piloté ou non (MSRC 7 l.115)', () => {
+  it('le calfatage d’une coque percée se joue à la Difficulté de la règle maison, réparateur piloté ou non (MSRC 30 l.11)', () => {
     composerLesRegles({ 'fleuve-reparation-temporaire-reparation-difficulte': 'tresDifficile' });
     expect(percer().find((s) => s.kind === 'fleuveReparationDeBreche')?.difficulty).toBe('tresDifficile');
     set({ party: [{ ...get().party[0], aiControlled: true }] });
@@ -504,7 +504,7 @@ it('la cale sèche applique le tarif, les Blessures et les heures du catalogue d
   }
 });
 
-describe('fleuve — la réparation à la cale sèche se refuse par la raison du lieu (MSRC 7 l.109-111)', () => {
+describe('fleuve — la réparation à la cale sèche se refuse par la raison du lieu (MSRC 30 l.5-7)', () => {
   const escale = lieuDeTest('A');
   const lieuA = (patch: Partial<MapPlace>): WorldMap => ({ ...carteDuReik, places: carteDuReik.places.map((lieu) => (lieu.id === escale ? { ...lieu, ...patch } : lieu)) });
   beforeEach(() => set({
@@ -538,7 +538,7 @@ describe('fleuve — la réparation à la cale sèche se refuse par la raison du
   });
 });
 
-describe('fleuve — le Test de réparation temporaire du gréement (MSRC 7 l.115)', () => {
+describe('fleuve — le Test de réparation temporaire du gréement (MSRC 30 l.11)', () => {
   /** Un batelier dont le seul Métier de réparation est `spec`. */
   function reparateur(id: string, seed: number, spec: string, advances: number): Combatant {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'batelier', label: id, seed, id });
@@ -564,14 +564,14 @@ describe('fleuve — le Test de réparation temporaire du gréement (MSRC 7 l.11
   const reparation = () => buildRiverDayCascade(get, set, routeDuReik).steps.find((s) => s.kind === 'fleuveReparationDeCommande')!;
   const cible = (d: Difficulty) => testValue(get().party[0], { skill: { id: 'metier', spec: 'charpentier' } }) + modificateurDeDifficulte(d, '4e');
 
-  it('le meilleur des deux Métiers répare, Charpentier compris (MSRC 7 l.115)', () => {
+  it('le meilleur des deux Métiers répare, Charpentier compris (MSRC 30 l.11)', () => {
     set({ party: [reparateur('r-cb', 21, 'construction-de-bateaux', 10), reparateur('r-ch', 22, 'charpentier', 60)] });
     const metier = (spec: string, i: number) => testValue(get().party[i], { skill: { id: 'metier', spec } });
     expect(metier('construction-de-bateaux', 0)).toBeLessThan(metier('charpentier', 1));
     expect(reparation().actorId).toBe('r-ch');
   });
 
-  it('les deux Métiers au groupe : la réparation se jette sur la voie que le groupe retient (réglage `cascade.voie`), chacune par qui la tente (LDB 12 l.195 ; MSRC 7 l.115)', () => {
+  it('les deux Métiers au groupe : la réparation se jette sur la voie que le groupe retient (réglage `cascade.voie`), chacune par qui la tente (LDB 12 l.195 ; MSRC 30 l.11)', () => {
     set({ party: [reparateur('r-cb', 21, 'construction-de-bateaux', 10), reparateur('r-ch', 22, 'charpentier', 60)] });
     const st = reparation();
     expect([st.actorId, st.voie, Object.keys(st.voies ?? {})]).toEqual(['r-ch', 'metier|charpentier', ['metier|construction-de-bateaux', 'metier|charpentier']]);

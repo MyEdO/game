@@ -1,4 +1,4 @@
-/** Le cavalier dirige l'Action de sa monture : l'attaque, à qui elle va, ce qu'elle coûte, et la Course. AA 09 l.27-30, l.44-53 */
+/** Le cavalier dirige l'Action de sa monture : l'attaque, à qui elle va, ce qu'elle coûte, et la Course. AA 67 l.13-15, l.29-38 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { testScene } from '../scenes/test-fixture';
@@ -86,7 +86,7 @@ describe('la monture dirigée au cœur 4e', () => {
     seedBattleRng(8);
   });
 
-  it('seule la monture dressée pour la guerre et sans Nerveux joue son propre tour. AA 09 l.44-46', () => {
+  it('seule la monture dressée pour la guerre et sans Nerveux joue son propre tour. AA 67 l.29-31', () => {
     for (const [traits, sansTour] of [[[], true], [[NERVEUX], true], [[GUERRE, NERVEUX], true], [[GUERRE], false]] as const) {
       selle({ traits: [...traits] });
       expect(sansTourPropre(banc.getState().battle!.combatants, monture, cat), traits.join()).toBe(sansTour);
@@ -94,7 +94,7 @@ describe('la monture dirigée au cœur 4e', () => {
     }
   });
 
-  it('dressée pour la guerre, elle attaque qui veut son cavalier ; sinon, l’un des ennemis à sa portée. AA 09 l.48-53', () => {
+  it('dressée pour la guerre, elle attaque qui veut son cavalier ; sinon, l’un des ennemis à sa portée. AA 67 l.33-38', () => {
     selle({ traits: [GUERRE, NERVEUX] });
     expect(cibles()).toEqual([premier.id, second.id]);
     expect(offres().map((o) => o.args?.targetId)).toEqual([premier.id, second.id]);
@@ -103,7 +103,7 @@ describe('la monture dirigée au cœur 4e', () => {
     expect(offres().map((o) => o.args?.targetId)).toEqual([premier.id]);
   });
 
-  it('sans dressage de guerre, elle attaque d’abord qui l’a attaquée, et Nerveuse, personne d’autre. AA 09 l.48-53', () => {
+  it('sans dressage de guerre, elle attaque d’abord qui l’a attaquée, et Nerveuse, personne d’autre. AA 67 l.33-38', () => {
     for (const traits of [[], [NERVEUX]]) {
       selle({ traits });
       setEngaged(monture, second);
@@ -113,7 +113,7 @@ describe('la monture dirigée au cœur 4e', () => {
     expect(cibles()).toEqual([]);
   });
 
-  it('dressée pour la guerre, elle frappe sans Test, pour l’Action du cavalier. AA 09 l.27', () => {
+  it('dressée pour la guerre, elle frappe sans Test, pour l’Action du cavalier. AA 67 l.13', () => {
     selle({ traits: [GUERRE, NERVEUX] });
     banc.getState().dirigerLaMonture(second.id);
     expect(testOuvert(banc.getState())).toBeNull();
@@ -125,7 +125,7 @@ describe('la monture dirigée au cœur 4e', () => {
     expect(offres().some((o) => o.gate.ok)).toBe(false);
   });
 
-  it.each([[1, true], [100, false]])('non dressée, un Test de Chevaucher Intermédiaire décide si elle attaque (dé %i). AA 09 l.30', (de, frappe) => {
+  it.each([[1, true], [100, false]])('non dressée, un Test de Chevaucher Intermédiaire décide si elle attaque (dé %i). AA 67 l.15', (de, frappe) => {
     selle();
     deDeCombat(de);
     banc.getState().dirigerLaMonture(premier.id);
@@ -137,7 +137,7 @@ describe('la monture dirigée au cœur 4e', () => {
     expect(actionDeLaMonturePrise(monture)).toBe(true);
   });
 
-  it('le cavalier émérite la fait attaquer sans Test ni Action, une fois par Round. AA 09 l.30', () => {
+  it('le cavalier émérite la fait attaquer sans Test ni Action, une fois par Round. AA 67 l.15', () => {
     selle({ emerite: true });
     expect(offres().map((o) => o.actionId)).toEqual(['diriger-la-monture-gratuite']);
     banc.getState().dirigerLaMonture(premier.id);
@@ -172,7 +172,7 @@ describe('la monture dirigée au cœur 4e', () => {
     expect(offres().some((o) => o.gate.ok)).toBe(false);
   });
 
-  it('la Course prend l’Action de la monture, et celle du cavalier s’il n’est pas émérite. AA 09 l.30', () => {
+  it('la Course prend l’Action de la monture, et celle du cavalier s’il n’est pas émérite. AA 67 l.15', () => {
     selle({ loin: true });
     courir();
     expect(banc.getState().battle!.acted).toBe(true);
@@ -184,7 +184,7 @@ describe('la monture dirigée au cœur 4e', () => {
     expect(refusDeCourse(banc.getState().scene, banc.getState().battle!, cavalier, cat)?.motif).toBe('actionDeLaMonturePrise');
   });
 
-  it.each([[true, 'actionDeLaMonturePrise'], [false, undefined]])('la monture qui a son tour court au tour du cavalier si elle n’a pas déjà agi (agi : %s). AA 09 l.30, l.44', (agit, motif) => {
+  it.each([[true, 'actionDeLaMonturePrise'], [false, undefined]])('la monture qui a son tour court au tour du cavalier si elle n’a pas déjà agi (agi : %s). AA 67 l.15, l.29', (agit, motif) => {
     selle({ emerite: true, traits: [GUERRE], monteALOrdre: true });
     const order = [monture.id, cavalier.id, premier.id, second.id];
     second.pos = { x: 22, y: 20 };
@@ -205,7 +205,7 @@ describe('la monture dirigée au cœur 4e', () => {
     expect(refusDeCourse(banc.getState().scene, banc.getState().battle!, cavalier, cat)?.motif).toBe(motif);
   });
 
-  it('la monture sans cavalier qui a agi à son tour garde cette Action prise pour qui l’enfourche ensuite. AA 09 l.27', () => {
+  it('la monture sans cavalier qui a agi à son tour garde cette Action prise pour qui l’enfourche ensuite. AA 67 l.13', () => {
     selle({ traits: [NERVEUX, GUERRE], monteALOrdre: true });
     cavalier.mountId = undefined;
     monture.riderId = undefined;
@@ -242,7 +242,7 @@ describe('la monture dirigée au cœur 5e', () => {
     expect(offres()).toEqual([]);
   });
 
-  it('lancée à la Course par son cavalier émérite, elle ouvre son tour sans Action. AA 09 l.27-30', () => {
+  it('lancée à la Course par son cavalier émérite, elle ouvre son tour sans Action. AA 67 l.13-15', () => {
     selle({ loin: true, emerite: true, traits: [GUERRE], monteALOrdre: true });
     courir();
     expect(banc.getState().battle!.acted).toBe(false);

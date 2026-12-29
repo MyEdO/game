@@ -204,7 +204,7 @@ describe('Effets de la Haute Magie', () => {
 describe('Ce qui dure après l’incantation', () => {
   poserLesSorts(...SORTS);
 
-  it.each([[10, 'initiative'], [90, 'agilite']])('une table se joue à chaque Tour du porteur, et ce qui la suit lit son effet : dé %i (VDM 11 l.67-73)', (de, gagnee) => {
+  it.each([[10, 'initiative'], [90, 'agilite']])('une table se joue à chaque Tour du porteur, et ce qui la suit lit son effet : dé %i (VDM 66 l.19-25)', (de, gagnee) => {
     const { banc, acteur } = combat();
     incanterEnCombat(banc, PANIQUE);
     expect(gains(acteur('cible'))).toEqual([]);

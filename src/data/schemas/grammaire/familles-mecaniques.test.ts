@@ -56,7 +56,7 @@ const plancher = { op: 'charMod', characteristic: 'intelligence', mod: -40, min:
 const sansPlancher = { op: 'charMod', characteristic: 'intelligence', mod: -40 };
 const effetPortant = (op: unknown) => [{ trigger: 'onHorloge', tousLes: { jours: 1 }, on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } } }];
 
-describe('champ RÉSERVÉ au porteur — `charMod.min`, plancher de mutation (EDO 11 l.190 ; #1853)', () => {
+describe('champ RÉSERVÉ au porteur — `charMod.min`, plancher de mutation (EDO 82 l.21 ; #1853)', () => {
   it('les champs réservés sont DÉRIVÉS des déclarations d’op ; `charMod` est typé', () => {
     expect([...CHAMPS_RESERVES].sort()).toEqual(['aura.rayonRunique', 'avancerLaCoque.reste', 'avancerLaCoque.vers', 'charMod.max', 'charMod.min', 'ecouler.objet', 'endPsych.cause', 'endPsych.instance', 'endPsych.sourceId', 'grantFreeAttack.aLaRonde', 'grantFreeAttack.bonusDegats', 'grantFreeAttack.contre', 'grantFreeAttack.enCharge', 'grantFreeAttack.frappeurs', 'grantFreeAttack.nue', 'grantFreeAttack.qualities', 'grantFreeAttack.sansAction', 'grantFreeAttack.surLeJetDeLAuteur', 'grantPsychTrait.auChoix', 'grantPsychTrait.durationHours', 'grantPsychTrait.durationRounds', 'grantPsychTrait.durationWeeks', 'grantPsychTrait.envers', 'grantPsychTrait.groupeAdverse', 'grantPsychTrait.remplacant', 'grantPsychTrait.resistanceSiAmis', 'grantTalent.envers', 'grantTalent.sAjoute', 'grantTrait.choix', 'grantTrait.sAjoute', 'identiteDEmprunt.region', 'identiteDEmprunt.statut', 'money.groupe', 'testMod.groupesAdverses', 'testMod.terrain']);
     expect(OPS_NON_TYPEES).not.toContain('charMod');
@@ -88,7 +88,7 @@ const duree = { ...haine, durationHours: 2 };
 const resistance = { skill: { id: 'calme' }, difficulty: 'accessible' };
 const effetDeSort = (op: unknown) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } });
 
-describe('champs RÉSERVÉS aux Sorts — `grantPsychTrait` envers, résistance, durée (VDM 10 l.323-326 ; #1463)', () => {
+describe('champs RÉSERVÉS aux Sorts — `grantPsychTrait` envers, résistance, durée (VDM 63 l.77-80 ; #1463)', () => {
   it('contrat positif : ADMIS dans les `effects` d’un Sort', () => {
     expect(parserSousCatalogue(noeud('spells.json', 'effects'), effetDeSort({ ...envers, resistanceSiAmis: resistance, durationHours: 2 }), catalogueDuProcessus()).success).toBe(true);
   });

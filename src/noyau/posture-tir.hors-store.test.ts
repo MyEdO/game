@@ -214,8 +214,8 @@ describe('G5 — postures et KIND du tireur (parité stricte avec `attackEnv`)',
 });
 
 /**
- * « TIRER DANS LE TAS » — `LDB 14 l.106` (bonus +20/+40/+60, succès appliqué au hasard) et
- * `LDB 14 l.116` (verbatim : « Si vous n'avez cure de savoir sur qui vous tirez, vous gagnez un bonus allant
+ * « TIRER DANS LE TAS » — `LDB 14 l.104` (bonus +20/+40/+60, succès appliqué au hasard) et
+ * `LDB 14 l.114` (verbatim : « Si vous n'avez cure de savoir sur qui vous tirez, vous gagnez un bonus allant
  * de +20 à +60 ») : c'est un CHOIX, donc une posture de console au patron de `posture-tir`.
  */
 describe('G5 — posture « Dans le tas » (`dansLeTas`)', () => {
@@ -250,7 +250,7 @@ describe('G5 — posture « Dans le tas » (`dansLeTas`)', () => {
     expect(actionGate('posture-tas', ctx(tas.H.id)).ok, 'un groupe de 3 au contact ouvre la posture').toBe(true);
   });
 
-  it('EFFET MÉCANIQUE : armée, elle passe dans le pending et ajoute le bonus de groupe (LDB 14 l.106)', () => {
+  it('EFFET MÉCANIQUE : armée, elle passe dans le pending et ajoute le bonus de groupe (LDB 14 l.104)', () => {
     const { H, E, foes } = setup(true);
     const attaquant = () => banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     const cible = () => banc.getState().battle!.combatants.find((c) => c.id === E.id)!;
@@ -271,7 +271,7 @@ describe('G5 — posture « Dans le tas » (`dansLeTas`)', () => {
 
   /**
    * DÉPENSE PAR POSTURE. Le tir immobile a un PRIX (le Mouvement du Tour, `LDB 14 l.70`) : le tir le
-   * consomme. « Dans le tas » n'en a aucun (`LDB 14 l.106` : un modificateur de Test, rien à dépenser)
+   * consomme. « Dans le tas » n'en a aucun (`LDB 14 l.104` : un modificateur de Test, rien à dépenser)
    * — elle tient jusqu'au changement de Tour, qui vide `stances`. Une purge en bloc les confondait.
    */
   it('un tir IMMOBILE ne désarme que SA posture : « Dans le tas » survit au coup', () => {

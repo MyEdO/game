@@ -42,12 +42,12 @@ export const detailDuFacteur = ({ id, label }: FacteurDeJauge): Pick<FaitDeJauge
 export const faitsDuRecalcul = (porteur: Porteur, { jauge, avant, comptes, dus }: RecalculDeJauge): EntreeDuJournal[] =>
   comptes.flatMap(({ facteur, delta, score }, i) => faitDuDeplacement(porteur, jauge, delta, dus.length || i < comptes.length - 1 ? score : avant, score, detailDuFacteur(facteur)));
 
-/** Ce dont l'op `jauge` déplace un `score`, ses dés rendus par `lancer`. MDG 10 l.284 ; MDG 11 l.169 */
+/** Ce dont l'op `jauge` déplace un `score`, ses dés rendus par `lancer`. MDG 50 l.55 ; MDG 53 l.26 */
 const variationDe = ({ sign, dice, moins = 0 }: VariationDeJauge, score: number, lancer: (de: DiceSpec) => number): number =>
   totalSigne({ sign: 1, dice }, lancer) * (sign === 'versZero' ? -Math.sign(score) : sign) - nombreLie(moins);
 
 /** Joue l'op `o` sur les jauges `portees` du `porteur`, une jauge absente naissant à `now`, s'il est donné : les jauges d'après, ses lignes, ou
- *  pourquoi son facteur reste sans objet ; `lancer` rend le total de ses dés, `valeurDe` la valeur de sa Formule, `jusqua` est la minute où finit ce qu'elle tient. MDG 14 l.143 ; MDG 15 l.85 */
+ *  pourquoi son facteur reste sans objet ; `lancer` rend le total de ses dés, `valeurDe` la valeur de sa Formule, `jusqua` est la minute où finit ce qu'elle tient. MDG 74 l.13 ; MDG 79 l.7 */
 export function jouerLOpDeJauge(porteur: Porteur, portees: JaugesPortees | undefined, o: Extract<GameOp, { op: 'jauge' }>, { now, jusqua, lancer, valeurDe, source, cat }: { now?: number; jusqua?: number; lancer: (de: DiceSpec) => number; valeurDe: (f: Formula) => number; source?: SourceDuFait; cat: Catalogue }): { portees: JaugesPortees; entrees: EntreeDuJournal[]; sansObjet?: RaisonSansObjet } {
   const jauge = jaugeDuCatalogue(o.jauge.id, cat);
   const avant = etatDeLaJauge(portees, jauge, now);

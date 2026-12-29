@@ -163,7 +163,7 @@ describe('opRows — renderer JOUEUR de GameOp[] (#495)', () => {
   /** ref #540 : la vue LECTURE doit montrer les rangées d'un `rollTable` — vérifié sur les données
    *  RÉELLES (vers-de-carie, `symptoms.json`), jamais un fixture inventé. */
   describe('rollTable — rangées EXPANSÉES (ref #540)', () => {
-    it('rollTable INLINE (vers-de-carie, MSRC 16 l.84-95) : 8 rangées visibles, sous-titre + ops', () => {
+    it('rollTable INLINE (vers-de-carie, MSRC 55 l.27-38) : 8 rangées visibles, sous-titre + ops', () => {
       const s = entreeDe('symptoms', 'vers-de-carie', CAT);
       expect(s?.onTick).toBeTruthy();
       const rows = opRows(spellOps(s!.onTick!.test!.echec, 'target'), undefined, CAT);
@@ -177,7 +177,7 @@ describe('opRows — renderer JOUEUR de GameOp[] (#495)', () => {
       expect(kill.t).toBe('text'); // `kill` n'a pas d'ancre nominative → repli texte humanisé
     });
 
-    it('rollTable par `table` (allure-demoniaque-nurgle, EDOC 13 l.234-245) : rangées de la table référencée, résolue via effectTables', () => {
+    it('rollTable par `table` (allure-demoniaque-nurgle, EDOC 100 l.9-20) : rangées de la table référencée, résolue via effectTables', () => {
       const table = entreeDe('effectTables', 'allure-demoniaque-nurgle', CAT);
       expect(table).toBeTruthy();
       const rows = opRows([{ op: 'rollTable', table: { id: 'allure-demoniaque-nurgle' } }], undefined, CAT);
@@ -304,7 +304,7 @@ describe('opRow — grantTrait à Portée (LDB 85 l.209 ; LDB 79 l.145)', () => 
   });
 });
 
-describe('pastille `charMod` — plancher et durée propre dits au producteur (EDO 11 l.190 ; #1853)', () => {
+describe('pastille `charMod` — plancher et durée propre dits au producteur (EDO 82 l.21 ; #1853)', () => {
   const badge = (o: GameOp) => { const r = opRow(o, undefined, CAT); return r.t === 'ref' ? r.badge : undefined; };
   const CRETIN: GameOp = { op: 'charMod', characteristic: 'intelligence', mod: -40 };
 

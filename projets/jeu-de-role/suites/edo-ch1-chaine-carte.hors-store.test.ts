@@ -1,5 +1,5 @@
 /**
- * Chapitre 1 de jeu (EDO 01-03) sur le paquet RÉEL : gating de la carte (anti-spoiler), sens unique de
+ * Chapitre 1 de jeu (EDO 06-28) sur le paquet RÉEL : gating de la carte (anti-spoiler), sens unique de
  * la chaîne (anti-backtracking), et producteurs des drapeaux que la carte et la clôture lisent.
  * Aucune donnée de fixture — la campagne committée est le sujet.
  */
@@ -26,7 +26,7 @@ let banc: Banc;
 // Le groupe qui part : un pré-tiré (un groupe vide ne se lance pas, `refusDeLancer`).
 beforeEach(() => { banc = ouvrirLeBanc({ etat: { party: tousLesHerosDeScenario(idsDeTest).slice(0, 1) } }); });
 
-/** Désigne le sosie (EDO 02 l.91) puis ferme chaque document remis (EDO 02 l.93-95), comme le joueur : la suite du
+/** Désigne le sosie (EDO 16 l.17) puis ferme chaque document remis (EDO 16 l.19-21), comme le joueur : la suite du
  *  geste se joue après. */
 const lireLesDocuments = (): void => {
   if (banc.getState().pendingDesignationHeros) banc.getState().fenetreChoisir('designationHeros', 'heros', banc.getState().party[0].id);
@@ -38,7 +38,7 @@ const map = paquet.worldMap!;
 const DEPART = 'edo-ch1-depart';
 const CORPS = 'edo-ch1-corps-kastor-fouille';
 const CLOS = 'edo-ch1-clos';
-/** Ordre AVAL de la chaîne : `EDO 01 l.340`, `EDO 02 l.13`, `EDO 02 l.180`. */
+/** Ordre AVAL de la chaîne : `EDO 10 l.92`, `EDO 14 l.5`, `EDO 16 l.104`. */
 const AVAL = ['la-diligence', 'route-principale', 'auberge-des-sept-rayons', 'altdorf'];
 const T1 = 'route-la-diligence-route-principale';
 const T2 = 'route-route-principale-sept-rayons';
@@ -53,7 +53,7 @@ const REFUS_T1 = 'La diligence attend dans la remise : montez à bord pour prend
 const REFUS_T2 = 'Un corps gît encore sous un buisson, à l’écart de la diligence renversée : examinez-le avant de reprendre la route.';
 
 describe('carte du ch.1 — anti-spoiler, état de drapeaux par état de drapeaux', () => {
-  // EDO 01 l.13
+  // EDO 07 l.7
   it('aucun drapeau : le relais et la route principale existent, le tronçon 1 est OFFERT fermé, avec sa raison', () => {
     expect(ids(visiblePlaces(map, ctx()))).toEqual(['la-diligence', 'route-principale']);
     expect(ids(routesFrom(map, lieuDeTest('la-diligence'), ctx()))).toEqual([]);

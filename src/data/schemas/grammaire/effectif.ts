@@ -12,10 +12,10 @@ import { enumNomme } from './valeurs/enums';
 /** Le nombre d'hommes d'une troupe. */
 export const nombreDHommesSchema = nommerNoeud(z.number().int().min(1), { nom: 'effectif' });
 
-/** Des hommes d'un même profil, et leur nombre. MSRC 13 l.276-282 ; Lustria 84 l.44-51 */
+/** Des hommes d'un même profil, et leur nombre. MSRC 40 l.269-274 ; Lustria 84 l.44-51 */
 export const troupeDeCreaturesSchema = ref('creature', { count: nombreDHommesSchema });
 
-/** Des hommes en armes, et ce qu'il reste de Blessures à chacun de leurs blessés. LDB 18 l.294-296 */
+/** Des hommes en armes, et ce qu'il reste de Blessures à chacun de leurs blessés. LDB 18 l.292-294 */
 const hommesDUnPosteSchema = structureDuDomaine(ref('creature', {
   count: nombreDHommesSchema,
   blessures: nommerNoeud(z.array(z.number().int().min(0)).min(1).optional(), { nom: 'Blessures restantes des blessés' }),
@@ -29,7 +29,7 @@ const POSTES = { garnison: 'garnison', guet: 'Guet', milice: 'milice' } as const
 
 /** Les hommes en armes d'un lieu, par poste : sa garnison, soldats de métier disponibles à tout moment, que son tenant
  *  mobilise ; son Guet, qui y patrouille ; sa milice, levée sur sa population, qui reste au lieu. Une troupe vide ne s'écrit
- *  pas ; un poste vide dit qu'il est compté et n'a plus personne. MSRC 13 l.276-278 ; DSLF 084 l.7-9 */
+ *  pas ; un poste vide dit qu'il est compté et n'a plus personne. MSRC 40 l.269-271 ; DSLF 084 l.7-9 */
 export const effectifDuLieuSchema = structureDuDomaine(nommerChamps(z.strictObject({
   garnison: listeCle(hommesDUnPosteSchema, 'id').optional(),
   guet: listeCle(hommesDUnPosteSchema, 'id').optional(),

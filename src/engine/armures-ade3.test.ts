@@ -1,6 +1,6 @@
 /**
  * Armures d'Archives III sur un catalogue de fixture : la table et la superposition d'ADE3 (ADE3 25 l.26, l.52-66 ;
- * ADE3 26 l.5-33) sous la règle `armures-ade3`, celles du livre de base sans elle (LDB 63 l.39-60, l.74), et la bascule des
+ * ADE3 26 l.5-33) sous la règle `armures-ade3`, celles du livre de base sans elle (LDB 63 l.37-58, l.72), et la bascule des
  * pièces possédées (`armuresSousLesRegles`). MyEdO/game#7468
  */
 import { describe, expect, it } from 'vitest';
@@ -62,7 +62,7 @@ const PLATE_LDB = q('impenetrable', 'points-faibles');
 const livre: LivreDeTest = {
   'reglesOptionnelles.json': [
     { type: 'reglesOptionnelles', id: REGLE, label: 'Armures', ref: 'ADE3 26', group: 'Possessions', kind: 'flag', default: false, coeur: '4e' },
-    { type: 'reglesOptionnelles', id: RAPIDES, label: 'Rapides', ref: 'LDB 63 l.95-103', group: 'Possessions', kind: 'flag', default: false },
+    { type: 'reglesOptionnelles', id: RAPIDES, label: 'Rapides', ref: 'LDB 63 l.93-101', group: 'Possessions', kind: 'flag', default: false },
   ],
   'weaponGroups.json': [
     type('doublure', 0, { matiere: undefined, rangDePort: 'souple' }),
@@ -138,7 +138,7 @@ describe('superposition d’ADE3 (ADE3 25 l.26, l.52-66)', () => {
     expect(enConflit(ARCHIVES, DOUBLURE, DOUBLURE_NUE)).toBe(true);
   });
 
-  it('*Partial* lit la Localisation : sur 23 (32) ses PA sont ignorés, sur 32 (23) non, l’inverse sans la règle (ADE3 25 l.42 ; LDB 63 l.86)', () => {
+  it('*Partial* lit la Localisation : sur 23 (32) ses PA sont ignorés, sur 32 (23) non, l’inverse sans la règle (ADE3 25 l.42 ; LDB 63 l.84)', () => {
     const ignores = (cat: Catalogue, roll: number, critical = false) =>
       ignoredArmourAP(combattantDeTest({ items: porter(cat, CAMAIL) }), 'tete', { roll, critical, empaleuse: false }, cat);
     expect([ignores(ARCHIVES, 23), ignores(ARCHIVES, 32), ignores(ARCHIVES, 32, true)]).toEqual([1, 0, 1]);
@@ -146,7 +146,7 @@ describe('superposition d’ADE3 (ADE3 25 l.26, l.52-66)', () => {
   });
 });
 
-describe('sans la règle, le livre de base (LDB 63 l.39-60, l.74)', () => {
+describe('sans la règle, le livre de base (LDB 63 l.37-58, l.72)', () => {
   it('le cuir souple et les mailles passent sous toute plate, le cuir sous les mailles', () => {
     expect(paires(LIVRE_DE_BASE, [VESTE, CHEMISE], [VESTE, BRASSARDS], [CALOTTE, HEAUME], [CHEMISE, PLASTRON], [VESTE, PLASTRON])).toEqual([false, false, false, false, false]);
   });
@@ -211,7 +211,7 @@ describe('dotation, vente et règles rapides', () => {
     expect(qualitesDesPiecesDuLivre('livre-de-base', 'plate', cat).has('pardessus')).toBe(true);
   });
 
-  it('une armure d’une pièce garde la superposition du livre de base : la moyenne passe sous la lourde (LDB 63 l.74, l.95-103)', () => {
+  it('une armure d’une pièce garde la superposition du livre de base : la moyenne passe sous la lourde (LDB 63 l.72, l.93-101)', () => {
     expect(paires(sous(true, true), [MOYENNE, LOURDE], [LEGERE, LOURDE])).toEqual([false, false]);
   });
 });

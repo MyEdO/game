@@ -1,5 +1,5 @@
 /** Les pénitences d'un dieu en jeu : l'acte offre l'absolution ou acquitte la Pénitence due, une fois par semaine pour le
- *  culte, et la Colère suit le dé de tout Test de Prière. LDB 40 l.36, l.46, l.50, l.75-85, l.97 ; MyEdO/game#7680 */
+ *  culte, et la Colère suit le dé de tout Test de Prière. LDB 40 l.36, l.46, l.50, l.75-85, l.95 ; MyEdO/game#7680 */
 import { issueDeMarge } from '../engine/issueDeTest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -93,7 +93,7 @@ function repondre(cle: 'oui' | 'non', de = 1): void {
   draineEtapes(g, 60, (e) => (e.kind === 'testDeclenche' ? de : undefined), (e) => (e.kind === 'choixDeclenche' ? cle : undefined));
 }
 
-describe('le Prêtre de Sigmar tue un serviteur du Chaos (LDB 32 l.23 ; LDB 40 l.50, l.97)', () => {
+describe('le Prêtre de Sigmar tue un serviteur du Chaos (LDB 32 l.23 ; LDB 40 l.50, l.95)', () => {
   it('l’offre s’ouvre ; un humain tué n’en ouvre aucune, ni un prêtre sans Péché', () => {
     bataille(pretre('sigmar', { sinPoints: 2 }));
     tuer('humain');
@@ -299,7 +299,7 @@ it.each(['cape-des-ombres', 'heaume-du-kraken', 'cape-de-plumes', 'periapte-d-am
     expect(h().items!.map((i) => i.trappingId)).toEqual([id]);
   });
 
-describe('l’Activité « Pénitence » (ACE 12 l.15)', () => {
+describe('l’Activité « Pénitence » (ACE 93 l.15)', () => {
   /** L'interlude au temple d'Altdorf, l'Activité pratiquée, son Test de Prière au dé `roll`. */
   const pratique = (p: Partial<Combatant>, roll: number, reussi: boolean) => {
     horsCombat(pretre('ranald', { skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 5 }] as Combatant['skills'], ...p }));
@@ -437,7 +437,7 @@ describe('l’échéance « Pénitences » (LDB 40 l.82-83)', () => {
   });
 });
 
-describe('la cadence des actes de foi est en donnée (LDB 40 l.29, l.97)', () => {
+describe('la cadence des actes de foi est en donnée (LDB 40 l.29, l.95)', () => {
   it('la règle `actes-de-foi` la dit, et l’acte la lit', () => {
     const cadence = entreeDe('regles', 'actes-de-foi', CAT)!.actesDeFoi!;
     expect(cadence).toMatchObject({ commandement: { jours: 1 }, penitence: { semaines: 1 }, gesteFerme: { jours: 1 } });

@@ -1,5 +1,5 @@
 /**
- * #2534 — l'issue d'un Marchandage de billet ne vaut que pour CE billet d'auteur (EDO 01 l.142) : la clé
+ * #2534 — l'issue d'un Marchandage de billet ne vaut que pour CE billet d'auteur (EDO 09 l.67) : la clé
  * `cleDeBillet` porte le lieu de départ, et l'offre ne joint une issue qu'à un billet d'auteur.
  */
 import { describe, it, expect } from 'vitest';

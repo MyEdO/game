@@ -37,7 +37,7 @@ export const MAINS_NUES_DE_TEST = {
   damage: { plusBF: true, flat: 0 },
 } satisfies NonNullable<LivreDeTest['trappings.json']>[number];
 
-/** AA 07 : le supplément des catalogues privés qui choisissent sa variante de blessures (#6164). */
+/** AA 45 : le supplément des catalogues privés qui choisissent sa variante de blessures (#6164). */
 export const AUX_ARMES_DE_TEST = {
   'books.json': [{ id: 'aux-armes', type: 'books', label: 'Supplément de test', abbr: 'AA', langue: null, folder: null }],
 } satisfies LivreDeTest;
@@ -90,11 +90,11 @@ export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']
     group: 'Tests', kind: 'param', default: 5, min: 0, max: 10 },
   { type: 'reglesOptionnelles', id: 'maladie-mode', label: 'Utilisation des maladies', ref: 'LDB 20 l.35',
     group: 'Maladies', kind: 'mode', default: 'full', options: ['full', 'situational', 'off'] },
-  { type: 'reglesOptionnelles', id: 'combat-aa-blessures', label: 'Blessures & Critiques (Aux Armes)', ref: 'AA 07 l.1-185',
+  { type: 'reglesOptionnelles', id: 'combat-aa-blessures', label: 'Blessures & Critiques (Aux Armes)', ref: 'AA 42 l.3-11, AA 43 l.3-5, AA 44 l.3-7, AA 45 l.3-45, AA 46 l.3-113',
     group: 'Combat', kind: 'mode', default: 'ldb', options: ['ldb', 'aa'] },
   { type: 'reglesOptionnelles', id: 'combat-deviation-critique', coeur: '4e', label: 'Déviation Critique', ref: 'LDB 63 l.30',
     group: 'Combat', kind: 'flag', default: true },
-  { type: 'reglesOptionnelles', id: 'combat-mort-subite', label: 'Mort Subite', ref: 'LDB 18 l.46 / AA 07 l.65',
+  { type: 'reglesOptionnelles', id: 'combat-mort-subite', label: 'Mort Subite', ref: 'LDB 18 l.46 / AA 45 l.43',
     group: 'Combat', kind: 'mode', default: 'figurants', options: ['figurants', 'tous', 'off'] },
   { type: 'reglesOptionnelles', id: 'combat-mort-subite-deces', label: 'Décès en cas de Mort Subite', ref: 'CRB 038 l.96-98',
     group: 'Combat', kind: 'flag', default: false, coeur: '5e' },
@@ -102,7 +102,7 @@ export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']
     group: 'Marché', kind: 'flag', default: false },
   { type: 'reglesOptionnelles', id: 'groupe-evanoui-se-reveille', label: 'Groupe évanoui', ref: 'LDB 16 l.117 / CRB 042 l.135',
     group: 'Combat', kind: 'flag', default: false },
-  { type: 'reglesOptionnelles', id: 'combat-aa-avantage-groupe', label: 'Avantage de groupe (Aux Armes)', ref: 'AA 11 l.3-100',
+  { type: 'reglesOptionnelles', id: 'combat-aa-avantage-groupe', label: 'Avantage de groupe (Aux Armes)', ref: 'AA 84 l.3-96',
     group: 'Combat', kind: 'flag', default: false },
   { type: 'reglesOptionnelles', id: 'couvert-silhouette-seuil', label: 'Seuil du couvert par la silhouette', ref: 'LDB 14 l.72-86',
     group: 'Combat', kind: 'param', default: 5, min: 1, max: 9 },
@@ -115,7 +115,7 @@ export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']
 ];
 
 /** La Guérison des Blessures que tout repos, toute avance d'horloge et tout soin lisent (`momentDeLaRecuperation`,
- *  `plaiesOuvertesActives`) : un livre dont la suite joue l'un de ces flux la déclare. LDB 18 l.294-300 ; CRB 038 l.13-35 */
+ *  `plaiesOuvertesActives`) : un livre dont la suite joue l'un de ces flux la déclare. LDB 18 l.292-298 ; CRB 038 l.13-35 */
 export const REGLES_DE_GUERISON: NonNullable<LivreDeTest['regles.json']> = [
   { id: 'guerison-des-blessures', type: 'regles', label: 'Guérison des Blessures', desc: 'Guérison de fixture.',
     source: { book: 'livre-de-base', page: 181 },
@@ -136,7 +136,7 @@ export const REGLES_DU_TRAITEMENT: NonNullable<LivreDeTest['regles.json']> = [
 ];
 
 /** La Faim et la Soif que tout entretien et tout Test de privation lisent (`penaliteDEchec`, `chuteSansCritique`, rangée
- *  `test-suivant`) : un livre dont la suite joue l'un de ces flux la déclare. LDB 18 l.336-342 ; CRB 037 l.61-67 */
+ *  `test-suivant`) : un livre dont la suite joue l'un de ces flux la déclare. LDB 18 l.334-340 ; CRB 037 l.61-67 */
 export const REGLES_DE_FAIM_ET_SOIF: NonNullable<LivreDeTest['regles.json']> = [
   { id: 'faim-et-soif', type: 'regles', label: 'Faim et Soif', desc: 'Privation de fixture.', source: { book: 'livre-de-base', page: 181 },
     penaliteDEchec: 'caracteristiques', chuteSansCritique: false, rangees: [{ id: 'test-suivant', label: 'Tests déjà subis', value: -10, famille: 'jet' }],
@@ -151,7 +151,7 @@ const tableDeSurincantation = (id: string, source: SourceRef, dernierPalier: num
     ({ id: `dr-${seuil}`, label: `${seuil} DR`, seuil, targets, damage, range, zone, duration })),
 });
 
-/** Les tables de Surincantation que nomme `REGLES_DE_MAGIE`. VDM 02 l.205-215 ; CRB 070 l.81-91 */
+/** Les tables de Surincantation que nomme `REGLES_DE_MAGIE`. VDM 10 l.205-215 ; CRB 070 l.81-91 */
 export const TABLES_DE_SURINCANTATION: NonNullable<LivreDeTest['surincantation.json']> = [
   tableDeSurincantation('surincantation', { book: 'vents-de-la-magie', page: 23 }, 21),
   tableDeSurincantation('surincantation-crb', { book: 'core-rulebook-5e', page: 236 }, 18),
@@ -164,7 +164,7 @@ const DU_CRB = { book: 'core-rulebook-5e', page: 235 } as const;
 
 /** L'incantation, la Surincantation, la Focalisation et la dissipation que lit tout lancer
  *  (`politiqueDIncantation`, `overcast.ts`) : un livre dont la suite incante les déclare, avec `TABLES_DE_SURINCANTATION`.
- *  LDB 46-47 ; VDM 02 ; CRB 070 */
+ *  LDB 46-47 ; VDM 10-13 ; CRB 070 */
 export const REGLES_DE_MAGIE: NonNullable<LivreDeTest['regles.json']> = [
   { id: 'incantation', type: 'regles', label: "Test d'Incantation", desc: 'Incantation de fixture.', source: { book: 'livre-de-base', page: 234 },
     puissanceTotale: 'lance', forceIneluctableExigeLeNi: true, magieMineureSimple: false, composant: { partDuNi: 1 }, malepierreEpuisable: false,
@@ -203,7 +203,7 @@ export const adresseDeTest = (book: string): DescRef => ({ book, ch: '01', parts
 
 /** Un document de race de fixture, d'id `id`, cité à `source` : ses libellés d'individu et de groupe, une banque de noms,
  *  des dés d'Âge et de Taille, une rangée de couleur des yeux (un tirage) et des cheveux sur le 2d10 de leur tableau.
- *  LDB 05 l.594-768 */
+ *  LDB 06 l.278-452 */
 export const documentDeRaceDeTest = (id: string, source: { readonly book: string; readonly page?: number }): NonNullable<LivreDeTest['races.json']>[number] => ({
   id, type: 'races', label: `Race ${id}`, individu: `Individu ${id}`, groupe: `Groupe ${id}`, source,
   maleFirstNames: ['Prenom-m'], femaleFirstNames: ['Prenom-f'], lastNames: ['Nom'],

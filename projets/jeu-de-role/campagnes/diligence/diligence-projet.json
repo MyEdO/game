@@ -5,7 +5,7 @@
  "icon": "scenario/voyage",
  "desc": "Les Personnages se forment à l’auberge-relais La Diligence, à deux jours d’Altdorf, et cherchent une place à bord d’une diligence pour la capitale.",
  "versionContenu": 2,
- "maison": "présentation du chapitre rédigée pour le jeu, adaptée de EDO 01 l.5 · l.13",
+ "maison": "présentation du chapitre rédigée pour le jeu, adaptée de EDO 06 l.5 · EDO 07 l.7",
  "narratif": {
   "affaires": [
    {
@@ -1115,7 +1115,7 @@
        "value": 40
       }
      ],
-     "maison": "EDO 01 l.360 ne nomme pas la carrière : Serviteur (LDB 68), Compétences du niveau 1 ; Discrétion (Rurale)."
+     "maison": "EDO 12 l.7 ne nomme pas la carrière : Serviteur (LDB 68), Compétences du niveau 1 ; Discrétion (Rurale)."
     }
    },
    {
@@ -1170,7 +1170,7 @@
        "value": 40
       }
      ],
-     "maison": "EDO 01 l.360 ne nomme pas la carrière : Artisan (LDB 54), Compétences du niveau 1 ; Métier (Forgeron)."
+     "maison": "EDO 12 l.7 ne nomme pas la carrière : Artisan (LDB 54), Compétences du niveau 1 ; Métier (Forgeron)."
     }
    },
    {
@@ -1188,7 +1188,7 @@
     "profil": {
      "label": "Lukas",
      "named": true,
-     "maison": "Aucun profil au livre (EDO 01 l.276) : profil Humain (LDB 311)."
+     "maison": "Aucun profil au livre (EDO 10 l.32) : profil Humain (LDB 311)."
     }
    },
    {
@@ -2774,7 +2774,7 @@
     "source": {
      "book": "ennemi-dans-l-ombre",
      "page": 26,
-     "note": "EDO 02 l.91"
+     "note": "EDO 16 l.17"
     },
     "forme": {
      "kind": "heros",
@@ -2865,7 +2865,7 @@
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.116"
+           "note": "EDO 16 l.41"
           }
          }
         ]
@@ -2880,7 +2880,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.154 · l.117 · l.127"
+           "note": "EDO 16 l.68 · l.78 · l.42 · l.52"
           }
          },
          {
@@ -2889,7 +2889,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.139 · l.117 · l.127"
+           "note": "EDO 16 l.64 · l.42 · l.52"
           }
          },
          {
@@ -2898,7 +2898,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.141 · l.117 · l.127"
+           "note": "EDO 16 l.66 · l.42 · l.52"
           }
          },
          {
@@ -2916,7 +2916,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.190 · l.192 · EDO 02 l.117"
+           "note": "EDO 32 l.123 · l.125 · EDO 16 l.42"
           }
          },
          {
@@ -2925,7 +2925,7 @@
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.117"
+           "note": "EDO 16 l.42"
           }
          }
         ]
@@ -2940,7 +2940,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.154 · l.118 · l.127"
+           "note": "EDO 16 l.68 · l.78 · l.43 · l.52"
           }
          },
          {
@@ -2949,7 +2949,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.139 · l.118 · l.127"
+           "note": "EDO 16 l.64 · l.43 · l.52"
           }
          },
          {
@@ -2958,7 +2958,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.141 · l.118 · l.127"
+           "note": "EDO 16 l.66 · l.43 · l.52"
           }
          },
          {
@@ -2967,7 +2967,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.118 · l.127"
+           "note": "EDO 16 l.68 · l.43 · l.52"
           }
          },
          {
@@ -2976,7 +2976,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.190 · l.192 · EDO 02 l.118"
+           "note": "EDO 32 l.123 · l.125 · EDO 16 l.43"
           }
          },
          {
@@ -2985,7 +2985,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.169 · l.190 · EDO 02 l.118"
+           "note": "EDO 32 l.103 · l.123 · EDO 16 l.43"
           }
          }
         ]
@@ -3000,7 +3000,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.154 · l.119 · l.127"
+           "note": "EDO 16 l.68 · l.78 · l.44 · l.52"
           }
          },
          {
@@ -3009,7 +3009,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.139 · l.119 · l.127"
+           "note": "EDO 16 l.64 · l.44 · l.52"
           }
          },
          {
@@ -3018,7 +3018,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.141 · l.119 · l.127"
+           "note": "EDO 16 l.66 · l.44 · l.52"
           }
          },
          {
@@ -3027,7 +3027,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.119 · l.127"
+           "note": "EDO 16 l.68 · l.44 · l.52"
           }
          },
          {
@@ -3036,7 +3036,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.190 · l.192 · EDO 02 l.119"
+           "note": "EDO 32 l.123 · l.125 · EDO 16 l.44"
           }
          },
          {
@@ -3045,7 +3045,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.169 · l.190 · EDO 02 l.119"
+           "note": "EDO 32 l.103 · l.123 · EDO 16 l.44"
           }
          }
         ]
@@ -3060,7 +3060,7 @@
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.124"
+           "note": "EDO 16 l.49"
           }
          },
          {
@@ -3069,7 +3069,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.139 · l.124 · l.127"
+           "note": "EDO 16 l.64 · l.49 · l.52"
           }
          },
          {
@@ -3078,7 +3078,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.141 · l.124 · l.127"
+           "note": "EDO 16 l.66 · l.49 · l.52"
           }
          },
          {
@@ -3087,7 +3087,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.124 · l.127"
+           "note": "EDO 16 l.68 · l.49 · l.52"
           }
          },
          {
@@ -3096,7 +3096,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.190 · l.192 · EDO 02 l.124"
+           "note": "EDO 32 l.123 · l.125 · EDO 16 l.49"
           }
          },
          {
@@ -3105,7 +3105,7 @@
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.124"
+           "note": "EDO 16 l.49"
           }
          }
         ]
@@ -3120,7 +3120,7 @@
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.125"
+           "note": "EDO 16 l.50"
           }
          },
          {
@@ -3129,7 +3129,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.139 · l.125 · l.127"
+           "note": "EDO 16 l.64 · l.50 · l.52"
           }
          },
          {
@@ -3138,7 +3138,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.141 · l.125 · l.127"
+           "note": "EDO 16 l.66 · l.50 · l.52"
           }
          },
          {
@@ -3147,7 +3147,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.125 · l.127"
+           "note": "EDO 16 l.68 · l.50 · l.52"
           }
          },
          {
@@ -3156,7 +3156,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.190 · l.192 · EDO 02 l.125"
+           "note": "EDO 32 l.123 · l.125 · EDO 16 l.50"
           }
          },
          {
@@ -3165,7 +3165,7 @@
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.125"
+           "note": "EDO 16 l.50"
           }
          }
         ]
@@ -3180,7 +3180,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.154 · l.127"
+           "note": "EDO 16 l.68 · l.78 · l.52"
           }
          },
          {
@@ -3189,7 +3189,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.139 · l.127"
+           "note": "EDO 16 l.64 · l.52"
           }
          },
          {
@@ -3198,7 +3198,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.141 · l.127"
+           "note": "EDO 16 l.66 · l.52"
           }
          },
          {
@@ -3207,7 +3207,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.127"
+           "note": "EDO 16 l.68 · l.52"
           }
          },
          {
@@ -3216,7 +3216,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+           "note": "EDO 32 l.123 · l.125 · EDO 16 l.52"
           }
          },
          {
@@ -3225,7 +3225,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+           "note": "EDO 32 l.103 · l.123 · EDO 16 l.52"
           }
          }
         ]
@@ -3240,7 +3240,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.154 · l.127"
+           "note": "EDO 16 l.68 · l.78 · l.52"
           }
          },
          {
@@ -3249,7 +3249,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.139 · l.127"
+           "note": "EDO 16 l.64 · l.52"
           }
          },
          {
@@ -3258,7 +3258,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.141 · l.127"
+           "note": "EDO 16 l.66 · l.52"
           }
          },
          {
@@ -3267,7 +3267,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.127"
+           "note": "EDO 16 l.68 · l.52"
           }
          },
          {
@@ -3276,7 +3276,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+           "note": "EDO 32 l.123 · l.125 · EDO 16 l.52"
           }
          },
          {
@@ -3285,7 +3285,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+           "note": "EDO 32 l.103 · l.123 · EDO 16 l.52"
           }
          }
         ]
@@ -3300,7 +3300,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.154 · l.127"
+           "note": "EDO 16 l.68 · l.78 · l.52"
           }
          },
          {
@@ -3309,7 +3309,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.139 · l.127"
+           "note": "EDO 16 l.64 · l.52"
           }
          },
          {
@@ -3318,7 +3318,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.141 · l.127"
+           "note": "EDO 16 l.66 · l.52"
           }
          },
          {
@@ -3327,7 +3327,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.127"
+           "note": "EDO 16 l.68 · l.52"
           }
          },
          {
@@ -3336,7 +3336,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+           "note": "EDO 32 l.123 · l.125 · EDO 16 l.52"
           }
          },
          {
@@ -3345,7 +3345,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+           "note": "EDO 32 l.103 · l.123 · EDO 16 l.52"
           }
          }
         ]
@@ -3360,7 +3360,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.154 · l.127"
+           "note": "EDO 16 l.68 · l.78 · l.52"
           }
          },
          {
@@ -3369,7 +3369,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.139 · l.127"
+           "note": "EDO 16 l.64 · l.52"
           }
          },
          {
@@ -3378,7 +3378,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.141 · l.127"
+           "note": "EDO 16 l.66 · l.52"
           }
          },
          {
@@ -3387,7 +3387,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.127"
+           "note": "EDO 16 l.68 · l.52"
           }
          },
          {
@@ -3396,7 +3396,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+           "note": "EDO 32 l.123 · l.125 · EDO 16 l.52"
           }
          },
          {
@@ -3405,7 +3405,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+           "note": "EDO 32 l.103 · l.123 · EDO 16 l.52"
           }
          }
         ]
@@ -3420,7 +3420,7 @@
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.120"
+           "note": "EDO 16 l.45"
           }
          },
          {
@@ -3429,7 +3429,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.139 · l.120 · l.127"
+           "note": "EDO 16 l.64 · l.45 · l.52"
           }
          },
          {
@@ -3438,7 +3438,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.141 · l.120 · l.127"
+           "note": "EDO 16 l.66 · l.45 · l.52"
           }
          },
          {
@@ -3447,7 +3447,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.120 · l.127"
+           "note": "EDO 16 l.68 · l.45 · l.52"
           }
          },
          {
@@ -3456,7 +3456,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.190 · l.192 · EDO 02 l.120"
+           "note": "EDO 32 l.123 · l.125 · EDO 16 l.45"
           }
          },
          {
@@ -3465,7 +3465,7 @@
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.120"
+           "note": "EDO 16 l.45"
           }
          }
         ]
@@ -3480,7 +3480,7 @@
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.121"
+           "note": "EDO 16 l.46"
           }
          },
          {
@@ -3489,7 +3489,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.139 · l.121 · l.127"
+           "note": "EDO 16 l.64 · l.46 · l.52"
           }
          },
          {
@@ -3498,7 +3498,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.141 · l.121 · l.127"
+           "note": "EDO 16 l.66 · l.46 · l.52"
           }
          },
          {
@@ -3507,7 +3507,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.121 · l.127"
+           "note": "EDO 16 l.68 · l.46 · l.52"
           }
          },
          {
@@ -3516,7 +3516,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.190 · l.192 · EDO 02 l.121"
+           "note": "EDO 32 l.123 · l.125 · EDO 16 l.46"
           }
          },
          {
@@ -3525,7 +3525,7 @@
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.121"
+           "note": "EDO 16 l.46"
           }
          }
         ]
@@ -3540,7 +3540,7 @@
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.122"
+           "note": "EDO 16 l.47"
           }
          },
          {
@@ -3549,7 +3549,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.139 · l.122 · l.127"
+           "note": "EDO 16 l.64 · l.47 · l.52"
           }
          },
          {
@@ -3558,7 +3558,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.141 · l.122 · l.127"
+           "note": "EDO 16 l.66 · l.47 · l.52"
           }
          },
          {
@@ -3567,7 +3567,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.122 · l.127"
+           "note": "EDO 16 l.68 · l.47 · l.52"
           }
          },
          {
@@ -3576,7 +3576,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.190 · l.192 · EDO 02 l.122"
+           "note": "EDO 32 l.123 · l.125 · EDO 16 l.47"
           }
          },
          {
@@ -3585,7 +3585,7 @@
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.122"
+           "note": "EDO 16 l.47"
           }
          }
         ]
@@ -3600,7 +3600,7 @@
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.123"
+           "note": "EDO 16 l.48"
           }
          },
          {
@@ -3609,7 +3609,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.139 · l.123 · l.127"
+           "note": "EDO 16 l.64 · l.48 · l.52"
           }
          },
          {
@@ -3618,7 +3618,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.141 · l.123 · l.127"
+           "note": "EDO 16 l.66 · l.48 · l.52"
           }
          },
          {
@@ -3627,7 +3627,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.123 · l.127"
+           "note": "EDO 16 l.68 · l.48 · l.52"
           }
          },
          {
@@ -3636,7 +3636,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.190 · l.192 · EDO 02 l.123"
+           "note": "EDO 32 l.123 · l.125 · EDO 16 l.48"
           }
          },
          {
@@ -3645,7 +3645,7 @@
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.123"
+           "note": "EDO 16 l.48"
           }
          }
         ]
@@ -3660,7 +3660,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.154 · l.127"
+           "note": "EDO 16 l.68 · l.78 · l.52"
           }
          },
          {
@@ -3669,7 +3669,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.139 · l.127"
+           "note": "EDO 16 l.64 · l.52"
           }
          },
          {
@@ -3678,7 +3678,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.141 · l.127"
+           "note": "EDO 16 l.66 · l.52"
           }
          },
          {
@@ -3687,7 +3687,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.127"
+           "note": "EDO 16 l.68 · l.52"
           }
          },
          {
@@ -3696,7 +3696,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+           "note": "EDO 32 l.123 · l.125 · EDO 16 l.52"
           }
          },
          {
@@ -3705,7 +3705,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+           "note": "EDO 32 l.103 · l.123 · EDO 16 l.52"
           }
          }
         ]
@@ -3720,7 +3720,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.154 · l.127"
+           "note": "EDO 16 l.68 · l.78 · l.52"
           }
          },
          {
@@ -3729,7 +3729,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.139 · l.127"
+           "note": "EDO 16 l.64 · l.52"
           }
          },
          {
@@ -3738,7 +3738,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.141 · l.127"
+           "note": "EDO 16 l.66 · l.52"
           }
          },
          {
@@ -3747,7 +3747,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.127"
+           "note": "EDO 16 l.68 · l.52"
           }
          },
          {
@@ -3756,7 +3756,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+           "note": "EDO 32 l.123 · l.125 · EDO 16 l.52"
           }
          },
          {
@@ -3765,7 +3765,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+           "note": "EDO 32 l.103 · l.123 · EDO 16 l.52"
           }
          }
         ]
@@ -3780,7 +3780,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.154 · l.127"
+           "note": "EDO 16 l.68 · l.78 · l.52"
           }
          },
          {
@@ -3789,7 +3789,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.139 · l.127"
+           "note": "EDO 16 l.64 · l.52"
           }
          },
          {
@@ -3798,7 +3798,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.141 · l.127"
+           "note": "EDO 16 l.66 · l.52"
           }
          },
          {
@@ -3807,7 +3807,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.127"
+           "note": "EDO 16 l.68 · l.52"
           }
          },
          {
@@ -3816,7 +3816,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+           "note": "EDO 32 l.123 · l.125 · EDO 16 l.52"
           }
          },
          {
@@ -3825,7 +3825,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+           "note": "EDO 32 l.103 · l.123 · EDO 16 l.52"
           }
          }
         ]
@@ -3840,7 +3840,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.154 · l.127"
+           "note": "EDO 16 l.68 · l.78 · l.52"
           }
          },
          {
@@ -3849,7 +3849,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.139 · l.127"
+           "note": "EDO 16 l.64 · l.52"
           }
          },
          {
@@ -3858,7 +3858,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.141 · l.127"
+           "note": "EDO 16 l.66 · l.52"
           }
          },
          {
@@ -3867,7 +3867,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.127"
+           "note": "EDO 16 l.68 · l.52"
           }
          },
          {
@@ -3876,7 +3876,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+           "note": "EDO 32 l.123 · l.125 · EDO 16 l.52"
           }
          },
          {
@@ -3885,7 +3885,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+           "note": "EDO 32 l.103 · l.123 · EDO 16 l.52"
           }
          }
         ]
@@ -3900,7 +3900,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.154 · l.127"
+           "note": "EDO 16 l.68 · l.78 · l.52"
           }
          },
          {
@@ -3909,7 +3909,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.139 · l.127"
+           "note": "EDO 16 l.64 · l.52"
           }
          },
          {
@@ -3918,7 +3918,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.141 · l.127"
+           "note": "EDO 16 l.66 · l.52"
           }
          },
          {
@@ -3927,7 +3927,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.127"
+           "note": "EDO 16 l.68 · l.52"
           }
          },
          {
@@ -3936,7 +3936,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+           "note": "EDO 32 l.123 · l.125 · EDO 16 l.52"
           }
          },
          {
@@ -3945,7 +3945,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+           "note": "EDO 32 l.103 · l.123 · EDO 16 l.52"
           }
          }
         ]
@@ -3960,7 +3960,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.154 · l.127"
+           "note": "EDO 16 l.68 · l.78 · l.52"
           }
          },
          {
@@ -3969,7 +3969,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.139 · l.127"
+           "note": "EDO 16 l.64 · l.52"
           }
          },
          {
@@ -3978,7 +3978,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.141 · l.127"
+           "note": "EDO 16 l.66 · l.52"
           }
          },
          {
@@ -3987,7 +3987,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.127"
+           "note": "EDO 16 l.68 · l.52"
           }
          },
          {
@@ -3996,7 +3996,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+           "note": "EDO 32 l.123 · l.125 · EDO 16 l.52"
           }
          },
          {
@@ -4005,7 +4005,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+           "note": "EDO 32 l.103 · l.123 · EDO 16 l.52"
           }
          }
         ]
@@ -4020,7 +4020,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.154 · l.127"
+           "note": "EDO 16 l.68 · l.78 · l.52"
           }
          },
          {
@@ -4029,7 +4029,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.139 · l.127"
+           "note": "EDO 16 l.64 · l.52"
           }
          },
          {
@@ -4038,7 +4038,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.141 · l.127"
+           "note": "EDO 16 l.66 · l.52"
           }
          },
          {
@@ -4047,7 +4047,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.127"
+           "note": "EDO 16 l.68 · l.52"
           }
          },
          {
@@ -4056,7 +4056,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+           "note": "EDO 32 l.123 · l.125 · EDO 16 l.52"
           }
          },
          {
@@ -4065,7 +4065,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+           "note": "EDO 32 l.103 · l.123 · EDO 16 l.52"
           }
          }
         ]
@@ -4080,7 +4080,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.154 · l.127"
+           "note": "EDO 16 l.68 · l.78 · l.52"
           }
          },
          {
@@ -4089,7 +4089,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.139 · l.127"
+           "note": "EDO 16 l.64 · l.52"
           }
          },
          {
@@ -4098,7 +4098,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.141 · l.127"
+           "note": "EDO 16 l.66 · l.52"
           }
          },
          {
@@ -4107,7 +4107,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.127"
+           "note": "EDO 16 l.68 · l.52"
           }
          },
          {
@@ -4116,7 +4116,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+           "note": "EDO 32 l.123 · l.125 · EDO 16 l.52"
           }
          },
          {
@@ -4125,7 +4125,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+           "note": "EDO 32 l.103 · l.123 · EDO 16 l.52"
           }
          }
         ]
@@ -4140,7 +4140,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.154 · l.127"
+           "note": "EDO 16 l.68 · l.78 · l.52"
           }
          },
          {
@@ -4149,7 +4149,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.139 · l.127"
+           "note": "EDO 16 l.64 · l.52"
           }
          },
          {
@@ -4158,7 +4158,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.141 · l.127"
+           "note": "EDO 16 l.66 · l.52"
           }
          },
          {
@@ -4167,7 +4167,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.127"
+           "note": "EDO 16 l.68 · l.52"
           }
          },
          {
@@ -4176,7 +4176,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+           "note": "EDO 32 l.123 · l.125 · EDO 16 l.52"
           }
          },
          {
@@ -4185,7 +4185,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+           "note": "EDO 32 l.103 · l.123 · EDO 16 l.52"
           }
          }
         ]
@@ -4200,7 +4200,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.154 · l.127"
+           "note": "EDO 16 l.68 · l.78 · l.52"
           }
          },
          {
@@ -4209,7 +4209,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.139 · l.127"
+           "note": "EDO 16 l.64 · l.52"
           }
          },
          {
@@ -4218,7 +4218,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.141 · l.127"
+           "note": "EDO 16 l.66 · l.52"
           }
          },
          {
@@ -4227,7 +4227,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.127"
+           "note": "EDO 16 l.68 · l.52"
           }
          },
          {
@@ -4236,7 +4236,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+           "note": "EDO 32 l.123 · l.125 · EDO 16 l.52"
           }
          },
          {
@@ -4245,7 +4245,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+           "note": "EDO 32 l.103 · l.123 · EDO 16 l.52"
           }
          }
         ]
@@ -4260,7 +4260,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.154 · l.127"
+           "note": "EDO 16 l.68 · l.78 · l.52"
           }
          },
          {
@@ -4269,7 +4269,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.139 · l.127"
+           "note": "EDO 16 l.64 · l.52"
           }
          },
          {
@@ -4278,7 +4278,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.141 · l.127"
+           "note": "EDO 16 l.66 · l.52"
           }
          },
          {
@@ -4287,7 +4287,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.127"
+           "note": "EDO 16 l.68 · l.52"
           }
          },
          {
@@ -4296,7 +4296,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+           "note": "EDO 32 l.123 · l.125 · EDO 16 l.52"
           }
          },
          {
@@ -4305,7 +4305,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+           "note": "EDO 32 l.103 · l.123 · EDO 16 l.52"
           }
          }
         ]
@@ -4320,7 +4320,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.154 · l.127"
+           "note": "EDO 16 l.68 · l.78 · l.52"
           }
          },
          {
@@ -4329,7 +4329,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.139 · l.127"
+           "note": "EDO 16 l.64 · l.52"
           }
          },
          {
@@ -4338,7 +4338,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.141 · l.127"
+           "note": "EDO 16 l.66 · l.52"
           }
          },
          {
@@ -4347,7 +4347,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
-           "note": "EDO 02 l.143 · l.127"
+           "note": "EDO 16 l.68 · l.52"
           }
          },
          {
@@ -4356,7 +4356,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+           "note": "EDO 32 l.123 · l.125 · EDO 16 l.52"
           }
          },
          {
@@ -4365,7 +4365,7 @@
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
-           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+           "note": "EDO 32 l.103 · l.123 · EDO 16 l.52"
           }
          }
         ]
@@ -4390,7 +4390,7 @@
      "adapteDe": {
       "book": "ennemi-dans-l-ombre",
       "page": 29,
-      "note": "EDO 02 l.189"
+      "note": "EDO 17 l.9"
      }
     }
    }
@@ -4504,7 +4504,7 @@
     "adapteDe": {
      "book": "ennemi-dans-l-ombre",
      "page": 164,
-     "note": "EDO 12 l.495 · l.499"
+     "note": "EDO 84 l.508 · l.512"
     }
    },
    "chapitre": "Chapitre 1 — On recherche : aventuriers courageux",
@@ -4512,7 +4512,7 @@
    "source": {
     "book": "ennemi-dans-l-ombre",
     "page": 11,
-    "note": "EDO 01 l.5 · l.13"
+    "note": "EDO 06 l.5 · EDO 07 l.7"
    }
   }
  },
@@ -16499,7 +16499,7 @@
             "adapteDe": {
              "book": "ennemi-dans-l-ombre",
              "page": 17,
-             "note": "EDO 01 l.251 · l.255"
+             "note": "EDO 10 l.9 · l.11"
             }
            }
           },
@@ -16513,7 +16513,7 @@
             "adapteDe": {
              "book": "ennemi-dans-l-ombre",
              "page": 17,
-             "note": "EDO 01 l.247"
+             "note": "EDO 10 l.5"
             }
            }
           },
@@ -16554,7 +16554,7 @@
          "adapteDe": {
           "book": "ennemi-dans-l-ombre",
           "page": 11,
-          "note": "EDO 01 l.13"
+          "note": "EDO 07 l.7"
          }
         }
        }
@@ -29555,7 +29555,7 @@
             "adapteDe": {
              "book": "ennemi-dans-l-ombre",
              "page": 26,
-             "note": "EDO 02 l.79 · l.89"
+             "note": "EDO 16 l.5 · l.15"
             }
            }
           },
@@ -29568,7 +29568,7 @@
             "adapteDe": {
              "book": "ennemi-dans-l-ombre",
              "page": 26,
-             "note": "EDO 02 l.91"
+             "note": "EDO 16 l.17"
             }
            }
           },
@@ -32219,7 +32219,7 @@
          "adapteDe": {
           "book": "ennemi-dans-l-ombre",
           "page": 26,
-          "note": "EDO 02 l.89"
+          "note": "EDO 16 l.15"
          }
         }
        }
@@ -50961,7 +50961,7 @@
      "source": {
       "book": "archives-de-l-empire-1",
       "page": 14,
-      "note": "ADE I 01 l.301"
+      "note": "ADE I 09 l.31"
      }
     },
     "valeurDesRencontres": 3400,
@@ -50998,7 +50998,7 @@
     "adapteDe": {
      "book": "ennemi-dans-l-ombre",
      "page": 13,
-     "note": "EDO 01 l.81 · l.27"
+     "note": "EDO 09 l.9 · EDO 08 l.13"
     },
     "region": {
      "id": "reikland"
@@ -51018,7 +51018,7 @@
     "adapteDe": {
      "book": "ennemi-dans-l-ombre",
      "page": 20,
-     "note": "EDO 01 l.340 · EDO 02 l.13 · l.27"
+     "note": "EDO 10 l.92 · EDO 14 l.5 · l.17"
     },
     "region": {
      "id": "reikland"
@@ -51039,7 +51039,7 @@
     "adapteDe": {
      "book": "ennemi-dans-l-ombre",
      "page": 28,
-     "note": "EDO 02 l.184 · EDO 01 l.142"
+     "note": "EDO 17 l.5 · EDO 09 l.67"
     },
     "when": {
      "kind": "flag",
@@ -51068,7 +51068,7 @@
     "adapteDe": {
      "book": "ennemi-dans-l-ombre",
      "page": 32,
-     "note": "EDO 03 l.5 · l.7 · l.25 · l.27"
+     "note": "EDO 20 l.5 · l.7 · EDO 21 l.17 · l.19"
     },
     "when": {
      "kind": "flag",
@@ -51130,7 +51130,7 @@
       "source": {
        "book": "ennemi-dans-l-ombre",
        "page": 14,
-       "note": "EDO 01 l.142"
+       "note": "EDO 09 l.67"
       }
      }
     },
@@ -51143,14 +51143,14 @@
       "source": {
        "book": "ennemi-dans-l-ombre",
        "page": 24,
-       "note": "EDO 02 l.13"
+       "note": "EDO 14 l.5"
       }
      },
      "speed": {
-      "maison": "15 km/h en diligence, valeur d'adaptation (LDB 51 l.178, EDO 01 l.13, LDB 51 l.195)"
+      "maison": "15 km/h en diligence, valeur d'adaptation (LDB 51 l.178, EDO 07 l.7, LDB 51 l.195)"
      },
      "km": {
-      "maison": "10 km jusqu'au croisement (adaptation : EDO 01 l.255, l.309, l.340) + 2 h × 15 km/h (EDO 02 l.13)"
+      "maison": "10 km jusqu'au croisement (adaptation : EDO 10 l.11, l.64, l.92) + 2 h × 15 km/h (EDO 14 l.5)"
      }
     },
     "inns": true,
@@ -51163,7 +51163,7 @@
      "adapteDe": {
       "book": "ennemi-dans-l-ombre",
       "page": 17,
-      "note": "EDO 01 l.255"
+      "note": "EDO 10 l.11"
      }
     },
     "region": {
@@ -51204,14 +51204,14 @@
       "source": {
        "book": "ennemi-dans-l-ombre",
        "page": 28,
-       "note": "EDO 02 l.180"
+       "note": "EDO 16 l.104"
       }
      },
      "speed": {
-      "maison": "15 km/h en diligence, valeur d'adaptation (LDB 51 l.178, EDO 01 l.13, LDB 51 l.195)"
+      "maison": "15 km/h en diligence, valeur d'adaptation (LDB 51 l.178, EDO 07 l.7, LDB 51 l.195)"
      },
      "km": {
-      "maison": "75 − 40 km (EDO 01 l.142)"
+      "maison": "75 − 40 km (EDO 09 l.67)"
      }
     },
     "inns": true,
@@ -51224,7 +51224,7 @@
      "adapteDe": {
       "book": "ennemi-dans-l-ombre",
       "page": 26,
-      "note": "EDO 02 l.89"
+      "note": "EDO 16 l.15"
      }
     },
     "region": {
@@ -51265,14 +51265,14 @@
       "source": {
        "book": "ennemi-dans-l-ombre",
        "page": 29,
-       "note": "EDO 02 l.189"
+       "note": "EDO 17 l.9"
       }
      },
      "speed": {
-      "maison": "15 km/h en diligence, valeur d'adaptation (LDB 51 l.178, EDO 01 l.13, LDB 51 l.195)"
+      "maison": "15 km/h en diligence, valeur d'adaptation (LDB 51 l.178, EDO 07 l.7, LDB 51 l.195)"
      },
      "km": {
-      "maison": "180 − (75 − 10) km (EDO 01 l.340)"
+      "maison": "180 − (75 − 10) km (EDO 10 l.92)"
      }
     },
     "inns": true,

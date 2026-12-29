@@ -49,7 +49,7 @@ import { dataLabel } from '../../data/schemas/dataLabel';
  *  de l'arme (`onHit`) ; ignorée, sa seule ligne. Ré-entrante : `coup` est une donnée sérialisable, `decides` les Blessures
  *  critiques déjà tranchées, absent tant que la touche n'a pas passé les modificateurs. Seul un Personnage compte des
  *  Blessures critiques. Rend les lignes du journal, ou `null` quand une fenêtre de la cible a SUSPENDU la touche.
- *  LDB 85 l.98, l.278 ; CRB 025 l.25 ; LDB 13 l.161 ; AA 07 l.36, l.42 ; LDB 62 l.254 ; LDB 63 l.30 ; MDG 13 l.582 */
+ *  LDB 85 l.98, l.278 ; CRB 025 l.25 ; LDB 13 l.161 ; AA 45 l.15, l.21 ; LDB 62 l.252 ; LDB 63 l.30 ; MDG 68 l.20 */
 export function encaisserLaToucheSansJet(get: Get, set: SetFn, coup: ToucheSansJet, decides: readonly DecisionDeCritique[] | undefined, cible: Combatant): EntreeDuJournal[] | null {
   const cat = get().catalogue;
   const lignes: EntreeDuJournal[] = [];
@@ -102,9 +102,9 @@ export function encaisserLaToucheSansJet(get: Get, set: SetFn, coup: ToucheSansJ
   let recues: number;
   if (coup.mode === 'melee' && porteurDeCritique(cible) !== 'personnage') {
     recues = blessuresApresAbsorption(coup.res.woundsLost ?? 0, coup.res);
-    loseWounds(cible, recues, coup.attackerId, lignes, null, cat, undefined, coup.source, typesDeLArme(coup.weapon, cat)); // LDB 62 l.254
+    loseWounds(cible, recues, coup.attackerId, lignes, null, cat, undefined, coup.source, typesDeLArme(coup.weapon, cat)); // LDB 62 l.252
   } else {
-    // AA 07 l.25, l.32 ; LDB 18 l.53, l.55
+    // AA 45 l.5, l.11 ; LDB 18 l.53, l.55
     const aRelocaliser = coup.mode === 'melee' && !decides?.length && coup.res.critLocation === undefined
       && relanceLaLocalisation(cible, { coupCritique: causeDuCoupCritique(coup.res), prise: toucheAvecPrise(coup.res), current: cible.wounds.current }, undefined, cat);
     const sansJet: ToucheSansJet = aRelocaliser && coup.mode === 'melee' ? { ...coup, res: { ...coup.res, critLocation: 'aTirer' as const } } : coup;
@@ -117,15 +117,15 @@ export function encaisserLaToucheSansJet(get: Get, set: SetFn, coup: ToucheSansJ
     const perdues = Math.min(recues, cible.wounds.current);
     if (perdues > 0) {
       lignes.push(entreeDeFait(cible, { genre: 'blessures', cible: cible.id, camp: campOf(cible), valeur: -perdues }, coup.source));
-      if (!groupAdvantage(cat)) lignes.push(...perdreToutLElan(cible, 'degats', cat).map((e) => e.entree)); // LDB 14 l.219 ; CRB 037 l.17
+      if (!groupAdvantage(cat)) lignes.push(...perdreToutLElan(cible, 'degats', cat).map((e) => e.entree)); // LDB 14 l.217 ; CRB 037 l.17
     }
     encaisserLeCoup({
       get, set, auteur, cible, coup: { mode: 'sansJet', sansJet }, compte: planifie.compte, plan: planifie.plan, log: lignes, roll: touche.roll, arme: touche.arme, avantLeCoup,
       ctx: { ...(coup.attackerId !== null ? { attackerId: coup.attackerId } : {}), ...(auteur ? { attackerKind: auteur.kind } : {}), weapon: touche.libelle, coup: sansJet },
     });
-    if (recues > 0) checkFocusInterruption(get, set, cible); // LDB 46 l.144 ; CRB 070 l.65
+    if (recues > 0) checkFocusInterruption(get, set, cible); // LDB 46 l.147 ; CRB 070 l.65
   }
-  // L'arme à Dégâts « Spéciaux » pose son État à 0 Blessure. ADE II 08 l.243
+  // L'arme à Dégâts « Spéciaux » pose son État à 0 Blessure. ADE II 29 l.134
   if (coup.mode === 'melee' && coup.onHit && auteur && !isOutOfAction(cible, cat)) {
     const { weapon, res: { location }, onHit: { jet, issue } } = coup;
     jouerOuConfier(get, set, avantLeCoup, { genre: 'toucheSansJet', attackerId: auteur.id, targetId: cible.id, weapon, location, jet, issue, blessures: recues }, lignes);
@@ -134,7 +134,7 @@ export function encaisserLaToucheSansJet(get: Get, set: SetFn, coup: ToucheSansJ
 }
 
 /** Porte à `cible` la touche `perte.touche`, sans jet propre, de Blessures `perte.blessures` : une attaque, comptée comme
- *  telle, Déviation et auteur compris. Rend les Blessures perdues à cet instant : aucune quand elle est suspendue. AA 07 l.36 ;
+ *  telle, Déviation et auteur compris. Rend les Blessures perdues à cet instant : aucune quand elle est suspendue. AA 45 l.15 ;
  *  LDB 13 l.161 ; LDB 63 l.30 */
 export function porterUneTouche(
   get: Get, set: SetFn, cible: Combatant, { blessures, lieu, auteur, source }: PerteHorsCoup, { arme, degats, jet, onHit, dejaJugee }: NonNullable<PerteHorsCoup['touche']>, log: EntreeDuJournal[],
@@ -157,7 +157,7 @@ export function porterUneTouche(
 }
 
 /** Le coup du contexte `ctx`, porté sur le navire, frappe `marin`, exposé : rend les lignes du journal, aucune quand une
- *  fenêtre de Blessure critique du marin le suspend. MDG 13 l.582 */
+ *  fenêtre de Blessure critique du marin le suspend. MDG 68 l.20 */
 export function frapperLeMarin(get: Get, set: SetFn, ctx: DeviationCtx, marin: Combatant): EntreeDuJournal[] {
   const coup = garanti(ctx.coup, marin.id, "coup qui porte le Critique d'Équipage");
   const attaquant = garanti(inBattleId(get().battle, ctx.attackerId), ctx.attackerId, "auteur du coup qui porte le Critique d'Équipage");

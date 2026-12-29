@@ -210,7 +210,7 @@ it('4e : une incantation figée à DR +3 l’emporte de 2 sur un Fabriqué, qui 
   expect(rangeeOpposee(banc.getState(), E.id).result).toMatchObject({ success: false, sl: 1, forcee: true });
 });
 
-it.each(COEURS)('%s : l’élémentaire de mer jette son incantation, sur la Force (MDG 16 l.113)', (coeur) => {
+it.each(COEURS)('%s : l’élémentaire de mer jette son incantation, sur la Force (MDG 85 l.29)', (coeur) => {
   const cat = CATALOGUES[coeur];
   const c = naitre(coeur, 'elementaire-de-mer');
   ouvrir(coeur, c);

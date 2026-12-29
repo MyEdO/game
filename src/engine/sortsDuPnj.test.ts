@@ -1,5 +1,5 @@
 /**
- * Les sorts d'un PNJ (#3715) : LDB 10 l.625, l.705-715 ; EDOC 13 l.262 ; LDB 85 l.207, l.233 ; arbitrage du 2026-11-08
+ * Les sorts d'un PNJ (#3715) : LDB 10 l.625, l.705-715 ; EDOC 102 l.5 ; LDB 85 l.207, l.233 ; arbitrage du 2026-11-08
  * au ticket #3715 (Magie des Arcanes : aucun sort d'office). Un profil de 30 partout (Bonus de Force Mentale 3).
  */
 import { describe, it, expect } from 'vitest';
@@ -49,7 +49,7 @@ describe('les quotas que le livre chiffre se remplissent, tirés à la graine du
     expect(listesDeSorts(invocateur, CAT)[0].libelle).toBe('Invocation de test (Culte de test)');
   });
 
-  it('Magie du Chaos (Tzeentch) prise deux fois : deux Sorts des Arcanes, des Arcanes du Chaos ou de Tzeentch (EDOC 13 l.262)', () => {
+  it('Magie du Chaos (Tzeentch) prise deux fois : deux Sorts des Arcanes, des Arcanes du Chaos ou de Tzeentch (EDOC 102 l.5)', () => {
     const sorts = sortsDuPnj(pnj([{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 2 }]), [], sourceDeLaGraine, CAT);
     expect(sorts).toHaveLength(2);
     const autresDieux = [...chaosSpellsOf('nurgle'), ...chaosSpellsOf('slaanesh')];

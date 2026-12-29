@@ -147,7 +147,7 @@ describe('schémas de progression (Source/ -> careerLevels.json)', () => {
     expect(lu('AUTRE').doublons).toEqual([{ career: 'arpenteur', tables: [`${FICHIER}:5`, `${FICHIER}:13`] }]);
   });
 
-  it('un folio qui titre deux Carrières : chaque table revient à celle que nomme sa légende, sinon AMBIGU (VDM 13 l.565, l.597)', () => {
+  it('un folio qui titre deux Carrières : chaque table revient à celle que nomme sa légende, sinon AMBIGU (VDM 83 l.206, l.238)', () => {
     const lu = (legende: string) => {
       const lignes = [...bloc(76, 'ARPENTEUR'), ...bloc(76, 'GÉOMÈTRE', legende)];
       const lieu = { book: LIVRE, page: 76 };

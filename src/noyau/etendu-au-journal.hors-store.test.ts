@@ -2,9 +2,9 @@
  * Le Round d'un Test étendu au journal (#6921, lots L1 à L3 de #4574) : la recharge, la Peur, la passe de soin, la
  * dissipation, la Focalisation, l'ouvrage, le Test de scène, l'évasion du tourbillon, l'Extermination, le
  * dégagement, le bilan de carte et l'ouvrage d'un Critique de navire disent leur cumul, leur achèvement ou leur rupture par l'entrée
- * `etendu`, à la place de la ligne qu'elle remplace. LDB 12 l.174 ; CRB 076 l.111-113 ; LDB 62 l.335 ;
- * LDB 21 l.25 ; LDB 10 l.184 ; CRB 038 l.142, l.192 ; LDB 46 l.128-136, l.160 ; VDM 02 l.145 ; LDB 23 l.78, l.102 ;
- * MDG 15 l.273-285 ; MDG 13 l.489, l.526, l.531-535, l.716 ; MDG 14 l.100 ; EDOC 08 l.161
+ * `etendu`, à la place de la ligne qu'elle remplace. LDB 12 l.174 ; CRB 076 l.111-113 ; LDB 62 l.333 ;
+ * LDB 21 l.25 ; LDB 10 l.184 ; CRB 038 l.142, l.192 ; LDB 46 l.131-139, l.163 ; VDM 10 l.145 ; LDB 23 l.76, l.100 ;
+ * MDG 80 l.11-23 ; MDG 67 l.27, l.69, l.74-78, MDG 70 l.66 ; MDG 73 l.45 ; EDOC 053 l.35
  */
 import { imposerAuSoin, lancerLeSoin, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
@@ -171,7 +171,7 @@ function franchirUnRound(): void {
   banc.setState({ pendingCascade: null, pendingRoundStart: null });
 }
 
-describe('C1-f — la dissipation dit son cumul vers le NI, son achèvement avant les fins d’effet, sa rupture (LDB 46 l.160)', () => {
+describe('C1-f — la dissipation dit son cumul vers le NI, son achèvement avant les fins d’effet, sa rupture (LDB 46 l.163)', () => {
   const EXTENUE: Flow = { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: COND.extenue } }] } };
   /** Un héros qui dissipe le Sort de fixture de NI 3 qu'un ennemi a posé sur lui-même, sous `cat`. */
   function dissipation(cat: Catalogue) {
@@ -221,7 +221,7 @@ describe('C1-f — la dissipation dit son cumul vers le NI, son achèvement avan
   });
 });
 
-describe('C1-g, C1-j — la Focalisation dit son cumul, et son critique par son issue (LDB 46 l.128-136 ; VDM 02 l.145)', () => {
+describe('C1-g, C1-j — la Focalisation dit son cumul, et son critique par son issue (LDB 46 l.131-139 ; VDM 10 l.145)', () => {
   const DOME = {
     id: 'dome-de-la-fixture-6921', type: 'spells', label: 'Dôme', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null,
     cn: 7, range: 'Vous', target: 'Vous', duration: '1 Round', desc: 'Sort de test.', source: { book: 'livre-de-base', page: 1 },
@@ -305,7 +305,7 @@ function roundDActivite(dr: number): EntreeDuJournal[] {
   return g().journal.slice(j0).map(({ deFixe: _pose, ...e }) => e as EntreeDuJournal);
 }
 
-describe('C2-a — l’ouvrage dit son cumul, sa remise par son seul fait, sa rupture (LDB 23 l.78, l.102 ; CRB 076 l.113)', () => {
+describe('C2-a — l’ouvrage dit son cumul, sa remise par son seul fait, sa rupture (LDB 23 l.76, l.100 ; CRB 076 l.113)', () => {
   /** L'ouvrage de fixture, au livre du cœur qui l'offre (`offertASonEdition`). */
   const ouvrageDuLivre = (book: string) => ({
     id: 'ouvrage-de-la-fixture-6921', type: 'trappings', label: 'Ouvrage de test', accord: 'masculin', categorie: 'trapping', subType: null,
@@ -335,7 +335,7 @@ describe('C2-a — l’ouvrage dit son cumul, sa remise par son seul fait, sa ru
   });
 });
 
-describe('C2-c — le Test de scène dit chaque Round, puis son atteint ou sa rupture avant son issue (LDB 12 l.174 ; MDG 15 l.273-285)', () => {
+describe('C2-c — le Test de scène dit chaque Round, puis son atteint ou sa rupture avant son issue (LDB 12 l.174 ; MDG 80 l.11-23)', () => {
   it('`tentativesMax` 2, cible 6, Rounds à DR 3 puis DR 2 : le cumul, la rupture, puis la moitié de la mise rendue à son payeur', () => {
     banc = ouvrirLeBanc();
     const h = combattantDeTest({ kind: 'heros', id: 'brawn', label: 'Brawn', characteristics: { force: 40 } });
@@ -354,7 +354,7 @@ describe('C2-c — le Test de scène dit chaque Round, puis son atteint ou sa ru
 });
 
 /** Les périls de fixture du Livre de test, au patron de `src/engine/seaPerils.test.ts` : le Remous de test, Évasion à 10 DR
- *  sans DR de Manœuvre, et les Débris de test. MDG 13 l.489, l.512-535 */
+ *  sans DR de Manœuvre, et les Débris de test. MDG 67 l.27, l.55-78 */
 const SOURCE_MDG = { book: 'mer-des-griffes', page: 1 } as const;
 const TOURBILLON = {
   id: 'tourbillon-de-test', label: 'Remous de test', m: 3, zoneRadiusM: 12, zoneSpiralM: 21, manDR: 0, ic: 9,
@@ -365,7 +365,7 @@ const DEBRIS = {
   entanglePenalties: [{ minSize: 'moyenne', maxSize: 'grande', manDR: -1, mMod: 0 }],
 } as const;
 
-/** Le type de Test d'équipage de fixture de l'Extermination, à `1d1+3` heures par Test (MDG 14 l.100). */
+/** Le type de Test d'équipage de fixture de l'Extermination, à `1d1+3` heures par Test (MDG 73 l.45). */
 const EXTERMINATION_DE_TEST = 'extermination-de-test';
 
 /** Un banc en mer sous `coeur`, les périls et le type d'Extermination de fixture posés au catalogue, la coque du trajet et la mer `sea`. */
@@ -392,7 +392,7 @@ function appliquer(kind: string, dr: number, cible?: number, meta?: CascadeStepM
 /** Ce qu'applique l'étape `kind` de Test d'équipage vers `cible`, jetée à `dr` DR. */
 const manche = (kind: string, dr: number, cible?: number, meta?: CascadeStepMeta): EntreeDuJournal[] => appliquer(kind, dr, cible, meta)?.applique ?? [];
 
-describe('C3-a — chaque manche d’évasion dit son cumul avant ses Dégâts, sans plancher (LDB 12 l.174 ; MDG 13 l.526, l.531-535)', () => {
+describe('C3-a — chaque manche d’évasion dit son cumul avant ses Dégâts, sans plancher (LDB 12 l.174 ; MDG 67 l.69, l.74-78)', () => {
   const crise = (progress: number) => ({ crisis: { kind: 'tourbillon', whirlpoolId: TOURBILLON.id, need: 10, progress, label: TOURBILLON.label } });
   const evasion = { sorte: 'etendu', test: 'evasion', objet: TOURBILLON.label, cible: 10 } as const;
   const blessures = expect.objectContaining({ sorte: 'fait', fait: expect.objectContaining({ genre: 'blessures' }) });
@@ -416,7 +416,7 @@ describe('C3-a — chaque manche d’évasion dit son cumul avant ses Dégâts, 
   });
 });
 
-describe('C3-b — chaque Round d’Extermination dit son cumul ou sa rupture (MDG 14 l.100 ; CRB 076 l.113)', () => {
+describe('C3-b — chaque Round d’Extermination dit son cumul ou sa rupture (MDG 73 l.45 ; CRB 076 l.113)', () => {
   const extermination = { sorte: 'etendu', test: 'extermination', objet: 'Rats de test', cible: 10 } as const;
   /** Un navire infesté, la purge entamée à `progres`. */
   const infeste = (progres: number, coeur?: '5e') => {
@@ -442,7 +442,7 @@ describe('C3-b — chaque Round d’Extermination dit son cumul ou sa rupture (M
   });
 });
 
-describe('C3-c — le dégagement dit son cumul et sa rupture, son achèvement par le seul fait de l’État levé (MDG 13 l.489)', () => {
+describe('C3-c — le dégagement dit son cumul et sa rupture, son achèvement par le seul fait de l’État levé (MDG 67 l.27)', () => {
   const degagement = { sorte: 'etendu', test: 'degagement', objet: garanti(entreeDe('etats', 'empetre-navire', catalogueDuBanc()), 'empetre-navire', 'État').label, cible: 6 } as const;
   const coque = () => g().travelPlan!.vehicle!;
   /** La coque empêtrée dans les Débris de test, le dégagement entamé à `cumul`. */
@@ -470,7 +470,7 @@ describe('C3-c — le dégagement dit son cumul et sa rupture, son achèvement p
   });
 });
 
-describe('C3-d — le bilan de carte dit son cumul, son achèvement sauf quand un fait le dit (EDOC 08 l.161 ; LDB 12 l.174)', () => {
+describe('C3-d — le bilan de carte dit son cumul, son achèvement sauf quand un fait le dit (EDOC 053 l.35 ; LDB 12 l.174)', () => {
   const CARTES = 'cartes-de-la-fixture-6921';
   const activite = { sorte: 'etendu', test: 'activite', objet: 'Cartes de test', cible: 4 } as const;
   /** Deux cartographes postés à l'Activité de fixture, qui déclare `acheve` ou non, sur un trajet de deux Étapes. */
@@ -519,7 +519,7 @@ describe('C3-d — le bilan de carte dit son cumul, son achèvement sauf quand u
   });
 });
 
-describe('C3-e — chaque Round de l’ouvrage d’un Critique de navire dit son cumul, son achèvement, sa rupture (MDG 13 l.690)', () => {
+describe('C3-e — chaque Round de l’ouvrage d’un Critique de navire dit son cumul, son achèvement, sa rupture (MDG 70 l.41)', () => {
   const MAT = 'mat-de-la-fixture-6921';
   const ouvrage = { sorte: 'etendu', test: 'reparation', objet: 'Mât de test', cible: 80 } as const;
   /** Un banc sous `coeur`, son navire au mât de fixture brisé (une voile improvisée à 80 DR), l'ouvrage à `dr0` DR ; rend l'étape de

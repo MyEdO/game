@@ -119,7 +119,7 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
     }
     return jeterLAttaqueEnAttente(get, p, actor, target, attackWeaponOf(objetDuNarratif(s.campaignNarratif, get().catalogue), s.scene, s.battle, actor, target, p, get().catalogue), jeterAuDe(get().catalogue));
   },
-  // LDB 17 l.23 ; LDB 12 l.40 ; LDB 14 l.116
+  // LDB 17 l.23 ; LDB 12 l.40 ; LDB 14 l.114
   reresolve: (s, p, actor, get) => {
     const target = actorIn(s, p.targetId);
     if (!target) return null;
@@ -152,12 +152,12 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
       return { result: rederiveAttack(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s, actor, target, p, atk2, catalogueDu(s)) };
     },
   },
-  // Inversion de Test (LDB 23 l.209 « Entraînement au Combat » : Corps à corps/Projectiles — CHOIX
+  // Inversion de Test (LDB 23 l.207 « Entraînement au Combat » : Corps à corps/Projectiles — CHOIX
   // du joueur, #558).
   reverse: {
     skillOf: (s, p, actor) => {
       const target = actorIn(s, p.targetId); if (!target) return null;
-      // la COMPÉTENCE réellement lancée, LDB 23 l.209 ; DPG 21 l.205
+      // la COMPÉTENCE réellement lancée, LDB 23 l.207 ; DPG 21 l.205
       const cat = catalogueDu(s);
       const parLArme = inversionsDeLArme(armeDuJet(s, p, actor, target), 'attaque', { attaquant: actor, cible: target }, cat).length > 0; // DPG 34 l.103
       return { ...testeDeLAttaque(s, p, actor, target), parLArme, ...(p.tourbillon && paireTenue(actor, cat) ? { contexte: 'tourbillonADeuxArmes' as const } : {}) };
@@ -244,7 +244,7 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Parti
     // avec une base de Capacité de Combat, quelle que soit l'arme en main.
     // Mode et arme de parade viennent du jet du DÉFENSEUR (figés dans son détail), les lignes de contexte de la
     // défense de la résolution (`defenseEnv`) — jamais un défaut forgé.
-    // LDB 18 l.30 ; AA 07 l.59
+    // LDB 18 l.30 ; AA 45 l.37
     const mode = dd.mode ?? bestDefenseMode(target, cat);
     // La Compétence substituée vient du jet de défense figé. LDB 09 l.207, l.287 ; DPG 28 l.23 ; EW 19 l.116
     const sub = r.opposant !== undefined ? defenseDuPilote({ ...s, catalogue: cat }, garanti(inBattleId(s.battle, r.opposant), r.opposant, 'pilote opposé'), target)
@@ -259,7 +259,7 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Parti
 }
 
 /** Ce que teste l'attaque `p` de `actor` sur `target` : l'arme FIGÉE au jet fait foi, jamais un re-choix qui pourrait
- *  basculer mêlée/distance. Spécialisation comprise, LDB 23 l.209 */
+ *  basculer mêlée/distance. Spécialisation comprise, LDB 23 l.207 */
 function testeDeLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, p: AttaqueDue, actor: Combatant, target: Combatant): TestDesigne {
   const weapon = armeDuJet(s, p, actor, target);
   return attackTestOf(actor, weapon, weapon.type === 'distance' ? 'distance' : 'melee', { cat: catalogueDu(s) });

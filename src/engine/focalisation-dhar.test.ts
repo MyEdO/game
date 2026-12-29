@@ -1,5 +1,5 @@
 /** #7465, #7492 — un Domaine sans Vent à lui se focalise par *Dhar*, et en court le contrecoup. LDB 50 l.21, l.43, l.81 ;
- *  EDOC 13 l.176, l.228-232 */
+ *  EDOC 098 l.9, EDOC 100 l.3-7 */
 import { expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
@@ -46,7 +46,7 @@ it('un Sort d’Arcane commun le court chez un nécromancien, pas chez un sorcie
   expect(CONTRECOUPS(mage('feu', 'feu'), commun)).toEqual([[], []]);
 });
 
-it('une source de Dhar aide la seule Focalisation (Dhar), du DR que la scène écrit, borné de 1 à 3 (EDOC 13 l.215)', () => {
+it('une source de Dhar aide la seule Focalisation (Dhar), du DR que la scène écrit, borné de 1 à 3 (EDOC 098 l.48)', () => {
   const dr = (test: 'incantation' | 'focalisation', canal: string, domaine: string, ecrit?: number) =>
     lignesDuTestDeMagie(avec(canal), test, 'toujours', { spell: sort(domaine)!, env: { phenomena: [{ id: 'source-de-dhar', ...(ecrit === undefined ? {} : { dr: ecrit }) }] } }, cat)
       .filter((l) => l.ref?.category === 'arcanePhenomena').map((l) => l.dr);

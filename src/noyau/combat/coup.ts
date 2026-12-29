@@ -132,12 +132,12 @@ export interface ApplicationDuCoup {
    *  ici l'emporte dans sa charge et la rend à la reprise, si bien qu'une fenêtre de plus ne la perd pas. */
   suite: SuiteDeCoup;
   /** Celui que le tir frappe à la place de la cible visée (`victimeDuTir`) : il reçoit la touche, la cible visée garde
-   *  les suites de sa défense (`jouerLaDefenseVisee`). LDB 14 l.116 ; CRB 036 l.203 */
+   *  les suites de sa défense (`jouerLaDefenseVisee`). LDB 14 l.114 ; CRB 036 l.203 */
   victime?: Combatant;
 }
 
 /** `suite` telle que la reçoit la victime d'un tir dont la cible visée `cible` s'est défendue : la réaction et la Riposte
- *  déclarées, puis l'enchaînement, partent avec l'échange visé `vise`. LDB 14 l.116 */
+ *  déclarées, puis l'enchaînement, partent avec l'échange visé `vise`. LDB 14 l.114 */
 export function suiteSurLaVictime(attacker: Combatant, cible: Combatant, weapon: Weapon, vise: AttackResult, { reaction, riposte, enchainement, ...suite }: SuiteDeCoup): SuiteDeCoup {
   const deLaDefense: SuiteDeCoup = { passe: suite.passe, ...(reaction ? { reaction } : {}), ...(riposte != null ? { riposte } : {}), ...(enchainement ? { enchainement } : {}), volee: { restantes: 0 } };
   return { ...suite, enchainement: { mode: 'defenseVisee', queue: { attackerId: attacker.id, targetId: cible.id, weapon, res: vise, suite: deLaDefense, depuis: 'oupsDefenseur' } } };
@@ -183,7 +183,7 @@ export function leverParLaTrahison(get: Get, set: SetFn, auteur: Combatant, cibl
   if (leves.length) enfilerAuJournal(get, set, [...leves.map((e) => finDEffet(auteur, e)), ...sortie], auteur.id);
 }
 
-/** L'issue du Test de défense de `target`, que ses effets lisent. MSRC 16 l.146 ; LDB 17 l.81 */
+/** L'issue du Test de défense de `target`, que ses effets lisent. MSRC 56 l.9 ; LDB 17 l.81 */
 export function issueDeLaDefense(get: Get, set: SetFn, target: Combatant, res: AttackResult): EntreeDuJournal[] {
   const { defenderDetail: parade } = res;
   const cat = get().catalogue;
@@ -191,12 +191,12 @@ export function issueDeLaDefense(get: Get, set: SetFn, target: Combatant, res: A
   return jet && parade?.mode ? jouerLIssueDuTest(get, target, { issue: issueDeTest(jet, { gagne: parade.success, net: parade.sl }, cat), de: parade.roll, jet: { porteur: target.id, teste: designeGaranti(defenseTestOf(target, parade.mode, res.parryWeapon, parade.competenceSubstituee, cat), target.id) }, set }) : [];
 }
 
-/** L'échange contre la cible visée d'un tir qui a dévié dans la mêlée ; absent pour tout autre coup. LDB 14 l.116 */
+/** L'échange contre la cible visée d'un tir qui a dévié dans la mêlée ; absent pour tout autre coup. LDB 14 l.114 */
 export const echangeDevie = ({ echangeVise, incidents }: Pick<AttackResult, 'echangeVise' | 'incidents'>): AttackResult['echangeVise'] =>
   incidents?.some((i) => 'reussiteDueAuBonus' in i) ? undefined : echangeVise;
 
 /** Le souffle `s` éclate où la Dispersion le porte depuis la case `vers`, d'au plus la moitié de la hauteur de `attacker`.
- *  LDB 14 l.142-151 ; DPG 27 l.115-117 */
+ *  LDB 14 l.140-149 ; DPG 27 l.115-117 */
 export function disperserLeSouffle(set: SetFn, attacker: Combatant, s: SouffleAuPoint, vers: Pt, cat: Catalogue): void {
   ouvrirLaDispersion(set, {
     depuis: attacker.pos ?? vers, vers, distance: DISTANCE_DE_DISPERSION, unite: 'm', plafondM: hauteurDeLargage(attacker) / 2,
@@ -222,7 +222,7 @@ export const voleeEntamee = (q: QueueDuCoup, epargnee?: string): QueueDuCoup => 
 };
 
 /** Ouvre le dé qui dit si la munition magique `perdue`, tirée par `tireur` et qui a manqué sa cible, se retrouve intacte.
- *  ADE II 04 l.278 */
+ *  ADE II 21 l.276 */
 export function ouvrirLaRecuperationDeMunition(get: Get, set: SetFn, tireur: Combatant, perdue: MunitionPerdue): void {
   const { scene, catalogue: cat } = get();
   const { chance, chanceSurSolDefavorable, solsDefavorables } = garanti(entreeDe('regles', 'recuperation-de-munition-magique', cat)?.recuperationDeMunition, 'recuperation-de-munition-magique', 'chance de retrouver une munition magique');
@@ -238,7 +238,7 @@ export function ouvrirLaRecuperationDeMunition(get: Get, set: SetFn, tireur: Com
 
 /** Accorde les sols de la scène aux zones en jeu (`solsDesZones`), les poses permanentes `neuves` en plus, et y repose les corps dont
  *  le sol change ; ceux des zones `finies` le perdent (`subirLaPerteDuSol`), celui qu'une illusion réservait à ses dupes compris, et leurs
- *  Structures avec (`structuresDesZones`). VDM 04 l.329 ; VDM 08 l.392 */
+ *  Structures avec (`structuresDesZones`). VDM 27 l.80 ; VDM 51 l.156 */
 export function accorderLesSols(get: Get, set: SetFn, finies?: readonly BattleZone[], neuves: readonly SolPose[] = []): void {
   const { scene, battle, catalogue: cat } = get();
   if (battle) battle.combatants = structuresDesZones(battle.combatants, zonesEnJeu({ battle }), scene, cat);
@@ -268,7 +268,7 @@ export function reveillerAuContact(get: Get, set: SetFn, c: Combatant): void {
 /** Pose `c` et les corps qu'il emmène (`placerLeCouple`) où sa projection `recul` (`pushAway`, `pullToward`) l'arrête,
  *  dégage les plus petits sous lui au pied d'une chute (`displaceSmaller`), leur fait traverser les zones de son chemin, puis
  *  fait tomber chacun de son couple (`tomberOuSePoser`) ; rend si le corps a bougé et si une étape attend. Un corps que la scène porte
- *  (`porteParLaScene`) ne bouge pas. LDB 14 l.179 ; LDB 15 l.80 ; LDB 85 l.373-374 ; CRB 021 l.109 */
+ *  (`porteParLaScene`) ne bouge pas. LDB 14 l.177 ; LDB 15 l.80 ; LDB 85 l.373-374 ; CRB 021 l.109 */
 export function poserLeRecul(get: Get, set: SetFn, c: Combatant, recul: { dest: Pt; chemin: Pt[]; chute?: number }, allure?: 'repousse'): { bouge: boolean; attend: boolean } {
   reveillerAuContact(get, set, c);
   const { battle, scene, catalogue: cat } = get();
@@ -348,7 +348,7 @@ export function proposerLEcart(get: Get, set: SetFn, attacker: Combatant, target
 }
 
 /** La réaction de Porte-bouclier déclarée sur ce coup, son bouclier et le sort de la défense ; la machine n'en prend pas les
- *  Dégâts contre qui le dieu du défenseur protège (`enfreint`). AA 13 l.84 ; CRB 021 l.592 ; LDB 40 l.25-31 */
+ *  Dégâts contre qui le dieu du défenseur protège (`enfreint`). AA 86 l.83 ; CRB 021 l.592 ; LDB 40 l.25-31 */
 export function reactionDeBouclierDeclaree(get: Get, attacker: Combatant, target: Combatant, q: QueueDuCoup): { reaction: ReactionDeBouclier; bouclier: Weapon; gagnee: boolean } | undefined {
   const cat = get().catalogue;
   const reaction = q.suite.reaction ?? (defenseSurfaced(get(), target) ? undefined

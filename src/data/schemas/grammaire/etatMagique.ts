@@ -1,6 +1,6 @@
 /**
  * L'ÉTAT MAGIQUE D'UN LIEU : son palier de Saturation, ses Vents prépondérants et ses phénomènes arcaniques, que
- * la scène déclare (`Scene.magie`) et que lit `engine/magicEnvironment.ts`. VDM 14 l.7-24 ; EER 084 l.7
+ * la scène déclare (`Scene.magie`) et que lit `engine/magicEnvironment.ts`. VDM 84 l.7-11, VDM 85 l.3-14 ; EER 084 l.7
  *
  * Structures du domaine (`structureDuDomaine`) : la scène seule les compose.
  */
@@ -23,7 +23,7 @@ const phenomeneDuLieuSchema = structureDuDomaine(ref('phenomeneArcanique', {
 }), DU_LIEU);
 
 /** Le prisme de pouvoir posé au lieu : le Vent `vers` y reçoit ce que le lieu donne à `de`, et `de` ce qu'il donnait à
- *  `vers` quand il les échange. VDM 03 l.775-787 */
+ *  `vers` quand il les échange. VDM 21 l.154-166 */
 const refractionDuLieuSchema = structureDuDomaine(nommerChamps(z.strictObject({
   de: ref('domain'),
   vers: ref('domain'),

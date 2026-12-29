@@ -1,7 +1,7 @@
 /**
  * La création d'un héros (#4411), un écran à étapes (`../../heros.md`, sections `creation-*`) : Caractéristiques
- * (LDB 05 l.319-464 ; méthodes l.337-341), signe astral (ADE II 03 l.36-63 ; `src/data/stars.json`), Compétences de race
- * (LDB 05 l.484), Compétences de carrière (l.535), Talents (l.484, l.514-531, l.535 ; Magie mineure LDB 10 l.715), possessions
+ * (LDB 06 l.3-148 ; méthodes l.21-25), signe astral (ADE II 18 l.9-36 ; `src/data/stars.json`), Compétences de race
+ * (LDB 06 l.168), Compétences de carrière (l.219), Talents (l.168, l.198-215, l.219 ; Magie mineure LDB 10 l.715), possessions
  * (l.542-583), identité (l.432, l.590, l.705-768), présentation. Vue : `rubriquesDeLaPage` (`src/noyau/creation/vueDeLaCreation.ts`).
  * La race (LDB 04 l.87-101 ; `src/data/especes-aleatoires.json`), sa variante (LDB 76 l.45) et la carrière (LDB 05 l.204-212 ;
  * `src/data/carrieres-aleatoires.json`) ouvrent la création.
@@ -152,7 +152,7 @@ const pageDesCaracteristiques = (nom: string, methode: Methode, porte: number[],
 const SIGNES = ['Wymund l\'Anachorète', 'La Grande Croix', 'Le Trait du Peintre', 'Gnuthus le Buffle', 'Dragomas le Dragon', 'Le Crépuscule', 'Le Fourreau de Grungni', 'Mammit le Sage', 'Mummit le Fou', 'Les Deux Bœufs',
   'Le Danseur', 'Le Tambour', 'Le Flûtiste', 'Vobist le Pâle', 'La Charrette Brisée', 'La Chèvre Sauvage', 'Le Chaudron de Rhya', 'Cackelfax le Coq', 'La Scie à Os', 'L\'Étoile du Sorcier'];
 const TENU = 'Le Trait du Peintre';
-/** La plage de chaque signe au d100 du Tableau des Signes astrologiques. ADE II 03 l.42-63 */
+/** La plage de chaque signe au d100 du Tableau des Signes astrologiques. ADE II 18 l.15-36 */
 const PLAGE_DU_SIGNE = (k: number) => `${String(5 * k + 1).padStart(2, '0')}–${k === 19 ? '00' : String(5 * k + 5).padStart(2, '0')}`;
 const VARIANTES = [['1-3', 'Sixième sens'], ['4-6', 'Seconde vue'], ['7-9', 'Magie mineure'], ['10', 'Sorcier !']];
 /** Les éléments de la page du signe astral : le signe tiré au d100 et la table du d10 de l'Étoile du Sorcier, refusée hors

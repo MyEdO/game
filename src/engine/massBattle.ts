@@ -1,5 +1,5 @@
 /**
- * Combat de masse / Puissance de Bataille — ADE II 8 « Le théâtre de la guerre » (l.13-321).
+ * Combat de masse / Puissance de Bataille — ADE II 26-29 « Le théâtre de la guerre » (l.13-321).
  *
  * Règles FACULTATIVES de bataille à grande échelle qui restent centrées sur les Personnages : deux
  * camps opposés portent un Attribut de PUISSANCE (0-100 — « la taille de leur armée entière, et la
@@ -21,27 +21,27 @@ import { type Difficulty } from './types';
 import { deDeLaTableTiree, findTableEntry, findTierEntry, type DeDeTable } from './tables';
 import { auQuantificateur, evalCondition, type ActorView } from './flowCore';
 
-/** ADE II 08 l.311-322 */
+/** ADE II 29 l.202-213 */
 export type HazardRow = EntreeDuDataset<'massBattleHazards'>;
 
 export const MIGHT_MIN = 0;
 export const MIGHT_MAX = 100;
 
-/** Puissance ARRONDIE et bornée à [0, 100] (l.24 : « une valeur comprise entre 0 et 100 »). */
+/** Puissance ARRONDIE et bornée à [0, 100] (ADE II 27 l.10 : « une valeur comprise entre 0 et 100 »). */
 export function clampMight(m: number): number {
   return Math.max(MIGHT_MIN, Math.min(MIGHT_MAX, Math.round(m)));
 }
 
 // ── Estimation de la Puissance de départ ─────────────────────────────────────────────────────────
 
-/** Puissance de départ par la table de FORCE RELATIVE (l.24-33) : « Estimez la force du camp des
+/** Puissance de départ par la table de FORCE RELATIVE (ADE II 27 l.10-19) : « Estimez la force du camp des
  *  Personnages par rapport à celle de leurs adversaires » → couple {allié, ennemi}. */
 export function mightFromRelation(id: string, cat: Catalogue = catalogueDuProcessus()): Record<Equipe, number> {
   const row = garanti(entreeDe('massBattlePowerEstimate', id, cat) ?? entreeDe('massBattlePowerEstimate', 'egale', cat), id, 'estimation de Puissance');
   return { allie: row.allie, ennemi: row.ennemi };
 }
 
-/** Normalise deux Puissances BRUTES (l.34) : « Ensuite, retirez 10 aux deux armées jusqu'à ce que la
+/** Normalise deux Puissances BRUTES (ADE II 27 l.20) : « Ensuite, retirez 10 aux deux armées jusqu'à ce que la
  *  Puissance soit comprise entre 0 et 100. » `decided` = « Si la différence de Puissance entre les deux
  *  Armées est supérieure à 100, l'issue du combat est déjà décidée. » (mesurée sur l'écart BRUT). */
 export function normalizeMights(rawAlly: number, rawEnemy: number): Record<Equipe, number> & { decided: boolean } {
@@ -52,9 +52,9 @@ export function normalizeMights(rawAlly: number, rawEnemy: number): Record<Equip
   return { allie: clampMight(a), ennemi: clampMight(b), decided };
 }
 
-/** Puissance de départ de deux camps, de la vue de leurs membres debout (l.24-34) : la base de l.34, plus l'écart de la
+/** Puissance de départ de deux camps, de la vue de leurs membres debout (ADE II 27 l.10-20) : la base de ADE II 27 l.20, plus l'écart de la
  *  rangée de force relative à la rangée de force égale, plus chaque aspect (`mightModifiers`) qui tient, plus son apport
- *  (`apports`, les machines de guerre, l.304), puis
+ *  (`apports`, les machines de guerre, ADE II 29 l.195), puis
  *  `normalizeMights`. La rangée se lit au palier du rapport des effectifs du camp fort sur le faible, en pourcentage ;
  *  le camp faible la lit en miroir. Un aspect se juge sur chaque membre, vue en cible et en lanceur
  *  (`conditionLockCtx`), quantifié par `who`, et compte une fois par camp ; sous `part`, il faut qu'autant pour cent du camp le
@@ -89,30 +89,30 @@ export function puissancesDeDepart(
   return fort === allies ? normalizeMights(puissanceFort, puissanceFaible) : normalizeMights(puissanceFaible, puissanceFort);
 }
 
-// ── Test spectaculaire de Puissance (l.120) ──────────────────────────────────────────────────────
+// ── Test spectaculaire de Puissance (ADE II 29 l.11) ──────────────────────────────────────────────────────
 //
-// Lecture de la coquille OCR l.120 (« … et sur le score de Puissance actuelle la Puissance de leur
+// Lecture de la coquille OCR ADE II 29 l.11 (« … et sur le score de Puissance actuelle la Puissance de leur
 // adversaire de 10 + DR (5 minimum) ») : la phrase mutilée décrit un Test NON opposé où chaque armée
 // jette sa Puissance courante (d100 ≤ Puissance) et RÉDUIT la Puissance adverse de « 10 + DR (5
 // minimum) ». Les deux attaques sont résolues EN MÊME TEMPS (« Chaque attaque est résolue en même
 // temps sur le score de Puissance actuelle des armées »). Reconstitution confirmée par la boucle du
-// chapitre (l.19) et par l'issue (l.124 : « l'armée avec la Puissance la plus élevée gagne »).
+// chapitre (ADE II 27 l.5) et par l'issue (ADE II 29 l.15 : « l'armée avec la Puissance la plus élevée gagne »).
 
-/** Réduction de Puissance infligée à l'adversaire (l.120) : « 10 + DR (5 minimum) ». Un DR négatif
+/** Réduction de Puissance infligée à l'adversaire (ADE II 29 l.11) : « 10 + DR (5 minimum) ». Un DR négatif
  *  (Test raté) réduit la casse jusqu'au plancher de 5. */
 export function mightReduction(sl: number): number {
   return Math.max(5, 10 + sl);
 }
 
-// ── Difficulté DÉRIVÉE d'un écart d'armées (Discours inspirant, l.69-71) ─────────────────────────
+// ── Difficulté DÉRIVÉE d'un écart d'armées (Discours inspirant, ADE II 28 l.13-15) ─────────────────────────
 
 /** Arrondi au PAS déclaré par l'entrée (`difficultyFrom.roundTo`) — 10 = « arrondie à la dizaine la
- *  plus proche » (l.71). Pas ≤ 0 → valeur inchangée. */
+ *  plus proche » (ADE II 28 l.15). Pas ≤ 0 → valeur inchangée. */
 export function roundToStep(n: number, step: number): number {
   return step > 0 ? Math.round(n / step) * step : n;
 }
 
-/** Difficulté d'un Test DÉRIVÉE d'un ÉCART de mesure d'armée (l.71) : « une Difficulté déterminée par la
+/** Difficulté d'un Test DÉRIVÉE d'un ÉCART de mesure d'armée (ADE II 28 l.15) : « une Difficulté déterminée par la
  *  différence de Puissance entre les armées, arrondie à la dizaine la plus proche ». L'écart arrondi EST
  *  le modificateur — favorable (allié devant) → plus facile ; défavorable → plus dur. En cas de Succès du
  *  Discours → +10 au Test de Puissance du premier Round (`INSPIRE_BONUS`). PUR. */
@@ -120,15 +120,15 @@ export function gapDifficulty(gap: number, roundTo = 1): Difficulty {
   return difficultyFromModifier(roundToStep(gap, roundTo));
 }
 
-/** Bonus au Test de Puissance du premier Round de bataille en cas de Discours inspirant réussi (l.71). */
+/** Bonus au Test de Puissance du premier Round de bataille en cas de Discours inspirant réussi (ADE II 28 l.15). */
 export const INSPIRE_BONUS = 10;
 
-// ── « Tenez votre position » — Point de rupture (l.161-163) ──────────────────────────────────────
+// ── « Tenez votre position » — Point de rupture (ADE II 29 l.52-54) ──────────────────────────────────────
 
-/** Paramètre d'une Scène « Tenez votre position » (l.161-163) — porté par `ActivityDef.hold` (donnée). */
+/** Paramètre d'une Scène « Tenez votre position » (ADE II 29 l.52-54) — porté par `ActivityDef.hold` (donnée). */
 export interface BattleHold { breakpoint: number; maxRounds: number; enemyBonusPerHold: number }
 
-/** État PERSISTANT (entre Rounds de bataille) d'une Scène « Tenez votre position » (l.161-163) : le
+/** État PERSISTANT (entre Rounds de bataille) d'une Scène « Tenez votre position » (ADE II 29 l.52-54) : le
  *  Point de rupture (`breakpoint`, DR cumulés de l'ennemi), le nombre de Rounds tenus, et si la position
  *  a déjà cédé (déroute — l'ennemi a percé). Générique : porté par `MassBattleState.sceneState`. */
 export interface HoldState {
@@ -145,7 +145,7 @@ export function initHoldState(): HoldState {
   return { breakpoint: 0, held: 0, broken: false };
 }
 
-/** Issue d'un Round de « Tenez votre position » (l.161-163). */
+/** Issue d'un Round de « Tenez votre position » (ADE II 29 l.52-54). */
 export interface HoldResolution {
   /** Nouvel état persistant (à réécrire dans `sceneState`). */
   next: HoldState;
@@ -159,13 +159,13 @@ export interface HoldResolution {
 }
 
 /** Bonus cumulatif d'opposition de l'ennemi au Round `heldSoFar+1` d'une Scène « Tenez votre position »
- *  (l.163 : « obtient un bonus cumulatif de +10 pour les Rounds successifs ») : +`enemyBonusPerHold`
+ *  (ADE II 29 l.54 : « obtient un bonus cumulatif de +10 pour les Rounds successifs ») : +`enemyBonusPerHold`
  *  par Round DÉJÀ tenu. Pur — le flux le passe en modificateur du Test opposé de l'ennemi. */
 export function holdEnemyBonus(hold: BattleHold, heldSoFar: number): number {
   return Math.max(0, heldSoFar) * hold.enemyBonusPerHold;
 }
 
-/** Résout un Round de « Tenez votre position » (l.161-163) à partir du DR net de l'ENNEMI au Test opposé
+/** Résout un Round de « Tenez votre position » (ADE II 29 l.52-54) à partir du DR net de l'ENNEMI au Test opposé
  *  de ce Round (positif = l'ennemi l'emporte). Accumule le Point de rupture (jamais sous 0), décide de la
  *  tenue (breakpoint < seuil ET Rounds restants), et calcule le bonus d'opposition du Round suivant. La
  *  réduction −2 de la Puissance ennemie « pour chaque Round tenu » est portée par l'issue `on:'success'`
@@ -174,7 +174,7 @@ export function resolveHoldRound(prev: HoldState, hold: BattleHold, enemySL: num
   const breakpoint = Math.max(0, prev.breakpoint + enemySL);
   const roundsElapsed = prev.held + 1;
   const broken = breakpoint >= hold.breakpoint || roundsElapsed >= hold.maxRounds;
-  // Tenu ce Round si le Point de rupture n'a pas atteint le seuil (l.163 : « avant que le Point de rupture
+  // Tenu ce Round si le Point de rupture n'a pas atteint le seuil (ADE II 29 l.54 : « avant que le Point de rupture
   // n'atteigne 10 »). Une déroute par nombre de Rounds n'est PAS une tenue supplémentaire.
   const held = breakpoint < hold.breakpoint;
   const nextHeld = held ? prev.held + 1 : prev.held;
@@ -186,40 +186,40 @@ export function resolveHoldRound(prev: HoldState, hold: BattleHold, enemySL: num
   };
 }
 
-// ── Rassemblement (l.122) ────────────────────────────────────────────────────────────────────────
+// ── Rassemblement (ADE II 29 l.13) ────────────────────────────────────────────────────────────────────────
 
-/** Blessures guéries par le Rassemblement (l.122) : « un Test de Résistance Intermédiaire (+0) pour
+/** Blessures guéries par le Rassemblement (ADE II 29 l.13) : « un Test de Résistance Intermédiaire (+0) pour
  *  guérir un nombre de Blessures égal au DR + le Bonus d'Endurance ». Sur Succès uniquement (l'appelant
  *  gate) ; DR négatif borné à 0. */
 export function rallyHealAmount(sl: number, enduranceBonus: number): number {
   return Math.max(0, sl) + Math.max(0, enduranceBonus);
 }
 
-// ── Issue de la bataille (l.124) ─────────────────────────────────────────────────────────────────
+// ── Issue de la bataille (ADE II 29 l.15) ─────────────────────────────────────────────────────────────────
 
 /** L'issue d'une bataille de masse : le camp qui l'emporte, ou l'égalité. */
 export type IssueDeLaBataille = Equipe | 'egalite';
 
-/** ADE II 08 l.124 */
+/** ADE II 29 l.15 */
 export function battleOutcome(puissanceAlliee: number, puissanceEnnemie: number): IssueDeLaBataille {
   if (puissanceAlliee === puissanceEnnemie) return 'egalite';
   return puissanceAlliee > puissanceEnnemie ? 'allie' : 'ennemi';
 }
 
-/** Une armée réduite à 0 est DÉTRUITE — la bataille se conclut immédiatement (l.19/124). */
+/** Une armée réduite à 0 est DÉTRUITE — la bataille se conclut immédiatement (ADE II 27 l.5, ADE II 29 l.15). */
 export function isDestroyed(might: number): boolean {
   return might <= MIGHT_MIN;
 }
 
-// ── Aléa de bataille (l.307-322) ─────────────────────────────────────────────────────────────────
+// ── Aléa de bataille (ADE II 29 l.198-213) ─────────────────────────────────────────────────────────────────
 
-/** Facteur environnemental tiré/choisi (l.309-311) — « vous pouvez faire un jet sur la table
+/** Facteur environnemental tiré/choisi (ADE II 29 l.200-202) — « vous pouvez faire un jet sur la table
  *  ci-dessous, ou simplement choisir l'un des résultats ». */
 export function battleHazard(roll: number, cat: Catalogue = catalogueDuProcessus()): HazardRow {
   return findTableEntry(collectionDuCatalogue('massBattleHazards', cat), roll);
 }
 
-/** ADE II 08 l.311 */
+/** ADE II 29 l.202 */
 export function deDAleaDeBataille(cat: Catalogue): DeDeTable | undefined {
   const doc = cat['mass-battle.json'];
   return doc && deDeLaTableTiree(doc.hazards);
@@ -228,11 +228,11 @@ export function deDAleaDeBataille(cat: Catalogue): DeDeTable | undefined {
 /** Spec d'amorçage d'une bataille (scénario de test / recette `__wfrp`). */
 export type MassBattleSpec = import('zod').z.infer<typeof import('../data/schemas/defs-scenes/effets').massBattleSpecSchema>;
 
-/** Une Scène de bataille est-elle un COMBAT tactique, qui engage tout le groupe dans une rencontre ? ADE II 08 l.137-145, l.219-225 */
+/** Une Scène de bataille est-elle un COMBAT tactique, qui engage tout le groupe dans une rencontre ? ADE II 29 l.28-36, l.110-116 */
 export const estUneSceneDeCombat = (scene: Pick<EntreeDuDataset<'activities'>, 'sceneKind'>): boolean => scene.sceneKind === 'combat' || scene.sceneKind === 'threat';
 
 /** Les Scènes de combat que les Scènes `ids`, et celles qu'elles imposent à leur issue, engagent sans que `rencontres` leur
- *  en désigne une. ADE II 08 l.217, l.219-225 */
+ *  en désigne une. ADE II 29 l.108, l.110-116 */
 export function scenesSansRencontre(ids: readonly string[], rencontres: MassBattleSpec['sceneEncounters'], cat: Catalogue): string[] {
   // Lue par l'id d'une Activité, une chaîne : la table des rencontres s'élargit à ses clés.
   const designees: Partial<Record<string, { id: string }>> = rencontres ?? {};

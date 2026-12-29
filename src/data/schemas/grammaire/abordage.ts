@@ -1,6 +1,6 @@
 /**
  * L'ABORDAGE D'UNE RENCONTRE (#6523) : les lignes de grappin qu'une coque jette sur une autre, et la morale que le texte
- * de la rencontre chiffre, abordage compris. Lus par `noyau/grappins.ts` et `noyau/deroute.ts`. MSRC 14 l.159-165
+ * de la rencontre chiffre, abordage compris. Lus par `noyau/grappins.ts` et `noyau/deroute.ts`. MSRC 43 l.68-74
  *
  * Structures du domaine (`structureDuDomaine`) : la rencontre de la scène seule les compose.
  */
@@ -20,7 +20,7 @@ export const MEMBRES_DE_LA_RENCONTRE = { collection: 'members', catalogue: 'memb
 const pourcentageSchema = z.number().min(0).max(100);
 
 /** Les lignes de grappin que des membres de la coque `coque` jettent sur la coque `target` : une corde par lanceur, notée
- *  `BE` et `B`. MSRC 14 l.159-161 ; EDO 11 l.91 */
+ *  `BE` et `B`. MSRC 43 l.68-70 ; EDO 80 l.13 */
 export const grappinsDeRencontreSchema = structureDuDomaine(nommerChamps(z.strictObject({
   coque: ref(MEMBRES_DE_LA_RENCONTRE),
   target: ref(MEMBRES_DE_LA_RENCONTRE),
@@ -30,13 +30,13 @@ export const grappinsDeRencontreSchema = structureDuDomaine(nommerChamps(z.stric
 }), { coque: { label: 'coque des lanceurs', texte: { regime: 'technique' } }, target: { label: 'coque visée', texte: { regime: 'technique' } }, lanceurs: { label: 'lanceurs', texte: { regime: 'technique' } }, BE: { label: 'Bonus d’Endurance de la corde' }, B: { label: 'Blessures de la corde' } }), DE_LA_RENCONTRE);
 
 /** La morale de la bande à l'abordage : la Difficulté de son Test et la part de ses abordeurs tués qui la fait fuir.
- *  MSRC 14 l.165 */
+ *  MSRC 43 l.74 */
 const moraleALAbordageSchema = structureDuDomaine(nommerChamps(z.strictObject({ difficulty: difficultySchema, fuiteDesAbordeurs: pourcentageSchema }),
   { difficulty: { label: 'Difficulté à l’abordage' }, fuiteDesAbordeurs: { label: 'fuite à ce pourcentage d’abordeurs tués' } }), DE_LA_RENCONTRE);
 
 /** La morale que le texte d'une rencontre chiffre, qui remplace les règles optionnelles `deroute-*` : le seuil du premier
  *  Test de Commandement et sa Difficulté, le seuil de la fuite sans Test (absent, aucune), et, la coque de la bande au
- *  contact d'une coque adverse, sa morale à l'abordage. MSRC 14 l.163-165 */
+ *  contact d'une coque adverse, sa morale à l'abordage. MSRC 43 l.72-74 */
 export const moraleDeRencontreSchema = structureDuDomaine(nommerChamps(z.strictObject({
   premierTest: pourcentageSchema,
   difficulty: difficultySchema,

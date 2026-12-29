@@ -1,4 +1,4 @@
-/** LES MISES À JOUR DE LA FORCE DU VENT d'une journée de mer ou de fleuve, à la porte. MDG 13 l.271 ; MSRC 07 l.21 */
+/** LES MISES À JOUR DE LA FORCE DU VENT d'une journée de mer ou de fleuve, à la porte. MDG 63 l.108 ; MSRC 28 l.5 */
 import { basculesDeForce } from '../engine/forceDuVent';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -14,7 +14,7 @@ const [VENT_VARIABLE, SENS_DU_VENT] = GENRES_D_ETAPE;
 const FACES = 10;
 const FACES_QUI_FORCISSENT = 5;
 
-/** Les `tirages` mises à jour du jour, un d10 chacune, qui changent la force sous `seuil`. MDG 13 l.271 ; MSRC 07 l.21 */
+/** Les `tirages` mises à jour du jour, un d10 chacune, qui changent la force sous `seuil`. MDG 63 l.108 ; MSRC 28 l.5 */
 export const etapeDuVentVariable = (seuil: number, tirages: number): BuiltCascadeStep => garanti(dieStep({
   id: VENT_VARIABLE, kind: VENT_VARIABLE, worldOwner: true, icon: 'voyage/vague', label: t('step.windChange', { seuil }),
   spec: { n: tirages, sides: FACES }, chacunSous: seuil, unite: t('step.windChange.unite'),

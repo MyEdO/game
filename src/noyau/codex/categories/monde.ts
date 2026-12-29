@@ -112,7 +112,7 @@ function niveauEnClair(n: NiveauDEtablissement, marques: readonly MarqueDeSorte[
     ...(n.apporte?.entretien ? [tr('codex.fiche.entretienDuNiveau')] : []),
   ].join(' · ');
 }
-/** Des hommes d'armes et leur qualité. MSRC 13 l.276-282 */
+/** Des hommes d'armes et leur qualité. MSRC 40 l.269-274 */
 const troupeEnClair = (t: z.output<typeof troupeSchema>): string => `${t.effectif} (${libelleDeValeur(troupeSchema.shape.qualite, t.qualite)})`;
 
 const propLabel = (id: string, cat: Catalogue): string => entreeDe('props', id, cat)?.label ?? id;
@@ -339,7 +339,7 @@ export const CATEGORIES_MONDE = {
   },
   propulsions: {
     label: 'codex.fiche.propulsions', genre: 'codex.genre.propulsions', group: 'monde',
-    // MDG 13 l.17-19, l.62, l.99-106
+    // MDG 60 l.7-9, MDG 61 l.26, l.62-67
     build: (bibliotheque, cat) => collectionDuCatalogue('propulsions', cat).map((p) => depuisEnveloppe(p, {
       meta: facts(
         fact(tr('codex.fiche.competence'), refLabelAuCatalogue('skills', p.skill, undefined, cat)),
@@ -357,7 +357,7 @@ export const CATEGORIES_MONDE = {
   },
   voiesDeDeplacement: {
     label: 'codex.fiche.voiesDeDeplacement', genre: 'codex.genre.voiesDeDeplacement', group: 'monde',
-    // MSRC 07 l.48-94 ; MDG 13 l.566-580, l.654-754
+    // MSRC 29 l.7-51 ; MDG 68 l.4-18, MDG 70 l.5-102
     build: (bibliotheque, cat) => collectionDuCatalogue('voiesDeDeplacement', cat).map((v) => depuisEnveloppe(v, {
       meta: facts(
         fact(tr('codex.fiche.procedure'), libelleDeValeur(procedureDeVoieSchema, v.procedure)),
@@ -614,7 +614,7 @@ export const CATEGORIES_MONDE = {
     }, cat)),
   },
   navalPorts: {
-    label: 'codex.fiche.portsIndexDeLaMerDes', genre: 'codex.genre.portsIndexDeLaMerDes', group: 'monde', sourceRef: 'MDG 15',
+    label: 'codex.fiche.portsIndexDeLaMerDes', genre: 'codex.genre.portsIndexDeLaMerDes', group: 'monde', sourceRef: 'MDG 78-81',
     build: (_bibliotheque, cat) => collectionDuCatalogue('navalPorts', cat).map((p) => depuisEnveloppe(p, {
       group: p.region,
       meta: facts(

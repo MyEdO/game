@@ -1,5 +1,5 @@
 /**
- * MIDDENBALL (NADJ 16 l.117-119) — le jeu d'ÉQUIPE par le socle de séquence (#1279 S1bis). Règle
+ * MIDDENBALL (NADJ 65 l.7-9) — le jeu d'ÉQUIPE par le socle de séquence (#1279 S1bis). Règle
  * verbatim : « chaque tour, tous les joueurs effectuent un Test de **Corps à corps (Bagarre)
  * Accessible (+20)** ou d'**Athlétisme Intermédiaire (+0)**. On additionne le nombre de DR obtenus
  * pour chaque équipe. L'équipe qui obtient le total le plus élevé gagne +1 Avantage pour le tour
@@ -74,9 +74,9 @@ beforeEach(() => {
   banc.setState({ battle: null, pendingCascade: null, sequence: null } as never);
 });
 
-describe('Middenball — les camps, le tour, la somme (NADJ 16 l.117-119)', () => {
+describe('Middenball — les camps, le tour, la somme (NADJ 65 l.7-9)', () => {
   it('l’entrée de données porte la règle : 11 par camp, deux options de Test, somme, but à 25, 2×3 tours', () => {
-    expect(MIDDENBALL.team?.size, '« deux équipes de 11 joueurs » (l.119)').toBe(11);
+    expect(MIDDENBALL.team?.size, '« deux équipes de 11 joueurs » (NADJ 65 l.9)').toBe(11);
     expect(MIDDENBALL.options?.map((o) => [o.test.skill, o.test.difficulty])).toEqual([
       [{ id: 'corps-a-corps', spec: 'bagarre' }, 'accessible'], // « Corps à corps (Bagarre) Accessible (+20) »
       [{ id: 'athletisme' }, 'intermediaire'], // « ou d'Athlétisme Intermédiaire (+0) »
@@ -104,7 +104,7 @@ describe('Middenball — les camps, le tour, la somme (NADJ 16 l.117-119)', () =
 
     const band = bande()!;
     const rows = band.participants!;
-    expect(rows).toHaveLength(22); // 11 + 11 (l.119)
+    expect(rows).toHaveLength(22); // 11 + 11 (NADJ 65 l.9)
     const mien = rows.filter((r) => !r.id.startsWith('figurant-o-'));
     expect(mien, 'le camp du groupe est complété à 11').toHaveLength(11);
     for (const h of party) {
@@ -144,7 +144,7 @@ describe('Middenball — les camps, le tour, la somme (NADJ 16 l.117-119)', () =
     expect(bagarre.target, 'la Difficulté (+20) entre dans la cible').toBe(bagarre.base! + 20);
   });
 
-  it('SOMME par équipe, BUT au-delà de 25, +1 Avantage au camp qui l’emporte (l.119)', () => {
+  it('SOMME par équipe, BUT au-delà de 25, +1 Avantage au camp qui l’emporte (NADJ 65 l.9)', () => {
     const party = equipe(2);
     get().jouerALaTaverne(party[0].id, { gameId: 'middenball', opponent: { kind: 'profil', id: 'humain' }, allyProfil: 'humain' });
     choisir(0);
@@ -161,11 +161,11 @@ describe('Middenball — les camps, le tour, la somme (NADJ 16 l.117-119)', () =
   });
 
   /**
-   * L'AVANTAGE AGIT (l.119 : « en utilisant les règles habituelles relatives à l'Avantage » ;
-   * LDB 14 l.215 : « +10 à un Test de Combat ou de Psychologie appropriés »). Il ne suffit pas de le COMPTER
+   * L'AVANTAGE AGIT (NADJ 65 l.9 : « en utilisant les règles habituelles relatives à l'Avantage » ;
+   * LDB 14 l.213 : « +10 à un Test de Combat ou de Psychologie appropriés »). Il ne suffit pas de le COMPTER
    * sur la fiche : il doit entrer dans la CIBLE du tour suivant — et seulement pour un Test de Combat.
    */
-  it('deux tours gagnés d’affilée : Avantage 2, pour le héros comme pour les figurants de son camp (LDB 14 l.204-209)', () => {
+  it('deux tours gagnés d’affilée : Avantage 2, pour le héros comme pour les figurants de son camp (LDB 14 l.202-207)', () => {
     const party = equipe(1);
     get().jouerALaTaverne(party[0].id, { gameId: 'middenball', opponent: { kind: 'profil', id: 'humain' }, allyProfil: 'humain' });
     choisir(0);
@@ -176,7 +176,7 @@ describe('Middenball — les camps, le tour, la somme (NADJ 16 l.117-119)', () =
     const camps = () => (get().sequence!.chargeUtile as { advantage?: { player: number; opponent: number } }).advantage;
     expect(camps(), 'les figurants suivent la même suite').toEqual({ joueur: 2, adversaire: 0 });
     choisir(0);
-    poseTour(1, 1, 1); // 11 contre 11 : égalité, chaque camp perd 1 (LDB 14 l.219)
+    poseTour(1, 1, 1); // 11 contre 11 : égalité, chaque camp perd 1 (LDB 14 l.217)
     expect(get().party[0].advantage).toBe(1);
     expect(camps()).toEqual({ joueur: 1, adversaire: 0 });
     choisir(0);
@@ -185,7 +185,7 @@ describe('Middenball — les camps, le tour, la somme (NADJ 16 l.117-119)', () =
     expect(camps()).toEqual({ joueur: 0, adversaire: 1 });
   });
 
-  it('le camp qui PERD le tour : ses héros perdent leur Avantage (LDB 14 l.219, l.119 « règles habituelles »)', () => {
+  it('le camp qui PERD le tour : ses héros perdent leur Avantage (LDB 14 l.217, l.118 « règles habituelles »)', () => {
     const party = equipe(2);
     get().jouerALaTaverne(party[0].id, { gameId: 'middenball', opponent: { kind: 'profil', id: 'humain' }, allyProfil: 'humain' });
     choisir(0);
@@ -224,7 +224,7 @@ describe('Middenball — les camps, le tour, la somme (NADJ 16 l.117-119)', () =
     expect(ligneDe(rowT2.mods, refDeRegle('avantage'))).toBeUndefined();
   });
 
-  /** SYMÉTRIE (l.119) : l'Avantage est gagné par une ÉQUIPE. Les figurants n'ont pas de fiche — leur
+  /** SYMÉTRIE (NADJ 65 l.9) : l'Avantage est gagné par une ÉQUIPE. Les figurants n'ont pas de fiche — leur
    *  camp le porte, sans quoi une équipe sans héros ne pourrait jamais rien gagner. */
   it('l’Avantage d’un camp s’applique AUSSI à ses figurants — les deux camps, symétriquement', () => {
     const party = equipe(1);
@@ -260,7 +260,7 @@ describe('Middenball — les camps, le tour, la somme (NADJ 16 l.117-119)', () =
     expect(tavernGameValue(pnjAuProfil('nain', 'n')!, jeu)).not.toBe(tavernGameValue(pnjAuProfil('humain', 'h')!, jeu));
   });
 
-  /** LA CONJONCTION du but (l.119) : « L'équipe qui obtient le total le plus élevé […] marquera un but
+  /** LA CONJONCTION du but (NADJ 65 l.9) : « L'équipe qui obtient le total le plus élevé […] marquera un but
    *  si son total est de +25 ou plus » — les DEUX conditions, sur le MÊME camp. Deux équipes au-dessus
    *  de 25 : seule celle qui l'emporte marque. */
   it('les DEUX camps au-dessus de 25 : SEUL le vainqueur marque', () => {

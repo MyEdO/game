@@ -3,7 +3,7 @@
  * herbes de saison qu'un de leurs milieux abrite, et l'étape de choix qui dépense le DR du Test, une dose de chaque herbe
  * au plus ; l'étape qui choisit le gibier de chaque Test d'une chasse entre deux aventures, et les délits et rondes de celle
  * qui se fait sur des terres gardées.
- * MSRC 04 l.57-70 ; DSLF 121 l.13-17 ; DSLF 124 l.30-39 ; DSLF 132 l.87
+ * MSRC 08 l.7-20 ; DSLF 121 l.13-17 ; DSLF 124 l.30-39 ; DSLF 132 l.87
  */
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -47,7 +47,7 @@ export const TERMINER = 'terminer';
 
 /** Les sites où le groupe récolte et chasse : où il se tient, et depuis un lieu, les lieux qu'il atteint à pied en
  *  une journée de route (`baseHoursPerDay`), chaque route marchable (mode `pied`) à son heure de marche (`devisDeTrajet`),
- *  et les routes qui en partent. MSRC 04 l.61 ; LDB 51 l.193-195 */
+ *  et les routes qui en partent. MSRC 08 l.11 ; LDB 51 l.193-195 */
 export function sitesAUneJournee(s: Jeu & Partial<CatalogueDeLaPartie>): OuSurLaCarte[] {
   const ou = ouSeTient(s);
   const carte = s.worldMap;
@@ -66,7 +66,7 @@ export function sitesAUneJournee(s: Jeu & Partial<CatalogueDeLaPartie>): OuSurLa
 
 /** Les herbes que les zones `zones` offrent : chaque objet offert (`trappingsEnVente`) à `milieux` et `saisons`, de la
  *  saison courante, dont un milieu se trouve dans ceux des zones (`trouveDans`), et qui a une Disponibilité marchande
- *  (`isTradable`). MSRC 04 l.17, l.61 */
+ *  (`isTradable`). MSRC 07 l.5, MSRC 08 l.11 */
 export function herbesARecolter(s: Jeu & Partial<CatalogueDeLaPartie>, zones: readonly OuSurLaCarte[]): string[] {
   const cat = catalogueDu(s);
   const saison = currentSeason(s.gameTime, cat);
@@ -92,7 +92,7 @@ export function betesDeChasse(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: 
   return betesHorsRencontre(s, voyageurs).filter((b) => possessionEnJeu(s, b.id)?.nature === 'bete' && peutTenter(b, {}, cat) && b.traits?.some((x) => entreeDe('traits', x.id, cat)?.disciplineDeChasse));
 }
 
-/** Le coût en DR de l'herbe `herbe` : celui de sa Disponibilité au barème de la récolte `r`. MSRC 04 l.63, l.65-70 */
+/** Le coût en DR de l'herbe `herbe` : celui de sa Disponibilité au barème de la récolte `r`. MSRC 08 l.13, l.15-20 */
 function coutDe(s: Partial<CatalogueDeLaPartie>, r: EtatDeRecolte, herbe: string): number {
   const av = entreeDe('trappings', herbe, catalogueDu(s))?.availability;
   return isTradable(av) ? r.coutEnDR[av] : Number.POSITIVE_INFINITY;
@@ -104,7 +104,7 @@ export function apresLaPrise(s: Partial<CatalogueDeLaPartie>, r: EtatDeRecolte, 
 }
 
 /** Le choix de la récolte `r` que fait le héros `porteurId`, sous l'id `id` : chaque herbe offerte que son DR paie, puis
- *  « Terminer », qui perd le reste ; `undefined` sans herbe abordable. MSRC 04 l.63 */
+ *  « Terminer », qui perd le reste ; `undefined` sans herbe abordable. MSRC 08 l.13 */
 export function choixDeRecolte(s: Partial<CatalogueDeLaPartie>, id: string, porteurId: string, r: EtatDeRecolte): ChoiceSpec | undefined {
   const cat = catalogueDu(s);
   const abordables = r.herbes.filter((h) => coutDe(s, r, h) <= r.dr);

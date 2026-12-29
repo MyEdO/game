@@ -404,7 +404,7 @@ describe('équipement du plan (MyEdO/game#5601)', () => {
     expect(porterAuNiveau(porte, 2, IDS, sourceDeLaGraine).items).toEqual(porte.items);
   });
 
-  it('une arme abîmée compte encore pour le plan ; réduite à l’état improvisé, le plan en attend une autre (LDB 62 l.135)', () => {
+  it('une arme abîmée compte encore pour le plan ; réduite à l’état improvisé, le plan en attend une autre (LDB 62 l.133)', () => {
     brancher({ 1: [{ id: 'hallebarde' }] });
     const porteur = (damageTaken: number): Combatant => {
       const arme = { ...itemFromTrappingById('hallebarde', IDS)!, damageTaken };
@@ -438,7 +438,7 @@ describe('équipement du plan (MyEdO/game#5601)', () => {
     expect(toBrass(bourseOf(pauvre))).toBe(toBrass(bourseOf(c)) + prix('lance'));
   });
 
-  it('porterParLeBudget relit ce qui manque après chaque objet payé : l’objet que couvre l’achat précédent n’est pas payé (LDB 63 l.95-103)', () => {
+  it('porterParLeBudget relit ce qui manque après chaque objet payé : l’objet que couvre l’achat précédent n’est pas payé (LDB 63 l.93-101)', () => {
     setRule('armure-regles-rapides', true);
     onTestFinished(() => resetRule('armure-regles-rapides'));
     brancher({ 1: [{ id: 'plastron' }, { id: 'heaume' }] });
@@ -504,7 +504,7 @@ describe('équipement du plan (MyEdO/game#5601)', () => {
     expect(objets(lu(), 'lance')).toHaveLength(1);
   });
 
-  it('suivreLePlan relit ce qui manque après chaque achat : l’objet que couvre l’achat précédent n’est plus demandé (LDB 63 l.95-103)', () => {
+  it('suivreLePlan relit ce qui manque après chaque achat : l’objet que couvre l’achat précédent n’est plus demandé (LDB 63 l.93-101)', () => {
     setRule('armure-regles-rapides', true);
     onTestFinished(() => resetRule('armure-regles-rapides'));
     const cat = brancher({ 1: [{ id: 'plastron' }, { id: 'heaume' }] });
@@ -518,7 +518,7 @@ describe('équipement du plan (MyEdO/game#5601)', () => {
     expect(objets(banc.getState().party[0], 'heaume')).toEqual([]);
   });
 
-  it('une armure d’une pièce couvre l’objet du plan dont la bande, ou l’armure d’une pièce elle-même, a des PA au plus égaux aux siens (LDB 63 l.95-103)', () => {
+  it('une armure d’une pièce couvre l’objet du plan dont la bande, ou l’armure d’une pièce elle-même, a des PA au plus égaux aux siens (LDB 63 l.93-101)', () => {
     setRule('armure-regles-rapides', true);
     onTestFinished(() => resetRule('armure-regles-rapides'));
     brancher({ 1: [{ id: 'veste-de-cuir' }, { id: 'plastron' }, { id: 'armure-moyenne' }] });
@@ -545,7 +545,7 @@ describe('équipement du plan (MyEdO/game#5601)', () => {
 
   const brouillonDuChasseur = () => brouillonAuxJets(withCareer(withSpecies({ ...newDraft(4242), procedure: '4e' }, 'humains-reiklander'), 'chasseur'), 'presentation');
 
-  it('engagée au niveau 1, une recrue ne reçoit que les objets de sa création, aucun de son plan (LDB 05 l.572 ; CRB 018 l.77)', () => {
+  it('engagée au niveau 1, une recrue ne reçoit que les objets de sa création, aucun de son plan (LDB 06 l.256 ; CRB 018 l.77)', () => {
     brancher({ 1: [{ id: 'hallebarde' }, { id: 'plastron' }] });
     const hero = herosDeLEngagement({ brouillon: brouillonDuChasseur() }, fabriqueLocale('e'));
     expect(trappings(hero)).toEqual(trappings(buildHero(brouillonDuChasseur(), fabriqueLocale('b'))));

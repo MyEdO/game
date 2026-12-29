@@ -58,13 +58,13 @@ export const OPS_DES_ETATS = {
     appliquer({ ...o, amount: n });
   },
   topUpAdvantage: (o, { target, ctx, cat, sujets, sortie, emettre }) => {
-    // MDG 16 l.11
+    // MDG 82 l.11
     const want = typeof o.amount === 'string' ? 0 : Math.max(0, formuleDuCtx(o.amount, sujets, ctx));
     const avant = elanDe(target);
     completerLElan(target, want, cat);
     const gagne = elanDe(target) - avant;
     if (gagne > 0) emettre(target, faitDElan(target, gagne, elanDe(target), cat, true));
-    // Clause AA Redoutable (MDG 16 l.13) : l'op S'EXÉCUTE ⇒ le garde-fou de la donnée (empetre/
+    // Clause AA Redoutable (MDG 82 l.13) : l'op S'EXÉCUTE ⇒ le garde-fou de la donnée (empetre/
     // inconscient/surpris, dans le nœud `if` englobant) est déjà franchi — l'Indice PLEIN part EN
     // PLUS pour la réserve adverse, indépendamment de si l'élan de `target` avait déjà atteint `want`.
     // Garde HÉRITÉE par le feed de groupe : arbitrage user 2026-07-16 (#536).
@@ -78,7 +78,7 @@ export const OPS_DES_ETATS = {
       return;
     }
     if (o.grapple && !peutEtreEmpoigne(target)) return; // #1595 c.6230022636
-    // Une attaque sans Localisation touche au Corps, comme ses Dégâts (`wounds`). ADE II 04 l.366
+    // Une attaque sans Localisation touche au Corps, comme ses Dégâts (`wounds`). ADE II 21 l.364
     const lieu = ctx.location ?? (ctx.attackKind != null || ctx.sourceSpellId != null ? 'corps' : undefined);
     const type = entreeDe('etats', id, cat)?.typeDeDegats?.id;
     if (lieu && type && typeAttenueA(target, lieu, [type], cat)) {
@@ -130,7 +130,7 @@ export const OPS_DES_ETATS = {
     const poseDeLOp: PoseDEtat = {
       ...((reserve || blesseParMagie()) && { magique: true as const }), ...(epargne && subiDeMagie() && domaineDeLaSource(sourceDuCtx(ctx), cat) !== epargne.domain.id && { blesse: true as const }), pionDistinct: o.pionDistinct, deverrouillerSeulement: o.deverrouillerSeulement, critiqueId: ctx.critiqueId, regenerable: ctx.regenerable,
       escapeStrength: escape, escapeThreshold: threshold, entangleOnFail: o.entangleOnFail, struggleDamage, difficulty: o.difficulty, emplacement: o.emplacement?.id,
-      // LDB 62 l.258 ; CRB 086 l.238
+      // LDB 62 l.256 ; CRB 086 l.238
       armeQuiEntrave: ctx.weapon && escape != null && ['qualite', 'objet'].includes(sourceDuCtx(ctx)?.kind ?? '') ? ctx.weapon.uid : undefined,
       causeDInconscience: ctx.origineDuCoup ?? (sourceDuCtx(ctx)?.kind === 'sort' ? 'sort' : undefined),
       lockedUntil: o.lockedUntil, unlockBy: o.unlockBy,
@@ -152,12 +152,12 @@ export const OPS_DES_ETATS = {
     } else {
       absorber(poserLEtat(target, id, v, cat, { auteur, source: sourceDuLot(ctx), pose: poseDeLOp, duree: o.finDeRencontre ? { finDeRencontre: true } : undefined }));
     }
-    // Empoignade (LDB 14 l.159) : le flag `grapple` pose la relation symétrique entre l'attaquant
+    // Empoignade (LDB 14 l.157) : le flag `grapple` pose la relation symétrique entre l'attaquant
     // (`ctx.caster`) et la cible — UNE seule fois (les ré-applications perRound ne portent pas le flag).
     if (o.grapple && ctx.caster && ctx.caster.id !== target.id) empoigner(ctx.caster, target, ctx.attackKind);
   },
   removeCondition: (o, { target, ctx, cat, sujets, absorber, imbrique, applyOps }) => {
-    if (o.grapple) { // LDB 14 l.161
+    if (o.grapple) { // LDB 14 l.159
       const autre = garanti(ctx.caster, o.op, 'autre partie de la prise');
       clearGrapple(target, autre);
       for (const x of [target, autre]) if (!x.grapplingWith?.length) absorber(retirerLEtat(x, garanti(o.id, o.op, 'État de la prise').id, 'tous', cat, sourceDuLot(ctx)));
@@ -199,7 +199,7 @@ export const OPS_DES_ETATS = {
     target.activeEffects.push({
       label: nomDeSource(ctx), bonus: 0,
       duration: duree,
-      // `count` (Les dames de L'Anguille, MDG 09 l.244 : « peut ignorer UN État ») → n'ignore que
+      // `count` (Les dames de L'Anguille, MDG 41 l.95 : « peut ignorer UN État ») → n'ignore que
       // les N pires États ; absent = TOUTES les pénalités d'État (Endurance de l'anachorète, LDB 42).
       ...(o.etats || o.pensees ? { passive: [o] } : o.count != null ? { ignoreStatesCount: o.count } : { ignoreStatePenalties: true, ...(o.toutEffet ? { sansEffetDEtat: true } : {}) }),
     });
@@ -238,7 +238,7 @@ export const OPS_DES_ETATS = {
     });
     appliquer(o, duree);
   },
-  // LDB 50 l.81 ; VDM 04 l.349
+  // LDB 50 l.81 ; VDM 27 l.100
   actionSupplementaire: (o, { target, ctx, appliquer }) => {
     if (o.immediate && !o.avantDeMourir && ctx.round === undefined) return;
     const duree = o.round === undefined && !o.avantDeMourir ? jusquALaFinDuTourDe(target.id) : durationFromCtx(ctx);
@@ -252,13 +252,13 @@ export const OPS_DES_ETATS = {
     target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, retraitParDetermination: o.etat.id });
     appliquer(o, duree);
   },
-  // ZI 13 l.904
+  // ZI 49 l.45
   sansVoix: (o, { target, ctx, cat, sujets, source, sortie, appliquer }) => {
     const duree = durationFromOp(o, ctx, sujets);
     applyActiveEffect(target, { label: nomDeSource(ctx), bonus: 0, duration: duree, sansVoix: true, ...(source ? { source } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}) }, sortie, cat);
     appliquer(sansDuree(o), duree);
   },
-  // ZI 13 l.629, l.971
+  // ZI 47 l.195, ZI 49 l.111
   etatRetenu: (o, { target, ctx, sujets, source, appliquer }) => {
     const duree = durationFromOp(o, ctx, sujets);
     (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, etatRetenu: o.etat.id, ...(source ? { source } : {}) });
@@ -301,7 +301,7 @@ export const OPS_DES_ETATS = {
   },
   mouvementOuAction: (o, { target, ctx, appliquer }) => {
     const duree = durationFromCtx(ctx);
-    (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, mouvementOuAction: true }); // LDB 09 l.481 ; CRB 028 l.222
+    (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, mouvementOuAction: true }); // LDB 09 l.479 ; CRB 028 l.222
     appliquer(o, duree);
   },
 } satisfies Partial<JoueursDOps>;

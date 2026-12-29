@@ -2,7 +2,7 @@
  * LA FRAPPE PASSIVE (Riposte LDB 10 l.1037, Champion LDB 85 l.71) passe par l'applicateur de la touche, au
  * temps `reaction` de l'après-coup du coup qui la provoque (#1595 c.6234104573) : dépassement des PB et Mort
  * subite (LDB 18 l.17, l.46), arme de la défense, plafond du Round, déclaration, Coup Critique (LDB 13 l.183),
- * Avantage (LDB 14 l.208-209), suspension puis reprise de la suite.
+ * Avantage (LDB 14 l.206-207), suspension puis reprise de la suite.
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
@@ -125,14 +125,14 @@ describe('frappe passive — Riposte par l’applicateur de la touche', () => {
     expect(cur('a').wounds.current).toBe(30);
   });
 
-  it('R6 — Empaleuse, jet de défense réussi sur un multiple de 10 : Coup Critique de la frappe (LDB 62 l.248)', () => {
+  it('R6 — Empaleuse, jet de défense réussi sur un multiple de 10 : Coup Critique de la frappe (LDB 62 l.246)', () => {
     const empaleuse = arme('estoc', 3, [{ id: 'rapide' }, { id: 'empaleuse' }]);
     monte({ pbAttaquant: 30, armes: [empaleuse] });
     coup(defenseGagnee(empaleuse, 30)); draine();
     expect(cur('a').criticalWounds ?? 0).toBeGreaterThan(0);
   });
 
-  it('R7 — aucun Avantage en plus de celui de la défense gagnée (LDB 14 l.208-209)', () => {
+  it('R7 — aucun Avantage en plus de celui de la défense gagnée (LDB 14 l.206-207)', () => {
     monte({ pbAttaquant: 30 });
     coup(defenseGagnee(RAPIERE)); draine();
     expect(cur('a').wounds.current).toBeLessThan(30);
@@ -156,7 +156,7 @@ describe('frappe passive — Riposte par l’applicateur de la touche', () => {
     expect(cur('a').criticalWounds).toBe(1);
   });
 
-  it('R10 — Empaleuse, défense RATÉE sur un multiple de 10 mais gagnée : frappe sans Critique (LDB 13 l.183 ; LDB 62 l.248)', () => {
+  it('R10 — Empaleuse, défense RATÉE sur un multiple de 10 mais gagnée : frappe sans Critique (LDB 13 l.183 ; LDB 62 l.246)', () => {
     const empaleuse = arme('estoc', 3, [{ id: 'rapide' }, { id: 'empaleuse' }]);
     monte({ pbAttaquant: 30, armes: [empaleuse] });
     coup(defenseGagnee(empaleuse, 70, false)); draine();
@@ -195,7 +195,7 @@ const blessures = (w: Weapon, dr = 4, roll = 12): number =>
   resolveMeleePassive(cur('d'), cur('a'), w, { roll, target: 60, success: verdictFixe(true), sl: drFixe(dr), isDouble: false }, {}).woundsLost!;
 
 describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () => {
-  it('Hache d’armes : la frappe passive prend Taille par défaut et ne déclenche pas Assommante (AA 08 l.69-77, l.301)', () => {
+  it('Hache d’armes : la frappe passive prend Taille par défaut et ne déclenche pas Assommante (AA 48 l.59-67, AA 57 l.33)', () => {
     setRule('combat-aa-armement', true);
     onTestFinished(() => resetRule('combat-aa-armement'));
     const hache = weaponFromItem(itemFromTrappingById('hache-d-armes', idsDeTest)!, 'main');
@@ -220,7 +220,7 @@ describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () =
     expect(cur('a').criticalWounds ?? 0).toBe(0);
   });
 
-  it('C2 — mains vides, Esquive gagnée : frappe à Mains nues (LDB 14 l.139)', () => {
+  it('C2 — mains vides, Esquive gagnée : frappe à Mains nues (LDB 14 l.137)', () => {
     monte({ pbAttaquant: 30, champion: true, armes: [] });
     coup(esquiveGagnee()); draine();
     expect(30 - cur('a').wounds.current).toBe(blessures(unarmedWeapon()));
@@ -265,7 +265,7 @@ describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () =
     expect(cur('a').wounds.current).toBe(30);
   });
 
-  it('C1 — Empaleuse, Esquive réussie sur un multiple de 10 : frappe sans Critique (LDB 13 l.183 ; LDB 62 l.248)', () => {
+  it('C1 — Empaleuse, Esquive réussie sur un multiple de 10 : frappe sans Critique (LDB 13 l.183 ; LDB 62 l.246)', () => {
     const empaleuse = arme('estoc', 3, [{ id: 'empaleuse' }]);
     monte({ pbAttaquant: 30, champion: true, armes: [empaleuse] });
     coup(esquiveGagnee(30)); draine();
@@ -273,7 +273,7 @@ describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () =
     expect(cur('a').criticalWounds ?? 0).toBe(0);
   });
 
-  it('Empaleuse, défense sociale réussie sur un multiple de 10 : frappe sans Critique (LDB 13 l.161-167, l.183 ; LDB 62 l.248)', () => {
+  it('Empaleuse, défense sociale réussie sur un multiple de 10 : frappe sans Critique (LDB 13 l.161-167, l.183 ; LDB 62 l.246)', () => {
     const empaleuse = arme('estoc', 3, [{ id: 'empaleuse' }]);
     monte({ pbAttaquant: 30, champion: true, armes: [empaleuse] });
     const sociale = esquiveGagnee(30);
@@ -331,7 +331,7 @@ describe('témoin 4e : le mode de touche armé vise l’attaque de l’Action, l
     defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 64, success: false, sl: -1, mods: [], mode: 'parade' },
   } as unknown as AttackResult;
 
-  it('Riposte à l’arme Perturbante, Repousse armée : la Riposte blesse, le mode reste armé et joue à l’attaque suivante (LDB 10 l.1037 ; LDB 62 l.272-274)', () => {
+  it('Riposte à l’arme Perturbante, Repousse armée : la Riposte blesse, le mode reste armé et joue à l’attaque suivante (LDB 10 l.1037 ; LDB 62 l.270-272)', () => {
     monte({ pbAttaquant: 30, armes: [MARTEAU] });
     cur('a').pos = { x: 3, y: 3 };
     cur('d').pos = { x: 4, y: 3 };

@@ -1,6 +1,6 @@
 /**
  * Un membre d'équipage lève l'État de sa coque (`EtatData.recover`), en combat par une Action, en voyage par une étape :
- * catalogue de fixture, gestes du noyau. MDG 13 l.489, l.586, l.670-674 ; MDG 14 l.39, l.53 ; MSRC 07 l.103
+ * catalogue de fixture, gestes du noyau. MDG 67 l.27, MDG 68 l.24, MDG 70 l.21-25 ; MDG 72 l.34, l.48 ; MSRC 29 l.59
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -90,7 +90,7 @@ const carte: WorldMap = {
   ],
   routes: [MER, FLEUVE],
 };
-/** Deux héros, tous deux bateliers. MSRC 07 l.13 */
+/** Deux héros, tous deux bateliers. MSRC 27 l.7 */
 const HEROS = tousLesHerosDeScenario(idsDeTest).slice(0, 2)
   .map((h) => ({ ...h, skills: [...h.skills.filter((c) => c.id !== 'voile'), { id: 'voile', spec: 'chaland', characteristic: 'agilite' as const, advances: 40 }] }));
 /** Une rencontre d'une coque du groupe et d'une coque ennemie servie par un marin, à `metresPerTile`. */
@@ -155,7 +155,7 @@ const secourir = (id: string, visee: string, de: number, engin = COQUE): number 
   return Math.floor(garanti(target, visee, 'cible du Test') / 10) - Math.floor(de / 10);
 };
 
-describe('en combat, un membre d’équipage paie l’Action et retire l’État de sa coque (MDG 13 l.489, l.586 ; MDG 14 l.39, l.53)', () => {
+describe('en combat, un membre d’équipage paie l’Action et retire l’État de sa coque (MDG 67 l.27, MDG 68 l.24 ; MDG 72 l.34, l.48)', () => {
   const [marin, autre] = HEROS.map((h) => h.id);
   beforeEach(() => { ouvrir(4, NEF); combattre(COQUE); });
 
@@ -191,7 +191,7 @@ describe('en combat, un membre d’équipage paie l’Action et retire l’État
     expect([get().pendingCascade, pions(BRASIER)]).toEqual([null, 1]);
   });
 
-  it('les débris : les Tests des marins cumulent sur l’État, le total atteint le lève (MDG 13 l.489)', () => {
+  it('les débris : les Tests des marins cumulent sur l’État, le total atteint le lève (MDG 67 l.27)', () => {
     porter([pion(FILETS)]);
     const premier = secourir(marin, FILETS, 10);
     expect(premier).toBeLessThan(10);
@@ -204,7 +204,7 @@ describe('en combat, un membre d’équipage paie l’Action et retire l’État
     expect(pions(FILETS)).toBe(0);
   });
 
-  describe('écoper (MDG 13 l.670-674)', () => {
+  describe('écoper (MDG 70 l.21-25)', () => {
     const ecoper = (n: number) => {
       for (let i = 0; i < n; i++) { donnerUnTourNeuf(banc, COQUE, { crewActed: {} }); get().seRemettre(marin, EAU, COQUE); }
     };
@@ -245,7 +245,7 @@ describe('en combat, un membre d’équipage paie l’Action et retire l’État
     });
   });
 
-  it('l’IA engage un marin de sa coque qui brûle, et laisse les débris (MDG 13 l.586)', () => {
+  it('l’IA engage un marin de sa coque qui brûle, et laisse les débris (MDG 68 l.24)', () => {
     porter([pion(FILETS), pion(BRASIER, 9)], 'coque-ennemie');
     deDeCombat(1);
     let engages: string[] | undefined;
@@ -271,7 +271,7 @@ describe('à pied, sur un chariot dont l’État d’un autre livre demande une 
     expect(offres()).toEqual([]);
   });
 
-  it('le marin de l’IA éteint son véhicule à son tour (MDG 13 l.586)', () => {
+  it('le marin de l’IA éteint son véhicule à son tour (MDG 68 l.24)', () => {
     combattre(marin);
     porter([pion(BRASIER, 9)], 'coque-ennemie');
     deDeCombat(1);
@@ -282,7 +282,7 @@ describe('à pied, sur un chariot dont l’État d’un autre livre demande une 
 
 const embarquer = () => set({ travelPlan: { ...garanti(planEnMer(get, MER.id, lieuDeTest('A'), lieuDeTest('B'), MER), MER.id, 'traversée'), orders: { cadence: 'jourParJour' } } });
 
-it('en mer, chaque marin teste sur le pont, sous les Précipitations du jour (MDG 13 l.185)', () => {
+it('en mer, chaque marin teste sur le pont, sous les Précipitations du jour (MDG 63 l.26)', () => {
   ouvrir(4, NEF);
   embarquer();
   const plan = get().travelPlan!;
@@ -296,7 +296,7 @@ it('en mer, chaque marin teste sur le pont, sous les Précipitations du jour (MD
 describe.each([
   ['en mer', embarquer, () => runSeaDay(get, set)],
   ['au fleuve', () => set({ travelPlan: { ...garanti(planDeDescente(get, FLEUVE.id, lieuDeTest('A'), lieuDeTest('B'), FLEUVE, 'barge-fluviale'), FLEUVE.id, 'descente'), orders: { cadence: 'jourParJour' } } }), () => runRiverDays(get, set)],
-] as const)('%s, l’équipage secourt sa coque avant le reste du jour (MDG 13 l.586, l.670-674 ; MSRC 07 l.103)', (_ou, partir, jour) => {
+] as const)('%s, l’équipage secourt sa coque avant le reste du jour (MDG 68 l.24, MDG 70 l.21-25 ; MSRC 29 l.59)', (_ou, partir, jour) => {
   beforeEach(() => { ouvrir(4, NEF); partir(); });
   const courante = () => { const p = get().pendingCascade; return p?.participants[p.cursor]; };
   const secours = () => courante()?.kind === 'liberation';
@@ -359,7 +359,7 @@ describe.each([
     expect([courante() !== undefined, secours(), pions(BRECHE)]).toEqual([true, false, 1]);
   });
 
-  it('la coque qui sombre clôt la traversée (MDG 13 l.672 ; MSRC 07 l.40, l.103)', () => {
+  it('la coque qui sombre clôt la traversée (MDG 70 l.23 ; MSRC 28 l.24, MSRC 29 l.59)', () => {
     porter([pion(VOIE)]);
     jour();
     jeter(100);

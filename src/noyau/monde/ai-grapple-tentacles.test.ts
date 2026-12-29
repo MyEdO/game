@@ -28,7 +28,7 @@ function input(enemy: Combatant, heroes: Combatant[], extra: Partial<EnemyTurnIn
   return { enemy, heroes, scene, env: { blocked: new Set(heroes.map((h) => `${h.pos!.x},${h.pos!.y}`)) }, movement: enemy.movement, manoeuvresSurSoiOffertes: [], spells: [], ...extra };
 }
 
-/** Empoigné (côté tenant) : `grapplingWith` + État *Empêtré* (posés ensemble, LDB 14 l.159). */
+/** Empoigné (côté tenant) : `grapplingWith` + État *Empêtré* (posés ensemble, LDB 14 l.157). */
 function holds(e: Combatant, hId: string): void {
   e.grapplingWith = [hId];
   projeterLesEtats(e, [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: hId } }] }]);

@@ -3,10 +3,10 @@
  * chaque assertion passe par le chemin réel du moteur (entrée effective du catalogue → `talentTestSLBonus`), et
  * rougit si l'on débranche la variante, la règle qui la gate, ou la ligne « Tests » qu'elle republie.
  *
- * Périmètre PROUVÉ ici : la variante `magie-vdm-incantation` de *Concocter* (`VDM 12 l.409-419`).
- * Des 8 `Empreint de (Vent)` (`VDM 13 l.461-486`, ancre `NADJ 15 l.47-53` pour Ulgu), seule la ligne
+ * Périmètre PROUVÉ ici : la variante `magie-vdm-incantation` de *Concocter* (`VDM 75 l.302-312`).
+ * Des 8 `Empreint de (Vent)` (`VDM 83 l.102-127`, ancre `NADJ 51 l.47-53` pour Ulgu), seule la ligne
  * « Tests » se joue ici, par la règle universelle de +DR de Talent (`LDB 10 l.19`), dont
- * `talentTestSLBonus` est la source unique. Leur aura et `Assistant magique` (`VDM 13 l.487-493`) se prouvent
+ * `talentTestSLBonus` est la source unique. Leur aura et `Assistant magique` (`VDM 83 l.128-134`) se prouvent
  * dans `src/noyau/magie-du-familier.hors-store.test.ts`.
  */
 import { elanFixe } from './elan.testkit';
@@ -31,7 +31,7 @@ function withTalents(ids: { talentId: string; times: number }[]): Combatant {
   }) as unknown as Combatant;
 }
 
-describe('Concocter — variante « Règles d’incantation révisées » (VDM 12 l.409-419)', () => {
+describe('Concocter — variante « Règles d’incantation révisées » (VDM 75 l.302-312)', () => {
   it('règle OFF : entrée LDB strictement inchangée (aucune variante active)', () => {
     expect(talentEffectif('concocter').test?.raw).toBe('Savoir (Apothicaire)');
     expect(talentEffectif('concocter').source).toEqual({ book: 'livre-de-base', page: 135 });
@@ -69,15 +69,15 @@ describe('Concocter — variante « Règles d’incantation révisées » (VDM 1
   });
 });
 
-describe('Empreint de (Vent) — 8 Talents, un par Vent (VDM 13 l.461-486)', () => {
+describe('Empreint de (Vent) — 8 Talents, un par Vent (VDM 83 l.102-127)', () => {
   /**
    * Les 8 Vents, avec la ligne « Tests » VERBATIM de leur livre d'ancre et les `TestMatch` que la
    * curation en tire. Ce que le livre imprime, mot pour mot :
-   *  - VDM 13 l.465 (les 7 neufs) : « **Tests :** Voir ci-dessous. »
-   *  - NADJ 15 l.51 (`empreint-d-ulgu`, ancre du MÊME Talent) : « **Tests :** tout Test faisant
-   *    appel à Discrétion » — pour un corps de texte identique à celui de VDM 13 l.485.
+   *  - VDM 83 l.106 (les 7 neufs) : « **Tests :** Voir ci-dessous. »
+   *  - NADJ 51 l.51 (`empreint-d-ulgu`, ancre du MÊME Talent) : « **Tests :** tout Test faisant
+   *    appel à Discrétion » — pour un corps de texte identique à celui de VDM 83 l.126.
    * L'ancrage de la lecture des 7 renvois « Voir ci-dessous » tient à ces deux faits imprimés, plus
-   * le contraste de la MÊME page 186 : *Assistant magique* (VDM 13 l.487-489) n'imprime AUCUNE ligne
+   * le contraste de la MÊME page 186 : *Assistant magique* (VDM 83 l.128-130) n'imprime AUCUNE ligne
    * « Tests » (assertion en fin de fichier), quand *Empreint de (Vent)* en imprime une.
    */
   const WINDS: { id: string; raw: string; matches: { skill: { id: string; spec?: string } }[] }[] = [
@@ -129,7 +129,7 @@ describe('Empreint de (Vent) — 8 Talents, un par Vent (VDM 13 l.461-486)', () 
   });
 });
 
-describe('Assistant magique — Talent de familier de pouvoir (VDM 13 l.487)', () => {
+describe('Assistant magique — Talent de familier de pouvoir (VDM 83 l.128)', () => {
   it('existe, Maxi 1, ancré au folio 186, sans ligne « Tests »', () => {
     const t = findTalentById('assistant-magique')!;
     expect(t.max).toBe(1);

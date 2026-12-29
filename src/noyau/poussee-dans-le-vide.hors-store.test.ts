@@ -1,7 +1,7 @@
 /**
  * Le corps poussé ou tiré par-dessus un bord tombe, par chacun des gestes qui le projettent, sous les cœurs 4e et 5e :
  * il est posé en bas, sa chute le blesse, et la suite du geste attend son dé. LDB 15 l.80, l.84 ; LDB 47 l.479 ;
- * LDB 62 l.272-274 ; LDB 85 l.213 ; CRB 021 l.592 ; CRB 021 l.109 ; LDB 14 l.179 ; #7682, #5841, #5842
+ * LDB 62 l.270-272 ; LDB 85 l.213 ; CRB 021 l.592 ; CRB 021 l.109 ; LDB 14 l.177 ; #7682, #5841, #5842
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AttackResult, RollBreakdown } from '../engine/combat';
@@ -37,7 +37,7 @@ import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 
 const PERTURBANTE = 'perturbante-de-fixture';
-/** La réaction de Porte-bouclier aux deux cœurs. AA 13 l.84 ; CRB 021 l.592 */
+/** La réaction de Porte-bouclier aux deux cœurs. AA 86 l.83 ; CRB 021 l.592 */
 const PORTE_BOUCLIER = { ...TALENT_SHIELDSMAN_FX, id: 'porte-bouclier-des-deux-coeurs', combat: { advantageDefenseReaction: { avantage: 1 } }, variants: [] };
 const ajouts = { talents: [PORTE_BOUCLIER], qualities: [qualiteDeFixture(PERTURBANTE, { pushback: true }, {})] };
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
@@ -62,7 +62,7 @@ const COEURS: [string, Catalogue, boolean][] = [
   ['4e', avecLesGestes(catalogueDuDuel({ regles: {} }, ajouts)), true],
   ['5e', avecLesGestes(avecLesConditions(catalogueDuDuel({ regles: {}, coeur: '5e' }, ajouts), ['empoisonne', 'sonne'])), false],
 ];
-/** Le cœur 4e sous l'Avantage de groupe. AA 13 l.84, l.92-98 */
+/** Le cœur 4e sous l'Avantage de groupe. AA 86 l.83, l.91-97 */
 const AU_GROUPE = avecLesGestes(catalogueDuDuel({ regles: { 'combat-aa-avantage-groupe': true } }, ajouts));
 /** Le bord de la falaise : les cases d'abscisse inférieure ou égale sont à 4 m, les autres à 0. */
 const BORD = 11, HAUT_M = 4;
@@ -274,7 +274,7 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
     expect([relu(E).pos, perdues(E), perdues(T)]).toMatchObject([{ x: BORD, y: 10 }, 0, 0]);
   });
 
-  // L'opposé perdu ne coûte rien à la réserve du groupe. AA 13 l.84, l.92-98
+  // L'opposé perdu ne coûte rien à la réserve du groupe. AA 86 l.83, l.91-97
   if (aUnDe) it('la réaction au bouclier qui fait tomber l’attaquant laisse jouer son arme Perturbante, une fois chacune', () => {
     const { H, E } = auBord({ catalogue: AU_GROUPE });
     porteBouclier(H);
@@ -301,7 +301,7 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
     expect([relu(E).pos, perdues(E)]).toMatchObject([{ x: BORD, y: 10 }, 0]);
   });
 
-  // Le cavalier À Terre se relève à côté de sa monture, au pied du bord, sans tomber encore de sa selle. AA 09 l.124
+  // Le cavalier À Terre se relève à côté de sa monture, au pied du bord, sans tomber encore de sa selle. AA 69 l.19
   it.each(gestes)('%s : la monture et son cavalier tombent ensemble, chacun sa chute', (_nom, geste) => {
     const { H, E, T } = auBord({ ennemis: 2 });
     poserEn(T, { x: BORD, y: 10 });

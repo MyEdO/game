@@ -108,7 +108,7 @@ interface AxeDeSurincantation { axe: OvercastAxis; pas: number; valeurs: number[
 /** La Surincantation d'un jet qui lance le Sort : le budget en pas, ce qu'il en reste, le coût d'un pas en DR, les axes
  *  que le Sort ouvre, la capacité de cibles supplémentaires et celles déjà désignées (choisies sur la carte en combat,
  *  parmi `candidats` hors combat), le bonus de Dégâts alloué, et les jets sur le Tableau ; pour un Sort à option, le
- *  surplus en DR et ce qu'il en reste (`option`). LDB 47 l.15-31 ; VDM 02 l.198 ; EDOC 13 l.276 */
+ *  surplus en DR et ce qu'il en reste (`option`). LDB 47 l.15-31 ; VDM 10 l.198 ; EDOC 103 l.15 */
 interface SurincantationEnVue {
   budget: number;
   restant: number;
@@ -145,20 +145,20 @@ export interface FenetreDIncantation {
    *  de `largeur` cases sur `longueur`, ou un mur de `longueur` cases ; et s'il reste à poser. LDB 47 l.15, l.28 ; LRCC 23 l.191, l.381 */
   zone: { forme: { kind: 'disque'; cote: number } | Exclude<FormeDeZdE, { kind: 'disque' }>; aPoser: boolean } | null;
   jete: boolean;
-  /** Le Test du lanceur ; `null` quand le Sort part sans Test. ADE II 04 l.459, l.465 */
+  /** Le Test du lanceur ; `null` quand le Sort part sans Test. ADE II 21 l.457, l.463 */
   ligne: LigneDIncantation | null;
   ton: ChoixNomme<boolean> | null;
   /** Le Domaine où le Sort est lancé, parmi ceux que le lanceur peut retenir (`domaine`). HEPG 35 l.29 ; HEPG 37 l.11 */
   domaine: ChoixNomme | null;
-  /** L'effet retenu d'un Sort dont l'effet racine est un `choix`, nommé par son invite (`effetAuChoix`). VDM 09 l.310 */
+  /** L'effet retenu d'un Sort dont l'effet racine est un `choix`, nommé par son invite (`effetAuChoix`). VDM 57 l.74 */
   effet: ChoixNomme | null;
-  /** Le cap des poussées au choix du Sort : à l'opposé du lanceur, ou l'un des huit caps (`directionDePoussee`). VDM 06 l.427 */
+  /** Le cap des poussées au choix du Sort : à l'opposé du lanceur, ou l'un des huit caps (`directionDePoussee`). VDM 39 l.186 */
   direction: ChoixNomme | null;
   forme: ChoixNomme | null;
   cibles: ChoixNomme | null;
   critique: ChoixNomme<CritChoice> | null;
   /** Les Blessures à perdre contre autant de DR quand le Sort échoue ; aucune n'est retenue avant le choix, qui les perd.
-   *  ADE II 04 l.452 */
+   *  ADE II 21 l.450 */
   blessures: ChoixNomme<number> | null;
   surincantation: SurincantationEnVue | null;
   /** Les pas de Surincantation de chaque axe ouvert, en choix réglés (`REGLAGE_DE_L_AXE`, `valeursDeLAxe`), chaque pas
@@ -206,7 +206,7 @@ export function refusDuChoixDeCibles(s: EtatDIncantation, id: IdDeChoixDeCibles)
     ?? (choixDeCiblesEnAttente(s).some((option) => option.id === id) ? null : { motif: 'choixDeCiblesNonOffert' });
 }
 
-/** Refus de l'option du sort dans la phase ou hors de celles qu'il offre. VDM 09 l.310 */
+/** Refus de l'option du sort dans la phase ou hors de celles qu'il offre. VDM 57 l.74 */
 export function refusDeLOptionDuSort(s: EtatDIncantation, id: IdDOptionDuSort): RaisonDuRefus | null {
   return refusDuReglage(s, 'effetAuChoix')
     ?? (optionsDuSortEnAttente(s).some((option) => option.id === id) ? null : { motif: 'optionDuSortNonOfferte' });
@@ -217,12 +217,12 @@ export function refusDuDomaine(s: EtatDIncantation, id: IdDeDomaineDuLancement):
   return refusDuReglage(s, 'domaine') ?? (domainesEnAttente(s).some((d) => d.id === id) ? null : { motif: 'domaineNonOffert' });
 }
 
-/** Refus du cap de poussée dans la phase ou hors des caps offerts. VDM 06 l.427 */
+/** Refus du cap de poussée dans la phase ou hors des caps offerts. VDM 39 l.186 */
 export function refusDuCapDePoussee(s: EtatDIncantation, id: IdDeCapDePoussee): RaisonDuRefus | null {
   return refusDuReglage(s, 'directionDePoussee') ?? (estCapDePoussee(id) ? null : { motif: 'capDePousseeNonOffert' });
 }
 
-/** Refus de `n` Blessures perdues contre autant de DR, hors de la phase ou des bornes. ADE II 04 l.452 */
+/** Refus de `n` Blessures perdues contre autant de DR, hors de la phase ou des bornes. ADE II 21 l.450 */
 export function refusDesBlessuresContreDR(s: EtatDIncantation, n: number): RaisonDuRefus | null {
   return refusDuReglage(s, 'blessuresContreDR')
     ?? (Number.isInteger(n) && n >= 1 && n <= (blessuresContreDREnAttente(s)?.max ?? 0) ? null : { motif: 'blessuresHorsBornes' });
@@ -499,7 +499,7 @@ export type IssueDuLancer =
   | { genre: 'touche'; coup: EntreeDuCoup };
 
 /** Issue de l'incantation ; `null` avant le jet, et pour un Sort qu'un Contre-sort peut encore annuler
- *  (`contreSortAttendu`) ou a annulé (#1004). LDB 46 l.22-32, l.156 */
+ *  (`contreSortAttendu`) ou a annulé (#1004). LDB 46 l.22-32, l.159 */
 function issueDeLIncantation(s: EtatDIncantation, sort: SpellLike): IssueDuLancer | null {
   const pc = incantationCourante(s);
   const res = pc?.result;

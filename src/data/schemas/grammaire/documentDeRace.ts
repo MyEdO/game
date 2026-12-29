@@ -1,7 +1,7 @@
 /**
  * Les SOUS-TABLES du document de race (`races.json`) : les jets d'Âge et de Taille, et les tableaux de couleur des
  * yeux et des cheveux, chacun à sa propre provenance (`source` ou `maison`, `refuserSansProvenance`) ; les suffixes
- * patronymiques sexués. LDB 05 l.627-633, l.705-768 ; NADJ 15 l.80-112 ; ADE II 02 l.278-315.
+ * patronymiques sexués. LDB 06 l.311-317, l.389-452 ; NADJ 51 l.80-112 ; ADE II 08 l.177-214.
  *
  * Structures du domaine (`structureDuDomaine`) : le document de race seul les compose.
  */
@@ -22,7 +22,7 @@ const DU_DOCUMENT_DE_RACE = { raison: 'une sous-table du document de race, que s
 
 const PROVENANCE = { source: { label: 'source' }, maison: { label: 'maison', texte: { regime: 'technique' } } } as const;
 
-/** Le dé en plus d'un jet dont l'un des dés tombe sur `face`, sous sa règle optionnelle. LDB 05 l.724 */
+/** Le dé en plus d'un jet dont l'un des dés tombe sur `face`, sous sa règle optionnelle. LDB 06 l.408 */
 const deEnPlusSchema = structureDuDomaine(nommerChamps(z.strictObject({ gatedByRule: ref('regleOptionnelle'), face: z.number().int().positive() }), {
   gatedByRule: { label: 'Règle optionnelle requise', hint: 'Règle optionnelle dont l’activation ajoute le dé' },
   face: { label: 'Face', hint: 'La face qui ajoute le dé, sur l’un des dés du jet' },
@@ -44,7 +44,7 @@ export const jetDeRaceSchema = structureDuDomaine(nommerChamps(z.strictObject({
   ...PROVENANCE,
 }), DU_DOCUMENT_DE_RACE);
 
-/** Rangée d'un tableau de couleur d'une race : LDB 05 l.744-768 ; NADJ 15 l.86-104 ; ADE II 02 l.286-311. Sa `couleur` du
+/** Rangée d'un tableau de couleur d'une race : LDB 06 l.428-452 ; NADJ 51 l.86-104 ; ADE II 08 l.185-210. Sa `couleur` du
  *  nuancier peint la figurine de qui l'a tirée (#5415) ; une rangée au choix n'en a aucune. */
 export const rangeeDeCouleurSchema = structureDuDomaine(nommerChamps(z.strictObject({
   ...plageEntiereSchema.shape,
@@ -78,7 +78,7 @@ export const tableauDeCouleurSchema = structureDuDomaine(nommerChamps(z.strictOb
   .superRefine((tableau, ctx) => refuserSansProvenance(tableau, ctx, 'du tableau')), META_DU_TABLEAU), DU_DOCUMENT_DE_RACE);
 
 /** Tableau de couleur des yeux d'une race, à sa provenance, tiré au dé de `eyes.json` autant de fois que ses `tirages`
- *  (`CouleursDesYeux`, deux couleurs au plus). LDB 05 l.716 */
+ *  (`CouleursDesYeux`, deux couleurs au plus). LDB 06 l.400 */
 export const tableauDesYeuxSchema = structureDuDomaine(nommerChamps(z.strictObject({
   ...FORME_DU_TABLEAU,
   tirages: z.number().int().min(1).max(2),
@@ -88,7 +88,7 @@ export const tableauDesYeuxSchema = structureDuDomaine(nommerChamps(z.strictObje
 }), DU_DOCUMENT_DE_RACE);
 export type TableauDeCouleurDeRace = z.output<typeof tableauDeCouleurSchema>;
 
-/** Suffixes patronymiques sexués d'une race. LDB 05 l.627-633 */
+/** Suffixes patronymiques sexués d'une race. LDB 06 l.311-317 */
 export const suffixesPatronymiquesSchema = structureDuDomaine(nommerChamps(z.strictObject({
   M: z.array(z.string()),
   F: z.array(z.string()),

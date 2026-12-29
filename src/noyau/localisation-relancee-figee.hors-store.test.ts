@@ -20,7 +20,7 @@ import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-/** La nouvelle Localisation se décide une fois par coup, choisie à la fenêtre ou tirée à l'application : LDB 18 l.53, l.55 ; LDB 17 l.68 ; LDB 23 l.209 ; AA 07 l.25, l.32 ; #1595. */
+/** La nouvelle Localisation se décide une fois par coup, choisie à la fenêtre ou tirée à l'application : LDB 18 l.53, l.55 ; LDB 17 l.68 ; LDB 23 l.207 ; AA 45 l.5, l.11 ; #1595. */
 
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const sword: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'sw', qualities: [] } as unknown as Weapon;
@@ -70,7 +70,7 @@ describe('Localisation relancée — choix forcé puis +1 DR (T3)', () => {
     H.fortune = 2;
     E.pos = { x: 11, y: 10 };
     E.wounds = blessuresDeBase(30, 0, E);
-    E.talents = [{ talentId: 'chanceux', times: 1 }] as never; // AA 07 l.67
+    E.talents = [{ talentId: 'chanceux', times: 1 }] as never; // AA 45 l.45
     banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), movementUsed: 0, movedPreAction: false, acted: false } });
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
     seedBattleRng(3);

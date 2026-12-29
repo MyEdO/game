@@ -16,8 +16,8 @@ import { deDeTirageSchema } from './des';
 
 export const castingKindSchema = enumNomme({ mineure: 'Magie mineure', arcane: 'Magie des Arcanes', invocation: 'Invocation', beni: 'Béni', chaos: 'Magie du Chaos', runique: 'Rune' });
 
-/** Les dés qu'une capacité « lancez deux fois, gardez l'un » double (`deuxJets`). MSRC 17 l.307 ; CRB 021 l.141 ;
- *  LDB 41 l.170 ; AA 13 l.57 ; CRB 021 l.17 */
+/** Les dés qu'une capacité « lancez deux fois, gardez l'un » double (`deuxJets`). MSRC 61 l.183 ; CRB 021 l.141 ;
+ *  LDB 41 l.170 ; AA 86 l.57 ; CRB 021 l.17 */
 export const genreDeDeuxJetsSchema = enumNomme({
   mutation: 'Mutation', initiative: 'Initiative', critique: 'Blessure critique', imparfaiteMineure: 'Imparfaite Mineure', imparfaiteMajeure: 'Imparfaite Majeure',
 });
@@ -25,7 +25,7 @@ export const genreDeDeuxJetsSchema = enumNomme({
 /** Un nombre fixe, ou le Bonus d'une Caractéristique du porteur. */
 const nombreOuBonus = z.lazy(() => z.union([nommerNoeud(z.number().int().min(0), { label: 'nombre' }), termeBonusDe]));
 
-/** Ce que le dernier Domaine tenu exige avant un Domaine de plus. LDB 46 l.177 ; CRB 070 l.159 ; HEPG 35 l.23 */
+/** Ce que le dernier Domaine tenu exige avant un Domaine de plus. LDB 46 l.180 ; CRB 070 l.159 ; HEPG 35 l.23 */
 export const seuilsDesDomainesSchema = nommerChamps(z.strictObject({ spells: z.number().int().min(1), augmentations: z.number().int().min(1).optional() }), {
   spells: { label: 'Sorts connus du Domaine précédent' }, augmentations: { label: 'Augmentations de sa Focalisation' },
 });
@@ -35,7 +35,7 @@ export const seuilsDesDomainesSchema = nommerChamps(z.strictObject({ spells: z.n
  *  choisit ses Sorts, comptés entre eux ; `unePrise` : chaque Sort payé est une prise de plus ; `corruption` : les Points
  *  que vaut chaque Sort obtenu ; `domaineSombreSeul` : un Domaine sombre s'apprend sans autre Domaine ; `domaineSuivant` :
  *  ce qu'un nouveau Domaine exige du précédent.
- *  LDB 10 l.625, l.681-687, l.705-709, l.715 ; LDB 46 l.177 ; CRB 021 l.31-35, l.115-121, l.346, l.466, l.744 ; CRB 070 l.159 */
+ *  LDB 10 l.625, l.681-687, l.705-709, l.715 ; LDB 46 l.180 ; CRB 021 l.31-35, l.115-121, l.346, l.466, l.744 ; CRB 070 l.159 */
 export const apprentissageDesSortsSchema = z.lazy(() => structureDuDomaine(nommerChamps(z.strictObject({
   offerts: nombreOuBonus,
   cout: z.number().int().min(0),
@@ -102,7 +102,7 @@ export const castingNumberModDe = <D extends z.ZodType<string, string>>(domaine:
 /** Le modificateur de NI d'une entrée, ses Domaines nommés au catalogue. */
 export const castingNumberModSchema = castingNumberModDe(idDe('domain'));
 
-/** Quantité fixe ou tirage de dés (`CountSpec`) : un entier de 1, ou un dé de tirage NdM. LDB 08 l.238, l.965, l.1667 #4056 */
+/** Quantité fixe ou tirage de dés (`CountSpec`) : un entier de 1, ou un dé de tirage NdM. LDB 08 l.236, l.961, l.1663 #4056 */
 export const countSpecSchema = z.union([
   nommerChamps(z.strictObject({ fixed: z.number().int().min(1) }), { fixed: { label: "fixé" } }),
   nommerChamps(z.strictObject({ roll: deDeTirageSchema }), { roll: { label: "jet" } }),

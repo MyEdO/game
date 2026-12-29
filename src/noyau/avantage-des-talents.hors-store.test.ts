@@ -199,7 +199,7 @@ describe('la menace d’un Test suit chacun de ses porteurs (CRB 021 l.105)', ()
   });
 });
 
-describe('un Test d’équipage : la ligne rendue avec le dé porte la source qu’il compte (MDG 14 l.13)', () => {
+describe('un Test d’équipage : la ligne rendue avec le dé porte la source qu’il compte (MDG 72 l.9)', () => {
   it('capitaine au Commandement, en combat', () => {
     const banc = banqueAvec(porteur());
     const { H } = heroFaceAUnEnnemi(banc, testScene());

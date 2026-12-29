@@ -306,7 +306,7 @@ const cadenceDuSiege = (s: Jeu, siege: number): Cadence =>
   (siege !== 0 && batailleEntreJoueurs(s) ? 'manuel' : cadenceDeTable(s));
 
 /** Qui mène le tour de `c` : le conducteur de son allégeance (`ActiveEffect.allegeance`), sinon lui-même ; `undefined` quand cette
- *  allégeance n'a pas de conducteur en action. ZI 13 l.193 */
+ *  allégeance n'a pas de conducteur en action. ZI 44 l.57 */
 function meneurDuTour(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): Combatant | undefined {
   const allegeance = effetAgissant(c, 'allegeance')?.allegeance;
   if (!allegeance) return c;
@@ -578,7 +578,7 @@ const routeDuVerbeDeJet = (verbe: RollVerb): Route => ({
  *  - le réglage du monde (`qui`, l'abandon de la séquence) : le siège du monde (`ROUTE_DU_MONDE`) ;
  *  - le réglage que le siège d'un autre combattant joue (`porteurDeLaValeur` : l'objet engagé dans un soin, LDB 74 l.41 ; LDB 67 l.13) : ce
  *    combattant ;
- *  - un réglage de rangée (l'arme d'enfoncement, EDO 11 l.93) : le combattant de la rangée (`pid`) ; la
+ *  - un réglage de rangée (l'arme d'enfoncement, EDO 80 l.15) : le combattant de la rangée (`pid`) ; la
  *    rangée d'un flux dont elle n'est pas un combattant (l'étape de cascade) : le repli universel ;
  *  - un réglage de l'incantation courante : son lanceur ;
  *  - un réglage d'une bande annulable (les participants d'un Test étendu) : qui l'a déclarée ;
@@ -767,7 +767,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['voterAuConseil', PAR_LE_HEROS_ARG1],
     ['briguerUnSiege', PAR_LE_HEROS_ARG1],
     ['proposerUneAffaire', PAR_LE_HEROS_ARG1],
-    // Le geste d'un héros du groupe hors combat : son Activité de marche (EDOC 05), sa mise à la table de jeu, sa fouille
+    // Le geste d'un héros du groupe hors combat : son Activité de marche (EDOC 053), sa mise à la table de jeu, sa fouille
     // d'un site (Lustria 84 l.44).
     ['affecterAuRang', PAR_ARG0],
     ['affecterAuRoleDeMarche', PAR_ARG0],

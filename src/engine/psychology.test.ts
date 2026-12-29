@@ -104,7 +104,7 @@ describe('Psychologie (pur)', () => {
     const foe = { id: 'f', kind: 'heros', groups: ['elfe'] } as unknown as Combatant;
     expect(targetedTrigger(self, [sourceCombattant(foe)], cat)).toBeNull();
   });
-  it('effectivePsychTraits : « Vous êtes mon meilleur ami ! » (ignoreAnimosity) retire Animosité/Préjugé, laisse le reste (LDB 09 l.480)', () => {
+  it('effectivePsychTraits : « Vous êtes mon meilleur ami ! » (ignoreAnimosity) retire Animosité/Préjugé, laisse le reste (LDB 09 l.478)', () => {
     const c = {
       psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }, { type: 'prejuge', cible: ciblePsy.groupe('nain') }, { type: 'haine', cible: ciblePsy.groupe('skaven') }],
       activeEffects: [{ label: 'Ivresse', bonus: 0, ignoreAnimosity: true }],
@@ -156,7 +156,7 @@ describe('Acquisition de Traits psychologiques (ADE II Annexe I, règle FACULTAT
     expect(parDefaut).toBeUndefined();
   });
 
-  it('une Haine de Trauma ne remplace pas l’Animosité possédée envers la même Cible (ADE II 09 l.15 : la promotion est propre à l’Animosité)', () => {
+  it('une Haine de Trauma ne remplace pas l’Animosité possédée envers la même Cible (ADE II 32 l.5 : la promotion est propre à l’Animosité)', () => {
     const elfes = ciblePsy.groupe('elfe');
     const c = mk({ psychTraits: [{ type: 'animosite', cible: elfes }] });
     expect(traitAcquis(c, 'haine', elfes)).toEqual({ type: 'haine', remplace: [] });
@@ -232,7 +232,7 @@ describe('Les lectures de Psychologie suivent le catalogue de leur partie', () =
   });
   const porteur = combattantDeTest({ kind: 'heros', engagedWith: [figurant.id], characteristics: { 'force-mentale': 35 } });
 
-  it('la visée relative lit la Mort Subite du figurant engagé dans cette partie (AA 07 l.65)', () => {
+  it('la visée relative lit la Mort Subite du figurant engagé dans cette partie (AA 45 l.43)', () => {
     const lectures = catalogues.map((cat) => vise(ciblePsy.groupe(groupe.id), sourceCombattant(figurant), 'percu', porteur, cat));
     expect(lectures).toEqual([false, true, false]);
     expect(lireC).not.toHaveBeenCalled();

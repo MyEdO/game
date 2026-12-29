@@ -77,11 +77,11 @@ const catalogue = catalogueDeTest({
   },
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
     id: 'mer-vivres-frais-peremption-jours', type: 'reglesOptionnelles', label: 'Péremption des vivres',
-    group: 'Voyage', kind: 'param', default: 7, min: 1, max: 30, ref: 'MDG 14 l.238',
+    group: 'Voyage', kind: 'param', default: 7, min: 1, max: 30, ref: 'MDG 76 l.5',
   }],
 });
 
-describe('Mal de mer (MDG 14) — cycle de maladie réutilisé', () => {
+describe('Mal de mer (MDG 75) — cycle de maladie réutilisé', () => {
   it('guérison (Test de fin réussi) → immunité « ne souffrira plus jamais de cette forme » (apresGuerison)', () => {
     const c = sick({ diseases: [maladieAuxDes('mal-de-mer', seq([]), undefined, catalogue)!] });
     // Fin de durée → le Test de fin part à la porte ; issue INJECTÉE : réussite → guérison.
@@ -93,7 +93,7 @@ describe('Mal de mer (MDG 14) — cycle de maladie réutilisé', () => {
   });
 });
 
-describe('Scorbut (MDG 14 l.232) — la Durée ne décroît qu’aux jours de vivres frais', () => {
+describe('Scorbut (MDG 75 l.31) — la Durée ne décroît qu’aux jours de vivres frais', () => {
   const scorbutDe = (jours: number) => contractDisease('scorbut', { incubation: 'instant', duration: enJours(jours) }, catalogue)!;
 
   it('sans vivre frais : la Durée reste entière, la maladie persiste', () => {
@@ -146,7 +146,7 @@ describe('Porteur sans fiche (`PorteurDeMaladies`) — même cycle qu’un PJ', 
     expect(contractionDue(equipage, 'verole-urticante', catalogue)).toBe(false);
   });
 
-  it('le Rhume commun mue en Pneumonie au même jour en pas d’une journée ou d’une heure (EDOC 08 l.122)', () => {
+  it('le Rhume commun mue en Pneumonie au même jour en pas d’une journée ou d’une heure (EDOC 052 l.75)', () => {
     const apres = (pas: number) => {
       const equipage: PorteurDeMaladies = {
         id: 'equipage', label: fixtureText('L’équipage'), kind: 'heros',
@@ -185,7 +185,7 @@ describe('Porteur sans fiche (`PorteurDeMaladies`) — même cycle qu’un PJ', 
     return 10 - equipage.diseases![0].minutesLeft / MINUTES_PER_DAY;
   };
 
-  it('la Durée décompte un jour par jour de vivre frais mangé, quel que soit le découpage de l’horloge (MDG 14 l.232)', () => {
+  it('la Durée décompte un jour par jour de vivre frais mangé, quel que soit le découpage de l’horloge (MDG 75 l.31)', () => {
     const fraisPuisBiscuits = [{ vivre: FRAIS, entre: 0, rations: 3 }, { vivre: BISCUITS, entre: 0, rations: 10 }];
     expect(decompte(fraisPuisBiscuits, 4, 4)).toBe(3);
     expect(decompte(fraisPuisBiscuits, 4, 1)).toBe(3);

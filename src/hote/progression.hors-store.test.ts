@@ -248,7 +248,7 @@ describe('le volet de la carrière : le niveau suivant et le changement de carri
     } finally { o.partie.fermer(); }
   });
 
-  it('la main principale perdue s’y rachète par rang de 100 PX, au malus que la fiche dit, jusqu’à le lever (LDB 18 l.263)', () => {
+  it('la main principale perdue s’y rachète par rang de 100 PX, au malus que la fiche dit, jusqu’à le lever (LDB 18 l.261)', () => {
     const o = partie({ ...sorcier(), xp: 500, traumas: avecSequelles([], permanentAmputations(['main-bras-ampute'], 'brasD')) });
     try {
       const bouton = () => boutonDe(volet(o.partie.etat(), 'carriere').elements, 'main-secondaire');
@@ -301,7 +301,7 @@ describe('le volet de la carrière : le niveau suivant et le changement de carri
 });
 
 describe('ce que le héros sait déjà : le composant d’un sort, l’emplacement à choix qu’il peut tenir', () => {
-  it('un sort de Domaine connu vend son composant au bout de sa ligne et au volet, au refus du geste (LDB 46 l.107-113)', () => {
+  it('un sort de Domaine connu vend son composant au bout de sa ligne et au volet, au refus du geste (LDB 46 l.110-116)', () => {
     const o = partie({ ...sorcier(), spells: ['choc', 'mur-de-feu'] });
     try {
       const etat = o.partie.etat();

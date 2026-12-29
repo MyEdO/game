@@ -194,7 +194,7 @@ describe('Stupide au Round 1, la pause validée avant le Test d’ouverture : h�
   });
 });
 
-describe('Stupide : l’IA qui perd son tour ne joue aucun geste de son budget (LDB 85 l.335 ; LDB 14 l.175-187)', () => {
+describe('Stupide : l’IA qui perd son tour ne joue aucun geste de son budget (LDB 85 l.335 ; LDB 14 l.173-185)', () => {
   it('Empêtrée, elle ne tente pas de se libérer : l’Action est perdue', () => {
     const { P } = monter('ia', false);
     projeterLesEtats(relu(P.id), [...relu(P.id).conditions, { id: 'empetre', value: 1 }]);

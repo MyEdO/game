@@ -2,7 +2,7 @@
  * Test de RÉCUPÉRATION par ACTION d'un État et son application (LDB 16 l.66, l.84) — SOURCE UNIQUE lue de la
  * DONNÉE (`EtatData.recover`), lue par l'étape `liberation` (`seRemettre`, combat/gestes/tour), son applier
  * (combat/) et l'entrave d'un coureur (`poursuiteComplexe.ts`). Le porteur de l'État teste, ou, pour un véhicule, son
- * équipage. MDG 13 l.489, l.586, l.674
+ * équipage. MDG 67 l.27, MDG 68 l.24, MDG 70 l.25
  */
 import { nomDe } from '../../engine/nom';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type ConditionInstance, type Difficulty, type EffectSource, type Entrave } from '../../engine/types';
@@ -88,16 +88,16 @@ export interface RecoverResolution {
   difficulty: Difficulty;
   /** Test OPPOSÉ (Empêtré contre l'entrave) ; absente : Test simple (En flammes). */
   opposition?: RecoverOpposition;
-  /** Seuil de DR d'un Test NON opposé, `escapeThreshold` de `entrave` ; exclut `opposition`. ZI 02 l.176 */
+  /** Seuil de DR d'un Test NON opposé, `escapeThreshold` de `entrave` ; exclut `opposition`. ZI 13 l.51 */
   requireSL?: number;
   /** L'entrave que ce Test affronte (`entraveLaPlusDure`). LDB 16 l.66 */
   entrave?: Entrave;
-  /** Dégâts de débattement, les plus forts des entraves présentes (`struggleDamage`). ZI 02 l.178 */
+  /** Dégâts de débattement, les plus forts des entraves présentes (`struggleDamage`). ZI 13 l.53 */
   struggleDamage?: number;
 }
 
 /** L'entrave la plus dure des pions encore présents de `cond` : un DR exigé l'emporte sur une Force, puis le plus grand, à
- *  égalité la dernière posée ; `source`, son combattant, et `active` s'il est en état d'agir. LDB 16 l.66 ; ZI 02 l.176 */
+ *  égalité la dernière posée ; `source`, son combattant, et `active` s'il est en état d'agir. LDB 16 l.66 ; ZI 13 l.51 */
 function entraveLaPlusDure(cond: ConditionInstance | undefined, combattants: readonly Combatant[], cat: Catalogue) {
   const enLice = (cond?.pionsLies ?? []).flatMap(({ entrave }) => {
     if (!entrave) return [];
@@ -115,9 +115,9 @@ const memeEntrave = (a: Entrave, b: Entrave | undefined): boolean =>
 
 /**
  * Résout les paramètres du Test de récupération d'un État pour `actor` — depuis `EtatData.recover`.
- * `opposedBy:'source'` (Empêtré) : contre l'entrave la plus dure (`entraveLaPlusDure`), son `escapeThreshold` d'abord (ZI 02 l.176),
+ * `opposedBy:'source'` (Empêtré) : contre l'entrave la plus dure (`entraveLaPlusDure`), son `escapeThreshold` d'abord (ZI 13 l.51),
  * sinon son `escapeStrength`, sinon la Force de sa source en état d'agir ; à défaut, Test simple. Renvoie `null` si l'État ne
- * déclare pas de `recover` (non récupérable par Action). `autrement` : l'autre Test que l'État offre. EDOC 07 l.182
+ * déclare pas de `recover` (non récupérable par Action). `autrement` : l'autre Test que l'État offre. EDOC 043 l.47
  */
 export function resolveRecoverTest(
   actor: Combatant,
@@ -150,7 +150,7 @@ export function resolveRecoverTest(
 }
 
 /** Ce qui ferme à `porteur` le Test qui retire son État `etat`, ou l'autre (`autrement`) : ce que la donnée demande
- *  (`recover.exige`). EDOC 07 l.180-182 */
+ *  (`recover.exige`). EDOC 043 l.45-47 */
 export function refusDeLaRecuperation(porteur: Combatant, etat: string, combattants: readonly Combatant[], cat: Catalogue, autrement = false): RaisonDuRefus | null {
   const recover = entreeDe('etats', etat, cat)?.recover;
   switch ((autrement ? recover?.autrement : recover)?.exige) {
@@ -168,7 +168,7 @@ export function refusDeLaRecuperation(porteur: Combatant, etat: string, combatta
 type TentativeDeRecuperation = Pick<RecoverResolution, 'entrave' | 'struggleDamage'> & { success: boolean; netSL: number };
 
 /** Le Test au contexte `ctx` retire de `porteur` l'État `etat` : ses `ops`, puis, l'État parti tout entier, ce que
- *  `EtatData.recover.ensuite` déclare, joué par la porte. MDG 12 l.331-350 ; MSRC 12 l.262-264 */
+ *  `EtatData.recover.ensuite` déclare, joué par la porte. MDG 56 l.135-154 ; MSRC 39 l.255-257 */
 function retirerParLeTest(get: Get, set: Set, porteur: Combatant, etat: string, ops: GameOp[], ctx: OpsCtx): Applique {
   const { catalogue } = get();
   const portait = stacks(porteur, etat, catalogue) > 0;
@@ -180,7 +180,7 @@ function retirerParLeTest(get: Get, set: Set, porteur: Combatant, etat: string, 
 }
 
 /** La tentative `tentative` de `porteur` sur l'État `etat`, au nom du geste `geste` : les pions
- *  de l'entrave affrontée partent d'abord, et un échec qui aggrave ajoute un pion de cette entrave. LDB 16 l.66, l.84 ; ZI 02 l.176, l.178 */
+ *  de l'entrave affrontée partent d'abord, et un échec qui aggrave ajoute un pion de cette entrave. LDB 16 l.66, l.84 ; ZI 13 l.51, l.53 */
 export function appliquerLaRecuperation(get: Get, set: Set, porteur: Combatant, etat: string, tentative: TentativeDeRecuperation, geste: EffectSource | undefined): Applique {
   const { catalogue, forgerUnId } = get();
   const { entrave } = tentative;
@@ -200,7 +200,7 @@ export function appliquerLaRecuperation(get: Get, set: Set, porteur: Combatant, 
 }
 
 /** Le Test étendu qui retire l'État `etat` de `porteur`, au jet `step` : le total atteint l'ôte tout entier, sinon l'État en
- *  porte le cumul (`drCumule`). MDG 13 l.489 ; LDB 12 l.170-185 ; CRB 076 l.111-113 */
+ *  porte le cumul (`drCumule`). MDG 67 l.27 ; LDB 12 l.170-185 ; CRB 076 l.111-113 */
 function reunirLesDR(get: Get, set: Set, porteur: Combatant, etat: string, step: CascadeStep & { result: CascadeRoll }, cible: number): Applique {
   const { catalogue, forgerUnId } = get();
   const avant = porteur.conditions.find((x) => x.id === etat)?.drCumule ?? 0;
@@ -216,13 +216,13 @@ function reunirLesDR(get: Get, set: Set, porteur: Combatant, etat: string, step:
   return [entree];
 }
 
-/** Les membres du bord sans fiche qui s'y mettent ensemble : leur nombre, et la valeur du Test qu'un seul jette pour tous. MDG 14 l.39 */
+/** Les membres du bord sans fiche qui s'y mettent ensemble : leur nombre, et la valeur du Test qu'un seul jette pour tous. MDG 72 l.34 */
 export interface CollectifDuBord { hommes: number; valeurDe: (test: TestDesigne) => number }
 
 /** L'étape du Test d'`acteur` qui retire l'État `etat` de `porteur`, lu de la donnée (`resolveRecoverTest`), sur la carte `carte`. Le jet
  *  de l'entrave s'y fige à l'ouverture : sa valeur figée sans porteur, sinon celui de sa source vivante. `equipage` : qui teste
  *  pour un véhicule, sous les Précipitations `pont`, un Test chacun, et un pour le `collectif` des membres sans fiche, ou un seul Test du groupe quand il est étendu ; `undefined` si nul ne peut le tenter.
- *  LDB 16 l.66, l.84 ; LDB 12 l.160, l.166 ; MDG 13 l.185, l.489, l.674 ; LDB 09 l.30 */
+ *  LDB 16 l.66, l.84 ; LDB 12 l.160, l.166 ; MDG 63 l.26, MDG 67 l.27, MDG 70 l.25 ; LDB 09 l.30 */
 export function etapeDeRecuperation(
   get: Get, porteur: Combatant, etat: string, carte: Pick<Parameters<typeof monoStep>[0], 'id' | 'kind' | 'label' | 'icon' | 'meta'> & { annulable?: BandeAnnulable },
   { acteur = porteur, equipage, autrement = false }: { acteur?: Combatant; equipage?: { membres: readonly Combatant[]; pont?: string; collectif?: CollectifDuBord }; autrement?: boolean } = {},
@@ -261,7 +261,7 @@ export function etapeDeRecuperation(
 }
 
 /** L'étape de l'Action par laquelle `porteur` retire son État `etat`, ou de l'`autrement` (`etapeDeRecuperation`), d'id `id`, au
- *  combat comme aux Rounds hors combat. LDB 16 l.66, l.84 ; EDOC 07 l.180-182 */
+ *  combat comme aux Rounds hors combat. LDB 16 l.66, l.84 ; EDOC 043 l.45-47 */
 export const etapeDeLiberation = (get: Get, porteur: Combatant, etat: string, carte: Pick<Parameters<typeof monoStep>[0], 'id' | 'meta'> & { annulable?: BandeAnnulable }, autrement = false): BuiltCascadeStep | undefined =>
   etapeDeRecuperation(get, porteur, etat, {
     ...carte, kind: 'liberation', label: t('fenetre.recuperation'),
@@ -269,7 +269,7 @@ export const etapeDeLiberation = (get: Get, porteur: Combatant, etat: string, ca
   }, { autrement });
 
 /** Ce que l'étape jetée `step` (`etapeDeRecuperation`) retire à `porteur`, au verdict du DR requis (`auDRRequis`) et aux DR
- *  nets de l'opposition (`oppositionDeLEtape`). LDB 16 l.66, l.84 ; ZI 02 l.176 */
+ *  nets de l'opposition (`oppositionDeLEtape`). LDB 16 l.66, l.84 ; ZI 13 l.51 */
 export function issueDeLaRecuperation(get: Get, set: Set, porteur: Combatant, step: CascadeStep & { result: CascadeRoll }): Applique {
   const etat = String(step.meta?.etat);
   if (step.extendedDrTarget != null) return reunirLesDR(get, set, porteur, etat, step, step.extendedDrTarget);

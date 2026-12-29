@@ -1,7 +1,7 @@
 /**
  * Les champs que se partagent les Sorts et les Miracles, chacun joué sur une fixture par le flux du banc : téléportation
  * différée, États à l'arrivée d'une invocation, cible sans défense, Test du lanceur, ivresse, corps consacré, mur.
- * LDB 42 l.78, l.94, l.110 ; LDB 48 l.286, l.546, l.679, l.725 ; LDB 50 l.94-106 ; EDOC 13 l.574 ;
+ * LDB 42 l.78, l.94, l.110 ; LDB 48 l.286, l.546, l.679, l.723 ; LDB 50 l.94-106 ; EDOC 104 l.183 ;
  * CRB 036 l.183 ; CRB 067 l.77, l.93, l.107 ; CRB 071 l.139, l.177, l.319, l.408, l.563 ; CRB 073 l.53 ; CRB 074 l.83
  */
 import { describe, expect, it } from 'vitest';
@@ -103,7 +103,7 @@ describe.each(COEURS)('téléportation (`teleport`), cœur %s', (coeur) => {
     banc.getState().cliquerLaCase({ x: 12, y: 5 });
     expect(relu(banc, 'mage').pos).toMatchObject({ x: 12, y: 5 });
   });
-  it('`auRoundSuivant` : il disparaît, nul ne le vise, puis il resurgit au Round suivant : LDB 48 l.725 ; CRB 071 l.319', () => {
+  it('`auRoundSuivant` : il disparaît, nul ne le vise, puis il resurgit au Round suivant : LDB 48 l.723 ; CRB 071 l.319', () => {
     const banc = combat(coeur, [pion('mage', 'heros', 5), pion('a', 'ennemi', 30)]);
     lancer(banc, 'mage', EMBUSCADE);
     banc.getState().cliquerLaCase({ x: 12, y: 5 });
@@ -163,7 +163,7 @@ describe.each(COEURS)('invocation (`summon`), cœur %s', (coeur) => {
   });
 });
 
-describe.each(COEURS)('cible sans défense (`sansDefense`), cœur %s : CRB 036 l.183 ; EDOC 13 l.574 ; CRB 074 l.83', (coeur) => {
+describe.each(COEURS)('cible sans défense (`sansDefense`), cœur %s : CRB 036 l.183 ; EDOC 104 l.183 ; CRB 074 l.83', (coeur) => {
   it('elle ne se défend plus et se frappe comme telle, sans tomber hors de combat', () => {
     const banc = combat(coeur, [pion('mage', 'heros', 0), pion('a', 'ennemi', 4), pion('b', 'ennemi', 5)]);
     lancer(banc, 'a', COCON);

@@ -150,11 +150,11 @@ export interface MachinerieDuNoyau {
   ouvrirLaGuerison: (targetId: IdDeCombattant, voulu?: SoinPret) => void;
   /** Ouvre l'étape du Test de Course vers `dest`, par `chemin` ou par le chemin du clic-sol (`resolveMovement`). LDB 15 l.41 */
   ouvrirLaCourse: (dest: Pt, chemin?: readonly Pt[]) => void;
-  /** Bordée (« Tir de batterie », MDG 14 l.128) : ouvre la modale du Test d'équipage des Artilleurs sur `targetId`. */
+  /** Bordée (« Tir de batterie », MDG 73 l.73) : ouvre la modale du Test d'équipage des Artilleurs sur `targetId`. */
   ouvrirLaBordee: (shipId: IdDeCombattant, targetId: IdDeCombattant) => void;
-  /** « Au Contact » (LDB 62 l.176, Option « Longueur d'arme ») : Test opposé de Corps à corps + choix du vainqueur. */
+  /** « Au Contact » (LDB 62 l.174, Option « Longueur d'arme ») : Test opposé de Corps à corps + choix du vainqueur. */
   ouvrirLAuContact: (targetId: IdDeCombattant) => void;
-  /** Empoignade (LDB 14 l.161) : action à son tour entre deux Empoignés ; `membre`, la gratuite de Tentacule qui la paie
+  /** Empoignade (LDB 14 l.159) : action à son tour entre deux Empoignés ; `membre`, la gratuite de Tentacule qui la paie
    *  au lieu de l'Action (LDB 85 l.405). */
   ouvrirLEmpoignade: (targetId: IdDeCombattant, membre?: string) => void;
   // ── La barre de l'actif : ses verbes (`VerbesDeLaBarre`) les appellent ──
@@ -165,18 +165,18 @@ export interface MachinerieDuNoyau {
    *  l'armement d'une offre jugée (`armerLOffre`) et le désarmement (`desarmerLeMode`). */
   poserLIntention: (actionId: IdDIntention | null) => void;
   // ── Navire ──
-  /** Manœuvre NAVALE (MDG 13) : vire le cap (`Dir8`) du navire `shipId` de `turnSteps` crans de 45°
+  /** Manœuvre NAVALE (MDG 59-70) : vire le cap (`Dir8`) du navire `shipId` de `turnSteps` crans de 45°
    *  (>0 = tribord/droite, <0 = bâbord/gauche) → re-mappe d'un coup TOUS ses arcs de bordée. */
   virerLeNavire: (shipId: IdDeCombattant, turnSteps: number) => void;
   /** Avance la coque `shipId` ET son équipage (à bord, formation rigide) de `cases` tuiles le long du cap
-   *  courant (`capEnCombat`, MDG 13), ou `vers` où un courant l'entraîne (MDG 13 l.522). Clampe aux bornes de scène. Une coque terrestre passe par-dessus `traverseId`, qui ne
+   *  courant (`capEnCombat`, MDG 67), ou `vers` où un courant l'entraîne (MDG 67 l.65). Clampe aux bornes de scène. Une coque terrestre passe par-dessus `traverseId`, qui ne
    *  l'arrête pas. `aReculons` : à l'opposé de son cap, qu'elle garde. Renvoie les cases réellement parcourues. */
   avancerLeNavire: (shipId: IdDeCombattant, cases: number, vers?: Dir8, traverses?: readonly IdDeCombattant[], aReculons?: boolean) => number;
   // ── Effets de scène ──
   ouvrirLeMarchand: (entityId: IdDEntiteDeScene) => void;
   /** Remet un document : l'estampille d'une remise neuve (`remise`). */
   remettreLeDocument: (doc: DocumentRemis) => void;
-  /** Ouvre la DÉSIGNATION d'un héros (Effet `designerHeros`, EDO 02 l.91) : `false` sans héros vivant — rien
+  /** Ouvre la DÉSIGNATION d'un héros (Effet `designerHeros`, EDO 16 l.17) : `false` sans héros vivant — rien
    *  à désigner, la suite se joue sans suspension. */
   ouvrirLaDesignation: (p: PendingDesignationHeros) => boolean;
   // ── Héros et possessions ──

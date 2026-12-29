@@ -1,4 +1,4 @@
-/** L'Exposition quotidienne du bâton qui attire Dhar. VDM 12 l.50 ; ADE II 04 l.430-432 ; MyEdO/game#741 */
+/** L'Exposition quotidienne du bâton qui attire Dhar. VDM 73 l.13 ; ADE II 21 l.428-430 ; MyEdO/game#741 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';

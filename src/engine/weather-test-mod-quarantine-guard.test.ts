@@ -5,7 +5,7 @@ import {
 } from '../../scripts/guards/lib/weatherTestModQuarantine.mjs';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 
-// QUARANTAINE des CANAUX météo (EDOC 8 l.82, #341 ; MDG 13 l.185, #1936). Le lecteur
+// QUARANTAINE des CANAUX météo (EDOC 052 l.35, #341 ; MDG 63 l.26, #1936). Le lecteur
 // `weatherTestMods` (qui produit la ligne « Météo : … ») n'est importable QUE par les étages de Test canoniques
 // (`combat.ts` : attack/defenseModifiers/baseTestMods ; `travelPostes.ts` : rangées d'Activité). Garde
 // STRUCTURELLE (doctrine « gardes structurelles, pas greps ») : pousser la météo dans une NOUVELLE surface
@@ -54,7 +54,7 @@ describe('quarantaine d’import — canal météo « Tests physiques » (#341)'
   it(`'${PRECIP_SYMBOL}' n’est importé QUE par le monteur canonique et le moteur de combat (${PRECIP_ALLOWED.join(', ')})`, () => {
     expect(
       offendersFor(PRECIP_SYMBOL, PRECIP_ALLOWED),
-      'Précipitations câblées site par site — déclarer `pont` sur la ligne de jet (`ligneDeJet.rollLine`, MDG 13 l.185), ou ÉDITER la whitelist (revue).',
+      'Précipitations câblées site par site — déclarer `pont` sur la ligne de jet (`ligneDeJet.rollLine`, MDG 63 l.26), ou ÉDITER la whitelist (revue).',
     ).toEqual([]);
   });
 

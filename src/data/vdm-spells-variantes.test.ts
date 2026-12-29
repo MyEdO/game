@@ -206,11 +206,11 @@ function ruleTextOf(node: unknown): string {
  * `ldb` = la formulation du Livre de base que la variante remplace (doit avoir disparu des deux).
  */
 const CONTRADICTIONS: { id: string; ref: string; vdm: RegExp[]; ldb: RegExp[] }[] = [
-  { id: 'illusion', ref: 'VDM 08 l.382', vdm: [/Intuition Complexe/i], ldb: [/Perception Complexe/i] },
-  { id: 'maitre-de-la-bete', ref: 'VDM 11 l.363', vdm: [/Bestial/, /Taille/], ldb: [] },
+  { id: 'illusion', ref: 'VDM 51 l.146', vdm: [/Intuition Complexe/i], ldb: [/Perception Complexe/i] },
+  { id: 'maitre-de-la-bete', ref: 'VDM 69 l.125', vdm: [/Bestial/, /Taille/], ldb: [] },
   {
     id: 'sang-de-la-terre',
-    ref: 'VDM 06 l.472',
+    ref: 'VDM 39 l.231',
     vdm: [/créatures vivantes|not Mort-vivant/],
     ldb: [/\(et vous, debout pieds nus\)/],
   },

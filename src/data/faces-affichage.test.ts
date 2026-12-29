@@ -27,7 +27,7 @@ describe('faces d’affichage : le texte FR de la donnée', () => {
     expect(advancementLabel('talents', { pick: 2, of: [{ id: 'guide-fluvial' }, { id: 'bonnes-jambes' }] })).toBe('2 parmi : Guide fluvial, Bonnes jambes');
   });
 
-  it('se rend « +N » depuis le catalogue (LDB 62 l.123 ; #4346 ; AA 08 l.496-497)', () => {
+  it('se rend « +N » depuis le catalogue (LDB 62 l.121 ; #4346 ; AA 62 l.64-65)', () => {
     const libelles = (id: string) => findTrappingById(id)!.qualities.map((q) => qualityRefLabel(qualityInstance(q)));
     expect(libelles('petites-munitions-et-poudre')).toEqual(['À Explosion +1']);
     expect(libelles('ferraille-et-poudre')).toContain('Tir de zone +3');

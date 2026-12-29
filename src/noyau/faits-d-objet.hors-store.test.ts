@@ -1,8 +1,8 @@
 /**
  * LES FAITS D'OBJET (#4574), par le chemin produit (banc du noyau) : chacun est la seule voix de sa conséquence, une par
  * surface. La Déviation de l'automate porte l'armure entamée avec sa Localisation (LDB 63 l.30) ; l'Atout Taille entame
- * l'armure touchée (LDB 62 l.307) ; l'étape d'affichage du Piège-lame porte la lame brisée, lâchée ou retenue
- * (LDB 62 l.280) ; la Maladresse tirée prévoit ce que sa validation fait de l'arme, puis le dit (LDB 14 l.21-30).
+ * l'armure touchée (LDB 62 l.305) ; l'étape d'affichage du Piège-lame porte la lame brisée, lâchée ou retenue
+ * (LDB 62 l.278) ; la Maladresse tirée prévoit ce que sa validation fait de l'arme, puis le dit (LDB 14 l.21-30).
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -86,8 +86,8 @@ describe('la Déviation de l’automate (LDB 63 l.30)', () => {
 });
 
 /** L'Atout Taille entame l'armure de la Localisation touchée : le fait que la rangée prévoit, au journal du coup.
- *  LDB 62 l.307 */
-describe('l’Atout Taille (LDB 62 l.307)', () => {
+ *  LDB 62 l.305 */
+describe('l’Atout Taille (LDB 62 l.305)', () => {
   it('la touche sur une Localisation armée met au journal du coup l’armure entamée, égale au fait prévu', () => {
     const hache: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [{ id: 'taille' }] };
     const e = mk('ennemi', 'e1', { weapons: [hache], pos: { x: 1, y: 0 } });
@@ -102,7 +102,7 @@ describe('l’Atout Taille (LDB 62 l.307)', () => {
   });
 });
 
-describe('le Piège-lame (LDB 62 l.280 ; LDB 60 l.30 ; AA 08 l.236)', () => {
+describe('le Piège-lame (LDB 62 l.278 ; LDB 60 l.30 ; AA 55 l.15)', () => {
   /** Hilda pare et piège l'`arme` d'Ulrich : marge nette `marge`. Rend l'étape d'affichage de l'issue. */
   function pieger(marge: number, arme: Weapon = epee, over: Partial<Combatant> = {}): CascadeStep | undefined {
     seedBattleRng(7);
@@ -200,7 +200,7 @@ describe('la Maladresse tirée (LDB 14 l.21-30)', () => {
     expect(objetsAuJournal().map((f) => f.issue), 'le journal dit la casse, puis l’usure').toEqual(['brisee', 'usee']);
   });
 
-  it('Bâclé, objet source (LDB 60 l.50 ; LDB 62 l.135) : la casse brise l’objet, le Dégât d’arme l’use sans le briser une seconde fois', () => {
+  it('Bâclé, objet source (LDB 60 l.50 ; LDB 62 l.133) : la casse brise l’objet, le Dégât d’arme l’use sans le briser une seconde fois', () => {
     const item = { ...itemFromTrappingById('arme-simple', idsDeTest)!, equipped: true };
     const arme = { ...weaponFromItem(item), qualities: [{ id: 'bacle' }] } as Weapon;
     tirer(arme, ARME_ABIMEE, { items: [item] });
@@ -249,7 +249,7 @@ describe('la Maladresse tirée (LDB 14 l.21-30)', () => {
     expect(faitsDe(g().battle!.log.map((l) => l.entree)).map((f) => [f.genre, f.valeur]), 'le prévu est l’appliqué').toEqual(attendus);
   });
 
-  it('Incident de tir d’une arme d’équipe (MDG 12 l.466) : la fenêtre prévoit les Blessures du porteur, puis du servant exposé, que la validation applique', () => {
+  it('Incident de tir d’une arme d’équipe (MDG 58 l.29) : la fenêtre prévoit les Blessures du porteur, puis du servant exposé, que la validation applique', () => {
     const arme = { ...gourdin, trappingId: 'gourdin', qualities: [{ id: 'arme-d-equipe' }] } as Weapon;
     auCoeur5e();
     tirer(arme, EXPLOSION, { mannedPoste: { crewIds: ['hilda', 'aide'], item: { uid: 'piece', kind: 'ranged', qualities: [] } } as never }, [mk('heros', 'aide', { advantage: elanFixe(1) })], INCIDENT_A_TIRER);

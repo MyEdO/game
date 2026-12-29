@@ -1,4 +1,4 @@
-/** Les Tests d'équipage du voyage : seuil, enjeu, soutien, chanson et manque de bras. MDG 14 l.13-55 */
+/** Les Tests d'équipage du voyage : seuil, enjeu, soutien, chanson et manque de bras. MDG 72 l.9-50 */
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { buildSeaPlan } from './voyageEnMer/traversee';
@@ -51,13 +51,13 @@ import {
 poserLeBancDeMer();
 
 /**
- * SEUIL DE SUCCÈS d'un Test d'équipage résolu PAR CASCADE (#1019) — MDG 14 l.13. La machinerie de batch
+ * SEUIL DE SUCCÈS d'un Test d'équipage résolu PAR CASCADE (#1019) — MDG 72 l.9. La machinerie de batch
  * (`cascade.ts`) est sous quarantaine d'import naval (#328) : le flux propriétaire lui INJECTE son
  * prédicat (`reglesDeSucces['crew-test']`), l'étape ne portant que l'id.
  * Sans cette injection, une étape de voyage retomberait sur le seuil générique et IGNORERAIT la règle
  * optionnelle `equipage-zero-dr-succes`.
  */
-describe('Test d’équipage par CASCADE — seuil de succès injecté par le flux naval (MDG 14 l.13, #1019)', () => {
+describe('Test d’équipage par CASCADE — seuil de succès injecté par le flux naval (MDG 72 l.9, #1019)', () => {
   beforeEach(freshState);
 
   /** Avance la journée jusqu'à l'étape d'équipage `kind` (non encore jouée), et la rend. */
@@ -90,13 +90,13 @@ describe('Test d’équipage par CASCADE — seuil de succès injecté par le fl
     return { sl: committed.result!.sl, success: committed.result!.success };
   }
 
-  it('DR total 0 → ÉCHEC par défaut (« 1 DR ou plus … est un succès », l.13)', () => {
+  it('DR total 0 → ÉCHEC par défaut (« 1 DR ou plus … est un succès », MDG 72 l.9)', () => {
     const r = crewStepAtZero();
     expect(r.sl).toBe(0);
     expect(r.success).toBe(false);
   });
 
-  it('DR total 0 → SUCCÈS sous la règle optionnelle « 0 DR compte comme un succès » (l.13, 2ᵉ phrase)', () => {
+  it('DR total 0 → SUCCÈS sous la règle optionnelle « 0 DR compte comme un succès » (2ᵉ phrase de MDG 72 l.9)', () => {
     permettreLeSuccesDEquipageAZero();
     const r = crewStepAtZero();
     expect(r.sl).toBe(0);
@@ -112,21 +112,21 @@ describe('Test d’équipage par CASCADE — seuil de succès injecté par le fl
   /** Le Manque de bras que l'étape verse à l'agrégat : DR plat (Moral 75, sans saboteur ni trait : lui seul) et plafond. */
   const manqueDeBras = (step: CascadeStep) => ({ dr: Number(step.meta?.aggregateFlatDR ?? 0), plafond: step.meta?.aggregateCapTo });
 
-  it('petit équipage à qui manque un bras : −2 DR et jamais mieux qu’un Succès Minime (MDG 14 l.55)', () => {
+  it('petit équipage à qui manque un bras : −2 DR et jamais mieux qu’un Succès Minime (MDG 72 l.50)', () => {
     expect(manqueDeBras(progressionAvec('cogue', 4))).toEqual({ dr: -2, plafond: 1 }); // 3 héros + 4 = 7, (É) 8
   });
 
-  it('les héros comptent dans le minimum (MDG 13 l.77)', () => {
+  it('les héros comptent dans le minimum (MDG 61 l.41)', () => {
     expect(manqueDeBras(progressionAvec('cogue', 5))).toEqual({ dr: 0, plafond: undefined }); // 3 héros + 5 = 8
   });
 
-  it('grand navire : −2 DR par tranche de 10 % manquante, rien sous la première (MDG 14 l.55)', () => {
+  it('grand navire : −2 DR par tranche de 10 % manquante, rien sous la première (MDG 72 l.50)', () => {
     expect(manqueDeBras(progressionAvec('loup-imperial', 24))).toEqual({ dr: -2, plafond: 1 }); // 27/30 : 10 %
     freshState();
     expect(manqueDeBras(progressionAvec('loup-imperial', 25))).toEqual({ dr: 0, plafond: undefined }); // 28/30 : 6,7 %
   });
 
-  it('le minimum est le (É) de la propulsion du jour : 5 bras tiennent les voiles d’un langskip, pas ses avirons (MDG 12 l.43)', () => {
+  it('le minimum est le (É) de la propulsion du jour : 5 bras tiennent les voiles d’un langskip, pas ses avirons (MDG 54 l.43)', () => {
     expect(manqueDeBras(progressionAvec('langskip', 2))).toEqual({ dr: 0, plafond: undefined }); // voile (É) 4
     const plan = get().travelPlan!;
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, modeToday: 'avirons' } } });
@@ -155,7 +155,7 @@ describe('Test d’équipage par CASCADE — seuil de succès injecté par le fl
     expect(tentables.every((r) => r.result === null)).toBe(true); // les N autres attendent LEUR jet
   });
 
-  it('membre qui ne peut pas tenter son rôle : total = Σ des N jets + DR plats (MDG 14 l.13)', () => {
+  it('membre qui ne peut pas tenter son rôle : total = Σ des N jets + DR plats (MDG 72 l.9)', () => {
     const muet = barreSansVoile();
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
     const step = driveToCrewStep('equipage-progression')!;
@@ -205,7 +205,7 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
   }
 
   /** Étape À PARTICIPANTS déjà agrégée (`commitStep`/`aggregateBatchStep`, #275 Décision 4 cran 1) —
-   *  `result.sl` = total agrégé, `result.success` = total ≥ 1 (MDG 14 l.13). */
+   *  `result.sl` = total agrégé, `result.success` = total ≥ 1 (MDG 72 l.9). */
   function step(kind: GenreDeCascade, sl: number, success = sl >= 1): CascadeStep {
     return { id: kind, kind, label: fixtureText(kind), result: { roll: 0, target: 0, sl: drFixe(sl), success: verdictFixe(success) }};
   }
@@ -216,12 +216,12 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
   /** L'applier du Test, puis les dés qu'il ouvre, posés à `des`. */
   const enChaine = (kind: GenreDeCascade, sl: number, ...des: number[]) => appliquerEnChaine(get, set, step(kind, sl), desEnSuite(des));
 
-  it('entretien : réussite (total ≥ 1) → réparation temporaire 1d10 Blessures, PERSISTÉE (#30 ; MDG 14 l.122 + ch.13 l.645)', () => {
+  it('entretien : réussite (total ≥ 1) → réparation temporaire 1d10 Blessures, PERSISTÉE (#30 ; MDG 73 l.67 + MDG 69 l.11)', () => {
     const plan = planWithSea();
     plan.vehicle!.wounds.current = 30; // coque endommagée (max 50 : cogue)
     enChaine('equipage-entretien', 1, 7);
     expect(get().vessel!.wounds!.current).toBe(37);
-    expect(apply('equipage-entretien', 0)).toBeUndefined(); // MDG 14 l.13
+    expect(apply('equipage-entretien', 0)).toBeUndefined(); // MDG 72 l.9
     expect(get().vessel!.wounds!.current).toBe(37);
   });
 
@@ -229,14 +229,14 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
     const plan = planWithSea();
     set({ travelPlan: { ...plan, kmDone: 100 } });
     const before = get().travelPlan!.km;
-    enChaine('equipage-orientation', -6, 4); // 4 + 2 = 6 : +10 %, MDG 13 l.327
+    enChaine('equipage-orientation', -6, 4); // 4 + 2 = 6 : +10 %, MDG 64 l.24
     expect(get().travelPlan!.km).toBe(before + (before - 100) * 0.1);
   });
 
   const deriver = (face: number) => enChaine('equipage-orientation', -4, face);
   const reste = () => get().travelPlan!.km - get().travelPlan!.kmDone;
 
-  it('retards du cap : seul le plus lourd de la traversée compte, le journal dit celui qui l’est déjà (MDG 13 l.327-328)', () => {
+  it('retards du cap : seul le plus lourd de la traversée compte, le journal dit celui qui l’est déjà (MDG 64 l.24-25)', () => {
     planWithSea();
     const depart = reste();
     deriver(4);
@@ -250,7 +250,7 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
     expect(reste()).toBeCloseTo(depart * 1.25);
   });
 
-  it('retards du cap, règle `mer-retards-de-cap-cumules` active : chacun s’ajoute au reste de la route (MDG 13 l.327-328)', () => {
+  it('retards du cap, règle `mer-retards-de-cap-cumules` active : chacun s’ajoute au reste de la route (MDG 64 l.24-25)', () => {
     poserLaRegle('mer-retards-de-cap-cumules', true);
     planWithSea();
     const depart = reste();
@@ -259,7 +259,7 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
     expect(reste()).toBeCloseTo(depart * 1.1 * 1.25);
   });
 
-  it.each([[{ cause: 'avaries' }, 1], [{ cause: 'echoue' }, 1], [{ cause: 'test' }, 1.1]] as const)('changement de cap un jour à la cause %j : un navire arrêté n’en prend pas (MDG 13 l.310, l.327-328)', (causeDuJour, allonge) => {
+  it.each([[{ cause: 'avaries' }, 1], [{ cause: 'echoue' }, 1], [{ cause: 'test' }, 1.1]] as const)('changement de cap un jour à la cause %j : un navire arrêté n’en prend pas (MDG 64 l.7, l.24-25)', (causeDuJour, allonge) => {
     poserLaRegle('mer-retards-de-cap-cumules', true);
     planWithSea();
     set({ travelPlan: { ...get().travelPlan!, sea: { ...get().travelPlan!.sea!, causeDuJour } } });
@@ -282,7 +282,7 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
     expect(get().vessel!.criticals?.length ?? 0).toBe(0);
   });
 
-  it('phare : réussite → le signal est perçu (MDG 13 l.334)', () => {
+  it('phare : réussite → le signal est perçu (MDG 64 l.31)', () => {
     planWithSea();
     apply('equipage-phare', 1, true);
     expect(get().travelPlan!.sea!.signalPercu).toBe(true);
@@ -294,7 +294,7 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
     expect(get().travelPlan!.sea!.signalPercu).toBe(false);
   });
 
-  it('extermination : progression cumulée jusqu’à extermination complète (MDG 14 l.98-104)', () => {
+  it('extermination : progression cumulée jusqu’à extermination complète (MDG 73 l.43-49)', () => {
     planWithSea();
     set({ vessel: { ...get().vessel!, infestation: { label: 'Rats', crewTestType: 'extermination-nuisibles', difficulty: 'intermediaire', drCible: 5, progres: 0, chaqueNuit: EMPTY_FLOW } } });
     const extermination = (sl: number) => applierDe('equipage-extermination')!(get, set, { ...step('equipage-extermination', sl, true), extendedDrTarget: 5 }, undefined, { steps: [], index: 0 });
@@ -304,7 +304,7 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
     expect(get().vessel!.infestation).toBeUndefined();
   });
 
-  it('extermination : chaque Test avance l’horloge des heures de son propre dé (MDG 14 l.100 ; #7081)', () => {
+  it('extermination : chaque Test avance l’horloge des heures de son propre dé (MDG 73 l.45 ; #7081)', () => {
     planWithSea();
     set({ vessel: { ...get().vessel!, infestation: { label: 'Rats', crewTestType: 'extermination-nuisibles', difficulty: 'intermediaire', drCible: 5, progres: 0, chaqueNuit: EMPTY_FLOW } } });
     const heures = [[3, 7], [2, 4]].map(([sl, face]) => {
@@ -316,7 +316,7 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
     expect(heures).toEqual([7, 4]);
   });
 
-  it.each([1, 9])('voyage-rapide : calcule ET applique le palier (Rude épreuve, l.28), dés à %i', (face) => {
+  it.each([1, 9])('voyage-rapide : calcule ET applique le palier (Rude épreuve, MDG 78 l.28), dés à %i', (face) => {
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])!;
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, fast: { days: 3, weeks: 0 } } } });
     const n = get().journal.length;
@@ -330,7 +330,7 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
     expect(get().journal.slice(n)[0], 'le palier atteint ouvre son récit par sa fiche, sa prose lue au Codex (#4574)').toEqual({ sorte: 'donnee', cible: { category: 'seaFastVoyage', id: atteint }, detail: { nature: 'prose' } });
   });
 
-  it.each(['equipage-voyage-rapide', 'testDEquipage'] as const)('%s : un total de Rude épreuve à −2 DR retire 2 points de Moral au navire, un total positif aucun (MDG 14 l.110, MDG 15 l.27)', (kind) => {
+  it.each(['equipage-voyage-rapide', 'testDEquipage'] as const)('%s : un total de Rude épreuve à −2 DR retire 2 points de Moral au navire, un total positif aucun (MDG 73 l.55, MDG 78 l.27)', (kind) => {
     const traverser = (sl: number): number => {
       set({ vessel: { ...get().vessel!, jauges: { ...get().vessel!.jauges, ...moralDeTest() } } });
       const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])!;
@@ -345,7 +345,7 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
     expect(traverser(3)).toBe(75);
   });
 
-  it('le capitaine Commandant émérite ajoute son niveau en DR au Test d’équipage qu’il réussit (MDG 09 l.54)', () => {
+  it('le capitaine Commandant émérite ajoute son niveau en DR au Test d’équipage qu’il réussit (MDG 39 l.54)', () => {
     const dr = (times: number): number => {
       const [capitaine, ...compagnons] = get().party;
       set({ party: [{
@@ -386,7 +386,7 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
   });
 });
 
-describe('Précipitations sur le pont — Tests d’équipage du jour de mer (MDG 13 l.185-200, #1936)', () => {
+describe('Précipitations sur le pont — Tests d’équipage du jour de mer (MDG 63 l.26-41, #1936)', () => {
   beforeEach(freshState);
 
   const MALUS_TRES_ABONDANTES: Record<string, number> = {
@@ -474,13 +474,13 @@ describe('Précipitations sur le pont — Tests d’équipage du jour de mer (MD
     for (const r of mouille) expect(r.mods).toContainEqual(expect.objectContaining(METEO_CARAC));
   });
 
-  it('ÉPUISEMENT par le chemin joueur (`runSeaDay`) : sous Très abondantes, la cible vaut celle du temps sec − 10, et le même dé fait l’Exténué (MDG 13 l.111, l.185, l.200)', () => {
+  it('ÉPUISEMENT par le chemin joueur (`runSeaDay`) : sous Très abondantes, la cible vaut celle du temps sec − 10, et le même dé fait l’Exténué (MDG 61 l.72, MDG 63 l.26, l.41)', () => {
     const extenue = (id: string): number => get().party.find((h) => h.id === id)?.conditions.find((c) => c.id === 'extenue')?.value ?? 0;
     /** Joue la journée de rythme forcé jusqu'à la bande d'Épuisement, puis la draine au dé `de(rangée)`. */
     const journee = (precip: 'aucune' | 'tres-abondantes', de: (id: string, target: number) => number) => {
       freshState();
       seedBattleRng(7);
-      // Forcer le rythme est un Test de Voile (MDG 13 l.95-107) : un marin au moins doit pouvoir le tenter.
+      // Forcer le rythme est un Test de Voile (MDG 61 l.58-68) : un marin au moins doit pouvoir le tenter.
       set({ party: get().party.map((h) => ({ ...h, skills: [...h.skills.filter((sk) => sk.id !== 'voile'), { id: 'voile', spec: 'cogue', characteristic: 'agilite', advances: 10 }] })) } as never);
       const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { pace: 1, cadence: 'jourParJour' })!;
       set({ travelPlan: { ...plan, sea: { ...plan.sea!, daysAtSea: 1, forcePace: 1, paceToday: undefined, weather: { ...plan.sea!.weather, temperature: 'mediane', precipitations: precip, vent: 'brise-fraiche' } } } });
@@ -504,7 +504,7 @@ describe('Précipitations sur le pont — Tests d’équipage du jour de mer (MD
     expect(mouille.map((r) => r.gagne), 'sous la pluie : le même dé échoue, l’applier pose l’Exténué').toEqual(mouille.map(() => 1));
   });
 
-  /** MDG 13 l.187-200 : écart de cible imposé par chaque palier à un Test de chacune des trois familles. */
+  /** MDG 63 l.28-41 : écart de cible imposé par chaque palier à un Test de chacune des trois familles. */
   const PALIERS = [
     { precip: 'legeres', physique: -10, manoeuvre: 0, autre: 0 },
     { precip: 'abondantes', physique: -20, manoeuvre: -10, autre: 0 },
@@ -582,7 +582,7 @@ describe('Soutien — il entre dans la CIBLE de toute étape soutenue (#1117)', 
     expect(inexplique(st!), 'aucune chip « autres » : tout est nommé').toBe(0);
   });
 
-  it('« Survitesse » : le navire teste, aucun Soutien de l’équipage n’entre dans la cible (MDG 13 l.125)', () => {
+  it('« Survitesse » : le navire teste, aucun Soutien de l’équipage n’entre dans la cible (MDG 62 l.15)', () => {
     seaDay({ forcePace: 1, milesToday: 50, effMToday: 12 });
     const steps = buildOverspeedSteps(get);
     expect(steps.length).toBeGreaterThan(0);
@@ -606,7 +606,7 @@ describe('Soutien — il entre dans la CIBLE de toute étape soutenue (#1117)', 
     expect(attendu).toBe(st.base! + soutienDe(st) + modificateurDeDifficulte(st.difficulty!, '4e'));
   });
 
-  it('« Forcer le rythme » : les seuls participants retenus manient la voile du jour (MDG 13 l.111 ; LDB 12 l.189)', () => {
+  it('« Forcer le rythme » : les seuls participants retenus manient la voile du jour (MDG 61 l.72 ; LDB 12 l.189)', () => {
     seaDay({ forcePace: 1, paceToday: undefined });
     runSeaDay(get, set);
     const etape = () => get().pendingCascade!.participants.find((x) => x.kind === 'mer-forcer-le-rythme')!;
@@ -631,7 +631,7 @@ describe('Soutien — il entre dans la CIBLE de toute étape soutenue (#1117)', 
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { pace: 1, cadence: 'jourParJour' })!;
     set({ travelPlan: plan });
     runSeaDay(get, set);
-    // Répond « Navigation » au choix de Progression (MDG 14 l.63).
+    // Répond « Navigation » au choix de Progression (MDG 73 l.9).
     avanceJusquAuGenre(get, 'merProgressionChoix');
     avanceEtapeCascade(get, undefined, () => 'nav');
     const nav = get().pendingCascade!.participants.find((x) => x.kind === 'merProgressionNavigation');
@@ -642,7 +642,7 @@ describe('Soutien — il entre dans la CIBLE de toute étape soutenue (#1117)', 
     expect(nav!.clamped, 'l’écrêtage est MESURÉ à la construction').toBeTruthy();
   });
 
-  it('« Survitesse » sous ÉTAT du groupe : la cible reste l’Endurance du navire ± la Difficulté (MDG 12 l.60)', () => {
+  it('« Survitesse » sous ÉTAT du groupe : la cible reste l’Endurance du navire ± la Difficulté (MDG 54 l.59)', () => {
     seaDay({ forcePace: 1, milesToday: 50, effMToday: 12 });
     set({ party: get().party.map((h) => ({ ...h, conditions: [{ id: 'empoisonne', value: 1 }] })) } as never);
     const porteur = get().party[0]!;
@@ -660,8 +660,8 @@ describe('Soutien — il entre dans la CIBLE de toute étape soutenue (#1117)', 
 /**
  * #1117 volet E — l'ENJEU d'un Test d'équipage disait la règle-cadre (« ce Test peut être remplacé
  * par un Test d'équipage »), qui n'apprend rien au joueur sur ce qu'il risque. Deux contrats :
- * l'enjeu AFFICHÉ décrit l'EFFET du jet (catalogue `stakes.json`), et le VERBATIM MDG 14 se
- * lit à un clic (fiche `regles.json` portée par le type). Et le choix ouvert par MDG 14 l.63
+ * l'enjeu AFFICHÉ décrit l'EFFET du jet (catalogue `stakes.json`), et le VERBATIM MDG 71-77 se
+ * lit à un clic (fiche `regles.json` portée par le type). Et le choix ouvert par MDG 73 l.9
  * (« vous pouvez effectuer un Test d'équipage au lieu d'un Test de Navigation ») est POSÉ au joueur.
  */
 describe('Tests d’équipage — enjeu d’EFFET, règle en fiche, choix de Progression (#1117)', () => {
@@ -695,7 +695,7 @@ describe('Tests d’équipage — enjeu d’EFFET, règle en fiche, choix de Pro
     set({ party: get().party.map((h) => ({ ...h, skills: h.skills.filter((sk) => sk.id !== 'voile') })) });
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
     const choix = avanceJusquAuGenre(get, 'merProgressionChoix');
-    expect(choix, 'le choix MDG 14 l.63 reste posé').toBeTruthy();
+    expect(choix, 'le choix MDG 73 l.9 reste posé').toBeTruthy();
     const nav = choix!.options!.find((o) => o.key === 'nav');
     expect(nav, 'la voie Navigation est présente').toBeTruthy();
     expect(nav!.refus).toEqual({ motif: 'nonTentable', qui: null, quoi: { skill: { id: 'voile', spec: 'cogue' } } });
@@ -727,7 +727,7 @@ describe('Tests d’équipage — enjeu d’EFFET, règle en fiche, choix de Pro
 /**
  * #1153 L2bis (sonde du juge B2) — la rangée d'un contributeur de Test d'équipage se lit comme un jet
  * mono : base NUE (`LDB 09 l.17`) et TOUT le reste NOMMÉ. Le modificateur de chanson de marin
- * (`MDG 09 l.224` : « un modificateur de +10 sur les Tests individuels de chaque membre d'équipage
+ * (`MDG 41 l.75` : « un modificateur de +10 sur les Tests individuels de chaque membre d'équipage
  * impliqué dans un Test d'équipage », donnée `sea-shanties.json`) est FONDU par `crewRoleValue` : il
  * doit ressortir en chip portant le NOM de la chanson, sinon la rangée ment de +10.
  */
@@ -767,7 +767,7 @@ describe('Test d’équipage — la chanson de marin est NOMMÉE sur la rangée 
 });
 
 /**
- * MANQUE DE BRAS — MDG 14 l.55, verbatim : « Même en occupant deux rôles, il peut être impossible de
+ * MANQUE DE BRAS — MDG 72 l.50, verbatim : « Même en occupant deux rôles, il peut être impossible de
  * remplir le nombre minimum de membres d'équipage requis. Dans ce cas, les résultats du Test
  * d'équipage subissent –2 DR et ne peuvent jamais être meilleurs qu'un Succès Minime. »
  *
@@ -776,7 +776,7 @@ describe('Test d’équipage — la chanson de marin est NOMMÉE sur la rangée 
  * non-viabilité du groupe est constatée par l'invariant HORS COMBAT (`checkPartyWiped`), qui présente
  * l'écran de défaite et purge le voyage.
  */
-describe('aucun PJ apte : la journée se joue au plancher de Manque de bras (MDG 14 l.55)', () => {
+describe('aucun PJ apte : la journée se joue au plancher de Manque de bras (MDG 72 l.50)', () => {
   beforeEach(freshState);
 
   it('la Progression se fait au plancher, sans Test d’équipage posé, puis la défaite est CONSTATÉE', () => {

@@ -1,6 +1,6 @@
 /**
- * La pitance réglée au repos est le garde-manger du jour franchi pendant lui (#4770). LDB 18 l.337-343 ; MDG 14 l.238 ;
- * LDB 66 l.20 ; LDB 09 l.554
+ * La pitance réglée au repos est le garde-manger du jour franchi pendant lui (#4770). LDB 18 l.335-341 ; MDG 76 l.5 ;
+ * LDB 66 l.20 ; LDB 09 l.552
  */
 import { describe, expect, it } from 'vitest';
 import { lotsDeCale, quantitesDeCale } from '../engine/caleDeTest.testkit';

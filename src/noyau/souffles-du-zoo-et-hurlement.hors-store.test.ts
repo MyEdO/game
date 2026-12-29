@@ -1,7 +1,7 @@
 /**
  * Les règles propres de deux Types de Souffle et du Hurlement qu'un Test réussi surmonte, jouées par le noyau : manœuvre,
  * défense, Test du déclenché, effet durable, tours. Les entrées sont des fixtures à la forme de leur donnée.
- * Middenheim 04 l.22 ; ZI 02 l.60 ; ZI 13 l.128 ; LDB 21 l.54-56 ; CRB 041 l.23, l.43-45 ; CRB 115 l.118 ; #3263, #6289
+ * Middenheim 38 l.22 ; ZI 11 l.25 ; ZI 43 l.61 ; LDB 21 l.54-56 ; CRB 041 l.23, l.43-45 ; CRB 115 l.118 ; #3263, #6289
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -26,7 +26,7 @@ const ops = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 
 const rien = { kind: 'sequence', etapes: [] };
 const zoo = { book: 'zoo-imperial', page: 23 };
 
-/** Middenheim 04 l.22 */
+/** Middenheim 38 l.22 */
 const CRI = {
   id: 'cri-de-test', type: 'maneuvers', label: 'Cri', kind: 'hurlement', activation: 'free', coutEnAvantage: 1, ciblage: 'adversairesAutour', range: { charOf: 'initiative' },
   cibleVivante: true, defense: 'resist', source: { book: 'middenheim', page: 115 }, rendu: { id: 'hurlement' },
@@ -51,14 +51,14 @@ const SOUFFLE = {
   range: { plus: 20 }, blast: { plus: 1 }, magic: true, source: { book: 'livre-de-base', page: 341 }, rendu: { id: 'souffle' },
   effects: [{ trigger: 'onHit', on: 'victime', flow: ops({ op: 'wounds', amount: { indiceOf: true }, ignoreTB: false, ignoreAP: false }) }],
 };
-/** ZI 02 l.60 */
+/** ZI 11 l.25 */
 const BAVE = {
   id: 'bave-de-test', type: 'breath-types', label: 'Bave', source: zoo, bypass: 'all', rendu: { id: 'souffle-gluant' },
   effects: ops({ op: 'effetsDeclenches', effet: 'bave-gluante', durationRounds: { bonusOf: 'endurance' }, effects: [{ trigger: 'onTurnStart', on: 'soi', flow: {
     kind: 'test', test: { characteristic: 'agilite', difficulty: 'accessible' }, reussite: rien, echec: ops({ op: 'condition', id: { id: 'a-terre' } }),
   } }] }),
 };
-/** ZI 13 l.128 ; LDB 21 l.54-56 ; CRB 041 l.43-45 */
+/** ZI 43 l.61 ; LDB 21 l.54-56 ; CRB 041 l.43-45 */
 const cauchemars = (parDR: object) => ({
   kind: 'si', condition: { kind: 'compare', subject: { who: 'target', field: 'blessuresRecues' }, op: '>', value: 0 },
   alors: { kind: 'sequence', etapes: [
@@ -112,7 +112,7 @@ function jouer(cle: string, indice: number, de: number): number {
   return draineCascade(banc.getState, 60, () => de).filter((k) => k === 'testDeclenche').length;
 }
 
-describe('un Test réussi immunise contre le Hurlement jusqu’à la fin de la rencontre (Middenheim 04 l.22)', () => {
+describe('un Test réussi immunise contre le Hurlement jusqu’à la fin de la rencontre (Middenheim 38 l.22)', () => {
   it.each(COEURS)('%s, échoué : le second cri se rejoue en entier', (coeur) => {
     combat(coeur, [{ id: 'cri-de-test' }]);
     expect([jouer(CRI.id, 0, 99), etats()]).toEqual([1, [['assourdi', 3], ['brise', 3]]]);
@@ -127,7 +127,7 @@ describe('un Test réussi immunise contre le Hurlement jusqu’à la fin de la r
   });
 });
 
-describe('Bave gluante : un Test d’Agilité par tour de toute cible touchée (ZI 02 l.60)', () => {
+describe('Bave gluante : un Test d’Agilité par tour de toute cible touchée (ZI 11 l.25)', () => {
   it('deux touches sans Blessure : un seul Test par tour, À Terre à l’échec, pendant le Bonus d’Endurance de l’auteur', () => {
     combat('4e', [{ id: 'souffle', value: 0, arg: BAVE.id }]);
     jouer('souffle', 0, 1);
@@ -149,7 +149,7 @@ describe('Bave gluante : un Test d’Agilité par tour de toute cible touchée (
   });
 });
 
-describe('Cauchemars : la cible blessée se teste sur la Résistance, immunisée ou non (ZI 13 l.128)', () => {
+describe('Cauchemars : la cible blessée se teste sur la Résistance, immunisée ou non (ZI 43 l.61)', () => {
   const SOUFFLE_DE_CAUCHEMARS = [{ id: 'souffle', value: 12, arg: CAUCHEMARS.id }];
   it.each([
     ['4e', 38, 2], ['4e', 58, 4], ['5e', 38, 2], ['5e', 58, 3],

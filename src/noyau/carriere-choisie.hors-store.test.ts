@@ -2,7 +2,7 @@
  * LA CARRIÈRE CHOISIE (voie A, MyEdO/game#6002) : une carrière hors de toute table d'espèce s'ouvre au choix des espèces
  * que ses `races` portent, se ferme sans `races` (`carriereOuverteA`) ; le recrutement d'une compagnie et le changement de
  * carrière lisent ce même prédicat, et la recrue naît avec le Talent de carrière que vise le niveau 1 de son plan.
- * LDB 05 l.208, l.310-312, l.535 ; CRB 013 l.7 ; CRB 048 l.72 ; LDB 10 l.715
+ * LDB 05 l.208, l.310-312, LDB 06 l.219 ; CRB 013 l.7 ; CRB 048 l.72 ; LDB 10 l.715
  *
  * Carrières, niveaux et plans DÉCLARÉS par la suite.
  */
@@ -93,7 +93,7 @@ describe('la carrière choisie hors table (voie A)', () => {
     expect(contexteDeChangement(humain, FERMEE, 1, true, CATALOGUE).especeFermee).toBe(true);
   });
 
-  it('la recrue à plan naît avec le Talent de carrière que vise le niveau 1 de son plan ; Magie mineure, avec ses sorts (LDB 05 l.535 ; LDB 10 l.715)', () => {
+  it('la recrue à plan naît avec le Talent de carrière que vise le niveau 1 de son plan ; Magie mineure, avec ses sorts (LDB 06 l.219 ; LDB 10 l.715)', () => {
     const [tireur] = engage(profil(recrue(CHOISIE, PLAN_DU_TIREUR)));
     expect(tireur.talents.map((t) => t.talentId)).toContain('tireur-de-precision');
     const [mage] = engage(profil(recrue(CHOISIE, PLAN_DU_MAGE)));
@@ -101,7 +101,7 @@ describe('la carrière choisie hors table (voie A)', () => {
     expect(mage.spells?.length ?? 0).toBeGreaterThan(0);
   });
 
-  it('la recrue dont l’espèce porte déjà au Maxi le premier Talent que vise son plan naît avec le suivant (LDB 05 l.535 ; LDB 10 l.18)', () => {
+  it('la recrue dont l’espèce porte déjà au Maxi le premier Talent que vise son plan naît avec le suivant (LDB 06 l.219 ; LDB 10 l.18)', () => {
     const membres = engage(profil(recrue(CHOISIE, PLAN_DU_GUERRIER, GUERRIERS)));
     expect(membres.map((h) => [h.species, h.talents.filter((t) => ['guerrier-ne', 'infatigable'].includes(t.talentId)).map((t) => [t.talentId, t.times ?? 1])]))
       .toEqual([[GUERRIERS, [['guerrier-ne', 1], ['infatigable', 1]]]]);

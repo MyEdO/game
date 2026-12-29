@@ -21,7 +21,7 @@ describe('La Diligence — les six box migrées prennent le profil AA du clayonn
   const segDe = ({ x, y }: { x: number; y: number }) =>
     scene.walls!.find((w) => w.x === x && w.y === y && w.side === 'E' && (w.z ?? 0) === 0)!;
 
-  it('les six arêtes portent le clayonnage, et son profil AA est bien celui d’AA 10 l.41', () => {
+  it('les six arêtes portent le clayonnage, et son profil AA est bien celui d’AA 76 l.34', () => {
     expect(BOX.map((b) => segDe(b)?.structure)).toEqual(new Array(6).fill('cloture-en-clayonnage'));
     const clay = findStructureById('cloture-en-clayonnage')!;
     expect({ char: clay.char, couvertPenalty: clay.couvertPenalty, encLimit: clay.encLimit, occulte: clay.occulte })
@@ -48,7 +48,7 @@ describe('La Diligence — les six box migrées prennent le profil AA du clayonn
     const to = { x: 30, y: 35 };
     expect(couvertDuTir(avant, 'none', { pos: from }, { pos: to })).toBe('imparfaite');
     expect(wallOnSight(avant, from, to, 0)).toBe(true);
-    // AA 10 l.41, AA 10 l.44
+    // AA 76 l.34, AA 76 l.37
     const mur = findStructureById('mur-a-ossature-en-bois')!;
     expect({ char: mur.char, encLimit: mur.encLimit }).toEqual({ char: { BE: 4, B: 20 }, encLimit: 30 });
   });

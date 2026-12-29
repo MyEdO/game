@@ -6,7 +6,7 @@
  *     (CI `schema-contract`, `validerMutation` du Compendium) ; la météo que tire une saison est une
  *     `ref('weatherCondition')`, qu'une condition supprimée laisse morte au parse.
  *  2. CANAL — éditer le `label` d'une condition au Codex se voit à la PORTE (`weatherCondition`) ET
- *     sur un site RÉEL (la `ModLine` « Météo : … » du canal `weatherTestMods`, EDOC 8 l.82). Sans ce
+ *     sur un site RÉEL (la `ModLine` « Météo : … » du canal `weatherTestMods`, EDOC 052 l.35). Sans ce
  *     second bout, une carte FR pourrait renaître ailleurs sans qu'aucun test ne la voie.
  */
 import { describe, it, expect } from 'vitest';
@@ -83,7 +83,7 @@ describe('weather.json — le LIBELLÉ est la donnée, jusqu’au site affiché'
         ),
       );
       expect(weatherCondition('pluie', catalogueDuProcessus()).label).toBe('Bruine de Reikland');
-      // SITE RÉEL : la pénalité -10 aux Tests physiques (EDOC 8 l.82) sous pluie diluvienne, sur une
+      // SITE RÉEL : la pénalité -10 aux Tests physiques (EDOC 052 l.35) sous pluie diluvienne, sur une
       // carac physique (`force`) — la ligne porte le libellé de la DONNÉE, pas une carte FR.
       const mods = weatherTestMods('pluie-diluvienne', 'force', catalogueDuProcessus());
       expect(mods).toHaveLength(1);
@@ -108,7 +108,7 @@ describe('weather.json — le LIBELLÉ est la donnée, jusqu’au site affiché'
   });
 });
 
-describe('table de Météo VERBATIM (EDOC 08 l.50-59)', () => {
+describe('table de Météo VERBATIM (EDOC 052 l.5-14)', () => {
   // Plages bornes (max inclus) — lit la table telle que transcrite.
   it('printemps : 01-10 sec, 11-30 beau, 31-90 pluie, 91-95 diluvienne, 96-00 neige', () => {
     const cat = catalogueDuProcessus();
@@ -184,7 +184,7 @@ describe('table de Météo VERBATIM (EDOC 08 l.50-59)', () => {
   });
 });
 
-describe('modificateurs météo d’Activité — DONNÉE (ActivityDef.weatherMod, EDOC 8 l.141/l.68)', () => {
+describe('modificateurs météo d’Activité — DONNÉE (ActivityDef.weatherMod, EDOC 053 l.15/EDOC 052 l.23)', () => {
   it('Plein Air : -10 par degré de temps éloigné de Beau temps', () => {
     const wm = activityById('plein-air')!.weatherMod!;
     expect(wm.beau).toBe(0);
@@ -200,7 +200,7 @@ describe('modificateurs météo d’Activité — DONNÉE (ActivityDef.weatherMo
   });
 });
 
-describe('effets météo TERRESTRES en DONNÉE (EDOC 8 « conditions »)', () => {
+describe('effets météo TERRESTRES en DONNÉE (EDOC 052 « conditions »)', () => {
   it('Pluie : visibilité 25 m, tir -10, aucune poudre/mouvement/Résistance', () => {
     const cat = catalogueDuProcessus();
     expect(weatherVisibiliteM('pluie', cat)).toBe(25);
@@ -226,7 +226,7 @@ describe('effets météo TERRESTRES en DONNÉE (EDOC 8 « conditions »)', () =>
     expect(weatherVisibiliteM('neige', cat)).toBe(45);
     expect(weatherMovementWalkOnly('neige', cat)).toBe(true);
     expect(weatherCondition('neige', cat).epreuve).toMatchObject({ kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'accessible', chacun: 'pourSoi' }, echec: { effet: { ops: [{ op: 'condition', id: { id: 'extenue' } }] } } });
-    expect(weatherCondition('neige', cat).stake).toContain('Résistance Accessible (+20)'); // enjeu verbatim EDOC 8 l.86
+    expect(weatherCondition('neige', cat).stake).toContain('Résistance Accessible (+20)'); // enjeu verbatim EDOC 052 l.39
   });
   it('Blizzard : visibilité ~0, tir inutile, marche seule, Résistance Intermédiaire ou Exténué', () => {
     const cat = catalogueDuProcessus();
@@ -234,7 +234,7 @@ describe('effets météo TERRESTRES en DONNÉE (EDOC 8 « conditions »)', () =>
     expect(weatherRangedUseless('blizzard', cat)).toBe(true);
     expect(weatherMovementWalkOnly('blizzard', cat)).toBe(true);
     expect(weatherCondition('blizzard', cat).epreuve).toMatchObject({ kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire', chacun: 'pourSoi' }, echec: { effet: { ops: [{ op: 'condition', id: { id: 'extenue' } }] } } });
-    expect(weatherCondition('blizzard', cat).stake).toContain('Résistance Intermédiaire (+0)'); // enjeu verbatim EDOC 8 l.127
+    expect(weatherCondition('blizzard', cat).stake).toContain('Résistance Intermédiaire (+0)'); // enjeu verbatim EDOC 052 l.80
   });
   it('Temps sec / beau : aucun effet de combat/mouvement', () => {
     const cat = catalogueDuProcessus();

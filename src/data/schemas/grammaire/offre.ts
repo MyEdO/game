@@ -97,7 +97,7 @@ export const offreDEtablissementSchema = nommerChamps(offreSchema.safeExtend({
   exclusif: z.literal(true).optional(),
   prendLeTour: z.literal(true).optional(),
   /** Une offre par cible (`offresParCible`, `noyau/cibleDesignee.ts`) contre qui un héros du groupe porte l'effet durable `effet`, que lui seul prend, ou,
-   *  sous `autres`, par cible de ces natures au lieu, hors celles de l'effet. LDB 23 l.244-248 ; CRB 048 l.133-137 */
+   *  sous `autres`, par cible de ces natures au lieu, hors celles de l'effet. LDB 23 l.242-246 ; CRB 048 l.133-137 */
   parCible: nommerChamps(z.strictObject({ effet: effetDurableSchema, autres: z.array(enumNomme({ personne: 'Une personne', faction: 'Une faction' })).min(1).optional() }), { effet: { label: 'effet durable porté' }, autres: { label: 'autres cibles du lieu' } }).optional(),
 }).superRefine((offre, ctx) => {
   if ((offre.parCible !== undefined) !== porteUneCibleADesigner(offre.flow)) ctx.addIssue({ code: 'custom', path: ['parCible'], message: 'une offre « à désigner » se décline par cible, et elle seule.' });

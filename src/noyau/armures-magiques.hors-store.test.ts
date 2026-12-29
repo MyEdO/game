@@ -1,5 +1,5 @@
 /** Les armures et boucliers magiques du catalogue joués par le noyau : début du Round, coup entier, jour neuf, port.
- *  ADE II 04 l.306, l.343-370, l.395 */
+ *  ADE II 21 l.304, l.341-368, l.393 */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { findSpellById } from '../data';
@@ -45,7 +45,7 @@ const batailleDe = (combatants: Combatant[]): BattleState => {
   return { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState;
 };
 
-describe('Armure argentée scintillante (ADE II 04 l.367)', () => {
+describe('Armure argentée scintillante (ADE II 21 l.365)', () => {
   const COMPLETE = ['plastron', 'brassards', 'jambieres-d-acier', 'heaume'];
   /** L'adversaire Engagé et l'éloigné sont-ils Aveuglés au début du Round, sur un Test au dé `jet` ? */
   function eblouis(jet: number, lightLevel: number, pieces: string[]): [boolean, boolean] {
@@ -71,14 +71,14 @@ describe('Armure argentée scintillante (ADE II 04 l.367)', () => {
   });
 });
 
-describe('une armure faite pour une autre Taille (ADE II 04 l.306)', () => {
+describe('une armure faite pour une autre Taille (ADE II 21 l.304)', () => {
   it('la plate trop petite se refuse ; la maille, la plate à sa Taille et la plate trop grande se portent', () => {
     const refus = (id: string, size: 'moyenne' | 'petite', sizeFor: 'petite' | 'grande' = 'petite') => { const o = { ...itemFromTrappingById(id, idsDeTest)!, sizeFor }; return refusDePorter({ ...combattant('h', 'heros', [o], 0), size }, o.uid)?.motif ?? null; };
     expect([refus('plastron', 'moyenne'), refus('cotte-de-mailles', 'moyenne'), refus('plastron', 'petite'), refus('plastron', 'moyenne', 'grande')]).toEqual(['armureHorsDeSaTaille', null, null, null]);
   });
 });
 
-describe('les capacités offertes à l’ouvrage d’un forgeron (ADE II 04 l.216, l.251, l.351, l.371)', () => {
+describe('les capacités offertes à l’ouvrage d’un forgeron (ADE II 21 l.214, l.249, l.349, l.369)', () => {
   const offertes = (ouvrage: string, ...atouts: string[]) => capacitesDeLOuvrage(ouvrage, catalogueDuProcessus(), atouts);
   it('le gromril et l’ithilmar s’excluent, et le cuir ne reçoit ni l’un ni l’autre', () => {
     expect(offertes('plastron')).toEqual(expect.arrayContaining(['armure-magique', 'armure-en-gromril', 'armure-en-ithilmar']));
@@ -94,7 +94,7 @@ describe('les capacités offertes à l’ouvrage d’un forgeron (ADE II 04 l.21
   });
 });
 
-describe('un coup entier contre une pièce magique (ADE II 04 l.343, l.364-370, l.395)', () => {
+describe('un coup entier contre une pièce magique (ADE II 21 l.341, l.362-368, l.393)', () => {
   const arme: Weapon = { uid: 'lame', label: 'Lame', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [], hands: 1 };
   /** Un coup d'arme au Corps qui retire 4 Blessures, critique ou non. */
   const touche = (critique: boolean): AttackResult => ({
@@ -151,7 +151,7 @@ describe('un coup entier contre une pièce magique (ADE II 04 l.343, l.364-370, 
   });
 });
 
-describe('le premier Dégât du jour (ADE II 04 l.349)', () => {
+describe('le premier Dégât du jour (ADE II 21 l.347)', () => {
   it('au jour neuf, chaque porteur du groupe le retrouve, pas avant', () => {
     const b = ouvrirLeBanc();
     const party = ['h1', 'h2', 'h3'].map((id) => combattant(id, 'heros', porter('armure-magique', 'plastron'), 0));

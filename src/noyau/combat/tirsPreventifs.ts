@@ -75,7 +75,7 @@ export function appliquerLaPerte(get: Get, set: SetFn, step: CascadeStep, tire: 
 /**
  * Conséquence PROCÉDURALE du Test `interruption-de-focalisation` RATÉ (op `interruptFocus`, hook `focusInterrupt`) :
  * le focaliseur perd sa réserve et le composant qu'elle porte, et subit une Incantation Imparfaite Mineure
- * (`optionsDuContrecoup`). LDB 46 l.111, l.144 ; LDB 49 l.5. L'Imparfaite garde son rendu propre (étape de cascade
+ * (`optionsDuContrecoup`). LDB 46 l.114, l.147 ; LDB 49 l.5. L'Imparfaite garde son rendu propre (étape de cascade
  * `miscast` pour un héros / lignes pour un ennemi) : le Test est l'étape influençable visible,
  * l'Imparfaite est sa conséquence en aval. Les lignes partent dans la file
  * différée (`pendingLogQueue`), drainée par l'appelant qui réécrit `battle.log`. `sansContrecoup` : la réserve perdue seule
@@ -128,7 +128,7 @@ export function runPreemptShots(get: Get, set: SetFn, faits: string[] = []): boo
       .filter((f) => peutPrendrePourCible(shooter, f, cat) && !!f.pos && !refusDuDetourne(get, shooter, f))
       .map((f) => ({ f, weapon: firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, shooter, f, undefined, battle.combatants, undefined, undefined, get().catalogue) }))
       .filter((x) => x.weapon.type === 'distance' && inFiringBand(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, shooter, x.f, x.weapon, get().catalogue)
-        && !horsDuTirEnSelle(get(), battle, shooter, x.f, x.weapon, cat) // AA 09 l.40
+        && !horsDuTirEnSelle(get(), battle, shooter, x.f, x.weapon, cat) // AA 67 l.25
         && !motifDeSeparation(battle.combatants, shooter, x.f, cat, x.weapon.uid) && !refusDeLaPiece(battle.combatants, x.weapon.uid, cat))
       .sort((a, b) => distanceDeCombat(get().scene, shooter, a.f, get().catalogue) - distanceDeCombat(get().scene, shooter, b.f, get().catalogue))
       .find((x) => !enfreint(shooter, atteintsDuCoup(get, shooter, x.f, x.weapon).map(agressionDe), get().gameTime, cat) && cibleDegagee(scene, pointDeVueDe(shooter, shooter.pos!), x.f, voit, cat))?.f;
@@ -141,7 +141,7 @@ export function runPreemptShots(get: Get, set: SetFn, faits: string[] = []): boo
 
 /** Le Tir rapide de `tireur` sur `cible`, une fois franchis le Test que la cible exige avant un acte hostile (`etapeDeProtection`),
  *  puis son Test de main ; `franchis`, ceux qui le sont déjà ; `faits`, les tireurs déjà passés, lui compris. Rend `true` quand
- *  le tir, ou le suivant, tient la main. LDB 11 l.97-103 ; LDB 41 l.142 ; AA 07 l.117 ; TOS 28 l.13, l.190 */
+ *  le tir, ou le suivant, tient la main. LDB 11 l.97-103 ; LDB 41 l.142 ; AA 46 l.49 ; TOS 28 l.13, l.190 */
 export function jouerLeTirRapide(get: Get, set: SetFn, tireur: Combatant, cible: Combatant, faits: string[], franchis: readonly ('protection' | 'main')[] = []): boolean {
   const tir = { mode: 'tirRapide', cibleId: cible.id, faits } as const;
   const garde: CoupRetenu = { ...tir, franchis: ['protection'] };

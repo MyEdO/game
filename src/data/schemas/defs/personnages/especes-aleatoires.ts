@@ -1,5 +1,5 @@
 import { metaDesChamps, nommerNoeud } from '../../grammaire/meta';
-/** LDB 04 l.93-101 ; NADJ 14 l.66-75 ; ADE II 02 l.112-121 */
+/** LDB 04 l.93-101 ; NADJ 50 l.11-20 ; ADE II 08 l.11-20 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { couvertureDuDeParDocument, plageSchema } from '../../grammaire/valeurs/plages';

@@ -61,7 +61,7 @@ export const LIVRE_DE_CORRUPTION = {
   ],
   'characteristics.json': [reserve('resilience', [depense('je-te-renie', '4e')])],
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
-    id: 'corruption-tables-edoc', type: 'reglesOptionnelles', label: 'Tables de Corruption', ref: 'EDOC 12 l.63',
+    id: 'corruption-tables-edoc', type: 'reglesOptionnelles', label: 'Tables de Corruption', ref: 'EDOC 084 l.12',
     source, group: 'Corruption', kind: 'mode', default: 'ldb', options: ['ldb', 'khorne', 'nurgle'],
   }],
   'skills.json': [

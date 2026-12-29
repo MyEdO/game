@@ -1,4 +1,4 @@
-/** Un Sort du catalogue joué par la porte du jeu au banc des options : le lancer, le Round, la marche, le geste offert. LDB 46 l.93 */
+/** Un Sort du catalogue joué par la porte du jeu au banc des options : le lancer, le Round, la marche, le geste offert. LDB 46 l.96 */
 import type { CleDOption } from '../engine/optionsDuLancement';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';

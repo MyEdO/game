@@ -32,9 +32,9 @@ const offreParRichesseSchema = z
 
 
 const champs = {
-  /** MSRC 13 l.91 */
+  /** MSRC 40 l.89 */
   prixDuLivre: prixDuLivreSchema,
-  /** MSRC 13 l.97 */
+  /** MSRC 40 l.95 */
   qualiteDuVin: tableTiree(
     nommerChamps(z.strictObject({ ...plageSchema.shape, label: z.string(), price: z.number(), source: sourceRefSchema }), {
       ...metaDesChamps(plageSchema, { exigees: true }),
@@ -79,7 +79,7 @@ const champs = {
     difficulty: { label: 'Difficulté' },
     source: { label: 'Source' },
   }),
-  /** MSRC 13 l.283 */
+  /** MSRC 40 l.275 */
   rumeurs: tableTiree(
     nommerChamps(proseAdressable(z.strictObject({
       ...plageSchema.shape,

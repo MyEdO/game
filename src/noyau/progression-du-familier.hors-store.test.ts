@@ -51,7 +51,7 @@ const VERBES = ['acheterLaCaracteristique', 'acheterLaCompetence', 'acheterLeTal
 /** Les langues du maître, et une qu'il ignore. */
 const SUES = ['magick', 'saurien'];
 const IGNOREE = 'khazalid';
-/** La langue de l'Empire, que tout Personnage parle en 4e. LDB 09 l.312 ; CRB 020 l.155 */
+/** La langue de l'Empire, que tout Personnage parle en 4e. LDB 09 l.310 ; CRB 020 l.155 */
 const PARLEE = { '4e': ['reikspiel'], '5e': [] } as const;
 
 const langues = (...specs: string[]): SkillInstance[] => specs.map((spec) => ({ id: 'langue', spec, characteristic: 'intelligence', advances: 5 }));
@@ -179,7 +179,7 @@ describe('l’emplacement « langue connue du maître » (ADE3 72 l.35)', () => 
     expect(emplacement(j).options.map((o) => o.skill.spec).sort()).toEqual([...SUES, ...PARLEE[coeur]].sort());
   });
 
-  it('la langue de l’Empire, que le maître a aussi augmentée, ne s’offre qu’une fois (LDB 09 l.312)', () => {
+  it('la langue de l’Empire, que le maître a aussi augmentée, ne s’offre qu’une fois (LDB 09 l.310)', () => {
     const j = banc({ careerLevel: 3 });
     j.b.setState({ party: j.g().party.map((h, i) => (i ? h : { ...h, skills: [...h.skills, ...langues(...PARLEE['4e'])] })) });
     expect(emplacement(j).options.map((o) => o.skill.spec).sort()).toEqual([...SUES, ...PARLEE['4e']].sort());
@@ -432,7 +432,7 @@ describe.each(['4e', '5e'] as const)('le Trait Invisibilité (ADE3 71 l.81-83), 
   });
 });
 
-describe('le maître donne de ses PX à sa bête (ADE3 68 l.12 ; VDM 13 l.288)', () => {
+describe('le maître donne de ses PX à sa bête (ADE3 68 l.12 ; VDM 82 l.108)', () => {
   const solde = (j: Joueur) => [j.g().party[0].xp, (j.g().possessions[0] as Bete).corps?.xp];
 
   it('l’un perd ce que l’autre gagne, deux faits au journal ; tout son solde se donne ; relu de la sauvegarde', () => {

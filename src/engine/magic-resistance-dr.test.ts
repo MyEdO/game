@@ -3,7 +3,7 @@
  *
  * RAW : trait `LDB 85 l.302` (« Le DR de tous les Sorts l'affectant est réduit du nombre indiqué »),
  * talent `LDB 10 l.1026` (« réduit de 2 par point (…) uniquement modifié par le plus haut score du
- * Talent (…) dans la zone de sa cible »), Dégâts d'un Projectile `LDB 46 l.101`, plancher de 1
+ * Talent (…) dans la zone de sa cible »), Dégâts d'un Projectile `LDB 46 l.104`, plancher de 1
  * Blessure `LDB 13 l.155-163`.
  *
  * Fixture du juge : BFM 4 / BE 3 / Projectile Dégâts +4 / DR 3 / Résistance 2.
@@ -136,7 +136,7 @@ describe('#1007 — sonde du juge : les 6 divergences mesurées (BFM 4 / BE 3 / 
   it('#1007 DIVERGENCE 2 — option VDM ON : le DR n’entre plus dans les Dégâts, la réduction ne retire RIEN', () => {
     const resistant = evaluateMissile(caster, trait2(), projectile as never, cast(3), undefined, undefined, VDM_ACTIF);
     const temoin = evaluateMissile(caster, nu(), projectile as never, cast(3), undefined, undefined, VDM_ACTIF);
-    expect(temoin.damage).toBe(8); // 4 + BFM 4 (`VDM 02 l.68`)
+    expect(temoin.damage).toBe(8); // 4 + BFM 4 (`VDM 10 l.68`)
     expect(resistant.damage).toBe(8);
     expect(resistant.woundsLost).toBe(5); // 8 − BE 3 (le code retirait 2 Blessures → 3)
     expect(resistant.woundsLost).toBe(temoin.woundsLost);
@@ -200,7 +200,7 @@ describe('Bâton de nightelm (HEPG 09 l.184)', () => {
     expect(zoneTalentSpellDRMod([c], cat, { famille: 'arcane' })).toBe(0);
   });
 
-  it('une magie endormie ne résiste à rien (ADE II 04 l.293)', () => {
+  it('une magie endormie ne résiste à rien (ADE II 21 l.291)', () => {
     const baton = { ...itemFromTrappingById('baton-de-nightelm', idsDeTest)!, artefact: { id: 'baton' as const }, magieEndormie: { category: 'qualities' as const, id: 'elfique' } };
     expect(contre(mk({ id: 't', items: [baton] }), { famille: 'chaos' })).toBe(0);
   });

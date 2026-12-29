@@ -101,7 +101,7 @@ describe('l’aura de gel', () => {
     expect(dr()[1]).toEqual(Number(drSans) - 4);
     reluDans(g, E[0]).traits = [];
     reluDans(g, E[0]).items = [{ uid: 'peau', trappingId: 'peau-de-phoque', label: 'Peau de phoque', kind: 'misc', qualities: [], equipped: true, enc: 1, capabilities: { drContreLeFroid: 1 } }] as never;
-    expect(dr()[1], 'le vêtement chaud compte. MDG 14 l.279').toEqual(Number(drSans) + 1);
+    expect(dr()[1], 'le vêtement chaud compte. MDG 76 l.45').toEqual(Number(drSans) + 1);
   });
 
   it('éprouve aussi son cavalier, que seule une protection magique en dispense', () => {

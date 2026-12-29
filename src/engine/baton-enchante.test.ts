@@ -1,5 +1,5 @@
 /** Le NI que réduit un objet tenu (op passive `castingNumberMod`), et le Domaine d'un objet lié à la magie.
- *  VDM 12 l.46-50 ; CRB 099 l.20 ; ADE II 04 l.430-432 ; MyEdO/game#741 */
+ *  VDM 73 l.9-13 ; CRB 099 l.20 ; ADE II 21 l.428-430 ; MyEdO/game#741 */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -56,7 +56,7 @@ describe('bâton enchanté : le NI du Domaine associé', () => {
     expect(castingNumberOf(sort(SORT_A.id), {}, politiqueDIncantation('niDuGrimoire', CAT), duDomaine(), CAT)).toBe(7);
     expect(niSansFocalisation(sort(SORT_COMMUN.id), duDomaine(), {}, CAT)).toBe(3);
   });
-  it('le NI à dissiper double au grimoire, jamais pour un Sort lu sur son parchemin (LDB 47 l.21 ; LDB 46 l.158)', () => {
+  it('le NI à dissiper double au grimoire, jamais pour un Sort lu sur son parchemin (LDB 47 l.21 ; LDB 46 l.161)', () => {
     const c = lanceur('magie-des-arcanes', DOMAINE_A.id, undefined, false);
     c.items!.push(objetDeTest('grimoire', { uid: 'g', sortsEcrits: [SORT_A.id] }));
     const lu = { ...sort(SORT_A.id), lecture: { uid: 'p', langue: 'magick', difficulty: 'intermediaire' as const } };

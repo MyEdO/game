@@ -1,6 +1,6 @@
 /**
  * LA MANŒUVRE D'UN NAVIRE en étape de la cascade : le Test d'équipage d'un bateau, ou le pilotage d'un aéronef, dont la pointe
- * de vitesse demande un Test ; son virage et sa distance se règlent à sa fenêtre. MDG 13 l.49-75 ; MDG 14 l.13 ;
+ * de vitesse demande un Test ; son virage et sa distance se règlent à sa fenêtre. MDG 61 l.13-39 ; MDG 72 l.9 ;
  * DPG 28 l.19-21 ; DPG 29 l.52-58
  */
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
@@ -56,7 +56,7 @@ import { markActed } from './tourPilote';
 const MANOEUVRE_KIND = 'manoeuvreDuNavire';
 
 /** L'étape du Test d'équipage qui manœuvre le bateau `ship` ; `undefined` sans rôle tenu. Sans titulaire tenu par un joueur,
- *  elle reste à `actif`, qui choisit le virage. MDG 14 l.13, l.39-55 */
+ *  elle reste à `actif`, qui choisit le virage. MDG 72 l.9, l.34-50 */
 function etapeDuBateau(get: Get, ship: Combatant, actif: Combatant): BuiltCascadeStep | undefined {
   const { battle, catalogue } = get();
   const { combatants, crewActed } = garanti(battle, ship.id, 'combat de la manœuvre');
@@ -94,7 +94,7 @@ const declaration = (get: Get, ship: Combatant, par: Combatant, id = idDansLaSeq
   id, kind: MANOEUVRE_KIND, icon: 'voyage/ancre', label: refLabel('actions', { id: entreeDeManoeuvre(ship, get().catalogue) }, undefined, get().catalogue), annulable: { par: par.id }, aLaMain: true,
 } as const);
 
-/** Ouvre la manœuvre de `ship` que mène `actif`, admise à la barre ; rien sur un bateau sans rôle tenu. MDG 14 l.13 ;
+/** Ouvre la manœuvre de `ship` que mène `actif`, admise à la barre ; rien sur un bateau sans rôle tenu. MDG 72 l.9 ;
  *  DPG 29 l.52 */
 export function ouvrirLaManoeuvre(get: Get, set: SetFn, ship: Combatant, actif: Combatant): void {
   const etape = estUnAeronef(ship.creatureId, get().catalogue)
@@ -127,7 +127,7 @@ export interface PointeAnnoncee { difficulte: Difficulty; metres: number; auPlus
 
 /** La manœuvre courante à régler : son virage parmi ceux qu'admet la pose du navire (`viragesAdmis`) et, d'un aéronef, son avance
  *  de 0 (vol stationnaire) à `distanceMaximaleEnVol`, d'une case à l'autre, avec la pointe de vitesse qu'elle devient, `null`
- *  sans Test (`testDeManoeuvreDu`). MDG 13 l.49-75 ; DPG 28 l.19 ; DPG 29 l.54, l.58 */
+ *  sans Test (`testDeManoeuvreDu`). MDG 61 l.13-39 ; DPG 28 l.19 ; DPG 29 l.54, l.58 */
 export function fenetreDeManoeuvre(s: Jeu & Partial<CatalogueDeLaPartie>): { virage: ChoixNomme<number>; distance?: QuantiteNommee; pointe?: PointeAnnoncee | null } | null {
   const courante = manoeuvreCourante(s);
   if (!courante) return null;
@@ -152,7 +152,7 @@ export function fenetreDeManoeuvre(s: Jeu & Partial<CatalogueDeLaPartie>): { vir
   };
 }
 
-/** Règle le virage de la manœuvre courante, s'il est admis (`viragesAdmis`). MDG 13 l.49-75 */
+/** Règle le virage de la manœuvre courante, s'il est admis (`viragesAdmis`). MDG 61 l.13-39 */
 export function reglerLeVirage(get: Get, set: SetFn, turnSteps: number): void {
   const courante = manoeuvreCourante(get());
   if (!courante || !viragesAdmis(get().scene, courante.ship.id, get().catalogue).includes(turnSteps)) return;
@@ -170,7 +170,7 @@ export function reglerLaDistance(get: Get, set: SetFn, metres: number): void {
 }
 
 /** L'issue de la manœuvre jouée `step` de `ship` : celle du Test d'équipage d'un bateau, celle du Test du pilote d'un aéronef en
- *  pointe de vitesse ; `null` sans Test. MDG 14 l.13 ; DPG 28 l.19 ; DPG 29 l.58 */
+ *  pointe de vitesse ; `null` sans Test. MDG 72 l.9 ; DPG 28 l.19 ; DPG 29 l.58 */
 function issueDeLaManoeuvre(get: Get, ship: Combatant, step: CascadeStep): ManeuverResult | null {
   if (!step.result) return null;
   const { travelPlan, catalogue: cat } = get();
@@ -181,7 +181,7 @@ function issueDeLaManoeuvre(get: Get, ship: Combatant, step: CascadeStep): Maneu
 }
 
 /** Joue la manœuvre `step` : le navire vire et avance, le Test manqué rompt ce que son Critique tenait ; la barre coûte l'Action, ou
- *  le Mouvement du pilote, et les marins sont engagés pour le Round. Annulée, elle ne coûte rien. MDG 14 l.13, l.53 ;
+ *  le Mouvement du pilote, et les marins sont engagés pour le Round. Annulée, elle ne coûte rien. MDG 72 l.9, l.48 ;
  *  DPG 29 l.52, l.58 */
 function jouerLaManoeuvre(get: Get, set: SetFn, step: CascadeStep): void {
   const ship = inBattleId(get().battle, step.meta?.hullId);

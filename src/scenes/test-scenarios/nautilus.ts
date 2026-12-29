@@ -6,7 +6,7 @@ import type { Scene, SceneEntity } from '../../noyau/monde/scene';
 import { groupeVitrineDeScenario } from './_heros';
 import type { TestScenario } from './_shared';
 
-// DPG 30 l.89-167 ; DPG 27 l.100-111 ; MDG 13-14
+// DPG 30 l.89-167 ; DPG 27 l.100-111 ; MDG 59-77
 type Camp = 'allie' | 'ennemi';
 
 const BARRE: SkillRef[] = [{ id: 'voile', spec: 'nautilus', value: 60 }, { id: 'voile', value: 60 }, { id: 'perception', value: 50 }];
@@ -34,7 +34,7 @@ export const chasseAuNautilus = (id: string, label: string, desc: string, startM
   const cote = (e: string): Camp => (e.startsWith('nautilus') ? camp : autre);
   const bord = (navire: string): string[] => equipages.flatMap((e) => (e.id.startsWith(navire) ? [e.id] : []));
   return buildScene({
-    id, label, desc, size: [26, 16], terrain: 'eau', metresPerTile: 10, // MDG 13 l.361
+    id, label, desc, size: [26, 16], terrain: 'eau', metresPerTile: 10, // MDG 65 l.11
     heroStart: camp === 'allie' ? [4, 8] : [19, 8], startMessage: { texte: startMessage },
     entities: [
       { id: 'nautilus', kind: 'personnage', vehicule: { id: 'nautilus' }, pos: nautilus, facing: 'E', label: 'Le Nautilus', crewIds: bord('nautilus'), postes: [

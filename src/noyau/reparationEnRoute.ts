@@ -2,7 +2,7 @@
  * RÉPARER UNE COQUE EN ROUTE, hors bataille, à bord comme à la halte (`tables-de-coque.json › reparations`) : un Critique avec
  * le matériel de bord, de fortune un Critique ou des Blessures, qui reviennent à la fin de l'aventure
  * (`rendreLesAvaries`), ou un Critique de navire par la ligne de sa rangée (`reparationDuCritique`), à l'heure, et par un Test
- * étendu quand le temps presse (`etapeDeLOuvrage`). Chaque dé est à la porte. EER 014 l.115 ; DPG 28 l.25 ; MDG 13 l.690 ; #7421
+ * étendu quand le temps presse (`etapeDeLOuvrage`). Chaque dé est à la porte. EER 014 l.115 ; DPG 28 l.25 ; MDG 70 l.41 ; #7421
  */
 import { dataLabel } from '../data/schemas/dataLabel';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -77,7 +77,7 @@ export const GENRES_D_ETAPE = ['choixDeReparation', 'reparationDeCoque', 'blessu
 type EtatAReparer = Jeu & Partial<CatalogueDeLaPartie>;
 
 /** Ce qu'on répare : le Critique `critique` du registre avec le matériel de bord, par la ligne de sa rangée (`heures`), ou, de
- *  fortune, ce Critique ou des Blessures sans lui. EER 014 l.115 ; DPG 28 l.25 ; MDG 13 l.690 */
+ *  fortune, ce Critique ou des Blessures sans lui. EER 014 l.115 ; DPG 28 l.25 ; MDG 70 l.41 */
 export interface GesteDeReparation { voie: 'critique' | 'fortune' | 'heures'; critique?: string }
 
 const TERMINER = 'terminer';
@@ -90,7 +90,7 @@ function coqueAReparer(s: EtatAReparer) {
   return reparations && { coque, reparations };
 }
 
-/** Le navire de campagne se répare-t-il en route ? EER 014 l.115 ; DPG 28 l.25 ; MDG 13 l.690. PUR. */
+/** Le navire de campagne se répare-t-il en route ? EER 014 l.115 ; DPG 28 l.25 ; MDG 70 l.41. PUR. */
 export const seRepareEnRoute = (s: EtatAReparer): boolean => coqueAReparer(s) !== undefined || offresALHeure(s).length > 0;
 
 type Reparations = NonNullable<ReturnType<typeof coqueAReparer>>['reparations'];
@@ -100,7 +100,7 @@ type TestDeReparation = Pick<Reparations['fortune'], 'skill' | 'characteristic' 
 const reparateurs = (s: EtatAReparer, test: Pick<TestDeReparation, 'skill' | 'characteristic'>): Combatant[] =>
   equipageApte(s.party).filter((h) => repare(h, test, catalogueDu(s)));
 
-/** `c` sait-il le Test `test`, avec ses outils quand c'est un Métier ? MDG 13 l.690 */
+/** `c` sait-il le Test `test`, avec ses outils quand c'est un Métier ? MDG 70 l.41 */
 const repare = (c: Combatant, test: Pick<TestDeReparation, 'skill' | 'characteristic'>, cat: Catalogue): boolean => {
   const { skill } = test;
   return peutTenter(c, test, cat) && (!skill || !refCouvre(METIER, skill) || (c.items ?? []).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'outils', skill, cat)));
@@ -112,14 +112,14 @@ function refusDuReparateur(s: EtatAReparer, test: Pick<TestDeReparation, 'skill'
   return savant && test.skill ? { motif: 'sansOutils', qui: nomDe(savant), metier: { ...test.skill } } : refusPersonneNePeutTenter(designeGaranti(test, 'refusDuReparateur'));
 }
 
-/** Le Métier : le seul Test de réparation qui veut des outils, et que l'équipage remplace à perte. MDG 13 l.690 ; MDG 14 l.120 */
+/** Le Métier : le seul Test de réparation qui veut des outils, et que l'équipage remplace à perte. MDG 70 l.41 ; MDG 73 l.65 */
 const METIER: RefDesignee = { id: 'metier' };
 const ENTRETIEN = 'entretien';
 
-/** Qui répare un Critique à l'heure : un membre du bord compétent, ou l'équipage entier. MDG 13 l.690 ; MDG 14 l.116 */
+/** Qui répare un Critique à l'heure : un membre du bord compétent, ou l'équipage entier. MDG 70 l.41 ; MDG 73 l.61 */
 type AuteurDeLaReparation = { membre: Combatant } | { equipage: true };
 
-/** Le membre du bord sans fiche qui sait l'un des `tests`, ses outils sur lui. MDG 13 l.690 */
+/** Le membre du bord sans fiche qui sait l'un des `tests`, ses outils sur lui. MDG 70 l.41 */
 function inscritQuiRepare(s: EtatAReparer, tests: readonly Pick<TestDeReparation, 'skill' | 'characteristic'>[]): Combatant | undefined {
   const cat = catalogueDu(s);
   const vus = new Set<string | undefined>();
@@ -133,7 +133,7 @@ function inscritQuiRepare(s: EtatAReparer, tests: readonly Pick<TestDeReparation
   return undefined;
 }
 
-/** Qui répare le Critique `cle` de `coque` à l'heure, ou pourquoi nul ne le fait ici. MDG 13 l.690-764 ; MDG 14 l.116. PUR. */
+/** Qui répare le Critique `cle` de `coque` à l'heure, ou pourquoi nul ne le fait ici. MDG 70 l.41-112 ; MDG 73 l.61. PUR. */
 function auteurDeLaReparation(s: EtatAReparer, coque: Combatant, cle: string): AuteurDeLaReparation | RaisonDuRefus {
   const cat = catalogueDu(s);
   const { lieu, reperage, essais } = garanti(reparationDuCritique(cle, cat), cle, 'réparation du Critique');
@@ -147,12 +147,12 @@ function auteurDeLaReparation(s: EtatAReparer, coque: Combatant, cle: string): A
   return garanti(refusDuReparateur(s, deMembre[0]), cle, 'refus du réparateur');
 }
 
-/** Les heures que demande la réparation du Critique `cle` : le chiffre de sa rangée. MDG 13 l.690 */
+/** Les heures que demande la réparation du Critique `cle` : le chiffre de sa rangée. MDG 70 l.41 */
 const heuresDeReparation = (cle: string, cat: Catalogue): number => garanti(entreeDuCritiqueDeNavire(cle, cat).entree.min, cle, 'heures de la réparation');
 
 type OffreDeReparation = GesteDeReparation & { test?: TestDeReparation; heures?: number; refus?: RaisonDuRefus; restants?: number };
 
-/** Les Critiques de navire que la ligne de leur rangée répare à l'heure, chacun à son refus. MDG 13 l.690. PUR. */
+/** Les Critiques de navire que la ligne de leur rangée répare à l'heure, chacun à son refus. MDG 70 l.41. PUR. */
 function offresALHeure(s: EtatAReparer): (OffreDeReparation & { critique: string; heures: number })[] {
   const coque = navireVise(s)?.coque;
   const cat = catalogueDu(s);
@@ -163,7 +163,7 @@ function offresALHeure(s: EtatAReparer): (OffreDeReparation & { critique: string
   });
 }
 
-/** Ce que le groupe peut entreprendre sur la coque abîmée, chaque geste à son refus. EER 014 l.115 ; DPG 28 l.25 ; MDG 13 l.690. PUR. */
+/** Ce que le groupe peut entreprendre sur la coque abîmée, chaque geste à son refus. EER 014 l.115 ; DPG 28 l.25 ; MDG 70 l.41. PUR. */
 function offresDeReparation(s: EtatAReparer): OffreDeReparation[] {
   const visee = coqueAReparer(s);
   if (!visee) return offresALHeure(s);
@@ -189,7 +189,7 @@ export function refusDeReparerEnRoute(s: EtatAReparer): RaisonDuRefus | null {
   return offres.every((o) => o.refus) ? offres[offres.length - 1].refus ?? null : null;
 }
 
-/** Le nom d'un Critique du registre, sa marque dite. MDG 13 l.692-764 */
+/** Le nom d'un Critique du registre, sa marque dite. MDG 70 l.43-112 */
 export const nomDuCritique = (cle: string, cat: Catalogue) => {
   const nom = dataLabel(entreeDuCritiqueDeNavire(cle, cat).entree.label);
   return estRafistole(cle) ? t('shipCrit.rafistole', { critique: nom }) : nom;
@@ -256,13 +256,13 @@ function eprouver(get: Get, set: Set, o: OffreDeReparation & { test: TestDeRepar
 }
 
 /** Le choix de réparer du jour en mer, avant sa Progression : un Critique de navire que quelqu'un peut réparer ; l'avarie qui arrête le
- *  navire se répare d'office. `undefined` : rien ne se tente. MDG 13 l.690 */
+ *  navire se répare d'office. `undefined` : rien ne se tente. MDG 70 l.41 */
 export function etapeDeReparationDuJour(get: Get, arrete: boolean): BuiltCascadeStep | undefined {
   return offresALHeure(get()).some((o) => !o.refus)
     ? etapeDuChoixDeReparation(get, { terminer: t(arrete ? 'sv.resterSurPlace' : 'sv.reprendreLaRoute'), ...(arrete ? { defaut: true } : {}), meta: { duJour: true } }) : undefined;
 }
 
-/** Ce qui empêche de réparer ici chaque Critique de navire, un refus par motif. MDG 13 l.690 */
+/** Ce qui empêche de réparer ici chaque Critique de navire, un refus par motif. MDG 70 l.41 */
 export function refusDesReparations(s: EtatAReparer): RaisonDuRefus[] {
   const refus = offresALHeure(s).flatMap((o) => o.refus ?? []);
   return refus.filter((r, i) => refus.findIndex((x) => x.motif === r.motif) === i);
@@ -288,7 +288,7 @@ function noterLOuvrage(get: Get, set: Set, coque: Combatant, cle: string, ouvrag
 }
 
 /** Le Test par lequel `membre` avance l'ouvrage de l'un des `essais` : celui qu'il sait, ses outils sur lui, sinon son rôle au Test
- *  d'équipage d'Entretien, à perte quand il remplace un Métier ; `undefined` : il n'y peut rien. MDG 14 l.116-120 */
+ *  d'équipage d'Entretien, à perte quand il remplace un Métier ; `undefined` : il n'y peut rien. MDG 73 l.61-65 */
 function ligneDuReparateur(get: Parameters<typeof navigationDuNavire>[0], coque: Combatant, membre: Combatant, essais: readonly EssaiDeReparation[]): { essai: EssaiDeReparation; expert?: true; voies: VoieDuTest[]; surLeDR?: LigneDeDR[] } | undefined {
   const { catalogue } = get();
   const siens = essais.filter(({ test }) => !test.crewTestType && repare(membre, test, catalogue));
@@ -302,12 +302,12 @@ function ligneDuReparateur(get: Parameters<typeof navigationDuNavire>[0], coque:
   return voies.length ? { essai, voies, surLeDR: ligneDeSubstitution(essai, catalogue) } : undefined;
 }
 
-/** La perte de l'équipage qui remplace un Métier. MDG 14 l.120 */
+/** La perte de l'équipage qui remplace un Métier. MDG 73 l.65 */
 const ligneDeSubstitution = ({ test }: EssaiDeReparation, cat: Catalogue): LigneDeDR[] =>
   (test.skill && refCouvre(METIER, test.skill) ? [{ label: t('sv.entretienSansMetier'), famille: 'jet', dr: reparationMaritime(cat).entretienCrewTestDR, ref: { category: 'regles', id: 'test-equipage-entretien' } }] : []);
 
 /** L'étape qui avance, dans un temps limité, l'ouvrage du Critique `cle` de `coque` : son repérage s'il reste à faire, sinon un jet de
- *  son Test étendu, par les `membres` qui y travaillent ; `undefined` quand nul n'y peut rien. MDG 13 l.690 ; MDG 14 l.116-120 */
+ *  son Test étendu, par les `membres` qui y travaillent ; `undefined` quand nul n'y peut rien. MDG 70 l.41 ; MDG 73 l.61-65 */
 export function etapeDeLOuvrage(
   get: Get, coque: Combatant, cle: string, membres: readonly Combatant[], carte: { annulable?: BandeAnnulable; meta?: CascadeStepMeta } = {},
 ): BuiltCascadeStep | undefined {
@@ -332,7 +332,7 @@ export function etapeDeLOuvrage(
   return bande && { ...bande, aggregate: 'summed-dr' };
 }
 
-/** `membre` peut-il avancer d'un jet l'ouvrage du Critique `cle` de `coque` ? MDG 13 l.690. PUR. */
+/** `membre` peut-il avancer d'un jet l'ouvrage du Critique `cle` de `coque` ? MDG 70 l.41. PUR. */
 export function peutAvancerLOuvrage(get: Parameters<typeof navigationDuNavire>[0], coque: Combatant, cle: string, membre: Combatant): boolean {
   const ligne = reparationDuCritique(cle, get().catalogue);
   if (!ligne || ligne.lieu === 'caleSeche') return false;
@@ -340,7 +340,7 @@ export function peutAvancerLOuvrage(get: Parameters<typeof navigationDuNavire>[0
   return ligneDuReparateur(get, coque, membre, ligne.essais) !== undefined;
 }
 
-/** Les membres sans fiche du navire de campagne `coque`, et la valeur du plus nombreux de leurs métiers. MDG 14 l.39 */
+/** Les membres sans fiche du navire de campagne `coque`, et la valeur du plus nombreux de leurs métiers. MDG 72 l.34 */
 function collectifDuBord(s: EtatAReparer, coque: Combatant): CollectifDuBord | undefined {
   if (!estLeNavireDeCampagne(coque, s.vessel)) return undefined;
   const cat = catalogueDu(s);
@@ -353,7 +353,7 @@ function collectifDuBord(s: EtatAReparer, coque: Combatant): CollectifDuBord | u
 
 /** Ce que l'équipage du navire `coque` fait d'un Round hors bataille : l'ouvrage du Critique dont un État s'aggrave, pendant que ceux qui n'y
  *  sont pas luttent contre les États qui s'aggravent, chacun au bout des Rounds qu'il demande (`tache`) ; `undefined` : nul n'y peut
- *  rien. MDG 13 l.586, l.668-690. PUR. */
+ *  rien. MDG 68 l.24, MDG 70 l.19-41. PUR. */
 export function secoursDuRound(get: Get, coque: Combatant, exclus: readonly string[] = []): { etapes: BuiltCascadeStep[]; tache?: Combatant['tache']; attente: number } | undefined {
   const s = get();
   const { catalogue } = s;
@@ -391,7 +391,7 @@ export function secoursDuRound(get: Get, coque: Combatant, exclus: readonly stri
   return attente === Infinity ? undefined : { etapes, tache, attente };
 }
 
-/** Joue le Round de l'équipage du navire `coque` (`secoursDuRound`). MDG 13 l.586, l.668-690 */
+/** Joue le Round de l'équipage du navire `coque` (`secoursDuRound`). MDG 68 l.24, MDG 70 l.19-41 */
 export function secourirAuRound(get: Get, set: Set, coque: Combatant, exclus: readonly string[]): void {
   const secours = secoursDuRound(get, coque, exclus);
   if (!secours) return;
@@ -399,7 +399,7 @@ export function secourirAuRound(get: Get, set: Set, coque: Combatant, exclus: re
   if (secours.etapes.length) openSequence(get, set, { title: t('fenetre.recuperation'), icon: 'voyage/reparer', purpose: 'upkeep', steps: secours.etapes });
 }
 
-/** Le repérage de l'avarie, avant sa réparation. MDG 13 l.707, l.725 */
+/** Le repérage de l'avarie, avant sa réparation. MDG 70 l.57, l.74 */
 function etapeDuReperage(get: Get, coque: Combatant, cle: string, membres: readonly Combatant[], carte: { annulable?: BandeAnnulable; meta?: CascadeStepMeta } = {}): BuiltCascadeStep | undefined {
   const { catalogue } = get();
   const { skill, characteristic, difficulty } = garanti(reparationDuCritique(cle, catalogue)?.reperage, cle, 'repérage de l’avarie');
@@ -411,7 +411,7 @@ function etapeDuReperage(get: Get, coque: Combatant, cle: string, membres: reado
   }, catalogue);
 }
 
-/** Le Critique `cle` se répare en ses heures, que le trajet perd. MDG 13 l.690 */
+/** Le Critique `cle` se répare en ses heures, que le trajet perd. MDG 70 l.41 */
 function reparerALHeure(get: Get, set: Set, cle: string): Applique {
   const s = get();
   const coque = garanti(navireVise(s)?.coque, 'navire', 'coque réparée');
@@ -426,7 +426,7 @@ function reparerALHeure(get: Get, set: Set, cle: string): Applique {
   return [entreeDeCompte({ flux: 'voyage', quoi: 'travaux', minutes }), ...reparerLeCritique(get, set, coqueApres, cle, qui)];
 }
 
-/** Le Critique `cle` de `coque` est réparé : levé, ou de fortune quand sa ligne le dit. MDG 13 l.690-764 */
+/** Le Critique `cle` de `coque` est réparé : levé, ou de fortune quand sa ligne le dit. MDG 70 l.41-112 */
 function reparerLeCritique(get: Get, set: Set, coque: Combatant, cle: string, qui: { id: string; nom: PlayerText }): Applique {
   const { catalogue } = get();
   return [
@@ -506,7 +506,7 @@ export function rendreLesAvaries(get: Get, set: Set): EntreeDuJournal[] {
   ];
 }
 
-/** En voyage, l'équipage reprend sa manche contre l'eau après un jet de l'ouvrage. MDG 13 l.668-690 */
+/** En voyage, l'équipage reprend sa manche contre l'eau après un jet de l'ouvrage. MDG 70 l.19-41 */
 function suiteDeLOuvrage(get: Get, step: CascadeStep): { suite?: Suite } {
   if (get().battle || step.meta?.auRound) return {};
   const { apresSuite, reparation: _faite, ...meta } = step.meta ?? {};
@@ -543,7 +543,7 @@ export const TABLES = {
       if (step.meta.duJour) noteSeaLine(get, set, applique);
       return { applique, ...reprendre(get, set, step.meta.duJour) };
     },
-    // MDG 13 l.690 ; LDB 12 l.170-174 ; CRB 076 l.113
+    // MDG 70 l.41 ; LDB 12 l.170-174 ; CRB 076 l.113
     reparationDeCritique: (get, set, step) => {
       const { result } = step;
       if (!result) return;

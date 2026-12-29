@@ -1,4 +1,4 @@
-/** LDB 75 l.5 ; CRB 101 l.13 ; AA 09 l.450-471 ; MyEdO/game#5222 */
+/** LDB 75 l.5 ; CRB 101 l.13 ; AA 74 l.186-206 ; MyEdO/game#5222 */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { FrancTireur } from '../data/schemas/grammaire/reference';
@@ -16,18 +16,18 @@ import type {
 /** CRB 101 l.13 */
 const TRAVAUX_RAPIDES_PAR_SEMAINE = 24;
 
-/** L'id commun de la table et de la règle optionnelle de la Conscience professionnelle. AA 09 l.450-471 */
+/** L'id commun de la table et de la règle optionnelle de la Conscience professionnelle. AA 74 l.186-206 */
 export const CONSCIENCE_PROFESSIONNELLE = 'conscience-professionnelle';
 
 /** Ce que la Conscience professionnelle `rangee` d'un employé change à son travail ; rien sans rangée, ou règle éteinte.
- *  AA 09 l.450-471 */
+ *  AA 74 l.186-206 */
 export function conscienceDe(rangee: string | undefined, cat: Catalogue = catalogueDuProcessus()) {
   if (rangee === undefined || !regle(CONSCIENCE_PROFESSIONNELLE, cat)) return undefined;
   return findEffectTableById(CONSCIENCE_PROFESSIONNELLE, cat).entries.find((r) => r.id === rangee)?.conscience;
 }
 
 /** La semaine de gages d'un engagé au Statut `statut`, à la part `gages-taux-pct` du barème et à celle que demande sa
- *  Conscience professionnelle (la rangée `conscience`). LDB 75 l.5 ; CRB 101 l.13 ; AA 09 l.464, l.466 */
+ *  Conscience professionnelle (la rangée `conscience`). LDB 75 l.5 ; CRB 101 l.13 ; AA 74 l.200, l.202 */
 export function gagesHebdo({ tier, standing }: Status, cat: Catalogue = catalogueDuProcessus(), conscience?: string): Money {
   const part = (conscienceDe(conscience, cat)?.paiePct ?? 100) / 100;
   return fromBrass(Math.round(TRAVAUX_RAPIDES_PAR_SEMAINE * statusBudgetBrass(tier, standing) * part * regle('gages-taux-pct', cat) / 100));

@@ -59,7 +59,7 @@ import { sansChoix } from '../infraction';
 
 
 /** Rend à son cours le coup que le Test de `acteur` retenait : `passe`, il part ; sinon l'acteur y renonce, et ce qui
- *  suivait se poursuit ; rend la suspension de ce qu'il joue. LDB 41 l.142 ; AA 07 l.117 */
+ *  suivait se poursuit ; rend la suspension de ce qu'il joue. LDB 41 l.142 ; AA 46 l.49 */
 function rendreLeCoup(get: Get, set: SetFn, acteur: Combatant, coup: CoupRetenu, passe: boolean): SignalDeSuite {
   switch (coup.mode) {
     case 'declaration': {
@@ -124,7 +124,7 @@ function rendreLeCoup(get: Get, set: SetFn, acteur: Combatant, coup: CoupRetenu,
 }
 
 /** Dénoue l'étape `step`, qui retenait un coup d'`acteur` : le coup part ou se perd (`rendreLeCoup`), et la suite confiée à
- *  l'étape passe à ce qu'il ouvre ; sinon elle se joue au commit de l'étape. LDB 41 l.76, l.142 ; AA 07 l.117 */
+ *  l'étape passe à ce qu'il ouvre ; sinon elle se joue au commit de l'étape. LDB 41 l.76, l.142 ; AA 46 l.49 */
 export function denouerLeCoupRetenu(get: Get, set: SetFn, step: CascadeStep, acteur: Combatant, passe: boolean): { suite?: Suite } {
   const signal = rendreLeCoup(get, set, acteur, garanti(step.meta?.coupRetenu, step.id, 'coup retenu'), passe);
   return confierLaSuiteDeLEtape(set, step, signal);
@@ -195,7 +195,7 @@ export function doAttack(get: Get, set: SetFn, passe: LaissezPasser, attacker: C
   if (arme.type === 'distance') {
     if (get().battle) journaliser(get, set, [], 'information', { extra: [evDuGeste('tir', { id: attacker.id, nom: nomDe(attacker) }, { verbe: 'joue', entite: { kind: 'action', id: 'attaque' }, cible: { id: target.id, nom: nomDe(target) } })] });
   }
-  // Charge montée (LDB 14 l.183) : si l'attaquant a chargé ce tour, ses dégâts utilisent la Force + la
+  // Charge montée (LDB 14 l.181) : si l'attaquant a chargé ce tour, ses dégâts utilisent la Force + la
   // Taille de sa monture — PARITÉ avec le joueur (le proxy ne s'applique que s'il chevauche réellement).
   // L'enchaînement non déclaré est le balayage de la machine (`autoCleave`), joué par l'après-coup.
   const issue = porterLeCoup(get, set, { attaquant: attacker, cible: target, arme, suite, fromCharge: attacker.chargedThisTurn, feinte });
@@ -223,7 +223,7 @@ export function commencerLaSerieSubie(get: Get, set: SetFn, { cible, assaillant:
 /** Une attaque de la série d'attaques subies : `doAttack`, sa suite déclarée `subie`, une fois franchis le Test de Force
  *  Mentale de la Bénédiction de Protection de la cible et le Test de main de l'assaillant ; `franchis`, ceux qui le sont
  *  déjà. Un coup refusé ou renoncé est achevé et décompté par `poursuivreLaSerie`.
- *  LDB 41 l.142 ; AA 07 l.117 ; MDG 15 l.144, l.148 */
+ *  LDB 41 l.142 ; AA 46 l.49 ; MDG 79 l.65, l.69 */
 function attaqueDeLaSerie(get: Get, set: SetFn, assaillant: Combatant, cible: Combatant, franchis: readonly ('protection' | 'main')[] = []): SignalDeSuite {
   if (!franchis.includes('protection') && (gardeParFM(assaillant, cible, get().catalogue) || testAvantLHostilite(assaillant, cible))) {
     const coup: CoupRetenu = { mode: 'serie', franchis: ['protection'] };
@@ -245,7 +245,7 @@ function attaqueDeLaSerie(get: Get, set: SetFn, assaillant: Combatant, cible: Co
  *  d'action, la série se ferme (`fermerLaSerieSubie`) ; sinon l'assaillant qui perd son Action (`loseNextAction`) la
  *  voit décomptée sans être jouée (LDB 14 l.28), et l'attaque suivante part par `attaqueDeLaSerie`. Rend un
  *  `SignalDeSuite` : `MAIN_RENDUE` quand une fenêtre ou le Destin tient la main, `undefined` quand sa cible en est sortie.
- *  MDG 15 l.144, l.148 */
+ *  MDG 79 l.65, l.69 */
 export function poursuivreLaSerie(get: Get, set: SetFn): SignalDeSuite {
   if (get().pendingFateSave) return MAIN_RENDUE;
   const serie = garanti(get().serieSubie, 'serieSubie', 'série d’attaques subies');

@@ -18,7 +18,7 @@ import { structureDuDomaine } from './interne/domaine';
 
 /** L'équipement qui protège d'une température, à l'Étape : les capacités d'objet que porte le héros (`capabilities`), l'abri
  *  que la route fournit (`abri`), la dispense quand rien ne manque et les crans de Difficulté qu'ajoute chaque pièce
- *  manquante. EDOC 08 l.90 ; LDB 65 l.44 */
+ *  manquante. EDOC 052 l.43 ; LDB 65 l.44 */
 const equipementSchema = structureDuDomaine(nommerChamps(z.strictObject({
   capabilities: z.array(capaciteDObjetSchema),
   abri: z.boolean(),
@@ -39,7 +39,7 @@ const equipementSchema = structureDuDomaine(nommerChamps(z.strictObject({
   ticket: 6498,
 });
 
-/** MDG 13 l.202-224 ; EDOC 08 l.90, l.92, l.122 ; LDB 18 l.328 ; LDB 65 l.44 */
+/** MDG 63 l.43-65 ; EDOC 052 l.43, l.45, l.75 ; LDB 18 l.326 ; LDB 65 l.44 */
 export const temperatureSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string(),

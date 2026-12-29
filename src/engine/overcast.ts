@@ -1,7 +1,7 @@
 /**
  * Surincantation — SOURCE UNIQUE du « que fait un pas de surplus » selon le type de magie, dérivé de
  * la donnée (`spell.famille`). Arcane : `LDB 47 l.13-17` ; Miracle : `LDB 42 l.7-13` ; Bénédiction :
- * `LDB 41 l.21-27`. La règle « Surincantation » de `regles.json` nomme la table en vigueur (`VDM 02 l.194-215` ;
+ * `LDB 41 l.21-27`. La règle « Surincantation » de `regles.json` nomme la table en vigueur (`VDM 10 l.194-215` ;
  * `CRB 070 l.73-91`) et son plafond (`CRB 070 l.75`).
  *
  * Pur (consommé par les réglages `surincantation…` de `jetRegler`, la validation de l'incantation, overcastTargetCandidates et la fenêtre d'incantation).
@@ -44,7 +44,7 @@ export function overcastSourceOf(spell: { famille?: string }): OvercastSource {
 }
 
 /** Axes surincantables d'une source : la Zone d'Effet est réservée à l'arcane (`LDB 41 l.21-27`, `LDB 42 l.9-11`) ; l'axe
- *  Dégâts au Projectile magique sous une table (`VDM 02 l.198` ; `CRB 070 l.77`). L'ordre est celui d'affichage de la
+ *  Dégâts au Projectile magique sous une table (`VDM 10 l.198` ; `CRB 070 l.77`). L'ordre est celui d'affichage de la
  *  modale. */
 function overcastAxes(source: OvercastSource, missile: boolean, cat: Catalogue): OvercastAxis[] {
   return [
@@ -99,8 +99,8 @@ export function cransDOption(spell: OvercastSpell, surplus: number, cat: Catalog
 /**
  * Axes de Surincantation PERMIS pour CE sort — prédicat UNIQUE, lu par la modale, par
  * les réglages `incantation.surincantation…` et par le plan de l'IA. `LDB 47 l.15`, `l.27`, `l.28` ; `LDB 42 l.9-11` ;
- * `LDB 41 l.21-27` ; `VDM 02 l.198-199` ; `CRB 070 l.77-79` ; `CRB 071 l.63`. Un Sort lu au grimoire : `castOvercastAxes`. Sous option, un axe que la valeur initiale ferme reste
- * fermé (LDB 47 l.15), sauf sous une table (`VDM 02 l.203`). Aucun pour une rune frappée (`DPG 34 l.443`).
+ * `LDB 41 l.21-27` ; `VDM 10 l.198-199` ; `CRB 070 l.77-79` ; `CRB 071 l.63`. Un Sort lu au grimoire : `castOvercastAxes`. Sous option, un axe que la valeur initiale ferme reste
+ * fermé (LDB 47 l.15), sauf sous une table (`VDM 10 l.203`). Aucun pour une rune frappée (`DPG 34 l.443`).
  */
 export function overcastAxesFor(spell: OvercastSpell & AuxValeursInitiales, missile: boolean, cat: Catalogue = catalogueDuProcessus()): OvercastAxis[] {
   if (spell.famille === 'mineure' && politiqueDIncantation('magieMineureSimple', cat)) return [];
@@ -122,7 +122,7 @@ export function overcastAxesFor(spell: OvercastSpell & AuxValeursInitiales, miss
 
 type RangeeDeSurincantation = RangeeDe<typeof surincantation>;
 
-/** La règle « Surincantation » en vigueur. LDB 47 l.13-17 ; VDM 02 l.194-215 ; CRB 070 l.73-91 */
+/** La règle « Surincantation » en vigueur. LDB 47 l.13-17 ; VDM 10 l.194-215 ; CRB 070 l.73-91 */
 const regleDeSurincantation = (cat: Catalogue) => garanti(entreeDe('regles', 'surincantation', cat), 'surincantation', 'règle de Surincantation');
 
 /** Les rangées de la table de Surincantation en vigueur pour une source, `undefined` quand chaque pas ajoute la valeur
@@ -140,7 +140,7 @@ function colonneDeLaTable(source: OvercastSource, colonne: 'targets' | 'damage' 
 }
 
 /** Le surplus de Surincantation de `caster`, en DR : ceux de `sl` au-dessus du NI `ni`, sous le plafond de la règle pour
- *  l'arcane. LDB 47 l.13-17 ; VDM 02 l.196 ; CRB 070 l.75 */
+ *  l'arcane. LDB 47 l.13-17 ; VDM 10 l.196 ; CRB 070 l.75 */
 export function surplusDeSurincantation(source: OvercastSource, sl: number, ni: number, caster: Combatant, cat: Catalogue): number {
   const surplus = Math.max(0, sl - ni);
   const plafond = source === 'arcane' ? regleDeSurincantation(cat).plafond : undefined;
@@ -149,14 +149,14 @@ export function surplusDeSurincantation(source: OvercastSource, sl: number, ni: 
 
 /**
  * Coût en DR d'UN pas de Surincantation pour la source donnée — POINT DE LECTURE UNIQUE
- * (modale, tout affichage). `VDM 02 l.196-201` ; `CRB 070 l.75` : DR par DR. LDB : +2 DR par pas.
+ * (modale, tout affichage). `VDM 10 l.196-201` ; `CRB 070 l.75` : DR par DR. LDB : +2 DR par pas.
  */
 export function overcastStepCost(source: OvercastSource, cat: Catalogue = catalogueDuProcessus()): number {
   return tableDeSurincantation(source, cat) ? 1 : 2;
 }
 
 /** Les DR encore à dépenser sur `surplus` : ce qui reste après les pas alloués aux axes (`coutDuPas` chacun), l'échelle
- *  du Sort (`option`, déjà en DR) et chaque prise d'une option à prix fixe. LDB 47 l.15-17 ; VDM 02 l.196 */
+ *  du Sort (`option`, déjà en DR) et chaque prise d'une option à prix fixe. LDB 47 l.15-17 ; VDM 10 l.196 */
 export function drRestantsDeSurincantation(
   coutDuPas: number, surplus: number, alloues: Partial<Record<OvercastAxis, number>>, options: readonly { dr: number }[] = [],
 ): number {
@@ -167,7 +167,7 @@ export function drRestantsDeSurincantation(
 
 /** `valeur` d'un axe multipliée par la Surincantation (`mult` : `multiplicateurDeZone`, `overcastDurationParts`). Quand une
  *  option a changé la valeur, chaque pas ajoute l'`initiale` (LDB 47 l.15) ou une table multiplie celle de l'option
- *  (`VDM 02 l.203`). */
+ *  (`VDM 10 l.203`). */
 export function valeurSurincantee(source: OvercastSource, valeur: number, mult: number, cat: Catalogue = catalogueDuProcessus(), initiale?: number): number {
   return initiale === undefined || tableDeSurincantation(source, cat) ? valeur * mult : valeur + initiale * (mult - 1);
 }
@@ -207,12 +207,12 @@ export function effectiveRangeMetres(source: OvercastSource, baseMetres: number,
 }
 
 /** Dégât SUPPLÉMENTAIRE d'un Projectile magique après `steps` DR alloués à la colonne « Dégât en plus » de la table en
- *  vigueur ; `null` sans table : le DR s'ajoute directement (`LDB 46 l.101`). `VDM 02 l.198` ; `CRB 070 l.77-91` */
+ *  vigueur ; `null` sans table : le DR s'ajoute directement (`LDB 46 l.104`). `VDM 10 l.198` ; `CRB 070 l.77-91` */
 export function missileOvercastDamageBonus(source: OvercastSource, steps: number, cat: Catalogue = catalogueDuProcessus()): number | null {
   return colonneDeLaTable(source, 'damage', steps, 0, cat) ?? null;
 }
 
-/** Le sort porte-t-il un jet sur Tableau COUPLÉ à la Surincantation de Durée (EDOC 13 l.276) ? Détection
+/** Le sort porte-t-il un jet sur Tableau COUPLÉ à la Surincantation de Durée (EDOC 103 l.15) ? Détection
  *  PAR LA DONNÉE (`rollTable.extraRollsPerStep` dans son Flow), jamais par id de sort — pilote l'affichage
  *  du choix « Jets sur le Tableau » (déclinable) dans la modale d'incantation. */
 export function spellHasOvercastTableRoll(ops: GameOp[]): boolean {

@@ -165,7 +165,7 @@ describe.each(['4e', '5e'] as const)('runes d’ingénierie : les servants, cœu
   };
   const chacun = <T,>(banc: Banc, lire: (c: Combatant) => T): T[] => ['h', 'nain', 'humain', 'voisin'].map((id) => lire(lu(banc, id)));
   it('Inébranlable : un Avantage par rune aux nains servants au début du combat (DPG 34 l.407)', () => {
-    const plafond = coeur === '4e' ? 3 : 1; // LDB 14 l.198 ; CRB 037 l.11
+    const plafond = coeur === '4e' ? 3 : 1; // LDB 14 l.196 ; CRB 037 l.11
     expect([1, 2, 3].map((n) => chacun(equipage('rune-de-l-inebranlable', n), elanDe))).toEqual([1, 2, 3].map((n) => [Math.min(n, plafond), Math.min(n, plafond), 0, 0]));
   });
   it('Inébranlable : ces Avantages, eux seuls, se perdent à quitter la pièce ou à être Engagé (DPG 34 l.407)', () => {

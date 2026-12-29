@@ -1,6 +1,6 @@
 /**
  * CONTRAT DU FAIT `objet` (#4574) : la pièce d'armure à sa Localisation s'use ou se brise, jamais ne se lâche ; l'objet
- * tenu porte son id et son nom de naissance. LDB 63 l.19, l.21 ; LDB 62 l.280
+ * tenu porte son id et son nom de naissance. LDB 63 l.19, l.21 ; LDB 62 l.278
  */
 import { describe, expect, it } from 'vitest';
 import { faitDObjet, type FaitDObjet } from './faits';

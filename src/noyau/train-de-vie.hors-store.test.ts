@@ -1,7 +1,7 @@
 /**
  * Conserver les apparences (règle optionnelle `conserver-les-apparences`) : les vraies dépenses d'un héros tiennent son
  * rang, une semaine sous le seuil s'offre à compléter, une semaine manquée coûte un Point de Standing perçu, une
- * semaine tenue le rend. LDB 08 l.93-101 ; LDB 57 l.36 ; LDB 59 l.11 ; LDB 23 l.15-17 ; EDO 12 l.21-30
+ * semaine tenue le rend. LDB 08 l.93-101 ; LDB 57 l.36 ; LDB 59 l.11 ; LDB 23 l.15-17 ; EDO 84 l.13-22
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -72,7 +72,7 @@ describe('conserver les apparences — règle éteinte, comptes tenus (LDB 59 l.
   });
 });
 
-describe('conserver les apparences — la semaine de 8 jours (LDB 57 l.36, EDO 12 l.21-30)', () => {
+describe('conserver les apparences — la semaine de 8 jours (LDB 57 l.36, EDO 84 l.13-22)', () => {
   it('Argent 4, 8 jours, 16 pistoles dépensées au marchand : semaine tenue, aucune offre', () => {
     const b = banc([heros('a', 'argent', 4)]);
     creditBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));

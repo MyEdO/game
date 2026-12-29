@@ -128,7 +128,7 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     expect(etapeDeCourse()!.result!.target).toBe(cible(H, 'course', 'courir'));
   });
 
-  it('Course d’un cavalier : le clic de case au-delà de la Marche, Course armée, ouvre le Test de `course` sur Chevaucher (LDB 14 l.179), Difficulté de la fiche', () => {
+  it('Course d’un cavalier : le clic de case au-delà de la Marche, Course armée, ouvre le Test de `course` sur Chevaucher (LDB 14 l.177), Difficulté de la fiche', () => {
     const { R } = enSelle();
     const cible = caseDeCourse();
     g().cliquerLaCase(cible, undefined, { intentionId: 'course' });

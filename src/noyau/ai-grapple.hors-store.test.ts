@@ -19,7 +19,7 @@ import { sourceDeLaGraine } from './rollSeam';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-// IA — versant Empoignade (LDB 14 l.161) : « Si vous commencez votre tour Empoigné, vous pouvez BRISER
+// IA — versant Empoignade (LDB 14 l.159) : « Si vous commencez votre tour Empoigné, vous pouvez BRISER
 // l'Empoignade si vous disposez d'un Avantage SUPÉRIEUR ; autrement, vous devez effectuer un Test opposé de
 // Force pour votre Action. » L'Empoigné est donc VERROUILLÉ sur la lutte (ni tir/cast/mêlée normale) — la
 // décision est PURE ; le résolveur impur (`runEnemyAI`) exécute « break » (re-décision) ou le Test opposé.
@@ -40,13 +40,13 @@ function input(enemy: Combatant, heroes: Combatant[], extra: Partial<EnemyTurnIn
   return { enemy, heroes, scene, env: { blocked: new Set(heroes.map((h) => `${h.pos!.x},${h.pos!.y}`)) }, movement: enemy.movement, manoeuvresSurSoiOffertes: [], spells: [], ...extra };
 }
 
-/** Empoigné = `grapplingWith` + État *Empêtré* (les DEUX posés ensemble par `GRAPPLE.init`, LDB 14 l.159). */
+/** Empoigné = `grapplingWith` + État *Empêtré* (les DEUX posés ensemble par `GRAPPLE.init`, LDB 14 l.157). */
 function grappled(e: Combatant, hId: string): void {
   e.grapplingWith = [hId];
   projeterLesEtats(e, [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: hId } }] }]);
 }
 
-describe('IA — Empoignade : agir quand on est Empoigné (LDB 14 l.161)', () => {
+describe('IA — Empoignade : agir quand on est Empoigné (LDB 14 l.159)', () => {
   it('Empoigné → Action « grapple » (Test opposé de Force), JAMAIS la libération de l’Empêtré', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }); grappled(e, 'h');
     const h = mk('h', 'heros', { x: 5, y: 6 }, { advantage: elanFixe(0)}); // adjacent → mêlée possible, mais la lutte préempte
@@ -113,7 +113,7 @@ describe('IA Empoignade — dispatch (runEnemyAI) : l’Empoigné LUTTE, le tire
     const log = aiTurnLog();
     const last = log[log.length - 1];
     expect(last?.action.startsWith('empoignade')).toBe(true); // a LUTTÉ
-    expect(banc.getState().battle!.acted).toBe(true); // le Test opposé EST l'Action (l.161)
+    expect(banc.getState().battle!.acted).toBe(true); // le Test opposé EST l'Action (l.159)
   });
 
   it('tireur Empoigné + Avantage SUPÉRIEUR → BRISE : `grapplingWith` purgé + Empêtré retiré, puis VRAIE action', () => {

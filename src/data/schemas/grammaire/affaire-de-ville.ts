@@ -1,7 +1,7 @@
 /**
  * UNE AFFAIRE DE VILLE (MyEdO/game#7769) : ce qui la fait naître au lieu, et les issues que son gouvernement tranche, chacune à ses
  * thèmes, son coût et ce qu'elle fait au lieu (`noyau/affairesDeVille.ts`). Vocabulaire clos : une affaire ne touche que le lieu.
- * EERC 102 ; EERC 108 l.5-39 ; EDOC 05 l.238-240
+ * EERC 102 ; EERC 108 l.5-39 ; EDOC 027 l.5-7
  */
 import { z } from 'zod';
 import { listeCle } from './collection-cle';
@@ -14,13 +14,13 @@ import { enumNomme } from './valeurs/enums';
 
 const D_UNE_AFFAIRE = { raison: 'une forme des affaires d’une ville : seul leur catalogue (`affaires-de-ville.json`) la compose', ticket: 7769 } as const;
 
-/** L'impôt par tête d'un lieu. EDOC 05 l.238-240 */
+/** L'impôt par tête d'un lieu. EDOC 027 l.5-7 */
 export const niveauDImpotSchema = nommerNoeud(enumNomme({ bas: 'bas', ordinaire: 'ordinaire', haut: 'haut' }), { nom: 'impôt' });
 
-/** Ce que la ville fait de ses rues. MCLB 02 l.2303 */
+/** Ce que la ville fait de ses rues. MCLB 30 l.38 */
 export const soinDesRuesSchema = nommerNoeud(enumNomme({ tenues: 'tenues', laissees: 'laissées à l’abandon' }), { nom: 'soin des rues' });
 
-/** Ce que la ville fait des cargaisons à ses portes : les fouiller à une table (`MapPlace.controle`), ou les laisser passer. EDOC 05 l.240 */
+/** Ce que la ville fait des cargaisons à ses portes : les fouiller à une table (`MapPlace.controle`), ou les laisser passer. EDOC 027 l.7 */
 const portesDeLaVilleSchema = structureDuDomaine(nommerChamps(z.strictObject({ controle: ref('table', undefined, 'tiree').optional() }), {
   controle: { label: 'Fouille des cargaisons', hint: 'Vide : elles passent' },
 }), D_UNE_AFFAIRE);

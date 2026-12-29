@@ -94,7 +94,7 @@ describe('#316 — triggers orphelins câblés au bus (émission + déclenchemen
 /**
  * 7bis (#316) : un Coup Critique OPPOSÉ (LDB 14 l.3 — double au Test opposé) est une Blessure Critique ;
  * `applyCoupCritiqueSec` émet `onCrit` via le bus → les Atouts d'arme « sur Critique » (Taillade
- * → Hémorragique, AA 8 l.87) s'appliquent, avec l'arme RÉELLE de l'attaquant (weaponObj).
+ * → Hémorragique, AA 49 l.11) s'appliquent, avec l'arme RÉELLE de l'attaquant (weaponObj).
  */
 describe('7bis — applyCoupCritiqueSec émet onCrit (Taillade sur Critique opposé)', () => {
   const taillade = (): Weapon => ({ label: 'Hache de Taillade', type: 'melee', damage: { plusBF: true, flat: 6 }, qualities: [{ id: 'taillade' }] } as Weapon);

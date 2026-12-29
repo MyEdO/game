@@ -132,7 +132,7 @@ export function equipConflicts(
 }
 
 /** Les gantelets verrouillés aux mains de `c`, `sauf` excepté : les portés, et le plus de gantelets que tient l'un de ses
- *  sets (`peutEtreTenu` rend porté et tenu exclusifs). Chacun couvre une main, quel que soit le set pris. AA 08 l.234 */
+ *  sets (`peutEtreTenu` rend porté et tenu exclusifs). Chacun couvre une main, quel que soit le set pris. AA 55 l.13 */
 export function ganteletsAuxMains(
   c: Pick<Combatant, 'items'> & Partial<Pick<Combatant, 'loadouts'>>,
   sauf: { uid?: string } | undefined = undefined,
@@ -144,7 +144,7 @@ export function ganteletsAuxMains(
 }
 
 /** Le gantelet verrouillé qui couvre chaque main de `c` : un gantelet tenu couvre sa main, les portés couvrent les mains
- *  restantes, main d'arme d'abord (convention droitier de l'op `disarm`). AA 08 l.234 */
+ *  restantes, main d'arme d'abord (convention droitier de l'op `disarm`). AA 55 l.13 */
 function mainsGantelees(c: Combatant, cat: Catalogue): Map<Main, ItemInstance> {
   const couvertes = new Map<Main, ItemInstance>();
   for (const w of c.weapons) {
@@ -160,7 +160,7 @@ function mainsGantelees(c: Combatant, cat: Catalogue): Map<Main, ItemInstance> {
 /** Le gantelet verrouillé de `c` retient-il `tenue` ? Sur retenue, `a` reçoit le fait `effet` de l'op posée (`testMod`, ou `charDRBonus` en DR),
  *  sans durée : `lierLaRetenue` la fixe après coup. Un second évènement pendant la retenue la lève, sa fin dite à `a`, et rend
  *  `false`.
- *  AA 08 l.236 */
+ *  AA 55 l.15 */
 export function ganteletRetient(c: Combatant, tenue: Weapon, a: Applique, cat: Catalogue = catalogueDuProcessus()): boolean {
   const couvertes = mainsGantelees(c, cat);
   const gantelet = (tenue.hands === 2 ? MAINS : [tenue.hand ?? 'main']).map((m) => couvertes.get(m)).find((g) => g != null);
@@ -249,7 +249,7 @@ export function armesAlterees(c: Combatant, armes: Weapon[], cat: Catalogue): We
 
 /** Objet qu'un slot `main`/`secondaire` d'un set désigne par `uid`, s'il peut y être : présent dans l'inventaire,
  *  non DÉTRUIT (LDB 14/62), hors contenant (`inside`), arme de mêlée ou à distance, sans Équipe
- *  (`requiresCrewedPoste`, ADE II 8 l.233). Lu par l'amorce des sets (`ensureDefaultLoadout`), leur auto-élagage,
+ *  (`requiresCrewedPoste`, ADE II 29 l.124). Lu par l'amorce des sets (`ensureDefaultLoadout`), leur auto-élagage,
  *  les mains du set actif (`recomputeLoadout`) et les armes RANGÉES d'un combattant (`armesRangees`). */
 export function objetDeSlot(c: Combatant, uid: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
   return uid == null ? undefined : (c.items ?? []).find((i) => i.uid === uid && peutEtreTenu(i, cat) && !protectionInterdite(c, i, cat));
@@ -271,7 +271,7 @@ export function armesRangees(c: Combatant, cat: Catalogue = catalogueDuProcessus
 }
 
 /** L'objet peut-il occuper un slot de set (`objetDeSlot`) : non détruit, hors contenant, dans le monde, non porté sur le corps, arme de
- *  mêlée ou à distance, sans Équipe. LDB 14 ; LDB 62 ; ADE II 8 l.233 ; AA 08 l.234 */
+ *  mêlée ou à distance, sans Équipe. LDB 14 ; LDB 62 ; ADE II 29 l.124 ; AA 55 l.13 */
 export const peutEtreTenu = (i: GabaritDObjet, cat: Catalogue = catalogueDuProcessus()): boolean =>
   !i.destroyed && !i.inside && !i.horsDuMonde && !(i.equipped && isWearable(i, cat)) && (i.kind === 'melee' || i.kind === 'distance') && !requiresCrewedPoste(i, cat);
 
@@ -295,7 +295,7 @@ export function ajouterLesArmesSansObjet(c: Combatant, weapons: Weapon[], profil
   for (const e of c.activeEffects ?? []) {
     if (e.naturalWeapon) weapons.push({ ...e.naturalWeapon, hand: 'main' });
   }
-  // MDG 12-13
+  // MDG 54-70
   if (c.mannedPoste && c.mannedPoste.crewIds?.[0] === c.id) {
     const w = mannedPosteWeapon(c, c.mannedPoste, cat);
     if (w) weapons.push(w);
@@ -313,10 +313,10 @@ function armesDeFicheDe(c: Combatant): Map<string, TraitInstance> {
   return armes;
 }
 
-/** Armes que le set `lo` donne à son porteur `c`, actif ou non : main d'abord, puis secondaire. PUR. LDB 18 l.263 */
+/** Armes que le set `lo` donne à son porteur `c`, actif ou non : main d'abord, puis secondaire. PUR. LDB 18 l.261 */
 export function armesDuSet(c: Combatant, lo: WeaponLoadout, cat: Catalogue = catalogueDuProcessus()): Weapon[] {
   const armesDeFiche = armesDeFicheDe(c);
-  // `uneSeuleMain` : l'autre main tient un objet ; l'amputation (LDB 18 l.263) en laisse une seule aussi.
+  // `uneSeuleMain` : l'autre main tient un objet ; l'amputation (LDB 18 l.261) en laisse une seule aussi.
   const toWeapon = (it: ItemInstance, hand: Main, uneSeuleMain = false): Weapon | null => {
     const ctx = contexteDuPorteur(c, it, uneSeuleMain || cannotWieldTwoHanded(c, cat), cat);
     if (weaponHands(it, ctx, cat) === 2 && !deuxMainsUtilisables(c, cat)) return null;
@@ -412,7 +412,7 @@ export function recomputeLoadout(c: Combatant, cat: Catalogue = catalogueDuProce
   c.encumbrance = totalEncumbrance(c, cat);
 }
 
-/** AA 02 l.17, l.21 ; AA 08 l.65 */
+/** AA 04 l.7, l.11 ; AA 48 l.55 */
 export function armementDuPorteurVariable(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   const set = activeLoadout(c);
   return (c.items ?? []).some((it) => {
@@ -431,7 +431,7 @@ function avecLesTraitsConferes(c: Combatant, cat: Catalogue): Combatant {
   return c;
 }
 
-/** Rejoue les mains du set sans recréer les instances que le porteur détient. AA 02 l.17, l.21 ; AA 08 l.65 */
+/** Rejoue les mains du set sans recréer les instances que le porteur détient. AA 04 l.7, l.11 ; AA 48 l.55 */
 export function porteurAvecArmementEffectif(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Combatant {
   if (!armementDuPorteurVariable(c, cat)) return c;
   const calcul = { ...c, loadouts: c.loadouts?.map((set) => ({ ...set })) };
@@ -448,7 +448,7 @@ export function porteurAvecArmementEffectif(c: Combatant, cat: Catalogue = catal
 }
 
 /** Le porteur `c` sous les règles optionnelles d'équipement : ses armures (`armuresSousLesRegles`), ses PA
- *  re-dérivés, puis son armement (`porteurAvecArmementEffectif`) ; `c` quand rien ne change. #4208 ; AA 02 l.17 */
+ *  re-dérivés, puis son armement (`porteurAvecArmementEffectif`) ; `c` quand rien ne change. #4208 ; AA 04 l.7 */
 export function porteurALEquipementEffectif(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const avant = c.items ?? [];
   const items = armuresSousLesRegles(avant, cat);
@@ -462,7 +462,7 @@ export function porteurALEquipementEffectif(c: Combatant, cat: Catalogue = catal
  *  un slot (`objetDeSlot`, seul filtre) : le 1er = meilleure arme de mêlée, et sous une arme à 1 main un
  *  bouclier en secondaire, sinon une 2e arme éligible (`isOffHandEligible`) ; le 2nd = 1re arme à distance
  *  (sinon vide) et, sous elle éligible à la paire et tenue à 1 main, une autre arme à distance éligible en
- *  secondaire (LDB 14 l.138). Sans aucune arme, un seul set, vide.
+ *  secondaire (LDB 14 l.136). Sans aucune arme, un seul set, vide.
  *  Chaque arme restante nommée par le profil reçoit son propre set. Idempotent.
  *  Le libellé d'un set est DÉRIVÉ de son contenu à l'affichage (`loadoutLabel`). */
 export function ensureDefaultLoadout(c: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
@@ -526,7 +526,7 @@ export function inventaireDesDotations(
     items.push(it);
     for (let i = 1; i < (n ?? 1); i++) items.push(garanti(objet(), ref.id, 'unité de dotation'));
   }
-  // LDB 63 l.60, l.74
+  // LDB 63 l.58, l.72
   const holder = { items } as Combatant; // equipConflicts lit c.items (équipés au fil de l'eau)
   porterLesArmures(holder, items.filter(estUneArmureDuPorteur), cat);
   // LDB 61 l.21
@@ -535,14 +535,14 @@ export function inventaireDesDotations(
 }
 
 /** Porte chaque armure de `candidates` sans conflit de port chez `tenant` (`equipConflicts`), meilleure PA d'abord.
- *  LDB 63 l.60, l.74 */
+ *  LDB 63 l.58, l.72 */
 function porterLesArmures(tenant: Pick<Combatant, 'items'>, candidates: readonly ItemInstance[], cat: Catalogue): void {
   for (const a of [...candidates].sort((x, y) => paDeLaPiece(y, cat) - paDeLaPiece(x, cat))) if (!equipConflicts(tenant, a, cat).length) a.equipped = true;
 }
 
 /** Les objets `items`, leurs armures sous les règles en vigueur : chaque pièce sous sa fiche (`armureEnVigueur`), les pièces
  *  fondues dans leur armure d'une pièce (`fondreLesArmures`), et les armures portées reportées (`porterLesArmures`) quand
- *  deux ne se superposent plus. Idempotente ; même référence quand rien ne change. LDB 63 l.60, l.74, l.95-103 ;
+ *  deux ne se superposent plus. Idempotente ; même référence quand rien ne change. LDB 63 l.58, l.72, l.93-101 ;
  *  ADE3 25 l.52-64 ; ADE3 26 l.5-33 */
 export function armuresSousLesRegles(items: ItemInstance[], cat: Catalogue = catalogueDuProcessus()): ItemInstance[] {
   const auMonde = objetsAuMonde({ items });

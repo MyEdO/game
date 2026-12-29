@@ -1,6 +1,6 @@
 /**
  * Ivresse portée par UN effet actif (`ActiveEffect.ivre`) : au cœur 4e, l'échec compté jusqu'au Bonus d'Endurance et le
- * dessoûlage (LDB 09 l.475-485, #6849) ; au cœur 5e, le Carousing (CRB 028 l.212-214) ; d'emblée et à durée
+ * dessoûlage (LDB 09 l.473-483, #6849) ; au cœur 5e, le Carousing (CRB 028 l.212-214) ; d'emblée et à durée
  * (CRB 031 l.89, l.98). La rangée tirée passe par la porte des dés et vit sous l'effet, qui l'emporte à son échéance.
  */
 import { describe, it, expect } from 'vitest';
@@ -85,7 +85,7 @@ const boitSansRater = (c: Combatant, cat: OpsCtx['catalogue'], rng: RNG, q: Part
 const effetsDIvresse = (c: Combatant) => (c.activeEffects ?? []).filter((e) => e.effectId === EFFET_D_IVRESSE);
 const echeances = (c: Combatant) => effetsDIvresse(c).map((e) => e.duration);
 
-describe('cœur 4e — l’échec compté jusqu’au Bonus d’Endurance (LDB 09 l.475)', () => {
+describe('cœur 4e — l’échec compté jusqu’au Bonus d’Endurance (LDB 09 l.473)', () => {
   it('chaque Test raté se compte ; au BE, la rangée tirée tient sous l’effet ivre, sans échéance avant le dessoûlage', () => {
     const c = hero(20);
     expect(faitsDe(boit(c, CAT_4E, deFixe(1)))).toEqual([{ genre: 'ivresse', cible: 'h', camp: 'groupe', valeur: 1, total: 1, malus: malusDIvresseEgal(-10) }]);
@@ -128,7 +128,7 @@ describe('cœur 4e — l’échec compté jusqu’au Bonus d’Endurance (LDB 09
     expect(porteurDIvresse(c)?.ivre).toEqual({ echecs: 1 });
   });
 
-  it('Détermination : les malus d’ivresse suspendus le temps de l’effet, l’ivresse demeure (LDB 09 l.487)', () => {
+  it('Détermination : les malus d’ivresse suspendus le temps de l’effet, l’ivresse demeure (LDB 09 l.485)', () => {
     const c = hero(50);
     boit(c, CAT_4E, deFixe(1));
     suspendSource(c, SOURCE_DE_L_IVRESSE, { scale: 'rounds', left: 2 }, 'Détermination', 'determination-ivresse');
@@ -136,7 +136,7 @@ describe('cœur 4e — l’échec compté jusqu’au Bonus d’Endurance (LDB 09
   });
 });
 
-describe('dessoûlage — le DR du 1ᵉʳ Test fixe l’échéance, la gueule de bois la suit (LDB 09 l.485, #6849)', () => {
+describe('dessoûlage — le DR du 1ᵉʳ Test fixe l’échéance, la gueule de bois la suit (LDB 09 l.483, #6849)', () => {
   it('au DR 3 : tout l’effet d’ivresse échoit dans 7 h, la gueule de bois du tableau jouée à cette échéance', () => {
     const c = hero(20);
     boit(c, CAT_4E, deFixe(1));

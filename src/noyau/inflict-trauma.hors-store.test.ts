@@ -1,4 +1,4 @@
-/** Effet `inflictTrauma` : la séquelle qu'une scène désigne, son dé de convalescence à la porte. LDB 18 l.202, l.222, l.233-286 */
+/** Effet `inflictTrauma` : la séquelle qu'une scène désigne, son dé de convalescence à la porte. LDB 18 l.200, l.220, l.231-284 */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -31,7 +31,7 @@ describe('Effet inflictTrauma', () => {
     avanceEtapeCascade(banc.getState);
     expect(avanceEtapeCascade(banc.getState, () => 7)).toBe('echeanceDe');
     expect(blesse().traumas).toMatchObject([{ traumaId: 'fracture-jambe-mineure', location: 'jambeG', recoveryDays: 37, recoveryTotal: 37 }]);
-    expect(blesse().traumas![0].ops?.some((o) => o.op === 'moveScale'), 'LDB 18 l.298').toBe(true);
+    expect(blesse().traumas![0].ops?.some((o) => o.op === 'moveScale'), 'LDB 18 l.296').toBe(true);
     expect(blesse().criticalWounds).toBe(1);
     expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'sequelle')).toHaveLength(1);
   });
@@ -40,7 +40,7 @@ describe('Effet inflictTrauma', () => {
     banc.setState({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 2).map((h, i) => (i ? h : { ...h, aiControlled: true })) });
     applyEffects(banc.getState, banc.setState, [{ type: 'inflictTrauma', trauma: { id: 'fracture-jambe-mineure' }, localisation: 'jambeG', heroId: blesse().id }]);
     expect([banc.getState().pendingCascade, banc.getState().suspendedCascades]).toEqual([null, []]);
-    expect(blesse().traumas![0].recoveryDays, 'LDB 18 l.202 : 30 jours et 1d10').toBeGreaterThan(30);
+    expect(blesse().traumas![0].recoveryDays, 'LDB 18 l.200 : 30 jours et 1d10').toBeGreaterThan(30);
   });
 
   it('déchirure : aucun dé, la convalescence de 30 jours moins le Bonus d’Endurance', () => {

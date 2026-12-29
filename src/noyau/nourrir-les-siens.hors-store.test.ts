@@ -1,6 +1,6 @@
 /**
  * LE TALENT QUI NOURRIT LES SIENS (MyEdO/game#7466) : au repas du jour, son porteur mange sans ration, puis ceux de sa
- * compagnie qui ont le moins de vivres ; les autres mangent leur sac, puis ceux de leur table (MyEdO/game#7827). LDB 10 l.864, l.915 ; LDB 18 l.338 ; CRB 021 l.270, l.324 ; DSLF 118 l.17
+ * compagnie qui ont le moins de vivres ; les autres mangent leur sac, puis ceux de leur table (MyEdO/game#7827). LDB 10 l.864, l.915 ; LDB 18 l.336 ; CRB 021 l.270, l.324 ; DSLF 118 l.17
  *
  * Talents, outils, milieux et carte DÉCLARÉS par la suite : le Chasseur nourrit en route dans la forêt, l'arc au sac ; le
  * Pêcheur dans la prairie, sur la rivière ou sur la mer, en route ou à l'arrêt, la canne au sac.

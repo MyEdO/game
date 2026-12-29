@@ -138,7 +138,7 @@ describe('le Trait posé (`traitInstanceSchema`) se lit dans le catalogue passé
     expect(messages(traitInstanceSchema, { id: TRAIT_A_DISTANCE, profilDArme: { reach: 'Longue' } })).toContain('L’Allonge se pose sur un profil de mêlée.');
   });
 
-  it('l’alignement d’une pose ne s’admet que sur un Trait qui tire ses mutations (EDOC 12 l.58 ; TT 10 l.153)', () => {
+  it('l’alignement d’une pose ne s’admet que sur un Trait qui tire ses mutations (EDOC 084 l.7 ; TT 10 l.153)', () => {
     expect(messages(traitInstanceSchema, { id: TRAIT_DE_MUTATION, value: 2, align: 'khorne' })).toEqual([]);
     expect(messages(traitInstanceSchema, { id: TRAIT_A_DISTANCE, align: 'khorne' })).toContain(`Trait « ${TRAIT_A_DISTANCE} » : sa def ne déclare pas « mutationAtSpawn » — « align » ne s'y pose pas.`);
   });

@@ -24,11 +24,11 @@ export function dureePropre(o: { durationRounds?: Formula; durationMinutes?: For
   return echelle(o.durationRounds, 'codex.unite.round', 'codex.unite.rounds') ?? echelle(o.durationMinutes, 'codex.unite.minute', 'codex.unite.minutes') ?? echelle(o.durationHours, 'codex.unite.heure', 'codex.unite.heures') ?? echelle(o.durationDays, 'codex.unite.jour', 'codex.unite.jours');
 }
 
-/** PLANCHER d'un `charMod` (EDO 11 l.190) : « min 10 », `undefined` sans plancher. SOURCE UNIQUE de la
+/** PLANCHER d'un `charMod` (EDO 82 l.21) : « min 10 », `undefined` sans plancher. SOURCE UNIQUE de la
  *  pastille (`opRows`) et du résumé d'atelier (`opSummary`). */
 export const plancher = (o: { min?: number }): string | undefined => (o.min != null ? t('codex.plancher', { min: o.min }) : undefined);
 
-/** Libellé du plafond de la valeur obtenue ; undefined sans plafond. VDM 11 l.418 */
+/** Libellé du plafond de la valeur obtenue ; undefined sans plafond. VDM 69 l.180 */
 export const plafond = (o: { max?: number }): string | undefined => (o.max != null ? t('codex.plafond', { max: o.max }) : undefined);
 
 /** L'échéance d'un effet qui dure `n` Pénitences encore. LDB 40 l.78, l.82-83 */

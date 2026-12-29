@@ -1,7 +1,7 @@
 /**
  * Schéma de `artefacts.json` — les genres d'artefact magique et ce que coûte leur création (MyEdO/game#738).
  * Désignés par `ref('artefact')` depuis les capacités magiques (`qualities.json`, `artefacts`) ; le genre d'un objet du
- * catalogue se lit par `genreDArtefactDe` (`src/data/schemas/catalogue/objets.ts`). ADE II 04 l.25-36
+ * catalogue se lit par `genreDArtefactDe` (`src/data/schemas/catalogue/objets.ts`). ADE II 21 l.25-36
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
@@ -20,9 +20,9 @@ const doc = document(
     cout: coutDArtefactSchema.optional(),
     semaines: z.number().int().positive().optional(),
     unites: z.number().int().min(2).optional(),
-    /** La rareté de l'objet à créer, qui fixe la Difficulté du Métier, quand sa fiche n'en imprime pas. ADE II 04 l.94 */
+    /** La rareté de l'objet à créer, qui fixe la Difficulté du Métier, quand sa fiche n'en imprime pas. ADE II 21 l.94 */
     availability: availabilitySchema.optional(),
-    /** Les Possessions qu'on enchante en ce genre : leurs catégories, ou le bouclier. ADE II 04 l.27-30 */
+    /** Les Possessions qu'on enchante en ce genre : leurs catégories, ou le bouclier. ADE II 21 l.27-30 */
     categories: z.array(trappingCategorieSchema).min(1).optional(),
     shield: z.literal(true).optional(),
     /** DPG 33 l.27-33 */

@@ -41,7 +41,7 @@ await recette('partie', async (b, constater) => {
     await constater(await q.isVisible('[data-a="avancer"]') && !(await q.$('.chronique')), 'la Chronique fermée rend la salle');
   }
   // À la cache piégée, un héros qui sait tenter Piégeage et Crochetage choisit sa Compétence après son nom : une carte
-  // par voie à sa visée, la plus forte présélectionnée ; la voie choisie est celle que le Test joue. EDOC 08 l.27 ; LDB 12 l.195
+  // par voie à sa visée, la plus forte présélectionnée ; la voie choisie est celle que le Test joue. EDOC 050 l.9 ; LDB 12 l.195
   const v = await recharger(q, (e) => {
     const x = contenu(e).expedition;
     x.salles[x.index] = { type: 'tresor', ennemis: [], faite: false, ouverte: true };

@@ -248,7 +248,7 @@ export const EFFECT_ZONE_SEEDS: Record<'room' | 'effect', EffectZoneSeed> = {
 /** Sous-mode de l'outil MURS : cloison pleine, porte (arête franchissable), ou diagonale en travers. */
 export type WallPaint = 'wall' | 'door' | 'diagBack' | 'diagFwd';
 
-/** Les faces d'où se découvre une porte secrète, `[valeur, libellé]` (`faceDAreteSchema`, EDO 07 l.263). */
+/** Les faces d'où se découvre une porte secrète, `[valeur, libellé]` (`faceDAreteSchema`, EDO 51 l.106). */
 export const FACES_D_ARETE = optionsDuNoeud(faceDAreteSchema) as [FaceDArete, string][];
 
 /** Les apparences à parapet qu'une façade couronnée peut porter sous `cat` (`cretesDesFacades`). */
@@ -772,7 +772,7 @@ function choixDuTirage(ent: SceneEntity, { projet: { narratif }, catalogue }: Ca
  *  (`dialoguesDeLaScene`) ; l'établissement qu'il tient (`champDeLEtablissement`) ; chaque objet de son inventaire d'auteur, à son port, son nombre et sa somme
  *  (`objetDAuteurSchema`, MyEdO/game#5816) ; ses sorts choisis s'il en porte, ou si sa fiche (`ficheEditee`)
  *  ouvre une liste de sorts (`listesDeSorts`) sans imprimer les siens (`sortsImprimes`) ; d'une coque, son véhicule,
- *  ses Améliorations, ses postes (MDG 12) et, d'un aéronef ou s'il en porte une, son altitude ; d'un membre d'équipage, sa station ; d'un PNJ créé façon PJ, sa fiche de héros, sans ce qui en est exclu
+ *  ses Améliorations, ses postes (MDG 54-58) et, d'un aéronef ou s'il en porte une, son altitude ; d'un membre d'équipage, sa station ; d'un PNJ créé façon PJ, sa fiche de héros, sans ce qui en est exclu
  *  (`HORS_DU_FORMULAIRE_DU_HEROS`) ; d'un PNJ de carrière (`parcoursDe`), aucun de ses profils d'auteur (`PROFILS_D_AUTEUR`),
  *  et son apparence sans tenue (`APPARENCE_DU_PNJ_DE_CARRIERE`). */
 function champsDuPersonnage(ent: SceneEntity, cadre: CadreDuPorteur): CheminsOfferts {
@@ -1005,7 +1005,7 @@ export function choixDesApparencesDObjets(
 }
 
 /** Les munitions du coffre d'une pièce `trappingId` : chaque munition du catalogue qu'elle charge (`chargeLArme`).
- *  MDG 12 l.412-426 */
+ *  MDG 57 l.45-59 */
 function munitionsDeLaPiece(trappingId: string, cat: Catalogue): ChoixDuContexte[] {
   const piece = { trappingId, subType: entreeDe('siegeEngines', trappingId, cat)?.subType?.id };
   const objetDe = (id: string) => entreeDe('trappings', id, cat);
@@ -1018,7 +1018,7 @@ function munitionsDeLaPiece(trappingId: string, cat: Catalogue): ChoixDuContexte
  *  rang qui suit le dernier, un poste neuf par engin de siège (`siegeEngines`) ; de la pièce d'un poste, chaque engin de
  *  siège ; d'un de ses servants, chaque personnage de la scène sans coque, hors des autres servants de la coque, le
  *  courant restant offert ; des clés de son coffre, les munitions de sa pièce (`munitionsDeLaPiece`) ; de sa munition choisie,
- *  posée entière ou par son identifiant, chaque munition de son coffre. MDG 12 */
+ *  posée entière ou par son identifiant, chaque munition de son coffre. MDG 57 */
 function choixDesPostes(ent: SceneEntity, reste: readonly Segment[], { scene, projet: { narratif }, catalogue }: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   const postes = ent.postes ?? [];
   const [rang, cle, element, ...plus] = reste;
@@ -1232,7 +1232,7 @@ const PROFILS_NEUFS_DU_LIEU = {
 } as const;
 
 /** Les ports du catalogue qu'un lieu reçoit à son port absent : chaque port de l'Index (`navalPorts`), son profil
- *  entier tiré du catalogue (`resolvePortRef`). MDG 15 */
+ *  entier tiré du catalogue (`resolvePortRef`). MDG 78-81 */
 const portsDuCatalogue = (cat: Catalogue): readonly ChoixDuContexte[] =>
   collectionDuCatalogue('navalPorts', cat).map((p) => ({ valeur: resolvePortRef({ ref: p.id }, cat), libelle: `${p.label} (${p.region})`, refus: null }));
 
@@ -1295,7 +1295,7 @@ const classesDuBillet = (mode: Segment, cat: Catalogue): ChoixDuContexte[] =>
 
 /** Les routes que la suite du billet en `mode` de la route `route` couvre au rang `rang` : chaque autre route de la carte
  *  qui offre ce mode, hors de celles que sa suite couvre déjà, la courante restant offerte, chacune nommée par ses
- *  extrémités. EDO 01 l.142 */
+ *  extrémités. EDO 09 l.67 */
 function suitesDuBillet(route: MapRoute, mode: Segment, rang: number, { projet }: CadreDuPorteur): ChoixDuContexte[] {
   const carte = projet.worldMap;
   const suite = route.billets?.[mode]?.suite ?? [];
@@ -1307,7 +1307,7 @@ function suitesDuBillet(route: MapRoute, mode: Segment, rang: number, { projet }
 
 /** Les choix que le contexte d'un billet de la route `route`, en `mode`, pose sous lui au chemin `reste` : ses départs
  *  (`departsDuBillet`) ; les routes de sa suite (`suitesDuBillet`) ; les clés de son prix et de celui de chaque palier
- *  de son marchandage (`classesDuBillet`). EDO 01 l.142 */
+ *  de son marchandage (`classesDuBillet`). EDO 09 l.67 */
 function choixDuBillet(route: MapRoute, mode: Segment, reste: readonly Segment[], cadre: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   const [cle, ...sous] = reste;
   if (cle === 'depuis' && (sous.length === 0 || (sous.length === 1 && sous[0] === 'id'))) return departsDuBillet(route, sous[0], cadre);

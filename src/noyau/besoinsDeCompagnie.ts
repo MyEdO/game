@@ -119,7 +119,7 @@ export function valeurAuPoste(h: Combatant, { poste, valeur = 0 }: Besoin, cat: 
 }
 
 /** La faction de la compagnie `c` recrute-t-elle en secret, et le héros `h` lit-il ses Signes (`factions.signes`) ? Une faction
- *  sans Signes recrute au grand jour. Se lit sans Test. PUR. LDB 09 l.498-516 */
+ *  sans Signes recrute au grand jour. Se lit sans Test. PUR. LDB 09 l.496-514 */
 export function litSesSignes(s: Partial<CatalogueDeLaPartie>, faction: string | undefined, h: Combatant): boolean {
   const cat = catalogueDu(s);
   const signes = entreeDe('factions', faction, cat)?.signes;

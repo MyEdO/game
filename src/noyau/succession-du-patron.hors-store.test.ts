@@ -69,7 +69,7 @@ describe('la succession d’un patron mort', () => {
     expect(patrons(banc.getState())).toEqual(['a', 'a', 'a', 'a']);
   });
 
-  it.each([['bestial'], ['fabrique'], ['stupide'], ['dresse-dompte']])('un Homme de main au Trait %s, que rien n’entend commander, ne succède pas, fût-il le meilleur (LDB 85 l.59, l.142, l.335 ; LDB 09 l.535)', (trait) => {
+  it.each([['bestial'], ['fabrique'], ['stupide'], ['dresse-dompte']])('un Homme de main au Trait %s, que rien n’entend commander, ne succède pas, fût-il le meilleur (LDB 85 l.59, l.142, l.335 ; LDB 09 l.533)', (trait) => {
     const banc = bande(SOCIABILITE);
     banc.setState((s) => ecrireActeur(s, 'e', (h) => ({ ...h, traits: [...(h.traits ?? []), { id: trait }] })));
     tuerEnPlace(banc, ['a']);

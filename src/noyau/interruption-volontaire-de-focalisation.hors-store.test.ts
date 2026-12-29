@@ -1,6 +1,6 @@
 /**
- * Interruption volontaire de la Focalisation et évacuation de l'énergie, sous `magie-vdm-incantation` : VDM 02 l.131,
- * l.139, l.141, l.153 ; hors option, LDB 46 l.128-146.
+ * Interruption volontaire de la Focalisation et évacuation de l'énergie, sous `magie-vdm-incantation` : VDM 10 l.131,
+ * VDM 10 l.139, l.141, l.153 ; hors option, LDB 46 l.131-149.
  */
 import { projeterLesEtats } from '../engine/conditions';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -93,7 +93,7 @@ const testsDInterruption = (id: string) => (g().pendingCascade?.participants ?? 
 const auJournal = (pred: (e: EntreeDuJournal) => boolean) => g().battle!.log.some((e) => pred(e.entree));
 const perdue = (e: EntreeDuJournal) => e.sorte === 'focalisation' && e.issue.genre === 'perdue';
 
-describe('autre chose de son Action avec une réserve : Interruption (VDM 02 l.139, l.153)', () => {
+describe('autre chose de son Action avec une réserve : Interruption (VDM 10 l.139, l.153)', () => {
   function defensiveAuTourSuivant(): Combatant {
     const { H, E } = auCombat();
     focaliser(H.id, 2);
@@ -201,7 +201,7 @@ describe('autre chose de son Action avec une réserve : Interruption (VDM 02 l.1
   });
 });
 
-describe('héros surfacé : le Test s’ouvre en fin de tour, sans borne (VDM 02 l.139)', () => {
+describe('héros surfacé : le Test s’ouvre en fin de tour, sans borne (VDM 10 l.139)', () => {
   it('suivi d’un ennemi : l’IA attend la résolution ; l’échec ne vide que la réserve du focaliseur', () => {
     const { H, E } = auCombat();
     vivant(H.id).focus = { spell: SORT_A.id, dr: 2 };
@@ -230,7 +230,7 @@ describe('héros surfacé : le Test s’ouvre en fin de tour, sans borne (VDM 02
   });
 });
 
-describe('Évacuer l’énergie (VDM 02 l.141)', () => {
+describe('Évacuer l’énergie (VDM 10 l.141)', () => {
   it('réserve vidée sans Test ni Imparfaite, Action dépensée, aucun Test en fin de tour', () => {
     const { H } = auCombat();
     vivant(H.id).focus = { spell: SORT_A.id, dr: 2 };
@@ -275,7 +275,7 @@ describe('Évacuer l’énergie (VDM 02 l.141)', () => {
   });
 });
 
-describe('une seule réserve, d’un seul Vent (VDM 02 l.131)', () => {
+describe('une seule réserve, d’un seul Vent (VDM 10 l.131)', () => {
   const ctxDe = (H: Combatant, spellId: string) => ({ active: vivant(H.id), battle: g().battle!, scene: g().scene, netMode: g().net.mode, gameTime: g().gameTime, catalogue: g().catalogue, args: { spellId } });
 
   it('option VDM : un autre Vent refusé à la gate, au verbe et à l’offre de l’IA', () => {
@@ -316,7 +316,7 @@ describe('une seule réserve, d’un seul Vent (VDM 02 l.131)', () => {
   });
 });
 
-describe('option désactivée : LDB 46 l.128-146 inchangé', () => {
+describe('option désactivée : LDB 46 l.131-149 inchangé', () => {
   beforeEach(() => regler(false));
 
   it('autre Action au tour suivant : aucun Test ; Évacuer l’énergie n’est pas offerte', () => {

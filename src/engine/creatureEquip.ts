@@ -44,7 +44,7 @@ function catalogItem(
     ? (gabaritDObjet(entree.id, resolveTrapping, { taille }, cat) ?? undefined) : undefined;
 }
 
-/** LDB 85 l.9, l.31 ; ZI 13 l.224, l.240, l.242 */
+/** LDB 85 l.9, l.31 ; ZI 44 l.87, l.103, l.105 */
 export function profilDArmeDuTrait(t: TraitInstance, cat: Catalogue = catalogueDuProcessus()): ProfilDArmePorte {
   // LDB 85 l.31
   const passif = t.value == null ? passifDeLArmeNaturelleDuTrait(t, undefined, cat) : undefined;
@@ -55,7 +55,7 @@ export function profilDArmeDuTrait(t: TraitInstance, cat: Catalogue = catalogueD
   return { damage, range: t.range, traitsConferes: t.confere, ajustements: t.profilDArme };
 }
 
-/** L'arme du Trait `t` d'un porteur de Taille `taille`, faite à sa Taille. LDB 85 l.9, l.31-35 ; ADE II 02 l.748 ; #4091 */
+/** L'arme du Trait `t` d'un porteur de Taille `taille`, faite à sa Taille. LDB 85 l.9, l.31-35 ; ADE II 12 l.106 ; #4091 */
 export function weaponFromTrait(
   t: TraitInstance, taille: SizeCategory | undefined, resolveTrapping: TrappingResolver | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): Weapon | null {
@@ -82,7 +82,7 @@ function armeDuTrait(t: TraitInstance, taille: SizeCategory | undefined, dmg: We
     if (t.natural) return buildWeapon({ label: t.arg ?? 'Arme', damage: dmg, natural: true, attackKind: t.id, uid });
     const it = catalogItem(t.arg, source, taille, resolveTrapping, cat);
     if (it) return weaponFromItem({ ...it, uid }, undefined, undefined, undefined, cat);
-    // ADE II 02 l.651 ; LDB 85 l.33
+    // ADE II 12 l.7 ; LDB 85 l.33
     return buildWeapon({ label: t.arg ?? 'Arme', damage: dmg, sizeless: true, shape: t.shape, matiere: t.matiere, uid });
   }
   // LDB 85 l.405
@@ -147,7 +147,7 @@ export function renderWeaponsFromTraits(
   return weapons;
 }
 
-/** LDB 85 l.31 ; LDB 14 l.155 ; LDB 62 l.28 */
+/** LDB 85 l.31 ; LDB 14 l.153 ; LDB 62 l.28 */
 export function weaponsFromTraits(traits: TraitList, taille: SizeCategory | undefined, cat: Catalogue = catalogueDuProcessus()): Weapon[] {
   const weapons = armesDuProfil(traits, taille, cat);
   return weapons.length ? weapons : [unarmedWeapon(undefined, cat)];
@@ -258,7 +258,7 @@ export function uidDeLArmeDuTrait(t: TraitInstance): string | undefined {
 }
 
 /** L'Indice que le corps porte par l'instance `t` : sa valeur ; lecture maison (#6552) : le plus haut de ses PA par
- *  Localisation, et 0 pour l'arme qu'un objet concrétise (`uidDeLArmeDuTrait`). LDB 85 l.35, l.39 ; AA 09 l.184 */
+ *  Localisation, et 0 pour l'arme qu'un objet concrétise (`uidDeLArmeDuTrait`). LDB 85 l.35, l.39 ; AA 70 l.48 */
 export const indiceDuTrait = (t: TraitInstance): number =>
   uidDeLArmeDuTrait(t) !== undefined ? 0 : t.parLocalisation ? Math.max(...Object.values(t.parLocalisation)) : t.value ?? 0;
 

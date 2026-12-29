@@ -1,5 +1,5 @@
 /**
- * DES SORTS JETÉS À LA MER : l'Humeur de Manann, l'albatros, le bourbier, les Détroits et les Tourbillons. MDG 02 ; MDG 10 ; MDG 11 ; MDG 13 l.499-535
+ * DES SORTS JETÉS À LA MER : l'Humeur de Manann, l'albatros, le bourbier, les Détroits et les Tourbillons. MDG 11 ; MDG 10 ; MDG 11 ; MDG 67 l.37-78
  */
 import { describe, expect, it } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
@@ -308,7 +308,7 @@ describe('les Détroits et les Tourbillons en voyage', () => {
     expect(auTest(partir(detroit, kmDone))).toEqual(attendu);
   });
 
-  // MDG 13 l.505 ; MDG 15 l.25
+  // MDG 67 l.43 ; MDG 78 l.25
   it.each<[string, Pick<MapRoute, 'detroit' | 'courantDuDetroit'>, number | undefined]>([
     ['sans Détroit', {}, 7], ['un Détroit moyen l’accélère', { detroit: { id: 'moyen' }, courantDuDetroit: 'est' }, 3],
     ['un Détroit en travers ne la change pas', { detroit: { id: 'fort' }, courantDuDetroit: 'nord' }, 7], ['un Détroit que le navire ne remonte pas se joue au jour le jour', { detroit: { id: 'fort' }, courantDuDetroit: 'ouest' }, undefined],

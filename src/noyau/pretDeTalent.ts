@@ -1,6 +1,6 @@
 /**
  * LE RANG DE TALENT PRÊTÉ (op `preterUnTalent`) : un Personnage de la compagnie par DR, que l'Exaltant multiplie, gagne un
- * rang du Talent pour la prochaine aventure, sans dépasser celui de qui l'enseigne. AA 12 l.33-43 ; LDB 10 l.419-440
+ * rang du Talent pour la prochaine aventure, sans dépasser celui de qui l'enseigne. AA 85 l.32-42 ; LDB 10 l.419-440
  */
 import { multiplicateurDAuditoire } from '../engine/combatFeatures/dispatch';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -31,7 +31,7 @@ const CHOIX_DU_PRET = 'choixDuPret' as const;
 interface Pret { talent: string; reste: number; activite: string }
 
 /** Les Personnages vivants de la compagnie à qui `heroId` peut prêter un rang de `talent` : ceux dont le rang est sous le
- *  sien et qui n'en tiennent aucun d'un prêt. AA 12 l.41 */
+ *  sien et qui n'en tiennent aucun d'un prêt. AA 85 l.40 */
 export function beneficiairesDuPret(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string, talent: string): Combatant[] {
   const cat = catalogueDu(s);
   const rang = niveauDuTalent(garanti(membreParId(s, heroId), heroId, 'enseignant'), talent, cat);

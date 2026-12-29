@@ -175,7 +175,7 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
   const ALLER_RETOUR: Record<string, () => void> = {
     parseSkillRef: () => {
       const cat = catalogueDuProcessus();
-      // MDG 16 l.303
+      // MDG 91 l.24
       expect(parseSkillRef('Focalisation (Magie des mers de Triton) 74', cat))
         .toEqual({ id: 'focalisation', spec: 'magie-des-mers-de-triton', value: 74 });
       for (const ref of [
@@ -268,12 +268,12 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
       .toEqual({ id: 'armure', parLocalisation: { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 1, jambeD: 1 } });
     const restreinte = (locs: Partial<Record<'tete' | 'brasG' | 'brasD' | 'corps' | 'jambeG' | 'jambeD', number>>, matiere?: 'metal' | 'leather') =>
       ({ id: 'armure', parLocalisation: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0, ...locs }, ...(matiere ? { matiere } : {}) });
-    expect(lire('Armure (Plastron et heaume) 2'), 'pièces de la table, MCLB 02 l.101').toEqual(restreinte({ tete: 2, corps: 2 }, 'metal'));
-    expect(lire('Armure (Veste et jambières de cuir) 1'), 'pièces de la table, ADE II 06 l.108').toEqual(restreinte({ brasG: 1, brasD: 1, corps: 1, jambeG: 1, jambeD: 1 }, 'leather'));
-    expect(lire('Armure (Casque, Chemise de mailles, Chausses de mailles) 2'), 'pièces de la table, MSR 09 l.1503').toEqual(restreinte({ tete: 2, corps: 2, jambeG: 2, jambeD: 2 }, 'metal'));
-    expect(lire('Armure (Veste de cuir et cotte de mailles) 2'), 'deux matières, EDOC 10 l.130').toEqual(restreinte({ brasG: 2, brasD: 2, corps: 2 }, 'metal'));
-    expect(lire('Armure (Poitrine) 3'), 'Localisations nommées, ACE 05 l.2038').toEqual(restreinte({ corps: 3 }));
-    expect(lire('Armure (Corps 2, Bras 4, Tête 2)'), 'Indice par zone, PDT 09 l.52').toEqual(restreinte({ tete: 2, brasG: 4, brasD: 4, corps: 2 }));
+    expect(lire('Armure (Plastron et heaume) 2'), 'pièces de la table, MCLB 08 l.101').toEqual(restreinte({ tete: 2, corps: 2 }, 'metal'));
+    expect(lire('Armure (Veste et jambières de cuir) 1'), 'pièces de la table, ADE II 24 l.108').toEqual(restreinte({ brasG: 1, brasD: 1, corps: 1, jambeG: 1, jambeD: 1 }, 'leather'));
+    expect(lire('Armure (Casque, Chemise de mailles, Chausses de mailles) 2'), 'pièces de la table, MSR 74 l.22').toEqual(restreinte({ tete: 2, corps: 2, jambeG: 2, jambeD: 2 }, 'metal'));
+    expect(lire('Armure (Veste de cuir et cotte de mailles) 2'), 'deux matières, EDOC 059 l.107').toEqual(restreinte({ brasG: 2, brasD: 2, corps: 2 }, 'metal'));
+    expect(lire('Armure (Poitrine) 3'), 'Localisations nommées, ACE 45 l.140').toEqual(restreinte({ corps: 3 }));
+    expect(lire('Armure (Corps 2, Bras 4, Tête 2)'), 'Indice par zone, PDT 46 l.42').toEqual(restreinte({ tete: 2, brasG: 4, brasD: 4, corps: 2 }));
     for (const [texte, aspect, indice, matiere] of [['Armure (Cuir) 1', 'Cuir', 1, 'leather'], ['Armure (Légère) 1', 'Légère', 1, 'leather'], ['Armure (Fourrure) 2', 'Fourrure', 2, 'peau']] as const)
       expect(lire(texte), `Aspect à toutes les Localisations : ${texte}`).toEqual({ id: 'armure', arg: aspect, value: indice, matiere });
     expect(lire('Immunité (Poison 2)'), 'un Trait sans Indice garde sa parenthèse').toEqual({ id: 'immunite', arg: 'Poison 2' });
@@ -289,12 +289,12 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
       expect(parserSousCatalogue(traitInstanceSchema, t, cat).success, JSON.stringify(t)).toBe(true);
     }
     const lus: [string, TraitPose][] = [
-      ['Arme (BF +4)', { id: 'arme', value: { sum: [{ bonusOf: 'force' }, 4] } }], // Middenheim 04 l.40
+      ['Arme (BF +4)', { id: 'arme', value: { sum: [{ bonusOf: 'force' }, 4] } }], // Middenheim 39 l.18
       ['Morsure (BF)', { id: 'morsure', value: { bonusOf: 'force' } }],
-      ['Attaque caudale +12 (Venin)', { id: 'attaque-caudale', value: 12, confere: [{ id: 'venin' }] }], // ZI 03 l.77
-      ['Arme (Crocs) +10 (Infecté)', { id: 'arme', value: 10, arg: 'Crocs', confere: [{ id: 'infecte' }] }], // ZI 03 l.75
-      ['Morsure +11 (Venin (Complexe))', { id: 'morsure', value: 11, confere: [{ id: 'venin', arg: 'complexe' }] }], // ZI 13 l.61
-      ['Souffle (Poison, Difficulté Difficile (–20)) +10', { id: 'souffle', value: 10, arg: 'poison', difficulty: 'difficile' }], // MDG 16 l.226
+      ['Attaque caudale +12 (Venin)', { id: 'attaque-caudale', value: 12, confere: [{ id: 'venin' }] }], // ZI 15 l.21
+      ['Arme (Crocs) +10 (Infecté)', { id: 'arme', value: 10, arg: 'Crocs', confere: [{ id: 'infecte' }] }], // ZI 15 l.19
+      ['Morsure +11 (Venin (Complexe))', { id: 'morsure', value: 11, confere: [{ id: 'venin', arg: 'complexe' }] }], // ZI 42 l.27
+      ['Souffle (Poison, Difficulté Difficile (–20)) +10', { id: 'souffle', value: 10, arg: 'poison', difficulty: 'difficile' }], // MDG 88 l.56
     ];
     for (const [texte, pose] of lus) {
       expect(lire(texte), texte).toEqual(pose);

@@ -279,7 +279,7 @@ describe('rejeu des migrations — le verdict VOIT le fichier NEUF (#1466 T3bis-
 
 /**
  * `qualityRefSchema` — une référence d'Atout/Défaut est `{id, value?}` et RIEN d'autre. Ce que le livre
- * imprime entre parenthèses est une MAGNITUDE (`AA 08 l.87` « Taillade (XA) », l.136 « Taillade (1A) »),
+ * imprime entre parenthèses est une MAGNITUDE (`AA 49 l.11` « Taillade (XA) », AA 51 l.28 « Taillade (1A) »),
  * pas une spécialisation : elle vit en `value`, et sa FORME d'affichage est déclarée par la qualité
  * (`QualityData.indice.unite`). La clé `spec` était une seconde graphie de la même chose ; le verrou est
  * ICI, au parse, pour qu'aucune donnée ne puisse la reposer en silence.

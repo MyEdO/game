@@ -1,5 +1,5 @@
 /**
- * CE QUI SE DIT, S'OUBLIE ET S'ENTEND PAR UN SORT, joué : parler aux bêtes, aux morts et aux absents, faire oublier. LDB 48 ; VDM 07 ; EDOC 13 ;
+ * CE QUI SE DIT, S'OUBLIE ET S'ENTEND PAR UN SORT, joué : parler aux bêtes, aux morts et aux absents, faire oublier. LDB 48 ; VDM 44 ; EDOC 13 ;
  * CRB 071 ; CRB 072 ; #6255
  */
 import { issueDeMarge } from '../engine/issueDeTest';
@@ -149,7 +149,7 @@ describe('parler à un mort, à un absent', () => {
     expect(choixOffert(b)).toEqual(parle ? ['dire', 'donner'] : undefined);
   });
 
-  it.each([[0, 1], [2, 1], [3, 2]])('Shyish à découvert, %i DR d’option : %i des morts d’un mois et de trois se disent (VDM 09 l.472)', (option, n) => {
+  it.each([[0, 1], [2, 1], [3, 2]])('Shyish à découvert, %i DR d’option : %i des morts d’un mois et de trois se disent (VDM 57 l.236)', (option, n) => {
     const MOIS = 40 * 24 * 60, b = enScene([pnj('frais', 6), pnj('ancien', 6)], [mage({ characteristics: { 'force-mentale': 90 } as never })]);
     b.setState({ gameTime: 10 * MOIS + 60 });
     tuer(b, 'frais', 9 * MOIS + 60);
@@ -158,7 +158,7 @@ describe('parler à un mort, à un absent', () => {
     expect(b.getState().journal.flatMap((e) => (e.sorte === 'revelation' && e.revele.quoi === 'morts' ? [e.revele.morts.length] : []))).toEqual([n]);
   });
 
-  it.each([[[], 0], [['question'], 1], [['question', 'question'], 2]])('Shyish à découvert, options %j : %i question posée à un mort que l’on sait nommer (VDM 09 l.472)', (prises, n) => {
+  it.each([[[], 0], [['question'], 1], [['question', 'question'], 2]])('Shyish à découvert, options %j : %i question posée à un mort que l’on sait nommer (VDM 57 l.236)', (prises, n) => {
     const b = enScene([pnj('mort', 6)]);
     registerScene(b.getState().scene as never, cat(b));
     b.setState({ gameTime: 3000 });
@@ -167,7 +167,7 @@ describe('parler à un mort, à un absent', () => {
     expect(paroles(b).map((p) => p.nom)).toEqual(Array.from({ length: n }, () => 'mort'));
   });
 
-  it.each([[1, true], [99, false]])('Télépathie, un message envoyé : la cible au Test d’Intuition jeté %i le comprend et répond : %s (VDM 09 l.486)', (de, comprend) => {
+  it.each([[1, true], [99, false]])('Télépathie, un message envoyé : la cible au Test d’Intuition jeté %i le comprend et répond : %s (VDM 57 l.250)', (de, comprend) => {
     const b = enScene([pnj('ami', 6)]);
     lesDesA(de, de, () => lancerSurLePnj(b, 'telepathie', 'ami', { choix: 'envoyer', de }));
     expect(paroles(b)).toEqual(comprend ? [{ quoi: 'parole', nom: 'ami' }] : []);
@@ -181,7 +181,7 @@ describe('parler à un mort, à un absent', () => {
     expect([b.getState().dialogue?.absent, paroles(b)]).toEqual(['scene-test', [{ quoi: 'parole', nom: 'ami' }]]);
   });
 
-  it('Odieux messager : la personne déjà vue ailleurs s’entretient de loin, sans rien donner (EDOC 13 l.380)', () => {
+  it('Odieux messager : la personne déjà vue ailleurs s’entretient de loin, sans rien donner (EDOC 103 l.119)', () => {
     const b = enScene([pnj('ami', 6)]);
     const la = b.getState().scene!;
     registerScene(la as never, cat(b));
@@ -196,7 +196,7 @@ describe('un objet, un sort et le lieu qui parlent', () => {
   const gestes = (b: Banc) => offresDesGestesOfferts(b.getState(), 'mage').filter((o) => o.refus === null).map((o) => o.geste.args as Geste);
   const RUNIQUE = { creature: { id: 'nain' }, combat: { talents: [{ id: 'magie-des-runes' }] } };
 
-  it('Rune de Distance : qui porte le médaillon appelle au loin un maître des runes déjà rencontré, et lui seul (ADE I 04 l.125)', () => {
+  it('Rune de Distance : qui porte le médaillon appelle au loin un maître des runes déjà rencontré, et lui seul (ADE I 23 l.48)', () => {
     const medaillon = { ...itemFromTrappingById('amulette', idsDeTest)!, uid: 'medaillon', equipped: true, qualities: [{ id: 'rune-de-distance' }] } as unknown as ItemInstance;
     const b = enScene([pnj('maitre', 6, RUNIQUE), pnj('ami', 7)], [mage({ items: [medaillon] })]);
     registerScene(b.getState().scene as never, cat(b));
@@ -209,7 +209,7 @@ describe('un objet, un sort et le lieu qui parlent', () => {
     expect(gestes(enScene([], [mage({ items: [{ ...medaillon, qualities: [] }] })]))).toEqual([]);
   });
 
-  it.each([['riviere', true], ['ville', false]])('Murmure de la nature, au milieu « %s » : se lance %s, et un esprit livre un indice (VDM 06 l.447)', (milieu, admis) => {
+  it.each([['riviere', true], ['ville', false]])('Murmure de la nature, au milieu « %s » : se lance %s, et un esprit livre un indice (VDM 39 l.206)', (milieu, admis) => {
     const b = enScene([], [mage()], { triggers: [{ id: 't', flow: { kind: 'effet', effet: { type: 'revealClue', indiceId: 'un' } } }] } as never);
     auSite(b, milieu);
     const sort = effectiveSpellOf({ spellId: 'murmure-de-la-nature' }, lu(b, 'mage'), cat(b))!;
@@ -218,7 +218,7 @@ describe('un objet, un sort et le lieu qui parlent', () => {
     expect([effetAgit(lu(b, 'mage'), 'parle-a-la-nature'), Object.keys(b.getState().clues)]).toEqual([true, ['un']]);
   });
 
-  it('Âme emprisonnée : l’âme tenue répond à qui la tient, et la Télépathie passe par elle (VDM 09 l.267)', () => {
+  it('Âme emprisonnée : l’âme tenue répond à qui la tient, et la Télépathie passe par elle (VDM 57 l.31)', () => {
     const MORT = { combat: { talents: [{ id: 'magie-des-arcanes', spec: 'mort' }] } };
     const b = enScene([pnj('victime', 6), pnj('collegue', 7, MORT)]);
     const { effects } = entreeDe('spells', 'telepathie', cat(b))!;
@@ -229,7 +229,7 @@ describe('un objet, un sort et le lieu qui parlent', () => {
     lancer(b, 'telepathie', { choix: 'relayer/collegue' });
     expect(choixOffert(b)).toEqual(['dire', 'donner']);
   });
-  it('Âme emprisonnée : elle ne mène qu’à qui sa victime a rencontré (VDM 09 l.269)', () => {
+  it('Âme emprisonnée : elle ne mène qu’à qui sa victime a rencontré (VDM 57 l.33)', () => {
     const MORT = { combat: { talents: [{ id: 'magie-des-arcanes', spec: 'mort' }] } };
     const b = enScene([pnj('victime', 6), pnj('collegue', 7, MORT)]);
     const { effects } = entreeDe('spells', 'telepathie', cat(b))!;
@@ -270,7 +270,7 @@ describe('faire oublier', () => {
     expect([lue('temoin'), lue('autre')]).toEqual([true, false]);
   });
 
-  it.each(['4e', '5e'] as const)('Nepenthès (%s) : qui boit choisit une personne connue et l’oublie pour toujours (LDB 48 l.838 ; CRB 072 l.47)', (coeur) => {
+  it.each(['4e', '5e'] as const)('Nepenthès (%s) : qui boit choisit une personne connue et l’oublie pour toujours (LDB 48 l.836 ; CRB 072 l.47)', (coeur) => {
     const b = enScene([pnj('ennui', 6)], [mage()], {}, coeur);
     lancer(b, 'nepenthes');
     const [offre] = offresDesGestesOfferts(b.getState(), 'mage').filter((o) => o.refus === null);
@@ -372,7 +372,7 @@ describe('tenir un être en son pouvoir', () => {
   const ARME = { weapons: [{ label: 'Arme', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }] } as unknown as Partial<Combatant>;
   const BLESSE = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 3 }] } };
 
-  it.each([[true, 'ordreTropDangereux'], [false, undefined]])('Traître de Tarn, une zone qui blesse sur son chemin : %s, l’ordre refusé : %s (VDM 08 l.548)', (feu, motif) => {
+  it.each([[true, 'ordreTropDangereux'], [false, undefined]])('Traître de Tarn, une zone qui blesse sur son chemin : %s, l’ordre refusé : %s (VDM 51 l.312)', (feu, motif) => {
     const b = ouvrir('4e', [mage(), pion('traitre', 'ennemi', 9), pion('geant', 'ennemi', 11, { size: 'enorme' }), loin()]);
     lancer(b, 'traitre-de-tarn', { sur: ['traitre'] });
     tourDe(b, 'traitre');
@@ -381,7 +381,7 @@ describe('tenir un être en son pouvoir', () => {
     expect([refus(b), lu(b, 'traitre').pos]).toEqual([motif, feu ? { x: 9, y: 5 } : { x: 9, y: 7 }]);
   });
 
-  it.each([['geant', 'ordreTropDangereux'], ['e', undefined]])('Traître de Tarn, sommé d’attaquer « %s » : %s (VDM 08 l.548)', (cible, motif) => {
+  it.each([['geant', 'ordreTropDangereux'], ['e', undefined]])('Traître de Tarn, sommé d’attaquer « %s » : %s (VDM 51 l.312)', (cible, motif) => {
     const b = ouvrir('4e', [mage(), pion('traitre', 'ennemi', 9, ARME), pion('geant', 'ennemi', 11, { size: 'enorme' }), pion('e', 'ennemi', 8), loin()]);
     lancer(b, 'traitre-de-tarn', { sur: ['traitre'] });
     tourDe(b, 'traitre');
@@ -417,12 +417,12 @@ describe('tenir un être en son pouvoir', () => {
       return chooseEnemyAction(buildAiInput(lu(b, 'traitre'), b.getState));
     };
 
-    it.each([['moyenne', true], ['enorme', false]] as const)('il frappe un ancien allié de Taille %s : %s (VDM 08 l.548)', (size, frappe) => {
+    it.each([['moyenne', true], ['enorme', false]] as const)('il frappe un ancien allié de Taille %s : %s (VDM 51 l.312)', (size, frappe) => {
       const d = decision(pion('proie', 'heros', 8, { size }));
       expect(d.kind === 'melee' && d.targetId === 'proie').toBe(frappe);
     });
 
-    it.each([[false, true], [true, false]])('une zone qui blesse entre eux : %s, il la passe : %s (VDM 08 l.548)', (feu, passe) => {
+    it.each([[false, true], [true, false]])('une zone qui blesse entre eux : %s, il la passe : %s (VDM 51 l.312)', (feu, passe) => {
       const d = decision(pion('proie', 'heros', 5), feu ? [MURAILLE] : []);
       expect(d.kind === 'deplacement' && d.to.x < 8).toBe(passe);
     });
@@ -515,7 +515,7 @@ describe('faire dire, faire voir', () => {
     expect(JSON.stringify(b.getState().battle!.log).includes('possede')).toBe(dit);
   });
 
-  it('Lentille céleste : la vue porte à trois milles et perce la brume (VDM 07 l.341)', () => {
+  it('Lentille céleste : la vue porte à trois milles et perce la brume (VDM 45 l.108)', () => {
     const b = ouvrir('4e', [mage(), loin()]);
     const ops = () => passiveMods(lu(b, 'mage'), cat(b)).map(({ op }) => op).filter((o) => o.op === 'visionLointaine' || o.op === 'percer');
     expect(ops()).toEqual([]);

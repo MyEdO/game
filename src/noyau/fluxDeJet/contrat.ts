@@ -205,7 +205,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
   /** Chance « +1 DR » (absent → le flux ne l'offre pas). `guard` → cas interdits (ex. Test binaire). */
   bonus?: { guard?: (slot: Slot) => boolean; derive: (s: JeuLu, slot: Slot, actor: Combatant, p?: P) => Partial<Slot> | null };
   /**
-   * Inversion de Test (LDB 23 l.209/218, jeton d'Activité ; LDB 10, Talents « vous pouvez inverser ») :
+   * Inversion de Test (LDB 23 l.207/216, jeton d'Activité ; LDB 10, Talents « vous pouvez inverser ») :
    * un CHOIX du joueur (jamais automatique, #558). Deux gates DISTINCTES (`engine/reverseToken.ts`,
    * #508 réfutation) : le Talent seulement sur un jet RATÉ qu'elle transformerait en réussite ; le
    * jeton d'Activité SANS restriction (réussi ou raté — le choix, et son issue possiblement dégradée,
@@ -257,7 +257,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
     /** Ce que teste le dé du slot (#4848), le sujet qui calcule sa cible : le jet que la fabrique construit sur un dé
      *  choisi ou fixé le nomme. `undefined` : un dé qui n'est pas un Test (pourcentage, dé de table, dé d'étal). */
     teste: (s: JeuLu, slot: Slot, actor: Combatant | undefined, p: P) => CeQueTeste | undefined;
-    /** Le jet compose les DR de son porteur (`JetDeTest.composeSonDR`). LDB 46 l.173 */
+    /** Le jet compose les DR de son porteur (`JetDeTest.composeSonDR`). LDB 46 l.176 */
     composeSonDR?: true;
     /** Le genre du jet, hors d'une défense que dit `enDefense`, pour la relance que garde son porteur (`relanceTenueDe`). TT 11 l.96, l.104 */
     jetRelance?: JetRelance;
@@ -405,7 +405,7 @@ export interface RollFlowHandlers {
   outcomeOf: (get: Get, pid?: string) => TestOutcome | null;
   /** L'issue de chaque Test lancé de la fenêtre que sa clôture ne joue pas (`issueDejaJouee`) et sa décision
    *  (`issueDecideeDe`) : un dé qui n'est pas un Test n'en a pas.
-   *  MSRC 16 l.146 ; LDB 17 l.81 ; HEPG 17 l.21 */
+   *  MSRC 56 l.9 ; LDB 17 l.81 ; HEPG 17 l.21 */
   issuesDesTests: (get: Get) => Cloture[];
   annuler: (get: Get, set: Set) => void;
   /** Sombre Pacte (LDB 19 l.17) : +1 Point de Corruption pour RELANCER un Test déjà jeté, répétable
@@ -462,7 +462,7 @@ export interface RollParticipant extends PendingBase {
   cadreDuTest?: CadreDuTest;
   /** Valeur cible d'un Test ÉTENDU : sa présence fait de ce jet un Test étendu. LDB 12 l.174 */
   extendedDrTarget?: number;
-  /** Cumul AVANT ce jet d'un Test étendu. EDOC 8 l.161 ; LDB 12 l.174 */
+  /** Cumul AVANT ce jet d'un Test étendu. EDOC 053 l.35 ; LDB 12 l.174 */
   extendedDrDone?: number;
   /** Contexte du Test de CE jet (`rollStep`), lu par la porte des jets (`JetDeTest`). LDB 09 l.126 */
   contexte?: ContexteDeTest;

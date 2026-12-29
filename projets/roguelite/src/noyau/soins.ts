@@ -48,7 +48,7 @@ export type { QualiteDeRepos };
 export const nomDeMaladie = (id: string): string => diseaseLabel(id);
 
 /** Les maladies portées : libellé, phase, reste de la phase, ou jusqu'au traitement (aucun pour une séquelle, qui dure jusqu'à la perte de
- *  sa Localisation, ni pour un temps que la porte n'a pas tiré), symptômes. LDB 20 l.13, l.176 ; MSR 08 l.74 */
+ *  sa Localisation, ni pour un temps que la porte n'a pas tiré), symptômes. LDB 20 l.13, l.176 ; MSR 53 l.23 */
 export const maladies = (c: Combatant): { id: string; label: string; phase: NonNullable<Combatant['diseases']>[number]['phase']; reste?: string; symptomes: string[] }[] =>
   (c.diseases ?? []).map((d) => ({
     id: d.id, label: diseaseLabel(d.id), phase: d.phase, ...(d.phase === 'sequelle' || d.tempsDus ? {} : { reste: d.phase === 'active' && sansEcheance(d) ? formatDiseaseTime('jusquAuTraitement') : clockLabel(d.minutesLeft) }),
@@ -59,8 +59,8 @@ export const maladies = (c: Combatant): { id: string; label: string; phase: NonN
 export const souillure = (c: Combatant): { points: number; seuil: number; mutations: string[] } =>
   ({ points: c.corruption ?? 0, seuil: corruptionThreshold(c), mutations: (c.mutations ?? []).map((m) => m.label) });
 
-/** Les séquelles portées (`traumas`) et leur issue : jours de convalescence restants, chirurgie exigée (LDB 18 l.208,
- *  l.239), sinon permanente. */
+/** Les séquelles portées (`traumas`) et leur issue : jours de convalescence restants, chirurgie exigée (LDB 18 l.206,
+ *  l.237), sinon permanente. */
 export const sequelles = (c: Combatant): { label: string; jours?: number; chirurgie: boolean; desc?: string }[] =>
   (c.traumas ?? []).map((t) => ({ label: t.label, chirurgie: !!t.needsSurgery, ...(t.recoveryDays != null ? { jours: t.recoveryDays } : {}), ...(t.desc ? { desc: t.desc } : {}) }));
 

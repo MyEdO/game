@@ -1,5 +1,5 @@
 /** Écrire un Sort sur un parchemin en cours de partie : le Test étendu, l'écrit à achever, le lancement qui l'inscrit.
- *  VDM 12 l.71-79 ; MyEdO/game#741 */
+ *  VDM 74 l.19-27 ; MyEdO/game#741 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -129,7 +129,7 @@ describe('écrire sur un support vierge', () => {
   });
 });
 
-describe('lancer le Sort sur l’écrit à achever (VDM 12 l.79)', () => {
+describe('lancer le Sort sur l’écrit à achever (VDM 74 l.27)', () => {
   beforeEach(() => { tester(scribe().uid, 65, 65); });
   it('réussi, l’inscrit sans le lancer, Projectile compris', () => {
     const { uid } = ebauche()!;
@@ -157,7 +157,7 @@ describe('lancer le Sort sur l’écrit à achever (VDM 12 l.79)', () => {
     draineCascade(banc.getState, 9, undefined, () => choix);
     expect([ebauche() === undefined, ebauche()?.ebauche]).toEqual([detruit, undefined]);
   });
-  it('sous une Imparfaite qu’un composant absorbe, l’inscrit (LDB 46 l.111)', () => {
+  it('sous une Imparfaite qu’un composant absorbe, l’inscrit (LDB 46 l.114)', () => {
     items().push(objetDeTest('composant-d-incantation', { uid: 'composant', sortLie: CONNU }));
     inscrire(44);
     expect(items().some((i) => i.uid === 'composant')).toBe(false);

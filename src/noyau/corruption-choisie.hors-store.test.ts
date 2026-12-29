@@ -1,7 +1,7 @@
 /**
  * CORRUPTION CHOISIE (MyEdO/game#6002) : le porteur d'une capacité `deuxJets: ['mutation']` lance deux fois chaque dé de
  * sa mutation et garde l'un ; les deux jets sont tirés par la porte et tracés, le porteur choisit par la fenêtre de
- * choix, dont le défaut est la politique de garde. MSRC 17 l.307 ; LDB 19 l.87
+ * choix, dont le défaut est la politique de garde. MSRC 61 l.183 ; LDB 19 l.87
  *
  * Talent et mutations DÉCLARÉS par la suite.
  */
@@ -97,7 +97,7 @@ function muterSous<T>(banc: Banc, faces: readonly number[], suite: () => T): T {
   } finally { poserBattleRng(avant); }
 }
 
-describe('Corruption choisie : deux jets de mutation, le porteur garde l’un (MSRC 17 l.307)', () => {
+describe('Corruption choisie : deux jets de mutation, le porteur garde l’un (MSRC 61 l.183)', () => {
   it('un héros sans humain, à une mutation mentale de sa Limite, tire mentale puis physique : le pilote applique le défaut de la politique, la physique gardée, les deux jets au journal', () => {
     const banc = bancDuHeros({ talent: true, aiControlled: true });
     const [m, p] = [nature('mentale'), nature('physique')];
@@ -200,7 +200,7 @@ const parUneOp: Ouverture = ({ getState, setState }, h) => {
 };
 
 /** Le héros, tenu par un humain, tire la mutation qu'ouvre `ouvrir` sous les dés `faces` : la séquence, le journal des
- *  dés et l'`arg` de la Haine attachée. EDOC 12 l.234 */
+ *  dés et l'`arg` de la Haine attachée. EDOC 084 l.183 */
 function tirerLaMutationACible(talent: boolean, faces: readonly number[], ouvrir: Ouverture = parLaCorruption) {
   const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
   const h = combattantDeTest({ id: 'h', kind: 'heros', species: HUMAIN, aiControlled: false, talents: talent ? [{ talentId: DEUX_JETS_DE_MUTATION, times: 1 }] : [] });
@@ -228,7 +228,7 @@ function tirerLaMutationACible(talent: boolean, faces: readonly number[], ouvrir
 }
 const LIBELLE_CIBLE = stepDetail(t('step.mutation'), dataLabel(libelleDeValeur(tablesDeCiblesSchema, 'obsessions')));
 
-describe('la Cible d’un Trait qu’octroie la mutation se tire par la porte des jets (EDOC 12 l.217, l.234 ; MSRC 17 l.307)', () => {
+describe('la Cible d’un Trait qu’octroie la mutation se tire par la porte des jets (EDOC 084 l.166, l.183 ; MSRC 61 l.183)', () => {
   it('sans la capacité : une étape à table de Cible sur le Tableau des Obsessions, tracée, sa rangée devient l’`arg` de la Haine', () => {
     const { bas } = OBSESSIONS;
     expect(tirerLaMutationACible(false, [5, ...bas.faces])).toEqual({

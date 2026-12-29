@@ -8,7 +8,7 @@ import { nommerChamps } from './meta';
 import { ref } from './ref';
 
 /** La bande que le facteur coupe dans le terrain d'un combat en plein air, entre les deux camps : ses `occupants` sont alors
- *  ceux qui s'y tiennent. ADE II 08 l.319 */
+ *  ceux qui s'y tiennent. ADE II 29 l.210 */
 export const bandeDeFacteurSchema = structureDuDomaine(nommerChamps(z.strictObject({
   metres: z.number().positive(),
   rendu: ref('rendu'),
@@ -21,7 +21,7 @@ type TestFixe = z.output<typeof testFixeSchema>;
 type TestDeTroupe = TestFixe & { skill: NonNullable<TestFixe['skill']>; difficulty: NonNullable<TestFixe['difficulty']> };
 
 /** Le Test que passe la troupe alliée à la fin d'un Round de bataille, à sa `valeur` moyenne, et ce que fait son échec.
- *  ADE II 08 l.316 */
+ *  ADE II 29 l.207 */
 export const testDeLaTroupeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   test: testFixeSchema.refine((t): t is TestDeTroupe => !!t.skill && !!t.difficulty, 'La troupe teste une Compétence, à sa Difficulté.'),
   value: z.number().int().min(1).max(100),
@@ -33,7 +33,7 @@ export const testDeLaTroupeSchema = structureDuDomaine(nommerChamps(z.strictObje
 }), { raison: 'le Test de la troupe alliée, que seul un facteur environnemental demande', ticket: 5352 });
 
 /** Ce qui met fin au facteur : la réussite de sa `scene`, aussitôt ou au bout de `rounds` Rounds de bataille de plus ;
- *  `resteALEnnemi`, il pèse sur le seul ennemi. ADE II 08 l.314-322 */
+ *  `resteALEnnemi`, il pèse sur le seul ennemi. ADE II 29 l.205-213 */
 export const finDeFacteurSchema = structureDuDomaine(nommerChamps(z.strictObject({
   scene: ref('sceneDeBataille'),
   rounds: z.number().int().min(1).optional(),

@@ -1,7 +1,7 @@
 /**
- * RÉCUPÉRER et RECUEILLIR DES INFORMATIONS en voyage (EDOC 08 l.153, l.176) : l'Étape de celui qui prend soin de lui compte
- * pour une journée de repos dans la guérison de ses Blessures (LDB 18 l.296 ; CRB 038 l.13), sauf s'il a souffert d'un État
- * Exténué pendant elle ; celui qui recueille des informations apprend une rumeur de marché (MSRC 13 l.180), gardée par sa
+ * RÉCUPÉRER et RECUEILLIR DES INFORMATIONS en voyage (EDOC 053 l.27, l.50) : l'Étape de celui qui prend soin de lui compte
+ * pour une journée de repos dans la guérison de ses Blessures (LDB 18 l.294 ; CRB 038 l.13), sauf s'il a souffert d'un État
+ * Exténué pendant elle ; celui qui recueille des informations apprend une rumeur de marché (MSRC 40 l.176), gardée par sa
  * compagnie.
  */
 import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
@@ -30,7 +30,7 @@ import { documentDeProjet, parseProject, type WorldMap } from './worldMap';
 const JOUR = 7;
 const cat = catalogueDuBanc();
 
-describe('l’Étape de repos couvre ses jours, de son ouverture à sa fin (EDOC 08 l.176)', () => {
+describe('l’Étape de repos couvre ses jours, de son ouverture à sa fin (EDOC 053 l.50)', () => {
   let h: Combatant;
   const couverts = () => [JOUR - 1, JOUR, JOUR + 1, JOUR + 2].filter((jour) => journeesDeRepos(h, { jour }, cat) > 0).map((j) => j - JOUR);
   beforeEach(() => { h = { ...blesseDeTest(1, { id: 'h', kind: 'heros' }), etapeDeRepos: { du: JOUR } }; });
@@ -61,7 +61,7 @@ describe('l’Étape de repos couvre ses jours, de son ouverture à sa fin (EDOC
     expect(h.etapeDeRepos).toEqual({ du: JOUR });
   });
 
-  it('sans Étape de repos, seul un repos déclaré avant l’aube du jour compte (LDB 18 l.296 ; CRB 038 l.13)', () => {
+  it('sans Étape de repos, seul un repos déclaré avant l’aube du jour compte (LDB 18 l.294 ; CRB 038 l.13)', () => {
     delete h.etapeDeRepos;
     const aube = JOUR * MINUTES_PER_DAY + dawnMinute(cat);
     expect([aube, aube + 1, undefined].map((reposDepuis) => journeesDeRepos(h, { jour: JOUR, reposDepuis }, cat))).toEqual([1, 0, 0]);
@@ -101,7 +101,7 @@ function enRoute(heros: Combatant[], poste: string, { km = 5, de = 1, coeur = '4
 const blesse = () => blesseDeTest(1, { id: 'h', label: 'Blessé', kind: 'heros', items: [0, 1, 2].map(() => itemFromTrappingById('ration', idsDeTest)!) });
 const be = (h: Combatant) => bonus(effectiveChar(h, 'endurance', cat));
 
-describe('Récupérer rend le Bonus d’Endurance d’une journée de repos (EDOC 08 l.176 ; LDB 18 l.296)', () => {
+describe('Récupérer rend le Bonus d’Endurance d’une journée de repos (EDOC 053 l.50 ; LDB 18 l.294)', () => {
   it.each([
     { poste: 'recuperer', coeur: '4e' }, { poste: 'rester-aux-aguets', coeur: '4e' },
     { poste: 'recuperer', coeur: '5e' }, { poste: 'rester-aux-aguets', coeur: '5e' },
@@ -149,7 +149,7 @@ describe('Récupérer rend le Bonus d’Endurance d’une journée de repos (EDO
   });
 });
 
-describe('Recueillir des informations en route apprend une rumeur de marché (EDOC 08 l.153 ; MSRC 13 l.180)', () => {
+describe('Recueillir des informations en route apprend une rumeur de marché (EDOC 053 l.27 ; MSRC 40 l.176)', () => {
   const bavard = () => combattantDeTest({ id: 'h', label: 'Bavard', kind: 'heros', skills: [{ id: 'ragot', characteristic: 'sociabilite', advances: 20 }] });
 
   it('sur un succès, la compagnie garde la rumeur, sa piste au journal', () => {

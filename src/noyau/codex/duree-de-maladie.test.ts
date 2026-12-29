@@ -1,4 +1,4 @@
-/** La Fiche d'une maladie au Codex dit sa Durée, dés ou « jusqu'au traitement ». MSR 08 l.74 ; LDB 20 l.13 */
+/** La Fiche d'une maladie au Codex dit sa Durée, dés ou « jusqu'au traitement ». MSR 53 l.23 ; LDB 20 l.13 */
 import { expect, it } from 'vitest';
 import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { categoryByKey } from './registry';

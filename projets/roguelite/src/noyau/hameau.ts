@@ -56,7 +56,7 @@ export const gesteDePrendreLaPanoplie = (heroId: string, loadoutId: string): Ges
 /** Le geste qui fait incanter à `lanceurId` le sort `spellId` sur `cibleId`, lu du noyau (`gesteDIncantation`) au
  *  moment de le jouer. */
 export const gesteDIncanter = (lanceurId: string, spellId: string, cibleId: string): Geste => (s) => gesteDIncantation(s, lanceurId, spellId, cibleId);
-/** Le geste qui fait dormir le groupe une nuit là où il se tient (`gesteDuRepos`). LDB 18 l.296 */
+/** Le geste qui fait dormir le groupe une nuit là où il se tient (`gesteDuRepos`). LDB 18 l.294 */
 export const gesteDeDormir: Geste = (s) => gesteDuRepos(s);
 
 /** Où le groupe se tient sur la place. */
@@ -152,7 +152,7 @@ export const LOGEMENT_DE_L_HOSPICE = etablissementDuHameau('hospice');
 
 const couchageGratuit = (id: 'commune' | 'chambre' | 'repas') => ({ id, price: { brass: 0 }, source: SOURCE_DES_COUCHAGES });
 
-/** LDB 66 l.12-16 ; LDB 18 l.296, l.337-343 ; MyEdO/game#5251 */
+/** LDB 66 l.12-16 ; LDB 18 l.294, l.335-341 ; MyEdO/game#5251 */
 const reposDeLAuberge = (quality: QualiteDeRepos): ReposDAuberge => ({ qualiteDuRepos: quality, couchages: [couchageGratuit('chambre'), couchageGratuit('repas')] });
 
 /** Ce que chaque établissement du hameau écrit à son niveau 0 en plus de sa sorte (`SORTES_DU_HAMEAU`) : sa scène, son

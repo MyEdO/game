@@ -1,4 +1,4 @@
-/** L'âge des personnages avance d'un an à chaque Nouvel An, et une Condition `compare` le lit. LDB 05 l.711 */
+/** L'âge des personnages avance d'un an à chaque Nouvel An, et une Condition `compare` le lit. LDB 06 l.395 */
 import { beforeEach, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { conditionLockCtx } from '../engine/actorView';

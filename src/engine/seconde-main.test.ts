@@ -49,7 +49,7 @@ describe('lancerDeLaSecondeMain : le dé du tableau des Critiques de la Localisa
     });
   });
 
-  // AA 07 l.32.
+  // AA 45 l.11.
   it('sous `combat-aa-blessures` = aa, le tableau AA de la Localisation', () => {
     setRule('combat-aa-blessures', 'aa');
     sousLeDe('aaCriticalsCorps', D10, () => {

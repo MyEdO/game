@@ -1,7 +1,7 @@
 /**
  * La part de DR qu'une réussite seule reçoit (`Cible.reussite`) et celle de toute issue, que la porte des jets lit au
  * porteur (`poserLaLectureDuPorteur`) : le verdict du DR final, puis la réussite. #6808
- * LDB 10 l.19 ; MDG 16 l.17 ; LDB 17 l.68 ; CRB 024 l.63
+ * LDB 10 l.19 ; MDG 82 l.17 ; LDB 17 l.68 ; CRB 024 l.63
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';

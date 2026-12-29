@@ -246,7 +246,7 @@ const naviresPoses = (scene: SceneDesNavires, cat: Catalogue) =>
   })));
 
 /** Les cases de `scene` sous les ponts `cases` : dans la colonne d'une case des ponts, présentes (`plancherPresent`), non
- *  posées par eux (ADE II 02 l.606-608) et plus basses que le pont le plus haut de leur colonne. */
+ *  posées par eux (ADE II 11 l.27-29) et plus basses que le pont le plus haut de leur colonne. */
 function casesSousLesPonts(scene: Scene, cases: readonly (Pt & { z: number; hauteur: number })[], cat: Catalogue): (Pt & { z: number })[] {
   const hautDeColonne = new Map<string, number>();
   for (const c of cases) hautDeColonne.set(`${c.x},${c.y}`, Math.max(hautDeColonne.get(`${c.x},${c.y}`) ?? -Infinity, c.hauteur));
@@ -424,7 +424,7 @@ export function provenanceDesNavires(scene: SceneDesPontsPoses, cat: Catalogue =
 }
 
 /** Les navires posés `a` et `b` de `scene` se touchent-ils : une case de la flottaison de l'un orthogonalement voisine
- *  d'une case de la flottaison de l'autre, au même étage (`provenanceDesNavires`) ? PUR. MSRC 14 l.161, l.165 */
+ *  d'une case de la flottaison de l'autre, au même étage (`provenanceDesNavires`) ? PUR. MSRC 43 l.70, l.74 */
 export function pontsAuContact(scene: SceneDesPontsPoses, a: string, b: string, cat: Catalogue = catalogueDuProcessus()): boolean {
   const { flottaison } = provenanceDesNavires(scene, cat);
   return [...flottaison].some(([cle, id]) => {
@@ -581,7 +581,7 @@ export function refusDeLaPose(courante: Scene, auteur: Scene, id: string, vers: 
 }
 
 /** La zone frappée par une collision reçue en la case `contact` de la flottaison du navire posé `id` de `scene`.
- *  MDG 13 l.454-455 ; maison #6523. PUR. */
+ *  MDG 66 l.35-36 ; maison #6523. PUR. */
 export function zoneFrappee(scene: SceneDesNavires, id: string, contact: Pt, cat: Catalogue = catalogueDuProcessus()): 'milieu' | 'poupe' | undefined {
   const pose = posesParId(scene, cat).get(id);
   if (!pose) return undefined;

@@ -168,7 +168,7 @@ describe('Maxi des Talents (LDB 10 « Schéma des Talents »)', () => {
     const sous = hero({ talents: [{ talentId: 'sens-aiguise', spec: 'gout', times: 2 }] });
     expect(refusDeLaPrise(sous, { id: 'sens-aiguise', spec: 'ouie' }, cat)?.motif).toBeUndefined();
   });
-  it('Magie des Arcanes (`grantsArcaneDomain`) : Maxi 1 PAR Domaine (LDB 46 l.177)', () => {
+  it('Magie des Arcanes (`grantsArcaneDomain`) : Maxi 1 PAR Domaine (LDB 46 l.180)', () => {
     const h = hero({ talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
     expect(refusDeLaPrise(h, { id: 'magie-des-arcanes', spec: 'feu' }, cat)?.motif).toBe('talentMax');
     expect(refusDeLaPrise(h, { id: 'magie-des-arcanes', spec: 'cieux' }, cat)?.motif).toBeUndefined();
@@ -261,7 +261,7 @@ describe('wildcardSpecs — pool d’un joker (SOURCE UNIQUE créateur + avancem
   });
 });
 
-describe('Domaines magiques multiples (Talent Magie des Arcanes — VDM 02 l.190-192 / LDB 46 l.177)', () => {
+describe('Domaines magiques multiples (Talent Magie des Arcanes — VDM 10 l.190-192 / LDB 46 l.180)', () => {
   const domainTalent = (spec: string, times = 1) => ({ talentId: 'magie-des-arcanes', spec, times });
   // 8 sorts RÉELS du Domaine du Feu (spells.json), pour satisfaire « appris 8 Sorts du Domaine précédent ».
   const FEU_SPELLS = ['cauteriser', 'coeurs-ardents', 'couronne-de-flammes', 'grands-feux-d-u-zhul', 'l-egide-d-aqshy', 'l-epee-ardente-de-rhuin', 'mur-de-feu', 'purification'];
@@ -308,12 +308,12 @@ describe('Domaines magiques multiples (Talent Magie des Arcanes — VDM 02 l.190
     expect(arcaneDomainGate(h, 'metal', cat).ok).toBe(true);
   });
 
-  it('Domaine sombre : autorisé EN PLUS d\'un Domaine non sombre, même hors carrière elfe (l.192)', () => {
+  it('Domaine sombre : autorisé EN PLUS d\'un Domaine non sombre, même hors carrière elfe (VDM 10 l.192)', () => {
     const h = hero({ talents: [domainTalent('feu')] });
     expect(arcaneDomainGate(h, 'necromancie', cat).ok).toBe(true);
   });
 
-  it('REFUSÉ : un Domaine sombre ne peut pas être le PREMIER Domaine appris (LDB 46 l.177 : « en plus d\'un autre Domaine »)', () => {
+  it('REFUSÉ : un Domaine sombre ne peut pas être le PREMIER Domaine appris (LDB 46 l.180 : « en plus d\'un autre Domaine »)', () => {
     expect(arcaneDomainGate(hero(), 'necromancie', cat)).toEqual({ ok: false, reason: { motif: 'darkNeedsNormal' } });
   });
 
@@ -328,7 +328,7 @@ describe('Domaines magiques multiples (Talent Magie des Arcanes — VDM 02 l.190
   });
 });
 
-describe('prisParLesAutres — pool libre d\'un joker (LDB 05 l.535)', () => {
+describe('prisParLesAutres — pool libre d\'un joker (LDB 06 l.219)', () => {
   const levels = levelsForCareer('gladiateur', cat);
   const slots = skillSlots(levels, 1, cat);
   const joker = slots.find((s) => s.needsChoice)!;
@@ -343,7 +343,7 @@ describe('prisParLesAutres — pool libre d\'un joker (LDB 05 l.535)', () => {
   });
 });
 
-describe('portée de l\'exclusion : les emplacements du MÊME niveau (LDB 05 l.535 ; LDB 08 l.140)', () => {
+describe('portée de l\'exclusion : les emplacements du MÊME niveau (LDB 06 l.219 ; LDB 08 l.140)', () => {
   it('au Niveau 2, un joker désigne une spécialisation tenue au Niveau 1 ; au même niveau, il ne peut pas', () => {
     const soldat = skillSlots(levelsForCareer('soldat', cat), 2, cat);
     const joker2 = soldat.find((s) => s.niveau === 2 && s.needsChoice && s.options[0].optionId === 'corps-a-corps')!;

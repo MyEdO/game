@@ -32,7 +32,7 @@ export const direSchema = structureDuDomaine(nommerChamps(z.strictObject({ premi
   seconde: { label: 'Dit par la seconde', hint: 'Celle à qui l’on doit ; vide : elle ne le propose pas', texte: { regime: 'designation' } },
 }), D_UN_ACCORD);
 
-/** Ce que coûte un mariage. MSR 10 l.243 */
+/** Ce que coûte un mariage. MSR 80 l.73 */
 export const mariageSchema = structureDuDomaine(nommerChamps(z.strictObject({ dot: z.number().int().min(1) }), {
   dot: { label: 'Dot', hint: 'En semaines de solde' },
 }), D_UN_ACCORD);

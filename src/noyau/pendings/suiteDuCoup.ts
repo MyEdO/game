@@ -15,7 +15,7 @@ import type { SauvegardeSuite, ToucheDeProjectile, SortSurLaCible, SuiteDeCoup }
 import type { BladeTrapFreeze } from './gels';
 import type { ToucheSansJet } from './critique';
 
-/** L'étape d'un vortex : la zone qui se déplace, et le cap déjà choisi ou tiré. VDM 02 l.78-97 */
+/** L'étape d'un vortex : la zone qui se déplace, et le cap déjà choisi ou tiré. VDM 10 l.78-97 */
 export interface EtapeDeVortex { zoneId: string; cap?: Dir8 }
 
 /** LA TOUCHE d'une manœuvre sur UNE cible qui a perdu l'opposition (ou n'en avait pas), en DONNÉE : son Indice déjà lu
@@ -34,7 +34,7 @@ export interface ToucheDeManoeuvre {
   /** La sauvegarde de la cible déjà tombée, jumelle d'`AttackResult.sauvegarde`. LDB 85 l.98 */
   sauvegarde?: AttackResult['sauvegarde'];
   destin?: AttackResult['destin'];
-  /** Les Blessures que l'objet porté de la cible retranche, jumelles d'`AttackResult.absorption`. ADE II 04 l.481 */
+  /** Les Blessures que l'objet porté de la cible retranche, jumelles d'`AttackResult.absorption`. ADE II 21 l.479 */
   absorption?: AttackResult['absorption'];
 }
 
@@ -47,21 +47,21 @@ export interface PendingWardSave {
 }
 
 /** CHARGE d'une étape d'ABSORPTION : l'objet `objet` (uid) du porteur retranche le dé des Blessures du coup, et la suite du
- *  coup, suspendue avant toute mutation de la cible. ADE II 04 l.481 */
+ *  coup, suspendue avant toute mutation de la cible. ADE II 21 l.479 */
 export interface PendingAbsorption {
   objet: string;
   suite: SauvegardeSuite;
 }
 
 /** CHARGE d'une étape de Test qui AMORTIT un coup d'arme : ce que la réussite en retranche, et la suite du coup, suspendue
- *  avant toute mutation de la cible. VDM 11 l.288 */
+ *  avant toute mutation de la cible. VDM 69 l.50 */
 export interface PendingAmorti {
   op: AmortiParTest;
   suite: Extract<SauvegardeSuite, { mode: 'melee' }> | { mode: 'sansJet'; sansJet: Extract<ToucheSansJet, { mode: 'melee' }> };
 }
 
 /** CHARGE de l'étape dont le dé tire le corps où part le coup renvoyé : le coup suspendu, son `amorti` à 0 Dégât, et les ids des
- *  corps, dans l'ordre des faces. VDM 11 l.288 */
+ *  corps, dans l'ordre des faces. VDM 69 l.50 */
 export interface RenvoiDuCoup extends Pick<PendingAmorti, 'suite'> {
   amorti: AttackResult;
   corps: string[];
@@ -79,7 +79,7 @@ export interface CoupPorte {
  *  `combat/critiquesDuCoup.jouerLEffetDuCoup`. JSON-sérialisable : il attend sur la fenêtre de Destin. LDB 17 l.32 */
 export type EffetDuCoup =
   /** L'Avantage que le coup a déplacé, `touche` s'il a porté ; `gagnant`, celui dont il est le premier gain du Round. Il se
-   *  défait avec un coup évité. LDB 13 l.123 ; LDB 14 l.219 */
+   *  défait avec un coup évité. LDB 13 l.123 ; LDB 14 l.217 */
   | { genre: 'avantage'; faits: readonly FaitDAvantage[]; touche: boolean; gagnant?: string }
   | { genre: 'critique'; subie: boolean; origine: OrigineCritique; cibleId: string; auteurId?: string; lieu: HitLocation; arme?: Weapon; woundsDealt?: number }
   | { genre: 'perte'; cibleId: string; perdues: number; types: readonly string[] }
@@ -132,7 +132,7 @@ export type RepriseDeCasse =
   | { mode: 'piegeALame'; defenderId: string; bt: BladeTrapFreeze; net: number };
 
 /** CHARGE d'une étape de la GRAPPE de dés d'une CASSE D'ARME (#1508 T3b-4) — Sauvegarde Solide
- *  (`LDB 60 l.30`), table de la Maladresse (LDB 14 l.21-30 ; CRB 036 l.102) et table des Incidents par Salve (`AA 10 l.270-277`) : les dés DÉJÀ TOMBÉS de la
+ *  (`LDB 60 l.30`), table de la Maladresse (LDB 14 l.21-30 ; CRB 036 l.102) et table des Incidents par Salve (`AA 79 l.44-51`) : les dés DÉJÀ TOMBÉS de la
  *  grappe, par clé (`engine/oups.desDOups`), et le point d'application qui les consommera. La
  *  demande que CETTE étape sert est celle que la grappe rend en tête avec ces dés-là — rien n'est
  *  recopié, donc rien ne peut diverger de ce que la fenêtre a montré (patron `effets/operationsDe`). */

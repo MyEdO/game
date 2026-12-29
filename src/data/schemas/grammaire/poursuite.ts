@@ -1,5 +1,5 @@
 /** Les tableaux des poursuites : celle où chaque coureur compte sa Distance, et les épreuves d'une manche.
- *  AA 10 l.306-421 ; LDB 15 l.119 */
+ *  AA 83 l.3-48, AA 83 l.50-114 ; LDB 15 l.117 */
 import { z } from 'zod';
 import { listeCle, ouvrirPortees } from './collection-cle';
 import { structureDuDomaine } from './interne/domaine';
@@ -16,12 +16,12 @@ const DE_LA_POURSUITE = { raison: 'les tableaux d’une poursuite, que seule sa 
 
 const OBSTACLES = { collection: 'obstacles', catalogue: 'Obstacles de la poursuite' } as const satisfies PorteeLocale;
 
-/** Un Test à sa Difficulté. AA 10 l.383, l.398 */
+/** Un Test à sa Difficulté. AA 83 l.78, l.92 */
 const voieSchema = structureDuDomaine(nommerChamps(z.strictObject({ skill: ref('skill'), difficulty: difficultySchema }), {
   skill: { label: 'Compétence' }, difficulty: { label: 'Difficulté' },
 }), DE_LA_POURSUITE);
 
-/** Un Test et ce que son échec pose sur qui le jette. AA 10 l.398, l.403-405 */
+/** Un Test et ce que son échec pose sur qui le jette. AA 83 l.92, l.97-98 */
 const epreuveSchema = structureDuDomaine(nommerChamps(porteurDeTestFixe(z.strictObject({
   test: testFixeSchema,
   passant: ref('creature').optional(),
@@ -32,12 +32,12 @@ const epreuveSchema = structureDuDomaine(nommerChamps(porteurDeTestFixe(z.strict
   echec: { label: 'À l’échec' },
 }), DE_LA_POURSUITE);
 
-/** L'enlisement : l'étreinte se resserre d'un dé par Round ; au dernier, l'épreuve, puis, ratée, la noyade. AA 10 l.398 */
+/** L'enlisement : l'étreinte se resserre d'un dé par Round ; au dernier, l'épreuve, puis, ratée, la noyade. AA 83 l.92 */
 const enlisementSchema = structureDuDomaine(nommerChamps(z.strictObject({ parRound: diceSpecSchema, rounds: z.number().int().positive(), epreuve: voieSchema, noyade: epreuveSchema }), {
   parRound: { label: 'Force ajoutée par Round' }, rounds: { label: 'Rounds avant l’épreuve' }, epreuve: { label: 'Épreuve' }, noyade: { label: 'Noyade, à l’épreuve ratée' },
 }), DE_LA_POURSUITE);
 
-/** Un Obstacle : qui l'aperçoit, le Test qui le négocie et les suites de son échec. AA 10 l.355-406 */
+/** Un Obstacle : qui l'aperçoit, le Test qui le négocie et les suites de son échec. AA 83 l.50-98 */
 const obstacleSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string().min(1),
@@ -82,7 +82,7 @@ const obstacleSchema = structureDuDomaine(nommerChamps(z.strictObject({
   laisse: { label: 'Laisse à l’échec', hint: 'L’Obstacle laissé derrière le coureur' },
 }), DE_LA_POURSUITE);
 
-/** Un milieu de course : la Distance qui sème, et le Test qui y trouve de quoi faire un Obstacle. AA 10 l.314-322, l.369-371 */
+/** Un milieu de course : la Distance qui sème, et le Test qui y trouve de quoi faire un Obstacle. AA 83 l.11-19, AA 83 l.64-66 */
 const environnementSchema = structureDuDomaine(nommerChamps(z.strictObject({
   evasion: z.number().int().positive(),
   milieux: refs('milieu', { min: 1 }),
@@ -93,7 +93,7 @@ const environnementSchema = structureDuDomaine(nommerChamps(z.strictObject({
   trouver: { label: 'Trouver un Obstacle', hint: 'La Difficulté du Test de Perception ; absente : impossible' },
 }), DE_LA_POURSUITE);
 
-/** Une rangée du tableau de progression, lue au DR. AA 10 l.333-343 */
+/** Une rangée du tableau de progression, lue au DR. AA 83 l.29-39 */
 const progressionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   dr: z.number().int().optional(),
   ecart: z.number().int().optional(),
@@ -104,17 +104,17 @@ const progressionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   chute: { label: 'Chute' },
 }), DE_LA_POURSUITE);
 
-/** L'épuisement d'une allure : le Test de Résistance de chaque Round nommé. AA 10 l.408-421 */
+/** L'épuisement d'une allure : le Test de Résistance de chaque Round nommé. AA 83 l.101-114 */
 const epuisementSchema = z.array(structureDuDomaine(nommerChamps(z.strictObject({ round: z.number().int().positive(), difficulty: difficultySchema, mod: z.number().int().optional() }), {
   round: { label: 'Round' }, difficulty: { label: 'Difficulté' }, mod: { label: 'Modificateur', hint: 'Ce que le livre ajoute à la plus dure des Difficultés' },
 }), DE_LA_POURSUITE)).min(1);
 
-/** Déployer un Obstacle : le Test, les points perdus à l'échec, et l'Échec Impressionnant. AA 10 l.373 */
+/** Déployer un Obstacle : le Test, les points perdus à l'échec, et l'Échec Impressionnant. AA 83 l.68 */
 const deployerSchema = structureDuDomaine(nommerChamps(z.strictObject({ skill: ref('skill'), difficulty: difficultySchema, recul: z.number().int().positive(), pireEchec: executeesDe() }), {
   skill: { label: 'Compétence' }, difficulty: { label: 'Difficulté' }, recul: { label: 'Points perdus à l’échec' }, pireEchec: { label: 'À l’Échec Impressionnant' },
 }), DE_LA_POURSUITE);
 
-/** Ce qu'un échec à la Résistance ajoute à une bête forcée. EDOC 07 l.253 */
+/** Ce qu'un échec à la Résistance ajoute à une bête forcée. EDOC 044 l.72 */
 const betesSchema = structureDuDomaine(nommerChamps(z.strictObject({ pireEchec: executeesDe(), stupefiant: executeesDe() }), {
   pireEchec: { label: 'À l’Échec Impressionnant' }, stupefiant: { label: 'À l’Échec Stupéfiant' },
 }), DE_LA_POURSUITE);
@@ -151,7 +151,7 @@ export const courseComplexeSchema = structureDuDomaine(nommerChamps(ouvrirPortee
 export type CourseComplexe = z.output<typeof courseComplexeSchema>;
 export type ObstacleDeCourse = CourseComplexe['obstacles'][number];
 
-/** Les épreuves d'une poursuite par manches : ce que la manche fait tester, selon le lieu. LDB 15 l.119 */
+/** Les épreuves d'une poursuite par manches : ce que la manche fait tester, selon le lieu. LDB 15 l.117 */
 export const epreuvesDePoursuiteSchema = structureDuDomaine(nommerChamps(z.strictObject({
   source: sourceRefSchema,
   maison: maisonSchema,

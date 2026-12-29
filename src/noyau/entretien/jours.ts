@@ -172,7 +172,7 @@ export const journeeDesAbsents = (ent: Entretien, { d, engages, reserveDuJour }:
 /** Un détenu, et la fiche gardée d'un PNJ de scène, chaque jour franchi, où que soit sa geôle ou sa scène : maladies,
  *  convalescence et nuit. Ses Tests différés sont ceux d'un héros, joués d'office ; un PNJ qui en doit est hébergé, ses
  *  jours vécus, parmi les acteurs en jeu (`hebergerLePnjGarde`). Sous bataille, ils attendent la fin de rencontre, hors
- *  la nuit de 4e, sans jet. CRB 038 l.13 ; LDB 20 ; LDB 18 l.296 ; LDB 16 l.92 ; #2333 ; #5350 */
+ *  la nuit de 4e, sans jet. CRB 038 l.13 ; LDB 20 ; LDB 18 l.294 ; LDB 16 l.92 ; #2333 ; #5350 */
 export const journeesDesGardes = (ent: Entretien) => {
   const gardees = ent.entretienDu ? fichesGardees(ent.get()) : [];
   const detenus = ent.entretienDu ? ent.get().detenus : [];

@@ -434,7 +434,7 @@ Vos appels exaltants peuvent renverser le cours d'une bataille. Référez-vous a
 | 6           | Normal x 200                                            |
 | 7           | Normal x 500                                            |
 | 8           | Normal x 1000                                           |
-| 9           | Tous ceux qui peuvent entendre votre voix<br>inspirante |
+| 9           | Tous ceux qui peuvent entendre votre voix inspirante    |
 
 **Exemple :** *le monastère de l'abbesse Brigitte van der Hoogenband est pris d'assaut par les peaux-vertes, et les choses vont mal. De fait, elle décide de renforcer l'esprit de ses soldats avec un Test de Commandement, leur octroyant +10 à tous les Tests de Psychologie. Elle obtient 3 DR à son Test de Commandement. Étant donné qu'elle possède un Bonus de Sociabilité de 6, et qu'elle peut influencer un nombre de soldats, égal à son Bonus de Sociabilité + DR en utilisant Commandement, elle renforce 9 soldats. Cependant, comme elle possède Exaltant 3, ce nombre est multiplié par 20, ce qui signifie que 180 de ses soldats sont inspirés par ses cris d'encouragement « MAINTENEZ LES RANGS ! »* 
 
@@ -714,7 +714,7 @@ Lorsque vous prenez ce Talent, qui coûte à chaque fois 100 PX, vous apprenez u
 
 Vous portez en vous l'étincelle de la magie et maîtrisez les techniques pour la contrôler au niveau le plus élémentaire. Quand vous prenez ce Talent, vous pratiquez, et mémorisez de façon permanente, un nombre de Sorts égal à votre Bonus de Force Mentale. Vous pouvez apprendre des Sorts de Magie mineure supplémentaires pour le prix en PX suivant.
 
-| Nombre de Sorts<br>connus actuels | Coût en PX pour<br>un nouveau sort supplémentaire |
+| Nombre de Sorts connus actuels    | Coût en PX pour un nouveau sort supplémentaire    |
 |-----------------------------------|---------------------------------------------------|
 | Jusqu'à Bonus FM x 1              | 50 PX                                             |
 | Jusqu'à Bonus FM x 2              | 100 PX                                            |

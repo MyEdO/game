@@ -95,12 +95,12 @@ describe('humanize — registre JOUEUR', () => {
     expect(humanizeFormula({ charOf: 'endurance' }, CAT)).toBe('la Endurance');
     expect(humanizeFormula({ dice: { n: 1, sides: 10, plus: 2 } }, CAT)).toBe('1d10+2');
     expect(humanizeFormula(5, CAT)).toBe('5');
-    // AA 07 l.113, LDB 18 l.110
+    // AA 46 l.45, LDB 18 l.110
     expect(humanizeFormula({ minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, facteur: -1 } }] } }, CAT))
       .toBe('1d10 + le Bonus d’Endurance × -1 (minimum de 1)');
   });
 
-  it('une op à durée propre DIT sa durée, borne comprise (AA 07 l.113, LDB 18 l.110)', () => {
+  it('une op à durée propre DIT sa durée, borne comprise (AA 46 l.45, LDB 18 l.110)', () => {
     const DUREE: Formula = { minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, facteur: -1 } }] } };
     expect(humanizeOp({ op: 'maxWeaponHands', hands: 1, durationRounds: DUREE } as GameOp, CAT))
       .toBe('ne peut manier que des armes à 1 main pendant 1d10 + le Bonus d’Endurance × -1 (minimum de 1) Rounds');
@@ -116,18 +116,18 @@ describe('humanize — registre JOUEUR', () => {
     expect(humanizeOp({ op: 'charMod', characteristic: 'intelligence', mod: -40, durationMinutes: 30 } as GameOp, CAT)).toBe('subit −40 en Intelligence pendant 30 minutes');
   });
 
-  it('`charMod` dit son plancher, et rien sans lui (EDO 11 l.190)', () => {
+  it('`charMod` dit son plancher, et rien sans lui (EDO 82 l.21)', () => {
     expect(humanizeOp({ op: 'charMod', characteristic: 'intelligence', mod: -40, min: 10 } as GameOp, CAT)).toBe('subit −40 en Intelligence, min 10');
     expect(humanizeOp({ op: 'charMod', characteristic: 'intelligence', mod: -40 } as GameOp, CAT)).toBe('subit −40 en Intelligence');
   });
 
-  it('humanizeOp : le cran de Difficulté dit son sens, sa Compétence et son nombre (ADE II 04 l.160)', () => {
+  it('humanizeOp : le cran de Difficulté dit son sens, sa Compétence et son nombre (ADE II 21 l.160)', () => {
     const cat = catalogueDeTest({ 'skills.json': [{ id: 'discretion', type: 'skills', label: 'Discrétion', characteristic: 'agilite', acces: 'base', source }] });
     const dire = (op: object) => humanizeOp({ op: 'testMod', unite: 'cran', ...op } as GameOp, cat);
     expect(dire({ amount: -1, skills: [{ id: 'discretion' }] })).toBe('subit 1 cran de Difficulté de plus aux Tests de Discrétion');
     expect(dire({ amount: 2 })).toBe('gagne 2 crans de Difficulté de moins aux Tests');
   });
-  it('humanizeOp : le Test fait avec l’objet dit son DR et les présences qu’il lit (ADE II 04 l.168)', () => {
+  it('humanizeOp : le Test fait avec l’objet dit son DR et les présences qu’il lit (ADE II 21 l.168)', () => {
     const cat = catalogueDeTest({ 'groups.json': [{ id: 'animaux', type: 'groups', label: 'Animaux' }] });
     const dire = (seul: boolean) => humanizeOp({ op: 'weaponRollMod', phase: 'toutTest', drMod: -1, presence: { seul, hors: ['animaux'] } } as GameOp, cat);
     expect(dire(true)).toBe('−1 DR à ses Tests faits avec l’objet quand il est seul (hors Animaux)');
@@ -197,7 +197,7 @@ describe('humanizeOp — grantTrait à Portée (LDB 85 l.209 ; LDB 79 l.145)', (
     expect(humanizeOp({ op: 'grantTrait', trait: { id: 'vol', value: { charOf: 'agilite' } } }, CAT)).toBe(`gagne le Trait Vol ${humanizeFormula({ charOf: 'agilite' }, CAT)}`);
   });
 
-  it('une Cible tirée dit sa table (EDOC 12 l.217)', () => {
+  it('une Cible tirée dit sa table (EDOC 084 l.166)', () => {
     expect(humanizeOp({ op: 'grantTrait', trait: { id: 'haine' }, target: { pick: 1, table: { id: 'obsessions' } } }, CAT))
       .toBe('gagne le Trait Haine (Cible tirée sur le Tableau des Obsessions)');
     expect(humanizeOp({ op: 'poserDesQualites', qualities: [{ id: 'solide' }], target: { pick: 2, table: { id: 'creature-aleatoire' } } }, CAT))
@@ -208,8 +208,8 @@ describe('humanizeOp — grantTrait à Portée (LDB 85 l.209 ; LDB 79 l.145)', (
 describe('humanizeCondition — états de campagne (#2539) : libellés des états passés en argument, négation naturelle', () => {
   it('l’état, sa valeur et le héros désigné se disent par leur LIBELLÉ ; « n’est pas mort » sous négation', () => {
     const etatsDeCampagne: NarratifBlock['etats'] = [
-      { id: 'sosie', label: 'Le sosie', source: { book: 'ennemi-dans-l-ombre', page: 26, note: 'EDO 02 l.91' }, forme: { kind: 'heros' } },
-      { id: 'issue', label: 'Issue du procès', source: { book: 'ennemi-dans-l-ombre', page: 17, note: 'EDO 01 l.241' }, forme: { kind: 'enum', valeurs: [{ id: 'condamne', label: 'Condamné' }] } },
+      { id: 'sosie', label: 'Le sosie', source: { book: 'ennemi-dans-l-ombre', page: 26, note: 'EDO 16 l.17' }, forme: { kind: 'heros' } },
+      { id: 'issue', label: 'Issue du procès', source: { book: 'ennemi-dans-l-ombre', page: 17, note: 'EDO 09 l.163' }, forme: { kind: 'enum', valeurs: [{ id: 'condamne', label: 'Condamné' }] } },
     ];
     expect(humanizeCondition({ kind: 'etat', etat: 'issue', value: 'condamne' }, etatsDeCampagne, false, CAT)).toBe('l\'état de campagne « Issue du procès » vaut « Condamné »');
     expect(humanizeCondition({ kind: 'not', of: { kind: 'partyDead', who: { etat: 'sosie' } } }, etatsDeCampagne, false, CAT)).toBe('le héros désigné par « Le sosie » n\'est pas mort');
@@ -245,7 +245,7 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
   });
   const dit = (o: GameOp) => humanizeOp(o, CAT_DES_OPS);
 
-  it('un symptôme gagné ou aggravé nomme son échelon de sévérité (EDOC 08 l.104)', () => {
+  it('un symptôme gagné ou aggravé nomme son échelon de sévérité (EDOC 052 l.57)', () => {
     const CAT_DES_SYMPTOMES = catalogueDeTest({ 'symptoms.json': [{ id: 'fievre', type: 'symptoms', label: 'Fièvre', source }] });
     const symptome = { disease: { id: 'pneumonie' }, symptom: { id: 'fievre' } } as const;
     expect([
@@ -289,7 +289,7 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'etapes', n: -1 })).toBe('−1 Étape au trajet, au minimum 1');
   });
 
-  // AA 08 l.236
+  // AA 55 l.15
   it('le modificateur de Test restreint à l’arme d’une main nomme cette main', () => {
     expect(dit({ op: 'testMod', amount: -20, characteristic: 'capacite-de-combat', weaponHand: 'secondaire' })).toBe('subit −20 aux Tests de Capacité de Combat avec l’arme de sa main secondaire');
     expect(dit({ op: 'testMod', amount: 10, weaponHand: 'main' })).toBe('gagne +10 aux Tests avec l’arme de sa main principale');

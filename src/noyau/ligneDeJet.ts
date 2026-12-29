@@ -111,18 +111,18 @@ interface RollLineBase {
   test?: SujetContextualise & { sense?: PairedSense };
   difficulty: Difficulty;
   /** Modificateurs NOMMÉS qui s'ajoutent À LA CIBLE et que la valeur ne contient PAS (dérive
-   *  MSRC 7 l.38, hors de contrôle l.41, −5 cumulatif du redressement l.40, km déjà au pas de course
-   *  EDOC 7 l.229). Les déclarer ici les compte UNE fois — dans la cible et sur la ligne. */
+   *  MSRC 28 l.22, hors de contrôle l.25, −5 cumulatif du redressement l.24, km déjà au pas de course
+   *  EDOC 044 l.48). Les déclarer ici les compte UNE fois — dans la cible et sur la ligne. */
   surLaCible?: ModLine[];
   /** Lignes au DR, hors de la valeur. CRB 037 l.59+63 */
   surLeDR?: LigneDeDR[];
-  /** PLAFONNEMENT des `surLaCible` (`LDB 14 l.91-96`) : le monteur combine lui-même les
+  /** PLAFONNEMENT des `surLaCible` (`LDB 14 l.89-94`) : le monteur combine lui-même les
    *  modificateurs (`combineMods`, plafonds data-driven `combat-plafond-bonus-difficulte`/`-malus`, appliqués
    *  aux seules `famille: 'circonstance'`) et, quand la combinaison diffère de la somme brute, ÉMET
    *  l'écart en ligne NOMMÉE « plafond Difficultés » liée à sa fiche de règle. Sans ce mode, un
    *  appelant qui plafonnait sa cible à la main laissait l'amputation en chip « autres ». Réservé aux
-   *  jets de COMBAT : valeur MAISON (`LDB 12` silencieux sur le cumul ; `l.137`
-   *  est permissif hors combat ; la combinaison vit au chapitre Combat, `LDB 14 l.48` et `l.95`). */
+   *  jets de COMBAT : valeur MAISON (`LDB 12` silencieux sur le cumul ; `l.135`
+   *  est permissif hors combat ; la combinaison vit au chapitre Combat, `LDB 14 l.48` et `l.93`). */
   plafond?: 'difficultes';
   /** Les sources d'Avantage et de Désavantage que porte la cible sans porteur qui les tienne (`LigneDeSource`), hors de
    *  l'aide d'un `soutien` : celles d'une attaque (`attackModifiers`), le Momentum d'un camp sans fiche. CRB 024 l.50-54 ;
@@ -131,12 +131,12 @@ interface RollLineBase {
   /** Les Conditions des lignes « Tests » de Talent, jugées sur la partie (`conditionsTenues`) : celui qui monte la ligne
    *  et tient l'état la passe, sans quoi une source à Condition ne se voit qu'au dé. CRB 021 l.340 */
   whenHolds?: JugeDesConditions;
-  /** Le Test est celui d'un Personnage SUR LE PONT d'un navire, sous ces Précipitations (MDG 13 l.185) :
+  /** Le Test est celui d'un Personnage SUR LE PONT d'un navire, sous ces Précipitations (MDG 63 l.26) :
    *  le monteur en tire la ligne « Météo : … », keyée par la Compétence du Test (`test.skill`/`test.spec`),
    *  SEUL lecteur des Précipitations hors du moteur de combat. Absent ou `undefined` : rien sur le pont. */
   pont?: string;
   /** Le temps que subit le lieu du Test (`meteoDuLieu`) : le monteur en tire la ligne « Météo : … » d'un Test physique
-   *  (`weatherTestMods`). EDOC 08 l.82 ; Lustria 83 l.56 */
+   *  (`weatherTestMods`). EDOC 052 l.35 ; Lustria 83 l.56 */
   temps?: Weather;
   /** LIGNE NON TENTABLE (`peutTenter` faux, LDB 09 l.30 ; #2588 Q1) : le refus NOMMÉ du porteur. Le
    *  monteur (`rollStep`) rend alors la ligne RÉSOLUE — `ECHEC_SANS_JET`, aucun dé — avec ce refus. */
@@ -173,7 +173,7 @@ type RollLineValeur =
     /** Détail du Soutien (LDB 12) DÉJÀ fondu dans `valeur` — il ressort en ligne NOMMÉE. */
     soutien?: SupportDetail;
     /** Parts que l'appelant a lui-même fondues dans `valeur` et qu'il NOMME (−10 du réparateur de
-     *  substitution `MSRC 5 l.113-117`) : elles SORTENT de la base pour prendre leur place de ligne.
+     *  substitution `MSRC 17 l.8-12`) : elles SORTENT de la base pour prendre leur place de ligne.
      *  Les déclarer sans les avoir fondues fausse la base — la garde d'exactitude le refuse. */
     dansLaValeur?: ModLine[];
     /** La valeur vient d'une AUTRE formule que `testValue` (soigneur PNJ sans fiche, seuil de table) :
@@ -217,7 +217,7 @@ export interface RollLineParts extends Omit<CibleMesuree, 'forcee' | 'drDAvantag
   mods: ModLine[];
   modsDR?: LigneDeDR[];
   /** Difficulté à AFFICHER : le palier COMPOSÉ quand les circonstances tombent sur un cran de
-   *  l'échelle (`LDB 14 l.91-96`), la Difficulté déclarée sinon. */
+   *  l'échelle (`LDB 14 l.89-94`), la Difficulté déclarée sinon. */
   difficulty: Difficulty;
   /** Modificateur RÉEL des circonstances quand il ne tombe sur AUCUN cran de l'échelle (`LDB 14` n'en
    *  nomme pas) : l'AFFICHAGE en compose « Combinée (+30) ». Présent ⇒ `difficulty` est la DÉCLARÉE
@@ -275,7 +275,7 @@ function combatChannelValue(actor: Combatant | undefined, canal: RollLineCombat,
 /**
  * SÉPARABILITÉ des familles sous plafond — invariant du monteur, pas une lecture du RAW.
  *
- * `LDB 14 l.95` dit la combinaison (« faire la somme des différents modificateurs sans dépasser Très
+ * `LDB 14 l.93` dit la combinaison (« faire la somme des différents modificateurs sans dépasser Très
  * Difficile -30 ») sans distinguer d'où vient chaque modificateur. La partition en DEUX familles
  * (SITUATIONNEL du Test, plafonné / ressource ou état PROPRE du jeteur, hors plafond) est un
  * ARBITRAGE du projet, consigné #1218 — c'est `combineMods` qui l'applique, et c'est LUI que cette
@@ -364,7 +364,7 @@ export function rollLine(declaree: RollLineSpec, cat: Catalogue = catalogueDuPro
   const ameliorations = imposee ? [...split.mods, ...dansLaValeur, ...circonstances].reduce((s, m) => s + Math.max(0, m.value), 0) : 0;
   const surLaCible: ModLine[] = imposee && ameliorations ? [...circonstances, { label: tr('ligne.sansAmelioration', { source: imposee.source.label }), value: -ameliorations, famille: 'jet', ref: imposee.source.ref }] : circonstances;
   const brut = surLaCible.reduce((s, m) => s + m.value, 0);
-  // Mode plafonné (`LDB 14 l.91-96`) : la combinaison est celle du moteur, et la Difficulté AFFICHÉE
+  // Mode plafonné (`LDB 14 l.89-94`) : la combinaison est celle du moteur, et la Difficulté AFFICHÉE
   // est celle que les circonstances composent — MÊME primitive que le post-jet (`bd`, `engine/combat.ts`).
   const plafonne = spec.plafond === 'difficultes';
   const combine = plafonne ? combineMods(surLaCible, cat) : brut;

@@ -3,7 +3,7 @@ import { nommerChamps } from './meta';
  * Grammaire du NARRATIF de campagne (`narratif`, `defs-scenes/narratif.ts`) : la Condition évaluée hors combat,
  * l'identité d'un état de campagne `heros`, le cadre du chapitre et les Effets qui écrivent un état ou remettent
  * une entrée du narratif ; les nœuds que les concepts du lexique des structures portent (`interne/poses.ts`,
- * #3012). #717 ; #2539 ; #679 ; EDO 02 l.91.
+ * #3012). #717 ; #2539 ; #679 ; EDO 16 l.17.
  */
 import { z } from 'zod';
 import { alternationDe } from '../../../lib/regex';
@@ -64,7 +64,7 @@ export type ConditionCondCtx = z.output<typeof conditionCondCtxSchema>;
 
 /** Les tables de son document qu'une table remplace (`tables`), quand sa Condition est vraie (`when`), lu par
  *  `tableQuiRemplace` (`src/engine/flowCore.ts`) : chaque document pose sa liste et les Conditions que son lecteur nourrit.
- *  Lustria 87 l.7 ; Lustria 86 l.5 ; VDM 02 l.218, l.243 */
+ *  Lustria 87 l.7 ; Lustria 86 l.5 ; VDM 10 l.218, l.248 */
 export const remplacementDeTableSchema = <T extends z.ZodType<readonly string[]>, C extends z.ZodType<Condition>>(tables: T, when: C) =>
   structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({ tables, when }), { tables: { label: 'tables remplacées' }, when: { label: 'quand' } }), 'remplacementDeTableSchema', 'remplacement', { tables, when }), {
     raison: 'le remplacement d’une table par une autre, que seul le document des deux tables compose', ticket: 5480,
@@ -72,7 +72,7 @@ export const remplacementDeTableSchema = <T extends z.ZodType<readonly string[]>
 
 /** La relance qu'une rangée prescrit : `fois` jets (1) sur la table de `gravite` (celle en cours), dont chaque dé effectif
  *  d'au moins `relancerDes` se relance ; `sansRemplacement`, la table qui relance n'en remplace plus aucune pour ces jets ni
- *  pour ceux qu'ils prescrivent. LDB 46 l.54-55 ; VDM 02 l.238-240 ; EERC 022 l.48-60 */
+ *  pour ceux qu'ils prescrivent. LDB 46 l.56-57 ; VDM 10 l.239-241 ; EERC 022 l.48-60 */
 export const relanceSchema = structureDuDomaine(nommerChamps(z.strictObject({
   gravite: graviteDuTirageSchema.optional(),
   fois: z.int().positive().optional(),
@@ -148,7 +148,7 @@ const metaDAmbition = {
  *  rapporte, la Cible envers qui sa sorte fait tenir un Trait tant qu'elle court, s'il la connaît (`raffineNarratif`), ceux qui héritent tour à tour de ce qu'elle lui
  *  reproche (`heritiers`, `cibleEnCours`), et la suite de ses étapes,
  *  que l'Effet `poserAmbition` pose toutes à son porteur. Le jeu en constate le progrès à la fin de séance (`terminerLaSeance`), l'accomplissement au solde de sa dernière étape (`franchirLesEtapes`).
- *  CRB 017 l.23, l.25, l.68 ; LDB 05 l.795-841 ; MyEdO/game#7019 ; MyEdO/game#7020 ; MyEdO/game#7315 ;
+ *  CRB 017 l.23, l.25, l.68 ; LDB 06 l.477-523 ; MyEdO/game#7019 ; MyEdO/game#7020 ; MyEdO/game#7315 ;
  *  MyEdO/game#7318 ; DPG 22 l.13, l.49, l.53 */
 export const ambitionSchema = structureDuDomaine(proseNommee(nommerChamps(z.strictObject({
   ...champsDAmbition,
@@ -207,7 +207,7 @@ export const ligneDIdentiteSchema = nommerChamps(z.strictObject({
   valeurs: listeCle(valeurDIdentiteSchema, 'repere'),
 }), { race: { label: "espèce" }, sex: { label: "sexe" }, valeurs: { label: "valeurs" } });
 
-/** IDENTITÉ d'un état `heros` (EDO 02 l.112-127) : les repères du paquet et leur forme par espèce et sexe du héros désigné. */
+/** IDENTITÉ d'un état `heros` (EDO 16 l.37-52) : les repères du paquet et leur forme par espèce et sexe du héros désigné. */
 export const identiteSchema = nommerChamps(z.strictObject({
   ancres: z.array(sansMarkdown('ancre')).min(1, 'aucune ancre : une identité en déclare au moins une.'),
   reperes: listeCle(repereDIdentiteSchema, 'id', { min: { taille: 1, message: 'aucun repère : une identité en déclare au moins un.' } }),
@@ -256,11 +256,11 @@ export const clotureSchema = structureDuDomaine(nommerChamps(z.strictObject({
 });
 
 /** Pose la VALEUR `valeur` (id déclaré) de l'état de campagne ÉNUMÉRÉ `etat` (`narratif.etats`, #2539) —
- *  EDO 01 l.241. Forme et valeur contrôlées au chargement (`fautesDUsageDEtat`). */
+ *  EDO 09 l.163. Forme et valeur contrôlées au chargement (`fautesDUsageDEtat`). */
 export const poserEtatSchema = nommerChamps(z.strictObject({ type: z.literal('poserEtat'), etat: z.string(), value: z.string() }), { type: { label: "type"  }, etat: { label: "état de campagne" , texte: { regime: "technique"} }, value: { label: "valeur" , texte: { regime: "technique"} } });
 
 /** Ouvre la DÉSIGNATION d'un héros vivant pour l'état de campagne `etat` de forme `heros` — choix du
- *  joueur, non annulable (EDO 02 l.91) ; `invite` = la prose que la modale affiche. */
+ *  joueur, non annulable (EDO 16 l.17) ; `invite` = la prose que la modale affiche. */
 export const designerHerosSchema = proseNommee(nommerChamps(z.strictObject({ type: z.literal('designerHeros'), etat: z.string() }), { type: { label: "type"  }, etat: { label: "état de campagne" , texte: { regime: "technique"} } }), 'designerHeros.invite');
 
 /** Remet au joueur un document du narratif (#679) : `documentId` → `narratif.documents`, résolu au parse

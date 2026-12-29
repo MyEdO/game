@@ -50,7 +50,7 @@ poserLeDataset('activities', (livre) => livre.map((a) => {
 }) as typeof livre);
 
 const source = { book: 'archives-de-l-empire-2', page: 82 };
-/** ADE II 08 l.28-34 : la force égale, et la supérieure à deux contre un. */
+/** ADE II 27 l.14-20 : la force égale, et la supérieure à deux contre un. */
 const BATAILLE = {
   id: 'mass-battle', type: 'mass-battle', label: 'Puissances de fixture',
   puissanceDeBase: 50, provenanceDeLaBase: { source },

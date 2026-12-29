@@ -44,7 +44,7 @@ const palier = (id: string, n: number, reste: object = {}) => ({ id, label: id, 
 const paliers = [palier('Sombre', -1, { parAge }), palier('Égal', 0), palier('Clair', 1)];
 const JAUGE = { type: 'jauges', porteur: 'personnage', base: 0, cadence: { mois: 1 }, source, facteurs, paliers };
 poserLeDataset('reglesOptionnelles', (livrees) => [
-  { id: REGLE, type: 'reglesOptionnelles', label: 'Humeur des Nains', ref: 'MDG 15', group: 'Psychologie', kind: 'flag', default: false } as never,
+  { id: REGLE, type: 'reglesOptionnelles', label: 'Humeur des Nains', ref: 'MDG 78-81', group: 'Psychologie', kind: 'flag', default: false } as never,
   ...livrees,
 ]);
 poserLeDataset('groups', (livres) => [{ id: PEUPLE, type: 'groups', label: 'Peuple du banc', inclut: ['nain'] } as never, ...livres]);
@@ -139,7 +139,7 @@ it('les facteurs notés se tirent au mois, ou à l’interlude, qui rouvre la p�
   ]);
 });
 
-it('les dés d’un recalcul tombent à la porte de l’interlude, et la somme des facteurs déplace le score une fois (MDG 14 l.143)', () => {
+it('les dés d’un recalcul tombent à la porte de l’interlude, et la somme des facteurs déplace le score une fois (MDG 74 l.13)', () => {
   poser(nain(), 0, ['chance', 'ombre', 'revers']);
   banc.setState({ journal: [] });
   banc.actions.ouvrirLInterlude(1);

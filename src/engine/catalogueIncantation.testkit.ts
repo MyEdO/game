@@ -10,7 +10,7 @@ export const REGLES_D_INCANTATION: NonNullable<LivreDeTest['reglesOptionnelles.j
     type: 'reglesOptionnelles',
     id: 'magie-vdm-incantation',
     label: 'Incantation révisée',
-    ref: 'VDM 02 l.5-7',
+    ref: 'VDM 10 l.5-7',
     group: 'Magie',
     kind: 'flag',
     default: false,
@@ -20,7 +20,7 @@ export const REGLES_D_INCANTATION: NonNullable<LivreDeTest['reglesOptionnelles.j
     type: 'reglesOptionnelles',
     id: 'magie-vdm-environnementale',
     label: 'Magie environnementale',
-    ref: 'VDM 14 l.26',
+    ref: 'VDM 85 l.16',
     group: 'Magie',
     kind: 'flag',
     default: false,
@@ -29,14 +29,14 @@ export const REGLES_D_INCANTATION: NonNullable<LivreDeTest['reglesOptionnelles.j
     type: 'reglesOptionnelles',
     id: 'magie-tenue-du-vent',
     label: 'Tenue appropriée au Vent',
-    ref: 'LDB 46 l.150',
+    ref: 'LDB 46 l.153',
     group: 'Magie',
     kind: 'flag',
     default: false,
   },
 ];
 
-/** La ligne d'Avantage que lit la valeur d'incantation (`advantageModLine`). LDB 14 l.215 ; LDB 46 l.125 */
+/** La ligne d'Avantage que lit la valeur d'incantation (`advantageModLine`). LDB 14 l.213 ; LDB 46 l.128 */
 const REGLE_D_AVANTAGE: NonNullable<LivreDeTest['regles.json']> = [{
   id: 'avantage', type: 'regles', label: 'Avantage', desc: '', source: { book: 'livre-de-base', page: 164 },
   rangees: [{ id: 'par-point', label: 'Avantage', value: 10, famille: 'jet' }],

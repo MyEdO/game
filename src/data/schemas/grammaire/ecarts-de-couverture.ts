@@ -10,7 +10,7 @@
  * authorées, réordonner les rangées au Codex ne change RIEN au tirage, et ne doit donc rien refuser.
  * `jusqua: 'ouverte'` = la dernière fourchette n'a PAS de plafond (`max: null`, cf. la bande
  * « 71 et + », LDB 07 l.70) ; sinon la borne haute exacte est exigée. `depuis: 'ouverte'` = la
- * première n'a PAS de plancher (`min: null`, « 50 ou moins », MDG 14 l.199) ; sinon la borne basse
+ * première n'a PAS de plancher (`min: null`, « 50 ou moins », MDG 74 l.68) ; sinon la borne basse
  * exacte est exigée.
  */
 export function ecartsDeCouverture<F extends { min?: number | null; max?: number | null }>(

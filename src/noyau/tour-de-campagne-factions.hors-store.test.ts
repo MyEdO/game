@@ -183,7 +183,7 @@ const carteDesVivres = (): WorldMap => {
   } as WorldMap;
 };
 
-/** Le membre affamé d'un jour. LDB 18 l.338 */
+/** Le membre affamé d'un jour. LDB 18 l.336 */
 const affame = (h: Combatant): Combatant => ({ ...h, hunger: { days: 1, tests: 0, failures: 0 } });
 
 /** La ligue des conquérants, `debout` et `tombe`, posée à `lieu` sur la carte `vivres` (la carte des vivres), rouverte,

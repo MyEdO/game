@@ -128,7 +128,7 @@ describe('polymorphOps — Portée des Traits transférés (LDB 85 l.209)', () =
   });
 });
 
-describe('forme au choix et Traits facultatifs : LDB 48 l.23 ; VDM 11 l.466 ; CRB 071 l.27', () => {
+describe('forme au choix et Traits facultatifs : LDB 48 l.23 ; VDM 69 l.228 ; CRB 071 l.27', () => {
   const trait = (id: string) => idDeFixtureSousCatalogue('trait', id, undefined, cat);
   const formes = ['bete-grande', 'bete-petite'] as const;
   it('la forme choisie parmi celles de l’op, la première sans choix ou hors de l’offre', () => {

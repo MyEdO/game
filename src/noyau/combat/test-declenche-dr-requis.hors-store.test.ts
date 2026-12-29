@@ -55,7 +55,7 @@ const marque = (H: Combatant) => hasCondition(banc.getState().battle!.combatants
 /** Joue l'étape courante de la cascade, chaque dé posé à 75. */
 const jouer = () => avanceEtapeCascade(banc.getState, () => 75);
 
-describe('Test de donnée à DR exigé (`FlowTest.requireSL`) : la branche suit le verdict au seuil (ZI 02 l.176 ; LDB 12 l.92-94)', () => {
+describe('Test de donnée à DR exigé (`FlowTest.requireSL`) : la branche suit le verdict au seuil (ZI 13 l.51 ; LDB 12 l.92-94)', () => {
   it('étape mono : réussie au d100 SOUS le DR exigé, elle prend la branche échec', () => {
     const H = heros();
     resolveFlowTest({ get: banc.getState, set: banc.setState, target: H, caster: H, label: 'DR exigé' }, { kind: 'test', test: TEST, reussite: EMPTY_FLOW, echec: ECHEC }, EMPTY_FLOW);
@@ -92,7 +92,7 @@ const BONUS: FlowTest = { ...TEST, drAjoutes: [{ dr: 2, label: 'Bonus de la fixt
 /** La branche `reussite` du Test : elle pose l'État de la fixture sur son porteur. */
 const REUSSITE = ECHEC;
 
-describe('Bonus de DR du jeteur (`FlowTest.bonusSL`) : chaque voie l’ajoute à son DR (LDB 62 l.280 ; CRB 086 l.272)', () => {
+describe('Bonus de DR du jeteur (`FlowTest.bonusSL`) : chaque voie l’ajoute à son DR (LDB 62 l.278 ; CRB 086 l.272)', () => {
   afterEach(() => { vi.restoreAllMocks(); });
 
   it('la ligne du bonus renvoie à la fiche du foyer de l’enjeu du Test', () => {

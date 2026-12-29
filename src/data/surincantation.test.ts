@@ -20,7 +20,7 @@ const PALIERS_VDM = [
 const PALIERS_CRB = [...PALIERS_VDM.slice(0, -1), [18, 3, 7, 4, 3, 3]] as const;
 const lignes = (table: typeof SURINCANTATION_VDM) => table.map((r) => [r.seuil, r.targets, r.damage, r.range, r.zone, r.duration]);
 
-describe('Tableaux de Surincantation livrés (VDM 02 l.207-215 ; CRB 070 l.81-91)', () => {
+describe('Tableaux de Surincantation livrés (VDM 10 l.207-215 ; CRB 070 l.81-91)', () => {
   it('conservent les sept paliers imprimés et leur provenance', () => {
     expect(lignes(SURINCANTATION_VDM)).toEqual(PALIERS_VDM);
     expect(lignes(SURINCANTATION_CRB)).toEqual(PALIERS_CRB);

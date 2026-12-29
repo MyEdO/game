@@ -12,8 +12,8 @@ import {
   type IdParticipantDeCampagne,
 } from './participantsDeCampagne';
 
-/** Ce qu'un joueur tient d'un héros sorti pour son prochain : un Point de Destin (CRB 021 l.203), des PX (LDB 05 l.800,
- *  l.842 ; LDB 10 l.315 ; DPG 22 l.73), ou les Ambitions que reprend un parent (`ambitions`), offertes au successeur une fois (`offerte`,
+/** Ce qu'un joueur tient d'un héros sorti pour son prochain : un Point de Destin (CRB 021 l.203), des PX (LDB 06 l.482,
+ *  LDB 06 l.524 ; LDB 10 l.315 ; DPG 22 l.73), ou les Ambitions que reprend un parent (`ambitions`), offertes au successeur une fois (`offerte`,
  *  `proposerLesReprises`, DPG 22 l.73). */
 type DonDeSuccession = { don: 'destin' } | { don: 'px'; px: number } | { don: 'ambitions'; nom: PlayerText; ambitions: string[]; offerte?: true };
 
@@ -37,7 +37,7 @@ export function ouvrirLeDroit(s: EtatDeSuccession, sortantId: string, don: DonDe
   return { ...s, droits: [...s.droits, { sortantId, participantId, ...don }] };
 }
 
-/** La part des PX gagnés par `h` qui revient au prochain héros de son joueur. LDB 05 l.800, l.842 ; LDB 10 l.315 ; DPG 22 l.73 */
+/** La part des PX gagnés par `h` qui revient au prochain héros de son joueur. LDB 06 l.482, l.524 ; LDB 10 l.315 ; DPG 22 l.73 */
 export const partDuSuccesseur = (h: Combatant): number => Math.floor((h.xpGagnes ?? 0) / 2);
 
 /** Ouvre au joueur de `heros`, sorti par `sortie`, son droit à `px` PX pour son prochain héros, et le dit au journal. */
@@ -54,7 +54,7 @@ type HerosRetire =
   | { sortie: SortieDefinitive }
   | { sortie?: never; destinee?: Destinee; fate?: number };
 
-/** Ce qui sort un héros du jeu sans retour. LDB 19 l.89 ; LDB 05 l.800-802 */
+/** Ce qui sort un héros du jeu sans retour. LDB 19 l.89 ; LDB 06 l.482-484 */
 export const SORTIES_DEFINITIVES = ['decede', 'damne', 'retraite'] as const;
 type SortieDefinitive = (typeof SORTIES_DEFINITIVES)[number];
 
@@ -109,7 +109,7 @@ export function reprendreLeHeros(
 type CampagneDesSuccessions = Pick<Jeu, 'net' | 'participantsDeCampagne' | 'joueurLocal' | 'succession'>;
 
 /** Au premier jeu de `heros` par le siège `siege`, son joueur s'inscrit (`titulaireParHeros`) et `heros` reçoit chaque droit
- *  que ce joueur tient encore (`DroitDeSuccession`). CRB 021 l.203 ; LDB 05 l.800 ; DPG 22 l.73 */
+ *  que ce joueur tient encore (`DroitDeSuccession`). CRB 021 l.203 ; LDB 06 l.482 ; DPG 22 l.73 */
 export function premierJeuDuHeros(
   s: CampagneDesSuccessions,
   heros: Combatant,

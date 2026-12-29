@@ -2,7 +2,7 @@
  * La déroute d'une bande (MyEdO/game#5539) : au quart des pertes (tués ou réduits à 0 Blessure), puis à chaque perte et à
  * chaque sort qui la vise, le chef teste son Commandement Facile ; l'échec, ou plus de la moitié tuée ou hors de combat,
  * la fait fuir, et elle perd la rencontre. L'immunisé à la Psychologie reste.
- * MSRC 14 l.163-165 ; AU1 10 l.387 ; LDB 13 l.19 ; LDB 85 l.179
+ * MSRC 43 l.72-74 ; AU1 24 l.74 ; LDB 13 l.19 ; LDB 85 l.179
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -44,7 +44,7 @@ const EXPLOSION = 'explosion-de-test';
 const BOMBE = { label: 'Bombe', type: 'distance', damage: { flat: 30 }, qualities: [{ id: EXPLOSION, value: 30 }] } as unknown as Weapon;
 /** Un sort sans effet : seul compte qu'il vise. */
 const SORT = { id: 'sort-de-test', label: 'Sort de test', cn: 0, range: 'Toucher', target: '1', duration: 'Instantanée', effects: { kind: 'sequence', etapes: [] } } as unknown as SpellData;
-/** La Mort subite d'Aux Armes : un figurant à 0 Blessure est hors de combat. AA 07 */
+/** La Mort subite d'Aux Armes : un figurant à 0 Blessure est hors de combat. AA 42-46 */
 const MORT_SUBITE: Composition['regles'] = { 'combat-aa-blessures': 'aa' };
 
 /** Le groupe `heros` contre les trois Mutants de la scène de banc, sous les règles `regles`, le combat ouvert. */
@@ -103,7 +103,7 @@ function jouerLaDeroute(banc: Banc, de: number): CascadeStep {
 const fuyards = (banc: Banc): string[] => banc.getState().battle!.combatants.filter((c) => c.exitReason === 'fuite').map((c) => c.id);
 const retraits = (banc: Banc) => faitsDuJournal(banc.getState().battle!.log, 'presence');
 
-describe('la déroute d’une bande adverse (MSRC 14 l.163-165 ; AU1 10 l.387)', () => {
+describe('la déroute d’une bande adverse (MSRC 43 l.72-74 ; AU1 24 l.74)', () => {
   it('un quart tombé, Test raté : la bande fuit, à 0 Blessure comprise, et perd', () => {
     const banc = rencontre();
     const ids = mutants(banc);

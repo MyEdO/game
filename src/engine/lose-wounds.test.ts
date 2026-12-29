@@ -14,7 +14,7 @@ const gunther = (pb = 8, avantage = 3) => combattantDeTest({ id: 'gunther', labe
 const ilyanwe = (pb: number) => combattantDeTest({ id: 'ilyanwe', label: 'Ilyanwe', kind: 'heros', wounds: blessuresDeBase(18, pb), conditions: [{ id: 'hemorragique', value: 2 }] });
 const puits = (): Applique => ([]);
 
-describe('loseWounds — les PB perdus, versés dans le puits (LDB 18 l.13, l.15 ; LDB 14 l.219)', () => {
+describe('loseWounds — les PB perdus, versés dans le puits (LDB 18 l.13, l.15 ; LDB 14 l.217)', () => {
   afterEach(() => resetRule('combat-aa-avantage-groupe'));
 
   it('perdre des PB : le fait de Blessures, puis tout l’Avantage perdu', () => {
@@ -57,7 +57,7 @@ describe('loseWounds — les PB perdus, versés dans le puits (LDB 18 l.13, l.15
     expect(faitsDuPuits(a)).toEqual([{ genre: 'blessures', cible: 'gunther', camp: 'groupe', valeur: -2 }]);
   });
 
-  it('Avantage de groupe : l’Avantage du porteur ne bouge pas, aucun fait d’Avantage (AA 11 l.5)', () => {
+  it('Avantage de groupe : l’Avantage du porteur ne bouge pas, aucun fait d’Avantage (AA 84 l.5)', () => {
     setRule('combat-aa-avantage-groupe', true);
     const c = gunther();
     const a = puits();

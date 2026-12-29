@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
 
-/** Ce qu'une arme gagne et paie à tirer plusieurs fois dans la même Action. AA 10 l.260-264 ; Lustria 38 l.31 */
+/** Ce qu'une arme gagne et paie à tirer plusieurs fois dans la même Action. AA 79 l.34-38 ; Lustria 38 l.31 */
 export const salveSchema = structureDuDomaine(nommerChamps(z.strictObject({
   parTirSuivant: z.number().max(0).optional(),
   damage: z.number().optional(),

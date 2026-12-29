@@ -5,15 +5,15 @@ import { structureCombatant } from '../engine/structures';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 /**
- * Catalogue AA « Tableau des Structures Courantes » (AA 10 l.26-92, VERBATIM) — les 11 lignes « Structures »
- * (AA 10 l.40-51) au catalogue `structures.json` (5 colonnes ENC / Limite d'Encombrement / Endurance / Blessures /
- * Pénalité de Couvert, DISTINCT du profil ADE II 8 à 2 colonnes BE/B) ; ses lignes « Véhicules » et « Navires
- * fluviaux » (AA 10 l.30-39) sont des entrées de `vehicles.json`, qui citent AA en `alsoIn`. `BE` se dérive de
+ * Catalogue AA « Tableau des Structures Courantes » (AA 76 l.19-84, VERBATIM) — les 11 lignes « Structures »
+ * (AA 76 l.33-44) au catalogue `structures.json` (5 colonnes ENC / Limite d'Encombrement / Endurance / Blessures /
+ * Pénalité de Couvert, DISTINCT du profil ADE II 29 à 2 colonnes BE/B) ; ses lignes « Véhicules » et « Navires
+ * fluviaux » (AA 76 l.23-32) sont des entrées de `vehicles.json`, qui citent AA en `alsoIn`. `BE` se dérive de
  * l'Endurance BRUTE de la table par troncature à la dizaine (convention Bonus = dizaines).
- * « Mur de pierre » (AA 10 l.47) coexiste avec « mur-en-pierre » (ADE II, BE 12/B 40, Impénétrable) :
+ * « Mur de pierre » (AA 76 l.40) coexiste avec « mur-en-pierre » (ADE II, BE 12/B 40, Impénétrable) :
  * collision de livres à valeurs DIVERGENTES, résolue par coexistence sourcée (#450), pas par tranchage.
  */
-describe('Structures AA (AA 10 l.26-92)', () => {
+describe('Structures AA (AA 76 l.19-84)', () => {
   it('Mur de château : ENC N/A, Limite 150, Endurance 65 → BE 6, Blessures 100, Couvert Très Difficile', () => {
     const s = findStructureById('mur-de-chateau')!;
     expect(s.enc).toBeUndefined();
@@ -73,11 +73,11 @@ describe('Structures AA (AA 10 l.26-92)', () => {
   });
 
   /**
-   * `AA 10 l.98` exige une Taille pour compter le Bonus d'Endurance d'une Structure, et le RAW la laisse
+   * `AA 77 l.7` exige une Taille pour compter le Bonus d'Endurance d'une Structure, et le RAW la laisse
    * à déterminer (« Le MJ doit déterminer la Taille de la Structure attaquée ») : chaque entrée la porte
    * en valeur MAISON, avec sa raison. DÉRIVÉ du dataset (aucun cardinal, aucune liste re-tapée).
    */
-  it('Toute Structure porte sa Taille et la RAISON maison qui la nomme (AA 10 l.98)', () => {
+  it('Toute Structure porte sa Taille et la RAISON maison qui la nomme (AA 77 l.7)', () => {
     const sansTaille = structures.filter((s) => !(s.size in SIZE_ORDER));
     expect(sansTaille.map((s) => s.id)).toEqual([]);
     const sansRaison = structures.filter((s) => !s.maison?.includes('Taille maison'));

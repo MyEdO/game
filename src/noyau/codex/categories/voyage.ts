@@ -56,7 +56,7 @@ import { constatDuBordSchema } from '../../../data/schemas/grammaire/moralDuBord
 import type { CleCodex } from '../../../data/schemas/_cles-de-dataset.generated';
 
 
-/** Le barème de surcharge d'une cale : ses paliers, puis son plafond. MDG 12 l.72-77 ; MSRC 07 l.182 ; EER 014 l.37 */
+/** Le barème de surcharge d'une cale : ses paliers, puis son plafond. MDG 54 l.71-76 ; MSRC 32 l.31 ; EER 014 l.37 */
 const sectionDeSurcharge = ({ paliers, seuilInclus, pctPlafond }: Catalogue['sea-cargo.json']['surcharge']): CodexSection => ({
   title: tr('codex.fiche.surchargeDeLaCale'), layout: 'list',
   rows: [
@@ -65,8 +65,8 @@ const sectionDeSurcharge = ({ paliers, seuilInclus, pctPlafond }: Catalogue['sea
   ],
 });
 
-/** Item Codex d'une rangée de table de voyage : sa bande au dé `de` de sa table, et son texte. EDOC 07 l.150-174,
- *  l.259-264 */
+/** Item Codex d'une rangée de table de voyage : sa bande au dé `de` de sa table, et son texte. EDOC 043 l.15-39,
+ *  EDOC 044 l.78-83 */
 function travelEntryItem(e: IncidentDeMonte | ProblemeDeVehicule, de: DeDeTable, cat: Catalogue): CodexItem {
   return depuisEnveloppe(e, { sub: e.min === undefined || e.max === undefined ? undefined : bandeAuDe(de, e.min, e.max) }, cat);
 }
@@ -101,7 +101,7 @@ function waterModifiersSection(mods: Catalogue[typeof fichierExposition]['modifi
 }
 
 
-/** Compétence d'un marchand tiré au hasard (« 3d10 + 40 »), MDG 15 l.336 et MSRC 13 l.129. */
+/** Compétence d'un marchand tiré au hasard (« 3d10 + 40 »), MDG 81 l.31 et MSRC 40 l.126. */
 const competenceDuMarchand = (c: { d10: number; plus: number }): string => `${c.d10}d10 + ${c.plus}`;
 
 export const CATEGORIES_VOYAGE = {
@@ -118,7 +118,7 @@ export const CATEGORIES_VOYAGE = {
     },
   },
   riverNavigation: {
-    label: 'codex.fiche.navigationFluvialeVentChavirageEchouage', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MSRC 7',
+    label: 'codex.fiche.navigationFluvialeVentChavirageEchouage', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MSRC 26-32',
     build: (_bibliotheque, cat) => {
       const n = cat[fichierNavigationFluviale];
       if (!n) return [];
@@ -238,7 +238,7 @@ export const CATEGORIES_VOYAGE = {
   },
   weatherConditions: {
     ordre: 'livre', label: 'codex.fiche.conditionsMeteo', group: 'tables', cluster: 'codex.fiche.voyageTerrestre',
-    // Effets par condition (EDOC 8) — cible Codex des chips « Météo : … » des lignes de jet
+    // Effets par condition (EDOC 052) — cible Codex des chips « Météo : … » des lignes de jet
     // (`engine/weatherTestMod.ts`, `noyau/combat/`, `noyau/travelPostes.ts`).
     build: (_bibliotheque, cat) => collectionDuCatalogue('weatherConditions', cat).map((c) => {
       const auTir = weatherAttackLine(c.id as Weather, 'distance', cat);
@@ -258,7 +258,7 @@ export const CATEGORIES_VOYAGE = {
       }, cat);
     }),
   },
-  // ADE II 08
+  // ADE II 26-29
   massBattlePowerEstimate: {
     ordre: 'livre', label: 'codex.fiche.batailleDeMasseEstimationDePuissance', group: 'tables', cluster: 'codex.fiche.batailleDeMasse',
     build: (_bibliotheque, cat) => collectionDuCatalogue('massBattlePowerEstimate', cat).map((p) => depuisEnveloppe(p, {
@@ -274,7 +274,7 @@ export const CATEGORIES_VOYAGE = {
     }, cat)),
   },
   massBattleWarMachines: {
-    label: 'codex.fiche.batailleDeMasseMachinesDeGuerre', group: 'tables', cluster: 'codex.fiche.batailleDeMasse', sourceRef: 'ADE II 08',
+    label: 'codex.fiche.batailleDeMasseMachinesDeGuerre', group: 'tables', cluster: 'codex.fiche.batailleDeMasse', sourceRef: 'ADE II 26-29',
     build: (_bibliotheque, cat) => {
       const bataille = cat[fichierBataille];
       if (!bataille) return [];
@@ -328,7 +328,7 @@ export const CATEGORIES_VOYAGE = {
     },
   },
   seaBoardEvents: {
-    ordre: 'livre', label: 'codex.fiche.evenementsDeBordMer', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 15',
+    ordre: 'livre', label: 'codex.fiche.evenementsDeBordMer', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 79',
     build: (_bibliotheque, cat) => {
       const tableau = cat[fichierEvenementsMaritimes];
       if (!tableau) return [];
@@ -337,11 +337,11 @@ export const CATEGORIES_VOYAGE = {
     },
   },
   seaPortEvents: {
-    ordre: 'livre', label: 'codex.fiche.evenementsDePortMer', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 15',
+    ordre: 'livre', label: 'codex.fiche.evenementsDePortMer', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 79',
     build: (_bibliotheque, cat) => collectionDuCatalogue('seaPortEvents', cat).map((e) => seaEventItem(e, undefined, cat)),
   },
   seaFastVoyage: {
-    ordre: 'livre', label: 'codex.fiche.voyageRapideMer', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 15',
+    ordre: 'livre', label: 'codex.fiche.voyageRapideMer', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 78',
     build: (_bibliotheque, cat) => {
       const tableau = cat[fichierEvenementsMaritimes];
       if (!tableau) return [];
@@ -350,7 +350,7 @@ export const CATEGORIES_VOYAGE = {
     },
   },
   waterExposure: {
-    label: 'codex.fiche.expositionALEauMaladiesHydriques', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MSRC 16',
+    label: 'codex.fiche.expositionALEauMaladiesHydriques', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MSRC 54',
     build: (_bibliotheque, cat) => {
       const w = cat[fichierExposition];
       if (!w) return [];
@@ -374,18 +374,18 @@ export const CATEGORIES_VOYAGE = {
     },
   },
   navalProgression: {
-    ordre: 'livre', label: 'codex.fiche.progressionDeNavireDrDeNavigation', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 13',
+    ordre: 'livre', label: 'codex.fiche.progressionDeNavireDrDeNavigation', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 61',
     build: (_bibliotheque, cat) => collectionDuCatalogue('navalProgression', cat).map((e) => ({
       id: e.id, label: libelleDeValeur(progressionModeSchema, e.mode),
       sub: `DR ${fourchette(e.min, e.max)}`, desc: e.desc, source: src(e.source, cat),
     })),
   },
   seaNavigation: {
-    label: 'codex.fiche.navigationMaritimeProgressionSalissuresOrientationPhares', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 13/15',
+    label: 'codex.fiche.navigationMaritimeProgressionSalissuresOrientationPhares', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 59-70/78-81',
     build: (_bibliotheque, cat) => {
       const n = cat[fichierNavigationMaritime];
       if (!n) return [];
-      const derive = n.orientation.reperes.find((r) => r.issue === 'derive-majeure'); // MDG 13 l.319
+      const derive = n.orientation.reperes.find((r) => r.issue === 'derive-majeure'); // MDG 64 l.16
       return [{
         id: 'seaNavigation', label: tr('codex.fiche.navigationMaritime'), source: src(n.epuisement.source, cat),
         sections: sections(
@@ -452,7 +452,7 @@ export const CATEGORIES_VOYAGE = {
     },
   },
   seaPerils: {
-    label: 'codex.fiche.perilsEnMerEchouageIcebergsDetroits', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 13',
+    label: 'codex.fiche.perilsEnMerEchouageIcebergsDetroits', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 67',
     build: (_bibliotheque, cat) => {
       const p = cat[fichierPerilsMaritimes];
       if (!p) return [];
@@ -480,7 +480,7 @@ export const CATEGORIES_VOYAGE = {
     },
   },
   seaWeather: {
-    label: 'codex.fiche.meteoDeLaMerDesGriffes', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 13',
+    label: 'codex.fiche.meteoDeLaMerDesGriffes', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 59-70',
     build: (_bibliotheque, cat) => {
       const w = cat[fichierMeteoMaritime];
       if (!w) return [];
@@ -532,7 +532,7 @@ export const CATEGORIES_VOYAGE = {
     },
   },
   seaCargo: {
-    label: 'codex.fiche.commerceMaritimeAchatVenteSurcharge', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 15',
+    label: 'codex.fiche.commerceMaritimeAchatVenteSurcharge', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 81',
     build: (_bibliotheque, cat) => {
       const c = cat[fichierCommerceMaritime];
       if (!c) return [];
@@ -589,7 +589,7 @@ export const CATEGORIES_VOYAGE = {
     },
   },
   landCargo: {
-    label: 'codex.fiche.commerceTerrestreEtFluvialVinAchat', group: 'tables', cluster: 'codex.fiche.voyageTerrestre', sourceRef: 'MSRC 13',
+    label: 'codex.fiche.commerceTerrestreEtFluvialVinAchat', group: 'tables', cluster: 'codex.fiche.voyageTerrestre', sourceRef: 'MSRC 40',
     build: (_bibliotheque, cat) => {
       const c = cat[fichierCommerceTerrestre];
       if (!c) return [];
@@ -699,7 +699,7 @@ export const CATEGORIES_VOYAGE = {
     },
   },
   crewMorale: {
-    label: 'codex.fiche.moralDEquipage', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 14',
+    label: 'codex.fiche.moralDEquipage', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 71-77',
     build: (_bibliotheque, cat) => {
       const c = cat[fichierMoral];
       if (!c) return [];

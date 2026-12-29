@@ -10,7 +10,7 @@ export type RoleDansLaPoursuite = z.infer<typeof roleDansLaPoursuiteSchema>;
 
 /** Ce qu'un Talent apporte dans une poursuite : un DR à chacun de ses Tests, un Mouvement de plus à qui court ou à la
  *  bête qui le porte, au rôle, à la Compétence de Mouvement ou au terrain de la spécialisation que l'apport nomme.
- *  AA 13 l.68 ; CRB 021 l.161, l.278, l.510, l.538, l.628, l.656 */
+ *  AA 86 l.67 ; CRB 021 l.161, l.278, l.510, l.538, l.628, l.656 */
 export const apportDePoursuiteSchema = structureDuDomaine(nommerChamps(z.strictObject({
   role: roleDansLaPoursuiteSchema.optional(),
   mouvementPar: ref('skill').optional(),

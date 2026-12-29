@@ -1,4 +1,4 @@
-// LDB 09 l.372-376 ; LDB 18 l.344-346 ; MDG 13 l.520/654/672
+// LDB 09 l.370-374 ; LDB 18 l.342-344 ; MDG 67 l.63, MDG 70 l.5/23
 import { nomDe } from '../engine/nom';
 import { nomDuNavire } from './carriers';
 import { garanti } from '../lib/garanti';
@@ -31,15 +31,15 @@ import type { Applique } from '../engine/faits';
 export const swimTestLabel = (diff: Difficulty): PlayerText =>
   t('step.sujetPrecision', { sujet: refLabel('skills', SUJET_NATATION.skill, undefined, catalogueDuProcessus()), precision: libelleDeDifficulte(diff, coeurDeLaPartie(catalogueDuProcessus())) });
 
-// LDB 09 l.372-376
+// LDB 09 l.370-374
 const SUJET_NATATION = { skill: { id: 'natation' }, characteristic: 'force' } as const;
 
-// LDB 18 l.344-346
+// LDB 18 l.342-344
 export type IssueDuNaufrage =
   | { issue: 'inconscient' }
   | { issue: 'nage' | 'emporte'; test: { roll: number; target: number; sl: number; difficulty: Difficulty } };
 
-/** Le document d'un naufrage (MDG 13 l.672) : ses FAITS, les noms vus gelés à l'écriture (`nomDe`), que l'hôte
+/** Le document d'un naufrage (MDG 70 l.23) : ses FAITS, les noms vus gelés à l'écriture (`nomDe`), que l'hôte
  *  rédige. `rivage` : le lieu où les rescapés s'échouent, `null` sans carte. */
 export interface DocumentDeNaufrage {
   genre: 'naufrage';
@@ -103,7 +103,7 @@ export function cloreLeTrajetPerdu(get: Get, set: Set, jalon: (lieu: Designe | n
 const NAUFRAGE = 'naufrage';
 
 /** Le navire de campagne sombre : l'État Naufrage sur sa coque, à moins que l'Inondation ne l'y ait déjà posé.
- *  MDG 13 l.672 */
+ *  MDG 70 l.23 */
 function sombrerAvecLeNavire(get: Get, set: Set): Applique {
   const coque = navireVise(get())?.coque;
   if (!coque || hasCondition(coque, NAUFRAGE, get().catalogue)) return [];
@@ -114,7 +114,7 @@ function sombrerAvecLeNavire(get: Get, set: Set): Applique {
 
 /** Les possessions qui accompagnent `proprietaires` sombrent avec le navire, leurs bêtes noyées : chacune quand le sort de son
  *  propriétaire est joué, pour qu'un lien de vie n'éprouve que les vivants ; celles qui le tiraient (`tireLaCoque`) n'étaient pas à
- *  son bord. MDG 13 l.672 ; ADE3 70 l.49 ; TOS 24 l.9 ; #6877 */
+ *  son bord. MDG 70 l.23 ; ADE3 70 l.49 ; TOS 24 l.9 ; #6877 */
 function coulerLesPossessions(get: Get, set: Set, proprietaires: readonly string[]): Applique {
   return get().possessions.filter((p) => !p.destroyed && p.location.kind === 'avec-son-proprietaire'
     && EMBARK_CHILD_NATURES.has(p.nature) && proprietaires.includes(p.ownerId)
@@ -122,7 +122,7 @@ function coulerLesPossessions(get: Get, set: Set, proprietaires: readonly string
     .flatMap((p) => detruireLaPossession(get, set, p.uid, { libelle: t('wreck.title') }, { genre: 'noyade' }));
 }
 
-// MDG 13 l.672
+// MDG 70 l.23
 export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] } = {}): void {
   const cat = get().catalogue;
   const vessel = get().vessel;
@@ -137,7 +137,7 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
   const inconscients: string[] = [];
   const party = get().party.map((h) => {
     if (!isAboard(h) || h.dead) return h;
-    // LDB 18 l.344-346
+    // LDB 18 l.342-344
     if (isOutOfAction({ ...h, outOfRencontre: false })) {
       inconscients.push(h.id);
       const noye = { ...h };
@@ -149,7 +149,7 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
   });
   const stake = swimmerIds.length ? stakeRef('voyage', 'mer-naufrage-nage', undefined, cat) : undefined;
 
-  // MDG 13 l.672 ; #6877
+  // MDG 70 l.23 ; #6877
   const source = { libelle: t('wreck.title') };
   const opening: EntreeDuJournal[] = sombrerAvecLeNavire(get, set);
   if (vessel) opening.push(...perdreLeNavireDeCampagne(get, set, vessel, source));
@@ -200,7 +200,7 @@ export const GENRES_D_ETAPE = ['naufrageNatation'] as const;
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    // LDB 18 l.344-346
+    // LDB 18 l.342-344
     naufrageNatation: (get, set, step, hero, ctx) => {
       if (!step.result || !hero) return;
       const cat = get().catalogue;

@@ -69,7 +69,7 @@ function table() {
 }
 
 const left = (banc: Banc, heroId: string) => banc.getState().interlude!.perHero[heroId].left;
-/** Les intentions qui composent l'Entraînement de l'Intelligence du héros `heroId`, puis le pratiquent (LDB 23 l.132). */
+/** Les intentions qui composent l'Entraînement de l'Intelligence du héros `heroId`, puis le pratiquent (LDB 23 l.130). */
 const entrainement = (heroId: string) => [
   ['interlude', 'activite', 'entrainement', heroId], ['interlude', 'entrainement', 'intelligence', heroId], ['interlude', 'pratiquer', true, heroId],
 ];

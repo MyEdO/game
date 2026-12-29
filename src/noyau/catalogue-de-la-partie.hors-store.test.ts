@@ -73,7 +73,7 @@ describe('le catalogue de la partie', () => {
     }
   });
 
-  it('recrute sous l’Équipage du catalogue reçu, et charge les registres du bord entiers sous un Équipage moindre (MDG 12 l.21 ; MDG 14 l.293-302)', () => {
+  it('recrute sous l’Équipage du catalogue reçu, et charge les registres du bord entiers sous un Équipage moindre (MDG 54 l.21 ; MDG 77 l.11-20)', () => {
     const banc = ouvrirLeBanc();
     const { catalogue: base } = banc.getState();
     const profil = entreeDe('vehicles', 'cogue', base)!;

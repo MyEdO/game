@@ -12,7 +12,7 @@ import { nomDe } from '../engine/nom';
 
 const source = { book: 'livre-de-base', page: 1 } as const;
 const ACIDE = 'acide-de-fixture';
-/** Un Sort qui ôte 1 PA à la Localisation touchée de sa cible (patron d'Inscription, VDM 05). */
+/** Un Sort qui ôte 1 PA à la Localisation touchée de sa cible (patron d'Inscription, VDM 33). */
 const CAT = catalogueAvec({
   'spells.json': [{
     id: ACIDE, type: 'spells', label: 'Acide de fixture', desc: 'Sort de la fixture.',

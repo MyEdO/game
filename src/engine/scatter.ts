@@ -1,4 +1,4 @@
-/** Dispersion — LDB 14 l.142-151, table `dispersion.json` du catalogue (dé `die`). PUR : dés reçus, catalogue injecté. */
+/** Dispersion — LDB 14 l.140-149, table `dispersion.json` du catalogue (dé `die`). PUR : dés reçus, catalogue injecté. */
 import { distanceEntre, enUnites } from './grid';
 import { estContinue, type Echelle } from '../geometry/grid';
 import { findTableEntry, type DeDeTable } from './tables';
@@ -16,27 +16,27 @@ export interface Pt {
 
 export type RangeeDeDispersion = RangeeDe<typeof dispersion>;
 
-/** Le dé de direction du diagramme de Dispersion. LDB 14 l.144 */
+/** Le dé de direction du diagramme de Dispersion. LDB 14 l.142 */
 export function deDeDispersion(cat: Catalogue = catalogueDuProcessus()): DeDeTable {
   return deDeTirageDe<typeof dispersion>(garanti(cat['dispersion.json'], 'dispersion.json', 'document dispersion.json'));
 }
 
-/** La rangée du diagramme que désigne le dé de direction `direction`. LDB 14 l.144-151 */
+/** La rangée du diagramme que désigne le dé de direction `direction`. LDB 14 l.142-149 */
 export function rangeeDeDispersion(direction: number, cat: Catalogue = catalogueDuProcessus()): RangeeDeDispersion {
   return findTableEntry(rangeesDe<typeof dispersion>(garanti(cat['dispersion.json'], 'dispersion.json', 'document dispersion.json')), direction);
 }
 
-/** La rangée décale-t-elle l'objet, donc demande-t-elle un dé de distance. LDB 14 l.151 */
+/** La rangée décale-t-elle l'objet, donc demande-t-elle un dé de distance. LDB 14 l.149 */
 export const rangeeADistance = (r: Pick<RangeeDeDispersion, 'dx' | 'dy'>): boolean => r.dx !== 0 || r.dy !== 0;
 
-/** La demi-distance en mètres entre `from` et `to`, plafond de la distance d'une arme de jet. LDB 14 l.151 */
+/** La demi-distance en mètres entre `from` et `to`, plafond de la distance d'une arme de jet. LDB 14 l.149 */
 export const demiDistance = (from: Pt, to: Pt, echelle: Echelle): number => (distanceEntre(echelle, from, to) * (estContinue(echelle) ? echelle.metresParUnite : echelle)) / 2;
 
 /** Les bornes d'une Dispersion : la carte, dont le coin (`x`, `y`) est l'origine s'il n'est pas dit. */
 type Bornes = Partial<Pt> & { w: number; h: number };
 
 /**
- * Point d'arrivée d'une Dispersion (LDB 14 l.142-151) sur les dés tombés : la rangée du dé `direction`, décalée de
+ * Point d'arrivée d'une Dispersion (LDB 14 l.140-149) sur les dés tombés : la rangée du dé `direction`, décalée de
  * `distanceM` mètres (déjà bornés par l'appelant) depuis le lanceur `from` ou la cible `to`, à l'échelle `echelle` ;
  * `bounds` borne à la carte, sans bornes plancher 0 sur une grille.
  */

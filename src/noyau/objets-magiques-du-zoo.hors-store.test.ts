@@ -1,4 +1,4 @@
-/** Les sept objets magiques du Zoo impérial, joués par le noyau. ZI 13 l.885-971 */
+/** Les sept objets magiques du Zoo impérial, joués par le noyau. ZI 49 l.27-111 */
 import { afterEach, describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { issuesSelonLaTaille } from '../engine/combat';
@@ -49,7 +49,7 @@ function combat(...combatants: Combatant[]): Banc {
 }
 const lu = (banc: Banc, id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 
-describe('Broyeur d’os (l.886-894)', () => {
+describe('Broyeur d’os (ZI 49 l.26-34)', () => {
   /** Ce que laisse la mort de `victime` à chacun, tout d100 au `jet`, tout autre dé au maximum. */
   function tuer(jet: number) {
     const h = porteur('h', 'heros', 0, 'broyeur-d-os');
@@ -68,7 +68,7 @@ describe('Broyeur d’os (l.886-894)', () => {
   });
 });
 
-describe('Silence (l.895-907)', () => {
+describe('Silence (ZI 49 l.36-48)', () => {
   const muet = (c: Combatant) => [castBlockedBy(c, 'langue', cat) !== null, castBlockedBy(c, 'priere', cat) !== null];
   it('qui la manie ne peut ni incanter, ni prier, ni donner d’ordre ; rangée, il parle', () => {
     const manie = porteur('h', 'heros', 0, 'silence');
@@ -101,7 +101,7 @@ describe('Silence (l.895-907)', () => {
   });
 });
 
-describe('Vision de Vie (l.909-917)', () => {
+describe('Vision de Vie (ZI 49 l.48-56)', () => {
   it('ignore la Peur qu’inspire un mort-vivant, pas celle d’une autre créature', () => {
     const h = porteur('h', 'heros', 0, 'vision-de-vie');
     const source = (groupe: string) => ({ genre: 'combattant' as const, c: porteur('e', 'ennemi', 1, undefined, { groups: [groupe] }) });
@@ -109,7 +109,7 @@ describe('Vision de Vie (l.909-917)', () => {
   });
 });
 
-describe('Cape du Loup (l.923-933)', () => {
+describe('Cape du Loup (ZI 49 l.64-74)', () => {
   it.each([['loup', 2], ['loup-geant', 2], ['chimere', 2], ['griffon', 0]])('le porteur inspire à %s une Peur de %i', (creatureId, indice) => {
     const h = porteur('h', 'heros', 0, 'cape-du-loup');
     const bete = porteur('e', 'ennemi', 1, undefined, { creatureId });
@@ -117,7 +117,7 @@ describe('Cape du Loup (l.923-933)', () => {
   });
 });
 
-describe('Gants de l’Étrangleur (l.935-943) : la Taille au Test opposé de Force (LDB 85 l.378)', () => {
+describe('Gants de l’Étrangleur (ZI 49 l.76-84) : la Taille au Test opposé de Force (LDB 85 l.378)', () => {
   const ganté = porteur('h', 'heros', 0, 'gants-de-l-etrangleur', { size: 'grande' });
   const nu = porteur('n', 'heros', 0, undefined, { size: 'grande' });
   const adverse = porteur('e', 'ennemi', 1);
@@ -134,7 +134,7 @@ describe('Gants de l’Étrangleur (l.935-943) : la Taille au Test opposé de Fo
   });
 });
 
-describe('Dernière Gorgée (l.950-962)', () => {
+describe('Dernière Gorgée (ZI 49 l.88-100)', () => {
   it('chaque gorgée fait percevoir les esprits une minute, la suivante prolonge', () => {
     const h = porteur('h', 'heros', 0, 'derniere-gorgee');
     const banc = ouvrirLeBanc({ etat: { party: [h], gameTime: 720 } });
@@ -148,7 +148,7 @@ describe('Dernière Gorgée (l.950-962)', () => {
   });
 });
 
-describe('Pierre Assoiffée (l.964-972)', () => {
+describe('Pierre Assoiffée (ZI 49 l.102-110)', () => {
   function saigner(jet: number): Banc {
     const h = porteur('h', 'heros', 0, 'pierre-assoiffee');
     const banc = combat(h, porteur('e', 'ennemi', 9));

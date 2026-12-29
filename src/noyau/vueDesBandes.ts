@@ -109,7 +109,7 @@ export function bandesRappeleesA(s: Jeu, c: Compagnie, lieu: IdDeLieu): { bande:
 }
 
 /** Les compagnies de `s` où celles dont la compagnie `c` partage les yeux ont le rapport `vues` du lieu `lieu` pour seul souvenir de
- *  ce lieu (`Compagnie.aVu`). PUR. ADE II 08 l.102 */
+ *  ce lieu (`Compagnie.aVu`). PUR. ADE II 28 l.46 */
 export function avecLeRapport(s: Jeu, c: Compagnie, lieu: IdDeLieu, vues: Readonly<Record<IdDeCompagnie, BandeVue>>): Pick<Jeu, 'compagnies'> {
   const yeux = new Set(memesYeux(s, c).map((x) => x.id));
   const oubliees = new Set(bandesRappeleesA(s, c, lieu).map(({ bande }) => bande.id));

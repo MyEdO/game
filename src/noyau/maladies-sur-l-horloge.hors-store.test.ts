@@ -1,5 +1,5 @@
 /** Une maladie portée vit chaque minute de l'horloge une fois, et son cycle chaque minuit une fois, quel que soit le découpage du
- *  pas, en bataille comme hors d'elle. LDB 20 l.10-14, l.200, l.212 ; MSRC 16 l.134 ; MDG 14 l.220 ; EDOC 09 l.21 ; #7270 */
+ *  pas, en bataille comme hors d'elle. LDB 20 l.10-14, l.200, l.212 ; MSRC 55 l.76 ; MDG 75 l.19 ; EDOC 055 l.13 ; #7270 */
 import { describe, expect, it } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Coeur } from '../engine/modeleDeProgression';
@@ -159,7 +159,7 @@ describe('hors bataille', () => {
     expect(b.getState().party[0].diseases).toMatchObject([{ minutesLeft: 30 * J - 10, infectedMinutes: 10 }]);
   });
 
-  it('la route retient l’incubation du voyageur, pas celle du réserviste (EDOC 09 l.21)', () => {
+  it('la route retient l’incubation du voyageur, pas celle du réserviste (EDOC 055 l.13)', () => {
     const route = catalogueDe('4e', { 'voyage-etapes': true });
     const b = ouvrirLeBanc({ catalogue: route, cadence: 'manuel' });
     const incubee = () => ({ diseases: [contractDisease(TENACE, undefined, route)!] });

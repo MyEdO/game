@@ -50,7 +50,7 @@ describe('testValue HORS COMBAT — mêmes modulations qu’en combat (audit, LD
     expect(testValue(c, { characteristic: 'intelligence' }, undefined, cat)).toBe(10); // 30 − 20 (la pire), pas −30
   });
 
-  it('Brisé : −10 sur un Test normal, EXEMPTÉ pour course (Athlétisme) / dissimulation (Discrétion) (l.55)', () => {
+  it('Brisé : −10 sur un Test normal, EXEMPTÉ pour course (Athlétisme) / dissimulation (Discrétion) (LDB 16 l.52)', () => {
     const broke = mk({ conditions: [{ id: 'brise', value: 1 }] });
     const ok = mk();
     expect(testValue(ok, { skill: { id: 'perception' } }, undefined, cat) - testValue(broke, { skill: { id: 'perception' } }, undefined, cat)).toBe(10); // Test normal pénalisé

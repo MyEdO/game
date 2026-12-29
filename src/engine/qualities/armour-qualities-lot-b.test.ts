@@ -70,7 +70,7 @@ describe('Flexible — superposition (LDB 63 : « les bénéfices des deux »)',
   });
 });
 
-describe('Cuir souple — couche sous toute autre armure (LDB 63 l.60, l.74 ; #4820)', () => {
+describe('Cuir souple — couche sous toute autre armure (LDB 63 l.58, l.72 ; #4820)', () => {
   const souple = (pa = 1): ItemInstance => ({ ...piece('Justaucorps de cuir', pa, ['corps']), subType: 'cuir-souple' });
   const mailles = (pa = 2): ItemInstance => piece('Chemise de mailles', pa, ['corps'], ['flexible']);
   const plates = (pa = 3): ItemInstance => piece('Plastron', pa, ['corps']);

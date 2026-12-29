@@ -108,7 +108,7 @@ describe('#1064 — le pending PORTE le détail du Soutien (couture)', () => {
   });
 });
 
-describe('#1064 — Cumuler l’Avantage passe par la COUTURE (LDB 09 l.305-308)', () => {
+describe('#1064 — Cumuler l’Avantage passe par la COUTURE (LDB 09 l.303-306)', () => {
   it('`gagnerLAvantage` ouvre le Test par `openSkillTest` : acteur IMPOSÉ, octroi porté, Test PERSONNEL', () => {
     const observer = skilled('h1', { x: 5, y: 5 }, 'intuition', 5, { intelligence: 40 });
     const help = skilled('h2', { x: 6, y: 5 }, 'intuition', 2, { intelligence: 40 }); // adjacent + Augmentation
@@ -119,7 +119,7 @@ describe('#1064 — Cumuler l’Avantage passe par la COUTURE (LDB 09 l.305-308)
     expect(candidatsDuTest(banc.getState())).toEqual([]); // …aucun autre candidat n'est offert
     expect(pt.combatAdvantage?.combatantId).toBe('h1'); // l'octroi d'Avantage voyage par le pending
     expect(pt.annulable).toEqual({}); // Action pas encore dépensée
-    // Test PERSONNEL (LDB 09 l.308) : aucun Soutien, même avec un camarade adjacent et capable.
+    // Test PERSONNEL (LDB 09 l.306) : aucun Soutien, même avec un camarade adjacent et capable.
     expect(pt.support).toBeUndefined();
     expect(pt.skillValue).toBe(35); // Ag 30 + 5 Augmentations, rien d'autre
   });

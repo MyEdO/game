@@ -27,7 +27,7 @@ describe('psychologieDeRencontre — Psychologie à la rencontre, HORS COMBAT (P
     expect(encounterPsych(hero({}), [sourceCombattant(npc('spectre', { causesPeur: 3 }))], cat)).toBeNull();
   });
 
-  it('héros avec Animosité (elfe) face à un Elfe présent → trait ciblé SOCIAL (taverne, l.16)', () => {
+  it('héros avec Animosité (elfe) face à un Elfe présent → trait ciblé SOCIAL (taverne, LDB 21 l.11)', () => {
     const t = encounterPsych(hero({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }] }), [sourceCombattant(npc('elfe', { groups: ['elfe'] }))], cat);
     expect(t).toEqual({ kind: 'animosite', sourceId: 'elfe', indice: 0, cible: ciblePsy.groupe('elfe') });
   });

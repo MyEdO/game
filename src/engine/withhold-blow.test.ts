@@ -62,12 +62,12 @@ const flameSword: Weapon = { label: 'Épée ardente', type: 'melee', damage: { p
 
 const att = () => mk({ label: 'Héros', size: 'moyenne' });
 // Jet « double » réussi (33 : dizaines = unités → Critique), PAS multiple de 10 → isole le Critique du double
-// de celui d'Empaleuse (l.282), qui ne se déclencherait pas ici de toute façon.
+// de celui d'Empaleuse (LDB 62 l.246), qui ne se déclencherait pas ici de toute façon.
 const dbl = evaluateTest(33, cibleDuTest(60)); // success, isDouble=true, units=3
 
 const enAA = () => { beforeEach(() => setRule('combat-aa-blessures', 'aa')); afterEach(() => resetRule('combat-aa-blessures')); };
 
-describe('Retenir ses coups — Critique supprimé sauf mise à 0 (AA 07 l.59-61)', () => {
+describe('Retenir ses coups — Critique supprimé sauf mise à 0 (AA 45 l.37-39)', () => {
   enAA();
   it('double (Critique normalement) sur cible PAS à 0 → critical false, Blessures normales infligées', () => {
     const normal = resolveMeleePassive(att(), mk({ wounds: blessuresDeBase(12) }), empaleuseSword, dbl, {}, undefined, [], undefined, false);
@@ -80,7 +80,7 @@ describe('Retenir ses coups — Critique supprimé sauf mise à 0 (AA 07 l.59-61
   });
 
   it('même coup mais la cible tombe à 0 → le Coup Critique du double reste ignoré, celui de la mise à 0 demeure (#1595 c.6226467544)', () => {
-    const lowHP = mk({ wounds: blessuresDeBase(12, 4), kind: 'heros' }); // 4 PB ; le coup (≈7) la met à 0 ; AA 07 l.67 : hors Mort subite
+    const lowHP = mk({ wounds: blessuresDeBase(12, 4), kind: 'heros' }); // 4 PB ; le coup (≈7) la met à 0 ; AA 45 l.45 : hors Mort subite
     const withheld = resolveMeleePassive(att(), lowHP, empaleuseSword, dbl, {}, undefined, [], undefined, true);
     expect(withheld.defenderDefeated).toBe(true);
     expect(withheld.critical).toBe(false);
@@ -89,7 +89,7 @@ describe('Retenir ses coups — Critique supprimé sauf mise à 0 (AA 07 l.59-61
   });
 });
 
-describe('Retenir ses coups sur une cible déjà à 0 : la Localisation relancée garde le profil retenu (AA 07 l.59, l.61 ; #1595 c.6227274650 Q2)', () => {
+describe('Retenir ses coups sur une cible déjà à 0 : la Localisation relancée garde le profil retenu (AA 45 l.37, l.39 ; #1595 c.6227274650 Q2)', () => {
   enAA();
   const aZero = (over: Partial<Combatant> = {}) => mk({ wounds: blessuresDeBase(12, 0), kind: 'heros', ...over });
   const atk = evaluateTest(35, cibleDuTest(60));
@@ -116,7 +116,7 @@ describe('Retenir ses coups sur une cible déjà à 0 : la Localisation relancé
   });
 });
 
-describe('Retenir ses coups — Atouts retirés (AA 07 l.61)', () => {
+describe('Retenir ses coups — Atouts retirés (AA 45 l.39)', () => {
   enAA();
   it('Percutante retirée : les Dégâts ne reçoivent PAS le bonus de l’Atout (même jet)', () => {
     // roll 27 (unités 7) : Percutante = +unités aux Dégâts. Retenir l’annule → −7 Blessures.
@@ -148,16 +148,16 @@ describe('Retenir ses coups — Atouts retirés (AA 07 l.61)', () => {
 
 describe('Retenir ses coups — gardes RAW (mêlée seule, jamais En flammes / projectiles)', () => {
   enAA();
-  it('arme infligeant En flammes : Retenir est IGNORÉ (l.61) → Critique normal', () => {
+  it('arme infligeant En flammes : Retenir est IGNORÉ (AA 45 l.39) → Critique normal', () => {
     expect(weaponInflictsFlames(flameSword)).toBe(true);
     expect(weaponInflictsFlames(plainSword)).toBe(false);
     const withheld = resolveMeleePassive(att(), mk(), flameSword, dbl, {}, undefined, [], undefined, true);
     expect(withheld.critical).toBe(true); // garde : l’arme En flammes ne peut pas Retenir → Critique conservé
   });
 
-  it('projectile : Retenir n’a aucun effet (l.61) → Critique du double conservé', () => {
+  it('projectile : Retenir n’a aucun effet (AA 45 l.39) → Critique du double conservé', () => {
     const ranged = rederivePassiveAttack(att(), mk(), bow, dbl, 'distance', { deFace: false }, undefined, true);
-    expect(ranged.critical).toBe(true); // AA 07 l.61
+    expect(ranged.critical).toBe(true); // AA 45 l.39
   });
 });
 
@@ -177,7 +177,7 @@ describe("Retenir ses coups en 'ldb' — tout Coup Critique ignoré, rien d'autr
   });
 });
 
-describe("Retenir ses coups au tir en 'ldb' : la règle de la mêlée retenue (LDB 18 l.30 ; AA 07 l.59)", () => {
+describe("Retenir ses coups au tir en 'ldb' : la règle de la mêlée retenue (LDB 18 l.30 ; AA 45 l.37)", () => {
   const rngOf = deFixe;
   const bowCrit = { ...bow, damage: { plusBF: false, flat: 4 } };
 

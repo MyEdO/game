@@ -1,5 +1,5 @@
 import { nommerChamps } from '../../grammaire/meta';
-/** ADE II 8 ; AA ; AA 10 l.26-92 ; ADE II ; ADE II 89 ; AA 119-120 */
+/** ADE II 26-29 ; AA ; AA 76 l.19-84 ; ADE II ; ADE II 89 ; AA 119-120 */
 import { z } from 'zod';
 import { couvertDifficultySchema } from '../../grammaire/valeurs/difficulte';
 import { sizeCategorySchema } from '../../grammaire/valeurs/profil';
@@ -19,9 +19,9 @@ const doc = document(
     /** RENDU (pas règle) : fortification de siège (rempart de pierre) vs cloison ordinaire. */
     fortified: z.boolean().optional(),
     char: nommerChamps(z.strictObject({ BE: z.number(), B: z.number() }), { BE: { label: 'Bonus d’Endurance' }, B: { label: 'Blessures' } }),
-    /** ADE II 8 */
+    /** ADE II 26-29 */
     traits: z.array(ref('trait')),
-    /** AA ; AA 10 l.28-52 ; ADE II */
+    /** AA ; AA 76 l.21-45 ; ADE II */
     enc: z.number().optional(),
     encLimit: z.number().optional(),
     couvertPenalty: couvertDifficultySchema.optional(),
@@ -31,7 +31,7 @@ const doc = document(
     renforcee: ref('structure').optional(),
     /** LDB 13 l.114 ; #4105 */
     arreteLeCoup: z.literal(true).optional(),
-    /** AA 10 l.98 ; LDB 85 l.344 */
+    /** AA 77 l.7 ; LDB 85 l.344 */
     size: sizeCategorySchema,
   },
   {
@@ -81,7 +81,7 @@ const doc = document(
           ctx.addIssue({
             code: 'custom',
             path: ['maison'],
-            message: `${e.id} : \`taille\` sans \`maison\` — aucune table de source n’imprime la Taille d’une Structure (AA 10 l.98 la laisse à déterminer), l’arbitrage se nomme.`,
+            message: `${e.id} : \`taille\` sans \`maison\` — aucune table de source n’imprime la Taille d’une Structure (AA 77 l.7 la laisse à déterminer), l’arbitrage se nomme.`,
           });
       }),
   },

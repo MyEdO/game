@@ -45,7 +45,7 @@ it('sans « Argent à gaspiller », n’annonce aucune perte et la clôture ne r
   } finally { o.partie.fermer(); }
 }, 60_000);
 
-it('sous « Argent à gaspiller » cochée dans les réglages, annonce la perte réelle avant de clore et déduit la somme mise en planque (LDB 23 l.15, l.166)', () => {
+it('sous « Argent à gaspiller » cochée dans les réglages, annonce la perte réelle avant de clore et déduit la somme mise en planque (LDB 23 l.15, l.164)', () => {
   const o = ouvrir(9);
   const { passer, agir } = pilote(o);
   try {
@@ -352,7 +352,7 @@ function auMarcheDuBois(o: PartieDeLHote): boolean {
   return achatDuBois(o) !== undefined;
 }
 
-it('achète une partie du bois de Swamp Town et charge le lot sur la cogue (#6506, MSRC 13)', () => {
+it('achète une partie du bois de Swamp Town et charge le lot sur la cogue (#6506, MSRC 40)', () => {
   const { o } = premierePartie(auMarcheDuBois);
   const { zones, passer, agir, decider } = pilote(o);
   const etat = o.partie.etat;

@@ -165,14 +165,14 @@ describe('reduceDiseaseDays — Bénédiction de Convalescence (LDB 41) + extens
     expect(c.diseases![0].minutesLeft).toBe(5 * MINUTES_PER_DAY); // non ciblée : intacte
     expect(c.diseases![1].minutesLeft).toBe(7 * MINUTES_PER_DAY);
   });
-  it("`dice` tire les jours à l'application (Rouille mouchetée : « 1d10 jours », MSRC 04 l.241)", () => {
+  it("`dice` tire les jours à l'application (Rouille mouchetée : « 1d10 jours », MSRC 10 l.145)", () => {
     const c = dummy({ diseases: [sick('verole-du-tanneur', 15)] });
     opsAuxDes(c, [{ op: 'reduceDiseaseDays', dice: { n: 1, sides: 10 }, disease: { id: 'verole-du-tanneur' } }], contexte, desDuTest);
     const reduced = 15 - c.diseases![0].minutesLeft / MINUTES_PER_DAY;
     expect(reduced).toBeGreaterThanOrEqual(1);
     expect(reduced).toBeLessThanOrEqual(10);
   });
-  it("`joursParDR` échelle sur `ctx.issue` (Gesundheit : « un jour par DR obtenu », MSRC 04 l.184-186)", () => {
+  it("`joursParDR` échelle sur `ctx.issue` (Gesundheit : « un jour par DR obtenu », MSRC 10 l.89-91)", () => {
     const c = dummy({ diseases: [sick('blessure-purulente', 5)] });
     applyOps(c, [{ op: 'reduceDiseaseDays', jours: 0, joursParDR: { every: 1, amount: 1 }, disease: { id: 'blessure-purulente' } }], { ...contexte, issue: issueDeMarge(3) });
     expect(c.diseases![0].minutesLeft).toBe(2 * MINUTES_PER_DAY); // 5 − 3 DR
@@ -185,7 +185,7 @@ describe('reduceDiseaseDays — Bénédiction de Convalescence (LDB 41) + extens
 });
 
 describe('preventInfection — Cautériser (LDB 47) & cureCriticalWound — Larmes de Shallya (LDB 42)', () => {
-  it('preventInfection panse la Blessure Critique de la rencontre : woundDressed (pas d’Infection post-critique, LDB 18 l.298, LDB 72 l.20)', () => {
+  it('preventInfection panse la Blessure Critique de la rencontre : woundDressed (pas d’Infection post-critique, LDB 18 l.296, LDB 72 l.20)', () => {
     const c = dummy({ tookCriticalThisFight: true });
     applyOps(c, [{ op: 'preventInfection' }], { ...contexte, label: 'Cautériser' });
     expect(c.woundDressed).toBe(true);

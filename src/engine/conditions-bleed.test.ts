@@ -54,7 +54,7 @@ describe('le dé d’agonie — mort par Hémorragique (LDB 16 l.105)', () => {
     ] });
   });
 
-  it('Aux Armes : un double au seuil de mortalité ne coagule pas (AA 07 l.7)', () => {
+  it('Aux Armes : un double au seuil de mortalité ne coagule pas (AA 42 l.7)', () => {
     const catalogue = catalogueDeTest({ ...AUX_ARMES_DE_TEST, 'reglesOptionnelles.json': REGLES_DES_FLUX, regles: { 'combat-aa-blessures': 'aa' } });
     const c = mk(3);
 
@@ -116,7 +116,7 @@ describe('Hémorragique à 0 Blessure (LDB 16 l.105)', () => {
     expect(hasCondition(c, 'inconscient', cat)).toBe(false);
   });
 
-  it("variante Aux Armes : le Test d'AA 07 l.5 décide, 0 PB seul ne pose pas l'Inconscient", () => {
+  it("variante Aux Armes : le Test d'AA 42 l.5 décide, 0 PB seul ne pose pas l'Inconscient", () => {
     const c = ilyanweSaignee();
     loseWounds(c, 10, null, [], null, catAuxArmes);
     expect(hasCondition(c, 'inconscient', cat)).toBe(false);
@@ -134,7 +134,7 @@ describe('Hémorragique à 0 Blessure (LDB 16 l.105)', () => {
   });
 });
 
-describe('Inconscient du saignement : verrou et jet de mort (LDB 16 l.105 ; AA 07 l.7)', () => {
+describe('Inconscient du saignement : verrou et jet de mort (LDB 16 l.105 ; AA 42 l.7)', () => {
   it('un soin ne réveille pas le porteur tant qu’un État Hémorragique reste', () => {
     const c = ilyanweSaignee();
     loseWounds(c, 10, null, [], null, cat);

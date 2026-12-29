@@ -1,7 +1,7 @@
 /**
  * Les options de Surincantation que les Sorts et Miracles du catalogue écrivent, jouées par les verbes du jeu : la fenêtre
  * les offre, le lanceur les reprend, le Sort joue chaque prise ; le moteur les prend sans se tromper de cible.
- * LDB 42 l.13 ; LDB 43 l.9-178 ; LDB 47 l.17, l.340 ; LDB 48 l.23, l.196 ; LDB 50 l.81-106 ; VDM 04 l.316 ; EDOC 13 l.317
+ * LDB 42 l.13 ; LDB 43 l.9-178 ; LDB 47 l.17, l.340 ; LDB 48 l.23, l.197 ; LDB 50 l.81-106 ; VDM 27 l.67 ; EDOC 103 l.56
  */
 import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';

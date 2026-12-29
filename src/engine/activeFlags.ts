@@ -9,7 +9,7 @@
  *  - `mortSuspendue` : op `deathWard`, lu par les sources des morts sans nouveaux Dégâts (`inDeathCondition`,
  *    `lireLeDeDAgonie`, `fateSaveOrDie`). ISS 14 l.31
  *  - `deuxJetsUneFois` : la sévérité doublée de la prochaine Blessure critique infligée, dont le tirage le consomme. CRB 066 l.175
- *  - `critiqueFatal` : la prochaine Blessure critique subie est celle du « 00 » (`critSeverityDecl`), qui le consomme. VDM 07 l.368
+ *  - `critiqueFatal` : la prochaine Blessure critique subie est celle du « 00 » (`critSeverityDecl`), qui le consomme. VDM 45 l.135
  * La durée de vie (rounds/horloge) est celle de l'ActiveEffect porteur (entretien existant).
  */
 import type { RelanceOfferte } from './tests';
@@ -40,7 +40,7 @@ export const relanceDeTable = (c: Combatant, tableId: string): boolean =>
   effetsAgissants(c).some((e) => e.regimeDeRelance?.tables?.some((id) => id === tableId));
 
 /** Ce qu'une relance gratuite lit du jet, hors de sa Compétence : l'attaque qu'il porte, manquée ou non, s'il est déjà
- *  relancé, le Trait Psychologique (id) auquel il résiste, le Domaine (id) du Sort dont il sert le lancer, et son contexte. PDTC 35 l.13 ; EDOC 13 l.481 ;
+ *  relancé, le Trait Psychologique (id) auquel il résiste, le Domaine (id) du Sort dont il sert le lancer, et son contexte. PDTC 35 l.13 ; EDOC 104 l.90 ;
  *  LDB 12 l.40 ; HEPG 09 l.158 ; HEPG 40 */
 export interface JetARelancer { readonly attaque?: { readonly manquee: boolean }; readonly relance?: boolean; readonly psych?: string; readonly domaine?: string; readonly enVoyage?: boolean; readonly dAutrui?: boolean; readonly contexte?: ContexteDeTest }
 
@@ -49,7 +49,7 @@ export interface JetARelancer { readonly attaque?: { readonly manquee: boolean }
  *  `relanceSurEchecSeulement` pour un Test réussi comme raté ; borné aux attaques, il lit celle qui manque comme un échec ;
  *  à cadence, il ne relance pas un Test déjà relancé ni deux fois au même Round ; à `cout`, il ne relance pas le Test qui le paie. D'abord celui qui se rouvre à chaque Test
  *  sans rien coûter, puis le plus étroit, restreint au Domaine, à l'échec puis à des Compétences, qu'une relance étroite ne brûle pas une
- *  plus large. LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101 ; PDTC 35 l.13 ; LDB 12 l.40 ; HEPG 09 l.158 ; HEPG 40 ; EDOC 13 l.481 */
+ *  plus large. LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101 ; PDTC 35 l.13 ; LDB 12 l.40 ; HEPG 09 l.158 ; HEPG 40 ; EDOC 104 l.90 */
 export function relanceGratuite(c: Combatant, competence: string | undefined, echec: boolean, jet: JetARelancer = {}): ActiveEffect | undefined {
   const valent = effetsAgissants(c).filter((e) => {
     const regime = e.regimeDeRelance;
@@ -78,7 +78,7 @@ export function freeRerollOf(c: Combatant | null | undefined, competence: string
 }
 
 /** Joue la relance gratuite `e` de `c` : éteinte, ou à cadence, jouée pour ce Round (`round`) ou laissée ouverte ; d'une réserve, retirée des `restantes`. Rend si
- *  elle s'est éteinte. PDTC 35 l.13 ; EDOC 13 l.481 */
+ *  elle s'est éteinte. PDTC 35 l.13 ; EDOC 104 l.90 */
 export function consommerLaRelance(c: Combatant, e: ActiveEffect): boolean {
   if (e.regimeDeRelance?.cadence) {
     if (e.regimeDeRelance.cadence === 'round') e.regimeDeRelance = { ...e.regimeDeRelance, jouee: true };

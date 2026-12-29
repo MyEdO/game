@@ -59,14 +59,14 @@ describe('les dés d’un tirage d’op', () => {
     expect(applyOps(c, [op], CONTEXTE).flatMap((l) => (l.sorte === 'sansObjet' ? [l.raison] : []))).toEqual([{ op: 'objetPerdu' }]);
   });
 
-  it('`grantTrait` à Cible tirée : le dé de la table des Cibles (EDOC 12 l.217)', () => {
+  it('`grantTrait` à Cible tirée : le dé de la table des Cibles (EDOC 084 l.166)', () => {
     const c = combattantDeTest({ id: 'h', kind: 'heros' });
     const op = { op: 'grantTrait', trait: { id: 'haine' }, target: { pick: 1, table: { id: 'obsessions' } } } as GameOp;
     expect(jouer(c, op, 3)).toEqual([deDeCible('obsessions', cat)]);
     expect(c.traits?.map((x) => [x.id, x.arg])).toEqual([['haine', cibleTiree('obsessions', 3, cat)]]);
   });
 
-  it('`rollMutation` : le d100 de sa table, puis la Cible de la mutation tirée (EDOC 12 l.217)', () => {
+  it('`rollMutation` : le d100 de sa table, puis la Cible de la mutation tirée (EDOC 084 l.166)', () => {
     const c = combattantDeTest({ id: 'h', kind: 'heros' });
     const rang = mutationTableRows('edoc-mental-toute', cat).find((r) => r.id === 'haine-sporadique')!;
     const demandes = jouer(c, { op: 'rollMutation', table: { id: 'edoc-mental-toute' } }, rang.min, 2);
@@ -102,7 +102,7 @@ describe('les dés d’un tirage d’op', () => {
     expect(unites).toEqual(['jours', undefined, undefined]);
   });
 
-  it('`push` au hasard : un dé sur les huit caps, et la poussée part au cap tombé (VDM 11 l.273)', () => {
+  it('`push` au hasard : un dé sur les huit caps, et la poussée part au cap tombé (VDM 69 l.35)', () => {
     const c = combattantDeTest({ id: 'h', kind: 'heros' });
     const caps: unknown[] = [];
     const ctx: Omit<OpsCtx, 'des'> = { ...CONTEXTE, onPoussee: (op, metres) => { caps.push(op.direction); return { parcourus: metres, heurte: null }; } };
@@ -112,7 +112,7 @@ describe('les dés d’un tirage d’op', () => {
     expect(caps).toEqual([DIR8_ORDER[2]]);
   });
 
-  it('`tablesDepliees` : la rangée à relancer demande son second dé, puis laisse place à celle qu’il désigne (ADE II 04 l.112)', () => {
+  it('`tablesDepliees` : la rangée à relancer demande son second dé, puis laisse place à celle qu’il désigne (ADE II 21 l.112)', () => {
     const table = 'particularites-et-maledictions';
     const op: GameOp = { op: 'rollTable', table: { id: table }, relance: { rangees: ['particularite-aucune'], mod: 40 } };
     const { entries } = findEffectTableById(table, cat);

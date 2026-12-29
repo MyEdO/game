@@ -173,7 +173,7 @@ describe('chooseEnemyAction — sorts (énumération op-driven)', () => {
     expect(chooseEnemyAction(input(e, [h], { spells: [castable({ id: 'vortex-d-ames', landProb: () => 0.1, focusState: PLAN })] }))).toEqual({ kind: 'focalisation', spell: 'vortex-d-ames' });
   });
 
-  // #4821 : la Focalisation entre dans l'argmax, à sa valeur répartie sur ses Rounds (LDB 46 l.128-132).
+  // #4821 : la Focalisation entre dans l'argmax, à sa valeur répartie sur ses Rounds (LDB 46 l.131-135).
   describe('Focalisation contre un sort mineur lançable d’un jet', () => {
     const flechette = castable({ id: 'flechette', range: 20, landProb: () => 0.4, data: spellData({ id: idDeFixture('spell', 'flechette'), missile: true, damage: 3 }) });
     const voie = castable({ id: 'boule', range: 20, landProb: () => 0.1, focusState: { rounds: 1, landProbNI0: () => 0.95 }, data: spellData({ id: idDeFixture('spell', 'boule'), missile: true, damage: 12 }) });
@@ -346,7 +346,7 @@ describe('aiOvercastPlan — Surincantation automatique de l’IA (LDB 47 l.28-3
 // ════════════════════════════════════════════════════════════════════════════════════════════════
 // aiOvercastPlan — axe Dégâts VDM (#885 : le nerf du Projectile sans jamais sa contrepartie)
 // ════════════════════════════════════════════════════════════════════════════════════════════════
-describe('aiOvercastPlan — axe Dégâts (VDM 02 l.198, option `magie-vdm-incantation`)', () => {
+describe('aiOvercastPlan — axe Dégâts (VDM 10 l.198, option `magie-vdm-incantation`)', () => {
   afterEach(() => retablirLaPartie('magie-vdm-incantation'));
   const eusapia = () => creatureToCombatant(findCreatureById('eusapia-balacanon')!, 'e1', sourceDeLaGraine, { x: 0, y: 0 });
   const carreau = findSpellById('carreau')!; // NI 4, Projectile magique

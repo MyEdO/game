@@ -86,7 +86,7 @@ const disperser = (...des: number[]): PoseDe => {
   const reste = [...des];
   return (e) => (e.kind === 'dispersionDe' && !e.de?.result ? reste.shift() : undefined);
 };
-/** Le dé de direction qui décale la bombe vers l'est. LDB 14 l.144-151 */
+/** Le dé de direction qui décale la bombe vers l'est. LDB 14 l.142-149 */
 const EST_DU_DE = Array.from({ length: 10 }, (_, i) => i + 1).find((n) => { const r = rangeeDeDispersion(n); return r.dx > 0 && r.dy === 0; })!;
 const dispersions: string[] = [];
 /** Ce qui admet chaque souffle en attente de sa Dispersion. */
@@ -201,7 +201,7 @@ describe('la Portée est une hauteur (DPG 27 l.115)', () => {
   });
 });
 
-describe('une bombe à côté explose où elle se disperse (DPG 27 l.117 ; LDB 14 l.142-151)', () => {
+describe('une bombe à côté explose où elle se disperse (DPG 27 l.117 ; LDB 14 l.140-149)', () => {
   /** Une rangée de soldats, un par case, sur la ligne de la visée : ceux que le souffle a pris disent où il a éclaté. */
   const EST = [40, 43, 46, 49, 52].map((x) => ({ x, y: 10 }));
   const pris = () => CIBLES.map((id, i) => (perdues(id) > 0 ? EST[i].x : 0)).filter(Boolean);

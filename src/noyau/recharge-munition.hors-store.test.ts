@@ -1,6 +1,6 @@
 /**
  * Le Test de rechargement vise la Recharge de l'arme fusionnée avec la munition qu'on charge (`weaponWithAmmo`) : une
- * arme de banc à Recharge 2, chargée d'une munition qui majore la Recharge de 2, vise 4 DR. LDB 62 l.335 ; AA 08 l.497 ;
+ * arme de banc à Recharge 2, chargée d'une munition qui majore la Recharge de 2, vise 4 DR. LDB 62 l.333 ; AA 62 l.65 ;
  * #4417
  */
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
@@ -64,7 +64,7 @@ function tireur() {
 
 describe('Test de rechargement : Recharge de l’arme fusionnée avec la munition chargée (#4417)', () => {
   it.each([
-    ['crochet', 4], // AA 08 l.497
+    ['crochet', 4], // AA 62 l.65
     ['balle', 2],
   ] as const)('arme de banc + %s : le Test vise %d DR', (munition, attendu) => {
     const uids = tireur();

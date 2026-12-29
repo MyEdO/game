@@ -58,14 +58,14 @@ export function seaDayAllRoutine(get: Get): boolean {
   return !sea.crisis && !get().vessel?.infestation;
 }
 
-/** Les axes de la météo du jour, un dé chacun, et ceux qu'une mer chaude décale. MDG 13 l.164-182 */
+/** Les axes de la météo du jour, un dé chacun, et ceux qu'une mer chaude décale. MDG 63 l.5-23 */
 const AXES_DE_LA_METEO = ['precipitations', 'temperature', 'visibilite', 'vent'] as const satisfies readonly (keyof SeaWeather)[];
 const AXES_D_UNE_MER_CHAUDE: ReadonlySet<keyof SeaWeather> = new Set(['temperature', 'visibilite']);
 const tableDeLAxe = (axe: keyof SeaWeather) => `${METEO_EN_MER}-${axe}`;
 
 /** Les étapes de l'aube : un dé par axe qu'aucune météo imposée ne fixe, la mise à jour de la force du vent dès le deuxième
  *  jour, le dé de chaque météo qui peut empirer, puis la direction du vent, qui ouvre la journée.
- *  MDG 13 l.164-182, l.249-271 ; MDG 15 l.152, l.155, l.157, l.165, l.169, l.247, l.255 */
+ *  MDG 63 l.5-23, l.89-108 ; MDG 79 l.73, l.76, l.78, l.86, l.90, l.167, l.175 */
 export function etapesDeLaMeteo(get: Get): BuiltCascadeStep[] {
   const { travelPlan, gameTime, catalogue, worldMap } = get();
   const plan = garanti(travelPlan, METEO_EN_MER, 'traversée en cours');
@@ -173,7 +173,7 @@ export function zoneDuTrajet(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, depar
   return zoneDeLaTraversee(port(depart), port(arrivee), milles, catalogueDu(get()));
 }
 
-/** Les tables du voyage en mer. MDG 13 l.323-330 ; MDG 15 l.30-37, l.89, l.128, l.131-261 */
+/** Les tables du voyage en mer. MDG 64 l.20-27 ; MDG 78 l.30-37, MDG 79 l.11, l.50, l.52-181 */
 export const tablesDuVoyageEnMer = memoParIdentite((cat: Catalogue) => {
   const tables = new Map<string, TableStepDef>();
   if (cat['sea-events.json']) {

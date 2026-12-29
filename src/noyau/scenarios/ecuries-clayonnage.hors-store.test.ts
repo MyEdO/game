@@ -21,7 +21,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /**
  * OPACITÉ DÉCLARÉE PAR STRUCTURE (#1680, #1709) — les contrats du MOTEUR, sur une carte CONSTRUITE
  * pour eux seuls : deux stalles séparées du couloir, l'une par une `cloture-en-clayonnage`
- * (`occulte: false`, AA 10 l.65), l'autre par un `mur-a-ossature-en-bois`.
+ * (`occulte: false`, AA 76 l.58), l'autre par un `mur-a-ossature-en-bois`.
  *
  * Ce que la carte pose, et dont les attentes DÉRIVENT :
  *  · une colonne de clayonnage devant l'archer, une devant le gobelin voisin, une colonne de mur à

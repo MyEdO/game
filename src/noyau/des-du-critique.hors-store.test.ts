@@ -52,7 +52,7 @@ describe('les dés d’une Blessure critique', () => {
     expect(etats()).toEqual([1, 2, 3, 1]);
   });
 
-  it('une fracture : la séquelle est posée, sa convalescence attend son dé. LDB 18 l.202', () => {
+  it('une fracture : la séquelle est posée, sa convalescence attend son dé. LDB 18 l.200', () => {
     const s = situation();
     subir(s, 'jambeG', 63);
     const fracture = () => s.lu().traumas!.find((t) => t.joursDus ?? t.recoveryDays);
@@ -64,7 +64,7 @@ describe('les dés d’une Blessure critique', () => {
   });
 });
 
-it('un contrecoup : sa durée à son dé, puis la rangée révélée. LDB 46 l.55-75', () => {
+it('un contrecoup : sa durée à son dé, puis la rangée révélée. LDB 46 l.57-78', () => {
   const s = situation();
   applyMiscast(s.get, s.banc.setState, s.lu(), 'mineure');
   const etapes = draineEtapes(s.get, 20, (e) => (e.table && !e.table.result ? 73 : e.de && !e.de.result ? 5 : undefined));

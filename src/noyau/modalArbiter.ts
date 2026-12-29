@@ -114,7 +114,7 @@ export const MODAL_DEFS = [
   { key: 'destin', when: (s) => !!s.pendingFateSave, owner: (s) => s.pendingFateSave?.heroId, auto: { mode: 'choice' }, covers: ['pendingFateSave'] },
   // (Le Renversement (Déstabilisante) n'ouvre AUCUNE modale et ne pose aucun `pending*` : il se résout
   //  dans l'attribution d'Avantage de `applyAttackResult` (`avantageDuCoup`, `combat/advantagePool.ts`).)
-  // DÉSIGNATION d'un héros pour un état de campagne (EDO 02 l.91) : décision de GROUPE, au siège du
+  // DÉSIGNATION d'un héros pour un état de campagne (EDO 16 l.17) : décision de GROUPE, au siège du
   // MONDE (`WORLD_STEP_OWNER` — celui de `ownsGroupDecision`, comme le dialogue) ; jamais auto-résolue. Elle se
   // clôt sans choix une fois aucun héros vivant à désigner.
   { key: 'designationHeros', when: (s) => !!s.pendingDesignationHeros, owner: () => WORLD_STEP_OWNER, auto: { mode: 'never' }, covers: ['pendingDesignationHeros'], sortie: 'proprietaire', sortieFermee: (s) => (s.party?.some((h) => !h.dead) ? 'herosADesigner' : null) },
@@ -242,7 +242,7 @@ export const HORS_MODAL = [
   { key: 'interaction', pendingKey: 'pendingInteract', tientLaMain: false, owner: () => undefined }, // Interaction de décor : le siège du monde (pas de héros structuré porté par le pending)
   { key: 'debutDuRound', pendingKey: 'pendingRoundStart', tientLaMain: true, owner: () => '*', verbes: ['cliquerLaCase', 'poserLeCombattant'], validation: 'quorum', drive: 'validation' }, // Pause de début de Round (fenêtre Chance) : chaque siège se dit prêt, le quorum lance le Round ; le clic du combattant tire la visée armée (Tir rapide)
   { key: 'activitesEnMer', pendingKey: 'pendingSeaActivities', tientLaMain: true, owner: () => '*', validation: 'monde' }, // Activités hebdomadaires en mer : chaque siège choisit pour ses héros, le siège du monde valide la semaine
-  { key: 'relacheATerre', pendingKey: 'pendingShoreLeave', tientLaMain: true, owner: () => '*' }, // Relâche à terre (MDG 15) : décision de groupe
+  { key: 'relacheATerre', pendingKey: 'pendingShoreLeave', tientLaMain: true, owner: () => '*' }, // Relâche à terre (MDG 78-81) : décision de groupe
   { key: 'campagne', pendingKey: 'pendingCampaign', tientLaMain: false, owner: () => undefined }, // Campagne choisie au menu, avant tout siège : son lancement passe par `Partie.lancer`
   { key: 'commandes', pendingKey: 'pendingOrders', tientLaMain: false, owner: () => undefined }, // Commandes d'interlude : chaque commande se passe au siège de son héros (`commanderLObjet`)
   // Balayage / 2ᵉ frappe : ciblage carte (TargetPrompt), pas de modale — leurs gestes (enchaîner par le clic du
@@ -323,12 +323,12 @@ export const SURFACES_HORS_PENDING = [
   // La conversation (#1262) : la scène la porte, elle ne tient pas la main ; sa réponse est une décision de groupe, au
   // siège du MONDE (`ownsGroupDecision`).
   { key: 'dialogue', tientLaMain: () => false, ouverte: (s) => !!s.dialogue, owner: () => WORLD_STEP_OWNER },
-  // La défaite ou la fuite d'un combat, repli dans le combat d'une bataille de masse (ADE II 08).
+  // La défaite ou la fuite d'un combat, repli dans le combat d'une bataille de masse (ADE II 26-29).
   { key: 'repli', tientLaMain: (s) => combatFini(s, 'defaite', 'fuite') && !!s.massBattle?.combatScene, sortie: 'monde', drive: 'sortie' },
   { key: 'defaite', tientLaMain: (s) => combatFini(s, 'defaite') && !s.massBattle?.combatScene, owner: porteurDeLaSortie, sortie: 'proprietaire', sortieFermee: sortieFaite, drive: 'sortie' },
   { key: 'fuite', tientLaMain: (s) => combatFini(s, 'fuite') && !s.massBattle?.combatScene, owner: porteurDeLaSortie, sortie: 'proprietaire', sortieFermee: sortieFaite, drive: 'sortie' },
   // La bataille de masse tient la main sur son écran ; elle est ouverte aussi pendant sa préparation, que joue l'interlude
-  // (ADE II 08 l.65), et ne s'y termine pas, ni sur une étape en cours, dont l'applier lit la bataille.
+  // (ADE II 28 l.9), et ne s'y termine pas, ni sur une étape en cours, dont l'applier lit la bataille.
   {
     key: 'batailleDeMasse', tientLaMain: (s) => !!s.massBattle && s.screen === 'massBattle',
     ouverte: (s) => !!s.massBattle && (s.screen === 'massBattle' || s.massBattle.phase === 'prep'),

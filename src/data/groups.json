@@ -83,7 +83,7 @@
       "faveur-du-rat-cornu",
       "marque-du-rat-cornu"
     ],
-    "sansRecolte": "Personne n’a le courage de s’intéresser à ses organes (ZI 13 l.280)."
+    "sansRecolte": "Personne n’a le courage de s’intéresser à ses organes (ZI 46 l.32)."
   },
   {
     "id": "clan-eshin",
@@ -330,7 +330,7 @@
     "source": {
       "book": "middenheim",
       "page": 159,
-      "note": "MCLB 10 l.220"
+      "note": "MCLB 60 l.568"
     },
     "maison": "Porté par les Humains de Middenheim et du Middenland, d'ascendance teutogène (#3045). Lecture révisable."
   },
@@ -372,7 +372,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70,
-      "note": "EDOC 12 l.212"
+      "note": "EDOC 084 l.161"
     },
     "maison": "Porté par les gens d'Église : carrières religieuses (Q14 A), cultes qui accordent des Bénédictions, Trait Béni (#3045). Lecture révisable."
   },
@@ -409,9 +409,9 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 84,
-      "note": "EDOC 13 l.606"
+      "note": "EDOC 105 l.28"
     },
-    "maison": "Porté par qui pratique la Démonologie : Magie des Arcanes ou Lanceur de Sorts qui nomme ce Domaine (EDOC 13 l.198, LDB 50 l.9 ; #3045). Lecture révisable."
+    "maison": "Porté par qui pratique la Démonologie : Magie des Arcanes ou Lanceur de Sorts qui nomme ce Domaine (EDOC 098 l.31, LDB 50 l.9 ; #3045). Lecture révisable."
   },
   {
     "id": "khorne",
@@ -441,7 +441,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 70,
-      "note": "VDM 05 l.142"
+      "note": "VDM 31 l.15"
     },
     "maison": "Groupe relatif (#3045) : un combattant hors du camp du porteur et que ne vise pas son Amour ni sa Camaraderie ; un interlocuteur, sauf si ses Groupes sont visés par cet Amour ou cette Camaraderie. Lecture révisable."
   },
@@ -476,7 +476,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 185,
-      "note": "LDB 19 l.152 ; EDOC 12 l.219"
+      "note": "LDB 19 l.152 ; EDOC 084 l.168"
     },
     "maison": "Groupe relatif (#3045) : toute source qui ne porte aucune des Races du porteur, une source sans Race comprise. Lecture révisable."
   },
@@ -487,7 +487,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 31,
-      "note": "EDO 02 l.301"
+      "note": "EDO 19 l.94"
     },
     "maison": "Groupe de comportement : ni l'espèce, ni la carrière, ni un Trait ou Talent ne le confère (`groupesDe`, LDB 21) ; seule une donnée d'auteur y range un combattant — `grantGroups` d'une créature ou d'un profil de preset, `groups` d'un statbloc de scène (`src/noyau/monde/spawn.ts`) — et un Personnage joueur n'y entre jamais."
   },
@@ -498,7 +498,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 31,
-      "note": "EDO 02 l.327"
+      "note": "EDO 19 l.120"
     },
     "maison": "Groupe de comportement : ni l'espèce, ni la carrière, ni un Trait ou Talent ne le confère (`groupesDe`, LDB 21) ; seule une donnée d'auteur y range un combattant — `grantGroups` d'une créature ou d'un profil de preset, `groups` d'un statbloc de scène (`src/noyau/monde/spawn.ts`) — et un Personnage joueur n'y entre jamais."
   },
@@ -509,7 +509,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 69,
-      "note": "EDOC 12 l.174"
+      "note": "EDOC 084 l.123"
     }
   },
   {
@@ -519,7 +519,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 69,
-      "note": "EDOC 12 l.175"
+      "note": "EDOC 084 l.124"
     }
   },
   {
@@ -529,7 +529,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 69,
-      "note": "EDOC 12 l.176"
+      "note": "EDOC 084 l.125"
     },
     "maison": "Porté par ce qui brûle : un combattant En flammes, l'Élémentaire incarné du Feu, un lieu qui le déclare (Q3 A, #3045). Lecture révisable."
   },
@@ -540,7 +540,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 69,
-      "note": "EDOC 12 l.177"
+      "note": "EDOC 084 l.126"
     },
     "maison": "Porté par les carrières militaires (Q14 A, #3045). Lecture révisable."
   },
@@ -551,7 +551,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 69,
-      "note": "EDOC 12 l.178"
+      "note": "EDOC 084 l.127"
     },
     "maison": "Porté par les carrières de l'ordre et du pouvoir (Q14 A, #3045). Lecture révisable."
   },
@@ -562,7 +562,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 69,
-      "note": "EDOC 12 l.179"
+      "note": "EDOC 084 l.128"
     },
     "maison": "Porté par les carrières religieuses (Q14 A, #3045). Lecture révisable."
   },
@@ -573,7 +573,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 69,
-      "note": "EDOC 12 l.180"
+      "note": "EDOC 084 l.129"
     }
   },
   {
@@ -583,7 +583,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 69,
-      "note": "EDOC 12 l.181"
+      "note": "EDOC 084 l.130"
     }
   },
   {
@@ -600,7 +600,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 69,
-      "note": "EDOC 12 l.186"
+      "note": "EDOC 084 l.135"
     },
     "maison": "Groupe composite (#3045) : il vise les bêtes, hormis les animaux domestiques et les monstres. LDB 78 l.5 sépare animaux sauvages et domestiqués ; LDB 79 l.5 range les monstres à part. Lecture révisable."
   },
@@ -611,9 +611,9 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 69,
-      "note": "EDOC 12 l.187"
+      "note": "EDOC 084 l.136"
     },
-    "maison": "Porté par les animaux de LDB 70 et du tableau du coût de l'animal (EDOC 07 l.95), et par tout Trait Dressé (Q7 A, #3045). Lecture révisable.",
+    "maison": "Porté par les animaux de LDB 70 et du tableau du coût de l'animal (EDOC 041 l.91), et par tout Trait Dressé (Q7 A, #3045). Lecture révisable.",
     "sansRecolte": "Bête domestique : elle se vend comme viande ou comme monture, pas comme pièce de monstre."
   },
   {
@@ -623,7 +623,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 69,
-      "note": "EDOC 12 l.188"
+      "note": "EDOC 084 l.137"
     },
     "maison": "Porté par qui lance des sorts : Talents Magie des Arcanes, Magie mineure, Sorcier !, Magie du Chaos, Bénédiction de Tzeentch, Trait Lanceur de Sorts, et Triton, lanceur de sorts sans l'un ni l'autre (Q1 A, #3045). Lecture révisable."
   },
@@ -634,7 +634,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 69,
-      "note": "EDOC 12 l.189"
+      "note": "EDOC 084 l.138"
     },
     "maison": "Porté par le porteur d'une maladie déclarée, sortie d'incubation, symptômes suspendus compris (Q2 A, #3045). Lecture révisable."
   },
@@ -645,7 +645,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 69,
-      "note": "EDOC 12 l.190"
+      "note": "EDOC 084 l.139"
     }
   },
   {
@@ -655,7 +655,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 69,
-      "note": "EDOC 12 l.191"
+      "note": "EDOC 084 l.140"
     }
   },
   {
@@ -665,7 +665,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 69,
-      "note": "EDOC 12 l.192"
+      "note": "EDOC 084 l.141"
     }
   },
   {
@@ -679,7 +679,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 110,
-      "note": "LDB 08 l.3518"
+      "note": "LDB 08 l.3512"
     },
     "maison": "Groupe composite (Q13 A, #3045) : il vise les bêtes, animaux sauvages compris, et les animaux domestiques. Lecture révisable."
   },
@@ -721,9 +721,9 @@
     "source": {
       "book": "livre-de-base",
       "page": 130,
-      "note": "LDB 09 l.535"
+      "note": "LDB 09 l.533"
     },
-    "maison": "Groupe composite (#6147) : il tranche LDB 09 l.535, les créatures que soigne Soin aux animaux. Il vise les animaux domestiques et dressés (Trait Dressé), les créatures sans raison (Trait Bestial, LDB 85 l.59) et les sujets de Dressage (LDB 09 l.211), hormis les démons et les morts-vivants. Une créature douée de raison (Dragon, Grand aigle, Géant…) n'en est pas, sauf dressée. Lecture révisable."
+    "maison": "Groupe composite (#6147) : il tranche LDB 09 l.533, les créatures que soigne Soin aux animaux. Il vise les animaux domestiques et dressés (Trait Dressé), les créatures sans raison (Trait Bestial, LDB 85 l.59) et les sujets de Dressage (LDB 09 l.211), hormis les démons et les morts-vivants. Une créature douée de raison (Dragon, Grand aigle, Géant…) n'en est pas, sauf dressée. Lecture révisable."
   },
   {
     "id": "insensibles-au-charme",
@@ -749,7 +749,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 82,
-      "note": "LDB 08 l.1854"
+      "note": "LDB 08 l.1850"
     }
   },
   {
@@ -762,7 +762,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 80,
-      "note": "LDB 08 l.1732"
+      "note": "LDB 08 l.1728"
     },
     "maison": "Groupe composite (#3045) : l'Hérétique que hait le Flagellant est l'adorateur des Puissances de la Ruine, il vise donc les cultistes. Lecture révisable."
   },
@@ -773,7 +773,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 71,
-      "note": "LDB 08 l.1203"
+      "note": "LDB 08 l.1199"
     }
   },
   {
@@ -783,7 +783,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 58,
-      "note": "LDB 08 l.486"
+      "note": "LDB 08 l.484"
     }
   },
   {
@@ -793,7 +793,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 100,
-      "note": "LDB 08 l.2930"
+      "note": "LDB 08 l.2926"
     }
   },
   {
@@ -803,7 +803,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 94,
-      "note": "LDB 08 l.2584"
+      "note": "LDB 08 l.2580"
     }
   },
   {
@@ -813,7 +813,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 103,
-      "note": "LDB 08 l.3127"
+      "note": "LDB 08 l.3123"
     }
   },
   {
@@ -823,7 +823,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 77,
-      "note": "LDB 08 l.1519"
+      "note": "LDB 08 l.1515"
     }
   },
   {
@@ -833,7 +833,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 60,
-      "note": "LDB 08 l.596"
+      "note": "LDB 08 l.594"
     }
   },
   {
@@ -853,7 +853,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 83,
-      "note": "LDB 08 l.1909"
+      "note": "LDB 08 l.1905"
     },
     "maison": "Porté par les lanceurs de sorts sans licence : Sorcier dissident, Sorcier de village (#3045). Lecture révisable."
   },
@@ -879,7 +879,7 @@
     "source": {
       "book": "aux-armes",
       "page": 36,
-      "note": "AA 03 l.421"
+      "note": "AA 16 l.43"
     },
     "maison": "Groupe composite (Q13 A, #3045) : il vise les démons, les cultistes et les mutants. Lecture révisable."
   },
@@ -890,7 +890,7 @@
     "source": {
       "book": "aux-armes",
       "page": 46,
-      "note": "AA 04 l.205"
+      "note": "AA 21 l.150"
     },
     "maison": "Groupe dérivé (Q13 A, #3045) : tout combattant monté le porte. Lecture révisable."
   },
@@ -901,7 +901,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 185,
-      "note": "VDM 13 l.430"
+      "note": "VDM 83 l.71"
     },
     "maison": "Groupe dérivé (#2062) : tout combattant de Taille Énorme ou Monstrueuse le porte, sa Taille du moment comprise. Lecture révisable."
   },
@@ -916,7 +916,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 185,
-      "note": "VDM 13 l.430"
+      "note": "VDM 83 l.71"
     }
   },
   {
@@ -926,7 +926,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 36,
-      "note": "ADE II 02 l.967"
+      "note": "ADE II 15 l.31"
     }
   },
   {
@@ -946,7 +946,7 @@
     "source": {
       "book": "middenheim",
       "page": 72,
-      "note": "MCLB 02 l.1325"
+      "note": "MCLB 20 l.111"
     }
   },
   {
@@ -956,7 +956,7 @@
     "source": {
       "book": "middenheim",
       "page": 95,
-      "note": "MCLB 02 l.2015"
+      "note": "MCLB 27 l.74"
     }
   },
   {
@@ -966,7 +966,7 @@
     "source": {
       "book": "middenheim",
       "page": 95,
-      "note": "MCLB 02 l.2035"
+      "note": "MCLB 27 l.94"
     }
   },
   {
@@ -976,7 +976,7 @@
     "source": {
       "book": "middenheim",
       "page": 100,
-      "note": "MCLB 02 l.2175"
+      "note": "MCLB 28 l.139"
     }
   },
   {
@@ -986,7 +986,7 @@
     "source": {
       "book": "middenheim",
       "page": 100,
-      "note": "MCLB 02 l.2175"
+      "note": "MCLB 28 l.139"
     }
   },
   {
@@ -996,7 +996,7 @@
     "source": {
       "book": "middenheim",
       "page": 100,
-      "note": "MCLB 02 l.2175"
+      "note": "MCLB 28 l.139"
     }
   },
   {
@@ -1006,7 +1006,7 @@
     "source": {
       "book": "middenheim",
       "page": 100,
-      "note": "MCLB 02 l.2177"
+      "note": "MCLB 28 l.141"
     }
   },
   {
@@ -1016,7 +1016,7 @@
     "source": {
       "book": "middenheim",
       "page": 100,
-      "note": "MCLB 02 l.2177"
+      "note": "MCLB 28 l.141"
     }
   },
   {
@@ -1026,7 +1026,7 @@
     "source": {
       "book": "middenheim",
       "page": 100,
-      "note": "MCLB 02 l.2197"
+      "note": "MCLB 28 l.161"
     }
   },
   {
@@ -1036,7 +1036,7 @@
     "source": {
       "book": "middenheim",
       "page": 106,
-      "note": "MCLB 02 l.2407"
+      "note": "MCLB 30 l.142"
     }
   },
   {
@@ -1046,7 +1046,7 @@
     "source": {
       "book": "middenheim",
       "page": 114,
-      "note": "MCLB 03 l.107"
+      "note": "MCLB 37 l.57"
     }
   },
   {
@@ -1056,7 +1056,7 @@
     "source": {
       "book": "middenheim",
       "page": 142,
-      "note": "MCLB 07 l.299"
+      "note": "MCLB 51 l.139"
     }
   },
   {
@@ -1066,7 +1066,7 @@
     "source": {
       "book": "middenheim",
       "page": 142,
-      "note": "MCLB 07 l.299"
+      "note": "MCLB 51 l.139"
     }
   },
   {
@@ -1076,7 +1076,7 @@
     "source": {
       "book": "middenheim",
       "page": 142,
-      "note": "MCLB 07 l.299"
+      "note": "MCLB 51 l.139"
     }
   },
   {
@@ -1086,7 +1086,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 59,
-      "note": "ZI 05 l.310"
+      "note": "ZI 28 l.21"
     }
   },
   {
@@ -1096,7 +1096,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 86,
-      "note": "MSRC 15 l.50"
+      "note": "MSRC 48 l.14"
     }
   },
   {
@@ -1134,7 +1134,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 82,
-      "note": "MSRC 14 l.124"
+      "note": "MSRC 43 l.33"
     }
   },
   {
@@ -1245,7 +1245,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 54,
-      "note": "ADE II 04 l.118-133"
+      "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les créatures que leur nom ou leur chapitre dit gobelin ou snotling, et l’espèce Gobelins. Lecture révisable."
   },
@@ -1256,7 +1256,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 54,
-      "note": "ADE II 04 l.118-133"
+      "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les créatures que leur nom ou leur chapitre dit orc, et l’espèce Orcs. Lecture révisable."
   },
@@ -1342,7 +1342,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 54,
-      "note": "ADE II 04 l.118-133"
+      "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les Démons qui sont aussi Disciples de Tzeentch. Lecture révisable."
   },
@@ -1353,7 +1353,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 54,
-      "note": "ADE II 04 l.118-133"
+      "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les Démons qui sont aussi Disciples de Nurgle. Lecture révisable."
   },
@@ -1364,7 +1364,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 54,
-      "note": "ADE II 04 l.118-133"
+      "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les Démons qui sont aussi Disciples de Khorne. Lecture révisable."
   },
@@ -1375,7 +1375,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 54,
-      "note": "ADE II 04 l.118-133"
+      "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les Démons qui sont aussi Disciples de Slaanesh. Lecture révisable."
   },
@@ -1386,7 +1386,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 54,
-      "note": "ADE II 04 l.118-133"
+      "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les morts-vivants que leur nom dit squelette ou zombie, leurs espèces comprises. Lecture révisable."
   },
@@ -1397,7 +1397,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 54,
-      "note": "ADE II 04 l.118-133"
+      "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les créatures aux Traits Éthéré et Mort-vivant. Lecture révisable.",
     "sansRecolte": "Être éthéré, sans chair ni organe."
@@ -1409,7 +1409,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 54,
-      "note": "ADE II 04 l.118-133"
+      "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les profils d’Hommes-lézards. Lecture révisable.",
     "sansRecolte": "Peuple doué de raison : ses restes ne trouvent aucun acheteur."
@@ -1421,7 +1421,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 54,
-      "note": "ADE II 04 l.118-133"
+      "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les créatures que leur nom dit troll. Lecture révisable."
   },
@@ -1442,7 +1442,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 54,
-      "note": "ADE II 04 l.118-133"
+      "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par le Géant. Lecture révisable."
   },
@@ -1453,7 +1453,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 54,
-      "note": "ADE II 04 l.118-133"
+      "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les Farfadets, Dryades et Hommes-arbres ; aucune lémure au bestiaire. Lecture révisable."
   },
@@ -1464,7 +1464,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 54,
-      "note": "ADE II 04 l.118-133"
+      "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par toute araignée, géante comprise. Lecture révisable."
   },
@@ -1475,9 +1475,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 54,
-      "note": "ADE II 04 l.118-133"
+      "note": "ADE II 21 l.118-133"
     },
-    "maison": "Porté par les Talents Béni et Invocation (ADE II 04 l.133). Lecture révisable."
+    "maison": "Porté par les Talents Béni et Invocation (ADE II 21 l.133). Lecture révisable."
   },
   {
     "id": "lanceurs-de-sorts",
@@ -1486,9 +1486,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 54,
-      "note": "ADE II 04 l.118-133"
+      "note": "ADE II 21 l.118-133"
     },
-    "maison": "Porté par les Talents Magie des Arcanes, Magie mineure et Sorcier !, et le Trait Lanceur de Sorts (ADE II 04 l.133). Lecture révisable."
+    "maison": "Porté par les Talents Magie des Arcanes, Magie mineure et Sorcier !, et le Trait Lanceur de Sorts (ADE II 21 l.133). Lecture révisable."
   },
   {
     "id": "araignees-geantes",
@@ -1497,7 +1497,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 54,
-      "note": "ADE II 04 l.118-133"
+      "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par l’araignée géante, ses espèces comprises. Lecture révisable."
   },
@@ -1508,7 +1508,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 54,
-      "note": "ADE II 04 l.118-133"
+      "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par la Manticore et la Chimère. Lecture révisable."
   },
@@ -1519,7 +1519,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 54,
-      "note": "ADE II 04 l.118-133"
+      "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par le Pégase. Lecture révisable."
   },
@@ -1530,7 +1530,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 54,
-      "note": "ADE II 04 l.118-133"
+      "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par le Griffon, l’Hippogriffe et le Demigriffon. Lecture révisable."
   },
@@ -1541,7 +1541,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 54,
-      "note": "ADE II 04 l.118-133"
+      "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les créatures que leur nom dit dragon, les Dragons zombies compris. Lecture révisable."
   },
@@ -1552,7 +1552,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 54,
-      "note": "ADE II 04 l.118-133"
+      "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par le Jabberslythe. Lecture révisable."
   },
@@ -1563,7 +1563,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 60,
-      "note": "ADE II 04 l.266"
+      "note": "ADE II 21 l.264"
     }
   },
   {
@@ -1573,7 +1573,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 60,
-      "note": "ADE II 04 l.266"
+      "note": "ADE II 21 l.264"
     }
   },
   {
@@ -1593,7 +1593,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 125,
-      "note": "VDM 09 l.450"
+      "note": "VDM 57 l.214"
     }
   },
   {
@@ -1607,7 +1607,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 60,
-      "note": "ADE II 04 l.266"
+      "note": "ADE II 21 l.264"
     }
   },
   {
@@ -1617,7 +1617,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 60,
-      "note": "ADE II 04 l.270"
+      "note": "ADE II 21 l.268"
     }
   },
   {
@@ -1627,7 +1627,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 60,
-      "note": "ADE II 04 l.270"
+      "note": "ADE II 21 l.268"
     }
   },
   {
@@ -1641,7 +1641,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 60,
-      "note": "ADE II 04 l.270"
+      "note": "ADE II 21 l.268"
     }
   },
   {
@@ -1657,7 +1657,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 60,
-      "note": "ADE II 04 l.271"
+      "note": "ADE II 21 l.269"
     }
   },
   {
@@ -1673,7 +1673,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 60,
-      "note": "ADE II 04 l.271"
+      "note": "ADE II 21 l.269"
     }
   },
   {
@@ -1689,7 +1689,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 60,
-      "note": "ADE II 04 l.271"
+      "note": "ADE II 21 l.269"
     }
   },
   {
@@ -1705,7 +1705,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 60,
-      "note": "ADE II 04 l.271"
+      "note": "ADE II 21 l.269"
     }
   },
   {
@@ -1734,7 +1734,7 @@
       "page": 263,
       "note": "LDB 51 l.221"
     },
-    "maison": "Groupe composite (#7502) : les bandits, les monstres et pire que la route abrite (EDOC 08 l.227), qu’une embuscade sans participants nommés oppose au groupe. Lecture révisable."
+    "maison": "Groupe composite (#7502) : les bandits, les monstres et pire que la route abrite (EDOC 054 l.48), qu’une embuscade sans participants nommés oppose au groupe. Lecture révisable."
   },
   {
     "id": "khaine",
@@ -1820,7 +1820,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 63,
-      "note": "VDM 04 l.339"
+      "note": "VDM 27 l.90"
     },
     "maison": "Porté par les créatures que leur nom ou leur dossier dit cheval ; ni l’âne, ni la mule, ni le pégase. Lecture révisable."
   }

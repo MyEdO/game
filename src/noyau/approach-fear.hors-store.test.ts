@@ -327,7 +327,7 @@ describe('Approche du HÉROS vers un ennemi qui le craint (LDB 21 l.27)', () => 
     expect(suites().slice(0, 3)).toEqual(['calme', 'brise', 'coup']);
   });
 
-  it('CHARGE d’une main ensanglantée → le Test précède son premier dé, et la Charge ne s’annule plus (AA 07 l.117)', () => {
+  it('CHARGE d’une main ensanglantée → le Test précède son premier dé, et la Charge ne s’annule plus (AA 46 l.49)', () => {
     const { H, E } = field();
     H.handGates = ['main'];
     poserLEtat(H, 'hemorragique', 2, banc.getState().catalogue, { auteur: null });
@@ -476,7 +476,7 @@ describe('Approche du HÉROS vers un ennemi qui le craint (LDB 21 l.27)', () => 
     expect(faitsDe(banc.getState().battle!.log.map((l) => l.entree))).toContainEqual(expect.objectContaining({ genre: 'etat', cible: E.id, id: COND.brise, valeur: 1 }));
   });
 
-  it('« cumuler l’Avantage » (LDB 09 l.305-308) scelle comme toute Action', () => {
+  it('« cumuler l’Avantage » (LDB 09 l.303-306) scelle comme toute Action', () => {
     const { H, E } = field();
     banc.getState().cliquerLaCase({ x: 8, y: 10 }, undefined, { confirm: true });
     banc.getState().gagnerLAvantage('intuition');

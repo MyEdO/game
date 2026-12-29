@@ -1,6 +1,6 @@
 /**
  * Les suites de la négligence d'une bête (#6281) : une bête négligée qui rate son Test de Résistance alors qu'elle est
- * déjà Exténuée tire la table de ses suites, portée par son propriétaire, la bête liée. AA 09 l.15 ; EDOC 07 l.146 ;
+ * déjà Exténuée tire la table de ses suites, portée par son propriétaire, la bête liée. AA 66 l.9 ; EDOC 043 l.11 ;
  * LDB 20 l.110 ; LDB 22 l.24
  */
 import { describe, it, expect } from 'vitest';
@@ -114,7 +114,7 @@ const nuit = (b: Banc, d10 = 5, d100 = ECHEC) => lesDesA(d10, d100, () => { slee
 /** Le rang au journal de la dernière ligne que le sommeil écrit, celle d'un repos qui ne soigne rien. */
 const finDeNuit = (b: Banc): number => b.getState().journal.map((e) => e.sorte === 'sansObjet').lastIndexOf(true);
 
-describe('la bête négligée déjà Exténuée tire ses suites (AA 09 l.15)', () => {
+describe('la bête négligée déjà Exténuée tire ses suites (AA 66 l.9)', () => {
   it('premier Échec, sans Exténué : aucune suite', () => {
     const b = banc([monture('mule', 'h1')]);
     const vues = etapesVues(['tableDuRepos']);
@@ -173,7 +173,7 @@ describe('le Test opposé qu’une rangée des suites ouvre', () => {
   });
 });
 
-describe('les bandes de la table des suites (AA 09 l.15)', () => {
+describe('les bandes de la table des suites (AA 66 l.9)', () => {
   it('rien de plus : ni maladie, ni séquelle, ni fuite', () => {
     const b = banc([monture('mule', 'h1')]);
     nuit(b);

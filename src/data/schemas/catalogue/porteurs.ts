@@ -70,7 +70,7 @@ export function genresDeLaCreature(creature: Pick<EntreeDuDataset<'creatures'>, 
   return genres;
 }
 
-/** La fiche `id` est-elle une des `creatures`, ou une créature de leur genre ? ZI 13 l.760 */
+/** La fiche `id` est-elle une des `creatures`, ou une créature de leur genre ? ZI 48 l.11 */
 export function estUneDesCreatures(id: string | undefined, creatures: readonly string[], cat: Catalogue): boolean {
   const creature = entreeDe('creatures', id, cat);
   return !!creature && [creature, ...genresDeLaCreature(creature, cat)].some((e) => creatures.includes(e.id));
@@ -78,7 +78,7 @@ export function estUneDesCreatures(id: string | undefined, creatures: readonly s
 
 const AUCUN_NIVEAU: readonly NiveauDeCarriere[] = [];
 
-/** La ligne d'ORIGINE de la carrière, triée par rang, sans ses alternatifs. LDB 05 l.572 */
+/** La ligne d'ORIGINE de la carrière, triée par rang, sans ses alternatifs. LDB 06 l.256 */
 export const levelsForCareer = (careerId: string, cat: Catalogue): readonly NiveauDeCarriere[] => niveauxDe(careerId, cat)?.origine ?? AUCUN_NIVEAU;
 
 /** Les alternatifs des niveaux de la carrière, triés par rang, chacun à la place du niveau qu'il remplace.
@@ -139,7 +139,7 @@ type ProfilARecolter = Pick<EntreeDuDataset<'creatures'>, 'genre' | 'named' | 'h
 
 /** La rareté de récolte de `creature` : la sienne, sinon celle du plus proche de ses genres qui en dit une, « Unique » pour
  *  un individu nommé ; `null` quand elle, ou ce genre, ne se récolte pas ; `undefined` quand rien ne le dit.
- *  ZI 13 l.286, l.317-383 ; MyEdO/game#738 */
+ *  ZI 46 l.38, l.68-122 ; MyEdO/game#738 */
 export function rareteDeLaCreature(creature: ProfilARecolter, cat: Catalogue): z.infer<typeof harvestRaritySchema> | null | undefined {
   if (creature.harvest) return creature.harvest.rarity;
   for (const e of [creature, ...genresDeLaCreature(creature, cat)]) {
@@ -150,7 +150,7 @@ export function rareteDeLaCreature(creature: ProfilARecolter, cat: Catalogue): z
 }
 
 /** Le coût de la pitance de `creature` par semaine : la sienne, sinon celle du plus proche de ses genres qui en dit une.
- *  AA 09 l.167 */
+ *  AA 70 l.31 */
 export const pitanceDeLaCreature = (creature: Pick<EntreeDuDataset<'creatures'>, 'genre' | 'pitance'>, cat: Catalogue): z.infer<typeof moneySchema> | undefined =>
   (creature.pitance ?? genresDeLaCreature(creature, cat).find((e) => e.pitance)?.pitance)?.parSemaine;
 

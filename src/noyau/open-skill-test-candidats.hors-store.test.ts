@@ -63,7 +63,7 @@ describe('openSkillTest — candidats', () => {
   });
 });
 
-describe('previsualiserLeTest — la voie visée ; LDB 12 l.195 ; EDOC 08 l.27', () => {
+describe('previsualiserLeTest — la voie visée ; LDB 12 l.195 ; EDOC 050 l.9', () => {
   it('la visée nomme ce que jette son jeteur : la voie retenue d’un Test « de X ou de Y », ou la seule', () => {
     banc.setState({ battle: null, pendingCascade: null, travelPlan: null, scene: null, flags: {}, party: [hero('a', 50)] });
     const test = { skill: { id: 'athletisme' }, difficulty: 'intermediaire' as const, drRequis: 0 };
@@ -73,7 +73,7 @@ describe('previsualiserLeTest — la voie visée ; LDB 12 l.195 ; EDOC 08 l.27',
   });
 });
 
-describe('Test « de X ou de Y » imposé à son porteur — seules ses voies tentables s’offrent ; LDB 12 l.195 ; EDOC 08 l.27', () => {
+describe('Test « de X ou de Y » imposé à son porteur — seules ses voies tentables s’offrent ; LDB 12 l.195 ; EDOC 050 l.9', () => {
   const porteur = (id: string, skills: unknown[]): Combatant => combattantDeTest({ id, label: id, kind: 'heros', skills: skills as never });
   const ORIENTATION = { skill: { id: 'orientation' } };
   const SAVOIR = { skill: { id: 'savoir', spec: 'reikland' } };

@@ -72,7 +72,7 @@ describe('DONNÉE creatures.json — cibles psy recalées vers un id de Groupe M
     const c = creatureToCombatant(entreeDe('creatures', 'eusapia-balacanon', cat)!, 'p2', sourceDeLaGraine, { x: 0, y: 0 }, undefined, cat);
     expect(c.psychTraits).toEqual(expect.arrayContaining([{ type: 'animosite', cible: ciblePsy.groupe('tileen') }]));
   });
-  it('Hyppogriffe / Brochet du Stir : Animosité « Tout » → tout (LDB 79 l.117, MSRC 15 l.111)', () => {
+  it('Hyppogriffe / Brochet du Stir : Animosité « Tout » → tout (LDB 79 l.117, MSRC 50 l.12)', () => {
     expect(creatureToCombatant(entreeDe('creatures', 'hyppogriffe', cat)!, 'p3', sourceDeLaGraine, { x: 0, y: 0 }, undefined, cat).psychTraits)
       .toEqual(expect.arrayContaining([{ type: 'animosite', cible: ciblePsy.groupe('tout') }]));
     // Label « Brochet du Stir » ambigu (2 créatures homonymes, Zoo Impérial vs Bestiaire fluvial) → id STABLE.
@@ -95,18 +95,18 @@ describe('DONNÉE creatures.json — cibles psy recalées vers un id de Groupe M
     const c = creatureToCombatant(entreeDe('creatures', 'triton', cat)!, 'p10', sourceDeLaGraine, { x: 0, y: 0 }, undefined, cat);
     expect(c.psychTraits).toEqual(expect.arrayContaining([{ type: 'animosite', cible: ciblePsy.groupe('elfe-noir') }]));
   });
-  it('Brigitte Schleigel (MCLB 07 l.299) : Préjugé « aristocrates, réactionnaires, miliciens, nantis, utilisateurs de mystracine » → noble, miliciens, reactionnaires, utilisateurs-de-mystracine ; Effrayé « créanciers » → creanciers', () => {
+  it('Brigitte Schleigel (MCLB 51 l.139) : Préjugé « aristocrates, réactionnaires, miliciens, nantis, utilisateurs de mystracine » → noble, miliciens, reactionnaires, utilisateurs-de-mystracine ; Effrayé « créanciers » → creanciers', () => {
     const c = creatureToCombatant(entreeDe('creatures', 'brigitte-schleigel', cat)!, 'p11', sourceDeLaGraine, { x: 0, y: 0 }, undefined, cat);
     const prejuges = (c.psychTraits ?? []).filter((p) => p.type === 'prejuge');
     expect(prejuges).toEqual(expect.arrayContaining(['noble', 'miliciens', 'reactionnaires', 'utilisateurs-de-mystracine'].map((g) => ({ type: 'prejuge', cible: ciblePsy.groupe(g) }))));
     expect(prejuges.some((p) => p.cible === undefined)).toBe(false);
     expect(c.psychTraits).toEqual(expect.arrayContaining([expect.objectContaining({ type: 'phobie', cible: ciblePsy.groupe('creanciers') })]));
   });
-  it('Jetsam : Effrayé « Feu » → feu (ZI 05 l.50)', () => {
+  it('Jetsam : Effrayé « Feu » → feu (ZI 21 l.49)', () => {
     expect(creatureToCombatant(entreeDe('creatures', 'jetsam-la-gelee-intelligente', cat)!, 'p13', sourceDeLaGraine, { x: 0, y: 0 }, undefined, cat).psychTraits)
       .toEqual(expect.arrayContaining([{ type: 'phobie', cible: ciblePsy.groupe('feu'), indice: 0 }]));
   });
-  it('Ogre (LDB 77 l.66) / Volée de Noctecorbes (ZI 05 l.310) / Sangsues (MSRC 15 l.50) : la cible imprimée est un Groupe', () => {
+  it('Ogre (LDB 77 l.66) / Volée de Noctecorbes (ZI 28 l.21) / Sangsues (MSRC 48 l.14) : la cible imprimée est un Groupe', () => {
     expect(creatureToCombatant(entreeDe('creatures', 'ogre', cat)!, 'p12', sourceDeLaGraine, { x: 0, y: 0 }, undefined, cat).psychTraits)
       .toEqual(expect.arrayContaining([{ type: 'prejuge', cible: ciblePsy.groupe('maigrichons') }]));
     expect(creatureToCombatant(entreeDe('creatures', 'volee-de-noctecorbes', cat)!, 'p14', sourceDeLaGraine, { x: 0, y: 0 }, undefined, cat).psychTraits)

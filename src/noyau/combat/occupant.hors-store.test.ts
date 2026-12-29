@@ -1,5 +1,5 @@
 /** L'occupant d'un objet : il tente chaque jour de prendre la main, puis essaie ses Sorts en combat depuis son porteur.
- *  ADE II 04 l.179 ; LDB 46 l.22-32 ; MyEdO/game#738 */
+ *  ADE II 21 l.177 ; LDB 46 l.22-32 ; MyEdO/game#738 */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
@@ -176,7 +176,7 @@ describe('la main prise, il essaie un Sort par Round', () => {
   });
 });
 
-describe('libérer l’occupant (ADE II 04 l.179)', () => {
+describe('libérer l’occupant (ADE II 21 l.177)', () => {
   const liberer = (qualite: string, de: number) => {
     const compagnon = combattantDeTest({ id: 'c', label: 'Compagnon', kind: 'heros' });
     const b = enScene(heros([objet(qualite, 'o', { emprise: { ...VIVANTE } })]));

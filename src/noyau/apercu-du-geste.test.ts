@@ -3,7 +3,7 @@
  *
  * Un geste combiné (Charge, rejoindre-puis-attaquer) s'aperçoit depuis sa case d'ARRIVÉE : l'appelant
  * passe un attaquant `{ ...actif, pos: destination }`. L'environnement du Test, lui, se lit sur
- * `battle.combatants` — Surnombre (`LDB 14 l.110`) en tête. Ces deux vues doivent être LA MÊME
+ * `battle.combatants` — Surnombre (`LDB 14 l.108`) en tête. Ces deux vues doivent être LA MÊME
  * (`withAttackerAt`), sans quoi l'aperçu annonce un palier que le jet contredit.
  */
 import { elanFixe } from '../engine/elan.testkit';
@@ -58,7 +58,7 @@ function scene(w = 8, h = 8): Scene {
 const mkGet = (combatants: Combatant[]): (() => JeuDuNoyau) =>
   (() => ({ scene: scene(), battle: { combatants, movementUsed: 0, order: ['A'], turn: 0, log: [] }, party: [], compagnies: [], detenus: [], facing: {}, gameTime: 12 * 60, net: initialNet(), suspendedCascades: [], ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
 
-describe('G1 — le geste COMBINÉ compte l’Engagement de l’attaque préparée (LDB 14 l.110)', () => {
+describe('G1 — le geste COMBINÉ compte l’Engagement de l’attaque préparée (LDB 14 l.108)', () => {
   const dest = { x: 7, y: 0 };
   const setup = () => {
     const a = guerrier({ id: 'A', pos: { x: 0, y: 0 } });
@@ -97,7 +97,7 @@ describe('G2 — l’aperçu du geste tire la Difficulté de l’arme ÉPINGLÉE
   const dague = { label: 'Dague', name: 'Dague', type: 'melee', damage: { plusBF: true, flat: 2 }, hand: 'secondaire', qualities: [], uid: 'D1' };
   const epee = { label: 'Épée', name: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, hand: 'main', qualities: [], uid: 'E1' };
 
-  it('l’arme de main SECONDAIRE porte sa pénalité (LDB 14 l.181) — l’arme principale non', () => {
+  it('l’arme de main SECONDAIRE porte sa pénalité (LDB 14 l.179) — l’arme principale non', () => {
     const a = guerrier({ weapons: [epee, dague] as unknown as Combatant['weapons'], pos: { x: 5, y: 0 } });
     const cible = guerrier({ id: 'B', label: 'Cible', kind: 'ennemi', pos: { x: 6, y: 0 } });
     const get = mkGet([a, cible]);
@@ -126,7 +126,7 @@ describe('G3 — hors cran de l’échelle, l’aperçu dit le modificateur RÉE
 });
 
 describe('G-A — l’aperçu d’attaque ne nomme une Difficulté QUE pour un Test d’arme', () => {
-  /** Empoignade EN COURS (`LDB 14 l.161`) : l'option armée se résout par un Test opposé de FORCE ; il
+  /** Empoignade EN COURS (`LDB 14 l.159`) : l'option armée se résout par un Test opposé de FORCE ; il
    *  n'y a aucune Difficulté d'arme à composer, et le réticule n'en annonce aucune. L'aperçu
    *  d'attaque de la projection doit se taire pour la MÊME raison, par le MÊME prédicat. */
   const empoignade = () => {

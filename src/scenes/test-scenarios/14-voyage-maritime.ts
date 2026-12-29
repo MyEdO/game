@@ -1,10 +1,10 @@
 /**
- * « Voyage maritime » — la traversée en mer JOUABLE (MDG 13/15), pendant naval du « Voyage & temps long »
+ * « Voyage maritime » — la traversée en mer JOUABLE (MDG 59-70/78-81), pendant naval du « Voyage & temps long »
  * TERRESTRE. Une route MARITIME (`MapRoute.sea`, distance en MILLES) relie deux ports ; le groupe appareille
  * sur le NAVIRE DE CAMPAGNE (`state.vessel` = une cogue), et chaque jour de mer enchaîne : météo/vent →
  * Test d'équipage de Progression → phare à l'atterrage → Test d'équipage d'Orientation → entretien de la
  * coque (elle démarre endommagée) → halte de nuit, jusqu'à l'ACCOSTAGE au port d'arrivée (écran Port :
- * réparer/caréner/commerce). L'équipage = les PJ (MDG 14 l.39), chacun tenant son RÔLE.
+ * réparer/caréner/commerce). L'équipage = les PJ (MDG 72 l.34), chacun tenant son RÔLE.
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { heroDeFiche, type FicheDeHeros } from '../../engine/heroDeFiche';
@@ -77,7 +77,7 @@ const FICHES = {
   },
 } satisfies Record<string, FicheDeHeros>;
 
-/** Quatre marins couvrant les RÔLES d'équipage essentiels des Tests de voyage (MDG 14) : Capitaine
+/** Quatre marins couvrant les RÔLES d'équipage essentiels des Tests de voyage (MDG 71-77) : Capitaine
  *  (Progression), Timonier/Mousse (Manœuvre/Affaler/Entretien), Navigateur (Orientation), Vigie
  *  (Perception au phare). `shipRole` ÉPINGLE le rôle de chacun pour un défaut d'équipage lisible. */
 function crew(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
@@ -98,9 +98,9 @@ function crew(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const navi = heroDeFiche(FICHES.navigateur, idNeuf);
   navi.shipRole = 'navigateur';
   renforcerCompetence(navi, 'orientation', 55, undefined, cat);
-  renforcerCompetence(navi, 'savoir', 40, 'oceans', cat); // bonus d'Orientation au phare (MDG 13 l.334)
-  // Astromancien de bord (Magie des mers, MDG 02 l.175) : lance Bienfait de Bel Shanaar (Domaine des
-  // Cieux, MDG 02 l.237) en mer — +2 DR aux Tests d'Orientation qui l'impliquent (Test d'équipage compris).
+  renforcerCompetence(navi, 'savoir', 40, 'oceans', cat); // bonus d'Orientation au phare (MDG 64 l.31)
+  // Astromancien de bord (Magie des mers, MDG 11 l.5) : lance Bienfait de Bel Shanaar (Domaine des
+  // Cieux, MDG 11 l.66) en mer — +2 DR aux Tests d'Orientation qui l'impliquent (Test d'équipage compris).
   renforcerCompetence(navi, 'langue', 40, 'magick', cat);
   renforcerCompetence(navi, 'focalisation', 40, 'cieux', cat);
   navi.spells = ['bienfait-de-bel-shanaar'];
@@ -158,7 +158,7 @@ const construireCarte = (): CarteEcrite => ({
     },
     {
       id: 'p-marienburg', label: 'Marienburg', pos: { x: 75, y: 55 }, scene: { id: 'test-mer-arrivee' }, motif: 'lieu/port',
-      // grand port cosmopolite (MDG 15 l.342) + phare à l'atterrage (MDG 13 l.336)
+      // grand port cosmopolite (MDG 81 l.37) + phare à l'atterrage (MDG 64 l.33)
       port: { taille: 4, richesse: 5, production: ['commerce-mer', 'produits-de-luxe-mer'], surplus: { 'produits-de-luxe-mer': 1 }, cosmopolite: true, signal: 'phare' },
     },
   ],
@@ -169,7 +169,7 @@ const construireCarte = (): CarteEcrite => ({
       km: 480, // MILLES (route sea) : plusieurs jours de mer à M5 (18×5 = 90 milles/jour, ± vent)
       modes: ['mer'],
       voie: { id: 'maritime' },
-      // Cap EST : vent de dos sur les vents dominants d'OUEST (MDG 13 l.252) — même convention que
+      // Cap EST : vent de dos sur les vents dominants d'OUEST (MDG 63 l.92) — même convention que
       // tous les autres fixtures/scénarios maritimes (`seaHeading: 'est'`, cf. src/noyau/carteDeMer.testkit.ts
       // et al.). `seaHeading: 'ouest'` mettait ce cap DIRECTEMENT contre les vents dominants (`windAspect`
       // renvoie 'face' quand cap==vent), un vent de face quasi permanent (#408) : la traversée pouvait
@@ -187,7 +187,7 @@ export const scenario: TestScenario = {
   icon: 'scenario/port',
   title: 'Voyage maritime',
   tests:
-    // MDG 13 ; MDG 15
+    // MDG 59-70 ; MDG 15
     'Traversée en mer JOUABLE : route MARITIME (milles) entre 2 ports, appareillage sur le navire ' +
     'de campagne (cogue), journée = météo/vent + Tests d’équipage de Progression & d’Orientation (modales), phare ' +
     'à l’atterrage (Perception), entretien de coque le soir (part endommagée), haltes de nuit, puis ACCOSTAGE au ' +
@@ -204,12 +204,12 @@ export const scenario: TestScenario = {
     vessel: {
       vehicleId: 'cogue',
       wounds: { current: 15, max: 50 }, // coque mal en point : entretien chaque nuit, encore à réparer à l'arrivée
-      waterLitres: 2900, // 20 tonneaux de 145 L (MDG 14 l.242) — 19 hommes à 3 L/jour, soit ~50 jours d'eau
-      // Valeur d'adaptation (#2853) : quinze inscrits et leurs rôles. MDG 14 l.287, l.293-302
+      waterLitres: 2900, // 20 tonneaux de 145 L (MDG 76 l.9) — 19 hommes à 3 L/jour, soit ~50 jours d'eau
+      // Valeur d'adaptation (#2853) : quinze inscrits et leurs rôles. MDG 77 l.5, l.11-20
       crew: [{ role: 'timonier', count: 2 }, { role: 'vigie', count: 2 }, { role: 'cuisinier', count: 1 }, { role: 'mousse', count: 10 }],
       // Valeur d'adaptation (#1652) : une journée de frais pour les 15 PNJ, puis ~50 jours de biscuits de mer ;
       // la traversée passe aux biscuits dès le deuxième jour, avant le premier recalcul hebdomadaire du Moral.
-      // Lots embarqués au lancement (`demarrerLeLancement` les date). MDG 14 l.143, l.166, l.250
+      // Lots embarqués au lancement (`demarrerLeLancement` les date). MDG 74 l.13, l.36, MDG 76 l.16
       provisions: [
         { vivre: 'nourriture-courses-journee', entre: 0, rations: 15 },
         { vivre: 'ration-biscuits-de-mer', entre: 0, rations: 735 },

@@ -112,7 +112,7 @@ describe('l’Encerclé à l’attaque : la rangée `encercle` à la place du Su
     expect(superiorite(CAT_5E, PLAINE, [cible, ...adversaires, cavalier, monture], adversaires[0], cible), 'le couple complète le seuil').toEqual(ENCERCLE(CAT_5E));
   });
 
-  it('au 4e, même situation à trois : aucune ligne `encercle`, le Surnombre du LDB (LDB 14 l.110)', () => {
+  it('au 4e, même situation à trois : aucune ligne `encercle`, le Surnombre du LDB (LDB 14 l.108)', () => {
     const { cible, adversaires } = autour(3);
     expect(superiorite(CAT_4E, PLAINE, [cible, ...adversaires], adversaires[0], cible)).toEqual([ligneDeRegle(SUPERIORITE, 'trois-contre-un', undefined, CAT_4E)]);
   });

@@ -37,15 +37,15 @@ export interface ContenuDeScenario {
   /** Bloc narratif du scénario (presets de PNJ/affaires/indices) — posé au chargement (`chargerLeProjet`)
    *  pour que les `presetId` des entités de scène résolvent (#671). */
   narratif?: NarratifBlock;
-  /** Bataille de masse (ADE II 08) : amorce le sous-système de Puissance de Bataille après le chargement
+  /** Bataille de masse (ADE II 29) : amorce le sous-système de Puissance de Bataille après le chargement
    *  de la scène (les Scènes de combat démarrent les rencontres de cette scène). */
   massBattle?: MassBattleSpec;
-  /** Navire de campagne (MDG 13-15) posé au lancement, APRÈS le reset de scène (comme la bourse) ; son quai suit le lieu du groupe (`quaiDuGroupe`). */
+  /** Navire de campagne (MDG 59-81) posé au lancement, APRÈS le reset de scène (comme la bourse) ; son quai suit le lieu du groupe (`quaiDuGroupe`). */
   vessel?: Omit<CampaignVessel, 'escale' | 'uid' | 'jauges'>;
 }
 
 /** Le contenu construit, plus ce que le lancement règle : l'identité du document de projet lancé, la bourse du meneur, le combat direct et les semaines d'interlude ouvertes avant la
- *  bataille de masse (ADE II 8 l.65). */
+ *  bataille de masse (ADE II 28 l.9). */
 export interface LancementDeScenario extends ContenuDeScenario {
   /** L'identité du document de projet lancé (`CampaignDoc.projet`) : celle d'une campagne, `null` pour un scénario de
    *  test ou l'essai d'une scène éditée. */
@@ -99,12 +99,12 @@ export function poserLeLancement(get: Get, l: LancementDeScenario): void {
 }
 
 /** DÉMARRAGE du lancement posé : bourse, navire, combat direct, interlude, puis bataille de masse dont il est la
- *  préparation (ADE II 8 l.65) ; sans l'un ni l'autre, écran de campagne. */
+ *  préparation (ADE II 28 l.9) ; sans l'un ni l'autre, écran de campagne. */
 export function demarrerLeLancement(get: Get, set: Set, l: LancementDeScenario): void {
   // Bourse et navire APRÈS le reset que pose le chargement de la scène.
   const lead = get().party[0];
   if (l.bourse && lead) creditBourse(get, set, lead.id, l.bourse);
-  // Les jauges et les vivres de la cale partent du lancement. MDG 14 l.143, l.238
+  // Les jauges et les vivres de la cale partent du lancement. MDG 74 l.13, MDG 76 l.5
   const { gameTime: now, catalogue } = get();
   if (l.vessel) set({ vessel: {
     ...l.vessel,

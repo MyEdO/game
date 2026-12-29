@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { formulaSchema } from './formules';
 import { enumNomme } from './enums';
 
-/** MDG 12 l.232, l.293 ; MSRC 16 l.82, l.136 ; MDG 15 l.160 */
+/** MDG 56 l.37, l.97 ; MSRC 55 l.25, l.78 ; MDG 79 l.81 */
 export const dureeEnJoursSchema = z.union([
   nommerNoeud(z.number(), { label: 'Jours' }),
   nommerChamps(z.strictObject({ semaines: z.number() }), { semaines: { label: 'Semaines' } }),
@@ -37,5 +37,5 @@ export const periodeDeDoseSchema = enumNomme({
 
 export const motCleDAttaqueSchema = enumNomme({ magic: 'magique' });
 
-/** La période d'un « premier » évité (`eviterLePremier`). CRB 021 l.624 ; ADE II 04 l.485 */
+/** La période d'un « premier » évité (`eviterLePremier`). CRB 021 l.624 ; ADE II 21 l.483 */
 export const periodeDuPremierEviteSchema = enumNomme({ rencontre: 'de la rencontre', jour: 'du jour', aube: 'jusqu’à l’aube, l’effet dissipé', /** DPG 34 l.201 */ toujours: 'à chaque fois' });

@@ -139,7 +139,7 @@ export function choixOuvertsDuGabarit(id: string, cat: Catalogue, groupes?: read
 
 /** Les choix du gabarit `id` pour le porteur `porteur`, chacun à sa première option : la k-ième d'un « n parmi » au
  *  k-ième rang, chaque emplacement de dotation à sa première valeur (`valeursDeLEmplacement`) qui le tranche
- *  (`emplacementTranche`) : une branche sans arme à la taille du porteur passe. ADE II 2 l.651 ; MyEdO/game#6016 */
+ *  (`emplacementTranche`) : une branche sans arme à la taille du porteur passe. ADE II 12 l.7 ; MyEdO/game#6016 */
 export function choixParDefautDuGabarit(id: string, porteur: PorteurDArme, cat: Catalogue): ChoixDeGabarit {
   const ouverts = choixOuvertsDuGabarit(id, cat, porteur.groups);
   const premieres = (sorte: ChoixOuvertDeGabarit['sorte']) => {

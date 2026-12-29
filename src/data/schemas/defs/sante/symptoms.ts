@@ -38,7 +38,7 @@ export type SymptomCapabilities = z.output<typeof symptomCapabilitiesSchema>;
 /** LDB 20 l.212 */
 const noeudDuCycle = noeudTestFixe(flowDuSymptomeSchema, { echecSeulServi: 'plat' });
 
-/** MSRC 16 l.136 */
+/** MSRC 55 l.78 */
 const onTickSchema = nommerChamps(z
   .strictObject({
     test: noeudDuCycle.optional(),
@@ -50,7 +50,7 @@ const onTickSchema = nommerChamps(z
         grave: difficultySchema.optional(),
       }), { moderee: { label: 'Modérée' }, grave: { label: 'Grave' } })
       .optional(),
-    /** MSRC 16 */
+    /** MSRC 53-56 */
     afterDays: dureeEnJoursSchema.optional(),
     /** UNE seule fois (au jour `afterDays` exact — Vers du Reik) ; absent = quotidien (Vers de carie). */
     once: z.boolean().optional(),
@@ -96,10 +96,10 @@ const doc = document(
         grave: passifQuiSuspend().optional(),
       }), { moderee: { label: 'Modérée' }, grave: { label: 'Grave' } })
       .optional(),
-    /** MSRC 16 */
+    /** MSRC 53-56 */
     effects: z.array(triggeredEffectSchema).optional(),
     onTick: onTickSchema.optional(),
-    /** MSRC 16 l.134 */
+    /** MSRC 55 l.76 */
     visiblePassive: passifQuiSuspend().optional(),
     /** Localisations VISIBLES (`maison`) qui activent `visiblePassive`. */
     visibleLocations: z.array(hitLocationSchema).optional(),

@@ -94,7 +94,7 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
     expect([elanDe(vif('h')), banc.getState().battle!.acted]).toEqual([3, false]);
   });
 
-  it('une manœuvre au Corps à corps : le Test est de CC, CC 60 et l’Avantage que l’activation laisse → cible 70 (LDB 14 l.215)', () => {
+  it('une manœuvre au Corps à corps : le Test est de CC, CC 60 et l’Avantage que l’activation laisse → cible 70 (LDB 14 l.213)', () => {
     bataille(porte(ETREINTE), 3);
     vif('h').characteristics = { ...CARS, 'capacite-de-combat': 60, 'capacite-de-tir': 20 };
     vif('e').pos = { x: 3, y: 2 };
@@ -112,7 +112,7 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
     }
   });
 
-  it('Vomi : le Test de l’attaquant est Facile (+40), CT 40 et l’Avantage que l’activation laisse → cible 90 (LDB 85 l.445 ; LDB 14 l.215)', () => {
+  it('Vomi : le Test de l’attaquant est Facile (+40), CT 40 et l’Avantage que l’activation laisse → cible 90 (LDB 85 l.445 ; LDB 14 l.213)', () => {
     bataille(porte(VOMI), 3);
     activer(VOMI);
     expect(etape('manoeuvre')).toMatchObject({ difficulty: 'facile', target: 90 });
@@ -187,7 +187,7 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
     expect([elanDe(vif('h')), banc.getState().battle!.acted, vif('e').wounds.current]).toEqual([3, true, 9]);
   });
 
-  it('le Test de l’attaquant compte l’Avantage que la manœuvre laisse et les États, à l’écran et au dé (LDB 14 l.215 ; LDB 16 l.90)', () => {
+  it('le Test de l’attaquant compte l’Avantage que la manœuvre laisse et les États, à l’écran et au dé (LDB 14 l.213 ; LDB 16 l.90)', () => {
     bataille(porte(ETREINTE), 5);
     extenuer(5);
     vif('e').pos = { x: 3, y: 2 };

@@ -36,7 +36,7 @@ const symptomesDeclares = ({ symptoms, selonLePorteur, suite }: SymptomesDeMalad
 
 /** Le Test de fin de Durée a un seul déclarant : la maladie (`endTestDifficulty`, `epreuveTiree`) ou un symptôme à
  *  `persistance`. Une maladie contagieuse déclare sa Difficulté (`contractDifficulty`), que lisent les expositions
- *  par contact. LDB 20 l.200, l.206 ; MDG 14 l.220 ; Lustria 79 l.126 */
+ *  par contact. LDB 20 l.200, l.206 ; MDG 75 l.19 ; Lustria 79 l.126 */
 const declarantsDesTests = raffinementDeCatalogue((lire) => {
   const cat = lire.catalogueLu('symptome');
   return (v, ctx) => {
@@ -52,7 +52,7 @@ const declarantsDesTests = raffinementDeCatalogue((lire) => {
 });
 
 /** La contagion d'une maladie a une seule cadence, à chaque édition : celle de son symptôme contagieux, ou celle du contact
- *  (`contagionParContact`), qui demande une Difficulté de contraction déclarée. LDB 20 l.206 ; MSR 08 l.72 */
+ *  (`contagionParContact`), qui demande une Difficulté de contraction déclarée. LDB 20 l.206 ; MSR 53 l.21 */
 const voieDeContagion = raffinementDeCatalogue((lire) => {
   const cat = lire.catalogueLu('symptome');
   return (v, ctx) => {
@@ -83,19 +83,19 @@ const champs = {
   prolongations: z.array(prolongationSchema).min(1).optional(),
   /** LDB 20 l.127-129 ; CRB 039 l.27-29 ; Lustria 79 l.126. */
   apresGuerison: enumNomme({ immunite: 'Immunité', accoutumance: 'Immunité, sur un Test réussi', testQuotidienAvecAvantage: 'Un Test par jour, avec Avantage' }).optional(),
-  /** MSRC 16 l.132. */
+  /** MSRC 55 l.74. */
   infectionPassive: passifsDe().optional(),
-  /** MDG 14 l.209. */
+  /** MDG 75 l.8. */
   contaminatesWaterBarrel: z.boolean().optional(),
-  /** MSR 08 l.72 ; EDO 11 l.113 ; Lustria 79 l.13, l.134 ; CRB 039 l.85. */
+  /** MSR 53 l.21 ; EDO 81 l.13 ; Lustria 79 l.13, l.134 ; CRB 039 l.85. */
   contagionParContact: z.boolean().optional(),
-  /** EDOC 08 l.104-108. */
+  /** EDOC 052 l.57-61. */
   dailyTest: nommerChamps(z.strictObject({ test: noeudTestFixe(flowDuSymptomeSchema, { echecSeulServi: 'plat' }), symptom: idDe('symptome') }), { test: { label: 'Test' }, symptom: { label: 'symptôme' } }).optional(),
-  /** EDOC 08 l.122. */
+  /** EDOC 052 l.75. */
   mutation: nommerChamps(z.strictObject({ afterDays: z.number(), into: idDe('maladie') }), { afterDays: { label: 'délai en jours' }, into: { label: 'maladie résultante' } }).optional(),
-  /** MDG 14 l.232. */
+  /** MDG 75 l.31. */
   dureeAuFrais: z.boolean().optional(),
-  /** EDOC 08 l.122. */
+  /** EDOC 052 l.75. */
   reExposition: nommerChamps(z.strictObject({ prolonge: delaiDeMaladieSchema }), { prolonge: { label: 'prolongation' } }).optional(),
   /** Lustria 79 l.134. */
   neToucheQue: hasConditionSchema.optional(),
@@ -103,7 +103,7 @@ const champs = {
   epargne: hasConditionSchema.optional(),
   /** Lustria 79 l.17-19. */
   suite: z.array(phaseDeMaladieSchema).min(1).optional(),
-  /** MDG 14 l.220. */
+  /** MDG 75 l.19. */
   endTestDifficulty: difficultySchema.optional(),
   /** CRB 039 l.67 ; CRB 020 l.141 */
   traitement: difficultySchema.optional(),
@@ -127,10 +127,10 @@ const doc = document(
     infectionPassive: { label: 'Effets passifs (infection)', hint: 'Effets actifs en continu tant que l’infection dure' },
     contaminatesWaterBarrel: { label: 'Contamine un baril d’eau' },
     contagionParContact: { label: 'Contagion par contact', hint: 'Dès l’infection, incubation comprise, le porteur expose les Personnages et les bêtes qui partagent sa vie, à la cadence de la règle « Contagion par contact »' },
-    dailyTest: { label: 'Test quotidien', hint: 'Jet porté par la maladie elle-même, roulé à chaque jour d’entretien (écart à EDOC 08 l.104, #674) ; sa branche d’échec porte la conséquence' },
+    dailyTest: { label: 'Test quotidien', hint: 'Jet porté par la maladie elle-même, roulé à chaque jour d’entretien (écart à EDOC 052 l.57, #674) ; sa branche d’échec porte la conséquence' },
     mutation: { label: 'Mue', hint: 'Au-delà de N jours de symptômes actifs, la maladie se transforme en une autre' },
-    dureeAuFrais: { label: 'Durée décomptée aux vivres frais', hint: 'La Durée ne décroît que les jours où le porteur mange des vivres frais (MDG 14 l.232)' },
-    reExposition: { label: 'Ré-exposition', hint: 'Ré-exposé à la cause de contraction alors qu’il la porte déjà : la durée se prolonge (EDOC 08 l.122)' },
+    dureeAuFrais: { label: 'Durée décomptée aux vivres frais', hint: 'La Durée ne décroît que les jours où le porteur mange des vivres frais (MDG 75 l.31)' },
+    reExposition: { label: 'Ré-exposition', hint: 'Ré-exposé à la cause de contraction alors qu’il la porte déjà : la durée se prolonge (EDOC 052 l.75)' },
     neToucheQue: { label: 'Ne touche que', hint: 'Seul le porteur exposé qui répond à cette Condition contracte la maladie' },
     epargne: { label: 'Épargne', hint: 'Le porteur exposé qui répond à cette Condition ne contracte pas la maladie' },
     suite: { label: 'Phases suivantes', hint: 'Au terme de la Durée, les symptômes cèdent la place à ceux de la phase suivante, pour sa propre durée, dans l’ordre' },

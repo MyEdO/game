@@ -73,7 +73,7 @@ const hull = (E: number): Combatant => (blessuresSurLeProfil({
   movement: 0, wounds: blessuresDeBase(50), weapons: [], skills: [], talents: [],
 }) as unknown as Combatant);
 
-describe('Forcer le rythme & Épuisement (MDG 13 l.95-111)', () => {
+describe('Forcer le rythme & Épuisement (MDG 61 l.58-72)', () => {
   it('+1 M : Voile Très Difficile (−30) / Ramer Difficile (−20) ; +2 M : Ramer Très Difficile seulement', () => {
     const [voile, avirons] = NAVIGATION_DE_TEST['propulsions.json'];
     expect(forcePaceDifficulty(1, voile)).toBe('tresDifficile');
@@ -89,7 +89,7 @@ describe('Forcer le rythme & Épuisement (MDG 13 l.95-111)', () => {
   });
 });
 
-describe('« Ça va lâcher, capitaine ! » (MDG 13 l.121-142)', () => {
+describe('« Ça va lâcher, capitaine ! » (MDG 62 l.11-32)', () => {
   it('jusqu’à M+4 : aucun risque ; M+5 → Accessible/heure/1+X ; M+9 ou plus → Très Difficile/Round/8+X', () => {
     expect(overspeedRow(5, 9, cat)).toBeNull(); // M+4
     expect(overspeedRow(5, 10, cat)).toMatchObject({ difficulty: 'accessible', per: 'heure', damage: 1 });
@@ -99,7 +99,7 @@ describe('« Ça va lâcher, capitaine ! » (MDG 13 l.121-142)', () => {
   });
 });
 
-describe('Salissures (MDG 13 l.144-159)', () => {
+describe('Salissures (MDG 62 l.34-49)', () => {
   it('effets par niveau (tableau verbatim) ; niveau 0 = coque propre ; plafond au niveau 5', () => {
     expect(foulingEffects(0, cat)).toMatchObject({ manDR: 0, mMod: 0, navDR: 0 });
     expect(foulingEffects(1, cat)).toMatchObject({ manDR: -1, mMod: 0, repairPctOfBase: 5 });
@@ -115,7 +115,7 @@ describe('Salissures (MDG 13 l.144-159)', () => {
   });
 });
 
-describe('Orientation — Repères & Changement de cap (MDG 13 l.306-330)', () => {
+describe('Orientation — Repères & Changement de cap (MDG 64 l.3-27)', () => {
   it('bandes de Repères : 4+ exact ; 0-3 correct ; −1/−2 mineur (sans effet la 1ʳᵉ fois) ; −3/−4 dérive ; ≤−5 dérive majeure (+2)', () => {
     expect(orientationOutcome(4, false, cat)).toMatchObject({ outcome: 'exact', changeDeCap: false });
     expect(orientationOutcome(2, false, cat)).toMatchObject({ outcome: 'correct', changeDeCap: false });
@@ -133,7 +133,7 @@ describe('Orientation — Repères & Changement de cap (MDG 13 l.306-330)', () =
     expect([1, 5, 6, 10].map((de) => coteDeLaDerive(de, cat))).toEqual(['tribord', 'tribord', 'babord', 'babord']);
   });
 
-  it('Changement de cap se tire au `die` VIVANT de sa table (MDG 13 l.325 ; #1667)', () => {
+  it('Changement de cap se tire au `die` VIVANT de sa table (MDG 64 l.22 ; #1667)', () => {
     const b = catalogueDeNavigation({ n: 1, sides: 3 });
     expect([cat, b, cat].map((courant) => deDuChangementDeCap(courant).sides)).toEqual([10, 3, 10]);
   });
@@ -165,7 +165,7 @@ it('la vitesse, la difficulté et le barème de réparation suivent le catalogue
   ]);
 });
 
-describe('Phares & clochers (MDG 13 l.332-350)', () => {
+describe('Phares & clochers (MDG 64 l.29-47)', () => {
   it('Voir la lumière : ≤5 milles Facile (+40) ; 5-10 Intermédiaire ; 10-15 Difficile ; au-delà : invisible', () => {
     expect(lighthouseSpotDifficulty(3, false, cat)).toBe('facile');
     expect(lighthouseSpotDifficulty(8, false, cat)).toBe('intermediaire');
@@ -174,18 +174,18 @@ describe('Phares & clochers (MDG 13 l.332-350)', () => {
     expect(lighthouseSpotDifficulty(20, false, cat)).toBeNull();
   });
 
-  it('clocher : distances divisées par 2 (l.351) → une cloche à 8 milles se juge comme une lumière à 16 (inaudible)', () => {
+  it('clocher : distances divisées par 2 (MDG 64 l.47) → une cloche à 8 milles se juge comme une lumière à 16 (inaudible)', () => {
     expect(lighthouseSpotDifficulty(8, true, cat)).toBeNull();
     expect(lighthouseSpotDifficulty(4, true, cat)).toBe('intermediaire');
   });
 
-  it('clocher : l’arrondi suit la division — 2,2 milles ≤ 2,5 Facile, 7,2 ≤ 7,5 Difficile, 7,6 inaudible (l.351)', () => {
+  it('clocher : l’arrondi suit la division — 2,2 milles ≤ 2,5 Facile, 7,2 ≤ 7,5 Difficile, 7,6 inaudible (MDG 64 l.47)', () => {
     expect(lighthouseSpotDifficulty(2.2, true, cat)).toBe('facile');
     expect(lighthouseSpotDifficulty(7.2, true, cat)).toBe('difficile');
     expect(lighthouseSpotDifficulty(7.6, true, cat)).toBeNull();
   });
 
-  it('bonus d’Orientation : phare = premier chiffre de Savoir (Océans) (l.335) ; clocher = +2 DR forfaitaires (l.351)', () => {
+  it('bonus d’Orientation : phare = premier chiffre de Savoir (Océans) (MDG 64 l.31) ; clocher = +2 DR forfaitaires (MDG 64 l.47)', () => {
     const nav = {
       ...hull(30), id: 'nav',
       characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0, dexterite: 0, intelligence: 30, 'force-mentale': 0, sociabilite: 0 },
@@ -198,7 +198,7 @@ describe('Phares & clochers (MDG 13 l.332-350)', () => {
   });
 });
 
-describe('Boussole — +1 DR aux Tests d’Orientation (MDG 14 l.275, passif d’objet)', () => {
+describe('Boussole — +1 DR aux Tests d’Orientation (MDG 76 l.41, passif d’objet)', () => {
   it('un héros qui possède une boussole gagne +1 DR d’Orientation (skillDRBonus, NON gaté sur le port)', () => {
     const c = {
       ...hull(30), id: 'nav2',
@@ -210,7 +210,7 @@ describe('Boussole — +1 DR aux Tests d’Orientation (MDG 14 l.275, passif d�
   });
 });
 
-describe('Longs voyages & Poursuite (MDG 15 l.53-78 ; ch.13 l.353-419)', () => {
+describe('Longs voyages & Poursuite (MDG 78 l.52-77 ; MDG 65 l.3-68)', () => {
   it('milles/jour = 18 × M ; ÷2 sans voguer de nuit ; ±10 % par DR de Progression', () => {
     expect(seaMilesPerDay(5, true, 0, cat)).toBe(90);
     expect(seaMilesPerDay(5, false, 0, cat)).toBe(45);
@@ -228,7 +228,7 @@ describe('Longs voyages & Poursuite (MDG 15 l.53-78 ; ch.13 l.353-419)', () => {
     expect(Math.round(seaMilesPerDay(5, false, dr, cat))).toBe(milles + 0.5);
   });
 
-  it('Poursuite : Distance gagnée = mètres ÷ 10 (min 1) ±1/−2 selon la bande de DR (l.378-397)', () => {
+  it('Poursuite : Distance gagnée = mètres ÷ 10 (min 1) ±1/−2 selon la bande de DR (MDG 65 l.28-47)', () => {
     // M 5, DR 4 → Progression M+2 = 7 → 14 m → 1 (÷10 floor, min 1) + 1 = 2.
     expect(pursuitDistanceGain(5, 4, 2, cat)).toBe(2);
     // M 5, DR 1 → M+1 = 6 → 12 m → 1 + 0 = 1.
@@ -239,7 +239,7 @@ describe('Longs voyages & Poursuite (MDG 15 l.53-78 ; ch.13 l.353-419)', () => {
     expect(pursuitDistanceGain(5, -5, 2, cat)).toBe(-1);
   });
 
-  it('bateaux lents : M 3 → −1 DR ; M 2 → −2 ; M 1 → −3 (l.399)', () => {
+  it('bateaux lents : M 3 → −1 DR ; M 2 → −2 ; M 1 → −3 (MDG 65 l.48)', () => {
     expect(pursuitLowMPenalty(4, cat)).toBe(0);
     expect(pursuitLowMPenalty(3, cat)).toBe(-1);
     expect(pursuitLowMPenalty(2, cat)).toBe(-2);

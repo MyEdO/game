@@ -1,7 +1,7 @@
 /**
- * VOLÉE DE BORDÉE — « Tir de batterie » (MDG 14 l.128), résolution PURE : ne mute RIEN. Le Test d'équipage
- * (`dr`, `success`, MDG 14 l.13) tient lieu du jet pour toucher de chaque pièce : la volée rend l'ISSUE de chaque
- * pièce, et l'appelant fait tomber son dé, puis naître chaque coup (`toucheAuJetPose`, MDG 12 l.377, EDOC 07 l.332) sur la
+ * VOLÉE DE BORDÉE — « Tir de batterie » (MDG 73 l.73), résolution PURE : ne mute RIEN. Le Test d'équipage
+ * (`dr`, `success`, MDG 72 l.9) tient lieu du jet pour toucher de chaque pièce : la volée rend l'ISSUE de chaque
+ * pièce, et l'appelant fait tomber son dé, puis naître chaque coup (`toucheAuJetPose`, MDG 57 l.11, EDOC 047 l.23) sur la
  * cible vivante, juste avant de l'appliquer par la couture du coup (`applyAttackResult`).
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -19,22 +19,22 @@ import { sommeDesModificateursDR } from './types';
 import type { Combatant, ShipPoste, Weapon, ItemInstance } from './types';
 
 export interface VolleyShot {
-  /** Chef de pièce, ou représentant de l'équipage abstrait (MDG 14 l.39) : l'attaquant du coup. */
+  /** Chef de pièce, ou représentant de l'équipage abstrait (MDG 72 l.34) : l'attaquant du coup. */
   tireur: Combatant;
   /** Arme EFFECTIVE de la pièce (munition + sous-effectif). */
   weapon: Weapon;
-  /** L'issue du tir de la pièce, avant son dé (MDG 14 l.128). */
+  /** L'issue du tir de la pièce, avant son dé (MDG 73 l.73). */
   issue: Pick<TestResult, 'sl' | 'success'>;
   /** uid de la pièce (`item.uid`) — pour la décharger après le tir. */
   posteUid: string;
-  /** Munition TIRÉE — consommée par l'appelant (MDG 12 l.412-426). */
+  /** Munition TIRÉE — consommée par l'appelant (MDG 57 l.45-59). */
   ammo?: ItemInstance;
   /** Recharge effective de la pièce. */
   reload: number;
 }
 
 /** Qui sert la pièce `poste` parmi l'équipage `crew` : son tireur (`VolleyShot.tireur`), ses servants, et si l'équipage
- *  abstrait la sert ; `null` d'une pièce que nul ne sert. MDG 14 l.39 */
+ *  abstrait la sert ; `null` d'une pièce que nul ne sert. MDG 72 l.34 */
 function servantsDuPoste(poste: ShipPoste, crew: Combatant[], merScale: boolean | undefined, cat: Catalogue): { tireur: Combatant; servants: Combatant[]; abstract: boolean } | null {
   const parId = (id: string | undefined): Combatant | undefined => crew.find((c) => c.id === id);
   const servants = exposedCrew((poste.crewIds ?? []).map(parId).filter((c): c is Combatant => !!c));
@@ -44,7 +44,7 @@ function servantsDuPoste(poste: ShipPoste, crew: Combatant[], merScale: boolean 
 }
 
 /** La portée (m) de la pièce `poste` de `ship` : celle de la munition qu'elle porte (`porteeDeTir`), aux mains de qui la
- *  sert (`servantsDuPoste`), à défaut du navire. `null` pour une pièce sans portée. LDB 62 l.198-206 ; MDG 12 l.412-426 */
+ *  sert (`servantsDuPoste`), à défaut du navire. `null` pour une pièce sans portée. LDB 62 l.196-204 ; MDG 57 l.45-59 */
 export function porteeDeLaPiece(ship: Combatant, poste: ShipPoste, crew: Combatant[], opts: { merScale?: boolean }, cat: Catalogue): number | null {
   const weapon = mannedPosteWeapon(ship, poste, cat);
   const tireur: Combatant = { ...(servantsDuPoste(poste, crew, opts.merScale, cat)?.tireur ?? ship), mannedPoste: poste };
@@ -52,7 +52,7 @@ export function porteeDeLaPiece(ship: Combatant, poste: ShipPoste, crew: Combata
 }
 
 /** Chaque pièce de `postes` que l'équipage `crew` du navire `firingShip` peut servir : son tireur et l'arme qu'il tire,
- *  munition, sous-effectif et pièce sans équipe compris. MDG 14 l.39 ; AA 10 l.148 */
+ *  munition, sous-effectif et pièce sans équipe compris. MDG 72 l.34 ; AA 78 l.15 */
 export function piecesServies(firingShip: Combatant, postes: readonly ShipPoste[], crew: Combatant[], merScale: boolean | undefined, cat: Catalogue): Pick<VolleyShot, 'tireur' | 'weapon' | 'ammo' | 'posteUid'>[] {
   return postes.flatMap((poste) => {
     const servie = servantsDuPoste(poste, crew, merScale, cat);
@@ -70,10 +70,10 @@ export function piecesServies(firingShip: Combatant, postes: readonly ShipPoste[
 
 /**
  * Résout la volée d'une bordée. `firingShip` = navire tireur ; `postes` = pièces du bord qui porte ;
- * `dr` = DR partagé du Test d'équipage ; `success` = ce Test est-il réussi (`crewTestSuccess`, MDG 14 l.13) ;
+ * `dr` = DR partagé du Test d'équipage ; `success` = ce Test est-il réussi (`crewTestSuccess`, MDG 72 l.9) ;
  * `crew` = équipage tireur. PUR, sans dé.
  *
- * `opts.merScale` (MDG 14 l.39) : une pièce sans servant est servie par l'équipage abstrait, à l'Indice plein.
+ * `opts.merScale` (MDG 72 l.34) : une pièce sans servant est servie par l'équipage abstrait, à l'Indice plein.
  */
 export function resolveVolley(
   firingShip: Combatant, postes: ShipPoste[], dr: number, success: boolean,
@@ -82,7 +82,7 @@ export function resolveVolley(
   cat: Catalogue = catalogueDuProcessus(),
 ): VolleyShot[] {
   return piecesServies(firingShip, postes, crew, opts.merScale, cat).map((piece) => {
-    const gunDR = dr + attackDRAdjust(piece.weapon, success, cat) + sommeDesModificateursDR(lignesDuService(piece.weapon, cat).map(ligneAuDR)); // LDB 62 l.288, l.323
+    const gunDR = dr + attackDRAdjust(piece.weapon, success, cat) + sommeDesModificateursDR(lignesDuService(piece.weapon, cat).map(ligneAuDR)); // LDB 62 l.286, l.321
     return { ...piece, issue: issueAgregee(gunDR, success), reload: piece.weapon.reload ?? 0 };
   });
 }

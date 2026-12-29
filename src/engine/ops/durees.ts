@@ -118,7 +118,7 @@ export const OPS_DE_LA_DUREE = {
     if (o.effet) removeActiveEffects(target, (e) => e.effectId === o.effet, sortie, cat);
     // CRB 071 l.541
     const relaye = reecrireFlow(o.flow, (n) => (n.kind === 'test' ? { ...n, test: contreLIncantation(n.test, ctx) } : n));
-    // VDM 05 l.397
+    // VDM 33 l.167
     const flow = ctx.location ? reecrireLesOps(relaye, (op) => {
       if (op.op !== 'damageArmour' || !op.atHitLocation) return op;
       return { op: op.op, localisation: ctx.location };
@@ -295,9 +295,9 @@ export const OPS_DE_LA_DUREE = {
     const { durationRounds: _rounds, durationMinutes: _minutes, durationHours: _heures, penitences: _penitences, sansEcheance: _sans, jusquALaFinDuProchainTour: _tour, finDeRencontre: _rencontre, ...posee } = o;
     appliquer(posee, duration.scale === 'permanent' ? undefined : duration);
   },
-  // CRB 047 l.89 ; ZI 13 l.518
+  // CRB 047 l.89 ; ZI 47 l.87
   leverLEffetDurable: (o, { target, ctx, cat, sortie, sur, absorber }) => {
-    if (o.spell && !o.unSeul) { dissipateSpell([target], o.spell.id, lanceurLeve(o.spell.id, ctx), sortie, cat); return; } // LDB 46 l.160
+    if (o.spell && !o.unSeul) { dissipateSpell([target], o.spell.id, lanceurLeve(o.spell.id, ctx), sortie, cat); return; } // LDB 46 l.163
     const portes: Applique = [];
     const vise = effetVise(o, ctx, cat);
     const premier = o.spell && target.activeEffects?.find((e) => !e.enchantRef && vise(e)); // LRCC 23 l.361
@@ -313,7 +313,7 @@ export const OPS_DE_LA_DUREE = {
     retirerLesPions(target, pionVise(o, target, ctx, cat), portes, cat);
     absorber(portes);
   },
-  // ZI 13 l.640
+  // ZI 47 l.205
   prolongerLEffet: (o, { target, ctx, cat, sujets, appliquer }) => {
     const deLui = vientDeLObjet(o.origine.id, cat);
     const durees = (target.activeEffects ?? []).flatMap((e) => (!e.enchantRef && deLui(e) && e.duration.scale === 'clock' ? [e.duration] : []));
@@ -323,7 +323,7 @@ export const OPS_DE_LA_DUREE = {
     for (const d of durees) d.until = fin;
     appliquer({ ...o, heures });
   },
-  // MSRC 04 l.211
+  // MSRC 10 l.115
   suspendreLObjet: (o, { target, ctx, cat, sortie, appliquer, applyOps }) => {
     const duree = durationFromCtx(ctx);
     if (o.armure) {
@@ -348,7 +348,7 @@ export const OPS_DE_LA_DUREE = {
       appliquer({ op: 'suspendreLObjet', origine: { id: id as Id<'trapping'> } }, duree);
     }
   },
-  // CRB 070 l.208 ; EDOC 13 l.507
+  // CRB 070 l.208 ; EDOC 104 l.116
   oublierLeSort: (o, { target, ctx, cat, sujets, source, sortie, appliquer, lecteurDe }, rang) => {
     const oublie = sortOublie(target, o, ctx, () => lecteurDe(rang, desDeclaresDe(o, target, ctx))('sort'));
     const ecrits = ecritsOublies(target, o, ctx);
@@ -365,7 +365,7 @@ export const OPS_DE_LA_DUREE = {
     oublierLeSort(target, oublie);
     appliquer(nomme);
   },
-  // Lustria 86 l.82 ; EDOC 13 l.416
+  // Lustria 86 l.82 ; EDOC 104 l.25
   sortOuvert: (o, { target, ctx, cat, sortie, appliquer, applyOps }) => {
     if (estOpAChoix(o)) {
       const options = sortsDeToutDomaine(ctx.sourceSpellId, cat).map((s) => ({ key: s.id, label: libelleDeRef('spells', { id: s.id }, undefined, cat) }));
@@ -379,7 +379,7 @@ export const OPS_DE_LA_DUREE = {
     appliquer(o, duree);
   },
   narrative: (o, { ctx, sujets, sortie }) => {
-    if (ctx.nonIdentifie) return; // ADE II 04 l.41
+    if (ctx.nonIdentifie) return; // ADE II 21 l.41
     sortie.push({ sorte: 'narration', texte: dataLabel(o.texte), ...(o.count === undefined && !o.parDR ? {} : { nombre: Math.round(nombreParDR(o, sujets, ctx)) }) });
   },
 } satisfies Partial<JoueursDOps>;

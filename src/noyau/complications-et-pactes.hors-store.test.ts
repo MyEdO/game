@@ -63,7 +63,7 @@ const MAJEURE = { id: 'majeure-de-fixture', min: 1, max: 100, label: 'Majeure', 
 /** L'attribut d'un Domaine à la touche. CCF 14 l.29 */
 const HERITAGE = { effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'si', condition: { kind: 'all', of: [{ kind: 'woundsDealt', op: '>', value: 0 }, { kind: 'slThreshold', op: '>=', value: 3 }] },
   alors: ops('target', { op: 'wounds', amount: { times: { of: { times: { of: { dr: true }, facteur: 2 } }, facteur: { minimum: 1, of: { sum: [{ indiceOf: true }, { times: { of: { surLaCible: { bonusOf: 'endurance' } }, facteur: -1 } }] } } } }, ignoreTB: true, ignoreAP: true, localisation: 'corps' }) } }] };
-/** L'attribut d'un Domaine qui ne frappe que les adversaires. LDB 48 l.838 */
+/** L'attribut d'un Domaine qui ne frappe que les adversaires. LDB 48 l.836 */
 const SORCELLERIE = { effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'si', condition: { kind: 'relation', who: 'target', is: 'adversaire' }, alors: ops('target', { op: 'condition', id: { id: 'hemorragique' } }) } }] };
 /** Une rangée qui fait haïr le lanceur à qui manque son Test. TOS 27 l.40 */
 const HAINEUSE = { ...RANGEE, test: { test: RANGEE.test.test, echec: [{ op: 'grantPsychTrait', psychType: { id: 'haine' }, envers: 'porteur' }] } };
@@ -178,7 +178,7 @@ describe('la rangée d’une Complication (TOS 27 l.39-46)', () => {
   });
 });
 
-describe('l’attribut d’un Domaine à la touche (CCF 14 l.29 ; LDB 48 l.838)', () => {
+describe('l’attribut d’un Domaine à la touche (CCF 14 l.29 ; LDB 48 l.836)', () => {
   /** Ce que la cible perd au Sort `sort` jeté à `de`, et ses pions Hémorragique, sous l'attribut `domaine`. */
   const toucher = (domaine: object, de: number, sort = TRAIT.id, endurance = 30) => {
     banc.recomposer(catalogue({ domaine }));

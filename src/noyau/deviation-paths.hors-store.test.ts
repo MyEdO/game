@@ -186,11 +186,11 @@ describe('Projectile magique — Déviation lue sur la pièce (LDB 63 l.13, l.30
 });
 
 // ── Recompte à PA−n : les pas de Dégâts ne changent pas l'écart ────────────────
-describe('Projectile magique — recompte à PA−n (LDB 63 l.32 ; VDM 02 l.198)', () => {
+describe('Projectile magique — recompte à PA−n (LDB 63 l.32 ; VDM 10 l.198)', () => {
   const caster = mage('ennemi', 'C');
   const cr: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(2), isCritical: true, isFumble: false };
 
-  // Les Blessures d'une touche Déviée se relisent à PA−n avec les MÊMES pas de Dégâts (`VDM 02 l.198`) :
+  // Les Blessures d'une touche Déviée se relisent à PA−n avec les MÊMES pas de Dégâts (`VDM 10 l.198`) :
   // l'écart PA−1 ne dépend pas des pas alloués.
   it('avec des pas de Dégâts alloués (Surincantation VDM) → même écart PA−1 qu\'à 0 pas', () => {
     setRule('magie-vdm-incantation', true);
@@ -437,13 +437,13 @@ describe('Mêlée — Déviation sur dépassement (overkill, LDB 18 l.53 + 63 l.
 });
 
 // ── Projectile : relance de la Localisation sous (B) ──────────────────────────
-// LDB 18 l.53, l.55 ; LDB 46 l.30 ; AA 07 l.36 ; #1595 c.6226467544.
+// LDB 18 l.53, l.55 ; LDB 46 l.30 ; AA 45 l.15 ; #1595 c.6226467544.
 describe("Projectile — relance de la Localisation par le Coup Critique (LDB 18 l.53, l.55 ; #1595 c.6226467544)", () => {
   const GRAINE = 5;
   const jet: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(2), isCritical: false, isFumble: false };
   beforeEach(() => { banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' })); seedBattleRng(GRAINE); });
 
-  /** Le Projectile sur une cible hors Mort subite (AA 07 l.67), un témoin garde le combat ouvert. */
+  /** Le Projectile sur une cible hors Mort subite (AA 45 l.45), un témoin garde le combat ouvert. */
   function projectile(over: Partial<Combatant>, critique: boolean): { touche: HitLocation; journal: CritiqueDuCombattant[] } {
     const caster = mage('heros', 'h-mage');
     const t = mk('ennemi', 'e-cible', { talents: [{ talentId: 'chanceux', times: 1 }] as never, ...over });

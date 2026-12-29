@@ -84,7 +84,7 @@ it('l’aperçu d’une arme ignore l’UID de l’objet du catalogue fourni', (
   expect(weaponFromItem(objet, undefined, undefined, undefined, catalogueDuProcessus()).uid).toBe(objet.uid);
 });
 
-describe('isOffHandEligible (LDB 14 l.138 — main secondaire)', () => {
+describe('isOffHandEligible (LDB 14 l.136 — main secondaire)', () => {
   it('arme à distance NON-pistolet (Arc) → exclue', () => {
     expect(isOffHandEligible(itemFromTrappingById('arc', idsDeTest, undefined, undefined, catalogueDuProcessus())!, catalogueDuProcessus())).toBe(false);
   });
@@ -104,7 +104,7 @@ describe('unarmedWeapon (Mains nues canoniques, LDB 62 l.28)', () => {
   });
 });
 
-describe('machine de guerre (Qualité `equipe` — ADE II 8 l.233) : jamais en loadout SOLO', () => {
+describe('machine de guerre (Qualité `equipe` — ADE II 29 l.124) : jamais en loadout SOLO', () => {
   const heroWith = (items: ItemInstance[], lo?: { loadouts: any[]; activeLoadoutId: string }): Combatant =>
     (blessuresSurLeProfil({ id: 'h', label: 'H', kind: 'heros', characteristics: { force: 30, endurance: 30 } as any, items,
        talents: [], skills: [], conditions: [], wounds: blessuresDeBase(10), advantage: elanFixe(0), ...lo }) as unknown as Combatant);
@@ -122,7 +122,7 @@ describe('machine de guerre (Qualité `equipe` — ADE II 8 l.233) : jamais en l
     expect(itemFromTrappingById('baliste', idsDeTest, undefined, undefined, catalogueDuProcessus())).toBeNull();
   });
 
-  it('belier-ade2 : sous-type armes-de-siege et empreinte 2 (#210, ADE II 8 l.239/258)', () => {
+  it('belier-ade2 : sous-type armes-de-siege et empreinte 2 (#210, ADE II 29 l.130/149)', () => {
     const t = findSiegeEngineById('belier-ade2')!;
     expect(t.subType?.id).toBe('armes-de-siege');
     expect(t.siegeFootprint).toBe(2);
@@ -151,7 +151,7 @@ describe('ensureDefaultLoadout', () => {
   const hero = (items: ItemInstance[]): Combatant =>
     ({ id: 'h', label: 'H', kind: 'heros', items } as unknown as Combatant);
 
-  it('le 2nd set tient une 2e arme à distance éligible en secondaire sous une principale éligible à 1 main (LDB 14 l.138)', () => {
+  it('le 2nd set tient une 2e arme à distance éligible en secondaire sous une principale éligible à 1 main (LDB 14 l.136)', () => {
     const pistolet = (uid: string) => ({ ...itemFromTrappingById('pistolet', idsDeTest, undefined, undefined, catalogueDuProcessus())!, uid, equipped: true });
     const arc = w('arc', 'Arc', { kind: 'distance', subType: 'Arc', hands: 2, equipped: true, damage: { plusBF: false, flat: 9 } });
     const deux = hero([pistolet('p1'), pistolet('p2')]);
@@ -189,8 +189,8 @@ describe('couches d’armure (LDB 63) — armourLayer / equipConflicts', () => {
   const hero = (items: ItemInstance[]): Combatant => ({ id: 'h', items } as unknown as Combatant);
 
   it('armourLayer lit la donnée réelle : Cuir souple / Flexible (Mailles) / rigide (Cuir bouilli, Plate)', () => {
-    expect(armourLayer(itemFromTrappingById('justaucorps-de-cuir', idsDeTest, undefined, undefined, catalogueDuProcessus())!, catalogueDuProcessus())).toBe('souple'); // subType Cuir souple (LDB 63 l.41)
-    expect(armourLayer(itemFromTrappingById('chemise-de-mailles', idsDeTest, undefined, undefined, catalogueDuProcessus())!, catalogueDuProcessus())).toBe('flexible'); // qualité Flexible (l.105-106)
+    expect(armourLayer(itemFromTrappingById('justaucorps-de-cuir', idsDeTest, undefined, undefined, catalogueDuProcessus())!, catalogueDuProcessus())).toBe('souple'); // subType Cuir souple (LDB 63 l.39)
+    expect(armourLayer(itemFromTrappingById('chemise-de-mailles', idsDeTest, undefined, undefined, catalogueDuProcessus())!, catalogueDuProcessus())).toBe('flexible'); // qualité Flexible (LDB 63 l.47)
     expect(armourLayer(itemFromTrappingById('plastron-de-cuir', idsDeTest, undefined, undefined, catalogueDuProcessus())!, catalogueDuProcessus())).toBe('rigide'); // Cuir bouilli
     expect(armourLayer(itemFromTrappingById('plastron', idsDeTest, undefined, undefined, catalogueDuProcessus())!, catalogueDuProcessus())).toBe('rigide'); // Plate
   });
@@ -302,7 +302,7 @@ describe('inventaireDesDotations — quantité d’une dotation (LDB 74 l.41 ; `
     const items = inventaireTire([{ id: 'fleche', count: { fixed: 12 } }], makeRNG(5), idsDeTest, catalogueDuProcessus());
     expect(items.map((i) => i.qty)).toEqual([12]);
   });
-  it('Petites munitions et poudre : un lot de 12 à l’achat (AA 08 l.499)', () => {
+  it('Petites munitions et poudre : un lot de 12 à l’achat (AA 62 l.67)', () => {
     expect(itemFromTrappingById('petites-munitions-et-poudre', idsDeTest, undefined, undefined, catalogueDuProcessus())!.qty).toBe(12);
   });
 });
@@ -348,7 +348,7 @@ describe('isWearable — objet PORTABLE sur le corps (#640, LDB 61 l.21 / LDB 73
   });
 });
 
-/** LDB 85 l.325, l.447 ; LDB 63 l.19 ; LDB 62 l.135 */
+/** LDB 85 l.325, l.447 ; LDB 63 l.19 ; LDB 62 l.133 */
 describe('endommagerLEquipementPorte — toutes les Armures et Armes portées subissent 1 Dégât', () => {
   const porteur = (items: ItemInstance[], main?: string, off?: string): Combatant => {
     const c = (blessuresSurLeProfil({ id: 'h', label: 'H', kind: 'heros', characteristics: { force: 30, endurance: 30 } as any, items, armour: emptyArmour(),
@@ -358,7 +358,7 @@ describe('endommagerLEquipementPorte — toutes les Armures et Armes portées su
     return c;
   };
 
-  it('Arme improvisée du catalogue : inutile dès son premier Dégât (LDB 62 l.135)', () => {
+  it('Arme improvisée du catalogue : inutile dès son premier Dégât (LDB 62 l.133)', () => {
     const it0 = { ...itemFromTrappingById('arme-improvisee', idsDeTest, undefined, undefined, catalogueDuProcessus())!, uid: 'chaise', equipped: true };
     const c = porteur([it0], 'chaise');
     expect(endommagerLEquipementPorte(c, catalogueDuProcessus()).faits).toMatchObject([{ objet: { id: 'arme-improvisee' }, issue: 'brisee' }]);
@@ -380,7 +380,7 @@ describe('Munitions & rechargement', () => {
     const fleche = itemFromTrappingById('fleche', idsDeTest, undefined, undefined, catalogueDuProcessus())!;
     const w = weaponWithAmmo(arc, fleche, catalogueDuProcessus());
     expect(w.qualities.some((q) => q.id === 'empaleuse')).toBe(true); // runtime = id
-    // LDB 62 l.115
+    // LDB 62 l.113
     expect(damageString(w.damage)).toBe('+9');
   });
   describe('weaponWithAmmo : qualité de la munition majorée (+N) ou à Indice (#4346, #4361)', () => {
@@ -392,10 +392,10 @@ describe('Munitions & rechargement', () => {
     );
     const indice = (w: Weapon, id: string) => w.qualities.find((q) => q.id === id)?.value;
     it.each([
-      ['tromblon', 'petites-munitions-et-poudre', 'a-explosion', 4], // Explosion 3 + 1 : LDB 62 l.123, arbitrage #4346 « +1 (Recommandé) »
+      ['tromblon', 'petites-munitions-et-poudre', 'a-explosion', 4], // Explosion 3 + 1 : LDB 62 l.121, arbitrage #4346 « +1 (Recommandé) »
       ['tromblon-a-meche', 'petites-munitions-et-poudre', 'a-explosion', 1], // arme sans Explosion : arbitrage #4346 « La qualité à N (Recommandé) »
-      ['tromblon-a-meche', 'ferraille-et-poudre', 'tir-de-zone', 6], // Tir de zone 3 + 3 : AA 08 l.496
-      ['mortier-a-main', 'grappin-munition', 'recharge', 4], // Recharge 2 + 2 : AA 08 l.497
+      ['tromblon-a-meche', 'ferraille-et-poudre', 'tir-de-zone', 6], // Tir de zone 3 + 3 : AA 62 l.64
+      ['mortier-a-main', 'grappin-munition', 'recharge', 4], // Recharge 2 + 2 : AA 62 l.65
       ['mortier-ade2', 'bombe-incendiaire-mortier', 'a-explosion', 4], // la munition remplace : arbitrage #4361 « Celle de la munition (Recommandé) »
       ['canon-ade2', 'boulet-et-poudre', 'a-explosion', 2],
     ])('%s + %s : %s %d, et l’arme tirée ne porte aucune majoration', (armeId, munitionId, qualite, attendu) => {
@@ -403,7 +403,7 @@ describe('Munitions & rechargement', () => {
       expect(indice(w, qualite)).toBe(attendu);
       expect(w.qualities.filter((q) => q.majoration != null)).toEqual([]);
     });
-    it('`reload` de l’arme tirée suit la Recharge fusionnée : mortier à main + grappin → 4 (AA 08 l.497 ; #4417)', () => {
+    it('`reload` de l’arme tirée suit la Recharge fusionnée : mortier à main + grappin → 4 (AA 62 l.65 ; #4417)', () => {
       expect(tir('mortier-a-main', 'grappin-munition').reload).toBe(4);
     });
     it('une qualité de munition sans Indice laisse celle de l’arme inchangée (Empaleuse de la Flèche)', () => {
@@ -418,38 +418,38 @@ describe('Munitions & rechargement', () => {
     expect(list.length).toBe(1);
     expect(list[0].label).toBe('Flèche');
   });
-  it('compatibleAmmo : Poudre noire ET Ingénierie acceptent les munitions « Poudre noire et ingénierie » (LDB 62 l.120)', () => {
+  it('compatibleAmmo : Poudre noire ET Ingénierie acceptent les munitions « Poudre noire et ingénierie » (LDB 62 l.118)', () => {
     const c = { items: [itemFromTrappingById('balle-et-poudre', idsDeTest, undefined, undefined, catalogueDuProcessus())] } as unknown as Combatant;
     const pistolet: Weapon = { label: 'Pistolet', type: 'distance', damage: { plusBF: false, flat: 8 }, qualities: [{ id: 'pistolet' }], subType: 'poudre-noire', reload: 1 };
     const arqRep: Weapon = { label: 'Arquebus à répétition', type: 'distance', damage: { plusBF: false, flat: 9 }, qualities: [], subType: 'ingenierie', reload: 5 };
     expect(compatibleAmmo(findTrappingById, c, pistolet, catalogueDuProcessus()).map((a) => a.label)).toContain('Balle et Poudre');
     expect(compatibleAmmo(findTrappingById, c, arqRep, catalogueDuProcessus()).map((a) => a.label)).toContain('Balle et Poudre');
   });
-  it('compatibleAmmo : une arme de siège ne charge que les munitions de sa fiche (AA 10 l.150 ; MDG 12 l.412-426)', () => {
+  it('compatibleAmmo : une arme de siège ne charge que les munitions de sa fiche (AA 78 l.17 ; MDG 57 l.45-59)', () => {
     const c = { items: ['carreau-de-baliste', 'mitraille-et-poudre', 'bombe-de-mortier'].map((id) => itemFromTrappingById(id, idsDeTest, undefined, undefined, catalogueDuProcessus())) } as unknown as Combatant;
     const canon = armeDePosteDeTest('canon-moyen');
     expect(compatibleAmmo(findTrappingById, c, canon, catalogueDuProcessus()).map((a) => a.trappingId)).toEqual(['mitraille-et-poudre']);
   });
-  describe('munitions d’Aux Armes : chacune se charge dans sa famille d’arme (AA 08 l.366-381, l.486-500 ; #4356)', () => {
+  describe('munitions d’Aux Armes : chacune se charge dans sa famille d’arme (AA 59 l.29-44, AA 62 l.54-68 ; #4356)', () => {
     const MUNITIONS_AA = ['baton-pointu', 'fleche-barbelee', 'fleche-bodkin', 'bille-de-plomb', 'caillou', 'balle-de-gros-calibre-et-poudre', 'bombe-explosive', 'cartouche-en-papier', 'cartouche-et-poudre-de-precision', 'ferraille-et-poudre', 'grappin-munition', 'poudre-impregnee-d-aqshy'];
     const porteur = () => ({ items: MUNITIONS_AA.map((id) => itemFromTrappingById(id, idsDeTest, undefined, undefined, catalogueDuProcessus())!) }) as unknown as Combatant;
     const arme = (id: string) => weaponFromItem(itemFromTrappingById(id, idsDeTest, undefined, undefined, catalogueDuProcessus())!, undefined, undefined, undefined, catalogueDuProcessus());
     const chargees = (id: string) => compatibleAmmo(findTrappingById, porteur(), arme(id), catalogueDuProcessus()).map((a) => a.trappingId);
-    it('Arc : bâton pointu, flèches barbelée et bodkin, rien d’autre (AA 08 l.372-376)', () => {
+    it('Arc : bâton pointu, flèches barbelée et bodkin, rien d’autre (AA 59 l.35-39)', () => {
       expect(chargees('arc').sort()).toEqual(['baton-pointu', 'fleche-barbelee', 'fleche-bodkin']);
     });
-    it('Fronde : bille de plomb et caillou, rien d’autre (AA 08 l.378-380)', () => {
+    it('Fronde : bille de plomb et caillou, rien d’autre (AA 59 l.41-43)', () => {
       expect(chargees('fronde').sort()).toEqual(['bille-de-plomb', 'caillou']);
     });
     it.each([
-      ['tromblon', ['ferraille-et-poudre']], // AA 08 l.482
-      ['arquebuse', ['cartouche-en-papier', 'cartouche-et-poudre-de-precision', 'poudre-impregnee-d-aqshy']], // AA 08 l.528-530, l.542
-      ['haquebute', ['balle-de-gros-calibre-et-poudre']], // AA 08 l.517
-      ['mortier-a-main', ['balle-de-gros-calibre-et-poudre', 'bombe-explosive', 'grappin-munition']], // AA 08 l.517, l.521, l.534
-    ])('%s charge %j (AA 08 l.487)', (id, attendues) => {
+      ['tromblon', ['ferraille-et-poudre']], // AA 62 l.50
+      ['arquebuse', ['cartouche-en-papier', 'cartouche-et-poudre-de-precision', 'poudre-impregnee-d-aqshy']], // AA 64 l.15-17, l.29
+      ['haquebute', ['balle-de-gros-calibre-et-poudre']], // AA 64 l.5
+      ['mortier-a-main', ['balle-de-gros-calibre-et-poudre', 'bombe-explosive', 'grappin-munition']], // AA 64 l.5, l.9, l.21
+    ])('%s charge %j (AA 62 l.56)', (id, attendues) => {
       expect(chargees(id)).toEqual(expect.arrayContaining(attendues));
     });
-    it('Porte : la Ferraille chargée dans un tromblon part au tir avec ses Dégâts, Infecté et sa Portée moitié (AA 08 l.495, l.532)', () => {
+    it('Porte : la Ferraille chargée dans un tromblon part au tir avec ses Dégâts, Infecté et sa Portée moitié (AA 62 l.63, AA 64 l.19)', () => {
       const c = porteur();
       const tromblon = { ...arme('tromblon'), ammoUid: c.items!.find((a) => a.trappingId === 'ferraille-et-poudre')!.uid };
       loadWeapon(findTrappingById, c, tromblon, undefined, catalogueDuProcessus());
@@ -467,33 +467,33 @@ describe('Munitions & rechargement', () => {
     const munitions = trappings.filter((t) => t.categorie === 'ammunition');
     const charge = (armeId: string, munitionId: string) => chargeLArme(findTrappingById, objet(munitionId), objet(armeId), catalogueDuProcessus());
     const armesQuiChargent = (munitionId: string) => distances.filter((a) => charge(a.id, munitionId)).map((a) => a.id).sort();
-    it('Pistolet : balle et poudre seule parmi les munitions à poudre que le livre réserve (LDB 62 l.131 ; AA 08 l.517, l.521, l.534 ; ADE II 02 l.709)', () => {
+    it('Pistolet : balle et poudre seule parmi les munitions à poudre que le livre réserve (LDB 62 l.129 ; AA 64 l.5, l.9, l.21 ; ADE II 12 l.67)', () => {
       expect(charge('pistolet', 'balle-et-poudre')).toBe(true);
       for (const m of ['petites-munitions-et-poudre', 'munitions-improvisees-et-poudre', 'ferraille-et-poudre', 'balle-crache-plomb', 'boulet-crache-plomb', 'grappin-munition', 'bombe-explosive'])
         expect(charge('pistolet', m), m).toBe(false);
     });
-    it.each(['tromblon', 'tromblon-a-meche'])('%s : petites munitions, ferraille, munitions improvisées (LDB 62 l.131 ; AA 08 l.482)', (id) => {
+    it.each(['tromblon', 'tromblon-a-meche'])('%s : petites munitions, ferraille, munitions improvisées (LDB 62 l.129 ; AA 62 l.50)', (id) => {
       for (const m of ['petites-munitions-et-poudre', 'ferraille-et-poudre', 'munitions-improvisees-et-poudre']) expect(charge(id, m), m).toBe(true);
     });
     it.each([
-      ['grappin-munition', ['mortier-a-main']], // AA 08 l.534
-      ['bombe-explosive', ['mortier-a-main']], // AA 08 l.521-523
-      ['balle-de-gros-calibre-et-poudre', ['haquebute', 'mortier-a-main']], // AA 08 l.517
-      ['balle-crache-plomb', ['canon-crache-plomb']], // ADE II 02 l.709
-      ['boulet-crache-plomb', ['canon-crache-plomb']], // ADE II 02 l.709
+      ['grappin-munition', ['mortier-a-main']], // AA 64 l.21
+      ['bombe-explosive', ['mortier-a-main']], // AA 64 l.9-11
+      ['balle-de-gros-calibre-et-poudre', ['haquebute', 'mortier-a-main']], // AA 64 l.5
+      ['balle-crache-plomb', ['canon-crache-plomb']], // ADE II 12 l.67
+      ['boulet-crache-plomb', ['canon-crache-plomb']], // ADE II 12 l.67
     ])('les armes à distance qui chargent %s : exactement %j', (munitionId, attendues) => {
       expect(armesQuiChargent(munitionId)).toEqual(attendues);
     });
     it.each([
-      ['tromblon', 'petites-munitions-et-poudre'], // AA 08 l.482
-      ['mortier-a-main', 'bombe-explosive'], // AA 08 l.509
-      ['canon-crache-plomb', 'balle-crache-plomb'], // ADE II 02 l.709
+      ['tromblon', 'petites-munitions-et-poudre'], // AA 62 l.50
+      ['mortier-a-main', 'bombe-explosive'], // AA 63 l.9
+      ['canon-crache-plomb', 'balle-crache-plomb'], // ADE II 12 l.67
     ])('%s : sa munition représentative est %s', (armeId, munitionId) => {
       expect(objet(armeId).defaultAmmo).toBe(munitionId);
     });
-    /** Les munitions de la famille de l’arme qui se chargent hors des armes qui les nomment. ADE I 08 l.99 */
+    /** Les munitions de la famille de l’arme qui se chargent hors des armes qui les nomment. ADE I 41 l.99 */
     const horsDeLeursArmes = (a: (typeof distances)[number]) => munitions.filter((m) => m.qualitesHorsArme && ammoFamily(m.subType?.id, catalogueDuProcessus()) === ammoFamily(a.subType?.id, catalogueDuProcessus())).map((m) => m.id);
-    it('une arme qui nomme ses munitions charge sa liste, siège compris, et celles qui se chargent hors de leurs armes (AA 10 l.150 ; MDG 12 l.412-426 ; ADE I 08 l.99)', () => {
+    it('une arme qui nomme ses munitions charge sa liste, siège compris, et celles qui se chargent hors de leurs armes (AA 78 l.17 ; MDG 57 l.45-59 ; ADE I 41 l.99)', () => {
       for (const a of distances.filter((t) => t.munitions?.length))
         expect(munitions.filter((m) => charge(a.id, m.id)).map((m) => m.id).sort(), a.id).toEqual([...new Set([...a.munitions!, ...horsDeLeursArmes(a)])].sort());
     });
@@ -505,7 +505,7 @@ describe('Munitions & rechargement', () => {
         && !munitions.some((m) => chargeLArme(findTrappingById, { trappingId: m.id, subType: m.subType?.id }, a, cat)));
       expect(affamees.map((a) => a.trappingId)).toEqual([]);
     });
-    it('une arme sans liste charge sa famille moins les munitions qu’une arme nomme, hors celles qui se chargent hors de leurs armes (ADE I 08 l.99)', () => {
+    it('une arme sans liste charge sa famille moins les munitions qu’une arme nomme, hors celles qui se chargent hors de leurs armes (ADE I 41 l.99)', () => {
       const nommees = new Set(trappings.flatMap((t) => t.munitions ?? []).filter((id) => !findTrappingById(id)?.qualitesHorsArme));
       for (const a of distances.filter((t) => !t.munitions)) {
         const famille = ammoFamily(a.subType?.id, catalogueDuProcessus());
@@ -582,7 +582,7 @@ describe('hydratePoste (#222) — réf catalogue → arme hydratée, fail-fast',
     expect(() => hydratePoste({ engin: { id: trappingId } }, 'poste-de-test', catalogueDuProcessus())).toThrow(/Engin de siège inconnu/);
   });
 
-  it('coffre : chaque munition est le gabarit du catalogue à sa quantité, sous l’uid de sa place ; la choisie la désigne (MDG 12 l.412-426)', () => {
+  it('coffre : chaque munition est le gabarit du catalogue à sa quantité, sous l’uid de sa place ; la choisie la désigne (MDG 57 l.45-59)', () => {
     const p = hydratePoste({ engin: { id: 'canon-moyen' }, munitions: { 'boulet-et-poudre': 12, 'mitraille-et-poudre': 4 }, selectedAmmo: { id: 'mitraille-et-poudre' } }, 'poste-de-test', catalogueDuProcessus());
     expect(p.ammo).toEqual([
       { ...gabaritDObjet('boulet-et-poudre', undefined, undefined, catalogueDuProcessus()), uid: 'poste-de-test-boulet-et-poudre', qty: 12 },
@@ -592,7 +592,7 @@ describe('hydratePoste (#222) — réf catalogue → arme hydratée, fail-fast',
   });
 });
 
-describe('axe d’ALLONGE — ids STABLES (LDB 62 l.156-164)', () => {
+describe('axe d’ALLONGE — ids STABLES (LDB 62 l.154-162)', () => {
   it('les libellés d’Allonge du catalogue tombent sur l’axe, dans l’ordre RAW', () => {
     const catalogue = [...new Set(trappings.map((t) => t.reach).filter((r): r is NonNullable<typeof r> => !!r))];
     // Toute Allonge du CATALOGUE tombe sur l'axe, SAUF « Variable » — la valeur que le livre imprime
@@ -643,7 +643,7 @@ describe('arme dérivée (Crochet) — objet source et destruction', () => {
   });
 });
 
-// LDB 62 l.143
+// LDB 62 l.141
 describe('Cavalerie (2M) tenue par un cavalier MONTÉ', () => {
   const cavalier = (monte: boolean): Combatant => {
     const c = { id: 'h', kind: 'heros', label: 'Cavalier', characteristics: {}, conditions: [], traits: [], activeEffects: [], weapons: [], items: [{ ...itemFromTrappingById('marteau-a-bec-de-corbin', idsDeTest, undefined, undefined, catalogueDuProcessus())!, uid: 'm1', equipped: true }, { ...itemFromTrappingById('bouclier', idsDeTest, undefined, undefined, catalogueDuProcessus())!, uid: 'b1', equipped: true }], loadouts: [{ id: 'lo', secondaire: 'b1' }], activeLoadoutId: 'lo' } as unknown as Combatant;
@@ -668,7 +668,7 @@ describe('Cavalerie (2M) tenue par un cavalier MONTÉ', () => {
   });
 });
 
-/** LDB 62 l.84-89, l.115-116, l.122 */
+/** LDB 62 l.84-89, l.113-114, l.120 */
 describe('porteeDeTir — la Portée de l’arme aux mains de SON tireur', () => {
   const tireur = (items: Combatant['items']): Combatant => blessuresSurLeProfil({
     id: 'h', label: 'T', kind: 'heros',

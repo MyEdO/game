@@ -1,6 +1,6 @@
 /**
  * #7465 — le familier de sorts lance hors combat les Sorts qu'il a appris : il incante, focalise et dissipe comme un héros,
- * ce que son geste écrit reste sur lui, sauvegarde relue, et le groupe reste le groupe. VDM 02 l.381, l.509 ; VDM 13 l.284
+ * ce que son geste écrit reste sur lui, sauvegarde relue, et le groupe reste le groupe. VDM 12 l.23, l.151 ; VDM 82 l.104
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -80,7 +80,7 @@ function jouer(de: number, ...suite: number[]) {
 }
 const relire = () => { chargerSurLeBanc(banc, sauverLeBanc(banc)); };
 
-describe('la naissance (VDM 13 l.284)', () => {
+describe('la naissance (VDM 82 l.104)', () => {
   it.each(['familier-de-sorts', 'familier-de-pouvoir', 'familier-de-combat'] as const)('« %s » naît sans aucun sort, à la fiche comme en combat', (fiche) => {
     const { bete } = naitre(fiche);
     expect(possession().corps!.spells).toEqual([]);
@@ -95,7 +95,7 @@ describe('la naissance (VDM 13 l.284)', () => {
   });
 });
 
-describe('incanter hors combat (VDM 02 l.509)', () => {
+describe('incanter hors combat (VDM 12 l.151)', () => {
   it('réussi : l’effet est sur la bête, y reste après sauvegarde relue', () => {
     const { bete } = sorcier(ARMURE);
     expect(ficheDuPorteur(g(), bete)!.sorts).toHaveLength(1);
@@ -175,7 +175,7 @@ describe('incanter hors combat (VDM 02 l.509)', () => {
   });
 });
 
-describe('le composant d’un Sort lancé hors combat (LDB 46 l.111-113 ; maison)', () => {
+describe('le composant d’un Sort lancé hors combat (LDB 46 l.114-116 ; maison)', () => {
   it.each<[string, string[], string[], string[], string[]]>([
     ['le sien d’abord', ['sien'], ['du-maitre'], [], ['du-maitre']],
     ['à défaut, celui de son maître', [], ['du-maitre'], [], []],
@@ -269,7 +269,7 @@ it('Dégradation : la bête suivie, loin du groupe engagé, meurt à son terme (
   expect([possession().destroyed, !!lu(maitre).dead]).toEqual([true, false]);
 });
 
-describe('dissiper hors combat (LDB 46 l.158-162)', () => {
+describe('dissiper hors combat (LDB 46 l.161-165)', () => {
   it('le Sort que la bête porte, par elle ou par son maître', () => {
     const { bete, maitre } = sorcier(ARMURE);
     for (const qui of [bete, maitre]) {
@@ -321,7 +321,7 @@ it('le groupe reste le groupe ; des PX du groupe, la bête n’a que la moitié 
   expect(possession().corps!.xp).toBe(xp! + 5);
 });
 
-it('la potion qu’un familier créé tient en son sac ne le soigne pas : son usage est refusé, elle y reste (VDM 13 l.548)', () => {
+it('la potion qu’un familier créé tient en son sac ne le soigne pas : son usage est refusé, elle y reste (VDM 83 l.189)', () => {
   const { bete } = sorcier(ARMURE);
   const potion = collectionDuCatalogue('trappings', g().catalogue).find((t) => t.id === 'potion-de-guerison')!;
   banc.setState({ possessions: [{ ...possession(), items: [{ uid: 'fiole', trappingId: potion.id, label: potion.label, qty: 1, enc: 0, qualities: [] } as never] }] });
@@ -330,7 +330,7 @@ it('la potion qu’un familier créé tient en son sac ne le soigne pas : son us
   expect([bete, possession().items]).toHaveLength(2);
 });
 
-describe('les Rituels d’un lanceur du Chaos (VDM 02 l.381, l.499)', () => {
+describe('les Rituels d’un lanceur du Chaos (VDM 12 l.23, l.141)', () => {
   const chaos = { kind: 'chaos', spec: 'tzeentch' } as const;
   it('« N’importe quel Domaine » et les Sorts d’Arcane communs, rien d’autre des Arcanes', () => {
     const cat = g().catalogue;

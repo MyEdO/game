@@ -26,7 +26,7 @@ const catalogue = trappings.slice();
 afterEach(() => setDataset('trappings', catalogue));
 
 describe('propriétés intrinsèques de l’objet (#2967)', () => {
-  /** LDB 62 l.58 ; AA 08 l.212 */
+  /** LDB 62 l.58 ; AA 53 l.23 */
   it('le profil hors Charge suit la capacité née sur un objet de campagne atypique', () => {
     const { item, objet } = porteurDObjetDeCampagne(idsDeTest, 'hache_naine', { capabilities: { improvisedWithoutCharge: true } }, CAT);
     const arme = weaponFromItem(item);
@@ -141,7 +141,7 @@ describe('propriétés intrinsèques de l’objet (#2967)', () => {
   });
 });
 
-describe('l’arme simple porte une lame selon sa forme (LDB 62 l.127, l.278)', () => {
+describe('l’arme simple porte une lame selon sa forme (LDB 62 l.125, l.276)', () => {
   it.each([['epee', true], ['hache', true], ['masse', false], ['marteau_guerre', false], ['demi_lance', false]] as const)('%s : %s', (forme, lame) => {
     const objet = itemFromTrappingById('arme-simple', idsDeTest, undefined, undefined, CAT)!;
     expect(choisirApparenceDObjet(objet, forme, (id) => entreeDe('trappings', id, CAT), CAT)).toBe(true);

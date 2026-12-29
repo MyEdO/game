@@ -1,5 +1,5 @@
 /** Les Vents Tourbillonnants qu'attire un objet : le Test d'Incantation d'un lanceur proche de son porteur en tire la force.
- *  ADE II 04 l.181 ; LDB 46 l.179-189 ; MyEdO/game#738 */
+ *  ADE II 21 l.179 ; LDB 46 l.182-192 ; MyEdO/game#738 */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -128,7 +128,7 @@ describe('ce que l’objet n’atteint pas', () => {
     expect(etapes().includes('ventsDuLancement')).toBe(false);
     expect(etapes().length).toBeGreaterThan(0);
   });
-  it('la Prière (LDB 46 l.181)', () => {
+  it('la Prière (LDB 46 l.184)', () => {
     const cat = catalogueAvec({ 'spells.json': [{ ...SORT_COMMUN, id: PRIERE, label: 'Prière sur soi', commun: undefined, famille: 'beni', ...surSoi } as never] });
     banc.recomposer(cat);
     combat(null, lanceur({ items: [venteux()], spells: [PRIERE], talents: [{ talentId: 'beni', spec: 'sigmar', times: 1 }], skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 30 }] as never }));

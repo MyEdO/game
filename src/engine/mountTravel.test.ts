@@ -1,6 +1,6 @@
 /**
- * Montures en voyage (EDOC 7) — moteur PUR : vitesse par allure (EDOC 07 l.140), endurance des
- * allures (l.142-146), séquelles des Incidents de monte (l.157-174), données verbatim
+ * Montures en voyage (EDOC 040-047) — moteur PUR : vitesse par allure (EDOC 043 l.5), endurance des
+ * allures (EDOC 043 l.7-11), séquelles des Incidents de monte (l.22-39), données verbatim
  * (`montures.json`). Monture = Possession `nature: 'bete'` (SOCLE POSSESSIONS #617/#618).
  */
 import { elanFixe } from './elan.testkit';
@@ -46,7 +46,7 @@ const mountOf = (creatureId: string, injury?: MountInjury): PartyMount => {
   return m;
 };
 
-describe('montures.json — table EDOC 07 verbatim (profils l.17-96, allures l.119-130)', () => {
+describe('montures.json — table EDOC 040-047 verbatim (profils EDOC 041 l.13-92, allures EDOC 041 l.111-122)', () => {
   it('les lignes de la table sont présentes, M/E/trot conformes', () => {
     expect(mountProfileById('chien')).toMatchObject({ m: 4, e: 20, trot: false });
     expect(mountProfileById('poney-ane-ou-mule')).toMatchObject({ m: 4, e: 45, trot: false });
@@ -90,7 +90,7 @@ it('le profil de la monture et son allure suivent le catalogue reçu', () => {
   }
 });
 
-describe('vitesse de voyage (EDOC 07 l.140 : M × 1,5 / 2,5 / 3 km/h)', () => {
+describe('vitesse de voyage (EDOC 043 l.5 : M × 1,5 / 2,5 / 3 km/h)', () => {
   it('Palefroi M7 : pas 10,5 — trot 17,5 — galop 21 km/h', () => {
     const m = mountOf('cheval-de-monte');
     expect(mountedSpeedKmh([m], 'pas')).toBeCloseTo(7 * 1.5);
@@ -103,16 +103,16 @@ describe('vitesse de voyage (EDOC 07 l.140 : M × 1,5 / 2,5 / 3 km/h)', () => {
     expect(mountedSpeedKmh([mountOf('cheval-de-monte'), mountOf('poney')], 'galop')).toBeCloseTo(4 * 3);
   });
 
-  it('Perte d’un fer : la bête reste au pas (l.166) quelle que soit l’allure du groupe', () => {
+  it('Perte d’un fer : la bête reste au pas (EDOC 043 l.32) quelle que soit l’allure du groupe', () => {
     expect(mountedSpeedKmh([mountOf('cheval-de-monte', 'perte-d-un-fer')], 'galop')).toBeCloseTo(7 * 1.5);
   });
 
-  it('une bête qui ne trotte pas (l.121-130) reste au pas quand le groupe trotte', () => {
+  it('une bête qui ne trotte pas (EDOC 041 l.113-122) reste au pas quand le groupe trotte', () => {
     expect(mountedSpeedKmh([mountOf('mule')], 'trot')).toBeCloseTo(4 * 1.5);
   });
 });
 
-describe('allures disponibles et endurance (EDOC 07 l.142-144)', () => {
+describe('allures disponibles et endurance (EDOC 043 l.7-9)', () => {
   it('le trot exige que TOUTES les bêtes trottent', () => {
     expect(availableAllures([mountOf('cheval-de-monte').profile])).toEqual(['pas', 'trot', 'galop']);
     expect(availableAllures([mountOf('cheval-de-monte').profile, mountOf('mule').profile])).toEqual(['pas', 'galop']);
@@ -128,7 +128,7 @@ describe('allures disponibles et endurance (EDOC 07 l.142-144)', () => {
 });
 
 describe('montures du groupe (bêtes possédées)', () => {
-  it('heroMount ignore les bêtes qui ne peuvent plus être montées (Boiteux/Patte brisée, l.157-163)', () => {
+  it('heroMount ignore les bêtes qui ne peuvent plus être montées (Boiteux/Patte brisée, EDOC 043 l.22-28)', () => {
     const h = hero();
     expect(heroMount(h, [beast(h.id, 'poney', 'boiteux')])).toBeUndefined();
     expect(heroMount(h, [beast(h.id, 'poney', 'patte-brisee')])).toBeUndefined();
@@ -144,14 +144,14 @@ describe('montures du groupe (bêtes possédées)', () => {
     expect(partyMounts([a, b], possessions).length).toBe(2);
   });
 
-  it('lameLedCapKmh : une bête Boiteuse menée plafonne à ½ vitesse de marche (l.157)', () => {
+  it('lameLedCapKmh : une bête Boiteuse menée plafonne à ½ vitesse de marche (EDOC 043 l.22)', () => {
     const a = hero({ id: 'a' });
     expect(lameLedCapKmh([a], [beast('a', 'cheval-de-monte', 'boiteux')])).toBeCloseTo((7 * 1.5) / 2);
     expect(lameLedCapKmh([hero()], [])).toBeNull();
   });
 });
 
-describe('lignesDesSequelles (EDOC 07 l.174 ; CRB 116 l.17-19)', () => {
+describe('lignesDesSequelles (EDOC 043 l.39 ; CRB 116 l.17-19)', () => {
   const SANGLE = { famille: 'circonstance', ref: { category: 'incidentsMonture', id: 'sangle-cassee' } };
 
   it('seule la Sangle cassée pèse sur Chevaucher, −20 en 4e, le même malus en DR au cœur 5e', () => {
@@ -166,7 +166,7 @@ describe('lignesDesSequelles (EDOC 07 l.174 ; CRB 116 l.17-19)', () => {
   });
 });
 
-describe('la bête forcée malgré ses séquelles (EDOC 07 l.159, l.167)', () => {
+describe('la bête forcée malgré ses séquelles (EDOC 043 l.24, l.32)', () => {
   const deferree = (ordre?: true): PartyMount => ({ ...mountOf('cheval-de-monte'), possession: blessee(['perte-d-un-fer'], ordre && { ordre }) });
 
   it('déferrée : au pas quoi que veuille le groupe ; forcée, à son allure', () => {
@@ -193,7 +193,7 @@ describe('la bête forcée malgré ses séquelles (EDOC 07 l.159, l.167)', () =>
   });
 });
 
-describe('heuresDeSurEndurance (EDOC 07 l.142-146)', () => {
+describe('heuresDeSurEndurance (EDOC 043 l.7-11)', () => {
   const palefroi = () => mountOf('cheval-de-monte'); // BE 4 : 4 h au trot, 2 h au galop
 
   it('dans l’endurance de l’allure : aucune heure de trop', () => {

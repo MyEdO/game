@@ -1,5 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
-/** MDG 13 l.162-305 */
+/** MDG 63 l.3-140, MDG 64 l.3 */
 import { z } from 'zod';
 import { document, tableTiree } from '../../grammaire/document';
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
@@ -13,7 +13,7 @@ import { listeCle } from '../../grammaire/collection-cle';
 export const file = 'sea-weather.json';
 export const famille = 'config';
 
-/** MDG 13 l.266-269 */
+/** MDG 63 l.103-106 */
 export const windAspectSchema = enumNomme({ arriere: 'vent arrière', lateral: 'vent latéral', face: 'vent de face' });
 const windEffectCell = nommerChamps(z.strictObject({
   pctSail: z.number().optional(),
@@ -29,11 +29,11 @@ const windEffectCell = nommerChamps(z.strictObject({
   virement: { label: 'Virement' },
 });
 const windEffectRow = z.record(windAspectSchema, windEffectCell);
-/** MDG 13 l.251-252 */
+/** MDG 63 l.91-92 */
 export const directionDeLaRoseSchema = z.enum(['dominant', 'nord', 'sud', 'ouest', 'est']);
 
 const champs = {
-  /** MDG 13 l.170 */
+  /** MDG 63 l.11 */
   table: tableTiree(
     nommerChamps(z.strictObject({
       ...plageSchema.shape,
@@ -61,7 +61,7 @@ const champs = {
       skillMods: z
         .array(
           nommerChamps(z.strictObject({
-            /** MDG 13 l.187-200 */
+            /** MDG 63 l.28-41 */
             skills: z.array(refOuSpec('skill')),
             mod: z.number(),
           }), { skills: { label: 'Compétences' }, mod: { label: 'Modificateur' } }),
@@ -97,7 +97,7 @@ const champs = {
     'id',
     { espace: {} },
   ),
-  /** MDG 13 l.275-285 ; MDG 12 l.258-266 */
+  /** MDG 63 l.112-122 ; MDG 56 l.63-71 */
   vents: listeCle(
     nommerChamps(z.strictObject({
       id: z.string(),
@@ -120,7 +120,7 @@ const champs = {
   ),
   windTickThreshold: z.number(),
   windTicksPerDay: z.number(),
-  /** MDG 13 l.251 */
+  /** MDG 63 l.91 */
   roseDesVents: tableTiree(
     nommerChamps(z.strictObject({
       ...plageSchema.shape,
@@ -128,7 +128,7 @@ const champs = {
       source: sourceRefSchema,
     }), { ...metaDesChamps(plageSchema, { exigees: true }), direction: { label: 'Direction' }, source: { label: 'Source' } }),
   ),
-  /** MSRC 12 l.137 */
+  /** MSRC 39 l.133 */
   effetDuVentGreementDelta: z.record(windAspectSchema, z.number()),
   affaler: nommerChamps(z.strictObject({
     difficulty: difficultySchema,

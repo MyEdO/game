@@ -6,7 +6,7 @@ d Ulric et de magnum ainsi que les autres statues sont de codex »), les pièces
 
 REFERENCES = ("Aventures à Ubersreik, ch. 10 : chapelle de Saint Arnold", "modèle fait par Codex pour l’utilisateur (#7142)")
 
-# WH4_FR_BI_Livre_Ubersreik 03 l.164
+# BIU 10 l.29
 PIERRES = {"blonde": ("corps", "gres-blond"), "noircie": ("corps", "pierre-atre")}
 FEUX = {"cire": ("vet2", "cire"), "flamme": ("accent", "braises")}
 MATERIAUX = {

@@ -1,7 +1,7 @@
 /**
  * CE QUE JOUENT LES HERBES : une menace résistée, des doses comptées dans la journée, une incantation favorisée une fois, une
  * convalescence raccourcie, une journée de récupération soignée, une maladie reçue d'une sorte de créature. Objets de fixture.
- * MSRC 04 l.116, l.128, l.148, l.171, l.227-229, l.241, l.279, l.303
+ * MSRC 10 l.23, l.35, l.55, l.77, l.131-133, l.145, l.181, l.205
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -68,7 +68,7 @@ const h = (banc: Banc) => banc.getState().party[0];
 const bonus = (c: Combatant) => (c.activeEffects ?? []).filter((e) => e.characteristic === 'agilite').map((e) => e.bonus);
 const jouer = (c: Combatant, ops: GameOp[], ctx: Partial<OpsCtx> = {}, de: RNG = desDuTest) => opsAuxDes(c, ops, { idNeuf: idsDeTest, auteurId: null, now: 0, catalogue: CAT, ...ctx }, de);
 
-describe('testMod.menace : le Test qui résiste à la menace nommée (MSRC 04 l.128)', () => {
+describe('testMod.menace : le Test qui résiste à la menace nommée (MSRC 10 l.35)', () => {
   it('pèse sur le Test qui résiste à la magie, pas sur celui du poison ni sur un Test sans menace', () => {
     const [nu, protege] = [heros(), heros()];
     jouer(protege, [{ op: 'testMod', amount: 10, menace: 'magie' }]);
@@ -81,7 +81,7 @@ describe('testMod.menace : le Test qui résiste à la menace nommée (MSRC 04 l.
   });
 });
 
-describe('skillMod d’un effet actif : son bonus joue comme son malus (MSRC 04 l.268)', () => {
+describe('skillMod d’un effet actif : son bonus joue comme son malus (MSRC 10 l.171)', () => {
   it('le bonus et le malus s’ajoutent à la Compétence nommée, à aucune autre', () => {
     const c = heros();
     const nu = { calme: testValue(c, { skill: { id: 'calme' } }, undefined, CAT), charme: testValue(c, { skill: { id: 'charme' } }, undefined, CAT) };
@@ -98,7 +98,7 @@ describe('skillMod d’un effet actif : son bonus joue comme son malus (MSRC 04 
   });
 });
 
-describe('la Dose comptée (MSRC 04 l.148, l.171, l.241)', () => {
+describe('la Dose comptée (MSRC 10 l.55, l.77, l.145)', () => {
   it('ne refuse aucune dose ; la deuxième de la journée joue sa suite, la première du lendemain non', () => {
     const banc = bancDe(heros({ items: ['a', 'b', 'c'].map((uid) => porte(COMPTEE, uid)) }));
     const prendre = (uid: string) => ditParLeGeste(banc, () => banc.actions.utiliserLObjet(uid)).refus;
@@ -141,7 +141,7 @@ describe('la Dose comptée (MSRC 04 l.148, l.171, l.241)', () => {
   });
 });
 
-describe('leverLEffetDurable lève aussi les modificateurs d’incantation de l’objet (MSRC 04 l.171)', () => {
+describe('leverLEffetDurable lève aussi les modificateurs d’incantation de l’objet (MSRC 10 l.77)', () => {
   it('le bonus vaut pour la prochaine incantation résolue, puis tombe ; celui d’une autre source reste', () => {
     const banc = bancDe(heros({ items: [porte(TIREE, 'a')], castPenalties: [{ label: 'Contrecoup', skill: 'langue', mod: -5 }] as unknown as Combatant['castPenalties'] }));
     banc.actions.utiliserLObjet('a');
@@ -162,7 +162,7 @@ describe('leverLEffetDurable lève aussi les modificateurs d’incantation de l�
   });
 });
 
-describe('convalescenceAbregee (MSRC 04 l.116)', () => {
+describe('convalescenceAbregee (MSRC 10 l.23)', () => {
   const trauma = (sorte: 'fracture' | 'dechirure', jours: number) => {
     const t = traumaAvecConvalescence(dechirureFractureFicheId(sorte, 'mineur', 'brasD'), 3, 'brasD', CAT);
     if (t.joursDus) echeanceTombee(t, jours);
@@ -191,7 +191,7 @@ describe('convalescenceAbregee (MSRC 04 l.116)', () => {
   });
 });
 
-describe('guerisonDuJour (MSRC 04 l.279, l.303)', () => {
+describe('guerisonDuJour (MSRC 10 l.181, l.205)', () => {
   const blesse = (...ops: GameOp[]) => {
     const c = heros({ wounds: blessuresDeBase(20, 1), characteristics: { endurance: 30 } });
     if (ops.length) jouer(c, ops, { now: 3 * MINUTES_PER_DAY + 60 });
@@ -214,7 +214,7 @@ describe('guerisonDuJour (MSRC 04 l.279, l.303)', () => {
   });
 });
 
-describe('diseaseTestMod.transmise : la maladie reçue d’une sorte de créature (MSRC 04 l.227)', () => {
+describe('diseaseTestMod.transmise : la maladie reçue d’une sorte de créature (MSRC 10 l.131)', () => {
   const MALADIE = 'plaie-de-test';
   const MAL = catalogueDeTest({
     'maladies.json': [{ type: 'maladies', id: MALADIE, label: 'Plaie', source: { book: 'livre-de-base', page: 188 }, contractDifficulty: 'intermediaire', incubation: { dice: { n: 1, sides: 10 }, unite: 'days' }, duration: { dice: { n: 1, sides: 10 }, unite: 'days' }, symptoms: [] }],
@@ -241,7 +241,7 @@ describe('diseaseTestMod.transmise : la maladie reçue d’une sorte de créatur
   });
 });
 
-describe('effetDurable suit la durée de la prise (MSRC 04 l.229)', () => {
+describe('effetDurable suit la durée de la prise (MSRC 10 l.133)', () => {
   it('dure ce que dure l’objet, et reste sans terme quand rien n’en donne', () => {
     const [date, sansTerme] = [heros(), heros()];
     jouer(date, [{ op: 'effetDurable', effet: 'paleur-cadaverique' }], { defaultUntilTime: 180 });

@@ -1,4 +1,4 @@
-/** Les séquelles d'un membre par nature (`sequellesDe`). LDB 18 l.208, l.239 */
+/** Les séquelles d'un membre par nature (`sequellesDe`). LDB 18 l.206, l.237 */
 import { describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
 import type { Trauma } from '../../src/engine/types';

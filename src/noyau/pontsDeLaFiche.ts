@@ -42,7 +42,7 @@ export function pontsDeLaFiche(id: string, cat: Catalogue): { plan: MapSpec; app
   };
   const aretesDe = (mot: string): WallSpec[] => grille.aretes.filter((e) => e.glyphe === mot).map(areteDuPlan);
   const hauteurDe = (glyphe: string): number => garanti(hauteurs[glyphe], glyphe, 'hauteur du glyphe');
-  /** Le POURTOUR du pont principal (MSRC 12 l.111) : chaque côté sans arête du plan d'une de ses cases ou de ses sols
+  /** Le POURTOUR du pont principal (MSRC 39 l.107) : chaque côté sans arête du plan d'une de ses cases ou de ses sols
    *  qui borde une colonne sans case ni sol à son étage ni à ceux du dessous, le dehors de la coque ; une trappe a sa
    *  case au pont du dessous, le toit d'une cabine est au-dessus. */
   const pourtourDuPont = (): WallSpec[] => {

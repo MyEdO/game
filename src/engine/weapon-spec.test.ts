@@ -37,7 +37,7 @@ describe('combatValue — Spécialisation de Corps à corps (LDB 09 l.44)', () =
     expect(combatValue(c, 'melee', wpn('armes-d-hast'))).toBe(40); // CC 40, +20 ne s’applique PAS
   });
 
-  it('Groupe d’arme « Deux-mains » ↔ Spé « À deux mains » (l.144)', () => {
+  it('Groupe d’arme « Deux-mains » ↔ Spé « À deux mains » (LDB 62 l.137)', () => {
     const c = hero({ skills: [sk('deux-mains', 15)] });
     expect(combatValue(c, 'melee', wpn('deux-mains'))).toBe(55); // CC 40 + 15
     // un escrimeur ne profite PAS de sa Spé Escrime avec une arme à deux mains
@@ -64,7 +64,7 @@ describe('combatValue — Spécialisation de Corps à corps (LDB 09 l.44)', () =
   });
 });
 
-describe('combatValue — Spécialisation de Projectiles (LDB 62 l.180/184)', () => {
+describe('combatValue — Spécialisation de Projectiles (LDB 62 l.178/182)', () => {
   const sk = (spec: string, advances: number) =>
     ({ id: 'projectiles', spec, characteristic: 'capacite-de-tir', advances } as Combatant['skills'][number]);
 
@@ -73,12 +73,12 @@ describe('combatValue — Spécialisation de Projectiles (LDB 62 l.180/184)', ()
     expect(combatValue(c, 'distance', wpn('arc', 'distance'))).toBe(58); // CT 40 + 18
   });
 
-  it('Projectiles (Poudre noire) ne s’applique pas à un Arc (l.225)', () => {
+  it('Projectiles (Poudre noire) ne s’applique pas à un Arc (l.223)', () => {
     const c = hero({ skills: [sk('poudre-noire', 18)] });
     expect(combatValue(c, 'distance', wpn('arc', 'distance'))).toBe(40);
   });
 
-  it('Projectiles (Ingénierie) couvre Poudre noire et Explosifs (l.234)', () => {
+  it('Projectiles (Ingénierie) couvre Poudre noire et Explosifs (LDB 62 l.190)', () => {
     const c = hero({ skills: [sk('ingenierie', 22)] });
     expect(combatValue(c, 'distance', wpn('poudre-noire', 'distance'))).toBe(62);
     expect(combatValue(c, 'distance', wpn('explosifs', 'distance'))).toBe(62);
@@ -87,16 +87,16 @@ describe('combatValue — Spécialisation de Projectiles (LDB 62 l.180/184)', ()
   });
 });
 
-describe('combatValue — exceptions Groupes d’Armes à distance (LDB 62 l.184-192)', () => {
+describe('combatValue — exceptions Groupes d’Armes à distance (LDB 62 l.182-190)', () => {
   const sk = (spec: string, advances: number) =>
     ({ id: 'projectiles', spec, characteristic: 'capacite-de-tir', advances } as Combatant['skills'][number]);
 
-  it('Arbalète/Lancer sans leur Spé : Test sur la CT seule, sans Augmentation, les Augmentations d’une autre Spé ne comptent pas (l.184)', () => {
+  it('Arbalète/Lancer sans leur Spé : Test sur la CT seule, sans Augmentation, les Augmentations d’une autre Spé ne comptent pas (l.182)', () => {
     const c = hero({ skills: [sk('arc', 18)] });
     expect(combatValue(c, 'distance', wpn('arbalete', 'distance'))).toBe(40);
     expect(manieSansAugmentation(c, wpn('arbalete', 'distance'), 'distance')).toBe(true);
     expect(combatValue(c, 'distance', wpn('lancer', 'distance'))).toBe(40);
-    // sans Augmentation ≠ « Spé du Groupe » (AA 10 l.228-247, Qualification d'Arme d'équipe).
+    // sans Augmentation ≠ « Spé du Groupe » (AA 79 l.3-22, Qualification d'Arme d'équipe).
     expect(hasWeaponGroupSkill(c, wpn('arbalete', 'distance'), 'distance')).toBe(false);
   });
 
@@ -114,7 +114,7 @@ describe('combatValue — exceptions Groupes d’Armes à distance (LDB 62 l.184
     expect(hasWeaponGroupSkill(c, wpn('arbalete', 'distance'), 'distance')).toBe(false);
   });
 
-  it('Ingénierie maniée en Poudre noire → Augmentations de Poudre noire, mais pas la Spé du Groupe (l.188)', () => {
+  it('Ingénierie maniée en Poudre noire → Augmentations de Poudre noire, mais pas la Spé du Groupe (l.186)', () => {
     const c = hero({ skills: [sk('poudre-noire', 20)] });
     expect(combatValue(c, 'distance', wpn('ingenierie', 'distance'))).toBe(60);
     expect(hasWeaponGroupSkill(c, wpn('ingenierie', 'distance'), 'distance')).toBe(false);
@@ -126,14 +126,14 @@ describe('combatValue — exceptions Groupes d’Armes à distance (LDB 62 l.184
     expect(hasWeaponGroupSkill(c, wpn('ingenierie', 'distance'), 'distance')).toBe(true);
   });
 
-  it('Poudre noire/Explosifs via Ingénierie reste SANS pénalité (l.192)', () => {
+  it('Poudre noire/Explosifs via Ingénierie reste SANS pénalité (l.190)', () => {
     const c = hero({ skills: [sk('ingenierie', 22)] });
     expect(hasWeaponGroupSkill(c, wpn('poudre-noire', 'distance'), 'distance')).toBe(true);
     expect(hasWeaponGroupSkill(c, wpn('explosifs', 'distance'), 'distance')).toBe(true);
   });
 });
 
-describe('combatValue — résolution ALTERNATIVE déclarée par l\'arme (bélier → Force, ADE II 8 l.233)', () => {
+describe('combatValue — résolution ALTERNATIVE déclarée par l\'arme (bélier → Force, ADE II 29 l.124)', () => {
   it('weapon.resolveChar court-circuite CC (mêlée) et ignore toute Spé de Corps à corps', () => {
     const c = hero({ skills: [{ id: 'corps-a-corps', spec: 'base', characteristic: 'capacite-de-combat', advances: 30 }], characteristics: { ...hero().characteristics, 'capacite-de-combat': 40, force: 55 } });
     const belier: Weapon = { label: 'Bélier', type: 'melee', damage: { plusBF: true, flat: 10 }, reach: 'Moyenne', qualities: [], resolveChar: 'force' };
@@ -147,7 +147,7 @@ describe('combatValue — résolution ALTERNATIVE déclarée par l\'arme (bélie
   });
 });
 
-describe('Arme inhabituelle — maîtrise requise (ACE 12 l.17 « Entraînement avec une arme inhabituelle »)', () => {
+describe('Arme inhabituelle — maîtrise requise (ACE 93 l.17 « Entraînement avec une arme inhabituelle »)', () => {
   const sk = (spec: string, advances: number) =>
     ({ id: 'corps-a-corps', spec, characteristic: 'capacite-de-combat', advances } as Combatant['skills'][number]);
   const item: ItemInstance = {
@@ -214,7 +214,7 @@ describe('defenseValue — Esquive scopée par movementOnly (#193)', () => {
   });
 });
 
-// ACE 12 l.17-21 : la maîtrise se lit sur l'OBJET SOURCE, y compris la pièce du poste servi (`weaponLoad.objetSourceDeLArme`).
+// ACE 93 l.17-21 : la maîtrise se lit sur l'OBJET SOURCE, y compris la pièce du poste servi (`weaponLoad.objetSourceDeLArme`).
 describe('weaponUnmastered — pièce SERVIE en poste', () => {
   it('une pièce Inhabituelle non maîtrisée est non maîtrisée ; maîtrisée, elle ne l’est plus', () => {
     const poste = { item: { uid: 'piece-1', trappingId: 'piece-rare', label: 'Pièce', kind: 'distance', requiresMastery: true }, crewIds: ['chef'] };

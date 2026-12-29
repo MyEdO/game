@@ -1,7 +1,7 @@
 /**
  * #7465 — la magie du familier créé. L'Assistant magique soutient son créateur de +20, sans Augmentation, à 4 mètres ; un
  * porteur d'Empreint de (Vent) donne +1 DR à toute incantation réussie d'un Sort de son Domaine à 8 mètres, la sienne et
- * celle d'un ennemi comprises, une seule fois. VDM 13 l.440, l.463-493 ; LDB 12 l.189-198
+ * celle d'un ennemi comprises, une seule fois. VDM 83 l.81, l.104-134 ; LDB 12 l.189-198
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -101,7 +101,7 @@ const drDe = (lanceur: string, de: number, sort = SORT): number => {
   return incantationEnCours(g())!.result!.sl;
 };
 
-describe('Assistant magique (VDM 13 l.487-493)', () => {
+describe('Assistant magique (VDM 83 l.128-134)', () => {
   it.each([['Focalisation', FOCALISATION], ['Savoir (Magie)', MAGIE], ['Langue (Magick)', MAGICK]] as const)('%s : +20 au créateur, sans Augmentation du familier', (_nom, sujet) => {
     const { maitre, autre, betes } = poser([POUVOIR]);
     if (sujet !== MAGIE) expect(hasSkillAdvance(lu(betes[0]), sujet.skill!, cat())).toBe(false);
@@ -148,7 +148,7 @@ describe('Assistant magique (VDM 13 l.487-493)', () => {
   });
 });
 
-describe('Empreint de (Vent) (VDM 13 l.463-469)', () => {
+describe('Empreint de (Vent) (VDM 83 l.104-110)', () => {
   /** L'incantation d'un maître sans familier : 45 pour cible. */
   const NU = { reussi: 1, rate: -5 };
   const empreint = (id: string) => banc.setState({ party: g().party.map((h) => (h.id === id ? { ...h, talents: [...h.talents, { talentId: 'empreint-d-aqshy', times: 1 }] } : h)) });
@@ -199,7 +199,7 @@ describe('Empreint de (Vent) (VDM 13 l.463-469)', () => {
   });
 });
 
-describe('la Compétence à la place d’une autre (VDM 13 l.469-485)', () => {
+describe('la Compétence à la place d’une autre (VDM 83 l.110-126)', () => {
   /** Un héros aux Caractéristiques de 30, Focalisation (`vent`) à 50, sans autre Compétence, qui porte `talentId`. */
   const porteur = (talentId: string, vent: string): Combatant => {
     const h = mage('Porteur', 1, 30);
@@ -240,7 +240,7 @@ describe('la Compétence à la place d’une autre (VDM 13 l.469-485)', () => {
     expect(testValue(c, { skill: { id: 'recherche' } }, undefined, cat())).toBe(30);
   });
 
-  it('Empreint d’Aqshy donne Frénésie, dont l’entrée se teste à la Focalisation (Aqshy), et elle seule (VDM 13 l.483)', () => {
+  it('Empreint d’Aqshy donne Frénésie, dont l’entrée se teste à la Focalisation (Aqshy), et elle seule (VDM 83 l.124)', () => {
     const c = porteur('empreint-d-aqshy', 'feu');
     expect(effectiveTalents(c, cat()).map((x) => x.talentId)).toContain('frenesie');
     banc.setState({ battle: null, party: [c] });
@@ -249,7 +249,7 @@ describe('la Compétence à la place d’une autre (VDM 13 l.469-485)', () => {
   });
 });
 
-describe('l’estimation de l’IA compte le Soutien (VDM 13 l.493)', () => {
+describe('l’estimation de l’IA compte le Soutien (VDM 83 l.134)', () => {
   it('l’Assistant magique à portée relève la chance de lancer, celle hors de portée non', () => {
     const [pres, loin] = [4, 5].map((metres) => {
       const { maitre, betes } = poser([POUVOIR]);

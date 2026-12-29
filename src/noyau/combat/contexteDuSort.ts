@@ -66,7 +66,7 @@ export function castWardLine(s: JeuAvecCatalogue, target: Combatant, spell: Spel
  * Modificateurs de CONTEXTE d'un Test d'Incantation, NOMMÉS et chiffrés — SOURCE UNIQUE de la somme
  * que le jet applique et que l'aperçu annonce, et de celle d'un Test de Focalisation, sans l'aura : l'aura anti-Sort sur la CIBLE (`castWardLine`,
  * LDB 43 l.139-145), la foule du Domaine (`apportDeLaFoule`, LDB 48 l.203 ; TT 11 l.21-22) et le bonus d'ENVIRONNEMENT de
- * Domaine (Ghyran, LDB 48 l.690). Les Vents Tourbillonnants restent HORS de cette somme : leur
+ * Domaine (Ghyran, LDB 48 l.688). Les Vents Tourbillonnants restent HORS de cette somme : leur
  * révélation (Seconde vue) décide de leur présence dans l'APERÇU, pas dans le jet.
  * `skipWard` : Zone non encore posée — aucune cible désignée, donc pas de protection individuelle ; `rituel` : celui du Test,
  * que module la période quand une Activité l'accomplit (`modsDeLaPeriode`). DSLF 060 l.35
@@ -84,7 +84,7 @@ export function castContextMods(
   const domain = foule.mod;
   const env = domainEnvironmentBonus(sousLePrisme(sortDuDomaine, magieDuLieu(s, caster)), sceneDuLieu(s)?.environment, test, cat);
   // La ligne de Domaine (attribut ET environnement) porte SON Domaine en référence : c'est lui, pas une
-  // règle générique, qui décrit le bonus (Aqshy/Ghyran — LDB 48 l.203/690).
+  // règle générique, qui décrit le bonus (Aqshy/Ghyran — LDB 48 l.203/688).
   const dref = sortDuDomaine.domain ? { category: 'domains', id: sortDuDomaine.domain.id } : undefined;
   const garde = opts?.skipWard || castInfoIsPrayer(spell) || !spellIsOffensive(spell, cat) ? [] : passiveMods(target, cat).flatMap((m): ModLine[] =>
     (m.op.op === 'incomingAttackMod' && m.op.incantation ? [{ ...passivePartLine(m, m.op.amount, cat), famille: 'circonstance' }] : [])); // DPG 34 l.231

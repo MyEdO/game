@@ -67,7 +67,7 @@ export const glyphesReservesEnClair = (): string =>
 export const MOTS_DES_PONTS = {
   /** ÉCHELLE d'arête : elle joint deux cases du même pont, l'une à la hauteur du pont du dessus (la trappe). */
   echelle: 'H',
-  /** SABORD : arête de coque murée, que l'Amélioration Sabord (MDG 12 l.366) ouvre. */
+  /** SABORD : arête de coque murée, que l'Amélioration Sabord (MDG 56 l.170) ouvre. */
   sabord: 'x',
 } as const;
 

@@ -1,7 +1,7 @@
 /**
  * La poursuite d'un camp qui fuit le combat (MyEdO/game#511) : le dernier héros sorti, les adversaires qui le peuvent
  * le pourchassent ; semés, le combat est fui ; rattrapés, les fuyards y rentrent. Le dernier adversaire sorti, le groupe
- * choisit de le poursuivre ou de le laisser partir. LDB 15 l.88-108 ; AA 10 l.422-434 ; CRB 032 l.118-126
+ * choisit de le poursuivre ou de le laisser partir. LDB 15 l.88-108 ; AA 83 l.115-125 ; CRB 032 l.118-126
  */
 import { describe, expect, it } from 'vitest';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
@@ -83,7 +83,7 @@ describe('fuir un combat ouvre une poursuite', () => {
 
   it.each([
     [{ voie: 'avantage', depense: 2 }, 2], [{ voie: 'esquive' }, 1], [{ voie: 'fuite', sansCoup: false }, 3], [{ voie: 'fuite', sansCoup: true }, 1],
-  ] as const)('la rupture du tour %j donne l’avance %i de la table : AA 10 l.427-434', (rupture, avance) => {
+  ] as const)('la rupture du tour %j donne l’avance %i de la table : AA 83 l.120-125', (rupture, avance) => {
     const banc = rencontre(['h1']);
     fuir(banc, ['h1'], rupture);
     expect(poursuite(banc)!.distance).toBe(avance);
@@ -172,7 +172,7 @@ describe('partir debout n’est ni une perte ni une défaite (MyEdO/game#511)', 
   });
 });
 
-describe('la Fuite du dernier adversaire laisse choisir le coup ou la course (AA 10 l.434)', () => {
+describe('la Fuite du dernier adversaire laisse choisir le coup ou la course (AA 83 l.125)', () => {
   const fuite = (choix: IssueDuCoupDeFuite): Banc => {
     const banc = rencontre(['h1']);
     const [mutant, ...autres] = ennemis(banc);
@@ -413,7 +413,7 @@ describe('la poursuite d’un combat par Obstacles : CRB 032 l.118-126', () => {
   });
 });
 
-describe('sous la Poursuite complexe (AA 10 l.306-434 ; MyEdO/game#451)', () => {
+describe('sous la Poursuite complexe (AA 83 l.3-48, AA 83 l.50-125 ; MyEdO/game#451)', () => {
   const catalogue = catalogueDuBanc({ ...SANS_DEROUTE, 'poursuite-complexe': true });
   const course = (banc: Banc) => courseEnPointsOf(banc.getState());
 

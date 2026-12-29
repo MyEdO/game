@@ -238,7 +238,7 @@ function sansCorps({ creature: _c, carrieres: _p, talentsDeCarriere: _t, compete
 }
 
 /** Les choix de carrière de `ent` que le parcours `carrieres` tient encore : les Talents et les Compétences des carrières
- *  qu'il nomme, la dotation si la carrière actuelle reste. EDO 11 l.17-21 */
+ *  qu'il nomme, la dotation si la carrière actuelle reste. EDO 79 l.13-17 */
 function choixTenus(ent: SceneEntity, carrieres: Parcours): Pick<SceneEntity, 'talentsDeCarriere' | 'competencesDeCarriere' | 'dotationsDeCarriere'> {
   const tenus = <T>(choix: Readonly<Record<string, T>> = {}) => Object.fromEntries(Object.entries(choix).filter(([id]) => id in carrieres));
   const [talents, competences] = [tenus(ent.talentsDeCarriere), tenus(ent.competencesDeCarriere)];
@@ -250,7 +250,7 @@ function choixTenus(ent: SceneEntity, carrieres: Parcours): Pick<SceneEntity, 't
 }
 
 /** `ent` au profil `profil` du bestiaire, porté au parcours `carrieres` s'il en a un, avec les choix qu'il tient encore
- *  (`choixTenus` ; PNJ de carrière, EDO 11 l.17-21). */
+ *  (`choixTenus` ; PNJ de carrière, EDO 79 l.13-17). */
 export const auProfil = (ent: SceneEntity, profil: string, carrieres?: Parcours): SceneEntity =>
   ({ ...sansCorps(ent), creature: { id: profil }, ...(carrieres && Object.keys(carrieres).length ? { carrieres, ...choixTenus(ent, carrieres) } : {}) });
 
@@ -1247,13 +1247,13 @@ export const aLaBourse = (ent: SceneEntity, somme: Money | undefined): SceneEnti
   return Object.keys(neuf).length ? neuf : typeof v === 'object' ? undefined : v;
 });
 
-/** Pourquoi la bourse de `ent` ne se tire pas, `undefined` si elle se tire : sans carrière, pas de Statut (EDO 11 l.44).
+/** Pourquoi la bourse de `ent` ne se tire pas, `undefined` si elle se tire : sans carrière, pas de Statut (EDO 79 l.40).
  *  MyEdO/game#5816 */
 export const refusDeTirerLaBourse = (ent: SceneEntity): string | undefined =>
   (Object.keys(parcoursDuPersonnage(ent)).length ? undefined : 'Sans carrière, pas de Statut : saisissez la somme à la main.');
 
 /** La somme que le noyau tire à la bourse de `ent` sur la graine `graine` : celle de la fiche d'un `ent` d'identifiant
- *  marqué de la graine, sans somme d'auteur (`argentDuPnj`, EDO 11 l.44). MyEdO/game#5816 */
+ *  marqué de la graine, sans somme d'auteur (`argentDuPnj`, EDO 79 l.40). MyEdO/game#5816 */
 export function bourseTiree(ent: SceneEntity, graine: number): Money {
   const r = ficheDuPersonnage(aLaBourse(aLaGraine(ent, graine), undefined));
   return 'fiche' in r ? r.fiche.bourse : { gold: 0, silver: 0, brass: 0 };

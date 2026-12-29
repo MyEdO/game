@@ -1,5 +1,5 @@
 /** Les nœuds d'une localisation tirée au d100 : la zone d'un corps, l'emplacement d'une coque, la hauteur d'une chute à bord.
- *  LDB 13 l.137-145 ; LDB 76 l.15-29 ; MDG 13 l.569-582, l.676-686 ; MSRC 07 l.48-70 ; EER 014 l.49-58 */
+ *  LDB 13 l.137-145 ; LDB 76 l.15-29 ; MDG 68 l.7-20, MDG 70 l.27-37 ; MSRC 29 l.7-27 ; EER 014 l.49-58 */
 import { z } from 'zod';
 import { listeCle } from './collection-cle';
 import { structureDuDomaine } from './interne/domaine';
@@ -22,7 +22,7 @@ export const rangeeDeCorpsSchema = structureDuDomaine(nommerChamps(z.strictObjec
 
 const ADMISSION_DU_TIRAGE = { raison: 'le tirage de localisation d’une table de coque', ticket: 7491 };
 
-/** MDG 13 l.571-580 ; MSRC 07 l.48-58 */
+/** MDG 68 l.9-18 ; MSRC 29 l.7-17 */
 const tirageParPropulsionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   selon: z.literal('propulsion'),
   entries: z.array(structureDuDomaine(nommerChamps(z.strictObject({
@@ -66,7 +66,7 @@ const tirageCommunSchema = structureDuDomaine(nommerChamps(z.strictObject({
 }), { selon: { label: 'selon' }, entries: { label: 'rangées' } }), ADMISSION_DU_TIRAGE);
 
 /** Où porte un coup sur une coque, selon sa propulsion, selon le côté de l'attaque ou en une seule colonne.
- *  MDG 13 l.571-580 ; MSRC 07 l.48-58 ; EER 014 l.49-58 */
+ *  MDG 68 l.9-18 ; MSRC 29 l.7-17 ; EER 014 l.49-58 */
 export const tirageDeCoqueSchema = z.discriminatedUnion('selon', [
   nommerNoeud(tirageParPropulsionSchema, { label: 'Selon la propulsion' }),
   nommerNoeud(tirageParCoteSchema, { label: 'Selon le côté de l’attaque' }),
@@ -88,7 +88,7 @@ export const extinctionSchema = nommerChamps(z.strictObject({ ...jetSchema.shape
 /** Un Test contre un foyer. EER 014 l.105 ; LDB 16 l.84 */
 const testContreLeFeuSchema = structureDuDomaine(nommerChamps(z.strictObject(jetSchema.shape), metaDesChamps(jetSchema, { exigees: true })), ADMISSION_DU_FEU);
 
-/** Le feu à bord : les emplacements qui ne brûlent pas, et les particularités de ceux qui brûlent. MDG 13 l.588-599 ;
+/** Le feu à bord : les emplacements qui ne brûlent pas, et les particularités de ceux qui brûlent. MDG 68 l.26-37 ;
  *  EER 014 l.68-79, l.95, l.99, l.103, l.105 */
 export const feuDeCoqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
   ignifuges: z.array(ref('localisationDeCoque')).min(1),
@@ -145,7 +145,7 @@ const MINUTES_DE_REPARATION = { label: 'minutes', hint: 'Le temps d’un essai, 
 const BLESSURES_RENDUES = { label: 'Blessures rendues', hint: 'Plus les DR' };
 
 /** Ce qu'on répare sur une coque : en route, un Critique avec le matériel de bord, et de fortune un Critique ou des Blessures
- *  jusqu'à la fin de l'aventure ; au chantier d'une ville, le tout pour de bon. EER 014 l.115 ; DPG 28 l.25 ; EDOC 07 l.351-355 */
+ *  jusqu'à la fin de l'aventure ; au chantier d'une ville, le tout pour de bon. EER 014 l.115 ; DPG 28 l.25 ; EDOC 047 l.42-46 */
 export const reparationsDeCoqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
   critique: structureDuDomaine(nommerChamps(z.strictObject({ ...jetSchema.shape, minutes: z.number().int().positive(), materiel: ref('trapping') }), {
     ...metaDesChamps(jetSchema, { exigees: true }), minutes: MINUTES_DE_REPARATION, materiel: { label: 'matériel usé', hint: 'Une pièce du matériel de bord par réussite' },
@@ -165,7 +165,7 @@ export const reparationsDeCoqueSchema = structureDuDomaine(nommerChamps(z.strict
   chantier: { label: 'au chantier d’une ville' },
 }), ADMISSION_DES_REPARATIONS);
 
-/** Une table de hauteur de chute, référencée par son id depuis l'op `fall` (`{ hauteur: { table } }`). MDG 13 l.676-686 */
+/** Une table de hauteur de chute, référencée par son id depuis l'op `fall` (`{ hauteur: { table } }`). MDG 70 l.27-37 */
 const tableDeChuteSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string(),

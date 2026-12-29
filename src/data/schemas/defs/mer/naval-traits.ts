@@ -1,5 +1,5 @@
 import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
-/** MDG 12 ; MSRC 12 */
+/** MDG 54-58 ; MSRC 12 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { passifsDe } from '../../grammaire/mecanique/opsRecursives';
@@ -16,7 +16,7 @@ export const famille = 'entite';
 const installBandSchema = nommerChamps(z.strictObject({
   maxLengthM: z.number().nullable(),
   value: dureeEnJoursSchema,
-  /** MSRC 12 l.54-135. */
+  /** MSRC 39 l.53-131. */
   vehicules: refs('vehicle').optional(),
   maison: maisonSchema.optional(),
 }), {
@@ -52,9 +52,9 @@ const navalInstallSchema = nommerChamps(z.strictObject({
   voie: ref('voieDeDeplacement').optional(),
   installation: installBaremeSchema,
   weightEnc: installBaremeSchema.optional(),
-  /** MDG 12 l.232 ; MDG 12 l.293 */
+  /** MDG 56 l.37 ; MDG 56 l.97 */
   jours: installBaremeSchema.optional(),
-  /** MDG 12 l.232 */
+  /** MDG 56 l.37 */
   chantierSpecialise: z.boolean().optional(),
 }).superRefine((pose, ctx) => {
   for (const champ of ['installation', 'weightEnc'] as const) {
@@ -76,21 +76,21 @@ const doc = document(
     install: navalInstallSchema.optional(),
     ranked: z.boolean().optional(),
     passive: passifsDe().optional(),
-    /** MDG 12 l.311 ; MSRC 12 l.255 */
+    /** MDG 56 l.115 ; MSRC 39 l.248 */
     apporte: propulsionApporteeSchema.optional(),
-    /** MDG 12 l.223 */
+    /** MDG 56 l.29 */
     ram: nommerChamps(z.strictObject({ ic: z.number(), ap: z.number() }), { ic: { label: 'Indice de Critique' }, ap: { label: 'Points d’Armure' } }).optional(),
     /** SWC 05 l.81-83 */
     choc: chocAmelioreSchema.optional(),
-    /** MDG 12 l.366 ; MSRC 12 l.85 ; MSRC 12 l.111 ; AA 10 l.23 */
+    /** MDG 56 l.170 ; MSRC 39 l.83 ; MSRC 39 l.107 ; AA 76 l.17 */
     structure: ref('structure').optional(),
-    /** MSRC 12 l.111 ; LDB 15 l.55 */
+    /** MSRC 39 l.107 ; LDB 15 l.55 */
     allegeDuPourtour: z.number().min(0).optional(),
-    /** MSRC 12 l.66 */
+    /** MSRC 39 l.65 */
     navTestMod: z.number().optional(),
     /** SWC 03 l.1154 */
     capacityPct: z.number().optional(),
-    /** MDG 12 l.366 */
+    /** MDG 56 l.170 */
     ouvreLeMot: motOuvrableSchema.optional(),
     /** SKC 23 l.33 */
     sauvegarde: sauvegardeSchema.optional(),

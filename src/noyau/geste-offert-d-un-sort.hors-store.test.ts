@@ -1,6 +1,6 @@
 /**
  * LE GESTE QU'UN SORT OFFRE à son lanceur pendant ses Rounds : son coût (Action, Mouvement, gratuit), la cible au choix du geste,
- * son terme, le siège qui le joue, et l'IA qui le prend. Sorts de fixture. LDB 13 l.106 ; LDB 21 l.33 ; LDB 48 l.100 ; VDM 10 l.397
+ * son terme, le siège qui le joue, et l'IA qui le prend. Sorts de fixture. LDB 13 l.106 ; LDB 21 l.33 ; LDB 48 l.100 ; VDM 63 l.151
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';

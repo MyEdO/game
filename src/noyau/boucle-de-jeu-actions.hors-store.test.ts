@@ -227,7 +227,7 @@ describe('Actions de combat au banc : incanter, attaquer, défendre, charger', (
     expect(st.battle!.order[st.battle!.turn]).toBe(E.id); // tour SUSPENDU sur l'attaquant (non avancé)
   });
 
-  it('attaque IA MONTÉE : le jet figé de la modale de défense porte le +20 Combat monté (LDB 14 l.180)', () => {
+  it('attaque IA MONTÉE : le jet figé de la modale de défense porte le +20 Combat monté (LDB 14 l.178)', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
     banc.setState({ party: [hero] });
     banc.getState().ensemencerLeTirage(5);
@@ -256,7 +256,7 @@ describe('Actions de combat au banc : incanter, attaquer, défendre, charger', (
     banc.avancer(2000);
     st = banc.getState();
     expect(defenseEnCours(st)).not.toBeNull();
-    // +20 Combat monté (l.180), sans Surnombre : le cavalier et sa monture comptent un. LDB 14 l.110 ; #4202
+    // +20 Combat monté (l.178), sans Surnombre : le cavalier et sa monture comptent un. LDB 14 l.108 ; #4202
     expect(defenseEnCours(st)!.atk.target).toBe(combatValue(E, 'melee', E.weapons[0]) + 20);
   });
 
@@ -329,7 +329,7 @@ describe('Actions de combat au banc : incanter, attaquer, défendre, charger', (
     expect(st.battle!.combatants.find((c) => c.id === E.id)!.engagedWith).toContain(H.id);
   });
 
-  it('Charge : se ruer au contact depuis 2 cases donne +1 Avantage (strict l.77) et impose l’attaque', () => {
+  it('Charge : se ruer au contact depuis 2 cases donne +1 Avantage (strict LDB 13 l.90) et impose l’attaque', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
     banc.setState({ party: [hero] });
     banc.getState().ensemencerLeTirage(7);
@@ -352,7 +352,7 @@ describe('Actions de combat au banc : incanter, attaquer, défendre, charger', (
     banc.reprendreLesEnAttente(); // joue le glissé d'approche (charge) → ouvre la frappe
     st = banc.getState();
     const Ha = st.battle!.combatants.find((c) => c.id === H.id)!;
-    expect(Ha.advantage).toBe(1); // chargé de 2 cases (M4, seuil 2) → +1 (strict l.77)
+    expect(Ha.advantage).toBe(1); // chargé de 2 cases (M4, seuil 2) → +1 (strict LDB 13 l.90)
     expect(mh(Ha.pos!, E.pos!)).toBe(1); // arrivé au contact
     expect(attaqueEnCours(st)?.fromCharge).toBe(true); // l'attaque doit suivre (l.75) — modale non annulable
   });
@@ -394,7 +394,7 @@ describe('Actions de combat au banc : incanter, attaquer, défendre, charger', (
     expect(attaqueEnCours(banc.getState())).not.toBeNull(); // dé lancé → engagé
   });
 
-  it('Combat monté — cliquer un couple ouvre le choix cavalier/monture puis cible l’id choisi (LDB 14 l.181)', () => {
+  it('Combat monté — cliquer un couple ouvre le choix cavalier/monture puis cible l’id choisi (LDB 14 l.179)', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
     banc.setState({ party: [hero] });
     banc.getState().lancerLaScene(testScene());

@@ -13,11 +13,11 @@ export type AttaqueDue = {
   attackerId: string;
   targetId: string;
   location: HitLocation | null;
-  /** Emplacement de coque visé (`localisations-de-coque.json`), et la pièce choisie. EDOC 07 l.314 ; EW 19 l.126-131 */
+  /** Emplacement de coque visé (`localisations-de-coque.json`), et la pièce choisie. EDOC 047 l.5 ; EW 19 l.126-131 */
   emplacement?: DerivationDeTouche['emplacement'];
   /** Arme choisie pour cette attaque (uid d'ItemInstance du loadout actif) ; absent = auto-choix. */
   weaponUid?: string;
-  /** AA 08 l.69-77 */
+  /** AA 48 l.59-67 */
   atoutChoisi?: { weaponUid: string; id: string };
   /** Arme RÉELLEMENT tirée, figée AU JET (#1153) — comme `DefenseDue.weapon` fige celle de
    *  l'attaquant. Un uid ne suffit pas : `Combatant.weapons` ne porte que le loadout ACTIF
@@ -41,7 +41,7 @@ export type AttaqueDue = {
   coutPaye?: { advantage: number; movement: number; visee: Combatant['aiming'] };
   /** Attaque d'enchaînement d'un balayage (Frappe Mortelle) : son acquittement fait avancer le `pendingCleave`. */
   cleave?: boolean;
-  /** « Tirer dans le tas » (LDB 14 l.106) : option de tir — bonus selon la taille du groupe, mais
+  /** « Tirer dans le tas » (LDB 14 l.104) : option de tir — bonus selon la taille du groupe, mais
    *  un combattant au contact de la cible (les DEUX camps, tir fratricide possible) est touché au hasard ;
    *  0 DR si le succès est dû au seul bonus. */
   dansLeTas?: boolean;
@@ -49,7 +49,7 @@ export type AttaqueDue = {
    *  en bougeant » (LDB 14 l.70) MAIS consomme son Mouvement (`coupAuJet.resoudreLeCoup`). Proposé seulement s'il
    *  n'a pas déjà bougé. */
   tirImmobile?: boolean;
-  /** Mode de tir « corde séparée » (Lance-harpon, ADE II 02 l.717) : le joueur choisit de tirer sans la
+  /** Mode de tir « corde séparée » (Lance-harpon, ADE II 12 l.75) : le joueur choisit de tirer sans la
    *  corde AVANT le jet — `weaponContextOf` en dérive `WeaponContext.harpoonRopeCut` (Portée 60, perte de
    *  l'Atout Immobilisante, cf. `effectiveWeapon`). Proposé seulement si l'arme tirée porte la capacité
    *  `ItemCapabilities.ropeMode` (arbitrage user « mode de tir choisi », #476). */
@@ -58,13 +58,13 @@ export type AttaqueDue = {
    *  `pendingRoundStart`, tireur NON-actif). La résolution du coup applique le tir mais ne fait PAS avancer le
    *  tour ; il épuise le tour NORMAL du tireur (`loseNextAction` + `loseNextMovement`). */
   interrupt?: boolean;
-  /** « Retenir ses coups » (Aux Armes 07 l.59-61) : déclaré AVANT le jet — maîtriser sans tuer. En
+  /** « Retenir ses coups » (AA 45 l.37-39) : déclaré AVANT le jet — maîtriser sans tuer. En
    *  MÊLÉE seulement, jamais avec une arme *En flammes*. Le moteur (`applyHit`) ignore le drapeau hors
    *  mêlée ; il retire Empaleuse/Percutante/Perforante + l'Atout Taille et supprime le Critique sauf mise à 0. */
   withhold?: boolean;
   /** La feinte, déclarée AVANT le jet (`feinteDuCoupEnAttente`). CRB 021 l.262 */
   feinte?: boolean;
-  /** « Empoignade » (LDB 14 l.159) : déclarée AVANT le lancer pour toucher — sur une touche, « au lieu
+  /** « Empoignade » (LDB 14 l.157) : déclarée AVANT le lancer pour toucher — sur une touche, « au lieu
    *  d'infliger des Dégâts », pose l'Empoignade (les deux) + l'État *Empêtré* (cible), sans Dégâts. MAINS
    *  NUES seulement (cf. `SuiteDeCoup.grapple`). */
   grapple?: boolean;
@@ -73,16 +73,16 @@ export type AttaqueDue = {
   /** Le tourbillon, déclaré AVANT le jet : la touche frappe tous les Engagés de l'attaquant, sans Coup Critique, contre des
    *  Points de Chance (`tourbillonOffert`). DPG 21 l.203 */
   tourbillon?: boolean;
-  /** L'id de la manœuvre déclarée AVANT le jet (`manoeuvreOfferte`), que porte l'arme du coup (`attackWeaponOf`). AA 12 l.9, l.28 */
+  /** L'id de la manœuvre déclarée AVANT le jet (`manoeuvreOfferte`), que porte l'arme du coup (`attackWeaponOf`). AA 85 l.9, l.28 */
   manoeuvre?: string;
-  /** La Localisation que l'attaquant choisit APRÈS le jet, au palier de sa manœuvre (`localisationAuPalier`). AA 12 l.13 */
+  /** La Localisation que l'attaquant choisit APRÈS le jet, au palier de sa manœuvre (`localisationAuPalier`). AA 85 l.13 */
   localisationAuPalier?: HitLocation;
   /** La Localisation donnée au Critique d'un jet forcé qui frappe au hasard (`localiserLeCritique`) ; sur la cible visée, elle
    *  est à son échange (`result.critLocation`). LDB 17 l.68 */
   lieuDuCritique?: HitLocation;
   /** Attaque-Action en mode « des deux armes » (main directrice) : chaîne une 2ᵉ frappe si elle touche (LDB 10 l.767-773). */
   dualMode?: boolean;
-  /** Le Test de Main ensanglantée de la main secondaire est passé pour cette Action des deux armes. AA 07 l.117 */
+  /** Le Test de Main ensanglantée de la main secondaire est passé pour cette Action des deux armes. AA 46 l.49 */
   secondeMainEprouvee?: boolean;
   /** Cette attaque EST la 2ᵉ frappe (off-hand) d'un Maniement de deux armes : jet imposé, pas de relance. */
   dualSecond?: boolean;
@@ -90,7 +90,7 @@ export type AttaqueDue = {
    *  Taille d'une créature qu'un héros joue) : ne consomme pas l'Action ; effets onHit propres à la
    *  manœuvre appliqués à la confirmation (`coupAuJet.resoudreLeCoup`). Plafond par tour : `plafondParTour`. */
   freeManeuverId?: string;
-  /** Réaction de Porte-Bouclier déclarée par le défenseur SURFACÉ (`AA 13 l.84`) : la fenêtre de défense
+  /** Réaction de Porte-Bouclier déclarée par le défenseur SURFACÉ (`AA 86 l.83`) : la fenêtre de défense
    *  la rend ici avec le résultat opposé, et la résolution du coup (`coupAuJet.resoudreLeCoup`) la verse dans la
    *  `SuiteDeCoup`. */
   reaction?: ReactionDeBouclier;
@@ -101,8 +101,8 @@ export type AttaqueDue = {
   suite?: SuiteDeCoup;
   /** Nul ne s'oppose à ce coup. CRB 086 l.246 */
   sansOpposition?: boolean;
-  /** PILONNAGE INDIRECT (« viser une case », AA 10 l.169/171) : POINT D'IMPACT choisi au sol. Présent → la
-   *  touche DÉTONE sur cette case (Explosion/Tir de zone uniforme sur le rayon, RAW LDB 62 l.254), AUCUNE touche
+  /** PILONNAGE INDIRECT (« viser une case », AA 78 l.35/37) : POINT D'IMPACT choisi au sol. Présent → la
+   *  touche DÉTONE sur cette case (Explosion/Tir de zone uniforme sur le rayon, RAW LDB 62 l.252), AUCUNE touche
    *  directe « primaire » ni Critique par victime ; `targetId` n'est que la cible-REPÈRE de la bande de
    *  portée/du DR (l'ennemi le plus proche de l'impact). Absent → tir direct (STRICTEMENT inchangé). */
   center?: Pt;
@@ -113,7 +113,7 @@ export type AttaqueDue = {
   | { result: null; defenseEnv?: undefined; passe?: undefined }
   /** Résolue : le résultat et les lignes de contexte de la défense que son jet a lues (`defenseEnv`), FIGÉES avec lui ;
    *  toute re-dérivation (`rederiveAttack`) et la fenêtre de défense surfacée (`openSurfacedDefense`) les relisent.
-   *  LDB 14 l.79, l.184 ; CRB 024 l.31. `passe` : ce qui a admis le jet. */
+   *  LDB 14 l.79, l.182 ; CRB 024 l.31. `passe` : ce qui a admis le jet. */
   | { result: AttackResult; defenseEnv: LignesDeDefense; passe: LaissezPasser }
 );
 /** L'attaque que joue une étape, avec ce que ses influences y ont fait : DÉRIVÉE de l'étape (`etapeDAttaque.attaqueDeLEtape`),
@@ -121,7 +121,7 @@ export type AttaqueDue = {
 export type AttaqueEnCours = AttaqueDue & PendingBase;
 /** L'attaque dont le jet est tombé. */
 export type AttaqueJetee = AttaqueEnCours & { result: AttackResult };
-/** Pilonnage INDIRECT EN COURS (« viser une case », AA 10 l.169/171) : une pièce indirecte SERVIE attend le
+/** Pilonnage INDIRECT EN COURS (« viser une case », AA 78 l.35/37) : une pièce indirecte SERVIE attend le
  *  POINT D'IMPACT au sol — placeur de zone PARTAGÉ (`placingZoneOf` source 'siege', même gabarit que les
  *  sorts de zone). Le clic-case → `poserLePointDImpact` ouvre la fenêtre du tir. */
 export interface PendingSiegeAim {

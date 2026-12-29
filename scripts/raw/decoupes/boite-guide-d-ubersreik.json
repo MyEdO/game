@@ -1,0 +1,201 @@
+{
+  "quoi": "LISTE DE DÉCOUPE d’un livre de `Source/` — UNE entrée par FICHIER, dans l’ordre du livre. C’est la DONNÉE que le découpeur (`scripts/raw/split-*.mjs`) et le re-coupeur (`scripts/raw/recouper-source.mjs`) consomment : un livre de plus est UN fichier de ce dossier, zéro ligne de code. Elle se tire du SOMMAIRE IMPRIMÉ du livre — ouvertures de chapitre et entrées de PREMIER RANG ; une entrée en RETRAIT est une sous-section et n’ouvre rien, une série de fiches de même gabarit (les Carrières) reste dans le fichier de la section qui l’introduit. `titre` = le TITRE du fichier (`NNN - <titre>.md`, passé par `nomAscii` à l’écriture) ; `ouverture` = le TITRE IMPRIMÉ sur lequel le fichier ouvre, ABSENT quand le fichier n’en porte aucun (couverture, feuille de personnage) ; `chapitre` = le CHAPITRE du livre auquel le fichier appartient, tel que le sommaire l’imprime — ABSENT des pièces hors chapitre (couverture, sommaire, crédits, index, feuille de personnage) ; les entrées d’un même chapitre sont CONTIGUËS. `page` et `pageFin` = la PLAGE de pages PDF 1-based du fichier, LUE AU LIVRE — les outils la COPIENT, aucun ne la calcule. Deux fichiers voisins PARTAGENT une page quand la section suivante n’ouvre pas la sienne (`pageFin(i) = page(i+1)`) ; une page sans texte suit le fichier qui la précède. La coupe se fait à la LIGNE du titre (`lib/marker-pages.mjs#couperAuxTitres`), pas à la page. `onglets` = les ONGLETS DE CHAPITRE imprimés par le livre, `[{ chiffre, pages: [a, b] }]` : le chiffre romain et l’ÉTENDUE de pages PDF, LUS AU PDF par la sonde `scripts/raw/onglets.py` — `null` déclaré pour un livre qui n’en imprime aucun. L’étendue va de la PREMIÈRE à la DERNIÈRE page qui IMPRIME l’onglet : une page paire en frontière de chapitre, qui n’en imprime pas, n’est rattachée à aucun chiffre. `gabaritOnglet` = ce que la sonde lit, MESURÉ au PDF : `police` (nom sans préfixe de sous-ensemble), `tailles` (les corps imprimés en pt, liste non vide, croissante, sans doublon) et `bandeHaute` (profondeur en pt, sous le haut de la page, que le HAUT de l’onglet ne dépasse pas) ; `null` si et seulement si `onglets` vaut `null`. `gabaritTitre` = les typographies des TITRES D’ENTRÉE que lit la sonde `scripts/raw/sonde-titres.mjs`, MESURÉES au PDF, chacune `{ police, taille? }` : `titre` (celle qu’un run de tête de ligne CONTIENT), `accompagnement` (celles qui peuvent la suivre dans ce run : spécialité en italique, sort en gras italique), `encadre` (titre d’encadré ou de tableau, en tête de run), `capitales` (titre de section en petites capitales, noms de créature compris), `intertitre` (titre du fil du texte d’un corps plus petit, en tête de run : événements, niveaux de carrière) et `exclusions` (une ligne qui en porte une n’est pas un titre), `glyphes` (les polices d’ORNEMENT, `{ police, role, caracteres }`, rôle et caractères MESURÉS au PDF : `titre` — le glyphe ouvre un intertitre, à toute taille de sa police —, `puce`, `onglet` ; un span de l’une d’elles en tête de ligne n’est ni titre ni corps ; dans le `.md`, un caractère d’un glyphe `titre` suivi d’un gras seul est ce titre, glyphe FUITÉ) ; `null` pour un livre non sondé. `sansFolio` = `true` DÉCLARÉ au niveau du LIVRE, à côté de `book`, pour un document qui n’imprime AUCUN folio (fiches de personnage autonomes), constat LU AU PDF : la famille `sans-folio` de `scripts/raw/check-source-format.mjs` ne juge alors aucun de ses chapitres ; ABSENT de tout autre livre, jugé chapitre par chapitre. Intégrité : `scripts/raw/decoupes.test.mjs`.",
+  "book": "boite-guide-d-ubersreik",
+  "gabaritOnglet": null,
+  "gabaritTitre": null,
+  "onglets": null,
+  "fichiers": [
+    {
+      "titre": "Couverture",
+      "page": 1,
+      "pageFin": 4
+    },
+    {
+      "titre": "Bienvenue à Ubersreik",
+      "ouverture": "BIENVENUE À UBERSREIK",
+      "chapitre": "BIENVENUE À UBERSREIK",
+      "page": 5,
+      "pageFin": 5
+    },
+    {
+      "titre": "Histoire",
+      "ouverture": "Histoire",
+      "chapitre": "BIENVENUE À UBERSREIK",
+      "page": 6,
+      "pageFin": 10
+    },
+    {
+      "titre": "Ubersreik aujourd'hui",
+      "ouverture": "Ubersreik aujourd'hui",
+      "chapitre": "BIENVENUE À UBERSREIK",
+      "page": 11,
+      "pageFin": 12
+    },
+    {
+      "titre": "Se rendre à Ubersreik",
+      "ouverture": "Se rendre à Ubersreik",
+      "chapitre": "BIENVENUE À UBERSREIK",
+      "page": 13,
+      "pageFin": 13
+    },
+    {
+      "titre": "Ubersreik guide du visiteur",
+      "ouverture": "UBERSREIK GUIDE DU VISITEUR",
+      "chapitre": "UBERSREIK GUIDE DU VISITEUR",
+      "page": 14,
+      "pageFin": 14
+    },
+    {
+      "titre": "Abords",
+      "ouverture": "Abords",
+      "chapitre": "UBERSREIK GUIDE DU VISITEUR",
+      "page": 14,
+      "pageFin": 15
+    },
+    {
+      "titre": "Entrée",
+      "ouverture": "Entrée",
+      "chapitre": "UBERSREIK GUIDE DU VISITEUR",
+      "page": 15,
+      "pageFin": 15
+    },
+    {
+      "titre": "Quartier des artisans",
+      "ouverture": "QUARTIER DES ARTISANS",
+      "chapitre": "UBERSREIK GUIDE DU VISITEUR",
+      "page": 16,
+      "pageFin": 19
+    },
+    {
+      "titre": "Roche Noire",
+      "ouverture": "ROCHE NOIRE",
+      "chapitre": "UBERSREIK GUIDE DU VISITEUR",
+      "page": 20,
+      "pageFin": 22
+    },
+    {
+      "titre": "Dawihafen",
+      "ouverture": "DAWIHAFEN",
+      "chapitre": "UBERSREIK GUIDE DU VISITEUR",
+      "page": 23,
+      "pageFin": 25
+    },
+    {
+      "titre": "Teubrücke (les Docks)",
+      "ouverture": "TEUBRÜCKE (LES DOCKS)",
+      "chapitre": "UBERSREIK GUIDE DU VISITEUR",
+      "page": 25,
+      "pageFin": 32
+    },
+    {
+      "titre": "La Marktplatz",
+      "ouverture": "LA MARKTPLATZ",
+      "chapitre": "UBERSREIK GUIDE DU VISITEUR",
+      "page": 33,
+      "pageFin": 35
+    },
+    {
+      "titre": "Quartier des Marchands",
+      "ouverture": "QUARTIER DES MARCHANDS",
+      "chapitre": "UBERSREIK GUIDE DU VISITEUR",
+      "page": 36,
+      "pageFin": 39
+    },
+    {
+      "titre": "Thulmannplatz",
+      "ouverture": "Thulmannplatz",
+      "chapitre": "UBERSREIK GUIDE DU VISITEUR",
+      "page": 39,
+      "pageFin": 42
+    },
+    {
+      "titre": "Morgenseite",
+      "ouverture": "MORGENSEITE",
+      "chapitre": "UBERSREIK GUIDE DU VISITEUR",
+      "page": 43,
+      "pageFin": 47
+    },
+    {
+      "titre": "Le Bastion",
+      "ouverture": "LE BASTION",
+      "chapitre": "UBERSREIK GUIDE DU VISITEUR",
+      "page": 48,
+      "pageFin": 50
+    },
+    {
+      "titre": "Les égouts",
+      "ouverture": "LES ÉGOUTS",
+      "chapitre": "UBERSREIK GUIDE DU VISITEUR",
+      "page": 51,
+      "pageFin": 52
+    },
+    {
+      "titre": "Au-delà des murs",
+      "ouverture": "AU-DELÀ DES MURS",
+      "chapitre": "UBERSREIK GUIDE DU VISITEUR",
+      "page": 53,
+      "pageFin": 54
+    },
+    {
+      "titre": "La province d'Ubersreik",
+      "ouverture": "LA PROVINCE • D'UBERSREIK",
+      "chapitre": "LA PROVINCE D'UBERSREIK",
+      "page": 55,
+      "pageFin": 55
+    },
+    {
+      "titre": "Le duché d'Ubersreik",
+      "ouverture": "LE DUCHÉ D'UBERSREIK",
+      "chapitre": "LA PROVINCE D'UBERSREIK",
+      "page": 55,
+      "pageFin": 60
+    },
+    {
+      "titre": "Sombres cultes",
+      "ouverture": "SOMBRES CULTES",
+      "chapitre": "SOMBRES CULTES",
+      "page": 61,
+      "pageFin": 61
+    },
+    {
+      "titre": "Khorne",
+      "ouverture": "Khorne",
+      "chapitre": "SOMBRES CULTES",
+      "page": 61,
+      "pageFin": 61
+    },
+    {
+      "titre": "Nurgle",
+      "ouverture": "Nurgle",
+      "chapitre": "SOMBRES CULTES",
+      "page": 61,
+      "pageFin": 62
+    },
+    {
+      "titre": "Slaanesh",
+      "ouverture": "Slaanesh",
+      "chapitre": "SOMBRES CULTES",
+      "page": 62,
+      "pageFin": 63
+    },
+    {
+      "titre": "Tzeench",
+      "ouverture": "Tzeench",
+      "chapitre": "SOMBRES CULTES",
+      "page": 63,
+      "pageFin": 64
+    },
+    {
+      "titre": "Autres cultes",
+      "ouverture": "Autres cultes",
+      "chapitre": "SOMBRES CULTES",
+      "page": 64,
+      "pageFin": 65
+    },
+    {
+      "titre": "Quatrième de couverture",
+      "page": 66,
+      "pageFin": 66
+    }
+  ]
+}

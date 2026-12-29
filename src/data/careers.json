@@ -584,7 +584,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "14",
       "parts": [
         {
           "kind": "blocs",
@@ -683,10 +683,10 @@
     "gatedByRule": {
       "id": "creation-chevaucheur-de-blaireau"
     },
-    "maison": "« halfling du Mootland » (ADE I 07 l.11) = l’espèce Halfling du Livre de base seule : les 12 clans sont du Reikland (ADE I 02 l.11) ; valeur d’adaptation du ticket #3908 (https://github.com/MyEdO/game/issues/3908#issuecomment-6841841671)",
+    "maison": "« halfling du Mootland » (ADE I 40 l.11) = l’espèce Halfling du Livre de base seule : les 12 clans sont du Reikland (ADE I 14 l.11) ; valeur d’adaptation du ticket #3908 (https://github.com/MyEdO/game/issues/3908#issuecomment-6841841671)",
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "07",
+      "ch": "40",
       "parts": [
         {
           "kind": "blocs",
@@ -815,7 +815,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "07",
+      "ch": "40",
       "parts": [
         {
           "kind": "blocs",
@@ -823,15 +823,15 @@
           "secOcc": 1,
           "b0": 3,
           "b1": 3,
-          "sum": "3006472cb50f98e9"
+          "sum": "9aaacef8b950b5ad"
         },
         {
           "kind": "blocs",
           "sec": "courroux-de-la-foret-argent-3",
           "secOcc": 1,
           "b0": 3,
-          "b1": 6,
-          "sum": "9ed65363cd4e2db8"
+          "b1": 5,
+          "sum": "858478b7b0a7a964"
         }
       ]
     },
@@ -941,14 +941,14 @@
     },
     "descRef": {
       "book": "middenheim",
-      "ch": "09",
+      "ch": "59",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "humains-du-nordland",
+          "sec": "frere-loup",
           "secOcc": 1,
-          "b0": 5,
-          "b1": 9,
+          "b0": 1,
+          "b1": 5,
           "sum": "858d05722076b093"
         }
       ]
@@ -1001,7 +1001,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "07",
+      "ch": "40",
       "parts": [
         {
           "kind": "blocs",
@@ -1098,7 +1098,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "07",
+      "ch": "40",
       "parts": [
         {
           "kind": "blocs",
@@ -1223,7 +1223,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "16",
       "parts": [
         {
           "kind": "blocs",
@@ -2083,14 +2083,14 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "15",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "capitaine-mangeur-d-hommes-argent-5",
+          "sec": "gardien-de-troupeaux-de-rhinox",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 3,
+          "b0": 1,
+          "b1": 2,
           "sum": "712325fa21486e63"
         },
         {
@@ -2268,7 +2268,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -2301,14 +2301,14 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "03",
+      "ch": "13",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "incursion-forestiere",
+          "sec": "chevalier-errant",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 4,
+          "b0": 1,
+          "b1": 3,
           "sum": "98b3317d0178c676"
         }
       ]
@@ -2337,7 +2337,7 @@
     "source": {
       "book": "aux-armes",
       "page": 34,
-      "note": "AA 03 l.301"
+      "note": "AA 15 l.3"
     }
   },
   {
@@ -2356,14 +2356,14 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "03",
+      "ch": "14",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "chevalier-commandant-or-3",
+          "sec": "chevalier-du-loup-blanc",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 4,
+          "b0": 1,
+          "b1": 2,
           "sum": "c955dff29bff266f"
         }
       ]
@@ -2389,14 +2389,14 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "03",
+      "ch": "16",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "au-combat",
-          "secOcc": 2,
-          "b0": 1,
-          "b1": 5,
+          "sec": "chevalier-panthere",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
           "sum": "d92e1b806b1d5319"
         }
       ]
@@ -2431,7 +2431,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "06",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -2467,7 +2467,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "02",
+      "ch": "10",
       "parts": [
         {
           "kind": "blocs",
@@ -2502,7 +2502,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "02",
+      "ch": "10",
       "parts": [
         {
           "kind": "blocs",
@@ -2553,7 +2553,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "02",
+      "ch": "10",
       "parts": [
         {
           "kind": "blocs",
@@ -2586,7 +2586,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "02",
+      "ch": "10",
       "parts": [
         {
           "kind": "blocs",
@@ -2641,7 +2641,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -2678,7 +2678,7 @@
     "source": {
       "book": "aux-armes",
       "page": 48,
-      "note": "AA 04 l.256"
+      "note": "AA 21 l.199"
     }
   },
   {
@@ -2700,7 +2700,7 @@
     "source": {
       "book": "aux-armes",
       "page": 22,
-      "note": "AA 02 l.599"
+      "note": "AA 10 l.482"
     }
   },
   {
@@ -2719,7 +2719,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "02",
+      "ch": "10",
       "parts": [
         {
           "kind": "blocs",
@@ -2755,7 +2755,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "02",
+      "ch": "10",
       "parts": [
         {
           "kind": "blocs",
@@ -2803,7 +2803,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 64,
-      "note": "MDG 09 l.57"
+      "note": "MDG 40 l.3"
     }
   },
   {
@@ -2816,7 +2816,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "09",
+      "ch": "41",
       "parts": [
         {
           "kind": "blocs",
@@ -2850,7 +2850,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "09",
+      "ch": "42",
       "parts": [
         {
           "kind": "blocs",
@@ -2880,7 +2880,7 @@
     ],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "09",
+      "ch": "43",
       "parts": [
         {
           "kind": "blocs",
@@ -2907,7 +2907,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "09",
+      "ch": "44",
       "parts": [
         {
           "kind": "blocs",
@@ -2946,7 +2946,7 @@
     ],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "09",
+      "ch": "45",
       "parts": [
         {
           "kind": "blocs",
@@ -2985,7 +2985,7 @@
     ],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "09",
+      "ch": "46",
       "parts": [
         {
           "kind": "blocs",
@@ -3022,7 +3022,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "09",
+      "ch": "47",
       "parts": [
         {
           "kind": "blocs",
@@ -3061,7 +3061,7 @@
     ],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "11",
+      "ch": "52",
       "parts": [
         {
           "kind": "blocs",
@@ -3092,7 +3092,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "15",
       "parts": [
         {
           "kind": "blocs",
@@ -3109,7 +3109,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 36,
-      "note": "VDM 03 l.42"
+      "note": "VDM 15 l.5"
     }
   },
   {
@@ -3131,13 +3131,13 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "16",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "le-lancement-de-sorts-pour-les-alchimistes",
+          "sec": "bedeau",
           "secOcc": 1,
-          "b0": 6,
+          "b0": 0,
           "finSec": "professeur-pfaff-universite-d-altdorf",
           "finSecOcc": 1,
           "b1": 1,
@@ -3148,7 +3148,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 38,
-      "note": "VDM 03 l.144 ; races : Winds of Magic 07 l.30 (VO, ligne d'espèce absente de la VF)"
+      "note": "VDM 16 l.5 ; races : Winds of Magic 07 l.30 (VO, ligne d'espèce absente de la VF)"
     }
   },
   {
@@ -3164,14 +3164,14 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "17",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "le-probleme-des-golems",
+          "sec": "devin",
           "secOcc": 1,
-          "b0": 11,
-          "b1": 18,
+          "b0": 0,
+          "b1": 7,
           "sum": "e0f0467569a4b58a"
         }
       ]
@@ -3179,7 +3179,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 40,
-      "note": "VDM 03 l.241"
+      "note": "VDM 17 l.5"
     }
   },
   {
@@ -3197,16 +3197,14 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "04",
+      "ch": "24",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "un-vent-difficile",
+          "sec": "hierophante",
           "secOcc": 1,
-          "b0": 4,
-          "finSec": "hierophante-gertrude-langtrosser",
-          "finSecOcc": 1,
-          "b1": 1,
+          "b0": 1,
+          "b1": 7,
           "sum": "065a0956fc55eac7"
         }
       ]
@@ -3214,7 +3212,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 56,
-      "note": "VDM 04 l.73 ; races : Winds of Magic 08 l.47 (VO, ligne d'espèce absente de la VF)"
+      "note": "VDM 24 l.21 ; races : Winds of Magic 08 l.47 (VO, ligne d'espèce absente de la VF)"
     }
   },
   {
@@ -3232,13 +3230,13 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "05",
+      "ch": "30",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "symbolisme-de-l-ordre-dore",
+          "sec": "alchimiste",
           "secOcc": 1,
-          "b0": 3,
+          "b0": 1,
           "finSec": "magister-horst-bergmann",
           "finSecOcc": 1,
           "b1": 1,
@@ -3249,7 +3247,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 68,
-      "note": "VDM 05 l.67 ; races : Winds of Magic 09 l.48 (VO, ligne d'espèce absente de la VF)"
+      "note": "VDM 30 l.19 ; races : Winds of Magic 09 l.48 (VO, ligne d'espèce absente de la VF)"
     }
   },
   {
@@ -3272,14 +3270,14 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "06",
+      "ch": "36",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "symbolisme-de-l-ordre-de-jade",
+          "sec": "druide",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 8,
+          "b0": 0,
+          "b1": 5,
           "sum": "d66cbe81fb069ea8"
         }
       ]
@@ -3287,7 +3285,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 80,
-      "note": "VDM 06 l.61 ; races : Winds of Magic 10 l.39 (VO, ligne d'espèce absente de la VF)"
+      "note": "VDM 36 l.17 ; races : Winds of Magic 10 l.39 (VO, ligne d'espèce absente de la VF)"
     }
   },
   {
@@ -3305,14 +3303,14 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "07",
+      "ch": "42",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "un-vent-celeste",
+          "sec": "astromancien",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 7,
+          "b0": 1,
+          "b1": 5,
           "sum": "8f090adc464ac371"
         }
       ]
@@ -3320,7 +3318,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 92,
-      "note": "VDM 07 l.61 ; races : Winds of Magic 11 l.40 (VO, ligne d'espèce absente de la VF)"
+      "note": "VDM 42 l.17 ; races : Winds of Magic 11 l.40 (VO, ligne d'espèce absente de la VF)"
     }
   },
   {
@@ -3338,14 +3336,14 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "09",
+      "ch": "54",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "symbolisme-de-l-ordre-d-amethyste",
+          "sec": "spirite",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 7,
+          "b0": 1,
+          "b1": 6,
           "sum": "690f397a96c768cb"
         }
       ]
@@ -3353,7 +3351,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 116,
-      "note": "VDM 09 l.72 ; races : Winds of Magic 13 l.46 (VO, ligne d'espèce absente de la VF)"
+      "note": "VDM 54 l.26 ; races : Winds of Magic 13 l.46 (VO, ligne d'espèce absente de la VF)"
     }
   },
   {
@@ -3371,14 +3369,14 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "10",
+      "ch": "60",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "quand-souffle-le-sirocco",
+          "sec": "pyromancien",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 7,
+          "b0": 1,
+          "b1": 6,
           "sum": "4392ae624eeb996b"
         }
       ]
@@ -3386,7 +3384,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 128,
-      "note": "VDM 10 l.57 ; races : Winds of Magic 14 l.40 (VO, ligne d'espèce absente de la VF)"
+      "note": "VDM 60 l.19 ; races : Winds of Magic 14 l.40 (VO, ligne d'espèce absente de la VF)"
     }
   },
   {
@@ -3404,14 +3402,14 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "11",
+      "ch": "66",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "traces-et-empreintes-de-l-ordre-d-ambre",
+          "sec": "chamane",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 8,
+          "b0": 1,
+          "b1": 6,
           "sum": "e6624254dae15dc5"
         }
       ]
@@ -3419,7 +3417,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 140,
-      "note": "VDM 11 l.67 ; races : Winds of Magic 15 l.45 (VO, ligne d'espèce absente de la VF)"
+      "note": "VDM 66 l.19 ; races : Winds of Magic 15 l.45 (VO, ligne d'espèce absente de la VF)"
     }
   },
   {
@@ -3437,7 +3435,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "18",
       "parts": [
         {
           "kind": "blocs",
@@ -3460,7 +3458,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 42,
-      "note": "VDM 03 l.358"
+      "note": "VDM 18 l.7"
     }
   },
   {
@@ -3478,14 +3476,14 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "08",
+      "ch": "48",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "symbolisme-de-l-ordre-gris",
+          "sec": "umbramancien",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 7,
+          "b0": 1,
+          "b1": 5,
           "sum": "ece02b590839cdec"
         }
       ]
@@ -3493,7 +3491,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 104,
-      "note": "VDM 08 l.51 ; races : Winds of Magic 12 l.41 (VO, ligne d'espèce absente de la VF)"
+      "note": "VDM 48 l.7 ; races : Winds of Magic 12 l.41 (VO, ligne d'espèce absente de la VF)"
     }
   },
   {
@@ -3534,7 +3532,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 62,
-      "note": "LDB 08 l.682"
+      "note": "LDB 08 l.678"
     },
     "alsoIn": [
       {
@@ -3626,7 +3624,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 85,
-      "note": "LDB 08 l.2003"
+      "note": "LDB 08 l.1999"
     },
     "alsoIn": [
       {
@@ -3672,7 +3670,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 54,
-      "note": "LDB 08 l.224"
+      "note": "LDB 08 l.222"
     },
     "alsoIn": [
       {
@@ -3717,7 +3715,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 61,
-      "note": "LDB 08 l.633"
+      "note": "LDB 08 l.629"
     },
     "alsoIn": [
       {
@@ -3764,7 +3762,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 109,
-      "note": "LDB 08 l.3425"
+      "note": "LDB 08 l.3421"
     },
     "alsoIn": [
       {
@@ -3816,7 +3814,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 58,
-      "note": "LDB 08 l.454"
+      "note": "LDB 08 l.452"
     },
     "alsoIn": [
       {
@@ -3862,7 +3860,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 93,
-      "note": "LDB 08 l.2493"
+      "note": "LDB 08 l.2489"
     },
     "alsoIn": [
       {
@@ -3908,7 +3906,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 77,
-      "note": "LDB 08 l.1519"
+      "note": "LDB 08 l.1515"
     },
     "alsoIn": [
       {
@@ -3955,7 +3953,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 69,
-      "note": "LDB 08 l.1063"
+      "note": "LDB 08 l.1059"
     },
     "alsoIn": [
       {
@@ -3999,7 +3997,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 101,
-      "note": "LDB 08 l.2963"
+      "note": "LDB 08 l.2959"
     },
     "alsoIn": [
       {
@@ -4044,7 +4042,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 78,
-      "note": "LDB 08 l.1578"
+      "note": "LDB 08 l.1574"
     },
     "alsoIn": [
       {
@@ -4087,7 +4085,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 63,
-      "note": "LDB 08 l.743"
+      "note": "LDB 08 l.739"
     },
     "alsoIn": [
       {
@@ -4139,7 +4137,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 87,
-      "note": "LDB 08 l.2155"
+      "note": "LDB 08 l.2151"
     },
     "alsoIn": [
       {
@@ -4192,7 +4190,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 84,
-      "note": "LDB 08 l.1950"
+      "note": "LDB 08 l.1946"
     },
     "alsoIn": [
       {
@@ -4240,7 +4238,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 64,
-      "note": "LDB 08 l.802"
+      "note": "LDB 08 l.798"
     },
     "alsoIn": [
       {
@@ -4285,7 +4283,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 106,
-      "note": "LDB 08 l.3265"
+      "note": "LDB 08 l.3261"
     },
     "alsoIn": [
       {
@@ -4332,7 +4330,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 80,
-      "note": "LDB 08 l.1698"
+      "note": "LDB 08 l.1694"
     },
     "alsoIn": [
       {
@@ -4375,7 +4373,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 104,
-      "note": "LDB 08 l.3152"
+      "note": "LDB 08 l.3148"
     },
     "alsoIn": [
       {
@@ -4424,7 +4422,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 71,
-      "note": "LDB 08 l.1171"
+      "note": "LDB 08 l.1167"
     },
     "alsoIn": [
       {
@@ -4469,7 +4467,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 115,
-      "note": "LDB 08 l.3744"
+      "note": "LDB 08 l.3738"
     },
     "alsoIn": [
       {
@@ -4514,7 +4512,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 112,
-      "note": "LDB 08 l.3584"
+      "note": "LDB 08 l.3578"
     },
     "alsoIn": [
       {
@@ -4560,7 +4558,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 110,
-      "note": "LDB 08 l.3490"
+      "note": "LDB 08 l.3484"
     },
     "alsoIn": [
       {
@@ -4605,7 +4603,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 56,
-      "note": "LDB 08 l.336"
+      "note": "LDB 08 l.334"
     },
     "alsoIn": [
       {
@@ -4649,7 +4647,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 102,
-      "note": "LDB 08 l.3024"
+      "note": "LDB 08 l.3020"
     },
     "alsoIn": [
       {
@@ -4697,7 +4695,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 70,
-      "note": "LDB 08 l.1116"
+      "note": "LDB 08 l.1112"
     },
     "alsoIn": [
       {
@@ -4745,7 +4743,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 88,
-      "note": "LDB 08 l.2192"
+      "note": "LDB 08 l.2188"
     },
     "alsoIn": [
       {
@@ -4790,7 +4788,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 57,
-      "note": "LDB 08 l.405"
+      "note": "LDB 08 l.403"
     },
     "alsoIn": [
       {
@@ -4836,7 +4834,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 81,
-      "note": "LDB 08 l.1755"
+      "note": "LDB 08 l.1751"
     },
     "alsoIn": [
       {
@@ -4880,7 +4878,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 113,
-      "note": "LDB 08 l.3637"
+      "note": "LDB 08 l.3631"
     },
     "alsoIn": [
       {
@@ -4923,7 +4921,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 114,
-      "note": "LDB 08 l.3684"
+      "note": "LDB 08 l.3678"
     },
     "alsoIn": [
       {
@@ -4985,7 +4983,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 67,
-      "note": "LDB 08 l.953"
+      "note": "LDB 08 l.949"
     },
     "alsoIn": [
       {
@@ -5030,7 +5028,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 90,
-      "note": "LDB 08 l.2310"
+      "note": "LDB 08 l.2306"
     },
     "alsoIn": [
       {
@@ -5078,7 +5076,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 103,
-      "note": "LDB 08 l.3089"
+      "note": "LDB 08 l.3085"
     },
     "alsoIn": [
       {
@@ -5152,7 +5150,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 79,
-      "note": "LDB 08 l.1635"
+      "note": "LDB 08 l.1631"
     },
     "alsoIn": [
       {
@@ -5196,7 +5194,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 89,
-      "note": "LDB 08 l.2253"
+      "note": "LDB 08 l.2249"
     },
     "alsoIn": [
       {
@@ -5241,7 +5239,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 99,
-      "note": "LDB 08 l.2849"
+      "note": "LDB 08 l.2845"
     },
     "alsoIn": [
       {
@@ -5287,7 +5285,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 72,
-      "note": "LDB 08 l.1232"
+      "note": "LDB 08 l.1228"
     },
     "alsoIn": [
       {
@@ -5333,7 +5331,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 91,
-      "note": "LDB 08 l.2379"
+      "note": "LDB 08 l.2375"
     },
     "alsoIn": [
       {
@@ -5378,7 +5376,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 75,
-      "note": "LDB 08 l.1397"
+      "note": "LDB 08 l.1393"
     },
     "alsoIn": [
       {
@@ -5425,7 +5423,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 105,
-      "note": "LDB 08 l.3211"
+      "note": "LDB 08 l.3207"
     },
     "alsoIn": [
       {
@@ -5470,7 +5468,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 60,
-      "note": "LDB 08 l.576"
+      "note": "LDB 08 l.574"
     },
     "alsoIn": [
       {
@@ -5518,7 +5516,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 100,
-      "note": "LDB 08 l.2900"
+      "note": "LDB 08 l.2896"
     },
     "alsoIn": [
       {
@@ -5561,7 +5559,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 96,
-      "note": "LDB 08 l.2664"
+      "note": "LDB 08 l.2660"
     },
     "alsoIn": [
       {
@@ -5608,7 +5606,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 82,
-      "note": "LDB 08 l.1822"
+      "note": "LDB 08 l.1818"
     },
     "alsoIn": [
       {
@@ -5652,7 +5650,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 97,
-      "note": "LDB 08 l.2731"
+      "note": "LDB 08 l.2727"
     },
     "alsoIn": [
       {
@@ -5698,7 +5696,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 86,
-      "note": "LDB 08 l.2072"
+      "note": "LDB 08 l.2068"
     },
     "alsoIn": [
       {
@@ -5744,7 +5742,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 111,
-      "note": "LDB 08 l.3539"
+      "note": "LDB 08 l.3533"
     },
     "alsoIn": [
       {
@@ -5788,7 +5786,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 68,
-      "note": "LDB 08 l.1008"
+      "note": "LDB 08 l.1004"
     },
     "alsoIn": [
       {
@@ -5830,7 +5828,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 76,
-      "note": "LDB 08 l.1460"
+      "note": "LDB 08 l.1456"
     },
     "alsoIn": [
       {
@@ -5878,7 +5876,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 94,
-      "note": "LDB 08 l.2556"
+      "note": "LDB 08 l.2552"
     },
     "alsoIn": [
       {
@@ -5945,7 +5943,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 74,
-      "note": "LDB 08 l.1344"
+      "note": "LDB 08 l.1340"
     },
     "alsoIn": [
       {
@@ -5991,7 +5989,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 65,
-      "note": "LDB 08 l.853"
+      "note": "LDB 08 l.849"
     },
     "alsoIn": [
       {
@@ -6035,7 +6033,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 95,
-      "note": "LDB 08 l.2613"
+      "note": "LDB 08 l.2609"
     },
     "alsoIn": [
       {
@@ -6080,7 +6078,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 108,
-      "note": "LDB 08 l.3366"
+      "note": "LDB 08 l.3362"
     },
     "alsoIn": [
       {
@@ -6126,7 +6124,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 55,
-      "note": "LDB 08 l.277"
+      "note": "LDB 08 l.275"
     },
     "alsoIn": [
       {
@@ -6170,7 +6168,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 116,
-      "note": "LDB 08 l.3806"
+      "note": "LDB 08 l.3800"
     },
     "alsoIn": [
       {
@@ -6219,7 +6217,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 66,
-      "note": "LDB 08 l.900"
+      "note": "LDB 08 l.896"
     },
     "alsoIn": [
       {
@@ -6265,7 +6263,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 73,
-      "note": "LDB 08 l.1285"
+      "note": "LDB 08 l.1281"
     },
     "alsoIn": [
       {
@@ -6314,7 +6312,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 59,
-      "note": "LDB 08 l.521"
+      "note": "LDB 08 l.519"
     },
     "alsoIn": [
       {
@@ -6360,7 +6358,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 107,
-      "note": "LDB 08 l.3317"
+      "note": "LDB 08 l.3313"
     },
     "alsoIn": [
       {
@@ -6405,7 +6403,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 83,
-      "note": "LDB 08 l.1883"
+      "note": "LDB 08 l.1879"
     },
     "alsoIn": [
       {
@@ -6449,7 +6447,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 92,
-      "note": "LDB 08 l.2440"
+      "note": "LDB 08 l.2436"
     },
     "alsoIn": [
       {
@@ -6497,7 +6495,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 98,
-      "note": "LDB 08 l.2798"
+      "note": "LDB 08 l.2794"
     },
     "alsoIn": [
       {
@@ -7198,14 +7196,14 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "097",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "magus-du-culte-de-tzeentch-humain",
+          "sec": "magus-du-culte-de-tzeentch",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 4,
+          "b0": 1,
+          "b1": 5,
           "sum": "f79c88f3f38e18aa"
         }
       ]
@@ -7213,9 +7211,9 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 77,
-      "note": "EDOC 13 l.152"
+      "note": "EDOC 097 l.3"
     },
-    "maison": "Classe non imprimée (EDOC 13 l.152) : Lettrés, d’après EDOC 13 l.131 et MSRC 17 l.85 ; valeur d’adaptation du ticket MyEdO/game#6002"
+    "maison": "Classe non imprimée (EDOC 097 l.3) : Lettrés, d’après EDOC 094 l.7 et MSRC 60 l.19 ; valeur d’adaptation du ticket MyEdO/game#6002"
   },
   {
     "id": "guerrier-de-tzeentch",
@@ -7230,7 +7228,7 @@
     "ascension": true,
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "17",
+      "ch": "61",
       "parts": [
         {
           "kind": "blocs",
@@ -7245,9 +7243,9 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 101,
-      "note": "MSRC 17 l.321"
+      "note": "MSRC 61 l.197"
     },
-    "maison": "Classe non imprimée (MSRC 17 l.310-321) : Guerriers, d’après le nom de la Carrière et LRCC 70 l.9 ; valeur d’adaptation du ticket MyEdO/game#6002"
+    "maison": "Classe non imprimée (MSRC 61 l.186-197) : Guerriers, d’après le nom de la Carrière et LRCC 70 l.9 ; valeur d’adaptation du ticket MyEdO/game#6002"
   },
   {
     "id": "forgeron-des-runes",
@@ -7427,7 +7425,7 @@
       "page": 82,
       "note": "ADE3 72 l.3"
     },
-    "maison": "Classe et Statut non imprimés (ADE3 72) : Lettrés et Bronze 1 aux quatre Niveaux, d’après VDM 13 l.448-450, l.458 ; valeur d’adaptation du ticket MyEdO/game#7465"
+    "maison": "Classe et Statut non imprimés (ADE3 72) : Lettrés et Bronze 1 aux quatre Niveaux, d’après VDM 83 l.89-91, l.99 ; valeur d’adaptation du ticket MyEdO/game#7465"
   },
   {
     "id": "familier-de-combat",
@@ -7441,12 +7439,12 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "83",
       "parts": [
         {
           "kind": "blocs",
           "sec": "familier-de-combat",
-          "secOcc": 3,
+          "secOcc": 2,
           "b0": 0,
           "b1": 0,
           "sum": "c3f88e483cc44255"
@@ -7456,9 +7454,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 188,
-      "note": "VDM 13 l.559-595"
+      "note": "VDM 83 l.200-236"
     },
-    "maison": "Classe et Statut que le livre ne donne que par défaut (VDM 13 l.448-450, l.458) : Guerriers et Bronze 1 aux quatre Niveaux ; valeur d’adaptation du ticket MyEdO/game#7465"
+    "maison": "Classe et Statut que le livre ne donne que par défaut (VDM 83 l.89-91, l.99) : Guerriers et Bronze 1 aux quatre Niveaux ; valeur d’adaptation du ticket MyEdO/game#7465"
   },
   {
     "id": "familier-de-sorts",
@@ -7473,12 +7471,12 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "83",
       "parts": [
         {
           "kind": "blocs",
           "sec": "familier-de-sorts",
-          "secOcc": 3,
+          "secOcc": 2,
           "b0": 0,
           "b1": 0,
           "sum": "3a066b0407633f09"
@@ -7488,9 +7486,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 188,
-      "note": "VDM 13 l.561-625 ; VDM 13 l.290"
+      "note": "VDM 83 l.202-266 ; VDM 82 l.110"
     },
-    "maison": "Classe et Statut que le livre ne donne que par défaut (VDM 13 l.448-450, l.458) : Lettrés et Bronze 1 aux quatre Niveaux ; valeur d’adaptation du ticket MyEdO/game#7465"
+    "maison": "Classe et Statut que le livre ne donne que par défaut (VDM 83 l.89-91, l.99) : Lettrés et Bronze 1 aux quatre Niveaux ; valeur d’adaptation du ticket MyEdO/game#7465"
   },
   {
     "id": "mage",

@@ -2,7 +2,7 @@
  * LES RUMEURS (MyEdO/game#7128) : ce qu'une compagnie a entendu dire du monde (`EtatDeJeu.rumeurs`), chaque rumeur chez son
  * porteur, datée : un prix (`RumeurDePrix`), un site à fouiller, celui qui détient un objet à grief. Ce module en est la
  * seule lecture : celles qui ont encore cours, les lieux qu'elles font connaître, celles qu'une neuve remplace. Leur
- * naissance : `rumeursFlow.ts` ; leur passage : `passageDesRumeurs.ts`. Lustria 84 l.9-11 ; EDOC 08 l.149-151
+ * naissance : `rumeursFlow.ts` ; leur passage : `passageDesRumeurs.ts`. Lustria 84 l.9-11 ; EDOC 053 l.23-25
  */
 import { dayIndex } from '../engine/clock';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -29,7 +29,7 @@ export interface RumeurDeDetenteur extends Voyageuse { genre: 'detenteur'; objet
 /** On dit que `hommes` hommes en armes gardent le lieu `lieu`, au jour `jour`. `vue` : son porteur les a comptés. MyEdO/game#7710 */
 export interface RumeurDeGarnison extends Voyageuse { genre: 'garnison'; lieu: IdDeLieu; hommes: number; vue?: true }
 
-/** Une rumeur qui passe d'une compagnie à une autre ; celle de prix ne le fait pas. MSRC 13 l.180 */
+/** Une rumeur qui passe d'une compagnie à une autre ; celle de prix ne le fait pas. MSRC 40 l.176 */
 export type RumeurQuiVoyage = RumeurDeSite | RumeurDeDetenteur | RumeurDeGarnison;
 export type Rumeur = RumeurDePrix | RumeurQuiVoyage;
 
@@ -44,7 +44,7 @@ function yVa(s: EtatDesRumeurs, id: IdDeCompagnie, lieu: IdDeLieu): boolean {
   return [c?.position?.lieu, c?.pilotage?.expedition?.site, s.tourDeCampagne?.trajets[id]?.vers.lieu, id === s.compagnieDuGroupe ? s.travelPlan?.toPlaceId : undefined].includes(lieu);
 }
 
-/** La rumeur `r` a-t-elle encore cours : de prix, toujours (MSRC 13 l.180) ; de site, vue de son porteur ou tant qu'il y va
+/** La rumeur `r` a-t-elle encore cours : de prix, toujours (MSRC 40 l.176) ; de site, vue de son porteur ou tant qu'il y va
  *  (`yVa`) ; toute autre, avant la fin de sa durée (`DUREES`), sans fin règle éteinte. PUR. */
 export function aCours(s: EtatDesRumeurs, r: Rumeur): boolean {
   if (r.genre === 'prix' || (r.genre === 'site' && (r.vue || yVa(s, r.porteur, r.lieu)))) return true;
@@ -85,7 +85,7 @@ export function avecLesRumeurs(s: EtatDesRumeurs, neuves: readonly RumeurQuiVoya
 export const avecLaRumeur = (s: EtatDesRumeurs, neuve: RumeurQuiVoyage): Rumeur[] => avecLesRumeurs(s, [neuve]);
 
 /** Les rumeurs de l'état quand la compagnie `compagnie` se tient au lieu `lieu` : un site qui se cache (`MapPlace.when`) lui
- *  reste connu, vu de ses yeux. PUR. EDOC 08 l.163 */
+ *  reste connu, vu de ses yeux. PUR. EDOC 053 l.37 */
 export function avecLeSiteVu(s: EtatDesRumeurs, compagnie: IdDeCompagnie, lieu: IdDeLieu): Rumeur[] {
   const place = s.worldMap?.places.find((p) => p.id === lieu);
   if (!place?.site || place.when === undefined) return s.rumeurs;

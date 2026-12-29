@@ -1,7 +1,7 @@
 /**
  * Les Tests d'une maladie ont chacun un seul déclarant : la fin de Durée (`endTestDifficulty`, `epreuveTiree`, ou un symptôme
- * à `persistance`), la Contraction (`contractDifficulty` ou `epreuveTiree`). LDB 20 l.200 ; MDG 14 l.220 ;
- * Lustria 79 l.111-126. Sa contagion a une seule cadence : son symptôme contagieux ou `contagionParContact`. MSR 08 l.72
+ * à `persistance`), la Contraction (`contractDifficulty` ou `epreuveTiree`). LDB 20 l.200 ; MDG 75 l.19 ;
+ * Lustria 79 l.111-126. Sa contagion a une seule cadence : son symptôme contagieux ou `contagionParContact`. MSR 53 l.21
  */
 import { describe, expect, it } from 'vitest';
 import { schema } from './maladies';
@@ -67,7 +67,7 @@ describe('l’épreuve tirée déclare seule les Tests de la maladie (Lustria 79
   });
 });
 
-describe('la contagion par contact est la seule cadence de la maladie (MSR 08 l.72 ; LDB 20 l.206)', () => {
+describe('la contagion par contact est la seule cadence de la maladie (MSR 53 l.21 ; LDB 20 l.206)', () => {
   const contact = { contagionParContact: true } as const;
   const epreuveTiree: MaladieDuBanc['epreuveTiree'] = { die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, test: { skill: { id: resistance }, difficulty: 'difficile' } }] };
   const symptoms = [{ symptom: toux }];

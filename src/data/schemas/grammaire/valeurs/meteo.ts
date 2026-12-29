@@ -6,7 +6,7 @@ import { marquerProduit } from '../interne/produits';
 import { enumNomme } from './enums';
 
 /** Axes de la MÉTÉO MARINE (`SeaWeather`, `engine/seaWeather.ts`) : une rangée de sa table, ou le climat
- *  qu'un événement impose. MDG 13 l.170 */
+ *  qu'un événement impose. MDG 63 l.11 */
 const AXES_DE_LA_METEO_MARINE = {
   precipitations: ref('seaPrecipitation'),
   temperature: ref('temperature'),
@@ -20,7 +20,7 @@ const META_DE_LA_METEO_MARINE = {
   vent: { label: 'Vent' },
 };
 export const meteoMarineSchema = nommerChamps(z.strictObject(AXES_DE_LA_METEO_MARINE), META_DE_LA_METEO_MARINE);
-/** Climat IMPOSÉ : les seuls axes qu'il fixe, un au moins. MDG 15 l.152, l.157, l.247 */
+/** Climat IMPOSÉ : les seuls axes qu'il fixe, un au moins. MDG 79 l.73, l.78, l.167 */
 export const meteoImposeeSchema = nommerChamps(z.strictObject({
   precipitations: AXES_DE_LA_METEO_MARINE.precipitations.optional(),
   temperature: AXES_DE_LA_METEO_MARINE.temperature.optional(),
@@ -39,8 +39,8 @@ const PAR_SAISON: NomDeNoeud = { ...SAISONS_AU_CATALOGUE, label: 'par saison' };
 
 /**
  * UNE VALEUR PAR SAISON — quatre colonnes saisonnières (`Season`, `src/engine/travelStages.ts`) :
- * disponibilité d100 (MDG 15 l.405-417, MSRC 13 l.73-78) et prix de base (MDG 15 l.421-433,
- * MSRC 13 l.84-89) des cargaisons, modificateur de la météo marine (MDG 13 l.164-166). Les quatre clés se
+ * disponibilité d100 (MDG 81 l.98-110, MSRC 40 l.71-76) et prix de base (MDG 81 l.114-126,
+ * MSRC 40 l.82-87) des cargaisons, modificateur de la météo marine (MDG 63 l.5-7). Les quatre clés se
  * déclarent ICI, une seule fois pour le dépôt ; ce que la colonne CONTIENT reste au porteur. Chaque clé se
  * nomme par `weather.json › saisons[]` sous le catalogue (`libellesDesCles`).
  */

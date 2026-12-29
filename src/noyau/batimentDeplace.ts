@@ -1,7 +1,7 @@
 /**
  * Un bâtiment d'arêtes changé de place en jeu : son corps d'architecture, ses tuiles et leurs hauteurs, ses murs, portes et
  * drapeaux, ses emprises, ses zones d'effet et de repos, et ce qui s'y trouve suivent un même décalage de cases ; le sol qu'il quitte et celui qu'il couvre
- * s'échangent. La scène garde ses déplacements (`SceneDeLaPartie.batimentsDeplaces`), rejoués sur sa base au retour. VDM 08 l.403
+ * s'échangent. La scène garde ses déplacements (`SceneDeLaPartie.batimentsDeplaces`), rejoués sur sa base au retour. VDM 51 l.167
  */
 import { architectureBodySchema, sceneSchema } from '../data/schemas/defs-scenes/scene';
 import { empriseSchema } from '../data/schemas/grammaire/bati';
@@ -38,7 +38,7 @@ const centreDuContour = ({ contour }: Pick<NonNullable<Scene['emprises']>[number
 export const casesDuBatiment = (scene: Pick<Scene, 'architecture'>, id: string): ReadonlySet<string> => { const b = corpsDe(scene, id); return b ? bodyFootCells(b) : new Set(); };
 
 /** Le bâtiment `id` tient-il `(dx, dy)` cases plus loin : sur un sol praticable, à l'écart de toute autre arête et de tout autre
- *  bâtiment, sans mur mitoyen à arracher ? VDM 08 l.403 */
+ *  bâtiment, sans mur mitoyen à arracher ? VDM 51 l.167 */
 export function batimentTientEn(scene: Scene, { corps, dx, dy }: BatimentDeplace, cat: Catalogue): boolean {
   const cases = casesDuBatiment(scene, corps);
   if (!cases.size || scene.deplacement === 'libre') return false;

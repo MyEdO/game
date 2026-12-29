@@ -1,7 +1,7 @@
 /**
  * Les champs qui règlent la touche d'un Projectile magique, chacun joué sur un Sort de fixture par le flux du banc : rebonds,
  * cibles frappées, autres cibles de la Zone, Localisation au choix, objet visé, impact différé, contact, et réserve créditée.
- * LDB 46 l.103-105 ; LDB 48 l.252 ; CRB 067 l.11-13 ; CRB 070 l.35-37, l.467 ; CRB 071 l.65, l.87, l.127, l.195, l.207, l.237-239, l.444 ; LDB 47 l.340 ; LDB 48 l.147-149, l.582
+ * LDB 46 l.106-108 ; LDB 48 l.252 ; CRB 067 l.11-13 ; CRB 070 l.35-37, l.467 ; CRB 071 l.65, l.87, l.127, l.195, l.207, l.237-239, l.444 ; LDB 47 l.340 ; LDB 48 l.147-149, l.582
  */
 import { describe, expect, it } from 'vitest';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -366,7 +366,7 @@ describe.each([['5e', COMETE_AUX_DES], ['4e', COMETE_FIXE]] as const)('`impactDi
     ['lu, il tombe sous 0 DR au CRB seul', {}, undefined, coeur === '4e'],
     ['en Puissance totale, il ne tombe pas', { isCritical: true, roll: 11 }, 'puissance', true],
     ['sans Test, il ne tombe pas', { sansTest: true, target: 0 }, undefined, true],
-  ])('un Sort sans NI contre qui résiste à la Magie dans l’aire : %s (CRB 115 l.174 ; LDB 46 l.31 ; ADE II 04 l.465)', (_cas, over, critChoice, touche) => {
+  ])('un Sort sans NI contre qui résiste à la Magie dans l’aire : %s (CRB 115 l.174 ; LDB 46 l.31 ; ADE II 21 l.463)', (_cas, over, critChoice, touche) => {
     const banc = posee(20, {}, { traits: [{ id: 'resistance-a-la-magie', value: 1 }] }, { result: jet({ niRequired: undefined, sl: drFixe(1), ...over }) as never, critChoice });
     finDeRound(banc);
     finDeRound(banc, (e) => (e.kind === 'guidageDeLImpact' ? 30 : null));

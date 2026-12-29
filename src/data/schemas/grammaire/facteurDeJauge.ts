@@ -1,4 +1,4 @@
-/** Le facteur d'une jauge (`jauges.json`, `src/engine/jauges.ts`). MDG 14 l.143 */
+/** Le facteur d'une jauge (`jauges.json`, `src/engine/jauges.ts`). MDG 74 l.13 */
 import { z } from 'zod';
 import { conditionDuPorteurSchema } from './campagne';
 import { structureDuDomaine } from './interne/domaine';

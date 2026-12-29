@@ -224,7 +224,7 @@ export function moveEntityTo(scene: Scene, id: string, to: Pt, cat: Catalogue = 
 
 /** Patche le sous-objet `combat` d'une entité SANS écraser l'existant (fusionne skills/spells/optionals/
  *  hiddenUntilCombat). No-op si absente. Écriture mécanique privée au module : la porte publique est
- *  `editEntityCombat`. AA 10 l.142 */
+ *  `editEntityCombat`. AA 78 l.9 */
 function patchEntityCombat(scene: Scene, id: string, patch: Partial<NonNullable<SceneEntity['combat']>>): Scene {
   return { ...scene, entities: scene.entities.map((e) => (e.id === id ? { ...e, combat: { ...e.combat, ...patch } } : e)) };
 }

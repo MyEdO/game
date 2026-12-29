@@ -208,7 +208,7 @@ describe('#6793 — la monture Brisée (CRB 042 l.67)', () => {
   });
 });
 
-describe('#6793 — un seul couple : chaque geste qui déplace ou désengage un corps chevauché emporte l’autre (LDB 14 l.179)', () => {
+describe('#6793 — un seul couple : chaque geste qui déplace ou désengage un corps chevauché emporte l’autre (LDB 14 l.177)', () => {
   it('désengagement : le départ libre du cheval Grand et le sacrifice de l’Avantage libèrent les deux corps', () => {
     poser('heros', ({ H, E }) => engage(E, H));
     ouvrirLeTourSuivant(banc, 'E', 'M');

@@ -31,8 +31,8 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
  * Un porteur TENU est consulté quand le Critique naît d'une sous-attaque (LDB 63 l.30) ; LDB 16 l.139.
- * Producteur témoin : la bordée (MDG 14 l.128). Le marin d'un Critique de
- * coque à l'Équipage (MDG 13 l.582) suspend et reprend son seul coup.
+ * Producteur témoin : la bordée (MDG 73 l.73). Le marin d'un Critique de
+ * coque à l'Équipage (MDG 68 l.20) suspend et reprend son seul coup.
  */
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const SANS_PA = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
@@ -64,7 +64,7 @@ const enJeu = (id: string): Combatant => banc.getState().battle!.combatants.find
 const etapes = () => (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'deviation');
 const choix = (cle: 'devier' | 'subir') => () => cle;
 
-// ── Bordée (MDG 14 l.128) ────────────────────────────────────────────────────────────────────────
+// ── Bordée (MDG 73 l.73) ────────────────────────────────────────────────────────────────────────
 const canon: Weapon = { label: 'Canon', type: 'distance', damage: { plusBF: false, flat: 8 }, qualities: [] } as unknown as Weapon;
 const jetDeBordee = (roll: number, sl: number): JetDePiece => ({ piece: true, label: 'Tir de batterie', base: 0, modifier: 0, target: 0, roll, success: verdictFixe(true), sl: drFixe(sl) });
 /** Double réussi : Coup Critique (LDB 13 l.183). */
@@ -156,14 +156,14 @@ describe('Bordée sur un porteur tenu : la fenêtre de Déviation s’ouvre (LDB
   });
 });
 
-// ── Marin d'un Critique de coque à l'Équipage (MDG 13 l.582) ────────────────────────────────────
+// ── Marin d'un Critique de coque à l'Équipage (MDG 68 l.20) ────────────────────────────────────
 const hache: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
 /** CC réussi, DR 2, 44 en double : Coup Critique (LDB 13). */
 const jet = { label: 'CC', base: 60, modifier: 0, target: 60, roll: 44, success: verdictFixe(true), sl: drFixe(2), difficulty: 'intermediaire' as const };
 const marinHeros = (pb = 20): Combatant => mk('heros', 'marin', { pos: { x: 6, y: 5 }, armour: { ...PA3 }, items: [piece()], wounds: blessuresDeBase(20, pb) });
 const contre = (att: Combatant, marin: Combatant): AttackResult => toucheAuJetPose(att, structuredClone(marin), hache, jet, 2, { deFace: false }, false);
 
-/** La Localisation du Critique de `nav` tombe sur l'Équipage (d100 5, MDG 13 l.574), sous le coup `coup` de `auteur`. */
+/** La Localisation du Critique de `nav` tombe sur l'Équipage (d100 5, MDG 68 l.13), sous le coup `coup` de `auteur`. */
 const critiqueALEquipage = (auteur: Combatant, nav: Combatant, weapon: string, coup: CoupDeTouche): void =>
   subirLesCritiques(banc, { coqueId: nav.id, auteurId: auteur.id, file: ['aTirer'], coup: { ctx: { attackerId: auteur.id, attackerKind: auteur.kind, weapon, coup }, lieu: 'corps', origine: 'coup-critique' } }, { localisation: 5 });
 /** Le Critique de coque à l'Équipage, porté par un coup de hache sur le navire du marin. */
@@ -178,7 +178,7 @@ function critiqueDEquipage(marin: Combatant): { att: Combatant; nav: Combatant }
   return { att, nav };
 }
 
-describe('Marin tenu d’un Critique d’Équipage : sa fenêtre suspend son seul coup (LDB 63 l.30 ; MDG 13 l.582)', () => {
+describe('Marin tenu d’un Critique d’Équipage : sa fenêtre suspend son seul coup (LDB 63 l.30 ; MDG 68 l.20)', () => {
   it('Dévier : PA −1, aucun Critique, Blessures recomptées ; la coque ne prend rien de plus', () => {
     const marin = marinHeros();
     const { att } = critiqueDEquipage(marin);
@@ -227,7 +227,7 @@ describe('Marin tenu d’un Critique d’Équipage : sa fenêtre suspend son seu
   });
 });
 
-// ── Projectile Coup Critique sur la coque : la Localisation du marin (LDB 18 l.53, l.55 ; MDG 13 l.582) ──
+// ── Projectile Coup Critique sur la coque : la Localisation du marin (LDB 18 l.53, l.55 ; MDG 68 l.20) ──
 const LIEUX: readonly HitLocation[] = LOCALISATIONS_DE_COUP;
 /** Une pièce par Localisation : la Déviation n'entame que celle du lieu du Critique (LDB 63 l.30). */
 const piecesParLieu = (): ItemInstance[] =>
@@ -245,7 +245,7 @@ function critiqueDEquipageAuProjectile(marin: Combatant): { lieuDeTouche: HitLoc
   return { lieuDeTouche: mres.location };
 }
 
-describe('Projectile Coup Critique redirigé sur le marin : sa nouvelle Localisation, tirée une fois, relue au recompte (LDB 18 l.53, l.55 ; MDG 13 l.582)', () => {
+describe('Projectile Coup Critique redirigé sur le marin : sa nouvelle Localisation, tirée une fois, relue au recompte (LDB 18 l.53, l.55 ; MDG 68 l.20)', () => {
   it('la nouvelle Localisation se tire contre le marin, et Dévier entame la pièce de CE lieu', () => {
     const { lieuDeTouche } = critiqueDEquipageAuProjectile(mk('heros', 'marin', { pos: { x: 6, y: 5 }, items: piecesParLieu(), armour: { ...PA3 } }));
     expect(lieuDeTouche, 'la touche sur la coque porte un autre lieu que le tirage').toBe('brasG');

@@ -1,7 +1,7 @@
 /**
  * Un Sort qui finit finit tout entier, à son échéance, dissipé ou levé par l'op `leverLEffetDurable` : effets, pions
  * d'État, contrecoups d'incantation, zones et créatures partent, sa fin se joue une fois sous son lanceur ; ce que ses
- * effets déclenchés posent sur un tiers finit avec lui. LDB 46 l.93, l.119, l.160 ; LDB 48 l.649 ; LDB 85 l.134
+ * effets déclenchés posent sur un tiers finit avec lui. LDB 46 l.96, l.122, l.163 ; LDB 48 l.649 ; LDB 85 l.134
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { findSpellById, type SpellData } from '../data';
@@ -73,7 +73,7 @@ const FINS: [string, number, () => void][] = [
   ['levé par l’op', 5, () => runCombatFlow({ get: banc.getState, set: banc.setState, target: E, caster: E, label: 'Levée' }, effet('target', LEVER))],
 ];
 
-describe('un Sort finit tout entier, de quelque façon qu’il finisse (LDB 46 l.93, l.160)', () => {
+describe('un Sort finit tout entier, de quelque façon qu’il finisse (LDB 46 l.96, l.163)', () => {
   it.each(FINS)('%s : plus d’effet, de pion ni de contrecoup ; son lanceur seul reçoit la fin, une fois', (_cas, rounds, finir) => {
     poser(E, [
       { op: 'condition', id: { id: COND.aveugle }, durationRounds: rounds },
@@ -106,7 +106,7 @@ describe('un Sort finit tout entier, de quelque façon qu’il finisse (LDB 46 l
   });
 });
 
-describe('deux lanceurs du même Sort sur une même cible (LDB 46 l.119)', () => {
+describe('deux lanceurs du même Sort sur une même cible (LDB 46 l.122)', () => {
   const deux = () => { for (const id of [H.id, 'autre']) poser(E, [{ op: 'condition', id: { id: COND.aveugle } }, { op: 'testMod', amount: -10 }], 5, id); };
   const restent = () => [E.activeEffects?.map((e) => e.spell?.casterId), stacks(E, COND.aveugle)];
 
@@ -126,7 +126,7 @@ describe('deux lanceurs du même Sort sur une même cible (LDB 46 l.119)', () =>
   });
 });
 
-describe('ce qu’un effet déclenché pose sur un tiers finit avec le Sort qui le porte (LDB 46 l.119, l.160)', () => {
+describe('ce qu’un effet déclenché pose sur un tiers finit avec le Sort qui le porte (LDB 46 l.122, l.163)', () => {
   beforeEach(() => {
     poser(H, [{ op: 'effetsDeclenches', effects: [{ trigger: 'onAttacked', on: 'victime', flow: effet('target', { op: 'charMod', characteristic: 'sociabilite', mod: -10 } as GameOp) }] }], 3);
     fireTriggers(banc.getState, H, 'onAttacked', { victim: E, set: banc.setState });
@@ -171,7 +171,7 @@ describe('les Dégâts d’un État posé par un Sort blessent l’Éthéré (LD
   });
 });
 
-describe('un Sort dissipé emporte sa zone et ses créatures (LDB 46 l.93, l.160)', () => {
+describe('un Sort dissipé emporte sa zone et ses créatures (LDB 46 l.96, l.163)', () => {
   it('ils s’offrent à la Dissipation, et partent', () => {
     const res: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(0), isCritical: false, isFumble: false };
     const b = () => banc.getState().battle!;

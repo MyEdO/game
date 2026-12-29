@@ -31,7 +31,7 @@ import { idDeFixture } from '../data/idDeFixture.testkit';
 import { PLAT_BORD, platBordDuLivreDeTest, vehiculeDuLivreDeTest } from '../noyau/navireDuLivreDeTest.testkit';
 
 /**
- * EFFETS des Traits & Améliorations de navire (MDG 12) — DATA-DRIVEN : les valeurs vivent dans le catalogue
+ * EFFETS des Traits & Améliorations de navire (MDG 54-58) — DATA-DRIVEN : les valeurs vivent dans le catalogue
  * `naval-traits.json` (éditable au Codex), `navalTraits.ts` ne fait que les LIRE et les exposer là où une brique
  * EXISTANTE les consomme (collision pour le Bélier, pont pour le Sabord, manœuvre/spawn pour Lissage/Blindage).
  * On ne RÉ-applique pas Renforcé/Solide (déjà bakés dans les colonnes E/B des navires nommés → pas de `passive`).
@@ -73,7 +73,7 @@ describe('navalPassiveOps — effets en GameOp (langue unique), répétés ×Ind
   });
 });
 
-describe('navalMoveMod — Lissage → M, op moveMod (MDG 12 l.293)', () => {
+describe('navalMoveMod — Lissage → M, op moveMod (MDG 56 l.97)', () => {
   it('Lissage → +1 ; sans Lissage → 0', () => {
     expect(navalMoveMod([{ id: 'lissage' }])).toBe(1);
     expect(navalMoveMod([{ id: 'belier' }, { id: 'sabord' }])).toBe(0);
@@ -81,7 +81,7 @@ describe('navalMoveMod — Lissage → M, op moveMod (MDG 12 l.293)', () => {
   });
 });
 
-describe('navalSkillTestDR — Peu maniable → DR de Voile/Ramer, op skillDRBonus (MDG 12 l.175)', () => {
+describe('navalSkillTestDR — Peu maniable → DR de Voile/Ramer, op skillDRBonus (MDG 55 l.67)', () => {
   it('−1 DR/niveau aux Tests de Voile ET de Ramer ; autre compétence ou Trait → 0', () => {
     expect(navalSkillTestDR([{ id: 'peu-maniable' }], 'voile')).toBe(-1);
     expect(navalSkillTestDR([{ id: 'peu-maniable' }], 'ramer')).toBe(-1);
@@ -124,10 +124,10 @@ describe('navalTestTypeDR — Proue-idole de Stromfels & vocabulaire `testType` 
     expect(navalTestTypeDR(undefined, 'progression-poursuite')).toBe(0);
     expect(navalTestTypeDR([{ id: 'belier' }], 'progression-poursuite')).toBe(0);
   });
-  it('cumule à travers PLUSIEURS traits ciblant le même type (même sommation que le ranked de `navalPassiveOps`, l.44)', () => {
+  it('cumule à travers PLUSIEURS traits ciblant le même type (même sommation que le ranked de `navalPassiveOps`, MSRC 39 l.43)', () => {
     expect(navalTestTypeDR([{ id: 'proue-idole-de-stromfels' }, { id: 'proue-idole-de-stromfels' }], 'progression-poursuite')).toBe(2);
   });
-  // #1011 — Robuste (MDG 12 folio 97) : « Un navire Robuste reçoit +2 DR sur ses Tests d'équipage
+  // #1011 — Robuste (MDG 55 folio 97) : « Un navire Robuste reçoit +2 DR sur ses Tests d'équipage
   // d'Affaler les voiles (voir page 123) ». MÊME canal `testType` que la Proue-idole : le DR entre par
   // `navalTestTypeDR` dans le `flatDR` du Test d'équipage (`buildVoyageCrewStep`, `rangeesDEquipage`).
   it('Robuste → +2 DR sur le SEUL type « Affaler les voiles », qui existe au catalogue', () => {
@@ -141,7 +141,7 @@ describe('navalTestTypeDR — Proue-idole de Stromfels & vocabulaire `testType` 
   });
 });
 
-describe('Proue-idole de Stromfels (#221) — résout au catalogue, entrée maison sourcée MDG 11 (culte)', () => {
+describe('Proue-idole de Stromfels (#221) — résout au catalogue, entrée maison sourcée MDG 51 (culte)', () => {
   it('id trouvable, type de Test d’équipage visé existant dans crew-test-types.json', () => {
     const trait = findNavalTrait('proue-idole-de-stromfels');
     expect(trait).toBeDefined();
@@ -154,7 +154,7 @@ describe('Proue-idole de Stromfels (#221) — résout au catalogue, entrée mais
   });
 });
 
-describe('hullArmourBonus — Blindage → PA de coque, op `ap` (MÊME op qu’une mutation ; MDG 12 l.236/238)', () => {
+describe('hullArmourBonus — Blindage → PA de coque, op `ap` (MÊME op qu’une mutation ; MDG 56 l.41/43)', () => {
   it('Fer → 2 PA, Bronze → 1 PA (sommés depuis le `passive`) ; hors catalogue → 0', () => {
     expect(hullArmourBonus([{ id: 'blindage-fer' }])).toBe(2);
     expect(hullArmourBonus([{ id: 'blindage-bronze' }])).toBe(1);
@@ -164,7 +164,7 @@ describe('hullArmourBonus — Blindage → PA de coque, op `ap` (MÊME op qu’u
   });
 });
 
-describe('belierRam — bonus de collision lu en DONNÉE (MDG 12 l.223)', () => {
+describe('belierRam — bonus de collision lu en DONNÉE (MDG 56 l.29)', () => {
   it('Bélier → { ic: 5, ap: 5 } depuis le catalogue ; absent → { 0, 0 }', () => {
     expect(belierRam([{ id: 'belier' }])).toEqual({ ic: 5, ap: 5 });
     expect(belierRam([{ id: 'lissage' }])).toEqual({ ic: 0, ap: 0 });
@@ -172,7 +172,7 @@ describe('belierRam — bonus de collision lu en DONNÉE (MDG 12 l.223)', () => 
   });
 });
 
-describe('Bélier dans la collision — valeurs data-driven (MDG 12 l.223)', () => {
+describe('Bélier dans la collision — valeurs data-driven (MDG 56 l.29)', () => {
   const belier = belierRam([{ id: 'belier' }]); // { ic: 5, ap: 5 } depuis naval-traits.json
 
   it('éperonner de sa proue → +ic à l’IC du causeur (la victime encaisse +5) + ap PA frontaux au causeur', () => {
@@ -195,21 +195,21 @@ describe('Bélier dans la collision — valeurs data-driven (MDG 12 l.223)', () 
     const r = resolveCollision({ ic: 5, m: 4 }, { ic: 3, m: 3, belier }, { frontal: true });
     expect(r.victim.armorBonus).toBe(5); // victime à Bélier, frappée de face
     expect(r.causer.armorBonus).toBe(0); // causeur sans Bélier
-    expect(r.victim.damage).toBe(5 + 7); // M frontal = M total des deux (l.462) → 4 + 3 = 7
+    expect(r.victim.damage).toBe(5 + 7); // M frontal = M total des deux (MDG 66 l.41) → 4 + 3 = 7
   });
 });
 
-describe('Améliorations MSRC 12 (Personnalisation) — MÊME canal que MDG, entrées PROPRES au MSRC', () => {
-  it('Bouteur → moveMod −1 sur le canal navalMoveMod (MSRC 12 : « réduit la vitesse de Mouvement de –1 »)', () => {
+describe('Améliorations MSRC 39 (Personnalisation) — MÊME canal que MDG, entrées PROPRES au MSRC', () => {
+  it('Bouteur → moveMod −1 sur le canal navalMoveMod (MSRC 39 : « réduit la vitesse de Mouvement de –1 »)', () => {
     expect(navalMoveMod([{ id: 'bouteur' }])).toBe(-1);
     // combiné à Lissage (+1) : les moveMod se somment sur le canal unique.
     expect(navalMoveMod([{ id: 'bouteur' }, { id: 'lissage' }])).toBe(0);
   });
-  it('Bouteur → +20 au Test de Navigation pour diriger (MSRC 12 l.66) ; converti +2 DR d’équipage', () => {
+  it('Bouteur → +20 au Test de Navigation pour diriger (MSRC 39 l.65) ; converti +2 DR d’équipage', () => {
     expect(navalNavTestMod([{ id: 'bouteur' }])).toBe(20);
     expect(navalNavTestDR([{ id: 'bouteur' }])).toBe(2); // ÷10 (LDB : 10 pts = 1 DR)
   });
-  it('Gréement de course → −10 au Test de Navigation (MSRC 12 l.140) ; converti −1 DR d’équipage', () => {
+  it('Gréement de course → −10 au Test de Navigation (MSRC 39 l.135) ; converti −1 DR d’équipage', () => {
     expect(navalNavTestMod([{ id: 'greement-de-course' }])).toBe(-10);
     expect(navalNavTestDR([{ id: 'greement-de-course' }])).toBe(-1);
   });
@@ -219,7 +219,7 @@ describe('Améliorations MSRC 12 (Personnalisation) — MÊME canal que MDG, ent
     expect(navalNavTestMod([{ id: 'lissage' }, { id: 'sabord' }])).toBe(0);
     expect(navalNavTestDR(undefined)).toBe(0);
   });
-  it('une coque hors des cinq types de MSRC 12 conserve le barème de longueur', () => {
+  it('une coque hors des cinq types de MSRC 39 conserve le barème de longueur', () => {
     const bouteur = findNavalTrait('bouteur')!.install!;
     const murs = findNavalTrait('murs-blindes')!.install!;
     const coque = findVehicleById('cogue')!;
@@ -248,14 +248,14 @@ describe('Améliorations MSRC 12 (Personnalisation) — MÊME canal que MDG, ent
     });
   });
 
-  it('les six tarifs de MSRC 12 indexent les cinq types de bateaux', () => {
+  it('les six tarifs de MSRC 39 indexent les cinq types de bateaux', () => {
     const cases: [string, [number, number][]][] = [
-      ['safran', [[5, 5], [25, 20], [50, 40], [120, 80]]], // l.54/56
-      ['bouteur', [[8, 5], [30, 35], [60, 55], [120, 95]]], // l.62/64
-      ['murs-blindes', [[15, 15], [60, 40], [120, 80], [300, 160]]], // l.80/82
-      ['plat-bord', [[5, 5], [15, 20], [30, 35], [45, 60]]], // l.107/109
-      ['allegement', [[20, -10], [50, -15], [150, -45], [250, -80]]], // l.115/117
-      ['greement-de-course', [[8, 5], [30, 15], [60, 25], [120, 50]]], // l.133/135
+      ['safran', [[5, 5], [25, 20], [50, 40], [120, 80]]], // MSRC 39 l.53/55
+      ['bouteur', [[8, 5], [30, 35], [60, 55], [120, 95]]], // MSRC 39 l.61/63
+      ['murs-blindes', [[15, 15], [60, 40], [120, 80], [300, 160]]], // MSRC 39 l.79/81
+      ['plat-bord', [[5, 5], [15, 20], [30, 35], [45, 60]]], // MSRC 39 l.103/105
+      ['allegement', [[20, -10], [50, -15], [150, -45], [250, -80]]], // MSRC 39 l.111/113
+      ['greement-de-course', [[8, 5], [30, 15], [60, 25], [120, 50]]], // MSRC 39 l.129/131
     ];
     const typesParTarif = [
       ['barque-fluviale'],
@@ -275,7 +275,7 @@ describe('Améliorations MSRC 12 (Personnalisation) — MÊME canal que MDG, ent
   });
 });
 
-describe('couvert de pont : la Pénalité de Couvert de la Structure que l’Amélioration installe (MDG 12 l.366, MSRC 12 l.85, MSRC 12 l.111, AA 10 l.23)', () => {
+describe('couvert de pont : la Pénalité de Couvert de la Structure que l’Amélioration installe (MDG 56 l.170, MSRC 39 l.83, MSRC 39 l.107, AA 76 l.17)', () => {
   const LIVRE = { book: 'livre-du-navire-de-test', page: 1 };
   const structure = (id: string, couvertPenalty: 'difficile' | 'tresDifficile') =>
     ({ id, type: 'structures' as const, label: id, kind: 'mur' as const, char: { BE: 1, B: 1 }, traits: [], couvertPenalty, size: 'moyenne' as const, source: LIVRE, maison: 'Taille de test.' });
@@ -288,12 +288,12 @@ describe('couvert de pont : la Pénalité de Couvert de la Structure que l’Am�
   /** Coque portant les Améliorations `upgrades` (par instance, `hullNavalTraits`). */
   const coque = (upgrades: { id: string }[]): Combatant => ({ id: 'h', upgrades }) as unknown as Combatant;
 
-  it('Difficile (−20) → couverture moyenne (MSRC 12 l.111) ; Très Difficile (−30) → couverture totale (MSRC 12 l.85, MDG 12 l.366)', () => {
+  it('Difficile (−20) → couverture moyenne (MSRC 39 l.107) ; Très Difficile (−30) → couverture totale (MSRC 39 l.83, MDG 56 l.170)', () => {
     expect(navalDeckCover([{ id: 'bordage-de-test' }], CAT)).toBe('moyenne');
     expect(navalDeckCover([{ id: 'blindage-de-test' }], CAT)).toBe('totale');
   });
 
-  it('le plus protecteur l’emporte ; sans Structure installée, le pont ne couvre pas (MDG 12 l.366)', () => {
+  it('le plus protecteur l’emporte ; sans Structure installée, le pont ne couvre pas (MDG 56 l.170)', () => {
     expect(navalDeckCover([{ id: 'bordage-de-test' }, { id: 'blindage-de-test' }], CAT)).toBe('totale');
     expect(navalDeckCover([{ id: 'gouvernail-de-test' }], CAT)).toBe('none');
     expect(navalDeckCover(undefined, CAT)).toBe('none');
@@ -306,7 +306,7 @@ describe('couvert de pont : la Pénalité de Couvert de la Structure que l’Am�
   });
 });
 
-describe('couvert de pont : la Pénalité de Couvert propre au type de coque (AA 10 l.23 ; AA 10 l.37-39 ; MDG 12 l.366 ; MSRC 12 l.111)', () => {
+describe('couvert de pont : la Pénalité de Couvert propre au type de coque (AA 76 l.17 ; AA 76 l.30-32 ; MDG 56 l.170 ; MSRC 39 l.107)', () => {
   const { 'structures.json': structuresDuPlatBord, 'naval-traits.json': platBord } = platBordDuLivreDeTest();
   const penalites = { complexe: 'complexe', difficile: 'difficile', intermediaire: 'intermediaire' } as const;
   const CAT = catalogueAvec({
@@ -339,7 +339,7 @@ describe('couvert de pont : la Pénalité de Couvert propre au type de coque (AA
   });
 });
 
-describe('navalMoveMult — Coque de course → 2×M, op moveScale (MSRC 12 l.27)', () => {
+describe('navalMoveMult — Coque de course → 2×M, op moveScale (MSRC 39 l.27)', () => {
   it('Coque de course → facteur 2/1 ; sans multiplicateur → neutre 1/1', () => {
     expect(navalMoveMult([{ id: 'coque-de-course' }])).toEqual({ num: 2, den: 1 });
     expect(navalMoveMult([{ id: 'lissage' }, { id: 'sabord' }])).toEqual({ num: 1, den: 1 });
@@ -350,7 +350,7 @@ describe('navalMoveMult — Coque de course → 2×M, op moveScale (MSRC 12 l.27
   });
 });
 
-describe('Nouvelles Améliorations MSRC 12 — résolvent au catalogue + coût d’installation (canal EXISTANT)', () => {
+describe('Nouvelles Améliorations MSRC 39 — résolvent au catalogue + coût d’installation (canal EXISTANT)', () => {
   it.each(['coque-de-course', 'safran', 'plat-bord', 'allegement', 'greement-de-course', 'fourquines'])(
     '%s : entrée présente, kind amelioration, source MSRC, install chiffré', (id) => {
       const e = findNavalTrait(id)!;
@@ -360,10 +360,10 @@ describe('Nouvelles Améliorations MSRC 12 — résolvent au catalogue + coût d
       expect(e.install).toBeDefined();
     });
   it('Coque de course : coût per:10m (MSRC « 220 CO pour 10 mètres ») — 20 m de coque → 440 CO, −100 Enc', () => {
-    // per:'10m' → ×ceil(20/10)=2 (MSRC 12 l.23/25) ; bande unique (uniforme, aucun palier de longueur).
+    // per:'10m' → ×ceil(20/10)=2 (MSRC 39 l.23/25) ; bande unique (uniforme, aucun palier de longueur).
     expect(installCost(findNavalTrait('coque-de-course')!.install!, 20)).toEqual({ gold: 440, enc: -100 });
   });
-  it('Coque de course : l’Esquif est tarifé sur ses 10 m fluviaux (MSRC 12 l.23-25 ; MSRC 07 l.175)', () => {
+  it('Coque de course : l’Esquif est tarifé sur ses 10 m fluviaux (MSRC 39 l.23-25 ; MSRC 32 l.24)', () => {
     const esquif = findVehicleById('esquif')!;
     const install = findNavalTrait('coque-de-course')!.install!;
     expect(esquif.ship?.longueurM).toBe(15);
@@ -373,16 +373,16 @@ describe('Nouvelles Améliorations MSRC 12 — résolvent au catalogue + coût d
   it('Fourquines : coût à l’unité (MSRC « 1 CO la pièce, +1 Enc ») — 3 pièces → 3 CO / 3 Enc', () => {
     expect(installCost(findNavalTrait('fourquines')!.install!, 15, 3)).toEqual({ gold: 3, enc: 3 });
   });
-  it('Plat-bord : palier de LONGUEUR (grande barge ~30 m, bande ouverte au-delà de 20 m) → 45 CO / 60 Enc (MSRC 12 l.107/109)', () => {
+  it('Plat-bord : palier de LONGUEUR (grande barge ~30 m, bande ouverte au-delà de 20 m) → 45 CO / 60 Enc (MSRC 39 l.103/105)', () => {
     expect(installCost(findNavalTrait('plat-bord')!.install!, 30)).toEqual({ gold: 45, enc: 60 });
   });
-  it('Allégement : ALLÈGE la coque — weightEnc NÉGATIF (grande barge → −80 Enc, MSRC 12 l.117)', () => {
+  it('Allégement : ALLÈGE la coque — weightEnc NÉGATIF (grande barge → −80 Enc, MSRC 39 l.113)', () => {
     expect(installCost(findNavalTrait('allegement')!.install!, 30)).toEqual({ gold: 250, enc: -80 });
   });
 });
 
 /**
- * FOYER UNIQUE de la concaténation « Traits du TYPE + Améliorations d'INSTANCE » (MDG 12 l.83/171).
+ * FOYER UNIQUE de la concaténation « Traits du TYPE + Améliorations d'INSTANCE » (MDG 54 l.82, MDG 55 l.63).
  *
  * Le JSDoc de `navalTraitsDe` AFFIRME que personne ne réécrit ce spread ; cette garde le MESURE, sinon
  * l'affirmation ne serait qu'un commentaire. Les deux porteurs du repo (`Combatant.creatureId` +
@@ -406,7 +406,7 @@ describe('navalTraitsDe — foyer UNIQUE de la concaténation type + instance', 
     expect(
       fautifs,
       'site(s) recomposant « Traits du type + Améliorations d’instance » à la main : passer par `hullNavalTraits` ' +
-        '(Combatant) ou `vesselNavalTraits` (CampaignVessel) — l’ORDRE des deux listes est porteur (MDG 12 l.83/171).',
+        '(Combatant) ou `vesselNavalTraits` (CampaignVessel) — l’ORDRE des deux listes est porteur (MDG 54 l.82, MDG 55 l.63).',
     ).toEqual([]);
   });
 

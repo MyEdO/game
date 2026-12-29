@@ -21,7 +21,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
 /**
- * #1028 — Contre-sort (Dissipation, LDB 46 l.156) : le surfaçage suit la POSSESSION, jamais le `kind`
+ * #1028 — Contre-sort (Dissipation, LDB 46 l.159) : le surfaçage suit la POSSESSION, jamais le `kind`
  * (doctrine #989 `defenseSurfaced`/`jetSurfaced`, #1005 `seatInfluences`). Un contre-lanceur ENNEMI
  * conduit par le siège MJ déclare et prend SA rangée dans la bande du Contre-sort (choix, influences, dé fixé) au lieu
  * d'être roulé en silence ; sans siège MJ, il est déclaré d'office et sa rangée naît témoin, au même dé (différentielle).

@@ -1,7 +1,7 @@
 /**
  * LA VERSION DE TAILLE D'UNE POSSESSION (#4091) : ce que coûte et pèse une possession ordinaire faite pour une autre Taille,
  * les familles qu'aucune version ne change, le barème de l'armure par cran et les objets impossibles hors de sa Taille.
- * Lue par `engine/size.ts`. ADE II 02 l.649, l.748, l.750 ; CRB 087 l.56
+ * Lue par `engine/size.ts`. ADE II 12 l.5, l.106, l.108 ; CRB 087 l.56
  *
  * Structures du domaine (`structureDuDomaine`) : le barème des Tailles (`sizes.json`) seul les compose.
  */
@@ -14,13 +14,13 @@ import { structureDuDomaine } from './interne/domaine';
 const DU_BAREME_DES_TAILLES = { raison: 'la version de Taille d’une possession, que seul le barème des Tailles compose', ticket: 4091 } as const;
 
 /** Facteurs d'une version à la Taille : multiplicateurs d'Encombrement et de prix d'une possession, ou, pour l'armure par cran,
- *  Encombrement ajouté et prix multiplié à chaque cran au-dessus de la Moyenne. ADE II 02 l.748 ; CRB 087 l.56 */
+ *  Encombrement ajouté et prix multiplié à chaque cran au-dessus de la Moyenne. ADE II 12 l.106 ; CRB 087 l.56 */
 const facteursDeVersion = structureDuDomaine(nommerChamps(z.strictObject({ enc: z.number(), price: z.number().positive() }), {
   enc: { label: 'Encombrement' },
   price: { label: 'Prix' },
 }), DU_BAREME_DES_TAILLES);
 
-/** La version d'une possession ordinaire faite pour une autre Taille. ADE II 02 l.649, l.748, l.750 ; ADE II 04 l.306 ;
+/** La version d'une possession ordinaire faite pour une autre Taille. ADE II 12 l.5, l.106, l.108 ; ADE II 21 l.304 ;
  *  CRB 087 l.56 */
 export const versionDePossession = structureDuDomaine(nommerChamps(z.strictObject({
   facteurs: z.partialRecord(sizeCategorySchema, facteursDeVersion),

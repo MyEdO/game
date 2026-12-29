@@ -296,11 +296,11 @@ describe('#1426 — le flux RNG de la vente terrestre ne dépend pas de l’opti
     vendreALaHalle(get, set, lot.uid);
     expect(get().pendingCascade, 'le siège du monde tient la fenêtre : elle s’ouvre même sans option de pose').toBeTruthy();
     lancer(); // 1ʳᵉ tentative : le dé se LANCE (aucune pose), c'est le geste sans option
-    lancer(); // la 1ʳᵉ ayant raté sous cette graine, « Proposer la moitié » (MSRC 13 l.146) : aucun dé
+    lancer(); // la 1ʳᵉ ayant raté sous cette graine, « Proposer la moitié » (MSRC 40 l.142) : aucun dé
     lancer(); // 2ᵉ tentative (moitié du lot)
-    lancer(); // la conclusion à la Mise à prix, « Marchander » (MSRC 13 l.158) : aucun dé, le marchand figé à l'ouverture
+    lancer(); // la conclusion à la Mise à prix, « Marchander » (MSRC 40 l.154) : aucun dé, le marchand figé à l'ouverture
     lancer(); // le Marchandage, son jet de marchandeur lancé contre celui du marchand
-    lancer(); // la conclusion, « Conclure » (MSRC 13 l.158) : aucun dé
+    lancer(); // la conclusion, « Conclure » (MSRC 40 l.154) : aucun dé
     expect(get().pendingCascade).toBeNull();
     const faits = faitsDe(get().journal);
     expect(faits.flatMap((f) => (f.genre === 'chargement' ? [f.valeur] : [])), 'la vente a bien eu lieu, sur la moitié du lot').toEqual([-20]);
@@ -314,7 +314,7 @@ describe('#1426 — le flux RNG de la vente terrestre ne dépend pas de l’opti
   });
 });
 
-describe('#1426 — « Trouver un acheteur » terrestre passe par la porte (MSRC 13 l.146, parité portFlow)', () => {
+describe('#1426 — « Trouver un acheteur » terrestre passe par la porte (MSRC 40 l.142, parité portFlow)', () => {
   beforeEach(() => { setDesFixes(true); });
 
   it('le dé d’acheteur OUVRE une étape de MONDE (plus aucune résolution muette au journal)', () => {
@@ -341,7 +341,7 @@ describe('#1426 — « Trouver un acheteur » terrestre passe par la porte (MSRC
     expect(faitsDe(get().journal).flatMap((f) => (f.genre === 'chargement' ? [f.valeur] : []))).toEqual([-40]); // le lot ENTIER part
   });
 
-  it('1ʳᵉ ratée → 2ᵉ tentative sur la MOITIÉ du lot, à la MÊME Demande (l.146 verbatim)', () => {
+  it('1ʳᵉ ratée → 2ᵉ tentative sur la MOITIÉ du lot, à la MÊME Demande (MSRC 40 l.142 verbatim)', () => {
     marcheAvecLot();
     vendreALaHalle(get, set, lot.uid);
     poser(99); // > 70 → pas d'acheteur pour tout le lot
@@ -468,8 +468,8 @@ describe('#1426 Q1 — `stopSequence` TRONQUE la séquence au goulot partagé (p
 
 /**
  * Un pourcentage RAW n'est pas un Test. Le RAW écrit « Lancez un d100 : si le résultat est inférieur
- * ou égal au chiffre final, un acheteur est trouvé » (MSRC 13 l.146) et « Lancez 1d100 et si le
- * résultat est inférieur ou égal au nombre visé » (MDG 15 l.361) — quand il veut un Test, il écrit
+ * ou égal au chiffre final, un acheteur est trouvé » (MSRC 40 l.142) et « Lancez 1d100 et si le
+ * résultat est inférieur ou égal au nombre visé » (MDG 81 l.55) — quand il veut un Test, il écrit
  * « Test de Ragot Complexe (–10) » trois lignes plus haut, sur la même page.
  *
  * Lu comme un Test, ce dé recevait deux règles que le RAW ne lui donne pas : les bandes automatiques
@@ -547,10 +547,10 @@ describe('#1426 Q2 — le pourcentage d’auteur se lit « dé ≤ nombre visé 
  * comme un MODIFICATEUR sur une table unique, le décalage aurait rendu des lignes faussement
  * inatteignables (un `mod` de +30 tue les 30 premiers naturels). Ici la saison choisit la TABLE : sans
  * événement, `mod` vaut 0 et les quatre saisons offrent toutes leurs lignes. Le seul `mod` est celui d'un
- * événement (EDOC 08 l.230), que la dernière rangée, ouverte en haut, reçoit au-delà de 100.
+ * événement (EDOC 054 l.51), que la dernière rangée, ouverte en haut, reçoit au-delà de 100.
  */
 describe('#1426 — la POSE fonctionne sur les tables de monde migrées', () => {
-  it('Météo : chaque saison couvre son d100 d’un seul tenant, sa dernière rangée ouverte en haut (EDOC 08 l.52-59, l.230)', () => {
+  it('Météo : chaque saison couvre son d100 d’un seul tenant, sa dernière rangée ouverte en haut (EDOC 052 l.7-14, EDOC 054 l.51)', () => {
     for (const saison of get().catalogue['weather.json'].saisons) {
       const def = tableStepDef(`stage-weather-${saison.id}`)!;
       expect(def, `table de saison « ${saison.id} » enregistrée`).toBeTruthy();
@@ -560,7 +560,7 @@ describe('#1426 — la POSE fonctionne sur les tables de monde migrées', () => 
     }
   });
 
-  it('Météo à +40 (EDOC 08 l.230) : chaque naturel lit une rangée, un total au-delà de 100 la dernière de la saison', () => {
+  it('Météo à +40 (EDOC 054 l.51) : chaque naturel lit une rangée, un total au-delà de 100 la dernière de la saison', () => {
     for (const saison of get().catalogue['weather.json'].saisons) {
       const tableId = `stage-weather-${saison.id}`;
       const { rows } = tableStepDef(tableId)!;
@@ -596,7 +596,7 @@ describe('#1426 — la POSE fonctionne sur les tables de monde migrées', () => 
     }
   });
 
-  it('Événement de bord : l’Humeur de Manann DÉPLACE la fenêtre atteignable de la table (MDG 15 l.85)', () => {
+  it('Événement de bord : l’Humeur de Manann DÉPLACE la fenêtre atteignable de la table (MDG 79 l.7)', () => {
     const def = tableStepDef('evenements-de-bord')!;
     expect(def, 'table des événements de bord enregistrée').toBeTruthy();
     // La table court de −9999 à +9999 : le d100 seul n'en atteint qu'une TRANCHE, et l'Humeur la

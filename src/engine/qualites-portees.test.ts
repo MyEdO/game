@@ -39,7 +39,7 @@ const porteur = (...items: ItemInstance[]) => combattantDeTest({ kind: 'heros', 
 const endurance = (...items: ItemInstance[]) => effectiveChar(porteur(...items), 'endurance', cat);
 const qualitesLues = (c: ReturnType<typeof porteur>) => passiveMods(c, cat).filter((m) => m.src?.category === 'qualities');
 
-describe('Qualité d’un objet porté ou tenu : ses ops de porteur (ADE II 04 l.369)', () => {
+describe('Qualité d’un objet porté ou tenu : ses ops de porteur (ADE II 21 l.367)', () => {
   it.each(['resilience-armure', 'resilience-objet', 'resilience-arme'])('%s : +5 Endurance, quel que soit son sous-type', (id) => {
     expect(endurance(objet('a', 'misc', [id]))).toBe(35);
     expect(endurance(objet('a', 'armor', [id]))).toBe(35);
@@ -53,7 +53,7 @@ describe('Qualité d’un objet porté ou tenu : ses ops de porteur (ADE II 04 l
     c.weapons = [{ uid: 'epee', label: 'epee', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] }];
     expect(effectiveChar(c, 'endurance', cat)).toBe(35);
   });
-  it('la même Qualité sur deux objets ne se cumule pas (ADE II 04 l.216)', () => {
+  it('la même Qualité sur deux objets ne se cumule pas (ADE II 21 l.214)', () => {
     expect(endurance(objet('a', 'armor', ['resilience-armure']), objet('b', 'armor', ['resilience-armure']))).toBe(35);
   });
   it('les ops de l’arme restent à l’arme', () => {
@@ -66,7 +66,7 @@ describe('Qualité d’un objet porté ou tenu : ses ops de porteur (ADE II 04 l
   });
 });
 
-describe('Talents octroyés par la Qualité d’un objet porté ou tenu (ADE II 04 l.228)', () => {
+describe('Talents octroyés par la Qualité d’un objet porté ou tenu (ADE II 21 l.226)', () => {
   const COUP = { talentId: 'coup-de-fixture', spec: undefined, times: 1 };
   const NAINS = { talentId: 'savoir-de-fixture', spec: 'nains', times: 1 };
   const amulette = (uid = 'amulette', over: Partial<ItemInstance> = {}) => objet(uid, 'misc', ['octroi'], over);

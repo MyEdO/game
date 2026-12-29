@@ -1,4 +1,4 @@
-/** Les armes et munitions des Nains, Éonirs et Halflings (ADE I 08) et du Guide du joueur nain (DPG 25), par la donnée du
+/** Les armes et munitions des Nains, Éonirs et Halflings (ADE I 41) et du Guide du joueur nain (DPG 25), par la donnée du
  *  dépôt : leurs Incidents de Tir, la munition qui se charge hors de ses armes, l'Atout payé en munitions. */
 import { describe, expect, it } from 'vitest';
 import { findTrappingById } from '../data';
@@ -48,7 +48,7 @@ describe('Incidents de Tir des armes naines', () => {
     const jets = (id: string) => [44, 66, 99, 100].filter((jet) => incidentDeTir(arme(id), jet, cat) !== null);
     expect([jets('arquebuse-naine'), jets('arquebuse')]).toEqual([[100], [44, 66, 100]]);
   });
-  it('la cartouche Drac de feu se charge dans toute arme à poudre, sur choix, et y explose à chaque tir (ADE I 08 l.99)', () => {
+  it('la cartouche Drac de feu se charge dans toute arme à poudre, sur choix, et y explose à chaque tir (ADE I 41 l.99)', () => {
     const [arquebuse, drac] = [arme('arquebuse'), arme('pistolet-drac-de-feu')];
     const cartouches = objet('feu-dragon');
     const porteur = combattantDeTest({ weapons: [arquebuse, drac], items: [cartouches] });
@@ -61,7 +61,7 @@ describe('Incidents de Tir des armes naines', () => {
   });
 });
 
-describe('Flèche Vif Frisson (ADE I 08 l.80)', () => {
+describe('Flèche Vif Frisson (ADE I 41 l.80)', () => {
   function tirer(choix: string | null) {
     const banc = ouvrirLeBanc();
     const { H, E } = heroFaceAUnEnnemi(banc, { ...testScene(), metresPerTile: 1 });

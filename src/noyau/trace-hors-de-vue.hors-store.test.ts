@@ -331,7 +331,7 @@ describe('enTeteDuPorteur et ficheDuPorteur — l’en-tête de la fiche qu’un
   });
 });
 
-/** Le Préjugé de Colérique envers la personne que le décideur désigne (VDM 10 l.326). */
+/** Le Préjugé de Colérique envers la personne que le décideur désigne (VDM 63 l.80). */
 const PREJUGE_ENVERS: Flow = { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'grantPsychTrait', psychType: { id: 'prejuge' }, envers: 'personneChoisie' }] } };
 
 /** Les ids des personnes envers qui `id` a reçu un Trait psy. */

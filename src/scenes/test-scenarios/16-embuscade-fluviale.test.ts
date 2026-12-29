@@ -1,6 +1,6 @@
 /**
  * L'embuscade fluviale (#6523) : deux barges posées par leurs ponts sur la rivière, six pirates sur la leur, trois lignes
- * de grappin sur celle du groupe à l'ouverture du combat. MSRC 14 l.159-161
+ * de grappin sur celle du groupe à l'ouverture du combat. MSRC 43 l.68-70
  */
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';

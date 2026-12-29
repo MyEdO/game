@@ -80,7 +80,7 @@ describe('Durée « + » — offre de prolongation en cascade héros (#543)', ()
   /**
    * Le Test poussé par l'applier est MINTÉ (`pushMono`) : sa base est la Caractéristique NUE, et l'État comme l'aura
    * sortent en lignes nommées. Le porteur a 2 Exténué (−10 par pion) et subit l'aura −20 du voisin : deux pools, sommés.
-   * LDB 14 l.95 ; LDB 85 l.262
+   * LDB 14 l.93 ; LDB 85 l.262
    */
   it('le Test poussé part de la Force Mentale NUE, l’État et l’aura en lignes nommées', () => {
     const { H } = setup();

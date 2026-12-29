@@ -1,7 +1,7 @@
 /**
  * Le prix d'un Sort en donnée (`combat.apprentissage`), sur des Talents et des Sorts de fixture : les barèmes du CRB
  * (CRB 021 l.33-43, l.117-129, l.348-358, l.468-478, l.744-746) et ceux du LDB (LDB 10 l.625, l.681-687, l.705-709,
- * l.714). #7376
+ * l.713). #7376
  */
 import { describe, expect, it } from 'vitest';
 import { idDeFixture } from '../data/idDeFixture.testkit';

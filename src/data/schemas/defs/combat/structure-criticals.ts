@@ -1,5 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
-/** AA 10 l.13/116 */
+/** AA 76 l.7, AA 77 l.24 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { couvertureDeclareeDuDe } from '../../grammaire/couverture-table';
@@ -38,7 +38,7 @@ const doc = document(
   {
     rangee,
     deDeTirage: true,
-    // AA 10 l.116-127.
+    // AA 77 l.24-35.
     affinerEntree: couvertureDeclareeDuDe(file, () => 'ouverte'),
   },
 );

@@ -18,12 +18,12 @@ La Citadelle de la Misère, à Toteninsel (Quartier Est d'Altdorf), est l'exempl
 - **Dehors** : galeries de bois et pièces en débord cachent les bâtiments d'origine ; huttes à clayonnage enduit de torchis ; volets cassés pour fenêtres ; gouttières et toits qui fuient.
 - **Dedans** : une seule pièce par famille ; couloirs et escaliers partent dans tous les sens.
 
-> « Il y a tellement de galeries en bois décrépit et de pièces qui débordent sur l'extérieur que les bâtiments d'origine sont indiscernables. Les huttes à clayonnage enduit de torchis sont humides et tachées de boue. » — `ACE 06 l.336`
+> « Il y a tellement de galeries en bois décrépit et de pièces qui débordent sur l'extérieur que les bâtiments d'origine sont indiscernables. Les huttes à clayonnage enduit de torchis sont humides et tachées de boue. » — `ACE 49 l.85`
 
-> « Chaque famille vit dans une seule pièce, où règne l'odeur âcre de la dépravation humaine. Les couloirs et les escaliers partent dans tous les sens, comme un tunnel creusé par un asticot dans un cadavre. » — `ACE 06 l.338`
+> « Chaque famille vit dans une seule pièce, où règne l'odeur âcre de la dépravation humaine. Les couloirs et les escaliers partent dans tous les sens, comme un tunnel creusé par un asticot dans un cadavre. » — `ACE 49 l.87`
 
 **Sources RAW** :
-- `ACE 06 l.334-338` — la Citadelle de la Misère, dehors puis dedans
+- `ACE 49 l.83-87` — la Citadelle de la Misère, dehors puis dedans
 
 **Voir aussi** : [Échoppe à étages](#échoppe-à-étages--boutique-logis-et-locataires)
 **Implémente :** [État calculé](../implemente.generated.md#4ebatimentsimmeuble-de-bas-fond-galeries-et-une-piece-par-famille)

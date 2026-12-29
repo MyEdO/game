@@ -61,7 +61,7 @@ interface DecisionDuTour {
   readonly set: SetFn;
   acteur: Combatant;
   battle: BattleState;
-  /** La géométrie porteuse du déplacement : la monture d'un cavalier, dont le couple est solidaire. LDB 14 l.179 */
+  /** La géométrie porteuse du déplacement : la monture d'un cavalier, dont le couple est solidaire. LDB 14 l.177 */
   readonly geom: Combatant;
   input: EnemyTurnInput;
   decision: DecisionDeLIA;
@@ -69,7 +69,7 @@ interface DecisionDuTour {
   /** Le classement de la décision jouée (`consumeAiRanking`), relevé à chaque décision : les estimations qui suivent la
    *  rejouent (`gesteVoulu`, `aiApproachPlan`). */
   classement: AiCandTrace[];
-  /** L'atteinte des barrières à Test fermées, quand le tour les contourne. VDM 04 l.373-380 */
+  /** L'atteinte des barrières à Test fermées, quand le tour les contourne. VDM 27 l.124-131 */
   contourne?: MoveEnv;
   pieceServie?: true;
   pousseeJouee?: EnemyAction;
@@ -134,7 +134,7 @@ const AVANT_L_ACTION: JoueurAvantLAction = {
     get().depenserLaDetermination(acteur.id, 'retirerUnEtat', id);
     return stacks(acteur, id, get().catalogue) < avant ? 'redecide' : 'joue';
   },
-  // Briser l'Empoignade, un lien à la fois. LDB 14 l.161
+  // Briser l'Empoignade, un lien à la fois. LDB 14 l.159
   empoignade: (d, { targetId, resolution }) => {
     if (resolution !== 'briser') return jouerLeGesteDeLaBarre(d);
     const { get, acteur } = d;
@@ -212,7 +212,7 @@ function consignerLaDecision({ battle, acteur, classement }: DecisionDuTour, jou
 }
 
 /** Le tour d'une monture chevauchée : la frappe d'une de ses cibles, sinon rien. Sa fuite imposée (`fleeMove`) se joue comme
- *  celle de tout acteur. LDB 14 l.179, l.182 ; AA 09 l.44-53 ; CRB 036 l.237, l.239 ; CRB 115 l.274 ; CRB 042 l.67 ; #6793 */
+ *  celle de tout acteur. LDB 14 l.177, l.180 ; AA 67 l.29-38 ; CRB 036 l.237, l.239 ; CRB 115 l.274 ; CRB 042 l.67 ; #6793 */
 function jouerLaMonture(d: DecisionDuTour): void {
   const { get, acteur, battle, input } = d;
   const { catalogue } = get();
@@ -307,7 +307,7 @@ const ACTIONS_DU_TOUR: { readonly [K in GenreDAction]: (d: DecisionDuTour, actio
     poursuivreApresLaFrappe(get, set, acteur);
   },
   survol: (d, { to }) => annoncerLeDeplacement(d, to),
-  // LDB 46 l.128-132
+  // LDB 46 l.131-135
   focalisation: siLAction((d, { spell }) => {
     const { get, set, acteur } = d;
     const sort = entreeDe('spells', spell, get().catalogue);
@@ -317,7 +317,7 @@ const ACTIONS_DU_TOUR: { readonly [K in GenreDAction]: (d: DecisionDuTour, actio
   }),
   tir: annoncerLaFrappe,
   melee: annoncerLaFrappe,
-  // LDB 62 l.335 ; CRB 086 l.296
+  // LDB 62 l.333 ; CRB 086 l.296
   rechargement: siLAction((d) => {
     const { get, set, acteur, battle } = d;
     const arme = acteur.weapons.find((w) => w.type === 'distance');
@@ -326,7 +326,7 @@ const ACTIONS_DU_TOUR: { readonly [K in GenreDAction]: (d: DecisionDuTour, actio
     if (!issue) return passer(d);
     if (issue === 'resolue') armerLaSuite(get, set, acteur, { kind: 'poursuivre' }, beatHold(get, 'afterMove'));
   }),
-  // Le Test opposé de Force d'un Empoigné. LDB 14 l.161
+  // Le Test opposé de Force d'un Empoigné. LDB 14 l.159
   empoignade: (d, { targetId }) => {
     const { get, set, acteur, battle } = d;
     const foe = inBattleId(battle, targetId);
@@ -348,7 +348,7 @@ function jouerLeDeplacement(d: DecisionDuTour, action: ActionDe<'deplacement'>):
   const { get, set, acteur, battle, geom, contourne, input } = d;
   const scene = get().scene!;
   const { catalogue } = get();
-  if (action.fuite) lacherLeBouclierDuBinome(get, set, acteur); // ZI 13 l.193
+  if (action.fuite) lacherLeBouclierDuBinome(get, set, acteur); // ZI 44 l.57
   const echelle = echelleDe(scene);
   const budgets = budgetsDAllure(scene, battle, acteur, { charge: budgetDeCharge(battle, acteur, null, echelle, catalogue), course: budgetDeCourse(battle, acteur, echelle, catalogue) }, catalogue);
   const { plan, allure, auContact } = aiApproachPlan(contourne ? { ...input, env: contourne, zonePosee: undefined } : input, action, budgets, (cible) => budgetDeCharge(battle, acteur, cible, echelle, catalogue), catalogue);

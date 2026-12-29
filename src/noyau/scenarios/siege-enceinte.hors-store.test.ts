@@ -196,7 +196,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     ));
   });
 
-  // AA 10 l.42 ; AA 10 l.70 ; #4105, commentaire 6861489526.
+  // AA 76 l.35 ; AA 76 l.62 ; #4105, commentaire 6861489526.
   it.each(GATE_COLS)('colonne %i : la herse baissée laisse voir et tirer sans couvert et barre le pas et la mêlée', (x) => {
     const { H, E, poser } = ouvrirLeDuel(banc, scenario.construire(idsDeTest, banc.getState().catalogue), 'assaut');
     const champ = { x, y: MOUTH_ROW - 1, z: 0 };
@@ -461,7 +461,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     const balisteEnt = emplWithCrew('crew-baliste');
     const baliste = b.combatants.find((c) => c.id === balisteEnt.id)!;
     expect(baliste.inert).toBe(true);
-    // RAW-pur (AA 10 l.136-193) : un engin de siège n'a AUCUNE Blessure → NON-destructible. Un coup ÉNORME (999)
+    // RAW-pur (AA 78 l.3-59) : un engin de siège n'a AUCUNE Blessure → NON-destructible. Un coup ÉNORME (999)
     // inflige 0 (immune via le garde `target.inert`) — on le neutralise en tuant l'équipage, pas en le frappant.
     const coup: Weapon = { label: 'Canon', type: 'distance', damage: { plusBF: false, flat: 0 }, qualities: [{ id: 'siege' }] };
     expect(woundsFromHit(coup, baliste, 'corps', 999, 0, 1, undefined)).toBe(0);
@@ -473,7 +473,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     expect(crew.weapons.find((w) => w.type === 'distance')?.label).toMatch(/[Bb]aliste/); // SEULE arme à distance = la baliste
   });
 
-  it('ÉQUIPAGE QUALIFIÉ : chaque servant a la Projectiles du Groupe de SA pièce → compte dans l’effectif (AA 10 l.230)', () => {
+  it('ÉQUIPAGE QUALIFIÉ : chaque servant a la Projectiles du Groupe de SA pièce → compte dans l’effectif (AA 79 l.5)', () => {
     banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     banc.getState().lancerLaScene(scenarioConstruit.scene);
     banc.getState().lancerLeCombat('assaut');

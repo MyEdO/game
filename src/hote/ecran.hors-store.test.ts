@@ -156,7 +156,7 @@ describe('la pastille d’une offre par candidat (`combat.offres`)', () => {
   });
 });
 
-describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.233-242)', () => {
+describe('les modificateurs de visibilité dans l’écran de jet (MDG 63 l.74-83)', () => {
   const brouillard = { type: 'puce', libelle: 'Brouillard', valeur: '−2 DR' };
   const vessel = (): CampaignVessel => ({
     uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(),
@@ -863,7 +863,7 @@ describe('l’interlude à l’écran (`Projection.interlude`, #4574)', () => {
     return (id: string) => heros.elements.find((e): e is Choix => e.id === id)!.valeurs.map((v) => v.libelle);
   };
 
-  it.each([['4e', undefined], ['5e', '5e']] as const)('la Commande et la Faveur d’un héros %s montrent leur fiche du Codex, sous son édition (LDB 23 l.139-151, l.178-184 ; CRB 048 l.78-84, l.196-206)', (edition, progression) => {
+  it.each([['4e', undefined], ['5e', '5e']] as const)('la Commande et la Faveur d’un héros %s montrent leur fiche du Codex, sous son édition (LDB 23 l.137-149, l.176-182 ; CRB 048 l.78-84, l.196-206)', (edition, progression) => {
     const { banc, id } = bancDeLInterlude();
     banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, progression })) }));
     banc.getState().accorderLaFaveur(id, 'mineure', 'un aubergiste', 'Un service', 'due');
@@ -1138,7 +1138,7 @@ describe('un mort du groupe (`groupe.heros`)', () => {
   });
 });
 
-describe('la Distance d’une poursuite complexe (AA 10 l.310, l.346 ; MyEdO/game#451)', () => {
+describe('la Distance d’une poursuite complexe (AA 83 l.7, l.42 ; MyEdO/game#451)', () => {
   it('une jauge par poursuivi, face aux seuls poursuivants qui ne l’ont pas dépassé', () => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'poursuite-complexe': true }), cadence: 'manuel', desFixes: true });
     banc.setState({ party: ['Alix', 'Bruno'].map((n) => ({ ...heroDuDuel(), id: n, label: n })) });

@@ -1,6 +1,6 @@
 /**
  * Un profil imprimé compte déjà ses Talents : engagé, il joue l'imprimé, créature et copie en statbloc, aux deux cœurs
- * (MyEdO/game#1701). EDO 11 l.15 ; Middenheim 09 l.177
+ * (MyEdO/game#1701). EDO 79 l.11 ; Middenheim 57 l.15
  */
 import { describe, expect, it } from 'vitest';
 import { creatureToCombatant, statblockDeLaCreature, statblockToCombatant, type SpawnExtras } from './spawn';
@@ -48,7 +48,7 @@ const TALENTS = [{ id: FORCE, times: 2 }, { id: 'pied-de-test' }];
 /** `BF + 4`, le BF lu sur la Force imprimée : 9. */
 const INDICE = { id: 'indice-de-test', value: { sum: [{ bonusOf: 'force' }, 4] } };
 
-/** Un profil aux Talents `talents`, à la Taille Moyenne : 16 Blessures imprimées, sa formule sur l'imprimé (LDB 05 l.365). */
+/** Un profil aux Talents `talents`, à la Taille Moyenne : 16 Blessures imprimées, sa formule sur l'imprimé (LDB 06 l.49). */
 const profil = (reste: object = {}): CreatureData => ({
   id: 'profil-de-test', type: 'creatures', label: 'Profil de test', source: { book: 'livre-de-base', page: 1 },
   char: { M: 5, B: 16, ...IMPRIME }, traits: [{ id: 'arme', value: 9 }], optionals: [],
@@ -107,7 +107,7 @@ describe.each(COEURS)('un profil imprimé compte déjà ses Talents, au cœur %s
       expect(naitre(profil()).destinee).toBeUndefined();
     });
 
-    it('un Indice formulé se lit sur la Force imprimée (Middenheim 04 l.40)', () => {
+    it('un Indice formulé se lit sur la Force imprimée (Middenheim 39 l.18)', () => {
       expect(naitre(profil({ traits: [INDICE] })).traits).toEqual([{ id: 'indice-de-test', value: 9 }]);
     });
 

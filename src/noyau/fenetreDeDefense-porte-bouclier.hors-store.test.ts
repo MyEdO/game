@@ -1,5 +1,5 @@
 /**
- * La réaction de Porte-Bouclier dans la fenêtre de Défense (`AA 13 l.84`, variante « Avantage de groupe ») : une fois
+ * La réaction de Porte-Bouclier dans la fenêtre de Défense (`AA 86 l.83`, variante « Avantage de groupe ») : une fois
  * par Round, 2 Avantages, Dégâts ou poussée ; ses refus se lisent par `fenetreDeDefense(...).porteBouclier`.
  */
 import { elanFixe } from '../engine/elan.testkit';
@@ -61,7 +61,7 @@ function ouvrirLaDefense(avantage: number, dejaUtilise = false, projete = avanta
 
 const refus = () => Object.fromEntries(fenetreDeDefense(g())!.porteBouclier!.options.map((o) => [String(o.valeur), o.refus]));
 
-describe('fenêtre de Défense — Porte-Bouclier (AA 13 l.84)', () => {
+describe('fenêtre de Défense — Porte-Bouclier (AA 86 l.83)', () => {
   it('2 Avantages, bouclier en parade : Dégâts et poussée s’offrent avant le jet, au coût annoncé', () => {
     ouvrirLaDefense(2);
     const f = fenetreDeDefense(g())!;
@@ -76,7 +76,7 @@ describe('fenêtre de Défense — Porte-Bouclier (AA 13 l.84)', () => {
     expect(refus()).toMatchObject({ degats: { motif: 'elanInsuffisant', qui: 'h', cout: 2, avantage: 1 }, repousser: { motif: 'elanInsuffisant', qui: 'h', cout: 2, avantage: 1 } });
   });
 
-  it('la réserve du camp fait foi (AA 11 l.30), pas la projection du héros : celle que dépense la réaction', () => {
+  it('la réserve du camp fait foi (AA 84 l.29), pas la projection du héros : celle que dépense la réaction', () => {
     ouvrirLaDefense(2, false, 0);
     expect(refus()).toEqual({ null: null, degats: null, repousser: null });
     ouvrirLaDefense(1, false, 3);

@@ -466,7 +466,7 @@ function appliquerLeSoin(get: Get, set: Set, ph: SoinJoue, deMaladresse?: number
       else log.push({ sorte: 'plaie', issue: 'persiste', nom: nomDe(target) });
       if (deMaladresse !== undefined) maladresseDeSoin(target, deMaladresse, log, st.catalogue);
       break;
-    // LDB 18 l.222 ; CRB 038 l.224+230+240
+    // LDB 18 l.220 ; CRB 038 l.224+230+240
     case 'traumatisme':
       log.push(...treatTrauma(target, dr, ph.success, st.catalogue), ...suitesDuTest(ph.mode));
       break;
@@ -474,7 +474,7 @@ function appliquerLeSoin(get: Get, set: Set, ph: SoinJoue, deMaladresse?: number
       ph.mode satisfies 'aideMedicale' | ActeDEtat | ActeOperatoire;
       log.push(...suitesDuTest(ph.mode));
   }
-  // LDB 18 l.308-311
+  // LDB 18 l.306-309
   if (ph.success || panse) log.push(...receiveMedicalAid(target), ...releaseConditionLocks(target, 'medicalAid', get().catalogue));
   if (usee) set(ecrireLesPorteurs(get(), usee, st.catalogue));
   finirLeSoin(get, set, ph, log);
@@ -501,7 +501,7 @@ function finirLeSoin(get: Get, set: Set, ph: SoinJoue, log: EntreeDuJournal[]): 
  *  se consigne sur le soigneur (`Combatant.traitement`), comme un Test manqué d'un traitement de plusieurs Rounds. Sinon,
  *  l'objet s'use, sa dose se consigne au patient, et son usage se joue sur lui : la branche du Test de soin, en plus de ce
  *  que ce Test retire de lui-même (`etatDuRemede`), ou l'usage entier d'un objet sans Test de soin. Hors combat, chaque
- *  Round d'un traitement passe à l'horloge. LDB 67 l.13 ; CRB 091 l.9 ; CRB 040 l.5 ; MSRC 04 l.23, l.159 ; CRB 076 l.113 */
+ *  Round d'un traitement passe à l'horloge. LDB 67 l.13 ; CRB 091 l.9 ; CRB 040 l.5 ; MSRC 07 l.11, MSRC 10 l.65 ; CRB 076 l.113 */
 function administrerLeRemede(get: Get, set: Set, ph: SoinJoue, target: Combatant, deMaladresse?: number): void {
   const st = get();
   const remede = remedeDuSoin(st, ph);
@@ -525,7 +525,7 @@ function administrerLeRemede(get: Get, set: Set, ph: SoinJoue, target: Combatant
     const recu = garanti(patientDuSoin(get(), ph.targetId), ph.targetId, 'patient du remède');
     const acte = etat && !etat.tout ? etat.id : ph.success ? null : ph.mode;
     if (acte) log.push(...avecLesDus(get, set, (ouvrir) => resolveSoinDEtat(recu, acte, ph.sl, ph.success, { test: ph.test, bandages: false, roll: ph.roll }, st.catalogue, ph.intBonus, ouvrir, dayIndex(st.gameTime), deMaladresse, crochetsDeBlessure(get, set).onPerteHorsCoup)));
-    if (ph.success && ph.test !== 'metier-empoisonneur') log.push(...receiveMedicalAid(recu), ...releaseConditionLocks(recu, 'medicalAid', st.catalogue)); // LDB 18 l.308-311
+    if (ph.success && ph.test !== 'metier-empoisonneur') log.push(...receiveMedicalAid(recu), ...releaseConditionLocks(recu, 'medicalAid', st.catalogue)); // LDB 18 l.306-309
     consignerLaDose(get(), recu, item, preparation);
   }
   finirLeSoin(get, set, ph, log);

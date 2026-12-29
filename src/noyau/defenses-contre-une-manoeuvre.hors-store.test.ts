@@ -1,6 +1,6 @@
 /**
  * Les Dégâts d'une manœuvre qui est une attaque subissent les défenses de tout coup : l'objet qui absorbe, le premier coup
- * amorti, le Martyr ; doubler un Bonus d'Endurance que le coup ignore ne retranche rien. Le Martyr vaut pour tout Dégât, d'où qu'il vienne. ACE 05 l.708 ; LDB 46 l.101 ; ADE II 04 l.481 ; LSS 42 l.65 ; LDB 43 l.107 ; CRB 067 l.288 ; LDB 13 l.159 ; LDB 85 l.98, l.170 ; CRB 025 l.25 ; LDB 43 l.115 ; LDB 85 l.138 ; LDB 15 l.80 ; CRB 037 l.45 ; LDB 16 l.72, l.84 ; #7907, #7911
+ * amorti, le Martyr ; doubler un Bonus d'Endurance que le coup ignore ne retranche rien. Le Martyr vaut pour tout Dégât, d'où qu'il vienne. ACE 33 l.89 ; LDB 46 l.104 ; ADE II 21 l.479 ; LSS 42 l.65 ; LDB 43 l.107 ; CRB 067 l.288 ; LDB 13 l.159 ; LDB 85 l.98, l.170 ; CRB 025 l.25 ; LDB 43 l.115 ; LDB 85 l.138 ; LDB 15 l.80 ; CRB 037 l.45 ; LDB 16 l.72, l.84 ; #7907, #7911
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -144,7 +144,7 @@ describe('le premier coup amorti (LSS 42 l.65)', () => {
   });
 });
 
-describe('l’objet qui absorbe (ADE II 04 l.481)', () => {
+describe('l’objet qui absorbe (ADE II 21 l.479)', () => {
   it('ouvre son dé au porteur avant tout effet du Souffle', () => {
     const b = monter([cracheur('electrique'), opale(corps('v', 8))]);
     const a = attaqueDeCle(relu(b, 'l').traits!, 'souffle', CAT)!;
@@ -234,7 +234,7 @@ describe('hors d’un coup reçu, rien ne se consomme', () => {
   });
 });
 
-describe('un coup qui ignore le Bonus d’Endurance (ACE 05 l.708 ; LDB 46 l.101)', () => {
+describe('un coup qui ignore le Bonus d’Endurance (ACE 33 l.89 ; LDB 46 l.104)', () => {
   const lame = (ignoreBE: boolean) => ({
     label: 'Lame', type: 'melee', damage: { plusBF: true, flat: 8 }, qualities: [], uid: 'lame', ...(ignoreBE ? { passive: [{ op: 'armourPierce', amount: 0, ignoreBE }] } : {}),
   }) as unknown as Weapon;
@@ -397,7 +397,7 @@ describe('le Martyr, pour tout Dégât (LDB 43 l.107 ; CRB 067 l.288)', () => {
     expect([perdues(b, 'pretre'), perdues(b, 'v')]).toEqual([0, 0]);
   });
 
-  it.each([['4e', CAT, recu(10)], ['5e', CAT_5E, recu(10, 2)]] as const)('%s, le troisième échec d’Exposition que l’aura d’une créature impose en combat (LDB 18 l.334 ; CRB 037 l.57)', (_coeur, cat, attendu) => {
+  it.each([['4e', CAT, recu(10)], ['5e', CAT_5E, recu(10, 2)]] as const)('%s, le troisième échec d’Exposition que l’aura d’une créature impose en combat (LDB 18 l.332 ; CRB 037 l.57)', (_coeur, cat, attendu) => {
     const b = monter([garde(corps('v', 8), cat), pretre()], cat);
     for (const rang of [1, 2, 3]) {
       expect(exposureFailureRank(relu(b, 'v'), 'froid')).toBe(rang);
@@ -406,20 +406,20 @@ describe('le Martyr, pour tout Dégât (LDB 43 l.107 ; CRB 067 l.288)', () => {
     }
     expect([perdues(b, 'pretre'), perdues(b, 'v')]).toEqual([attendu, 0]);
     appliquer(b, [{ op: 'wounds', amount: 5 } as GameOp, { op: 'heal', amount: 9, perdues: 'froid' } as GameOp]);
-    expect(perdues(b, 'v'), 'le froid ne lui a rien coûté (MSRC 04 l.213)').toBe(5);
+    expect(perdues(b, 'v'), 'le froid ne lui a rien coûté (MSRC 10 l.117)').toBe(5);
   });
 
   it.each([
     ['4e', 'la Faim', CAT, 'inflictHunger', recu(10)], ['4e', 'la Soif', CAT, 'inflictThirst', recu(10)],
     ['5e', 'la Faim', CAT_5E, 'inflictHunger', recu(10, 2)], ['5e', 'la Soif', CAT_5E, 'inflictThirst', recu(10, 2)],
-  ] as const)('%s, %s que l’aventure impose (LDB 18 l.340, l.342 ; CRB 037 l.65-67)', (_coeur, _nom, cat, type, attendu) => {
+  ] as const)('%s, %s que l’aventure impose (LDB 18 l.338, l.340 ; CRB 037 l.65-67)', (_coeur, _nom, cat, type, attendu) => {
     const b = monter([garde(corps('v', 8), cat), pretre()], cat);
     applyEffects(b.getState, b.setState, [{ type, target: 'heros', heroId: 'v', jours: 2 }]);
     drainer(b);
     expect([perdues(b, 'pretre'), perdues(b, 'v')]).toEqual([attendu, 0]);
   });
 
-  it('le troisième échec du Test d’Exposition que l’aventure impose (LDB 18 l.330)', () => {
+  it('le troisième échec du Test d’Exposition que l’aventure impose (LDB 18 l.328)', () => {
     const b = monter([garde(corps('v', 8)), pretre()]);
     applyEffects(b.getState, b.setState, [{ type: 'exposureNight', kind: 'chaleur', count: 3, target: 'heros', heroId: 'v' }]);
     drainer(b);

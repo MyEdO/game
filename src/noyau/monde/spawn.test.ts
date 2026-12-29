@@ -157,14 +157,14 @@ describe('spawnEnemy — l’objet réel fait céder le Trait qui le résumait (
     expect(c.traits?.map((t) => t.id)).toEqual(['arme', 'armure']);
   });
 
-  it('une barde portée s’ajoute au Trait Armure du demigriffon : l’armure du demigriffon monté (AA 09 l.184 ; #4135)', () => {
+  it('une barde portée s’ajoute au Trait Armure du demigriffon : l’armure du demigriffon monté (AA 70 l.48 ; #4135)', () => {
     const c = spawnEnemy({ ref: 'demigriffon' }, 'dg-barde', { x: 0, y: 0 }, sourceDeLaGraine, { inventaire: { barde: true } }, cat);
     expect(paDuCombattant(c)).toEqual({ tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 1, jambeD: 1 });
     expect(paDuCombattant(c)).toEqual(paDuCombattant(spawnEnemy({ ref: 'demigriffon-adulte' }, 'dg-adulte', { x: 0, y: 0 }, sourceDeLaGraine, undefined, cat)));
     expect(c.traits?.some((t) => t.id === 'armure')).toBe(true);
   });
 
-  it('un caparaçon porté s’ajoute au Trait Armure du blaireau, sur la tête et le torse (ADE I 07 l.66 ; #4135)', () => {
+  it('un caparaçon porté s’ajoute au Trait Armure du blaireau, sur la tête et le torse (ADE I 40 l.64 ; #4135)', () => {
     const c = spawnEnemy({ ref: 'blaireau' }, 'bl-caparacon', { x: 0, y: 0 }, sourceDeLaGraine, { inventaire: { 'caparacon-pour-blaireau': true } }, cat);
     expect(paDuCombattant(c)).toEqual({ tete: 3, brasG: 1, brasD: 1, corps: 3, jambeG: 1, jambeD: 1 });
   });
@@ -262,7 +262,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     expect(effectiveArmourAt(c, 'corps', cat)).toBe(6);
   });
 
-  it('LDB 62 l.270 et LDB 48 l.106/399 : Perforante ignore les 6 PA du Chaos', () => {
+  it('LDB 62 l.268 et LDB 48 l.106/399 : Perforante ignore les 6 PA du Chaos', () => {
     const c = spawnEnemy({ ref: 'guerrier-du-chaos-chef-de-guerre' }, 'chef', undefined, sourceDeLaGraine, undefined, cat);
     const loc = 'corps';
     const blessures = (perfore: boolean) => woundsFromHit(perfore ? armePerforante : undefined, c, loc, 30, 0, 1, undefined, cat);
@@ -273,7 +273,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     }
   });
 
-  it('VDM 02 l.169 : les 6 PA du Chaos pénalisent l’incantation sauf avec Magie du Chaos', () => {
+  it('VDM 10 l.169 : les 6 PA du Chaos pénalisent l’incantation sauf avec Magie du Chaos', () => {
     const c = spawnEnemy({ ref: 'guerrier-du-chaos-chef-de-guerre' }, 'chef', undefined, sourceDeLaGraine, undefined, cat);
     expect(armourCastDRPenalty(c, undefined, undefined, cat)).toBe(6);
     c.talents.push({ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 });
@@ -283,7 +283,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
   it.each([
     { loc: 'tete', pieces: ['heaume'], pa: 2, reste: 2 },
     { loc: 'corps', pieces: ['cotte-de-mailles', 'plastron'], pa: 4, reste: 0 },
-  ] as const)('MDG 16 l.499/501/508 : les pièces de Vrisk donnent $pa PA métalliques à la Localisation $loc, le Trait le reste', ({
+  ] as const)('MDG 95 l.27/29/35 : les pièces de Vrisk donnent $pa PA métalliques à la Localisation $loc, le Trait le reste', ({
     loc, pieces, pa, reste,
   }) => {
     const vrisk = spawnEnemy({ ref: 'vrisk-gratte-le-fer' }, 'vrisk', undefined, sourceDeLaGraine, undefined, cat);
@@ -301,7 +301,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     expect(domainMissileMods(vrisk, { domain: { id: 'metal' } }, loc, 4, cat)).toEqual({ apIgnored: pa, bonusDamage: pa });
   });
 
-  it('MDG 16 l.466 : Wulfrik joue 4 PA partout, plates et mailles sur les zones qu’elles couvrent', () => {
+  it('MDG 94 l.36 : Wulfrik joue 4 PA partout, plates et mailles sur les zones qu’elles couvrent', () => {
     const wulfrik = spawnEnemy({ ref: 'wulfrik' }, 'wulfrik', undefined, sourceDeLaGraine, undefined, cat);
     expect(sourcesDArmureA(wulfrik, 'tete', cat)).toEqual([{ pa: 4, matiere: 'metal', portee: true }]);
     for (const loc of LOCALISATIONS_DE_COUP.filter((loc) => loc !== 'tete')) {
@@ -313,7 +313,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     }
   });
 
-  it('Middenheim 02 l.1326-1328 : Marta porte sa massue et sa veste sans cumuler le Trait Armure', () => {
+  it('Middenheim 20 l.112-114 : Marta porte sa massue et sa veste sans cumuler le Trait Armure', () => {
     const c = spawnEnemy({ ref: 'marta-gerbenshreiber' }, 'marta', undefined, sourceDeLaGraine, undefined, cat);
     const veste = c.items?.find((it) => it.trappingId === 'veste-de-cuir');
     const massue = c.items?.find((it) => it.trappingId === 'massue');
@@ -326,7 +326,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     expect(c.mentions).toEqual([{ label: 'Grandes ambitions', nature: 'intangible', nombre: 1 }]);
   });
 
-  it.each([false, true])('Middenheim 02 l.85-89 : Wolfgard conserve 2 PA à la tête et au torse (heaume d’auteur %s)', (heaume) => {
+  it.each([false, true])('Middenheim 08 l.85-89 : Wolfgard conserve 2 PA à la tête et au torse (heaume d’auteur %s)', (heaume) => {
     const opts = heaume ? { inventaire: { heaume: true } } : undefined;
     const c = spawnEnemy({ ref: 'wolfgard-hohmann' }, 'wolfgard', undefined, sourceDeLaGraine, opts, cat);
     expect(c.items?.filter((it) => it.equipped).map((it) => it.trappingId)).toEqual(
@@ -335,7 +335,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     expect(paDuCombattant(c)).toEqual({ tete: 2, brasG: 0, brasD: 0, corps: 2, jambeG: 0, jambeD: 0 });
   });
 
-  it('ZI 13 l.193 : le Technomage tient son jezaïl à l’apparition et garde la Malelame dans une autre panoplie', () => {
+  it('ZI 44 l.57 : le Technomage tient son jezaïl à l’apparition et garde la Malelame dans une autre panoplie', () => {
     const c = spawnEnemy({ ref: 'technomage' }, 'technomage', undefined, sourceDeLaGraine, undefined, cat);
     const jezail = c.items?.find((it) => it.trappingId === 'jezail-a-malepierre');
     const malelame = c.items?.find((it) => it.trappingId === 'malelame-a-une-main');
@@ -345,7 +345,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     expect(c.loadouts).toContainEqual(expect.objectContaining({ main: malelame?.uid }));
   });
 
-  it('MDG 16 l.407-409 : le pistolet de Long Drong est chargé dans son set et son crochet n’arme qu’une fois', () => {
+  it('MDG 93 l.31-33 : le pistolet de Long Drong est chargé dans son set et son crochet n’arme qu’une fois', () => {
     const c = spawnEnemy({ ref: 'long-drong-silver' }, 'drong', undefined, sourceDeLaGraine, undefined, cat);
     const pistolet = c.items?.find((it) => it.trappingId === 'pistolet');
     const munitions = c.items?.find((it) => it.trappingId === 'balle-et-poudre');
@@ -355,7 +355,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     ]);
   });
 
-  it('MDG 16 l.307-309/327 : le Triton a +16 avec son trident, le trident lâché garde la valeur catalogue', () => {
+  it('MDG 91 l.28-30/48 : le Triton a +16 avec son trident, le trident lâché garde la valeur catalogue', () => {
     const c = spawnEnemy({ ref: 'triton' }, 'triton', undefined, sourceDeLaGraine, undefined, cat);
     const trident = c.weapons.find((w) => w.trappingId === 'trident-de-triton')!;
     expect(trident.damage).toMatchObject({ plusBF: false, flat: 16 });
@@ -366,7 +366,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     expect(c.traits?.some((t) => t.arg === 'trident-de-triton')).toBe(false);
   });
 
-  it('Middenheim 02 l.2568 : une béquille d’auteur remplace une occurrence sans effacer la seconde', () => {
+  it('Middenheim 31 l.141 : une béquille d’auteur remplace une occurrence sans effacer la seconde', () => {
     const c = spawnEnemy({ ref: 'kanker-flett' }, 'kanker', undefined, sourceDeLaGraine, { inventaire: { bequille: false, 'arme-simple': true } }, cat);
     expect(c.items?.filter((it) => it.trappingId === 'bequille')).toHaveLength(2);
     expect(c.items?.filter((it) => it.trappingId === 'arme-simple')).toHaveLength(1);
@@ -396,7 +396,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     expect(presetCreature.trappings[1]).toEqual({ texte: 'Une poignée de souvenirs' });
   });
 
-  it('AA 09 l.184-188 : le demigriffon porte sa barde, même si le cavalier en apporte une autre', () => {
+  it('AA 70 l.48-52 : le demigriffon porte sa barde, même si le cavalier en apporte une autre', () => {
     const c = spawnEnemy({ ref: 'demigriffon-adulte' }, 'monture', undefined, sourceDeLaGraine, undefined, cat);
     const rider = spawnEnemy({ ref: 'humain' }, 'cavalier', undefined, sourceDeLaGraine, { inventaire: { barde: false } }, cat);
     expect(c.items).toEqual([expect.objectContaining({ trappingId: 'barde', equipped: true })]);
@@ -488,7 +488,7 @@ describe('creatureToCombatant — fidélité du profil du bestiaire (LDB 76/78)'
     });
   });
 
-  describe('SpawnExtras.learnedTraits — dresse-* appris unis aux traits de base (LDB 23 l.130 → LDB 85)', () => {
+  describe('SpawnExtras.learnedTraits — dresse-* appris unis aux traits de base (LDB 23 l.128 → LDB 85)', () => {
     it('un trait appris (id seul) rejoint les traits du Combatant', () => {
       const c = creatureToCombatant(entreeDe('creatures', 'loup', cat)!, 'e1', sourceDeLaGraine, at, { learnedTraits: ['dresse-monture'] }, cat);
       expect(c.traits?.some((t) => t.id === 'dresse-monture')).toBe(true);
@@ -533,7 +533,7 @@ describe('Trait conféré (`confereTrait`) — LDB 85 l.108 ; CRB 115 l.346 ; DS
       expect(portes(ne([GARDE], { learnedTraits: [GARDE.id, TERRITOIRE.id] }))).toEqual([GARDE.id, TERRITOIRE.id]);
     });
 
-    it('un Trait retiré par une variante ne confère plus rien, et un Trait conféré se retire aussi (ZI 02 l.140-142)', () => {
+    it('un Trait retiré par une variante ne confère plus rien, et un Trait conféré se retire aussi (ZI 13 l.17-19)', () => {
       expect(portes(ne([GARDE], swap(GARDE.id)))).toEqual([]);
       expect(portes(ne([], { ...swap(GARDE.id), learnedTraits: [GARDE.id] }))).toEqual([]);
       expect(portes(ne([GARDE], swap(TERRITOIRE.id)))).toEqual([GARDE.id]);
@@ -563,7 +563,7 @@ describe('creatureToCombatant — #152 : CreatureData.followsCharacterRules prop
   });
 });
 
-// EDO 01 l.504 ; LDB 19.
+// EDO 12 l.147 ; LDB 19.
 describe('creatureToCombatant — CreatureData.corruption projeté au Combatant', () => {
   const at = { x: 0, y: 0 };
   it('entrée portant `corruption: 6` → Combatant.corruption === 6', () => {
@@ -731,7 +731,7 @@ describe('PNJ de campagne — compétences/talents/sorts de la donnée (Eusapia 
     expect(c.talents.filter((t) => t.talentId === A_RANGS).map((t) => t.spec)).toEqual(['Spécialisation de test']);
   });
 
-  it('les Augmentations d’auteur (`combat.charAdvances`) s’ajoutent au profil et déplacent les Blessures imprimées de leur seul effet (LDB 05 l.463, LDB 77 l.91-95, MyEdO/game#5815)', () => {
+  it('les Augmentations d’auteur (`combat.charAdvances`) s’ajoutent au profil et déplacent les Blessures imprimées de leur seul effet (LDB 06 l.147, LDB 77 l.91-95, MyEdO/game#5815)', () => {
     const c = statblockToCombatant({ ...garde5815, char: { ...garde5815.char, B: 99 } }, 'e1', sourceDeLaGraine, at, undefined, { charAdvances: { force: 5, endurance: 10 } }, cat5815);
     expect([c.characteristics.force, c.characteristics.endurance]).toEqual([35, 40]);
     expect(c.wounds.max).toBe(101);
@@ -806,7 +806,7 @@ describe('spawnEnemy — engin du sous-type armes-de-siege (#210)', () => {
     expect(c.inert).toBe(true);
   });
 
-  it('belier-ade2 : empreinte 2 recopiée sur le Combatant (`footprintN`, ADE II 8 l.239/258)', () => {
+  it('belier-ade2 : empreinte 2 recopiée sur le Combatant (`footprintN`, ADE II 29 l.130/149)', () => {
     const c = spawnEnemy({ engin: 'belier-ade2' }, 'ram2', at, sourceDeLaGraine, undefined, cat);
     expect(c.footprint).toBe(2);
   });
@@ -833,11 +833,11 @@ describe('entiteFootTiles : un corps de scène tient les cases de son combattant
   });
 });
 
-describe('PNJ de carrière : la fiche d’une entité portée à son parcours (EDO 11 l.17-21 ; #773)', () => {
+describe('PNJ de carrière : la fiche d’une entité portée à son parcours (EDO 79 l.13-17 ; #773)', () => {
   const sansPreset = () => undefined;
   const langstrasse: SceneEntity = { id: 'langstrasse', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'humain' }, carrieres: { medecin: 3 } };
 
-  it('l’humain de base porté Doktor (Médecin 3) : Statut Argent 5 et les possessions de l’exemple (EDO 11 l.27, l.33-35)', () => {
+  it('l’humain de base porté Doktor (Médecin 3) : Statut Argent 5 et les possessions de l’exemple (EDO 79 l.23, l.29-31)', () => {
     const c = ficheDEntite(langstrasse, sansPreset, sourceDeLaGraine, undefined, cat);
     expect(actorStatus(c, cat)).toEqual({ tier: 'argent', standing: 5 });
     expect(c.items?.map((i) => i.trappingId)).toEqual(['bandages', 'potion-de-guerison', 'livre-medecine', 'licence-guilde-des-medecins', 'outils-professionnels-medecin', 'atelier', 'bourse']);
@@ -858,7 +858,7 @@ describe('PNJ de carrière : la fiche d’une entité portée à son parcours (E
     expect(c.items?.filter((i) => i.trappingId === 'plastron-de-cuir' || i.trappingId === 'plastron').map((i) => [i.uid, i.equipped])).toEqual([['garde-dotation-1', false], ['garde-objet-plastron', true]]);
   });
 
-  it('aucun parcours ne donne à un familier ce que son espèce s’interdit, Niveau tiré, offert ou choisi (VDM 13 l.440, l.532 ; VDM 02 l.788)', () => {
+  it('aucun parcours ne donne à un familier ce que son espèce s’interdit, Niveau tiré, offert ou choisi (VDM 83 l.81, l.173 ; VDM 13 l.24)', () => {
     const carrieres = { sorcier: 4, pretre: 4, 'familier-de-sorts': 4 };
     const choisis = { talentsDeCarriere: { sorcier: [{ id: 'magie-mineure' }], pretre: [{ id: 'ame-pure' }] }, competencesDeCarriere: { 'familier-de-sorts': [{ id: 'focalisation', spec: 'feu' }] } };
     const interdits = (fiche: string, espece: string, plus: Partial<SceneEntity> = {}) => new Set(Array.from({ length: 20 }, (_, i) => {
@@ -886,11 +886,11 @@ describe('PNJ de carrière : la fiche d’une entité portée à son parcours (E
   });
 });
 
-describe('L’argent des PNJ : les dés du Statut, sans Test, dans la Bourse (EDO 11 l.42-46 ; #3712)', () => {
+describe('L’argent des PNJ : les dés du Statut, sans Test, dans la Bourse (EDO 79 l.38-42 ; #3712)', () => {
   const sansPreset = () => undefined;
   const doktor = (id: string): SceneEntity => ({ id, kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'humain' }, carrieres: { medecin: 3 } });
 
-  it('le PNJ de carrière porte une Bourse de 5d10 pistoles d’argent (Argent 5, EDO 11 l.46), la même pour un même id', () => {
+  it('le PNJ de carrière porte une Bourse de 5d10 pistoles d’argent (Argent 5, EDO 79 l.42), la même pour un même id', () => {
     const argent = (id: string) => toBrass(bourseOf(ficheDEntite(doktor(id), sansPreset, sourceDeLaGraine, undefined, cat)));
     const pistoles = argent('langstrasse') / 12;
     expect(Number.isInteger(pistoles), 'des pistoles entières').toBe(true);
@@ -904,7 +904,7 @@ describe('L’argent des PNJ : les dés du Statut, sans Test, dans la Bourse (ED
     expect(ficheDEntite({ id: 'badaud', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'humain' } }, sansPreset, sourceDeLaGraine, undefined, cat).items ?? []).toEqual([]);
   });
 
-  it('le PNJ créé façon PJ, qui a un Statut, tire aussi la sienne (EDO 11 l.44) ; MyEdO/game#5816', () => {
+  it('le PNJ créé façon PJ, qui a un Statut, tire aussi la sienne (EDO 79 l.40) ; MyEdO/game#5816', () => {
     const c = ficheDEntite({ id: 'herboriste', kind: 'personnage', pos: { x: 0, y: 0 }, heros: FICHE_DE_HEROS_DE_TEST }, sansPreset, sourceDeLaGraine, undefined, cat);
     expect(toBrass(bourseOf(c))).toBeGreaterThan(0);
     expect((c.items ?? []).filter((i) => i.trappingId === 'bourse'), 'une seule Bourse').toHaveLength(1);
@@ -959,7 +959,7 @@ describe('spawnEnemy — le nombre d’un objet d’auteur et ses objets hors ca
   });
 });
 
-describe('PNJ anonyme : nom, âge, taille, yeux et cheveux tirés à la graine de son id (LDB 05 l.701-768 ; #3712)', () => {
+describe('PNJ anonyme : nom, âge, taille, yeux et cheveux tirés à la graine de son id (LDB 06 l.385-452 ; #3712)', () => {
   const sansPreset = () => undefined;
   const humain = (id: string, ent: Partial<SceneEntity> = {}): SceneEntity => ({ id, kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'humain' }, ...ent });
   const pool = (race: string) => entreeDe('races', race, cat)!;
@@ -976,7 +976,7 @@ describe('PNJ anonyme : nom, âge, taille, yeux et cheveux tirés à la graine d
     expect(pool('humain').femaleFirstNames).toContain(nomDEntite(humain('villageoise', { appearance: { sex: 'F' } }), sansPreset, sourceDeLaGraine, cat)!.split(' ')[0]);
     const nain = nomDEntite(humain('client', { creature: { id: 'nain' }, appearance: { species: 'nains' } }), sansPreset, sourceDeLaGraine, cat)!;
     expect(pool('nain').maleFirstNames).toContain(nain.split(' ')[0]);
-    expect(pool('nain').lastNameSuffixes!.M.some((x) => nain.endsWith(x)), 'patronyme nain, LDB 05 l.627-633').toBe(true);
+    expect(pool('nain').lastNameSuffixes!.M.some((x) => nain.endsWith(x)), 'patronyme nain, LDB 06 l.311-317').toBe(true);
   });
 
   it('la fiche de l’Ogre anonyme porte le nom traditionnel tiré par id et respecte le nom d’auteur', () => {
@@ -996,9 +996,9 @@ describe('PNJ anonyme : nom, âge, taille, yeux et cheveux tirés à la graine d
 
   it('son âge, sa taille, ses yeux et ses cheveux sont tirés sur les tables de sa race, les mêmes pour un même id', () => {
     const { details } = ficheDEntite(humain('garde-1'), sansPreset, sourceDeLaGraine, undefined, cat);
-    expect(details?.age).toBeGreaterThanOrEqual(16); // 15 + 1d10, LDB 05 l.711
+    expect(details?.age).toBeGreaterThanOrEqual(16); // 15 + 1d10, LDB 06 l.395
     expect(details?.age).toBeLessThanOrEqual(25);
-    expect(details?.height).toBeGreaterThanOrEqual(150); // 145 + 5d10 cm, LDB 05 l.724
+    expect(details?.height).toBeGreaterThanOrEqual(150); // 145 + 5d10 cm, LDB 06 l.408
     expect(details?.height).toBeLessThanOrEqual(195);
     expect(details?.yeux).toMatchObject([{ colonne: 'humain' }]);
     expect(details?.cheveux).toMatchObject({ colonne: 'humain' });
@@ -1009,7 +1009,7 @@ describe('PNJ anonyme : nom, âge, taille, yeux et cheveux tirés à la graine d
     });
   });
 
-  it('le dé en plus de la taille : sa règle active, l’humain lance ses dés un à un, un seul de plus sur un 10, jamais relancé ; l’homme-bête, ou la règle éteinte, un seul jet (LDB 05 l.724)', () => {
+  it('le dé en plus de la taille : sa règle active, l’humain lance ses dés un à un, un seul de plus sur un 10, jamais relancé ; l’homme-bête, ou la règle éteinte, un seul jet (LDB 06 l.408)', () => {
     const regle = { regles: { 'creation-taille-au-de-en-plus': true } };
     const allume = catalogueDeTest({ ...documents, ...regle });
     /** La taille du PNJ aux totaux `faces` de ses jets de détails, et les dés de chacun. */

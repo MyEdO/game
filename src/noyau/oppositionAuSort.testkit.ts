@@ -18,7 +18,7 @@ export const rangeeOpposee = (s: Pick<Jeu, 'pendingCascade'>, id: string): Batch
 /** Un Sort que sa cible oppose de sa Force Mentale. LDB 48 l.462 */
 export const SORT_OPPOSE = 'fauche-demon';
 
-/** `lanceur` valide le `sort` opposé jeté sur `cible` au jet `result`, son Contre-sort passé : l'opposition s'ouvre. LDB 46 l.156 */
+/** `lanceur` valide le `sort` opposé jeté sur `cible` au jet `result`, son Contre-sort passé : l'opposition s'ouvre. LDB 46 l.159 */
 export function validerLeSortOppose({ getState, setState }: Banc, lanceur: string, cible: string, result: IncantationEnCours['result'], sort = SORT_OPPOSE): void {
   setState({ ...incantationPosee({ casterId: lanceur, targetId: cible, spellId: sort, missile: false, result, counterspellRouted: true }) });
   getState().jetValider('cascade');

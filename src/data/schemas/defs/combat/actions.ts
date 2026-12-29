@@ -129,7 +129,7 @@ const champs = {
 
   /** Dette BLOQUANTE : l'action est déclarée mais aucun verbe ne la joue encore. */
   blocked: blocageDeLivraison.optional(),
-  /** L'action joue l'autre Test qui retire l'État de `rule` (`EtatData.recover.autrement`). EDOC 07 l.182 */
+  /** L'action joue l'autre Test qui retire l'État de `rule` (`EtatData.recover.autrement`). EDOC 043 l.47 */
   autrement: z.literal(true).optional(),
   /** SORTIE D'INTERLUDE ATTEIGNABLE À ÉCHAP (`surface: 'interlude'` uniquement) : `false` = son
    *  geste COMMET quelque chose (un renoncement, un placement) — la touche d'annulation ne

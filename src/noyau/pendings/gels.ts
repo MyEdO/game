@@ -47,7 +47,7 @@ export interface OpposedFreeze {
   attackerLabel?: string;
   /** Seul le siège MJ lit l'opposition (`FlowTest.opposed.auMJ`). LDB 43 l.299 */
   auMJ?: true;
-  /** Bonus de DR ajouté au jet du DÉFENSEUR avant l'opposition (Piège-lame, LDB 62 l.280) — `FlowTest.
+  /** Bonus de DR ajouté au jet du DÉFENSEUR avant l'opposition (Piège-lame, LDB 62 l.278) — `FlowTest.
    *  opposed.bonusSL` figé : chaque (re)résolution oppose `def.sl + bonusSL` à `aT`. Absent/0 = Assommante. */
   bonusSL?: number;
   /** Les lignes de DR ajoutées au jet figé de l'attaquant, déjà comptées dans `aT` (`FlowTest.opposed.drBonusDeLAttaquant`). SWC 05 l.125 */
@@ -57,8 +57,8 @@ export interface OpposedFreeze {
    *  sans elle. */
   difficulty?: Difficulty;
   /** Le DÉFENSEUR (le jeteur de CE Test) est le camp que le RAW nomme « vous », celui qui doit
-   *  REMPORTER pour que la conséquence tombe (Piège-lame, LDB 62 l.280) — `FlowTest.opposed.
-   *  defenderMustWin` figé. Absent : le jeteur RÉSISTE (Assommante, l.235). Lu aux SEULS cas d'égalité :
+   *  REMPORTER pour que la conséquence tombe (Piège-lame, LDB 62 l.278) — `FlowTest.opposed.
+   *  defenderMustWin` figé. Absent : le jeteur RÉSISTE (Assommante, l.233). Lu aux SEULS cas d'égalité :
    *  parfaite (`opposedBranchSuccess`, LDB 12 l.160), et d'issues au `5e`, où il est l'initiateur (CRB 024 l.83). */
   defenderMustWin?: boolean;
   /** Test opposé SANS initiateur : à DR et issue égaux, ni camp ne l'emporte (`resolveOpposed`, `initiateur` nul), et le
@@ -116,10 +116,10 @@ export interface SouffleDeSort extends Pick<ManeuverDefenseFreeze, 'def' | 'indi
   cible: string;
   projectile: IncantationDuProjectile;
 }
-/** L'incantation que retient un Test de contact, et ce qui l'a admise. LDB 46 l.105 */
+/** L'incantation que retient un Test de contact, et ce qui l'a admise. LDB 46 l.108 */
 export type LancerRetenu = IncantationEnCours & { passe: LaissezPasser };
 /** Ce que l'adversaire d'un fuyard fait de son Attaque gratuite : la porter, y renoncer, ou y renoncer pour le poursuivre de
- *  plus près. LDB 15 l.63 ; AA 10 l.434 */
+ *  plus près. LDB 15 l.63 ; AA 83 l.125 */
 export type IssueDuCoupDeFuite = 'frapper' | 'laisser' | 'poursuivre';
 /** Ce que devient un coup que la porte d'infraction ne laisse pas partir : il attend un choix ou un Test, ou il est perdu. LDB 40 l.25-31 ; LDB 41 l.76 */
 export type SortDuCoup = 'attend' | 'perdu';
@@ -128,7 +128,7 @@ export type SortDuCoup = 'attend' | 'perdu';
  *  `faits` ; la 2ᵉ frappe de la machine au jet imposé `jet`, `premiere` le reste de l'après-coup de la 1ʳᵉ ; un projectile
  *  de la volée `queue` ; l'attaque gratuite `op` ; la frappe passive du défenseur, à l'après-coup `queue` ; le coup dans le dos de `fuyardId` ; la saisie au vol
  *  de l'arme `arme` que perd `porteurId` ; le guidage à `point` de l'impact de `zoneId` ; le départ du vortex `zoneId` vers `cap` ; le choix `choix` de qui dirige la zone `zoneId` ; le sort jeté
- *  (`CascadeStepMeta.incantation`), à la case `pose` de sa zone ; le renversement des créatures du chemin de `charge`. LDB 48 l.147 ; VDM 02 l.78 ; ADE II 04 l.287 ; LDB 41 l.142 ; AA 07 l.117 ; MDG 15 l.144 ; LDB 11 l.97-103 ; LDB 10 l.767-773 */
+ *  (`CascadeStepMeta.incantation`), à la case `pose` de sa zone ; le renversement des créatures du chemin de `charge`. LDB 48 l.147 ; VDM 10 l.78 ; ADE II 21 l.285 ; LDB 41 l.142 ; AA 46 l.49 ; MDG 79 l.65 ; LDB 11 l.97-103 ; LDB 10 l.767-773 */
 export type CoupRetenu =
   | { mode: 'declaration'; pa: AttaqueDue; title: string; icon: IconId; franchis?: ('protection')[] }
   | { mode: 'deuxArmes' }
@@ -169,7 +169,7 @@ export interface FreeAttackFreeze {
 export type FrappesDeManoeuvre = Pick<FreeAttackFreeze, 'key' | 'designee'>;
 /** Contexte SÉRIALISABLE de la conséquence d'un Piège-lame (op `breakBlade`, ou `applyBladeTrap` sans Test) porté par une
  *  étape de cascade : l'attaquant désarmé (`attackerId`), la lame visée (`weaponUid`, uid universel) et le régime de la
- *  Qualité (`mode`). Tout est primitif → mirroir dans `meta.piegeALame` pour la voie cascade. LDB 62 l.280 ; CRB 086 l.272 */
+ *  Qualité (`mode`). Tout est primitif → mirroir dans `meta.piegeALame` pour la voie cascade. LDB 62 l.278 ; CRB 086 l.272 */
 export interface BladeTrapFreeze {
   attackerId: string;
   weaponUid: string;

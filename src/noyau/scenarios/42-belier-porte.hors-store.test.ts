@@ -32,12 +32,12 @@ function resolveurDObjetDuBanc() {
 
 /**
  * BÉLIER — PORTE : consommateur LIVE du modèle ENGIN DE SIÈGE CREWÉ (poste `ShipPoste`,
- * ADE II 8 l.233) sur la Scène PRODUITE par le scénario réel (`42-belier-porte.ts`) — le Soldat SERT le bélier
+ * ADE II 29 l.124) sur la Scène PRODUITE par le scénario réel (`42-belier-porte.ts`) — le Soldat SERT le bélier
  * (chef de pièce), 5 servants PNJ complètent l'Équipe de 6. `war-machine-crew.test.ts` couvre déjà la
  * mécanique PURE (`warMachineCrewPenalty`) ; ici on prouve qu'elle est bien CÂBLÉE au scénario : poste
  * authoré, `crewIds` réels (dont un HÉROS chef), résolution par Force contre une vraie porte, les 3
  * courbes d'effectif d'Équipe (complet / 3-6 / sous la moitié) — LOT 1 — et la MOBILITÉ « Pousser »
- * (ADE II 8 l.258, Lot 2 #156) : mouvement simple plafonné, formation rigide, seuil de pousseurs.
+ * (ADE II 29 l.149, Lot 2 #156) : mouvement simple plafonné, formation rigide, seuil de pousseurs.
  */
 function startBelier(): { soldat: Combatant; crew: Combatant[]; ram: Combatant; porte: Combatant } {
   banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
@@ -67,7 +67,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
     const { soldat, ram, porte } = startBelier();
     expect(soldat.items?.some((i) => i.trappingId === 'belier-ade2')).toBeFalsy(); // jamais dans le loadout du héros
     expect(soldat.mannedPoste?.item.trappingId).toBe('belier-ade2');
-    expect(ram.postes?.[0].crewIds).toHaveLength(6); // Équipe requise (ADE II 8 l.233)
+    expect(ram.postes?.[0].crewIds).toHaveLength(6); // Équipe requise (ADE II 29 l.124)
     const belier = soldat.weapons.find((w) => w.label === 'Bélier')!;
     expect(belier).toBeTruthy();
     expect(belier.type).toBe('melee');
@@ -78,10 +78,10 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
     expect(w.crewTeamIncomplete).toBeUndefined(); // Équipe au complet → arme nette
   });
 
-  it("le jet d'attaque du Bélier se résout sur la Force du Soldat — PAS sa CC (ADE II 8 l.233)", () => {
+  it("le jet d'attaque du Bélier se résout sur la Force du Soldat — PAS sa CC (ADE II 29 l.124)", () => {
     const { soldat } = startBelier();
     const belier = soldat.weapons.find((w) => w.label === 'Bélier')!;
-    // La CC et la Force DIVERGENT volontairement (ADE II 8 l.233 : « utilise Force ») pour désambiguïser :
+    // La CC et la Force DIVERGENT volontairement (ADE II 29 l.124 : « utilise Force ») pour désambiguïser :
     // si le moteur résolvait encore sur CC, la valeur de Test observée serait TRÈS différente.
     soldat.characteristics['capacite-de-combat'] = 20;
     soldat.characteristics.force = 65;
@@ -130,7 +130,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
     expect(block).toMatchObject({ motif: 'equipeTropReduite' });
   });
 
-  // ── Lot 2 (#156) : MOBILITÉ — « Pousser » l'engin (ADE II 8 l.258, mouvement simple, aucun jet) ──
+  // ── Lot 2 (#156) : MOBILITÉ — « Pousser » l'engin (ADE II 29 l.149, mouvement simple, aucun jet) ──
 
   it("gate de la case « Pousser » (console via `pushSlot`, GAP intégration UI) : visible pour le CHEF, absent pour un héros sans poste, désactivé sous-effectif", () => {
     const { soldat, crew } = startBelier();
@@ -201,7 +201,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
     const id = 'engin-de-siege-vitesse-de-poussee';
     const registre = [{
       id, type: 'reglesOptionnelles', label: 'Vitesse de poussée', kind: 'param',
-      ref: 'ADE II 08 l.258', maison: 'Vitesse de poussée du banc', group: 'Combat', default: 2, min: 1, max: 6,
+      ref: 'ADE II 29 l.149', maison: 'Vitesse de poussée du banc', group: 'Combat', default: 2, min: 1, max: 6,
     }] as const;
     const a = catalogueDeTest({ 'reglesOptionnelles.json': registre, regles: { [id]: 1 } });
     const b = catalogueDeTest({ 'reglesOptionnelles.json': registre, regles: { [id]: 2 } });
@@ -212,7 +212,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
       .toEqual([undefined, 2, undefined]);
   });
 
-  it('portée de poussée PLAFONNÉE à la vitesse maison (`engin-de-siege-vitesse-de-poussee`, défaut 2 cases) — RAW muet, ADE II 8 l.258', () => {
+  it('portée de poussée PLAFONNÉE à la vitesse maison (`engin-de-siege-vitesse-de-poussee`, défaut 2 cases) — RAW muet, ADE II 29 l.149', () => {
     const { soldat, ram } = startBelier();
     donnerUnTourNeuf(banc, soldat.id);
     const cap = pushMovement(banc.getState().catalogue);
@@ -232,7 +232,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
     expect(ram.pos).toEqual({ x: atCap.x + 1, y: atCap.y }); // offset relatif chef↔engin préservé
   });
 
-  it('seuil de pousseurs (ADE II 8 l.233, MÊME seuil que le tir) : 3/6 (≥ moitié) autorise, 2/6 (sous la moitié) refuse', () => {
+  it('seuil de pousseurs (ADE II 29 l.124, MÊME seuil que le tir) : 3/6 (≥ moitié) autorise, 2/6 (sous la moitié) refuse', () => {
     const { soldat: soldatA, crew: crewA } = startBelier();
     donnerUnTourNeuf(banc, soldatA.id);
     for (const c of crewA.filter((x) => x.id !== soldatA.id).slice(0, 3)) c.wounds = { ...c.wounds, current: 0 }; // 3/6 restants

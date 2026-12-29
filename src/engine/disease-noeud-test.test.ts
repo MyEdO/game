@@ -1,5 +1,5 @@
 import { enJours, auxDes, tickDisease } from './maladie.testkit';
-/** LDB 20 l.145, l.212-215 ; EDOC 08 l.104-108 ; #1657 B2b */
+/** LDB 20 l.145, l.212-215 ; EDOC 052 l.57-61 ; #1657 B2b */
 import { describe, it, expect } from 'vitest';
 import type { z } from 'zod';
 import type { Difficulty } from './types';
@@ -52,7 +52,7 @@ const cat = catalogueDeTest({
   'books.json': collectionDuCatalogue('books', catalogueDu({})).filter(({ id }) => id === ldb.book || id === edoc.book),
   'skills.json': [{
     type: 'skills', id: resistance, label: 'Résistance', characteristic: 'endurance', acces: 'base',
-    source: { ...ldb, page: 129, note: 'LDB 09 l.467' },
+    source: { ...ldb, page: 129, note: 'LDB 09 l.465' },
   }],
   'symptoms.json': [symptome, { id: fievre, type: 'symptoms', label: 'Fièvre du banc', source: { ...ldb, page: 189 }, desc: 'Fixture.' }],
   'maladies.json': [maladie],

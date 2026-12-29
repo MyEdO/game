@@ -2,7 +2,7 @@
  * LES AFFAIRES D'UNE VILLE (MyEdO/game#7769) : à chaque clôture du tour, un lieu gouverné (`MapPlace.gouvernement`) lève son impôt et paie
  * son Guet et ses ouvriers ; ce qui s'y passe fait naître des affaires (`affaires-de-ville.json`), et son gouvernement tranche ses délibérations à leur
  * échéance (`engine/gouvernement.ts`). La décision change son impôt, son Guet, ses portes, ses rues, l'humeur de ses habitants ou l'emploi de sa
- * milice. EERC 102 ; EERC 108 l.5-39 ; EDOC 05 l.238-240
+ * milice. EERC 102 ; EERC 108 l.5-39 ; EDOC 027 l.5-7
  */
 import type { Get, Set } from './flowTypes';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -98,12 +98,12 @@ function jouerLIssue(get: Get, set: Set, lieu: IdDeLieu, g: Gouvernement, issue:
   if (portes) ecrireLeLieu(get, set, lieu, ({ controle: _avant, ...p }) => ({ ...p, ...(portes.controle ? { controle: portes.controle } : {}) }));
 }
 
-/** Ce que paie par jour la ville `place`, que gouverne `g`, en sous de cuivre : son Guet, et les ouvriers de ses rues. PUR. EDOC 05 l.238-240 ; MCLB 02 l.2303 */
+/** Ce que paie par jour la ville `place`, que gouverne `g`, en sous de cuivre : son Guet, et les ouvriers de ses rues. PUR. EDOC 027 l.5-7 ; MCLB 30 l.38 */
 export const gagesDeLaVille = (s: VilleEnJeu, { id, effectif }: Pick<MapPlace, 'id' | 'effectif'>, g: Gouvernement): number =>
   toBrass(soldeDuJour({ effectif: { guet: effectif?.guet } }, catalogueDu(s))) + gagesDesOuvriers(ouvriersDe(s, g, villeDe(s, id, g).rues));
 
 /** L'impôt et les gages des `jours` écoulés à la ville `lieu` : la caisse ne passe pas sous zéro, et le chef d'un Guet qu'elle ne paie pas s'en souvient (`constater`) ; un impôt haut ou bas, des rues
- *  laissées se ressentent. EDOC 05 l.238-240 ; MCLB 02 l.2303 */
+ *  laissées se ressentent. EDOC 027 l.5-7 ; MCLB 30 l.38 */
 function tenirLaCaisse(get: Get, set: Set, lieu: IdDeLieu, g: Gouvernement, jours: number): void {
   const s = get();
   const { impot = 'ordinaire', rues } = villeDe(s, lieu, g);

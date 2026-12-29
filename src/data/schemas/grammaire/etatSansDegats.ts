@@ -1,6 +1,6 @@
 /**
  * L'ÉTAT DONT LES DÉGÂTS NE BLESSENT PAS LE PORTEUR D'UN TALENT (#7465, `traits.json › capabilities.etatSansDegats`).
- * VDM 13 l.510
+ * VDM 83 l.151
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';

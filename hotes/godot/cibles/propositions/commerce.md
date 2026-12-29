@@ -48,9 +48,9 @@ bandeau de jet opposé est celui du combat.
   estimation, les bourses du groupe au pied de la page par `rangeeDeBourses(…)` (entreprise commune, #3004 : la part
   de chaque héros réglable et le total), « Conclure l'achat » (`src/noyau/marcheEnVue.ts:50-88`, `src/hote/ecran/`).
 - Billet de rumeur cloué : « Vivres, Bois se vendraient le double à Eilhart. »
-- RAW : disponibilité (Taille + Richesse) × 10 MSRC 13 l.26 ; taille de cargaison l.38 ; prix de base l.86-91 (laine,
-  printemps) ; vin et Évaluation l.95-104 ; lot partagé +10 %, pas moins de 10 Enc l.131 ; rumeur l.180 ; Kemperbad
-  l.227 ; Eilhart l.216. Formule : `src/noyau/cargaison.ts:72-85`.
+- RAW : disponibilité (Taille + Richesse) × 10 MSRC 40 l.25 ; taille de cargaison l.37 ; prix de base l.84-89 (laine,
+  printemps) ; vin et Évaluation MSRC 40 l.93-102 ; lot partagé +10 %, pas moins de 10 Enc l.128 ; rumeur l.176 ; Kemperbad
+  MSRC 40 l.221 ; Eilhart l.211. Formule : `src/noyau/cargaison.ts:72-85`.
 - À valider : les offres en cartouches sur les négociants plutôt qu'en lignes d'un pupitre (la cible écrite du 13 dit
   « une ligne par denrée ») ; le rail des services du lieu gardé ouvert à gauche pendant le commerce ; les porteurs
   dessinés dans la scène et choisis sur la page ; la page de droite pour composer l'achat ; le billet de rumeur cloué
@@ -66,9 +66,9 @@ bandeau de jet opposé est celui du combat.
   (Laine 25 Enc), mule vide ; les négociants ne montrent plus que leur enseigne.
 - Page « Le lot » : prix de base, mise à prix à Kemperbad (+5 %), trois voies : Vendre (acheteur sur 60 ou moins,
   puis Marchandage), Brader (moitié du prix de base), Déplacer (vers la mule).
-- RAW : acheteur Taille × 10, +30 en place de Commerce, moitié du lot sinon MSRC 13 l.146 ; mise à prix l.150-156 et
-  exemple l.174 ; brader à la moitié l.160. Code : `src/noyau/landMarketFlow.ts`, `src/noyau/cargaison.ts:72-85`.
-- La table de mise à prix (MSRC 13 l.150-156) et son exemple (l.174) ne donnent pas le même indice de richesse ;
+- RAW : acheteur Taille × 10, +30 en place de Commerce, moitié du lot sinon MSRC 40 l.142 ; mise à prix l.146-152 et
+  exemple MSRC 40 l.170 ; brader à la moitié l.156. Code : `src/noyau/landMarketFlow.ts`, `src/noyau/cargaison.ts:72-85`.
+- La table de mise à prix (MSRC 40 l.146-152) et son exemple (l.170) ne donnent pas le même indice de richesse ;
   l'image suit l'exemple (+5 %).
 - À valider : la vente lue sur les porteurs (un lot se choisit sur sa charrette) plutôt que dans une liste de
   cargaison ; les trois voies du lot en cartes, la voie choisie armée ; le nombre visé de l'acheteur dit en clair
@@ -79,8 +79,8 @@ bandeau de jet opposé est celui du combat.
   (seuil masqué « ? », `RollMask`, `src/engine/combat.ts`), « Test opposé », les enjeux (Gagné −10 %, Succès Stupéfiant −20 %,
   Perdu +10 %, Négociateur 10 % de plus), les réserves, « Lancer », « Résilience », « Annuler ». Le cartouche du négociant et la page du chargement restent lisibles au-dessus.
 - RAW : Marchandage, « augmenter ou diminuer le prix de 10 % », jusqu'à 20 % sur Succès Stupéfiant (+6) ou avec
-  Négociateur LDB 59 l.43, MSRC 13 l.127 ; le marchand qui gagne monte le prix (`variationDuNegoce`, `src/engine/bargain.ts`) ;
-  marchand 2d10+30 MSRC 13 l.129. Code : `src/engine/bargain.ts:15-29`, `src/noyau/merchantFlow.ts:236`, `:861`.
+  Négociateur LDB 59 l.43, MSRC 40 l.124 ; le marchand qui gagne monte le prix (`variationDuNegoce`, `src/engine/bargain.ts`) ;
+  marchand 2d10+30 MSRC 40 l.126. Code : `src/engine/bargain.ts:15-29`, `src/noyau/merchantFlow.ts:236`, `:861`.
 - À valider : le centre est celui de tout jet avant le dé (`combat.md`, grille d'avant le dé) : le lot et
   l'estimation au sous-titre, « Test opposé » en grande ligne, les quatre enjeux en cartes 1-4, le négociant à droite.
 - À valider : tombé, le prix conclu reste visible dans la valeur de la conséquence prix (« −10 % », l'ancien prix
@@ -95,7 +95,7 @@ bandeau de jet opposé est celui du combat.
 - Les parts des bourses suivent le prix marchandé. Suites : les réserves, « Conclure », « Relancer » et « Résilience »
   fermées sur une réussite, « Chance : +1 DR », « Pacte », « Refuser le marché » (`src/noyau/merchantFlow.ts:1024`,
   `:667-676`).
-- RAW : LDB 59 l.43 ; MSRC 13 l.127, l.158 ; MDG 15 l.384.
+- RAW : LDB 59 l.43 ; MSRC 40 l.124, l.154 ; MDG 81 l.78.
 - Code de la cargaison : le Marchandage est facultatif. À l'achat, une étape de choix « Marchander » / « Acheter à
   <prix> » (`etapeDAchat`) ; à la vente, l'étape de conclusion « Conclure à <prix> » / « Marchander » / « Refuser le
   marché » s'ouvre au prix proposé, puis, après le jet, « Conclure à <prix> » / « Refuser le marché »
@@ -123,9 +123,9 @@ bandeau de jet opposé est celui du combat.
   porte le lot du groupe (Céréales 60 Enc).
 - Page du lot : prix de base 120 CO, demande +1, prix d'offre, vendeur +2 DR, « Vendre » (nombre visé 80), « Brader »
   au quart (30 CO). Note : « Au port, seule la cale du navire se négocie. » (`src/noyau/cargaison.ts:60-71`).
-- RAW : cargaisons et taille MDG 15 l.320-330 ; Marchandage 3d10+40, +1 DR lot partiel, +1 DR Surplus l.334-340 ;
-  nombre visé (Taille + Demande) × 10, +30 l.362 ; prix d'offre l.378-383 ; +1 DR, +1 DR Demande l.389 ; brader au
-  quart l.399 ; prix l.424-436.
+- RAW : cargaisons et taille MDG 81 l.15-25 ; Marchandage 3d10+40, +1 DR lot partiel, +1 DR Surplus l.29-35 ;
+  nombre visé (Taille + Demande) × 10, +30 MDG 81 l.55 ; prix d'offre l.72-77 ; +1 DR, +1 DR Demande l.82 ; brader au
+  quart MDG 81 l.92 ; prix l.117-129.
 - À valider : le négoce de mer sur la page des services du port, même mise en scène que la halle ; la cale comme seul
   porteur, dite en note ; les avantages de DR du vendeur annoncés avant le jet ; le rail propre au port, distinct du
   rail de la ville.
@@ -137,7 +137,7 @@ bandeau de jet opposé est celui du combat.
   l'achat ». Le bandeau ne porte plus les bourses : elles se lisent au pied de la page.
 - Verbes : `fenetreChoisir('port','offre', id)`, `fenetreChoisir('port','encombrement', n)`,
   `fenetreChoisir('port','acheter')` ; paiement `payFromGroup` (entreprise commune, #3004).
-- RAW : MDG 15 l.330-340. Code : `src/noyau/portFlow.ts` (`devisDAchatEnPort`, `acheterAuPort`).
+- RAW : MDG 81 l.25-35. Code : `src/noyau/portFlow.ts` (`devisDAchatEnPort`, `acheterAuPort`).
 - À valider : la réglette d'Encombrement sur la page ; le +1 DR du lot partiel annoncé avant le Marchandage ; les
   parts réglables par bourse, que le noyau ne prend pas en argument (il débite le groupe).
 
@@ -147,8 +147,8 @@ bandeau de jet opposé est celui du combat.
   l'état de la coque et des Salissures, trois voies (Réparer 8 CO, Caréner 15 CO, Poser le Nid-de-pie 5 CO), la
   voie choisie armée, les parts (2 CO chacun), « Réparer la coque ».
 - Verbes : `reparerLeNavire()`, `reparerParLeGroupe()`, `carenerLeNavire()`, `installerLAmelioration(traitId, units?)`.
-- RAW : réparation 1 CO par Blessure, 1d10 heures MDG 13 l.641 ; par le groupe, Charpentier −10 MDG 13 l.639,
-  pièces détachées MDG 15 l.305 ; Salissures MDG 13 l.144-159 ; Améliorations MDG 12 l.197-366 ; pose MDG 15 l.253.
+- RAW : réparation 1 CO par Blessure, 1d10 heures MDG 69 l.7 ; par le groupe, Charpentier −10 MDG 69 l.5,
+  pièces détachées MDG 80 l.43 ; Salissures MDG 62 l.34-49 ; Améliorations MDG 56 l.3-170 ; pose MDG 79 l.173.
   Code : `src/noyau/voyageEnMer/chantier.ts` (`devisDeChantier`, `reparerAuPort`, `reparerParLeGroupe`,
   `portCareenVessel`, `installerLAmelioration`).
 - À valider : une voie à la fois, pas de devis cumulé ; la durée de pose (1d10 jours) et le Métier 50 du constructeur
@@ -164,9 +164,9 @@ bandeau de jet opposé est celui du combat.
   `src/hote/escale.ts`) ; au pied de la page, l'alerte « Aucun Capitaine à bord. ».
 - `port-recrutement-surcharge` (#2853) : la même page sous une cale au-delà de sa Contenance, 27 recrues embarquables,
   7 sans surcharge, et l'alerte du palier de `port.overloaded` (110 %, « Surchargé », –1 M, –1 DR Manœuvre ;
-  MDG 12 l.70-79).
+  MDG 54 l.69-78).
 - Verbes : `recruterLEquipage(roleId, count?)`, `renvoyerLEquipage(roleId, count?)`.
-- RAW : soldes MDG 14 l.293-302. Code : `src/noyau/portFlow.ts` (`rolesRecrutables`, `recruterLEquipage`, `renvoyerLEquipage`).
+- RAW : soldes MDG 77 l.11-20. Code : `src/noyau/portFlow.ts` (`rolesRecrutables`, `recruterLEquipage`, `renvoyerLEquipage`).
 - À valider : seuls Mousse et Chirurgien sont des lignes du livre, les sept autres soldes sont une correspondance
   maison de la donnée ; l'équipage sans portrait ; « Débarquer » sur la même page que l'embauche.
 
@@ -174,7 +174,7 @@ bandeau de jet opposé est celui du combat.
 - L'avitailleur : Biscuits de mer (120), Nourriture préservée (60), Tonneau d'eau (8), chacun sa réglette et son
   prix ; devis 15 CO 8/–, parts 3 CO 17/– chacun, « Avitailler la cale » ; la phrase du tonneau en verbatim.
 - Verbe : `avitaillerLeNavire(quantites, tonneaux)`.
-- RAW : MDG 14 l.236-252. Code : `src/noyau/portFlow.ts` (`vivresAchetables`, `devisDAvitaillement`, `avitaillerLeNavire`).
+- RAW : MDG 76 l.3-18. Code : `src/noyau/portFlow.ts` (`vivresAchetables`, `devisDAvitaillement`, `avitaillerLeNavire`).
 - À valider : les jours de vivres que l'achat donne à l'équipage ne sont pas montrés (aucun lecteur ne les sert) ;
   l'Encombrement des vivres dans la cale non montré.
 - À valider (#4585) : la cale du port dit ses vivres et son eau douce sur une ligne.
@@ -197,7 +197,7 @@ bandeau de jet opposé est celui du combat.
 - Le décor `salle` est celui des soins entre héros, la salle qui recule derrière eux.
 - Zones : `src/hote/villeGouvernee.ts`, sur `src/noyau/villeEnVue.ts`. Verbes : `src/noyau/siegerEnVille.ts`.
 - « Écarter la rivale » attend l'intrigue (#7489).
-- RAW : EERC 100 l.63 ; LDB 09 l.91-93 ; MCLB 02 l.2303 ; MSR 04 l.327-331 ; EDOC 05 l.238-240 ; EDO 10 l.23-39.
+- RAW : EERC 100 l.63 ; LDB 09 l.91-93 ; MCLB 30 l.38 ; MSR 22 l.21-25 ; EDOC 027 l.5-7 ; EDO 74 l.5-20.
 
 ## prisonniers (2026-12-24, #7707)
 - Les captifs que garde le groupe et les siens aux mains d'un autre, au gabarit `commerce` : `sources/maquettes/prisonniers.ts`, trois

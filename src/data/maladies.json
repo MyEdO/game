@@ -1149,7 +1149,7 @@
     "label": "Mal de mer",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "75",
       "parts": [
         {
           "kind": "blocs",
@@ -1190,7 +1190,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 125,
-      "note": "MDG 14 l.213-222"
+      "note": "MDG 75 l.12-21"
     },
     "variants": [
       {
@@ -1264,7 +1264,7 @@
     "label": "Mal de mer (temporaire)",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "75",
       "parts": [
         {
           "kind": "blocs",
@@ -1304,7 +1304,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 125,
-      "note": "MDG 14 l.213-222"
+      "note": "MDG 75 l.12-21"
     },
     "variants": [
       {
@@ -1378,7 +1378,7 @@
     "label": "Scorbut",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "75",
       "parts": [
         {
           "kind": "blocs",
@@ -1423,7 +1423,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 125,
-      "note": "MDG 14 (Navigation à bord de grands vaisseaux), maladies liées au voyage en mer."
+      "note": "MDG 71 (Navigation à bord de grands vaisseaux), maladies liées au voyage en mer."
     }
   },
   {
@@ -1465,7 +1465,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 93,
-      "note": "MSRC 16 l.100"
+      "note": "MSRC 55 l.42"
     }
   },
   {
@@ -1498,7 +1498,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 92,
-      "note": "MSRC 16 l.64"
+      "note": "MSRC 55 l.7"
     }
   },
   {
@@ -1537,7 +1537,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 93,
-      "note": "MSRC 16 l.114"
+      "note": "MSRC 55 l.56"
     }
   },
   {
@@ -1546,7 +1546,7 @@
     "label": "Fièvre Cérébrale Pourpre",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "11",
+      "ch": "81",
       "parts": [
         {
           "kind": "blocs",
@@ -1608,7 +1608,7 @@
     "label": "Vérole cérébrale à taches vertes",
     "descRef": {
       "book": "middenheim",
-      "ch": "05",
+      "ch": "44",
       "parts": [
         {
           "kind": "blocs",
@@ -1666,7 +1666,7 @@
     "label": "Pneumonie",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "08",
+      "ch": "052",
       "parts": [
         {
           "kind": "blocs",
@@ -1753,7 +1753,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 33,
-      "note": "EDOC 08 l.94-108"
+      "note": "EDOC 052 l.47-61"
     }
   },
   {
@@ -1762,7 +1762,7 @@
     "label": "Rhume commun",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "08",
+      "ch": "052",
       "parts": [
         {
           "kind": "blocs",
@@ -1814,7 +1814,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 33,
-      "note": "EDOC 08 l.110-122"
+      "note": "EDOC 052 l.63-75"
     }
   },
   {
@@ -2117,7 +2117,7 @@
     "label": "Poux",
     "descRef": {
       "book": "mort-sur-le-reik",
-      "ch": "08",
+      "ch": "53",
       "parts": [
         {
           "kind": "blocs",
@@ -2150,7 +2150,7 @@
     "source": {
       "book": "mort-sur-le-reik",
       "page": 69,
-      "note": "MSR 08 l.68"
+      "note": "MSR 53 l.17"
     },
     "contagionParContact": true
   },

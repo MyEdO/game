@@ -48,9 +48,9 @@ export const fichesDe = (p: Pick<PursuitPayload, 'fiches'>, camp: readonly Coure
 
 /** Les règles optionnelles que lit la poursuite terrestre : un livre de test dont la suite la joue les déclare. */
 export const REGLES_DE_LA_POURSUITE: NonNullable<LivreDeTest['reglesOptionnelles.json']> = [
-  { type: 'reglesOptionnelles', id: 'poursuite-complexe', label: 'Poursuite complexe', ref: 'AA 10 l.306-421', group: 'Voyage', kind: 'flag', default: false },
-  { type: 'reglesOptionnelles', id: 'poursuite-esquive-moi-ca', label: 'Esquive-moi ça !', ref: 'LDB 15 l.117', group: 'Voyage', kind: 'flag', default: false },
-  { type: 'reglesOptionnelles', id: 'poursuite-epreuves-du-terrain', label: 'Prendre en compte l’environnement', ref: 'LDB 15 l.119', group: 'Voyage', kind: 'flag', default: false },
+  { type: 'reglesOptionnelles', id: 'poursuite-complexe', label: 'Poursuite complexe', ref: 'AA 83 l.3-48, AA 83 l.50-114', group: 'Voyage', kind: 'flag', default: false },
+  { type: 'reglesOptionnelles', id: 'poursuite-esquive-moi-ca', label: 'Esquive-moi ça !', ref: 'LDB 15 l.115', group: 'Voyage', kind: 'flag', default: false },
+  { type: 'reglesOptionnelles', id: 'poursuite-epreuves-du-terrain', label: 'Prendre en compte l’environnement', ref: 'LDB 15 l.117', group: 'Voyage', kind: 'flag', default: false },
 ];
 
 const source = { book: 'livre-de-base', page: 166 };

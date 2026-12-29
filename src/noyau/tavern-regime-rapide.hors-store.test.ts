@@ -1,7 +1,7 @@
 /**
  * LE RÉGIME RAPIDE — règle optionnelle `jeux-de-taverne-rapides` (#1279 Sf).
  *
- * `NADJ 16 l.9-11`, verbatim : « **OPTION : JEUX DE TAVERNE RAPIDES** — Pour certains groupes, les
+ * `NADJ 54 l.9-11`, verbatim : « **OPTION : JEUX DE TAVERNE RAPIDES** — Pour certains groupes, les
  * jets de dés peuvent gêner le plaisir du jeu de rôle. Si vous souhaitez que vos parties de taverne
  * soient résolues rapidement, effectuez un Test opposé de **Compétence Intermédiaire (+0)** en
  * utilisant la Compétence indiquée dans la section « Jeu » du jeu en question. Si aucune Compétence

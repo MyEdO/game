@@ -10,7 +10,7 @@ export function findTableEntry<T extends { min: number; max: number }>(table: re
   return garanti(table.find((e) => roll >= e.min && roll <= e.max), roll, 'rangée de table');
 }
 
-/** Le dé `de` divisé par `diviseur`, arrondi au supérieur ; tel quel sans diviseur. ADE II 04 l.293 */
+/** Le dé `de` divisé par `diviseur`, arrondi au supérieur ; tel quel sans diviseur. ADE II 21 l.291 */
 export const deDivise = (de: number, diviseur: number | undefined): number => (diviseur === undefined ? de : Math.ceil(de / diviseur));
 
 /**
@@ -27,10 +27,10 @@ export function findTierEntry<T extends { seuil: number }>(table: readonly T[], 
 
 /**
  * Bande d'une table dont une borne EXTRÊME n'est pas imprimée — `null` (JSON n'a pas d'Infinity) :
- * `max: null` pour la DERNIÈRE bande (« 71 et + », LDB 07 l.70 ; « 4 ou plus », MDG 15 l.382 ;
- * « 81+ », MDG 12 l.131 ; « 96 ou plus », AA 10 l.127 ; « 101 ou plus », MDG 14 l.188), `min: null`
- * pour la PREMIÈRE (« 50 ou moins », MDG 14 l.199 ; « –5 ou moins », MDG 13 l.75). Aussi la DERNIÈRE bande qu'un
- * modificateur porte au-delà de la dernière face : la Météo d'Étape, EDOC 08 l.230 (lue comme LDB 40 l.86, MDG 15 l.174).
+ * `max: null` pour la DERNIÈRE bande (« 71 et + », LDB 07 l.70 ; « 4 ou plus », MDG 81 l.76 ;
+ * « 81+ », MDG 55 l.24 ; « 96 ou plus », AA 77 l.35 ; « 101 ou plus », MDG 74 l.57), `min: null`
+ * pour la PREMIÈRE (« 50 ou moins », MDG 74 l.68 ; « –5 ou moins », MDG 61 l.39). Aussi la DERNIÈRE bande qu'un
+ * modificateur porte au-delà de la dernière face : la Météo d'Étape, EDOC 054 l.51 (lue comme LDB 40 l.86, MDG 79 l.95).
  */
 export interface BandeOuverte { min: number | null; max: number | null }
 
@@ -56,7 +56,7 @@ export function estDansLaBande(bande: { readonly on?: string; readonly drMin?: n
  *  faces du dé quand la table se tire au dé (d100 → « 01–50 », sa face 100 en « 00 » ; d10 → « 1–5 »), « 96+ » pour la bande
  *  ouverte en haut, « ≤50 » pour la bande ouverte en bas (`null` ou `tableOuverte`). Une ligne à
  *  borne unique ne s'écrit pas « 7–7 ». Une borne négative prend le signe moins « − » et la bande
- *  le séparateur « à » (« −4 à −3 », MDG 13 l.74). docs/ajouter-un-flux-de-jet.md, « Bande de table ». PUR. */
+ *  le séparateur « à » (« −4 à −3 », MDG 61 l.38). docs/ajouter-un-flux-de-jet.md, « Bande de table ». PUR. */
 export function fourchette(min: number | null, max: number | null, dieMax = 0): string {
   const borne = (n: number) => (n < 0 ? `−${-n}` : dieMax === 100 && n === 100 ? '00' : dieMax >= 100 ? String(n).padStart(2, '0') : String(n));
   const bas = min ?? Number.NEGATIVE_INFINITY;

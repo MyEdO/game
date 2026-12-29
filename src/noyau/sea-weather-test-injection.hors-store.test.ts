@@ -17,11 +17,11 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * INTÉGRATION scène → jet : le malus de Précipitations (MDG 13 l.185-200, canal `precipitationTestMods`)
+ * INTÉGRATION scène → jet : le malus de Précipitations (MDG 63 l.26-41, canal `precipitationTestMods`)
  * atteint RÉELLEMENT un Test joué par `openSkillTest` (#183).
  */
 const meteo = (): ModLine[] => lignesDe(testOuvert(banc.getState())!.mods, RULE_REF['meteo-maritime']);
-describe('Météo maritime — Précipitations injectées au Test réel (#183, MDG 13 l.187-200)', () => {
+describe('Météo maritime — Précipitations injectées au Test réel (#183, MDG 63 l.28-41)', () => {
   beforeEach(() => { banc.setState({ battle: null, pendingCascade: null, travelPlan: null }); });
 
   const sailor = (): Combatant => (blessuresSurLeProfil({

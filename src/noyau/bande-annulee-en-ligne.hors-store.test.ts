@@ -1,6 +1,6 @@
 /**
  * UNE BANDE ANNULABLE EN LIGNE (`CascadeStep.annulable`) : ses porteurs sont à plusieurs sièges, son annulation et ses réglages à
- * celui qui l'a déclarée. MDG 14 l.13 ; CRB 024 l.146
+ * celui qui l'a déclarée. MDG 72 l.9 ; CRB 024 l.146
  */
 import { describe, expect, it } from 'vitest';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';

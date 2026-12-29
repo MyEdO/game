@@ -13,7 +13,7 @@ import { HEROS_DE_SCENARIO } from './_heros';
 import type { TestScenario } from './_shared';
 
 /**
- * « Les familiers » (VDM 02 l.497-533, l.779-790 ; ADE3 68-70). Aucune bête n'est posée d'avance : le dialogue donne le
+ * « Les familiers » (VDM 12 l.139-175, VDM 13 l.15-26 ; ADE3 68-70). Aucune bête n'est posée d'avance : le dialogue donne le
  * chat, l'intermède et le combat ; les Rituels font naître les familiers.
  */
 function lanceuse(idNeuf: FabriqueDId, id: string, label: string, domaine: string, sorts: string[], cat: Catalogue): Combatant {
@@ -37,7 +37,7 @@ function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const dresseuse = lanceuse(idNeuf, 'hedda', 'Hedda (Bêtes)', 'bete', ['lien-spirituel'], cat);
   addTalents(dresseuse, [{ id: 'affinite-avec-les-animaux' }], cat);
   boostSkill(dresseuse, { id: 'emprise-sur-les-animaux' }, 'force-mentale', 40, cat);
-  // Sans soigneur, le chat s'enfuit avant la fin de l'intermède. AA 09 l.15
+  // Sans soigneur, le chat s'enfuit avant la fin de l'intermède. AA 66 l.9
   boostSkill(dresseuse, { id: 'soin-aux-animaux' }, 'intelligence', 40, cat);
   return [creatrice, dresseuse];
 }

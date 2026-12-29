@@ -17,7 +17,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * #190 — Réouverture (LDB 18 / AA 07) : tant qu'une plaie critique n'est pas recousue par Chirurgie,
+ * #190 — Réouverture (LDB 18 / AA 42-46) : tant qu'une plaie critique n'est pas recousue par Chirurgie,
  * chaque nouveau Dégât à la MÊME Localisation octroie ses États Hémorragique. Le déclencheur vit au point
  * d'application des Dégâts localisés d'une attaque (`applyAttackResult`) : ici on POSE la plaie
  * (`bleedOnReinjury`) puis on frappe la localisation pour observer les États ajoutés (le coup fondateur

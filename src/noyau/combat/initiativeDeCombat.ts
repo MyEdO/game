@@ -95,7 +95,7 @@ export function ouvrirLaPhaseDInitiative(get: Get, set: SetFn, porteurs: readonl
 }
 
 /** Les groupes à égalité exacte (`comparerLInitiative`) de `ids`, chacun dans l'ordre de `ids`, une arme Lente à part
- *  (`strikesLast`). LDB 13 l.31 ; LDB 62 l.331 ; CRB 033 l.29 */
+ *  (`strikesLast`). LDB 13 l.31 ; LDB 62 l.329 ; CRB 033 l.29 */
 function groupesAEgalite(get: Get, ids: readonly string[]): string[][] {
   const { battle, catalogue } = get();
   const { combatants } = garanti(battle, 'départage', 'combat du départage d’Initiative');

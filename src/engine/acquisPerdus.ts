@@ -1,4 +1,4 @@
-/** Les Talents et les Compétences qu'un effet ôte à leur porteur (op `perdreUnAcquis`). TOS 28 l.115-117 ; EDOC 13 l.295 */
+/** Les Talents et les Compétences qu'un effet ôte à leur porteur (op `perdreUnAcquis`). TOS 28 l.115-117 ; EDOC 103 l.34 */
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { ligneDuHeros } from '../data/schemas/catalogue/porteurs';

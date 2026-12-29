@@ -13,9 +13,9 @@
 // donnée, zéro ligne ici.
 //
 // PORTÉE de la coupe, dite : la recherche est SÉQUENTIELLE (chaque titre après la coupe précédente),
-// ce qui écarte un homonyme situé APRÈS la section qu'il double. Un homonyme situé AVANT ne tombe
-// que par la fenêtre de PAGE, dont un flux de `.md` ne dispose pas (les ancres de page y sont rares) :
-// la carte émise (`--carte`) est ce qui se relit pour le vérifier.
+// ce qui écarte un homonyme situé APRÈS la section qu'il double ; un homonyme situé AVANT tombe par
+// l'ancre de la page déclarée, quand le flux la porte (`pagesAncrees`). La carte émise (`--carte`)
+// est ce qui se relit pour le vérifier.
 //
 // Usage    : node scripts/raw/recouper-source.mjs <id du livre> [--dry] [--carte <fichier>]
 //            node scripts/raw/recouper-source.mjs <id du livre> --suivre-diff [--dry]
@@ -72,6 +72,19 @@ export function fluxDe(fichiers) {
   return { flux: corps.join('\n'), corps, debuts }
 }
 
+/** Page PDF → première ligne du flux qui porte son ancre (`page-N-0`, page N+1).
+ * @param {string[]} lignes @returns {Map<number, number>} */
+export function pagesAncrees(lignes) {
+  const pages = new Map()
+  lignes.forEach((l, i) => {
+    for (const m of l.matchAll(/id="page-(\d+)-0"/g)) {
+      const page = Number(m[1]) + 1
+      if (!pages.has(page)) pages.set(page, i)
+    }
+  })
+  return pages
+}
+
 /**
  * PLAN de re-découpe : une entrée par fichier à écrire, avec sa coupe, sa plage de lignes du flux,
  * son nom et son en-tête de pages. PUR.
@@ -87,12 +100,13 @@ export function fluxDe(fichiers) {
  * @param {Map<number, number>} ancres page de début déclarée → ligne du flux
  */
 export function planDe(lignes, liste, ancres = new Map()) {
+  const pages = pagesAncrees(lignes)
   const sansAncre = liste.filter((e) => e.ouverture == null && !ancres.has(e.page))
     .map((e) => ({ cle: e.titre, ouverture: `(aucun titre imprimé, page ${e.page})`, depuis: 0, avant: lignes.length }))
   const { coupes, introuvables } = couperAuxTitres(lignes, liste.map((e) => ({
     cle: e.titre,
     ouverture: e.ouverture ?? null,
-    ...(e.ouverture == null && ancres.has(e.page) ? { depuis: ancres.get(e.page) } : {}),
+    depuis: (e.ouverture == null ? ancres : pages).get(e.page) ?? 0,
   })))
   if (introuvables.length || sansAncre.length) return { plan: [], introuvables: [...introuvables, ...sansAncre] }
   const largeur = largeurDeChapitre(liste.length)

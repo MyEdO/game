@@ -10,12 +10,12 @@ import { enumNomme } from './enums';
 export const hitLocationSchema = z.enum(LOCALISATIONS_DE_COUP);
 
 /** Matière d'une armure : celle du Groupe d'une pièce (`weaponGroups.matiere`) et celle du Trait Armure posé
- *  (`TraitPose.matiere`). LDB 63 l.41-58 ; LDB 63 l.97 ; LDB 85 l.39 ; VDM 02 l.169 ; #1463. */
+ *  (`TraitPose.matiere`). LDB 63 l.39-56 ; LDB 63 l.95 ; LDB 85 l.39 ; VDM 10 l.169 ; #1463. */
 const LIBELLES_DES_MATIERES = { metal: 'métal', leather: 'cuir', chaos: 'armure du Chaos', peau: 'peau' } as const;
 export const matiereDArmureSchema = enumNomme(LIBELLES_DES_MATIERES);
 export type MatiereDArmure = z.infer<typeof matiereDArmureSchema>;
 const LIBELLES_DES_MATIERES_D_OBJET = { ...LIBELLES_DES_MATIERES, verre: 'verre', organique: 'matière organique' } as const;
-/** Matière d'un objet (`trappings.matiere`). LDB 47 l.238 ; VDM 07 l.186 */
+/** Matière d'un objet (`trappings.matiere`). LDB 47 l.238 ; VDM 44 l.15 */
 export const matiereDObjetSchema = enumNomme(LIBELLES_DES_MATIERES_D_OBJET);
 export type MatiereDObjet = z.infer<typeof matiereDObjetSchema>;
 /** Le métal ou la gemme que cherche une rune, que nomment un objet ou un décor (`metauxEtGemmes`) et l'alliage d'une Qualité
@@ -26,11 +26,11 @@ export const metalOuGemmeSchema = enumNomme({
 });
 export type MetalOuGemme = z.infer<typeof metalOuGemmeSchema>;
 /** Matière d'un objet que vise un sort (`cibleObjet`) ; `nonMetal` : toute autre que le métal ; `organique` : le cuir et la peau
- *  compris (`deLaMatiereVisee`). VDM 05 l.409 ; LDB 47 l.238 */
+ *  compris (`deLaMatiereVisee`). VDM 33 l.179 ; LDB 47 l.238 */
 export const matiereViseeSchema = enumNomme({ ...LIBELLES_DES_MATIERES_D_OBJET, nonMetal: 'autre que le métal' });
 
-/** Catégorie d'armure ignorée d'un `ArmourBypass` (`engine/armourBypass.bypassedAP`) ; `nonMetal` : LDB 62 l.270 ;
- *  `pointsFaibles` : ADE II 04 l.139. */
+/** Catégorie d'armure ignorée d'un `ArmourBypass` (`engine/armourBypass.bypassedAP`) ; `nonMetal` : LDB 62 l.268 ;
+ *  `pointsFaibles` : ADE II 21 l.139. */
 export const armourBypassCategorieSchema = enumNomme({
   all: "toute l'armure",
   metal: 'le métal',
@@ -41,7 +41,7 @@ export const armourBypassCategorieSchema = enumNomme({
 });
 
 /** Couche d'une armure portée, de l'intérieure à l'extérieure : `weaponGroups.rangDePort`, `weaponGroups.dessousAdmis`
- *  et la table de la fiche. LDB 63 l.60, l.74 ; ADE3 25 l.56-64 */
+ *  et la table de la fiche. LDB 63 l.58, l.72 ; ADE3 25 l.56-64 */
 export const coucheDArmureSchema = enumNomme({ souple: 'souple', flexible: 'flexible', rigide: 'rigide' });
 export type CoucheDArmure = z.infer<typeof coucheDArmureSchema>;
 
@@ -64,7 +64,7 @@ export const magieDeLArmeSchema = enumNomme({ requise: 'arme déjà magique', ab
  *  matière de l'arme adverse. LRCC 23 l.245 ; LDB 62 l.28 */
 export const armeAdverseSchema = enumNomme({ corps: 'contact du corps', ...LIBELLES_DES_MATIERES });
 
-/** Indice par Localisation : les six Localisations, chacune son Indice. AA 09 l.184 ; MCLB 02 l.101. */
+/** Indice par Localisation : les six Localisations, chacune son Indice. AA 70 l.48 ; MCLB 08 l.101. */
 export const parLocalisationSchema = nommerChamps(
   z.strictObject(tableTotale(LOCALISATIONS_DE_COUP, () => z.number().int().nonnegative())),
   tableTotale(LOCALISATIONS_DE_COUP, (loc) => ({ label: HIT_LOCATION_LABELS[loc] })),

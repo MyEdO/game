@@ -25,7 +25,7 @@ import { groupeAPoudre } from './weaponGroup';
 
 /** Une entrée proposée. */
 export interface Entree { id: string; label: string }
-/** Les entrées d'une source lue sur le monde (`faitsDuLieu.entreesDuMonde`). VDM 07 l.382, l.442 ; VDM 08 l.534 ; HEPG 42 l.231 */
+/** Les entrées d'une source lue sur le monde (`faitsDuLieu.entreesDuMonde`). VDM 45 l.149, l.209 ; VDM 51 l.298 ; HEPG 42 l.231 */
 export type EntreesDuMonde = (source: Extract<SourceDOptions, { de: 'objetsPerdus' | 'objetsPoses' | 'navireDuGroupe' | 'personnesConnues' | 'lieuxAuPhenomene' }>) => readonly Entree[];
 
 /** Les ids des Défauts de l'arme, de la `matiere` dite, que `cible` enchanterait. LDB 48 l.134, l.446 */
@@ -42,7 +42,7 @@ const enMetal = (i: ItemInstance, cat: Catalogue): boolean => (entreeDe('trappin
 /** `cible` peut-elle tenter un Test de la Compétence `id` ? */
 const pratique = (cible: Combatant | undefined, id: string, cat: Catalogue): boolean => entreeDe('skills', id, cat)?.acces === 'base' || !!cible?.skills?.some((k) => k.id === id);
 
-/** L'objet de la fiche `f` se reproduit-il, hors des Groupes `sauf` ? VDM 05 l.502-508 */
+/** L'objet de la fiche `f` se reproduit-il, hors des Groupes `sauf` ? VDM 33 l.272-278 */
 function imitable(f: TrappingData, sauf: readonly string[], cat: Catalogue): boolean {
   const groupe = entreeDe('weaponGroups', f.subType?.id, cat);
   return !f.qualities.some((q) => estMagique({ qualities: [q] }, cat)) && !(f.subType && sauf.includes(f.subType.id))
@@ -50,7 +50,7 @@ function imitable(f: TrappingData, sauf: readonly string[], cat: Catalogue): boo
 }
 
 /** Les rangées de la table dont `cible` porte l'effet (`portees`), sans modificateur contraire, ou celles dont elle ne le porte pas, la
- *  table entière quand elle les porte toutes ; d'abord celles qui servent le plus de ses Compétences. VDM 03 l.480-497 */
+ *  table entière quand elle les porte toutes ; d'abord celles qui servent le plus de ses Compétences. VDM 19 l.17-34 */
 function rangeesProposees({ table, portees }: Extract<SourceDOptions, { de: 'rangees' }>, cible: Combatant | undefined, cat: Catalogue): readonly Entree[] {
   const effetsDe = (r: RangeeDeTirage) => r.ops.flatMap((o) => (o.op === 'effetDurable' ? [o] : []));
   const portes = (r: RangeeDeTirage) => (cible?.activeEffects ?? []).filter((e) => effetsDe(r).some((o) => o.effet === e.effectId));

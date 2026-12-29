@@ -1,7 +1,7 @@
 /**
  * Inversion de Test (LDB 12 l.42) sur les flux du lot I2 : chaque source ne s'offre que sur les Tests que
  * son passage vise. Studieux LDB 11 l.55, Lecture rapide LDB 10 l.635, Sociable LDB 11 l.25, Entraînement
- * au Combat LDB 23 l.209, À sang-froid LDB 85 l.13, Mécénat ACE 12 l.60-62.
+ * au Combat LDB 23 l.207, À sang-froid LDB 85 l.13, Mécénat ACE 93 l.60-62.
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -139,7 +139,7 @@ describe('À sang-froid sur une rangée de Psychologie PILOTÉE (LDB 85 l.13)', 
   });
 });
 
-describe('Mécénat (ACE 12 l.60-62) : jeton de Sociabilité face à l’amateur que la fiche déclare', () => {
+describe('Mécénat (ACE 93 l.60-62) : jeton de Sociabilité face à l’amateur que la fiche déclare', () => {
   const testSocial = (skillId: string, contexte?: ContexteDeTest): PendingCascade => cascadeDuTest({
     actorId: 'H', sujet: { skill: { id: skillId } }, skillValue: 55, difficulty: 'intermediaire',
     roll: 64, success: verdictFixe(false), sl: drFixe(-1),

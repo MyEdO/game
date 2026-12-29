@@ -14,7 +14,7 @@ const sommeDesBonus = (hero: PorteurDeTalents, termes: readonly { bonusOf: CharK
   termes.reduce((n, { bonusOf }) => n + bonus(caracDeProfil(hero, bonusOf, cat)), 0);
 
 /** Le nombre de prises que permet le Maxi : du Talent, ou de sa spécialisation `spec` quand il se prend une fois par
- *  spécialisation, celles des autres déduites de la somme qui les borne. LDB 05 l.406 ; LDB 07 l.47 ; LDB 10 l.17-18, l.705 ; AA 13 l.55, l.72 ;
+ *  spécialisation, celles des autres déduites de la somme qui les borne. LDB 06 l.90 ; LDB 07 l.47 ; LDB 10 l.17-18, l.705 ; AA 86 l.55, l.71 ;
  *  CRB 021 l.13 ; DPG 21 l.165-173. */
 export function talentMaxById(
   hero: PorteurDeTalents,
@@ -48,7 +48,7 @@ const parSpecialisation = (max: EntreeDuDataset<'talents'>['max'] | undefined) =
   (max != null && typeof max === 'object' && 'parSpecialisation' in max ? max : undefined);
 
 /** Les prises que compte le prix de la suivante : celles de la spécialisation `spec` quand elle seule borne le Talent,
- *  sinon toutes. LDB 07 l.105, l.156 ; LDB 10 l.17-18, l.548 ; LDB 46 l.177 ; CRB 021 l.13 */
+ *  sinon toutes. LDB 07 l.105, l.156 ; LDB 10 l.17-18, l.548 ; LDB 46 l.180 ; CRB 021 l.13 */
 export function talentAcquisitions(
   hero: Pick<PorteurDeTalents, 'talents'>,
   talentId: string,
@@ -62,7 +62,7 @@ export function talentAcquisitions(
 }
 
 /** La Compétence ou le Talent `ref` est-il interdit à l'espèce de `porteur` : lui ou sa Spécialisation réservé à d'autres races (`fermeeALaRace`), ou
- *  de ceux qu'elle s'interdit (`SpeciesData.interdits`) ? DPG 21 l.5, l.37 ; VDM 13 l.440, l.532 ; VDM 02 l.788 */
+ *  de ceux qu'elle s'interdit (`SpeciesData.interdits`) ? DPG 21 l.5, l.37 ; VDM 83 l.81, l.173 ; VDM 13 l.24 */
 export function interditALEspece(porteur: Pick<Combatant, 'species'>, quoi: 'skill' | 'talent', ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
   const dataset = quoi === 'skill' ? 'skills' : 'talents';
   const entree = entreeDe(dataset, ref.id, cat);
@@ -116,7 +116,7 @@ export const DATASET_DU_TENU = { talent: 'talents', trait: 'traits', skill: 'ski
 const exclusDe = (r: TenuParLePorteur, cat: Catalogue): readonly TenuParLePorteur[] => entreeDe(DATASET_DU_TENU[r.type], r.id, cat)?.incompatible ?? [];
 
 /** Le Talent, le Trait ou la Compétence que tient `porteur` et qui lui ferme l'acquisition de `vise`, que l'un ou l'autre le
- *  déclare (`incompatible`) ; `null` sans lui. CRB 021 l.394 ; CRB 115 l.174 ; VDM 03 l.522 */
+ *  déclare (`incompatible`) ; `null` sans lui. CRB 021 l.394 ; CRB 115 l.174 ; VDM 19 l.59 */
 export function incompatibiliteDe(porteur: Pick<PorteurDeTalents, 'talents' | 'skills' | 'traits'>, vise: RefTypee<'talent' | 'skill'>, cat: Catalogue = catalogueDuProcessus()): TenuParLePorteur | null {
   const tenus: TenuParLePorteur[] = [
     ...(porteur.talents ?? []).map((x) => ({ type: 'talent' as const, id: x.talentId })),

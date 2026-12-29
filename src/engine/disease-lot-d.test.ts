@@ -83,7 +83,7 @@ describe('Corpus LDB 20 — les 9 maladies de la Litanie de la Pestilence', () =
       expect(defs[n], n).toBeTruthy();
     }
   });
-  it('Fièvre du Rongeur : symptômes du verbatim (l.55)', () => {
+  it('Fièvre du Rongeur : symptômes du verbatim (LDB 20 l.56)', () => {
     expect(diseaseDefs(catalogueDu({}))['fievre-du-rongeur'].symptoms.map((s) => s.symptom).sort()).toEqual(
       ['blesse', 'convulsions', 'demangeaisons', 'fievre', 'malaise', 'persistant'].sort(),
     );
@@ -131,7 +131,7 @@ describe('nouveaux symptômes — pénalités (LDB 20 l.99-200)', () => {
   });
 });
 
-describe('Vérole Urticante — immunité après guérison (l.97)', () => {
+describe('Vérole Urticante — immunité après guérison (LDB 20 l.129)', () => {
   it('guérison naturelle → inscrite dans maladiesSurvecues ; recontraction impossible', () => {
     const c = mk({ diseases: [contractDisease('verole-du-banc', { incubation: 'instant', duration: enJours(1) }, catalogue)!] });
     // Le Test de fin part à la porte ; l'issue est INJECTÉE (réussite) → guérison + immunité.

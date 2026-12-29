@@ -23,7 +23,7 @@ export interface DefenseDue {
   /** La Compétence substituée à Corps à corps (`mode: 'substituee'`), figée à l'ouverture ou au choix de l'option ; sa valeur
    *  se relit au jet (`defenseSubOf`). LDB 09 l.105, l.207, l.287 ; CRB 021 l.262 ; DPG 28 l.23 */
   competenceSubstituee?: RefDesignee;
-  /** Modes de réaction OFFERTS : contre un tir (LDB 14 l.40/44, 62 l.307 :
+  /** Modes de réaction OFFERTS : contre un tir (LDB 14 l.40/44, 62 l.305 :
    *  Esquive seule à Bout Portant, Parade seule avec bouclier Protectrice 2+), ou en mêlée pour un défenseur battu
    *  (CRB 021 l.63 : Esquive seule). Absent = Parade/Esquive libres. `distanceTiles` sert au breakdown Projectiles
    *  (finishRanged). */
@@ -36,7 +36,7 @@ export interface DefenseDue {
    *  (`resolveAttack` → `resolveMelee`/`finishMelee`) : sans lui, la MÊME attaque n'infligerait pas les
    *  mêmes Dégâts selon qu'elle traverse ou non la fenêtre.
    *  `env` = modificateurs de scène/situation du breakdown d'attaque ; `withhold` = « Retenir ses coups »
-   *  (AA 07 l.59-61) ; `dmgProxy` = ce qui change les Dégâts sans toucher au jet (`dmgProxyDuCoup`, LDB 14 l.183 ; CRB 115 l.220). */
+   *  (AA 45 l.37-39) ; `dmgProxy` = ce qui change les Dégâts sans toucher au jet (`dmgProxyDuCoup`, LDB 14 l.181 ; CRB 115 l.220). */
   env?: LigneDeModificateur[];
   withhold?: boolean;
   dmgProxy?: AttackOptions['dmgProxy'];
@@ -45,15 +45,15 @@ export interface DefenseDue {
   /** La même, du jet de défense : son étape la monte (`etapeDeDefense`), un ajout d'un seul usage y reste quand le dé l'a pris. LDB 12 l.40 */
   defCompo?: AttackComposition;
   /** Lignes de contexte de la défense, par mode (`defenseEnv`), FIGÉES à l'ouverture de l'étape : son jet se monte
-   *  avec elles. LDB 14 l.79, l.184 ; CRB 024 l.31 */
+   *  avec elles. LDB 14 l.79, l.182 ; CRB 024 l.31 */
   defenseEnv: LignesDeDefense;
-  /** Nouvelle Localisation du jet d'attaque piloté (`openSurfacedDefense`). LDB 18 l.53 ; AA 07 l.32 */
+  /** Nouvelle Localisation du jet d'attaque piloté (`openSurfacedDefense`). LDB 18 l.53 ; AA 45 l.11 */
   critLocation?: NouvelleLocalisation;
   /** Le défenseur renonce à s'opposer : aucun jet, il compte sans défense (`coupSansOpposition`). CRB 036 l.187 */
   renonce?: true;
   /** Rien n'oppose le coup, montré avant d'être porté : l'étape n'a pas de dé (`ouvrirLaRelanceDuCoup`). LDB 48 l.197 */
   sansOpposition?: true;
-  /** Réaction de Porte-Bouclier (variante AA 13 l.84) déclarée par le défenseur pour CETTE défense au
+  /** Réaction de Porte-Bouclier (variante AA 86 l.83) déclarée par le défenseur pour CETTE défense au
    *  Bouclier : 'degats' = causer des Dégâts « comme s'il s'agissait de son Action » ; 'repousser' = repousser
    *  l'attaquant de 2 m et se désengager. Appliquée à l'Appliquer (`applyShieldReaction`), coût débité alors. */
   shieldReaction?: ReactionDeBouclier;

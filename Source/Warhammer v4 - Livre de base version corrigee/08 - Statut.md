@@ -41,11 +41,11 @@ Le Statut indique de manière assez basique la façon dont les habitants du Vieu
 
 | 1d10 | Résultat                                                                                                                                    |
 |------|---------------------------------------------------------------------------------------------------------------------------------------------|
-| 1-2  | Braver le Statut : le Personnage brave les conventions<br>concernant le Statut et en ignore donc les effets.                                |
-| 3-8  | Réactions classiques : le Personnage suit les règles<br>habituelles du Statut.                                                              |
-| 9-10 | Opinions extrêmes : le Personnage possède des<br>opinions extrêmes. Modifier les Tests en relation avec<br>le Statut de +/-10, en fonction. |
+| 1-2  | Braver le Statut : le Personnage brave les conventions concernant le Statut et en ignore donc les effets.                                   |
+| 3-8  | Réactions classiques : le Personnage suit les règles habituelles du Statut.                                                                 |
+| 9-10 | Opinions extrêmes : le Personnage possède des opinions extrêmes. Modifier les Tests en relation avec le Statut de +/-10, en fonction.       |
 
-#### **L e s effet s u Statut**
+#### **Les effets du Statut**
 
 Le Statut va influencer nombre de situations qui auront un impact sur votre Personnage. Bien souvent, cela va rendre certains Tests plus faciles ou plus difficiles (voir page 153). Le MJ peut jouer sur ces influences à sa convenance.
 
@@ -199,9 +199,7 @@ Intimidation, Perception **Talents :** Combat déloyal, Fuite !, Menteur, Pas de
 **Compétences :** Chevaucher (Cheval), Savoir (Héraldique) **Talents :** Affable, Grand orateur, Intrigant, Savoir-vivre (au choix) **Possessions :** 3 Pamphlétaires, mécène, presse à imprimer, chapeau impressionnant
 
 
-<span id="page-55-0" data-folio="54"></span>
-
-# **ARTISAN**
+# <span id="page-55-0" data-folio="54"></span>**ARTISAN**
 
 Elfe sylvain, Halfling, Haut elfe, Humain, Nain
 
@@ -610,8 +608,6 @@ Si vous voulez jouer un Personnage qui sait ce que sont ces « trop gros » ou �
 (Skaven),
 
 **Possessions :** assistant, grand chien féroce, sac d'appâts empoisonnés (10 doses de Brise-cœur)
-
-60
 
 
 # <span id="page-62-0" data-folio="61"></span>**ARTISTE** Elfe sylvain, Halfling, Haut Elfe, Humain, Nain
@@ -3465,9 +3461,7 @@ de fer
 d'office
 
 
-<span id="page-111-0" data-folio="110"></span>
-
-# **CHASSEUR**
+# <span id="page-111-0" data-folio="110"></span>**CHASSEUR**
 
 Elfe sylvain, Halfling, Haut Elfe, Humain, Nain
 
@@ -3581,7 +3575,7 @@ Les médicaments concoctés par les Apothicaires sont hors de prix et rarement d
 
 Les Herboristes trouvent très facilement une place dans un groupe d'aventuriers ou de mercenaires grâce à leur connaissance des cataplasmes et des potions. Lorsque des maladies particulièrement virulentes se répandent, il arrive souvent que les Herboristes suprêmes envoient leurs apprentis à la recherche d'herbes rares dans des endroits reculés, et certains se retrouvent quelquefois dans des situations compliquées. L'expertise en herboristerie des elfes sylvains est devenue légendaire. Dans les Montagnes Grises, on raconte que la déesse Shallya a parcouru Athel Loren afin de leur demander conseil lorsque Ranald succombait à une maladie qu'elle était incapable de guérir. Les hauts elfes qui étudient l'herboristerie suivent les enseignements de Lileath la Vierge, et une rumeur prétend qu'il y aurait une bibliothèque elfique à Marienburg dans laquelle seraient répertoriées les utilisations médicales de toutes les plantes du Vieux Monde, même si aucun humain ne s'est encore vu accorder l'accès.
 
-#### **Schéma de Progression de <sup>l</sup>'Herboriste**
+#### **Schéma de Progression de l'Herboriste**
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|

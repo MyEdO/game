@@ -62,7 +62,7 @@ describe('entitySize — Taille d’une entité posée (rendu éditeur/explorati
   });
 });
 
-describe('creatureToCombatant — le B imprimé est celui du profil sans facultatif ; un facultatif le déplace (LDB 77 l.91-95, LDB 05 l.1000)', () => {
+describe('creatureToCombatant — le B imprimé est celui du profil sans facultatif ; un facultatif le déplace (LDB 77 l.91-95, LDB 06 l.682)', () => {
   // Destrier (cheval de guerre lourd) : F 50, E 50, FM 10, Taille (Grande), B 32 = (5 + 2×5 + 1) × 2 (LDB 85 l.393-401).
   const destrier = (optionals: { id: string }[] = []) =>
     creatureToCombatant(entreeDe('creatures', 'destrier-cheval-de-guerre-lourd', cat)!, 'd', sourceDeLaGraine, { x: 0, y: 0 }, { optionals }, cat);
@@ -86,7 +86,7 @@ describe('Nuée au spawn : cinq fois les Blessures d’une créature type, écar
     expect(ne('serpent', [{ id: 'nuee' }]).wounds.max).toBe(5 * 8);
     expect(ne('snotling', [{ id: 'nuee' }]).wounds.max).toBe(5 * 7);
   });
-  it('Nuée facultative imprimée au livre : Volée de rasoirs, CC 48 et B 55 (ZI 10 l.22)', () => {
+  it('Nuée facultative imprimée au livre : Volée de rasoirs, CC 48 et B 55 (ZI 37 l.22)', () => {
     const volee = ne('macareux-a-bec-tranchant', [{ id: 'nuee' }]);
     expect(volee.characteristics['capacite-de-combat']).toBe(48);
     expect(volee.wounds.max).toBe(55);
@@ -95,7 +95,7 @@ describe('Nuée au spawn : cinq fois les Blessures d’une créature type, écar
     const rat = entreeDe('creatures', 'rat-geant', cat)!;
     expect(ne('rat-geant', [{ id: 'nuee' }]).characteristics['capacite-de-combat']).toBe((rat.char['capacite-de-combat'] as number) + 10);
   });
-  it('Nuée imprimée : B et CC du profil imprimé, Nuée comprise (ZI 02 l.140-142)', () => {
+  it('Nuée imprimée : B et CC du profil imprimé, Nuée comprise (ZI 13 l.17-19)', () => {
     const squigs = ne('nuee-de-squigs-des-cavernes');
     expect(squigs.wounds.max).toBe(60);
     expect(squigs.characteristics['capacite-de-combat']).toBe(55);

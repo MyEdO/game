@@ -1,11 +1,11 @@
-/** Les manœuvres que déclare une attaque d'arme (`maneuvers.json`, `surLAttaque`). AA 12 l.7-30 */
+/** Les manœuvres que déclare une attaque d'arme (`maneuvers.json`, `surLAttaque`). AA 85 l.7-30 */
 import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
 import { ref } from './ref';
 import { enumNomme } from './valeurs/enums';
 
-/** Un palier de DR du Test d'un coup déclaré, tous cumulés. AA 12 l.11-16 */
+/** Un palier de DR du Test d'un coup déclaré, tous cumulés. AA 85 l.11-16 */
 export const palierDuCoupSchema = structureDuDomaine(nommerChamps(z.strictObject({
   dr: z.number().int().positive(),
   localisationAuChoix: z.literal(true).optional(),
@@ -22,7 +22,7 @@ export const palierDuCoupSchema = structureDuDomaine(nommerChamps(z.strictObject
   atoutSiDejaPorte: { label: 'Atout s’il est déjà porté' },
 }), { raison: 'le DR d’une seule attaque d’arme déclarée y gradue l’arme et la touche : aucun autre jet ne porte ces gains', ticket: 7696 });
 
-/** Une manœuvre déclarée sur une attaque d'arme : ce qui l'ouvre, ce qu'elle ôte à la défense et ses paliers. AA 12 l.7-30 */
+/** Une manœuvre déclarée sur une attaque d'arme : ce qui l'ouvre, ce qu'elle ôte à la défense et ses paliers. AA 85 l.7-30 */
 export const surLAttaqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
   apres: enumNomme({ visee: 'un Round à viser la cible', engagement: 'un Round Engagé contre la cible' }),
   acquisAdversesSuspendus: z.literal(true).optional(),

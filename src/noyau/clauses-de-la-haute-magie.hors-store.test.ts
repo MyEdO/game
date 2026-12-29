@@ -1,6 +1,6 @@
 /**
  * Les clauses d'un Sort lues au moteur : chute d'un volant, Dégâts contre un ouvrage, égaré que son lanceur dirige, effet levé
- * par l'eau, corps perdu, créature heurtée par qui panique. HEPG 42 ; VDM 11 l.276 ; #7492
+ * par l'eau, corps perdu, créature heurtée par qui panique. HEPG 42 ; VDM 69 l.38 ; #7492
  */
 import { describe, expect, it } from 'vitest';
 import type { SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
@@ -213,7 +213,7 @@ describe('Corps perdu (HEPG 42 l.151, l.213)', () => {
   });
 });
 
-describe('Créature qui panique (VDM 11 l.276)', () => {
+describe('Créature qui panique (VDM 69 l.38)', () => {
   poserLesSorts(...SORTS);
   const jouer = (x: number) => {
     const { banc, acteur } = ouvrir({ characteristics: { 'capacite-de-combat': 95, force: 60 }, weapons: [armeDeTest('marteau-a-bec-de-corbin')] }, [combattantDeTest({ id: 'autre', label: 'Autre', kind: 'ennemi', pos: { x, y: 6 }, wounds: blessuresDeBase(60) })]);

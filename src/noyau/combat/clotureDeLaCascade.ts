@@ -62,7 +62,7 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
     else if (get().travelPlan?.sea) continueSeaDayAfterCascade(get, set);
     else travelFlow.continueTravelDayAfterCascade(get, set, done);
   }
-  // Exposition hydrique fluviale (MSRC 16) surfacée APRÈS le jour (#344) : la clôture reprend la fin du
+  // Exposition hydrique fluviale (MSRC 53-56) surfacée APRÈS le jour (#344) : la clôture reprend la fin du
   // jour (halte de nuit / arrivée), DIFFÉRÉE le temps du Test de Résistance — sinon le Repos et l'Exposition
   // se court-circuitent et la journée suivante ne se ré-arme jamais (patron du sibling `seaScorbut`).
   else if (done?.purpose === 'riverExposure') { continueRiverDayAfterExposure(get, set, done); handled = true; }
@@ -135,7 +135,7 @@ export const GENRES_D_ETAPE = ['victimeDuTir', 'jetDAttaque', 'jetDeDefense'] as
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** Le dé de la victime est tombé : le coup reprend à sa résolution, sur celui que sa face désigne. LDB 14 l.106, l.116 ;
+    /** Le dé de la victime est tombé : le coup reprend à sa résolution, sur celui que sa face désigne. LDB 14 l.104, l.114 ;
      *  CRB 036 l.203 */
     victimeDuTir: (get, set, step) => {
       const hasard = step.meta?.tirAuHasard;
@@ -152,10 +152,10 @@ export const TABLES = {
     },
     /** Le défenseur s'est opposé, ou a renoncé : le coup se résout avec son issue, celui d'une attaque pilotée par le jet qui
      *  l'attend (`openSurfacedDefense`), sinon celui de la machine. Une étape close sans jet n'en porte aucun.
-     *  LDB 13 l.123 ; AA 13 l.84 ; CRB 021 l.592 */
+     *  LDB 13 l.123 ; AA 86 l.83 ; CRB 021 l.592 */
     jetDeDefense: (get, set, step) => {
       const d = defenseDeLEtape(get(), step);
-      // Hors bataille, l'assaillant est celui de la série d'attaques subies (`porteurParId`). MDG 15 l.144
+      // Hors bataille, l'assaillant est celui de la série d'attaques subies (`porteurParId`). MDG 79 l.65
       const attacker = porteurParId(get(), d.attackerId);
       const defender = porteurParId(get(), d.cibleId ?? d.defenderId);
       const lance = d.renonce && attacker && defender ? coupSansOpposition(get(), attacker, defender, d) : d.result;

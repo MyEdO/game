@@ -14,8 +14,8 @@ import type { BattleState } from '../etat';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: false }); });
 
-/** AA 07 l.5, l.7 ; LDB 18 l.15 ; #1595 c.6219559935 */
-describe('#38 — chute Inconscient par perte de sang AA (Aux Armes AA 07 l.5)', () => {
+/** AA 42 l.5, l.7 ; LDB 18 l.15 ; #1595 c.6219559935 */
+describe('#38 — chute Inconscient par perte de sang AA (Aux Armes AA 42 l.5)', () => {
   beforeEach(() => {
     banc.setState({ pendingCascade: null, pendingFateSave: null, battle: null });
   });
@@ -23,7 +23,7 @@ describe('#38 — chute Inconscient par perte de sang AA (Aux Armes AA 07 l.5)',
   function setup(mode: 'aa' | 'ldb' = 'aa') {
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': mode }));
     const H = combattantDeTest({ id: 'h', label: 'H', kind: 'heros', pos: { x: 0, y: 0 } });
-    // Hors Mort Subite, donc en jeu à 0 PB : PNJ important (LDB 18 l.46), à Talent Chanceux (AA 07 l.67).
+    // Hors Mort Subite, donc en jeu à 0 PB : PNJ important (LDB 18 l.46), à Talent Chanceux (AA 45 l.45).
     const E = combattantDeTest({ id: 'e', label: 'E', kind: 'ennemi', pos: { x: 3, y: 0 }, important: true, talents: [{ talentId: 'chanceux', times: 1 }] });
     E.wounds = { ...E.wounds, current: 0 };
     const battle = {

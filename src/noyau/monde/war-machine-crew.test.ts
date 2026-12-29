@@ -13,7 +13,7 @@ import type { JeuDuNoyau } from '../machinerieDuNoyau';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 
 /**
- * ÉQUIPE des machines de guerre ADE II 8 l.233, câblée au point de tir (`firedWeapon`) et au gate
+ * ÉQUIPE des machines de guerre ADE II 29 l.124, câblée au point de tir (`firedWeapon`) et au gate
  * d'affordance (`firedAttackBlock`) — 3ᵉ courbe de sous-effectif, DISTINCTE de celle d'AA (`(C)` de
  * `siege-emplacement.hors-store.test.ts` : recharge ×2 + Défaut ajouté). Ici : −20 plat si incomplète, INUTILISABLE
  * si < moitié — AUCUNE recharge doublée, AUCUN Défaut ajouté (vérifié explicitement ci-dessous).

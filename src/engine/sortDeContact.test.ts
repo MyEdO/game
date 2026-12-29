@@ -1,4 +1,4 @@
-/** Qui doit toucher sa cible, d'où et à quel Test (`sortDeContact.ts`). LDB 46 l.105 ; VDM 02 l.103 ; CRB 070 l.35-37 */
+/** Qui doit toucher sa cible, d'où et à quel Test (`sortDeContact.ts`). LDB 46 l.108 ; VDM 10 l.103 ; CRB 070 l.35-37 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';

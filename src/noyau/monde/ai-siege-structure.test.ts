@@ -15,7 +15,7 @@ import type { Jeu } from '../etat';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 
 /**
- * SIÈGE-B — l'IA ennemie prend les STRUCTURES (porte/mur) pour cible avec ses armes de siège (AA 10 l.138 :
+ * SIÈGE-B — l'IA ennemie prend les STRUCTURES (porte/mur) pour cible avec ses armes de siège (AA 78 l.5 :
  * « grosses cibles statiques »). L'Atout Siège (×2, `woundsFromHit`) rend la valeur élevée → le canon
  * BRÈCHE la porte ; une arme ordinaire ne l'abîme pas (`structureImmune`). SIÈGE-A — un PNJ allié `aiControlled`
  * est piloté par l'IA (`aiDriven`) en jeu manuel, là où un héros du groupe reste manuel.
@@ -117,7 +117,7 @@ describe('SIÈGE-B — armes de siège ciblent les structures', () => {
     expect(chooseEnemyAction({ ...tour, sansAction: true })).toStrictEqual({ kind: 'fin' });
   });
 
-  // LDB 62 l.333, AA 10 l.138 — #4187.
+  // LDB 62 l.331, AA 78 l.5 — #4187.
   const unloadedGunner = (): Combatant => {
     const g = mkGunner();
     const piece = g.weapons.find((w) => w.uid === g.mannedPoste?.item.uid)!;

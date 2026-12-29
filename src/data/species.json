@@ -656,7 +656,7 @@
     },
     "descRef": {
       "book": "middenheim",
-      "ch": "09",
+      "ch": "56",
       "parts": [
         {
           "kind": "blocs",
@@ -778,7 +778,7 @@
     },
     "descRef": {
       "book": "middenheim",
-      "ch": "09",
+      "ch": "57",
       "parts": [
         {
           "kind": "blocs",
@@ -908,7 +908,7 @@
     },
     "descRef": {
       "book": "middenheim",
-      "ch": "09",
+      "ch": "58",
       "parts": [
         {
           "kind": "blocs",
@@ -1146,7 +1146,7 @@
     "source": {
       "book": "aux-armes",
       "page": 55,
-      "note": "AA 05 l.114"
+      "note": "AA 24 l.3"
     },
     "grantGroups": [
       "humain",
@@ -1169,7 +1169,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "07",
+      "ch": "34",
       "parts": [
         {
           "kind": "blocs",
@@ -1284,7 +1284,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 56,
-      "note": "MDG 07 l.224"
+      "note": "MDG 34 l.30"
     },
     "grantGroups": [
       "humain"
@@ -1306,7 +1306,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "07",
+      "ch": "34",
       "parts": [
         {
           "kind": "blocs",
@@ -1422,7 +1422,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 56,
-      "note": "MDG 07 l.224"
+      "note": "MDG 34 l.30"
     },
     "grantGroups": [
       "humain"
@@ -1444,7 +1444,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "07",
+      "ch": "34",
       "parts": [
         {
           "kind": "blocs",
@@ -1560,7 +1560,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 56,
-      "note": "MDG 07 l.224"
+      "note": "MDG 34 l.30"
     },
     "grantGroups": [
       "humain"
@@ -1701,7 +1701,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "02",
+      "ch": "15",
       "parts": [
         {
           "kind": "blocs",
@@ -1830,7 +1830,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "02",
+      "ch": "15",
       "parts": [
         {
           "kind": "blocs",
@@ -1957,7 +1957,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "02",
+      "ch": "15",
       "parts": [
         {
           "kind": "blocs",
@@ -2186,7 +2186,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 25,
-      "note": "ADE I 02 l.96"
+      "note": "ADE I 15 l.75"
     },
     "grantGroups": [
       "halfling"
@@ -2208,7 +2208,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "02",
+      "ch": "15",
       "parts": [
         {
           "kind": "blocs",
@@ -2336,7 +2336,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "02",
+      "ch": "15",
       "parts": [
         {
           "kind": "blocs",
@@ -2462,7 +2462,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "02",
+      "ch": "15",
       "parts": [
         {
           "kind": "blocs",
@@ -2587,7 +2587,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "02",
+      "ch": "15",
       "parts": [
         {
           "kind": "blocs",
@@ -2717,7 +2717,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "02",
+      "ch": "15",
       "parts": [
         {
           "kind": "blocs",
@@ -2844,7 +2844,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "02",
+      "ch": "15",
       "parts": [
         {
           "kind": "blocs",
@@ -2971,7 +2971,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "02",
+      "ch": "15",
       "parts": [
         {
           "kind": "blocs",
@@ -3102,7 +3102,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "02",
+      "ch": "15",
       "parts": [
         {
           "kind": "blocs",
@@ -3501,7 +3501,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "06",
+      "ch": "27",
       "parts": [
         {
           "kind": "blocs",
@@ -3612,7 +3612,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 41,
-      "note": "MDG 06 l.50"
+      "note": "MDG 27 l.19"
     },
     "grantGroups": [
       "nain"
@@ -4846,7 +4846,7 @@
     },
     "descRef": {
       "book": "nuits-agitees-et-dures-journees",
-      "ch": "14",
+      "ch": "49",
       "parts": [
         {
           "kind": "blocs",
@@ -5091,7 +5091,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 15,
-      "note": "ADE II 02 l.5"
+      "note": "ADE II 07 l.5"
     },
     "alsoIn": [
       {
@@ -8416,9 +8416,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 185,
-      "note": "VDM 13 l.401-430, l.532, l.538 ; VDM 02 l.788"
+      "note": "VDM 83 l.42-71, l.173, l.179 ; VDM 13 l.24"
     },
-    "maison": "« Sans peur (Taille Grande ou plus petite) » (VDM 13 l.430) sans spécialisation : aucun Groupe d’appartenance ne dit une Taille ; valeur d’adaptation du ticket MyEdO/game#7465. Armes de naissance (VDM 13 l.497) sans mention de Disponibilité : celles qu’un marché peut avoir en stock (LDB 59 l.25-30), Exotique exclue.",
+    "maison": "« Sans peur (Taille Grande ou plus petite) » (VDM 83 l.71) sans spécialisation : aucun Groupe d’appartenance ne dit une Taille ; valeur d’adaptation du ticket MyEdO/game#7465. Armes de naissance (VDM 83 l.138) sans mention de Disponibilité : celles qu’un marché peut avoir en stock (LDB 59 l.25-30), Exotique exclue.",
     "grantGroups": []
   },
   {
@@ -8609,7 +8609,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 185,
-      "note": "VDM 13 l.401-436, l.538 ; VDM 02 l.788"
+      "note": "VDM 83 l.42-77, l.179 ; VDM 13 l.24"
     },
     "grantGroups": []
   },
@@ -8809,7 +8809,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 185,
-      "note": "VDM 13 l.401-440, l.538 ; VDM 02 l.788"
+      "note": "VDM 83 l.42-81, l.179 ; VDM 13 l.24"
     },
     "grantGroups": []
   },

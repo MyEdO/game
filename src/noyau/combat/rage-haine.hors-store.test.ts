@@ -103,7 +103,7 @@ describe('Rage : la Haine (LDB 85 l.282, au moins 1 Avantage)', () => {
     expect(gratuitesOffertes()).toEqual([]);
   });
 
-  it('F7 — en Avantage de groupe, elle débite la réserve du camp (AA 11 l.30-38)', () => {
+  it('F7 — en Avantage de groupe, elle débite la réserve du camp (AA 84 l.29-37)', () => {
     setRule('combat-aa-avantage-groupe', true);
     const { H } = duel('H', 0);
     const b = g().battle!;

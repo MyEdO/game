@@ -167,7 +167,7 @@ describe('la portée d’une cible en vol', () => {
     expect(decision(90)).not.toBe('tir');
   });
 
-  it('le Tir de zone lit la bande montée : Longue devient Extrême, l’Indice s’ôte des Dégâts (AA 08 l.93)', () => {
+  it('le Tir de zone lit la bande montée : Longue devient Extrême, l’Indice s’ôte des Dégâts (AA 49 l.17)', () => {
     const ajout = (altitude?: number) => {
       const hero = lancer(altitude);
       const weapon = { ...ARC, qualities: [{ id: 'tir-de-zone', value: 2 }] } as Weapon;
@@ -703,7 +703,7 @@ describe('ce qui se compte à une altitude', () => {
     expect([bonus('p'), bonus('s')]).toEqual([10, 20]);
   });
 
-  it('un objet qui attire les Vents n’atteint que les lanceurs de son altitude (ADE II 04 l.181)', () => {
+  it('un objet qui attire les Vents n’atteint que les lanceurs de son altitude (ADE II 21 l.179)', () => {
     lancer(90);
     lu('s').items = [{ uid: 'autel', label: 'Bâton', kind: 'divers', qualities: [{ id: 'vents-tourbillonnants' }] }] as never;
     lu('s').pos = { x: 6, y: 5 };

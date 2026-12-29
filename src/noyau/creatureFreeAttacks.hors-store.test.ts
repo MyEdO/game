@@ -91,7 +91,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     expect(b.combatants.find((c) => c.id === E.id)!.advantage, '3 − 1 (coût), et rien d’autre').toBe(2);
   });
 
-  it('cible Surprise, Morsure qui retire des Blessures : la cible perd TOUT son Avantage (LDB 14 l.219)', () => {
+  it('cible Surprise, Morsure qui retire des Blessures : la cible perd TOUT son Avantage (LDB 14 l.217)', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
     E.size = 'moyenne';
@@ -269,7 +269,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     const hLive = st.battle!.combatants.find((c) => c.id === H.id)!;
     const eLive = st.battle!.combatants.find((c) => c.id === E.id)!;
     expect(hLive.conditions.some((c) => c.id === 'empetre')).toBe(true);
-    expect(areGrappling(eLive, hLive)).toBe(true); // `grapple:true` : la touche établit la PRISE (LDB 14 l.159 — l'IA la travaille ensuite, LOT B)
+    expect(areGrappling(eLive, hLive)).toBe(true); // `grapple:true` : la touche établit la PRISE (LDB 14 l.157 — l'IA la travaille ensuite, LOT B)
     expect(eLive.wounds.current).toBeGreaterThan(10); // drainé (Vampirique)
   });
 
@@ -288,7 +288,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     expect(st.battle!.combatants.find((c) => c.id === E.id)!.advantage).toBe(0); // tous les Avantages dépensés
   });
 
-  it('Hurlement de la Bête indomptable : aucune défense, chaque cible gagne 3 Assourdi (Middenheim 04 l.22)', () => {
+  it('Hurlement de la Bête indomptable : aucune défense, chaque cible gagne 3 Assourdi (Middenheim 38 l.22)', () => {
     setCadence('auto');
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();

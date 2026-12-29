@@ -8,63 +8,63 @@
       "id": "imp1",
       "texte": "Les Personnages doivent absolument découvrir le corps de Kastor Lieberung et trouver les deux lettres qu'il portait ; la façon dont cela se produit n'a pas d'importance",
       "ref": [
-        "EDO 02 l.34"
+        "EDO 14 l.23"
       ]
     },
     {
       "id": "imp2",
       "texte": "Le Document 3 (L'héritage) doit être donné aux joueurs ; il doit leur donner envie de se rendre à Bögenhafen pour réclamer l'héritage",
       "ref": [
-        "EDO 02 l.93"
+        "EDO 16 l.19"
       ]
     },
     {
       "id": "imp3",
       "texte": "Le Document 4 (L'affidavit) se trouve intact dans une poche intérieure du cadavre",
       "ref": [
-        "EDO 02 l.95"
+        "EDO 16 l.21"
       ]
     },
     {
       "id": "imp4",
       "texte": "Le cadavre de Kastor est le sosie d'un Personnage, choisi par le MJ, de préférence le plus susceptible d'adhérer à l'idée de prendre sa place pour l'héritage",
       "ref": [
-        "EDO 02 l.91"
+        "EDO 16 l.17"
       ]
     },
     {
       "id": "imp5",
       "texte": "Si l'identité de Kastor est changée, les Documents 3 et 4 doivent être modifiés en conséquence",
       "ref": [
-        "EDO 02 l.127"
+        "EDO 16 l.52"
       ]
     },
     {
       "id": "imp6",
       "texte": "Un aventurier (de préférence Roublard, sinon Bourgeois, Lettré ou citadin d'Échelon Bronze) reconnaît Rolf Hurtsis ; lui donner le Document 2",
       "ref": [
-        "EDO 02 l.25"
+        "EDO 14 l.15"
       ]
     },
     {
       "id": "imp7",
       "texte": "Le titre de propriété et 20 000 couronnes d'or sont conditionnés à une déclaration sous serment attestée par deux témoins confirmant l'identité de Kastor Aloysius Lieberung",
       "ref": [
-        "EDO 02 l.143"
+        "EDO 16 l.68"
       ]
     },
     {
       "id": "imp8",
       "texte": "Les patrouilleurs ne cherchent pas à identifier Kastor : seules les deux lettres l'identifient, il sera considéré comme inconnu",
       "ref": [
-        "EDO 02 l.176"
+        "EDO 16 l.100"
       ]
     },
     {
       "id": "imp9",
       "texte": "Dans la variante 'On se connait, non ?', le MJ doit s'assurer que Lieberung soit tué dans l'affrontement",
       "ref": [
-        "EDO 02 l.56"
+        "EDO 14 l.45"
       ]
     }
   ],
@@ -73,112 +73,112 @@
       "id": "b1",
       "titre": "Du sang sur la route : Rolf Hurtsis attaque la diligence",
       "statut": "non-qualifie",
-      "preuveDuStatut": "Le livre ne qualifie pas la scène (EDO 02 l.13-29) ; seule la découverte de Kastor est dite indispensable (EDO 02 l.34), et la scène est remplaçable par des alternatives (EDO 02 l.32-68).",
+      "preuveDuStatut": "Le livre ne qualifie pas la scène (EDO 14 l.5-19) ; seule la découverte de Kastor est dite indispensable (EDO 14 l.23), et la scène est remplaçable par des alternatives (EDO 14 l.21-57).",
       "mediasCandidats": [
         "scene-jouee",
         "resume",
         "dialogue"
       ],
       "ref": [
-        "EDO 02 l.13"
+        "EDO 14 l.5"
       ]
     },
     {
       "id": "b2",
       "titre": "Document 2 : Rolf Hurtsis reconnu par un Personnage",
       "statut": "non-qualifie",
-      "preuveDuStatut": "Le livre dit 'Donnez au joueur le Document 2' (EDO 02 l.25) sans qualifier obligatoire/optionnel ; EDO 02 l.9 'de préférence' Roublard.",
+      "preuveDuStatut": "Le livre dit 'Donnez au joueur le Document 2' (EDO 14 l.15) sans qualifier obligatoire/optionnel ; EDO 13 l.9 'de préférence' Roublard.",
       "mediasCandidats": [
         "interlude",
         "dialogue",
         "resume"
       ],
       "ref": [
-        "EDO 02 l.25"
+        "EDO 14 l.15"
       ]
     },
     {
       "id": "b3",
       "titre": "Examen du cocher tué et de sa chemise de mailles",
       "statut": "non-qualifie",
-      "preuveDuStatut": "Aucune qualification dans le passage EDO 02 l.29.",
+      "preuveDuStatut": "Aucune qualification dans le passage EDO 14 l.19.",
       "mediasCandidats": [
         "scene-jouee",
         "resume",
         "coupe"
       ],
       "ref": [
-        "EDO 02 l.29"
+        "EDO 14 l.19"
       ]
     },
     {
       "id": "b4",
       "titre": "Hurlements dans le vent : retour de Hultz, chevaux à retrouver, cris à explorer",
       "statut": "non-qualifie",
-      "preuveDuStatut": "Le livre dit 'S'il le faut, encouragez-les à aller voir' (EDO 02 l.75) mais ne qualifie pas la scène.",
+      "preuveDuStatut": "Le livre dit 'S'il le faut, encouragez-les à aller voir' (EDO 15 l.7) mais ne qualifie pas la scène.",
       "mediasCandidats": [
         "scene-jouee",
         "dialogue",
         "resume"
       ],
       "ref": [
-        "EDO 02 l.73"
+        "EDO 15 l.5"
       ]
     },
     {
       "id": "b5",
       "titre": "Visite sur les lieux du massacre : combat contre les mutants de Knud",
       "statut": "non-qualifie",
-      "preuveDuStatut": "Non qualifié ; remplaçable par les alternatives EDO 02 l.32-68 ('modifier cette rencontre', EDO 02 l.34).",
+      "preuveDuStatut": "Non qualifié ; remplaçable par les alternatives EDO 14 l.21-57 ('modifier cette rencontre', EDO 14 l.23).",
       "mediasCandidats": [
         "scene-jouee",
         "resume",
         "coupe"
       ],
       "ref": [
-        "EDO 02 l.79"
+        "EDO 16 l.5"
       ]
     },
     {
       "id": "b6",
       "titre": "Le sosie : découverte du corps de Kastor Lieberung et des Documents 3 et 4",
       "statut": "obligatoire",
-      "preuveDuStatut": "'les Personnages doivent absolument découvrir le corps de Kastor Lieberung et trouver les deux lettres' (EDO 02 l.34).",
+      "preuveDuStatut": "'les Personnages doivent absolument découvrir le corps de Kastor Lieberung et trouver les deux lettres' (EDO 14 l.23).",
       "mediasCandidats": [
         "scene-jouee",
         "interlude",
         "dialogue"
       ],
       "ref": [
-        "EDO 02 l.89"
+        "EDO 16 l.15"
       ]
     },
     {
       "id": "b7",
       "titre": "L'arrivée de la loi : patrouilleurs de Pflaster, diligence remise sur ses roues",
       "statut": "non-qualifie",
-      "preuveDuStatut": "Non qualifié ; les variantes EDO 02 l.38 et EDO 02 l.66 modifient ou suppriment ce contexte.",
+      "preuveDuStatut": "Non qualifié ; les variantes EDO 14 l.27 et EDO 14 l.55 modifient ou suppriment ce contexte.",
       "mediasCandidats": [
         "scene-jouee",
         "dialogue",
         "resume"
       ],
       "ref": [
-        "EDO 02 l.99"
+        "EDO 16 l.25"
       ]
     },
     {
       "id": "b8",
       "titre": "Les chevaux de la diligence repris dans les bois (Test d'Esquive)",
       "statut": "non-qualifie",
-      "preuveDuStatut": "Non qualifié ; si échec, un patrouilleur intervient (EDO 02 l.168).",
+      "preuveDuStatut": "Non qualifié ; si échec, un patrouilleur intervient (EDO 16 l.92).",
       "mediasCandidats": [
         "scene-jouee",
         "resume",
         "coupe"
       ],
       "ref": [
-        "EDO 02 l.168"
+        "EDO 16 l.92"
       ]
     },
     {
@@ -192,28 +192,28 @@
         "coupe"
       ],
       "ref": [
-        "EDO 02 l.172"
+        "EDO 16 l.96"
       ]
     },
     {
       "id": "b10",
       "titre": "Trajet de nuit jusqu'à l'Auberge des Sept Rayons",
       "statut": "non-qualifie",
-      "preuveDuStatut": "'se déroule sans incident' ; rencontres en chemin 'ce que vous jugez approprié' (EDO 02 l.180).",
+      "preuveDuStatut": "'se déroule sans incident' ; rencontres en chemin 'ce que vous jugez approprié' (EDO 16 l.104).",
       "mediasCandidats": [
         "resume",
         "interlude",
         "coupe"
       ],
       "ref": [
-        "EDO 02 l.180"
+        "EDO 16 l.104"
       ]
     },
     {
       "id": "b11",
       "titre": "L'Auberge des Sept Rayons : halte, rumeurs, changement de diligence de Dame Isolde",
       "statut": "non-qualifie",
-      "preuveDuStatut": "'halte tranquille', interaction avec la clientèle seulement 'à moins que les Personnages ne souhaitent' (EDO 02 l.184).",
+      "preuveDuStatut": "'halte tranquille', interaction avec la clientèle seulement 'à moins que les Personnages ne souhaitent' (EDO 17 l.5).",
       "mediasCandidats": [
         "scene-jouee",
         "dialogue",
@@ -221,7 +221,7 @@
         "coupe"
       ],
       "ref": [
-        "EDO 02 l.184"
+        "EDO 17 l.5"
       ]
     },
     {
@@ -235,34 +235,34 @@
         "interlude"
       ],
       "ref": [
-        "EDO 02 l.189"
+        "EDO 17 l.9"
       ]
     },
     {
       "id": "b13",
       "titre": "Un médecin fort à propos : le Doktor Anida Pflaster",
       "statut": "non-qualifie",
-      "preuveDuStatut": "EDO 02 l.193 dit qu'Anida « se trouve sur place » aux Sept Rayons. L'« humeur miséricordieuse » ne conditionne que ses autres apparitions, ailleurs ; le livre ne qualifie pas la scène.",
+      "preuveDuStatut": "EDO 17 l.13 dit qu'Anida « se trouve sur place » aux Sept Rayons. L'« humeur miséricordieuse » ne conditionne que ses autres apparitions, ailleurs ; le livre ne qualifie pas la scène.",
       "mediasCandidats": [
         "scene-jouee",
         "dialogue",
         "coupe"
       ],
       "ref": [
-        "EDO 02 l.193"
+        "EDO 17 l.13"
       ]
     },
     {
       "id": "b14",
       "titre": "Conclusion : récompenses en PX",
       "statut": "non-qualifie",
-      "preuveDuStatut": "'vous devriez accorder les PX comme ceci' (EDO 02 l.199) ; pas de qualification de scène.",
+      "preuveDuStatut": "'vous devriez accorder les PX comme ceci' (EDO 18 l.7) ; pas de qualification de scène.",
       "mediasCandidats": [
         "resume",
         "coupe"
       ],
       "ref": [
-        "EDO 02 l.199"
+        "EDO 18 l.7"
       ]
     }
   ],
@@ -272,7 +272,7 @@
       "texte": "Alternative à l'attaque des mutants : 'Quoi ? Pas de mutants ?' si les joueurs s'attendent à des mutants",
       "type": "encart-optionnel",
       "ref": [
-        "EDO 02 l.32"
+        "EDO 14 l.21"
       ]
     },
     {
@@ -280,7 +280,7 @@
       "texte": "Enquête officielle : patrouilleurs déjà sur place ; le MJ décide de ce que les Personnages récupèrent en fouillant les corps",
       "type": "consequence-ouverte",
       "ref": [
-        "EDO 02 l.40"
+        "EDO 14 l.29"
       ]
     },
     {
@@ -288,7 +288,7 @@
       "texte": "Enquête officielle : réclamer le corps de Kastor ; Test de Charme ou Subornation exigé 'si vous le désirez'",
       "type": "encart-optionnel",
       "ref": [
-        "EDO 02 l.40"
+        "EDO 14 l.29"
       ]
     },
     {
@@ -296,7 +296,7 @@
       "texte": "Enquête officielle : scène ambiguë (patrouilleurs sans uniforme, ouvriers agricoles pris pour des mutants) et risque d'attaquer des patrouilleurs",
       "type": "encart-optionnel",
       "ref": [
-        "EDO 02 l.42"
+        "EDO 14 l.31"
       ]
     },
     {
@@ -304,7 +304,7 @@
       "texte": "Variante Bandits : le personnel de l'auberge La Diligence sert de guetteur à des hors-la-loi à la place des mutants",
       "type": "variante-pnj",
       "ref": [
-        "EDO 02 l.48"
+        "EDO 14 l.37"
       ]
     },
     {
@@ -312,7 +312,7 @@
       "texte": "Variante 'On se connait, non ?' : Kastor vivant avec des cultistes, prêtre sorcier ou Magus de Tzeentch (Compagnon)",
       "type": "variante-pnj",
       "ref": [
-        "EDO 02 l.52-54"
+        "EDO 14 l.41-43"
       ]
     },
     {
@@ -320,7 +320,7 @@
       "texte": "Variante Les hommes-rats : malepierre dans une boîte doublée de plomb, skavens qui emportent un coffret",
       "type": "encart-optionnel",
       "ref": [
-        "EDO 02 l.62"
+        "EDO 14 l.51"
       ]
     },
     {
@@ -328,7 +328,7 @@
       "texte": "Variante Rien à signaler : le MJ entretient la paranoïa sur une embuscade qui n'aura jamais lieu",
       "type": "rythme-deblocage",
       "ref": [
-        "EDO 02 l.68"
+        "EDO 14 l.57"
       ]
     },
     {
@@ -336,7 +336,7 @@
       "texte": "Le MJ choisit quel Personnage est le sosie de Kastor",
       "type": "variante-pnj",
       "ref": [
-        "EDO 02 l.91"
+        "EDO 16 l.17"
       ]
     },
     {
@@ -344,7 +344,7 @@
       "texte": "Tableau d'options pour changer espèce/genre/nom du Magister impedimentae ; identité libre, 'défi amusant' pour un Personnage",
       "type": "variante-pnj",
       "ref": [
-        "EDO 02 l.108"
+        "EDO 16 l.33"
       ]
     },
     {
@@ -352,7 +352,7 @@
       "texte": "Hultz peut mourir si un Personnage lui tire dessus (2 Blessures) ; le MJ encourage à aller voir les cris ; les cochers peuvent être convaincus de patienter",
       "type": "consequence-ouverte",
       "ref": [
-        "EDO 02 l.73-75"
+        "EDO 15 l.5-7"
       ]
     },
     {
@@ -360,7 +360,7 @@
       "texte": "Phillipe, s'il est toujours présent, aide les aventuriers à l'épée",
       "type": "variante-pnj",
       "ref": [
-        "EDO 02 l.27"
+        "EDO 14 l.17"
       ]
     },
     {
@@ -368,7 +368,7 @@
       "texte": "Les patrouilleurs arrêtent les Personnages qui les insultent ou les menacent, interrogatoire poussé",
       "type": "consequence-ouverte",
       "ref": [
-        "EDO 02 l.101"
+        "EDO 16 l.27"
       ]
     },
     {
@@ -376,7 +376,7 @@
       "texte": "Remise sur la diligence avec 'tous les jets de dés que vous jugez nécessaires'",
       "type": "rythme-deblocage",
       "ref": [
-        "EDO 02 l.103"
+        "EDO 16 l.29"
       ]
     },
     {
@@ -384,7 +384,7 @@
       "texte": "Les patrouilleurs remarquent la ressemblance du sosie sans suite si le cadavre n'a pas été déguisé ni défiguré",
       "type": "consequence-ouverte",
       "ref": [
-        "EDO 02 l.178"
+        "EDO 16 l.102"
       ]
     },
     {
@@ -392,7 +392,7 @@
       "texte": "Rencontres en chemin 'ce que vous jugez approprié'",
       "type": "encart-optionnel",
       "ref": [
-        "EDO 02 l.180"
+        "EDO 16 l.104"
       ]
     },
     {
@@ -400,7 +400,7 @@
       "texte": "Les clients de l'auberge n'ont rien de remarquable 'sauf si vous en décidez autrement' ; rumeurs disponibles (page 57)",
       "type": "veracite-rumeur",
       "ref": [
-        "EDO 02 l.184"
+        "EDO 17 l.5"
       ]
     },
     {
@@ -408,7 +408,7 @@
       "texte": "Rumeurs supplémentaires, unité de cavalerie ou colporteur pour le reste du trajet",
       "type": "veracite-rumeur",
       "ref": [
-        "EDO 02 l.189"
+        "EDO 17 l.9"
       ]
     },
     {
@@ -416,7 +416,7 @@
       "texte": "Le Doktor (ou équivalent) retrouvable ailleurs 'si vous vous sentez d'humeur miséricordieuse', avec parcimonie",
       "type": "rythme-deblocage",
       "ref": [
-        "EDO 02 l.193"
+        "EDO 17 l.13"
       ]
     },
     {
@@ -424,7 +424,7 @@
       "texte": "PX supplémentaires à discrétion du MJ",
       "type": "encart-optionnel",
       "ref": [
-        "EDO 02 l.206"
+        "EDO 18 l.14"
       ]
     },
     {
@@ -432,7 +432,7 @@
       "texte": "Les Personnages peuvent eux aussi abandonner leur diligence aux Sept Rayons et réserver des places dans une autre diligence des Quatre Saisons pour finir le voyage",
       "type": "consequence-ouverte",
       "ref": [
-        "EDO 02 l.186"
+        "EDO 17 l.7"
       ]
     },
     {
@@ -440,7 +440,7 @@
       "texte": "Enquête officielle : une fois le corps de Kastor réclamé, les Personnages ont un cadavre sur les bras, et Dame Isolde refuse qu'il voyage à l'intérieur de la diligence",
       "type": "consequence-ouverte",
       "ref": [
-        "EDO 02 l.40"
+        "EDO 14 l.29"
       ]
     }
   ],
@@ -449,56 +449,56 @@
       "id": "ind1",
       "texte": "Le cocher mort a été tué d'un carreau d'arbalète en travers du cou ; ses traces de diligence continuent au-delà du virage",
       "ref": [
-        "EDO 02 l.29"
+        "EDO 14 l.19"
       ]
     },
     {
       "id": "ind2",
       "texte": "Le deuxième cocher porte une chemise de mailles à manches et son tromblon avec munitions gît à côté",
       "ref": [
-        "EDO 02 l.85"
+        "EDO 16 l.11"
       ]
     },
     {
       "id": "ind3",
       "texte": "Sur Knud : 2 CO 3/13, un anneau (3 CO), un médaillon en argent (1 CO) avec portrait miniature d'un artisan mort",
       "ref": [
-        "EDO 02 l.85"
+        "EDO 16 l.11"
       ]
     },
     {
       "id": "ind4",
       "texte": "Le cadavre de Kastor a deux carreaux d'arbalète dans le dos, vêtements de citadin ; sosie d'un Personnage",
       "ref": [
-        "EDO 02 l.89"
+        "EDO 16 l.15"
       ]
     },
     {
       "id": "ind5",
       "texte": "Document 3 : lettre des notaires de Bögenhafen annonçant héritage (manoir de Lieberung, 20 000 CO) sous condition d'affidavit",
       "ref": [
-        "EDO 02 l.141-143"
+        "EDO 16 l.66-68"
       ]
     },
     {
       "id": "ind6",
       "texte": "Document 4 : affidavit attestant l'identité de Kastor Aloysius Lieberung (Ingrid Zicherman, Oskar Helmut, Julius Schwungrad, Nuln)",
       "ref": [
-        "EDO 02 l.154-166"
+        "EDO 16 l.78-90"
       ]
     },
     {
       "id": "ind7",
       "texte": "Document 2 : souvenirs du joueur sur Rolf (cagoule, maladie, évasion de prison)",
       "ref": [
-        "EDO 02 l.23"
+        "EDO 14 l.13"
       ]
     },
     {
       "id": "ind8",
       "texte": "Poursuite des mutants en fuite : piste perdue après un demi-kilomètre ; ambiance inquiétante sous les arbres",
       "ref": [
-        "EDO 02 l.83"
+        "EDO 16 l.9"
       ]
     }
   ],
@@ -507,51 +507,51 @@
       "id": "sec1",
       "texte": "Kastor Lieberung est un membre de longue date de la Main Pourpre, originaire de Middenheim, en route pour Bögenhafen pour toucher un héritage ; il a tenté de fuir et a été abattu par Knud",
       "ref": [
-        "EDO 02 l.89"
+        "EDO 16 l.15"
       ]
     },
     {
       "id": "sec2",
       "texte": "Kastor est le Magister impedimentae de la campagne",
       "ref": [
-        "EDO 02 l.108"
+        "EDO 16 l.33"
       ]
     },
     {
       "id": "sec3",
       "texte": "Les mutants sont tous blessés après leur rencontre avec Kastor (Terenz 3, Mikael 1, Johann 4, Erik 2 Blessures)",
       "ref": [
-        "EDO 02 l.247-251"
+        "EDO 19 l.41-45"
       ]
     },
     {
       "id": "sec4",
       "texte": "Rien à craindre dans la forêt pour le moment, mais les joueurs ne doivent pas le savoir",
       "ref": [
-        "EDO 02 l.83"
+        "EDO 16 l.9"
       ]
     },
     {
       "id": "sec5",
       "texte": "Pflaster poursuit sa sœur Anida qui se rend à Middenheim ; Anida veut l'éviter et accorde 1/- de remise si on a détourné son frère",
       "ref": [
-        "EDO 02 l.272",
-        "EDO 02 l.309",
-        "EDO 02 l.315"
+        "EDO 19 l.66",
+        "EDO 19 l.102",
+        "EDO 19 l.108"
       ]
     },
     {
       "id": "sec6",
       "texte": "Les patrouilleurs de la troupe dressent des amendes fabriquées et acceptent des pots-de-vin en l'absence de leur sergent",
       "ref": [
-        "EDO 02 l.289"
+        "EDO 19 l.82"
       ]
     },
     {
       "id": "sec7",
       "texte": "Knud est un ancien voleur de bétail marqué par le Chaos (écailles)",
       "ref": [
-        "EDO 02 l.9"
+        "EDO 13 l.9"
       ]
     }
   ],
@@ -561,7 +561,7 @@
       "evenement": "Rolf se précipite sur la diligence : les chevaux paniquent, s'emballent et brisent leurs attaches ; Hultz est traîné ; Gunnar freine puis, figé par la terreur, est Surpris",
       "condition": "Quand Rolf se précipite vers la diligence ; Gunnar Surpris jusqu'au prochain Round",
       "ref": [
-        "EDO 02 l.27"
+        "EDO 14 l.17"
       ]
     },
     {
@@ -569,7 +569,7 @@
       "evenement": "Hultz surgit des bois en courant vers la diligence en criant 'C'est moi, Hultz ! Ne tirez pas !'",
       "condition": "Alors que les Personnages se demandent ce qu'ils vont faire (après Rolf) ; cri bestial et craquements dans la forêt",
       "ref": [
-        "EDO 02 l.73"
+        "EDO 15 l.5"
       ]
     },
     {
@@ -577,7 +577,7 @@
       "evenement": "Dame Isolde ordonne aux Personnages d'aller voir l'origine des cris",
       "condition": "S'ils n'y vont pas de leur propre initiative",
       "ref": [
-        "EDO 02 l.75"
+        "EDO 15 l.7"
       ]
     },
     {
@@ -585,7 +585,7 @@
       "evenement": "Les mutants passent à la mêlée, Knud reste en retrait et tire à l'arbalète, après avoir été Surpris deux Rounds si seules des armes à distance sont utilisées",
       "condition": "Si les Personnages passent à l'attaque ; deux Rounds de surprise avant de réagir en cas d'armes à distance seules",
       "ref": [
-        "EDO 02 l.83"
+        "EDO 16 l.9"
       ]
     },
     {
@@ -593,7 +593,7 @@
       "evenement": "Les mutants font demi-tour et s'enfuient dans la forêt",
       "condition": "Dès que deux d'entre eux sont tués",
       "ref": [
-        "EDO 02 l.83"
+        "EDO 16 l.9"
       ]
     },
     {
@@ -601,7 +601,7 @@
       "evenement": "Cinq patrouilleurs routiers menés par Magnus Pflaster galopent vers les aventuriers",
       "condition": "Peu après que les Personnages ont fini d'inspecter les lieux de l'embuscade, dès qu'ils aperçoivent la diligence renversée",
       "ref": [
-        "EDO 02 l.99"
+        "EDO 16 l.25"
       ]
     },
     {
@@ -609,7 +609,7 @@
       "evenement": "Les patrouilleurs arrêtent les Personnages et les emmènent à l'auberge-relais pour interrogatoire poussé",
       "condition": "S'ils insultent les patrouilleurs ou sont menaçants",
       "ref": [
-        "EDO 02 l.101"
+        "EDO 16 l.27"
       ]
     },
     {
@@ -617,7 +617,7 @@
       "evenement": "Un patrouilleur routier intervient et calme les chevaux avec une facilité déconcertante",
       "condition": "Si les Personnages ne parviennent pas à maîtriser les chevaux",
       "ref": [
-        "EDO 02 l.168"
+        "EDO 16 l.92"
       ]
     },
     {
@@ -625,7 +625,7 @@
       "evenement": "Les patrouilleurs prennent la tête du cortège, escortent jusqu'à l'auberge-relais et prennent les dépositions des témoins",
       "condition": "Une fois le groupe de retour à sa diligence et les cadavres empilés dans l'autre",
       "ref": [
-        "EDO 02 l.172"
+        "EDO 16 l.96"
       ]
     },
     {
@@ -633,7 +633,7 @@
       "evenement": "Les patrouilleurs refusent de s'occuper des lettres : 'Au nom de Sigmar, occupez-vous de vos affaires et cessez de me déranger !'",
       "condition": "Si un aventurier mentionne les lettres par honnêteté",
       "ref": [
-        "EDO 02 l.176"
+        "EDO 16 l.100"
       ]
     },
     {
@@ -641,7 +641,7 @@
       "evenement": "Les patrouilleurs remarquent la ressemblance du cadavre avec un Personnage ('C'était votre jumeau ? Désolé mon gars') sans rien faire d'autre",
       "condition": "Si les Personnages n'ont pas déguisé le sosie ni défiguré son cadavre",
       "ref": [
-        "EDO 02 l.178"
+        "EDO 16 l.102"
       ]
     },
     {
@@ -649,7 +649,7 @@
       "evenement": "Dame Isolde, Janna et Marie quittent la diligence pour réserver une autre diligence de la compagnie des Quatre Saisons au matin",
       "condition": "Arrivée à l'Auberge des Sept Rayons",
       "ref": [
-        "EDO 02 l.186"
+        "EDO 17 l.7"
       ]
     },
     {
@@ -657,7 +657,7 @@
       "evenement": "Les cochers boivent autant que la veille et ont la gueule de bois au petit matin",
       "condition": "À l'Auberge des Sept Rayons",
       "ref": [
-        "EDO 02 l.184"
+        "EDO 17 l.5"
       ]
     },
     {
@@ -665,7 +665,7 @@
       "evenement": "Variante 'On se connait, non ?' : Lieberung et ses cultistes arrêtent la diligence pour supplier qu'on les emmène, puis attaquent après refus",
       "condition": "Quand leur demande est refusée (Dame Isolde insiste pour qu'on les laisse tranquilles)",
       "ref": [
-        "EDO 02 l.56"
+        "EDO 14 l.45"
       ]
     },
     {
@@ -673,7 +673,7 @@
       "evenement": "Variante Les hommes-rats : un groupe de skavens disparaît dans les bois avec un coffret à l'arrivée des Personnages",
       "condition": "Les Personnages arrivent juste à temps pour la mort de Lieberung",
       "ref": [
-        "EDO 02 l.62"
+        "EDO 14 l.51"
       ]
     },
     {
@@ -681,7 +681,7 @@
       "evenement": "Le Doktor Anida Pflaster se trouve à l'auberge des Sept Rayons et soigne les blessés à 4/- par personne",
       "condition": "Elle prend un verre au bar pendant que sa diligence change de chevaux",
       "ref": [
-        "EDO 02 l.193"
+        "EDO 17 l.13"
       ]
     },
     {
@@ -689,7 +689,7 @@
       "evenement": "Les patrouilleurs croient les aventuriers et ne les inquiètent pas",
       "condition": "Si les Personnages restent polis et expliquent qu'il s'agit d'une attaque de mutants",
       "ref": [
-        "EDO 02 l.101"
+        "EDO 16 l.27"
       ]
     },
     {
@@ -697,7 +697,7 @@
       "evenement": "Sur Knud, les Personnages trouvent 2 CO 3/13, un anneau valant 3 CO et un médaillon en argent valant 1 CO contenant le portrait miniature d'un des deux artisans morts",
       "condition": "Si Knud est tué et fouillé",
       "ref": [
-        "EDO 02 l.85"
+        "EDO 16 l.11"
       ]
     },
     {
@@ -705,7 +705,7 @@
       "evenement": "Hultz peut être tué : il ne lui reste que 2 Blessures",
       "condition": "Si un Personnage trop impétueux lui tire dessus malgré son cri",
       "ref": [
-        "EDO 02 l.73"
+        "EDO 15 l.5"
       ]
     },
     {
@@ -713,7 +713,7 @@
       "evenement": "Dame Isolde refuse que le cadavre voyage à l'intérieur de la diligence",
       "condition": "Variante Enquête officielle : les Personnages ont réclamé le corps de Kastor Lieberung",
       "ref": [
-        "EDO 02 l.40"
+        "EDO 14 l.29"
       ]
     }
   ],
@@ -724,10 +724,10 @@
       "role": "Mutant sur la route, premier combat. Ancien voleur, vieil ami d'un aventurier citadin (Roublard de préférence). Bandit mutant Bronze 1, Mutation Chair putréfiée, muet (grognements).",
       "motivation": "Aucune motivation parlée : créature affamée (trait Affamé), se rue sur les arrivants et s'en prend à Gunnar. Passé : malade depuis un an, cagoule en sac, pris par le Guet, évadé de prison.",
       "ref": [
-        "EDO 02 l.13",
-        "EDO 02 l.21-25",
-        "EDO 02 l.27",
-        "EDO 02 l.214-230"
+        "EDO 14 l.5",
+        "EDO 14 l.11-15",
+        "EDO 14 l.17",
+        "EDO 19 l.9-25"
       ]
     },
     {
@@ -736,10 +736,10 @@
       "role": "Chef des mutants, hors-la-loi mutant Bronze 2, ancien voleur de bétail, écailles vertes, tire à l'arbalète depuis l'arrière, a tué Kastor et dépouillé les corps. Possessions : 2 CO 3/13, arbalète, épée, anneau 3 CO, médaillon d'argent 1 CO (portrait d'un artisan mort).",
       "motivation": "Intimider, menacer, insulter (zozote avec accent d'Altdorf), apprécie ces activités ; pille les victimes ; reste en retrait et tire.",
       "ref": [
-        "EDO 02 l.9",
-        "EDO 02 l.81",
-        "EDO 02 l.83-85",
-        "EDO 02 l.255-266"
+        "EDO 13 l.9",
+        "EDO 16 l.7",
+        "EDO 16 l.9-11",
+        "EDO 19 l.49-60"
       ]
     },
     {
@@ -748,10 +748,10 @@
       "role": "Brigand mutant, mutile les chevaux à coups de hache ; Bandit mutant Bronze 1.",
       "motivation": "Aucune donnée : s'exprime en ricanant avec un zozotement aigu d'enfant ; fuit quand deux mutants sont tués.",
       "ref": [
-        "EDO 02 l.79",
-        "EDO 02 l.83",
-        "EDO 02 l.234",
-        "EDO 02 l.239-249"
+        "EDO 16 l.5",
+        "EDO 16 l.9",
+        "EDO 19 l.29",
+        "EDO 19 l.33-43"
       ]
     },
     {
@@ -760,10 +760,10 @@
       "role": "Brigand mutant, allongé blessé à la jambe près de la diligence.",
       "motivation": "Aucune donnée : aboiements, glapissements, gémissements ; fuit quand deux mutants sont tués.",
       "ref": [
-        "EDO 02 l.81",
-        "EDO 02 l.83",
-        "EDO 02 l.234",
-        "EDO 02 l.251"
+        "EDO 16 l.7",
+        "EDO 16 l.9",
+        "EDO 19 l.29",
+        "EDO 19 l.45"
       ]
     },
     {
@@ -772,10 +772,10 @@
       "role": "Brigand mutant, tente de bander la jambe de Mikael.",
       "motivation": "Aucune donnée : gémissement de douleur quasi-permanent ; fuit quand deux mutants sont tués.",
       "ref": [
-        "EDO 02 l.81",
-        "EDO 02 l.83",
-        "EDO 02 l.236",
-        "EDO 02 l.251"
+        "EDO 16 l.7",
+        "EDO 16 l.9",
+        "EDO 19 l.31",
+        "EDO 19 l.45"
       ]
     },
     {
@@ -784,10 +784,10 @@
       "role": "Brigand mutant, dévore un cadavre.",
       "motivation": "Aucune donnée : parle avec un accent reiklander étonnamment raffiné ; fuit quand deux mutants sont tués.",
       "ref": [
-        "EDO 02 l.81",
-        "EDO 02 l.83",
-        "EDO 02 l.236",
-        "EDO 02 l.251"
+        "EDO 16 l.7",
+        "EDO 16 l.9",
+        "EDO 19 l.31",
+        "EDO 19 l.45"
       ]
     },
     {
@@ -796,11 +796,11 @@
       "role": "Cadavre sosie d'un Personnage, membre de longue date de la Main Pourpre, originaire de Middenheim, allait à Bögenhafen toucher un héritage ; porte les Documents 3 et 4. Tué de deux carreaux dans le dos en fuyant. Variantes de nom selon espèce/genre (tableau). Variante vivante : prêtre sorcier/Magus de Tzeentch avec cultistes, qui attaque après refus et doit mourir.",
       "motivation": "Variante vivante : supplie qu'on l'emmène (diligence inutilisable, blessés), puis passe à l'attaque après refus. Variante hommes-rats : porte un morceau de malepierre dans une boîte de plomb que des skavens (suivis depuis Middenheim) veulent prendre.",
       "ref": [
-        "EDO 02 l.89",
-        "EDO 02 l.91",
-        "EDO 02 l.50-56",
-        "EDO 02 l.60-62",
-        "EDO 02 l.108-127"
+        "EDO 16 l.15",
+        "EDO 16 l.17",
+        "EDO 14 l.39-45",
+        "EDO 14 l.49-51",
+        "EDO 16 l.33-52"
       ]
     },
     {
@@ -809,8 +809,8 @@
       "role": "Cocher de la diligence des PJ, traîné par les chevaux emballés, revient des bois blessé (2 Blessures), peut être abattu par erreur ; volontaire pour chercher les chevaux.",
       "motivation": "Rejoindre la diligence ; crie « C'est moi, Hultz ! Ne tirez pas ! ». Se porte volontaire pour chercher les chevaux mais se laisse convaincre d'attendre ; n'ira pas voir les cris.",
       "ref": [
-        "EDO 02 l.27",
-        "EDO 02 l.73-75"
+        "EDO 14 l.17",
+        "EDO 15 l.5-7"
       ]
     },
     {
@@ -819,8 +819,8 @@
       "role": "Cocher de la diligence des PJ, actionne les freins, reste figé de terreur, État Surpris face à Rolf jusqu'au prochain Round.",
       "motivation": "Éviter que le véhicule percute les arbres ; paralysé par la terreur. Se porte volontaire pour chercher les chevaux s'il vit.",
       "ref": [
-        "EDO 02 l.27",
-        "EDO 02 l.75"
+        "EDO 14 l.17",
+        "EDO 15 l.7"
       ]
     },
     {
@@ -829,7 +829,7 @@
       "role": "Passager combattant aguerri, s'il est encore présent aide les aventuriers à l'épée (pas au pistolet, de peur de toucher un allié), soutient les Personnages les plus faibles.",
       "motivation": "À la différence des autres passagers, qui n'agissent que s'ils sont eux-mêmes en danger, il vient d'emblée en aide aux aventuriers, à l'épée plutôt qu'au pistolet de peur de toucher un allié, et soutient les Personnages les plus faibles.",
       "ref": [
-        "EDO 02 l.27"
+        "EDO 14 l.17"
       ]
     },
     {
@@ -838,8 +838,8 @@
       "role": "Reste dans la diligence pour protéger Dame Isolde ; à l'Auberge des Sept Rayons, prend une autre diligence avec Isolde et Janna.",
       "motivation": "Protéger sa maîtresse, ne s'en éloigne que pour mieux écarter une menace pesant sur elle.",
       "ref": [
-        "EDO 02 l.27",
-        "EDO 02 l.186"
+        "EDO 14 l.17",
+        "EDO 17 l.7"
       ]
     },
     {
@@ -848,11 +848,11 @@
       "role": "Passagère, ordonne aux PJ d'aller voir l'origine des cris, ne s'éloigne pas de la diligence, refuse un cadavre dans la diligence, rejette les inconnus ensanglantés ; change de diligence à l'auberge.",
       "motivation": "Rester en sécurité dans la diligence, faire faire le travail aux PJ ; n'accepte pas que Lieberung voyage à l'intérieur.",
       "ref": [
-        "EDO 02 l.40",
-        "EDO 02 l.56",
-        "EDO 02 l.75",
-        "EDO 02 l.103",
-        "EDO 02 l.186"
+        "EDO 14 l.29",
+        "EDO 14 l.45",
+        "EDO 15 l.7",
+        "EDO 16 l.29",
+        "EDO 17 l.7"
       ]
     },
     {
@@ -861,7 +861,7 @@
       "role": "Suit Dame Isolde ; réserve avec elle et Marie une place dans une autre diligence à l'Auberge des Sept Rayons.",
       "motivation": "Aucune donnée dans le chapitre.",
       "ref": [
-        "EDO 02 l.186"
+        "EDO 17 l.7"
       ]
     },
     {
@@ -870,7 +870,7 @@
       "role": "Reste à l'écart, ne va pas voir l'origine des cris.",
       "motivation": "Il abhorre la violence.",
       "ref": [
-        "EDO 02 l.75"
+        "EDO 15 l.7"
       ]
     },
     {
@@ -879,9 +879,9 @@
       "role": "Mène cinq patrouilleurs routiers venus d'Altdorf, arrive après le combat ; Argent 4, Préjugé (Criminels). Méfiant d'abord, croit des PJ polis, arrête les PJ insultants ou menaçants (interrogatoire à l'auberge-relais). Mène le cortège à l'auberge-relais. Frère d'Anida.",
       "motivation": "Assurer la sécurité des routes, privilégie la fluidité de la circulation à la vie des individus ; parle vite, accent populaire, ton ferme ; hors de son secteur, veut rattraper sa sœur partie seule à Middenheim pour la dissuader.",
       "ref": [
-        "EDO 02 l.99-103",
-        "EDO 02 l.172",
-        "EDO 02 l.272-284"
+        "EDO 16 l.25-29",
+        "EDO 16 l.96",
+        "EDO 19 l.66-78"
       ]
     },
     {
@@ -890,10 +890,10 @@
       "role": "Troupe de quatre patrouilleurs routiers, Argent 2, Préjugé (Criminels, Personnes qui ne leur offrent rien) ; aident à redresser la diligence, calment les chevaux, prennent les dépositions, ne s'occupent pas des lettres ni du sosie.",
       "motivation": "Dresser des amendes inventées et accepter des pots-de-vin en l'absence du sergent (leur principal revenu, dépensé au Cheval Bai à Altdorf) ; accent d'Altdorf ; refusent d'enquêter sur détails.",
       "ref": [
-        "EDO 02 l.99",
-        "EDO 02 l.168",
-        "EDO 02 l.172-178",
-        "EDO 02 l.289-303"
+        "EDO 16 l.25",
+        "EDO 16 l.92",
+        "EDO 16 l.96-102",
+        "EDO 19 l.82-96"
       ]
     },
     {
@@ -902,9 +902,9 @@
       "role": "Médecin à l'Auberge des Sept Rayons, Argent 5, soigne les blessés pour 4/- par personne (remise de 1/- si les PJ ont détourné son frère) ; recontrable ailleurs dans l'aventure.",
       "motivation": "Rester à l'écart de son frère surprotecteur ; se rend (ou revient) d'une conférence médicale au Collegium Theologica de Middenheim ; a fait serment d'aider les nécessiteux ; peu de patience pour les imprudents, refuse le bavardage inutile en travaillant.",
       "ref": [
-        "EDO 02 l.193",
-        "EDO 02 l.309-315",
-        "EDO 02 l.317-329"
+        "EDO 17 l.13",
+        "EDO 19 l.102-108",
+        "EDO 19 l.110-122"
       ]
     },
     {
@@ -913,7 +913,7 @@
       "role": "Attendu à l'auberge-relais pour préparer les corps ; cité seulement, renvoi au Compagnon.",
       "motivation": "Aucune donnée dans le chapitre (le culte de Morr note les détails sur les victimes et les transmet au culte de Verena).",
       "ref": [
-        "EDO 02 l.172-174"
+        "EDO 16 l.96-98"
       ]
     },
     {
@@ -922,7 +922,7 @@
       "role": "Groupe d'ouvriers agricoles de passage sur une charrette de fumier, dirigés par les patrouilleurs routiers (sans uniforme, insignes invisibles) ; ils circulent entre les corps (on ne sait pas s'ils enquêtent ou s'ils pillent). Leurs haillons sales, leurs visages crasseux et leurs postures voûtées les font prendre pour des mutants ; un ou deux mâchent un pâté en croûte, accroupis près d'un cadavre.",
       "motivation": "Aucune : regard vide ; ambiguïté voulue pour inciter les joueurs à attaquer des innocents.",
       "ref": [
-        "EDO 02 l.38-44"
+        "EDO 14 l.27-33"
       ]
     },
     {
@@ -931,7 +931,7 @@
       "role": "Déjà sur place, arrêtent le véhicule, demandent de l'aide pour charger les corps ; trois mutants tués brûlés sur place.",
       "motivation": "Évacuer les corps vers le village le plus proche pour enterrement.",
       "ref": [
-        "EDO 02 l.38-40"
+        "EDO 14 l.27-29"
       ]
     },
     {
@@ -940,7 +940,7 @@
       "role": "Poignée de cultistes alliés blessés de Lieberung, attaquent après refus.",
       "motivation": "Obtenir d'être emmenés par la diligence.",
       "ref": [
-        "EDO 02 l.52-56"
+        "EDO 14 l.41-45"
       ]
     },
     {
@@ -949,7 +949,7 @@
       "role": "Silhouettes difformes encapuchonnées qui fuient avec un coffret.",
       "motivation": "S'emparer de la malepierre de Lieberung, qu'ils ont suivi depuis Middenheim.",
       "ref": [
-        "EDO 02 l.60-62"
+        "EDO 14 l.49-51"
       ]
     },
     {
@@ -958,7 +958,7 @@
       "role": "Exécuteur légal de feu le baronet Lieberung d'Ubersreik, auteur de la lettre d'héritage (Lock, Stock & Barl, Bögenhafen).",
       "motivation": "Remettre titre, manoir, terres et 20 000 couronnes d'or au bénéficiaire sur production de l'affidavit.",
       "ref": [
-        "EDO 02 l.131-149"
+        "EDO 16 l.56-74"
       ]
     },
     {
@@ -967,7 +967,7 @@
       "role": "Témoins de l'affidavit : prêtresse du Temple de Sigmar de Nuln, maître de la Guilde des marchands de Nuln, avocat (Honorable Société des Avocats, Nuln).",
       "motivation": "Aucune donnée : attestent l'identité de Kastor Aloysius Lieberung.",
       "ref": [
-        "EDO 02 l.154-166"
+        "EDO 16 l.78-90"
       ]
     }
   ],
@@ -976,91 +976,92 @@
       "id": "lieu1",
       "texte": "La route principale, à la sortie d'un virage, deux heures après le départ : cocher mort, Rolf accroupi, premier combat ; traces de la diligence continuant au-delà du virage.",
       "ref": [
-        "EDO 02 l.13",
-        "EDO 02 l.29"
+        "EDO 14 l.5",
+        "EDO 14 l.19"
       ]
     },
     {
       "id": "lieu2",
       "texte": "Le virage et la forêt bordant la route (Drakwald) : Hultz en sort ; chevaux en fuite ; piste des mutants suivie un demi-kilomètre puis perdue ; atmosphère oppressante.",
       "ref": [
-        "EDO 02 l.73-75",
-        "EDO 02 l.83",
-        "EDO 02 l.178"
+        "EDO 15 l.5-7",
+        "EDO 16 l.9",
+        "EDO 16 l.102"
       ]
     },
     {
       "id": "lieu3",
       "texte": "Le lieu du massacre : diligence renversée au milieu de la route, entourée de cadavres (second cocher, couple d'artisans, initié de Sigmar, ouvrier), chevaux harnachés, mutants et Knud.",
       "ref": [
-        "EDO 02 l.79-85"
+        "EDO 16 l.5-11"
       ]
     },
     {
       "id": "lieu4",
       "texte": "Sous un buisson, à l'écart de la diligence : corps de Kastor Lieberung (Documents 3 et 4).",
       "ref": [
-        "EDO 02 l.89-95"
+        "EDO 16 l.15-21"
       ]
     },
     {
       "id": "lieu5",
       "texte": "Les bois où paissent les chevaux de la diligence des PJ (test d'Esquive pour les approcher).",
       "ref": [
-        "EDO 02 l.168"
+        "EDO 16 l.92"
       ]
     },
     {
       "id": "lieu6",
       "texte": "Route vers Altdorf, rencontre avec la troupe de Pflaster ; cortège de deux diligences vers la prochaine auberge-relais ; croisement de diligences vers Delberz, caravane de marchands, cavalerie.",
       "ref": [
-        "EDO 02 l.99-103",
-        "EDO 02 l.172",
-        "EDO 02 l.180"
+        "EDO 16 l.25-29",
+        "EDO 16 l.96",
+        "EDO 16 l.104"
       ]
     },
     {
       "id": "lieu7",
       "texte": "Première auberge-relais (dépositions, préparation des corps pour l'augure de Morr) ; lieu d'interrogatoire en cas d'arrestation.",
       "ref": [
-        "EDO 02 l.101",
-        "EDO 02 l.172"
+        "EDO 16 l.27",
+        "EDO 16 l.96"
       ]
     },
     {
       "id": "lieu8",
       "texte": "Auberge des Sept Rayons, dernier arrêt avant Altdorf : disposition proche de l'auberge La Diligence, trois diligences, bondée, rumeurs, nuit calme, bar où se trouve Anida, relais de chevaux.",
       "ref": [
-        "EDO 02 l.180-186",
-        "EDO 02 l.193"
+        "EDO 16 l.104",
+        "EDO 17 l.3-7",
+        "EDO 17 l.13"
       ]
     },
     {
       "id": "lieu9",
       "texte": "Variantes : scène avec patrouilleurs et charrette de fumier sur la diligence renversée ; scène vide (Rien à signaler) ; auberge La Diligence comme guetteur de bandits (renvoi page 11).",
       "ref": [
-        "EDO 02 l.38-48",
-        "EDO 02 l.64-68"
+        "EDO 14 l.27-37",
+        "EDO 14 l.53-57"
       ]
     },
     {
       "id": "lieu10",
       "texte": "Lieux cités hors scène : Bögenhafen (bureaux des notaires), Altdorf, Middenheim, Nuln, Ubersreik, Cheval Bai (taverne d'Altdorf), Collegium Theologica de Middenheim.",
       "ref": [
-        "EDO 02 l.89",
-        "EDO 02 l.131-137",
-        "EDO 02 l.143",
-        "EDO 02 l.156-158",
-        "EDO 02 l.289",
-        "EDO 02 l.311"
+        "EDO 16 l.15",
+        "EDO 16 l.56-62",
+        "EDO 16 l.68",
+        "EDO 16 l.80-82",
+        "EDO 19 l.82",
+        "EDO 19 l.104"
       ]
     },
     {
       "id": "lieu11",
       "texte": "Lieux cités en chemin et par les variantes : Delberz (destination des diligences croisées) et le village le plus proche où les corps sont enterrés (variante Enquête officielle)",
       "ref": [
-        "EDO 02 l.180",
-        "EDO 02 l.38"
+        "EDO 16 l.104",
+        "EDO 14 l.27"
       ]
     }
   ],
@@ -1070,7 +1071,7 @@
       "texte": "La silhouette qui se précipite frénétiquement vers vous te semble étrangement familière. D'un coup, tu réalises pourquoi ! Sous la chair pourrie et les écoulements de pus, tu reconnais les traits de Rolf Hurtsis, un vieil ami voleur. Vous avez fait de nombreux coups ensemble quand vous étiez jeunes, mais il a désormais subi d'horribles transformations.\n\nIl y a un an, Rolf a commencé à souffrir d'une étrange maladie. Il a changé, est devenu irritable, et parfois même violent. Pour cacher son problème de peau, il s'est fabriqué une cagoule avec un vieux sac, mais cela le gênait pour bien voir. C'est ce qui l'a empêché d'échapper au Guet lorsqu'un plan s'est mal déroulé. La dernière fois que tu en as entendu parler, il venait de s'échapper de prison et avait disparu sans laisser de trace. Jusqu'à aujourd'hui !",
       "nature": "document-verbatim",
       "ref": [
-        "EDO 02 l.19-23"
+        "EDO 14 l.9-13"
       ]
     },
     {
@@ -1078,7 +1079,7 @@
       "texte": "Messires Lock, Stock & Barl Notaires, Commissaires aux serments, etc. Garten Weg Bögenhafen\n\nCher Herr Lieberung,\n\nAprès de longues recherches, nous sommes portés à croire que vous êtes le dernier parent vivant de feu le baronet Lieberung, d'Ubersreik. Si cela s'avère exact, et si aucun autre élément inconnu de nous à ce jour ne venait à se présenter, je suis chargé de vous informer que vous êtes l'unique bénéficiaire des dernières volontés et du testament de feu le Baronet (ci-après dénommé la première partie), ainsi que du titre et de toutes les terres et propriétés s'y rattachant.\n\nJe, soussigné, agissant en ma qualité d'exécuteur légal du document de la première partie mentionné ci-dessus, vous prie de vous rendre avec toute la célérité voulue à mes bureaux situés à l'adresse indiquée dans la présente lettre. Dès lors, et sous réserve que vous puissiez produire une déclaration sous serment signée et attestée par deux témoins confirmant votre identité de Kastor Aloysius Lieberung, nous aurons le plaisir de vous remettre le titre de propriété du manoir de Lieberung et de toutes les terres et propriétés s'y rattachant, ainsi que la somme de vingt mille couronnes d'or impériales.\n\nVotre humble et dévoué serviteur,\n\nDietrich Barl. K.C., LL.B. (Alt)\n\nSigné en ce dixième jour de Nachhexen, dans la deux mille cinq cent douzième année de l'Empire.",
       "nature": "document-verbatim",
       "ref": [
-        "EDO 02 l.129-149"
+        "EDO 16 l.54-74"
       ]
     },
     {
@@ -1086,7 +1087,7 @@
       "texte": "Nous, soussignés, jurons solennellement que le porteur de ce document se nomme Kastor Aloysius Lieberung.\n\nIngrid Zicherman, prêtresse Temple de Sigmar, Nuln\n\nOskar Helmut, maître de guilde Guilde des marchands, Nuln\n\nSous le regard de Julius Schwungrad, Honorable Société des Avocats, Nuln",
       "nature": "document-verbatim",
       "ref": [
-        "EDO 02 l.152-166"
+        "EDO 16 l.76-90"
       ]
     },
     {
@@ -1094,7 +1095,7 @@
       "texte": "« C'est moi, Hultz ! Ne tirez pas ! »",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 02 l.73"
+        "EDO 15 l.5"
       ]
     },
     {
@@ -1102,7 +1103,7 @@
       "texte": "« Au nom de Sigmar, occupez-vous de vos affaires et cessez de me déranger ! » (patrouilleur routier, à qui mentionne les lettres)",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 02 l.176"
+        "EDO 16 l.100"
       ]
     },
     {
@@ -1110,7 +1111,7 @@
       "texte": "« C'était votre jumeau ? Désolé mon gars » (patrouilleur routier, devant la ressemblance avec Kastor)",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 02 l.178"
+        "EDO 16 l.102"
       ]
     },
     {
@@ -1118,7 +1119,7 @@
       "texte": "Rolf : grognement sourd et menaçant seulement (cordes vocales pourries).",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 02 l.214"
+        "EDO 19 l.9"
       ]
     },
     {
@@ -1126,8 +1127,8 @@
       "texte": "Knud : insultes, menaces, intimidation, zozotement sifflant avec accent d'Altdorf ; mutants : zozotement aigu ricanant (Terenz), aboiements/glapissements/gémissements (Mikael), gémissement de douleur (Johann), accent reiklander raffiné (Erik).",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 02 l.234-236",
-        "EDO 02 l.255"
+        "EDO 19 l.29-31",
+        "EDO 19 l.49"
       ]
     },
     {
@@ -1135,9 +1136,9 @@
       "texte": "Pflaster : parle vite, accent populaire, ton ferme, discussions officielles, méfiant puis crédule ou arrêtant selon le ton des PJ ; troupe : amendes inventées, pots-de-vin.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 02 l.101",
-        "EDO 02 l.272",
-        "EDO 02 l.289"
+        "EDO 16 l.27",
+        "EDO 19 l.66",
+        "EDO 19 l.82"
       ]
     },
     {
@@ -1145,7 +1146,7 @@
       "texte": "Anida : brusque, pas de bavardage en travaillant, insultes si on omet « Doktor », soupire puis soigne contre 4/- (remise de 1/- si le frère a été détourné) ; propos sur son frère surprotecteur.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 02 l.309-315"
+        "EDO 19 l.102-108"
       ]
     },
     {
@@ -1153,10 +1154,10 @@
       "texte": "Dame Isolde : ordonne aux PJ d'aller voir les cris, refuse les inconnus ensanglantés et le cadavre dans la diligence ; Ernst : abhorre la violence ; cochers : se portent volontaires pour les chevaux ; Marie protège sa maîtresse.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 02 l.27",
-        "EDO 02 l.40",
-        "EDO 02 l.56",
-        "EDO 02 l.75"
+        "EDO 14 l.17",
+        "EDO 14 l.29",
+        "EDO 14 l.45",
+        "EDO 15 l.7"
       ]
     },
     {
@@ -1164,7 +1165,7 @@
       "texte": "Du sang sur la route : après deux heures de voyage, à la sortie d'un virage, silhouette humaine accroupie près du corps d'un cocher, main tranchée pendant de sa bouche, chair en lambeaux, pus vert aux yeux, elle se rue sur les arrivants, dague ensanglantée.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 02 l.13"
+        "EDO 14 l.5"
       ]
     },
     {
@@ -1172,7 +1173,7 @@
       "texte": "Chevaux qui s'emballent et brisent leurs attaches, Hultz traîné, Gunnar freine et reste figé (Surpris), passagers passifs, Phillipe et Marie ; corps du cocher tué d'un carreau au cou, chemise de mailles à manches ; traces de la diligence.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 02 l.27-29"
+        "EDO 14 l.17-19"
       ]
     },
     {
@@ -1180,7 +1181,7 @@
       "texte": "Hurlements dans le vent : cri bestial, craquements dans la forêt, silhouette sortant des bois (Hultz, 2 Blessures) ; deux problèmes : chevaux et cris.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 02 l.73-75"
+        "EDO 15 l.5-7"
       ]
     },
     {
@@ -1188,7 +1189,7 @@
       "texte": "Scène du massacre : diligence renversée, chevaux se débattant, créature musculeuse à tête minuscule les mutilant à la hache, humain à tête de chien hurlant la jambe blessée, mutant à tête en ogive le bandant, mutant aux pieds fourchus dévorant un cadavre, Knud à la peau écailleuse et arbalète inspectant les corps ; cadavres : second cocher (mailles, tromblon), couple d'artisans, initié de Sigmar, ouvrier.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 02 l.79-85"
+        "EDO 16 l.5-11"
       ]
     },
     {
@@ -1196,7 +1197,7 @@
       "texte": "Ambiance sous les arbres : bruissements étranges, formes indistinctes, absence de bruit d'animaux ou d'insectes.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 02 l.83"
+        "EDO 16 l.9"
       ]
     },
     {
@@ -1204,7 +1205,7 @@
       "texte": "Le sosie : corps sous un buisson, deux carreaux dans le dos, vêtements de citadin ; retourné, il est le sosie d'un PJ ; parchemin taché de sang (Document 3) et lettre intacte en poche intérieure (Document 4).",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 02 l.89-95"
+        "EDO 16 l.15-21"
       ]
     },
     {
@@ -1212,7 +1213,7 @@
       "texte": "L'arrivée de la loi : cinq cavaliers venant d'Altdorf, galopent vers la diligence renversée ; remise sur roues de la diligence, un cheval mortellement blessé achevé, l'autre calmé.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 02 l.99-103"
+        "EDO 16 l.25-29"
       ]
     },
     {
@@ -1220,7 +1221,7 @@
       "texte": "Les chevaux paissant dans les bois, harnais réparés ; cadavres empilés dans l'autre diligence ; cortège vers l'auberge-relais ; dépositions ; préparation des corps pour l'augure ; aucun effort d'identification ; arrivée de nuit à l'Auberge des Sept Rayons.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 02 l.168-180"
+        "EDO 16 l.92-104"
       ]
     },
     {
@@ -1228,7 +1229,7 @@
       "texte": "Auberge des Sept Rayons : bondée, trois diligences, nuit calme, cochers ivres, Isolde/Janna/Marie prennent une autre diligence au matin ; rencontre fortuite du Doktor Anida au bar.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 02 l.184-193"
+        "EDO 17 l.5-13"
       ]
     },
     {
@@ -1236,7 +1237,7 @@
       "texte": "Variantes de scène : Enquête officielle (patrouilleurs, ouvriers pris pour des mutants), Bandits, On se connait non ? (Lieberung vivant), Les hommes-rats (malepierre, skavens), Rien à signaler (paranoïa : branche, bruissement, brise).",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 02 l.34-68"
+        "EDO 14 l.23-57"
       ]
     },
     {
@@ -1244,7 +1245,7 @@
       "texte": "Tableau des noms du Magister impedimentae selon espèce et genre (Kastor/Kastelle Lieberung, Krisper/Kally Havrebas, Calamor/Calariane Souplebras, Karrawyr/Karrastra Feuilledetilleul, Kazrik Lakkarsson, Kallar Linkassniz).",
       "nature": "document-verbatim",
       "ref": [
-        "EDO 02 l.114-125"
+        "EDO 16 l.39-50"
       ]
     },
     {
@@ -1252,7 +1253,7 @@
       "texte": "Récompenses de PX : 10 pour Rolf, 20 chacun pour les mutants, 10 chacun pour la lettre d'héritage, 5 chacun pour ne pas éveiller les soupçons des patrouilleurs.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 02 l.199-206"
+        "EDO 18 l.7-14"
       ]
     }
   ],
@@ -1263,7 +1264,7 @@
       "competence": "Charme ou Subornation",
       "difficulte": "non précisée par le livre",
       "ref": [
-        "EDO 02 l.40"
+        "EDO 14 l.29"
       ]
     },
     {
@@ -1272,7 +1273,7 @@
       "competence": "Esquive",
       "difficulte": "non précisée par le livre",
       "ref": [
-        "EDO 02 l.168"
+        "EDO 16 l.92"
       ]
     },
     {
@@ -1281,7 +1282,7 @@
       "competence": "non précisée",
       "difficulte": "non précisée par le livre (laissée à l'appréciation du MJ)",
       "ref": [
-        "EDO 02 l.103"
+        "EDO 16 l.29"
       ]
     }
   ],
@@ -1290,77 +1291,77 @@
       "id": "renc1",
       "texte": "Rolf Hurtsis, bandit mutant (Bronze 1), seul, sur la route, attaque la diligence avec une dague ; Gunnar subit l'État Surpris jusqu'au prochain Round ; Phillipe (s'il est présent) aide à l'épée ; Marie reste près de Dame Isolde",
       "ref": [
-        "EDO 02 l.13",
-        "EDO 02 l.27",
-        "EDO 02 l.216-230"
+        "EDO 14 l.5",
+        "EDO 14 l.17",
+        "EDO 19 l.11-25"
       ]
     },
     {
       "id": "renc2",
       "texte": "Quatre brigands mutants (Terenz, Mikael, Johann, Erik, bandit mutant Bronze 1) plus Knud Cratinx (hors-la-loi mutant Bronze 2, en retrait à l'arbalète) : les mutants sont Surpris s'ils sont attaqués ; si seules des armes à distance sont employées, Surpris pendant deux Rounds (deux tirs libres) ; fuite dès que deux d'entre eux sont tués ; piste suivie sur environ un demi-kilomètre puis perdue. Blessures restantes : Terenz 3, Mikael 1, Johann 4, Erik 2",
       "ref": [
-        "EDO 02 l.79-83",
-        "EDO 02 l.239-251",
-        "EDO 02 l.253-266"
+        "EDO 16 l.5-9",
+        "EDO 19 l.33-45",
+        "EDO 19 l.47-60"
       ]
     },
     {
       "id": "renc3",
       "texte": "Hultz, le cocher, revient en courant (2 Blessures restantes) ; risque d'être tué par un tir trop impétueux",
       "ref": [
-        "EDO 02 l.73"
+        "EDO 15 l.5"
       ]
     },
     {
       "id": "renc4",
       "texte": "Patrouilleurs routiers : Sergent Magnus Pflaster (Argent 4) et quatre patrouilleurs (Baldwin, Leopold, Sunna, Willirun, Argent 2), soit cinq cavaliers ; méfiants, arrêtent et interrogent les Personnages s'ils les insultent ou les menacent",
       "ref": [
-        "EDO 02 l.99-101",
-        "EDO 02 l.274-303"
+        "EDO 16 l.25-27",
+        "EDO 19 l.68-96"
       ]
     },
     {
       "id": "renc5",
       "texte": "Variante Enquête officielle : deux patrouilleurs routiers déjà sur place, trois mutants tués brûlés ; ambiguïté possible (ouvriers agricoles pris pour des mutants, les Personnages risquent d'attaquer des patrouilleurs)",
       "ref": [
-        "EDO 02 l.38",
-        "EDO 02 l.42-44"
+        "EDO 14 l.27",
+        "EDO 14 l.31-33"
       ]
     },
     {
       "id": "renc6",
       "texte": "Variante Bandits : hors-la-loi pillant la diligence au lieu des mutants (guetteur : personnel de l'auberge La Diligence)",
       "ref": [
-        "EDO 02 l.48"
+        "EDO 14 l.37"
       ]
     },
     {
       "id": "renc7",
       "texte": "Variante On se connait, non ? : Kastor Lieberung (prêtre, Carrière de sorcier ou Magus du culte de Tzeentch) et une poignée de cultistes attaquent après refus ; Lieberung doit être tué dans l'affrontement",
       "ref": [
-        "EDO 02 l.52-56"
+        "EDO 14 l.41-45"
       ]
     },
     {
       "id": "renc8",
       "texte": "Variante Les hommes-rats : un groupe de skavens suit Lieberung pour une malepierre ; il disparaît dans les bois avec un coffret (pas de combat décrit)",
       "ref": [
-        "EDO 02 l.60-62"
+        "EDO 14 l.49-51"
       ]
     },
     {
       "id": "renc9",
       "texte": "Variante Rien à signaler : aucune rencontre, tension seulement",
       "ref": [
-        "EDO 02 l.66-68"
+        "EDO 14 l.55-57"
       ]
     },
     {
       "id": "renc10",
       "texte": "Anida Pflaster, Doktor (Argent 5), PNJ de soin, pas de combat",
       "ref": [
-        "EDO 02 l.193",
-        "EDO 02 l.317-329"
+        "EDO 17 l.13",
+        "EDO 19 l.110-122"
       ]
     }
   ],
@@ -1369,70 +1370,70 @@
       "id": "rec1",
       "texte": "10 PX pour avoir vaincu Rolf Hurtsis",
       "ref": [
-        "EDO 02 l.201"
+        "EDO 18 l.9"
       ]
     },
     {
       "id": "rec2",
       "texte": "20 PX chacun pour avoir vaincu les mutants",
       "ref": [
-        "EDO 02 l.202"
+        "EDO 18 l.10"
       ]
     },
     {
       "id": "rec3",
       "texte": "10 PX chacun pour avoir découvert la lettre d'héritage",
       "ref": [
-        "EDO 02 l.203"
+        "EDO 18 l.11"
       ]
     },
     {
       "id": "rec4",
       "texte": "5 PX chacun pour ne pas avoir éveillé les soupçons des patrouilleurs routiers ; PX supplémentaires à discrétion, plus des points de fin de séance pour interprétation et idées",
       "ref": [
-        "EDO 02 l.204",
-        "EDO 02 l.199",
-        "EDO 02 l.206"
+        "EDO 18 l.12",
+        "EDO 18 l.7",
+        "EDO 18 l.14"
       ]
     },
     {
       "id": "rec5",
       "texte": "Butin de Knud : 2 CO 3/13, anneau (3 CO), médaillon d'argent (1 CO) avec portrait miniature d'un des artisans morts, arbalète, épée",
       "ref": [
-        "EDO 02 l.85",
-        "EDO 02 l.264-266"
+        "EDO 16 l.11",
+        "EDO 19 l.58-60"
       ]
     },
     {
       "id": "rec6",
       "texte": "Chemise de mailles à manches du cocher (corps sur la route ; un second cocher porte aussi la sienne) et tromblon avec munitions du second cocher",
       "ref": [
-        "EDO 02 l.29",
-        "EDO 02 l.85"
+        "EDO 14 l.19",
+        "EDO 16 l.11"
       ]
     },
     {
       "id": "rec7",
       "texte": "Document 3 (L'héritage : titre de propriété du manoir de Lieberung, terres et 20 000 couronnes d'or impériales, sous réserve de l'affidavit) et Document 4 (L'affidavit)",
       "ref": [
-        "EDO 02 l.93-95",
-        "EDO 02 l.143",
-        "EDO 02 l.154"
+        "EDO 16 l.19-21",
+        "EDO 16 l.68",
+        "EDO 16 l.78"
       ]
     },
     {
       "id": "rec8",
       "texte": "Document 2 : Rolf Hurtsis, remis au joueur Roublard (ou Bourgeois, Lettré, citadin Bronze)",
       "ref": [
-        "EDO 02 l.25"
+        "EDO 14 l.15"
       ]
     },
     {
       "id": "rec9",
       "texte": "Remise de 1/- sur les 4/- du Doktor si les Personnages disent avoir détourné son frère",
       "ref": [
-        "EDO 02 l.315",
-        "EDO 02 l.193"
+        "EDO 19 l.108",
+        "EDO 17 l.13"
       ]
     }
   ],
@@ -1443,9 +1444,9 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "EDO 02 l.34",
-        "EDO 02 l.91",
-        "EDO 02 l.112"
+        "EDO 14 l.23",
+        "EDO 16 l.17",
+        "EDO 16 l.37"
       ]
     },
     {
@@ -1454,9 +1455,9 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "EDO 02 l.93",
-        "EDO 02 l.95",
-        "EDO 02 l.143"
+        "EDO 16 l.19",
+        "EDO 16 l.21",
+        "EDO 16 l.68"
       ]
     },
     {
@@ -1465,8 +1466,8 @@
       "sens": "lu",
       "portee": "campagne",
       "ref": [
-        "EDO 02 l.89",
-        "EDO 02 l.108"
+        "EDO 16 l.15",
+        "EDO 16 l.33"
       ]
     },
     {
@@ -1475,8 +1476,8 @@
       "sens": "produit",
       "portee": "chapitre",
       "ref": [
-        "EDO 02 l.21-25",
-        "EDO 02 l.201"
+        "EDO 14 l.11-15",
+        "EDO 18 l.9"
       ]
     },
     {
@@ -1485,7 +1486,7 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "EDO 02 l.176-178"
+        "EDO 16 l.100-102"
       ]
     },
     {
@@ -1494,8 +1495,8 @@
       "sens": "produit",
       "portee": "chapitre",
       "ref": [
-        "EDO 02 l.101",
-        "EDO 02 l.204"
+        "EDO 16 l.27",
+        "EDO 18 l.12"
       ]
     },
     {
@@ -1504,8 +1505,8 @@
       "sens": "lu",
       "portee": "chapitre",
       "ref": [
-        "EDO 02 l.27",
-        "EDO 02 l.73"
+        "EDO 14 l.17",
+        "EDO 15 l.5"
       ]
     },
     {
@@ -1514,8 +1515,8 @@
       "sens": "lu",
       "portee": "chapitre",
       "ref": [
-        "EDO 02 l.68",
-        "EDO 02 l.193"
+        "EDO 14 l.57",
+        "EDO 17 l.13"
       ]
     },
     {
@@ -1524,7 +1525,7 @@
       "sens": "lu",
       "portee": "campagne",
       "ref": [
-        "EDO 02 l.48"
+        "EDO 14 l.37"
       ]
     },
     {
@@ -1533,8 +1534,8 @@
       "sens": "lu",
       "portee": "campagne",
       "ref": [
-        "EDO 02 l.75",
-        "EDO 02 l.186"
+        "EDO 15 l.7",
+        "EDO 17 l.7"
       ]
     },
     {
@@ -1543,7 +1544,7 @@
       "sens": "lu",
       "portee": "campagne",
       "ref": [
-        "EDO 02 l.184"
+        "EDO 17 l.5"
       ]
     },
     {
@@ -1552,8 +1553,8 @@
       "sens": "produit",
       "portee": "chapitre",
       "ref": [
-        "EDO 02 l.103",
-        "EDO 02 l.170"
+        "EDO 16 l.29",
+        "EDO 16 l.94"
       ]
     },
     {
@@ -1562,9 +1563,9 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "EDO 02 l.193",
-        "EDO 02 l.272",
-        "EDO 02 l.315"
+        "EDO 17 l.13",
+        "EDO 19 l.66",
+        "EDO 19 l.108"
       ]
     },
     {
@@ -1573,7 +1574,7 @@
       "sens": "produit",
       "portee": "chapitre",
       "ref": [
-        "EDO 02 l.73-75"
+        "EDO 15 l.5-7"
       ]
     },
     {
@@ -1582,7 +1583,7 @@
       "sens": "produit",
       "portee": "chapitre",
       "ref": [
-        "EDO 02 l.186"
+        "EDO 17 l.7"
       ]
     }
   ],
@@ -1591,32 +1592,32 @@
       "id": "dur1",
       "texte": "Le livre ne donne aucune durée en séances ni en jours de jeu pour le chapitre. Repères : deux heures de voyage depuis le départ jusqu'à l'embuscade ; arrivée à l'Auberge des Sept Rayons à la tombée de la nuit ; voyage repris le lendemain",
       "ref": [
-        "EDO 02 l.13",
-        "EDO 02 l.180",
-        "EDO 02 l.184"
+        "EDO 14 l.5",
+        "EDO 16 l.104",
+        "EDO 17 l.5"
       ]
     },
     {
       "id": "dur2",
       "texte": "Difficulté : aucun niveau de dangerosité chiffré. Les mutants sont déjà blessés (1 à 4 Blessures) et surpris ; fuite après deux morts. Le MJ doit s'assurer que les Personnages trouvent le corps de Lieberung et les deux lettres, quelle que soit la variante",
       "ref": [
-        "EDO 02 l.34",
-        "EDO 02 l.83",
-        "EDO 02 l.247-251"
+        "EDO 14 l.23",
+        "EDO 16 l.9",
+        "EDO 19 l.41-45"
       ]
     },
     {
       "id": "dur3",
       "texte": "Les soins ne doivent pas être trop fréquents « pour ne pas que les joueurs se sentent trop en sécurité » ; le Doktor est disponible si le MJ est « d'humeur miséricordieuse »",
       "ref": [
-        "EDO 02 l.193"
+        "EDO 17 l.13"
       ]
     },
     {
       "id": "dur4",
       "texte": "Option : si le groupe a déjà souffert de blessures et craint un ennemi trop puissant, la paranoïa de l'embuscade inexistante en est renforcée",
       "ref": [
-        "EDO 02 l.68"
+        "EDO 14 l.57"
       ]
     }
   ],
@@ -1625,228 +1626,243 @@
       "id": "comp1",
       "texte": "Tableau Météo par saison (Temps sec, Beau temps, Pluie, Pluie diluvienne, Neige, Blizzard), jet au début de chaque étape ; effets : pluie visibilité 25 m et -10 armes à distance, diluvienne -10 tests physiques / -20 distance / poudre inutilisable, neige Résistance +20 sinon Exténué.",
       "categorie": "regle",
-      "pourCeChapitre": "Trajet en diligence jusqu'à l'Auberge des Sept Rayons (EDO 02 l.182) et reste du voyage vers Altdorf ; Hultz/chevaux emballés (EDO 02 l.27) et poursuite sous les arbres (EDO 02 l.77-85).",
+      "pourCeChapitre": "Trajet en diligence jusqu'à l'Auberge des Sept Rayons (EDO 17 l.3) et reste du voyage vers Altdorf ; Hultz/chevaux emballés (EDO 14 l.17) et poursuite sous les arbres (EDO 16 l.3-11).",
       "ref": [
-        "EDOC 08 l.48-84"
+        "EDOC 052 l.3-37"
       ]
     },
     {
       "id": "comp2",
       "texte": "Option Attraper froid : Test d'Exposition en fin d'étape sous pluie/neige sans manteau ni tente ; maladies Rhume commun et Pneumonie (contraction, incubation, durée, symptômes).",
       "categorie": "regle",
-      "pourCeChapitre": "Chevaux retrouvés dans les bois (EDO 02 l.168) et trajet jusqu'à la nuit aux Sept Rayons (EDO 02 l.180-184).",
+      "pourCeChapitre": "Chevaux retrouvés dans les bois (EDO 16 l.92) et trajet jusqu'à la nuit aux Sept Rayons (EDO 16 l.104, EDO 17 l.3-5).",
       "ref": [
-        "EDOC 08 l.88-125"
+        "EDOC 052 l.41-78"
       ]
     },
     {
       "id": "comp3",
       "texte": "Activités de voyage (une par étape ; échec = Exténué) : Plein air, Approvisionnement, Recueillir des informations (Ragot, DR = questions), Rester aux aguets (Perception : pas surpris), Établir des cartes, Pratiquer une Compétence, Récupérer, Monter un camp, Gagner sa vie.",
       "categorie": "regle",
-      "pourCeChapitre": "Étapes de route avant/après l'embuscade ; Rester aux aguets s'oppose à l'État Surpris de Gunnar et à la panique des chevaux (EDO 02 l.13-27) ; Recueillir des informations / rumeurs aux Sept Rayons (EDO 02 l.182-184).",
+      "pourCeChapitre": "Étapes de route avant/après l'embuscade ; Rester aux aguets s'oppose à l'État Surpris de Gunnar et à la panique des chevaux (EDO 14 l.5-17) ; Recueillir des informations / rumeurs aux Sept Rayons (EDO 17 l.3-5).",
       "ref": [
-        "EDOC 08 l.129-180"
+        "EDOC 053 l.3-54"
       ]
     },
     {
       "id": "comp4",
       "texte": "Étapes du voyage : nombre d'étapes modulé par le Mouvement le plus faible, réduction par Test d'Orientation/Savoir ; distances et exemple Altdorf-Middenheim.",
       "categorie": "regle",
-      "pourCeChapitre": "Découpage du trajet Bögenhafen/Altdorf du chapitre : Auberge des Sept Rayons = dernier arrêt avant Altdorf (EDO 02 l.180-182).",
+      "pourCeChapitre": "Découpage du trajet Bögenhafen/Altdorf du chapitre : Auberge des Sept Rayons = dernier arrêt avant Altdorf (EDO 16 l.104, EDO 17 l.3).",
       "ref": [
-        "EDOC 08 l.21-42"
+        "EDOC 050 l.3-24"
       ]
     },
     {
       "id": "comp5",
       "texte": "Rencontre fortuite Route à péage (66-75) : péage tenu par noble, intérêt commercial ou entreprise privée, frais selon le Statut social, renvoi aux Postes de péages (p.40 du compagnon).",
       "categorie": "peage",
-      "pourCeChapitre": "Tronçon de route entre la diligence renversée et les Sept Rayons (EDO 02 l.180-182), ou les patrouilleurs routiers de Pflaster qui amendent et acceptent des pots-de-vin (EDO 02 l.97-101, EDO 02 l.289).",
+      "pourCeChapitre": "Tronçon de route entre la diligence renversée et les Sept Rayons (EDO 16 l.104, EDO 17 l.3), ou les patrouilleurs routiers de Pflaster qui amendent et acceptent des pots-de-vin (EDO 16 l.23-27, EDO 19 l.82).",
       "ref": [
-        "EDOC 08 l.213"
+        "EDOC 054 l.34"
       ]
     },
     {
       "id": "comp6",
       "texte": "Rencontres fortuites : Environnement suspect (1-10), Champ de bataille (11-20), Déplacement de masse (21-30), Oh non pas eux (31-40, Delberz Trötte), Tentations sur la route (41-50), Mauvaise influence (51-65), La chose qui ne devrait pas être (76-80), La Providence (81-90), Un ami dans le besoin (91-00).",
       "categorie": "rencontre",
-      "pourCeChapitre": "Trajet avant l'embuscade (EDO 02 l.11) et trajet vers Sept Rayons où le chapitre invite à croiser diligences, caravane de marchands, cavalerie (EDO 02 l.180) ; Environnement suspect/Champ de bataille nourrissent l'option Rien à signaler (EDO 02 l.64) et la paranoïa.",
+      "pourCeChapitre": "Trajet avant l'embuscade (EDO 14 l.3) et trajet vers Sept Rayons où le chapitre invite à croiser diligences, caravane de marchands, cavalerie (EDO 16 l.104) ; Environnement suspect/Champ de bataille nourrissent l'option Rien à signaler (EDO 14 l.53) et la paranoïa.",
       "ref": [
-        "EDOC 08 l.207-216"
+        "EDOC 054 l.28-37"
       ]
     },
     {
       "id": "comp7",
       "texte": "Rencontres dangereuses : Voyage fatigant (1-10), Voleurs (11-20, Wolmar Rotte, Wilhelm Kind), Territoire hostile (21-30, embuscade/Discrétion Rural), Terre empoisonnée (31-40), Même la nature vous déteste (41-50), Très mauvais temps (51-70), Équipement essentiel endommagé (71-80), Conditions répugnantes / Vérole du Tanneur (81-90), Monture en fuite (91-00).",
       "categorie": "rencontre",
-      "pourCeChapitre": "Territoire hostile et Monture en fuite font écho à l'embuscade et aux chevaux emballés (EDO 02 l.27, EDO 02 l.73-75) puis retrouvés dans les bois (EDO 02 l.168) ; Conditions répugnantes pour l'auberge bondée (EDO 02 l.184).",
+      "pourCeChapitre": "Territoire hostile et Monture en fuite font écho à l'embuscade et aux chevaux emballés (EDO 14 l.17, EDO 15 l.5-7) puis retrouvés dans les bois (EDO 16 l.92) ; Conditions répugnantes pour l'auberge bondée (EDO 17 l.5).",
       "ref": [
-        "EDOC 08 l.225-233"
+        "EDOC 054 l.46-54"
       ]
     },
     {
       "id": "comp8",
       "texte": "Rencontres positives : Bonne compagnie, Voilà qui est utile, Un merveilleux hébergement (guérit tout État persistant), Temps libre, Un mot gentil, Raccourci, Voyage tranquille (guérit toutes Blessures).",
       "categorie": "rencontre",
-      "pourCeChapitre": "Récompense d'un Succès Impressionnant sur le trajet ; Un merveilleux hébergement / Voyage tranquille en substitut ou complément au médecin des Sept Rayons (EDO 02 l.191-193) et à la nuit d'auberge (EDO 02 l.182).",
+      "pourCeChapitre": "Récompense d'un Succès Impressionnant sur le trajet ; Un merveilleux hébergement / Voyage tranquille en substitut ou complément au médecin des Sept Rayons (EDO 17 l.11-13) et à la nuit d'auberge (EDO 17 l.3).",
       "ref": [
-        "EDOC 08 l.186-198"
+        "EDOC 054 l.7-19"
       ]
     },
     {
       "id": "comp9",
       "texte": "Improvisation : le MJ invente la réponse, le PNJ interrogé invente aussi ce qu'il croit vrai, Test d'Intuition possible.",
       "categorie": "regle",
-      "pourCeChapitre": "Rumeurs et clientèle de l'Auberge des Sept Rayons (EDO 02 l.184) ; patrouilleurs interrogés sur Kastor et les lettres (EDO 02 l.176-178).",
+      "pourCeChapitre": "Rumeurs et clientèle de l'Auberge des Sept Rayons (EDO 17 l.5) ; patrouilleurs interrogés sur Kastor et les lettres (EDO 16 l.100-102).",
       "ref": [
-        "EDOC 08 l.147-153"
+        "EDOC 053 l.21-27"
       ]
     },
     {
       "id": "comp10",
       "texte": "Mutants bandits et sauvages : ~trois quarts des attaques d'hommes-bêtes sur les routes sont des mutants ; familles qui déposent de la nourriture ; mutants tolérés par les hommes-bêtes, inférieurs aux ungors ; le texte cite explicitement la rencontre du chapitre 2 comme typique de leur mode opératoire.",
       "categorie": "lieu",
-      "pourCeChapitre": "Bande de Knud Cratinx (EDO 02 l.9, EDO 02 l.79-85), brigands mutants (EDO 02 l.232-251) et Knud (EDO 02 l.253-266) : contexte et sens de leur fuite en forêt après deux morts (EDO 02 l.83).",
+      "pourCeChapitre": "Bande de Knud Cratinx (EDO 13 l.9, EDO 16 l.5-11), brigands mutants (EDO 19 l.27-45) et Knud (EDO 19 l.47-60) : contexte et sens de leur fuite en forêt après deux morts (EDO 16 l.9).",
       "ref": [
-        "EDOC 12 l.40-52"
+        "EDOC 083 l.3-15"
       ]
     },
     {
       "id": "comp11",
       "texte": "Mutants secrets et mutants cultistes : mutants cachés par la famille ou parmi les indigents ; mutants cultistes qui servent le Chaos ; Décret de l'Empereur sur les mutants.",
       "categorie": "regle",
-      "pourCeChapitre": "Rolf Hurtsis, ancien voleur à la cagoule de sac, évadé de prison et reconnu par un Roublard/citadin (EDO 02 l.19-25) : motif de la honte/dissimulation ; Document 2.",
+      "pourCeChapitre": "Rolf Hurtsis, ancien voleur à la cagoule de sac, évadé de prison et reconnu par un Roublard/citadin (EDO 14 l.9-15) : motif de la honte/dissimulation ; Document 2.",
       "ref": [
-        "EDOC 12 l.15-38"
+        "EDOC 079 l.13-15",
+        "EDOC 080 l.3-5",
+        "EDOC 081 l.3-11",
+        "EDOC 082 l.3-8"
       ]
     },
     {
       "id": "comp12",
       "texte": "Créer des mutants : une mutation suffit, rarement plus de quatre ; tableaux Mutations physiques (colonnes Toute Puissance/Khorne/Nurgle/Slaanesh/Tzeentch), Tête bestiale, Obsessions, Mutations mentales ; mutation visible = pénalités de Sociabilité, fuite, Garde, répurgateurs.",
       "categorie": "regle",
-      "pourCeChapitre": "Mutations des brigands (Terenz Crétin, Mikael Tête bestiale (Chien), Johann Tête pointue, Erik Pattes (Chèvre)) EDO 02 l.245-251, Rolf Chair putréfiée EDO 02 l.228-230, Knud Écailles épineuses EDO 02 l.264 ; EDO 02 l.236 renvoie à la p.147 pour leur description.",
+      "pourCeChapitre": "Mutations des brigands (Terenz Crétin, Mikael Tête bestiale (Chien), Johann Tête pointue, Erik Pattes (Chèvre)) EDO 19 l.39-45, Rolf Chair putréfiée EDO 19 l.23-25, Knud Écailles épineuses EDO 19 l.58 ; EDO 19 l.31 renvoie à la p.147 pour leur description.",
       "ref": [
-        "EDOC 12 l.54-63",
-        "EDOC 12 l.67-70",
-        "EDOC 12 l.114-117",
-        "EDOC 12 l.150",
-        "EDOC 12 l.200"
+        "EDOC 084 l.3-12",
+        "EDOC 084 l.16-19",
+        "EDOC 084 l.63-66",
+        "EDOC 084 l.99",
+        "EDOC 084 l.149"
       ]
     },
     {
       "id": "comp13",
       "texte": "Entrées de mutation correspondant aux PNJ de la rencontre : Crétin (-40 Int, Stupide), Tête pointue (Stupide, -5 Int, -10 Soc, +1 PA tête), Chair putréfiée (Peur 3, -20 Soc), Pattes (+1 Mouvement), Tête bestiale Chien (Morsure +5, Sens aiguisé Odorat).",
       "categorie": "regle",
-      "pourCeChapitre": "Fiches Terenz, Mikael, Johann, Erik, Rolf (EDO 02 l.212-262) : descriptions de mutation à reporter dans les traits de chaque brigand.",
+      "pourCeChapitre": "Fiches Terenz, Mikael, Johann, Erik, Rolf (EDO 19 l.7-56) : descriptions de mutation à reporter dans les traits de chaque brigand.",
       "ref": [
-        "EDOC 12 l.67",
-        "EDOC 12 l.70",
-        "EDOC 12 l.114-115",
-        "EDOC 12 l.117",
-        "EDOC 12 l.150"
+        "EDOC 084 l.16",
+        "EDOC 084 l.19",
+        "EDOC 084 l.63-64",
+        "EDOC 084 l.66",
+        "EDOC 084 l.99"
       ]
     },
     {
       "id": "comp14",
       "texte": "Option L'ennemi est parmi nous : la Main Pourpre infiltre le groupe via un PNJ allié (ou un PJ consentant) qui fait rapport à chaque ville.",
       "categorie": "scenario-annexe",
-      "pourCeChapitre": "Dame Isolde, Janna, Marie, Phillipe, Ernst, cochers de la diligence (EDO 02 l.27, EDO 02 l.75) comme taupes potentielles ; Kastor et les lettres (EDO 02 l.87-95).",
+      "pourCeChapitre": "Dame Isolde, Janna, Marie, Phillipe, Ernst, cochers de la diligence (EDO 14 l.17, EDO 15 l.7) comme taupes potentielles ; Kastor et les lettres (EDO 16 l.13-21).",
       "ref": [
-        "EDOC 13 l.103-111"
+        "EDOC 091 l.33-41"
       ]
     },
     {
       "id": "comp15",
       "texte": "Option On se connait non ? du chapitre : Kastor vivant, prêtre-sorcier avec cultistes ; le compagnon fournit la Carrière Magus du culte de Tzeentch (Acolyte du culte Bronze 1, Magus Argent 4, Élu de Tzeentch Or 1, Maître Magus Or 2) et les cultistes/acolytes génériques avec chances de mutation et colonne Tzeentch.",
       "categorie": "pnj",
-      "pourCeChapitre": "Variante « On se connait, non ? », où Lieberung est sorcier ou Magus du culte de Tzeentch (EDO 02 l.50-56) ; Kastor y est le Magister impedimentae (EDO 02 l.108).",
+      "pourCeChapitre": "Variante « On se connait, non ? », où Lieberung est sorcier ou Magus du culte de Tzeentch (EDO 14 l.39-45) ; Kastor y est le Magister impedimentae (EDO 16 l.33).",
       "ref": [
-        "EDOC 13 l.113-143",
-        "EDOC 13 l.152-208"
+        "EDOC 092 l.3-7",
+        "EDOC 093 l.3-9",
+        "EDOC 094 l.3-7",
+        "EDOC 095 l.3-13",
+        "EDOC 097 l.3-21",
+        "EDOC 098 l.3-41"
       ]
     },
     {
       "id": "comp16",
       "texte": "Organisation de la Main Pourpre : cellules de neuf, Ordo Impedimentae/Novitiae/Terribilis, Magistri, Triumvirat, Magister Magistri, Cercle intérieur ; symbole de la main violette ; méthodes ; rivaux (Couronne Rouge, répurgateurs du Marteau d'argent).",
       "categorie": "lieu",
-      "pourCeChapitre": "Kastor Lieberung, membre de longue date de la Main Pourpre venu de Middenheim (EDO 02 l.87-89) et le 'Magister impedimentae' (EDO 02 l.108-125) : explicite le rôle de l'Ordo Impedimentae.",
+      "pourCeChapitre": "Kastor Lieberung, membre de longue date de la Main Pourpre venu de Middenheim (EDO 16 l.13-15) et le 'Magister impedimentae' (EDO 16 l.33-50) : explicite le rôle de l'Ordo Impedimentae.",
       "ref": [
-        "EDOC 13 l.30-79"
+        "EDOC 088 l.3-9",
+        "EDOC 089 l.3-20",
+        "EDOC 090 l.3-16",
+        "EDOC 091 l.3-9"
       ]
     },
     {
       "id": "comp17",
       "texte": "Sources de Dhar (+1 à +3 DR), Canaliser Dhar, Lancer des Sorts avec Dhar (Surincantations par +1 DR, doubles = Influence corruptrice, chiffre 8 / 88), Influence maléfique de Tzeentch (9 / 99, Empreint de Magie, Horreur rose).",
       "categorie": "regle",
-      "pourCeChapitre": "Variante 'On se connait, non ?' avec Lieberung sorcier et variante skavens à malepierre (EDO 02 l.58-62) : malepierre dans boîte doublée de plomb = source de Dhar.",
+      "pourCeChapitre": "Variante 'On se connait, non ?' avec Lieberung sorcier et variante skavens à malepierre (EDO 14 l.47-51) : malepierre dans boîte doublée de plomb = source de Dhar.",
       "ref": [
-        "EDOC 13 l.211-232",
-        "EDOC 13 l.248-258"
+        "EDOC 098 l.44-55",
+        "EDOC 099 l.3-5",
+        "EDOC 100 l.3-7",
+        "EDOC 101 l.3-13"
       ]
     },
     {
       "id": "comp18",
       "texte": "Nouveaux talents de cultiste de Tzeentch : Bénédiction de Tzeentch, Disciple du changement (relancer deux fois les mutations), Double vie (deuxième Carrière parallèle), Empreint de Magie.",
       "categorie": "regle",
-      "pourCeChapitre": "Équipement de PNJ cultiste ou Lieberung sorcier (EDO 02 l.50-56) ; identité secrète/double vie du sosie dont un PJ prend la place pour l'héritage (EDO 02 l.87-95, EDO 02 l.129-180).",
+      "pourCeChapitre": "Équipement de PNJ cultiste ou Lieberung sorcier (EDO 14 l.39-45) ; identité secrète/double vie du sosie dont un PJ prend la place pour l'héritage (EDO 16 l.13-21, EDO 16 l.54-104).",
       "ref": [
-        "EDOC 13 l.85-101",
-        "EDOC 13 l.254"
+        "EDOC 091 l.15-31",
+        "EDOC 101 l.9"
       ]
     },
     {
       "id": "comp19",
       "texte": "Sorts du Chaos et du Domaine de Tzeentch dont La Main Pourpre (marque violette sur les paumes d'un conspirateur), Feu bleu/rose de Tzeentch (horreurs si 0 Blessure sous En flammes), Éclair du changement, Allure démoniaque, etc.",
       "categorie": "regle",
-      "pourCeChapitre": "Sorcier-prêtre Lieberung dans la variante 'On se connait, non ?' qui vainc les mutants par la magie (EDO 02 l.50-56).",
+      "pourCeChapitre": "Sorcier-prêtre Lieberung dans la variante 'On se connait, non ?' qui vainc les mutants par la magie (EDO 14 l.39-45).",
       "ref": [
-        "EDOC 13 l.264-575",
-        "EDOC 13 l.483"
+        "EDOC 103 l.3-131",
+        "EDOC 104 l.3-184",
+        "EDOC 104 l.92"
       ]
     },
     {
       "id": "comp20",
       "texte": "Horreurs de Tzeentch (rose/bleue), Furies du Chaos, Traits Dédoublement et Feu de Tzeentch, option Horreurs aléatoires.",
       "categorie": "pnj",
-      "pourCeChapitre": "Menace de renfort si la rencontre bascule vers la variante magique (EDO 02 l.50-56) ; non nécessaire dans la version de base.",
+      "pourCeChapitre": "Menace de renfort si la rencontre bascule vers la variante magique (EDO 14 l.39-45) ; non nécessaire dans la version de base.",
       "ref": [
-        "EDOC 13 l.576-635"
+        "EDOC 104 l.185-187",
+        "EDOC 105 l.3-28",
+        "EDOC 106 l.3-29"
       ]
     },
     {
       "id": "comp21",
       "texte": "Emmaretta, chasseuse (Bronze 4) félin-garou voyageant seule vers la ville avec l'argent de la caution de son amoureux Klaus ; deux grands félins la suivent ; Test de Savoir (Astronomie/Astrologie) pour la pleine Mannslieb ; Métamorphe ; piste pour garde corrompu, bandits.",
       "categorie": "scenario-annexe",
-      "pourCeChapitre": "Voyageuse croisée sur la route avant l'embuscade ou entre l'auberge des Sept Rayons et Altdorf (EDO 02 l.180-182, EDO 02 l.11) ; variante loups-garous ou malédiction proposée par le compagnon (EDOC 14 l.65-67).",
+      "pourCeChapitre": "Voyageuse croisée sur la route avant l'embuscade ou entre l'auberge des Sept Rayons et Altdorf (EDO 16 l.104, EDO 17 l.3, EDO 14 l.3) ; variante loups-garous ou malédiction proposée par le compagnon (EDOC 108 l.59-61).",
       "ref": [
-        "EDOC 14 l.7-67"
+        "EDOC 108 l.3-61"
       ]
     },
     {
       "id": "comp22",
       "texte": "Trait Métamorphe (créature) et profil Grand félin (Frappe mortelle, Furtif, Perception -20 pour les repérer).",
       "categorie": "regle",
-      "pourCeChapitre": "Fiches de créatures associées à Emmaretta, rencontre annexe sur la route (EDO 02 l.180-182).",
+      "pourCeChapitre": "Fiches de créatures associées à Emmaretta, rencontre annexe sur la route (EDO 16 l.104, EDO 17 l.3).",
       "ref": [
-        "EDOC 14 l.41-61"
+        "EDOC 108 l.35-55"
       ]
     },
     {
       "id": "comp23",
       "texte": "Un ami dans le besoin : nuit pluvieuse sur la route de Helmgart, sanctuaire de Taal, fantôme de Johann Gespenst (Peur 2, Éthéré, Instable), restes à enterrer (2 CO la tombe), sœur Greta, quatre rubis de 15 CO.",
       "categorie": "scenario-annexe",
-      "pourCeChapitre": "Étape nocturne entre l'embuscade et les Sept Rayons si les PJ doivent voyager de nuit (EDO 02 l.180-182), l'aubergiste qui décourage le départ rappelle l'auberge de La Diligence/Sept Rayons (EDO 02 l.182-184) ; décors et rencontre sur patrouilleurs évités (EDO 02 l.97).",
+      "pourCeChapitre": "Étape nocturne entre l'embuscade et les Sept Rayons si les PJ doivent voyager de nuit (EDO 16 l.104, EDO 17 l.3), l'aubergiste qui décourage le départ rappelle l'auberge de La Diligence/Sept Rayons (EDO 17 l.3-5) ; décors et rencontre sur patrouilleurs évités (EDO 16 l.23).",
       "ref": [
-        "EDOC 14 l.70-108"
+        "EDOC 109 l.3-41"
       ]
     },
     {
       "id": "comp24",
       "texte": "Dans le scénario « Un ami dans le besoin » : la ville la plus proche a un cimetière entretenu par un prêtre de Morr, peut-être aussi une Guilde des Pleureuses ; une tombe individuelle avec pierre tombale coûte 2 CO, l'inhumation en fosse commune non marquée est gratuite.",
       "categorie": "lieu",
-      "pourCeChapitre": "Corps des victimes préparés à l'auberge-relais pour l'augure de Morr et archives de Verena (EDO 02 l.172-180).",
+      "pourCeChapitre": "Corps des victimes préparés à l'auberge-relais pour l'augure de Morr et archives de Verena (EDO 16 l.96-104).",
       "ref": [
-        "EDOC 14 l.100"
+        "EDOC 109 l.33"
       ]
     }
   ]

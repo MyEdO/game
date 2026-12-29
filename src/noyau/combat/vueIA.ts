@@ -211,7 +211,7 @@ export function ciblesDeStructureIA(battle: BattleState, acteur: Combatant, cat:
 /** `c`, à bord d'un véhicule sans ponts où ni pièce ni station ne l'occupe, ou à pied, libre de tout adversaire, contre un
  *  véhicule en marche de son camp, y prend par le geste du joueur une place vide qui sert : une pièce que l'équipe et la
  *  réserve permettent de tirer (`refusDeLaPiece`), sinon une station qui donne un geste, sinon il aborde l'engin qu'il combat
- *  (`abordageVoulu`). Il ne saute que s'il a au moins une chance sur deux (`maison`). EW 16 l.29-31 ; EDOC 07 l.328-330 */
+ *  (`abordageVoulu`). Il ne saute que s'il a au moins une chance sur deux (`maison`). EW 16 l.29-31 ; EDOC 047 l.19-21 */
 export function prendreUnePlaceUtile(get: Get, c: Combatant): void {
   const { battle, scene, catalogue: cat } = get();
   const coque = battle && vehiculeDeBord(battle.combatants, c, cat);
@@ -269,7 +269,7 @@ function zoneDuDesengagementAVenir(scene: Scene, battle: BattleState, enemy: Com
 
 /** Les adversaires que le dieu de `c`, que nul joueur ne tient, lui interdit, tant qu'une autre cible lui reste, et ceux que
  *  sa prudence refuse (`refusDuPrudent`) ; jamais celle que son tour lui impose (`cibleImposee`). LDB 40 l.25-31 ; LDB 21 l.33 ;
- *  VDM 08 l.548 */
+ *  VDM 51 l.312 */
 export function ciblesInterdites(get: Get, c: Combatant): ReadonlySet<string> {
   const { battle, gameTime, catalogue: cat } = get();
   const campAdverse = campOf(c) === 'hostile' ? 'groupe' : 'hostile';
@@ -330,7 +330,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
     if (!vusPourUnSort.has(c.id)) vusPourUnSort.set(c.id, !sortSansVoirSaCible(get(), enemy, c));
     return vusPourUnSort.get(c.id)!;
   };
-  // Qui contrerait d'office l'incantation sur chaque cible (`contreLanceurPrevu`), et les chances de ses Tests. LDB 46 l.156
+  // Qui contrerait d'office l'incantation sur chaque cible (`contreLanceurPrevu`), et les chances de ses Tests. LDB 46 l.159
   const contreurs = new Map<string, Combatant | undefined>();
   const contreurSur = (cible: Combatant): Combatant | undefined => {
     if (!contreurs.has(cible.id)) contreurs.set(cible.id, contreLanceurPrevu(counterspellCandidates(battle, scene, (c) => voileDuLieu(get(), c), enemy, cible, get().catalogue), get().catalogue));
@@ -349,7 +349,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   for (const { id, supportUid, prixDeLaLecture, pose } of lances) {
     const spell = resolveSpell(id, get().catalogue);
     if (!spell || spell.isRitual || (refusDeMagieDuTour(battle, spell) ?? refusDIncanter(get(), enemy, spell, supportUid) ?? refusDuSupport(get(), enemy, spell, supportUid))) continue; // `refusDuRituel`
-    if (partsDuSort(spell, get().catalogue).length && !autrePart(get(), enemy, spell, get().catalogue)) continue; // seule, sa part reste sans effet. VDM 15 l.406
+    if (partsDuSort(spell, get().catalogue).length && !autrePart(get(), enemy, spell, get().catalogue)) continue; // seule, sa part reste sans effet. VDM 98 l.37
     const data = supportUid === undefined ? spell : sortAuSupport(get(), enemy, spell, supportUid);
     const affects = filtreDeCiblesDuSort(data.target, undefined);
     const offensif = spellIsOffensive(data, get().catalogue);
@@ -417,7 +417,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
     portes: portesMagiquesPour(battle.zones ?? [], enemy).map((p) => ({ ...p, arrivee: placeDArrivee(scene, battle, enemy, p.arrivee, get().catalogue) })),
     ...(battle.action === null && battle.reachable.size > 0 ? { zonePosee: battle.reachable } : auContact && movement > 0 ? zoneDuDesengagementAVenir(scene, battle, enemy, get().catalogue) : {}),
     // La case que le geste a refusée à une décision de ce tour, qui n'approche pas de la cible imposée, ou qui
-    // rapproche d'une source de Peur après l'échec du Test (`retenuParLaPeur`, LDB 21 l.27), ou que sa prudence refuse (VDM 08 l.548).
+    // rapproche d'une source de Peur après l'échec du Test (`retenuParLaPeur`, LDB 21 l.27), ou que sa prudence refuse (VDM 51 l.312).
     deplacementRetenu: (to) => refuses.has(tileKey(to.x, to.y, to.z ?? 0)) || resteAussiLoinDe(scene, enemy, to, imposee) || (battle.fearGate === 'failed' && fearedSourcesTowards(get, battle, enemy, to).length > 0)
       || (prudent && !!refusDuPrudent(get, enemy, { chemin: cheminDuDeplacement(scene, battle, geom, geom.pos!, to, get().catalogue) ?? [] })),
     attaqueRetenue: (id) => ciblesRefusees.has(id),
@@ -440,7 +440,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
     // la décision sont fixées, et repassé tel quel aux ré-énumérations d'`aiApproachPlan`.
     losMemo: makeLosMemo(scene, voile, get().catalogue),
     memoDeLaDecision: nouveauMemoDeLaDecision(),
-    // « Servir cette pièce » (MDG 12) : postes de siège adjacents à l'équipe incomplète (`equipeComplete`) — KIND-AGNOSTIQUE (l'appelant
+    // « Servir cette pièce » (MDG 54-58) : postes de siège adjacents à l'équipe incomplète (`equipeComplete`) — KIND-AGNOSTIQUE (l'appelant
     // impur a la liste complète des combattants). Vide en scène sans emplacement → aucun candidat (parité golden).
     servablePostes: servablePostes(get().scene, enemy, battle.combatants, get().catalogue).filter(({ hull, poste }) => !poste.station && !equipeComplete(poste, battle.combatants, get().catalogue)
       && !enfreint(enemy, [portDe([poste.item])], get().gameTime, get().catalogue)

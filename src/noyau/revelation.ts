@@ -110,7 +110,7 @@ const leveesDuSort = (spellId: string, cat: Catalogue): EffectTrigger[] => {
   return [...new Set([...declenches].map((n) => n.trigger as EffectTrigger))];
 };
 
-/** `c` porte-t-il une tenue ou une armure, sous laquelle une mutation échappe au regard ? VDM 04 l.533 */
+/** `c` porte-t-il une tenue ou une armure, sous laquelle une mutation échappe au regard ? VDM 27 l.284 */
 const enTenue = (c: Combatant): boolean => (c.items ?? []).some((i) => !!i.equipped && sePorteAReception(i));
 
 /** Les maléfices que porte `c`, chacun avec ce qu'il lui reste et ce qui le lève. RM 48 l.51 */
@@ -119,10 +119,10 @@ const maleficesDe = (c: Combatant, cat: Catalogue): MaleficeRevele[] => sortsAct
   return { sort: spellId, levee: leveesDuSort(spellId, cat), ...(duree?.scale === 'rounds' ? { reste: { rounds: duree.left } } : duree?.scale === 'clock' ? { reste: { jusquA: duree.until } } : {}) };
 });
 
-/** Les effets durables de `c` qu'une Activité tient en réserve pour son prochain Test : les symboles d'Augure. VDM 03 l.485 ; VDM 07 l.297 */
+/** Les effets durables de `c` qu'une Activité tient en réserve pour son prochain Test : les symboles d'Augure. VDM 19 l.22 ; VDM 45 l.64 */
 const presagesDe = (c: Combatant): string[] => effetsAgissants(c).flatMap((e) => (e.effectId && e.source?.kind === 'activite' && e.passive?.some((o) => o.op === 'testMod' && o.usage === 'prochain') ? [e.effectId] : []));
 
-/** Les Attributs du corps. VDM 05 l.350 */
+/** Les Attributs du corps. VDM 33 l.120 */
 const ATTRIBUTS_PHYSIQUES = ['force', 'endurance', 'initiative', 'agilite', 'dexterite'] as const satisfies readonly CharKey[];
 
 /** Les métaux et les gemmes de l'objet `uid` de `c`. ISS 10 l.55 */
@@ -203,7 +203,7 @@ function dangersDeLObjet(s: EtatLu, it: ItemInstance): Extract<FaitRevele, { quo
   return [...(estUnPoison(fiche) || enduit ? ['poison' as const] : []), ...(etat?.repas && nuitHorsReussite(etat.repas, cat) ? ['gate' as const] : [])];
 }
 
-/** L'ouvrage qui referait l'objet `it`, aux Atouts, aux Défauts et au Sort qu'il porte ; `undefined` : nul ne le fabrique. HEPG 47 l.125 ; ADE II 04 l.25-36 */
+/** L'ouvrage qui referait l'objet `it`, aux Atouts, aux Défauts et au Sort qu'il porte ; `undefined` : nul ne le fabrique. HEPG 47 l.125 ; ADE II 21 l.25-36 */
 function ouvrageDeLObjet({ catalogue: cat }: EtatLu, it: ItemInstance): Extract<FaitRevele, { quoi: 'fabrication' }>['ouvrage'] {
   const fiche = entreeDe('trappings', it.trappingId, cat);
   if (!fiche) return undefined;
@@ -213,7 +213,7 @@ function ouvrageDeLObjet({ catalogue: cat }: EtatLu, it: ItemInstance): Extract<
   return cote && cote.materialsBrass !== null ? { dr: cote.dr, materiaux: cote.materialsBrass } : undefined;
 }
 
-/** Ce que `champs` disent de la mort de `c`. ADE II 02 l.826 ; VDM 09 l.464 */
+/** Ce que `champs` disent de la mort de `c`. ADE II 13 l.73 ; VDM 57 l.228 */
 function mortDe(s: EtatLu, c: Combatant, champs: RevelationAuLanceur['champs'] = []): MortRevelee {
   const deces = garanti(c.deces, c.id, 'décès');
   const auteurId = auteurDeLaCause(deces), entite = entiteDeLaCause(deces), auteur = auteurId ? acteursEnJeu(s).find((x) => x.id === auteurId) : undefined;
@@ -236,7 +236,7 @@ function corpsDeLaScene(s: EtatLu): Combatant[] {
   return [...acteurs, ...personnesHorsJeu(s)];
 }
 
-/** Les morts à `metres` au plus de `porteur`, tombés depuis `mois` mois au plus. VDM 09 l.464 */
+/** Les morts à `metres` au plus de `porteur`, tombés depuis `mois` mois au plus. VDM 57 l.228 */
 function mortsAutour(s: EtatLu, porteur: Combatant, metres: number, mois: number): Combatant[] {
   const { scene, catalogue } = s, centre = caseDuRegard(s, porteur);
   if (!scene || !centre) return [];
@@ -266,7 +266,7 @@ function presencesAutour(s: EtatLu, porteur: Combatant, lanceur: Combatant, metr
   });
 }
 
-/** Les objets à `metres` au plus de `porteur`, ou de `centre`, que `viser` retient des possessions d'un porteur : au sol, dans un décor qui en garde, puis parmi les possessions de ceux qui s'y tiennent et de `porteur`. VDM 04 l.290 */
+/** Les objets à `metres` au plus de `porteur`, ou de `centre`, que `viser` retient des possessions d'un porteur : au sol, dans un décor qui en garde, puis parmi les possessions de ceux qui s'y tiennent et de `porteur`. VDM 27 l.41 */
 export function objetsAutour(s: EtatLu, porteur: Combatant, metres: number, viser: (c: Combatant) => readonly Pick<ObjetVise, 'uid' | 'label'>[], centre = caseDuRegard(s, porteur)): (ObjetRevele & { id: string; pos: PresenceRevelee['pos'] })[] {
   const { scene, objetsAuSol, catalogue: cat, flags } = s;
   if (!scene || !centre) return [];
@@ -297,7 +297,7 @@ function objetsHabitesAutour(s: EtatLu, porteur: Combatant, metres: number, parm
   return objetsAutour(s, porteur, metres, (c) => objetsVisables(c, { dans: 'possessions' }, cat).filter(({ uid }) => { const esprit = c.items?.find((i) => i.uid === uid)?.etat?.esprit; return !!esprit && retenu(esprit); }));
 }
 
-/** Les lieux de `nature` à `metres` au plus du groupe, sur la carte du monde. LDB 48 l.702 ; VDM 06 l.506 ; DSLF 018 l.33 */
+/** Les lieux de `nature` à `metres` au plus du groupe, sur la carte du monde. LDB 48 l.700 ; VDM 39 l.265 ; DSLF 018 l.33 */
 function lieuxAutour(s: EtatLu, metres: number, nature: NonNullable<RevelationAuLanceur['nature']>): LieuRevele[] {
   const { worldMap, scene, catalogue: cat } = s, km = metres / 1000;
   const ici = lieuDuGroupe(s)?.id;
@@ -321,9 +321,9 @@ function lieuxAutour(s: EtatLu, metres: number, nature: NonNullable<RevelationAu
     .filter(({ id }) => TELLURIQUES.has(garanti(findArcanePhenomenonById(id, cat), id, 'phénomène arcanique').kind)).map(({ id }) => ({ phenomene: id, ...pres(lieu) })));
 }
 
-/** La Taille à partir de laquelle un lieu est une ville. MSRC 13 l.44-50 */
+/** La Taille à partir de laquelle un lieu est une ville. MSRC 40 l.43-49 */
 const TAILLE_D_UNE_VILLE = 3;
-/** Ce qui conduit ou borne une ligne de force : elle, sa jonction, la pierre levée. VDM 06 l.506 */
+/** Ce qui conduit ou borne une ligne de force : elle, sa jonction, la pierre levée. VDM 39 l.265 */
 const TELLURIQUES: ReadonlySet<string> = new Set(['ligne-de-force', 'nexus', 'pierre-gardienne']);
 
 /** Les êtres et les objets que des sorts en cours révèlent au siège local (`ActiveEffect.passive`), un héros lanceur les disant au sien seul. */
@@ -344,7 +344,7 @@ export function presencesRevelees(s: EtatLu): PresenceRevelee[] {
   return [...vus.values()];
 }
 
-/** Le cap, sur le plan de la scène, du Nord, de `cible` ou d'un objet perdu, vus de `lanceur`. LDB 47 l.241-247 ; RM 48 l.315 ; VDM 07 l.442 */
+/** Le cap, sur le plan de la scène, du Nord, de `cible` ou d'un objet perdu, vus de `lanceur`. LDB 47 l.241-247 ; RM 48 l.315 ; VDM 45 l.209 */
 function directionRevelee(s: EtatLu, lanceur: Combatant, cible: Combatant, { vers, objet }: Pick<RevelationAuLanceur, 'vers' | 'objet'>): FaitRevele {
   if (vers === 'objetPerdu') {
     const perdu = objetsPerdus(s).find((o) => o.id === objet), ou = caseDuRegard(s, lanceur);
@@ -374,7 +374,7 @@ export const pnjsAReveler = (s: Jeu, spell: Pick<SpellData, 'effects'>): Combata
   (opsRetenues(spell.effects, (n) => (n.op === 'reveler' && (n.quoi === 'personne' || n.quoi === 'parole')) || n.op === 'detourneDeLAuteur').next().done ? [] : pnjsEnVue(s));
 
 /** Fait parler `cible`, ou la personne connue `connu`, où qu'elle soit : son dialogue s'ouvre hors d'un combat, sinon elle livre un indice que le groupe
- *  ignore, à défaut rien. LDB 48 l.522 ; VDM 07 l.382 ; VDM 09 l.472 ; ADE I 04 l.125 */
+ *  ignore, à défaut rien. LDB 48 l.522 ; VDM 45 l.149 ; VDM 57 l.236 ; ADE I 23 l.48 */
 function faireParler(get: Get, set: Set, lanceur: Combatant, cible: Combatant, connu: string | undefined): FaitRevele {
   const s = get(), loin = connu === undefined ? undefined : [...personnesRencontrees(s, {}, lanceur), ...personnesRencontrees(s, { morts: true }, lanceur)].find((p) => p.id === connu);
   const scene = loin?.scene ?? s.scene, id = loin?.entite.id ?? cible.id, nom = loin?.label ?? (connu === undefined ? nomEnVue(s, cible.id) ?? nomDe(cible) : nomDe(garanti(placeDuHeros(s, connu), connu, 'recherché du monde').heros));
@@ -389,7 +389,7 @@ function faireParler(get: Get, set: Set, lanceur: Combatant, cible: Combatant, c
   return { quoi: 'parole', nom };
 }
 
-/** Révèle les portes dissimulées à `metres` au plus de `porteur`, sans Test, et rend leur nombre. VDM 07 l.353 */
+/** Révèle les portes dissimulées à `metres` au plus de `porteur`, sans Test, et rend leur nombre. VDM 45 l.120 */
 export function revelerLesPassages(get: Get, set: Set, porteur: Combatant, metres: number): number {
   const { scene } = get(), centre = caseDuRegard(get(), porteur);
   if (!scene || !centre) return 0;
@@ -399,7 +399,7 @@ export function revelerLesPassages(get: Get, set: Set, porteur: Combatant, metre
   return portes.length;
 }
 
-/** Révèle les portes dissimulées qu'atteint un passif `reveler` `passages` d'un membre du groupe, là où il vient de se poser. VDM 07 l.353 */
+/** Révèle les portes dissimulées qu'atteint un passif `reveler` `passages` d'un membre du groupe, là où il vient de se poser. VDM 45 l.120 */
 export function eclairerLesPassages(get: Get, set: Set): void {
   for (const h of get().party) for (const o of (h.activeEffects ?? []).flatMap((e) => e.passive ?? [])) {
     if (o.op === 'reveler' && o.quoi === 'passages' && typeof o.radiusM === 'number') revelerLesPassages(get, set, h, o.radiusM);

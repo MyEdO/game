@@ -1,4 +1,4 @@
-/** Le dressage d'une bête jugé au rayon avant l'achat, et la Cavalerie de choc qui s'apprend après la Guerre. AA 09 l.67, l.70, l.84 */
+/** Le dressage d'une bête jugé au rayon avant l'achat, et la Cavalerie de choc qui s'apprend après la Guerre. AA 68 l.5, l.7, l.21 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
@@ -35,7 +35,7 @@ function juger(id: string, de: number) {
   draineCascade(banc.getState);
 }
 
-describe('juger le dressage d’une bête avant de l’acheter (AA 09 l.67)', () => {
+describe('juger le dressage d’une bête avant de l’acheter (AA 68 l.5)', () => {
   beforeEach(() => {
     banc = ouvrirLeBanc();
     banc.recomposer(catalogueDuBanc({ 'marche-mode': 'sans-disponibilite' }));
@@ -84,7 +84,7 @@ describe('juger le dressage d’une bête avant de l’acheter (AA 09 l.67)', ()
   });
 });
 
-describe('Dressé (Cavalerie de choc) s’apprend par le Dressage (AA 09 l.70, l.84)', () => {
+describe('Dressé (Cavalerie de choc) s’apprend par le Dressage (AA 68 l.7, l.21)', () => {
   it('à la seule bête dressée pour la guerre', () => {
     banc = ouvrirLeBanc();
     const h = heros(true);

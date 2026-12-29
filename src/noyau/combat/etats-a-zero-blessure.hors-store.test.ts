@@ -30,7 +30,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
 
 /** #4911 — tout État posé à 0 Blessure a son fait, une fois, après la perte ;
  *  l'État que la prose de son producteur dit déjà (l'Hémorragie d'une passe de Chirurgie) n'a pas de ligne de plus.
- *  LDB 18 l.15 ; LDB 16 l.105 ; LDB 14 l.219 ; LDB 10 l.184. */
+ *  LDB 18 l.15 ; LDB 16 l.105 ; LDB 14 l.217 ; LDB 10 l.184. */
 
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const GRIFFES = { label: 'Griffes', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as unknown as Weapon;
@@ -88,7 +88,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
     expect(faitsDe(banc.getState().battle!.log.map((l) => l.entree)).filter((f) => f.genre === 'etat' && f.id === 'a-terre' && f.cible === gobelin.id && f.valeur === 1), 'À Terre dit une fois').toHaveLength(1);
   });
 
-  it('chute : le fait de la chute, puis la perte réelle, puis les faits de ses États, une fois chacun (LDB 15 l.80, l.84 ; MDG 13 l.682)', () => {
+  it('chute : le fait de la chute, puis la perte réelle, puis les faits de ses États, une fois chacun (LDB 15 l.80, l.84 ; MDG 70 l.33)', () => {
     const g = gobelinSaignant();
     g.station = 'greement' as never;
     const coque = combattantDeTest({ id: 'hull', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', upgrades: [{ id: 'nid-de-pie' }] });
@@ -102,7 +102,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
       ]);
   });
 
-  it('suffocation : la perte, puis les faits d’État, puis le décompte de BE Rounds (LDB 18 l.346)', () => {
+  it('suffocation : la perte, puis les faits d’État, puis le décompte de BE Rounds (LDB 18 l.344)', () => {
     const h = hardi();
     h.wounds.current = 1;
     h.activeEffects = [{ label: 'Ombres étrangleuses', bonus: 0, duration: { scale: 'rounds', left: 8 }, suffocates: true }];
@@ -114,7 +114,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
     ]);
   });
 
-  it('suffocation au-dessus de 0 Blessure : la perte, puis l’Avantage qu’elle emporte (LDB 18 l.346 ; LDB 14 l.219)', () => {
+  it('suffocation au-dessus de 0 Blessure : la perte, puis l’Avantage qu’elle emporte (LDB 18 l.344 ; LDB 14 l.217)', () => {
     const h = hardi(3);
     h.wounds.current = 5;
     h.activeEffects = [{ label: 'Ombres étrangleuses', bonus: 0, duration: { scale: 'rounds', left: 8 }, suffocates: true }];
@@ -124,7 +124,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
     ]);
   });
 
-  it('suffocation déjà à 0 Blessure : le fait d’Inconscient, puis le décompte (LDB 18 l.346)', () => {
+  it('suffocation déjà à 0 Blessure : le fait d’Inconscient, puis le décompte (LDB 18 l.344)', () => {
     const h = hardi();
     h.wounds.current = 0;
     h.activeEffects = [{ label: 'Ombres étrangleuses', bonus: 0, duration: { scale: 'rounds', left: 8 }, suffocates: true }];
@@ -143,7 +143,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
     expect(journal[iPerte - 1], 'le fait suit le coup qui le cause').toMatchObject({ sorte: 'coup', issue: { surSoi: true }, chiffres: { lieu: 'brasD' } });
   });
 
-  it('Oups ! « se blesse » : la Blessure perdue emporte l’Avantage (LDB 14 l.219)', () => {
+  it('Oups ! « se blesse » : la Blessure perdue emporte l’Avantage (LDB 14 l.217)', () => {
     seedBattleRng(1);
     const h = hardi(3);
     combat([h, gobelinSaignant()]);

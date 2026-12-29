@@ -1,6 +1,6 @@
 /**
  * Sauter sur une monture en marche, et tomber de selle le pied pris : joués par les gestes du noyau, au plateau, en route et
- * en coop. EDOC 07 l.176-182, l.326-330 ; AA 09 l.114-136 ; #4884
+ * en coop. EDOC 043 l.41-47, EDOC 047 l.17-21 ; AA 69 l.9-31 ; #4884
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { poserLEtat, retirerLEtat, stacks } from '../../engine/conditions';
@@ -58,7 +58,7 @@ const ATHLETISME = { skill: { id: 'athletisme' } }, CHEVAUCHER = { skill: expect
 const chutes = () => [...g().battle!.log.map((e) => e.entree)].flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'chute' ? [[e.fait.cible, e.fait.valeur]] : []));
 const etats = (id: string) => lu(id).conditions.map((c) => c.id).sort();
 
-describe('sauter sur une monture en marche (EDOC 07 l.326-330)', () => {
+describe('sauter sur une monture en marche (EDOC 047 l.17-21)', () => {
   it('à l’arrêt, la monture libre s’enfourche sans Test', () => {
     pre();
     g().monterEnSelle('m');
@@ -122,7 +122,7 @@ function tomber({ dr = -6, esquive = -1, avant = 0, h = {} }: { dr?: number; esq
   return vus;
 }
 
-describe('le pied dans l’étrier (EDOC 07 l.176-182)', () => {
+describe('le pied dans l’étrier (EDOC 043 l.41-47)', () => {
   it.each([[-6, true], [-2, false]])('tombé à %i DR, l’Esquive se demande ? %s', (dr, demandee) => {
     const vus = tomber({ dr });
     expect(vus.map((e) => e.teste)).toEqual([CHEVAUCHER, ...(demandee ? [ESQUIVE] : [])]);

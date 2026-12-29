@@ -128,7 +128,7 @@ export function gesteDArete(s: Jeu & Partial<CatalogueDeLaPartie>, geste?: Geste
     ? porteurDExploration(s)
     : battle ? porteurDeCombat(s, battle, geste === 'escalade') : { refus: { motif: 'niExplorationNiCombat' } };
   if ('refus' in v) return v;
-  // LDB 14 l.179 ; CRB 032 l.53 ; #2205
+  // LDB 14 l.177 ; CRB 032 l.53 ; #2205
   if (isRider(v.mobile) || isMount(v.mobile)) return { refus: PIED_A_TERRE };
   return { ...v, scene, battle };
 }
@@ -158,7 +158,7 @@ export function gestesDeplacantsOuverts(s: Jeu & Partial<CatalogueDeLaPartie>): 
 }
 
 /**
- * Atterrissage d'une chute VOLONTAIRE (LDB 15 l.82 ; CRB 032 l.43 ; EDO 01 l.231) : chaque TOMBANT subit SA hauteur — chute pleine
+ * Atterrissage d'une chute VOLONTAIRE (LDB 15 l.82 ; CRB 032 l.43 ; EDO 09 l.153) : chaque TOMBANT subit SA hauteur — chute pleine
  * (`metresRetenus`) sans Test, celle de sa rangée jetée dans `rangees` sinon (`fallFromTest`) ; à 0 m ou moins, AUCUN
  * Dégât (bypass EXPLICITE : `applyFall(c,0,rng)` ne garantit PAS 0 dégât seul, cf. son d10). Le Test TENTÉ consomme
  * l'Action (LDB 13 l.86-88, patron de l'`escalade` « surface »). Exploration : le PAS du groupe (`poserLeGroupe`, ses
@@ -199,13 +199,13 @@ function reglerLaChute(get: Get, set: Set, chute: ChuteVolontaire, rangees: read
   }
 }
 
-/** Le genre d'étape de la déclaration d'un tombant. LDB 15 l.82 ; EDO 01 l.231 */
+/** Le genre d'étape de la déclaration d'un tombant. LDB 15 l.82 ; EDO 09 l.153 */
 const DECLARATION_DE_CHUTE_KIND = 'declaration-de-chute';
 /** Le genre d'étape de la bande des tombants qui tentent le Test. LDB 15 l.82 */
 const CHUTE_VOLONTAIRE_KIND = 'chute-volontaire';
 
 /** Les voies d'une déclaration de chute, la DOMINANTE d'abord (celle que prend d'office un tombant qu'aucun humain ne
- *  tient, valeur d'ingénierie : la moindre hauteur, `soldeDeLAction`). LDB 15 l.82 ; EDO 01 l.231 */
+ *  tient, valeur d'ingénierie : la moindre hauteur, `soldeDeLAction`). LDB 15 l.82 ; EDO 09 l.153 */
 const VOIES_DE_CHUTE = [
   { key: 'suspendreTenter', tenter: true, suspendre: true },
   { key: 'tenter', tenter: true, suspendre: false },
@@ -228,7 +228,7 @@ const voieDominante = <V extends { refus?: RaisonDuRefus }>(voies: readonly V[])
 
 /** L'étape suivante de la chaîne de la chute, en fabrique indexée : la déclaration du premier tombant qui n'a pas déclaré
  *  (son « Annuler » sur la seule étape de l'initiateur), sinon la bande de ceux qui tentent le Test ; `null` s'il n'y a
- *  plus rien à déclarer ni à jeter. Patron `combat/contreSort.pousserLaSuiteDuContreSort`. LDB 15 l.82 ; EDO 01 l.231 */
+ *  plus rien à déclarer ni à jeter. Patron `combat/contreSort.pousserLaSuiteDuContreSort`. LDB 15 l.82 ; EDO 09 l.153 */
 function suiteDeLaChute(get: Get, chute: ChuteVolontaire): ((index: number) => BuiltCascadeStep | undefined) | null {
   const s = get();
   const declarant = chute.tombants.find((d) => d.tenter === undefined);
@@ -247,7 +247,7 @@ function suiteDeLaChute(get: Get, chute: ChuteVolontaire): ((index: number) => B
   const tentants = chute.tombants.filter((d) => d.tenter === true);
   if (!tentants.length) return null;
   const test = testDeRegle('chute', 'tenter', s.catalogue);
-  // La suspension est individuelle (EDO 01 l.231), même si tous jettent dans la même bande.
+  // La suspension est individuelle (EDO 09 l.153), même si tous jettent dans la même bande.
   const sauteurs = tentants.map((d) => ({
     actor: garanti(porteurParId(s, d.id), d.id, 'tombant'),
     metres: metresRetenus(chute, d),
@@ -369,7 +369,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     const cout = battle ? mouvementDeLaChute(plan, false, echelleDeMarche(battle, mover, echelle, cat)) : 0;
     if (battle && movementRemaining(battle, mover, echelle, cat, fuitSonAdversaire(battle, mover, plan.to, echelle)) < cout) return void refuserGeste(get, set, { motif: 'mouvementInsuffisant', qui: nomDe(mover), cout, ...echelleDuFait(scene), geste: 'sauter' });
     const tombants = tombantsDe(get, battle, mover);
-    // Membre VIVANT non debout : maison `chute-tombant-non-debout` (EDO 01 l.231, LDB 15 l.82).
+    // Membre VIVANT non debout : maison `chute-tombant-non-debout` (EDO 09 l.153, LDB 15 l.82).
     const nonDebout = tombants.find((c) => !estDebout(c));
     if (nonDebout && regle('chute-tombant-non-debout', cat) !== 'chute-pleine') return void refuserGeste(get, set, { motif: 'sauteurPasDebout', qui: nomDe(nonDebout) });
     if (battle) set({ battle: { ...battle, action: null, preview: null } });

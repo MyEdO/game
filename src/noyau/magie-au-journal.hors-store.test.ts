@@ -1,7 +1,7 @@
 /**
  * L'issue d'une incantation et d'une Focalisation au journal (#4574) : une entrée `incantation` ou `focalisation` que
- * l'application du jet dérive de son résultat, une seule source. Puissance totale : LDB 46 l.31, VDM 02 l.55 ;
- * Focalisation : LDB 46 l.128-132 ; Résilience : LDB 17 l.68.
+ * l'application du jet dérive de son résultat, une seule source. Puissance totale : LDB 46 l.31, VDM 10 l.55 ;
+ * Focalisation : LDB 46 l.131-135 ; Résilience : LDB 17 l.68.
  */
 import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

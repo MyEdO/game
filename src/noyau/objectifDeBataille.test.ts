@@ -62,7 +62,7 @@ describe('firstBlood', () => {
   const [h, allie, e] = [mk('h', 'heros', 4, 5), mk('allie', 'heros', 5, 5), mk('e', 'ennemi', 6, 5)];
   const duel = (...c: Combatant[]) => issue(bataille(c, 1, { type: 'firstBlood' }));
 
-  it('le camp qui saigne perd, un allié encore debout ou non ; l’adversaire d’abord quand les deux saignent. NADJ 06 l.175-177', () => {
+  it('le camp qui saigne perd, un allié encore debout ou non ; l’adversaire d’abord quand les deux saignent. NADJ 21 l.125-127', () => {
     expect([duel(h, e), duel(h, saigne(e)), duel(saigne(h), e), duel(saigne(h), allie, e), duel(saigne(h), saigne(e))]).toEqual([null, 'victoire', 'defaite', 'defaite', 'victoire']);
   });
 });

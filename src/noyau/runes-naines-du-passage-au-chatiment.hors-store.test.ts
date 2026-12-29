@@ -1,5 +1,5 @@
 /** Les runes naines du passage, de la serrure, du faux, de l'assaut, de la pièce cachée, du regard et des morts, sous chacun
- *  des deux cœurs. DPG 34 l.185-195, l.251-255, l.297-313, l.321-325, l.421-425 ; VDM 04 l.434 ; MyEdO/game#7464 */
+ *  des deux cœurs. DPG 34 l.185-195, l.251-255, l.297-313, l.321-325, l.421-425 ; VDM 27 l.185 ; MyEdO/game#7464 */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { SpellData } from '../data';
@@ -169,7 +169,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
     expect([cas(), cas(CACHE)]).toEqual([[CLAIR, CLAIR, CLAIR], [MASQUE, CLAIR, CLAIR]]);
   });
 
-  it('Vision lointaine : 1,5, 2 puis 4 milles au jour, rien de plus la nuit (MDG 06 l.265 ; l.195)', () => {
+  it('Vision lointaine : 1,5, 2 puis 4 milles au jour, rien de plus la nuit (MDG 29 l.134 ; l.66)', () => {
     const rayon = (n: number, heure: number) => spectateurDe({ ...emptyScene('lande', 40, 3), metresPerTile: 2 }, heure, [corps('h', 0, { items: n ? [grave(LOIN, n)] : [] })], { x: 0, y: 0 }, cat).radiusTiles;
     expect([1, 2, 3].map((n) => rayon(n, JOUR))).toEqual([1200, 1600, 3200]);
     expect([rayon(3, 0), rayon(0, JOUR)]).toEqual([rayon(0, 0), 40]);
@@ -199,13 +199,13 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
     });
   });
 
-  it('le cristal gravé de la Rune de Lumière éclaire comme une lanterne (ADE I 05 l.349)', () => {
+  it('le cristal gravé de la Rune de Lumière éclaire comme une lanterne (ADE I 30 l.59)', () => {
     const eclaire = (id: string) => combatantLights(corps('h', 0, { items: [{ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, equipped: true }] }), 2).map((l) => [l.radiusTiles, l.tone]);
     expect([eclaire('cristal-de-lumiere'), eclaire('relique')]).toEqual([[[coeur === '5e' ? 5 : 10, expect.anything()]], []]);
     expect(eclaire('cristal-de-lumiere')).toEqual(eclaire('lanterne'));
   });
 
-  it('Lever le voile : le lanceur voit à travers la brume le temps du Sort (VDM 04 l.434)', () => {
+  it('Lever le voile : le lanceur voit à travers la brume le temps du Sort (VDM 27 l.185)', () => {
     const c = corps('mage', 0);
     const flow = entreeDe('spells', 'lever-le-voile', cat)!.effects as unknown as { effet: { ops: GameOp[] } };
     applyOps(c, flow.effet.ops, { catalogue: cat, auteurId: 'mage', idNeuf: idsDeTest, rng: deDeLaPartie(deFixe(5)), label: 'Lever le voile', durationRounds: 4 } as never);

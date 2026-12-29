@@ -970,7 +970,7 @@ describe('le porteur `entite` du geste `valeur` (#3606 M1a à M1d)', () => {
     expect(marchand(jouer(ecrit, valeur(id, ['merchant'])))).toBeUndefined();
   });
 
-  it('le jeu de taverne se choisit au catalogue des jeux, sa mise de départ en sous (NADJ 04 l.72), entière et jamais négative ; un jeu hors du catalogue ou une mise négative ou fractionnaire est refusé (#3606 M1d)', () => {
+  it('le jeu de taverne se choisit au catalogue des jeux, sa mise de départ en sous (NADJ 14 l.84), entière et jamais négative ; un jeu hors du catalogue ou une mise négative ou fractionnaire est refusé (#3606 M1d)', () => {
     const pose = poser('humain', 1);
     const id = idDe(pose);
     const [premier, second] = TAVERN_GAMES;
@@ -2097,7 +2097,7 @@ describe('la carte du monde, document ouvert du menu Fichier, ses lieux et ses r
   });
 
   it('un lieu écrit sa taille, de 1 à 4, et l’écriture s’annule', () => {
-    // MSRC 13 l.44-50
+    // MSRC 40 l.43-49
     const s = jouer(ouvert(RELIEE), { geste: 'document', document: 'carte' }, { geste: 'selectionner', porteur: { sorte: 'lieu', id: 'x' } });
     const ecrit = jouer(s, valeur('lieu', 'x', ['taille'], 3));
     expect([carte(ecrit).places[0].taille, ecrit.historique.passe.length]).toEqual([3, s.historique.passe.length + 1]);
@@ -2115,7 +2115,7 @@ describe('la carte du monde, document ouvert du menu Fichier, ses lieux et ses r
   });
 
   it('un lieu écrit sa richesse, de 1 à 5, et l’écriture s’annule ; un marché la garde ; posée sous un port, la validation la refuse', () => {
-    // MSRC 13 l.52-60
+    // MSRC 40 l.51-59
     const s = jouer(ouvert(RELIEE), { geste: 'document', document: 'carte' }, { geste: 'selectionner', porteur: { sorte: 'lieu', id: 'x' } });
     const ecrit = jouer(s, valeur('lieu', 'x', ['richesse'], 5));
     expect([carte(ecrit).places[0].richesse, ecrit.historique.passe.length]).toEqual([5, s.historique.passe.length + 1]);

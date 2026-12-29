@@ -682,7 +682,7 @@ describe('garde-fou commentaires — excuses non tracées (#136, AGENTS.md règl
   });
 
   it('affirmation-RAW non ancrée détectée (règle 6 — classe « bélier » 2026-07-06, preuve TDD)', () => {
-    // Le verbatim qui a contourné toutes les gardes : thèse sur le RAW, zéro réf, et FAUSSE (ADE II 8 exige l'Équipe).
+    // Le verbatim qui a contourné toutes les gardes : thèse sur le RAW, zéro réf, et FAUSSE (ADE II 29 exige l'Équipe).
     expect(scanRawClaims('x.ts', "// mains, via son inventaire/loadout — RAW ne l'exige PAS « servi » en poste pour être manié")).toHaveLength(1);
     expect(scanRawClaims('x.ts', '// arbitrage : laissé au MJ')).toHaveLength(1);
     expect(scanRawClaims('x.ts', '// le RAW est muet sur ce cas')).toHaveLength(1);
@@ -886,9 +886,9 @@ describe('garde-fou commentaires — vocabulaire de l’ancien état (#1486, cre
     expect(legacyVocabIn('// ce total n’est pas plus que la somme des parts', HORS_ART)).toEqual([]);
     expect(legacyVocabIn('// le pot ne rend jamais plus qu’il n’a reçu', HORS_ART)).toEqual([]);
     expect(legacyVocabIn('// il n’est plus que temps de clore la manche', HORS_ART)).toEqual([]);
-    expect(legacyVocabIn('// « jusqu’à ce qu’il n’y ait plus qu’un seul joueur en jeu » (NADJ 16 l.17)', HORS_ART)).toEqual([]);
+    expect(legacyVocabIn('// « jusqu’à ce qu’il n’y ait plus qu’un seul joueur en jeu » (NADJ 55 l.7)', HORS_ART)).toEqual([]);
     expect(legacyVocabIn('// « le module n’est plus que du bruit » (2026-07-27)', HORS_ART)).toEqual([]);
-    expect(legacyVocabIn('// « la cible est désormais à couvert » (NADJ 16 l.17)', HORS_ART)).toEqual([]);
+    expect(legacyVocabIn('// « la cible est désormais à couvert » (NADJ 55 l.7)', HORS_ART)).toEqual([]);
     expect(legacyVocabIn('// la cible est désormais à couvert', HORS_ART)).toContain('désormais');
     // L'exclusion ne vaut que si elle RECOUVRE le match : hors guillemets, la même phrase est un site.
     expect(legacyVocabIn('// jusqu’à ce qu’il n’y ait plus qu’un seul joueur en jeu', HORS_ART)).toContain('ne … plus que');
@@ -896,7 +896,7 @@ describe('garde-fou commentaires — vocabulaire de l’ancien état (#1486, cre
 
   it('des guillemets SANS réf ne font pas une citation : la tombale y reste un site, toutes familles', () => {
     expect(legacyVocabIn('// « jusqu’à ce qu’il n’y ait plus qu’un seul joueur en jeu »', HORS_ART)).toContain('ne … plus que');
-    expect(legacyVocabIn('// « ce module n’est plus qu’un relais », puis la suite du commentaire (NADJ 16 l.17)', HORS_ART)).toContain('ne … plus que');
+    expect(legacyVocabIn('// « ce module n’est plus qu’un relais », puis la suite du commentaire (NADJ 55 l.7)', HORS_ART)).toContain('ne … plus que');
     expect(legacyVocabIn('// « enrobé par le shim `toViewSet` »', HORS_ART)).toContain('shim');
   });
 
@@ -1027,14 +1027,14 @@ describe('garde-fou commentaires — renvoi de ligne vers du code (#2962)', () =
   });
 
   it('faux positifs écartés : la réf de RÈGLE, le document, le symbole, l’extension plus longue et la chaîne', () => {
-    expect(nb('src/x.ts', '// LDB 41 l.142, MDG 15 l.377')).toBe(0);
-    expect(nb('src/x.ts', '// Amphibie (LDB 85 l.21, VERBATIM du desc), `magic.ts` lit sa ligne de règle EDOC 13 l.270')).toBe(0);
-    expect(nb('src/x.ts', '// voir docs/raw/4e/combat.md l.12 et donnees.json ligne 3')).toBe(0);
+    expect(nb('src/x.ts', '// LDB 41 l.142, MDG 81 l.71')).toBe(0);
+    expect(nb('src/x.ts', '// Amphibie (LDB 85 l.21, VERBATIM du desc), `magic.ts` lit sa ligne de règle EDOC 103 l.9')).toBe(0);
+    expect(nb('src/x.ts', '// voir docs/raw/4e/combat.md EDOC 086 l.3 et donnees.json ligne 3')).toBe(0);
     expect(nb('src/x.ts', '// `src/geometry/iso.ts` : 0 au sud-est, `formule.ts` : 3044 arêtes')).toBe(0);
     expect(nb('src/x.ts', '// `combatFlow.ts` lignes de code, `a.ts`#ancre')).toBe(0);
     expect(nb('src/x.ts', '// voir docs/architecture.md:12 et donnees.json:3')).toBe(0);
     expect(nb('src/x.ts', '// `remplacerLeHeros` (`src/noyau/partyFlow.ts`)')).toBe(0);
-    expect(nb('src/x.ts', '// le type x.tsxy:3 et x.tsxy l.3')).toBe(0);
+    expect(nb('src/x.ts', '// le type x.tsxy:3 et x.tsxy EDOC 085 l.3')).toBe(0);
     expect(nb('src/x.ts', 'const s = "src/noyau/partyFlow.ts:767";')).toBe(0);
   });
 

@@ -1,7 +1,7 @@
 """Données des échoppes du Chemin du Magicien (#7264) : un GLB par décor de `DECORS`, de `src/data/props.json`, bâti dans
 l'enveloppe convexe des primitives de sa recette (`gabarit.py`), dans son repère, son dos vers -front.
 
-D'après le Livre d'Ubersreik, ch. 03 l.122, et les huit boutiques du prototype de la ville : le bouquiniste (`rayonnage-a-echelle`,
+D'après BIU 09 l.72, et les huit boutiques du prototype de la ville : le bouquiniste (`rayonnage-a-echelle`,
 `comptoir-du-bouquiniste`, `table-de-livres`), l'herboriste (`sechoir-a-simples`, `rayonnage-de-simples`, `claies-a-simples`), le
 faiseur de sphères (`grande-armille`, `rose-des-vents`, `ciel-etoile-au-mur`, `rayonnage-de-globes`), le copiste (`casier-a-plis`,
 `table-de-copiste`, `panier-de-rouleaux`, `modeles-d-ecriture`), le peseur (`meuble-a-tiroirs`, `comptoir-a-balance`), la marchande
@@ -9,7 +9,7 @@ de charmes (`mur-de-charmes`, `table-de-cristaux`), le relieur (`presse-a-relier
 fleurs (`mur-de-couronnes`, `gradins-de-bouquets`, `etabli-de-tresseuse`)."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("Livre d’Ubersreik, ch. 03 l.122", "prototype de la ville : le Chemin du Magicien")
+REFERENCES = ("BIU 09 l.72", "prototype de la ville : le Chemin du Magicien")
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

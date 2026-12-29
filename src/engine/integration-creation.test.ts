@@ -61,9 +61,9 @@ describe('création ↔ règles 2.5 (registre combatFeatures, LDB 10)', () => {
   });
 });
 
-describe('création ↔ Voyage & Nourriture (#T2, LDB 18 l.337-343)', () => {
+describe('création ↔ Voyage & Nourriture (#T2, LDB 18 l.335-341)', () => {
   it('les Rations des trappings de classe sont vues par le système de faim et consommées', () => {
-    // Classe « Ruraux » (Villageois…) : rations dans les trappings de classe (LDB 05 l.568).
+    // Classe « Ruraux » (Villageois…) : rations dans les trappings de classe (LDB 06 l.252).
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'villageois', label: 'V', seed: 7 }, cat);
     const before = rationCount(h);
     expect(before).toBeGreaterThan(0); // le créateur produit des objets compatibles isRation
@@ -76,12 +76,12 @@ describe('création ↔ Voyage & Nourriture (#T2, LDB 18 l.337-343)', () => {
 
 /**
  * INTÉGRATION création ↔ dotation SPÉCIALISÉE (#1463 L-ref-1). Le livre imprime la spécialisation
- * d'une possession entre parenthèses (`LDB 08` l.1130, Écuyer : « outils de la profession
+ * d'une possession entre parenthèses (`LDB 08 l.1126, Écuyer : « outils de la profession
  * (Maréchal-ferrant) ») ; la donnée l'écrit `{id, spec}`. Ce test suit le chemin RÉEL du créateur —
  * `createHero` → `resolveTrappingChoices` → `buildInventory` → `itemFromTrappingRef` — et non une
  * ref forgée : c'est entre la ref résolue et l'objet de sac que la spécialisation se perdait.
  */
-describe('création ↔ dotation spécialisée (LDB 08 l.1130)', () => {
+describe('création ↔ dotation spécialisée (LDB 08 l.1126)', () => {
   const ecuyer = () => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'chevalier', label: 'E', seed: 7 }, cat);
 
   it('l’Écuyer sort du créateur avec la spéc PORTÉE PAR L’OBJET, et l’affiche', () => {

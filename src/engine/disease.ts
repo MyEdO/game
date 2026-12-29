@@ -123,7 +123,7 @@ export function formatDiseaseTime(time: DureeDeMaladie): string {
 }
 
 /** Un temps que la porte doit encore tirer : l'incubation ou la Durée de la maladie, ou ce qui l'allonge. LDB 20 l.10-14,
- *  l.200 ; EDOC 08 l.92 */
+ *  l.200 ; EDOC 052 l.45 */
 export interface TempsDu { sur: 'incubation' | 'duree' | 'allonge'; temps: DiseaseTime }
 
 /** Ouvre à la porte le dé du temps `du` de la maladie `maladieId` de `p`, que `poserLeTemps` reçoit. */
@@ -159,7 +159,7 @@ export interface Disease {
   phase: 'incubation' | 'active' | 'sequelle';
   /** Contractée par magie. LDB 43 l.18 */
   magique?: true;
-  /** La créature qui l'a transmise (`DiseaseExposure.transmetteur`). MSRC 04 l.227 */
+  /** La créature qui l'a transmise (`DiseaseExposure.transmetteur`). MSRC 10 l.131 */
   transmetteur?: TransmetteurDeMaladie;
   /** MINUTES restantes dans la phase courante (incubation, puis durée active). Base = la minute
    *  (`clock.ts`) → une incubation/durée sous-journalière (heures/minutes) est décomptée fidèlement. */
@@ -167,7 +167,7 @@ export interface Disease {
   /** Durée active EN MINUTES (mémorisée pendant l'incubation pour la basculer une fois l'incubation finie). */
   durationMinutes: number;
   /** Ce qui la clôt à la place de la Durée de sa fiche et du Test qui la suit : son seul `traitement`, ou l'`echeance` du temps
-   *  que lui a donné sa contraction. MSR 08 l.74 ; LDB 20 l.13 ; VDM 12 l.916 */
+   *  que lui a donné sa contraction. MSR 53 l.23 ; LDB 20 l.13 ; VDM 78 l.143 */
   fin?: 'traitement' | 'echeance';
   /** Difficulté du Test de fin de Durée (`difficulteDePersistance`). */
   persistDifficulty?: Difficulty;
@@ -187,15 +187,15 @@ export interface Disease {
   /** Rang de la dernière phase de `suite` (`maladies.json`) atteinte, absent pendant la première. Lustria 79 l.17-19 */
   etape?: number;
   /** Jours pleins écoulés en PHASE ACTIVE — cadence les cycles `onTick.afterDays`/`once` (Vers de carie
-   *  J+7, Vers du Reik éclatement au 7ᵉ jour, MSRC 16). Incrémenté à chaque journée pleine active. */
+   *  J+7, Vers du Reik éclatement au 7ᵉ jour, MSRC 55). Incrémenté à chaque journée pleine active. */
   activeDaysElapsed?: number;
   /** Minute d'horloge jusqu'où elle a vécu, absente tant qu'aucun pas d'horloge ne l'a suivie ; un pas en `attente` ne l'avance
    *  pas. LDB 20 l.10-14 */
   vecueJusqua?: number;
   /** MINUTES totales écoulées depuis la CONTRACTION (toutes phases) — base de la rampe « −5 par période
-   *  complète de 30 jours d'infection » des passifs d'infection (Vers du Reik, MSRC 16 l.132). */
+   *  complète de 30 jours d'infection » des passifs d'infection (Vers du Reik, MSRC 55 l.74). */
   infectedMinutes?: number;
-  /** Localisation de la maladie, tirée à la porte ou imposée par l'instance (`localiserLaMaladie`). MSRC 16 l.134 ;
+  /** Localisation de la maladie, tirée à la porte ou imposée par l'instance (`localiserLaMaladie`). MSRC 55 l.76 ;
    *  LDB 20 l.176 ; Lustria 79 l.105 */
   localisation?: HitLocation;
   /** Les temps que la porte doit encore tirer, dans l'ordre : tant qu'il en reste un, la maladie ne vit pas ses pas de
@@ -206,10 +206,10 @@ export interface Disease {
   attente?: PasDeMaladie[];
 }
 
-/** Régime de bord d'un porteur. MDG 14 l.230-232 */
+/** Régime de bord d'un porteur. MDG 75 l.29-31 */
 export interface RegimeDeBord {
   /** Minutes de vivre frais mangé, à décompter de la Durée d'une maladie à `dureeAuFrais` au fil de l'horloge
-   *  (`noterLeRepas` les acquiert, `vivreLesMaladies` les consomme). MDG 14 l.232 */
+   *  (`noterLeRepas` les acquiert, `vivreLesMaladies` les consomme). MDG 75 l.31 */
   minutesAuFrais?: number;
   /** Jours sans vivre frais, à terre comme en mer, remis à 0 par un vivre frais mangé (`noterLeRepas`). */
   joursSansVivreFrais: number;
@@ -229,7 +229,7 @@ const indexDesMaladies = memoParIdentite((cat: Catalogue): Record<string, Entree
   collectionDuCatalogue('maladies', cat).map((m) => [m.id, m]),
 ));
 
-/** Une maladie portée dont la Durée ne s'écoule pas : elle dure jusqu'à son traitement. MSR 08 l.74 ; LDB 20 l.13 */
+/** Une maladie portée dont la Durée ne s'écoule pas : elle dure jusqu'à son traitement. MSR 53 l.23 ; LDB 20 l.13 */
 export const sansEcheance = (dz: Disease): boolean => dz.fin === 'traitement';
 
 export function diseaseDefs(cat: Catalogue = catalogueDuProcessus()): Record<string, EntreeDuDataset<'maladies'>> {
@@ -281,12 +281,12 @@ function persistanceDe(symptoms: readonly DiseaseSymptom[], cat: Catalogue) {
 }
 
 /** La difficulté du Test de fin de Durée de la maladie `id` : celle que porte son symptôme à `persistance` parmi `symptoms`,
- *  sinon celle qu'elle déclare (`endTestDifficulty`). LDB 20 l.200 ; MDG 14 l.220 */
+ *  sinon celle qu'elle déclare (`endTestDifficulty`). LDB 20 l.200 ; MDG 75 l.19 */
 const difficulteDePersistance = (id: string, symptoms: readonly DiseaseSymptom[], cat: Catalogue): Difficulty | undefined =>
   persistanceDe(symptoms, cat)?.inst.difficulty ?? entreeDe('maladies', id, cat)?.endTestDifficulty;
 
 /** Ce que l'op `contractDisease` dit de la maladie qu'elle donne : son incubation et sa Durée, absentes celles de la
- *  maladie, et si elle la contracte. LDB 20 l.27, l.200 ; EDOC 08 l.92 */
+ *  maladie, et si elle la contracte. LDB 20 l.27, l.200 ; EDOC 052 l.45 */
 type Contraction = Pick<Extract<GameOp, { op: 'contractDisease' }>, 'incubation' | 'duration' | 'contraction'>;
 type TempsDeLaContraction = Pick<Contraction, 'incubation' | 'duration'>;
 
@@ -318,7 +318,7 @@ export function contractDisease(
 }
 
 /** La maladie `id` que `p` contracte aux temps `temps` (`contractDisease`) : une Durée que donne la contraction la clôt à son
- *  échéance, sans Test ni suite. VDM 12 l.916 */
+ *  échéance, sans Test ni suite. VDM 78 l.143 */
 function maladieContractee(p: PorteurDeMaladies, id: string, { incubation, duration }: TempsDeLaContraction, cat: Catalogue): Disease | null {
   const dz = contractDisease(id, { porteur: p, incubation, duration }, cat);
   if (dz && duration) {
@@ -377,13 +377,13 @@ const ouvrirLeTempsDu = (p: PorteurDeMaladies, dz: Disease, ouvrir: OuvreurDeTem
 export function suspendSymptom(c: Combatant, symptomId: string, duration: Duration, label: string, effectId?: string): void {
   suspendSource(c, srcSymptome(symptomId), duration, label, effectId);
 }
-/** `par`, s'il est connu, est-il du Groupe et porte-t-il le Trait que `transmise` nomme ? MSRC 04 l.227 */
+/** `par`, s'il est connu, est-il du Groupe et porte-t-il le Trait que `transmise` nomme ? MSRC 10 l.131 */
 const transmisePar = (transmise: NonNullable<NonNullable<ActiveEffect['diseaseTestMod']>['transmise']>, par: TransmetteurDeMaladie | undefined, cat: Catalogue): boolean =>
   !!par && (!transmise.groupe || groupMatch(transmise.groupe.id, par.groupes, cat)) && (!transmise.trait || par.traits.includes(transmise.trait.id));
 
 /** Ce qui modifie un Test contre la maladie `diseaseName` : bonus d'effet, Infection, résidu, et l'Avantage du survivant
  *  qui ne la porte pas (Test de Contraction) ; `transmetteur`, la créature qui la transmet, sinon celle que garde la
- *  maladie portée. MSRC 04 l.227 ; LDB 72 l.28 ; MSRC 16 l.132 ; CRB 039 l.29 ; CRB 024 l.50-54 */
+ *  maladie portée. MSRC 10 l.131 ; LDB 72 l.28 ; MSRC 55 l.74 ; CRB 039 l.29 ; CRB 024 l.50-54 */
 export function diseaseTestModLines(
   c: Combatant, diseaseName: string, cat: Catalogue = catalogueDuProcessus(),
   transmetteur: TransmetteurDeMaladie | undefined = c.diseases?.find((d) => d.id === diseaseName)?.transmetteur,
@@ -396,7 +396,7 @@ export function diseaseTestModLines(
     // modificateur vise — jamais une chip nue.
     lignes.push({ label: e.label, famille: 'jet', value: m.amount, ref: effectRef(e) ?? { category: 'maladies', id: diseaseName } });
   }
-  const PERIOD = 30 * MINUTES_PER_DAY; // MSRC 16 l.132
+  const PERIOD = 30 * MINUTES_PER_DAY; // MSRC 55 l.74
   for (const dz of c.diseases ?? []) {
     const periods = Math.floor((dz.infectedMinutes ?? 0) / PERIOD);
     if (periods <= 0) continue;
@@ -407,7 +407,7 @@ export function diseaseTestModLines(
     }
   }
   // Résidu POST-fin qui décroît de 1/jour (Vers du Reik « réduite de 1 point par jour après la mort du
-  // ver », MSRC 16 l.132) : magnitude ≥ 0 stockée sur le porteur, retranchée aux Tests (pénalité négative).
+  // ver », MSRC 55 l.74) : magnitude ≥ 0 stockée sur le porteur, retranchée aux Tests (pénalité négative).
   if (c.residualDiseaseTestMod) lignes.push({ label: t('dz.residualMod'), famille: 'jet', value: -c.residualDiseaseTestMod, ref: { category: 'maladies', id: diseaseName } });
   const survivant = survivantAvecAvantage(c, diseaseName, cat) && !(c.diseases ?? []).some((d) => d.id === diseaseName);
   const sources: LigneDeSource[] = survivant
@@ -419,7 +419,7 @@ export function diseaseTestModLines(
 export function activeDiseaseTestMod(c: Combatant, diseaseName: string, cat: Catalogue = catalogueDuProcessus()): number {
   return diseaseTestModLines(c, diseaseName, cat).mods.reduce((s, m) => s + m.value, 0);
 }
-/** MSRC 16 l.132 */
+/** MSRC 55 l.74 */
 function snapshotInfectionResidual(c: Combatant, dz: Disease, cat: Catalogue): void {
   const periods = Math.floor((dz.infectedMinutes ?? 0) / (30 * MINUTES_PER_DAY));
   if (periods <= 0) return;
@@ -450,7 +450,7 @@ export type CycleQuotidien =
   | { difficulty: Difficulty; test: TestIds; onFail: GameOp[]; afterDays?: number; once?: boolean }
   | { difficulty?: undefined; test?: undefined; onFail: OpDuCycleCertain[]; afterDays?: number; once?: boolean };
 
-/** LDB 20 l.145, l.159, l.212-215 ; MSRC 16 l.84, l.136 */
+/** LDB 20 l.145, l.159, l.212-215 ; MSRC 55 l.27, l.78 */
 export function symptomOnTick(
   inst: DiseaseSymptom,
   cat: Catalogue = catalogueDuProcessus(),
@@ -473,7 +473,7 @@ export function symptomOnTick(
 const TEST_RESISTANCE: TestIds = Object.freeze({ skill: { id: 'resistance' } }); // #2097
 
 /** Ce que le nœud NOMME comme testé — la forme que le producteur DIT à la porte (`UpkeepDeferTest.test`),
- *  qui en tire la valeur (`testValue`). MSRC 16 l.84 : le ver de carie teste l'Endurance NUE,
+ *  qui en tire la valeur (`testValue`). MSRC 55 l.27 : le ver de carie teste l'Endurance NUE,
  *  LDB 20 l.145/l.212 : Blessé et Toxine testent la Compétence Résistance. */
 export function idsDuNoeud(node: FlowTestNode, cat: Catalogue): TestIds {
   const { contexte } = avecLeContexteDEtat(node, cat).test;
@@ -516,7 +516,7 @@ const sourceDeLOrigine = (origine: OrigineDeSymptome): SourceDuFait =>
 type ContracterAuCycle = (id: string, temps: TempsDeLaContraction) => void;
 
 /** La conséquence certaine `onFail` du cycle de l'instance d'origine `origine`, appliquée sans jet ni `applyOps` (en-tête du
- *  module). MSRC 16 l.95, l.136 ; LDB 20 l.159 ; `OpDuCycleCertain` (engine/opsDuCycleCertain) */
+ *  module). MSRC 55 l.38, l.78 ; LDB 20 l.159 ; `OpDuCycleCertain` (engine/opsDuCycleCertain) */
 function applyOnFailInline(
   c: Combatant, origine: OrigineDeSymptome, onFail: readonly OpDuCycleCertain[], contractOnce: ContracterAuCycle, sortie: Applique, cat: Catalogue, perdre: NonNullable<OpsCtx['onPerteHorsCoup']>,
 ): void {
@@ -539,11 +539,11 @@ function applyOnFailInline(
 }
 
 /** Issue d'un changement d'échelon de sévérité : `bouge` (l'échelon vient de bouger), `deja` (le symptôme est porté à
- *  l'échelon visé, seul à ouvrir l'échelon suivant), `absent` (la maladie ou le symptôme n'est pas porté). EDOC 08 l.104-108 ;
+ *  l'échelon visé, seul à ouvrir l'échelon suivant), `absent` (la maladie ou le symptôme n'est pas porté). EDOC 052 l.57-61 ;
  *  LDB 20 l.159 */
 export type IssueAggravation = 'bouge' | 'deja' | 'absent';
 
-/** La perte permanente de Caractéristique `op`, jamais sous 0 au profil (`caracDeProfil`). MSRC 16 l.88-97 */
+/** La perte permanente de Caractéristique `op`, jamais sous 0 au profil (`caracDeProfil`). MSRC 55 l.31-40 */
 export function perdreDeLaCaracteristique(
   c: Combatant, op: Omit<Extract<GameOp, { op: 'charDamage' }>, 'amount'> & { amount: number }, source: SourceDuFait | undefined, cat: Catalogue,
 ): Applique {
@@ -580,7 +580,7 @@ function instanceVisee(c: Combatant, o: Extract<GameOp, { op: 'aggravateSymptom'
   return maladie && inst && { inst, origine: { maladie } };
 }
 
-/** EDOC 08 l.104 ; CRB 039 l.147 */
+/** EDOC 052 l.57 ; CRB 039 l.147 */
 export function aggravateDiseaseSymptom(
   c: Combatant, o: Extract<GameOp, { op: 'aggravateSymptom' }>, source: SourceDuFait | undefined, a: Applique,
 ): IssueAggravation {
@@ -624,7 +624,7 @@ export function revenirParPalier(c: Combatant, symptomId: string, rounds: number
   }
 }
 
-/** EDOC 08 l.106-108 ; CRB 039 l.153 */
+/** EDOC 052 l.59-61 ; CRB 039 l.153 */
 export function grantDiseaseSymptom(
   c: Combatant, o: Extract<GameOp, { op: 'grantSymptom' }> & { disease: NonNullable<Extract<GameOp, { op: 'grantSymptom' }>['disease']> }, source: SourceDuFait | undefined,
 ): Applique {
@@ -645,7 +645,7 @@ export function diseaseHasCapability(dz: Disease, cap: keyof SymptomCapabilities
 }
 /** Les minutes de vie commune qui valent un Test de Contraction à qui côtoie le porteur de `dz` : l'heure d'un symptôme
  *  contagieux, la règle `maladie-contact-heures` d'une maladie qui passe par contact ; `undefined` : elle ne se transmet pas
- *  entre porteurs. LDB 20 l.206 ; MSR 08 l.72 ; EDO 11 l.113 */
+ *  entre porteurs. LDB 20 l.206 ; MSR 53 l.21 ; EDO 81 l.13 */
 export function cadenceDeContagion(dz: Disease, cat: Catalogue): number | undefined {
   if (diseaseHasCapability(dz, 'contagious', cat)) return 60;
   return entreeDe('maladies', dz.id, cat)?.contagionParContact ? regle('maladie-contact-heures', cat) * 60 : undefined;
@@ -664,7 +664,7 @@ export function symptomeALaCapacite(c: Combatant, cap: keyof SymptomCapabilities
 /** Pourquoi un Test de Contraction de `diseaseName` ne tomberait pas pour `c` : il la porte déjà, il en est immunisé, ou
  *  il ne répond pas à la Condition `neToucheQue` de la maladie ou répond à `epargne`, que le porteur sans fiche (équipage collectif) ne remplit
  *  jamais ; `null` s'il tombe. `magique` : la source l'est, ou elle est déjà jugée ; toute autre laisse indemne un porteur
- *  d'`etatsDeSourceMagique` (VDM 13 l.518). Sépare la DÉCISION du jet (pour différer en cascade) de sa résolution. LDB 20 l.127 ;
+ *  d'`etatsDeSourceMagique` (VDM 83 l.159). Sépare la DÉCISION du jet (pour différer en cascade) de sa résolution. LDB 20 l.127 ;
  *  Lustria 79 l.101, l.111, l.134 */
 export function contractionSansObjet(c: PorteurDeMaladies, diseaseName: string, cat: Catalogue, magique = false): Extract<RaisonSansObjet, { op: 'contractDisease' }> | null {
   const sans = (cause: 'porteur' | 'immunise' | 'horsDeSaCible') => ({ op: 'contractDisease' as const, maladie: diseaseName, cause });
@@ -690,7 +690,7 @@ export const contractionDue = (c: PorteurDeMaladies, diseaseName: string, cat: C
 
 /** Pourquoi une EXPOSITION à `diseaseName` le jour `jour` ne demanderait pas de Test à `c` : l'état du porteur
  *  (`contractionSansObjet`), ou une protection de ce jour (`protegerDeLaMaladie`). Un porteur d'`etatsDeSourceMagique` ne
- *  retient d'exposition que magique (op `exposeDisease`). CRB 039 l.29, l.201 ; LDB 09 l.265 ; VDM 13 l.518 */
+ *  retient d'exposition que magique (op `exposeDisease`). CRB 039 l.29, l.201 ; LDB 09 l.265 ; VDM 83 l.159 */
 export function expositionSansObjet(c: PorteurDeMaladies, diseaseName: string, jour: number, cat: Catalogue): Extract<RaisonSansObjet, { op: 'contractDisease' }> | null {
   const retenue = 'diseaseExposure' in c && !!(c as Combatant).diseaseExposure?.some((e) => e.disease === diseaseName);
   const etat = contractionSansObjet(c, diseaseName, cat, retenue);
@@ -726,7 +726,7 @@ export const entreeDeDureeDeMaladie = (p: PorteurDeMaladies, id: string, jours: 
 
 /** LA contraction de la maladie `id` par `p`, seule pose d'une maladie neuve : refusée à un porteur ou à un immunisé
  *  (`contractionDue`), aux temps `temps`, sinon ceux de sa donnée ; `transmetteur`, la créature qui l'a transmise.
- *  LDB 20 l.10-14, l.27, l.127-129 ; MSRC 04 l.227 */
+ *  LDB 20 l.10-14, l.27, l.127-129 ; MSRC 10 l.131 */
 function contracter(p: PorteurDeMaladies, id: string, ouvrir: OuvreurDeTemps, temps: TempsDeLaContraction, cat: Catalogue, transmetteur?: TransmetteurDeMaladie): Applique {
   if (!contractionDue(p, id, cat, true)) return [];
   const dz = maladieContractee(p, id, temps, cat);
@@ -738,7 +738,7 @@ function contracter(p: PorteurDeMaladies, id: string, ouvrir: OuvreurDeTemps, te
 }
 
 /** L'issue d'un Test de Contraction de `diseaseName` jeté le jour `jour` : la réussite d'un survivant le protège du
- *  reste du jour, ou accoutume `c`. LDB 20 l.10-14 ; EDO 11 l.230 ; MSRC 16 l.49-57 ; CRB 039 l.29 ; Lustria 79 l.126 */
+ *  reste du jour, ou accoutume `c`. LDB 20 l.10-14 ; EDO 82 l.61 ; MSRC 54 l.41-55 ; CRB 039 l.29 ; Lustria 79 l.126 */
 export function applyContraction(
   c: PorteurDeMaladies,
   diseaseName: string,
@@ -760,14 +760,14 @@ export function diseaseBlesseCount(c: Combatant, cat: Catalogue = catalogueDuPro
   return new Set(origines).size;
 }
 
-/** LDB 20 l.206 ; MDG 14 l.208 */
+/** LDB 20 l.206 ; MDG 75 l.7 */
 export function contagiousDiseases(c: PorteurDeMaladies, cat: Catalogue = catalogueDuProcessus()): Disease[] {
   return (c.diseases ?? []).filter((d) => maladieDeclaree(d) && diseaseHasCapability(d, 'contagious', cat));
 }
 
 /** Les `expositions` après l'op `exposeDisease` `o` : entrée neuve, ou fusion avec celle de la même maladie
  *  qui garde la plus dure (cran le plus bas, `instant` si l'une l'impose) et ce que les deux sources ont en commun ;
- *  `transmetteur`, la créature qui expose. PUR. LDB 20 l.25/51 ; EDO App.2 l.228-230 ; MSRC 04 l.227 */
+ *  `transmetteur`, la créature qui expose. PUR. LDB 20 l.25/51 ; EDO 82 l.59-61 ; MSRC 10 l.131 */
 export function exposerALaMaladie(expositions: readonly DiseaseExposure[] | undefined, o: Extract<GameOp, { op: 'exposeDisease' }>, transmetteur?: TransmetteurDeMaladie): DiseaseExposure[] {
   const maladie = o.disease.id;
   const entry: DiseaseExposure = { disease: maladie, ...(o.difficultyShift ? { difficultyShift: o.difficultyShift } : {}), ...(o.incubation === 'instant' ? { instant: true } : {}), ...(transmetteur ? { transmetteur } : {}) };
@@ -786,7 +786,7 @@ export function exposerALaMaladie(expositions: readonly DiseaseExposure[] | unde
 
 /** Contraction par `c` de la maladie `name` (`contracter`) ou, déjà porteur, ré-exposition, que prolonge
  *  `reExposition.prolonge` et qui la déclare si elle est instantanée (`declarerSurLeChamp`) ; `contraction: false` ne contracte rien et prolonge la maladie portée de `duration`, sinon
- *  de `reExposition.prolonge`. Mute `c.diseases`. EDOC 08 l.92, l.122 ; LDB 20 l.200 */
+ *  de `reExposition.prolonge`. Mute `c.diseases`. EDOC 052 l.45, l.75 ; LDB 20 l.200 */
 export function contractDiseaseOnce(
   c: PorteurDeMaladies,
   name: string,
@@ -803,7 +803,7 @@ export function contractDiseaseOnce(
   return contracter(c, name, ouvrir, contraction ?? {}, cat);
 }
 
-/** Allonge la Durée de `dz` du temps `temps` : dû à la porte s'il se tire, compté et dit sinon. EDOC 08 l.92 ; LDB 20 l.200 */
+/** Allonge la Durée de `dz` du temps `temps` : dû à la porte s'il se tire, compté et dit sinon. EDOC 052 l.45 ; LDB 20 l.200 */
 function allonger(p: PorteurDeMaladies, dz: Disease, temps: DiseaseTime, ouvrir: OuvreurDeTemps, cat: Catalogue): Applique {
   const attendDeja = !!dz.tempsDus?.length;
   const minutes = inscrireLeTemps(dz, { sur: 'allonge', temps }, cat);
@@ -811,7 +811,7 @@ function allonger(p: PorteurDeMaladies, dz: Disease, temps: DiseaseTime, ouvrir:
   return minutes > 0 ? [entreeDeDureeDeMaladie(p, dz.id, minutes / MINUTES_PER_DAY)] : [];
 }
 
-/** Déclare `dz`, dont l'incubation cesse, tirée ou non. LDB 20 l.12-14 ; EDOC 09 l.21 */
+/** Déclare `dz`, dont l'incubation cesse, tirée ou non. LDB 20 l.12-14 ; EDOC 055 l.13 */
 export function declareDisease(c: PorteurDeMaladies, dz: Disease): EntreeDuJournal[] {
   if (dz.phase !== 'incubation') return [];
   dz.phase = 'active';
@@ -838,7 +838,7 @@ const opsSansTest = (flow: Parameters<typeof flattenFlow>[0], ctx: { location?: 
   flattenFlow(flow, { flags: {}, gameTime: 0, ...ctx }, cat).flatMap((e) => (isEffectOp(e) ? e.ops : []));
 
 /** Une Localisation est-elle due à `dz`, sans que son instance l'impose : un symptôme la lit (`visiblePassive`,
- *  `perteLocalisee`). MSRC 16 l.134 ; LDB 20 l.176 */
+ *  `perteLocalisee`). MSRC 55 l.76 ; LDB 20 l.176 */
 function localisationDue(dz: Disease, cat: Catalogue): boolean {
   return maladieDeclaree(dz) && !dz.localisation && dz.symptoms.some((s) => {
     const def = entreeDe('symptoms', s.symptom, cat);
@@ -847,7 +847,7 @@ function localisationDue(dz: Disease, cat: Catalogue): boolean {
 }
 
 /** Pose la Localisation `loc` de la maladie `maladieId` de `c` ; sa `perteLocalisee` y pose ses symptômes, ou tombe s'il n'y a
- *  rien à perdre. Rend les ops `aLaLocalisation`, à jouer à `loc`. Mute `c`. MSRC 16 l.134 ; LDB 20 l.176 ; CRB 039 l.179 */
+ *  rien à perdre. Rend les ops `aLaLocalisation`, à jouer à `loc`. Mute `c`. MSRC 55 l.76 ; LDB 20 l.176 ; CRB 039 l.179 */
 export function localiserLaMaladie(c: PorteurDeMaladies, maladieId: string, loc: HitLocation, cat: Catalogue): GameOp[] {
   const dz = (c.diseases ?? []).find((d) => d.id === maladieId && maladieDeclaree(d) && !d.localisation);
   if (!dz) return [];
@@ -901,7 +901,7 @@ export function perdreLAccoutumance(p: PorteurDeMaladies, maladies: readonly str
 }
 
 /** Un Test réussi de `p` contre la maladie `id`, de Contraction ou de fin de Durée, l'y accoutume. Mute `p`.
- *  MDG 14 l.220 ; Lustria 79 l.126 */
+ *  MDG 75 l.19 ; Lustria 79 l.126 */
 const accoutumer = (p: PorteurDeMaladies, id: string, cat: Catalogue): void => marquerLaSurvie(p, id, ['accoutumance'], cat);
 
 /** La guérison de `dz` par `p`, la survie qu'elle marque et les fins des symptômes déclarés qu'elle doit à un porteur à
@@ -957,7 +957,7 @@ export function inciserLeSymptome(c: Combatant, reussi: boolean, ouvrir: Ouvreur
   return [entreeDeMaladie(c, vise.maladie.id, { issue: 'incisee', valeur: -1, symptome: vise.inst.symptom })];
 }
 
-/** La maladie `id` déclare-t-elle elle-même son Test de fin de Durée ? MDG 14 l.220 ; Lustria 79 l.126 */
+/** La maladie `id` déclare-t-elle elle-même son Test de fin de Durée ? MDG 75 l.19 ; Lustria 79 l.126 */
 const declareSaFin = (id: string, cat: Catalogue): boolean => {
   const def = entreeDe('maladies', id, cat);
   return !!(def?.endTestDifficulty ?? def?.epreuveTiree);
@@ -965,7 +965,7 @@ const declareSaFin = (id: string, cat: Catalogue): boolean => {
 
 /** Échec au Test de fin que déclare la maladie : une prolongation (`prolonger`), une Durée de plus, chaque
  *  Durée déjà écoulée devant le sien (`rejouerLAttente`). Échec à celui de sa `persistance` : ses ops, à jouer au porteur ; l'une
- *  prolonge la maladie (`prolonger`), sinon elle prend fin, aggravée en celle qu'une autre contracte. Mute `c`. MDG 14 l.220 ; LDB 20 l.200 */
+ *  prolonge la maladie (`prolonger`), sinon elle prend fin, aggravée en celle qu'une autre contracte. Mute `c`. MDG 75 l.19 ; LDB 20 l.200 */
 export function applyDiseasePersist(
   c: Combatant, diseaseName: string, issue: IssueDeTest, ouvrir: OuvreurDeTemps, cat: Catalogue = catalogueDuProcessus(),
   perdre: NonNullable<OpsCtx['onPerteHorsCoup']> = perteSansCritique(cat),
@@ -1051,7 +1051,7 @@ export function muerLaMaladie(c: Combatant, de: string, vers: string, cat: Catal
 export interface CycleDeFiche {
   /** Reçoit les Tests que doit la fiche, une fois ses maladies écrites (`vieDesMaladies`). */
   defer: UpkeepDeferTest;
-  /** EDOC 09 l.21 */
+  /** EDOC 055 l.13 */
   peutDeclarer?(maladieId: string): boolean;
   /** Le `minuit` d'une maladie déclarée, après l'incrément de `activeDaysElapsed` : Tests de cycle de la fiche, remis à
    *  `du`. `contractOnce` contracte une maladie à la fin du cycle. */
@@ -1061,7 +1061,7 @@ export interface CycleDeFiche {
 }
 
 /** Consomme au régime de `p` les minutes de vivre frais que couvre un pas de `pas` minutes ; RENVOIE les minutes de
- *  Durée au frais du pas, jamais plus que le pas. MDG 14 l.232 */
+ *  Durée au frais du pas, jamais plus que le pas. MDG 75 l.31 */
 function decompterLeFrais(p: PorteurDeMaladies, pas: number): number {
   const r = p.regimeDeBord;
   const auFrais = Math.min(pas, r?.minutesAuFrais ?? 0);
@@ -1073,7 +1073,7 @@ function decompterLeFrais(p: PorteurDeMaladies, pas: number): number {
 
 /** Le temps de `depuis` à `jusqua`, en minutes d'horloge, vécu par chaque maladie de `p` à partir de ce qu'elle a déjà vécu
  *  (`Disease.vecueJusqua`) : incubation, éclosion, puis Durée, le reliquat du pas compris ; une maladie jamais suivie se date de
- *  `depuis`. Aucun cycle du jour (`journeeDesMaladies`). Mute `p`, rend le journal. LDB 20 l.10-14 ; MDG 14 l.232 */
+ *  `depuis`. Aucun cycle du jour (`journeeDesMaladies`). Mute `p`, rend le journal. LDB 20 l.10-14 ; MDG 75 l.31 */
 export function vivreLesMaladies(
   p: PorteurDeMaladies, depuis: number, jusqua: number, ouvrir: OuvreurDeTemps, fiche: CycleDeFiche | undefined, cat: Catalogue,
 ): EntreeDuJournal[] {
@@ -1092,7 +1092,7 @@ export function vivreLesMaladies(
 
 /** Le cycle du jour à `minuit`, une fois, de chaque maladie de `p` déclarée à cette minute : ses Tests quotidiens, sa mue, puis le
  *  soin du jour si `p` est `soigne`. Ce qu'il fait contracter naît à `minuit`. Mute `p`, rend le journal. LDB 20 l.145, l.212 ;
- *  EDOC 08 l.122 ; LDB 09 l.265 ; CRB 039 l.201 */
+ *  EDOC 052 l.75 ; LDB 09 l.265 ; CRB 039 l.201 */
 export function journeeDesMaladies(
   p: PorteurDeMaladies, minuit: number, soigne: boolean, ouvrir: OuvreurDeTemps, fiche: CycleDeFiche | undefined, cat: Catalogue,
 ): EntreeDuJournal[] {
@@ -1105,7 +1105,7 @@ export function journeeDesMaladies(
 }
 
 /** Le temps de `depuis` à `jusqua` vécu par les maladies d'un porteur sans fiche, le cycle de chaque minuit atteint compris,
- *  `auMinuit` joué avant lui. Mute `p`, rend le journal. LDB 20 l.10-14 ; EDOC 08 l.122 ; MDG 14 l.208, l.232 */
+ *  `auMinuit` joué avant lui. Mute `p`, rend le journal. LDB 20 l.10-14 ; EDOC 052 l.75 ; MDG 75 l.7, l.31 */
 export function avancerLesMaladies(
   p: PorteurDeMaladies, depuis: number, jusqua: number, ouvrir: OuvreurDeTemps, cat: Catalogue, auMinuit?: () => void,
 ): EntreeDuJournal[] {
@@ -1125,7 +1125,7 @@ export function avancerLesMaladies(
 
 /** Le temps `sur` de la maladie `maladieId` de `p`, tombé à `total` à la porte : compté, puis, si aucun autre n'est dû, la
  *  maladie vit ce qui l'attendait (`rejouerLAttente`), sinon le suivant s'ouvre. Rien si `p` ne la porte plus ou ne doit plus ce
- *  temps. Mute `p`, rend le journal. LDB 20 l.10-14, l.200 ; EDOC 08 l.92 */
+ *  temps. Mute `p`, rend le journal. LDB 20 l.10-14, l.200 ; EDOC 052 l.45 */
 export function poserLeTemps(
   p: PorteurDeMaladies, maladieId: string, sur: TempsDu['sur'], total: number, ouvrir: OuvreurDeTemps, fiche: CycleDeFiche | undefined, cat: Catalogue,
 ): EntreeDuJournal[] {
@@ -1192,12 +1192,12 @@ function vieDesMaladies(p: PorteurDeMaladies, fiche: CycleDeFiche | undefined, c
   const vivre = (dz: Disease, { depuis, jusqua, auFrais }: TempsVecu): boolean => {
     const minutes = jusqua - depuis;
     dz.vecueJusqua = jusqua;
-    dz.infectedMinutes = (dz.infectedMinutes ?? 0) + minutes; // MSRC 16 l.132
+    dz.infectedMinutes = (dz.infectedMinutes ?? 0) + minutes; // MSRC 55 l.74
     let incubees = 0;
     if (dz.phase === 'incubation') {
       incubees = Math.min(minutes, dz.minutesLeft);
       dz.minutesLeft -= incubees;
-      // EDOC 09 l.21
+      // EDOC 055 l.13
       if (dz.minutesLeft > 0 || fiche?.peutDeclarer?.(dz.id) === false) return true;
       log.push(...declareDisease(p, dz));
     }
@@ -1209,16 +1209,16 @@ function vieDesMaladies(p: PorteurDeMaladies, fiche: CycleDeFiche | undefined, c
   const journee = (dz: Disease, { minuit, soigne }: CycleDuJour): boolean => {
     if (!maladieDeclaree(dz)) return true;
     minuitDuCycle = minuit;
-    dz.activeDaysElapsed = (dz.activeDaysElapsed ?? 0) + 1; // MSRC 16 l.84, l.136
+    dz.activeDaysElapsed = (dz.activeDaysElapsed ?? 0) + 1; // MSRC 55 l.27, l.78
     fiche?.journeeActive(dz, minuit, contractOnce, log, du);
-    // EDOC 08 l.122
+    // EDOC 052 l.75
     const mut = dz.phase === 'active' ? entreeDe('maladies', dz.id, cat)?.mutation : undefined;
     if (mut && dz.activeDaysElapsed > mut.afterDays) {
       log.push(entreeDeMaladie(p, dz.id, { issue: 'muee', valeur: 1, vers: mut.into }));
       contractOnce(mut.into, { incubation: 'instant' });
       return false;
     }
-    // LDB 09 l.265 ; CRB 039 l.201 ; MDG 14 l.232
+    // LDB 09 l.265 ; CRB 039 l.201 ; MDG 75 l.31
     const court = dz.phase === 'active' && !sansEcheance(dz) && (!decompteLeFrais(dz) || !!p.regimeDeBord?.minutesAuFrais);
     if (!soigne || !court) return true;
     const plancher = plancherDuSoin(cat);
@@ -1227,7 +1227,7 @@ function vieDesMaladies(p: PorteurDeMaladies, fiche: CycleDeFiche | undefined, c
     return dz.minutesLeft > 0 || aboutir(dz);
   };
 
-  /** La Durée de `dz` ne se décompte-t-elle que des minutes au frais ? MDG 14 l.232 */
+  /** La Durée de `dz` ne se décompte-t-elle que des minutes au frais ? MDG 75 l.31 */
   const decompteLeFrais = (dz: Disease): boolean => dz.fin !== 'echeance' && !!entreeDe('maladies', dz.id, cat)?.dureeAuFrais;
 
   const rejouer = (dz: Disease): boolean => {
@@ -1256,7 +1256,7 @@ function vieDesMaladies(p: PorteurDeMaladies, fiche: CycleDeFiche | undefined, c
       enPhaseNeuve.push(dz);
       return enSuspens(dz) || dz.minutesLeft > 0 || aboutir(dz);
     }
-    // MSRC 16 l.84-95
+    // MSRC 55 l.27-38
     if (dz.fin !== 'echeance' && diseaseHasCapability(dz, 'persistentActive', cat)) {
       dz.minutesLeft = (dz.minutesLeft % dz.durationMinutes) + dz.durationMinutes;
       return true;
@@ -1310,7 +1310,7 @@ export function cycleDeFiche(
       const defer: UpkeepDeferTest = (spec) => du(spec, minuit);
       const mods = diseaseTestModLines(c, dz.id, cat);
       const activeDay = dz.activeDaysElapsed ?? 0;
-      // MSRC 16 l.134 ; LDB 20 l.176 ; Lustria 79 l.105
+      // MSRC 55 l.76 ; LDB 20 l.176 ; Lustria 79 l.105
       const imposee = dz.symptoms.find((s) => s.localisation)?.localisation;
       if (activeDay === 1 && imposee) applyOnFailInline(c, { maladie: dz }, enOpsCertaines(localiserLaMaladie(c, dz.id, localisationDeLaZone(imposee), cat), dz.id), contractOnce, log, cat, perdre);
       else if (activeDay === 1 && localisationDue(dz, cat)) {
@@ -1342,7 +1342,7 @@ export function cycleDeFiche(
           meta: { diseaseName: dz.id, symptom: de.inst.symptom, be: bonusDEndurance(), localisation: dz.localisation },
         });
       }
-      // EDOC 08 l.104-108 ; #674
+      // EDOC 052 l.57-61 ; #674
       const daily = dz.phase === 'active' ? structuredClone(entreeDe('maladies', dz.id, cat)?.dailyTest) : undefined; // #2097
       if (daily && !symptomSuppressed(c, daily.symptom)) {
         const difficulty = daily.test.test.difficulty;
@@ -1364,14 +1364,14 @@ export function cycleDeFiche(
         differerLeTestDeFin(c, dz, (spec) => du(spec, dz.vecueJusqua), cat);
         return true;
       }
-      snapshotInfectionResidual(c, dz, cat); // MSRC 16 l.132
+      snapshotInfectionResidual(c, dz, cat); // MSRC 55 l.74
       return false;
     },
   };
 }
 
 /** Le cycle quotidien de l'instance active `s` de `c` : sa conséquence certaine appliquée dans `log`, ou son Test différé
- *  à `defer`, dont l'échec s'applique au nom de l'origine de `s`. LDB 20 l.145, l.212-215 ; MSRC 16 l.84, l.136 ;
+ *  à `defer`, dont l'échec s'applique au nom de l'origine de `s`. LDB 20 l.145, l.212-215 ; MSRC 55 l.27, l.78 ;
  *  CRB 039 l.195 */
 export function cycleDuSymptome(
   c: Combatant, s: SymptomeActif, contractOnce: ContracterAuCycle, log: EntreeDuJournal[], defer: UpkeepDeferTest, cat: Catalogue,
@@ -1405,7 +1405,7 @@ export function cycleDuSymptome(
   });
 }
 
-/** Le Test de fin de Durée de `dz`, que `c` doit : celui que déclare la maladie (MDG 14 l.220), tiré au dé si elle le tire
+/** Le Test de fin de Durée de `dz`, que `c` doit : celui que déclare la maladie (MDG 75 l.19), tiré au dé si elle le tire
  *  (Lustria 79 l.126), sinon celui de son symptôme à `persistance` (LDB 20 l.200). `dz` l'attend jusqu'à son issue (`applyDiseasePersist`). */
 function differerLeTestDeFin(c: Combatant, dz: Disease, defer: UpkeepDeferTest, cat: Catalogue): void {
   dz.endTestPending = true;

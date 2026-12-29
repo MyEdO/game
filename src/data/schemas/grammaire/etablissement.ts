@@ -94,7 +94,7 @@ const suiteDeGainSchema = structureDuDomaine(nommerChamps(z.strictObject({
   ops: executeesDe(mecaniqueDe(REGIMES_DU_MONDE).gameOp),
 }), { when: { label: 'condition' }, ops: { label: 'opérations' } }), ADMISSION);
 
-/** L'écurie bien approvisionnée d'un établissement, où ceux du poste `poste` soignent les bêtes. AA 09 l.15 ; ADE3 15 l.21 */
+/** L'écurie bien approvisionnée d'un établissement, où ceux du poste `poste` soignent les bêtes. AA 66 l.9 ; ADE3 15 l.21 */
 const ecurieDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({ poste: z.string().min(1).optional() }), { poste: { label: 'poste', texte: { regime: 'technique' } } }), ADMISSION);
 
 /** Ce qu'un niveau fixe sur l'établissement qui l'atteint : la qualité de son repos, son apport au ravitaillement du
@@ -203,7 +203,7 @@ export const niveauxDEtablissementSchema = z.array(niveauDEtablissementSchema).m
  *  vrai pour le tenant au lieu, le compte de la marque (1 sans compte) multiplié par ceux de `par` se note
  *  (`noterLesExploitations`), et se règle à l'interlude, `montant` par unité en sous de cuivre : un gain, des seuls gens à
  *  l'œuvre d'un poste, ou une charge quand il est négatif, de tous ; l'impayé de `depart`, le gage que chacun demande selon
- *  sa Conscience professionnelle, emporte la marque. Salzenmund 65 l.72-90 ; AA 09 l.464-471 */
+ *  sa Conscience professionnelle, emporte la marque. Salzenmund 65 l.72-90 ; AA 74 l.200-206 */
 const ligneDExploitationSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string().min(1),
   tousLes: periodeDHorlogeSchema,
@@ -220,7 +220,7 @@ export type LigneDExploitation = z.output<typeof ligneDExploitationSchema>;
 /** Ce que sont les gens employés sous une marque : `conscience`, chaque engagé tire sa Conscience professionnelle ; `tient` : les
  *  postes dont il garde les gens à l'œuvre, celui qui ne viendrait pas compris ; `presence` : les marques sous lesquelles
  *  l'œil du patron est sur eux ; `promu` : le poste dont viennent ses gens, avant toute embauche. ADE3 06 l.42 ;
- *  ADE3 11 l.23 ; Salzenmund 65 l.77 ; AA 09 l.450-471 */
+ *  ADE3 11 l.23 ; Salzenmund 65 l.77 ; AA 74 l.186-206 */
 const posteSchema = structureDuDomaine(nommerChamps(z.strictObject({
   conscience: z.literal(true).optional(),
   tient: z.array(z.string().min(1)).min(1).optional(),

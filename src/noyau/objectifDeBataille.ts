@@ -45,7 +45,7 @@ const estEngageDuCamp = (s: Pick<Jeu, 'possessions' | 'battle'>, c: Combatant, c
 /** `c` tient-il `camp` ouvert dans l'issue du combat (`checkBattleOver`, `butsAuSol`) ? Un combattant engagé de ce camp
  *  (`estEngageDuCamp`), en action ou qui y reviendra (`reviendraDansLaRencontre`). Son camp est le courant, sauf pour la
  *  sortie du groupe, qui lit `campDeNature` : un héros retourné tient encore son groupe.
- *  LDB 13 l.19 ; CRB 033 l.19 ; MDG 13 l.119 ; MDG 14 l.128 ; LDB 14 l.184 ; CRB 036 l.243 */
+ *  LDB 13 l.19 ; CRB 033 l.19 ; MDG 62 l.9 ; MDG 73 l.73 ; LDB 14 l.182 ; CRB 036 l.243 */
 export function tientSonCamp(s: Pick<Jeu, 'possessions' | 'battle'>, c: Combatant, camp: Camp, cat: Catalogue, campDe?: (c: Combatant) => Camp): boolean {
   return estEngageDuCamp(s, c, camp, cat, campDe) && (!isOutOfAction(c, cat) || reviendraDansLaRencontre(c));
 }
@@ -59,7 +59,7 @@ function leGroupeTient(s: Pick<Jeu, 'possessions' | 'battle'>, battle: BattleSta
 }
 
 /** La réserve (`ScenarioEnBataille.reserve`) que `camp` a hors du plateau : elle le tient ouvert tant qu'elle n'est pas
- *  entrée, sauf s'il a fui, plus un des siens debout. MSRC 14 l.163 */
+ *  entrée, sauf s'il a fui, plus un des siens debout. MSRC 43 l.72 */
 export function reserveDuCamp(s: Pick<Jeu, 'possessions' | 'battle'>, battle: BattleState, camp: Camp, cat: Catalogue): ReserveDeScenario | undefined {
   const reserve = battle.scenario?.reserve;
   if (!reserve || CAMPS[reserve.camp].camp !== camp) return undefined;
@@ -177,7 +177,7 @@ export const lieuxTenus = (buts: readonly ButAuSol[]): ButAuSol['debout'] => ({
 /** Le but `b` est-il atteint par le camp qu'il attend ? */
 const estAtteint = (b: ButAuSol): boolean => !!b.arrivee && b.debout[b.arrivee.camp] >= b.arrivee.nombre;
 
-/** Le camp `camp` a-t-il perdu un duel au premier sang ? NADJ 06 l.175-177 */
+/** Le camp `camp` a-t-il perdu un duel au premier sang ? NADJ 21 l.125-127 */
 const premierSangDe = (battle: BattleState, camp: Camp): boolean =>
   battle.combatants.some((c) => campOf(c) === camp && c.exitReason === 'firstBlood');
 
@@ -223,12 +223,12 @@ export function issueDeLObjectif(s: Pick<Jeu, 'battle' | 'objetsAuSol' | 'posses
     }
     case 'woundsThreshold': {
       if (vc.targetId === undefined) return victoireSi(!auCombat.ennemis);
-      // MDG 15 l.137
+      // MDG 79 l.58
       const target = inBattleId(battle, vc.targetId.id);
       return victoireSi(!auCombat.ennemis || (!!target && auSeuilDeBlessures(target, vc.atOrBelowPercent)));
     }
     case 'firstBlood':
-      // Les DEUX fins du RAW restent actives en parallèle (NADJ 06 l.175-177) : premier sang — marqué
+      // Les DEUX fins du RAW restent actives en parallèle (NADJ 21 l.125-127) : premier sang — marqué
       // PAR-COUP par `resolveFirstBlood` (applyAttackResult, au moment où les Blessures d'UN coup sont
       // connues), sweep déclaratif ici, le camp qui saigne perd (`premierSangDe`) — OU incapacité standard à
       // 0 Blessure (`!auCombat.ennemis`, MÊME prédicat que `allEnemiesDead`, déjà porté par `isOutOfAction`).
@@ -237,5 +237,5 @@ export function issueDeLObjectif(s: Pick<Jeu, 'battle' | 'objetsAuSol' | 'posses
   }
 }
 
-/** `c` est-il à `pct` % de ses Blessures de départ OU MOINS ? MDG 15 l.137, l.145 */
+/** `c` est-il à `pct` % de ses Blessures de départ OU MOINS ? MDG 79 l.58, l.66 */
 export const auSeuilDeBlessures = (c: Combatant, pct: number): boolean => !!c.wounds && c.wounds.max > 0 && c.wounds.current * 100 <= c.wounds.max * pct;

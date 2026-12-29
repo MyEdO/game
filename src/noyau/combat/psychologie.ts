@@ -89,7 +89,7 @@ export function immuniseALaPeurDe(battle: BattleState, c: Combatant, source: Com
 }
 
 /** Les Peurs auxquelles `c` est sujet, hors celles d'un combattant dont il ignore la Peur (`psychImmuneToFrom`). LDB 21 l.25, l.41 ;
- *  VDM 11 l.386 */
+ *  VDM 69 l.148 */
 export function peursDe(battle: BattleState, c: Combatant, cat: Catalogue): PsychAffliction[] {
   return (c.psychState ?? []).filter((p) => {
     const source = inBattleId(battle, p.sourceId);
@@ -115,7 +115,7 @@ function lecturePsy(get: Get, c: Combatant): { battle: BattleState; sources: Sou
     .filter((source) => !immunise || forceLImmunite(c, source, cat));
   if (immunise && !sources.length) return null;
   const neuves = sources.flatMap((source): SourceNeuve[] => {
-    const src = fearSourceFor(c, source, riderFearSize(battle, c)); // AA 13 l.25
+    const src = fearSourceFor(c, source, riderFearSize(battle, c)); // AA 86 l.25
     const id = idDeSource(source);
     if (!src || sourceDejaAffrontee(c, id) || epargneParAlliance(c, source, src.kind, cat)) return [];
     return [{ source, id, label: libelleDeSource(source), ...src }];
@@ -315,7 +315,7 @@ export const combatPsychBands = (cat: Catalogue) => makeBandFactory<CombatPsychD
   situation: ({ decl: d, icon, label }, { index }) => ({
     id: `psych-${d.kind}-${index}`, kind: 'psychologieDeCombat', icon, label,
     psychologieDeCombat: d,
-    contexte: 'psych', // ADE II 09 l.33 ; LDB 21 l.9
+    contexte: 'psych', // ADE II 34 l.11 ; LDB 21 l.9
     // L'enjeu descend à l'AFFLICTION affrontée : ses conséquences lui sont propres (`psychResolution`
     // lit `failCondition`/`failAmount`/`becomes` de SON entrée), donc son texte vit sur SON entrée.
     stake: combatStakeRef('combat-psychologie', { entryId: d.kind, values: { indice: d.indice } }, cat),

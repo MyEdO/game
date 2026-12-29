@@ -1,6 +1,6 @@
 /**
  * LES SORTS DE LA MAGIE NATURELLE, DE LA SORCELLERIE, DU CHAOS ET DES SKAVENS, joués par la porte du jeu : chacun fait ce que son livre annonce.
- * RM 48 ; EDOC 13 ; LRCC 23 ; HEPG 37
+ * RM 48 ; EDOC 085-106 ; LRCC 23 ; HEPG 37
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -250,7 +250,7 @@ describe('Sorcellerie (RM 48)', () => {
   });
 });
 
-describe('Magie du Chaos (EDOC 13)', () => {
+describe('Magie du Chaos (EDOC 085-106)', () => {
   it.each([
     ['la cible perd de deux DR : un démon l’habite', 90, 5, 40, [true, 'groupe', false]],
     ['la cible gagne : l’âme du lanceur est arrachée', 5, 90, 40, [false, 'hostile', true]],
@@ -281,7 +281,7 @@ describe('Magie du Chaos (EDOC 13)', () => {
     finDuRound(b, 95);
     expect([corruptionDe(b, 'mage'), corruptionDe(b, 'e')]).toEqual([1, 0]);
   });
-  it.each(['4e', '5e'] as const)('Pouvoir du Chaos (%s) : le même dé y incante à deux DR de plus que dehors (EDOC 13 l.392)', (coeur) => {
+  it.each(['4e', '5e'] as const)('Pouvoir du Chaos (%s) : le même dé y incante à deux DR de plus que dehors (EDOC 103 l.131)', (coeur) => {
     const dr = (zone: boolean) => {
       const b = ouvrir(coeur, [mage({ spells: ['flechette'], skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }] } as never), ennemi({}, 9)]);
       if (zone) lancer(b, 'pouvoir-du-chaos', { sur: [], centre: { x: 5, y: 5 } });
@@ -309,7 +309,7 @@ describe('Magie du Chaos (EDOC 13)', () => {
     lancer(b, 'flammes-vacillantes-du-capricieux-destin', { sur: ['h', 'm'], centre: { x: 6, y: 5 }, rayon: 5 });
     expect(['h', 'm', 'hors'].map((id) => !!freeRerollOf(lu(b, id), undefined, true))).toEqual([true, true, false]);
   });
-  it.each([[[], 95, [1, true, false]], [[], 5, [0, true, false]], [['marque-de-tzeentch'], 95, [0, false, false]]] as const)('Flammes vacillantes : relancer coûte à qui porte %j un Test de Résistance au dé %i, qui ne se relance pas (EDOC 13 l.481)', (traits, de, attendu) => {
+  it.each([[[], 95, [1, true, false]], [[], 5, [0, true, false]], [['marque-de-tzeentch'], 95, [0, false, false]]] as const)('Flammes vacillantes : relancer coûte à qui porte %j un Test de Résistance au dé %i, qui ne se relance pas (EDOC 104 l.90)', (traits, de, attendu) => {
     const b = ouvrir('4e', [mage({ fortune: 0, traits: traits.map((id) => ({ id })) } as never)], {}, false);
     b.setState({ cadence: 'manuel' } as never);
     lancer(b, 'flammes-vacillantes-du-capricieux-destin', { centre: { x: 5, y: 5 }, rayon: 5 });
@@ -339,7 +339,7 @@ describe('Magie du Chaos (EDOC 13)', () => {
     passer(b, 7 * 24, 50);
     expect(sortsAOublier(lu(b, 'h'), cat(b)).length).toBe(2);
   });
-  it('Avantage de Tzeentch : un Sort que le lanceur ignore s’ouvre ; sa seule Incantation imparfaite le reprend, et le don avec lui (EDOC 13 l.416-418)', () => {
+  it('Avantage de Tzeentch : un Sort que le lanceur ignore s’ouvre ; sa seule Incantation imparfaite le reprend, et le don avec lui (EDOC 104 l.25-27)', () => {
     const joue = (rate: string) => {
       const b = ouvrir('4e', [mage({ spells: ['avantage-de-tzeentch'] })], {}, false);
       lancer(b, 'avantage-de-tzeentch', { choix: 'illuminer' });
@@ -396,7 +396,7 @@ describe('Magie du Chaos (EDOC 13)', () => {
     lancer(b, 'percevoir-l-echeveau', { sur: ['e'] });
     expect([/veut votre perte/.test(dites(b)), /pousse e /.test(dites(b))]).toEqual([true, true]);
   });
-  it('Percevoir l’écheveau dit l’Ambition que la cible poursuit (EDOC 13 l.447)', () => {
+  it('Percevoir l’écheveau dit l’Ambition que la cible poursuit (EDOC 104 l.56)', () => {
     const b = ouvrir('4e', [mage(), pion('h', 'heros', 9), loin()]);
     const ambitions: Ambition[] = [{ id: 'dette', titre: 'Payer sa dette.', desc: 'Le récit.', sorte: { id: 'ambition-courte' }, etapes: [{ id: 'dette-payee', desc: 'Payer.', when: { kind: 'flag', expr: 'dette' } }] }];
     b.setState({ campaignNarratif: { ...b.getState().campaignNarratif, ambitions } as never, objectives: [{ id: 'dette-payee', titre: 'Payer.', desc: 'Payer.', porteur: { heros: 'h' } }] as never });

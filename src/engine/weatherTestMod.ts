@@ -5,7 +5,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 
-/** EDOC 08 l.82 */
+/** EDOC 052 l.35 */
 export function weatherTestMods(
   weather: Weather | undefined,
   ck: CharKey | null,

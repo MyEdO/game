@@ -30,7 +30,7 @@ const doc = document(
   {
     /** Variante régionale/sous-espèce — absente pour l'espèce nominale. */
     variant: z.string().optional(),
-    /** LDB 04 l.93 ; LDB 05 l.701-768. Espèce hors de la création : son espèce du plan de bestiaire. ADE3 68 */
+    /** LDB 04 l.93 ; LDB 06 l.385-452. Espèce hors de la création : son espèce du plan de bestiaire. ADE3 68 */
     refChar: ref(z.union([idDe('race'), idDe('planDeBestiaire')], {
       error: (iss) => `apparence « ${String(iss.input)} » inconnue : ni race (races.json), ni espèce du plan de bestiaire (planDeBestiaire.json).`,
     })),
@@ -38,15 +38,15 @@ const doc = document(
     refCareer: ref('carrieresAleatoires', undefined, 'colonne').optional(),
     /** ADE3 68 l.5 */
     horsDeLaCreation: z.literal(true).optional(),
-    /** ADE3 68 l.41 ; VDM 13 l.424 */
+    /** ADE3 68 l.41 ; VDM 83 l.65 */
     naissance: naissanceDEspeceSchema.optional(),
-    /** VDM 13 l.497 */
+    /** VDM 83 l.138 */
     armesDeNaissance: z.array(refs('weaponGroup', { sousListe: 'weapon', min: 1 })).min(1).optional(),
-    /** VDM 13 l.440, l.532 ; VDM 02 l.788 */
+    /** VDM 83 l.81, l.173 ; VDM 13 l.24 */
     interdits: interditsDEspeceSchema.optional(),
-    /** VDM 02 l.787-790 */
+    /** VDM 13 l.23-26 */
     activitesDuFamilier: refs('activity', { min: 1 }).optional(),
-    /** VDM 13 l.284, l.290 */
+    /** VDM 82 l.104, l.110 */
     sortsDuMaitre: z.number().int().nonnegative().optional(),
     /** ADE3 70 l.47 ; LDB 19 l.76-81 */
     mutationsDeLaRace: ref('race').optional(),
@@ -63,7 +63,7 @@ const doc = document(
     caracteristiquesDesCompetences: z.array(caracteristiqueDeCompetenceSchema).optional(),
     /** Compétences d'espèce (positionnel +5/+3 — lu via `advancementLabel`). */
     skills: z.array(avancement('skill')),
-    /** LDB 05 l.484, l.499-512 */
+    /** LDB 06 l.168, l.183-196 */
     talents: z.array(talentDEspece),
     /** LDB 21 */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }),
@@ -75,9 +75,9 @@ const doc = document(
      *  encombrance/consommation ×2 ; la Taille est portée par le TALENT Massif/Petit, pas ici).
      *  Absent (26/27 observées) = aucun trait racial mécanique. */
     traits: z.array(traitInstanceSchema).optional(),
-    /** VDM 02 l.190 ; LDB 46 l.177 */
+    /** VDM 10 l.190 ; LDB 46 l.180 */
     arcaneDomainsBonusOf: charKeySchema.optional(),
-    /** NADJ 14 l.5 ; ADE II 02 l.110 */
+    /** NADJ 48 l.5 ; ADE II 08 l.9 */
     gatedByRule: ref('regleOptionnelle').optional(),
   },
   {

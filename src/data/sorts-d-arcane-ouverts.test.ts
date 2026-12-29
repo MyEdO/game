@@ -1,6 +1,6 @@
 /**
  * Garde de donnée : tout Sort d'Arcane ordinaire déclare ce qui l'ouvre — son Domaine (`domain`), un Domaine qui le
- * liste (`extraSpells`), ses Vents (`ventsDeMagie`) ou `commun` (LDB 47 l.309 ; VDM 02 l.268-270 ; LRCC 23 l.105, l.283) ; un Sort commun n'a ni Domaine
+ * liste (`extraSpells`), ses Vents (`ventsDeMagie`) ou `commun` (LDB 47 l.309 ; VDM 11 l.5-7 ; LRCC 23 l.105, l.283) ; un Sort commun n'a ni Domaine
  * ni rubriques de Rituel, refusé au schéma. MyEdO/game#5868
  */
 import { describe, expect, it } from 'vitest';

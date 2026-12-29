@@ -58,7 +58,7 @@ function garantirLaBourse(
 
 /** Les possessions des dotations résolues (`resoudreLesDotations`), sans tirage : les objets (`inventaireDesDotations`), les
  *  `sommes` créditées à la Bourse, les `mentions` (absentes si aucune). Le geste du bâtisseur du héros et de
- *  `porterAuParcours`. LDB 05 l.572 ; EDO 11 l.19 ; EDO 11 l.44 */
+ *  `porterAuParcours`. LDB 06 l.256 ; EDO 79 l.15 ; EDO 79 l.40 */
 export function doterLePorteur(
   { objets, sommes, mentions }: ReturnType<typeof resoudreLesDotations>,
   idNeuf: FabriqueDId,

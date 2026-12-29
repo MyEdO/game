@@ -1,6 +1,6 @@
 /**
  * LES COMPLICATIONS DE POURSUITE (MyEdO/game#451) : le meneur de chaque manche gêne un adversaire, et le lieu change ce que
- * chaque manche teste. LDB 15 l.113-119
+ * chaque manche teste. LDB 15 l.111-117
  */
 import { describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -37,7 +37,7 @@ function manche(banc: Banc, dr: number, adverse: number, choix?: string): void {
 }
 const geneDe = (banc: Banc, id: string): number => (etape(banc).participants!.find((r) => r.id === id)!.modsDR ?? []).reduce((n, m) => n + m.dr, 0);
 
-describe('« Esquive-moi ça ! » (LDB 15 l.117)', () => {
+describe('« Esquive-moi ça ! » (LDB 15 l.115)', () => {
   it('le meneur choisit un adversaire, qui perd un DR à la manche suivante, puis plus', () => {
     const banc = ouvrir({ 'poursuite-esquive-moi-ca': true }, [heros('a')]);
     manche(banc, 3, 0);
@@ -62,7 +62,7 @@ describe('« Esquive-moi ça ! » (LDB 15 l.117)', () => {
   });
 });
 
-describe('« Prendre en compte l’environnement » (LDB 15 l.119)', () => {
+describe('« Prendre en compte l’environnement » (LDB 15 l.117)', () => {
   it('la première manche se court, les suivantes tirent leur épreuve parmi celles du lieu', () => {
     const banc = ouvrir({ 'poursuite-epreuves-du-terrain': true }, [heros('a', { movement: 5 })], { milieu: 'ville' });
     expect(course(banc).epreuve).toBeUndefined();

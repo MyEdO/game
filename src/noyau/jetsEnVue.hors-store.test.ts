@@ -149,7 +149,7 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
     expect(manquants).toEqual([]);
   });
 
-  it('un rôle du Test d’équipage annonce avant son dé la cible sur laquelle il se jette (MDG 14 l.13)', () => {
+  it('un rôle du Test d’équipage annonce avant son dé la cible sur laquelle il se jette (MDG 72 l.9)', () => {
     const rangee = rangeeDuRole(() => ({ ...BASE, catalogue: CATALOGUE }) as JeuDuNoyau, H, 'capitaine', { cumul: true });
     const lue = (result: CascadeRoll | null) => jetsEnVue({ ...BASE, pendingCascade: cascade({ id: 'm', kind: 'manoeuvreDuNavire', participants: [{ ...rangee, result }] }) })[0].lignes[0];
     const [avant, apres] = [lue(null), lue(jet(1, rangee.target!))].map((l) => (l.genre === 'test' ? l : null)!);
@@ -157,7 +157,7 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
     expect([avant.jet, avant.cible]).toEqual([null, apres.cible]);
   });
 
-  it('le dé écarté d’un Test jeté deux fois se dit à côté du dé gardé (VDM 07 l.422)', () => {
+  it('le dé écarté d’un Test jeté deux fois se dit à côté du dé gardé (VDM 45 l.189)', () => {
     const avec = (deEcarte?: number) => {
       const { result } = ATTAQUE;
       return jetsEnVue({ ...BASE, ...attaquePosee({ ...ATTAQUE, result: { ...result!, attackerDetail: { ...result!.attackerDetail!, deEcarte } } }) } as Jeu)[0].lignes.map((l) => (l.genre === 'test' ? l.jet?.ecarte : null));

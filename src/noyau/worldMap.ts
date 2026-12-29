@@ -85,7 +85,7 @@ export type MarcheDAuteur = z.output<typeof landMarketProfileSchema>;
 
 type ChampsDAmarrage = Pick<z.output<typeof mapPlaceSchema>, 'amarrage' | 'constructeurDeBateaux' | 'materiauxCaleSeche'>;
 
-/** Qui répare une coque au lieu, et ce qu'il fournit au groupe qui la répare. MSRC 7 l.109-111 */
+/** Qui répare une coque au lieu, et ce qu'il fournit au groupe qui la répare. MSRC 30 l.5-7 */
 export interface InstallationsDuLieu {
   constructeur?: ChampsDAmarrage['constructeurDeBateaux'];
   materiauxPourLeGroupe?: ChampsDAmarrage['materiauxCaleSeche'];
@@ -108,22 +108,22 @@ export interface MapPlace extends ChampsDAmarrage {
   motif?: IdDeMotifDe<'seme' | 'symbole'>;
   /** Les armoiries du lieu (`emblemeSchema`), montrées près de son symbole. MyEdO/game#5638 */
   embleme?: z.output<typeof mapPlaceSchema>['embleme'];
-  /** Profil COMMERCIAL de port (Index des ports, MDG 15 l.440-505) — présent = ce lieu est un port
+  /** Profil COMMERCIAL de port (Index des ports, MDG 81 l.132-195) — présent = ce lieu est un port
    *  maritime (commerce, événements d'escale, chantier). `ref` (#217) : id de
    *  `naval-ports.json` — les champs `PortProfile` ci-dessous sont alors des SURCHARGES locales
    *  par-dessus le catalogue (sparse en authoring JSON, résolues/complétées au chargement du projet
    *  par `resolvePortRef`, `parseProject`) ; le type reste NON-partiel car tout consommateur aval lit
    *  `place.port` APRÈS résolution (jamais la forme sparse brute). */
   port?: PortSansReference | (PortProfile & { ref: string });
-  /** Taille d'un lieu SANS port (`tailleEcrite`), MSRC 13 l.44-50 ; absente : le lieu n'est pas une agglomération. */
+  /** Taille d'un lieu SANS port (`tailleEcrite`), MSRC 40 l.43-49 ; absente : le lieu n'est pas une agglomération. */
   taille?: number;
-  /** Richesse d'un lieu SANS port (`richesseEcrite`), MSRC 13 l.52-60. */
+  /** Richesse d'un lieu SANS port (`richesseEcrite`), MSRC 40 l.51-59. */
   richesse?: number;
-  /** Indices de COMMERCE TERRESTRE/FLUVIAL (Index géographique, MSRC 13 l.183-278) — présent = ce Lieu
+  /** Indices de COMMERCE TERRESTRE/FLUVIAL (Index géographique, MSRC 40 l.178-271) — présent = ce Lieu
    *  offre des opportunités de commerce de cargaison (achat/vente/rumeurs). Colonne Produits,
    *  éditable par l'auteur ; la Taille et la Richesse sont celles du lieu en jeu (`marcheDuLieu`). */
   market?: MarcheDAuteur;
-  /** Le droit que la ville lève à ses portes (`peagesDuTrajet`). EDOC 05 l.240 */
+  /** Le droit que la ville lève à ses portes (`peagesDuTrajet`). EDOC 027 l.7 */
   octroi?: z.output<typeof mapPlaceSchema>['octroi'];
   /** SERVICES EXTENSIBLES du lieu au-delà du port et du marché (#343) — auberge/temple/forgeron/guilde…,
    *  `kind` désigne une entrée du catalogue `lieux-services.json`. Port et marché NE sont PAS dupliqués ici : ils
@@ -172,7 +172,7 @@ export interface MapPlace extends ChampsDAmarrage {
   /** Le Guet compté du lieu : sa faction, et combien d'hommes le mettent au complet (`presenceDuGuet`). MyEdO/game#7672 */
   guet?: z.output<typeof mapPlaceSchema>['guet'];
   /** Les hommes en armes du lieu, qui le défendent au nom de son tenant (`noyau/garde.ts`) ; absent : ils ne sont pas comptés.
-   *  MSRC 13 l.276-282 ; MyEdO/game#7672 */
+   *  MSRC 40 l.269-274 ; MyEdO/game#7672 */
   effectif?: EffectifDuLieu;
   /** Le chef de départ de chaque poste du lieu (`chefDuPoste`, `noyau/garde.ts`) ; absent à un poste : il n'en a jamais.
    *  MyEdO/game#7672 */
@@ -231,16 +231,16 @@ export type RoutePeril = z.infer<typeof routePerilSchema>;
 export type MapRoute = MapRouteTrace & Acces;
 
 /** La route `route` dessert-elle le mode `mode` : un de ses modes, ou la selle là où elle offre la marche. Source
- *  unique du verdict d'un trajet (`refusDuTrajet`) et de la save du tour. EDOC 07 l.140 ; PUR. */
+ *  unique du verdict d'un trajet (`refusDuTrajet`) et de la save du tour. EDOC 043 l.5 ; PUR. */
 export const modeDesservi = (route: Pick<MapRoute, 'modes'>, mode: TravelMode): boolean =>
   route.modes.includes(mode) || (mode === 'monture' && route.modes.includes('pied'));
 
-/** Billet d'auteur d'un passage payant (EDO 01 l.142) : un forfait par place, payé une fois, d'avance,
+/** Billet d'auteur d'un passage payant (EDO 09 l.67) : un forfait par place, payé une fois, d'avance,
  *  au départ de la route qui le porte, valable pour elle et pour sa `suite`. */
 export type RouteBillet = z.output<typeof routeBilletSchema>;
 
 /** Clé d'un billet : sa première route, son véhicule et son lieu de départ — un billet se marchande
- *  UNE fois (EDO 01 l.142). */
+ *  UNE fois (EDO 09 l.67). */
 export function cleDeBillet(routeId: string, vehicule: string, depuis: string): string {
   return `${routeId}|${vehicule}|${depuis}`;
 }
@@ -420,7 +420,7 @@ export function nomDeLaRoute(map: WorldMap | null | undefined, route: Pick<MapRo
 }
 
 /** Le nom du lieu `id` de la carte `map` que désigne le sujet d'un objet (`SourceDeLieux`) : une route (`nomDeLaRoute`)
- *  ou une région (son libellé) ; `null` quand la carte ne le porte pas. EDOC 08 l.161, l.163 ; MDG 15 l.289 */
+ *  ou une région (son libellé) ; `null` quand la carte ne le porte pas. EDOC 053 l.35, l.37 ; MDG 80 l.27 */
 export function nomDuSujetDeCarte(map: WorldMap | null | undefined, id: string): NomDeDonnee | null {
   const route = map?.routes.find((r) => r.id === id);
   // eslint-disable-next-line murs/marques -- #6853 : minteur de `NomDeDonnee` (`NommeurDeLieu`) — le nom d'une route est celui de ses deux bouts.
@@ -452,7 +452,7 @@ export function commerceDuLieu(place: MapPlace, ctx: ConditionCtx): boolean {
   return !commerce || evalCondition(commerce, { ...ctx, monde: { ...monde, lieuEvalue: place.id } }, monde.cat);
 }
 
-/** La Taille EN JEU du lieu `place` sous `ctx`, MSRC 13 l.44-50 : sa Taille écrite (`tailleEcrite`) relevée par les
+/** La Taille EN JEU du lieu `place` sous `ctx`, MSRC 40 l.43-49 : sa Taille écrite (`tailleEcrite`) relevée par les
  *  paliers atteints de sa croissance ; `undefined` hors agglomération. SEUL lecteur de la Taille jouée d'un lieu. */
 export const tailleDuLieu = (place: MapPlace, ctx: ConditionCtx): number | undefined => valeurEnJeu(place, ctx, 'taille', tailleEcrite(place));
 
@@ -463,11 +463,11 @@ export function atteintLaColonne(place: MapPlace, ctx: ConditionCtx, seuil: Sett
   return taille !== undefined && rang(colonneDeLaTaille(taille, cat)) >= rang(seuil);
 }
 
-/** Le lieu `place` est-il sous `ctx` au moins une ville, et commerce-t-il ? EDOC 07 l.355 */
+/** Le lieu `place` est-il sous `ctx` au moins une ville, et commerce-t-il ? EDOC 047 l.46 */
 export const villeQuiCommerce = (place: MapPlace, ctx: ConditionCtx, cat: Catalogue): boolean =>
   commerceDuLieu(place, ctx) && atteintLaColonne(place, ctx, 'ville', cat);
 
-/** La Richesse EN JEU du lieu `place` sous `ctx`, MSRC 13 l.52-60 : sa Richesse écrite (`richesseEcrite`) relevée par les
+/** La Richesse EN JEU du lieu `place` sous `ctx`, MSRC 40 l.51-59 : sa Richesse écrite (`richesseEcrite`) relevée par les
  *  paliers atteints de sa croissance, moins ce que la guerre lui a pris (`MondeEnLecture.pays`), sans descendre sous un. SEUL lecteur de la Richesse jouée d'un lieu. */
 export function richesseDuLieu(place: MapPlace, ctx: ConditionCtx): number | undefined {
   const enPaix = valeurEnJeu(place, ctx, 'richesse', richesseEcrite(place));
@@ -485,7 +485,7 @@ export function colonneDeDisponibiliteDuMarchand(surcharge: Settlement | undefin
 
 /** Le profil de marché que le moteur reçoit du lieu `place` sous `ctx` : son marché d'auteur à la Taille et à la Richesse
  *  en jeu du lieu (`tailleDuLieu`, `richesseDuLieu`) ; `undefined` sans marché, hors commerce (`commerceDuLieu`), ou sans
- *  l'une d'elles, le document en cours d'édition que refuse `mapPlaceSchema`. MSRC 13 ; Lustria 86 l.52, l.74 */
+ *  l'une d'elles, le document en cours d'édition que refuse `mapPlaceSchema`. MSRC 40 ; Lustria 86 l.52, l.74 */
 export function marcheDuLieu(place: MapPlace, ctx: ConditionCtx): LandMarketProfile | undefined {
   const taille = tailleDuLieu(place, ctx);
   const richesse = richesseDuLieu(place, ctx);
@@ -494,7 +494,7 @@ export function marcheDuLieu(place: MapPlace, ctx: ConditionCtx): LandMarketProf
 
 /** Le profil commercial que le moteur reçoit du port du lieu `place` sous `ctx` : son port résolu à la Taille et à la
  *  Richesse en jeu du lieu (`tailleDuLieu`, `richesseDuLieu`) ; `undefined` sans port ou hors commerce (`commerceDuLieu`).
- *  MDG 15 l.322-382 ; Lustria 86 l.64, l.74 */
+ *  MDG 81 l.17-76 ; Lustria 86 l.64, l.74 */
 export function portDuLieu(place: MapPlace, ctx: ConditionCtx): NonNullable<MapPlace['port']> | undefined {
   const port = commerceDuLieu(place, ctx) ? place.port : undefined;
   return port && { ...port, taille: garanti(tailleDuLieu(place, ctx), place.id, 'taille du port'), richesse: garanti(richesseDuLieu(place, ctx), place.id, 'richesse du port') };
@@ -554,7 +554,7 @@ export function lignee(carte: Pick<WorldMap, 'regions'> | null | undefined, regi
 export const regionsDe = (carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined): IdDeRegion[] =>
   lignee(carte, regionDe(carte, ou)).map((r) => r.id);
 
-/** Les Savoirs des régions de `regions`, chacun une fois (`Region.savoir`). EDOC 08 l.27 */
+/** Les Savoirs des régions de `regions`, chacun une fois (`Region.savoir`). EDOC 050 l.9 */
 export const savoirsDesRegions = (regions: readonly Region[]): string[] => [...new Set(regions.flatMap((r) => r.savoir ?? []))];
 
 /** Les Savoirs des régions où se tient la compagnie `compagnie`, par défaut celle du groupe (`ouSeTient`). CRB 021 l.530,
@@ -623,7 +623,7 @@ export function dansLaRegion(carte: Pick<WorldMap, 'regions'> | null | undefined
 
 /** Le décalage du jet de météo d'étape sur la route `route` : celui de sa région la plus interne qui en déclare un, 0
  *  sans, ou quand le profil de voyage de la route (`profilDeVoyageDeLaRoute`) n'admet pas le décalage de latitude.
- *  EDOC 08 l.62-66 */
+ *  EDOC 052 l.17-21 */
 export function decalageMeteoDeLaRoute(carte: WorldMap | null | undefined, route: string, cat: Catalogue = catalogueDuProcessus()): number {
   if (!profilDeVoyageDeLaRoute(carte, route, cat).decalageDeLatitude) return 0;
   return lignee(carte, regionDe(carte, { route })).find((r) => r.decalageMeteo !== undefined)?.decalageMeteo ?? 0;
@@ -639,7 +639,7 @@ export const maladiesALArrivee = (carte: Pick<WorldMap, 'regions'> | null | unde
   [...new Set(lignee(carte, region).flatMap((r) => r.maladiesALArrivee ?? []))];
 
 /** Le profil de voyage où se tient `ou` : celui de sa région la plus interne qui en déclare un, le profil `parDefaut`
- *  sans (`profils-de-voyage.json`, qui en garantit exactement un). EDOC 08 l.25 ; MyEdO/game#6498 */
+ *  sans (`profils-de-voyage.json`, qui en garantit exactement un). EDOC 050 l.7 ; MyEdO/game#6498 */
 export function profilDeVoyageOu(carte: WorldMap | null | undefined, ou: OuSurLaCarte, cat: Catalogue): EntreeDuDataset<'profilsDeVoyage'> {
   const id = lignee(carte, regionDe(carte, ou)).find((r) => r.profilDeVoyage !== undefined)?.profilDeVoyage?.id;
   return id === undefined
@@ -652,7 +652,7 @@ export const profilDeVoyageDeLaRoute = (carte: WorldMap | null | undefined, rout
   profilDeVoyageOu(carte, { route }, cat);
 
 /** La saison d'Étape de la route `route` à l'horloge du jeu : celle de son profil de voyage, aux milieux de sa région
- *  (`saisonDuProfil`, `milieuxDe`). EDOC 08 l.50 ; Lustria 83 l.21 ; LSS 35 l.13 */
+ *  (`saisonDuProfil`, `milieuxDe`). EDOC 052 l.5 ; Lustria 83 l.21 ; LSS 35 l.13 */
 export function saisonDeLaRoute({ worldMap, gameTime }: Pick<EtatDeJeu, 'worldMap' | 'gameTime'>, route: string, cat: Catalogue): SaisonDeMeteo {
   const milieux = milieuxDe(worldMap, regionDe(worldMap, { route }));
   return saisonDuProfil(gameTime, profilDeVoyageDeLaRoute(worldMap, route, cat), (m) => trouveDans(milieux, [m], cat), cat);
@@ -676,13 +676,13 @@ export const routeSansEtape = (carte: WorldMap | null | undefined, route: string
 export const etapeResumee = (carte: WorldMap | null | undefined, route: string, cat: Catalogue): boolean =>
   !routeSansEtape(carte, route) && !!profilDeVoyageDeLaRoute(carte, route, cat).journeesResumees;
 
-/** La route maritime `route` traverse-t-elle une mer plus chaude : l'une de ses régions la déclare. MDG 13 l.166 */
+/** La route maritime `route` traverse-t-elle une mer plus chaude : l'une de ses régions la déclare. MDG 63 l.7 */
 export function merChaudeSurLaRoute(carte: WorldMap | null | undefined, route: string): boolean {
   return lignee(carte, regionDe(carte, { route })).some((r) => r.merChaude);
 }
 
 /** Les milieux de la région `region` : ceux de la région la plus interne de sa lignée qui en déclare, aucun sans.
- *  VDM 12 l.147 ; MSRC 04 l.17 */
+ *  VDM 75 l.40 ; MSRC 07 l.5 */
 export function milieuxDe(carte: Pick<WorldMap, 'regions'> | null | undefined, region: Region | undefined): readonly string[] {
   return lignee(carte, region).find((r) => r.milieux !== undefined)?.milieux ?? [];
 }
@@ -705,23 +705,23 @@ export function enVille(carte: WorldMap | null | undefined, ou: OuSurLaCarte | u
 export const estHabite = (carte: WorldMap | null | undefined, lieu: MapPlace, cat: Catalogue): boolean =>
   estUneAgglomeration(lieu) || enVille(carte, { lieu: lieu.id }, cat);
 
-/** MSRC 7 l.109-111 */
+/** MSRC 30 l.5-7 */
 export function caleSecheDuLieu(lieu: MapPlace | undefined): InstallationsDuLieu | undefined {
   if (lieu?.amarrage !== 'cale-seche') return undefined;
   return { constructeur: lieu.constructeurDeBateaux, materiauxPourLeGroupe: lieu.materiauxCaleSeche };
 }
 
-/** MSRC 7 l.172-178 */
+/** MSRC 32 l.21-27 */
 export function estBateauFluvial(vessel: Pick<CampaignVessel, 'vehicleId'>, cat: Catalogue = catalogueDuProcessus()): boolean {
   return procedureDeLaVoie(premiereVoie(vessel.vehicleId, cat), cat) === 'fleuve';
 }
 
-/** Le navire s'arrête-t-il en tout lieu, sans Port : un bateau fluvial ou un aéronef. MSRC 7 l.109-111 ; DPG 29 l.21 */
+/** Le navire s'arrête-t-il en tout lieu, sans Port : un bateau fluvial ou un aéronef. MSRC 30 l.5-7 ; DPG 29 l.21 */
 export const accosteEnToutLieu = (vessel: Pick<CampaignVessel, 'vehicleId'>, cat: Catalogue): boolean =>
   ['fleuve', 'air'].includes(procedureDeLaVoie(premiereVoie(vessel.vehicleId, cat), cat));
 
 /** Le quai du navire de campagne posé au lieu du groupe : son Port en fonction sous `ctx` (`portDuLieu`), ou tout lieu
- *  pour qui s'en passe (`accosteEnToutLieu`). MDG 15 l.318 ; MSRC 7 l.109-111 ; Lustria 86 l.30 */
+ *  pour qui s'en passe (`accosteEnToutLieu`). MDG 81 l.13 ; MSRC 30 l.5-7 ; Lustria 86 l.30 */
 export function quaiDuGroupe(s: EtatDuLieuDuGroupe, vessel: Pick<CampaignVessel, 'vehicleId'>, ctx: ConditionCtx, cat: Catalogue = catalogueDuProcessus()): { escale?: IdDeLieu } {
   const lieu = lieuDuGroupe(s);
   return lieu && (portDuLieu(lieu, ctx) || accosteEnToutLieu(vessel, cat)) ? { escale: lieu.id } : {};
@@ -844,7 +844,7 @@ function offreQuiDeveloppe(place: MapPlace, service: PlaceService, sorte?: Pick<
 
 /** L'offre qui met au travail les gens de l'établissement `service` du lieu `place`, faite à qui le tient ou y investit tant
  *  qu'un d'eux a tiré sa Conscience professionnelle sans qu'un poste le tienne (`tenuALOeuvre`) ni qu'on le leur ait
- *  ordonné (`ordre`) : un Test de Commandement, à la Difficulté que fixe leur table, quoi qu'ils aient tiré. AA 09 l.467 */
+ *  ordonné (`ordre`) : un Test de Commandement, à la Difficulté que fixe leur table, quoi qu'ils aient tiré. AA 74 l.203 */
 function offreQuiMetAuTravail(place: MapPlace, service: PlaceService, cat: Catalogue): Offre[] {
   const libres = marquesActives(service).some((m) => m.conscience !== undefined && marqueDeLaSorte(service.kind.id, m.id, cat)?.poste?.conscience && !tenuALOeuvre(service, m.id, cat));
   if (!libres || service.ordre || !regle(CONSCIENCE_PROFESSIONNELLE, cat)) return [];
@@ -931,7 +931,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
   return out;
 }
 
-/** Colonne Produits/Production d'un profil commercial, TERRESTRE ou MARITIME (MSRC 13 ; MDG 15 l.320) :
+/** Colonne Produits/Production d'un profil commercial, TERRESTRE ou MARITIME (MSRC 40 ; MDG 81 l.15) :
  *  la plaque tournante (entrée marqueur `tradeHub`) et les seules MARCHANDISES, en libellés. PUR. */
 export function produitsDuProfil(
   production: readonly string[] | undefined,
@@ -982,7 +982,7 @@ export function routesEtat(
  *  son `MapPlace.when` est vrai, ou qu'un objet porté par l'effectif de sa compagnie (`ConditionCtx.compagnie.porteurs`)
  *  le couvre (`objetsQuiCouvrent`) : une route dont il est un bout, une région de sa lignée ; ou qu'une rumeur le lui fait
  *  connaître (`ConditionCtx.compagnie.lieuxDits`). `ctx` absent : aucune évaluation, tous les lieux sont rendus.
- *  EDOC 08 l.163 ; MyEdO/game#7023 ; MyEdO/game#7128 */
+ *  EDOC 053 l.37 ; MyEdO/game#7023 ; MyEdO/game#7128 */
 export function visiblePlaces(map: WorldMap, ctx?: ConditionCtx): MapPlace[] {
   const porteurs = ctx?.compagnie?.porteurs ?? [];
   const couvert = (p: MapPlace) => objetsQuiCouvrent(porteurs, {

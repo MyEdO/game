@@ -213,9 +213,10 @@ prédicats, `scripts/guards/lib/typographie.mjs`, deux consommateurs :
   mobilier (`scripts/guards/lib/exemptionsAuSite.mjs`) ; sa `raison` commence par `PDF p.<N> : `.
 
 **La garde et son stock.** `node scripts/raw/check-source-format.mjs` balaie les **dossiers FR suivis** — les livres à
-`dir` de `src/data/books.json` plus les dossiers antérieurs au pipeline, atteints par balayage des préfixes
-`Warhammer v4 - `, `WH - V4 - `, `WH4_FR_`, `Boite d'Initiation` — et compare ce qu'elle mesure au stock nominatif
-`scripts/raw/source-format-stock.json` : une entrée par (famille, dossier, détail). Les deux sens sont rouges — un
+`dir` de `src/data/books.json` plus les dossiers hors registre, atteints par balayage des préfixes
+`Warhammer v4 - `, `WH - V4 - ` — et compare ce qu'elle mesure au stock nominatif
+`PORTEURS.SOURCE_FORMAT` (`scripts/guards/lib/porteursDesComptes.mjs`), sans fichier quand il est vide : une entrée par
+(famille, dossier, détail). Les deux sens sont rouges — un
 écart hors du stock (rejouer la chaîne sur le livre, ou déclarer l'entrée au message par `CLIQUET:`), une entrée sans
 écart mesuré (la chaîne a été rejouée : l'entrée se retire).
 `npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-source-format.mjs` régénère le stock ; une entrée NEUVE y
@@ -702,9 +703,8 @@ La chaîne, dans l'ordre — **périmètre → workflow → assemble → apply �
    que le workflow emploie pour tenir chaque domaine dans son périmètre au cadrage.
 2. **Workflow multi-agents** — `scripts/raw/atlas-domain.workflow.js` (opt-in « ultracode », cf. skill
    `orchestrer-des-agents`) : un agent par domaine touché fait `extract → verify` adversarial — la
-   vérification reconfronte chaque réf/citation à la source, indispensable (des fabrications de
-   contenu ont été trouvées et corrigées lors de l'épreuve du 2026-06-22,
-   `docs/raw/4e/epreuve-2026-06-22.md`). Le script n'a pas d'accès filesystem ni d'`import` : c'est un
+   vérification reconfronte chaque réf/citation à la source, indispensable : un agent fabrique du
+   contenu. Le script n'a pas d'accès filesystem ni d'`import` : c'est un
    corps d'`AsyncFunction` que le lanceur enveloppe, et le JSON de l'étape 1 lui arrive par le global
    **`args`** (champ `args` du lanceur de workflows, collé tel quel). Il ne nomme **aucun livre** —
    rien à y éditer quand un livre s'ajoute. Langue des prompts : la **synthèse** d'une fiche est en
@@ -856,7 +856,7 @@ node scripts/raw/reconcile.mjs            # code ↔ Atlas : Sens A (règle cod�
   suivent une réf `<ABRÉV> NN l.X` sur leur ligne ou dans leur cellule ; chaque numéro d'une plage
   `-Y`, d'un point `+n` ou d'une forme compacte `/n` se porte ; une continuation dont l'écart à sa
   réf porte un chiffre hors de la forme multi-chapitres `/NN l.` — `; 14 l.3`, `Magic 07 l.30` — ou
-  nomme une source — un sigle, un dossier `Source/<livre>/`, la `VO` : `MDG 12 l.434 / VO l.315` — a un
+  nomme une source — un sigle, un dossier `Source/<livre>/`, la `VO` : `MDG 57 l.67 / VO l.315` — a un
   rattachement incertain, que les continuations suivantes de sa ligne héritent : RAPPORTÉE dès qu'un de
   ses chapitres candidats (l'hôte, la source nommée et ses numéros) bouge, jamais réécrite) les porte par la carte de lignes EXACTE du diff `git diff -U0` (`scripts/raw/lib/carte-lignes.mjs`) :
   dans un hunk, une nouvelle ligne s'apparie à l'ancienne qui lui est égale après `normalize`,
@@ -871,7 +871,7 @@ node scripts/raw/reconcile.mjs            # code ↔ Atlas : Sens A (règle cod�
   `docs/retours`, `.claude/soldes`) ou figées (`scripts/migrations`, `scripts/ops/sondes`), les bancs de
   l'outillage (`scripts/test`, tout `fixtures/` et tout `*.test.*` sous `scripts/`) et tout chemin ignoré par git
   (cache, doc généré, sortie, `node_modules`), plus les dossiers de fiches des projets. Chaque numéro d'une réf se porte : une liste s'écrit
-  `l.N/M`, une plage `l.N-M`, et les deux se mêlent en liste de plages (`l.192-198/275-285` : `/` et `+` ouvrent
+  `l.N/M`, une plage `l.N-M`, et les deux se mêlent en liste de plages (`MDG 55 l.84-87, MDG 56 l.3-4/80-90` : `/` et `+` ouvrent
   une ancre, `-` clôt la précédente, `ancresDuSuffixe` de `scripts/raw/_lib.mjs`) ; une réf au folio suit la même
   grammaire (`p.196/199`, `ancresDuFolio`). Ce qu'une réf couvre se juge
   ancre par ancre, jamais en boîte englobante, au folio comme à la ligne et dans le code comme dans l'Atlas :
@@ -1016,7 +1016,7 @@ couvrent pas le dé (trou, rangée manquante ou sans fourchette).
 | catégorie en mauvaise colonne | `ARMES D'HAST` en 5ᵉ colonne | la ramener en **colonne 1**, comme le bandeau intérieur du PDF — la table reste **UNE et entière**, jamais découpée en headings |
 | bandeau de titre en MAJUSCULES | `\| \| TABLEAU DES MOUVEMENTS \| \|` devant les en-têtes | **RIEN** : le parseur l'absorbe (`parseTable` → `titre`), les en-têtes réels remontent tout seuls |
 | `banniere-suspecte`, bandeau **non majuscule** ou d'**une seule lettre** | `\| Effet \| \|` (en-tête réel d'une table à UNE colonne), `\| A \| \|` (séparateur d'index), `\| \| \| 159 \|` (folio capté) | **trier au PDF, un par un** : en-tête réel → on n'y touche pas ; folio capté ou séparateur d'index → se retire ou se sort de la table. Jamais d'élargissement de la garde, qui sauterait un en-tête réel |
-| `banniere-suspecte`, bandeau **MAJUSCULE sans rangée de donnée** (titres de statbloc PNJ et leurs rubriques) | `\| \| ISABELLA — PROPHÈTE (BRONZE 4) \| \| \|`, `\| COMPÉTENCES DE BASE \| \| \|` | si le livre imprime ce libellé comme un **TITRE** au-dessus du bloc, il devient un **heading `####` tel qu'imprimé**, au-dessus de la table — jamais un titre inventé. Le corpus le prouve pour une partie d'entre eux : `ZI 14 - Expéditions prévues.md:66` porte déjà `#### COMPÉTENCES DE BASE` là où `:234` rend le même libellé en rangée (14 des 63 bandeaux à ≤ 2 rangées sont dans ce cas, mesuré). Pour les autres (`ISABELLA — PROPHÈTE…`, jamais heading ailleurs) : **trier au PDF** |
+| `banniere-suspecte`, bandeau **MAJUSCULE sans rangée de donnée** (titres de statbloc PNJ et leurs rubriques) | `\| \| ISABELLA — PROPHÈTE (BRONZE 4) \| \| \|`, `\| COMPÉTENCES DE BASE \| \| \|` | si le livre imprime ce libellé comme un **TITRE** au-dessus du bloc, il devient un **heading `####` tel qu'imprimé**, au-dessus de la table — jamais un titre inventé. Le corpus le prouve pour une partie d'entre eux : `ZI 51 - Expéditions prévues.md:66` porte déjà `#### COMPÉTENCES DE BASE` là où `:234` rend le même libellé en rangée (14 des 63 bandeaux à ≤ 2 rangées sont dans ce cas, mesuré). Pour les autres (`ISABELLA — PROPHÈTE…`, jamais heading ailleurs) : **trier au PDF** |
 | `banniere-suspecte`, bandeau **MAJUSCULE devant une table SANS en-têtes** | `46 - Les regles magiques.md:34-36` : `TABLEAU DES INCANTATIONS IMPARFAITES MINEURES` puis directement `\| 01-05 \| Signe de Sorcière… \|` | **restituer la rangée d'en-têtes telle qu'imprimée au PDF**, entre le bandeau et la première donnée. Le parseur REFUSE d'absorber ce bandeau (`estCleDePlage(headers[0])`) : l'absorber promouvrait la fourchette `01-05` en en-tête et ferait perdre une rangée à la table |
 
 Ce que chaque outil voit, et ce qu'il ne voit **pas** :

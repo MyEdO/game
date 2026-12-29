@@ -1,19 +1,19 @@
 /**
- * ÉCRAN PORT (MDG 15 « Longs voyages ») — services au navire de campagne à quai, orchestrés côté
+ * ÉCRAN PORT (MDG 78 « Longs voyages ») — services au navire de campagne à quai, orchestrés côté
  * state (le moteur PUR vit dans `engine/seaVoyage` + `engine/shipBuild`, déjà testé) :
  *  - RÉPARATION / CARÉNAGE / AMÉLIORATIONS : `reparerAuPort` / `portCareenVessel` /
  *    `installerLAmelioration` (`voyageEnMer/chantier`, #30), actions du store ;
  *  - COMMERCE MARITIME (l.309-436) : achat (Type/Taille/Marchandage) et vente (Trouver un
  *    acheteur/Prix d'offre/Marchandage) + bradage (l.399), résolus ICI contre le moteur.
  *
- * Marchandage : MDG 15 l.334, l.384 ; LDB 59 l.43 — étape de cascade facultative, opposée au jet figé du commerçant
+ * Marchandage : MDG 81 l.29, l.78 ; LDB 59 l.43 — étape de cascade facultative, opposée au jet figé du commerçant
  * (`negoceDeCargaison`). L'achat se marchande ou se paie au prix plein (`etapeDAchat`), puis est annoncé et appliqué par
  * sa décision (`decisionDAchatAuPort`) ; la vente s'ouvre sur son étape de conclusion (`etapeDeConclusion`), qui
  * marchande, se conclut par `decisionDeVenteAuPort` ou se refuse.
  *
  * VENTE (`vendreAuPort`) : Ragot (jet de héros), recherche d'acheteur (dé de MONDE, `openWorldTest`), moitié du lot,
  * Marchandage, conclusion : chacun une étape de cascade, que l'applier de la précédente enchaîne (`chainStep`) ou
- * insère. Le BRADAGE (`jeterAuPort`) est synchrone : MDG 15 l.398.
+ * insère. Le BRADAGE (`jeterAuPort`) est synchrone : MDG 81 l.92.
  */
 import { avecSigne } from '../lib/avecSigne';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -113,16 +113,16 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { PlayerText } from '../i18n/playerText';
 import { entreeDeCompte, entreeDeDonnee, entreeDeRefus, entreeDeSansObjet, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 
-/** Une offre d'achat générée à l'escale (l.319-331) — Enc disponible + prix de base NOTÉ (le Vin fige son 3d10). */
+/** Une offre d'achat générée à l'escale (MDG 81 l.14-26) — Enc disponible + prix de base NOTÉ (le Vin fige son 3d10). */
 export interface PortOffer {
   cargoId: string;
   label: string;
   enc: number;
   basePrice: number;
   /** Remise du vendeur sur le prix de base (op `marcheDuPort`, `offre`) : le prix demandé, pas le prix de base du lot
-   *  embarqué. MDG 15 l.254 */
+   *  embarqué. MDG 79 l.174 */
   remisePct?: number;
-  /** Cargaison en Surplus du port (MDG 15 l.340 — écart de camp ouvert en #3002). */
+  /** Cargaison en Surplus du port (MDG 81 l.35 — écart de camp ouvert en #3002). */
   surplus: boolean;
   /** L'issue du Marchandage d'achat de l'offre, conclu ou refusé : un rachat se fait à son prix, sans remarchander.
    *  Absente tant que l'offre n'a pas été marchandée. CRB 028 l.182 */
@@ -158,7 +158,7 @@ export function currentPort(get: () => EtatDeLEtal): { placeId: IdDeLieu; label:
 }
 
 /** Les ports en fonction de la carte (`portDuLieu`) que le groupe connaît (`visiblePlaces`), hors le lieu de l'escale
- *  (`vessel.escale`). MDG 15 l.257, l.259 ; Lustria 86 l.30 ; MyEdO/game#7023 */
+ *  (`vessel.escale`). MDG 79 l.177, l.179 ; Lustria 86 l.30 ; MyEdO/game#7023 */
 function autresPorts(s: EtatDeLEtal): MapPlace[] {
   const ctx = conditionCtxDe(s);
   return (s.worldMap ? visiblePlaces(s.worldMap, ctx) : []).filter((p) => p.id !== s.vessel?.escale && portDuLieu(p, ctx));
@@ -172,7 +172,7 @@ export function autrePortAuHasard(s: EtatDeLEtal, lancer: LancerUnDe): MapPlace 
 
 /** Résout l'op `marcheDuPort` sous la source `label`, ses quantités lues par `quantite` ; rend les lignes du journal, ou le dé
  *  qui manque encore à `des`. Le port de l'escale est le lieu où le navire est à quai (`vessel.escale`) ; la Demande vise un
- *  autre port de la carte tiré au hasard. MDG 15 l.251, l.254, l.257, l.261 */
+ *  autre port de la carte tiré au hasard. MDG 79 l.171, l.174, l.177, l.181 */
 export function alterLeMarche(
   get: Get, set: Set, o: Extract<GameOp, { op: 'marcheDuPort' }>, label: PlayerText, quantite: (f: Formula) => number, des: ReadonlyMap<string, number> | undefined,
 ): EntreeDuJournal[] | DemandeDe {
@@ -207,7 +207,7 @@ export function alterLeMarche(
   return [entreeDeCompte({ flux: 'marche', quoi: 'offre', cargaison: { category: 'cargoes', id: cargoId }, enc, remisePct: o.offre.remisePct })];
 }
 
-/** Prix d'un lot de l'offre `offre` en CO (MDG 15 l.318-348, l.254) : sa remise, puis `pct`, l'effet du Marchandage. */
+/** Prix d'un lot de l'offre `offre` en CO (MDG 81 l.13-43, MDG 79 l.174) : sa remise, puis `pct`, l'effet du Marchandage. */
 function termesDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, enc: number, offre: Pick<PortOffer, 'cargoId' | 'basePrice' | 'remisePct'>) {
   const { facteur, refus } = prixDeCargaisonLocale(s, s.port?.placeId, offre.cargoId, catalogueDu(s));
   const prixGoldAu = (pct: number) => Math.max(0, Math.round(enc * offre.basePrice * facteur * (1 - (offre.remisePct ?? 0) / 100) * (1 + pct / 100)));
@@ -215,9 +215,9 @@ function termesDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, enc: number, 
 }
 
 /** Devis d'achat d'une cargaison à l'escale, AVANT Marchandage (après, au Marchandage consigné de l'offre) : Enc retenu (défaut : l'offre dans la place
- *  libre nominale, au moins 1) et sa borne `max` (l'offre ∩ le plafond dur, MDG 12 l.77), estimation, PLANCHER
+ *  libre nominale, au moins 1) et sa borne `max` (l'offre ∩ le plafond dur, MDG 54 l.76), estimation, PLANCHER
  *  au meilleur Marchandage possible du groupe (`remiseMaximaleDeMarchandage`), entrée en surcharge
- *  (MDG 12 l.72-77), refus (`null` : le geste passe au Marchandage). Une bourse sous le plancher refuse avant
+ *  (MDG 54 l.71-76), refus (`null` : le geste passe au Marchandage). Une bourse sous le plancher refuse avant
  *  le jet ; entre le plancher et le prix, elle se juge après le jet (`decisionDAchatAuPort`). SOURCE UNIQUE de
  *  `acheterAuPort` et de l'écran du port. PUR. */
 export type DevisDAchatEnPort = { enc: number; max: number; estimationGold: number; plancherGold: number; surcharge: boolean } & (
@@ -244,7 +244,7 @@ export function devisDAchatEnPort(s: Jeu & Partial<CatalogueDeLaPartie>, porteur
   return refus === null ? { ...base, offre, refus } : { ...base, refus };
 }
 
-/** Présence du navire de campagne à quai au lieu du groupe. MDG 15 l.318 ; MSRC 7 l.109-111 */
+/** Présence du navire de campagne à quai au lieu du groupe. MDG 81 l.13 ; MSRC 30 l.5-7 */
 export function refusAQuai(s: Pick<Jeu, 'vessel' | 'compagnies' | 'compagnieDuGroupe' | 'worldMap'>): RaisonDuRefus | null {
   if (!s.vessel) return { motif: 'sansNavire' };
   return s.vessel.escale !== undefined && s.vessel.escale === lieuDuGroupe(s)?.id ? null : { motif: 'pasAQuai' };
@@ -256,8 +256,8 @@ export function refusDeGesteAQuai(s: Pick<Jeu, 'vessel' | 'compagnies' | 'compag
     ?? (s.vessel && accosteEnToutLieu(s.vessel, catalogueDu(s)) ? { motif: 'gesteMaritimeIndisponible' } : null);
 }
 
-/** Génère les offres d'ACHAT de l'escale (l.319-331) : Production + Surplus (Enc = (Taille+Richesse+
- *  Surplus)×1d10×10, 1 → rien), et une cargaison aléatoire par « commerce » (3× si cosmopolite, l.347). */
+/** Génère les offres d'ACHAT de l'escale (MDG 81 l.14-26) : Production + Surplus (Enc = (Taille+Richesse+
+ *  Surplus)×1d10×10, 1 → rien), et une cargaison aléatoire par « commerce » (3× si cosmopolite, MDG 81 l.41). */
 export function ouvrirLePort(get: Get, set: Set): void {
   const refus = refusDuPort(get());
   if (refus) return void refuserGeste(get, set, refus);
@@ -266,13 +266,13 @@ export function ouvrirLePort(get: Get, set: Set): void {
 }
 
 /** Refus de `ouvrirLePort` : le lieu où se tient le groupe n'a pas de Port en fonction (`portDuLieu`), puis le navire
- *  n'y est pas à quai (`refusAQuai`) ; `null` : il s'ouvre. PUR. MDG 15 l.318 ; Lustria 86 l.30 */
+ *  n'y est pas à quai (`refusAQuai`) ; `null` : il s'ouvre. PUR. MDG 81 l.13 ; Lustria 86 l.30 */
 export function refusDuPort(s: EtatDesConditions & Pick<Jeu, 'vessel' | 'compagnies' | 'compagnieDuGroupe' | 'worldMap'>): RaisonDuRefus | null {
   const ici = lieuDuGroupe(s);
   return ici && portDuLieu(ici, conditionCtxDe(s)) ? refusAQuai(s) : { motif: 'sansPort' };
 }
 
-/** Le GÉNÉRATEUR de l'étal portuaire. MDG 15 l.318-346 */
+/** Le GÉNÉRATEUR de l'étal portuaire. MDG 81 l.13-41 */
 function genererEtalPort(s: EtatDeLEtal, _lot: object, tirer: TirerAuLot): RenduDuLot | null {
   const cur = currentPort(() => s);
   if (!cur || !s.vessel) return null;
@@ -285,12 +285,12 @@ function genererEtalPort(s: EtatDeLEtal, _lot: object, tirer: TirerAuLot): Rendu
   for (const p of port.production) if (findCargoById(p, catalogue)) ids.add(p);
   for (const surplus of Object.keys(port.surplus ?? {})) ids.add(surplus);
   const alterations = alterationsDuPort(s.alterationsDuMarche, cur.placeId, gameTime);
-  // « commerce » → cargaison(s) aléatoire(s) (l.321/347), qu'une Pénurie retire avec la Production (l.253).
+  // « commerce » → cargaison(s) aléatoire(s) (MDG 81 l.15/41), qu'une Pénurie retire avec la Production (MDG 79 l.171).
   if (isTradeHubColumn(port.production, catalogue) && !alterations.some((a) => a.colonnes === 'penurie')) {
     const draws = cur.cosmopolite ? 3 : 1;
     for (let n = 1; n <= draws; n++) ids.add(rollRandomCargo(season, (spec) => tirer({ id: `commerce-${n}`, label: t('port.de.commerce', { n }), spec }), catalogue).id);
   }
-  const prixDeBase = (id: string, cargo: CargoDef): number => // le Vin fige son 3d10 ici (l.436)
+  const prixDeBase = (id: string, cargo: CargoDef): number => // le Vin fige son 3d10 ici (MDG 81 l.128)
     cargoBasePrice(cargo, season, (spec) => tirer({ id, label: t('lm.de.prix', { cargaison: cargo.label }), spec }), catalogue);
   // Une offre par cargaison à l'étal : le lot remisé tient la place de l'offre ordinaire tant qu'il en reste.
   const remisees = alterations.flatMap((a) => (a.offre && a.offre.enc > 0 ? [a.offre] : []));
@@ -299,10 +299,10 @@ function genererEtalPort(s: EtatDeLEtal, _lot: object, tirer: TirerAuLot): Rendu
     const cargo = findCargoById(cargoId, catalogue);
     if (!cargo || remisees.some((o) => o.cargoId === cargoId)) continue;
     const { enc } = rollCargoAvailability(port, cargoId, (spec) => tirer({ id: `disponibilite-${cargoId}`, label: t('port.de.disponibilite', { cargaison: cargo.label }), spec }), catalogue);
-    if (enc <= 0) continue; // 1 sur le d10 → aucune de ce type (l.327)
+    if (enc <= 0) continue; // 1 sur le d10 → aucune de ce type (MDG 81 l.21)
     offers.push({ cargoId, label: cargo.label, enc, basePrice: prixDeBase(`prix-${cargoId}`, cargo), surplus: (port.surplus?.[cargoId] ?? 0) > 0 });
   }
-  // MDG 15 l.254
+  // MDG 79 l.174
   for (const [i, o] of remisees.entries()) {
     const cargo = garanti(findCargoById(o.cargoId, catalogue), o.cargoId, 'cargaison offerte');
     offers.push({
@@ -321,8 +321,8 @@ const achatDeLEtape = (step: CascadeStep): AchatAuPort => ({
 });
 
 /** Le dénouement de l'ACHAT au Marchandage `issue`, lu sur l'état : l'offre et la cale relues, l'Enc re-plafonné au
- *  plafond DUR de surcharge (MDG 12 l.77), le prix (MDG 15 l.318-348), le refus (offre disparue, cale pleine, bourse
- *  insuffisante), la surcharge (MDG 12 l.72-77). SOURCE UNIQUE de l'annonce, de l'applier
+ *  plafond DUR de surcharge (MDG 54 l.76), le prix (MDG 81 l.13-43), le refus (offre disparue, cale pleine, bourse
+ *  insuffisante), la surcharge (MDG 54 l.71-76). SOURCE UNIQUE de l'annonce, de l'applier
  *  `PORT_BUY_BARGAIN_KIND` et du chemin sans marchandeur. PUR. */
 function decisionDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, a: AchatAuPort, issue: IssueDuNegoce): DecisionDuNegoce<{ port: PortState; vessel: CampaignVessel; offre: PortOffer; enc: number; prix: Money }> {
   const port = s.port;
@@ -367,17 +367,17 @@ function conclureLAchatAuPort(get: Get, set: Set, a: AchatAuPort, issue: IssueDu
   return d.applique;
 }
 
-/** L'issue de l'étape de Marchandage d'achat jetée `step`. MDG 15 l.334-340 */
+/** L'issue de l'étape de Marchandage d'achat jetée `step`. MDG 81 l.29-35 */
 function issueDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep): IssueDuNegoce {
   return issueDuNegoce(s, step, 'achat', !!step.meta?.merchantNegotiator, catalogueDu(s));
 }
 
-/** L'étape de Marchandage d'achat sur la transaction et l'opposition `meta`. MDG 15 l.334-340 */
+/** L'étape de Marchandage d'achat sur la transaction et l'opposition `meta`. MDG 81 l.29-35 */
 const marchandageDAchatAuPort = (s: Jeu & Partial<CatalogueDeLaPartie>, meta: CascadeStepMeta) => etapeDeMarchandage(s, s.party, PORT_BUY_BARGAIN_KIND, t('port.actionBuy'),
   combatStakeRef(PORT_BUY_BARGAIN_KIND, { values: { drDuVendeur: avecSigne(Number(meta.drDuVendeur ?? 0)) } }, catalogueDu(s)), meta, {}, catalogueDu(s));
 
-/** ACHAT d'une cargaison : refus du devis, puis Marchandage opposé contre le commerçant (MDG 15 l.318-348), son jet
- *  et son DR de camp figés à l'ouverture (MDG 15 l.334-340). Le marchandeur marchande ou achète au prix plein
+/** ACHAT d'une cargaison : refus du devis, puis Marchandage opposé contre le commerçant (MDG 81 l.13-43), son jet
+ *  et son DR de camp figés à l'ouverture (MDG 81 l.29-35). Le marchandeur marchande ou achète au prix plein
  *  (`etapeDAchat`) ; une bourse qui ne couvre pas le prix plein marchande d'office. Sans marchandeur dans le groupe,
  *  l'achat se conclut au prix de l'offre, et une offre déjà marchandée (`marchandage`), à son prix consigné, sans
  *  remarchander (CRB 028 l.182). */
@@ -394,7 +394,7 @@ export function acheterAuPort(get: Get, set: Set, porteurId: IdDePorteurDeCargai
 }
 
 /** Les dés du commerçant d'un achat au port, puis le choix du marchandeur, ou le Marchandage d'office d'une bourse qui ne
- *  couvre pas le prix plein. MDG 15 l.334-340 ; #3002 */
+ *  couvre pas le prix plein. MDG 81 l.29-35 ; #3002 */
 function genererLAchatAuPort(s: EtatDeLEtal, { cargoId, want, basePrice }: AchatAuPort, tirer: TirerAuLot): RenduDuLot | null {
   const st = s.port;
   const offre = st?.offers.find((o) => o.cargoId === cargoId);
@@ -429,7 +429,7 @@ const venteDeLEtape = (step: Pick<CascadeStep, 'meta'>): VenteAuPort => ({
   lotId: String(step.meta?.lotId ?? ''), sellEnc: Number(step.meta?.sellEnc ?? 0), offerPct: Number(step.meta?.offerPct ?? 100),
 });
 
-/** Le prix de la vente `v` du lot `lot` à la variation `pct` du Marchandage. MDG 15 l.382-396. PUR. */
+/** Le prix de la vente `v` du lot `lot` à la variation `pct` du Marchandage. MDG 81 l.76-90. PUR. */
 function termesDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, v: VenteAuPort, lot: CargoLot) {
   const { facteur, refus } = prixDeCargaisonLocale(s, s.port?.placeId, lot.cargoId, catalogueDu(s));
   const prixAu: PrixAu = (pct) =>
@@ -474,24 +474,24 @@ function conclureLaVenteAuPort(get: Get, set: Set, v: VenteAuPort, issue: IssueC
   return d.applique;
 }
 
-/** L'issue de l'étape de Marchandage de vente jetée `step`. MDG 15 l.388-396 */
+/** L'issue de l'étape de Marchandage de vente jetée `step`. MDG 81 l.82-90 */
 function issueDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep): IssueDuNegoce {
   return issueDuNegoce(s, step, 'vente', !!step.meta?.merchantNegotiator, catalogueDu(s));
 }
 
 /** L'étape de conclusion de la vente `v` à l'issue `issue`, lue sur l'état ; avec l'`opposition` du Marchandage pas
- *  encore joué, elle le propose. MDG 15 l.384 */
+ *  encore joué, elle le propose. MDG 81 l.78 */
 const conclusionDeVenteAuPort = (s: Jeu & Partial<CatalogueDeLaPartie>, v: VenteAuPort, issue: IssueDuNegoce, opposition?: CascadeStepMeta) =>
   etapeDeConclusion(s, PORT_SELL_CONCLUSION_KIND, { ...v }, issue, decisionDeVenteAuPort(s, v, issue), opposition);
 
 /** L'étape de Marchandage de vente sur la transaction et l'opposition `meta` ; annulée, la conclusion au prix d'offre,
- *  au marchandeur `porteur`, la remplace. MDG 15 l.384-396 */
+ *  au marchandeur `porteur`, la remplace. MDG 81 l.78-90 */
 const marchandageDeVenteAuPort = (s: Jeu & Partial<CatalogueDeLaPartie>, meta: CascadeStepMeta, porteur: Combatant) => etapeDeMarchandage(s, s.party, PORT_SELL_BARGAIN_KIND, t('port.actionSell'),
   combatStakeRef(PORT_SELL_BARGAIN_KIND, { values: { drDuVendeur: avecSigne(Number(meta.drDuVendeur ?? 0)) } }, catalogueDu(s)), meta,
   { remplacement: [conclusionDeVenteAuPort(s, venteDeLEtape({ meta }), sansMarchander(porteur))] }, catalogueDu(s));
 
 /** 3. La conclusion au prix d'offre, qui propose le Marchandage opposé contre l'acheteur (`genererLaVenteAuPort`) ; sans
- *  marchandeur dans le groupe, elle s'ouvre sans Marchandage. MDG 15 l.384-396 */
+ *  marchandeur dans le groupe, elle s'ouvre sans Marchandage. MDG 81 l.78-90 */
 function openPortSellBargainStep(get: Get, set: Set, lotId: IdDeCargaison, sellEnc: number): void {
   const s = get();
   const cale = lotALaCale(s, lotId);
@@ -503,12 +503,12 @@ function openPortSellBargainStep(get: Get, set: Set, lotId: IdDeCargaison, sellE
   ouvrirLeLot(get, set, { cible: 'venteAuPort', lotId, sellEnc }, t('cargo.lAcheteur'));
 }
 
-/** La vente de `sellEnc` points du lot à la cale, au prix d'offre du port. MDG 15 l.382 */
+/** La vente de `sellEnc` points du lot à la cale, au prix d'offre du port. MDG 81 l.76 */
 const venteALOffre = (s: EtatDeLEtal, { st, lot }: NonNullable<ReturnType<typeof lotALaCale>>, sellEnc: number): VenteAuPort =>
   ({ lotId: lot.uid, sellEnc, offerPct: offerPricePct(st.port, lot.cargoId, s.catalogue) });
 
 /** Les dés de l'acheteur d'une vente au port, puis sa conclusion, le DR de relation du port au bien porté par le groupe.
- *  MDG 15 l.384-396 */
+ *  MDG 81 l.78-90 */
 function genererLaVenteAuPort(s: EtatDeLEtal, { lotId, sellEnc }: ContextesDeLot['venteAuPort'], tirer: TirerAuLot): RenduDuLot | null {
   const cale = lotALaCale(s, lotId);
   if (!cale) return null;
@@ -543,7 +543,7 @@ export function devisMarchandeAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, step
 
 const PORT_SELL_HALF_KIND = 'port-vente-moitie';
 
-/** 2. Trouver un acheteur (dé de MONDE par `openWorldTest`, MDG 15 l.361) : cible = `chance.cible`.
+/** 2. Trouver un acheteur (dé de MONDE par `openWorldTest`, MDG 81 l.55) : cible = `chance.cible`.
  *  Échec sur la 1ʳᵉ tentative SANS Ragot préalable → le meneur propose la moitié du lot (`etapeDeLaMoitie`), 2ᵉ
  *  tentative (`attempt:2`), ou renonce. */
 function openPortSellBuyerStep(get: Get, set: Set, lotId: IdDeCargaison, sellEnc: number, allowHalfRetry: boolean, attempt: 1 | 2): void {
@@ -561,7 +561,7 @@ function openPortSellBuyerStep(get: Get, set: Set, lotId: IdDeCargaison, sellEnc
 
 const PORT_SELL_BUYER_KIND = 'acheteurAuPort';
 
-/** 1. Test de Ragot PRÉALABLE éventuel (port qui produit / Surplus, l.366-372, jet de héros). Aucun
+/** 1. Test de Ragot PRÉALABLE éventuel (port qui produit / Surplus, MDG 81 l.60-66, jet de héros). Aucun
  *  candidat au Ragot : le Test que personne ne peut tenter (`refusPersonneNePeutTenter`), aucun jet à ouvrir. */
 const PORT_SELL_GOSSIP_KIND = 'port-vente-ragot';
 
@@ -576,7 +576,7 @@ export function refusDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, lot: C
   return s.port ? refusDeLIllicite(s, s.port, lot) ?? prixDeCargaisonLocale(s, s.port.placeId, lot.cargoId, catalogueDu(s)).refus?.raison ?? null : null;
 }
 
-/** VENTE d'un lot de cargaison (l.351-397) : trouver un acheteur (relation du port au bien),
+/** VENTE d'un lot de cargaison (MDG 81 l.46-91) : trouver un acheteur (relation du port au bien),
  *  Prix d'offre (% du prix de base par Richesse+Taille+Demande), Marchandage opposé (vendeur PJ +DR).
  *  Retire le lot vendu de la cale, crédite la bourse. CASCADE (Ragot → acheteur → Marchandage → conclusion) —
  *  chaque étape routée par la policy M/V/I (cf. docstring d'en-tête). */
@@ -616,7 +616,7 @@ function decharger(get: Get, set: Set, lotId: IdDeCargaison): boolean {
 }
 
 /** Au DÉCHARGEMENT du lot `uid` dans le port de l'escale : la perte en attente (`perteAuDechargement`) le
- *  frappe, puis est levée ; rend le journal. MDG 15 l.249 */
+ *  frappe, puis est levée ; rend le journal. MDG 79 l.169 */
 function dechargerLeLot(get: Get, set: Set, uid: string): EntreeDuJournal[] {
   const vessel = get().vessel;
   const perte = vessel?.perteAuDechargement;
@@ -630,7 +630,7 @@ function dechargerLeLot(get: Get, set: Set, uid: string): EntreeDuJournal[] {
 }
 
 /** Termes et refus de bradage du lot `lot` au port ouvert : lot illicite (`refusDeLIllicite`), port qui ne rachète pas ce lot (`dumpingPricePct` nul,
- *  MDG 15 l.398) ; `null` sinon. Tombe dans `jeterAuPort`, lu par l'écran. */
+ *  MDG 81 l.92) ; `null` sinon. Tombe dans `jeterAuPort`, lu par l'écran. */
 function termesDeBradageAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, st: PortState, lot: CargoLot): TermesDeBradage {
   const cat = catalogueDu(s);
   const { cargoId } = lot;
@@ -647,7 +647,7 @@ export function refusDeBradageEnPort(s: Jeu & Partial<CatalogueDeLaPartie>, lot:
 const prixBradeAuPort = (lot: CargoLot, pct: number, facteur: number) =>
   fromBrass(Math.max(0, Math.round(lot.enc * lot.basePriceGold * (pct / 100) * facteur)) * PA_PER_CO);
 
-/** Prix d'offre du lot entier. Le Ragot éventuel précède le dé d'acheteur. MDG 15 l.361-398 */
+/** Prix d'offre du lot entier. Le Ragot éventuel précède le dé d'acheteur. MDG 81 l.55-92 */
 export function devisDeVenteAuPort(s: Jeu, lot: CargoLot, cat: Catalogue) {
   const st = garanti(s.port, lot.uid, 'port de la vente');
   const chance = sellChance(st.port, lot.cargoId, s.vessel?.lastVoyageMilles ?? 0, cat);
@@ -661,7 +661,7 @@ export function devisDeVenteAuPort(s: Jeu, lot: CargoLot, cat: Catalogue) {
   };
 }
 
-/** BRADER un lot (l.399) : ¼ du prix de base dans un port « commerce » ou en Demande — sinon refus. */
+/** BRADER un lot (MDG 81 l.92) : ¼ du prix de base dans un port « commerce » ou en Demande — sinon refus. */
 export function jeterAuPort(get: Get, set: Set, lotId: IdDeCargaison): void {
   if (!get().port || !get().vessel) return;
   const cale = lotALaCale(get(), lotId);
@@ -682,7 +682,7 @@ export function jeterAuPort(get: Get, set: Set, lotId: IdDeCargaison): void {
   ]);
 }
 
-/** Rôles recrutables à quai : ceux dont le profil porte un barème d'embauche (`soldeDuRole`, MDG 14 l.293-302). */
+/** Rôles recrutables à quai : ceux dont le profil porte un barème d'embauche (`soldeDuRole`, MDG 77 l.11-20). */
 export function rolesRecrutables(cat: Catalogue = catalogueDuProcessus()): CrewRoleData[] {
   return collectionDuCatalogue('crewRoles', cat).filter((r) => soldeDuRole(r, cat));
 }
@@ -702,7 +702,7 @@ export function refusDeDebarquement(vessel: Jeu['vessel'], roleId: string, refus
 
 /** RECRUTEMENT à quai (#228, escale-hub) : embauche `count` PNJ salariés au rôle `roleId` — fusionné
  *  dans le roster `vessel.crew` (`CrewHire[]`, #216). La solde HEBDOMADAIRE (`soldeDuRole`,
- *  MDG 14 l.293-302) est prélevée à l'entretien (`resolveVesselWeek`) : le moteur ne débite JAMAIS à
+ *  MDG 77 l.11-20) est prélevée à l'entretien (`resolveVesselWeek`) : le moteur ne débite JAMAIS à
  *  l'embauche (aucune avance dans le modèle), la bourse ne bouge pas ici. Un rôle sans barème n'est
  *  pas recrutable. Renvoie le journal (fait `equipage` `recrue`, solde totale recalculée). */
 export function recruterLEquipage(get: Get, set: Set, roleId: string, count = 1): EntreeDuJournal[] {
@@ -740,7 +740,7 @@ export function renvoyerLEquipage(get: Get, set: Set, roleId: string, count = 1)
 
 /** Les vivres de la cale qui s'achètent à quai, au prix de l'unité (ration-jour) : ceux que le catalogue fait tenir
  *  en mer (`isRations`) au prix du catalogue, les autres au prix de l'escale s'il est posé (`vessel.rationsDEscale`).
- *  MDG 14 l.238, l.248-252 ; MDG 15 l.260 */
+ *  MDG 76 l.5, l.14-18 ; MDG 79 l.180 */
 export function vivresAchetables(vessel: CampaignVessel, facteurAliments = 1, cat: Catalogue = catalogueDuProcessus()): { id: Id<'trapping'>; prix: Money }[] {
   const vivres = navigationMaritime(cat).longsVoyages.vivresDeCale.flatMap(({ id }) => {
     const objet = garanti(entreeDe('trappings', id, cat), id, 'vivre de la cale');
@@ -752,7 +752,7 @@ export function vivresAchetables(vessel: CampaignVessel, facteurAliments = 1, ca
 }
 
 /** Les marchandises que brûlent les propulsions du navire, leur prix de la saison en CO par point d'Enc ; celle dont le
- *  prix se tire aux dés n'a de prix qu'à l'étal. EER 014 l.43 ; MSRC 13 l.80-91 */
+ *  prix se tire aux dés n'a de prix qu'à l'étal. EER 014 l.43 ; MSRC 40 l.78-89 */
 function carburantsAchetables(s: Jeu, vessel: CampaignVessel, cat: Catalogue): { id: Id<'cargo'>; prixGold: number }[] {
   const saison = currentSeason(s.gameTime, cat);
   const brulees = propulsionsDuNavire(vessel.vehicleId, vessel.upgrades, premiereVoie(vessel.vehicleId, cat), cat)
@@ -764,7 +764,7 @@ function carburantsAchetables(s: Jeu, vessel: CampaignVessel, cat: Catalogue): {
 }
 
 /** Le matériel de bord entamé (`materielDeBord`), les pièces d'artillerie perdues et les munitions qui manquent aux coffres
- *  (`regarnirLesPieces`), qui se remplacent, au prix du catalogue, `max` unités au plus. EER 014 l.79 ; MDG 12 l.412-426 */
+ *  (`regarnirLesPieces`), qui se remplacent, au prix du catalogue, `max` unités au plus. EER 014 l.79 ; MDG 57 l.45-59 */
 const materielARemplacer = (vessel: CampaignVessel, quantites: QuantitesDeVivres, cat: Catalogue): MaterielARemplacer[] => {
   const { perdues, munitions } = regarnirLesPieces(vessel, quantites, cat);
   const objets = (id: Id<'trapping'>, max: number): MaterielARemplacer[] =>
@@ -777,14 +777,14 @@ const materielARemplacer = (vessel: CampaignVessel, quantites: QuantitesDeVivres
   ];
 };
 
-/** Un article que le quai remplace, dans son catalogue. EER 014 l.79 ; MDG 12 l.412-426 */
+/** Un article que le quai remplace, dans son catalogue. EER 014 l.79 ; MDG 57 l.45-59 */
 export type MaterielARemplacer = { prix: Money; max: number } & ({ categorie: 'trappings'; id: Id<'trapping'> } | { categorie: 'siegeEngines'; id: Id<'engin'> });
 
 /** Devis d'AVITAILLEMENT de la cale à quai : `quantites` rations-jour par vivre (`vivresAchetables`), `tonneaux`
  *  tonneaux d'eau douce au prix du catalogue, et, dans un lieu qui commerce (`commerceDuLieu`), le matériel de bord et
  *  l'armement (`materielARemplacer`), prises dans `quantites`, et `carburants` (`carburantsAchetables`) ; `refus` est `null` quand l'achat passe, `refusDuCarburant` avant toute quantité.
  *  SOURCE UNIQUE d'`avitaillerLeNavire` et de l'écran d'escale. PUR.
- *  LDB 22 l.64 ; CRB 046 l.89 ; MDG 14 l.238, l.248-252 ; MDG 15 l.260 ; EER 014 l.43, l.79 */
+ *  LDB 22 l.64 ; CRB 046 l.89 ; MDG 76 l.5, l.14-18 ; MDG 79 l.180 ; EER 014 l.43, l.79 */
 export interface DevisDAvitaillement {
   vivres: { id: Id<'trapping'>; prix: Money }[]; tonneau: Money; materiel: MaterielARemplacer[]; carburants: { id: Id<'cargo'>; prixGold: number }[]; total: Money;
   refus: RaisonDuRefus | null; refusDuCarburant: RaisonDuRefus | null;
@@ -825,7 +825,7 @@ export function devisDAvitaillement(s: Jeu & Partial<CatalogueDeLaPartie>, quant
   return { vivres, tonneau, materiel, carburants: enVente, total, refus, refusDuCarburant };
 }
 
-/** Chaque article acheté rend ses usages au matériel de bord, ou sa place à l'armement. EER 014 l.79 ; MDG 12 l.412-426 */
+/** Chaque article acheté rend ses usages au matériel de bord, ou sa place à l'armement. EER 014 l.79 ; MDG 57 l.45-59 */
 function remplacerLeMateriel(get: Get, set: Set, quantites: QuantitesDeVivres): void {
   const { vessel, catalogue } = get();
   if (!vessel) return;
@@ -838,7 +838,7 @@ function remplacerLeMateriel(get: Get, set: Set, quantites: QuantitesDeVivres): 
 
 /** AVITAILLEMENT de la cale à quai : le groupe paie le devis (`devisDAvitaillement`), chaque vivre va à sa part des
  *  vivres de la cale, les tonneaux à son eau douce, chaque carburant à sa cargaison, chaque article à son matériel de bord ou à l'armement. Renvoie le journal.
- *  MDG 14 l.238-252 ; MDG 15 l.260 ; EER 014 l.43, l.79 */
+ *  MDG 76 l.5-18 ; MDG 79 l.180 ; EER 014 l.43, l.79 */
 export function avitaillerLeNavire(get: Get, set: Set, quantites: QuantitesDeVivres, tonneaux: number, carburants: QuantitesDeCarburant = {}): EntreeDuJournal[] {
   const devis = devisDAvitaillement(get(), quantites, tonneaux, carburants);
   if (devis.refus) { refuserGeste(get, set, devis.refus); return []; }

@@ -1,7 +1,7 @@
 /**
- * Les bénéfices gagnés entre deux aventures et joués pendant la suivante : la cible observée (LDB 23 l.215-218 ;
- * CRB 048 l.208-212), la foule que la dissension acquiert (LDB 23 l.240-248 ; CRB 048 l.129-137), et les rangs que prête la
- * Méthode Alcatani (AA 12 l.33-43 ; LDB 10 l.279, l.419-440). MyEdO/game#7649, #7084, #7696
+ * Les bénéfices gagnés entre deux aventures et joués pendant la suivante : la cible observée (LDB 23 l.213-216 ;
+ * CRB 048 l.208-212), la foule que la dissension acquiert (LDB 23 l.238-246 ; CRB 048 l.129-137), et les rangs que prête la
+ * Méthode Alcatani (AA 85 l.32-42 ; LDB 10 l.279, l.419-440). MyEdO/game#7649, #7084, #7696
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -92,7 +92,7 @@ const surLaFiche = (banc: Banc, id: string) => zonesDeLaFiche(banc.getState(), {
   .flatMap((e) => e.elements.flatMap((x) => (x.type === 'puce' && x.id.startsWith('aventure/') ? [[x.libelle, x.valeur]] : [])));
 const dit = (banc: Banc, depuis: number) => banc.getState().journal.slice(depuis).map((e) => texteRedige(e)).join(' / ');
 
-describe.each(COEURS)('Observer une cible au cœur %s (LDB 23 l.215-218 ; CRB 048 l.208-212)', (coeur) => {
+describe.each(COEURS)('Observer une cible au cœur %s (LDB 23 l.213-216 ; CRB 048 l.208-212)', (coeur) => {
   const ACTIVITE = `observer-une-cible${suffixe(coeur)}`;
   let banc: Banc;
   beforeEach(() => { banc = auBourg([heros('a', coeur, 'charlatan'), heros('b', coeur, 'soldat')], coeur); ouvrir(banc); });
@@ -163,7 +163,7 @@ function allerAuHameau(banc: Banc): void {
   banc.setState((s) => ({ compagnies: s.compagnies.map((c) => (c.id === s.compagnieDuGroupe ? { ...c, position: { lieu: lieuDeTest('hameau') } } : c)) }));
 }
 
-describe.each(COEURS)('Semer la dissension au cœur %s (LDB 23 l.240-248 ; CRB 048 l.129-137)', (coeur) => {
+describe.each(COEURS)('Semer la dissension au cœur %s (LDB 23 l.238-246 ; CRB 048 l.129-137)', (coeur) => {
   const ACTIVITE = `semer-dissension-emeute${suffixe(coeur)}`;
   let banc: Banc;
   /** La dissension semée contre Otto, réussie ou non, puis l'aventure. */
@@ -219,7 +219,7 @@ describe.each(COEURS)('Semer la dissension au cœur %s (LDB 23 l.240-248 ; CRB 0
     expect(foules()).toEqual(['detourner-la-foule:a:personne:halle/hilda']);
   });
 
-  it('détournée contre une autre cible : deux Niveaux plus difficile, une seule fois (LDB 23 l.248)', () => {
+  it('détournée contre une autre cible : deux Niveaux plus difficile, une seule fois (LDB 23 l.246)', () => {
     semer(true);
     repartir(banc);
     banc.getState().ouvrirLeLieu();
@@ -240,7 +240,7 @@ describe.each(COEURS)('Semer la dissension au cœur %s (LDB 23 l.240-248 ; CRB 0
   });
 });
 
-describe('Méthode Alcatani (AA 12 l.33-43)', () => {
+describe('Méthode Alcatani (AA 85 l.32-42)', () => {
   const COUDE = 'coude-a-coude';
   const rang = (n: number): Combatant['talents'] => [{ talentId: COUDE, times: n }];
   const niveaux = (banc: Banc) => banc.getState().party.map((h) => niveauDuTalent(h, COUDE, banc.getState().catalogue));
@@ -288,7 +288,7 @@ describe('Méthode Alcatani (AA 12 l.33-43)', () => {
 describe.each([
   ['fanmaris', 'tir-parfait-de-fanmaris', { id: 'projectiles', spec: 'arc', characteristic: 'capacite-de-tir' }],
   ['leitdorf', 'defense-de-leitdorf', { id: 'corps-a-corps', spec: 'base', characteristic: 'capacite-de-combat' }],
-] as const)('%s : la manœuvre gagnée (AA 12 l.9, l.28)', (activite, trait, competence) => {
+] as const)('%s : la manœuvre gagnée (AA 85 l.9, l.28)', (activite, trait, competence) => {
   const guerrier = (coeur: Coeur): Combatant => { const h = heros('a', coeur, 'soldat'); return { ...h, skills: [...h.skills.filter((s) => s.id !== competence.id), { ...competence, advances: 5 } as (typeof h.skills)[number]] }; };
   const pratiquee = (coeur: Coeur, reussi: boolean): Banc => {
     const banc = auBourg([guerrier(coeur)], coeur);

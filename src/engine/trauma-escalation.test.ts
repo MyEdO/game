@@ -109,7 +109,7 @@ const C = (over: Partial<Combatant> = {}) => combattantDeTest({ kind: 'heros', w
 const plaie = (loc: HitLocation, extra: Partial<Trauma> = {}): Trauma => ({ ...plaieDAmputation(loc, cat), uid: `plaie-${loc}`, ...extra });
 const seq = (vals: number[]): RNG => desEnSuite(vals, { boucle: true });
 
-describe('#166/#167 — Aide Médicale reçue (LDB 18 l.305-311) : flag partagé, un fait par acte', () => {
+describe('#166/#167 — Aide Médicale reçue (LDB 18 l.303-309) : flag partagé, un fait par acte', () => {
   const aide = { genre: 'aideMedicale', cible: 'c', camp: 'groupe', valeur: 1 };
   const gate = (): Trauma => plaie('brasD', { awaitingMedicalAid: true, perRound: FINGER_PER_ROUND });
   const ctx = { catalogue: cat, auteurId: null, idNeuf: idsDeTest };
@@ -134,7 +134,7 @@ describe('#166/#167 — Aide Médicale reçue (LDB 18 l.305-311) : flag partagé
     expect(c.traumas!.every((t) => !t.awaitingMedicalAid)).toBe(true);
     expect(faits.filter((f) => f.genre === 'aideMedicale')).toEqual([aide]);
   });
-  it('un effet qui durait tant que la séquelle se délie en silence, puis finit une fois à son terme (AA 08 l.240)', () => {
+  it('un effet qui durait tant que la séquelle se délie en silence, puis finit une fois à son terme (AA 55 l.19)', () => {
     const c = C({ traumas: [{ uid: 'trauma-1', label: 'Cassure nette', location: 'brasD' }] });
     c.activeEffects = [{ label: 'Gantelet verrouillé', bonus: 0, duration: { scale: 'rounds', left: 0 }, tantQue: { sequelles: ['trauma-1'] } }];
     expect(applyOps(c, [{ op: 'aideMedicale' }], ctx), 'délier ne change rien de visible').toEqual([]);
@@ -144,7 +144,7 @@ describe('#166/#167 — Aide Médicale reçue (LDB 18 l.305-311) : flag partagé
   });
 });
 
-describe('#167 — « Main ouverte » : 1 doigt de plus par Round sans Aide Médicale (AA 07 l.127 / LDB)', () => {
+describe('#167 — « Main ouverte » : 1 doigt de plus par Round sans Aide Médicale (AA 46 l.59 / LDB)', () => {
   it('chaque tick perd un doigt ; 4 doigts → main tranchée ; l’escalade se coupe alors', () => {
     const c = C({ traumas: [plaie('brasD', { awaitingMedicalAid: true, perRound: FINGER_PER_ROUND })] });
     expect(tickTraumaEscalation(c, cat), 'le Round dit la séquelle qu’il ajoute par son fait').toMatchObject([
@@ -188,7 +188,7 @@ describe('#167 — « Main ouverte » : 1 doigt de plus par Round sans Aide Méd
   });
 });
 
-describe('#167 — « Pied écrasé » : perte du pied si pas de Chirurgie sous 1d10 jours (AA 07 l.180 / LDB)', () => {
+describe('#167 — « Pied écrasé » : perte du pied si pas de Chirurgie sous 1d10 jours (AA 46 l.110 / LDB)', () => {
   it('le décompte expire sans Chirurgie → séquelle permanente du membre inférieur posée', () => {
     const c = C({ traumas: [plaie('jambeD', { amputateAfterDays: 3, amputateSequel: retardee })] });
     tickTraumaRecovery(c, 1, () => {}, cat);
@@ -246,7 +246,7 @@ describe('#166/#167 — câblage DONNÉE→plaie (stampCriticalEscalation) + ent
   });
 });
 
-describe('#166 — « Épaule luxée »/« Genou démis » : membre désactivé → Test étendu de Guérison (AA 07 l.125/179 / LDB)', () => {
+describe('#166 — « Épaule luxée »/« Genou démis » : membre désactivé → Test étendu de Guérison (AA 46 l.57/109 / LDB)', () => {
   it('stamp `medicalAidGate` POUSSE une séquelle « membre désactivé » (pas de plaie chirurgicale) à la localisation', () => {
     const traumas: Trauma[] = []; // Épaule luxée n’engendre PAS d’amputation → aucune plaie chirurgicale préalable
     stampCriticalEscalation(traumas, {
@@ -318,7 +318,7 @@ describe('#166 — « Épaule luxée »/« Genou démis » : membre désactivé 
   });
 });
 
-describe('#190 — réouverture (bleedOnReinjury) : chaque Dégât à la Localisation → +N Hémorragique, levée par Chirurgie (LDB 18 / AA 07)', () => {
+describe('#190 — réouverture (bleedOnReinjury) : chaque Dégât à la Localisation → +N Hémorragique, levée par Chirurgie (LDB 18 / AA 42)', () => {
   it('stamp pose une séquelle chirurgicale porteuse de `bleedOnReinjury` à la localisation', () => {
     const traumas: Trauma[] = []; // Blessure béante n’engendre PAS d’amputation → aucune plaie préalable
     stampCriticalEscalation(traumas, { bleedOnReinjury: { amount: 2, label: 'Dégâts artériels' } }, 'corps', C({}), undefined, undefined, cat);

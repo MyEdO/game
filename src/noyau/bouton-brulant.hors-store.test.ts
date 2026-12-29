@@ -1,5 +1,5 @@
 /** Le Bouton Brûlant de Katarina Briesach (MyEdO/game#7699) : son toucher met le feu sans blesser, et il corrompt qui le porte.
- *  ACE 11 l.86-100 */
+ *  ACE 88 l.21-35 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -34,7 +34,7 @@ function porteur(equipped = true): Combatant {
   return h;
 }
 
-describe('le Bouton Brûlant (ACE 11 l.100)', () => {
+describe('le Bouton Brûlant (ACE 88 l.35)', () => {
   it('touche par un Test opposé de Corps à corps (Bagarre) : un État En flammes, aucune Blessure', () => {
     const [h, e] = [porteur(), combattantDeTest({ id: 'e', label: 'E', kind: 'ennemi', important: true, wounds: blessuresDeBase(20), pos: { x: 5, y: 4 }, characteristics: { 'capacite-de-combat': 5, agilite: 5, endurance: 30 } as Combatant['characteristics'] })];
     const arme = h.weapons.find((w) => w.trappingId === BOUTON) ?? h.weapons[0];

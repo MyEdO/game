@@ -51,8 +51,8 @@ export function ouvrirUneReparation(
 
 type VoieDeReparation = 'constructeur' | 'groupe';
 
-/** Ce que le chantier d'un lieu répare pour de bon et à quel prix : la cale sèche du fleuve, l'atelier d'un appareil. MSRC 7 l.109-111 ;
- *  EDOC 07 l.351-355 */
+/** Ce que le chantier d'un lieu répare pour de bon et à quel prix : la cale sèche du fleuve, l'atelier d'un appareil. MSRC 30 l.5-7 ;
+ *  EDOC 047 l.42-46 */
 interface BaremeDeReparation {
   nom: PlayerText;
   confier: PlayerText;
@@ -72,7 +72,7 @@ interface BaremeDeReparation {
 interface ChantierDuLieu { vessel: CampaignVessel; escale: string; bareme: BaremeDeReparation }
 
 /** Le barème du navire `vessel` au lieu `lieu` : celui de sa table de coque (`reparations.chantier`), sinon la cale sèche du fleuve ;
- *  `undefined` où rien ne le répare. PUR. MSRC 7 l.109-111 ; EDOC 07 l.351-355 */
+ *  `undefined` où rien ne le répare. PUR. MSRC 30 l.5-7 ; EDOC 047 l.42-46 */
 function baremeDeReparation(s: Jeu, vessel: CampaignVessel, lieu: MapPlace, cat: Catalogue): BaremeDeReparation | undefined {
   const appareil = tableDeLaCoque({ creatureId: vessel.vehicleId, voie: undefined }, cat)?.reparations?.chantier;
   if (appareil) {
@@ -105,7 +105,7 @@ function chantierDuLieu(s: Jeu, cat: Catalogue): ChantierDuLieu | undefined {
   return bareme && { vessel, escale: lieu.id, bareme };
 }
 
-/** Le devis d'une réparation permanente : des Blessures rafistolées comptent comme perdues. MSRC 7 l.109-111 ; EDOC 07 l.351-355 ;
+/** Le devis d'une réparation permanente : des Blessures rafistolées comptent comme perdues. MSRC 30 l.5-7 ; EDOC 047 l.42-46 ;
  *  DPG 28 l.25 */
 function devisDeReparationPermanente(
   s: Jeu, { vessel, bareme }: ChantierDuLieu, voie: VoieDeReparation,
@@ -131,7 +131,7 @@ function devisDeReparationPermanente(
   return { perdues, rafistolees, missing, plafond, tarif, porteur, refus };
 }
 
-/** Ce que le chantier du lieu offre au navire de campagne ; `null` : il n'y en a pas. PUR. MSRC 7 l.109-111 ; EDOC 07 l.351-355 */
+/** Ce que le chantier du lieu offre au navire de campagne ; `null` : il n'y en a pas. PUR. MSRC 30 l.5-7 ; EDOC 047 l.42-46 */
 export function chantierEnVue(s: Jeu, cat: Catalogue): { nom: PlayerText; offres: { voie: VoieDeReparation; libelle: PlayerText; refus: RaisonDuRefus | null }[] } | null {
   const chantier = chantierDuLieu(s, cat);
   if (!chantier) return null;
@@ -148,7 +148,7 @@ export const DEGATS_DE_REPARATION_PERMANENTE = 'reparation-permanente-degats';
 export const DUREE_DE_REPARATION_PERMANENTE = 'reparation-permanente-duree';
 const REPARATION_PERMANENTE: readonly string[] = [TEST_DE_REPARATION_PERMANENTE, DEGATS_DE_REPARATION_PERMANENTE, DUREE_DE_REPARATION_PERMANENTE];
 
-/** MSRC 7 l.109-111 ; EDOC 07 l.351-355 */
+/** MSRC 30 l.5-7 ; EDOC 047 l.42-46 */
 export function reparerPourDeBon(get: Get, set: Set, voie: VoieDeReparation): void {
   const s = get();
   const chantier = chantierDuLieu(s, s.catalogue);
@@ -196,8 +196,8 @@ export function minutesDeLaReparation(s: Jeu, step: CascadeStep, minutes: number
   return minutes / allure;
 }
 
-/** La réparation permanente se conclut : elle rend les Blessures perdues, puis les rafistolées, pour de bon, et se paie. MSRC 7 l.109-111 ;
- *  EDOC 07 l.351-355 ; DPG 28 l.25 */
+/** La réparation permanente se conclut : elle rend les Blessures perdues, puis les rafistolées, pour de bon, et se paie. MSRC 30 l.5-7 ;
+ *  EDOC 047 l.42-46 ; DPG 28 l.25 */
 export const acheverLaReparationPermanente: CascadeApplier = (get, set, step, _hero, { steps, index }) => {
   const s = get();
   const chantier = chantierDeLaReparation(s, step, s.catalogue);

@@ -15,7 +15,7 @@ import { apparencesObjetsDe, choisirApparenceDObjet } from './apparence';
 
 /** `c` lâche la vraie arme tenue `w` (`estUneVraieArme`) : l'objet qui en tombe passe à `onLacher` (dépôt au sol), sans
  *  lui l'arme reste à son porteur, mains nues. Rend le fait du lâcher ; ce que dit la chute de l'objet
- *  (`laisserTomber`) va dans `recueil`. LDB 62 l.280 ; LDB 18 l.107 ; ZI 13 l.193 */
+ *  (`laisserTomber`) va dans `recueil`. LDB 62 l.278 ; LDB 18 l.107 ; ZI 44 l.57 */
 export function lacherLaTenue(
   c: Combatant, w: Weapon, idNeuf: FabriqueDId, onLacher: ((c: Combatant, it: ItemInstance) => void) | undefined, recueil: Applique, cat: Catalogue = catalogueDuProcessus(),
 ): FaitDObjet {
@@ -54,7 +54,7 @@ export function quitterLePort(c: Combatant, it: ItemInstance): void {
   }
 }
 
-/** L'arme tenue `weapon` de `c` est détruite, avec l'objet dont elle se projette. LDB 62 l.135 ; DPG 34 l.85 */
+/** L'arme tenue `weapon` de `c` est détruite, avec l'objet dont elle se projette. LDB 62 l.133 ; DPG 34 l.85 */
 export function detruireLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): void {
   const it = objetSourceDeLArme(c, weapon);
   if (it) it.destroyed = true;
@@ -62,7 +62,7 @@ export function detruireLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogue 
 }
 
 /** La coque `coque` perd le poste `poste` : ses servants, parmi `equipage`, ne servent plus rien ; un engin sans autre poste
- *  sort du combat. MDG 13 l.763 ; DPG 34 l.431 */
+ *  sort du combat. MDG 70 l.111 ; DPG 34 l.431 */
 export function retirerLePoste(coque: Combatant, poste: ShipPoste, equipage: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): void {
   coque.postes = coque.postes?.filter((p) => p !== poste);
   for (const servant of equipage.filter((c) => c.mannedPoste?.item.uid === poste.item.uid)) {
@@ -73,7 +73,7 @@ export function retirerLePoste(coque: Combatant, poste: ShipPoste, equipage: rea
   if (coque.inert && !coque.postes?.length) coque.dead = true;
 }
 
-/** LDB 60 l.50 ; LDB 14 l.34 ; LDB 62 l.280 ; AA 10 l.274-276 */
+/** LDB 60 l.50 ; LDB 14 l.34 ; LDB 62 l.278 ; AA 79 l.48-50 */
 export function lacherLArme(c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): void {
   if (weapon.natural) return;
   const it = objetSourceDeLArme(c, weapon);
@@ -94,7 +94,7 @@ export function lacherLArme(c: Combatant, weapon: Weapon, cat: Catalogue = catal
 /**
  * Rend l'objet abandonné, marqué de qui le lâche (`ItemInstance.lachePar`) et de qui il vient (`ItemInstance.provenance`), avec son état de charge et son usure, à déposer au sol par l'appelant ; ce que le retrait de
  * l'effet qui accordait l'arme dit va dans `recueil`.
- * LDB 60 l.50 ; LDB 62 l.280 ; CRB 036 l.80 ; LDB 14 l.142 ; LDB 85 l.31 ; #4330
+ * LDB 60 l.50 ; LDB 62 l.278 ; CRB 036 l.80 ; LDB 14 l.140 ; LDB 85 l.31 ; #4330
  */
 export function laisserTomber(c: Combatant, weapon: Weapon, idNeuf: FabriqueDId, recueil: Applique, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
   if (weapon.natural) return undefined;

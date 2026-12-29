@@ -160,7 +160,7 @@ describe('la table des modificateurs d’attaque au tir, au cœur 5e (CRB 036 l.
     expect([couvert(CAT_5E, 10), couvert(CAT_4E, 10)]).toEqual([[], []]);
   });
 
-  it('la pluie et le vent −2 ; le blizzard refuse le tir et n’ôte rien à la mêlée (CRB 036 l.160 ; EDOC 08 l.127)', () => {
+  it('la pluie et le vent −2 ; le blizzard refuse le tir et n’ôte rien à la mêlée (CRB 036 l.160 ; EDOC 052 l.80)', () => {
     expect(drDe(attaque(mk('t', 5), mk('c', 16), ARC, { scene: scene({ weather: { id: 'pluie' } }) }), 'tir-sous-la-pluie')).toBe(-2);
     expect(drDe(attaque(mk('t', 5), mk('c', 7), ARC, { scene: scene({ weather: { id: 'pluie-diluvienne' } }) }), 'tir-sous-la-pluie-diluvienne')).toBe(-2);
     expect(attaque(mk('t', 5), mk('c', 6), EPEE, { scene: scene({ weather: { id: 'blizzard' } }) }).modsDR, 'mêlée sous le blizzard').toEqual([]);
@@ -168,7 +168,7 @@ describe('la table des modificateurs d’attaque au tir, au cœur 5e (CRB 036 l.
     expect(attackEnv(blizzard, mk('t', 5), mk('c', 25), ARC).blocked, 'tir sous le blizzard').toBe('temps');
   });
 
-  it('témoin 4e, à portée de vue sous la pluie : « Météo : Pluie » précède le couvert et l’obscurité (LDB 14 l.75 ; EDOC 08 l.76, l.82)', () => {
+  it('témoin 4e, à portée de vue sous la pluie : « Météo : Pluie » précède le couvert et l’obscurité (LDB 14 l.75 ; EDOC 052 l.31, l.35)', () => {
     const sousBois = scene({ weather: { id: 'pluie' }, layers: [{ z: 0, tiles: new Array(60 * 20).fill('herbe').map((t, i) => (i === 5 * 60 + 15 ? 'bois' : t)) }] } as Partial<Scene>);
     const nuit = (sc: Scene, x: number) => (() => ({ suspendedCascades: [], scene: sc, battle: { combatants: [mk('t', 5), mk('c', x)], movementUsed: 0 }, facing: {}, gameTime: 23 * 60, catalogue: CAT_4E })) as unknown as Get;
     expect(attackEnv(nuit(sousBois, 16), mk('t', 5), mk('c', 16), ARC, { tirImmobile: true }).env.map((l) => [l.ref?.id, l.label])).toEqual([
@@ -316,7 +316,7 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
     return { eligibles: tir?.eligibles.map((x) => x.id) ?? [], touche: tir?.touche(tir.eligibles[0]) };
   }
 
-  it('l’option du LDB ne règle que la rangée du LDB ; le CRB pose la source (LDB 14 l.112-116 ; CRB 036 l.203)', () => {
+  it('l’option du LDB ne règle que la rangée du LDB ; le CRB pose la source (LDB 14 l.110-114 ; CRB 036 l.203)', () => {
     const sansOption = catalogueDeTest({ ...livreDe(CAT_4E), regles: { 'combat-tir-dans-la-melee': false } });
     const lue = (cat: Catalogue) => ligneDeRegle('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee', { canal: 'distance' }, cat);
     expect(lue(CAT_4E)).toMatchObject({ value: -20 });
@@ -364,7 +364,7 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
       .toBe(groupe.touche!.attackerDetail!.sl + 1);
   });
 
-  it('le tir dans la mêlée : toute cible Engagée au 5e, une cible Engagée avec un allié du tireur au 4e (CRB 036 l.203 ; LDB 14 l.116)', () => {
+  it('le tir dans la mêlée : toute cible Engagée au 5e, une cible Engagée avec un allié du tireur au 4e (CRB 036 l.203 ; LDB 14 l.114)', () => {
     const t = mk('t', 5, { kind: 'heros', weapons: [ARC] });
     const c = mk('c', 9, { engagedWith: ['tiers'] });
     const tiers = mk('tiers', 10, { kind: 'pnj', engagedWith: ['c'] });
@@ -388,7 +388,7 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
     expect(hasard(etat(CAT_5E, [t, c, tiers]), t, c, 60).eligibles, 'raté sans le Désavantage aussi : aucun dévié').toEqual([]);
   });
 
-  it('au 4e, seul le Test que le −20 fait échouer dévie : ni la touche, ni le Test réussi qu’une défense écarte, ni l’échec de toute façon (LDB 14 l.116 ; LDB 12 l.25-28)', () => {
+  it('au 4e, seul le Test que le −20 fait échouer dévie : ni la touche, ni le Test réussi qu’une défense écarte, ni l’échec de toute façon (LDB 14 l.114 ; LDB 12 l.25-28)', () => {
     ouvrirLeBanc({ catalogue: CAT_4E });
     const melee = (ct: number) => {
       const t = mk('t', 5, { kind: 'heros', weapons: [ARC] });
@@ -454,7 +454,7 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
     expect(jete(CAT_4E, 2).sources, 'témoin 4e').toBeUndefined();
   });
 
-  it('la mêlée traitée en groupe : la posture s’arme sur une cible Engagée, sans la ligne du tir dans la mêlée (CRB 036 l.205 ; LDB 14 l.116)', () => {
+  it('la mêlée traitée en groupe : la posture s’arme sur une cible Engagée, sans la ligne du tir dans la mêlée (CRB 036 l.205 ; LDB 14 l.114)', () => {
     const tireur = mk('t', 5, { kind: 'heros', weapons: [ARC] });
     const c = mk('c', 9, { engagedWith: ['allie'] });
     const allie = mk('allie', 10, { kind: 'heros', engagedWith: ['c'] });
@@ -468,7 +468,7 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
     expect(intoCrowdStanceBlock(scene(), { combatants: [tireur, mk('seule', 9)] } as unknown as BattleState, tireur, ARC, mk('seule', 9), CAT_4E), 'cible seule').toEqual({ motif: 'stanceNoCrowd' });
   });
 
-  it('au 4e, la mêlée de deux tirée en groupe touche l’un des deux au hasard (LDB 14 l.106, l.116)', () => {
+  it('au 4e, la mêlée de deux tirée en groupe touche l’un des deux au hasard (LDB 14 l.104, l.114)', () => {
     ouvrirLeBanc({ catalogue: CAT_4E });
     const tireur = mk('t', 5, { kind: 'heros', weapons: [ARC] });
     const c = mk('c', 9, { engagedWith: ['allie'] });
@@ -485,7 +485,7 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
     return hasard(get, a, c, coeurDeLaPartie(cat) === '5e' ? 19 : franc.attackerDetail!.target + 1, false, franc.defenderDetail && franc.defenderDetail.target - 10).eligibles;
   }
 
-  it('le tireur Engagé avec la cible fait la mêlée au 5e, jamais sa propre victime, sous les deux cœurs (CRB 036 l.203 ; LDB 14 l.116)', () => {
+  it('le tireur Engagé avec la cible fait la mêlée au 5e, jamais sa propre victime, sous les deux cœurs (CRB 036 l.203 ; LDB 14 l.114)', () => {
     const tireur = mk('t', 8, { kind: 'heros', weapons: [ARC], engagedWith: ['c'] });
     const c = mk('c', 9, { engagedWith: ['t', 'allie'] });
     const allie = mk('allie', 10, { kind: 'heros', engagedWith: ['c'] });
@@ -495,7 +495,7 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
     for (const cat of [CAT_4E, CAT_5E]) expect(victimesDuTirDevie(cat, tireur, c, [tireur, c, allie]), coeurDeLaPartie(cat)).toEqual(['allie']);
   });
 
-  it('le duel au pistolet : Désavantage au 5e, et aucun tir dévié ; au 4e, pas de tir dans la mêlée (CRB 036 l.117, l.203 ; LDB 14 l.114)', () => {
+  it('le duel au pistolet : Désavantage au 5e, et aucun tir dévié ; au 4e, pas de tir dans la mêlée (CRB 036 l.117, l.203 ; LDB 14 l.112)', () => {
     const tireur = mk('t', 8, { kind: 'heros', weapons: [ARC], engagedWith: ['c'] });
     const c = mk('c', 9, { engagedWith: ['t'] });
     const lu = (cat: Catalogue) => attackEnv(etat(cat, [tireur, c]), tireur, c, ARC, { tirImmobile: true });
@@ -505,7 +505,7 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
     expect(deLaRegle(lu(CAT_4E).env, 'tir-dans-un-combat-au-corps-a-corps')).toEqual([]);
   });
 
-  it('au 4e, le tir dévié frappe l’un des adversaires de la cible, un tiers non allié compris (LDB 14 l.114-116)', () => {
+  it('au 4e, le tir dévié frappe l’un des adversaires de la cible, un tiers non allié compris (LDB 14 l.112-114)', () => {
     const tireur = mk('t', 5, { kind: 'heros', weapons: [ARC] });
     const c = mk('c', 9, { engagedWith: ['allie', 'tiers'] });
     const allie = mk('allie', 10, { kind: 'heros', engagedWith: ['c'] });

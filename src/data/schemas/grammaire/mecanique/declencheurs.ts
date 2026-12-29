@@ -27,7 +27,7 @@ export const effectOnSchema = enumNomme({
  *  le chargeur d'`onCharged`, l'attaquant qui touche d'`onHitTaken`), les adversaires
  *  Engagés (`engages`), le propriétaire vivant de la bête porteuse, même hors de combat, ou l'invocateur de la créature (`maitre`, ADE3 70 l.49 ; HEPG 42 l.181), qui monte le porteur (`cavalier`, SWC 06 l.83, l.113), les adversaires que le porteur EMPOIGNE actuellement (`empoigne`, = ses
  *  `grapplingWith` — la « victime absorbée » de l'Absorption pour la digestion/redirection), les adversaires qui le voient
- *  (`temoins`, ADE II 04 l.256), les créatures que le porteur
+ *  (`temoins`, ADE II 21 l.254), les créatures que le porteur
  *  a invoquées par le sort source de l'effet (`invocation`, LSS 55 l.49), ceux qui tiennent une station à bord du véhicule du
  *  porteur, sauf lui et les bêtes qui le tirent (`aBord`, SWC 05 l.107), ce véhicule lui-même (`sonVehicule`, EW 18 l.9) — d'un porteur qui est un véhicule,
  *  ses gens et lui (DPG 30 l.117) —, ceux que ce sort affecte (`porteurs`, HEPG 42 l.197), ou —
@@ -43,7 +43,7 @@ export const effectOnSchema = enumNomme({
  *  `ciblesDeLEffet`) : l'effet se joue quand le dernier est tombé.
  *  `{ pick: 'engages', ... }` : SÉLECTIONNE jusqu'à `max` adversaires Engagés non encore empoignés, les
  *  plus PROCHES d'abord, de Taille ≤ la sienne si `sizeAtMost:'soi'` — la capacité restante tient compte
- *  des `grapplingWith` déjà tenus (« elle absorbe un adversaire », Absorption EDO 11 l.222). Réutilisable
+ *  des `grapplingWith` déjà tenus (« elle absorbe un adversaire », Absorption EDO 82 l.53). Réutilisable
  *  par tout effet « happe le plus proche petit ennemi engagé ».
  *  `{ station }` : ceux qui tiennent cette station, en état, à bord du véhicule du porteur ; `vacante` vise à leur place ce
  *  véhicule quand nul n'est en état de la tenir ; `enMarche` : tant qu'il roule. SWC 05 l.163 ; #7491 */
@@ -65,16 +65,16 @@ export const effectTargetingSchema = z.union([
  *  Mâchoires d'acier : « chaque fois que vous gagnez un État Sonné »).
  *  `onWoundLoss` se produit pour TOUTE perte de PB (coup, Sort, op, entretien), sans type d'attaque (LDB 85 l.310).
  *  `onCrit` : chaque Blessure critique non létale infligée, et le Critique refusé par une coque routière,
- *  où seuls les effets `coupCritique` jouent (EDOC 07 l.334 ; #4202) ; son origine voyage dans le contexte
+ *  où seuls les effets `coupCritique` jouent (EDOC 047 l.25 ; #4202) ; son origine voyage dans le contexte
  *  (`origine`) et un effet `coupCritique` s'y restreint au Coup Critique.
  *  `onMortDuMaitre` : le propriétaire de la bête porteuse vient de mourir, sous la même garde que `onDeath`, où que soit
  *  la bête. ADE3 70 l.49
- *  `onZeroWounds` : les Blessures du porteur viennent de tomber à 0, debout ou non, avant `onSlain`. LDB 85 l.98 ; EDOC 13 l.443 ; #5578
+ *  `onZeroWounds` : les Blessures du porteur viennent de tomber à 0, debout ou non, avant `onSlain`. LDB 85 l.98 ; EDOC 104 l.52 ; #5578
  *  `onSlain` : le porteur vient d'être mis HORS DE COMBAT (`isOutOfAction`) par n'importe quel chemin, fuite,
  *  reddition et Destin compris ; `onKill` est émis en même temps sur son auteur (`misHorsDeCombatPar`) quand il est
  *  debout et adversaire. `onDeath` : le porteur vient de MOURIR (`dead`), sans `onKill`. Chacun est émis UNE fois
  *  par bascule (gardes `zeroNotifie`, `slainNotified`, `mortNotifiee`), par le balayage `constaterLesMisesHorsDeCombat`. #5347
- *  `onMutation` : la Corruption du porteur vient de lui donner une mutation (`finishMutation`). EDOC 13 l.469
+ *  `onMutation` : la Corruption du porteur vient de lui donner une mutation (`finishMutation`). EDOC 104 l.78
  *  `onCorpseFound` : le porteur finit son tour au contact d'un cadavre récent qu'il n'a ni déjà rencontré
  *  (`cadavresRencontres`) ni mis lui-même hors de combat (`misHorsDeCombat`), une fois par tour (`fireTurnEndTriggers`,
  *  règle maison `combat-cadavre-recent`). LDB 85 l.17 ; #5576
@@ -96,7 +96,7 @@ export const effectTriggerSchema = enumNomme({
   onSlain: 'À sa mise hors de combat',
   onDeath: 'À sa mort',
   onZeroWounds: 'À 0 Blessure',
-  /** Le PORTEUR vient de regagner des Blessures (`applyHealWounds`), au balayage qui suit. ADE2 02 l.863 */
+  /** Le PORTEUR vient de regagner des Blessures (`applyHealWounds`), au balayage qui suit. ADE2 13 l.110 */
   onBlessuresRegagnees: 'En regagnant des Blessures',
   onMutation: 'En gagnant une Mutation de Corruption',
   onMortDuMaitre: 'À la mort de son propriétaire',
@@ -111,7 +111,7 @@ export const effectTriggerSchema = enumNomme({
   /** Un Trait Psychologique du PORTEUR, inactif jusque-là, vient de l'emporter (op `beginPsych`), filtré par `psychType`. HEPG 49 l.45 */
   onEtatPsychologique: 'En entrant dans un état psychologique',
   onCombatStart: 'Au début du combat',
-  /** Le PORTEUR prend en main une arme qu'il ne tenait pas (`tenirLaPanoplie`) ; celle de l'ouverture, `onCombatStart`. ADE II 04 l.225 */
+  /** Le PORTEUR prend en main une arme qu'il ne tenait pas (`tenirLaPanoplie`) ; celle de l'ouverture, `onCombatStart`. ADE II 21 l.223 */
   onDegaine: 'En dégainant',
   onCombatEnd: 'À la fin du combat',
   onRoundEnd: 'À la fin du Round',
@@ -123,15 +123,15 @@ export const effectTriggerSchema = enumNomme({
   onBruit: 'En faisant un bruit fort',
   onHorloge: 'À intervalle régulier',
   /** Le PORTEUR vient de se déplacer de lui-même (`emettreLeDeplacement`), ni recul, ni écart, ni téléportation, ou de rejoindre une Scène
-   *  d'une bataille de masse (`traverserLeChamp`). LDB 48 l.647 ; ADE II 08 l.314, l.320 */
+   *  d'une bataille de masse (`traverserLeChamp`). LDB 48 l.647 ; ADE II 29 l.205, l.211 */
   onDeplacement: 'En se déplaçant',
   onWake: 'Au réveil',
-  /** Le PORTEUR, endormi d'un Inconscient à durée, vient d'être réveillé par une attaque (`wake-sleeper`). MSRC 04 l.258 */
+  /** Le PORTEUR, endormi d'un Inconscient à durée, vient d'être réveillé par une attaque (`wake-sleeper`). MSRC 10 l.161 */
   onReveilDuDormeur: 'Réveillé de force',
   /** L'arme du PORTEUR gagne un Test opposé de Corps à corps, en attaque ou en parade, contre `armeVisee`, celle de la victime. DPG 34 l.85 */
   onTestDArmeGagne: 'En gagnant avec l’arme un Test opposé de Corps à corps',
   onAttackResolved: 'Après une attaque résolue',
-  /** Le Test opposé de l'attaque du PORTEUR est remporté par sa cible. AA 12 l.30 */
+  /** Le Test opposé de l'attaque du PORTEUR est remporté par sa cible. AA 85 l.30 */
   onAttaquePerdue: 'En perdant le Test opposé de son attaque',
   onCastResolved: 'Après une incantation résolue',
   onMiscast: 'Sur une Imparfaite',
@@ -143,7 +143,7 @@ export const effectTriggerSchema = enumNomme({
   onSortDissipe: 'En dissipant un Sort par sa Résistance à la Magie',
   /** Le PORTEUR vient de gagner son Distraire contre la victime (`resolveDistraire`). LDB 10 l.364 ; CRB 021 l.199 */
   onDistraction: 'En distrayant un adversaire',
-  /** Le PORTEUR vient d'être arrosé à pleine contenance (`aspergerDEau`). VDM 10 l.313 */
+  /** Le PORTEUR vient d'être arrosé à pleine contenance (`aspergerDEau`). VDM 63 l.67 */
   onAsperge: 'Arrosé d’eau',
   /** Une rencontre du voyage survient au groupe du PORTEUR (`jouerLaRencontre`). DSLF 079 l.69 */
   onRencontre: 'À une rencontre du voyage',
@@ -159,13 +159,13 @@ export const effectTriggerSchema = enumNomme({
    *  d'un servant qui l'en éloigne, et au début de chaque Round (`noyau/combat/roundHooks.ts`). EW 18 l.13-15 */
   onHorsSurete: 'Sa réserve hors de sa plage sûre',
   /** Le véhicule du PORTEUR, la victime, vient de subir en marche un coup critique ou de tomber à 0 Blessure, une fois par coup
-   *  (`eprouverLaConduite`, `noyau/problemeDeVehicule.ts`). SWC 05 l.55 ; EDOC 07 l.334 */
+   *  (`eprouverLaConduite`, `noyau/problemeDeVehicule.ts`). SWC 05 l.55 ; EDOC 047 l.25 */
   onVehiculeBrise: 'Son véhicule brisé en marche',
-  /** Le PORTEUR, un véhicule, est lancé ou roule plus vite que le pas (`forcer`, `noyau/conduiteDeCoque.ts`). EDOC 07 l.280 */
+  /** Le PORTEUR, un véhicule, est lancé ou roule plus vite que le pas (`forcer`, `noyau/conduiteDeCoque.ts`). EDOC 044 l.99 */
   onAllureForcee: 'Lancé plus vite que le pas',
   /** Le PORTEUR vient de désarmer la victime, dont l'arme tenue (`armeVisee`) tombe par `onLacher` (`jouerLeDesarmement`). CRB 021 l.195 */
   onDesarmement: 'En désarmant un adversaire',
-  /** Le premier à prendre sur le corps du PORTEUR mort, en `victime` (`jouerLaDepouille`). VDM 09 l.415 */
+  /** Le premier à prendre sur le corps du PORTEUR mort, en `victime` (`jouerLaDepouille`). VDM 57 l.179 */
   onDepouille: 'Dépouillé, mort',
   /** Le PORTEUR vient de désarmer la victime et saisit au vol son arme tenue (`armeVisee`). CRB 021 l.195 */
   onSaisieEnLAir: 'En saisissant au vol l’arme d’un adversaire désarmé',
@@ -176,14 +176,14 @@ export const effectTriggerSchema = enumNomme({
   onSauvegarde: 'En ignorant un coup par une sauvegarde',
   /** Le PORTEUR vient d'ÉCHOUER un Test (n'importe lequel : combat, scène, entretien) — `ctx.issue.sl` = le
    *  DR de l'échec (négatif). Les paliers de gravité s'expriment en DONNÉE via la Condition `slThreshold`
-   *  (jamais de bande codée en dur au moteur) : Crampes abdominales (MSRC 16 l.146-152) réagissent à
+   *  (jamais de bande codée en dur au moteur) : Crampes abdominales (MSRC 56 l.9-15) réagissent à
    *  `slThreshold(≤-2)`/`(≤-4)`/`(≤-6)`. Émis par `jouerLIssueDuTest` (noyau/triggeredEffects), qui garde
    *  la RÉ-ENTRANCE (un Test résolu PENDANT le traitement ne ré-émet jamais). */
   onOwnTestFailed: 'En échouant à un Test',
   /** Le PORTEUR vient de RÉUSSIR un Test ; `ctx.issue.sl` est son DR. LDB 17 l.81 */
   onOwnTestPassed: 'En réussissant un Test',
   /** Le PORTEUR vient d'utiliser l'objet qui porte l'effet, et lui seul (`utiliserLObjetPorte`) : un usage payé (`payerLUsage`), ou, une fois par
-   *  combat, l'arme qui attaque et la protection qui encaisse (`objetsEnCombat`). ADE II 04 l.162, l.169, l.212 */
+   *  combat, l'arme qui attaque et la protection qui encaisse (`objetsEnCombat`). ADE II 21 l.162, l.169, l.210 */
   onObjetUtilise: 'En utilisant l’objet',
   /** Un Sort lancé vient de viser le PORTEUR (`applyCast`), son auteur en `victime`. TT 11 l.108 */
   onSortSubi: 'Quand un Sort le vise',
@@ -198,7 +198,7 @@ export const effectTriggerSchema = enumNomme({
   onPort: 'En portant ou prenant en main un objet',
   /** Le PORTEUR vient d'accomplir une Activité (`jouerLActivite`). LDB 40 l.25-31 */
   onActivite: 'En accomplissant une Activité',
-  /** Le PORTEUR vient d'acheter une Augmentation de Caractéristique (`jouerLAugmentation`). MDG 11 l.72-74 */
+  /** Le PORTEUR vient d'acheter une Augmentation de Caractéristique (`jouerLAugmentation`). MDG 51 l.71-73 */
   onAugmentation: 'En augmentant une Caractéristique',
   /** Le PORTEUR boit de l'alcool, avant le Test qu'il en passe (`fireBoisson`). DPG 21 l.127 */
   onBoisson: 'En buvant de l’alcool',
@@ -211,11 +211,11 @@ export const effectTriggerSchema = enumNomme({
 
 
 /** Le marin ÉPINGLÉ à un rôle d'équipage (`Combatant.shipRole`) : cible d'un coup d'équipage, et d'une
- *  feuille `ops` de scène (`EffectOp.on`, `CibleDeRole`). MSRC 07 l.86 ; MDG 15 l.173 */
+ *  feuille `ops` de scène (`EffectOp.on`, `CibleDeRole`). MSRC 29 l.43 ; MDG 79 l.94 */
 export const cibleDeRoleSchema = nommerChamps(z.strictObject({ role: ref('crewRole') }), { role: { label: "rôle" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} } });
 
 /** Les héros qui CHOISISSENT d'être visés, chacun à son siège (`prompt`) : cible d'une feuille `ops` de scène
- *  (`EffectOp.on`, `CibleDeVolontaires`). MDG 15 l.154 */
+ *  (`EffectOp.on`, `CibleDeVolontaires`). MDG 79 l.75 */
 export const cibleDeVolontairesSchema = nommerChamps(z.strictObject({ volontaires: z.string().min(1) }), { volontaires: { label: "volontaires" , texte: { regime: "designation"} } });
 
 export const DU_CRITIQUE_DE_COQUE = { raison: 'ce qu’un Critique de coque fait à la coque et à son équipage', ticket: 7491 };
@@ -224,12 +224,12 @@ export const DU_CRITIQUE_DE_COQUE = { raison: 'ce qu’un Critique de coque fait
  * QUI encaisse un coup à l'ÉQUIPAGE — les trois désignations que les livres impriment, et rien
  * d'autre :
  *  - `{ poste }` : l'équipage d'une pièce de la première des `familles` que la coque porte, de toute pièce sans elles, que
- *    `horsService` met hors service (`MDG 13 l.761` ; `EW 17 l.32`) ;
- *  - `{ stations }` : la ou les PRÉSENCES nommées (`stations.json`) — `MDG 13 l.678/l.712/
- *    l.730/l.751`, `MSRC 07 l.78/l.82/l.94`. Une rangée qui frappe deux présences d'une même
- *    épreuve les liste (`MDG 13 l.678`), elle ne se dédouble pas en deux coups ;
- *  - `{ role }` : le seul cas où le livre nomme un RÔLE d'équipage (`MSRC 07 l.86`) ;
- *  - `{ occupants }` : tous ceux que porte la coque, ou un seul au hasard (`EDOC 07 l.343, l.347`), d'un `bord` du véhicule
+ *    `horsService` met hors service (`MDG 70 l.109` ; `EW 17 l.32`) ;
+ *  - `{ stations }` : la ou les PRÉSENCES nommées (`stations.json`) — `MDG 70 l.29/l.62/
+ *    MDG 70 l.79/l.99`, `MSRC 29 l.35/l.39/l.51`. Une rangée qui frappe deux présences d'une même
+ *    épreuve les liste (`MDG 70 l.29`), elle ne se dédouble pas en deux coups ;
+ *  - `{ role }` : le seul cas où le livre nomme un RÔLE d'équipage (`MSRC 29 l.43`) ;
+ *  - `{ occupants }` : tous ceux que porte la coque, ou un seul au hasard (`EDOC 047 l.34, l.38`), d'un `bord` du véhicule
  *    (`EW 17 l.24`), ou tous et ceux qui la
  *    tirent (`SWC 05 l.165`).
  * Résolution : `applyCrewHit` (`src/engine/shipCritical.ts`) compare l'ÉPINGLAGE du joueur

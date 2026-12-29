@@ -145,7 +145,7 @@ describe('la perte : 1d10 DR, au plus la réserve, et +10 au jet mineur par DR p
     expect(etapes().map((e) => e.kind)).toContain('perteDeFocalisation');
   });
 
-  it('sous le cœur 4e, l’interruption vide la réserve et la table n’a pas de modificateur (LDB 46 l.144)', () => {
+  it('sous le cœur 4e, l’interruption vide la réserve et la table n’a pas de modificateur (LDB 46 l.147)', () => {
     banc.recomposer(catalogue(fond, '4e'));
     const { W } = auCombat(6);
     runCombatFlow({ get: banc.getState, set: banc.setState, target: W, caster: W, label: 'Interruption' as never },
@@ -225,7 +225,7 @@ describe('l’interruption par un État, un seul Test par touche (CRB 070 l.65)'
     expect(testsDuMage(vues)).toHaveLength(1);
   });
 
-  it('sous le cœur 4e, l’État n’interrompt pas (LDB 46 l.144)', () => {
+  it('sous le cœur 4e, l’État n’interrompt pas (LDB 46 l.147)', () => {
     banc.recomposer(catalogue(fond, '4e'));
     const { W } = auCombat(4);
     runCombatFlow({ get: banc.getState, set: banc.setState, target: W, caster: W, label: 'État' as never },
@@ -302,7 +302,7 @@ describe('la réserve n’est pas un Test étendu (CRB 070 l.59, l.63)', () => {
     expect(focaliser(reserve, 99)).toBe(reste);
   });
 
-  it('sous le cœur 4e, l’échec retire ses DR (LDB 46 l.130)', () => {
+  it('sous le cœur 4e, l’échec retire ses DR (LDB 46 l.133)', () => {
     banc.recomposer(catalogue(fond, '4e'));
     expect(focaliser(5, 86)).toBeLessThan(5);
   });
@@ -340,7 +340,7 @@ describe('le Talent suspendu n’incante plus (CRB 070 l.193)', () => {
   });
 });
 
-describe('toute perte de Blessures éprouve la Focalisation, une fois par événement (LDB 46 l.144 ; CRB 070 l.65)', () => {
+describe('toute perte de Blessures éprouve la Focalisation, une fois par événement (LDB 46 l.147 ; CRB 070 l.65)', () => {
   const subir = (ops: GameOp[]) => {
     const W = vivant('w');
     runCombatFlow({ get: banc.getState, set: banc.setState, target: W, caster: W, label: 'Mal' as never }, { kind: 'effet', effet: { type: 'ops', on: 'target', ops } });

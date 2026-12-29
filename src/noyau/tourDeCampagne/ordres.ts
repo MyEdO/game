@@ -94,7 +94,7 @@ export const seGuette = (s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute)
 type OrdreDApproche = Extract<OrdreDeCampagne, { verbe: Approche }>;
 export const estUneApproche = (ordre: OrdreDeCampagne): ordre is OrdreDApproche => (APPROCHES as readonly string[]).includes(ordre.verbe);
 
-/** Les ordres d'approcher (`APPROCHES`) que reçoit la compagnie `c` : repérer ou infiltrer chaque place au bout d'une de ses routes ouvertes `routes`, infiltrer celle qu'elle assiège (`seApproche`). PUR. ADE II 08 l.75, l.102 */
+/** Les ordres d'approcher (`APPROCHES`) que reçoit la compagnie `c` : repérer ou infiltrer chaque place au bout d'une de ses routes ouvertes `routes`, infiltrer celle qu'elle assiège (`seApproche`). PUR. ADE II 28 l.19, l.46 */
 export function ordresDApprocher(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie, lieu: IdDeLieu, routes: readonly MapRoute[]): OrdreDeCampagne[] {
   const voisines = [...new Set(routes.map((r) => otherEnd(r, lieu)))].filter((l) => seApproche(s, c, l));
   return [...voisines.flatMap((l) => APPROCHES.map((verbe): OrdreDeCampagne => ({ verbe, lieu: l }))),

@@ -14,7 +14,7 @@ import { ciblePsy } from '../psych/ciblage';
 import { sourceDeLaGraine } from '../../noyau/rollSeam';
 import { mutationAuxDes } from '../mutationsDeTest.testkit';
 
-/** Câblage du Trait « Marque de Tzeentch » (EDOC 13 l.522-524, #568) — chaque canal RAW prouvé isolément.
+/** Câblage du Trait « Marque de Tzeentch » (EDOC 104 l.131-133, #568) — chaque canal RAW prouvé isolément.
  *  PLUS LÉGER que Marque de Khorne (#516) : ni Frénésie ni blocage d'incantation (non RAW pour Tzeentch). */
 
 const bearer = (): Combatant => {
@@ -51,7 +51,7 @@ describe('Marque de Tzeentch — câblage (#568)', () => {
     expect(groupesDe({ traits: [{ id: 'marque-de-tzeentch' }] })).toContain('tzeentch');
   });
 
-  it('Réciproque (EDOC 13 l.522-524) : un disciple de Nurgle éprouve Animosité envers le porteur VISIBLE', () => {
+  it('Réciproque (EDOC 104 l.131-133) : un disciple de Nurgle éprouve Animosité envers le porteur VISIBLE', () => {
     const nurgleFollower = {
       id: 'nurgle-1', name: 'Porte-Peste', kind: 'ennemi', groups: [],
       psychTraits: [{ type: 'animosite' as const, cible: ciblePsy.groupe('tzeentch') }],
@@ -90,7 +90,7 @@ describe('Marque de Tzeentch — câblage (#568)', () => {
 
   it('Les 10 Talents achetables hors-Carrière au tarif normal (grantCareerTalent, étendu aux Traits)', () => {
     expect(careerTalentAdditions(bearer())).toEqual([
-      // EDOC 13 l.524 : « Magie des Arcanes (n'importe laquelle) ».
+      // EDOC 104 l.133 : « Magie des Arcanes (n'importe laquelle) ».
       { id: 'magie-des-arcanes', choix: true },
       { id: 'diction-instinctive' },
       { id: 'harmonisation-aethyrique' },
@@ -109,7 +109,7 @@ describe('Marque de Tzeentch — câblage (#568)', () => {
     expect(parsePsychTraits(traits).psychTraits).toEqual([{ type: 'animosite', cible: ciblePsy.groupe('nurgle') }]);
   });
 
-  it('Mutations au spawn : ⌈1d10/3⌉ tirages ALTERNÉS mentale→physique sur les tables Tzeentch (EDOC 13 l.522-524)', () => {
+  it('Mutations au spawn : ⌈1d10/3⌉ tirages ALTERNÉS mentale→physique sur les tables Tzeentch (EDOC 104 l.131-133)', () => {
     const spec = markMutationsAtSpawn([{ id: 'marque-de-tzeentch' }]);
     expect(spec).toEqual({ countDie: 10, countDivide: 3, first: 'mentale', mentalTable: 'edoc-mental-tzeentch', physTable: 'edoc-phys-tzeentch' });
   });

@@ -288,7 +288,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     const fiche = structuredClone(datasetObject('riverNavigation'));
     const [calme, second] = fiche.windForces.entries;
     const avantEdition = catalogueDuProcessus();
-    // MSRC 07 l.29-33
+    // MSRC 28 l.13-17
     expect(riverWindEffect('leger', 'arriere', avantEdition)).toEqual({ pourcentage: 5 });
     expect(riverWindEffect('leger', 'contraire', avantEdition)).toEqual({ pourcentage: -5 });
     expect(riverWindEffect('modere', 'cote', avantEdition)).toEqual({ pourcentage: 5, louvoyage: true });

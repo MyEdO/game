@@ -1,4 +1,4 @@
-/** Les bords et les pièces d'un navire qui peuvent lâcher une bordée. MDG 14 l.126-130 */
+/** Les bords et les pièces d'un navire qui peuvent lâcher une bordée. MDG 73 l.71-75 */
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Combatant, ShipPoste, FireArc } from '../../engine/types';
@@ -8,7 +8,7 @@ import type { BattleState } from '../etat';
 import { inBattleId } from './combatants';
 import { isMerScene, type Scene } from './scene';
 
-/** Ordre de préférence des bords pour « le plus armé » : les BORDÉES (travers) massent les pièces (MDG 12 l.430),
+/** Ordre de préférence des bords pour « le plus armé » : les BORDÉES (travers) massent les pièces (MDG 57 l.63),
  *  la proue/poupe sont des postes de CHASSE étroits — départage stable à effectif égal. */
 export const SHIP_ARC_PREF: FireArc[] = ['tribord', 'babord', 'proue', 'poupe'];
 
@@ -22,7 +22,7 @@ export function mostArmedSide(pieces: readonly ShipPoste[]): FireArc | null {
   return best;
 }
 
-/** Pièces d'un navire qui peuvent FAIRE FEU : **chargées** (`loaded !== false`, MDG 12 / LDB 62 l.333), sans coup coincé (DPG 30 l.165-167), hors de celles
+/** Pièces d'un navire qui peuvent FAIRE FEU : **chargées** (`loaded !== false`, MDG 54-58 / LDB 62 l.331), sans coup coincé (DPG 30 l.165-167), hors de celles
  *  qui se larguent (DPG 27 l.115). PUR —
  *  source unique lue par la bordée (`bearingPostes` → `batteryBlock`, commit de `ouvrirLaBordee`) et par
  *  le gate d'offre `pieces-au-navire`. */
@@ -36,7 +36,7 @@ export function bearingPostes(ship: Combatant, side: FireArc): ShipPoste[] {
   return postesPretsAFaireFeu(ship).filter((p) => p.side === side);
 }
 
-/** Les pièces de `postes` que l'équipage de `ship` sert dans la rencontre `battle` (`piecesServies`). MDG 14 l.39 */
+/** Les pièces de `postes` que l'équipage de `ship` sert dans la rencontre `battle` (`piecesServies`). MDG 72 l.34 */
 export function piecesDuBord(scene: Scene | null, battle: Pick<BattleState, 'combatants'> | null, ship: Combatant, postes: readonly ShipPoste[], cat: Catalogue): ReturnType<typeof piecesServies> {
   return piecesServies(ship, postes, (ship.crewIds ?? []).flatMap((id) => inBattleId(battle, id) ?? []), isMerScene(scene), cat);
 }

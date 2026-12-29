@@ -95,7 +95,6 @@ describe('une entrée d’un livre extrait nomme ce qui prouve sa page (#6140)',
 
   it.each([
     ['la ligne de son livre', source(`« Infectée » ; ${fixtureRef('ALF', '08', 3)}`)],
-    ['la ligne d’un autre volume de son livre, par son dossier', source(fixtureRef('LIVRES_ALF_Annexe', '03', 12))],
     ['l’illustration de sa page', source('d’après l’illustration p.102')],
     ['le champ `ref` frère', { ...source(), ref: fixtureRef('ALF', '08', 3) }],
     ['sa prose, jugée à part', { ...source(), desc: 'Une prose.' }],

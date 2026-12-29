@@ -152,7 +152,7 @@ describe('loadoutLabel (auto-étiquetage par contenu)', () => {
   });
 });
 
-describe('isOffHandEligible (LDB 14 l.138 — main secondaire)', () => {
+describe('isOffHandEligible (LDB 14 l.136 — main secondaire)', () => {
   const melee = (hands: 1 | 2): ItemInstance =>
     ({ uid: 'm', label: 'X', kind: 'melee', qualities: [], enc: 1, equipped: true, hands } as ItemInstance);
 
@@ -222,7 +222,7 @@ describe('recomputeLoadout piloté par loadout', () => {
   });
 });
 
-describe('warMachineResolveChar (DÉRIVÉ, via recomputeLoadout) — bélier → Force (ADE II 8 l.233)', () => {
+describe('warMachineResolveChar (DÉRIVÉ, via recomputeLoadout) — bélier → Force (ADE II 29 l.124)', () => {
   const heroWith = (items: ItemInstance[], lo?: { loadouts: any[]; activeLoadoutId: string }): Combatant =>
     (blessuresSurLeProfil({ id: 'h', label: 'H', kind: 'heros', characteristics: { force: 30, endurance: 30 } as any, items,
        talents: [], skills: [], conditions: [], wounds: blessuresDeBase(10), advantage: elanFixe(0), ...lo }) as unknown as Combatant);
@@ -251,7 +251,7 @@ describe('warMachineResolveChar (DÉRIVÉ, via recomputeLoadout) — bélier →
   });
 });
 
-describe('machine de guerre (capacité `posteServi` — ADE II 8 l.233) : jamais en loadout SOLO', () => {
+describe('machine de guerre (capacité `posteServi` — ADE II 29 l.124) : jamais en loadout SOLO', () => {
   const heroWith = (items: ItemInstance[], lo?: { loadouts: any[]; activeLoadoutId: string }): Combatant =>
     (blessuresSurLeProfil({ id: 'h', label: 'H', kind: 'heros', characteristics: { force: 30, endurance: 30 } as any, items,
        talents: [], skills: [], conditions: [], wounds: blessuresDeBase(10), advantage: elanFixe(0), ...lo }) as unknown as Combatant);
@@ -361,7 +361,7 @@ describe('items — recomputeLoadout / encombrement', () => {
     const mixed = { items: [item({ enc: 0, money: { gold: 100, silver: 150, brass: 150 } })] } as unknown as Combatant; // 400 pièces
     expect(totalEncumbrance(mixed, CAT)).toBe(2);
   });
-  it('amputation de main : arme à deux mains exclue de la dotation ; Merveille PORTÉE la rétablit (LDB 18 l.263 / 73)', () => {
+  it('amputation de main : arme à deux mains exclue de la dotation ; Merveille PORTÉE la rétablit (LDB 18 l.261 / 73)', () => {
     const c = {
       characteristics: { force: 30, endurance: 30 },
       traumas: [{ label: 'Main', location: 'brasD', ops: [{ op: 'maxWeaponHands', hands: 1 }], prosthesis: [{ id: 'merveille-d-ingenierie', cancels: 'all' }] }],
@@ -559,7 +559,7 @@ describe('Dégâts d’armure (LDB 63 l.19-21)', () => {
 const mutationAP = (id: string, amount: number, noDeviation?: boolean): Mutation =>
   ({ id, type: 'mutations', label: id, desc: '', kind: 'physique', roll: 0, passive: [{ op: 'ap', amount, ...(noDeviation ? { noDeviation } : {}) }] });
 
-/** LDB 85 l.325, l.447 ; LDB 63 l.19 ; LDB 62 l.135 */
+/** LDB 85 l.325, l.447 ; LDB 63 l.19 ; LDB 62 l.133 */
 describe('endommagerLEquipementPorte — toutes les Armures et Armes portées subissent 1 Dégât', () => {
   const porteur = (items: ItemInstance[], main?: string, off?: string): Combatant => {
     const c = (blessuresSurLeProfil({ id: 'h', label: 'H', kind: 'heros', characteristics: { force: 30, endurance: 30 } as any, items, armour: emptyArmour(),
@@ -608,7 +608,7 @@ describe('endommagerLEquipementPorte — toutes les Armures et Armes portées su
     expect(endommagerLEquipementPorte(c, CAT).faits).toEqual([]);
     expect(c.items![0].damageTaken).toBeUndefined();
   });
-  it('arme réduite à +0 par ses Dégâts (improvisée, LDB 62 l.135) : détruite, Mains nues en main', () => {
+  it('arme réduite à +0 par ses Dégâts (improvisée, LDB 62 l.133) : détruite, Mains nues en main', () => {
     const c = porteur([arme('baton', { damage: { plusBF: true, flat: 1 }, damageTaken: 1 })], 'baton');
     expect(issues(endommagerLEquipementPorte(c, CAT).faits)).toEqual([['baton', 'brisee']]);
     expect(c.items![0].destroyed).toBe(true);
@@ -653,7 +653,7 @@ describe('endommagerLEquipementPorte — toutes les Armures et Armes portées su
   });
 });
 
-/** LDB 63 l.19, l.30 ; EDO App.2 l.196 */
+/** LDB 63 l.19, l.30 ; EDO 82 l.27 */
 describe('damageArmour — armure dérivée d’un héros sans pièce à la Localisation', () => {
   const heros = (mutations: Mutation[]): Combatant => {
     const c = (blessuresSurLeProfil({ id: 'h', label: 'H', kind: 'heros', characteristics: { force: 30, endurance: 30 } as any, items: [], armour: emptyArmour(),
@@ -698,7 +698,7 @@ describe('wornArmourPoints (#612) — une pièce `destroyed` ne fournit plus de 
   });
 });
 
-describe('axe d’ALLONGE — ids STABLES (LDB 62 l.156-164)', () => {
+describe('axe d’ALLONGE — ids STABLES (LDB 62 l.154-162)', () => {
   it('une Allonge absente ou hors de l’axe n’a pas de rang', () => {
     expect(reachRankOf(null)).toBeNull();
     expect(reachRankOf(undefined)).toBeNull();

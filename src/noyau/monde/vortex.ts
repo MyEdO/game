@@ -1,5 +1,5 @@
 /** L'ESPÉRANCE D'UN SORT QUI TOUCHE APRÈS SA POSE, pure : ce que valent pour son lanceur le premier déplacement de ses vortex vers
- *  chaque cap, et les groupes qu'il désigne. VDM 02 l.78-79 ; VDM 07 l.465 */
+ *  chaque cap, et les groupes qu'il désigne. VDM 10 l.78-79 ; VDM 45 l.232 */
 import { DIR8_ORDER, type Dir8 } from '../../geometry/dir8';
 import { porteeEnCases } from '../../engine/grid';
 import { echelleDe } from '../../geometry/grid';
@@ -27,7 +27,7 @@ const nette = (caster: Combatant, spell: SpellData, touches: readonly Combatant[
   valeurNetteDeZone(caster, spell, touches.filter((c) => effectivelyHostile(caster, c)), touches.filter((c) => !effectivelyHostile(caster, c)), ctx);
 
 /** Le cap, parmi `caps`, où le vortex `v` de `spell`, de `rayon`, vaut le plus pour `caster`, l'espérance de ce choix et les cases qu'il y
- *  balaie : son Test réussi, la direction choisie ; raté, l'un des huit caps. VDM 02 l.78-79 */
+ *  balaie : son Test réussi, la direction choisie ; raté, l'un des huit caps. VDM 10 l.78-79 */
 export function meilleurCap(
   caster: Combatant & Corps, spell: SpellData, v: VortexAleatoire, rayon: number, presents: readonly Combatant[], scene: Scene | null, ctx: SpellEvalCtx, cat: Catalogue, caps: readonly Dir8[] = DIR8_ORDER,
 ): { cap: Dir8; valeur: number; cases: PartDeZone[] } {
@@ -43,7 +43,7 @@ export function meilleurCap(
   return { cap: mieux.item, valeur: mieux.value, cases: trajet(mieux.item, mieux.item).flatMap((c) => discTiles(c, rayon, c.z, echelle)) };
 }
 
-/** Un groupe désignable : son centre, et ceux que la Zone d'Effet couvre autour de lui. VDM 07 l.465 */
+/** Un groupe désignable : son centre, et ceux que la Zone d'Effet couvre autour de lui. VDM 45 l.232 */
 interface Groupe { centre: Combatant; couverts: readonly Combatant[] }
 
 /** De `groupes`, celui où le Sort `spell` vaut le plus pour `caster`, le premier à égalité ; `null` s'il n'y vaut rien. */
@@ -53,7 +53,7 @@ export function meilleurGroupe(caster: Combatant, spell: SpellData, groupes: rea
 }
 
 /** Ce que `caster` attend du Sort `spell`, qui touche après sa pose dans `rayon`, sous l'option de lancement qui vaut le
- *  plus (`option`) : sa valeur et les cases qu'il menace ; `aPortee` : qui il peut désigner. VDM 02 l.78 ; VDM 07 l.465 */
+ *  plus (`option`) : sa valeur et les cases qu'il menace ; `aPortee` : qui il peut désigner. VDM 10 l.78 ; VDM 45 l.232 */
 export function meilleurePose(
   caster: Combatant & Corps, spell: SpellData, rayon: number, presents: readonly Combatant[], aPortee: (c: Combatant) => boolean, scene: Scene | null, ctx: SpellEvalCtx, cat: Catalogue,
 ): { option?: string; valeur: number; cases: PartDeZone[] } {

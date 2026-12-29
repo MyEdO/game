@@ -67,7 +67,7 @@ export interface CodexCategory {
   group: CodexGroup;
   /** Sous-groupe FR (dépliable dans la barre de catégories) — cf. `CodexCategorySpec.cluster`. */
   cluster?: string;
-  /** Réf de source de la TABLE entière (« LDB 18 », « MDG 13 ») — affichée discrètement, JAMAIS
+  /** Réf de source de la TABLE entière (« LDB 18 », « MDG 59-70 ») — affichée discrètement, JAMAIS
    *  dans le libellé joueur (une réf de livre nue n'est pas un nom de catégorie). */
   sourceRef?: string;
   /** L'ordre de ses entrées (`CodexCategorySpec.ordre`). */

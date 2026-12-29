@@ -2,7 +2,7 @@ import { maladieAuxDes } from '../engine/maladie.testkit';
 /**
  * Un objet RÉUTILISABLE ne se consomme pas à l'usage (#6280) : le geste `utiliserLObjet` joue son effet et l'objet reste
  * à son porteur ; refusé sans objet, il reste aussi. Un outil qui soigne une maladie ne retire que celle qu'il vise.
- * LDB 67 l.13 ; MSR 08 l.70 ; LDB 13 l.106
+ * LDB 67 l.13 ; MSR 53 l.19 ; LDB 13 l.106
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';

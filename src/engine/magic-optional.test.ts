@@ -11,7 +11,7 @@ const CATALOGUE = catalogueDeTest({
 });
 
 describe('Attributs de Domaine data-driven (LDB 48/49)', () => {
-  it('Vie/Ghyran : +10 en environnement rural ou sauvage (LDB 48 l.690)', () => {
+  it('Vie/Ghyran : +10 en environnement rural ou sauvage (LDB 48 l.688)', () => {
     expect(domainEnvironmentBonus({ domain: { id: 'vie-temoin' } }, 'rural', 'incantation', CATALOGUE)).toBe(10);
     expect(domainEnvironmentBonus({ domain: { id: 'vie-temoin' } }, 'sauvage', 'incantation', CATALOGUE)).toBe(10);
     expect(domainEnvironmentBonus({ domain: { id: 'vie-temoin' } }, 'urbain', 'incantation', CATALOGUE)).toBe(0);

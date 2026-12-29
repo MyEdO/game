@@ -1,4 +1,4 @@
-/** LDB 18 l.243, l.263 ; LDB 10 l.50 ; CRB 038 l.260+272+280 ; CRB 021 l.25 ; CRB 036 l.170 ; #6164 ; #7595 */
+/** LDB 18 l.241, l.261 ; LDB 10 l.50 ; CRB 038 l.260+272+280 ; CRB 021 l.25 ; CRB 036 l.170 ; #6164 ; #7595 */
 import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';

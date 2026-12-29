@@ -1,6 +1,6 @@
 /**
  * Au déplacement libre (#7456), ce que l'IA ferme vers sa cible, la chute, les déclencheurs et les sièges suivent l'espace
- * de la ville, sur la rue du n° 48. LDB 15 l.12, l.35-41 ; LDB 62 l.163-164
+ * de la ville, sur la rue du n° 48. LDB 15 l.12, l.35-41 ; LDB 62 l.161-162
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';

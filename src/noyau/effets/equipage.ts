@@ -31,7 +31,7 @@ export const equipageABord = (get: Get, set: SetFn): PorteurABord =>
   garanti(porteursABord(get, set).find((p) => p.id === WORLD_STEP_OWNER), WORLD_STEP_OWNER, 'équipage collectif à bord');
 
 /** La feuille `e` tirée sur l'équipage collectif `equipage` : les maladies de ses ops `ops`, tables dépliées
- *  (`tablesDepliees`) ; toute autre op est écartée et dite. Hors combat seulement. MDG 15 l.144, l.148 ; LDB 20 l.25/51 */
+ *  (`tablesDepliees`) ; toute autre op est écartée et dite. Hors combat seulement. MDG 79 l.65, l.69 ; LDB 20 l.25/51 */
 export function appliquerALEquipage(env: EffectEnv, equipage: PorteurABord, e: EffectOp, ops: readonly GameOp[]): void {
   let expositions: DiseaseExposure[] = [];
   let ecartees = 0;
@@ -69,7 +69,7 @@ export function cibleJouable(e: EffectOp): 'groupe' | 'porteurs' | 'heros' | 'na
 /** Un effet de scène qui attend un dé du monde (`CascadeStepMeta.effetATirer`). */
 export type EffetATirer = EffectOp | Extract<Effect, { type: 'petitePriere' }>;
 
-/** Les `expositions` de l'équipage collectif `equipage` ouvrent chacune sa bande de Contraction. LDB 20 l.25/51 ; MDG 15 l.144 */
+/** Les `expositions` de l'équipage collectif `equipage` ouvrent chacune sa bande de Contraction. LDB 20 l.25/51 ; MDG 79 l.65 */
 function exposerLEquipage(get: Get, set: SetFn, equipage: PorteurABord, expositions: readonly DiseaseExposure[]): void {
   const cat = get().catalogue;
   const { tests, aTirer } = contagionsDues(equipage.porteur, expositions, dayIndex(get().gameTime), cat);
@@ -83,7 +83,7 @@ function exposerLEquipage(get: Get, set: SetFn, equipage: PorteurABord, expositi
 /** Le `membre` de l'équipage à son `poste` sort de la série d'attaques subies : mort, ou en condition de mort
  *  (`inDeathCondition`) et sa mort alors constatée, il quitte l'effectif et son registre (`perdreUnMembreDuBord`) ; sinon
  *  il revient à l'équipage, qui reçoit ses expositions, et son registre note ce qu'il lui reste de Blessures (`noterLaBlessure`) ; ses
- *  Critiques et ses États ne persistent pas. Rend ses entrées. LDB 18 l.34, l.294 ; LDB 20 l.25/51 ; MDG 15 l.144 */
+ *  Critiques et ses États ne persistent pas. Rend ses entrées. LDB 18 l.34, l.292 ; LDB 20 l.25/51 ; MDG 79 l.65 */
 export function rendreALEquipage(get: Get, set: SetFn, membre: Combatant, poste: PosteDuBord): Applique {
   const cat = get().catalogue;
   if (membre.dead || inDeathCondition(membre, cat)) {
@@ -99,7 +99,7 @@ export function rendreALEquipage(get: Get, set: SetFn, membre: Combatant, poste:
 }
 
 /** Un Round où les membres du bord sans fiche subissent `ops`, au nom de `source`, l'air qui leur manque compris (`suffocationTick`) ; qui était déjà à
- *  0 Blessure en meurt, le registre ne tenant pas son décompte (maison). LDB 18 l.344-346 ; DPG 30 l.117 */
+ *  0 Blessure en meurt, le registre ne tenant pas son décompte (maison). LDB 18 l.342-344 ; DPG 30 l.117 */
 export function eprouverLesSansFiche(get: Get, set: SetFn, ops: readonly GameOp[], source: OpsCtx['source']): Applique {
   const { catalogue: cat, forgerUnId, gameTime } = get();
   const postes = membresSansFiche(get());

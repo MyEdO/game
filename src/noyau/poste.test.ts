@@ -59,7 +59,7 @@ describe('reposAsPoste — « Repos » est une LIGNE ÉPINGLABLE du roster', () 
     expect(reposAsPoste().id).toBe(BENCHED);
   });
 
-  it('il reste HORS du catalogue MDG 14 : aucun rôle du livre ne porte son id', () => {
+  it('il reste HORS du catalogue MDG 71-77 : aucun rôle du livre ne porte son id', () => {
     expect(crewRoles.map((r) => r.id), 'le dataset d’un livre ne reçoit pas d’entrée maison').not.toContain(BENCHED);
   });
 
@@ -88,7 +88,7 @@ describe('postesOccupes — INVERSION héros→poste (PURE, sans DOM)', () => {
     expect(sansPoste.map((c) => c.id)).toEqual(['a']);
   });
 
-  it('PLUSIEURS héros sur la même ligne (MDG 14 l.9 « plusieurs Personnages peuvent contribuer »)', () => {
+  it('PLUSIEURS héros sur la même ligne (MDG 72 l.5 « plusieurs Personnages peuvent contribuer »)', () => {
     const { parPoste } = postesOccupes([h('a', 'A'), h('b', 'B')], postes, () => 'pont');
     expect(parPoste.get('pont')!.map((c) => c.id)).toEqual(['a', 'b']);
   });

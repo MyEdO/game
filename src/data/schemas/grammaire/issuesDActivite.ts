@@ -1,6 +1,6 @@
 /**
  * LES ISSUES D'UNE ACTIVITÉ (`activities.json › issues`) : la bande qu'ouvre le Test, ce qu'elle joue, et ce qu'elle pèse
- * sur une Bataille de masse. LDB 23, EDOC 8, MDG 15, ADE II 8
+ * sur une Bataille de masse. LDB 23, EDOC 048-054, MDG 15, ADE II 8
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
@@ -58,7 +58,7 @@ export const activityResolverSchema = z.enum([
   'evasion',
   // Interlude — l'amende d'un détenu, sans Test (DSLF 090)
   'amende',
-  // Voyage (EDOC 8) · Mer (MDG)
+  // Voyage (EDOC 048-054) · Mer (MDG)
   'forage', 'seaChart', 'opportunityTrade', 'crewTraining', 'shipMaintenance',
 ]);
 
@@ -74,7 +74,7 @@ export const outcomeBandSchema = structureDuDomaine(nommerChamps(z.strictObject(
   /** Les ops du monde y sont jouées sur le héros qui pratique (`appliquerLActivite`, `noyau/interlude/resolution.ts`), en
    *  interlude seul. LSS 41 l.33 */
   ops: executeesDe(mecaniqueDe(REGIMES_DES_HEROS_VISES).gameOp).optional(),
-  /** Ce que la bande joue par `runFlow`, porté par le destinataire, après son constat. ADE II 04 l.104-115 */
+  /** Ce que la bande joue par `runFlow`, porté par le destinataire, après son constat. ADE II 21 l.104-115 */
   consequence: mecaniqueDe(REGIMES_DU_MONDE).flow.optional(),
   resolver: activityResolverSchema.optional(),
   payoutPct: z.number().optional(),

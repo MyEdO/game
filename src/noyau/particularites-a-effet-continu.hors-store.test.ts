@@ -1,5 +1,5 @@
 /** Les Particularités dont l'effet dure tant que l'objet sert, sur la donnée du livre et sur une Qualité de fixture qui n'en
- *  a que la donnée. ADE II 04 l.160-183 ; MyEdO/game#738 */
+ *  a que la donnée. ADE II 21 l.160-181 ; MyEdO/game#738 */
 import { afterEach, describe, expect, it } from 'vitest';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -67,7 +67,7 @@ function auCombat(cat: Catalogue, combattants: Combatant[]): Banc {
 }
 const lu = (banc: Banc, id = 'h'): Combatant => (banc.getState().battle?.combatants ?? banc.getState().party).find((c) => c.id === id)!;
 
-describe.each(jumelles('runes-naines'))('%s : la Discrétion un cran plus dure (l.160)', (qualite) => {
+describe.each(jumelles('runes-naines'))('%s : la Discrétion un cran plus dure (ADE II 21 l.160)', (qualite) => {
   const ligne = (cat: Catalogue, difficulty: Difficulty, competence: string, objets: ItemInstance[]) =>
     rollLine({ actor: heros(cat, objets), test: { skill: { id: competence } }, difficulty }, cat);
   const sac = (...qualites: string[]) => [epee('nue'), epee('gravee', ...qualites)];
@@ -94,7 +94,7 @@ describe.each(jumelles('runes-naines'))('%s : la Discrétion un cran plus dure (
   });
 });
 
-describe('un cran de Difficulté compte aussi au Test qu’un effet jette d’office (l.160)', () => {
+describe('un cran de Difficulté compte aussi au Test qu’un effet jette d’office (ADE II 21 l.160)', () => {
   const flow = { kind: 'test', test: { skill: { id: 'discretion' }, difficulty: 'intermediaire', label: 'Se glisser' },
     reussite: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'a-terre' } }] } }, echec: { kind: 'sequence', etapes: [] } };
   const cat = catalogueAvec({ 'qualities.json': [...fixtures, { ...fixtures[0], id: 'glissante-fx', passive: undefined, effects: [{ trigger: 'onWake', on: 'soi', flow }] }] } as never, { regles: {}, coeur: '4e' });
@@ -116,7 +116,7 @@ describe('un cran de Difficulté compte aussi au Test qu’un effet jette d’of
   });
 });
 
-describe.each(jumelles('nature-solitaire'))('%s : seul ou non (l.168)', (qualite) => {
+describe.each(jumelles('nature-solitaire'))('%s : seul ou non (ADE II 21 l.168)', (qualite) => {
   const dr = (lignes: readonly { ref?: { id?: string } }[]) => lignes.filter((l) => l.ref?.id === qualite).map((l) => (l as unknown as { dr: number }).dr);
   const duel = (cat: Catalogue, e: Partial<Combatant>, ...autres: Combatant[]) => {
     const banc = auCombat(cat, [heros(cat, [epee('solitaire', qualite)]), autre('e', e), ...autres]);
@@ -157,7 +157,7 @@ describe.each(jumelles('nature-solitaire'))('%s : seul ou non (l.168)', (qualite
   });
 });
 
-it('les présents hors combat : le groupe et la scène, le groupe seul en interlude et en voyage (l.168)', () => {
+it('les présents hors combat : le groupe et la scène, le groupe seul en interlude et en voyage (ADE II 21 l.168)', () => {
   const banc = ouvrirLeBanc({ catalogue: CAT_4E });
   const scene = emptyScene('s', 9, 3, CAT_4E);
   scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 3, y: 1 } } as never);
@@ -167,7 +167,7 @@ it('les présents hors combat : le groupe et la scène, le groupe seul en interl
   expect([s, { ...s, interlude: {} as never }, { ...s, travelPlan: {} as never }].map((etat) => groupesDesPresents(etat, h).length)).toEqual([2, 1, 1]);
 });
 
-describe.each(jumelles('phare-des-vents'))('%s : qui a Seconde vue voit le porteur (l.171)', (qualite) => {
+describe.each(jumelles('phare-des-vents'))('%s : qui a Seconde vue voit le porteur (ADE II 21 l.171)', (qualite) => {
   it('le voyant n’est pas surpris, son compagnon l’est', () => {
     const surpris = (...qualites: string[]) => {
       const lent = { characteristics: { ...CARACTERISTIQUES, initiative: 1 } };
@@ -197,7 +197,7 @@ const enRoute = (party: Combatant[]): Banc => {
   return banc;
 };
 
-describe.each(jumelles('faim-anormale'))('%s : manger pour deux (l.164)', (qualite) => {
+describe.each(jumelles('faim-anormale'))('%s : manger pour deux (ADE II 21 l.164)', (qualite) => {
   const repas = (n: number, over: Partial<Combatant> = {}, jours = 4) => passer(enRoute([heros(CAT_4E, [epee('nue'), epee('affamee', qualite), ...rations(n)], over)]), jours,
     (c) => [rationCount(c), hasCondition(c, 'extenue'), c.hunger?.days ?? 0]);
   it('deux rations par jour lèvent l’Exténué ; la dernière, seule, nourrit et le laisse revenir', () => {
@@ -234,7 +234,7 @@ describe.each(jumelles('faim-anormale'))('%s : manger pour deux (l.164)', (quali
   });
 });
 
-describe('la malepierre portée expose une fois par jour (l.166, l.183)', () => {
+describe('la malepierre portée expose une fois par jour (ADE II 21 l.166, ADE II 21 l.181)', () => {
   const [mineure, moderee] = [jumelles('poussiere-de-malepierre'), jumelles('morceau-de-malepierre')];
   const expositions = (...qualites: string[]) => {
     const banc = enRoute([heros(CAT_4E, [epee('nue'), ...qualites.map((q, i) => epee(`m${i}`, q)), ...rations(4)])]);
@@ -255,7 +255,7 @@ describe('la malepierre portée expose une fois par jour (l.166, l.183)', () => 
     banc.getState().avancerLHorloge(JOUR);
     expect(corruptionsDues(banc.getState()).map((p) => p.heroId)).toEqual(['h', 'h2']);
   });
-  it.each([...mineure, ...moderee])('%s dans le groupe : le Sort se lance près d’une source de Corruption (LDB 46 l.89)', (qualite) => {
+  it.each([...mineure, ...moderee])('%s dans le groupe : le Sort se lance près d’une source de Corruption (LDB 46 l.92)', (qualite) => {
     const pres = (...qualites: string[]) => {
       const banc = enRoute([heros(CAT_4E, [epee('nue'), epee('m', ...qualites)])]);
       return castNearCorruption(banc.getState, lu(banc));

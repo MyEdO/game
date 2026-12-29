@@ -315,7 +315,7 @@ describe('la rencontre en chemin jouée par l’hôte (MyEdO/game#5585 ; plan §
   });
 });
 
-/** Le livre de la recrue, sa carrière déclarant une mutation à l'entrée de chacun de ses Niveaux. EDOC 13 l.143 */
+/** Le livre de la recrue, sa carrière déclarant une mutation à l'entrée de chacun de ses Niveaux. EDOC 095 l.13 */
 const LIVRE_DE_LA_RECRUE_MUTANTE = {
   ...LIVRE_D_UNE_RECRUE,
   'careers.json': LIVRE_D_UNE_RECRUE['careers.json'].map((c) => ({ ...c, mutationALEntreeDeNiveau: { chance: 50 } })),
@@ -500,7 +500,7 @@ function partieDuGroupe(teneurs = 5, graine: number = ENTREES.graine) {
   return { o, gardes };
 }
 
-/** Le tour résolu jusqu'à la rencontre, le camp d'une aube encore à dormir joué à ses fenêtres. LDB 09 l.554 */
+/** Le tour résolu jusqu'à la rencontre, le camp d'une aube encore à dormir joué à ses fenêtres. LDB 09 l.552 */
 function resoudreJusquAuCamp(o: PartieAuGroupe) {
   resoudreAuSiege(o);
   draineCascade(o.partie.etat);
@@ -769,13 +769,13 @@ describe('le lieu tenu qui paie le groupe, au tour joué par l’hôte (MyEdO/ga
   });
 });
 
-/** Le livre de la recrue, sa carrière d'ascension. MSRC 17 l.303 */
+/** Le livre de la recrue, sa carrière d'ascension. MSRC 61 l.179 */
 const LIVRE_DE_L_ASCENSION = {
   ...LIVRE_D_UNE_RECRUE,
   'careers.json': LIVRE_D_UNE_RECRUE['careers.json'].map((c) => ({ ...c, ascension: true as const })),
 };
 
-describe('la prise d’un lieu vaut l’offrande des compagnies qui la font (MyEdO/game#6002 ; MSRC 17 l.303)', () => {
+describe('la prise d’un lieu vaut l’offrande des compagnies qui la font (MyEdO/game#6002 ; MSRC 61 l.179)', () => {
   it('la ligue prend E sans combat, puis la guilde, victorieuse en D, le prend : chaque prise pose l’offrande des seuls porteurs de ses preneuses', () => {
     const jeu: JeuOuvert<Livre> = { ...JEU, composition: { regles: {}, livre: LIVRE_DE_L_ASCENSION } };
     const { o, g1, l1 } = partieDuTour(ENTREES.graine, jeu);

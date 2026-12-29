@@ -101,21 +101,21 @@ Au moindre doute, **lire le \`.md\` et citer**
 - **${abbr('ennemi-dans-l-ombre')}** (L'Ennemi dans l'Ombre, T1) = \`${dir('ennemi-dans-l-ombre')}\` — périmètre
   RE-VÉRIFIÉ au \`Source/\` (2026-09-13) : le livre ne porte **aucun bloc de Sort** (zéro \`**NI :**\` sur
   l'ensemble de ses chapitres) **ni de Talent** ; ses seuls blocs de créature sont **Horreur rose / Horreur bleue de
-  Tzeentch** (\`EDO 09 l.558-572\`, folio 114) — les **Furies du Chaos**, les 3 Talents de culte et les Sorts du
-  Chaos que l'on croisait attribués « EDO folios 7X-8X » sont en réalité **EDOC 13** (Chapitre 9) (voir l'entrée suivante).
+  Tzeentch** (\`EDO 71 l.139-153\`, folio 114) — les **Furies du Chaos**, les 3 Talents de culte et les Sorts du
+  Chaos que l'on croisait attribués « EDO folios 7X-8X » sont en réalité **EDOC 085-106** (Chapitre 9) (voir l'entrée suivante).
   Nouvelles règles propres à EDO = **Appendice 2** (folios 145-149) : PNJ, portes & serrures, fièvre cérébrale
   pourpre + symptômes, 6 Traits de créature et 5 Mutations (folios 147-148), Anneau d'Opsianon.
   2026-07-11 (#309) : Calendrier Impérial (Annexe 3, folios 149-150 — mois/jours/intercalaires ;
   la table est INTROUVABLE au LDB, l'ancienne attribution « LDB » des datasets calendrier était fausse).
 - **${abbr('ennemi-dans-l-ombre-compagnon')}** (Compagnon T1) = \`${dir('ennemi-dans-l-ombre-compagnon')}\` — véhicules ;
   **ch.9 « La Main pourpre »** = la source RÉELLE de la matière Tzeentch (folios 75-85) : les Talents de culte
-  (\`EDOC 13 l.85-101\` — Bénédiction de Tzeentch, Disciple du changement, Double vie, folio 75), les Sorts du
+  (\`EDOC 091 l.15-31\` — Bénédiction de Tzeentch, Disciple du changement, Double vie, folio 75), les Sorts du
   Chaos avec leurs blocs NI/Portée (folios 79-83), Marque de Tzeentch (folio 83), **Furies du Chaos** (folio 84),
   **Horreurs de Tzeentch** (folio 85). Avant de taguer \`book\`+\`page\` sur une entrée « Chaos T1 », vérifier au
   \`Source/\` de quel des deux volumes vient le bloc.
 - **Middenheim** = \`${dir('middenheim')}\` — origines humaines + carrière Frère Loup.
 - **${abbr('aux-armes')}** (Aux Armes / *Up in Arms*) = \`${dir('aux-armes')}\` — supplément combat & armes (autorisé 2026-06-14 ;
-  source des talents Fusilier, Officier de Siège, etc.).
+  source des talents Fusilier, Commandant d’équipe, etc.).
 - **${abbr('zoo-imperial')}** (Zoo Impérial / *The Imperial Zoo*) = \`${dir('zoo-imperial')}\` — créatures exotiques + le trait
   **Redoutable** (*Grim*) (autorisé 2026-06-14). Donnée **curée à la main directement dans
   \`src/data/*.json\`** (commitée, éditable au Codex), chaque entrée taguée à sa \`source\`.
@@ -125,10 +125,10 @@ Au moindre doute, **lire le \`.md\` et citer**
   (ch.15), classe **Côtier** (ch.9) + carrières norses (ch.7), cultes **Manann/Stromfels** + miracles
   (ch.10-11), magie des mers (ch.2), **bestiaire marin** + capitaines nommés (ch.16). Comme AA/ZI : extraction curée à la main.
 - **${abbr('altdorf-couronne-de-l-empire')}** (Altdorf – Couronne de l'Empire) = \`${dir('altdorf-couronne-de-l-empire')}\` — **quatre passages** :
-  les **armoiries d'Altdorf** (ACE 03 l.91-93 : couronne, marteau, tête de griffon ; l'emblème \`armoiries-d-altdorf\` de
-  \`garde-robe.json\`, #5638) ; les **couchages d'un établissement d'hébergement** (ACE 04 l.246 : prix absolus et risque de maladie de la salle commune et du
+  les **armoiries d'Altdorf** (ACE 16 l.9-11 : couronne, marteau, tête de griffon ; l'emblème \`armoiries-d-altdorf\` de
+  \`garde-robe.json\`, #5638) ; les **couchages d'un établissement d'hébergement** (ACE 23 l.56 : prix absolus et risque de maladie de la salle commune et du
   repas de l'asile de nuit, forme de \`PlaceService.rest.couchages\`, #4277) ; l'**immeuble de bas-fond**
-  (ACE 06 l.334-338 : galeries, torchis, une pièce par famille ; \`modeles-de-batiment.json\`, #7142) ; l'**Annexe I « Activités à Altdorf » (ch.12)** : les Activités « entre deux aventures » gated par lieu (Pénitence,
+  (ACE 49 l.83-87 : galeries, torchis, une pièce par famille ; \`modeles-de-batiment.json\`, #7142) ; l'**Annexe I « Activités à Altdorf » (ch.12)** : les Activités « entre deux aventures » gated par lieu (Pénitence,
   Entraînement à une arme inhabituelle, Tester des objets magiques, Mécénat, Recherche universitaire) — cf. \`activities.json\`
   (\`book: "${book('altdorf-couronne-de-l-empire').id}"\`, l'id de \`books.json\` ; \`where: ["altdorf"]\`). Le reste du livre = contenu de campagne (tout passage de
   règle supplémentaire s'ajoute au périmètre ici, arbitrage 2026-07-10). Comme AA/ZI/MDG : extraction curée à la main.
@@ -278,7 +278,8 @@ Au moindre doute, **lire le \`.md\` et citer**
   ${abbr('ce-sont-tes-funerailles')} \`${dir('ce-sont-tes-funerailles')}\`, ${abbr('l-enfer-deferle-sur-hallt')} \`${dir('l-enfer-deferle-sur-hallt')}\`.
 - **Exclu des règles** (\`docs/raw/sources.md\` § *EXCLU des règles*) : \`${book('boite-d-initiation').label}\`
   (${abbr('boite-d-initiation')}, fiche « À lire en premier » et prétirés : \`${dir('boite-d-initiation')}\` ;
-  + \`WH4_FR_BI_Livre_Aventure\` / \`…_Ubersreik\`).
+  livre d'aventures ${abbr('boite-livre-d-aventures')} : \`${dir('boite-livre-d-aventures')}\` ; guide d'Ubersreik
+  ${abbr('boite-guide-d-ubersreik')} : \`${dir('boite-guide-d-ubersreik')}\`).
 `
 
   // COMPLÉTUDE — tout livre du registre porteur d'un `dir` FIGURE dans la page : un livre extrait sous

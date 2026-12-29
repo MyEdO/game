@@ -1,7 +1,7 @@
 /**
  * TRAITER AVEC UN CHEF ET LE PERDRE (MyEdO/game#7711) : à la clôture du tour, un chef à la loyauté rompue change de camp, avec tout ou part de ses
  * hommes et parfois son lieu, ou déserte ; et ce qu'une compagnie fait d'un chef là où elle se tient : lui parler, lui faire un présent, lui demander
- * des hommes, le débaucher, le promouvoir, le relever. AA 04 l.32 ; AA 02 l.103 ; ADE II 08 l.56
+ * des hommes, le débaucher, le promouvoir, le relever. AA 19 l.11 ; AA 09 l.11 ; ADE II 27 l.42
  */
 import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -124,7 +124,7 @@ const cranDuChef = (s: EnJeu, ref: RefDeChef, p: Partie): Attitude =>
   cranEntre(relationsDe(s), 'compagnie' in ref ? compagnieParId(s, ref.compagnie)! : { faction: factionDuChef(s, ref) }, p);
 
 /** Le camp que rejoint de lui-même le chef `ref` : la faction ennemie ou rivale de la sienne qui prend des captifs (`conduiteEnvers`) et compte des hommes au plus proche ; à défaut une
- *  neutre ; `undefined` : aucune. PUR. AA 04 l.32 */
+ *  neutre ; `undefined` : aucune. PUR. AA 19 l.11 */
 export function campDAccueil(s: EnJeu, ref: RefDeChef): Camp | undefined {
   const depuis = lieuDuChef(s, ref);
   if (depuis === undefined) return undefined;
@@ -138,7 +138,7 @@ export function campDAccueil(s: EnJeu, ref: RefDeChef): Camp | undefined {
 }
 
 /** Le chef `ref` part au camp `camp`, absent : il déserte, avec ce qui le suit de ses hommes (`suivants`, à son Test), tous ceux d'une compagnie franche, sous un contrat neuf (`changerDEmployeur`), fait `defection` au journal. Le chef d'une garnison que suivent plus de
- *  la moitié des siens, et que `livrer` n'en empêche pas, livre son lieu à une faction ennemie ou rivale, si nulle compagnie de son ancien camp ne s'y tient. AA 04 l.32 ; ADE II 08 l.56 */
+ *  la moitié des siens, et que `livrer` n'en empêche pas, livre son lieu à une faction ennemie ou rivale, si nulle compagnie de son ancien camp ne s'y tient. AA 19 l.11 ; ADE II 27 l.42 */
 function changerDeCamp(get: Get, set: Set, ref: RefDeChef, camp: Camp | undefined, livrer: boolean): void {
   if ('poste' in ref) rappelerLesEquipes(get, set, ref.lieu, [ref.poste]);
   const s = get();
@@ -214,7 +214,7 @@ function passerAuCamp(get: Get, set: Set, id: IdDeCompagnie, faction: Id<'factio
 
 /** Les chefs à la clôture d'un tour : leur semaine comptée (`compterLesChefs`), puis chacun à la loyauté rompue change de camp (`campDAccueil`), ou déserte ; une compagnie reste, faute de camp ou
  *  tant qu'elle attend un des siens captif. Une compagnie franche à vendre une semaine entière, un ennemi de qui l'emploie l'achète ; libre, elle attend qu'on l'engage.
- *  AA 04 l.32, l.252 ; AA 02 l.103 */
+ *  AA 19 l.11, AA 21 l.196 ; AA 09 l.11 */
 export function suivreLesChefs(get: Get, set: Set): void {
   const aVendre = (s: EnJeu) => new Map(s.compagnies.flatMap((c) => {
     const vie = c.franche && leChef(s, { compagnie: c.id })?.vie;
@@ -256,7 +256,7 @@ export function presentPour(s: EnJeu, ref: RefDeChef): Money {
 /** Les semaines de solde que coûte un chef qu'on débauche. Valeur maison. */
 const SEMAINES_POUR_DEBAUCHER = 4;
 
-/** Ce que coûte de débaucher le chef `ref` : quatre semaines de sa paie et de la solde de ses hommes. PUR. Valeur maison. AA 04 l.32 */
+/** Ce que coûte de débaucher le chef `ref` : quatre semaines de sa paie et de la solde de ses hommes. PUR. Valeur maison. AA 19 l.11 */
 export const prixDuChef = (s: EnJeu, ref: RefDeChef): Money =>
   fromBrass(SEMAINES_POUR_DEBAUCHER * (toBrass(presentPour(s, ref)) + toBrass(soldeDuJour({ effectif: sesHommes(s, ref) }, s.catalogue)) * joursParSemaine(s.catalogue)));
 
@@ -318,7 +318,7 @@ export function refusDeTraiter(s: EnJeu, id: IdDeCompagnie, chef: IdDeChef, gest
   }
 }
 
-/** Combien d'hommes suivraient le chef `ref` relevé, à son Test réussi de justesse ; 0 : loyal, il rentre dans le rang. PUR. ADE II 08 l.56 */
+/** Combien d'hommes suivraient le chef `ref` relevé, à son Test réussi de justesse ; 0 : loyal, il rentre dans le rang. PUR. ADE II 27 l.42 */
 export const partiraientAvec = (s: EnJeu, ref: RefDeChef): number =>
   (loyauteDuChef(leChef(s, ref)?.vie, s.catalogue).palier.conduite === 'rentreDansLeRang' ? 0 : suivants(nombreDHommes(sesHommes(s, ref))));
 

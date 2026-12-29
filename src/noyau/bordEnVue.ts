@@ -1,5 +1,5 @@
 /** Les postes épinglés, distincts des affectations automatiques au moment du Test ; un aéronef n'a que ses stations.
- *  MDG 13 à 15 ; EER 014 l.7, MyEdO/game#5236. */
+ *  MDG 59-81 ; EER 014 l.7, MyEdO/game#5236. */
 import { texteDesIssues } from '../data/schemas/catalogue/enjeux';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -29,7 +29,7 @@ import { possessionLaOuEstLeGroupe } from './compagnies';
 import { possessionLabel } from '../engine/possession';
 import { navigationDuNavire, shipboardSouls, shipDefaultRoles } from './shipCrew';
 
-/** Les Tests d'équipage que la journée de mer jouera, chacun sous son enjeu. MDG 14 l.63, l.88, l.98-104, l.116-124 */
+/** Les Tests d'équipage que la journée de mer jouera, chacun sous son enjeu. MDG 73 l.9, l.33, l.43-49, l.61-69 */
 const testsDeLaJournee = (infestation: { crewTestType: string } | undefined, coqueEntamee: boolean, immobile: boolean) => [
   ...(immobile ? [] : [{ test: 'progression', enjeu: 'equipage-progression' }, { test: 'orientation', enjeu: 'equipage-orientation' }]),
   ...(infestation ? [{ test: infestation.crewTestType, enjeu: 'equipage-extermination' }] : []),
@@ -37,7 +37,7 @@ const testsDeLaJournee = (infestation: { crewTestType: string } | undefined, coq
 ];
 
 /** Ce que demande et rapporte une Activité : son Test, ou, celle dont le total des DR fixe un pourcentage de la mise, ce
- *  total et ses paliers. MDG 15 l.273-291 */
+ *  total et ses paliers. MDG 80 l.11-29 */
 const testDeLActivite = (def: ActivityDef, cat: Catalogue) => {
   const [test] = def.tests ?? [];
   const opportunite = def.resolver === 'opportunityTrade' ? commerceDOpportunite(cat) : undefined;
@@ -87,7 +87,7 @@ export function bordEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, semaine: boolea
     plongee: s.travelPlan?.sea && voieDePlongee(v.vehicleId, cat) ? { altitude: vehicule?.altitude ?? 0, refus: refusDePlongerEnMer(s) } : null,
     vivres: v.provisions == null ? null : rationsDeCale(v.provisions),
     roles, stations, attelages, repos: reposAsPoste(),
-    // TOS 24 l.9-11 ; MSRC 07 l.38
+    // TOS 24 l.9-11 ; MSRC 28 l.22
     betes: attelages.length ? s.possessions.flatMap((p) => {
       const morte = !!p.destroyed;
       if (p.nature !== 'bete' || (morte && !p.corps?.dead) || !possessionLaOuEstLeGroupe(s, { ...p, destroyed: undefined })) return [];

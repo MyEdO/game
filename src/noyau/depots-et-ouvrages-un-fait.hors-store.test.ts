@@ -3,7 +3,7 @@
  * d'argent débité puis le fait `depot` du montant déposé, les Revenus d'une semaine l'entrée `differe` de leur argent, versé
  * à la clôture, et un ouvrage engagé l'argent des matériaux puis le fait `ouvrage` ; l'Événement de la période se désigne
  * sous sa règle, et aucune ligne n'est rédigée par le noyau.
- * LDB 23 l.76, l.164-172, l.191 ; CRB 048 l.59, l.64
+ * LDB 23 l.74, l.162-170, l.189 ; CRB 048 l.59, l.64
  */
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -100,7 +100,7 @@ describe('C10 — l’Événement tiré pour un héros se désigne par sa rangé
   });
 });
 
-describe('C16 — un dépôt posé : l’argent débité, puis le dépôt du montant déposé (LDB 23 l.170 ; LDB 22)', () => {
+describe('C16 — un dépôt posé : l’argent débité, puis le dépôt du montant déposé (LDB 23 l.168 ; LDB 22)', () => {
   /** MUTATION : `montant: amount` (le débité) au lieu de `deposited` dans `bankDeposit` (`noyau/interlude/banque.ts`) — rouge. */
   it('+10 % sur l’argent placé, 1000 sous planqués : l’Événement, −1000 sous, puis une planque de 1100 sous', () => {
     const { banc, h } = interlude();
@@ -117,7 +117,7 @@ describe('C16 — un dépôt posé : l’argent débité, puis le dépôt du mon
   });
 });
 
-describe('#7101 — le dépôt d’un héros passé en réserve lui revient (LDB 23 l.168-172)', () => {
+describe('#7101 — le dépôt d’un héros passé en réserve lui revient (LDB 23 l.166-170)', () => {
   /** Hardi planque 1000 sous, puis passe à la réserve, son compagnon resté engagé. */
   function planqueDUnReserviste(): Banc {
     const { banc, h } = interlude([combattantDeTest({ id: 'h2', label: 'Compagnon', kind: 'heros' })]);
@@ -153,7 +153,7 @@ describe('#7101 — le dépôt d’un héros passé en réserve lui revient (LDB
   });
 });
 
-describe('C17 — les Revenus d’une semaine : leur argent, différé à la clôture (LDB 23 l.191)', () => {
+describe('C17 — les Revenus d’une semaine : leur argent, différé à la clôture (LDB 23 l.189)', () => {
   /** MUTATION : `echeance: 'prochainInterlude'` posée par `gagnerLesRevenus` (`noyau/interlude/revenus.ts`) — rouge. */
   it('Revenus réussis, sans Événement ni Standing perdu : le journal de la rangée est EXACTEMENT l’argent différé', () => {
     const { banc, h } = interlude();
@@ -193,7 +193,7 @@ describe('C17 — les Revenus d’une semaine : leur argent, différé à la cl�
   });
 });
 
-describe('un ouvrage engagé : les matériaux débités, puis l’ouvrage installé (LDB 23 l.76)', () => {
+describe('un ouvrage engagé : les matériaux débités, puis l’ouvrage installé (LDB 23 l.74)', () => {
   /** MUTATION : `metier` omis du fait par `journaliserLOuvrage` (`noyau/interlude/`) — rouge. */
   it('l’ouvrage de fixture à 8 sous : −2 sous de matériaux, puis l’ouvrage à sa cible de DR, au Métier du héros, sous l’Artisanat', () => {
     const { banc, h } = interlude();

@@ -14,7 +14,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 
 /**
  * L'environnement d'attaque sous la météo du lieu (`meteoDuLieu`) : la pénombre (LDB 14 l.75), le temps
- * (EDOC 08 l.76, l.82, l.127 ; LDB 14 l.76) et la visibilité (MDG 13 l.233-242), sommés sous le plafond (LDB 14 l.95).
+ * (EDOC 052 l.31, l.35, l.80 ; LDB 14 l.76) et la visibilité (MDG 63 l.74-83), sommés sous le plafond (LDB 14 l.93).
  */
 const bow = { name: 'Arc', type: 'distance' } as unknown as Weapon;
 const sword = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
@@ -49,7 +49,7 @@ describe('Pénombre (LDB 14 l.75) : la cible du tir est dissimulée, −20', () 
   });
 });
 
-describe('Exemple RAW LDB 14 l.95 — « le Test devient simplement Très Difficile (-30) au lieu de recevoir une pénalité de -40 »', () => {
+describe('Exemple RAW LDB 14 l.93 — « le Test devient simplement Très Difficile (-30) au lieu de recevoir une pénalité de -40 »', () => {
   it('cible dissimulée PRODUITE par la scène + Localisation visée : somme brute −40, plafonnée à −30', () => {
     const attacker = mk('att', 'heros', 5);
     const target = mk('tgt', 'ennemi', 8);
@@ -63,7 +63,7 @@ describe('Exemple RAW LDB 14 l.95 — « le Test devient simplement Très Diffic
   });
 });
 
-describe('Temps du lieu au tir et en mêlée (EDOC 08 l.76, l.82, l.127 ; LDB 14 l.76)', () => {
+describe('Temps du lieu au tir et en mêlée (EDOC 052 l.31, l.35, l.80 ; LDB 14 l.76)', () => {
   it('une scène de pluie sous un jour de pluie diluvienne ne compte qu’UN temps au tir : celui du jour', () => {
     const { env } = envDe({ scene: scene({ weather: { id: 'pluie' } }), travelPlan: voyageSous('pluie-diluvienne') });
     expect(negatives(env)).toEqual([[refDeRegle('tir-sous-la-pluie-diluvienne'), ligneDeValeur('tir-sous-la-pluie-diluvienne', 'pluie-diluvienne', undefined, CAT)!.value]]);
@@ -71,10 +71,10 @@ describe('Temps du lieu au tir et en mêlée (EDOC 08 l.76, l.82, l.127 ; LDB 14
   it('pluie authorée hors voyage → son modificateur de tir', () => {
     expect(negatives(envDe({ scene: scene({ weather: { id: 'pluie' } }) }).env)).toEqual([[refDeRegle('tir-sous-la-pluie'), ligneDeValeur('tir-sous-la-pluie', 'pluie', undefined, CAT)!.value]]);
   });
-  it('pluie diluvienne : aucune ligne en mêlée (EDOC 08 l.82 ne règle que le tir)', () => {
+  it('pluie diluvienne : aucune ligne en mêlée (EDOC 052 l.35 ne règle que le tir)', () => {
     expect(negatives(envDe({ scene: scene({ weather: { id: 'pluie-diluvienne' } }), weapon: sword }).env)).toEqual([]);
   });
-  it('blizzard : tir impossible (l.127), attaque de mêlée sous sa règle d’attaque (LDB 14 l.76)', () => {
+  it('blizzard : tir impossible (EDOC 052 l.80), attaque de mêlée sous sa règle d’attaque (LDB 14 l.76)', () => {
     const blizzard = scene({ weather: { id: 'blizzard' } });
     expect(envDe({ scene: blizzard }).blocked).toBe('temps');
     expect(negatives(envDe({ scene: blizzard, weapon: sword }).env)).toEqual([[refDeRegle('climat-extreme'), ligneDeValeur('climat-extreme', 'climat-extreme', undefined, CAT)!.value]]);
@@ -87,7 +87,7 @@ describe('Temps du lieu au tir et en mêlée (EDOC 08 l.76, l.82, l.127 ; LDB 14
   });
 });
 
-describe('Visibilité du lieu au tir : la seule pénalité graduée de MDG 13 l.233-242, jamais la cible dissimulée', () => {
+describe('Visibilité du lieu au tir : la seule pénalité graduée de MDG 63 l.74-83, jamais la cible dissimulée', () => {
   const brouillard = scene({ visibilite: { id: 'brouillard' } });
   it('brouillard authoré : aucune ligne à l’environnement, son malus de DR au-delà de sa distance', () => {
     const { env, get, attacker } = envDe({ scene: brouillard, cibleX: 20 });
@@ -99,7 +99,7 @@ describe('Visibilité du lieu au tir : la seule pénalité graduée de MDG 13 l.
     const { get, attacker } = envDe({ scene: brouillard, travelPlan: { sea: { weather: { visibilite: 'puree-de-pois' } } } });
     expect(modificateursDeVisibiliteDuTir(get, attacker, 100).map((m) => m.dr)).toEqual([visibilityDRPenalty('puree-de-pois', 100, CAT)]);
   });
-  it('la nuit et la visibilité sont deux conditions qui se somment (LDB 14 l.95)', () => {
+  it('la nuit et la visibilité sont deux conditions qui se somment (LDB 14 l.93)', () => {
     const { env, get, attacker } = envDe({ scene: brouillard, gameTime: MINUIT, cibleX: 20 });
     expect(negatives(env)).toEqual([[refDeRegle('cible-dissimulee'), PENOMBRE]]);
     expect(modificateursDeVisibiliteDuTir(get, attacker, 100).map((m) => m.dr)).toEqual([visibilityDRPenalty('brouillard', 100, CAT)]);

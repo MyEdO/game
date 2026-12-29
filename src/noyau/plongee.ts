@@ -222,7 +222,7 @@ function plongerEnMer(get: Get, set: SetFn): void {
 export const creerActionsDeLaPlongee = (get: Get, set: SetFn) => ({ plongerEnMer: () => plongerEnMer(get, set) });
 
 /** Un pas sous l'eau : la route de la coque à son Mouvement de plongée, puis dix minutes au plus, moins quand l'air s'épuise avant, un
- *  Round à la fois sans air. DPG 30 l.115-119 ; MDG 15 l.57-70 */
+ *  Round à la fois sans air. DPG 30 l.115-119 ; MDG 78 l.56-69 */
 function faireUnPas(get: Get, set: SetFn, coque: Combatant): BuiltCascadeStep[] {
   const minutes = reserveEpuisee(get()) ? 1 : pasDeLaReserve(get, PAS_DE_PLONGEE);
   const { catalogue } = get(), plan = garanti(get().travelPlan, coque.id, 'traversée de la plongée');

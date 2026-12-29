@@ -1,8 +1,8 @@
 /**
  * L'abordage d'un pont à l'autre (#6523) : deux barges bord à bord. Sans Plat-bord, le pont ne couvre pas et l'on passe en
- * marchant (MDG 12 l.366) ; le Plat-bord installé (MSRC 12 l.111) borde le pont principal d'une Structure qui s'enjambe à
+ * marchant (MDG 56 l.170) ; le Plat-bord installé (MSRC 39 l.107) borde le pont principal d'une Structure qui s'enjambe à
  * son allège (LDB 15 l.55), par-dessus laquelle on frappe avec son couvert (arbitrage #4105 du 2026-11-13), et qui couvre
- * au tir qui se tient sur le pont (AA 10 l.23). Entre deux ponts qui diffèrent de plus d'un pas, une escalade facile, sans
+ * au tir qui se tient sur le pont (AA 76 l.17). Entre deux ponts qui diffèrent de plus d'un pas, une escalade facile, sans
  * Test, à demi-vitesse, dans les deux sens (LDB 15 l.53, l.55 ; CRB 032 l.13), le Plat-bord y ajoutant son allège
  * (LDB 15 l.55) ; la vue et le contact s'y jugent par le relief, et un Grimpant y passe d'un pas normal (LDB 85 l.160-162).
  */
@@ -51,7 +51,7 @@ import { sauverLeBanc, chargerSurLeBanc } from './persistance/save.testkit';
 
 /** Une barge du livre de test au pont principal à 1,95 m, plus d'un pas au-dessus de celui de `BARGE` (0,8 m). */
 const HAUTE = 'barge-haute-du-livre-de-test';
-/** Une barge du livre de test à la Pénalité de Couvert Complexe (AA 10 l.37). */
+/** Une barge du livre de test à la Pénalité de Couvert Complexe (AA 76 l.30). */
 const COMPLEXE = 'barge-complexe-du-livre-de-test';
 const bargeComplexe = bargeDuLivreDeTest(COMPLEXE);
 /** Un décor de pont au couvert moyen. */
@@ -116,7 +116,7 @@ function couvertDeLAttaque(platBord: boolean, de: Pt, vers: Pt, arme: Weapon,
 }
 
 describe('barge contre barge, bord à bord (#6523)', () => {
-  it('sans Plat-bord : on passe d’un pont à l’autre en marchant, et la mêlée de pont à pont est sans couvert (MDG 12 l.366)', () => {
+  it('sans Plat-bord : on passe d’un pont à l’autre en marchant, et la mêlée de pont à pont est sans couvert (MDG 56 l.170)', () => {
     const scene = sceneEnJeu(rade(false), CAT);
     expect(reachable(scene, surLePont(7, 5), 1, { blocked: new Set() }, CAT).has('7,6,1')).toBe(true);
     expect(couvertDeLAttaque(false, surLePont(7, 6), surLePont(7, 5), epee)).toBeUndefined();
@@ -129,17 +129,17 @@ describe('barge contre barge, bord à bord (#6523)', () => {
     expect(capacitesDuPas(scene, surLePont(7, 5), surLePont(7, 6))).toEqual(['enjamber']);
   });
 
-  it('Plat-bord installé : la mêlée par-dessus (arbitrage #4105) et le tir (MSRC 12 l.111) sont à −20', () => {
+  it('Plat-bord installé : la mêlée par-dessus (arbitrage #4105) et le tir (MSRC 39 l.107) sont à −20', () => {
     expect(couvertDeLAttaque(true, surLePont(7, 6), surLePont(7, 5), epee)).toBe(-20);
     expect(couvertDeLAttaque(true, surLePont(9, 8), surLePont(9, 5), arc)).toBe(-20);
   });
 
-  it('le couvert au tir vaut sur tout le pont, loin du bord (MSRC 12 l.111, AA 10 l.23)', () => {
+  it('le couvert au tir vaut sur tout le pont, loin du bord (MSRC 39 l.107, AA 76 l.17)', () => {
     expect(couvertDeLAttaque(true, surLePont(9, 4), surLePont(6, 4), arc)).toBe(-20);
     expect(couvertDeLAttaque(false, surLePont(9, 4), surLePont(6, 4), arc)).toBeUndefined();
   });
 
-  it('la coque visée ne se couvre pas de son propre pont (AA 10 l.23 : le couvert est celui des cibles sur la Structure)', () => {
+  it('la coque visée ne se couvre pas de son propre pont (AA 76 l.17 : le couvert est celui des cibles sur la Structure)', () => {
     const attaquant = combattantDeTest({ id: 'att', kind: 'ennemi', pos: surLePont(7, 4) });
     const visee = { ...coque('b', true), pos: surLePont(7, 7) };
     const get = (() => ({ scene: sceneEnJeu(rade(true), CAT), battle: { combatants: [attaquant, coque('a', true), visee], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, catalogue: CAT })) as unknown as Get;
@@ -152,7 +152,7 @@ describe('barge contre barge, bord à bord (#6523)', () => {
   });
 });
 
-describe('le couvert propre de la barge, au tir sur qui se tient sur son pont (AA 10 l.23 ; AA 10 l.37 ; LDB 16 l.133-139)', () => {
+describe('le couvert propre de la barge, au tir sur qui se tient sur son pont (AA 76 l.17 ; AA 76 l.30 ; LDB 16 l.133-139)', () => {
   const tir = (opts: Parameters<typeof couvertDeLAttaque>[4] = {}, platBord = false) =>
     couvertDeLAttaque(platBord, surLePont(7, 5), surLePont(7, 8), arc, { refDeB: COMPLEXE, ...opts });
   const caisse: SceneEntity = { id: 'caisse', kind: 'prop', z: PONT, pos: { x: 7, y: 7 }, decor: { id: CAISSE.id } } as SceneEntity;
@@ -175,12 +175,12 @@ describe('le couvert propre de la barge, au tir sur qui se tient sur son pont (A
     expect(tir({ corps: { bodyShape: 'objet' } })).toBeUndefined();
   });
 
-  it('la mêlée de pont à pont reste sans couvert (MDG 12 l.366)', () => {
+  it('la mêlée de pont à pont reste sans couvert (MDG 56 l.170)', () => {
     expect(couvertDeLAttaque(false, surLePont(7, 5), surLePont(7, 6), epee, { refDeB: COMPLEXE })).toBeUndefined();
   });
 });
 
-describe('le pourtour du pont principal (MSRC 12 l.111)', () => {
+describe('le pourtour du pont principal (MSRC 39 l.107)', () => {
   it('borde exactement le dehors de la coque au pont principal, jamais le toit de cabine', () => {
     const aretes = (pontsDeLaFiche(BARGE, CAT).apportDe(PLAT_BORD)?.walls ?? []).map((w) => `${w.x},${w.y},${w.side},${w.z}`).sort();
     const attendues = [

@@ -19,13 +19,13 @@ const catalogue = catalogueDeTest({
   ],
   'reglesOptionnelles.json': [{
     id: TAVERN_FAST_RULE, type: 'reglesOptionnelles', label: 'Jeux rapides',
-    ref: 'NADJ 16 l.9-11', source: sourceNadj, group: 'Activités', kind: 'flag', default: false,
+    ref: 'NADJ 54 l.9-11', source: sourceNadj, group: 'Activités', kind: 'flag', default: false,
   }],
 });
 const catalogueRapide = catalogueDeTest({ ...livreDe(catalogue), regles: { [TAVERN_FAST_RULE]: true } });
 
-describe('Jeux de taverne (NADJ 16)', () => {
-  it('variante rapide (l.11) : le plus de DR l’emporte — une compétence supérieure gagne le plus souvent', () => {
+describe('Jeux de taverne (NADJ 54)', () => {
+  it('variante rapide (NADJ 54 l.11) : le plus de DR l’emporte — une compétence supérieure gagne le plus souvent', () => {
     const dominos = findTavernGameById('dominos', catalogueRapide)!;
     let pWins = 0;
     for (let seed = 0; seed < 60; seed++) {
@@ -47,7 +47,7 @@ describe('Jeux de taverne (NADJ 16)', () => {
     expect(a).toEqual(b);
   });
 
-  /** NADJ 16 l.34 ; LDB 12 l.174 */
+  /** NADJ 57 l.7 ; LDB 12 l.174 */
   it('mode ÉTENDU (Bras de fer, l.34) : le DR de chaque manche s’AJOUTE AVEC SON SIGNE, le TOTAL est planché (LDB 12 l.174)', () => {
     const bras = findTavernGameById('bras-de-fer', catalogue)!;
     expect(bras.mode).toBe('etendu');
@@ -60,8 +60,8 @@ describe('Jeux de taverne (NADJ 16)', () => {
     expect(extendedTestStep(2, { success: false, sl: -9, isDouble: false }, 10, getTestPolicy())).toEqual({ total: 0, done: false, repart: true, echoue: false, sl: -9 });
   });
 
-  /** NADJ 16 l.34 */
-  it('mode ÉTENDU : le Bonus de Caractéristique s’ajoute au DR de la manche, par camp (l.34)', () => {
+  /** NADJ 57 l.7 */
+  it('mode ÉTENDU : le Bonus de Caractéristique s’ajoute au DR de la manche, par camp (NADJ 57 l.7)', () => {
     const bras = findTavernGameById('bras-de-fer', catalogue)!;
     expect(bras.drBonus).toBe('force');
     const fort: TestResult = { roll: 30, target: 45, sl: drFixe(1), success: verdictFixe(true), isDouble: false, base: 45 };
@@ -85,7 +85,7 @@ describe('Jeux de taverne (NADJ 16)', () => {
     }
   });
 
-  it('Al-Zahr prend Pari en régime rapide (NADJ 16 l.11)', () => {
+  it('Al-Zahr prend Pari en régime rapide (NADJ 54 l.11)', () => {
     expect(findTavernGameById('al-zahr', catalogue)!.skill).toBeUndefined();
     expect(findTavernGameById('al-zahr', catalogueRapide)?.skill).toEqual({ id: 'pari' });
   });

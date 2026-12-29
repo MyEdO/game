@@ -8,7 +8,7 @@ import type { CascadeStepMeta } from './etape';
 /** Un aidant d'un Test Étendu et la ligne de son propre Test. CRB 076 l.115 */
 export type AidantDuTestEtendu = { id: string; difficulty: Difficulty } & LigneMontee;
 /** La porte que frappe l'étape `enfoncerLaPorte` : ce qu'elle garde d'un Round au suivant, une étape chacun, une rangée par héros.
- *  EDO 11 l.89-95 */
+ *  EDO 80 l.11-17 */
 export interface PorteAEnfoncer {
   /** Son Bonus d'Endurance, et les Blessures qui lui restent. */
   doorBE: number;
@@ -21,7 +21,7 @@ export interface PorteAEnfoncer {
   armes: Readonly<Record<string, string>>;
 }
 
-/** DÉSIGNATION d'un héros pour l'état de campagne `etat` (Effet `designerHeros`, EDO 02 l.91) : décision
+/** DÉSIGNATION d'un héros pour l'état de campagne `etat` (Effet `designerHeros`, EDO 16 l.17) : décision
  *  de GROUPE, refermée par son choix (`designationHeros.heros`) ou, sans héros vivant, par sa sortie, qui rejouent `suite`, ce
  *  qu'on lui a confié (`confierLaSuite`, #2689). `invite` = la prose de l'Effet affichée par la modale. */
 export interface PendingDesignationHeros {
@@ -39,7 +39,7 @@ export interface TestEtendu {
   total: number;
   /** Le rang de ce Round, depuis 1. */
   round: number;
-  /** Le nombre de Rounds au plus ; absent : jusqu'à la réussite ou au renoncement. MDG 15 l.273-285 */
+  /** Le nombre de Rounds au plus ; absent : jusqu'à la réussite ou au renoncement. MDG 80 l.11-23 */
   tentativesMax?: number;
   /** Drapeau de scène posé à la réussite. */
   flag?: string;

@@ -1,5 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
-/** MDG 15 l.308-435 */
+/** MDG 81 l.3-128 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { cibleEtendueSchema, plageOuverteSchema } from '../../grammaire/valeurs/plages';
@@ -15,7 +15,7 @@ export const file = 'sea-cargo.json';
 export const famille = 'config';
 
 /**
- * BANDES DU PRIX D'OFFRE (l.378-383) — la colonne « Richesse + Taille + Demande du Lieu » est un SEUIL,
+ * BANDES DU PRIX D'OFFRE (MDG 81 l.71-76) — la colonne « Richesse + Taille + Demande du Lieu » est un SEUIL,
  * donc une fourchette : la table s'énumère 1, 2, 3, puis « 4 ou plus », dernière bande sans plafond
  * (`plageOuverteSchema`). Le nom `sum` disait la formule qui produit l'entrée, pas ce que la colonne EST.
  *
@@ -34,7 +34,7 @@ const prixDOffreSchema = z
   });
 
 const champs = {
-  /** MDG 15 l.435 */
+  /** MDG 81 l.128 */
   prixDuLivre: prixDuLivreSchema,
   achat: nommerChamps(z.strictObject({
     multiplicateurDeDisponibilite: z.number(),

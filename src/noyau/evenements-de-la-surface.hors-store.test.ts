@@ -251,7 +251,7 @@ describe('événements du noyau — lus par la seule surface', () => {
     { geste: 'jetImposerLeResultat', origine: {} },
     { geste: 'jetRelancer', origine: { relance: true } },
     { geste: 'jetForcerLaReussite', origine: { forcee: true } },
-  ] as const)('un Test combiné, au geste $geste : ses deux Tests sortent sur un seul dé, dans l’ordre, et sa fenêtre lit les deux (ADE II 08 l.102 ; LDB 12 l.206)', ({ geste, origine }) => {
+  ] as const)('un Test combiné, au geste $geste : ses deux Tests sortent sur un seul dé, dans l’ordre, et sa fenêtre lit les deux (ADE II 28 l.46 ; LDB 12 l.206)', ({ geste, origine }) => {
     const party = groupeDeScenario(idsDeTest, 'soldat', 'chasseur');
     const perHero = Object.fromEntries(party.map((h) => [h.id, { left: 3, revenueBrass: 0 }]));
     const prepa = surUnBancHorsTest((banc) => {
@@ -296,7 +296,7 @@ describe('événements du noyau — lus par la seule surface', () => {
     }
   });
 
-  it('une manche de Cerevis contre un habitué : son jet tombe seul à l’ouverture, chaque Test combiné sur ses deux lectures (NADJ 16 l.90 ; LDB 12 l.206)', () => {
+  it('une manche de Cerevis contre un habitué : son jet tombe seul à l’ouverture, chaque Test combiné sur ses deux lectures (NADJ 61 l.9 ; LDB 12 l.206)', () => {
     const heros = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     const partie = creerPartie({ ...etatInitialDuJeu(), party: heros }, { ...ENTREES, catalogue: composerLeJeu({ regles: { 'jeux-de-taverne': true } }) });
     try {
@@ -318,7 +318,7 @@ describe('événements du noyau — lus par la seule surface', () => {
     }
   });
 
-  it('une manche de Cerevis entre deux héros en cadence Auto : chaque rangée jette ses deux lectures sur son dé (NADJ 16 l.90 ; LDB 12 l.206)', () => {
+  it('une manche de Cerevis entre deux héros en cadence Auto : chaque rangée jette ses deux lectures sur son dé (NADJ 61 l.9 ; LDB 12 l.206)', () => {
     const heros = tousLesHerosDeScenario(idsDeTest).slice(0, 2);
     const partie = creerPartie({ ...etatInitialDuJeu(), party: heros }, { ...ENTREES, cadence: 'auto', catalogue: composerLeJeu({ regles: { 'jeux-de-taverne': true } }) });
     try {

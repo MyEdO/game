@@ -8,7 +8,7 @@
  *     `difficulty`, un nœud à branche de réussite peuplée, un nœud à `echec` embranché ;
  *  2. le porteur ne garde que ce qu'il DÉCRIT — QUI encaisse (`crewTarget`) ; il ne redit ni le
  *     sujet du jet, ni sa Difficulté, ni la conséquence ;
- *  3. un coup SANS jet n'est pas une épreuve : il porte `ops` (MSRC 07 l.82), et le XOR
+ *  3. un coup SANS jet n'est pas une épreuve : il porte `ops` (MSRC 29 l.39), et le XOR
  *     `test` ⊕ `ops` est verrouillé par le schéma ;
  *  4. `applyCrewHit` DÉSIGNE et REND : sur chaque porteur RÉEL, il rend exactement les victimes que
  *     la rangée vise, le nœud AUTHORÉ tel quel, et ne tire AUCUN dé — aucune Blessure ne tombe hors
@@ -63,7 +63,7 @@ const sailor = (id: string, over: Partial<Combatant> = {}): Combatant =>
 
 /** Coque RÉELLE (`barge-fluviale`) : elle porte le Trait naval `cale`, donc TOUTES les stations que
  *  les rangées de ce train visent (pont/avirons/cale) sont OUVERTES, `machines` par sa vapeur à son bord — la désignation se
- *  mesure sans être masquée par le gate `requiresTrait` (`MSRC 07 l.94`), qui a ses propres morsures. */
+ *  mesure sans être masquée par le gate `requiresTrait` (`MSRC 29 l.51`), qui a ses propres morsures. */
 const coqueAvecPostes = ([un, deux]: string[]): Combatant => combattantDeTest({
   id: 'hull', creatureId: 'barge-fluviale', upgrades: [{ id: 'propulsion-a-vapeur' }],
   postes: [un, deux].map((id, i): ShipPoste => ({ ...hydratePoste({ engin: { id: 'canon-petit' } }, `p${i}`, catalogue), side: 'tribord', crewIds: [id] })),
@@ -74,16 +74,16 @@ describe('coup à l’équipage — le JET vit dans le nœud `test` du Flow (#16
     const tous = coups();
     expect(tous.length, 'la sonde mesure quelque chose').toBe(29);
     expect(tous.filter((c) => c.hit.test).map((c) => c.id)).toEqual([
-      // Les CINQ rangées du gréement MDG (l.711/l.714/l.715/l.717/l.718) : « sous peine de tomber »
-      // — leur échec fait CHUTER (op `fall`, hauteur au livre l.684), #1657 B3-2b-c.
+      // Les CINQ rangées du gréement MDG (MDG 70 l.59/MDG 70 l.62/MDG 70 l.65/MDG 70 l.65/MDG 70 l.66) : « sous peine de tomber »
+      // — leur échec fait CHUTER (op `fall`, hauteur au livre MDG 70 l.35), #1657 B3-2b-c.
       'vergue-detachee', 'greement-degrade', 'voiles-detruites', 'vergue-brisee', 'mat-brise',
       'coque-degradee', 'gouvernail-endommage', 'quille-dechiquetee', 'gouvernail-brise',
       'bancs-disperses', 'bancs-fracasses', 'canon-detache', 'fuite-de-vapeur',
       'greement-fluvial', 'superstructure-fluvial', 'fuite-de-vapeur-fluvial',
       'pont-aerien',
     ]);
-    // Aucun Test appelé par le livre → pas de nœud : MSRC 07 l.82 « les échardes infligent +5 Dégâts
-    // aux rameurs », MSRC 07 l.86 « … au timonier », EDOC 07 l.343, l.347, MDG 12 l.313-351, MSRC 12 l.255-265, EW 17 l.24-40.
+    // Aucun Test appelé par le livre → pas de nœud : MSRC 29 l.39 « les échardes infligent +5 Dégâts
+    // aux rameurs », MSRC 29 l.43 « … au timonier », EDOC 047 l.34, l.38, MDG 56 l.117-155, MSRC 39 l.248-258, EW 17 l.24-40.
     expect(tous.filter((c) => c.hit.ops).map((c) => c.id)).toEqual(['explosion', 'rames-fluvial', 'gouvernail-fluvial', 'explosion-fluvial', 'vehicule-renverse', 'siege-ou-chargement-troue', 'brancard-brise',
       'engin-fuite', 'engin-surchauffe', 'engin-piece-hors-service', 'engin-immobilise', 'engin-fusion']);
 
@@ -135,7 +135,7 @@ describe('coup à l’équipage — le moteur DÉSIGNE et REND, il ne roule plus
       const hit = resolu.crewHit!;
       const ids = ['m1', 'm2', 'm3'];
       // Chaque marin est ÉPINGLÉ à la station/au rôle que la rangée vise : la désignation se mesure
-      // sur l'épinglage RÉEL, jamais sur une inférence (MDG 13 l.678, MSRC 07 l.78/l.82/l.86/l.94).
+      // sur l'épinglage RÉEL, jamais sur une inférence (MDG 70 l.29, MSRC 29 l.35/l.39/l.43/l.51).
       const cible = hit.crewTarget;
       const epingle = 'poste' in cible ? {} : 'occupants' in cible ? {} : 'role' in cible ? { shipRole: cible.role.id } : { station: cible.stations[0] };
       const equipage = ids.map((i) => Object.assign(sailor(i), epingle));

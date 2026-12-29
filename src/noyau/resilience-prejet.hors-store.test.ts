@@ -44,7 +44,7 @@ describe('jetForcerLaReussite@test — Résilience AVANT le jet', () => {
     expect(testOuvert(banc.getState())!.sl).toBeGreaterThanOrEqual(3);
   });
 
-  it('APRÈS un Test échoué (RAW l.73 « vous choisissez le résultat ») : dé CHOISI 01 → DR max', () => {
+  it('APRÈS un Test échoué (RAW l.68 « vous choisissez le résultat ») : dé CHOISI 01 → DR max', () => {
     setPendingTest({ roll: 88, success: false, sl: -2 });
     banc.getState().jetForcerLaReussite('cascade', idDuTest(banc.getState()));
     const pt = testOuvert(banc.getState())!;

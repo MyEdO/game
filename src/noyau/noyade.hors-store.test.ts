@@ -1,7 +1,7 @@
 /**
  * LA NOYADE HORS COMBAT (op `noyade`) : qu'une étreinte tienne un héros sous l'eau, il lutte Round après Round au Test
  * opposé de l'Empoignade, perd ses Blessures, puis Conscience, puis la vie ; un compagnon plonge pour l'inconscient.
- * LDB 16 l.66 ; LDB 18 l.344-346 ; SYL 09 l.145
+ * LDB 16 l.66 ; LDB 18 l.342-344 ; SYL 09 l.145
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { hasCondition } from '../engine/conditions';
@@ -48,13 +48,13 @@ describe('la lutte sous l’eau', () => {
     expect(get().party[0].suffocationCountdown).toBeUndefined();
   });
 
-  it('chaque Round perdu coûte une Blessure, puis Conscience ; le plus fort des siens plonge à sa place (LDB 18 l.346 ; SYL 09 l.145)', () => {
+  it('chaque Round perdu coûte une Blessure, puis Conscience ; le plus fort des siens plonge à sa place (LDB 18 l.344 ; SYL 09 l.145)', () => {
     const etapes = happer([heros('rolf', 30), heros('lise', 25), heros('otto', 40)], 1, 1, 99);
     expect(etapes.slice(0, 4)).toEqual([[LUTTE, 'rolf'], [LUTTE, 'rolf'], [LUTTE, 'rolf'], [LUTTE, 'otto']]);
     expect(etat('rolf', 'inconscient')).toBe(true);
   });
 
-  it('au bout du décompte, il meurt : Bonus d’Endurance Rounds après l’Inconscience (LDB 18 l.346)', () => {
+  it('au bout du décompte, il meurt : Bonus d’Endurance Rounds après l’Inconscience (LDB 18 l.344)', () => {
     const etapes = happer([heros('rolf', 30), heros('otto', 40)], 1, 1, 99);
     expect(etapes).toEqual([[LUTTE, 'rolf'], [LUTTE, 'rolf'], [LUTTE, 'rolf'], [LUTTE, 'otto'], [LUTTE, 'otto']]);
     expect(get().party[0].dead).toBeTruthy();

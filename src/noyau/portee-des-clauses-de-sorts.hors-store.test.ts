@@ -1,8 +1,8 @@
 /**
  * Ce que chaque clause de Sort vise, atteint, ajoute et attend, jouée du lancer à son effet.
- * VDM 11 l.267-271 ; VDM 07 l.368 ; EDOC 13 l.441-457 ; VDM 04 l.339 ; VDM 08 l.518 ; VDM 02 l.351 ; VDM 05 l.486 ; LDB 48 l.229, l.239 ;
- * LDB 42 l.136, l.173 ; LDB 43 l.20, l.162, l.186, l.307 ; PDTC 35 l.51 ; AA 06 l.495 ; VDM 13 l.185-191 ;
- * LDB 15 l.84 ; CRB 037 l.45 ; LDB 40 l.19 ; LDB 46 l.119
+ * VDM 69 l.29-33 ; VDM 45 l.135 ; EDOC 104 l.50-66 ; VDM 27 l.90 ; VDM 51 l.282 ; VDM 11 l.88 ; VDM 33 l.256 ; LDB 48 l.229, l.239 ;
+ * LDB 42 l.136, l.173 ; LDB 43 l.20, l.162, l.186, l.307 ; PDTC 35 l.51 ; AA 40 l.33 ; VDM 82 l.5-11 ;
+ * LDB 15 l.84 ; CRB 037 l.45 ; LDB 40 l.19 ; LDB 46 l.122
  */
 import { applyOps } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -48,7 +48,7 @@ function lancer(combat: Combat, id: string, cible: string, regler: () => void = 
 const option = (combat: Combat, dr: number) => () => combat.banc.getState().jetRegler('cascade', 'surincantationOption', dr, idDeLIncantation(combat.banc.getState()));
 const perdues = ({ qui }: Combat, id: string, sur = 60) => sur - qui(id).wounds.current;
 
-describe('Bête indomptée : un animal domestique, ou un humain à +4 DR (VDM 11 l.267-271)', () => {
+describe('Bête indomptée : un animal domestique, ou un humain à +4 DR (VDM 69 l.29-33)', () => {
   const HUMAIN = { groups: ['humain'] }, ORC = { groups: ['peau-verte'] }, MULE = { groups: ['bete', 'animaux-domestiques'] };
   const fiche = (id: string) => creatureToCombatant(entreeDe('creatures', id, CAT)!, 'c', sourceDeLaGraine, { x: 3, y: 4 }, undefined, CAT);
   const subir = (plus: object, dr: number) => {
@@ -67,13 +67,13 @@ describe('Bête indomptée : un animal domestique, ou un humain à +4 DR (VDM 11
   it.each<[string, number]>([
     ['blaireau-familier', 0], ['chat-familier', 0], ['corbeau-familier', 0], ['renard-familier', 0], ['hibou-familier', 0], ['hermine-familiere', 0],
     ['cheval-de-trait', 1], ['boeuf', 1], ['loup', 0],
-  ])('la fiche %s : %i Brisé (VDM 13 l.185)', (id, brise) => { expect(subir(fiche(id), 4)).toEqual([brise, false]); });
-  it('la bête liée à un lanceur ne fuit plus (VDM 13 l.191)', () => {
+  ])('la fiche %s : %i Brisé (VDM 82 l.5)', (id, brise) => { expect(subir(fiche(id), 4)).toEqual([brise, false]); });
+  it('la bête liée à un lanceur ne fuit plus (VDM 82 l.11)', () => {
     const cheval = fiche('cheval-de-trait');
     expect(subir({ ...cheval, traits: [...cheval.traits!, { id: 'familier-lie' }] }, 0)).toEqual([0, false]);
   });
 
-  it('un familier n’en est jamais perdu (VDM 13 l.185)', () => {
+  it('un familier n’en est jamais perdu (VDM 82 l.5)', () => {
     const combat = auCombat({ id: 'c', x: 3, plus: { ...fiche('chat-familier'), kind: 'heros' } });
     const { getState, setState } = combat.banc;
     setState({ possessions: [{ uid: 'c', nature: 'bete', ownerId: 'l', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: 'chat-familier' } }], party: getState().party.filter((h) => h.id !== 'c') });
@@ -84,7 +84,7 @@ describe('Bête indomptée : un animal domestique, ou un humain à +4 DR (VDM 11
   });
 });
 
-describe('Feu bleu et Feu rose de Tzeentch (EDOC 13 l.441-457)', () => {
+describe('Feu bleu et Feu rose de Tzeentch (EDOC 104 l.50-66)', () => {
   it('Feu bleu touche à (Bonus d’Initiative) mètres autour du centre', () => {
     const combat = auCombat({ id: 'c', x: 5 }, { id: 'd', x: 7 }, { id: 'e', x: 8 });
     lancer(combat, 'feu-bleu-de-tzeentch', 'c', undefined, 5);
@@ -109,7 +109,7 @@ describe('Feu bleu et Feu rose de Tzeentch (EDOC 13 l.441-457)', () => {
   });
 });
 
-describe('Malédiction du Destin : Destin fatal porte à 1 mille (VDM 07 l.368)', () => {
+describe('Malédiction du Destin : Destin fatal porte à 1 mille (VDM 45 l.135)', () => {
   const maudire = (...options: string[]) => {
     const combat = auCombat({ id: 'c', x: 20, plus: { fate: 1 } });
     lancer(combat, 'malediction-du-destin', 'c', () => { if (options.length) prendre(combat.banc, 'malediction-du-destin', ...options); });
@@ -120,7 +120,7 @@ describe('Malédiction du Destin : Destin fatal porte à 1 mille (VDM 07 l.368)'
   });
 });
 
-describe('Crevasse : la chute (VDM 04 l.339)', () => {
+describe('Crevasse : la chute (VDM 27 l.90)', () => {
   const ENDURANT = { characteristics: { endurance: 60 } as Combatant['characteristics'] };
   const tomber = (esquive: number, dr = 0, plus: Partial<Combatant> = {}, de = 5) => {
     const combat = auCombat({ id: 'c', x: 3, plus });
@@ -172,7 +172,7 @@ describe('Crevasse : la chute (VDM 04 l.339)', () => {
     const indemne = { perdues: 0, aTerre: false, broyee: false };
     expect([tomber(35), tomber(10)]).toEqual([indemne, indemne]);
   });
-  it('Puits de Tarnus : on y tombe de sa profondeur, à Terre ; l’Échec Minime accroche au bord (VDM 08 l.518)', () => {
+  it('Puits de Tarnus : on y tombe de sa profondeur, à Terre ; l’Échec Minime accroche au bord (VDM 51 l.282)', () => {
     const tomberAuPuits = (esquive: number) => {
       const combat = auCombat({ id: 'c', x: 3 });
       lancer(combat, 'puits-de-tarnus', 'c');
@@ -198,7 +198,7 @@ describe('Le malus à l’Incantation épargne Contre-sort et dissipation', () =
     const { toute, reussite } = drDuPorteur(c, { teste: { skill: { id: 'langue', spec: 'magick' } }, ...plus }, false, {}, CAT);
     return [...drDesEffets(c, plus, CAT), ...toute, ...reussite].map((l) => l.dr).filter((dr) => dr < 0);
   };
-  it.each([['silence', -3], ['refraction-prismatique-de-habermas', -1]])('%s : %i DR à l’Incantation de chacun, aucun à la dissipation (VDM 02 l.351 ; VDM 05 l.486)', (id, malus) => {
+  it.each([['silence', -3], ['refraction-prismatique-de-habermas', -1]])('%s : %i DR à l’Incantation de chacun, aucun à la dissipation (VDM 11 l.88 ; VDM 33 l.256)', (id, malus) => {
     const combat = auCombat({ id: 'c', x: 3, kind: 'heros' });
     combat.qui('l').characteristics['force-mentale'] = 60;
     lancer(combat, id, 'l');
@@ -246,7 +246,7 @@ describe('« +1 Talent » ajoute un niveau à qui l’a déjà', () => {
     ['inspirant', 'coude-a-coude', 3], ['coeurs-ardents', 'coude-a-coude', 3], ['coeurs-ardents', 'coeur-vaillant', 3],
     ['grace-de-ranald', 'souplesse-feline', 3], ['devotion-de-la-vierge-guerriere', 'sans-peur', 2, 'bete', undefined, 'ennemi/bete'],
     ['instincts-animaux', 'sens-aiguise', 3, 'odorat', 'sens/odorat'],
-  ])('%s, de deux lanceurs : %s ne se cumule pas (LDB 40 l.19 ; LDB 46 l.119)', (id, talentId, x, spec, reponse, effet) => {
+  ])('%s, de deux lanceurs : %s ne se cumule pas (LDB 40 l.19 ; LDB 46 l.122)', (id, talentId, x, spec, reponse, effet) => {
     const deuxFois = (deja: boolean) => {
       const combat = auCombat({ id: 'c', x: 3, kind: 'heros', plus: { groups: ['humain', 'myrmidien'] } }, { id: 'm', x: 2, kind: 'heros' }, { id: 'e', x: 15 });
       const { qui, banc: { getState, setState } } = combat;

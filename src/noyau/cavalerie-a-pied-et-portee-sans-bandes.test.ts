@@ -86,7 +86,7 @@ describe('une arme de Cavalerie à une main maniée à pied prend le profil impr
     expect(degats(combattantDeTest({ skills: [cac('base')] }), C5C)).toEqual(PROFIL);
   });
 
-  it('sous 4e, à pied : l’arme entière (LDB 62 l.143)', () => {
+  it('sous 4e, à pied : l’arme entière (LDB 62 l.141)', () => {
     expect(degats(combattantDeTest({ skills: [cac('cavalerie')] }), C4)).toEqual(PROFIL);
   });
 });

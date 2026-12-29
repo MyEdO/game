@@ -95,7 +95,7 @@ export function enjeuDuTest(s: Jeu, etape: Parameters<typeof stepInteraction>[0]
 
 /** La réponse aux choix sans défaut d'un combat que personne ne pilote (`EcouteDeLaRencontre.choisir`) : la validation de la cascade que rien ne ferme, à défaut le choix par défaut de son étape ou celui de son
  *  genre (`CHOIX_SANS_JOUEUR`), à son bilan la sortie ; à une bataille de masse, le Round suivant, sinon le Test spectaculaire du Round, sinon
- *  la sortie. ADE II 08 l.120-124 */
+ *  la sortie. ADE II 29 l.11-15 */
 export function choisirSansJoueur(f: FenetreDuJeu, s: Jeu): Intention | null {
   if (f.cle !== 'cascade' && f.cle !== 'batailleDeMasse') return null;
   const fermetures = fermeturesDeLaFenetre(s, f);

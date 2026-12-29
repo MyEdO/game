@@ -91,7 +91,7 @@ import { type TableauDeCouleur, deDuTableauDeCouleur, documentDuTableau } from '
 
 
 /** L'équipement qui protège d'une température (`equipement`) : ses capacités d'objet, l'abri, la dispense quand rien ne
- *  manque, les crans par pièce manquante ; `null` sans équipement. EDOC 08 l.90 */
+ *  manque, les crans par pièce manquante ; `null` sans équipement. EDOC 052 l.43 */
 const equipementDeTemperature = (t: EntreeDuDataset<'weatherTemperatures'>): string | null => {
   const e = t.equipement;
   if (!e) return null;
@@ -106,7 +106,7 @@ const equipementDeTemperature = (t: EntreeDuDataset<'weatherTemperatures'>): str
   return tr('codex.fiche.piecesEtRegles', { pieces: pieces.join(', '), regles: regles.join(' ; ') });
 };
 
-/** Les DR du Test étendu de l'Activité `a`, `null` sans Test étendu. EDOC 08 l.161 ; LDB 23 l.76-95 ; LSS 42 l.17, l.50 */
+/** Les DR du Test étendu de l'Activité `a`, `null` sans Test étendu. EDOC 053 l.35 ; LDB 23 l.74-93 ; LSS 42 l.17, l.50 */
 function valeurDuTestEtendu(a: EntreeDuDataset<'activities'>, cat: Catalogue): string | null {
   if (a.extended) return a.extended.drPerStage === undefined ? tr('codex.fiche.reussiteParEtape') : tr('codex.fiche.drEtape', { drPerStage: a.extended.drPerStage });
   if (fabriqueDuCatalogue(a)) return tr('codex.fiche.drDuCatalogue');
@@ -117,7 +117,7 @@ function valeurDuTestEtendu(a: EntreeDuDataset<'activities'>, cat: Catalogue): s
   return o.prealable ? tr('codex.fiche.testPrealable', { difficulte: libelleDeDifficulte(o.prealable, coeurDeLaPartie(cat)), suite: dr }) : dr;
 }
 
-/** Les options du groupe `g` de l'ouvrage `o`, à ce que chacune demande. LSS 42 l.17-41, l.50-73 ; VDM 03 l.683-705 */
+/** Les options du groupe `g` de l'ouvrage `o`, à ce que chacune demande. LSS 42 l.17-41, l.50-73 ; VDM 21 l.62-84 */
 function valeurDuGroupeDOptions(o: OuvrageFixe, g: GroupeDOptions, cat: Catalogue): string {
   const options = g.valeurs.map((v) => [nomDeLOption(o, v, cat), texteDeLOption(v, cat)].filter(Boolean).join(' ')).join(' · ');
   return g.auPlus === undefined ? options : tr('codex.fiche.optionsAuPlus', { options, max: g.auPlus });
@@ -190,7 +190,7 @@ function barterRatiosSection(rows: Catalogue[typeof fichierDisponibilite]['barte
   return { title: tr('codex.fiche.ratiosDeTrocDonneAcquis'), layout: 'list', rows: rowsOut };
 }
 
-/** Les paliers de la table de Surincantation `tableId`. VDM 02 l.205-215 ; CRB 070 l.81-91 */
+/** Les paliers de la table de Surincantation `tableId`. VDM 10 l.205-215 ; CRB 070 l.81-91 */
 function fichesDeSurincantation(tableId: string, cat: Catalogue): CodexItem[] {
   const table = cat[surincantation.file]?.find((t) => t.id === tableId);
   if (!table) return [];
@@ -249,7 +249,7 @@ export const CATEGORIES_TABLES = {
     },
   },
   recolte: {
-    label: 'codex.fiche.recolteDesCreatures', group: 'tables', sourceRef: 'ZI 13',
+    label: 'codex.fiche.recolteDesCreatures', group: 'tables', sourceRef: 'ZI 41-50',
     build: (_bibliotheque, cat) => {
       const r = cat[fichierRecolte];
       if (!r) return [];
@@ -292,7 +292,7 @@ export const CATEGORIES_TABLES = {
     },
   },
   tableauCapricieux: {
-    ordre: 'livre', label: 'codex.fiche.capricieux', group: 'tables', sourceRef: 'MSRC 15',
+    ordre: 'livre', label: 'codex.fiche.capricieux', group: 'tables', sourceRef: 'MSRC 45-52',
     build: (_bibliotheque, cat) => {
       const tableau = cat[capricieux.file];
       if (!tableau) return [];
@@ -370,7 +370,7 @@ export const CATEGORIES_TABLES = {
   },
   stakes: {
     // Enjeux des jets de cascade (#1117, collection #1681), groupés par cascade.
-    label: 'codex.fiche.enjeuxDeJet', genre: 'codex.genre.enjeuxDeJet', group: 'tables', sourceRef: 'LDB 09/15/16/18/19/20/21/46/47/62/85 · AA 07 · MSRC 7 · MDG 09/12/13/14',
+    label: 'codex.fiche.enjeuxDeJet', genre: 'codex.genre.enjeuxDeJet', group: 'tables', sourceRef: 'LDB 09/15/16/18/19/20/21/46/47/62/85 · AA 42-46 · MSRC 7 · MDG 09/12/13/14',
     build: (_bibliotheque, cat) => collectionDuCatalogue('stakes', cat).map((e) => depuisEnveloppe(e, {
       group: valeurFR(fichierEnjeux, 'cascade', e.cascade), desc: e.template, sections: sections(regleChips(e.rule, cat)),
     }, cat)),
@@ -458,7 +458,7 @@ export const CATEGORIES_TABLES = {
   },
   activities: {
     label: 'codex.fiche.activites', genre: 'codex.genre.activites', group: 'tables',
-    // LDB 23, EDOC 08, MDG 15, ADE II 08
+    // LDB 23, EDOC 048-054, MDG 15, ADE II 08
     build: (_bibliotheque, cat) => collectionDuCatalogue('activities', cat).map((a) => depuisEnveloppe(a, {
       sub: a.contexts.map((c) => valeurFR(fichierActivites, 'contexts', c)).join(', '),
       meta: facts(
@@ -613,7 +613,7 @@ export const CATEGORIES_TABLES = {
     }, cat)),
   },
   surincantation: {
-    label: 'codex.fiche.tableauDeSurincantationVdm', group: 'tables', sourceRef: 'VDM 02',
+    label: 'codex.fiche.tableauDeSurincantationVdm', group: 'tables', sourceRef: 'VDM 10-13',
     build: (_bibliotheque, cat) => fichesDeSurincantation('surincantation', cat),
   },
   surincantationCrb: {
