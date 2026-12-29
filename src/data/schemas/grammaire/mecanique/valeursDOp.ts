@@ -209,16 +209,16 @@ export const deitySkillPickSchema = enumNomme({ all: 'toutes', random: 'une au h
 /** Refus d'une op `deitySkillMod` sans durée, ou à deux durées. */
 export const MESSAGE_DUREE_DE_DIVINITE = 'durée EXCLUSIVE : « durationHours » (heures) OU « durationDays » (jours) — exactement une des deux.';
 
-/** Le sens où l'on franchit le bord d'une `zone`. LDB 49 l.31 */
-export const franchissementDeZoneSchema = enumNomme({ entree: 'en y entrant', sortie: 'en en sortant' });
+/** Le sens où l'on franchit le bord d'une `zone`. LDB 49 l.31 ; HEPG 45 l.217 */
+export const franchissementDeZoneSchema = enumNomme({ entree: 'en y entrant', sortie: 'en en sortant', bord: 'en en passant le bord' });
 
 /** Les objets d'une cible qu'un sort peut viser ; `deValeur` : ceux qui ont un prix. LDB 48 l.423 ; VDM 05 l.314, l.409 ; VDM 08 l.482 ; CRB 071 l.444 ; VDM 11 l.507 ; LDB 47 l.230 ;
  *  DSLF 018 l.49 */
 export const cibleObjetSchema = nommerChamps(z.strictObject({
   dans: enumNomme({ tenus: 'tenu ou porté', possessions: 'parmi ses possessions' }),
-  nature: enumNomme({ aliment: 'aliment', liquide: 'liquide' }).optional(),
+  nature: enumNomme({ aliment: 'aliment', liquide: 'liquide', sauvage: 'aliment cueilli ou chassé' }).optional(),
   matiere: matiereViseeSchema.optional(),
-  magique: z.literal(false).optional(),
+  magique: z.boolean().optional(),
   deValeur: z.literal(true).optional(),
   encMax: formuleAuDRSchema.optional(),
   unePartie: z.literal(true).optional(),
@@ -226,18 +226,20 @@ export const cibleObjetSchema = nommerChamps(z.strictObject({
   sol: z.literal(true).optional(),
   decor: z.literal(true).optional(),
   groupe: ref('weaponGroup').optional(),
+  facultatif: z.literal(true).optional(),
 }), {
   dans: { label: 'Où' },
   nature: { label: 'Nature' },
   deValeur: { label: 'De valeur', hint: 'Seulement ce qui a un prix' },
   count: { label: 'Nombre', hint: 'Vide : un seul, au choix du lanceur' },
   matiere: { label: 'Matière' },
-  magique: { label: 'Magique', hint: 'Non : jamais un objet magique' },
+  magique: { label: 'Magique', hint: 'Oui : les objets magiques seuls ; non : jamais un objet magique ; vide : les deux' },
   encMax: { label: 'Encombrement maximal' },
   unePartie: { label: 'Une seule partie du corps', hint: 'Une armure visée ne couvre qu’une partie du corps' },
   sol: { label: 'Au sol aussi', hint: 'Le lanceur qui se prend pour cible vise aussi un objet posé au sol, à portée' },
   decor: { label: 'Un décor aussi', hint: 'Le lanceur qui se prend pour cible vise aussi un décor de la scène, à portée' },
   groupe: { label: 'Groupe', texte: { regime: 'technique' } },
+  facultatif: { label: 'Facultatif', hint: 'Une option du sort joue sans objet : une cible qui n’en a aucun reste visable' },
 });
 
 /** Le cap d'une `push` quand l'op ne le fixe pas. LDB 47 l.479 ; VDM 11 l.273-274 ; TOS 19 l.60 */
@@ -644,17 +646,17 @@ export const modDeMouvementExecuteSchema = nommerChamps(
   { ...metaDuModDeMouvement, mod: { label: 'Mouvement (±)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, parDR: { label: 'par DR' }, max: { label: 'Mouvement au plus' }, sansCumul: { label: 'remplace celui de la même source' } },
 );
 
-/** Ce que l'op `reveler` dit d'une personne, d'un mort et d'un objet. ADE II 02 l.829 ; VDM 04 l.533 ; VDM 05 l.350 ; VDM 09 l.465 ; LDB 47 l.53 ; RM 48 l.51 */
+/** Ce que l'op `reveler` dit d'une personne, d'un mort et d'un objet. AA 06 l.485 ; ADE II 02 l.829 ; VDM 04 l.533 ; VDM 05 l.350 ; VDM 09 l.465 ; LDB 47 l.53 ; RM 48 l.51 ; LDB 43 l.289, l.299 ; HEPG 47 l.125 */
 export const champsRevelesSchema = enumNomme({
   corruption: 'la Corruption', motivation: 'la Motivation', destinee: 'la Destinée', intention: 'l’intention', cause: 'la cause de la mort', date: 'la date de la mort', espece: 'l’espèce',
-  ambitions: 'les Ambitions', sante: 'la santé', attributPhysique: 'l’Attribut physique le plus élevé', traits: 'des Traits', sorts: 'les Sorts en cours', malefices: 'les maléfices',
-  magie: 'les Vents qui l’imprègnent', mutations: 'les mutations', metal: 'le métal porté', auteur: 'l’auteur de l’effet', danger: 'le poison ou le piège',
-  sorcier: 's’il lance des Sorts', specialisation: 'sa meilleure Focalisation',
+  ambitions: 'les Ambitions', sante: 'la santé', attributPhysique: 'l’Attribut physique le plus élevé', profil: 'le profil', competences: 'les Compétences', talents: 'les Talents', traits: 'des Traits', sorts: 'les Sorts en cours', malefices: 'les maléfices', presages: 'les symboles d’Augure en attente',
+  magie: 'les Vents qui l’imprègnent', mutations: 'les mutations', metal: 'le métal porté', auteur: 'l’auteur de l’effet', danger: 'le poison ou le piège', fabrication: 'la façon dont il a été fait',
+  sorcier: 's’il lance des Sorts', specialisation: 'sa meilleure Focalisation', mensonge: 's’il ment', reticence: 'qu’il résiste à la question',
 });
 /** La nature des lieux que dit l'op `reveler`. LDB 48 l.702 ; VDM 06 l.506 ; DSLF 018 l.33 */
 export const natureDesLieuxSchema = enumNomme({ naturels: 'reliefs, forêts et eaux', telluriques: 'lignes de force et cercles de pierres', receleurs: 'receleur le plus proche' });
 /** De quoi se dit un champ de `champsRevelesSchema` : un mort, un objet, sinon une personne. */
-export const SUJET_DU_CHAMP: Partial<Record<z.infer<typeof champsRevelesSchema>, 'mort' | 'objet'>> = { cause: 'mort', date: 'mort', espece: 'mort', danger: 'objet' };
+export const SUJET_DU_CHAMP: Partial<Record<z.infer<typeof champsRevelesSchema>, 'mort' | 'objet'>> = { cause: 'mort', date: 'mort', espece: 'mort', danger: 'objet', fabrication: 'objet' };
 /** Les objets d'une op sur les biens de sa cible : ceux que `cibleObjet` retient, un seul au choix de la cible sans `nombre`, sinon l'instance
  *  désignée. LDB 47 l.97 ; VDM 10 l.465 */
 export const CHAMPS_D_OBJET_AU_CHOIX = { cibleObjet: cibleObjetSchema.optional(), objet: z.string().min(1).optional() };
@@ -757,12 +759,14 @@ export const posePsyExecutee = nommerChamps(z.strictObject({
   fromTest: { label: 'issu d’un Test' },
 });
 
-export type LiensChampsDOps<O, V, P, F, D, FS = F> = {
+export type LiensChampsDOps<O, V, P, F, D, FS = F, DA = D> = {
   op: () => z.ZodType<O>;
   /** Les ops d'un conteneur imbriqué joué une fois par héros visé (`delayed.ops`, programmées en feuille de scène par
    *  cible ; ops des dévots d'un `tirageDeDivinite`) : ouvert aux ops du monde jouées sur les héros visés
    *  (`REGIMES_DES_HEROS_VISES`), quelle que soit la famille qui le porte. #5650 #5676 */
   opDesHerosVises: () => z.ZodType<V>;
+  /** Les ops d'un jet à seuils, à la durée de leur source (`rollThreshold`). AU2 24 l.90 */
+  opALaDureeDeLaSource: () => z.ZodType<O>;
   /** La liste d'une op différée, dont la durée est celle de ce que ses ops portent. */
   opDifferee: () => z.ZodType<V>;
   passifs: () => z.ZodType<P>;
@@ -776,8 +780,9 @@ export type LiensChampsDOps<O, V, P, F, D, FS = F> = {
   /** Le Flow de la traversée d'une zone, dont la durée est celle de ce que ses ops posent (`dureeEtSortDeLaZone`, `noyau/monde/zones.ts`). VDM 10 l.449-455 */
   flowDeTraversee: () => z.ZodType<F>;
   declenche: () => z.ZodType<D>;
-  /** L'effet déclenché que porte un effet actif : la Condition `cibleEnVue` y lit la cible que retient son Sort. PDTC 27 l.63 */
-  declencheDUnEffetActif: () => z.ZodType<D>;
+  /** L'effet déclenché que porte un effet actif : la Condition `cibleEnVue` y lit la cible que retient son Sort, et ses ops y
+   *  sont ouvertes à celles du monde. DSLF 022 l.48 ; PDTC 27 l.63 */
+  declencheDUnEffetActif: () => z.ZodType<DA>;
 };
 
 export type CleRefusee = { cle: string; message: string };

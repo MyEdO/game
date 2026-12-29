@@ -232,6 +232,8 @@ export interface BattleState {
    *  chaque Round (`enterRoundStartPause`) ; un marin déjà listé cumule (MDG 14 l.53). Un aéronef s'y inscrit lui-même une fois sa manœuvre du Round
    *  faite (`appareilAManoeuvre`). DPG 28 l.19 */
   crewActed?: Record<string, string[]>;
+  /** Le DR acquis, d'un Round à l'autre, au crochetage de chaque verrou (`verrouKey`). LDB 09 l.168 */
+  serruresEntamees?: Record<string, number>;
   /** Par aéronef, les cases de son ancre au long de ses manœuvres de ce Round, vidées avec `crewActed`. DPG 27 l.115 */
   survolees?: Record<string, Pt[]>;
   /** L'altitude où chaque coque ordonnée se porte en fin de Round (`plongee.ordonnerLaProfondeur`). DPG 30 l.107, l.111 */
@@ -383,6 +385,8 @@ export interface BattleState {
    *  (`ventsAnnonces`, `combatOrParty.ts`). Le `mod`
    *  reste appliqué (visible au breakdown du jet) même ignoré de tous. Absent = règle inactive. */
   windsOfMagic?: { roll: number; mod: number; connusDe: Camp[] } | null;
+  /** Le dé du Flux magique du Round sous une Tempête de Magie, lu par `magieDuLieu`. VDM 14 l.94 */
+  fluxMagique?: number;
   /** Réserves d'Avantage par CAMP (Aux Armes, Annexe I — mode « Avantage de groupe ») : présentes
    *  seulement quand la règle `combat-aa-avantage-groupe` est active. SOURCE DE VÉRITÉ de l'Avantage ;
    *  chaque `Combatant.advantage` en est la PROJECTION du camp (`mirrorPools`). Absent en mode Livre de base. */
@@ -1307,10 +1311,10 @@ export interface EtatDeJeu {
   preemptAiming: string | null;
   /** Sauvetage par le Destin en attente, TÊTE de sa file (LDB 17 l.29-32) ; avant les Dégâts, la touche suspendue que sa
    *  reprise rejoue, coup ou Projectile magique (CRB 025 l.25 ; CRB 070 l.31). Posé par `ouvrirLaFenetreDuDestin`. */
-  pendingFateSave: ({ heroId: string } & (
+  pendingFateSave: ({ heroId: string; suite?: Suite } & (
     /** `effets` : ce que le coup fait aux autres et qui attend ce choix ; `tranchee` : le choix est fait, ils se jouent. LDB 17 l.32 */
     | { source: 'hit'; avantLeCoup: Combatant; cause: Extract<CauseDuDeces, { genre: 'coup' }>; effets?: readonly EffetDuCoup[]; tranchee?: true }
-    | { source: 'avantLesDegats'; suite: SauvegardeSuite; cause: Extract<CauseDuDeces, { genre: 'coup' }> & { assaillantId: string } }
+    | { source: 'avantLesDegats'; touche: SauvegardeSuite; cause: Extract<CauseDuDeces, { genre: 'coup' }> & { assaillantId: string } }
     | { source: 'immediate' | 'slow'; cause: CauseDuDeces }
   )) | null;
   /** Les fenêtres de Destin qui suivent `pendingFateSave` dans une même résolution, dans l'ordre où elles sont dues : la

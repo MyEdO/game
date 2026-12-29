@@ -35,6 +35,7 @@ import { resolveFormula } from '../../engine/formule';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
 import { ouvrirLInvocation, purgeExpiredSummons } from '../summonFlow';
 import { payerLaCharge, payerLUsage } from '../consumableFlow';
+import { findArcaneTableById } from '../../data/schemas/catalogue/arcanePhenomena';
 import { deDesVents, documentDesVents } from '../../data/schemas/catalogue/vents-tourbillonnants';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { critiqueDie } from '../../data/schemas/catalogue/criticals';
@@ -183,7 +184,9 @@ import type { SuiteDeLaLangue } from './gratuites';
 import { coupEnCours } from './defense';
 import { refusDuDetourne } from './arme';
 import {
+  avecLaTouche,
   corpsDuRenvoi,
+  coupDeLAmorti,
   toucheLocalisee,
   reprendreLeCritiqueSuspendu,
   instantaneAvantLeCoup,
@@ -634,14 +637,15 @@ export const TABLES = {
       const a = step.meta?.amortiDuCoup;
       if (!a || !estJete(step.result)) return;
       const { op, suite } = a;
-      const assaillant = porteurParId(get(), suite.attackerId);
+      const { attackerId, res, weapon } = coupDeLAmorti(suite);
+      const assaillant = attackerId === null ? undefined : porteurParId(get(), attackerId);
       if (!porteur || !assaillant) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const cat = get().catalogue;
       const issue = issueDeTest(step.result, { requis: 0 }, cat);
       const retires = issue.reussi ? resolveFormula(op.amount, porteur, undefined, undefined, undefined, undefined, undefined, { issue }, cat) : 0;
-      const amorti = amortirLeCoup(suite.res, retires, suite.weapon, assaillant, porteur, cat);
-      if (!op.renvoi || amorti.damage) return { applique: reprendreApresSauvegarde(get, set, { ...suite, res: amorti }, {}) };
-      const corps = corpsDuRenvoi(get(), porteur, assaillant, suite.weapon);
+      const amorti = amortirLeCoup(res, retires, weapon, assaillant, porteur, cat);
+      if (!op.renvoi || amorti.damage) return { applique: reprendreApresSauvegarde(get, set, avecLaTouche(suite, amorti), {}) };
+      const corps = corpsDuRenvoi(get(), porteur, assaillant, weapon);
       if (corps.length < 2) return { applique: renvoyerLeCoup(get, set, { suite, amorti }, assaillant, corps[0]) };
       pushDie(set, {
         id: `cibleDuRenvoi-${porteur.id}`, kind: 'cibleDuRenvoi', icon: 'journal/critique', label: tr('step.cibleDuRenvoi'), spec: { n: 1, sides: corps.length }, actorId: porteur.id,
@@ -652,7 +656,8 @@ export const TABLES = {
     cibleDuRenvoi: (get, set, step) => {
       const r = step.meta?.renvoiDuCoup;
       if (!r || !step.de?.result) return;
-      const assaillant = porteurParId(get(), r.suite.attackerId);
+      const { attackerId } = coupDeLAmorti(r.suite);
+      const assaillant = attackerId === null ? undefined : porteurParId(get(), attackerId);
       if (!assaillant) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       return { applique: renvoyerLeCoup(get, set, r, assaillant, porteurParId(get(), r.corps[step.de.result.total - 1])) };
     },
@@ -1196,6 +1201,14 @@ export const TABLES = {
         label: dataLabel(label), die: deDesVents(cat), rows, lines: (die) => [findTableEntry(rows, die).label], entryCategory: 'ventsTourbillonnants',
       }]]);
     }),
+    memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>(
+      (cat['arcane-phenomena.json']?.phenomena ?? []).flatMap(({ fluxTableId }) => {
+        if (!fluxTableId) return [];
+        const table = findArcaneTableById(fluxTableId.id, cat), { id, label, entries } = table;
+        const rows = entries.map(({ min, max, label: rangee }) => ({ min, max, id: `${id}-${min}`, label: rangee }));
+        return [[id, { label: dataLabel(label), die: deDeLaTableTiree(table), rows, lines: (de: number) => [findTableEntry(rows, de).label] }] as const];
+      }),
+    )),
     memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>(
       miscastTables(cat).map((table) => {
         const rows = miscastTableRows(table.id, cat);

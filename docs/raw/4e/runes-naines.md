@@ -824,7 +824,7 @@ Aucun livre VF ne donne de DR ni de règle de gravure (motif cherché dans les l
 
 **Ambiguïté.** La phrase sur les PA a pour sujet *Elle*, la rune ou la lame (LRCC 71 l.31). Deux *Runes of Cleaving* ne donnent que +2 Dégâts en LSS 51 l.45, et ignorer des PA y est le fait de la *Rune of Cutting* : le pouvoir se lit comme propre à l'épée von Haffenhof.
 
-**Même rune, nommée sans règle.** Rune de Tuevermine, *Verminkill* (ADE I 05 l.390, ACE 08 l.53) ; Rune de Verrouillage, *Locking* (ADE I 05 l.410) ; Rune de Détection des Ennemis, *Enemy Detection* (ADE I 05 l.414, MDG 06 l.175) ; rune maîtresse de bannissement du Chaos, *Expel Chaos* (MDG 01 l.63) ; Rune de Lumière, *Rune of Light* de LSS (ADE I 05 l.349, ACE 08 l.30). Leur effet se prend dans DPG, sauf la dernière, qui n'y a pas d'entrée ; ADE I 05 l.349 lui donne la lumière d'une lanterne. À Kazad Ungorhafnaz, la lueur de la Détection des Ennemis change de couleur selon le peuple (MDG 06 l.175), quand DPG la dit cramoisie (DPG 34 l.295).
+**Même rune, nommée sans règle.** Rune de Tuevermine, *Verminkill* (ADE I 05 l.390, ACE 08 l.53) ; Rune de Verrouillage, *Locking* (ADE I 05 l.410) ; Rune de Détection des Ennemis, *Enemy Detection* (ADE I 05 l.414, MDG 06 l.175) ; rune maîtresse de bannissement du Chaos, *Expel Chaos* (MDG 01 l.63) ; Rune de Lumière, *Rune of Light* de LSS (ADE I 05 l.349, ACE 08 l.30). Leur effet se prend dans DPG, sauf la dernière, qui n'y a pas d'entrée ; ADE I 05 l.349 lui donne la lumière d'une lanterne, que porte l'objet `cristal-de-lumiere`. À Kazad Ungorhafnaz, la lueur de la Détection des Ennemis change de couleur selon le peuple (MDG 06 l.175), quand DPG la dit cramoisie (DPG 34 l.295).
 
 **Runes VF distinctes**, malgré un nom proche :
 
@@ -869,7 +869,7 @@ Le livre de base du cœur 5e a le même silence : son Talent ne donne qu'une bai
 
 **5. Ceux que le nom de gobelin désigne** (*maison*). La Peur du vrai Ghal-Maraz ne touche que les gobelins nommés tels, ni les hobgobelins ni les orcs. La Rune maîtresse du Tueur de Gobelins vise le Groupe Gobelins et snotlings, le seul qui les nomme.
 
-**6. Qui déclenche une veille** (*maison*). Les runes d'Alarme et de Détection des Ennemis ne signalent que les adversaires du camp qui porte l'objet. Prises à la lettre, elles sonneraient à chaque pas du groupe (DPG 34 l.271, l.295).
+**6. Qui déclenche une veille** (*maison*). Les runes d'Alarme et de Détection des Ennemis ne signalent que les adversaires du camp qui porte l'objet. Prises à la lettre, elles sonneraient à chaque pas du groupe (DPG 34 l.271, l.295). La Découverte cherche une matière, non qui la porte : elle luit aussi pour un décor et un objet au sol, mais tait ce que porte son propre camp, et ne prévient d'aucune surprise. Un déplacement donne un signe par matière et par rune (DPG 34 l.289).
 
 **7. Ce que vaut un signal** (*maison*). Un rôdeur déjà dans la zone au début de l'embuscade ne surprend personne : la rune l'a annoncé. Le livre donne un bruit ou une lueur, sans dire son effet sur la Surprise (DPG 34 l.271, l.295).
 
@@ -901,9 +901,11 @@ Le livre de base du cœur 5e a le même silence : son Talent ne donne qu'une bai
 
 **21. Ce que percent les yeux clairs** (*maison*). La fumée compte avec le brouillard et la brume. Une vapeur magique est la zone d'un sort qui en est une, et l'État qu'elle inflige. Un mur dressé par magie reste opaque. En mer, le Test d'équipage perd le malus du brouillard quand tous ceux qui y prennent part voient à travers (DPG 34 l.183).
 
-**22. La serrure sous rune** (*maison*). Dans la zone, nul ne peut tenter de Test de Crochetage, le porteur et ses alliés compris. À deux runes, les sorts Serrure ouverte et Invitation n'y peuvent plus être lancés. Enfoncer la porte ou le coffre reste permis : la rune garde la serrure, pas le bois (DPG 34 l.301).
+**22. La serrure sous rune** (*maison*). Dans la zone, nul ne peut tenter de Test de Crochetage, le porteur et ses alliés compris. À deux runes, les sorts Serrure ouverte et Invitation n'y peuvent plus être lancés. Enfoncer la porte ou le coffre reste permis : la rune garde la serrure, pas le bois. L'essai de Dextérité d'un non spécialiste (LDB 09 l.168) est un crochetage, donc fermé lui aussi. À trois runes, la clé n'ouvre plus rien pour qui se tient dans la zone, et le graveur y défait serrures, loquets et barres sans Test ni Action, pas une corde. La zone se juge là où se tient qui ouvre. Son plus proche descendant n'ouvre rien : aucune parenté n'est suivie (DPG 34 l.301).
 
-**23. Ce que montre le faux** (*maison*). Le porteur connaît sans Test la vraie qualité d'un vin proposé à la halle (MSRC 13 l.95), et l'Événement Fausse monnaie n'entame ni ses Revenus ni ses dépôts (DPG 34 l.189).
+**23. Ce que montre le faux** (*maison*). Le porteur connaît sans Test la vraie qualité d'un vin proposé à la halle (MSRC 13 l.95), et l'Événement Fausse monnaie n'entame ni ses Revenus ni ses dépôts. À deux runes, un leurre magique ne passe plus à ses yeux pour l'un des siens ou pour un double ; à trois, il apprend, à l'ouverture de son tour, le Sort de l'illusion qu'il a en Ligne de Vue. Un vin altéré et une fausse pièce n'ont pas de procédé écrit : trois runes n'en disent rien de plus qu'une (DPG 34 l.189).
+
+**23 bis. Le métal et la gemme d'un objet** (*maison*). La Découverte lit la matière que nomme la fiche de l'objet ou du décor, l'alliage de ses Qualités, et l'or, l'argent et le laiton des pièces d'une bourse. Un objet de métal dont rien ne dit la matière est d'acier, comme pour le Sort qui sent le métal (ISS 10 l.55). Un gisement de la carte du monde n'est à 6 mètres de personne : il ne la fait pas luire (DPG 34 l.289).
 
 **24. Les obstacles solides** (*maison*). Ce sont les murs, la roche pleine, la futaie, les portes closes, les grilles et les décors qui barrent la case. L'eau, la fosse, la lave et le vide n'en sont pas. À la Course, à la Charge ou en fuite, le porteur les contourne comme tout le monde (DPG 34 l.255).
 

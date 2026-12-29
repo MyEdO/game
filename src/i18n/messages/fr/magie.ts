@@ -117,6 +117,7 @@ export const magie = {
   'spellFmt.batiment': '1 bâtiment',
   'spellFmt.objet': '1 objet posé',
   'spellFmt.porte': '1 porte ou contenant verrouillé',
+  'spellFmt.flamme': '1 flamme portée',
   'spellFmt.spanRadius': 'rayon',
   'spellFmt.spanDiameter': 'diamètre',
   'spellFmt.area': 'ZdE {span} {n} mètres',

@@ -17,10 +17,14 @@ import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, draineEtapes } from './cascade.testkit';
+import { applyCast } from './combat/resolutionDuSort';
 import { applyEffects } from './effets/effets';
 import { applyLeafOps } from './effets/ops';
 import { castSpell } from './combat/incantation';
+import { effectiveSpellOf } from './combat/surincantation';
+import { PASSE } from './laissezPasser.testkit';
+import { drFixe } from '../engine/tests.testkit';
 import { finalizeBattle } from './combat/finDeCombat';
 import { gesteDIncantation } from './combat/gestes/magie';
 import { ficheDuPorteur } from './ficheDuPorteur';
@@ -252,6 +256,17 @@ it('l’Effet critique d’un Sort sans Projectile : la bête inflige la Blessur
   g().jetValider('cascade');
   draineEtapes(g);
   expect([lu(maitre).criticalWounds, lu(maitre).critEntriesSuffered?.length]).toEqual([1, 1]);
+});
+
+it('Dégradation : la bête suivie, loin du groupe engagé, meurt à son terme (LDB 49 l.20)', () => {
+  const { bete, maitre } = sorcier(ARMURE);
+  const cat = g().catalogue;
+  banc.setState({ possessions: [{ ...possession(), corps: { ...possession().corps!, groups: ['bete'], fate: 0 } as never }] });
+  applyCast(g, banc.setState, PASSE, lu(maitre), [lu(bete)], effectiveSpellOf({ spellId: 'degradation', effetAuChoix: 'animal' } as never, lu(maitre), cat)!,
+    { cast: true, roll: 42, target: 80, sl: drFixe(8), isCritical: false, isFumble: false, niRequired: 0 }, false);
+  draineCascade(g, 60, undefined, (e) => (e.options?.some((o) => o.key === 'animal') ? 'animal' : undefined));
+  g().avancerLHorloge(3 * 24 * 60);
+  expect([possession().destroyed, !!lu(maitre).dead]).toEqual([true, false]);
 });
 
 describe('dissiper hors combat (LDB 46 l.158-162)', () => {

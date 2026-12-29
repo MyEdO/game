@@ -96,6 +96,7 @@ import { pushDie } from '../rollSeam';
 import { t as tr } from '../../i18n';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { nomDe } from '../../engine/nom';
+import { hebergerLesCibles } from '../combatPlacement';
 
 
 /** Le jet de l'étape d'attaque courante (`jetDAttaque.fluxDAttaque`, `onRoll`). */
@@ -296,7 +297,7 @@ export function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, tar
   const sl = ni ?? 0;
   const voisins = voisinsDeLaZone(get, caster, joue, centreDirectDeLaZone(get, joue, caster, target) ?? target.pos, [target], 0);
   return [...(toucheSansJet(joue)
-    ? toucherDuSortGaranti(get, set, caster, [target, ...voisins], joue, sl)
+    ? toucherDuSortGaranti(get, set, caster, [...hebergerLesCibles(get, set, [target, ...voisins])], joue, sl)
     : jouerLeSortLance(get, set, caster, target, spell, sl, des, voisins)), entreeDIncantation(caster, spell, { genre: 'lance', dr: sl, garanti: true })];
 }
 

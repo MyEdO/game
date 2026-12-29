@@ -2,6 +2,7 @@
  * États (conditions) — Livre de base, chapitre « États ».
  * Gestion minimale pour le combat tactique : ajout, empilement, retrait.
  */
+import { solderLesCritiques } from './suiviDesCritiques';
 import {
   elanDe,
   perdreLElan,
@@ -80,7 +81,6 @@ import { groupAdvantage } from './advantagePool';
 import { bonus, effectiveChar, effectPool, poolDeNonCumul, retenirParPool, blessuresDeFeu, blessuresReconciliees } from './characteristics';
 import { estDeFeu, typesDeLArme } from './typesDeDegats';
 import { DE_CENT, DE_DIX, type DiceSpec } from './dice';
-import { solderLesCritiques } from './suiviDesCritiques';
 import { trouveDans } from './milieux';
 import {
   annulateurDeSequelles,
@@ -89,10 +89,10 @@ import {
   passifsSubis,
   passiveGlobalTestParts,
   montantDuTestMod,
-  settleHealedCriticals,
   leverLesSequellesPassageres,
   opsDuPorteur,
   passifsAvecLesTraits,
+  settleHealedCriticals,
 } from './trauma';
 import { incomingDamageNullified } from './mitigation';
 import {
@@ -1004,10 +1004,10 @@ export function opsPassivesDe(c: Combatant, cat: Catalogue): OpPassive[] {
   ];
 }
 
-/** `c` est-il immunisé à l'État `id` : une op `conditionWard` de ses ops passives (`opsPassivesDe`), ou une armure complète qui résiste
- *  à son Type (`etatEcarteParLArmure`). HEPG 09 l.80 ; EERC 008 l.41 ; ZI 13 l.573, l.687 ; AA 06 l.519 */
+/** `c` est-il immunisé à l'État `id` : un objet, qui n'en subit aucun (`isObjet`), une op `conditionWard` de ses ops passives (`opsPassivesDe`), ou une armure complète qui résiste
+ *  à son Type (`etatEcarteParLArmure`). LDB 16 l.5 ; HEPG 09 l.80 ; EERC 008 l.41 ; ZI 13 l.573, l.687 ; AA 06 l.519 */
 export function immuniseALEtat(c: Combatant, id: string, cat: Catalogue): boolean {
-  return etatEcarteParLArmure(c, id, undefined, cat) || opsPassivesDe(c, cat).some((op) => op.op === 'conditionWard' && op.etats.some((e) => e === id));
+  return isObjet(c) || etatEcarteParLArmure(c, id, undefined, cat) || opsPassivesDe(c, cat).some((op) => op.op === 'conditionWard' && op.etats.some((e) => e === id));
 }
 
 /** La pose de `n` pions de `id` sur `c` : son fait, l'élan que la pose fait perdre, puis ses suites, à la `source` de
@@ -1024,7 +1024,7 @@ export function poserLEtat(c: Combatant, id: string, n: number, cat: Catalogue, 
   let perte: FaitDAvantage | null = null;
   const entite = m.source?.entite;
   if (etatReserveALaMagie(c, id, cat) && !m.pose?.magique && !suiteDUnMalMagique(c, entite, cat)) return [entreeDeSansObjet(nomDe(c), { op: 'condition', etat: id, magieSeule: true })];
-  const provenance = entite?.kind === 'etat' ? objetDeLEtat(c, entite.id) : entite && ['objet', 'sort', 'priere', 'regle'].includes(entite.kind) || entite?.lancer ? entite : undefined;
+  const provenance = entite?.kind === 'etat' ? objetDeLEtat(c, entite.id) : entite && ['objet', 'sort', 'priere', 'regle', 'symptome'].includes(entite.kind) || entite?.lancer ? entite : undefined;
   const faits = faitsDesPoses(c, [id], () => { perte = poserEtat(c, id, n, m.auteur ?? null, { ...m.pose, ...(provenance && { source: provenance }) }, m.duree, cat, suites); });
   const duree = m.duree && dureeDuFait(m.duree);
   return [
@@ -1271,7 +1271,7 @@ export function isMagicallyAsleep(c: Combatant): boolean {
 export type PorteeDuTest = Pick<EtatTestCtx, 'skill' | 'contexte' | 'psych' | 'vsGroups' | 'psychGroups' | 'domaine' | 'menace'>;
 
 /** La portée d'un `testMod`, passif ou effet actif. */
-type PorteeDuModificateur = Pick<Extract<GameOp, { op: 'testMod' }>, 'contexte' | 'saufContexte' | 'menace' | 'siVise'> & { skills?: readonly { readonly id: string }[]; psychTypes?: readonly string[]; groupes?: readonly string[]; domains?: readonly string[] };
+type PorteeDuModificateur = Pick<Extract<GameOp, { op: 'testMod' }>, 'contexte' | 'saufContexte' | 'menace' | 'siVise'> & { skills?: readonly { readonly id: string; readonly spec?: string }[]; psychTypes?: readonly string[]; groupes?: readonly string[]; domains?: readonly string[] };
 
 /** Un `testMod` borné aux Compétences `skills`, au contexte `contexte` ou à tout autre que `saufContexte`, sous le contexte
  *  `psych` aux Traits Psychologiques `psychTypes`, sous le contexte `incantation` aux Domaines `domains`, aux Tests qui résistent
@@ -1280,7 +1280,7 @@ type PorteeDuModificateur = Pick<Extract<GameOp, { op: 'testMod' }>, 'contexte' 
  *  lit au Contre-sort seul (`drContreLeSortQuiVise`).
  *  LDB 09 l.126 ; CRB 028 l.220 ; DSLF 060 l.49 ; GMB 23 l.23 ; HEPG 16 l.42 ; HEPG 30 l.57 ; MSRC 04 l.128 ; RM 48 l.183 */
 export function porteeDuTestMod(portee: PorteeDuModificateur, ctx: PorteeDuTest, cat: Catalogue): boolean {
-  return !portee.siVise && (portee.skills == null || portee.skills.some((r) => r.id === ctx.skill))
+  return !portee.siVise && (portee.skills == null || portee.skills.some((r) => ctx.skill !== undefined && refCouvre(r, ctx.skill)))
     && (portee.contexte == null || contexteTenu(portee.contexte, ctx, cat))
     && (portee.saufContexte == null || !contexteTenu(portee.saufContexte, ctx, cat))
     && (portee.menace == null || portee.menace === ctx.menace)
@@ -1431,7 +1431,7 @@ export type SujetDAvantage = SujetDeLaLigneTests & Omit<EtatTestCtx, 'skill' | '
  *  donne l'Avantage ou le dé des unités (`matchApplies`, `whenHolds` pour ses Conditions). Seul lieu qui les rend.
  *  CRB 024 l.50-54 ; CRB 115 l.62 ; CRB 021 l.5, l.680 */
 export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds: JugeDesConditions, cat: Catalogue): LigneDeSource[] {
-  const ctx: EtatTestCtx = { ...sujet, skill: sujet.skill?.id, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) };
+  const ctx: EtatTestCtx = { ...sujet, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) };
   const sources: { ref: CodexTarget; sens: LigneDeSource['sens'] }[] = [
     ...passifsAvecLesTraits(c, cat).flatMap((m) => (m.op.op === 'testMod' && (m.op.unite === 'avantage' || (m.op.unite === 'desavantage' && m.kind !== 'etat')) && m.src && etatScopeApplies(c, m.op, ctx, cat) ? [{ ref: m.src, sens: m.op.unite }] : [])),
     ...effectiveTalents(c, cat)
@@ -1506,7 +1506,7 @@ export function cransPassifs(c: Combatant, ctx: EtatTestCtx, difficulty: Difficu
 /** Ce que les effets actifs (`drDesEffets`) et les crans de Difficulté des passifs (`cransPassifs`) de `c` ajoutent à son Test
  *  `sujet` de Difficulté `difficulty` : lu par la ligne d'un jet et par le dé jeté sans elle. LDB 12 l.92-94 ; CRB 024 l.58-75 */
 export function lignesDuTesteur(c: Combatant, sujet: SujetContextualise & Pick<EtatTestCtx, 'sense'>, difficulty: Difficulty, cat: Catalogue): ModificateursDuTest {
-  const ctx: EtatTestCtx = { ...contexteDesEtats(c, sujet, sujet.sense, cat), skill: sujet.skill?.id };
+  const ctx = contexteDesEtats(c, sujet, sujet.sense, cat);
   const lues: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   verser(lues, ...drDesEffets(c, ctx, cat), ...cransPassifs(c, ctx, difficulty, cat));
   return lues;
@@ -1585,7 +1585,7 @@ export function isMovementSkill(skill: string | undefined = undefined, cat: Cata
 /** CONTEXTE d'un Test lu par le pool d'États (LDB 16 l.13) : Compétence testée, sens sollicité,
  *  maladie à laquelle le Test résiste, déplacement déclaré, Caractéristique testée (absente : celle de la Compétence),
  *  portée de l'attaque quand le Test en est une. */
-export interface EtatTestCtx { skill?: string; sense?: PairedSense; disease?: string; movement?: boolean; characteristic?: CharKey; attaque?: Exclude<PorteeDAssaut, 'all'>; contexte?: ContexteDeTest; psych?: string;
+export interface EtatTestCtx { skill?: RefDesignee; sense?: PairedSense; disease?: string; movement?: boolean; characteristic?: CharKey; attaque?: Exclude<PorteeDAssaut, 'all'>; contexte?: ContexteDeTest; psych?: string;
   /** Le Domaine d'une incantation (`JetDeTest.domaine`). */
   domaine?: string;
   /** Les Groupes de l'interlocuteur du Test (`FlowTest.vsGroups`). */
@@ -1610,11 +1610,11 @@ export interface EtatTestCtx { skill?: string; sense?: PairedSense; disease?: st
 /** Le Test implique-t-il un déplacement (LDB 16 l.35, l.64) ? Compétence classée `movement`, ou Test que
  *  l'appelant déclare tel (`movement` — l'Empoignade, LDB 16 l.64). */
 function impliqueDeplacement(ctx: EtatTestCtx, cat: Catalogue): boolean {
-  return !!ctx.movement || isMovementSkill(ctx.skill, cat);
+  return !!ctx.movement || isMovementSkill(ctx.skill?.id, cat);
 }
 
 /** La Caractéristique du Test `ctx` : celle qu'il nomme, sinon celle de sa Compétence. */
-const caracteristiqueDuTest = (ctx: PorteeDuTest & Pick<EtatTestCtx, 'characteristic'>, cat: Catalogue): CharKey | undefined => ctx.characteristic ?? entreeDe('skills', ctx.skill, cat)?.characteristic;
+const caracteristiqueDuTest = (ctx: PorteeDuTest & Pick<EtatTestCtx, 'characteristic'>, cat: Catalogue): CharKey | undefined => ctx.characteristic ?? entreeDe('skills', ctx.skill?.id, cat)?.characteristic;
 
 /** Une pénalité d'État RESTREINTE pèse-t-elle sur ce Test ? Sens (LDB 16 l.29, l.45) : la Compétence
  *  l'implique (`SkillData.senses`) et le Test, s'il nomme son sens, nomme celui-là. Déplacement (LDB 16 l.35, l.64). Contexte et Trait Psychologique
@@ -1622,7 +1622,7 @@ const caracteristiqueDuTest = (ctx: PorteeDuTest & Pick<EtatTestCtx, 'characteri
  *  (LDB 16 l.105) : le Test résiste à l'une des maladies visées. Compétences visées ou exclues (LDB 16 l.52 ;
  *  CRB 042 l.61), Caractéristique (CRB 042 l.47), Test d'attaque (CRB 036 l.169), Condition jugée sur le testeur `c` et l'autre
  *  partie (`contexteDuTesteur`, ADE3 34 l.55). */
-function etatScopeApplies(c: Combatant, op: Extract<OpPassive, { op: 'testMod' }>, ctx: EtatTestCtx, cat: Catalogue): boolean {
+export function etatScopeApplies(c: Combatant, op: Extract<OpPassive, { op: 'testMod' }>, ctx: EtatTestCtx, cat: Catalogue): boolean {
   return !(op.usage === 'auChoix' && ctx.joue !== op) && !malusTu(c, caracteristiqueDuTest(ctx, cat), op.unite === 'desavantage' ? -1 : op.amount) && porteeAtteinte(c, op, ctx, cat);
 }
 
@@ -1633,8 +1633,8 @@ type PorteeDUnPassif = PorteeDuModificateur & Pick<Extract<GameOp, { op: 'testMo
 function porteeAtteinte(c: Combatant, op: PorteeDUnPassif, ctx: EtatTestCtx, cat: Catalogue): boolean {
   if (!porteeDuTestMod(op, ctx, cat)) return false;
   if (op.movementOnly && !impliqueDeplacement(ctx, cat)) return false;
-  if (op.sense && !(entreeDe('skills', ctx.skill, cat)?.senses?.includes(op.sense) && (ctx.sense == null || ctx.sense === op.sense))) return false;
-  if (op.exceptSkills?.some((r) => r.id === ctx.skill)) return false;
+  if (op.sense && !(entreeDe('skills', ctx.skill?.id, cat)?.senses?.includes(op.sense) && (ctx.sense == null || ctx.sense === op.sense))) return false;
+  if (op.exceptSkills?.some((r) => r.id === ctx.skill?.id)) return false;
   if (op.characteristic && op.characteristic !== caracteristiqueDuTest(ctx, cat)) return false;
   if (op.attaque && !(ctx.attaque && (op.attaque === 'all' || op.attaque === ctx.attaque))) return false;
   if (op.diseases && !op.diseases.some((id) => id === ctx.disease)) return false;
@@ -1642,18 +1642,13 @@ function porteeAtteinte(c: Combatant, op: PorteeDUnPassif, ctx: EtatTestCtx, cat
 }
 
 /** Ce que la portée d'un `testMod` de `c` lit de son jet `jet` ; `null` : un jet qui n'est pas un Test. */
-function contexteDuJetDe(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat: Catalogue): EtatTestCtx | null {
+export function contexteDuJetDe(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat: Catalogue, monde?: () => ConditionCtx['monde']): EtatTestCtx | null {
   const { teste, contexte, psych, domaine, menace, attaque, autrePartie } = jet;
   return 'puissance' in teste ? null : {
-    skill: teste.skill?.id, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, psych, domaine, menace, autrePartie,
+    skill: teste.skill, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, psych, domaine, menace, autrePartie,
     ...(attaque ? { attaque: attaque.mode, autrePartie: attaque.contre } : {}),
+    get monde() { return monde?.(); },
   };
-}
-
-/** Les effets de `c` dont un `testMod` ne sert qu'au prochain Test de sa portée, et que le jet `jet` éteint. VDM 07 l.439 */
-export function prochainsConsommes(c: Combatant, jet: JetDeTest, cat: Catalogue): ActiveEffect[] {
-  const ctx = contexteDuJetDe(c, jet, cat);
-  return ctx ? effetsAgissants(c).filter((e) => e.passive?.some((o) => o.op === 'testMod' && o.usage === 'prochain' && etatScopeApplies(c, o, ctx, cat))) : [];
 }
 
 /** Les ops `issueDuTest` de portée `ctx`, d'une Empoignade déclarée si `empoigne`, sinon de tout autre Test. */
@@ -1667,10 +1662,10 @@ const donneLIssue = (c: Combatant, op: GameOp, ctx: EtatTestCtx, empoigne: boole
 const issueDe = ({ plancher, reussite, echec }: Extract<GameOp, { op: 'issueDuTest' }>): IssueImposee => ({ plancher, reussite, echec });
 
 /** Les issues que les passifs de `c` donnent à son jet `jet` (`issueDuTest`), hors celles qu'il choisit de jouer
- *  (`modificateurAuChoix`), chacune une source que son dé lit ; `empoigne` : celles de son attaque d'Empoignade.
- *  LDB 43 l.162, l.204 ; VDM 09 l.362 */
-export function issuesDuTest(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat: Catalogue, empoigne = false): LigneDeSource[] {
-  const ctx = contexteDuJetDe(c, jet, cat);
+ *  (`modificateurAuChoix`), chacune une source que son dé lit ; `empoigne` : celles de son attaque d'Empoignade ; `monde` : celui où il
+ *  se jette, que lit leur Condition. LDB 43 l.162, l.204 ; VDM 09 l.362 */
+export function issuesDuTest(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat: Catalogue, empoigne = false, monde?: () => ConditionCtx['monde']): LigneDeSource[] {
+  const ctx = contexteDuJetDe(c, jet, cat, monde);
   if (!ctx) return [];
   return passifsAvecLesTraits(c, cat).flatMap(({ op, src }) => {
     if (!donneLIssue(c, op, ctx, empoigne, cat) || op.usage) return [];
@@ -1761,12 +1756,12 @@ export function activeCharTestMod(c: Combatant, ck: import('./types').CharKey, c
 }
 /** Pénalité aux Tests HORS COMBAT de la Compétence `skill`, en lignes nommées : celles de `combatTestPenaltyParts`, lues au
  *  contexte de ce Test. `testStatePenalty` en est la somme. */
-export const testStatePenaltyParts = (c: Combatant, skill: string | undefined = undefined, ctx: Omit<EtatTestCtx, 'skill'> = {}, cat: Catalogue = catalogueDuProcessus()): ModLine[] =>
+export const testStatePenaltyParts = (c: Combatant, skill: RefDesignee | undefined = undefined, ctx: Omit<EtatTestCtx, 'skill'> = {}, cat: Catalogue = catalogueDuProcessus()): ModLine[] =>
   combatTestPenaltyParts(c, { ...ctx, skill }, cat);
 
 /** Σ de `testStatePenaltyParts` — la VALEUR que roule `testValue` (l'affichage et le jet ne peuvent
  *  pas diverger : ils lisent les mêmes composantes), miroir de `combatTestPenalty`. */
-export function testStatePenalty(c: Combatant, skill: string | undefined = undefined, ctx: Omit<EtatTestCtx, 'skill'> = {}, cat: Catalogue = catalogueDuProcessus()): number {
+export function testStatePenalty(c: Combatant, skill: RefDesignee | undefined = undefined, ctx: Omit<EtatTestCtx, 'skill'> = {}, cat: Catalogue = catalogueDuProcessus()): number {
   return testStatePenaltyParts(c, skill, ctx, cat).reduce((s, p) => s + p.value, 0);
 }
 
@@ -1787,8 +1782,8 @@ export function incomingAdvantage(target: Combatant, attaque: Weapon['type'], ca
 
 /** Ce que les STATUTS portés (États, Psychologie) et les effets portés ou projetés (op `restriction`) ôtent à `c` — lu
  *  en DONNÉES (`gatingDeStatutSchema`), jamais par-nom. Seule lecture. Agrégation : `sansCouvertDeStructure`, `rampe`,
- *  `augmentations`, `vol`, les `ambitions` et les portées `interdit` sont des OU ; `cannotDefend` : `true` d'un seul l'emporte, sinon les
- *  Compétences de chacun s'ajoutent ; `noAction`, `interdit`, `competences` et `determination` nomment qui les
+ *  `augmentations`, `vol`, `gratuites`, les `ambitions` et les portées `interdit` sont des OU ; `cannotDefend` : `true` d'un seul l'emporte, sinon les
+ *  Compétences de chacun s'ajoutent ; `noAction`, `interdit`, `competences`, `elan` et `determination` nomment qui les
  *  impose ; le Mouvement prend le PIRE
  *  (`none` > `crawl` > `half` > normal). `crawl` (LDB 16 l.35) est une moitié de Mouvement (`effectiveMovement`)
  *  qui ferme en plus la Course (`refusDeCourse`). `sauf` : les États que le lecteur écarte. */
@@ -1798,12 +1793,13 @@ export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: Cond
   noAction: NomDeDonnee | undefined; cannotDefend: boolean | readonly RefDesignee[]; sansCouvertDeStructure: boolean; movement: MouvementDuStatut; rampe: boolean;
   interdit: ReadonlyMap<Exclude<PorteeDAssaut, 'all'>, NomDeDonnee>; competences: readonly { skill: RefDesignee; source: NomDeDonnee }[];
   augmentationsIgnorees: boolean; determination: NomDeDonnee | undefined; volInterdit: boolean; ambitions: ReadonlySet<string>;
+  elanIntransmissible: NomDeDonnee | undefined; gratuitesPerdues: boolean;
 } {
   let noAction: NomDeDonnee | undefined; let rampe = false; let cannotDefend: boolean | readonly RefDesignee[] = false; let sansCouvertDeStructure = false; let movement: MouvementDuStatut = 'normal';
   const interdit = new Map<Exclude<PorteeDAssaut, 'all'>, NomDeDonnee>();
   const competences: { skill: RefDesignee; source: NomDeDonnee }[] = [];
   let augmentationsIgnorees = false; let determination: NomDeDonnee | undefined; let volInterdit = false;
-  const ambitions = new Set<string>();
+  const ambitions = new Set<string>(); let elanIntransmissible: NomDeDonnee | undefined; let gratuitesPerdues = false;
   const apply = (g: GatingDeStatut | undefined, nom: string): void => {
     if (!g) return;
     const source = dataLabel(nom);
@@ -1818,11 +1814,13 @@ export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: Cond
     if (g.determination) determination ??= source;
     if (g.vol) volInterdit = true;
     for (const id of g.ambitions ?? []) ambitions.add(id);
+    if (g.elan) elanIntransmissible ??= source;
+    if (g.gratuites) gratuitesPerdues = true;
   };
   for (const cond of etatsQuiAgissent(c)) if (!sauf?.(cond)) apply(entreeDe('etats', cond.id, cat)?.gating, libelleDeRef('etats', { id: cond.id }, undefined, cat));
   for (const p of afflictionsDe(c, cat)) apply(entreeDe('psychologies', p.type, cat)?.gating, libelleDeRef('psychologies', { id: p.type }, undefined, cat));
   for (const m of passifsSubis(c, cat)) if (m.op.op === 'restriction') apply(m.op.gating, passivePartLine(m, 0, cat).label);
-  return { noAction, cannotDefend, sansCouvertDeStructure, movement, rampe, interdit, competences, augmentationsIgnorees, determination, volInterdit, ambitions };
+  return { noAction, cannotDefend, sansCouvertDeStructure, movement, rampe, interdit, competences, augmentationsIgnorees, determination, volInterdit, ambitions, elanIntransmissible, gratuitesPerdues };
 }
 
 /** Ce que les effets portés ou projetés imposent au tour de `c` (op `tourImpose`), chacun nommé, avec le lanceur et le Sort qui

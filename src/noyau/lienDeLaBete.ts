@@ -43,6 +43,7 @@ import { devoirLaSemaine } from './dressageDInterlude';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { bulkCarriers, persistCarriersCargo } from './carriers';
+import { removeEntities } from './combatPlacement';
 import { membreParId } from './compagnies';
 import { lotDeLObjet, patchDuTransfert } from './monde/carrier';
 import { ecrireActeur, inBattleId } from './monde/combatants';
@@ -215,7 +216,7 @@ function creer(get: Get, set: Set, maitre: Combatant, { creation }: Extract<Game
 }
 
 /** Emmène avec son lanceur chaque bête de `sorties` qu'un Sort a mise à porter (op `allegeance.portage`) et qui n'est encore à
- *  personne : une possession, sous son corps au sortir de la rencontre. Rend ses entrées et les ids emmenés. ADE3 34 l.29 */
+ *  personne : une possession, sous son corps au sortir de la rencontre, ou dès le Sort hors combat. Rend ses entrées et les ids emmenés. ADE3 34 l.29 */
 export function emmenerLesBetesDeCharge(get: Get, set: Set, sorties: readonly Combatant[]): { emmenees: string[]; applique: EntreeDuJournal[] } {
   const emmenees: string[] = [];
   const applique: EntreeDuJournal[] = [];
@@ -276,7 +277,13 @@ function neTenirQuUneBeteDeCharge(get: Get, set: Set, cible: Combatant, lanceur:
 export function crochetDuLien(get: Get, set: Set): Required<Pick<OpsCtx, 'onBetePossedee'>> {
   return {
     onBetePossedee: (cible, op, ctx) => {
-      if (op.op === 'allegeance') return neTenirQuUneBeteDeCharge(get, set, cible, garanti(ctx.caster, cible.id, 'lanceur du portage').id);
+      if (op.op === 'allegeance') {
+        const reparties = neTenirQuUneBeteDeCharge(get, set, cible, garanti(ctx.caster, cible.id, 'lanceur du portage').id);
+        if (get().battle) return reparties;
+        const { emmenees, applique } = emmenerLesBetesDeCharge(get, set, [cible]);
+        removeEntities(get, set, emmenees);
+        return [...reparties, ...applique];
+      }
       if (op.op === 'naitreLeFamilier') return creer(get, set, cible, op);
       const bete = beteVivante(get(), cible.id);
       if (!bete) return [];

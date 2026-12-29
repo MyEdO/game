@@ -42,8 +42,8 @@ export const VOIE_MARITIME: Voie = 'mer';
 
 /** Modificateur du navire posé par l'op `navireMod` : levé au carénage (`carenage`), au prochain événement de
  *  bord (`evenementDeBord`) ou à son échéance d'horloge (minute `gameTime`). `evite` : les périls que le navire
- *  ne heurte pas. MDG 15 l.152, l.154, l.171, l.172 */
-export interface ModificateurDuNavire { label: string; m?: number; manDR?: number; evite?: string[]; jusqua: 'carenage' | 'evenementDeBord' | number }
+ *  ne heurte pas ; `intact` : ni sa coque ni ses voiles ne cassent en route. MDG 15 l.152, l.154, l.171, l.172 ; ISS 14 l.19 */
+export interface ModificateurDuNavire { label: string; m?: number; manDR?: number; evite?: string[]; intact?: true; jusqua: 'carenage' | 'evenementDeBord' | number }
 /** Météo imposée au navire par l'op `meteoImposee`, jusqu'à son échéance d'horloge (minute `gameTime`).
  *  MDG 15 l.153, l.156, l.158, l.166, l.170, l.248, l.256 */
 export interface MeteoImposeeDuNavire { label: string; jusqua: number; meteo?: MeteoImposee; ventInverse?: true; aggravation?: AggravationMeteo }
@@ -57,6 +57,8 @@ export const modificateursApresUnEvenement = (mods: readonly ModificateurDuNavir
 /** Le modificateur actif à la minute `now` qui fait éviter le péril `perilId`, s'il y en a un. PUR. */
 export const evitementDuPeril = (mods: readonly ModificateurDuNavire[] | undefined, now: number, perilId: string): ModificateurDuNavire | undefined =>
   modificateursActifs(mods, now).find((m) => m.evite?.includes(perilId));
+/** Un modificateur actif à la minute `now` garde-t-il le navire de la casse ? ISS 14 l.19. PUR. */
+export const navireIntact = (mods: readonly ModificateurDuNavire[] | undefined, now: number): boolean => modificateursActifs(mods, now).some((m) => m.intact);
 /** Les modificateurs levés au carénage (« jusqu'à ce que la coque soit raclée », MDG 15 l.152). PUR. */
 export const modificateursAuCarenage = (mods: readonly ModificateurDuNavire[] | undefined): ModificateurDuNavire[] =>
   (mods ?? []).filter((m) => m.jusqua === 'carenage');

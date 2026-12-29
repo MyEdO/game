@@ -249,7 +249,7 @@ function acheverLeMouvementImpose(get: Get, set: SetFn, c: Combatant, chemin: Pt
   checkBattleOver(get, set);
 }
 
-/** Émet `onZeroWounds` UNE fois par chute des Blessures de `c` à 0 : celle que la bascule a notée avec sa cause
+/** Émet `onBlessuresRegagnees` quand `c` vient d'en regagner (`blessuresRegagnees`), puis `onZeroWounds` UNE fois par chute des Blessures de `c` à 0 : celle que la bascule a notée avec sa cause
  *  (`reduitAZero`), sinon ses Blessures trouvées à 0 (garde `zeroNotifie`, réarmée quand elles remontent) ; ce que
  *  l'événement met hors de combat l'est par l'auteur de la chute (LDB 85 l.98 ; EDOC 13 l.443 ; #5578). Puis
  *  `onSlain` UNE seule fois pour un combattant mis HORS DE COMBAT — effets de DONNÉE
@@ -263,6 +263,10 @@ function notifySlain(get: Get, set: SetFn, c: Combatant): { actorId: string; lin
   const lines: EntreeDuJournal[] = [];
   const sink = (entree: EntreeDuJournal) => lines.push(entree);
   const parActeur = [{ actorId: c.id, lines }];
+  if (c.blessuresRegagnees) {
+    delete c.blessuresRegagnees;
+    emitCombatEvent('onBlessuresRegagnees', { get, set, battle: get().battle, self: c, sink });
+  }
   const chute = c.reduitAZero;
   delete c.reduitAZero;
   const aZero = c.wounds.current <= 0;
@@ -275,7 +279,7 @@ function notifySlain(get: Get, set: SetFn, c: Combatant): { actorId: string; lin
   if (aZero) c.zeroNotifie = true;
   else delete c.zeroNotifie;
   const debout = !isOutOfAction(c, get().catalogue);
-  if (debout) delete c.corpsPerdu;
+  if (debout) { delete c.corpsPerdu; delete c.ameBannie; }
   if (debout || absentDuMonde(c)) delete c.slainNotified;
   else if (!c.slainNotified) {
     c.slainNotified = true;
@@ -340,7 +344,7 @@ export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
       touche = true;
     }
     if (retarderLaMort(battle, c, catalogue)) { touche = true; continue; }
-    touche ||= !!c.reduitAZero;
+    touche ||= !!c.reduitAZero || !!c.blessuresRegagnees;
     const gardes = [c.zeroNotifie, c.slainNotified, c.mortNotifiee];
     for (const { actorId, lines } of notifySlain(get, set, c)) if (lines.length) journaliser(get, set, lines, 'mort', { actorId });
     delete c.dernierCoup;
@@ -482,7 +486,7 @@ interface CombatEndDiseaseTest extends EpreuveDeMaladie { entry: ContractionEntr
  */
 function decideCombatEndHeroTests(
   c: Combatant, worstCorruption: ExposureLevel | null, jour: number, cat: Catalogue,
-): { diseases: CombatEndDiseaseTest[]; aTirer: EpreuveATirer[]; corruption: ExposureLevel | null } {
+): { diseases: CombatEndDiseaseTest[]; aTirer: EpreuveATirer[]; corruption: ExposureLevel | null; contenue?: Difficulty } {
   const dm = regle('maladie-mode', cat) as string;
   const diseases: CombatEndDiseaseTest[] = [];
   // Infection Mineure post-critique (LDB 20 l.90) : Résistance Très Facile (+60) — sauf blessure PANSÉE
@@ -503,8 +507,9 @@ function decideCombatEndHeroTests(
   diseases.push(...tests);
   c.diseaseExposure = undefined;
   const corruption = pireExposition([worstCorruption, c.corruptionExposure]);
-  c.corruptionExposure = undefined;
-  return { diseases, aTirer, corruption: !c.dead && recoitLaCorruption(c, cat) ? corruption : null };
+  const contenue = corruption === worstCorruption ? undefined : c.corruptionContenue;
+  c.corruptionExposure = c.corruptionContenue = undefined;
+  return { diseases, aTirer, corruption: !c.dead && recoitLaCorruption(c, cat) ? corruption : null, ...(contenue ? { contenue } : {}) };
 }
 
 /** Les Tests de Contraction que doivent les `expositions` du `porteur` (op `exposeDisease`) le jour `jour` :
@@ -658,7 +663,7 @@ export function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readon
     }
   }
   inlineLines.push(...drainPendingLog(get, set).map((e) => e.entree));
-  const exposes = new Map<string, { c: Combatant; niveau: NonNullable<ReturnType<typeof decideCombatEndHeroTests>['corruption']> }>();
+  const exposes = new Map<string, { c: Combatant; niveau: NonNullable<ReturnType<typeof decideCombatEndHeroTests>['corruption']>; contenue?: Difficulty }>();
   for (const c of combattants) {
     if (c.dead || !(followsCharacterRules(c) || possessionEnJeu(get(), c.id)?.nature === 'bete')) continue; // LDB 18 l.5 ; LDB 20 l.14, l.25, l.206 ; #143 ; #6306
     const decided = decideCombatEndHeroTests(c, affrontee, dayIndex(get().gameTime), get().catalogue);
@@ -677,12 +682,12 @@ export function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readon
       pousseSi(monos, step);
     }
     steps.push(...etapesDesEpreuves(c.id, decided.aTirer, steps.length, get().catalogue));
-    if (decided.corruption) exposes.set(c.id, { c, niveau: decided.corruption });
+    if (decided.corruption) exposes.set(c.id, { c, niveau: decided.corruption, contenue: decided.contenue });
   }
   // ADE3 70 l.47
-  for (const { c, niveau } of [...exposes.values()]) for (const lie of liesParLaCorruption(get(), c)) if (!exposes.has(lie.id)) exposes.set(lie.id, { c: lie, niveau });
-  for (const { c, niveau } of exposes.values()) {
-    pousseSi(monos, etapeDExposition(c, { niveau }, 'physique', undefined, undefined, get().catalogue));
+  for (const { c, niveau, contenue } of [...exposes.values()]) for (const lie of liesParLaCorruption(get(), c)) if (!exposes.has(lie.id)) exposes.set(lie.id, { c: lie, niveau, contenue });
+  for (const { c, niveau, contenue } of exposes.values()) {
+    pousseSi(monos, etapeDExposition(c, { niveau }, 'physique', contenue, undefined, get().catalogue));
   }
   // Rangée qui rejoint la cascade influençable : porteur SURFACÉ (#1262 — le héros d'un autre siège en
   // est, c'est SON joueur qui roule) et pas hors d'action, sinon par sa fuite. `isOutOfAction` est le critère MÉTIER du

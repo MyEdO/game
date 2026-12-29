@@ -5,11 +5,19 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { AttaqueJetee, AttaqueDue } from '../pendings/attaque';
 import type { PendingBladeTrap } from '../pendings/incident';
 import type { DefenseDue } from '../pendings/defense';
-import type { CascadeStep } from '../pendings/cascade';
 import type { SuiteDeCoup } from '../pendings/coup';
 import type { Combatant, Weapon } from '../../engine/types';
 import { t as tr } from '../../i18n';
-import { DEFENSE_LABEL, bestRangedDefense, rangedDefenseModes, crowdMod, frozenDifficulty, hydrateAttackTR } from '../../engine/combat';
+import {
+  DEFENSE_LABEL,
+  bestRangedDefense,
+  composeAttack,
+  crowdMod,
+  defenseTargetMods,
+  frozenDifficulty,
+  hydrateAttackTR,
+  rangedDefenseModes,
+} from '../../engine/combat';
 import type { AttackResult, RollBreakdown, LignesDeDefense } from '../../engine/combat';
 import { reachTiles } from '../../engine/engagement';
 import { spendableAdvantage } from './advantagePool';
@@ -154,19 +162,28 @@ function etapeDeDefense(get: Get, due: DefenseDue, id = idDansLaSequence(get, 'd
   const commun = { id, kind: 'jetDeDefense', label: tr('step.defense'), icon: 'action/se-defendre', meta: { defense: due, jetAuCoup: true, differeLaSuite: true } } as const;
   if (due.renonce || due.sansOpposition) return displayStep({ ...commun, actorId: due.defenderId });
   const actor = garanti(porteurParId(s, due.defenderId), due.defenderId, 'défenseur');
+  const [parryWeapon, sub] = [parryWeaponOf(actor, due, cat), defenseSubOf(s, actor, due)];
+  const defCompo = composeAttack(defenseTargetMods(actor, due.mode, due.defenseEnv, parryWeapon, due.weapon, cat, sub), cat);
   return monoStep({
-    ...commun, actor, enDefense: true, difficulty: 'intermediaire', rollLabel: libelleDeLaDefense(due, cat), stake: stakeRef('flux', 'defense-opposee', undefined, cat),
-    montee: ligneDeDefense(actor, { mode: due.mode, parryWeapon: parryWeaponOf(actor, due, cat), vsWeapon: due.weapon, defenseEnv: due.defenseEnv, sub: defenseSubOf(s, actor, due) }, cat),
+    ...commun, meta: { ...commun.meta, defense: { ...due, defCompo } }, actor, enDefense: true, difficulty: 'intermediaire', rollLabel: libelleDeLaDefense(due, cat), stake: stakeRef('flux', 'defense-opposee', undefined, cat),
+    montee: ligneDeDefense(actor, { mode: due.mode, parryWeapon, vsWeapon: due.weapon, defenseEnv: due.defenseEnv, sub }, cat),
     teste: testeDeLaDefense(actor, due, cat),
   }, cat);
 }
 
-/** Ouvre l'étape de la défense `due`, son jet déjà posé quand `jete` le porte ; faux quand la porte la refuse : le coup se
+/** L'étape de défense `step`, son jet tombé au détail `jete`, avec les modificateurs qu'il a comptés. LDB 12 l.40 */
+function dejaJetee(step: BuiltCascadeStep, jete: RollBreakdown): BuiltCascadeStep {
+  const { roll, sl, success, modsDR } = jete;
+  const defense = garanti(step.meta?.defense, step.id, 'défense de l’étape');
+  return { ...step, result: { roll, sl, success, ...cibleMesuree(jete) }, modsDR, meta: { ...step.meta, defense: { ...defense, defCompo: frozenDifficulty(jete) } } };
+}
+
+/** Ouvre l'étape de la défense `due`, son jet déjà posé quand `jete` en porte le détail ; faux quand la porte la refuse : le coup se
  *  résout sans elle. */
-function ouvrirLaDefense(get: Get, set: SetFn, due: DefenseDue, jete?: NonNullable<CascadeStep['result']>): boolean {
+function ouvrirLaDefense(get: Get, set: SetFn, due: DefenseDue, jete?: RollBreakdown): boolean {
   const step = etapeDeDefense(get, due);
   if (!step) return false;
-  openSequence(get, set, { title: tr('step.defense'), icon: 'action/se-defendre', purpose: 'combat', steps: [jete ? { ...step, result: jete } : step] });
+  openSequence(get, set, { title: tr('step.defense'), icon: 'action/se-defendre', purpose: 'combat', steps: [jete ? dejaJetee(step, jete) : step] });
   return true;
 }
 
@@ -228,7 +245,7 @@ export function ouvrirLaRelanceDuCoup(get: Get, set: SetFn, attacker: Combatant,
     mode: dd?.mode ?? 'parade', ...(res.parryWeapon?.uid ? { parryWeaponUid: res.parryWeapon.uid } : {}), ...(dd ? {} : { sansOpposition: true }),
     suite: { mode: 'machine', coup: suite },
   };
-  return ouvrirLaDefense(get, set, due, dd && { roll: dd.roll, sl: dd.sl, success: dd.success, ...cibleMesuree(dd) });
+  return ouvrirLaDefense(get, set, due, dd);
 }
 
 /** Qui se défend à la fenêtre d'un coup de mêlée sur `cible`, et comment : `defenseur` à la place de son véhicule

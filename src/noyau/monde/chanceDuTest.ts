@@ -44,7 +44,7 @@ export const chanceAuContact = (auteur: Combatant, cible: Combatant, cat: Catalo
  *  fiche y apporte (`modulationDeLaFiche`, `null` si elle l'impose raté). */
 export function testAttendu(c: Combatant, sujet: SujetContextualise, difficulty: Difficulty, cat: Catalogue, plus: { points?: number; dr?: number } = {}): { cible: Cible; modulation: ModulationDuJet | null } {
   const teste = designeGaranti(sujet, c.id);
-  const etats = { ...contexteDesEtats(c, sujet, undefined, cat), skill: sujet.skill?.id };
+  const etats = contexteDesEtats(c, sujet, undefined, cat);
   const cible = cibleDuTesteur(c, sujet, difficulty, cat, { ...plus, valeur: rawCombatTestBase(c, sujet, undefined, cat) + combatTestPenalty(c, etats, cat) });
   return { cible, modulation: modulationDeLaFiche(c, { teste, ...contexteDuJet(sujet) }, cible, cat) };
 }

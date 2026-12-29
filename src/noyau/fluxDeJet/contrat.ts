@@ -265,7 +265,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
     /** Le genre du jet, hors d'une défense que dit `enDefense`, pour la relance que garde son porteur (`relanceTenueDe`). TT 11 l.96, l.104 */
     jetRelance?: JetRelance;
     /** Le contexte du Test que jette le dé du slot, quand le slot ne le porte pas (`contexteDuJet`). */
-    contexte?: (s: JeuLu, slot: Slot, actor: Combatant | undefined, p: P) => Pick<JetDeTest, 'contexte' | 'domaine' | 'enDefense' | 'relanceOfferte'>;
+    contexte?: (s: JeuLu, slot: Slot, actor: Combatant | undefined, p: P) => Pick<JetDeTest, 'contexte' | 'domaine' | 'chaosMagic' | 'enDefense' | 'relanceOfferte'>;
     /** Le dé est au choix de l'acteur par la règle, sans l'option « Dés fixés » ni dépense : cible sans défense
      *  (`deAuChoixContre`). CRB 036 l.183 */
     auChoix?: (s: JeuLu, p: P) => boolean;
@@ -475,6 +475,8 @@ export interface RollParticipant extends PendingBase {
   domaine?: string;
   /** CE jet défend son porteur (`JetDeTest.enDefense`). CRB 036 l.175 */
   enDefense?: true;
+  /** Ce Sort est d'un Domaine du Chaos (`JetDeTest.chaosMagic`). */
+  chaosMagic?: true;
 }
 
 /** Le pending d'un flux multi (parallèle ou séquentiel) porte SES slots. Le câblage vit dans

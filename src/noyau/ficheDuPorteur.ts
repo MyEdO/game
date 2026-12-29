@@ -38,7 +38,7 @@ import {
   nomEnVue,
   nomObserve,
 } from './visionDuGroupe';
-import { identiteDeCiblage, libelleDePsy, type NomDIndividu } from '../engine/psych/ciblage';
+import { identiteDeCiblage, libelleDePsy, libelleDeTalent, type NomDIndividu } from '../engine/psych/ciblage';
 import { parsePsychTraits } from '../engine/psych/registry';
 import { effectivePsychTraits, type PsychTrait } from '../engine/psychology';
 import { traitsPortes } from '../engine/talentsPossedes';
@@ -536,7 +536,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
       caracteristique: effectiveSkillCharKey(c, { skill: sk }, undefined, cat), avances: sk.advances,
     })),
     talents: effectiveTalents(c, cat).map((tt) => ({
-      ...instance('talents', tt.talentId, refLabel('talents', { id: tt.talentId, spec: tt.spec }, undefined, cat), cat),
+      ...instance('talents', tt.talentId, libelleDeTalent({ id: tt.talentId, spec: tt.spec }, nom, cat), cat),
       id: tt.talentId, ...(tt.spec === undefined ? {} : { spec: tt.spec }), fois: tt.times, desc: entreeDe('talents', tt.talentId, cat)?.desc ?? null,
     })),
     sorts: sortsConnus(c, false, cat),

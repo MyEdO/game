@@ -92,7 +92,7 @@ export const MOTS_DES_OBJETS = {
   prixFeint: (o, cat) => t('codex.op.prixFeint', { n: humanizeFormula(o.facteur, cat), duree: pendant(o, cat) }) + (o.reperage ? t('codex.op.inapercu.reperage', { test: testDeReperageLisible(o.reperage, cat) }) : ''),
   horsDuMonde: (o, cat) => o.reprendre ? t('codex.op.horsDuMonde.reprendre') : t('codex.op.horsDuMonde', { duree: pendant(o, cat) }) + (o.fin ? t('codex.op.horsDuMonde.rendu') : '') + (o.reprise ? t('codex.op.horsDuMonde.parLeSort') : ''),
   prendreEnMain: (o, cat) => o.de === 'sol' ? t('codex.op.prendreEnMain.sol', { portee: humanizeFormula(o.rangeM!, cat), enc: humanizeFormula(o.encMax!, cat) }) : t(o.de ? 'codex.op.prendreEnMain.cible' : 'codex.op.prendreEnMain'),
-  poserLEtatDeLObjet: (o, cat) => t('codex.op.poserLEtatDeLObjet', { etat: refLabel('etatsDObjet', o.etat, undefined, cat) }) + (o.count === undefined ? '' : t('codex.op.poserLEtatDeLObjet.nombre', { n: humanizeFormula(o.count, cat) })),
+  poserLEtatDeLObjet: (o, cat) => t('codex.op.poserLEtatDeLObjet', { etat: refLabel('etatsDObjet', o.etat, undefined, cat) }) + (o.esprit ? t('codex.op.poserLEtatDeLObjet.esprit', { esprit: refLabel('creatures', o.esprit, undefined, cat) }) : '') + (o.count === undefined ? '' : t('codex.op.poserLEtatDeLObjet.nombre', { n: humanizeFormula(o.count, cat) })),
   transformerLObjet: (o, cat) => {
     const n = o.count === undefined ? '' : t('codex.op.transformerLObjet.quantite', { n: humanizeFormula(o.count, cat) });
     if ('memeObjet' in o.en) return t('codex.op.transformerLObjet.memeObjet') + n;

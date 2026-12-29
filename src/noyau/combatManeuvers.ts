@@ -65,7 +65,7 @@ import {
   type TestResult,
   ECHEC_SANS_JET,
 } from '../engine/tests';
-import { issueDeMarge, issueDeTest } from '../engine/issueDeTest';
+import { issueDeMarge, issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
 import { effectiveSkillCharKey, hasSkillAdvance, meilleurTestDe, membreAuTest, testValue, possesses, peutTenter, type TestDesigne } from '../engine/skills';
 import {
@@ -285,6 +285,14 @@ function applyManeuverEffects(get: Get, set: SetFn, attacker: Combatant, touche:
   return [...lines, ...acheverLaManoeuvre(get, set, attacker, touche, tgt, avant)];
 }
 
+/** Le visé de `def` réagit à l'attaque, touché ou non, l'attaquant en `victim` ; une manœuvre de zone n'attaque personne en
+ *  propre. LDB 48 l.134 ; VDM 10 l.342 */
+function reagirALaManoeuvre(get: Get, set: SetFn, attacker: Combatant, def: ManeuverDef, tgt: Combatant, issue: IssueDeTest | undefined = undefined, woundsDealt = 0): EntreeDuJournal[] {
+  const lines: EntreeDuJournal[] = [];
+  if (def.ciblage === 'melee' || def.ciblage === 'distance') emitCombatEvent('onAttacked', { get, set, battle: get().battle, self: tgt, audience: [tgt], sink: (entree) => lines.push(entree), triggerCtx: { victim: attacker, woundsDealt, issue, contactDuCorps: true, attackKind: def.kind, attackType: def.ciblage } });
+  return lines;
+}
+
 /** Ce que joue la touche d'une manœuvre une fois ses effets appliqués, `avant` : les Blessures et l'État Empêtré de la
  *  cible avant eux (clôture `acheverLaManoeuvre` quand un dé les faisait attendre), l'attribut de Domaine du Sort qu'elle
  *  délivre (`riderDesAttributs`), puis les effets qui accordent des frappes (`FileDeFrappes`, #7491). */
@@ -310,6 +318,7 @@ function acheverLaManoeuvre(
     }));
   }
   lines.push(...tablesPosees().apresToucheDeManoeuvre(get, set, attacker, def, tgt, avant.empetre) ?? []);
+  lines.push(...reagirALaManoeuvre(get, set, attacker, def, tgt, issues?.cible, wl));
   const accordent = effetsDeLaTouche(def, cat).filter((e) => flowHasFreeAttack(e.flow));
   if (!accordent.length) return lines;
   enfilerAuJournal(get, set, lines, tgt.id);
@@ -353,7 +362,7 @@ export function appliquerLaManoeuvreSurCible(get: Get, set: SetFn, touche: Touch
   }
   const destin = destinAvantLesDegats(tgt, touche.destin, cat);
   if (destin === 'offert') {
-    ouvrirLaFenetreDuDestin(get, set, { heroId: tgt.id, source: 'avantLesDegats', suite: { mode: 'manoeuvre', touche }, cause: { genre: 'coup', assaillantId: attacker.id } });
+    ouvrirLaFenetreDuDestin(get, set, { heroId: tgt.id, source: 'avantLesDegats', touche: { mode: 'manoeuvre', touche }, cause: { genre: 'coup', assaillantId: attacker.id } });
     return [];
   }
   if (destin === 'nie') return [{ sorte: 'coup', issue: issueNiee(attacker, tgt, touche.sort && { id: touche.sort.id }) }];
@@ -616,7 +625,7 @@ export const MANEUVER_ICON: Record<AttackKind, IconId> = {
   arme: 'action/attaquer', morsure: 'creature/morsure', caudale: 'creature/caudale', cornes: 'creature/cornes',
   souffle: 'creature/souffle', vomi: 'creature/vomi', tentacules: 'creature/tentacules',
   etreinte: 'creature/etreinte', regard: 'creature/regard', langue: 'creature/langue', hurlement: 'creature/hurlement',
-  pietinement: 'journal/charge', technique: 'drapeau/frenesie',
+  pietinement: 'journal/charge', empoignade: 'melee/empoignade', technique: 'drapeau/frenesie',
 };
 
 /** Manœuvres de mêlée résolues comme un COUP D'ARME (via `AttaqueDue.freeManeuverId` →
@@ -805,7 +814,7 @@ export function testDeCombatBrut(c: Combatant, kind: 'melee' | 'distance', weapo
     teste: attackTestOf(c, weapon, kind, { cat }),
     ligne: {
       combat: { kind, ...(weapon ? { weapon } : {}) },
-      surLaCible: baseTestModLines(lu, kind === 'melee' ? 'capacite-de-combat' : 'capacite-de-tir', { skill: weaponSkillId(kind) }, cat),
+      surLaCible: baseTestModLines(lu, kind === 'melee' ? 'capacite-de-combat' : 'capacite-de-tir', { skill: { id: weaponSkillId(kind) } }, cat),
     },
   };
 }
@@ -816,7 +825,7 @@ export function testDeLAttaquant(attacker: Combatant, a: CreatureAttack, avantag
   const { stat } = a;
   if (typeof stat === 'object') {
     const teste: TestDesigne = { skill: structuredClone(stat) };
-    return { teste, ligne: { test: teste, combat: { kind: 'test' as const }, surLaCible: lignesDuRound(sansLElanEngage(attacker, avantage), effectiveSkillCharKey(attacker, teste, undefined, cat), stat.id, cat) } };
+    return { teste, ligne: { test: teste, combat: { kind: 'test' as const }, surLaCible: lignesDuRound(sansLElanEngage(attacker, avantage), effectiveSkillCharKey(attacker, teste, undefined, cat), stat, cat) } };
   }
   return testDeCombatBrut(attacker, stat === 'capacite-de-combat' ? 'melee' : 'distance', a.def.subType ? freeAttackWeapon(a, cat) : undefined, cat, avantage);
 }
@@ -1027,7 +1036,7 @@ export function resolveManeuver(
   /** La cible qui ne réagit pas : le jet de l'attaquant est un Test simple, ou rien ne s'y oppose. LDB 16 l.135 ; LDB 85 l.290 */
   const toucherSansReaction = (tgt: Combatant): void => {
     const teste = atk && def.defense && def.defense !== 'resist' ? atk : undefined;
-    if (teste && !teste.success) return esquiver(attacker, def, tgt);
+    if (teste && !teste.success) { esquiver(attacker, def, tgt); lines.push(...reagirALaManoeuvre(get, set, attacker, def, tgt)); return; }
     emitCoupDeManoeuvre(attacker, def, tgt, true);
     if (accordeDesFrappes) flushLog();
     const net = teste ? teste.sl + (def.modeDAvantage === 'variable' ? spent : 0) : undefined;
@@ -1682,8 +1691,9 @@ export const TABLES = {
       // `FLOWS.cascade` opposé : `success` = le DÉFENSEUR RÉSISTE (l'attaquant ne l'emporte pas) → aucun effet.
       if (step.result.success) {
         esquiver(attacker, def, hero);
+        const applique = reagirALaManoeuvre(get, set, attacker, def, hero);
         syncManeuver();
-        return { applique: [] };
+        return { applique };
       }
       // L'attaquant l'emporte : l'opposition de l'étape (`oppositionDeLEtape`) donne la MARGE NETTE (RAW Regard :
       // +1 DR/Avantage variable), puis on applique les effets.

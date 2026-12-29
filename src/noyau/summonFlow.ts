@@ -41,7 +41,9 @@ import { deDuFigurant, naitreAuxTraits, placerLeCouple } from './monde/spawn';
 import { bus, EVT } from './bus';
 import { addEntity } from './sceneEdit/entites';
 import { posesOctroyees } from '../engine/traitOctroye';
+import { effectiveChar } from '../engine/characteristics';
 import { effectiveMovement } from '../engine/encumbrance';
+import { testValue } from '../engine/skills';
 import { areGrappling, peutEtreEmpoigne } from '../engine/grapple';
 import { reglesDEmpoignade } from '../data/schemas/catalogue/documentsDeCombat';
 import { engage } from '../engine/engagement';
@@ -50,6 +52,7 @@ import { applyOps } from '../engine/ops';
 import { SERVITEUR_DIVIN } from '../engine/ops/contexte';
 import type { Formula } from '../engine/ops/formules';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { refCouvre } from '../data/schemas/grammaire/ref';
 import { culteDe, serviteurDe } from '../engine/magic';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { TIME_COST } from '../engine/timeCost';
@@ -77,8 +80,7 @@ import { ouvrirLesNaissancesPuis } from './naissances';
 import type { FragmentDeTables } from './tablesPosees';
 import type { SourceDeDes } from '../engine/dice';
 import { bienDuHeros } from './bourseFlow';
-import { feuxDuDecor } from './feuDuDecor';
-import { discTiles } from './monde/zones';
+import { feuxAuContact } from './feuDuDecor';
 import { aguerrirLesRecrues } from './marques';
 import { sourdsALAppel } from './personnel';
 
@@ -168,6 +170,9 @@ export function kindDeLInvoque(caster: Pick<Combatant, 'kind' | 'activeEffects'>
   return (sien === 'groupe') === adverse ? 'ennemi' : 'heros';
 }
 
+/** La Compétence qu'un invoqué tient de son lanceur (`summon.perceptionDe`). */
+const PERCEPTION = { id: 'perception' };
+
 /** Le nom de ce que `op` invoque. */
 const nomDeLInvoque = ({ creature: { id } }: Summon, cat: Catalogue) =>
   (id === SERVITEUR_DIVIN ? t('codex.op.invocation.serviteur') : refLabel('creatures', { id }, undefined, cat));
@@ -246,7 +251,7 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
   if (poste && bien) aguerrirLesRecrues(get, set, bien, poste.id);
   if (!porteur || !nes.ids.length) return personne(entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansRenfort', invoque }));
   const borne = summon.laisse;
-  const [feu] = borne?.autour === 'feu' ? feuxDuDecor(scene, discTiles(lieu.centre, 1, lieu.centre.z, echelleDe(scene)), true, cat) : [];
+  const [feu] = borne?.autour === 'feu' ? feuxAuContact(scene, lieu.centre, cat) : [];
   if (borne?.autour === 'feu' && !feu) return personne(entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase', ...echelleDuFait(scene) }));
   const kind = kindDeLInvoque(caster, summon.camp);
   const caracteristiquesFixees = Object.fromEntries(Object.entries(summon.characteristics ?? {}).map(([k, f]) => [k, valeurSansTirage(f, caster, cat)]));
@@ -260,6 +265,7 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
     if (summon.conduite === 'soi') c.aiControlled = true;
     if (summon.size) c.size = summon.size;
     if (summon.movement) c.movement = effectiveMovement(caster, cat);
+    if (summon.perceptionDe) c.skills = [...(c.skills ?? []).filter((s) => !refCouvre(PERCEPTION, s)), { ...PERCEPTION, characteristic: 'initiative', advances: testValue(caster, { skill: summon.perceptionDe }, undefined, cat) - effectiveChar(c, 'initiative', cat) }];
     for (const t of traits) grantTrait(c, t, undefined, cat);
     if ('blessures' in summon && summon.blessures !== undefined) c.wounds.current = Math.min(c.wounds.max, summon.blessures);
     if (summon.envers) c.psychState = [...(c.psychState ?? []), { type: summon.envers.id, cible: ciblePsy.individu(caster.id), active: true }];
@@ -365,6 +371,7 @@ function rejoindreLaRencontre(get: Get, set: SetFn, caster: Combatant, summon: I
   for (const c of venus) {
     if (defunt && c.id === defunt.id) battle.combatants[battle.combatants.indexOf(defunt)] = c;
     else inscrireEnBataille(battle, c, caster.id);
+    if (summon.engage && visee && !isOutOfAction(visee, cat)) engage(c, visee);
     if (!proie) continue;
     engage(c, proie);
     entrees.push(...applyOps(proie, reglesDEmpoignade(cat).init, { idNeuf: forgerUnId, caster: c, auteurId: c.id, source: GRAPPLE_SOURCE, catalogue: cat })); // LDB 14 l.159
