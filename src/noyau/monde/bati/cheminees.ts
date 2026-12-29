@@ -68,6 +68,9 @@ function atre(a: AtelierDeBati, f: FoyerDuBati, hauteur: number) {
 /** La hauteur (m) de la hotte qui serre dans sa gaine la fumée d'un foyer posé, et ce qu'elle laisse sous le plafond. */
 const HOTTE_M = 1.3, SOUS_PLAFOND_M = 0.4;
 
+/** Ce qu'un foyer dresse toujours au-dessus du sol (m), où que monte son conduit. */
+const PIED_DU_FOYER_M = 0.5;
+
 function trajet(s: Souche, f: FoyerDuBati, story: number, redresser = false) {
   const { emprise, x, z, largeur } = f;
   const g = dimensionsDeGaine(f);
@@ -278,6 +281,14 @@ export function poserLesCheminees(scene: Scene, decors: DecorsDuBati, souches: S
     const libre: typeof degage = (conduits) => degage(conduits) && (passage?.(conduits) ?? true);
     const comble = (vis?.comble ?? interieur?.volees.some((v) => v.haut === plan.h)) ? combleHabitable(emprises.get(id)!, scene) : undefined;
     const proche = interieur?.volees.map((v) => boutsDeVolee(v).pied)[0], aFuir = vis ? { x: vis.x, y: vis.z } : proche;
+    /** Les foyers dont le pied, d'une souche à l'autre, tient dans la maison. */
+    const pieds = new Map<string, boolean>();
+    const tientAuSol = ({ x, z, a, largeur, contour }: FoyerDuBati) => {
+      const cle = `${x},${z},${a},${largeur}`;
+      let tient = pieds.get(cle);
+      if (tient === undefined) pieds.set(cle, tient = libre([{ emprise: id, contour, bas: 0, haut: PIED_DU_FOYER_M }]));
+      return tient;
+    };
     let assemblage: ReturnType<Souche['dessiner']> | undefined;
     const siens = reliees.has(id) ? [] : foyers.map(({ contour, departM }) => foyerDeDecor(id, contour, departM)).filter((f) => dansLeContour({ x: f.x, y: f.z }, mur));
     /** Relie `lies` à une seule souche par des conduits qui courent au plus de `pente`, et lui donne le rang de la première ou l'ajoute aux autres. */
@@ -307,6 +318,7 @@ export function poserLesCheminees(scene: Scene, decors: DecorsDuBati, souches: S
       if (!libre([sommet])) continue;
       let retenu: ReturnType<typeof trajet> | undefined;
       implantationCheminee(s, rez, portes, dedans, obstacles, comble, (f) => {
+        if (!tientAuSol(f)) return false;
         const chemin = trajet(s, f, story);
         if (!libre(chemin.conduits)) return false;
         retenu = chemin;
