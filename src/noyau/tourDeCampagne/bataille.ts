@@ -26,7 +26,7 @@ import { avecLaBande, memoireAvec, memoireDeLaCompagnie, minuteriesNeuves, parPa
 import { pourLeLecteur, sansLesNoms } from '../visionDuGroupe';
 import { journalAvec } from '../journal';
 import type { JournalTenu } from '../journal';
-import { metaDesVoyageurs } from '../voyageursDuTrajet';
+import { metaDesVoyageurs, quitterLesBateauxPerdus } from '../voyageursDuTrajet';
 import { libelleDuTeste, monoStep, openSequence } from '../rollSeam';
 import { touchActors } from '../combatOrParty';
 import { garanti } from '../../lib/garanti';
@@ -114,6 +114,7 @@ export function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> =
   const suite = (): void => confierLaSuite(set, [{ verbe: 'reprendreLeTour', morts: [...morts] }]);
   for (;;) {
     if (get().pendingCascade || get().suspendedCascades.length) return suite();
+    quitterLesBateauxPerdus(get, set);
     const pisteuse = prochainePisteuse(get());
     if (pisteuse) {
       prendreLaPiste(get, set, pisteuse);

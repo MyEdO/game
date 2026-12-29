@@ -33,7 +33,6 @@ import { cocherLaDotation } from '../engine/casesDeCarriere';
 import { payerLePrixDuJour } from './journeeEnSelle';
 import type { CampaignVessel, Jeu } from './etat';
 import { refuserGeste } from './refusVisible';
-import { perdreLeBateau } from './voyageursDuTrajet';
 import { ouvrirLaNaissanceDeLaBete } from './naissances';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
@@ -405,7 +404,6 @@ export function detruireLaPossession(get: Get, set: Set, uid: string, source: So
   const perdue = garanti(get().possessions.find((p) => p.uid === uid), uid, 'possession détruite');
   set((s) => ({ possessions: s.possessions.map((x) => sansSonAttelage(x, uid)).map((p) => (p.uid !== uid ? p : deces && estVivante(p) ? { ...p, destroyed: true, corps: { ...p.corps, dead: true, deces } } : { ...p, destroyed: true })) }));
   const proprietaire = garanti(membreParId(get(), perdue.ownerId), perdue.ownerId, 'propriétaire de la possession détruite');
-  if (perdue.nature === 'navire') perdreLeBateau(get, set, uid);
   const nom = possessionLabel(perdue, catalogueDu(get()));
   return [entreeDeFait(proprietaire, faitDePossession(proprietaire, { possession: { id: uid, nom } }, -1), source)];
 }

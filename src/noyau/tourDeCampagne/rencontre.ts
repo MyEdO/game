@@ -245,7 +245,7 @@ type PartieDeLAffaire = Parameters<typeof bandeRendue>[0] & Pick<Jeu, 'tourDeCam
 /** Ce que rend au monde la compagnie du groupe d'une partie dérivée (`bandeRendue`), hors ses possessions et ses détenus :
  *  les unes se jugent avec les membres du rapport, les autres sont restés au monde. PUR. */
 function bandeDeLAffaire(partie: PartieDeLAffaire): BandeRendue {
-  const { possessions: _possessions, detenus: _detenus, journal: _journal, ...bande } = bandeRendue(partie, (id) => id === partie.compagnieDuGroupe);
+  const { possessions: _possessions, detenus: _detenus, journal: _journal, reperesDuJournal: _reperes, ...bande } = bandeRendue(partie, (id) => id === partie.compagnieDuGroupe);
   return { ...bande, scheduledEffects: bande.scheduledEffects.filter((e) => e.detenu === undefined && (e.participant === undefined || estDuGroupeRendu(partie, e))) };
 }
 

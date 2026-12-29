@@ -17,7 +17,7 @@ import { garanti } from '../lib/garanti';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { vaSurLeFleuve } from '../engine/coque';
 import { bateauDeLaCompagnie, passifsDuBateau, passifsDuModele } from './bateauDuVoyage';
-import { compagnieDeLaPlace, effectifDesVoyageurs, placeDuHeros, type VoyageursDuTrajet } from './compagnies';
+import { compagnieDeLaPlace, compagnieDeLaPossession, effectifDesVoyageurs, placeDuHeros, type VoyageursDuTrajet } from './compagnies';
 import { testConcerneLaCible } from './cibleDesignee';
 import { cleDeMaladieDeVoyage } from './expositionAMaladie';
 import { etapeResumee, profilDeVoyageDeLaRoute, profilDeVoyageIci, type MapRoute } from './worldMap';
@@ -160,7 +160,7 @@ export const dureParSesEtapes = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageur
 
 /** Change de `n` le nombre d'Étapes du trajet des `voyageurs`, au minimum 1. Quand le trajet dure ce que durent ses Étapes
  *  (`dureParSesEtapes`), son rang d'Étape est gardé : au tour de campagne, ses heures de marche suivent dans le même
- *  rapport, et son arrivée avec elles ; hors tour, ses km parcourus.
+ *  rapport, et son arrivée du même écart, sur le retour comme à l'aller ; hors tour, ses km parcourus.
  *  EDOC 08 l.27 ; Lustria 83 l.17, l.122, l.127 ; LSS 37 l.18, l.22, l.25, l.27 */
 export function changerLesEtapes(set: Set, voyageurs: VoyageursDuTrajet, n: number): void {
   set((s: Jeu) => {
@@ -174,13 +174,13 @@ export function changerLesEtapes(set: Set, voyageurs: VoyageursDuTrajet, n: numb
     const tour = garanti(compte.tourDeCampagne ?? undefined, voyageurs.compagnie, 'tour de campagne');
     const tr = garanti(tour.trajets[voyageurs.compagnie], voyageurs.compagnie, 'trajet de la compagnie');
     const heures = (tr.heures * apres) / etapes;
-    return { tourDeCampagne: { ...tour, trajets: { ...tour.trajets, [voyageurs.compagnie]: { ...tr, heures, arrivee: tr.depart + minuteDeMarche(heures, tr.H) } } } };
+    return { tourDeCampagne: { ...tour, trajets: { ...tour.trajets, [voyageurs.compagnie]: { ...tr, heures, arrivee: tr.arrivee + minuteDeMarche(heures, tr.H) - minuteDeMarche(tr.heures, tr.H) } } } };
   });
 }
 
 /** Le bateau `uid` n'est plus à ceux qui comptaient sur lui : la compagnie qu'il portait finit son trajet à pied, le long de la rive, une Étape
  *  de plus ; l'ordre de partir sur lui tombe. Lustria 83 l.133 ; l'Étape est une valeur maison */
-export function perdreLeBateau(get: Get, set: Set, uid: string): void {
+function perdreLeBateau(get: Get, set: Set, uid: string): void {
   const tour = get().tourDeCampagne;
   if (!tour) return;
   const ordres = Object.fromEntries(Object.entries(tour.ordres).filter(([, o]) => !(o?.verbe === 'deplacer' && o.bateau === uid)));
@@ -189,6 +189,18 @@ export function perdreLeBateau(get: Get, set: Set, uid: string): void {
   const { bateau: _perdu, ...trajet } = porte;
   set({ tourDeCampagne: { ...tour, ordres, trajets: { ...tour.trajets, [compagnie]: { ...trajet, mode: 'pied' } } } });
   if (trajet.etapes !== undefined) changerLesEtapes(set, { compagnie }, 1);
+}
+
+/** Chaque bateau qu'un trajet ou un ordre nomme et que sa compagnie n'a plus (`possessions`) est perdu pour lui (`perdreLeBateau`), quel que soit
+ *  le geste qui l'en a privée. MyEdO/game#6516 */
+export function quitterLesBateauxPerdus(get: Get, set: Set): void {
+  const s = get();
+  const { ordres = {}, trajets = {} } = s.tourDeCampagne ?? {};
+  const nommes = [...Object.entries(trajets).map(([id, t]) => [id, t?.bateau] as const), ...Object.entries(ordres).map(([id, o]) => [id, o?.verbe === 'deplacer' ? o.bateau : undefined] as const)];
+  for (const [compagnie, uid] of nommes) {
+    const bateau = s.possessions.find((p) => p.uid === uid && !p.destroyed);
+    if (uid !== undefined && (!bateau || compagnieDeLaPossession(s, bateau) !== compagnie)) perdreLeBateau(get, set, uid);
+  }
 }
 
 /** Clés `<idPorteur>|<idMaladie>` des maladies que portent les `voyageurs` et leurs bêtes et serviteurs (`betesHorsRencontre`) :

@@ -22,6 +22,7 @@ import type { Jeton } from '../plateforme';
 import { ouvrirLeProprietaire, type ProprietaireDuJeu } from '../proprietaireDuJeu';
 import { travailEnCours } from '../reprises';
 import { jouerLesAppelsEnAttente } from '../summonFlow';
+import { quitterLesBateauxPerdus } from '../voyageursDuTrajet';
 
 /** Un nom d'événement du bus (`EVT`), hors la ligne de journal, que l'appel rend dans `journal`. */
 type NomDEvenement = Exclude<(typeof EVT)[keyof typeof EVT], typeof EVT.LIGNE_AU_JOURNAL>;
@@ -204,7 +205,10 @@ function vusParLeGroupe(a: AppelsDeLaPartie, evenements: Evenement[]): Evenement
 /** Ce que le jeu achève de lui-même à la fin d'un appel. */
 function acheverLAppel({ proprietaire: { get, set } }: AppelsDeLaPartie): void {
   if (travailEnCours(get)) return;
-  if (detientLAutoriteDuJeu(get())) franchirLesEtapesSansSiege(get, set);
+  if (detientLAutoriteDuJeu(get())) {
+    franchirLesEtapesSansSiege(get, set);
+    quitterLesBateauxPerdus(get, set);
+  }
   acheverLesEffetsSansEtat(get, set);
   constaterLesMisesHorsDeCombat(get, set);
   jouerLesAppelsEnAttente(get, set);

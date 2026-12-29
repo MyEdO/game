@@ -18,9 +18,11 @@ import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catal
 import { catalogueDu } from '../engine/catalogueDu';
 import { garanti } from '../lib/garanti';
 import type { PartieAuGroupe } from '../hote/partie';
+import { ouvrirLaRencontre, rendreLaRencontreJouee } from '../hote/tour';
 import { espionnerLesEtapes, jeuAccompagne, lancer, poserLeBancDeLExpedition, resoudreLeTour, rouverte } from '../bancDeLExpedition.testkit';
 import { bateauArrete, bateauDeLaCompagnie, passifsDuBateau, refusDeNaviguer, repareEnRoute, type BateauPossede } from './bateauDuVoyage';
 import { laisserPartirLeHeros } from './partyFlow';
+import { membreParId } from './compagnies';
 import { appliquerIssueActivite } from './activityIssue';
 import { ouvrirLeBanc } from './banc.testkit';
 import { conditionCtxDe } from './bourseFlow';
@@ -29,7 +31,7 @@ import { engage } from './creation/engagement.testkit';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { COMPTOIR, RANGEES, ROUTE, RUINES, carteAuSite } from './sites.testkit';
-import { REGLAGE } from './tourDeCampagne.testkit';
+import { poserSous, REGLAGE } from './tourDeCampagne.testkit';
 import { placeById, type WorldMap } from './worldMap';
 
 const VIDE = catalogueDeTest({});
@@ -94,8 +96,8 @@ const coqueDe = (vehicleId: string, uid: string, extra: Partial<BateauPossede> =
   ({ uid, nature: 'navire', vehicleId, ownerId: 'g1', location: { kind: 'au-lieu', ref: { lieu: COMPTOIR } }, items: [], jauges: {}, ...extra }) as Possession;
 
 /** Le groupe `g1` au comptoir, ses bateaux `siens` à quai. */
-function aQuai(siens: readonly Possession[], profilDuFleuve = AU_CALME, habitees = false, modes?: readonly string[]): { o: PartieAuGroupe; c: string } {
-  const o = lancer(carteDuFleuve(profilDuFleuve, habitees, modes), JEU, { 'voyage-etapes': true });
+function aQuai(siens: readonly Possession[], profilDuFleuve = AU_CALME, habitees = false, modes?: readonly string[], regles: object = {}): { o: PartieAuGroupe; c: string } {
+  const o = lancer(carteDuFleuve(profilDuFleuve, habitees, modes), JEU, { 'voyage-etapes': true, ...regles });
   o.partie.etat().recruterLeHeros(engage('g1'));
   const avec = rouverte(o, JEU, (data) => ({ ...data, possessions: [...(data.possessions ?? []), ...siens] as never }));
   avec.partie.etat().ouvrirLeLieu();
@@ -314,13 +316,29 @@ describe('une avarie qui arrête le bateau (Lustria 83 l.139)', () => {
 
 describe('un bateau perdu hors de l’eau', () => {
   const relue = (o: PartieAuGroupe) => rouverte(o, JEU, (data) => data);
+  const jouer = (o: PartieAuGroupe, type: string, ...args: unknown[]) => expect(o.partie.envoyer({ type, args, siege: etat(o).net.mySeat } as never).issue).toBe('appliquee');
+  const abandonner = (o: PartieAuGroupe, uid: string) => jouer(o, 'cederLaPossession', uid);
+
+  /** La compagnie en route sur son canot, une rencontre en chemin l'arrête. */
+  function arreteeEnChemin(tours = 1): { o: PartieAuGroupe; c: string } {
+    const { o, c } = aQuai([coqueDe(CANOT, 'b')], AU_CALME, false, [CANOT]);
+    const ennemi = poserSous(o, 'Ennemis', ['e1'], COMPTOIR, null, undefined);
+    partir(o, c, CANOT, 'b');
+    for (let i = 0; i < tours; i++) resoudreLeTour(o);
+    const arretee = rouverte(o, JEU, (data) => ({
+      ...data,
+      worldMap: { ...data.worldMap!, routes: data.worldMap!.routes.map((r) => ({ ...r, ambush: { scene: { id: 'scene-route' }, encounter: 'rencontre' } })) },
+      tourDeCampagne: { ...data.tourDeCampagne!, rencontres: [{ camps: [[c], [ennemi]], route: ROUTE, minute: data.gameTime, fait: trajet(o, c)!.faitDuDepart }] },
+    }) as never);
+    return { o: arretee, c };
+  }
 
   it('abandonné en route, il laisse la compagnie finir à pied, une Étape de plus, et la save se relit', () => {
     const { o, c } = aQuai([coqueDe(CANOT, 'b')], AU_CALME, false, [CANOT]);
     partir(o, c, CANOT, 'b');
     resoudreLeTour(o);
     const etapes = garanti(trajet(o, c)?.etapes, c, 'Étapes du trajet');
-    o.partie.etat().cederLaPossession('b');
+    abandonner(o, 'b');
     expect(trajet(o, c)).toMatchObject({ mode: 'pied', etapes: etapes + 1 });
     expect(trajet(o, c)?.bateau).toBeUndefined();
     const encore = relue(o);
@@ -332,8 +350,43 @@ describe('un bateau perdu hors de l’eau', () => {
     const { o, c } = aQuai([coqueDe(CANOT, 'b')]);
     partir(o, c, CANOT, 'b');
     expect(etat(o).tourDeCampagne!.ordres[c], 'prémisse : l’ordre donné').toBeDefined();
-    o.partie.etat().cederLaPossession('b');
+    abandonner(o, 'b');
     expect(etat(o).tourDeCampagne!.ordres[c]).toBeUndefined();
     expect(etat(relue(o)).tourDeCampagne!.ordres[c]).toBeUndefined();
+  });
+
+  it('abandonné en plein combat, il laisse la compagnie finir à pied, une Étape de plus', () => {
+    const { o, c } = arreteeEnChemin();
+    const etapes = garanti(trajet(o, c)?.etapes, c, 'Étapes du trajet');
+    const derivee = ouvrirLaRencontre(o, JEU);
+    abandonner(derivee, 'b');
+    rendreLaRencontreJouee(o, derivee, 'victoire');
+    expect(trajet(o, c)).toMatchObject({ mode: 'pied', etapes: etapes + 1 });
+    expect(trajet(relue(o), c)?.bateau).toBeUndefined();
+  });
+
+  it('abandonné sur le chemin du retour, il retarde encore l’arrivée', () => {
+    const { o, c } = arreteeEnChemin(4);
+    const derivee = ouvrirLaRencontre(o, JEU);
+    rendreLaRencontreJouee(o, derivee, 'defaite');
+    const retour = garanti(trajet(o, c), c, 'trajet du retour');
+    expect(retour.vers).toEqual({ lieu: COMPTOIR });
+    abandonner(o, 'b');
+    expect(trajet(o, c)!.arrivee).toBeGreaterThan(retour.arrivee);
+  });
+
+  it.each([['à quai', false], ['en route', true]])('emporté %s par son propriétaire à gages qu’on renvoie, il n’est plus ni à l’ordre ni au trajet', (_, enRoute) => {
+    const depart = aQuai([coqueDe(CANOT, 'b', { ownerId: 'g2' })], AU_CALME, false, undefined, { 'solde-des-hommes-de-main': true });
+    etat(depart.o).recruterLeHeros(engage('g2'));
+    const { c } = depart;
+    const o = rouverte(depart.o, JEU, (data) => ({ ...data, party: data.party.map((h) => (h.id === 'g2' ? { ...h, gages: { payeeJusqua: 1000 } } : h)) }) as never);
+    etat(o).ouvrirLeLieu();
+    partir(o, c, CANOT, 'b');
+    if (enRoute) resoudreLeTour(o);
+    expect(enRoute ? trajet(o, c)?.bateau : etat(o).tourDeCampagne!.ordres[c], 'prémisse : il compte sur le bateau').toBeDefined();
+    jouer(o, 'renvoyerLeHeros', 'g2');
+    expect(etat(o).possessions.some((p) => p.uid === 'b' && !p.destroyed && membreParId(etat(o), p.ownerId))).toBe(false);
+    expect([etat(o).tourDeCampagne!.ordres[c], trajet(o, c)?.bateau]).toEqual([undefined, undefined]);
+    relue(o);
   });
 });

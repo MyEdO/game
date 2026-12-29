@@ -11,7 +11,7 @@ import { engage } from '../noyau/creation/engagement.testkit';
 import { flowFromEffects } from '../noyau';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { draineCascade } from '../noyau/cascade.testkit';
-import { snapshotSave } from '../noyau/persistance/save';
+import { lireSave, snapshotSave } from '../noyau/persistance/save';
 import { effectifDeLaCompagnie } from '../noyau/compagnies';
 import { initialNet } from '../noyau/etat';
 import { partieDeLaBande } from './bandesEnLigne';
@@ -36,12 +36,16 @@ describe('l’hôte du tour devant une visite (MyEdO/game#7015)', () => {
       try {
         const e = derivee.partie.etat();
         expect({ scene: e.scene?.id, combat: e.battle, groupe: e.compagnieDuGroupe }, 'la scène du lieu, sans combat').toEqual({ scene: `scene-${RUINES}`, combat: null, groupe: c });
+        const cheval = e.ajouterLaPossession({ ownerId: e.party[0].id, nature: 'bete', ref: { id: 'cheval' }, location: { kind: 'avec-son-proprietaire' }, items: [] });
+        e.cederLaPossession(cheval);
+        expect(derivee.partie.etat().reperesDuJournal.length, 'prémisse : la visite écrit au journal').toBeGreaterThan(0);
       } catch (erreur) {
         derivee.partie.fermer();
         throw erreur;
       }
       const { rapport } = rendreLaRencontreJouee(o, derivee);
       expect(['issue' in rapport, 'site' in rapport, o.partie.etat().tourDeCampagne!.rencontres], 'un rapport de visite, sans issue ; la file vide').toEqual([false, true, []]);
+      expect(lireSave(JSON.stringify(snapshotSave(o.partie.etat(), '2026-12-29T00:00:00.000Z')), null), 'la save se relit').toBeTypeOf('object');
     } finally {
       o.partie.fermer();
     }
