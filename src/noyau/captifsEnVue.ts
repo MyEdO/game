@@ -3,6 +3,7 @@
  * mains d'un autre, qu'il rachète, échange, ou qui s'évadent. Les refus, les prix et les chances sont ceux des verbes que ses gestes jouent. Lecteur PUR.
  */
 import type { Jeu } from './etat';
+import { enceinteDuLieu } from './constructionsDuLieu';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -109,7 +110,7 @@ export function captifsEnVue(jeu: Jeu & Partial<CatalogueDeLaPartie>, choisi?: s
   const hommes = garde ? gardiensDe(s, garde) : 0;
   const deGarde = gardes.filter((c, k) => gardes.findIndex((x) => x.gardien === c.gardien) === k).reduce((n, c) => n + gardiensDe(s, c), 0);
   return {
-    lieu: { nom: place.label, clos: place.assaut !== undefined, taille: place.taille ?? null, region: regionDe(s.worldMap!, { lieu: place.id })?.label ?? null },
+    lieu: { nom: place.label, clos: enceinteDuLieu(s, place) !== undefined, taille: place.taille ?? null, region: regionDe(s.worldMap!, { lieu: place.id })?.label ?? null },
     gardes: garde ? {
       tous: gardes.map((c) => vu(s, c)), vu: vu(s, garde), sorts: sortsDuCaptif(s, garde, siens), nombre: gardes.reduce((n, c) => n + c.nombre, 0), deGarde,
       garde: { tenus: ensemble, parHomme: CAPTIFS_PAR_GARDE, places: hommes * CAPTIFS_PAR_GARDE, vivres: vivresParJour(s, garde, ensemble) },

@@ -235,9 +235,9 @@ describe('se rendre (EERC 102 l.45 ; EER 071 l.33)', () => {
   });
 
   it('au pillage, la caisse de la ville paie le vainqueur, et ses habitants s’en souviennent', () => {
-    const G = { label: 'Conseil', habitants: 8000, sieges: [{ id: 'temple', label: 'Le temple' }] };
+    const G = { label: 'Conseil', sieges: [{ id: 'temple', label: 'Le temple' }] };
     const { o, ligue } = assiegee({ vivres: { rations: 0, faim: 5, tenueJusquA: 1e9 }, sous: { gouvernements: { [A]: G } } });
-    const p = rouverte(o, (s) => ({ villes: { [A]: { ...villeDe(s, A as never, G), caisse: 1e6 } } }), JOUR);
+    const p = rouverte(o, (s) => ({ villes: { [A]: { ...villeDe(s, A as never), caisse: 1e6 } } }), JOUR);
     fermer(p, () => {
       const or = () => compagnieParId(etat(p), ligue)!.reserve.reduce((n, m) => n + toBrass(bourseOf(m.heros)), 0);
       const avant = or();

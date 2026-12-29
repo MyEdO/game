@@ -204,11 +204,11 @@ describe('ce que l’IA fait des captifs', () => {
   });
 
   it('une ville de leur faction paie leur rançon à celle qui les garde', () => {
-    const G = { label: 'Conseil', habitants: 8000, sieges: [{ id: 'temple', label: 'Le temple' }] };
+    const G = { label: 'Conseil', sieges: [{ id: 'temple', label: 'Le temple' }] };
     const avec = (caisse: number) => {
       const o = partie({ [A]: garnison(10), [D]: garnison(5) }, { tenants: { [D]: LIGUE }, gouvernements: { [D]: G } });
       const s = etat(o);
-      return rouverteAuLieu(o, () => ({ postesDesLieux: gardesA(s, A, lot(s, 6, LIGUE, { rancon: 500 })), villes: { [D]: { ...villeDe(s, D as never, G), caisse } } }));
+      return rouverteAuLieu(o, () => ({ postesDesLieux: gardesA(s, A, lot(s, 6, LIGUE, { rancon: 500 })), villes: { [D]: { ...villeDe(s, D as never), caisse } } }));
     };
     const [riche, pauvre] = [avec(1e6), avec(0)];
     fermer(riche, () => fermer(pauvre, () => {

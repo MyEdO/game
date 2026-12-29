@@ -8,6 +8,7 @@
 - [Immeuble de bas-fond — galeries et une pièce par famille](#immeuble-de-bas-fond--galeries-et-une-pièce-par-famille)
 - [Échoppe à étages — boutique, logis et locataires](#échoppe-à-étages--boutique-logis-et-locataires)
 - [Entrepôt de quai — murs, étage et portes](#entrepôt-de-quai--murs-étage-et-portes)
+- [Bâtiments d'une ville — université, marché, théâtre, fonderie, scierie](#bâtiments-dune-ville--université-marché-théâtre-fonderie-scierie)
 
 ---
 
@@ -68,3 +69,37 @@ L'entrepôt d'Oldenhaller, au Reiksport d'Altdorf : pierre au rez-de-chaussée, 
 
 **Voir aussi** : [Échoppe à étages](#échoppe-à-étages--boutique-logis-et-locataires)
 **Implémente :** [État calculé](../implemente.generated.md#4ebatimentsentrepot-de-quai-murs-etage-et-portes)
+
+---
+
+## Bâtiments d'une ville — université, marché, théâtre, fonderie, scierie
+
+Ce qui se bâtit dans une capitale (Altdorf) et dans un hameau de bûcherons (Hohenfahrt). Les livres décrivent ces bâtiments sans en donner le prix, la durée de chantier ni le rapport.
+
+| Bâtiment | Où | Ce que le livre en dit |
+|---|---|---|
+| Fonderie | Collège Doré, Altdorf | cinq étages, forges et laboratoires ; hautes cheminées ; eau du Reik pour refroidir les fourneaux et mouvoir les roues hydrauliques |
+| Université | Altdorf | complexe fortifié à cinq portes : amphithéâtres, dortoirs, bureaux |
+| Théâtre | Temple du drame, Altdorf | haute et large bâtisse de briques rouges ; accueille les compagnies en tournée |
+| Marché | grande place d'Altdorf | étals chaque jour : poisson au sud, fruits et légumes au centre, bric-à-brac au nord |
+| Scierie | Hohenfahrt | entourée d'une palissade de planches de 1,80 m ; le village vit du bois et de l'ardoise |
+
+> « De hautes cheminées crachent des fumées âcres et multicolores, et un système de tuyauterie détourne l'eau du Reik pour refroidir les fourneaux et alimenter les roues hydrauliques. » — `ACE 07 l.111`
+
+> « Cinq portes s'ouvrent sur un dédale tentaculaire d'amphithéâtres, de dortoirs et de bureaux. » — `ACE 07 l.202`
+
+> « La haute et large bâtisse de briques rouges a pour enseigne deux grands masques suspendus côte à côte » — `ACE 07 l.895`
+
+> « Chaque jour, la plus grande place du marché d'Altdorf se remplit d'étals surmontés d'auvents aux couleurs vives. » — `ACE 07 l.949`
+
+> « Les bâtiments importants le long de la rue principale comprennent une scierie entourée d'une palissade de planches mesurant 1,80 m » — `LRC 80 l.21`
+
+**Sources RAW** :
+- `ACE 07 l.109-111` — la fonderie du Collège Doré
+- `ACE 07 l.200-202` — l'université d'Altdorf
+- `ACE 07 l.893-895` — le théâtre du Temple du drame
+- `ACE 07 l.945-949` — Fischemarkt et le marché d'Altdorf
+- `LRC 80 l.21` — la scierie de Hohenfahrt
+
+**Voir aussi** : [Entrepôt de quai](#entrepôt-de-quai--murs-étage-et-portes) · [Entreprises](entreprises.md)
+**Implémente :** [État calculé](../implemente.generated.md#4ebatimentsbatiments-d-une-ville-universite-marche-theatre-fonderie-scierie)

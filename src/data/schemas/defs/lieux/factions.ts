@@ -18,6 +18,7 @@ import {
 } from '../../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
 import { couleurHexSchema, couleursSchema, sexeSchema } from '../../grammaire/valeurs/apparence';
+import { themesPesesSchema } from '../../grammaire/gouvernement';
 import { emblemeSchema } from '../../grammaire/valeurs/objets';
 import { enumNomme } from '../../grammaire/valeurs/enums';
 
@@ -48,6 +49,8 @@ const doc = document(
     sac: z.literal(true).optional(),
     /** Les accords que la faction passe (`noyau/accords.ts`) ; absente : elle ne traite avec personne. LDB 54 l.84-86 ; MSR 10 l.243 ; MyEdO/game#7712 */
     traite: enumNomme({ accords: 'Tout, sauf un mariage', mariages: 'Tout, mariages compris' }).optional(),
+    /** Ce dont se soucie la faction quand elle bâtit aux lieux qu'elle tient (`noyau/chantierDuLieu.ts`). MyEdO/game#6075 */
+    penchants: themesPesesSchema.optional(),
     /** Les Signes secrets par lesquels la faction recrute : son affiche n'est lue que de qui les connaît (`litSesSignes`) ;
      *  absents : elle recrute au grand jour. LDB 09 l.498-516 */
     signes: refOuSpec('skill').optional(),
@@ -80,6 +83,7 @@ const doc = document(
     captifs: { label: 'Prisonniers', hint: 'Ce qu’elle fait de ceux que nul ne rachète ; vide, elle ne prend personne et nul ne la prend' },
     sac: { label: 'Met à sac', hint: 'Un lieu qu’elle prend de force est pillé' },
     traite: { label: 'Traite', hint: 'Les accords qu’elle passe avec d’autres ; vide, elle ne traite avec personne' },
+    penchants: { label: 'Ce dont elle se soucie', hint: 'Ce qu’elle bâtit d’abord aux lieux qu’elle tient' },
     signes: { label: 'Signes secrets', hint: 'La Compétence sans laquelle nul ne lit ses annonces de recrutement ; vide, elle recrute au grand jour' },
     embleme: { label: 'Emblème', hint: 'Emblème de la garde-robe que portent les membres de la faction' },
     couleur: { label: 'Couleur d’affichage', hint: 'Teinte `#rrggbb` de la faction sur la carte : la zone de ses régions, l’écu de ses lieux et le pion de ses compagnies ; vide, l’écu et le pion prennent une teinte du kit' },
