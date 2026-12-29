@@ -62,7 +62,7 @@ export const jeterLeRole = (get: Get, marin: Combatant, roleId: string, rng: RNG
 
 /** `rangee` forcée à sa fenêtre par la Résilience de son marin. LDB 17 l.68 */
 export function forcerLeRole({ getState, setState }: Banc, rangee: BatchParticipant): BatchParticipant {
-  setState({ pendingCascade: cascadeDeTest([garanti(bandStep({ id: 'role', kind: cleDeFixture('role') }, [rangee]), rangee.id, 'bande du rôle')]) });
+  setState({ pendingCascade: cascadeDeTest([garanti(bandStep({ stake: { authored: 'Le Test.' }, id: 'role', kind: cleDeFixture('role') }, [rangee]), rangee.id, 'bande du rôle')]) });
   getState().jetForcerLaReussite('cascadeEnBande', rangee.id);
   return rangeeDe(getState().pendingCascade?.participants[0], rangee.id);
 }

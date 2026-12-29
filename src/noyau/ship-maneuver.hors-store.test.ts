@@ -18,6 +18,7 @@ import {
 } from './shipManeuver';
 import { fenetreADessiner } from '../hote/gestes';
 import { modalOwnerOf } from './modalArbiter';
+import { inscritAuRole } from './pendings/cascade';
 import * as navalTraitsMod from '../engine/navalTraits';
 import { crewTestSuccess } from '../engine/crewMorale';
 import { refusPersonneNePeutTenter } from '../engine/skills';
@@ -440,6 +441,17 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
     expect(fenetreDeManoeuvre(banc.getState())!.virage.choisie).toBe(2);
     banc.getState().jetValider('cascade');
     expect([banc.getState().pendingCascade, banc.getState().battle!.crewActed]).toEqual([null, { ship: ['helm'] }]);
+  });
+
+  it('un marin embauché seul à la barre : qui a la main choisit le virage, le monde tient la rangée (MDG 14 l.13, l.41)', () => {
+    const coque = { ...ship(), id: 'campagne', kind: 'heros' as const, crewIds: [], navireDeCampagneUid: 'campagne' };
+    banc.setState({
+      battle: { combatants: [coque], order: ['campagne'], turn: 0, acted: false, log: [] } as never, party: [], facing: { campagne: 'N' }, scene: null as never,
+      vessel: { uid: 'campagne', vehicleId: 'bateau-de-patrouille', wounds: coque.wounds, crew: [{ role: 'timonier', count: 1 }] } as never,
+    });
+    banc.getState().manoeuvrerLeNavire('campagne');
+    const etape = manoeuvreEnCours(banc.getState())!;
+    expect([etape.decideur, etape.participants!.map((r) => r.id)]).toEqual(['campagne', [inscritAuRole('timonier')]]);
   });
 
   it('héros qui ne sert aucun navire → manoeuvrerLeNavire n’ouvre rien', () => {

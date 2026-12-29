@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
-import { cleDeSite, ecartsDeStock, type EntreeDeSite } from '../scripts/guards/lib/stock.mjs';
 
 /**
  * Garde-fou i18n — narration moteur (Phase C, plan évacué → #320).
@@ -24,8 +23,7 @@ import { cleDeSite, ecartsDeStock, type EntreeDeSite } from '../scripts/guards/l
  *   - `t('cle', { x: '…' })`            (PARAMÈTRE d'un appel de catalogue — interpolé, donc AFFICHÉ :
  *                                        un `t()` autour ne met pas la prose au catalogue, 8ᵉ forme V8c₅)
  *   - `return c ? `…` : `…``            (retour d'expression, 9ᵉ forme #3041) et `x = `…é…`` (gabarit
- *                                        accentué affecté, 10ᵉ forme #3041) : sites gelés en stock nominatif
- *                                        DÉCROISSANT (`STOCK_FORMES_TARDIVES`), le zéro des huit autres reste absolu
+ *                                        accentué affecté, 10ᵉ forme #3041)
  *
  * NON couvert volontairement : les tableaux `outcome: […]` / `options: […]` / `label:`/`invite:`
  * d'étape de MODALE (surface UI distincte, Phase D) — leurs chaînes ne sont PAS du journal.
@@ -369,29 +367,6 @@ export function narrationCount(raw: string): number {
   return n;
 }
 
-/**
- * STOCK NOMINATIF DÉCROISSANT des 9ᵉ et 10ᵉ formes (#3041), mesuré le 2026-10-27 à leur naissance : les sites
- * que le dépôt portait déjà quand ces formes ont appris à les voir. Il ne croît jamais ; une entrée se solde en
- * passant SON littéral au catalogue (`t`/`tr`), et sa ligne part dans le même geste — la garde rougit sur une
- * ligne que plus rien ne porte.
- */
-const STOCK_FORMES_TARDIVES: EntreeDeSite[] = [
-  { fichier: 'src/engine/character.ts', ref: 'affectation:`Talent de carrière « ${refKey(talentId, spec)} »`', occurrence: 1 },
-  { fichier: 'src/engine/tables.ts', ref: 'return:`${borne(bas)} à ${borne(haut)}`', occurrence: 1 },
-  { fichier: 'src/noyau/cascade.ts', ref: 'affectation:`[cascade] bande « ${st.id} » (${st.kind}) : ${porteurs} porteur(s) et AUCUNE possession déclarée `', occurrence: 1 },
-  { fichier: 'src/noyau/cascade.ts', ref: 'affectation:`[cascade] étape « ${step.id} » (${step.kind}) : « dejaDites » sans conclusion à désigner — `', occurrence: 1 },
-  { fichier: 'src/noyau/cascade.ts', ref: 'affectation:`[cascade] étape « ${st.id} » (${st.kind}) : une étape de CE même id est déjà dans la `', occurrence: 1 },
-  { fichier: 'src/noyau/cascade.ts', ref: 'affectation:`[cascade] étape orpheline « ${st.id} » (${st.kind}) : sa donnée manque `', occurrence: 1 },
-  { fichier: 'src/noyau/cascade.ts', ref: 'affectation:`[cascade] pilote immédiat allé au bout avec des bornes collectées (${perdues.join(\', \')}) — `', occurrence: 1 },
-  { fichier: 'src/noyau/mapSpec.ts', ref: 'affectation:`arête (${seg.x},${seg.y},${seg.side}) z${seg.z ?? 0}`', occurrence: 1 },
-  { fichier: 'src/noyau/monde/seating.ts', ref: 'affectation:`Héros ${rang}`', occurrence: 1 },
-  { fichier: 'src/noyau/ligneDeJet.ts', ref: 'affectation:`[seam] rollLine : la combinaison plafonnée (${combine}) n\'est pas séparable — circonstances ${circC', occurrence: 1 },
-  { fichier: 'src/noyau/ligneDeJet.ts', ref: 'affectation:`+ hors table ${horsTable} ≠ ${combine} (arbitrage de familles #1218). La Difficulté composée serait', occurrence: 1 },
-  { fichier: 'src/noyau/ligneDeJet.ts', ref: 'affectation:` : \'sans acteur\'}) + ses composantes + ${fusedSum} déclaré(s) `', occurrence: 1 },
-  { fichier: 'src/noyau/validateScene/recit.ts', ref: 'affectation:`Dialogue « ${dialogueId} » : aucune entité ni aucun effet de la scène ne l\'ouvre — il est injouable', occurrence: 1 },
-  { fichier: 'src/noyau/validateScene/recit.ts', ref: 'affectation:`Dialogue « ${dialogueId} » : le libellé « ${label} » recopie ce que la fenêtre annonce déjà (« ${te', occurrence: 1 },
-];
-
 /** Les littéraux FR des 9ᵉ et 10ᵉ formes d'un fichier, en `ref` de site (`<forme>:<littéral>`, coupé à 100 caractères). */
 export function refsFormesTardives(raw: string): string[] {
   const body = stripComments(raw);
@@ -402,20 +377,10 @@ export function refsFormesTardives(raw: string): string[] {
   ];
 }
 
-/** Les sites des 9ᵉ et 10ᵉ formes de `SCAN_DIRS`, en entrées de site (`occurrence` = ordinal parmi les homonymes). */
-function sitesFormesTardives(): EntreeDeSite[] {
-  const out: EntreeDeSite[] = [];
-  for (const { rel, text } of readCorpus(SCAN_DIRS)) {
-    if (DEV_ONLY.has(rel)) continue;
-    const vus = new Map<string, number>();
-    for (const ref of refsFormesTardives(text)) {
-      const occurrence = (vus.get(ref) ?? 0) + 1;
-      vus.set(ref, occurrence);
-      out.push({ fichier: rel, ref, occurrence });
-    }
-  }
-  return out;
-}
+/** Les sites des 9ᵉ et 10ᵉ formes de `SCAN_DIRS`. */
+const sitesFormesTardives = (): string[] => readCorpus(SCAN_DIRS)
+  .filter(({ rel }) => !DEV_ONLY.has(rel))
+  .flatMap(({ rel, text }) => refsFormesTardives(text).map((ref) => `${rel} ${ref}`));
 
 function countsByFile(): Record<string, number> {
   const counts: Record<string, number> = {};
@@ -436,10 +401,8 @@ describe('garde-fou i18n — narration moteur (Phase C, #410 inversé)', () => {
     ).toEqual([]);
   });
 
-  it('9ᵉ et 10ᵉ FORMES : aucun site hors du stock, aucune ligne de stock sans son site (stock décroissant)', () => {
-    const ecarts = ecartsDeStock({ observe: sitesFormesTardives(), stock: STOCK_FORMES_TARDIVES, cle: cleDeSite });
-    expect(ecarts.neuves, 'littéral FR neuf — passer par t(...)/tr(...)').toEqual([]);
-    expect(ecarts.perimees, 'site soldé — retirer sa ligne de STOCK_FORMES_TARDIVES').toEqual([]);
+  it('9ᵉ et 10ᵉ FORMES : aucun site', () => {
+    expect(sitesFormesTardives(), 'littéral FR — passer par t(...)/tr(...)').toEqual([]);
   });
 
   it('le lecteur de littéraux honore l’ÉCHAPPEMENT : une phrase à apostrophe échappée est COMPTÉE', () => {

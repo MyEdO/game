@@ -2103,7 +2103,7 @@ export function evaluateMissile(
   const woundsLost = blessuresDuProjectile(caster, target, spell, damage, loc, cat, plancher);
   const defeated = target.wounds.current - woundsLost <= 0;
   const touche: ToucheDuCoup = {
-    id: 'touche', attaquant: nomDe(caster), cible: nomDe(target), forme: target.bodyShape,
+    genre: 'touche', attaquant: nomDe(caster), cible: nomDe(target), forme: target.bodyShape,
     mitigation: { pa: spellDmg?.bypass === 'all' ? 'ignores' : 'touches', be: spellDmg?.ignoreBE ? 'ignore' : 'deduit' }, sort: { id: spell.id },
   };
   return { ...cr, hit: true, location: loc, damage, woundsLost, defenderDefeated: defeated, issue: touche };
@@ -2206,20 +2206,20 @@ export const entreeDIncantation = (lanceur: Combatant, sort: SortNomme, issue: I
 /** L'issue du jet d'incantation `res` de `sort`, lue sur le résultat seul : le refus sans la Compétence (aucun Test, cible
  *  nulle), l'échec, celui d'un Test sans NI que la Résistance à la Magie fait retomber (`sousLaResistance`) compris, la réussite sous le NI, le Sort lancé, avec l'effet `critique` choisi s'il en porte un, ou sans Test.
  *  LDB 46 l.22-24, l.28-32 ; LDB 09 l.17 ; ADE II 04 l.465 */
-export function issueDuJetDIncantation(sort: SpellLike, res: CastResult, critique?: CritChoice, cat: Catalogue = catalogueDuProcessus()): Exclude<IssueDeLIncantation, { id: 'puissanceTotale' | 'rituelEchoue' }> {
-  if (res.sansTest) return { id: 'lance', dr: res.sl };
-  if (res.target <= 0) return { id: 'nonMaitrisee', competence: { skill: castInfo(sort).skill } };
-  if (!evaluateTest(res.roll, cibleBrute(res), undefined, getTestPolicy(cat)).success) return { id: 'echec' };
-  if (!res.cast) return res.niRequired === undefined ? { id: 'echec' } : { id: 'sousLeNi', dr: res.sl, ni: res.niRequired };
-  return { id: 'lance', dr: res.sl, ...(critique ? { critique } : {}) };
+export function issueDuJetDIncantation(sort: SpellLike, res: CastResult, critique?: CritChoice, cat: Catalogue = catalogueDuProcessus()): Exclude<IssueDeLIncantation, { genre: 'puissanceTotale' | 'rituelEchoue' }> {
+  if (res.sansTest) return { genre: 'lance', dr: res.sl };
+  if (res.target <= 0) return { genre: 'nonMaitrisee', competence: { skill: castInfo(sort).skill } };
+  if (!evaluateTest(res.roll, cibleBrute(res), undefined, getTestPolicy(cat)).success) return { genre: 'echec' };
+  if (!res.cast) return res.niRequired === undefined ? { genre: 'echec' } : { genre: 'sousLeNi', dr: res.sl, ni: res.niRequired };
+  return { genre: 'lance', dr: res.sl, ...(critique ? { critique } : {}) };
 }
 
 /** L'entrée du journal d'un Round de Focalisation de `sort` par `lanceur`, son issue dérivée du résultat `res` : une
  *  réussite, forcée ou non, à son DR, et son critique (`critiqueDeFocalisation`) ; sinon un échec. LDB 46 l.128-132, l.136 */
 export function entreeDeFocalisation(lanceur: Combatant, sort: SortNomme, res: FocusResult, cat: Catalogue = catalogueDuProcessus()): Extract<EntreeDuJournal, { sorte: 'focalisation' }> {
   const issue: IssueDeLaFocalisation = res.success
-    ? { id: 'reussie', dr: res.dr, ...(res.isCritical ? { critique: critiqueDeFocalisation(cat) } : {}) }
-    : { id: 'echec' };
+    ? { genre: 'reussie', dr: res.dr, ...(res.isCritical ? { critique: critiqueDeFocalisation(cat) } : {}) }
+    : { genre: 'echec' };
   return { sorte: 'focalisation', lanceur: nomDe(lanceur), sort: { id: sort.id }, issue };
 }
 

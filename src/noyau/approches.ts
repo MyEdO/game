@@ -17,7 +17,6 @@ import type { Combatant, Difficulty } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { jugee } from './accords';
-import { battleRng } from './battleRng';
 import { connaitLesPrisonniers } from './captifs';
 import { avecLaCompagnie, compagnieParId, designeLaCompagnie, enLice, estDUnJoueur, membresDebout } from './compagnies';
 import type { IdDeCompagnie } from './designations';
@@ -98,7 +97,7 @@ function guetteursDuLieu(s: EnJeu, lieu: IdDeLieu): Combatant[] {
 
 /** Le nombre que rapporte un éclaireur trompé d'une garnison de `hommes` hommes : l'une des `PARTS_DU_MENSONGE`, jamais le vrai. ADE II 08 l.102 */
 function fauxNombre(hommes: number): number {
-  const faux = Math.round(hommes * PARTS_DU_MENSONGE[deSansFenetre({ n: 1, sides: PARTS_DU_MENSONGE.length }, battleRng()) - 1]);
+  const faux = Math.round(hommes * PARTS_DU_MENSONGE[deSansFenetre({ n: 1, sides: PARTS_DU_MENSONGE.length }) - 1]);
   return faux === hommes ? hommes + 1 : faux;
 }
 
@@ -155,7 +154,7 @@ export function menerLesApproches(get: Get, set: Ecrire, debut: number): void {
     const seuil = nombreDHommes(effectif, 'guet') > 0 ? DECOUVERTE.guet : DECOUVERTE.sans;
     for (const id of get().postesDesLieux[lieu]?.complices ?? []) {
       const c = compagnieParId(get(), id);
-      if (c && deSansFenetre(DE_CENT, battleRng()) > seuil) continue;
+      if (c && deSansFenetre(DE_CENT) > seuil) continue;
       perdreLeComplice(get, set, lieu, id);
       if (!c) continue;
       const tenant = factionDuTenant(get(), lieu);

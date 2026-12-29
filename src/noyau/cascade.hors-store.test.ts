@@ -590,14 +590,12 @@ describe('Cascade séquentielle influençable', () => {
  * ligne de `mods`) : aucune étape ne peut plus y fondre un Soutien.
  */
 describe('étape opposée — base NUE (LDB 12 l.160)', () => {
-  const aT = { roll: 20, target: 60, success: true, sl: 4, isDouble: false, base: 60 };
+  const aT = { roll: 20, target: 60, success: verdictFixe(true), sl: drFixe(4), isDouble: false, base: 60 };
   it('une étape opposée rend son freeze', () => {
-    const st = { id: 's1', kind: 'x', base: 40, target: 40, meta: { opposed: { aT } } } as unknown as CascadeStep;
-    expect(stepOpposedFreeze(st)?.aT.roll).toBe(20);
+    expect(stepOpposedFreeze({ meta: { opposed: { aT, attackerName: fixtureText('Agresseur') } } })?.aT.roll).toBe(20);
   });
   it('une étape NON opposée n’en rend aucun', () => {
-    const st = { id: 's1', kind: 'x', base: 50, target: 50, mods: [{ label: 'Soutien', value: 10 }] } as unknown as CascadeStep;
-    expect(stepOpposedFreeze(st)).toBeUndefined();
+    expect(stepOpposedFreeze({ meta: {} })).toBeUndefined();
   });
 });
 
@@ -737,7 +735,7 @@ describe('reprise du pilote immédiat : le contexte de lancement voyage avec la 
     s({ travelPlan: planEnMer(g, 'r1', lieuDeTest('A'), lieuDeTest('B'), { km: 550, seaHeading: 'est' }, { cadence: 'commande' })! });
     return h;
   };
-  const bande = (h: Combatant, label: string) => buildBand(g, { id: `bande-${label}`, kind: cleDeFixture('repriseNeutre'), label: fixtureText(label), difficulty: 'intermediaire', porteurs: [{ actor: h, ligne }] })!;
+  const bande = (h: Combatant, label: string) => buildBand(g, { stake: { authored: 'Le Test.' }, id: `bande-${label}`, kind: cleDeFixture('repriseNeutre'), label: fixtureText(label), difficulty: 'intermediaire', porteurs: [{ actor: h, ligne }] })!;
   /** Les bandes au compte rendu du trajet, nommées par leur rubrique. */
   const auProcesVerbal = () => (g().travelPlan!.procesVerbal ?? []).map((e) => String(e.group));
   const desDeBrawnAuJournal = () => g().journal.filter((l) => texteOuNomDe(l).includes('Brawn'));

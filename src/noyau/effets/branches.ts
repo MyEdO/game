@@ -59,7 +59,15 @@ import { herosPlaces, membreParId, alliesDuHeros } from '../compagnies';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { chancesDuJet, conditionsTenues, seuilDuJet } from '../soldeDuJet';
 import { reactionAuStatutActive } from './feuille';
-import { preparerLeTestDeScene, desDuTestSocial, openSkillTest, preparerLeTestDuPorteur, DE_DU_TEST_SOCIAL, voiesDuTestDeFlux } from './testDuFlux';
+import {
+  enjeuDuTestDeScene,
+  preparerLeTestDeScene,
+  desDuTestSocial,
+  openSkillTest,
+  preparerLeTestDuPorteur,
+  DE_DU_TEST_SOCIAL,
+  voiesDuTestDeFlux,
+} from './testDuFlux';
 import type { DesDuTestSocial, VoieDeFlux } from './testDuFlux';
 import { demanderLesVolontaires } from './flux';
 import { makeEffectEnv } from './environnement';
@@ -254,7 +262,7 @@ export function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, {
     id: idDansLaSequence(get, 'testDeChacun', 'test'), kind: 'testDeChacun', icon: 'navigation/des', label: dataLabel(node.test.label, testSkillLabel(node.test, cat) ?? label),
     aggregate: node.test.chacun === 'pourSoi' ? 'none' : node.test.chacun,
     difficulty: resoudreFlowTest(node.test, { cc, catalogue: cat }).difficulty, porteurs,
-    ...(node.test.stake ? { stake: node.test.stake } : {}),
+    stake: enjeuDuTestDeScene(node.test, porteur, cat),
     ...(node.test.drRequis ? { requireSL: node.test.drRequis } : {}),
     meta: metaDeBranche(node, label, porteur),
     title: label, purpose: 'test',
@@ -340,7 +348,7 @@ export function ouvrirLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { k
   const skillLabel = testSkillLabel(node.test, cat) ?? label;
   const etape = monoStep({
     id: idDansLaSequence(get, 'testOppose', 'test'), kind: 'testOppose', icon: 'navigation/des', rollLabel: skillLabel,
-    actor: hero, ligne: { test: testEnSituation(node.test, { ...contexteDeQuiSOppose({ skill: opp.attackerSkill }, cat, rival, hero), ...decision.sujet }, siennes, rival), whenHolds, temps: tempsSubiPar(get(), hero.id), ...incomingTestLines(rival, decision.sujet, get().scene?.environment, cat) }, label: dataLabel(node.test.label, skillLabel), difficulty: decision.difficulty, stake: node.test.stake,
+    actor: hero, ligne: { test: testEnSituation(node.test, { ...contexteDeQuiSOppose({ skill: opp.attackerSkill }, cat, rival, hero), ...decision.sujet }, siennes, rival), whenHolds, temps: tempsSubiPar(get(), hero.id), ...incomingTestLines(rival, decision.sujet, get().scene?.environment, cat) }, label: dataLabel(node.test.label, skillLabel), difficulty: decision.difficulty, stake: enjeuDuTestDeScene(node.test, porteur, cat),
     ...(porteur?.activiteDuTest ? { cadreDuTest: { activite: porteur.activiteDuTest } } : {}),
     meta: {
       ...metaDeBranche(node, label, porteur),

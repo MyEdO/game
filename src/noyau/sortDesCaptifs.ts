@@ -25,7 +25,6 @@ import { testValue } from '../engine/skills';
 import { estJete } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
-import { battleRng } from './battleRng';
 import { captifDAilleurs, captifsEnJeu, laisserAuMonde, prixDuCaptif, toucherLaRancon, type Captif } from './captifs';
 import { oppositionDeLEtape } from './cascade';
 import { cloturer, comptePorteursDeSuite, confierLaSuite, sequenceEnAttente } from './effets/suites';
@@ -203,7 +202,7 @@ function tenterDEnroler(get: Get, set: SetFn, compagnie: IdDeCompagnie, c: Capti
   const { etape, refuser, base } = epreuveDEnrolement(get(), compagnie, c);
   noterLEssai(get, set, c.id);
   openSequence(get, set, { title: garanti(entreeDe('regles', REGLE_DES_PRISONNIERS.id, get().catalogue), REGLE_DES_PRISONNIERS.id, 'règle des prisonniers').label, purpose: 'test', steps: [{
-    ...etape, meta: { ...etape.meta, opposed: { test: { skill: refuser.skill }, aT: { ...jetSansPorteur(get, { skill: refuser.skill }, base, refuser.difficulty, battleRng()), base }, attackerName: garanti(etape.label, etape.id, 'nom du captif'), difficulty: DIFFICULTE_PAR_DEFAUT } },
+    ...etape, meta: { ...etape.meta, opposed: { test: { skill: refuser.skill }, aT: { ...jetSansPorteur(get, { skill: refuser.skill }, base, refuser.difficulty), base }, attackerName: garanti(etape.label, etape.id, 'nom du captif'), difficulty: DIFFICULTE_PAR_DEFAUT } },
   }] });
 }
 

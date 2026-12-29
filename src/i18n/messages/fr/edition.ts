@@ -78,6 +78,9 @@ export const edition = {
   'narratifEdit.minimum.repere': 'Une identité garde au moins un repère.',
   'narratifEdit.repere.saisi': 'Valeur saisie pour : {lignes} — videz-la d’abord.',
   'narratifEdit.forme.identite': 'Retirez d’abord l’identité de l’état : une autre forme n’en porte pas.',
+  'compo.emplacementDuGroupe': 'Héros {rang}',
+  'compo.avis.dialogueJamaisOuvert': "Dialogue « {dialogue} » : aucune entité ni aucun effet de la scène ne l'ouvre — il est injouable. Donne-le à une entité, ou ouvre-le par un effet « {effet} ».",
+  'compo.avis.libelleRecopie': "Dialogue « {dialogue} » : le libellé « {label} » recopie ce que la fenêtre annonce déjà (« {terme} ») — le Test et le coût d'une réponse s'affichent d'eux-mêmes.",
   // ── La page du projet malepierre (MyEdO/game#5205) ; la bande adverse, valeur d'adaptation (MyEdO/game#5203). ──
   'malepierre.bandeAdverse': 'Bande adverse',
 } as const satisfies TextesDe<'edition'>;

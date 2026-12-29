@@ -14,7 +14,7 @@ import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng, battleRng } from './battleRng';
-import { draineCascadeDifferee } from './cascade.testkit';
+import { draineCascade, draineCascadeDifferee } from './cascade.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { toBrass } from '../engine/money';
 import { conditionCtxDe, partyMoneyTotal, creditBourse } from './bourseFlow';
@@ -56,17 +56,6 @@ const carrierCargo = (): CargoLot[] => carrierById(get(), CARRIER_ID)?.cargo ?? 
 /** Pose directement des lots sur le porteur (bypass Contenance : mise en scène des ventes/bradages). */
 function setCarrierCargo(lots: CargoLot[]): void {
   banc.setState(persistCarriersCargo(get(), [{ carrierId: CARRIER_ID, cargo: lots }]) as never);
-}
-
-/** Draine une cascade influençable (héros piloté-humain → modale, #274). */
-function drainCascade(): void {
-  let g = 0;
-  while (get().pendingCascade && g++ < 50) {
-    const p = get().pendingCascade!;
-    const cur = p.participants[p.cursor];
-    if (cur && cur.target != null && !cur.result) get().jetLancer('cascade', cur.id);
-    else get().jetValider('cascade');
-  }
 }
 
 const landMap: WorldMap = {
@@ -277,7 +266,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
       if (typeof relue === 'string') throw new Error(relue);
       set(chargerLaSave(relue, edition).etat);
       get().evaluerLeVin(id);
-      drainCascade();
+      draineCascade(get);
 
       expect(marcheEnVue(get())?.offres.find((o) => o.id === id)?.qualite).toEqual({ rang: 3, nom: 'Bon', fiable: true });
       expect(acheterAuMarche(get, 'marcheDeTerre', CARRIER_ID, id, 10)).toBeNull();
@@ -304,7 +293,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     imposerLesD100(d100);
     try {
       get().evaluerLeVin('vin-eau-de-vie');
-      drainCascade();
+      draineCascade(get);
     } finally {
       vi.restoreAllMocks();
     }

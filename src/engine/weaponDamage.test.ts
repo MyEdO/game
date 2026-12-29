@@ -51,7 +51,7 @@ const cat = catalogueDeTest({
   'qualities.json': [
     {
       id: 'solide', type: 'qualities', label: 'Solide', polarite: 'atout', subType: 'objet', desc: 'Qualité de la fixture.',
-      source: { ...sourceLdb, page: 292 }, capabilities: { repetable: true }, indice: { label: 'Indice' },
+      source: { ...sourceLdb, page: 292 }, capabilities: { repetable: true, encaisse: true }, indice: { label: 'Indice' },
     },
     {
       id: 'incassable', type: 'qualities', label: 'Incassable', polarite: 'atout', subType: 'arme',

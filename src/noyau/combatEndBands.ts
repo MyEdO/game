@@ -18,6 +18,7 @@
  */
 import type { Applique } from '../engine/faits';
 import type { Combatant } from '../engine/types';
+import { garanti } from '../lib/garanti';
 import { denouerLaRangee, type CascadeApplier } from './cascade';
 import { journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
@@ -88,7 +89,7 @@ export const combatEndBands = makeBandFactory<BuiltCascadeStep>({
     kind: step.kind,
     ...(step.label !== undefined ? { label: step.label } : {}),
     ...(step.icon ? { icon: step.icon } : {}),
-    ...(step.stake ? { stake: step.stake } : {}),
+    stake: garanti(step.stake, step.id, 'enjeu du jet'),
     ...(step.menace ? { menace: step.menace } : {}),
   }),
   meta: (steps) => bandCommonMeta(steps.map((s) => s.meta)),
@@ -109,7 +110,7 @@ export function bandesReunies(tenue: CascadeStep, neuve: CascadeStep): BuiltCasc
   if (siennes.some((r) => r.result || entrantes.some((x) => x.id === r.id))) return null;
   const { id, kind, label, icon, stake, menace } = tenue, rows = [...siennes, ...entrantes], meta = bandCommonMeta(rows.map((r) => r.meta));
   const reunie = bandStep({
-    id, kind, ...(label === undefined ? {} : { label }), ...(icon ? { icon } : {}), ...(stake ? { stake } : {}), ...(menace ? { menace } : {}), ...(meta ? { meta } : {}),
+    id, kind, ...(label === undefined ? {} : { label }), ...(icon ? { icon } : {}), stake: garanti(stake, id, 'enjeu de la bande'), ...(menace ? { menace } : {}), ...(meta ? { meta } : {}),
   }, rows);
   return reunie ? { ...reunie, ...(tenue.survitAuCombat ? { survitAuCombat: true } : {}), ...(tenue.attendLaFin ? { attendLaFin: true } : {}) } : null;
 }

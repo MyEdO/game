@@ -301,6 +301,7 @@ export const ville = {
   // d'Activité vient d'`activities.json` et la Compétence de `skills.json` : « Cartographie » et
   // « Marchandage » étaient écrits au call-site, jumeaux de la donnée (classe #1341).
   'sact.weekTitle': 'Activités de la semaine',
+  'sact.formationReste': 'jusqu’à +{n}, {prix}',
   'sact.entretienCoutPieces': '{enc} points d’Encombrement de pièces détachées',
   'sact.entretienCoutMateriaux': '{enc} points d’Encombrement de bois et de pièces détachées',
   'sact.entretienUsure': 'Réparer les Blessures dues à l’Usure',

@@ -56,7 +56,6 @@ import {
 } from '../engine/elan';
 import { groupAdvantage } from '../engine/advantagePool';
 import { touchActors } from './combatOrParty';
-import { battleRng } from './battleRng';
 import { estUnVerre, fireBoisson } from './triggeredEffects';
 import { toBrass, fromBrass, formatMoney } from '../engine/money';
 import { creditBourse, faitsDuMouvement, payWithAllocation, soloPayer } from './bourseFlow';
@@ -92,7 +91,7 @@ import type { CascadeSecondRead, CascadeStep, CascadeTableDecl } from './pending
 import type { CascadeStepMeta } from './pendings/etape';
 import { advantageModLine, weaponSkillId, type ModLine } from '../engine/combat';
 import type { BatchParticipant } from './pendings/cascade';
-import { rollBatchParticipant, pushStep, rollTableStep, traceDeLaRangee, type TableStepDef } from './cascade';
+import { rangeeJetee, pushStep, tirageDeTable, traceDeLaRangee, type TableStepDef } from './cascade';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import {
@@ -134,7 +133,6 @@ import {
   type SequenceCombinedRules,
   type SequenceThrowerPenalty,
 } from '../engine/sequenceVocab';
-import type { RNG } from '../engine/dice';
 import { actorIn } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
@@ -944,7 +942,7 @@ function torchonRate(get: Get, set: Set, rows: readonly BatchParticipant[]): Ent
       ...rollStep({ actor: heros, test, difficulty }, cat),
     }
     : figurantRow(get, id, lanceur.label, lanceur.value ?? p.opponentValue, { test: { ...regles.test, difficulty } }, ELAN_NUL);
-  const jete = pinte.result ?? rollBatchParticipant(pinte, battleRng());
+  const jete = pinte.result ?? rangeeJetee(pinte);
   const trace = traceDeLaRangee(get, { ...pinte, id: lanceur.id, result: jete }, dataLabel(regles.label ?? game.label));
   return [...verre, ...(trace ? [trace] : []), ...torchonBoit(get, set, lanceur.id, lanceur.camp, lanceur.label, jete)];
 }
@@ -1015,13 +1013,13 @@ function partieEnCours(get: Get, p: TavernPayload, site: string): { game: Tavern
  * salle tombe seul (`figurantRow`) ; `immediate` quand aucun siège humain n'en tient une rangée (cadence Auto/Rapide,
  * héros conduit par l'IA).
  */
-function tavernRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): SequenceRound<TavernPayload> | undefined {
+function tavernRound(get: Get, seq: SequenceState<TavernPayload>): SequenceRound<TavernPayload> | undefined {
   const cat = get().catalogue;
   const p = seq.chargeUtile;
   const { game, challenger } = partieEnCours(get, p, 'manche de taverne');
   if (game.roundShape === 'thrower') return torchonRound(get, seq);
   if (game.roundShape === 'team') return tavernTeamRound(get, seq);
-  if (game.roundShape === 'pot') return potRound(get, seq, rng);
+  if (game.roundShape === 'pot') return potRound(get, seq);
   if (game.roundShape === 'volley') return volleyRound(get, seq);
   // CAMPS ASYMÉTRIQUES : le camp mené s'annonce AVANT la première manche (sa conversion en dépend).
   if (game.sides?.length && p.side == null) return sideRound(get, seq, game);
@@ -1361,7 +1359,7 @@ function relancerLAdverse(get: Get, set: Set, step: CascadeStep, porteurId: stri
   const camp = porteurId === p.challengerId ? CAMP_OPPONENT : CAMP_PLAYER;
   const rangee = garanti(step.participants?.find((r) => r.id !== porteurId), step.id, 'rangée adverse');
   const adversaire = tavernActor(get, rangee.id);
-  const jet = asTest(rollBatchParticipant(rangee, battleRng(), undefined, cat), rangee.base);
+  const jet = asTest(rangeeJetee(rangee, undefined, cat), rangee.base);
   const talent = garanti(capaciteSurLaCompetence(porteur, 'relanceAdverseSurDouble', testeDeLaManche(step, porteurId)?.skill, cat), porteurId, 'Talent de la relance');
   const manche = garanti(step.meta?.round, step.id, 'manche');
   setSequenceChargeUtile(get, set, { ...p, relances: { manche, jets: { ...(p.relances?.manche === manche ? p.relances.jets : {}), [camp]: jet } } });
@@ -1539,7 +1537,7 @@ function potOuvreManche(get: Get, seq: SequenceState<TavernPayload>, game: Taver
  * Le joueur tenu par un siège POSE son tirage (étape à table, dés déclarés) ; tout autre joueur voit
  * ses dés roulés côté monde et rapportés par une étape d'affichage, sans fenêtre.
  */
-function potTour(get: Get, seq: SequenceState<TavernPayload>, game: TavernGame, rng: RNG): SequenceRound<TavernPayload> | undefined {
+function potTour(get: Get, seq: SequenceState<TavernPayload>, game: TavernGame): SequenceRound<TavernPayload> | undefined {
   const p = seq.chargeUtile;
   const joueur = p.seats?.[p.seat ?? 0];
   if (!joueur) return undefined;
@@ -1560,7 +1558,7 @@ function potTour(get: Get, seq: SequenceState<TavernPayload>, game: TavernGame, 
     });
     if (etape) return { title, icon: 'navigation/des', steps: [etape] };
   }
-  const tire = rollTableStep(decl, rng, { get });
+  const tire = tirageDeTable(decl, get);
   const etape = displayStep({
     id: `${TAVERN_POT_KIND}-${seq.manche}`,
     kind: TAVERN_POT_KIND,
@@ -1574,10 +1572,10 @@ function potTour(get: Get, seq: SequenceState<TavernPayload>, game: TavernGame, 
 
 /** FABRIQUE DE MANCHE d'un jeu de MISE : ouverture de manche (mises + nombre cible) tant qu'aucune
  *  cible n'est posée, tour du joueur courant ensuite. */
-function potRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): SequenceRound<TavernPayload> | undefined {
+function potRound(get: Get, seq: SequenceState<TavernPayload>): SequenceRound<TavernPayload> | undefined {
   const game = findTavernGameById(seq.chargeUtile.gameId, get().catalogue);
   if (!game?.pot || !seq.chargeUtile.seats?.length) return undefined;
-  return seq.chargeUtile.target == null ? potOuvreManche(get, seq, game) : potTour(get, seq, game, rng);
+  return seq.chargeUtile.target == null ? potOuvreManche(get, seq, game) : potTour(get, seq, game);
 }
 
 /** La MANCHE en vol : pot, mouvements engagés, mises du pot courant, joueurs sortis, cible, et son

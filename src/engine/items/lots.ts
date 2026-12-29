@@ -5,7 +5,15 @@ import { cannotWieldTwoHanded, handAmputated } from '../trauma';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { groupeDeSiege, qualityInstance } from '../../data/schemas/catalogue/objets';
-import { bouclierQuiAFrappe, bouclierSangle, maniementAvecSangle, hasQuality, qualityIndice, resolveQualities, sansMagieEndormie } from '../qualities/dispatch';
+import {
+  bouclierQuiAFrappe,
+  bouclierSangle,
+  maniementAvecSangle,
+  indiceDeRecharge,
+  qualiteACapacite,
+  resolveQualities,
+  sansMagieEndormie,
+} from '../qualities/dispatch';
 import { nextEntityId } from '../../lib/entityId';
 import { isShieldItem, construireLeProfilDArme, copierIntrinseques } from './arme';
 import { itemLabel } from './don';
@@ -62,10 +70,10 @@ function warMachineResolveChar(it: Pick<ItemInstance, 'kind' | 'weaponGroup'>): 
   return it.weaponGroup === 'machine-de-guerre' && it.kind === 'melee' ? 'force' : undefined;
 }
 
-/** Machine de guerre nécessitant une ÉQUIPE (ADE II 8 l.233, Qualité `equipe` ; Groupe d'engins de siège) :
+/** Machine de guerre nécessitant une ÉQUIPE (ADE II 8 l.233, capacité `posteServi` ; Groupe d'engins de siège) :
  *  n'occupe aucun slot de set (`objetDeSlot`) ; elle se sert en poste (`mannedPosteWeapon`/`serveAtPoste`). */
 export function requiresCrewedPoste(it: Pick<ItemInstance, 'subType' | 'qualities'>, cat: Catalogue): boolean {
-  return groupeDeSiege(it.subType, cat) || hasQuality(it, 'equipe', cat);
+  return groupeDeSiege(it.subType, cat) || !!qualiteACapacite(it, 'posteServi', cat);
 }
 
 /**
@@ -106,7 +114,7 @@ function projeterLArmeDeLObjet(
     // Convention UNIQUE du profil d'arme — elle vit ICI, aucun appelant ne la redéclare.
     damage: it.damage ?? { aucun: true },
     qualities: it.qualities, subType: it.subType, weaponGroup: it.weaponGroup, defaultAmmo: it.defaultAmmo,
-    reload: qualityIndice(it, 'recharge', cat) ?? 0, damageTaken: it.damageTaken,
+    reload: indiceDeRecharge(it, cat), damageTaken: it.damageTaken,
     ...(it.teinte ? { teinte: it.teinte } : {}), apparence: it.apparence, hands: weaponHands(it, ctx, cat), hand, uid,
     mountSide: it.mountSide, resolveChar: warMachineResolveChar(it),
   });

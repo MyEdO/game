@@ -100,7 +100,7 @@ describe('l’anneau de sort', () => {
     banc.setState({ party: [h] });
     vise(h, a, SORT);
     expect(incantationEnCours(etat())!.result).toMatchObject({ cast: true, sansTest: true, sl: 0 });
-    expect(fenetreDIncantation(etat())).toMatchObject({ jete: true, ligne: null, ni: null, issue: { id: 'lance' }, annulation: null });
+    expect(fenetreDIncantation(etat())).toMatchObject({ jete: true, ligne: null, ni: null, issue: { genre: 'lance' }, annulation: null });
     expect(jetsEnVue(etat())).toEqual([]);
     expect(fermeturesDuFlux(etat(), 'cascade', idDeLIncantation(etat()))).toMatchObject({ lancer: 'nonOffert', relancer: 'nonOffert', annuler: null, valider: null });
     etat().jetAnnuler('cascade');

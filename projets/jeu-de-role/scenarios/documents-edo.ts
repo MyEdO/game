@@ -20,16 +20,6 @@ import type { DocumentNarratif, NarratifBlock } from '../../../src/data/schemas/
 import { diligenceCampaign } from '../campagnes';
 import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
 
-/** Documents de la liasse, par chapitre d'EDO. */
-const CHAPITRES: readonly { id: string; label: string; documents: readonly string[] }[] = [
-  { id: 'ch1', label: 'Chapitre 1 — On recherche : aventuriers courageux', documents: ['edo-document-1-on-recherche'] },
-  { id: 'ch2', label: 'Chapitre 2 — Erreur sur la personne', documents: ['edo-document-2-rolf-hurtsis', 'edo-document-3-heritage', 'edo-document-4-affidavit'] },
-  { id: 'ch3', label: 'Chapitre 3 — Le cœur de l’Empire', documents: ['edo-document-5-josef-quartjin', 'edo-document-6-schaffenfest'] },
-  { id: 'ch4', label: 'Chapitre 4 — Sur la route de Bögenhafen', documents: ['edo-document-7-lettre-q-f'] },
-  { id: 'ch8', label: 'Chapitre 8 — Chasser les ombres', documents: ['edo-document-8-invitation-de-teugen', 'edo-document-9-tout-se-passe-bien'] },
-  { id: 'ch9', label: 'Chapitre 9 — L’heure fatidique', documents: ['edo-document-10-lettre-d-herzen', 'edo-document-11-mot-de-magirius'] },
-];
-
 const LIASSE = 'liasse';
 const INDICE = 'ind-billets-de-teugen';
 
@@ -47,6 +37,16 @@ const CONSIGNES_CH8: readonly DialogueChoice[] = [
     flow: flowFromEffects([{ type: 'revealClue', indiceId: INDICE, stade: 's-billet' }]),
     next: { id: 'ch8' },
   },
+];
+
+/** Documents de la liasse, par chapitre d'EDO, et ce que sa réponse consigne au Carnet. */
+const CHAPITRES: readonly { id: string; label: string; documents: readonly string[]; consignes?: readonly DialogueChoice[] }[] = [
+  { id: 'ch1', label: 'Chapitre 1 — On recherche : aventuriers courageux', documents: ['edo-document-1-on-recherche'] },
+  { id: 'ch2', label: 'Chapitre 2 — Erreur sur la personne', documents: ['edo-document-2-rolf-hurtsis', 'edo-document-3-heritage', 'edo-document-4-affidavit'] },
+  { id: 'ch3', label: 'Chapitre 3 — Le cœur de l’Empire', documents: ['edo-document-5-josef-quartjin', 'edo-document-6-schaffenfest'] },
+  { id: 'ch4', label: 'Chapitre 4 — Sur la route de Bögenhafen', documents: ['edo-document-7-lettre-q-f'] },
+  { id: 'ch8', label: 'Chapitre 8 — Chasser les ombres', documents: ['edo-document-8-invitation-de-teugen', 'edo-document-9-tout-se-passe-bien'], consignes: CONSIGNES_CH8 },
+  { id: 'ch9', label: 'Chapitre 9 — L’heure fatidique', documents: ['edo-document-10-lettre-d-herzen', 'edo-document-11-mot-de-magirius'] },
 ];
 
 function construireNarratif(documents: DocumentNarratif[]): NarratifBlock {
@@ -88,7 +88,7 @@ function construireScene(documents: readonly DocumentNarratif[], cat: Catalogue)
         flow: flowFromEffects([{ type: 'document', documentId }]),
         next: { id: LIASSE },
       })),
-      ...(ch.id === 'ch8' ? CONSIGNES_CH8 : []),
+      ...(ch.consignes ?? []),
       { id: 'revenir-liasse', label: 'Revenir à la liasse.', next: { id: LIASSE } },
     ],
   }));

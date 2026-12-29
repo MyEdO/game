@@ -15,8 +15,8 @@
  * ENTRÉES : `src/data/activities.json` (la seule donnée lue et écrite).
  * IDEMPOTENT : une entrée sans `skills` ni `char` n'a aucun geste ; rejouée sur l'état final, rien ne s'écrit.
  * FAIL-FAST — sortie 1 avant toute écriture : fichier hors de son formatage, entrée à la fois `tests`
- * et `skills`/`char`, et, au RÉSULTAT, un Test qui ne nomme ni Compétence ni Caractéristique, ou une
- * Activité qui garde `tests` ET `difficulty`.
+ * et `skills`/`char`, et, au RÉSULTAT, un Test qui ne nomme ni Compétence ni Caractéristique. Une Activité qui porte
+ * `tests` ET `difficulty` se juge au schéma (`defs/regles/activities.ts`) : MDG 15 l.296.
  * FORMATAGE : `serializeDataset` (`src/data/schemas/serialize.ts`).
  */
 import fs from 'node:fs';
@@ -65,7 +65,6 @@ function composer(a, fautes) {
 /** L'Activité est-elle à la forme du résultat ? Rend la faute, ou `null`. */
 function horsForme(a) {
   if (Object.hasOwn(a, 'skills') || Object.hasOwn(a, 'char')) return '`skills`/`char` restant';
-  if (a.tests && Object.hasOwn(a, 'difficulty')) return '`tests` ET `difficulty`';
   if ((a.tests ?? []).some((t) => t.skill === undefined && t.characteristic === undefined)) return 'Test sans Compétence ni Caractéristique';
   return null;
 }

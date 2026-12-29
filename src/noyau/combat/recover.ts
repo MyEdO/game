@@ -32,7 +32,6 @@ import type { EntreeDuJournal } from '../../engine/journal';
 import type { PlayerText } from '../../i18n/playerText';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { t } from '../../i18n';
-import { battleRng } from '../battleRng';
 import { entiteDAction } from '../combatLog';
 import { oppositionDeLEtape } from '../cascade';
 import { applyLeafOps } from '../effets/ops';
@@ -252,7 +251,7 @@ export function etapeDeRecuperation(
   const source = entrave?.jet.porteur ? garanti(inBattleId(battle, entrave.jet.porteur), entrave.jet.porteur, 'source de l’entrave') : undefined;
   const selonLaTaille = source && issuesSelonLaTaille(source, corpsQuiForce(battle, acteur), cat);
   const aT = entrave && (entrave.value !== undefined
-    ? { ...jetSansPorteur(get, entrave.jet.teste, entrave.value, entrave.difficulty, battleRng()), base: entrave.base }
+    ? { ...jetSansPorteur(get, entrave.jet.teste, entrave.value, entrave.difficulty), base: entrave.base }
     : rollFrozenOpposedAttacker(garanti(source, etat, 'source de l’entrave'), entrave.jet.teste, entrave.difficulty, conditionsTenues(get()), cat));
   return monoStep({
     ...carte, ...etendu, actor: acteur, ligne: { test: { ...rt.teste, contexte: 'etat' } }, difficulty: rt.difficulty, stake: derivedStake({ kind: 'etat', id: etat }, cat),

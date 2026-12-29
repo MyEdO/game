@@ -2,11 +2,11 @@ import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { seedBattleRng, battleRng } from '../battleRng';
 import {
-  simpleTriggeredTestStep, simpleBatchTestStep, frozenOpposedBatchStep, rollFrozenOpposedAttacker, withDerivedStake,
+  simpleTriggeredTestStep, simpleBatchTestStep, frozenOpposedBatchStep, rollFrozenOpposedAttacker, withDerivedStake, type TestAEnjeu,
 } from './triggeredTest';
 import { combatConditionCtx } from './flowEval';
 import { inexplique } from '../cascade.testkit';
-import { EMPTY_FLOW, type FlowTest } from '../../engine/flowCore';
+import { EMPTY_FLOW } from '../../engine/flowCore';
 import { rollStep } from '../rollSeam';
 import { combatTestPenalty } from '../../engine/conditions';
 import { testValue, rawCombatTestBase, skillBaseValue } from '../../engine/skills';
@@ -89,8 +89,8 @@ const DIFFS: Difficulty[] = ['intermediaire', 'difficile'];
  *  et c'est d'elle que son enjeu se DÉRIVE (#1262 V2 L6d). Les deux descripteurs ci-dessous passent
  *  donc par la MÊME porte que la production (`withDerivedStake`). */
 const PORTEUR = { kind: 'etat', id: 'empoisonne' } as const;
-const FT: FlowTest = withDerivedStake({ skill: { id: 'resistance' }, label: 'Résister' }, PORTEUR, cat);
-const FT_OPP: FlowTest = withDerivedStake({ skill: { id: 'resistance' }, label: 'Résister', opposed: { attacker: 'force' } }, PORTEUR, cat);
+const FT: TestAEnjeu = withDerivedStake({ skill: { id: 'resistance' }, label: 'Résister' }, PORTEUR, cat);
+const FT_OPP: TestAEnjeu = withDerivedStake({ skill: { id: 'resistance' }, label: 'Résister', opposed: { attacker: 'force' } }, PORTEUR, cat);
 const SANS_CONDITION = () => false;
 const BRANCHES = { onSuccess: EMPTY_FLOW, onFail: EMPTY_FLOW };
 

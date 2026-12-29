@@ -12,7 +12,7 @@ import { garanti } from '../../lib/garanti';
 import { cloturer } from '../effets/suites';
 import { delitsRecents } from '../justiceDuTour';
 import { remettreLesParts } from '../equipes';
-import { battleRng } from '../battleRng';
+import { graineDuTirage } from '../battleRng';
 import { redeployerLesGuets } from '../garde';
 import { entrainerLesPostes, pourvoirLesPostes, remplacerLesMorts } from '../chefsDePoste';
 import { menerLesApproches } from '../approches';
@@ -122,6 +122,6 @@ export function passerAuTourSuivant(get: Get, set: Set): void {
   set((s: Jeu) => bandesVuesNotees(s));
   suivreLesPlansDOffice(get, set);
   const numero = get().tourDeCampagne!.numero;
-  avecLeTour(set, (tour) => ({ ...tour, numero: numero + 1, debut: get().gameTime, graine: battleRng().graine(), ordres: {} }));
+  avecLeTour(set, (tour) => ({ ...tour, numero: numero + 1, debut: get().gameTime, graine: graineDuTirage(), ordres: {} }));
   journaliser(get, { genre: 'cloture', numero });
 }

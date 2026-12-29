@@ -147,7 +147,7 @@ describe('Phobie du noir (ADE II 09 l.9-11) : le fait de l’octroi clôt la ran
     const foe = spectre();
     enBataille([h, foe]);
     const decl = { kind: 'terreur' as const, sourceId: foe.id, sourceName: nomDe(foe), indice: 1, round: 1 };
-    const step = bandStep({ id: 'psychologieDeCombat-e1', kind: 'psychologieDeCombat', psychologieDeCombat: decl }, [{ id: 'h1', interactive: true, result: echec } as never])!;
+    const step = bandStep({ stake: { authored: 'Le Test.' }, id: 'psychologieDeCombat-e1', kind: 'psychologieDeCombat', psychologieDeCombat: decl }, [{ id: 'h1', interactive: true, result: echec } as never])!;
     applierDe(step.kind)!(banc.getState, banc.setState, step, undefined, { steps: [step], index: 0 });
     expect(step.participants![0].outcome?.map((l) => l.entree)).toEqual([...appliqueDeLaTerreur(h), traitAccorde(h, 'phobie', ciblePsy.groupe('skaven'))]);
   });
@@ -158,7 +158,7 @@ describe('Phobie du noir (ADE II 09 l.9-11) : le fait de l’octroi clôt la ran
     const h = hardi({ terreursSubies: [{ brise: 2, groupes: ['skaven'] }] });
     banc.setState({ battle: null, mode: 'exploration', pendingCascade: null, party: [h], scene: { ...emptyScene('scene-du-banc', 8, 8), entities: [entite] } });
     const decl = { kind: 'terreur' as const, sourceId: entite.id, sourceName: fixtureText('Spectre du banc'), indice: 1 };
-    const step = bandStep({ id: 'psychologieDeRencontre', kind: 'psychologieDeRencontre', psychologieDeRencontre: decl }, [{ id: 'h1', interactive: true, result: echec } as never])!;
+    const step = bandStep({ stake: { authored: 'Le Test.' }, id: 'psychologieDeRencontre', kind: 'psychologieDeRencontre', psychologieDeRencontre: decl }, [{ id: 'h1', interactive: true, result: echec } as never])!;
     applierDe(step.kind)!(banc.getState, banc.setState, step, undefined, { steps: [step], index: 0 });
     expect(step.participants![0].outcome?.map((l) => l.entree)).toEqual([...appliqueDeLaTerreur(h), traitAccorde(h, 'phobie', ciblePsy.groupe('skaven'))]);
   });

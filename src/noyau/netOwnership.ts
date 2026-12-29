@@ -19,6 +19,7 @@ import {
   type GesteDeFenetreDeclare,
   type HorsModalDef,
   type QuiValideLaFenetre,
+  estATousLesSieges,
 } from './modalArbiter';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { porteurDeLObjet, utilisateurDeLObjet } from './monde/carrier';
@@ -57,7 +58,7 @@ import {
 import { ACTIONS_DU_MONDE, type ActionDeClasse } from './classesDesActions';
 import { declarationDuReglage, estFluxRegle } from './reglagesDuJet';
 import { declarationDuChoix } from './choixDesFenetres';
-import { WORLD_STEP_OWNER } from './pendings/cascade';
+import { estAuMonde, WORLD_STEP_OWNER } from './pendings/cascade';
 import type { CascadeStep } from './pendings/cascade';
 import type { IncantationEnCours } from './pendings/incantation';
 import type { DefenseEnCours } from './pendings/defense';
@@ -138,7 +139,7 @@ export function piloteIAAgit(acteurId?: string): boolean {
 }
 
 /** Le porteur `porteurId` est-il le monde, dont le pilote IA joue MAINTENANT le geste (`piloteIAAgit`) ? MyEdO/game#7625 */
-export const piloteTientLeMonde = (porteurId: string | undefined): boolean => porteurId === WORLD_STEP_OWNER && piloteIAAgit(WORLD_STEP_OWNER);
+export const piloteTientLeMonde = (porteurId: string | undefined): boolean => estAuMonde(porteurId) && piloteIAAgit(WORLD_STEP_OWNER);
 
 /** Un tirage du monde se montre-t-il à la table, ou tombe-t-il en silence ? Un siège MJ est présent et le pilote IA ne joue
  *  pas le geste (`piloteIAAgit`). #273 ; MyEdO/game#5214 ; MyEdO/game#7472 */
@@ -357,7 +358,7 @@ export function humanControlled(s: Jeu, c: Combatant): boolean {
  * Solo (`mode:'local'`) : un seul siège, il tient tout ce qu'un humain pilote.
  */
 export function seatInfluences(s: Jeu, seat: number, ownerId: string | undefined): boolean {
-  if (ownerId == null || ownerId === WORLD_STEP_OWNER) return seatOwns(s, seat, WORLD_STEP_OWNER);
+  if (ownerId == null || estAuMonde(ownerId)) return seatOwns(s, seat, WORLD_STEP_OWNER);
   const c = porteurParId(s, ownerId);
   const solo = s.net.mode === 'local';
   if (!c) return tenuParUnHumain(s, ownerId) && (solo || seatOwns(s, seat, ownerId));
@@ -484,7 +485,7 @@ const CLIC_CARTE: Route = {
     const def = held ? HORS_MODAL_BY_PENDING[held] : undefined;
     if (!def) return null;
     const owner = def.owner(s);
-    return owner === '*' || seatOwns(s, seat, owner); // `undefined` → le siège du monde (`siegeDe`)
+    return estATousLesSieges(owner) || seatOwns(s, seat, owner); // `undefined` → le siège du monde (`siegeDe`)
   },
   sujets: null,
 };
@@ -618,7 +619,7 @@ const routeDuGesteDeFenetre = (declaration: (args: unknown[]) => GesteDeFenetreD
     if (geste.qui === 'quorum' || geste.qui === 'mondeAuQuorum') return true;
     if (geste.qui === 'monde') return ROUTE_DU_MONDE.rule(s, seat, args);
     const owner = geste.proprietaire(s);
-    return owner === '*' || seatOwns(s, seat, owner); // `undefined` → le siège du monde (`siegeDe`)
+    return estATousLesSieges(owner) || seatOwns(s, seat, owner); // `undefined` → le siège du monde (`siegeDe`)
   },
   sujets: null,
 });
@@ -856,7 +857,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
  */
 function repliUniversel(s: Jeu, seat: number): boolean {
   const main = quiTientLaMain(s);
-  return main === '*' || seatOwns(s, seat, main);
+  return estATousLesSieges(main) || seatOwns(s, seat, main);
 }
 
 /** QUI TIENT LA MAIN au repli universel : le concerné de la modale ouverte ('*' = tous), sinon le combattant actif, ou qui

@@ -45,8 +45,6 @@ export interface Contexte { e: J.PartieDuRoguelite; congediement: string | null 
 type Offres = ReturnType<typeof J.offresDeCarriere>;
 
 export const CARACS_DU_PROFIL: CharKey[] = ['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance', 'initiative', 'agilite', 'dexterite', 'intelligence', 'force-mentale', 'sociabilite'];
-/** Les Caractéristiques dont le Bonus compte en combat : Dégâts, Blessures. */
-const CARACS_A_BONUS: ReadonlySet<CharKey> = new Set(['force', 'endurance', 'force-mentale']);
 
 /** La marque des Augmentations d'une Caractéristique ou d'une Compétence (`de`), et ce que l'exigence `completion` du niveau en attend. */
 const augmentations = (points: number, x: Exigence | null, de: 'caracteristiques' | 'competences', achat?: Piece): Augmentations =>
@@ -61,7 +59,7 @@ function lignesDeLEffet(e: J.PartieDuRoguelite, h: J.Heros, a: J.Avancement): st
   const ecart = (x: { avant: number; apres: number }) => avecSigne(x.apres - x.avant);
   return [
     ...effet.tests.filter((t) => bouge(t) || bouge(t.chances)).map((t) => `${t.label}${bouge(t) ? ` de ${t.avant} à ${t.apres}` : ''}${bouge(t.chances) ? ` : ${ecart(t.chances)} % de chances${t.attaque ? ' de toucher' : ''}` : ''}`),
-    ...effet.bonus.filter((b) => CARACS_A_BONUS.has(b.id) && bouge(b)).map((b) => `Bonus de ${libelleDeCarac(b.id, e.etat.catalogue).label} de ${b.avant} à ${b.apres}`),
+    ...effet.bonus.filter(bouge).map((b) => `Bonus de ${libelleDeCarac(b.id, e.etat.catalogue).label} de ${b.avant} à ${b.apres}`),
     ...(bouge(effet.blessures) ? [`Blessures de ${effet.blessures.avant} à ${effet.blessures.apres}`] : []),
   ];
 }
