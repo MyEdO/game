@@ -5,7 +5,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { contractDisease, type Disease } from '../engine/disease';
+import { contractDisease, contractionSansObjet, type Disease } from '../engine/disease';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import type { Combatant } from '../engine/types';
@@ -24,6 +24,7 @@ const MAL = idDeFixtureSousCatalogue('maladie', 'mal-jusqu-a-la-mort-de-test', u
 const DOUX = idDeFixtureSousCatalogue('creature', 'serviteur-doux-de-test', undefined, vide);
 const DUR = idDeFixtureSousCatalogue('creature', 'serviteur-dur-de-test', undefined, vide);
 const NE = idDeFixtureSousCatalogue('creature', 'ne-de-la-victime-de-test', undefined, vide);
+const NAISSANCE = 'Il en naît un autre.';
 const SOURCE = { book: 'livre-de-base', page: 186 };
 const SEMAINE = 8;
 const J = MINUTES_PER_DAY;
@@ -49,7 +50,7 @@ const CATALOGUE: Catalogue = catalogueDeTest({
       { fois: 2, ops: [{ op: 'grantSymptom', disease: { id: MAL }, symptom: { id: 'gangrene' } }] },
       { fois: 3, ops: [{ op: 'kill' }] },
     ],
-    aLaMort: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'scheduleRespawn', creature: { id: NE }, delayDays: 0, camp: 'adverse' }] } },
+    aLaMort: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'narrative', texte: NAISSANCE }, { op: 'scheduleRespawn', creature: { id: NE }, delayDays: 0, camp: 'adverse' }] } },
   }] as LivreDeTest['maladies.json'],
 } as LivreDeTest);
 
@@ -126,6 +127,24 @@ describe('l’exposition du jour (LRCC 65 l.59-66)', () => {
   });
 });
 
+describe('qui la contracte', () => {
+  it('l’exposition magique d’un porteur que seule la magie atteint se teste à la fin du jour (VDM 13 l.518)', () => {
+    const b = monter([heros('h1', { traits: [{ id: 'familier-cree' }] as never })]);
+    const exposer = (magique: boolean) => applyOps(membreParId(b.getState(), 'h1')!, [{ op: 'exposeDisease', disease: { id: MAL } }], { auteurId: null, idNeuf: idsDeTest, catalogue: CATALOGUE, ...(magique ? { magique } : {}) });
+    exposer(false);
+    b.getState().avancerLeTemps(J);
+    expect(contractions(draineEtapes(b.getState, 20, poser(100, 10))), 'source ordinaire').toEqual([]);
+    exposer(true);
+    b.getState().avancerLeTemps(J);
+    expect(contractions(draineEtapes(b.getState, 20, poser(100, 10))), 'source magique').toEqual([['h1', 'intermediaire']]);
+    expect(portee(b)).toBeDefined();
+  });
+
+  it('l’équipage sans fiche ne la contracte pas (#3040)', () => {
+    expect(contractionSansObjet({ id: 'equipage', label: 'Équipage', kind: 'heros' } as never, MAL, CATALOGUE)).toMatchObject({ cause: 'horsDeSaCible' });
+  });
+});
+
 describe('de l’incubation à la mort (LRCC 65 l.70-82)', () => {
   it.each([[1, 1], [6, 1], [10, 5]])('le dé d’incubation tombé à %i : %i jour(s), puis aucun symptôme', (de, jours) => {
     const b = monter([heros('h1')]);
@@ -157,6 +176,14 @@ describe('de l’incubation à la mort (LRCC 65 l.70-82)', () => {
 });
 
 describe('l’infecté (LRCC 65 l.84)', () => {
+  it('garde le symptôme de son palier quand la Localisation qui le lui prêtait est perdue', () => {
+    const maladie = declaree('gangrene');
+    maladie.symptoms.push({ symptom: 'toxine', deLaLocalisation: true } as never);
+    const c = heros('h1', { diseases: [maladie] });
+    applyOps(c, [{ op: 'grantSymptom', disease: { id: MAL }, symptom: { id: 'toxine' } }] as never, { auteurId: null, idNeuf: idsDeTest, catalogue: CATALOGUE });
+    expect(c.diseases![0].symptoms.filter((s) => s.symptom === 'toxine').map((s) => s.deLaLocalisation)).toEqual([undefined]);
+  });
+
   it('ne se guérit par aucun soin qui vise la maladie', () => {
     const c = heros('h1', { diseases: [declaree('fievre')] });
     applyOps(c, [{ op: 'cureDisease', disease: { id: MAL } }, { op: 'cureDisease' }], { auteurId: null, idNeuf: idsDeTest, catalogue: CATALOGUE });
@@ -200,15 +227,22 @@ describe('le Point de Destin (LRCC 65 l.84)', () => {
 });
 
 describe('la victime (LRCC 65 l.82-84)', () => {
-  it('meurt en scène : ce que sa maladie fait naître attaque les siens', () => {
+  it.each([['en scène', 600], ['en route, à la halte suivante', null]] as const)('meurt %s : sa maladie le dit, et ce qu’elle fait naître attaque les siens', (_cas, enSceneDepuis) => {
     const scene = arena({ id: 'scene-de-la-victime', label: 'Scène' });
     const malade = { ...declaree('fievre'), prolongee: 2 };
-    const b = monter([heros('h1', { diseases: [malade] }), heros('h2')], { scene, enSceneDepuis: 600, partyPos: { x: 3, y: 3 } });
+    const b = monter([heros('h1', { diseases: [malade] }), heros('h2')], { scene, enSceneDepuis, partyPos: { x: 3, y: 3 } });
     b.getState().avancerLeTemps(SEMAINE * J);
     draineEtapes(b.getState, 80, poser(100));
     constaterLesMisesHorsDeCombat(b.getState, b.setState);
     jouerLesAppelsEnAttente(b.getState, b.setState);
+    if (enSceneDepuis === null) {
+      expect(b.getState().battle, 'rien sur la route').toBeNull();
+      b.setState({ enSceneDepuis: b.getState().gameTime });
+      jouerLesAppelsEnAttente(b.getState, b.setState);
+    }
     expect(membreParId(b.getState(), 'h1')!.dead).toBe(true);
     expect(b.getState().battle?.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.creatureId)).toEqual([NE]);
+    const dit = JSON.stringify([b.getState().journal, b.getState().battle?.log]);
+    expect([dit.includes(NAISSANCE), dit.includes('"reconstitution"'), b.getState().pendingLogQueue]).toEqual([true, false, []]);
   });
 });

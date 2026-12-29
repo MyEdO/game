@@ -204,8 +204,10 @@ function testsDeFinDeJour(get: Get, set: Set, groupes: readonly GroupeExpose[], 
     let retenues = duJour;
     for (let jour = dayIndex(debut); (jour + 1) * MINUTES_PER_DAY <= fin; jour++) {
       if (regle('maladie-mode', cat) !== 'off') {
-        for (const { disease, difficultyShift } of avecLesMalades(retenues).filter((e) => contractionDue(c, e.disease, cat))) {
-          tests.push({ porteurId: id, diseaseName: disease, difficulty: easeDifficulty(difficulteDeContraction(disease, c, cat), difficultyShift ?? 0), nombre: 1, jour });
+        for (const { disease, difficultyShift } of avecLesMalades(retenues)) {
+          const retenue = retenues?.some((e) => e.disease === disease) ? { retenue: true as const } : {};
+          if (!contractionDue(c, disease, cat, !!retenue.retenue)) continue;
+          tests.push({ porteurId: id, diseaseName: disease, difficulty: easeDifficulty(difficulteDeContraction(disease, c, cat), difficultyShift ?? 0), nombre: 1, jour, ...retenue });
         }
       }
       retenues = undefined;

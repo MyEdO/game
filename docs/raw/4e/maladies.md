@@ -1092,6 +1092,8 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 | **6** | *Toxine* |
 | **7** | tu meurs, un nouveau Porte-Peste naît |
 
+(LRCC 65 l.76, LRCC 65 l.77, LRCC 65 l.78, LRCC 65 l.79, LRCC 65 l.80, LRCC 65 l.81, LRCC 65 l.82)
+
 **Un Point de Destin** t'évite de la contracter. Dépensé une fois infecté, il retarde seulement d'un mois les nouveaux symptômes. (LRCC 65 l.84)
 
 **Si elle te tue**, un Porte-Peste naît dans le Royaume du Chaos. Le MJ peut aussi le faire jaillir de ton corps. (LRCC 65 l.84)
@@ -1102,7 +1104,7 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 
 > « **Incubation :** 1d10 - 5 jours, minimum 1 » — `LRCC 65 l.70`
 
-> « **Durée :** jusqu'à la mort » — `LRCC 65 l.72`
+**Durée** : jusqu'à la mort, sans jet (`LRCC 65 l.72`).
 
 > « La semaine qui suit et à la fin de chaque semaine supplémentaire, la victime doit se soumettre à un Test de **Résistance Intermédiaire (+0)**. En cas d'échec, elle développe un nouveau Symptôme, comme indiqué ci-dessous. Lorsque deux options sont proposées, le MJ peut choisir celle qu'il préfère. » — `LRCC 65 l.74`
 
@@ -1110,7 +1112,7 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 
 **Un seul Test par jour** : plusieurs sources le même jour valent un Test, à la plus dure d'entre elles (`LRCC 65 l.59`, « un Test à la fin de chaque jour d'exposition »).
 
-**Implémentation** (#3040) : entrée `pourriture-de-nurgle` de `src/data/maladies.json`. Les sources qu'elle nomme décalent la Difficulté (`expositionQuotidienne`), la flaque de bile est une exposition de scène (`exposeDisease`, `difficultyShift: 1`) ; la règle `porte-peste-du-corps` fait jaillir le Porte-Peste du corps.
+**Implémentation** (#3040) : entrée `pourriture-de-nurgle` de `src/data/maladies.json`. Les sources qu'elle nomme décalent la Difficulté (`expositionQuotidienne`), la flaque de bile est une exposition de scène (`exposeDisease`, `difficultyShift: 1`) ; la règle `porte-peste-du-corps` fait jaillir le Porte-Peste du corps, à la prochaine scène du groupe quand la mort survient en route. L'équipage collectif, sans fiche, ne la contracte pas (valeur maison).
 
 ---
 

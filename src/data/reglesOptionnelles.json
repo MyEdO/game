@@ -2500,7 +2500,7 @@
     "group": "Maladies",
     "kind": "flag",
     "default": false,
-    "hint": "Activée, un Porte-Peste jaillit du corps de celui que la Pourriture de Nurgle vient de tuer et attaque ceux qui l’entourent. Désactivée, il naît dans le Royaume du Chaos, loin des personnages."
+    "hint": "Activée, un Porte-Peste jaillit du corps de celui que la Pourriture de Nurgle vient de tuer et attaque ceux qui l’entourent ; si la mort survient en route, il attaque dès la prochaine halte du groupe. Désactivée, il naît dans le Royaume du Chaos, loin des personnages."
   },
   {
     "id": "voyage-etapes",

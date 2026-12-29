@@ -249,7 +249,7 @@ export const sansEcheance = (dz: Disease): boolean => dz.fin === 'traitement';
 export const dureJusquALaMort = (id: string, cat: Catalogue = catalogueDuProcessus()): boolean => !!entreeDe('maladies', id, cat)?.jusquALaMort;
 
 /** `p` a-t-il un Point de Destin à dépenser contre la maladie `id` ? LRCC 65 l.84 */
-const peutPayerDuDestin = (p: PorteurDeMaladies, id: string, cat: Catalogue): boolean =>
+const aUnDestinContre = (p: PorteurDeMaladies, id: string, cat: Catalogue): boolean =>
   !!entreeDe('maladies', id, cat)?.destin && p.kind === 'heros' && 'fate' in p && valeurDeLaReserve(p as Combatant, 'fate') > 0;
 
 export function diseaseDefs(cat: Catalogue = catalogueDuProcessus()): Record<string, EntreeDuDataset<'maladies'>> {
@@ -347,7 +347,7 @@ function maladieContractee(p: PorteurDeMaladies, id: string, temps: TempsDeLaCon
     dz.fin = 'echeance';
     delete dz.persistDifficulty;
   }
-  if (dz && peutPayerDuDestin(p, id, cat)) dz.tempsDus = [{ sur: 'destin' }, ...(dz.tempsDus ?? [])];
+  if (dz && aUnDestinContre(p, id, cat)) dz.tempsDus = [{ sur: 'destin' }, ...(dz.tempsDus ?? [])];
   return dz;
 }
 
@@ -656,7 +656,7 @@ export function grantDiseaseSymptom(
   c: Combatant, o: Extract<GameOp, { op: 'grantSymptom' }> & { disease: NonNullable<Extract<GameOp, { op: 'grantSymptom' }>['disease']> }, source: SourceDuFait | undefined,
 ): Applique {
   const dz = (c.diseases ?? []).find((d) => d.id === o.disease.id);
-  if (!dz || dz.symptoms.some((s) => s.symptom === o.symptom.id && !s.incise)) return [];
+  if (!dz || dz.symptoms.some((s) => s.symptom === o.symptom.id && !s.incise && !s.deLaLocalisation)) return [];
   dz.symptoms = [...dz.symptoms.filter((s) => s.symptom !== o.symptom.id), { symptom: o.symptom.id, ...(o.gravite ? { gravite: o.gravite } : {}) }];
   const { durationMinutes: _sansDureePropre, durationHours: _ni, ...pose } = o;
   return [entreeDeSymptome(c, structuredClone(pose), source)]; // #2097
@@ -719,7 +719,7 @@ export function contractionSansObjet(c: PorteurDeMaladies, diseaseName: string, 
   const suite = entreeDe('maladies', diseaseName, cat)?.apresGuerison;
   if (survecue(c, diseaseName) && (suite === 'immunite' || suite === 'accoutumance')) return sans('immunise');
   if ('characteristics' in c && opsDuPorteur(c as Combatant, 'issueDuTest', cat).some(({ plancher, diseases }) => plancher !== undefined && diseases?.some((id) => id === diseaseName))) return sans('immunise'); // CRB 070 l.475
-  if (!('characteristics' in c) && dureJusquALaMort(diseaseName, cat)) return sans('horsDeSaCible'); // LRCC 65 l.72
+  if (!('characteristics' in c) && dureJusquALaMort(diseaseName, cat)) return sans('horsDeSaCible'); // #3040
   const { neToucheQue, epargne } = entreeDe('maladies', diseaseName, cat) ?? {};
   if (!neToucheQue && !epargne) return null;
   return (neToucheQue && !repond(c, neToucheQue, cat)) || (epargne && repond(c, epargne, cat)) ? sans('horsDeSaCible') : null;
@@ -737,10 +737,10 @@ export const contractionDue = (c: PorteurDeMaladies, diseaseName: string, cat: C
 
 /** Pourquoi une EXPOSITION à `diseaseName` le jour `jour` ne demanderait pas de Test à `c` : l'état du porteur
  *  (`contractionSansObjet`), ou une protection de ce jour (`protegerDeLaMaladie`). Un porteur d'`etatsDeSourceMagique` ne
- *  retient d'exposition que magique (op `exposeDisease`). CRB 039 l.29, l.201 ; LDB 09 l.265 ; VDM 13 l.518 */
-export function expositionSansObjet(c: PorteurDeMaladies, diseaseName: string, jour: number, cat: Catalogue): Extract<RaisonSansObjet, { op: 'contractDisease' }> | null {
-  const retenue = 'diseaseExposure' in c && !!(c as Combatant).diseaseExposure?.some((e) => e.disease === diseaseName);
-  const etat = contractionSansObjet(c, diseaseName, cat, retenue);
+ *  retient d'exposition que magique (op `exposeDisease`) : `retenue` le dit de celle que son Test a déjà ôtée de sa liste. CRB 039 l.29, l.201 ; LDB 09 l.265 ; VDM 13 l.518 */
+export function expositionSansObjet(c: PorteurDeMaladies, diseaseName: string, jour: number, cat: Catalogue, retenue = false): Extract<RaisonSansObjet, { op: 'contractDisease' }> | null {
+  const enListe = 'diseaseExposure' in c && !!(c as Combatant).diseaseExposure?.some((e) => e.disease === diseaseName);
+  const etat = contractionSansObjet(c, diseaseName, cat, retenue || enListe);
   if (etat) return etat;
   return (c.protectionsDeMaladie ?? []).some((p) => p.maladie === diseaseName && p.jour === jour)
     ? { op: 'contractDisease', maladie: diseaseName, cause: 'protege' }
@@ -748,8 +748,8 @@ export function expositionSansObjet(c: PorteurDeMaladies, diseaseName: string, j
 }
 
 /** Une exposition à `diseaseName` le jour `jour` demanderait-elle un Test à `c` (`expositionSansObjet`) ? */
-export const expositionDue = (c: PorteurDeMaladies, diseaseName: string, jour: number, cat: Catalogue): boolean =>
-  expositionSansObjet(c, diseaseName, jour, cat) === null;
+export const expositionDue = (c: PorteurDeMaladies, diseaseName: string, jour: number, cat: Catalogue, retenue = false): boolean =>
+  expositionSansObjet(c, diseaseName, jour, cat, retenue) === null;
 
 /** Protège `p` de chacune des `maladies` le jour `jour`. Mute `p`. CRB 039 l.29, l.201 ; LDB 09 l.265 */
 export function protegerDeLaMaladie(p: PorteurDeMaladies, maladies: readonly string[], jour: number): void {
@@ -1453,7 +1453,7 @@ export function cycleDeFiche(
       if (dz.remedes?.includes('prolongation')) return false; // FOH 48 l.29
       if (dz.persistDifficulty || (dz.fin !== 'echeance' && declareSaFin(dz.id, cat))) {
         dz.endTestPending = true;
-        if (peutPayerDuDestin(c, dz.id, cat)) offrirLeDestin(du, dz.id, true, cat, dz.vecueJusqua);
+        if (aUnDestinContre(c, dz.id, cat)) offrirLeDestin(du, dz.id, true, cat, dz.vecueJusqua);
         else differerLeTestDeFin(c, dz, (spec) => du(spec, dz.vecueJusqua), cat);
         return true;
       }
