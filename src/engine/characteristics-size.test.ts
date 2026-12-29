@@ -62,7 +62,7 @@ const ne = (over: Partial<Combatant> = {}, maximum?: number): Combatant => {
   return blessuresSurLeProfil({ ...p, wounds: blessuresPosees(p, maximum, undefined, CAT) }) as Combatant;
 };
 
-describe('effectiveMaxWounds — formule du profil courant + écart du livre (LDB 05 l.1001)', () => {
+describe('effectiveMaxWounds — formule du profil courant + écart du livre (LDB 05 l.1000)', () => {
   it('porteur né à la formule : 12, écart 0', () => {
     const c = ne();
     expect(c.wounds).toEqual({ current: 12, max: 12, ecart: 0 });

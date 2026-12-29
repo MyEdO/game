@@ -192,7 +192,7 @@ export function domainSpellsKnown(c: Combatant, domainId: string, cat: Catalogue
  * Domaines ADMIS par une entrée d'Arcane — LISTE, jamais un Domaine unique. Un Rituel imprime sa
  * rubrique **Type** (`VDM 02 l.381` : « Un lanceur de sorts qui ne pratique pas l'un des Domaines
  * listés ne peut pas y prendre part »), qui admet de UN à HUIT Domaines ; un Sort ordinaire admet son
- * `domainId` et les Domaines qui le listent (`extraSpells`, LRCC 23 l.105, VDM 15 l.409). `null` = aucune
+ * `domainId` et les Domaines qui le listent (`extraSpells`, LRCC 23 l.105, VDM 15 l.408). `null` = aucune
  * restriction : Sort d'Arcane commun (`commun`, LDB 47 l.309), ou Rituel ouvert à tout Domaine (liste vide).
  * Liste vide = aucun Domaine ne l'ouvre. Un Sort à plusieurs Vents admet chacun des siens (`vents`), qu'il exige
  * ensemble (`canaliseSesVents`). MyEdO/game#5868 ; HEPG 37 l.5
@@ -294,7 +294,7 @@ export function canaliseSesVents(c: Combatant, spell: SpellData, cat: Catalogue 
 
 /**
  * Les Domaines où `c` peut lancer `spell`, parmi ceux qu'il pratique : un Sort qu'un Domaine liste (`arcaneDomainsOf`) est
- * un sort de CE Domaine à tous égards (LRCC 23 l.105, VDM 15 l.409), son `domainId` d'abord ; un Sort d'Arcane commun se
+ * un sort de CE Domaine à tous égards (LRCC 23 l.105, VDM 15 l.408), son `domainId` d'abord ; un Sort d'Arcane commun se
  * lance dans ceux où il est retenu, dans tous sans inscription (LDB 47 l.309, HEPG 35 l.27-29) ; un Sort à plusieurs
  * Vents, dans l'un des siens (HEPG 37 l.11). Aucun pour un Rituel, qui garde le sien. MyEdO/game#5888
  */
@@ -325,13 +325,13 @@ export function domaineDuLancement(c: Combatant, spell: SortAuDomaine, cat: Cata
 /** Ce que `domaineDuLancement` lit d'un sort : son id au catalogue et son Domaine ; `auDomaineDuLancement`, son NI. */
 type SortAuDomaine = { id?: string; domain?: { id: string }; cn?: number | null };
 
-/** Les parts que deux lanceurs unissent dans `spell`, vides d'un Sort qu'un seul lance. VDM 15 l.407 */
+/** Les parts que deux lanceurs unissent dans `spell`, vides d'un Sort qu'un seul lance. VDM 15 l.406 */
 export const partsDuSort = (spell: SortAuDomaine, cat: Catalogue): NonNullable<SpellData['parts']> => entreeDe('spells', spell.id, cat)?.parts ?? [];
 
-/** `spell` se lance-t-il : il a un NI imprimé, ou une part à NI par Domaine (`partsDuSort`). LDB 46 l.20 ; VDM 15 l.407 */
+/** `spell` se lance-t-il : il a un NI imprimé, ou une part à NI par Domaine (`partsDuSort`). LDB 46 l.20 ; VDM 15 l.406 */
 export const aUnNi = (spell: SortAuDomaine, cat: Catalogue): boolean => spell.cn != null || partsDuSort(spell, cat).length > 0;
 
-/** `spell` rendu au Domaine où `c` le lance (`domaineDuLancement`), au NI de sa part d'un Sort uni (`partsDuSort`). VDM 15 l.407 */
+/** `spell` rendu au Domaine où `c` le lance (`domaineDuLancement`), au NI de sa part d'un Sort uni (`partsDuSort`). VDM 15 l.406 */
 export function auDomaineDuLancement<S extends SortAuDomaine>(c: Combatant, spell: S, cat: Catalogue = catalogueDuProcessus()): S {
   const id = domaineDuLancement(c, spell, cat);
   const part = spell.cn === null ? partsDuSort(spell, cat).find((p) => p.id === id) : undefined;
@@ -523,17 +523,17 @@ export function learnableSpells(c: Combatant, cat: Catalogue = catalogueDuProces
 /** Les grimoires lisibles du paquetage de `c` : capacité par objet `isGrimoire`, non gatée sur le port. LDB 47 l.19-21 */
 const grimoiresPortes = (c: Combatant): ItemInstance[] => (c.items ?? []).filter((i) => itemCapability(i, 'isGrimoire') && !i.destroyed);
 
-/** Le grimoire du paquetage de `c` qui contient le Sort `sortId`. LDB 47 l.19-21 ; VDM 12 l.645-653 */
+/** Le grimoire du paquetage de `c` qui contient le Sort `sortId`. LDB 47 l.19-21 ; VDM 12 l.643-651 */
 export const carriedGrimoire = (c: Combatant, sortId: string): ItemInstance | undefined => grimoiresPortes(c).find((i) => i.sortsEcrits?.includes(sortId));
 
-/** Le nombre de Sorts qu'un grimoire contient. VDM 12 l.645 */
+/** Le nombre de Sorts qu'un grimoire contient. VDM 12 l.643 */
 const SORTS_D_UN_GRIMOIRE = 4;
 
 /** Les Sorts du Domaine `domaine` qu'un grimoire peut contenir : d'Arcane à NI imprimé, hors Rituel. VDM 02 l.23 */
 const sortsDeGrimoire = (domaine: string, cat: Catalogue): string[] => collectionDuCatalogue('spells', cat)
   .filter((sp) => sp.famille === 'arcane' && !sp.ritual && sp.cn != null && arcaneDomainsOf(sp, cat)?.includes(domaine)).map((sp) => sp.id);
 
-/** Les jets qui écrivent un grimoire. VDM 12 l.645-653 */
+/** Les jets qui écrivent un grimoire. VDM 12 l.643-651 */
 export type ChampDuGrimoire = 'grimoire' | 'rituel' | 'domaine' | `ecrit${number}`;
 
 /** La face du jet `champ` au dé `de`, `undefined` tant qu'il n'est pas tombé. */
@@ -545,7 +545,7 @@ function designe<T>(liste: readonly T[], champ: ChampDuGrimoire, lancer: LancerD
   return rang === undefined ? undefined : liste[rang - 1];
 }
 
-/** Quatre Sorts distincts du Domaine `domaine`, un jet chacun ; `undefined` tant qu'un jet manque. VDM 02 l.23 ; VDM 12 l.645 */
+/** Quatre Sorts distincts du Domaine `domaine`, un jet chacun ; `undefined` tant qu'un jet manque. VDM 02 l.23 ; VDM 12 l.643 */
 function sortsTires(domaine: string, lancer: LancerDuGrimoire, cat: Catalogue): string[] | undefined {
   const reste = sortsDeGrimoire(domaine, cat);
   const ecrits: string[] = [];
@@ -559,7 +559,7 @@ function sortsTires(domaine: string, lancer: LancerDuGrimoire, cat: Catalogue): 
 }
 
 /** Le contenu d'un grimoire sans auteur connu : un Rituel (`grimoire-rituel-pourcent`), sinon quatre Sorts d'un Domaine à
- *  Vent ; `undefined` tant qu'un jet manque. VDM 12 l.645-653 ; VDM 02 l.23 */
+ *  Vent ; `undefined` tant qu'un jet manque. VDM 12 l.643-651 ; VDM 02 l.23 */
 function contenuDeGrimoire(lancer: LancerDuGrimoire, cat: Catalogue): string[] | undefined {
   const rituels = collectionDuCatalogue('spells', cat).filter((sp) => sp.ritual && sp.cn != null).map((sp) => sp.id);
   const jet = lancer('grimoire', { n: 1, sides: 100 });
@@ -575,7 +575,7 @@ function contenuDeGrimoire(lancer: LancerDuGrimoire, cat: Catalogue): string[] |
 }
 
 /** L'objet `objet`, écrit par les jets de `lancer` (`contenuDeGrimoire`) si c'est un grimoire vierge et qu'ils sont tous tombés.
- *  VDM 12 l.645-653 */
+ *  VDM 12 l.643-651 */
 export function ecrireLeGrimoire<T extends Pick<ItemInstance, 'capabilities' | 'sortsEcrits'>>(objet: T, lancer: LancerDuGrimoire, cat: Catalogue): T {
   if (!itemCapability(objet, 'isGrimoire') || objet.sortsEcrits) return objet;
   const sortsEcrits = contenuDeGrimoire(lancer, cat);
@@ -601,7 +601,7 @@ export function ecrireLesGrimoires(c: Combatant, cat: Catalogue = catalogueDuPro
 
 /** Le prédicat « `c` lit ce Sort à son grimoire », ses sorts, Groupes et Talents lus une fois : un Sort d'Arcane à NI
  *  imprimé, qu'un de ses grimoires contient (`ItemInstance.sortsEcrits`), hors de ceux qu'il lance sans livre (`sortsDisponibles`) ou qu'il a oubliés (`sortsOublies`), qu'un de ses Talents ouvre (`talentOuvre`).
- *  LDB 46 l.95-97 ; LDB 47 l.19-21 ; VDM 12 l.644-652 ; CRB 070 l.123 */
+ *  LDB 46 l.95-97 ; LDB 47 l.19-21 ; VDM 12 l.642-650 ; CRB 070 l.123 */
 function lectureAuGrimoire(c: Combatant, cat: Catalogue): (spell: SpellData) => boolean {
   const ecrits = new Set(grimoiresPortes(c).flatMap((i) => i.sortsEcrits ?? []));
   if (!ecrits.size) return () => false;
@@ -624,7 +624,7 @@ export function sortsDuGrimoire(c: Combatant, cat: Catalogue = catalogueDuProces
 }
 
 /** Ce qui empêche `c` de tenir le grimoire où il lit `spell` (`canCastFromGrimoire`), `null` d'un sort qu'il n'y lit
- *  pas : une main inutilisable, ou, `enCombat`, une main que son set actif occupe. LDB 47 l.21 ; `VDM 12 l.650` ;
+ *  pas : une main inutilisable, ou, `enCombat`, une main que son set actif occupe. LDB 47 l.21 ; `VDM 12 l.648` ;
  *  CRB 070 l.123 ; LDB 18 l.263 */
 export function refusDeLireAuGrimoire(c: Combatant, spell: SpellData, enCombat: boolean, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const set = enCombat ? activeLoadout(c) : null;

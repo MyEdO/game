@@ -483,10 +483,10 @@ Noblesse, Savoir-vivre (Nobles) 3
 
 Heinrich est originaire de la ville de Stimmingen dans le duché de Falkenhayn, au sud. Il est âgé d'une quarantaine d'années et garde un œil attentif sur le déroulement de la soirée qu'il rapportera à son père, le graf Wolfgang von Falkenhayn. Heinrich fait preuve d'un esprit vif et d'un humour grinçant.
 
-|   | HEINRICH VON FALKENHAYN – NOBLE (OR 2) |    |    |    |    |    |     |     |    |     |    |  |  |  |  |
-|---|----------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|--|
-| M | CC                                     | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |  |
-| 4 | 44                                     | 35 | 32 | 37 | 67 | 33 | 48  | 48  | 38 | 41  | 12 |  |  |  |  |
+|   | HEINRICH VON FALKENHAYN – NOBLE (OR 2) |    |    |    |    |    |     |     |    |     |    |
+|---|----------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                                     | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 44                                     | 35 | 32 | 37 | 67 | 33 | 48  | 48  | 38 | 41  | 12 |
 
 **Talents :** Attirant 2, Lire/Écrire, Noblesse, *Perspicace*, Sens
 
@@ -496,10 +496,10 @@ aiguisé (Vue), *Vivacité* **Traits :** Arme (Poings) +3
 
 Le costume du baron Jean-Luc est le plus sophistiqué du bal. Il est revêtu de soie et d'or comme un chevalier bretonnnien, avec un cheval en papier mâché à la taille. Ce qui fait qu'il a du mal à négocier le passage des portes, mais cela ne le dérange pas du tout car il sourit et salue alentour. Son véritable objectif est de faire un rapport au Duc de Parravon sur les factions en compétition à Ubersreik. Le reikspiel est sa deuxième langue, donc il parle avec un très fort accent bretonnien.
 
-|   | JEAN-LUC DE CADENT – AGENT SECRET (OR 1) |    |    |    |    |    |     |     |    |     |    |  |  |  |  |
-|---|------------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|--|
-| M | CC                                       | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |  |
-| 4 | 69                                       | 24 | 36 | 34 | 54 | 68 | 44  | 32  | 61 | 53  | 15 |  |  |  |  |
+|   | JEAN-LUC DE CADENT – AGENT SECRET (OR 1) |    |    |    |    |    |     |     |    |     |    |
+|---|------------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                                       | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 69                                       | 24 | 36 | 34 | 54 | 68 | 44  | 32  | 61 | 53  | 15 |
 
 **Compétences :** Divertissement (Interprétation) 73, Intuition 69, Langue (Reikspiel) 35, Perception 84
 
@@ -513,10 +513,10 @@ Florian a été envoyé par son oncle, le graf Bruno Pfeifraucher, pour représe
 
 Malheureusement pour le graf Bruno, et toute personne associée aux Pfeifraucher, Florian n'a aucun intérêt pour la politique, et souhaite simplement s'amuser autant que possible, de préférence avec de l'alcool à volonté, de la bonne nourriture, et la meilleure compagnie. Et si ce n'est pas possible, la mauvaise fera bien l'affaire.
 
-| FLORIAN PFEIFRAUCHER – NOBLE (OR 2) |    |    |    |    |    |    |     |     |    |     |    |  |  |
-|-------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|
-| M                                   | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |
-| 4                                   | 47 | 32 | 33 | 32 | 45 | 37 | 46  | 31  | 24 | 32  | 11 |  |  |
+| FLORIAN PFEIFRAUCHER – NOBLE (OR 2) |    |    |    |    |    |    |     |     |    |     |    |
+|-------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| M                                   | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4                                   | 47 | 32 | 33 | 32 | 45 | 37 | 46  | 31  | 24 | 32  | 11 |
 
 **Compétences :** Charme 37, Marchandage 34, Pari 33,
 
@@ -530,10 +530,10 @@ Résistance à l'alcool 37
 
 Borgan Barbedemousse est un brasseur local réputé. Austère et large d'épaules, il passe la plupart de son temps à surveiller son personnel qui gère les boissons dans la salle à manger. Il s'intéresse peu aux « affaires des hommes » et n'a aucune envie de participer à un bal masqué, mais Hozenauer paie sa bière à prix d'or, alors il s'en accommode du mieux qu'il peut.
 
-|   | BORGAN BARBEDEMOUSSE – MAÎTRE DE GUILDE (OR 1) |    |    |    |    |    |     |     |    |     |    |  |  |  |  |
-|---|------------------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|--|
-| M | CC                                             | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |  |
-| 4 | 44                                             | 37 | 51 | 55 | 33 | 25 | 64  | 39  | 64 | 32  | 21 |  |  |  |  |
+|   | BORGAN BARBEDEMOUSSE – MAÎTRE DE GUILDE (OR 1) |    |    |    |    |    |     |     |    |     |    |
+|---|------------------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                                             | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 44                                             | 37 | 51 | 55 | 33 | 25 | 64  | 39  | 64 | 32  | 21 |
 
 **Talents :** Costaud, Lire/Écrire, Maître artisan (Brasseur) 3, Obstiné, Résistance à la magie, Sens aiguisé (Goût), Travailleur qualifié (Brasseur) 3, Vision nocturne
 
@@ -543,9 +543,9 @@ Borgan Barbedemousse est un brasseur local réputé. Austère et large d'épaule
 
 Le Doktor Otto Krupp ne s'intéresse pas vraiment à la politique. Il participe à la fête surtout pour vanter ses services et passer du bon temps avec sa maîtresse. Si un Personnage est malade ou blessé, Krupp s'intéresse rapidement à lui dans l'espoir de gagner de l'argent.
 
-|  |  | OTTO KRUPP – MAÎTRE DE GUILDE (OR 1) |  |  |  |
-|--|--|--------------------------------------|--|--|--|
-|--|--|--------------------------------------|--|--|--|
+| OTTO KRUPP – MAÎTRE DE GUILDE (OR 1) |
+|--------------------------------------|
+|--------------------------------------|
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|

@@ -1324,7 +1324,7 @@ Nouvelles colonies (Lustria 86 l.64) :
 
 > « A colony with at least 5 Colony Structures increases its Size to 2; a colony with an Established Reputation (per Capitols, page 212) increases its Wealth to 2. » — Lustria 86 l.64
 
-Entrées de l'Atlas 4e qui correspondent : [Commerce maritime (MDG)](deplacement.md#commerce-maritime-mdg), folio 135 de MDG concordant avec *Sea of Claws* 135–139 (MDG 15 l.308-309), « Le commerce est le moteur principal des voyages en mer. Les bénéfices colossaux qu'il génère sont la seule chose qui permet de payer le coût monstrueux de la gestion d'un vaisseau. Il est composé de deux actes différents : acheter une cargaison et la vendre. » (MDG 15 l.311) ; [Commerce de cargaison (MSRC Compagnon ch.11)](economie.md#commerce-de-cargaison-msrc-compagnon-ch11), chapitre 11 du MSRC (MSRC 13 l.3), première ancre au folio 71 (MSRC 13 l.19) pour les pages 70–78 de la VO.
+Entrées de l'Atlas 4e qui correspondent : [Commerce maritime (MDG)](deplacement.md#commerce-maritime-mdg), folio 135 de MDG concordant avec *Sea of Claws* 135–139 (MDG 15 l.307-308), « Le commerce est le moteur principal des voyages en mer. Les bénéfices colossaux qu'il génère sont la seule chose qui permet de payer le coût monstrueux de la gestion d'un vaisseau. Il est composé de deux actes différents : acheter une cargaison et la vendre. » (MDG 15 l.310) ; [Commerce de cargaison (MSRC Compagnon ch.11)](economie.md#commerce-de-cargaison-msrc-compagnon-ch11), chapitre 11 du MSRC (MSRC 13 l.3), première ancre au folio 71 (MSRC 13 l.19) pour les pages 70–78 de la VO.
 
 **Implémente :** [État calculé](../implemente.generated.md#4elustriecolonie-importations-exportations-et-commerce-colonial)
 

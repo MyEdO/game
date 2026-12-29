@@ -3,7 +3,7 @@
  * chaque assertion passe par le chemin réel du moteur (entrée effective du catalogue → `talentTestSLBonus`), et
  * rougit si l'on débranche la variante, la règle qui la gate, ou la ligne « Tests » qu'elle republie.
  *
- * Périmètre PROUVÉ ici : la variante `magie-vdm-incantation` de *Concocter* (`VDM 12 l.411-421`).
+ * Périmètre PROUVÉ ici : la variante `magie-vdm-incantation` de *Concocter* (`VDM 12 l.409-419`).
  * Des 8 `Empreint de (Vent)` (`VDM 13 l.461-486`, ancre `NADJ 15 l.47-53` pour Ulgu), seule la ligne
  * « Tests » se joue ici, par la règle universelle de +DR de Talent (`LDB 10 l.19`), dont
  * `talentTestSLBonus` est la source unique. Leur aura et `Assistant magique` (`VDM 13 l.487-493`) se prouvent
@@ -31,7 +31,7 @@ function withTalents(ids: { talentId: string; times: number }[]): Combatant {
   }) as unknown as Combatant;
 }
 
-describe('Concocter — variante « Règles d’incantation révisées » (VDM 12 l.411-421)', () => {
+describe('Concocter — variante « Règles d’incantation révisées » (VDM 12 l.409-419)', () => {
   it('règle OFF : entrée LDB strictement inchangée (aucune variante active)', () => {
     expect(talentEffectif('concocter').test?.raw).toBe('Savoir (Apothicaire)');
     expect(talentEffectif('concocter').source).toEqual({ book: 'livre-de-base', page: 135 });

@@ -123,7 +123,7 @@ const localisationsDe = (c: Combatant, cat: Catalogue): HitLocation[] => {
  *  coque écrit les Critiques, à la colonne de sa propulsion ou à celles de tous ses côtés quand elle se tire, hors d'une localisation `nonVisable`
  *  ou dont la coque a déjà tout subi (`rangeeDejaSubie`), et ceux que nomme une rangée de sa localisation par défaut
  *  (`siVise`), un par pièce qu'elle peut mettre hors service ; aucun sur un autre objet inanimé ni sur l'équipage.
- *  LDB 14 l.73 ; EDOC 07 l.314, l.334-347 ; MDG 13 l.571-584 ; EER 014 l.49-58 ; EW 19 l.126-131 */
+ *  LDB 14 l.73 ; EDOC 07 l.314, l.334-347 ; MDG 13 l.569-582 ; EER 014 l.49-58 ; EW 19 l.126-131 */
 export function lieuxVisables(cible: Combatant, cat: Catalogue): readonly LieuVisable[] {
   if (!isInanimate(cible)) return localisationsDe(cible, cat).map((location) => ({ location }));
   const table = isVehicle(cible) ? tableDeLaCoque(cible, cat) : undefined;
@@ -317,7 +317,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const tasALaConsole = !!battle?.stances?.[attaquant.id]?.dansLeTas;
   const raisonTas = battle && !res && tir ? intoCrowdStanceBlock(s.scene, battle, attaquant, arme, cible, cat) : null;
   const tasSansObjet = !pa.dansLeTas && tasALaConsole && !!raisonTas;
-  // ADE II 02 l.720
+  // ADE II 02 l.717
   const objetSource = objetSourceDeLArme(attaquant, arme);
   const atouts = atoutsAChoisir(attaquant, arme, cat);
   const corde = !res && !pa.suite && tir && heros && !!objetSource && itemCapability(objetSource, 'ropeMode');
@@ -339,7 +339,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const manoeuvre = !res && heros ? manoeuvreOfferte(s) : undefined;
   const annonce = res || pa.sansOpposition ? undefined : defenseAttendueDe(s, attaquant, cible, arme, feinte && pa.feinte && !tir ? substitutionJetee(cible, feinte, cat) : undefined);
   const defenseAnnoncee: DefenseAnnoncee | undefined = annonce && { ...annonce, difficulte: difficultyText(annonce.difficulty) };
-  // VDM 09 l.362
+  // VDM 09 l.361
   const plancher = apercu && pa.grapple
     ? issuesDuTest(attaquant, { teste: attackTestOf(attaquant, apercu.weapon, apercu.kind, { cat }), attaque: { contre: cible.id, mode: apercu.kind } }, cat, true) : [];
   const inversion = FLOWS.cascade.reverseAvailable(get, etape.id) ? { apercu: FLOWS.cascade.reversePreview(get, etape.id) } : null;

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { avecLaQualite } from '../../data/schemas/catalogue/objets';
+import { avecLaQualite, genreDArtefactDe } from '../../data/schemas/catalogue/objets';
 import type { QualityInstance } from '../types';
 import { craftEncDelta, encDeLObjet } from './dispatch';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -12,7 +12,6 @@ import {
   shiftAvailability,
   craftAtoutCount,
   craftDefautCount,
-  genreDArtefactDe,
   prixDeLaFiche,
 } from './craftEconomy';
 
@@ -39,15 +38,23 @@ const cat = catalogueDeTest({
   ],
 });
 
+const genre = (id: string, champs: object = {}) => ({ id, type: 'artefacts', label: id, source: qualiteDObjet.source, ...champs });
+const catDArtefacts = catalogueDeTest({
+  'artefacts.json': [
+    genre('arme', { categories: ['melee', 'distance'] }), genre('fleche', { categories: ['ammunition'] }),
+    genre('armure', { categories: ['armor'] }), genre('bouclier', { shield: true }), genre('objet-insolite'),
+  ] as never,
+});
+
 describe('genreDArtefactDe — le genre d’artefact d’un objet du catalogue (ADE II 04 l.25-36)', () => {
   it.each([
     ['melee', undefined, 'arme'], ['distance', undefined, 'arme'], ['ammunition', undefined, 'fleche'],
     ['armor', undefined, 'armure'], ['melee', true, 'bouclier'], ['trapping', undefined, undefined],
   ] as const)('%s, bouclier %s : %s', (categorie, shield, genre) => {
-    expect(genreDArtefactDe({ categorie, shield })?.id).toBe(genre);
+    expect(genreDArtefactDe({ categorie, shield }, catDArtefacts)?.id).toBe(genre);
   });
   it('l’objet déjà artefact garde son genre, quelle que soit sa catégorie', () => {
-    expect(genreDArtefactDe({ categorie: 'melee', artefact: { id: 'objet-insolite' } })?.id).toBe('objet-insolite');
+    expect(genreDArtefactDe({ categorie: 'melee', artefact: { id: 'objet-insolite' } }, catDArtefacts)?.id).toBe('objet-insolite');
   });
 });
 

@@ -364,9 +364,9 @@ Leurs accents sont ceux des quartiers défavorisés du Reikland, mais il est dif
 <span id="page-78-0" data-folio="79"></span>
 #### REINHOLD ET REINHARDT - COUPE-JARRETS HUMAIN (BRONZE 3)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|
-| 4 | 50 | 30 | 50 | 50 | 30 | 20 | 25  | 25  | 40 | 25  | 19 |  |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 50 | 30 | 50 | 50 | 30 | 20 | 25  | 25  | 40 | 25  | 19 |
 
 **Compétences :** Corps à corps (Bagarre) 70, Corps à corps (Base) 60, Intimidation 70
 

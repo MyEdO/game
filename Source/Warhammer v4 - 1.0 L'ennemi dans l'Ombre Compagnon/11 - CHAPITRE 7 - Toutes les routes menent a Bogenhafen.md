@@ -34,9 +34,9 @@ Cette section présente 16 PNJ originaux, et offre des suggestions pour leur uti
 
 ANKE DORFLINGER - CHASSEUR DE PRIMES HUMAIN (ARGENT 3)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| 4 | 44 | 41 | 29 | 37 | 36 | 49 | 28  | 39  | 29 | 45  | 10 |  |  |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 44 | 41 | 29 | 37 | 36 | 49 | 28  | 39  | 29 | 45  | 10 |
 
 **Compétences :** Charme 55, Corps à corps (Base) 54, Intimidation 39, Intuition 41, Marchandage 50, Perception 46, Pistage 46, Projectiles (Arbalète) 51, Projectiles (Enchevêtrement) 51, Ragot 55, Subornation 45, Survie en extérieur 46
 
@@ -127,10 +127,10 @@ Pois peut servir d'attraction à la Schaffenfest, et vous pouvez également l'y 
 
 Si les Personnages apprécient Pois, ils pourraient même la faire participer à leur enquête. Elle n'est pas très utile dans un combat, mais constitue une très charmante distraction, si les Personnages ont besoin d'occuper quelques personnes, pendant qu'ils fouillent un ou deux bureaux.
 
-|   | WOLMAR ROTTE - CHARLATAN HUMAIN (BRONZE 5) |    |    |    |    |    |     |     |    |     |    |  |  |  |
-|---|--------------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| M | CC                                         | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-| 4 | 27                                         | 41 | 29 | 37 | 36 | 49 | 28  | 39  | 29 | 45  | 10 |  |  |  |
+|   | WOLMAR ROTTE - CHARLATAN HUMAIN (BRONZE 5) |    |    |    |    |    |     |     |    |     |    |
+|---|--------------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                                         | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 27                                         | 41 | 29 | 37 | 36 | 49 | 28  | 39  | 29 | 45  | 10 |
 
 **Compétences :** Calme 58, Charme 59, Divertissement (Interprétation) 59, Divertissement (Narration) 54, Escamotage 54, Évaluation 50, Intuition 46, Marchandage 54, Pari 50, Perception 46, Ragot 54, Résistance à l'alcool 35, Subornation 54
 
@@ -161,10 +161,10 @@ Mais dans sa version la plus banale, cette engeance est moins romantique et plus
 
 L'histoire de Maria Braund est aussi vieille que l'Empire lui-même : une jeunette s'engage dans l'armée d'État, une jeunette se bat, vieillit bien avant l'âge et devient un vétéran, sans la moindre considération à son retour, devenant un bandit pour joindre les deux bouts. Mais Braund, elle, apprécie sa nouvelle vocation, car elle y a vu la vraie promesse d'aventures lorsqu'elle s'est engagée dans l'armée.
 
-|   | MARIA BRAUND - HORS-LA-LOI HUMAINE (BRONZE 2) |    |    |    |    |    |     |     |    |     |    |  |  |  |  |
-|---|-----------------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|--|
-| M | CC                                            | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |  |
-| 4 | 41                                            | 40 | 47 | 34 | 30 | 32 | 31  | 33  | 24 | 39  | 12 |  |  |  |  |
+|   | MARIA BRAUND - HORS-LA-LOI HUMAINE (BRONZE 2) |    |    |    |    |    |     |     |    |     |    |
+|---|-----------------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                                            | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 41                                            | 40 | 47 | 34 | 30 | 32 | 31  | 33  | 24 | 39  | 12 |
 
 **Compétences :** Athlétisme 42, Charme 45, Chevaucher (Cheval) 55, Corps à Corps (Escrime) 64, Escamotage 45, Esquive 50, Intimidation 65, Projectiles (Poudre noire) 55 **Traits :** À distance (Pistolet) +8 (20), Arme (Rapière et Dague) +8, Armure (veste en cuir) 1,
 
@@ -310,9 +310,9 @@ Wilhelm se fie à son sourire pour compenser le fait qu'il est loin d'être le p
 
 Kind a été engagé par un impitoyable propriétaire terrien pour « acquérir » le précieux taureau reproducteur d'un rival. Le vol initial s'est bien passé, mais depuis, c'est la pagaille, car le taureau récalcitrant est tout sauf utile. Sachant que les patrouilleurs routiers sont déjà à ses trousses, Kind, désespéré, propose un marché aux Personnages : ils distraient ses poursuivants suffisamment longtemps pour qu'il puisse s'échapper, et il partage avec eux les gains du vol du taureau. Bien sûr, Kind n'a pas l'intention de tenir sa parole, et s'empressera de semer les Personnages une fois hors de vue.
 
-| WILHELM KIND - BANDIT HUMAIN (BRONZE 1) |  |  |  |
-|-----------------------------------------|--|--|--|
-|-----------------------------------------|--|--|--|
+| WILHELM KIND - BANDIT HUMAIN (BRONZE 1) |
+|-----------------------------------------|
+|-----------------------------------------|
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
@@ -390,9 +390,9 @@ Ricolma a un gros problème : elle s'est fiancée à un jeune célibataire noble
 
 #### POMPAI RICOLMA - ENTREMETTEUR HUMAIN (BRONZE 3)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| 4 | 39 | 24 | 27 | 31 | 46 | 45 | 48  | 33  | 22 | 55  | 10 |  |  |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 39 | 24 | 27 | 31 | 46 | 45 | 48  | 33  | 22 | 55  | 10 |
 
 **Compétences :** Charme 65, Corps à corps (Base) 49, Divertissement (Interprétation) 65, Esquive 55, Intimidation 32, Intuition 56, Marchandage 60, Pari 38, Perception 56, Ragot 65, Résistance à l'alcool 41, Savoir (Local) 43, Subornation 60
 
@@ -425,10 +425,10 @@ Si vous ne saviez pas qu'un homme se trouve sous tous ces plis, ceintures, corde
 
 Sonny n'est qu'ambition. Bien que lui et sa bande d'orphelins soient actuellement sous la coupe du célèbre baron du crime Franz « Rien à carrer » Pfeiffer, Sonny pense que son groupe pourrait vraiment réussir... Ils ont juste besoin de quelqu'un d'assez bête pour affronter le patron. Les Personnages pourraient remarquer que des objets importants qui leur appartiennent disparaissent et se retrouvent entre les mains de voleurs, parfois vivants, parfois taillés en pièces, arrêtés un peu partout dans la ville. Pfeiffer remontera la piste des meurtres jusqu'aux Personnages, mais se souviendront-ils que tout cela a commencé après avoir écouté une nuit un tas de chiffons triste et solitaire près d'une taverne ?
 
-| SONNY GUENILLES - MENDIANT HUMAIN (BRONZE 2) |    |    |    |    |    |    |     |     |    |     |    |  |  |  |
-|----------------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| M                                            | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-| 4                                            | 29 | 28 | 32 | 47 | 39 | 46 | 29  | 28  | 46 | 43  | 15 |  |  |  |
+| SONNY GUENILLES - MENDIANT HUMAIN (BRONZE 2) |    |    |    |    |    |    |     |     |    |     |    |
+|----------------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| M                                            | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4                                            | 29 | 28 | 32 | 47 | 39 | 46 | 29  | 28  | 46 | 43  | 15 |
 
 **Compétences :** Athlétisme 51, Calme 51, Charme 48, Discrétion (Urbaine) 56, Divertissement (Interprétation) 53, Escamotage 39, Esquive 56, Intuition 44, Marchandage 38, Perception 49, Ragot 53, Résistance 57, Résistance à l'alcool 52
 
@@ -488,9 +488,8 @@ L'ami de beaucoup de personnes, l'associé de beaucoup d'autres, mais l'ennemi d
 
 croiser et réputé être un homme « qui fera ce qu'il faut si vous payez ce qu'il faut », Pförtner a un « accord » avec le Guet : ils ne voient rien, tant qu'il s'assure qu'il n'y a rien à regarder de trop près. Que ce soit de la contrebande, des coups ou autre chose, Pförtner touche à tout, moyennant finance.
 
-|  |  |  |  | ALBERT PFÖRTNER - DÉBARDEUR HUMAIN (ARGENT 1) |  |  |
-|--|--|--|--|-----------------------------------------------|--|--|
-|  |  |  |  |                                               |  |  |
+| ALBERT PFÖRTNER - DÉBARDEUR HUMAIN (ARGENT 1) |
+|-----------------------------------------------|
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
@@ -635,9 +634,8 @@ Même si « la Matraque » n'attaque pas nécessairement les Personnages sur le 
 
 Ce n'est un secret pour personne que les nantis de l'Empire profitent de leurs serviteurs, et leur causent de grandes souffrances. Cela n'a jamais été aussi vrai que dans le cas de Reynald Verstand, le portier personnel de l'excentrique dame Kirstin Gottlieb. Verstand est un vieil homme, bien que beaucoup plus jeune que sa chevelure grise et son visage ridé ne le laissent penser, et passe ses journées à satisfaire les moindres caprices et désirs de sa maîtresse. C'est ainsi qu'il est devenu un homme compétent et aux multiples contacts, mais à bout de patience.
 
-|  | REYNALD VERSTAND - VALET HUMAIN (ARGENT 5) |  |  |  |  |
-|--|--------------------------------------------|--|--|--|--|
-|  |                                            |  |  |  |  |
+| REYNALD VERSTAND - VALET HUMAIN (ARGENT 5) |
+|--------------------------------------------|
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|

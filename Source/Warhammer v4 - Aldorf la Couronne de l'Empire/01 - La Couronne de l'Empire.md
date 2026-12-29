@@ -66,12 +66,12 @@ Toutefois, la ville est réputée pour les épais brouillards qui s'élèvent du
 
 Le brouillard d'Altdorf est parfois si épais et écrasant qu'il peut avoir des effets non négligeables sur les Personnages durant la partie. Pour déterminer s'il y a du brouillard au moment de la partie, lancez un dé selon le tableau suivant, en soustrayant 10 si midi n'a pas encore sonné.
 
-| Période de l'année                          |       | Météo   |       |        |  |
-|---------------------------------------------|-------|---------|-------|--------|--|
-| Printemps (Nachhexen, Jahrdrung, Pflugzeit) | 01–35 | Brumeux | 36–00 | Dégagé |  |
-| Été (Sigmarzeit, Sommerzeit, Vorgeheim)     | 01–10 | Brumeux | 11–00 | Dégagé |  |
-| Automne (Nachgeheim, Erntezeit, Brauzeit)   | 01–35 | Brumeux | 36–00 | Dégagé |  |
-| Hiver (Kaldezeit, Ulriczeit, Vorhexen)      | 01–20 | Brumeux | 21–00 | Dégagé |  |
+| Période de l'année                          |       | Météo   |       |        |
+|---------------------------------------------|-------|---------|-------|--------|
+| Printemps (Nachhexen, Jahrdrung, Pflugzeit) | 01–35 | Brumeux | 36–00 | Dégagé |
+| Été (Sigmarzeit, Sommerzeit, Vorgeheim)     | 01–10 | Brumeux | 11–00 | Dégagé |
+| Automne (Nachgeheim, Erntezeit, Brauzeit)   | 01–35 | Brumeux | 36–00 | Dégagé |
+| Hiver (Kaldezeit, Ulriczeit, Vorhexen)      | 01–20 | Brumeux | 21–00 | Dégagé |
 
 Ensuite, effectuez un lancer selon le tableau suivant pour déterminer l'étendue du brouillard.
 

@@ -8,7 +8,7 @@ Tall and slender with delicately pointed ears, elves have long, fine hair and me
 
 Ulthuan, an island continent hundreds of miles west of the Old World, is the homeland of the elves. Its legends tell how the land was formed from the corpse of Indraugnir, father of dragons. Five thousand years before Sigmar, the hero Aenarion passed through the sacred fires of Asuryan, creator god of the elves, becoming the first phoenix king and establishing the twin thrones of Ulthuan with the Everqueen Astarielle. After the death of Caledor II in –1600 IC, the high elves withdrew from the Old World and spent centuries in relative isolation while their society was riven by civil war, the Kinstrife, a subject they seldom discuss with outsiders.
 
-# **Opinions**
+## **Opinions**
 
 #### **On Reiklander Humans…**
 
@@ -34,7 +34,7 @@ Ulthuan, an island continent hundreds of miles west of the Old World, is the hom
 
 — Princess Kaele, Tor Dynal's Envoy to Laurelorn Forest
 
-#### **Names**
+### **Names**
 
 Elves use their forename and an epithet translated into Reikspiel when travelling, as they usually consider it a futile task to explain the deeper meanings of their names to non-elves.
 
@@ -42,7 +42,7 @@ Elves use their forename and an epithet translated into Reikspiel when travellin
 
 **Epithets:** Brighthand, Echostrider, Fallowhair, Falconsinger, Firebrow, Goldenhair, Iceblade, Lightprow, Silverspray, Spellsign
 
-#### **High Elf Physical Characteristics**
+### **High Elf Physical Characteristics**
 
 **Age:** 30 + 10d10
 
@@ -52,27 +52,27 @@ Elves use their forename and an epithet translated into Reikspiel when travellin
 
 **Hair colour:** Silver, White, Pale Blond, Blond, Yellow Blond, Copper Blond, Red Blond, Auburn, Red, Black
 
-## **Fluent Languages**
+### **Fluent Languages**
 
 Take six Advances (+30) in both the Language (Elthárin) and Language (Reikspiel) Skills.
 
-## <span id="page-32-0" data-folio="33"></span>**Starting Skills**
+### <span id="page-32-0" data-folio="33"></span>**Starting Skills**
 
 Add one Advance (+5) to any five of the following Skills: Cool, Entertain (Sing), Evaluate, Leadership, Melee (Basic), Navigation, Perception, Play (Any One), Ranged (Bow), Sail, Swim
 
-#### **Starting Talents**
+### **Starting Talents**
 
 *Acute Sense (Sight)*, *Coolheaded* or *Savvy*, *Night Vision*, *Second Sight* or *Sixth Sense*, *Read/Write*
 
-#### **Fate**
+### **Fate**
 
 High elf Characters rarely draw the eye of destiny, starting with 1 Fate.
 
-#### **Fortune**
+### **Fortune**
 
 High elves rely on their own faculties more than luck, starting with 2 Fortune.
 
-#### **Movement**
+### **Movement**
 
 High elf Characters are especially fast, with a Movement rating of 5.
 

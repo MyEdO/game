@@ -137,7 +137,7 @@ export function coutDuLancement(get: Get, set: SetFn, caster: Combatant, ops: Ga
 }
 
 /** Le lanceur à capacité `castingHunger` qui lance un Sort à composant sans en consumer un, et sans Vivres sur
- *  lui, perd 1 Blessure par NI du Sort (op `wounds`). ADE II 2 l.769 */
+ *  lui, perd 1 Blessure par NI du Sort (op `wounds`). ADE II 2 l.766 */
 export function faimALIncantation(get: Get, set: SetFn, caster: Combatant, spell: SpellData, componentUsed: boolean, lines: EntreeDuJournal[]): void {
   if (spell.cn == null) return;
   const faim = componentUsed || !prendUnComposant(spell, get().catalogue) ? undefined : traitALaCapacite(caster.traits, 'castingHunger', get().catalogue);
@@ -147,7 +147,7 @@ export function faimALIncantation(get: Get, set: SetFn, caster: Combatant, spell
 
 // ---------------------------------------------------------------------------
 // Les tirages d'INCANTATION IMPARFAITE / COLÈRE en étapes à TABLE (#942 L6) — LDB 46 l.34-80 et
-// LDB 40 l.52-89 ; les relances prescrites (l.54-55) sont des étapes INSÉRÉES.
+// LDB 40 l.52-86 ; les relances prescrites (l.54-55) sont des étapes INSÉRÉES.
 // ---------------------------------------------------------------------------
 
 /** DÉCLARATION de l'étape à TABLE d'une Imparfaite/Colère (dé à poser), sous l'`id` que l'appelant

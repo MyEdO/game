@@ -4,7 +4,7 @@
 
 Like a rotten beam beneath white-washed walls, a terrible enemy lurks unseen within the Empire. In every province and town, men and women are seduced by the subtle lures of Chaos, tempted by the promise of power, knowledge, strength, or release.
 
-# **Cultist**
+## **Cultist**
 
 To those untouched by the blight of Chaos, its corruption appears horrifyingly alien. Yet to those it ensnares, every step towards damnation and every thought that draws them closer to the Dark Gods seems not only logical, but inevitable. Some especially devout followers of proscribed cults are granted foul mutations that all but guarantee their deaths should witch hunters uncover their secret.
 
@@ -38,7 +38,7 @@ Melee (Basic) 35, Ranged (Bow) 35, Secret Signs (Cult) 40
 
 *Corruption (Minor), Mark of Chaos, Mental Corruption,  Mutation*
 
-# **Mutant**
+## **Mutant**
 
 Few fates are more tragic than succumbing to the mutating touch of Chaos. It strikes without warning or reason, and even infants may be born bearing its taint. Faced with such horror, many parents abandon their mutated children to die in the wilds or be taken in by other mutants and beastmen. However innocent they may be, mutants are a source of terror to the common folk. Most are driven into the service of the Dark Gods through abandonment and bitterness, while others choose death before damnation claims them.
 
@@ -70,7 +70,7 @@ Melee (Basic) 35, Stealth (Rural) 40, Stealth (Urban) 40
 
 *Any Creature Traits the GM feels appropriate*
 
-# <span id="page-347-0" data-folio="348"></span>**Chaos Warrior**
+## <span id="page-347-0" data-folio="348"></span>**Chaos Warrior**
 
 Heavily armoured hulking brutes adorned with ornate spikes and eye-watering symbols of their gods, chaos warriors can barely be considered human. Nothing is left of their former lives; they exist to serve their dark patrons and nothing more. While most chaos warriors are exalted marauders from lands far to the north, a select few cultists may be gifted a prize of Chaos Armour by the Dark Gods, affording them great power at the cost of never removing the armour for as long as they live. Since few warriors are their better, and no knight better protected, their lives are often very long indeed.
 

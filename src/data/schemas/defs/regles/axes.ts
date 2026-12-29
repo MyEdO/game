@@ -41,7 +41,7 @@ const doc = document(
     codex: { keys: ['axes'] },
     edit: { dataset: 'axes' },
   },
-  { exiges: ['maison'] },
+  { exiges: ['maison'], provenanceExclusive: true },
 );
 
 export const schema = doc.schema;

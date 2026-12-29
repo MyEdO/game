@@ -1,6 +1,6 @@
 /** Les gestes que la page de gestion joue elle-même : ce qu'elle ouvre, presse ou choisit sans la partie. */
 import type { Jeu } from '../../../src/hote/elements';
-import { combatOuvert } from '../ecranDeCombat';
+import { combatOuvert } from '../combatALEcran';
 import { clicAuxOptions } from '../pause';
 import { surUneColonne } from './cadre';
 import { jouerAuCommerce, tenueAuClic } from './commerce';

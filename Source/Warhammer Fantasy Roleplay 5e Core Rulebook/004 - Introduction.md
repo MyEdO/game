@@ -22,7 +22,7 @@ This book contains everything you need, aside from a few dice and some paper and
 
 If you are new to RPGs, you can find more information, free adventures, and other releases on our website, www.cubicle7games.com.
 
-## **THROWING BONES**
+### **THROWING BONES**
 
 Games of **Warhammer Fantasy Roleplay** use ten-sided dice marked from 0–9, where a roll of 0 counts as a result of 10. These are called d10s, and the number of dice to roll is shown as 1d10, 2d10, 3d10, and so on.
 
@@ -34,7 +34,7 @@ The rules also use 1d100, a roll from 1–100 made with two d10s. Designate one 
 
 In general, low rolls give successful results. So, whether you're rolling a d10 or a d100, you want to get as close to 01 as possible.
 
-# <span id="page-6-0" data-folio="7"></span>**Using This Book**
+## <span id="page-6-0" data-folio="7"></span>**Using This Book**
 
 You don't need to read this book cover to cover to get started. Depending on whether you intend to create a Character or GM a game for your friends, you may wish to vary your reading order.
 
@@ -50,7 +50,7 @@ You don't need to read this book cover to cover to get started. Depending on whe
 - **Consumer Guide:** All of the weapons, armour, and other tools you will need
 - **Bestiary:** Skulking cultists, hulking orcs, and other monsters to fight
 
-# **Creating a Character**
+## **Creating a Character**
 
 **Chapter 2: Character Building** shows you how to create a hard-bitten soldier, furtive witch, or frothing flagellant and get started exploring the Old World. **Chapter 3: Careers** will tell you more about your Character's role in the world, and all of the Skills, Talents, and Trappings (gear) you can acquire. These are detailed more fully in **Chapter 4: Skills and Talents** and **Chapter 11: Consumers Guide**. **Chapter 7: Religion** and **Chapter 8: Magic** are essential reading if you want to call upon the power of the gods or the forces of magic.
 
@@ -58,17 +58,17 @@ You don't need to read this book cover to cover to get started. Depending on whe
 
 You should avoid **Chapter 9** and **Chapter 12** until you are ready to GM games of your own.
 
-# **Being a Gamemaster**
+## **Being a Gamemaster**
 
 Familiarise yourself with **Chapter 10: Glorious Reikland**, to get a feel for the world and start planning your game. **Chapter 9: GM's Guide** gives advice on how to run fun and entertaining games, while **Chapter 12: Bestiary** contains a wide array of enemies and monsters for your players to encounter.
 
-# **The Rules of the Road**
+## **The Rules of the Road**
 
 **Chapter 5: Rules** explains how the game actually works. For everything from fighting orcs to picking pockets, smooth-talking nobles to barrelling down cobbled streets in a break-neck chase, you'll find rules here on how to do it. It's important for both players and the Gamemaster to understand these rules in order to facilitate a smooth game.
 
 > However, you can get away with reading just two pages (130-131), especially for your first few sessions.
 
-#### **WARHAMMER FANTASY ROLEPLAY 5TH EDITION**
+### **WARHAMMER FANTASY ROLEPLAY 5TH EDITION**
 
 **Warhammer Fantasy Roleplay** is a venerable game, and this is its fifth edition. Books and supplements for fourth edition, also published by Cubicle 7 Games, are compatible with this rulebook. A few rules have changed, and you might notice a few peculiarities with how information was presented in older books. To make the best use of this large library of supplements, region guides, adventures, and campaigns, use the appendix on page 364.
 

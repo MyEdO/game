@@ -4,16 +4,16 @@
 
 Les drogues récréatives, bien qu'elles ne soient pas illégales dans la majeure partie de l'Empire, sont fréquemment associées aux rituels douteux et au Culte de Sigmar. Les mœurs sont plus libres dans les grandes cités où l'on peut trouver des repaires offrant de la bave, de la mystracine ou du Délice de Ranald. Le poison n'est pas illégal non plus, mais en posséder soulève inévitablement des questions sur l'utilisation prévue.
 
-| Objet                | Coût    | Enc | Disponibilité |  |
-|----------------------|---------|-----|---------------|--|
-| Bave                 | 1CO 5/– | 0   | Rare          |  |
-| Bonnet de fou        | 5CO     | 0   | Exotique      |  |
-| Brise-cœur           | 40CO    | 0   | Exotique      |  |
-| Délice de Ranald     | 18/–    | 0   | Limitée       |  |
-| Fleur de lune        | 5CO     | 0   | Limitée       |  |
-| Lotus noir           | 20CO    | 0   | Exotique      |  |
-| Mystracine           | 4/–     | 0   | Rare          |  |
-| Racine de mandragore | 1CO     | 0   | Rare          |  |
+| Objet                | Coût    | Enc | Disponibilité |
+|----------------------|---------|-----|---------------|
+| Bave                 | 1CO 5/– | 0   | Rare          |
+| Bonnet de fou        | 5CO     | 0   | Exotique      |
+| Brise-cœur           | 40CO    | 0   | Exotique      |
+| Délice de Ranald     | 18/–    | 0   | Limitée       |
+| Fleur de lune        | 5CO     | 0   | Limitée       |
+| Lotus noir           | 20CO    | 0   | Exotique      |
+| Mystracine           | 4/–     | 0   | Rare          |
+| Racine de mandragore | 1CO     | 0   | Rare          |
 
 **Bave :** extrait des oursins caméléons des marais de l'Empire, cet hallucinogène extraordinairement puissant donne des visions d'un désir profond, comme un amour perdu, un ami décédé ou un enfant disparu. Appelé Bave dans les rues, il est populaire auprès des personnes désespérées. Après l'exposition, vous devez réussir un Test d'**Endurance Très difficile (-30)** ou être perdu dans un fantasme très réaliste, que le MJ doit gérer. Durée : 1d10 minutes.
 

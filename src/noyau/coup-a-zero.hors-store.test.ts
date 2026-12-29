@@ -26,7 +26,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * Coup qui touche une cible à 0 Blessure, ou qui l'y amène : navire (MDG 13 l.656, l.674), bateau fluvial
+ * Coup qui touche une cible à 0 Blessure, ou qui l'y amène : navire (MDG 13 l.654, l.672), bateau fluvial
  * (MSRC 07 l.46, l.74), véhicule routier (EDOC 07 l.334), Personnage selon `combat-aa-blessures`
  * (LDB 18 l.17, l.46 ; AA 07 l.36, l.65).
  */
@@ -70,7 +70,7 @@ const critiqueEcartee = (c: Combatant): EntreeDuJournal => ({ sorte: 'sansObjet'
 describe('coup sur une coque à 0 Blessure', () => {
   beforeEach(() => { seedBattleRng(7); });
 
-  it('un navire à 0 reste en jeu et ciblable ; tout coup qui le touche est un Critique (MDG 13 l.656)', () => {
+  it('un navire à 0 reste en jeu et ciblable ; tout coup qui le touche est un Critique (MDG 13 l.654)', () => {
     const h = tireur();
     const nav = coque('cogue', 'nav', 0);
     poser([h, nav]);

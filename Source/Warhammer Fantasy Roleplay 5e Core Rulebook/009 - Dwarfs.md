@@ -8,7 +8,7 @@ They are squat and powerfully built, with thick hair and heavy features. The len
 
 Dwarfs are encountered throughout the Old World, although most reside in their holds, vast fortified mines dug deep beneath the mountains. For all their prowess in battle and expertise in craftsmanship, their civilisation is a shadow of its former glory and continues to decline. They often speak their own language, khazalid, but are reluctant to teach it to others. They use the name Karaz Ankor — meaning Everlasting Realm — to refer both to their ancient mountain empire and to the beleaguered holds that remain under dwarf control. The dwarf calendar begins in the year –4523 IC, when the Great Hall of Karaz-a-Karak was first established, and dwarfs still pay respect to the high king who sits upon its throne, though for those living in the Empire, he is a distant presence.
 
-# **Opinions**
+## **Opinions**
 
 #### **On Reiklander Humans…**
 
@@ -38,7 +38,7 @@ Dwarfs are encountered throughout the Old World, although most reside in their h
 
 Given the long memories of dwarfs and their tendency to bear grudges, many harbour a deep resentment towards elves for their part in the War of Vengeance. As such, many dwarfs have the Animosity (Elves) Psychology trait (see page 183 and 356). Given some WFRP parties contain both elves and dwarfs, this may lead to unhelpful tensions. So, you may prefer to ignore this Talent between party members.
 
-#### <span id="page-28-0" data-folio="29"></span>**Names**
+### <span id="page-28-0" data-folio="29"></span>**Names**
 
 Dwarfs usually identify with their clan but, particularly in the case of those who live to the north, may prefer to identify as the son (sson), daughter (dottir), niece (niz), or nephew (nev) of another dwarf. Others might choose a grand-sounding title reflecting a notable feat or deed.
 
@@ -48,7 +48,7 @@ Dwarfs usually identify with their clan but, particularly in the case of those w
 
 **Clan Names:** Ardrungan (Reikland), Dokkintroll (Grey Mountains), Ganvalgger (Grey Mountains), Gromheld (Reikland), Gunnisson (Silver Mountain), Harrazlings (Reikland), Helhein (Ekrund), Svengeln (World's Edge Mountains), Threkkson (Dragonback Mountains), Thrungtak (Grey Mountains), Unboki (Reikland), Wyrgrinti (Grey Mountains)
 
-#### **Dwarf Physical Characteristics**
+### **Dwarf Physical Characteristics**
 
 **Age:** 15+10d10
 
@@ -70,15 +70,15 @@ Add one Advance (+5) to any five of the following Skills: Consume Alcohol, Cool,
 
 *Magic Resistance*, *Night Vision*, *Read/Write* or *Relentless*, *Resolute* or *Strong-minded*, *Sturdy*
 
-#### **Fate**
+### **Fate**
 
 Dwarfs have had their heyday, and are in decline. Dwarf Characters start with 2 Fate.
 
-#### **Fortune**
+### **Fortune**
 
 Nobody would call a dwarf lucky, least of all a dwarf. They start with 2 Fortune.
 
-#### **Movement**
+### **Movement**
 
 Dwarfs move with a relentless stride, not a rapid one. Dwarfs have a Movement rating of 3.
 

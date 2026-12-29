@@ -1,5 +1,5 @@
 /**
- * Colère des dieux, rangées 41-45 et 76-80 (LDB 40 l.64, l.74) :
+ * Colère des dieux, rangées 41-45 et 76-80 (LDB 40 l.64, l.71) :
  *  - 41-45 « Votre cause est indigne » : « vos cibles gagnent l'État À Terre. Elles ne pourront plus être l'objet
  *    d'aucune Bénédiction ou Miracle de votre divinité, qui échouent automatiquement pendant les 1d10 + (Points de
  *    Péché) prochains jours. »
@@ -163,7 +163,7 @@ describe('Colère des dieux — 41-45 sous la divinité de la Prière (#4574, #6
   });
 });
 
-describe('Colère des dieux — 76-80 « Vous avez péché contre moi » (LDB 40 l.74)', () => {
+describe('Colère des dieux — 76-80 « Vous avez péché contre moi » (LDB 40 l.71)', () => {
   /** Le prêtre en combat, au contact d'un ennemi, son tour ; la rangée 76-80 subie (1d10 = `de`). */
   function penitent(de: number) {
     const [pretre] = groupeDeScenario(idsDeTest, 'pretre');
@@ -229,7 +229,7 @@ describe('Colère des dieux — 76-80 « Vous avez péché contre moi » (LDB 40
   });
 });
 
-describe('les rangées portent leurs ops (LDB 40 l.64, l.74)', () => {
+describe('les rangées portent leurs ops (LDB 40 l.64, l.71)', () => {
   it('41-45 n\'agit que sur les cibles, 76-80 que sur le prêtre', () => {
     const indigne = tirerAuDe('colere', 41);
     expect(indigne.ops).toEqual([]);

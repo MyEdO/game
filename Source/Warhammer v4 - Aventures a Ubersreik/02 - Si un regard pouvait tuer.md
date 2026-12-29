@@ -526,10 +526,10 @@ La bête de l'Ortschlamm est un basilic antique qui a fondé son antre dans le m
 
 C'est le seul PNJ du scénario possédant plusieurs Traits dont il faudra se souvenir, lisez donc attentivement les effets et conséquences de chacun. Cela assurera qu'à l'arrivée du monstre, votre partie ne sera pas interrompue par le besoin de se remémorer les Traits et leurs effets.
 
-|   | LA BÊTE DE L'ORTSCHLAMM |    |    |    |    |    |     |     |    |     |    |  |
-|---|-------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|
-| M | CC                      | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-| 4 | 25                      | 15 | 45 | 55 | 15 | 10 | -   | 17  | 23 | -   | 64 |  |
+|   | LA BÊTE DE L'ORTSCHLAMM |    |    |    |    |    |     |     |    |     |    |
+|---|-------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                      | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 25                      | 15 | 45 | 55 | 15 | 10 | -   | 17  | 23 | -   | 64 |
 
 **Compétences :** Corps à corps (Crocs et Griffes) 45, Intimidation 75
 

@@ -179,7 +179,7 @@ describe('#27 Forcer le rythme (MDG 13 l.95-107)', () => {
   });
 });
 
-describe('#28 Température en mer (MDG 13 l.203-225) — câblée au jour', () => {
+describe('#28 Température en mer (MDG 13 l.202-224) — câblée au jour', () => {
   beforeEach(freshState);
 
   it('la journée en mer consomme de l’eau selon la bande de Température (tonneaux suivis)', async () => {
@@ -196,7 +196,7 @@ describe('#28 Température en mer (MDG 13 l.203-225) — câblée au jour', () =
   });
 });
 
-describe('#29 Activités en mer (MDG 15 l.266-306)', () => {
+describe('#29 Activités en mer (MDG 15 l.265-305)', () => {
   beforeEach(freshState);
 
   it('la semaine de 8 jours ouvre la modale d’Activités (déclencheur hebdomadaire)', async () => {
@@ -211,7 +211,7 @@ describe('#29 Activités en mer (MDG 15 l.266-306)', () => {
     expect(get().pendingSeaActivities).toBeTruthy();
   });
 
-  it('la semaine validée — Cartographie réussie → la Carte marine de la route sur le héros, valant ses DR en CO (MDG 15 l.290)', async () => {
+  it('la semaine validée — Cartographie réussie → la Carte marine de la route sur le héros, valant ses DR en CO (MDG 15 l.289)', async () => {
     seedBattleRng(3);
     const heroes = get().party;
     // Un cartographe hors pair : Métier (Cartographe) à 90.
@@ -253,7 +253,7 @@ describe('#29 Activités en mer (MDG 15 l.266-306)', () => {
     expect(toBrass(partyMoneyTotal(get))).toBe(avant);
   });
 
-  it('Cartographie réussie + stashGold → Planque gratuite (MDG 15 l.292, découverte ≤ 50)', async () => {
+  it('Cartographie réussie + stashGold → Planque gratuite (MDG 15 l.291, découverte ≤ 50)', async () => {
     seedBattleRng(3);
     const heroes = get().party;
     // Même cartographe hors pair que le test précédent, jet déterministe (roll 73 ≤ cible 99).
@@ -286,7 +286,7 @@ describe('#29 Activités en mer (MDG 15 l.266-306)', () => {
     expect(get().bank.find((b) => b.heroId === heroes[0].id && b.kind === 'planque')).toBeUndefined();
   });
 
-  it('Commerce d’opportunité — Test étendu SÉQUENCÉ (#273 Étape 1, ≤ 3 tentatives, MDG 15 l.274-286)', async () => {
+  it('Commerce d’opportunité — Test étendu SÉQUENCÉ (#273 Étape 1, ≤ 3 tentatives, MDG 15 l.273-285)', async () => {
     seedBattleRng(3);
     const heroes = get().party;
     (heroes[0] as Combatant).skills = [{ id: 'marchandage', advances: 40 } as never];
@@ -310,7 +310,7 @@ describe('#29 Activités en mer (MDG 15 l.266-306)', () => {
     expect(get().pendingSeaActivities).toBeNull();
   });
 
-  it('Commerce d’opportunité : la mise prise à deux bourses, sa moitié rendue à chacune, l’autre à l’échec (MDG 15 l.284)', () => {
+  it('Commerce d’opportunité : la mise prise à deux bourses, sa moitié rendue à chacune, l’autre à l’échec (MDG 15 l.283)', () => {
     const [a, b] = get().party;
     set({ party: [a, b], pendingSeaActivities: { picks: {}, day: { kmFrom: 0, kmTo: 40, hours: 24, lines: [] } }, journal: [] });
     fund(a.id, { gold: 6, silver: 0, brass: 0 });
@@ -347,7 +347,7 @@ function entrerAuPort(): void {
   if (lotOuvert(get())) get().jetValider('cascade');
 }
 
-describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
+describe('#30 Écran Port — commerce maritime (MDG 15 l.308-398)', () => {
   beforeEach(freshState);
 
   it('ouvrirLePort génère les offres d’achat de l’escale (Production + Surplus)', () => {
@@ -460,7 +460,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
     expect(partyMoneyTotal(get).gold).toBeGreaterThan(before); // ¼ × 100 × 2 = 50 CO
   });
 
-  it('Gangs des quais : la perte en attente frappe le premier lot déchargé dans ce port, puis se lève (MDG 15 l.250)', () => {
+  it('Gangs des quais : la perte en attente frappe le premier lot déchargé dans ce port, puis se lève (MDG 15 l.249)', () => {
     seedBattleRng(2);
     set({ vessel: { ...get().vessel!, cargo: [{ uid: 'lot-4', cargoId: 'bois-mer', enc: 100, basePriceGold: 2 }, { uid: 'lot-5', cargoId: 'bois-mer', enc: 10, basePriceGold: 2 }], perteAuDechargement: 30, escale: lieuDeTest('B') }, ...avecLaPosition(get(), { lieu: lieuDeTest('B') }) });
     entrerAuPort();

@@ -324,7 +324,7 @@ export interface BrouillonDeTroc {
 }
 
 /** Ce qu'un objet acheté a payé : le facteur de sa ligne hors Taille (facteur régional, rabais d'intermède) et la Taille
- *  de la version payée (`tailleALaNaissance` de son destinataire). ADE II 02 l.751 ; CRB 087 l.56 ; #4091 */
+ *  de la version payée (`tailleALaNaissance` de son destinataire). ADE II 02 l.748 ; CRB 087 l.56 ; #4091 */
 export interface PrixPaye { facteur: number; taille?: SizeCategory }
 
 /** Une ligne de la répartition des achats payés, désignée par son `uid` : un objet né sans propriétaire, fait à la Taille
@@ -509,7 +509,7 @@ export const refusDeLaBourseDAchat = ({ payeur, porteurs }: ContexteDAchat, mont
 
 /** Remise MAXIMALE qu'un Marchandage d'achat peut obtenir au négociateur du groupe le mieux doté, en % :
  *  Succès Stupéfiant et Négociateur compris (LDB 59 l.43 ; LDB 10 l.818). 0 sans
- *  négociateur ; `termes` : ceux du négoce, à défaut ceux du commerce (`variationDuNegoce`). Plancher des devis de cargaison avant le jet (MSRC 13 l.127 ; MDG 15 l.335). */
+ *  négociateur ; `termes` : ceux du négoce, à défaut ceux du commerce (`variationDuNegoce`). Plancher des devis de cargaison avant le jet (MSRC 13 l.127 ; MDG 15 l.334). */
 export function remiseMaximaleDeMarchandage(party: Combatant[], cat: Catalogue = catalogueDuProcessus(), termes?: TermesDuNegoce): number {
   const gagne = { winner: 'attaquant', netSL: getTestPolicy(cat).paliers.stupefiant } as const;
   return Math.max(0, ...party.filter((h) => peutTenter(h, { skill: { id: 'marchandage' } }, cat)).map((h) => -variationDuNegoce(gagne, 'achat', { joueur: hasBargainBonus(h, cat), marchand: false }, termes)));
@@ -526,7 +526,7 @@ export function prixDAchat(id: string, facteur = 1, cat: Catalogue = catalogueDu
 /** Prix d'achat UNITAIRE d'une ligne de stock : `prixDeLaFiche` avec la majoration du marchand, le Marchandage
  *  d'achat (LDB 59 l.43), les conditions de l'achat et le facteur de la version de Taille achetée (`facteurDeTaille`).
  *  Gratuit sous « Tenir les comptes » (LDB 59 l.9-11), au prix de cette version. CRB 046 l.57, l.89 ; CRB 047 l.41 ;
- *  ADE II 02 l.751 ; CRB 087 l.56 */
+ *  ADE II 02 l.748 ; CRB 087 l.56 */
 export function prixDeLigne(m: MerchantState, id: string, ent: SceneEntity | undefined, party: Combatant[], facteur = 1, facteurDeTaille = 1, cat: Catalogue = catalogueDuProcessus()): Money | null {
   const fiche = catalogEntryOf(id, cat);
   const entry = fiche && sousLOffre(id, fiche, m.offre, cat);
@@ -541,7 +541,7 @@ const tailleDeLArticle = (id: string, heros: Pick<Combatant, 'size'> | undefined
   return t && tailleALaNaissance(versionnable(t), heros?.size, cat);
 };
 
-/** Le facteur de prix de la version de Taille `taille` de l'article `id` ; 1 hors objet. ADE II 02 l.751 ; CRB 087 l.56 */
+/** Le facteur de prix de la version de Taille `taille` de l'article `id` ; 1 hors objet. ADE II 02 l.748 ; CRB 087 l.56 */
 const facteurDeLaTaille = (id: string, taille: SizeCategory | undefined, cat: Catalogue): number => {
   const t = ficheDeLArticle(id, cat);
   return (t && versionDeLObjet(taille, versionnable(t), cat)?.prix) ?? 1;
@@ -1300,7 +1300,7 @@ const margeDeLEtal = (m: MerchantState, montant: Money): Money => fromBrass(Math
 /** L'écart de prix `ecart` (en sous de cuivre) d'une ligne d'achat dont la version de Taille change avec son destinataire
  *  `heroId` : payé comme l'achat (`payeur` seul ou la cotisation), sa marge (`margeDeLEtal`) versée au receveur de la
  *  contrepartie ; ou rendu au destinataire, à qui l'a payé si
- *  le destinataire tient sa bourse (`tientSaBourse`), sa marge reprise au receveur. Refusé, et dit, quand il n'est pas payable. ADE II 02 l.751 ; CRB 087 l.56 ; #4091 */
+ *  le destinataire tient sa bourse (`tientSaBourse`), sa marge reprise au receveur. Refusé, et dit, quand il n'est pas payable. ADE II 02 l.748 ; CRB 087 l.56 ; #4091 */
 function reglerLEcartDeTaille(get: Get, set: Set, m: MerchantState, contexte: ContexteDAchat, heroId: string, ecart: number, label: string): boolean {
   if (!ecart) return true;
   const montant = fromBrass(Math.abs(ecart));
@@ -1325,7 +1325,7 @@ function reglerLEcartDeTaille(get: Get, set: Set, m: MerchantState, contexte: Co
 
 /** La ligne `d` de la répartition donnée au héros `heroId` : un objet dont la version de Taille change avec son destinataire
  *  (`tailleALaNaissance`) règle l'écart de prix de sa ligne, par la même chaîne que le devis (`prixDeLigne`) ;
- *  `null` quand cet écart n'est pas payable. ADE II 02 l.751 ; CRB 087 l.56 ; #4091 */
+ *  `null` quand cet écart n'est pas payable. ADE II 02 l.748 ; CRB 087 l.56 ; #4091 */
 function ligneReaffectee(get: Get, set: Set, d: LigneDeRepartition, heroId: string): LigneDeRepartition | null {
   if (!('item' in d) || !d.item.trappingId) return { ...d, heroId };
   const s = get();
@@ -1547,7 +1547,7 @@ export function sellGain(item: ItemInstance, m: MerchantState, resolveTrapping: 
  *  Disponibilité au catalogue, cette vérification n'a pas d'entrée et l'objet est hors commerce
  *  (`isTradable`) ; sans prix listé (`prixListeDeLObjet`), au catalogue ou hors de lui, il se refuse aussi (#4867). Se
  *  passe de Disponibilité l'objet PRÉ-VALUÉ (cote de la fiche ou `item.valeurDeMarche` : pièces de créature récoltées ZI, Carte marine
- *  MDG 15 l.290 « une carte qui peut être reproduite et vendue ») — elle porte sa propre valeur. Une pièce que son
+ *  MDG 15 l.289 « une carte qui peut être reproduite et vendue ») — elle porte sa propre valeur. Une pièce que son
  *  mécanisme retient ne se vend pas (`refusDOter`), ni l'équipement propre d'un franc-tireur
  *  (`ItemInstance.propreAuFranc`), ni, à une visite, sa Bourse (`estIncessible`) ou le bien d'un homme de main (`refusDePrendreALHomme`). */
 export function sellRefusal(item: ItemInstance, resolveTrapping: TrappingResolver, visite?: CotationDeLaVisite, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
@@ -1594,7 +1594,7 @@ export interface BarterQuote {
 }
 
 /** Le facteur de prix de la version de Taille de chaque bien du Troc : celle des exemplaires cédés, celle où naît l'objet
- *  acquis chez le héros qui troque. ADE II 02 l.751 ; CRB 087 l.56 ; #4091 */
+ *  acquis chez le héros qui troque. ADE II 02 l.748 ; CRB 087 l.56 ; #4091 */
 export interface FacteursDeTailleDuTroc { donne: number; recu: number }
 
 /** La spécialisation de chaque bien du Troc, qui en fixe le prix (`prixListeDuBien`). CRB 097 l.15-17 */
@@ -1645,7 +1645,7 @@ const articleDeLObjet = (i: ItemInstance): IdDArticle | undefined => (i.trapping
 const cedable = (hero: Combatant, i: ItemInstance, cat: Catalogue): boolean => !isHeld(hero, i) && !i.propreAuFranc && !estIncessible(hero, i, cat);
 
 /** Exemplaires CÉDABLES (`cedable`) au Troc de l'article `article` (`IdDArticle`) chez un héros : de la Taille du premier, dont le prix est
- *  celui de sa version (ADE II 02 l.751), et du prix qu'il paraît valoir (`facteurFeint`), le plus élevé d'abord ; les répliques à part, après. */
+ *  celui de sa version (ADE II 02 l.748), et du prix qu'il paraît valoir (`facteurFeint`), le plus élevé d'abord ; les répliques à part, après. */
 function exemplairesCedables(hero: Combatant, article: IdDArticle, s: Pick<Jeu, 'gameTime' | 'merchant'>, cat: Catalogue): ItemInstance[] {
   const feint = (i: ItemInstance): number => facteurFeint(i, s);
   const tous = objetsAuMonde(hero).filter((i) => articleDeLObjet(i) === article && cedable(hero, i, cat)).sort((a, b) => Number(!!a.replique) - Number(!!b.replique) || feint(b) - feint(a));

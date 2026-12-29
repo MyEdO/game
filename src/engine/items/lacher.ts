@@ -62,7 +62,7 @@ export function detruireLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogue 
 }
 
 /** La coque `coque` perd le poste `poste` : ses servants, parmi `equipage`, ne servent plus rien ; un engin sans autre poste
- *  sort du combat. MDG 13 l.765 ; DPG 34 l.431 */
+ *  sort du combat. MDG 13 l.763 ; DPG 34 l.431 */
 export function retirerLePoste(coque: Combatant, poste: ShipPoste, equipage: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): void {
   coque.postes = coque.postes?.filter((p) => p !== poste);
   for (const servant of equipage.filter((c) => c.mannedPoste?.item.uid === poste.item.uid)) {

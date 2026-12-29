@@ -441,9 +441,9 @@ Elle est arrivée à Middenheim la veille au soi et avait prévu de faire la sur
 
 #### ERINA EBERHAUER - SORCIER FLAMBOYANT (ARGENT 3)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|--|
-| 4 | 44 | 31 | 30 | 31 | 33 | 37 | 31  | 48  | 42 | 31  | 13 |  |  |  |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 44 | 31 | 30 | 31 | 33 | 37 | 31  | 48  | 42 | 31  | 13 |
 
 **Compétences :** Calme 52, Commandement 36, Corps à corps (Arme d'hast 54, Base 54), Esquive 47, Évaluation 51, Focalisation (Aqshy) 52, Intuition 43, Langue (Magick) 58, Perception 43, Ragot 34, Savoir (Magie 58, Reikland 51)
 
@@ -542,9 +542,9 @@ D'âge mûr, Otto a été engagé autant pour sa carrure intimidante que pour se
 
 #### OTTO GESCHWUR - COUPE-JARRET HUMAIN (BRONZE 3)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| 4 | 42 | 28 | 56 | 41 | 35 | 36 | 29  | 33  | 25 | 23  | 15 |  |  |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 42 | 28 | 56 | 41 | 35 | 36 | 29  | 33  | 25 | 23  | 15 |
 
 **Compétences :** Athlétisme 46, Corps à corps (Base) 53, Divertissement (Raillerie) 33, Esquive 46, Intimidation 65, Marchandage 28, Ragot 33, Résistance 51, Résistance à l'alcool 51
 

@@ -1,6 +1,6 @@
 /**
  * Marchandage RAW — achat (LDB 59 l.43) et vente (LDB 59 l.54) d'objets du commerce courant ; négoce
- * de cargaison (MDG 15 l.335/385, MSRC 13 l.127/158 → WFJDR p.291 = LDB 59 l.43).
+ * de cargaison (MDG 15 l.334/384, MSRC 13 l.127/158 → WFJDR p.291 = LDB 59 l.43).
  */
 import type { TestDesigne } from './skills';
 import type { OpposedResult } from './tests';
@@ -74,7 +74,7 @@ export type TermesDuNegoce = Catalogue['contrebande.json']['marchandage'][SensDu
 
 /** Variation signée, en points de pourcentage, qu'un négoce de cargaison fait au prix dans le sens `sens`, le groupe
  *  attaquant de l'Opposé `opp` ; `negociateur` : qui porte le Talent Négociateur ; `termes` : ceux du négoce, à défaut ceux
- *  du commerce. MSRC 13 l.127, l.158 ; MDG 15 l.335, l.385 ; LDB 59 l.43 ; Salzenmund 71 l.59, l.81 */
+ *  du commerce. MSRC 13 l.127, l.158 ; MDG 15 l.334, l.384 ; LDB 59 l.43 ; Salzenmund 71 l.59, l.81 */
 export function variationDuNegoce(
   opp: Pick<OpposedResult, 'winner' | 'netSL'>, sens: SensDuPrix, negociateur: { joueur: boolean; marchand: boolean },
   termes?: TermesDuNegoce,

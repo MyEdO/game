@@ -1,6 +1,6 @@
 import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
 import { META_PROSE, proseAdressable, type ContexteProse } from '../../grammaire/prose';
-/** MDG 13 l.39-351 */
+/** MDG 13 l.39-350 */
 import { z } from 'zod';
 import { document, tableTiree, type EnveloppeDocument } from '../../grammaire/document';
 import { deDuParse, plageOuverteSchema } from '../../grammaire/valeurs/plages';
@@ -71,7 +71,7 @@ const champs = {
     ),
     bonusDeDeriveMajeure: z.number(),
     coteDeLaDerive: nommerChamps(z.strictObject({ tribordMax: z.number() }), { tribordMax: { label: 'Maximum vers tribord' } }),
-    /** MDG 13 l.326 */
+    /** MDG 13 l.325 */
     changementDeCap: tableTiree(
       nommerChamps(proseAdressable(tableRange.extend({
         /** ISSUE tirée du Changement de cap — même graphie que `reperes.issue` ci-dessus, qui est
@@ -210,7 +210,7 @@ const doc = document(
   },
   { codex: { keys: ['seaNavigation'] }, edit: { object: 'unique' } },
   {
-    // MDG 13 l.125, l.140 (vitesseMax) ; l.316, l.320 (reperes) ; l.320, l.326 (changementDeCap) ;
+    // MDG 13 l.125, l.140 (vitesseMax) ; l.315, l.319 (reperes) ; l.319, l.325 (changementDeCap) ;
     // l.380, l.394 (drDeltas) ; l.343, l.345 (phares.voirLaLumiere) ; patron `structure-criticals.ts`.
     affinerDataset: (dataset) =>
       dataset.superRefine((v, ctx) => {

@@ -92,7 +92,7 @@ describe('Talents octroyés par la Qualité d’un objet porté ou tenu (ADE II 
     c.talents = [{ talentId: 'coup-de-fixture', times: 2 }, { talentId: 'savoir-de-fixture', spec: 'elfes', times: 1 }];
     expect(effectiveTalents(c, cat)).toEqual([...c.talents, NAINS]);
   });
-  it('un Talent octroyé se suspend comme un Talent acquis (LDB 40 l.80)', () => {
+  it('un Talent octroyé se suspend comme un Talent acquis (LDB 40 l.77)', () => {
     const c = porteur(amulette());
     suspendSource(c, { category: 'talents', id: 'coup-de-fixture' }, { scale: 'rounds', left: 3 }, 'Colère');
     expect(effectiveTalents(c, cat)).toEqual([NAINS]);

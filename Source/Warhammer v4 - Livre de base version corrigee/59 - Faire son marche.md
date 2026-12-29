@@ -67,10 +67,10 @@ Le commerce rural et marchand implique souvent l'échange d'un bien contre un au
 
 # RATIOS DE TROC
 
-| Objets échangés | Objets acquis |         |       |          |  |  |  |
-|-----------------|---------------|---------|-------|----------|--|--|--|
-|                 | Commune       | Limitée | Rare  | Exotique |  |  |  |
-| Commune         | 1 : 1         | 2 : 1   | 4 : 1 | 8 : 1    |  |  |  |
-| Limitée         | 1 : 2         | 1 : 1   | 2 : 1 | 4 : 1    |  |  |  |
-| Rare            | 1 : 4         | 1 : 2   | 1 : 1 | 2 : 1    |  |  |  |
-| Exotique        | 1 : 8         | 1 : 4   | 1 : 2 | 1 : 1    |  |  |  |
+| Objets échangés | Objets acquis |         |       |          |
+|-----------------|---------------|---------|-------|----------|
+|                 | Commune       | Limitée | Rare  | Exotique |
+| Commune         | 1 : 1         | 2 : 1   | 4 : 1 | 8 : 1    |
+| Limitée         | 1 : 2         | 1 : 1   | 2 : 1 | 4 : 1    |
+| Rare            | 1 : 4         | 1 : 2   | 1 : 1 | 2 : 1    |
+| Exotique        | 1 : 8         | 1 : 4   | 1 : 2 | 1 : 1    |

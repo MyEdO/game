@@ -1,4 +1,4 @@
-/** MDG 15 l.404-418 ; MSRC 13 l.69-78 */
+/** MDG 15 l.403-417 ; MSRC 13 l.69-78 */
 import { describe, it, expect } from 'vitest';
 import { rollSeasonalCargo, tableDesCargaisons } from '../engine/cargo';
 import { auxDes, deFixe, deSelonLaPlage } from '../engine/dice.testkit';

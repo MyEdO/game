@@ -299,7 +299,7 @@ export const ville = {
   'trainDeVie.manque': '{name} n’a pas tenu son rang cette semaine : il manque {cost}.',
   'trainDeVie.perdu': '{name} est perçu d’un Statut inférieur : {statut}.',
   'trainDeVie.regagne': '{name} retrouve un Point de Standing : {statut}.',
-  // ── #1318 V8c₄ — ACTIVITÉS EN MER (`noyau/seaActivities.ts`, `sact.*`, MDG 15 l.288-292). Le nom
+  // ── #1318 V8c₄ — ACTIVITÉS EN MER (`noyau/seaActivities.ts`, `sact.*`, MDG 15 l.287-291). Le nom
   // d'Activité vient d'`activities.json` et la Compétence de `skills.json` : « Cartographie » et
   // « Marchandage » étaient écrits au call-site, jumeaux de la donnée (classe #1341).
   'sact.weekTitle': 'Activités de la semaine',
@@ -319,7 +319,7 @@ export const ville = {
   'reserve.lieuACiel': '{lieu} n’offre que la belle étoile : un membre de la réserve ne s’y installe pas.',
   'rencontre.membreDeLaBande': 'Membre de la bande',
   // ── #1318 V8c₄ — PORT : négoce de cargaison et recrutement à quai (`noyau/portFlow.ts`, `port.*`,
-  // MDG 12 l.72-77 / MDG 15 l.319-399, MDG 14 l.293-302). « Ragot » vient de `skills.json`.
+  // MDG 12 l.72-77 / MDG 15 l.318-398, MDG 14 l.293-302). « Ragot » vient de `skills.json`.
   'lieu.carte': 'Ouvrir la carte',
   'lieu.prendre': 'Prendre',
   'lieu.but.conquerir': 'Conquiert des places',

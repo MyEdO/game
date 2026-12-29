@@ -13,8 +13,7 @@
 // entre elles. Elle mord donc les datasets sans `desc` (`stakes`, `reglesOptionnelles`…),
 // invisibles de la voie A/B/C.
 //
-// Module ESM pur (`node` nu), consommé par `folioLineAlignAudit.ts` (qui nourrit le cliquet
-// `src/data/folio-line-align.test.ts`), `src/data/criticals-folio.test.ts`, et prouvé par
+// Module ESM pur (`node` nu), consommé par `src/data/folio-line-align.test.ts` et `src/data/criticals-folio.test.ts`, et prouvé par
 // `scripts/guards/lib/folioLineAlign.test.mjs`. Le Source se lit par un LECTEUR reçu (`LecteurDesFolios`,
 // `lieux.mjs`) : celui du disque par défaut (`LECTEUR_DU_DISQUE`), celui que la porte bâtit sous
 // test (`violationsDuLecteur`, `scripts/source/porteDuSource.mjs`), ou un corpus forgé.
@@ -24,7 +23,7 @@ import { livreDuSigle, sigleDe } from '../../raw/_lib.mjs'
 import { LECTEUR_DU_DISQUE } from '../../source/lieux.mjs'
 // Le NUMÉRO DE CHAPITRE (prédicat, motif, résolution) vient de sa maison PURE, jamais de la couche
 // `scripts/raw` — `guards/lib` n'en dépend pas.
-import { fichierDuChapitre } from '../../../src/data/schemas/source/decoupe.ts'
+import { fichierDuChapitre, plageDeLigne1, plageEnTexte } from '../../../src/data/schemas/source/decoupe.ts'
 import { FOLIO_ATTR, sansTexte } from '../../../src/data/schemas/source/ancre-vide.ts'
 import { join } from 'node:path'
 import { estObjet } from '../../../src/lib/objet.mjs'
@@ -53,7 +52,7 @@ export function parseLineCitation(cite) {
 }
 
 /** Les réfs à la ligne d'une `note` d'item `alsoIn[]`, une par segment séparé de `;` qui en est une
- *  (« MDG 16 l.517 ; MDG 16 l.536 » → deux réfs). PUR. @param {unknown} note @returns {string[]} */
+ *  (« MDG 16 l.517 ; MDG 16 l.535 » → deux réfs). PUR. @param {unknown} note @returns {string[]} */
 export function refsALaLigne(note) {
   if (typeof note !== 'string') return []
   return note.split(';').map((r) => r.trim()).filter((r) => parseLineCitation(r))
@@ -66,18 +65,29 @@ export function folioAnchors(lines) {
 }
 
 /** Ancres `data-folio` d'un chapitre AVEC la première ligne (1-based) qu'elles gouvernent, dans l'ordre : la leur, ou la
- *  suivante pour une ancre posée en queue d'un texte. PUR.
- *  @param {string[]} lines @returns {{folio:number,line:number}[]} */
+ *  suivante pour une ancre posée en queue d'un texte ; `pdf`, la page du PDF que dit l'`id` de l'ancre. PUR.
+ *  @param {string[]} lines @returns {{folio:number,line:number,pdf?:number}[]} */
 export function anchorsAt(lines) {
   const out = []
   lines.forEach((l, i) => {
     for (const m of l.matchAll(FOLIO_ATTR)) {
       const debut = l.lastIndexOf('<span', m.index)
       const enQueue = !sansTexte(l.slice(0, debut)) && sansTexte(l.slice(debut))
-      out.push({ folio: Number(m[1]), line: i + (enQueue ? 2 : 1) })
+      const id = /^<span[^>]*\sid="page-(\d+)/.exec(l.slice(debut))
+      out.push({ folio: Number(m[1]), line: i + (enQueue ? 2 : 1), ...(id ? { pdf: Number(id[1]) + 1 } : {}) })
     }
   })
   return out
+}
+
+/** `plage` de pages du PDF, resserrée autour de la ligne `line` par les ancres d'`id` `page-N` du chapitre : la dernière
+ *  à cette ligne ou avant, la première après. Deux ancres dans le désordre ne disent rien. PUR.
+ *  @param {string[]} lines @param {{page:number,pageFin:number}} plage @param {number} line */
+export function plageALaLigne(lines, plage, line) {
+  const pages = lines.flatMap((l, i) => [...l.matchAll(/<span[^>]*\sid="page-(\d+)/g)].map((m) => ({ ligne: i + 1, page: Number(m[1]) + 1 })))
+  const page = pages.findLast((p) => p.ligne <= line)?.page ?? plage.page
+  const pageFin = pages.find((p) => p.ligne > line)?.page ?? plage.pageFin
+  return plage.page <= page && page <= pageFin && pageFin <= plage.pageFin ? { page, pageFin } : plage
 }
 
 /**
@@ -90,10 +100,11 @@ export function anchorsAt(lines) {
  * - `span-a-trou` — la ligne tombe entre deux ancres qui ne se SUIVENT pas (ancre 150 puis 153 :
  *   les folios 151 et 152 n'ont pas d'ancre). Le span porte plusieurs folios imprimés et rien ne
  *   dit lequel ; 29 chapitres sur 215 sont dans ce cas (résidu #522).
- * - `queue-trouee` — la ligne est au-delà de la DERNIÈRE ancre du chapitre, et le chapitre suivant
- *   ne REPREND pas la numérotation (`folio` ou `folio+1`) : même trou, en bout de fichier. Ex. la
- *   fixture `troue` de `folioLineAlign.test.mjs`.
- * - `sans-ancre` — aucune ancre avant la ligne, ni dans le chapitre ni en amont.
+ * - `queue-trouee` — la ligne est au-delà de la DERNIÈRE ancre du chapitre, le chapitre suivant
+ *   ne REPREND pas la numérotation (`folio` ou `folio+1`), et la page de cette ancre n'est pas la dernière du
+ *   chapitre (`plageDeLigne1`) : même trou, en bout de fichier. Ex. la fixture `troue` de `folioLineAlign.test.mjs`.
+ * - `sans-ancre` — aucune ancre avant la ligne, ni dans le chapitre ni en amont. Un chapitre qui n'en porte aucune rend
+ *   sa `plage` de pages du PDF (`plageALaLigne`), seul folio d'un livre sans pagination imprimée.
  *
  * Le seul REPORT accepté : la ligne précède la première ancre de son chapitre et le folio a été
  * ouvert dans le fichier-chapitre précédent (`LDB 63 l.30` vit sur le folio 299, ouvert dans
@@ -101,7 +112,7 @@ export function anchorsAt(lines) {
  * numérotation.
  * PUR : `chapterLines(ch)` fournit les lignes d'un chapitre, ou `null` s'il n'existe pas.
  * @param {(ch:number)=>string[]|null} chapterLines @param {number} chapter @param {number} line
- * @returns {{folio:number|null, reason:'ok'|'span-a-trou'|'queue-trouee'|'sans-ancre'|'chapitre-absent'}}
+ * @returns {{folio:number|null, plage?:{page:number,pageFin:number}, reason:'ok'|'span-a-trou'|'queue-trouee'|'sans-ancre'|'chapitre-absent'}}
  */
 export function folioGoverningWhy(chapterLines, chapter, line) {
   const own = chapterLines(chapter)
@@ -117,7 +128,8 @@ export function folioGoverningWhy(chapterLines, chapter, line) {
       // Borné à DROITE : le span n'est jugeable que si l'ancre suivante enchaîne (+1).
       return anchors[k + 1].folio === folio + 1 ? { folio, reason: 'ok' } : { folio: null, reason: 'span-a-trou' }
     }
-    return continues(chapterLines, chapter + 1, folio) ? { folio, reason: 'ok' } : { folio: null, reason: 'queue-trouee' }
+    const clot = anchors[k].pdf !== undefined && plageDeLigne1(own[0])?.pageFin === anchors[k].pdf
+    return clot || continues(chapterLines, chapter + 1, folio) ? { folio, reason: 'ok' } : { folio: null, reason: 'queue-trouee' }
   }
   for (let ch = chapter - 1; ch >= 0; ch--) {
     const prev = chapterLines(ch)
@@ -132,7 +144,8 @@ export function folioGoverningWhy(chapterLines, chapter, line) {
       ? { folio: carried, reason: 'ok' }
       : { folio: null, reason: 'queue-trouee' }
   }
-  return { folio: null, reason: 'sans-ancre' }
+  const plage = anchors.length ? null : plageDeLigne1(own[0])
+  return { folio: null, reason: 'sans-ancre', ...(plage ? { plage: plageALaLigne(own, plage, line) } : {}) }
 }
 
 /** Vue « folio seul » de `folioGoverningWhy` — `null` = non jugeable. PUR.
@@ -156,7 +169,25 @@ function continues(chapterLines, ch, folio) {
   return true
 }
 
-/** Toute entrée d'un dataset qui porte À LA FOIS `source:{book,page}` et une citation à la ligne
+/** Visite chaque objet d'un dataset avec son id ; une sous-entrée sans `id` se nomme depuis l'id de son ancêtre le plus
+ *  proche, jamais par un index (MyEdO/game#6550). @param {unknown} data @param {(node: any, id: string) => void} voir */
+function visiter(data, voir) {
+  const walk = (node, path) => {
+    if (Array.isArray(node)) return node.forEach((v, i) => walk(v, `${path}[${i}]`))
+    if (!node || typeof node !== 'object') return
+    const id = typeof node.id === 'string' ? node.id : path
+    voir(node, id || '(racine)')
+    for (const [k, v] of Object.entries(node)) if (k !== 'source') walk(v, `${id}.${k}`)
+  }
+  walk(data, '')
+}
+
+/** La source `{book, page}` d'un nœud, ou `null`. */
+const sourceDe = ({ source: s }) => (estObjet(s) && typeof s.book === 'string' && typeof s.page === 'number' ? s : null)
+/** La citation d'un nœud sourcé : `source.note`, à défaut le champ `ref` frère, ou `null`. */
+const citationDe = (node) => [node.source.note, node.ref].find((c) => typeof c === 'string') ?? null
+
+/** Toute entrée d'un dataset qui porte À LA FOIS `source:{book,page}` et une citation
  *  (`source.note` ou le champ `ref` frère), et une citation par réf à la ligne de chaque item
  *  `alsoIn[i]` à `{book, page}`, d'id `<id>.alsoIn[i]` ; une sous-entrée sans id, `<id de l'ancêtre>.<clé>`. PUR (aucun disque) — `data` est le JSON
  *  déjà parsé.
@@ -164,51 +195,75 @@ function continues(chapterLines, ch, folio) {
  *  @returns {{file:string,id:string,book:string,page:number,cite:string}[]} */
 export function citedEntries(data, file) {
   const out = []
-  const walk = (node, path) => {
-    if (Array.isArray(node)) return node.forEach((v, i) => walk(v, `${path}[${i}]`))
-    if (!node || typeof node !== 'object') return
-    // Une sous-entrée sans `id` se nomme depuis l'id de son ancêtre le plus proche, jamais par un index. MyEdO/game#6550
-    const id = typeof node.id === 'string' ? node.id : path || '(racine)'
-    const s = node.source
-    if (estObjet(s) && typeof s.book === 'string' && typeof s.page === 'number') {
-      const cite = typeof s.note === 'string' ? s.note : typeof node.ref === 'string' ? node.ref : null
-      if (cite) out.push({ file, id, book: s.book, page: s.page, cite })
-    }
+  visiter(data, (node, id) => {
+    const s = sourceDe(node)
+    const cite = s && citationDe(node)
+    if (cite) out.push({ file, id, book: s.book, page: s.page, cite })
     if (Array.isArray(node.alsoIn)) {
       node.alsoIn.forEach((a, i) => {
         if (!estObjet(a) || typeof a.book !== 'string' || typeof a.page !== 'number') return
-        for (const cite of refsALaLigne(a.note)) out.push({ file, id: `${id}.alsoIn[${i}]`, book: a.book, page: a.page, cite })
+        for (const c of refsALaLigne(a.note)) out.push({ file, id: `${id}.alsoIn[${i}]`, book: a.book, page: a.page, cite: c })
       })
     }
-    for (const [k, v] of Object.entries(node)) if (k !== 'source') walk(v, `${typeof node.id === 'string' ? node.id : path}.${k}`)
-  }
-  walk(data, '')
+  })
+  return out
+}
+
+/** `texte` cite-t-il une ligne du livre `abbr`, par son sigle ou par le dossier d'un de ses autres volumes, qui le porte
+ *  (`WH4_FR_BI_Livre_Ubersreik 03 l.164`) ? PUR. @param {unknown} texte @param {string} abbr */
+export const citeSonLivre = (texte, abbr) =>
+  citationsALaLigne(texte).some((c) => c.abbr.toUpperCase() === abbr.toUpperCase())
+  || (typeof texte === 'string' && new RegExp(`_${abbr}_\\S+ \\d+ l\\.\\d+`).test(texte))
+
+/**
+ * Les entrées sourcées d'un livre EXTRAIT (`abbrOf` non nul) dont rien ne prouve la page : ni citation à la ligne de ce
+ * livre, ni renvoi à l'illustration de la page déclarée (`l’illustration p.N`), ni prose (`desc`, `descRef`), que
+ * `folioIntegrity.mjs` juge. PUR.
+ * @param {unknown} data @param {string} file @param {(bookId:string)=>string|null|undefined} abbrOf
+ * @returns {{key:string,book:string,page:number}[]}
+ */
+export function entreesSansPreuve(data, file, abbrOf) {
+  const out = []
+  visiter(data, (node, id) => {
+    const s = sourceDe(node)
+    const abbr = s && abbrOf(s.book)
+    if (!abbr || typeof node.desc === 'string' || node.descRef) return
+    const cite = citationDe(node)
+    if (citeSonLivre(cite, abbr) || Number(/illustration p\.(\d+)/.exec(cite ?? '')?.[1]) === s.page) return
+    out.push({ key: `${file}#${id}`, book: s.book, page: s.page })
+  })
   return out
 }
 
 /** Confronte les entrées à leur folio mesuré. `abbrOf(bookId)` donne l'abréviation du livre,
  *  `chapterLines(abbr, ch)` ses lignes (ou `null` : livre non extrait / chapitre absent).
  *  `ignored` rend la COUVERTURE du détecteur : chaque entrée non jugée y figure avec SON motif
- *  (`folioGoverningWhy`), pour être comptée et verrouillée plutôt que perdue en silence. PUR.
+ *  (`folioGoverningWhy`), pour être comptée et verrouillée plutôt que perdue en silence. La citation jugée est la
+ *  première du livre déclaré : un titre, ou le renvoi à un autre livre, peut l'ouvrir. PUR.
  *  @param {{file:string,id:string,book:string,page:number,cite:string}[]} entries
  *  @param {(bookId:string)=>string|undefined} abbrOf
  *  @param {(abbr:string,ch:number)=>string[]|null} chapterLines
- *  @returns {{scanned:number, violations:{key:string,file:string,id:string,cite:string,page:number,folio:number}[], ignored:{key:string,file:string,id:string,cite:string,page:number,reason:string}[]}} */
+ *  @returns {{scanned:number, violations:{key:string,file:string,id:string,cite:string,page:number,folio:number|string}[], ignored:{key:string,file:string,id:string,cite:string,page:number,reason:string}[]}} */
 export function auditAlignment(entries, abbrOf, chapterLines) {
   const violations = []
   const ignored = []
   let scanned = 0
   for (const e of entries) {
     const key = `${e.file}#${e.id}`
-    const parsed = parseLineCitation(e.cite)
     const abbr = abbrOf(e.book)
-    // La citation doit désigner LE livre de l'ancre : une `note` qui renvoie à un AUTRE livre
-    // (renvoi croisé) ne dit rien du folio déclaré ici.
-    if (!parsed || !abbr || parsed.abbr.toUpperCase() !== abbr.toUpperCase()) {
+    // La citation doit désigner LE livre de l'ancre : une `note` qui ne renvoie qu'à un AUTRE livre
+    // ne dit rien du folio déclaré ici.
+    const parsed = abbr && citationsALaLigne(e.cite).find((c) => c.abbr.toUpperCase() === abbr.toUpperCase())
+    if (!parsed) {
       ignored.push({ key, file: e.file, id: e.id, cite: e.cite, page: e.page, reason: 'hors-forme' })
       continue
     }
-    const { folio, reason } = folioGoverningWhy((ch) => chapterLines(abbr, ch), parsed.chapter, parsed.line)
+    const { folio, reason, plage } = folioGoverningWhy((ch) => chapterLines(abbr, ch), parsed.chapter, parsed.line)
+    if (plage) {
+      scanned++
+      if (e.page < plage.page || e.page > plage.pageFin) violations.push({ key, file: e.file, id: e.id, cite: e.cite, page: e.page, folio: plageEnTexte(plage.page, plage.pageFin) })
+      continue
+    }
     if (folio === null) {
       ignored.push({ key, file: e.file, id: e.id, cite: e.cite, page: e.page, reason })
       continue
@@ -241,16 +296,18 @@ export function makeChapterReader(books, lecteur = LECTEUR_DU_DISQUE) {
   }
 }
 
-/** Audit complet de `src/data/*.json`, le Source lu au `lecteur`. @param {string} dataDir
+/** Audit complet de `src/data/*.json`, le Source lu au `lecteur` : l'alignement, et les entrées sans preuve. @param {string} dataDir
  *  @param {import('../../source/lieux.mjs').LecteurDesFolios} [lecteur] */
 export function auditDataDir(dataDir, lecteur = LECTEUR_DU_DISQUE) {
   const books = JSON.parse(readFileSync(join(dataDir, 'books.json'), 'utf8'))
   const chapterLines = makeChapterReader(books, lecteur)
+  const abbrOf = (id) => sigleDe(id, books)
   const entries = []
+  const sansPreuve = []
   for (const f of listerDossier(dataDir).filter((x) => x.endsWith('.json'))) {
-    let data
-    try { data = JSON.parse(readFileSync(join(dataDir, f), 'utf8')) } catch { continue }
+    const data = JSON.parse(readFileSync(join(dataDir, f), 'utf8'))
     entries.push(...citedEntries(data, f))
+    sansPreuve.push(...entreesSansPreuve(data, f, abbrOf))
   }
-  return auditAlignment(entries, (id) => sigleDe(id, books), chapterLines)
+  return { ...auditAlignment(entries, abbrOf, chapterLines), sansPreuve }
 }

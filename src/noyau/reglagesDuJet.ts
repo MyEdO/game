@@ -76,7 +76,7 @@ export interface ReglagesDuJet {
     feinte: boolean;
     /** DPG 34 l.437 */
     imposerLeDe: boolean;
-    /** ADE II 02 l.720 */
+    /** ADE II 02 l.717 */
     sansLaCorde: boolean;
     /** LDB 14 l.159 */
     empoigner: boolean;
@@ -124,9 +124,9 @@ export interface ReglagesDuJet {
     effetCritique: 'critique' | 'puissance' | 'ineluctable';
     /** LDB 47 */
     formeConjuree: IdDeFormeConjuree;
-    /** VDM 09 l.346-354 */
+    /** VDM 09 l.345-353 */
     choixDeCibles: IdDeChoixDeCibles;
-    /** La branche `oui` de l'effet racine `choix` du Sort (`effectiveSpellOf`). VDM 09 l.311 */
+    /** La branche `oui` de l'effet racine `choix` du Sort (`effectiveSpellOf`). VDM 09 l.310 */
     effetAuChoix: IdDOptionDuSort;
     /** Le cap des poussées au choix du Sort, `loin` : à l'opposé du lanceur (`effectiveSpellOf`). VDM 06 l.427 */
     directionDePoussee: IdDeCapDePoussee;

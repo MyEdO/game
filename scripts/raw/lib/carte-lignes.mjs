@@ -14,14 +14,17 @@ import { readFileSync } from 'node:fs'
 import { SUIVI, ceQuiChange, depotDe, imageDeHead, lireEnLot } from '../../guards/lib/gitPorte.mjs'
 import { hunksDe } from '../../guards/lib/hunks.mjs'
 import { normalize } from '../_lib.mjs'
-import { stripSpans } from '../../../src/data/schemas/source/decoupe.ts'
+import { cellulesDe, estLigneDeTable, estSeparateur, stripSpans } from '../../../src/data/schemas/source/decoupe.ts'
 
 /** @typedef {import('../../guards/lib/hunks.mjs').Hunk} Hunk */
 /** @typedef {{ ligne: number } | { supprimee: true } | { ambigue: true, candidates: number[] }} Destin */
 
-/** Texte comparé d'une ligne : ses ancres `<span>` ôtées (`stripSpans`), puis `normalize` — une ancre
- *  posée dans une ligne ne la change pas. */
-const norme = (s) => normalize(stripSpans(s))
+/** Texte comparé d'une ligne : ses ancres `<span>` ôtées (`stripSpans`), une rangée de table réduite à ses cellules
+ *  pleines, puis `normalize` — une ancre posée dans une ligne, une colonne vide retirée ne la changent pas. */
+function norme(s) {
+  if (estSeparateur(s)) return '|-|'
+  return normalize(estLigneDeTable(s) ? `| ${cellulesDe(stripSpans(s)).filter(Boolean).join(' | ')}` : stripSpans(s))
+}
 const jetons = (s) => norme(s).split(' ').filter(Boolean)
 const NON_TRIVIAL = /\p{L}{3}/u
 
@@ -39,26 +42,36 @@ const correspond = (nouvelle, ancienne) =>
 
 /**
  * APPARIEMENT d'un hunk à compte inégal : pour chaque nouvelle ligne, l'ancienne qui lui est
- * (a) égale après `normalize`, sinon (b) dont elle est l'amputée (`estAmputee`) — retenue seulement
- * si elle est UNIQUE. L'appariement vaut s'il est injectif et CROISSANT ; sinon `null`. PUR.
+ * (a) égale après `norme`, sinon (b) dont elle est l'amputée (`estAmputee`). L'appariement est
+ * CROISSANT, et vaut s'il est le seul : pris au plus tôt ou au plus tard, il est le même ; sinon `null`. PUR.
  * @param {string[]} retirees @param {string[]} ajoutees
  * @returns {(number | null)[] | null} indice de l'ancienne ligne de chaque nouvelle (null = aucune)
  */
 export function appariement(retirees, ajoutees) {
   const vieux = retirees.map(jetons)
   const egales = retirees.map(norme)
-  const paires = ajoutees.map((l) => {
+  const candidates = ajoutees.map((l) => {
     const n = norme(l)
     const a = egales.flatMap((e, i) => (e === n ? [i] : []))
-    if (a.length) return a.length === 1 ? a[0] : undefined
+    if (a.length) return a
     const j = jetons(l)
-    const b = vieux.flatMap((v, i) => (estAmputee(j, v) ? [i] : []))
-    return b.length === 1 ? b[0] : b.length ? undefined : null
+    return vieux.flatMap((v, i) => (estAmputee(j, v) ? [i] : []))
   })
-  if (paires.includes(undefined)) return null
-  const prises = paires.filter((i) => i !== null)
-  for (let k = 1; k < prises.length; k++) if (prises[k] <= prises[k - 1]) return null
-  return paires
+  const tot = []
+  let borne = -1
+  for (const c of candidates) {
+    const i = c.length ? c.find((k) => k > borne) : null
+    if (i === undefined) return null
+    tot.push(i)
+    borne = i ?? borne
+  }
+  borne = retirees.length
+  for (let k = candidates.length - 1; k >= 0; k--) {
+    const i = candidates[k].length ? candidates[k].findLast((c) => c < borne) : null
+    if (i !== tot[k]) return null
+    borne = i ?? borne
+  }
+  return tot
 }
 
 /** Destins des anciennes lignes d'un hunk qui en retire (`b > 0`), dans l'ordre. Un hunk à compte

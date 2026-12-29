@@ -122,23 +122,23 @@ function effetsDEtatEnFinDeRound(c: Combatant, cat: Catalogue): EffetDEtatEnFinD
     effects.filter((effet) => effet.trigger === 'onRoundEnd' && !seJoueAuxRoundsDeCombat(effet.flow)).map((effet) => ({ effet, stacks: stacks ?? 1, ...(condition ? { condition } : {}), ...(actif ? { actif } : {}) })));
 }
 
-/** Un des `effets` inflige-t-il des Dégâts à `c` ? Un objet inanimé à 0 Blessure n'en perd plus. MDG 13 l.656 */
+/** Un des `effets` inflige-t-il des Dégâts à `c` ? Un objet inanimé à 0 Blessure n'en perd plus. MDG 13 l.654 */
 function subitDesDegats(c: Readonly<Combatant>, effets: readonly EffetDEtatEnFinDeRound[]): boolean {
   return (c.wounds.current > 0 || !isInanimate(c)) && effets.some(({ effet }) => spellOps(effet.flow, 'target').some((op) => op.op === 'wounds'));
 }
 
-/** À 0 Blessure, un porteur agonise, pas un objet inanimé. LDB 18 l.15 ; MDG 13 l.656 */
+/** À 0 Blessure, un porteur agonise, pas un objet inanimé. LDB 18 l.15 ; MDG 13 l.654 */
 const agonise = (c: Readonly<Combatant>): boolean => c.wounds.current <= 0 && !isInanimate(c);
 
 /** Sans péril (agonie ou dégâts), un effet ne joue hors combat que s'il porte un Test, lève un effet
  *  durable (`leverLEffetDurable`), agit sur le décor (`feuDuDecor`), dit sa conduite hors des Rounds
- *  de combat (Condition `roundDeCombat`), ou pose un État qui survit au combat. #1877 ; #6156 ; MDG 13 l.672-674 */
+ *  de combat (Condition `roundDeCombat`), ou pose un État qui survit au combat. #1877 ; #6156 ; MDG 13 l.670-672 */
 function joueSansPeril({ effet }: EffetDEtatEnFinDeRound, cat: Catalogue): boolean {
   return flowHasTest(effet.flow) || flowPorteUneOp(effet.flow, (op) => op.op === 'leverLEffetDurable' || op.op === 'feuDuDecor') || flowLitLaCondition(effet.flow, 'roundDeCombat')
     || spellOps(effet.flow, 'target').some((op) => op.op === 'condition' && isPersistentCondition(op.id.id, cat));
 }
 
-/** Le porteur ne vit plus les Rounds : mort, ou objet inanimé hors de combat. MDG 13 l.674 */
+/** Le porteur ne vit plus les Rounds : mort, ou objet inanimé hors de combat. MDG 13 l.672 */
 const neVitPlus = (c: Readonly<Combatant>, cat: Catalogue): boolean => !!c.dead || (isInanimate(c) && isOutOfAction(c, cat));
 
 /** Le Round ouvre-t-il à `c` le Test de sortie d'un État qu'un soin retire, dont la fenêtre offre ce soin
@@ -185,7 +185,7 @@ function direLEntretien(get: Get, set: Set, c: Combatant, lignes: readonly Entre
   journaliser(get, set, [...lignes, ...drainPendingLog(get, set).map((event) => event.entree)], 'etat', { actorId: c.id });
 }
 
-/** L'équipage du navire du trajet a-t-il à faire ce Round sur `c`, sa coque ? MDG 13 l.670-692 */
+/** L'équipage du navire du trajet a-t-il à faire ce Round sur `c`, sa coque ? MDG 13 l.668-690 */
 function equipageAuTravail(get: Get, c: Readonly<Combatant>): boolean {
   const coque = get().travelPlan?.vehicle;
   return coque !== undefined && c === coque && secoursDuRound(get, coque) !== undefined;

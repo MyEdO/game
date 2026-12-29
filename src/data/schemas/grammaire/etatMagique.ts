@@ -23,7 +23,7 @@ const phenomeneDuLieuSchema = structureDuDomaine(ref('phenomeneArcanique', {
 }), DU_LIEU);
 
 /** Le prisme de pouvoir posé au lieu : le Vent `vers` y reçoit ce que le lieu donne à `de`, et `de` ce qu'il donnait à
- *  `vers` quand il les échange. VDM 03 l.777-789 */
+ *  `vers` quand il les échange. VDM 03 l.775-787 */
 const refractionDuLieuSchema = structureDuDomaine(nommerChamps(z.strictObject({
   de: ref('domain'),
   vers: ref('domain'),

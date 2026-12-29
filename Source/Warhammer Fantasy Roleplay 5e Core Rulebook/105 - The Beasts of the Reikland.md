@@ -2,7 +2,7 @@
 
 # <span id="page-324-0" data-folio="325"></span>**THE BEASTS OF THE REIKLAND**
 
-# **Boar**
+## **Boar**
 
 Scavenging in the forest, boars are reclusive creatures, but when cornered will fight using their sharp tusks with a tenacity that shocks the unprepared. Though most are 5–6 feet long, some grow to remarkable proportions, with the largest prized by orcs, who use them as ferocious war mounts.
 
@@ -38,7 +38,7 @@ Melee (Brawling) 40, Perception 40, Stealth (Rural) 40
 
 *Belligerent, Frenzy, Infected, Size (Large), Territorial, Trained (Broken, Magic, Mount, War)*
 
-# **Dog**
+## **Dog**
 
 While the pampered pooches of the courtiers of Altdorf pose only a threat to an adventurer's dignity, larger breeds, such as those bred for war, can be a formidable threat.
 
@@ -82,7 +82,7 @@ Dodge 35, Perception 40, Track 45
 
 **Note:** The small but vicious dog used by Rat Catchers begins play with the **Traits:** *Frenzy, Tracker, Trained (Broken, Fetch, War)*.
 
-# <span id="page-325-0" data-folio="326"></span>**Giant Rat**
+## <span id="page-325-0" data-folio="326"></span>**Giant Rat**
 
 Rats get everywhere and are especially prevalent in the cities and towns. The more densely people are packed in, the more densely rats are packed in with them, which is especially bad when the creatures carry disease. Though typically small, they can grow to monstrous proportions, with reports of rats beneath Altdorf the size of a human and larger. Rat catchers are employed to keep them in check.
 
@@ -124,7 +124,7 @@ Melee (Brawling) 30, Perception 45, Stealth 40
 
 *Disease (Black Plague, Ratte Fever), Size (Average), Swarm, Trained (War)*
 
-# **Giant Spider**
+## **Giant Spider**
 
 Giant spiders lurk deep within the forests and caves of the Empire, but can live anywhere, including dusty attics and dark cellars. Most trap their prey with strong webs before injecting venom. Though most are the size of a large rat, some giant spider species are terrifyingly large. Forest goblins often capture larger examples for mounts.
 
@@ -166,7 +166,7 @@ Dodge 40, Melee (Brawling) 40, Stealth 40
 
 *Size (Small to Large), Striding Gait (Woodland), Swarm, Trained (Broken, Guard, Magic, Mount, War), Venom (Average)*
 
-# <span id="page-326-0" data-folio="327"></span>**Horse**
+## <span id="page-326-0" data-folio="327"></span>**Horse**
 
 Horses are bred for many jobs, including speedy mounts for messengers, sturdy destriers for knights, and mighty drays for farmers. They are so useful, horse trading is almost a competitive sport in the Reikland. Unscrupulous horse copers (horse salesmen) are keen to make money at the expense of the ignorant buyer, painting and filing teeth of elderly horses or stuffing rags up noses to soak mucus — so the prospective buyer should beware.
 
@@ -204,7 +204,7 @@ Athletics 40, Endurance 40
 
 *Trained (Broken, Drive, Entertain, Magic, Mount, War)*
 
-# **Wolf**
+## **Wolf**
 
 Wolves usually hunt in packs and have a reputation for being tenacious hunters, pursuing their prey over dozens of miles without rest or respite. Several species prowl the Reikland, including the fierce giant wolves, which are captured and bred by goblins to use as guards and mounts.
 

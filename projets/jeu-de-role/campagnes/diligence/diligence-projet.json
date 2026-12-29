@@ -155,7 +155,7 @@
       },
       {
        "id": "destinee",
-       "spec": "L'escroc, le cerf et le loup dans la nuit"
+       "prediction": "L'escroc, le cerf et le loup dans la nuit"
       },
       {
        "id": "lire-ecrire"
@@ -512,7 +512,7 @@
       },
       {
        "id": "destinee",
-       "spec": "Les cornes du taureau mettront fin à ton règne"
+       "prediction": "Les cornes du taureau mettront fin à ton règne"
       },
       {
        "id": "lire-ecrire"
@@ -596,7 +596,7 @@
       },
       {
        "id": "destinee",
-       "spec": "Prend garde au sabot, à la griffe et à l'ongle"
+       "prediction": "Prend garde au sabot, à la griffe et à l'ongle"
       },
       {
        "id": "prevoyant"
@@ -710,7 +710,7 @@
       },
       {
        "id": "destinee",
-       "spec": "C'est à la fin que ta vie commence"
+       "prediction": "C'est à la fin que ta vie commence"
       },
       {
        "id": "frappe-assommante"
@@ -829,7 +829,7 @@
      "talents": [
       {
        "id": "destinee",
-       "spec": "Viser trop haut te fera chuter au plus bas"
+       "prediction": "Viser trop haut te fera chuter au plus bas"
       },
       {
        "id": "lire-ecrire"
@@ -4504,7 +4504,7 @@
     "adapteDe": {
      "book": "ennemi-dans-l-ombre",
      "page": 164,
-     "note": "EDO 12 l.502 · l.506"
+     "note": "EDO 12 l.495 · l.499"
     }
    },
    "chapitre": "Chapitre 1 — On recherche : aventuriers courageux",

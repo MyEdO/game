@@ -1,5 +1,5 @@
 /**
- * COLLISION / ÉPERONNAGE appliqué (MDG 13 l.423-465) — couche STATE mince au-dessus du résolveur PUR
+ * COLLISION / ÉPERONNAGE appliqué (MDG 13 l.422-463) — couche STATE mince au-dessus du résolveur PUR
  * `engine/collision.ts` : (1) mapper une coque-`Combatant` en `CollisionShip`, (2) appeler `resolveCollision`,
  * (3) APPLIQUER les Dégâts à chaque coque via `applyOps` (op `wounds`, qui en fait la mitigation).
  */
@@ -25,7 +25,7 @@ function toCollisionShip(hull: Combatant, voie: string | undefined, struck?: Col
 /**
  * Applique une collision entre `causer` (qui percute) et `victim`, frappée en `opts.struck` : résout
  * (`resolveCollision`, PUR) puis applique les Dégâts bruts de CHAQUE coque sur sa Localisation Coque via l'op `wounds`,
- * qui en fait la mitigation (Bonus d'Endurance, PA de coque, `extraAP`). Mute les deux coques. Renvoie le geste `percuter` suivi des faits des deux coques, et les Dégâts résolus. MDG 13 l.444-464
+ * qui en fait la mitigation (Bonus d'Endurance, PA de coque, `extraAP`). Mute les deux coques. Renvoie le geste `percuter` suivi des faits des deux coques, et les Dégâts résolus. MDG 13 l.442-462
  */
 export function applyShipCollision(
   causer: Combatant, victim: Combatant, voie: string | undefined, opts: { frontal?: boolean; ramProue?: boolean; struck?: CollisionShip['struck'] }, idNeuf: FabriqueDId,

@@ -30,15 +30,17 @@ const doc = document(
     races: refs('race').optional(),
     /** DPG 32 l.17 */
     secretDuMetier: z.literal(true).optional(),
-    /** VDM 03 l.600-609 */
+    /** VDM 03 l.598-607 */
     carrieresPrealables: refs('career', { min: 1 }).optional(),
-    /** VDM 03 l.600 ; valeur maison, #7842 */
+    /** VDM 03 l.598 ; valeur maison, #7842 */
     contreUnTalentAleatoire: z.number().int().min(1).optional(),
-    /** VDM 03 l.523 */
+    /** VDM 03 l.522 */
     incompatible: incompatibleSchema.optional(),
     specs: specsSchema.optional(),
     specsSource: specsSourceSchema.optional(),
     specsOpen: z.boolean().optional(),
+    /** LDB 09 l.250 */
+    sansSpecialisation: z.literal(true).optional(),
     /** LDB 09 l.571 */
     specsSoeursDeBase: z.boolean().optional(),
     /** LDB 09 l.312 */
@@ -101,6 +103,7 @@ const doc = document(
     specs: { label: 'Spécialisations', hint: 'Liste fermée de spécialisations proposées' },
     specsSource: { label: 'Registre de spécialisations' },
     specsOpen: { label: 'Spécialisation ouverte' },
+    sansSpecialisation: { label: 'Se tient aussi sans Spécialisation', hint: 'Compétence Groupée que tient, non Groupée, un porteur sans Spécialisation' },
     specsSoeursDeBase: {
       label: 'Autres Spécialisations de Base',
       hint: 'Posséder une Spécialisation de cette Compétence rend les autres de Base pour le porteur',
@@ -132,11 +135,11 @@ const doc = document(
     codex: { keys: ['skills'] },
     edit: { dataset: 'skills' },
   },
-  /** LDB 09 l.40 */
+  /** LDB 09 l.40, l.250 */
   {
     exiges: ['desc', 'source'],
     variantes: ['descRef', 'source', 'combatSubstitute', 'combatAdvantage', 'specsDeBase'],
-    espace: { marqueurs: ['specsOpen'] },
+    espace: { marqueurs: ['specsOpen', 'sansSpecialisation'] },
     affinerEntree: (entree) => entree
       .superRefine(exigerLesProvenances([['compteALaValeur', 'provenanceDeLaValeur', 'du compte dans la valeur']]))
       .superRefine((v, ctx) => {

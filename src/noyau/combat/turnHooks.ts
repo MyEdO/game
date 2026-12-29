@@ -268,7 +268,7 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): void {
 
 // ============================================================================================
 // REPÉRAGE D'UN INAPERÇU : à l'ouverture de son tour, l'observateur joue un Test par adversaire inaperçu qu'une op `inapercu`,
-// une op `percer` ou le souvenir de son coup (`memoireDeLInvisible`) lui permet de repérer. VDM 12 l.556 ; LDB 48 l.625-637
+// une op `percer` ou le souvenir de son coup (`memoireDeLInvisible`) lui permet de repérer. VDM 12 l.554 ; LDB 48 l.625-637
 // ============================================================================================
 
 /** La tête de l'`effectId` du souvenir qu'une victime garde du coup de l'invisible `id` ; le Round du coup la suit. */
@@ -368,7 +368,7 @@ export const TABLES = {
       set(touchActors(get()));
       return { applique: a };
     },
-    // EDOC 13 l.288 ; VDM 12 l.556
+    // EDOC 13 l.288 ; VDM 12 l.554
     reperage: (get, set, step, hero) => {
       const cible = inBattleId(get().battle, String(step.meta?.cibleId));
       if (!hero || !cible || !step.result) return;

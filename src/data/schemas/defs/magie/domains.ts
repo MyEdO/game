@@ -70,7 +70,7 @@ const doc = document(
   {
 
     ventDeMagie: z.string().optional(),
-    /** LDB 49 l.5-7 ; LDB 50 l.43 ; LRCC 23 l.283, l.415 ; ADE II 02 l.1015 ; CRB 070 l.99 ; CRB 072 l.81 */
+    /** LDB 49 l.5-7 ; LDB 50 l.43 ; LRCC 23 l.283, l.415 ; ADE II 02 l.1012 ; CRB 070 l.99 ; CRB 072 l.81 */
     focalisation: refs('domain', { min: 1 }).optional(),
     /** HEPG 38 l.9 */
     plafondDeFocalisation: refs('domain', { min: 1 }).optional(),
@@ -91,13 +91,13 @@ const doc = document(
 
     /** LDB 47 l.509 */
     arcane: ref('breathType').optional(),
-    /** ADE II 02 l.776. */
+    /** ADE II 02 l.773. */
     onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }).optional(),
     /** VDM 02 l.192 ; LDB 50. */
     dark: z.boolean().optional(),
     /** VDM 12 l.46-50 */
     famille: castingKindSchema.optional(),
-    /** LRCC 23 l.105 ; VDM 15 l.409. MyEdO/game#5868 */
+    /** LRCC 23 l.105 ; VDM 15 l.408. MyEdO/game#5868 */
     extraSpells: refs('spell', { min: 1 }).optional(),
     /** LDB 50 l.9 ; EDOC 13 l.606 */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
@@ -141,7 +141,7 @@ const doc = document(
     composant: composantDuDomaineSchema.optional(),
     /** EDOC 13 l.228-232 ; LDB 49 l.5 ; TOS 27 l.11-13 */
     contrecoup: contrecoupSchema.optional(),
-    /** MDG 02 l.178-186. */
+    /** MDG 02 l.177-185. */
     seaModifier: nommerChamps(z.strictObject({
 
       focalisationDR: z.number().optional(),
