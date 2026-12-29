@@ -330,7 +330,9 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
       : t('journal.geste.accepterLOffre', { name, offre: g.offre });
     case 'sAsseoir': case 'seLever': case 'fouiller': case 'monterLaTente': case 'seMenager': case 'continuerAPied': case 'reprendreLaSelle': case 'repasserAuPas': case 'refuserLeTribut': case 'abandonnerLaManche': case 'effacerUneChouette': case 'refuserLeMarche': case 'renierLeMarche':
       return t(`journal.geste.${g.verbe}`, { name });
-    case 'prendreLeNavire': return t('journal.geste.prendreLeNavire', { name, navire: g.navire.nom });
+    case 'prendreLeNavire': case 'laisserLeNavire': return t(`journal.geste.${g.verbe}`, { name, navire: g.navire.nom });
+    case 'armerLePoste': return t('journal.geste.armerLePoste', { name, piece: g.piece, navire: g.navire.nom });
+    case 'laisserLeVehicule': case 'reprendreLeVehicule': return t(`journal.geste.${g.verbe}`, { name, vehicule: g.vehicule.nom });
     case 'fouillerLeLieu': return g.trouves.length
       ? t('journal.geste.fouillerLeLieu', { name, lieu: enPhrase(g.lieu.nom), objets: listeEt(g.trouves.map((o) => o.nom)) })
       : t('journal.geste.fouillerLeLieu.rien', { name, lieu: enPhrase(g.lieu.nom) });
@@ -421,7 +423,6 @@ export function texteDuJalon(j: JalonDeFlux): string {
           if (j.eaux === 'mer') return j.jours === undefined ? t('journal.jalon.voyage.arrivee.mer', { lieu }) : t('journal.jalon.voyage.arrivee.mer.rapide', { lieu, jours: j.jours });
           return t(j.eaux ? `journal.jalon.voyage.arrivee.${j.eaux}` : 'journal.jalon.voyage.arrivee', { lieu });
         }
-        case 'naufrage': return t('journal.jalon.voyage.naufrage');
         case 'ecrasement': return j.lieu ? t('journal.jalon.voyage.ecrasement', { lieu: j.lieu.nom }) : t('journal.jalon.voyage.ecrasement.surPlace');
         default: { const jamais: never = j; return jamais; }
       }

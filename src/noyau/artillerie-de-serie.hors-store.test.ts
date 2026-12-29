@@ -41,8 +41,10 @@ it.each([['navire-aigle', 'E', 3], ['cogue-de-fixture', 'O', 2]] as const)('la b
   const nous = { ...navire(vehicule, { crewIds: ['m1', 'm2'] }), kind: 'heros' as const };
   const eux = { ...spawnEnemy({ vehicule: 'knarr' }, 'cible', { x: vehicule === 'navire-aigle' ? 5 : 9, y: vehicule === 'navire-aigle' ? 9 : 5 }, sourceDeLaGraine, undefined, cat) };
   banc.setState({ battle: { combatants: [nous, ...marins, eux], order: ['nav'], turn: 0, round: 1, acted: false, log: [] } as never, party: marins, facing: { nav: cap }, scene: { ...testScene(), metresPerTile: 10 } });
+  const munitions = () => nous.postes!.map((p) => p.ammo![0].qty!);
+  const avant = munitions();
   banc.getState().ouvrirLaBordee('nav', 'cible');
   avanceEtapeCascade(banc.getState);
-  expect(nous.postes!.filter((p) => p.loaded === false)).toHaveLength(tirees);
-  expect(nous.postes!.every((p) => p.ammo![0].qty! > 0)).toBe(true);
+  expect(munitions().filter((n, i) => n === avant[i] - 1)).toHaveLength(tirees);
+  expect(munitions().filter((n, i) => n === avant[i])).toHaveLength(avant.length - tirees);
 });

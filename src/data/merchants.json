@@ -62,6 +62,25 @@
     ]
   },
   {
+    "id": "constructeur-de-bateaux",
+    "type": "merchants",
+    "label": "Constructeur de bateaux",
+    "categorie": {
+      "subTypes": [
+        "munition-de-siege"
+      ]
+    },
+    "resaleRate": 0.5,
+    "bargainSkill": 45,
+    "curated": [
+      "pieces-detachees-de-navire"
+    ],
+    "unitKinds": [
+      "navire",
+      "engin"
+    ]
+  },
+  {
     "id": "costumier",
     "type": "merchants",
     "label": "Costumier",

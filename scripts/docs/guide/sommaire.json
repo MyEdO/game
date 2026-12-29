@@ -1869,6 +1869,7 @@
           "4e/equipement#construction-navale-mdg",
           "4e/equipement#traits-de-navire-mdg",
           "4e/equipement#améliorations-de-navire-mdg",
+          "4e/submersible#cloche-de-plongée",
           "4e/elfes#navires-de-guerre-des-hauts-elfes",
           "4e/elfes#navires-marchands-des-hauts-elfes",
           "4e/elfes#améliorations-du-chantier-silverwave--voiles-elfiques",
@@ -2165,7 +2166,8 @@
           "4e/tank-a-vapeur#armes-dun-tank",
           "4e/tank-a-vapeur#combattre-un-tank",
           "4e/tank-a-vapeur#réparer-un-tank",
-          "4e/tank-a-vapeur#modifications-dun-tank"
+          "4e/tank-a-vapeur#modifications-dun-tank",
+          "4e/tank-a-vapeur#tanks-nommés"
         ]
       },
       {

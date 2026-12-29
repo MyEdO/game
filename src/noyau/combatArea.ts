@@ -11,8 +11,8 @@
  * SOURCE DES CIBLES SECONDAIRES — DEUX branches dans `areaTargets`, dispatchées sur la NATURE de la cible primaire :
  *  - cible qui n'est pas un navire : le disque de l'aire (`blastRadiusTiles`) autour du centre, à l'échelle de la scène.
  *    EDOC 07 l.332 ;
- *  - cible = navire (`estNavire`) : son ÉQUIPAGE EXPOSÉ (`exposedCrew`, même précédent que les Éclats d'un Critique de
- *    coque), car à l'échelle Mer (10 m/case) le disque n'attraperait personne. MDG 13 l.582 ; MDG 12 l.468-474.
+ *  - cible = navire (`estNavire`) : de son ÉQUIPAGE EXPOSÉ (`occupantsExposes`), un membre par point d'Indice, comme les Éclats
+ *    d'un Critique de coque : à l'échelle Mer (10 m/case), le disque n'attraperait personne. MDG 13 l.582 ; MDG 12 l.468-474 (maison).
  *
  * La coque dont la table dit le souffle (`tables-de-coque.json › souffle`) y expose une station, qui Teste pour l'éviter :
  * une bande à la porte transporte la touche. EER 014 l.85-93
@@ -141,8 +141,8 @@ export function blastRadiusTiles(qualite: ResolvedQuality, echelle: Echelle): nu
 /**
  * SOURCE des cibles secondaires — DEUX branches RAW (cf. en-tête) dispatchées sur la cible primaire :
  *  - autre qu'un navire → les combattants vivants, de tout camp, dans le rayon de l'aire de `qualite` (`blastRadiusTiles`), qu'aucun bord fermé ne sépare de la primaire (`bordQuiSepare`), un véhicule touché l'étant du dehors, du plus proche au plus loin ;
- *  - navire (`estNavire`) → son ÉQUIPAGE EXPOSÉ (`crewOf` → `exposedCrew`) ; le rayon métrique ne
- *    s'applique pas (10 m/case → < 1 case). Le plafond d'Indice (Tir de zone) est appliqué par `aireDuTirDeZone`.
+ *  - navire (`estNavire`) → son ÉQUIPAGE EXPOSÉ (`crewOf` → `occupantsExposes`) ; le rayon métrique ne
+ *    s'applique pas (10 m/case → < 1 case). Le plafond d'Indice est appliqué par `aireDuTirDeZone` et `aireDeLExplosion`.
  * `crewOf` résout les `crewIds` d'un navire en combattants (le caller le fournit ; combat/ renvoie [] : pas d'équipage en person-scale).
  */
 export function areaTargets(scene: Scene | null, combatants: Combatant[], echelle: Echelle, crewOf: (ship: Combatant) => Combatant[] = () => []): (qualite: ResolvedQuality) => AreaTargets {
@@ -183,7 +183,7 @@ function prendreDansLeJet(get: Get, set: SetFn, hit: AreaHit, prises: readonly C
   const cat = get().catalogue;
   const { attacker, weapon } = hit;
   const adverse = { aT: attaque, attackerName: nomDe(attacker), attackerLabel: dataLabel(weapon.label) };
-  const reactions = prises.filter(({ id }) => !compares.has(id)).map((cible) => ({ cible, reaction: reactionDe(cible, 'esquive', cat) }));
+  const reactions = prises.filter(({ id }) => !compares.has(id)).map((cible) => ({ cible, reaction: reactionDe(cible, 'esquive', cat, get().battle?.combatants ?? []) }));
   const porteurs = reactions.flatMap(({ cible, reaction }) => (reaction ? [{ actor: cible, test: reaction.teste }] : []));
   if (porteurs.length) {
     const whenHolds = conditionsTenues(get());
@@ -319,7 +319,8 @@ function aireDeLExplosion(get: Get<JeuAvecCatalogue>, tir: TirEnAire, targetsFor
   const indice = expl.indice ?? 1;
   const abord = exposesAuSouffle(s, tir);
   if (abord) return { id: expl.id, indice, victimes: abord.exposes, trajet: [], souffle: abord.souffle };
-  const victimes = targetsFor(expl)(tir, cat).slice(0, tir.ciblesPayees);
+  const surUnNavire = !!tir.primaryTarget && estNavire(tir.primaryTarget, cat);
+  const victimes = targetsFor(expl)(tir, cat).slice(0, surUnNavire ? indice : tir.ciblesPayees); // MDG 13 l.582 (maison)
   return { id: expl.id, indice, victimes, trajet: s.scene && enJet(tir.weapon, cat) ? surLeTrajet(s.scene, s.battle?.combatants ?? [], tir, victimes, cat) : [] };
 }
 

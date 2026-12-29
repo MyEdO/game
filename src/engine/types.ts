@@ -508,6 +508,8 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   crewTeamIncomplete?: true;
   /** Servants qui manquent à une pièce `malusParServant`, ou sans sa Compétence (`firedWeapon`). DPG 27 l.7 */
   servantsManquants?: number;
+  /** Pièce tirée d'une nacelle instable (`firedWeapon`). DPG 29 l.38 */
+  nacelleInstable?: true;
   /** Entité SOURCE de cette arme (sort, talent, trait, objet, maladie…) — ancrage de règle GÉNÉRAL,
    *  au-delà du seul cas des sorts (`sourceSpellId`). Absent = source non propagée par le déclencheur :
    *  la pastille s'affiche alors nue (cf. `chipCodex`), régime RÉSIDUEL gardé par
@@ -1793,6 +1795,8 @@ export interface ShipPoste extends Omit<AuthoredShipPoste, 'engin' | 'munitions'
   loadedAmmoUid?: string;
   /** La pièce ne tire plus (`refusDeLaPiece`). EW 17 l.32 */
   horsService?: true;
+  /** La nacelle qui la porte est instable (`nacelleInstable`). DPG 29 l.38 */
+  instable?: true;
   /** Le coup coincé dans la pièce, qui ne tire ni ne se recharge tant qu'il y reste (`refusDeLaPiece`). DPG 30 l.165-167 */
   minuterie?: MinuterieDePiece;
 }

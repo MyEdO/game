@@ -188,6 +188,8 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/nom.ts', "Nom d'un combattant dans un texte du moteur (nommeur)"],
   ['src/engine/nomDeLieu.ts', "Nom d'un lieu de la carte du monde dans un texte du moteur (nommeur)"],
   ['src/engine/navalTraits.ts', 'Traits navals'],
+  ['src/engine/corpsDuNavire.ts', "Navire possédé : l'état qu'il garde entre deux voyages"],
+  ['src/engine/piecesDuBord.ts', 'Pièces montées aux postes d\'une coque, et leur échange'],
   ['src/engine/ops.ts', "Ops : exécution d'une liste, joueur de chaque op"],
   ['src/engine/ops/application.ts', "Ops : ce qu'une application prête à chaque op"],
   ['src/engine/ops/blessures.ts', 'Ops : Blessures, critiques, mort et retour'],

@@ -1,6 +1,6 @@
 /** Les biens porteurs du héros et la coque commune sur sa fiche. MyEdO/game#5236, #614, #267 */
-import { contenanceDuNavire } from '../engine/navalTraits';
-import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { ameliorationsPosees, contenanceDuNavire, fichePossedee } from '../engine/navalTraits';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { carrierUsedEnc } from '../engine/cargo';
 import { catalogueDu } from '../engine/catalogueDu';
 import { palierAtteint } from '../engine/encumbrance';
@@ -14,18 +14,43 @@ import { humanizeFormula } from './codex/mots/nombres';
 import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import { degatsSubis } from '../engine/repair';
+import { ameliorationsALAtelier, poseParLeGroupe } from './voyageEnMer/chantier';
+import { toMoney } from '../engine/money';
 import { conduitesDeRoute, refusDeRouler, tractionDe, vehiculesDeRoute } from './attelage';
 import { bulkCarriers, chargeDuNavireDeCampagne, espacesDEquipageOccupes, nomDuNavire, planDeTransfert } from './carriers';
 import { ficheDuPorteur } from './ficheDuPorteur';
+import { etatDeLaJauge, jaugesTenues, palierDeLaJauge } from '../engine/jauges';
 import { nomDeLaMarchandise } from './etatsDesLieux';
 import type { GesteDuNoyau } from './actionsDuNoyau';
+import { vehiculeAPortee } from './coqueTenue';
+import { refusDeReparerEnRoute, reparationsEnVue } from './reparationEnRoute';
+import { chantierEnVue } from './voyageEnMer/reparationPermanente';
 import { compagnieDeLaPlace, placeDuHeros } from './compagnies';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { porteurParId } from './monde/combatants';
+import { piecesDeSerie } from './monde/coqueDeCampagne';
+import type { FireArc } from '../engine/types';
+import { postesAArmer, refusDeMonterLaPiece } from './echangeDePiece';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { refusDArmer, refusDeDesarmer } from './navireDeCampagne';
 import { crewRoleAsPoste, postesOccupes } from './poste';
 import { ciblesDAttelage, ciblesDEmbarquement, ownedPossessions, refusGestePossession, type GesteDePossession } from './possessionsFlow';
 import { nomDuLieu } from './worldMap';
+
+/** Des pièces pareilles aux postes d'un même bord. */
+interface PiecesEnVue { nom: string; bord?: FireArc; etat?: 'detruite' | 'horsService'; nombre: number }
+/** Les pièces des postes de la coque `corps`, les pareilles d'un même bord comptées ensemble. MDG 12 l.412-426 */
+function piecesDuBien(corps: Parameters<typeof piecesDeSerie>[0] | undefined, cat: Catalogue): PiecesEnVue[] {
+  const pieces: PiecesEnVue[] = [];
+  for (const { piece: { item, horsService }, bord } of corps ? piecesDeSerie(corps, cat) : []) {
+    const nom = itemLabel(item, cat), etat = item.destroyed ? 'detruite' : horsService ? 'horsService' : undefined;
+    const pareilles = pieces.find((x) => x.nom === nom && x.bord === bord && x.etat === etat);
+    if (pareilles) pareilles.nombre++;
+    else pieces.push({ nom, bord, etat, nombre: 1 });
+  }
+  return pieces;
+}
 
 interface BienEnVue {
   uid: string;
@@ -67,6 +92,15 @@ export function possessionsEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, id: stri
   return biens;
 }
 
+/** La réserve que garde le véhicule `p` d'un combat à l'autre : son score, sa plage sûre et son palier. MDG 04 l.150 */
+function reserveDuVehicule(p: Possession & { nature: 'vehicule' }, cat: Catalogue) {
+  const jauge = jaugesTenues({ creatureId: p.vehicleId }, cat).find((j) => j.surete && !j.remiseAuCombat);
+  if (!jauge?.surete) return null;
+  const { score } = etatDeLaJauge(p.jauges, jauge);
+  const palier = palierDeLaJauge(jauge, score);
+  return { libelle: jauge.label, score, max: jauge.surete.max, palier: palier && dataLabel(palier.label) };
+}
+
 /** Le dossier ne s'ouvre que pour une possession visible sur la fiche. Les gestes utilisent
  * les mêmes verdicts que le registre et le transfert, y compris si la cible est pleine. */
 export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string, uid: string) {
@@ -76,7 +110,7 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
   const p = bien.nature === 'campagne' ? undefined : s.possessions.find((x) => x.uid === uid);
   const v = bien.nature === 'campagne' ? s.vessel : undefined;
   const modele = p && 'vehicleId' in p ? p.vehicleId : v?.vehicleId;
-  const vehicule = modele ? entreeDe('vehicles', modele, cat) : undefined;
+  const vehicule = p?.nature === 'vehicule' ? fichePossedee(p, cat) : entreeDe('vehicles', modele, cat);
   const creature = p?.nature === 'bete' && 'id' in p.ref ? entreeDe('creatures', p.ref.id, cat) : undefined;
   const piece = p?.nature === 'engin' ? p.exemplaire : undefined;
   const coque = vehicule?.hull?.char;
@@ -111,6 +145,12 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
       }))),
     };
   };
+  /** Les réparations du véhicule `x` à portée du groupe : son choix en route, chaque geste dit, puis ce qu'offre l'atelier. EDOC 07 l.351-355 */
+  const reparer = (x: Possession & { nature: 'vehicule' }) => ({
+    gestes: reparationsEnVue(s, x.uid),
+    choix: { geste: { verbe: 'reparerEnRoute', args: [x.uid] } satisfies GesteDuNoyau, refus: refusDeReparerEnRoute(s, x.uid) },
+    atelier: (chantierEnVue(s, cat, x.uid)?.offres ?? []).map(({ voie, ...o }) => ({ ...o, voie, geste: { verbe: voie === 'constructeur' ? 'reparerLeNavire' : 'reparerParLeGroupe', args: [x.uid] } satisfies GesteDuNoyau })),
+  });
   const heros = v ? s.party.filter((h) => !h.dead && !h.outOfRencontre) : [];
   const faire = (verbe: GesteDuNoyau['verbe'], geste: GesteDePossession) => ({
     action: geste.kind, refus: refusGestePossession(s, uid, geste),
@@ -119,6 +159,7 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
   const emplacement = p?.location.kind;
   const embarquer = p && emplacement !== 'embarquee' && !prive ? ciblesDEmbarquement(s, uid) : null;
   const atteler = p?.nature === 'bete' && p.atteleeA === undefined && emplacement === 'avec-son-proprietaire' ? ciblesDAttelage(s, uid) : null;
+  const postes = piece ? postesAArmer(s, cat) : [];
   const porteurs = bulkCarriers(s, cat);
   const lots = (v?.cargo ?? p?.cargo ?? []).map((lot) => {
     const choix = { fromId: uid, lotId: lot.uid };
@@ -136,12 +177,27 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
   return {
     ...bien, modele: p ? possessionLabel({ ...p, label: undefined }, cat) : vehicule ? vehicule.label : bien.nom,
     vehicule, bete, coque, choc: vehicule?.choc === undefined ? undefined : humanizeFormula(vehicule.choc, cat), navire, greement: navire && vehicule ? rigDuNavire(vehicule, cat) : null, prix: vehicule?.purchase?.price ?? creature?.purchase?.price,
+    reserve: p?.nature === 'vehicule' ? reserveDuVehicule(p, cat) : null,
     blessures: bien.blessures ?? (coque && { current: coque.B, max: coque.B }),
     traits: bete?.traits.map((x) => ({ ...x, icone: x.renvoi ? entreeDe('traits', x.renvoi.id, cat)?.icon : undefined }))
       ?? (piece ? resolveQualities(piece, cat).filter((q) => !q.instance.tue).map(({ id, instance, data }) => ({ libelle: qualityRefLabel(instance, cat), desc: data?.desc, icone: entreeDe('qualities', id, cat)?.icon })) : traitsNavals(navire?.traits ?? [])),
     sequelles: p?.nature === 'bete' ? sequellesDeLaBete(p, cat).map((i) => ({ libelle: i.label, desc: i.desc })) : [],
     degatsSubis: piece && degatsSubis(piece),
-    ameliorations: traitsNavals(prive?.upgrades ?? v?.upgrades ?? []),
+    ameliorations: traitsNavals(ameliorationsPosees(vehicule, p && 'upgrades' in p ? p.upgrades : v?.upgrades, cat)),
+    /** Ce que l'atelier du lieu lui pose (`ameliorationsALAtelier`). EW 20 */
+    atelier: p?.nature !== 'vehicule' ? [] : ameliorationsALAtelier(s, p, cat).flatMap(({ traitId, label, gold, duree, refus }) => {
+      if (gold === null || duree === null) return [];
+      const groupe = poseParLeGroupe(s, p, traitId, cat);
+      return [{
+        id: traitId, nom: label, prix: toMoney({ gold }), jours: humanizeFormula(duree, cat), refus,
+        geste: { verbe: 'installerLAmelioration', args: [traitId, 1, undefined, uid] } satisfies GesteDuNoyau,
+        parLeGroupe: groupe && {
+          prix: toMoney({ gold: groupe.pose.price }), dr: groupe.pose.dr, competence: groupe.pose.metier, difficulty: groupe.pose.difficulty, refus: groupe.refus,
+          geste: { verbe: 'installerLAmelioration', args: [traitId, 1, undefined, uid, true] } satisfies GesteDuNoyau,
+        },
+      }];
+    }),
+    pieces: piecesDuBien(v ?? (p?.nature === 'navire' || p?.nature === 'vehicule' ? p : undefined), cat),
     equipage: (prive?.crew ?? v?.crew ?? []).map((r) => ({ nom: entreeDe('crewRoles', r.role, cat)?.label, nombre: r.count })),
     espacesOccupes: v && espacesDEquipageOccupes(s, v, cat), vivres: v?.provisions?.reduce((n, l) => n + l.rations, 0),
     salissures: v?.fouling?.niveau ?? 0, avaries: v?.criticals?.length ?? 0,
@@ -155,6 +211,8 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
     renommer: p && ({ verbe: 'renommerLaPossession', args: [uid] } satisfies GesteDuNoyau),
     lieuDuBien: !p ? null : emplacement === 'embarquee' ? faire('debarquer', { kind: 'debarquer' })
       : emplacement === 'au-lieu' ? faire('recupererLaPossession', { kind: 'reprendre' }) : faire('remiserLaPossession', { kind: 'laisser' }),
+    commandement: prive ? { action: 'armer' as const, refus: refusDArmer(s, uid), geste: { verbe: 'armerLeNavire', args: [uid] } satisfies GesteDuNoyau }
+      : v ? { action: 'desarmer' as const, refus: refusDeDesarmer(s), geste: { verbe: 'desarmerLeNavire', args: [] } satisfies GesteDuNoyau } : null,
     selle: p?.nature !== 'bete' ? null : refusGestePossession(s, uid, { kind: 'descendre' }) === null
       ? faire('quitterLaSelle', { kind: 'descendre' }) : faire('monterLaBete', { kind: 'monter' }),
     forcage: p?.nature !== 'bete' || !sequellesDeLaBete(p, cat).some((i) => i.mount?.siForcee) ? null : p.forcage?.ordre
@@ -165,8 +223,13 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
     atteler: atteler && { refus: atteler.refus, choix: atteler.cibles.map((x) => ({
       nom: possessionLabel(x, cat), ...faire('attelerLaBete', { kind: 'atteler', vehiculeUid: x.uid }), ...ouvert(x),
     })) },
+    monterLaPiece: piece && { refus: postes.length ? null : refusDeMonterLaPiece(s, uid, undefined), choix: postes.map((x) => ({
+      nom: itemLabel(x.piece.item, cat), bord: x.bord, navire: nomDuNavire(x.navire, cat), ...apercu(x.navire.uid),
+      refus: refusDeMonterLaPiece(s, uid, x), geste: { verbe: 'monterLaPiece', args: [uid, x.piece.item.uid] } satisfies GesteDuNoyau,
+    })) },
     deteler: p?.nature === 'bete' && p.atteleeA !== undefined ? faire('detelerLaBete', { kind: 'deteler' }) : null,
     enRoute: p?.nature === 'vehicule' && vehiculesDeRoute(s, cat).includes(p) ? enRoute(p) : null,
+    reparer: p?.nature === 'vehicule' && vehiculeAPortee(s, uid) ? reparer(p) : null,
     abandon: p && faire('cederLaPossession', { kind: 'abandonner' }),
   };
 }

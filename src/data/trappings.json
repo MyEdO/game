@@ -46715,6 +46715,34 @@
     }
   },
   {
+    "id": "roue-de-secours",
+    "type": "trappings",
+    "label": "Roue de secours",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 5,
+    "availability": "limitee",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "EDOC 07 l.255 dit qui la pose, sans prix, Encombrement ni Disponibilité : 1 CO, 5 Enc, limitée. #7491",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 28,
+      "note": "EDOC 07 l.255"
+    }
+  },
+  {
     "id": "grande-epee-de-hoeth",
     "type": "trappings",
     "label": "Grande épée de Hoeth",

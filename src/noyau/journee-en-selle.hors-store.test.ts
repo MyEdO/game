@@ -23,10 +23,11 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const BETE = 'm1';
+const PB = 40;
 const cavalier = (): Combatant => blessuresSurLeProfil({
   id: 'h', label: 'Hilda', kind: 'heros',
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
-  wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
+  wounds: blessuresDeBase(PB), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
   weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [], movement: 4,
 }) as Combatant;
 
@@ -153,6 +154,17 @@ describe('le tirage des Incidents de monte (EDOC 07 l.148-174)', () => {
     expect(banc.getState().pendingCascade!.participants.length, 'les Dégâts de la chute se jouent').toBeGreaterThan(avant);
   });
 
+  it('les Dégâts de la chute se jouent avant l’heure de route suivante', () => {
+    partir(monture('cheval-de-monte'), 80);
+    const blessures: number[] = [];
+    draineEtapes(banc.getState, 80, (e, rangee) => {
+      if (e.kind === 'rythmeEnSelle') blessures.push(banc.getState().party[0].wounds.current);
+      return e.table || e.de ? 1 : deAuDR(rangee ?? e, -2);
+    });
+    expect(blessures).toHaveLength(2);
+    expect([blessures[0], blessures[1] < PB]).toEqual([PB, true]);
+  });
+
   it('Boiteux : la bête ne porte plus personne, sa journée s’arrête', () => {
     expect(tirer(ouvrirLeTirage(monture('cheval-de-monte')), 'boiteux')).toEqual({ applique: [incident('boiteux')], insert: [] });
     expect(registre()).toMatchObject({ mountInjuries: ['boiteux'] });
@@ -176,7 +188,7 @@ describe('le pied dans l’étrier, en route (EDOC 07 l.176-182)', () => {
     [-6, 1, ['a-terre 1']],
     [-2, -1, ['a-terre 1']],
   ])('la selle quittée à %i DR, l’Esquive à %i : un Round traîné, dit en entier, puis le pied dégagé', (selle, esquive, etatsDits) => {
-    partir(monture('cheval-de-monte'), 80);
+    partir(monture('cheval-de-monte'), 60);
     draineEtapes(banc.getState, 80, (e, rangee) => (e.table || e.de ? 1 : deAuDR(rangee ?? e, e.kind === 'rythmeEnSelleChute' ? selle : e.kind === 'testDeclenche' ? esquive : -1)));
     expect(dits()).toEqual(etatsDits);
     expect(banc.getState().party[0].conditions.map((c) => c.id)).toEqual(['a-terre']);

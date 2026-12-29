@@ -3205,6 +3205,20 @@
     }
   },
   {
+    "id": "pose-d-une-amelioration",
+    "type": "stakes",
+    "label": "Pose d’une Amélioration",
+    "cascade": "flux",
+    "template": "Chaque Test prend un jour et son DR s’ajoute au total ; un total passé sous 0 repart de zéro. À la cible, les pièces se paient et l’Amélioration est posée. Un arrêt ne pose rien et ne coûte que les jours passés.",
+    "form": "descripteur",
+    "entryCategory": "navalTraits",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 28,
+      "note": "EW 19 l.143 ; EW 20 l.23-38"
+    }
+  },
+  {
     "id": "reparation-d-armure",
     "type": "stakes",
     "label": "Réparation ou ajustement d’une armure",
@@ -4226,6 +4240,40 @@
     }
   },
   {
+    "id": "critique-rafistole-par-l-artisan",
+    "type": "stakes",
+    "label": "Critique rafistolé par un artisan",
+    "cascade": "voyage",
+    "template": "Réussite : le Critique est sans effet jusqu’à la fin de l’aventure, pour {prix}. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.355"
+    }
+  },
+  {
+    "id": "reparation-de-fortune-par-l-artisan",
+    "type": "stakes",
+    "label": "Réparation de fortune par un artisan",
+    "cascade": "voyage",
+    "template": "Réussite : la coque regagne {degats} Blessures plus les DR, jusqu’à la fin de l’aventure, pour {prix}. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.355"
+    }
+  },
+  {
     "id": "reperage-de-critique",
     "type": "stakes",
     "label": "Repérer les dégâts",
@@ -4316,6 +4364,74 @@
     "label": "Réparation des Critiques d’un appareil",
     "cascade": "voyage",
     "template": "Réussite : les Critiques sont réparés pour de bon. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.351-355"
+    }
+  },
+  {
+    "id": "vehicule-reparation-par-l-artisan",
+    "type": "stakes",
+    "label": "Réparation d’un véhicule par un artisan",
+    "cascade": "voyage",
+    "template": "Réussite : {degats} Blessures plus les DR rendues pour de bon, au plus {plafond}, pour {tarif} CO chacune. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.351-355"
+    }
+  },
+  {
+    "id": "vehicule-reparation-par-le-groupe",
+    "type": "stakes",
+    "label": "Réparation d’un véhicule par le groupe",
+    "cascade": "voyage",
+    "template": "Réussite : {degats} Blessures plus les DR rendues pour de bon, au plus {plafond}. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.351-355"
+    }
+  },
+  {
+    "id": "vehicule-avarie",
+    "type": "stakes",
+    "label": "Réparer une avarie de véhicule",
+    "cascade": "voyage",
+    "template": "Réussite : {avarie}, réparé pour de bon. Réussite ou échec : {heures} h de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.351-355"
+    }
+  },
+  {
+    "id": "vehicule-avarie-par-l-artisan",
+    "type": "stakes",
+    "label": "Avarie de véhicule confiée à un artisan",
+    "cascade": "voyage",
+    "template": "Réussite : {avarie}, réparé pour de bon, pour {prix}. Réussite ou échec : {heures} h de travail.",
     "form": "descripteur",
     "rule": {
       "id": "metier",

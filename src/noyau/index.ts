@@ -187,6 +187,7 @@ export {
   palierDeLaJauge,
   sureteDe,
 } from '../engine/jauges';
+export { ficheDeLaCoque } from '../engine/navalTraits';
 export {
   hashSeed,
   makeRNG,
@@ -421,6 +422,7 @@ export {
 } from './apparence/combattant';
 export { aLEchelleDesPonts } from '../data/schemas/catalogue/poseDesPonts';
 export {
+  avanceDuTrait,
   capEnCombat,
   CAPS_DES_PONTS,
   coquesDeLaScene,
@@ -986,6 +988,7 @@ export {
 export { bordEnVue } from './bordEnVue';
 export { libreAuTerme } from './justiceFlow';
 export {
+  echoppesAchetables,
   echoppesDuLieu,
   objectifsDeLOffre,
   refusDePrendreLOffre,

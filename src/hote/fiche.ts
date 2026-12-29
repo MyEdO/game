@@ -102,6 +102,7 @@ import {
   objetsPrevusEnVue,
   objetsPrisEnMain,
   type GesteDuNoyau,
+  type RaisonDuRefus,
   type GesteFermable,
   type Jeu,
   type PossessionDeLaFiche,
@@ -128,8 +129,11 @@ import { apercuDuRenvoyable, faitsDuSort, renvoiDe, terme, termeDuCodex } from '
 import { parLibelle } from '../lib/ordre.mjs';
 import { enPhrase, elision, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
+import { ameliorationsDuBien } from './ameliorationsDuBien';
 import { RESERVES } from './journal';
 import { raccourcisDeLaFiche } from './rapides';
+import { profilDuVehicule } from './profilDuVehicule';
+import { avariesDuBien, gestesDeReparation } from './reparationsDuBien';
 import {
   avecCout,
   boutonDeGeste,
@@ -1225,6 +1229,9 @@ const pageDuPorteur = (etat: Jeu & Partial<CatalogueDeLaPartie>, id: string, nom
     ...(x.charge === undefined || x.capacite === undefined ? [] : [jauge('charge', t('ecran.bien.charge'), [x.charge, x.capacite])]),
   ]);
 
+/** La pièce `piece` et le bord où elle tire. */
+const nomDuPoste = (piece: string, bord?: NonNullable<ReturnType<typeof dossierDuBien>>['pieces'][number]['bord']) => (bord ? t('ecran.bien.poste', { piece, bord: t(`bord.${bord}`) }) : piece);
+
 /** Le mot du gréement d'un navire (`rigDuNavire`). */
 const GREEMENT = { avirons: 'ecran.bien.navire.rames', voile: 'ecran.bien.navire.voile', mixte: 'ecran.bien.navire.voileEtRames' } as const satisfies Record<string, MsgKey>;
 
@@ -1241,29 +1248,12 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
     { porteur: f.id, objet: 'bien/' + uid + '/' + cle }, volet === cle);
   const v = b.vehicule;
   const n = b.navire;
-  const [premiere] = v?.propulsions ?? [];
   const voilure = v?.propulsions?.flatMap((p) => ('crew' in p && entreeDe('propulsions', p.propulsion.id, cat)?.vent === 'voiles' ? [p] : []))[0];
   const forme = b.nature;
   const mots = MOTS_DE_LA_FORME[forme];
   // EDOC 07 l.231-243
   const traction = v?.traction && { ...v.traction, n: v.traction.min === v.traction.max ? String(v.traction.min) : `${v.traction.min}-${v.traction.max}`, s: pluriel(v.traction.max) };
-  const profil: Puce[] = b.bete ? profilDeLaFiche(b.bete, cat) : [];
-  const caseDuProfil = (ab: string, nom: string, valeur?: number, ecrire: (n: number) => string = String) => {
-    if (valeur !== undefined) profil.push(puce('profil/' + ab, ab, ecrire(valeur), nom));
-  };
-  if (v) {
-    caseDuProfil('M', t('ecran.jauge.mouvement'), premiere && 'm' in premiere ? premiere.m : v.travel?.movement);
-    caseDuProfil('E', t('ecran.bien.endurance'), b.coque?.endurance);
-    caseDuProfil('B', t('ecran.jauge.blessures'), b.coque?.B);
-    // MDG 12 l.52 ; SWC 05 l.45
-    caseDuProfil('Man', t('ecran.bien.manoeuvre'), v.manoeuvre, avecSigne);
-    caseDuProfil('Éq', t('ecran.bien.equipage'), n?.crew);
-    caseDuProfil('Enc', t('ecran.bien.encombrement'), v.enc ?? undefined);
-    if (forme === 'vehicule') caseDuProfil('Ch', t('ecran.bien.chargement'), b.capacite);
-    else caseDuProfil('Cap', t('ecran.bien.capacite'), b.capacite);
-    if (b.choc) profil.push(puce('profil/Choc', t('arme.choc'), b.choc, t('ecran.bien.choc')));
-    if (traction) profil.push(puce('profil/Att', t(`ecran.bien.traction.${traction.par}.ab`), traction.n, t(`ecran.bien.traction.${traction.par}.dit`, traction)));
-  }
+  const profil: Puce[] = b.bete ? profilDeLaFiche(b.bete, cat) : profilDuVehicule(b, traction);
   const compteurs: Puce[] = [
     ...(n ? [puce('equipage', t('ecran.bien.equipage'), String(n.crew))] : []),
     ...(voilure ? [puce('voiles', t('ecran.bien.voiles'), String(voilure.crew))] : []),
@@ -1282,6 +1272,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
     ...(b.lieu ? [puce('lieu', t('ecran.bien.lieu'), b.lieu)] : b.aBord ? [puce('abord', t('ecran.bien.abord'), b.aBord)]
       : [ligne('groupe', t('ecran.bien.groupe'))]),
     ...(b.blessures ? [jauge('blessures', t(n ? 'ecran.escale.coque' : 'ecran.jauge.blessures'), [b.blessures.current, b.blessures.max])] : []),
+    ...(b.reserve ? [jauge('reserve', b.reserve.libelle, [b.reserve.score, b.reserve.max], b.reserve.score > 0 ? undefined : b.reserve.palier)] : []),
     ...(b.moral === undefined ? [] : [{ ...jauge('moral', t('ecran.bien.moral'), [b.moral, 100]), texte: String(b.moral) }]),
     ...(b.capacite === undefined || !mots.charge ? [] : [jauge('charge', t(mots.charge), [b.charge, b.capacite])]),
   ];
@@ -1295,12 +1286,15 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
   }));
   if (b.sequelles.length) etatDuBien.push(entite('sequelles', t('ecran.bien.sequelles'), decrire(b.sequelles, 'medical/jambe')));
   if (b.traits.length) etatDuBien.push(entite('traits', t(forme === 'engin' ? 'codex.fiche.qualites' : 'ecran.bien.traits'), decrire(b.traits)));
+  etatDuBien.push(...b.pieces.map(({ nom, bord, etat, nombre }, i) => ({ ...puce(`piece/${i}`, nom, String(nombre), null, etat ? 'alerte' as const : 'neutre' as const),
+    couple: { rubrique: nomDuPoste(nom, bord), valeur: [String(nombre), ...(etat ? [t(`ecran.piece.${etat}`)] : [])].join(' · ') } })));
   if (n) {
     const compte = (id: 'salissures' | 'avaries', x: number): Puce => ({ ...puce(id, t(`ecran.bien.${id}`), String(x)), ...(x === 0 ? { couple: { rubrique: t(`ecran.bien.${id}`), valeur: t('ecran.bien.sans') } } : {}) });
     if (b.eau !== undefined) etatDuBien.push({ ...puce('eau', t('ecran.bien.eau'), String(b.eau)), couple: { rubrique: t('ecran.bord.eau'), valeur: t('ecran.bord.litres', { n: b.eau.toLocaleString('fr') }) } });
     if (b.vivres !== undefined) etatDuBien.push({ ...puce('vivres', t('ecran.bien.vivres'), String(b.vivres)), couple: { rubrique: t('ecran.bord.vivres'), valeur: t('ecran.bord.rations', { n: b.vivres.toLocaleString('fr') }) } });
     etatDuBien.push(compte('salissures', b.salissures), compte('avaries', b.avaries));
   }
+  if (b.choc) etatDuBien.push(puce('choc', t('arme.choc'), b.choc, t('ecran.bien.choc')));
   if (b.enRoute) {
     const { refus, vitesses, betes } = b.enRoute;
     if (refus) etatDuBien.push(ligne('arrete', humanizeRefus(refus, cat)!, 'alerte'));
@@ -1311,20 +1305,24 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
       boutonDeGeste('deteler/' + i, t('ecran.bien.deteler'), x.geste, humanizeRefus(x.refus, cat)),
     ]))));
   }
+  etatDuBien.push(...avariesDuBien(b.reparer, cat));
   const gestes: Element[] = b.bete ? [boutonDeFiche('fiche/' + uid, t('ecran.fiche.ouvrir'), { porteur: uid }, false)] : [];
   if (b.renommer) gestes.push(formulaireDuNoyau('renommer', t('ecran.bien.renommer'), { geste: b.renommer, refus: null }, [{
     type: 'saisieTexte', id: 'nom', nom: 'label', libelle: t('ecran.bien.nom'), valeur: b.nom, optionnel: false, ton: 'neutre',
   }], cat));
-  for (const g of [b.lieuDuBien, b.selle, b.forcage]) if (g) gestes.push(boutonDeGeste(g.action, t(`ecran.bien.${g.action}`), g.geste, humanizeRefus(g.refus, cat)));
-  if (b.embarquer) gestes.push({
-    type: 'liste', id: 'embarquement', libelle: t(`ecran.bien.${NOM_DE_VERBE.embarquer}`), ton: 'neutre', focus: false, refus: humanizeRefus(b.embarquer.refus, cat),
-    valeurs: b.embarquer.choix.map((c, i) => ({ ...boutonDeGeste('embarquement/' + i, c.nom, c.geste, humanizeRefus(c.refus, cat)), page: pageDuPorteur(etat, 'navire', c.nom, c) })),
-  });
-  if (b.atteler) gestes.push({
-    type: 'liste', id: 'attelage', libelle: t('ecran.bien.atteler'), ton: 'neutre', focus: false, refus: humanizeRefus(b.atteler.refus, cat),
-    valeurs: b.atteler.choix.map((c, i) => ({ ...boutonDeGeste('attelage/' + i, c.nom, c.geste, humanizeRefus(c.refus, cat)), page: pageDuPorteur(etat, 'vehicule', c.nom, c) })),
-  });
+  for (const g of [b.lieuDuBien, b.commandement, b.selle, b.forcage]) if (g) gestes.push(boutonDeGeste(g.action, t(`ecran.bien.${g.action}`), g.geste, humanizeRefus(g.refus, cat)));
+  const destinations = (id: string, libelle: typeof NOM_DE_VERBE.embarquer | 'atteler' | 'armement', forme: FormeDuBien, offre: { refus: RaisonDuRefus | null; choix: readonly (Parameters<typeof pageDuPorteur>[3] & { nom: string; porteur?: string; geste: GesteDuNoyau; refus: RaisonDuRefus | null })[] } | null | undefined): void => void (offre && gestes.push({
+    type: 'liste', id, libelle: t(`ecran.bien.${libelle}`), ton: 'neutre', focus: false, refus: humanizeRefus(offre.refus, cat),
+    valeurs: offre.choix.map((c, i) => ({ ...boutonDeGeste(id + '/' + i, c.nom, c.geste, humanizeRefus(c.refus, cat)), page: pageDuPorteur(etat, forme, c.porteur ?? c.nom, c) })),
+  }));
+  destinations('embarquement', NOM_DE_VERBE.embarquer, 'navire', b.embarquer);
+  destinations('attelage', 'atteler', 'vehicule', b.atteler);
+  destinations('armement', 'armement', 'navire', b.monterLaPiece && { ...b.monterLaPiece, choix: b.monterLaPiece.choix.map((c) => {
+    const porteur = nomDuPoste(c.nom, c.bord);
+    return { ...c, porteur, modele: c.navire, nom: t('ecran.bien.posteDuNavire', { poste: porteur, navire: c.navire }) };
+  }) });
   if (b.deteler) gestes.push(boutonDeGeste('deteler', t('ecran.bien.deteler'), b.deteler.geste, humanizeRefus(b.deteler.refus, cat)));
+  gestes.push(...gestesDeReparation(b.reparer, cat));
   if (b.abandon) gestes.push(choisir('abandon', t('ecran.bien.abandonner')));
   const chargement: Element[] = b.lots.map((lot, i) => entite('lot/' + i, lot.nom, [
     puce('enc', t('ecran.bien.encombrement'), String(lot.enc)),
@@ -1346,7 +1344,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
       ...b.equipage.map((x, i) => puce('role/' + i, x.nom ?? t('ecran.bien.equipage'), String(x.nombre))),
     ])] : []),
     entite('charge', n ? t('ecran.bien.cargaison') : t('ecran.bien.chargement'), chargement.length ? chargement : [ligne('vide', t('ecran.bien.vide'))]),
-    ...(n ? [entite('ameliorations', t('ecran.bien.ameliorations'), b.ameliorations.length ? decrire(b.ameliorations) : [ligne('vide', t('ecran.bien.aucune'))])] : []),
+    ...ameliorationsDuBien(b, !!n, decrire(b.ameliorations), cat),
   ];
   const actif: Entite = volet === 'abandon' && b.abandon ? { ...entite('abandon', t('ecran.bien.abandonner'), [
     ligne('perte', t('ecran.bien.perte'), 'alerte'), boutonDeGeste('confirmer', t('ecran.bien.confirmer'), b.abandon.geste, humanizeRefus(b.abandon.refus, cat)),

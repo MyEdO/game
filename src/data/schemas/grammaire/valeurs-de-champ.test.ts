@@ -329,8 +329,8 @@ const NOMMES = [
   'bonus|malus',
   'boule|griffon',
   // `familleDEnginSchema` (#4574) : la famille d'un engin que lit `removeShipPoste`. MDG 12 l.387, l.395
-  // `reparationDeCritique.lieu` : où une avarie de coque se répare. MDG 13 l.731, l.735
-  'caleSeche',
+  // `reparationDeCritique.lieu` : où une avarie de coque se répare. MDG 13 l.731, l.735 ; EDOC 07 l.351
+  'caleSeche|atelier',
   'camp|lanceur',
   'canon|pierrier',
   'capacite-de-combat|capacite-de-tir',
@@ -440,7 +440,7 @@ const NOMMES = [
   // `testType` d'un `skillDRBonus` : tous les Tests d'équipage (MDG 14 l.189, l.200).
   'tous',
   'tous|unSuffit|pourSoi|compter',
-  'tous|un|attelageCompris',
+  'tous|un|unOuChargement|attelageCompris',
   'intermedeOuTrahison|prochainRegain',
   'intermediaire|complexe|difficile|tresDifficile',
   'interruption|corruption',
@@ -785,6 +785,8 @@ const NOMMES = [
   'aBord|attelage',
   'choc',
   'sonBord',
+  // `pourChaque.who.near` : autour du véhicule où l'auteur est à bord. EW 20 l.66, l.76
+  'sonVehicule',
   'engages',
   // `choix.par` et `suspendreLObjet.parmi`. ADE2 02 l.808 ; Lustria 53 l.73 ; VDM 10 l.452
   'cible',
@@ -898,7 +900,7 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'arriere|cote|contraire',
   'auberge|maison|camp',
   'aucun|retard|quart-de-tour|demi-tour',
-  'bete|vehicule-terrestre|engin',
+  'bete|vehicule-terrestre|navire|engin',
   'bout-portant|courte|moyenne|longue|extreme',
   'brasPrincipal|random',
   'classe|relais|compagnie|peage|patrouille',

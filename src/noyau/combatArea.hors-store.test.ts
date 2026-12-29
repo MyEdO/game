@@ -311,7 +311,7 @@ describe('l’aire d’un tir qui abat sa cible (LDB 62 l.254 ; AA 08 l.93)', ()
   it('la bordée : la pièce qui tire après la chute de la cible frappe encore son aire (MDG 14 l.128)', () => {
     const { get, set, atk, cible, voisin } = devantLaCible();
     const issue = { success: verdictFixe(true), sl: drFixe(1) };
-    const tir = { tireurId: atk.id, weapon: rangedWeapon([{ id: EXPLOSION, value: 3 }], 60, 8), issue, de: 31 };
+    const tir = { tireurId: atk.id, weapon: { ...rangedWeapon([{ id: EXPLOSION, value: 3 }], 60, 8), uid: 'piece' }, issue, de: 31 };
     jouerLesTirsDeBordee(get, set, { passe: PASSE, targetId: cible.id, actedAvant: false, tirs: [tir] });
     draineEtapes(get, 20);
     const apresUne = 20 - voisin.wounds.current;

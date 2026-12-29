@@ -15,6 +15,7 @@ import {
   priceLabel,
   regleChips,
   reverseSections,
+  sectionDesReparations,
   sections,
   sectionsDuCoup,
   traitItem,
@@ -93,23 +94,6 @@ function sectionDuFeu(feu: EntreeDuDataset<'tablesDeCoque'>['feu'], lieu: (ref: 
           f.gate && tr('codex.feu.gate', { enc: typeof f.gate.parPion === 'number' ? f.gate.parPion : formatDice(f.gate.parPion.dice) }),
         ].filter(Boolean).join(' · '),
       } as CodexRow)),
-    ],
-  };
-}
-
-/** Ce qu'on répare sur une coque, en route et au chantier (`tables-de-coque.json › reparations`) : le Test, le temps, et ce que
- *  chaque geste use, coûte ou rend. EER 014 l.115 ; DPG 28 l.25 ; EDOC 07 l.351-355 */
-function sectionDesReparations(reparations: EntreeDuDataset<'tablesDeCoque'>['reparations'], cat: Catalogue): CodexSection | undefined {
-  if (!reparations) return undefined;
-  const { critique, fortune, chantier } = reparations;
-  const dit = (r: typeof fortune | NonNullable<typeof critique> | typeof chantier, suite: string) =>
-    [testSkillLabelAuCatalogue(r, cat), 'difficulty' in r && r.difficulty && libelleDeDifficulte(r.difficulty, coeurDeLaPartie(cat)), tr('codex.reparations.minutes', { n: r.minutes }), suite].filter(Boolean).join(' · ');
-  return {
-    title: tr('codex.reparations.titre'), layout: 'list',
-    rows: [
-      ...(critique ? [{ t: 'kv', k: tr('codex.reparations.critique'), v: dit(critique, tr('codex.reparations.use', { objet: refLabelAuCatalogue('trappings', critique.materiel, undefined, cat) })) } as CodexRow] : []),
-      { t: 'kv', k: tr('codex.reparations.fortune'), v: dit(fortune, tr('codex.reparations.rend', { degats: formatDice(fortune.blessures.dice) })) },
-      { t: 'kv', k: tr('codex.reparations.chantier'), v: dit(chantier, tr('codex.reparations.permanente', { degats: formatDice(chantier.blessures.dice), valeur: chantier.artisan, tarif: chantier.tarif })) },
     ],
   };
 }
@@ -256,16 +240,19 @@ function fichesDeCritiques(
 const bandeDuCritique = ({ die }: EntreeDuDataset<'critiquesDeCoque'>, { min, max }: ShipCritEntry): string | undefined =>
   die && min !== undefined && max !== undefined ? bandeAuDe(deDeLaTableTiree({ die }), min, max) : undefined;
 
-/** La ligne « Réparation » d'une rangée de Critique de coque : son repérage, ses Tests au choix, leur DR, son lieu. MDG 13 l.690-764 */
+/** La ligne « Réparation » d'une rangée de Critique de coque, d'un État ou d'une jauge : son repérage, ses Tests au choix, leur DR ou leur pièce de rechange,
+ *  son temps, son lieu. MDG 13 l.690-764 ; EDOC 07 l.255, l.353 */
 function libelleDeLaReparation(reparation: NonNullable<ShipCritEntry['reparation']>, cat: Catalogue): string {
   if (typeof reparation === 'string') return tr('codex.fiche.reparation.remplacer');
-  const { reperage, essais, lieu } = reparation;
+  const { reperage, essais, lieu, minutes } = reparation;
   const test = ({ crewTestType, ...jet }: typeof essais[number]['test']) =>
     [testSkillLabelAuCatalogue({ ...jet, ...(crewTestType ? { crewTestType: crewTestType.id } : {}) }, cat), libelleDeDifficulte(jet.difficulty, coeurDeLaPartie(cat))].join(' ');
   return [
     ...(reperage ? [tr('codex.fiche.reparation.reperage', { test: test(reperage) })] : []),
-    ouListe(essais.map((e) => (e.dr ? tr('codex.fiche.reparation.etendu', { test: test(e.test), dr: e.dr }) : test(e.test)))),
-    ...(lieu ? [tr('codex.fiche.reparation.caleSeche')] : []),
+    ouListe(essais.map((e) => (e.dr ? tr('codex.fiche.reparation.etendu', { test: test(e.test), dr: e.dr })
+      : e.materiel ? tr('codex.fiche.reparation.rechange', { test: test(e.test), objet: refLabelAuCatalogue('trappings', e.materiel, undefined, cat) }) : test(e.test)))),
+    ...(minutes === undefined ? [] : [tr('codex.reparations.minutes', { n: minutes })]),
+    ...(lieu ? [tr(`codex.fiche.reparation.${lieu}`)] : []),
   ].join(' · ');
 }
 
@@ -307,6 +294,7 @@ function jaugeItem(j: EntreeDuDataset<'jauges'>, bibliotheque: BibliothequeDuCod
     meta: facts(
       fact(tr('codex.fiche.jaugeBase'), j.base), fact(tr('codex.fiche.jaugeUneFois'), j.once ? tr('codex.fiche.oui') : null),
       fact(tr('codex.fiche.jaugeCadence'), j.cadence ? libelleDePeriode(j.cadence) : null),
+      fact(tr('codex.fiche.reparation'), j.reparation && libelleDeLaReparation(j.reparation, cat)),
     ),
     sections: sections({
       title: tr('codex.fiche.jaugeFacteurs'), layout: 'list',
@@ -329,6 +317,7 @@ export const CATEGORIES_EFFETS = {
   etats: {
     label: 'codex.fiche.etats', genre: 'codex.genre.etats', group: 'effets',
     build: (bibliotheque, cat) => collectionDuCatalogue('etats', cat).map((e) => depuisEnveloppe(e, {
+      meta: facts(fact(tr('codex.fiche.reparation'), e.reparation && libelleDeLaReparation(e.reparation, cat))),
       sections: sections(...reverseSections('etats', e.id, bibliotheque, cat)),
     }, cat)),
   },
