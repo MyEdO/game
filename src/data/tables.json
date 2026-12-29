@@ -62201,11 +62201,7 @@
             ]
           }
         },
-        "source": {
-          "book": "deft-steps-light-fingers",
-          "page": 117,
-          "note": "DSLF 113 l.32"
-        }
+        "maison": "DSLF 113 l.32 : le livre imprime la même rangée dans ses deux tables de la page, elle n’a pas d’adresse à elle"
       },
       {
         "min": 6,
@@ -62515,11 +62511,7 @@
             ]
           }
         },
-        "source": {
-          "book": "deft-steps-light-fingers",
-          "page": 117,
-          "note": "DSLF 113 l.42"
-        }
+        "maison": "DSLF 113 l.42 : le livre imprime la même rangée dans ses deux tables de la page, elle n’a pas d’adresse à elle"
       },
       {
         "min": 6,
@@ -64876,6 +64868,7 @@
       "page": 121,
       "note": "DSLF 114 l.63-76"
     },
+    "maison": "La lourde pièce, de 4 d’Encombrement, est comptée à son prix ; le livre donne une arme magique ou des potions, au choix du MJ : l’arme",
     "die": {
       "n": 1,
       "sides": 10
@@ -64892,12 +64885,7 @@
         "max": 2,
         "id": "butin-rien",
         "label": "Rien",
-        "ops": [],
-        "source": {
-          "book": "deft-steps-light-fingers",
-          "page": 121,
-          "note": "DSLF 114 l.66-67"
-        }
+        "ops": []
       },
       {
         "min": 3,
@@ -64919,11 +64907,6 @@
               }
             ]
           }
-        },
-        "source": {
-          "book": "deft-steps-light-fingers",
-          "page": 121,
-          "note": "DSLF 114 l.68"
         }
       },
       {
@@ -64956,11 +64939,6 @@
               }
             ]
           }
-        },
-        "source": {
-          "book": "deft-steps-light-fingers",
-          "page": 121,
-          "note": "DSLF 114 l.69"
         }
       },
       {
@@ -64993,11 +64971,6 @@
               }
             ]
           }
-        },
-        "source": {
-          "book": "deft-steps-light-fingers",
-          "page": 121,
-          "note": "DSLF 114 l.70-71"
         }
       },
       {
@@ -65005,12 +64978,7 @@
         "max": 7,
         "id": "butin-rouille",
         "label": "Armes rouillées, sans valeur",
-        "ops": [],
-        "source": {
-          "book": "deft-steps-light-fingers",
-          "page": 121,
-          "note": "DSLF 114 l.72"
-        }
+        "ops": []
       },
       {
         "min": 8,
@@ -65042,13 +65010,7 @@
               }
             ]
           }
-        },
-        "source": {
-          "book": "deft-steps-light-fingers",
-          "page": 121,
-          "note": "DSLF 114 l.73"
-        },
-        "maison": "La pièce, de 4 d’Encombrement, est comptée à son prix"
+        }
       },
       {
         "min": 9,
@@ -65094,11 +65056,6 @@
               }
             ]
           }
-        },
-        "source": {
-          "book": "deft-steps-light-fingers",
-          "page": 121,
-          "note": "DSLF 114 l.74"
         }
       },
       {
@@ -65127,13 +65084,7 @@
               }
             ]
           }
-        },
-        "source": {
-          "book": "deft-steps-light-fingers",
-          "page": 121,
-          "note": "DSLF 114 l.75"
-        },
-        "maison": "Le livre donne une arme magique ou des potions, au choix du MJ : l’arme"
+        }
       }
     ]
   }
