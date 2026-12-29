@@ -393,14 +393,14 @@ const gratuitesJouees = (c: Combatant, ids: readonly string[]): number => ids.re
 
 /** PRIX de l'attaque `def` pour `c`, en Avantage et en Mouvement — SOURCE UNIQUE lue par `availableAttacks` (option du
  *  héros, débitée au commit) et par l'IA (`aiCreatureFreeAttacks`) ; une manœuvre offerte (`offreDeManoeuvre`) n'en coûte
- *  aucun. LDB 85 l.387 ; LDB 85 l.314 ; CRB 115 l.374 ; ZI 13 l.621 */
+ *  aucun. LDB 85 l.387 ; LDB 85 l.314 ; CRB 115 l.374 ; ZI 13 l.619 */
 export function freeAttackCost(battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): { advantage: number; movement: boolean } {
   if (maneuverPaidByMovement(traitsPortes(c, cat), def.id, cat) && battle.movementUsed === 0) return { advantage: 0, movement: true };
   const freres = manoeuvresDesTetes(c, def, cat);
   return { advantage: offreDeManoeuvre(c, def) || (freres && gratuitesJouees(c, freres) > 0) ? 0 : def.coutEnAvantage, movement: !!def.movement };
 }
 
-/** L'effet de `c` qui lui offre la manœuvre `def` sans dépenser d'Avantage (`ActiveEffect.manoeuvreOfferte`). ZI 13 l.621 */
+/** L'effet de `c` qui lui offre la manœuvre `def` sans dépenser d'Avantage (`ActiveEffect.manoeuvreOfferte`). ZI 13 l.619 */
 export const offreDeManoeuvre = (c: Combatant, def: Pick<ManeuverDef, 'id'>): ActiveEffect | undefined =>
   effetsAgissants(c).find((e) => e.manoeuvreOfferte?.manoeuvre === def.id);
 
@@ -573,7 +573,7 @@ export function gratuiteDeLaPrise(scene: Scene | null, battle: BattleState, c: C
 
 /** Pourquoi `c` ne peut pas payer le Test opposé de l'Empoignade avec `foe` : la prise déjà résolue ce tour
  *  (`cleDeLaPriseResolue`), la mêlée interdite (`refusDAttaquer`), l'Action (`refusActionIndisponible`, `refusPriereImposee`), ou la gratuite `membre` du
- *  Tentacule qui le tient (`gratuiteDeLaPrise`). LDB 14 l.161 ; LDB 40 l.74 ; LDB 85 l.405 */
+ *  Tentacule qui le tient (`gratuiteDeLaPrise`). LDB 14 l.161 ; LDB 40 l.71 ; LDB 85 l.405 */
 export function refusDuPrixDeLEmpoignade(scene: Scene | null, battle: BattleState, c: Combatant, foe: Combatant, membre: string | undefined, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   if (c.freeAttacksThisTurn?.[cleDeLaPriseResolue(foe)]) return { motif: 'grappleResolved' };
   const interdite = refusDAttaquer(c, 'melee', cat);
@@ -879,7 +879,7 @@ export function refusDeCibleDeManoeuvre(scene: Scene | null, battle: BattleState
 type ReactionDeManoeuvre = Exclude<NonNullable<ManeuverDef['defense']>, 'resist'>;
 
 /** La réaction que `tgt` oppose à une manœuvre, sa valeur et sa base nue ; `null` : il ne peut pas se défendre
- *  (`cannotDefend`), ou ne peut lancer ce Test. LDB 16 l.135 ; MDG 13 l.612 ; LDB 12 l.160 */
+ *  (`cannotDefend`), ou ne peut lancer ce Test. LDB 16 l.135 ; MDG 13 l.610 ; LDB 12 l.160 */
 export function reactionDe(tgt: Combatant, defense: ReactionDeManoeuvre, cat: Catalogue): { teste: TestDesigne; valeur: number; base: number } | null {
   const teste = maneuverDefenseTest(tgt, defense, cat);
   if (cannotDefend(tgt, cat) || !peutLancerLeTest(tgt, teste)) return null;

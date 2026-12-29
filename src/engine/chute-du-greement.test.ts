@@ -22,7 +22,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { opsAuxDes } from './opsAuxDes.testkit';
 import { makeRNG } from './dice';
 
-// #1657 B3-2b-c — TOMBER DU GRÉEMENT (MDG 13 l.678-688).
+// #1657 B3-2b-c — TOMBER DU GRÉEMENT (MDG 13 l.676-686).
 //
 // « Plusieurs Critiques peuvent faire tomber un Personnage du gréement. Consultez le tableau qui suit
 // pour déterminer de quelle hauteur il tombe. Dans cette situation, les Personnages dans le nid-de-pie
@@ -71,11 +71,11 @@ const MOYENNE = coque('bateau-de-patrouille', [{ id: 'nid-de-pie' }]);
 
 describe('les CINQ rangées du gréement jouent leur Test (MDG 13, règle 7 : plus rien en prose seule)', () => {
   const ATTENDU: [number, string, string][] = [
-    [3, 'vergue-detachee', 'accessible'], //   MDG 13 l.711
-    [6, 'greement-degrade', 'intermediaire'], // MDG 13 l.714
-    [7, 'voiles-detruites', 'accessible'], //  MDG 13 l.715
-    [9, 'vergue-brisee', 'intermediaire'], //  MDG 13 l.717
-    [10, 'mat-brise', 'complexe'], //          MDG 13 l.718
+    [3, 'vergue-detachee', 'accessible'], //   MDG 13 l.709
+    [6, 'greement-degrade', 'intermediaire'], // MDG 13 l.712
+    [7, 'voiles-detruites', 'accessible'], //  MDG 13 l.713
+    [9, 'vergue-brisee', 'intermediaire'], //  MDG 13 l.715
+    [10, 'mat-brise', 'complexe'], //          MDG 13 l.716
   ];
 
   it.each(ATTENDU)('d10 %i — « %s » : Athlétisme %s, UNE épreuve pour le gréement ET le nid-de-pie', (min, id, difficulty) => {
@@ -135,7 +135,7 @@ describe('« Mât brisé » (l.718) : les deux présences tombent, chacune de SA
         opsAuxDes(gabier, ops, { auteurId: null, idNeuf: idsDeTest, hull: MOYENNE }, makeRNG(seed))[0],
         opsAuxDes(vigie, ops, { auteurId: null, idNeuf: idsDeTest, hull: MOYENNE }, makeRNG(seed))[0],
       ].map((e) => (e.sorte === 'fait' && e.fait.genre === 'chute' ? e.fait : undefined));
-      expect(chutes.map((f) => f?.table), 'MDG 13 l.684').toEqual([{ id: 'tomberDuGreement' }, { id: 'tomberDuGreement' }]);
+      expect(chutes.map((f) => f?.table), 'MDG 13 l.682').toEqual([{ id: 'tomberDuGreement' }, { id: 'tomberDuGreement' }]);
       const metres = chutes.map((f) => f!.valeur);
       expect(metres[0], `seed ${seed} : gréement = 2d10 m`).toBeGreaterThanOrEqual(2);
       expect(metres[0], `seed ${seed} : gréement = 2d10 m`).toBeLessThanOrEqual(20);
@@ -155,7 +155,7 @@ describe('« Mât brisé » (l.718) : les deux présences tombent, chacune de SA
   });
 });
 
-describe('la TABLE de hauteur (MDG 13 l.684-688) est en donnée, et elle est TOTALE', () => {
+describe('la TABLE de hauteur (MDG 13 l.682-686) est en donnée, et elle est TOTALE', () => {
   const table = findFallTable('tomberDuGreement', catalogueDuProcessus())!;
 
   it('les SEPT Tailles du tableau standard sont couvertes (MDG 12 l.124-131) — aucune coque muette', () => {

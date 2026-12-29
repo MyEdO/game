@@ -236,13 +236,13 @@ export const OPS_DES_ETATS = {
     target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, retraitParDetermination: o.etat.id });
     appliquer(o, duree);
   },
-  // ZI 13 l.906
+  // ZI 13 l.904
   sansVoix: (o, { target, ctx, cat, sujets, source, sortie, appliquer }) => {
     const duree = durationFromOp(o, ctx, sujets);
     applyActiveEffect(target, { label: nomDeSource(ctx), bonus: 0, duration: duree, sansVoix: true, ...(source ? { source } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}) }, sortie, cat);
     appliquer(sansDuree(o), duree);
   },
-  // ZI 13 l.631, l.973
+  // ZI 13 l.629, l.971
   etatRetenu: (o, { target, ctx, sujets, source, appliquer }) => {
     const duree = durationFromOp(o, ctx, sujets);
     (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, etatRetenu: o.etat.id, ...(source ? { source } : {}) });

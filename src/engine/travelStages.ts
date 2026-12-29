@@ -73,7 +73,7 @@ export function weatherRef(w: Weather): CodexTarget {
 type WeatherRange = EntreeDuDataset<'weather'>['entries'][number] & { min: number; max: number };
 
 /** La table d'une saison, ouverte par `tableOuverte` : la dernière rangée lit au-delà de la dernière face.
- *  EDOC 08 l.52-59, l.230 ; LDB 40 l.89 ; MDG 15 l.175 */
+ *  EDOC 08 l.52-59, l.230 ; LDB 40 l.86 ; MDG 15 l.174 */
 export function weatherRanges(seasonId: string, cat: Catalogue): WeatherRange[] {
   return tableOuverte(entreeDe('weather', seasonId, cat)?.entries ?? []);
 }
@@ -121,7 +121,7 @@ export function stageCount(
 /** Une température (`weather.json › temperatures[]`), commune à la terre et à la mer. */
 type TemperatureDef = EntreeDuDataset<'weatherTemperatures'>;
 
-/** MDG 13 l.203-225 ; EDOC 08 l.90 */
+/** MDG 13 l.202-224 ; EDOC 08 l.90 */
 export function temperatureDef(id: string, cat: Catalogue): TemperatureDef {
   return garanti(entreeDe('weatherTemperatures', id, cat), id, 'weather.json › temperatures');
 }

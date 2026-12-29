@@ -14,7 +14,7 @@ import { CHAR_KEYS, type Characteristics, type Combatant } from './types';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
-/** Fiche N1 : halfling herboriste, Initiales et Talents d'après Harbull Piedvelu (EDOC 16 l.425-494), dont
+/** Fiche N1 : halfling herboriste, Initiales et Talents d'après Harbull Piedvelu (EDOC 16 l.425-491), dont
  *  Imperturbable « +5 FM, déjà compté » (l.494) ; Bon marcheur sur une spécialisation du catalogue. */
 const HALFLING_HERBORISTE: FicheDeHeros = {
   speciesId: 'halflings',
@@ -138,7 +138,7 @@ describe('heroDeFiche — le héros d\'une fiche imprimée', () => {
     expect(() => heroDeFiche(fiche(5), idsDeTest, cat)).toThrow(/Maxi/);
   });
 
-  it('les possessions d’une fiche naissent à la Taille de son héros (ADE II 02 l.751 ; #4091)', () => {
+  it('les possessions d’une fiche naissent à la Taille de son héros (ADE II 02 l.748 ; #4091)', () => {
     const h = heroDeFiche({ ...HALFLING_HERBORISTE, talents: [...HALFLING_HERBORISTE.talents.filter((t) => t.id !== 'petit'), { id: 'massif', times: 1 }] }, idsDeTest, cat);
     expect(h.size).toBe('grande');
     expect(h.items?.find((i) => i.trappingId === 'fronde')?.sizeFor).toBe('grande');
@@ -154,7 +154,7 @@ describe('heroDeFiche — le héros d\'une fiche imprimée', () => {
     expect(h.loadouts?.some((set) => set.main === fronde?.uid)).toBe(true);
   });
 
-  // ZI 14 l.125
+  // ZI 14 l.123
   it('une possession de fiche à Atout attaché donne un objet qui porte cet Atout', () => {
     const h = heroDeFiche({ ...HALFLING_HERBORISTE, trappings: [{ id: 'vetements', qualities: [{ id: 'raffine' }], qte: 1 }] }, idsDeTest, cat);
     expect(h.items?.find((i) => i.trappingId === 'vetements')?.qualities?.map((q) => q.id)).toContain('raffine');

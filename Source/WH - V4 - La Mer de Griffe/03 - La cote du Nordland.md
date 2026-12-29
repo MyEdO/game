@@ -70,16 +70,15 @@ La Marine impériale comporte de nombreuses traditions et coutumes. Certaines so
 
 Sur les bâtiments navals, la journée est divisée en sept quarts, décomptés par un sablier et marqués par le glas de la cloche du navire. Pendant chaque quart, la majorité de l'équipage vaque à ses tâches tandis que certains marins se reposent dans leurs cabines. Le nombre impair de quarts garantit que chaque membre d'équipage assure un tour différent chaque jour.
 
-| QUARTS D'UN NAVIRE                                             |           |  |  |  |
-|----------------------------------------------------------------|-----------|--|--|--|
-| Quart de nuit                                                  | 00h – 04h |  |  |  |
-| Quart du matin (ou quart de<br>Manann)                         | 04h – 08h |  |  |  |
-| Quart d'avant-midi                                             | 08h – 12h |  |  |  |
-| Quart d'après-midi                                             | 12h – 16h |  |  |  |
-| Premier mi-quart du chien                                      | 16h – 18h |  |  |  |
-| Deuxième mi-quart du chien                                     | 18h – 20h |  |  |  |
-| Premier quart (ou quart bien-aimé<br>en référence à Mannslieb) | 20h – 00h |  |  |  |
-|                                                                |           |  |  |  |
+| QUARTS D'UN NAVIRE                                             |           |
+|----------------------------------------------------------------|-----------|
+| Quart de nuit                                                  | 00h – 04h |
+| Quart du matin (ou quart de<br>Manann)                         | 04h – 08h |
+| Quart d'avant-midi                                             | 08h – 12h |
+| Quart d'après-midi                                             | 12h – 16h |
+| Premier mi-quart du chien                                      | 16h – 18h |
+| Deuxième mi-quart du chien                                     | 18h – 20h |
+| Premier quart (ou quart bien-aimé<br>en référence à Mannslieb) | 20h – 00h |
 
 <span id="page-24-0" data-folio="21"></span>
 # **Cloche du bateau**

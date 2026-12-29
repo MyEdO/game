@@ -175,7 +175,7 @@ export function publierLaTransition(set: SetFn, suite:
  * passé de l'actif expirent (Sur la défensive, LDB 13 l.110 ; Maniement de deux armes, LDB 10 l.767-773), ses effets de
  * début de tour (`fireTurnStartTriggers`) se jouent, puis tout ce que `loseTurn` lui doit, d'avant ou d'eux (`prendreLesPertes`), se
  * replie dans le budget du tour posé ; son gate d'action (`resolveActGates`, LDB 71 l.35) et ses Tests de repérage
- * (`ouvrirLesReperages`, VDM 12 l.556) se jouent dans ce tour. Rend `false` quand le combat s'achève à l'ouverture.
+ * (`ouvrirLesReperages`, VDM 12 l.554) se jouent dans ce tour. Rend `false` quand le combat s'achève à l'ouverture.
  */
 export function ouvrirLeTour(get: Get, set: SetFn, turn: number): boolean {
   const ouvert = get().battle;
@@ -461,7 +461,7 @@ export const CLE_INCIDENT_EVITE = 'incident-evite';
 export const INCIDENT_EVITE_KIND = 'incidentEvite';
 
 /** Ouvre le Test de Projectiles par lequel `c` ignore l'Incident de tir `reprise.maladresse`, quand son arme le permet
- *  (`incidentDeTirEvitable`). RENVOIE s'il se joue. VDM 03 l.719 */
+ *  (`incidentDeTirEvitable`). RENVOIE s'il se joue. VDM 03 l.717 */
 function ouvrirLIncidentEvitable(get: Get, set: SetFn, c: Combatant, des: ReadonlyMap<string, number>, reprise: Extract<PendingCasseDArme['reprise'], { mode: 'oups' }>): boolean {
   const { weapon, maladresse } = reprise;
   const cat = get().catalogue;

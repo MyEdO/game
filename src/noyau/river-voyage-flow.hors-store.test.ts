@@ -2207,7 +2207,7 @@ describe('les périls subis d’une table du jour', () => {
     expect(barre.modsDR).toContainEqual(expect.objectContaining({ label: 'Alourdi', dr: -1 }));
   });
 
-  it('une route qui pose la vitesse du bateau la perd comme la sienne : une avarie la réduit de même (MDG 13 l.710-718)', () => {
+  it('une route qui pose la vitesse du bateau la perd comme la sienne : une avarie la réduit de même (MDG 13 l.708-716)', () => {
     devant(ALGUES);
     const coque = structuredClone(get().travelPlan!.vehicle!);
     const vitesse = (route: MapRoute) => vitesseDeDescente(route, 'barge-fluviale', coque, get().catalogue);

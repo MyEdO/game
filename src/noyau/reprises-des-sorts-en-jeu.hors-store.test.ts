@@ -1,8 +1,8 @@
 /**
  * Ce qu'un Sort change à un Test, lu à chaque porte où le Test se jette : la partie adverse d'une défense et d'une opposition,
  * la relance gratuite de l'IA et d'une attaque manquée, les deux dés des chances annoncées, l'Empoignade, le réveil, la durée
- * surincantée et la Zone jouée hors combat. LDB 43 l.204 ; VDM 04 l.426 ; VDM 07 l.422 ; VDM 09 l.362 ; LDB 41 l.64 ;
- * LDB 47 l.15, l.28, l.277 ; LDB 48 l.157, l.254 ; VDM 10 l.556 ; ADE3 47 l.57
+ * surincantée et la Zone jouée hors combat. LDB 43 l.204 ; VDM 04 l.426 ; VDM 07 l.422 ; VDM 09 l.361 ; LDB 41 l.64 ;
+ * LDB 47 l.15, l.28, l.277 ; LDB 48 l.157, l.254 ; VDM 10 l.555 ; ADE3 47 l.57
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -160,7 +160,7 @@ describe('ce que le Round rend et ce qu’il fait tester', () => {
     expect([jeter(), jeter()]).toEqual([10, 95]);
   });
 
-  it('la Peur qu’un Sort cause de son lanceur se teste à la fin du Round, son DR gardé pour le suivant, et se tait sous la stase (VDM 10 l.556)', () => {
+  it('la Peur qu’un Sort cause de son lanceur se teste à la fin du Round, son DR gardé pour le suivant, et se tait sous la stase (VDM 10 l.555)', () => {
     const dues = () => collectRoundEndPsych(banc.getState, lu('h1'), s().battle!.round).map((d) => [d.kind, d.sourceId, d.indice, d.prevDR]);
     expect(dues()).toEqual([]);
     poser('h1', { op: 'beginPsych', psychType: { id: 'peur' }, indice: 9, source: 'caster' }, { ...crochetDeLaFrayeur(banc.getState, banc.setState), auteurId: e1 });
@@ -252,7 +252,7 @@ describe('l’attaque du joueur', () => {
     expect([attaqueEnCours(s()), lu('h1').activeEffects?.length]).toEqual([null, 1]);
   });
 
-  it('l’Empoignade ne rate plus, la fenêtre l’annonce, une autre attaque ne le dit pas (VDM 09 l.362)', () => {
+  it('l’Empoignade ne rate plus, la fenêtre l’annonce, une autre attaque ne le dit pas (VDM 09 l.361)', () => {
     poser('h1', { op: 'issueDuTest', attaque: 'empoignade', plancher: 0 });
     const issues = () => { const j = fenetreDAttaque(s())!.jet!; return ('pending' in j ? j.pending.sources ?? [] : []).filter((x) => x.sens === 'issue').length; };
     const ouvrir = (grapple: boolean) => banc.setState({ ...attaquePosee({ attackerId: 'h1', targetId: e1, location: null, result: null, ...(grapple ? { grapple } : {}) }) });

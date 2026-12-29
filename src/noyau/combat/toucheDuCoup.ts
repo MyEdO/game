@@ -308,7 +308,7 @@ function montrerLeCoup(get: Get, set: SetFn, attacker: Combatant, target: Combat
 
 /** Ce que le coup résolu fait savoir, dans l'ordre : l'Influence de la défense, l'attaque résolue ou perdue, l'agression, la réaction du
  *  visé, les délits, puis l'issue des deux Tests de l'échange. LDB 09 l.103-108, l.287 ; LDB 12 l.160 ; AA 12 l.30 ; LDB 48 l.134 ;
- *  LDB 43 l.281 ; MSRC 16 l.152 ; LDB 17 l.81 */
+ *  LDB 43 l.281 ; MSRC 16 l.146 ; LDB 17 l.81 */
 function signalerLeCoup(get: Get, set: SetFn, coup: {
   attacker: Combatant; target: Combatant; opposant: Combatant; weapon: Weapon; res: AttackResult; passe: SuiteDeCoup['passe'];
   vulnerable: ReturnType<typeof auteursDeSaVulnerabilite>; battle: BattleState | null; issues: ReturnType<typeof issuesDuCoup>;
@@ -406,7 +406,7 @@ function appliquerLaTouche(
     critLog.push(entreeDeSansObjet(nomDe(target), { motif: 'critiqueEcartee', cause: 'localisationAbsente', localisation: lieuDuDouble, ...(target.bodyShape ? { forme: target.bodyShape } : {}) }));
   }
   if (res.hit && (blessures || compte.critiques.length || compte.mortSubite || coupCritique || plaieSurDegats(target, lieu, res))) {
-    // LDB 13 l.161, l.183 ; LDB 18 l.53, l.55 ; AA 07 l.25 ; AA 10 l.105, l.114 ; MDG 13 l.656 ; MDG 12 l.234.
+    // LDB 13 l.161, l.183 ; LDB 18 l.53, l.55 ; AA 07 l.25 ; AA 10 l.105, l.114 ; MDG 13 l.654 ; MDG 12 l.234.
     if (relance) res.location = lieu;
     res.woundsLost = blessures;
     const { lancerDuTableau, infligees } = encaisserLeCoup({

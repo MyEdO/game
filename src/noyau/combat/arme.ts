@@ -131,7 +131,7 @@ export function applyIncomingMeleeAdvantage(get: Get, attacker: Combatant, targe
 }
 
 /** Le coup d'un invisible que `target` n'aperçoit pas : elle est Surprise, et sait qu'on l'attaque (effet
- *  `memoireDeLInvisible`, qui ouvre son Test de repérage des Rounds suivants) ; celui d'un leurre borné à ses Groupes le démasque à ses yeux (`demasquer`). À appeler avant le premier dé du coup. VDM 12 l.556 */
+ *  `memoireDeLInvisible`, qui ouvre son Test de repérage des Rounds suivants) ; celui d'un leurre borné à ses Groupes le démasque à ses yeux (`demasquer`). À appeler avant le premier dé du coup. VDM 12 l.554 */
 export function surprendreParLInvisible(get: Get, attacker: Combatant, target: Combatant): void {
   const { battle, catalogue: cat, forgerUnId } = get();
   if (!battle || isInanimate(target) || isOutOfAction(target, cat)) return;
@@ -275,7 +275,7 @@ export function weaponContextOf(attacker: Combatant, w: Weapon, target: Combatan
     sansAugmentation: manieSansAugmentation(attacker, w, w.type === 'distance' ? 'distance' : 'melee', cat), // LDB 62 l.139 ; CRB 086 l.19
     auContact: !!target && areInContact(attacker, target),
     improvised: !!target && ramVsNonDoor(w, target, cat), // Bélier hors-porte → improvisée (ADE II 8 l.249)
-    // Mode de tir « corde séparée » (Lance-harpon, ADE II 02 l.720) : choix joueur (`opts`, #476) GATÉ sur
+    // Mode de tir « corde séparée » (Lance-harpon, ADE II 02 l.717) : choix joueur (`opts`, #476) GATÉ sur
     // la capacité de l'arme (`ItemCapabilities.ropeMode`) — jamais un id d'arme en dur.
     harpoonRopeCut: !!opts?.harpoonRopeCut && !!objetSource && itemCapability(objetSource, 'ropeMode'),
     maniement: maniementRetenu(attacker, w, w.hands, cat), // AA 08 l.190 ; AA 08 l.343
@@ -336,7 +336,7 @@ export function paireDeLaDoubleFrappe(get: Get<JeuAvecCatalogue>, c: Combatant):
 /** Refus d'une attaque de `active` à l'arme `w` qui ne dépendent pas de la cible : effectif de la pièce
  *  servie, portée que ses statuts interdisent (`refusDAttaquer`), arme qui entrave un combattant
  *  par un pion qu'elle tient (`armeTientUnPion`), arme impossible hors de sa Taille (`impossibleHorsDeSaTaille`), puis, pour un tir, légalité et ressource, celles de sa pièce comprises (`refusDeLaPiece`).
- *  LDB 14 l.41 ; LDB 62 l.335 ; NADJ 06 l.181 ; AA 10 l.148 ; CRB 042 l.61 ; LDB 62 l.258 ; CRB 086 l.238 ; ADE II 02 l.753 */
+ *  LDB 14 l.41 ; LDB 62 l.335 ; NADJ 06 l.181 ; AA 10 l.148 ; CRB 042 l.61 ; LDB 62 l.258 ; CRB 086 l.238 ; ADE II 02 l.750 */
 export function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combatant, w: Weapon): ReturnType<typeof firedAttackBlock> {
   const b = get().battle;
   const tir = { qui: nomDe(active), arme: dataLabel(w.label) };
@@ -346,7 +346,7 @@ export function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combat
   if (interdite) return interdite;
   if (w.uid != null && armeTientUnPion(b?.combatants ?? [], w.uid))
     return { motif: 'armeQuiEntrave', ...tir };
-  if (impossibleHorsDeSaTaille(w, active.size, catalogueDu(get()))) // ADE II 02 l.753
+  if (impossibleHorsDeSaTaille(w, active.size, catalogueDu(get()))) // ADE II 02 l.750
     return { motif: 'armeHorsDeSaTaille', ...tir };
   if (w.type !== 'distance') return null;
   // Sans la Spé du Groupe, aucun Test de Projectiles, sauf un Groupe maniable sans Augmentation. LDB 62 l.180 ; CRB 086 l.104

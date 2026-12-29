@@ -1831,8 +1831,8 @@ Le **Bras de fer** est un Test opposé **étendu** de **Force Intermédiaire (+0
 - `LDB 14 l.200-211` — « Obtenir Un Avantage » : Test opposé gagné / position tactique / plein d'espoir ; Surprise +1, Charge +1, Évaluer +1, Victoire (PNJ important au moins +1, némésis jusqu'à +2), Gagnant (Test opposé en combat) +1, Prendre le dessus (blesser sans Test opposé) +1 ; Talents nombreux.
 - `LDB 14 l.213-215` — « Les bénéfices de l'Avantage » : **+10 par pion** à un Test de Combat ou de Psychologie approprié ; exemple 5 pions = +50 (toucher / se défendre / résister à l'influence).
 - `LDB 14 l.217-221` — « Perdre Un Avantage » : Test opposé échoué OU perte d'une Blessure → tous perdus ; fin de combat → tous perdus ; aucun gagné ce Round OU infériorité numérique en fin de Round → −1 ; sacrifice possible pour se désengager ; Compétences/Talents peuvent en retirer ou transférer.
-- `ZI 14 l.1016-1017` — Trait *Redoutable* : minimum d'Avantage permanent par Indice → +10/niveau à la plupart des actions ; recommandation d'usage = activer les capacités spéciales (Vomissement, Souffle) plutôt que frapper plus fort.
-- `ZI 14 l.1024-1026` — précisions Redoutable : si le monstre a plus de niveaux que de Personnages, diminuer/supprimer ; **regain au début de son tour** jusqu'à l'Indice (défaut 1) ; **pas de gain** si *Empêtré*, *Inconscient* ou *Surpris*.
+- `ZI 14 l.977-978` — Trait *Redoutable* : minimum d'Avantage permanent par Indice → +10/niveau à la plupart des actions ; recommandation d'usage = activer les capacités spéciales (Vomissement, Souffle) plutôt que frapper plus fort.
+- `ZI 14 l.985-987` — précisions Redoutable : si le monstre a plus de niveaux que de Personnages, diminuer/supprimer ; **regain au début de son tour** jusqu'à l'Indice (défaut 1) ; **pas de gain** si *Empêtré*, *Inconscient* ou *Surpris*.
 - `NADJ 16 l.34` — Bras de fer : Test opposé étendu de Force ; le gagnant de chaque tour gagne **+1 Avantage** utilisable selon les règles normales d'Avantage.
 
 > « L'Avantage représente votre vitesse en combat, et vous l'acquérez lorsque vous vous montrez plus malin que vos adversaires, que vous les dominez ou les battez. » — `LDB 14 l.191`
@@ -1978,7 +1978,7 @@ Le livre ne fixe aucune règle générale du déplacement sous un plafond plus b
 
 > « Pendant votre tour, votre Mouvement ne peut être utilisé que pour vous relever ou encore ramper de la moitié de votre Mouvement en mètres (Note : s'il ne vous reste plus aucune Blessure, vous ne pouvez que ramper). Vous subissez une pénalité de -20 à tout Test qui implique un déplacement quelconque, et tout adversaire qui tente de vous attaquer en Combat au Corps à corps gagne un bonus de +20 pour vous toucher. » — `LDB 16 l.35`
 
-> « La réussite d'un Test de **Perception Intermédiaire (+0)** permet de discerner au sol une gigantesque empreinte similaire à celle d'un rat et allant dans les deux sens. Les aventuriers qui mesurent plus d'1 m 20 et qui empruntent le tunnel doivent ramper ou avancer le dos courbé, ce qui leur donne un malus de -20 sur tous les Tests qui requièrent de l'agilité, y compris se battre. Après environ 10 mètres, le tunnel débouche sur une fissure naturelle dans la roche. » — `MSR 09 l.1397`
+> « La réussite d'un Test de **Perception Intermédiaire (+0)** permet de discerner au sol une gigantesque empreinte similaire à celle d'un rat et allant dans les deux sens. Les aventuriers qui mesurent plus d'1 m 20 et qui empruntent le tunnel doivent ramper ou avancer le dos courbé, ce qui leur donne un malus de -20 sur tous les Tests qui requièrent de l'agilité, y compris se battre. Après environ 10 mètres, le tunnel débouche sur une fissure naturelle dans la roche. » — `MSR 09 l.1395`
 
 > « Le couloir est assez bas de plafond (environ 1,80 m), et les Personnages de grande taille doivent baisser la tête pour ne pas se cogner. Le sol est recouvert d'une fine couche de boue glissante : si les Personnages veulent aller plus vite que leur vitesse de marche normale, ils devront faire un Test d'**Athlétisme Accessible (+20)** pour ne pas tomber. » — `PDTC 63 l.27`
 
@@ -2600,7 +2600,7 @@ Synthèse des règles du combat d'honneur (`NADJ 06 l.176-191`) :
 - `NADJ 11 l.23-32` — Statbloc des espions *Marqués* (Trait *Arme (Griffes de Tigre) +5*) — l'arme en usage par des PNJ.
 - `NADJ 06 l.176-191` — Duel Judiciaire (jugement par combat) : « premier sang » = première attaque > 3 Blessures (≤ 3 = estafilade), « incapable de continuer » = 0 Blessure ; issue selon sévérité de la charge ; libre choix des armes mais projectiles interdits par la plupart des lois locales ; serment de véracité + inspection des armes (poison/sorcellerie) + prière de Verena avant le combat.
 
-> NB : l'entrée *Les ogres* (ADE II 02 l.651-746) décrit des armes propres au bestiaire ogre (Massue ogre personnalisable, Poing de fer, Grande lance, Piège à chaînes, Lance-harpon, Pistolet ogre) qui **renvoient explicitement à ce schéma LDB 62** (« Voir WFJDR p. 297 pour ces Atouts ») mais ne font pas partie des tables de Groupe LDB — elles relèvent de l'équipement de créature, hors périmètre de cette entrée. De même, le Trait *Arme (Griffes de Tigre) +5* des PNJ Marqués est un Trait de créature, distinct du profil d'arme transportable ci-dessus.
+> NB : l'entrée *Les ogres* (ADE II 02 l.651-743) décrit des armes propres au bestiaire ogre (Massue ogre personnalisable, Poing de fer, Grande lance, Piège à chaînes, Lance-harpon, Pistolet ogre) qui **renvoient explicitement à ce schéma LDB 62** (« Voir WFJDR p. 297 pour ces Atouts ») mais ne font pas partie des tables de Groupe LDB — elles relèvent de l'équipement de créature, hors périmètre de cette entrée. De même, le Trait *Arme (Griffes de Tigre) +5* des PNJ Marqués est un Trait de créature, distinct du profil d'arme transportable ci-dessus.
 
 **Voir aussi** : Atouts et Défauts d'arme (LDB) ; Allonge d'arme et fourchettes de portée (LDB) ; Armes à distance (LDB) : groupes et tables ; Le Combat (Test de Corps à corps, Parade, Esquive) ; Résolution d'une attaque (corps à corps / distance) ; Compétences groupées (Corps à corps / Projectiles).
 
@@ -3084,14 +3084,14 @@ La fabrication de munitions magiques est encore plus rare que celle des armes ma
 - `AA 08 l.67-76` — Atouts Optionnels (choix avant le jet ; ex. marteau de guerre Assommante/Perforante ; défaut → premier Atout listé).
 - `AA 08 l.79-95` — nouveaux Atouts/Défauts : Déséquilibrée, Déstabilisante, Taillade (XA), Tir de zone (Indice), Salve (Indice).
 - `AA 08 l.98-108` — Atout Protectrice modifié (PA en opposition CC/Corps à Corps ; Protectrice 2+ pare les projectiles, exemple Uri).
-- `ADE II 02 l.655-705` — armes ogres comme exemples d'Atouts (Défensive, Protectrice 1, Dévastatrice, Empaleuse, Percutante, Perforante, Pistolet, Recharge, Dangereuse, Explosion 3, Immobilisante de l'arbalète de siège).
+- `ADE II 02 l.655-702` — armes ogres comme exemples d'Atouts (Défensive, Protectrice 1, Dévastatrice, Empaleuse, Percutante, Perforante, Pistolet, Recharge, Dangereuse, Explosion 3, Immobilisante de l'arbalète de siège).
 - `ADE II 04 l.212` — distinction « utilisateur » (manie l'arme) vs « porteur » (la transporte).
 - `ADE II 04 l.214` — **règle-cadre 1** : toute arme magique blesse les créatures immunisées aux attaques non magiques (Trait Éthéré).
 - `ADE II 04 l.216` — **règle-cadre 2** : les Atouts conférés par la magie ne sont pas cumulables (un même Atout obtenu deux fois ne s'empile pas ; ex. Rapide).
 - `ADE II 04 l.218-253` — **tableau d100 complet des Atouts d'armes magiques** (28 entrées) : 01-19 sans particularité, 20-23 Dissimulée dans l'ombre, 24-27 Embrasée, 28-31 Funeste, 32-35 D'argent vif, 36-39 Taillée dans la rage, 40-43 Robuste, 44-47 Liée au destin, 48-51 De colère implacable, 52-54 De sorcellerie inflexible, 55-57 Déroutante, 58-60 D'aplomb, 61-63 De l'immense gueule du loup, 64-66 D'habileté et de ruse, 67-69 De sel et de saumure, 70-72 De plaies atroces, 73-75 De crocs et de griffes, 76-78 Du bannissement le plus profond, 79-81 De matière excessive, 82-84 De mort languissante, 85-87 Du bord le plus tranchant, 88-90 De féau, 91-92 De coupure infinie, 93-94 D'or vif, 95-96 De blessure grave, 97-98 D'apparence évolutive, 99 Lame du givre, 00 Arme légendaire.
 - `ADE II 04 l.278` — récupération des munitions magiques (90 % terrain propice, 50 % rocheux/marécageux ; détruite si elle touche).
 - `ADE II 04 l.280-287` — **tableau d100 des Munitions magiques** : 01-54 Flèche magique (+1 Dégât, blesse l'immunisé), 55-74 Flèche de puissance (+1d10 ignorant Armure/Endurance), 75-91 Flèche de vol infaillible (+30 CT), 92-00 Flèches de grêle funeste (1d10 flèches, cibles secondaires à ≤1,50 m en LdV).
-- `ZI 13 l.760-845` — Dague funeste, Lame à poignée bois de cerf, Trempe au sang de dragon (Atout Solide), Sève de trégara (Perforante), Empennage de griffon, Pointes barbelées (Hémorragique).
+- `ZI 13 l.758-843` — Dague funeste, Lame à poignée bois de cerf, Trempe au sang de dragon (Atout Solide), Sève de trégara (Perforante), Empennage de griffon, Pointes barbelées (Hémorragique).
 - `NADJ 08 l.170-171` — Pétard improvisé (Explosion 1, Dangereuse, 5 % En flammes).
 - `ADE II 4 l.239` — effet magique « De plaies atroces » (70-72 du tableau d100) = Dévastatrice.
 
@@ -3539,7 +3539,7 @@ Table verbatim (`ADE3 22 l.13-19`) :
 
 **Silences du texte :** un second tirage du même Personnage pour la même pièce ; ce que devient, une fois ajustée, une pièce remise à son premier porteur.
 
-**Lecture du jeu** (lectures de l'orchestrateur, révisables, #7468). Le jeu tire pour toute pièce faite pour un autre, à son premier port, une fois par héros et par pièce. Une pièce faite pour un porteur d'une autre Taille ne va pas, sans tirer ; celle dont la Taille de naissance diffère garde sa propre pénalité (`ADE II 02 l.753`), sans tirage. Une pièce ajustée devient celle de son nouveau porteur : le premier, s'il la reprend, l'essaie à son tour. L'ajustement compte les PA de la pièce par Localisation de la table, au moins 1 par Localisation ; elle garde ses dégâts.
+**Lecture du jeu** (lectures de l'orchestrateur, révisables, #7468). Le jeu tire pour toute pièce faite pour un autre, à son premier port, une fois par héros et par pièce. Une pièce faite pour un porteur d'une autre Taille ne va pas, sans tirer ; celle dont la Taille de naissance diffère garde sa propre pénalité (`ADE II 02 l.750`), sans tirage. Une pièce ajustée devient celle de son nouveau porteur : le premier, s'il la reprend, l'essaie à son tour. L'ajustement compte les PA de la pièce par Localisation de la table, au moins 1 par Localisation ; elle garde ses dégâts.
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombatarmure-recuperee-sur-autrui-ade3-22-l-7-33)
 
@@ -3628,7 +3628,7 @@ Le texte ouvre sur un principe, que les règles par matière bornent ensuite :
 
 Contradiction interne : le principe de `ADE3 25 l.54` nie la superposition que `ADE3 25 l.26`, `l.58`, `l.60`, `l.64` et l'exemple `l.66` autorisent. La règle spécifique l'emporte sur la générale : les paires nommées se superposent, les autres non.
 
-**Lecture du jeu** (lectures de l'orchestrateur, révisables, #7468). La pansière ogre (`ADE II 02 l.699`), absente de la table d'ADE3, est une plate du Corps : sous la règle optionnelle, elle reçoit *Overcoat* comme le plastron (`ADE3 25 l.26`, `ADE3 25 l.64`).
+**Lecture du jeu** (lectures de l'orchestrateur, révisables, #7468). La pansière ogre (`ADE II 02 l.696`), absente de la table d'ADE3, est une plate du Corps : sous la règle optionnelle, elle reçoit *Overcoat* comme le plastron (`ADE3 25 l.26`, `ADE3 25 l.64`).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombatsuperposition-d-ade3-et-exemple-d-alphonse-ade3-25-l-52-66)
 
@@ -4012,7 +4012,7 @@ Liste complète des Traits du Livre de base, avec leur effet exact. (Indice) = v
 | **Vol (Indice)** | Vole jusqu'à Indice mètres en se Déplaçant ; ignore terrains/obstacles/personnages ; peut Charger. Cible volante : distance **+1** (Extrême → intouchable). En vol : **−20** au combat à distance. |
 | **Vomissement** | Attaque gratuite **(coût 3 Avantages)** : cible visible à **BE** mètres ; tout à ≤ 2 m touché aussi. Test opposé **CT/Esquive** (**Facile +40** pour elle, **Intermédiaire +0** pour l'adversaire). Échec → **BE + 4** Dégâts d'Arme + État **Sonné** ; Armes/Armures touchées **−1**. |
 
-— `LDB 85 l.9-447` (catalogue complet) ; **Fouissement** et **Redoutable** ajoutés par `ZI 14 l.1016-1030`
+— `LDB 85 l.9-447` (catalogue complet) ; **Fouissement** et **Redoutable** ajoutés par `ZI 14 l.977-991`
 
 > *« Vous pouvez choisir d'appliquer n'importe quel Trait à n'importe quelle créature si cela correspond à ce que vous voulez utiliser dans votre partie. »* — `LDB 76 l.11`
 
@@ -4064,10 +4064,10 @@ Sept catégories de Taille (`LDB 85 l.344-355`) :
 ### 7. Présentation ZI : Armure (BE inclus), Traits d'attaque, Redoutable (`ZI`)
 
 Le supplément **Le Zoo Impérial** ne change pas les Traits, mais leur **présentation** :
-- **Armure** affiche un second chiffre entre parenthèses = **Indice du Trait Armure + Bonus d'Endurance**, c.-à-d. la valeur réellement soustraite de la plupart des Dégâts — *« Le Trait Armure inclut désormais un second chiffre entre parenthèses […] la somme de l'Indice du Trait Armure de la créature et de son Bonus d'Endurance »* (`ZI 14 l.1018-1019`).
-- Nouvelle catégorie d'encadré **« Traits d'attaque »** : sous-ensemble des Traits permettant une attaque/action particulière, isolé pour lecture rapide (`ZI 14 l.1022-1023`).
-- **Redoutable** : à utiliser avec parcimonie — *« si un monstre présente plus de niveaux de Redoutable qu'il n'y a de Personnages, vous pourriez diminuer ou supprimer ce Trait »* (`ZI 14 l.1024`).
-- `ZI 14 l.1037-1087` donne un **tableau de référence rapide** reprenant le texte de **tous** les Traits du LDB (À distance → Vomissement) + Fouissement + Redoutable.
+- **Armure** affiche un second chiffre entre parenthèses = **Indice du Trait Armure + Bonus d'Endurance**, c.-à-d. la valeur réellement soustraite de la plupart des Dégâts — *« Le Trait Armure inclut désormais un second chiffre entre parenthèses […] la somme de l'Indice du Trait Armure de la créature et de son Bonus d'Endurance »* (`ZI 14 l.979-980`).
+- Nouvelle catégorie d'encadré **« Traits d'attaque »** : sous-ensemble des Traits permettant une attaque/action particulière, isolé pour lecture rapide (`ZI 14 l.983-984`).
+- **Redoutable** : à utiliser avec parcimonie — *« si un monstre présente plus de niveaux de Redoutable qu'il n'y a de Personnages, vous pourriez diminuer ou supprimer ce Trait »* (`ZI 14 l.985`).
+- `ZI 14 l.998-1048` donne un **tableau de référence rapide** reprenant le texte de **tous** les Traits du LDB (À distance → Vomissement) + Fouissement + Redoutable.
 
 ### 8. Nouveaux Traits et Mutations de l'Ennemi dans l'Ombre (`EDO`)
 
@@ -4135,8 +4135,8 @@ Profils du Tome 1 qui montrent le gabarit §1 en pratique (caractéristiques abs
 
 - **Amibe** (`EDO 07 l.320-327`) — M4 CC30 CT– F40 E40 I– Ag20 Dex10 Int– FM– Soc– B16. **Traits :** 2 Tentacules +6, Absorption, Amorphe, Amphibie, Arme +6, Décérébré, Insensible à la douleur, Limicole. **Facultatif :** Pisteur, Taille (Grande-Énorme), 3+ Tentacules, Venin (Accessible-Difficile).
 - **Héraut de Tzeentch / Démon Gardien** (`EDO 07 l.328-348`) — M4 CC39 CT49 F49 E39 I39 Ag59 Dex39 Int49 FM99 Soc19 B19. **Traits :** Arme +9, Cornes +8, Corruption (Modérée), Démoniaque 8+, Insensible à la douleur, **Instable (Hors du temple secret)**, Peur 2, **Territorial (Temple secret)** — illustre Territorial à condition géographique et Instable conditionnel.
-- **Sheru-Tar Gee'taru** (Gideon) (`EDO 09 l.517-533`) — M4 CC45 CT47 F42 E40 I58 Ag47 Dex39 Int59 FM60 Soc51 B22. **Traits :** Arme +9, Contagieux (Fièvre cérébrale pourpre), Corruption (Modérée), Démoniaque 8+, Dur à cuire, Instable, Lanceur de sorts, Peur 2, Vision nocturne, Voleur de chair.
-- **Horreur Rose** (`EDO 09 l.560-574`) — M4 CC49 CT39 F49 E39 I69 Ag59 B17. **Traits :** Arme (Griffes) +8, Corruption (Modérée), **Dédoublement**, Démoniaque 8+, Peur 2. **Horreur Bleue** — M4 CC29 CT39 F39 E29 I29 B9 — Arme (Griffes) +6, Corruption (Modérée), Démoniaque 9+, Peur 1 (issue du Dédoublement de l'Horreur Rose).
+- **Sheru-Tar Gee'taru** (Gideon) (`EDO 09 l.516-531`) — M4 CC45 CT47 F42 E40 I58 Ag47 Dex39 Int59 FM60 Soc51 B22. **Traits :** Arme +9, Contagieux (Fièvre cérébrale pourpre), Corruption (Modérée), Démoniaque 8+, Dur à cuire, Instable, Lanceur de sorts, Peur 2, Vision nocturne, Voleur de chair.
+- **Horreur Rose** (`EDO 09 l.558-572`) — M4 CC49 CT39 F49 E39 I69 Ag59 B17. **Traits :** Arme (Griffes) +8, Corruption (Modérée), **Dédoublement**, Démoniaque 8+, Peur 2. **Horreur Bleue** — M4 CC29 CT39 F39 E29 I29 B9 — Arme (Griffes) +6, Corruption (Modérée), Démoniaque 9+, Peur 1 (issue du Dédoublement de l'Horreur Rose).
 - **Fhluger'Dagh** (Démon Mineur) (`EDO 01 l.271-290`) — M4 CC35 CT35 F35 E45 I45 Ag50 B13. **Traits :** Arme (Griffes) +7, Armure 1, Corruption (Modérée), Démoniaque 9+, Peur 2.
 
 **Sources RAW** :
@@ -4147,14 +4147,14 @@ Profils du Tome 1 qui montrent le gabarit §1 en pratique (caractéristiques abs
 - `LDB 77 l.7-68` — profils PNJ standard (Humain, Nain, Halfling, Elfe, Ogre) : ligne M…B + Traits + Facultatif ; « Traits standard = meilleurs choix de départ ».
 - `LDB 85 l.9-447` — catalogue complet des Traits de créature (effet mécanique de chacun), Tableau Taille, modificateurs de Taille en combat, table Blessures-par-Taille.
 - `LDB 85 l.340-406` — modifier la Taille (+10 F/E, −5 Ag par catégorie), modificateurs en combat (Dévastatrice/Percutante, Dégâts ×catégories, Frappe Mortelle), défense −2 DR/cat., Force opposée, Peur/Terreur par différence de catégories, Piétinement, table Blessures-par-Taille.
-- `ZI 14 l.1013-1035` — présentation ZI : Armure affiche (Indice + BE), catégorie « Traits d'attaque », Trait **Redoutable**, Trait **Fouissement**, conseils d'emploi de Redoutable selon la taille du groupe.
-- `ZI 14 l.1037-1087` — tableau de référence rapide reprenant **tous** les Traits du LDB (texte complet).
+- `ZI 14 l.974-996` — présentation ZI : Armure affiche (Indice + BE), catégorie « Traits d'attaque », Trait **Redoutable**, Trait **Fouissement**, conseils d'emploi de Redoutable selon la taille du groupe.
+- `ZI 14 l.998-1048` — tableau de référence rapide reprenant **tous** les Traits du LDB (texte complet).
 - `EDO 11 l.172-243` — nouveaux Traits (Absorption, Amorphe, Contagieux, Décérébré, Dédoublement, Voleur de Chair) + Mutations à effet de combat (Écailles Épineuses, Chair Nécrosée, Pattes Chèvre, Tête Pointue, Crétin).
 - `MSRC 15 l.144-146` — introduction des Nouveaux Traits du Bestiaire fluvial (applicables à n'importe quelle créature au choix du MJ).
 - `MSRC 15 l.149-174` — 8 nouveaux Traits du Compagnon T2 : Aquatique, S'accrocher Pour Se Nourrir, Hallucinogène, Rampant, Salive Analgésique, Salive Anticoagulante, Capricieux, Engloutir (effet mécanique verbatim).
 - `MSRC 15 l.164-171` — tableau d10 du Trait **Capricieux** (DR ±0–2 selon le jet).
 - `MSRC 15 l.129-140` — profil du **Troll des rivières** (exemple mêlant Traits standard + fluviaux).
-- `EDO 07 l.320-348`, `EDO 09 l.517-574`, `EDO 01 l.271-290` — profils-exemples montrant le schéma Traits/Facultatif et l'usage des nouveaux Traits.
+- `EDO 07 l.320-348`, `EDO 09 l.516-572`, `EDO 01 l.271-290` — profils-exemples montrant le schéma Traits/Facultatif et l'usage des nouveaux Traits.
 
 > *« Les Traits standard de créature sont ajoutés à la liste Facultative de toutes les créatures. »* — `LDB 76 l.33`
 > *« L'arme inflige Indice Dégâts qui incluent déjà son bonus de Force. En général, le nombre de Dégâts est égal à 4 + son bonus de Force. »* — `LDB 85 l.35`
@@ -4443,10 +4443,10 @@ Ces Traits de créature (LDB chap. 85, *Traits de créature*) régissent **comme
 **Armure (Indice).** « La créature est protégée par une armure ou une peau épaisse. Elle a *Indice* **PA** à toutes ses Localisations. » L'Indice est un nombre de **Points d'Armure appliqué à TOUTES les localisations** (Tête, Bras, Corps, Jambes), contrairement à une armure portée qui ne couvre que certaines parties. Il se cumule avec une armure éventuellement portée par la créature. — `LDB 85 l.38-39`
 
 **Parenthèse de l'Armure dans les profils.** Les profils imprimés précisent souvent l'Armure entre parenthèses, et la parenthèse y désigne des Localisations, des pièces d'armure ou une matière :
-- des Localisations sous un seul Indice : « Arme (Épée +7, Lance +7), Armure (Poitrine) 3 » — `ACE 05 l.2041` ; « Armure (Corps, Bras, Tête) 2 » — `PDT 09 l.536` ;
+- des Localisations sous un seul Indice : « Arme (Épée +7, Lance +7), Armure (Poitrine) 3 » — `ACE 05 l.2038` ; « Armure (Corps, Bras, Tête) 2 » — `PDT 09 l.536` ;
 - un Indice par zone : « Armure (Corps 2, Bras 4, Tête 2) » — `PDT 09 l.52` ; « Armure (Pattes arrières 1, Tête, Corps et Pattes avant 3) » — `AA 09 l.184` ;
-- un Indice par pièce : « Armure (Heaume) 2, (Plates) 3 » — `MCLB 02 l.699` ;
-- des pièces de la table des armures : « Armure (Plastron et Heaume) 2 » — `MCLB 02 l.101` ; « Armure (Calotte et veste de cuir) 1 » — `EDO 03 l.303` ; « Armure (veste en cuir) 1 » — `EDOC 11 l.169` ; « Armure (Veste et jambières de cuir) 1 » — `ADE II 06 l.108` ; « Armure (Casque, Chemise de mailles, Chausses de mailles) 2 » — `MSR 09 l.1505` ;
+- un Indice par pièce : « Armure (Heaume) 2, (Plates) 3 » — `MCLB 02 l.698` ;
+- des pièces de la table des armures : « Armure (Plastron et Heaume) 2 » — `MCLB 02 l.101` ; « Armure (Calotte et veste de cuir) 1 » — `EDO 03 l.303` ; « Armure (veste en cuir) 1 » — `EDOC 11 l.169` ; « Armure (Veste et jambières de cuir) 1 » — `ADE II 06 l.108` ; « Armure (Casque, Chemise de mailles, Chausses de mailles) 2 » — `MSR 09 l.1503` ;
 - une nature du corps ou une matière : « Arme +8, Armure (Peau 1), Bestial, Foulée » — `LDB 78 l.58` ; « Arme +8, Armure (Légère 2), Brutal, Endurant » — `LDB 77 l.95`.
 
 Lecture du livre (arbitrage du 2026-10-27, #1463) : la parenthèse restreint l'Armure aux Localisations qu'elle désigne, sinon l'Indice vaut à toutes ses Localisations (`LDB 85 l.39`).
@@ -4478,7 +4478,7 @@ La sauvegarde agit sur le coup reçu, pas sur le jet de l'attaquant, et le texte
 **Immunité (Type).** « La créature est totalement immunisée à un certain *Type* de Dégâts, comme ceux du poison, magiques ou électriques. **Tous les Dégâts de ce *Type*, y compris les Dégâts Critiques, sont ignorés.** » Annulation totale (Dégâts + Critiques) du type indiqué entre parenthèses (ex. *Immunité (Poison)*, *Immunité (Feu)*). — `LDB 85 l.172-174`
 
 - Souffle d'un Type de Dégâts (`LDB 85 l.326-328`) : l'Immunité à ce Type annule ses Dégâts et la règle du Type (Souffle (Poison) : ni Dégâts ni *Empoisonné*) — lecture recommandée, révisable (#3074).
-- *Immunité (Feu)* couvre le Souffle (Feu) et l'État *En flammes* (« Dégâts de feu, y compris pour l'État *En flammes* et les attaques de Souffle » — `VDM 10 l.153`), pas les Sorts du Domaine du Feu, que « Immunité (Feu, Magie flamboyante) » nomme à part (`ZI 08 l.28`) — lecture recommandée, révisable (#3074).
+- *Immunité (Feu)* couvre le Souffle (Feu) et l'État *En flammes* (« Dégâts de feu, y compris pour l'État *En flammes* et les attaques de Souffle » — `VDM 10 l.152`), pas les Sorts du Domaine du Feu, que « Immunité (Feu, Magie flamboyante) » nomme à part (`ZI 08 l.28`) — lecture recommandée, révisable (#3074).
 - *Immunité (Magie flamboyante)*, *Immunité (Shyish)*, « Immunité (tous les feux) » (= Feu + Magie flamboyante) : immunité aux effets des Sorts du Domaine nommé, comme *Manifestation de Ghur* (`ZI 08 l.28` ; `VDM 13 l.24`, `l.61`) — lecture recommandée, révisable (#3074).
 - Souffle (Corrosion et Poison) (`EDOC 13 l.237`) : *Immunité (Poison)* annule la règle Poison, pas les Dégâts ni la corrosion — lecture recommandée, révisable (#3074).
 - *Immunité (Magique)* : aucun porteur en donnée, rien n'est typé « magique » — lecture recommandée, révisable (#3074).
@@ -4527,7 +4527,7 @@ Les Dégâts dus au **Feu** sont notés à part et **jamais** régénérés. —
 
 ### Traits de défense additionnels (autres livres — consolidation)
 
-**Redoutable (Indice)** *(Le Zoo Impérial — Nouveau Trait de Créature)*. « Cette créature est particulièrement dangereuse, si bien qu'il est presque impossible de réellement prendre le dessus sur elle. Si, **au début de son tour**, la créature n'a pas autant d'Avantages que son *Indice* de Redoutable le voudrait (**par défaut, 1**), elle **gagne immédiatement tous les Avantages qui lui manquent**. Si la créature est sous l'effet d'un État ***Empêtré*, *Inconscient* ou *Surpris*, elle ne gagne pas d'Avantage**. » C'est une résilience d'Avantage : la créature regénère son pool d'Avantage jusqu'à l'Indice chaque tour (sauf si Empêtrée/Inconsciente/Surprise). Guidage MJ : « si un monstre présente **plus de niveaux de Redoutable qu'il n'y a de Personnages**, vous pourriez diminuer ou supprimer ce Trait. » Le texte de référence apparaît **deux fois à l'identique** dans le livre (au statbloc inaugural et dans l'appendice des nouveaux traits). — `ZI 01 l.101-103`, `ZI 14 l.1025-1026` (guidage : `ZI 14 l.1024`)
+**Redoutable (Indice)** *(Le Zoo Impérial — Nouveau Trait de Créature)*. « Cette créature est particulièrement dangereuse, si bien qu'il est presque impossible de réellement prendre le dessus sur elle. Si, **au début de son tour**, la créature n'a pas autant d'Avantages que son *Indice* de Redoutable le voudrait (**par défaut, 1**), elle **gagne immédiatement tous les Avantages qui lui manquent**. Si la créature est sous l'effet d'un État ***Empêtré*, *Inconscient* ou *Surpris*, elle ne gagne pas d'Avantage**. » C'est une résilience d'Avantage : la créature regénère son pool d'Avantage jusqu'à l'Indice chaque tour (sauf si Empêtrée/Inconsciente/Surprise). Guidage MJ : « si un monstre présente **plus de niveaux de Redoutable qu'il n'y a de Personnages**, vous pourriez diminuer ou supprimer ce Trait. » Le texte de référence apparaît **deux fois à l'identique** dans le livre (au statbloc inaugural et dans l'appendice des nouveaux traits). — `ZI 01 l.101-103`, `ZI 14 l.986-987` (guidage : `ZI 14 l.985`)
 
 **Amorphe** *(L'Ennemi dans l'Ombre — Appendice 2, Nouvelles règles)*. « La créature est un blob amorphe. Il **divise par deux toutes les Blessures subies par des dégâts autres que le feu, le froid ou la magie**. Il **ignore toutes les Blessures critiques** et **ne peut être détruit qu'en étant réduit à 0 Blessure par le froid extrême, le feu ou la magie**. **S'il est réduit à 0 Blessure par d'autres moyens, il tombe en torpeur pendant 1d10 Rounds, puis régénère +1 Blessure.** Les créatures amorphes évitent les sources intense de chaleur ou de froid. » (Trait porté notamment par l'Amibe, EDO ch. 7.) — `EDO 11 l.224-226`
 
@@ -4548,14 +4548,14 @@ Les Dégâts dus au **Feu** sont notés à part et **jamais** régénérés. —
 - `LDB 85 l.187-187` — **Infecté** : forcer une perte de PB sur cible non Mort-vivant → Test de Résistance Facile (+40) ou *Blessure Purulente*.
 - `LDB 85 l.256-257` — **Parasité** : −10 à tous les adversaires pour la toucher au Corps à corps.
 - `LDB 85 l.198-199` — **Instable** : fin de Round Engagé contre Avantage supérieur → perd (Avantage adverse − son Avantage) PB ; à 0 PB, « meurt ».
-- `ZI 01 l.101-103` et `ZI 14 l.1025-1026` — **Redoutable (Indice)** (Le Zoo Impérial) : début de tour, regagne l'Avantage manquant jusqu'à l'Indice (défaut 1), sauf si Empêtré/Inconscient/Surpris ; guidage MJ `ZI 14 l.1024`.
+- `ZI 01 l.101-103` et `ZI 14 l.986-987` — **Redoutable (Indice)** (Le Zoo Impérial) : début de tour, regagne l'Avantage manquant jusqu'à l'Indice (défaut 1), sauf si Empêtré/Inconscient/Surpris ; guidage MJ `ZI 14 l.985`.
 - `EDO 11 l.224-226` — **Amorphe** (L'Ennemi dans l'Ombre) : Blessures non-feu/froid/magie ÷2, ignore tous les Critiques, détruit seulement à 0 PB par feu/froid extrême/magie ; sinon torpeur 1d10 Rounds puis +1 Blessure.
 
 > « Lancer 1d10 après chaque coup reçu. En cas de résultat supérieur ou égal à *Indice*, le coup est ignoré même s'il s'agit d'un Critique. » — `LDB 85 l.278` (Protection)
 
 > « Si elle est à 0 Point de Blessure, lancez 1d10. Sur un résultat de 8+, elle régénère 1 seul Point de Blessure. Sur un résultat de 10 à l'un ou l'autre de ces jets, elle régénère également une Blessure Critique […]. Les Blessures et Blessures Critiques infligées par le Feu ne peuvent pas être régénérées […]. » — `LDB 85 l.296` (Régénération)
 
-> « Si, au début de son tour, la créature n'a pas autant d'Avantages que son *Indice* de Redoutable le voudrait (par défaut, 1), elle gagne immédiatement tous les Avantages qui lui manquent. » — `ZI 14 l.1045` (Redoutable)
+> « Si, au début de son tour, la créature n'a pas autant d'Avantages que son *Indice* de Redoutable le voudrait (par défaut, 1), elle gagne immédiatement tous les Avantages qui lui manquent. » — `ZI 14 l.1006` (Redoutable)
 
 **Voir aussi** : Traits d'attaque et d'allonge des créatures (Arme, Morsure, Cornes, Souffle, Étreinte glaciale) · Avantage en combat (Redoutable, Belliqueux) · Blessures critiques et Traumatisme (LDB 18) · Maladies et infections (LDB 20 — Blessure Purulente) · Localisation et Points d'Armure · Attaques magiques et Résistance des sorts (LDB 46) · Psychologie des créatures (Bestial, Immunité Psychologique).
 
@@ -4876,7 +4876,7 @@ Le **Zoo Impérial** ajoute un trait de mouvement parallèle à Vol, **Fouisseme
 - `LDB 85 l.110` — **Dressé : Guerre** : +10 CC, ignore Nerveux (bruits forts).
 - `LDB 85 l.141-142` — **Fabriqué** : pas d'Int/FM/Soc (Tests auto-réussis), Blessures calculées sur le bonus de **Force** (et non de FM), toutes Attaques Magiques, erre sans contrôle ni Territorial.
 - `LDB 85 l.357-370` — **Modificateurs de Taille en Combat** (support de l'Attaque de Piétinement de Se Cabrer) : ×Dégâts par écart de catégories, Atouts Dévastatrice/Percutante, Frappe Mortelle, +10 toucher pour le plus petit, −2 DR/catégorie en défense CC.
-- `ZI 02 l.70-74` / `ZI 14 l.1029-1035` — **Fouissement (Indice)** (hors LDB) : creuse *Indice* m en ignorant obstacles/terrain, peut Charger, peut rester enfouie ; ciblage d'une cible enfouie +2 niveaux de Portée (Longue/Extrême impossible).
+- `ZI 02 l.70-74` / `ZI 14 l.990-996` — **Fouissement (Indice)** (hors LDB) : creuse *Indice* m en ignorant obstacles/terrain, peut Charger, peut rester enfouie ; ciblage d'une cible enfouie +2 niveaux de Portée (Longue/Extrême impossible).
 - `AU1 04 l.17` — exemple d'application de Foulée (basilic Mouvement 6 → 22 m de Course en un Round sans Test d'Athlétisme) ; renvoie au trait LDB 85 p.339.
 
 **Voir aussi** : Taille des créatures et modificateurs de combat · Charge, Course et Désengagement · Bandes de portée (À distance) · Initiative et Avantage · Traits d'attaque de créature (Arme, Morsure, Cornes, Attaque Caudale)
@@ -5030,7 +5030,7 @@ Une créature **plus grande que son adversaire** peut effectuer une **Attaque de
 - inflige des Dégâts égaux à son **Bonus de Force +0** ;
 - utilise la Compétence **Corps à corps (Bagarre)**.
 
-*— `LDB 85 l.386-387`* (ZI nomme ce Trait **Se cabrer** — MÊME condition de Taille et MÊMES Dégâts (BF+0), mais économie d'action DISTINCTE : « Pour une action de Mouvement, la créature peut effectuer une attaque de Piétinement si elle est plus grande que son adversaire. Les Dégâts infligés sont égaux au BF+0. » — `ZI 14 l.1162` ; ZI paie le Piétinement d'une **Action de Mouvement** plutôt que d'1 Avantage, arbitrage tranché en faveur du texte ZI qui NOMME explicitement le Trait `se-cabrer`, `src/noyau/combatManeuvers.ts` `freeAttackCost`, lu par `availableAttacks` et `aiCreatureFreeAttacks`)
+*— `LDB 85 l.386-387`* (ZI nomme ce Trait **Se cabrer** — MÊME condition de Taille et MÊMES Dégâts (BF+0), mais économie d'action DISTINCTE : « Pour une action de Mouvement, la créature peut effectuer une attaque de Piétinement si elle est plus grande que son adversaire. Les Dégâts infligés sont égaux au BF+0. » — `ZI 14 l.1121` ; ZI paie le Piétinement d'une **Action de Mouvement** plutôt que d'1 Avantage, arbitrage tranché en faveur du texte ZI qui NOMME explicitement le Trait `se-cabrer`, `src/noyau/combatManeuvers.ts` `freeAttackCost`, lu par `availableAttacks` et `aiCreatureFreeAttacks`)
 
 ### Tableau des Blessures par Taille
 
@@ -5057,7 +5057,7 @@ Les créatures plus grandes encaissent plus de Blessures. (BF = Bonus de Force, 
 | +2 catégories | tout ce qui précède **+ Atout Percutante** ; **Dégâts ×2** ; inspire **Terreur (Indice 2)** ; cible en Parade subit **−4 DR** ; **gagne automatiquement** les Tests opposés de Force |
 | +3 catégories | Dévastatrice + Percutante ; **Dégâts ×3** ; **Terreur 3** ; **−6 DR** en Parade ; auto-victoire en Force |
 
-Côté inverse, l'adversaire **plus petit** gagne toujours **+10 pour toucher** la grande créature. *— consolidé de `LDB 85 l.357-387`, `ADE II 02 l.610-636`, `ZI 14 l.1075`.*
+Côté inverse, l'adversaire **plus petit** gagne toujours **+10 pour toucher** la grande créature. *— consolidé de `LDB 85 l.357-387`, `ADE II 02 l.610-636`, `ZI 14 l.1036`.*
 
 **Sources RAW** :
 - `LDB 85 l.339-340` — « Utiliser les Tailles » : agrandir = +10 F, +10 E, −5 Ag **par catégorie** de Taille supérieure ; procédé inversé pour rapetisser.
@@ -5071,7 +5071,7 @@ Côté inverse, l'adversaire **plus petit** gagne toujours **+10 pour toucher** 
 - `LDB 85 l.391-406` — Blessures par Taille (table) : Minuscule 1 · Très petite BE · Petite 2×BE+BFM · Moyenne BF+2×BE+BFM · Grande ×2 · Énorme ×4 · Monstrueuse ×8.
 - `ADE II 02 l.610-636` — application aux **ogres** (Taille Grande) : armes gagnent Dévastatrice vs Moyenne, Percutante + **Dégâts doublés** vs Petite ; défense **−2 DR** (Moyenne) / **−4 DR** (Petite) en Corps à corps (pas Esquive) ; pas de Désengagement vs taille inférieure ; Piétinement 1 Avantage BF+0 ; **+10 pour toucher** un ogre (CC et Projectiles). NB : ADE II nomme « Frappe Mortelle » l'enchaînement de l'ogre dans l'espace d'une cible plus petite (≤ Bonus de CC fois, jamais deux fois la même cible, pas besoin que la première meure) — c'est la même règle optionnelle LDB p. 160 déclenchée par la Taille.
 - `ADE II 02 l.631-632` — ogres hostiles : **Peur** chez les créatures Moyennes, **Terreur** chez les Petites.
-- `ZI 14 l.1070, l.2998` — tableau de référence rapide du Trait Taille : attaquant ≥ +1 cat. → Dévastatrice + Frappe Mortelle + inspire Peur + gagne les Tests opposés de Force (sauf Critique adverse) ; ≥ +2 cat. → + Percutante, **Dégâts × différence**, Terreur (Indice = différence), victoire automatique en Force ; plus petit → **+10 pour toucher** ; Piétinement (« Se cabrer ») **Action de Mouvement** (pas 1 Avantage — `ZI 14 l.1162`), BF+0 ; Blessures affectées (renvoi p. 342).
+- `ZI 14 l.1031, l.2935` — tableau de référence rapide du Trait Taille : attaquant ≥ +1 cat. → Dévastatrice + Frappe Mortelle + inspire Peur + gagne les Tests opposés de Force (sauf Critique adverse) ; ≥ +2 cat. → + Percutante, **Dégâts × différence**, Terreur (Indice = différence), victoire automatique en Force ; plus petit → **+10 pour toucher** ; Piétinement (« Se cabrer ») **Action de Mouvement** (pas 1 Avantage — `ZI 14 l.1121`), BF+0 ; Blessures affectées (renvoi p. 342).
 
 > « Vous multipliez les Dégâts infligés par le nombre de catégories de Taille supérieures (ainsi, 2 catégories = x2, 3 catégories = x3, et ainsi de suite) : cette multiplication est calculée après l'application des modificateurs. » — `LDB 85 l.361`
 
@@ -5109,7 +5109,7 @@ Effets, tels que définis verbatim au LDB :
 
 Le Zoo Impérial republie la définition dans son tableau récapitulatif des Traits (formulation légèrement resserrée, mécanique identique) :
 
-> **Nuée** — « La Nuée est considérée comme une seule créature et ignore les règles de Psychologie. Elle peut ignorer les règles d'Engagement pendant son Mouvement. Les attaques réussies activent la règle Frappes Mortelles (WFJDR, p. 160). Tous les adversaires Engagés perdent 1 Point de Blessure à la fin de chaque Round. La Nuée possède cinq fois plus de Points de Blessures qu'une créature normale et gagne +10 en Capacité de Combat. Toutes les tentatives de tirer sur la Nuée obtiennent un bonus de +40 au toucher. La Nuée ignore toutes les règles du Trait de créature Taille. » — `ZI 14 l.1147`
+> **Nuée** — « La Nuée est considérée comme une seule créature et ignore les règles de Psychologie. Elle peut ignorer les règles d'Engagement pendant son Mouvement. Les attaques réussies activent la règle Frappes Mortelles (WFJDR, p. 160). Tous les adversaires Engagés perdent 1 Point de Blessure à la fin de chaque Round. La Nuée possède cinq fois plus de Points de Blessures qu'une créature normale et gagne +10 en Capacité de Combat. Toutes les tentatives de tirer sur la Nuée obtiennent un bonus de +40 au toucher. La Nuée ignore toutes les règles du Trait de créature Taille. » — `ZI 14 l.1106`
 
 ### Règle référencée — Frappe Mortelle (la règle activée par toute touche de la nuée)
 
@@ -5148,7 +5148,7 @@ Le profil ci-dessous porte le Trait **Nuée\*** (l'astérisque sur la créature 
 
 **Sources RAW** :
 - `LDB 85 l.252-253` — Définition complète et faisant foi du Trait Nuée : agit comme une seule créature ; ignore Psychologie (p.190), Engagement pendant le Mouvement, et **toutes** les règles de Taille ; toute attaque réussie active **Frappe Mortelle** (même sans tuer, p.160) ; chaque opposant Engagé perd **1 PB en fin de Round** (auto) ; **×5 PB** d'une créature-type ; **+10 CC** ; **+40 au toucher** pour tirer sur la nuée.
-- `ZI 14 l.1147` — Reformulation condensée identique en mécanique dans le tableau de référence des Traits du Zoo Impérial (CONSOLIDÉE : confirme chaque clause, « considérée comme une seule créature », +40 au tir, ×5 PB, +10 CC, −1 PB/Round, Frappe Mortelle).
+- `ZI 14 l.1106` — Reformulation condensée identique en mécanique dans le tableau de référence des Traits du Zoo Impérial (CONSOLIDÉE : confirme chaque clause, « considérée comme une seule créature », +40 au tir, ×5 PB, +10 CC, −1 PB/Round, Frappe Mortelle).
 - `ZI 02 l.138-142` — Application concrète : **Nuée de Squigs des Cavernes**, Trait **Nuée\*** ; CC **55\*** (base +10 CC déjà appliqué), B **60\*** (PB d'un squig ×5 déjà appliqué) ; rappelle que les valeurs astérisquées du statbloc incorporent la transformation Nuée.
 - `LDB 14 l.6-7` — Règle optionnelle **Frappe Mortelle** activée par la nuée : se déplacer sur l'emplacement de la cible touchée et frapper un autre adversaire, jusqu'à BCC fois ; certaines créatures (dont la nuée) l'activent sans tuer.
 - `LDB 85 l.346-355` — Tableau des sept catégories de Taille (Minuscule → Monstrueuse) que la nuée ignore intégralement.
@@ -7207,7 +7207,7 @@ Quelques pièces et un mot glissé à un vieux compagnon dans les parties louche
 
 Pour obtenir l'objet, faites un jet dans le **Tableau de Lieu** (où aller), le **Tableau d'Objectif** (que rapporter) et le **Tableau de Personnalité** (qui vous emploie). *— `AA 12 l.64-66`*
 
-> **Fidélité :** les trois tableaux ci-dessous sont recopiés verbatim de l'extraction courante (`AA 12 l.68-145`) — bornes d100 et libellés inchangés, seuls les retours de mise en page PDF (`<br>`) sont repliés.
+> **Fidélité :** les trois tableaux ci-dessous sont recopiés verbatim de l'extraction courante (`AA 12 l.68-144`) — bornes d100 et libellés inchangés, seuls les retours de mise en page PDF (`<br>`) sont repliés.
 
 **Tableau de Lieu** :
 
@@ -7234,7 +7234,7 @@ Pour obtenir l'objet, faites un jet dans le **Tableau de Lieu** (où aller), le 
 | 91-95 | Une cave utilisée comme lieu de rendez-vous secret. |
 | 96-100 | Un quai pourri à plusieurs endroits. |
 
-*— `AA 12 l.72-92`*
+*— `AA 12 l.72-91`*
 
 **Tableau d'Objectif** :
 
@@ -7261,7 +7261,7 @@ Pour obtenir l'objet, faites un jet dans le **Tableau de Lieu** (où aller), le 
 | 91-95 | Une carte détaillant certains secrets. |
 | 96-100 | Un appareil d'ingénierie naine. |
 
-*— `AA 12 l.98-120` (la source scinde le tableau en deux blocs : entrées 01-45 `l.98-106`, entrées 46-100 `l.110-120`)*
+*— `AA 12 l.97-119` (la source scinde le tableau en deux blocs : entrées 01-45 `l.97-105`, entrées 46-100 `l.109-119`)*
 
 **Tableau de Personnalité** (qui vous emploie) :
 
@@ -7288,7 +7288,7 @@ Pour obtenir l'objet, faites un jet dans le **Tableau de Lieu** (où aller), le 
 | 91-95 | Un général commandant une armée. |
 | 96-100 | Un émissaire impérial. |
 
-*— `AA 12 l.126-145`*
+*— `AA 12 l.125-144`*
 
 ---
 
@@ -7305,7 +7305,7 @@ Listée dans la même annexe (le Personnage raconte ses aventures à un imprimeu
 - `AA 12 l.33-43` — Méthode Alcatani : pré-requis 2 rangs de Coude-à-coude ; Test Commandement Complexe (–10) ; 1 rang temporaire de Coude-à-coude par DR (durée d'aventure), plafonné au rang de l'instructeur ; interaction avec Exaltant (exemple : 30 personnes).
 - `AA 12 l.46-49` — Fabuleuse Vente du Comte de Punchausen : Test Charme Complexe (–10) ou Divertissement (Narration) Intermédiaire (+0) ; gain 2d10 pistoles + inversion des dés sur 1 Test de Charme/Divertissement.
 - `AA 12 l.52-61` — Remaniement du Contremaître : objet (Atouts) à coût ≤20 CO (MJ peut lever) ; Test Ragot Intermédiaire (+0) pour le contact ; mission = Test Corps à Corps ou Projectiles Complexe (–10) ; Succès = objet + Critique avec –20 au jet ; Échec = objet + Critique avec +coût-en-CO au jet ; Critique non déviable par armure mais Destin possible.
-- `AA 12 l.61-145` — Générateur de Mission : règle d'usage des 3 tableaux (`l.66`) + Tableau de Lieu (`l.68-92`), Tableau d'Objectif (`l.94-120`) et Tableau de Personnalité (`l.122-145`), tous en 1d100.
+- `AA 12 l.61-144` — Générateur de Mission : règle d'usage des 3 tableaux (`l.66`) + Tableau de Lieu (`l.68-91`), Tableau d'Objectif (`l.93-119`) et Tableau de Personnalité (`l.121-144`), tous en 1d100.
 
 > « Pour entreprendre cette Activité, choisissez une Possession, appliquez-lui les Atouts souhaités et calculez son coût final, en arrondissant à la couronne d'or la plus proche. Le coût devrait normalement être limité à 20 CO, mais le MJ peut lever cette limite s'il le veut. » — `AA 12 l.55`
 
@@ -7812,9 +7812,9 @@ Aucun livre ne chiffre ce qu'une guerre coûte à un lieu, ni le temps qu'il met
 
 Les ogres forgent et utilisent leurs **propres armes et armures**, distinctes des versions « taille ogre » des possessions ordinaires. Ces créations — immenses massues, lance-harpons, canons crache-plomb, pansières — sont **réservées aux ogres** ([ADE II 02 l.651]). Trois conséquences mécaniques majeures les distinguent de l'équipement standard de cette entrée du domaine Combat :
 
-- **L'Encombrement n'est PAS doublé.** Contrairement aux versions « taille ogre » des possessions humaines (qui valent deux fois l'Enc. classique et coûtent deux fois plus cher), ces armes propres aux ogres portent l'Enc. tel qu'indiqué dans les tables ci-dessous — pas de doublement ([ADE II 02 l.651], cf. l.751).
+- **L'Encombrement n'est PAS doublé.** Contrairement aux versions « taille ogre » des possessions humaines (qui valent deux fois l'Enc. classique et coûtent deux fois plus cher), ces armes propres aux ogres portent l'Enc. tel qu'indiqué dans les tables ci-dessous — pas de doublement ([ADE II 02 l.651], cf. l.748).
 - **Inutilisables par les races Moyennes et Petites.** « Ces armes sont pratiquement inutilisables entre les mains des créatures de Taille Moyenne et […] la plupart des Petites créatures auront même du mal à les soulever. » ([ADE II 02 l.651]).
-- **La disponibilité indiquée vaut pour l'Empire**, où certaines de ces armes sont plus rares que dans les Montagnes des Larmes ([ADE II 02 l.664], l.680).
+- **La disponibilité indiquée vaut pour l'Empire**, où certaines de ces armes sont plus rares que dans les Montagnes des Larmes ([ADE II 02 l.664], l.677).
 
 Le topic [armes-melee-tables] écarte explicitement ces armes (« relèvent de l'équipement de créature, hors périmètre de cette entrée ») ; cette entrée les transcrit verbatim, à l'instar des tables d'armes d'Aux Armes / Zoo Impérial déjà rattachées au domaine Combat.
 
@@ -7834,7 +7834,7 @@ Le topic [armes-melee-tables] écarte explicitement ces armes (« relèvent de l
 
 *La disponibilité est indiquée pour l'Empire, où certaines armes sont plus rares que dans les Montagnes des Larmes.
 **Les massues des ogres sont toujours personnalisées en fonction des préférences de leur utilisateur. Voir la description des armes.
-— `ADE II 02 l.654-664`, l.703
+— `ADE II 02 l.654-664`, l.700
 
 ### Armes à distance des ogres
 
@@ -7850,7 +7850,7 @@ Le topic [armes-melee-tables] écarte explicitement ces armes (« relèvent de l
 | Pistolet ogre | 9 CO | 3 | Exotique | 20 | +8 | Pistolet, Recharge 1 |
 
 *La disponibilité est indiquée pour l'Empire, où certaines armes sont plus rares que dans les Montagnes des Larmes.
-— `ADE II 02 l.667-681`
+— `ADE II 02 l.667-678`
 
 ### Munitions des ogres
 
@@ -7863,7 +7863,7 @@ Le topic [armes-melee-tables] écarte explicitement ces armes (« relèvent de l
 | Boulet crache-plomb (1) | 1 CO* | 0 | Limitée | Comme l'arme | +4 | Empaleuse, Percutante, Perforante |
 
 *« Fondamentalement, il s'agit d'un boulet de canon. Le prix indiqué pour un boulet crache-plomb comprend 2/- pour la quantité de poudre suffisante pour tirer un seul coup. Le boulet peut souvent être récupéré. En le tirant à nouveau, vous dépensez uniquement le prix de la poudre. »
-— `ADE II 02 l.684-693`
+— `ADE II 02 l.681-690`
 
 ### Armures des ogres
 
@@ -7873,7 +7873,7 @@ Le topic [armes-melee-tables] écarte explicitement ces armes (« relèvent de l
 | Pansière ogre* | 20 CO | 4 | Rare | – | Corps | 3 | Impénétrable |
 
 *« Les pansières des ogres sont particulièrement adaptées à leur anatomie. Même si elles étaient réduites, elles n'offriraient qu'une protection partielle aux races dont les organes vitaux ne se trouvent pas dans leur ventre. »
-— `ADE II 02 l.694-701`
+— `ADE II 02 l.691-698`
 
 ### Personnalisations de massue
 
@@ -7883,40 +7883,40 @@ Une **massue ogre** ou une **grande massue ogre** peut être personnalisée d'un
 - **Pointes rouillées** : l'arme gagne l'Atout **Perforante**.
 - **Lames récupérées** : l'arme gagne l'Atout **Taille**.
 
-— `ADE II 02 l.724-726`
+— `ADE II 02 l.721-723`
 
 ### Règles spéciales par arme
 
-- **Poing de fer** — « énorme gantelet » d'art du combat de fosse. **Solidement fixé** au poing de l'ogre : il **ne pourra pas en être désarmé**. La main équipée du poing de fer peut tout de même tenir une arme ou effectuer des actions simples ([ADE II 02 l.738]).
-- **Pistolet ogre** — version améliorée de l'équivalent Impérial, utilise les mêmes munitions et la même poudre qu'une arme typique à poudre noire (**WFJDR** p. 297). Suffisamment solide pour **servir d'arme simple** ; il **ne se brise qu'en cas de Maladresse** ([ADE II 02 l.734]).
-- **Lance-harpon** — tire une énorme flèche de la taille d'une lance attachée à une longue corde, sans mécanisme de rappel (l'ogre saisit la corde et tire sa proie à la main). Il peut être utilisé avec les Compétences **Projectiles (Arbalète)** ou **Projectiles (Entraves)** sans pénalité. **Si la corde est séparée de la flèche, la portée passe à 60 et l'arme ne possède plus l'Atout Immobilisante** ([ADE II 02 l.720]).
-- **Piège à chaînes** — mâchoires métalliques à ressort au bout d'une longue chaîne robuste ; outil de chasse lancé sur la cible puis ramené ([ADE II 02 l.730]).
-- **Grande lance** — javelots massifs et rudimentaires des chasseurs ogres pourchassant les grandes bêtes des Montagnes des Larmes ([ADE II 02 l.716]).
-- **Canon crache-plomb** — summum de l'ingénierie ogre, chargé par la culasse, déclenché par une mèche ; bombarde tout ce que le porteur a sous la main (chaînes, briques, grenailles de plomb, pierres, clous rouillés) ou de véritables boulets de canon récupérés sur le champ de bataille ([ADE II 02 l.712]).
-- **Massues ogres** — les armes les plus simples ; les ogres parcourent champs de bataille, forêts et cimetières pour trouver une bonne massue solide et les matériaux pour l'adapter (cf. Personnalisations ci-dessus) ([ADE II 02 l.724]).
-- **Pansière** — faite de métal, bois dur, os ou cuir ; protège le ventre, siège de la plupart des organes vitaux de l'ogre, et sert de support aux symboles militaires/religieux (souvent la Gueule, un anneau de dents déchiquetées) ([ADE II 02 l.746]).
+- **Poing de fer** — « énorme gantelet » d'art du combat de fosse. **Solidement fixé** au poing de l'ogre : il **ne pourra pas en être désarmé**. La main équipée du poing de fer peut tout de même tenir une arme ou effectuer des actions simples ([ADE II 02 l.735]).
+- **Pistolet ogre** — version améliorée de l'équivalent Impérial, utilise les mêmes munitions et la même poudre qu'une arme typique à poudre noire (**WFJDR** p. 297). Suffisamment solide pour **servir d'arme simple** ; il **ne se brise qu'en cas de Maladresse** ([ADE II 02 l.731]).
+- **Lance-harpon** — tire une énorme flèche de la taille d'une lance attachée à une longue corde, sans mécanisme de rappel (l'ogre saisit la corde et tire sa proie à la main). Il peut être utilisé avec les Compétences **Projectiles (Arbalète)** ou **Projectiles (Entraves)** sans pénalité. **Si la corde est séparée de la flèche, la portée passe à 60 et l'arme ne possède plus l'Atout Immobilisante** ([ADE II 02 l.717]).
+- **Piège à chaînes** — mâchoires métalliques à ressort au bout d'une longue chaîne robuste ; outil de chasse lancé sur la cible puis ramené ([ADE II 02 l.727]).
+- **Grande lance** — javelots massifs et rudimentaires des chasseurs ogres pourchassant les grandes bêtes des Montagnes des Larmes ([ADE II 02 l.713]).
+- **Canon crache-plomb** — summum de l'ingénierie ogre, chargé par la culasse, déclenché par une mèche ; bombarde tout ce que le porteur a sous la main (chaînes, briques, grenailles de plomb, pierres, clous rouillés) ou de véritables boulets de canon récupérés sur le champ de bataille ([ADE II 02 l.709]).
+- **Massues ogres** — les armes les plus simples ; les ogres parcourent champs de bataille, forêts et cimetières pour trouver une bonne massue solide et les matériaux pour l'adapter (cf. Personnalisations ci-dessus) ([ADE II 02 l.721]).
+- **Pansière** — faite de métal, bois dur, os ou cuir ; protège le ventre, siège de la plupart des organes vitaux de l'ogre, et sert de support aux symboles militaires/religieux (souvent la Gueule, un anneau de dents déchiquetées) ([ADE II 02 l.743]).
 
 ### Versions « taille ogre » des possessions ordinaires (Un Lourd Fardeau)
 
-À distinguer des armes propres ci-dessus : la version ogre de la plupart des possessions humaines **vaut deux fois l'Encombrement classique et coûte deux fois plus cher**. De plus, un ogre mange et boit au moins deux fois plus qu'un humain par jour, et ne ressent aucun effet des drogues/poisons « à moins qu'on lui administre deux fois la dose standard ». En contrepartie, **un ogre peut porter deux fois l'Encombrement normal d'un humain : (Bonus de Force + Bonus d'Endurance) × 2** ([ADE II 02 l.751]).
+À distinguer des armes propres ci-dessus : la version ogre de la plupart des possessions humaines **vaut deux fois l'Encombrement classique et coûte deux fois plus cher**. De plus, un ogre mange et boit au moins deux fois plus qu'un humain par jour, et ne ressent aucun effet des drogues/poisons « à moins qu'on lui administre deux fois la dose standard ». En contrepartie, **un ogre peut porter deux fois l'Encombrement normal d'un humain : (Bonus de Force + Bonus d'Endurance) × 2** ([ADE II 02 l.748]).
 
-Un ogre subit **-20 à tous les Tests** lorsqu'il tente d'utiliser des possessions non prévues pour sa taille, « en plus de trouver certaines choses impossibles à faire » (ex. un doigt d'ogre ne peut presser la détente d'un pistolet à répétition humain) ([ADE II 02 l.753]).
+Un ogre subit **-20 à tous les Tests** lorsqu'il tente d'utiliser des possessions non prévues pour sa taille, « en plus de trouver certaines choses impossibles à faire » (ex. un doigt d'ogre ne peut presser la détente d'un pistolet à répétition humain) ([ADE II 02 l.750]).
 
 **Sources RAW** :
 - `ADE II 02 l.649-651` — Équipement des ogres : armes/armures propres aux ogres, réservées aux ogres, Enc. non doublé, inutilisables par Moyens/Petits (CONSOLIDE).
-- `ADE II 02 l.654-664`, l.703 — Table « Armes de Corps à corps des ogres » verbatim (Massue ogre, Poing de fer, Grande massue ogre 2M) + notes de disponibilité et de personnalisation.
-- `ADE II 02 l.666-680` — Table « Armes à distance des ogres » verbatim (Lance-harpon, Piège à chaînes, Grande lance, Canon crache-plomb 2M, Pistolet ogre).
-- `ADE II 02 l.682-692` — Table « Munitions des ogres » verbatim (Harpon, Balle crache-plomb, Boulet crache-plomb) + note de récupération du boulet.
-- `ADE II 02 l.694-701` — Table « Armures des ogres » verbatim (Pansière ogre, PA 3, Impénétrable).
-- `ADE II 02 l.720` — Lance-harpon : Projectiles (Arbalète/Entraves) sans pénalité ; corde séparée → portée 60 et perte de l'Atout Immobilisante.
-- `ADE II 02 l.724-726` — Description des massues + 3 personnalisations (Plaques de métal → Assommante ; Pointes rouillées → Perforante ; Lames récupérées → Taille).
-- `ADE II 02 l.714-738` — Règles spéciales par arme (Grande lance, Piège à chaînes, Lance-harpon, Pistolet ogre incassable sauf Maladresse, Poing de fer non désarmable).
-- `ADE II 02 l.740-746` — Description des armures (seule la pansière vise la protection ; anatomie ogre).
-- `ADE II 02 l.749-753` — Un Lourd Fardeau : versions « taille ogre » (Enc. ×2, prix ×2, port ×2, dose poison ×2, -20 hors-taille).
+- `ADE II 02 l.654-664`, l.700 — Table « Armes de Corps à corps des ogres » verbatim (Massue ogre, Poing de fer, Grande massue ogre 2M) + notes de disponibilité et de personnalisation.
+- `ADE II 02 l.666-677` — Table « Armes à distance des ogres » verbatim (Lance-harpon, Piège à chaînes, Grande lance, Canon crache-plomb 2M, Pistolet ogre).
+- `ADE II 02 l.679-689` — Table « Munitions des ogres » verbatim (Harpon, Balle crache-plomb, Boulet crache-plomb) + note de récupération du boulet.
+- `ADE II 02 l.691-698` — Table « Armures des ogres » verbatim (Pansière ogre, PA 3, Impénétrable).
+- `ADE II 02 l.717` — Lance-harpon : Projectiles (Arbalète/Entraves) sans pénalité ; corde séparée → portée 60 et perte de l'Atout Immobilisante.
+- `ADE II 02 l.721-723` — Description des massues + 3 personnalisations (Plaques de métal → Assommante ; Pointes rouillées → Perforante ; Lames récupérées → Taille).
+- `ADE II 02 l.711-735` — Règles spéciales par arme (Grande lance, Piège à chaînes, Lance-harpon, Pistolet ogre incassable sauf Maladresse, Poing de fer non désarmable).
+- `ADE II 02 l.737-743` — Description des armures (seule la pansière vise la protection ; anatomie ogre).
+- `ADE II 02 l.746-750` — Un Lourd Fardeau : versions « taille ogre » (Enc. ×2, prix ×2, port ×2, dose poison ×2, -20 hors-taille).
 
-> « Toutefois, il est suffisamment solide pour servir d'arme simple et ne se brise qu'en cas de Maladresse. » — `ADE II 02 l.734` (Pistolet ogre)
+> « Toutefois, il est suffisamment solide pour servir d'arme simple et ne se brise qu'en cas de Maladresse. » — `ADE II 02 l.731` (Pistolet ogre)
 
-> « Le poing de fer est solidement fixé à celui de l'ogre, de sorte qu'il ne pourra pas en être désarmé. » — `ADE II 02 l.738`
+> « Le poing de fer est solidement fixé à celui de l'ogre, de sorte qu'il ne pourra pas en être désarmé. » — `ADE II 02 l.735`
 
 **Voir aussi** : armes-melee-tables ; armes-distance-munitions-tables ; armures-tables ; atouts-defauts-armes ; ogres-regles-de-taille (Frappe Mortelle / Peur / Désengagement)
 
@@ -7934,7 +7934,7 @@ Le supplément *La Mer des Griffes* (chapitres 12-13) ajoute un sous-système de
 
 ### Profil défensif d'un navire (E / BE / B / BB)
 
-Chaque bateau a un score d'**Endurance (E)** et un score de **Blessures (B)** (`MDG 12 l.58-66`, `MDG 13 l.569`) :
+Chaque bateau a un score d'**Endurance (E)** et un score de **Blessures (B)** (`MDG 12 l.58-66`, `MDG 13 l.567`) :
 
 - **Endurance (E)** : sert à savoir s'il peut résister à des Dégâts. **Le premier chiffre de l'Endurance est le Bonus d'Endurance (BE)** du bateau, qui est **déduit de tous les Dégâts qui lui sont infligés** avant de les appliquer aux Blessures (`MDG 12 l.60`).
 - **Blessures (B)** : comme pour un Personnage, indique quelle quantité de Dégâts le bateau peut subir. **Le nombre des dizaines des Blessures restantes est le Bonus de Blessures (BB)** ; ce Bonus est basé sur les Blessures **actuelles**, donc il peut **changer au cours d'une rencontre** (`MDG 12 l.62-66`).
@@ -7945,7 +7945,7 @@ Le **Blindage** (Amélioration de coque) fonctionne comme une armure : les Dég�
 
 ### Localisation des Dégâts sur un bateau
 
-Pour déterminer la Localisation, **inversez le résultat du jet d'attaque** comme dans un combat livré entre Personnages, **ou lancez 1d100**, puis consultez la colonne adaptée au type de propulsion (`MDG 13 l.571`) :
+Pour déterminer la Localisation, **inversez le résultat du jet d'attaque** comme dans un combat livré entre Personnages, **ou lancez 1d100**, puis consultez la colonne adaptée au type de propulsion (`MDG 13 l.569`) :
 
 | d100 | Bateau à avirons | Bateau à voile | Bateau à avirons et à voile |
 |---|---|---|---|
@@ -7956,19 +7956,19 @@ Pour déterminer la Localisation, **inversez le résultat du jet d'attaque** com
 | 66-84 | Équipements | Équipements | Équipements |
 | 85-00 | Cargaison | Cargaison | Cargaison |
 
-— `MDG 13 l.575-582`
+— `MDG 13 l.573-580`
 
-Un coup sur l'**Équipage** signifie qu'un membre d'équipage **exposé** au coup est touché (résolu comme un combat normal). **Si aucun membre d'équipage n'était exposé, le coup touche la Coque.** Sur un bateau non ponté (ex. chaloupe), un coup à l'Équipage peut toucher la Cargaison au lieu d'un matelot (`MDG 13 l.584`). Sauf précision contraire, les coups d'une **collision** touchent toujours la **Coque** (`MDG 13 l.464`).
+Un coup sur l'**Équipage** signifie qu'un membre d'équipage **exposé** au coup est touché (résolu comme un combat normal). **Si aucun membre d'équipage n'était exposé, le coup touche la Coque.** Sur un bateau non ponté (ex. chaloupe), un coup à l'Équipage peut toucher la Cargaison au lieu d'un matelot (`MDG 13 l.582`). Sauf précision contraire, les coups d'une **collision** touchent toujours la **Coque** (`MDG 13 l.462`).
 
 ### Tirs de petites armes contre un navire
 
-Les tirs de **petites armes** (armes à projectiles autres que l'artillerie) n'infligent généralement **pas assez de Dégâts pour affecter le vaisseau**, mais ils ont une chance de blesser un membre d'équipage exposé — il peut donc valoir la peine de lancer les dés au cas où un matelot serait touché (`MDG 13 l.605`). Le MJ (ou le Joueur) décide si l'on vise **un membre d'équipage précis** (souvent difficile, des parties du bateau lui servant de couvert) ou **le navire** (cible plus grande, mais la plupart des projectiles frappent des structures qui les ignorent, seuls quelques coups de chance touchant l'équipage) (`MDG 13 l.607`).
+Les tirs de **petites armes** (armes à projectiles autres que l'artillerie) n'infligent généralement **pas assez de Dégâts pour affecter le vaisseau**, mais ils ont une chance de blesser un membre d'équipage exposé — il peut donc valoir la peine de lancer les dés au cas où un matelot serait touché (`MDG 13 l.603`). Le MJ (ou le Joueur) décide si l'on vise **un membre d'équipage précis** (souvent difficile, des parties du bateau lui servant de couvert) ou **le navire** (cible plus grande, mais la plupart des projectiles frappent des structures qui les ignorent, seuls quelques coups de chance touchant l'équipage) (`MDG 13 l.605`).
 
 ### Attaques de corps à corps contre un navire
 
-Si des ennemis attaquent **directement l'équipage**, c'est géré comme un combat entre Personnages. Toute attaque de corps à corps portée contre **une autre partie du bateau touche automatiquement**, et l'attaquant peut **choisir la Localisation visée**, à condition de pouvoir l'atteindre (`MDG 13 l.612`).
+Si des ennemis attaquent **directement l'équipage**, c'est géré comme un combat entre Personnages. Toute attaque de corps à corps portée contre **une autre partie du bateau touche automatiquement**, et l'attaquant peut **choisir la Localisation visée**, à condition de pouvoir l'atteindre (`MDG 13 l.610`).
 
-Les armes de corps à corps ne sont pas conçues pour endommager un bateau, mais on peut en dégrader un sur une longue période. Le **BE du navire est ajusté selon le Tableau de comparaison des Tailles** (taille du navire vs taille de l'attaquant) ; une **case vide = aucun Dégât possible**. Ce tableau **remplace** les modificateurs de Taille normaux pour les Dégâts (`MDG 13 l.614-616`) :
+Les armes de corps à corps ne sont pas conçues pour endommager un bateau, mais on peut en dégrader un sur une longue période. Le **BE du navire est ajusté selon le Tableau de comparaison des Tailles** (taille du navire vs taille de l'attaquant) ; une **case vide = aucun Dégât possible**. Ce tableau **remplace** les modificateurs de Taille normaux pour les Dégâts (`MDG 13 l.612-614`) :
 
 | Taille du navire \ Attaquant | Minuscule | Très Petite | Petite | Moyenne | Grande | Énorme | Monstrueuse |
 |---|---|---|---|---|---|---|---|
@@ -7980,25 +7980,25 @@ Les armes de corps à corps ne sont pas conçues pour endommager un bateau, mais
 | Énorme | – | – | – | – | – | – | 4 × BE |
 | Monstrueuse | – | – | – | – | – | – | – |
 
-— `MDG 13 l.618-637` (ex. : un halfling de Petite Taille attaquant une chaloupe Minuscule → le bateau **triple** son BE ; le même halfling contre un Grand bateau → **aucun Dégât**.)
+— `MDG 13 l.616-635` (ex. : un halfling de Petite Taille attaquant une chaloupe Minuscule → le bateau **triple** son BE ; le même halfling contre un Grand bateau → **aucun Dégât**.)
 
 ### Réparer un navire
 
-Les Dégâts se réparent **définitivement** sur un Test de **Métier (Constructeur de navires)** (ou **Métier (Charpentier)** à −10). Un constructeur naval PNJ répare pour 1 CO par Blessure ; chaque Test réussi prend **1d10 heures** et restaure **1d10 Blessures**. Les Dégâts à la **Coque** ne se réparent définitivement qu'**en cale sèche / quai sec** (`MDG 13 l.641-643`). Des **réparations temporaires** (sans cale sèche) sont possibles via un Test de **Métier (Constructeur de navires/Charpentier)** de **Complexe (−10)** à **Très Difficile (−30)** : chaque réparation prend 1 h et restaure 1d10 Blessures, mais le navire doit ensuite réussir un **Test d'Endurance** par jour de voyage et avant chaque Test de Manœuvre, chaque échec infligeant **1d10−4 Dégâts** (la réparation cède) (`MDG 13 l.649-651`).
+Les Dégâts se réparent **définitivement** sur un Test de **Métier (Constructeur de navires)** (ou **Métier (Charpentier)** à −10). Un constructeur naval PNJ répare pour 1 CO par Blessure ; chaque Test réussi prend **1d10 heures** et restaure **1d10 Blessures**. Les Dégâts à la **Coque** ne se réparent définitivement qu'**en cale sèche / quai sec** (`MDG 13 l.639-641`). Des **réparations temporaires** (sans cale sèche) sont possibles via un Test de **Métier (Constructeur de navires/Charpentier)** de **Complexe (−10)** à **Très Difficile (−30)** : chaque réparation prend 1 h et restaure 1d10 Blessures, mais le navire doit ensuite réussir un **Test d'Endurance** par jour de voyage et avant chaque Test de Manœuvre, chaque échec infligeant **1d10−4 Dégâts** (la réparation cède) (`MDG 13 l.647-649`).
 
 **Sources RAW** :
 - `MDG 12 l.58-66` — Caractéristiques défensives d'un navire : Endurance (1er chiffre = BE déduit de tous les Dégâts), Blessures (dizaines des Blessures restantes = BB, variable en cours de rencontre).
 - `MDG 12 l.223` — Bélier : 5 PA protégeant des Dégâts d'une collision/attaque venant de l'avant (+ bonus à l'Indice de Collision, cf. topic Collisions).
 - `MDG 12 l.234-238` — Blindage de coque : réduit les Dégâts Coque des PA puis du BE ; ne peut pas être sacrifié contre un Critique ; Bronze 1 PA, Fer 2 PA (perdus si Sali).
-- `MDG 13 l.569-571` — Endurance modifie les Dégâts, Blessures = encaisse ; Localisation = jet d'attaque inversé ou 1d100.
-- `MDG 13 l.575-584` — Tableau de Localisation des Dégâts pour un bateau (3 colonnes selon propulsion) ; coup à l'Équipage = matelot exposé sinon Coque ; bateau non ponté → peut toucher la Cargaison.
-- `MDG 13 l.605-607` — Tirs de petites armes : Dégâts insuffisants contre la coque mais peuvent blesser un matelot exposé ; viser un matelot précis vs viser le navire.
-- `MDG 13 l.612-616` — Attaques de corps à corps : auto-touche d'une partie du bateau, choix de la Localisation ; BE ajusté par le Tableau de comparaison des Tailles (remplace les modificateurs de Taille normaux).
-- `MDG 13 l.618-637` — Tableau de comparaison des Tailles (navire vs attaquant → multiplicateur du BE ou aucun Dégât).
-- `MDG 13 l.641-651` — Réparer les navires : Métier (Constructeur de navires / Charpentier −10), 1d10 h / 1d10 Blessures, Coque en cale sèche ; réparations temporaires (Test d'Endurance par jour/Manœuvre, 1d10−4 Dégâts si échec).
-- `MDG 13 l.464` — Sauf précision contraire, les coups d'une collision touchent toujours la Coque.
+- `MDG 13 l.567-569` — Endurance modifie les Dégâts, Blessures = encaisse ; Localisation = jet d'attaque inversé ou 1d100.
+- `MDG 13 l.573-582` — Tableau de Localisation des Dégâts pour un bateau (3 colonnes selon propulsion) ; coup à l'Équipage = matelot exposé sinon Coque ; bateau non ponté → peut toucher la Cargaison.
+- `MDG 13 l.603-605` — Tirs de petites armes : Dégâts insuffisants contre la coque mais peuvent blesser un matelot exposé ; viser un matelot précis vs viser le navire.
+- `MDG 13 l.610-614` — Attaques de corps à corps : auto-touche d'une partie du bateau, choix de la Localisation ; BE ajusté par le Tableau de comparaison des Tailles (remplace les modificateurs de Taille normaux).
+- `MDG 13 l.616-635` — Tableau de comparaison des Tailles (navire vs attaquant → multiplicateur du BE ou aucun Dégât).
+- `MDG 13 l.639-649` — Réparer les navires : Métier (Constructeur de navires / Charpentier −10), 1d10 h / 1d10 Blessures, Coque en cale sèche ; réparations temporaires (Test d'Endurance par jour/Manœuvre, 1d10−4 Dégâts si échec).
+- `MDG 13 l.462` — Sauf précision contraire, les coups d'une collision touchent toujours la Coque.
 
-> « Les armes de corps à corps ne sont pas conçues pour infliger des Dégâts aux bateaux, mais il est tout de même possible d'en dégrader un de cette manière sur une longue période. » — `MDG 13 l.614`
+> « Les armes de corps à corps ne sont pas conçues pour infliger des Dégâts aux bateaux, mais il est tout de même possible d'en dégrader un de cette manière sur une longue période. » — `MDG 13 l.612`
 
 **Voir aussi** : Coups Critiques sur un navire (MDG) ; Collisions, Indice de Collision et béliers (MDG) ; Artillerie navale (MDG) ; Taille : catégories et modificateurs de combat ; Tableau de Localisation humanoïde ; Armures : table, PA, dégâts et réparation ; Résolution d'une attaque : les 4 étapes (jet inversé → Localisation).
 
@@ -8010,29 +8010,29 @@ Un navire subit ses propres **Blessures Critiques**, distinctes de celles d'un P
 
 ### Déclenchement d'un Critique
 
-Un navire subit un Critique dans **deux cas** (`MDG 13 l.656`) :
+Un navire subit un Critique dans **deux cas** (`MDG 13 l.654`) :
 - un **jet d'attaque réussi donne un double** ;
 - **tout coup porté une fois les Blessures du vaisseau tombées à 0** est un Critique.
 
-On détermine la Localisation endommagée, on lance le **d10** dans la table de Critiques **de cette Localisation**, et on applique les effets (`MDG 13 l.664`). Les modèles de bateau variant, si la description d'un Critique ne colle pas au vaisseau, **utiliser le Critique le plus proche en gravité** (`MDG 13 l.656`). Les Critiques sur l'**Équipage** suivent les règles de Critiques des Personnages (WFJDR p.172 ou *Aux Armes !* p.80) (`MDG 13 l.660`). La **propulsion à vapeur** : un Critique à la Coque déclenche aussi un jet sur la table *Panne de Vapeur* (`MDG 12 l.315`).
+On détermine la Localisation endommagée, on lance le **d10** dans la table de Critiques **de cette Localisation**, et on applique les effets (`MDG 13 l.662`). Les modèles de bateau variant, si la description d'un Critique ne colle pas au vaisseau, **utiliser le Critique le plus proche en gravité** (`MDG 13 l.654`). Les Critiques sur l'**Équipage** suivent les règles de Critiques des Personnages (WFJDR p.172 ou *Aux Armes !* p.80) (`MDG 13 l.658`). La **propulsion à vapeur** : un Critique à la Coque déclenche aussi un jet sur la table *Panne de Vapeur* (`MDG 12 l.315`).
 
 ### Effet générique : Éclats (Indice)
 
-Pendant un combat naval, l'équipage souffre des volées d'éclats de bois. Si un Critique donne **Éclats (Indice)**, un **nombre de membres d'équipage égal à l'Indice** sont touchés et subissent chacun **9 Dégâts** (`MDG 13 l.668`).
+Pendant un combat naval, l'équipage souffre des volées d'éclats de bois. Si un Critique donne **Éclats (Indice)**, un **nombre de membres d'équipage égal à l'Indice** sont touchés et subissent chacun **9 Dégâts** (`MDG 13 l.666`).
 
 ### Effet générique : Voie d'eau (Indice)
 
-Un vaisseau percé d'une **Voie d'eau** prend l'eau. Le MJ ajoute l'Indice à un **total cumulé qui augmente à chaque Round** (`MDG 13 l.672`) :
+Un vaisseau percé d'une **Voie d'eau** prend l'eau. Le MJ ajoute l'Indice à un **total cumulé qui augmente à chaque Round** (`MDG 13 l.670`) :
 - quand ce total atteint **la moitié de l'Endurance** du bateau : −1 M et −1 DR à tous les Tests de Navigation (alourdi par l'eau) ; tous les **Sabords doivent être fermés**, sinon le total augmente de 1 ;
-- quand le total **égale l'Endurance** du navire : **il coule** (`MDG 13 l.674`).
+- quand le total **égale l'Endurance** du navire : **il coule** (`MDG 13 l.672`).
 
-L'équipage écope pour faire baisser le total : chaque membre qui écope **dix Rounds** effectue un **Test de Force Intermédiaire (+0)** et réduit le total cumulé **de 1 par DR positif** (`MDG 13 l.676`). Sauf cargaison étanche, elle perd 1d10 % de sa valeur par Tour jusqu'à colmatage (`MDG 13 l.672`).
+L'équipage écope pour faire baisser le total : chaque membre qui écope **dix Rounds** effectue un **Test de Force Intermédiaire (+0)** et réduit le total cumulé **de 1 par DR positif** (`MDG 13 l.674`). Sauf cargaison étanche, elle perd 1d10 % de sa valeur par Tour jusqu'à colmatage (`MDG 13 l.670`).
 
-> « Quand l'Indice devient égal au score d'Endurance du navire, il coule. » — `MDG 13 l.674`
+> « Quand l'Indice devient égal au score d'Endurance du navire, il coule. » — `MDG 13 l.672`
 
 ### Effet générique : États *En flammes* et propagation du feu
 
-Un État *En flammes* affecte un navire « à peu près de la même manière qu'un personnage » : le bateau subit **1 Blessure par tour et par État *En flammes***, et **un même État *En flammes* ne peut affecter qu'une seule Localisation à la fois** (`MDG 13 l.588`). Comme les navires sont en bois et chargés de substances inflammables, le feu peut s'emballer : on note l'**intensité initiale** (nombre d'États *En flammes* sur une Localisation autre que l'Équipage) et, à la fin de chaque Tour, on lance le d10 dans la table *Intensité du feu* (`MDG 13 l.590`). Un incendie dans la cale **gâte 1d10 points d'Encombrement de cargaison par Tour et par État** (sauf cargaison résistante au feu) (`MDG 13 l.592`).
+Un État *En flammes* affecte un navire « à peu près de la même manière qu'un personnage » : le bateau subit **1 Blessure par tour et par État *En flammes***, et **un même État *En flammes* ne peut affecter qu'une seule Localisation à la fois** (`MDG 13 l.586`). Comme les navires sont en bois et chargés de substances inflammables, le feu peut s'emballer : on note l'**intensité initiale** (nombre d'États *En flammes* sur une Localisation autre que l'Équipage) et, à la fin de chaque Tour, on lance le d10 dans la table *Intensité du feu* (`MDG 13 l.588`). Un incendie dans la cale **gâte 1d10 points d'Encombrement de cargaison par Tour et par État** (sauf cargaison résistante au feu) (`MDG 13 l.590`).
 
 | d10 | Effet |
 |---|---|
@@ -8041,11 +8041,11 @@ Un État *En flammes* affecte un navire « à peu près de la même manière qu'
 | 5-8 — Intense | Lancez 1d10 et **ajoutez** le résultat à l'intensité. |
 | 9-10 — Grandissant | L'intensité ne change pas mais le feu **se répand sur une 2e Localisation** (jet sur la table de Localisation des Dégâts) avec **1d10 États *En flammes***. Si la Localisation est déjà en feu ou tombe sur l'Équipage, appliquer *Intense* à la place. |
 
-— `MDG 13 l.596-601`
+— `MDG 13 l.594-599`
 
 ### Effet générique : Tomber du gréement
 
-Plusieurs Critiques peuvent faire **tomber un Personnage du gréement** ; ceux dans le nid-de-pie testent aussi et tombent de plus haut (`MDG 13 l.680`) :
+Plusieurs Critiques peuvent faire **tomber un Personnage du gréement** ; ceux dans le nid-de-pie testent aussi et tombent de plus haut (`MDG 13 l.678`) :
 
 | Taille du bateau | Chute du gréement | Chute du nid-de-pie |
 |---|---|---|
@@ -8053,36 +8053,36 @@ Plusieurs Critiques peuvent faire **tomber un Personnage du gréement** ; ceux d
 | Moyenne à Grande | 2d10 m | 25 m |
 | Énorme à Monstrueuse | 3d10 m | 40 m |
 
-— `MDG 13 l.684-688`
+— `MDG 13 l.682-686`
 
 ### Tables de Critiques par Localisation (d10)
 
-Chaque table donne des **Blessures (T = effet temporaire), un effet et une Réparation** (Tests étendus, à n'effectuer que si la réparation est limitée dans le temps — sinon elle prend un nombre d'heures = score du d10) (`MDG 13 l.692`) :
+Chaque table donne des **Blessures (T = effet temporaire), un effet et une Réparation** (Tests étendus, à n'effectuer que si la réparation est limitée dans le temps — sinon elle prend un nombre d'heures = score du d10) (`MDG 13 l.690`) :
 
-- **Cargaison** : 1-2 *Ballots à la mer* (1d100 pts Enc perdus, Éclats 2) · 3-4 *Au feu dans la cale !* (1 État *En flammes* sur la Cargaison) · 5-6 *Cargaison endommagée* (1d100 pts détruits, Éclats 4) · 7-8 *Cargaison détruite* (2d100 pts, Éclats 6) · 9-10 *Explosion du dépôt de munitions* (3 États *En flammes* sur la Cargaison **+ 1d10 Critiques sur la Coque** si poudre noire stockée ; sinon énorme incendie = 3 États *En flammes*) (`MDG 13 l.698-702`).
-- **Gréement** : 1 *Cordages rompus* · 2 *Voiles trouées* (−1 M Voile, −1 DR Voile) · 3 *Vergue détachée* (M Voile **divisé par 2**, −1 DR) · 4 *Voiles déchirées* (−2 M Voile, −1 DR) · 5 *Beaupré brisé* (plus de Clinfoc, Éclats 2) · 6 *Gréement dégradé* (−2 DR Escalade/Voile) · 7 *Voiles détruites* (**plus de déplacement à la voile**) · 8 *Mât fissuré* (Éclats 6 ; Test de Résistance Facile par Tour, échec → *Mât brisé*) · 9 *Vergue brisée* (plus de voile, Éclats 8) · 10 *Mât brisé* (plus de voile, Éclats 10 ; voile improvisée à 25 % via Test d'équipage étendu d'Entretien Difficile (−20), 80 DR) (`MDG 13 l.709-718`).
-- **Coque** : 1 *Coque abîmée* (retire le bonus de Lissage) · 2 *Barre abîmée* (prochain Test de Manœuvre raté à −3 DR ou pire → barre brisée) · 3 *Coque dégradée* (Éclats 4) · 4 *Dommages sous la ligne de flottaison* (−1 DR Man) · 5 *Gouvernail endommagé* (−1 Man, Éclats 1) · 6 *Quille déchiquetée* (−1 DR à **tous** les Tests de Navigation) · 7 *Gouvernail brisé* (−3 Man, Éclats 3) · 8 *Voie d'eau au-dessus de la ligne de flottaison* (**Voie d'eau 1**, Éclats 6) · 9 *Voie d'eau au niveau de la ligne de flottaison* (**Voie d'eau 2**, Éclats 4) · 10 *Voie d'eau en dessous de la ligne de flottaison* (**Voie d'eau 4**, Éclats 2) (`MDG 13 l.725-744`).
-- **Avirons** : 1-2 *Bancs dispersés* (plus de rame jusqu'à remise en place) · 3-4 *Avirons dégradés* (−1 M Avirons, −1 DR Ramer, Éclats 2) · 5-6 *Tolets abîmés* (−1 M Avirons, −1 DR Ramer, −2 DR Man, Éclats 4) · 7-8 *Avirons brisés* (−2 M Avirons, −2 DR Ramer, Éclats 5) · 9-10 *Bancs fracassés* (plus de rame, Éclats 6) (`MDG 13 l.749-756`).
-- **Équipements** : 1-2 *Cabestan bloqué* (ancre coincée) · 3-4 *Canon détaché* (équipage du canon : Athlétisme Intermédiaire sinon 12 Dégâts) · 5-6 *Ancre perdue* · 7-8 *Canon perdu* (un gros canon, ou un pierrier à défaut, passe par-dessus bord) · 9-10 *Embarcation de bord perdue* (`MDG 13 l.760-766`).
+- **Cargaison** : 1-2 *Ballots à la mer* (1d100 pts Enc perdus, Éclats 2) · 3-4 *Au feu dans la cale !* (1 État *En flammes* sur la Cargaison) · 5-6 *Cargaison endommagée* (1d100 pts détruits, Éclats 4) · 7-8 *Cargaison détruite* (2d100 pts, Éclats 6) · 9-10 *Explosion du dépôt de munitions* (3 États *En flammes* sur la Cargaison **+ 1d10 Critiques sur la Coque** si poudre noire stockée ; sinon énorme incendie = 3 États *En flammes*) (`MDG 13 l.696-700`).
+- **Gréement** : 1 *Cordages rompus* · 2 *Voiles trouées* (−1 M Voile, −1 DR Voile) · 3 *Vergue détachée* (M Voile **divisé par 2**, −1 DR) · 4 *Voiles déchirées* (−2 M Voile, −1 DR) · 5 *Beaupré brisé* (plus de Clinfoc, Éclats 2) · 6 *Gréement dégradé* (−2 DR Escalade/Voile) · 7 *Voiles détruites* (**plus de déplacement à la voile**) · 8 *Mât fissuré* (Éclats 6 ; Test de Résistance Facile par Tour, échec → *Mât brisé*) · 9 *Vergue brisée* (plus de voile, Éclats 8) · 10 *Mât brisé* (plus de voile, Éclats 10 ; voile improvisée à 25 % via Test d'équipage étendu d'Entretien Difficile (−20), 80 DR) (`MDG 13 l.707-716`).
+- **Coque** : 1 *Coque abîmée* (retire le bonus de Lissage) · 2 *Barre abîmée* (prochain Test de Manœuvre raté à −3 DR ou pire → barre brisée) · 3 *Coque dégradée* (Éclats 4) · 4 *Dommages sous la ligne de flottaison* (−1 DR Man) · 5 *Gouvernail endommagé* (−1 Man, Éclats 1) · 6 *Quille déchiquetée* (−1 DR à **tous** les Tests de Navigation) · 7 *Gouvernail brisé* (−3 Man, Éclats 3) · 8 *Voie d'eau au-dessus de la ligne de flottaison* (**Voie d'eau 1**, Éclats 6) · 9 *Voie d'eau au niveau de la ligne de flottaison* (**Voie d'eau 2**, Éclats 4) · 10 *Voie d'eau en dessous de la ligne de flottaison* (**Voie d'eau 4**, Éclats 2) (`MDG 13 l.723-742`).
+- **Avirons** : 1-2 *Bancs dispersés* (plus de rame jusqu'à remise en place) · 3-4 *Avirons dégradés* (−1 M Avirons, −1 DR Ramer, Éclats 2) · 5-6 *Tolets abîmés* (−1 M Avirons, −1 DR Ramer, −2 DR Man, Éclats 4) · 7-8 *Avirons brisés* (−2 M Avirons, −2 DR Ramer, Éclats 5) · 9-10 *Bancs fracassés* (plus de rame, Éclats 6) (`MDG 13 l.747-754`).
+- **Équipements** : 1-2 *Cabestan bloqué* (ancre coincée) · 3-4 *Canon détaché* (équipage du canon : Athlétisme Intermédiaire sinon 12 Dégâts) · 5-6 *Ancre perdue* · 7-8 *Canon perdu* (un gros canon, ou un pierrier à défaut, passe par-dessus bord) · 9-10 *Embarcation de bord perdue* (`MDG 13 l.758-764`).
 
 **Sources RAW** :
-- `MDG 13 l.656` — Déclenchement d'un Critique (double sur jet réussi ; tout coup à 0 Blessure) ; utiliser le Critique le plus proche en gravité si la description ne colle pas.
-- `MDG 13 l.660` — Critiques sur l'Équipage = règles de Critiques de Personnage (WFJDR p.172 / *Aux Armes !* p.80).
-- `MDG 13 l.664` — Procédure : déterminer la Localisation, lancer le d10 dans la table de cette Localisation.
-- `MDG 13 l.668` — Éclats (Indice) : Indice membres d'équipage touchés, 9 Dégâts chacun.
-- `MDG 13 l.672-676` — Voie d'eau (Indice) : total cumulé +Indice/Round ; ½ Endurance → −1 M / −1 DR Navigation / fermer les Sabords ; = Endurance → coule ; écoper (Force Intermédiaire, −1 par DR sur 10 Rounds) ; cargaison non étanche −1d10 %/Tour.
-- `MDG 13 l.588-592` — États *En flammes* : 1 Blessure/Tour/État, un État = une Localisation ; intensité initiale ; cargaison gâtée 1d10 Enc/Tour/État.
-- `MDG 13 l.596-601` — Table *Intensité du feu* (Mourant / Stable / Intense / Grandissant, propagation sur 2e Localisation).
-- `MDG 13 l.680-688` — Tomber du gréement : table des hauteurs de chute (gréement / nid-de-pie) selon la Taille du bateau.
-- `MDG 13 l.690-692` — Réparation des Critiques : Tests étendus si temps limité, sinon heures = score du d10.
-- `MDG 13 l.696-702` — Blessures Critiques sur la Cargaison (d10).
-- `MDG 13 l.705-718` — Blessures Critiques sur le Gréement (d10).
-- `MDG 13 l.721-744` — Blessures Critiques sur la Coque (d10), dont les trois paliers de Voie d'eau.
-- `MDG 13 l.747-756` — Blessures Critiques sur les Avirons (d10).
-- `MDG 13 l.758-766` — Blessures Critiques sur les Équipements (d10).
+- `MDG 13 l.654` — Déclenchement d'un Critique (double sur jet réussi ; tout coup à 0 Blessure) ; utiliser le Critique le plus proche en gravité si la description ne colle pas.
+- `MDG 13 l.658` — Critiques sur l'Équipage = règles de Critiques de Personnage (WFJDR p.172 / *Aux Armes !* p.80).
+- `MDG 13 l.662` — Procédure : déterminer la Localisation, lancer le d10 dans la table de cette Localisation.
+- `MDG 13 l.666` — Éclats (Indice) : Indice membres d'équipage touchés, 9 Dégâts chacun.
+- `MDG 13 l.670-674` — Voie d'eau (Indice) : total cumulé +Indice/Round ; ½ Endurance → −1 M / −1 DR Navigation / fermer les Sabords ; = Endurance → coule ; écoper (Force Intermédiaire, −1 par DR sur 10 Rounds) ; cargaison non étanche −1d10 %/Tour.
+- `MDG 13 l.586-590` — États *En flammes* : 1 Blessure/Tour/État, un État = une Localisation ; intensité initiale ; cargaison gâtée 1d10 Enc/Tour/État.
+- `MDG 13 l.594-599` — Table *Intensité du feu* (Mourant / Stable / Intense / Grandissant, propagation sur 2e Localisation).
+- `MDG 13 l.678-686` — Tomber du gréement : table des hauteurs de chute (gréement / nid-de-pie) selon la Taille du bateau.
+- `MDG 13 l.688-690` — Réparation des Critiques : Tests étendus si temps limité, sinon heures = score du d10.
+- `MDG 13 l.694-700` — Blessures Critiques sur la Cargaison (d10).
+- `MDG 13 l.703-716` — Blessures Critiques sur le Gréement (d10).
+- `MDG 13 l.719-742` — Blessures Critiques sur la Coque (d10), dont les trois paliers de Voie d'eau.
+- `MDG 13 l.745-754` — Blessures Critiques sur les Avirons (d10).
+- `MDG 13 l.756-764` — Blessures Critiques sur les Équipements (d10).
 - `MDG 12 l.315` — Propulsion à vapeur : un Coup Critique à la Coque déclenche un jet sur la table *Panne de Vapeur*.
 
-> « Quand un jet d'attaque réussi contre un bateau donne un double, il subit un Critique. De plus, tous les coups qui touchent une fois que le score de Blessures d'un vaisseau est tombé à 0 sont des Critiques. » — `MDG 13 l.656`
+> « Quand un jet d'attaque réussi contre un bateau donne un double, il subit un Critique. De plus, tous les coups qui touchent une fois que le score de Blessures d'un vaisseau est tombé à 0 sont des Critiques. » — `MDG 13 l.654`
 
 **Voir aussi** : Combat naval — Endurance, Blessures et Localisation (MDG) ; Artillerie navale (MDG) ; Critiques et Frappe Mortelle ; AA : système alternatif de Blessures et Critiques ; États (En flammes, À terre) ; Escalade, Saut et Chute (chute du gréement).
 
@@ -8094,7 +8094,7 @@ Les **collisions** sont la manœuvre de combat naval offensive de référence (�
 
 ### Repérer et éviter une collision
 
-Le ou les Personnages les mieux placés comme vigie ont **trois chances** de repérer un objet en route de collision. Une fois le péril aperçu, le **Personnage à la barre fait un Test de Manœuvre pour l'éviter** ; la Difficulté dépend de la distance (les périls sous la flottaison sont plus durs à voir, les périls volumineux plus durs à éviter) (`MDG 13 l.427`) :
+Le ou les Personnages les mieux placés comme vigie ont **trois chances** de repérer un objet en route de collision. Une fois le péril aperçu, le **Personnage à la barre fait un Test de Manœuvre pour l'éviter** ; la Difficulté dépend de la distance (les périls sous la flottaison sont plus durs à voir, les périls volumineux plus durs à éviter) (`MDG 13 l.426`) :
 
 | Distance au péril | Test de Perception (repérer) | Test de Manœuvre (éviter) |
 |---|---|---|
@@ -8102,19 +8102,19 @@ Le ou les Personnages les mieux placés comme vigie ont **trois chances** de rep
 | 50 m | Intermédiaire (+0) | Accessible (+20) |
 | 10 m | Accessible (+20) | Complexe (−10) |
 
-— `MDG 13 l.431-435`. Qu'il évite ou percute, le bateau dévie de sa trajectoire — un Test d'Orientation est toujours nécessaire après avoir croisé un péril (`MDG 13 l.438`).
+— `MDG 13 l.430-434`. Qu'il évite ou percute, le bateau dévie de sa trajectoire — un Test d'Orientation est toujours nécessaire après avoir croisé un péril (`MDG 13 l.436`).
 
 ### Indice de Collision et Dégâts d'un choc
 
-Navires et périls ont un **Indice de Collision (IC)** variant selon masse et solidité. **IC = Bonus d'Endurance + nombre de Blessures restantes** (ex. E 20, 15 Blessures → BE 2 + BB 1 = IC 3) (`MDG 13 l.444`).
+Navires et périls ont un **Indice de Collision (IC)** variant selon masse et solidité. **IC = Bonus d'Endurance + nombre de Blessures restantes** (ex. E 20, 15 Blessures → BE 2 + BB 1 = IC 3) (`MDG 13 l.442`).
 
-> « Quand un vaisseau rentre dans un autre, chacun des deux reçoit un nombre de Dégâts égal à l'Indice de Collision de l'autre navire plus le M du navire qui a causé la collision. » — `MDG 13 l.446`
+> « Quand un vaisseau rentre dans un autre, chacun des deux reçoit un nombre de Dégâts égal à l'Indice de Collision de l'autre navire plus le M du navire qui a causé la collision. » — `MDG 13 l.444`
 
-Sauf précision contraire, les coups d'une collision touchent toujours la **Coque** (`MDG 13 l.464`).
+Sauf précision contraire, les coups d'une collision touchent toujours la **Coque** (`MDG 13 l.462`).
 
 ### Facteurs atténuants ou aggravants
 
-Plusieurs facteurs modifient les Dégâts d'un choc (`MDG 13 l.448`) :
+Plusieurs facteurs modifient les Dégâts d'un choc (`MDG 13 l.446`) :
 
 | Facteur | Effet |
 |---|---|
@@ -8127,7 +8127,7 @@ Plusieurs facteurs modifient les Dégâts d'un choc (`MDG 13 l.448`) :
 | Le navire frappé **manœuvre pour aggraver** | Test de Manœuvre ; **DR ajoutés à l'IC des deux**. |
 | **Collision frontale** | Chaque bateau est touché pour Dégâts = IC de l'autre **+ le M total des deux navires**. |
 
-— `MDG 13 l.452-462`
+— `MDG 13 l.450-460`
 
 ### Bélier
 
@@ -8135,20 +8135,20 @@ Un **Bélier** en métal fixé à l'avant fournit **5 PA** au navire contre tout
 
 ### Indices de Collision de l'environnement
 
-Pour résoudre les Dégâts d'un choc contre un péril, le RAW donne des IC types : **Iceberg** IC 25 (M1) (`MDG 13 l.479`) ; **Débris marins** IC 3 (M1, 20 % de s'empêtrer) (`MDG 13 l.485`) ; **Rocher** moyen IC 47 (20 % de s'*Échouer*) (`MDG 13 l.497`) ; **Bas-fonds** IC 10 (40 % de s'*Échouer*) (`MDG 13 l.499`). Au centre d'un **Tourbillon**, le bateau subit des Dégâts de collision **à chaque Round** selon l'IC du tourbillon (Rotation lente IC 4 → Maelstrom primordial IC 50) jusqu'à s'échapper (`MDG 13 l.526`, `MDG 13 l.533-537`, `MDG 13 l.560`).
+Pour résoudre les Dégâts d'un choc contre un péril, le RAW donne des IC types : **Iceberg** IC 25 (M1) (`MDG 13 l.477`) ; **Débris marins** IC 3 (M1, 20 % de s'empêtrer) (`MDG 13 l.483`) ; **Rocher** moyen IC 47 (20 % de s'*Échouer*) (`MDG 13 l.495`) ; **Bas-fonds** IC 10 (40 % de s'*Échouer*) (`MDG 13 l.497`). Au centre d'un **Tourbillon**, le bateau subit des Dégâts de collision **à chaque Round** selon l'IC du tourbillon (Rotation lente IC 4 → Maelstrom primordial IC 50) jusqu'à s'échapper (`MDG 13 l.524`, `MDG 13 l.531-535`, `MDG 13 l.558`).
 
 **Sources RAW** :
-- `MDG 13 l.427-438` — Repérer/éviter une collision : 3 chances de vigie, Test de Manœuvre du barreur, table Gestion des périls (Perception/Manœuvre par distance), Test d'Orientation après.
-- `MDG 13 l.442-446` — Indice de Collision : BE + Blessures restantes ; Dégâts d'un choc = IC de l'autre + M du navire qui cause la collision.
-- `MDG 13 l.448-462` — Facteurs atténuants/aggravants (éloignement, poupe 2 PA, milieu de coque ×2, manœuvres ± DR sur l'IC des deux, collision frontale + M total).
-- `MDG 13 l.464` — Les coups d'une collision touchent toujours la Coque sauf précision contraire.
+- `MDG 13 l.426-436` — Repérer/éviter une collision : 3 chances de vigie, Test de Manœuvre du barreur, table Gestion des périls (Perception/Manœuvre par distance), Test d'Orientation après.
+- `MDG 13 l.440-444` — Indice de Collision : BE + Blessures restantes ; Dégâts d'un choc = IC de l'autre + M du navire qui cause la collision.
+- `MDG 13 l.446-460` — Facteurs atténuants/aggravants (éloignement, poupe 2 PA, milieu de coque ×2, manœuvres ± DR sur l'IC des deux, collision frontale + M total).
+- `MDG 13 l.462` — Les coups d'une collision touchent toujours la Coque sauf précision contraire.
 - `MDG 12 l.223` — Bélier : 5 PA à l'avant + 5 au BE pour l'IC quand il cause la collision de sa proue.
-- `MDG 13 l.479` — Iceberg : M1, IC moyen 25.
-- `MDG 13 l.485` — Débris marins : M1, IC 3, 20 % de s'empêtrer.
-- `MDG 13 l.497-499` — Rocher moyen IC 47 (20 % Échouer) ; Bas-fonds IC 10 (40 % Échouer).
-- `MDG 13 l.526` `MDG 13 l.533-537` `MDG 13 l.560` — Tourbillons : Dégâts de collision par Round selon l'IC (Rotation lente 4 → Maelstrom primordial 50).
+- `MDG 13 l.477` — Iceberg : M1, IC moyen 25.
+- `MDG 13 l.483` — Débris marins : M1, IC 3, 20 % de s'empêtrer.
+- `MDG 13 l.495-497` — Rocher moyen IC 47 (20 % Échouer) ; Bas-fonds IC 10 (40 % Échouer).
+- `MDG 13 l.524` `MDG 13 l.531-535` `MDG 13 l.558` — Tourbillons : Dégâts de collision par Round selon l'IC (Rotation lente 4 → Maelstrom primordial 50).
 
-> « L'Indice de Collision se calcule en additionnant le Bonus d'Endurance du bateau et son nombre de Blessures restantes. » — `MDG 13 l.444`
+> « L'Indice de Collision se calcule en additionnant le Bonus d'Endurance du bateau et son nombre de Blessures restantes. » — `MDG 13 l.442`
 
 **Voir aussi** : Combat naval — Endurance, Blessures et Localisation (MDG) ; Coups Critiques sur un navire (MDG) ; Charge (le pendant terrestre de l'éperonnage) ; Taille : catégories et modificateurs de combat.
 
@@ -8491,7 +8491,7 @@ Huit faveurs de combat des fidèles de Khaine, qu'une blessure de mêlée ouvre.
 - Vol (LDB 85 l.437) : la source dit « une Longue Distance devient une Distance Extrême » ; le topic dit « une Longue Distance devient Extrême » (suppression du deuxième « Distance ») — différence mineure de formulation.
 
 ### Taille : catégories et modificateurs de combat ⚠
-- ZI 'Se cabrer' vs Piétinement dans Taille — RÉSOLU (#474a) : les deux entrées ZI coexistent bien côte à côte avec des économies d'action DISTINCTES (Se cabrer = Action de Mouvement, ZI 14 l.1070/l.1162 ; Piétinement générique = 1 Avantage, ZI 14 l.1075, LDB 85 l.386-387) — ce ne sont PAS deux formulations d'un même coût. Le markdown (corps l.3872 + Récapitulatif l.3913) a été corrigé pour ne plus dire 'même effet' et citer l'Action de Mouvement. Le Trait `se-cabrer` (`src/data/traits.json`) encode désormais ce coût : `freeAttackCost` (`src/noyau/combatManeuvers.ts`), lu par `availableAttacks` et `aiCreatureFreeAttacks`, fait consommer `movementUsed` (plein Mouvement) au lieu de l'Avantage quand le Trait est présent.
+- ZI 'Se cabrer' vs Piétinement dans Taille — RÉSOLU (#474a) : les deux entrées ZI coexistent bien côte à côte avec des économies d'action DISTINCTES (Se cabrer = Action de Mouvement, ZI 14 l.1031/l.1121 ; Piétinement générique = 1 Avantage, ZI 14 l.1036, LDB 85 l.386-387) — ce ne sont PAS deux formulations d'un même coût. Le markdown (corps l.3852 + Récapitulatif l.3893) a été corrigé pour ne plus dire 'même effet' et citer l'Action de Mouvement. Le Trait `se-cabrer` (`src/data/traits.json`) encode désormais ce coût : `freeAttackCost` (`src/noyau/combatManeuvers.ts`), lu par `availableAttacks` et `aiCreatureFreeAttacks`, fait consommer `movementUsed` (plein Mouvement) au lieu de l'Avantage quand le Trait est présent.
 - Parenthèse éditoriale non sourcée — 'donc avant l'absorption Endurance + Armure' : le LDB (l.297) dit uniquement 'cette multiplication est calculée après l'application des modificateurs' sans préciser la relation avec l'absorption BE/PA. L'ajout '(donc avant l'absorption Endurance + Armure)' est une inférence de l'auteur absente du texte RAW. Correcte sur le plan des règles mais non attestée à cette ligne.
 - Inversion des modificateurs non verbatim : la section 'Utiliser les Tailles' du LDB (l.277) dit seulement 'Inversez le procédé si vous voulez rendre une créature plus petite', sans énoncer explicitement '−10 F/E, +5 Ag'. Le Récapitulatif 'Sources RAW' donne ces valeurs chiffrées comme si elles étaient dans la source — il s'agit d'une inférence correcte mais pas d'une citation verbatim.
 - ADE II 2 l.617 — règle supplémentaire omise : ADE II dit qu'un ogre (Taille Grande) peut 'utiliser soit le nombre indiqué sur le dé, soit le DR pour déterminer les Dégâts'. Cette option spécifique aux ogres n'est pas mentionnée dans le markdown. Omission bénigne (le contexte traite la Taille en général, pas les ogres spécifiquement) mais signalable pour exhaustivité.
@@ -8558,7 +8558,7 @@ Huit faveurs de combat des fidèles de Khaine, qu'une blessure de mêlée ouvre.
 Passages de combat repérés au survey mais hors des topics ci-dessus (à reclasser) :
 
 - `ADE II 02 l.623-624` (ADE II) — Si un ogre touche créature de Taille inférieure, peut charger dans son espace et attaquer créature adjacente supplémentaire (max = Bonus Capacité Combat). Pas nécessaire que cible initiale meure.
-- `ADE II 02 l.753` (ADE II) — Ogre subit -20 à tous Tests utilisant possessions non adaptées sa taille. Exemple : doigt ogre ne peut pas presser détente pistolet à répétition.
+- `ADE II 02 l.750` (ADE II) — Ogre subit -20 à tous Tests utilisant possessions non adaptées sa taille. Exemple : doigt ogre ne peut pas presser détente pistolet à répétition.
 - `ADE II 08 l.52-64` (ADE II) — Puissance de Bataille : Attribut 0-100 représentant taille + force armée. Modificateurs : Mal équipée -10, Bien équipée +10, Lanceurs sorts +10, Vétérans +10, Élites +20, Taille Petite -10, Taille Grande +10, Taille Énorme +20, Taille Monstrueuse +30.
 - `ADE II 08 l.69-71` (ADE II) — Discours Inspirant : Test Commandement difficulté = différence Puissance arrondie dizaine. Succès = armée gagne +10 Test Puissance Round 1 bataille.
 - `ADE II 08 l.138-141` (ADE II) — Charge au combat : 1+ Personnages chargent max 2 Rounds. Côté chargeant débute avec 1 Avantage. Chaque ennemi touché = Puissance ennemie -1, chaque ennemi neutralisé/tué = -2.

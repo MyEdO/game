@@ -156,9 +156,8 @@ Leur but ultime est de rassembler tous les sorts et de faire à nouveau partie d
 
 sable pour sécher l'encre, des parchemins
 
-| XIRAT'P, CELUI QUI LIT |  |  |
-|------------------------|--|--|
-|                        |  |  |
+| XIRAT'P, CELUI QUI LIT |
+|------------------------|
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
@@ -194,36 +193,36 @@ Règle optionnelle : le MJ peut décider qu'il y a 2 % de chance que les Scribes
 
 Xirat'p peut lancer des sorts au hasard. Lorsqu'il est attaqué, lancez un dé une fois par Round sur le tableau qui suit pour connaître le type de sort qu'il lance. Puisque le domaine est déterminé aléatoirement, faites de même pour le sort ou choisissez-le. Il existe davantage de Sorts du Domaine de Tzeentch dans le **Compagnon de L'Ennemi dans l'Ombre** et dans celui de **Mort sur le Reik** ; ceux du Domaine de Slaanesh se trouvent dans le **Compagnon du Pouvoir derrière le Trône**.
 
-| 1d100  | Domaine                       |  |  |  |  |  |
-|--------|-------------------------------|--|--|--|--|--|
-| 1–5    | Magie mineure                 |  |  |  |  |  |
-| 6–10   | Magie des Arcanes             |  |  |  |  |  |
-| 11–15  | Domaine de la Bête            |  |  |  |  |  |
-| 16–20  | Domaine de la Mort            |  |  |  |  |  |
-| 21–25  | Domaine du Feu                |  |  |  |  |  |
-| 26–30  | Domaine des Cieux             |  |  |  |  |  |
-| 31–35  | Domaine du Métal              |  |  |  |  |  |
-| 36–40  | Domaine de la Vie             |  |  |  |  |  |
-| 41–45  | Domaine de la Lumière         |  |  |  |  |  |
-| 46–50  | Domaine des Ombres            |  |  |  |  |  |
-| 51–55  | Domaine de la Magie naturelle |  |  |  |  |  |
-| 56–60  | Domaine de la Sorcellerie     |  |  |  |  |  |
-| 61–65  | Domaine de la Démonologie     |  |  |  |  |  |
-| 66–70  | Domaine de la Nécromancie     |  |  |  |  |  |
-| 71–79  | Domaine de Slaanesh           |  |  |  |  |  |
-| 80–95  | Domaine de Tzeentch           |  |  |  |  |  |
-| 96–100 | Au choix du MJ                |  |  |  |  |  |
+| 1d100  | Domaine                       |
+|--------|-------------------------------|
+| 1–5    | Magie mineure                 |
+| 6–10   | Magie des Arcanes             |
+| 11–15  | Domaine de la Bête            |
+| 16–20  | Domaine de la Mort            |
+| 21–25  | Domaine du Feu                |
+| 26–30  | Domaine des Cieux             |
+| 31–35  | Domaine du Métal              |
+| 36–40  | Domaine de la Vie             |
+| 41–45  | Domaine de la Lumière         |
+| 46–50  | Domaine des Ombres            |
+| 51–55  | Domaine de la Magie naturelle |
+| 56–60  | Domaine de la Sorcellerie     |
+| 61–65  | Domaine de la Démonologie     |
+| 66–70  | Domaine de la Nécromancie     |
+| 71–79  | Domaine de Slaanesh           |
+| 80–95  | Domaine de Tzeentch           |
+| 96–100 | Au choix du MJ                |
 
 #### NOUVEAU TRAIT : SIPHONNAGE DE SORT
 
 Lorsqu'un ennemi réussit à lancer un sort ou utilise pour cela un objet magique, les Scribes Bleus peuvent lui imposer un Test opposé de Force Mentale. S'ils le réussissent, lancez 1d10 et consultez le tableau suivant :
 
-|  | 1d10 | Effet                                                                                                                                                                      |
-|--|------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-|  | 1–2  | Aucun effet : L'énergie magique s'évapore dans<br>un éclat spectaculaire inoffensif.                                                                                       |
-|  | 3–7  | Sort siphonné  : Les Scribes Bleus jettent<br>le sort à la place du lanceur. Ceci vient en<br>complément de tout autre sort qu'ils pourraient<br>lancer lors de ce Round.  |
-|  | 8–9  | Sort en miroir : Le lanceur comme les Scribes<br>Bleus incantent le sort. Ils peuvent en lancer un<br>autre lors de ce Round.                                              |
-|  | 10   | Fuite d'énergie  : Les énergies du sort sont<br>gravement perturbées. Le lanceur et les Scribes<br>Bleus se retrouvent au centre d'une Explosion<br>(5) qui fait 6 Dégâts. |
+| 1d10 | Effet                                                                                                                                                                      |
+|------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 1–2  | Aucun effet : L'énergie magique s'évapore dans<br>un éclat spectaculaire inoffensif.                                                                                       |
+| 3–7  | Sort siphonné  : Les Scribes Bleus jettent<br>le sort à la place du lanceur. Ceci vient en<br>complément de tout autre sort qu'ils pourraient<br>lancer lors de ce Round.  |
+| 8–9  | Sort en miroir : Le lanceur comme les Scribes<br>Bleus incantent le sort. Ils peuvent en lancer un<br>autre lors de ce Round.                                              |
+| 10   | Fuite d'énergie  : Les énergies du sort sont<br>gravement perturbées. Le lanceur et les Scribes<br>Bleus se retrouvent au centre d'une Explosion<br>(5) qui fait 6 Dégâts. |
 
 Quand les Scribes Bleus réussissent un Siphonnage de sort (un résultat de 3 à 10 ci-dessus) à l'encontre du lanceur de sort, celui-ci doit réussir en plus un Test de **Calme Très Difficile (−30)**. S'il échoue, il subit un État *Inconscient* pendant 1d10 heures et reçoit 2 Points de Corruption.
 
@@ -513,7 +512,6 @@ Si Hanna est sauvée, elle demande à rentrer chez elle pour dire au revoir à c
 | Braquage, Le                                     | 214        | Creuset de Chamon                              | 75         | Étreinte d'Iyrtu                                                      | 123        |
 | Brassage (catastrophes)<br>Brassage (tests de)   | 161<br>160 | Crevasse                                       | 63         | Êtres du dessous<br>Éveil du bois                                     | 88<br>146  |
 | Brassage                                         | 160        | Cri de guerre du Druide                        | 87         | Exemples de grimoires                                                 | 165        |
-|                                                  |            |                                                |            |                                                                       |            |
 
 | F                                                |            | Invoquer un démon                                       | 31        | Motivations                                   | 210, 212   |
 |--------------------------------------------------|------------|---------------------------------------------------------|-----------|-----------------------------------------------|------------|
@@ -587,7 +585,6 @@ Si Hanna est sauvée, elle demande à rentrer chez elle pour dire au revoir à c
 | Intention inspirée                               | 64         | Miroir mystique                                         | 100       | Pour l'amour de la poudre                     |            |
 | Interruptions                                    | 22         | Mistral de la stratosphère                              | 100       | et de la fumée                                | 37         |
 | Invasion, L'                                     | 12         | Mort rapide                                             | 124       | Prédateur sanglant, Le                        | 32, 176    |
-|                                                  |            |                                                         |           |                                               |            |
 
 <span id="page-225-0" data-folio="222"></span>| Prédiction prodigieuse                    | 100     | Shyish à découvert                      | 125      | U                               |     |
 |-------------------------------------------|---------|-----------------------------------------|----------|---------------------------------|-----|

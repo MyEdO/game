@@ -45,7 +45,7 @@ export const entreeOuverte = (type: TypeEntite, id: string, cat: Catalogue): boo
 export const admiseSansSpecialisation = (type: TypeEntite, id: string, cat: Catalogue): boolean => porteLeChamp(type, 'sansSpecialisation', id, cat);
 
 /** L'entrée `id` de `type` sous `cat` tire-t-elle sa spécialisation d'une source de lieux de la carte du monde, que le jeu
- *  pose à la naissance de l'objet (`SourceDeLieux`, `grammaire/sourcesDeSpecs.ts`) ? EDOC 08 l.161 ; MDG 15 l.290 */
+ *  pose à la naissance de l'objet (`SourceDeLieux`, `grammaire/sourcesDeSpecs.ts`) ? EDOC 08 l.161 ; MDG 15 l.289 */
 export const specPoseeEnJeu = (type: TypeEntite, id: string, cat: Catalogue): boolean => sourceDeLieux(entreeDuType(type, id, cat)?.specsSource);
 
 /**

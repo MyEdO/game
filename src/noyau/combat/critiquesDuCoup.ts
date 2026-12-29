@@ -202,7 +202,7 @@ export function infligerLeCritiqueSansTouche(
   const compte = compteDuCritiqueSansTouche(victim, cause, cat);
   const [entree] = compte.critiques;
   if (!entree) return;
-  // CRB 070 l.15 ; MDG 13 l.571 ; AA 10 l.105
+  // CRB 070 l.15 ; MDG 13 l.569 ; AA 10 l.105
   if (compte.relance && !tiree) {
     suspendreLeCritique(set, pousserLaNouvelleLocalisation(get, set, victim, 'localisationDuCritiqueSansTouche', { critiqueSansTouche: sec }), victim.id, avantLeCoup);
     return MAIN_RENDUE;

@@ -87,7 +87,7 @@ function consumerLesInfluences(get: Get, set: Set, max: ExposureLevel, cases: re
 
 /** Le crochet d'`applyOps` qui JOUE l'op `feuDuDecor` (`OpsCtx.onFeuDuDecor`), inerte sur une porte visée, à la case
  *  du décor visé, ou au contact de qui l'allume (LDB 47 l.170) ; `inextinguible` pose sur chaque feu qui brûle une zone qui le tient
- *  (`BattleZone.feuTenu`), que seul lève un geste `eteindre` de même marque. VDM 10 l.262-270, l.421-433 ; ISS 12 l.10-28 */
+ *  (`BattleZone.feuTenu`), que seul lève un geste `eteindre` de même marque. VDM 10 l.261-269, l.420-432 ; ISS 12 l.10-28 */
 export function crochetDuFeu(get: Get, set: Set): Required<Pick<OpsCtx, 'onFeuDuDecor'>> {
   return {
     onFeuDuDecor: (op, cible, ctx) => {

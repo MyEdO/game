@@ -74,7 +74,7 @@ export function formeDuMoteur(caster: Combatant, spell: SpellData, cat: Catalogu
 }
 
 /** Le Sort `spell` sous les choix du lanceur, joués une fois pour tout le lancer : l'option de son choix de
- *  lancement (`choixDuLancement`) qu'il retient (`effetAuChoix`, la première par défaut ; VDM 09 l.311), les options de Surincantation prises (`options`, une fois par
+ *  lancement (`choixDuLancement`) qu'il retient (`effetAuChoix`, la première par défaut ; VDM 09 l.310), les options de Surincantation prises (`options`, une fois par
  *  prise : leurs valeurs, puis ce qu'elles y ajoutent, sur les valeurs imprimées gardées en `initiales`, et leurs effets, ceux d'une épreuve réussie (`dAbord`) avant
  *  ceux du sort ;
  *  LDB 47 l.15-17 ; HEPG 42 l.35), le cap de ses poussées au
@@ -118,7 +118,7 @@ export function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<Incant
 }
 
 /** Sort effectif d'une incantation : au Domaine où `lanceur` le lance (`domaine`, `domaineDuLancement`), sous les choix de `lanceur` (`choixDuLanceur`), les options de Surincantation prises dans
- *  son offre (`optionsDuLancement`) comprises, NI d'une lecture au grimoire (`niDuGrimoire` ; LDB 47 l.21 ; `VDM 12 l.647`,
+ *  son offre (`optionsDuLancement`) comprises, NI d'une lecture au grimoire (`niDuGrimoire` ; LDB 47 l.21 ; `VDM 12 l.645`,
  *  `VDM 02 l.369` ; `CRB 070 l.123`), NI réduit compris (`VDM 02 l.398`), lu sur
  *  son parchemin (ADE II 04 l.420), sans cible ni effet quand il s'inscrit sur un écrit (VDM 12 l.79). */
 export function effectiveSpellOf(

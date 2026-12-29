@@ -405,7 +405,7 @@ export interface RollFlowHandlers {
   outcomeOf: (get: Get, pid?: string) => TestOutcome | null;
   /** L'issue de chaque Test lancé de la fenêtre que sa clôture ne joue pas (`issueDejaJouee`) et sa décision
    *  (`issueDecideeDe`) : un dé qui n'est pas un Test n'en a pas.
-   *  MSRC 16 l.152 ; LDB 17 l.81 ; HEPG 17 l.21 */
+   *  MSRC 16 l.146 ; LDB 17 l.81 ; HEPG 17 l.21 */
   issuesDesTests: (get: Get) => Cloture[];
   annuler: (get: Get, set: Set) => void;
   /** Sombre Pacte (LDB 19 l.17) : +1 Point de Corruption pour RELANCER un Test déjà jeté, répétable

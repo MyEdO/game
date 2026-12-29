@@ -198,7 +198,7 @@ export function parcoursRetouche(p: ParcoursDeCarriere, porteur: PorteurDArme, c
  *  carrière actuelle et son Niveau (Statut, LDB 08 l.9), les dotations de ses Niveaux atteints ajoutées à ce qu'il porte (R3,
  *  R4, `doterLePorteur`), et ses Blessures recalées sur le profil (`blessuresReconciliees`). Rien de ce que
  *  s'interdit l'espèce de naissance de sa fiche (`interditALEspece`, VDM 13 l.440, l.532 ; VDM 02 l.788), aucune Compétence
- *  incompatible avec ce qu'il tient déjà (`incompatibiliteDe`, VDM 03 l.523). Les choix que
+ *  incompatible avec ce qu'il tient déjà (`incompatibiliteDe`, VDM 03 l.522). Les choix que
  *  l'auteur laisse se tirent sur les flux `carriere:<id>:…` de `des`. Mute `c`. */
 export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus()): void {
   const carrieres = Object.entries(p.carrieres);

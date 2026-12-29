@@ -65,7 +65,7 @@ export const apFromSchema = enumNomme(
   { membreAttaquant: 'LRCC 23 l.245 : tête (morsure, cornes), bras de la main de l’arme ou des mains nues ; maison : jambe droite (piétinement), bras directeur sans main, Corps pour les autres attaques (#6026).' },
 );
 
-/** Les familles d'engin d'une désignation de poste, dans l'ordre du repli. MDG 13 l.763, l.765 */
+/** Les familles d'engin d'une désignation de poste, dans l'ordre du repli. MDG 13 l.761, l.763 */
 export const famillesDEnginSchema = z.array(familleDEnginSchema).min(1);
 export const FAMILLES_DENGIN = { label: "familles d'engin, dans l'ordre du repli" };
 
@@ -172,7 +172,7 @@ export const refuserLesLecturesDuDR = (ctx: z.RefinementCtx, champ: string, ops:
 };
 
 /** Refuse, dans les ops de `champ` rejouées chaque Round, toute lecture d'un autre DR que celui de l'Incantation, que le
- *  re-jeu ne relaie à aucun Flow d'expiration (`atExpiry`), ou de l'option quand `relaieLOption`. VDM 10 l.518 ; LDB 46 l.101 */
+ *  re-jeu ne relaie à aucun Flow d'expiration (`atExpiry`), ou de l'option quand `relaieLOption`. VDM 10 l.517 ; LDB 46 l.101 */
 export const refusDuDRPerduAuRound = <C extends string>(champ: C, relaieLOption = false) => (v: { readonly [K in C]?: unknown }, ctx: z.RefinementCtx): void => {
   const directes = new Set(opsRetenues(v[champ], () => true, (n) => n.op === 'atExpiry'));
   for (const n of lecturesDuDR(v[champ])) {
@@ -203,7 +203,7 @@ export const uniteDeDRSchema = enumNomme({ dr: 'en DR' });
 
 /** Les jets que relance l'op `relanceTenue`. TT 11 l.96, l.100, l.104, l.294 */
 export const jetRelanceSchema = enumNomme({ attaque: 'une attaque', defense: 'une défense', incantation: 'une Incantation', imparfaite: 'une Imparfaite' });
-/** Compétences du dieu que frappe l'op `deitySkillMod`. LDB 40 l.61, l.70 */
+/** Compétences du dieu que frappe l'op `deitySkillMod`. LDB 40 l.61, l.67 */
 export const deitySkillPickSchema = enumNomme({ all: 'toutes', random: 'une au hasard' });
 
 /** Refus d'une op `deitySkillMod` sans durée, ou à deux durées. */
@@ -252,7 +252,7 @@ export const perSLEnFormuleSchema = nommerChamps(z.strictObject({ ...perSLSchema
 /** La part du tour que prend un geste offert, hors l'Action, son défaut. LDB 13 l.106 ; LDB 15 l.35 */
 export const coutDuGesteOffertSchema = enumNomme({ mouvement: 'Mouvement', gratuit: 'Gratuit' });
 
-/** Le terme d'un retrait du jeu qui n'est ni en Rounds ni en heures. VDM 07 l.260 ; VDM 09 l.385 */
+/** Le terme d'un retrait du jeu qui n'est ni en Rounds ni en heures. VDM 07 l.260 ; VDM 09 l.384 */
 export const termeDuRetraitSchema = enumNomme({ finDuTour: 'La fin de son tour', prochaineIncantation: 'L’incantation suivante du même Sort' });
 
 /** La quantité qu'un Test accorde : une part à la réussite, une part par DR (`PerSL`). LDB 15 l.82 ; CRB 032 l.43 ; LDB 09 l.265 ;
@@ -618,12 +618,12 @@ const nomDOpSuppressTalents = { op: z.literal('suppressTalents') };
 /** Passif (symptôme) : la suspension dure tant que la source émet, sans durée. CRB 039 l.187 */
 export const suspensionDeTalentsPassiveSchema = structureDuDomaine(nommerChamps(z.strictObject({ ...nomDOpSuppressTalents, talents: listeSansCle(z.array(ref('talent')).min(1)) }), metaDeLaSuspensionDeTalents),
   { raison: 'seul le passif d’un symptôme suspend des Talents sans durée (régime `suspensionsPassives`) : `passiveMods` lit `effectiveTalents`, aucun lecteur général ne peut la lire', ticket: 7310 });
-/** L'échéance en Pénitences achevées de ce qu'une op pose (`Duration`, échelle `penitences`). LDB 40 l.81, l.85-86 */
+/** L'échéance en Pénitences achevées de ce qu'une op pose (`Duration`, échelle `penitences`). LDB 40 l.78, l.82-83 */
 export const champDEcheanceEnPenitences = { penitences: z.number().int().min(1).optional() };
 export const metaDEcheanceEnPenitences = { penitences: { label: 'durée en Pénitences achevées' } } as const;
 const metaDesJoursDeSuspension = { durationDays: { label: 'durée en jours', hint: 'Absente : la durée de l’effet', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } } as const;
 /** Exécuté : la suspension des Talents nommés, de tous (LDB 51 l.49), ou de celui qui a servi à lancer le Sort (`OpsCtx.sortDuContrecoup`), pour des
- *  jours, jusqu'à N Pénitences, sans échéance, ou la durée du contexte. LDB 40 l.80, l.86, l.88 ; CRB 070 l.193 */
+ *  jours, jusqu'à N Pénitences, sans échéance, ou la durée du contexte. LDB 40 l.77, l.83, l.85 ; CRB 070 l.193 */
 export const suspensionDeTalentsExecuteeSchema = z.union([
   nommerChamps(
     z.strictObject({
@@ -644,7 +644,7 @@ export const modDeMouvementExecuteSchema = nommerChamps(
   { ...metaDuModDeMouvement, mod: { label: 'Mouvement (±)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, parDR: { label: 'par DR' }, max: { label: 'Mouvement au plus' }, sansCumul: { label: 'remplace celui de la même source' } },
 );
 
-/** Ce que l'op `reveler` dit d'une personne, d'un mort et d'un objet. ADE II 02 l.829 ; VDM 04 l.533 ; VDM 05 l.350 ; VDM 09 l.465 ; LDB 47 l.53 ; RM 48 l.51 */
+/** Ce que l'op `reveler` dit d'une personne, d'un mort et d'un objet. ADE II 02 l.826 ; VDM 04 l.533 ; VDM 05 l.350 ; VDM 09 l.464 ; LDB 47 l.53 ; RM 48 l.51 */
 export const champsRevelesSchema = enumNomme({
   corruption: 'la Corruption', motivation: 'la Motivation', destinee: 'la Destinée', intention: 'l’intention', cause: 'la cause de la mort', date: 'la date de la mort', espece: 'l’espèce',
   ambitions: 'les Ambitions', sante: 'la santé', attributPhysique: 'l’Attribut physique le plus élevé', traits: 'des Traits', sorts: 'les Sorts en cours', malefices: 'les maléfices',
@@ -656,7 +656,7 @@ export const natureDesLieuxSchema = enumNomme({ naturels: 'reliefs, forêts et e
 /** De quoi se dit un champ de `champsRevelesSchema` : un mort, un objet, sinon une personne. */
 export const SUJET_DU_CHAMP: Partial<Record<z.infer<typeof champsRevelesSchema>, 'mort' | 'objet'>> = { cause: 'mort', date: 'mort', espece: 'mort', danger: 'objet' };
 /** Les objets d'une op sur les biens de sa cible : ceux que `cibleObjet` retient, un seul au choix de la cible sans `nombre`, sinon l'instance
- *  désignée. LDB 47 l.97 ; VDM 10 l.465 */
+ *  désignée. LDB 47 l.97 ; VDM 10 l.464 */
 export const CHAMPS_D_OBJET_AU_CHOIX = { cibleObjet: cibleObjetSchema.optional(), objet: z.string().min(1).optional() };
 export const META_D_OBJET_AU_CHOIX = {
   cibleObjet: { label: 'objets de la cible', hint: 'Vide : celui que vise le sort' },
@@ -773,7 +773,7 @@ export type LiensChampsDOps<O, V, P, F, D, FS = F> = {
   flowJoueEnScene: () => z.ZodType<FS>;
   /** Le Flow d'une op que joue le walker de combat (`applyLeafOps`), ouvert aux ops de ses crochets. EDOC 13 l.321 ; VDM 11 l.263 */
   flowDuWalker: () => z.ZodType<F>;
-  /** Le Flow de la traversée d'une zone, dont la durée est celle de ce que ses ops posent (`dureeEtSortDeLaZone`, `noyau/monde/zones.ts`). VDM 10 l.449-455 */
+  /** Le Flow de la traversée d'une zone, dont la durée est celle de ce que ses ops posent (`dureeEtSortDeLaZone`, `noyau/monde/zones.ts`). VDM 10 l.448-454 */
   flowDeTraversee: () => z.ZodType<F>;
   declenche: () => z.ZodType<D>;
   /** L'effet déclenché que porte un effet actif : la Condition `cibleEnVue` y lit la cible que retient son Sort. PDTC 27 l.63 */
@@ -844,7 +844,7 @@ const montantDeLEntrepriseSchema = nommerChamps(z.strictObject({
 /** Le prix d'un nœud `choix` : son montant peut définir la valeur liée tirée au départ du Flow (`formuleLieeSchema`), ou se
  *  lire sur l'Entreprise du héros qui le paie (`deLEntreprise`, payeur `heros`) ; un montant refusé l'est par le message
  *  de la forme que sa clé désigne. `potDeVin` : son payeur le négocie
- *  (`potDeVinNegocie`), et la `rangee` d'intégrité du corrompu le multiplie à la gravité de son délit (`foisLeRevenu`, `defs/regles/tables.ts`). MDG 15 l.245-247 ; MyEdO/game#5489 ;
+ *  (`potDeVinNegocie`), et la `rangee` d'intégrité du corrompu le multiplie à la gravité de son délit (`foisLeRevenu`, `defs/regles/tables.ts`). MDG 15 l.244-246 ; MyEdO/game#5489 ;
  *  ADE3 09 l.39 ; LDB 11 l.63 ; DSLF 096 l.13-18 */
 export const prixDuChoixSchema = nommerChamps(z.strictObject({
   montant: z.union([nommerChamps(z.strictObject({ brass: formuleLieeSchema }), metaDuMontant), montantDeLEntrepriseSchema], {

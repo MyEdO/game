@@ -388,7 +388,7 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
   } } : {}) };
 }
 
-/** Le contexte de Condition réduit à UN testeur : groupe, bourse et cible, lui seul. MDG 15 l.157 */
+/** Le contexte de Condition réduit à UN testeur : groupe, bourse et cible, lui seul. MDG 15 l.156 */
 export function ccDuTesteur(cc: ConditionCtx, h: Combatant, cat: Catalogue): ConditionCtx {
   return { ...cc, party: [h], money: totalDesBourses([h]), target: buildActorView(h, cat) };
 }

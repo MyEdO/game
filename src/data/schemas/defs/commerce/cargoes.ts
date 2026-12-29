@@ -1,6 +1,6 @@
 /**
  * Schéma de `cargoes.json` — LE catalogue des cargaisons (#1684), consommé comme `CargoEntry[]`
- * (`src/engine/cargo.ts`, porte `datasetDe`) : les cargaisons maritimes (MDG 15 l.420-434) et terrestres/fluviales
+ * (`src/engine/cargo.ts`, porte `datasetDe`) : les cargaisons maritimes (MDG 15 l.419-433) et terrestres/fluviales
  * (MSRC 13 l.80-90), chaque entrée PORTANT sa voie. Leur disponibilité saisonnière vit dans les documents
  * de `cargaisons-aleatoires.json`, un par colonne imprimée. Les règles de négoce de chaque livre restent dans
  * leur document (`sea-cargo.json`, `land-cargo.json`) : deux livres, deux barèmes.
@@ -9,7 +9,7 @@
  *  - par `voie` (`espace.chargeParDiscriminant`, `refusDeCharge`) : `wine` n'appartient qu'à la voie
  *    terrestre (MSRC 13 l.93-104) ;
  *  - par `echangeable` (`affinerEntree`) : une MARCHANDISE porte son prix, un MARQUEUR de colonne
- *    Production/Produits (`echangeable: false`, MDG 15 l.321, MSRC 13 l.24-28, l.119) n'en porte aucun
+ *    Production/Produits (`echangeable: false`, MDG 15 l.320, MSRC 13 l.24-28, l.119) n'en porte aucun
  *    et seul il porte `hint` et `tradeHub`. Porter un prix (`espace.marqueurs`) désigne donc les
  *    marchandises, seules admises aux rangées de `cargaisons-aleatoires.json`.
  */
@@ -57,15 +57,15 @@ const doc = document(
     aliment: z.literal(true).optional(),
     /** MSRC 13 l.93-104 */
     wine: z.boolean().optional(),
-    /** MDG 15 l.306, l.418, l.434 */
+    /** MDG 15 l.305, l.417, l.433 */
     shipParts: z.literal(true).optional(),
-    /** MDG 13 l.672 ; MSRC 7 l.105 */
+    /** MDG 13 l.670 ; MSRC 7 l.105 */
     etanche: z.literal(true).optional(),
-    /** MDG 13 l.592 */
+    /** MDG 13 l.590 */
     resisteAuFeu: z.literal(true).optional(),
     /** Qualificatif d'affichage ÉDITABLE d'un marqueur, entre parenthèses après son `label`. MSRC 13 l.28 ; MSRC 13 l.119 */
     hint: z.string().optional(),
-    /** MDG 15 l.321 ; MSRC 13 l.24-28 */
+    /** MDG 15 l.320 ; MSRC 13 l.24-28 */
     tradeHub: z.literal(true).optional(),
   },
   {

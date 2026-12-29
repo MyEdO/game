@@ -138,7 +138,7 @@ export const OPS_DE_LA_DUREE = {
   effetsDeclenches: (o, { target, ctx, cat, sujets, source, sortie, objetSeulEnJeu }) => {
     const modele = o.commeLEffet && target.activeEffects?.find((e) => e.effectId === o.commeLEffet);
     if (estOpAChoix(o) && ctx.onChoixDOp?.(target, o, capsAuChoix(), ctx)) return;
-    // LDB 40 l.78, l.85
+    // LDB 40 l.75, l.82
     if (o.effet && o.penitences === undefined) removeActiveEffects(target, (e) => e.effectId === o.effet, sortie, cat);
     poserUnPorteur(target, {
       ...(modele ? { spell: modele.spell, sourceSpellId: modele.sourceSpellId } : {}),
@@ -289,7 +289,7 @@ export const OPS_DE_LA_DUREE = {
     const { durationRounds: _rounds, durationMinutes: _minutes, durationHours: _heures, penitences: _penitences, jusquALaFinDuProchainTour: _tour, finDeRencontre: _rencontre, ...posee } = o;
     appliquer(posee, duration.scale === 'permanent' ? undefined : duration);
   },
-  // CRB 047 l.89 ; ZI 13 l.520
+  // CRB 047 l.89 ; ZI 13 l.518
   leverLEffetDurable: (o, { target, ctx, cat, sortie, sur, absorber }) => {
     if (o.spell) { dissipateSpell([target], o.spell.id, lanceurLeve(o.spell.id, ctx), sortie, cat); return; } // LDB 46 l.160
     const portes: Applique = [];
@@ -305,7 +305,7 @@ export const OPS_DE_LA_DUREE = {
     retirerLesPions(target, pionVise(o, target, ctx, cat), portes, cat);
     absorber(portes);
   },
-  // ZI 13 l.642
+  // ZI 13 l.640
   prolongerLEffet: (o, { target, ctx, cat, sujets, appliquer }) => {
     const deLui = vientDeLObjet(o.origine.id, cat);
     const durees = (target.activeEffects ?? []).flatMap((e) => (!e.enchantRef && deLui(e) && e.duration.scale === 'clock' ? [e.duration] : []));

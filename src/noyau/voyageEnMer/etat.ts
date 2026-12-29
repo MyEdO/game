@@ -21,7 +21,7 @@ export interface SeaBoarding {
   shipRef: string;
   crewRef: string;
   chefRef?: string;
-  /** Effectif TOTAL du navire hostile, chef compris (MDG 15 l.142, l.148). */
+  /** Effectif TOTAL du navire hostile, chef compris (MDG 15 l.141, l.147). */
   nombre: number;
   label: string;
   /** Ce que joue le tribut livré (`navireHostile.tributLivre`). MDG 14 l.170 */
@@ -37,7 +37,7 @@ export type SeaCrisis =
  *  (`runSeaDay`) est UNE cascade `purpose:'travelDay'` (#275 Ronde 2 cran 3), sans FSM
  *  `step` persistée : le point de reprise EST `pendingCascade`/`suspendedCascades` (noyau/cascade.ts). */
 export interface SeaVoyageState {
-  /** Cap dominant du trajet (fixe le vent relatif, MDG 13 l.262-270) — d'auteur (`MapRoute.seaHeading`), requis (#416). */
+  /** Cap dominant du trajet (fixe le vent relatif, MDG 13 l.261-269) — d'auteur (`MapRoute.seaHeading`), requis (#416). */
   heading: WindDirection;
   /** La météo du jour et l'origine de son vent, tirées à l'aube (`etapesDeLaMeteo`) : absentes avant la première, et de
    *  toute la traversée rapide, qui n'en tire pas (MDG 15 l.25-28). MDG 13 l.164 */
@@ -56,7 +56,7 @@ export interface SeaVoyageState {
   waterContaminated?: { diseaseId: string };
   /** Entrées du jour (recap de la halte de nuit). */
   lines: EntreeDuJournal[];
-  /** Milles parcourus AUJOURD'HUI le long du trajet : Progression, ou dérive SIGNÉE (MDG 13 l.294). */
+  /** Milles parcourus AUJOURD'HUI le long du trajet : Progression, ou dérive SIGNÉE (MDG 13 l.293). */
   milesToday: number;
   /** Blessures de coque AU LEVER du jour — sert au DELTA du jour clos (`SeaRecapChrome.hullDelta`) :
    *  la chronique d'un jour PASSÉ raconte ce que la journée a coûté à la coque, l'état COURANT restant
@@ -74,13 +74,13 @@ export interface SeaVoyageState {
   /** La zone de mer devant le navire, ses bornes en milles du trajet, et ce que le jour y a déjà joué : ses heures
    *  d'attente, les milles de sa Progression, l'issue de ses Tests préalables par modificateur. SWC 02 l.35-67 */
   zone?: { id: string; de: number; a: number; jour?: { heures: number; milles: number; prealables: Record<string, boolean> } };
-  /** Retard de cap déjà compté dans la distance de la traversée, en %. MDG 13 l.328-329 */
+  /** Retard de cap déjà compté dans la distance de la traversée, en %. MDG 13 l.327-328 */
   retardDeCap?: number;
   /** Phare aperçu aujourd'hui → bonus d'Orientation (ch.13 l.335/351). */
   lighthouseDR?: number;
   /** Voiles affalées aujourd'hui (vents trop forts) : ancre jetée ou dérive à 25 % (ch.13 l.294). */
   sailsDown?: boolean;
-  /** Ce que le Détroit de la route a fait aujourd'hui : le navire déjà entraîné, ou son courant apaisé. MDG 13 l.501-511 ;
+  /** Ce que le Détroit de la route a fait aujourd'hui : le navire déjà entraîné, ou son courant apaisé. MDG 13 l.499-509 ;
    *  MDG 10 l.238-242 */
   detroitDuJour?: 'entraine' | 'apaise';
   /** Ce qui a fait la Progression du jour (`SeaRecapChrome.progression`), vidé au jour suivant. */
@@ -136,7 +136,7 @@ export interface SeaRecapChrome {
 }
 
 /** Ce qui a fait la Progression d'un jour de mer : `derive` en milles, `vent` le sens de la dérive le long du trajet.
- *  MDG 13 l.288-298, l.473 ; MDG 14 l.55, l.61-65 */
+ *  MDG 13 l.287-297, l.471 ; MDG 14 l.55, l.61-65 */
 type CauseDuJourEnMer =
   | { cause: 'test' | 'manqueDeBras' | 'avaries' | 'echoue' }
   | { cause: 'encalmine'; ancre: true } | { cause: 'encalmine'; derive: number }

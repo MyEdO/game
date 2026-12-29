@@ -9,7 +9,7 @@ import { AVAILABILITIES, type Availability, type LigneDeDR, type QualityInstance
 import { fromBrass, priceToMoney, toBrass, type Money } from '../money';
 import { groupMatch } from '../groups';
 
-/** Les Qualités d'artisanat de `c`, sans celles que lui confère une matière, qui a son prix. LDB 60 l.11 ; ZI 13 l.817, l.856 */
+/** Les Qualités d'artisanat de `c`, sans celles que lui confère une matière, qui a son prix. LDB 60 l.11 ; ZI 13 l.815, l.854 */
 const craftDefs = (c: QualityCarrier | undefined, cat: Catalogue) =>
   qualitesDeLObjet(c && { ...c, qualities: (c.qualities ?? []).filter((q) => !entreeDe('qualities', q.id, cat)?.matiere) }, cat).filter((r) => r.data?.subType === 'objet');
 
@@ -36,7 +36,7 @@ export function prixDeLaFiche(t: { price: Partial<Money> | 'ND' | null; qualitie
   return Number.isFinite(brass) ? fromBrass(Math.round(brass)) : null;
 }
 
-/** Ce dont se tire une matière d'ouvrage : des pièces d'une des créatures, ou un objet. ZI 13 l.764-774 ; HEPG 09 l.186 */
+/** Ce dont se tire une matière d'ouvrage : des pièces d'une des créatures, ou un objet. ZI 13 l.762-772 ; HEPG 09 l.186 */
 export type OrigineDeLaMatiere = { creatures: Id<'creature'>[]; objet?: undefined } | { objet: { id: Id<'trapping'> }; creatures?: undefined };
 
 /** Les DR nommés que les matières `qualites` d'un ouvrage ajoutent à chacun de ses Tests. HEPG 09 l.186 */
@@ -47,7 +47,7 @@ export const drDesMatieres = (qualites: readonly string[], cat: Catalogue): Lign
   });
 
 /** Les matières employées à l'objet `i` (`qualities.json`, `matiere`), chacune aux unités que demande son Encombrement, une au
- *  moins, ou un exemplaire de l'objet dont elle se tire, et leur prix en sous de cuivre. ZI 13 l.764-774, l.809-819, l.856 */
+ *  moins, ou un exemplaire de l'objet dont elle se tire, et leur prix en sous de cuivre. ZI 13 l.762-772, l.807-817, l.854 */
 export function matieresEmployees(i: Parameters<typeof encDeLObjet>[0], cat: Catalogue): (OrigineDeLaMatiere & { unites: number; prix: number })[] {
   const unites = Math.max(1, encDeLObjet(i, cat));
   return (i.qualities ?? []).flatMap((q) => {

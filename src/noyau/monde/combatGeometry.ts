@@ -116,7 +116,7 @@ export function casesOuvertesA(c: Combatant, scene: Scene, zones: readonly Battl
 type ZonesPosees = Pick<BattleState, 'zones'> & FilePosee;
 
 /** Les zones de `battle` dont le bord peut arrêter `mover`, et celle que lui fait sa laisse (`Combatant.summon`), autour de son ancre du
- *  moment et à chaque étage : ce qu'il l'a déjà passée l'élargit, il ne s'en éloigne pas davantage. VDM 09 l.434 ; VDM 10 l.314, l.400 */
+ *  moment et à chaque étage : ce qu'il l'a déjà passée l'élargit, il ne s'en éloigne pas davantage. VDM 09 l.433 ; VDM 10 l.313, l.399 */
 function zonesQuiBornent(scene: Scene | null, battle: ZonesPosees, mover: Combatant | undefined): BattleZone[] {
   const zones = zonesEnJeu({ battle }), { laisse, byId = '' } = mover?.summon ?? {};
   const centre = laisse && laisse.sursis === undefined ? laisse.centre ?? inBattleId(battle, byId)?.pos : undefined;

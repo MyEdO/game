@@ -30,11 +30,11 @@ const doc = document(
     races: refs('race').optional(),
     /** DPG 32 l.17 */
     secretDuMetier: z.literal(true).optional(),
-    /** VDM 03 l.600-609 */
+    /** VDM 03 l.598-607 */
     carrieresPrealables: refs('career', { min: 1 }).optional(),
-    /** VDM 03 l.600 ; valeur maison, #7842 */
+    /** VDM 03 l.598 ; valeur maison, #7842 */
     contreUnTalentAleatoire: z.number().int().min(1).optional(),
-    /** VDM 03 l.523 */
+    /** VDM 03 l.522 */
     incompatible: incompatibleSchema.optional(),
     specs: specsSchema.optional(),
     specsSource: specsSourceSchema.optional(),

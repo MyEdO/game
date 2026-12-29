@@ -170,16 +170,16 @@ export interface EffectOp {
   /** Entité SOURCE des ActiveEffect posés (le consommable, l'origine d'une op `delayed`), bakée avec `label` (même raison). */
   source?: EffectSource;
   /** DURÉE en jours des effets durables, TIRÉE une fois à l'application de la feuille puis bakée en
-   *  `untilTime` (exclusive de lui) par l'exécuteur qui la résout (handler de scène `ops`). MDG 15 l.164, l.174 */
+   *  `untilTime` (exclusive de lui) par l'exécuteur qui la résout (handler de scène `ops`). MDG 15 l.163, l.173 */
   pendantJours?: Formula;
 }
 
 /** Cible d'une feuille de SCÈNE : le ou les marins ÉPINGLÉS au rôle d'équipage `role` (`Combatant.shipRole`),
- *  forme de `crewTargetSchema`. MDG 15 l.174 */
+ *  forme de `crewTargetSchema`. MDG 15 l.173 */
 export interface CibleDeRole { role: { id: Id<'crewRole'> } }
 
 /** Cible d'une feuille de SCÈNE : les héros qui choisissent d'en être, chacun à son siège, sous `volontaires`
- *  (la question posée). MDG 15 l.155 */
+ *  (la question posée). MDG 15 l.154 */
 export interface CibleDeVolontaires { volontaires: string }
 
 /** OpsCtx d'une FEUILLE EffectOp : le contexte de l'appelant SURCHARGÉ par les champs bakés de la feuille
@@ -237,7 +237,7 @@ export interface ActorView {
   armes?: string[];
   /** Les objets de l'acteur (`Combatant.items`), lus par `has what:'possession'` et par `hasItem` sous `provenance`. HEPG 40 l.5 ; EDOC 13 l.493 */
   objets?: Combatant['items'];
-  /** Objets dont un effet agit sur l'acteur (`effetsAgissants`), lus par `has what:'objet'`. Absent : aucun. ZI 13 l.676 */
+  /** Objets dont un effet agit sur l'acteur (`effetsAgissants`), lus par `has what:'objet'`. Absent : aucun. ZI 13 l.674 */
   objetsAgissants?: string[];
   /** Les Sorts connus (`sortsConnus`), lus par `has`. VDM 06 l.391 ; EDOC 13 l.493 */
   sorts?: string[];
@@ -385,7 +385,7 @@ export interface FaitsDuLieu {
   /** Distance (cases) à l'adversaire vivant le plus proche, +∞ sans aucun. */
   readonly nearestFoeDist: number;
   /** Il voit le lanceur, le point visé, ou un feu qui brûle (`feuMaxM`, la largeur de sa flamme au plus), et ne lui tourne pas le dos ;
-   *  `qui: 'adversaire'` : un adversaire du lanceur, quel qu'il soit. LDB 48 l.355-365 ; VDM 10 l.413 ; LDB 42 l.215 */
+   *  `qui: 'adversaire'` : un adversaire du lanceur, quel qu'il soit. LDB 48 l.355-365 ; VDM 10 l.412 ; LDB 42 l.215 */
   readonly regarde: (cond: Omit<Extract<Condition, { kind: 'regarde' }>, 'kind'>) => boolean;
   /** Le score des jauges du navire de campagne à son bord, par id ; aucune hors de lui. MDG 15 l.85 */
   readonly jaugesDuBord: Readonly<Record<string, number>>;
@@ -549,7 +549,7 @@ function lieuDeLaCondition(lieu: RefDeLieuEcrite | undefined, monde: MondeEnLect
 
 /** Les `porteurs`, chacun réduit aux objets dont le sujet (`ItemInstance.spec`) couvre l'endroit `endroit` : l'une de ses
  *  routes ou l'une des régions de sa lignée. Seule relation entre un sujet et la carte, lue pour le trajet en cours
- *  (`objetsDuTrajet`) et pour un lieu du brouillard (`visiblePlaces`, `noyau/worldMap.ts`). EDOC 08 l.163 ; MDG 15 l.290 ;
+ *  (`objetsDuTrajet`) et pour un lieu du brouillard (`visiblePlaces`, `noyau/worldMap.ts`). EDOC 08 l.163 ; MDG 15 l.289 ;
  *  MyEdO/game#7023 */
 export function objetsQuiCouvrent<I extends { spec?: string }>(
   porteurs: readonly { items?: readonly I[] }[], endroit: { routes: readonly string[]; regions: readonly string[] },
@@ -559,7 +559,7 @@ export function objetsQuiCouvrent<I extends { spec?: string }>(
 }
 
 /** Les `porteurs`, chacun réduit aux objets qui couvrent le trajet `trajet` (`objetsQuiCouvrent`) ; aucun hors trajet.
- *  EDOC 08 l.163 ; MDG 15 l.290 */
+ *  EDOC 08 l.163 ; MDG 15 l.289 */
 function objetsDuTrajet<I extends { spec?: string }>(porteurs: readonly { items?: readonly I[] }[], trajet: TrajetEnLecture | undefined): { items: I[] }[] {
   return trajet ? objetsQuiCouvrent(porteurs, { routes: [trajet.route], regions: trajet.regions }) : [];
 }
@@ -1019,7 +1019,7 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   /** Chaque héros vivant admis fait le Test (`runFlow`). EDOC 08 l.227 */
   chacun?: z.output<typeof flowTestDeSceneSchema>['chacun'];
   /** Les voies au choix : le Test se jette sur celle que les joueurs retiennent, la meilleure présélectionnée.
-   *  EDOC 08 l.27 ; ZI 13 l.316 ; LDB 12 l.195 */
+   *  EDOC 08 l.27 ; ZI 13 l.314 ; LDB 12 l.195 */
   ou?: z.output<typeof flowTestDeSceneSchema>['ou'];
   /** L'auteur du Flow jette le Test, dont les branches visent la cible ; sans lui, sa cible. CRB 071 l.408 ; HEPG 36 l.29 ; #7491 */
   jeteur?: 'auteur';
@@ -1855,7 +1855,7 @@ export function tiragesDuFlow(flow: unknown): { definitions: Map<string, Formula
 
 /** LIE les valeurs tirées d'un Flow : chaque définition `{tire, de}` vaut `valeurDe(de, nom)`, demandée UNE fois et
  *  dans l'ordre du document, puis chaque `{tire}` (définition ou relecture) devient sa valeur.
- *  Un Flow sans valeur liée ressort tel quel ; une relecture sans définition lève. Immuable. MDG 15 l.245 */
+ *  Un Flow sans valeur liée ressort tel quel ; une relecture sans définition lève. Immuable. MDG 15 l.244 */
 export function lierLesTirages<F>(flow: F, valeurDe: (de: Formula, nom: string) => Formula): F {
   const { definitions, nonLies } = tiragesDuFlow(flow);
   if (nonLies.length) throw new Error(`#1652 — valeur(s) liée(s) relue(s) sans définition dans le Flow : ${nonLies.join(', ')}.`);

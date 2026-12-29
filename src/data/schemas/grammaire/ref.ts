@@ -143,7 +143,7 @@ export const TYPES = {
   etatDObjet: { espace: 'etats-d-objet.json', catalogue: 'états d’un objet' },
   quality: { espace: 'qualities.json', catalogue: 'qualités' },
   characteristic: { espace: 'characteristics.json', catalogue: 'caractéristiques' },
-  // MDG 13 l.475-499, l.514-537 : le péril d'une op `perilDeMer` et l'évitement d'une op `navireMod` résolvent AU PARSE.
+  // MDG 13 l.473-497, l.512-535 : le péril d'une op `perilDeMer` et l'évitement d'une op `navireMod` résolvent AU PARSE.
   riverPeril: { espace: 'river-perils.json#perils', catalogue: 'périls fluviaux' },
   seaHazard: { espace: 'sea-perils.json#hazards', catalogue: 'périls en mer' },
   fallHeightTable: { espace: 'tables-de-coque.json#[navire].tablesDeChute', catalogue: 'tables de hauteur de chute' },
@@ -155,12 +155,12 @@ export const TYPES = {
   detroit: { espace: 'sea-perils.json#detroits', catalogue: 'Détroits' },
   // MDG 13 l.170 : les axes d'une rangée de la météo marine et d'une op `meteoImposee` résolvent AU PARSE.
   seaPrecipitation: { espace: 'sea-weather.json#precipitations', catalogue: 'précipitations en mer' },
-  // MDG 13 l.227-243 : la visibilité d'un jour de mer et celle d'une scène (`Scene.visibilite`).
+  // MDG 13 l.226-242 : la visibilité d'un jour de mer et celle d'une scène (`Scene.visibilite`).
   visibilite: { espace: 'sea-weather.json#visibilites', catalogue: 'visibilités' },
   seaWind: { espace: 'sea-weather.json#vents', catalogue: 'forces de vent en mer' },
   // EDOC 08 l.52-59 : le temps qu'il fait en un lieu (`Scene.weather`).
   weatherCondition: { espace: 'weather.json#conditions', catalogue: 'conditions météo' },
-  // MDG 13 l.203-225 ; EDOC 08 l.90 : la température d'une rangée de la météo marine et d'une condition de météo.
+  // MDG 13 l.202-224 ; EDOC 08 l.90 : la température d'une rangée de la météo marine et d'une condition de météo.
   temperature: { espace: 'weather.json#temperatures', catalogue: 'températures' },
   // EDOC 08 l.52-59 ; Lustria 83 l.21 : les saisons dont un profil de voyage tire la météo d'Étape.
   saisonDeMeteo: { espace: 'weather.json#saisons', catalogue: 'saisons de météo' },

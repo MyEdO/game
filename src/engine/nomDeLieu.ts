@@ -2,7 +2,7 @@
  * LE NOM D'UN LIEU DE LA CARTE DU MONDE dans un texte du moteur : une route ou une région, sujet d'un objet dont le
  * trapping déclare une source de lieux (`SourceDeLieux`, `grammaire/sourcesDeSpecs.ts`). Le moteur ne voit pas la carte
  * du monde : le noyau pose le nommeur (`brancherLeJeu`, sur la carte de l'état). Absent ou muet ⇒ `null`.
- * EDOC 08 l.161, l.163 ; MDG 15 l.290
+ * EDOC 08 l.161, l.163 ; MDG 15 l.289
  */
 import type { NomDeDonnee } from '../i18n/playerText';
 

@@ -71,7 +71,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   sansPenaliteDePortee: z.boolean().optional(),
   /** DPG 25 l.64 ; DPG 27 l.58 ; ADE I 08 l.99 */
   incidentDeTir: enumNomme({ doublePair: 'un double pair', doubleZero: '00 seulement', chaqueTir: 'chaque tir, réussi ou non', auLoin: 'toute Maladresse au-delà de la Portée moyenne' }).optional(),
-  /** VDM 03 l.719 */
+  /** VDM 03 l.717 */
   incidentDeTirEvitable: difficultySchema.optional(),
   /** DPG 24 l.19 */
   explosionDeSalve: z.boolean().optional(),
@@ -191,7 +191,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   paIrreductibles: z.boolean().optional(),
   /** Attaques magiques, lues par `estMagique`. LRCC 21 l.19 ; LDB 85 l.134 */
   magic: z.boolean().optional(),
-  /** Objet magique, lu par `estQualiteMagique` ; ses attaques sont magiques. ADE II 04 l.214 ; VDM 12 l.788 */
+  /** Objet magique, lu par `estQualiteMagique` ; ses attaques sont magiques. ADE II 04 l.214 ; VDM 12 l.786 */
   objetMagique: z.boolean().optional(),
   /** DPG 33 l.31, 34 l.119 */
   matiereSeule: z.literal(true).optional(),

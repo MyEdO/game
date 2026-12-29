@@ -170,7 +170,7 @@ function dangersDeLObjet(s: EtatLu, it: ItemInstance): Extract<FaitRevele, { quo
   return [...(estUnPoison(fiche) || enduit ? ['poison' as const] : []), ...(etat?.repas && nuitHorsReussite(etat.repas, cat) ? ['gate' as const] : [])];
 }
 
-/** Ce que `champs` disent de la mort de `c`. ADE II 02 l.829 ; VDM 09 l.465 */
+/** Ce que `champs` disent de la mort de `c`. ADE II 02 l.826 ; VDM 09 l.464 */
 function mortDe(s: EtatLu, c: Combatant, champs: RevelationAuLanceur['champs'] = []): MortRevelee {
   const deces = garanti(c.deces, c.id, 'décès');
   const auteurId = auteurDeLaCause(deces), entite = entiteDeLaCause(deces), auteur = auteurId ? acteursEnJeu(s).find((x) => x.id === auteurId) : undefined;
@@ -188,7 +188,7 @@ function corpsDeLaScene(s: EtatLu): Combatant[] {
     .flatMap((e) => ficheDuPnjDeScene(s, e.id, accueilDuGroupe(s)) ?? [])];
 }
 
-/** Les morts à `metres` au plus de `porteur`, tombés depuis `mois` mois au plus. VDM 09 l.465 */
+/** Les morts à `metres` au plus de `porteur`, tombés depuis `mois` mois au plus. VDM 09 l.464 */
 function mortsAutour(s: EtatLu, porteur: Combatant, metres: number, mois: number): Combatant[] {
   const { scene, catalogue } = s, centre = caseDuRegard(s, porteur);
   if (!scene || !centre) return [];

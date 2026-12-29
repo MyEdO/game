@@ -1,5 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
-/** MDG 13 l.162-306 */
+/** MDG 13 l.162-305 */
 import { z } from 'zod';
 import { document, tableTiree } from '../../grammaire/document';
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
@@ -13,7 +13,7 @@ import { listeCle } from '../../grammaire/collection-cle';
 export const file = 'sea-weather.json';
 export const famille = 'config';
 
-/** MDG 13 l.267-270 */
+/** MDG 13 l.266-269 */
 export const windAspectSchema = enumNomme({ arriere: 'vent arrière', lateral: 'vent latéral', face: 'vent de face' });
 const windEffectCell = nommerChamps(z.strictObject({
   pctSail: z.number().optional(),
@@ -29,7 +29,7 @@ const windEffectCell = nommerChamps(z.strictObject({
   virement: { label: 'Virement' },
 });
 const windEffectRow = z.record(windAspectSchema, windEffectCell);
-/** MDG 13 l.252-253 */
+/** MDG 13 l.251-252 */
 export const directionDeLaRoseSchema = z.enum(['dominant', 'nord', 'sud', 'ouest', 'est']);
 
 const champs = {
@@ -61,7 +61,7 @@ const champs = {
       skillMods: z
         .array(
           nommerChamps(z.strictObject({
-            /** MDG 13 l.187-201 */
+            /** MDG 13 l.187-200 */
             skills: z.array(refOuSpec('skill')),
             mod: z.number(),
           }), { skills: { label: 'Compétences' }, mod: { label: 'Modificateur' } }),
@@ -97,7 +97,7 @@ const champs = {
     'id',
     { espace: {} },
   ),
-  /** MDG 13 l.276-286 ; MDG 12 l.258-266 */
+  /** MDG 13 l.275-285 ; MDG 12 l.258-266 */
   vents: listeCle(
     nommerChamps(z.strictObject({
       id: z.string(),
@@ -117,7 +117,7 @@ const champs = {
   ),
   windTickThreshold: z.number(),
   windTicksPerDay: z.number(),
-  /** MDG 13 l.252 */
+  /** MDG 13 l.251 */
   roseDesVents: tableTiree(
     nommerChamps(z.strictObject({
       ...plageSchema.shape,

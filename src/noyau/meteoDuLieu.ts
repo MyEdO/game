@@ -105,7 +105,7 @@ export function tempsSubiPar(etat: EtatDeLaMeteo & EtatDesPlaces & Pick<Jeu, 'co
 }
 
 /** Le degré `id` de `axe` tel qu'il est où se tient `c` : décalé du plus fort des crans des zones du combat qui l'ont à leur portée
- *  (`BattleZone.cielAlentour`), sans sortir de l'échelle. MDG 13 l.227-248 ; HEPG 46 l.135 */
+ *  (`BattleZone.cielAlentour`), sans sortir de l'échelle. MDG 13 l.226-247 ; HEPG 46 l.135 */
 export function cielAlentour<T extends string | undefined>(etat: Partial<Pick<Jeu, 'battle' | 'scene'>> & Partial<CatalogueDeLaPartie>, c: Combatant, axe: 'visibilite' | 'vent', id: T): T | string {
   const { battle, scene = null } = etat;
   const corps = corpsDe(c);
@@ -135,7 +135,7 @@ export function voileDuLieu(etat: EtatDeLaMeteo & { battle: Pick<BattleState, 'z
 export const circonstancesDuGroupe = (s: Pick<Jeu, 'gameTime' | 'travelPlan' | 'battle' | 'scene'>): CirconstancesDeLaMagie =>
   ({ gameTime: s.gameTime, pleinAir: (s.travelPlan !== null && !s.battle) || !s.scene || !isIndoor(s.scene) });
 
-/** Les météos imposées au jour de mer : celles du navire, puis celles du ciel. MDG 15 l.248 ; TOS 28 l.164 */
+/** Les météos imposées au jour de mer : celles du navire, puis celles du ciel. MDG 15 l.247 ; TOS 28 l.164 */
 export const meteosDuJourDeMer = (s: Pick<Jeu, 'vessel' | 'meteosDuCiel' | 'compagnieDuGroupe' | 'gameTime'>): MeteoImposeeDuNavire[] =>
   [...meteosActives(s.vessel?.meteosImposees, s.gameTime), ...cielDe(s, s.compagnieDuGroupe)];
 
@@ -143,7 +143,7 @@ export const meteosDuJourDeMer = (s: Pick<Jeu, 'vessel' | 'meteosDuCiel' | 'comp
 const AXES_EN_MER: readonly AxeDuCiel[] = ['precipitations', 'temperature', 'visibilite', 'vent'];
 const AXES_A_TERRE: readonly AxeDuCiel[] = ['temps', 'visibilite'];
 
-/** Les valeurs offertes pour `axe` : à terre, les temps que tirent les saisons. EDOC 08 l.52-59 ; MDG 13 l.187-300 */
+/** Les valeurs offertes pour `axe` : à terre, les temps que tirent les saisons. EDOC 08 l.52-59 ; MDG 13 l.187-299 */
 function valeursDeLAxe(axe: AxeDuCiel, cat: Catalogue): ChoixDOp[] {
   const mer = meteoDeMer(cat);
   const fiches: readonly { id: string; label: string }[] = axe === 'precipitations' ? mer.precipitations

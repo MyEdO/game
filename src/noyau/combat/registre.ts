@@ -253,7 +253,7 @@ function reprendreLesOups(get: Get, set: SetFn, step: CascadeStep, reprise: Extr
   return applique.length ? { applique, dejaDites: true } : undefined;
 }
 
-/** Le Test qui ignore un Incident de tir est jeté : la Maladresse se rejoue avec son issue. VDM 03 l.719 */
+/** Le Test qui ignore un Incident de tir est jeté : la Maladresse se rejoue avec son issue. VDM 03 l.717 */
 const appliquerLIncidentEvite: CascadeApplier = (get, set, step) => {
   if (step.casse?.reprise.mode !== 'oups' || !estJete(step.result)) return;
   return reprendreLesOups(get, set, step, step.casse.reprise, new Map(step.casse.des).set(CLE_INCIDENT_EVITE, step.result.success ? 1 : 0));
@@ -1211,7 +1211,7 @@ export const TABLES = {
     )),
   ],
   clotures: {
-    /** La manche de l'équipage du navire en voyage (`mancheDeLEquipage`). MDG 13 l.672-676 ; MDG 12 l.331-350 */
+    /** La manche de l'équipage du navire en voyage (`mancheDeLEquipage`). MDG 13 l.670-674 ; MDG 12 l.331-350 */
     secourirLaCoque: (get, set, { meta }) => pushStep(set, coutureDeLEquipage(get, meta), accueilDuMonde),
     apresCoup: (get, set, c) => { jouerFlowEntier(jouerLApresCoup(get, set, c.queue) ? MAIN_RENDUE : undefined); },
     commencerLaSerieSubie: (get, set, c) => jouerFlowEntier(commencerLaSerieSubie(get, set, c)),

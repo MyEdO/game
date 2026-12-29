@@ -156,7 +156,7 @@ describe('exposition hydrique', () => {
     }
   });
 
-  it('lit le dé et le bonus par DR négatif, borné au dé, et retire la rangée du blessé à un porteur sain (MSRC 16 l.49-63)', () => {
+  it('lit le dé et le bonus par DR négatif, borné au dé, et retire la rangée du blessé à un porteur sain (MSRC 16 l.49-57)', () => {
     for (const { cat, version, sides } of allerRetour) {
       const basse = `maladie-basse-${version.toLowerCase()}`;
       const haute = `maladie-haute-${version.toLowerCase()}`;
@@ -173,7 +173,7 @@ describe('exposition hydrique', () => {
     }
   });
 
-  it('un porteur sain retire autant de fois qu’il faut : vingt rangées refusées, puis la première admissible (MSRC 16 l.63, #5432)', () => {
+  it('un porteur sain retire autant de fois qu’il faut : vingt rangées refusées, puis la première admissible (MSRC 16 l.57, #5432)', () => {
     const get = sousCatalogue(catA);
     const step = { ...etapes('expositionHydrique', get)[1], result: { ...echec, sl: drFixe(0) } };
     const { tirages } = contracter(get, step, banc.getState().party[1], [...Array.from({ length: 20 }, () => 3), 5]);

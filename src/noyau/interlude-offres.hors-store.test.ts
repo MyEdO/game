@@ -134,7 +134,7 @@ describe('Recherche de savoir — la Compétence avancée du preneur (LDB 09 l.3
   });
 });
 
-describe('Le nœud `test` sous un sujet imposé : la décision se juge sur le testeur seul (MDG 15 l.157 ; LDB 23 l.197)', () => {
+describe('Le nœud `test` sous un sujet imposé : la décision se juge sur le testeur seul (MDG 15 l.156 ; LDB 23 l.197)', () => {
   /** Ragot durci pour qui n'est pas Mendiant : décidé sur le groupe, le Mendiant B l'adoucirait pour A. */
   const DURCI: Flow = {
     kind: 'test',
@@ -158,7 +158,7 @@ describe('Le nœud `test` sous un sujet imposé : la décision se juge sur le te
   });
 });
 
-describe('Activités de Classe en offre : Test du preneur, plus dur d’un Niveau hors de sa Classe, issue sur lui (LDB 23 l.197-209 ; AA 12 l.5-144)', () => {
+describe('Activités de Classe en offre : Test du preneur, plus dur d’un Niveau hors de sa Classe, issue sur lui (LDB 23 l.197-209 ; AA 12 l.5-143)', () => {
   it.each([
     ['Colporteur (Itinérants)', 'colporteur', 'intermediaire'],
     ['Charlatan (Roublards)', 'charlatan', 'complexe'],
@@ -234,7 +234,7 @@ describe('Consulter un expert (LDB 23 l.110-126) : l’expert trouvé par le pre
   });
 });
 
-describe('Maladresse : la branche d’échec d’un Test la lit comme son DR (LDB 12 l.127 ; VDM 12 l.389)', () => {
+describe('Maladresse : la branche d’échec d’un Test la lit comme son DR (LDB 12 l.127 ; VDM 12 l.387)', () => {
   /** Un Test d'Athlétisme dont l'échec tire le Tableau des Catastrophes de brassage sur Maladresse, aggravé des DR négatifs. */
   const BRASSAGE: Flow = {
     kind: 'test',

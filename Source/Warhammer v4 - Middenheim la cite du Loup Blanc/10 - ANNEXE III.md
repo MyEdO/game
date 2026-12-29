@@ -156,7 +156,6 @@ Les indices donnés dans **Mort sur le Reik** suggèrent que le quartier génér
 | Bières du Dragon 94                  | Guilde des mineurs                     | de Babrakkos, Une 155                | Windhund Transports & Cie 105      |
 | Bleyden, le plus Petit des Rois 132  | du Middenland, La 99                   |                                      |                                    |
 | Bon Espoir, Le 75                    | Guildes de Middenheim 24               | O                                    |                                    |
-|                                      |                                        |                                      |                                    |
 | C                                    |                                        | Objets Trouvés de Hob 64             |                                    |
 |                                      | H                                      | Oiseau insolite, L' 64               |                                    |
 | Casernes de l'Armée 54               | Hasso Schroeter 152                    |                                      | Ind<br>PNJ<br>ex<br>es             |
@@ -279,20 +278,16 @@ Entrailles du Loup, Les................ 108 Entrepôt de Brunhilde, L'..........
 | Château Mittler 127                              | L'Âtre Flamboyant 63                                   |                                                 |
 | Fort d'Airain 127                                |                                                        | SUDGARTEN                                       |
 |                                                  | L'Oiseau Insolite 64<br>La Guilde des Contremaitres 63 | L'Âne Rieur 90                                  |
-|                                                  |                                                        |                                                 |
 |                                                  |                                                        | L'horloge hydraulique 92                        |
 |                                                  | Les Objets Trouvés de Hob 64                           | La Place de la Miséricorde 93<br>Le Grunpark 90 |
 
 | SUDTOR                               |
 |--------------------------------------|
-|                                      |
 | Aux Sous Rutilants 94                |
 | L'Hospice des Manouvriers 94         |
 | Le poste de Garde de Sudtor 94       |
 | Les Bières du Dragon 94              |
 | Les Terriers 93                      |
-|                                      |
-|                                      |
 | ULRICSMUND                           |
 | Le Begierbaden 96                    |
 | Grand Temple d'Ulric 97              |
@@ -303,8 +298,6 @@ Entrailles du Loup, Les................ 108 Entrepôt de Brunhilde, L'..........
 | Kedhi 97                             |
 | Mémorial de la Peste noire 96        |
 | Le Temple de Verena 99               |
-|                                      |
-|                                      |
 | LA VENELLE                           |
 | Chapelle de Grungni 103              |
 | Guilde des Ingénieurs nains 103      |
@@ -313,55 +306,12 @@ Entrailles du Loup, Les................ 108 Entrepôt de Brunhilde, L'..........
 | L'imprimerie d'Otto 105              |
 | Le Compagnon 105                     |
 | Windhund Transports &Cie 105         |
-|                                      |
-|                                      |
 | WESTOR                               |
 | La Cloche et le Seau 101             |
 | La Résidence Nikse 102               |
 | Le Cinquième Doigt 101               |
 | Le Sanctuaire de Manann 102          |
-|                                      |
 | Le Temple de Shallya 101             |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
-|                                      |
 
 Le Morrspark ................................. 91 Le Temple de Myrmidia................. 92
 

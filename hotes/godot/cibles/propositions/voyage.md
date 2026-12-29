@@ -157,7 +157,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   gauche reste vide : rien n'y retourne nulle part et le jour avance seul.
 - Règle montrée : Tests d'équipage, DR additionnés, le rôle essentiel compte double (MDG 14 l.10-32) ; Progression
   menée par le Capitaine (MDG 14 l.61-65), Orientation par le Navigateur (l.86-90) ; brise fraîche et vent latéral :
-  virement de bord (MDG 13 l.276-287) ; le DR d'équipage module la progression du jour (MDG 15 l.78) ; Moral à 75
+  virement de bord (MDG 13 l.275-286) ; le DR d'équipage module la progression du jour (MDG 15 l.78) ; Moral à 75
   au départ (MDG 14 l.133-143) ; `src/noyau/voyageEnMer/`.
 - À valider : panneau « La cogue » sous la carte (Coque, Moral, Eau douce, Vivres de l'équipage, valeurs du scénario
   de test 14) ; DR du billet d'exemple ; trajet Salzenmund, Erengrad de la campagne `loup-et-saumure` (550 milles),
@@ -201,7 +201,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   la Vigie est vide. Greta, choisie au bandeau, ouvre le panneau « Station de Greta » : une plaque par station que
   le navire offre, « Pont » armée, la phrase du livre de la station tenue dessous.
 - Verbe : `affecterALaStation(crewId, station | null)` (`src/noyau/actionsDuNoyau.ts:405`, `src/noyau/shipCrew.ts:896`).
-- Règle montrée : les stations et leur effet lors d'un Critique de navire (MDG 13 l.714, l.730, l.751,
+- Règle montrée : les stations et leur effet lors d'un Critique de navire (MDG 13 l.712, l.728, l.749,
   `src/data/stations.json`, phrase verbatim) ; une station ne s'offre que si le navire la porte
   (`src/engine/shipCritical.ts:208`) : la Cogue offre le gréement, le pont et les avirons.
 - À valider : la station en panneau du héros choisi plutôt qu'en zone du navire ; le « Repos » comme un poste ;
@@ -217,11 +217,11 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   quatre issues.
 - Fenêtre : `fC('activitesEnMer', 'activite', …)`, `fC('activitesEnMer', 'investir', …)`,
   `fC('activitesEnMer', 'cacher', …)`, puis `fV('activitesEnMer')` (`src/noyau/seaActivities.ts`).
-- Règle montrée : Activités en mer (MDG 15 l.266-300, `src/data/activities.json`). Mise, plafond, Enc libre et
+- Règle montrée : Activités en mer (MDG 15 l.265-299, `src/data/activities.json`). Mise, plafond, Enc libre et
   seuils sont des exemples.
 - À valider : les Activités sur le gabarit des postes ; le panneau de la semaine à droite ; l'Entraînement
   d'équipage toujours fermé au noyau (`src/noyau/seaActivities.ts:103-105`) alors que le navire a des marins PNJ
-  (MDG 15 l.294-300) : écart à trancher, hors de ce lot.
+  (MDG 15 l.293-299) : écart à trancher, hors de ce lot.
 
 ## dossier-du-navire
 - Modèle : la fiche du héros (`heros.md`, `fiche-possessions`), mêmes quatre panneaux aux mêmes places (#4585) :
@@ -294,7 +294,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   dorées pour l'avance possible, cases rouges pour le bord où porte la batterie adverse ; lignes du journal
   réécrites (le jeu écrit « Bordée {side} de {ship} sur {target}… ») ; le tour de Mira hors
   manœuvre (plaques « Manœuvrer », « Bordée », « Attaque ») n'est plus l'image ; la Distance de course-poursuite
-  (MDG 13 l.354-403) se joue pendant la traversée, son écran est `course-poursuite-en-mer`.
+  (MDG 13 l.353-402) se joue pendant la traversée, son écran est `course-poursuite-en-mer`.
 
 - À valider : le Test d'équipage (DR additionnés, MDG 14 l.13) n'est ni simple, ni opposé, ni étendu : il garde la grille
   commune d'avant le dé (`combat.md`) avec « Test d'équipage » en grande ligne, son réglage en ligne 1, ses notes à la
@@ -342,7 +342,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   livre, deux cartes (« Accorder la relâche », armée ; « Refuser la relâche ») et la plaque qui commet, libellée de
   la carte choisie.
 - Fenêtre : `fC('relacheATerre', 'accorder', bool)` (`src/noyau/voyageEnMer/`).
-- Règle montrée : relâche à terre, désertion sur 04 ou moins (MDG 15 l.245) ; son effet sur le Moral au prochain
+- Règle montrée : relâche à terre, désertion sur 04 ou moins (MDG 15 l.244) ; son effet sur le Moral au prochain
   conseil (MDG 14 l.159, l.167, l.192-202).
 - À valider : carte puis plaque pour un choix que le noyau clôt à la pose (l'hôte tient la sélection).
 

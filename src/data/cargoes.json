@@ -15,7 +15,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 137,
-      "note": "MDG 15 l.406-434, « Longs voyages » — Générer les cargaisons disponibles, tables disponibilité + prix de base"
+      "note": "MDG 15 l.405-433, « Longs voyages » — Générer les cargaisons disponibles, tables disponibilité + prix de base"
     }
   },
   {
@@ -33,7 +33,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 137,
-      "note": "MDG 15 l.406-434, « Longs voyages » — Générer les cargaisons disponibles, tables disponibilité + prix de base"
+      "note": "MDG 15 l.405-433, « Longs voyages » — Générer les cargaisons disponibles, tables disponibilité + prix de base"
     }
   },
   {
@@ -51,7 +51,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 137,
-      "note": "MDG 15 l.406-434, « Longs voyages » — Générer les cargaisons disponibles, tables disponibilité + prix de base"
+      "note": "MDG 15 l.405-433, « Longs voyages » — Générer les cargaisons disponibles, tables disponibilité + prix de base"
     }
   },
   {
@@ -69,10 +69,10 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 137,
-      "note": "MDG 15 l.406-434, « Longs voyages » — Générer les cargaisons disponibles, tables disponibilité + prix de base"
+      "note": "MDG 15 l.405-433, « Longs voyages » — Générer les cargaisons disponibles, tables disponibilité + prix de base"
     },
     "resisteAuFeu": true,
-    "maison": "MDG 13 l.592 épargne la cargaison « résistante au feu et à la fumée » sans en nommer une : le métal et le sel ne brûlent pas. #7421"
+    "maison": "MDG 13 l.590 épargne la cargaison « résistante au feu et à la fumée » sans en nommer une : le métal et le sel ne brûlent pas. #7421"
   },
   {
     "id": "bois-mer",
@@ -89,7 +89,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 137,
-      "note": "MDG 15 l.406-434, « Longs voyages » — Générer les cargaisons disponibles, tables disponibilité + prix de base"
+      "note": "MDG 15 l.405-433, « Longs voyages » — Générer les cargaisons disponibles, tables disponibilité + prix de base"
     }
   },
   {
@@ -99,7 +99,7 @@
     "icon": "objet/tonneau",
     "voie": "mer",
     "etanche": true,
-    "maison": "Les livres ne nomment aucune cargaison étanche (MDG 13 l.672 ; MSRC 7 l.105) : un liquide voyage en tonneau fermé, que l’eau ne gâte pas.",
+    "maison": "Les livres ne nomment aucune cargaison étanche (MDG 13 l.670 ; MSRC 7 l.105) : un liquide voyage en tonneau fermé, que l’eau ne gâte pas.",
     "price": {
       "dice": {
         "n": 3,
@@ -109,7 +109,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 137,
-      "note": "MDG 15 l.406-434, « Longs voyages » — Générer les cargaisons disponibles, tables disponibilité + prix de base"
+      "note": "MDG 15 l.405-433, « Longs voyages » — Générer les cargaisons disponibles, tables disponibilité + prix de base"
     }
   },
   {
@@ -127,7 +127,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 137,
-      "note": "MDG 15 l.406-434, « Longs voyages » — Générer les cargaisons disponibles, tables disponibilité + prix de base"
+      "note": "MDG 15 l.405-433, « Longs voyages » — Générer les cargaisons disponibles, tables disponibilité + prix de base"
     }
   },
   {
@@ -145,10 +145,10 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 137,
-      "note": "MDG 15 l.406-434, « Longs voyages » — Générer les cargaisons disponibles, tables disponibilité + prix de base"
+      "note": "MDG 15 l.405-433, « Longs voyages » — Générer les cargaisons disponibles, tables disponibilité + prix de base"
     },
     "resisteAuFeu": true,
-    "maison": "MDG 13 l.592 épargne la cargaison « résistante au feu et à la fumée » sans en nommer une : le métal et le sel ne brûlent pas. #7421"
+    "maison": "MDG 13 l.590 épargne la cargaison « résistante au feu et à la fumée » sans en nommer une : le métal et le sel ne brûlent pas. #7421"
   },
   {
     "id": "huile",
@@ -157,7 +157,7 @@
     "icon": "objet/pot",
     "voie": "mer",
     "etanche": true,
-    "maison": "Les livres ne nomment aucune cargaison étanche (MDG 13 l.672 ; MSRC 7 l.105) : un liquide voyage en tonneau fermé, que l’eau ne gâte pas.",
+    "maison": "Les livres ne nomment aucune cargaison étanche (MDG 13 l.670 ; MSRC 7 l.105) : un liquide voyage en tonneau fermé, que l’eau ne gâte pas.",
     "price": {
       "printemps": 3,
       "ete": 2,
@@ -167,7 +167,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 137,
-      "note": "MDG 15 l.406-434, « Longs voyages » — Générer les cargaisons disponibles, tables disponibilité + prix de base"
+      "note": "MDG 15 l.405-433, « Longs voyages » — Générer les cargaisons disponibles, tables disponibilité + prix de base"
     }
   },
   {
@@ -186,7 +186,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 137,
-      "note": "MDG 15 l.406-434, « Longs voyages » — Générer les cargaisons disponibles, tables disponibilité + prix de base"
+      "note": "MDG 15 l.405-433, « Longs voyages » — Générer les cargaisons disponibles, tables disponibilité + prix de base"
     }
   },
   {
@@ -205,7 +205,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 137,
-      "note": "MDG 15 l.406-434, « Longs voyages » — Générer les cargaisons disponibles, tables disponibilité + prix de base"
+      "note": "MDG 15 l.405-433, « Longs voyages » — Générer les cargaisons disponibles, tables disponibilité + prix de base"
     }
   },
   {
@@ -219,7 +219,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 135,
-      "note": "MDG 15 l.321, « Longs voyages » — colonne Production de l'Index : « Si l'Index indique que le lieu concerné produit du \"commerce\", générez une cargaison au hasard à l'aide du tableau des cargaisons »"
+      "note": "MDG 15 l.320, « Longs voyages » — colonne Production de l'Index : « Si l'Index indique que le lieu concerné produit du \"commerce\", générez une cargaison au hasard à l'aide du tableau des cargaisons »"
     }
   },
   {
@@ -232,7 +232,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 135,
-      "note": "MDG 15 l.321, « Longs voyages » — colonne Production de l'Index : « Les ports pour lesquels la colonne Production indique \"minimum vital\" ne produisant pas de cargaison à vendre »"
+      "note": "MDG 15 l.320, « Longs voyages » — colonne Production de l'Index : « Les ports pour lesquels la colonne Production indique \"minimum vital\" ne produisant pas de cargaison à vendre »"
     }
   },
   {
@@ -308,7 +308,7 @@
       "note": "MSRC 13 l.71-89, « Règles du commerce » — TABLEAU DES CARGAISONS ALÉATOIRES + TABLEAU DES PRIX DE BASE"
     },
     "resisteAuFeu": true,
-    "maison": "MDG 13 l.592 épargne la cargaison « résistante au feu et à la fumée » sans en nommer une : le métal et le sel ne brûlent pas. #7421"
+    "maison": "MDG 13 l.590 épargne la cargaison « résistante au feu et à la fumée » sans en nommer une : le métal et le sel ne brûlent pas. #7421"
   },
   {
     "id": "bois-terre",
@@ -353,7 +353,7 @@
     "icon": "objet/tonneau",
     "voie": "terre",
     "etanche": true,
-    "maison": "Les livres ne nomment aucune cargaison étanche (MDG 13 l.672 ; MSRC 7 l.105) : un liquide voyage en tonneau fermé, que l’eau ne gâte pas.",
+    "maison": "Les livres ne nomment aucune cargaison étanche (MDG 13 l.670 ; MSRC 7 l.105) : un liquide voyage en tonneau fermé, que l’eau ne gâte pas.",
     "wine": true,
     "price": {
       "printemps": 3,

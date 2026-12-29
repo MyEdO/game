@@ -134,7 +134,7 @@ function acquisDeLaFiche(fiche: FicheJugee, cat: Catalogue): { characteristics: 
     }
   }
 
-  // Les Initiales imprimées comptent déjà les `charMod` des Talents (EDOC 16 l.494) : retirés AVANT l'acquisition, dont le
+  // Les Initiales imprimées comptent déjà les `charMod` des Talents (EDOC 16 l.491) : retirés AVANT l'acquisition, dont le
   // Maxi (LDB 10 l.17) les relit par `caracDeProfil`.
   const characteristics = { ...fiche.initiales };
   for (const k of CHAR_KEYS) characteristics[k] += fiche.charAdvances[k] ?? 0;

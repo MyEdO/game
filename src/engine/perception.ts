@@ -75,7 +75,7 @@ export function reperagesOuverts(observateur: Combatant, cible: Combatant, cat: 
 }
 
 /** `observateur` a repéré `cible` : chaque effet qui la cache le retient (`repereePar`), et lui-même, jusqu'à la fin de la rencontre,
- *  ce qu'elle tient d'ailleurs (`marqueDeReperage`). VDM 12 l.556 */
+ *  ce qu'elle tient d'ailleurs (`marqueDeReperage`). VDM 12 l.554 */
 export function reperer(observateur: Combatant, cible: Combatant, cat: Catalogue): void {
   const source = { kind: 'regle', id: 'adversaire-invisible' } as const;
   for (const { effet } of reperagesOuverts(observateur, cible, cat)) {
@@ -95,7 +95,7 @@ export function demasquer(victime: Combatant, auteur: Combatant): void {
 
 /** `observateur` aperçoit-il `cible`, la Ligne de Vue mise à part ? `comme` : son `corps`, qu'un leurre laisse voir ; un
  *  `adversaire` à viser ; ou `net`, sans le malus d'un invisible repéré. Le même camp s'aperçoit toujours. LDB 48 l.625-637 ;
- *  VDM 04 l.434 ; VDM 08 l.259-272 ; VDM 12 l.556 */
+ *  VDM 04 l.434 ; VDM 08 l.259-272 ; VDM 12 l.554 */
 export function apercoit(
   observateur: Combatant, cible: Combatant, cat: Catalogue = catalogueDuProcessus(), comme: 'corps' | 'adversaire' | 'net' = 'corps',
 ): boolean {

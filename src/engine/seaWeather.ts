@@ -1,4 +1,4 @@
-/** MDG 13 l.162-306 ; MDG 12 l.248-266 ; MSRC 12 l.137 */
+/** MDG 13 l.162-305 ; MDG 12 l.248-266 ; MSRC 12 l.137 */
 import type { z } from 'zod';
 import type { SeaWeatherData } from '../data';
 import { garanti } from '../lib/garanti';
@@ -32,10 +32,10 @@ type VisibilityDef = SeaWeatherData['visibilites'][number];
 /** Cellule du tableau EFFET DU VENT : % voiles / % autres, ou Encalminé / Affaler / Virement de bord. */
 export type WindEffectCell = SeaWeatherData['vents'][number]['effet'][WindAspect];
 
-/** MDG 13 l.162-306 */
+/** MDG 13 l.162-305 */
 export const meteoDeMer = (cat: Catalogue, id = 'sea-weather.json') => garanti(cat['sea-weather.json'], id, 'document sea-weather.json');
 
-/** MDG 13 l.272 */
+/** MDG 13 l.271 */
 export const windForces = memoParIdentite((cat: Catalogue): string[] => meteoDeMer(cat).vents.map((v) => v.id));
 
 /** Lookup STRICT d'une fiche de `sea-weather.json` — FAIL-FAST NOMINATIF (patron
@@ -50,10 +50,10 @@ function ficheMer<T extends { id: string }>(volet: string, liste: readonly T[], 
 /** MDG 13 l.187-200 */
 export const precipitationDef = (id: string, cat: Catalogue = catalogueDuProcessus()): PrecipitationDef =>
   ficheMer('precipitations', meteoDeMer(cat, id).precipitations, id);
-/** MDG 13 l.234-243 */
+/** MDG 13 l.233-242 */
 export const visibilityDef = (id: string, cat: Catalogue = catalogueDuProcessus()): VisibilityDef =>
   ficheMer('visibilites', meteoDeMer(cat, id).visibilites, id);
-/** MDG 13 l.288-294 */
+/** MDG 13 l.287-293 */
 export const affalerDe = (cat: Catalogue) => meteoDeMer(cat).affaler;
 
 /** Les axes qu'une météo imposée fixe, en ids (`SeaWeather`). PUR. */
@@ -79,7 +79,7 @@ export function seaWeatherLabel(w: Partial<SeaWeather>, cat: Catalogue): string 
   ].filter(Boolean).join(' · ');
 }
 
-/** MDG 13 l.253-255 */
+/** MDG 13 l.252-254 */
 export const VENT_DOMINANT: WindDirection = 'ouest';
 const OPPOSEE: Record<WindDirection, WindDirection> = { nord: 'sud', sud: 'nord', est: 'ouest', ouest: 'est' };
 /** La direction opposée à `dir`. PUR. */
@@ -96,7 +96,7 @@ export function windAspect(heading: WindDirection, windFrom: WindDirection): Win
  *  (MDG 12 l.258-266) ; `greement` = Gréement de course (MSRC 12 l.137), DELTA sur le tableau STANDARD. */
 export type SailRigging = 'none' | 'clinfoc' | 'greement';
 
-/** MDG 13 l.274-286 ; MDG 12 l.248-266 ; MSRC 12 l.137 */
+/** MDG 13 l.273-285 ; MDG 12 l.248-266 ; MSRC 12 l.137 */
 export function windEffect(force: string, aspect: WindAspect, rigging: SailRigging = 'none', cat: Catalogue): WindEffectCell {
   const donnees = meteoDeMer(cat, force);
   const vent = ficheMer('vents', donnees.vents, force);
@@ -127,7 +127,7 @@ export function visibilityDRPenalty(vis: string, distanceM: number, cat: Catalog
   return def.drPenalty != null && def.beyondM != null && distanceM > def.beyondM ? def.drPenalty : 0;
 }
 
-/** MDG 13 l.234-243. */
+/** MDG 13 l.233-242. */
 export function visibilityTestDRMods(visibility: string | undefined, distanceM: number, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
   if (!visibility) return [];
   const dr = visibilityDRPenalty(visibility, distanceM, cat);
@@ -149,12 +149,12 @@ export function precipitationTestMods(
     : [];
 }
 
-/** MDG 13 l.203-225 ; MDG 14 l.242 */
+/** MDG 13 l.202-224 ; MDG 14 l.242 */
 export function dailyWaterLitres(temp: string, cat: Catalogue = catalogueDuProcessus()): number {
   return temperatureDef(temp, cat).litresParJour ?? regle('mer-eau-litres-mediane', cat);
 }
 
-/** MDG 13 l.107/203-225 */
+/** MDG 13 l.107/202-224 */
 export function seaExposureTestsPerDay(temp: string, cat: Catalogue): number {
   const def = temperatureDef(temp, cat);
   if (!def.exposure || !def.testEveryHours) return 0;

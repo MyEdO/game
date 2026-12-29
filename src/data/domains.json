@@ -2102,7 +2102,7 @@
       "book": "archives-de-l-empire-2",
       "page": 32
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Magie des Entrailles met en avant une faim intense (ADE II 02 l.776) ; le Corrosif est celui des sucs.",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Magie des Entrailles met en avant une faim intense (ADE II 02 l.773) ; le Corrosif est celui des sucs.",
     "focalisation": [
       "cieux",
       "bete",
@@ -2674,12 +2674,12 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 216,
-      "note": "VDM 15 l.301"
+      "note": "VDM 15 l.300"
     },
     "arcane": {
       "id": "poison"
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Mòna erre dans les marais en quête de champignons vénéneux (VDM 15 l.248)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Mòna erre dans les marais en quête de champignons vénéneux (VDM 15 l.247)."
   },
   {
     "id": "ruine",

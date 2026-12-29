@@ -118,7 +118,7 @@ describe('parler à un mort, à un absent', () => {
     expect(choixOffert(b)).toEqual(parle ? ['dire', 'donner'] : undefined);
   });
 
-  it.each([[0, 1], [2, 1], [3, 2]])('Shyish à découvert, %i DR d’option : %i des morts d’un mois et de trois se disent (VDM 09 l.473)', (option, n) => {
+  it.each([[0, 1], [2, 1], [3, 2]])('Shyish à découvert, %i DR d’option : %i des morts d’un mois et de trois se disent (VDM 09 l.472)', (option, n) => {
     const MOIS = 40 * 24 * 60, b = enScene([pnj('frais', 6), pnj('ancien', 6)], [mage({ characteristics: { 'force-mentale': 90 } as never })]);
     b.setState({ gameTime: 10 * MOIS + 60 });
     tuer(b, 'frais', 9 * MOIS + 60);
@@ -164,7 +164,7 @@ describe('un objet, un sort et le lieu qui parlent', () => {
     expect([effetAgit(lu(b, 'mage'), 'parle-a-la-nature'), Object.keys(b.getState().clues)]).toEqual([true, ['un']]);
   });
 
-  it('Âme emprisonnée : l’âme tenue répond à qui la tient, et la Télépathie passe par elle (VDM 09 l.268)', () => {
+  it('Âme emprisonnée : l’âme tenue répond à qui la tient, et la Télépathie passe par elle (VDM 09 l.267)', () => {
     const MORT = { combat: { talents: [{ id: 'magie-des-arcanes', spec: 'mort' }] } };
     const b = enScene([pnj('victime', 6), pnj('collegue', 7, MORT)]);
     const { effects } = entreeDe('spells', 'telepathie', cat(b))!;

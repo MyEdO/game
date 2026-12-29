@@ -1,6 +1,6 @@
 /**
  * PISTER UNE BANDE (`ReglageDuTour.pistage`, MyEdO/game#7875) : l'ordre qui suit une proie en vue là où son ordre la mène, son Test et
- * celui d'une proie avertie, et la bande de l'IA qui a un grief. Banc du tour, la chaîne A-B-C-D-E. DSLF 118 l.66
+ * celui d'une proie avertie, et la bande de l'IA qui a un grief. Banc du tour, la chaîne A-B-C-D-E. DSLF 118 l.65
  */
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';

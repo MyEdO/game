@@ -103,7 +103,7 @@ import { refusDuDetourne } from './arme';
 import { zoneDuLancer, zoneDeLOp } from './zoneDuSort';
 
 /** La touche du coup `coup`, au même jet, calculée contre `cible` : le marin d'un Critique de coque à l'Équipage, le corps où un
- *  coup est renvoyé. MDG 13 l.584 ; VDM 11 l.288 ; LDB 85 l.360-361 ; LDB 14 l.183 ; #1595 c.6228605059 (b). */
+ *  coup est renvoyé. MDG 13 l.582 ; VDM 11 l.288 ; LDB 85 l.360-361 ; LDB 14 l.183 ; #1595 c.6228605059 (b). */
 export function toucheDuMemeJet(s: JeuAvecCatalogue, coup: CoupDeTouche, attaquant: Combatant, cible: Combatant): ToucheSansJet {
   const cat = catalogueDu(s);
   const qui = { attackerId: attaquant.id, targetId: cible.id };
@@ -141,7 +141,7 @@ export function dureeDuLancer(get: Get, caster: Combatant, spell: SortJoue, sl: 
 }
 
 /** Ce que dure une zone posée par le Sort `spell` lancé pour `duree` : autant que lui, le Round d'un Sort instantané, ou sans échéance
- *  pour une durée spéciale. LDB 47 l.15 ; VDM 10 l.520 ; LDB 48 l.252 */
+ *  pour une durée spéciale. LDB 47 l.15 ; VDM 10 l.519 ; LDB 48 l.252 */
 export const dureeDeLaZone = (spell: SortJoue, duree: ReturnType<typeof dureeDuLancer>): Duration =>
   Object.keys(duree).length || spell.duration?.kind === 'special' ? durationFromCtx(duree) : { scale: 'rounds', left: 1 };
 
@@ -405,7 +405,7 @@ export function atteinteDuSort(
 }
 
 /** L'attribut de Domaine du Sort `s`, qui a coûté `blessures` à sa cible, puis le cœur du vortex qui le porte ; le Projectile
- *  qu'émet le Sort porte déjà l'attribut de sa touche. VDM 10 l.554 */
+ *  qu'émet le Sort porte déjà l'attribut de sa touche. VDM 10 l.553 */
 export function effetsDuDomaineEtDuCoeur(get: Get, set: SetFn, s: SortSurLaCible, blessures: number): EntreeDuJournal[] {
   const caster = actorIn(get(), s.casterId);
   const cible = actorIn(get(), s.targetId);

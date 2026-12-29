@@ -17,7 +17,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 161,
-      "note": "VDM 12 l.405"
+      "note": "VDM 12 l.403"
     },
     "parent": {
       "id": "prairie"
@@ -41,7 +41,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 162,
-      "note": "VDM 12 l.444"
+      "note": "VDM 12 l.442"
     },
     "parent": {
       "id": "foret"
@@ -117,7 +117,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 162,
-      "note": "VDM 12 l.472"
+      "note": "VDM 12 l.470"
     },
     "parent": {
       "id": "marais"
@@ -184,7 +184,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 162,
-      "note": "VDM 12 l.458"
+      "note": "VDM 12 l.456"
     },
     "couvert": "ouvert"
   },

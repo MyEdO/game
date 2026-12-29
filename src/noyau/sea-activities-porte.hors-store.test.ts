@@ -54,7 +54,7 @@ describe('#1262 V2 L5 — les Activités en mer passent par la PORTE', () => {
     const [cartographe, autre] = get().party;
     (cartographe as Combatant).skills = [{ id: 'metier', spec: 'cartographe', advances: 20 } as never];
     (cartographe as Combatant).characteristics = { ...cartographe.characteristics, dexterite: 40 };
-    // La planque est bornée par la bourse du cartographe (MDG 15 l.292).
+    // La planque est bornée par la bourse du cartographe (MDG 15 l.291).
     set({ party: get().party.map((h) => (h.id === cartographe.id ? withBourseMoney(h, { gold: 7, silver: 0, brass: 0 }, idsDeTest) : h)), pendingSeaActivities: { picks: {}, day: { kmFrom: 0, kmTo: 40, hours: 24, lines: [] } } } as never);
 
     jouerLaSemaine(get, { [cartographe.id]: { activityId: 'cartographie', stashGold: 7 } });

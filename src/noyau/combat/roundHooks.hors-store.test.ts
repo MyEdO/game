@@ -39,7 +39,7 @@ const catalogueDeRound = (regles: LivreDeTest['regles'] = {}, documents: LivreDe
     type: 'reglesOptionnelles', id: 'combat-round-secondes', label: 'Durée du round', ref: 'LDB 13 l.13',
     group: 'Combat', kind: 'param', default: 5, min: 1, max: 60,
   }, {
-    type: 'reglesOptionnelles', id: 'vents-tourbillonnants', label: 'Vents Tourbillonnants', ref: 'LDB 46 l.179-190',
+    type: 'reglesOptionnelles', id: 'vents-tourbillonnants', label: 'Vents Tourbillonnants', ref: 'LDB 46 l.179-189',
     group: 'Magie', kind: 'mode', default: 'off', options: ['off', 'scene', 'round'],
   }, ...REGLES_D_INCANTATION],
   'etats.json': [{ id: 'extenue', type: 'etats', label: 'Exténué', marqueCouleur: '#779966', source }],
@@ -196,7 +196,7 @@ describe('roundHooks — Durée « + » PNJ (LDB 47 l.311, #543) : arbitrage —
   });
 });
 
-describe('Vents Tourbillonnants : le jet de Seconde vue de chaque combattant, un seul corps aux deux grains (LDB 46 l.179-190)', () => {
+describe('Vents Tourbillonnants : le jet de Seconde vue de chaque combattant, un seul corps aux deux grains (LDB 46 l.179-189)', () => {
   const voyant = (id: string, initiative: number, over: SurchargeDeCombattant = {}): Combatant => combatant({
     id, label: id.toUpperCase(), kind: 'heros', characteristics: { initiative },
     talents: [{ talentId: 'seconde-vue', times: 1 }], skills: [{ id: 'perception', characteristic: 'initiative', advances: 0 }], ...over,

@@ -169,7 +169,7 @@ export interface MachinerieDuNoyau {
    *  (>0 = tribord/droite, <0 = bâbord/gauche) → re-mappe d'un coup TOUS ses arcs de bordée. */
   virerLeNavire: (shipId: IdDeCombattant, turnSteps: number) => void;
   /** Avance la coque `shipId` ET son équipage (à bord, formation rigide) de `cases` tuiles le long du cap
-   *  courant (`capEnCombat`, MDG 13), ou `vers` où un courant l'entraîne (MDG 13 l.524). Clampe aux bornes de scène. Une coque terrestre passe par-dessus `traverseId`, qui ne
+   *  courant (`capEnCombat`, MDG 13), ou `vers` où un courant l'entraîne (MDG 13 l.522). Clampe aux bornes de scène. Une coque terrestre passe par-dessus `traverseId`, qui ne
    *  l'arrête pas. `aReculons` : à l'opposé de son cap, qu'elle garde. Renvoie les cases réellement parcourues. */
   avancerLeNavire: (shipId: IdDeCombattant, cases: number, vers?: Dir8, traverses?: readonly IdDeCombattant[], aReculons?: boolean) => number;
   // ── Effets de scène ──

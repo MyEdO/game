@@ -11840,7 +11840,7 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 1,
-          "sum": "19ccf380bbd123c3"
+          "sum": "00dbea5fd42c259a"
         }
       ]
     },
@@ -13778,9 +13778,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 135,
-      "note": "VDM 10 l.400"
+      "note": "VDM 10 l.399"
     },
-    "maison": "Trait maison de ce que rien ne blesse, pas même la magie (VDM 10 l.400 ; VDM 11 l.446, l.509). MyEdO/game#6255",
+    "maison": "Trait maison de ce que rien ne blesse, pas même la magie (VDM 10 l.399 ; VDM 11 l.446, l.509). MyEdO/game#6255",
     "horsDeLaCreation": true,
     "passive": [
       {
@@ -13810,9 +13810,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 124,
-      "note": "VDM 09 l.434"
+      "note": "VDM 09 l.433"
     },
-    "maison": "Trait maison des chiens d’ombre : nul ne les attaque, et un Test de Perception les entrevoit (VDM 09 l.434). MyEdO/game#6255",
+    "maison": "Trait maison des chiens d’ombre : nul ne les attaque, et un Test de Perception les entrevoit (VDM 09 l.433). MyEdO/game#6255",
     "horsDeLaCreation": true,
     "capabilities": {
       "inattaquable": true
@@ -13851,9 +13851,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 134,
-      "note": "VDM 10 l.314"
+      "note": "VDM 10 l.313"
     },
-    "maison": "Trait maison de l’élémentaire de l’âtre : ses Dégâts mettent le feu, une pinte d’eau le détruit (VDM 10 l.314). MyEdO/game#6255",
+    "maison": "Trait maison de l’élémentaire de l’âtre : ses Dégâts mettent le feu, une pinte d’eau le détruit (VDM 10 l.313). MyEdO/game#6255",
     "horsDeLaCreation": true,
     "effects": [
       {
@@ -13924,9 +13924,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 135,
-      "note": "VDM 10 l.400"
+      "note": "VDM 10 l.399"
     },
-    "maison": "Trait maison du lanceur qui a dépensé son Action à diriger ce qu’il a invoqué ce Round (VDM 08 l.447 ; VDM 10 l.400). MyEdO/game#6255",
+    "maison": "Trait maison du lanceur qui a dépensé son Action à diriger ce qu’il a invoqué ce Round (VDM 08 l.447 ; VDM 10 l.399). MyEdO/game#6255",
     "horsDeLaCreation": true
   },
   {

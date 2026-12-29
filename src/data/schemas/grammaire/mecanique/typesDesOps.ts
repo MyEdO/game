@@ -117,7 +117,7 @@ export type GameOpDeSceneAuteur = Exclude<GameOpDeToutesLesCharges, { op: keyof 
 export type GameOpDesHerosVisesAuteur = Exclude<GameOpDeToutesLesCharges, ChargesDeScene | { op: NomsDesClasses['opsDuGroupe' | 'opsDifferees' | 'teleportations' | 'rebonds' | 'oupsDeLAuteur' | 'alterations'] }>;
 /** L'op d'auteur de toute autre liste hors des familles de scène : aucune op du monde. #5676 */
 export type GameOpAuteur = Exclude<GameOpDesHerosVisesAuteur, { op: NomsDesClasses['opsDesHerosVises' | 'reparations'] }>;
-/** Ce que la liste passive d'une `aura` admet de plus. TOS 28 l.133 ; LDB 40 l.83 */
+/** Ce que la liste passive d'une `aura` admet de plus. TOS 28 l.133 ; LDB 40 l.80 */
 export const REGIMES_DE_L_AURA = { 'grantPsychTrait.envers': 'admis', 'grantPsychTrait.auChoix': 'admis' } as const satisfies Regimes;
 /** La liste passive de la famille fermée (`passifsDe()`), aucune classe à chemin restreint, ou celle d'une `aura`. */
 export type PassifAuteur = AQuantiteFigee<Exclude<GameOpAuteur, ChargesAScission | { op: OpsRefusees<Record<never, never>> | 'grantPsychTrait' }>> | FermerOp<SortiesDOps<typeof REGIMES_DE_L_AURA>['grantPsychTrait'], true> | ChargePassiveDesBlessures | ModDeMouvementPassif | z.output<typeof inversionPassiveSchema>;
@@ -144,7 +144,7 @@ type FlowDeclencheAuteur = ArbreDeFlow<FeuilleDeclencheeAuteur, z.output<typeof 
 export type SchemaDEffetDeclencheAuteur = ReturnType<typeof effetDeclencheSur<z.ZodType<FlowDeclencheAuteur>>>;
 export type SchemaDEffetDeclencheHorsSourcesAuteur = ReturnType<typeof effetDeclencheSur<z.ZodType<FlowAuteur>>>;
 export type EffetDeclencheAuteur = z.output<SchemaDEffetDeclencheAuteur>;
-/** L'effet déclenché que pose une op au dialecte du Péché (`EFFETS_POSES_AU_PECHE`), ses ops à ce dialecte. LDB 40 l.85 */
+/** L'effet déclenché que pose une op au dialecte du Péché (`EFFETS_POSES_AU_PECHE`), ses ops à ce dialecte. LDB 40 l.82 */
 type FeuilleDeclencheeAuPeche = z.output<ReturnType<typeof effetDOperations<z.ZodType<AuPeche<OpDeclencheeAuteur>>>>>;
 type FlowDeclencheAuPeche = ArbreDeFlow<FeuilleDeclencheeAuPeche, z.output<typeof flowTestAJeteurSchema>, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsDe<typeof REGIMES_DES_EFFETS_DECLENCHES>>;
 export type EffetDeclencheAuPeche = z.output<ReturnType<typeof effetDeclencheSur<z.ZodType<FlowDeclencheAuPeche>>>>;

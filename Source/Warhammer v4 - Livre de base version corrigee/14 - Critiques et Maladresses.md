@@ -119,16 +119,16 @@ Il peut arriver que vous souhaitiez tirer sur une cible qui est déjà *Engagée
 
 La taille est un facteur important lorsqu'on tire sur une cible : il est bien plus facile d'atteindre la porte d'une grange qu'une pomme. Si ce modificateur vous permet de toucher, alors que le Test aurait du être un échec, vous obtenez un succès avec 0 DR. Pour en apprendre plus sur les tailles, référez-vous au **Chapitre 12 : Bestiaire** .
 
-| TAILLE      |                        |                                       |      |  |  |  |
-|-------------|------------------------|---------------------------------------|------|--|--|--|
-| Taille      | Hauteur ou<br>Longueur | Exemples                              | Mod. |  |  |  |
-| Minuscule   | Moins de<br>30cm       | Papillon, souris,<br>pigeon           | -30  |  |  |  |
-| Très Petite | Jusqu'à 60cm           | Chat, faucon, bébé<br>humain          | -20  |  |  |  |
-| Petite      | Jusqu'à 1.20m          | Rat géant, halfling,<br>enfant humain | -10  |  |  |  |
-| Moyenne     | Jusqu'à 2.10m          | Nain, elfe, humain                    | 0    |  |  |  |
-| Grande      | Jusqu'à 3.65<br>m      | Cheval, ogre, troll                   | +20  |  |  |  |
-| Énorme      | Jusqu'à 6m             | Griffon, vouivre,<br>manticore        | +40  |  |  |  |
-| Monstrueuse | + de 6m                | Dragon, géant,<br>Prince démon        | +60  |  |  |  |
+| TAILLE      |                        |                                       |      |
+|-------------|------------------------|---------------------------------------|------|
+| Taille      | Hauteur ou<br>Longueur | Exemples                              | Mod. |
+| Minuscule   | Moins de<br>30cm       | Papillon, souris,<br>pigeon           | -30  |
+| Très Petite | Jusqu'à 60cm           | Chat, faucon, bébé<br>humain          | -20  |
+| Petite      | Jusqu'à 1.20m          | Rat géant, halfling,<br>enfant humain | -10  |
+| Moyenne     | Jusqu'à 2.10m          | Nain, elfe, humain                    | 0    |
+| Grande      | Jusqu'à 3.65<br>m      | Cheval, ogre, troll                   | +20  |
+| Énorme      | Jusqu'à 6m             | Griffon, vouivre,<br>manticore        | +40  |
+| Monstrueuse | + de 6m                | Dragon, géant,<br>Prince démon        | +60  |
 
 
 # <span id="page-164-0" data-folio="163"></span>**Combat <sup>à</sup> deux armes**

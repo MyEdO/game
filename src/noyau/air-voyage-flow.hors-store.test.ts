@@ -395,7 +395,7 @@ describe('la tempête', () => {
     expect(tranches()[1].km).toBeGreaterThan(0);
   });
 
-  it('le télescope du guetteur lui donne 20 de plus à son guet (VDM 03 l.732)', () => {
+  it('le télescope du guetteur lui donne 20 de plus à son guet (VDM 03 l.730)', () => {
     const cible = (items: ItemInstance[]) => {
       aQuai({ km: 500 });
       set({ party: get().party.map((h) => ({ ...h, items })) });

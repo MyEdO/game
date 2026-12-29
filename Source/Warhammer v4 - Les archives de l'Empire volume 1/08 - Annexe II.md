@@ -6,14 +6,14 @@
 
 #### ARMES DE CORPS À CORPS DES ÉONIRS
 
-| Arme                      | Prix  | Enc. | Disponibilité | Allonge | Dégâts | Atouts et Défauts    |  |  |  |
-|---------------------------|-------|------|---------------|---------|--------|----------------------|--|--|--|
-| BASE                      |       |      |               |         |        |                      |  |  |  |
-| Lame de guerre éonir      | 3 CO  | 0    | Limitée       | Moyenne | +BF +3 | Précise              |  |  |  |
-| ARMES D'HAST              |       |      |               |         |        |                      |  |  |  |
-| (2M) Lance éonir          | 2 CO  | 1    | Courante      | Longue  | +BF +4 | Perforante           |  |  |  |
-| DEUX-MAINS                |       |      |               |         |        |                      |  |  |  |
-| (2M) Épée du Bois sauvage | 10 CO | 2    | Limitée       | Longue  | +BF +4 | Dévastatrice, Rapide |  |  |  |
+| Arme                      | Prix  | Enc. | Disponibilité | Allonge | Dégâts | Atouts et Défauts    |
+|---------------------------|-------|------|---------------|---------|--------|----------------------|
+| BASE                      |       |      |               |         |        |                      |
+| Lame de guerre éonir      | 3 CO  | 0    | Limitée       | Moyenne | +BF +3 | Précise              |
+| ARMES D'HAST              |       |      |               |         |        |                      |
+| (2M) Lance éonir          | 2 CO  | 1    | Courante      | Longue  | +BF +4 | Perforante           |
+| DEUX-MAINS                |       |      |               |         |        |                      |
+| (2M) Épée du Bois sauvage | 10 CO | 2    | Limitée       | Longue  | +BF +4 | Dévastatrice, Rapide |
 
 ## ARMES DE CORPS À CORPS DES NAINS
 
@@ -69,11 +69,11 @@
 
 ## MUNITIONS DES ÉONIRS
 
-| Arme                            | Prix | Enc. | Disponibilité | Portée       | Dégâts | Atouts et Défauts         |  |
-|---------------------------------|------|------|---------------|--------------|--------|---------------------------|--|
-| ARC                             |      |      |               |              |        |                           |  |
-| Flèches Lumière des astres (12) | 8/-  | 0    | Exotique      | +50          | –      | Empaleuse*, Pointue       |  |
-| Flèches Vif Frisson (12)        | 6/-  | 0    | Courante      | Comme l'arme | +1     | Explosion 1**, Perforante |  |
+| Arme                            | Prix | Enc. | Disponibilité | Portée       | Dégâts | Atouts et Défauts         |
+|---------------------------------|------|------|---------------|--------------|--------|---------------------------|
+| ARC                             |      |      |               |              |        |                           |
+| Flèches Lumière des astres (12) | 8/-  | 0    | Exotique      | +50          | –      | Empaleuse*, Pointue       |
+| Flèches Vif Frisson (12)        | 6/-  | 0    | Courante      | Comme l'arme | +1     | Explosion 1**, Perforante |
 
 <sup>\*</sup> En cas de réussite critique, une flèche Lumière des astres inflige aussi 1 État *En flammes* à sa cible.
 
@@ -219,21 +219,15 @@ En dépit de leur petite taille, ces pots, casseroles et poêles à frire des ha
 | Belliquotieuse « Bella » Havrebas28 |
 | Gurniksson Percuteur 63             |
 | Karstin Largsdottir 56              |
-|                                     |
 | Rumster 29                          |
-|                                     |
 | Pochégarée 27                       |
-|                                     |
 | Cendreplaine 23                     |
-|                                     |
 | Bordécharde 30                      |
 | Ragni Thorisson 63                  |
-|                                     |
 | Monken Pavéderonces XII 31          |
 | Thomasina « Tina » Basseronce24     |
 | Thyk Hurgarsson 57                  |
 | Volund Balafre-D'Argent 62          |
-|                                     |
 
 Fort Tarnhelm ........................ 21 Fraisedébois............................ 32
 

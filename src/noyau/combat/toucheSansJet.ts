@@ -42,7 +42,7 @@ import { dataLabel } from '../../data/schemas/dataLabel';
  *  de l'arme (`onHit`) ; ignorée, sa seule ligne. Ré-entrante : `coup` est une donnée sérialisable, `decides` les Blessures
  *  critiques déjà tranchées, absent tant que la touche n'a pas passé les modificateurs. Seul un Personnage compte des
  *  Blessures critiques. Rend les lignes du journal, ou `null` quand une fenêtre de la cible a SUSPENDU la touche.
- *  LDB 85 l.98, l.278 ; CRB 025 l.25 ; LDB 13 l.161 ; AA 07 l.36, l.42 ; LDB 62 l.254 ; LDB 63 l.30 ; MDG 13 l.584 */
+ *  LDB 85 l.98, l.278 ; CRB 025 l.25 ; LDB 13 l.161 ; AA 07 l.36, l.42 ; LDB 62 l.254 ; LDB 63 l.30 ; MDG 13 l.582 */
 export function encaisserLaToucheSansJet(get: Get, set: SetFn, coup: ToucheSansJet, decides: readonly DecisionDeCritique[] | undefined, cible: Combatant): EntreeDuJournal[] | null {
   const cat = get().catalogue;
   const lignes: EntreeDuJournal[] = [];
@@ -148,7 +148,7 @@ export function porterUneTouche(
 }
 
 /** Le coup du contexte `ctx`, porté sur le navire, frappe `marin`, exposé : rend les lignes du journal, aucune quand une
- *  fenêtre de Blessure critique du marin le suspend. MDG 13 l.584 */
+ *  fenêtre de Blessure critique du marin le suspend. MDG 13 l.582 */
 export function frapperLeMarin(get: Get, set: SetFn, ctx: DeviationCtx, marin: Combatant): EntreeDuJournal[] {
   const coup = garanti(ctx.coup, marin.id, "coup qui porte le Critique d'Équipage");
   const attaquant = garanti(inBattleId(get().battle, ctx.attackerId), ctx.attackerId, "auteur du coup qui porte le Critique d'Équipage");

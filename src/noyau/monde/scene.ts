@@ -391,7 +391,7 @@ export interface Scene {
   provenanceDesMilieux?: z.infer<typeof provenanceDeValeurSchema>;
   /** Le temps qu'il y fait (EDOC 08 l.52-59), absent = non spécifié ; lu par `meteoDuLieu`. */
   weather?: { id: Id<'weatherCondition'> };
-  /** Sa visibilité (MDG 13 l.227-243), absente = non spécifiée ; lue par `meteoDuLieu`. */
+  /** Sa visibilité (MDG 13 l.226-242), absente = non spécifiée ; lue par `meteoDuLieu`. */
   visibilite?: { id: string };
   /** Son Intégrité (LSS 38 l.80-94), absente = rien n'y tombe ; lue par `lieuFragile`. */
   integrite?: IntegriteDuLieu;

@@ -150,7 +150,7 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
 };
 
 /** Le Trait `id` ne vaut-il à son porteur que du mal : parmi ce que ses passifs et ses effets déclenchés lui font, rien n'est un
- *  bienfait et quelque chose est hostile ? VDM 09 l.280 */
+ *  bienfait et quelque chose est hostile ? VDM 09 l.279 */
 function traitNuisible(id: string, cat: Catalogue): boolean {
   const trait = entreeDe('traits', id, cat);
   const siennes = [...trait?.passive ?? [], ...(trait?.effects ?? []).flatMap((e) => (e.on === 'soi' ? spellEffectOps(e.flow) : []))];

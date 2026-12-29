@@ -1,6 +1,6 @@
 /**
  * GESTE qu'un effet offre à son porteur tant qu'il dure : un Flow joué à son gré pour une Action, un Mouvement ou un geste
- * gratuit (`ActiveEffect.gesteOffert`, op `gesteOffert`), offert par source. MSRC 04 l.211 ; LDB 47 l.192 ; LDB 48 l.100 ; VDM 10 l.398 ; RM 48 l.83
+ * gratuit (`ActiveEffect.gesteOffert`, op `gesteOffert`), offert par source. MSRC 04 l.211 ; LDB 47 l.192 ; LDB 48 l.100 ; VDM 10 l.397 ; RM 48 l.83
  */
 import { EMPTY_FLOW, walkFlow, type Flow } from './flowCore';
 import type { RaisonDuRefus } from './journal';
@@ -23,7 +23,7 @@ import { effectRef, sourceDuCodex, type ActiveEffect, type Combatant } from './t
 
 /** Un geste porté : sa source (`ref`), l'id qui la désigne (`<catégorie>/<id>`), l'effet qui le porte et la minute de jeu où un
  *  geste résolu le laisse rejouer (`rouvre`) ; `de` : l'id de qui le lui offre par une zone ou une aura ;
- *  `coque` : la coque dont l'effet l'offre à son équipage. VDM 06 l.391 ; MDG 02 l.205 */
+ *  `coque` : la coque dont l'effet l'offre à son équipage. VDM 06 l.391 ; MDG 02 l.204 */
 export interface GesteOffertPorte { id: string; ref: CodexTarget; de?: string; effet: ActiveEffect & Required<Pick<ActiveEffect, 'gesteOffert'>>; rouvre?: number; coque?: Combatant }
 
 /** Le Flow `flow` d'un geste agit-il sur les cibles du Sort qui l'offre (`on: 'ciblesDuSort'`) ? LDB 49 l.43 */

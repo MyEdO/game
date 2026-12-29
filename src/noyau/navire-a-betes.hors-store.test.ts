@@ -1,6 +1,6 @@
 /**
  * Un navire que mènent des bêtes : il va sans voile ni rames, au Dressage, à tout vent ; ses bêtes perdues, il s'arrête en mer,
- * au fleuve et en bataille, et la forteresse sombre. TOS 24 l.9-47 ; MDG 13 l.17-24, l.274-298 ; MSRC 07 l.11-17, l.38
+ * au fleuve et en bataille, et la forteresse sombre. TOS 24 l.9-47 ; MDG 13 l.17-24, l.273-297 ; MSRC 07 l.11-17, l.38
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -224,7 +224,7 @@ describe('ses bêtes perdues, il s’arrête (TOS 24 l.11)', () => {
   });
 });
 
-// MDG 13 l.672, l.736
+// MDG 13 l.670, l.734
 it('alourdi ou la quille déchiquetée, il manœuvre au Dressage à −1 DR', () => {
   const quille = critiqueLu('navire', 'coque', 6).critique.rangee.id;
   const dressage = { id: 'dressage', spec: 'monstres-marins' } as const;

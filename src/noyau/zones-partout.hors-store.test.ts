@@ -425,7 +425,7 @@ describe('le groupe qui saute ou se téléporte', () => {
   });
 });
 
-describe('une flamme que rien n’éteint (ISS 15 l.55 ; VDM 10 l.431)', () => {
+describe('une flamme que rien n’éteint (ISS 15 l.55 ; VDM 10 l.430)', () => {
   it('la lumière d’un Sort sans flamme nue survit au souffle, au sol comme au poing', () => {
     const banc = promenade(6, { scene: { zonesPosees: [zone({ lumiere: { centre: { x: 6, y: 5 }, radiusM: 5 } })] } });
     const h = structuredClone(qui(banc, 'h'));

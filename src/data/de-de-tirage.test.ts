@@ -43,10 +43,10 @@ const LIVRE: Record<string, { die: DiceSpec; ref: string }> = {
   'mutation-nature-elfe-sylvain': { die: { n: 1, sides: 100 }, ref: 'LDB 19 l.76' },
   'mutation-nature-ogre': { die: { n: 1, sides: 100 }, ref: 'ADE II 02 l.172, LDB 19 l.76' },
   'mutation-nature-gnome': { die: { n: 1, sides: 100 }, ref: 'NADJ 15 l.174, LDB 19 l.76' },
-  'cargaisons-mer-printemps': { die: { n: 1, sides: 100 }, ref: 'MDG 15 l.404, l.406' },
-  'cargaisons-mer-ete': { die: { n: 1, sides: 100 }, ref: 'MDG 15 l.404, l.406' },
-  'cargaisons-mer-automne': { die: { n: 1, sides: 100 }, ref: 'MDG 15 l.404, l.406' },
-  'cargaisons-mer-hiver': { die: { n: 1, sides: 100 }, ref: 'MDG 15 l.404, l.406' },
+  'cargaisons-mer-printemps': { die: { n: 1, sides: 100 }, ref: 'MDG 15 l.403, l.405' },
+  'cargaisons-mer-ete': { die: { n: 1, sides: 100 }, ref: 'MDG 15 l.403, l.405' },
+  'cargaisons-mer-automne': { die: { n: 1, sides: 100 }, ref: 'MDG 15 l.403, l.405' },
+  'cargaisons-mer-hiver': { die: { n: 1, sides: 100 }, ref: 'MDG 15 l.403, l.405' },
   'cargaisons-terre-printemps': { die: { n: 1, sides: 100 }, ref: 'MSRC 13 l.69, l.75' },
   'cargaisons-terre-ete': { die: { n: 1, sides: 100 }, ref: 'MSRC 13 l.69, l.76' },
   'cargaisons-terre-automne': { die: { n: 1, sides: 100 }, ref: 'MSRC 13 l.69, l.77' },
@@ -91,10 +91,10 @@ const LIVRE: Record<string, { die: DiceSpec; ref: string }> = {
   'allure-demoniaque-tzeentch': { die: { n: 1, sides: 10 }, ref: 'EDOC 13 l.276' },
   'allure-demoniaque-indivisible': { die: { n: 1, sides: 10 }, ref: 'EDOC 13 l.276' },
   'contremaitre-lieu': { die: { n: 1, sides: 100 }, ref: 'AA 12 l.70' },
-  'contremaitre-objectif': { die: { n: 1, sides: 100 }, ref: 'AA 12 l.96' },
-  'contremaitre-personnalite': { die: { n: 1, sides: 100 }, ref: 'AA 12 l.124' },
-  'vdm-incantateur-hasardeux-domaine': { die: { n: 1, sides: 100 }, ref: 'VDM 15 l.197' },
-  'vdm-siphonnage-de-sort': { die: { n: 1, sides: 10 }, ref: 'VDM 15 l.221' },
+  'contremaitre-objectif': { die: { n: 1, sides: 100 }, ref: 'AA 12 l.95' },
+  'contremaitre-personnalite': { die: { n: 1, sides: 100 }, ref: 'AA 12 l.123' },
+  'vdm-incantateur-hasardeux-domaine': { die: { n: 1, sides: 100 }, ref: 'VDM 15 l.196' },
+  'vdm-siphonnage-de-sort': { die: { n: 1, sides: 10 }, ref: 'VDM 15 l.220' },
   'magie-sauvage-eerc': { die: { n: 1, sides: 100 }, ref: 'EERC 022 l.48' },
   'visions-amanite-mauve-eerc': { die: { n: 1, sides: 100 }, ref: 'EERC 033 l.13' },
   'vdm-marques-arcaniques-lumiere': { die: { n: 1, sides: 10 }, ref: 'VDM 04 l.156' },
@@ -105,9 +105,9 @@ const LIVRE: Record<string, { die: DiceSpec; ref: string }> = {
   'vdm-marques-arcaniques-mort': { die: { n: 1, sides: 10 }, ref: 'VDM 09 l.136' },
   'vdm-marques-arcaniques-feu': { die: { n: 1, sides: 10 }, ref: 'VDM 10 l.122' },
   'vdm-marques-arcaniques-bete': { die: { n: 1, sides: 10 }, ref: 'VDM 11 l.144' },
-  'vdm-maladie-coups-de-poing-maudits': { die: { n: 1, sides: 10 }, ref: 'VDM 12 l.920' },
-  'vdm-catastrophes-de-brassage': { die: { n: 1, sides: 10 }, ref: 'VDM 12 l.389' },
-  'vdm-symboles-augure': { die: { n: 1, sides: 10 }, ref: 'VDM 03 l.503' },
+  'vdm-maladie-coups-de-poing-maudits': { die: { n: 1, sides: 10 }, ref: 'VDM 12 l.918' },
+  'vdm-catastrophes-de-brassage': { die: { n: 1, sides: 10 }, ref: 'VDM 12 l.387' },
+  'vdm-symboles-augure': { die: { n: 1, sides: 10 }, ref: 'VDM 03 l.502' },
   physique: { die: { n: 1, sides: 100 }, ref: 'LDB 19 l.116' },
   mentale: { die: { n: 1, sides: 100 }, ref: 'LDB 19 l.144' },
   'edoc-phys-toute': { die: { n: 1, sides: 100 }, ref: 'EDOC 12 l.65' },
@@ -165,11 +165,11 @@ const TABLES_NICHEES_LIVRE: Record<string, { die: DiceSpec; ref: string }> = {
   'mass-battle.json › hazards': { die: { n: 1, sides: 10 }, ref: 'ADE II 08 l.311' },
   'river-navigation.json › windDirections': { die: { n: 1, sides: 10 }, ref: 'MSRC 7 l.25' },
   'river-navigation.json › windForces': { die: { n: 1, sides: 10 }, ref: 'MSRC 7 l.27' },
-  'sea-events.json › boardEvents': { die: { n: 1, sides: 100 }, ref: 'MDG 15 l.134' },
+  'sea-events.json › boardEvents': { die: { n: 1, sides: 100 }, ref: 'MDG 15 l.133' },
   'sea-events.json › fastVoyage': { die: { n: 1, sides: 10 }, ref: 'MDG 15 l.32' },
-  'sea-events.json › portEvents': { die: { n: 2, sides: 10 }, ref: 'MDG 15 l.243' },
-  'sea-navigation.json › orientation.changementDeCap': { die: { n: 1, sides: 10 }, ref: 'MDG 13 l.326' },
-  'sea-weather.json › roseDesVents': { die: { n: 1, sides: 10 }, ref: 'MDG 13 l.252' },
+  'sea-events.json › portEvents': { die: { n: 2, sides: 10 }, ref: 'MDG 15 l.242' },
+  'sea-navigation.json › orientation.changementDeCap': { die: { n: 1, sides: 10 }, ref: 'MDG 13 l.325' },
+  'sea-weather.json › roseDesVents': { die: { n: 1, sides: 10 }, ref: 'MDG 13 l.251' },
   'sea-weather.json › table': { die: { n: 1, sides: 10 }, ref: 'MDG 13 l.170' },
   'water-exposure.json › diseases': { die: { n: 1, sides: 100 }, ref: 'MSRC 16 l.53' },
   'weather.json › saisons.printemps': { die: { n: 1, sides: 100 }, ref: 'EDOC 8 l.52-59' },
@@ -231,7 +231,7 @@ describe('dé de tirage — en donnée, lu par le lecteur (#1667)', () => {
   });
 
   it('les tables à dé hors fabrique portent le dé imprimé par le livre, tel que leur lecteur le tire', () => {
-    expect(collectionDuCatalogue('critiquesDeCoque', catalogueDuProcessus()).flatMap((d) => (d.die ? [d.die] : [])), 'critiques-de-coque (MDG 13 l.692 ; MDG 12 l.325 ; MSRC 12 l.259 ; EW 17 l.9)').toEqual([...Array(5).fill({ n: 1, sides: 10 }), ...Array(3).fill({ n: 1, sides: 100 })]);
+    expect(collectionDuCatalogue('critiquesDeCoque', catalogueDuProcessus()).flatMap((d) => (d.die ? [d.die] : [])), 'critiques-de-coque (MDG 13 l.690 ; MDG 12 l.325 ; MSRC 12 l.259 ; EW 17 l.9)').toEqual([...Array(5).fill({ n: 1, sides: 10 }), ...Array(3).fill({ n: 1, sides: 100 })]);
     expect(starSubDie(), 'stars.json › sub (ADE II 03 l.63)').toEqual({ n: 1, sides: 10 });
     expect(massBattleHazardsDie(), 'mass-battle.json › hazards (ADE II 08 l.311)').toEqual({ n: 1, sides: 10 });
     expect(deDuTableauDeCouleur('yeux', catalogueDeTest(BIBLIOTHEQUE)), 'eyes.json › tirage (LDB 05 l.744)').toEqual({ n: 2, sides: 10 });

@@ -1281,7 +1281,7 @@
     "source": {
       "book": "aux-armes",
       "page": 139,
-      "note": "AA 12 l.94"
+      "note": "AA 12 l.93"
     }
   },
   {
@@ -1438,7 +1438,7 @@
     "source": {
       "book": "aux-armes",
       "page": 139,
-      "note": "AA 12 l.122"
+      "note": "AA 12 l.121"
     }
   },
   {
@@ -1543,7 +1543,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 214,
-      "note": "VDM 15 l.193"
+      "note": "VDM 15 l.192"
     },
     "entries": [
       {
@@ -1749,7 +1749,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 214,
-      "note": "VDM 15 l.217"
+      "note": "VDM 15 l.216"
     },
     "entries": [
       {
@@ -2840,7 +2840,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 130,
-      "note": "VDM 10 l.144"
+      "note": "VDM 10 l.143"
     },
     "entries": [
       {
@@ -3118,7 +3118,7 @@
     "type": "tables",
     "kind": "tiree",
     "label": "Maladie des coups-de-poing maudits (VDM)",
-    "maison": "VDM 12 l.918 : les maladies de cette malédiction « se résorbent dans les 24 heures, après que le Personnage ait eu au moins une interaction sociale gênante ». Valeur maison, révisable : cette interaction est tenue pour acquise dans la journée, la maladie finit 24 heures après son apparition, sans Test de fin.",
+    "maison": "VDM 12 l.916 : les maladies de cette malédiction « se résorbent dans les 24 heures, après que le Personnage ait eu au moins une interaction sociale gênante ». Valeur maison, révisable : cette interaction est tenue pour acquise dans la journée, la maladie finit 24 heures après son apparition, sans Test de fin.",
     "die": {
       "n": 1,
       "sides": 10
@@ -3126,7 +3126,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 172,
-      "note": "VDM 12 l.920"
+      "note": "VDM 12 l.918"
     },
     "entries": [
       {
@@ -3284,7 +3284,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 161,
-      "note": "VDM 12 l.423"
+      "note": "VDM 12 l.421"
     },
     "stake": {
       "key": {
@@ -4193,7 +4193,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 124,
-      "note": "VDM 09 l.385-391"
+      "note": "VDM 09 l.384-390"
     },
     "stake": {
       "key": {
@@ -22666,7 +22666,7 @@
     "type": "tables",
     "kind": "parValeur",
     "label": "Pris avec la contrebande",
-    "maison": "La contrebande est un délit Modéré, Grave dès la marchandise interdite, Odieux dès la subversive ; un autre délit en attente la mène droit à la sanction du Guet. Le Test se fait à la Difficulté de la pire marchandise transportée, celle de la Subornation. L’amende, que le livre ne chiffre pas, vaut 10 % de la cargaison illicite, le droit de douane de MDG 15 l.247, payée par le groupe ; elle achète des papiers, et qui ne la paie pas est saisi et condamné ; d’un Test raté, elle s’ajoute à la saisie, et une Maladresse mène en plus au poste. Un marchand d’interdit ordinaire plaide comme le fraudeur. Récidiviste ou subversif, on ne se voit offrir aucune amende : saisi si le Test réussit, arrêté s’il rate. La Subornation réussie dit le prix du garde sans deviner d’abord son intégrité.",
+    "maison": "La contrebande est un délit Modéré, Grave dès la marchandise interdite, Odieux dès la subversive ; un autre délit en attente la mène droit à la sanction du Guet. Le Test se fait à la Difficulté de la pire marchandise transportée, celle de la Subornation. L’amende, que le livre ne chiffre pas, vaut 10 % de la cargaison illicite, le droit de douane de MDG 15 l.246, payée par le groupe ; elle achète des papiers, et qui ne la paie pas est saisi et condamné ; d’un Test raté, elle s’ajoute à la saisie, et une Maladresse mène en plus au poste. Un marchand d’interdit ordinaire plaide comme le fraudeur. Récidiviste ou subversif, on ne se voit offrir aucune amende : saisi si le Test réussit, arrêté s’il rate. La Subornation réussie dit le prix du garde sans deviner d’abord son intégrité.",
     "source": {
       "book": "salzenmund",
       "page": 136,
@@ -35410,7 +35410,7 @@
         "max": 10,
         "id": "armure-magique-pour-halfling",
         "label": "Halfling",
-        "maison": "ADE II 04 l.306 laisse la taille au MJ : une pièce faite pour plus petit a la Taille « Petite » ; plus grand que cela, on ne porte pas la plate, et le cuir ou les mailles comptent comme une possession hors de sa Taille (ADE II 02 l.753).",
+        "maison": "ADE II 04 l.306 laisse la taille au MJ : une pièce faite pour plus petit a la Taille « Petite » ; plus grand que cela, on ne porte pas la plate, et le cuir ou les mailles comptent comme une possession hors de sa Taille (ADE II 02 l.750).",
         "ops": [
           {
             "op": "taillerLObjet",
@@ -35440,7 +35440,7 @@
         "max": 1,
         "id": "armure-magique-tres-petite",
         "label": "Très petite",
-        "maison": "ADE II 04 l.306 laisse la taille au MJ : une pièce faite pour plus petit a la Taille « Petite » ; plus grand que cela, on ne porte pas la plate, et le cuir ou les mailles comptent comme une possession hors de sa Taille (ADE II 02 l.753).",
+        "maison": "ADE II 04 l.306 laisse la taille au MJ : une pièce faite pour plus petit a la Taille « Petite » ; plus grand que cela, on ne porte pas la plate, et le cuir ou les mailles comptent comme une possession hors de sa Taille (ADE II 02 l.750).",
         "ops": [
           {
             "op": "taillerLObjet",
@@ -35453,7 +35453,7 @@
         "max": 3,
         "id": "armure-magique-petite",
         "label": "Petite",
-        "maison": "ADE II 04 l.306 laisse la taille au MJ : une pièce faite pour plus petit a la Taille « Petite » ; plus grand que cela, on ne porte pas la plate, et le cuir ou les mailles comptent comme une possession hors de sa Taille (ADE II 02 l.753).",
+        "maison": "ADE II 04 l.306 laisse la taille au MJ : une pièce faite pour plus petit a la Taille « Petite » ; plus grand que cela, on ne porte pas la plate, et le cuir ou les mailles comptent comme une possession hors de sa Taille (ADE II 02 l.750).",
         "ops": [
           {
             "op": "taillerLObjet",
@@ -48668,11 +48668,11 @@
     "type": "tables",
     "kind": "tiree",
     "label": "Démons inférieurs qui répondent à la Prière",
-    "maison": "Le livre fait apparaître « 1d10 démons inférieurs » sans dire lesquels (LDB 40 l.76). Valeur maison : 1d10 désigne leur sorte, à parts égales entre les démons inférieurs des quatre dieux du Chaos et la Furie du Chaos ; tous ceux d’une même Colère sont de la même sorte.",
+    "maison": "Le livre fait apparaître « 1d10 démons inférieurs » sans dire lesquels (LDB 40 l.73). Valeur maison : 1d10 désigne leur sorte, à parts égales entre les démons inférieurs des quatre dieux du Chaos et la Furie du Chaos ; tous ceux d’une même Colère sont de la même sorte.",
     "source": {
       "book": "livre-de-base",
       "page": 219,
-      "note": "LDB 40 l.76"
+      "note": "LDB 40 l.73"
     },
     "die": {
       "n": 1,
@@ -60242,7 +60242,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 115,
-      "note": "MDG 13 l.594-601 ; EER 014 l.70-77"
+      "note": "MDG 13 l.592-599 ; EER 014 l.70-77"
     },
     "maison": "La bataille finie, le feu se joue encore au même rythme tant qu’un membre du groupe est debout à bord et qu’il reste des Blessures à la coque ; puis il est éteint. #7421",
     "die": {

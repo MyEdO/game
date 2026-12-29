@@ -52,9 +52,6 @@ Nom : Erina Eberhauer **Âge :** 24 **Race :** Humain **Statut :** Or 1
 | Langue (Magick)                 | Int     | 48 | 10 | 58         |
 | Savoir (Magick)                 | Int     | 48 | 10 | 58         |
 | Savoir (Reikland)               | Int     | 48 | 3  | 51         |
-|                                 |         |    |    |            |
-|                                 |         |    |    |            |
-|                                 |         |    |    |            |
 
 | TALENTS                  |              |                                                                           |
 |--------------------------|--------------|---------------------------------------------------------------------------|
@@ -83,10 +80,6 @@ Bourse Dague Vêtements
 |     |              | ARMURE |    |                  |
 |-----|--------------|--------|----|------------------|
 | Nom | Localisation | Enc    | PA | Atouts / Défauts |
-|     |              |        |    |                  |
-|     |              |        |    |                  |
-|     |              |        |    |                  |
-|     |              |        |    |                  |
 
 # ARMES
 
@@ -94,8 +87,6 @@ Bourse Dague Vêtements
 |-----------------|--------------|-----|----------------|--------|-----------------------|
 | Bâton de combat | Armes d'hast | 2   | Longue         | +7     | Défensive, Assommante |
 | Dague           | Base         | 0   | Très courte    | +5     |                       |
-|                 |              |     |                |        |                       |
-|                 |              |     |                |        |                       |
 
 | RICHESSE DE DÉPART                                 |                             |    |           |              |   |
 |----------------------------------------------------|-----------------------------|----|-----------|--------------|---|
@@ -105,15 +96,15 @@ Bourse Dague Vêtements
 |                                                    |                             | /- |           | Possessions  | 1 |
 |                                                    |                             |    |           | Enc Max.     | 6 |
 |                                                    |                             | CO |           | Total        | 3 |
-|                                                    |                             |    |           |              |   |
 
-|             |    | BLESSURES |
-|-------------|----|-----------|
-| BF          | 3  |           |
-| BEx2        | 6  |           |
-| BFM         | 4  |           |
-| Dur à cuire |    |           |
-| Blessures   | 13 |           |
+## BLESSURES
+
+| BF          | 3  |
+|-------------|----|
+| BEx2        | 6  |
+| BFM         | 4  |
+| Dur à cuire |    |
+| Blessures   | 13 |
 
 #### <span id="page-123-0" data-folio="121"></span>APPARENCE ET PERSONNALITÉ
 
@@ -171,7 +162,6 @@ Nom : Golthog **Âge :** 39 **Race :** Ogre **Statut :** Argent
 |--------|---|---|-------------------------------------|------------|--------------------------|------|
 | Destin | 1 |   | Résilience Détermination Motivation |            | Actuelle Dépensée Totale |      |
 | Chance | 1 | 3 | 3                                   | Vengeance  | 2425                     | 2425 |
-|        |   |   |                                     |            |                          |      |
 
 MOUVEMENT
 
@@ -240,7 +230,6 @@ Cotte de mailles Dague Heaume Uniforme Veste de cuir Zweihänder
 | Cotte de mailles | Bras, Corps  | 2   | 2  | Flexible, -10 en Discrétion                     |
 | Heaume           | Tête         | 2   | 2  | -20 en Perception, Impénétrable, Points faibles |
 | Veste de cuir    | Bras, Corps  | 1   | 1  |                                                 |
-|                  |              |     |    |                                                 |
 
 # ARMES
 
@@ -248,7 +237,6 @@ Cotte de mailles Dague Heaume Uniforme Veste de cuir Zweihänder
 |------------|------------|-----|----------------|--------|----------------------|
 | Dague      | Basique    | 0   | Très courte    | +6     |                      |
 | Zweihänder | Deux-mains | 3   | Longue         | +9     | Dévastatrice, Taille |
-|            |            |     |                |        |                      |
 
 #### RICHESSE DE DÉPART
 

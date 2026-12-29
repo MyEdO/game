@@ -113,7 +113,7 @@ export function refusDArgHorsRegistre(id: string, arg: string, juger: (id: strin
 type RegimeDeCible = 'catalogue' | 'scene';
 
 /** Refus de toute Cible d'individu (`individusNommes` sous `cat`) de `valeur`, dans un `document` sans personnages
- *  de scène. EDOC 11 l.648 ; #3045 */
+ *  de scène. EDOC 11 l.646 ; #3045 */
 export function refuserLesIndividus(valeur: unknown, ctx: z.RefinementCtx, document: string, cat: Catalogue): void {
   for (const id of new Set(individusNommes(valeur, cat)))
     ctx.addIssue({ code: 'custom', message: `Cible psy « ${id} » : ${document} n'a pas de personnages de scène, sa Cible est un Groupe.` });
@@ -245,7 +245,7 @@ export const penaliteDePortSchema = nommerChamps(
   },
 );
 
-/** ADE II 02 l.753 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
+/** ADE II 02 l.750 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
 const ajustementsDArmeSchema = nommerChamps(z.strictObject({
   qualities: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
   removeQualities: refs('quality', { min: 1 }).optional(),
@@ -273,7 +273,7 @@ export const CLES_DE_VALEUR_DU_TRAIT = ['value', 'plage', 'parLocalisation'] as 
 const CHAMPS_DU_TRAIT_POSE = { id: { label: "identifiant" }, value: { label: "valeur" }, arg: { label: "argument" }, count: { label: "nombre" }, range: { label: "portée" }, plage: { label: "fourchette" }, parLocalisation: { label: "par Localisation" }, matiere: { label: "matière" }, difficulty: { label: "Difficulté" }, align: { label: "alignement" }, confere: { label: "Traits conférés" }, profilDArme: { label: "Profil d’arme" }, shape: { label: "forme" }, natural: { label: "naturel" }, hidden: { label: "caché" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, maison: { label: "arbitrage maison" } } as const;
 
 /** Les refus du Trait posé : une seule clé de valeur, la capacité de la def, l'`arg` (un individu, hors du
- *  registre, n'est admis que dans une scène, `regime`). EDOC 11 l.648 ; #3045 */
+ *  registre, n'est admis que dans une scène, `regime`). EDOC 11 l.646 ; #3045 */
 function refusDuTraitPose(lire: LecturesDuRaffinement, regime: RegimeDeCible) {
   const predicats = tableTotale(CHAMPS_A_CAPACITE, (champ) => lireLaCapaciteDuTrait(lire, champ));
   const admet = (id: string, champ: CapaciteDuTrait): boolean => predicats[champ](id);
@@ -443,7 +443,7 @@ export const optionalSwapSchema = nommerNoeud(nommerChamps(z.strictObject({
 }), { note: { label: "note" }, label: { label: "libellé" }, remove: { label: "retirer" }, grant: { label: "ajouts" }, ajouteTraits: { label: "Traits posés" }, ajouteTalents: { label: "Talents posés" }, size: { label: "Taille" }, blessures: { label: "Blessures" } }), { label: 'remplacement de Traits' });
 
 /** Le Trait posé du statbloc d'une SCÈNE : la Cible d'un Trait psy y est aussi un individu (`@id`,
- *  EDOC 11 l.648), dont `validateScene` juge l'existence. #3045 */
+ *  EDOC 11 l.646), dont `validateScene` juge l'existence. #3045 */
 export const traitPoseDeSceneSchema = poseDeTrait('scene');
 
 /** `NavalTraitRef` (`src/data/index.ts`) — Trait ou Amélioration de navire (MDG 12), + Indice éventuel. Son
@@ -456,7 +456,7 @@ export const traitDeVehiculeSchema = ref('trait', { value: magnitude() });
 
 /** Qualité MAJORÉE d'une munition (« Explosion +1 », « Tir de zone +3 ») : `majoration` s'ajoute à l'Indice de la même
  *  qualité de l'arme, exclusive de `value` ; négative, elle le réduit. Résolue par `weaponWithAmmo` (`engine/items/munitions.ts`). LDB 62 l.123 ;
- *  AA 08 l.496-497 ; VDM 03 l.718 ; #4346 */
+ *  AA 08 l.496-497 ; VDM 03 l.716 ; #4346 */
 const qualiteMajoreeRefSchema = ref('quality', { majoration: nommerNoeud(z.number().int().refine((n) => n !== 0, { message: 'une majoration change l’Indice' }), { nom: 'majoration' }) });
 
 /** Qualité d'un objet du CATALOGUE (`TrappingData.qualities`) : la référence indicée, ou la qualité majorée d'une

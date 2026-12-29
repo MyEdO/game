@@ -135,7 +135,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 134,
-      "note": "EDO 10 l.500, l.670, l.672 ; EDO 09 l.723, l.731 ; AU2 53 l.94 ; MSRC 14 l.98"
+      "note": "EDO 10 l.500, l.670, l.672 ; EDO 09 l.721, l.729 ; AU2 53 l.94 ; MSRC 14 l.98"
     },
     "relations": [
       {
@@ -213,7 +213,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 331,
-      "note": "LDB 83 l.11 ; LDB 08 l.1810 ; EDO 10 l.670 ; EDO 09 l.731 ; MSRC 17 l.52"
+      "note": "LDB 83 l.11 ; LDB 08 l.1810 ; EDO 10 l.670 ; EDO 09 l.729 ; MSRC 17 l.52"
     },
     "relations": [
       {
@@ -333,7 +333,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 14,
-      "note": "ZI 01 l.162 ; LDB 08 l.1810, l.2890 ; EDO 10 l.670 ; EDO 09 l.723"
+      "note": "ZI 01 l.162 ; LDB 08 l.1810, l.2890 ; EDO 10 l.670 ; EDO 09 l.721"
     },
     "relations": [
       {
@@ -1300,7 +1300,7 @@
     "source": {
       "book": "mort-sur-le-reik",
       "page": 84,
-      "note": "MSR 09 l.16, l.20, l.899 ; hors-la-loi : MSR 08 l.120-122, l.602"
+      "note": "MSR 09 l.16, l.20, l.897 ; hors-la-loi : MSR 08 l.120-122, l.601"
     },
     "relations": [
       {

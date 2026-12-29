@@ -1,6 +1,6 @@
 /**
  * L'objet qu'un Sort change : son état, sa nature, son nombre. LDB 47 l.97, l.230 ; CRB 070 l.245, l.335 ; CRB 071 l.444 ; ISS 11 l.45-47 ;
- * ISS 14 l.19 ; RM 48 l.119, l.179 ; VDM 05 l.314 ; VDM 10 l.465-468 ; ADE3 64 l.11
+ * ISS 14 l.19 ; RM 48 l.119, l.179 ; VDM 05 l.314 ; VDM 10 l.464-467 ; ADE3 64 l.11
  */
 import { describe, expect, it } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
@@ -122,7 +122,7 @@ describe('l’état d’un vivre', () => {
     expect(biens(banc, 'mage').find((i) => i.uid === 'ration')?.etat?.id).toBe('conserve');
   });
   const repas = (etat?: ItemInstance['etat'], id = 'ration') => JSON.stringify(flowDUsage(objet(id, etat ? { etat } : {}), trappingDuCatalogue(catalogueDuJeu5e()), catalogueDuJeu5e()) ?? null);
-  it('gâtée ou épicée, une ration ne se mange que d’elle-même, et ce qu’elle coûte : TAV 16 l.115-123 ; VDM 10 l.467', () => {
+  it('gâtée ou épicée, une ration ne se mange que d’elle-même, et ce qu’elle coûte : TAV 16 l.115-123 ; VDM 10 l.466', () => {
     expect(['gate', 'epice', 'sain', 'conserve'].map((id) => isRation(objet('ration', { etat: { id: id as 'gate' } })))).toEqual([false, false, true, true]);
     expect(repas()).toBe('null');
     expect(repas({ id: 'gate' })).toContain('exposeDisease');
@@ -148,7 +148,7 @@ describe('l’état d’un vivre', () => {
     expect(c.items!.map((i) => isRation(i, cat))).toEqual([true, false]);
     expect(JSON.stringify(flowDUsage(c.items![1], trappingDuCatalogue(cat), cat))).toContain('sonne');
   });
-  it('« Goût du feu » épice un plat du lanceur, qui le mange par son geste : VDM 10 l.467', () => {
+  it('« Goût du feu » épice un plat du lanceur, qui le mange par son geste : VDM 10 l.466', () => {
     const banc = ouvrir([pion('mage', 'heros', 0, [objet('ration')])]);
     lancer(banc, 'mage', 'gout-du-feu', { option: 'plat' });
     expect(biens(banc, 'mage')[0].etat).toEqual({ id: 'epice' });

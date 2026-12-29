@@ -626,7 +626,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, des: Sou
     ...(pos ? { pos } : {}),
   };
   // Écart du livre posé sur le profil imprimé, sans les facultatifs ni les Talents et Augmentations d'auteur, qui
-  // déplacent ensuite le maximum : LDB 77 l.91-95, LDB 05 l.1001.
+  // déplacent ensuite le maximum : LDB 77 l.91-95, LDB 05 l.1000.
   const imprime: Omit<Combatant, 'wounds'> = {
     ...sansBlessures, traits: traitsDeLIndividu(creature.traits, porteur, des, {}, cat), liveTraits: [], characteristics: ote(chars, augmentations),
     talents: talentsImprimes, size: auteur.optSize ?? tailleDuProfil(creature, cat),

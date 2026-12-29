@@ -76,7 +76,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre",
           "page": 150,
-          "note": "Calendrier Impérial — premier jour de saison, EDO 12 l.107, l.114"
+          "note": "Calendrier Impérial — premier jour de saison, EDO 12 l.107, l.113"
         }
       },
       "die": {
@@ -130,7 +130,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre",
           "page": 150,
-          "note": "Calendrier Impérial — premier jour de saison, EDO 12 l.138, l.142"
+          "note": "Calendrier Impérial — premier jour de saison, EDO 12 l.137, l.141"
         }
       },
       "die": {
@@ -191,7 +191,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre",
           "page": 150,
-          "note": "Calendrier Impérial — premier jour de saison, EDO 12 l.172, l.181"
+          "note": "Calendrier Impérial — premier jour de saison, EDO 12 l.171, l.180"
         }
       },
       "froide": true,
@@ -623,7 +623,7 @@
           }
         ]
       },
-      "maison": "« Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 13 l.243), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec."
+      "maison": "« Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 13 l.242), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec."
     },
     {
       "id": "neige",
@@ -762,7 +762,7 @@
           }
         ]
       },
-      "maison": "« Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 13 l.243), le plus court des voiles chiffrés par les livres. Valeur maison révisable."
+      "maison": "« Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 13 l.242), le plus court des voiles chiffrés par les livres. Valeur maison révisable."
     },
     {
       "id": "moiteur-etouffante",
@@ -1000,7 +1000,7 @@
         "page": 203,
         "note": "Lustria 83 l.56"
       },
-      "maison": "Chaque voyageur suivi d’une bête nerveuse fait un seul Test, et un échec en perd une. Une bête que le Test n’a pas retenue se cherche comme celle d’EDOC 08 l.233 : un Exténué à chaque volontaire, perdue sans volontaire. Lustria 83 l.56 ne dit pas la suite. Valeur maison révisable. « Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 13 l.243), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec.",
+      "maison": "Chaque voyageur suivi d’une bête nerveuse fait un seul Test, et un échec en perd une. Une bête que le Test n’a pas retenue se cherche comme celle d’EDOC 08 l.233 : un Exténué à chaque volontaire, perdue sans volontaire. Lustria 83 l.56 ne dit pas la suite. Valeur maison révisable. « Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 13 l.242), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec.",
       "icon": "meteo/pluie-diluvienne",
       "couche": "meteo-pluie-diluvienne"
     },
@@ -1171,7 +1171,7 @@
         "page": 203,
         "note": "Lustria 83 l.60"
       },
-      "maison": "Chaque voyageur suivi d’une bête nerveuse fait un seul Test, et un échec en perd une. Une bête que le Test n’a pas retenue se cherche comme celle d’EDOC 08 l.233 : un Exténué à chaque volontaire, perdue sans volontaire. Lustria 83 l.56 ne dit pas la suite. L’Étape de plus coûte un jour sur place, sauf sous la règle qui fait des Étapes la durée du trajet. Valeurs maison révisables. « Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 13 l.243), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec.",
+      "maison": "Chaque voyageur suivi d’une bête nerveuse fait un seul Test, et un échec en perd une. Une bête que le Test n’a pas retenue se cherche comme celle d’EDOC 08 l.233 : un Exténué à chaque volontaire, perdue sans volontaire. Lustria 83 l.56 ne dit pas la suite. L’Étape de plus coûte un jour sur place, sauf sous la règle qui fait des Étapes la durée du trajet. Valeurs maison révisables. « Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 13 l.242), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec.",
       "icon": "meteo/pluie-diluvienne",
       "couche": "meteo-pluie-diluvienne"
     },
@@ -1502,7 +1502,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 106,
-        "note": "MDG 13 l.203-225, « Navigation maritime » — Température"
+        "note": "MDG 13 l.202-224, « Navigation maritime » — Température"
       }
     },
     {
@@ -1515,7 +1515,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 106,
-        "note": "MDG 13 l.203-225, « Navigation maritime » — Température"
+        "note": "MDG 13 l.202-224, « Navigation maritime » — Température"
       }
     },
     {
@@ -1524,7 +1524,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 106,
-        "note": "MDG 13 l.203-225, « Navigation maritime » — Température"
+        "note": "MDG 13 l.202-224, « Navigation maritime » — Température"
       }
     },
     {
@@ -1536,7 +1536,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 106,
-        "note": "MDG 13 l.203-225, « Navigation maritime » — Température"
+        "note": "MDG 13 l.202-224, « Navigation maritime » — Température"
       }
     },
     {
@@ -1548,7 +1548,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 106,
-        "note": "MDG 13 l.203-225, « Navigation maritime » — Température"
+        "note": "MDG 13 l.202-224, « Navigation maritime » — Température"
       }
     },
     {

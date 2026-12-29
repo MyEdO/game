@@ -114,7 +114,7 @@ export function poseVoisine(pose: PoseDeZone, n: number, scene: Scene | null): P
 }
 
 /** Projette hors de la zone `zone`, avant qu'elle ne se ferme, chacun de ceux qu'elle couvre et que rien n'en protège, à l'opposé
- *  de son `centre`, ou par le côté libre le plus proche de ce sens ; cerné de toutes parts, il y reste. VDM 10 l.520 */
+ *  de son `centre`, ou par le côté libre le plus proche de ce sens ; cerné de toutes parts, il y reste. VDM 10 l.519 */
 export function expulserDeLaZone(get: Get, set: SetFn, zone: BattleZone, centre: Pt): void {
   const { battle, scene, catalogue: cat } = get();
   if (!battle || !scene) return;

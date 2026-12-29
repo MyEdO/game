@@ -1028,7 +1028,7 @@ function talentEnVue(ref: RefDesignee, note: PlayerText | null, cat: Catalogue):
 }
 
 /** 4c) Les Talents (LDB 05 l.484, l.535 ; LDB 10 l.715) : ceux de race (acquis, « A ou B », tirés, leur
- *  relance, leur utilisation et la Compétence qui se prend à la place de chacun, VDM 03 l.600), le Talent de carrière, puis chaque liste de sorts ou de Prières où un Talent laisse
+ *  relance, leur utilisation et la Compétence qui se prend à la place de chacun, VDM 03 l.598), le Talent de carrière, puis chaque liste de sorts ou de Prières où un Talent laisse
  *  choisir (`choixDeSortsDuBrouillon`), à son quota : `sorts` celle du Talent de carrière, `sorts/<cle>` celle d'un autre. */
 function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const aTirer = tiragesDeTalentAFaire(d, cat);

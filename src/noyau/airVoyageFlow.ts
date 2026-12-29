@@ -186,7 +186,7 @@ function feuxDuVol(s: EtatDuVol, vol: CompteDuVol, carburant: PropulsionDuNavire
 }
 
 /** Les propulsions du navire de campagne que n'arrête ni avarie ni soute vide à `vol`, chacune à ses minutes de marche.
- *  EER 014 l.43-45 ; MDG 13 l.751-756. PUR. */
+ *  EER 014 l.43-45 ; MDG 13 l.749-754. PUR. */
 function propulsionsPretes(s: EtatDuVol, vol: CompteDuVol, facteur = 1): PropulsionPrete[] {
   const { vessel } = s;
   if (!vessel) return [];

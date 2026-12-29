@@ -1,7 +1,7 @@
 /**
  * Ce qu'un Sort laisse derrière lui : ses effets de déplacement, sa durée au calendrier, sa cadence sur qui n'est pas du
  * groupe, les malus restreints et durables qu'il pose, et qui peut le relancer ou le lever. LDB 46 l.119, l.160 ;
- * LDB 48 l.647 ; LDB 43 l.70 ; LDB 47 l.311 ; EDO 12 l.60-203 ; CRB 065 l.17 ; VDM 02 l.391
+ * LDB 48 l.647 ; LDB 43 l.70 ; LDB 47 l.311 ; EDO 12 l.60-202 ; CRB 065 l.17 ; VDM 02 l.391
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { findSpellById, type SpellData } from '../data';
@@ -126,7 +126,7 @@ describe('`onDeplacement` : le porteur vient de se déplacer de lui-même (LDB 4
   });
 });
 
-describe('la durée d’un Sort au calendrier (EDO 12 l.60-203)', () => {
+describe('la durée d’un Sort au calendrier (EDO 12 l.60-202)', () => {
   const minutes = (duration: object, now: number) => durationClockMinutes(duration as never, H, now, 0, CAT)!;
   const mois = () => collectionDuCatalogue('calendarMonths', CAT);
 

@@ -242,7 +242,7 @@ export const porteurDeLEspece = (sp: EntreeDuDataset<'species'>, cat: Catalogue 
 export const porteurDuProfil = (cr: Parameters<typeof tailleDuProfil>[0] & NonNullable<Parameters<typeof groupsFor>[0]['creature']>, cat: Catalogue = catalogueDuProcessus()): PorteurDArme => ({ size: tailleDuProfil(cr, cat), groups: groupsFor({ creature: cr }, cat) });
 
 /** L'arme `a` est offerte au porteur `p` quand elle naîtrait à sa Taille chez lui (`tailleALaNaissance`) et qu'elle n'est pas
- *  réservée à un autre peuple. ADE II 2 l.649, l.651, l.753 ; #4110 (2026-11-15, 2026-11-16) ; #4091 (2026-12-20) */
+ *  réservée à un autre peuple. ADE II 2 l.649, l.651, l.750 ; #4110 (2026-11-15, 2026-11-16) ; #4091 (2026-12-20) */
 const offerteAuPorteur = (a: ReturnType<typeof armesChoisissables>[number], p: PorteurDArme, cat: Catalogue): boolean =>
   possessionASaTaille(tailleALaNaissance({ armure: false, famille: a.groupe, sizeFor: a.sizeFor }, p.size, cat), p.size)
   && (a.reserveeA === undefined || (p.groups ?? []).includes(a.reserveeA));

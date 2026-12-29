@@ -181,7 +181,7 @@ export const OPS_DE_L_ESPRIT = {
     }
     sortie.push(entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: target.id, nom: nomDe(target) }, test: 'exposition', niveau: level }));
   },
-  // LDB 40 l.78-88
+  // LDB 40 l.75-85
   penitenceAchevee: (o, { target, cat, emettre, appliquer, absorber }) => {
     if (!effetsAPenitence(target).length) return;
     const rendus = effetsAPenitence(target).flatMap((e) => e.objetsRetenus?.splice(0, 1) ?? []);

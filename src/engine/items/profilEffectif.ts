@@ -67,7 +67,7 @@ function degatsDuProfil({ damage, ajustements }: ProfilDArmePorte, arme: Weapon,
   return aPlat ? { ...damage, flat: damage.flat - aPlat } : damage;
 }
 
-/** LDB 85 l.9, l.31 ; ADE II 02 l.753 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
+/** LDB 85 l.9, l.31 ; ADE II 02 l.750 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
 export function appliquerProfilDuTrait(arme: Weapon, profil: ProfilDArmePorte | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), objet: QualityCarrier | undefined = undefined): Weapon {
   if (!profil) return arme;
   const damage = degatsDuProfil(profil, arme, objet, cat);

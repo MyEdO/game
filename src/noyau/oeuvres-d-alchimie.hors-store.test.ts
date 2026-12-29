@@ -1,6 +1,6 @@
 /**
  * Ce que font en jeu les œuvres de l'alchimiste (MyEdO/game#7701) : la poudre noire améliorée évite l'Incident de tir, celle de
- * Leonardo porte 2 Dégâts de plus, l'Al-kahest dissout une porte, le prisme de pouvoir tourne un Vent du lieu. VDM 03 l.716-789
+ * Leonardo porte 2 Dégâts de plus, l'Al-kahest dissout une porte, le prisme de pouvoir tourne un Vent du lieu. VDM 03 l.714-787
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -33,7 +33,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); setDesFixes(true); });
 afterEach(() => setDesFixes(false));
 
-describe('les poudres (VDM 03 l.716-719, l.757-759)', () => {
+describe('les poudres (VDM 03 l.714-717, l.755-757)', () => {
   const INCIDENT: OupsResolved = { id: 'incident-de-tir-l-arme-explose-dans-votre-main-degats-au-bras-principal-arme-detruite', roll: 44, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 4 } };
   const pistolet = (): Weapon => ({ uid: 'pistolet', label: 'Pistolet', type: 'distance', subType: 'poudre-noire', damage: { plusBF: false, flat: 8 }, range: 20, qualities: [] }) as unknown as Weapon;
   /** Le tireur dont le pistolet, chargé de `munition`, connaît l'Incident de tir `INCIDENT`. */
@@ -66,7 +66,7 @@ describe('les poudres (VDM 03 l.716-719, l.757-759)', () => {
   });
 });
 
-describe('l’Al-kahest (VDM 03 l.750-752)', () => {
+describe('l’Al-kahest (VDM 03 l.748-750)', () => {
   it('une fiole ouvre la porte la plus solide, et s’y use', () => {
     const fioles = neuf('al-kahest', 2);
     const h = combattantDeTest({ id: 'h', label: 'Gerhardt', kind: 'heros', wounds: blessuresDeBase(12), weapons: [unarmedWeapon()], items: [fioles], characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40 } as Combatant['characteristics'] });
@@ -81,7 +81,7 @@ describe('l’Al-kahest (VDM 03 l.750-752)', () => {
   });
 });
 
-describe('le prisme de pouvoir (VDM 03 l.771-789)', () => {
+describe('le prisme de pouvoir (VDM 03 l.769-787)', () => {
   function sorcier(spec?: string, dominant: string | null = 'dhar'): { uid: string } {
     const prisme = neuf('prisme-de-pouvoir');
     banc.setState({
@@ -141,7 +141,7 @@ describe('le prisme de pouvoir (VDM 03 l.771-789)', () => {
   });
 });
 
-describe('les instruments (VDM 03 l.722, l.732, l.763-767)', () => {
+describe('les instruments (VDM 03 l.720, l.730, l.761-765)', () => {
   const porteur = (id: string) => combattantDeTest({ id: 'p', label: 'P', kind: 'heros', items: [{ ...neuf(id), equipped: true }] });
   const drDesPassifsDe = (id: string, skill: string, contexte?: 'lieuxMagiques') => apportsDeLaFiche(porteur(id), { teste: { skill: { id: skill } }, contexte }, cibleDuTest(40), catalogueDuProcessus()).dr;
 

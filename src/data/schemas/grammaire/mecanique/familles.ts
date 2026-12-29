@@ -71,5 +71,5 @@ export type AuPeche<O> = O extends { op: 'effetsDeclenches' } ? Omit<O, 'effects
   : O extends unknown ? { [K in keyof O]: FeuilleAuPeche<O[K]> } : never;
 
 /** Les régimes d'une rangée de contrecoup : le dénouement joue l'invocation, la poussée et la zone (`finishMiscast`,
- *  `noyau/combat/contrecoupDuSort.ts`), et la cible y choisit son Trait psychologique. CRB 070 l.192, l.202 ; TOS 27 l.46 ; LDB 40 l.83 */
+ *  `noyau/combat/contrecoupDuSort.ts`), et la cible y choisit son Trait psychologique. CRB 070 l.192, l.202 ; TOS 27 l.46 ; LDB 40 l.80 */
 export const REGIMES_DU_CONTRECOUP = { 'grantPsychTrait.auChoix': 'admis', opsDuWalkerDeCombat: 'admis', poussees: 'admis', zones: 'admis', 'grantPsychTrait.envers': 'admis', [DUREE_DE_LA_SOURCE]: 'admis' } as const satisfies Regimes;

@@ -15,13 +15,13 @@ const doc = document(
   {
     /** MDG 13 l.17-19 ; MDG 12 l.313 */
     skill: refOuSpec('skill'),
-    /** MDG 13 l.274-286 ; MSRC 12 l.255 */
+    /** MDG 13 l.273-285 ; MSRC 12 l.255 */
     vent: enumNomme({ voiles: 'Colonne des voiles', autres: 'Colonne des autres propulsions' }).optional(),
     /** EER 014 l.41 */
     sansVentContraire: z.literal(true).optional(),
-    /** MDG 13 l.568-582 */
+    /** MDG 13 l.566-580 */
     colonne: enumNomme({ voile: 'Voile', avirons: 'Avirons' }).optional(),
-    /** MDG 13 l.700-756 */
+    /** MDG 13 l.698-754 */
     localisations: refs('localisationDeCoque'),
     /** MDG 12 l.315-354 ; MSRC 12 l.255-265 ; DPG 28 l.27 */
     moteur: moteurDePropulsionSchema.optional(),

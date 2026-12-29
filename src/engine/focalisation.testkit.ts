@@ -21,7 +21,7 @@ import { DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type Combatant, type Di
 
 /** Un Round de Test étendu de Focalisation (FM + spécialisation PAR VENT — le
  *  Domaine du sort exige la Focalisation correspondante, LDB 46 l.128-132).
- *  `atSea` = Magie des mers (MDG 02 l.178-186, `DomainData.seaModifier`) : contexte navigation
+ *  `atSea` = Magie des mers (MDG 02 l.177-185, `DomainData.seaModifier`) : contexte navigation
  *  fourni par l'appelant (état — hors du moteur pur). */
 export function resolveFocus(
   caster: Combatant,
@@ -29,7 +29,7 @@ export function resolveFocus(
   rng: RNG,
   difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT,
   atSea = false,
-  /** Vents Tourbillonnants (LDB 46 l.179-190, option `vents-tourbillonnants`) : modificateur de la
+  /** Vents Tourbillonnants (LDB 46 l.179-189, option `vents-tourbillonnants`) : modificateur de la
    *  force des Vents CE Round, calculé par l'ÉTAT (`windsMagicModOf`, hors du moteur pur). */
   extraMod = 0,
   /** Rubrique de VENT du Domaine (`VDM 04 l.48-56` et ses 7 homologues) : circonstances du monde

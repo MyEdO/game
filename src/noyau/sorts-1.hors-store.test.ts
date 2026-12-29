@@ -159,7 +159,7 @@ describe('Chamon, le Domaine du Métal', () => {
     expect(pa() - avant).toBe(delta);
   });
 
-  it('Boussole d’argent : +2 DR à l’Orientation qui localise la magie, à elle seule (VDM 03 l.765)', () => {
+  it('Boussole d’argent : +2 DR à l’Orientation qui localise la magie, à elle seule (VDM 03 l.763)', () => {
     const { qui } = lancer(auCombat(), 'boussole-d-argent-de-puchta', { cible: 'l' });
     const dr = (contexte?: 'lieuxMagiques') => drDesEffets(qui('l'), { skill: 'orientation', ...(contexte ? { contexte } : {}) }, CAT).map((x) => x.dr);
     expect([dr('lieuxMagiques'), dr()]).toEqual([[2], []]);

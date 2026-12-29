@@ -26,7 +26,7 @@ export interface TestDEquipage {
   difficulte: (marin: Combatant) => Difficulty;
   /** Les précipitations sur le pont du marin. MDG 13 l.185 */
   pont: (marin: Combatant) => string | undefined;
-  /** Le navire dont les Critiques et les États pèsent sur chaque jet. MDG 13 l.754 */
+  /** Le navire dont les Critiques et les États pèsent sur chaque jet. MDG 13 l.752 */
   avaries: Pick<Combatant, 'critEntriesSuffered' | 'conditions'>;
   sense?: PairedSense;
   /** Les lignes posées sur la cible de qui jette la Compétence de propulsion. */

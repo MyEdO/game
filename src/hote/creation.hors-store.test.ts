@@ -294,7 +294,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(page.elements.find((e): e is Ligne => e.id === 'note')!.texte).toBe(displayLabelForSex(d.apparence.sex, draftLevel(d, 1)!.label, draftLevel(d, 1)!.labelF));
   });
 
-  it('l’échange d’un Talent tiré s’intitule de son abandon, « Le garder » pressé, puis la Compétence et ses points ; le Talent cédé se dit abandonné (VDM 03 l.600)', () => {
+  it('l’échange d’un Talent tiré s’intitule de son abandon, « Le garder » pressé, puis la Compétence et ses points ; le Talent cédé se dit abandonné (VDM 03 l.598)', () => {
     const d = avecLesTalents(soldat());
     const [x] = speciesTalentRandomDrawn(d);
     const echange = de<Choix>(d, 'skills.talents', `echange/${x.adresse}`);

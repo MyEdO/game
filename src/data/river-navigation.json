@@ -246,7 +246,7 @@
       "page": 30,
       "note": "MSRC 07 l.97-99, « Navigation fluviale » — S’échouer"
     },
-    "maison": "MSRC 7 l.99 (« Il doit être tiré afin d'être remis à l'eau ») et MDG 13 l.473 (« Le vaisseau ne peut plus bouger jusqu'à ce qu'il soit dégagé du péril ») tiennent le bateau échoué tant que le Test de Force n'a pas réussi, sans dire quand un Test raté se retente : défaut maison = un nouvel essai par jour de voyage, comme le dégagement en mer (#6869)."
+    "maison": "MSRC 7 l.99 (« Il doit être tiré afin d'être remis à l'eau ») et MDG 13 l.471 (« Le vaisseau ne peut plus bouger jusqu'à ce qu'il soit dégagé du péril ») tiennent le bateau échoué tant que le Test de Force n'a pas réussi, sans dire quand un Test raté se retente : défaut maison = un nouvel essai par jour de voyage, comme le dégagement en mer (#6869)."
   },
   "permanentRepairCarpenterPenalty": -10,
   "permanentRepairGoldPerDamage": 1,

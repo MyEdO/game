@@ -1,6 +1,6 @@
 /**
  * LES ZONES DES SORTS, jouées par la porte du jeu : ce qu'elles mesurent, ce qu'elles arrêtent et ce qui les défait.
- * VDM 04 l.329-368 ; VDM 06 l.298-340 ; VDM 07 l.467-483 ; VDM 08 l.259-449 ; VDM 10 l.272-286 ; LDB 42 l.33 ; LDB 43 l.208 ; LDB 47 l.150, l.463 ; LDB 48 l.820 ;
+ * VDM 04 l.329-368 ; VDM 06 l.298-340 ; VDM 07 l.467-483 ; VDM 08 l.259-449 ; VDM 10 l.271-285 ; LDB 42 l.33 ; LDB 43 l.208 ; LDB 47 l.150, l.463 ; LDB 48 l.820 ;
  * DSLF 079 l.45-61 ; ISS 12 l.9 ; CRB 072 l.35
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -214,7 +214,7 @@ describe('Une zone qui vaut une Structure', () => {
 });
 
 describe('Ce qui protège d’une zone et ce qui la chasse', () => {
-  it.each([['un mur', { walls: Array.from({ length: 12 }, (_x, y) => ({ x: 10, y, side: 'E', material: { id: 'pierre' } })) }, true], ['un tonneau', { entities: [{ id: 't', kind: 'prop', decor: { id: 'tonneau' }, pos: { x: 11, y: 4 } }] }, false]] as const)('Blizzard ardent d’Ygethmor : derrière %s (VDM 10 l.280)', (_, plus, sauf) => {
+  it.each([['un mur', { walls: Array.from({ length: 12 }, (_x, y) => ({ x: 10, y, side: 'E', material: { id: 'pierre' } })) }, true], ['un tonneau', { entities: [{ id: 't', kind: 'prop', decor: { id: 'tonneau' }, pos: { x: 11, y: 4 } }] }, false]] as const)('Blizzard ardent d’Ygethmor : derrière %s (VDM 10 l.279)', (_, plus, sauf) => {
     const combat = auCombat(E('e', 12), E('nu', 9));
     scene(combat, plus as never);
     const c = lancer(combat, 'blizzard-ardent-d-ygethmor', { en: { x: 8, y: 4 }, de: RATE });

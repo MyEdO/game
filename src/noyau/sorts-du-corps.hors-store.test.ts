@@ -122,7 +122,7 @@ describe('Êtres du dessous (VDM 06 l.403)', () => {
   });
 });
 
-describe('Corps de feu (VDM 10 l.342)', () => {
+describe('Corps de feu (VDM 10 l.341)', () => {
   it.each([[1, true], [99, false]] as const)('au Calme de %i, qui l’empoigne tient sa prise : %s', (de, tient) => {
     const b = ouvrir('4e', [mage(), pion('lutteur', 'heros', 6), loin()]);
     lancer(b, 'corps-de-feu');

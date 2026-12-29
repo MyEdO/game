@@ -2,7 +2,7 @@
  * RENONCER À LA VENTE (#5257) : au port comme à la halle, la vente d'une cargaison se conclut ou se refuse au prix
  * proposé : sur l'étape de Marchandage jetée (« Conclure », « Refuser le marché ») avec un marchandeur, dans l'étape de
  * choix qui suit la recherche d'acheteur sans lui. Rien n'est crédité ni retiré de la cale ou du convoi sans « Conclure »
- * validé : la cadence Rapide attend le joueur (MyEdO/game#7103). MSRC 13 l.158 ; MDG 15 l.385
+ * validé : la cadence Rapide attend le joueur (MyEdO/game#7103). MSRC 13 l.158 ; MDG 15 l.384
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';

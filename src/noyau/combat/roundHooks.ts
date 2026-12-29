@@ -158,7 +158,7 @@ function effetsDesVents(battle: BattleState, roll: number, catalogue: Catalogue,
 }
 
 /** Joue la force des Vents Tourbillonnants du combat, un dé du monde que le MJ seul lit, puis le Test de Perception Facile de
- *  chaque combattant en action à Seconde vue, dont une réussite la dit à son camp. LDB 46 l.179-190 */
+ *  chaque combattant en action à Seconde vue, dont une réussite la dit à son camp. LDB 46 l.179-189 */
 export function tirerLesVents(get: Get, set: SetFn): void {
   const { battle, catalogue } = get();
   if (!battle) return;
@@ -351,7 +351,7 @@ export const GENRES_D_ETAPE = ['forceDesVents', 'ventsReperes', 'fatigue', 'sort
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** LDB 46 l.183-190 ; SWC 06 l.69-79 */
+    /** LDB 46 l.183-189 ; SWC 06 l.69-79 */
     forceDesVents: (get, set, step) => {
       const { battle, catalogue, forgerUnId } = get();
       const roll = step.de?.result?.total;
@@ -424,7 +424,7 @@ export const TABLES = {
       },
     },
     {
-      // LDB 46 l.179-190
+      // LDB 46 l.179-189
       id: 'winds-of-magic-round',
       phase: 'onRoundEnd',
       order: 21,
@@ -498,9 +498,9 @@ export const TABLES = {
       run: ouvrirLesTestsDuRound,
     },
     {
-      id: 'zones-round-tick', // VDM 10 l.278, l.481 ; VDM 15 l.359 ; LDB 48 l.100 ; EDOC 13 l.321-325
+      id: 'zones-round-tick', // VDM 10 l.277, l.480 ; VDM 15 l.358 ; LDB 48 l.100 ; EDOC 13 l.321-325
       phase: 'onRoundEnd',
-      order: 77, // la Suffocation qu'une zone pose joue ce Round (`suffoquerDesLaPose`). VDM 09 l.301
+      order: 77, // la Suffocation qu'une zone pose joue ce Round (`suffoquerDesLaPose`). VDM 09 l.300
       run: ({ get, set, battle, sink }) => {
         const { scene, catalogue } = get();
         const voit = (c: Combatant, p: Pt): boolean => !!scene && !!c.pos && losClear(scene, pointDeVueDe(c, c.pos), p, voileDuLieu(get(), c), catalogue);

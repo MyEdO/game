@@ -1,5 +1,5 @@
 /** Les rangées de la Colère qui se jouent après le tirage : les démons et le Serviteur
- *  qui répondent, le Trait psychologique au choix, le jugement dernier. LDB 40 l.59, l.71, l.76, l.83, l.87, l.89 ;
+ *  qui répondent, le Trait psychologique au choix, le jugement dernier. LDB 40 l.59, l.68, l.73, l.80, l.84, l.86 ;
  *  MyEdO/game#7680 */
 import { issueDeMarge } from '../engine/issueDeTest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -95,7 +95,7 @@ function subirSansFenetre(total: number, id: string): void {
 const renforts = () => g().battle!.combatants.filter((c) => c.id !== 'h' && c.id !== 'e');
 const loinDuPretre = (c: Combatant) => distanceEntre(echelleDe(g().scene!), vif().pos!, c.pos!);
 
-describe('ce qui répond à la Prière en combat (LDB 40 l.76, l.87)', () => {
+describe('ce qui répond à la Prière en combat (LDB 40 l.73, l.84)', () => {
   it('88 : des démons d’une seule sorte, hostiles, à distance', () => {
     bataille(pretre('sigmar'), combattant({ id: 'e', kind: 'ennemi', pos: { x: 30, y: 30 } }));
     subir(88);
@@ -116,7 +116,7 @@ describe('ce qui répond à la Prière en combat (LDB 40 l.76, l.87)', () => {
   });
 });
 
-describe('ce qui répond à la Prière hors combat ouvre un combat dans la scène (LDB 40 l.76, l.87)', () => {
+describe('ce qui répond à la Prière hors combat ouvre un combat dans la scène (LDB 40 l.73, l.84)', () => {
   const PNJ = { id: 'badaud', kind: 'personnage' as const, pos: { x: 2, y: 2 }, creature: { id: 'mutant' } };
   const DEMONETTE = { creature: { id: 'demonette-de-slaanesh' }, count: 1, camp: 'adverse' } as const;
   const appeler = () => TABLES.clotures.ouvrirLInvocation(g, banc.setState, { verbe: 'ouvrirLInvocation', casterId: 'h', op: DEMONETTE, opts: {} });
@@ -321,7 +321,7 @@ describe('ce qui répond à la Prière hors combat ouvre un combat dans la scèn
     expect([renforts().filter((c) => c.kind === 'ennemi').length, attendus()]).toEqual([1, 0]);
   });
 
-  /** L'appel du Serviteur de Sigmar, Énorme (LDB 40 l.87). */
+  /** L'appel du Serviteur de Sigmar, Énorme (LDB 40 l.84). */
   const GRIFFON = { creature: { id: 'griffon' }, count: 1, camp: 'adverse' } as const;
   const ditSansPlace = () => g().journal.filter((e) => e.sorte === 'sansObjet' && 'motif' in e.raison && e.raison.motif === 'invocationSansCase').length;
   const ditAttendre = () => g().journal.filter((e) => e.sorte === 'differe').length;
@@ -423,14 +423,14 @@ it('la mort par op d’un héros se tranche à sa fenêtre si un humain le tient
   expect([g().pendingFateSave?.heroId, vifPartout('h').fate, !!vifPartout('h').dead]).toEqual(['h', 1, false]);
 });
 
-it('chaque dieu à pénitences a un Serviteur ; un aspect a celui de son dieu (LDB 40 l.96 ; DSLF 005 l.3)', () => {
+it('chaque dieu à pénitences a un Serviteur ; un aspect a celui de son dieu (LDB 40 l.93 ; DSLF 005 l.3)', () => {
   const dieux = collectionDuCatalogue('gods', CAT).filter((d) => d.penitences);
   expect(dieux.length).toBeGreaterThan(10);
   expect(dieux.filter((d) => !serviteurDe(d.id, CAT)).map((d) => d.id)).toEqual([]);
   expect(serviteurDe('ranald-le-trompeur', CAT)).toBe(serviteurDe('ranald', CAT));
 });
 
-describe('121-125 : le Trait psychologique au choix (LDB 40 l.83)', () => {
+describe('121-125 : le Trait psychologique au choix (LDB 40 l.80)', () => {
   it('le joueur choisit parmi la liste, le Trait tient', () => {
     horsCombat(pretre('sigmar'));
     tirerSousPeche(6);
@@ -451,7 +451,7 @@ describe('121-125 : le Trait psychologique au choix (LDB 40 l.83)', () => {
   });
 });
 
-describe('151+ : le jugement dernier (LDB 40 l.89)', () => {
+describe('151+ : le jugement dernier (LDB 40 l.86)', () => {
   const talents = () => effectiveTalents(vif(), CAT).map((t) => t.talentId);
   it('sans Point de Destin, il ne revient jamais', () => {
     horsCombat(pretre('sigmar'));
@@ -470,7 +470,7 @@ describe('151+ : le jugement dernier (LDB 40 l.89)', () => {
   });
 });
 
-it('chaque rangée de la Colère porte ce qu’elle fait : ops, ops sur les cibles, ou Test (LDB 40 l.52-90)', () => {
+it('chaque rangée de la Colère porte ce qu’elle fait : ops, ops sur les cibles, ou Test (LDB 40 l.52-87)', () => {
   const { entries } = CAT['miscast.json']!.find((t) => t.gravite === 'colere')!;
   expect(entries.filter((r) => !r.ops?.length && !r.targetOps?.length && !r.test).map((r) => r.id)).toEqual([]);
 });

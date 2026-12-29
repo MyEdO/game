@@ -1,7 +1,7 @@
 /**
  * LES COUCHAGES DE L'ÉTABLISSEMENT (#4277 B2b) : la qualité et les couchages d'auberge d'un établissement d'hébergement ont UN
  * porteur, `PlaceService.rest`, résolu une fois à l'ouverture du repos et porté par `PendingRest` : couchages, pitances,
- * prix (`prixDuCouchage`) et risque (`risquesDesCouchages`) le lisent là. ACE 04 l.247 ; LDB 66 l.5, l.12-16, l.28
+ * prix (`prixDuCouchage`) et risque (`risquesDesCouchages`) le lisent là. ACE 04 l.246 ; LDB 66 l.5, l.12-16, l.28
  */
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -16,8 +16,8 @@ import { toBrass } from '../engine/money';
 import { ensureBourse, setBourseBrass } from '../engine/bourse';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 
-const ACE = { book: 'altdorf-couronne-de-l-empire', page: 50, note: 'ACE 04 l.247' };
-/** L'asile de nuit de Miriam : chambre commune 5 sc (vérole urticante 5 %), repas 3 sc (courante galopante 5 %). ACE 04 l.247 */
+const ACE = { book: 'altdorf-couronne-de-l-empire', page: 50, note: 'ACE 04 l.246' };
+/** L'asile de nuit de Miriam : chambre commune 5 sc (vérole urticante 5 %), repas 3 sc (courante galopante 5 %). ACE 04 l.246 */
 const ASILE: CouchageDAuberge[] = [
   { id: 'commune', price: { brass: 5 }, risque: { disease: { id: 'verole-urticante' }, pct: 5 }, source: ACE },
   { id: 'repas', price: { brass: 3 }, risque: { disease: { id: 'courante-galopante' }, pct: 5 }, source: ACE },
@@ -41,7 +41,7 @@ function reposA(service: NonNullable<MapPlace['services']>[number]): void {
 const nuit = () => g().pendingRest!;
 const vivants = () => g().party.filter((h) => !h.dead);
 
-describe('l’asile de nuit (ACE 04 l.247)', () => {
+describe('l’asile de nuit (ACE 04 l.246)', () => {
   it('offre ses seuls couchages et pitances, la salle commune par défaut, aucune chambre', () => {
     reposA({ id: etablissementDeTest('asile'), kind: { id: 'auberge' }, rest: { couchages: ASILE } });
     const [h] = vivants();

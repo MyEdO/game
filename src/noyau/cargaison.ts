@@ -48,7 +48,7 @@ export type VariationDeLAchat = { genre: 'region' | 'partage' | 'remise' | 'cons
 
 /** Le devis d'achat d'une offre, avant Marchandage : l'Enc retenu et sa borne, l'estimation en CO et ce qui la fait varier du
  *  prix de base, dans leur ordre, l'entrée en surcharge (MDG 12 l.72-77), le refus, les DR que le vendeur ajoute à son
- *  Marchandage (MDG 15 l.335-341). */
+ *  Marchandage (MDG 15 l.334-340). */
 export interface DevisDeCargaison { enc: number; max: number; estimationGold: number; variations: VariationDeLAchat[]; surcharge: boolean; refus: RaisonDuRefus | null; drDuVendeur?: number }
 
 /** L'achat en composition au marché ouvert : l'offre, le porteur qui la charge, l'Enc acheté. */
@@ -92,7 +92,7 @@ const avecLAchat = <E extends { achat?: BrouillonDAchat }>(etat: E, achat: Broui
   return (achat ? { ...reste, achat } : reste) as E;
 };
 
-/** MDG 15 l.319, l.325 */
+/** MDG 15 l.318, l.324 */
 const PORT: FormuleDeMarche = {
   offres: (s) => (s.port?.offers ?? []).map((o) => ({ ...o, id: o.cargoId })),
   porteurs: (s, cat) => bulkCarriers(s, cat).filter((c) => c.id === s.vessel?.uid),

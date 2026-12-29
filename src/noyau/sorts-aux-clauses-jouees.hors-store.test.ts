@@ -88,7 +88,7 @@ const roundSuivant = ({ banc }: ReturnType<typeof auCombat>) => {
   expect(banc.getState().battle!.round).toBe(depart + 1);
 };
 
-describe('Poids des années (VDM 09 l.448-451)', () => {
+describe('Poids des années (VDM 09 l.447-450)', () => {
   const cible = (plus: Partial<Combatant> = {}) => auCombat({ id: 'c', x: 3, kind: 'heros', plus: { items: [
     objet('veste-de-cuir'), objet('dague', { qualities: [{ id: 'solide' }, { id: 'raffine' }] }), objet('epee', { qualities: [{ id: 'magique' }] }), objet('hallebarde', { enc: 9 })], ...plus } });
 
@@ -327,7 +327,7 @@ describe('Les contextes de Test nommés', () => {
 });
 
 describe('Ce que la cible subit ou charge', () => {
-  it('Amarante : 10 de moins au jet des Tableaux des Critiques (VDM 09 l.254)', () => {
+  it('Amarante : 10 de moins au jet des Tableaux des Critiques (VDM 09 l.253)', () => {
     const c = choisir(auCombat({ id: 'c', x: 3 }), 'amarante', 'l').qui('l');
     for (const jeu of ['ldb', 'aa'] as const) expect(severiteDuPorteur(jeu, c, 0, CAT)).toBe(-10);
   });

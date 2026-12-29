@@ -34,14 +34,14 @@ import { secoursDuRound } from '../reparationEnRoute';
 import type { ManeuverDef } from './arme';
 import { prixDesPiecesPretes } from './vueIA';
 
-/** L'État `etat` s'aggrave-t-il à chaque fin de Round, au combat comme hors combat. MDG 13 l.588, l.672 */
+/** L'État `etat` s'aggrave-t-il à chaque fin de Round, au combat comme hors combat. MDG 13 l.586, l.670 */
 export const saggrave = (etat: string, cat: Catalogue): boolean =>
   !!entreeDe('etats', etat, cat)?.effects?.some((e) => e.trigger === 'onRoundEnd' && !seJoueAuxRoundsDeCombat(e.flow));
 
-/** L'État `etat` presse-t-il l'équipage au combat, où tout effet de fin de Round se joue. MDG 13 l.588, l.672, l.716 */
+/** L'État `etat` presse-t-il l'équipage au combat, où tout effet de fin de Round se joue. MDG 13 l.586, l.670, l.714 */
 const presseAuCombat = (etat: string, cat: Catalogue): boolean => presse(etat, cat) || !!entreeDe('etats', etat, cat)?.effects?.some((e) => e.trigger === 'onRoundEnd');
 
-/** Le mal `id` de `coque`, un État ou un de ses Critiques, presse-t-il son équipage au combat. MDG 13 l.588, l.692 */
+/** Le mal `id` de `coque`, un État ou un de ses Critiques, presse-t-il son équipage au combat. MDG 13 l.586, l.690 */
 const malQuiPresse = (coque: Combatant | undefined, id: string, cat: Catalogue): boolean =>
   (coque?.critEntriesSuffered?.includes(id) ? [...etatsDesCritiques([id], cat).keys()] : [id]).some((etat) => presseAuCombat(etat, cat));
 
@@ -50,7 +50,7 @@ const ralentit = (etat: string, cat: Catalogue): boolean =>
   !!entreeDe('etats', etat, cat)?.passive?.some((op) => (op.op === 'moveMod' && op.mod < 0) || (op.op === 'moveScale' && op.num < op.den));
 
 /** L'État `etat` s'aggrave, y compris à son échéance, ou retarde le navire jusqu'au Test qui le lève : son équipage le combat
- *  sans attendre. MDG 13 l.588, l.672 ; MDG 12 l.331-350 ; EDOC 07 l.284 */
+ *  sans attendre. MDG 13 l.586, l.670 ; MDG 12 l.331-350 ; EDOC 07 l.284 */
 export const presse = (etat: string, cat: Catalogue): boolean => saggrave(etat, cat) || !!entreeDe('etats', etat, cat)?.aLEcheance || (!!entreeDe('etats', etat, cat)?.recover && ralentit(etat, cat));
 
 /** Les minutes de jeu que dure encore l'État `etat`, à l'heure `now` ; `undefined` : aucune échéance. */
@@ -80,7 +80,7 @@ export const coutureDeLEquipage = (get: Get, meta: CascadeStepMeta): BuiltCascad
  *  l'équipage lutte contre ce qui s'aggrave (`secourirAuRound`), puis se joue le Test de l'État `etat` retenu, sinon celui de l'État qui presse le moins long à combattre, après les Rounds
  *  qu'il demande ; aucun ne presse : l'équipage attend l'échéance d'un État qui ralentit la coque, puis un Test de chaque
  *  autre, sauf en `urgence`. Une coque perdue clôt la journée.
- *  MDG 13 l.491, l.588, l.672-676 ; MSRC 07 l.103 ; MDG 12 l.315-354 ; MSRC 12 l.255-265 */
+ *  MDG 13 l.489, l.586, l.670-674 ; MSRC 07 l.103 ; MDG 12 l.315-354 ; MSRC 12 l.255-265 */
 export function mancheDeLEquipage(get: Get, set: SetFn, coque: Combatant, meta: CascadeStepMeta): { stopSequence?: true; insert?: BuiltCascadeStep[]; applique?: EntreeDuJournal[] } {
   const { rounds, etat, ...suite } = meta;
   const reprise = coutureDeLEquipage(get, { ...suite, ...(etat === undefined ? {} : { etat }) });
@@ -124,7 +124,7 @@ export function mancheDeLEquipage(get: Get, set: SetFn, coque: Combatant, meta: 
 }
 
 /** Le secours que l'IA joue pour l'actif `active` à son véhicule : le premier offert contre un État qui presse, du marin qui y
- *  travaille déjà d'abord. MDG 13 l.588, l.672-676 */
+ *  travaille déjà d'abord. MDG 13 l.586, l.670-674 */
 export function secoursVoulu(get: Get, active: Combatant): { marin: string; etat: string; coque: string } | undefined {
   const s = get();
   const offerts = offresDeLActif({ active, battle: s.battle!, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s })

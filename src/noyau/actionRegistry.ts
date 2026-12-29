@@ -277,7 +277,7 @@ interface SecoursALaCoque { marin: Combatant; coque: Combatant; affliction: stri
 
 /** Les secours que l'actif offre à son véhicule : les siens, s'il est de l'équipage (`shipOfCrew`) ; ceux de son équipage sans
  *  tour propre, s'il est le véhicule. Qui n'est pas en état d'agir n'en offre aucun, ni qui ne tient pas la
- *  station que l'État exige (`recover.stations`). EDOC 07 l.284 ; EW 17 l.20 ; MDG 13 l.491, l.588, l.676, l.692 ; MDG 14 l.39 */
+ *  station que l'État exige (`recover.stations`). EDOC 07 l.284 ; EW 17 l.20 ; MDG 13 l.489, l.586, l.674, l.690 ; MDG 14 l.39 */
 function secoursALaCoque({ active, battle, catalogue }: Pick<ActionCtx, 'active' | 'battle' | 'catalogue'>): SecoursALaCoque[] {
   const cat = catalogueDu({ catalogue });
   const coque = isVehicle(active) ? active : shipOfCrew(battle.combatants, active.id);
@@ -319,7 +319,7 @@ function actionLibre(ctx: ActionCtx): ActionGate {
 }
 
 /** L'Action est due à une Prière (`refusPriereImposee`) : seule la case d'un sort qui EST une Prière y
- *  satisfait. LDB 40 l.74 */
+ *  satisfait. LDB 40 l.71 */
 function prierePourLAction(ctx: ActionCtx): RaisonDuRefus | null {
   const sort = entreeDe('spells', ctx.args?.spellId, catalogueDu(ctx));
   return sort && castInfoIsPrayer(sort) ? null : refusPriereImposee(ctx.active);
@@ -370,7 +370,7 @@ function refusSansFocalisation(lanceur: Combatant, spell: SpellLike & { id: stri
 }
 
 /** Raison pour laquelle `lanceur` ne peut pas focaliser `spell`, sinon `null`. Lue par la gate `sort-focalisable`,
- *  `focaliserLeSort` hors combat et l'offre de l'IA (`buildAiInput`). LDB 46 l.128-132 ; LDB 09 l.30 ; VDM 02 l.131, l.567, l.620, l.718 ; VDM 15 l.407 */
+ *  `focaliserLeSort` hors combat et l'offre de l'IA (`buildAiInput`). LDB 46 l.128-132 ; LDB 09 l.30 ; VDM 02 l.131, l.567, l.620, l.718 ; VDM 15 l.406 */
 export function refusDeFocalisation(lanceur: Combatant, spell: SpellLike & { id: string }, cat: Catalogue): RaisonDuRefus | null {
   if (!isArcaneSpell(spell)) return { motif: 'spellNotFocusable' };
   if (!aUnNi(spell, cat)) return { motif: 'rituelNoFormula', sort: { id: spell.id } };
@@ -477,7 +477,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   /** Verdict `refusDuGesteOffert` de la source que sa case désigne, que lit aussi `jouerLeGesteOffert`. MSRC 04 l.211 */
   'geste-offert-ouvert': (ctx) => verdict(refusDuGesteOffert(ctx.active, gestesAuGreDe(ctx.battle.combatants, ctx.active, catalogueDu(ctx)), ctx.args?.gesteOffertId, ctx.gameTime, catalogueDu(ctx), ctx.battle.round) ?? null),
   /** Le secours que sa case désigne (`secoursALaCoque`) : l'Action du marin, par son tour ou par son engagement du Round
-   *  (`crewActed`), l'État sans verrou et la Compétence de son Test, ou celle de l'ouvrage du Critique. LDB 09 l.30 ; MDG 13 l.692 ; MDG 14 l.53 */
+   *  (`crewActed`), l'État sans verrou et la Compétence de son Test, ou celle de l'ouvrage du Critique. LDB 09 l.30 ; MDG 13 l.690 ; MDG 14 l.53 */
   'secours-ouvert': (ctx) => {
     const cat = catalogueDu(ctx);
     const { crewId, shipId, afflictionId } = ctx.args ?? {};
@@ -812,7 +812,7 @@ function catalogueDuSelecteur(ctx: Pick<ActionSelectorCtx, 'state' | 'catalogue'
 }
 
 /** Ceux que l'actif, son contenant d'eau en main (`hasWaterContainer`), peut asperger à son contact : une Créature marine de son camp
- *  hors de l'eau (`waterSprayCandidates`), et quiconque porte un effet `onAsperge`. MDG 16 l.19 ; VDM 10 l.314 */
+ *  hors de l'eau (`waterSprayCandidates`), et quiconque porte un effet `onAsperge`. MDG 16 l.19 ; VDM 10 l.313 */
 export function ciblesAAsperger({ active, battle, scene, campaignNarratif }: Pick<ActionCtx, 'active' | 'battle' | 'scene' | 'campaignNarratif'>, cat: Catalogue): Combatant[] {
   if (!hasWaterContainer(active)) return [];
   const marines = waterSprayCandidates(active, campAuContact(scene, battle, active), cat);
@@ -937,7 +937,7 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   'gestes-offerts': (ctx) => gestesOffertsAuCout(ctx, undefined),
   'gestes-offerts-de-mouvement': (ctx) => gestesOffertsAuCout(ctx, 'mouvement'),
   'gestes-offerts-gratuits': (ctx) => gestesOffertsAuCout(ctx, 'gratuit'),
-  /** Les secours offerts au véhicule de l'actif (`secoursALaCoque`). MDG 13 l.491, l.588, l.676 */
+  /** Les secours offerts au véhicule de l'actif (`secoursALaCoque`). MDG 13 l.489, l.586, l.674 */
   'etats-de-la-coque': (ctx) => secoursALaCoque({ ...ctx, catalogue: catalogueDuSelecteur(ctx) }),
   consommables: (ctx) => {
     const resolveTrapping = objetDuNarratif(ctx.state?.campaignNarratif, catalogueDuSelecteur(ctx));
@@ -988,7 +988,7 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   },
 };
 
-/** Un consommable offert, et son usage quand il en a plusieurs (`usagesAuChoix`). MSRC 04 l.77-93 ; ZI 13 l.460-463 */
+/** Un consommable offert, et son usage quand il en a plusieurs (`usagesAuChoix`). MSRC 04 l.77-93 ; ZI 13 l.458-461 */
 interface UsageOffert { objet: ItemInstance; usage?: UsageVise }
 
 /** L'IDENTITÉ DÉCLARÉE d'un candidat : QUI le PORTE (`porteurId` — une entité du champ pour une

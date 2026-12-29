@@ -128,7 +128,7 @@ const doc = document(
     /** L'artillerie de conception, qu'une entité de scène sans `postes` porte telle quelle. HEPG 11 l.52-76 ; TOS 23 l.9-17 ;
      *  DPG 29 l.40, l.52-56 ; EW 19 l.5-9 */
     postes: z.array(posteDeSerieSchema).min(1).optional(),
-    /** MDG 13 l.568-582, l.656-756 ; MSRC 07 l.48-94 */
+    /** MDG 13 l.566-580, l.654-754 ; MSRC 07 l.48-94 */
     tableDeCoque: ref('tableDeCoque').optional(),
     /** EER 014 l.45 ; DPG 29 l.27 */
     plafond: z.number().int().min(1).optional(),

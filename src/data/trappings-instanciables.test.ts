@@ -135,7 +135,7 @@ describe('Effet `giveTrapping` — la feuille sous portée juge un id PRÉSENT',
   });
 });
 
-describe('arme au choix — aucune arme magique (ZI 13 l.863 ; VDM 12 l.3)', () => {
+describe('arme au choix — aucune arme magique (ZI 13 l.861 ; VDM 12 l.3)', () => {
   const qualitesMagiques = (id: string): string[] =>
     (findTrappingById(id)?.qualities ?? []).filter((r) => findQualityById(r.id)?.capabilities?.objetMagique).map((r) => r.id);
   const jokers = careers
@@ -202,7 +202,7 @@ describe('attaque magique sans objet magique : qualité `capabilities.magic` (LR
   });
 });
 
-describe('arme au choix — à la Taille du porteur (ADE II 2 l.651 ; ADE II 2 l.751 ; ADE II 2 l.753 ; arbitrage #4110 ; #4091)', () => {
+describe('arme au choix — à la Taille du porteur (ADE II 2 l.651 ; ADE II 2 l.748 ; ADE II 2 l.750 ; arbitrage #4110 ; #4091)', () => {
   const jokers = careers
     .flatMap((c) => emplacementsDeDotation([...dotationsDuHeros({}, c.id), ...dotationsDuPnj(c.id, 4)]))
     .filter((e) => e.sorte === 'joker');

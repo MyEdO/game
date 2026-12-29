@@ -36,7 +36,7 @@ export const objetsAuNoir = (aComposer: ReturnType<typeof objetAComposer>, cat: 
   (aComposer && 'foisSonPrix' in aComposer ? objetsIntrouvables(cat).map(({ id, label, priceBrass }) => ({ id, label, prix: priceBrass * aComposer.foisSonPrix })) : []);
 
 /** L'objet du commerce `ouvrage` à la Taille où il naît chez `h`, sous les `atouts` ; `undefined` hors du commerce.
- *  AA 12 l.53 ; LDB 60 l.11 ; ADE II 02 l.751 */
+ *  AA 12 l.53 ; LDB 60 l.11 ; ADE II 02 l.748 */
 export function objetCompose(h: Combatant, ouvrage: string, atouts: readonly IdDeQualiteDArtisanat[], cat: Catalogue): ObjetCompose | undefined {
   const t = findTrappingEnVente(ouvrage, cat);
   const facteur = t && facteurDePrixALaNaissance(t, h.size, cat);

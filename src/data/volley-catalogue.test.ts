@@ -64,7 +64,7 @@ describe('resolveVolley — la bordée RÉUTILISE le pipeline de tir (MDG 14 l.1
     expect(short[0].coup.damage).toBe(full[0].coup.damage! - 1);
   });
 
-  it('coque à 0 Blessure → tout coup est un Critique (MDG 13 l.656)', () => {
+  it('coque à 0 Blessure → tout coup est un Critique (MDG 13 l.654)', () => {
     const cible = navire(0);
     const r = volee([poste(['g1'])], cible, 3, true, [gunner('g1')], 34);
     expect(r[0].coup.critical, '34 ≠ double : pas de Coup Critique').toBe(false);
@@ -78,7 +78,7 @@ describe('resolveVolley — la bordée RÉUTILISE le pipeline de tir (MDG 14 l.1
   });
 });
 
-/** MDG 14 l.13, l.128 ; LDB 62 l.288 ; MDG 13 l.656 */
+/** MDG 14 l.13, l.128 ; LDB 62 l.288 ; MDG 13 l.654 */
 describe('resolveVolley — Test d’équipage RATÉ : la bordée manque en bloc (MDG 14 l.13)', () => {
   const target = () => hull(40);
   const POINTUE = [{ id: 'pointue' }];

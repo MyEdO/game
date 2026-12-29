@@ -750,7 +750,7 @@ valeurs maison, écrites au champ `maison` des entrées de `src/data/critiques-d
 
 > « mieux vaut utiliser les règles de **L'Ennemi dans l'Ombre - Compagnon** (pour les Dégâts infligés aux véhicules) et de **Mort sur le Reik - Compagnon** (pour les Dégâts infligés aux navires). » — `AA 10 l.13-14`
 
-Navires : MDG 13 l.656. Chars, charrettes et diligences en combat : [Attaques contre un char et lieux touchés](chars.md#attaques-contre-un-char-et-lieux-touchés).
+Navires : MDG 13 l.654. Chars, charrettes et diligences en combat : [Attaques contre un char et lieux touchés](chars.md#attaques-contre-un-char-et-lieux-touchés).
 
 **Voir aussi :** [Tableau des Problèmes de Véhicule (1d100)](#tableau-des-problèmes-de-véhicule-1d100).
 
@@ -1125,7 +1125,7 @@ Jet au début de chaque Étape (d100) :
 Ajustements : régions plus au nord → +10 à +30 ; plus au sud → −10 à −30. EDOC 08 l.62.
 
 Au-delà de 100 (le +40 de « Très mauvais temps », EDOC 08 l.230) : le tableau s'arrête à 00 et le texte ne dit pas
-la lecture d'un résultat plus haut. **Déduction** des tables à dernière bande ouverte (LDB 40 l.89 ; MDG 15 l.175) :
+la lecture d'un résultat plus haut. **Déduction** des tables à dernière bande ouverte (LDB 40 l.86 ; MDG 15 l.174) :
 la dernière rangée de chaque saison s'ouvre en haut (`max: null` dans `weather.json`, lue par `tableOuverte`), un
 résultat au-delà de 100 donne la météo la plus rude de la saison.
 
@@ -1153,7 +1153,7 @@ résultat au-delà de 100 donne la météo la plus rude de la saison.
 > d'un éclair est RAW-indéfinie et il n'y a pas de contexte de combat pendant la marche).
 > **Visibilité :** la portée du temps (`visibiliteM`) borne la vue du groupe, celle des ennemis et toute Ligne de
 > Vue du combat, tir et Sort compris (`VoileDeVue`, `src/noyau/monde/lineOfSight.ts`) ; « proche de zéro » vaut 5 m,
-> valeur maison, la portée de la Purée de pois (MDG 13 l.241-243). La poudre exposée est la charge de l'arme tenue à
+> valeur maison, la portée de la Purée de pois (MDG 13 l.240-242). La poudre exposée est la charge de l'arme tenue à
 > l'ouverture d'un combat : elle est perdue, toutes les munitions en chambre
 > comprises.
 
@@ -1366,7 +1366,7 @@ Deux options que le livre ajoute à la poursuite « sans hésiter à les modifie
 
 ## Calendrier Impérial (EDO)
 
-**Source :** EDO 12 l.13, EDO 12 l.17, EDO 12 l.19-30, EDO 12 l.32-47, EDO 12 l.60-203
+**Source :** EDO 12 l.13, EDO 12 l.17, EDO 12 l.19-30, EDO 12 l.32-47, EDO 12 l.60-202
 
 ### Règle
 
@@ -1389,7 +1389,7 @@ Deux options que le livre ajoute à la poursuite « sans hésiter à les modifie
 
 #### Le calendrier › L'année
 
-**Douze mois, et six fêtes entre les mois**, qui ne comptent dans aucun mois. En tout, 400 jours. (EDO 12 l.17, EDO 12 l.60-203)
+**Douze mois, et six fêtes entre les mois**, qui ne comptent dans aucun mois. En tout, 400 jours. (EDO 12 l.17, EDO 12 l.60-202)
 
 | Mois ou fête | Sens | Jours | Pleine lune |
 |---|---|---|---|
@@ -1412,7 +1412,7 @@ Deux options que le livre ajoute à la poursuite « sans hésiter à les modifie
 | **Mondstille** | Solstice d'hiver | 1 | |
 | Vorhexen | L'avant-Sorcières | 33 | le 9 |
 
-(EDO 12 l.17, EDO 12 l.36-47, EDO 12 l.60-203)
+(EDO 12 l.17, EDO 12 l.36-47, EDO 12 l.60-202)
 
 #### Le calendrier › Les saisons
 
@@ -1423,7 +1423,7 @@ Deux options que le livre ajoute à la poursuite « sans hésiter à les modifie
 | Automne | 17 Nachgeheim |
 | Hiver | 18 Kaldezeit |
 
-(EDO 12 l.66-75, EDO 12 l.107-114, EDO 12 l.138-142, EDO 12 l.172-181)
+(EDO 12 l.66-75, EDO 12 l.107-113, EDO 12 l.137-141, EDO 12 l.171-180)
 
 #### Le calendrier › Les deux lunes
 
@@ -1445,7 +1445,7 @@ imprévisible. `EDO 12 l.13`, `EDO 12 l.17`
 |---|---|---|
 | `EDO 12 l.13` | « Le monde de Warhammer met 400 jours pour évoluer autour de Söll, son soleil, une étoile bien plus grosse et plus chaude que la nôtre. » | 400 jours |
 | `EDO 12 l.17` | « Le Calendrier Impérial subdivise les 12 mois de l'année en 400 jours, plus 6 jours additionnels intercalés entre les mois. » | 400 + 6, à la lettre 406 |
-| `EDO 12 l.60-203` (table) | Nachhexen finit au 32 (`EDO 12 l.73`), Nachgeheim au 32 (`EDO 12 l.137`), les dix autres mois au 33 (ex. Jahrdrung, `EDO 12 l.79-81` : son Wellentag porte le 33) | 2 × 32 + 10 × 33 = 394, + 6 intercalaires = 400 |
+| `EDO 12 l.60-202` (table) | Nachhexen finit au 32 (`EDO 12 l.73`), Nachgeheim au 32 (`EDO 12 l.136`), les dix autres mois au 33 (ex. Jahrdrung, `EDO 12 l.79-81` : son Wellentag porte le 33) | 2 × 32 + 10 × 33 = 394, + 6 intercalaires = 400 |
 
 > « Quatre de ces jours excédentaires sont des fêtes qui marquent le tournant des saisons : les solstices d'été et d'hiver, et les équinoxes de printemps et d'automne. Les deux autres indiquent les jours où les deux lunes sont pleines en même temps » — `EDO 12 l.17`
 
@@ -1456,21 +1456,21 @@ imprévisible. `EDO 12 l.13`, `EDO 12 l.17`
 **Mois** (`EDO 12 l.36-47`), dans l'ordre : Nachhexen, Jahrdrung, Pflugzeit, Sigmarzeit, Sommerzeit,
 Vorgeheim, Nachgeheim, Erntezeit, Brauzeit, Kaldezeit, Ulriczeit, Vorhexen.
 
-**Jours intercalés, place dans la table** (`EDO 12 l.60-203`) :
+**Jours intercalés, place dans la table** (`EDO 12 l.60-202`) :
 
 | Jour | Titre imprimé | Place |
 |---|---|---|
 | Hexenstag | « Hexenstag - Jour du Nouvel An » (`EDO 12 l.62`) | avant Nachhexen |
 | Mitterfruhl | « Mitterfruhl - Équinoxe de printemps » (`EDO 12 l.92`) | entre Jahrdrung et Pflugzeit |
 | Sonnstill | « Sonnstill - Solstice d'été » (`EDO 12 l.90`) | entre Sommerzeit et Vorgeheim (voir ci-dessous) |
-| Geheimnistag | « Geheimnistag - Le Jour des Mystères » (`EDO 12 l.129`) | entre Vorgeheim et Nachgeheim |
-| Mittherbst | « Mittherbst - Équinoxe d'automne » (`EDO 12 l.155`) | entre Erntezeit et Brauzeit |
-| Mondstille | « Mondstille - Solstice d'hiver » (`EDO 12 l.168`) | entre Ulriczeit et Vorhexen (l'extraction l'imprime avant Kaldezeit, voir ci-dessous) |
+| Geheimnistag | « Geheimnistag - Le Jour des Mystères » (`EDO 12 l.128`) | entre Vorgeheim et Nachgeheim |
+| Mittherbst | « Mittherbst - Équinoxe d'automne » (`EDO 12 l.154`) | entre Erntezeit et Brauzeit |
+| Mondstille | « Mondstille - Solstice d'hiver » (`EDO 12 l.167`) | entre Ulriczeit et Vorhexen (l'extraction l'imprime avant Kaldezeit, voir ci-dessous) |
 
 > ⚠️ Extraction abîmée `EDO 12 l.88-100` : `EDO 12 l.90` place « Sonnstill - Solstice d'été » entre
 > Jahrdrung et Mitterfruhl, et la grille de Pflugzeit est effondrée sur `EDO 12 l.92-100`
 > (« Wellentag - 8 16 24 32 » l.92, « Aubentag 1 » l.100). La lune tranche la
-> place des fêtes : Mannslieb est pleine tous les 25 jours (`EDO 12 l.13`). De Sommerzeit 18 (`l.122`)
+> place des fêtes : Mannslieb est pleine tous les 25 jours (`EDO 12 l.13`). De Sommerzeit 18 (`l.121`)
 > à Vorgeheim 9 (`l.127`), et d'Ulriczeit 18 (`l.186`) à Vorhexen 9 (`l.197`), le mois de 33 jours n'en
 > compte que 24 : il faut un jour intercalé, Sonnstill puis Mondstille. De Brauzeit 9 (`l.165`) à
 > Kaldezeit 1 (`l.179`), il y en a déjà 25 : aucun jour intercalé n'y tient.
@@ -1480,11 +1480,11 @@ semaine ; la table le montre : Jahrdrung finit un Wellentag (`EDO 12 l.81`, jour
 après Mitterfruhl, s'ouvre un Aubentag (`EDO 12 l.100`, « Aubentag 1 ») ; la grille de chaque mois
 reprend, de Nachhexen à Vorhexen, au jour de semaine qui suit le dernier jour du mois précédent. La
 table d'une seule année ne montre pas le passage d'une année à l'autre : Vorhexen finit un Aubentag
-(`EDO 12 l.197`, jour 33), Nachhexen s'ouvre un Wellentag (`EDO 12 l.66`).
+(`EDO 12 l.196`, jour 33), Nachhexen s'ouvre un Wellentag (`EDO 12 l.66`).
 
 **Premiers jours de saison** (astérisque de la table) : printemps Nachhexen 17 (`EDO 12 l.66`,
-`EDO 12 l.75`), été Sigmarzeit 18 (`EDO 12 l.107`, `EDO 12 l.114`), automne Nachgeheim 17
-(`EDO 12 l.138`, `EDO 12 l.142`), hiver Kaldezeit 18 (`EDO 12 l.172`, `EDO 12 l.181`). La pleine
+`EDO 12 l.75`), été Sigmarzeit 18 (`EDO 12 l.107`, `EDO 12 l.113`), automne Nachgeheim 17
+(`EDO 12 l.137`, `EDO 12 l.141`), hiver Kaldezeit 18 (`EDO 12 l.171`, `EDO 12 l.180`). La pleine
 Mannslieb est marquée `•` (`EDO 12 l.77`).
 
 **Voir aussi :** [Système par Étapes (EDOC — optionnel)](#système-par-étapes-edoc--optionnel) (météo par
@@ -1845,7 +1845,7 @@ Les petits navires peuvent être nettoyés par Compétences/Sorts/Miracles ou en
 
 ## Météo de la Mer des Griffes (MDG)
 
-**Source :** MDG 13 l.162-243
+**Source :** MDG 13 l.162-242
 
 ### Règle
 
@@ -1898,17 +1898,17 @@ Les petits navires peuvent être nettoyés par Compétences/Sorts/Miracles ou en
 | Froide | (+20) toutes les 4 heures | le froid | |
 | Glaciale | (+0) toutes les 2 heures | le froid | |
 
-(MDG 13 l.209, MDG 13 l.213, MDG 13 l.221, MDG 13 l.225)
+(MDG 13 l.208, MDG 13 l.212, MDG 13 l.220, MDG 13 l.224)
 
-**Sans cette eau.** L'équipage souffre de la soif. Ses effets : *Froid, chaleur, faim et soif*. (MDG 13 l.209, MDG 13 l.213)
+**Sans cette eau.** L'équipage souffre de la soif. Ses effets : *Froid, chaleur, faim et soif*. (MDG 13 l.208, MDG 13 l.212)
 
 #### Le temps › Brume et brouillard
 
-**Au tir, en Orientation et en Perception à la vue**, si la cible est trop loin : (MDG 13 l.235-243)
+**Au tir, en Orientation et en Perception à la vue**, si la cible est trop loin : (MDG 13 l.234-242)
 
-- **Brume** : −1 DR au-delà de 20 mètres. (MDG 13 l.235-237)
-- **Brouillard** : −2 DR au-delà de 10 mètres. (MDG 13 l.238-240)
-- **Purée de pois** : −3 DR au-delà de 5 mètres. (MDG 13 l.241-243)
+- **Brume** : −1 DR au-delà de 20 mètres. (MDG 13 l.234-236)
+- **Brouillard** : −2 DR au-delà de 10 mètres. (MDG 13 l.237-239)
+- **Purée de pois** : −3 DR au-delà de 5 mètres. (MDG 13 l.240-242)
 
 ### Preuves
 
@@ -1924,9 +1924,9 @@ Lancer 1d10 pour chaque aspect (Précipitations, Température, Visibilité, Vent
 | Abondantes | –20 sur les Tests d'Athlétisme, d'Escalade et de Projectiles (Poudre noire), –10 sur les Tests de Commandement, d'Orientation, de Perception, de Ramer et de Voile |
 | Très abondantes | –30 sur les Tests d'Athlétisme, d'Escalade et de Projectiles (Poudre noire), –20 sur les Tests de Commandement, d'Orientation, de Perception, de Ramer et de Voile, –10 sur tous les autres Tests |
 
-**Température** : Caniculaire → Test **Résistance Intermédiaire (+0)** toutes les 2 h (échec = Exposition à la Chaleur), 4 L d'eau/jour sinon Soif ; Chaude → **Résistance Accessible (+20)** toutes les 4 h, 3 L/jour ; Médiane → aucun effet ; Froide → **Accessible (+20)** toutes les 4 h (Exposition au Froid) ; Glaciale → **Intermédiaire (+0)** toutes les 2 h. `MDG 13 l.207-225`
+**Température** : Caniculaire → Test **Résistance Intermédiaire (+0)** toutes les 2 h (échec = Exposition à la Chaleur), 4 L d'eau/jour sinon Soif ; Chaude → **Résistance Accessible (+20)** toutes les 4 h, 3 L/jour ; Médiane → aucun effet ; Froide → **Accessible (+20)** toutes les 4 h (Exposition au Froid) ; Glaciale → **Intermédiaire (+0)** toutes les 2 h. `MDG 13 l.206-224`
 
-**Visibilité** : Dégagé → rien ; Brume → –1 DR Projectiles/Orientation/Perception à la vue au-delà de 20 m ; Brouillard → –2 DR au-delà de 10 m ; Purée de pois → –3 DR au-delà de 5 m. `MDG 13 l.231-243`
+**Visibilité** : Dégagé → rien ; Brume → –1 DR Projectiles/Orientation/Perception à la vue au-delà de 20 m ; Brouillard → –2 DR au-delà de 10 m ; Purée de pois → –3 DR au-delà de 5 m. `MDG 13 l.230-242`
 
 **Voir aussi :** [Vents (MDG)](#vents-mdg), [Orientation et phares (MDG)](#orientation-et-phares-mdg), [`etats.md`](etats.md) (Exposition).
 
@@ -1936,15 +1936,15 @@ Lancer 1d10 pour chaque aspect (Précipitations, Température, Visibilité, Vent
 
 ## Vents (MDG)
 
-**Source :** MDG 13 l.246-304
+**Source :** MDG 13 l.245-303
 
 ### Règle
 
 #### Le temps › Le vent
 
-**D'où il vient.** 1d10 : 1 à 6, le vent dominant, d'ouest sur la Mer des Griffes ; 7, du nord ; 8, du sud ; 9, d'ouest ; 10, d'est. (MDG 13 l.252-260)
+**D'où il vient.** 1d10 : 1 à 6, le vent dominant, d'ouest sur la Mer des Griffes ; 7, du nord ; 8, du sud ; 9, d'ouest ; 10, d'est. (MDG 13 l.251-259)
 
-**Quand il change.** À l'aube, à midi, au crépuscule et à minuit, lance 1d10. Sur 1, il monte ou baisse d'un cran, une chance sur deux. (MDG 13 l.272)
+**Quand il change.** À l'aube, à midi, au crépuscule et à minuit, lance 1d10. Sur 1, il monte ou baisse d'un cran, une chance sur deux. (MDG 13 l.271)
 
 | À la voile | Vent arrière | Vent de côté | Vent de face |
 |---|---|---|---|
@@ -1955,19 +1955,19 @@ Lancer 1d10 pour chaque aspect (Précipitations, Température, Visibilité, Vent
 | Violent | +25 % | affaler les voiles | affaler les voiles |
 | Tempête | affaler les voiles | affaler les voiles | affaler les voiles |
 
-(MDG 13 l.278-286)
+(MDG 13 l.277-285)
 
-**Sans voile.** Rien jusqu'à la brise fraîche. Vent modéré : −10 % de face. Vent violent : +10 % vent arrière, −5 % de côté, −25 % de face. (MDG 13 l.274, MDG 13 l.282-285)
+**Sans voile.** Rien jusqu'à la brise fraîche. Vent modéré : −10 % de face. Vent violent : +10 % vent arrière, −5 % de côté, −25 % de face. (MDG 13 l.273, MDG 13 l.281-284)
 
-**Ces pourcentages** changent le Mouvement ou la distance, avant tout autre modificateur. (MDG 13 l.274)
+**Ces pourcentages** changent le Mouvement ou la distance, avant tout autre modificateur. (MDG 13 l.273)
 
-- **Encalminé** : la voile ne sert plus. Le courant emporte le navire, le plus souvent à 1 de Mouvement. Une barque peut le remorquer, à 1 de Mouvement et −4 DR en Manœuvre. (MDG 13 l.298, MDG 13 l.300)
-- **Virer de bord** : Test de Navigation (+0). Raté : pas de bonus. (MDG 13 l.304)
-- **Affaler les voiles** : Test de Navigation (+0). Raté : une Blessure Critique au gréement. Ensuite, jette l'ancre, ou le vent pousse le navire au quart de sa vitesse. (MDG 13 l.292, MDG 13 l.294)
+- **Encalminé** : la voile ne sert plus. Le courant emporte le navire, le plus souvent à 1 de Mouvement. Une barque peut le remorquer, à 1 de Mouvement et −4 DR en Manœuvre. (MDG 13 l.297, MDG 13 l.299)
+- **Virer de bord** : Test de Navigation (+0). Raté : pas de bonus. (MDG 13 l.303)
+- **Affaler les voiles** : Test de Navigation (+0). Raté : une Blessure Critique au gréement. Ensuite, jette l'ancre, ou le vent pousse le navire au quart de sa vitesse. (MDG 13 l.291, MDG 13 l.293)
 
 ### Preuves
 
-Le vent affecte surtout la voile. **Rose des vents** (1d10) : 1-6 dominant (ouest sur la Mer des Griffes), 7 nord, 8 sud, 9 ouest, 10 est. La direction du vent comparée à celle du bateau donne un Vent de face, arrière ou latéral (bâbord/tribord). `MDG 13 l.250-270`
+Le vent affecte surtout la voile. **Rose des vents** (1d10) : 1-6 dominant (ouest sur la Mer des Griffes), 7 nord, 8 sud, 9 ouest, 10 est. La direction du vent comparée à celle du bateau donne un Vent de face, arrière ou latéral (bâbord/tribord). `MDG 13 l.249-269`
 
 Force du vent tirée au début, mise à jour à l'aube/midi/crépuscule/minuit (1d10, un 1 = changement d'un cran). **Effet du vent** (% avant la barre = voiles, après = autres moyens) :
 
@@ -1980,7 +1980,7 @@ Force du vent tirée au début, mise à jour à l'aube/midi/crépuscule/minuit (
 | Vent violent | +25/+10 | Affaler/–5 | Affaler/–25 |
 | Tempête | Affaler | Affaler | Affaler |
 
-**Affaler les voiles** : Test **Navigation Intermédiaire (+0)** ; échec = Critique immédiat sur les voiles. Tant que le vent souffle ainsi, jeter l'Ancre ou se déplacer à 25 % de la vitesse dans la direction poussée. **Encalminé** : pas de déplacement à la voile (immobile ou tiré par le courant, M1 en général ; remorquage par embarcation de bord = ensemble M1, –4 DR Man). **Virement de bord** : augmente le M via Test **Navigation Intermédiaire (+0)** réussi. `MDG 13 l.288-304`
+**Affaler les voiles** : Test **Navigation Intermédiaire (+0)** ; échec = Critique immédiat sur les voiles. Tant que le vent souffle ainsi, jeter l'Ancre ou se déplacer à 25 % de la vitesse dans la direction poussée. **Encalminé** : pas de déplacement à la voile (immobile ou tiré par le courant, M1 en général ; remorquage par embarcation de bord = ensemble M1, –4 DR Man). **Virement de bord** : augmente le M via Test **Navigation Intermédiaire (+0)** réussi. `MDG 13 l.287-303`
 
 **Voir aussi :** [Météo de la Mer des Griffes (MDG)](#météo-de-la-mer-des-griffes-mdg), [Détroits et tourbillons (MDG)](#détroits-et-tourbillons-mdg).
 
@@ -1990,13 +1990,13 @@ Force du vent tirée au début, mise à jour à l'aube/midi/crépuscule/minuit (
 
 ## Orientation et phares (MDG)
 
-**Source :** MDG 13 l.307-351
+**Source :** MDG 13 l.306-350
 
 ### Règle
 
 #### Trouver sa route › Garder le cap
 
-**Test d'Orientation, un par jour** en général. (MDG 13 l.311)
+**Test d'Orientation, un par jour** en général. (MDG 13 l.310)
 
 | DR du Test | Ce qui arrive |
 |---|---|
@@ -2006,7 +2006,7 @@ Force du vent tirée au début, mise à jour à l'aube/midi/crépuscule/minuit (
 | −4 à −3 | Lance sur la table. |
 | −5 ou moins | Lance sur la table, avec +2. |
 
-(MDG 13 l.313-320)
+(MDG 13 l.312-319)
 
 | 1d10 | Changement de cap |
 |---|---|
@@ -2016,17 +2016,17 @@ Force du vent tirée au début, mise à jour à l'aube/midi/crépuscule/minuit (
 | 10–11 | Le navire a tourné de 90 degrés. |
 | 12 | Il a fait demi-tour. |
 
-(MDG 13 l.324-331)
+(MDG 13 l.323-330)
 
-**De quel côté.** 1d10 : 1 à 5 à tribord, 6 à 10 à bâbord. (MDG 13 l.322)
+**De quel côté.** 1d10 : 1 à 5 à tribord, 6 à 10 à bâbord. (MDG 13 l.321)
 
 #### Trouver sa route › Phares et cloches
 
-**Voir le phare.** Test de Perception : (+40) jusqu'à 8 km, (+0) jusqu'à 16 km, (−20) jusqu'à 24 km. (MDG 13 l.337, MDG 13 l.339-345)
+**Voir le phare.** Test de Perception : (+40) jusqu'à 8 km, (+0) jusqu'à 16 km, (−20) jusqu'à 24 km. (MDG 13 l.336, MDG 13 l.338-344)
 
-**Phare en vue.** Ajoute à ton score d'Orientation le chiffre des dizaines de ton Savoir (Océans). S'il est près d'un danger, +20 en Perception pour voir ce danger. (MDG 13 l.335, MDG 13 l.347)
+**Phare en vue.** Ajoute à ton score d'Orientation le chiffre des dizaines de ton Savoir (Océans). S'il est près d'un danger, +20 en Perception pour voir ce danger. (MDG 13 l.334, MDG 13 l.346)
 
-**Une cloche.** Elle porte deux fois moins loin et donne +2 DR en Orientation. Le brouillard ne la gêne pas. (MDG 13 l.351)
+**Une cloche.** Elle porte deux fois moins loin et donne +2 DR en Orientation. Le brouillard ne la gêne pas. (MDG 13 l.350)
 
 ### Preuves
 
@@ -2040,9 +2040,9 @@ Un **Test d'Orientation** par jour de voyage (règle de base). Tableau *Repères
 | –3 à –4 | Déviation : jet sur Changement de cap |
 | –5 ou moins | Forte déviation : Changement de cap +2 |
 
-**Changement de cap** (1d10 ; direction 1-5 tribord, 6-10 bâbord) : 1-3 perd sa position sur la carte (sans conséquence) ; 4-6 +10 % de temps ; 7-9 +25 % ; 10-11 déviation de 90° ; 12 demi-tour. `MDG 13 l.322-331`
+**Changement de cap** (1d10 ; direction 1-5 tribord, 6-10 bâbord) : 1-3 perd sa position sur la carte (sans conséquence) ; 4-6 +10 % de temps ; 7-9 +25 % ; 10-11 déviation de 90° ; 12 demi-tour. `MDG 13 l.321-330`
 
-**Phares** : visibles, ils donnent un bonus aux Tests d'Orientation = premier chiffre de Savoir (Océans). Voir la lumière = **Test de Perception** : Facile (+40) à ≤5 milles, Intermédiaire (+0) à 5-10, Difficile (–20) à 10-15. Phare près d'un danger : +20 pour repérer ce danger. **Clochers** (ex. Bilbali) : seulement +2 DR à l'Orientation, distances divisées par deux, mais utiles par brouillard. `MDG 13 l.333-351`
+**Phares** : visibles, ils donnent un bonus aux Tests d'Orientation = premier chiffre de Savoir (Océans). Voir la lumière = **Test de Perception** : Facile (+40) à ≤5 milles, Intermédiaire (+0) à 5-10, Difficile (–20) à 10-15. Phare près d'un danger : +20 pour repérer ce danger. **Clochers** (ex. Bilbali) : seulement +2 DR à l'Orientation, distances divisées par deux, mais utiles par brouillard. `MDG 13 l.332-350`
 
 **Voir aussi :** [Provisions et équipement de navigation (MDG)](#provisions-et-équipement-de-navigation-mdg) (Boussole +1 DR), [Tests d'équipage (MDG)](#tests-déquipage-mdg).
 
@@ -2052,13 +2052,13 @@ Un **Test d'Orientation** par jour de voyage (règle de base). Tableau *Repères
 
 ## Course-poursuite navale (MDG)
 
-**Source :** MDG 13 l.354-420
+**Source :** MDG 13 l.353-419
 
 ### Règle
 
 #### Se poursuivre › Distance entre les navires
 
-**Une Distance de 1** vaut 10 mètres. À 0, le poursuivant touche sa cible, ou la dépasse. (MDG 13 l.362, MDG 13 l.403)
+**Une Distance de 1** vaut 10 mètres. À 0, le poursuivant touche sa cible, ou la dépasse. (MDG 13 l.361, MDG 13 l.402)
 
 | La cible s'échappe à | Quand |
 |---|---|
@@ -2068,30 +2068,30 @@ Un **Test d'Orientation** par jour de voyage (règle de base). Tableau *Repères
 | 70 | Haute mer un peu houleuse |
 | 100 | Haute mer calme, temps clair |
 
-(MDG 13 l.364-370)
+(MDG 13 l.363-369)
 
-**Loin l'un de l'autre.** Un Test tous les 10 Rounds, dont le résultat compte dix fois. Un Test par Round dès que les navires peuvent se tirer dessus. (MDG 13 l.356, MDG 13 l.358)
+**Loin l'un de l'autre.** Un Test tous les 10 Rounds, dont le résultat compte dix fois. Un Test par Round dès que les navires peuvent se tirer dessus. (MDG 13 l.355, MDG 13 l.357)
 
 #### Se poursuivre › Un tour de poursuite
 
-**Chaque navire fait un Test de Navigation, par ordre d'Initiative.** Il avance de ses mètres par Round divisés par 10, au moins 1, puis : (MDG 13 l.376, MDG 13 l.381-382)
+**Chaque navire fait un Test de Navigation, par ordre d'Initiative.** Il avance de ses mètres par Round divisés par 10, au moins 1, puis : (MDG 13 l.375, MDG 13 l.380-381)
 
-- **4 DR ou plus** : 1 de plus. (MDG 13 l.380-383)
-- **0 à 3 DR** : rien ne change. (MDG 13 l.384-387)
-- **−1 à −3 DR** : 1 de moins. (MDG 13 l.388-392)
-- **−4 DR ou moins** : 2 de moins. (MDG 13 l.393-397)
+- **4 DR ou plus** : 1 de plus. (MDG 13 l.379-382)
+- **0 à 3 DR** : rien ne change. (MDG 13 l.383-386)
+- **−1 à −3 DR** : 1 de moins. (MDG 13 l.387-391)
+- **−4 DR ou moins** : 2 de moins. (MDG 13 l.392-396)
 
-**Un navire lent.** −1 DR avec 3 de Mouvement, −2 DR avec 2, −3 DR avec 1. (MDG 13 l.399)
+**Un navire lent.** −1 DR avec 3 de Mouvement, −2 DR avec 2, −3 DR avec 1. (MDG 13 l.398)
 
 ### Preuves
 
 Adaptation des règles de Poursuite terrestres à plus grande échelle. Sauf interaction directe (canons, sorts), demander les Tests de Distance **tous les 10 Rounds** et **×10** le résultat ; revenir au Round normal dès que les équipages peuvent interagir. Chaque bateau = un individu ; on parle de **Cible** et de **Poursuivants**.
 
-**1 — Déterminer la Distance** : avance de la Cible ; 1 point = **10 mètres**. Distance d'échappement selon l'environnement : brouillard/labyrinthe rocheux 10 ; fjords/criques 30 ; brume + rochers 50 ; mer houleuse 70 ; mer d'huile/temps dégagé 100. `MDG 13 l.364-370`
+**1 — Déterminer la Distance** : avance de la Cible ; 1 point = **10 mètres**. Distance d'échappement selon l'environnement : brouillard/labyrinthe rocheux 10 ; fjords/criques 30 ; brume + rochers 50 ; mer houleuse 70 ; mer d'huile/temps dégagé 100. `MDG 13 l.363-369`
 
-**2 — Test et actualisation** : par ordre d'Initiative, **Test de Navigation** pour le Mouvement ; tableau dédié (m parcourus ÷10, min 1, puis +1 / inchangé / –1 / –2 selon DR). Pénalité de petit M : M3 –1 DR, M2 –2 DR, M1 –3 DR. `MDG 13 l.378-399`
+**2 — Test et actualisation** : par ordre d'Initiative, **Test de Navigation** pour le Mouvement ; tableau dédié (m parcourus ÷10, min 1, puis +1 / inchangé / –1 / –2 selon DR). Pénalité de petit M : M3 –1 DR, M2 –2 DR, M1 –3 DR. `MDG 13 l.377-398`
 
-**3 — Déterminer l'issue** : recalculer la Distance, retour à l'étape 2. Distance 0 = Cible attrapée → attaquer ou poursuivre un autre membre. `MDG 13 l.401-403`
+**3 — Déterminer l'issue** : recalculer la Distance, retour à l'étape 2. Distance 0 = Cible attrapée → attaquer ou poursuivre un autre membre. `MDG 13 l.400-402`
 
 **Voir aussi :** [`deplacement.md`](deplacement.md#poursuites) (Poursuite terrestre LdB 15), [Tests d'équipage (MDG)](#tests-déquipage-mdg).
 
@@ -2101,13 +2101,13 @@ Adaptation des règles de Poursuite terrestres à plus grande échelle. Sauf int
 
 ## Collisions de navires (MDG)
 
-**Source :** MDG 13 l.423-464
+**Source :** MDG 13 l.422-462
 
 ### Règle
 
 #### Collisions › Voir un danger à temps
 
-**La vigie a trois chances**, à 100, 50 puis 10 mètres. Quand elle le voit, le personnage à la barre tente de l'éviter. (MDG 13 l.427, MDG 13 l.431-435)
+**La vigie a trois chances**, à 100, 50 puis 10 mètres. Quand elle le voit, le personnage à la barre tente de l'éviter. (MDG 13 l.426, MDG 13 l.430-434)
 
 | À | Test de Perception | Test de Manœuvre |
 |---|---|---|
@@ -2115,28 +2115,28 @@ Adaptation des règles de Poursuite terrestres à plus grande échelle. Sauf int
 | 50 mètres | +0 | +20 |
 | 10 mètres | +20 | −10 |
 
-(MDG 13 l.429-435)
+(MDG 13 l.428-434)
 
-**Ensuite**, évité ou non, il faut un Test d'Orientation pour retrouver son cap. (MDG 13 l.438)
+**Ensuite**, évité ou non, il faut un Test d'Orientation pour retrouver son cap. (MDG 13 l.436)
 
 #### Collisions › Dégâts d'une collision
 
-**Indice de Collision.** Bonus d'Endurance du navire + dizaines des Blessures qui lui restent. (MDG 13 l.444)
+**Indice de Collision.** Bonus d'Endurance du navire + dizaines des Blessures qui lui restent. (MDG 13 l.442)
 
-**Dégâts.** Chacun subit l'Indice de l'autre + le Mouvement de celui qui percute, à la coque. De front, ajoute le Mouvement des deux. (MDG 13 l.446, MDG 13 l.462, MDG 13 l.464)
+**Dégâts.** Chacun subit l'Indice de l'autre + le Mouvement de celui qui percute, à la coque. De front, ajoute le Mouvement des deux. (MDG 13 l.444, MDG 13 l.460, MDG 13 l.462)
 
-- **Le navire touché s'éloigne** : retire son Mouvement aux Dégâts. (MDG 13 l.455)
-- **Touché à la poupe** : 2 PA. (MDG 13 l.456)
-- **Touché au milieu de la coque** : Dégâts doublés. (MDG 13 l.457)
-- **Chaque barreur** peut faire un Test de Manœuvre pour limiter le choc ou l'aggraver. Ses DR s'enlèvent ou s'ajoutent à l'Indice des deux navires. (MDG 13 l.458-461)
+- **Le navire touché s'éloigne** : retire son Mouvement aux Dégâts. (MDG 13 l.453)
+- **Touché à la poupe** : 2 PA. (MDG 13 l.454)
+- **Touché au milieu de la coque** : Dégâts doublés. (MDG 13 l.455)
+- **Chaque barreur** peut faire un Test de Manœuvre pour limiter le choc ou l'aggraver. Ses DR s'enlèvent ou s'ajoutent à l'Indice des deux navires. (MDG 13 l.456-459)
 
 ### Preuves
 
-La vigie a **trois chances** de repérer une trajectoire de collision ; ensuite le Personnage à la barre fait un **Test de Manœuvre** pour l'éviter. *Gestion des périls* (selon distance) : 100 m → Perception Difficile (–20) / Manœuvre Facile (+40) ; 50 m → Intermédiaire (+0) / Accessible (+20) ; 10 m → Accessible (+20) / Complexe (–10). Après tout péril croisé, un **Test d'Orientation** est nécessaire. `MDG 13 l.429-438`
+La vigie a **trois chances** de repérer une trajectoire de collision ; ensuite le Personnage à la barre fait un **Test de Manœuvre** pour l'éviter. *Gestion des périls* (selon distance) : 100 m → Perception Difficile (–20) / Manœuvre Facile (+40) ; 50 m → Intermédiaire (+0) / Accessible (+20) ; 10 m → Accessible (+20) / Complexe (–10). Après tout péril croisé, un **Test d'Orientation** est nécessaire. `MDG 13 l.428-436`
 
-**Indice de Collision** = Bonus d'Endurance du bateau + ses Blessures restantes (E 20, 15 Blessures → IC 3 : BE 2 + BB 1). En collision, chaque navire reçoit des Dégâts = **IC de l'autre + M du navire qui a causé la collision**. `MDG 13 l.442-446`
+**Indice de Collision** = Bonus d'Endurance du bateau + ses Blessures restantes (E 20, 15 Blessures → IC 3 : BE 2 + BB 1). En collision, chaque navire reçoit des Dégâts = **IC de l'autre + M du navire qui a causé la collision**. `MDG 13 l.440-444`
 
-**Facteurs** : cible qui s'éloigne → Dégâts –M (min 0) ; touché à la poupe → 2 PA ; touché au milieu de coque → Dégâts ×2 ; manœuvre pour limiter/aggraver → Test de Manœuvre, les DR ±= IC des deux navires ; collision frontale → Dégâts = IC de l'autre + **M total des deux**. Sauf précision, la collision touche la **Coque**. `MDG 13 l.452-464`
+**Facteurs** : cible qui s'éloigne → Dégâts –M (min 0) ; touché à la poupe → 2 PA ; touché au milieu de coque → Dégâts ×2 ; manœuvre pour limiter/aggraver → Test de Manœuvre, les DR ±= IC des deux navires ; collision frontale → Dégâts = IC de l'autre + **M total des deux**. Sauf précision, la collision touche la **Coque**. `MDG 13 l.450-462`
 
 **Voir aussi :** [Manœuvres et vitesses maximum (MDG)](#manœuvres-et-vitesses-maximum-mdg), [Périls en mer (MDG)](#périls-en-mer-mdg).
 
@@ -2146,7 +2146,7 @@ La vigie a **trois chances** de repérer une trajectoire de collision ; ensuite 
 
 ## Périls en mer (MDG)
 
-**Source :** MDG 13 l.467-499
+**Source :** MDG 13 l.465-497
 
 ### Règle
 
@@ -2159,27 +2159,27 @@ La vigie a **trois chances** de repérer une trajectoire de collision ; ensuite 
 | Rocher | – | 47 | 20 % de s'échouer |
 | Bas-fond | – | 10 | 40 % de s'échouer |
 
-(MDG 13 l.479, MDG 13 l.485, MDG 13 l.497, MDG 13 l.499)
+(MDG 13 l.477, MDG 13 l.483, MDG 13 l.495, MDG 13 l.497)
 
-**Pris dans des débris.** Jusqu'à la Taille Petite, −2 DR en Manœuvre et −1 de Mouvement. Taille Moyenne ou Grande, −1 DR en Manœuvre. Au-delà, rien. Pour s'en dégager, Test étendu de Force (+20), 10 DR en tout. (MDG 13 l.485, MDG 13 l.487-489, MDG 13 l.491)
+**Pris dans des débris.** Jusqu'à la Taille Petite, −2 DR en Manœuvre et −1 de Mouvement. Taille Moyenne ou Grande, −1 DR en Manœuvre. Au-delà, rien. Pour s'en dégager, Test étendu de Force (+20), 10 DR en tout. (MDG 13 l.483, MDG 13 l.485-487, MDG 13 l.489)
 
-**Échoué.** Le navire ne bouge plus. Pour le dégager, Test de Force, avec un malus égal à l'Encombrement du navire et de sa cargaison. Tous ceux qui ont une corde peuvent tirer. (MDG 13 l.473)
+**Échoué.** Le navire ne bouge plus. Pour le dégager, Test de Force, avec un malus égal à l'Encombrement du navire et de sa cargaison. Tous ceux qui ont une corde peuvent tirer. (MDG 13 l.471)
 
 ### Preuves
 
 **Échouer** :
 
-> « Certains périls peuvent pousser un bateau à s'*Échouer.* Quand un navire s'est *Échoué*, il s'arrête net. Le vaisseau ne peut plus bouger jusqu'à ce qu'il soit dégagé du péril. Cette tâche nécessite un Test de Force avec une pénalité égale au total de points d'Encombrement du navire et de sa cargaison. N'importe quel nombre de Personnages, de bêtes de somme, etc. peut aider s'ils ont tous assez de cordes pour tirer. » — `MDG 13 l.473`
+> « Certains périls peuvent pousser un bateau à s'*Échouer.* Quand un navire s'est *Échoué*, il s'arrête net. Le vaisseau ne peut plus bouger jusqu'à ce qu'il soit dégagé du péril. Cette tâche nécessite un Test de Force avec une pénalité égale au total de points d'Encombrement du navire et de sa cargaison. N'importe quel nombre de Personnages, de bêtes de somme, etc. peut aider s'ils ont tous assez de cordes pour tirer. » — `MDG 13 l.471`
 
 Même règle en navigation fluviale, avec 12 Dégâts de coque :
 
 > « Pour un bateau chargé, cette tâche nécessite un Test de **Force** avec un malus égal au nombre total de Points d'Encombrement du bateau et de sa cargaison. » — `MSRC 7 l.99`
 
-**Icebergs** : M1, Indice de Collision moyen **25**. `MDG 13 l.475-479`
+**Icebergs** : M1, Indice de Collision moyen **25**. `MDG 13 l.473-477`
 
-**Débris marins** : M1, IC **3** ; 20 % d'empêtrement selon Taille (Minuscule-Petite : –2 DR Man, –1 M ; Moyenne-Grande : –1 DR Man ; > Grande : aucune pénalité, mais le navire reste empêtré, l'« aucun effet » de l.489 étant un cran de la liste des pénalités, l.485). Dégagement, quelle que soit la Taille = Test étendu **Force Accessible (+20)** pour 10 DR. `MDG 13 l.481-491`
+**Débris marins** : M1, IC **3** ; 20 % d'empêtrement selon Taille (Minuscule-Petite : –2 DR Man, –1 M ; Moyenne-Grande : –1 DR Man ; > Grande : aucune pénalité, mais le navire reste empêtré, l'« aucun effet » de l.489 étant un cran de la liste des pénalités, l.485). Dégagement, quelle que soit la Taille = Test étendu **Force Accessible (+20)** pour 10 DR. `MDG 13 l.479-489`
 
-**Rochers et bas-fonds** : Rocher moyen IC **47**, 20 % de chance d'*Échouer* ; Bas-fonds IC **10**, 40 % de chance d'*Échouer*. `MDG 13 l.493-499`
+**Rochers et bas-fonds** : Rocher moyen IC **47**, 20 % de chance d'*Échouer* ; Bas-fonds IC **10**, 40 % de chance d'*Échouer*. `MDG 13 l.491-497`
 
 **Voir aussi :** [Collisions de navires (MDG)](#collisions-de-navires-mdg), [Détroits et tourbillons (MDG)](#détroits-et-tourbillons-mdg).
 
@@ -2189,13 +2189,13 @@ Même règle en navigation fluviale, avec 12 Dégâts de coque :
 
 ## Détroits et tourbillons (MDG)
 
-**Source :** MDG 13 l.501-564
+**Source :** MDG 13 l.499-562
 
 ### Règle
 
 #### Dangers › Courants forts
 
-**À chaque Round, avant de bouger**, le navire est emporté du Mouvement du courant. (MDG 13 l.507)
+**À chaque Round, avant de bouger**, le navire est emporté du Mouvement du courant. (MDG 13 l.505)
 
 | Courant | Vitesse du courant | Tests de Navigation |
 |---|---|---|
@@ -2203,7 +2203,7 @@ Même règle en navigation fluviale, avec 12 Dégâts de coque :
 | Moyen | 8 | −2 DR |
 | Fort | 16 | −3 DR |
 
-(MDG 13 l.511)
+(MDG 13 l.509)
 
 #### Dangers › Tourbillons
 
@@ -2215,19 +2215,19 @@ Même règle en navigation fluviale, avec 12 Dégâts de coque :
 | Maelstrom | 8 | 60 m | 100 | (−20), 35 DR | 20 | −2 DR |
 | Maelstrom primordial | 10 | 100 m | 150 | (−30), 45 DR | 50 | −2 DR |
 
-(MDG 13 l.530-537)
+(MDG 13 l.528-535)
 
-1. **À chaque Round**, le navire avance vers le centre du Mouvement du tourbillon. (MDG 13 l.522)
-2. **Pour bouger malgré lui**, réussis un Test de Manœuvre. Hors du rayon, tu es sauvé. (MDG 13 l.522, MDG 13 l.524)
-3. **Au centre**, le navire subit les Dégâts d'une collision à chaque Round. En sortir demande un Test étendu de Manœuvre. (MDG 13 l.526, MDG 13 l.528)
+1. **À chaque Round**, le navire avance vers le centre du Mouvement du tourbillon. (MDG 13 l.520)
+2. **Pour bouger malgré lui**, réussis un Test de Manœuvre. Hors du rayon, tu es sauvé. (MDG 13 l.520, MDG 13 l.522)
+3. **Au centre**, le navire subit les Dégâts d'une collision à chaque Round. En sortir demande un Test étendu de Manœuvre. (MDG 13 l.524, MDG 13 l.526)
 
-**Un nageur** fait un Test de Natation (−10), ou il commence à se noyer. (MDG 13 l.522)
+**Un nageur** fait un Test de Natation (−10), ou il commence à se noyer. (MDG 13 l.520)
 
 ### Preuves
 
-**Détroits** : zones de fort courant, dotées d'un M. Le navire est entraîné dans la direction du courant au M du Détroit avant de progresser. Tous les Tests de Navigation y subissent une pénalité : Détroit Faible (M4) –1 DR, Moyen (M8) –2 DR, Fort (M16) –3 DR. `MDG 13 l.501-511`
+**Détroits** : zones de fort courant, dotées d'un M. Le navire est entraîné dans la direction du courant au M du Détroit avant de progresser. Tous les Tests de Navigation y subissent une pénalité : Détroit Faible (M4) –1 DR, Moyen (M8) –2 DR, Fort (M16) –3 DR. `MDG 13 l.499-509`
 
-**Tourbillons** : caractéristiques M / Zone (distance d'attraction en m, puis longueur de spirale en M) / Man (pénalité) / IC (au centre) / Évasion. Entré dans la Zone, le navire se déplace vers le centre au M du Tourbillon chaque Round ; le Personnage à la barre réussit un Test de Manœuvre pour continuer sa route. Un nageur dans la Zone : **Natation Complexe (–10)** ou commence à se noyer. Au centre, le bateau subit des Dégâts de collision (IC) chaque Round jusqu'à évasion. `MDG 13 l.516-528`
+**Tourbillons** : caractéristiques M / Zone (distance d'attraction en m, puis longueur de spirale en M) / Man (pénalité) / IC (au centre) / Évasion. Entré dans la Zone, le navire se déplace vers le centre au M du Tourbillon chaque Round ; le Personnage à la barre réussit un Test de Manœuvre pour continuer sa route. Un nageur dans la Zone : **Natation Complexe (–10)** ou commence à se noyer. Au centre, le bateau subit des Dégâts de collision (IC) chaque Round jusqu'à évasion. `MDG 13 l.514-526`
 
 | Tourbillon | M | Zone | Man | IC | Évasion (Test étendu Manœuvre) |
 |---|---|---|---|---|---|
@@ -2245,39 +2245,39 @@ Même règle en navigation fluviale, avec 12 Dégâts de coque :
 
 ## Réparer un navire (MDG)
 
-**Source :** MDG 13 l.639-651
+**Source :** MDG 13 l.637-649
 
 ### Règle
 
 #### Réparer › Pour de bon
 
-**Test de Métier (Constructeur de navires)**, ou (Charpentier) à −10. Chaque réussite prend 1d10 heures et rend 1d10 Blessures. Il faut les outils et les matériaux, et une cale sèche ou un quai pour la coque. (MDG 13 l.641, MDG 13 l.643)
+**Test de Métier (Constructeur de navires)**, ou (Charpentier) à −10. Chaque réussite prend 1d10 heures et rend 1d10 Blessures. Il faut les outils et les matériaux, et une cale sèche ou un quai pour la coque. (MDG 13 l.639, MDG 13 l.641)
 
-**Au port.** Un constructeur répare pour 1 CO par Blessure. (MDG 13 l.643)
+**Au port.** Un constructeur répare pour 1 CO par Blessure. (MDG 13 l.641)
 
-**Un constructeur norse** ne répare bien que les coracles, chaloupes, knarrs, langskips et leurs semblables. (MDG 13 l.645)
+**Un constructeur norse** ne répare bien que les coracles, chaloupes, knarrs, langskips et leurs semblables. (MDG 13 l.643)
 
 #### Réparer › En mer, pour un temps
 
-**Même Test, de (−10) à (−30)** selon les conditions. Chaque réussite prend 1 heure et rend 1d10 Blessures. (MDG 13 l.649)
+**Même Test, de (−10) à (−30)** selon les conditions. Chaque réussite prend 1 heure et rend 1d10 Blessures. (MDG 13 l.647)
 
-**Ça peut céder.** Test d'Endurance du navire à chaque jour de voyage et à chaque Test de Manœuvre. Raté : 1d10 − 4 Dégâts. (MDG 13 l.651)
+**Ça peut céder.** Test d'Endurance du navire à chaque jour de voyage et à chaque Test de Manœuvre. Raté : 1d10 − 4 Dégâts. (MDG 13 l.649)
 
 #### Réparer › Une Blessure Critique
 
-**La table dit quel Test faire.** Sans presse, avec les outils et quelqu'un qui s'y connaît, pas de Test : compte autant d'heures que le résultat du d10. (MDG 13 l.692)
+**La table dit quel Test faire.** Sans presse, avec les outils et quelqu'un qui s'y connaît, pas de Test : compte autant d'heures que le résultat du d10. (MDG 13 l.690)
 
 ### Preuves
 
-Réparation permanente : **Test de Métier (Constructeur de navires)** (ou **Métier (Charpentier)** à **–10**), avec outils et matériaux (planches, poix, toile…). Les Dégâts à la **Coque** ne se réparent définitivement qu'en **cale sèche** ou à quai sec. Un constructeur naval de port répare pour **1 CO par Blessure** restaurée ; chaque Test réussi prend **1d10 heures** et restaure **1d10 Blessures**. Les Norses (coques à clins) ne réparent correctement que coracles, chaloupes, knarrs, langskips et similaires. `MDG 13 l.641-645`
+Réparation permanente : **Test de Métier (Constructeur de navires)** (ou **Métier (Charpentier)** à **–10**), avec outils et matériaux (planches, poix, toile…). Les Dégâts à la **Coque** ne se réparent définitivement qu'en **cale sèche** ou à quai sec. Un constructeur naval de port répare pour **1 CO par Blessure** restaurée ; chaque Test réussi prend **1d10 heures** et restaure **1d10 Blessures**. Les Norses (coques à clins) ne réparent correctement que coracles, chaloupes, knarrs, langskips et similaires. `MDG 13 l.639-643`
 
-**Réparations temporaires** : sans cale sèche, **Métier (Constructeur de navires/Charpentier)** de **Complexe (–10)** à **Très Difficile (–30)** ; succès = 1 heure, restaure **1d10 Blessures**. Mais le navire fait ensuite un **Test d'Endurance** par jour complet de voyage et à chaque Test de Manœuvre ; chaque échec inflige **1d10–4 Dégâts** (la réparation cède). `MDG 13 l.647-651`
+**Réparations temporaires** : sans cale sèche, **Métier (Constructeur de navires/Charpentier)** de **Complexe (–10)** à **Très Difficile (–30)** ; succès = 1 heure, restaure **1d10 Blessures**. Mais le navire fait ensuite un **Test d'Endurance** par jour complet de voyage et à chaque Test de Manœuvre ; chaque échec inflige **1d10–4 Dégâts** (la réparation cède). `MDG 13 l.645-649`
 
-**Réparation par le groupe au chantier** : à quai, le meilleur réparateur du groupe (Soutien compris) fait un Test de **Métier (Constructeur de navires)**, ou de **Métier (Charpentier)** sous la pénalité de –10 ; matériaux = pièces détachées de navire au barème de l'Entretien (**2 Enc par tranche de 5 Blessures**, +50 % sur coque lissée), outils fournis par le chantier (`maison`). `MDG 13 l.641` ; `MDG 15 l.306` ; `MDG 14 l.283` ; `MDG 12 l.297`
+**Réparation par le groupe au chantier** : à quai, le meilleur réparateur du groupe (Soutien compris) fait un Test de **Métier (Constructeur de navires)**, ou de **Métier (Charpentier)** sous la pénalité de –10 ; matériaux = pièces détachées de navire au barème de l'Entretien (**2 Enc par tranche de 5 Blessures**, +50 % sur coque lissée), outils fournis par le chantier (`maison`). `MDG 13 l.639` ; `MDG 15 l.305` ; `MDG 14 l.283` ; `MDG 12 l.297`
 
-> « Si votre bateau a perdu des Blessures, vous pouvez les réparer pour un coût de 2 points d'Encombrement de pièces détachées de navire par tranche de 5 Blessures restaurées. » — `MDG 15 l.306`
+> « Si votre bateau a perdu des Blessures, vous pouvez les réparer pour un coût de 2 points d'Encombrement de pièces détachées de navire par tranche de 5 Blessures restaurées. » — `MDG 15 l.305`
 
-**Durée des réparations temporaires** (`maison`) : l'heure de chaque réparation temporaire s'écoule dans la journée de voyage, dont l'horloge court jusqu'au crépuscule, ou de 24 h à l'arrivée ; aucune horloge propre ne s'y ajoute. `MDG 13 l.649`
+**Durée des réparations temporaires** (`maison`) : l'heure de chaque réparation temporaire s'écoule dans la journée de voyage, dont l'horloge court jusqu'au crépuscule, ou de 24 h à l'arrivée ; aucune horloge propre ne s'y ajoute. `MDG 13 l.647`
 
 **Voir aussi :** [Salissures de coque (MDG)](#salissures-de-coque-mdg), [Entretien du navire (Activité en mer) (MDG)](#entretien-du-navire-activité-en-mer-mdg), [Tests d'équipage (MDG)](#tests-déquipage-mdg) (Entretien).
 
@@ -2782,7 +2782,7 @@ Salaires de l'équipage et parts de prise : `MDG 14 l.285-302`.
 1. **Durée** : divise la distance par la vitesse moyenne du navire. (MDG 15 l.13)
 2. **Tous les 1d10 jours en mer** : un événement de bord. (MDG 15 l.15)
 3. **À chaque port** : un événement de port, dans les 2d10 heures. (MDG 15 l.16)
-4. **À chaque semaine complète** : une Activité en mer par personnage. (MDG 15 l.17, MDG 15 l.268)
+4. **À chaque semaine complète** : une Activité en mer par personnage. (MDG 15 l.17, MDG 15 l.267)
 
 **Les jours en mer s'additionnent.** Une escale met le compte en pause, sans le remettre à zéro. (MDG 15 l.19)
 
@@ -2855,7 +2855,7 @@ Pour un voyage de plusieurs semaines : on calcule la vitesse moyenne (modifiée 
 
 ## Humeur de Manann et événements en mer (MDG)
 
-**Source :** MDG 15 l.81-262
+**Source :** MDG 15 l.81-261
 
 ### Règle
 
@@ -2907,7 +2907,7 @@ Table : table/seaBoardEvents
 
 #### Événements › Événements de port
 
-**Dès que le navire accoste.** +1 au jet si l'Humeur de Manann est positive, −1 si elle est négative. (MDG 15 l.129)
+**Dès que le navire accoste.** +1 au jet si l'Humeur de Manann est positive, −1 si elle est négative. (MDG 15 l.128)
 
 Table : table/seaPortEvents
 
@@ -2917,11 +2917,11 @@ Chaque jour en mer, on tient un **total cumulé d'Humeur de Manann** (chaque mod
 
 **Effet sur l'Humeur** (extrait) : vaincre des suivants de Stromfels +3d10 ; grand sacrifice à Manann +5+2d10 ; coiffe de naissance +2d10 ; prêtre de Manann sans Péché +5+1d10 ; prières à chaque quart +5 à +1d10 ; Mannslieb pleine +1d10 ; chat du navire heureux +1d10 ; ciel rouge –5 ; chapeau perdu par-dessus bord –5 ; voyage commencé un Festag –1d10 ; cargaison de bananes –1d10 ; invoquer d'autres dieux que Manann –(5+1d10) ; insulter la mer –2d10 ; tuer un albatros –(5+2d10) ; invoquer les Puissances de la Ruine/Stromfels –5d10. `MDG 15 l.99-124`
 
-**Événements de bord** (d100 modifié par l'Humeur, extrait) : ≤–65 Triton ; –60/–64 Maelstrom ; –50/–53 Ouragan (Test d'équipage **Affaler les voiles Difficile (–20)** sinon 3 Critiques au Gréement) ; –35/–39 Bateau endommagé (Critique aléatoire) ; –6/–10 Infestation de rats (Test étendu Extermination Intermédiaire (+0)/10 DR) ; 00/05 Collision soudaine ; 06/09 crabes boxeurs (–1 M, –1 DR Man) ; 48/80 Navigation ordinaire ; 96/98 Rafale de Ghyran (+2 DR Focalisation (Ghyran)/Guérison/Résistance) ; 131/134 Vents favorables (+1 M). `MDG 15 l.134-175`
+**Événements de bord** (d100 modifié par l'Humeur, extrait) : ≤–65 Triton ; –60/–64 Maelstrom ; –50/–53 Ouragan (Test d'équipage **Affaler les voiles Difficile (–20)** sinon 3 Critiques au Gréement) ; –35/–39 Bateau endommagé (Critique aléatoire) ; –6/–10 Infestation de rats (Test étendu Extermination Intermédiaire (+0)/10 DR) ; 00/05 Collision soudaine ; 06/09 crabes boxeurs (–1 M, –1 DR Man) ; 48/80 Navigation ordinaire ; 96/98 Rafale de Ghyran (+2 DR Focalisation (Ghyran)/Guérison/Résistance) ; 131/134 Vents favorables (+1 M). `MDG 15 l.133-174`
 
-**Infestations** : rats géants (–29/–30), Test d'équipage étendu d'Extermination des nuisibles **Complexe (–10)** pour 25 DR, 3d10 Enc de cargaison gâtés chaque nuit et **30 %** de chances qu'un membre d'équipage teste la fièvre du rongeur ; rats (–6/–10), **Intermédiaire (+0)** pour 10 DR, 1d10 Enc et **15 %**. Le membre tiré au hasard l'est au prorata des âmes à bord, héros vivants et effectif présent, en un seul tirage sur les âmes fois les postes du bord (les inscrits aux registres, ou l'effectif présent s'il est plus nombreux) : chaque héros en tient autant que de postes, chaque poste autant que l'effectif présent, si bien qu'un rôle pèse son compte au registre même quand les inscrits dépassent l'effectif présent. Les registres de l'équipage par rôle (salariés, puis recueillis) remplissent les postes dans leur ordre, un poste par inscrit. Règle maison : un poste hors registre tient le rôle par défaut de Mousse (`parDefaut` de `crew-roles.json`), `MDG 14 l.15` ne le disant que des Personnages. Un membre de l'équipage tiré expose l'équipage collectif, qui fait son Test de Contraction hors bataille. Une étape à DR négatif livre le membre tiré à 1d10 attaques (CC 35, Arme +5 ; ou CC 25, Arme +4) : un membre de l'équipage s'y défend au profil d'un mercenaire de bord (`MDG 14 l.305-380`) ; Règle maison : la correspondance rôle → profil, taguée `maison` dans `crew-roles.json` ; mort, il quitte l'effectif et son rôle au registre ; sinon il retourne à son poste, et ses Blessures, Critiques et États ne persistent pas (l'équipage collectif n'a pas de fiche). Rats géants : « Quiconque est blessé par une telle attaque doit effectuer un Test pour éviter de contracter la fièvre du rongeur. » (l.164) ; un héros blessé par la série teste la fièvre du rongeur à sa fermeture, un membre de l'équipage blessé fait tester l'équipage collectif. `MDG 15 l.145, l.149`
+**Infestations** : rats géants (–29/–30), Test d'équipage étendu d'Extermination des nuisibles **Complexe (–10)** pour 25 DR, 3d10 Enc de cargaison gâtés chaque nuit et **30 %** de chances qu'un membre d'équipage teste la fièvre du rongeur ; rats (–6/–10), **Intermédiaire (+0)** pour 10 DR, 1d10 Enc et **15 %**. Le membre tiré au hasard l'est au prorata des âmes à bord, héros vivants et effectif présent, en un seul tirage sur les âmes fois les postes du bord (les inscrits aux registres, ou l'effectif présent s'il est plus nombreux) : chaque héros en tient autant que de postes, chaque poste autant que l'effectif présent, si bien qu'un rôle pèse son compte au registre même quand les inscrits dépassent l'effectif présent. Les registres de l'équipage par rôle (salariés, puis recueillis) remplissent les postes dans leur ordre, un poste par inscrit. Règle maison : un poste hors registre tient le rôle par défaut de Mousse (`parDefaut` de `crew-roles.json`), `MDG 14 l.15` ne le disant que des Personnages. Un membre de l'équipage tiré expose l'équipage collectif, qui fait son Test de Contraction hors bataille. Une étape à DR négatif livre le membre tiré à 1d10 attaques (CC 35, Arme +5 ; ou CC 25, Arme +4) : un membre de l'équipage s'y défend au profil d'un mercenaire de bord (`MDG 14 l.305-380`) ; Règle maison : la correspondance rôle → profil, taguée `maison` dans `crew-roles.json` ; mort, il quitte l'effectif et son rôle au registre ; sinon il retourne à son poste, et ses Blessures, Critiques et États ne persistent pas (l'équipage collectif n'a pas de fiche). Rats géants : « Quiconque est blessé par une telle attaque doit effectuer un Test pour éviter de contracter la fièvre du rongeur. » (l.164) ; un héros blessé par la série teste la fièvre du rongeur à sa fermeture, un membre de l'équipage blessé fait tester l'équipage collectif. `MDG 15 l.144, l.148`
 
-**Événements d'escale au port** (2d10, ±1 selon Humeur, extrait) : 1 Embrigadement ; 2 Prêtre de Manann ; 3 Contrôle à quai (10 % de douane) ; 4 Tempête ; 9-12 Pas d'événement ; 13 Constructeur de navires itinérant ; 17 Rumeurs commerciales ; 18 Fête de Manann (+2d10 Humeur). `MDG 15 l.129, l.243-262`
+**Événements d'escale au port** (2d10, ±1 selon Humeur, extrait) : 1 Embrigadement ; 2 Prêtre de Manann ; 3 Contrôle à quai (10 % de douane) ; 4 Tempête ; 9-12 Pas d'événement ; 13 Constructeur de navires itinérant ; 17 Rumeurs commerciales ; 18 Fête de Manann (+2d10 Humeur). `MDG 15 l.128, l.242-261`
 
 **Voir aussi :** [Longs voyages : résolution et vitesse (MDG)](#longs-voyages--résolution-et-vitesse-mdg), [Moral de l'équipage (MDG)](#moral-de-léquipage-mdg).
 
@@ -2931,21 +2931,21 @@ Chaque jour en mer, on tient un **total cumulé d'Humeur de Manann** (chaque mod
 
 ## Activités en mer (MDG)
 
-**Source :** MDG 15 l.266-306
+**Source :** MDG 15 l.265-305
 
 ### Règle
 
 #### Activités en mer › Lesquelles
 
-**Une par semaine de 8 jours**, pour chaque personnage. Argent à gaspiller, Avec le pouvoir et Amélioration elfique ne s'appliquent pas. (MDG 15 l.268)
+**Une par semaine de 8 jours**, pour chaque personnage. Argent à gaspiller, Avec le pouvoir et Amélioration elfique ne s'appliquent pas. (MDG 15 l.267)
 
-**Celles d'entre deux aventures** qui restent possibles, avec le matériel et l'instructeur voulus : Apprentissage particulier, Artisanat, Entraînement, Entraînement au combat, Invention !, Recherche de savoir, Semer la dissension, et les entraînements d'*Aux Armes !*. (MDG 15 l.270)
+**Celles d'entre deux aventures** qui restent possibles, avec le matériel et l'instructeur voulus : Apprentissage particulier, Artisanat, Entraînement, Entraînement au combat, Invention !, Recherche de savoir, Semer la dissension, et les entraînements d'*Aux Armes !*. (MDG 15 l.269)
 
-**Semer la dissension** contre les officiers retire 2d10 au Moral. (MDG 15 l.272)
+**Semer la dissension** contre les officiers retire 2d10 au Moral. (MDG 15 l.271)
 
 #### Activités en mer › Commerce d'opportunité
 
-**Investis** jusqu'à 1 CO par point d'Encombrement libre à bord. Test étendu de Marchandage (−10), 10 DR en trois essais au plus. (MDG 15 l.276)
+**Investis** jusqu'à 1 CO par point d'Encombrement libre à bord. Test étendu de Marchandage (−10), 10 DR en trois essais au plus. (MDG 15 l.275)
 
 | Résultat | Tu récupères |
 |---|---|
@@ -2954,31 +2954,31 @@ Chaque jour en mer, on tient un **total cumulé d'Humeur de Manann** (chaque mod
 | Succès | ta mise + 10 % |
 | Succès de 6 DR | ta mise + 20 % |
 
-(MDG 15 l.278-284)
+(MDG 15 l.277-283)
 
 #### Activités en mer › Cartographie
 
-**Test de Métier (Cartographe) (−10), pour le trajet entre deux ports.** Réussi : la carte vaut 1 CO par DR, et donne +2 DR en Orientation entre ces ports. (MDG 15 l.290)
+**Test de Métier (Cartographe) (−10), pour le trajet entre deux ports.** Réussi : la carte vaut 1 CO par DR, et donne +2 DR en Orientation entre ces ports. (MDG 15 l.289)
 
-**Cacher un trésor.** Fais aussi, sans la payer, l'Activité *Opérations bancaires : Planque*. Si quelqu'un d'autre prend la carte, la cachette est découverte sur 50 ou moins au lieu de 10. (MDG 15 l.292)
+**Cacher un trésor.** Fais aussi, sans la payer, l'Activité *Opérations bancaires : Planque*. Si quelqu'un d'autre prend la carte, la cachette est découverte sur 50 ou moins au lieu de 10. (MDG 15 l.291)
 
 #### Activités en mer › Entraîner l'équipage
 
-**Une Compétence utile à bord.** Test de Commandement (−20), puis Test de cette Compétence (−20). Réussis : l'équipage y gagne autant d'Augmentations que de DR en Commandement, jusqu'à ton propre nombre. (MDG 15 l.296)
+**Une Compétence utile à bord.** Test de Commandement (−20), puis Test de cette Compétence (−20). Réussis : l'équipage y gagne autant d'Augmentations que de DR en Commandement, jusqu'à ton propre nombre. (MDG 15 l.295)
 
-**Prix.** 2 pistoles par marin. Seuls les PNJ y gagnent. (MDG 15 l.296)
+**Prix.** 2 pistoles par marin. Seuls les PNJ y gagnent. (MDG 15 l.295)
 
 ### Preuves
 
-Pour chaque **semaine (8 jours)** en mer, chaque Personnage peut faire une Activité (hors *Argent à gaspiller*, *Avec le pouvoir*, *Amélioration elfique*). Activités autorisées : Apprentissage particulier, Artisanat, Entraînement, Entraînement au combat, Invention !, Recherche de savoir, Semer la dissension, et les Activités d'entraînement d'*Aux Armes !*. *Semer la dissension* réussie contre les officiers → **–2d10 Moral**. `MDG 15 l.268-272`
+Pour chaque **semaine (8 jours)** en mer, chaque Personnage peut faire une Activité (hors *Argent à gaspiller*, *Avec le pouvoir*, *Amélioration elfique*). Activités autorisées : Apprentissage particulier, Artisanat, Entraînement, Entraînement au combat, Invention !, Recherche de savoir, Semer la dissension, et les Activités d'entraînement d'*Aux Armes !*. *Semer la dissension* réussie contre les officiers → **–2d10 Moral**. `MDG 15 l.267-271`
 
-- **Commerce d'opportunité** : investir jusqu'à la valeur d'Enc disponible en CO ; **Test étendu Marchandage Complexe (–10)**, 10 DR, 3 tentatives ; Échec de 6 DR = tout perdu, Échec = ½, Succès = +10 %, Succès de 6 DR = +20 %. `MDG 15 l.274-286`
-- **Cartographie** : **Métier (Cartographe) Complexe (–10)** entre deux ports ; succès = carte valant en CO le nombre de DR et **+2 DR** d'Orientation entre ces ports. `MDG 15 l.288-292`
+- **Commerce d'opportunité** : investir jusqu'à la valeur d'Enc disponible en CO ; **Test étendu Marchandage Complexe (–10)**, 10 DR, 3 tentatives ; Échec de 6 DR = tout perdu, Échec = ½, Succès = +10 %, Succès de 6 DR = +20 %. `MDG 15 l.273-285`
+- **Cartographie** : **Métier (Cartographe) Complexe (–10)** entre deux ports ; succès = carte valant en CO le nombre de DR et **+2 DR** d'Orientation entre ces ports. `MDG 15 l.287-291`
   Lecture maison, révisable : les deux ports désignés sont ceux du voyage en cours ; la carte a pour sujet sa route
   maritime, et ses +2 DR ne valent que sur cette route.
-- **Entraînement d'équipage** : **Commandement Difficile (–20)** + Test **Difficile (–20)** dans la Compétence ; succès = +DR du Commandement à la Compétence de l'équipage (plafonné à ses propres Augmentations ; seuls les PNJ progressent), 2 pistoles/membre. `MDG 15 l.294-300`
+- **Entraînement d'équipage** : **Commandement Difficile (–20)** + Test **Difficile (–20)** dans la Compétence ; succès = +DR du Commandement à la Compétence de l'équipage (plafonné à ses propres Augmentations ; seuls les PNJ progressent), 2 pistoles/membre. `MDG 15 l.293-299`
 
-**Entretien du navire** (Activité) : voir topic dédié. `MDG 15 l.302-306`
+**Entretien du navire** (Activité) : voir topic dédié. `MDG 15 l.301-305`
 
 **Voir aussi :** [Entretien du navire (Activité en mer) (MDG)](#entretien-du-navire-activité-en-mer-mdg), [Commerce maritime (MDG)](#commerce-maritime-mdg), [`deplacement.md`](deplacement.md#activités-de-voyage-1-par-étape) (Activités de Voyage EDOC).
 
@@ -2988,25 +2988,25 @@ Pour chaque **semaine (8 jours)** en mer, chaque Personnage peut faire une Activ
 
 ## Entretien du navire (Activité en mer) (MDG)
 
-**Source :** MDG 15 l.302-306
+**Source :** MDG 15 l.301-305
 
 ### Règle
 
 #### Activités en mer › Entretenir le navire
 
-**Test de Métier (Charpentier) ou (Constructeur de navires) (+0).** En mer −20, dans un port aux grands chantiers +20. Réussi : l'événement Usure est effacé. (MDG 15 l.304)
+**Test de Métier (Charpentier) ou (Constructeur de navires) (+0).** En mer −20, dans un port aux grands chantiers +20. Réussi : l'événement Usure est effacé. (MDG 15 l.303)
 
-**Des Blessures perdues.** 2 Enc de pièces détachées pour 5 Blessures. (MDG 15 l.306)
+**Des Blessures perdues.** 2 Enc de pièces détachées pour 5 Blessures. (MDG 15 l.305)
 
-**Une Blessure Critique.** Même Test, à (−20). Réussi : elle est réparée. (MDG 15 l.306)
+**Une Blessure Critique.** Même Test, à (−20). Réussi : elle est réparée. (MDG 15 l.305)
 
-**Chaque réussite** coûte autant d'Enc de pièces détachées que la Taille du navire, plus du bois pour une Blessure Critique. (MDG 15 l.304, MDG 15 l.306)
+**Chaque réussite** coûte autant d'Enc de pièces détachées que la Taille du navire, plus du bois pour une Blessure Critique. (MDG 15 l.303, MDG 15 l.305)
 
 ### Preuves
 
-**Preuve d’implémentation :** MDG 15 l.304
+**Preuve d’implémentation :** MDG 15 l.303
 
-Activité de réparation/usure, de préférence au port. En mer : **–20** supplémentaire ; vastes installations de chantier : **+20**. **Test de Métier (Charpentier *ou* Constructeur de navires) Intermédiaire (+0)** : succès = dépenser des pièces détachées de navire (Enc = Taille du navire) et retirer l'événement *Usure*. Réparer des Blessures : **2 Enc de pièces détachées pour 5 Blessures** restaurées. Réparer une **Blessure Critique** : **Métier Difficile (–20)** + pièces détachées et bois (Enc = Taille du navire). `MDG 15 l.304-306`
+Activité de réparation/usure, de préférence au port. En mer : **–20** supplémentaire ; vastes installations de chantier : **+20**. **Test de Métier (Charpentier *ou* Constructeur de navires) Intermédiaire (+0)** : succès = dépenser des pièces détachées de navire (Enc = Taille du navire) et retirer l'événement *Usure*. Réparer des Blessures : **2 Enc de pièces détachées pour 5 Blessures** restaurées. Réparer une **Blessure Critique** : **Métier Difficile (–20)** + pièces détachées et bois (Enc = Taille du navire). `MDG 15 l.303-305`
 
 **Voir aussi :** [Réparer un navire (MDG)](#réparer-un-navire-mdg), [Salissures de coque (MDG)](#salissures-de-coque-mdg), [Tests d'équipage (MDG)](#tests-déquipage-mdg) (Entretien).
 
@@ -3016,29 +3016,29 @@ Activité de réparation/usure, de préférence au port. En mer : **–20** supp
 
 ## Commerce maritime (MDG)
 
-**Source :** MDG 15 l.309-436
+**Source :** MDG 15 l.308-435
 
 ### Règle
 
 #### Acheter › Une cargaison, pas à pas
 
-1. **Regarde ce que le port vend** : ses colonnes Production et Surplus. « Commerce » ajoute une cargaison au hasard. « Minimum vital » veut dire rien à vendre. (MDG 15 l.321)
-2. **Combien.** Ajoute la Taille du port, sa Richesse et son Surplus pour cette marchandise. Multiplie par 1d10 × 10 : c'est l'Encombrement disponible. Sur un 1 au dé, il n'y en a pas. (MDG 15 l.325, MDG 15 l.327)
-3. **Le prix.** Encombrement × prix de base. (MDG 15 l.335)
-4. **Marchande, si tu veux.** Test opposé de Marchandage : le prix bouge de 10 %, jusqu'à 20 % avec Négociateur. (MDG 15 l.335)
+1. **Regarde ce que le port vend** : ses colonnes Production et Surplus. « Commerce » ajoute une cargaison au hasard. « Minimum vital » veut dire rien à vendre. (MDG 15 l.320)
+2. **Combien.** Ajoute la Taille du port, sa Richesse et son Surplus pour cette marchandise. Multiplie par 1d10 × 10 : c'est l'Encombrement disponible. Sur un 1 au dé, il n'y en a pas. (MDG 15 l.324, MDG 15 l.326)
+3. **Le prix.** Encombrement × prix de base. (MDG 15 l.334)
+4. **Marchande, si tu veux.** Test opposé de Marchandage : le prix bouge de 10 %, jusqu'à 20 % avec Négociateur. (MDG 15 l.334)
 
-- **Une marchandise en Surplus** : +1 DR à ton Marchandage. (MDG 15 l.341)
-- **N'en prendre qu'une partie** : +1 DR au vendeur. (MDG 15 l.339)
+- **Une marchandise en Surplus** : +1 DR à ton Marchandage. (MDG 15 l.340)
+- **N'en prendre qu'une partie** : +1 DR au vendeur. (MDG 15 l.338)
 
 #### Acheter › Le marchand d'en face
 
-**Marchandage de 40 + 3d10.** Il a Négociateur si deux dés au moins donnent 10. (MDG 15 l.337)
+**Marchandage de 40 + 3d10.** Il a Négociateur si deux dés au moins donnent 10. (MDG 15 l.336)
 
-**À Marienburg et à Lothern** : 55 + 3d10, et Négociateur dès un seul 10. « Commerce » y donne trois cargaisons au hasard. Deux fois la même compte comme un Surplus de 1. (MDG 15 l.347, MDG 15 l.349)
+**À Marienburg et à Lothern** : 55 + 3d10, et Négociateur dès un seul 10. « Commerce » y donne trois cargaisons au hasard. Deux fois la même compte comme un Surplus de 1. (MDG 15 l.346, MDG 15 l.348)
 
 #### Vendre › Trouver un acheteur
 
-**Lance 1d100.** Tu trouves si tu fais au plus : (MDG 15 l.362)
+**Lance 1d100.** Tu trouves si tu fais au plus : (MDG 15 l.361)
 
 | Le port | Il faut faire au plus |
 |---|---|
@@ -3047,9 +3047,9 @@ Activité de réparation/usure, de préférence au port. En mer : **–20** supp
 | la produit, et tu viens de plus de 160 km | Taille × 10, après un Test de Ragot (−10) |
 | en a un Surplus, ou la produit et tu viens de plus près | Taille × 5, après un Test de Ragot (−30) |
 
-(MDG 15 l.360-372)
+(MDG 15 l.359-371)
 
-**Personne n'en veut.** Relance une fois en proposant la moitié, si le port ne produit pas ta marchandise ou vit de « commerce ». (MDG 15 l.360, MDG 15 l.362)
+**Personne n'en veut.** Relance une fois en proposant la moitié, si le port ne produit pas ta marchandise ou vit de « commerce ». (MDG 15 l.359, MDG 15 l.361)
 
 #### Vendre › L'offre
 
@@ -3060,15 +3060,15 @@ Activité de réparation/usure, de préférence au port. En mer : **–20** supp
 | 3 | 10 % de moins |
 | 4 ou plus | le prix de base |
 
-(MDG 15 l.376, MDG 15 l.378-383)
+(MDG 15 l.375, MDG 15 l.377-382)
 
-**Marchande, si tu veux**, par un Test opposé de Marchandage. Tu peux aussi refuser l'offre. (MDG 15 l.385)
+**Marchande, si tu veux**, par un Test opposé de Marchandage. Tu peux aussi refuser l'offre. (MDG 15 l.384)
 
-- **Le port n'en produit pas, ou vit de « commerce »** : +1 DR, et encore +1 DR s'il y a une Demande. (MDG 15 l.387, MDG 15 l.389)
-- **Il en produit, sans vivre de « commerce »** : −2 DR. (MDG 15 l.391, MDG 15 l.393)
-- **Il en a un Surplus** : −3 DR. (MDG 15 l.395, MDG 15 l.397)
+- **Le port n'en produit pas, ou vit de « commerce »** : +1 DR, et encore +1 DR s'il y a une Demande. (MDG 15 l.386, MDG 15 l.388)
+- **Il en produit, sans vivre de « commerce »** : −2 DR. (MDG 15 l.390, MDG 15 l.392)
+- **Il en a un Surplus** : −3 DR. (MDG 15 l.394, MDG 15 l.396)
 
-**S'en débarrasser.** Un quart du prix de base, sans chercher, là où il y a « commerce » ou une Demande. (MDG 15 l.399)
+**S'en débarrasser.** Un quart du prix de base, sans chercher, là où il y a « commerce » ou une Demande. (MDG 15 l.398)
 
 #### Marchandises › Prix de base
 
@@ -3086,9 +3086,9 @@ Activité de réparation/usure, de préférence au port. En mer : **–20** supp
 | Sel | 2 | 3 | 4 | 3 |
 | Vin | 3d10 | 3d10 | 3d10 | 3d10 |
 
-(MDG 15 l.422-434, MDG 15 l.436)
+(MDG 15 l.421-433, MDG 15 l.435)
 
-**Le vin.** Note son prix en l'achetant. (MDG 15 l.436)
+**Le vin.** Note son prix en l'achetant. (MDG 15 l.435)
 
 #### Marchandises › Une cargaison au hasard
 
@@ -3106,19 +3106,19 @@ Activité de réparation/usure, de préférence au port. En mer : **–20** supp
 | Poisson salé | 71–90 | 83–90 | 84–90 | 82–90 |
 | Pièces de navire | 91–00 | 91–00 | 91–00 | 91–00 |
 
-(MDG 15 l.404-418)
+(MDG 15 l.403-417)
 
 ### Preuves
 
 Deux actes : **acheter** une cargaison, la **vendre** ailleurs. Chaque port a une **Production**, un **Surplus** (toujours produit) et une **Demande** (toujours acheté).
 
-**Acheter** (3 étapes) : (1) type via colonnes Production/Surplus, ou cargaison aléatoire si « commerce » ; (2) taille = (Taille + Richesse du Lieu + Surplus) × **1d10×10** Enc (un 1 = rien) ; (3) prix = Enc × prix de base, puis **Test opposé de Marchandage**, facultatif (MDG 15 l.335) (±10 %, ±20 % avec *Négociateur*, « décrit en détail en page 291 de WFJDR » = LDB 59 l.43 ; règle effective : cumul de Négociateur, arbitrage #2547 du 2026-10-09, `docs/raw/4e/economie.md`). Marchandage d'un commerçant = 3d10+40 (3d10+55 à Marienburg/Lothern). Acheter moins que disponible ou un Surplus → +1 DR au vendeur. `MDG 15 l.315-349`
+**Acheter** (3 étapes) : (1) type via colonnes Production/Surplus, ou cargaison aléatoire si « commerce » ; (2) taille = (Taille + Richesse du Lieu + Surplus) × **1d10×10** Enc (un 1 = rien) ; (3) prix = Enc × prix de base, puis **Test opposé de Marchandage**, facultatif (MDG 15 l.334) (±10 %, ±20 % avec *Négociateur*, « décrit en détail en page 291 de WFJDR » = LDB 59 l.43 ; règle effective : cumul de Négociateur, arbitrage #2547 du 2026-10-09, `docs/raw/4e/economie.md`). Marchandage d'un commerçant = 3d10+40 (3d10+55 à Marienburg/Lothern). Acheter moins que disponible ou un Surplus → +1 DR au vendeur. `MDG 15 l.314-348`
 
-**Vendre** : (1) trouver un acheteur via 1d100 ≤ nombre visé = (Taille + Demande)×10 (+30 si « commerce »), un échec sans Ragot préalable laissant proposer la moitié de la cargaison (MDG 15 l.362) ; ne pas produire la cargaison facilite la vente, la produire (–2 DR Marchandage) ou en Surplus (–3 DR) la complique. (2) **Prix d'offre** selon Richesse+Taille+Demande : 1 → –50 %, 2 → –25 %, 3 → –10 %, 4+ → prix de base ; puis Test opposé de Marchandage, facultatif ; au prix proposé, ils peuvent refuser de vendre (MDG 15 l.385). En dernier recours : ¼ du prix de base là où il y a « commerce » ou Demande. `MDG 15 l.355-399`
+**Vendre** : (1) trouver un acheteur via 1d100 ≤ nombre visé = (Taille + Demande)×10 (+30 si « commerce »), un échec sans Ragot préalable laissant proposer la moitié de la cargaison (MDG 15 l.361) ; ne pas produire la cargaison facilite la vente, la produire (–2 DR Marchandage) ou en Surplus (–3 DR) la complique. (2) **Prix d'offre** selon Richesse+Taille+Demande : 1 → –50 %, 2 → –25 %, 3 → –10 %, 4+ → prix de base ; puis Test opposé de Marchandage, facultatif ; au prix proposé, ils peuvent refuser de vendre (MDG 15 l.384). En dernier recours : ¼ du prix de base là où il y a « commerce » ou Demande. `MDG 15 l.354-398`
 
-**Cargaisons aléatoires** (1d100 par saison) et **prix de base** par saison : Céréales, Armes, Produits de luxe, Métaux, Bois, Vin (3d10), Laine, Sel, Huile, Poisson salé, Pièces détachées de navire. Prix en CO par point d'Enc. `MDG 15 l.404-436`
+**Cargaisons aléatoires** (1d100 par saison) et **prix de base** par saison : Céréales, Armes, Produits de luxe, Métaux, Bois, Vin (3d10), Laine, Sel, Huile, Poisson salé, Pièces détachées de navire. Prix en CO par point d'Enc. `MDG 15 l.403-435`
 
-**Distances** entre ports (milles, ≥10 milles de la côte) et **Index des ports** (Taille, Richesse, Production, Surplus, Demande) figurent dans le chapitre. `MDG 15 l.40-47, l.441-507`
+**Distances** entre ports (milles, ≥10 milles de la côte) et **Index des ports** (Taille, Richesse, Production, Surplus, Demande) figurent dans le chapitre. `MDG 15 l.40-47, l.440-506`
 
 **Voir aussi :** [Longs voyages : résolution et vitesse (MDG)](#longs-voyages--résolution-et-vitesse-mdg), [Activités en mer (MDG)](#activités-en-mer-mdg) (Commerce d'opportunité), [`merchantFlow.ts`](../../../src/noyau/merchantFlow.ts) (Marchandage).
 
@@ -3350,7 +3350,7 @@ Visibilité, pour l'Orientation, le tir et la Perception à vue : (DSLF 110 l.53
 
 ## Voyage en pleine nature : chaque Étape — DSLF 116, 117, 118
 
-**Source :** DSLF 116 l.5-13, DSLF 117 l.20-30, DSLF 118 l.7, DSLF 118 l.11, DSLF 118 l.15-19, DSLF 118 l.23-27, DSLF 118 l.31-42, DSLF 118 l.47-52, DSLF 118 l.56-58, DSLF 118 l.62, DSLF 118 l.66, DSLF 118 l.70
+**Source :** DSLF 116 l.5-13, DSLF 117 l.20-30, DSLF 118 l.7, DSLF 118 l.11, DSLF 118 l.15-19, DSLF 118 l.23-27, DSLF 118 l.31-42, DSLF 118 l.46-51, DSLF 118 l.55-57, DSLF 118 l.61, DSLF 118 l.65, DSLF 118 l.69
 
 ### Règle
 
@@ -3387,7 +3387,7 @@ Un bon équipement ou une bonne idée peut annuler un malus : une grotte pour do
 | −0 à −2 | Vous vous égarez : une Étape de plus, avec un événement |
 | −3 ou moins | Vous êtes perdus : une Étape de plus, avec un événement. −3 DR pour s'orienter, jusqu'à un succès |
 
-(DSLF 118 l.47-52)
+(DSLF 118 l.46-51)
 
 | Ce qui compte | DR |
 |---|---|
@@ -3418,26 +3418,26 @@ Un bon équipement ou une bonne idée peut annuler un malus : une grotte pour do
 
 #### Chaque Étape › Trouver de l'eau
 
-**Test de Survie en extérieur Intermédiaire (+0)**, là où elle est rare. Réussi, il y en a pour toute l'expédition. (DSLF 118 l.70)
+**Test de Survie en extérieur Intermédiaire (+0)**, là où elle est rare. Réussi, il y en a pour toute l'expédition. (DSLF 118 l.69)
 
-**Échec critique** : elle peut être souillée. Un Test de Perception Intermédiaire (+0) le remarque. Qui en boit risque le *Flux Sanglant*. (DSLF 118 l.70)
+**Échec critique** : elle peut être souillée. Un Test de Perception Intermédiaire (+0) le remarque. Qui en boit risque le *Flux Sanglant*. (DSLF 118 l.69)
 
 #### Chaque Étape › Éclairer
 
-**Test de Perception Intermédiaire (+0).** Réussi, vous êtes prévenus des mauvais événements. Vous pouvez éviter une menace en faisant un détour de deux Étapes. (DSLF 118 l.62)
+**Test de Perception Intermédiaire (+0).** Réussi, vous êtes prévenus des mauvais événements. Vous pouvez éviter une menace en faisant un détour de deux Étapes. (DSLF 118 l.61)
 
 #### Chaque Étape › Dresser une carte
 
-**Un Test à chaque Étape**, de Métier (Cartographe) Accessible (+20) ou d'Art (Dessin) Intermédiaire (+0). Réussi, +1 DR pour s'orienter à l'Étape suivante. (DSLF 118 l.56)
+**Un Test à chaque Étape**, de Métier (Cartographe) Accessible (+20) ou d'Art (Dessin) Intermédiaire (+0). Réussi, +1 DR pour s'orienter à l'Étape suivante. (DSLF 118 l.55)
 
-- **Y travailler aussi le soir** : +1 DR, et aucune autre Activité. (DSLF 118 l.58)
-- **La vendre** : 3 pistoles par Étape. Le double si elle est bien faite, avec des DR en trop. (DSLF 118 l.58)
+- **Y travailler aussi le soir** : +1 DR, et aucune autre Activité. (DSLF 118 l.57)
+- **La vendre** : 3 pistoles par Étape. Le double si elle est bien faite, avec des DR en trop. (DSLF 118 l.57)
 
 #### Chaque Étape › Suivre quelqu'un
 
-**Au lieu de t'orienter**, suis sa piste. Test de Pistage Accessible (+20). S'il se sait suivi, il s'oppose avec Discrétion (Rurale). (DSLF 118 l.66)
+**Au lieu de t'orienter**, suis sa piste. Test de Pistage Accessible (+20). S'il se sait suivi, il s'oppose avec Discrétion (Rurale). (DSLF 118 l.65)
 
-**Raté** : revenez au dernier endroit sûr, et réessayez. (DSLF 118 l.66)
+**Raté** : revenez au dernier endroit sûr, et réessayez. (DSLF 118 l.65)
 
 ### Preuves
 
@@ -3490,22 +3490,22 @@ Un bon équipement ou une bonne idée peut annuler un malus : une grotte pour do
 | Navigator possesses Trade Tools (Navigator) | +2 SL | DSLF 118 l.41 |
 | Unobscured view of clear skies | +1 SL | DSLF 118 l.42 |
 
-| SL | Result | DSLF 118 l.47 |
+| SL | Result | DSLF 118 l.46 |
 |---|---|---|
-| +3 or more | The navigator is able to find an ingenious shortcut, reduce the total number of Stages needed to finish the journey by one. | DSLF 118 l.49 |
-| +0 to +2 | The navigator is able to guide the party through the current Stage. | DSLF 118 l.50 |
-| -0 to -2 | The navigator leads the party astray. Add a further Stage to the journey and generate a Travel Event to occur during the next Stage. | DSLF 118 l.51 |
-| -3 or less | The navigator is lost. Add a further Stage to the journey and generate a Travel Event which will occur during the next Stage. Future Navigate Endeavours suffer from -3 SL until the navigator succeeds a Navigation Endeavour. | DSLF 118 l.52 |
+| +3 or more | The navigator is able to find an ingenious shortcut, reduce the total number of Stages needed to finish the journey by one. | DSLF 118 l.48 |
+| +0 to +2 | The navigator is able to guide the party through the current Stage. | DSLF 118 l.49 |
+| -0 to -2 | The navigator leads the party astray. Add a further Stage to the journey and generate a Travel Event to occur during the next Stage. | DSLF 118 l.50 |
+| -3 or less | The navigator is lost. Add a further Stage to the journey and generate a Travel Event which will occur during the next Stage. Future Navigate Endeavours suffer from -3 SL until the navigator succeeds a Navigation Endeavour. | DSLF 118 l.51 |
 
-> « A Map Endeavour charts the progress of the journey. To create a map that imparts a bonus to those following it subsequently, a Character must make an **Average (+20) Trade (Cartography)** or **Challenging (+0) Art (Drawing)** Test. The test must be made at every stage of the journey. A success also brings a +1 SL bonus to the next Stage's Navigate Endeavour. » — DSLF 118 l.56
+> « A Map Endeavour charts the progress of the journey. To create a map that imparts a bonus to those following it subsequently, a Character must make an **Average (+20) Trade (Cartography)** or **Challenging (+0) Art (Drawing)** Test. The test must be made at every stage of the journey. A success also brings a +1 SL bonus to the next Stage's Navigate Endeavour. » — DSLF 118 l.55
 
-> « A Map Endeavour is usually done as a Travel Endeavour but can be undertaken as a Double Endeavour, meaning the mapper is spending time on the journey and in camp engaged in the task, and cannot perform any other Endeavours. This brings a +1 SL bonus to the test. A simple chart made in this way could fetch 3 shillings for every stage it covers. Any SL above the minimum required results in a well-drawn map that fetches double this price, and a cartographer with a reputation for accuracy may command higher fees. » — DSLF 118 l.58
+> « A Map Endeavour is usually done as a Travel Endeavour but can be undertaken as a Double Endeavour, meaning the mapper is spending time on the journey and in camp engaged in the task, and cannot perform any other Endeavours. This brings a +1 SL bonus to the test. A simple chart made in this way could fetch 3 shillings for every stage it covers. Any SL above the minimum required results in a well-drawn map that fetches double this price, and a cartographer with a reputation for accuracy may command higher fees. » — DSLF 118 l.57
 
-> « Scouting requires a **Challenging (+0) Perception** Test. A success means the party are given advance warning of any adverse Travel Events they are due to encounter. If they are able to warn their fellow travellers of a threat that could be avoided by taking another route, the Event can be avoided by adding two further stages to the journey. » — DSLF 118 l.62
+> « Scouting requires a **Challenging (+0) Perception** Test. A success means the party are given advance warning of any adverse Travel Events they are due to encounter. If they are able to warn their fellow travellers of a threat that could be avoided by taking another route, the Event can be avoided by adding two further stages to the journey. » — DSLF 118 l.61
 
-> « An alternative to navigating across the wilderness is to follow another's course. This can be done with a Track Endeavour. All that is required to follow an oblivious quarry (or one that is not covering its tracks) is an **Average (+20) Tracking** Test. If the quarry is aware of the pursuers they can be allowed an Opposed Test using Stealth (Rural) to throw their pursuers off the scent. If the test fails, then the party can be given another chance to test once they realise they have lost track of their quarry. This involves backtracking to their last reliable location. » — DSLF 118 l.66
+> « An alternative to navigating across the wilderness is to follow another's course. This can be done with a Track Endeavour. All that is required to follow an oblivious quarry (or one that is not covering its tracks) is an **Average (+20) Tracking** Test. If the quarry is aware of the pursuers they can be allowed an Opposed Test using Stealth (Rural) to throw their pursuers off the scent. If the test fails, then the party can be given another chance to test once they realise they have lost track of their quarry. This involves backtracking to their last reliable location. » — DSLF 118 l.65
 
-> « In some environments water is scarce and its collection is vital. In this case, it requires a **Challenging (+0) Outdoor Survival** Test. A success provides enough water to replenish the entire expedition. Travellers should beware of contaminated water. This might occur on a Critical Failure. A Character can be given a **Challenging (+0) Perception** Test to spot this. Consuming contaminated water requires a test for the Bloody Flux (page 186 of the **WFRP Core Rulebook**). » — DSLF 118 l.70
+> « In some environments water is scarce and its collection is vital. In this case, it requires a **Challenging (+0) Outdoor Survival** Test. A success provides enough water to replenish the entire expedition. Travellers should beware of contaminated water. This might occur on a Critical Failure. A Character can be given a **Challenging (+0) Perception** Test to spot this. Consuming contaminated water requires a test for the Bloody Flux (page 186 of the **WFRP Core Rulebook**). » — DSLF 118 l.69
 
 ---
 
@@ -3767,7 +3767,7 @@ Le monstre est-il chez lui ? (DSLF 113 l.36)
 
 ## Voyage en pleine nature : ruines, monolithes et tombes — DSLF 114
 
-**Source :** DSLF 114 l.21-33, DSLF 114 l.48-52, DSLF 114 l.56-62, DSLF 114 l.66-76
+**Source :** DSLF 114 l.21-33, DSLF 114 l.47-51, DSLF 114 l.55-61, DSLF 114 l.65-75
 
 ### Règle
 
@@ -3812,9 +3812,9 @@ Les Trolls sont-ils chez eux ? (DSLF 114 l.29)
 | 9 | **Une tombe.** L'entrée est tout près |
 | 10 | **Un totem orque.** Le soir, 10 % de chances que viennent 1d10 Orcs et Gobelins, qui attaquent |
 
-(DSLF 114 l.56-62)
+(DSLF 114 l.55-61)
 
-**À moins de 20 mètres**, +1 DR pour lancer un sort et pour focaliser : (DSLF 114 l.58, DSLF 114 l.59, DSLF 114 l.60)
+**À moins de 20 mètres**, +1 DR pour lancer un sort et pour focaliser : (DSLF 114 l.57, DSLF 114 l.58, DSLF 114 l.59)
 
 | Pierre | Magie aidée |
 |---|---|
@@ -3822,13 +3822,13 @@ Les Trolls sont-ils chez eux ? (DSLF 114 l.29)
 | Cercle d'oghams | Vie et Magie naturelle |
 | Pierre gardienne | Son Vent |
 
-(DSLF 114 l.58-60)
+(DSLF 114 l.57-59)
 
-**Vent de la pierre gardienne**, 1d10 : 1 Lumière, 2 Métal, 3 Vie, 4 Cieux, 5 Ombres, 6 Mort, 7 Feu, 8 Bête, 9 deux Vents à tirer, 10 trois Vents à tirer. (DSLF 114 l.60)
+**Vent de la pierre gardienne**, 1d10 : 1 Lumière, 2 Métal, 3 Vie, 4 Cieux, 5 Ombres, 6 Mort, 7 Feu, 8 Bête, 9 deux Vents à tirer, 10 trois Vents à tirer. (DSLF 114 l.59)
 
 #### Ce qu'on découvre › Une tombe ancienne
 
-**Une entrée, un couloir de 3 mètres, une salle de 10 mètres de côté.** Le butin et les occupants sont le plus souvent dans la salle. Lance 1d10 pour chaque table. (DSLF 114 l.48, DSLF 114 l.50, DSLF 114 l.66)
+**Une entrée, un couloir de 3 mètres, une salle de 10 mètres de côté.** Le butin et les occupants sont le plus souvent dans la salle. Lance 1d10 pour chaque table. (DSLF 114 l.47, DSLF 114 l.49, DSLF 114 l.65)
 
 | 1d10 | Entrée |
 |---|---|
@@ -3841,7 +3841,7 @@ Les Trolls sont-ils chez eux ? (DSLF 114 l.29)
 | 8–9 | Dalle : Test étendu de Force (−20), 10 DR. Une Maladresse donne un État Exténué |
 | 10 | Lourde dalle : Test étendu de Force (−30), 15 DR. Une Maladresse donne un État Exténué |
 
-(DSLF 114 l.66-76)
+(DSLF 114 l.65-75)
 
 | 1d10 | Occupants |
 |---|---|
@@ -3855,7 +3855,7 @@ Les Trolls sont-ils chez eux ? (DSLF 114 l.29)
 | 9 | 1d10 Squelettes et une Banshee |
 | 10 | 1d10 Squelettes et un Spectre de cairn |
 
-(DSLF 114 l.66-76)
+(DSLF 114 l.65-75)
 
 | 1d10 | Butin |
 |---|---|
@@ -3868,7 +3868,7 @@ Les Trolls sont-ils chez eux ? (DSLF 114 l.29)
 | 9 | 4 lances, 4 épées et 4 boucliers anciens, avec l'Atout *Raffiné* |
 | 10 | Une arme magique, ou 1d10 potions |
 
-(DSLF 114 l.66-76)
+(DSLF 114 l.65-75)
 
 | 1d10 | Particularité |
 |---|---|
@@ -3882,11 +3882,11 @@ Les Trolls sont-ils chez eux ? (DSLF 114 l.29)
 | 9 | **Moisissure jaune.** Décrite plus bas |
 | 10 | **Labyrinthe.** Test étendu d'Orientation (+0), 20 DR. Une Maladresse ramène à l'entrée |
 
-(DSLF 114 l.66-76)
+(DSLF 114 l.65-75)
 
-**La moisissure jaune** se repère par un Test de Savoir (Plantes) (+20) ou (Herbes) (+0), et s'évite par un Test de Discrétion (+20). (DSLF 114 l.75)
+**La moisissure jaune** se repère par un Test de Savoir (Plantes) (+20) ou (Herbes) (+0), et s'évite par un Test de Discrétion (+20). (DSLF 114 l.74)
 
-**Dérangée**, elle lâche un nuage de 5 mètres pour 1d10 Rounds. Chaque Round dedans coûte 1 Blessure et un Test de Résistance (+20). Raté, un État Aveuglé, et un de plus par DR d'échec. (DSLF 114 l.75)
+**Dérangée**, elle lâche un nuage de 5 mètres pour 1d10 Rounds. Chaque Round dedans coûte 1 Blessure et un Test de Résistance (+20). Raté, un État Aveuglé, et un de plus par DR d'échec. (DSLF 114 l.74)
 
 ### Preuves
 
@@ -3902,33 +3902,33 @@ Les Trolls sont-ils chez eux ? (DSLF 114 l.29)
 | 19 | Trolls. The ruins are inhabited by a trio of Trolls. They have smeared the stones of the ruin with blood and filth and piles of bones and bits of battered equipment lie all around. Roll 1 D10. 1–3: The Trolls are home and will fight the Characters unless provided with a creature of Size: Average or larger to eat. 4–5: The Trolls are starving, reduce Strength and Toughness by 20, all other Characteristics by 10, and Wounds by 3D10. 6–7: The Trolls are home and will fight Characters to the death. 8–9: The Trolls are absent, but each round there is a 3% chance that they will return. 10: The Trolls are absent. To determine whether there is anything of value in the ruin roll twice on the loot column of the Ancient Tomb Table (page 121). | DSLF 114 l.29 |
 | 20 | Many wizards prefer secluded locations away from mundane folk and the trivia of their everyday lives. Here they can get on with diligent magical research unhindered by the powers that be, and even the authorities of their own college. Although this is a reasonable aspiration, there might be a more nefarious reason behind their chosen isolation. Some wizards choose isolation to quietly follow the Dark Gods, or research methods of weilding proscribed power. These often pose with the trappings of more legitimate schools to help keep them from the suspicion of those who do stumble upon their dwelling. If the Characters do suspect awizard of malpractice, then they may be better off keeping that to themselves. | DSLF 114 l.31 |
 
-> « A typical ancient tomb consists of an entranceway, a narrow passageway 3 yards long, and a central chamber 10 yards square. » — DSLF 114 l.48
+> « A typical ancient tomb consists of an entranceway, a narrow passageway 3 yards long, and a central chamber 10 yards square. » — DSLF 114 l.47
 
-> « Any loot or inhabitants in the tomb are likely to be in the central chamber. Use the table on page 121 to generate the main features of the tomb. » — DSLF 114 l.50
+> « Any loot or inhabitants in the tomb are likely to be in the central chamber. Use the table on page 121 to generate the main features of the tomb. » — DSLF 114 l.49
 
-> « When it comes to inhabitants, it is left up to the GM to decide what parts of the tomb they inhabit, and what their reaction to intruders is. Tomb Robbers, Necromancers, and even Ghosts need not be immediately hostile, but it is not likely that they will be friendly. » — DSLF 114 l.52
+> « When it comes to inhabitants, it is left up to the GM to decide what parts of the tomb they inhabit, and what their reaction to intruders is. Tomb Robbers, Necromancers, and even Ghosts need not be immediately hostile, but it is not likely that they will be friendly. » — DSLF 114 l.51
 
-| D10 | Features | DSLF 114 l.56 |
+| D10 | Features | DSLF 114 l.55 |
 |---|---|---|
-| 1–3 | Simple Marker. Whilst the stone is impressive, it is really nothing more than an ancient boundary marker or ritual site. There is nothing peculiar about the stone. | DSLF 114 l.57 |
-| 4–5 | Beastman Herdstone. The monolith is a profane artefact raised by Beastmen. Within 20 yards of the Herdstone spellcasters using the Lore of Dark Magic or any Chaos Lore benefit from +1 SL to Casting Tests and +1 SL Channelling Tests. During the evening there is a 10% chance that the stone attracts Beastmen visitors (a Beastman Shaman with D10 Gors and Ungors as followers) who howl and bray throughout the night and make profane offerings upon it. They will not take kindly to the Characters interfering with their holy site. The Herdstone is a source of Minor Exposure to Corruption. More detail about Herdstones can be found in Winds of Magic. | DSLF 114 l.58 |
-| 6 | Ogham Circle. The monolith is part of an ancient circle created by followers of the Old Faith long before the coming of Sigmar. Within 20 yards of the circle, spellcasters using the Lore of Life or Lore of Hedgecraft benefit from +1 SL to Casting Tests and +1 SL Channelling Tests. More detail about Ogham Circles can be found in Winds of Magic. | DSLF 114 l.59 |
-| 7–8 | Elven Waystone. The monolith is part of the network of stones set up by the Elves thousands of years ago to help channel excess magical energy to the centre of Ulthuan. Roll D10 to determine what form of magical energy is channelled by the stone. 1: Lore of Light, 2: Lore of Metal, 3: Lore of Life, 4: Lore of Heavens, 5: Lore of Shadows, 6: Lore of Death, 7: Lore of Fire, 8: Lore of Beasts, 9: Roll again to generate two Lores, 10: Roll again to generate three Lores. Within 20 yards of the Waystone spellcasters using the relevant Lore benefit from +1 SL to Casting Tests and +1 SL Channelling Tests. More detail about Waystones can be found in Winds of Magic. | DSLF 114 l.60 |
-| 9 | Grave Marker. The stone marks the grave of an important individual from ancient times. A nearby entrance leads to an Ancient Tomb. See the Ancient Tomb Table (page 121) for more information. | DSLF 114 l.61 |
-| 10 | Orc Totem. The monolith has been desecrated by Orcs or Goblins, decorated with crude carvings, and besmirched with dung. During the evening there is a 10% chance that the stone attracts a group of D10 Orcs and Goblins who come to celebrate their victories and praise their gods. If the GM has access to Tribes and Tribulations, they will be led by a Shaman. They will attack any Characters at the site. | DSLF 114 l.62 |
+| 1–3 | Simple Marker. Whilst the stone is impressive, it is really nothing more than an ancient boundary marker or ritual site. There is nothing peculiar about the stone. | DSLF 114 l.56 |
+| 4–5 | Beastman Herdstone. The monolith is a profane artefact raised by Beastmen. Within 20 yards of the Herdstone spellcasters using the Lore of Dark Magic or any Chaos Lore benefit from +1 SL to Casting Tests and +1 SL Channelling Tests. During the evening there is a 10% chance that the stone attracts Beastmen visitors (a Beastman Shaman with D10 Gors and Ungors as followers) who howl and bray throughout the night and make profane offerings upon it. They will not take kindly to the Characters interfering with their holy site. The Herdstone is a source of Minor Exposure to Corruption. More detail about Herdstones can be found in Winds of Magic. | DSLF 114 l.57 |
+| 6 | Ogham Circle. The monolith is part of an ancient circle created by followers of the Old Faith long before the coming of Sigmar. Within 20 yards of the circle, spellcasters using the Lore of Life or Lore of Hedgecraft benefit from +1 SL to Casting Tests and +1 SL Channelling Tests. More detail about Ogham Circles can be found in Winds of Magic. | DSLF 114 l.58 |
+| 7–8 | Elven Waystone. The monolith is part of the network of stones set up by the Elves thousands of years ago to help channel excess magical energy to the centre of Ulthuan. Roll D10 to determine what form of magical energy is channelled by the stone. 1: Lore of Light, 2: Lore of Metal, 3: Lore of Life, 4: Lore of Heavens, 5: Lore of Shadows, 6: Lore of Death, 7: Lore of Fire, 8: Lore of Beasts, 9: Roll again to generate two Lores, 10: Roll again to generate three Lores. Within 20 yards of the Waystone spellcasters using the relevant Lore benefit from +1 SL to Casting Tests and +1 SL Channelling Tests. More detail about Waystones can be found in Winds of Magic. | DSLF 114 l.59 |
+| 9 | Grave Marker. The stone marks the grave of an important individual from ancient times. A nearby entrance leads to an Ancient Tomb. See the Ancient Tomb Table (page 121) for more information. | DSLF 114 l.60 |
+| 10 | Orc Totem. The monolith has been desecrated by Orcs or Goblins, decorated with crude carvings, and besmirched with dung. During the evening there is a 10% chance that the stone attracts a group of D10 Orcs and Goblins who come to celebrate their victories and praise their gods. If the GM has access to Tribes and Tribulations, they will be led by a Shaman. They will attack any Characters at the site. | DSLF 114 l.61 |
 
-| D10 | Entrance | Inhabitants | Loot | Features | DSLF 114 l.66 |
+| D10 | Entrance | Inhabitants | Loot | Features | DSLF 114 l.65 |
 |---|---|---|---|---|---|
-| 1 | Open Doorway | None | None | None | DSLF 114 l.67 |
-| 2 | Open Doorway | D10 Goblins | None | None | DSLF 114 l.68 |
-| 3 | Doorway Buried ; Requires Hard (-20) Perception Test to locate. | Bandits | Golden Ornaments worth 2 GC. | Forsaken by Morr ; Any Undead creatures encountered in the tomb resist final death and possess the Regenerate Trait. | DSLF 114 l.69 |
-| 4 | Reinforced Oak Door ; Pick Lock: 4 SL ; Toughness: 50 ; Wounds: 20 | Tomb Robbers | Golden Ornaments worth 1D10 GC. | Sarcophagus ; Anything of value in the tomb is contained in a sarcophagus. | DSLF 114 l.70 |
-| 5 | Reinforced Oak Door ; Pick Lock: 5 SL ; Toughness: 50 ; Wounds: 20 | Necromancer | A horde of ancient coins worth 2D10 GC. | Submerged Chamber ; To acquire any available loot, a Character must pass an Extended Hard (-20) Swim Test to a total of 15 SL. | DSLF 114 l.71 |
-| 6 | Wrought Iron Gate ; Pick Lock: 4 SL ; Toughness: 60 ; Wounds: 25 | Ghost or Spectre | A horde of ancient coins worth 2D10 GC. | Giant Rats ; A family of six Giant Rats make their home within the tomb and will attack any intruders. | DSLF 114 l.72 |
-| 7 | Wrought Iron Gate ; Pick Lock: 5 SL ; Toughness: 60 ; Wounds: 25 | Ghost or Spectre | Rusted swords and armour of historical interest, but no real value. | Freezing Air ; The temperature in the tomb is unnaturally cold. Characters entering the tomb must immediately test for exposure to cold (WFRP page 181). | DSLF 114 l.73 |
-| 8 | Stone Covering ; Requires Extended Hard (-20) Strength Test to a total of 10 SL to move. Fumbles during the Test result in a Fatigued Condition. | D10 Skeletons | A bulky item such as a marble statue or golden ornament, worth 3D10 GC, but with 4 Enc. | Rockfall Trap ; A trap has been set whereby rocks will fall on any Characters treading on a loose paving slab. Each member of the party must take a Challenging (+0) Perception Test. The first Character to fail is struck and takes 1d10 Damage to the Head modified by Armour Points and Toughness. | DSLF 114 l.74 |
-| 9 | Stone Covering ; Requires Extended Hard (-20) Strength Test to a total of 10 SL to move. Fumbles during the Test result in a Fatigued Condition. | D10 Skeletons and a Banshee | A collection of weapons including 4 spears, 4 swords, and 4 shields. The items are of archaic design and well preserved, with the Fine Quality. | Yellow Mould ; A patch of Yellow Mould is spotted on an Easy (+20) Lore (Plants) or Challenging (+0) Lore (Herbs) Test. Characters can avoid triggering the mould on an Average (+20) Stealth Test. If triggered, it releases a cloud of spores 5 yards wide which lasts 1d10 Rounds. Characters in the area must pass an Average (+20) Endurance Test or gain 1 Blinded Condition, plus a further 1 Blinded Condition per –SL. Characters receive 1 Wound for every round spent in the cloud. | DSLF 114 l.75 |
-| 10 | Heavy Stone Covering ; Requires Extended Very Hard (-30) Strength Test to a total of 15 SL to move. Fumbles during the Test result in a Fatigued Condition. | D10 Skeletons and a Cairn Wraith | Magical items, either a weapon (see Archives of the Empire Volume 2) or D10 potions (see Winds of Magic). | Labyrinthine Passageways ; To reach the main burial chamber the Characters must navigate a network of passages. Finding a way through requires an Extended Challenging (+0) Navigation Test to a total of 20 SL. Any fumbles result in the Characters returning to the entrance and having to start again. | DSLF 114 l.76 |
+| 1 | Open Doorway | None | None | None | DSLF 114 l.66 |
+| 2 | Open Doorway | D10 Goblins | None | None | DSLF 114 l.67 |
+| 3 | Doorway Buried ; Requires Hard (-20) Perception Test to locate. | Bandits | Golden Ornaments worth 2 GC. | Forsaken by Morr ; Any Undead creatures encountered in the tomb resist final death and possess the Regenerate Trait. | DSLF 114 l.68 |
+| 4 | Reinforced Oak Door ; Pick Lock: 4 SL ; Toughness: 50 ; Wounds: 20 | Tomb Robbers | Golden Ornaments worth 1D10 GC. | Sarcophagus ; Anything of value in the tomb is contained in a sarcophagus. | DSLF 114 l.69 |
+| 5 | Reinforced Oak Door ; Pick Lock: 5 SL ; Toughness: 50 ; Wounds: 20 | Necromancer | A horde of ancient coins worth 2D10 GC. | Submerged Chamber ; To acquire any available loot, a Character must pass an Extended Hard (-20) Swim Test to a total of 15 SL. | DSLF 114 l.70 |
+| 6 | Wrought Iron Gate ; Pick Lock: 4 SL ; Toughness: 60 ; Wounds: 25 | Ghost or Spectre | A horde of ancient coins worth 2D10 GC. | Giant Rats ; A family of six Giant Rats make their home within the tomb and will attack any intruders. | DSLF 114 l.71 |
+| 7 | Wrought Iron Gate ; Pick Lock: 5 SL ; Toughness: 60 ; Wounds: 25 | Ghost or Spectre | Rusted swords and armour of historical interest, but no real value. | Freezing Air ; The temperature in the tomb is unnaturally cold. Characters entering the tomb must immediately test for exposure to cold (WFRP page 181). | DSLF 114 l.72 |
+| 8 | Stone Covering ; Requires Extended Hard (-20) Strength Test to a total of 10 SL to move. Fumbles during the Test result in a Fatigued Condition. | D10 Skeletons | A bulky item such as a marble statue or golden ornament, worth 3D10 GC, but with 4 Enc. | Rockfall Trap ; A trap has been set whereby rocks will fall on any Characters treading on a loose paving slab. Each member of the party must take a Challenging (+0) Perception Test. The first Character to fail is struck and takes 1d10 Damage to the Head modified by Armour Points and Toughness. | DSLF 114 l.73 |
+| 9 | Stone Covering ; Requires Extended Hard (-20) Strength Test to a total of 10 SL to move. Fumbles during the Test result in a Fatigued Condition. | D10 Skeletons and a Banshee | A collection of weapons including 4 spears, 4 swords, and 4 shields. The items are of archaic design and well preserved, with the Fine Quality. | Yellow Mould ; A patch of Yellow Mould is spotted on an Easy (+20) Lore (Plants) or Challenging (+0) Lore (Herbs) Test. Characters can avoid triggering the mould on an Average (+20) Stealth Test. If triggered, it releases a cloud of spores 5 yards wide which lasts 1d10 Rounds. Characters in the area must pass an Average (+20) Endurance Test or gain 1 Blinded Condition, plus a further 1 Blinded Condition per –SL. Characters receive 1 Wound for every round spent in the cloud. | DSLF 114 l.74 |
+| 10 | Heavy Stone Covering ; Requires Extended Very Hard (-30) Strength Test to a total of 15 SL to move. Fumbles during the Test result in a Fatigued Condition. | D10 Skeletons and a Cairn Wraith | Magical items, either a weapon (see Archives of the Empire Volume 2) or D10 potions (see Winds of Magic). | Labyrinthine Passageways ; To reach the main burial chamber the Characters must navigate a network of passages. Finding a way through requires an Extended Challenging (+0) Navigation Test to a total of 20 SL. Any fumbles result in the Characters returning to the entrance and having to start again. | DSLF 114 l.75 |
 
 ---
 

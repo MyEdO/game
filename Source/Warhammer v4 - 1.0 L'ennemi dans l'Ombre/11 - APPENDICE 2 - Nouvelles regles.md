@@ -56,27 +56,27 @@ Donc, en supposant que vous aimiez imiter différents accents, c'est à vous de 
 <span id="page-144-0" data-folio="145"></span>
 du Stirland, ou du Nordland. Attribuez les accents que vous préférez à chacune des provinces et des grandes villes, et vous êtes prêt à jouer. Si vous cherchez des directives sur la façon de procéder, consultez le tableau ci-après, qui n'est proposé qu'à titre indicatif.
 
-| Accents     | Comment choisir son accent                                 |  |  |  |
-|-------------|------------------------------------------------------------|--|--|--|
-| Villes      |                                                            |  |  |  |
-| Altdorf     | Accent de votre capitale                                   |  |  |  |
-| Talabheim   | Accent d'une capitale voisine ou ville<br>importante       |  |  |  |
-| Middenheim  | Accent d'une ville de province                             |  |  |  |
-| Nuln        | Comme Altdorf, mais avec une forte<br>inflexion montante   |  |  |  |
-| Provinces   |                                                            |  |  |  |
-| Averland    | Tonalités chantantes                                       |  |  |  |
-| Hochland    | Rustique avec des expressions familières                   |  |  |  |
-| Middenland  | Dur et direct                                              |  |  |  |
-| Mootland    | Accent rural prononcé                                      |  |  |  |
-| Nordland    | Agressif et passionné                                      |  |  |  |
-| Ostland     | Utilise des pauses pour souligner des points<br>importants |  |  |  |
-| Ostermark   | Accent théâtral prononcé                                   |  |  |  |
-| Reikland    | Votre accent                                               |  |  |  |
-| Stirland    | Rural et sophistiqué                                       |  |  |  |
-| Sudenland   | Comme au Reikland, mais plus monotone                      |  |  |  |
-| Sylvanie    | Accent vampirique classique                                |  |  |  |
-| Talabecland | Accent de la banlieue de Talabheim                         |  |  |  |
-| Wissenland  | Monotone avec une inflexion montante                       |  |  |  |
+| Accents     | Comment choisir son accent                                 |
+|-------------|------------------------------------------------------------|
+| Villes      |                                                            |
+| Altdorf     | Accent de votre capitale                                   |
+| Talabheim   | Accent d'une capitale voisine ou ville<br>importante       |
+| Middenheim  | Accent d'une ville de province                             |
+| Nuln        | Comme Altdorf, mais avec une forte<br>inflexion montante   |
+| Provinces   |                                                            |
+| Averland    | Tonalités chantantes                                       |
+| Hochland    | Rustique avec des expressions familières                   |
+| Middenland  | Dur et direct                                              |
+| Mootland    | Accent rural prononcé                                      |
+| Nordland    | Agressif et passionné                                      |
+| Ostland     | Utilise des pauses pour souligner des points<br>importants |
+| Ostermark   | Accent théâtral prononcé                                   |
+| Reikland    | Votre accent                                               |
+| Stirland    | Rural et sophistiqué                                       |
+| Sudenland   | Comme au Reikland, mais plus monotone                      |
+| Sylvanie    | Accent vampirique classique                                |
+| Talabecland | Accent de la banlieue de Talabheim                         |
+| Wissenland  | Monotone avec une inflexion montante                       |
 
 ## **PORTES ET SERRURES**
 
@@ -157,10 +157,10 @@ Certains médecins saignent plutôt le patient avec une lame ou des sangsues. Un
 
 La campagne de **L'Ennemi Intérieur** propose des situations particulièrement complexes. Pour tenir compte de cela, il utilise deux niveaux supplémentaires de Difficulté allant au-delà de celles présentées dans **WFJDR** : elles doivent être ajoutées au Tableau de difficulté dans **WFJDR**, page 153. Cela signifie également que -50 est désormais la pénalité maximale lors de la combinaison de Difficultés, comme expliqué sur page 162 du **Livre de Règles**. Si vous utilisez ces règles facultatives, il est recommandé de se servir également des règles d'Échec et de Réussite automatiques à la page 150 de **WFJDR**. Cela garantit qu'un jet de 01-05 remportera toujours un succès avec +0 DR, même si le modificateur du jet devrait réduire les chances de réussite en dessous de 01-05.
 
-| Difficulté         | Modificateur du Test |  |  |  |
-|--------------------|----------------------|--|--|--|
-| Presque Impossible | −40                  |  |  |  |
-| Impossible         | −50                  |  |  |  |
+| Difficulté         | Modificateur du Test |
+|--------------------|----------------------|
+| Presque Impossible | −40                  |
+| Impossible         | −50                  |
 
 Si vous ne souhaitez pas utiliser ces Difficultés extrêmes, remplacez simplement Presque Impossible (−40) et Impossible (−50) dans ce livre par Très Difficile (−30).
 

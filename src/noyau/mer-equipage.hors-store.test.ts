@@ -216,7 +216,7 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
   /** L'applier du Test, puis les dés qu'il ouvre, posés à `des`. */
   const enChaine = (kind: GenreDeCascade, sl: number, ...des: number[]) => appliquerEnChaine(get, set, step(kind, sl), desEnSuite(des));
 
-  it('entretien : réussite (total ≥ 1) → réparation temporaire 1d10 Blessures, PERSISTÉE (#30 ; MDG 14 l.122 + ch.13 l.647)', () => {
+  it('entretien : réussite (total ≥ 1) → réparation temporaire 1d10 Blessures, PERSISTÉE (#30 ; MDG 14 l.122 + ch.13 l.645)', () => {
     const plan = planWithSea();
     plan.vehicle!.wounds.current = 30; // coque endommagée (max 50 : cogue)
     enChaine('equipage-entretien', 1, 7);
@@ -229,14 +229,14 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
     const plan = planWithSea();
     set({ travelPlan: { ...plan, kmDone: 100 } });
     const before = get().travelPlan!.km;
-    enChaine('equipage-orientation', -6, 4); // 4 + 2 = 6 : +10 %, MDG 13 l.328
+    enChaine('equipage-orientation', -6, 4); // 4 + 2 = 6 : +10 %, MDG 13 l.327
     expect(get().travelPlan!.km).toBe(before + (before - 100) * 0.1);
   });
 
   const deriver = (face: number) => enChaine('equipage-orientation', -4, face);
   const reste = () => get().travelPlan!.km - get().travelPlan!.kmDone;
 
-  it('retards du cap : seul le plus lourd de la traversée compte, le journal dit celui qui l’est déjà (MDG 13 l.328-329)', () => {
+  it('retards du cap : seul le plus lourd de la traversée compte, le journal dit celui qui l’est déjà (MDG 13 l.327-328)', () => {
     planWithSea();
     const depart = reste();
     deriver(4);
@@ -250,7 +250,7 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
     expect(reste()).toBeCloseTo(depart * 1.25);
   });
 
-  it('retards du cap, règle `mer-retards-de-cap-cumules` active : chacun s’ajoute au reste de la route (MDG 13 l.328-329)', () => {
+  it('retards du cap, règle `mer-retards-de-cap-cumules` active : chacun s’ajoute au reste de la route (MDG 13 l.327-328)', () => {
     poserLaRegle('mer-retards-de-cap-cumules', true);
     planWithSea();
     const depart = reste();
@@ -259,7 +259,7 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
     expect(reste()).toBeCloseTo(depart * 1.1 * 1.25);
   });
 
-  it.each([[{ cause: 'avaries' }, 1], [{ cause: 'echoue' }, 1], [{ cause: 'test' }, 1.1]] as const)('changement de cap un jour à la cause %j : un navire arrêté n’en prend pas (MDG 13 l.311, l.328-329)', (causeDuJour, allonge) => {
+  it.each([[{ cause: 'avaries' }, 1], [{ cause: 'echoue' }, 1], [{ cause: 'test' }, 1.1]] as const)('changement de cap un jour à la cause %j : un navire arrêté n’en prend pas (MDG 13 l.310, l.327-328)', (causeDuJour, allonge) => {
     poserLaRegle('mer-retards-de-cap-cumules', true);
     planWithSea();
     set({ travelPlan: { ...get().travelPlan!, sea: { ...get().travelPlan!.sea!, causeDuJour } } });

@@ -313,7 +313,7 @@ export type DetailDEffet =
     arme?: ObjetTenu;
     /** Le lieu que l'op vise : son id et son nom à la naissance du fait (le port d'une commission). */
     lieu?: Designe;
-    /** L'individu envers qui le Trait psychologique accordé est tenu. ADE II 09 l.9, l.15 ; VDM 10 l.327 */
+    /** L'individu envers qui le Trait psychologique accordé est tenu. ADE II 09 l.9, l.15 ; VDM 10 l.326 */
     envers?: Designe;
   }
   /** Un effet actif qui prend fin (valeur −1) ou est prolongé (valeur 0, `duree`). LDB 47 l.311 */
@@ -469,7 +469,7 @@ export interface DetailDePresence {
 }
 
 /**
- * Le détail d'une conséquence de genre `jauge`. MDG 14 l.141-143 ; MDG 15 l.83-125 ; MDG 13 l.148
+ * Le détail d'une conséquence de genre `jauge`. MDG 14 l.141-143 ; MDG 15 l.83-124 ; MDG 13 l.148
  */
 export interface DetailDeJauge {
   /** Le score du navire : une jauge du catalogue, id et libellé, ou `salissures`, `sabotage`. */
@@ -483,7 +483,7 @@ export interface DetailDeJauge {
 }
 
 /**
- * Le détail d'une conséquence de genre `chargement`. MDG 14 l.242 ; MDG 15 l.33-36, l.250 ; #327
+ * Le détail d'une conséquence de genre `chargement`. MDG 14 l.242 ; MDG 15 l.33-36, l.249 ; #327
  */
 export interface DetailDeChargement {
   /** Le contenu qui varie : `eauDouce` (litres) ou `cargaison` (Enc). */
@@ -505,7 +505,7 @@ export interface DetailDAmelioration {
 }
 
 /**
- * Le détail d'une conséquence de genre `designation`. LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.327
+ * Le détail d'une conséquence de genre `designation`. LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.326
  */
 export interface DetailDeDesignation {
   /** Ce que la cible désigne : l'option d'un emplacement de carrière (`creneau`, sa Compétence ou son Talent), le Sort
@@ -542,7 +542,7 @@ export interface DetailDEquipage {
 }
 
 /**
- * Le détail d'une conséquence de genre `chute`. LDB 15 l.80 ; MDG 13 l.684
+ * Le détail d'une conséquence de genre `chute`. LDB 15 l.80 ; MDG 13 l.682
  */
 export interface DetailDeChute {
   /** La table de hauteur de chute d'où vient la hauteur (`tables-de-coque.json › tablesDeChute`), absente pour une hauteur

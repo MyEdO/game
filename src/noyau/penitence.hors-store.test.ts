@@ -1,5 +1,5 @@
 /** Les pénitences d'un dieu en jeu : l'acte offre l'absolution ou acquitte la Pénitence due, une fois par semaine pour le
- *  culte, et la Colère suit le dé de tout Test de Prière. LDB 40 l.36, l.46, l.50, l.78-88, l.100 ; MyEdO/game#7680 */
+ *  culte, et la Colère suit le dé de tout Test de Prière. LDB 40 l.36, l.46, l.50, l.75-85, l.97 ; MyEdO/game#7680 */
 import { issueDeMarge } from '../engine/issueDeTest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -93,7 +93,7 @@ function repondre(cle: 'oui' | 'non', de = 1): void {
   draineEtapes(g, 60, (e) => (e.kind === 'testDeclenche' ? de : undefined), (e) => (e.kind === 'choixDeclenche' ? cle : undefined));
 }
 
-describe('le Prêtre de Sigmar tue un serviteur du Chaos (LDB 32 l.23 ; LDB 40 l.50, l.100)', () => {
+describe('le Prêtre de Sigmar tue un serviteur du Chaos (LDB 32 l.23 ; LDB 40 l.50, l.97)', () => {
   it('l’offre s’ouvre ; un humain tué n’en ouvre aucune, ni un prêtre sans Péché', () => {
     bataille(pretre('sigmar', { sinPoints: 2 }));
     tuer('humain');
@@ -232,7 +232,7 @@ describe('la Colère au dé de tout Test de Prière (LDB 40 l.36, l.46)', () => 
   });
 });
 
-describe('la Colère que lèvent des Pénitences (LDB 40 l.78-88)', () => {
+describe('la Colère que lèvent des Pénitences (LDB 40 l.75-85)', () => {
   it('Excommunication : le premier acte rend Béni, le suivant, la semaine d’après, Invocation ; aucun Test', () => {
     horsCombat(pretre('ranald'));
     subir(66, 7);
@@ -292,7 +292,7 @@ describe('la Colère que lèvent des Pénitences (LDB 40 l.78-88)', () => {
 });
 
 it.each(['cape-des-ombres', 'heaume-du-kraken', 'cape-de-plumes', 'periapte-d-ambre', 'sceau-d-argent', 'pendentif-des-todbringer', 'banniere-de-carroburg', 'medaille-magique'])(
-  '« %s », que son livre dit magique, revient par une Pénitence (LDB 40 l.81)', (id) => {
+  '« %s », que son livre dit magique, revient par une Pénitence (LDB 40 l.78)', (id) => {
     horsCombat(pretre('ranald', { items: [itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!], weapons: [] }));
     subir(43, 7);
     test('crochetage', 9);
@@ -324,7 +324,7 @@ describe('l’Activité « Pénitence » (ACE 12 l.15)', () => {
   });
 });
 
-describe('les fidèles du dieu qui a renié son prêtre (LDB 40 l.86, l.88)', () => {
+describe('les fidèles du dieu qui a renié son prêtre (LDB 40 l.83, l.85)', () => {
   const ligne = (vsGroups: string[]) => rollLine({ actor: h(), valeur: 70, valeurEtrangere: true, difficulty: 'facile', test: { skill: { id: 'charme' }, vsGroups }, surLaCible: [{ label: 'Bonus', famille: 'jet', value: 20 }, { label: 'Malus', famille: 'jet', value: -10 }] } as never, CAT);
   it('envers un fidèle, Très difficile et rien n’améliore ; envers un autre, le Test déclaré', () => {
     horsCombat(pretre('sigmar'));
@@ -382,7 +382,7 @@ describe('la Colère du Test d’absolution lit le Péché d’avant le Test (LD
   });
 });
 
-describe('les châtiments dus coexistent (LDB 40 l.78, l.85)', () => {
+describe('les châtiments dus coexistent (LDB 40 l.75, l.82)', () => {
   const chatiments = (...totaux: number[]) => { horsCombat(pretre('ranald')); for (const t of totaux) subir(t - 70, 7); };
   const matin = () => { g().avancerLHorloge(MINUTES_PER_DAY); return h().conditions.find((c) => c.id === 'hemorragique')?.value; };
   it.each([[[98, 133]], [[133, 98]]])('Faites pénitence et Souffrez comme je souffre, dans l’ordre %j', (totaux) => {
@@ -401,7 +401,7 @@ describe('les châtiments dus coexistent (LDB 40 l.78, l.85)', () => {
   });
 });
 
-describe('l’échéance « Pénitences » (LDB 40 l.85-86)', () => {
+describe('l’échéance « Pénitences » (LDB 40 l.82-83)', () => {
   const dues = () => effetsAPenitence(h()).map((e) => e.duration);
   it('survit à la sauvegarde et au temps', () => {
     horsCombat(pretre('ranald'));
@@ -437,7 +437,7 @@ describe('l’échéance « Pénitences » (LDB 40 l.85-86)', () => {
   });
 });
 
-describe('la cadence des actes de foi est en donnée (LDB 40 l.29, l.100)', () => {
+describe('la cadence des actes de foi est en donnée (LDB 40 l.29, l.97)', () => {
   it('la règle `actes-de-foi` la dit, et l’acte la lit', () => {
     const cadence = entreeDe('regles', 'actes-de-foi', CAT)!.actesDeFoi!;
     expect(cadence).toMatchObject({ commandement: { jours: 1 }, penitence: { semaines: 1 }, gesteFerme: { jours: 1 } });

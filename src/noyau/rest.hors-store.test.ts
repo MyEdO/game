@@ -368,7 +368,7 @@ describe('la faim qu’un repas lève se dit par son fait (LDB 18 l.337-343)', (
     expect(journal).toEqual([faimLevee('a')]);
   });
 
-  it('le repas de la scène de voyage nourrit un ogre entier : deux portions, dont la seconde ne sert qu’à lui (ADE II 02 l.751)', () => {
+  it('le repas de la scène de voyage nourrit un ogre entier : deux portions, dont la seconde ne sert qu’à lui (ADE II 02 l.748)', () => {
     const ogre = hero({ id: 'o', label: 'Ogre', traits: [{ id: 'ogre' }] });
     banc.setState({ party: [ogre, repu()], battle: null });
     const { scene } = scenarioDeVoyage.construire(idsDeTest, banc.getState().catalogue);

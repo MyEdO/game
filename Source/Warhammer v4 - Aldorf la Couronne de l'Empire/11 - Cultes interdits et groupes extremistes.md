@@ -152,10 +152,10 @@ Il y a un an, Gridli est retourné à Altdorf. Grâce à la magie, il modifie so
 
 Mais une chose inattendue s'est produite : Gridli a pris goût à la ville. Avant, il était trop absorbé par ses recherches pour vraiment apprécier Altdorf et toute la vie qu'elle a à offrir. Désormais, il se rend compte qu'il aime passer ses soirées au théâtre avant d'aller boire dans les tavernes des quais. Toujours voué à la destruction de la civilisation, Gridli continue de remplir ses devoirs envers Tzeentch. Mais il le fait avec de plus en plus de remords.
 
-| GRIDLI AHLQUIST - CULTISTE HUMAIN |    |    |    |    |    |    |     |     |    |     |    |  |  |
-|-----------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|
-| M                                 | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |
-| 4                                 | 43 | 31 | 31 | 32 | 51 | 53 | 38  | 69  | 63 | 32  | 18 |  |  |
+| GRIDLI AHLQUIST - CULTISTE HUMAIN |    |    |    |    |    |    |     |     |    |     |    |
+|-----------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| M                                 | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4                                 | 43 | 31 | 31 | 32 | 51 | 53 | 38  | 69  | 63 | 32  | 18 |
 
 **Compétences :** Calme 76, Charme 47, Chevaucher (Cheval) 61, Commandement 37, Corps à corps (Armes d'hast 63, Base 53), Discrétion (Rurale) 63, Escamotage 48, Esquive 58, Évaluation 72, Focalisation (Hysh) 83, Intimidation 41, Intuition 56, Langue (Magick) 89, Marchandage 35, Perception 66, Ragot 55, Résistance 42, Savoir (Magie) 84
 

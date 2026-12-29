@@ -1,6 +1,6 @@
 /**
  * ISSUE D'UNE ACTIVITÉ — source UNIQUE de ce qu'une Activité tenue applique à son acteur, à terre (postes
- * d’Étape, EDOC 8), en mer (chemin générique, MDG 15 l.266-300) comme sur un site (Lustria 84 l.44). Elle applique ce que la DONNÉE
+ * d’Étape, EDOC 8), en mer (chemin générique, MDG 15 l.265-299) comme sur un site (Lustria 84 l.44). Elle applique ce que la DONNÉE
  * déclare (`ActivityDef.reussite`, `issues`, `failExtenue`, `stageOutcome`) et rien d'autre : une Activité en mer
  * qui ne déclare pas `failExtenue` n'épuise personne, sans branche de contexte.
  */

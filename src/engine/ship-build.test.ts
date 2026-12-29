@@ -174,8 +174,8 @@ describe('Table de correspondance des longueurs et Tailles (MDG 12 l.110-131)', 
   });
 });
 
-describe('Réparations au port (MDG 13 l.639-643)', () => {
-  it('port : 1 CO par Blessure ; Lissage +50 % (MDG 13 l.643 ; MDG 12 l.297)', () => {
+describe('Réparations au port (MDG 13 l.637-641)', () => {
+  it('port : 1 CO par Blessure ; Lissage +50 % (MDG 13 l.641 ; MDG 12 l.297)', () => {
     expect([prixDeLaReparation(6, false), prixDeLaReparation(6, true)]).toEqual([6, 9]);
   });
 });

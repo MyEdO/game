@@ -557,7 +557,7 @@ export const bouclierQuiAFrappe = (c: Pick<Combatant, 'bouclierAFrappe'>, w: Pic
   c.bouclierAFrappe !== undefined && w.uid === c.bouclierAFrappe;
 
 /** L'Encombrement de l'objet `i` : celui de sa fiche à sa Taille (`versionDeLInstance`), puis son artisanat. SEULE somme de
- *  l'Encombrement d'un objet, jamais sous 0. LDB 60 l.18, l.62 ; ADE II 02 l.751 ; ADE II 04 l.347, l.392 ; CRB 087 l.56 */
+ *  l'Encombrement d'un objet, jamais sous 0. LDB 60 l.18, l.62 ; ADE II 02 l.748 ; ADE II 04 l.347, l.392 ; CRB 087 l.56 */
 export function encDeLObjet(i: QualityCarrier & { enc?: number; trappingId?: string; sizeFor?: SizeCategory }, cat: Catalogue = catalogueDuProcessus()): number {
   const enc = i.enc || 0;
   return Math.max(0, (versionDeLInstance(i, cat)?.enc(enc) ?? enc) + craftEncDelta(i, cat));
@@ -656,7 +656,7 @@ export function hasBladeTrap(w: QualityCarrier | undefined, cat: Catalogue = cat
   return resolveQualities(w, cat).find((r) => r.caps?.piegeALame)?.caps?.piegeALame;
 }
 
-/** Objet ou attaque MAGIQUE : une qualité `capabilities.magic` ou `capabilities.objetMagique`. LRCC 21 l.19 ; ADE II 04 l.214 ; VDM 12 l.788 */
+/** Objet ou attaque MAGIQUE : une qualité `capabilities.magic` ou `capabilities.objetMagique`. LRCC 21 l.19 ; ADE II 04 l.214 ; VDM 12 l.786 */
 export function estMagique(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return resolveQualities(w, cat).some((r) => r.caps?.magic || r.caps?.objetMagique);
 }

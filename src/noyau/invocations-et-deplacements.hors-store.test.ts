@@ -1,6 +1,6 @@
 /**
  * CE QU'UN SORT INVOQUE OBÉIT À SES BORNES, ET CE QU'IL DÉPLACE À SES RÈGLES, joués par la porte du jeu.
- * VDM 09 l.434 ; VDM 10 l.312-316, l.398-400
+ * VDM 09 l.433 ; VDM 10 l.311-315, l.397-399
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { applyOps } from '../engine/ops';
@@ -35,7 +35,7 @@ const apresSonAttaque = ({ banc }: Combat, c: Combatant) => { fireTriggers(banc.
 const FEU = { entities: [{ id: 'camp', kind: 'prop', decor: { id: 'feu-camp' }, pos: { x: 2, y: 5 } }] as never };
 
 describe('La laisse d’une invocation', () => {
-  it('le chien de Zandox s’arrête à 4 mètres du lanceur, et le suit (VDM 09 l.434)', () => {
+  it('le chien de Zandox s’arrête à 4 mètres du lanceur, et le suit (VDM 09 l.433)', () => {
     const c = lancer(auCombat(E('e', 20)), 'parent-sauvage-de-zandox');
     const chien = invoque(c).id;
     const loin = () => [4, 5, 9].map((x) => atteint(c, chien, x, 6));
@@ -46,7 +46,7 @@ describe('La laisse d’une invocation', () => {
     expect(narrees('parent-sauvage-de-zandox')).toBe(0);
   });
 
-  it('poussé, le chien s’arrête au bord ; laissé en arrière, il ne s’éloigne pas davantage (VDM 09 l.434)', () => {
+  it('poussé, le chien s’arrête au bord ; laissé en arrière, il ne s’éloigne pas davantage (VDM 09 l.433)', () => {
     const c = lancer(auCombat(E('e', 20)), 'parent-sauvage-de-zandox'), chien = invoque(c);
     chien.pos = { x: 3, y: 4 };
     const pousser = () => applyOps(chien, [{ op: 'push', metres: 12 }], { idNeuf: idsDeTest, auteurId: 'l', caster: c.qui('l'), catalogue: CAT, ...crochetDePoussee(c.banc.getState, c.banc.setState) } as never);
@@ -56,7 +56,7 @@ describe('La laisse d’une invocation', () => {
     expect([3, 5].map((x) => atteint(c, chien.id, x))).toEqual([false, true]);
   });
 
-  it('l’élémentaire sort du feu au contact, et ne s’en éloigne pas à plus de 12 mètres (VDM 10 l.314)', () => {
+  it('l’élémentaire sort du feu au contact, et ne s’en éloigne pas à plus de 12 mètres (VDM 10 l.313)', () => {
     expect(invoques(lancer(auCombat(E('e', 20)), 'cognat-de-l-atre'))).toEqual([]);
     const c = auCombat(E('e', 20));
     scene(c, FEU);
@@ -67,7 +67,7 @@ describe('La laisse d’une invocation', () => {
     expect([8, 9].map((x) => atteint(c, petit, x))).toEqual([true, false]);
   });
 
-  it('l’élémentaire n’obéit qu’à la voix (VDM 10 l.314)', () => {
+  it('l’élémentaire n’obéit qu’à la voix (VDM 10 l.313)', () => {
     const agit = (muet: boolean) => {
       const c = auCombat(E('e', 20));
       scene(c, FEU);
@@ -80,7 +80,7 @@ describe('La laisse d’une invocation', () => {
     expect([agit(false), agit(true)]).toEqual([[true, false], [true, true]]);
   });
 
-  it('l’épée, sa frappe donnée, revient au lanceur (VDM 10 l.400)', () => {
+  it('l’épée, sa frappe donnée, revient au lanceur (VDM 10 l.399)', () => {
     const c = lancer(auCombat(E('e', 20)), 'epees-sanguines');
     jouerLeGeste(c, 'epees-sanguines');
     c.banc.getState().terminerLeTour();
@@ -93,7 +93,7 @@ describe('La laisse d’une invocation', () => {
   });
 });
 
-describe('L’eau jetée sur l’élémentaire (VDM 10 l.314)', () => {
+describe('L’eau jetée sur l’élémentaire (VDM 10 l.313)', () => {
   it('l’action s’offre contre lui, le détruit et dépense le contenant ; l’épée ne le blesse pas', () => {
     const c = auCombat(E('porteur', 9, { items: [{ ...itemFromTrappingById('outre-a-eau', idsDeTest)!, uid: 'outre' }] }), E('sec', 10));
     scene(c, FEU);
@@ -157,7 +157,7 @@ describe('L’ordre donné à ce qu’un sort invoque', () => {
     expect(invoque(c).dead).toBe(true);
   });
 
-  it('une seule épée à la fois sur un même adversaire (VDM 10 l.400)', () => {
+  it('une seule épée à la fois sur un même adversaire (VDM 10 l.399)', () => {
     const c = lancer(auCombat(E('e', 8), E('f', 5)), 'epees-sanguines');
     const [une] = invoques(c), autre: Combatant = { ...une, id: 'autre' };
     c.banc.setState((s) => ({ battle: { ...s.battle!, combatants: [...s.battle!.combatants, autre] } }));
@@ -210,7 +210,7 @@ describe('Les cibles du voisinage', () => {
   const FEU_PRIS = { conditions: [{ id: 'en-flammes', value: 1 }] } as unknown as Partial<Combatant>;
   const flammes = (c: Combat, id: string) => stacks(c.qui(id), 'en-flammes', CAT);
 
-  it('Embrasement : d’une cible déjà En flammes, trois États vont à d’autres, à 2 mètres au plus d’elle (VDM 10 l.364)', () => {
+  it('Embrasement : d’une cible déjà En flammes, trois États vont à d’autres, à 2 mètres au plus d’elle (VDM 10 l.363)', () => {
     const joue = (cible: Partial<Combatant>) => {
       const c = lancer(auCombat(E('e', 8, cible), E('a', 9), E('b', 7), E('loin', 10)), 'embrasement', { cible: 'e', elus: ['loin', 'a', 'b', 'a'] });
       return ['e', 'a', 'b', 'loin'].map((id) => flammes(c, id));
@@ -239,7 +239,7 @@ describe('Les cibles du voisinage', () => {
     expect(narrees('lames-d-azur')).toBe(0);
   });
 
-  it('Fournaise flétrissante : ôter l’armure lève un Exténué et ses PA, une seule fois (VDM 10 l.453)', () => {
+  it('Fournaise flétrissante : ôter l’armure lève un Exténué et ses PA, une seule fois (VDM 10 l.452)', () => {
     const c = lancer(auCombat(E('e', 3)), 'fournaise-fletrissante');
     const e = c.qui('e');
     e.items = [{ ...itemFromTrappingById('chemise-de-mailles', idsDeTest)!, equipped: true }];

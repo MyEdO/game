@@ -231,7 +231,7 @@ Le maximum des Blessures vaut `effectiveMaxWounds` (`engine/characteristics.ts`)
 COURANT (Taille courante `tailleCourante`, Taille accordée par un effet comprise ; Fabriqué ; Endurant)
 plus l'écart du livre posé à la naissance (`wounds.ecart`, requis : B d'une créature type moins la
 formule ; 0 pour un héros ou une formule), le tout × 5 sous le Trait Nuée (`isSwarm`, LDB 85 l.253), plus
-les `attrMod` de Blessures de tout porteur de `passiveMods` et des effets actifs. Il se recalcule quand ce qui le porte change (`LDB 05 l.1001`,
+les `attrMod` de Blessures de tout porteur de `passiveMods` et des effets actifs. Il se recalcule quand ce qui le porte change (`LDB 05 l.1000`,
 `LDB 48 l.23`) ; les Points perdus demeurent, plancher 0 (`LDB 48 l.27`), la part sous 0 gardée dans
 `wounds.perduesSousZero` tant que le courant est 0 et éteinte par la réconciliation dès qu'il remonte. Une seule primitive, pure et idempotente,
 `blessuresReconciliees`, à trois étages :

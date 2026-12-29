@@ -144,7 +144,7 @@ const tientLeTestDeLEquipe = (s: Pick<EtatDInterlude, 'party'>, h: Combatant, ch
   chantier !== undefined && (!s.party.some(({ id }) => id === chantier.ouvrage.specialiste) ? (chantier.ouvrage.equipiers ?? []).some((id) => id !== h.id) : chantier.ouvrage.specialiste === h.id);
 
 /** La Difficulté qu'impose au Test de `h` l'ouvrage à DR fixe `o` de `def`, engagé (`chantier`) ou que compose sa période
- *  (`difficulteDeLOuvrage`). VDM 03 l.665-681, l.736-789 */
+ *  (`difficulteDeLOuvrage`). VDM 03 l.663-679, l.734-787 */
 function difficulteDuTravail(s: EtatDInterlude, h: Combatant, def: ActivityDef, o: OuvrageFixe, chantier: Chantier | undefined): Difficulty | undefined {
   if (chantier) return difficulteDeLOuvrage(o, optionsRetenues(o, chantier.ouvrage), chantier.ouvrage.aPreparer === true);
   const c = s.interlude?.perHero[h.id]?.composition;

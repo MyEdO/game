@@ -229,7 +229,7 @@ const porteLeTalent = (c: Combatant, ref: RefDesignee, cat: Catalogue): boolean 
   effectiveTalents(c, cat).some((x) => refCouvre(ref, { id: x.talentId, spec: x.spec }));
 
 /** L'op `peurInspiree` vise-t-elle `self` : par sa créature ou par ses Groupes, quiconque quand elle n'en nomme pas, et hors du
- *  porteur du Talent qu'elle excepte ? ZI 13 l.934 ; LDB 43 l.129 ; VDM 11 l.275 */
+ *  porteur du Talent qu'elle excepte ? ZI 13 l.932 ; LDB 43 l.129 ; VDM 11 l.275 */
 const effraie = (o: Extract<OpPassive, { op: 'peurInspiree' }>, self: Combatant, cat: Catalogue): boolean =>
   ((!o.creatures && !o.groupes) || estUneDesCreatures(self.creatureId, o.creatures ?? [], cat) || !!o.groupes?.some((g) => groupMatch(g, groupesDe(self, cat), cat)))
   && !(o.saufTalent && porteLeTalent(self, o.saufTalent, cat));
@@ -249,7 +249,7 @@ export const forceLImmunite = (self: Combatant, s: SourcePsy, cat: Catalogue): b
   s.genre === 'combattant' && passifsSubis(s.c, cat).some(({ op }) => op.op === 'peurInspiree' && !!op.malgreLImmunite && effraie(op, self, cat));
 
 /** Ce que `self` subit du canal `inspire` par la source `s` : un canal immunisé cède à ce qu'il devient, au même Indice
- *  (Terreur → Peur), sinon à rien. LDB 21 l.41, l.75 ; CRB 041 l.43, l.45 ; VDM 09 l.352 ; A56 de #6165 */
+ *  (Terreur → Peur), sinon à rien. LDB 21 l.41, l.75 ; CRB 041 l.43, l.45 ; VDM 09 l.351 ; A56 de #6165 */
 export function canalSubi(self: Combatant, s: SourcePsy, inspire: { kind: string; indice: number }, cat: Catalogue = catalogueDuProcessus()): { kind: string; indice: number } | null {
   let subi: { kind: string; indice: number } | null = inspire;
   while (subi) {
@@ -276,7 +276,7 @@ function psyInspiree(self: Combatant, s: SourcePsy, selfSizeForSize: SizeCategor
     if (size) cands.push(size);
     const inspire = foe.traits?.some((t) => traitSuspendu(foe, t.id)) ? parsePsychTraits(foe.traits.filter((t) => !traitSuspendu(foe, t.id)), cat) : foe;
     if (inspire.causesTerreur && (agressif || !coque)) cands.push({ kind: PSY.terreur, indice: inspire.causesTerreur });
-    const peur = Math.max(inspire.causesPeur ?? 0, agressif ? talentFearIndice(foe, cat) : 0, ...passifsSubis(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && effraie(op, self, cat) ? op.indice : 0))) // ZI 13 l.934 ; VDM 11 l.275
+    const peur = Math.max(inspire.causesPeur ?? 0, agressif ? talentFearIndice(foe, cat) : 0, ...passifsSubis(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && effraie(op, self, cat) ? op.indice : 0))) // ZI 13 l.932 ; VDM 11 l.275
       + (foe.traits ?? []).reduce((n, t) => (t.sAjoute && entreeDe('traits', t.id, cat)?.capabilities?.psychType === PSY.peur ? n + (t.value ?? 0) : n), 0); // DPG 34 l.33
     if (peur) cands.push({ kind: PSY.peur, indice: peur });
   }
@@ -332,13 +332,13 @@ export function psychImmuneToFrom(self: Combatant, s: SourcePsy, channel: Id<'ps
   }
   // CRB 115 l.19 ; CRB 021 l.258
   if (elanDe(self) > 0 && immunitesPsyAvecElan(self.traits, cat).includes(channel)) return true;
-  // ADE II 04 l.484 ; CRB 021 l.258 ; ZI 13 l.916
+  // ADE II 04 l.484 ; CRB 021 l.258 ; ZI 13 l.914
   if (passifsSubis(self, cat).some((m) => m.op.op === 'immunitePsy' && m.op.psychTypes.includes(channel) && specVise(m.spec, s, self, cat) && specVise(m.op.groupe?.id, s, self, cat))) return !changeeEn(self, s, channel, cat);
   return traitsToujoursEnvers(self, s, cat).some((d) => d.immuneToFromTarget?.includes(channel));
 }
 
 /** Ce que `s` inspire à `self` lui vient-il sous la forme `channel` d'un autre canal (op `psychDevient`), dont rien ne
- *  l'immunise ? VDM 09 l.352 */
+ *  l'immunise ? VDM 09 l.351 */
 function changeeEn(self: Combatant, s: SourcePsy, channel: string, cat: Catalogue): boolean {
   const inspiree = psyInspiree(self, s, undefined, cat)?.kind;
   return inspiree !== undefined && opsDuPorteur(self, 'psychDevient', cat).some((o) => o.vers.id === channel && o.de.id === inspiree)

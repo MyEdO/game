@@ -75,7 +75,7 @@ export interface CompteDeLAchat {
   base: Money;
   variations: (VariationDeLAchat & { montant: Money; signe: 1 | -1 })[];
   total: Money;
-  /** les DR que le vendeur ajoute à son Marchandage, d'un lot partagé ou en surplus. MDG 15 l.335-341 */
+  /** les DR que le vendeur ajoute à son Marchandage, d'un lot partagé ou en surplus. MDG 15 l.334-340 */
   drDuVendeur: number;
   parts: PartDuGroupe[];
 }

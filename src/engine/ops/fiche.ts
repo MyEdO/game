@@ -44,7 +44,7 @@ export const OPS_DE_LA_FICHE = {
     absorber(pertes);
   },
   gainResource: (o, { target, ctx, cat, emettre, dureeDuFait }) => {
-    // `amount` négatif = RETRAIT (VDM 12 l.833). Seul le COMPTEUR porte un plancher (0) ; l'argument
+    // `amount` négatif = RETRAIT (VDM 12 l.831). Seul le COMPTEUR porte un plancher (0) ; l'argument
     // de l'op n'en porte pas — le neutraliser rendrait un retrait indistinguable d'un no-op.
     const n = o.amount + slBonus(ctx, o.parDR);
     if ((o.jusquAuDebutDuProchainTour || o.finDeRencontre) && ctx.round === undefined) return;
@@ -180,7 +180,7 @@ export const OPS_DE_LA_FICHE = {
     absorber(pertes);
   },
   charDamage: (o, { target, ctx, cat, sujets, absorber }) => {
-    // Perte PERMANENTE de Caractéristique (Vers de carie, MSRC 16 l.94-103), jamais sous 0 au profil (`caracDeProfil`).
+    // Perte PERMANENTE de Caractéristique (Vers de carie, MSRC 16 l.88-97), jamais sous 0 au profil (`caracDeProfil`).
     absorber(perdreDeLaCaracteristique(target, { ...o, amount: Math.max(0, formuleDuCtx(o.amount, sujets, ctx)) }, sourceDuLot(ctx), cat));
   },
   perdreUnAcquis: (o, { target, ctx, cat, sortie, appliquer, lecteurDe, applyOps }, rang) => {

@@ -142,7 +142,7 @@ describe('Compétences « Au choix » : désignées par l’auteur, sinon tirée
   });
 });
 
-describe('une Compétence incompatible avec une déjà tenue ne se pose pas (VDM 03 l.523)', () => {
+describe('une Compétence incompatible avec une déjà tenue ne se pose pas (VDM 03 l.522)', () => {
   const dons = (c: Combatant) => [avances(c, 'psychometrie'), avances(c, 'augure')];
   it('la première carrière du parcours garde la sienne', () => {
     expect(dons(porte({ carrieres: { devin: 1, astromancien: 1 } }))).toEqual([5, undefined]);

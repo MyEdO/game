@@ -2718,7 +2718,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 117,
-      "note": "MDG 13 l.670"
+      "note": "MDG 13 l.668"
     },
     "desc": "Un vaisseau percé d'une Voie d'eau prend l'eau : à chaque Round, l'Indice (le nombre de pions de cet État) s'ajoute au cumul d'Inondation du navire (MDG 13). L'équipage peut écoper — un Test de Force Intermédiaire (+0) retire 1 au cumul par DR positif.",
     "effects": [
@@ -2757,7 +2757,7 @@
       "stake": "Test étendu de Métier (Charpentier) Intermédiaire (+0) — au total de 20 DR, le trou est rebouché.",
       "form": "descripteur"
     },
-    "maison": "MDG 13 l.740-744 : la voie d’eau qu’ouvre un Critique se rebouche par la ligne de ce Critique ; celle qu’ouvre autre chose, sans barème, prend le plus léger, celui de la rangée 8. #7286"
+    "maison": "MDG 13 l.738-742 : la voie d’eau qu’ouvre un Critique se rebouche par la ligne de ce Critique ; celle qu’ouvre autre chose, sans barème, prend le plus léger, celui de la rangée 8. #7286"
   },
   {
     "id": "inondation",
@@ -2766,7 +2766,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 117,
-      "note": "MDG 13 l.672"
+      "note": "MDG 13 l.670"
     },
     "desc": "Cumul d'eau embarquée d'un navire (MDG 13). Quand il atteint la MOITIÉ de l'Endurance du vaisseau, celui-ci est alourdi par l'eau (−1 M, −1 DR aux Tests de Navigation) ; quand il atteint l'Endurance du vaisseau, il COULE.",
     "effects": [
@@ -2942,7 +2942,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 117,
-      "note": "MDG 13 l.672"
+      "note": "MDG 13 l.670"
     },
     "desc": "Le navire est alourdi par l'eau embarquée (Inondation ≥ moitié de l'Endurance, MDG 13) : −1 M et −1 DR à tous les Tests de Navigation, jusqu'à ce que la voie d'eau soit réparée et la cale écopée.",
     "passive": [
@@ -3002,7 +3002,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 117,
-      "note": "MDG 13 l.674"
+      "note": "MDG 13 l.672"
     },
     "desc": "L'Inondation a atteint l'Endurance du navire : le vaisseau COULE (MDG 13).",
     "marqueCouleur": "#2a5a90",
@@ -3054,7 +3054,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 118,
-      "note": "MDG 13 l.716"
+      "note": "MDG 13 l.714"
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -3121,7 +3121,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 119,
-      "note": "MDG 13 l.728"
+      "note": "MDG 13 l.726"
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -3148,7 +3148,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 120,
-      "note": "MDG 13 l.762"
+      "note": "MDG 13 l.760"
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -3226,7 +3226,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 120,
-      "note": "MDG 13 l.762"
+      "note": "MDG 13 l.760"
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -3262,7 +3262,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 112,
-      "note": "MDG 13 l.473"
+      "note": "MDG 13 l.471"
     },
     "alsoIn": [
       {
@@ -3296,7 +3296,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 112,
-      "note": "MDG 13 l.485-491"
+      "note": "MDG 13 l.483-489"
     },
     "descRef": {
       "book": "mer-des-griffes",
