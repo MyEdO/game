@@ -1,7 +1,7 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Scene } from './scene';
-import { CAP_GROUPE, capDuGroupe, estDebout, meneurDuMonde, meneurDeboutDuMonde, niMortNiATerre, poserCapDuGroupe } from './combatants';
+import { CAP_GROUPE, capDuGroupe, ecrireActeur, estDebout, meneurDuMonde, meneurDeboutDuMonde, niMortNiATerre, poserCapDuGroupe } from './combatants';
 import { mouvementDuGroupe, optionsDeCheminDuGroupe } from './exploreNav';
 import { isOutOfAction, projeterLesEtats } from '../../engine/conditions';
 import { porteesDuSaut } from '../../engine/movement';
@@ -148,6 +148,39 @@ describe('cap du GROUPE — UNE entrée, keyée par aucun héros', () => {
   it('aucun cap encore posé → `null` (l’appelant décide de son défaut)', () => {
     expect(capDuGroupe({ facing: {} })).toBeNull();
     expect(capDuGroupe({ facing: { a: 'N', ship: 'E' } }), 'un cap de héros n’est PAS celui du groupe').toBeNull();
+  });
+});
+
+describe('ecrireActeur — seuls les porteurs de l’acteur visé sont neufs (#6761)', () => {
+  const [duGroupe, autre, reserviste, enCombat] = ['g', 'a', 'r', 'c'].map((id) => hero(id));
+  const etat = {
+    party: [duGroupe, autre], detenus: [],
+    compagnies: [{ id: 'x', reserve: [{ heros: reserviste }] }, { id: 'y', reserve: [] }],
+    battle: { combatants: [enCombat] },
+  } as unknown as Parameters<typeof ecrireActeur>[0];
+  const blesse = (h: Combatant): Combatant => ({ ...h, dead: true });
+
+  it('un héros du groupe : le groupe est neuf, son voisin, les compagnies et la bataille gardent le leur', () => {
+    const ecrit = { ...etat, ...ecrireActeur(etat, 'g', blesse) };
+    expect(ecrit.party[0]).toEqual(blesse(duGroupe));
+    expect(ecrit.party[1]).toBe(autre);
+    expect([ecrit.compagnies, ecrit.battle]).toEqual([etat.compagnies, etat.battle]);
+    expect(ecrit.compagnies).toBe(etat.compagnies);
+    expect(ecrit.battle).toBe(etat.battle);
+  });
+
+  it('un réserviste : sa compagnie seule est neuve, le groupe garde le sien', () => {
+    const ecrit = { ...etat, ...ecrireActeur(etat, 'r', blesse) };
+    expect(ecrit.compagnies[0].reserve[0].heros).toEqual(blesse(reserviste));
+    expect(ecrit.compagnies[1]).toBe(etat.compagnies[1]);
+    expect(ecrit.party).toBe(etat.party);
+  });
+
+  it('un combattant de la file : la bataille est neuve, le groupe garde le sien', () => {
+    const ecrit = { ...etat, ...ecrireActeur(etat, 'c', blesse) };
+    expect(ecrit.battle).not.toBe(etat.battle);
+    expect(ecrit.battle!.combatants).toEqual([blesse(enCombat)]);
+    expect(ecrit.party).toBe(etat.party);
   });
 });
 
