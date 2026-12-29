@@ -43,6 +43,7 @@ import {
   type VerdictReason,
   type VainqueurOppose,
   reverseRoll,
+  meilleureIssue,
   avecSource,
   evaluerLeDeChoisi,
   deTombe,
@@ -1890,13 +1891,18 @@ export interface DesDuCoup { attaque: De; defense?: De; relanceDAttaque?: Jeteur
 export const attaqueDeMeleeDOffice = (attacker: Combatant, weapon: Weapon, cat: Catalogue, de: De, relance: Jeteur | undefined, lire: (de: De) => TestResult): TestResult =>
   jeterDOffice(attacker, 'attaque', attackTestOf(attacker, weapon, 'melee', { cat }).skill?.id, cat, de, relance, lire);
 
-/** Le jet de défense de `defender` au dé `de`, que nulle fenêtre ne tient (`rollMeleeDefender`, `jeterDOffice`). TT 11 l.100 */
+/** Le jet de défense de `defender` au dé `de`, que nulle fenêtre ne tient (`rollMeleeDefender`, `jeterDOffice`), inversé d'office
+ *  quand l'arme de sa parade l'offre et qu'il y gagne. TT 11 l.100 ; LSS 10 l.55 */
 export const defenseDOffice = (
   defender: Combatant, mode: DefenseMode, de: De, relance: Jeteur | undefined, defenseEnv: LignesDeDefense | undefined, parryWeapon: Weapon | undefined,
   vsWeapon: Weapon | undefined, sub: SubstitutionJetee | undefined, cat: Catalogue,
-): TestResult =>
-  jeterDOffice(defender, 'defense', mode === 'substituee' ? sub?.competence.id : testDeDefenseArmee(defender, mode, parryWeapon, cat).skill?.id, cat, de, relance, (d) =>
-    rollMeleeDefender(defender, mode, d, defenseEnv, parryWeapon, vsWeapon, sub, cat));
+): TestResult => {
+  const lire = (d: De) => rollMeleeDefender(defender, mode, d, defenseEnv, parryWeapon, vsWeapon, sub, cat);
+  const jet = jeterDOffice(defender, 'defense', mode === 'substituee' ? sub?.competence.id : testDeDefenseArmee(defender, mode, parryWeapon, cat).skill?.id, cat, de, relance, lire);
+  if (mode !== 'parade' || getTestPolicy(cat).inversion === 'avantage' || !inversionsALaParade(parryWeapon, vsWeapon, cat).length) return jet;
+  const inverse = lire(reverseRoll(jet.roll));
+  return meilleureIssue(inverse, jet) ? inverse : jet;
+};
 
 /** Résout une attaque de mêlée (Test opposé de Corps à corps) sur ses dés tombés `des` ; voie instantanée. */
 export function resolveMelee(
