@@ -2489,6 +2489,20 @@
     "hint": "Durée en minutes pendant laquelle un symptôme est ignoré après la dépense d’un point de Détermination. L’État qu’il portait, comme l’Inconscience d’une Fièvre grave, revient ensuite ; les autres symptômes de la maladie ne changent pas."
   },
   {
+    "id": "porte-peste-du-corps",
+    "type": "reglesOptionnelles",
+    "label": "Porte-Peste jailli du corps",
+    "ref": "LRCC 65 l.84",
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 77
+    },
+    "group": "Maladies",
+    "kind": "flag",
+    "default": false,
+    "hint": "Activée, un Porte-Peste jaillit du corps de celui que la Pourriture de Nurgle vient de tuer et attaque ceux qui l’entourent. Désactivée, il naît dans le Royaume du Chaos, loin des personnages."
+  },
+  {
     "id": "voyage-etapes",
     "type": "reglesOptionnelles",
     "label": "Voyage par Étapes",

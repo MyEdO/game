@@ -66211,6 +66211,10 @@
         "id": "instable"
       },
       {
+        "id": "maladie",
+        "arg": "pourriture-de-nurgle"
+      },
+      {
         "id": "taille",
         "arg": "tresPetite"
       },
@@ -66263,7 +66267,8 @@
     "spells": [],
     "source": {
       "book": "guide-frenchy",
-      "page": 299
+      "page": 299,
+      "note": "Trait Maladie : LRCC 65 l.62-65"
     },
     "appearance": {
       "species": "demon"
@@ -66314,6 +66319,10 @@
       },
       {
         "id": "instable"
+      },
+      {
+        "id": "maladie",
+        "arg": "pourriture-de-nurgle"
       },
       {
         "id": "nuee"
@@ -66367,7 +66376,8 @@
     "spells": [],
     "source": {
       "book": "guide-frenchy",
-      "page": 300
+      "page": 300,
+      "note": "Trait Maladie : LRCC 65 l.62-65"
     },
     "appearance": {
       "species": "demon"
@@ -66421,6 +66431,10 @@
       },
       {
         "id": "instable"
+      },
+      {
+        "id": "maladie",
+        "arg": "pourriture-de-nurgle"
       },
       {
         "id": "peur",
@@ -66490,7 +66504,8 @@
     "spells": [],
     "source": {
       "book": "guide-frenchy",
-      "page": 301
+      "page": 301,
+      "note": "Trait Maladie : LRCC 65 l.62-65"
     },
     "appearance": {
       "species": "demon"
@@ -66546,7 +66561,8 @@
         "id": "instable"
       },
       {
-        "id": "maladie"
+        "id": "maladie",
+        "arg": "pourriture-de-nurgle"
       },
       {
         "id": "sang-corrosif"
@@ -66694,7 +66710,8 @@
         "id": "instable"
       },
       {
-        "id": "maladie"
+        "id": "maladie",
+        "arg": "pourriture-de-nurgle"
       },
       {
         "id": "sang-corrosif"
@@ -66854,7 +66871,8 @@
         "id": "instable"
       },
       {
-        "id": "maladie"
+        "id": "maladie",
+        "arg": "pourriture-de-nurgle"
       },
       {
         "id": "redoutable",
@@ -67022,7 +67040,8 @@
         "id": "instable"
       },
       {
-        "id": "maladie"
+        "id": "maladie",
+        "arg": "pourriture-de-nurgle"
       },
       {
         "id": "redoutable",
@@ -93094,7 +93113,8 @@
         "value": 9
       },
       {
-        "id": "maladie"
+        "id": "maladie",
+        "arg": "pourriture-de-nurgle"
       },
       {
         "id": "infecte"

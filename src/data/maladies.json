@@ -167,7 +167,11 @@
         "epargne": null,
         "contagionParContact": null,
         "selonLePorteur": null,
-        "prolongations": null
+        "prolongations": null,
+        "jusquALaMort": null,
+        "destin": null,
+        "aLaMort": null,
+        "expositionQuotidienne": null
       }
     ]
   },
@@ -276,7 +280,11 @@
         "epargne": null,
         "contagionParContact": null,
         "selonLePorteur": null,
-        "prolongations": null
+        "prolongations": null,
+        "jusquALaMort": null,
+        "destin": null,
+        "aLaMort": null,
+        "expositionQuotidienne": null
       }
     ]
   },
@@ -401,7 +409,11 @@
         "epargne": null,
         "contagionParContact": null,
         "selonLePorteur": null,
-        "prolongations": null
+        "prolongations": null,
+        "jusquALaMort": null,
+        "destin": null,
+        "aLaMort": null,
+        "expositionQuotidienne": null
       }
     ]
   },
@@ -535,7 +547,11 @@
         "epargne": null,
         "contagionParContact": null,
         "selonLePorteur": null,
-        "prolongations": null
+        "prolongations": null,
+        "jusquALaMort": null,
+        "destin": null,
+        "aLaMort": null,
+        "expositionQuotidienne": null
       }
     ]
   },
@@ -667,7 +683,11 @@
         "epargne": null,
         "contagionParContact": null,
         "selonLePorteur": null,
-        "prolongations": null
+        "prolongations": null,
+        "jusquALaMort": null,
+        "destin": null,
+        "aLaMort": null,
+        "expositionQuotidienne": null
       }
     ]
   },
@@ -795,7 +815,11 @@
         "epargne": null,
         "contagionParContact": null,
         "selonLePorteur": null,
-        "prolongations": null
+        "prolongations": null,
+        "jusquALaMort": null,
+        "destin": null,
+        "aLaMort": null,
+        "expositionQuotidienne": null
       }
     ]
   },
@@ -910,7 +934,11 @@
         "epargne": null,
         "contagionParContact": null,
         "selonLePorteur": null,
-        "prolongations": null
+        "prolongations": null,
+        "jusquALaMort": null,
+        "destin": null,
+        "aLaMort": null,
+        "expositionQuotidienne": null
       }
     ]
   },
@@ -1025,7 +1053,11 @@
         "epargne": null,
         "contagionParContact": true,
         "selonLePorteur": null,
-        "prolongations": null
+        "prolongations": null,
+        "jusquALaMort": null,
+        "destin": null,
+        "aLaMort": null,
+        "expositionQuotidienne": null
       }
     ]
   },
@@ -1139,7 +1171,11 @@
         "epargne": null,
         "contagionParContact": null,
         "selonLePorteur": null,
-        "prolongations": null
+        "prolongations": null,
+        "jusquALaMort": null,
+        "destin": null,
+        "aLaMort": null,
+        "expositionQuotidienne": null
       }
     ]
   },
@@ -1254,7 +1290,11 @@
         "epargne": null,
         "contagionParContact": null,
         "selonLePorteur": null,
-        "prolongations": null
+        "prolongations": null,
+        "jusquALaMort": null,
+        "destin": null,
+        "aLaMort": null,
+        "expositionQuotidienne": null
       }
     ]
   },
@@ -1368,7 +1408,11 @@
         "epargne": null,
         "contagionParContact": null,
         "selonLePorteur": null,
-        "prolongations": null
+        "prolongations": null,
+        "jusquALaMort": null,
+        "destin": null,
+        "aLaMort": null,
+        "expositionQuotidienne": null
       }
     ]
   },
@@ -1870,6 +1914,364 @@
       "page": 26,
       "note": "LRCC 17 l.108-118"
     }
+  },
+  {
+    "id": "pourriture-de-nurgle",
+    "type": "maladies",
+    "label": "Pourriture de Nurgle",
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "65",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pourriture-de-nurgle",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 8,
+          "sum": "8c01aea771bea716"
+        }
+      ]
+    },
+    "contractDifficulty": "intermediaire",
+    "incubation": {
+      "dice": {
+        "n": 1,
+        "sides": 10,
+        "plus": -5,
+        "minimum": 1
+      },
+      "unite": "days"
+    },
+    "duration": {
+      "dice": {
+        "n": 0,
+        "sides": 0,
+        "plus": 1
+      },
+      "unite": "weeks"
+    },
+    "jusquALaMort": true,
+    "endTestDifficulty": "intermediaire",
+    "destin": {
+      "moisDeRetard": 1
+    },
+    "expositionQuotidienne": [
+      {
+        "symptomes": 2,
+        "difficultyShift": 2
+      },
+      {
+        "creatures": [
+          "nurglings",
+          "nuee-de-nurglings"
+        ],
+        "difficultyShift": 1
+      },
+      {
+        "creatures": [
+          "grand-immonde-de-nurgle",
+          "grand-immonde-exalte-de-nurgle"
+        ],
+        "difficultyShift": -1
+      }
+    ],
+    "symptoms": [],
+    "prolongations": [
+      {
+        "fois": 1,
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 2
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 1,
+                "ops": [
+                  {
+                    "op": "grantSymptom",
+                    "disease": {
+                      "id": "pourriture-de-nurgle"
+                    },
+                    "symptom": {
+                      "id": "touxEternuements"
+                    }
+                  }
+                ]
+              },
+              {
+                "min": 2,
+                "max": 2,
+                "ops": [
+                  {
+                    "op": "grantSymptom",
+                    "disease": {
+                      "id": "pourriture-de-nurgle"
+                    },
+                    "symptom": {
+                      "id": "fievre"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "fois": 2,
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 2
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 1,
+                "ops": [
+                  {
+                    "op": "grantSymptom",
+                    "disease": {
+                      "id": "pourriture-de-nurgle"
+                    },
+                    "symptom": {
+                      "id": "demangeaisons"
+                    }
+                  }
+                ]
+              },
+              {
+                "min": 2,
+                "max": 2,
+                "ops": [
+                  {
+                    "op": "grantSymptom",
+                    "disease": {
+                      "id": "pourriture-de-nurgle"
+                    },
+                    "symptom": {
+                      "id": "malaise"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "fois": 3,
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 2
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 1,
+                "ops": [
+                  {
+                    "op": "grantSymptom",
+                    "disease": {
+                      "id": "pourriture-de-nurgle"
+                    },
+                    "symptom": {
+                      "id": "intoxication"
+                    }
+                  }
+                ]
+              },
+              {
+                "min": 2,
+                "max": 2,
+                "ops": [
+                  {
+                    "op": "grantSymptom",
+                    "disease": {
+                      "id": "pourriture-de-nurgle"
+                    },
+                    "symptom": {
+                      "id": "nausee"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "fois": 4,
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 2
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 1,
+                "ops": [
+                  {
+                    "op": "grantSymptom",
+                    "disease": {
+                      "id": "pourriture-de-nurgle"
+                    },
+                    "symptom": {
+                      "id": "bubons"
+                    }
+                  }
+                ]
+              },
+              {
+                "min": 2,
+                "max": 2,
+                "ops": [
+                  {
+                    "op": "grantSymptom",
+                    "disease": {
+                      "id": "pourriture-de-nurgle"
+                    },
+                    "symptom": {
+                      "id": "gangrene"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "fois": 5,
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 2
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 1,
+                "ops": [
+                  {
+                    "op": "grantSymptom",
+                    "disease": {
+                      "id": "pourriture-de-nurgle"
+                    },
+                    "symptom": {
+                      "id": "convulsions"
+                    }
+                  }
+                ]
+              },
+              {
+                "min": 2,
+                "max": 2,
+                "ops": [
+                  {
+                    "op": "grantSymptom",
+                    "disease": {
+                      "id": "pourriture-de-nurgle"
+                    },
+                    "symptom": {
+                      "id": "blesse"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "fois": 6,
+        "ops": [
+          {
+            "op": "grantSymptom",
+            "disease": {
+              "id": "pourriture-de-nurgle"
+            },
+            "symptom": {
+              "id": "toxine"
+            }
+          }
+        ]
+      },
+      {
+        "fois": 7,
+        "ops": [
+          {
+            "op": "kill"
+          }
+        ]
+      }
+    ],
+    "aLaMort": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "texte": "Un nouveau Porte-Peste est né."
+              }
+            ]
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "regle",
+            "rule": {
+              "id": "porte-peste-du-corps"
+            },
+            "value": true
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "scheduleRespawn",
+                  "creature": {
+                    "id": "porte-peste-de-nurgle"
+                  },
+                  "delayDays": 0,
+                  "camp": "adverse"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 77,
+      "note": "LRCC 65 l.55-84"
+    },
+    "maison": "Entre les deux symptômes d’un palier, le livre laisse choisir le MJ : le dé tranche, à chances égales. Toucher une flaque de bile démoniaque est une exposition de scène au décalage de Difficulté."
   },
   {
     "id": "fievre-des-eaux-noires",

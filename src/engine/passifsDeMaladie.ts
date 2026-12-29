@@ -10,11 +10,23 @@ import type { CodexTarget } from './ruleRefs';
 import { sourceSuspended, effetsAgissants } from './suspension';
 import type { ActiveEffect } from './types';
 import { hasActiveFlag } from './activeFlags';
+import { minutesDeCalendrier } from './clock';
+import { garanti } from '../lib/garanti';
 
 type PorteurDEffets = { readonly activeEffects?: readonly ActiveEffect[] };
 
 /** LDB 20 l.12-13, l.176 */
 export const maladieDeclaree = (d: Pick<Disease, 'phase'>): boolean => d.phase !== 'incubation';
+
+/** Repousse l'échéance de la maladie `id` de `c` de ce que vaut un Point de Destin dépensé après l'infection. Mute `c`.
+ *  LRCC 65 l.84 */
+export function retarderParLeDestin(c: { diseases?: Disease[] }, id: string, cat: Catalogue): void {
+  const dz = c.diseases?.find((d) => d.id === id && d.phase === 'active');
+  const mois = entreeDe('maladies', id, cat)?.destin?.moisDeRetard;
+  if (!dz || !mois) return;
+  const echeance = garanti(dz.vecueJusqua, id, 'minute vécue de la maladie') + Math.min(0, dz.minutesLeft);
+  dz.minutesLeft += minutesDeCalendrier(echeance, 'months', mois, cat);
+}
 
 /** LDB 20 l.157 */
 function symptomPassive(symptome: EntreeDuDataset<'symptoms'>, severity: DiseaseSymptom['gravite']): OpPassive[] {

@@ -94,7 +94,7 @@ import { porteursABord, porteursDeMaladies, porteursDesBetes } from './shipCrew'
 import { slBonus } from '../engine/formule';
 import { appliquerContagion, appliquerLeRisqueDeContagion, etapesDeContagion, type ContagionSpec } from './contagion';
 import { etapeDuRecalcul } from './jaugesALaPorte';
-import { etapeDeLEpreuve, etapeDuRisque, etapeDuTemps } from './maladiesALaPorte';
+import { etapeDeLEpreuve, etapeDuRisque, etapeDuDestinDeMaladie, etapeDuTemps } from './maladiesALaPorte';
 import { membresALaSceneDuGroupe, serviceDuLieu } from './lieuDeLaReserve';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { calculerLesTestsDExposition, exposer, groupeAuMemeLieu, incubationPendantLeVoyage, type GroupeExpose } from './expositionAMaladie';
@@ -700,6 +700,10 @@ export function deferredUpkeepSteps(
     if (!h || h.dead || (attendSonDestin(s, h) && !ISSUES_DUES.has(t.kind))) continue;
     if (t.kind === 'temps-de-maladie') {
       pousseSi(steps, etapeDuTemps(id, h.id, t, { day: t.day }));
+      continue;
+    }
+    if (t.kind === 'destin-de-maladie') {
+      pousseSi(steps, etapeDuDestinDeMaladie(id, h.id, t, { day: t.day }, cat));
       continue;
     }
     if (t.kind === 'echeance-de-jauge') {

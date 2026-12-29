@@ -247,7 +247,7 @@ export {
   leDieuReprouveLePort,
 } from '../engine/magic';
 export { maladieDeclaree } from '../engine/passifsDeMaladie';
-export { formatDiseaseTime, sansEcheance } from '../engine/disease';
+export { dureJusquALaMort, formatDiseaseTime, sansEcheance } from '../engine/disease';
 export { corruptionThreshold } from '../engine/corruption';
 export { HEAL_SKILL, actesDeSoin, retraitParSoins, type HealMode } from '../engine/healing';
 export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs/enums';

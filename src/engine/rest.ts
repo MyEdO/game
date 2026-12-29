@@ -48,7 +48,9 @@ import {
   maladieDeclaree,
   poserLeTemps,
   regagnerLesCaracteristiques,
+  dureJusquALaMort,
   rejouerLAttente,
+  repondreParLeDestin,
   sansEcheance,
   vivreLesMaladies,
   type CycleDeFiche,
@@ -170,6 +172,17 @@ export function poserLeTempsDeLaFiche(
   return log;
 }
 
+/** La réponse de `c` à l'offre du Destin contre la maladie `maladieId` (`repondreParLeDestin`), Tests de cycle différés à
+ *  `defer`, puis ses États portés réconciliés. Mute `c`, rend le journal. LRCC 65 l.84 */
+export function repondreAuDestinDeLaFiche(
+  c: Combatant, maladieId: string, paye: boolean, ouvrir: OuvreurDeTemps, defer: UpkeepDeferTest,
+  peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue, perdre: NonNullable<OpsCtx['onPerteHorsCoup']>,
+): EntreeDuJournal[] {
+  const log = repondreParLeDestin(c, maladieId, paye, ouvrir, cycleDe(c, defer, peutDeclarer, cat, perdre), cat);
+  log.push(...syncDerivedConditions(c, cat));
+  return log;
+}
+
 /**
  * L'issue `issue` du Test de fin de Durée de la maladie `diseaseName` de `c` : elle se résout (`applyDiseasePersist`), `jouer`
  * applique les ops qu'elle rend, la maladie qui reste vit ce qui l'attendait (`rejouerLAttente`), ses temps à `ouvrir` et ses Tests
@@ -190,10 +203,10 @@ export function applyDiseaseEnd(
   ];
 }
 
-/** Les maladies portées que guérirait `cureDiseases`, la seule `disease` quand elle est nommée ; une séquelle a déjà guéri.
- *  LDB 20 l.176 */
-export const maladiesAGuerir = (c: Combatant, disease: string | undefined, saufMagiques: true | undefined = undefined): Disease[] =>
-  (c.diseases ?? []).filter((d) => d.phase !== 'sequelle' && (!disease || d.id === disease) && !(saufMagiques && d.magique));
+/** Les maladies portées que guérirait `cureDiseases`, la seule `disease` quand elle est nommée ; une séquelle a déjà guéri, et
+ *  rien ne guérit d'une maladie jusqu'à la mort. LDB 20 l.176 ; LRCC 65 l.84 */
+export const maladiesAGuerir = (c: Combatant, disease: string | undefined, saufMagiques: true | undefined, cat: Catalogue): Disease[] =>
+  (c.diseases ?? []).filter((d) => d.phase !== 'sequelle' && !dureJusquALaMort(d.id, cat) && (!disease || d.id === disease) && !(saufMagiques && d.magique));
 
 /** Retire jusqu'à `n` maladies de `c`, la seule `disease` quand elle est nommée, actives d'abord, l'immunité après
  *  guérison et les États que portaient leurs symptômes compris. Mute `c`, renvoie le journal. LDB 43 l.54-60 ;
@@ -202,7 +215,7 @@ export function cureDiseases(
   c: Combatant, n: number, disease: string | undefined, source: SourceDuFait | undefined, cat: Catalogue = catalogueDuProcessus(), saufMagiques: true | undefined = undefined,
 ): EntreeDuJournal[] {
   if (!c.diseases?.length || n <= 0) return [];
-  const order = maladiesAGuerir(c, disease, saufMagiques).sort((a, b) => (maladieDeclaree(a) ? 0 : 1) - (maladieDeclaree(b) ? 0 : 1));
+  const order = maladiesAGuerir(c, disease, saufMagiques, cat).sort((a, b) => (maladieDeclaree(a) ? 0 : 1) - (maladieDeclaree(b) ? 0 : 1));
   const removed = new Set(order.slice(0, n));
   c.diseases = c.diseases.filter((d) => !removed.has(d));
   const log = [...removed].map((d) => guerison(c, d, cat, source));
@@ -214,9 +227,10 @@ export function cureDiseases(
 /** Le filtre d'un raccourcissement de maladie : `disease` en scope l'id, `once` exclut une maladie déjà bénie. */
 export interface OptionsDeBenediction { disease?: string; once?: boolean }
 
-/** La maladie ACTIVE à Durée décomptée que raccourcirait `blessDiseaseDuration`, ou `undefined`. LDB 41 l.84 ; MSR 08 l.74 */
-export function maladieABenir(c: Combatant, opts: OptionsDeBenediction = {}): Disease | undefined {
-  return (c.diseases ?? []).find((d) => d.phase === 'active' && !d.tempsDus && !sansEcheance(d)
+/** La maladie ACTIVE à Durée décomptée que raccourcirait `blessDiseaseDuration`, ou `undefined`. LDB 41 l.84 ; MSR 08 l.74 ;
+ *  LRCC 65 l.72 */
+export function maladieABenir(c: Combatant, opts: OptionsDeBenediction = {}, cat: Catalogue = catalogueDuProcessus()): Disease | undefined {
+  return (c.diseases ?? []).find((d) => d.phase === 'active' && !d.tempsDus && !sansEcheance(d) && !dureJusquALaMort(d.id, cat)
     && (!opts.disease || d.id === opts.disease)
     && (!opts.once || !d.convalescenceBlessed));
 }

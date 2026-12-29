@@ -21,6 +21,7 @@
 - [Suppléments — EDO : Fièvre Cérébrale Pourpre + 2 symptômes + Contagieux](#suppléments--edo--fièvre-cérébrale-pourpre--2-symptômes--contagieux)
 - [Suppléments — EDOC : maladies de l'exposition en voyage (Rhume commun, Pneumonie)](#suppléments--edoc--maladies-de-lexposition-en-voyage-rhume-commun-pneumonie)
 - [Maladies et parasites aquatiques — MSRC 14](#maladies-et-parasites-aquatiques--msrc-14)
+- [Pourriture de Nurgle — LRCC 65](#pourriture-de-nurgle--lrcc-65)
 - [Maladies propres à un lieu — MCLB 5, LRCC 17, DSLF 113](#maladies-propres-à-un-lieu--mclb-5-lrcc-17-dslf-113)
 - [Maladies de la Lustrie — Lustria 79](#maladies-de-la-lustrie--lustria-79)
 - [Symptômes de la Lustrie — Lustria 79](#symptômes-de-la-lustrie--lustria-79)
@@ -1064,6 +1065,52 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 **Symptômes :** démangeaisons fréquentes, honte (`MSR 08 l.76`).
 
 **Implémentation** (#6280) : entrée `poux` de `src/data/maladies.json`, Durée `jusquAuTraitement` (`sansEcheance`, `src/engine/disease.ts`) ; la Honte est un symptôme textuel ; ses trois traitements la guérissent par `cureDisease { disease: 'poux' }`, sur soi ou administrés à un membre ou une bête du groupe : le peigne (`peigne`, `LDB 67 l.46`) et le rasage (`couteau-2`, `LDB 67 l.30`, usage maison) sans être consommés, le savon (`savon`, `VDM 03 l.695`) à raison d'un pain par traitement (#6325). Contagion : `contagionParContact` (#6326), un Test de Contraction par `maladie-contact-heures` entamées de vie commune avec un porteur, dès l'infection, incubation comprise (« une personne infectée », `MSR 08 l.72` ; `cadenceDeContagion`, `src/engine/disease.ts`), sans en ouvrir un second à une reprise du contact avant ce terme ; l'équipage collectif reste hors de ce contact (`MDG 14 l.208`) ; de même la Fièvre Cérébrale Pourpre, la Fièvre Bilieuse, la Fièvre du Crâne Jaune et, en 5e, la Vérole Urticante.
+
+---
+
+## Pourriture de Nurgle — LRCC 65
+
+**Sources RAW** : `LRCC 65 l.55-84`, folio 77 (fichier `Source/Warhammer v4 - 4.0 Le Rat Cornu Compagnon/65 - L'avenement des Pesticrates Putrides.md`)
+
+### Règle
+
+#### Maladies › Pourriture de Nurgle
+
+- **Contraction** : un Test de Résistance à la fin de chaque jour où tu touches un malade ou un serviteur de Nurgle infecté. (LRCC 65 l.59)
+- **Difficulté**, selon la source : un malade à au moins deux symptômes, Facile (+40) ; un Nurgling ou une flaque de bile démoniaque, Accessible (+20) ; un Porte-Peste ou un Pesticrate Putride, Intermédiaire (+0) ; un Grand Impur, Complexe (−10). (LRCC 65 l.63, LRCC 65 l.64, LRCC 65 l.65, LRCC 65 l.66)
+- **Incubation** : 1d10 − 5 jours, au moins 1. Puis ta peau se tache et tes yeux jaunissent, sans autre effet. (LRCC 65 l.70, LRCC 65 l.74)
+- **Durée** : jusqu'à la mort. Aucun soin ne t'en débarrasse. (LRCC 65 l.72, LRCC 65 l.84)
+- **À la fin de chaque semaine** : Test de Résistance Intermédiaire (+0). Raté, tu gagnes le symptôme de ton nombre d'échecs. Si la ligne en dit deux, le MJ choisit. (LRCC 65 l.74)
+
+| Échecs | Tu gagnes |
+|---|---|
+| **1** | *Toux et éternuements* ou *Fièvre* |
+| **2** | *Démangeaisons* ou *Malaise* |
+| **3** | *Intoxication alimentaire* ou *Nausée* |
+| **4** | *Bubons* ou *Gangrène* |
+| **5** | *Convulsions* ou *Blessé* |
+| **6** | *Toxine* |
+| **7** | tu meurs, un nouveau Porte-Peste naît |
+
+**Un Point de Destin** t'évite de la contracter. Dépensé une fois infecté, il retarde seulement d'un mois les nouveaux symptômes. (LRCC 65 l.84)
+
+**Si elle te tue**, un Porte-Peste naît dans le Royaume du Chaos. Le MJ peut aussi le faire jaillir de ton corps. (LRCC 65 l.84)
+
+### Preuves
+
+> « **Contraction :** effectuez un Test de **Résistance** après être entré en contact avec un individu ou un serviteur de Nurgle infecté. La Difficulté du Test varie en fonction de la source d'infection. C'est pourquoi vous devez effectuer un Test à la fin de chaque jour d'exposition à la maladie. » — `LRCC 65 l.59`
+
+> « **Incubation :** 1d10 - 5 jours, minimum 1 » — `LRCC 65 l.70`
+
+> « **Durée :** jusqu'à la mort » — `LRCC 65 l.72`
+
+> « La semaine qui suit et à la fin de chaque semaine supplémentaire, la victime doit se soumettre à un Test de **Résistance Intermédiaire (+0)**. En cas d'échec, elle développe un nouveau Symptôme, comme indiqué ci-dessous. Lorsque deux options sont proposées, le MJ peut choisir celle qu'il préfère. » — `LRCC 65 l.74`
+
+> « Toute victime potentielle de la *Pourriture de Nurgle* peut dépenser un Point de Destin pour éviter de la contracter. Cependant, une fois infecté, il est impossible de se débarrasser de la maladie. Les Points de Destin dépensés après l'infection de la victime ne font que retarder d'un mois l'apparition de nouveaux symptômes. » — `LRCC 65 l.84`
+
+**Un seul Test par jour** : plusieurs sources le même jour valent un Test, à la plus dure d'entre elles (`LRCC 65 l.59`, « un Test à la fin de chaque jour d'exposition »).
+
+**Implémentation** (#3040) : entrée `pourriture-de-nurgle` de `src/data/maladies.json`. Les sources qu'elle nomme décalent la Difficulté (`expositionQuotidienne`), la flaque de bile est une exposition de scène (`exposeDisease`, `difficultyShift: 1`) ; la règle `porte-peste-du-corps` fait jaillir le Porte-Peste du corps.
 
 ---
 
