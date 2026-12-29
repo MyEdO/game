@@ -166,7 +166,7 @@ export function boire(
   const avant = porteurDIvresse(c);
   const tableau = tableauDIvresse(cat);
   const rangee = tireLeTableau(c, o, q.sl, cat) ? findTableEntry(tableDuVerre(o, cat).rangees, q.de()) : undefined;
-  const rangeeId = rangee && garanti(rangee.id, tableau.label, 'id de la rangée d’ivresse');
+  const rangeeId = rangee && garanti(rangee.id, tableau.id, 'id de la rangée d’ivresse');
   if (!o.ivre && !o.reussi && coeur5e) a.push(...poserLEtat(c, 'extenue', 1, cat, q.duree?.scale === 'clock' ? { duree: { depuis: q.now, minutes: q.duree.until - q.now } } : {}));
   const echeance: Duration = o.ivre ? garanti(q.duree, 'intoxicate', 'durée de l’Ivre d’emblée')
     : q.duree ?? (coeur5e ? { scale: 'clock', until: q.now + HEURES_APRES_BOIRE * 60 } : { scale: 'permanent' });
