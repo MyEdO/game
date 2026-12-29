@@ -87,17 +87,20 @@ export function personnesConnues(s: EtatDesPersonnes, cible: Combatant): Personn
 export interface PersonneRencontree { readonly id: string; readonly label: PlayerText; readonly scene: Scene; readonly entite: SceneEntity; readonly fiche: Combatant }
 
 /** Les personnes que le groupe a déjà vues (`personnesVues`), où qu'elles soient, hors les siens : les vivantes, ou les mortes (`morts`),
- *  que retient `parmi`, à `rangeKm` km au plus de `lanceur` sur la carte. VDM 07 l.382 ; EDOC 13 l.380 ; ADE I 04 l.125 */
+ *  que retient `parmi`, à `rangeKm` km au plus de `lanceur` sur la carte, et que la victime du Sort `dejaVuesDe` a côtoyées. VDM 09 l.270 ; VDM 07 l.382 ; EDOC 13 l.380 ; ADE I 04 l.125 */
 export function personnesRencontrees(
-  s: EtatDesConditions & EtatDesPersonnes & Pick<EtatDeJeu, 'sceneInstances' | 'worldMap'>, { rangeKm, parmi, morts }: Omit<Extract<SourceDOptions, { de: 'personnesConnues' }>, 'de'>, lanceur?: Combatant,
+  s: EtatDesConditions & EtatDesPersonnes & Pick<EtatDeJeu, 'sceneInstances' | 'worldMap'>, { rangeKm, parmi, morts, dejaVuesDe }: Omit<Extract<SourceDOptions, { de: 'personnesConnues' }>, 'de'>, lanceur?: Combatant,
 ): PersonneRencontree[] {
   const cat = catalogueDu(s), ici = lieuDuGroupe(s)?.id, cc = conditionCtxDe(s);
   const km = rangeKm === undefined || !lanceur ? undefined : valeurSansTirage(rangeKm, lanceur, cat);
   const alentour = km !== undefined && s.worldMap && ici ? new Set(lieuxALaRonde(s.worldMap, ici, km).map((p) => p.id)) : undefined;
+  const victimes = dejaVuesDe && lanceur?.activeEffects?.flatMap((e) => (e.sourceSpellId === dejaVuesDe.id ? e.gesteOffert?.cibles ?? [] : []));
+  const duGroupe = victimes?.some((id) => s.party.some((h) => h.id === id));
   return Object.entries(s.personnesVues).flatMap(([sceneId, noms]) => {
     const jouee = s.scene?.id === sceneId, scene = jouee ? s.scene : sceneOuLOnEntre(s, sceneId);
     const lieu = lieuDeLaScene(s.worldMap, sceneId)?.id;
     if (!scene || (km !== undefined && !jouee && !(lieu !== undefined && alentour?.has(lieu)))) return [];
+    if (victimes && !duGroupe && !scene.entities.some((e) => victimes.includes(e.id))) return [];
     return scene.entities.flatMap((entite) => {
       const label = entite.kind === 'personnage' ? noms[entite.id] : undefined;
       const fiche = label === undefined ? undefined : ficheDuPnjDeScene({ ...s, scene }, entite.id, null);

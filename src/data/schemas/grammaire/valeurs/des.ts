@@ -4,7 +4,7 @@ import type { DiceSpec } from '../../../../engine/dice';
 import { enumNomme } from './enums';
 
 /** `DiceSpec` (`src/engine/dice.ts`) — jet `{n, sides, fois?, plus?}`, partagé par `Formula.dice` et `details`. */
-export const diceSpecSchema = nommerChamps(z.strictObject({ n: z.number(), sides: z.number(), fois: z.number().positive().optional(), plus: z.number().optional() }), { n: { label: "nombre" }, sides: { label: "faces" }, fois: { label: "multiplicateur" }, plus: { label: "ajout" } });
+export const diceSpecSchema = nommerChamps(z.strictObject({ n: z.number(), sides: z.number(), fois: z.number().positive().optional(), plus: z.number().optional(), relanceAuMax: z.literal(true).optional() }).refine((d) => !d.relanceAuMax || (d.n === 1 && d.sides > 1), { path: ['relanceAuMax'], message: 'Un dé seul se relance.' }), { n: { label: "nombre" }, sides: { label: "faces" }, fois: { label: "multiplicateur" }, plus: { label: "ajout" }, relanceAuMax: { label: 'un autre s’ajoute sur la plus haute face' } });
 
 /** Ce qu'une perte de Caractéristique regagne, sans jamais dépasser la perte : par jour de repos complet, et au soin d'une Blessure
  *  critique (op `cureCriticalWound`). LRCC 23 l.303 */

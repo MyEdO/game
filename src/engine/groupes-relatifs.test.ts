@@ -22,6 +22,7 @@ const mk = (id: string, kind: Combatant['kind'], o: Partial<Combatant> = {}): Co
 const relatifs = {
   engagesAvecPorteur: { id: 'engages-du-test', type: 'groups', label: 'Engagés du test', relatif: 'engagesAvecPorteur' },
   etrangersAuPorteur: { id: 'etrangers-du-test', type: 'groups', label: 'Étrangers du test', relatif: 'etrangersAuPorteur' },
+  alliesDuPorteur: { id: 'allies-du-test', type: 'groups', label: 'Alliés du test', relatif: 'alliesDuPorteur' },
   autresRacesQueLePorteur: { id: 'autres-races-du-test', type: 'groups', label: 'Autres Races du test', relatif: 'autresRacesQueLePorteur' },
 } as const;
 const raceA = 'race-souterraine-du-test';

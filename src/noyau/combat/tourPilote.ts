@@ -304,17 +304,21 @@ export function sealApproachMoves(get: Get, set: SetFn, c: Combatant | null | un
   return true;
 }
 
-/** Le dé de l'étape courante, celle de `rangee` si elle est nommée, rend irrévocable le déplacement qui a mené là son acteur, seul,
- *  monté ou porté : ceux qu'il a approchés passent leur Test AVANT ce dé, et un Test dû ferme l'annulation du déplacement. Rend si
- *  une bande a pris la place de l'étape : le dé attend qu'elle soit close. LDB 21 l.27 */
-export function eprouverAvantLeDe(get: Get, set: SetFn, rangee: string | undefined): boolean {
+/** Celui dont le déplacement en attente a mené là, seul, monté ou porté, l'acteur de l'étape courante encore à jeter, celle de
+ *  `rangee` si elle est nommée. LDB 21 l.27 */
+export function mobileDuDe(get: Get, rangee: string | undefined): Combatant | undefined {
   const { battle, pendingCascade } = get();
   const etape = pendingCascade?.participants[pendingCascade.cursor];
-  if (!etape || etape.result || (rangee ?? etape.id) !== etape.id) return false;
-  const mobile = battle?.combatants.find((c) => c.approachMoves && corpsEntraines(battle, c).some((x) => x.id === etape.actorId));
-  if (!mobile) return false;
+  if (!etape || etape.result || (rangee ?? etape.id) !== etape.id) return undefined;
+  return battle?.combatants.find((c) => c.approachMoves && corpsEntraines(battle, c).some((x) => x.id === etape.actorId));
+}
+
+/** Le dé de l'étape courante rend irrévocable le déplacement de `mobile` (`mobileDuDe`) : ceux qu'il a approchés passent leur Test
+ *  AVANT ce dé, et un Test dû ferme l'annulation du déplacement. Rend si une bande a pris la place de l'étape : le dé attend
+ *  qu'elle soit close. LDB 21 l.27 */
+export function eprouverAvantLeDe(get: Get, set: SetFn, mobile: Combatant): boolean {
   return passerDevant(get, set, () => {
-    if (sealApproachMoves(get, set, mobile)) set({ battle: { ...garanti(get().battle, etape.id, 'combat du dé'), moveSnapshot: null } });
+    if (sealApproachMoves(get, set, mobile)) set({ battle: { ...garanti(get().battle, mobile.id, 'combat du dé'), moveSnapshot: null } });
   });
 }
 

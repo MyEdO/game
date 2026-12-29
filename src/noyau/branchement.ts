@@ -16,9 +16,9 @@ import {
   finDEffet,
   modificateurAuChoix,
   prochainesAttaquesConsommees,
-  prochainsConsommes,
   removeActiveEffects,
 } from '../engine/conditions';
+import { consommerLesProchains, prochainsConsommes } from '../engine/prochainsModificateurs';
 import type { Applique } from '../engine/faits';
 import { prochainTestDOffice } from '../engine/issueDeSeance';
 import type {
@@ -187,7 +187,7 @@ function bonusAuChoix(get: Get, set: Set, jet: JetDeTest, cible: Cible, { forcee
 }
 
 /** Ce que le jet neuf `jet` reçoit de son porteur, bonus de l'IA (`bonusAuChoix`) et sources (`avantageDuPorteur`), puis la fin des
- *  modificateurs d'un seul usage qu'il éteint : ceux de son porteur (`prochainsConsommes`), et ceux de la cible d'une attaque (`prochainesAttaquesConsommees`).
+ *  modificateurs d'un seul usage qu'il éteint : ceux de son porteur (`consommerLesProchains`), et ceux de la cible d'une attaque (`prochainesAttaquesConsommees`).
  *  VDM 05 l.435 ; VDM 07 l.439 */
 function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: Cible, origine: OrigineDuJet): ReturnType<ModulateurDesJets> {
   if (origine.relance) return avantageDuPorteur(get, set, jet, roll, cible, origine);
@@ -197,7 +197,7 @@ function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: C
   const module = joue ? { roll, dr: 0, solde: 0, cible: contre, ...duPorteur } : duPorteur;
   const s = get();
   const c = porteurDuJet(s, jet);
-  if (c && prochainsConsommes(c, jet, s.catalogue).length) eteindreLesEffets(get, set, c.id, (porteur) => prochainsConsommes(porteur, jet, s.catalogue));
+  if (c && prochainsConsommes(c, jet, s.catalogue).length) eteindreLesEffets(get, set, c.id, (porteur) => consommerLesProchains(porteur, jet, s.catalogue));
   const { attaque } = jet;
   const visee = attaque && porteurParId(s, attaque.contre);
   const eteintes = (porteur: Combatant) => prochainesAttaquesConsommees(porteur, c, attaque!.mode, s.scene?.environment, s.catalogue);

@@ -13,6 +13,7 @@ import { pendant } from '../portees';
 import { avecSigne } from '../../../../lib/avecSigne';
 import { gardeDite } from '../flux';
 import type { MotsDesOps } from '../../humanize';
+import { garanti } from '../../../../lib/garanti';
 
 export const MOTS_DE_L_ESPRIT = {
   endPsych: (o, cat) => o.psychType ? t('codex.op.finDePsychologie', { nom: refLabel('psychologies', { id: o.psychType.id }, undefined, cat) }) : t('codex.op.finDePsychologie.instance'),
@@ -22,9 +23,10 @@ export const MOTS_DE_L_ESPRIT = {
     return t(perte ? 'codex.op.corruption.perd' : 'codex.op.corruption', { n, s: plural(n, '', 's') })
       + (o.natureDeLaMutation ? t('codex.op.corruption.nature', { nature: libelleDeValeur(mutationKindSchema, o.natureDeLaMutation) }) : '');
   },
-  consacrerLeCorps: (o, cat) => o.domain === undefined ? t(o.jours === undefined ? 'codex.op.corps.perdu' : 'codex.op.corps.perdu.jours', { n: o.jours ?? 0 }) : t('codex.op.corps.interdit', { domaine: refLabel('domains', o.domain, undefined, cat) }),
+  consacrerLeCorps: (o, cat) => o.ame ? t('codex.op.corps.ame') : o.domain === undefined ? t(o.jours === undefined ? 'codex.op.corps.perdu' : 'codex.op.corps.perdu.jours', { n: o.jours ?? 0 }) : t('codex.op.corps.interdit', { domaine: refLabel('domains', o.domain, undefined, cat) }),
   sinMod: (o) => t(o.amount >= 0 ? 'codex.op.peche.gagne' : 'codex.op.peche.perd', { n: Math.abs(o.amount), s: plural(o.amount, '', 's') }),
   corruptionExposure: (o, cat) => o.easeSteps != null ? t('codex.op.abriDeLaCorruption', { n: o.easeSteps, s: pluriel(o.easeSteps) })
+    : o.contenue ? t('codex.op.corruptionContenue', { diff: libelleDeDifficulte(garanti(o.difficulty, 'corruptionExposure', 'contenue'), coeurDeLaPartie(cat)) })
     : o.parade ? t('codex.op.paradeDeLaCorruption', {
       de: deElide(refLabel('skills', o.parade.skill, undefined, cat)), diff: libelleDeDifficulte(o.parade.difficulty, coeurDeLaPartie(cat)),
       align: o.parade.align ? t('codex.op.paradeDeLaCorruption.align', { puissance: libelleDeValeur(chaosAlignSchema, o.parade.align) }) : '',
@@ -48,5 +50,5 @@ export const MOTS_DE_L_ESPRIT = {
     ? t(o.duration === 'permanent' ? 'codex.op.jetDeMutation.permanente' : 'codex.op.jetDeMutation', { table: o.table.id })
     : t(o.duration === 'permanent' ? 'codex.op.jetDeMutation.espece.permanente' : 'codex.op.jetDeMutation.espece'),
   partagerLesTraitsPsy: () => t('codex.op.traits.commun'),
-  allegeance: (o) => o.prudent ? t('codex.op.allegeance.prudent', { conduite: t(`codex.op.allegeance.${o.conduite}`) }) : o.portage ? t('codex.op.allegeance.portage', { conduite: t(`codex.op.allegeance.${o.conduite}`) }) : t(`codex.op.allegeance.${o.conduite}`),
+  allegeance: (o) => o.prudent ? t(`codex.op.allegeance.prudent.${o.prudent}`, { conduite: t(`codex.op.allegeance.${o.conduite}`) }) : o.portage ? t('codex.op.allegeance.portage', { conduite: t(`codex.op.allegeance.${o.conduite}`) }) : t(`codex.op.allegeance.${o.conduite}`),
 } satisfies Partial<MotsDesOps>;

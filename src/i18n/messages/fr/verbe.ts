@@ -155,7 +155,7 @@ export const verbe = {
   'verbe.interlude.retirerLaQualite.rune': 'Renoncer à la rune',
   'verbe.interlude.objet': 'Objet',
   'verbe.interlude.sort': 'Sort',
-  'verbe.interlude.groupe': 'Créature visée',
+  'verbe.interlude.groupe': 'Cible visée',
   'verbe.interlude.phrase': 'Phrase de la rune',
   'verbe.interlude.traitPsychologique': 'Trait psychologique',
   'verbe.interlude.animal': 'Animal',

@@ -13,6 +13,7 @@ import { bus, EVT } from './bus';
 import { entreeDeNarration, type RaisonDuRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { openEncounterPsych } from './encounterPsychFlow';
+import { signalerLesMatieres } from './metauxEtGemmes';
 import { pushReveal } from './effets/journal';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { garanti } from '../lib/garanti';
@@ -84,11 +85,12 @@ function solderAvantLaPremiereScene(get: Get, set: SetDesClesReservees): void {
   }
 }
 
-/** L'accueil du groupe dans sa scène : la Psychologie à la rencontre des PNJ présents, puis la carte d'entrée de zone, une
+/** L'accueil du groupe dans sa scène : la Psychologie à la rencontre des PNJ présents, les matières que ses runes y cherchent, puis la carte d'entrée de zone, une
  *  étape d'affichage poussée en séquence PROPRE (`own`) : elle passe devant les Tests de Sang-froid, parqués par la doctrine
  *  du slot et repris à sa clôture ; le journal garde l'archive. */
 function accueillirEnScene(get: Get, set: Set): void {
   openEncounterPsych(get, set);
+  signalerLesMatieres(get, set);
   const { scene } = get();
   if (scene?.startMessage) pushReveal(get, set, { kind: 'entreeEnScene', title: scene.label, lines: [entreeDeNarration(dataLabel(scene.startMessage.texte))], sceneId: scene.id }, { own: true });
 }

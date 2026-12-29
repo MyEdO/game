@@ -46,6 +46,7 @@ import {
   damageArmour,
   detruireLObjetVise,
   detruireLesPieces,
+  champsDeLaMatiere,
   enVersionMetallique,
   endommagerLEquipementPorte,
   objetsDissous,
@@ -182,7 +183,7 @@ export const OPS_DES_OBJETS = {
     const duree = entreeDe('etatsDObjet', o.etat.id, cat)?.passager ? durationFromCtx(ctx) : undefined;
     const jusquA = duree && minuteDeFin(duree, ctx);
     const nombre = o.count === undefined ? Infinity : Math.round(formuleDuCtx(o.count, sujets, ctx));
-    for (const objet of poserLEtatDeLObjet(target, uidsRetenus(o), { id: o.etat.id, ...(jusquA === undefined ? {} : { jusquA }) }, nombre, ctx.idNeuf, cat)) {
+    for (const objet of poserLEtatDeLObjet(target, uidsRetenus(o), { id: o.etat.id, ...(o.esprit ? { esprit: o.esprit.id } : {}), ...(jusquA === undefined ? {} : { jusquA }) }, nombre, ctx.idNeuf, cat)) {
       appliquer({ op: o.op, etat: o.etat }, jusquA === undefined ? undefined : { scale: 'clock', until: jusquA }, objetTenu(objet));
     }
   },
@@ -224,9 +225,9 @@ export const OPS_DES_OBJETS = {
       }
       const change = isolerDuLot(target, objet.uid, ctx.idNeuf, cat);
       if ('matiere' in en) {
-        const { matiere, subType, pa, qualities, enc } = change;
+        const origine = champsDeLaMatiere(change);
         const enchantId = ctx.idNeuf('it');
-        Object.assign(change, enVersionMetallique(change, ctx.resolveTrapping, cat), { enchants: [...(change.enchants ?? []), { id: enchantId, origine: { matiere, subType, pa, qualities, enc } }] });
+        Object.assign(change, enVersionMetallique(change, ctx.resolveTrapping, cat), { enchants: [...(change.enchants ?? []), { id: enchantId, origine }] });
         const duree = durationFromCtx(ctx);
         target.activeEffects = [...(target.activeEffects ?? []), { label: nomDeSource(ctx), bonus: 0, duration: duree, enchantRef: { itemUid: change.uid, enchantId } }];
         recomputeLoadout(target, cat);
@@ -430,7 +431,8 @@ export const OPS_DES_OBJETS = {
       if (o.aLUnite) objet.qty = n;
       if (o.identified === false || ctx.nonIdentifie) objet.identified = false; // ADE II 04 l.41
       if (o.replique) objet.replique = true;
-      if (o.provenance) objet.provenance = garanti(ctx.victime, o.op, 'celui de qui vient l’objet (`OpsCtx.victime`)').id; // EDOC 13 l.493
+      if (o.provenance === 'nature') objet.sauvage = true;
+      else if (o.provenance) objet.provenance = garanti(ctx.victime, o.op, 'celui de qui vient l’objet (`OpsCtx.victime`)').id; // EDOC 13 l.493
       const recu = recevoirLObjet(target, objet, cat).uid;
       if (o.jusquAuTerme) reprendreAuTerme(target, { op: 'objetPerdu', tirage: 'designe', objet: recu }, ctx);
       a.lot = [...a.lot, recu];

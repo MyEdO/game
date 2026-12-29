@@ -300,7 +300,7 @@ describe('ORACLE du canal combat — balayage EXHAUSTIF (#1153 L1b, sonde promue
         // Part NON-État (mod de Test char-qualifié) : sans elle, l'ordre ne serait pas OBSERVABLE.
         { id: 'vigueur', label: 'Vigueur', testModChar: 'force', testMod: 10 }] as never,
     });
-    const etats = testStatePenaltyParts(charge, 'natation').filter((p) => p.value !== 0);
+    const etats = testStatePenaltyParts(charge, { id: 'natation' }).filter((p) => p.value !== 0);
     const toutes = testValueParts(charge, { skill: { id: 'natation' } });
     expect(etats.length, 'la fixture doit produire des parts d’État').toBeGreaterThan(0);
     expect(toutes.length).toBeGreaterThanOrEqual(etats.length);
