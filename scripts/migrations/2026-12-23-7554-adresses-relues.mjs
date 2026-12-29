@@ -25,13 +25,13 @@ const PASSAGES = {
     milicien: { b0: 10, b1: 17, sum: 'd26b1c0575ce309a' },
     'milicien-5e': { b0: 10, b1: 17, sum: 'd26b1c0575ce309a' },
   },
-  'src/data/creatures.json': { 'long-drong-silver': { b0: 4, b1: 5, sum: '019542142e77910d' } },
+  'src/data/creatures.json': { 'long-drong-silver': { b0: 5, b1: 6, sum: '019542142e77910d' } },
   'src/data/spells.json': {
     'edifice-illumine': { b0: 4, b1: 6, sum: 'bc54c60e83b5db29' },
     'membre-fletri': { b0: 4, b1: 5, sum: '926e53edb6ba57de' },
   },
   'src/data/talents.json': { 'voyageur-aguerri': { b0: 2, b1: 2, sum: '0e6d1878de295179' } },
-  'src/data/trappings.json': { 'rhum-tord-boyaux': { b0: 5, b1: 5, sum: '32de8022519c46b7' } },
+  'src/data/trappings.json': { 'rhum-tord-boyaux': { b0: 6, b1: 6, sum: '32de8022519c46b7' } },
 };
 
 const arrets = [];

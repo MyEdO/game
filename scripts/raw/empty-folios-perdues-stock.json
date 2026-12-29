@@ -1,4 +1,0 @@
-{
-  "quoi": "Ancres sans contenu dont la page PORTE du texte au PDF : la vérité citable manque au corpus. Une ENTRÉE par folio perdu (`<ABBR NN> folio <F>`), sous le chapitre extrait qui le porte. `pdfChars` = les caractères utiles mesurés au PDF par scripts/raw/lib/empty-folios-stock.mjs, une fois : AUCUN PDF n'est suivi par le dépôt, l'observé de la classe n'est donc PAS rejouable en CI — la garde ne confronte cette mesure qu'au seuil SEUIL_UTILE du code. Une entrée se solde en restituant la page au `.md` (l'ancre cesse alors d'être vide, et scripts/raw/check-folio-continuity.mjs réclame le retrait). Passer une entrée d'ici vers empty-folios-benignes-stock.json est une CROISSANCE nette de l'autre fichier : elle se déclare par `CLIQUET:` au message.",
-  "entrees": []
-}

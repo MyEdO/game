@@ -26,7 +26,7 @@
     {"titre": "Couverture", "page": 1, "pageFin": 2},
     {"titre": "CREDITS", "ouverture": "CRÉDITS", "page": 2, "pageFin": 2},
     {"titre": "PREFACE - UN PEU D'HISTOIRE", "ouverture": "PRÉFACE : UN PEU D'HISTOIRE", "page": 3, "pageFin": 5},
-    {"titre": "Commentaires des Auteurs", "ouverture": "COMMENTAIRES DES AUTEURS", "chapitre": "COMMENTAIRES DES AUTEURS", "page": 6, "pageFin": 6},
+    {"titre": "Commentaires des Auteurs", "ouverture": "COMMENTAIRES DES AUTEURS", "page": 6, "pageFin": 6},
     {"titre": "CHAPITRE 1 - EASTER EGGS", "ouverture": "CHAPITRE 1 « EASTER EGGS »", "chapitre": "CHAPITRE 1 : « EASTER EGGS »", "page": 7, "pageFin": 7},
     {"titre": "CHAPITRE 2 - Les herbes et leurs usages", "ouverture": "CHAPITRE 2", "chapitre": "CHAPITRE 2 : LES HERBES ET LEURS USAGES", "page": 8, "pageFin": 8},
     {"titre": "Lieu et saison", "ouverture": "LIEU ET SAISON", "chapitre": "CHAPITRE 2 : LES HERBES ET LEURS USAGES", "page": 8, "pageFin": 9},

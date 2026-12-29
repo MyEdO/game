@@ -11,7 +11,7 @@
       "pageFin": 4
     },
     {
-      "titre": "Bienvenue à Ubersreik",
+      "titre": "Bienvenue a Ubersreik",
       "ouverture": "BIENVENUE À UBERSREIK",
       "chapitre": "BIENVENUE À UBERSREIK",
       "page": 5,
@@ -32,7 +32,7 @@
       "pageFin": 12
     },
     {
-      "titre": "Se rendre à Ubersreik",
+      "titre": "Se rendre a Ubersreik",
       "ouverture": "Se rendre à Ubersreik",
       "chapitre": "BIENVENUE À UBERSREIK",
       "page": 13,
@@ -53,7 +53,7 @@
       "pageFin": 15
     },
     {
-      "titre": "Entrée",
+      "titre": "Entree",
       "ouverture": "Entrée",
       "chapitre": "UBERSREIK GUIDE DU VISITEUR",
       "page": 15,
@@ -81,7 +81,7 @@
       "pageFin": 25
     },
     {
-      "titre": "Teubrücke (les Docks)",
+      "titre": "Teubrucke (les Docks)",
       "ouverture": "TEUBRÜCKE (LES DOCKS)",
       "chapitre": "UBERSREIK GUIDE DU VISITEUR",
       "page": 25,
@@ -123,14 +123,14 @@
       "pageFin": 50
     },
     {
-      "titre": "Les égouts",
+      "titre": "Les egouts",
       "ouverture": "LES ÉGOUTS",
       "chapitre": "UBERSREIK GUIDE DU VISITEUR",
       "page": 51,
       "pageFin": 52
     },
     {
-      "titre": "Au-delà des murs",
+      "titre": "Au-dela des murs",
       "ouverture": "AU-DELÀ DES MURS",
       "chapitre": "UBERSREIK GUIDE DU VISITEUR",
       "page": 53,
@@ -144,7 +144,7 @@
       "pageFin": 55
     },
     {
-      "titre": "Le duché d'Ubersreik",
+      "titre": "Le duche d'Ubersreik",
       "ouverture": "LE DUCHÉ D'UBERSREIK",
       "chapitre": "LA PROVINCE D'UBERSREIK",
       "page": 55,
@@ -193,7 +193,7 @@
       "pageFin": 65
     },
     {
-      "titre": "Quatrième de couverture",
+      "titre": "Quatrieme de couverture",
       "page": 66,
       "pageFin": 66
     }

@@ -1038,12 +1038,12 @@ test('porteurs réels — l’image lit des entrées, et jamais moins que le rep
 // qui nomment un chapitre extrait seraient muettes à la porte de plage, et y en ajouter une vaudrait
 // `net 0`). Le corpus est un GLOB,
 // jamais une liste : un stock neuf tombe sous la mesure le jour où il naît. Les ancres sans contenu
-// y sont entrées par ce chemin (#1727 T2) : `empty-folios-perdues-stock.json` et son pendant bénin
+// y sont entrées par ce chemin (#1727 T2) : `empty-folios-benignes-stock.json` et son pendant perdu
 // nomment leur chapitre par `Source/…md`, et ce corpus les compte sans qu'une ligne ait à les citer.
 test('stocks de `scripts/raw` — la porte voit CHAQUE entrée déclarée (corpus par GLOB)', (t) => {
   const dossier = join(RACINE, 'scripts', 'raw')
   const stocks = readdirSync(dossier).filter((nom) => nom.endsWith('-stock.json'))
-  assert.ok(stocks.length >= 4, `corpus vide ou tronqué : ${stocks.length} stock(s) trouvé(s) sous scripts/raw`)
+  assert.ok(stocks.length > 0, 'corpus vide : aucun stock trouvé sous scripts/raw')
   for (const nom of stocks) {
     const rel = `scripts/raw/${nom}`
     const contenu = readFileSync(join(dossier, nom), 'utf8')

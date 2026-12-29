@@ -67,6 +67,16 @@
       "motif": "feuille de personnage : rappels imprimés, chacun défini ailleurs dans ce livre — ch.35 (déplacement), ch.38 (blessures), ch.43 (corruption), ch.20 (compétence ↔ caractéristique), ch.82 et ch.85 (monnaie, encombrement)"
     },
     {
+      "book": "aux-armes",
+      "ch": 1,
+      "motif": "couverture, aucune règle"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 2,
+      "motif": "crédits d'édition, aucune règle"
+    },
+    {
       "book": "vents-de-la-magie",
       "ch": 1,
       "motif": "couverture, aucune règle"
@@ -555,6 +565,36 @@
       "book": "middenheim",
       "ch": 45,
       "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": 1,
+      "motif": "couverture, aucune règle"
+    },
+    {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": 2,
+      "motif": "crédits d'édition, aucune règle"
+    },
+    {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": 3,
+      "motif": "sommaire du livre, aucune règle"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 1,
+      "motif": "couverture, aucune règle"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 2,
+      "motif": "crédits d'édition, aucune règle"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 3,
+      "motif": "sommaire du livre, aucune règle"
     },
     {
       "book": "mer-des-griffes",
@@ -2157,46 +2197,6 @@
       "motif": "aides de jeu et personnages prétirés"
     },
     {
-      "book": "aux-armes",
-      "ch": 1,
-      "motif": "couverture, aucune règle"
-    },
-    {
-      "book": "aux-armes",
-      "ch": 2,
-      "motif": "crédits d'édition, aucune règle"
-    },
-    {
-      "book": "zoo-imperial",
-      "ch": 1,
-      "motif": "couverture, aucune règle"
-    },
-    {
-      "book": "zoo-imperial",
-      "ch": 2,
-      "motif": "crédits d'édition, aucune règle"
-    },
-    {
-      "book": "zoo-imperial",
-      "ch": 3,
-      "motif": "sommaire du livre, aucune règle"
-    },
-    {
-      "book": "altdorf-couronne-de-l-empire",
-      "ch": 1,
-      "motif": "couverture, aucune règle"
-    },
-    {
-      "book": "altdorf-couronne-de-l-empire",
-      "ch": 2,
-      "motif": "crédits d'édition, aucune règle"
-    },
-    {
-      "book": "altdorf-couronne-de-l-empire",
-      "ch": 3,
-      "motif": "sommaire du livre, aucune règle"
-    },
-    {
       "book": "aventures-a-ubersreik-1",
       "ch": 1,
       "motif": "couverture, aucune règle"
@@ -3365,23 +3365,23 @@
     },
     {
       "book": "archives-de-l-empire-2",
-      "ch": 5,
-      "catalogue": "creatures"
-    },
-    {
-      "book": "archives-de-l-empire-2",
-      "ch": 6,
-      "catalogue": "creatures"
-    },
-    {
-      "book": "archives-de-l-empire-2",
       "ch": 4,
       "catalogue": "carrieres"
     },
     {
       "book": "archives-de-l-empire-2",
       "ch": 5,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "ch": 5,
       "catalogue": "carrieres"
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "ch": 6,
+      "catalogue": "creatures"
     },
     {
       "book": "archives-de-l-empire-2",
@@ -4105,23 +4105,23 @@
     },
     {
       "book": "mer-des-griffes",
-      "ch": 52,
-      "catalogue": "divin"
-    },
-    {
-      "book": "mer-des-griffes",
-      "ch": 53,
-      "catalogue": "divin"
-    },
-    {
-      "book": "mer-des-griffes",
       "ch": 51,
       "catalogue": "carrieres"
     },
     {
       "book": "mer-des-griffes",
       "ch": 52,
+      "catalogue": "divin"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 52,
       "catalogue": "carrieres"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 53,
+      "catalogue": "divin"
     },
     {
       "book": "mer-des-griffes",
@@ -5790,33 +5790,23 @@
     },
     {
       "book": "ennemi-dans-l-ombre",
-      "ch": 79,
-      "catalogue": "creatures"
-    },
-    {
-      "book": "ennemi-dans-l-ombre",
-      "ch": 80,
-      "catalogue": "creatures"
-    },
-    {
-      "book": "ennemi-dans-l-ombre",
-      "ch": 81,
-      "catalogue": "creatures"
-    },
-    {
-      "book": "ennemi-dans-l-ombre",
-      "ch": 82,
-      "catalogue": "creatures"
-    },
-    {
-      "book": "ennemi-dans-l-ombre",
       "ch": 78,
       "catalogue": "sorts"
     },
     {
       "book": "ennemi-dans-l-ombre",
       "ch": 79,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "ennemi-dans-l-ombre",
+      "ch": 79,
       "catalogue": "sorts"
+    },
+    {
+      "book": "ennemi-dans-l-ombre",
+      "ch": 80,
+      "catalogue": "creatures"
     },
     {
       "book": "ennemi-dans-l-ombre",
@@ -5826,7 +5816,17 @@
     {
       "book": "ennemi-dans-l-ombre",
       "ch": 81,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "ennemi-dans-l-ombre",
+      "ch": 81,
       "catalogue": "sorts"
+    },
+    {
+      "book": "ennemi-dans-l-ombre",
+      "ch": 82,
+      "catalogue": "creatures"
     },
     {
       "book": "ennemi-dans-l-ombre",

@@ -22,7 +22,7 @@ const RANGS = {
   'src/data/careers.json': {
     espion: { b0: 3, b1: 7 },
     'espion-5e': { b0: 3, b1: 7 },
-    'chevalier-du-loup-blanc': { b0: 3, b1: 4 },
+    'chevalier-du-loup-blanc': { b0: 1, b1: 2 },
   },
   'src/data/creatures.json': { 'molosse-du-chaos-a-trois-tetes': { b0: 3, b1: 4 } },
   'src/data/spells.json': { 'maitre-de-la-bete': { b0: 3, b1: 4 } },

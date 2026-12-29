@@ -123,9 +123,7 @@
         "dites": [
           "4e/talents#section-a-----ldb-talents-livre-de-base",
           "4e/talents#section-b-----talents-des-extensions",
-          "4e/talents#section-c-----refs-ldb-dans-talenteffectsts",
-          "4e/talents#section-e-----voir-aussi",
-          "4e/talents#section-f-----implémente",
+          "4e/talents#section-c-----voir-aussi",
           "4e/elfes#talent-arts-martiaux-martial-arts"
         ],
         "liste": "Tous les Talents"
@@ -467,7 +465,7 @@
           "4e/economie#mercenaires--paie-au-statut-et-paie-double-du-danger",
           "4e/economie#mercenaires--test-de-commandement-pour-fuir",
           "5e/avancement#hirelings--paie",
-          "4e/economie#mercenaires-sur-mesure--aa-09"
+          "4e/economie#mercenaires-sur-mesure--aa-74"
         ],
         "dites": [
           "4e/economie#mercenaires--conscience-professionnelle"
@@ -539,7 +537,7 @@
           "4e/combat#difficultés-de-combat-taille-et-supériorité-numérique",
           "5e/combat#combat-modifiers--tables-de-modificateurs-aimed-shots-et-called-shots",
           "5e/combat#outnumbering--outnumbering-et-surrounded",
-          "4e/combat#armes-à-plusieurs-effets--aa-08"
+          "4e/combat#armes-à-plusieurs-effets--aa-47-64"
         ],
         "dites": [
           "4e/combat#tableau-de-localisation-humanoïde",
@@ -882,13 +880,13 @@
           "4e/maladies#guérison-et-soins-renvoi",
           "4e/maladies#litanie-de-la-pestilence--9-maladies-ldb",
           "4e/maladies#suppléments--edoc--maladies-de-lexposition-en-voyage-rhume-commun-pneumonie",
-          "4e/maladies#poux--msr-6",
+          "4e/maladies#poux--msr-53",
           "4e/forteresses-naines#maladies-du-clan-morbidus",
           "4e/maladies#maladies-de-la-lustrie--lustria-79",
           "4e/maladies#symptômes--12-kinds-ldb-20",
-          "4e/maladies#maladies-et-parasites-aquatiques--msrc-14",
+          "4e/maladies#maladies-et-parasites-aquatiques--msrc-53-56",
           "4e/maladies#suppléments--edo--fièvre-cérébrale-pourpre--2-symptômes--contagieux",
-          "4e/maladies#maladies-propres-à-un-lieu--mclb-5-lrcc-17-dslf-113",
+          "4e/maladies#maladies-propres-à-un-lieu--mclb-44-lrcc-17-dslf-113",
           "4e/maladies#symptômes-de-la-lustrie--lustria-79",
           "5e/maladies#disease-format--du-contact-à-la-guérison",
           "5e/maladies#infected-plaies-ouvertes--tomber-malade-après-un-combat",
@@ -1155,7 +1153,7 @@
       {
         "titre": "Dhar et lieux du Chaos",
         "sections": [
-          "4e/magie#focaliser-du-dhar-et-lieux-du-chaos--edoc-13"
+          "4e/magie#focaliser-du-dhar-et-lieux-du-chaos--edoc-085-106"
         ]
       },
       {
@@ -1178,7 +1176,7 @@
       {
         "titre": "Magie des Ogres",
         "sections": [
-          "4e/magie#magie-des-ogres--ade-ii-02-tt-09",
+          "4e/magie#magie-des-ogres--ade-ii-07-16-tt-09",
           "4e/competences#extension-ogre--langue-magick-sur-endurance"
         ]
       },
@@ -1329,20 +1327,20 @@
       {
         "titre": "Trouver un objet magique",
         "sections": [
-          "4e/objets-magiques#trouver-un-artefact-magique--ade-ii-04",
-          "4e/activites#identifier-un-artefact-magique--ade-ii-04",
+          "4e/objets-magiques#trouver-un-artefact-magique--ade-ii-21",
+          "4e/activites#identifier-un-artefact-magique--ade-ii-21",
           "4e/activites#tester-des-objets-magiques-ace",
-          "4e/objets-magiques#particularités-et-malédictions--ade-ii-04",
-          "4e/objets-magiques#artefacts-nommés--ade-ii-04"
+          "4e/objets-magiques#particularités-et-malédictions--ade-ii-21",
+          "4e/objets-magiques#artefacts-nommés--ade-ii-21"
         ]
       },
       {
         "titre": "Commander ou créer un objet magique",
         "sections": [
-          "4e/objets-magiques#commander-un-artefact-magique--ade-ii-04",
-          "4e/objets-magiques#fabriquer-soi-même--ade-ii-04-zi-13",
-          "4e/objets-magiques#le-produit-fini--ade-ii-04",
-          "4e/objets-magiques#objets-magiques-tirés-dun-monstre--zi-13"
+          "4e/objets-magiques#commander-un-artefact-magique--ade-ii-21",
+          "4e/objets-magiques#fabriquer-soi-même--ade-ii-21-22-zi-13",
+          "4e/objets-magiques#le-produit-fini--ade-ii-21",
+          "4e/objets-magiques#objets-magiques-tirés-dun-monstre--zi-49"
         ],
         "voir": [
           "Trouver un objet magique~Tirer une Particularité"
@@ -1351,11 +1349,11 @@
       {
         "titre": "Armes magiques",
         "sections": [
-          "4e/objets-magiques#armes-magiques--ade-ii-04",
-          "4e/objets-magiques#flèches-et-carreaux-magiques--ade-ii-04",
-          "4e/objets-magiques#enchantements-temporaires--ade-ii-04",
-          "4e/objets-magiques#créature-aléatoire--ade-ii-04",
-          "4e/objets-magiques#armes-et-munitions-tirées-dun-monstre--zi-13",
+          "4e/objets-magiques#armes-magiques--ade-ii-21",
+          "4e/objets-magiques#flèches-et-carreaux-magiques--ade-ii-21",
+          "4e/objets-magiques#enchantements-temporaires--ade-ii-21",
+          "4e/objets-magiques#créature-aléatoire--ade-ii-21",
+          "4e/objets-magiques#armes-et-munitions-tirées-dun-monstre--zi-48",
           "4e/equipement#armes-magiques-nommées",
           "4e/elfes#armes-nommées-des-princes-de-cothique"
         ]
@@ -1363,23 +1361,23 @@
       {
         "titre": "Armures et boucliers magiques",
         "sections": [
-          "4e/objets-magiques#armures-magiques--ade-ii-04",
-          "4e/objets-magiques#boucliers-magiques--ade-ii-04"
+          "4e/objets-magiques#armures-magiques--ade-ii-21",
+          "4e/objets-magiques#boucliers-magiques--ade-ii-21"
         ]
       },
       {
         "titre": "Parchemins",
         "sections": [
-          "4e/objets-magiques#parchemins--ade-ii-04-vdm-12"
+          "4e/objets-magiques#parchemins--ade-ii-21-vdm-12"
         ]
       },
       {
         "titre": "Bâtons, robes et baguettes",
         "sections": [
-          "4e/objets-magiques#bâtons--ade-ii-04-vdm-12",
-          "4e/objets-magiques#robes-de-sorcier--vdm-12",
+          "4e/objets-magiques#bâtons--ade-ii-21-vdm-12",
+          "4e/objets-magiques#robes-de-sorcier--vdm-72",
           "5e/equipement#magical-items--bâton-enchanté-et-robes-de-sorcier",
-          "4e/objets-magiques#baguettes--ade-ii-04"
+          "4e/objets-magiques#baguettes--ade-ii-21"
         ],
         "dites": [
           "4e/magie#robes-de-sorcier-et-bâtons-enchantés"
@@ -1388,8 +1386,8 @@
       {
         "titre": "Anneaux, talismans et objets insolites",
         "sections": [
-          "4e/objets-magiques#anneaux-et-talismans--ade-ii-04",
-          "4e/objets-magiques#objets-insolites--ade-ii-04"
+          "4e/objets-magiques#anneaux-et-talismans--ade-ii-21",
+          "4e/objets-magiques#objets-insolites--ade-ii-21"
         ],
         "voir": [
           "Armes magiques~Tirer une créature"
@@ -1398,10 +1396,10 @@
       {
         "titre": "Potions magiques",
         "sections": [
-          "4e/objets-magiques#consommer-des-potions--vdm-12",
-          "4e/objets-magiques#catalogue-des-potions--vdm-12",
-          "4e/objets-magiques#préparer-des-potions--vdm-12",
-          "4e/objets-magiques#effets-de-détérioration--vdm-12"
+          "4e/objets-magiques#consommer-des-potions--vdm-75",
+          "4e/objets-magiques#catalogue-des-potions--vdm-75",
+          "4e/objets-magiques#préparer-des-potions--vdm-75",
+          "4e/objets-magiques#effets-de-détérioration--vdm-75"
         ]
       },
       {
@@ -1409,21 +1407,21 @@
         "sections": [
           "4e/magie#grimoires-lancer-depuis-le-livre",
           "5e/magie#grimoires--lancer-depuis-le-livre",
-          "4e/objets-magiques#utiliser-des-grimoires--vdm-12",
-          "4e/objets-magiques#exemples-de-grimoires--vdm-12"
+          "4e/objets-magiques#utiliser-des-grimoires--vdm-76",
+          "4e/objets-magiques#exemples-de-grimoires--vdm-76"
         ]
       },
       {
         "titre": "Pierres de pouvoir",
         "sections": [
-          "4e/objets-magiques#pierres-de-pouvoir--vdm-12"
+          "4e/objets-magiques#pierres-de-pouvoir--vdm-77"
         ]
       },
       {
         "titre": "Objets maudits",
         "sections": [
-          "4e/objets-magiques#objets-maudits--vdm-12",
-          "4e/objets-magiques#le-bouton-brûlant--ace-11"
+          "4e/objets-magiques#objets-maudits--vdm-78",
+          "4e/objets-magiques#le-bouton-brûlant--ace-88"
         ]
       },
       {
@@ -1455,7 +1453,7 @@
         "titre": "Herbes et remèdes",
         "sections": [
           "4e/equipement#herbes-et-potions",
-          "4e/maladies#herbes-de-lempire--msrc-2",
+          "4e/maladies#herbes-de-lempire--msrc-06-10",
           "5e/equipement#herbs-and-remedies--remèdes-en-vente",
           "5e/activites#making-medicine--préparer-un-remède"
         ]
@@ -1465,13 +1463,13 @@
         "sections": [
           "4e/equipement#drogues-et-poisons",
           "5e/equipement#poisons--prix",
-          "4e/maladies#herbes-qui-empoisonnent--msrc-2",
+          "4e/maladies#herbes-qui-empoisonnent--msrc-06-10",
           "5e/activites#concocting-poison--préparer-un-poison",
           "5e/maladies#identification-et-antidote",
           "5e/maladies#le-test-dendurance",
           "5e/maladies#dosage-selon-la-taille",
           "5e/maladies#traits-immunisés-au-poison",
-          "4e/equipement#antidotes--zi-13",
+          "4e/equipement#antidotes--zi-47",
           "4e/elfes#vin-de-mirk-et-poisson-des-rêves",
           "4e/elfes#shadowblade--armes-venin-et-potions"
         ],
@@ -1483,15 +1481,15 @@
       {
         "titre": "Potions et onguents de monstres",
         "sections": [
-          "4e/equipement#préparer-une-potion-ou-un-onguent--zi-13",
-          "4e/equipement#concoctions-de-monstre--zi-13",
+          "4e/equipement#préparer-une-potion-ou-un-onguent--zi-47",
+          "4e/equipement#concoctions-de-monstre--zi-41-50",
           "4e/equipement#breuvage-skataplasme-et-maletabac--lrcc-10-21"
         ]
       },
       {
         "titre": "Dépecer un monstre",
         "sections": [
-          "4e/equipement#dépecer-un-monstre-et-vendre-les-morceaux--zi-13"
+          "4e/equipement#dépecer-un-monstre-et-vendre-les-morceaux--zi-41-50"
         ]
       },
       {
@@ -1620,7 +1618,7 @@
           "4e/deplacement#système-par-étapes-edoc--optionnel"
         ],
         "dites": [
-          "4e/activites#activités-de-voyage--edoc-5",
+          "4e/activites#activités-de-voyage--edoc-053",
           "4e/deplacement#forêts-du-reikland-couleur-locale",
           "4e/deplacement#vorbergland-couleur-locale",
           "5e/deplacement#cadre--les-dangers-du-voyage",
@@ -1823,7 +1821,7 @@
           "4e/deplacement#entretien-du-navire-activité-en-mer-mdg"
         ],
         "dites": [
-          "4e/activites#activités-en-mer--mdg-15",
+          "4e/activites#activités-en-mer--mdg-80",
           "4e/activites#commerce-dopportunité-en-mer",
           "4e/activites#cartographie-activité-en-mer",
           "4e/activites#entraînement-déquipage",
@@ -1986,7 +1984,7 @@
       {
         "titre": "Jouer au Middenball",
         "sections": [
-          "4e/tests#middenball--mclb-8"
+          "4e/tests#middenball--mclb-52"
         ]
       },
       {
@@ -2172,7 +2170,7 @@
           "4e/combat#ade-ii--combat-de-masse-puissance-de-bataille-et-machines-de-guerre"
         ],
         "dites": [
-          "4e/activites#activités-de-bataille--ade-ii-8"
+          "4e/activites#activités-de-bataille--ade-ii-28"
         ]
       }
     ]

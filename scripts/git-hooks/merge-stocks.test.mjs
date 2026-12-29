@@ -115,7 +115,7 @@ test('JSON : une version qui n’est pas un POINT FIXE de son format → 3-voies
 })
 
 test('un `empty-folios-*-stock.json` changé des deux côtés → 3-voies', () => {
-  const E = 'scripts/raw/empty-folios-perdues-stock.json'
+  const E = 'scripts/raw/empty-folios-benignes-stock.json'
   const Oe = lu(E)
   const [g1] = groupes(entrees(E, Oe))
   const pdf = (n) => (xs) => xs.map((e) => (groupeDeSite(e) === g1 ? { ...e, pdfChars: n } : e))
