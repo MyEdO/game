@@ -19,7 +19,7 @@ const garanti = (casterId: string, spellId: string, targetId: string) =>
 const bfm = (lanceur: Combatant) => resolveFormula({ bonusOf: 'force-mentale' }, lanceur);
 
 describe('castSpell forcerLaReussite : le Flow du Sort, à DR = NI', () => {
-  it('Colérique (VDM 10 l.324-332) : un seul palier, envers la personne désignée, avec sa durée', () => {
+  it('Colérique (VDM 10 l.323-331) : un seul palier, envers la personne désignée, avec sa durée', () => {
     const [w, s, p] = groupeDeScenario(idsDeTest, 'sorcier', 'soldat', 'pretre');
     const banc = ouvrirLeBanc({ graine: 7, etat: { party: [w, s, p] } });
     const maintenant = banc.getState().gameTime;

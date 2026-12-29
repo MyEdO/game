@@ -150,7 +150,7 @@ export interface FenetreDIncantation {
   ton: ChoixNomme<boolean> | null;
   /** Le Domaine où le Sort est lancé, parmi ceux que le lanceur peut retenir (`domaine`). HEPG 35 l.29 ; HEPG 37 l.11 */
   domaine: ChoixNomme | null;
-  /** L'effet retenu d'un Sort dont l'effet racine est un `choix`, nommé par son invite (`effetAuChoix`). VDM 09 l.311 */
+  /** L'effet retenu d'un Sort dont l'effet racine est un `choix`, nommé par son invite (`effetAuChoix`). VDM 09 l.310 */
   effet: ChoixNomme | null;
   /** Le cap des poussées au choix du Sort : à l'opposé du lanceur, ou l'un des huit caps (`directionDePoussee`). VDM 06 l.427 */
   direction: ChoixNomme | null;
@@ -206,7 +206,7 @@ export function refusDuChoixDeCibles(s: EtatDIncantation, id: IdDeChoixDeCibles)
     ?? (choixDeCiblesEnAttente(s).some((option) => option.id === id) ? null : { motif: 'choixDeCiblesNonOffert' });
 }
 
-/** Refus de l'option du sort dans la phase ou hors de celles qu'il offre. VDM 09 l.311 */
+/** Refus de l'option du sort dans la phase ou hors de celles qu'il offre. VDM 09 l.310 */
 export function refusDeLOptionDuSort(s: EtatDIncantation, id: IdDOptionDuSort): RaisonDuRefus | null {
   return refusDuReglage(s, 'effetAuChoix')
     ?? (optionsDuSortEnAttente(s).some((option) => option.id === id) ? null : { motif: 'optionDuSortNonOfferte' });

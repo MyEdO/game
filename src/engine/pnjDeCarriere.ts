@@ -123,7 +123,7 @@ const cleDuFlux = (id: string, carriere: string, quoi: string): string => `carri
  *  ses valeurs pour le porteur `porteur` (`valeursDeLEmplacement`). */
 function choixCompletes(dotations: Parameters<typeof emplacementsDeDotation>[0], choisis: NonNullable<ParcoursDeCarriere['dotationsDeCarriere']>, porteur: PorteurDArme, flux: FluxDeDes, cat: Catalogue): ChoixDeDotation {
   const complets: ChoixDeDotation = {};
-  for (const e of emplacementsDeDotation(dotations)) {
+  for (const e of emplacementsDeDotation(dotations, cat)) {
     const v = choisis[e.adresse] ?? flux.parmi(valeursDeLEmplacement(e, porteur, cat), trappingRefLabel(e.ref, cat));
     if (v !== undefined) complets[e.adresse] = v;
   }
@@ -153,7 +153,7 @@ export function refusDuParcours(p: ParcoursDeCarriere, porteur: PorteurDArme, ca
     if (r) return { motif: 'parcoursCompetenceSansEmplacement', competence: refKey(r.id, r.spec), carriere: id };
   }
   const actuelle = carriereActuelle(p)!;
-  const emplacements = new Map(emplacementsDeDotation(dotationsDuPnj(actuelle.id, actuelle.niveau, cat)).map((e) => [e.adresse as string, e]));
+  const emplacements = new Map(emplacementsDeDotation(dotationsDuPnj(actuelle.id, actuelle.niveau, cat), cat).map((e) => [e.adresse as string, e]));
   for (const [adresse, v] of Object.entries(p.dotationsDeCarriere ?? {})) {
     const e = emplacements.get(adresse);
     if (!e) return { motif: 'parcoursDotationSansEmplacement', adresse, carriere: actuelle.id, niveau: actuelle.niveau };
@@ -176,7 +176,7 @@ export function parcoursRetouche(p: ParcoursDeCarriere, porteur: PorteurDArme, c
   };
   const actuelle = carriereActuelle(p);
   const { refuses } = talentsDuParcours(p, cat);
-  const emplacements = new Map(actuelle ? emplacementsDeDotation(dotationsDuPnj(actuelle.id, actuelle.niveau, cat)).map((e) => [e.adresse as string, e]) : []);
+  const emplacements = new Map(actuelle ? emplacementsDeDotation(dotationsDuPnj(actuelle.id, actuelle.niveau, cat), cat).map((e) => [e.adresse as string, e]) : []);
   const dotations = Object.fromEntries(Object.entries(p.dotationsDeCarriere ?? {}).filter(([a, v]) => {
     const e = emplacements.get(a);
     return e !== undefined && valeursDeLEmplacement(e, porteur, cat).includes(v);
@@ -198,7 +198,7 @@ export function parcoursRetouche(p: ParcoursDeCarriere, porteur: PorteurDArme, c
  *  carrière actuelle et son Niveau (Statut, LDB 08 l.9), les dotations de ses Niveaux atteints ajoutées à ce qu'il porte (R3,
  *  R4, `doterLePorteur`), et ses Blessures recalées sur le profil (`blessuresReconciliees`). Rien de ce que
  *  s'interdit l'espèce de naissance de sa fiche (`interditALEspece`, VDM 13 l.440, l.532 ; VDM 02 l.788), aucune Compétence
- *  incompatible avec ce qu'il tient déjà (`incompatibiliteDe`, VDM 03 l.523). Les choix que
+ *  incompatible avec ce qu'il tient déjà (`incompatibiliteDe`, VDM 03 l.522). Les choix que
  *  l'auteur laisse se tirent sur les flux `carriere:<id>:…` de `des`. Mute `c`. */
 export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus()): void {
   const carrieres = Object.entries(p.carrieres);

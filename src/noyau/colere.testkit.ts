@@ -1,5 +1,5 @@
 /** Le kit de la Colère des dieux jouée par le flux réel : une Bénédiction priée, sa Maladresse, la rangée tirée au dé
- *  posé. LDB 40 l.46, l.56-89 */
+ *  posé. LDB 40 l.46, l.56-86 */
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import type { CastResult } from '../engine/magic';

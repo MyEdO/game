@@ -102,9 +102,9 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       marquerProduit(nommerChamps(z.strictObject({ blessuresMax: z.literal(true) }), { blessuresMax: { label: "Blessures maximales" } }), 'optionsDeFormule', 'blessuresMax'),
       // #5347.
       marquerProduit(nommerChamps(z.strictObject({ misHorsDeCombat: z.literal(true), victime: z.string().min(1).optional() }), { misHorsDeCombat: { label: "mis hors de combat" }, victime: { label: "combattant", texte: { regime: "technique" } } }), 'optionsDeFormule', 'misHorsDeCombat'),
-      // MDG 15 l.246.
+      // MDG 15 l.245.
       marquerProduit(nommerChamps(z.strictObject({ tailleDuNavire: z.literal(true) }), { tailleDuNavire: { label: "Taille du navire" } }), 'optionsDeFormule', 'tailleDuNavire'),
-      // MDG 15 l.247 ; Salzenmund 69 l.46.
+      // MDG 15 l.246 ; Salzenmund 69 l.46.
       marquerProduit(nommerChamps(z.strictObject({ valeurCargaison: z.union([z.literal(true), z.literal('illicite')]) }), { valeurCargaison: { label: "valeur de la cargaison" } }), 'optionsDeFormule', 'valeurCargaison'),
       // LDB 51 l.232-249 ; CRB 076 l.127-138.
       marquerProduit(termeDeBareme, 'optionsDeFormule', 'bareme'),
@@ -112,7 +112,7 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
     // LDB 09 l.97 ; LRCC 23 l.197.
     ...(dialecte === 'tirage' ? [marquerProduit(nommerChamps(z.strictObject({ dr: z.union([z.literal(true), z.literal('incantation'), z.literal('option'), z.literal('auteur')]) }), { dr: { label: "DR" } }), 'optionsDeFormule', 'dr')] : []),
     ...(dialecte === 'auDR' ? [marquerProduit(nommerChamps(z.strictObject({ dr: z.union([z.literal(true), z.literal('incantation')]) }), { dr: { label: "DR" } }), 'optionsDeFormule', 'dr')] : []),
-    // MDG 15 l.245.
+    // MDG 15 l.244.
     ...(dialecte !== 'tirage' && dialecte !== 'lie' ? [] : [marquerProduit(nommerChamps(z.strictObject({ tire: z.string().min(1), de: dialecte === 'lie' ? formulaSchema : soi.optional() }), { tire: { label: "valeur liée", texte: { regime: "technique" } }, de: { label: "tirage" } }), 'optionsDeFormule', 'tire')]),
     // #6215 ; ISS 09 l.49.
     ...(dialecte === 'tirage' ? [marquerProduit(nommerChamps(z.strictObject({ surLaCible: soi }), { surLaCible: { label: "sur la cible" } }), 'optionsDeFormule', 'surLaCible')] : []),
@@ -195,13 +195,13 @@ const messageDuPrixLie = (f: unknown): string | undefined =>
     : messageDeTermeDeJet(f);
 
 /** `FormuleLiee` (`src/engine/ops/formules.ts`) — le prix d'un nœud `choix` : la grammaire sans tirage, plus la valeur liée
- *  qu'il DÉFINIT (`{tire, de}`), tirée à la porte au départ du Flow (`lierLesTirages`). MDG 15 l.245-247 */
+ *  qu'il DÉFINIT (`{tire, de}`), tirée à la porte au départ du Flow (`lierLesTirages`). MDG 15 l.244-246 */
 export const formuleLieeSchema: z.ZodType<FormuleLiee> = z.lazy(() => z.union(
   optionsDeFormule(formuleLieeSchema, 'lie') as [z.ZodType<unknown>, ...z.ZodType<unknown>[]],
   { error: (iss) => messageDuPrixLie(iss.input) },
 )) as z.ZodType<FormuleLiee>;
 
-/** Une `FormuleLiee`, ou la relecture `{tire}` d'une valeur que son Flow définit ailleurs (`tiragesDuFlow`). MDG 15 l.245-247 */
+/** Une `FormuleLiee`, ou la relecture `{tire}` d'une valeur que son Flow définit ailleurs (`tiragesDuFlow`). MDG 15 l.244-246 */
 export const formuleLieeOuRelueSchema: z.ZodType<FormuleLiee> = z.union([
   nommerNoeud(formuleLieeSchema, { label: 'quantité' }),
   nommerNoeud(nommerChamps(z.strictObject({ tire: z.string().min(1) }), { tire: { label: 'valeur liée relue', texte: { regime: 'technique' } } }), { label: 'valeur relue' }),
@@ -211,7 +211,7 @@ export const formuleLieeOuRelueSchema: z.ZodType<FormuleLiee> = z.union([
  *  d'autres formes ; `formulaSchema` garde son nom. */
 export const formuleNommee = nommerNoeud(z.lazy(() => formulaSchema), { label: 'formule' });
 
-/** Terme « (Points de Péché) » du porteur du jet — `LDB 40 l.58/62/65/68/73/75`. Lié à
+/** Terme « (Points de Péché) » du porteur du jet — `LDB 40 l.58/62/65/66/70/72`. Lié à
  *  l'EXPANSION d'une rangée de Colère des dieux (`engine/miscast.ts::lierLesOps`), jamais à
  *  l'application de l'op : le Péché est expié AVANT `applyOps` (`noyau/combat/`). */
 export const sinPointsSchema = nommerChamps(z.strictObject({ sinPoints: z.literal(true) }), { sinPoints: { label: "Points de Péché" } });

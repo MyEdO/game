@@ -307,7 +307,8 @@
     "desc": "Chaque Personnage possède une destinée. Alors même si ce futur reste mystérieux et qu'il n'y a aucune garantie quant au fait qu'il soit glorieux, héroïque ou même agréable, il est voué a accomplir quelque chose d'important.\n\nPour réprésenter cela, vous commencez la partie avec un certain nombre de Points de Destin. Ce sont ces Points qui vous différencient du reste des habitants du Vieux Monde. Ils vont vous permettre de survivre même lorsque toutes les chances sont contre voous et de l'emporter là où les gens normaux échouerraient\n\nLe Destin détermine le nombre de Points de Chance dont vous pouvez disposer et qui peuvent être sacrifiés lors des circonstances les plus difficiles afin d'éviter une mort certaine.",
     "source": {
       "book": "livre-de-base",
-      "page": 34
+      "page": 34,
+      "note": "LDB 05 l.420"
     },
     "options": [
       {
@@ -451,7 +452,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 34
+      "page": 170
     },
     "options": [
       {
@@ -591,7 +592,8 @@
     "desc": "Alors que les Points de Destin représentent votre destinée, peut-être tracée par une divinité mystérieuse, la Résilience représente votre volonté et votre détermination à endurer les événements et à vous dépasser quels que soient les obstacles auxquels vous faite face.\n\nLa Résilience détermine votre limite maximale de Détermination et elle peut être sacrifiée pour vous permettre de surmonter des situations à priori impossibles.",
     "source": {
       "book": "livre-de-base",
-      "page": 34
+      "page": 34,
+      "note": "LDB 05 l.424"
     },
     "options": [
       {
@@ -601,7 +603,7 @@
         "source": {
           "book": "livre-de-base",
           "page": 171,
-          "note": "LDB 17 « Dépenser de la Résilience »"
+          "note": "LDB 17 l.68 « Dépenser de la Résilience »"
         },
         "reserve": "perteDeResilience",
         "apresLeJet": true
@@ -613,7 +615,7 @@
         "source": {
           "book": "livre-de-base",
           "page": 171,
-          "note": "LDB 17 « Dépenser de la Résilience »"
+          "note": "LDB 17 l.67 « Dépenser de la Résilience »"
         }
       }
     ],
@@ -893,7 +895,8 @@
     "desc": "Les dieux gardent un œil sur les Bienheureux, et ces derniers risquent la disgrâce s'ils agissent de façon contraire à la volonté de leur divinité. Dans le jeu, les Points de Péché représentent ce problème.\n\nSi vous violez n'importe lequel des commandements de votre dieu, le MJ vous octroiera un Point de Péché ou plus. Chaque fois que vous recevez un Point de Péché, il est ajouté à votre total actuel. Il n'y a pas de maximum au nombre de Points de Péché que vous pouvez obtenir, mais, plus vous en avez, plus votre dieu risque d'être mécontent en cas d'appel à l'aide divine.\n\n**Péché et Colère divine**\n\nIl est risqué de faire appel à votre divinité quand vous avez agi de façon contraire à sa volonté. Chaque fois que vous effectuez un Test de Prière, si le dé des unités est inférieur ou égal à votre total actuel de Points de Péché, vous subirez la Colère des dieux, même si le Test de Prière est réussi.",
     "source": {
       "book": "livre-de-base",
-      "page": 218
+      "page": 218,
+      "note": "LDB 40 l.34"
     }
   }
 ]

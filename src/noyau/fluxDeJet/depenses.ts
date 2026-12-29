@@ -105,7 +105,7 @@ function relanceGratuiteDeLIA(get: Get, set: Set, jet: JetDeTest, rendu: TestRes
 }
 
 /** Le dé que le jet `jet`, rendu en `rendu`, relance aussitôt sans fenêtre : d'office (`relanceDOffice`), imposé à un succès ou
- *  gratuit sur un échec ; `undefined` : aucun. CRB 072 l.130 ; LDB 48 l.197 ; LDB 41 l.64 */
+ *  gratuit sur un échec ; `undefined` : aucun. CRB 072 l.128 ; LDB 48 l.197 ; LDB 41 l.64 */
 export function relanceAuDe(get: Get, set: Set, jet: JetDeTest, rendu: TestResult): number | undefined {
   if (relanceDOffice(get(), jet.porteur, rendu.deNaturel ?? rendu.roll)) return d100(battleRng());
   return rendu.success ? relanceDeLIA(get, set, jet) : relanceGratuiteDeLIA(get, set, jet, rendu);

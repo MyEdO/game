@@ -104,12 +104,12 @@ function jouerLIssue(get: Get, set: Set, lieu: IdDeLieu, issue: Affaire['issues'
   if (portes) ecrireLeLieu(get, set, lieu, ({ controle: _avant, ...p }) => ({ ...p, ...(portes.controle ? { controle: portes.controle } : {}) }));
 }
 
-/** Ce que paie par jour la ville `place`, en sous de cuivre : son Guet, et les ouvriers de ses rues. PUR. EDOC 05 l.238-240 ; MCLB 02 l.2304 */
+/** Ce que paie par jour la ville `place`, en sous de cuivre : son Guet, et les ouvriers de ses rues. PUR. EDOC 05 l.238-240 ; MCLB 02 l.2303 */
 export const gagesDeLaVille = (s: VilleEnJeu, { id, effectif }: Pick<MapPlace, 'id' | 'effectif'>): number =>
   toBrass(soldeDuJour({ effectif: { guet: effectif?.guet } }, catalogueDu(s))) + gagesDesOuvriers(ouvriersDe(s, id, villeDe(s, id).rues));
 
 /** L'impôt, le revenu de ses constructions et les gages des `jours` écoulés à la ville `lieu` : la caisse ne passe pas sous zéro, et le chef d'un Guet qu'elle ne paie pas s'en souvient (`constater`) ; un impôt haut ou bas, des rues
- *  laissées se ressentent. EDOC 05 l.238-240 ; MCLB 02 l.2304 */
+ *  laissées se ressentent. EDOC 05 l.238-240 ; MCLB 02 l.2303 */
 function tenirLaCaisse(get: Get, set: Set, lieu: IdDeLieu, jours: number): void {
   const s = get();
   const { impot = 'ordinaire', rues } = villeDe(s, lieu);

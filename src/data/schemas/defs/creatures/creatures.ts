@@ -19,7 +19,7 @@ import {
   optionalSwapSchema,
   possessionDeCreatureSchema,
   specialisationDeDressageSchema,
-  talentRefSchema,
+  talentDeProfilSchema,
   traitInstanceSchema,
 } from '../../grammaire/reference';
 import { affinerAvecCatalogues, ref, refOuSpec, refs, type LecturesDuRaffinement } from '../../grammaire/ref';
@@ -122,14 +122,14 @@ const champs = {
     traits: listeSansCle(z.array(traitInstanceSchema)),
     optionals: listeSansCle(z.array(optionalEntrySchema)),
     skills: listeSansCle(z.array(competenceChiffreeAEmplacementSchema)),
-    talents: listeSansCle(z.array(talentRefSchema)),
+    talents: listeSansCle(z.array(talentDeProfilSchema)),
     trappings: listeSansCle(z.array(possessionDeCreatureSchema)),
     spells: refs('spell'),
     /** Emplacements SECONDAIRES (#563) — le MÊME statbloc réimprimé par un autre livre (Bête des
      *  marais : LDB 79 l.21, republiée verbatim par VDM 13 folio 179). L'ANCRE `source` reste seule
      *  à porter la `desc` ; jamais une seconde entrée. */
     appearance: entityAppearanceSchema.optional(),
-    /** La ligne imprimée du livre (`danger`, `uses`), ou une rareté `maison`. ZI 13 l.319-385 ; MyEdO/game#738 */
+    /** La ligne imprimée du livre (`danger`, `uses`), ou une rareté `maison`. ZI 13 l.317-383 ; MyEdO/game#738 */
     harvest: nommerChamps(z.strictObject({
       rarity: harvestRaritySchema,
       danger: harvestDangerSchema.optional(),

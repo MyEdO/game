@@ -731,10 +731,10 @@ Goertrin est grand et maigre, ses cheveux sont de la couleur de l'os blanchi, et
 
 Schutz est accompagné de Longcroc, une grande chienne noire aux crocs aiguisés. Cependant, même s'il s'agit d'un pit bull tellandais, l'une des races de chiens les plus féroces, elle est beaucoup moins intimidante qu'il n'y paraît. Ventre sur pattes, elle se liera d'amitié avec toute personne qui lui donnera à manger ou qui réussira un Test d'**Emprise sur les animaux Accessible (+20)**.
 
-|   | LONGCROC - PIT BULL TELLANDAIS |    |    |    |    |    |     |     |    |     |    |  |
-|---|--------------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|
-| M | CC                             | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-| 6 | 40                             | -  | 25 | 30 | 30 | 35 | -   | 15  | 40 | 15  | 10 |  |
+|   | LONGCROC - PIT BULL TELLANDAIS |    |    |    |    |    |     |     |    |     |    |
+|---|--------------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                             | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 6 | 40                             | -  | 25 | 30 | 30 | 35 | -   | 15  | 40 | 15  | 10 |
 
 **Traits :** Arme +5, Bestial, Dressé (Dompté, Garder), Foulée, Morsure +5, Nerveux, Pisteur, Taille (Petit), Vision nocturne
 

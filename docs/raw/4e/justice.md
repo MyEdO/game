@@ -999,7 +999,7 @@ Aucun livre ne donne une règle générale : chaque ville décrite tranche à sa
 
 **L'impôt** : dans la plupart des domaines, une taxe annuelle d'au moins 10 pistoles par personne d'au moins dix ans qui a reçu sa prédiction ; les conseils municipaux paient de leurs taxes les armées, les patrouilleurs, les murs, les bâtiments et les services [EDOC 05 l.238-240].
 
-**Les rues** : à Middenheim, la Komission pour les Travaux Publics entretient les rues, les parcs, les monuments et les égouts, et emploie plusieurs travailleurs [MCLB 02 l.2304] ; un balayeur est de Statut Bronze 3 [NADJ 05 l.441].
+**Les rues** : à Middenheim, la Komission pour les Travaux Publics entretient les rues, les parcs, les monuments et les égouts, et emploie plusieurs travailleurs [MCLB 02 l.2303] ; un balayeur est de Statut Bronze 3 [NADJ 05 l.440].
 
 > « Mais quand il ne l'est pas, ceux qui sont présents dans la chambre peuvent voter et une majorité est requise pour qu'une décision soit adoptée. » — `EERC 100 l.63`
 
@@ -1012,7 +1012,7 @@ Aucun livre ne donne une règle générale : chaque ville décrite tranche à sa
 - `MSR 04 l.327-331` — le Conseil des treize et les impôts de Kemperbad.
 - `EDO 10 l.23-53` — le conseil de Bögenhafen et les alliances de ses guildes.
 - `EDOC 05 l.106-114, l.238-240` — seigneurs et villes libres, impôts.
-- `MCLB 02 l.2304` — les travaux publics de Middenheim ; `NADJ 05 l.441` — le Statut des balayeurs.
+- `MCLB 02 l.2303` — les travaux publics de Middenheim ; `NADJ 05 l.440` — le Statut des balayeurs.
 
 **Implémente :** [État calculé](../implemente.generated.md#4ejusticegouverner-une-ville-conseils-seigneurs-impots)
 

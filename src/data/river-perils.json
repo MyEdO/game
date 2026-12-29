@@ -15,7 +15,7 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 30,
-        "note": "ch.5 « Navigation fluviale » — Débris (l.123-125)."
+        "note": "MSRC 07 l.123-125, « Navigation fluviale » — Débris"
       }
     },
     {
@@ -57,7 +57,7 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 31,
-        "note": "ch.5 « Navigation fluviale » — Débris, barrage à dégager (l.128)."
+        "note": "MSRC 07 l.128, « Navigation fluviale » — Débris, barrage à dégager"
       }
     },
     {
@@ -73,7 +73,7 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 31,
-        "note": "ch.5 « Navigation fluviale » — Rochers et eaux peu profondes, Rochers (l.130-140)."
+        "note": "MSRC 07 l.130-140, « Navigation fluviale » — Rochers et eaux peu profondes, Rochers"
       }
     },
     {
@@ -88,7 +88,7 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 31,
-        "note": "ch.5 « Navigation fluviale » — Rochers et eaux peu profondes, Eaux peu profondes (l.142-144)."
+        "note": "MSRC 07 l.142-144, « Navigation fluviale » — Rochers et eaux peu profondes, Eaux peu profondes"
       }
     },
     {
@@ -174,9 +174,9 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 25,
-        "note": "ch.4 « Les fleuves de l’Empire » — Négocier les écluses (l.69-91)"
+        "note": "MSRC 06 l.69-91, « Les fleuves de l’Empire » — Négocier les écluses"
       },
-      "maison": "MyEdO/game#7624 : le livre ne chiffre pas le charpentier de l’écluse (MSRC 06 l.73) : 50, la valeur du constructeur d’un port (MDG 13 l.643) ; le groupe paie les travaux et l’amende à hauteur de ses bourses ; la Sociabilité auprès de l’éclusier et des voyageurs retardés (l.75) n’a pas d’objet, le trajet n’ouvrant aucun dialogue avec eux."
+      "maison": "MyEdO/game#7624 : le livre ne chiffre pas le charpentier de l’écluse (MSRC 06 l.73) : 50, la valeur du constructeur d’un port (MDG 13 l.641) ; le groupe paie les travaux et l’amende à hauteur de ses bourses ; la Sociabilité auprès de l’éclusier et des voyageurs retardés (l.75) n’a pas d’objet, le trajet n’ouvrant aucun dialogue avec eux."
     },
     {
       "id": "encrassement",

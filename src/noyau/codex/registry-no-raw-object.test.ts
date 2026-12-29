@@ -69,7 +69,7 @@ describe('Codex — aucun champ structuré rendu brut', () => {
 
 /**
  * Le Codex ne DÉCLARE une mitigation que si la donnée la porte. « Ressentez ma colère »
- * (LDB 40 l.68) n'énonce AUCUNE exception — `ignoreAP: false` en donnée, `miscast-ops.test.ts` le verrouille
+ * (LDB 40 l.66) n'énonce AUCUNE exception — `ignoreAP: false` en donnée, `miscast-ops.test.ts` le verrouille
  * côté moteur, et l'écran doit dire la même chose que la table.
  */
 describe('Codex — la mitigation affichée est celle de la DONNÉE', () => {

@@ -40,9 +40,9 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   lienAuMaitre: z.boolean().optional(),
   /** ADE3 70 l.49 ; MyEdO/game#7465 */
   lienDeVie: z.boolean().optional(),
-  /** VDM 09 l.434 */
+  /** VDM 09 l.433 */
   pasDeGainDElan: z.boolean().optional(),
-  /** VDM 09 l.434 */
+  /** VDM 09 l.433 */
   inattaquable: z.boolean().optional(),
   /** VDM 11 l.504-512 ; VDM 04 l.481-483 */
   issuesDEmpoignade: z.array(issueDEmpoignadeSchema).min(1).optional(),
@@ -163,15 +163,15 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   seesInDark: z.boolean().optional(),
   /** MSRC 15 */
   wakelessBite: z.boolean().optional(),
-  /** ADE II 2 l.751 */
+  /** ADE II 2 l.748 */
   encumbranceFactor: z.number().optional(),
-  /** ADE II 2 l.751 */
+  /** ADE II 2 l.748 */
   consumptionFactor: z.number().optional(),
   /** La Caractéristique d'un Test de lancement, et la Compétence du seul Test où elle vaut, ou que le Trait de Prière
-   *  permet de tenter. ADE II 2 l.771 ; Salzenmund 59 l.95 ; LDB 85 l.53-55, l.231-233 */
+   *  permet de tenter. ADE II 2 l.768 ; Salzenmund 59 l.95 ; LDB 85 l.53-55, l.231-233 */
   castingChar: charKeySchema.optional(),
   castingSkill: refOuSpec('skill').optional(),
-  /** ADE II 2 l.769 */
+  /** ADE II 2 l.766 */
   castingHunger: z.boolean().optional(),
   /** TOS 15 l.251 ; CRB 115 l.154 */
   tetesMultiples: tetesMultiplesSchema.optional(),

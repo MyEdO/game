@@ -96,7 +96,7 @@ describe('preset : `adapteDe` et profil ADRESSÉ s’excluent', () => {
 
 describe('`sourceHeritee` — frontière locale de provenance', () => {
   it('le profil hérite du preset sourcé ; Maison et adapté coupent la source de la racine', () => {
-    const base = projetValide();
+    const { maison: _maison, ...base } = projetValide();
     const projet = {
       ...base,
       source: SOURCE,

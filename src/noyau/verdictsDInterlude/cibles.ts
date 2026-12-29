@@ -92,14 +92,14 @@ export function opsDuFlow(def: Pick<ActivityDef, 'flow'>): GameOp[] {
   if (def.flow) walkFlow(def.flow, (n) => { if (n.kind === 'effet' && n.effet.type === 'ops') ops.push(...n.effet.ops); });
   return ops;
 }
-/** L'op par laquelle le Flow de `def` écoule un objet du preneur, que la composition choisit (`objet`). DSLF 040 l.11 ; VDM 03 l.683 */
+/** L'op par laquelle le Flow de `def` écoule un objet du preneur, que la composition choisit (`objet`). DSLF 040 l.11 ; VDM 03 l.681 */
 export const opQuiEcoule = (def: Pick<ActivityDef, 'flow'>): Extract<GameOp, { op: 'ecouler' }> | undefined => opsDuFlow(def).flatMap((o) => (o.op === 'ecouler' ? [o] : []))[0];
-/** La clientèle de l'objet que la composition `c` de `def` vend à `h`, quand elle se cherche (`ecouler.clientele`). VDM 03 l.685 */
+/** La clientèle de l'objet que la composition `c` de `def` vend à `h`, quand elle se cherche (`ecouler.clientele`). VDM 03 l.683 */
 export function clienteleVisee(h: Combatant, def: Pick<ActivityDef, 'flow'>, c: Pick<CompositionDActivite, 'cibles'>, cat: Catalogue): EntreeDuDataset<'trappings'>['clientele'] {
   return opQuiEcoule(def)?.clientele ? entreeDe('trappings', (h.items ?? []).find((i) => i.uid === c.cibles.itemUid)?.trappingId, cat)?.clientele : undefined;
 }
 /** Les objets de `h` que `def` peut écouler : tous ceux qui ont un prix, ou les seuls dont la clientèle (`clientele`) se trouve là
- *  où il se tient, à la Taille qu'elle demande ou n'importe où (`partout`). DSLF 040 l.11 ; VDM 03 l.683-685 */
+ *  où il se tient, à la Taille qu'elle demande ou n'importe où (`partout`). DSLF 040 l.11 ; VDM 03 l.681-683 */
 export function objetsAEcouler(s: EtatDInterlude, h: Combatant, def: ActivityDef): ItemInstance[] {
   const o = opQuiEcoule(def);
   if (!o) return [];
@@ -141,7 +141,7 @@ export const viseDuTrait = (h: Combatant, cle: IdDeTraitPsyPorte | undefined): T
   (cle === undefined ? undefined : traitsPsyChoisissables(h).find((x) => x.cle === cle)?.vise);
 
 /** La spécialisation choisie à la composition : l'objet que donne le Flow (`objetASpecialiser`), et l'ouvrage qu'elle
- *  désigne — son id, son nom, et la Difficulté des ingrédients qui modifie les Tests du Flow. VDM 12 l.149, l.364 */
+ *  désigne — son id, son nom, et la Difficulté des ingrédients qui modifie les Tests du Flow. VDM 12 l.149, l.362 */
 export interface SpecialisationChoisie {
   objet: string;
   ouvrage: Pick<EntreeDuDataset<'trappings'>, 'id' | 'label' | 'difficulteDesIngredients'>;
@@ -150,7 +150,7 @@ export interface SpecialisationChoisie {
 /** Les ops d'issue sous les cibles choisies : le retrait d'un Trait psychologique « de votre choix » vise
  *  l'INSTANCE choisie `vise`, portée ou non (`opSansObjet` juge une instance disparue) ; l'objet à spécialiser, donné sans
  *  spécialisation, reçoit l'ouvrage choisi (`specialisation`). Lu par le verdict et par le Flow de l'Activité
- *  (`flowDeLActivite`). ADE II 09 l.33 ; VDM 12 l.364 */
+ *  (`flowDeLActivite`). ADE II 09 l.33 ; VDM 12 l.362 */
 export function opsCiblees(ops: GameOp[], vise: TraitPsyVise | undefined, specialisation?: SpecialisationChoisie): GameOp[] {
   return ops.map((o): GameOp => {
     if (o.op === 'removePsychTrait' && !o.psychType && vise) return { op: 'removePsychTrait', psychType: { id: vise.type }, ...(vise.cible ? { target: vise.cible } : {}) };
@@ -201,7 +201,7 @@ const avecLeContactChoisi = <T>(v: T, contact: IdDeSorteDeContact): T => {
  *  elle a un enjeu et que le Test ne porte pas déjà le sien, modifié par la Difficulté des ingrédients de l'ouvrage quand
  *  elle n'est pas nulle, ses modificateurs qui lisent la Taille du lieu figés sur elle, retirés sans elle, l'objet à
  *  composer et son prix écrits de l'objet composé, payé à sa remise quand il est introuvable au marché, l'objet écoulé, la
- *  mise figée sur le montant, le héros dont le Statut change et son sens, l'identité d'emprunt. Immuable. AA 12 l.53-57 ; ADE II 09 l.33 ; #1117 ; VDM 12 l.364 ; Lustria 86 l.82 ; Lustria 88 l.9, l.27, l.33, l.39-41, l.76 ; LDB 23 l.118 ; DSLF 040 l.11-37 */
+ *  mise figée sur le montant, le héros dont le Statut change et son sens, l'identité d'emprunt. Immuable. AA 12 l.53-57 ; ADE II 09 l.33 ; #1117 ; VDM 12 l.362 ; Lustria 86 l.82 ; Lustria 88 l.9, l.27, l.33, l.39-41, l.76 ; LDB 23 l.118 ; DSLF 040 l.11-37 */
 export function flowDeLActivite(
   def: Pick<ActivityDef, 'id' | 'stake'> & { flow: FlowDeScene }, vise: TraitPsyVise | undefined, specialisation?: SpecialisationChoisie, choix: ChoixDuFlow = {},
 ): FlowDeScene {

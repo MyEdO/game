@@ -521,7 +521,7 @@ describe('joker de création — une référence déjà tenue par un autre empla
     expect(c.libre('escrime')).toBe(true);
   });
 
-  it('Chevalier du Soleil flamboyant : Savoir (Guerre) est une entrée fixe du Niveau 1 (AA 03 l.324)', () => {
+  it('Chevalier du Soleil flamboyant : Savoir (Guerre) est une entrée fixe du Niveau 1 (AA 03 l.323)', () => {
     const entrees = competencesDeCarriere(firstLevel('chevalier-du-soleil-flamboyant'), { characteristics: {}, talents: [] } as unknown as Combatant, undefined, cat);
     expect(entrees.find((e) => e.designee?.id === 'savoir' && e.designee.spec === 'guerre')?.ref).toEqual({ id: 'savoir', spec: 'guerre' });
     expect(entrees.some((e) => e.ref.choix != null && e.ref.id === 'savoir')).toBe(false);

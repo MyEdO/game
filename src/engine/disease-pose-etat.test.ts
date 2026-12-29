@@ -1,5 +1,5 @@
 import { auxDes, maladieAuxDes, tickDisease } from './maladie.testkit';
-/** LDB 16 l.7, l.115 ; MSRC 16 l.142 */
+/** LDB 16 l.7, l.115 ; MSRC 16 l.136 */
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import type { UpkeepDeferTest } from './types';

@@ -351,7 +351,7 @@ describe('mentorBlocks — Augmentation hors carrière + mentor (LDB 07 l.89)', 
   });
 });
 
-describe('les Carrières préalables d’une Compétence, et ce qui l’exclut (VDM 03 l.523, l.600-611)', () => {
+describe('les Carrières préalables d’une Compétence, et ce qui l’exclut (VDM 03 l.522, l.598-609)', () => {
   const psychometrie = { kind: 'competence', competence: { id: 'psychometrie' } } as const;
   const augure = { kind: 'competence', competence: { id: 'augure' } } as const;
   const humain = (carriere: Partial<Combatant>): Combatant => ({ ...hero(1000), species: 'humains-reiklander', ...carriere });

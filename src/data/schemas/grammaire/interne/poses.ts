@@ -58,7 +58,7 @@ const POSES_DE_GRAMMAIRE = {
   reference: classe('objetDeRef', ['ref']),
   'reference-typee': classe('objetDeRef', ['refTypee']),
   dotation: classe('objetDeRef', ['refTypee'], ['count', 'label']),
-  'reference-a-specialisation': classe('noeudASpecialisation', ['specSeule', 'specOuChoix', 'specOuChoixFacultatifs']),
+  'reference-a-specialisation': classe('noeudASpecialisation', ['specSeule', 'specOuChoix', 'specOuChoixFacultatifs', 'question']),
   'reference-chiffree': classe('noeudASpecialisation', ['specSeule', 'specOuChoix', 'specOuChoixFacultatifs'], ['value']),
   'tirage-parmi': classe('pick', ['of']),
   'tirage-sur-table': classe('pick', ['table'], ['table']),

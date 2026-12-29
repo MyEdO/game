@@ -162,7 +162,7 @@ describe('Empoignade — option Dégâts en DONNÉE (`win.degats` déclaré) : B
   });
 });
 
-// LDB 14 l.159 ; AA 10 l.96 ; MDG 13 l.612 ; EDOC 07 l.314 ; #1595 c.6230022636.
+// LDB 14 l.159 ; AA 10 l.96 ; MDG 13 l.610 ; EDOC 07 l.314 ; #1595 c.6230022636.
 describe('peutEtreEmpoigne', () => {
   it.each([
     ['une Structure', { bodyShape: 'structure' }],

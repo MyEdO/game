@@ -151,10 +151,6 @@ Ce sont les objets que transporte votre Personnage et toutes les règles qu'ils 
 | Nom   | Comp. | Portée | Dégâts | Atouts / Défauts |
 | Dague | 60    | Aucune | +2     | Aucun            |
 | Hache | 60    | Aucune | +4     | Aucun            |
-|       |       |        |        |                  |
-|       |       |        |        |                  |
-|       |       |        |        |                  |
-|       |       |        |        |                  |
 
 ## NOTES
 
@@ -219,4 +215,3 @@ Vous débutez le jeu avec 4d10 sous de cuivre. En plus, vous gagnez +4d10 sous d
 | BOURSE |        |        |
 |--------|--------|--------|
 | Or     | Argent | Cuivre |
-|        |        |        |

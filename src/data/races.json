@@ -6966,7 +6966,7 @@
                   ]
                 },
                 "par": {
-                  "texte": "Arme magique"
+                  "wildcard": "armeMagique"
                 }
               }
             ]

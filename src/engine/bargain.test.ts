@@ -51,7 +51,7 @@ describe('bargain — Marchandage RAW (LDB 59 l.43 / l.54)', () => {
   });
 });
 
-describe('négoce de cargaison — MSRC 13 l.127/158, MDG 15 l.335/385', () => {
+describe('négoce de cargaison — MSRC 13 l.127/158, MDG 15 l.334/384', () => {
   const personne = { joueur: false, marchand: false };
   it('achat : le groupe gagne → remise ; le marchand gagne → hausse ; égalité → rien', () => {
     expect(variationDuNegoce({ winner: 'attaquant', netSL: 2 }, 'achat', personne)).toBe(-10);

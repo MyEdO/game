@@ -343,7 +343,7 @@ function sourceDeLaFoi(actor: Combatant, cat: Catalogue): TriggerSource[] {
 }
 
 /** Le Test d'absolution qu'offre un acte de pénitence : celui de l'Activité `penitence`, ses issues de réussite par palier.
- *  LDB 40 l.50, l.100 ; ACE 12 l.15 */
+ *  LDB 40 l.50, l.97 ; ACE 12 l.15 */
 function flowDAbsolution(cat: Catalogue): TriggeredEffect['flow'] {
   const activite = garanti(entreeDe('activities', 'penitence', cat), 'penitence', 'Activité');
   const { paliers } = getTestPolicy(cat);
@@ -357,7 +357,7 @@ function flowDAbsolution(cat: Catalogue): TriggeredEffect['flow'] {
 }
 
 /** Les pénitences de `actor` : chaque acte de son culte achève les Pénitences qu'il doit, ou, sans aucune due, lui offre de se
- *  faire absoudre du Péché qu'il porte. LDB 40 l.50, l.81-86, l.100 */
+ *  faire absoudre du Péché qu'il porte. LDB 40 l.50, l.78-83, l.97 */
 function sourceDesPenitences(actor: Combatant, cat: Catalogue): TriggerSource[] {
   const penitences = penitencesDe(culteDe(actor, cat), cat);
   const due = effetsAPenitence(actor).length > 0;
@@ -377,11 +377,11 @@ const cleDeLActe = (s: Jeu, { cle, parLieu }: ActeReconnu): string => (parLieu ?
 /** L'acte `acte` a-t-il déjà payé `c` de la période, au lieu où il compte ? LDB 17 l.83 */
 const dejaPaye = (s: Jeu, c: Combatant, acte: ActeReconnu, cat: Catalogue): boolean => acteDejaPaye(c, { ...acte, cle: cleDeLActe(s, acte) }, s.gameTime, cat);
 
-/** Une offre de l'acte `acte` attend-elle la réponse de `c`, à la fenêtre ou dans la pile ? LDB 40 l.100 */
+/** Une offre de l'acte `acte` attend-elle la réponse de `c`, à la fenêtre ou dans la pile ? LDB 40 l.97 */
 const offreSansReponse = (s: Jeu, c: Combatant, { cle }: ActeReconnu): boolean =>
   [s.pendingCascade, ...s.suspendedCascades].some((k) => k?.participants.some((e, i) => i >= k.cursor && e.actorId === c.id && e.meta?.acteOffert?.cle === cle));
 
-/** `c` accepte ce qu'offre l'acte `acte` : il le paie, et le rend `true`, sauf s'il a déjà payé de la période. LDB 40 l.100 */
+/** `c` accepte ce qu'offre l'acte `acte` : il le paie, et le rend `true`, sauf s'il a déjà payé de la période. LDB 40 l.97 */
 export function prendreLActe(get: Get, c: Combatant, acte: ActeReconnu): boolean {
   const s = get();
   const cat = catalogueDu(s);
@@ -530,7 +530,7 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
   if (on === 'invocation') { // LSS 55 l.49 ; ADE3 64 l.27
     return { cibles: [...(battle?.combatants ?? []), ...invocationsEnScene(get())].filter((c) => c.summon?.byId === actor.id && (source?.kind === 'sort' || source?.kind === 'priere') && c.summon.spellId === source.id) };
   }
-  if (on === 'porteurs') { // HEPG 42 l.197 ; VDM 09 l.270
+  if (on === 'porteurs') { // HEPG 42 l.197 ; VDM 09 l.269
     return { cibles: acteursEnJeu(get()).filter((c) => source?.kind === 'sort' && [...c.activeEffects ?? [], ...c.conditions.flatMap((x) => x.pionsLies ?? [])].some((e) => isFromSpell(e, source.id, actor.id))) };
   }
   if (!battle) return { cibles: [] };
@@ -618,7 +618,7 @@ export interface TriggerCtx {
   victim?: Combatant; weapon?: Weapon; issue?: IssueDeTest; woundsDealt?: number;
   /** Le jet pour toucher de la touche (`OpsCtx.jet`). */
   jet?: JetPourToucher;
-  /** Le Round que l'effet joue hors bataille : celui d'un jour de route. MDG 13 l.716 */
+  /** Le Round que l'effet joue hors bataille : celui d'un jour de route. MDG 13 l.714 */
   round?: number;
   /** Minute de l'événement (`OpsCtx.now`) : celle de l'échéance pour `onHorloge`, à défaut l'heure de la partie. */
   now?: number;
@@ -646,7 +646,7 @@ export interface TriggerCtx {
   /** L'emplacement de coque touché (`OpsCtx.emplacement`). EER 014 l.49 */
   emplacement?: string;
   /** DR du Test d'Incantation dont naît l'effet joué : celui de l'effet actif qui le porte, ou du Sort qui touche.
-   *  VDM 10 l.518 ; LDB 48 l.106 */
+   *  VDM 10 l.517 ; LDB 48 l.106 */
   drDIncantation?: OpsCtx['drDIncantation'];
   /** Le sort lancé qui cause l'événement (`onZeroWounds`, `onDeath`, `onMutation`) — alimente la Condition `parCeSort`.
    *  EDOC 13 l.443, l.469 */
@@ -861,7 +861,7 @@ export function ciblesDeLEffet(
     // d'`onKill`, hors de combat par définition. Les déclencheurs
     // de FRONTIÈRE de round (`onRoundEnd`/`onRoundStart`) filtrent eux-mêmes les hors-combat côté appelant.
     // Le `maitre` éprouvé l'est jusqu'à sa mort (`autresDuLien`). ADE3 70 l.49
-    // Les gens d'une coque (`vivantsABord`) le subissent évanouis, comme les porteurs du Sort. LDB 18 l.346 ; VDM 09 l.270
+    // Les gens d'une coque (`vivantsABord`) le subissent évanouis, comme les porteurs du Sort. LDB 18 l.346 ; VDM 09 l.269
     && !(isOutOfAction(t, cat) && t.id !== actor.id && eff.on !== 'maitre' && !(eff.on === 'porteurs' && !t.dead) && trigger !== 'onKill' && !(eff.on === 'aBord' && isVehicle(actor)))
     // Effet OPT-IN (`optional`, RAW « Vous pouvez… » — Contrôle de la Frénésie LDB 10) : seul un porteur
     // SURFACÉ décide (`surfaceDuChoix` — le siège qui le tient, quel qu'il soit, hors cadence Auto ; fin de
@@ -1041,7 +1041,7 @@ export function applyTriggeredEffects(
           : ctx.attackType || trigger === 'onHit' || trigger === 'onHitTaken' || trigger === 'onToucheMalgreLaDefense' ? 'attaque' : undefined,
         ...(ctx.set ? { ...crochetsDeCorruption(get, ctx.set), ...crochetsDeBlessure(get, ctx.set), ...crochetDeLOccupant(get, ctx.set) } : {}),
         ...(ctx.onCorruptionExposure ? { onCorruptionExposure: ctx.onCorruptionExposure } : {}),
-        // Tampon de ré-entrance : l'issue d'un sous-Test (FM de palier 2 des Crampes, MSRC 16 l.156) routé en cascade
+        // Tampon de ré-entrance : l'issue d'un sous-Test (FM de palier 2 des Crampes, MSRC 16 l.150) routé en cascade
         // ne se joue pas (son étape porte `meta.issueTue`, cf. resolveFlowTest/commitStep).
         ...(ctx.test ? { issueTue: true } : {}) };
     };
@@ -1107,7 +1107,7 @@ export function exercerSurLaCible(
 /** Les `declenches` des sorts lancés dont dépend l'événement que vit `actor` : celui qui le cause (`ctx.cause`) et ceux qui
  *  tiennent un pion de ses États (`sortsDesEtatsDe`), une fois par lanceur, au DR de leur lancer ; ce que cause un État dû à un
  *  sort, ce sort le cause. EDOC 13 l.443, l.469, l.562 ;
- *  VDM 10 l.518 */
+ *  VDM 10 l.517 */
 function declenchesDesSorts(get: Get, actor: Combatant, trigger: EffectTrigger, ctx: TriggerCtx, cat: Catalogue): EntreeDuJournal[] {
   const parEtat = sortsDesEtatsDe(actor);
   const candidats = [...(ctx.cause?.lancer ? [ctx.cause] : []), ...parEtat.flatMap(([, sorts]) => sorts)];
@@ -1136,7 +1136,7 @@ export function fireTriggers(get: Get, actor: Combatant, trigger: EffectTrigger,
   const cat = catalogueDu(etat);
   const lines = effectsOf(actor, objetDuNarratif(etat.campaignNarratif, cat), ctx.weapon, cat)
     .flatMap(({ effects, actif }) => (effects.some((e) => e.trigger === trigger)
-      ? applyTriggeredEffects(get, actor, effects, trigger, { ...ctx, actif, ...(actif?.drDIncantation === undefined ? {} : { drDIncantation: actif.drDIncantation }) }) : [])); // VDM 10 l.518
+      ? applyTriggeredEffects(get, actor, effects, trigger, { ...ctx, actif, ...(actif?.drDIncantation === undefined ? {} : { drDIncantation: actif.drDIncantation }) }) : [])); // VDM 10 l.517
   lines.push(...declenchesDesSorts(get, actor, trigger, ctx, cat));
   lines.push(...fireConditionEffects(get, actor, trigger, ctx)); // États dispatchés EXACTEMENT comme Traits
   lines.push(...firePsychEffects(get, actor, trigger, ctx)); // états PSY (Frénésie…) — MÊME folding générique
@@ -1144,7 +1144,7 @@ export function fireTriggers(get: Get, actor: Combatant, trigger: EffectTrigger,
 }
 
 /** Garde de RÉ-ENTRANCE de `jouerLIssueDuTest` : un Test résolu PENDANT le traitement (le FM de palier 2 des Crampes,
- *  MSRC 16 l.156) ne joue pas la sienne. Drapeau MODULE (le traitement est synchrone : pose→fireTriggers→dépose). */
+ *  MSRC 16 l.150) ne joue pas la sienne. Drapeau MODULE (le traitement est synchrone : pose→fireTriggers→dépose). */
 let issueEnCours = false;
 
 /** Reset du drapeau de ré-entrance `issueEnCours` pour le point de reset CANONIQUE des singletons de test
@@ -1192,7 +1192,7 @@ export const jouerLeGainDeCorruption = (get: Get, set: SetFn, c: Combatant): Ent
   entreesDe(get, set, () => fireTriggers(get, c, 'onGainDeCorruption', { set }));
 
 /** ÉMETTEUR UNIQUE d'`onDepouille` : `pilleur` vient de prendre sur le `corps` d'un mort, au nom du lanceur du Sort qui le garde.
- *  VDM 09 l.416 */
+ *  VDM 09 l.415 */
 export function jouerLaDepouille(get: Get, set: SetFn, corps: Combatant, pilleur: Combatant): EntreeDuJournal[] {
   const garde = corps.dead && corps.activeEffects?.find((e) => e.effects?.some((x) => x.trigger === 'onDepouille'));
   if (!garde) return [];

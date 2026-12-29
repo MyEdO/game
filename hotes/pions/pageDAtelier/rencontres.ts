@@ -3,7 +3,6 @@ import { reglerUnePreference } from '../../../src/hote/preferences';
 import type { SaisieDAtelier } from '../gestesDAtelier';
 import type { LieuDAtelier } from '../vueDAtelier';
 import { dessinsDeLaPage, STOCKAGE_DE_LA_PAGE, VIE_DE_LA_PAGE } from '../page';
-import { ouvrirLeCombat } from '../ecranDeCombat';
 import { monterLesPlateaux } from '../plateaux';
 import { plateauxDesProjets, type PaquetLu } from '../../../src/hote/plateauxDesProjets';
 import type { PageOuverte } from './tenue';
@@ -41,9 +40,23 @@ function mesurer(p: PageOuverte): void {
   });
 }
 
-function jouerLaRencontre(p: PageOuverte): void {
-  const { partie, recus, fin, quitter } = p.projet.pageDesRencontres.jouer();
+/** L'écran de combat, chargé au premier combat (#7810), et la partie de la rencontre ouverte. */
+async function combatAOuvrir(p: PageOuverte) {
+  const { ouvrirLeCombat } = await import('../ecranDeCombat');
+  return { ouvrirLeCombat, ...p.projet.pageDesRencontres.jouer() };
+}
+
+/** Joue la rencontre ouverte. La page se couvre d'abord : aucun geste ne la change pendant le chargement, dont l'échec la
+ *  rend et se dit. */
+async function jouerLaRencontre(p: PageOuverte): Promise<void> {
   cacherLaVue(p);
+  const pret = await combatAOuvrir(p).catch((err: Error) => {
+    p.couverte = false;
+    afficher(p);
+    dire(p, `Le combat ne s’ouvre pas : ${err.message}`);
+  });
+  if (!pret) return;
+  const { ouvrirLeCombat, partie, recus, fin, quitter } = pret;
   window.onbeforeunload = (ev) => ev.preventDefault();
   const revenir = () => {
     window.onbeforeunload = null;
@@ -75,7 +88,7 @@ export function menerLesRencontres(p: PageOuverte, action: string, saisie: Saisi
     case 'voirLaRencontre': p.lieu = 'rencontres'; break;
     case 'poserDansLaRencontre': if (!rencontres.dialogue()) p.lieu = 'rencontres'; break;
     case 'mesurerLaRencontre': case 'tirerLaBande': case 'tirerANouveau': mesurer(p); break;
-    case 'jouerLaRencontre': return jouerLaRencontre(p);
+    case 'jouerLaRencontre': return void jouerLaRencontre(p);
     case 'exporterLaRencontre': return telecharger(rencontres.exporter(), (texte) => dire(p, texte));
     case 'exporterLesJournaux': return telecharger(rencontres.exporterLesJournaux(Number.isNaN(saisie.i) ? undefined : saisie.i), (texte) => dire(p, texte), 'txt');
   }

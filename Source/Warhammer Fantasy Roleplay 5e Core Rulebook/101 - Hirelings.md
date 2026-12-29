@@ -12,7 +12,7 @@ If you are looking for the cost of a hireling you should refer to their status t
 - **A day rate:** equal to their status tier times 3.
 - **A weekly cost:** equal to their status tier times 24.
 
-# **Henchmen**
+## **Henchmen**
 
 Henchmen are Hirelings, companions, friends, pets, or other NPCs that are effectively permanent members of your party. Unlike other NPCs, Henchmen should have full Character Sheets, just like a PC, and are typically attached to one player, either as an employee, friend, owner, or similar. The Henchman earns half the XP of that player, rounding down, which the player may spend on the Henchman's behalf. Henchmen not only make memorable allies, but can also make marvellous replacements should a Character retire or die.
 

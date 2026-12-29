@@ -30,7 +30,7 @@ const CAT = catalogueDeTest({
     ...REGLES_DES_FLUX,
     { id: 'combat-methode-initiative', type: 'reglesOptionnelles', label: 'Initiative', ref: 'LDB 13 l.29',
       group: 'Combat', kind: 'mode', default: 'fixed-i', options: ['fixed-i', 'roll-i', 'roll-bi'] },
-    { id: 'vents-tourbillonnants', type: 'reglesOptionnelles', label: 'Vents Tourbillonnants', ref: 'LDB 46 l.179-190',
+    { id: 'vents-tourbillonnants', type: 'reglesOptionnelles', label: 'Vents Tourbillonnants', ref: 'LDB 46 l.179-189',
       group: 'Magie', kind: 'mode', default: 'off', options: ['off', 'scene', 'round'] },
   ],
 });

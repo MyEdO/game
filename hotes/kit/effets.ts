@@ -824,7 +824,7 @@ export const VISUELS = {
       },
     };
   },
-  /** Le sol qui s'ouvre en une gueule de crocs et se referme sur la cible, et la gerbe rouge. ADE II 02 l.845 */
+  /** Le sol qui s'ouvre en une gueule de crocs et se referme sur la cible, et la gerbe rouge. ADE II 02 l.842 */
   'crocs-du-sol': (x, pied, { couleur, echelle: k, graine }) => {
     const r = hasard(graine);
     const n = 12;

@@ -40,7 +40,7 @@ export function texteDeLaCause({ genre, auteur, source }: NonNullable<MortRevele
   return genre === 'effet' && nom ? t('instructionDestinee.effetSource', { nom }) : t(`instructionDestinee.${genre}`);
 }
 
-/** Ce qui se dit d'une mort : l'espèce du mort, la cause et la date. ADE II 02 l.829 ; VDM 09 l.465 */
+/** Ce qui se dit d'une mort : l'espèce du mort, la cause et la date. ADE II 02 l.826 ; VDM 09 l.464 */
 const texteDeLaMort = ({ espece, cause, a }: MortRevelee): string => [
   espece && refLabel(espece.category, { id: espece.id }), cause && t('journal.revelation.mort.cause', { cause: texteDeLaCause(cause) }), a !== undefined && t('journal.revelation.mort.date', { date: jourImperial(toDate(a)) }),
 ].filter(Boolean).join(', ') || t('journal.revelation.mort.muette');

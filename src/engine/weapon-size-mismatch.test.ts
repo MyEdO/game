@@ -1,5 +1,5 @@
 /**
- * Possession pas prévue pour la Taille du porteur (ADE II 2 l.753 : « Un ogre subit une pénalité de
+ * Possession pas prévue pour la Taille du porteur (ADE II 2 l.750 : « Un ogre subit une pénalité de
  * −20 à tous les Tests lorsqu'il tente d'utiliser des possessions qui ne sont pas prévues pour sa Taille »).
  * Portée couverte ICI : le maniement d'armes (`attackModifiers`, Corps à corps/Projectiles). Le lot données
  * pose `sizeFor` sur le catalogue ogre ; les Tests hors combat (compétences/UI) restent hors périmètre.
@@ -64,7 +64,7 @@ const weapon = (sizeFor?: Weapon['sizeFor']): Weapon => ({ name: 'Massue', type:
 const objet = (id: string) => itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)! as unknown as Weapon;
 const lignesDAttaque = (porteur: Combatant, w: Weapon) => attackModifiers(porteur, null, w, { kind: 'melee' }, cat).mods;
 
-describe('sizeFor — pénalité de Taille (ADE II 2 l.753)', () => {
+describe('sizeFor — pénalité de Taille (ADE II 2 l.750)', () => {
   it('0 excédent : `sizeFor` EGAL à la Taille du porteur → aucune ligne', () => {
     const lignes = lignesDAttaque(attacker('grande'), weapon('grande'));
     expect(ligneDe(lignes, PAS_A_SA_TAILLE)).toBeUndefined();
@@ -85,7 +85,7 @@ describe('sizeFor — pénalité de Taille (ADE II 2 l.753)', () => {
     expect(ligneDe(lignesDAttaque(attacker('grande'), massue), PAS_A_SA_TAILLE)).toBeUndefined();
     expect(ligneDe(lignesDAttaque(attacker('moyenne'), massue), PAS_A_SA_TAILLE)?.value).toBe(-20);
   });
-  it("arme SANS `sizeFor` (possession ORDINAIRE du catalogue, implicitement Moyenne) : un ogre (Taille Grande) subit −20 (ADE II 2 l.753, ex. « un pistolet à répétition humain »)", () => {
+  it("arme SANS `sizeFor` (possession ORDINAIRE du catalogue, implicitement Moyenne) : un ogre (Taille Grande) subit −20 (ADE II 2 l.750, ex. « un pistolet à répétition humain »)", () => {
     const lignes = lignesDAttaque(attacker('grande'), weapon());
     expect(ligneDe(lignes, PAS_A_SA_TAILLE)?.value).toBe(-20);
   });

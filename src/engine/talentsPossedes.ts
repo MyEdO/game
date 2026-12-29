@@ -91,7 +91,7 @@ const AUCUN_TALENT: ReadonlySet<string> = new Set();
 
 /** Talents qu'un symptôme déclaré suspend tant qu'il dure (`diseasePassiveOps`), ou qu'un des passifs `desObjets` portés ou
  *  tenus suspend, par `suppressTalents` passif : lecture ciblée d'un passif STRUCTUREL, comme
- *  `talentsOctroyes`. CRB 039 l.187 ; ZI 13 l.908 */
+ *  `talentsOctroyes`. CRB 039 l.187 ; ZI 13 l.906 */
 function talentsSuspendusParUnPassif(c: Pick<PorteurDeTalents, 'diseases' | 'activeEffects'>, desObjets: readonly PassifsDObjet[], cat: Catalogue): ReadonlySet<string> {
   if (!desObjets.length && !c.diseases?.length && !c.activeEffects?.length) return AUCUN_TALENT;
   const suspendus = new Set<string>();
@@ -143,8 +143,8 @@ function effectGrantedTalents(c: Pick<PorteurDeTalents, 'activeEffects'>): Octro
  *  un objet porté ou tenu (`talentsOctroyes`, MDG 07 l.250 ; ADE II 04 l.228) + ceux
  *  octroyés par un effet ACTIF (`effectGrantedTalents`) + ceux d'une aura reçue ou tenus sous Condition (`passifsProjetes`, ADE3 71 l.15) + ceux qu'un
  *  Talent acquis octroie (`octroisDesTalents`), MOINS ceux qu'un effet actif SUSPEND (op
- *  `suppressTalents`, source `talents` suspendue : `sourceSuspended`, LDB 40 l.80, l.82) ou qu'un symptôme déclaré ou
- *  un objet porté suspend (`suppressTalents` passif, CRB 039 l.187 ; ZI 13 l.908) —
+ *  `suppressTalents`, source `talents` suspendue : `sourceSuspended`, LDB 40 l.77, l.79) ou qu'un symptôme déclaré ou
+ *  un objet porté suspend (`suppressTalents` passif, CRB 039 l.187 ; ZI 13 l.906) —
  *  PORTE UNIQUE de la POSSESSION effective : tout lecteur qui demande « le porteur a-t-il ce Talent, à
  *  quel niveau ? » (capacités de combat, +DR, passifs, Groupes, Conditions `has`, fiche) passe par elle.
  *  `c.talents` brut reste la source d'ACQUISITION (achat PX, Maxi, avancement, création) : une

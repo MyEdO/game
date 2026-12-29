@@ -556,7 +556,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 35,
-          "note": "ADE II 02 l.927"
+          "note": "ADE II 02 l.924"
         }
       },
       {
@@ -696,7 +696,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 36,
-          "note": "ADE II 02 l.968"
+          "note": "ADE II 02 l.965"
         }
       },
       {
@@ -891,7 +891,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 12
+      "page": 122
     },
     "movement": true
   },
@@ -989,6 +989,7 @@
     "characteristic": "force-mentale",
     "acces": "avancee",
     "specsSource": "winds",
+    "sansSpecialisation": true,
     "descRef": {
       "book": "livre-de-base",
       "ch": "09",
@@ -1296,7 +1297,8 @@
         "label": "Nature sauvage",
         "source": {
           "book": "archives-de-l-empire-3",
-          "page": 81
+          "page": 81,
+          "note": "ADE3 70 l.41"
         },
         "pool": false
       },
@@ -1305,7 +1307,8 @@
         "label": "Basse-cour",
         "source": {
           "book": "archives-de-l-empire-3",
-          "page": 81
+          "page": 81,
+          "note": "ADE3 70 l.41"
         },
         "pool": false
       },
@@ -1664,7 +1667,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 37,
-          "note": "ADE II 02 l.1009"
+          "note": "ADE II 02 l.1006"
         }
       },
       {
@@ -1673,7 +1676,7 @@
         "source": {
           "book": "middenheim",
           "page": 89,
-          "note": "MCLB 02 l.1844"
+          "note": "MCLB 02 l.1843"
         },
         "pool": false
       },
@@ -1801,7 +1804,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre-compagnon",
           "page": 122,
-          "note": "EDOC 16 l.1110"
+          "note": "EDOC 16 l.1069"
         },
         "pool": false
       }
@@ -2565,7 +2568,7 @@
         "source": {
           "book": "middenheim",
           "page": 72,
-          "note": "MCLB 02 l.1322"
+          "note": "MCLB 02 l.1321"
         },
         "pool": false
       },
@@ -2575,7 +2578,7 @@
         "source": {
           "book": "middenheim",
           "page": 106,
-          "note": "MCLB 02 l.2426"
+          "note": "MCLB 02 l.2425"
         }
       },
       {
@@ -2670,7 +2673,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 36,
-          "note": "ADE II 02 l.968"
+          "note": "ADE II 02 l.965"
         }
       },
       {
@@ -2679,7 +2682,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 37,
-          "note": "ADE II 02 l.1015"
+          "note": "ADE II 02 l.1012"
         }
       },
       {
@@ -2750,7 +2753,7 @@
         "source": {
           "book": "zoo-imperial",
           "page": 130,
-          "note": "ZI 14 l.761"
+          "note": "ZI 14 l.737"
         },
         "pool": false
       },
@@ -2787,7 +2790,8 @@
         "label": "Drakwald",
         "source": {
           "book": "deft-steps-light-fingers",
-          "page": 83
+          "page": 83,
+          "note": "DSLF 077 l.45"
         },
         "pool": false
       },
@@ -2796,7 +2800,8 @@
         "label": "Taal",
         "source": {
           "book": "deft-steps-light-fingers",
-          "page": 83
+          "page": 83,
+          "note": "DSLF 077 l.29"
         },
         "pool": false
       },
@@ -2805,7 +2810,8 @@
         "label": "Principautés Frontalières",
         "source": {
           "book": "deft-steps-light-fingers",
-          "page": 111
+          "page": 111,
+          "note": "DSLF 105 l.63"
         },
         "pool": false
       },
@@ -2814,7 +2820,8 @@
         "label": "Tilée",
         "source": {
           "book": "deft-steps-light-fingers",
-          "page": 111
+          "page": 111,
+          "note": "DSLF 105 l.63"
         },
         "pool": false
       },
@@ -2823,7 +2830,8 @@
         "label": "Bataille",
         "source": {
           "book": "archives-de-l-empire-3",
-          "page": 90
+          "page": 90,
+          "note": "ADE3 90 l.25"
         },
         "pool": false
       },
@@ -3093,7 +3101,7 @@
           {
             "book": "archives-de-l-empire-1",
             "page": 91,
-            "note": "ADE I 07 l.197",
+            "note": "ADE I 07 l.196",
             "quote": "Signes secrets (Ranger)"
           }
         ]
@@ -3104,7 +3112,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 37,
-          "note": "ADE II 02 l.1015"
+          "note": "ADE II 02 l.1012"
         }
       },
       {
@@ -3113,7 +3121,7 @@
         "source": {
           "book": "aux-armes",
           "page": 32,
-          "note": "AA 03 l.268"
+          "note": "AA 03 l.267"
         }
       },
       {
@@ -3122,7 +3130,7 @@
         "source": {
           "book": "aux-armes",
           "page": 34,
-          "note": "AA 03 l.346"
+          "note": "AA 03 l.345"
         }
       },
       {
@@ -3131,7 +3139,7 @@
         "source": {
           "book": "aux-armes",
           "page": 36,
-          "note": "AA 03 l.428"
+          "note": "AA 03 l.427"
         }
       },
       {
@@ -3175,7 +3183,8 @@
         "label": "Untersuchung",
         "source": {
           "book": "archives-de-l-empire-3",
-          "page": 90
+          "page": 90,
+          "note": "ADE3 90 l.13"
         },
         "pool": false
       },
@@ -3731,7 +3740,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 47,
-      "note": "VDM 03 l.585, l.611"
+      "note": "VDM 03 l.583, l.609"
     },
     "races": [
       "humain"

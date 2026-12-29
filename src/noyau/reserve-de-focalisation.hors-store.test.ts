@@ -234,7 +234,7 @@ describe('Projectile magique sur soi avec une réserve (LDB 46 l.132 ; VDM 02 l.
   });
 });
 
-describe('Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21 ; VDM 12 l.650)', () => {
+describe('Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21 ; VDM 12 l.648)', () => {
   function lectrice(): Combatant {
     const w = sorciere();
     w.talents = [{ talentId: 'magie-des-arcanes', spec: DOMAINE_A.id as never, times: 1 }];

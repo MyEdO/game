@@ -1,5 +1,5 @@
 /** Schéma de `tables-de-coque.json` — où un coup porte sur une coque, et ce qui vaut pour tous ses Critiques :
- *  MDG 13 l.571-601, l.656-668, l.678-688 ; MSRC 07 l.48-74 ; EER 014 l.49-115 ; DPG 28 l.25. */
+ *  MDG 13 l.569-599, l.654-666, l.676-686 ; MSRC 07 l.48-74 ; EER 014 l.49-115 ; DPG 28 l.25. */
 import { z } from 'zod';
 import { critiqueSurBlessuresSchema } from '../../grammaire/critiqueSurBlessures';
 import { document } from '../../grammaire/document';
@@ -19,27 +19,27 @@ const doc = document(
   famille,
   {
     tirage: tirageDeCoqueSchema.optional(),
-    /** MDG 13 l.584, l.702 ; MSRC 07 l.70, l.101 */
+    /** MDG 13 l.582, l.700 ; MSRC 07 l.70, l.101 */
     parDefaut: ref('localisationDeCoque').optional(),
-    /** MDG 13 l.656 ; MSRC 07 l.74 ; EDOC 07 l.334 ; EER 014 l.62 */
+    /** MDG 13 l.654 ; MSRC 07 l.74 ; EDOC 07 l.334 ; EER 014 l.62 */
     critiqueAZero: enumNomme({ toutCoup: 'Tout coup à 0 Blessure', depassement: 'Le coup qui dépasse les Blessures restantes' }),
     /** EW 19 l.124 */
     critiqueSurBlessures: critiqueSurBlessuresSchema.optional(),
     /** EW 19 l.122 */
     etatAZero: ref('etat').optional(),
-    /** MDG 13 l.603-637 ; DPG 28 l.23 */
+    /** MDG 13 l.601-635 ; DPG 28 l.23 */
     comparaisonDesTailles: z.literal(true).optional(),
     /** DPG 28 l.23 ; EW 19 l.116 */
     drDuDefenseurImmobile: z.number().int().negative().optional(),
-    /** MDG 13 l.590-601 ; EER 014 l.68-105 */
+    /** MDG 13 l.588-599 ; EER 014 l.68-105 */
     feu: feuDeCoqueSchema.optional(),
     /** EER 014 l.115 ; DPG 28 l.25 */
     reparations: reparationsDeCoqueSchema.optional(),
     /** EER 014 l.85-93 */
     souffle: souffleDeCoqueSchema.optional(),
-    /** MDG 13 l.664-668 */
+    /** MDG 13 l.662-666 */
     shrapnelHit: executeesDe().optional(),
-    /** MDG 13 l.678-688 */
+    /** MDG 13 l.676-686 */
     tablesDeChute: tablesDeChuteSchema.optional(),
   },
   {

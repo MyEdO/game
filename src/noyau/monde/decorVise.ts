@@ -35,7 +35,7 @@ export function fermetureDe(scene: Scene, id: string, cat: Catalogue): Fermeture
   return batie && { p: verrousDe(batie), ouvert: porteBatieOuverte(scene, batie), batie };
 }
 
-/** Le corps inanimé de l'arête `w` de `scene`, sur son arête. VDM 09 l.303 */
+/** Le corps inanimé de l'arête `w` de `scene`, sur son arête. VDM 09 l.302 */
 export function corpsDeLArete(scene: Scene, w: WallSeg, cat: Catalogue): Combatant {
   const apparence = garanti(entreeDeLaCollection(cat['structureAppearance.json'] ?? [], apparenceDArete(scene, w), cat), idDeLaStructure(w), 'apparence de l’arête');
   return { ...inanimateCombatant({ id: idDeLaStructure(w), label: apparence.label, refId: apparence.id, bodyShape: 'structure' }, cat), pos: { x: w.x, y: w.y }, structureEdge: { x: w.x, y: w.y, side: w.side, z: w.z ?? 0 } };
@@ -82,7 +82,7 @@ export function propEnFeu(scene: Pick<Scene, 'flags'>, e: SceneEntity, cat: Cata
   return prop?.light?.feu && leFeuBrule(scene, e.id) ? prop : undefined;
 }
 
-/** La largeur de la flamme du décor `e`, en mètres : celle de la primitive de son type qui émet, à son échelle ; 0 sans elle. VDM 10 l.413-415 */
+/** La largeur de la flamme du décor `e`, en mètres : celle de la primitive de son type qui émet, à son échelle ; 0 sans elle. VDM 10 l.412-414 */
 export function largeurDeLaFlammeM(e: SceneEntity, cat: Catalogue): number {
   const flamme = entreeDe('props', e.decor?.id, cat)?.volume.primitives.find((p) => p.emet);
   if (!flamme) return 0;
