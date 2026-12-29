@@ -151,7 +151,7 @@ export const journeeDesReservistes = (ent: Entretien, jour: Jour, { nourris, ser
       for (const c of contagionsDesCouchages(service!.nuit, prise, h, dayIndex(debut), ent.cat)) ent.contagion(c);
     }
     const lignesDuJour = journeeDuHeros(h, {
-      gardeManger: nourris.has(h.id) || (!lieu && assure(ent, h)) ? vivresDuGroupe : vivresDuVoyageur(ent.get, h, tableDe(h), ent.cat), hasWater: eauAuLieu(ent, borne?.noeud.lieu) || (!lieu && assure(ent, h)), soigne: soigne(ent, jour, h, lieu, !nourriParSonTravail(ent, h.id, minuit)),
+      gardeManger: nourris.has(h.id) || (!lieu && assure(ent, h)) ? vivresDuGroupe : vivresDuVoyageur(ent.get, h, tableDe(h), ent.cat), hasWater: eauAuLieu(ent, borne?.noeud.lieu) || (!lieu && ent.abreuvees.has(ent.compagnieParHeros.get(h.id))), soigne: soigne(ent, jour, h, lieu, !nourriParSonTravail(ent, h.id, minuit)),
       joursEntreLesTestsDeFaim: joursEntreLesTestsDeFaim(ent.get, h.id),
     }, d, ent.gameTime, defer, ent.cat, ent.perdre);
     entretienDesPlaies(ent, h, d, defer);

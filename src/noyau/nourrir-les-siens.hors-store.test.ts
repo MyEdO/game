@@ -189,6 +189,19 @@ describe('le repas du Talent (LDB 10 l.864, l.915)', () => {
     expect(dit).toEqual([]);
   });
 
+  it('l’eau trouvée pour des jours désaltère le réserviste non logé, sans le nourrir (LSS 36 l.15)', () => {
+    const soifDeRolf = (eau: boolean) => {
+      const b = banc([bouche('Greta', 1)], { regles: { 'penurie-d-eau': true }, changer: ([greta]) => {
+        if (eau) greta.activeEffects = [{ label: 'Eau', bonus: 0, duration: { scale: 'adventure' }, eauAssuree: true }];
+      } });
+      b.setState((s) => ({ compagnies: avecLaReserve(s.compagnies, s.compagnieDuGroupe, () => [{ heros: voyageur(bouche('Rolf', 0), '4e'), lieu: null }]) }));
+      runDailyUpkeep(b.getState, b.setState, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} });
+      const [rolf] = b.getState().compagnies.flatMap((c) => c.reserve.map(({ heros }) => heros));
+      return [rolf.hunger?.days ?? 0, rolf.thirst?.days ?? 0];
+    };
+    expect([soifDeRolf(true), soifDeRolf(false)]).toEqual([[1, 0], [1, 1]]);
+  });
+
   it('qui choisit « rien » au repos ne mange ni du Talent ni des vivres assurés, et ne prend aucune place (#4770)', () => {
     const groupe = [pecheur(), bouche('Bert', 1), bouche('Carl', 2)];
     const auMatin = (changer?: Journee['changer']) => {
