@@ -23,7 +23,6 @@ import {
 import { blasonDeLaFaction, type Blason, type Jeu as JeuDeLHote } from './elements';
 import { departEnScene, precisionsDuDepart } from './enScene';
 import type { Pastille } from './pastille';
-import type { IdDeLieu } from '../lib/idDeLieu';
 import { quandDuMonde } from './projection';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };
@@ -71,7 +70,7 @@ function gestesDuLieu(s: Partie, monde: PlanMisEnPage, l: LieuMisEnPage, eclaire
 }
 
 /** Ce que le lieu `id` ouvre au groupe, hors le siège de son `tenant`, les premiers à leur icône, les autres comptés. */
-function ouvertures(s: Partie, id: IdDeLieu, tenant: string | null | undefined, cat: Catalogue): Pastille[] {
+function ouvertures(s: Partie, id: string, tenant: string | null | undefined, cat: Catalogue): Pastille[] {
   const liste = ouverturesAuGroupe({ ...s, catalogue: cat }, id).filter((o) => o.nom !== tenant).map(({ nom, icone }): Pastille => ({ nom, ...(icone && { icone }) }));
   const reste = liste.length - DITS;
   return reste > 1 ? [...liste.slice(0, DITS), { nom: t('ecran.voyage.autres', { n: reste }), pale: true }] : liste;
@@ -81,7 +80,7 @@ function ouvertures(s: Partie, id: IdDeLieu, tenant: string | null | undefined, 
 const ecuDe = (faction: string | null | undefined, cat: Catalogue): Blason => blasonDeLaFaction(entreeDe('factions', faction, cat) ?? {}, cat);
 
 /** À qui est le lieu `l` : `sien`, à la bande du groupe. */
-const enPossession = (s: Partie, l: LieuMisEnPage) => ({ id: lieuDuNoeud(l) as IdDeLieu, sien: l.tenant?.genre === 'compagnie' && l.tenant.id === s.compagnieDuGroupe, treve: false });
+const enPossession = (s: Partie, l: LieuMisEnPage) => ({ id: lieuDuNoeud(l), sien: l.tenant?.genre === 'compagnie' && l.tenant.id === s.compagnieDuGroupe, treve: false });
 
 /** Le lieu `l` choisi, dit au joueur ; de celui du groupe, dont la scène montre le reste, seul où aller. */
 function lieuChoisi(s: Partie, monde: PlanMisEnPage, l: LieuMisEnPage, eclaireur: EclaireurAuLieu, cat: Catalogue): QuartierChoisi {
@@ -96,11 +95,13 @@ function lieuChoisi(s: Partie, monde: PlanMisEnPage, l: LieuMisEnPage, eclaireur
   };
 }
 
-/** Qui tient le lieu `l`, et qui l'on y sait, chacun à son écu. */
+/** L'écu `icone` porte-t-il une couleur ou un emblème. */
+const seReconnait = (icone: string | Blason): boolean => typeof icone === 'string' || !!(icone.champ ?? icone.embleme);
+/** Qui tient le lieu `l`, si son écu se reconnaît, et qui l'on y sait, chacun au sien. */
 function bandesDuLieu(s: Partie, monde: PlanMisEnPage, l: LieuMisEnPage, cat: Catalogue): BandeDuLieu[] {
   const tenant = tenantDuLieu(s, monde, enPossession(s, l), cat, ecuDe);
   return [
-    ...(tenant ? [{ icone: tenant.icone, nom: tenant.nom, nombre: null }] : []),
+    ...(tenant && seReconnait(tenant.icone) ? [{ icone: tenant.icone, nom: tenant.nom, nombre: null }] : []),
     ...bandesAuLieu(s, monde, lieuDuNoeud(l)).ici.filter((c) => !tenant?.est(c)).map((c) => ({ icone: ecuDe(c.faction?.id, cat), nom: c.nom, nombre: c.effectif })),
   ];
 }
@@ -113,7 +114,7 @@ export function carteEnScene(s: Partie, monde: PlanMisEnPage, choisi: string | n
   const but = lieuDeLObjectif(s);
   const ouvert = monde.lieux.find((l) => l.id === choisi) ?? monde.lieux.find((l) => lieuDuNoeud(l) === but && voisins.has(but)) ?? monde.lieux.find((l) => l.ici) ?? monde.lieux[0];
   const nous = compagnieParId(s, s.compagnieDuGroupe);
-  const eclaireur = nous ? eclaireursEnVue({ ...s, catalogue: cat }, nous)(lieuDuNoeud(ouvert) as IdDeLieu) : { eclairer: null, eclaireur: null };
+  const eclaireur = nous ? eclaireursEnVue({ ...s, catalogue: cat }, nous)(lieuDuNoeud(ouvert)) : { eclairer: null, eclaireur: null };
   return {
     lieux: monde.lieux.map((l): LieuDeLaCite => {
       const id = lieuDuNoeud(l), offert = !l.ici && voisins.has(id);

@@ -113,7 +113,7 @@ export function ecuDe(faction: string | null | undefined, cat: Catalogue): strin
 }
 
 /** Qui tient le lieu `l` contre la bande, à son écu (`ecu`) : son nom, et si la compagnie `c` en est ; `null` : personne, elle-même, ou un camp ouvert. */
-export function tenantDuLieu(s: Partie, monde: PlanMisEnPage, l: Pick<LieuVuDuCamp, 'id' | 'sien' | 'treve'>, cat: Catalogue, ecu: typeof ecuDe = ecuDe): { nom: string; icone: string | Blason; est: (c: CompagnieDuPlan) => boolean } | null {
+export function tenantDuLieu(s: Partie, monde: PlanMisEnPage, l: Pick<LieuVuDuCamp, 'sien' | 'treve'> & { id: string }, cat: Catalogue, ecu: typeof ecuDe = ecuDe): { nom: string; icone: string | Blason; est: (c: CompagnieDuPlan) => boolean } | null {
   const tenant = monde.lieux.find((x) => lieuDuNoeud(x) === l.id)?.tenant;
   if (!tenant || l.sien || l.treve) return null;
   const parFaction = tenant.genre === 'faction';
@@ -121,7 +121,7 @@ export function tenantDuLieu(s: Partie, monde: PlanMisEnPage, l: Pick<LieuVuDuCa
 }
 
 /** Qui se trouve au lieu `l`, chacun à son écu (`ecu`) : son tenant, les bandes en vue ou vues là, l'éclaireur qui y est ; personne, si l'on y voit. */
-export function gensDuLieu(s: Partie, monde: PlanMisEnPage, l: Pick<LieuVuDuCamp, 'id' | 'sien' | 'treve' | 'aPortee' | 'eclaireur'>, cat: Catalogue, ecu: typeof ecuDe = ecuDe): Pastille[] {
+export function gensDuLieu(s: Partie, monde: PlanMisEnPage, l: Pick<LieuVuDuCamp, 'sien' | 'treve' | 'aPortee' | 'eclaireur'> & { id: string }, cat: Catalogue, ecu: typeof ecuDe = ecuDe): Pastille[] {
   const { ici, vues } = bandesAuLieu(s, monde, l.id), tenant = tenantDuLieu(s, monde, l, cat, ecu);
   const bandes = [...ici, ...vues].map((c): Pastille => ({
     icone: ecu(c.faction?.id, cat), nom: c.nom, ...(c.vueLe === undefined ? {} : { pale: true }),

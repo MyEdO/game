@@ -96,7 +96,7 @@ function ouverturesDuLieu(lieu: MapPlace, ctx: ConditionCtx, cat: Catalogue): Ou
 }
 
 /** Les établissements que le lieu `lieu` ouvre au groupe. PUR. */
-export function ouverturesAuGroupe(s: Jeu & CatalogueDeLaPartie, lieu: IdDeLieu): OuvertureDuLieu[] {
+export function ouverturesAuGroupe(s: Jeu & CatalogueDeLaPartie, lieu: string): OuvertureDuLieu[] {
   const place = placeById(s.worldMap!, lieu);
   return place ? ouverturesDuLieu(place, conditionCtxDe(s, s.compagnieDuGroupe), catalogueDu(s)) : [];
 }
@@ -112,14 +112,17 @@ function magieDuQuartier({ scene: { id } }: MapPlace, membres: readonly Combatan
 }
 
 /** Les éclaireurs de la compagnie `c`, à chaque lieu ; aucun sans `ReglageDuTour.eclaireurs`. PUR. */
-export function eclaireursEnVue(s: Jeu & CatalogueDeLaPartie, c: Compagnie): (lieu: IdDeLieu) => EclaireurAuLieu {
+export function eclaireursEnVue(s: Jeu & CatalogueDeLaPartie, c: Compagnie): (lieu: string) => EclaireurAuLieu {
   if (!s.reglageDuTour?.eclaireurs) return () => ({ eclairer: null, eclaireur: null });
-  const aEclairer = new Set(lieuxAEclairer(s, c)), eclaireur = meilleurEclaireur(s, c);
+  const aEclairer = lieuxAEclairer(s, c), eclaireur = meilleurEclaireur(s, c);
   const parti = c.eclaireur && effectifDeLaCompagnie(s, c.id).find((h) => h.id === c.eclaireur!.membre), enVoyage = parti ? nomDe(parti) : null;
-  return (lieu) => ({
-    eclairer: aEclairer.has(lieu) && eclaireur && c.eclaireur?.lieu !== lieu ? { geste: { verbe: 'envoyerUnEclaireur', args: [c.id, lieu] }, refus: refusDEnvoyerUnEclaireur(s, c.id, lieu), heros: eclaireur.heros, chances: eclaireur.chances } : null,
-    eclaireur: c.eclaireur?.lieu === lieu ? enVoyage : null,
-  });
+  return (lieu) => {
+    const cache = aEclairer.find((l) => l === lieu);
+    return {
+      eclairer: cache && eclaireur && c.eclaireur?.lieu !== cache ? { geste: { verbe: 'envoyerUnEclaireur', args: [c.id, cache] }, refus: refusDEnvoyerUnEclaireur(s, c.id, cache), heros: eclaireur.heros, chances: eclaireur.chances } : null,
+      eclaireur: c.eclaireur?.lieu === lieu ? enVoyage : null,
+    };
+  };
 }
 
 /** La carte vue du camp du groupe ; `null` sans camp (`campDe`). PUR. */
