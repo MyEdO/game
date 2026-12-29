@@ -25,7 +25,22 @@ import { deliberationDe, gouvernementEnPlace } from './villes';
 import { marcheDuLieu, placeById, type MapPlace } from './worldMap';
 import type { Jeu } from './etat';
 import { A, B, jouerLesOps } from './tourDeCampagne.testkit';
-import { auLieu, deJours, faits, fermer, garnison, groupeDe, guet, milice, partie, rouverte, rouverteAuLieu, sousLesFactionsDeTest, tour, veille } from '../bancDeLaGarde.testkit';
+import {
+  auLieu,
+  deJours,
+  faits,
+  fermer,
+  garnison,
+  groupeDe,
+  guet,
+  milice,
+  partie,
+  rouverte,
+  rouverteAuLieu,
+  sousLesFactionsDeTest,
+  tour,
+  veille,
+} from '../bancDeLaGarde.testkit';
 
 const [GUILDE_DE_TEST, ...AUTRES] = LIVRE_DES_FACTIONS['factions.json'];
 sousLesFactionsDeTest([{ ...GUILDE_DE_TEST, penchants: { commerce: 2 } }, ...AUTRES]);

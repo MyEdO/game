@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { paquetDuJeu } from '../../../src/noyau';
-import { abriDuRempart, jouerUnAssaut } from '../../../src/hote/assaut.testkit';
+import { jouerUnAssaut } from '../../../src/hote/assaut.testkit';
+import { abriDuRempart } from '../../../src/noyau/monde/rempart.testkit';
 import { contenu, partie } from '../skeggi';
 
 describe('la Fortification de la Dodvakt en combat', () => {

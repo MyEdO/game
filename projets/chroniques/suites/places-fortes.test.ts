@@ -6,7 +6,8 @@ import { paquetDuJeu } from '../../../src/noyau';
 import { cleDuNoeud } from '../../../src/data/schemas/grammaire/lieu';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { tableTotale } from '../../../src/lib/tableTotale';
-import { abriDuRempart, jouerUnAssaut } from '../../../src/hote/assaut.testkit';
+import { jouerUnAssaut } from '../../../src/hote/assaut.testkit';
+import { abriDuRempart } from '../../../src/noyau/monde/rempart.testkit';
 import { chroniques } from '../contenu';
 import { partie } from '../partie';
 

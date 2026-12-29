@@ -2,7 +2,15 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { EtablissementCompte } from './croissances';
-import { constructionPreferee, constructionsDebout, empechementDeBatir, prixDeLaConstruction, sommeDesConstructions, sortesABatir, type SiteDuChantier } from './constructions';
+import {
+  constructionPreferee,
+  constructionsDebout,
+  empechementDeBatir,
+  prixDeLaConstruction,
+  sommeDesConstructions,
+  sortesABatir,
+  type SiteDuChantier,
+} from './constructions';
 
 const CAT = catalogueDuProcessus();
 const sorte = (id: string) => sortesABatir(CAT).find((x) => x.id === id)!;
