@@ -51,7 +51,7 @@ const scene = { id: 'scene-P', label: 'Port', dimensions: { w: 2, h: 2 }, layers
 const PORT: PortProfile = { taille: 4, richesse: 4, production: [] } as PortProfile;
 const LOT_ENC = 40;
 
-/** Port + navire + offre ; le lot est acheté EN ENTIER (aucun +DR de lot partiel, MDG 15 l.339-341). */
+/** Port + navire + offre ; le lot est acheté EN ENTIER (aucun +DR de lot partiel, MDG 15 l.338-340). */
 function setupPort(party: Combatant[]): void {
   set({
     party, scene,

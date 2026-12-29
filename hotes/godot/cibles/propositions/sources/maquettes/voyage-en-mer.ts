@@ -1,8 +1,8 @@
 /**
  * Le voyage en mer (#4411) : une journée sur la mer des Griffes et son Test d'équipage, puis les arrêts qui la suspendent
  * (la relâche au port, le conseil de bord et sa paie, la fuite de vapeur) (`../../voyage.md`, sections `voyage-en-mer`,
- * `mer-*`). Tests d'équipage : MDG 14 l.10-32, l.61-65 ; vent : MDG 13 l.276-287 ; progression : MDG 15 l.78 ; relâche :
- * MDG 15 l.245, MDG 14 l.159-202 ; conseil de bord : MDG 14 l.139-178 ; fuite de vapeur : MDG 12 l.324-330 ;
+ * `mer-*`). Tests d'équipage : MDG 14 l.10-32, l.61-65 ; vent : MDG 13 l.275-286 ; progression : MDG 15 l.78 ; relâche :
+ * MDG 15 l.244, MDG 14 l.159-202 ; conseil de bord : MDG 14 l.139-178 ; fuite de vapeur : MDG 12 l.324-330 ;
  * `src/noyau/voyageEnMer/`, `PendingCouncil`, `resolveVesselWeek`, `tickCampaignVesselWeek` (`src/noyau/shipCrew.ts`) ;
  * cadence : `voyageEnVue` (`src/noyau/voyageEnVue.ts`).
  */

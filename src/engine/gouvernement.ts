@@ -13,7 +13,7 @@ import { PA_PER_SC, statusBudgetBrass, type Status } from './money';
 export type NiveauDImpot = z.output<typeof niveauDImpotSchema>;
 /** Ce qu'une ville fait de ses rues. */
 export type SoinDesRues = z.output<typeof soinDesRuesSchema>;
-/** Le Statut d'un ouvrier des rues. NADJ 05 l.441 */
+/** Le Statut d'un ouvrier des rues. NADJ 05 l.440 */
 const STATUT_D_UN_OUVRIER: Status = { tier: 'bronze', standing: 3 };
 /** Le Statut d'un seigneur. Valeur maison. LDB 09 l.91 */
 export const STATUT_D_UN_SEIGNEUR: Status = { tier: 'or', standing: 3 };
@@ -72,10 +72,10 @@ function enTete(voix: Readonly<Record<string, number>>): string | undefined {
 export const recettesDuJour = (habitants: number, { pistoles, imposes, joursParAn, impot }: { pistoles: number; imposes: number; joursParAn: number; impot: NiveauDImpot }): number =>
   Math.round(habitants * pistoles * (imposes / 100) * PART_DE_L_IMPOT[impot] * PA_PER_SC / joursParAn);
 
-/** Les ouvriers qui entretiennent les rues d'une ville de `habitants` âmes, un pour `parOuvrier` d'entre elles. MCLB 02 l.2304 */
+/** Les ouvriers qui entretiennent les rues d'une ville de `habitants` âmes, un pour `parOuvrier` d'entre elles. MCLB 02 l.2303 */
 export const ouvriersDesRues = (habitants: number, parOuvrier: number): number => Math.ceil(habitants / parOuvrier);
 
-/** Les gages de `ouvriers` ouvriers des rues par jour, en sous de cuivre. NADJ 05 l.441 */
+/** Les gages de `ouvriers` ouvriers des rues par jour, en sous de cuivre. NADJ 05 l.440 */
 export const gagesDesOuvriers = (ouvriers: number): number => ouvriers * statusBudgetBrass(STATUT_D_UN_OUVRIER.tier, STATUT_D_UN_OUVRIER.standing);
 
 /** L'issue qui l'emporte au gouvernement `g`, ses voix à ce que donnent `dites`, sinon à leurs penchants. `seigneurPresent` : son seigneur

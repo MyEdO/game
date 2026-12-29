@@ -69,7 +69,7 @@ export function joueContre(contre: Portee | undefined, source: SourceDeDegats | 
 }
 
 /** Les Types par lesquels une Immunité juge `source` : aucun pour un coup d'arme ; ceux de son Domaine pour un Sort qui en a,
- *  à défaut les siens ; et `magique` pour ce qui l'est. LDB 85 l.174 ; ZI 08 l.28 ; VDM 10 l.153 */
+ *  à défaut les siens ; et `magique` pour ce qui l'est. LDB 85 l.174 ; ZI 08 l.28 ; VDM 10 l.152 */
 function typesJugesParLImmunite(source: SourceDeDegats, cat: Catalogue): readonly string[] {
   if (PROVENANCES.coup.includes(source.provenance)) return [];
   const duDomaine = source.types.filter((t) => entreeDe('damageTypes', t, cat)?.domain);

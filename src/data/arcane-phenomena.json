@@ -21,7 +21,8 @@
           "dr": -1,
           "source": {
             "book": "vents-de-la-magie",
-            "page": 190
+            "page": 190,
+            "note": "VDM 14 l.26"
           }
         }
       ],
@@ -101,7 +102,8 @@
           },
           "source": {
             "book": "vents-de-la-magie",
-            "page": 190
+            "page": 190,
+            "note": "VDM 14 l.26"
           }
         }
       ],
@@ -152,7 +154,8 @@
           },
           "source": {
             "book": "vents-de-la-magie",
-            "page": 190
+            "page": 190,
+            "note": "VDM 14 l.26"
           }
         },
         {
@@ -165,7 +168,8 @@
           },
           "source": {
             "book": "vents-de-la-magie",
-            "page": 190
+            "page": 190,
+            "note": "VDM 14 l.26"
           }
         }
       ],
@@ -265,7 +269,8 @@
       ],
       "source": {
         "book": "vents-de-la-magie",
-        "page": 190
+        "page": 190,
+        "note": "VDM 14 l.34"
       }
     },
     {
@@ -305,7 +310,8 @@
       ],
       "source": {
         "book": "vents-de-la-magie",
-        "page": 190
+        "page": 190,
+        "note": "VDM 14 l.34"
       }
     },
     {
@@ -346,7 +352,8 @@
       ],
       "source": {
         "book": "vents-de-la-magie",
-        "page": 190
+        "page": 190,
+        "note": "VDM 14 l.34"
       }
     },
     {
@@ -386,7 +393,8 @@
       ],
       "source": {
         "book": "vents-de-la-magie",
-        "page": 190
+        "page": 190,
+        "note": "VDM 14 l.34"
       }
     },
     {
@@ -427,7 +435,8 @@
       ],
       "source": {
         "book": "vents-de-la-magie",
-        "page": 190
+        "page": 190,
+        "note": "VDM 14 l.34"
       }
     },
     {
@@ -468,7 +477,8 @@
       ],
       "source": {
         "book": "vents-de-la-magie",
-        "page": 190
+        "page": 190,
+        "note": "VDM 14 l.34"
       }
     },
     {
@@ -509,7 +519,8 @@
       ],
       "source": {
         "book": "vents-de-la-magie",
-        "page": 190
+        "page": 190,
+        "note": "VDM 14 l.34"
       }
     },
     {
@@ -549,7 +560,8 @@
       ],
       "source": {
         "book": "vents-de-la-magie",
-        "page": 190
+        "page": 190,
+        "note": "VDM 14 l.34"
       }
     }
   ],
@@ -587,7 +599,8 @@
           "dr": 1,
           "source": {
             "book": "vents-de-la-magie",
-            "page": 193
+            "page": 193,
+            "note": "VDM 14 l.136"
           }
         }
       ],
@@ -595,7 +608,8 @@
         "levelsPerYear": 1,
         "source": {
           "book": "vents-de-la-magie",
-          "page": 193
+          "page": 193,
+          "note": "VDM 14 l.137"
         }
       }
     },
@@ -632,7 +646,8 @@
           "dr": 1,
           "source": {
             "book": "vents-de-la-magie",
-            "page": 193
+            "page": 193,
+            "note": "VDM 14 l.136"
           }
         }
       ],
@@ -640,7 +655,8 @@
         "viaGrandVortex": true,
         "source": {
           "book": "vents-de-la-magie",
-          "page": 193
+          "page": 193,
+          "note": "VDM 14 l.137"
         }
       }
     },
@@ -716,7 +732,8 @@
           },
           "source": {
             "book": "vents-de-la-magie",
-            "page": 194
+            "page": 194,
+            "note": "VDM 14 l.160"
           }
         },
         {
@@ -738,14 +755,16 @@
           },
           "source": {
             "book": "vents-de-la-magie",
-            "page": 194
+            "page": 194,
+            "note": "VDM 14 l.160"
           }
         }
       ],
       "refractedWindsOnly": {
         "source": {
           "book": "vents-de-la-magie",
-          "page": 194
+          "page": 194,
+          "note": "VDM 14 l.161"
         }
       }
     },
@@ -782,7 +801,8 @@
           "dr": -2,
           "source": {
             "book": "vents-de-la-magie",
-            "page": 194
+            "page": 194,
+            "note": "VDM 14 l.167"
           }
         },
         {
@@ -792,7 +812,8 @@
           "dr": 2,
           "source": {
             "book": "vents-de-la-magie",
-            "page": 194
+            "page": 194,
+            "note": "VDM 14 l.167"
           }
         }
       ],
@@ -800,7 +821,8 @@
         "preventsJonctionSaturee": true,
         "source": {
           "book": "vents-de-la-magie",
-          "page": 194
+          "page": 194,
+          "note": "VDM 14 l.167"
         }
       }
     },
@@ -833,7 +855,8 @@
         "blocksPropagation": true,
         "source": {
           "book": "vents-de-la-magie",
-          "page": 194
+          "page": 194,
+          "note": "VDM 14 l.173"
         }
       }
     },
@@ -870,7 +893,8 @@
           "dr": 2,
           "source": {
             "book": "vents-de-la-magie",
-            "page": 194
+            "page": 194,
+            "note": "VDM 14 l.179"
           }
         }
       ],
@@ -879,7 +903,8 @@
         "whenOffLine": true,
         "source": {
           "book": "vents-de-la-magie",
-          "page": 194
+          "page": 194,
+          "note": "VDM 14 l.179"
         }
       }
     },
@@ -923,7 +948,8 @@
           },
           "source": {
             "book": "vents-de-la-magie",
-            "page": 195
+            "page": 195,
+            "note": "VDM 14 l.186"
           }
         }
       ],
@@ -931,7 +957,8 @@
         "max": 1,
         "source": {
           "book": "vents-de-la-magie",
-          "page": 195
+          "page": 195,
+          "note": "VDM 14 l.187"
         }
       }
     },
@@ -964,7 +991,8 @@
         "levelsPerYear": -1,
         "source": {
           "book": "vents-de-la-magie",
-          "page": 196
+          "page": 196,
+          "note": "VDM 14 l.212"
         }
       }
     },
@@ -1010,7 +1038,8 @@
           },
           "source": {
             "book": "vents-de-la-magie",
-            "page": 197
+            "page": 197,
+            "note": "VDM 14 l.221"
           }
         }
       ],
@@ -1050,7 +1079,8 @@
           "drMax": 3,
           "source": {
             "book": "vents-de-la-magie",
-            "page": 197
+            "page": 197,
+            "note": "VDM 14 l.243"
           }
         }
       ]
@@ -1088,7 +1118,8 @@
           "dr": 2,
           "source": {
             "book": "vents-de-la-magie",
-            "page": 197
+            "page": 197,
+            "note": "VDM 14 l.249"
           }
         }
       ]
@@ -1127,7 +1158,8 @@
           "drMax": 8,
           "source": {
             "book": "vents-de-la-magie",
-            "page": 198
+            "page": 198,
+            "note": "VDM 14 l.260"
           },
           "maison": "Le RAW donne une FOURCHETTE « de +2 à +8 DR selon les conditions de création de l'appui » sans cas général (contrairement à la Jonction tellurique, qui en énonce un). Arbitrage éditable : la BORNE BASSE fait défaut — jamais la valeur la plus favorable au lanceur."
         }
@@ -1137,7 +1169,8 @@
         "levelsPerMonth": 1,
         "source": {
           "book": "vents-de-la-magie",
-          "page": 198
+          "page": 198,
+          "note": "VDM 14 l.260"
         }
       }
     },
@@ -1180,7 +1213,8 @@
           "drMax": 5,
           "source": {
             "book": "vents-de-la-magie",
-            "page": 198
+            "page": 198,
+            "note": "VDM 14 l.266"
           }
         }
       ],
@@ -1190,7 +1224,8 @@
         "levelsPerMonth": 1,
         "source": {
           "book": "vents-de-la-magie",
-          "page": 198
+          "page": 198,
+          "note": "VDM 14 l.266"
         }
       }
     },
@@ -1234,7 +1269,8 @@
           "windRestricted": true,
           "source": {
             "book": "vents-de-la-magie",
-            "page": 198
+            "page": 198,
+            "note": "VDM 14 l.272"
           }
         }
       ],
@@ -1243,7 +1279,8 @@
         "levelsPerMonth": 1,
         "source": {
           "book": "vents-de-la-magie",
-          "page": 198
+          "page": 198,
+          "note": "VDM 14 l.272"
         }
       }
     },
@@ -1289,7 +1326,8 @@
           },
           "source": {
             "book": "vents-de-la-magie",
-            "page": 198
+            "page": 198,
+            "note": "VDM 14 l.278"
           }
         }
       ],
@@ -1339,7 +1377,8 @@
           "dr": 2,
           "source": {
             "book": "vents-de-la-magie",
-            "page": 192
+            "page": 192,
+            "note": "VDM 14 l.94"
           }
         }
       ],
@@ -1350,14 +1389,16 @@
         "difficulty": "difficile",
         "source": {
           "book": "vents-de-la-magie",
-          "page": 192
+          "page": 192,
+          "note": "VDM 14 l.94"
         }
       },
       "saturation": {
         "niveaux": 1,
         "source": {
           "book": "vents-de-la-magie",
-          "page": 192
+          "page": 192,
+          "note": "VDM 14 l.111"
         }
       },
       "overcastPerSpell": {
@@ -1367,7 +1408,8 @@
         },
         "source": {
           "book": "vents-de-la-magie",
-          "page": 192
+          "page": 192,
+          "note": "VDM 14 l.113"
         }
       }
     },
@@ -1412,7 +1454,8 @@
           },
           "source": {
             "book": "vents-de-la-magie",
-            "page": 191
+            "page": 191,
+            "note": "VDM 14 l.45"
           }
         }
       ]
@@ -1462,7 +1505,8 @@
           },
           "source": {
             "book": "vents-de-la-magie",
-            "page": 191
+            "page": 191,
+            "note": "VDM 14 l.62"
           }
         }
       ]
@@ -1505,7 +1549,8 @@
           },
           "source": {
             "book": "vents-de-la-magie",
-            "page": 200
+            "page": 200,
+            "note": "VDM 14 l.324"
           }
         },
         {
@@ -1520,7 +1565,8 @@
           },
           "source": {
             "book": "vents-de-la-magie",
-            "page": 200
+            "page": 200,
+            "note": "VDM 14 l.324"
           }
         }
       ]
@@ -1566,7 +1612,8 @@
           "maison": "Le RAW ne chiffre qu'un PLAFOND (« un bonus qui peut aller jusqu'à +3 DR », selon la teneur des débats) sans cas général : la borne BASSE du bonus vaut +1 DR par défaut, jamais la plus favorable au lanceur, et le site règle sa valeur dans [1, 3] (même convention que la Jonction tellurique).",
           "source": {
             "book": "vents-de-la-magie",
-            "page": 201
+            "page": 201,
+            "note": "VDM 14 l.353"
           }
         }
       ],
@@ -1580,7 +1627,8 @@
           },
           "source": {
             "book": "vents-de-la-magie",
-            "page": 201
+            "page": 201,
+            "note": "VDM 14 l.353"
           }
         }
       ]
@@ -1624,7 +1672,8 @@
           },
           "source": {
             "book": "vents-de-la-magie",
-            "page": 204
+            "page": 204,
+            "note": "VDM 14 l.408"
           }
         }
       ]
@@ -1670,7 +1719,8 @@
           "maison": "Le RAW ne chiffre qu'un PLAFOND (« un bonus qui peut aller jusqu'à +2 DR ») sans cas général : la borne BASSE du bonus vaut +1 DR par défaut, jamais la plus favorable au lanceur, et le site règle sa valeur dans [1, 2] (même convention que la Taverne d'Uli).",
           "source": {
             "book": "vents-de-la-magie",
-            "page": 205
+            "page": 205,
+            "note": "VDM 14 l.437"
           }
         }
       ]
@@ -1714,7 +1764,8 @@
           },
           "source": {
             "book": "vents-de-la-magie",
-            "page": 205
+            "page": 205,
+            "note": "VDM 14 l.437"
           }
         }
       ]
@@ -1758,7 +1809,8 @@
           },
           "source": {
             "book": "vents-de-la-magie",
-            "page": 207
+            "page": 207,
+            "note": "VDM 14 l.489"
           }
         }
       ]

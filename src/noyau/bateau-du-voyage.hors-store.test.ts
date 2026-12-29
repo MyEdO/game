@@ -79,10 +79,11 @@ poserLeBancDeLExpedition({
 const JEU = jeuAccompagne({ ...REGLAGE, duree: 30 });
 
 /** La route du comptoir aux ruines faite sur la rivière, à pied sinon, dans la région au profil `profilDuFleuve`. */
-function carteDuFleuve(profilDuFleuve: string): WorldMap {
+function carteDuFleuve(profilDuFleuve: string, habitees = false): WorldMap {
   const carte = carteAuSite({ rangee: RANGEES.profanee }, 1);
   return {
     ...carte,
+    places: carte.places.map((p) => (habitees && p.id === RUINES ? { ...p, site: undefined, taille: 1 } : p)),
     regions: [{ id: REGION, label: 'Le fleuve', profilDeVoyage: { id: profilDuFleuve as never }, provenanceDuProfilDeVoyage: { maison: 'Banc du bateau.' } }],
     routes: carte.routes.map((r) => ({ ...r, km: 8, voie: { id: 'fluvial' as const }, region: { id: REGION } })),
   };
@@ -92,8 +93,8 @@ const coqueDe = (vehicleId: string, uid: string, extra: Partial<BateauPossede> =
   ({ uid, nature: 'navire', vehicleId, ownerId: 'g1', location: { kind: 'au-lieu', ref: { lieu: COMPTOIR } }, items: [], jauges: {}, ...extra }) as Possession;
 
 /** Le groupe `g1` au comptoir, ses bateaux `siens` à quai. */
-function aQuai(siens: readonly Possession[], profilDuFleuve = AU_CALME): { o: PartieAuGroupe; c: string } {
-  const o = lancer(carteDuFleuve(profilDuFleuve), JEU, { 'voyage-etapes': true });
+function aQuai(siens: readonly Possession[], profilDuFleuve = AU_CALME, habitees = false): { o: PartieAuGroupe; c: string } {
+  const o = lancer(carteDuFleuve(profilDuFleuve, habitees), JEU, { 'voyage-etapes': true });
   o.partie.etat().recruterLeHeros(engage('g1'));
   const avec = rouverte(o, JEU, (data) => ({ ...data, possessions: [...(data.possessions ?? []), ...siens] as never }));
   avec.partie.etat().ouvrirLeLieu();
@@ -214,5 +215,15 @@ describe('réparer le bateau en route (Lustria 83 l.96)', () => {
     }
     const repare = garanti(banc.getState().possessions.find((p) => p.uid === 'b'), 'b', 'bateau') as BateauPossede;
     expect({ blessures: repare.wounds?.current, avaries: repare.conditions ?? [], heros: hero.wounds }).toEqual({ blessures: 7, avaries: [], heros: avant });
+  });
+
+  it.each([[false, { wounds: { current: 7, max: 10 }, avaries: [] }], [true, { wounds: { current: 3, max: 10 }, avaries: ['gouvernail-brise'] }]])('réparé en route, puis à quai d’un lieu habité (%s) : ce qui n’était réparé qu’en route est reperdu', (habite, attendu) => {
+    const { o, c } = aQuai([coqueDe(VOILIER, 'b', { wounds: { current: 3, max: 10 }, conditions: [{ id: 'gouvernail-brise', value: 1 }] as never })], AU_CALME, habite);
+    partir(o, c, VOILIER);
+    resoudreLeTour(o);
+    o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', on: 'navire', ops: [{ op: 'heal', amount: 4 }, { op: 'removeCondition', id: { id: 'gouvernail-brise' } }] } } } as never);
+    expect(sien(o, 'b')).toMatchObject({ wounds: { current: 7, max: 10 }, rafistolage: { blessures: 4 } });
+    arriver(o, c);
+    expect({ wounds: sien(o, 'b').wounds, avaries: (sien(o, 'b').conditions ?? []).map((x) => x.id) }).toEqual(attendu);
   });
 });

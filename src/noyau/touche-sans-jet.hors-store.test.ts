@@ -254,7 +254,7 @@ describe('la touche secondaire fait perdre au moins une Blessure, comme la prima
   const BOMBE = { ...ARC, qualities: [{ id: 'a-explosion', value: 4 }] } as Weapon;
   it.each([
     ['un Personnage', {}, BOMBE, 1],
-    ['une coque (MDG 13 l.605)', { bodyShape: 'vehicule', creatureId: 'coracle' }, BOMBE, 0],
+    ['une coque (MDG 13 l.603)', { bodyShape: 'vehicule', creatureId: 'coracle' }, BOMBE, 0],
     ['une arme sans Dégâts (LDB 62 l.76)', {}, { ...BOMBE, damage: { aucun: true } } as Weapon, 0],
   ] as const)('%s', (_n, victime, arme, attendu) => {
     expect(perte(victime, arme)).toBe(attendu);

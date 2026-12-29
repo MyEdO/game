@@ -9,7 +9,8 @@
     "codexOnly": true,
     "source": {
       "book": "livre-de-base",
-      "page": 132
+      "page": 36,
+      "note": "LDB 05 l.484"
     }
   },
   {
@@ -826,6 +827,7 @@
         "pool": false
       }
     ],
+    "sansSpecialisation": true,
     "source": {
       "book": "livre-de-base",
       "page": 132
@@ -3470,7 +3472,6 @@
         }
       ]
     },
-    "specs": [],
     "source": {
       "book": "livre-de-base",
       "page": 136
@@ -3503,7 +3504,6 @@
         }
       ]
     },
-    "specs": [],
     "source": {
       "book": "core-rulebook-5e",
       "page": 118,
@@ -8305,7 +8305,8 @@
     "desc": "Vous connaissez l'un des huit Domaines de Magie – Bête, Cieux, Mort, Feu, Métal, Ombres, Lumière ou Vie –, ou pratiquez un Savoir moins connu, comme la Magie naturelle ou la Nécromancie. Vous pouvez à présent mémoriser des Sorts du Domaine choisi pour le prix en PX suivant.\n\n| Nbre de Sorts actuellement connus | Coût en PX pour un nouveau sort |\n| --- | --- |\n| Bonus d'Intelligence x 1 | 100 PX |\n| Bonus d'Intelligence x 2 | 200 PX |\n| Bonus d'Intelligence x 3 | 300 PX |\n| Bonus d'Intelligence x 4 | 400 PX |\n| ... et ainsi de suite. |  |\n\nDonc, si votre Bonus d'Intelligence est de 4, les 4 premiers Sorts vous coûteront 100 PX chacun, puis 200 PX pour les 4 suivants, et ainsi de suite. Les règles complètes sur l'apprentissage de nouveaux Sorts se trouvent dans le Chapitre 8 : Magie. Dans des conditions normales, vous ne pouvez pas apprendre plus d'un Talent Magie des Arcanes (Domaine). De plus, vous ne pouvez pas apprendre les Talents Béni ou Invocation quand vous possédez le Talent Magie des Arcanes. Vous pouvez désapprendre ce Talent pour 100 PX, mais si vous le faites, vous perdez immédiatement tous vos Sorts.",
     "source": {
       "book": "livre-de-base",
-      "page": 140
+      "page": 140,
+      "note": "LDB 10 l.681"
     },
     "combat": {
       "castingKind": "arcane",
@@ -8378,7 +8379,8 @@
     "codexOnly": true,
     "source": {
       "book": "livre-de-base",
-      "page": 140
+      "page": 140,
+      "note": "LDB 10 l.703"
     },
     "combat": {
       "castingKind": "chaos",
@@ -11455,7 +11457,8 @@
     "specs": [],
     "source": {
       "book": "livre-de-base",
-      "page": 144
+      "page": 144,
+      "note": "LDB 10 l.968"
     },
     "combat": {
       "shieldAdvantage": true
@@ -12572,6 +12575,7 @@
       ]
     },
     "specsSource": "groupesDAppartenance",
+    "sansSpecialisation": true,
     "source": {
       "book": "livre-de-base",
       "page": 145
@@ -13191,7 +13195,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 35,
-          "note": "ADE II 02 l.929"
+          "note": "ADE II 02 l.926"
         }
       },
       {
@@ -21098,6 +21102,7 @@
         "label": "Assommante"
       }
     ],
+    "sansSpecialisation": true,
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 68,

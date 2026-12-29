@@ -92,7 +92,7 @@ export type Chiffrage = { ok: true; cout: number } | { ok: false; raison: Raison
  *  l'espèce (`interditALEspece`) ou que le héros ne peut apprendre (`incompatibiliteDe`), hors carrière d'un secret du métier
  *  (`secretFerme`), sans aucune de ses Carrières préalables (`carrieresPrealablesManquantes`), ou au plafond de la Focalisation qui réunit des Vents (`plafondDeFocalisation`), l'Augmentation est
  *  refusée ; le prix fixe d'un Talent (`prixFixeDUneAugmentation`) vaut partout.
- *  LDB 07 l.51-70, l.91 ; CRB 045 l.33-52 ; CRB 018 l.69 ; LDB 77 l.109 ; CRB 021 l.382, l.394 ; HEPG 38 l.9 ; VDM 03 l.600-611 */
+ *  LDB 07 l.51-70, l.91 ; CRB 045 l.33-52 ; CRB 018 l.69 ; LDB 77 l.109 ; CRB 021 l.382, l.394 ; HEPG 38 l.9 ; VDM 03 l.598-609 */
 export function coutDeLAugmentation(hero: Combatant, cible: CibleDAugmentation, inCareer = true, discount = 0, cat: Catalogue = catalogueDuProcessus()): Chiffrage {
   if (cible.kind === 'caracteristique' && caracteristiqueInexistante(hero, cible.char, cat)) return { ok: false, raison: { motif: 'caracteristiqueInexistante' } };
   if (cible.kind === 'competence' && interditALEspece(hero, 'skill', cible.competence, cat)) return { ok: false, raison: { motif: 'interditALEspece' } };
@@ -440,7 +440,7 @@ export function secretFerme(hero: Combatant, quoi: 'skill' | 'talent', id: strin
 }
 
 /** Les Carrières préalables de la Compétence `id` (`carrieresPrealables`), quand `hero` n'en a jamais porté une seule (`carrieresAtteintes`),
- *  ni une Carrière prise à sa place (`aLaPlaceDe`) ; `null` sinon. VDM 03 l.600-611 */
+ *  ni une Carrière prise à sa place (`aLaPlaceDe`) ; `null` sinon. VDM 03 l.598-609 */
 function carrieresPrealablesManquantes(hero: Combatant, id: string, cat: Catalogue): readonly string[] | null {
   const prealables = entreeDe('skills', id, cat)?.carrieresPrealables;
   if (!prealables) return null;

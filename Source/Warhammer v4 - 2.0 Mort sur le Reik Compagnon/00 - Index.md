@@ -71,7 +71,6 @@
 | FLUVIALE IMPÉRIALE 34                | La vie de marchand 70        | Partie 2 : la Mort venue du ciel 117       |
 | Histoire 34                          | Achat 70                     | Partie 3 : Frères en deuil 119             |
 | Bases 34                             | Vente 73                     | Récompenses 120                            |
-|                                      |                              |                                            |
 
 # CRÉDITS
 

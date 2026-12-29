@@ -206,9 +206,9 @@ Homme vaniteux avec un accent raffiné, Gustaf est sur la fin de la cinquantaine
 
 #### GUSTAF RECHTSHANDLER - MAÎTRE DU BARREAU (OR 1)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|
-| 4 | 26 | 26 | 28 | 29 | 64 | 31 | 48  | 62  | 51 | 42  | 11 |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 26 | 26 | 28 | 29 | 64 | 31 | 48  | 62  | 51 | 42  | 11 |
 
 **Compétences :** Divertissement (Discours) 62, Langue (Classique) 79, Langue (Guilde) 73, Marchandage 61, Perception 69, Recherche 78, Résistance 39, Résistance à l'alcool 34, Savoir (Loi) 87, Savoir (Nuln) 72, Savoir (Théologie) 67, Signes secrets (Guilde) 73, Subornation 61 **Traits :** Préjugé (Ceux qui le contredisent), Arme (Dague) +4
 
@@ -245,10 +245,10 @@ La Gravin a beaucoup de serviteurs, femmes de chambres, hommes d'armes, gardes d
 
 Si sa couverture est grillée, elle jurera dans son Bretonnien natal, son Reikspiel parfait n'étant plus qu'un souvenir, avant de battre en retraite à toute vitesse.
 
-|   | DOMINIQUE HERVEAUX - ASSASSIN (OR 1) |    |    |    |    |    |     |     |    |     |    |  |  |  |  |
-|---|--------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|--|
-| M | CC                                   | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |  |
-| 4 | 60                                   | 56 | 38 | 55 | 60 | 55 | 34  | 37  | 34 | 58  | 16 |  |  |  |  |
+|   | DOMINIQUE HERVEAUX - ASSASSIN (OR 1) |    |    |    |    |    |     |     |    |     |    |
+|---|--------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                                   | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 60                                   | 56 | 38 | 55 | 60 | 55 | 34  | 37  | 34 | 58  | 16 |
 
 **Compétences :** Athlétisme 75, Calme 46, Charme 81, Corps-à-corps (Base) 75, Corps-à-corps (Bagarre) 70, Discrétion (Urbain) 65, Divertissement (Interprétation) 69, Divertissement (Railleries) 63, Dressage (Serpent) 52, Emprise sur les animaux 44, Escalade 48, Escamotage 75, Esquive 76, Intimidation 47, Intuition 70, Marchandage 78, Perception 80, Ragot 74, Résistance 70, Soin aux animaux 47, Subornation 68
 
@@ -266,9 +266,9 @@ Gunni, Bart et Hans-Frederick se font passer pour des Morriens transportant un c
 
 #### GUNNI, BART ET HANS-FREDERICK - CONTREBANDIERS (BRONZE 3)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|--|
-| 4 | 34 | 31 | 43 | 45 | 44 | 38 | 36  | 28  | 45 | 28  | 16 |  |  |  |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 34 | 31 | 43 | 45 | 44 | 38 | 36  | 28  | 45 | 28  | 16 |
 
 **Traits :** Arme (Massues en os) +8
 
@@ -283,10 +283,10 @@ Morriens
 
 Josef Aufwiegler est le « corps » que les « Morriens » transportent dans leur cercueil. Aufwiegler est un agitateur recherché pour avoir incité à l'émeute à Nuln. Bien qu'il ait payé les contrebandiers pour le mener en lieu sûr, il ne s'attendait pas à être drogué, ni mis dans un cercueil, ou à être entouré par des Morriens à tête de crane à son réveil ! Quand il rouvre les yeux, confus et encore engourdi par les drogues, Josef panique.
 
-| JOSEF AUFWIEGLER - FAUTEUR DE TROUBLES (BRONZE 3) |    |    |    |    |    |    |     |     |    |     |    |  |  |  |
-|---------------------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| M                                                 | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-| 4                                                 | 45 | 40 | 31 | 28 | 38 | 37 | 25  | 46  | 33 | 73  | 10 |  |  |  |
+| JOSEF AUFWIEGLER - FAUTEUR DE TROUBLES (BRONZE 3) |    |    |    |    |    |    |     |     |    |     |    |
+|---------------------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| M                                                 | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4                                                 | 45 | 40 | 31 | 28 | 38 | 37 | 25  | 46  | 33 | 73  | 10 |
 
 **Traits :** Arme (Poings) +3
 
@@ -317,20 +317,19 @@ Les « Schmidt » sont épris l'un de l'autre. Pour le baron Freidrich, c'est la
 
 <span id="page-21-0" data-folio="20"></span>
 
-|   | FREIDRICH VON PFEIFRAUCHER - MAGNAT (OR 5) |    |    |    |    |    |     |     |    |     |   |  |  |  |  |
-|---|--------------------------------------------|----|----|----|----|----|-----|-----|----|-----|---|--|--|--|--|
-| M | CC                                         | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B |  |  |  |  |
-| 4 | 46                                         | 38 | 27 | 25 | 43 | 27 | 38  | 46  | 33 | 52  | 9 |  |  |  |  |
+|   | FREIDRICH VON PFEIFRAUCHER - MAGNAT (OR 5) |    |    |    |    |    |     |     |    |     |   |
+|---|--------------------------------------------|----|----|----|----|----|-----|-----|----|-----|---|
+| M | CC                                         | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B |
+| 4 | 46                                         | 38 | 27 | 25 | 43 | 27 | 38  | 46  | 33 | 52  | 9 |
 
 **Traits :** Arme (Poings) +2
 
 **Possessions :** habit de cour, bijoux valant 45 CO, 6 poèmes
 
-| HANNA LASTKAHN - BOURGEOIS (ARGENT 2) |    |    |    |    |    |    |     |     |    |     |    |  |  |  |
-|---------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| M                                     | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-| 4                                     | 31 | 33 | 31 | 31 | 41 | 36 | 32  | 46  | 36 | 40  | 12 |  |  |  |
-|                                       |    |    |    |    |    |    |     |     |    |     |    |  |  |  |
+| HANNA LASTKAHN - BOURGEOIS (ARGENT 2) |    |    |    |    |    |    |     |     |    |     |    |
+|---------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| M                                     | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4                                     | 31 | 33 | 31 | 31 | 41 | 36 | 32  | 46  | 36 | 40  | 12 |
 
 **Traits :** Arme (Poings) +3
 
@@ -340,10 +339,10 @@ Les « Schmidt » sont épris l'un de l'autre. Pour le baron Freidrich, c'est la
 
 Thomas est un homme puissant habitué à tout contrôler, que ce soit ses bateaux, ses réseaux de contrebande ou avec sa future femme. Ayant appris les infidélités de sa fiancée avec le Baron, il a fait appel à son oncle Mho, à Larz le dingue et à « Grosses Boucles » pour l'aider à lui apprendre certaines leçons importantes. Tous parlent avec des accents de la classe inférieure du Reikland.
 
-| THOMAS PRAHMHANDLER - MAÎTRE MARCHAND (OR 1) |    |    |    |    |    |    |     |     |    |     |    |  |  |
-|----------------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|
-| M                                            | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |
-| 4                                            | 37 | 38 | 39 | 42 | 42 | 46 | 35  | 50  | 44 | 50  | 15 |  |  |
+| THOMAS PRAHMHANDLER - MAÎTRE MARCHAND (OR 1) |    |    |    |    |    |    |     |     |    |     |    |
+|----------------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| M                                            | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4                                            | 37 | 38 | 39 | 42 | 42 | 46 | 35  | 50  | 44 | 50  | 15 |
 
 **Traits :** Armure (Cuirs) 1, Préjugé (Traitres), À distance
 
@@ -351,10 +350,10 @@ Thomas est un homme puissant habitué à tout contrôler, que ce soit ses bateau
 
 **Possessions :** 27 pistoles et 17 sous, beaux habits
 
-|   | MHO, LARZ ET « BOUCLES » - VOYOUS (BRONZE 3) |    |    |    |    |    |     |     |    |     |    |  |  |  |
-|---|--------------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| M | CC                                         | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-| 4 | 50                                         | 33 | 53 | 43 | 42 | 41 | 29  | 27  | 43 | 28  | 17 |  |  |  |
+|   | MHO, LARZ ET « BOUCLES » - VOYOUS (BRONZE 3) |    |    |    |    |    |     |     |    |     |    |
+|---|--------------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                                         | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 50                                         | 33 | 53 | 43 | 42 | 41 | 29  | 27  | 43 | 28  | 17 |
 
 **Compétences :** Corps-à-corps (Bagarre) 60, Corps-à-
 
@@ -392,10 +391,10 @@ Glimbrin apparaît dans quatre des aventures de la campagne **Nuits Agitées & D
 
 **Traits :** Préjugé (Bateliers), À distance (Tromblon) +8 (20), À distance (Fouet) +5 (6), Arme (Gourdin) +7
 
-|                                                               | BATELIERS (ARGENT 2) |    |    |    |    |    |    |    |    |    |    |  |  |  |
-|---------------------------------------------------------------|----------------------|----|----|----|----|----|----|----|----|----|----|--|--|--|
-| M<br>CC<br>CT<br>F<br>E<br>I<br>Agi<br>Dex Int<br>FM<br>Soc B |                      |    |    |    |    |    |    |    |    |    |    |  |  |  |
-| 4                                                             | 32                   | 37 | 52 | 54 | 51 | 47 | 32 | 33 | 28 | 35 | 17 |  |  |  |
+|                                                               | BATELIERS (ARGENT 2) |    |    |    |    |    |    |    |    |    |    |
+|---------------------------------------------------------------|----------------------|----|----|----|----|----|----|----|----|----|----|
+| M<br>CC<br>CT<br>F<br>E<br>I<br>Agi<br>Dex Int<br>FM<br>Soc B |                      |    |    |    |    |    |    |    |    |    |    |
+| 4                                                             | 32                   | 37 | 52 | 54 | 51 | 47 | 32 | 33 | 28 | 35 | 17 |
 
 **Traits :** Armure (Cuirs) 1, Préjugé (Cochers), Arme (Gourdin) +9
 
@@ -415,10 +414,10 @@ Glimbrin apparaît dans quatre des aventures de la campagne **Nuits Agitées & D
 
 <span id="page-23-0" data-folio="22"></span>Plantule est une halfling du distingué clan Pavéderonce d'Altdorf. Elle fuit actuellement ses responsabilités et cherche à gagner quelques pièces en jouant ou avec des ragots. Comme la plupart des Pavéderonce, elle a une diction impeccable et un accent de la haute bourgeoisie qui surprend ceux qui sont habitués à rencontrer des halflings du terroir.
 
-|   | HANS ORF - BOURGEOIS (ARGENT 2) |    |    |    |    |    |     |     |    |     |    |  |  |  |
-|---|---------------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| M | CC                              | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-| 4 | 34                              | 35 | 36 | 38 | 52 | 43 | 37  | 42  | 54 | 52  | 14 |  |  |  |
+|   | HANS ORF - BOURGEOIS (ARGENT 2) |    |    |    |    |    |     |     |    |     |    |
+|---|---------------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                              | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 34                              | 35 | 36 | 38 | 52 | 43 | 37  | 42  | 54 | 52  | 14 |
 
 **Traits :** Préjugé (Voleurs), Arme (Gourdin) +7
 
@@ -440,9 +439,9 @@ Oreille absolue, Petit
 
 #### SERVITEURS, BALAYEURS ET ÉQUIVALENTS - DOMESTIQUES (BRONZE 3)
 
-| M | CC CT |    | F  | E  | I  | Agi | Dex Int |    | FM | Soc B |    |  |
-|---|-------|----|----|----|----|-----|---------|----|----|-------|----|--|
-| 4 | 31    | 32 | 32 | 39 | 32 | 43  | 31      | 34 | 37 | 34    | 12 |  |
+| M | CC CT |    | F  | E  | I  | Agi | Dex Int |    | FM | Soc B |    |
+|---|-------|----|----|----|----|-----|---------|----|----|-------|----|
+| 4 | 31    | 32 | 32 | 39 | 32 | 43  | 31      | 34 | 37 | 34    | 12 |
 
 **Traits :** Arme (Seau/Outil/Plateau/Serpillière) +4
 

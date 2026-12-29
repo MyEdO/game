@@ -223,7 +223,7 @@ export function commencerLaSerieSubie(get: Get, set: SetFn, { cible, assaillant:
 /** Une attaque de la série d'attaques subies : `doAttack`, sa suite déclarée `subie`, une fois franchis le Test de Force
  *  Mentale de la Bénédiction de Protection de la cible et le Test de main de l'assaillant ; `franchis`, ceux qui le sont
  *  déjà. Un coup refusé ou renoncé est achevé et décompté par `poursuivreLaSerie`.
- *  LDB 41 l.142 ; AA 07 l.117 ; MDG 15 l.145, l.149 */
+ *  LDB 41 l.142 ; AA 07 l.117 ; MDG 15 l.144, l.148 */
 function attaqueDeLaSerie(get: Get, set: SetFn, assaillant: Combatant, cible: Combatant, franchis: readonly ('protection' | 'main')[] = []): SignalDeSuite {
   if (!franchis.includes('protection') && (gardeParFM(assaillant, cible, get().catalogue) || testAvantLHostilite(assaillant, cible))) {
     const coup: CoupRetenu = { mode: 'serie', franchis: ['protection'] };
@@ -245,7 +245,7 @@ function attaqueDeLaSerie(get: Get, set: SetFn, assaillant: Combatant, cible: Co
  *  d'action, la série se ferme (`fermerLaSerieSubie`) ; sinon l'assaillant qui perd son Action (`loseNextAction`) la
  *  voit décomptée sans être jouée (LDB 14 l.28), et l'attaque suivante part par `attaqueDeLaSerie`. Rend un
  *  `SignalDeSuite` : `MAIN_RENDUE` quand une fenêtre ou le Destin tient la main, `undefined` quand sa cible en est sortie.
- *  MDG 15 l.145, l.149 */
+ *  MDG 15 l.144, l.148 */
 export function poursuivreLaSerie(get: Get, set: SetFn): SignalDeSuite {
   if (get().pendingFateSave) return MAIN_RENDUE;
   const serie = garanti(get().serieSubie, 'serieSubie', 'série d’attaques subies');

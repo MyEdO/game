@@ -45,6 +45,7 @@ export const voyage = {
   'fleuve.sansBarreur': "Aucun batelier à la barre — le fleuve emporte l'embarcation à sa guise.",
   'fleuve.bateauCoule': '{nom} coule.',
   'fleuve.bateauCoule.enRoute': '{nom} coule. La compagnie finit le trajet à pied.',
+  'fleuve.rafistolage': '{nom} : ce qui a été réparé en route ne tient plus.',
   'fleuve.chavirageSansBarreur': 'Sans barreur, le bateau se renverse sous le vent violent et coule.',
   'fleuve.navigation': 'Navigation',
   'fleuve.cumulDeRedressement': '−5 cumulatif (Round {n})',

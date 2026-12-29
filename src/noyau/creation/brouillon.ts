@@ -229,7 +229,7 @@ export interface CreatorDraft
    *  (`adresseDeCreation.especeTirage`, `avecLeJetDuTalent`). LDB 05 l.484 ; CRB 006 l.29 */
   jetsDesTalents: Record<AdresseDeCreation, number[]>;
   /** L'adresse et le rang de relance du Talent tiré abandonné pour chaque Compétence prise à sa place, par id
-   *  (`withTalentAbandonne`) ; ce qui s'en tient se dérive (`echangesTenus`). VDM 03 l.600 */
+   *  (`withTalentAbandonne`) ; ce qui s'en tient se dérive (`echangesTenus`). VDM 03 l.598 */
   talentsAbandonnes?: Record<string, Pick<TirageDeTalentAFaire, 'adresse' | 'rang'>>;
   // 5) Possessions
   /** Les faces des d10 tombés de la bourse de départ, dans leur ordre (`draftWealth`), gardées au changement de carrière.
@@ -926,10 +926,10 @@ export function avecLeJetDeLAstre(d: CreatorDraft, astre: Astre, jet: number, ca
 export const astrologieTiree = (d: CreatorDraft): boolean => d.ascendant !== undefined;
 
 /** Ce qui prédit la mort du héros du brouillon `d` : le Talent, sa table, et la rangée du jet tombé ; `undefined` sans
- *  Talent, ou quand le sien nomme déjà sa prédiction. LDB 10 l.315 ; CRB 021 l.203 */
+ *  Talent. LDB 10 l.315 ; CRB 021 l.203 */
 export function destineeDuBrouillon(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { talentId: string; table: string; rangee: ReturnType<typeof rangeesNommees>[number]['rangee'] | undefined } | undefined {
   const talent = draftSpecies(d, cat) && talentDeDestinee(probeHero(d, true, false, cat), cat);
-  if (!talent || talent.spec) return undefined;
+  if (!talent) return undefined;
   const { id } = talent.table;
   const rangee = d.jetDeLaDestinee === undefined ? undefined : findTableEntry(findEffectTableById(id, cat).entries, d.jetDeLaDestinee).id;
   return { talentId: talent.talentId, table: id, rangee: rangeesNommees(cat).find((r) => r.rangee.id === rangee)?.rangee };
@@ -960,7 +960,7 @@ export function utilisationsOctroyees(d: CreatorDraft, cat: Catalogue = catalogu
 
 // ── 4) Compétences & Talents ──
 /** Les Compétences qui se prennent contre un Talent tiré (`contreUnTalentAleatoire`) et leurs points, ouvertes à l'espèce du
- *  brouillon (`interditALEspece`), hors de celles qu'ouvre le Niveau 1 de sa carrière. VDM 03 l.600-611 */
+ *  brouillon (`interditALEspece`), hors de celles qu'ouvre le Niveau 1 de sa carrière. VDM 03 l.598-609 */
 export function echangesOfferts(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { id: string; points: number }[] {
   const deCarriere = new Set(skillSlots(ligneDuBrouillon(d, cat), 1, cat).flatMap((s) => s.options.map((o) => o.optionId)));
   return collectionDuCatalogue('skills', cat).flatMap(({ id, contreUnTalentAleatoire: points }) =>
@@ -968,7 +968,7 @@ export function echangesOfferts(d: CreatorDraft, cat: Catalogue = catalogueDuPro
 }
 
 /** Les échanges que le brouillon tient parmi les tirages `tires` : la Compétence offerte (`echangesOfferts`), ses points et
- *  l'adresse du Talent abandonné, encore lu au rang où il l'a été. VDM 03 l.600 */
+ *  l'adresse du Talent abandonné, encore lu au rang où il l'a été. VDM 03 l.598 */
 function echangesTenus(d: CreatorDraft, tires: readonly TalentDEspece[], cat: Catalogue): { id: string; points: number; adresse: AdresseDeCreation }[] {
   const { talentsAbandonnes } = d;
   if (!talentsAbandonnes) return [];
@@ -980,7 +980,7 @@ function echangesTenus(d: CreatorDraft, tires: readonly TalentDEspece[], cat: Ca
 
 /** Les Talents d'espèce du brouillon (`resolveSpeciesTalentsDetail`) : ses choix, ses jets tombés (`jetsDesTalents`), et la
  *  relance d'un doublon que sa procédure impose (`talentEnDoublon`) ; ses `echanges` tenus, dont le Talent abandonné
- *  n'est ni acquis, ni un doublon, ni l'original d'un autre. LDB 05 l.484 ; CRB 006 l.29 ; VDM 03 l.600 */
+ *  n'est ni acquis, ni un doublon, ni l'original d'un autre. LDB 05 l.484 ; CRB 006 l.29 ; VDM 03 l.598 */
 function talentsDEspece(d: CreatorDraft, cat: Catalogue): { talents: (TalentDEspece & { abandonne: boolean })[]; aTirer: TirageDeTalentAFaire[]; echanges: ReturnType<typeof echangesTenus> } {
   const sp = draftSpecies(d, cat);
   if (!sp) return { talents: [], aTirer: [], echanges: [] };
@@ -1004,7 +1004,7 @@ function talentsDEspece(d: CreatorDraft, cat: Catalogue): { talents: (TalentDEsp
 
 /** Ce qui ferme la Compétence `competence` prise contre le Talent tiré à `adresse` : ce que le brouillon tient d'incompatible
  *  (`incompatibiliteDe`), ses Talents et chaque Compétence où il a posé des points ; ou, l'échange rendu, un tirage du même
- *  Talent au-delà de son Maxi (`auMaxi`) ; `null` sans rien. VDM 03 l.523, l.600 ; LDB 10 l.18 */
+ *  Talent au-delà de son Maxi (`auMaxi`) ; `null` sans rien. VDM 03 l.522, l.598 ; LDB 10 l.18 */
 export function refusDeLEchange(d: CreatorDraft, competence: string, adresse: AdresseDeCreation, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const posees = [
     ...d.speciesPlus5, ...d.speciesPlus3,
@@ -1021,7 +1021,7 @@ export function refusDeLEchange(d: CreatorDraft, competence: string, adresse: Ad
 
 /** Abandonne le Talent tiré à `adresse` contre la Compétence `competence` (`echangesOfferts`), ou le reprend (`null`) ; un même
  *  Talent ne s'abandonne qu'une fois. Une Compétence non offerte ou une adresse sans Talent tombé laisse le brouillon
- *  INCHANGÉ. VDM 03 l.600 */
+ *  INCHANGÉ. VDM 03 l.598 */
 export function withTalentAbandonne(d: CreatorDraft, competence: string, adresse: AdresseDeCreation | null, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
   const cede = talentsDEspece(d, cat).talents.find((x) => x.tirage?.adresse === adresse)?.tirage;
   if (adresse !== null && !(cede && echangesOfferts(d, cat).some((e) => e.id === competence))) return d;
@@ -1397,8 +1397,8 @@ export function desDesDotations(d: CreatorDraft, cat: Catalogue = catalogueDuPro
  *  (`emplacementTranche`) — gate de `validateStep('trappings')`. */
 export function unresolvedTrappingSlots(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): string[] {
   if (!draftLevel(d, 1, cat)) return [];
-  return emplacementsDeDotation(dotationsDuBrouillon(d, cat))
-    .filter((e) => estEmplacementRacine(e) && !emplacementTranche(e, d.trappingChoices ?? {}))
+  return emplacementsDeDotation(dotationsDuBrouillon(d, cat), cat)
+    .filter((e) => estEmplacementRacine(e) && !emplacementTranche(e, d.trappingChoices ?? {}, cat))
     .map((e) => trappingRefLabel(e.ref, cat));
 }
 
@@ -1897,7 +1897,7 @@ function refusDesCompetencesDeRace(d: CreatorDraft, cat: Catalogue): RaisonDuRef
 }
 /** Entrées d'espèce « A ou B » : un choix requis quand il y en a ; puis l'utilisation de chaque Talent d'espèce octroyé
  *  qui la laisse au choix (`utilisationsOctroyees`) ; enfin, un échange tenu contre un Talent tiré, refusé
- *  (`refusDeLEchange`). LDB 05 l.484 ; LDB 09 l.40 ; LDB 10 l.17-18 ; VDM 03 l.523 */
+ *  (`refusDeLEchange`). LDB 05 l.484 ; LDB 09 l.40 ; LDB 10 l.17-18 ; VDM 03 l.522 */
 function refusDesTalentsDeRace(d: CreatorDraft, cat: Catalogue): RaisonDuRefus | null {
   const ouvert = speciesTalentChoiceEntries(d, cat).find((e) => d.speciesTalentChoices[e.adresse] == null);
   if (ouvert) return { motif: 'optionAChoisir', option: dataLabel(advancementLabel('talents', ouvert.ref, cat)) };

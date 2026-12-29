@@ -1,5 +1,5 @@
 /** Une maladie portée vit chaque minute de l'horloge une fois, et son cycle chaque minuit une fois, quel que soit le découpage du
- *  pas, en bataille comme hors d'elle. LDB 20 l.10-14, l.200, l.212 ; MSRC 16 l.140 ; MDG 14 l.220 ; EDOC 09 l.21 ; #7270 */
+ *  pas, en bataille comme hors d'elle. LDB 20 l.10-14, l.200, l.212 ; MSRC 16 l.134 ; MDG 14 l.220 ; EDOC 09 l.21 ; #7270 */
 import { describe, expect, it } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Coeur } from '../engine/modeleDeProgression';

@@ -65,7 +65,7 @@ export function sautsDuTour(scene: Scene | null, battle: BattleState, c: Combata
 }
 
 /** Le Test de saut qui prend l'Action est refusé quand elle n'est pas à prendre, ou due à une Prière. LDB 13 l.86-88 ;
- *  LDB 40 l.74 ; CRB 034 l.17 */
+ *  LDB 40 l.71 ; CRB 034 l.17 */
 function refusDuTestDeSaut(battle: BattleState, c: Combatant, cat: Catalogue): RaisonDuRefus | null {
   if (battle.acted) return { motif: 'testSansAction', qui: nomDe(c), test: 'saut' };
   return refusActionIndisponible(battle, c, cat) ?? refusPriereImposee(c);

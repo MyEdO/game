@@ -213,7 +213,7 @@ function ouvrageDeLObjet({ catalogue: cat }: EtatLu, it: ItemInstance): Extract<
   return cote && cote.materialsBrass !== null ? { dr: cote.dr, materiaux: cote.materialsBrass } : undefined;
 }
 
-/** Ce que `champs` disent de la mort de `c`. ADE II 02 l.829 ; VDM 09 l.465 */
+/** Ce que `champs` disent de la mort de `c`. ADE II 02 l.826 ; VDM 09 l.464 */
 function mortDe(s: EtatLu, c: Combatant, champs: RevelationAuLanceur['champs'] = []): MortRevelee {
   const deces = garanti(c.deces, c.id, 'décès');
   const auteurId = auteurDeLaCause(deces), entite = entiteDeLaCause(deces), auteur = auteurId ? acteursEnJeu(s).find((x) => x.id === auteurId) : undefined;
@@ -236,7 +236,7 @@ function corpsDeLaScene(s: EtatLu): Combatant[] {
   return [...acteurs, ...personnesHorsJeu(s)];
 }
 
-/** Les morts à `metres` au plus de `porteur`, tombés depuis `mois` mois au plus. VDM 09 l.465 */
+/** Les morts à `metres` au plus de `porteur`, tombés depuis `mois` mois au plus. VDM 09 l.464 */
 function mortsAutour(s: EtatLu, porteur: Combatant, metres: number, mois: number): Combatant[] {
   const { scene, catalogue } = s, centre = caseDuRegard(s, porteur);
   if (!scene || !centre) return [];
@@ -374,7 +374,7 @@ export const pnjsAReveler = (s: Jeu, spell: Pick<SpellData, 'effects'>): Combata
   (opsRetenues(spell.effects, (n) => (n.op === 'reveler' && (n.quoi === 'personne' || n.quoi === 'parole')) || n.op === 'detourneDeLAuteur').next().done ? [] : pnjsEnVue(s));
 
 /** Fait parler `cible`, ou la personne connue `connu`, où qu'elle soit : son dialogue s'ouvre hors d'un combat, sinon elle livre un indice que le groupe
- *  ignore, à défaut rien. LDB 48 l.522 ; VDM 07 l.382 ; VDM 09 l.473 ; ADE I 04 l.125 */
+ *  ignore, à défaut rien. LDB 48 l.522 ; VDM 07 l.382 ; VDM 09 l.472 ; ADE I 04 l.125 */
 function faireParler(get: Get, set: Set, lanceur: Combatant, cible: Combatant, connu: string | undefined): FaitRevele {
   const s = get(), loin = connu === undefined ? undefined : [...personnesRencontrees(s, {}, lanceur), ...personnesRencontrees(s, { morts: true }, lanceur)].find((p) => p.id === connu);
   const scene = loin?.scene ?? s.scene, id = loin?.entite.id ?? cible.id, nom = loin?.label ?? (connu === undefined ? nomEnVue(s, cible.id) ?? nomDe(cible) : nomDe(garanti(placeDuHeros(s, connu), connu, 'recherché du monde').heros));

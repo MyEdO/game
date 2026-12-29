@@ -2,7 +2,7 @@
  * La cible `navire` d'un EffectOp (#1652) : la COQUE du navire de campagne — sa coque de trajet quand un
  * voyage la porte, sinon sa coque bâtie depuis `vessel` (l'escale). Les ops de NAVIRE (`OPS_DU_NAVIRE`,
  * `engine/ops.ts`) s'y résolvent ici, les autres passent par `applyLeafOps` sur cette coque, puis ses
- * Blessures sont persistées sur `vessel.wounds`. MDG 15 l.83-125, l.132-262
+ * Blessures sont persistées sur `vessel.wounds`. MDG 15 l.83-124, l.131-261
  */
 import {
   entreeDeConsequencePerdue,
@@ -37,7 +37,7 @@ import { faitsDeCargaison, lotsIllicites, nomDuNavire } from './carriers';
 import { isRation, retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
 import { ecrireLesPorteurs } from './monde/carrier';
 import { compagnieDeLaPossession, membreParId, porteurDuFlow, possessionLaOuEstLeGroupe } from './compagnies';
-import { bateauDeLaCompagnie, coqueDuBateau, type BateauPossede } from './bateauDuVoyage';
+import { bateauDeLaCompagnie, coqueDuBateau, repareEnRoute, type BateauPossede } from './bateauDuVoyage';
 import { changerLesEtapes, quitterLeBateau, voyageursDuHeros } from './voyageursDuTrajet';
 import { detruireLaPossession } from './possessionsFlow';
 import type { IdDeCompagnie } from './designations';
@@ -120,10 +120,14 @@ export function bateauVise(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: str
 function coqueDuBateauVise(get: Get, set: Set, compagnie: IdDeCompagnie, bateau: BateauPossede): CoqueVisee {
   const coque = coqueDuBateau(bateau, get().catalogue);
   const persister = (): void => {
-    set((s) => ({ possessions: s.possessions.map((p) => (p.uid === bateau.uid && p.nature === 'navire' ? garderLaCoque(p, coque, get().catalogue) : p)) }));
+    const enRoute = get().tourDeCampagne?.trajets[compagnie]?.bateau === bateau.uid;
+    set((s) => ({ possessions: s.possessions.map((p) => {
+      if (p.uid !== bateau.uid || p.nature !== 'navire') return p;
+      const garde = garderLaCoque(p, coque, get().catalogue);
+      return enRoute ? repareEnRoute(p, garde) : garde;
+    }) }));
     if (coque.wounds.current > 0 || get().possessions.find((p) => p.uid === bateau.uid)?.destroyed) return;
     const nom = nomDe(coque);
-    const enRoute = get().tourDeCampagne?.trajets[compagnie]?.bateau === bateau.uid;
     get().ecrireAuJournal(entreeDeNarration(t(enRoute ? 'fleuve.bateauCoule.enRoute' : 'fleuve.bateauCoule', { nom })));
     get().ecrireAuJournal(detruireLaPossession(get, set, bateau.uid, { libelle: nom }));
     if (!enRoute) return;
@@ -212,7 +216,7 @@ export function tenirLesBetesDuNavire(get: Get, set: Set, mortes: readonly Comba
 }
 
 /** Le RÉFÉRENT des formules du navire de campagne : sa coque, sa Taille (longueur, MDG 12 l.56) et la valeur de
- *  sa cargaison (MDG 15 l.247) ; `null` sans navire de campagne à coque. PUR. */
+ *  sa cargaison (MDG 15 l.246) ; `null` sans navire de campagne à coque. PUR. */
 export function referentDuNavire(s: Jeu & Partial<CatalogueDeLaPartie>): Referent | null {
   const visee = navireVise(s);
   return visee && referentDeLaCoque(() => s, visee.coque, catalogueDu(s));
@@ -221,7 +225,7 @@ export function referentDuNavire(s: Jeu & Partial<CatalogueDeLaPartie>): Referen
 /** Référent d'une valeur de scène sans combattant (valeur liée `effets/ops.lierLaSuite`, op de la bourse du groupe, prix d'un
  *  service) payée par la cotisation `portee` : le navire de campagne (Taille, valeur de la cargaison) quand il y en a un,
  *  sinon le meneur du groupe, sinon, à la cotisation de la compagnie, son premier membre vivant ; `undefined` sans
- *  personne. MDG 15 l.246-247 ; MyEdO/game#5251 ; PUR. */
+ *  personne. MDG 15 l.245-246 ; MyEdO/game#5251 ; PUR. */
 export function referentDeScene(s: Jeu & Partial<CatalogueDeLaPartie>, portee?: PorteeDeCotisation): Referent | undefined {
   const porteur = meneurDuMonde(s) ?? (portee === 'compagnie' ? membresDeLaCotisation(s, portee).find((h) => !h.dead) : undefined);
   return porteur && (referentDuNavire(s) ?? referentDuHeros(s, porteur));
@@ -394,7 +398,7 @@ export const TABLES = {
 
 type DesTombes = ReadonlyMap<string, number> | undefined;
 
-/** Le lot trouvé en mer : sa marchandise de saison et son prix de base. MDG 15 l.163, l.169, l.404-436 */
+/** Le lot trouvé en mer : sa marchandise de saison et son prix de base. MDG 15 l.162, l.168, l.403-435 */
 const cargaisonTrouvee = (s: Jeu & CatalogueDeLaPartie, des: DesTombes) => surLesDesTombes(des, (tirer) => {
   const { gameTime, catalogue } = s;
   const saison = currentSeason(gameTime, catalogue);
@@ -402,7 +406,7 @@ const cargaisonTrouvee = (s: Jeu & CatalogueDeLaPartie, des: DesTombes) => surLe
   return { cargoId: cargo.id, basePriceGold: cargoBasePrice(cargo, saison, tirer('prix', t('lm.de.prix', { cargaison: cargo.label })), catalogue) };
 });
 
-/** Le port où se touche une commission. MDG 15 l.260 */
+/** Le port où se touche une commission. MDG 15 l.259 */
 const portDeLaCommission = (s: Jeu & CatalogueDeLaPartie, des: DesTombes) => surLesDesTombes(des, (tirer) => autrePortAuHasard(s, tirer('port', t('op.marche.dePort'))));
 
 /** Ce que rendent des dés que la porte a tous fait tomber (`deQuiManque`). */
@@ -411,7 +415,7 @@ function tombe<T>(tire: { manque: DemandeDe } | { manque?: undefined; rendu: T }
   return tire.rendu;
 }
 
-/** La variation d'effectif que porte l'op `o`, ses dés posés. MDG 15 l.161-165, l.245 ; MDG 14 l.293-302 */
+/** La variation d'effectif que porte l'op `o`, ses dés posés. MDG 15 l.160-164, l.244 ; MDG 14 l.293-302 */
 const variationDEquipage = (s: Jeu, coque: Combatant, o: Extract<OpABord, { op: 'equipage' }>, cat: Catalogue): number =>
   (o.perdusPct !== undefined ? -Math.round(shipboardSouls(s).crew * o.perdusPct / 100)
     : Math.round(resolveFormula(o.delta, referentDeLaCoque(() => s, coque, cat), undefined, undefined, undefined, undefined, undefined, undefined, cat)));
@@ -419,7 +423,7 @@ const variationDEquipage = (s: Jeu, coque: Combatant, o: Extract<OpABord, { op: 
 /** Change l'effectif de `delta` marins (`applyVesselCrewLoss`), une perte aux postes que désigne la face `faceDuPoste` ; un gain au rôle `roleId`, au rôle par défaut
  *  (`roleParDefaut`) sans lui, entre au roster `crew`, ou à `recueillisSansSolde` jusqu'au prochain port ou au terme
  *  de la durée `sansSolde` (`jusqua`) ; un gain que les places ne portent pas en entier le dit (`entreeSansObjet`).
- *  MDG 15 l.161, l.165, l.257 ; MDG 14 l.15, l.293-302 */
+ *  MDG 15 l.160, l.164, l.256 ; MDG 14 l.15, l.293-302 */
 function changerLEquipage(get: Get, set: Set, coque: Combatant, delta: number, roleId: string | undefined, sansSolde: 'jusquAuPort' | DureeEnJours | undefined, faceDuPoste: number | undefined, source: SourceDuFait | undefined, cat: Catalogue): EntreeDuJournal[] {
   const terme = sansSolde === undefined || sansSolde === 'jusquAuPort' ? {} : { jusqua: Math.round(get().gameTime + dureeEnJours(sansSolde, cat) * MINUTES_PER_DAY) };
   const { applique, variation } = applyVesselCrewLoss(get, set, -delta, delta <= 0 ? { postes: postesPerdus(get(), -delta, faceDuPoste) } : {
@@ -450,7 +454,7 @@ type RegistresDuRetour = Pick<CampaignVessel, RegistreDuBord>;
 
 /** SCINDE un événement à liaison d'équipage `cle` : le `retrait` (première étape, qui définit les marins enlevés) et
  *  la `suite`, dont les retours relisent `cle`. Refuse, avant que rien ne s'applique, une forme que les retours ne
- *  sauraient pas lier. PUR. MDG 15 l.245 */
+ *  sauraient pas lier. PUR. MDG 15 l.244 */
 export function scinderLeRetourDesMarins(flow: Flow, cle: string): { retrait: Flow; suite: Flow } {
   const [premier, ...etapes] = flow.kind === 'sequence' ? flow.etapes : [];
   const effet = premier?.kind === 'effet' ? premier.effet : undefined;
@@ -470,7 +474,7 @@ export function scinderLeRetourDesMarins(flow: Flow, cle: string): { retrait: Fl
 }
 
 /** Les retours `{tire: cle}` de `suite` liés aux postes perdus entre les registres `avant` et `apres` le retrait, à la
- *  minute `maintenant`. Immuable. MDG 15 l.245 */
+ *  minute `maintenant`. Immuable. MDG 15 l.244 */
 export function lierLesRetoursDesMarins(suite: Flow, cle: string, avant: RegistresDuRetour, apres: RegistresDuRetour | null, maintenant: number, cat: Catalogue): Flow {
   const pertes = Math.max(0, nombreDInscrits(avant) - (apres ? nombreDInscrits(apres) : 0));
   const retours = opsDeRetourDEquipage(avant, apres, pertes, maintenant, cat);
@@ -478,7 +482,7 @@ export function lierLesRetoursDesMarins(suite: Flow, cle: string, avant: Registr
 }
 
 /** Les postes (rôle, terme) débités entre les deux registres, puis les marins génériques, à hauteur du retour, chaque
- *  rôle jugé sous `cat` ; un recueilli à terme revient pour les jours qui lui restent à `maintenant`. MDG 15 l.161, l.245 */
+ *  rôle jugé sous `cat` ; un recueilli à terme revient pour les jours qui lui restent à `maintenant`. MDG 15 l.160, l.244 */
 export function opsDeRetourDEquipage(avant: RegistresDuRetour | null, apres: RegistresDuRetour | null, nombre: number, maintenant: number, cat: Catalogue): GameOp[] {
   const retours: GameOp[] = [];
   let restants = nombre;
@@ -517,7 +521,7 @@ export function faitsDesVivres(coque: Combatant, avant: readonly LotDeVivres[], 
 
 /** Gâte `pct` % des provisions à bord : les rations de chaque héros (`retirerLesUnites`), puis chaque vivre de la cale
  *  (`vessel.provisions`, du lot le plus vieux au plus jeune) sur la coque `coque`, arrondi à l'entier inférieur par vivre
- *  et par héros, leurs faits dits sous `source`. MDG 15 l.147 */
+ *  et par héros, leurs faits dits sous `source`. MDG 15 l.146 */
 function gaterLesProvisions(get: Get, set: Set, coque: Combatant, pct: number, source: SourceDuFait | undefined, cat: Catalogue): EntreeDuJournal[] {
   const lignes: EntreeDuJournal[] = [];
   const restes = Object.fromEntries(get().party.flatMap((h) => {
@@ -539,7 +543,7 @@ function gaterLesProvisions(get: Get, set: Set, coque: Combatant, pct: number, s
   return [...lignes, ...faitsDesVivres(coque, vessel.provisions, provisions, source, cat)];
 }
 
-/** Ajoute `n` rations (jours-homme) de `vivre` à la cale, leur fait dit sous `source`. MDG 15 l.155, l.168, l.175 ;
+/** Ajoute `n` rations (jours-homme) de `vivre` à la cale, leur fait dit sous `source`. MDG 15 l.154, l.167, l.174 ;
  *  MDG 14 l.238, l.245-252 */
 export function ajouterDesRations(get: Get, set: Set, n: number, vivre: Id<'trapping'>, source: SourceDuFait | undefined): EntreeDuJournal[] {
   const vessel = garanti(get().vessel, 'provisions', 'navire de campagne de la coque visée');
@@ -549,7 +553,7 @@ export function ajouterDesRations(get: Get, set: Set, n: number, vivre: Id<'trap
   return faitsDesVivres(garanti(navireVise(get()), vessel.uid, 'coque du navire de campagne').coque, vessel.provisions, provisions, source, get().catalogue);
 }
 
-/** Embarque le lot `lot` à la cale, son fait dit sous `source`. MDG 15 l.319-331 */
+/** Embarque le lot `lot` à la cale, son fait dit sous `source`. MDG 15 l.318-330 */
 export function embarquerLaCargaison(get: Get, set: Set, lot: Omit<CargoLot, 'uid'>, source: SourceDuFait | undefined): EntreeDuJournal[] {
   const vessel = garanti(get().vessel, 'cargo', 'navire de campagne de la coque visée');
   const cale = [...(vessel.cargo ?? []), { uid: get().forgerUnId('it'), ...lot }];
@@ -557,8 +561,8 @@ export function embarquerLaCargaison(get: Get, set: Set, lot: Omit<CargoLot, 'ui
   return faitsDeCargaison(get(), vessel.uid, [{ cargoId: lot.cargoId, enc: lot.enc }], cargoTotalEnc(cale), source);
 }
 
-/** Embarque `n` tonneaux d'eau douce, ou remplit ceux du bord (`tonneauxDuBord`), leur fait dit sous `source`. MDG 15 l.155 ; MDG 14 l.242 ;
- *  MDG 02 l.213 */
+/** Embarque `n` tonneaux d'eau douce, ou remplit ceux du bord (`tonneauxDuBord`), leur fait dit sous `source`. MDG 15 l.154 ; MDG 14 l.242 ;
+ *  MDG 02 l.212 */
 export function ajouterDeLEau(get: Get, set: Set, n: number | 'pleins', source: SourceDuFait | undefined): EntreeDuJournal[] {
   const vessel = garanti(get().vessel, 'provisions', 'navire de campagne de la coque visée');
   if (vessel.waterLitres == null) return [entreeDeSansObjet(nomDuNavire(vessel, get().catalogue), { op: 'provisions', suivi: 'eauDouce' })];
@@ -572,7 +576,7 @@ export function ajouterDeLEau(get: Get, set: Set, n: number | 'pleins', source: 
  * Ouvre le TEST D'ÉQUIPAGE d'un nœud `test` de Flow (`crewTestType`) : l'étape à participants du voyage
  * (`etapeDEquipage`), dont l'applier `testDEquipage` (`voyageEnMer/equipage.ts`) joue la branche du verdict
  * puis `after`. Son enjeu est celui que le Test nomme (`flowTestSchema`). `false` : aucun marin
- * apte à bord, l'appelant joue l'échec. MDG 14 l.39 ; MDG 15 l.139
+ * apte à bord, l'appelant joue l'échec. MDG 14 l.39 ; MDG 15 l.138
  */
 export function ouvrirLeTestDEquipage(get: Get, set: Set, node: Extract<Flow, { kind: 'test' }>, label: string, porteur?: PorteurDuFlow): boolean {
   const { crewTestType, stake } = node.test;
@@ -581,7 +585,7 @@ export function ouvrirLeTestDEquipage(get: Get, set: Set, node: Extract<Flow, { 
   const { difficulty } = resoudreFlowTest(node.test, { cc });
   const st = etapeDEquipage(get, type, 'testDEquipage', garanti(stake, label, 'enjeu du Test d’équipage'), { difficulty, ...surLeDRDuJeteur(node.test, cc, get().catalogue) });
   if (!st) return false;
-  // MDG 13 l.651
+  // MDG 13 l.649
   const reparation = entreeDe('crewTestTypes', type, get().catalogue)?.steering ? reparationTemporaireDuNavire(get, get().travelPlan?.vehicle, st.id) : undefined;
   startCascade(get, set, {
     title: label, icon: 'voyage/ancre', purpose: 'test',
@@ -598,7 +602,7 @@ export interface PorteDuNavire {
   ouvrir: (demande: DemandeDe, reste: EffectOp, suite: boolean) => void;
 }
 
-/** La clé du dé qui désigne les postes que perd l'équipage. MDG 15 l.161, l.245 */
+/** La clé du dé qui désigne les postes que perd l'équipage. MDG 15 l.160, l.244 */
 const CLE_DES_POSTES = 'postes';
 
 /** Le premier dé que l'op `o` attend encore de la porte, `posee` la même op aux dés tombés `des` : ceux de ses champs, puis ceux

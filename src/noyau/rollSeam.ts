@@ -787,7 +787,7 @@ export function candidatsDuTest(
   if (!resultat) return null;
   const monter = ({ actor, voie, valeur, chance, eligibles, support }: (typeof resultat.candidats)[number]): CandidatDuTest => {
     const declaree = voie.difficulty ?? ligne.difficulty;
-    // LDB 40 l.86, l.88
+    // LDB 40 l.83, l.85
     const difficulty = difficulteEnversLesFideles(actor, ligne, cat)?.difficulty ?? (typeof declaree === 'function' ? declaree(actor) : declaree);
     const sources = [...(ligne.sources?.(actor) ?? []), ...(voie.sources ?? [])];
     const surLeDRDe = (c: Combatant) => [...(ligne.surLeDR?.(c) ?? []), ...(voie.surLeDR?.(c) ?? [])];

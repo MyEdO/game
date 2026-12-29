@@ -110,7 +110,7 @@ const doc = document(
     rangee,
     deDeTirage: true,
     variantes: ['source', 'desc', 'descRef', 'entries'],
-    // La dernière bande est ouverte où un modificateur porte le jet au-delà du dé. LDB 40 l.89 ; CRB 070 l.63, l.184, l.209 ; TT 11 l.23, l.84
+    // La dernière bande est ouverte où un modificateur porte le jet au-delà du dé. LDB 40 l.86 ; CRB 070 l.63, l.184, l.209 ; TT 11 l.23, l.84
     affinerEntree: (entree) => couvertureDeclareeDuDe<TableTiree & { gravite?: MiscastSeverity; remplace?: object; aLaPlaceDe?: { id: string } }>(
       file, (table) => table.gravite === 'colere' || table.aLaPlaceDe || (!table.gravite && !table.remplace) ? 'ouverte' : 'fermee', 'borne-haute',
     )(

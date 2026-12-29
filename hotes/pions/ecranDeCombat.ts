@@ -29,6 +29,7 @@ import { chromeDuCombat, tourDeCombat } from '../kit/tour';
 import { defilerAuPied } from '../kit/listes';
 import { poserLesInsecables } from '../kit/survols';
 import { combatAutomatique } from './cadence';
+import { tenirLeCombat } from './combatALEcran';
 import { idDuRang, montrerLaZone, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
 import { offrirLesPortes, porterLesOffresDuChamp } from './offresDuChamp';
 import { auDoigt, encore, montrerLaCase } from './toucherDesCases';
@@ -39,7 +40,6 @@ import { deploiementEnVue, solDuTourEnVue, type CombattantProjete, type SolDuTou
 import { esc, jauge, plaque, portrait, rondsDuZoom, ruban } from '../kit/kit';
 import { reconnaitreLesGestes, zoomDuChamp } from '../kit/gestes';
 import { poserLeDialogue } from '../kit/pose';
-import { TH, TW } from '../../src/geometry/iso';
 import {
   calqueDEffets,
   densiteDeLEcran,
@@ -59,11 +59,14 @@ import { glose } from '../kit/textes';
 import { OUVRIR_LE_MENU, rondDuMenu } from '../kit/ouverture';
 import {
   auxIdsPropres,
+  bornesDuZoom,
   CALQUES_DU_SOL,
   dessinerLePlateau,
   ECHELLE_DES_FIGURINES,
+  ouvertureDuPlateau,
   PIED_DU_PION,
   placeDuPion,
+  PLUS_PRES,
   poserALEchelle,
   TETE,
   villeVueDeHaut,
@@ -435,26 +438,11 @@ export function annonceDuCoupSurUnAllie(c: Coup, allie: boolean): { flash: strin
   return { flash: c.touche ? 'Touche un allié !' : null, ruban };
 }
 
-/** L'échelle la plus proche du plateau : 1,8 fois la taille dessinée des figurines. */
-const PLUS_PRES = 1.8 / ECHELLE_DES_FIGURINES;
-/** Les bornes du zoom d'un plateau de recul `recul`. */
-export const bornesDuZoom = (recul: SolDuCombat['recul']) => ({ loin: recul.auPlusLoin / ECHELLE_DES_FIGURINES, pres: PLUS_PRES });
 /** Les dessins des ronds du zoom de l'écran de combat. */
 const DESSINS_DU_ZOOM = { zoomAvant: dessinDeLIcone('interface/zoom-avant'), zoomArriere: dessinDeLIcone('interface/zoom-arriere') };
 /** La place des ronds du zoom sur la scène fixe du kit (1280 × 720), au bord droit entre le journal (`CADRES.journal`)
  *  et la fin du tour (`CADRES['fin-du-tour']`), hors de tout rect du chrome. */
 const PLACE_DU_ZOOM: Rect = [1208, 460, 48, 108];
-
-/** L'ouverture du plateau dans un champ de `champ` pixels : l'emprise des pions aux pieds `pieds` (`placeDuPion`), d'une
- *  case de marge et de la tête d'une figurine (`TETE`) au-dessus, et l'échelle `k` qui la fait tenir dans le champ, entre
- *  les `bornes`, sans elles entre la taille dessinée des figurines et `PLUS_PRES`. */
-export function ouvertureDuPlateau(pieds: readonly Point[], champ: Pick<Boite, 'largeur' | 'hauteur'>, { loin, pres } = { loin: 1 / ECHELLE_DES_FIGURINES, pres: PLUS_PRES }): { emprise: Boite; k: number } {
-  const [xs, ys] = [pieds.map((p) => p[0]), pieds.map((p) => p[1])];
-  const x = Math.min(...xs) - TW;
-  const y = Math.min(...ys) - TH - TETE;
-  const emprise = { x, y, largeur: Math.max(...xs) + TW - x, hauteur: Math.max(...ys) + TH - y };
-  return { emprise, k: Math.min(pres, Math.max(loin, Math.min(champ.largeur / emprise.largeur, champ.hauteur / emprise.hauteur))) };
-}
 
 /** L'échelle du plateau de l'écran de combat (`cadrerLePlateau`). */
 export function mettreALEchelle() {
@@ -765,6 +753,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet): Ecra
   const etat = { scene: ecran, gloser, stockage, i: 0, vus: RIEN_DE_VU, journalOuvert: false, pause: null, pauseDeScene: null, minuteur: 0, impact: 0, minuteurs: new Set<number>(), attente: null, calque: null, figees: [], boucles: new Map(), travaux: new Map(), tour: null, vise: null, regarde: false, mainPosee: -Infinity };
   if (!vivante) {
     enCours = { ...etat, pas: source.issue.pas, fige: source, vivant: null };
+    tenirLeCombat(ecran);
     poserLeRondDuMenu();
     poserDeLaFile();
     mettreALEchelle();
@@ -773,6 +762,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet): Ecra
   const releve = releveDuCombat(source.partie);
   const v: Vivant = { ...source, enTrain: null, releve, clore: temoinDeLaRencontre(source.partie.partie.etat()), close: null, panneau: null, refus: null, retenue: null, tenu: null, aRetenir: new Set(), barre: { actif: null, onglet: null, liste: null, garnie: null } };
   enCours = { ...etat, i: -1, pas: releve.pas, fige: null, vivant: v };
+  tenirLeCombat(ecran);
   poserLeRondDuMenu();
   for (const r of source.recus.length ? source.recus : [v.partie.partie.relever()]) jouerDansLaPartie(() => suivreLeResultat(v, r));
   mettreALEchelle();
@@ -1697,6 +1687,7 @@ function retirerLEcran() {
   ecran.querySelector('.coin-de-partie')?.remove();
   ecran.hidden = true;
   enCours = null;
+  tenirLeCombat(null);
 }
 
 /** Les clics des commandes de l'écran de combat ouvert : le rond qui ouvre le menu de la partie, « Reprendre » qui le
@@ -1782,6 +1773,3 @@ function montrerLaListe() {
   rattraper();
   $('.main').querySelector('#liste')?.scrollIntoView?.({ block: 'nearest' });
 }
-
-/** Un écran de combat est-il ouvert : un combat en cours sur un écran encore au document ? */
-export const combatOuvert = (): boolean => enCours?.scene.isConnected === true;

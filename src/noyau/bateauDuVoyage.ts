@@ -9,18 +9,20 @@ import { abimeDuBateauSchema } from '../data/schemas/grammaire/mecanique/conditi
 import { catalogueDu } from '../engine/catalogueDu';
 import { hasCondition, isOutOfAction } from '../engine/conditions';
 import { procedureDeLaVoie, vaSurLeFleuve } from '../engine/coque';
-import type { RaisonDuRefus } from '../engine/journal';
+import { entreeDeNarration, type RaisonDuRefus } from '../engine/journal';
+import { nomDe } from '../engine/nom';
 import type { PassiveMod } from '../engine/ops/passifs';
 import { possessionCapacity, possessionLabel, possessionLoadEnc, type Possession, type PossessionLocation } from '../engine/possession';
 import { effectiveSize, sizeShipboardEnc } from '../engine/size';
 import type { TravelMode } from '../engine/travel';
 import type { BateauDesVoyageurs } from '../engine/travelStages';
 import { vehicleCombatant } from '../engine/vehicle';
+import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { compagnieDeLaPossession, effectifDeLaCompagnie, possessionLaOuEstLeGroupe } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { Jeu } from './etat';
-import type { Set } from './flowTypes';
+import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { reprendreLaCoque, type CombattantDeRencontreOuTrajet } from './monde/coqueDeCampagne';
 import { routeEnMer, type MapRoute } from './worldMap';
@@ -87,6 +89,30 @@ export function bateauDeLaCompagnie(s: EtatDuBateau, id: IdDeCompagnie): BateauP
   if (trajet) return s.possessions.find((p): p is BateauPossede => p.uid === trajet.bateau && p.nature === 'navire' && !p.destroyed);
   const aQuai = bateauxAQuai(s, id);
   return aQuai.find((p) => coqueAbimee(p) || !!p.conditions?.length) ?? aQuai[0];
+}
+
+/** Le bateau `apres` une feuille jouée en route, `avant` elle : les Blessures qu'elle lui rend et les avaries qu'elle lève ne tiennent que
+ *  jusqu'au bout de l'expédition (`rafistolage`). PUR. Lustria 83 l.96 */
+export function repareEnRoute(avant: BateauPossede, apres: BateauPossede): BateauPossede {
+  const rendues = avant.wounds ? Math.max(0, (apres.wounds?.current ?? avant.wounds.max) - avant.wounds.current) : 0;
+  const levees = (avant.conditions ?? []).filter(({ id }) => !apres.conditions?.some((x) => x.id === id));
+  if (!rendues && !levees.length) return apres;
+  const { blessures = 0, avaries = [] } = avant.rafistolage ?? {};
+  return { ...apres, rafistolage: { blessures: blessures + rendues, avaries: [...avaries, ...levees] } };
+}
+
+/** L'expédition finie, le bateau `uid` reperd ce qu'on n'a réparé qu'en route ; à quai, il garde une Blessure, valeur maison.
+ *  Lustria 83 l.96 */
+export function lacherLeRafistolage(get: Get, set: Set, uid: string): void {
+  const p = get().possessions.find((x): x is BateauPossede => x.uid === uid && x.nature === 'navire');
+  if (!p?.rafistolage) return;
+  const { rafistolage: { blessures, avaries }, ...sans } = p;
+  const coque = coqueDuBateau(p, get().catalogue);
+  const { max } = coque.wounds;
+  const conditions = [...(p.conditions ?? []), ...avaries.filter(({ id }) => !p.conditions?.some((x) => x.id === id))];
+  const wounds = { current: Math.max(1, (p.wounds?.current ?? max) - blessures), max };
+  set((s: Jeu) => ({ possessions: s.possessions.map((x) => (x.uid === uid ? { ...sans, ...(blessures ? { wounds } : {}), ...(conditions.length ? { conditions } : {}) } : x)) }));
+  get().ecrireAuJournal(entreeDeNarration(t('fleuve.rafistolage', { nom: nomDe(coque) })));
 }
 
 /** Le bateau `uid` largue ou jette ses amarres : avec ceux qu'il porte, ou à quai d'un lieu. */

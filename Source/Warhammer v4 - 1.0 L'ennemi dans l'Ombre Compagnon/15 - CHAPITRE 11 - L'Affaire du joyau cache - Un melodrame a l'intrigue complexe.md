@@ -74,10 +74,10 @@ Si les Personnages n'ont rien à ajouter, Lauengram les accompagne à leur chamb
 
 Lauengram a 38 ans, maigre, assez grand, ses cheveux bruns sont filasses, et une vilaine balafre barre sa joue droite. Ses yeux bleus brillent d'une lumière étrange car, sous son apparence austère et rébarbative, Lauengram est un poseur de bombes fou qui aime l'odeur de la poudre à canon le matin. Et le soir. Et le reste de la journée. Il aime rôder, regarder avec méfiance, glousser, se cacher et, surtout, s'amuser avec des bombes très explosives. La nuit avant qu'il ne fasse exploser les Personnages, il peut se livrer, si cela vous convient, à certaines de ses manies, peut-être lorsqu'ils vont voir le comte.
 
-| KASPER LAUENGRAM - BANDIT HUMAIN (BRONZE 1) |    |    |    |    |    |    |     |     |    |     |    |  |  |
-|---------------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|
-| M                                           | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |
-| 4                                           | 27 | 35 | 29 | 30 | 26 | 29 | 30  | 31  | 25 | 31  | 10 |  |  |
+| KASPER LAUENGRAM - BANDIT HUMAIN (BRONZE 1) |    |    |    |    |    |    |     |     |    |     |    |
+|---------------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| M                                           | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4                                           | 27 | 35 | 29 | 30 | 26 | 29 | 30  | 31  | 25 | 31  | 10 |
 
 **Compétences :** Athlétisme 34, Calme 30, Corps à corps (Base) 34, Métier (Explosifs) 35, Projectiles (Explosifs) 45, Résistance 31, Résistance à l'alcool 34
 
@@ -98,9 +98,9 @@ Grand, d'âge mûr, avec un peu d'embonpoint et fort peu enclin à discuter, Bru
 
 WOLFGANG KELLERMAN - CHEF DE BANDE HUMAIN (BRONZE 4)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| 4 | 46 | 48 | 44 | 54 | 47 | 27 | 32  | 34  | 31 | 33  | 17 |  |  |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 46 | 48 | 44 | 54 | 47 | 27 | 32  | 34  | 31 | 33  | 17 |
 
 **Compétences :** Athlétisme 42, Calme 46, Corps à corps (Bagarre) 61, Projectiles (Explosifs) 63, Projectiles (Poudre noire) 58, Résistance 64, Résistance à l'alcool 69
 
@@ -285,10 +285,10 @@ Ces trois pièces sont le garde-manger, la cuisine et le puits. Le garde-manger 
 
 De petite taille, même pour un halfling, Manchettes arbore des cheveux bruns bouclés qui grisonnent à l'approche de ses 90 ans. Il a une vision assez négative de la vie, et en a assez d'être à la merci des Flèches Noires. Sinon, il est l'image même du majordome poli, et parle avec un étrange accent raffiné développé à l'étranger.
 
-| MANCHETTES - DOMESTIQUE HALFLING (ARGENT 1) |    |    |    |    |    |    |     |     |    |     |   |  |  |
-|---------------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|---|--|--|
-| M                                           | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B |  |  |
-| 3                                           | 19 | 29 | 27 | 37 | 37 | 41 | 42  | 25  | 23 | 45  | 8 |  |  |
+| MANCHETTES - DOMESTIQUE HALFLING (ARGENT 1) |    |    |    |    |    |    |     |     |    |     |   |
+|---------------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|---|
+| M                                           | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B |
+| 3                                           | 19 | 29 | 27 | 37 | 37 | 41 | 42  | 25  | 23 | 45  | 8 |
 
 **Compétences :** Athlétisme 46, Escalade 32, Esquive 46, Intuition 42, Métier (Cuisinier) 52, Perception 42, Résistance 42
 

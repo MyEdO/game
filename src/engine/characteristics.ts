@@ -30,7 +30,7 @@ import { tableTotale } from '../lib/tableTotale';
 export const malusAuPlancher = (mod: number, plancher: number, base: number): number => Math.max(mod, Math.min(0, plancher - base));
 
 /** Le modificateur `mod` posé sur `base`, borné pour que la valeur obtenue ne descende pas sous `min` ni ne passe `max`,
- *  sans ramener une `base` déjà au-delà (`malusAuPlancher`). LDB 51 l.33 ; VDM 11 l.418 ; VDM 09 l.499 */
+ *  sans ramener une `base` déjà au-delà (`malusAuPlancher`). LDB 51 l.33 ; VDM 11 l.418 ; VDM 09 l.498 */
 export function modEntreBornes(mod: number, { min, max }: { min?: number; max?: number }, base: number): number {
   if (mod < 0) return min === undefined ? mod : malusAuPlancher(mod, min, base);
   return max === undefined ? mod : Math.max(0, Math.min(mod, max - base));
@@ -258,7 +258,7 @@ function blessuresDesBonus(b: (k: CharKey) => number, size: SizeCategory, traits
   return woundsForSize(bonusDe, size, cat, avantTaille);
 }
 
-/** Parts du maximum des Blessures (LDB 05 l.1001, LDB 10 l.384, LDB 48 l.23, LDB 71 l.20, LDB 85 l.253) :
+/** Parts du maximum des Blessures (LDB 05 l.1000, LDB 10 l.384, LDB 48 l.23, LDB 71 l.20, LDB 85 l.253) :
  *  `derive` (`maxWounds` sur `charDesBlessures`, à `tailleCourante`), `facteur` (`facteurDesBlessures`), `plats`
  *  (`attrMod{wounds}` de `passiveMods` et des effets actifs). `passiveMods` collecté une fois par évaluation (#5982). */
 function partsDesBlessures(c: Combatant, cat: Catalogue): { derive: number; facteur: number; plats: number } {
@@ -290,7 +290,7 @@ export function blessuresDUneCreatureType(c: Combatant, cat: Catalogue = catalog
 }
 
 /**
- * Réconciliation des Blessures (LDB 05 l.1001, LDB 48 l.23) : `wounds.max` recalé sur `effectiveMaxWounds`.
+ * Réconciliation des Blessures (LDB 05 l.1000, LDB 48 l.23) : `wounds.max` recalé sur `effectiveMaxWounds`.
  * Les Points perdus se conservent, plancher 0 (LDB 48 l.27) : la part perdue sous 0 par une baisse du
  * maximum reste dans `perduesSousZero` tant que le courant est 0, et s'éteint dès qu'il remonte au-dessus.
  * PURE et IDEMPOTENTE : rend l'objet `wounds` reçu quand rien ne bouge.

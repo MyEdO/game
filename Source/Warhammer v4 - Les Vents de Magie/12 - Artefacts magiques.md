@@ -217,60 +217,58 @@ Si une potion a été élaborée en se servant de la Compétence Métier (Herbor
 
 # EFFETS DE DÉTÉRIORATION D'UNE POTION
 
-| 1d100          | Mineure                         | Modérée                                          | Instabilité<br>Majeure                            | Extrême                                |  |
-|----------------|---------------------------------|--------------------------------------------------|---------------------------------------------------|----------------------------------------|--|
-<span id="page-160-0" data-folio="157"></span>| 01–04          | Aucun effet                     | Aucun effet                                      | Aucun effet                                       | Bubons                                 |  |
-| 05–06          | Aucun effet                     | Aucun effet                                      | Bubons                                            | Hydropisie                             |  |
-| 07–08          | Aucun effet                     | Aucun effet                                      | Bubons                                            | Hémodilution                           |  |
-| 09–10          | Aucun effet                     | Mauvaise haleine                                 | Hydropisie                                        | Mycose                                 |  |
-|                |                                 |                                                  |                                                   |                                        |  |
-| 11–12          | Aucun effet                     | Cors aux pieds                                   | Hydropisie                                        | Crampes abdominales                    |  |
-| 13–14          | Aucun effet                     | Changement haut en couleur                       | Hémodilution                                      | Hallucinations                         |  |
-| 15–16          | Aucun effet                     | À Grosses gouttes                                | Hémodilution                                      | Perte de contrôle                      |  |
-| 17–18          | Mauvaise haleine                | Éruption cutanée                                 | Mycose                                            | Puanteur persistante                   |  |
-| 19–20          | Mauvaise haleine                | Goitre                                           | Mycose                                            | Poison                                 |  |
-| 21–22          | Cors aux pieds                  | Crampes abdominales                              | Crampes abdominales                               | Fermentation puissante                 |  |
-| 23–24          | Cors aux pieds                  | Alopécie                                         | Crampes abdominales                               | Gale                                   |  |
-| 25–26          | Changement haut en couleur      | Hallucinations                                   | Hallucinations                                    | Perte sensorielle                      |  |
-| 27–28          | Changement haut en couleur      | Démangeaisons                                    | Hallucinations                                    | Hurlements                             |  |
-| 29–30          | À Grosses gouttes               | Orbites suintantes                               | Perte de contrôle                                 | Lésions suppurantes                    |  |
-| 31–32          | À Grosses gouttes               | Puanteur persistante                             | Perte de contrôle                                 | Fourmillements                         |  |
-| 33–34          | Éruption cutanée                | Voracité                                         | Puanteur persistante                              | Vents impétueux                        |  |
-| 35–36          | Éruption cutanée                | Taches                                           | Puanteur persistante                              | À Retardement<br>(relancez de nouveau) |  |
-| 37–38          | Goitre                          | Fourmillements                                   | Poison                                            | À Retardement<br>(relancez de nouveau) |  |
-| 39–40          | Goitre                          | Vapeurs                                          | Poison                                            | Os pourris                             |  |
-| 41–42          | Crampes abdominales             | Vents impétueux                                  | Fermentation puissante                            | Corruption                             |  |
-| 43–44          | Crampes abdominales             | Changement de voix                               | Fermentation puissante                            | Corruption                             |  |
-| 45–46          | Alopécie                        | Verrues                                          | Gale                                              | Ivresse                                |  |
-| 47–48          | Alopécie                        |                                                  |                                                   | Ahurissement                           |  |
-|                |                                 | Kystes<br>Gale                                   |                                                   |                                        |  |
-| 49–50          | Hallucinations                  | Bubons                                           | Perte sensorielle                                 | Mort apparente                         |  |
-| 51–52          | Hallucinations                  | Hydropisie                                       | Perte sensorielle                                 | Mort apparente                         |  |
-| 53–54          | Démangeaisons                   | Hémodilution                                     | Hurlements                                        | Crampes abdominales                    |  |
-| 55–56          | Démangeaisons                   | Mycose                                           | Hurlements                                        | Crampes abdominales                    |  |
-| 57–58          | Orbites suintantes              | Crampes abdominales                              | Lésions suppurantes                               | Brûlures d'estomac (4)                 |  |
-| 59–60          | Orbites suintantes              | Hallucinations                                   | Lésions suppurantes                               | Brûlures d'estomac (4)                 |  |
-| 61–62          | Puanteur persistante            | Perte de contrôle                                | Fourmillements                                    | Brûlures d'estomac (5)                 |  |
-| 63–64          | Puanteur persistante            | Puanteur persistante                             | Fourmillements                                    | Brûlures d'estomac (5)                 |  |
-| 65–66          | Voracité                        | Poison                                           | Vents impétueux                                   | Brûlures d'estomac (6)                 |  |
-| 67–68          | Voracité                        | Fermentation puissante                           | Vents impétueux                                   | Brûlures d'estomac (7)                 |  |
-| 69–70          | Taches                          | Gale                                             | Haut-le-cœur                                      | Brûlures d'estomac (8)                 |  |
-| 71–72          | Taches                          | Perte sensorielle                                | Haut-le-cœur                                      | Brûlures d'estomac (9)                 |  |
-| 73–74          | Fourmillements                  | Hurlements                                       | Brûlures d'estomac (4)                            | Perte de contrôle                      |  |
-| 75–76          | Fourmillements                  | Lésions suppurantes                              | Brûlures d'estomac (4)                            | Perte de contrôle                      |  |
-| 77–78          | Vapeurs                         | Fourmillements                                   | Brûlures d'estomac (5)                            | Perte de contrôle                      |  |
-| 79–80          | Vapeurs                         | Vents impétueux                                  | Brûlures d'estomac (6)                            | Poison                                 |  |
-| 81–82          | Vents impétueux                 | Verrues                                          | Brûlures d'estomac (7)                            | Poison                                 |  |
-| 83–84          | Vents impétueux                 | Kystes                                           | Brûlures d'estomac (8)                            | Poison                                 |  |
-| 85–86          | Changement de voix              | Haut-le-cœur                                     | Perte de contrôle                                 | Tirez une Instabilité Mineure          |  |
-| 87–88          | Changement de voix              | Haut-le-cœur                                     | Tirez une Instabilité Mineure                     | Tirez une Instabilité<br>Modérée       |  |
-| 89–90          | Verrues                         | Brûlures d'estomac (2)                           | Tirez une Instabilité<br>Modérée                  | Tirez une Instabilité Majeure          |  |
-|                |                                 |                                                  |                                                   |                                        |  |
-| 91–92          | Verrues                         | Tirez une Instabilité Mineure                    | Tirez une Instabilité Extrême                     | Effectuez deux lancers                 |  |
-| 93–94          | Kystes                          | Tirez une Instabilité Majeure                    | Effectuez deux lancers                            | Effectuez deux lancers                 |  |
-| 95–96          | Kystes                          | Effectuez deux lancers                           | Effectuez deux lancers                            | Effectuez trois lancers                |  |
-| 97–98          | Tirez une Instabilité<br>Modérée | Effectuez deux lancers                           | Effectuez trois lancers                           | Mortel !                               |  |
-| 99–00          | Effectuez deux lancers          | Effectuez trois lancers                          | Mortel !                                          | Mortel !                               |  |
+| 1d100          | Mineure                         | Modérée                                          | Instabilité<br>Majeure                            | Extrême                                |
+|----------------|---------------------------------|--------------------------------------------------|---------------------------------------------------|----------------------------------------|
+<span id="page-160-0" data-folio="157"></span>| 01–04          | Aucun effet                     | Aucun effet                                      | Aucun effet                                       | Bubons                                 |
+| 05–06          | Aucun effet                     | Aucun effet                                      | Bubons                                            | Hydropisie                             |
+| 07–08          | Aucun effet                     | Aucun effet                                      | Bubons                                            | Hémodilution                           |
+| 09–10          | Aucun effet                     | Mauvaise haleine                                 | Hydropisie                                        | Mycose                                 |
+| 11–12          | Aucun effet                     | Cors aux pieds                                   | Hydropisie                                        | Crampes abdominales                    |
+| 13–14          | Aucun effet                     | Changement haut en couleur                       | Hémodilution                                      | Hallucinations                         |
+| 15–16          | Aucun effet                     | À Grosses gouttes                                | Hémodilution                                      | Perte de contrôle                      |
+| 17–18          | Mauvaise haleine                | Éruption cutanée                                 | Mycose                                            | Puanteur persistante                   |
+| 19–20          | Mauvaise haleine                | Goitre                                           | Mycose                                            | Poison                                 |
+| 21–22          | Cors aux pieds                  | Crampes abdominales                              | Crampes abdominales                               | Fermentation puissante                 |
+| 23–24          | Cors aux pieds                  | Alopécie                                         | Crampes abdominales                               | Gale                                   |
+| 25–26          | Changement haut en couleur      | Hallucinations                                   | Hallucinations                                    | Perte sensorielle                      |
+| 27–28          | Changement haut en couleur      | Démangeaisons                                    | Hallucinations                                    | Hurlements                             |
+| 29–30          | À Grosses gouttes               | Orbites suintantes                               | Perte de contrôle                                 | Lésions suppurantes                    |
+| 31–32          | À Grosses gouttes               | Puanteur persistante                             | Perte de contrôle                                 | Fourmillements                         |
+| 33–34          | Éruption cutanée                | Voracité                                         | Puanteur persistante                              | Vents impétueux                        |
+| 35–36          | Éruption cutanée                | Taches                                           | Puanteur persistante                              | À Retardement<br>(relancez de nouveau) |
+| 37–38          | Goitre                          | Fourmillements                                   | Poison                                            | À Retardement<br>(relancez de nouveau) |
+| 39–40          | Goitre                          | Vapeurs                                          | Poison                                            | Os pourris                             |
+| 41–42          | Crampes abdominales             | Vents impétueux                                  | Fermentation puissante                            | Corruption                             |
+| 43–44          | Crampes abdominales             | Changement de voix                               | Fermentation puissante                            | Corruption                             |
+| 45–46          | Alopécie                        | Verrues                                          | Gale                                              | Ivresse                                |
+| 47–48          | Alopécie                        |                                                  |                                                   | Ahurissement                           |
+|                |                                 | Kystes<br>Gale                                   |                                                   |                                        |
+| 49–50          | Hallucinations                  | Bubons                                           | Perte sensorielle                                 | Mort apparente                         |
+| 51–52          | Hallucinations                  | Hydropisie                                       | Perte sensorielle                                 | Mort apparente                         |
+| 53–54          | Démangeaisons                   | Hémodilution                                     | Hurlements                                        | Crampes abdominales                    |
+| 55–56          | Démangeaisons                   | Mycose                                           | Hurlements                                        | Crampes abdominales                    |
+| 57–58          | Orbites suintantes              | Crampes abdominales                              | Lésions suppurantes                               | Brûlures d'estomac (4)                 |
+| 59–60          | Orbites suintantes              | Hallucinations                                   | Lésions suppurantes                               | Brûlures d'estomac (4)                 |
+| 61–62          | Puanteur persistante            | Perte de contrôle                                | Fourmillements                                    | Brûlures d'estomac (5)                 |
+| 63–64          | Puanteur persistante            | Puanteur persistante                             | Fourmillements                                    | Brûlures d'estomac (5)                 |
+| 65–66          | Voracité                        | Poison                                           | Vents impétueux                                   | Brûlures d'estomac (6)                 |
+| 67–68          | Voracité                        | Fermentation puissante                           | Vents impétueux                                   | Brûlures d'estomac (7)                 |
+| 69–70          | Taches                          | Gale                                             | Haut-le-cœur                                      | Brûlures d'estomac (8)                 |
+| 71–72          | Taches                          | Perte sensorielle                                | Haut-le-cœur                                      | Brûlures d'estomac (9)                 |
+| 73–74          | Fourmillements                  | Hurlements                                       | Brûlures d'estomac (4)                            | Perte de contrôle                      |
+| 75–76          | Fourmillements                  | Lésions suppurantes                              | Brûlures d'estomac (4)                            | Perte de contrôle                      |
+| 77–78          | Vapeurs                         | Fourmillements                                   | Brûlures d'estomac (5)                            | Perte de contrôle                      |
+| 79–80          | Vapeurs                         | Vents impétueux                                  | Brûlures d'estomac (6)                            | Poison                                 |
+| 81–82          | Vents impétueux                 | Verrues                                          | Brûlures d'estomac (7)                            | Poison                                 |
+| 83–84          | Vents impétueux                 | Kystes                                           | Brûlures d'estomac (8)                            | Poison                                 |
+| 85–86          | Changement de voix              | Haut-le-cœur                                     | Perte de contrôle                                 | Tirez une Instabilité Mineure          |
+| 87–88          | Changement de voix              | Haut-le-cœur                                     | Tirez une Instabilité Mineure                     | Tirez une Instabilité<br>Modérée       |
+| 89–90          | Verrues                         | Brûlures d'estomac (2)                           | Tirez une Instabilité<br>Modérée                  | Tirez une Instabilité Majeure          |
+| 91–92          | Verrues                         | Tirez une Instabilité Mineure                    | Tirez une Instabilité Extrême                     | Effectuez deux lancers                 |
+| 93–94          | Kystes                          | Tirez une Instabilité Majeure                    | Effectuez deux lancers                            | Effectuez deux lancers                 |
+| 95–96          | Kystes                          | Effectuez deux lancers                           | Effectuez deux lancers                            | Effectuez trois lancers                |
+| 97–98          | Tirez une Instabilité<br>Modérée | Effectuez deux lancers                           | Effectuez trois lancers                           | Mortel !                               |
+| 99–00          | Effectuez deux lancers          | Effectuez trois lancers                          | Mortel !                                          | Mortel !                               |
 
 <span id="page-161-0" data-folio="158"></span>**Fourmillements :** Le buveur s'engourdit. Il bénéficie de +1 DR aux Tests basés sur l'Endurance, mais subit −1 DR aux Tests basés sur l'Agilité ou la Dextérité. L'effet Mineur dure 1 heure, l'effet Modéré se poursuit pendant 2d10 heures, l'effet Majeur continue pendant 1d10 jours et 1d10 semaines pour l'effet Extrême.
 
@@ -321,13 +319,13 @@ Si une potion a été élaborée en se servant de la Compétence Métier (Herbor
 
 #### TABLEAU DE PERTE SENSORIELLE
 
-| 1d10 | Effet                              |  |
-|------|------------------------------------|--|
-| 1–3  | Le buveur perd le sens de la vue   |  |
-| 4–6  | Le buveur perd le sens de l'ouïe   |  |
-| 7–8  | Le buveur perd le sens de l'odorat |  |
-| 9    | Le buveur perd le sens du toucher  |  |
-| 10   | Le buveur perd le sens du goût     |  |
+| 1d10 | Effet                              |
+|------|------------------------------------|
+| 1–3  | Le buveur perd le sens de la vue   |
+| 4–6  | Le buveur perd le sens de l'ouïe   |
+| 7–8  | Le buveur perd le sens de l'odorat |
+| 9    | Le buveur perd le sens du toucher  |
+| 10   | Le buveur perd le sens du goût     |
 
 **Vents impétueux :** Le buveur souffre de flatulences puissantes et embarrassantes. Au début de chaque Round, il doit faire un Test d'**Endurance Complexe (−10)**. S'il échoue, il reçoit le Trait de créature *Perturbant* (**WFJDR**, voir page 341), qui touche à la fois ses alliés et ses ennemis. Il doit également choisir entre se déplacer ou faire une Action par Round, il ne peut pas effectuer les deux. Un effet Mineur dure 1 minute, un effet Modéré se prolonge pendant 1 heure, un effet Majeur se poursuit durant 1 journée et un effet Extrême pendant 1d10 jours.
 
@@ -346,12 +344,12 @@ Pour essayer de préparer une potion, vous devez remplir les conditions listées
 
 ### CONDITIONS POUR PRÉPARER DES POTIONS
 
-| Approche                                                                          | Conditions                                                                                    |  |  |
-|-----------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------|--|--|
-| Magie                                                                             | Un laboratoire, des ingrédients, la<br>Compétence Focalisation                                |  |  |
-| Un laboratoire, des ingrédients, la<br>Alchimie<br>Compétence Métier (Alchimiste) |                                                                                               |  |  |
-| Herboristerie                                                                     | Un mortier et un pilon, un chaudron,<br>des ingrédients, la Compétence<br>Métier (Herboriste) |  |  |
-| Apothicaire                                                                       | Un laboratoire, des ingrédients, la<br>Compétence Métier (Apothicaire)                        |  |  |
+| Approche                                                                          | Conditions                                                                                    |
+|-----------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------|
+| Magie                                                                             | Un laboratoire, des ingrédients, la<br>Compétence Focalisation                                |
+| Un laboratoire, des ingrédients, la<br>Alchimie<br>Compétence Métier (Alchimiste) |                                                                                               |
+| Herboristerie                                                                     | Un mortier et un pilon, un chaudron,<br>des ingrédients, la Compétence<br>Métier (Herboriste) |
+| Apothicaire                                                                       | Un laboratoire, des ingrédients, la<br>Compétence Métier (Apothicaire)                        |
 
 L'acquisition des locaux et de l'équipement requis pour un laboratoire alchimique coûte 100 CO. Un laboratoire de piètre qualité coûte 50 CO, mais impose −1 DR aux Tests de brassage. Un laboratoire de bonne qualité coûte 200 CO et donne +1 DR aux Tests de brassage.
 
@@ -377,13 +375,13 @@ Le brassage dure le Temps de création de la potion. Le préparateur doit passer
 
 #### TEST DE BRASSAGE
 
-|                      | Instabilité        |                    |                    |                      |  |
-|----------------------|--------------------|--------------------|--------------------|----------------------|--|
-| Compétence           | Mineure            | Modérée            | Majeure            | Extrême              |  |
-| Métier (Alchimiste)  | Intermédiaire (+0) | Intermédiaire (+0) | Complexe (−10)     | Complexe (−10)       |  |
-| Métier (Apothicaire) | Accessible (+20)   | Intermédiaire (+0) | Complexe (−10)     | Difficile (−20)      |  |
-| Métier (Herboriste)  | Intermédiaire (+0) | Complexe (−10)     | Difficile (−20)    | Très Difficile (−30) |  |
-| Focalisation         | Facile (+40)       | Accessible (+20)   | Intermédiaire (+0) | Complexe (−10)       |  |
+|                      | Instabilité        |                    |                    |                      |
+|----------------------|--------------------|--------------------|--------------------|----------------------|
+| Compétence           | Mineure            | Modérée            | Majeure            | Extrême              |
+| Métier (Alchimiste)  | Intermédiaire (+0) | Intermédiaire (+0) | Complexe (−10)     | Complexe (−10)       |
+| Métier (Apothicaire) | Accessible (+20)   | Intermédiaire (+0) | Complexe (−10)     | Difficile (−20)      |
+| Métier (Herboriste)  | Intermédiaire (+0) | Complexe (−10)     | Difficile (−20)    | Très Difficile (−30) |
+| Focalisation         | Facile (+40)       | Accessible (+20)   | Intermédiaire (+0) | Complexe (−10)       |
 
 
 <span id="page-164-0" data-folio="161"></span>Si le Test de brassage est réussi, lancez 1d10 pour déterminer le nombre de doses que le Personnage est capable de créer. S'il obtient un Critique au Test de brassage, il en crée le double. S'il échoue, il sait que le procédé n'a pas fonctionné, mais s'il commet une Maladresse, cela tourne à la catastrophe. Lancez 1d10, ajoutez le nombre de degrés d'échec, puis consultez le Tableau des Catastrophes de brassage.

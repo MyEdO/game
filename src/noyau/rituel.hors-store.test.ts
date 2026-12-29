@@ -471,7 +471,7 @@ describe('La boucle du Rituel (VDM 02 l.129-141, l.361-393)', () => {
   });
 });
 
-describe('Le Rituel lu d’un grimoire (LDB 47 l.21 ; VDM 12 l.646-647)', () => {
+describe('Le Rituel lu d’un grimoire (LDB 47 l.21 ; VDM 12 l.644-645)', () => {
   it('s’offre à l’Activité sans être appris, au NI quadruplé puis réduit de moitié', () => {
     const { banc, id } = ouvrir({ sorts: [], objets: ['baton-de-combat', 'grimoire'] });
     pratiquer(banc.getState, id, ACTIVITE, { spellId: RITUEL });

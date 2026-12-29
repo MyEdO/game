@@ -1,6 +1,6 @@
 /**
  * L'issue qu'un passif donne à un Test sans toucher à son dé (`issueDuTest`), et la Difficulté que des crans ne passent pas
- * (`testMod.jusqua`), aux deux cœurs. LDB 43 l.162 ; VDM 09 l.362 ; VDM 04 l.319-327 ; DSLF 019 l.53 ; ISS 15 l.19
+ * (`testMod.jusqua`), aux deux cœurs. LDB 43 l.162 ; VDM 09 l.361 ; VDM 04 l.319-327 ; DSLF 019 l.53 ; ISS 15 l.19
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -66,7 +66,7 @@ describe.each([['4e', ldb], ['5e', crb]] as const)('`issueDuTest` au cœur %s', 
   });
 });
 
-it('l’Empoignade se tait à toute autre attaque (VDM 09 l.362)', () => {
+it('l’Empoignade se tait à toute autre attaque (VDM 09 l.361)', () => {
   const c = porte(ldb, { op: 'issueDuTest', attaque: 'empoignade', plancher: 0 });
   expect(issue(ldb, c, 72, { teste: { skill: { id: 'corps-a-corps' } }, attaque: { mode: 'melee', contre: 'x' } } as never)[0]).toBe(false);
 });

@@ -47,7 +47,7 @@ export const spellRangeSchema = z.discriminatedUnion('kind', [
   }), { kind: { label: 'Type' }, texte: { label: 'Texte' }, surUnObjet: { label: 'Posé sur un objet' } }, { label: 'Spéciale' }),
 ]);
 
-/** La Portée et la Durée d'un Sort dont le lanceur porte un bien de la cible. CRB 072 l.124-130 */
+/** La Portée et la Durée d'un Sort dont le lanceur porte un bien de la cible. CRB 072 l.124-128 */
 export const avecUnBienDeLaCibleSchema = structureDuDomaine(nommerChamps(z.strictObject({ range: spellRangeSchema, duration: spellDurationSchema }), {
   range: { label: 'Portée' }, duration: { label: 'Durée' },
 }), { raison: 'la Portée et la Durée qu’un bien de la cible donne à un Sort : seul le def des Sorts les compose', ticket: 6255 });
@@ -76,7 +76,7 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     /** Elle touche aussi les Inconscients. VDM 06 l.304 */
     inconscients: z.literal(true).optional(),
     affects: conditionSchema.optional(),
-    /** Cibles que désigne le lanceur : un camp, ou tous avec ou sans lui. VDM 09 l.346-354 ; RM 48 l.19 */
+    /** Cibles que désigne le lanceur : un camp, ou tous avec ou sans lui. VDM 09 l.345-353 ; RM 48 l.19 */
     choixDeCibles: enumNomme({ camp: 'le camp visé', lanceur: 'le lanceur s’épargne ou non' }).optional(),
     /** Joué sur chaque structure, mur ou porte que la Zone d'Effet franchit. LRCC 23 l.195-197 */
     structures: mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow.optional(),
@@ -213,7 +213,7 @@ function refuserLaRepartitionHorsDuLancer(flow: Flow<unknown>, ctx: z.Refinement
 
 /** Un sort frappe la coque qu'il vise, amie ou ennemie (`appliquerAuNavire`, `noyau/navireOps.ts`) : les ops de navire
  *  qu'il y joue sont `shipCritical`, d'un nombre fixe, sur toute coque, et, sur le navire de campagne, `jauge`, `provisions`, le
- *  `perilDeMer` qu'il apaise et le `navireMod` qui le garde `intact` ; les autres règlent son voyage. HEPG 46 l.123 ; MDG 10 l.242, l.284 ; MDG 02 l.213 ; ISS 14 l.19 */
+ *  `perilDeMer` qu'il apaise et le `navireMod` qui le garde `intact` ; les autres règlent son voyage. HEPG 46 l.123 ; MDG 10 l.242, l.284 ; MDG 02 l.212 ; ISS 14 l.19 */
 function refuserLesOpsDuVoyage(flow: Flow<unknown>, ctx: z.RefinementCtx): void {
   walkFlow(flow, (noeud, chemin) => {
     if (noeud.kind !== 'effet' || !isEffectOp(noeud.effet) || noeud.effet.on !== 'navire') return;
@@ -225,7 +225,7 @@ function refuserLesOpsDuVoyage(flow: Flow<unknown>, ctx: z.RefinementCtx): void 
 }
 
 /** Le Flow des effets d'un Sort. Famille des sorts : le Trait psy d'un sort vise une personne choisie, à durée d'horloge
- *  (VDM 10 l.327-330) ; l'op différée se programme à sa feuille (`runCastFlow` → `applyLeafOps`), comme se jouent les ops
+ *  (VDM 10 l.326-329) ; l'op différée se programme à sa feuille (`runCastFlow` → `applyLeafOps`), comme se jouent les ops
  *  des autres crochets du walker ; l'op de navire vit dans une feuille `on: navire`, que joue la passe de la cible ; la réparation et l'altération, sur l'objet que vise le sort (`cibleObjet`) ; la zone et le rebond sont ceux du sort (`refuserLesOpsDuLancerHorsDuLanceur`). */
 export const effetsDeSortSchema = mecaniqueDe({
   'grantPsychTrait.envers': 'admis',
@@ -593,6 +593,6 @@ export const contrecoupSchema = nommerChamps(z.strictObject({
   etranger: { label: 'Ce que risque un étranger à cette énergie', hint: 'À un Test manqué sur l’un de ses Sorts ou un objet de cette énergie' },
 });
 
-/** La part d'un lanceur dans un Sort que deux lanceurs unissent : le Domaine où il la lance, et son NI. VDM 15 l.407 */
+/** La part d'un lanceur dans un Sort que deux lanceurs unissent : le Domaine où il la lance, et son NI. VDM 15 l.406 */
 export const partDeSortSchema = structureDuDomaine(ref('domain', { cn: nommerNoeud(z.number().int().min(0), { nom: 'Niveau d’Incantation' }) }), {
   raison: 'la part d’un lanceur dans un Sort uni (Peau d’écorce et d’os), que seuls les Sorts composent', ticket: 5042 });

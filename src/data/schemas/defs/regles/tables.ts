@@ -54,7 +54,7 @@ export const mouvementDeVortexSchema = z.union([dir8Schema, enumNomme({ immobile
  *  MÉCANIQUE en grammaire (`Flow`, Test et choix compris) de la famille `conseq`, comme la rangée d'événement de mer
  *  (`sea-events.json`), jouée par `runFlow` sous le porteur que nomme le site qui tire la rangée (`jouerLaRangee`),
  *  `pourTous`, une fois l'intermède pour chacun de ses participants (`finishInterludeEvent`, LSS 41 l.41) ;
- *  `gagne`, le feu qui prend à une autre partie de la coque (`noyau/incendieDeCoque.ts`, MDG 13 l.601) ;
+ *  `gagne`, le feu qui prend à une autre partie de la coque (`noyau/incendieDeCoque.ts`, MDG 13 l.599) ;
  *  `conscience`, ce que la rangée change au travail de l'employé qui la tire (`conscienceSchema`) ;
  *  `foisLeRevenu`, ce que multiplie du revenu, selon la gravité, le pot-de-vin de qui la tire ; une gravité absente se refuse. DSLF 096 l.13-18 ;
  *  `maison`, la raison des valeurs que ses ops et sa conséquence posent là où le livre laisse la main au MJ (AGENTS.md
@@ -187,7 +187,7 @@ const doc = document(
     rangee,
     deDeTirage: true,
     espace: { discriminant: ['kind', 'nature'], champDeCharge: 'kind', chargeParDiscriminant: { tiree: ['die'], parValeur: [] }, requisesParDiscriminant: { tiree: ['die'] } },
-    // VDM 12 l.435.
+    // VDM 12 l.433.
     affinerEntree: (entree) => formeDeLAccueil(formeDeLaNature(sansOpDuGroupeAuxTablesRegionales(couvertureParValeur(couverture(entree))))),
   },
 );

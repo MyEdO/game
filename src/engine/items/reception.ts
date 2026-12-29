@@ -47,7 +47,10 @@ const armureQuiAFondu = (c: Pick<Combatant, 'items'>, id: string | undefined, ca
 /** Coche la dotation de carrière de chaque objet de `recus` (`cocherLaDotation`), lu dans la plus grande armure d'une
  *  pièce possédée qui peut l'absorber (`bandesDe`), celle où la fonte l'a rangé. CRB 018 l.25 ; #4208 */
 export function cocherLesDotationsRecues(c: Combatant, recus: readonly ItemInstance[], cat: Catalogue = catalogueDuProcessus()): void {
-  for (const it of recus) cocherLaDotation(c, armureQuiAFondu(c, it.trappingId, cat)?.id ?? it.trappingId, cat);
+  for (const it of recus) {
+    const id = armureQuiAFondu(c, it.trappingId, cat)?.id ?? it.trappingId;
+    if (id) cocherLaDotation(c, { id, qualities: it.qualities }, cat);
+  }
 }
 
 /** La main libre du set actif de `c` qui peut tenir `it`, la principale d'abord ; `undefined` sans set ni main libre.

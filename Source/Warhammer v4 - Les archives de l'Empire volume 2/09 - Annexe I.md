@@ -68,8 +68,6 @@ Vous faites des efforts concertés pour vous reposer et réfléchir, et tenter d
 | Brisegéant23                | Histoire des ogres16              | Quêtegueule23                    |
 | Broyeur d'os32              | I                                 | R                                |
 | C                           | Impénétrable, Atout89             | Rassembler des forces84          |
-|                             |                                   |                                  |
-|                             |                                   |                                  |
 | Cackelfax le Coq46          | Infiltration84                    | Repérage84                       |
 | Canon crache-plomb30        | Infirmerie73                      | Résistante, Atout89              |
 | Capitaine Hrothyogg13       | Intrus88                          | Rhinox34                         |
@@ -100,38 +98,37 @@ Vous faites des efforts concertés pour vous reposer et réfléchir, et tenter d
 | Déterminer l'ascendant50    | Nazzaalta Affabule26              | Tuelabête23                      |
 | Deux Bœufs, Les43           | Noms21, 23                        | Tuez la bête !88                 |
 
-| O                                | U                               |  |
-|----------------------------------|---------------------------------|--|
-| Objets insolites67               | Ugrik l'Égarée14                |  |
-| Option :                         |                                 |  |
-| les Horreurs de la Guerre87      | V                               |  |
-|                                  | Vallée d'Osséine12              |  |
-| P                                | Vice (Cible)20                  |  |
-| Pansière30                       | Vobist le Pâle44                |  |
-| Parchemins64                     |                                 |  |
-| Particularités et malédictions56 | W                               |  |
-| Patient type81                   | Wymund l'Anachorète40           |  |
-| Percée86                         |                                 |  |
-| Personnages ogres18              |                                 |  |
-| Personnel, Le74                  | TABLEAU                         |  |
-| Peur28                           | Tableau de créature aléatoire55 |  |
-| Pièges à chaînes30               | Tableau de l'histoire           |  |
-| Pistolet ogre30                  | des armes magiques60            |  |
-| Plan85                           | Tableau de Taille d'armure62    |  |
-| Pluie de flèches86               | Tableau des anneaux66           |  |
-| Poing de fer30                   | Tableau des armes magiques57    |  |
-| Pour les Grognards :             | Tableau des                     |  |
-| Drachenfels77                    | armures magiques62              |  |
-| Pourfendeur23                    | Tableau des Atouts              |  |
-| Pouvoir82                        | des boucliers64                 |  |
-| Premier étage, Le72              | Tableau des baguettes65         |  |
-| Protection86                     | Tableau des                     |  |
-| Puissance de bataille83          | boucliers magiques64            |  |
-|                                  | Tableau des                     |  |
-| Q                                | munitions magiques61            |  |
-| Quêtegueule23                    | Tableau des parchemins64        |  |
-|                                  | Tableaux des talismans66        |  |
-|                                  |                                 |  |
+| O                                | U                               |
+|----------------------------------|---------------------------------|
+| Objets insolites67               | Ugrik l'Égarée14                |
+| Option :                         |                                 |
+| les Horreurs de la Guerre87      | V                               |
+|                                  | Vallée d'Osséine12              |
+| P                                | Vice (Cible)20                  |
+| Pansière30                       | Vobist le Pâle44                |
+| Parchemins64                     |                                 |
+| Particularités et malédictions56 | W                               |
+| Patient type81                   | Wymund l'Anachorète40           |
+| Percée86                         |                                 |
+| Personnages ogres18              |                                 |
+| Personnel, Le74                  | TABLEAU                         |
+| Peur28                           | Tableau de créature aléatoire55 |
+| Pièges à chaînes30               | Tableau de l'histoire           |
+| Pistolet ogre30                  | des armes magiques60            |
+| Plan85                           | Tableau de Taille d'armure62    |
+| Pluie de flèches86               | Tableau des anneaux66           |
+| Poing de fer30                   | Tableau des armes magiques57    |
+| Pour les Grognards :             | Tableau des                     |
+| Drachenfels77                    | armures magiques62              |
+| Pourfendeur23                    | Tableau des Atouts              |
+| Pouvoir82                        | des boucliers64                 |
+| Premier étage, Le72              | Tableau des baguettes65         |
+| Protection86                     | Tableau des                     |
+| Puissance de bataille83          | boucliers magiques64            |
+|                                  | Tableau des                     |
+| Q                                | munitions magiques61            |
+| Quêtegueule23                    | Tableau des parchemins64        |
+|                                  | Tableaux des talismans66        |
 
 Convalescence .........................92
 

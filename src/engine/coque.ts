@@ -28,7 +28,7 @@ export const excesDeProfondeur = ({ creatureId, altitude = 0 }: Pick<Combatant, 
   Math.max(0, -altitude - (entreeDe('vehicles', creatureId, cat)?.profondeurSure ?? Infinity));
 
 /** La voie en vigueur d'une coque : sous la surface, celle où elle plonge ; sinon celle du trajet, sinon la sienne, sinon la première de son véhicule.
- *  MSRC 07 l.48-58, l.172-178 ; MDG 13 l.9, l.568-582 ; DPG 30 l.115 */
+ *  MSRC 07 l.48-58, l.172-178 ; MDG 13 l.9, l.566-580 ; DPG 30 l.115 */
 export function voieEnVigueur(
   coque: CoqueEnVoie, trajet: TrajetEnVoie | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): string | undefined {
@@ -67,7 +67,7 @@ export const voieSansVehicule = (cat: Catalogue = catalogueDuProcessus()): Entre
 export const ligneDeSurcharge = (surcharge: CargoOverload, ref: LigneDeDR['ref']): LigneDeDR[] =>
   (surcharge.drDeManoeuvre !== 0 ? [{ label: surcharge.label, dr: surcharge.drDeManoeuvre, famille: 'circonstance', ref }] : []);
 
-/** EDOC 07 l.332-334 ; MDG 13 l.568-582 */
+/** EDOC 07 l.332-334 ; MDG 13 l.566-580 */
 export function isVehicle(c: Pick<Combatant, 'bodyShape'>): boolean {
   return c.bodyShape === 'vehicule';
 }
@@ -131,7 +131,7 @@ export function shipSizeOfLength(longueurM: number, cat: Catalogue = catalogueDu
   return lookup[i].size;
 }
 
-/** Les postes de la première des `familles` que porte la coque, dans l'ordre du repli. MDG 13 l.763, l.765 */
+/** Les postes de la première des `familles` que porte la coque, dans l'ordre du repli. MDG 13 l.761, l.763 */
 export function postesDeLaFamille(
   hull: Pick<Combatant, 'postes'>, familles: readonly FamilleDEngin[], cat: Catalogue = catalogueDuProcessus(),
 ): NonNullable<Combatant['postes']> {

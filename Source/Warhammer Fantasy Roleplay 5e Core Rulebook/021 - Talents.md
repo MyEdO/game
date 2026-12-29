@@ -100,7 +100,7 @@ You are used to playing, and winning, at games, although your methods *may* invo
 
 You are skilled at hitting your enemy exactly where you want to. When making a Melee Attack, the penalty for making a Called Shot is reduced to -1 SL. If your attack is made with Advantage, you may make a Called Shot at no penalty.
 
-#### **Carouser**
+### **Carouser**
 
 You are a seasoned drinker and know how to party hard. You do not suffer any ill effects from consuming modest amounts of alcohol, and only need to make a Consume Alcohol Test if drinking to excess — for example, if attempting to impress a bar full of dwarfs. You gain Advantage on any Consume Alcohol Test you make, as well as any Endurance Test you make to resist the effects of poison.
 
@@ -249,7 +249,7 @@ You can blend in socially with the chosen group, so long as you are dressed and 
 
 You can move your hands with surprising dexterity. You can use Sleight of Hand to entertain people by making small objects vanish or appear. You gain Advantage on Sleight of Hand Tests, as well as Melee (Brawling) Tests made to touch an opponent, such as those required by some spells.
 
-#### **Fast Shot**
+### **Fast Shot**
 
 You can draw and fire a pistol with lightning speed, attacking before the Combat Initiative sequence begins. If you are not Engaged, you may make a single attack with a loaded weapon with the *Pistol* Trait before the first turn of the Round. This attack uses your Action for the Round. If multiple Characters use *Fast Shot*, resolve their attacks in Combat Initiative order. When your turn arrives, you act as normal, but cannot make another attack.
 
@@ -323,23 +323,23 @@ You clearly see the great works of the gods all around you. You automatically kn
 
 You are a skilled hunter and know all the best techniques to find game. When travelling through well-stocked lands, you are automatically assumed to be able to hunt down enough game to feed yourself and a number of others equal to your Initiative Bonus, so long as you have time and the correct equipment. You may secure more food in addition to this using the normal rules for foraging (see page 152).
 
-#### <span id="page-120-0" data-folio="121"></span>**Impassioned Zeal (Cause)**
+### <span id="page-120-0" data-folio="121"></span>**Impassioned Zeal (Cause)**
 
 You have a fervent belief in a certain cause, whether it be political, religious, or philosophical. When you talk about your cause, your words fill with passion and fervent zeal. You gain Advantage on Charm Tests when speaking on these matters. You also find it hard to deny, or prevaricate about the cause, and suffer Disadvantage when lying about or denouncing the subject of your passions.
 
-#### **Implacable**
+### **Implacable**
 
 It takes a lot to finish you off. Any time you would gain one or more *Bleeding* Conditions, you gain one less.
 
-#### **In-fighter**
+### **In-fighter**
 
 You are skilled at drawing in close to an opponent and making better use of a shorter weapon. Opponents receive no bonus for defending against you with a longer weapon (see page 300). As your Action, you can perform an Opposed Melee Test to attempt to step inside your opponent's weapon length. The winner chooses if combat continues as normal or as 'in-fighting'. During in-fighting, any weapon longer than Short counts as an Improvised Weapon. At the start of their Turn, an opponent may choose to lose Momentum in order to end in-fighting.
 
-#### **Inspiring**
+### **Inspiring**
 
 Your rousing words and pleas can turn the tide of battle. You have Advantage when you make Leadership Tests in combat.
 
-#### **Instinctive Diction**
+### **Instinctive Diction**
 
 You instinctively understand Magick and are capable of articulating complex phrases rapidly and without error. If you are required to roll on the **Minor Miscast Table**, you may reduce the result by 20. If the final result is less than 01, then no Miscast occurs. If you generate a **Major Miscast** this Talent has no effect.
 
@@ -357,113 +357,113 @@ Under normal circumstances, you may not learn more than one *Invoke (Deity)* Tal
 | 16 to 20                           | 400 XP                    |
 | 21 and up                          | 500 XP                    |
 
-#### **Iron Jaw**
+### **Iron Jaw**
 
 You are made of sturdy stuff and can weather even the strongest blows. The first time in an encounter you would gain one or more *Stunned* Conditions, you gain one less.
 
-#### **Iron Will**
+### **Iron Will**
 
 You possess an indomitable will, and resist willingly bowing down before another. You gain Advantage on Cool Tests made to resist the influence of others, be it through a Fellowship Test or magical means.
 
-#### **Jump Up**
+### **Jump Up**
 
 You move with grace and are hard to keep down. You gain Advantage when making a Perform (Acrobatics) Test to entertain or move quickly outside of combat. Whenever you suffer the *Prone* Condition, you may immediately attempt a **Challenging (+0 SL) Athletics** or **Perform (Acrobatics)** Test to spring back to your feet.
 
-#### **Kingpin**
+### **Kingpin**
 
 You have earned an air of respectability despite your nefarious ways. The *Criminal* Talent no longer makes law enforcers suspect you or prevents you from accessing certain Careers. Most other Criminals recognise you as someone to respect — unless they're well prepared and gunning for your position and status.
 
-#### **Lightning Reflexes**
+### **Lightning Reflexes**
 
 Gain +5 Agility. This does not count toward Advances.
 
-#### **Linguistics**
+### **Linguistics**
 
 You have a natural affinity for languages and learn new ones with ease. You gain Advantage on Language Tests. Additionally, Advances in any Language Specialisations always cost 50 XP, no matter how many Advances you have already taken. This Talent applies only to languages used for true communication — its effects do not apply to Language (Magick)*.*
 
-#### <span id="page-121-0" data-folio="122"></span>**Lip Reading**
+### <span id="page-121-0" data-folio="122"></span>**Lip Reading**
 
 You can work out what people are saying by watching their lips move. If you have an unobstructed view of the speaker's mouth, you can attempt a **Challenging (+0 SL) Intuition** Test to understand what they are saying.
 
-#### **Luck**
+### **Luck**
 
 They say when you were born, Ranald smiled. You gain +1 maximum Fortune. If you wish, you may purchase this Talent up to three times, for a maximum of +3 Fortune.
 
-#### **Magic Resistance**
+### **Magic Resistance**
 
 You are resistant to magic. The SL of any Spell that would affect you is reduced by 3. Furthermore, if you have this Talent, you may never learn the Channelling Skill or the *Arcane Magic*, *Bless*, *Chaos Magic*, *Invoke*, *Petty Magic*, or *Witch!* Talents, and vice versa.
 
-#### **Magical Sense**
+### **Magical Sense**
 
 Your senses are especially sharp, and can detect sudden movements and changes in the Winds of Magic, even if you are not a spellcaster. You immediately become aware of any spellcasting within your Perception in yards, although you cannot discern the nature of the magic and can tell only the rough direction of the source. Additionally, if you have the *Second Sight* Talent, or can otherwise perceive the Winds of Magic, you gain Advantage on any tests made to discern their whims or motions.
 
-#### **Magnum Opus**
+### **Magnum Opus**
 
 You are an undisputed master in your field, able to create works of incredible complexity that inspire awe and envy in your peers. When you take this Talent, you may create a single, extraordinary work of art with one of your Art or Trade Skills. This work is all but unrivalled in your field, a unique piece that will always impress, giving bonuses as determined by the GM, most commonly to Fellowship Tests from those who have witnessed your astounding work. Selling the piece will net you at least ten times its normal value. You may take this Talent multiple times. Each time you do, you create a new masterwork.
 
-#### **Marksman**
+### **Marksman**
 
 Gain +5 Ballistic Skill. This does not count toward Advances.
 
-#### **Master of Disguise**
+### **Master of Disguise**
 
 You are an expert at taking on the appearance and mannerisms of others. With nothing but posture changes, face twisting, and careful use of appropriate clothing, you no longer look like yourself. Furthermore, when you successfully use the Entertain (Acting) Skill, you can choose to either use your rolled SL, or the number rolled on your units die.
 
-#### **Master Orator**
+### **Master Orator**
 
 You are skilled at speaking on almost any topic, always sounding clear, concise, and confident — even when discussing topics you are unfamiliar with, or taking positions you do not truly believe. You gain Advantage on Lore (Law) Tests made to argue a case before a magistrate, or similar Lore Tests made to argue an academic, theological, or political point before a crowd.
 
-#### **Master Tradesman (Trade)**
+### **Master Tradesman (Trade)**
 
 You are a skilled and reliable artisan. When you take this Talent, choose a Trade Specialisation. When you successfully use this Skill, you can choose to either use your rolled SL, or the number rolled on your units die. You may take this Talent more than once, choosing a new Trade Specialisation each time you do.
 
-#### **Menacing**
+### **Menacing**
 
 You have an imposing presence, and most people know to steer clear of you. You gain Advantage on Intimidation Tests, and most sensible thieves, bandits, and pickpockets will choose another target as long as one is available.
 
-#### **Mimic**
+### **Mimic**
 
 You have a good ear for accents and dialects and can reproduce them accurately. You gain Advantage on Entertain (Acting, Comedy) and Perform (Clowning) Tests. Additionally, you may replicate any accent you are exposed to for at least a day, which may help with dealing with locals in an area at the GM's discretion.
 
 <span id="page-122-0" data-folio="123"></span>If you are familiar with an accent, you know if another is attempting to fake it or hide it unless they also have *Mimic*.
 
-#### **Night Vision**
+### **Night Vision**
 
 You can see very well in natural darkness. Assuming you have at least a faint source of light (such as moonlight obscured by a Marienburg fog, the glowing eyes of a wight, or a bioluminescent fungus) you can see clearly for 20 yards and can extend the effective illumination distance of any light sources by a further 20 yards.
 
-#### **Nimble-fingered**
+### **Nimble-fingered**
 
 Gain +5 Dexterity. This does not count toward Advances.
 
-#### **Noble Blood**
+### **Noble Blood**
 
 You are either born into the nobility, or otherwise elevated to it by in-game events. Assuming you are dressed appropriately, you are always considered to be at least one Status Tier higher than others unless they also have the *Noble Blood* Talent, where Status is compared as normal. Furthermore, you may enter the Noble Career as if it were within the same Class as your current Career.
 
-#### **Nose for Trouble**
+### **Nose for Trouble**
 
 You are used to getting into, and preferably out of, trouble. You gain Advantage on Intuition Tests, and can usually tell where in a town or village you can find the opportunity to gamble, fight, or get stinking drunk.
 
-#### **Numismatics**
+### **Numismatics**
 
 You are well versed with the different coinage of the Old World and are adept at determining the value of artefacts from distant lands. You gain Advantage on Lore (Heraldry) Tests to identify the providence of any coin, medal, or flag. When you successfully make an Evaluate Test to determine the value of an item, you may use either the rolled SL or the value of your units die.
 
-#### **Old Salt**
+### **Old Salt**
 
 You are an experienced seaman and are very used to sea life. When you successfully use the Row or Sail Skill on the ocean, you can choose to either use your rolled SL, or the number rolled on your units die. You count as two boatmen towards the minimum number of crew to pilot an ocean-going vessel.
 
-#### **Orientation**
+### **Orientation**
 
 You have an instinctive sense of direction. You gain Advantage on Navigation Tests. You also automatically know which direction is north with a glimpse at the stars, trees, or whatever other signs you are familiar with.
 
-#### **Panhandle**
+### **Panhandle**
 
 You are a skilled beggar, able to get even the most jaded individual to contribute to your cause. You gain Advantage on Charm Tests while begging, including those made during an *Income* Endeavour. Additionally, you can usually find the best places to find shelter for a safe but uncomfortable night's sleep beneath bridges, near middens, and in other urban locations most folks choose to ignore.
 
-#### **Perfect Pitch**
+### **Perfect Pitch**
 
 You have perfect pitch, able to replicate notes perfectly. You can learn a piece of music simply by listening to it once, and gain Advantage on Entertain (Singing) and Play (Any) Tests.
 
-#### **Petty Magic**
+### **Petty Magic**
 
 You have the spark to cast magic within you and have mastered techniques to control it at a basic level. Upon learning the Talent, you manifest three Petty Magic Spells of your choice. You can learn additional Petty Magic Spells for the following cost in XP.
 
@@ -477,269 +477,269 @@ Full rules for learning new Spells are provided in **Chapter 8: Magic**. You can
 | 16 to 20                         | 200 XP                  |
 | 21 and up                        | 250 XP                  |
 
-#### <span id="page-123-0" data-folio="124"></span>**Pharmacist**
+### <span id="page-123-0" data-folio="124"></span>**Pharmacist**
 
 You are highly skilled at pharmacy, better able than most to make pills, unguents, oils, creams, and more. When creating an alchemical remedy (see page 154), you produce an additional dose.
 
-#### **Pilot**
+### **Pilot**
 
 You are skilled at leading vessels through dangerous waters, high winds, or when making haste to escape pirates or wreckers. Gain Advantage on Row and Sail Tests.
 
-#### **Public Speaker**
+### **Public Speaker**
 
 You are skilled at rousing crowds of the common folk. You know how to gather a crowd with ease and can usually gauge the mood of a group and what might motivate them to take action. You gain Advantage on Charm Tests made to influence groups of people. Once you have Charmed a group in this way, you may make Leadership Tests to influence them in other ways, urging them to action, removing *Broken C*onditions, and so on (see page 169).
 
-#### **Pure Soul**
+### **Pure Soul**
 
 Your soul is pure, quite resistant to the depredations of Chaos. You may gain double the usual number of Corruption Points before having to Test to resist mutation (see page 188).
 
-#### **Rapid Reload**
+### **Rapid Reload**
 
 You reload ranged weapons with practised ease. When using a weapon with the *Reload* Flaw, reduce the number of the *Reload*  Flaw by 1.
 
-#### **Reaction Strike**
+### **Reaction Strike**
 
 Your fast reactions have allowed you to halt charging enemies in their tracks. When you are Charged, you may attempt a **Challenging (+0 SL) Initiative** Test to gain an immediate free attack against that charger outside the normal Turn sequence. This attack is resolved with whatever weapon you are carrying in your primary hand. You can only make one free attack this way each round.
 
-#### **Read/Write**
+### **Read/Write**
 
 The written word remains a mystery to most denizens of the Empire, but you have learned your letters and can read and write in any language you can speak.
 
-#### **Relentless**
+### **Relentless**
 
 When you have your mind set on a target, there is nothing anyone can do to stop you reaching them. If an opponent Disengages from you, you can attempt a **Challenging (+0 SL) Athletics**, **Drive**, or **Ride** Test after their Turn ends. A success provides an extra Move to chase after them and lets you freely Disengage from all other opponents to do so. Further, any Tests to chase as a Pursuer in a Pursuit benefit from +1 SL.
 
-#### **Resistant (Threat)**
+### **Resistant (Threat)**
 
 Your strong constitution allows you to more readily survive a specific threat. Once per session, before rolling a Test to resist a specific Threat (such as Disease, Magic, Corruption, Poison), you may choose to automatically pass that Test. You gain Advantage on all further Tests to resist that threat. You may take this Talent more than once, picking a new Threat each time.
 
-#### **Resolute**
+### **Resolute**
 
 You stand firm in the face of danger with grim determination. When you gain a Condition, you may retain your Momentum if you pass a **Challenging (+0 SL) Cool** Test.
 
-#### **Reversal**
+### **Reversal**
 
 You are used to desperate combats, able to find opportunities to gain an edge in dire circumstances. In an Opposed Melee Test where you are struck but your Test succeeded, you retain Momentum.
 
-#### **Riposte**
+### **Riposte**
 
 Conforming to 'the best defence is offence', you respond to an incoming attack with a counterstrike of your own. If you win an Opposed Test when defending in melee combat, you cause Damage as if you were the attacker.
 
-#### **River Guide**
+### **River Guide**
 
 You know all the tricks for navigating dangerous rivers. You need not Test to navigate dangerous waters unless the Difficulty is Difficult (-1 SL) or lower. If you also have the appropriate Lore (Local) Skill, you never need to Test — you are assumed to know a safe route.
 
-#### **Robust**
+### **Robust**
 
 You are as tough as old boots and quickly recover from injury. Whenever you test to heal Wounds you may heal an additional 2 Wounds.
 
-#### <span id="page-124-0" data-folio="125"></span>**Roughrider**
+### <span id="page-124-0" data-folio="125"></span>**Roughrider**
 
 You are at home in the saddle in even the most difficult of circumstances and know how to protect your mount from harm during poor conditions. Assuming you have the Ride Skill, you can direct your mount to take an Action, as well as a Move, without a Ride Test. If a Ride Test is required, you may make it with Advantage. Furthermore, when mounted in a Pursuit, add +1 to the animal's Movement Attribute.
 
-#### **Rover**
+### **Rover**
 
 You are at home in wild places, moving quickly and quietly through Taal's own realm. You gain Advantage on Stealth (Rural) Tests, and can usually determine the easiest route through an area, as well as where to find game, water, and shelter.
 
-#### **Savant (Lore Specialisation)**
+### **Savant (Lore Specialisation)**
 
 You are exceptionally learned and have a significant degree of specialised knowledge in your field of study. Choose any Lore Specialisation you possess. Tests made using this Lore Specialisation are made with Advantage. You may acquire this Talent more than once, choosing a new Lore Specialisation each time you do so.
 
-#### **Savvy**
+### **Savvy**
 
 Gain +5 Intelligence. This does not count toward Advances.
 
-#### **Scale Sheer Surface**
+### **Scale Sheer Surface**
 
 You are an exceptional climber. You gain Advantage on Climb Tests. Additionally, you can attempt to climb even seemingly impossible surfaces such as sheer fortifications, ice shelves, greased poles, and similar, at a maximum imposed Difficulty of Very Hard (-3 SL).
 
-#### **Schemer**
+### **Schemer**
 
 You are a master of politics, seeing conspiracy around every corner, and are adept at weaselling secrets and rumour from those in the know. When you successfully use Gossip or Lore (Politics), you can choose to either use your rolled SL, or the number rolled on your units die.
 
-#### **Sea Legs**
+### **Sea Legs**
 
 You are used to the rolling motion of the oceans, and are unlikely to get seasick, even in the worst storms. Under normal conditions, you need never Test to see if you become seasick, and you gain Advantage on Tests to avoid it should the GM require one.
 
-#### **Seasoned Traveller**
+### **Seasoned Traveller**
 
 You are an inquisitive soul who has travelled far and wide, and quickly pick up all manner of local information. You can always advance the relevant regional Lore (Local) Skill whilst you remain in that region, even if it is not part of your current Career.
 
-#### **Second Sight**
+### **Second Sight**
 
 You can perceive the shifting Winds of Magic that course from the Chaos Gates at the poles of the world. You now have the ability to percieve the Winds of Magic (see page 236).
 
-#### **Secret Identity**
+### **Secret Identity**
 
 You maintain a secret identity that allows you to appear richer, or perhaps poorer, than you actually are. You can adopt an alternate persona with a Career of your choice for a set period of time (an encounter, a day, an entire adventure) without having to Test to maintain the charade, and during this period you are treated as having the Class and Status of the chosen Career.
 
 If you wish, you can even adopt this persona for the purpose of carrying out *Banking* and *Income* Endeavours, however, in the case of an *Income* Endeavour, you must take a **Challenging (+0 SL) Earning** Test with either Entertain (Acting) or the chosen Career's normal Earning Skill for the Earning Test (not the Earning Skill of your actual Career). If you have the *Embezzle* Talent, you can use Bribery or Evaluate instead if you are embezzling. If the Earning Test fails, the ruse is exposed, with consequences determined by the GM.
 
-#### **Shadow**
+### **Shadow**
 
 You are skilled at following people through busy crowds and winding streets without losing your mark. You instinctively know when to abandon a tail before your quarry spots you. If someone you are following succeeds on a Perception Test to spot you, you may either allow them to spot you and continue following them, or lose track of them and remain unseen.
 
-#### **Sharp**
+### **Sharp**
 
 Gain +5 Initiative. This does not count toward Advances.
 
-#### **Sharpshooter**
+### **Sharpshooter**
 
 You can make shots of exceptional accuracy. Ranged Tests you make do not incur any penalties from your target being *Prone* or in cover. You may also perform feats of accuracy with your weapons that most would think impossible, such as cutting a hangman's noose with an arrow or punching a hole in a tossed coin with a pistol shot. Such feats of marksmanship still require a successful Ranged Test, with the GM setting the difficulty.
 
-#### **Shieldsman**
+### **Shieldsman**
 
 You are skilled at using your shield to control the flow of battle. Once per Round, while carrying a shield, you may lose Momentum to either grant your shield's AP bonus to an adjacent ally who is not carrying a shield, or, if you win an Opposed Melee Test while attacking or defending, you may forgo damage to push your opponent up to 2 yards directly away and no longer count as Engaged.
 
-#### <span id="page-125-0" data-folio="126"></span>**Sixth Sense**
+### <span id="page-125-0" data-folio="126"></span>**Sixth Sense**
 
 You get a strange feeling whenever danger is near. If you are about to trigger a trap or fall victim to a hidden danger, such as an ambush, collapsing tunnel, or poisoned glass of wine, you may make a **Challenging (+0 SL) Intuition** Test. On a success, you detect the danger at the last possible moment.
 
-#### **Slayer**
+### **Slayer**
 
 You are undaunted by large enemies and fight them with great gusto. If you are Charged by a creature whose Size is larger than you, you automatically gain Momentum.
 
-#### **Sniper**
+### **Sniper**
 
 Distance is of no import to your shooting skills, and you are just as adept at picking off far away targets as those nearby. You suffer no penalties for shooting at Long Range, and only a -1 SL penalty for shots made at Extreme Range.
 
-#### **Speedreader**
+### **Speedreader**
 
 You read books at a voracious pace. A single glance is all you require to read a full page of text, and you can easily make your way through even a lengthy tome in a single day. When you make an Extended Research Test, double the SL added by any successful Test you make.
 
-#### **Sprinter**
+### **Sprinter**
 
 You are a swift runner with a good level of physical fitness. You gain Advantage on Athletics Tests to run and jump.
 
-#### **Step Aside**
+### **Step Aside**
 
 You are skilled at being where enemy weapons are not. If you successfully use Dodge to defend against an attack, you may move up to 2 yards as you dive away, and no longer count as Engaged. Opponents do not gain a free attack when you do this.
 
-#### **Stone Soup**
+### **Stone Soup**
 
 You are used to getting by with less, and know how to survive lean times. If a member of the party makes a Foraging Test (see page 152), they automatically locate sufficient food to feed you, over and above the number of Characters fed by the Test result, even if the Test fails.
 
-#### **Stout-hearted**
+### **Stout-hearted**
 
 No matter how bad things get, you always seem to come back for more. The first time in an encounter you gain one or more *Broken* Conditions, you gain one less.
 
-#### <span id="page-126-0" data-folio="127"></span>**Striding Gait (Terrain)**
+### <span id="page-126-0" data-folio="127"></span>**Striding Gait (Terrain)**
 
 You are experienced in traversing difficult ground. You ignore all movement penalties when crossing over or through a specified terrain. If engaged in a Pursuit in your chosen terrain, you receive +2 SL to all Tests relating to the Pursuit. Example Terrains are: Coastal, Desert, Rocky, Tundra, Wetland, Woodland. You may take this Talent more than once, choosing a new Terrain each time you do.
 
-#### **Strike Mighty Blow**
+### **Strike Mighty Blow**
 
 You know how to hit hard! You inflict +1 extra Damage with melee weapons, or +2 if your attack was made with Advantage.
 
-#### **Strike to Injure**
+### **Strike to Injure**
 
 You are an expert at striking your enemies' most vulnerable areas. When rolling on a Critical Wound table, roll twice and choose which result you prefer. Further, you ignore the Called Shot penalty when going for a Silent Takedown (see page 135).
 
-#### **Strike to Stun**
+### **Strike to Stun**
 
 You know how to use your weapon to subdue, not kill. You count all Improvised Weapons as having the *Pummel* Quality. When using a *Pummel* weapon, ignore the Called Shot penalty when going for a Silent Takedown (see page 135).
 
-#### **Strong Back**
+### **Strong Back**
 
 You have a strong back that is used to hard work. You gain a bonus of +1 SL to any Opposed Strength Test, and the amount of Encumbrance you can carry increases by one. If you wish, you may purchase this Talent a second time, increasing the bonus to +3 SL and the number of additional Encumbrance points to three.
 
-#### **Strong Legs**
+### **Strong Legs**
 
 You have strong legs able to carry you great distances when you jump. When you successfully use the Athletics Skill to sprint or leap, you can choose to either use your rolled SL, or the number rolled on your units die.
 
-#### **Strong-minded**
+### **Strong-minded**
 
 You are the epitome of determination and resolve. Once per session, before taking a Test, you may choose to take that Test without any negative modifiers.
 
-#### **Strong Swimmer**
+### **Strong Swimmer**
 
 You are an accomplished swimmer, able to fight a strong current and outpace other swimmers. You gain Advantage on Swim Tests, and receive a +2 SL Bonus to swimming Pursuits.
 
-#### **Sturdy**
+### **Sturdy**
 
 You have a brawny physique, or are very used to carrying things. When calculating the number of Encumbrance Points you can carry, count your Strength Bonus twice.
 
-#### **Suave**
+### **Suave**
 
 Gain +5 Fellowship. This does not count toward Advances.
 
-#### **Super Numerate**
+### **Super Numerate**
 
 You have a gift for calculation and can work out solutions to most mathematical problems with ease, without the need for a quill, paper, or abacus. You gain Advantage on Evaluate Tests, and you can keep track of the passage of time accurately so long as you are conscious.
 
-#### **Supportive**
+### **Supportive**
 
 You know what to say and when to make the most impact upon your superiors. You not only ignore the penalty to using Charm on those of a higher Status Tier, but also gain Advantage on Charm Tests made to ingratiate yourself with those of higher Status.
 
-#### **Sure Shot**
+### **Sure Shot**
 
 You are skilled in placing your shots exactly where they will do the most damage, tearing through vital organs and finding vulnerabilities in your target's armour. Your Ranged Attacks inflict +1 Damage, and may ignore armour with the *Partial* Flaw. If your weapon has the *Impale* Quality, you can ignore armour with the *Weakpoints* Flaw as well.
 
-#### **Surgery**
+### **Surgery**
 
 You are a surgeon, able to open and close the flesh in order to heal others. When you successfully use the Heal Skill outside of combat, you can choose to either use your rolled SL, or the number rolled on your units die. Furthermore, you can treat any Critical Wound marked as needing Surgery, for effects see pages 172 to 179.
 
-#### **Tenacious**
+### **Tenacious**
 
 You are a vigorous sort. The first time in an encounter you would gain one or more *Fatigued* Conditions, you gain one less.
 
-#### **Tinker**
+### **Tinker**
 
 You are somewhat of a Johann-of-all-trades, able to repair almost anything. You count all Trade Skills as Basic when repairing broken items. If you have at least 1 Advance in a Trade Skill, you have Advantage on Tests to repair associated items, and such repairs take half as much time.
 
-#### <span id="page-127-0" data-folio="128"></span>**Tower of Memories**
+### <span id="page-127-0" data-folio="128"></span>**Tower of Memories**
 
 A recollection technique first instigated by the Cult of Verena, reputedly from elven practices taught by the loremasters of Hoeth, *Tower of Memories* allows you to perfectly recall a significant amount of facts by storing them in an imaginary spire. When you successfully use the Lore Skill, you can choose to either use your rolled SL, or the number rolled on your units die.
 
-#### **Trapper**
+### **Trapper**
 
 You are skilled at using all manner of traps, and know how to make basic snares and pitfalls from whatever comes to hand. You gain Advantage on Set Trap Tests. Additionally, with an hour to prepare, you can craft a small animal trap or covered pit (see page 136).
 
-#### **Trick Rider**
+### **Trick Rider**
 
 You are capable of amazing feats of agility while in the saddle. You can use any of your Perform Skills and unmodified Dodge Skill when mounted.
 
-#### **Tunnel Fighter**
+### **Tunnel Fighter**
 
 You are at home in tunnels, sewers, and other underground environments. You gain Advantage on Stealth (Underground) Tests, and can easily tell how far you have travelled underground and roughly how deep beneath the surface you are.
 
-#### **Unshakeable**
+### **Unshakeable**
 
 You are a jaded veteran who has survived more than one hail of shots from blackpowder weapons. You do not need to Test to resist a *Broken* Condition if shot at by a *Blackpowder* weapon.
 
-#### **Very Resilient**
+### **Very Resilient**
 
 Gain +5 Toughness. This does not count toward Advances.
 
-#### **Very Strong**
+### **Very Strong**
 
 Gain +5 Strength. This does not count toward Advances.
 
-#### **War Leader**
+### **War Leader**
 
 Your stern gaze and inspiring words motivate your soldiers to fight on to the end. All allies you influence with Leadership during battle (see page 169) may use your Leadership rather than their Cool to resist *Fear* until the end of the battle. The effect ends if you die, or while you are subject to *Broken*, *Unconscious*, or *Fear* Conditions.
 
-#### **Warrior Born**
+### **Warrior Born**
 
 Gain +5 Weapon Skill. This does not count toward Advances.
 
-#### **War Wizard**
+### **War Wizard**
 
 You are trained to cast magic while in the thick of combat. As a Free Action, you may lose Momentum to attempt to cast one Spell with a Casting Number of 5 or less. If you do this, you may not perform any other Test related to spellcasting this Turn, including Channelling Tests.
 
-#### **Waterman**
+### **Waterman**
 
 You are an experienced freshwater sailor and are well-versed with river vessels. When you successfully use the Row or Sail Skill on a river or lake, you can choose to either use your rolled SL, or the number rolled on your units die. You count as two crewmen towards the minimum number of crew to pilot a river vessel.
 
-#### **Wealthy**
+### **Wealthy**
 
 You are fabulously wealthy and are rarely ever short of coin. For the purpose of securing money through your Career, either during play or performing an *Income* Endeavour, you obtain 1 additional gold crown. You may take this Talent a second time, allowing you to secure 3 additional gold crowns instead.
 
-#### **Well-prepared**
+### **Well-prepared**
 
 You are used to anticipating the needs of others, and yourself. Once per session, you may pull a Trapping required for the current situation from your pockets, as long as it is Encumbrance 0, could feasibly have been bought recently, and does not stretch credulity too far. You can use this Talent more times in the same session by spending Fortune. Whenever you use this ability, you must deduct the cost for the item, representing money you spent earlier. If you have no money, you may not use this Talent.
 
-#### **Witch!**
+### **Witch!**
 
 You have learned magic through trial and error. Gain one Spell of your choice from any Colour Lore or the Lore of Witchcraft, even if you lack the appropriate *Arcane Magic* Talent. Further, treat that Spell's Channelling Skill and Language (Magick) Skill as a Basic Skills. You can memorise an additional such Spell, and treat its Channelling and Language (Magick) Skills as Basic, for 200 XP; further Spells cost 100 XP more each time.
 

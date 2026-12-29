@@ -1,12 +1,12 @@
 import type { Get, Set } from '../flowTypes';
 import type { Jeu } from '../etat';
-import { amarrerLeBateau } from '../bateauDuVoyage';
+import { amarrerLeBateau, lacherLeRafistolage } from '../bateauDuVoyage';
 import type { IdDeCompagnie } from '../designations';
 import { maxBy } from '../../engine/pick';
 import { dayIndex } from '../../engine/clock';
 import { compagnieParId, avecLaRouteFinie } from '../compagnies';
 import { estTenueParUnSiege } from '../sieges';
-import { otherEnd } from '../worldMap';
+import { estHabite, otherEnd, placeById } from '../worldMap';
 import { declareArrivalDiseases, emettreLaFinDuVoyage, etapesDuJour, vitesseAPied, travelArrivalCare } from '../travelFlow';
 import { heuresDuJour, minuteDeMarche, trajetDEtape } from '../voyageursDuTrajet';
 import { openSequence } from '../rollSeam';
@@ -40,7 +40,7 @@ export function prochainePisteuse({ compagnies, tourDeCampagne }: Jeu): { compag
 }
 
 /** La compagnie `compagnie` a joué son ordre de pister (`OCCUPER_LE_TOUR`) et jette son Test : à l'étape de son siège (`ouvrirLaPiste`), sinon à l'insu
- *  de tous, et, sa piste tenue, part (`suivreLaPiste`). DSLF 118 l.66 ; MyEdO/game#7875 */
+ *  de tous, et, sa piste tenue, part (`suivreLaPiste`). DSLF 118 l.65 ; MyEdO/game#7875 */
 export function prendreLaPiste(get: Get, set: Set, { compagnie, proie }: { compagnie: IdDeCompagnie; proie: IdDeCompagnie }): void {
   avecLeTour(set, (tour) => ({ ...tour, ordres: { ...tour.ordres, [compagnie]: OCCUPER_LE_TOUR } }));
   if (!compagnieParId(get(), proie)) return;
@@ -113,7 +113,8 @@ export function arriverALaMinute(get: Get, set: Set): void {
 /** La fin du trajet de la compagnie `id`, sa dernière Étape finie : sous la règle `voyage-etapes` (`EtatDEtape`), la Phase
  *  d'arrivée de ses voyageurs (`travelArrivalCare`,
  *  `declareArrivalDiseases`) ; puis la compagnie à son lieu, logée (`logerLaCompagnieASonLieu`) dès cette minute, son
- *  trajet retiré et sa route gardée (`avecLaRouteFinie`, `entrerAuLieu`), d'où elle poursuit sa piste (`poursuivreLaPiste`). EDOC 09 l.19, l.21 ; LDB 10 l.864 ; MyEdO/game#6083, MyEdO/game#7127 */
+ *  trajet retiré et sa route gardée (`avecLaRouteFinie`, `entrerAuLieu`), son bateau à quai, ce qu'on y a réparé en route perdu à un lieu
+ *  habité (`lacherLeRafistolage`, Lustria 83 l.96), d'où elle poursuit sa piste (`poursuivreLaPiste`). EDOC 09 l.19, l.21 ; LDB 10 l.864 ; MyEdO/game#6083, MyEdO/game#7127 */
 export function finirLeTrajet(get: Get, set: Set, id: IdDeCompagnie): void {
   const trajet = garanti(get().tourDeCampagne!.trajets[id], id, 'trajet qui arrive');
   if (trajet.diseasesAtStart) {
@@ -124,7 +125,11 @@ export function finirLeTrajet(get: Get, set: Set, id: IdDeCompagnie): void {
   emettreLaFinDuVoyage(get, set, { compagnie: id });
   avecLeTour(set, (tour) => ({ ...tour, trajets: sansLaCompagnie(tour.trajets, id) }));
   set((etat: Jeu) => avecLaRouteFinie(etat, id, trajet.route, trajet.arrivee, heuresDuJour(trajet, dayIndex(trajet.arrivee - 1))));
-  if (trajet.bateau) amarrerLeBateau(set, trajet.bateau, { kind: 'au-lieu', ref: trajet.vers });
+  if (trajet.bateau) {
+    amarrerLeBateau(set, trajet.bateau, { kind: 'au-lieu', ref: trajet.vers });
+    const { worldMap, catalogue } = get();
+    if (estHabite(worldMap, garanti(placeById(worldMap!, trajet.vers.lieu), trajet.vers.lieu, 'lieu d’arrivée'), catalogue)) lacherLeRafistolage(get, set, trajet.bateau);
+  }
   entrerAuLieu(get, set, id, trajet.vers, trajet.faitDuDepart);
   if (trajet.piste) poursuivreLaPiste(get, set, id, trajet.piste, trajet.faitDuDepart);
   if (get().tourDeCampagne!.trajets[id]) return;

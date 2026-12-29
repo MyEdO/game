@@ -56,7 +56,7 @@ export const seuilDeLaPetitePriere = (priant: Combatant, cat: Catalogue): number
 
 /** Joue la feuille `e` sur ses cibles de scène, ses ops du monde jouées, aux dés tombés `des` ; le premier dé qui manque (op
  *  du navire, membre du bord, table de l'équipage, durée) s'ouvre au monde dans la grappe `groupe`, et la feuille se rejoue une fois tombé
- *  (`effetDe`). MDG 15 l.145, l.149, l.164 ; #7587 */
+ *  (`effetDe`). MDG 15 l.144, l.148, l.163 ; #7587 */
 export function jouerLaFeuille(env: EffectEnv, e: EffectOp, des: ReadonlyMap<string, number> = new Map(), groupe?: string): void {
   const on = cibleJouable(e);
   if (on === 'navire') {

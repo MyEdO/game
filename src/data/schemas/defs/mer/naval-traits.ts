@@ -52,7 +52,7 @@ const navalInstallSchema = nommerChamps(z.strictObject({
   voie: ref('voieDeDeplacement').optional(),
   installation: installBaremeSchema,
   weightEnc: installBaremeSchema.optional(),
-  /** MDG 12 l.232 ; MDG 12 l.295 */
+  /** MDG 12 l.232 ; MDG 12 l.293 */
   jours: installBaremeSchema.optional(),
   /** MDG 12 l.232 */
   chantierSpecialise: z.boolean().optional(),
@@ -76,7 +76,7 @@ const doc = document(
     install: navalInstallSchema.optional(),
     ranked: z.boolean().optional(),
     passive: passifsDe().optional(),
-    /** MDG 12 l.313 ; MSRC 12 l.255 */
+    /** MDG 12 l.311 ; MSRC 12 l.255 */
     apporte: propulsionApporteeSchema.optional(),
     /** MDG 12 l.223 */
     ram: nommerChamps(z.strictObject({ ic: z.number(), ap: z.number() }), { ic: { label: 'Indice de Critique' }, ap: { label: 'Points d’Armure' } }).optional(),

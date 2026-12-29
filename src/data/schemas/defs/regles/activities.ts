@@ -106,7 +106,7 @@ const doc = document(
       .refine((e) => (e.drPerStage === undefined) !== (e.reussiteParEtape === undefined), { error: 'Un Test étendu d’Étape compte ses DR ou une réussite par Étape, l’un des deux.' }),
     { drPerStage: { label: "DR par étape" }, reussiteParEtape: { label: 'une réussite à chaque Étape' }, acheve: { label: "à l’achèvement" } }).optional(),
     ouvrage: ouvrageDActiviteSchema.optional(),
-    /** MDG 15 l.296 */
+    /** MDG 15 l.295 */
     prixParMarin: moneyPartialSchema.optional(),
     camp: campDEtapeSchema.optional(),
     failExtenue: z.boolean().optional(),
@@ -382,10 +382,10 @@ const doc = document(
           if (estOpDuMonde(o)) ctx.addIssue({ code: 'custom', path: ['issues', i, 'ops', j, 'op'], message: `${a.id} : « ${o.op} » est une op du monde : seule une Activité d’interlude la joue.` });
         }));
         if (a.freeSkill && a.contexts.includes('mer')) {
-          ctx.addIssue({ code: 'custom', path: ['freeSkill'], message: `${a.id} : une Activité de contexte mer ne déclare pas de Compétence libre — le choix d’Activité en mer ne nomme aucune Compétence (MDG 15 l.266-300)` });
+          ctx.addIssue({ code: 'custom', path: ['freeSkill'], message: `${a.id} : une Activité de contexte mer ne déclare pas de Compétence libre — le choix d’Activité en mer ne nomme aucune Compétence (MDG 15 l.265-299)` });
         }
         if (a.failExtenue && a.contexts.includes('mer')) {
-          ctx.addIssue({ code: 'custom', path: ['failExtenue'], message: `${a.id} : une Activité de contexte mer ne déclare pas « Échec inflige Exténué » — l’Exténué d’échec est celui des Activités de voyage (EDOC 8 l.133), absent des Activités en mer (MDG 15 l.266-300)` });
+          ctx.addIssue({ code: 'custom', path: ['failExtenue'], message: `${a.id} : une Activité de contexte mer ne déclare pas « Échec inflige Exténué » — l’Exténué d’échec est celui des Activités de voyage (EDOC 8 l.133), absent des Activités en mer (MDG 15 l.265-299)` });
         }
         const garde = v as { defense?: number; poursuite?: unknown; adversaires?: unknown };
         if (garde.adversaires && !garde.defense && !garde.poursuite) {

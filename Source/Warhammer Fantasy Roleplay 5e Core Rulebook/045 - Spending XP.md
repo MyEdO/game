@@ -6,7 +6,7 @@ Between adventures, you may spend XP to advance your Characteristics and Skills,
 
 You can also use XP to change Career, see the *Change Career* Endeavour, page 197.
 
-# **Characteristic Advances**
+## **Characteristic Advances**
 
 Every Career has an Advance Scheme governing its Characteristic Advances. The Advance Scheme shows your character's 10 Characteristics, 3 marked with h, 1 marked with ② on a green background, 1 marked with a ③ on silver, and the last marked ④ on gold.
 
@@ -20,7 +20,7 @@ The cumulative XP cost is the cost required to increase a Characteristic if you 
 
 Note: While Weapon Skill and Ballistic Skill contain the word 'Skill', this is a historical artefact — they are Characteristics.
 
-# **Skill Advances**
+## **Skill Advances**
 
 You can advance all the Skills listed for your Career level and lower. The cost in XP of a Skill Advance is shown in the **Advancement XP Costs** table, and depends on the number of Skill Advances you have already taken in that Skill.
 
@@ -53,7 +53,7 @@ The full rules for how to use your Skills can be found in **Chapter 4: Skills an
 
 When you purchase a Skill or Characteristic Advance from your Career, tick a box on the Career Advancement Tracker.
 
-# **Purchasing Talents**
+## **Purchasing Talents**
 
 You can purchase any of the Talents listed for your current Career level as well as those from lower levels.
 
@@ -61,6 +61,6 @@ The rules for every Talent can be found in **Chapter 4: Skills and Talents**. Ea
 
 When you purchase a Talent from your Career, remember to tick one box on the Career Advancement Tracker.
 
-# **Advancing Careers**
+## **Advancing Careers**
 
 The rules for increasing your Career Level, or changing to a new Career, can be found under the *Advance Career* (page 196) and *Change Career* (page 197) Endeavours. Even if you are not using the Endeavour system, these rules still apply.

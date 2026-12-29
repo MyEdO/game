@@ -5,7 +5,7 @@ export const op = {
   'op.blessures': '{name} subit {n} Blessure{s}{mitig}{src}.',
   'op.soin': '{name} regagne {n} Blessure{s}.',
   'op.soinNul': '{name} ne regagne aucune Blessure.',
-  // Les deux DÉS de la chute, tels que la porte les montre (#1508) — la hauteur (MDG 13 l.684) puis les
+  // Les deux DÉS de la chute, tels que la porte les montre (#1508) — la hauteur (MDG 13 l.682) puis les
   // Dégâts (LDB 15 l.80). Le libellé dit ce que le dé DÉCIDE, l'unité vit sur la déclaration.
   'op.chute.deHauteur': 'Hauteur de chute — {table}',
   'op.chute.deHauteur.sansTable': 'Hauteur de chute',

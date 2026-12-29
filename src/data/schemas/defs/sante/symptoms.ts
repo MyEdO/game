@@ -38,7 +38,7 @@ export type SymptomCapabilities = z.output<typeof symptomCapabilitiesSchema>;
 /** LDB 20 l.212 */
 const noeudDuCycle = noeudTestFixe(flowDuSymptomeSchema, { echecSeulServi: 'plat' });
 
-/** MSRC 16 l.142 */
+/** MSRC 16 l.136 */
 const onTickSchema = nommerChamps(z
   .strictObject({
     test: noeudDuCycle.optional(),
@@ -99,7 +99,7 @@ const doc = document(
     /** MSRC 16 */
     effects: z.array(triggeredEffectSchema).optional(),
     onTick: onTickSchema.optional(),
-    /** MSRC 16 l.140 */
+    /** MSRC 16 l.134 */
     visiblePassive: passifQuiSuspend().optional(),
     /** Localisations VISIBLES (`maison`) qui activent `visiblePassive`. */
     visibleLocations: z.array(hitLocationSchema).optional(),
