@@ -21,7 +21,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { issue } from '../engine/tests.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { gestesDeLObjet } from './gestesDeLObjet';
-import { purgerLHorlogeAuRound } from './upkeep';
+import { purgerLHorlogeAuRound } from './entretien/horloge';
 import { testAvec, testOuvert } from './testDeScene.testkit';
 
 const source = { book: 'livre-des-temoins', page: 1 };

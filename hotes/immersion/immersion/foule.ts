@@ -1,0 +1,58 @@
+/** Les habitants de la ville visitée. */
+import { type Immersion, instantDuCiel } from './vivante';
+import type { Ville } from './contrat';
+import type { adressesDevantLesSeuils } from '../adresses';
+import { RAYON_DE_L_OEIL_M, carreDeLaDistanceAuSegment } from '../../../src/noyau/index';
+import { arriveeLibre, auSol, battantsLibres, enCases, libreDansLaRue, libreEnMetres, marche } from './marche';
+import { Group } from 'three';
+import { installerLesHabitants } from '../habitants';
+
+/** Le plus long chemin qu'un habitant prenne : `facteur` fois la ligne droite, et `jeuM` mètres. */
+const DETOUR = { facteur: 2, jeuM: 40 };
+const pauseDuDialogue = (im: Immersion, pause: boolean) => {
+  im.discussions = Math.max(0, im.discussions + (pause ? 1 : -1));
+  im.oeil?.suspendre(!!im.survol || im.discussions > 0);
+};
+/** Installe la foule de la ville, de qui l'œil s'écarte. */
+export function accueillirLesHabitants(im: Immersion, ville: Ville, { adresses, acces }: ReturnType<typeof adressesDevantLesSeuils>) {
+  const seuils = new Set(acces.map(({ id }) => id));
+  const horsDuVisiteur = (x: number, z: number) =>
+    Math.hypot(im.camera.position.x + im.origine.x - x, im.camera.position.z + im.origine.z - z) >= 2 * RAYON_DE_L_OEIL_M;
+  function hauteur(x: number, z: number, depuis?: number) {
+    const p = enCases(im, x, z);
+    const niveau = auSol(im, p.x, p.y, 0, depuis);
+    return niveau === null ? null : niveau - im.plateau.oeilM;
+  }
+  const foule = new Group();
+  im.scene.add(foule);
+  const enVille = (p: { x: number; z: number }) => ({ ...enCases(im, p.x, p.z), z: 0 });
+  /** Voit-on de `de` à `vers`, à `hauteurM` du sol ? */
+  function vueDegagee(de: { x: number; z: number; solM?: number }, vers: { x: number; z: number; solM?: number }, hauteurM: number) {
+    const cote = (p: { x: number; z: number; solM?: number }) => (hauteur(p.x, p.z, p.solM) ?? 0) + hauteurM;
+    return !im.espace.regard({ ...enVille(de), h: cote(de) }, { ...enVille(vers), cotes: [cote(vers)] }).blocked;
+  }
+  void installerLesHabitants(im.racine, im.camera, foule, ville.base, im.vie.signal, {
+    cat: im.cat, origine: im.origine, adresses, habitants: ville.habitants, minute: () => instantDuCiel(im).minute, service: ville.service, auPoste: ville.auPoste,
+    libre: (x, z) => horsDuVisiteur(x, z) && libreEnMetres(im, x, z), arriveeLibre: (x, z) => arriveeLibre(im, x, z), seuils,
+    stationnement: (x, z) => {
+      const point = { x, y: z };
+      return horsDuVisiteur(x, z) && acces.every(({ de, vers }) => carreDeLaDistanceAuSegment(point, de, vers) >= 0.95 ** 2)
+        && libreDansLaRue(im, x, z) && (im.battants?.horsDebattement(x, z) ?? true);
+    },
+    sol: (x, z, depuis) => hauteur(x, z, depuis) ?? 0, altitude: (x, z) => im.altitude?.a(x, z) ?? 0,
+    passe: (de, vers) => marche(im).trajet(enVille(de), enVille(vers))?.z === 0 && battantsLibres(im, enVille(vers)),
+    *chemin(de, vers) {
+      const budget = DETOUR.facteur * Math.hypot(vers.x - de.x, vers.z - de.z) + DETOUR.jeuM;
+      const trouve = yield* marche(im).cheminsDepuis(enVille(de), { budget }).chercher(enVille(vers));
+      return trouve?.points.slice(1).map((p) => { const { x, y } = im.enReleve(p); return { x, z: y }; }) ?? [];
+    },
+    vueDegagee,
+    suspendre: (pause) => pauseDuDialogue(im, pause),
+  }).then((population) => {
+    if (im.demonte) { population.demonter(); return; }
+    im.habitants = population;
+    im.habitants.suspendre(!!im.survol);
+  }).catch((erreur: unknown) => {
+    if (!im.demonte) console.warn('Habitants indisponibles.', erreur);
+  });
+}

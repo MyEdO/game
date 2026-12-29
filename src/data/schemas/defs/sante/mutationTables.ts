@@ -1,20 +1,13 @@
-import { metaDesChamps, nommerNoeud } from '../../grammaire/meta';
 /** LDB 19 ; EDOC 12 */
 import type { z } from 'zod';
 import { document } from '../../grammaire/document';
-import { couvertureDuDeParDocument, plageSchema } from '../../grammaire/valeurs/plages';
-import { ref } from '../../grammaire/ref';
+import { couvertureDuDeParDocument, rangeeDeMutationSchema } from '../../grammaire/valeurs/plages';
 import type { DiceSpec } from '../../../../engine/dice';
 
 export const file = 'mutationTables.json';
 export const famille = 'entite';
 
-const plage = metaDesChamps(plageSchema, { exigees: true });
-
-export const rangee = ref('mutation', {
-  min: nommerNoeud(plageSchema.shape.min.int(), { nom: plage.min.label }),
-  max: nommerNoeud(plageSchema.shape.max.int(), { nom: plage.max.label }),
-});
+export const rangee = rangeeDeMutationSchema;
 
 const doc = document(
   'mutationTables',

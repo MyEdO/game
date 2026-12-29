@@ -1,36 +1,24 @@
 /**
- * LE SERVEUR DE L'EXPORT WEB (#3086, `pont/CONTRAT.md`, section « Atelier 3D ») : `GET modeles/listage.json` rend
- * `{ manifestes, osDesRigides, erreurs, forme }`, les seuls manifestes validés contre leur GLB, de chacun les os qui
- * portent ses meshes rigides et la forme `glb`, en `no-store`, calculé au lancement puis à nouveau quand un fichier du
- * dossier change ; `GET modeles/<fichier>` sert le fichier en `no-store`,
- * 404 hors du dossier ou absent ; une URI malformée reçoit 400 et un dossier des modèles illisible passe dans
- * `erreurs`, le serveur continue. `deposerLesModeles` (#3778, #3946) écrit sous `modeles/` de l'export les mêmes
- * fichiers sans les GLB ni leur fiche d'import, le même listage en forme `scene`, et fait fabriquer la scène de chaque
- * modèle listé ; servi en `statique`, l'export rend ce dépôt.
- * Avec un dépôt (#3508, section « Éditeur ») : `GET depot/` rend les ids de ses projets manuscrits (#4936) ;
+ * LE SERVEUR DU POSTE (#3086, `servir.mjs`) : la page construite en statique ; une URI malformée reçoit 400, un chemin hors
+ * de la page ou absent 404, le serveur continue.
+ * Avec un dépôt (#3508) : `GET depot/` rend les ids de ses projets manuscrits (#4936) ;
  * `GET depot/<id>` rend un projet manuscrit, prose matérialisée ;
  * `PUT depot/<id>` écrit à sa place un texte en forme dépôt de ce projet, et refuse tout autre texte sans rien écrire ;
  * `GET source/manifest.json` et `GET source/<livre>/<NNN>.md` rendent l'index des chapitres et le texte d'un chapitre du
- * corpus servi, ici le corpus forgé (`corpusForge`) (#3606 M2g), 404 sans dépôt, export statique ou non.
- * `PUT donnees/<fichier>` écrit un fichier de l'atelier du Compendium (#4020, section « Compendium ») : seulement l'un de
+ * corpus servi, ici le corpus forgé (`corpusForge`) (#3606 M2g), 404 sans dépôt.
+ * `PUT donnees/<fichier>` écrit un fichier de l'atelier du Compendium (#4020) : seulement l'un de
  * ses fichiers, en forme dépôt, sur le disque tel que l'export l'a lu (`If-Match`, l'empreinte `hash32` de son texte).
- * `GET villes/<id>` et `PUT villes/<id>` (section « Villes ») : la ville et l'empreinte de chaque secteur ; l'écriture des
+ * `GET villes/<id>` et `PUT villes/<id>` : la ville et l'empreinte de chaque secteur ; l'écriture des
  * seuls secteurs envoyés, fusionnés à leur place, sous la garde de leurs empreintes et des ids en double.
- * Sans export (le pont vivant, `vivant.mjs`), seuls `modeles/`, `depot/` et `source/` répondent.
  */
-import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { baseDeTest, deposerModeleDeTest, elementSchema3, GLB_D_ELEMENT, GLB_DE_BASE } from './asset/modeles.testkit.ts';
-import { empreinte } from './asset/empreinte.ts';
 import { ecrireGlb } from './asset/glb.ts';
 import { servir } from './servir.mjs';
-import { deposerLesModeles, LISTAGE } from './listage.mjs';
 import { dossierDesProjetsLivres, estManuscrit } from '../../scripts/guards/lib/projetsLivres.mjs';
 import { lireProjetLivre } from '../../scripts/source/projetLivre.mjs';
-import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
 import { CH, CHAPITRE, LIVRE, adresseForgee, corpusForge } from '../../src/data/schemas/source/corpusForge.testkit';
 import paquetDeTest from '../../src/scenes/fixtures/paquet-de-test.json';
 import { hash32 } from '../../src/lib/hash';
@@ -38,34 +26,17 @@ import { tableTotale } from '../../src/lib/tableTotale';
 
 const racine = mkdtempSync(join(tmpdir(), 'servir-3086-'));
 const web = join(racine, 'web');
-const modeles = join(racine, 'modeles');
-const sansCategorie: Record<string, unknown> = { ...elementSchema3('humanoide'), cle: { apparence: 'hache' } };
-delete sansCategorie.categorie;
-/** Un rigide tenu : sa tête et son manche pendent à l'os `root` d'un skin. */
-const GLB_TENU = ecrireGlb({
-  asset: { version: '2.0' }, nodes: [{ name: 'root', children: [1, 2] }, { name: 'tete', mesh: 0 }, { name: 'manche', mesh: 0 }],
-  skins: [{ joints: [0] }], meshes: [{ primitives: [{ material: 0 }] }], materials: [{ name: 'metal' }],
-}, null);
-const masse = { ...elementSchema3('humanoide'), cle: { apparence: 'masse' }, glb: empreinte(GLB_TENU) };
 
 let serveurs: { url: string; fermer: () => void }[] = [];
-const demarrer = async (dossier = modeles) => {
-  const s = await servir({ web, modeles: dossier });
+const demarrer = async () => {
+  const s = await servir({ web });
   serveurs.push(s);
   return s.url;
 };
 
 beforeAll(() => {
-  mkdirSync(web, { recursive: true });
+  mkdirSync(join(web, 'sous'), { recursive: true });
   writeFileSync(join(web, 'index.html'), '<html></html>');
-  deposerModeleDeTest(modeles, 'humanoide', baseDeTest('humanoide'), GLB_DE_BASE);
-  deposerModeleDeTest(modeles, 'epee', elementSchema3('humanoide'), GLB_D_ELEMENT);
-  deposerModeleDeTest(modeles, 'masse', masse, GLB_TENU);
-  deposerModeleDeTest(modeles, 'sansCategorie', sansCategorie, GLB_D_ELEMENT);
-  deposerModeleDeTest(modeles, 'cleNonObjet', { ...elementSchema3('humanoide'), cle: 'epee' }, GLB_D_ELEMENT);
-  deposerModeleDeTest(modeles, 'absent', { ...elementSchema3('humanoide'), cle: { apparence: 'dague' } }, GLB_D_ELEMENT);
-  rmSync(join(modeles, 'absent.glb'));
-  mkdirSync(join(modeles, 'sous'));
 });
 afterAll(() => {
   serveurs.forEach((s) => s.fermer());
@@ -74,110 +45,14 @@ afterAll(() => {
 });
 
 describe('servir', () => {
-  it('importer le listage laisse Vite et le mode de Node en attente', () => {
-    const entree = new URL('./listage.mjs', import.meta.url).href;
-    const code = `
-      import { registerHooks } from 'node:module';
-      delete process.env.NODE_ENV;
-      registerHooks({ resolve(nom, contexte, suivant) {
-        if (nom === 'vite') throw new Error('Vite chargé à l’import');
-        return suivant(nom, contexte);
-      } });
-      await import(${JSON.stringify(entree)});
-      if ('NODE_ENV' in process.env) throw new Error('NODE_ENV modifié à l’import');
-    `;
-    expect(execFileSync(process.execPath, ['--input-type=module', '-e', code], { encoding: 'utf8' })).toBe('');
-  });
-
-  it('le listage rend exactement les manifestes validés contre leur GLB, et les erreurs des autres, en no-store', async () => {
-    const r = await fetch(`${await demarrer()}modeles/${LISTAGE}`);
-    expect(r.status).toBe(200);
-    expect(r.headers.get('cache-control')).toBe('no-store');
-    const { manifestes, erreurs } = await r.json();
-    expect(Object.keys(manifestes).sort()).toEqual(['epee', 'humanoide', 'masse']);
-    expect(manifestes.epee).toEqual(elementSchema3('humanoide'));
-    expect(erreurs).toEqual([
-      expect.stringMatching(/^absent\.glb : ENOENT$/),
-      expect.stringMatching(/^cleNonObjet\.manifeste\.json : \[cle-mal-formee\] cle : /),
-      expect.stringMatching(/^sansCategorie\.manifeste\.json : \[categorie-inconnue\] categorie : /),
-    ]);
-  });
-
-  it('le listage rend, de chaque manifeste validé, les os qui portent ses meshes rigides', async () => {
-    const { osDesRigides } = await (await fetch(`${await demarrer()}modeles/${LISTAGE}`)).json();
-    expect(osDesRigides).toEqual({ humanoide: [], epee: ['root'], masse: ['root'] });
-  });
-
-  it('la sonde sert le listage déjà validé de ses vues et les vrais fichiers du modèle', async () => {
-    const listageFige = JSON.stringify({ manifestes: {}, osDesRigides: {}, erreurs: ['modèle de la sonde'], forme: 'glb' });
-    const s = await servir({ modeles, listageFige });
-    serveurs.push(s);
-    const reponse = await fetch(`${s.url}modeles/${LISTAGE}`);
-    expect(await reponse.text()).toBe(listageFige);
-    const glb = await fetch(`${s.url}modeles/masse.glb`);
-    expect(Buffer.from(await glb.arrayBuffer())).toEqual(Buffer.from(GLB_TENU));
-  });
-
-  it('un modèle déposé après le lancement entre au listage suivant', async () => {
-    const vivant = join(racine, 'vivant');
-    cpSync(modeles, vivant, { recursive: true });
-    const url = await demarrer(vivant);
-    const lister = async () => Object.keys((await (await fetch(`${url}modeles/${LISTAGE}`)).json()).manifestes).sort();
-    expect(await lister()).toEqual(['epee', 'humanoide', 'masse']);
-    deposerModeleDeTest(vivant, 'hache', { ...elementSchema3('humanoide'), cle: { apparence: 'hache' } }, GLB_D_ELEMENT);
-    expect(await lister()).toEqual(['epee', 'hache', 'humanoide', 'masse']);
-  });
-
-  it('un fichier du dossier est servi en no-store', async () => {
-    const r = await fetch(`${await demarrer()}modeles/epee.glb`);
-    expect([r.status, r.headers.get('cache-control'), r.headers.get('content-type')]).toEqual([200, 'no-store', 'model/gltf-binary']);
-    expect(new Uint8Array(await r.arrayBuffer())).toEqual(GLB_D_ELEMENT);
-  });
-
-  it('le dossier des textures donné est servi sous `textures/` en no-store ; sans lui, `textures/` est un fichier de l’export', async () => {
-    const textures = join(racine, 'textures');
-    mkdirSync(textures, { recursive: true });
-    writeFileSync(join(textures, 'terrain--herbe.jpg'), 'jpeg');
-    const avec = await servir({ web, modeles, textures });
-    serveurs.push(avec);
-    const r = await fetch(`${avec.url}textures/terrain--herbe.jpg`);
-    expect([r.status, r.headers.get('cache-control'), r.headers.get('content-type'), await r.text()]).toEqual([200, 'no-store', 'image/jpeg', 'jpeg']);
-    expect((await fetch(`${await demarrer()}textures/terrain--herbe.jpg`)).status).toBe(404);
-  });
-
-  it.each([['une évasion', 'modeles/..%2Fweb%2Findex.html'], ['un absent', 'modeles/absent.glb'], ['un dossier', 'modeles/sous']])('%s reçoit 404', async (_, chemin) => {
-    expect((await fetch(`${await demarrer()}${chemin}`)).status).toBe(404);
-  });
-
   it('une URI malformée reçoit 400, et le serveur sert la suivante', async () => {
     const url = await demarrer();
     expect((await fetch(`${url}%E0%A4%A`)).status).toBe(400);
     expect(await (await fetch(`${url}index.html`)).text()).toBe('<html></html>');
   });
 
-  it('l’export statique porte sous `modeles/` le dossier sans ses GLB ni leur fiche d’import et le listage du serveur en forme `scene`, et fait fabriquer la scène de chaque modèle listé', async () => {
-    const url = await demarrer();
-    const sortie = join(racine, 'export');
-    const cible = join(sortie, 'modeles');
-    writeFileSync(join(modeles, 'epee.glb.import'), '[remap]');
-    const commandes = await deposerLesModeles(modeles, sortie, (aFabriquer) => aFabriquer);
-    const servi = await (await fetch(`${url}modeles/${LISTAGE}`)).json();
-    expect(servi.forme).toBe('glb');
-    expect(JSON.parse(readFileSync(join(cible, LISTAGE), 'utf8'))).toEqual({ ...servi, forme: 'scene' });
-    expect(listerDossier(cible)).toEqual([...listerDossier(modeles).filter((f) => !/\.glb(\.import)?$/.test(f)), LISTAGE].sort());
-    expect(commandes).toEqual(Object.keys(servi.manifestes).map((id) => ({ id, glb: join(modeles, `${id}.glb`), scene: join(cible, `${id}.scn`) })));
-    const statique = await servir({ web: sortie, statique: true });
-    serveurs.push(statique);
-    expect((await (await fetch(`${statique.url}modeles/${LISTAGE}`)).json()).forme).toBe('scene');
-    expect((await fetch(`${statique.url}modeles/epee.glb`)).status).toBe(404);
-  });
-
-  it('un dossier des modèles qui n’est pas un dossier passe dans `erreurs`, et le serveur sert la suivante', async () => {
-    const url = await demarrer(join(web, 'index.html'));
-    const { manifestes, osDesRigides, erreurs } = await (await fetch(`${url}modeles/${LISTAGE}`)).json();
-    expect([manifestes, osDesRigides]).toEqual([{}, {}]);
-    expect(erreurs).toEqual([expect.stringMatching(/ : ENOTDIR$/)]);
-    expect((await fetch(`${url}index.html`)).status).toBe(200);
+  it.each([['une évasion', '..%2Fautre%2Findex.html'], ['un absent', 'absent.html'], ['un dossier', 'sous']])('%s reçoit 404', async (_, chemin) => {
+    expect((await fetch(`${await demarrer()}${chemin}`)).status).toBe(404);
   });
 });
 
@@ -207,7 +82,7 @@ describe('servir, le dépôt', () => {
     }
     writeFileSync(join(corpus, dirname(genere), 'generate.mjs'), '');
     expect([manuscrit, genere].map((rel) => estManuscrit(rel, depot))).toEqual([true, false]);
-    const s = await servir({ web, modeles, depot, corpus: forge });
+    const s = await servir({ web, depot, corpus: forge });
     serveurs.push(s);
     url = s.url;
     id = idDe(manuscrit);
@@ -228,23 +103,16 @@ describe('servir, le dépôt', () => {
     const projet = avecAdresse('divergent-de-test', { ...adresse, parts: [{ ...adresse.parts[0], sum: '0000000000000000' }] });
     mkdirSync(dirname(join(dossierDesProjetsLivres(ailleurs), rel)), { recursive: true });
     writeFileSync(join(dossierDesProjetsLivres(ailleurs), rel), JSON.stringify(projet));
-    const s = await servir({ modeles, depot: ailleurs, corpus: forge });
+    const s = await servir({ web, depot: ailleurs, corpus: forge });
     serveurs.push(s);
     const r = await fetch(`${s.url}depot/divergent-de-test`, { signal: AbortSignal.timeout(5000) });
     expect([r.status, await r.text()]).toEqual([500, expect.stringContaining('empreinte-divergente')]);
   });
 
-  it('GET depot/ rend les ids des seuls projets manuscrits, en no-store ; une autre méthode reçoit 405', async () => {
+  it('GET depot/ rend l’id et le libellé des seuls projets manuscrits, en no-store ; une autre méthode reçoit 405', async () => {
     const r = await fetch(`${url}depot/`);
-    expect([r.status, r.headers.get('cache-control'), await r.json()]).toEqual([200, 'no-store', [id]]);
+    expect([r.status, r.headers.get('cache-control'), await r.json()]).toEqual([200, 'no-store', [{ id, label: (lireProjetLivre(manuscrit, depot, forge) as { label: string }).label }]]);
     expect((await fetch(`${url}depot/`, { method: 'PUT', body: '[]' })).status).toBe(405);
-  });
-
-  it('sans export, seuls modeles/ et depot/ répondent, le reste reçoit 404', async () => {
-    const s = await servir({ modeles, depot, corpus: forge });
-    serveurs.push(s);
-    const statuts = await Promise.all([`modeles/${LISTAGE}`, 'modeles/epee.glb', `depot/${id}`, 'index.html', ''].map(async (c) => (await fetch(`${s.url}${c}`)).status));
-    expect(statuts).toEqual([200, 200, 200, 404, 404]);
   });
 
   it('sans dépôt, depot/ n’est pas servi', async () => {
@@ -262,11 +130,9 @@ describe('servir, le dépôt', () => {
     expect((await fetch(`${url}source/${LIVRE}/999.md`)).status).toBe(404);
   });
 
-  it('sans dépôt, source/ n’est pas servi, que l’export soit statique ou non', async () => {
-    const statique = await servir({ web, statique: true });
-    serveurs.push(statique);
-    const statuts = await Promise.all([await demarrer(), statique.url].flatMap((u) => ['source/manifest.json', 'source/livre-de-base/01.md'].map(async (c) => (await fetch(`${u}${c}`)).status)));
-    expect(statuts).toEqual([404, 404, 404, 404]);
+  it('sans dépôt, source/ n’est pas servi', async () => {
+    const url = await demarrer();
+    expect(await Promise.all(['source/manifest.json', 'source/livre-de-base/01.md'].map(async (c) => (await fetch(`${url}${c}`)).status))).toEqual([404, 404]);
   });
 
   it('PUT écrit un texte en forme dépôt du projet à sa place', async () => {
@@ -294,7 +160,7 @@ describe('servir, le dépôt', () => {
   it('source/ dont le corpus lève à la lecture rend 500 et sa raison, sans attendre, et le serveur sert la suivante', async () => {
     const perdu = corpusForge();
     rmSync(perdu.chemin(LIVRE, CH)!);
-    const s = await servir({ modeles, depot, corpus: perdu });
+    const s = await servir({ web, depot, corpus: perdu });
     serveurs.push(s);
     for (const route of ['source/manifest.json', `source/${LIVRE}/${CH}.md`]) {
       const r = await fetch(`${s.url}${route}`, { signal: AbortSignal.timeout(5000) });
@@ -316,7 +182,7 @@ describe('servir, les données du Compendium (#4020)', () => {
     cpSync(LISTE, join(depot, LISTE));
     // Un fichier de l'atelier dont une entrée adresse sa prose dans le corpus forgé que le serveur reçoit.
     writeFileSync(join(depot, 'src/data', FICHIER), `${JSON.stringify([{ id: 'terreur', descRef: adresseForgee('Terreur') }], null, 2)}\n`);
-    const s = await servir({ web, modeles, depot, corpus: corpusForge() });
+    const s = await servir({ web, depot, corpus: corpusForge() });
     serveurs.push(s);
     url = s.url;
   });
@@ -332,7 +198,7 @@ describe('servir, les données du Compendium (#4020)', () => {
   it('PUT refuse en 409 un fichier qui a changé sur le disque depuis l’export, sans rien écrire, et nomme le remède', async () => {
     const avant = disque();
     const r = await ecrire('{}', String(hash32(`${avant}x`)));
-    expect([r.status, await r.text()]).toEqual([409, expect.stringContaining('npm run godot:editeur')]);
+    expect([r.status, await r.text()]).toEqual([409, expect.stringContaining('npm run compendium:ouvrir')]);
     expect(disque()).toBe(avant);
   });
 
@@ -351,8 +217,16 @@ describe('servir, les données du Compendium (#4020)', () => {
     expect(disque()).toBe(avant);
   });
 
+  it('GET donnees/ rend chaque projet livré du dépôt, à son chemin', async () => {
+    const fichier = 'un-jeu/essai-projet.json';
+    mkdirSync(dirname(join(dossierDesProjetsLivres(depot), fichier)), { recursive: true });
+    writeFileSync(join(dossierDesProjetsLivres(depot), fichier), JSON.stringify({ id: 'essai' }));
+    expect(await (await fetch(`${url}donnees/`)).json()).toEqual([{ fichier, projet: { id: 'essai' } }]);
+    expect((await fetch(`${url}donnees/`, { method: 'PUT', body: '{}' })).status).toBe(405);
+  });
+
   it('un dépôt sans la liste des fichiers de l’atelier rend 500 et sa raison, sans attendre', async () => {
-    const s = await servir({ modeles, depot: join(racine, 'sans-atelier') });
+    const s = await servir({ web, depot: join(racine, 'sans-atelier') });
     serveurs.push(s);
     const r = await fetch(`${s.url}donnees/${FICHIER}`, { method: 'PUT', body: '{}', signal: AbortSignal.timeout(5000) });
     expect([r.status, await r.text()]).toEqual([500, expect.stringContaining('ENOENT')]);
@@ -377,7 +251,7 @@ describe('servir, les villes de l’Atelier', () => {
   beforeAll(async () => {
     mkdirSync(dirname(fichier), { recursive: true });
     writeFileSync(join(depot, 'src/scenes/villes/ville.ts'), '');
-    const s = await servir({ web, modeles, depot });
+    const s = await servir({ web, depot });
     serveurs.push(s);
     url = s.url;
   });

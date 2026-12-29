@@ -194,7 +194,7 @@ export const combat = {
   'fx.perte.mouvement': 'Mouvement perdu',
   // Le nom d'un porteur hors de la vue du groupe (`noyau/visionDuGroupe.ts`).
   'vision.horsDeVue': 'Inconnu',
-  // La fiche refusée d'un combattant hors de la vue du groupe (`hotes/godot/pont/pont.ts`, `fiche`).
+  // La fiche refusée d'un combattant hors de la vue du groupe.
   'vision.ficheHorsDeVue': 'le groupe ne voit pas ce combattant',
   // #1318 V8c₂ — les DEUX lignes de `combat/` que la 7ᵉ forme du garde (`return [ … ]`) a
   // révélées : le fichier était déclaré MIGRÉ, son invariant ZÉRO ne les voyait pas.
@@ -207,6 +207,7 @@ export const combat = {
   'cf.contactManque': 'Le contact échoue : {spell} reste sans effet sur {name}.',
   'cf.sortResiste': '{name} résiste à {spell} (Test opposé).',
   'cf.priereInterdite': '{spell} échoue automatiquement sur {name}.',
+  'cf.partDeSortSeule': '{spell} : la part est lancée, celle de l’autre lanceur l’attend avant la fin du Round.',
   'cf.sortRenonce': '{spell} : le lanceur y renonce, sans effet.',
   'cf.zoneSansCible': '{spell} : la zone ne touche personne.',
   'cf.immuniteAuxSorts': '{name} est immunisé : {spell} est sans effet.',
@@ -375,6 +376,7 @@ export const combat = {
   'suff.countdown': '{name} étouffe — mort dans {n} Round(s).',
   // ── Stats d'AFFICHAGE d'une arme (`engine/weaponStats.ts`, `ws.*`).
   'ws.degats': 'Dégâts {spec} ({total})',
+  'ws.degatsFixes': 'Dégâts {spec}',
   'ws.portee': 'Portée {m} m',
   'ws.allonge': 'Allonge {reach}',
   'ws.belier': 'contre une porte uniquement — sinon Arme improvisée ({dmg})',

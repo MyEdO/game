@@ -3,22 +3,23 @@
  * `src/hote/combat.ts`) : chaque pas posé sur le plateau des pions (`poserLePas`), chaque pion à sa case avec son
  * apparence projetée, gisant s'il est tombé hors de combat (`horsDAction`), estompé s'il est sorti de la rencontre, le
  * plateau redessiné quand le terrain du pas change d'objet (`Pas.terrain`) ; et l'écran qui le joue au kit commun
- * (`ouvrirLeCombat`) : ce que chaque pas donne à voir (`Pas.effets`, le contrat des effets que Godot reçoit aussi), peint
+ * (`ouvrirLeCombat`) : ce que chaque pas donne à voir (`Pas.effets`), peint
  * par les effets du kit (`hotes/kit/effets.ts`), la traînée d'un déplacement le long de son chemin pendant que le pion le
  * parcourt, le son de chaque effet et de chaque phase et celui de chaque marque en boucle tant qu'elle dure, joués par le
  * lecteur du kit (`hotes/kit/sons.ts`, #5792), la coupure du son et ses réglages (`./son`, #6000), le plateau ouvert sur
  * l'emprise de ses pions, que le joueur rapproche, éloigne et glisse (`reconnaitreLesGestes`, #6549), le chrome du combat du
  * kit (`chromeDuCombat` : le round, l'ordre du tour, le journal) dans sa scène fixe, la vitesse, les annonces et l'issue. Sa file de pas a deux sources (`CombatDuProjet`) : figée, l'`IssueDuCombat`
  * d'un combat déjà joué, close par le récit de son issue (`recitDeLIssue`) ; vivante, la rencontre ouverte d'une partie,
- * ses pas relevés à mesure que chaque résultat tombe (`releveDuCombat`, écoute de `jouerLeJeu`), la queue qu'un résultat fusionne dans le pas déjà posé
+ * ses pas relevés à mesure que chaque résultat tombe (`releveDuCombat`, écoute de `jouerLeJeu`), un pas d'avance sur l'écran (`menerLaPartie`), la queue qu'un résultat fusionne dans le pas déjà posé
  * jouée à sa suite, la main du joueur posée quand la file est rattrapée (`poserLaMain`), la cadence au menu, la main
  * rendue au projet avec l'issue du combat à la sortie de l'écran de fin du noyau (`temoinDeLaRencontre`), ou sans elle
  * quand le joueur quitte le combat (`SourceVivante.quitter`). Le projet lui donne ses mots, le
  * stockage de ses préférences et sa fin. Aucune règle n'y entre.
  */
-import { offreDePasser, recitDeLIssue, releveDuCombat, type Coup, type IssueDuCombat, type Pas } from '../../src/hote/combat';
+import { offreDePasser, recitDeLIssue, releveDuCombat, type Coup, type FaitDuCombat, type IssueDuCombat, type Pas } from '../../src/hote/combat';
 import { bouton, choix, type Appel, type Bouton, type Choix, type Entite, type Jeu, type PanneauDeLHote } from '../../src/hote/elements';
-import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { jouerLAppel } from '../../src/hote/geste';
+import { jouerLeJeu, resultatParReprise, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { temoinDeLaRencontre, type RencontreClose } from '../../src/hote/rencontre';
 import type { Stockage } from '../../src/lib/stockage';
 import { brancherLesElements, dessinerLesElements, joue, type DessinsDeLHote } from '../kit/elements';
@@ -73,6 +74,7 @@ import { ErreurDeGeste } from '../../src/hote/partie';
 import { jouerUnReglage } from '../../src/hote/reglages';
 import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { lecteurDeSons, type Son } from '../kit/sons';
+import { musique } from './musique';
 import { clicAuxOptions, menuDeLaPage, poserLeMenu, poserLesOptions, refermeLeMenu, repriseDuMenu, type OptionsTenues } from './pause';
 import { ouvrirLaPauseDeScene, type PartieEnPause } from './pauseDeScene';
 import { t } from '../../src/i18n';
@@ -304,13 +306,13 @@ export interface SourceFigee {
 
 /** La source vivante : la `partie` dont la rencontre est ouverte, les résultats `recus` de son lancement, pas encore
  *  repris (aucun : l'écran relève l'état de la partie, `Partie.relever`) ; les `dessins` des éléments de la main ; `fin`, qui reprend la main avec l'issue du combat, la rencontre close
- *  et ses pas relevés (`releveDuCombat`) ; `quitter`, qui la reprend du combat laissé sans issue, quand le projet l'offre. */
+ *  et ses pas relevés (`releveDuCombat`) ; `quitter`, qui la reprend du combat laissé sans issue avec ce qui s'y est écrit, quand le projet l'offre. */
 export interface SourceVivante {
   partie: PartieDeLHote;
   recus: CoupJoue['resultats'];
   dessins: DessinsDeLHote;
   fin: (issue: IssueDuCombat & RencontreClose) => void;
-  quitter?: () => void;
+  quitter?: (faits: FaitDuCombat[]) => void;
   /** Les règles que règle un jeu qui se joue en scène : la pause du combat est celle de la scène (`ouvrirLaPauseDeScene`). */
   enScene?: PartieEnPause['reglesDuJeu'];
   /** Joue un geste à la table en ligne d'où vient la partie. */
@@ -344,11 +346,15 @@ const DEFAUTS_DE_L_ECRAN: Required<Pick<CombatDuProjet, 'gloser' | 'stockage'>> 
   stockage: STOCKAGE_DE_LA_PAGE,
 };
 
-/** La source vivante ouverte : la partie, le relevé de son combat, le témoin de sa rencontre et la rencontre close qu'il a
+/** Un coup joué dans la partie, mené reprise par reprise de l'horloge. */
+type CoupEnTrain = Generator<void, CoupJoue>;
+
+/** La source vivante ouverte : la partie, le coup qui s'y joue encore (`enTrain`, mené par `menerLaPartie`), le relevé de son combat, le témoin de sa rencontre et la rencontre close qu'il a
  *  rendue (`null` avant), le panneau tenu et le refus du dernier geste ; les clés des valeurs que la fenêtre retient avant de
  *  les jouer (`clesARetenir`) et celle que le joueur a retenue ; celui des siens qu'il tient au déploiement (`tenu`) ; ce que la barre de l'actif `actif` tient ouvert (`barre`) :
  *  l'onglet pressé, et la liste d'une offre par candidat ou l'emplacement rapide qu'on garnit, jusqu'au geste suivant. */
 interface Vivant extends SourceVivante {
+  enTrain: CoupEnTrain | null;
   releve: ReturnType<typeof releveDuCombat>;
   clore: ReturnType<typeof temoinDeLaRencontre>;
   close: RencontreClose | null;
@@ -656,7 +662,7 @@ function brancherLesClics(ecran: HTMLElement, vie: AbortSignal) {
       v.retenue = cleDuJeu(jeu);
       return rattraper();
     }
-    if (v) jouerDansLaPartie(() => jouerLeJeu(v.partie, jeu, v.panneau, v.releve.relever));
+    if (v) jouerDansLaPartie(() => ('type' in jeu && !v.panneau ? suivreLeResultat(v, jouerLAppel(v.partie.partie, jeu)) : jouerLeJeu(v.partie, jeu, v.panneau, v.releve.relever)));
   });
   for (const type of ['click', 'change']) ecran.addEventListener(type, (ev) => ev.stopPropagation());
   addEventListener('resize', () => {
@@ -733,14 +739,14 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet): Ecra
     return planifier();
   }
   const releve = releveDuCombat(source.partie);
-  const v: Vivant = { ...source, releve, clore: temoinDeLaRencontre(source.partie.partie.etat()), close: null, panneau: null, refus: null, retenue: null, tenu: null, aRetenir: new Set(), barre: { actif: null, onglet: null, liste: null, garnie: null } };
+  const v: Vivant = { ...source, enTrain: null, releve, clore: temoinDeLaRencontre(source.partie.partie.etat()), close: null, panneau: null, refus: null, retenue: null, tenu: null, aRetenir: new Set(), barre: { actif: null, onglet: null, liste: null, garnie: null } };
   enCours = { ...etat, i: -1, pas: releve.pas, fige: null, vivant: v };
   poserLeRondDuMenu();
-  for (const r of source.recus.length ? source.recus : [v.partie.partie.relever()]) jouerDansLaPartie(() => jouerLeResultat(v.partie, r, v.panneau, v.releve.relever));
+  for (const r of source.recus.length ? source.recus : [v.partie.partie.relever()]) jouerDansLaPartie(() => suivreLeResultat(v, r));
   mettreALEchelle();
   const siMontre = (agir: () => void): void => { if (enCours?.vivant === v) agir(); };
   return {
-    recevoir: (r) => siMontre(() => jouerDansLaPartie(() => jouerLeResultat(v.partie, r, v.panneau, v.releve.relever))),
+    recevoir: (r) => siMontre(() => jouerDansLaPartie(() => suivreLeResultat(v, r))),
     refuser: (texte) => siMontre(() => jouerDansLaPartie(() => { throw new Error(texte); })),
     aviser: (texte, gestes) => siMontre(() => {
       const avis = $('.avis-de-la-table');
@@ -751,31 +757,67 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet): Ecra
   };
 }
 
-/** Joue `coup` dans la partie de la source vivante, sauf rencontre close, ses résultats relevés à mesure qu'ils tombent
- *  (`releveDuCombat`, écoute de `jouerLeJeu`) : son panneau tenu, le témoin de la rencontre nourri, le refus d'un geste retenu
- *  pour la main ; la main retirée, puis la queue que le relevé a fusionnée dans le pas posé jouée, le premier pas neuf
- *  posé si la file était rattrapée, et la file reprise. */
-function jouerDansLaPartie(coup: () => CoupJoue | null) {
+/** Le résultat `r` d'un appel joué dans la partie de `v` et ses reprises de l'horloge ; ses
+ *  résultats relevés à mesure qu'ils tombent (`releveDuCombat`). */
+function* suivreLeResultat(v: Vivant, r: CoupJoue['resultats'][number]): CoupEnTrain {
+  return yield* resultatParReprise(v.partie, r, v.panneau, v.releve.relever);
+}
+
+/** Le coup `avant` de la partie de `v`, puis `coup`. */
+function* aLaSuite(v: Vivant, avant: CoupEnTrain, coup: CoupEnTrain): CoupEnTrain {
+  v.panneau = (yield* avant).panneau;
+  return yield* coup;
+}
+
+/** Mène d'une reprise le coup en train : à sa fin, son panneau tenu et le témoin de la rencontre nourri ; sa faute, retenue
+ *  pour la main. */
+function reprendreLeCoup(v: Vivant) {
+  try {
+    const { done, value } = v.enTrain!.next();
+    if (!done) return;
+    v.panneau = value.panneau;
+  } catch (e) {
+    v.refus = e instanceof Error ? e.message : String(e);
+  }
+  v.enTrain = null;
+  v.close = v.clore(v.partie.partie.etat());
+}
+
+/** Mène le coup en train jusqu'au pas qui suit celui posé, ou à sa fin : la partie n'a qu'un pas d'avance sur l'écran, ce que
+ *  le joueur y règle vaut dès le pas suivant ; la queue que le relevé a fusionnée dans le pas posé se joue. MyEdO/game#7945 */
+function menerLaPartie() {
+  const r = enCours!, v = r.vivant;
+  while (v?.enTrain && r.i >= r.pas.length - 1) reprendreLeCoup(v);
+  const p = r.pas[r.i];
+  if (p && r.vus.pas === p && (p['journal.lignes'].length > r.vus.journal || p.coups.length > r.vus.coups || p.effets.length > r.vus.effets)) poserDeLaFile();
+}
+
+/** Joue `coup` dans la partie de la source vivante, sauf rencontre close, à la suite de celui qui s'y joue encore : mené
+ *  jusqu'au premier pas neuf (`menerLaPartie`), le refus d'un geste retenu pour la main, la main retirée ; ce pas posé si la
+ *  file était rattrapée, et la file reprise. */
+function jouerDansLaPartie(coup: () => CoupEnTrain | CoupJoue) {
   const r = enCours!;
   const v = r.vivant!;
   if (v.close) return;
-  const rattrapee = r.i >= r.pas.length - 1;
+  const avant = v.enTrain;
+  const rattrapee = !avant && r.i >= r.pas.length - 1;
   v.refus = null;
   v.retenue = null;
   v.barre.liste = null;
   v.barre.garnie = null;
   try {
     const c = coup();
-    if (c) v.panneau = c.panneau;
+    if ('panneau' in c) {
+      v.panneau = c.panneau;
+      v.close = v.clore(v.partie.partie.etat());
+    } else v.enTrain = avant ? aLaSuite(v, avant, c) : c;
   } catch (e) {
     v.refus = e instanceof Error ? e.message : String(e);
   }
-  v.close = v.clore(v.partie.partie.etat());
+  menerLaPartie();
   retirerLaMain($('.plateau'), $('.chrome-du-combat'), $('.main'));
   if (r.tour) porterLeTour(null);
   ajusterLeRecit();
-  const p = r.pas[r.i];
-  if (p && (p['journal.lignes'].length > r.vus.journal || p.coups.length > r.vus.coups || p.effets.length > r.vus.effets)) poserDeLaFile();
   if (rattrapee && r.i < r.pas.length - 1) {
     r.i++;
     poserDeLaFile();
@@ -852,12 +894,13 @@ function regler(reglage: Appel) {
   const v = r.vivant;
   try {
     const reprise = jouerUnReglage(r.stockage, reglesDuStockage(r.stockage), reglage, v?.partie.partie ?? null).reprise;
-    if (v && reprise) jouerDansLaPartie(() => jouerLeResultat(v.partie, reprise, v.panneau, v.releve.relever));
+    if (v && reprise) jouerDansLaPartie(() => suivreLeResultat(v, reprise));
   } catch (e) {
     if (!(e instanceof ErreurDeGeste)) throw e;
   }
   if (enCours !== r) return;
   sons.reaccorder();
+  musique.reaccorder();
   if (r.calque) r.calque.vitesse = vitesseDuCombat();
   tenirLaPause(r.pause);
 }
@@ -880,6 +923,7 @@ function planifier() {
   clearTimeout(r.minuteur);
   r.minuteurs.delete(r.minuteur);
   if (r.pause !== null || r.attente) return;
+  menerLaPartie();
   if (r.i >= r.pas.length - 1) return rattraper();
   const p = r.pas[r.i];
   r.minuteur = differer(() => {
@@ -1526,7 +1570,7 @@ const HAUTEUR_DE_LA_SCENE = 720;
  *  « Passer » (`offreDePasser`) ; rien sinon. */
 const offresDuDeroule = (): Choix[] => {
   const r = enCours!;
-  return (!r.vivant || combatAutomatique()) && r.i < r.pas.length - 1 ? [offreDePasser()] : [];
+  return (!r.vivant || combatAutomatique()) && (r.vivant?.enTrain || r.i < r.pas.length - 1) ? [offreDePasser()] : [];
 };
 
 /** Les dessins du pas `p` : ceux de la page, les portraits tirés de ses pions. */
@@ -1608,6 +1652,7 @@ function arreterLesEffets() {
 function passer() {
   const r = enCours!;
   arreterLesEffets();
+  while (r.vivant?.enTrain) reprendreLeCoup(r.vivant);
   if (r.i < r.pas.length - 1) {
     r.i = r.pas.length - 1;
     poserDeLaFile(false);
@@ -1650,7 +1695,7 @@ function cliquer(ev: MouseEvent) {
   if (geste === RESTER || cible.classList.contains('voile-du-dialogue')) return demanderDeQuitter(false);
   if (geste === QUITTER) {
     retirerLEcran();
-    return r.vivant!.quitter!();
+    return r.vivant!.quitter!(r.vivant!.releve.faits);
   }
   if (r.pause !== null) {
     const suite = r.pause === 'menu' ? null : clicAuxOptions(r.pause, ev);

@@ -43,7 +43,7 @@ const semaine = (op: '>' | '<', value: number, sign: 1 | -1, label: string) => [
   } },
 }];
 const [recrue] = LIVRE_D_UNE_RECRUE['species.json'];
-const peuple = (id: string, extra: number, fate: number) => ({ ...recrue, id, label: id, refChar: 'haut-elfe', fate: { fate, resilience: 0, extra }, grantGroups: ['elfe', GROUPE] });
+const peuple = (id: string, extra: number, fate: number) => ({ ...recrue, id, label: id, refChar: { id: 'haut-elfe' }, fate: { fate, resilience: 0, extra }, grantGroups: ['elfe', GROUPE] });
 
 const LIVRE: Livre = {
   ...LIVRE_D_UNE_RECRUE,
@@ -70,7 +70,7 @@ const LIVRE: Livre = {
     id: PRETIRE_A_OPTIONS, type: 'pregens', label: PRETIRE_A_OPTIONS, descRef: adresseDeTest(SOURCE.book), source: SOURCE,
     species: { id: PEUPLE }, carrieres: { [CARRIERE_DE_LA_RECRUE]: 1 }, initiales: FICHE_DE_HEROS_DE_TEST.initiales, charAdvances: {},
     skills: [], talents: [], trappings: [], spells: [], fate: 0, resilience: 0,
-    xp: 0, motivation: 'curieux', age: 29, sex: 'M', richesse: { monnaie: 'brass', count: { fixed: 1 } },
+    xp: 0, motivation: { id: 'curieux' }, age: 29, sex: 'M', richesse: { monnaie: 'brass', count: { fixed: 1 } },
   }],
   'options-de-creation.json': [
     { id: SCEAU, type: 'options-de-creation', label: SCEAU, source: SOURCE, gatedByRule: { id: REGLE }, when: duGroupe(GROUPE), enJeu: true,

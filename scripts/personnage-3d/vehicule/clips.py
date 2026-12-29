@@ -13,7 +13,7 @@ import math
 import bpy
 
 IMAGES = 24
-# Une case de 2 m (LDB 15 l.12) en `DUREE_DEPLACEMENT_S` (`hotes/godot/projet/scripts/combattant.gd`).
+# Une case de 2 m (LDB 15 l.12) en 0,45 s, la durée d'un pas à l'écran.
 VITESSE = 2.0 / 0.45
 REPOS = ("repos", "repos", 1.0, {})
 SECOUSSE = 0.02

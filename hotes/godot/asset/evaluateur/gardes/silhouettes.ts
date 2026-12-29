@@ -180,7 +180,6 @@ function poserSeules(scene: Object3D, noms: readonly string[], poids: Readonly<R
   poserFormes(scene, poidsDesFormes(tableTotale(noms, (nom) => poids[nom] ?? 0)));
 }
 
-/** `hotes/godot/pont/CONTRAT.md`, « Gabarit d'une base ». */
 export type PoserSeules = (poids: Readonly<Record<string, number>>, meshes: readonly Mesh[]) => Pose;
 export type PoidsDesFormes = (silhouettes: Readonly<Record<string, number>>) => Readonly<Record<string, number>>;
 
@@ -202,7 +201,6 @@ export function sousLesFormes<T>(scene: Object3D, noms: readonly string[], mesur
 export interface SujetDeSilhouettes {
   readonly scene: Object3D;
   readonly corps: readonly SkinnedMesh[];
-  /** `hotes/godot/pont/CONTRAT.md`, « Gabarit d'une base ». */
   readonly silhouettes: readonly string[];
   readonly st?: TableDeGabarit['st'];
   /** Les silhouettes portées par les os : celles qui y ont une entrée. Absent sans table de gabarit : aucune. */

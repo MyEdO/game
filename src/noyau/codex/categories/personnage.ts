@@ -132,7 +132,7 @@ export function raceCareerSection(s: EntreeDuDataset<'species'>, cat: Catalogue)
 
 /** Section « Détails » d'une race — âge, taille, yeux & cheveux (document de la race), noms. */
 export function raceDetailSection(s: EntreeDuDataset<'species'>, cat: Catalogue): CodexSection {
-  const race = documentDeRace(s.refChar, cat);
+  const race = documentDeRace(s.refChar.id, cat);
   const ref = race.id;
   const details = cat[fichierDetails];
   const couleurs = (tableau: TableauDeCouleur) => [...new Set(race[tableau].entries.map((r) => r.label))];
@@ -181,7 +181,7 @@ export const CATEGORIES_PERSONNAGE = {
   especes: {
     label: 'codex.fiche.especes', genre: 'codex.genre.especes', group: 'personnage',
     build: (_bibliotheque, cat) => collectionDuCatalogue('species', cat).map((s) => depuisEnveloppe(s, {
-      group: s.horsDeLaCreation ? collectionDuCatalogue('creatures', cat).find((c) => c.especeDeNaissance?.id === s.id)?.folder ?? undefined : documentDeRace(s.refChar, cat).groupe,
+      group: s.horsDeLaCreation ? collectionDuCatalogue('creatures', cat).find((c) => c.especeDeNaissance?.id === s.id)?.folder ?? undefined : documentDeRace(s.refChar.id, cat).groupe,
       meta: facts(fact(tr('codex.fiche.mouvement'), s.movement), fact(tr('codex.fiche.destin'), s.fate?.fate), fact(tr('codex.fiche.resilience'), s.fate?.resilience)),
       tabs: raceFicheTabs(s, cat),
     }, cat)),

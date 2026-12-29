@@ -37,7 +37,7 @@ describe('le thème du kit aux options d’une page (#7617)', () => {
     expect(pose()).toBe('malepierre');
     installerLaPage('bois');
     expect(pose()).toBe('malepierre');
-    expect(options().lu()).toEqual(['Nuit', 'Malepierre', 'Bois']);
+    expect(options().lu()).toEqual(['Lustrie', 'Malepierre', 'Bois']);
   });
 
   it('une page sans choix gardé prend le sien', () => {

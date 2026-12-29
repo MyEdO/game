@@ -1,7 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
-import { actorInfluenceView } from './rollFlowFactory';
+import { actorInfluenceView } from './fluxDeJet/fermetures';
 import { fermeturesDuFlux } from './verbesOuverts';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { itemFromTrappingById } from '../engine/items/gabarit';

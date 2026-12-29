@@ -171,7 +171,7 @@ function rendu() {
   const TESTS = [
     'src/noyau/codex/relations.test.ts',
     'src/noyau/codex/projectionInverse.test.ts',
-    'hotes/godot/pont/compendium.hors-store.test.ts',
+    'src/hote/compendium-au-poste.test.ts',
     'src/noyau/codex/registry.test.ts',
     'src/noyau/codex/humanize.test.ts',
     ...CONTRATS,
@@ -235,7 +235,7 @@ restent hors du relevé. Ce document rapporte l'API de l'auto-liage de prose, do
 dépend de la locale à l'exécution. Les principes et le mode d'emploi « Étendre » sont écrits
 dans le générateur.
 
-Le Compendium Godot lit la projection de \`src/hote/compendium.ts\`. Les fiches du Codex dérivent de \`src/data\`.
+Le Compendium lit la projection de \`src/hote/compendium.ts\`. Les fiches du Codex dérivent de \`src/data\`.
 Au-delà des faits-clés et des références AVANT (déjà projetées par \`${REGISTRY}\`), la richesse
 vient d'une **couche relationnelle** : \`${RELATIONS}\`.
 
@@ -331,7 +331,7 @@ Les familles touffues affichaient une *avalanche* de pastilles à plat. Chaque \
 un champ optionnel \`cluster\` (libellé FR du sous-groupe) : \`clustersIn(group)\` éclate les
 catégories en pastilles **à plat** (sans \`cluster\`) + **sous-groupes repliables** (\`CodexCluster\`,
 un par \`cluster\`, ordre de déclaration préservé). \`src/hote/compendium.ts\` transmet cette
-structure au Compendium Godot.
+structure au Compendium.
 
 | Groupe | Catégories | À plat | Sous-groupes |
 |---|---|---|---|

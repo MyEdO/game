@@ -12,7 +12,7 @@ import { stacks, projeterLesEtats } from '../engine/conditions';
 import { restoreFortune } from '../engine/fortune';
 import { applyActiveEffect } from '../engine/effetsActifs';
 import { fortuneMax, resolveMax, maximaDesReserves, reporterLaHausseDesMaxima, reservesPropres, resilienceDe, varierLaReserve } from '../engine/talentEffects';
-import { actorInfluenceView, fermetureDeLaResilience } from './rollFlowFactory';
+import { actorInfluenceView, fermetureDeLaResilience } from './fluxDeJet/fermetures';
 import type { Combatant, ConditionInstance } from '../engine/types';
 import { reniementAPoser, reniementDu, trancherLeReniement } from './corruptionDue.testkit';
 

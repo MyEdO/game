@@ -1,6 +1,6 @@
 import { nommerChamps } from '../../grammaire/meta';
 /**
- * Familles du stock marchand dans l'ordre d'affichage de l'étal Godot (`marchandEnVue.ts`).
+ * Familles du stock marchand dans l'ordre d'affichage de l'étal (`marchandEnVue.ts`).
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';

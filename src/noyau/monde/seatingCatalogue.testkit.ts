@@ -63,7 +63,7 @@ const caracteristiques = combattantDeTest().characteristics;
 
 export const LIVRE_DU_CONVIVE = {
   'species.json': [{
-    id: espece, type: 'species', label: 'Espèce du convive', refChar: 'humain', refCareer: colonne,
+    id: espece, type: 'species', label: 'Espèce du convive', refChar: { id: 'humain' }, refCareer: { id: colonne },
     movement: 4, fate: { fate: 2, resilience: 1, extra: 0 }, baseChar: caracteristiques,
     skills: [], talents: [], grantGroups: [], source,
   }],
@@ -79,7 +79,7 @@ export const LIVRE_DU_CONVIVE = {
     id: CONVIVE, type: 'pregens', label: 'Convive', desc: 'Fiche du convive de test.', source,
     species: { id: espece }, carrieres: { [carriere]: 1 }, initiales: caracteristiques,
     charAdvances: {}, skills: [], talents: [], trappings: [], spells: [],
-    fate: 2, resilience: 1, xp: 0, motivation: 'curieux', age: 30, sex: 'M',
+    fate: 2, resilience: 1, xp: 0, motivation: { id: 'curieux' }, age: 30, sex: 'M',
     richesse: { monnaie: 'brass', count: { fixed: 0 } },
   }],
 } satisfies LivreDeTest;

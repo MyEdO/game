@@ -66,8 +66,8 @@ import { jouerLaPriseDeZone } from './combat/triggeredTest';
 import { franchirLesAuras } from './combat/entreeDansLAura';
 import { toucherQuiEntre } from './combat/vortex';
 import { normaliserLesAppuis } from './monde/poseDuDecor';
-import { placerLeCouple, terrainSousLeCorps } from './monde/spawn';
-import { casesParcourues, combatGeomOf, corpsQuiPorte, corpsQuiRecule, mountMovement } from './mount';
+import { placerLeCouple, positionPosee, terrainSousLeCorps } from './monde/spawn';
+import { casesParcourues, combatGeomOf, corpsQuiPorte, corpsQuiRecule, mountMovement, mountOf } from './mount';
 import { vehiculeDeBord } from './monde/shipPostes';
 import { registreAvecLesFiches } from './monde/sceneNpc';
 import { garanti } from '../lib/garanti';
@@ -89,7 +89,7 @@ export function reculPerturbant(etat: { scene: Scene | null; battle: BattleState
 
 const rayonDe = (scene: Scene, c: Combatant, cat: Catalogue) => rayonDuCorps(c, sceneMetresPerTile(scene), cat);
 /** `mover` dégage-t-il de son chemin `c`, de Taille strictement inférieure ? LDB 85 l.373-374 */
-export const degageDeSonChemin = (mover: Combatant, c: Combatant, cat: Catalogue): boolean => sizeGap(c.size, mover.size, cat) < 0;
+const degageDeSonChemin = (mover: Combatant, c: Combatant, cat: Catalogue): boolean => sizeGap(c.size, mover.size, cat) < 0;
 
 /**
  * Après qu'un combattant a bougé, « dégage de son chemin » les combattants de Taille STRICTEMENT
@@ -137,6 +137,18 @@ export function caseLibreAutourDe(scene: Scene, battle: BattleState, c: Combatan
   const p = premiereCaseEnAnneaux(centre, 1, 6, (x, y) => gradeBetween(pied, heightAt(scene, x, y, z)) !== 'cliff' && tient(x, y))
     ?? premiereCaseEnAnneaux(centre, 1, 6, tient);
   return p && pointDeCase(p.x, p.y, z);
+}
+
+/** Ceux que `c` et ce qu'il emmène trouveraient sous eux en arrivant en `pt`. */
+export function occupantsDeLArrivee(scene: Scene, battle: BattleState, c: Combatant, pt: Pt, cat: Catalogue): Combatant[] {
+  const couple = corpsEntraines(battle, c), pose = { ...(mountOf(battle, c) ?? c), pos: positionPosee(scene, pt, cat) };
+  return battle.combatants.filter((o) => o.pos && !couple.includes(o) && !estSuspendu(o) && !isOutOfAction(o, cat) && seChevauchent(scene, pose, o, cat));
+}
+/** Où `c` se pose en arrivant en `pt` : là, ou à la case libre la plus proche quand s'y tient un corps qu'il ne dégage pas de son
+ *  chemin. LDB 85 l.373-374 */
+export function placeDArrivee(scene: Scene, battle: BattleState, c: Combatant, pt: Pt, cat: Catalogue): Pt {
+  const geom = mountOf(battle, c) ?? c;
+  return (occupantsDeLArrivee(scene, battle, c, pt, cat).some((o) => !degageDeSonChemin(geom, o, cat)) && caseLibreAutourDe(scene, battle, geom, pt, cat)) || pt;
 }
 
 /** Attire au-dessus de lui (`ActiveEffect.suspendu`) chaque combattant que l'un de `battle` retient depuis le Round précédent.

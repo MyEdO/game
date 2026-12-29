@@ -57,7 +57,7 @@ export function deDeLEtape(etapes: Etapes, id: string, cat: Catalogue): DiceSpec
   const tirage = etapes.find((e) => e.id === id)?.tirage;
   if (tirage?.sur !== 'carrieres') return tableDe(id)?.die;
   const espece = entreeDe('species', tableDe(tirage.etape.id)?.entries[0]?.id ?? '', cat);
-  return espece && entreeDe('carrieresAleatoires', espece.refCareer, cat)?.die;
+  return espece && entreeDe('carrieresAleatoires', espece.refCareer?.id, cat)?.die;
 }
 
 /** Les fautes des dés `des` qu'un auteur impose à `gen`, chemin relatif à `des` : une étape que `gen` n'a pas, un dé que la

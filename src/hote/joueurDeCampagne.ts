@@ -85,6 +85,7 @@ import {
 import { accroche, apresLeChoix, brouillonAuxChoix, choixDuPersonnage, leverLeHeros, type ChoixDuPersonnage, type HerosPret } from './herosPrets';
 import type { OffreDuRepaire, PartieDeCampagne } from './partieDeCampagne';
 import { choisirSansJoueur, jouerLesGestesAttendus, rencontreParReprise, enjeuDuTest, type IssueDeRencontre, type RencontreClose } from './rencontre';
+import { mettreAJourLeRoster, type RosterDuJeu } from './roster';
 import { sauvegardable } from './sauvegardes';
 import { departEnScene } from './enScene';
 import { redigerLEntree } from './journal';
@@ -196,9 +197,11 @@ export type LancementDePartie = { depart?: string } & (
   | { reprise?: undefined; graine: number; coeur?: Coeur; factions?: readonly string[] }
 );
 
-export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: LancementDePartie) {
-  const ouverte = lancement.reprise ? campagne.recharger(lancement.reprise) : campagne.ouvrir(lancement.graine, lancement.coeur, lancement.factions);
-  const o: PartieDeLHote = { ...ouverte, lignes: 0, jour: null };
+/** La partie joueur de `campagne` au `lancement`, ses héros gardés au roster `roster` de son jeu, s'il en garde. */
+export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: LancementDePartie, roster?: RosterDuJeu) {
+  const persister = roster && ((heros: Combatant, cat: Catalogue) => mettreAJourLeRoster(roster, cat, heros));
+  const ouverte = lancement.reprise ? campagne.recharger(lancement.reprise, persister) : campagne.ouvrir(lancement.graine, lancement.coeur, lancement.factions, persister);
+  const o: PartieDeLHote = { ...ouverte, lignes: 0, jour: null, ...(roster ? { roster: { de: roster, avis: null } } : {}) };
   // Comme au premier tour de la carte, solder les jets des compagnies initiales avant tout recrutement.
   if (!lancement.reprise) jouerLesGestesAttendus(o, [], {}, () => null);
   const etat = o.partie.etat;
@@ -254,7 +257,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
   /** Un individu de l'Espèce `id` : sa race au singulier, et sa lignée. */
   const nomDeLEspece = (id: string) => {
     const sp = garanti(entreeDe('species', id, etat().catalogue), id, 'espèce d’un personnage');
-    const { individu } = garanti(entreeDe('races', sp.refChar, etat().catalogue), sp.refChar, 'race d’une espèce');
+    const { individu } = garanti(entreeDe('races', sp.refChar.id, etat().catalogue), sp.refChar.id, 'race d’une espèce');
     return sp.variant ? `${individu} (${sp.variant})` : individu;
   };
   /** Met à la tête du groupe le héros du brouillon `d`, à la place de qui s'y tenait. */

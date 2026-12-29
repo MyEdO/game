@@ -156,7 +156,7 @@ class TraceDesExtremes(NamedTuple):
 
 
 def extremes(w, aretes, groupes, traces=None, filtrer=True):
-    """hotes/godot/pont/CONTRAT.md, « Gabarit d'une base ». En clip, l'arête se juge aux seuls états du groupe, les coins
+    """hotes/godot/asset/gabarit.ts. En clip, l'arête se juge aux seuls états du groupe, les coins
     de ses cellules, par leur clause de clip, écrasement et étirement (#4002) : le vecteur d'arête est affine dans une
     cellule (`minima_des_cellules`), sa longueur convexe, son maximum à un coin ; son minimum strictement entre des
     coins sains est la distance de l'origine au plan affine des vecteurs d'arête, l'écrasement passager d'un mélange de

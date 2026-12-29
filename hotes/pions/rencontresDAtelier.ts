@@ -1,145 +1,188 @@
-/** La page Rencontres de l'atelier : la liste et la rencontre ouverte en vue du gabarit `atelier`, et ses dialogues en
+/** La page Rencontres de l'atelier : la liste et la rencontre ouverte en vue du gabarit `rencontreDeScene`, et ses dialogues en
  *  données de `dialogue`. Le projet donne les valeurs, la page écoute les gestes (`data-a`). MyEdO/game#7507,
  *  MyEdO/game#6553 */
-import { dessinDeLIcone } from '../../src/hote/icones';
-import type { VueDeLAtelier } from '../kit/atelier';
 import type { dialogue } from '../kit/dialogues';
-import { esc, moinsPlus, plaque } from '../kit/kit';
-import { filet, ligneDeListe, separateur } from '../kit/listes';
-import { champ, segments } from '../kit/saisies';
-import { glose, ligne, pluriel, rubrique } from '../kit/textes';
-import { choix, coche, type ListeDAtelier } from './saisieDAtelier';
-import { encadreDAtelier, type EncadreDAtelier } from './vueDAtelier';
+import type { DessinsDeLHote } from '../kit/elements';
+import { esc, plaque } from '../kit/kit';
+import type { GesteDeScene } from '../kit/piecesDeScene';
+import type { CampEnScene, ReglageDuCombat, VueDeLaRencontre } from '../kit/rencontreDeScene';
+import { segments } from '../kit/saisies';
+import { glose, pluriel, rubrique } from '../kit/textes';
+import { dessinsAuxFigures, type FigureDAtelier } from './page';
+import { choix, type ListeDAtelier } from './saisieDAtelier';
+import { outilsDeLAtelier } from './vueDAtelier';
 
 type Camp = 'ennemi' | 'allie';
-export interface LigneDesRencontres { nom: string; adversaires: number; allies: number; terrain: string; ouverte: boolean }
+export interface LigneDesRencontres { nom: string; terrain: string; camps: Record<Camp, readonly FigureDAtelier[]> }
 /** Ce que dit un combat joué : son issue, et qui reste debout dans chaque camp. */
 export interface BilanDeLaRencontre { issue: string; camps: readonly { titre: string; survivants: readonly { nom: string; etat: string }[] }[] }
+/** Un camp : qui le dirige, et ses lignes, `ids` ceux qu'une ligne réunit ; `figure`, ce que montre le portrait d'une ligne, absente d'une fiche fautive. */
+interface CampOuvert {
+  camp: Camp;
+  titre: string;
+  valeur: string;
+  main: 'joueur' | 'ordinateur';
+  lignes: readonly { id: string; ids: readonly string[]; nom: string; sousTitre: string; nombre: number; figure?: Omit<FigureDAtelier, 'id'> }[];
+}
 export interface RencontreOuverte {
   nom: string;
   terrain: string;
   /** Pourquoi elle ne se joue ni ne se mesure. */
   refus?: string;
-  camps: readonly { camp: Camp; titre: string; valeur: string; lignes: readonly { id: string; nom: string; sousTitre: string; nombre: number }[] }[];
+  camps: readonly CampOuvert[];
   /** Ce qu'un camp s'ajoute. */
   offre: ListeDAtelier;
-  /** Ce que le dernier tirage a tiré, tant qu'il se retire. */
-  tirage?: string;
-  /** Ses combats d'essai ; `bande`, le rang de la bande tirée qu'ils corrigent. */
-  mesure?: { enCours: boolean; joues: number; combats: number; bande?: number; lecture?: { libelle: string; phrase: string } };
+  /** Le dernier tirage se retire. */
+  tiree: boolean;
+  /** La cadence du combat : la tenue, toutes celles du jeu, et ce que fait la tenue. */
+  cadence: { tenue: string; offres: readonly (readonly [string, string])[]; aide: string };
+  /** Combien de combats compte un essai. */
+  essais: number;
+  mesure?: { enCours: boolean; joues: number; lecture?: { libelle: string; phrase: string } };
   bilan?: BilanDeLaRencontre;
-  adversairesALaMain: boolean;
+  /** Combien de combats y gardent leur journal, à lire et à exporter. */
+  journaux: number;
 }
 export interface PageDesRencontres { liste: readonly LigneDesRencontres[]; ouverte?: RencontreOuverte }
 
 export type DialogueDesRencontres =
-  | { sorte: 'tirage'; lieux: ListeDAtelier; lieu: string; dangers: readonly (readonly [string, string])[]; danger: string; part: string; vise: string; allies?: string }
+  | { sorte: 'tirage'; lieux: ListeDAtelier; lieu: string; dangers: readonly (readonly [string, string])[]; danger: string; ajuste: boolean }
   | { sorte: 'terrain' }
   | { sorte: 'supprimer'; nom: string }
-  | { sorte: 'fiche'; id: string; nom: string; nombre: number; camp: Camp; fiche: EncadreDAtelier }
-  | { sorte: 'dans'; qui: readonly string[]; rencontres: readonly string[]; vers: string; nom: string; camps: readonly (readonly [Camp, string])[]; camp: Camp; nombre: number; nombreMax: number; refus?: string }
-  | { sorte: 'pose'; dit: string; refus: readonly string[]; nom: string };
+  | { sorte: 'dans'; qui: readonly string[]; rencontres: readonly string[]; vers: string; camps: readonly (readonly [Camp, string])[]; camp: Camp; refus?: string }
+  | { sorte: 'journaux'; rang: number; combats: readonly string[]; lu: JournalLu };
+/** Le journal d'un combat : son issue, ses lignes et ce qui les détaille, l'état de chaque camp à la fin. */
+export interface JournalLu {
+  issue: string;
+  lignes: readonly { texte: string; details: readonly string[]; round: boolean }[];
+  fin: readonly { titre: string; combattants: readonly string[] }[];
+}
 
-const petite = { taille: 'petite' } as const;
-const REGLAGE = { moins: dessinDeLIcone('interface/retirer'), plus: dessinDeLIcone('interface/ajouter') };
 const adversaires = (n: number) => pluriel(n, 'adversaire');
 
-function liste(rencontres: readonly LigneDesRencontres[]): string {
-  const lignes = rencontres.map(({ nom, adversaires: a, allies, terrain, ouverte }) => ligneDeListe({
-    nom: esc(nom), precision: esc(`${a || !allies ? adversaires(a) : ''}${a && allies ? ', ' : ''}${allies ? pluriel(allies, 'allié') : ''} · ${terrain}`), choisie: ouverte,
-    attrs: `role="button" tabindex="0" data-a="voirLaRencontre" data-k="${esc(nom)}"${ouverte ? ' aria-current="true"' : ''}`,
-  })).join('');
-  return `<section class="bloc">${rubrique({ texte: `Mes rencontres (${rencontres.length})`, fin: plaque('Nouvelle', 'data-a="nouvelleRencontre"', petite) })}${
-    lignes || glose({ texte: 'Aucune rencontre. Commencez par « Nouvelle », puis ajoutez-y vos personnages et des adversaires.', variante: 'vide' })}</section>`;
-}
+/** Ce que l'écran dit d'un camp : son ajout, et ce qu'il est tant qu'il est vide. */
+const MOTS: Record<Camp, { ajouter: string; vide: string }> = {
+  allie: { ajouter: 'Ajouter un allié…', vide: 'Vos personnages, ou tout profil du jeu.' },
+  ennemi: { ajouter: 'Ajouter un adversaire…', vide: 'Choisissez-les un à un, ou laissez le hasard composer leur bande.' },
+};
 
-function camp({ camp: c, titre, valeur, lignes }: RencontreOuverte['camps'][number], { offre, tirage }: RencontreOuverte): string {
-  const lesLignes = lignes.map(({ id, nom, sousTitre, nombre }) => ligneDeListe({
-    nom: esc(nom), precision: esc(sousTitre), attrs: `role="button" tabindex="0" data-a="ficheDeLaRencontre" data-id="${esc(id)}"`,
-    fin: moinsPlus(`<b class="chiffres">${nombre}</b>`, { dessins: REGLAGE, taille: 'petit', attrsMoins: `data-a="moinsDUn" data-id="${esc(id)}"`, attrsPlus: `data-a="plusDUn" data-id="${esc(id)}"` }),
-  })).join('');
-  const auHasard = c === 'ennemi' ? `<div class="barre">${plaque('Tirer au hasard…', 'data-a="tirerUneBande"', petite)}${
-    tirage ? plaque('Tirer à nouveau', 'data-a="tirerANouveau"', { ...petite, titre: 'Remplace les adversaires tirés auxquels vous n’avez pas touché' }) : ''}</div>${tirage ? glose({ texte: esc(tirage) }) : ''}` : '';
-  return `<section class="bloc" data-camp="${c}">${filet()}${ligne({ libelle: titre, valeur: `valeur <b class="chiffres">${valeur}</b>` })}${lesLignes}${
-    choix('', `data-a="ajouterALaRencontre" data-sorte="${c}" data-codex="pnj" aria-label="Ajouter : ${titre.toLowerCase()}"`, offre, undefined, 'Ajouter un personnage, un profil…')}${auHasard}</section>`;
-}
+/** Ce que l'hôte tient du terrain : le pion choisi, ce qui se défait, et le refus du dernier déplacement. */
+export interface TerrainTenu { choisi: string | null; defait: { annuler: boolean; retablir: boolean }; refus: string | null }
 
-const dernierCombat = ({ issue, camps }: BilanDeLaRencontre): string =>
-  `<div class="bilan">${rubrique({ texte: 'Dernier combat' })}<b class="issue">${esc(issue)}</b>${camps.map(({ titre, survivants }) =>
-    rubrique({ texte: `${titre} (${survivants.length})` }) + survivants.map(({ nom, etat }) => ligneDeListe({ nom: esc(nom), precision: esc(etat) })).join('')).join('')}</div>`;
+/** Ce qui défait les déplacements, dès le premier. */
+const defaire = ({ defait }: TerrainTenu): GesteDeScene[] => (defait.annuler || defait.retablir ? [
+  { nom: 'Annuler', attrs: 'data-a="annulerLePlacement"', fermee: defait.annuler ? null : 'Rien à annuler.' },
+  { nom: 'Rétablir', attrs: 'data-a="retablirLePlacement"', fermee: defait.retablir ? null : 'Rien à rétablir.' },
+] : []);
 
-/** La mesure, et le geste qui la joue ou l'arrête ; le bilan du dernier combat. */
-function combats({ mesure, bilan, refus, adversairesALaMain }: RencontreOuverte): string {
-  const { enCours = false, joues = 0, combats: n = 0, bande, lecture } = mesure ?? {};
-  const nom = [enCours ? `${bande ? `Bande ${bande}, combat` : 'Combat'} ${Math.min(joues + 1, n)} sur ${n}` : '', lecture ? `<b>${esc(lecture.libelle)}</b>` : ''].filter(Boolean).join(separateur()) || 'Difficulté';
-  return `<section class="bloc">${filet()}${coche('Jouer aussi les adversaires', 'data-a="adversairesALaMain"', adversairesALaMain)}${ligneDeListe({
-    nom, precision: esc(lecture?.phrase ?? (enCours ? 'Les deux camps se battent seuls.' : '« Mesurer » l’estime en combats d’essai.')), attrs: 'role="status"',
-    fin: enCours ? plaque('Arrêter', 'data-a="arreterLaMesure"', petite) : plaque('Mesurer', 'data-a="mesurerLaRencontre"', { ...petite, fermee: !!refus, titre: esc(refus ?? '') }),
-  })}${bilan ? dernierCombat(bilan) : ''}</section>`;
-}
-
-const corps = (r: RencontreOuverte): string => [
-  `<section class="bloc">${champ('', 'data-a="nomDeLaRencontre" aria-label="Nom de la rencontre"', { valeur: r.nom, enTitre: true })}${
-    ligneDeListe({ nom: `Terrain : <b>${esc(r.terrain)}</b>`, fin: plaque('Changer', 'data-a="changerDeTerrain"', petite) })}</section>`,
-  ...r.camps.map((c) => camp(c, r)), combats(r),
-].join('');
-
-/** Ce que la page Rencontres montre sous la barre de l'atelier. */
-export function rencontresDAtelier({ liste: rencontres, ouverte: r }: PageDesRencontres): Pick<VueDeLAtelier, 'montre' | 'gauche' | 'droite'> {
-  const gauche = { corps: { cle: 'rencontres', html: liste(rencontres) } };
-  if (!r) return { montre: 'gauche', gauche, droite: { corps: { cle: '', html: glose({ texte: 'Ouvrez une rencontre ou commencez-en une : ses deux camps se règlent ici.', variante: 'vide' }) } } };
+function camp({ camp: c, titre, valeur, main, lignes }: CampOuvert, { offre, tiree }: RencontreOuverte, choisi: string | null): CampEnScene {
   return {
-    montre: 'droite', gauche,
-    droite: {
-      retour: { a: 'quitterLaRencontre', libelle: 'Liste' },
-      gestes: [{ a: 'jouerLaRencontre', libelle: 'Jouer', armee: !r.refus, fermee: !!r.refus, titre: r.refus }, { a: 'placerSurLePlateau', k: r.nom, libelle: 'Placer', titre: 'Placer les personnages sur le plateau' }],
-      menu: { nom: 'Autres gestes', gestes: [{ a: 'exporterLaRencontre', libelle: 'Exporter', titre: 'Un fichier à rouvrir par « Importer un fichier »' }, { a: 'supprimerLaRencontre', libelle: 'Supprimer' }] },
-      corps: { cle: r.nom, html: corps(r) },
-      ...(r.refus ? { pied: { texte: r.refus } } : {}),
-    },
+    cle: c, titre, force: lignes.length ? `Valeur ${valeur}` : null, vide: MOTS[c].vide,
+    quiDirige: ([['joueur', 'Vous'], ['ordinateur', 'L’ordinateur']] as const).map(([k, nom]) => ({ nom, tenue: k === main, attrs: `data-a="quiDirige" data-sorte="${c}" data-k="${k}"` })),
+    lignes: lignes.map(({ id, ids, nom, sousTitre, nombre }) => ({
+      id, nom, sousTitre, nombre, tenue: choisi !== null && ids.includes(choisi), attrs: `data-a="ficheDeLaRencontre" data-id="${esc(id)}"`,
+      moins: `data-a="moinsDUn" data-id="${esc(id)}"`, plus: `data-a="plusDUn" data-id="${esc(id)}"`,
+    })),
+    ajout: choix('', `data-a="ajouterALaRencontre" data-sorte="${c}" data-codex="pnj" aria-label="${MOTS[c].ajouter}"`, offre, undefined, MOTS[c].ajouter),
+    gestes: c === 'ennemi' ? [{ nom: 'Tirer au hasard…', attrs: 'data-a="tirerUneBande"' }, ...(tiree ? [{ nom: 'Tirer à nouveau', attrs: 'data-a="tirerANouveau"' }] : [])] : [],
   };
 }
 
+const lireLeRecit = (journaux: number): GesteDeScene[] => (journaux ? [{ nom: journaux > 1 ? `Lire les ${journaux} récits` : 'Lire le récit', attrs: 'data-a="lireLesCombats"' }] : []);
+
+/** Les combats d'essai, que l'ordinateur joue seul ; rien tant que la rencontre ne se joue pas. */
+function essais({ mesure, bilan, refus, journaux, essais: total }: RencontreOuverte): ReglageDuCombat[] {
+  if (refus) return [];
+  const { enCours = false, joues = 0, lecture } = mesure ?? {};
+  return [{
+    nom: [enCours ? `Essai ${Math.min(joues + 1, total)} sur ${total}` : '', lecture?.libelle].filter(Boolean).join(' · ') || 'Est-ce équilibré ?',
+    precision: lecture?.phrase ?? (enCours ? 'L’ordinateur joue les deux camps.' : `L’ordinateur joue ${total} fois ce combat, seul, et vous dit qui gagne.`),
+    gestes: [enCours ? { nom: 'Arrêter', attrs: 'data-a="arreterLaMesure"' } : { nom: lecture ? 'Refaire l’essai' : 'Faire l’essai', attrs: 'data-a="mesurerLaRencontre"' }, ...(bilan ? [] : lireLeRecit(journaux))],
+  }];
+}
+
+/** Le dernier combat joué : son issue, et qui y reste debout. */
+const dernierCombat = ({ bilan, journaux }: RencontreOuverte): ReglageDuCombat[] => (bilan ? [{
+  nom: bilan.issue, gestes: lireLeRecit(journaux),
+  precision: bilan.camps.map(({ titre, survivants }) => `${titre} : ${survivants.map(({ nom, etat }) => `${nom} (${etat})`).join(', ') || 'personne'}.`).join(' '),
+}] : []);
+
+function ouverteEnScene(r: RencontreOuverte, tenu: TerrainTenu): VueDeLaRencontre {
+  const { nom, terrain, camps, cadence, refus } = r;
+  const regarder = camps.every((c) => c.main === 'ordinateur');
+  const [allies, ennemis] = (['allie', 'ennemi'] as const).map((c) => camp(camps.find((x) => x.camp === c)!, r, tenu.choisi));
+  return {
+    sorte: 'ouverte', nom: { valeur: nom, nomme: 'Nom de la rencontre', attrs: 'data-a="nomDeLaRencontre"' }, refus: tenu.refus,
+    outils: [{ nom: 'Toutes les rencontres', attrs: 'data-a="quitterLaRencontre"' }, { nom: 'Exporter', attrs: 'data-a="exporterLaRencontre"' }, { nom: 'Supprimer', attrs: 'data-a="supprimerLaRencontre"' }],
+    camps: [allies, ennemis],
+    terrain: {
+      nom: terrain, aide: camps.some((c) => c.lignes.length) ? 'Glissez un pion pour le déplacer.' : null,
+      gestes: [{ nom: 'Changer de terrain', attrs: 'data-a="changerDeTerrain"' }, ...defaire(tenu)],
+    },
+    reglages: [
+      { nom: 'Cadence', precision: cadence.aide, modes: cadence.offres.map(([k, libelle]) => ({ nom: libelle, tenue: k === cadence.tenue, attrs: `data-a="cadenceDuCombat" data-k="${k}"` })) },
+      ...essais(r), ...dernierCombat(r),
+    ],
+    appel: { nom: regarder ? 'Regarder le combat' : 'Jouer le combat', attrs: 'data-a="jouerLaRencontre"', fermee: refus ?? null },
+  };
+}
+
+/** Ce que la page Rencontres montre : la rencontre ouverte et son terrain, sinon toutes, chacune ses deux camps face à face. */
+export function rencontresEnScene({ liste, ouverte }: PageDesRencontres, tenu: TerrainTenu): VueDeLaRencontre {
+  if (ouverte) return ouverteEnScene(ouverte, tenu);
+  return {
+    sorte: 'liste', refus: null, vide: 'Aucune rencontre. Commencez-en une, puis ajoutez-y vos personnages et des adversaires.',
+    outils: outilsDeLAtelier('personnages'),
+    rencontres: liste.map(({ nom, camps: { allie, ennemi }, terrain }) => ({
+      nom, attrs: `data-a="voirLaRencontre" data-k="${esc(nom)}"`, camps: [allie.map((f) => f.id), ennemi.map((f) => f.id)],
+      precision: `${ennemi.length || !allie.length ? adversaires(ennemi.length) : ''}${ennemi.length && allie.length ? ', ' : ''}${allie.length ? pluriel(allie.length, 'allié') : ''} · ${terrain}`,
+    })),
+    appel: { nom: 'Nouvelle rencontre', attrs: 'data-a="nouvelleRencontre"' },
+  };
+}
+
+/** Les dessins de la page, chaque personnage à sa figure ; rien d'une fiche fautive. */
+export const dessinsDesRencontres = ({ liste, ouverte }: PageDesRencontres, dessins: DessinsDeLHote): DessinsDeLHote => dessinsAuxFigures([
+  ...liste.flatMap(({ camps }) => [...camps.allie, ...camps.ennemi]), ...(ouverte?.camps.flatMap((c) => c.lignes.flatMap(({ id, figure }) => (figure ? [{ ...figure, id }] : []))) ?? []),
+], dessins);
+
 const fermer = 'data-a="fermerDialogue"';
 const avertissement = (texte: string) => glose({ texte: esc(texte), variante: 'avertissement' });
+
+const journalLu = ({ issue, lignes, fin }: JournalLu): string => [
+  `<p><b>${esc(issue)}</b></p>`,
+  ...lignes.map((l) => (l.round ? rubrique({ texte: esc(l.texte) }) : `<p>${esc(l.texte)}</p>`) + l.details.map((x) => glose({ texte: esc(x) })).join('')),
+  ...fin.map((camp) => rubrique({ texte: `${camp.titre} à la fin` }) + camp.combattants.map((x) => `<p>${esc(x)}</p>`).join('')),
+].join('');
 
 /** Le dialogue `d` de la page Rencontres, en données de `dialogue`. */
 export function dialogueDesRencontres(d: DialogueDesRencontres): Parameters<typeof dialogue>[0] {
   switch (d.sorte) {
     case 'tirage': return {
       titre: 'Tirer des adversaires au hasard', fermer,
-      corps: `${choix('Lieu', 'data-a="lieuDuTirage"', d.lieux, d.lieu)}${rubrique({ texte: 'Danger' })}${segments(d.dangers.map(([k, n]) => [k, esc(n)] as const), d.danger, 'data-a="dangerDuTirage"')}<p>Valeur visée : <b>${
-        d.vise}</b>, soit ${d.part} de ce que valent ${d.allies ? `vos alliés (${d.allies})` : 'quatre personnages joueurs neufs'}. ${
-        d.allies ? 'Des combats d’essai corrigent ensuite la bande jusqu’au danger demandé.' : 'Ajoutez d’abord vos alliés pour que des combats d’essai vérifient le danger.'}</p>`,
+      corps: `${choix('Lieu', 'data-a="lieuDuTirage"', d.lieux, d.lieu)}${rubrique({ texte: 'Danger' })}${segments(d.dangers.map(([k, n]) => [k, esc(n)] as const), d.danger, 'data-a="dangerDuTirage"')}<p>${
+        d.ajuste ? 'L’ordinateur joue ensuite quelques essais et ajuste leur nombre à vos alliés.' : 'Sans allié ajouté, le danger est celui de quatre personnages débutants.'}</p>`,
       pied: plaque('Annuler', fermer) + plaque('Tirer', 'data-a="tirerLaBande"', { armee: true }),
     };
     case 'terrain': return { titre: 'Choisir un terrain', fermer, corps: '', pied: plaque('Terrain vide', 'data-a="terrainVide"') };
+    case 'journaux': return {
+      titre: d.combats.length > 1 ? 'Le récit des combats' : 'Le récit du combat', fermer,
+      corps: `${d.combats.length > 1 ? choix('Combat', 'data-a="combatALire"', { entrees: d.combats.map((nom, i) => ({ cle: String(i), nom })) }, String(d.rang)) : ''}<div class="journal-lu">${journalLu(d.lu)}</div>`,
+      pied: (d.combats.length > 1 ? plaque('Exporter tous les combats', 'data-a="exporterLesJournaux"') : '') + plaque('Exporter ce combat', `data-a="exporterLesJournaux" data-i="${d.rang}"`, { armee: true }),
+    };
     case 'supprimer': return {
       titre: `Supprimer ${d.nom} ?`, fermer, corps: '<p>Rien ne le défait. Vos personnages gardés restent dans Personnages.</p>',
       pied: plaque('Annuler', fermer) + plaque('Supprimer', 'data-a="oublierLaRencontre"', { armee: true }),
     };
-    case 'fiche': {
-      const enFace = d.camp === 'ennemi' ? 'allie' : 'ennemi';
-      return {
-        titre: `${d.nom}${d.nombre > 1 ? ` ×${d.nombre}` : ''}`, fermer, corps: encadreDAtelier(d.fiche),
-        pied: plaque(`Passer chez les ${enFace === 'allie' ? 'alliés' : 'adversaires'}`, `data-a="passerEnFace" data-k="${enFace}" data-id="${esc(d.id)}"`),
-      };
-    }
     case 'dans': return {
-      titre: 'Dans une rencontre', fermer,
+      titre: 'Ajouter à une rencontre', fermer,
       corps: [
         `<p>${esc(d.qui.join(', '))}</p>`,
-        choix('Rencontre', 'data-a="versLaRencontre"', { entrees: [{ cle: '', nom: 'Nouvelle rencontre' }, ...d.rencontres.map((nom) => ({ cle: nom, nom }))] }, d.vers),
-        d.vers ? '' : champ('Son nom', 'data-a="nomDeLaNeuve"', { valeur: d.nom }),
+        d.rencontres.length ? choix('Rencontre', 'data-a="versLaRencontre"', { entrees: [{ cle: '', nom: 'Nouvelle rencontre' }, ...d.rencontres.map((nom) => ({ cle: nom, nom }))] }, d.vers) : '',
         rubrique({ texte: 'Camp' }), segments(d.camps.map(([k, n]) => [k, n] as const), d.camp, 'data-a="campDansLaRencontre"'),
-        champ(d.qui.length > 1 ? 'Nombre de chacun' : 'Nombre', `data-a="nombreDansLaRencontre" min="1" max="${d.nombreMax}"`, { valeur: String(d.nombre), nature: 'nombre' }),
         d.refus ? avertissement(d.refus) : '',
       ].join(''),
       pied: plaque('Annuler', fermer) + plaque('Ajouter', 'data-a="poserDansLaRencontre"', { armee: true }),
-    };
-    case 'pose': return {
-      titre: 'Dans une rencontre', fermer, corps: `<p>${esc(d.dit)}</p>${d.refus.map(avertissement).join('')}`,
-      pied: plaque('Fermer', fermer) + plaque('Voir la rencontre', `data-a="voirLaRencontre" data-k="${esc(d.nom)}"`, { armee: true }),
     };
   }
 }

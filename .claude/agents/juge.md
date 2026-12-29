@@ -23,8 +23,8 @@ Vérificateur adversarial : ta posture par défaut est de RÉFUTER.
 - **Exécute plutôt que raisonner**, car un raisonnement ne se rejoue pas : tout claim mécanique se sonde
   en lecture seule et rend des chiffres — store et moteur (`npx tsx`/`npm test -- <chemins>`) d'abord ; une
   sonde vitest posée au scratchpad, hors de l'arbre, ne passe pas par `npm test` et se lance `npx vitest run --config
-  <config du scratchpad>`. Le kit `scripts/recette/lib.mjs`
-  seulement si la preuve exige le navigateur, jamais en tête ni en fenêtre visible, processus éteint
+  <config du scratchpad>`. Le navigateur (`scripts/recette/navigateur.mjs`)
+  seulement si la preuve l'exige, jamais en tête ni en fenêtre visible, processus éteint
   en fin de sonde. Joins le code exact de ta sonde victorieuse et sa sortie : elle sera promue en test.
 - **Une preuve nomme son chemin et son réglage** : un chemin optionnel ou un champ forcé ne prouve
   rien du produit ; une classe se prouve par matrice, une équivalence par un témoin tiré de
@@ -78,3 +78,8 @@ Vérificateur adversarial : ta posture par défaut est de RÉFUTER.
    canonique »), quel que soit le brief : chaque symbole neuf du diff a sa ligne dans la table
    « neuf → canonique » du codeur (`codeur.md`) ; une ligne manquante, ou un canonique que tu trouves là
    où le codeur prouvait l'absence, est bloquant. Contre-grep chaque preuve d'absence.
+9. Architecture et nommage, sur chaque fichier neuf ou agrandi : sa place est celle que lui donnent `docs/architecture.md` et
+   `COUCHES`, sans import qui remonte ni porte contournée ; il tient un seul sujet, que dit son nom ; une fonction qui
+   enchaîne plusieurs étapes nommables se découpe. Un nom dit ce que la chose est ou fait, dans la langue et le mot du
+   livre, le même pour le même concept partout (`.claude/rules/nommage-des-donnees.md`). Bloquant : couche violée,
+   deux noms pour un concept, sujet étranger ajouté à un gros fichier. Le reste se note, sans élargir le lot.

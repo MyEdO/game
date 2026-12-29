@@ -1,6 +1,6 @@
 // LES ÉCRANS DES MAQUETTES (#4411, #5022) : ceux du commun, `hotes/godot/cibles/propositions/sources/maquettes/<écran>.ts`,
 // puis ceux qu'un projet écrit pour lui seul, `projets/<projet>/cibles/maquettes/<écran>.ts` (`MAQUETTES_DES_PROJETS`),
-// déclarés UNE fois : le rendu (`rendre.mjs`), la matrice des cibles (`scripts/recette/cibles.mjs`), la page de
+// déclarés UNE fois : le rendu (`rendre.mjs`), la page de
 // jugement (`scripts/maquettes/page.mjs`) et les pixels (`scripts/maquettes/pixels.mjs`) les lisent ICI, jamais dans un
 // dossier qu'ils nomment. Un nom d'écran porté par deux racines LÈVE : la passe et `validees.json` clé un état par
 // `<écran>-<état>`. La lecture des projets passe la porte des projets (`porteDesProjets.mjs`, #5037) sous la passe de

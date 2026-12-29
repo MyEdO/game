@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** Ce qui se trace du terrain à l'Atelier des villes : tracé, tiré, réglé et retiré à la souris, écrit à son secteur. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { monterAtelierEmprises, type Etat } from '../../../hotes/pions/atelierEmprises';
+import { monterAtelierEmprises } from '../../../hotes/pions/atelierEmprises';
+import type { Etat } from '../../../hotes/pions/atelierEmprises/contrat';
 import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 import { formulaire, trace } from '../atelier';
 

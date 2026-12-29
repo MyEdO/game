@@ -313,7 +313,7 @@ function classesDuPassage(s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute
 }
 
 /** Chaque trajet que la carte trace depuis le lieu `ici` (`routesCliquables`), dans l'ordre de ses routes, et ses modes, chacun refusé par la raison
- *  de son départ (`refusDeDepart`) ; un trajet qui se prépare (`sePrepare`) ouvre ses préparatifs ; sous un tour de campagne, l'ordre de la compagnie du groupe (`gesteDeMarcher`), et ceux qui se donnent au bout de sa route (`gestesDeLaRoute`) ;
+ *  de son départ (`refusDeDepart`) ; un trajet qui se prépare (`sePrepare`) ouvre ses préparatifs ; sinon l'offre de marcher (`gesteDeMarcher`) ; sous un tour de campagne, les ordres qui se donnent au bout de sa route (`gestesDeLaRoute`) ;
  *  aucun depuis un camp (`ReglageDuTour.depuisLeCamp`), dont les sorties sont à `campEnVue`. PUR. */
 export function trajetsDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap, ici: MapPlace): TrajetEnVue[] {
   if (s.reglageDuTour?.depuisLeCamp) return [];
@@ -331,7 +331,8 @@ export function trajetsDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldM
       return (mene ? conduitesDeRoute(s, mene, cat) : [undefined]).map((conduite) => ({ mode, conduite }));
     }).map(({ mode, conduite: { allure, rythme, epreuve } = {} }: { mode: TravelMode; conduite?: Partial<ConduiteDeRoute> }) => {
       const opts = allure ? { allure } : rythme ? { rythme } : undefined;
-      const ordre = s.tourDeCampagne && gesteDeMarcher(s, s.compagnieDuGroupe, route, ici.id, mode);
+      const marche = gesteDeMarcher(s, s.compagnieDuGroupe, route, ici.id, mode, opts);
+      const ordre = s.tourDeCampagne && marche;
       const voyageurs = ordre ? { compagnie: s.compagnieDuGroupe } : 'groupe';
       const { plan, passage, peages, contourne, hours, etapes, possede, kmh } = devisDeTrajet(s, voyageurs, route, ici.id, mode, opts);
       const jours = ordre?.surLeChamp ? null : plan?.days ?? null;
@@ -339,14 +340,14 @@ export function trajetsDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldM
       const prix = (ordre && passage?.cost ? toBrass(passage.cost) : 0) + peages;
       return {
         mode: modeEnVue(mode), allure: allure ?? null, rythme: rythme ?? null, epreuve: epreuve ?? null, kmh: possede ? kmh : null,
-        geste: !ordre?.donne && sePrepare({ ...s, catalogue: catalogueDu(s) }, route, mode, jours) ? { verbe: 'ouvrirLesPreparatifs', args: opts ? [route.id, mode, otherEnd(route, ici.id), opts] : [route.id, mode] }
-          : ordre ? ordre.geste : { verbe: 'partirEnVoyage', args: opts ? [route.id, mode, opts] : [route.id, mode] },
-        refus: ordre ? ordre.refus : refusDeDepart(s, route.id, mode, opts),
+        geste: !marche.donne && sePrepare({ ...s, catalogue: catalogueDu(s) }, route, mode, jours) ? { verbe: 'ouvrirLesPreparatifs', args: opts ? [route.id, mode, otherEnd(route, ici.id), opts] : [route.id, mode] }
+          : marche.geste,
+        refus: marche.refus,
         jours,
         vivres: jours !== null && vivres !== null && vivres < jours ? vivres : null,
         prix: prix ? fromBrass(prix) : null,
         contourne,
-        donne: ordre?.donne ?? false,
+        donne: marche.donne,
         classes: ordre ? [] : classesDuPassage(s, route, mode, passage),
       };
     }),
@@ -361,7 +362,7 @@ export interface EcranDuPlan { largeur: number; hauteur: number; corps: number }
 const CORPS_A_L_ECRAN = 14;
 /** La boîte de chaque plan de la carte : la carte du monde, au panneau qu'elle remplit à la vue `bureau` de
  *  `scripts/recette/vues-recette.json` ; le plan du lieu ; la carte du voyage, la plus large que sa colonne
- *  (`ecrans/voyage.tscn`) lui laisse, à un corps sous celui du thème pour que l'emprise reste serrée sur ses deux bouts.
+ *  lui laisse, à un corps sous celui du thème pour que l'emprise reste serrée sur ses deux bouts.
  *  #5644 */
 export const ECRAN_DE_LA_CARTE_DU_MONDE: EcranDuPlan = { largeur: 793, hauteur: 463, corps: CORPS_A_L_ECRAN };
 export const ECRAN_DU_PLAN_DU_LIEU: EcranDuPlan = { largeur: 380, hauteur: 264, corps: CORPS_A_L_ECRAN };

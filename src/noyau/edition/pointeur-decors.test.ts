@@ -1,5 +1,5 @@
 /**
- * Les décors libres dans la case au pointeur de l'éditeur (#3731), le chemin que joue l'éditeur Godot : poser au point
+ * Les décors libres dans la case au pointeur de l'éditeur (#3731), le chemin que joue l'éditeur : poser au point
  * touché, sur la table qui s'y trouve ; plaquer un coffre au mur d'un glissé ; deux décors dans une case, chacun
  * désigné par le point ; la table qui emmène sa lettre ; le support retiré qui la fait retomber. Puis ce qu'en dit le
  * validateur.
@@ -25,7 +25,7 @@ const parRef = (s: Scene, ref: string): SceneEntity => s.entities.find((e) => e.
 /** Un appui de l'outil décor `ref` au point `(x, y)`. */
 const poser = (s: Scene, ref: string, x: number, y: number): Scene => appuyer(s, ctx(outil(ref)), au(x, y)).scene!;
 
-/** Un glissé de sélection de `de` à `vers`, joué comme l'envoie Godot : un pas par case franchie, le point au relâché. */
+/** Un glissé de sélection de `de` à `vers`, joué comme l'envoie l'éditeur : un pas par case franchie, le point au relâché. */
 function glisse(s: Scene, de: [number, number], vers: [number, number]): Scene {
   const c = ctx({ mode: 'selection' });
   const a = appuyer(s, c, au(...de));

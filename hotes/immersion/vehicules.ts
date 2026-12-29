@@ -2,7 +2,8 @@ import { AnimationClip, AnimationMixer, Matrix4 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { noeudsCachesSelon } from '../../src/lib/variantesDeModele';
 import { definitionDeVehicule, type JeuDuNoyau, type RoleDAnimation } from '../../src/noyau/index';
-import type { GroupeDePoses, Servis } from './immersion';
+import type { GroupeDePoses } from './immersion/poses';
+import type { Servis } from './immersion/contrat';
 import { lireLeReleve } from './releve';
 
 interface VehiculePose {

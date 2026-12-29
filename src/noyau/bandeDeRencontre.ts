@@ -70,7 +70,7 @@ export function especesDuCorps(c: EntreeDuDataset<'creatures'> | undefined, cat:
   const corps = c?.appearance?.species;
   if (corps === undefined) return [];
   const espece = entreeDe('species', corps, cat);
-  return espece ? [espece] : collectionDuCatalogue('species', cat).filter((e) => e.refChar === corps && !e.horsDeLaCreation);
+  return espece ? [espece] : collectionDuCatalogue('species', cat).filter((e) => e.refChar.id === corps && !e.horsDeLaCreation);
 }
 
 /** Le peuple du profil `c` : la Race de ses Groupes (`racesDe`), avec sa catégorie du Codex quand il désigne une espèce de

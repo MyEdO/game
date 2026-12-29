@@ -1,6 +1,5 @@
 /**
- * Les images d'une matière (`<domaine>--<id>`) servies sous `textures/` : jumeau du choix de l'hôte Godot pour le volume
- * (`VolumeDeScene._matiere`, `albedo_de`, `texturer`) et pour les surfaces d'un kit (`MontageDeComposition.peindre`).
+ * Les images d'une matière (`<domaine>--<id>`) servies sous `textures/`, pour le volume et pour les surfaces d'un kit.
  * L'existence d'une image se lit à la liste des fichiers servis, jamais par une requête.
  */
 import {
@@ -22,7 +21,7 @@ import { dessinDeLEmbleme, MOTIF_DE_LOQUE_M, type Catalogue, type EmblemeResolu 
 import { ABRIS, SOL_LEVE, type Atmosphere } from './atmosphere';
 import { lierre } from './jardin';
 
-/** Un motif de texture tous les `METRES_PAR_MOTIF` mètres (`MiseEnPage.METRES_PAR_MOTIF`). */
+/** Un motif de texture tous les `METRES_PAR_MOTIF` mètres. */
 export const METRES_PAR_MOTIF = 2;
 /** La rugosité des matières du volume. */
 const RUGOSITE = 0.85;

@@ -1,16 +1,15 @@
 /**
- * L'œil de l'immersion, sans règle : posé à une vue au format des cadrages (`hotes/godot/recette.mjs`, `cadrages`),
+ * L'œil de l'immersion, sans règle : posé à une vue,
  * mené au clavier (ZQSD aux places de WASD, flèches, Maj pour courir) et à la souris glissée ou captive, à hauteur d'œil au-dessus
- * du sol de sa case. Jumeau de la pose de `Plateau.cadrer` et `Immersion` de l'hôte Godot.
+ * du sol de sa case.
  */
 import { Euler, type PerspectiveCamera, Vector3 } from 'three';
 import type { PlateauDeLaScene, VolumeDuMonde } from '../../src/noyau/index';
 import type { suivreLesEscaliers } from './escaliers';
 
 /** Une vue nommée : le point d'où l'œil regarde, en cases (continu : une case est centrée sur ses coordonnées entières),
- *  et sa couche, son lacet au compas (degrés, 90 à l'est) et son tangage (degrés, négatif vers le bas). Deux champs
- *  sont propres à la zone, que le format des cadrages de Godot ne porte pas : le champ vertical `champDeg` (degrés) et
- *  la hauteur `oeilM` de l'œil au-dessus du sol (m), relevés d'une pose de référence. */
+ *  et sa couche, son lacet au compas (degrés, 90 à l'est) et son tangage (degrés, négatif vers le bas). Le champ
+ *  vertical `champDeg` (degrés) et la hauteur `oeilM` de l'œil au-dessus du sol (m), se relèvent d'une pose de référence. */
 export interface VueDeLOeil {
   nom: string;
   regard: 'immersion';

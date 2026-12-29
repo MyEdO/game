@@ -79,7 +79,7 @@ const mutation = { id: 'combattant-mutation', type: 'mutations', label: 'Mutatio
 const cat = catalogueDeTest({
   'species.json': [{
     id: ESPECE_JOUABLE, type: 'species', label: 'Espèce de test',
-    refChar: 'humain', refCareer: 'humain' as Id<'carrieresAleatoires', 'colonne'>,
+    refChar: { id: 'humain' }, refCareer: { id: 'humain' },
     movement: 4, fate: { fate: 1, resilience: 1, extra: 1 },
     baseChar: profilDeTest(), skills: [], talents: [], grantGroups: [], source: SOURCE,
   }],

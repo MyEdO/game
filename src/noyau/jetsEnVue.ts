@@ -191,7 +191,6 @@ type DonneesDeLigne =
   | { genre: 'de'; qui: string | null; de: string; jet: { naturel: number; total: number; lecture: string } | null };
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `blessures`.
  */
 export interface DetailDeBlessures {
@@ -202,7 +201,6 @@ export interface DetailDeBlessures {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `avantage`.
  */
 export interface DetailDAvantage {
@@ -215,7 +213,6 @@ export interface DetailDAvantage {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `etat`.
  */
 export interface DetailDEtat {
@@ -232,7 +229,6 @@ export interface DetailDEtat {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `corruption`.
  */
 export interface DetailDeCorruption {
@@ -243,7 +239,6 @@ export interface DetailDeCorruption {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `reserve` : la réserve de Points, par le champ qu'elle écrit.
  */
 export interface DetailDeReserve {
@@ -256,7 +251,6 @@ export interface DetailDeReserve {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `peche`.
  */
 export interface DetailDePeche {
@@ -265,7 +259,6 @@ export interface DetailDePeche {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `argent` : la part de la bourse perdue, quand la perte en est une part.
  */
 export interface DetailDArgent {
@@ -274,7 +267,6 @@ export interface DetailDArgent {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `prix`.
  */
 export interface DetailDePrix {
@@ -285,7 +277,6 @@ export interface DetailDePrix {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `objet`.
  */
 export interface DetailDObjet {
@@ -309,7 +300,6 @@ export interface DetailDObjet {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `effet`.
  */
 export type DetailDEffet =
@@ -335,7 +325,6 @@ export type DetailDEffet =
   };
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `possession`.
  */
 export interface DetailDePossession {
@@ -347,7 +336,6 @@ export interface DetailDePossession {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `standing`.
  */
 export interface DetailDeStanding {
@@ -358,7 +346,6 @@ export interface DetailDeStanding {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `gages`.
  */
 export interface DetailDeGages {
@@ -367,7 +354,6 @@ export interface DetailDeGages {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `logement`.
  */
 export interface DetailDeLogement {
@@ -378,7 +364,6 @@ export interface DetailDeLogement {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `psychologie`.
  */
 export type DetailDePsychologie =
@@ -388,7 +373,6 @@ export type DetailDePsychologie =
   | { trauma: 'cauchemars' };
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `privation`.
  */
 export interface DetailDePrivation {
@@ -403,7 +387,6 @@ export interface DetailDePrivation {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `sequelle`. LDB 18 l.192-285
  */
 export interface DetailDeSequelle {
@@ -421,7 +404,6 @@ export interface DetailDeSequelle {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `maladie` ou `dureeDeMaladie`. LDB 20 l.10-14 ; EDOC 08 l.122
  */
 export interface DetailDeMaladie {
@@ -438,7 +420,6 @@ export interface DetailDeMaladie {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `mutation`. LDB 19 l.76 ; EDOC 13 l.276
  */
 export interface DetailDeMutation {
@@ -449,7 +430,6 @@ export interface DetailDeMutation {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `monture`. LDB 14 l.179 ; AA 09 l.124
  */
 export interface DetailDeMonture {
@@ -458,7 +438,6 @@ export interface DetailDeMonture {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `ivresse` : un Test de Résistance à l'alcool raté (`total`), la rangée du Tableau
  * d'Ivresse tirée (`ivre`), ou le délai du dessoûlage (`duree`). LDB 09 l.475, l.485 ; CRB 028 l.212
  */
@@ -472,7 +451,6 @@ export interface DetailDIvresse {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `mort`. LDB 18 l.34 ; CRB 038 l.92
  */
 export interface DetailDeMort {
@@ -481,7 +459,6 @@ export interface DetailDeMort {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `presence`. LDB 17 l.31 ; LDB 47 l.29 ; #215 ; #237
  */
 export interface DetailDePresence {
@@ -492,7 +469,6 @@ export interface DetailDePresence {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `jauge`. MDG 14 l.141-143 ; MDG 15 l.83-125 ; MDG 13 l.148
  */
 export interface DetailDeJauge {
@@ -507,7 +483,6 @@ export interface DetailDeJauge {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `chargement`. MDG 14 l.242 ; MDG 15 l.33-36, l.250 ; #327
  */
 export interface DetailDeChargement {
@@ -522,7 +497,6 @@ export interface DetailDeChargement {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `amelioration`. MDG 12 l.199
  */
 export interface DetailDAmelioration {
@@ -531,7 +505,6 @@ export interface DetailDAmelioration {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `designation`. LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.327
  */
 export interface DetailDeDesignation {
@@ -541,7 +514,6 @@ export interface DetailDeDesignation {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `acquis`. LDB 07 l.91-148 ; LDB 46 l.14-20 ; CRB 038 l.280 ; LDB 73 l.19, l.23
  */
 export interface DetailDAcquis {
@@ -553,7 +525,6 @@ export interface DetailDAcquis {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `equipage`. MDG 12 l.21 ; MDG 14 l.293-302
  */
 export interface DetailDEquipage {
@@ -571,7 +542,6 @@ export interface DetailDEquipage {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `chute`. LDB 15 l.80 ; MDG 13 l.684
  */
 export interface DetailDeChute {
@@ -581,7 +551,6 @@ export interface DetailDeChute {
 }
 
 /**
- * @contrat Vue
  * Le détail d'une conséquence de genre `martyr`. LDB 43 l.107 ; CRB 067 l.288
  */
 export interface DetailDeMartyr {
@@ -590,7 +559,6 @@ export interface DetailDeMartyr {
 }
 
 /**
- * @contrat Vue
  * Le détail propre au genre d'une conséquence (`ConsequenceEnVue.detail`, #4574) ; le train de vie et l'Aide Médicale
  * n'en portent aucun.
  */
@@ -690,7 +658,6 @@ export type DetailDeConsequence =
   | DetailDAcquis;
 
 /**
- * @contrat Vue
  * Une conséquence d'un jet ou d'une étape (#4574) : ce qu'elle fait, en données. Le texte du journal en est la
  * lecture ; l'hôte compose son affichage depuis ces champs. Une rangée d'une étape opposée au jet figé masqué
  * (`jetFigeRevele` faux) n'en publie aucune.

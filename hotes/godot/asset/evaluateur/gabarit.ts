@@ -44,7 +44,6 @@ export interface GabaritPose {
 }
 
 /**
- * @contrat Gabarit d'une base
  * - `poserEnfantsDuGabarit(enfants)` (`asset/evaluateur/gabarit.ts`) porte l'étape commune qui multiplie le Y local
  *   de chaque os de `enfants` par son facteur puis y ajoute sa translation. `reposerGabarit` l'appelle.
  * - `enfantsDuGabarit` y sélectionne la liste unique des os que la pose déplace : chaque enfant os d'un os de
@@ -68,7 +67,6 @@ export function poserEnfantsDuGabarit(enfants: GabaritPose['enfants']): void {
 
 const NUL: Triplet = [0, 0, 0];
 
-/** `hotes/godot/pont/CONTRAT.md`, « Gabarit d'une base ». */
 export function enfantsDuGabarit(pose: Pick<PoseDuGabarit, 'enfantsDe' | 'deplacementsDesOs'>, trouver: (nom: string) => Bone): GabaritPose['enfants'] {
   const facteurs = new Map<Bone, number>();
   for (const [nom, facteur] of Object.entries(pose.enfantsDe)) {
@@ -93,12 +91,10 @@ export function deplacementsMondeDesOs(deplaces: readonly (readonly [Bone, Tripl
   }
 }
 
-/** `hotes/godot/pont/CONTRAT.md`, « Gabarit d'une base ». */
 export interface JambeDuGabarit { readonly cuisse: Bone; readonly mollet: Bone; readonly pied: Bone }
 
 const estOs = (n: Object3D): n is Bone => (n as Bone).isBone === true;
 
-/** `hotes/godot/pont/CONTRAT.md`, « Gabarit d'une base ». */
 export function jambesDuGabarit(pose: Pick<PoseDuGabarit, 'jambes'>, trouver: (nom: string) => Bone): JambeDuGabarit[] {
   return pose.jambes.flatMap((nom) => {
     const mollet = trouver(nom);
@@ -119,7 +115,7 @@ const HAUT = new Vector3(0, 1, 0);
 
 const position = (os: Object3D): Vector3 => new Vector3().setFromMatrixPosition(os.matrixWorld);
 
-/** `hotes/godot/pont/CONTRAT.md`, « Gabarit d'une base ». Les matrices monde à jour. */
+/** Les matrices monde à jour. */
 export const viseesDesJambes = (jambes: readonly JambeDuGabarit[]): ViseeDeJambe[] => jambes.map(({ cuisse, mollet, pied }) => {
   const [h, k, a] = [position(cuisse), position(mollet), position(pied)];
   return { pied: pied.matrixWorld.clone(), extension: a.distanceTo(h) / (k.distanceTo(h) + a.distanceTo(k)) };
@@ -140,7 +136,6 @@ function tournerVers(os: Bone, de: Vector3, vers: Vector3): void {
   os.updateWorldMatrix(false, true);
 }
 
-/** `hotes/godot/pont/CONTRAT.md`, « Gabarit d'une base ». */
 export function plierLaJambe({ cuisse, mollet, pied }: JambeDuGabarit, visee: ViseeDeJambe): void {
   const [h, k, a, t] = [position(cuisse), position(mollet), position(pied), new Vector3().setFromMatrixPosition(visee.pied)];
   const l1 = k.distanceTo(h), l2 = a.distanceTo(k);
@@ -159,7 +154,7 @@ export function plierLaJambe({ cuisse, mollet, pied }: JambeDuGabarit, visee: Vi
   pied.updateWorldMatrix(false, true);
 }
 
-/** `hotes/godot/pont/CONTRAT.md`, « Gabarit d'une base ». Les matrices monde à jour ; `haut`, la verticale monde. */
+/** Les matrices monde à jour ; `haut`, la verticale monde. */
 export function plierLesJambes(racine: Bone, jambes: readonly JambeDuGabarit[], visees: readonly ViseeDeJambe[], haut: Vector3): void {
   let montee = Infinity;
   jambes.forEach(({ cuisse, mollet, pied }, i) => {
@@ -179,7 +174,8 @@ export function plierLesJambes(racine: Bone, jambes: readonly JambeDuGabarit[], 
 }
 
 /**
- * @contrat Gabarit d'une base
+ * Sur la pose jouée, sans gabarit et matrices monde à jour : `jambes` vide hors d'un clip planté.
+ *
  * - `poserLeGabarit(racine, echelle, enfants, jambes, haut)` (`asset/evaluateur/gabarit.ts`) est l'étape (2) commune à
  *   l'évaluateur et à la construction, sur la pose jouée sans gabarit : l'échelle `sl` de la racine, puis, sur un clip
  *   de `clipsPlantes`, la visée de chaque jambe (`viseesDesJambes`), la matrice monde de son pied et son extension,
@@ -202,7 +198,6 @@ export function plierLesJambes(racine: Bone, jambes: readonly JambeDuGabarit[], 
  * `MAJORITE_DU_POIDS` et dont la hauteur de repos est sous la tête de l'os du pied ne garde que les poids de cette
  * chaîne, renormalisés ; un talon que le mollet mène en partie se déplacerait avec le genou plié.
  */
-/** Sur la pose jouée, sans gabarit et matrices monde à jour : `jambes` vide hors d'un clip planté. */
 export function poserLeGabarit(racine: Bone, echelle: number, enfants: GabaritPose['enfants'], jambes: readonly JambeDuGabarit[], haut: Vector3): void {
   racine.scale.multiplyScalar(echelle);
   racine.updateWorldMatrix(true, true);
@@ -214,7 +209,6 @@ export function poserLeGabarit(racine: Bone, echelle: number, enfants: GabaritPo
 }
 
 /**
- * @contrat Gabarit d'une base
  * - `bindsAuGabarit(squelette, pose)` (`asset/evaluateur/gabarit.ts`) emploie `poserEnfantsDuGabarit`, facteurs et
  *   translations de `deplacementsDesOs` compris, au repos sans gabarit et rend tous les binds
  *   `Bind′_b = inv(G′_b)·G_b·Bind_b` : G est la matrice monde de repos sans gabarit, G′ la même après cette seule
@@ -281,7 +275,6 @@ export function bindsAuGabarit(squelette: Skeleton, pose: Pick<PoseDuGabarit, 'e
 }
 
 /**
- * @contrat Gabarit d'une base
  * À chaque pose, repos compris, l'évaluateur suit le chemin unique `reposerGabarit`, appelé par `appliquerGabarit` et
  * par `echantillonner` : (1) restaure les composantes sans gabarit, joue le clip à l'instant demandé et mesure le plus
  * bas des candidats avec les binds d'origine, les silhouettes courantes et les clés `gabarit_*` nulles ; (2) compose
@@ -310,13 +303,16 @@ export function reposerGabarit(gabarit: GabaritPose, jouer: () => void, plante =
   scene.updateMatrixWorld(true);
 }
 
-/** `hotes/godot/pont/CONTRAT.md`, « Gabarit d'une base ». */
 export function appliquerGabarit(scene: Object3D, facteurs: GabaritResolu, manifeste: ManifesteDuGabarit, silhouettes: Readonly<Record<string, number>>, squeletteDeBase?: Skeleton): GabaritPose {
-  const pose = poseDuGabarit(manifeste, facteurs, silhouettes);
+  return poserLaPose(scene, poseDuGabarit(manifeste, facteurs, silhouettes), manifeste, squeletteDeBase);
+}
+
+/** La pose `pose` d'un gabarit (`poseDuGabarit`) posée sur `scene`, au sol des `appuis` du manifeste de sa base. */
+export function poserLaPose(scene: Object3D, pose: PoseDuGabarit, { appuis }: Pick<ManifesteDuGabarit, 'appuis'>, squeletteDeBase?: Skeleton): GabaritPose {
   const racine = os(scene, pose.racine.os);
   const enfants = enfantsDuGabarit(pose, (nom) => os(scene, nom));
-  if (!manifeste.appuis?.plusBas?.length) throw new Error('appliquerGabarit : appuis.plusBas non vide attendu');
-  const candidats = peauxDesCandidats(scene, manifeste.appuis.plusBas, squeletteDeBase);
+  if (!appuis?.plusBas?.length) throw new Error('appliquerGabarit : appuis.plusBas non vide attendu');
+  const candidats = peauxDesCandidats(scene, appuis.plusBas, squeletteDeBase);
   const squelettes = new Set<Skeleton>();
   scene.traverse((n) => { if ((n as SkinnedMesh).isSkinnedMesh) squelettes.add((n as SkinnedMesh).skeleton); });
   for (const squelette of squelettes) squelette.boneInverses = bindsAuGabarit(squelette, pose);

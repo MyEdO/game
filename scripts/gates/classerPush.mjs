@@ -21,7 +21,6 @@ import { SKILLS, racinesDeMods, racinesDeModsParmi } from '../mods/racines.mjs'
 import {
   COMMANDE_NAVIGATEUR_EPINGLE,
   COMMANDE_RECUPERER_MODELES,
-  COMMANDE_RENDU_LOGICIEL,
   COMMANDE_VERSION_PYTHON_3D,
   JOB_DE_BRANCHE,
   nomDeGate,
@@ -65,8 +64,8 @@ export const DOCUMENTAIRE = {
  */
 export const CI_SEULEMENT_DE_GATE = {
   'npm --prefix server ci': {
-    raison: 'install du worker, prérequis de `server:typecheck`, de `godot:coop` et de `malepierre:recette` — inutile quand ils ne jouent pas',
-    gates: ['server:typecheck', 'godot:coop', 'malepierre:recette'],
+    raison: 'install du worker, prérequis de `server:typecheck` et de `malepierre:recette` — inutile quand ils ne jouent pas',
+    gates: ['server:typecheck', 'malepierre:recette'],
   },
   [COMMANDE_VERSION_PYTHON_3D]: {
     raison: 'version de CPython du seul `personnage-3d:tests`, sautable avec lui',
@@ -77,10 +76,6 @@ export const CI_SEULEMENT_DE_GATE = {
       '`atelier-des-villes:construire` dans le job `roguelite-recette`, où `ubersreik:construire` ne joue que si elle joue ' +
       '(son `lit` contient le sien, ECRIT_LU) ; sautables avec la gate qu’ils servent dans leur job',
     gates: ['personnage-3d:tests', 'atelier-des-villes:construire'],
-  },
-  [COMMANDE_RENDU_LOGICIEL]: {
-    raison: 'écran virtuel et rendu logiciel du seul `godot:rendus`, sautable avec lui',
-    gates: ['godot:rendus'],
   },
   [COMMANDE_NAVIGATEUR_EPINGLE]: {
     raison: 'navigateur épinglé de `roguelite:recette`, de `malepierre:recette` et de `lustrie:recette`, sautable avec les gates qu’il sert dans son job',

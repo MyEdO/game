@@ -26,7 +26,7 @@ export const MUTATION_PHYSIQUE = 'mutation-physique-de-test';
 export const AUTRE_MUTATION_PHYSIQUE = 'autre-mutation-physique-de-test';
 export const MUTATION_A_SOUS_TABLE = 'mutation-a-sous-table-de-test';
 export const MUTATION_DE_LA_SOUS_TABLE = 'mutation-de-la-sous-table-de-test';
-/** La sous-table de `MUTATION_A_SOUS_TABLE`, alignée sur le Tableau physique (`mutationSubTableFor` : sans suffixe). */
+/** La sous-table que tire la rangée de `MUTATION_A_SOUS_TABLE` (`mutationSubTableFor`). */
 export const SOUS_TABLE = 'sous-table-de-test';
 export const PRETIRE_A_VARIANTES = 'pretire-a-variantes-de-test';
 /** La Taille du Talent de fixture : aucun Talent de la base ne la porte, `talentDeLaTaille` rend donc le sien. */
@@ -42,7 +42,7 @@ const LIVRE: Livre = {
     trait(TAILLE, { specsSource: 'sizes' }), trait(MUTATION, { capabilities: { mutationAtSpawn: 'physique' } })],
   'talents.json': [{ id: TALENT_DE_TAILLE, type: 'talents', label: 'Talent de taille de test', max: 1, test: null, size: TAILLE_DU_TALENT, source: SOURCE }],
   'mutations.json': [MUTATION_PHYSIQUE, AUTRE_MUTATION_PHYSIQUE, MUTATION_A_SOUS_TABLE, MUTATION_DE_LA_SOUS_TABLE].map((id) => ({
-    id, type: 'mutations', label: id, desc: 'Mutation de test.', kind: 'physique', source: SOURCE, ...(id === MUTATION_A_SOUS_TABLE ? { subTable: SOUS_TABLE } : {}),
+    id, type: 'mutations', label: id, desc: 'Mutation de test.', kind: 'physique', source: SOURCE,
   })),
   'mutationTables.json': [{
     id: SOUS_TABLE, type: 'mutationTables', label: SOUS_TABLE, die: { n: 1, sides: 6 }, source: SOURCE, entries: [{ id: MUTATION_DE_LA_SOUS_TABLE, min: 1, max: 6 }],
@@ -57,7 +57,7 @@ const LIVRE: Livre = {
     id: PRETIRE_A_VARIANTES, type: 'pregens', label: PRETIRE_A_VARIANTES, descRef: adresseDeTest(SOURCE.book), source: SOURCE,
     species: { id: ESPECE }, carrieres: { [CARRIERE_DE_LA_RECRUE]: 1 }, initiales: FICHE_DE_HEROS_DE_TEST.initiales, charAdvances: {},
     skills: [], talents: [], trappings: [], spells: [], fate: 0, resilience: 0,
-    xp: 0, motivation: 'curieux', age: 29, sex: 'M', richesse: { monnaie: 'brass', count: { fixed: 1 } },
+    xp: 0, motivation: { id: 'curieux' }, age: 29, sex: 'M', richesse: { monnaie: 'brass', count: { fixed: 1 } },
   }],
 };
 
@@ -65,7 +65,7 @@ const BASE = composer(BIBLIOTHEQUE, { regles: {} });
 const MODIFICATIONS: Modifications = { mutationTables: { physique: { entries: [
   { id: idDeFixtureSousCatalogue('mutation', MUTATION_PHYSIQUE, undefined, BASE), min: 1, max: 50 },
   { id: idDeFixtureSousCatalogue('mutation', AUTRE_MUTATION_PHYSIQUE, undefined, BASE), min: 51, max: 90 },
-  { id: idDeFixtureSousCatalogue('mutation', MUTATION_A_SOUS_TABLE, undefined, BASE), min: 91, max: 100 },
+  { id: idDeFixtureSousCatalogue('mutation', MUTATION_A_SOUS_TABLE, undefined, BASE), min: 91, max: 100, sousTable: { id: idDeFixtureSousCatalogue('mutationTable', SOUS_TABLE, undefined, BASE) } },
 ] } } };
 
 /** La bibliothèque augmentée du livre de la variante, la règle `facultatifs-a-la-creation` posée à `variantes`. */

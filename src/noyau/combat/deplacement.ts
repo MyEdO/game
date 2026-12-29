@@ -686,7 +686,7 @@ export function aiApproachPlan(
   // `buildAiInput` ; un appel PUR sans mémo en reçoit ici) — une case ou une cible n'est évaluée qu'une fois.
   const inp: EnemyTurnInput = { ...input, losMemo: input.losMemo ?? makeLosMemo(input.scene, input.voile, cat), memoDeLaDecision: input.memoDeLaDecision ?? nouveauMemoDeLaDecision() };
   const cibleDuPas = (a: Extract<EnemyAction, { kind: 'deplacement' }>) => adversaires.find((h) => h.id === a.thenTargetId);
-  const vite = { ...inp, env: enCourant(inp.env) };
+  const vite: EnemyTurnInput = { ...inp, env: enCourant(inp.env), dUnTrait: true };
   const chargeA = (movement: number) => (movement > input.movement ? chooseEnemyAction({ ...vite, movement }) : null);
   let charge = budgets.charge != null && !action.versLeBut ? chargeA(budgets.charge) : null;
   const elue = charge && atContact(charge) ? cibleDuPas(charge) : undefined;
@@ -716,10 +716,13 @@ export function fearedSourcesTowards(get: Get, battle: BattleState, active: Comb
   });
 }
 
+/** L'allégeance de `c` est-elle `prudente` ? VDM 08 l.548 */
+export const estPrudent = (c: Combatant): boolean => !!effetAgissant(c, 'allegeance')?.allegeance?.prudent;
+
 /** Le refus de `c`, dont l'allégeance est `prudente`, de sauter, de suivre un `chemin` que coupe une zone qui blesse, ou
  *  d'attaquer une `cible` plus grande que lui de deux crans ; `null` : il obéit. VDM 08 l.548 */
 export function refusDuPrudent(get: Get<JeuAvecCatalogue>, c: Combatant, ordre: { saut: true } | { chemin: readonly Pt[] } | { cible: Combatant }): RaisonDuRefus | null {
-  if (!effetAgissant(c, 'allegeance')?.allegeance?.prudent) return null;
+  if (!estPrudent(c)) return null;
   const s = get(), cat = catalogueDu(s);
   const blesse = (z: BattleZone): boolean => [z.onCross, z.perRound].some((flow) => flow && flowPorteUneOp(flow, opIsDamage));
   const perilleux = 'saut' in ordre || ('cible' in ordre ? sizeGap(ordre.cible.size, c.size, cat) >= 2

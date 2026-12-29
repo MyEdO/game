@@ -3,7 +3,7 @@
  * lancé, choisi ou relu, et le plafond de DR d'un Test réussi.
  * LDB 10 l.19 ; LDB 40 l.57 ; CRB 024 l.58-63 ; CRB 065 l.44 ; CRB 076 l.91
  */
-import { lancerLeSoin, soinTenu } from './soin.testkit';
+import { etapeDuSoinDe, lancerLeSoin, soinTenu } from './soin.testkit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -15,22 +15,38 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deFixe, desDe } from '../engine/dice.testkit';
 import { EMPTY_FLOW, type FlowTest } from '../engine/flowCore';
-import { castingValue, castLandProbability, focalisationValue, incantationArcane, resolveCasting } from '../engine/magic';
+import { castingBaseValue, castingValue, castLandProbability, focalisationValue, incantationArcane, resolveCasting } from '../engine/magic';
 import { testValue } from '../engine/skills';
 import { findMutationById, spells } from '../data';
-import { cibleBrute, cibleDe, cibleDuTest, evaluateTest, forcedTR, evaluerLeDeChoisi, jeterLeDe, type JetDeTest } from '../engine/tests';
+import { drFixe } from '../engine/tests.testkit';
+import { cibleBrute, cibleDe, cibleDuTest, evaluateTest, forcedTR, evaluerLeDeChoisi, estJete, jeterLeDe, type JetDeTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
-import { JEU_DE_TEST, JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { JEU_DE_TEST, JEU_DE_TEST_5E, mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { avecLaSeconde, avecLaSecondeInversee, drDuJetDeCascade, issueEntiere, jetDeLEtape, jeterLEtape, secondReadOf } from './cascade';
+import { avecLaSeconde, avecLaSecondeInversee, drDuJetDeCascade, issueEntiere, jetDeLEtape, jeterLEtape, rollBatchParticipant, secondReadOf } from './cascade';
 import { resolveFlowTest } from './combat/triggeredTest';
-import { heroFaceAUnEnnemi, MELEE } from './combatDeTest.testkit';
+import { donnerUnTourNeuf, heroFaceAUnEnnemi, MELEE } from './combatDeTest.testkit';
+import { resolveInlineFlowTest } from './testSansFenetre';
+import type { EntreeDuJournal } from '../engine/journal';
+import { regleDElanJoue } from '../engine/elan';
+import { creatureAttacks } from '../engine/creatureAttacks';
+import { enSecret } from './approches';
+import { resolveManeuver } from './combatManeuvers';
+import { PASSE } from './laissezPasser.testkit';
+import { TEST_DE_CHANSON } from './shipCrew';
+import { ouvrirLaChanson } from './combat/chansonDeMarin';
+import { ACROBATIES } from './combat/desengagement';
+import { rangeeDuRole } from './equipageEnCombat.testkit';
+import { validerLeSortOppose } from './oppositionAuSort.testkit';
+import { prendreLaVoie } from './rompreLeContact.testkit';
+import { porteurParId } from './monde/combatants';
+import { fermeturesDuFlux } from './verbesOuverts';
 import { previsualiserLeTest } from './effets/branches';
 import { runFlow } from './effets/effets';
 import { frequenceDuDe } from './frequenceDuDe.testkit';
 import { previewCast } from './combat/apercu';
-import { hitProbability } from './monde/aiSpellValue';
+import { hitProbability } from './monde/chanceDeToucher';
 import { testFlow } from './monde/flow';
 import { tableTotale } from '../lib/tableTotale';
 import { d100 } from '../engine/dice';
@@ -44,9 +60,10 @@ const TALENT_AU_DR: Talent = {
 };
 const TALENT_A_L_AVANTAGE: Talent = { ...TALENT_AU_DR, id: 'a-l-avantage', label: 'a-l-avantage', test: { matches: [{ skill: { id: 'escalade' }, donne: 'avantage' }] } };
 const TALENT_HORS_COMBAT: Talent = { ...TALENT_AU_DR, id: 'hors-combat', label: 'hors-combat', test: { matches: [{ skill: { id: 'escalade' }, when: { kind: 'not', of: { kind: 'roundDeCombat' } } }] } };
+const TALENT_SANS_MALUS: Talent = { ...TALENT_AU_DR, id: 'sans-malus', label: 'sans-malus', test: null, combat: { sansMalusParSeance: true } };
 const CATALOGUES: Record<Coeur, Catalogue> = {
-  '4e': catalogueAvec({ 'talents.json': [TALENT_AU_DR, TALENT_HORS_COMBAT] }, JEU_DE_TEST.composition),
-  '5e': catalogueAvec({ 'talents.json': [TALENT_AU_DR, TALENT_A_L_AVANTAGE, TALENT_HORS_COMBAT] }, JEU_DE_TEST_5E.composition),
+  '4e': catalogueAvec({ 'talents.json': [TALENT_AU_DR, TALENT_HORS_COMBAT, TALENT_SANS_MALUS] }, JEU_DE_TEST.composition),
+  '5e': catalogueAvec({ 'talents.json': [TALENT_AU_DR, TALENT_A_L_AVANTAGE, TALENT_HORS_COMBAT, TALENT_SANS_MALUS] }, JEU_DE_TEST_5E.composition),
 };
 const PRIERE = { id: 'temoin', label: 'Témoin', ecole: 'Béni', famille: 'beni', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 } } as never;
 const COMPETENCES = ['escalade', 'commandement', 'priere', 'corps-a-corps', 'guerison'] as const;
@@ -405,5 +422,144 @@ describe('la Désorientation : −1 DR à tout Test d’Agilité, de Dextérité
       expect(malade(skill, coeur, 72, true)).toEqual({ success: false, sl: malade(skill, coeur, 72, false).sl - 1 });
     }
     expect(malade('charme', coeur, 43, true)).toEqual({ success: true, sl: 0 });
+  });
+});
+
+describe.each(['4e', '5e'] as const)('au cœur %s, le dé jeté lit les DR que sa ligne annonce, piloté ou non (TOS 28 l.198 ; CRB 024 l.58-75)', (coeur) => {
+  type Portee = Pick<Extract<GameOp, { op: 'testMod' }>, 'characteristic'>;
+  const cat = CATALOGUES[coeur];
+  const lu = ({ success, sl }: Issue): Issue => ({ success, sl });
+  const subir = (c: Combatant, portee: Portee | null) => {
+    if (portee) applyOps(c, [{ op: 'testMod', amount: -4, unite: 'dr', ...portee }], { auteurId: null, idNeuf: idsDeTest, label: 'Volonté effilochée', defaultDurationRounds: 60, now: 0, catalogue: cat });
+  };
+  /** Un héros et son adversaire, à 60 partout, dont `qui` subit −4 DR de portée `portee`. */
+  const combat = (qui: 'H' | 'E', portee: Portee | null, desFixes = true) => {
+    const banc = ouvrirLeBanc({ catalogue: cat, desFixes, cadence: 'manuel' });
+    const pions = heroFaceAUnEnnemi(banc, testScene());
+    for (const c of [pions.H, pions.E]) Object.assign(c, { talents: [], traits: [], activeEffects: [], characteristics: { ...c.characteristics, agilite: 60, 'capacite-de-combat': 60, 'force-mentale': 60 } });
+    pions.E.skills = [];
+    subir(pions[qui], portee);
+    return { banc, ...pions };
+  };
+  type Joue = (portee: Portee | null, leve?: true) => Issue;
+  /** Le dé de l'étape courante, ou de sa rangée `rangee`, tombé sur 23, ses malus levés d'abord quand `leve` ; chacun compte les DR de sa ligne. */
+  const lancer = (banc: Banc, rangee?: string, leve?: true): Issue => {
+    const flux = rangee ? 'cascadeEnBande' : 'cascade';
+    const courante = () => {
+      const { participants, cursor } = banc.getState().pendingCascade!;
+      return rangee ? participants[cursor].participants!.find((r) => r.id === rangee)! : participants[cursor];
+    };
+    const { id, actorId } = { actorId: rangee, ...courante() };
+    if (leve) {
+      const jeteur = porteurParId(banc.getState(), actorId!)!;
+      jeteur.talents = [...jeteur.talents, { talentId: 'sans-malus', times: 1 }];
+      expect(fermeturesDuFlux(banc.getState(), flux, id).jouerSansMalus, 'la levée s’offre').toBeNull();
+      banc.getState().jetJouerSansMalus(flux, id);
+    }
+    imposerLesD100(23, 23);
+    banc.getState().jetLancer(flux, id);
+    const { result, target, modsDR = [] } = courante();
+    if (!estJete(result)) throw new Error('étape sans jet');
+    if (!leve) expect(result.drComptes ?? 0, 'la ligne et son dé').toBe(modsDR.reduce((n, l) => n + l.dr, 0));
+    return { success: coeur === '4e' ? result.roll <= target! : result.sl >= 0, sl: result.sl };
+  };
+  /** Le souffle de `de` sur `sur`, son jet figé réussi : la défense naît avec lui. */
+  const souffler = (banc: Banc, de: Combatant, sur: Combatant): void => {
+    de.traits = [{ id: 'souffle', value: 14, arg: 'feu' }];
+    const { def, indice } = creatureAttacks(de.traits, cat).find((a) => a.kind === 'souffle')!;
+    resolveManeuver(banc.getState, banc.setState, PASSE, de, def, indice, evaluateTest(31, cibleDuTest(50)), 0, sur);
+  };
+  /** Le jet que le journal dit de `nom`, qu'aucune fenêtre n'a montré. */
+  const jetDit = (entrees: readonly EntreeDuJournal[], { label }: Combatant): Issue => {
+    const camps = entrees.flatMap((e) => (e.sorte === 'jet' ? [e.camp] : e.sorte === 'opposition' ? [e.attaquant, e.defenseur] : [])).filter(({ nom }) => nom === label);
+    expect(camps).toHaveLength(1);
+    return { success: camps[0].roll <= camps[0].cible, sl: camps[0].dr! };
+  };
+  const SITES_DU_DE: Record<string, [NonNullable<Portee['characteristic']>, Joue]> = {
+    'Test sans fenêtre': ['force-mentale', (portee) => {
+      const { banc, E } = combat('E', portee);
+      imposerLesD100(23);
+      const epreuve = testFlow({ skill: { id: 'calme' }, difficulty: 'intermediaire', label: 'Épreuve' }, EMPTY_FLOW, EMPTY_FLOW);
+      return jetDit(resolveInlineFlowTest(E, E, epreuve, { label: 'Épreuve', auteurId: null, idNeuf: idsDeTest, now: 0, catalogue: cat }, banc.getState), E);
+    }],
+    'défense d’une manœuvre sans fenêtre': ['agilite', (portee) => {
+      const { banc, H, E } = combat('E', portee);
+      imposerLesD100(23, 23, 23, 23);
+      const avant = banc.getState().battle!.log.length;
+      souffler(banc, H, E);
+      return jetDit(banc.getState().battle!.log.slice(avant).map(({ entree }) => entree), E);
+    }],
+    'résistance à un Sort': ['force-mentale', (portee) => {
+      const { banc, H, E } = combat('E', portee);
+      const spellId = coeur === '4e' ? 'fauche-demon' : 'facon-d-ame';
+      H.spells = [spellId];
+      E.groups = ['demon'];
+      mettreLeMJ(banc);
+      validerLeSortOppose(banc, H.id, E.id, { cast: true, roll: 30, target: 70, sl: drFixe(1), base: castingBaseValue(H, incantationArcane()), isCritical: false, isFumble: false } as never, spellId);
+      return lancer(banc, E.id);
+    }],
+    soin: ['intelligence', (portee, leve) => {
+      const h = porteur(0, { items: [{ uid: 'b', label: 'Bandage', trappingId: 'bandages', kind: 'misc', enc: 0, equipped: false, qualities: [] }] });
+      subir(h, portee);
+      const banc = banqueAvec([h, combattantDeTest({ kind: 'heros', id: 'patient', wounds: blessuresDeBase(24, 2) })], coeur, true);
+      banc.getState().ouvrirLeMedecin('patient');
+      etapeDuSoinDe(banc);
+      return lancer(banc, undefined, leve);
+    }],
+    'Chanson de marin': ['sociabilite', (portee, leve) => {
+      const { banc, H } = combat('H', portee);
+      Object.assign(H, { characteristics: { ...H.characteristics, sociabilite: 60 }, skills: [{ ...TEST_DE_CHANSON.skill, advances: 1, characteristic: 'sociabilite' }], talents: [{ talentId: 'chanson-de-marin', spec: 'tous-a-la-vigie', times: 1 }] });
+      ouvrirLaChanson(banc.getState, banc.setState, combattantDeTest({ id: 'navire', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'cogue', crewIds: [H.id] }), 'tous-a-la-vigie');
+      return lancer(banc, undefined, leve);
+    }],
+    'rôle d’équipage': ['initiative', (portee) => {
+      const h = porteur(0, { characteristics: { initiative: 43 } });
+      subir(h, portee);
+      const banc = banqueAvec([h], coeur);
+      const rangee = rangeeDuRole(banc.getState, h, 'vigie');
+      const result = rollBatchParticipant(rangee, deFixe(23), undefined, cat);
+      expect(result.drComptes ?? 0, 'la ligne et son dé').toBe(rangee.modsDR?.reduce((n, l) => n + l.dr, 0) ?? 0);
+      return lu(result);
+    }],
+    'Test tiré en secret': ['force-mentale', (portee) => {
+      const h = porteur(0, { characteristics: { 'force-mentale': 43 } });
+      subir(h, portee);
+      banqueAvec([h], coeur);
+      const { jet, cible } = enSecret(h, { skill: { id: 'calme' } }, 'intermediaire', cat);
+      return lu(jeterLeDe(jet, 23, cible, undefined, undefined, cat));
+    }],
+    'défense d’une manœuvre en fenêtre': ['agilite', (portee, leve) => {
+      const { banc, H, E } = combat('H', portee);
+      H.skills = [...H.skills.filter(({ id }) => id !== 'esquive'), { id: 'esquive', characteristic: 'agilite', advances: 20 }];
+      souffler(banc, E, H);
+      return lancer(banc, undefined, leve);
+    }],
+    'porte enfoncée': ['capacite-de-combat', (portee, leve) => {
+      const { banc, H } = combat('H', portee);
+      banc.getState().enfoncerLaPorte({ label: 'Porte', doorBE: 0, doorB: 90, heroIds: [H.id] });
+      return lancer(banc, H.id, leve);
+    }],
+    ...Object.fromEntries((regleDElanJoue('desengagementParAcrobaties', cat) ? ['esquive', 'acrobaties'] as const : ['esquive'] as const).map((voie): [string, [NonNullable<Portee['characteristic']>, Joue]] => [`désengagement par ${voie}`, ['agilite', (portee, leve) => {
+      const { banc, H, E } = combat('H', portee);
+      H.skills = [{ ...ACROBATIES, characteristic: 'agilite', advances: 1 }];
+      H.engagedWith = [E.id]; E.engagedWith = [H.id];
+      donnerUnTourNeuf(banc, H.id);
+      banc.getState().rompreLEngagement();
+      prendreLaVoie(banc.getState, voie);
+      return lancer(banc, undefined, leve);
+    }]])),
+  };
+
+  it.each(Object.keys(SITES_DU_DE))('%s : −4 DR de sa Caractéristique ou sans Caractéristique, rien d’une autre', (site) => {
+    const [characteristic, joue] = SITES_DU_DE[site];
+    const nu = joue(null);
+    expect(nu.success, 'prémisse : le dé réussit sans l’effet').toBe(true);
+    const sousLEffet = { success: coeur === '4e' || nu.sl >= 4, sl: nu.sl - 4 };
+    expect([joue({ characteristic }), joue({}), joue({ characteristic: 'force' })]).toEqual([sousLEffet, sousLEffet, nu]);
+  });
+
+  it.each(['soin', 'Chanson de marin', 'défense d’une manœuvre en fenêtre', 'porte enfoncée', 'désengagement par acrobaties', 'désengagement par esquive'].filter((site) => SITES_DU_DE[site]))('%s : joué sans modificateur négatif, il ne perd plus ces DR (CRB 021 l.652)', (site) => {
+    const [characteristic, joue] = SITES_DU_DE[site];
+    expect(joue({ characteristic }, true)).toEqual(joue(null));
   });
 });

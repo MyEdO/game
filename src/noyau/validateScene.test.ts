@@ -54,7 +54,7 @@ const CAT = catalogueDeTest({
     ...LIVRE_DU_PERSONNAGE['creatures.json'][0], id: 'brute', label: 'Brute de la scène de test',
   }],
   'species.json': [{
-    id: 'humains-reiklander', type: 'species', label: 'Espèce jouable du banc', refChar: 'humain', refCareer: 'humain',
+    id: 'humains-reiklander', type: 'species', label: 'Espèce jouable du banc', refChar: { id: 'humain' }, refCareer: { id: 'humain' },
     movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: profilDeTest(), skills: [], talents: [], grantGroups: [], source,
   }],
   'planDeBestiaire.json': [

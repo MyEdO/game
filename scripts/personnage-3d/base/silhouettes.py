@@ -24,7 +24,7 @@
   après le rabot et le fondu : la clé la plus proche de sa source, en énergie d'arêtes, dont le centre de chaque
   anneau de la garde des silhouettes reste en place. Les anneaux sont ceux de la garde, calculés sur le maillage de la
   construction par `anneaux.mjs` (`anneaux`). Le rabot se mesure sur les clés corrigées (`raboter_sous_correction` ;
-  hotes/godot/pont/CONTRAT.md, « Gabarit d'une base »). Les sommets jumeaux prennent le même décalage ; puis chaque clé passe aux peaux
+  hotes/godot/asset/gabarit.ts). Les sommets jumeaux prennent le même décalage ; puis chaque clé passe aux peaux
   secondaires par liaison de surface (`formes.transferer_les_cles`).
 
 Les poids sont ceux de l'export glTF (`poids.peau_lineaire`).
@@ -498,7 +498,7 @@ def parts_des_fautes(w, aretes, groupes, traces, monde, noms, portes=()):
 
 
 def mesurer_domaine(w, x, aretes, groupes, vers_le_monde, derivees=None, portes=()):
-    """hotes/godot/pont/CONTRAT.md, « Gabarit d'une base » : `groupes`, `[(domaine, matrices, clips)]` ; `derivees`, des champs
+    """hotes/godot/asset/gabarit.ts : `groupes`, `[(domaine, matrices, clips)]` ; `derivees`, des champs
     aux décalages monde des clés qui en dérivent (`cuisson_gabarit.cuisson_des_champs`). La mesure rend `(fautes, parts)`
     par site (#4002) : un site est un état des domaines, ses clauses repos et clip réunies, dans leur ordre, puis par
     groupe sa clause de domaine au repos (`poids.extremes`). `fautes`, booléen (sites, arêtes), le site
@@ -551,7 +551,7 @@ def refuser_les_inertes(finis):
 
 
 def finir_les_silhouettes(squelette, corps, secondaires, table, etats, clips, plantes, etats_des_clips):
-    """hotes/godot/pont/CONTRAT.md, « Gabarit d'une base »."""
+    """hotes/godot/asset/gabarit.ts."""
     noms = [b.name for b in squelette.data.bones]
     x, w = peau_lineaire(corps, noms)
     groupe = jumeaux(x)

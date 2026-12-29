@@ -1,0 +1,49 @@
+/* Les personnages en scène (`personnageDeScene.ts`, MyEdO/game#7945) : où se rangent les pièces de la scène (`piecesDeScene.css`) devant le
+   paysage, que voile `rencontreDeScene.css`. */
+.gs-tous { grid-template-columns: calc(470 * var(--u)) minmax(0, 1fr); }
+.gs-naissance { min-height: 0; display: flex; }
+.gs-naissance > .gs-panneau { flex: 1; align-self: flex-start; max-height: 100%; }
+.gs-naissance .gs-ligne { padding-block: calc(13 * var(--u)); }
+.gs-naissance .gs-ligne > b { font-weight: 500; }
+.gs-naissance .gs-appel { margin-top: calc(14 * var(--u)); }
+/* ceux qu'on garde, debout */
+.gs-gardes { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: calc(14 * var(--u)); pointer-events: auto; }
+.gs-tete-des-gardes { display: flex; flex-wrap: wrap; align-items: center; gap: calc(8 * var(--u)) calc(26 * var(--u)); }
+.gs-tete-des-gardes > h2 { font-size: max(24px, calc(38 * var(--u))); }
+.gs-tete-des-gardes > .champ { flex: 0 1 calc(420 * var(--u)); }
+.gs-tete-des-gardes > .gs-outils { margin-left: auto; }
+.gs-galerie > .gs-compagnon > span { text-wrap: balance; }
+.gs-galerie { flex: 0 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(156px, calc(236 * var(--u)))), 1fr)); align-content: start; gap: calc(14 * var(--u)); padding: calc(4 * var(--u)); margin: calc(-4 * var(--u)); overflow: auto; scrollbar-width: thin; }
+.gs-galerie > p { grid-column: 1 / -1; justify-self: start; max-width: 34em; padding: calc(14 * var(--u)) calc(20 * var(--u)); background: rgba(var(--gs-fond), .9); font: max(16px, calc(22 * var(--u)))/1.42 Alegreya, serif; }
+.grande-scene .gs-galerie > .gs-compagnon { background: rgba(var(--gs-fond), .9); }
+.gs-galerie > .gs-compagnon > .gs-pied { flex: none; height: calc(190 * var(--u)); }
+.gs-galerie > .gs-compagnon > .gs-vie { margin-top: auto; }
+.grande-scene .gs-galerie > .gs-compagnon:is(:hover, :focus-visible, [aria-current]) { border-color: var(--gs-or); }
+.gs-gardes > footer { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: calc(8 * var(--u)) calc(26 * var(--u)); margin-top: auto; padding-left: calc(24 * var(--u)); background: rgba(var(--gs-fond), .95); }
+.gs-gardes > footer > p { font: 500 max(17px, calc(24 * var(--u)))/1.25 Alegreya, serif; }
+.gs-gardes > footer > .gs-appel { width: auto; min-width: calc(330 * var(--u)); padding-inline: calc(40 * var(--u)); white-space: nowrap; margin-left: auto; }
+/* les réglages d'un seul, à côté de lui */
+.en-reglage { grid-template: auto minmax(0, 1fr) / calc(330 * var(--u)) minmax(0, 1fr); gap: calc(14 * var(--u)) calc(40 * var(--u)); }
+.gs-saisie { min-width: 0; min-height: 0; display: flex; flex-direction: column; pointer-events: auto; }
+.gs-saisie > .gs-onglets { flex: none; flex-wrap: wrap; gap: calc(4 * var(--u)); }
+.gs-chrome .gs-saisie > .gs-onglets > button { padding-inline: calc(13 * var(--u)); font-size: max(16px, calc(24 * var(--u))); }
+.gs-saisie > .gs-panneau { flex: 0 1 auto; padding-top: calc(20 * var(--u)); }
+.gs-saisie > .gs-panneau > .gs-corps { margin-top: 0; padding-inline: calc(28 * var(--u)); }
+.gs-chrome .gs-saisie .bloc { background: none; }
+.gs-chrome .gs-saisie :is(.rub, .rubrique) { text-shadow: none; }
+.gs-chrome .gs-saisie .etiquette { font: 500 15px/1.2 "Alegreya Sans", sans-serif; letter-spacing: normal; text-transform: none; font-variant: normal; }
+.gs-chrome.gs-personnages .segments > button { padding: 5px 12px 6px; }
+/* au téléphone, une seule colonne qui défile, et le geste principal toujours en vue */
+@media (max-width: 899px) {
+  .gs-personnages:is(.gs-tous, .en-reglage) { grid-template: none / minmax(0, 1fr); grid-auto-rows: max-content; overflow: auto; }
+  .gs-personnages > .gs-gravure { position: fixed; }
+  .gs-personnages :is(.gs-naissance, .gs-saisie) > .gs-panneau { max-height: none; }
+  .gs-personnages :is(.gs-naissance, .gs-saisie) .gs-corps, .gs-galerie { overflow: visible; }
+  .gs-personnages.en-reglage { padding-bottom: 0; }
+  .en-reglage > .gs-pied { display: none; }
+  .gs-saisie > .gs-panneau > footer, .gs-gardes > footer { position: sticky; z-index: 2; bottom: 0; }
+  .gs-tous:has(> .gs-gardes > footer) > .gs-naissance { display: none; }
+  .gs-gardes > footer > .gs-appel { width: 100%; margin: 0; }
+  .gs-gardes > footer { padding: calc(10 * var(--u)) 0 0; column-gap: 8px; }
+  .gs-gardes > footer > p { padding-left: 10px; }
+}

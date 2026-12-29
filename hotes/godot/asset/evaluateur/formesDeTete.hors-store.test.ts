@@ -1,5 +1,5 @@
 // Les formes de la tête dans l'évaluateur (#4413) : posées par leur nom sur l'élément qui les porte, elles changent la
-// pile des couches comme Godot la résout sur le corps cuit ; une base qui ne porte que les silhouettes les reçoit.
+// pile des couches comme le jeu la résout sur le corps cuit ; une base qui ne porte que les silhouettes les reçoit.
 import { describe, expect, it } from 'vitest';
 import { NOMS_DES_FORMES_DE_TETE, VISAGE_INVERSE } from '../../../../src/lib/formesDeTete.ts';
 import { tableTotale } from '../../../../src/lib/tableTotale.ts';

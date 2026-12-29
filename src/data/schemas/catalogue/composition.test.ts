@@ -84,7 +84,7 @@ const BIB_A_LECTEUR = { ...BIB, ...bibliothequeDe(catalogueDeTest({
   }],
   'species.json': [{
     id: 'espece-de-la-composition', type: 'species', label: 'Espèce de la composition', source: SOURCE,
-    refChar: 'humain', refCareer: 'humain', movement: 4, fate: { fate: 0, resilience: 0, extra: 0 },
+    refChar: { id: 'humain' }, refCareer: { id: 'humain' }, movement: 4, fate: { fate: 0, resilience: 0, extra: 0 },
     skills: [{ id: COMPETENCE, spec: SPECIALISATION }], talents: [], grantGroups: [],
     baseChar: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0,
       dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
@@ -162,7 +162,7 @@ const CARACTERISTIQUES = { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force:
 
 /** Une espèce sans compétence ni talent, sous la source `source`. */
 const espece = (id: string, source: SourceRef) => ({
-  id, type: 'species' as const, label: `Espèce ${id}`, source, refChar: 'humain' as const, refCareer: 'humain' as const,
+  id, type: 'species' as const, label: `Espèce ${id}`, source, refChar: { id: 'humain' as const }, refCareer: { id: 'humain' as const },
   movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, skills: [], talents: [], grantGroups: [], baseChar: CARACTERISTIQUES,
 });
 

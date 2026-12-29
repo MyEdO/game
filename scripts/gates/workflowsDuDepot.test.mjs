@@ -148,12 +148,12 @@ test('AUCUN workflow n’écrit une issue en ligne : le signaleur est le seul é
 test('MORSURE : un `gh issue create` inséré dans un workflow est vu comme une écriture en ligne', () => {
   const racine = depotJetable()
   try {
-    ecrire(racine, 'deploy.yml', `${lire(racine, 'deploy.yml')}      - run: gh issue create --title x --body y\n`)
+    ecrire(racine, 'pages.yml', `${lire(racine, 'pages.yml')}      - run: gh issue create --title x --body y\n`)
     const fautes = []
     for (const { fichier, texte } of lireWorkflows({ cwd: racine }))
       for (const ligne of corpsRun(texte))
         if (/\bgh issue (create|comment|close)\b/.test(ligne)) fautes.push(`${fichier} : ${ligne}`)
-    assert.deepEqual(fautes, ['deploy.yml : gh issue create --title x --body y'])
+    assert.deepEqual(fautes, ['pages.yml : gh issue create --title x --body y'])
   } finally {
     rmSync(racine, { recursive: true, force: true })
   }
@@ -197,30 +197,17 @@ test('un workflow déclaré « autosignale » dont le step signaleur part fait r
   }
 })
 
-test('un workflow déclaré « manuel » qui gagne un `on: push` fait rougir la garde', () => {
-  const racine = depotJetable()
-  try {
-    ecrire(racine, 'deploy.yml', lire(racine, 'deploy.yml').replace('on:\n  workflow_dispatch:', 'on:\n  push:\n  workflow_dispatch:'))
-    const constats = verdict({ cwd: racine })
-    assert.equal(constats.length, 1, constats.join('\n'))
-    assert.match(constats[0], /deploy\.yml est déclaré « manuel » mais le YAML ne le mesure PAS/)
-    assert.match(constats[0], /déclencheurs : push, workflow_dispatch/)
-  } finally {
-    rmSync(racine, { recursive: true, force: true })
-  }
-})
-
 test('un workflow qui se signale SANS être déclaré « autosignale » fait rougir la garde', () => {
   const racine = depotJetable()
   try {
     ecrire(
       racine,
-      'deploy.yml',
-      `${lire(racine, 'deploy.yml')}      - name: Se nommer en rougissant\n        if: \${{ !cancelled() }}\n        run: node ${SIGNALEUR} --titre x --label canari --corps r.md --verdict rouge\n`,
+      'suite.yml',
+      `${lire(racine, 'suite.yml')}      - name: Se nommer en rougissant\n        if: \${{ !cancelled() }}\n        run: node ${SIGNALEUR} --titre x --label canari --corps r.md --verdict rouge\n`,
     )
     const constats = verdict({ cwd: racine })
     assert.equal(constats.length, 1, constats.join('\n'))
-    assert.match(constats[0], /deploy\.yml est déclaré « manuel » mais le YAML mesure AUSSI « autosignale »/)
+    assert.match(constats[0], /suite\.yml est déclaré « porte » mais le YAML mesure AUSSI « autosignale »/)
   } finally {
     rmSync(racine, { recursive: true, force: true })
   }

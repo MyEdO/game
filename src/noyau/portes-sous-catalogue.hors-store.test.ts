@@ -15,10 +15,7 @@ import { ficheEditee } from './sceneEditLecture';
 import { campagneDuPaquet } from './campagneLivree';
 import {
   compositionDuPreset,
-  lireApparenceDAuteur,
   lireComposition,
-  lireSurchargesDEmblemes,
-  presetDeComposition,
   type Composition,
 } from './apparence/composition';
 import { presetsDePersonnage } from '../data';
@@ -100,23 +97,10 @@ describe('portes du noyau — chaque id jugé sous le catalogue passé', () => {
     expect(() => campagneDuPaquet(paquet(MORT), 'projet-des-portes.json', CAT)).toThrow(MORT);
   });
 
-  it('lireComposition, lireApparenceDAuteur et presetDeComposition', () => {
+  it('lireComposition', () => {
     /** Le type de `Composition` ferme ses couleurs aux ids de l'index : celle du catalogue passé s'y force. */
     const composition = (couleur: string): Composition => ({ ...compositionDuPreset(presetsDePersonnage[0]), couleurs: { peau: { id: couleur as never } } });
     expect(lireComposition(composition(COULEUR), CAT).ok).toBe(true);
     expect(lireComposition(composition(MORT), CAT).ok).toBe(false);
-    expect(lireApparenceDAuteur({ couleurs: { peau: { id: COULEUR } } }, CAT).ok).toBe(true);
-    expect(lireApparenceDAuteur({ couleurs: { peau: { id: MORT } } }, CAT).ok).toBe(false);
-    const verdict = (couleur: string) => {
-      const p = presetDeComposition(composition(couleur), undefined, CAT);
-      return p.ok ? p.verdict.filter((f) => f.chemin[0] === 'couleurs') : p.presets;
-    };
-    expect(verdict(COULEUR)).toEqual([]);
-    expect(verdict(MORT)).not.toEqual([]);
-  });
-
-  it('lireSurchargesDEmblemes', () => {
-    expect(lireSurchargesDEmblemes({ torse: { id: EMBLEME } }, CAT).ok).toBe(true);
-    expect(lireSurchargesDEmblemes({ torse: { id: MORT } }, CAT).ok).toBe(false);
   });
 });

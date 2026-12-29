@@ -9,7 +9,7 @@ import { avancement } from './avancement';
 import { champsDeChoix } from './choixDeCreation';
 import { listeSansCle } from './liste-sans-cle';
 import { nommerChamps, nommerNoeud } from './meta';
-import { idDe, pick, ref, refOuSpec, refs, unionDeFormes } from './ref';
+import { idDe, pick, ref, refOuSpec, refs, unionDeFormes, type PorteeLocale } from './ref';
 import { trappingRefSchema, traitInstanceSchema } from './reference';
 import { charKeySchema, sizeCategorySchema } from './valeurs/profil';
 import { structureDuDomaine } from './interne/domaine';
@@ -63,9 +63,11 @@ export const moitieDeGabaritSchema = structureDuDomaine(nommerNoeud(nommerChamps
 /** Les dotations d'un gabarit, forme d'un Niveau de Carrière. TT 03 l.341 */
 export const dotationsDeGabaritSchema = listeSansCle(z.array(trappingRefSchema));
 
+/** Les options du gabarit, que désigne celle qui en requiert une autre. */
+export const OPTIONS_DU_GABARIT = { collection: 'options', catalogue: 'options du gabarit' } as const satisfies PorteeLocale;
+
 /** Une option d'un gabarit, que l'auteur prend ou non : ses dotations, ses Compétences au bonus, ses Traits, ses Talents,
- *  ses sorts par Domaine en plus des quotas du gabarit (`parDomaine`), l'option du même gabarit qu'elle requiert (`requiert`,
- *  par son `id`), la monture qu'elle donne (`monture`) et les créatures de base qui la prennent (`pour`). TT 03 l.425, l.443,
+ *  ses sorts par Domaine en plus des quotas du gabarit (`parDomaine`), l'option du même gabarit qu'elle requiert (`requiert`), la monture qu'elle donne (`monture`) et les créatures de base qui la prennent (`pour`). TT 03 l.425, l.443,
  *  l.537-565 ; TT 11 l.57 ; TNP 06 l.17 ; TOS 17 l.107-119 ; MyEdO/game#6016 */
 export const optionDeGabaritSchema = structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({
   id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
@@ -74,7 +76,7 @@ export const optionDeGabaritSchema = structureDuDomaine(nommerNoeud(nommerChamps
   talents: listeSansCle(z.array(talentDeGabaritSchema)).optional(),
   parDomaine: sortsParDomaineSchema.optional(),
   ajouteTraits: listeSansCle(z.array(traitInstanceSchema)).optional(),
-  requiert: z.string().optional(),
+  requiert: ref(OPTIONS_DU_GABARIT).optional(),
   monture: ref('creature').optional(),
   pour: refs('creature', { min: 1 }).optional(),
 }), {

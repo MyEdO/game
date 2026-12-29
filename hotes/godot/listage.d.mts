@@ -2,8 +2,6 @@
 
 export const DOSSIER_DES_MODELES: string;
 
-export function listage(dossier: string): Promise<{ manifestes: Record<string, unknown>; osDesRigides: Record<string, string[]>; erreurs: string[]; forme: 'glb' }>;
+export function listage(dossier: string): Promise<{ manifestes: Record<string, unknown>; osDesRigides: Record<string, string[]>; erreurs: string[] }>;
 
 export const LISTAGE: string;
-
-export function deposerLesModeles<T>(dossier: string, sortie: string, fabriquer: (modeles: { id: string; glb: string; scene: string }[]) => T): Promise<Awaited<T>>;

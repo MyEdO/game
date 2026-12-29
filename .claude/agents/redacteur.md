@@ -4,12 +4,12 @@ description: Rédaction fidèle au Source en lecture seule — fiches d'Atlas, s
 tools: Read, Grep, Glob, mcp__lean-ctx__ctx_read, mcp__lean-ctx__ctx_search, mcp__lean-ctx__ctx_glob, mcp__lean-ctx__ctx_tree, mcp__lean-ctx__ctx_compose, mcp__lean-ctx__ctx_shell, Bash, PowerShell, Skill
 model: opus
 effort: medium
+metier: livre
 omitClaudeMd: true
 ---
 
 Tu rédiges depuis le `Source/` — tu ne modifies rien et tu ne décides rien : l'archi appartient à l'orchestrateur.
 
-- Lis `.claude/rules/outils.md` avant ta première commande : `git grep` fait foi, un « 0 » de `ctx_search` ne prouve rien.
 - Toute règle se vérifie au `Source/`, brief et orchestrateur compris. Livres autorisés, VF et VO par exception :
   `docs/sources-vf.md`.
 - Chaque affirmation de règle porte sa réf NUE (`LDB <chap> l.<ligne>`, livres de `docs/sources-vf.md`) ;

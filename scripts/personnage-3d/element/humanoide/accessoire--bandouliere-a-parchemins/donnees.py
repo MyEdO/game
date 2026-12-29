@@ -78,7 +78,7 @@ PASSANTS = {
 """Les passants de cuir qui tiennent les objets glissés dans les cases (illustration : une boucle de sangle par rouleau,
 un fourreau court par fiole). `rayon` : du dedans de la boucle, 1,5 mm de plus que l'objet (`rigide--parchemin` : 21,5 mm
 avec son lien ; `rigide--fiole` : 13,8 mm à la bague) ; `centre` : l'axe de l'objet au-dessus de la case, son rayon plus
-les 5 mm où l'hôte pose son dos (`JEU_DE_RANGEMENT`, `hotes/godot/projet/scripts/mise_en_page.gd`) ; `largeur` : le long
+les 5 mm où l'hôte pose son dos (`JEU_DE_RANGEMENT`, `hotes/godot/asset/evaluateur/ranger.ts`) ; `largeur` : le long
 de l'objet, illustration : ~11 px (2 cm) pour un rouleau, ~17 px (3 cm) pour une fiole ; `segments` : côtés du
 demi-cercle (HYPOTHÈSE de maillage)."""
 

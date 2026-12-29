@@ -9,7 +9,7 @@ import { brancherLePointeur, monterLeZoom, planDeLEditeur, poserLaPlanche } from
 type Carte = ZonesDeLEditeur['editeur.carte'];
 type Plan = Carte[number];
 
-/** MiseEnPage.MARGE_DU_PLAN, plan.gd _marge et _rapport. */
+/** La marge du plan dans son cadre, en pixels, quand il ne porte aucun nom. */
 const MARGE_DU_PLAN = 28;
 function placerLePlan(plan: Plan, el: HTMLElement, largeur: number, hauteur: number) {
   const marge = plan.noms ? 0 : MARGE_DU_PLAN;

@@ -199,7 +199,7 @@ exemple.
 
 ## test-de-corruption-resistance
 - Le même Test tombé pour un héros doté du Talent Résistance (Corruption) : le Talent nommé à côté du nom, la plaque
-  « Résistance » ouverte en sixième geste (LDB 10 l.1016-1020, `src/noyau/rollFlowFactory.ts:516-520`).
+  « Résistance » ouverte en sixième geste (LDB 10 l.1016-1020, `offreDeLIssue`).
 - Verbes : `jetDeciderLIssue('cascadeEnBande', 'reussite')` ; les autres gestes sont ceux de `test-de-corruption-tombe`.
 - À valider : le Talent écrit en étiquette à droite du nom ; Berta dotée du Talent pour l'exemple.
 
@@ -209,7 +209,7 @@ exemple.
   au centre « Aucun Point », la ligne « Succès, 2 DR et plus » en cire ; la réserve de Résilience est tombée à 0,
   « Relancer » et « Résilience » fermées.
 - Verbes : `jetForcerLaReussite('cascadeEnBande')` a ouvert l'état ; chaque − ou + pose
-  `jetImposerLeResultat('cascadeEnBande', valeur)` (`src/noyau/rollFlowFactory.ts:144-147`, `:160-169`) ;
+  `jetImposerLeResultat('cascadeEnBande', valeur)` (`src/noyau/fluxDeJet/verbes.ts`) ;
   `jetValider('cascade')` sur « Appliquer ».
 - À valider : les − et + au-dessus et au-dessous de chaque dé, proches des réserves ; le dé choisi borné aux
   réussites ; « Je ne faillirai pas ! » en Motivation d'exemple ; cet état vaut pour tout Test du bandeau, il n'est

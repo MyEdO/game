@@ -117,6 +117,26 @@ interface SolDuHorsCarte {
   couleur: string;
 }
 
+/**
+ * La lumière de la scène à l'heure de la
+ * partie, que le noyau calcule entière : l'hôte n'en pose que les valeurs. Le soleil (`soleil` : la direction unitaire
+ * vers lui dans le repère du monde, sa couleur `#rrggbb`, son énergie ; `null` en intérieur et la nuit) suit l'heure et
+ * le nord de la scène (`src/noyau/monde/soleil.ts`) ; l'ambiante (`ambiante`), dehors la moyenne du ciel, de son zénith à son horizon, suit le palier de lumière
+ * (`ambientScalar`) ; le blanc (`blanc`), l'énergie du soleil haut plus l'ambiante pleine, où la courbe de l'écran rend
+ * blanc pur un albédo 1 ; le ciel (`ciel` : zénith et horizon, `null` en intérieur et hors de l'immersion, dont le fond est
+ * la brume) et la brume de profondeur (`brume` : sa couleur, la pénombre du hors-carte hors de l'immersion, puis où
+ * elle commence et où elle couvre tout, en cases au-delà du point que la caméra vise, ou depuis l'œil en immersion,
+ * et la puissance `courbe` à laquelle elle s'épaissit entre les deux,
+ * `depuisLOeil` : celle d'un intérieur quand le groupe est sous un toit, sinon resserrée par la brume de la météo,
+ * `povTightenK`) viennent de l'ambiance du lieu, la nuit et la météo les teintent ; chaque source ponctuelle (`sources`
+ * : sa clé, la même d'une vue à l'autre, son foyer en cases, sa couche, sa hauteur en mètres, son rayon en cases, sa
+ * couleur, son énergie, son vacillement ou `null`, ce qu'elle montre, `visuel` (`feu`, `flammeche`, `lueur`) ou `null`,
+ * et le son qu'elle joue en boucle, `son` ou `null`, tous deux de son ton, `lightTones.json`, #3783) vient des lumières
+ * posées et portées de la scène (`sceneLightSources`, `sourceDuTon`). Au-delà des bords de la carte, le hors-carte
+ * (`horsCarte`, #4392). Ce que le groupe ne voit pas ne se montre pas (#3950) : une source portée par un porteur hors
+ * de vue (`porteurEnVue`) n'est pas servie ; une source posée sur une case que le groupe ne voit pas garde sa lampe,
+ * sans `visuel` ni `son`.
+ */
 export interface LumiereDeLaScene {
   /** Direction unitaire VERS le soleil, null sans soleil (intérieur, nuit). */
   soleil: { vers: { x: number; y: number; z: number }; couleur: string; energie: number } | null;
@@ -146,28 +166,6 @@ function melange(a: string, b: string, t: number): string {
   const [ca, cb] = [parseHex(a)!, parseHex(b)!];
   return versHex([0, 1, 2].map((i) => ca[i] + (cb[i] - ca[i]) * t) as [number, number, number]);
 }
-
-/**
- * @contrat Lumière
- * `vue.lumiere` (`LumiereDeLaScene`, `src/noyau/lumiereDeLaScene.ts`) est la lumière de la scène à l'heure de la
- * partie, que le noyau calcule entière : Godot n'en pose que les valeurs. Le soleil (`soleil` : la direction unitaire
- * vers lui dans le repère du monde, sa couleur `#rrggbb`, son énergie ; `null` en intérieur et la nuit) suit l'heure et
- * le nord de la scène (`src/noyau/monde/soleil.ts`) ; l'ambiante (`ambiante`), dehors la moyenne du ciel, de son zénith à son horizon, suit le palier de lumière
- * (`ambientScalar`) ; le blanc (`blanc`), l'énergie du soleil haut plus l'ambiante pleine, où la courbe de l'écran rend
- * blanc pur un albédo 1 ; le ciel (`ciel` : zénith et horizon, `null` en intérieur et hors de l'immersion, dont le fond est
- * la brume) et la brume de profondeur (`brume` : sa couleur, la pénombre du hors-carte hors de l'immersion, puis où
- * elle commence et où elle couvre tout, en cases au-delà du point que la caméra vise, ou depuis l'œil en immersion,
- * et la puissance `courbe` à laquelle elle s'épaissit entre les deux,
- * `depuisLOeil` : celle d'un intérieur quand le groupe est sous un toit, sinon resserrée par la brume de la météo,
- * `povTightenK`) viennent de l'ambiance du lieu, la nuit et la météo les teintent ; chaque source ponctuelle (`sources`
- * : sa clé, la même d'une vue à l'autre, son foyer en cases, sa couche, sa hauteur en mètres, son rayon en cases, sa
- * couleur, son énergie, son vacillement ou `null`, ce qu'elle montre, `visuel` (`feu`, `flammeche`, `lueur`) ou `null`,
- * et le son qu'elle joue en boucle, `son` ou `null`, tous deux de son ton, `lightTones.json`, #3783) vient des lumières
- * posées et portées de la scène (`sceneLightSources`, `sourceDuTon`). Au-delà des bords de la carte, le hors-carte
- * (`horsCarte`, #4392). Ce que le groupe ne voit pas ne se montre pas (#3950) : une source portée par un porteur hors
- * de vue (`porteurEnVue`) n'est pas servie ; une source posée sur une case que le groupe ne voit pas garde sa lampe,
- * sans `visuel` ni `son`.
- */
 
 /** Le terrain du pourtour de `scene`, que le hors-carte prolonge : le plus fréquent parmi les cases de sol du bord de
  *  sa couche 0 (marchables, sans le vantail opaque d'une porte), le premier rencontré à égalité ; `null` en intérieur

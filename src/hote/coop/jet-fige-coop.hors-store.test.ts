@@ -70,7 +70,7 @@ function table(banc: Banc, invite: string) {
   return { guest: invites[0].guest, chezLInvite: invites[0].etat, invites };
 }
 
-/** Les deux sorties de présentation produites ensemble par le pont, après sérialisation. */
+/** Les deux sorties de présentation produites ensemble par l'hôte, après sérialisation. */
 function presentation(etat: Jeu) {
   const projection = projeter(etat, 0, etat.journal.length, PROJECTION_SANS_BORNE);
   const zones = zonesDeLEcran(etat, projection, fenetreADessiner(etat), null, null, []);

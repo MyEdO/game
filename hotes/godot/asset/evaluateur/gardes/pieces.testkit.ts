@@ -12,6 +12,8 @@ export interface Piece {
   readonly formes?: Readonly<Record<string, Forme>>;
   /** Sans lui, la pièce a un skin ; avec lui, un nœud rigide. */
   readonly rigide?: true;
+  /** L'os sous lequel pend le nœud rigide, la racine de la scène sans lui. */
+  readonly os?: NomDOs;
   readonly zone?: string;
 }
 
@@ -21,12 +23,14 @@ const OS = [
   { name: 'jambe', translation: [0, 1, 0], children: [2] },
   { name: 'pied', translation: [0, -0.5, 0] },
 ] as const;
+type NomDOs = (typeof OS)[number]['name'];
 const HAUTEUR_DES_OS = [0, 1, 0.5];
 const osDuSommet = ([, y]: Point): number => (y < 0.5 ? 2 : 1);
 
 /** Le GLB des `pieces`, chaque sommet skinné tout entier sur `pied` sous y = 0,5, sur `jambe` au-dessus ; avec `clip`, un
- *  clip de ce nom qui laisse le squelette au repos. */
-export function glb(pieces: readonly Piece[], clip?: string): Uint8Array {
+ *  clip d'une seconde de ce nom qui laisse le squelette au repos, `tourne` excepté, qu'il tourne d'un quart de tour
+ *  autour de Z. */
+export function glb(pieces: readonly Piece[], clip?: string, tourne?: NomDOs): Uint8Array {
   const morceaux: Uint8Array[] = [];
   const vues: object[] = [];
   const accesseurs: object[] = [];
@@ -61,20 +65,24 @@ export function glb(pieces: readonly Piece[], clip?: string): Uint8Array {
   }));
   const inverses = accesseur(Float32Array.from(HAUTEUR_DES_OS.flatMap((h) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -h, 0, 1])), 'MAT4', OS.length);
   const n = pieces.length;
+  const temps = () => accesseur(Float32Array.from([0, 1]), 'SCALAR', 2, { min: [0], max: [1] });
   const animations = clip === undefined ? [] : [{
     name: clip,
-    channels: [{ sampler: 0, target: { node: n, path: 'translation' } }],
-    samplers: [{ input: accesseur(Float32Array.from([0, 1]), 'SCALAR', 2, { min: [0], max: [1] }), output: accesseur(new Float32Array(6), 'VEC3', 2), interpolation: 'LINEAR' }],
+    channels: [{ sampler: 0, target: { node: n, path: 'translation' } }, ...(tourne ? [{ sampler: 1, target: { node: n + OS.findIndex((o) => o.name === tourne), path: 'rotation' } }] : [])],
+    samplers: [
+      { input: temps(), output: accesseur(new Float32Array(6), 'VEC3', 2), interpolation: 'LINEAR' },
+      ...(tourne ? [{ input: temps(), output: accesseur(Float32Array.from([0, 0, 0, 1, 0, 0, Math.SQRT1_2, Math.SQRT1_2]), 'VEC4', 2), interpolation: 'LINEAR' }] : []),
+    ],
   }];
   const bin = new Uint8Array(decalage);
   morceaux.reduce((o, m) => (bin.set(m, o), o + m.byteLength), 0);
   return ecrireGlb({
     asset: { version: '2.0' },
     scene: 0,
-    scenes: [{ nodes: [...pieces.keys(), n] }],
+    scenes: [{ nodes: [...pieces.flatMap((p, i) => (p.os ? [] : [i])), n] }],
     nodes: [
       ...pieces.map((p, i) => ({ name: p.nom, mesh: i, ...(p.rigide ? {} : { skin: 0 }), ...(p.zone ? { extras: { zone: p.zone } } : {}) })),
-      ...OS.map((o) => ({ ...o, ...('children' in o ? { children: o.children.map((c) => c + n) } : {}) })),
+      ...OS.map((o) => ({ ...o, children: [...('children' in o ? o.children.map((c) => c + n) : []), ...pieces.flatMap((p, i) => (p.os === o.name ? [i] : []))] })),
     ],
     meshes,
     materials: [{ name: 'peau' }],

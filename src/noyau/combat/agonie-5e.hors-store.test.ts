@@ -26,7 +26,7 @@ import { carryOverState, entreeEnRencontre } from '../../engine/persistence';
 import { cureCriticalWounds, removeSurgicalTrauma } from '../../engine/trauma';
 import type { Combatant } from '../../engine/types';
 import { ouvrirLeBanc } from '../banc.testkit';
-import { purgerLHorlogeAuRound } from '../upkeep';
+import { purgerLHorlogeAuRound } from '../entretien/horloge';
 import { applyTriggeredEffects } from '../triggeredEffects';
 import { TAILLES_DU_BANC } from '../../engine/tailles.testkit';
 

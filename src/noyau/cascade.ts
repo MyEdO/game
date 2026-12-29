@@ -55,7 +55,7 @@ import type {
 import type { CascadeRollStep, CascadeTestStep, CascadeStepMeta } from './pendings/etape';
 import type { OpposedRowFreeze } from './pendings/gels';
 import type { Cloture, Suite } from './pendings/cloture';
-import type { ForcedPick, RollParticipant } from './rollFlowFactory';
+import type { ForcedPick, RollParticipant, PendingBase } from './fluxDeJet/contrat';
 import { refuserGeste } from './refusVisible';
 import { libelleDuReglage } from './libelles';
 import { gesteDuReglage, type ChoixNomme, type SelectionNommee } from './reglages';
@@ -81,7 +81,6 @@ import { getTestPolicy } from '../engine/testPolicy';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { canFixDie, decidingSeat, influencesLocally, intentAllowedFor, withActingSeat } from './netOwnership';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
-import type { PendingBase } from './rollFlowFactory';
 import { attaqueOrpheline, enchainementOuvert } from './etapeDAttaque';
 import { avecLIncantation, ciblesDesLancements, incantationDeLEtape, incantationOrpheline } from './etapeDIncantation';
 import { modaleActive } from './modalArbiter';

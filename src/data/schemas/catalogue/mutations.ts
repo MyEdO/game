@@ -70,14 +70,9 @@ export function mutationAt(table: string, roll: number, cat: Catalogue): Mutatio
   return mutationOfRow(findTableEntry(tableOf(table, cat).entries, roll).id, roll, cat);
 }
 
-/** SOUS-TABLE d'une mutation tirée sur `table` (ex. « Tête bestiale » EDOC) : `${subTable}${suffixe}`,
- *  où le suffixe est l'alignement de la table courante (« edoc-phys-khorne » → « -khorne »). `null` si
- *  la mutation n'en a pas, ou si la sous-table alignée n'existe pas (tables LDB, sans suffixe). */
-export function mutationSubTableFor(table: string, m: Pick<EntreeDuDataset<'mutations'>, 'subTable'>, cat: Catalogue): string | null {
-  if (!m.subTable) return null;
-  const suffix = table.includes('-') ? table.slice(table.lastIndexOf('-')) : '';
-  return entreeDe('mutationTables', m.subTable + suffix, cat) ? m.subTable + suffix : null;
-}
+/** La sous-table que tire la rangée de la mutation `m` dans la table `table`, `null` si elle n'en tire aucune. EDOC 12 l.152 */
+export const mutationSubTableFor = (table: string, m: Pick<Mutation, 'id'>, cat: Catalogue): string | null =>
+  tableOf(table, cat).entries.find((r) => r.id === m.id)?.sousTable?.id ?? null;
 
 /** Les mutations FEUILLES de la table `table`, dans l'ordre de ses lignes : une ligne à sous-table (`mutationSubTableFor`)
  *  y est remplacée par les feuilles de sa sous-table, comme `tirerLaMutation` la suit. EDOC 12 l.70 ; EDOC 12 l.152 */
@@ -109,7 +104,7 @@ export function mutationById(id: string, cat: Catalogue): Mutation | null {
  *  LDB 19 l.76-81 ; ADE3 70 l.47 */
 export function natureDeMutationDe(speciesId: string | undefined, cat: Catalogue): EntreeDuDataset<'mutationNature'> {
   const espece = entreeDe('species', speciesId, cat);
-  const race = espece?.mutationsDeLaRace?.id ?? espece?.refChar ?? speciesId;
-  const nature = collectionDuCatalogue('mutationNature', cat).find((d) => d.race === race);
+  const race = espece?.mutationsDeLaRace?.id ?? espece?.refChar.id ?? speciesId;
+  const nature = collectionDuCatalogue('mutationNature', cat).find((d) => d.race.id === race);
   return garanti(nature, race, 'document de la nature de la mutation pour la race');
 }

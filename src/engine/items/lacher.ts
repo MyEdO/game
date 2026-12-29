@@ -92,7 +92,7 @@ export function lacherLArme(c: Combatant, weapon: Weapon, cat: Catalogue = catal
 }
 
 /**
- * Rend l'objet abandonné, marqué de qui le lâche (`ItemInstance.lachePar`), avec son état de charge et son usure, à déposer au sol par l'appelant ; ce que le retrait de
+ * Rend l'objet abandonné, marqué de qui le lâche (`ItemInstance.lachePar`) et de qui il vient (`ItemInstance.provenance`), avec son état de charge et son usure, à déposer au sol par l'appelant ; ce que le retrait de
  * l'effet qui accordait l'arme dit va dans `recueil`.
  * LDB 60 l.50 ; LDB 62 l.280 ; CRB 036 l.80 ; LDB 14 l.142 ; LDB 85 l.31 ; #4330
  */
@@ -103,7 +103,7 @@ export function laisserTomber(c: Combatant, weapon: Weapon, idNeuf: FabriqueDId,
     lacherLArme(c, weapon, cat);
     c.items = c.items!.filter((i) => i !== it);
     recomputeLoadout(c, cat);
-    return { ...it, lachePar: c.id };
+    return { provenance: c.id, ...it, lachePar: c.id };
   }
   const trait = !it ? traitSourceDeLArme(c, weapon) : undefined;
   const catalogue = trait && !trait.etatDArme?.lachee && weapon.trappingId
@@ -118,5 +118,5 @@ export function laisserTomber(c: Combatant, weapon: Weapon, idNeuf: FabriqueDId,
   Object.assign(catalogue, trait.etatDArme);
   const efface = removeActiveEffects(c, (effet) => !!effet.grantedTrait && sameInstance(effet.grantedTrait, trait), recueil, cat);
   if (!efface.length) removeGrantedTrait(c, trait, cat);
-  return { ...catalogue, lachePar: c.id };
+  return { ...catalogue, provenance: c.id, lachePar: c.id };
 }

@@ -580,14 +580,14 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
 
   it('SUITE JOUÉE : une suite hors du corpus Vitest est refusée ; une suite jouée et un module passent', () => {
     const cas: [filePath: string, attendu: string][] = [
-      ['hotes/godot/pont/zz.test.ts', 'passe'],
+      ['hotes/texte/zz.test.ts', 'passe'],
       ['src/lib/zz.test.mjs', SUITE_JOUEE],
       ['src/lib/zz.test.js', SUITE_JOUEE],
-      ['hotes/godot/pont/zz.hors-store.test.ts', 'passe'],
+      ['hotes/texte/zz.hors-store.test.ts', 'passe'],
       ['src/hote/zz.test.ts', 'passe'],
       ['src/noyau/zz.hors-store.test.ts', 'passe'],
       ['src/lib/zz.test.tsx', SUITE_JOUEE],
-      ['hotes/godot/pont/zz.ts', 'passe'],
+      ['hotes/texte/zz.ts', 'passe'],
     ];
     const obtenus = verdicts(cas.map(([filePath]) => ({ filePath, code: 'export const a = 1;\n' })), [SUITE_JOUEE]);
     expect(Object.fromEntries(cas.map(([f], i) => [f, obtenus[i]]))).toEqual(Object.fromEntries(cas.map(([f, v]) => [f, v])));
@@ -667,15 +667,14 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
   it('AFFICHAGES ET PROJETS (#4903 H3) : un dossier de `hotes/` ou de `projets/` sans ligne est refusé ; un affichage n’importe ni un autre affichage ni un module de `projets/`, un fichier de `src/` aucun module de `projets/`, suites comprises, ni par un motif joker qui peut l’atteindre ; un projet lit ses ouvertures, de droit les affichages qu’il déclare, et ses propres jokers, pas un affichage qu’il ne déclare pas ni un joker qui peut atteindre une zone fermée, fichiers à même `src/` compris', () => {
     const declarant = ligneDeProjet('projets/zz', { affichages: ['godot'], outillage: { 'projets/zz/x.mjs': ['scripts/y.mjs'] } });
     expect([declarant.importe, declarant.portes, Object.keys(declarant.ouvertures ?? {}), declarant.affichages, declarant.outillage]).toEqual([
-      [...DROITS_D_UN_PROJET.importe, 'godot'], { ...DROITS_D_UN_PROJET.portes, godot: ['hotes/godot/pont/entree.ts', 'hotes/godot/lot-de-recettes.mjs',
-        ...['compagnie', 'dome', 'elements', 'maquette', 'systeme'].map((nom) => `hotes/godot/cibles/propositions/sources/maquettes/${nom}.ts`)] }, [], ['godot'], { 'projets/zz/x.mjs': ['scripts/y.mjs'] },
+      [...DROITS_D_UN_PROJET.importe, 'godot'], { ...DROITS_D_UN_PROJET.portes, godot: ['compagnie', 'dome', 'elements', 'maquette', 'systeme'].map((nom) => `hotes/godot/cibles/propositions/sources/maquettes/${nom}.ts`) }, [], ['godot'], { 'projets/zz/x.mjs': ['scripts/y.mjs'] },
     ]);
     const obtenus = verdicts([
       { filePath: 'hotes/zz-inconnu/a.ts', code: 'export const a = 1;\n' },
       { filePath: 'hotes/zz-a.ts', code: 'export const a = 1;\n' },
       { filePath: 'projets/zz-inconnu/sous/a.ts', code: 'export const a = 1;\n' },
       { filePath: 'hotes/godot/zz-g.ts', code: "import { vue } from '../texte/vue';\nexport const g = vue;\n" },
-      { filePath: 'hotes/texte/zz-t.ts', code: "import type { Pont } from '../godot/pont/pont';\nexport type T = Pont;\n" },
+      { filePath: 'hotes/texte/zz-t.ts', code: "import type { Statique } from '../godot/statique';\nexport type T = Statique;\n" },
       { filePath: 'hotes/godot/zz-p.ts', code: "import { p } from '../../projets/zz-a/p';\nexport const g = p;\n" },
       { filePath: 'src/zz-racine.ts', code: "import { p } from '../projets/zz-a/p';\nexport const r = p;\n" },
       { filePath: 'hotes/godot/zz-h.ts', code: "import { gesteDuVerbe } from '../../src/hote/geste';\nexport const h = gesteDuVerbe;\n" },
@@ -686,7 +685,7 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
       { filePath: 'hotes/godot/zz.test.ts', code: "import { p } from '../../projets/roguelite/p';\nexport const g = p;\n" },
       { filePath: 'hotes/texte/zz.testkit.ts', code: "import { p } from '../../projets/roguelite/p';\nexport const t = p;\n" },
       { filePath: 'projets/roguelite/src/zz-e.ts', code: "import { rollD100 } from '../../../src/engine/dice';\nexport const e = rollD100;\n" },
-      { filePath: 'projets/roguelite/src/zz-g.ts', code: "import { pont } from '../../../hotes/godot/pont/pont';\nexport const g = pont;\n" },
+      { filePath: 'projets/roguelite/src/zz-g.ts', code: "import { servir } from '../../../hotes/godot/servir';\nexport const g = servir;\n" },
       { filePath: 'projets/roguelite/src/zz-n.ts', code: "import { X } from '../../../src/noyau/combat/registre';\nexport const n = X;\n" },
       ...['../projets/*/x.ts', '../projets/**/*.ts', '../*/roguelite/**/*.ts', '../projets/{roguelite,zz}/x.ts', '../projets/roguelit?/x.ts', '../projets/[r]oguelite/x.ts']
         .map((motif, i) => ({ filePath: `src/zz-joker-${i}.test.ts`, code: `export const g = import.meta.glob('${motif}');\n` })),

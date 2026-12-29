@@ -1,6 +1,6 @@
 /**
- * LA PARTIE D'UN SCÉNARIO DE TEST du catalogue de la partie (`catalogueDeLaPartie`, `contenu.ts`), que l'hôte texte et
- * le pont Godot ouvrent par l'id du scénario : son en-tête et son ouverture sur `ouvrirLeLancement` (`partie.ts`). Un
+ * LA PARTIE D'UN SCÉNARIO DE TEST du catalogue de la partie (`catalogueDeLaPartie`, `contenu.ts`), qu'un hôte ouvre
+ * par l'id du scénario : son en-tête et son ouverture sur `ouvrirLeLancement` (`partie.ts`). Un
  * hôte qui lance ses propres combats n'importe que `partie.ts` (#4836).
  */
 import type { Livre } from '../data/schemas/catalogue/composition';

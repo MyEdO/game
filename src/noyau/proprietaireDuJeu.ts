@@ -8,7 +8,8 @@
  * lecteur au moteur (`brancherLeCatalogue`) et en signale les règles (`signalerLesRegles`). Plusieurs peuvent être
  * ouverts dans un contexte JS, un seul branché (`branchement.ts`, #4862) : l'ouverture et `brancher` suspendent celui
  * qui l'est, qui garde ses singletons de module (RNG de combat, cadence, dés fixés, registre des scènes, plateforme,
- * écoutes) et les repose à son propre `brancher`.
+ * écoutes) et les repose à son propre `brancher`. La cadence et les dés fixés d'avant son ouverture reviennent
+ * à sa fermeture.
  */
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { JeuDuNoyau, MachinerieDuNoyau } from './machinerieDuNoyau';
@@ -59,10 +60,13 @@ export interface ProprietaireDuJeu {
   fermer: () => void;
 }
 
+/** Des préférences de la partie, tenues hors de leurs singletons. */
+type PreferencesTenues = Map<IdDePreference, PrefValue>;
+
 /** Ce qu'un propriétaire suspendu garde des singletons de module qu'il pose hors du branchement. */
 interface Garde {
   rng: RNGAGraine;
-  preferences: Map<IdDePreference, PrefValue>;
+  preferences: PreferencesTenues;
   scenes: Record<string, SceneDuRegistre>;
 }
 
@@ -71,11 +75,29 @@ const PREFERENCES_DE_LA_PARTIE = ['combat-cadence', 'des-fixes'] as const satisf
 
 /** Ce que gardent les propriétaires suspendus. */
 const gardes = new Set<Garde>();
+/** Les préférences d'avant l'ouverture de chaque propriétaire ouvert, dans l'ordre des ouvertures. */
+const avantChaque: PreferencesTenues[] = [];
 
-/** Règle la préférence `id` à `valeur`, choisie par le joueur : elle vaut pour la partie branchée et pour toute partie suspendue. */
+const preferencesCourantes = (): PreferencesTenues => new Map(PREFERENCES_DE_LA_PARTIE.map((id) => [id, preferenceDef(id)!.get()]));
+
+function reposerLesPreferences(preferences: PreferencesTenues): void {
+  for (const [id, valeur] of preferences) preferenceDef(id)!.set(valeur);
+}
+
+/** Rend les préférences `avant` d'un propriétaire qui se ferme : à celui ouvert à sa suite, qui les rendra à son tour, et
+ *  au joueur quand aucun n'est branché. */
+function rendreLesPreferences(avant: PreferencesTenues): void {
+  const rang = avantChaque.indexOf(avant);
+  if (rang < 0) return;
+  avantChaque.splice(rang, 1);
+  if (rang < avantChaque.length) for (const [id, valeur] of avant) avantChaque[rang].set(id, valeur);
+  if (!jeuBranche()) reposerLesPreferences(avant);
+}
+
+/** Règle la préférence `id` à `valeur`, choisie par le joueur : elle vaut pour la partie branchée, pour toute partie suspendue et après leur fermeture. */
 export function choisirLaPreference(id: IdDePreference, valeur: PrefValue): void {
   preferenceDef(id)!.set(valeur);
-  for (const { preferences } of gardes) if (preferences.has(id)) preferences.set(id, valeur);
+  for (const preferences of [...avantChaque, ...[...gardes].map((g) => g.preferences)]) if (preferences.has(id)) preferences.set(id, valeur);
 }
 
 /** Ouvre le propriétaire sur `etatInitial`, sa couche narrative re-dérivée de son paquet (`narratifDuPaquet`), et les
@@ -86,6 +108,8 @@ export function ouvrirLeProprietaire(
   surProgramme: (jeton: Jeton, delai: number, apresDeplacement?: readonly string[]) => void,
 ): ProprietaireDuJeu {
   suspendreLeJeuBranche();
+  const avant = preferencesCourantes();
+  avantChaque.push(avant);
   const enVol = new Map<Jeton, () => void>();
   const abonnes = new Set<(etat: Jeu, prev: Jeu) => void>();
   const get: Get = () => etat;
@@ -161,7 +185,7 @@ export function ouvrirLeProprietaire(
     get,
     set,
     suspendre: () => {
-      garde = { rng: battleRng(), preferences: new Map(PREFERENCES_DE_LA_PARTIE.map((id) => [id, preferenceDef(id)!.get()])), scenes: retirerLeRegistre() };
+      garde = { rng: battleRng(), preferences: preferencesCourantes(), scenes: retirerLeRegistre() };
       gardes.add(garde);
       debrancherSonCatalogue();
       retirerLaPlateforme();
@@ -207,7 +231,7 @@ export function ouvrirLeProprietaire(
       gardes.delete(g);
       garde = null;
       poserBattleRng(g.rng);
-      for (const [id, valeur] of g.preferences) preferenceDef(id)!.set(valeur);
+      reposerLesPreferences(g.preferences);
       poserLeRegistre(g.scenes);
       poser();
     },
@@ -222,6 +246,7 @@ export function ouvrirLeProprietaire(
         debrancherLeJeu();
         couper();
       }
+      rendreLesPreferences(avant);
       if (garde) gardes.delete(garde);
       garde = null;
       ecoutes.length = 0;

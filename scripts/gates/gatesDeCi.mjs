@@ -21,11 +21,6 @@ export const COMMANDE_VERSION_PYTHON_3D =
  *  `atelier-des-villes:construire` lisent. */
 export const COMMANDE_RECUPERER_MODELES = 'node hotes/godot/asset/recuperer-modeles.mjs'
 
-/** Commande EXACTE du step de `ci.yml` qui installe le rendu logiciel de `godot:rendus` (#3951) : l'écran virtuel, le
- *  rendu logiciel d'OpenGL (llvmpipe) et de Vulkan (lavapipe), et les bibliothèques X11 que Godot ouvre. */
-export const COMMANDE_RENDU_LOGICIEL =
-  'sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri mesa-vulkan-drivers libxcursor1 libxinerama1 libxrandr2 libxi6'
-
 /** Commande EXACTE du step de `ci.yml` qui installe le navigateur épinglé de `roguelite:recette` (#5010), de `malepierre:recette` et de `lustrie:recette` : le Chromium que
  *  le Playwright des devDependencies nomme (`EPINGLE`, scripts/recette/navigateur.mjs). */
 export const COMMANDE_NAVIGATEUR_EPINGLE = 'npx playwright install chromium'
@@ -51,10 +46,7 @@ export const CI_SEULEMENT = {
   [COMMANDE_RECUPERER_MODELES]:
     'dépose sur le runner du job `migrations` les GLB épinglés que `personnage-3d:tests` lit dans le cache des modèles, et les textures épinglées du projet, ' +
     'et sur celui du job `roguelite-recette` les GLB que `atelier-des-villes:construire` et `ubersreik:construire` copient du projet — ' +
-    'localement, `godot:sonde` les y dépose avant eux dans la lane `types`',
-  [COMMANDE_RENDU_LOGICIEL]:
-    'installe sur le runner l’écran virtuel et le rendu logiciel que `godot:rendus` demande — localement, un poste à ' +
-    'écran rend sur sa carte graphique, et un conteneur les installe une fois',
+    'localement, la même commande les y dépose une fois',
   [COMMANDE_ZONE_DU_PUSH]:
     'pose la zone du push et ses essais écartés dans l’environnement de la tranche — localement, les variables absentes jouent la suite entière',
   [COMMANDE_NAVIGATEUR_EPINGLE]:
@@ -118,42 +110,17 @@ export const LANE_LOCALE_DE_JOB = {
       '`test:hooks` (issuecomment-5924305772 de #2178) a son job pour raccourcir le ' +
       'chemin critique de la CI ; le rejeu local tient `PLAFOND_LANES` lanes, et `types` le porte',
   },
-  godot: {
-    lane: 'types',
-    raison:
-      '`godot:sonde`, `godot:web` et `godot:coop` ont leur job pour raccourcir le chemin critique de la CI (#3412) ; le ' +
-      'rejeu local tient `PLAFOND_LANES` lanes, et `types` les porte',
-  },
   migrations: {
     lane: 'types',
     raison:
       '`personnage-3d:tests` (#3145) suit le rejeu des migrations sur son runner pour raccourcir le chemin critique de la ' +
-      'CI (#5037) ; le rejeu local tient `PLAFOND_LANES` lanes, et `types` le porte, après `godot:sonde`, qui remplit le ' +
-      'cache des modèles qu’il lit',
-  },
-  'godot-rendus': {
-    lane: 'types',
-    raison:
-      '`godot:rendus` (#3951) a son job pour raccourcir le chemin critique de la CI (#3412) ; le rejeu local tient ' +
-      '`PLAFOND_LANES` lanes, et `types` le porte',
-  },
-  'jeu-de-role-recette': {
-    lane: 'types',
-    raison:
-      '`jeu-de-role:construire` et `jeu-de-role:recette` (#4936) ont leur job pour raccourcir le chemin critique de la ' +
-      'CI (#5037) ; le rejeu local tient `PLAFOND_LANES` lanes, et `types` les porte',
-  },
-  'godot-recette': {
-    lane: 'types',
-    raison:
-      '`godot:recette` (#3945) a son job pour raccourcir le chemin critique de la CI (#3412) ; le rejeu local tient ' +
-      '`PLAFOND_LANES` lanes, et `types` le porte',
+      'CI (#5037) ; le rejeu local tient `PLAFOND_LANES` lanes, et `types` le porte',
   },
   'roguelite-recette': {
     lane: 'types',
     raison:
       '`roguelite:construire` et `roguelite:recette` (#4929) ont leur job pour raccourcir le chemin critique de la CI ' +
-      '(#5037), et `chroniques:construire` (#5584), `malepierre:construire` (#5205) et sa recette, `atelier-pnj:construire` (#5705), `ubersreik:construire` (#5994) et `atelier-des-villes:construire` (#7142) y partagent la construction commune d’une page ; le rejeu local tient ' +
+      '(#5037), et `chroniques:construire` (#5584), `jeu-de-role:construire` (#5004), `malepierre:construire` (#5205) et sa recette, `atelier-pnj:construire` (#5705), `ubersreik:construire` (#5994) et `atelier-des-villes:construire` (#7142) y partagent la construction commune d’une page ; le rejeu local tient ' +
       '`PLAFOND_LANES` lanes, et `types` les porte',
   },
   'lustrie-recette': {

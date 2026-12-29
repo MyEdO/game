@@ -15,6 +15,7 @@ import {
   ficheDuPorteur,
   fenetreDuJeu,
   GESTES_DE_LA_CREATION,
+  herosDuRosterOfferts,
   horlogeVirtuelle,
   idDeRosterDuHeros,
   refusDOuvrirLaCreation,
@@ -25,6 +26,7 @@ import {
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { GENRE_DU_HEROS } from '../lib/idDeHerosDuRoster';
+import { garanti } from '../lib/garanti';
 import { jusquAuBout } from '../lib/jusquAuBout';
 import type { Stockage } from '../lib/stockage';
 import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
@@ -32,22 +34,23 @@ import { compendiumOuvert, gesteDesZones, gesteDuCompendium, jouerAuCompendium, 
 import { lignesDuJournal } from './ecran/ensemble';
 import type { Appel, CompendiumOuvert, CreationOuverte, FicheOuverte, Jeu, Ligne, PanneauDeLHote } from './elements';
 import { graineDEntropie, idDEntropie } from './entropie';
-import { jouerLAppel } from './geste';
+import { envoyerLIntention, jouerLAppel } from './geste';
 import { fenetreADessiner } from './gestes';
 import { ErreurDeGeste, valider, type PartieAuGroupe } from './partie';
 import type { EtatPourLaProjection } from './projection';
 import { choisirSansJoueur, jouerLesGestesAttendus } from './rencontre';
 import { jouerUnReglage } from './reglages';
 import { reglesDuStockage } from './reglesMaison';
-import { chargerLeRoster, engagerLeHeros, type RosterDuJeu } from './roster';
+import { chargerLeRoster, engagerLeHeros, retirerDuRoster, type RosterDuJeu, type RosterTenu } from './roster';
 
 type Possessions = FicheDuPorteur['possessions'];
 
 /** La partie que tient un hôte : la partie au groupe, le rang de la prochaine ligne du journal et le jour de la
- *  dernière (`lignesDuJournal`). */
+ *  dernière (`lignesDuJournal`), et le roster de son jeu, absent d'un jeu qui n'en garde pas. */
 export interface PartieDeLHote extends PartieAuGroupe {
   lignes: number;
   jour: number | null;
+  roster?: RosterTenu;
 }
 
 /** Ce que l'hôte joint au jeu : ce qu'il fait du résultat de chaque appel joué (ses jetons vidés, programmés), et le
@@ -132,7 +135,7 @@ function ficheApres(ouverte: FicheOuverte, avant: Possessions, apres: Possession
  *  d'appels qui s'arrête dès qu'une fenêtre que l'appel suivant ne vise pas tient la main (`fenetreDuJeu`) ; la fiche ouverte, ou fermée ; un
  *  geste du Compendium (`panneauDuCompendium`) ; un geste de la création en cours du siège, joué par sa fenêtre : la
  *  page, un geste offert du brouillon, l'abandon, l'engagement (`GESTES_DE_LA_CREATION`), qui écrit d'abord l'entrée
- *  du héros au roster de son jeu (`hote.roster`), puis l'engage au groupe et ferme la page. La fiche ouverte suit ce que ses appels font de la
+ *  du héros au roster de son jeu (`hote.roster`), puis l'engage au groupe et ferme la page ; un héros du roster recruté au groupe, ou retiré du roster. La fiche ouverte suit ce que ses appels font de la
  *  possession choisie (`ficheApres`). */
 export function panneauApres(o: PartieDeLHote, jeu: Jeu, panneau: PanneauDeLHote, hote: HoteDuPanneau): PanneauDeLHote {
   const jouer = (a: Appel) => hote.apresLAppel(jouerLAppel(o.partie, a));
@@ -184,6 +187,19 @@ export function panneauApres(o: PartieDeLHote, jeu: Jeu, panneau: PanneauDeLHote
     jouer(appelDeLaCreation(GESTES_DE_LA_CREATION.engager));
     return creationDuSiege(o.partie.etat()) ? panneau : null;
   }
+  if ('roster' in jeu) {
+    const g = jeu.roster, etat = o.partie.etat();
+    if ('retirer' in g) {
+      retirerDuRoster(hote.roster, etat.catalogue, g.retirer);
+      return panneau;
+    }
+    if ('recruter' in g) {
+      const offert = garanti(herosDuRosterOfferts(etat, chargerLeRoster(hote.roster, etat.catalogue)).find((h) => h.id === g.recruter), g.recruter, 'héros du roster');
+      if (offert.refus) throw new ErreurDeGeste('regle', humanizeRefus(offert.refus, etat.catalogue));
+      hote.apresLAppel(envoyerLIntention(o.partie, offert.recrutement));
+      return panneau;
+    }
+  }
   throw new ErreurDeGeste('validation', `jeu hors du panneau : ${Object.keys(jeu).join(', ')}`);
 }
 
@@ -228,7 +244,7 @@ function recueil(o: PartieDeLHote, ecouter?: (r: ResultatDeLAppel) => void) {
   function* vider(r: ResultatDeLAppel): Generator<void, void> {
     yield* horlogeVirtuelle((id) => recevoir(o.jetons.reprendre(id)), recevoir(r)).viderParReprise();
   }
-  const hote: HoteDuPanneau = { apresLAppel: (r) => jusquAuBout(vider(r)), roster: null };
+  const hote: HoteDuPanneau = { apresLAppel: (r) => jusquAuBout(vider(r)), roster: o.roster?.de ?? null };
   const clore = (panneau: PanneauDeLHote): CoupJoue => {
     const suivant = panneauDesEvenements(o, panneau, resultats.flatMap((r) => r.evenements), hote);
     return { panneau: suivant, journal: lignesSuivantes(o, resultats.flatMap((r) => r.journal)), resultats };

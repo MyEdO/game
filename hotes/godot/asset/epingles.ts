@@ -1,5 +1,5 @@
 /**
- * LES DOSSIERS ÉPINGLÉS DU PROJET GODOT (#3476) : les textures du sol (`projet/textures/`, lot E) et les sons
+ * LES DOSSIERS ÉPINGLÉS (#3476) : les textures du sol (`projet/textures/`, lot E) et les sons
  * (`projet/sons/`, #3771) vivent, comme les modèles (`./release.ts`, #2948), dans les Releases du dépôt, chaque fichier
  * nommé par son SHA-256 et rangé dans la Release de son premier caractère (`releaseDe`). Le dépôt commite la provenance de chaque dossier (`provenance.json`) : par fichier, son
  * empreinte (`sha256`), sa source et sa licence. `recupererEpingles` dépose au projet chaque fichier qui y manque, du
@@ -23,13 +23,13 @@ import {
   type Telecharger,
 } from './release.ts';
 
-/** Le dossier épinglé des sons du projet Godot (`res://sons/`). */
+/** Le dossier épinglé des sons du jeu. */
 export const DOSSIER_DES_SONS = fileURLToPath(new URL('../projet/sons', import.meta.url));
 
 /** Les corps des habitants du projet ubersreik, que sa construction web dépose. */
 const DOSSIER_DES_HABITANTS = fileURLToPath(new URL('../../../projets/ubersreik/releve/habitants', import.meta.url));
 
-/** Les dossiers épinglés du dépôt : textures et sons du projet Godot, habitants d'Ubersreik. */
+/** Les dossiers épinglés du dépôt : textures du monde 3D et sons du jeu, habitants d'Ubersreik. */
 export const DOSSIERS_EPINGLES = [DOSSIER_DES_TEXTURES, DOSSIER_DES_SONS, DOSSIER_DES_HABITANTS];
 
 /** L'entrée de provenance d'un fichier épinglé que le dépôt fabrique d'une source CC0 : un son (`son.ts`), une texture

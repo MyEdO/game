@@ -27,7 +27,7 @@ import { poserLeGroupe } from './marcheDuGroupe';
 import { porteMasquee, type Scene, type SceneEntity } from './monde/scene';
 import { objetsPerdus } from './objetsAuSol';
 import { presencesRevelees } from './revelation';
-import { purgeClockEffects } from './upkeep';
+import { purgeClockEffects } from './entretien/horloge';
 import { carteEcrite } from './worldMap';
 
 const SECONDE_VUE = { characteristics: { initiative: 60 }, talents: [{ talentId: 'seconde-vue', times: 1 }] } as unknown as Partial<Combatant>;

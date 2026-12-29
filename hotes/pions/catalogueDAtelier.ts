@@ -2,7 +2,7 @@
 import { avecSigne } from '../../src/lib/avecSigne';
 import { monnaie } from '../kit/figures';
 import { esc, plaque } from '../kit/kit';
-import { filet, ligneDeListe, mention } from '../kit/listes';
+import { ligneDeListe, mention } from '../kit/listes';
 import { champ, listeAChoisir, tableauDeSaisie } from '../kit/saisies';
 import { etiquette, glose, rubrique } from '../kit/textes';
 import { bloc, choix, coche, COCHE, type ListeDAtelier } from './saisieDAtelier';
@@ -33,7 +33,7 @@ export function grille(colonnes: Colonne[], sources: { source: string; abrege: s
       rangs: [
         rang('Profil', (x) => x.saisie === 'profil' ? nombre(`data-a="car" data-k="${esc(x.cle)}"`, x.profil) : String(x.profil ?? '')),
         rang('Augm.', (x) => x.saisie === 'augm' ? nombre(`data-a="augmCar" data-k="${esc(x.cle)}"`, x.augm) : signe(x.augm ?? 0)),
-        rang('Modif.', (x) => signe(x.modif ?? 0)),
+        ...(colonnes.some((x) => x.modif) ? [rang('Modif.', (x) => signe(x.modif ?? 0))] : []),
         rang('Total', (x) => String(x.total)),
       ],
     });
@@ -42,8 +42,8 @@ export function grille(colonnes: Colonne[], sources: { source: string; abrege: s
   const grilles = `<div class="grilles">${table(colonnes.slice(0, moitie))}${table(colonnes.slice(moitie))}</div>`;
   const modif = sources.map((x) => `${x.source} (${x.abrege} ${signe(x.valeur)})`);
   const note = modif.length ? `<div class="sources-des-modif">${glose({ texte: `Modif. : ${esc(modif.join(', '))}` })}</div>` : '';
-  const blessures = calculees === undefined ? glose({ texte: 'Blessures calculées par le noyau sur le profil.' }) : coche('Blessures calculées', 'data-a="blessuresCalculees"', calculees);
-  return section('grille', 'Caractéristiques', grilles + note + blessures);
+  const blessures = calculees === undefined ? '' : coche('Blessures calculées', 'data-a="blessuresCalculees"', calculees);
+  return section('grille', '', grilles + note + blessures);
 }
 
 interface Ajout { offerts: ListeDAtelier; attendu?: { id: string; options: ListeDAtelier; libre: boolean } }
@@ -55,8 +55,8 @@ type Sorte = 'skills' | 'talents';
 
 function ajout(sorte: Sorte, { offerts, attendu }: Ajout): string {
   const liste = sorte === 'skills'
-    ? choix('', 'data-a="ajouterComp" data-codex="skills"', offerts, attendu?.id, 'Ajouter : compétences')
-    : choix('', 'data-a="ajouterTalent" data-codex="talents"', offerts, attendu?.id, 'Ajouter : talents');
+    ? choix('', 'data-a="ajouterComp" data-codex="skills"', offerts, attendu?.id, 'Ajouter une compétence')
+    : choix('', 'data-a="ajouterTalent" data-codex="talents"', offerts, attendu?.id, 'Ajouter un talent');
   return liste + (attendu ? listeAChoisir(attendu.options, '', `data-a="specialiserLAjout" data-sorte="${sorte}"`, { coche: COCHE, attente: 'Spécialisation', libre: attendu.libre }) : '');
 }
 
@@ -77,8 +77,11 @@ export function competences(liste: Competence[], offre: Ajout): string {
       marque: mention({ genre: 'caracteristique', nom: esc(x.abrege) }), nom: `${nom}${x.deCarriere ? '<b data-bulle="De carrière">*</b>' : ''}`,
       fin: `${specialisation}${nombre(`data-a="augmComp" data-k="${esc(x.cle)}" aria-label="Augm. ${esc(x.libelle)}"`, x.augm)}<em class="chiffres total">${x.valeur}</em>${retraitDe(x, `data-a="retirerComp" data-k="${esc(x.cle)}"`)}`,
     });
-  }).join('');
-  return section('competences-du-pnj', 'Compétences', tete('Augm.', 'Total') + lignes + ajout('skills', offre));
+  });
+  const moitie = Math.ceil(lignes.length / 2);
+  const colonnes = [lignes.slice(0, moitie), lignes.slice(moitie)].filter((l) => l.length).map((l) => `<div>${tete('Augm.', 'Total')}${l.join('')}</div>`).join('');
+  const legende = liste.some((x) => x.deCarriere) ? glose({ texte: '* de sa carrière' }) : '';
+  return section('competences-du-pnj', 'Compétences', `<div class="en-deux-colonnes">${colonnes}</div>${ajout('skills', offre)}${legende}`);
 }
 
 interface Talent extends Entree { rangEditable: boolean; rang: number; max: number | null }
@@ -88,40 +91,35 @@ export function talents(liste: Talent[], offre: Ajout): string {
     return ligneDeListe({
       nom,
       fin: `${specialisation}${x.rangEditable ? nombre(`data-a="rangTalent" data-k="${esc(x.cle)}" aria-label="Rang ${esc(x.libelle)}"`, x.rang) : `<em class="chiffres rang">${x.rang}</em>`
-      }<em class="chiffres max${x.max !== null && x.rang > x.max ? ' depasse' : ''}">${x.max === null ? '' : `/ ${x.max}`}</em>${retraitDe(x, `data-a="retirerTalent" data-k="${esc(x.cle)}"`)}`,
+      }<em class="chiffres max${x.max !== null && x.rang > x.max ? ' depasse' : ''}">${x.max === null ? '' : `sur ${x.max}`}</em>${retraitDe(x, `data-a="retirerTalent" data-k="${esc(x.cle)}"`)}`,
     });
   }).join('');
-  return section('talents-du-pnj', 'Talents', (lignes || message('Aucun Talent.')) + ajout('talents', offre));
+  return section('talents-du-pnj', '', (lignes || message('Aucun Talent.')) + ajout('talents', offre));
 }
 
 const puces = (titre: string, liste: string[]) => (liste.length ? `<div class="niveau-de-carriere">${rubrique({ texte: esc(titre) })}<div class="puces">${liste.join('')}</div></div>` : '');
 /** Un Trait de l'auteur ; `precisions`, celles que son registre connaît ; `aIndice`, il prend un Indice. */
 interface Trait { rang: number; libelle: string; arg?: string; value?: string; aIndice: boolean; precisions?: { options: ListeDAtelier; libre: boolean } }
-interface Propositions { aPreciser: { id: string; label: string }[]; facultatifs: { libelle: string }[]; standard: { id: string; label: string }[] }
-export function traits(liste: Trait[], offerts: ListeDAtelier, { aPreciser, facultatifs, standard }: Propositions): string {
+interface Propositions { aPreciser: { id: string; label: string }[]; facultatifs: { libelle: string }[] }
+export function traits(liste: Trait[], offerts: ListeDAtelier, { aPreciser, facultatifs }: Propositions): string {
   const lignes = liste.map((x) => ligneDeListe({
     nom: esc(x.libelle), attrs: `data-rang="${x.rang}"`,
     fin: `${x.precisions ? listeAChoisir(x.precisions.options, x.arg ?? '', 'data-a="champDuTrait" data-champ="arg"', { coche: COCHE, attente: 'Précision', libre: x.precisions.libre })
       : champ('', `data-a="champDuTrait" data-champ="arg" aria-label="Précision ${esc(x.libelle)}"`, { valeur: x.arg ?? '', attente: 'Précision' })}${
       x.aIndice ? champ('', `data-a="champDuTrait" data-champ="value" aria-label="Indice ${esc(x.libelle)}"`, { valeur: x.value ?? '', attente: 'Indice' }) : ''}${croix('data-a="retirerTrait"', x.libelle)}`,
   })).join('');
-  return section('traits-du-pnj', 'Traits ajoutés au profil', [
-    lignes, choix('', 'data-a="ajouterTrait" data-codex="traits"', offerts, '', 'Ajouter : traits'),
-    puces('À préciser', aPreciser.map((x) => proposition(x.label, `data-a="traitStandard" data-k="${esc(x.id)}"`))),
+  return section('traits-du-pnj', 'Traits', [
+    lignes, choix('', 'data-a="ajouterTrait" data-codex="traits"', offerts, '', 'Ajouter un trait'),
+    puces('À préciser', aPreciser.map((x) => proposition(x.label, `data-a="traitAPreciser" data-k="${esc(x.id)}"`))),
     puces('Facultatifs', facultatifs.map((x, i) => proposition(x.libelle, `data-a="traitFacultatif" data-i="${i}"`))),
-    puces('Standard', standard.map((x) => proposition(x.label, `data-a="traitStandard" data-k="${esc(x.id)}"`))),
   ].join(''));
 }
 
-interface Niveau { carriere: string; titre: string; talents: { cle: string; libelle: string; max: number | null }[] }
+interface Niveau { carriere: string; titre: string; talents: { cle: string; libelle: string }[] }
 export function talentsDeCarriere(niveaux: Niveau[]): string {
   const lignes = niveaux.map((n) => puces(n.titre, n.talents.map((x) =>
-    proposition(`${x.libelle}${x.max === null ? '' : ` · max ${x.max}`}`, `data-a="talentDeCarriere" data-carriere="${esc(n.carriere)}" data-k="${esc(x.cle)}"`)))).join('');
-  return lignes ? section('talents-de-carriere', 'Talents de carrière non pris', lignes) : '';
-}
-
-export function recapitulatif(fiches: string[]): string {
-  return fiches.length ? `<section class="bloc recapitulatif">${filet()}<details><summary>${rubrique({ texte: 'Récapitulatif' })}</summary>${fiches.join('')}</details></section>` : '';
+    proposition(x.libelle, `data-a="talentDeCarriere" data-carriere="${esc(n.carriere)}" data-k="${esc(x.cle)}"`)))).join('');
+  return lignes ? section('talents-de-carriere', 'Sa carrière propose aussi', lignes) : '';
 }
 
 export const peuple = (offerts: ListeDAtelier, valeur?: string) => choix('Peuple', 'data-a="peuple" data-codex="especes"', offerts, valeur);
@@ -165,7 +163,7 @@ function tableau(sorte: 'possession' | 'sort', { titre, colonnes, lignes }: Tabl
 export function possessions(tables: Tableau[], offerts: ListeDAtelier): string {
   const corps = tables.map((t) => tableau('possession', t)).join('') || message('Aucune possession.');
   const ajouter = listeAChoisir(offerts, '', 'data-a="ajouterPossession" data-codex="trappings"', { coche: COCHE, attente: 'Ajouter un objet, de la liste ou libre', libre: true });
-  return section('possessions-du-pnj', 'Possessions', corps + ajouter);
+  return section('possessions-du-pnj', '', corps + ajouter);
 }
 
 interface Monnaie { cle: string; sorte: Parameters<typeof monnaie>[0]; abr: string; nom: string; valeur: string; attente: string }
@@ -174,7 +172,7 @@ export function bourse(pieces: Monnaie[], refus: string | undefined): string {
   return section('bourse-du-pnj', 'Bourse', barre(
     ...champs,
     // EDO 11 l.44
-    plaque('Tirer', 'data-a="tirerBourse"', { taille: 'petite', fermee: !!refus, titre: esc(refus ?? 'La somme que le noyau tire selon le Statut du Niveau de carrière.') }),
+    plaque('Tirer', 'data-a="tirerBourse"', { taille: 'petite', fermee: !!refus, titre: esc(refus ?? 'Une somme selon son Statut') }),
   ));
 }
 
@@ -190,7 +188,7 @@ interface Magie {
   tenus: Tableau[]; reserves: Reserve[]; offerts: ListeDAtelier | undefined;
 }
 export function magie(m: Magie): string {
-  return section('magie-du-pnj', 'Magie et foi', [
+  return section('magie-du-pnj', '', [
     barre(choix('Domaine des Arcanes', 'data-a="domaine"', m.domaines, m.domaine), m.champDuDieu),
     m.aFaire.length ? `<p class="message a-faire">${esc(`À faire : ${m.aFaire.join(' ; ')}.`)}</p>` : '',
     m.tenus.map((t) => tableau('sort', t)).join('') || message('Aucun sort connu.'),
@@ -200,8 +198,8 @@ export function magie(m: Magie): string {
   ].join(''));
 }
 
-export function liste(titre: string, sorte: string, codex: string, tenus: { id: string; libelle: string }[], offerts: ListeDAtelier): string {
+export function liste(titre: string, attente: string, sorte: string, codex: string, tenus: { id: string; libelle: string }[], offerts: ListeDAtelier): string {
   const lignes = tenus.map((x) => ligneDeListe({ nom: esc(x.libelle), fin: croix(`data-a="retirerTenu" data-sorte="${esc(sorte)}" data-id="${esc(x.id)}"`, x.libelle), attrs: `data-id="${esc(x.id)}"` })).join('');
-  const ajouter = choix('', `data-a="ajouterTenu" data-sorte="${esc(sorte)}" data-codex="${esc(codex)}"`, offerts, '', `Ajouter : ${titre.toLowerCase()}`);
+  const ajouter = choix('', `data-a="ajouterTenu" data-sorte="${esc(sorte)}" data-codex="${esc(codex)}"`, offerts, '', attente);
   return section('tenus', titre, lignes + ajouter, ` data-sorte="${esc(sorte)}"`);
 }

@@ -20,12 +20,12 @@ export const MANIFEST_EDITORIAL_RE = /^src\/data\/[^/]+\.manifest\.json$/
 export const MANIFEST_PATH = 'src/data/raw.manifest.json'
 export const BOOKS_JSON_PATH = 'src/data/books.json'
 /** Les racines de l'application, dont la clôture d'imports sous les racines du code (`closureDeLApplication`) est le
- *  code joué (`⚠hors-app` hors d'elle) : le démarrage du pont et les entrées qui lui remettent un contenu, celle du
- *  commun et celle de chaque projet, découverte à `projets/<projet>/godot.ts` (#4936). */
+ *  code joué (`⚠hors-app` hors d'elle) : l'hôte texte et les scénarios du commun qu'il sert,
+ *  puis la page de chaque projet. */
 export const APP_ROOT_MODULES = [
-  'hotes/godot/pont/entree.ts',
-  'hotes/godot/pont/entree-commune.ts',
-  ...listerDossier('projets', { porte: porteDeTousLesProjets }).map((projet) => `projets/${projet}/godot.ts`).filter((entree) => existsSync(entree)),
+  'hotes/texte/serveur.ts',
+  'src/scenes/test-scenarios/index.ts',
+  ...listerDossier('projets', { porte: porteDeTousLesProjets }).flatMap((projet) => ['page.ts', 'src/main.ts'].map((page) => `projets/${projet}/${page}`)).filter((page) => existsSync(page)),
 ]
 
 /** La clôture d'imports de `APP_ROOT_MODULES` sous les racines du code (`RACINES_DU_CODE`) : un projet joue son contenu

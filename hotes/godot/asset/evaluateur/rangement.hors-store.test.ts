@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { evaluer, type CoucheDeLElement } from './evaluer.ts';
 import { ECART_DE_SUIVI_M } from './gardes/suiviDuCorps.ts';
 import { glb, type Piece, type Point } from './gardes/pieces.testkit.ts';
-import type { InstantDeRangement } from './rangement.ts';
+import type { InstantDeRangement } from '../tenue.ts';
 
 /** Un cube de côté `cote` centré en (0, 1, 0), ses faces tournées vers le dehors, de zone `zone`, skinné à `jambe`. */
 function cube(nom: string, cote: number, zone: string): Piece {
@@ -53,7 +53,7 @@ describe('rangement', () => {
     const demandes: InstantDeRangement[] = [];
     const fiche = await evaluer({
       base, elements: [robe, fiole], couches,
-      ranger: async (instants) => {
+      ranger: async (_corps, instants) => {
         demandes.push(...instants);
         return [null, { meshes: { fiole: instants.map((i) => (i.clip === CLIP && i.t > 0.5 ? DEDANS : POSEE)) }, offrants: [], os: OS }];
       },
@@ -70,7 +70,7 @@ describe('rangement', () => {
   });
 
   it('posé devant le vêtement, ou laissé où son GLB le pend : aucun écart ; à cheval sur lui : un sous le clip, un au repos', async () => {
-    const sous = (pose: number[] | null, offrants: number[] = [], vetement = robe, plafondsDesMembres = {}, objet = fiole) => evaluer({ base, elements: [vetement, objet], couches, plafondsDesMembres, ranger: async (i) => [null, { meshes: { fiole: i.map(() => pose) }, offrants, os: OS }] });
+    const sous = (pose: number[] | null, offrants: number[] = [], vetement = robe, plafondsDesMembres = {}, objet = fiole) => evaluer({ base, elements: [vetement, objet], couches, plafondsDesMembres, ranger: async (_corps, i) => [null, { meshes: { fiole: i.map(() => pose) }, offrants, os: OS }] });
     expect(rigides(await sous(POSEE))).toEqual([]);
     expect(rigides(await sous(null))).toEqual([]);
     expect(rigides(await sous(DERRIERE)), 'tout derrière, sans le traverser').toEqual([]);
@@ -82,13 +82,13 @@ describe('rangement', () => {
     expect(enfoncee, 'enfoncée, le reste à plus de 3 cm devant').toHaveLength(1);
     expect(enfoncee[0].valeur).toBeCloseTo(0.014, 6);
     expect(rigides(await sous(DEDANS, [0])), 'la robe offre sa case').toEqual([]);
-    const sousUneSilhouette = await evaluer({ base: AVEC_SILHOUETTE, elements: [robe, fiole], couches, silhouettes: { large: 1 }, ranger: async (i) => [null, { meshes: { fiole: i.map(() => DEDANS) }, offrants: [], os: OS }] });
+    const sousUneSilhouette = await evaluer({ base: AVEC_SILHOUETTE, elements: [robe, fiole], couches, silhouettes: { large: 1 }, ranger: async (_corps, i) => [null, { meshes: { fiole: i.map(() => DEDANS) }, offrants: [], os: OS }] });
     expect(rigides(sousUneSilhouette).map((e) => e.garde), 'au repos d’une silhouette aussi').toContain('rigideRange');
     expect(rigides(await sous(DEDANS, [], gilet)).map((e) => e.clip), 'un vêtement de sa zone : au repos seul, comme une couche').toEqual([undefined]);
     expect(rigides(await sous(DEDANS, [], robe, { [CLIP]: 1 })).map((e) => e.clip), 'au plafond du clip').toEqual([undefined]);
   });
 
   it('un nom qu’aucun nœud de l’élément ne porte est refusé', async () => {
-    await expect(evaluer({ base, elements: [fiole], ranger: async (i) => [{ meshes: { flacon: i.map(() => POSEE) }, offrants: [], os: OS }] })).rejects.toThrow(/mesh rangé « flacon » absent de l’élément 1/);
+    await expect(evaluer({ base, elements: [fiole], ranger: async (_corps, i) => [{ meshes: { flacon: i.map(() => POSEE) }, offrants: [], os: OS }] })).rejects.toThrow(/mesh rangé « flacon » absent de l’élément 1/);
   });
 });

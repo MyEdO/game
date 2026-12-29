@@ -1,29 +1,17 @@
-/** L'encadré d'un PNJ dans une page et à l'impression. MyEdO/game#5236 */
-import { encadreImprime, PAPIER } from '../kit/encadreImprime';
-import { renvoi } from '../kit/compendium';
+/** L'encadré imprimé d'un PNJ, et l'entrée du catalogue en HTML. MyEdO/game#5236 */
+import { encadreImprime } from '../kit/encadreImprime';
 import { monnaie } from '../kit/figures';
-import { apercuDe, esc } from '../kit/kit';
-import { ligneDeListe, puce } from '../kit/listes';
+import { esc } from '../kit/kit';
+import { prose } from '../kit/pages';
 import { tableauDeSaisie } from '../kit/saisies';
-import { etiquette, ligne, nom, rubrique, sousTitre } from '../kit/textes';
-import { t } from '../../src/i18n';
-import {
-  apercuDuTerme, blocsDe, colonnes, contenuSurPapier, descriptionDe, DESCRIPTIONS_D_OFFICE, nu, SANS_COMPLEMENT, sections, SORTES_DE_PIECES,
-  type Complements, type Descriptions, type Entree, type Habillage, type Renvoi,
-} from '../../src/hote/ficheDePnj';
+import { ligne, nom, sousTitre } from '../kit/textes';
+import { tableDuLivre } from '../../src/hote/texteDuLivre';
+import { contenuSurPapier, SORTES_DE_PIECES, type Complements, type Habillage } from '../../src/hote/ficheDePnj';
 
-type Fiche = Parameters<typeof colonnes>[0];
+type Fiche = Parameters<typeof contenuSurPapier>[0];
 
-/** Le texte Markdown `md` du catalogue en paragraphes, son gras et son italique rendus, échappé. */
-const prose = (md: string): string => md.split(/\n{2,}/).map((p) => `<p>${esc(p.trim())
-  .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*\s][^*]*)\*/g, '<i>$1</i>').replace(/\n/g, '<br>')}</p>`).join('');
-
-/** Le terme `libelle` en HTML : s'il renvoie au catalogue, son aperçu au survol, sa fiche au clic (`data-renvoi`). */
-function terme(libelle: string, r: Renvoi | null | undefined, c: Complements): string {
-  if (!r) return esc(libelle);
-  const apercu = apercuDe(apercuDuTerme(libelle, c.lire(r)));
-  return renvoi(esc(libelle), { attrs: `tabindex="0" role="button" data-renvoi="${esc(`${r.categorie}:${r.id}`)}"${apercu}` });
-}
+/** Le texte Markdown `md` du catalogue, `cle` au relevé : ses paragraphes, ses listes et ses tables (`tableDuLivre`). */
+export const texteDuCatalogue = (md: string, cle: string): string => prose([md], cle, { table: tableDuLivre });
 
 /** Les pièces d'une somme `m` : or, argent, cuivre, la nulle tue, tout à zéro au sou de cuivre. */
 function pieces(m: Partial<Fiche['bourse']>): string {
@@ -34,39 +22,6 @@ function pieces(m: Partial<Fiche['bourse']>): string {
 
 /** Les mêmes données pour Word et pour le papier. */
 export const ficheSurPapier = (f: Fiche, h?: Habillage, c?: Complements) => encadreImprime(contenuSurPapier(f, h, c));
-
-/** Les lignes HTML des entrées `liste` d'une section : chaque groupe en une ligne de ses termes, puis leurs descriptions ;
- *  chaque autre entrée en une ligne de liste, sa description sous elle. */
-function lignesDe(liste: readonly Entree[], c: Complements, d: Descriptions): string {
-  return blocsDe(liste).map((b) => {
-    if (!Array.isArray(b)) {
-      const desc = descriptionDe(b, c, d);
-      const precision = [b.precision?.termes.map((x) => terme(x.libelle, x.renvoi, c)).join(b.precision.sep), desc ? `<span class="description">${esc(nu(desc))}</span>` : ''].filter(Boolean).join('<br>');
-      return ligneDeListe({ marque: puce(), nom: terme(b.nom, b.renvoi, c), precision, fin: b.valeur === undefined ? '' : etiquette({ texte: esc(b.valeur), variante: 'compte' }) });
-    }
-    const descriptions = b.flatMap((e) => { const desc = descriptionDe(e, c, d); return desc ? [`<p class="description"><b>${esc(e.nom)} :</b> ${esc(nu(desc))}</p>`] : []; });
-    return `<div class="groupe-de-termes">${b[0].groupe ? `<b>${esc(b[0].groupe)} :</b> ` : ''}${b.map((e) => terme(e.nom, e.renvoi, c)).join(', ')}${descriptions.join('')}</div>`;
-  }).join('');
-}
-
-/** Le papier de l'encadré, aux teintes de l'imprimé, que lit `ficheDePnj.css`. */
-const TEINTES = `--imprime-encre:${PAPIER.encre};--imprime-fond:${PAPIER.fond};--imprime-bord:${PAPIER.bord};--imprime-filet:${PAPIER.filet};--imprime-bandeau:${PAPIER.bandeau}`;
-
-/** La fiche `f` en HTML, sur son papier : son nom, le sous-titre, l'apparence et la description de l'habillage `h`,
- *  son profil, sa bourse si `h.bourse`, chaque section non vide, ses notes, la source de son profil ; `c` : ce qu'elle
- *  lit hors de la fiche du noyau. */
-export function ficheEnHtml(f: Fiche, h: Habillage = {}, c: Complements = SANS_COMPLEMENT): string {
-  const d = h.descriptions ?? DESCRIPTIONS_D_OFFICE;
-  const cols = colonnes(f);
-  const profil = tableauDuProfil(cols);
-  const corps = sections(f, c, d).map(({ cle, bandeau, liste }) => `<section data-section="${cle}">${rubrique({ texte: esc(bandeau) })}${lignesDe(liste, c, d)}</section>`).join('');
-  const bourse = !h.bourse ? '' : `<div class="bourse" data-section="bourse">${rubrique({ texte: esc(t('ecran.bourse')), fin: pieces(f.bourse) })}</div>`;
-  const source = f.source ? sousTitre({ texte: esc(t('ecran.statbloc.source', { source: f.source.libelle })) }) : '';
-  const tete = `${h.apparence ? `<p class="apparence" data-section="apparence">${esc(h.apparence)}</p>` : ''}${h.description ? `<p class="description" data-section="description"><i>${esc(h.description)}</i></p>` : ''}`;
-  const notes = h.notes ? `<div class="notes" data-section="notes">${rubrique({ texte: 'Notes' })}<p>${esc(h.notes)}</p></div>` : '';
-  const valeur = c.valeur === undefined ? '' : `<div data-section="valeur">${ligne({ libelle: 'Valeur', valeur: String(Math.round(c.valeur)), format: 'nombre' })}</div>`;
-  return `<div class="fiche-de-pnj" style="${TEINTES}">${nom({ texte: esc(f.nom) })}${h.sousTitre ? sousTitre({ texte: esc(h.sousTitre) }) : ''}${tete}${profil}${valeur}${bourse}${corps}${notes}${source}</div>`;
-}
 
 type Profil = readonly [string, string | number][];
 const tableauDuProfil = (cols: Profil) =>
@@ -88,9 +43,9 @@ export interface FicheDuCatalogue {
 export function ficheDuCatalogue(f: FicheDuCatalogue): string {
   const faits = f.faits.map(([libelle, v]) => ligne({ libelle: esc(libelle), valeur: typeof v === 'string' ? esc(v) : pieces(v) })).join('');
   const corps = (f.sections ?? []).map((s) => ('texte' in s
-    ? `<div class="qualite"><b>${esc(s.titre)}</b> ${prose(s.texte)}</div>`
+    ? `<div class="qualite"><b>${esc(s.titre)}</b> ${texteDuCatalogue(s.texte, s.titre)}</div>`
     : `<div class="niveau"><div class="rub">${esc(s.titre)}</div>${s.lignes.map(([l, v]) => ligne({ libelle: esc(l), valeur: esc(v), variante: 'empilee' })).join('')}</div>`)).join('');
   return `<div class="fiche-du-codex">${nom({ texte: esc(f.titre), taille: 'petit' })}${faits}${f.profil ? tableauDuProfil(f.profil) : ''}${
     f.traits?.length ? ligne({ libelle: 'Traits', valeur: esc(f.traits.join(', ')) }) : ''}${corps}${
-    f.texte ? `<div class="texte">${prose(f.texte)}</div>` : ''}${f.source ? sousTitre({ texte: esc(f.source) }) : ''}</div>`;
+    f.texte ? `<div class="texte">${texteDuCatalogue(f.texte, 'texte')}</div>` : ''}${f.source ? sousTitre({ texte: esc(f.source) }) : ''}</div>`;
 }

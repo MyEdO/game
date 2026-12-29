@@ -27,7 +27,7 @@ describe('carriereAuJet — au jet, la rangée de la colonne atteinte (LDB 05 l.
 
   it('la table se tire au `die` de la colonne, jamais à un d100 recopié', () => {
     const sous = catalogueDeCreationAuDe('humain', 4);
-    expect(tableDeCarrieres(humain.refCareer, false, sous).die).toMatchObject({ n: 1, sides: 4 });
+    expect(tableDeCarrieres(humain.refCareer?.id, false, sous).die).toMatchObject({ n: 1, sides: 4 });
     expect(new Set([1, 2, 3, 4].map((jet) => carriereAuJet(humain, false, jet, sous).id)), 'un 1d4 n’atteint que les rangées de 1 à 4').toEqual(new Set(['agitateur', 'artisan']));
   });
 });
@@ -43,7 +43,7 @@ describe('carriereAuJet avec la portion : l’étendue qu’elle couvre est remp
   });
 
   it('avec la portion, la table garde le dé de sa colonne', () => {
-    expect(tableDeCarrieres(humain.refCareer, true, catalogueDeCreationAuDe('humain', 6)).die).toMatchObject({ n: 1, sides: 6 });
+    expect(tableDeCarrieres(humain.refCareer?.id, true, catalogueDeCreationAuDe('humain', 6)).die).toMatchObject({ n: 1, sides: 6 });
   });
 });
 

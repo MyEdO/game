@@ -56,8 +56,6 @@ import type { Bouton, Choix, Formulaire, Ligne } from '../elements';
 import { boutonDEdition, formulaireDuPorteur } from './champs';
 import { formulaireDuNom, identifiantsDesActions, formulaireDeLaTroupe, elementsDuTirage, couverture } from './formulaires';
 import { nomALEcran } from './selection';
-import type { ZonesDeLEditeur } from './zones';
-import { pionsDuPlacement } from './placement';
 
 /** Les couches de la vue de la scène éditée de `s` (`vueDeLaScene`), dans l'ordre. */
 export const couchesDeLaVue = (s: SessionDEdition): number[] => vueDeLaScene(s).layers.map((l) => l.z).sort((a, b) => a - b);
@@ -344,23 +342,7 @@ function sorts(s: SessionDEdition, ent: Scene['entities'][number]): Ligne[] {
   return listesDeSorts(fiche, s.catalogue).length ? [ligne('sorts/connus', t('ecran.editeur.sorts.connus', { liste: liste(fiche.spells ?? []) }))] : [];
 }
 
-export const retirerLEntite = (libelle = t('ecran.editeur.inspecteur.supprimer')) =>
-  boutonDEdition('entite/supprimer', libelle, { geste: 'supprimer' });
-
-/** Le pion choisi de la rencontre `combat` : son nom, son camp, le retirer de la scène. MyEdO/game#6787, MyEdO/game#7507 */
-export function inspecteurDuPion(s: SessionDEdition, combat: string | null): ZonesDeLEditeur['editeur.inspecteur'] {
-  const pion = pionsDuPlacement(s, combat).find((p) => p.choisi);
-  if (!pion) return [];
-  const camp = (cle: 'ennemi' | 'allie', libelle: string, presse: boolean) =>
-    boutonDEdition(`pion/${cle}`, libelle, { geste: 'membre', patch: { rencontre: combat, camp: cle } }, presse);
-  return [
-    ligne('pion', pion.nom),
-    choix('pion/camp', t('ecran.editeur.placement.camp'), [
-      camp('ennemi', t('ecran.editeur.placement.adversaire'), pion.camp === 'ennemi'), camp('allie', t('ecran.editeur.rencontre.allie'), pion.camp === 'heros'),
-    ]),
-    retirerLEntite(t('ecran.editeur.inspecteur.retirer')),
-  ];
-}
+const retirerLEntite = () => boutonDEdition('entite/supprimer', t('ecran.editeur.inspecteur.supprimer'), { geste: 'supprimer' });
 
 /** Les rencontres du personnage `ent` de la session `s` : dans chacune, enrôlé ou non, ennemi ou allié, piloté par l'IA
  *  s'il est allié ; l'enrôler dans une rencontre neuve. */

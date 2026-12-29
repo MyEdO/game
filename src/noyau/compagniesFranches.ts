@@ -19,7 +19,8 @@ import { nomDe } from '../engine/nom';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { peutTenter, testValue } from '../engine/skills';
 import { getTestPolicy } from '../engine/testPolicy';
-import { cibleDuTest, drDesCentDes, probabiliteDeReussite } from '../engine/tests';
+import { cibleDuTesteur } from '../engine/conditions';
+import { drDesCentDes, probabiliteDeReussite } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import { estimeDuChef, estRival, loyauteDuChef } from '../engine/vieDeChef';
 import { garanti } from '../lib/garanti';
@@ -134,7 +135,7 @@ function jetsDe(s: EnJeu, membres: readonly Combatant[], id: 'commander' | 'defi
   const { skill, difficulty } = testDeRegle(REGLE_DES_FRANCHES.id, id, s.catalogue);
   return membres.filter((h) => peutTenter(h, { skill }, s.catalogue)).map((h) => {
     const valeur = testValue(h, { skill }, undefined, s.catalogue);
-    const cible = cibleDuTest(valeur, difficulty);
+    const cible = cibleDuTesteur(h, { skill }, difficulty, s.catalogue);
     return { valeur, cible, dr: drDesCentDes(cible, s.catalogue) };
   });
 }

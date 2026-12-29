@@ -322,13 +322,20 @@ export function domaineDuLancement(c: Combatant, spell: SortAuDomaine, cat: Cata
     ?? possibles[0] ?? spell.domain?.id ?? entreeDe('spells', spell.id, cat)?.ventsDeMagie?.[0];
 }
 
-/** Ce que `domaineDuLancement` lit d'un sort : son id au catalogue et son Domaine. */
-type SortAuDomaine = { id?: string; domain?: { id: string } };
+/** Ce que `domaineDuLancement` lit d'un sort : son id au catalogue et son Domaine ; `auDomaineDuLancement`, son NI. */
+type SortAuDomaine = { id?: string; domain?: { id: string }; cn?: number | null };
 
-/** `spell` rendu au Domaine où `c` le lance (`domaineDuLancement`), pour les lecteurs d'attributs de Domaine. */
+/** Les parts que deux lanceurs unissent dans `spell`, vides d'un Sort qu'un seul lance. VDM 15 l.407 */
+export const partsDuSort = (spell: SortAuDomaine, cat: Catalogue): NonNullable<SpellData['parts']> => entreeDe('spells', spell.id, cat)?.parts ?? [];
+
+/** `spell` se lance-t-il : il a un NI imprimé, ou une part à NI par Domaine (`partsDuSort`). LDB 46 l.20 ; VDM 15 l.407 */
+export const aUnNi = (spell: SortAuDomaine, cat: Catalogue): boolean => spell.cn != null || partsDuSort(spell, cat).length > 0;
+
+/** `spell` rendu au Domaine où `c` le lance (`domaineDuLancement`), au NI de sa part d'un Sort uni (`partsDuSort`). VDM 15 l.407 */
 export function auDomaineDuLancement<S extends SortAuDomaine>(c: Combatant, spell: S, cat: Catalogue = catalogueDuProcessus()): S {
   const id = domaineDuLancement(c, spell, cat);
-  return id === spell.domain?.id ? spell : { ...spell, domain: id ? { id } : undefined };
+  const part = spell.cn === null ? partsDuSort(spell, cat).find((p) => p.id === id) : undefined;
+  return id === spell.domain?.id && !part ? spell : { ...spell, domain: id ? { id } : undefined, ...(part && { cn: part.cn }) };
 }
 
 /** Un Sort payé est-il une prise de plus du Talent `t` (`unePrise`) ? Un Rituel ne coûte que ses PX imprimés.
@@ -602,7 +609,7 @@ function lectureAuGrimoire(c: Combatant, cat: Catalogue): (spell: SpellData) => 
   const oublies = sortsOublies(c);
   const groupes = groupesDe(c, cat);
   const talents = casterTalents(c, cat).filter((ct) => !ct.apprentissage?.domains);
-  return (spell) => ecrits.has(spell.id) && spell.famille === 'arcane' && spell.cn != null && !disponibles.has(spell.id) && !oublies.has(spell.id)
+  return (spell) => ecrits.has(spell.id) && spell.famille === 'arcane' && aUnNi(spell, cat) && !disponibles.has(spell.id) && !oublies.has(spell.id)
     && talents.some((ct) => talentOuvre(ct, spell, cat)) && sortAccessible(groupes, spell, cat) && canaliseSesVents(c, spell, cat);
 }
 

@@ -18,7 +18,7 @@ from poids import peau_lineaire
 from silhouettes import surface_ramenee
 
 UV_EXPORTEE = 0
-"""Le calque UV que l'export glTF écrit en `TEXCOORD_0`, que lisent les textures des matériaux du pack et Godot (UV1)."""
+"""Le calque UV que l'export glTF écrit en `TEXCOORD_0`, que lisent les textures des matériaux du pack et le jeu."""
 DILATATION = 8
 """Texels de marge peints autour de chaque îlot UV recouché, pour que les mipmaps ne mêlent pas le fond à l'îlot."""
 NORMALE_PLATE = (0.5, 0.5, 1.0, 1.0)

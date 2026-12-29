@@ -5,9 +5,9 @@ import { zonesDeLEditeur } from '../../src/hote/editeur/vues';
 import type { Bouton, Choix, Element, Entite, Formulaire, Jeu, JoueurDuSalon, Ligne } from '../../src/hote/elements';
 import { emptyNarratif, emptyScene, ouvrirLEdition } from '../../src/noyau/index';
 import type { ProjetDEdition } from '../../src/noyau/sceneEditLecture';
-import { CADRES, PLACES } from './ecran';
+import { CADRES, ecran, PLACES } from './ecran';
 import { brancherLesElements, jeuDuClic, type DessinsDeLHote } from './elements';
-import { GABARITS, monterLeGabarit } from './gabarits';
+import { GABARITS, monterLeGabarit, type EcranMonte } from './gabarits';
 
 /** Les dessins de l'hôte de test : chaque dessin vide, un plan sans motif. */
 const DESSINS: DessinsDeLHote = {
@@ -26,6 +26,15 @@ const ligne = (id: string, texte: string): Ligne => ({ type: 'ligne', id, ton: '
 /** Le cadre posé au rôle `role`, `null` s'il n'est pas posé. */
 const cadreAuRole = (page: HTMLElement, role: keyof typeof CADRES) => page.querySelector(`.place-cadre[data-rect="${CADRES[role].join(' ')}"]`);
 afterEach(() => { document.body.innerHTML = ''; });
+
+it('un écran monté se lit comme une chaîne ; ni une chaîne ni le retour d’`ecran` n’en est un', () => {
+  const chaine: string = monterLeGabarit('enTeteDuGroupe', { texte: 'En route' }, DESSINS);
+  // @ts-expect-error — une chaîne n'est pas un écran monté
+  const libre: EcranMonte = '<div></div>';
+  // @ts-expect-error — `ecran` ne monte aucun gabarit
+  const nu: EcranMonte = ecran({ nom: 'Libre', cadres: '' });
+  expect([chaine, libre, nu].every((x) => typeof x === 'string')).toBe(true);
+});
 
 it('la table des gabarits est sérialisable', () => {
   expect(JSON.parse(JSON.stringify(GABARITS))).toEqual(GABARITS);

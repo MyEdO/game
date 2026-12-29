@@ -11,7 +11,7 @@ coffre et siège du cocher, garde-corps, marchepied sur consoles ; plateau à ba
 et ses accessoires fixes, une coque sans ponts n'ayant aucun plan qui pose des décors : deux malles sanglées de fer
 dans la galerie, deux lanternes de laiton aux coins de la caisse. Hors du GLB : l'attelage (créatures), le cocher (un
 personnage).
-Aucun poste : un poste monte une pièce de siège à un bord (`postesMontes`, `hotes/godot/pont/atelier.ts`), ce que le
+Aucun poste : un poste monte une pièce de siège à un bord (`postesMontes`), ce que le
 siège du cocher n'est pas.
 
 Matières : `bois-chene` pour le train et la caisse, le catalogue n'ayant pas de bois peint ; la caisse a son

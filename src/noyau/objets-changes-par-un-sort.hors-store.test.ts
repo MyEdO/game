@@ -21,7 +21,7 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { ouvrirLeRepos } from './restFlow';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { carteEcrite } from './worldMap';
-import { purgeClockEffects } from './upkeep';
+import { purgeClockEffects } from './entretien/horloge';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { bourseBrass, withBourseMoney } from '../engine/bourse';
 import { fromBrass } from '../engine/money';

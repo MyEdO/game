@@ -18,7 +18,7 @@ import type { Bouton, Ligne } from '../elements';
 import type { ZonesDeLEditeur, RepereDeLEdition } from './zones';
 import { zonesDeLaScene, refusDEnregistrer } from './projet';
 import { zonesDeLaCarte } from './carte';
-import { boutonDEdition, dupliquer } from './champs';
+import { boutonDEdition } from './champs';
 import { logique } from './logique';
 import { inspecteurDeLaSession } from './scene';
 import { nomALEcran } from './selection';
@@ -54,14 +54,6 @@ export function reperesDuPlan(s: SessionDEdition) {
   if (!carte) return {};
   const { places, routes, label, id } = carte;
   return { titre: label || id, routes: routes.map((r) => ({ ...r, mer: procedureDeLaVoie(r.voie?.id) === 'mer' })), taille: `${places.length} lieu${places.length > 1 ? 'x' : ''} · ${routes.length} route${routes.length > 1 ? 's' : ''}` };
-}
-
-/** Les zones natives du placement ; le projet y ajoute le titre, la sortie et l'inspecteur du pion choisi. */
-export function zonesDuPlacement(s: SessionDEdition): ZonesDeLEditeur {
-  return {
-    ...ZONES_VIDES, 'editeur.historique': historique(s), 'editeur.presse': [dupliquer(s, t('ecran.editeur.placement.aucun'))],
-    'editeur.pointee': [ligne('aide', t('ecran.editeur.placement.aide'))],
-  };
 }
 
 /** Les zones de l'éditeur de la session `s` : l'historique, le menu Fichier, la logique, l'inspecteur et la validation,

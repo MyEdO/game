@@ -31,6 +31,7 @@ import {
   type VivresDUnePlace,
 } from '../engine/siegeDUnePlace';
 import { peutTenter, testValue } from '../engine/skills';
+import { cibleDuTesteur } from '../engine/conditions';
 import { cibleDuTest, drDesCentDes, estJete } from '../engine/tests';
 import { currentSeason } from '../engine/travelStages';
 import { garanti } from '../lib/garanti';
@@ -349,7 +350,7 @@ export function chancesDeSommer(s: EnJeu, compagnie: IdDeCompagnie, lieu: IdDeLi
     return consent.get(menace)!;
   };
   return Math.max(0, ...membresDebout(s, compagnie).filter((h) => peutTenter(h, { skill: sommer.skill }, cat)).map((h) => {
-    const des = drDesCentDes(cibleDuTest(testValue(h, { skill: sommer.skill }, undefined, cat), sommer.difficulty), cat);
+    const des = drDesCentDes(cibleDuTesteur(h, { skill: sommer.skill }, sommer.difficulty, cat), cat);
     return Math.round(des.reduce((n, dr) => n + siens.filter((contre) => cede(dr - contre)).length, 0) / 100);
   }));
 }

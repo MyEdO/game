@@ -56,6 +56,13 @@ export const plageDeSousTirageSchema = structureDuDomaine(
   { raison: 'la fourchette du sous-tirage d’un signe (Étoile du Sorcier), que seul le tableau des signes astrologiques compose', ticket: 5892 },
 );
 
+/** Rangée d'une table de Mutations : la Mutation tirée, et la table qu'elle fait tirer à son tour. LDB 19 l.83 ; EDOC 12 l.63-139 */
+export const rangeeDeMutationSchema = structureDuDomaine(ref('mutation', {
+  min: nommerNoeud(plageEntiereSchema.shape.min, { nom: nomDeBorne('min') }),
+  max: nommerNoeud(plageEntiereSchema.shape.max, { nom: nomDeBorne('max') }),
+  sousTable: nommerNoeud(ref('mutationTable').optional(), { nom: 'sous-table tirée' }),
+}), { raison: 'une Mutation tirée qui renvoie à une autre table de Mutations, que seules ces tables composent', ticket: 2968 });
+
 /** JOUR DU CALENDRIER impérial hors intercalaire : index 0-based du mois (`calendarMonths`) et jour 1-based
  *  (`DateDuCalendrier`, `engine/clock.ts`), jugé au parse sous le catalogue : le mois et son jour existent. Composé tel
  *  quel par l'ouverture d'une saison (`weather.json`) et par l'échéance d'horloge (`scheduleShape.atDate`). EDO 12 l.32-47 */

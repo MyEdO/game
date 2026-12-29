@@ -15,7 +15,6 @@ import { ErreurDeGeste } from './partie';
 export type OuvertureDuSalon = null | { enCours: 'heberger' | 'rejoindre' } | { echec: string };
 
 /**
- * @contrat Vue
  * Les zones du salon, que la méthode `salon` rend avec ou sans partie ouverte. Elle reçoit, lus dans les zones d'avant
  * le geste :
  * - les formulaires « Héberger » et « Rejoindre », chacun par son verbe et une chaîne par champ ;

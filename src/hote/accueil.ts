@@ -5,11 +5,10 @@ import { t, type MsgKey } from '../i18n';
 import type { IconId, IdDeCouche } from '../noyau/index';
 import type { Stockage } from '../lib/stockage';
 import { composerLeJeu } from './catalogue';
-import { bouton, entite, instantDeJeu, ligne, type Bouton, type Entite, type EntreeDeLAccueil, type ZoneDuKit } from './elements';
+import { bouton, entite, instantDeJeu, ligne, type Bouton, type Entite, type EntreeDeLAccueil } from './elements';
 import { AUTO_SLOT, SAVE_SLOTS, lireLaSauvegarde, type JeuQuiRelitSesSauvegardes } from './sauvegardes';
 
 /**
- * @contrat Vue
  * La zone de l'accueil, que la méthode `accueil` rend.
  */
 export interface ZonesDeLAccueil {
@@ -28,10 +27,10 @@ export interface TitreDuJeu { sur: string; nom: string; campagne: string; decor?
 /** Les zones de l'écran titre, que le kit monte devant les entrées de l'accueil (`GABARITS.accueil`). */
 export interface ZonesDeLEcranTitre {
   /** le jeu en entité, nommée de son nom : son sur-titre (`sur`) et sa campagne (`campagne`) en lignes, son `decor` en paysage. */
-  'accueil.titre': ZoneDuKit<Entite[]>;
+  'accueil.titre': Entite[];
   /** « Continuer », quand un emplacement du stockage porte une sauvegarde : son `jeu` `{ charger }` porte l'emplacement
    *  de la plus récente, sa `page` l'instant de jeu de celle-ci (`instantDeJeu`). */
-  'accueil.reprise': ZoneDuKit<Bouton[]>;
+  'accueil.reprise': Bouton[];
 }
 
 const LIBELLES = {

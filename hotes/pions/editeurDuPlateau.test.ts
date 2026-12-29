@@ -2,7 +2,7 @@
 /** L'éditeur du plateau des pions (MyEdO/game#6548) joue la session d'édition par la porte du pont : l'appui sur une
  *  case levée y pose l'entité et son repère à sa place, l'appui sur un décor vise la case du décor, le glissé déplace
  *  la sélection d'un seul geste par case et se relâche même hors du plateau, un identifiant déjà porté se refuse, dit,
- *  la session inchangée, et un formulaire incomplet se tait comme dans l'éditeur Godot ; la page reçoit la session dès
+ *  la session inchangée, et un formulaire incomplet se tait ; la page reçoit la session dès
  *  l'ouverture et joue par `jouer` la même porte que les boutons, son refus dit comme le leur (MyEdO/game#6549). */
 import { afterEach, describe, expect, it } from 'vitest';
 import { editer, emptyNarratif, emptyScene, ouvrirLEdition, sceneEditee, type Scene, type SessionDEdition } from '../../src/noyau/index';

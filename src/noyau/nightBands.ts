@@ -9,7 +9,7 @@
  * CLÉ d'une bande = (entrée de RÈGLE, JOUR). Le jour EN FAIT PARTIE : `runDailyUpkeep` boucle sur les
  * journées franchies (`upkeep.ts`), donc un saut de 3 jours émet 3 Tests de Dessoûlage pour le MÊME
  * héros — trois rangées de même id dans une seule bande seraient INJOIGNABLES (les surfaces de rangée
- * keyent par id nu : `rollFlowFactory`, `CascadeModal`). Filet de dernier recours au même endroit :
+ * keyent par id nu : `fluxDeJet`, `CascadeModal`). Filet de dernier recours au même endroit :
  * une rangée dont l'id est DÉJÀ pris ouvre une bande de plus (deux Convalescences échéant le même jour
  * chez le même héros), jamais un doublon.
  *

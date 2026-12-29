@@ -365,7 +365,7 @@ describe('les fiches qu’un personnage nomme se lisent sous le catalogue de la 
     const PRETIRE = 'pretire-de-la-suite';
     const pretire: NonNullable<LivreDeTest['pregens.json']>[number] = {
       ...FICHE_DE_HEROS_DE_TEST, id: PRETIRE, type: 'pregens', label: PRETIRE, desc: 'Prétiré de la suite.', source: { book: 'LDB', page: 1 },
-      xp: 0, motivation: 'curieux', age: 29, sex: 'M', richesse: { monnaie: 'brass', count: { fixed: 1 } },
+      xp: 0, motivation: { id: 'curieux' }, age: 29, sex: 'M', richesse: { monnaie: 'brass', count: { fixed: 1 } },
     };
     const cat = catalogueAvec({ 'creatures.json': [fiche(FICHE)], 'pregens.json': [pretire] });
     const s = ouverteSous(cat, bassin({ ...posee, statblock: { type: 'statblock', label: 'P', char: { B: 10 } }, combat: { randomChars: true, hiddenUntilCombat: true } }), 'f');
@@ -427,7 +427,7 @@ describe('l’outil personnage se lit sous le catalogue de la session (`fichesDe
   /** Une espèce déclarée par la suite, aux valeurs neutres, dont le profil standard (`LDB 77 l.7`) est `STANDARD`. */
   const espece: NonNullable<LivreDeTest['species.json']>[number] = {
     id: 'espece-de-la-suite', type: 'species', label: 'Espèce de la suite', source: { book: 'LDB', page: 1 },
-    refChar: 'humain', refCareer: 'humain', movement: 4,
+    refChar: { id: 'humain' }, refCareer: { id: 'humain' }, movement: 4,
     fate: { fate: 0, resilience: 0, extra: 0 }, skills: [], talents: [], grantGroups: [],
     baseChar: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
     profilStandard: { id: idDeFixture('creature', STANDARD) },

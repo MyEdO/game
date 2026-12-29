@@ -6,7 +6,7 @@ import { memoParIdentite } from '../../src/lib/memoParIdentite';
 import {
   motsDuFiltre, pageDAtelier, pourLeFiltre, type ProjetDAtelier, type BaseDuPersonnage, type DonneesDuCatalogue, type EncadreDAtelier,
   type OngletDAtelier, type SaisieDAtelier, type SourceDeListe,
-  type BilanDeLaRencontre, type LieuDAtelier,
+  type BilanDeLaRencontre, type FicheLue, type LieuDAtelier,
 } from '../../hotes/pions/pageDAtelier';
 import { enListe } from '../../src/lib/enListe';
 import { pluriel, t } from '../../src/i18n';
@@ -67,6 +67,7 @@ import {
   auxTalentsDeCarriere,
   auTraitDAuteur,
   avecLeTrait,
+  auxTraitsPrecises,
   avecLeTalent,
   blessuresCalculees,
   carrieresOuvertes,
@@ -75,6 +76,7 @@ import {
   competencesDuPersonnage,
   dEspece,
   editionDeLaRencontre,
+  type Equipe,
   duSexe,
   especeDuPersonnage,
   especesDeCreation,
@@ -85,7 +87,9 @@ import {
   fautesDuPersonnage,
   ficheDeProfil,
   ficheDIndividuNomme,
+  ficheDeSceneDe,
   ficheDuPersonnage,
+  figureDuPersonnage,
   grilleDuPersonnage,
   leve,
   libelleDe,
@@ -133,12 +137,13 @@ import {
   type SessionDEdition,
   type Statbloc,
 } from './atelier';
-import { convertirLExportV1 } from './conversion-v1';
 import {
   DESCRIPTIONS_D_OFFICE,
   LONGUEURS,
   SORTES_DE_DESCRIPTIONS,
   SORTES_DE_PIECES,
+  SANS_COMPLEMENT,
+  sortesDecrites,
   termeDuCodex,
   type Complements,
   type Descriptions,
@@ -175,6 +180,7 @@ import {
   type PnjGarde,
   type Lecture,
   type RencontreGardee,
+  REFUS_DE_LA_VERSION_1,
 } from './mesPnj';
 import { gestesDesRencontres } from './gestesDesRencontres';
 import { reunir } from './reunion';
@@ -193,7 +199,7 @@ const TITRES_DU_BLOC_DE_BASE: Record<Mode, string> = { profil: 'Profil', carrier
 
 /** Les onglets de la saisie. MyEdO/game#5814, MyEdO/game#6541 */
 type Onglet = OngletDAtelier['onglet'];
-const ONGLETS: [Onglet, string][] = [['identite', 'Identité'], ['caracteristiques', 'Caractéristiques'], ['talents', 'Talents'], ['equipement', 'Équipement'], ['magie', 'Magie'], ['origine', 'Origine']];
+const ONGLETS: [Onglet, string][] = [['identite', 'Identité'], ['caracteristiques', 'Caractéristiques'], ['talents', 'Talents et traits'], ['equipement', 'Possessions'], ['magie', 'Magie'], ['origine', 'Origine']];
 
 /** Les colonnes du tableau des possessions de chaque Catégorie du Compendium, chacune un fait de leur fiche (`Groupe` :
  *  la seconde part de leur sous-titre) ; une autre Catégorie et les objets hors catalogue montrent l'Encombrement.
@@ -260,14 +266,12 @@ interface Etat {
   /** Les rencontres du document (MyEdO/game#6549). */
   rencontres: RencontreGardee[];
   recherche: string;
-  /** L'ordre de Mes personnages (MyEdO/game#5817). */
-  tri: Tri;
   /** Ce que « Garder en troupe » garde (MyEdO/game#5817). */
   troupe: { nombre: number; nomsDifferents: boolean; varies: boolean };
   /** Ce que dit le dernier combat de chaque rencontre, par son nom (MyEdO/game#5817, MyEdO/game#6541). */
   bilans: Map<string, BilanDeLaRencontre>;
-  /** Les adversaires d'une rencontre jouée se tiennent aussi à la main (MyEdO/game#6541). */
-  ennemisALaMain: boolean;
+  /** Les camps d'une rencontre jouée que dirige le joueur (MyEdO/game#6541). */
+  aLaMain: Record<Equipe, boolean>;
   /** Les rangs choisis dans Mes personnages, absents hors de la sélection. */
   choisis?: Set<number>;
   message: string;
@@ -284,14 +288,11 @@ interface Etat {
 
 /** Les gestes d'où sort un personnage neuf. MyEdO/game#7794 */
 const NAISSANCES: ReadonlySet<string> = new Set(['auHasard', 'unAutre', 'partirDeRien', 'quelPnj']);
-/** Les ordres de Mes personnages, et leur titre. MyEdO/game#5817 */
-type Tri = 'ajout' | 'nom' | 'carriere';
-const TRIS: [Tri, string][] = [['ajout', 'Ajout'], ['nom', 'Nom'], ['carriere', 'Carrière']];
 /** Le titre de chaque cadenas, sur le champ qu'il fige. MyEdO/game#5817 */
 const TITRES_DES_CADENAS: Record<Cadenas, string> = { profil: 'le profil ou l’espèce', carriere: 'la carrière', classe: 'la classe de la carrière', niveau: 'le Niveau', nom: 'le nom', genre: 'le genre', dieu: 'le dieu' };
 
 
-/** Le nombre de personnages gardés à partir duquel leur liste se filtre et se trie. */
+/** Le nombre de personnages gardés à partir duquel leur liste se filtre. */
 const SEUIL_DU_FILTRE = 8;
 
 /** Le parcours de `ent` : celui de sa fiche de héros, ou le sien. */
@@ -338,7 +339,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
   const e: Etat = {
     ouvert: false, ent: personnageDuProfil(premier, 'pnj-0'), mode: 'profil', profil: premier, ignorer: false, tirage: 0,
     notes: '', sousTitre: '', apparence: '', description: '', apparenceDansLEncadre: false, notesDansLEncadre: false, bourseDansLEncadre: false,
-    descriptions: DESCRIPTIONS_D_OFFICE, mes: lu.pnj, rencontres: lu.rencontres, recherche: '', tri: 'ajout', troupe: { nombre: 5, nomsDifferents: true, varies: true }, bilans: new Map(), ennemisALaMain: false,
+    descriptions: DESCRIPTIONS_D_OFFICE, mes: lu.pnj, rencontres: lu.rencontres, recherche: '', troupe: { nombre: 5, nomsDifferents: true, varies: true }, bilans: new Map(), aLaMain: { allie: true, ennemi: false },
     message: '', aide: cleDAide(aidesDeCreation()[0]), niveauDAide: 1,
   };
 
@@ -513,6 +514,10 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     return 'fiche' in r ? { fiche: r.fiche, habillage: habillageDe(p), complements: complementsDe(p, r.fiche) } : { fautes: r.fautes.map((x) => fauteLisible(x)) };
   };
 
+  /** La fiche en scène de `p` à sa chose `objet`, et ce que l'Atelier garde de lui. */
+  const ficheEnSceneDe = ({ entite, description, apparence, notes }: PnjGarde, objet?: string): FicheLue =>
+    ficheDeSceneDe(entite, [description, apparence, notes].flatMap((x) => x || []), objet);
+
   /** Le cadenas du champ `cle` d'un personnage venu du hasard : figé, « Un autre » ne le tire pas (MyEdO/game#5817). */
   const verrou = (cle: Cadenas) => e.cadenas && { cle, titre: TITRES_DES_CADENAS[cle], fige: e.cadenas.has(cle) };
 
@@ -564,7 +569,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
           };
         }
         return {
-          onglet, modes: MODES, mode: e.mode, aReprendre: !!brouillonSuivi(), profil: base, recapitulatif: recapitulatif(), aides: aides(), gabarits: gabarits(),
+          onglet, modes: MODES, mode: e.mode, aReprendre: !!brouillonSuivi(), profil: base, aides: aides(), gabarits: gabarits(),
           variation: e.mode !== 'heros' ? [ficheDIndividuNomme(ent) ? t('ecran.editeur.combat.tirageDuNomme') : undefined, !!ent.combat?.randomChars] : undefined,
         };
       }
@@ -580,7 +585,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       case 'talents': return {
         onglet, carriere: talentsDeCarriere(),
         ...(sb ? { statbloc: { talents: sorteDuStatbloc(sb, SORTES_DU_STATBLOC[1]), traits: sorteDuStatbloc(sb, SORTES_DU_STATBLOC[2]) } } : { talents: talents(), traits: traits() }),
-        mutations: liste('Mutations', 'mutation', 'mutations', ent.mutations ?? [], mutationsDuCatalogue(), parGroupe('mutations'), (id) => libelleDe('mutations', id)),
+        mutations: liste('Mutations', 'Ajouter une mutation', 'mutation', 'mutations', ent.mutations ?? [], mutationsDuCatalogue(), parGroupe('mutations'), (id) => libelleDe('mutations', id)),
       };
       case 'equipement': return { onglet, possessions: possessions(), bourse: bourse() };
       case 'magie': return { onglet, magie: magie(reserves) };
@@ -653,12 +658,6 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
   }
 
   /** Les carrières du parcours jusqu'au niveau atteint et les aides appliquées. MyEdO/game#5815 */
-  function recapitulatif() {
-    const carrieres = Object.entries(parcoursDe(e.ent)).map(([id, niveau]) => ficheDuCodex('careers', id, niveauxDeLaCarriere(id).map((n) => n.niveau).filter((n) => n <= niveau)));
-    const appliquees = Object.entries(e.aides?.choisies ?? {}).flatMap(([sorte, c]) => aidesDeCreation().filter((a) => a.sorte === sorte && a.id === c.id).map(ficheDeLAide));
-    return [...carrieres, ...appliquees];
-  }
-
   function peuple(): DonneesDuCatalogue<'peuple'> | undefined {
     if (e.mode !== 'profil' && e.mode !== 'statbloc') return undefined;
     const duProfil = especesDuProfil(e.ent);
@@ -736,41 +735,38 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     };
   }
 
-  function liste(titreDeLaListe: string, sorte: string, codex: CleDuCodex, tenus: readonly string[], offerts: readonly Choix[], chemin: (id: string) => readonly (string | undefined)[], libelle: (id: string) => string): DonneesDuCatalogue<'liste'> {
-    return [titreDeLaListe, sorte, codex, tenus.map((id) => ({ id, libelle: libelle(id) })), arbre(offerts.filter((o) => !tenus.includes(o.id)), chemin)];
+  function liste(titreDeLaListe: string, attente: string, sorte: string, codex: CleDuCodex, tenus: readonly string[], offerts: readonly Choix[], chemin: (id: string) => readonly (string | undefined)[], libelle: (id: string) => string): DonneesDuCatalogue<'liste'> {
+    return [titreDeLaListe, attente, sorte, codex, tenus.map((id) => ({ id, libelle: libelle(id) })), arbre(offerts.filter((o) => !tenus.includes(o.id)), chemin)];
   }
 
   /** Le sous-titre de `p` dans Mes personnages : le sien, sinon celui d'office. */
   const sousTitreDe = (p: PnjGarde): string => p.sousTitre || sousTitreDOffice(p.entite);
-  /** Ce qu'une ligne de Mes personnages dit de `p` : son nom, son sous-titre et sa valeur. Un réglage enregistré
+  /** Ce que Mes personnages montre de `p` : sa figure, son nom, son sous-titre et sa valeur. Un réglage enregistré
    *  remplace l'objet, donc le recalcule. */
   const presenter = memoParIdentite((p: PnjGarde) => {
     const valeur = valeurDuPersonnage(p.entite);
-    return { nom: nomDe(p.entite), sousTitre: sousTitreDe(p), valeur: valeur === undefined ? '' : Math.round(valeur).toLocaleString('fr-FR') };
+    return { id: p.entite.id, nom: nomDe(p.entite), sousTitre: sousTitreDe(p), figure: figureDuPersonnage(p.entite), valeur: valeur === undefined ? '' : Math.round(valeur).toLocaleString('fr-FR') };
   });
 
   /** Mes personnages, chacun à son rang du document ; à partir de `SEUIL_DU_FILTRE`, filtrés par la recherche (nom,
-   *  sous-titre, notes) et dans l'ordre choisi. MyEdO/game#5817 */
+   *  sous-titre, notes). MyEdO/game#5817 */
   function personnagesMontres() {
     const ouvert = rangOuvert();
     const lignes = e.mes.map((p, rang) => ({ ...presenter(p), rang, notes: p.notes, ouvert: rang === ouvert, choisi: !!e.choisis?.has(rang) }));
     if (e.mes.length < SEUIL_DU_FILTRE) return lignes;
     const mots = motsDuFiltre(e.recherche);
-    const montres = lignes.filter((l) => {
+    return lignes.filter((l) => {
       const texte = pourLeFiltre([l.nom, l.sousTitre, l.notes ?? ''].join(' '));
       return mots.every((m) => texte.includes(m));
     });
-    if (e.tri === 'ajout') return montres;
-    const cle = e.tri === 'nom' ? 'nom' : 'sousTitre';
-    return montres.sort((x, y) => x[cle].localeCompare(y[cle]));
   }
 
-  /** La scène de la rencontre `nom`, que l'hôte monte dans l'éditeur du plateau, et ce que ses gestes en écrivent. */
+  /** La scène de la rencontre `nom`, dont l'hôte montre le terrain, et ce que ses gestes en écrivent. */
   function rencontre(nom: string): ReturnType<ProjetDAtelier['rencontre']> {
     const r = e.rencontres.find((x) => x.nom === nom)!;
     return {
       combat: () => r.combat,
-      edition: () => editionDeLaRencontre(r.nom, r.scene),
+      edition: (tenue) => (tenue && sceneEditee(tenue) === r.scene ? tenue : editionDeLaRencontre(r.nom, r.scene)),
       editer(s: SessionDEdition) {
         const scene = sceneEditee(s);
         if (scene === r.scene) return;
@@ -788,8 +784,17 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     return { nom: pnj.length === 1 ? nomDe(pnj[0].entite) : `Mes personnages (${pnj.length})`, contenu: ecrireLeDocument(pnj, []) };
   }
 
+  /** L'acteur Foundry du PNJ courant, son encadré en biographie ; `undefined` s'il est refusé. MyEdO/game#7946 */
+  async function exporterPourFoundry() {
+    const p = courant();
+    const { acteurFoundry } = await import('./foundry');
+    const h = habillageDe(p);
+    const acteur = acteurFoundry(p.entite, { biographie: [h.sousTitre, p.apparence, h.description].flatMap((x) => (x ? [x] : [])), notes: p.notes });
+    return acteur && { nom: `${acteur.name} (Foundry)`, contenu: JSON.stringify(acteur, null, 1) };
+  }
+
   /** Le PNJ courant, neuf, tiré par le noyau (`tirageDuHasard`) hors des champs figés par leur cadenas `c`, son profil
-   *  varié, son nom tiré ; son mode, ses options d'impression, son apparence et sa bourse gardés. MyEdO/game#5817 */
+   *  varié, ses Traits au choix précisés, son nom tiré ; son mode, ses options d'impression, son apparence et sa bourse gardés. MyEdO/game#5817 */
   function tirerAuHasard(c: ReadonlySet<Cadenas>): void {
     const graine = tirerUneGraine();
     const etapes = Object.entries(parcoursDe(e.ent));
@@ -815,7 +820,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       const tenu = c.has('profil') ? { profil: e.ent.creature?.id ?? e.profil, espece: tire.espece } : auBestiaire(tire.espece, tire.carriere);
       Object.assign(e, deCarriere(e.ent.id, tenu.profil, tenu.espece, parcours, graine));
     }
-    e.ent = identifie(e.ent, c.has('genre') && appearance?.sex ? appearance.sex : tire.sexe, graine, c.has('nom') ? nom : undefined);
+    e.ent = identifie(auxTraitsPrecises(e.ent, graine), c.has('genre') && appearance?.sex ? appearance.sex : tire.sexe, graine, c.has('nom') ? nom : undefined);
   }
 
   /** L'espèce `espece` d'un PNJ de la carrière `carriere` et le profil du bestiaire qui la désigne ; sans lui, la première
@@ -955,7 +960,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     enregistrerLesReglages();
   }
 
-  /** Les personnages gardés que vise un geste (« Supprimer », « Dans une rencontre ») : les choisis, ou celui qui est ouvert. */
+  /** Les personnages gardés que vise un geste (« Supprimer », « Ajouter à une rencontre ») : les choisis, ou celui qui est ouvert. */
   const vises = (choisies: boolean): PnjGarde[] => (choisies ? selection() : e.mes.slice(rangOuvert(), rangOuvert() + 1));
 
   /** Les Augmentations ou le rang que dit la saisie `valeur`, jamais sous 0, et le dit. */
@@ -1003,7 +1008,6 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
         break;
       }
       case 'longueur': e.descriptions = { ...e.descriptions, longueur: saisie.k as Longueur }; break;
-      case 'tri': e.tri = saisie.k as Tri; return;
       case 'choisirPlusieurs': e.choisis = new Set(); return;
       case 'finirDeChoisir': e.choisis = undefined; return;
       case 'toutChoisir': e.choisis = new Set(personnagesMontres().map((l) => l.rang)); return;
@@ -1023,8 +1027,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
           break;
         }
         if (quitte === 'statbloc') e.ent = sansLibelleDuStatbloc(e.ent);
-        if (mode === 'heros') e.ent = varie(e.ent, false);
-        if (mode === 'carriere' || mode === 'heros') e.ent = auxGabarits(e.ent, []);
+        if (mode === 'carriere') e.ent = auxGabarits(e.ent, []);
         if (mode === 'carriere' && !Object.keys(parcours).length) {
           const ouverte = carrieresOuvertes(especeDuPersonnage(auProfil(e.ent, e.profil)), e.ignorer)[0];
           auParcours(ouverte ? { [ouverte.id]: 1 } : {});
@@ -1131,7 +1134,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       case 'retirerTrait': e.ent = sansLOption(e.ent, saisie.rang); break;
       case 'ajouterTrait': if (valeur) e.ent = avecLeTrait(e.ent, { id: valeur }); break;
       case 'traitFacultatif': e.ent = avecLeTrait(e.ent, traitsAProposer(e.ent).facultatifs[i].pose); break;
-      case 'traitStandard': e.ent = avecLeTrait(e.ent, { id: saisie.k! }); break;
+      case 'traitAPreciser': e.ent = avecLeTrait(e.ent, { id: saisie.k! }); break;
       case 'rangTalent': case 'retirerTalent': {
         const rang = a === 'retirerTalent' ? 0 : augmentation(valeur);
         e.ent = auRangDuTalent(e.ent, parseRefKey(saisie.k!), rang);
@@ -1187,8 +1190,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       case 'garder': garderLeCourant(); break;
       case 'garderLaTroupe': return garderLaTroupe();
       case 'choisir':
-        if (saisie.cochee) e.choisis!.add(i);
-        else e.choisis!.delete(i);
+        if (!e.choisis!.delete(i)) e.choisis!.add(i);
         return;
       case 'ouvrir': {
         const p = e.mes[i];
@@ -1269,13 +1271,18 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     e.message = lu.erreur;
     return undefined;
   }
-  const importer = (texte: string) => garderOuDire(lireLeDocument(texte), 'importé');
-  const convertir = (texte: string) => garderOuDire(convertirLExportV1(texte, pris()), 'converti');
+  /** Garde ce que tient un export ; celui de l'ancien atelier se convertit. */
+  async function importer(texte: string): Promise<LieuDAtelier | undefined> {
+    const lu = lireLeDocument(texte);
+    if (!('erreur' in lu) || lu.erreur !== REFUS_DE_LA_VERSION_1) return garderOuDire(lu, 'importé');
+    const { convertirLExportV1 } = await import('./conversion-v1');
+    return garderOuDire(convertirLExportV1(texte, pris()), 'converti');
+  }
 
   const pageDesRencontres = gestesDesRencontres(e, {
     tirerUneGraine, enregistrer, vises, offre: offreDePnj, neuf: (cle) => pnjDe(cle).ent,
     mien: (p) => ({ cle: p.entite.id, nom: presenter(p).nom, precision: presenter(p).sousTitre }),
-    fiche: (entite) => encadreDe({ entite }),
+    membre: (entite) => ({ ...presenter({ entite }), lire: (objet) => ficheEnSceneDe({ entite }, objet) }),
   });
 
   return {
@@ -1286,13 +1293,17 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       return {
         personnages: e.mes.length, rencontres: e.rencontres.length, message: e.message,
         fiche: e.ouvert ? {
-          id: e.ent.id, nom: nomDe(e.ent), neuve: rangOuvert() < 0, duHasard: !!e.cadenas, modifiee: !!e.avant && !memeJsonCanonique(e.avant, p), encadre: encadreDe(p),
-          options: {
-            apparence: e.apparenceDansLEncadre, notes: e.notesDansLEncadre, bourse: e.bourseDansLEncadre,
-            longueur: e.descriptions.longueur, longueurs: LONGUEURS,
-            sortes: SORTES_DE_DESCRIPTIONS.map(([k, n]) => [k, n, e.descriptions.sortes.includes(k)]),
-          },
+          ...presenter(p), neuve: rangOuvert() < 0, duHasard: !!e.cadenas, modifiee: !!e.avant && !memeJsonCanonique(e.avant, p), lire: (objet) => ficheEnSceneDe(p, objet),
         } : undefined,
+      };
+    },
+    options() {
+      const encadre = encadreDe(courant());
+      const decrites = 'fautes' in encadre ? [] : sortesDecrites(encadre.fiche, encadre.complements ?? SANS_COMPLEMENT);
+      return {
+        apparence: e.apparence ? e.apparenceDansLEncadre : undefined, notes: e.notes ? e.notesDansLEncadre : undefined, bourse: e.bourseDansLEncadre,
+        longueur: e.descriptions.longueur, longueurs: LONGUEURS,
+        sortes: SORTES_DE_DESCRIPTIONS.flatMap(([k, n]) => (decrites.includes(k) ? [[k, n, e.descriptions.sortes.includes(k)]] : [])),
       };
     },
     saisie, saisir: jouer,
@@ -1301,12 +1312,12 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       if (!p || !fautesDuPersonnage(p.entite).length) garderLePnjEnCours(p, rangOuvert() < 0 ? e.ne : undefined);
     },
     message: (texte) => { e.message = texte; },
-    fiche: ficheDeLaListe, consulter: (categorie, id) => ficheDuCodex(categorie as CleDuCodex, id),
+    fiche: ficheDeLaListe,
     personnages: () => ({
       offre: offreDePnj, total: e.mes.length,
       neuf: e.ouvert && rangOuvert() < 0 ? presenter(courant()) : undefined,
       lignes: personnagesMontres(), choisis: e.choisis?.size,
-      filtre: e.mes.length < SEUIL_DU_FILTRE ? undefined : { recherche: e.recherche, tris: TRIS, tri: e.tri },
+      recherche: e.mes.length < SEUIL_DU_FILTRE ? undefined : e.recherche,
     }),
     aSupprimer: (choisies) => vises(choisies).map((p) => nomDe(p.entite)),
     troupe: () => e.troupe,
@@ -1320,7 +1331,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
         garder: (rendu) => garderLaCreation(rendu, avant),
       };
     },
-    rencontre, importer, convertir, exporter, reprendre,
+    rencontre, importer, exporter, exporterPourFoundry, reprendre,
     fiches: (choisies) => (choisies ? selection() : e.ouvert ? [courant()] : []).map(encadreDe),
   };
 };

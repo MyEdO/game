@@ -31,7 +31,7 @@ import { pnjsAReveler } from '../../revelation';
 import { etapesQuiAttendent } from '../../determinationDuJet';
 import type { GesteFermable } from '../../actionsDuNoyau';
 import { sortDeDomaineAccessibleParTrait, sortsDisponibles, sortsOublies } from '../../../engine/sortsDuPnj';
-import { canCastFromGrimoire, refusDeLireAuGrimoire } from '../../../engine/grimoire';
+import { aUnNi, canCastFromGrimoire, refusDeLireAuGrimoire } from '../../../engine/grimoire';
 import type { Get, Set } from '../../flowTypes';
 import { refuserGeste, refuserGesteDuSiege } from '../../refusVisible';
 import type { GesteRetenu } from '../../pendings/cloture';
@@ -109,7 +109,7 @@ export function gesteDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur
 /** Refus d'un Sort sans NI chiffré, connu ou lu, puis d'un Sort d'Arcane ou de Domaine que `lanceur` n'a pas
  *  (`sortsDisponibles`) et ne lit pas à son grimoire (`canCastFromGrimoire`). LDB 46 l.20 ; LDB 47 l.21 ; VDM 02 l.567 */
 function refusDuSortIndisponible(lanceur: Combatant, sort: SpellData, cat: Catalogue): RaisonDuRefus | null {
-  if (!castInfoIsPrayer(sort) && sort.cn === null) return { motif: 'rituelNoFormula', sort: { id: sort.id } };
+  if (!castInfoIsPrayer(sort) && !aUnNi(sort, cat)) return { motif: 'rituelNoFormula', sort: { id: sort.id } };
   if (sortsOublies(lanceur).has(sort.id)) return { motif: 'sortOublie', qui: nomDe(lanceur), sort: { id: sort.id } };
   if (sortsDisponibles(lanceur, cat).includes(sort.id) || canCastFromGrimoire(lanceur, sort, cat)) return null;
   return sort.famille === 'arcane' || sortDeDomaineAccessibleParTrait(sort, cat) ? { motif: 'grimoireRefuse', qui: nomDe(lanceur), sort: { id: sort.id } } : null;

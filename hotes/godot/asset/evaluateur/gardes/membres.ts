@@ -20,7 +20,7 @@ import { rotationLocale, type Echantillon, type Pose } from '../echantillonnage.
 import { ECART_DE_SUIVI_M } from './suiviDuCorps.ts';
 import { cleDeCellule } from '../../pile.ts';
 
-/** Les zones des avant-bras et des mains, que Godot lit aussi (`Noyau.ZONES_DES_MEMBRES`, `scripts/gen-noyau-godot.mjs`). */
+/** Les zones des avant-bras et des mains. */
 export const ZONES_DES_MEMBRES = ['avant_bras_g', 'avant_bras_d', 'main_g', 'main_d'] as const;
 export const ZONES_DU_TRONC: readonly string[] = ['torse', 'hanches'];
 

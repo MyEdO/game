@@ -20,10 +20,11 @@ main[data-theme="atelier"] > .impression.a-mesurer { display: block; position: a
 .atelier .barre > :is(.liste-a-choisir, .champ:has(> [data-a="recherche"])) { flex: 1 1 200px; }
 .atelier .barre > :is(.case-a-cocher, .segments, .champ-de-piece) { align-self: center; }
 .atelier .barre > .case-a-cocher { margin-right: 8px; }
-.atelier :is(div.talents-de-carriere, .genre) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.atelier div.talents-de-carriere { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.atelier .genre { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; gap: 4px 8px; }
+.atelier .genre > :first-child { grid-column: 1 / -1; margin: 0; }
 .atelier .puces { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 8px; }
 .atelier .puces > .etiquette { height: auto; min-height: 26px; max-width: 100%; white-space: normal; }
-.atelier .barre > .menu-de-gestes { margin-left: auto; }
 /* un geste sur la rangée d'un champ, à sa hauteur */
 .atelier .barre:has(> :is(.liste-a-choisir, .champ-de-piece)) > .plaque { height: 38px; }
 .atelier .champ-de-piece { display: inline-flex; align-items: center; gap: 4px; }
@@ -49,6 +50,9 @@ main[data-theme="atelier"] > .impression.a-mesurer { display: block; position: a
 .atelier .tete-de-lignes { display: flex; justify-content: flex-end; gap: 8px; padding: 0 58px 0 10px; }
 .atelier .tete-de-lignes > .rub { flex: none; width: 40px; text-align: center; }
 .atelier .tete-de-lignes > .rub:first-child { width: 64px; }
+.atelier .en-deux-colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 0 32px; margin-bottom: 8px; }
+.atelier .competences-du-pnj .mention { justify-content: center; min-width: 38px; }
+.atelier :is(.competences-du-pnj, .talents-du-pnj, .traits-du-pnj, .tenus) > .liste-a-choisir { max-width: 520px; }
 .atelier :is(.possessions, .sorts) { margin-bottom: 8px; }
 @media (min-width: 561px) {
   .atelier .possessions td:nth-last-child(2) { width: 64px; }
@@ -56,19 +60,14 @@ main[data-theme="atelier"] > .impression.a-mesurer { display: block; position: a
 }
 .atelier .reserve > summary { padding: 2px 0; }
 .atelier summary > .rub { display: inline-block; margin-left: 4px; }
-.atelier .options-de-la-fiche { margin-top: 14px; }
-.atelier .options-de-la-fiche > :not(summary) { margin-top: 8px; }
-/* Mes personnages et Mes rencontres */
-.atelier .mes-personnages .ligne-de-liste.a-precision { height: auto; min-height: 54px; padding-block: 6px; }
-.atelier .mes-personnages .case-a-cocher { padding-left: 8px; }
-.atelier .compte-de-la-selection { align-self: center; }
-.atelier .bilan { margin-top: 14px; }
-.atelier .bilan > .issue { display: block; font-size: 18px; line-height: 26px; }
-.atelier .bilan > .rub:not(:first-child) { margin-top: 8px; }
 /* les dialogues */
 .dialogues .voile-du-dialogue { grid-template-columns: minmax(0, 1fr); }
 .dialogues .dialogue { width: min(760px, 100%); }
 .dialogues .dialogue [role="status"] { overflow-wrap: anywhere; }
+/* la fiche telle qu'elle s'imprime, à côté de ce qu'elle montre et de ses sorties */
+.dialogues .dialogue:has(.sortie-de-la-fiche) { width: min(1080px, 100%); }
+.sortie-de-la-fiche { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 26px; align-items: start; }
+.sortie-de-la-fiche > div:last-child > * + * { margin-top: 10px; }
 /* la galerie des terrains */
 .dialogues .dialogue:has(.projet-des-plateaux) { width: min(1420px, 100%); }
 .dialogues .dialogue:has(.projet-des-plateaux) > .corps { overscroll-behavior: contain; }
@@ -77,12 +76,16 @@ main[data-theme="atelier"] > .impression.a-mesurer { display: block; position: a
 .dialogues .plateaux-de-projet { justify-content: center; }
 .dialogues .plateau-de-projet { max-width: 100%; }
 @media (max-width: 899px) {
+  /* au-dessus du geste principal, qui tient le bas de l'écran */
+  #toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
   .atelier .entree-du-statbloc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .atelier :is(button.plaque, .segments > button), .dialogues button.plaque { min-height: 40px; }
   .atelier .cadenas, .dialogues .dialogue > .tete > .fermer { width: 40px; height: 40px; }
   .atelier :is(.case-a-cocher, .puces > .etiquette) { min-height: 40px; }
-  .atelier :is(.base-du-pnj, .options-de-la-fiche .barre) > .segments > button { flex: 1 1 auto; text-align: center; }
-  .atelier details:not(.menu-de-gestes) > summary { padding-block: 10px; }
+  .atelier :is(.base-du-pnj, .sortie-de-la-fiche div) > .segments > button { flex: 1 1 auto; text-align: center; }
+  .atelier details > summary { padding-block: 10px; }
+  .sortie-de-la-fiche { grid-template-columns: minmax(0, 1fr); }
+  .sortie-de-la-fiche > .papier { order: 1; }
   .atelier :is(.liste-a-choisir .tete > button, .champ > input) { height: 40px; }
   .atelier .liste-a-choisir .deroulant :is(.entree, .ligne-groupe) { min-height: 40px; }
   .atelier .ligne-de-liste[role="button"]:not(.a-precision, .a-deux-lignes) { height: 40px; }
@@ -97,3 +100,5 @@ main[data-theme="atelier"] > .impression.a-mesurer { display: block; position: a
   .atelier .grilles { flex-direction: column; gap: 6px; }
   .atelier .grilles > table + table th:first-child { display: table-cell; }
 }
+/* la feuille entière tient dans la fenêtre du plus petit téléphone */
+@media (max-width: 360px) { .sortie-de-la-fiche > .papier { zoom: .84; } }

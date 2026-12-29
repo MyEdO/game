@@ -203,11 +203,33 @@ export function candidatsDuSlot(slot: CareerSlot, cat: Catalogue = catalogueDuPr
   return slot.options.flatMap((o) => (o.optionId === undefined ? [] : (o.wildcard ? wildcardSpecs(o, slot.kind, cat) : [o.spec]).map((spec) => refKey(o.optionId!, spec))));
 }
 
+/** La Compétence spécialisée que visent les Tests du Talent `t`, à la spécialisation de sa prise (`specFromInstance`) ;
+ *  aucune s'il n'en vise pas. LDB 10 l.70, l.745 ; LDB 11 l.126-132 */
+export function competenceDuTalent(t: RefDesignee, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
+  const id = t.spec === undefined ? undefined : entreeDe('talents', t.id, cat)?.test?.matches.find((m) => m.specFromInstance)?.skill?.id;
+  return id === undefined ? undefined : { id, spec: t.spec };
+}
+
+/** `refs` où chaque Compétence ou Talent à spécialisation ne garde que celles que `voulues` désigne par `competence`,
+ *  quand elle en désigne une. MyEdO/game#7945 */
+export function raccordees(refs: readonly RefDesignee[], competence: (r: RefDesignee) => RefDesignee | undefined, voulues: readonly RefDesignee[]): RefDesignee[] {
+  const voulue = (r: RefDesignee): boolean => {
+    const c = competence(r);
+    return c !== undefined && voulues.some((v) => v.id === c.id && memeSpecialisation(v.spec, c.spec));
+  };
+  const raccord = new Set(refs.filter(voulue).map((r) => r.id));
+  return refs.filter((r) => !raccord.has(r.id) || voulue(r));
+}
+
 /** Un Talent tiré par `prendre` parmi les emplacements `slots` d'un Niveau et les Talents `ajoutes` aux carrières : une
  *  liste (un emplacement, ou les ajouts) qui en offre un que `porteur` peut prendre
- *  (`refusDeLaPrise`), puis l'un de ceux-là. LDB 05 l.535 ; LDB 07 l.124 ; EDO 11 l.19 */
-export function talentTire(porteur: PorteurDeTalents, slots: CareerSlot[], ajoutes: readonly RefDesignee[], prendre: <T>(liste: readonly T[]) => T | undefined, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
-  const offerts = [...slots.map((s) => candidatsDuSlot(s, cat).map(parseRefKey)), [...ajoutes]].map((l) => l.filter((r) => !refusDeLaPrise(porteur, r, cat))).filter((l) => l.length);
+ *  (`refusDeLaPrise`), puis l'un de ceux-là, raccord avec les Compétences `designees`, celles qu'il tient et celles
+ *  que visent ses Talents (`raccordees`). LDB 05 l.535 ; LDB 07 l.124 ; EDO 11 l.19 */
+export function talentTire(porteur: PorteurDeTalents, slots: CareerSlot[], ajoutes: readonly RefDesignee[], designees: readonly RefDesignee[], prendre: <T>(liste: readonly T[]) => T | undefined, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
+  const visee = (r: RefDesignee) => competenceDuTalent(r, cat);
+  const tenues = [...designees, ...(porteur.skills ?? []), ...(porteur.talents ?? []).flatMap((x) => visee({ id: x.talentId, spec: x.spec }) ?? [])];
+  const offerts = [...slots.map((s) => candidatsDuSlot(s, cat).map(parseRefKey)), [...ajoutes]]
+    .map((l) => raccordees(l.filter((r) => !refusDeLaPrise(porteur, r, cat)), visee, tenues)).filter((l) => l.length);
   return prendre(prendre(offerts) ?? []);
 }
 

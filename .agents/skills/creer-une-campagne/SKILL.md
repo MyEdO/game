@@ -48,7 +48,7 @@ faite de gens qui marchent, ceux d'un lieu sont ses effectifs (fiche `user-doctr
    du jargon technique dans un texte joueur. Un changement de forme réécrit les paquets commités dans le MÊME
    commit (#2404) : par leur générateur, ou par un script one-shot non commité pour un paquet manuscrit. Une MÉCANIQUE à prouver se prouve sur une scène de FIXTURE (skill `creer-un-scenario-de-test`),
    jamais sur la carte livrée.
-6. **Recette Godot** — charger le projet et dérouler son parcours complet dans le jeu. Voir `.claude/rules/hote-godot.md`.
+6. **Recette** — charger le projet et dérouler son parcours complet dans le jeu.
 
 ## `projets/jeu-de-role/campagnes/lib.mjs` et les générateurs
 

@@ -236,6 +236,8 @@ L'animal devient un Personnage une fois lié. Il n'a ni Capacité de Tir ni Dext
 
 **Son équipement.** Combat : une armure de plates complète et deux armes au plus. Sorts : un grimoire et une dague. Pouvoir : une dague. (VDM 13 l.497, VDM 13 l.499)
 
+**Son équipement de départ compte dans sa charge.** Un familier de combat en plates complètes, à la zweihänder et à la dague, porte 10 pour une limite de 8 : il est Surchargé. (VDM 13 l.505)
+
 **Tout autre objet lui pèse double**, sauf s'il est magique. (VDM 13 l.501)
 
 **Un inconnu s'en méfie** : Tests de Sociabilité à (−20). Il n'a ni Classe ni argent. Si son Statut compte, Bronze 1, ou Argent 1 devant qui a Savoir (Magie). (VDM 13 l.448, VDM 13 l.450, VDM 13 l.452, VDM 13 l.454, VDM 13 l.458)
