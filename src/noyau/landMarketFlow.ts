@@ -34,7 +34,7 @@ import { ouvrirEtal, ouvrirLeLot, rangerLEtal, type ContextesDeLot, type EtatDeL
 import { confierLaSuite, sequenceEnAttente } from './effets/suites';
 import { controlerALEntree } from './controleDeCargaison';
 import { chainStep } from './enchainerEtape';
-import { composeRollLabel, monoStep, openPartyTest, openWorldTest, ouvrirLEtape, testeurDOffice } from './rollSeam';
+import { composeRollLabel, monoStep, openPartyTest, openWorldTest, ouvrirLEtape, testeurPrevu } from './rollSeam';
 import { compteurDeSequence } from './cascade';
 import { ecrireAuLieu } from './etatsDesLieux';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -584,9 +584,9 @@ function genererLAchat(s: EtatDeLEtal, { porteurId, offreId, want }: AchatALaHal
   return { poser: (get, set) => {
     const best = garanti(marchandeurDuGroupe(vueDuMarche(get()).party, cat), offreId, 'marchandeur de l’achat');
     const meta = { ...achat, opposed: oppositionDuMarchand(jet, label) };
-    const plein = decisionDAchatALaHalle(get(), achat, sansMarchander(best.actor), cat);
+    const plein = decisionDAchatALaHalle(get(), achat, sansMarchander(best), cat);
     if (plein.refus) ouvrirLEtape(get, set, marchandageDAchatALaHalle(get(), meta, cat), t('port.actionBuy'));
-    else ouvrirLeChoixDeNegoce(get, set, etapeDAchat(LAND_BUY_CHOICE_KIND, best.actor, meta, plein), t('port.actionBuy'));
+    else ouvrirLeChoixDeNegoce(get, set, etapeDAchat(LAND_BUY_CHOICE_KIND, best, meta, plein), t('port.actionBuy'));
   } };
 }
 
@@ -736,7 +736,7 @@ function conclureLaVenteALaHalle(get: Get, set: Set, v: VenteALaHalle, issue: Is
  *  encore joué, elle le propose, et pour un lot illicite le Test de Charme qui le précède. MSRC 13 l.158 ; Salzenmund 71 l.59 */
 function conclusionDeVenteALaHalle(s: Jeu, v: VenteALaHalle, issue: IssueDuNegoce, opposition: CascadeStepMeta | undefined, cat: Catalogue): BuiltCascadeStep {
   const lot = lotDeCargaison(vueDuMarche(s), v.lotId, cat)?.lot;
-  const charme = !!s.landMarket && !!lot && illiciteALaHalle(s.landMarket, lot, cat) && !!testeurDOffice({ membres: vueDuMarche(s).party }, CHARME, 'decideur', cat);
+  const charme = !!s.landMarket && !!lot && illiciteALaHalle(s.landMarket, lot, cat) && !!testeurPrevu({ membres: vueDuMarche(s).party }, CHARME, cat);
   return etapeDeConclusion(s, LAND_SELL_CONCLUSION_KIND, { ...v }, issue, decisionDeVenteALaHalle(s, v, issue, cat), opposition, charme);
 }
 
@@ -787,7 +787,7 @@ function genererLaVente(s: EtatDeLEtal, { lotId, sellEnc }: VenteALaHalle, tirer
   const { label, jet } = opposantDeRencontre(t('cargo.lAcheteur'), tirer, cat);
   return { poser: (get, set) => {
     const best = garanti(marchandeurDuGroupe(vueDuMarche(get()).party, cat), lotId, 'marchandeur de la vente');
-    ouvrirLeChoixDeNegoce(get, set, conclusionDeVenteALaHalle(get(), { lotId, sellEnc }, sansMarchander(best.actor), { opposed: oppositionDuMarchand(jet, label) }, cat), t('cargo.conclusionDeVente'));
+    ouvrirLeChoixDeNegoce(get, set, conclusionDeVenteALaHalle(get(), { lotId, sellEnc }, sansMarchander(best), { opposed: oppositionDuMarchand(jet, label) }, cat), t('cargo.conclusionDeVente'));
   } };
 }
 
@@ -988,7 +988,7 @@ export const TABLES = {
       const { dr } = s.catalogue['contrebande.json'].charme;
       const { acheteur, ...transaction } = step.meta ?? {};
       const { aT, attackerName } = garanti(acheteur as OpposedFreeze | undefined, step.id, 'opposition figée de l’acheteur');
-      const marchandeur = garanti(marchandeurDuGroupe(vueDuMarche(s).party, s.catalogue), step.id, 'marchandeur de la vente').actor;
+      const marchandeur = garanti(marchandeurDuGroupe(vueDuMarche(s).party, s.catalogue), step.id, 'marchandeur de la vente');
       return { insert: [marchandageDeVenteALaHalle(s, { ...transaction, opposed: oppositionDuMarchand(aT, attackerName, step.result.success ? dr : -dr) }, marchandeur, s.catalogue)] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

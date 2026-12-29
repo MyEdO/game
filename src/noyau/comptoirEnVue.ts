@@ -25,14 +25,15 @@ import { armesDuCombattant } from './equipementDessine';
 import { refusDEquiperLHomme } from './lieutenants';
 import { echoppesDuLieu } from './lieuFlow';
 import { destinatairesDesAchats, lignesDAchat, objetDeLArticle, porteursDeLaVisite, RAGOT_AU_MARCHE, sellRefusal, type MerchantState } from './merchantFlow';
-import { marchandeurDuGroupe } from './negoceDeCargaison';
+import { marchandeurPrevu } from './negoceDeCargaison';
 import { effectifDeLaCompagnie } from './compagnies';
-import { testeurDOffice } from './rollSeam';
+import { testeurPrevu } from './rollSeam';
 import { lieuDuGroupe, placeServiceMerchantId } from './worldMap';
 import { variationDuMarchandage, type SensDuPrix } from '../engine/bargain';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { nomDuMembre, nomEnVue } from './visionDuGroupe';
 import type { Jeu } from './etat';
+import { garanti } from '../lib/garanti';
 
 export type SorteDObjet = 'melee' | 'distance' | 'bouclier' | 'armure' | 'munition' | 'autre';
 
@@ -158,18 +159,19 @@ export function enseigneDuComptoir(s: Jeu, m: MerchantState): { nom: string; lie
 
 /** Qui jette un Test pour la bande : son nom et la valeur de son Test. */
 export interface MeilleurAuTest { nom: PlayerText; valeur: number }
-const meilleurAuTest = (s: Jeu, t: { actor: Combatant; value: number } | null): MeilleurAuTest | null => t && { nom: nomDuMembre(s, t.actor), valeur: t.value };
+const meilleurAuTest = (s: Jeu, membres: readonly Combatant[], t: { id: string; value: number } | null): MeilleurAuTest | null =>
+  t && { nom: nomDuMembre(s, garanti(membres.find((h) => h.id === t.id), t.id, 'membre qui teste')), valeur: t.value };
 
 /** Qui marchande au mieux à l'échoppe `m`, et ce que change au prix un Marchandage gagné dans le sens `sens`, au moins et au plus. LDB 59 l.43, l.54 */
 export function marchandeurAuComptoir(s: Jeu, m: MerchantState, sens: SensDuPrix, cat: Catalogue): (MeilleurAuTest & { gain: [auMoins: number, auPlus: number] }) | null {
-  const t = marchandeurDuGroupe(porteursDeLaVisite(s, m), cat);
-  const qui = meilleurAuTest(s, t);
+  const membres = porteursDeLaVisite(s, m);
+  const qui = meilleurAuTest(s, membres, marchandeurPrevu(membres, cat));
   const gain = (drNet: number) => Math.abs(variationDuMarchandage({ won: true, drNet, negotiator: false }, sens));
   return qui && { ...qui, gain: [gain(0), gain(Infinity)] };
 }
 
 /** Qui cherche au mieux ce qui manque à l'étal. LDB 59 l.50 */
-export const chercheurAuComptoir = (s: Jeu, cat: Catalogue): MeilleurAuTest | null => meilleurAuTest(s, testeurDOffice({ membres: s.party }, RAGOT_AU_MARCHE, 'decideur', cat));
+export const chercheurAuComptoir = (s: Jeu, cat: Catalogue): MeilleurAuTest | null => meilleurAuTest(s, s.party, testeurPrevu({ membres: s.party }, RAGOT_AU_MARCHE, cat));
 
 /** Ce que la bande porte à l'échoppe `m` : chaque objet dont l'échoppe parlerait, hors la bourse, son porteur, et s'il lui est de trop — une arme, un bouclier ou une armure
  *  que ses panoplies et son corps laissent au sac, ou une prise à revendre. */

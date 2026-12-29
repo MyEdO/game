@@ -31,7 +31,7 @@ export function jeteursDeLEvasion(s: Jeu & CatalogueDeLaPartie, heroId: string, 
   const { surLaCible, surLeDR } = ligneDeLaPeriode(s, heroId, def.id);
   const voies = garanti(activiteALaPeriode(s, heroId, def).tests, def.id, 'Tests de l’évasion').map((o: TestDOption): VoieDuTest => {
     const difficulty = garanti(o.difficulty, def.id, 'Difficulté de l’évasion');
-    return { test: designeDe(o), difficulty: () => difficulty, surLaCible };
+    return { test: designeDe(o), difficulty, surLaCible };
   });
   return garanti(candidatsDuTest(
     { membres: evadeursPossibles(s, heroId, def), sansAidantPropose: true, etendu: true }, voies, { difficulty: 'intermediaire', surLeDR: () => surLeDR }, s.catalogue,

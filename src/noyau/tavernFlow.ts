@@ -566,7 +566,7 @@ function combinedSecondRead(game: TavernGame, acteur: Combatant | undefined, dif
   const regles = game.combined;
   if (!regles) return undefined;
   const test = testDeSequence(regles.second);
-  return acteur ? secondeLecture(acteur, test, difficulty, cat) : {
+  return acteur ? secondeLecture({ actor: acteur, teste: test, difficulty }, cat) : {
     label: libelleDuTeste(test, cat), teste: test, base: nue, ...effectiveTarget(undefined, test, difficulty, nue, cat), difficulty,
   };
 }

@@ -86,16 +86,16 @@ describe('le lieu à tenir, en vue', () => {
   it('le chef en poste se traite, mort ou parti il laisse sa place vacante ; un héros du groupe la prend et la quitte', () => {
     const vacante = (mort?: true) => (minute: number): Jeu['postesDesLieux'] => ({ [A]: { chefs: { garnison: { id: SOLDAT, vacantDepuis: minute - 2 * MINUTES_PER_DAY, ...(mort ? { mort } : {}) } } } });
     const tenu = tenue(HOMMES, deJours(1), 1, CHEFS);
-    expect(vue(tenu).commandement).toMatchObject({ vu: { chef: { nom: 'Kurt' }, vie: { loyaute: { palier: { id: 'solide' } } } }, prendre: null, quitter: null });
+    expect(vue(tenu).commandement).toMatchObject({ vu: { chef: { nom: 'Kurt' }, vie: { loyaute: { palier: { id: 'solide' } } } }, prendre: [], quitter: null });
     const o = enSaison(tenu, 'ete', deJours(1), vacante(true));
     fermer(o, () => {
       const s = o.partie.etat();
       expect(vue(o).commandement!.vu.chef).toMatchObject({ nom: null, mort: true, jours: 2 });
       expect(vue(o, {}, { ...s, postesDesLieux: vacante()(s.gameTime) }).commandement!.vu.chef).toMatchObject({ nom: null, mort: false, jours: 2 });
       s.ouvrirLeLieu();
-      jouer(o, vue(o).commandement!.prendre!);
+      jouer(o, vue(o).commandement!.prendre.find((p) => p.id === 'meneur')!);
       const { vu, prendre, quitter } = vue(o).commandement!;
-      expect([vu.chef.heros, prendre]).toEqual(['meneur', null]);
+      expect([vu.chef.heros, prendre]).toEqual(['meneur', []]);
       jouer(o, quitter!);
       expect(vue(o).commandement!.vu.chef).toMatchObject({ nom: null, mort: false, jours: 0 });
     });

@@ -4,6 +4,7 @@ import { expect, it } from 'vitest';
 import type { Element } from '../../src/hote/elements';
 import { bouton, choix, entite, ligne, type Bouton, type Entite, type Paysage } from '../../src/hote/elements';
 import { jeuDuClic, type DessinsDeLHote } from './elements';
+import { epreuveDuGroupe } from './epreuve';
 import { trajetDuPanneau } from './trajet';
 
 const dessins: DessinsDeLHote = {
@@ -132,6 +133,29 @@ it('les postes de l’étape se jouent l’un après l’autre dans la fenêtre 
   for (const dit of ['Héros <A>', 'Réussite', 'Trouver un abri', 'Un État Exténué', 'Lancer la suite']) expect(fenetre.textContent).toContain(dit);
   expect(fenetre.querySelector('[data-qui="garde"]')).not.toBeNull();
   expect(jeux(fenetre)).toEqual(expect.arrayContaining([relancer.jeu, partir.jeu, fiche.jeu]));
+});
+
+const testTente = (qui: string) => choix(`jetRegler@cascadeEnBande#voie/${qui}`, 'Test tenté', ['Cartographe', 'Dessin'].map((v, k) =>
+  bouton(`jetRegler@cascadeEnBande#voie/${qui}/${k}`, v, { type: 'jetRegler', args: ['cascadeEnBande', 'voie', String(k), qui] }, k === 0)));
+
+it('le Test tenté se choisit dans la bande des testeurs, hors des plaques du jet', () => {
+  const garde = entite('heros/garde', 'Garde', [jet({ id: 'jets/0/1', combattant: 'garde' }), testTente('garde')]);
+  const page = montrer({ ...zones(['ciel-jour', 'equipage-pied']), 'groupe.heros': [soldat(jet(), lancer, testTente('soldat')), garde] });
+  const bande = page.querySelector('#jet #verdict.tests')!;
+  expect(jeux(bande)).toEqual(expect.arrayContaining(testTente('soldat').valeurs.map((v) => v.jeu)));
+  expect(jeux(page).filter((j) => j !== null && 'type' in j && j.type === 'jetRegler')).toHaveLength(2);
+  expect(bande.textContent).toContain('Test tenté');
+});
+
+it('chaque rangée qui choisit son Test porte le nom de son testeur', () => {
+  const page = document.createElement('main');
+  page.innerHTML = epreuveDuGroupe({
+    'fenetre.reglages': [testTente('soldat'), testTente('garde')],
+    'fenetre.corps': [jet({ id: 'rangee/0', qui: 'Soldat' }), jet({ id: 'rangee/1', qui: 'Garde', combattant: 'garde' })], 'fenetre.gestes': [partir],
+  }, dessins);
+  const bande = page.querySelector('#jet #verdict.tests')!;
+  for (const dit of ['Soldat · Test tenté', 'Garde · Test tenté']) expect(bande.textContent).toContain(dit);
+  expect(jeux(page).filter((j) => j !== null && 'type' in j && j.type === 'jetRegler')).toHaveLength(4);
 });
 
 it('projette trois cours distinctes à l’arrivée et ne propose que les gestes ouverts par le récit', () => {

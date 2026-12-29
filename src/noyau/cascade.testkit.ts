@@ -27,6 +27,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { GENRES_D_ETAPE } from './combat/initiativeDeCombat';
 import { garanti } from '../lib/garanti';
 import { etapeDAttaqueCourante } from './etapeDAttaque';
+import { candidatsDeLEtape } from './rollSeam';
 
 /** Joue l'étape de Maladresse courante : son dé, tiré ou posé à `die`, puis sa validation. LDB 14 l.21-30 */
 export function jouerLaMaladresse(get: () => Jeu, die?: number): void {
@@ -44,6 +45,16 @@ export function retenirLesParticipants(get: () => Jeu, ids: readonly IdDeCombatt
   const cur = p?.participants[p.cursor];
   if (!cur) throw new Error('retenirLesParticipants : aucune étape courante');
   get().jetRegler('cascade', 'participants', ids, cur.id);
+}
+
+/** Qui jette à l'étape `e` : ses rangées, sinon son acteur. */
+export const jeteursDe = (e: CascadeStep): (string | undefined)[] => e.participants?.map((r) => r.id) ?? [e.actorId];
+
+/** Qui jette le Test de l'étape courante (`retenu`), et qui le groupe peut désigner à sa place (`candidats`). LDB 12 l.189 */
+export function jeteursAuChoix(get: () => Jeu): { retenu: string | undefined; candidats: string[] } {
+  const p = get().pendingCascade;
+  const cur = p?.participants[p.cursor];
+  return { retenu: cur?.actorId, candidats: (candidatsDeLEtape(cur) ?? []).map((c) => c.id).sort() };
 }
 
 /** Ce que teste une étape ou une rangée de fixture qui ne juge que le dé contre sa cible (calque de `JET_DE_TEST`). */

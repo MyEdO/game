@@ -30,7 +30,7 @@ import type { OpposantDeMarchandage } from './pendings/test';
 import type { OpposedFreeze } from './pendings/gels';
 import { recapDe } from './recapLine';
 import type { GenreDEtape } from './tablesPosees';
-import { choiceStep, composeRollLabel, monoStep, openSequence, testeurDOffice } from './rollSeam';
+import { choiceStep, composeRollLabel, monoStep, openSequence, testeurPrevu } from './rollSeam';
 import { tenuParUnHumain } from './sieges';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { Get, Set } from './flowTypes';
@@ -41,9 +41,14 @@ import { rollMerchantSkill } from '../engine/seaVoyage';
 import { facteurDuPrixDesAliments, motifDuRefusDuPrixDesAliments } from './opsDIntermede';
 import { regionDe } from './worldMap';
 
-/** Le marchandeur proposé pour les achats et ventes, sans lancer l'opposition du marchand. */
-export const marchandeurDuGroupe = (membres: readonly Combatant[], cat: Catalogue) =>
-  testeurDOffice({ membres, sansSoutien: true }, MARCHANDAGE, 'decideur', cat);
+/** Qui marchanderait le mieux parmi `membres`, et sa valeur. */
+export const marchandeurPrevu = (membres: readonly Combatant[], cat: Catalogue) => testeurPrevu({ membres, sansSoutien: true }, MARCHANDAGE, cat);
+
+/** Celui des `membres` qui porte le choix de marchander ou non ; `undefined` : personne ne le peut. */
+export const marchandeurDuGroupe = (membres: readonly Combatant[], cat: Catalogue): Combatant | undefined => {
+  const prevu = marchandeurPrevu(membres, cat);
+  return membres.find((h) => h.id === prevu?.id);
+};
 
 /** LDB 22 l.64 ; CRB 046 l.89 ; MSRC 13 l.127, l.148-160 ; MDG 15 l.335, l.383-399 */
 export function prixDeCargaisonLocale(s: Jeu, placeId: IdDeLieu | undefined, cargoId: string, cat: Catalogue = catalogueDuProcessus()) {

@@ -54,6 +54,15 @@ describe('jetAnnuler — annuler une charge (déplacement + attaque)', () => {
     expect(attaqueEnCours(s)).toBeNull();
   });
 
+  it('un apeuré approché a dû son Test : refuse l’annulation (LDB 21 l.27)', () => {
+    setup();
+    h().approcheEprouvee = true;
+    banc.setState({ ...attaquePosee({ attackerId: 'h', targetId: 'e', location: null, result: null, fromCharge: true, chargeUndo } as never) });
+    banc.getState().jetAnnuler('cascade');
+    expect(attaqueEnCours(banc.getState())?.fromCharge).toBe(true);
+    expect(h().pos).toEqual({ x: 6, y: 5 });
+  });
+
   it('APRÈS le jet (result posé) : refuse l’annulation (charge engagée, RAW LDB 15)', () => {
     setup();
     const pa = { attackerId: 'h', targetId: 'e', location: null, result: { hit: false } as never, fromCharge: true, chargeUndo } as never;

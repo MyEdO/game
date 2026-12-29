@@ -38,10 +38,11 @@ import {
   approcherLesOuvrages,
   issueDActivite,
   idDeLActivite,
+  preJetPropose,
 } from './interlude.testkit';
 import { activiteDuVerbe } from './verdictsDInterlude/accueil';
 import { inventionsPlanifiees } from './verdictsDInterlude/inventions';
-import { preJetDActivite, testDeGain } from './verdictsDInterlude/voiesDuTest';
+import { testDeGain } from './verdictsDInterlude/voiesDuTest';
 import { rolesDeLArtefact } from './verdictsDInterlude/artefact';
 import { jouerLOpDIntermede } from './opsDIntermede';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
@@ -50,6 +51,7 @@ import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import type { MapPlace } from './worldMap';
 import { t } from '../i18n';
 import { codexLookupById } from './codex/registry';
+import { testeurPrevu } from './rollSeam';
 
 const source = sourceDuCoeur('4e');
 const ARTISANAT = 'craft';
@@ -150,7 +152,7 @@ const fonder = (banc: Banc, competence: string | null = refKey('metier', 'forger
 });
 const entreprise = (banc: Banc, id = A) => { const ref = entrepriseDuHeros(banc.getState(), id); return ref && entrepriseDe(banc.getState(), ref); };
 /** Le Test et les modificateurs du pré-jet de la séance d'Artisanat du héros `id`. */
-const seance = (banc: Banc, id = A) => { const p = preJetDActivite(banc.getState(), id, entreeDe('activities', ARTISANAT, CAT)!); return p && [p.test.skill?.spec, p.mods.map((m) => m.value)]; };
+const seance = (banc: Banc, id = A) => { const p = preJetPropose(banc.getState(), id, entreeDe('activities', ARTISANAT, CAT)!); return p && [p.test.skill?.spec, p.mods.map((m) => m.value)]; };
 
 beforeEach(() => setDesFixes(true));
 afterEach(() => setDesFixes(false));
@@ -413,7 +415,10 @@ describe('l’atelier d’une Entreprise (ADE3 11 l.19)', () => {
 
   it('son modificateur compte dans le choix du Métier de l’ouvrage et de la voie du Test de gain de la Source', () => {
     const banc = monter([outiller(heros(A, [su('metier', 'cuisinier', 30), FORGERON, su('charme', undefined, 30)]))], { taille: BOURG });
-    const gain = () => { const g = testDeGain(banc.getState(), lui(banc), entreeDe('lieuxServices', SORTE, CAT)!.niveaux![0].apporte!.sources![0] as never)!; return [g.test.skill, g.mods.map((m) => m.value)]; };
+    const gain = () => {
+      const { voie } = testeurPrevu({ membres: [lui(banc)] }, testDeGain(banc.getState(), lui(banc), entreeDe('lieuxServices', SORTE, CAT)!.niveaux![0].apporte!.sources![0] as never)!.voies, banc.getState().catalogue)!;
+      return [voie.test.skill, (voie.surLaCible ?? []).map((m) => m.value)];
+    };
     expect(gain()).toEqual([{ id: 'metier', spec: 'cuisinier' }, []]);
     fonder(banc);
     engager(banc);
@@ -422,7 +427,7 @@ describe('l’atelier d’une Entreprise (ADE3 11 l.19)', () => {
 
   it('voué au Métier de l’inventeur, il ajoute 20 au Plan, et la Construction paie ses matériaux', () => {
     const banc = monter([heros(A, [su('metier', 'ingenieur', 20)])]);
-    const plan = () => preJetDActivite(banc.getState(), A, activiteDuVerbe(lui(banc), 'invention', CAT)!)!.mods.map((m) => m.value);
+    const plan = () => preJetPropose(banc.getState(), A, activiteDuVerbe(lui(banc), 'invention', CAT)!)!.mods.map((m) => m.value);
     expect(plan()).toEqual([]);
     fonder(banc, refKey('metier', 'ingenieur'));
     expect(plan()).toEqual([20]);

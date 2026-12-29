@@ -240,7 +240,7 @@ function lesChefs(lieu: Lieu, { chefs, vu, prendre, quitter }: Commandement, ges
     ...chefs.map((c) => entite(`chef/${c.id}`, commandementDe(c), [ligne('sous', nom(c.chef)), puce('prix', '', c.vie ? c.vie.loyaute.palier.label : t(c.chef.nom === null ? 'ecran.lieuTenu.vacant' : 'ecran.lieuTenu.enPoste'))])),
     ...(vie ? [voiesDuNoyau(t('ecran.lieuTenu.ceChef'), gestesEnvers(vie, cat), cat)] : [
       ...(poste ? [puce('effet', t('ecran.lieuTenu.chefCommande', { duPoste: t(`ecran.lieuTenu.duPoste.${poste}`) }), compte('hommes', vu.hommes))] : []),
-      ...(prendre ? [geste('prendre', t('ecran.lieuTenu.prendre', { nom: prendre.nom }), prendre)] : []),
+      ...prendre.map((p) => geste(`prendre/${p.id}`, t('ecran.lieuTenu.prendre', { nom: p.nom }), p)),
       ...(quitter ? [geste('quitter', t('ecran.lieuTenu.quitterUnPoste'), quitter)] : []),
     ]),
   ], t(`ecran.lieuTenu.${note}`)) };

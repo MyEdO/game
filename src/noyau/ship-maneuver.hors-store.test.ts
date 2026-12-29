@@ -37,6 +37,8 @@ import { capEnCombat, coquesDeLaScene, provenanceDesNavires } from './planDeNavi
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { manoeuvreEnCours, rangeeDe, totalDEquipage } from './equipageEnCombat.testkit';
 import { fenetreDeManoeuvre } from './combat/manoeuvreDuNavire';
+import { setCadence } from '../engine/cadence';
+import { jeteursAuChoix, retenirLesParticipants } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -156,6 +158,15 @@ describe('Test de Manœuvre du barreur seul (MDG 13 l.115-119)', () => {
     expect(banc.getState().facing.ship).toBe('E');
     expect(coque().pos!.x).toBeGreaterThan(5);
     expect(coque().pos!.y).toBe(5);
+  });
+
+  it('deux marins savent barrer : le meilleur est proposé, l’autre prend la barre sur demande (LDB 12 l.189)', () => {
+    setCadence('manuel');
+    const marin = (id: string, advances: number) => ({ ...helmsman(), id, label: id, kind: 'heros', skills: [{ id: 'voile', spec: 'chaland', characteristic: 'agilite', advances }] }) as Combatant;
+    manoeuvrer({ ...ship(), kind: 'heros', crewIds: ['a', 'b'] } as Combatant, [marin('a', 10), marin('b', 40)], 7);
+    expect(jeteursAuChoix(banc.getState)).toEqual({ retenu: 'b', candidats: ['a', 'b'] });
+    retenirLesParticipants(banc.getState, ['a']);
+    expect(jeteursAuChoix(banc.getState).retenu).toBe('a');
   });
 
   it('un Test raté : le cap tient, le navire avance quand même (MDG 13 l.68-75), et rien ne redit le verdict du dé', () => {
