@@ -173,7 +173,7 @@ describe('la manœuvre : la victime sauve avant tout effet (LDB 85 l.98, l.278, 
     const b = souffleLumineux(corps('v', 8, { fate: 1 }), CAT_5E);
     expect(b.getState().pendingFateSave, 'aucune fenêtre à l’Incantation').toBeNull();
     soufflerJusquAuBout(b, 99);
-    expect(b.getState().pendingFateSave).toMatchObject({ heroId: 'v', suite: { mode: 'manoeuvre' } });
+    expect(b.getState().pendingFateSave).toMatchObject({ heroId: 'v', touche: { mode: 'manoeuvre' } });
     b.getState().fenetreChoisir('destin', 'issue', issue);
     expect(b.getState().pendingFateSave).toBeNull();
     expect(aveugles(b)[0]).toBe(atteint);
@@ -251,7 +251,7 @@ describe('la touche sans jet propre passe par les modificateurs de touche (LDB 6
 
   it('au cœur 5e, le Destin s’offre avant les Dégâts et les nie (CRB 025 l.25)', () => {
     const b = exploser({ fate: 1 }, {}, DESTIN_5E);
-    expect(b.getState().pendingFateSave).toMatchObject({ heroId: 'v', source: 'avantLesDegats', suite: { mode: 'sansJet' } });
+    expect(b.getState().pendingFateSave).toMatchObject({ heroId: 'v', source: 'avantLesDegats', touche: { mode: 'sansJet' } });
     b.getState().fenetreChoisir('destin', 'issue', 'eviter');
     expect([perdues(b, 'v'), etats(b, 'v'), relu(b, 'v').fate, b.getState().pendingFateSave]).toEqual([0, [], 0, null]);
   });

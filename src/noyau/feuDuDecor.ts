@@ -4,7 +4,8 @@
  * (op `light`, `feu`) brûle tant qu'on la tient ou la porte (`isHeld`, `combatantLights`), éteinte elle se range.
  */
 import { type OpsCtx, durationFromCtx } from '../engine/ops/contexte';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import type { Get, Set } from './flowTypes';
 import { casesDuDecor, decorDeLaScene, fermetureDe } from './monde/decorVise';
@@ -18,9 +19,11 @@ import { avecLesZonesPosees, casesContiennent, casesCouvrent, discTiles, zonesEn
 import { echelleDe } from '../geometry/grid';
 import { touchActors } from './combatOrParty';
 import { MAINS } from '../engine/types';
+import { decorInapercu } from './visionDuGroupe';
 import { detruireLObjetVise } from '../engine/items/usure';
 import { loadoutSetSlot } from '../engine/items/lots';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { poserLEtatDeLObjet } from '../engine/items/inventaire';
 import { EXPOSURE_LADDER, type ExposureLevel } from '../engine/corruption';
 import { usagesDe } from '../engine/consumables';
 import { flowPorteUneOp, walkFlow, type Flow } from '../engine/flowCore';
@@ -31,11 +34,20 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { caseDuRegard } from './visionState';
 
-/** Éteint les flammes nues de `c` qui portent à `max` mètres au plus : l'objet n'est plus tenu ni porté, l'effet perd sa lumière. Rend
- *  leur nombre. ISS 12 l.10-28 */
-function eteindreSesFlammes(c: Combatant, max: number, cat: Catalogue): number {
-  const { objets, effets } = flammesNuesDe(c, max);
+/** Le temps de rallumer ce que l'on porte sur soi, en minutes. MyEdO/game#6255 */
+const MINUTES_POUR_RALLUMER = 1;
+
+/** Éteint les flammes nues de `c` qui portent à `max` mètres au plus : l'objet tenu ne l'est plus, l'armure reste portée, sa flamme
+ *  éteinte (`etatsDObjet.sansFlamme`) le temps de la rallumer, l'effet perd sa lumière. Rend leur nombre. ISS 12 l.10-28 ; DPG 25 l.83 */
+function eteindreSesFlammes(get: Get, c: Combatant, max: number): number {
+  const { catalogue: cat, gameTime, forgerUnId } = get();
+  const { objets, effets } = flammesNuesDe(c, cat, max);
   for (const it of objets) {
+    if (it.kind === 'armor') {
+      const eteint = garanti(collectionDuCatalogue('etatsDObjet', cat).find((e) => e.sansFlamme), it.uid, 'état d’un objet éteint');
+      poserLEtatDeLObjet(c, [it.uid], { id: eteint.id, jusquA: gameTime + MINUTES_POUR_RALLUMER }, 1, forgerUnId, cat);
+      continue;
+    }
     it.equipped = false;
     for (const lo of c.loadouts ?? []) for (const main of MAINS) if (lo.id === c.activeLoadoutId && lo[main] === it.uid) loadoutSetSlot(c, lo.id, main, null, cat);
   }
@@ -53,6 +65,10 @@ export const feuxDuDecor = (scene: Scene, cases: readonly PartDeZone[], brulent:
     const light = e.kind === 'prop' ? entreeDe('props', e.decor?.id, cat)?.light : undefined;
     return !!light?.feu && leFeuBrule(scene, e.id) === brulent && (max === undefined || (e.light?.radiusM ?? light.radiusM) <= max) && casesContiennent(cases, { ...e.pos, z: e.z }, scene, cat);
   });
+
+/** Les feux du décor qui brûlent à portée de main de `centre`. VDM 10 l.312 */
+export const feuxAuContact = (scene: Scene, centre: Parameters<typeof discTiles>[0], cat: Catalogue): SceneEntity[] =>
+  feuxDuDecor(scene, discTiles(centre, 1, centre.z, echelleDe(scene)), true, cat);
 
 /** L'Influence corruptrice de l'objet `it`, le plus haut degré d'Exposition de sa fiche et de ses Qualités, hors du Sort qu'on y lit.
  *  LDB 19 l.23-75 ; LDB 48 l.296 */
@@ -76,7 +92,7 @@ function consumerLesInfluences(get: Get, set: Set, max: ExposureLevel, cases: re
       if (fait) lignes.push(entreeDeFait(c, fait));
     }
   if (lignes.length) set(touchActors(get()));
-  const lots = scene.entities.flatMap((e) => (objetsAuSol[e.id] && ici(e) ? [{ id: e.id, reste: objetsAuSol[e.id].filter((i) => !brule(influenceDe(i, cat))) }] : [])).filter((l) => l.reste.length < objetsAuSol[l.id].length);
+  const lots = scene.entities.flatMap((e) => (objetsAuSol[e.id] && !decorInapercu(get(), e) && ici(e) ? [{ id: e.id, reste: objetsAuSol[e.id].filter((i) => !brule(influenceDe(i, cat))) }] : [])).filter((l) => l.reste.length < objetsAuSol[l.id].length);
   if (lots.length) set({ objetsAuSol: { ...objetsAuSol, ...Object.fromEntries(lots.map((l) => [l.id, l.reste])) } });
   removeEntities(get, set, lots.flatMap((l) => (l.reste.length ? [] : [l.id])));
   const sources = scene.triggers.filter((d) => !get().flags[marqueDuDeclencheur(d.id)] && cases.some((c) => inRect(c, d.rect) && (c.z ?? 0) === (d.rect.z ?? 0))
@@ -112,8 +128,8 @@ export function crochetDuFeu(get: Get, set: Set): Required<Pick<OpsCtx, 'onFeuDu
       const restent = liberees.filter((z) => !brulees.includes(z));
       const lieu = battle || restent.length === enJeu.length ? scene : avecLesZonesPosees(scene, restent);
       const eteints = !op.portes ? 0 : (battle?.combatants ?? party)
-        .filter((c) => casesCouvrent(cases, { ...c, pos: caseDuRegard(get(), c) }, scene, catalogue))
-        .reduce((n, c) => n + eteindreSesFlammes(c, op.max ?? Infinity, catalogue), 0);
+        .filter((c) => (ctx.casesDeZone || decorDeLaScene(scene, cible.id) || c.id === cible.id) && casesCouvrent(cases, { ...c, pos: caseDuRegard(get(), c) }, scene, catalogue))
+        .reduce((n, c) => n + eteindreSesFlammes(get, c, op.max ?? Infinity), 0);
       if (!feux.length && !eteints && !brulees.length) return [];
       set({ ...(feux.length || lieu !== scene ? { scene: poserLesFeux(lieu, feux.map((e) => e.id), allume) } : {}), ...(eteints ? touchActors(get()) : {}) });
       return [{ sorte: 'narration', texte: t(allume ? 'op.feuxAllumes' : 'op.feuxEteints'), nombre: feux.length + eteints + brulees.length }];

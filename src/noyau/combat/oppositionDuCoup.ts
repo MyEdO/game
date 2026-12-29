@@ -91,8 +91,8 @@ function coupOppose(s: Partie, attacker: Combatant, jeteur: Combatant, p: Defens
   // LDB 18 l.53 ; AA 07 l.32 ; ADE3 27 l.15
   const tirage = { fige: p.critLocation, ...provenanceDuCoup(s, attacker, defender) };
   return p.weapon.type === 'distance'
-    ? finishRanged(objetDuNarratif(s.campaignNarratif, cat), attacker, defender, p.weapon, atk, def, p.mode, tirage, p.distanceTiles, p.location ?? undefined, p.env ?? [], parry, p.defenseEnv, sceneMetresPerTile(s.scene), p.atkCompo, !!p.withhold, binome, cat)
-    : finishMelee(attacker, defender, p.weapon, atk, def, p.mode, tirage, p.location ?? undefined, p.env ?? [], p.defenseEnv, p.dmgProxy, parry, !!(p.withhold || s.battle?.coupsRetenus), sub, p.atkCompo, binome, cat);
+    ? finishRanged(objetDuNarratif(s.campaignNarratif, cat), attacker, defender, p.weapon, atk, def, p.mode, tirage, p.distanceTiles, p.location ?? undefined, p.env ?? [], parry, p.defenseEnv, sceneMetresPerTile(s.scene), p.atkCompo, !!p.withhold, binome, cat, p.defCompo)
+    : finishMelee(attacker, defender, p.weapon, atk, def, p.mode, tirage, p.location ?? undefined, p.env ?? [], p.defenseEnv, p.dmgProxy, parry, !!(p.withhold || s.battle?.coupsRetenus), sub, p.atkCompo, binome, cat, p.defCompo);
 }
 
 /** Le coup de l'attaque figée de `p` contre `defender` qui renonce à s'opposer (`attaqueSansOpposition`), de bout portant

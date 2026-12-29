@@ -12,6 +12,7 @@ import type { Applique } from '../../engine/faits';
 import {
   castInfo,
   castTestOf,
+  cibleDuLancement,
   lignesDuTestDeMagie,
   counterspellOutcomeFrom,
   rederiveCastSL,
@@ -25,7 +26,7 @@ import type { CounterspellOutcome } from '../../engine/magic';
 import type { PassiveMod } from '../../engine/ops/passifs';
 import { payerLaCharge } from '../consumableFlow';
 import { auDomaineDuLancement, domaineAssocie } from '../../engine/grimoire';
-import { evaluateTest, isDoubleRoll, hydrateTR, cibleBrute, cibleMesuree, estJete, verdictNaturel, rejeuSansLaLigne, bumpSL } from '../../engine/tests';
+import { evaluateTest, isDoubleRoll, hydrateTR, cibleBrute, cibleMesuree, estJete, verdictNaturel, rejeuSansLaLigne } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { effectiveChar } from '../../engine/characteristics';
 import type { CeQueTeste } from '../../engine/tests';
@@ -205,10 +206,10 @@ function rendreLInversion(get: Get, set: SetFn, renoncent: readonly string[], im
   const { skill } = castInfo(garanti(effectiveSpellOf(pc, caster, cat), pc.spellId, 'Sort contré'));
   if (inversionsDeLIncantation(s, caster, { skill }, cat, renoncent).some((l) => l.cause === imposee.cause)) return;
   const policy = getTestPolicy(cat);
-  // Des DR que le Test compte, son rejeu ne garde que ceux des effets du porteur : `jetDIncantationReecrit` y remet les siens.
-  const nu = { ...castTestOf(res, cat), drComptes: res.drDeSequelle, drDAvantage: undefined };
-  const { sl } = evaluateTest(res.roll, cibleBrute(nu), undefined, policy);
-  const pose = { ...bumpSL({ ...nu, sl }, res.drDAvantage ?? 0, policy), drDAvantage: res.drDAvantage };
+  // `jetDIncantationReecrit` y remet les modificateurs propres au Test.
+  const nu = { roll: res.roll, ...cibleDuLancement(res) };
+  const { sl, success } = evaluateTest(res.roll, cibleBrute(nu), undefined, policy);
+  const pose = { ...nu, sl, success };
   const rejoue = rejeuSansLaLigne(pose, imposee, policy);
   const patch = jetDIncantationReecrit(s, pc, caster, { ...rejoue, ...(res.drDeSequelle ? { drDeSequelle: res.drDeSequelle } : {}) });
   if (patch) reglerLIncantation(set, patch);

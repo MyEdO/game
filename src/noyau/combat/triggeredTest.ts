@@ -66,6 +66,7 @@ import {
   type TestDesigne,
   type SujetContextualise,
 } from '../../engine/skills';
+import { estOpDuMonde } from '../../engine/famillesDOps';
 import type { EnvironnementDeScene } from '../../data/schemas/grammaire/valeurs/enums';
 import { auteurDeLEffet, auteurDuFlow, type ContexteDOps, type OpsCtx, sourceDuCtx } from '../../engine/ops/contexte';
 import type { Formula, FormuleAuDR } from '../../engine/ops/formules';
@@ -219,12 +220,12 @@ import {
 } from '../triggeredEffects';
 import { emitCombatEvent } from '../combatEvents';
 import {
-  acteursEnJeu,
   inBattleId,
   actorIn,
   coqueParId,
   rencontreEngagee,
   porteurParId,
+  acteursEnJeu,
 } from '../monde/combatants';
 import { decorVise } from '../monde/decorVise';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
@@ -349,12 +350,12 @@ const conditionsDuFlow = (ctx: ExecCtx, catalogue: Catalogue): ConditionCtx => {
   return cc;
 };
 
-/** La branche d'un Test déclenché passe par le walker de COMBAT (`runCombatFlow`) : elle porte une op à crochet, la levée d'un
+/** La branche d'un Test déclenché passe par le walker de COMBAT (`runCombatFlow`) : elle porte une op à crochet ou du monde, la levée d'un
  *  effet durable ou le geste à cumul dont la fin se joue, un Critique de coque, un Test
  *  imbriqué, une op qui demande un dé à la porte (#1508) ou un choix à sa cible, ou une feuille au héros qu'elle désigne (`heroId`), que le
  *  chemin pur ne joue pas. */
 export const brancheDuWalkerDeCombat = (branch: Flow): boolean =>
-  flowHasImpureOp(branch) || flowPorteUneOp(branch, (o) => o.op === 'shipCritical' || o.op === 'leverLEffetDurable' || o.op === 'fermerLeGesteOffert') || flowHasTest(branch) || flowHasOpADe(branch) || flowOffreUnChoixDOp(branch) || !walkFlow(branch, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.heroId !== undefined ? 'stop' : undefined));
+  flowHasImpureOp(branch) || flowPorteUneOp(branch, (o) => o.op === 'shipCritical' || o.op === 'leverLEffetDurable' || o.op === 'fermerLeGesteOffert' || estOpDuMonde(o)) || flowHasTest(branch) || flowHasOpADe(branch) || flowOffreUnChoixDOp(branch) || !walkFlow(branch, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.heroId !== undefined ? 'stop' : undefined));
 
 /** L'issue du `jet` de l'étape `step`, ou de sa `rangee` quand chaque rangée joue sa branche : au DR net de l'opposition
  *  figée de l'étape ; sinon au DR exigé (`requireSL`), la Maladresse d'une étape à rangées se lisant sur elles sous l'agrégat
@@ -669,10 +670,10 @@ export const ligneDeLOpposition = ({ value: valeur }: NonNullable<FlowTest['oppo
  * (`FlowTest.opposed.attackerLabel` : « Force/Athlétisme », une alternative). Aucun libellé n'est
  * composé ici : un flux déclare, le renderer écrit.
  */
-export function opposedAttackerFreeze(opp: NonNullable<FlowTest['opposed']>): Pick<OpposedFreeze, 'attackerLabel'> & { test: TestDesigne } {
+export function opposedAttackerFreeze(opp: NonNullable<FlowTest['opposed']>): Pick<OpposedFreeze, 'attackerLabel' | 'auMJ'> & { test: TestDesigne } {
   return {
     test: opp.attackerSkill ? { skill: opp.attackerSkill } : { characteristic: opp.attacker },
-    ...(opp.attackerLabel ? { attackerLabel: opp.attackerLabel } : {}),
+    ...(opp.attackerLabel ? { attackerLabel: opp.attackerLabel } : {}), ...(opp.auMJ ? { auMJ: opp.auMJ } : {}),
   };
 }
 
@@ -1296,7 +1297,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   // l'adversaire (`incomingTestLines`), `testValue` portant déjà la pénalité d'État.
   const milieu = ctx.get().scene?.environment;
   const contreLePorteur = opp && ctx.caster ? incomingTestLines(ctx.caster, decision.sujet, milieu, cat) : { surLaCible: [], surLeDR: [] };
-  const penalty = opp ? contreLePorteur.surLaCible.reduce((n, l) => n + l.value, 0) : combatTestPenalty(c, { ...contexteDesEtats(c, ft, undefined, cat), skill: ft.skill?.id }, cat);
+  const penalty = opp ? contreLePorteur.surLaCible.reduce((n, l) => n + l.value, 0) : combatTestPenalty(c, contexteDesEtats(c, ft, undefined, cat), cat);
   // Test OPPOSÉ : PRÉ-JET de l'attaquant (porteur), FIGÉ, AVANT le jet du défenseur — même ordre RNG que
   // `opposedTest()` (attaquant puis défenseur). Référent = `ctx.caster` (Force du porteur).
   const attacker = opp ? ctx.caster : undefined;

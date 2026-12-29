@@ -80,6 +80,7 @@ export const exploration = {
   'arete.porteFermee': 'Porte fermée',
   'arete.porteVerrouillee': 'Porte verrouillée',
   'verrou.cle': 'Ouvrir avec la clé',
+  'verrou.graveur': 'Ouvrir par sa rune',
   'verrou.crochetage': 'Crocheter la serrure',
   'verrou.dexterite': 'Forcer la serrure à la main (un seul essai)',
   'verrou.force': 'Enfoncer',

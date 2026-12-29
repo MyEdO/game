@@ -7,13 +7,14 @@
 import { nomDe } from '../../engine/nom';
 import { type Applique, entreeDeFait } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
+import { hasSecondeVue } from '../../engine/windsOfMagic';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { groupeDUnSeul, idDansLaSequence, jouerLaSequence, choiceStep, monoStep } from '../rollSeam';
 import type { CombatHookCtx } from '../combatHooks';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { designeGaranti } from '../ligneDeJet';
 import type { CascadeStep } from '../pendings/cascade';
-import { ev, prolonger } from '../combatLog';
+import { ev, journaliser, prolonger } from '../combatLog';
 import {
   cibleDuTesteur,
   isOutOfAction,
@@ -33,10 +34,21 @@ import {
 import { coqueDuSansTour } from '../monde/shipPostes';
 import { inBattleId, tientLeTour } from '../monde/combatants';
 import { voileDuLieu } from '../meteoDuLieu';
+import { zonesEnJeu } from '../monde/zones';
 import { cibleDegagee, makeLosMemo, pointDeVueDe } from '../monde/lineOfSight';
 import { drQuiBatLIncantation } from '../../engine/flowCore';
-import { reperagesOuverts, reperer } from '../../engine/perception';
+import {
+  apercoit,
+  reperagesOuverts,
+  illusionsPercees,
+  reperer,
+  percerLesTenebres,
+  tenebresAPercer,
+  testDesTenebres,
+} from '../../engine/perception';
 import { rangeeDeRegle } from '../../engine/reglesChiffrees';
+import { lancerDe } from '../../engine/dispel';
+import { opsDuPorteur } from '../../engine/trauma';
 import { applyOps } from '../../engine/ops';
 import { incomingTestLines } from '../../engine/ops/passifs';
 import { auDRRequis } from '../../engine/tests';
@@ -60,6 +72,7 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { retirerLesConsentements } from '../infraction';
 import { effetsAgissants, tempsSuspendu } from '../../engine/suspension';
+import { garanti } from '../../lib/garanti';
 
 /** Effets « début de tour » authorés du combattant qui DEVIENT actif (`onTurnStart`), joués par l'ouverture de tour
  *  unique (`ouvrirLeTour`, combat/oups). Inerte tant qu'aucune donnée ne porte un effet `onTurnStart`.
@@ -76,7 +89,12 @@ export function fireTurnStartTriggers(get: Get, set: SetFn, c: Combatant): void 
   // LDB 19 l.40
   const corps = corpsDe(c);
   const degre = etat.scene && corps && expositionDesDecors(etat.scene, corps, cat);
-  if (degre) c.corruptionExposure = pireExposition([c.corruptionExposure, degre]) ?? undefined;
+  if (degre) {
+    const contenants = (etat.battle?.combatants ?? []).flatMap((x) => effetsAgissants(x).flatMap((e) => e.corruptionContenue ?? []));
+    const nue = pireExposition([c.corruptionContenue ? undefined : c.corruptionExposure, expositionDesDecors(etat.scene!, corps!, cat, contenants.flatMap((x) => x.cibles))]);
+    c.corruptionExposure = pireExposition([c.corruptionExposure, degre]) ?? undefined;
+    c.corruptionContenue = nue === c.corruptionExposure ? undefined : contenants[0]?.difficulty ?? c.corruptionContenue;
+  }
   fireTurnEdgeTriggers(get, set, c, 'onTurnStart');
   // Mode « Avantage de groupe » : l'op `topUpAdvantage` (Redoutable) écrit sur la projection, la réserve du camp
   // se relève d'elle. AA 11 l.30-38
@@ -256,14 +274,20 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): void {
 /** La tête de l'`effectId` du souvenir qu'une victime garde du coup de l'invisible `id` ; le Round du coup la suit. */
 export const memoireDeLInvisible = (id: string): string => `adversaire-invisible:${id}:`;
 
+/** La Ligne de Vue de `c` atteint-elle `cible` ? */
+function enVueDe(etat: ReturnType<Get>, c: Combatant, cible: Combatant): boolean {
+  const { scene } = etat, cat = catalogueDu(etat);
+  return !!scene && !!c.pos && !!cible.pos && cibleDegagee(scene, pointDeVueDe(c, c.pos), cible, makeLosMemo(scene, voileDuLieu(etat, c), cat).clear, cat);
+}
+
 /** Le Test de `c` contre l'inaperçu `cible`, le plus sûr de ceux qu'il peut jouer à ce Round. */
 function etapeDeReperage(get: Get, c: Combatant, cible: Combatant): BuiltCascadeStep | undefined {
   const etat = get();
   const { battle, scene } = etat;
   const cat = catalogueDu(etat);
   const ouverts = reperagesOuverts(c, cible, cat);
-  if (!battle || !ouverts.length) return undefined;
-  const enVue = !!scene && !!c.pos && !!cible.pos && cibleDegagee(scene, pointDeVueDe(c, c.pos), cible, makeLosMemo(scene, voileDuLieu(get(), c), cat).clear, cat);
+  if (!battle || !ouverts.length || (campOf(c) !== 'groupe' && apercoit(c, cible, cat, 'adversaire'))) return undefined;
+  const enVue = enVueDe(etat, c, cible);
   const souvenir = c.activeEffects?.find((e) => e.effectId?.startsWith(memoireDeLInvisible(cible.id)));
   const duSouvenir = souvenir && souvenir.effectId !== `${memoireDeLInvisible(cible.id)}${battle.round}` ? rangeeDeRegle('adversaire-invisible', 'reperer', cat)?.palier : undefined;
   const voies: { test: { skill?: TestDesigne['skill']; characteristic?: TestDesigne['characteristic'] }; difficulty: Difficulty; contre?: 'incantation' | 'lanceur'; effet?: ActiveEffect; surprend?: true }[] = [
@@ -290,15 +314,45 @@ function etapeDeReperage(get: Get, c: Combatant, cible: Combatant): BuiltCascade
   }, cat);
 }
 
-/** Ouvre les Tests de repérage de `c`, dont le tour s'ouvre (`etapeDeReperage`). */
+/** Le Test de `c` pour percer l'obscurité magique qu'a posée `lanceur`, au prix que dit son op `percer`. VDM 04 l.434 */
+function etapeDesTenebres(get: Get, c: Combatant, lanceur: Combatant): BuiltCascadeStep | undefined {
+  const etat = get(), cat = catalogueDu(etat), { skill, characteristic, difficulty, contre } = garanti(testDesTenebres(c, cat), c.id, 'Test des ténèbres');
+  const teste = designeGaranti({ skill, characteristic }, c.id);
+  return monoStep({
+    id: `reperage-${c.id}-tenebres-${lanceur.id}-${etat.battle!.round}`, kind: 'reperage', icon: 'etat/surpris', label: t('turn.tenebres'),
+    actor: c, ligne: { test: { ...teste, adversaire: lanceur } }, difficulty, stake: enjeuDeCombatSousCatalogue('embuscade-reperer', undefined, cat),
+    meta: {
+      cibleId: lanceur.id, tenebres: true,
+      ...(contre === 'lanceur' ? { opposed: { aT: rollFrozenOpposedAttacker(lanceur, teste, difficulty, conditionsTenues(etat), cat), attackerId: lanceur.id, attackerName: nomDe(lanceur), test: teste, difficulty, defenderMustWin: true } } : {}),
+    },
+  }, cat);
+}
+
+/** Dit au siège du héros `c` le Sort de chaque illusion qu'il perce et a sous les yeux, une fois (op `demasquerLeFaux`, `procede`). DPG 34 l.189 */
+function direLesProcedes(get: Get, set: SetFn, c: Combatant): void {
+  const etat = get(), cat = catalogueDu(etat);
+  if (c.kind !== 'heros' || !opsDuPorteur(c, 'demasquerLeFaux', cat).some((o) => o.procede)) return;
+  for (const cible of etat.battle?.combatants ?? []) {
+    const percees = enVueDe(etat, c, cible) ? illusionsPercees(c, cible, cat) : [];
+    const ids = [...new Set(percees.flatMap((e) => lancerDe(e)?.spellId ?? []))];
+    if (!ids.length) continue;
+    for (const e of percees) e.repereePar = [...(e.repereePar ?? []), c.id];
+    set(touchActors(get()));
+    journaliser(get, set, [{ sorte: 'revelation', revele: { quoi: 'sorts', nom: nomDe(cible), ids }, auSiegeDe: c.id }], 'information', { actorId: c.id });
+  }
+}
+
+/** Ouvre les Tests de repérage de `c`, dont le tour s'ouvre (`etapeDeReperage`, `etapeDesTenebres`), et lui dit les illusions qu'il perce (`direLesProcedes`). */
 export function ouvrirLesReperages(get: Get, set: SetFn, c: Combatant): void {
   const { battle } = get();
   if (!battle || isOutOfAction(c, catalogueDu(get()))) return;
-  for (const cible of battle.combatants) {
-    if (isOutOfAction(cible, catalogueDu(get()))) continue;
-    const step = etapeDeReperage(get, c, cible);
+  direLesProcedes(get, set, c);
+  const ouvrir = (step: BuiltCascadeStep | undefined): void => {
     if (step) jouerLaSequence(get, set, { title: t('turn.reperage'), icon: step.icon, purpose: 'combat', steps: [step] });
-  }
+  };
+  for (const cible of battle.combatants) if (!isOutOfAction(cible, catalogueDu(get()))) ouvrir(etapeDeReperage(get, c, cible));
+  const noircis = new Set(zonesEnJeu({ battle }).flatMap((z) => (z.lumiere === 'tenebres' && z.casterId && tenebresAPercer(c, z.casterId, catalogueDu(get())) ? [z.casterId] : [])));
+  for (const lanceur of battle.combatants) if (noircis.has(lanceur.id)) ouvrir(etapeDesTenebres(get, c, lanceur));
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
@@ -314,15 +368,23 @@ export const TABLES = {
       set(touchActors(get()));
       return { applique: a };
     },
-    // VDM 12 l.556
+    // EDOC 13 l.288 ; VDM 12 l.556
     reperage: (get, set, step, hero) => {
       const cible = inBattleId(get().battle, String(step.meta?.cibleId));
       if (!hero || !cible || !step.result) return;
+      if (step.meta?.tenebres) {
+        if (!step.result.success) return {};
+        percerLesTenebres(hero, cible.id, get().catalogue);
+        set(touchActors(get()));
+        return {};
+      }
       if (auDRRequis(step.result, step.requireSL ?? 0)) {
+        const farde = apercoit(hero, cible, get().catalogue, 'adversaire');
         reperer(hero, cible, get().catalogue);
         hero.activeEffects = hero.activeEffects?.filter((e) => !e.effectId?.startsWith(memoireDeLInvisible(cible.id)));
         set(touchActors(get()));
-        return {};
+        const nom = nomDe(cible);
+        return farde ? { applique: [{ sorte: 'revelation', revele: hasSecondeVue(hero, get().catalogue) ? { quoi: 'magie', nom, vents: [], sort: true } : { quoi: 'apparenceFardee', nom } }] } : {};
       }
       if (!step.meta?.surprend) return {};
       const applique = applyOps(hero, [{ op: 'condition', id: { id: COND.surpris }, value: 1 }], { idNeuf: get().forgerUnId, auteurId: null, catalogue: get().catalogue, source: { kind: 'regle', id: 'adversaire-invisible' } });

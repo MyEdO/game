@@ -11,7 +11,7 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { deFixe } from '../engine/dice.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { armourCastDRPenalty, castingValue, focalisationValue, incantationArcane } from '../engine/magic';
-import { cibleDe, cibleDuTest, estJete, jeterLeDe } from '../engine/tests';
+import { avecSource, cibleDe, cibleDuTest, estJete, jeterLeDe } from '../engine/tests';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { Combatant, Weapon } from '../engine/types';
@@ -25,7 +25,7 @@ import { frequenceDuDe } from './frequenceDuDe.testkit';
 import { hitProbability } from './monde/chanceDeToucher';
 import { testFlow } from './monde/flow';
 import { emptyScene } from './monde/scene';
-import { candidatsDuTest, monoStep, openSequence } from './rollSeam';
+import { candidatsDuTest, monoStep, openSequence, rejeter } from './rollSeam';
 import { flowStakeRef } from '../data';
 import { jetsEnVue } from './jetsEnVue';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -38,6 +38,13 @@ import type { Jeu } from './etat';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, lancerLAttaque, idDeLAttaque } from './attaque.testkit';
 import { jeterLeRole, rangeeDuRole, forcerLeRole } from './equipageEnCombat.testkit';
+import { faireFuir, etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
+import { startDisengage } from './rompreLeContact';
+import { draineEtapes } from './cascade.testkit';
+import { rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';
+import { drFixe } from '../engine/tests.testkit';
+import { garanti } from '../lib/garanti';
+import type { CascadeRoll } from './pendings/cascade';
 
 type Coeur = '4e' | '5e';
 const JEU: Record<Coeur, Catalogue> = { '4e': catalogueDuBanc(), '5e': catalogueDuJeu5e() };
@@ -116,6 +123,60 @@ describe.each(Object.keys(SITES))('%s au cœur 5e : jeté 1 = forcé = choisi 1 
     const [jete, ...choisis] = auMeilleurDe(site, over, '5e');
     expect(choisis).toEqual(choisis.map(() => jete));
     expect(jete.sl - auMeilleurDe(site, {}, '5e')[0].sl).toBe(dr);
+  });
+});
+
+/** Un jet qu'un ajout au prochain Test vise : son étape ou sa rangée, son ouverture, son issue rangée ;
+ *  `vise` : ce que l'ajout y vise ; `coeurs` : les cœurs qui jouent ce jet, tous à défaut. */
+interface JetAide { coeurs?: Coeur[]; flux?: 'cascadeEnBande'; idDuJet: (s: Jeu) => string; vise: object; ouvrir: (over: Partial<Combatant>, cat: Catalogue) => Banc; lu: (b: Banc) => { sl: number } }
+const etapeAuCurseur = (s: Pick<Jeu, 'pendingCascade'>) => garanti(s.pendingCascade?.participants[s.pendingCascade.cursor], 'cascade', 'étape au curseur');
+const AIDES: Record<string, JetAide> = {
+  ...Object.fromEntries(Object.entries(SITES).map(([site, { skill, ...jet }]) => [site, { ...jet, vise: { skills: [{ id: skill }] } }])),
+  'coup dans le dos': {
+    coeurs: ['4e'], idDuJet: (s) => etapeAuCurseur(s).id, vise: { skills: [{ id: 'corps-a-corps' }] },
+    ouvrir: (over, cat) => {
+      const banc = enCombat(heros({ ...over, engagedWith: ['e'] }), ennemi({ engagedWith: ['h'] }), cat);
+      banc.setState({ battle: { ...banc.getState().battle!, turn: 1 } });
+      faireFuir(banc.getState, banc.setState, banc.getState().battle!.combatants[1]);
+      if (etapeTenue(banc.getState(), 'frapperLesFuyards')) draineEtapes(banc.getState, 1, undefined, () => 'frapper');
+      return banc;
+    },
+    lu: (b) => garanti(etapeTenue(b.getState(), 'coupDansLeDos')?.result, 'coupDansLeDos', 'jet du coup') as CascadeRoll,
+  },
+  opposition: {
+    flux: 'cascadeEnBande', idDuJet: () => 'h', vise: { skills: [{ id: 'calme' }] },
+    ouvrir: (over, cat) => {
+      const banc = enCombat(heros(over), ennemi({ spells: ['facon-d-ame'] }), cat);
+      validerLeSortOppose(banc, 'e', 'h', { cast: true, roll: 21, target: 60, sl: drFixe(4), isCritical: false, isFumble: false, niRequired: 0 }, 'facon-d-ame');
+      return banc;
+    },
+    lu: (b) => rangeeOpposee(b.getState(), 'h').result!,
+  },
+  desengagement: {
+    idDuJet: (s) => etapeAuCurseur(s).id, vise: { skills: [{ id: 'esquive' }] },
+    ouvrir: (over, cat) => {
+      const banc = enCombat(heros({ ...over, engagedWith: ['e'] }), ennemi({ engagedWith: ['h'] }), cat);
+      startDisengage(banc.getState, banc.setState, banc.getState().battle!.combatants[0]);
+      prendreLaVoie(banc.getState, 'esquive');
+      return banc;
+    },
+    lu: (b) => garanti(etapeTenue(b.getState(), 'esquiveDuDesengagement')?.result, 'esquive', 'jet du Désengagement') as CascadeRoll,
+  },
+};
+
+describe.each(Object.keys(AIDES).flatMap((site) => (AIDES[site].coeurs ?? (['4e', '5e'] as const)).map((coeur) => [site, coeur] as const)))('%s au cœur %s', (site, coeur) => {
+  it('le jet relancé garde l’ajout d’un seul usage que le jet refait avait pris (LDB 12 l.40)', () => {
+    const { flux = 'cascade', idDuJet, vise, ouvrir, lu } = AIDES[site];
+    const prochain = { activeEffects: [{ label: 'Ajout', bonus: 0, duration: { scale: 'rounds', left: 9 }, passive: [{ op: 'testMod', amount: 2, unite: 'dr', ...vise, usage: 'prochain' }] }] } as unknown as Partial<Combatant>;
+    const issues = (over: Partial<Combatant>): number[] => {
+      const jeter = (premier: number): Banc => { const banc = ouvrir(over, JEU[coeur]); imposerLesD100(premier, premier); banc.getState().jetLancer(flux, idDuJet(banc.getState())); return banc; };
+      const refait = jeter(98);
+      imposerLesD100(12);
+      refait.getState().jetRelancer(flux, idDuJet(refait.getState()));
+      return [lu(jeter(12)).sl, lu(refait).sl];
+    };
+    const [nu, ajoute] = [issues({}), issues(prochain)];
+    expect([nu[1], ajoute]).toEqual([nu[0], [nu[0] + 2, nu[0] + 2]]);
   });
 });
 
@@ -252,6 +313,17 @@ describe('l’annonce de la cascade nomme chaque DR du porteur, celui que son d�
 });
 
 describe('un jet relancé ne garde rien de l’ancien porteur (CRB 024 l.58-63)', () => {
+  it('le DR de son Avantage se recompte, une fois : deux sources, +1 DR au jet comme à sa relance (CRB 024 l.54)', () => {
+    const cat = JEU['5e'];
+    enCombat(heros(), ennemi(), cat);
+    const jet = { porteur: 'h', teste: { skill: { id: 'escalade' } } } as const;
+    const source = (cause: string) => ({ label: fixtureText(cause), famille: 'circonstance', ref: { category: 'regles', id: 'relance' }, sens: 'avantage', cause }) as const;
+    const pose = jeterLeDe(jet, 11, ['a', 'b'].reduce((c, s) => avecSource(c, source(s)), cibleDuTest(60)), undefined, undefined, cat);
+    expect(pose.drDAvantage).toBe(1);
+    imposerLesD100(11);
+    expect(rejeter(jet, pose, cat)).toEqual(pose);
+  });
+
   it('l’effet qui finit entre le jet et sa relance quitte la cible rangée du Test de scène', () => {
     const banc = ouvrirLeBanc({ catalogue: JEU['5e'], desFixes: true, cadence: 'manuel' });
     const h = heros(effet('escalade', -2));

@@ -31,7 +31,7 @@ import type { Relatif } from '../data/schemas/defs/creatures/groups';
 import { isEngagedWith } from './engagement';
 import { isVehicle } from './coque';
 import type { PlayerText } from '../i18n/playerText';
-import { ciblePsy, ciblePsyLue, estCibleType, identiteDeCiblage, selonCible, varianteDe, type CiblePsy } from './psych/ciblage';
+import { ciblePsy, ciblePsyLue, estCibleType, identiteDeCiblage, selonCible, type CiblePsy } from './psych/ciblage';
 import { opPsy, traitsPsyProjetes } from './psych/opsPsy';
 import { SizeCategory, sizeGap } from './size';
 import { isInanimate } from './structures';
@@ -167,6 +167,9 @@ const RELATIFS: Record<Relatif, (s: SourcePsy, porteur: Combatant, lecture: Lect
   etrangersAuPorteur: (s, porteur, lecture, cat) =>
     !lieAuPorteur(s, porteur, lecture, cat) &&
     (s.genre !== 'combattant' || relationBetween({ id: s.c.id, camp: campOf(s.c) }, { id: porteur.id, camp: campOf(porteur) }) === 'adversaire'),
+  // CRB 074 l.91
+  alliesDuPorteur: (s, porteur) =>
+    s.genre === 'combattant' && !estLePorteur(s, porteur) && relationBetween({ id: s.c.id, camp: campOf(s.c) }, { id: porteur.id, camp: campOf(porteur) }) === 'allie',
   // LDB 19 l.152 ; EDOC 12 l.219 ; #3045
   autresRacesQueLePorteur: (s, porteur, lecture, cat) => {
     const siennes = racesDe(groupesDe(porteur, cat), cat);
@@ -359,11 +362,11 @@ export function afflictionsDe(c: Combatant, cat: Catalogue = catalogueDuProcessu
 }
 
 /** La spécialisation `spec` d'un Talent vise-t-elle la source `s` : toute source sans spécialisation, sinon la source
- *  du groupe qu'elle nomme. LDB 10 l.1051 ; CRB 021 l.258 */
+ *  du groupe ou l'individu qu'elle nomme. LDB 10 l.1051 ; CRB 021 l.258 ; AA 06 l.495 */
 function specVise(spec: string | undefined, s: SourcePsy, self: Combatant, cat: Catalogue): boolean {
   if (spec == null) return true;
   const cible = ciblePsyLue(spec, cat);
-  return cible !== undefined && varianteDe(cible) === 'groupe' && vise(cible, s, 'percu', self, cat);
+  return cible !== undefined && vise(cible, s, 'percu', self, cat);
 }
 
 /** Les entrées des Traits psy POSSÉDÉS par `self` qui jouent toujours envers leur Cible (`enversLaCibleToujours`) et dont

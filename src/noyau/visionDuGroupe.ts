@@ -22,6 +22,7 @@ import { t } from '../i18n';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import type { EtatDeJeu, Jeu } from './etat';
 import { combatGeomOfList } from './mount';
+import { objetsInapercus } from '../engine/items/inventaire';
 import { inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
 import { pointsDuCorps } from './monde/footprint';
 import { pieceInvisible } from './monde/shipPostes';
@@ -146,10 +147,15 @@ export function caseDeZoneEnVue(etat: Pick<Jeu, 'battle'> & EntreesDeLaConnaissa
 /** Une entité posée en embuscade (`combat.hiddenUntilCombat`). */
 export const enEmbuscade = (e: Pick<SceneEntity, 'combat'>): boolean => !!e.combat?.hiddenUntilCombat;
 
-/** L'entité `e` est-elle connue du groupe : jamais en embuscade ; un `personnage` sur une case vue, toute autre entité
+/** Le décor `e`, ou l'objet au sol qu'il montre, est-il fondu dans l'ombre par un effet d'un acteur en jeu (`objetsInapercus`) : nul ne le voit, ne le
+ *  touche ni ne le ramasse. VDM 08 l.530-534 */
+export const decorInapercu = (s: Partial<Pick<VisionInput, 'battle' | 'party'>>, e: Pick<SceneEntity, 'id' | 'kind'>): boolean =>
+  e.kind === 'prop' && (s.battle?.combatants ?? s.party ?? []).some((c) => objetsInapercus(c).has(e.id));
+
+/** L'entité `e` est-elle connue du groupe : jamais en embuscade ni inaperçue (`decorInapercu`) ; un `personnage` sur une case vue, toute autre entité
  *  sur une case vue ou explorée. */
 export function entiteConnue(etat: EntreesDeLaConnaissance, e: SceneEntity): boolean {
-  if (enEmbuscade(e)) return false;
+  if (enEmbuscade(e) || decorInapercu(etat, e)) return false;
   const v = connaissanceDuGroupe(etat)(spaceCellKey(e.pos.x, e.pos.y, e.z ?? 0));
   return e.kind === 'personnage' ? v === 'visible' : v !== 'unknown';
 }

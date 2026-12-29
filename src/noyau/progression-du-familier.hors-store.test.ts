@@ -32,6 +32,15 @@ import { autresCarrieres, buildAdvancementView } from './monde/advancement';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { intentAllowedFor } from './netOwnership';
 import { crediterLesPx } from './partyFlow';
+import { apercoit, reperagesOuverts } from '../engine/perception';
+import { effectiveChar } from '../engine/characteristics';
+import { hasCondition } from '../engine/conditions';
+import { offresDesGestesOfferts } from './combat/gestes/offerts';
+import { applySurprise } from './combat/protection';
+import { imposerLesD100 } from './battleRng.testkit';
+import { draineCascade } from './cascade.testkit';
+import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
+import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 
 type Bete = Possession & { nature: 'bete' };
@@ -301,7 +310,7 @@ describe('le Trait qu’ouvre un Niveau de carrière (ADE3 71 l.5, l.15 ; ADE3 7
       [sien, 1, 100, false, null],
       ['telepathie-animale', 2, 100, true, null], ['messager-ade3', 2, 100, true, null],
       ['partage-sensoriel', 3, 100, true, null],
-      ['invisibilite', 4, 100, true, null],
+      ['invisibilite', 4, 100, false, null],
     ]);
     expect(lues(1).offres.map(([id]) => id)).toEqual([sien]);
   });
@@ -357,6 +366,69 @@ describe('le Trait qu’ouvre un Niveau de carrière (ADE3 71 l.5, l.15 ; ADE3 7
     const { cat } = banc();
     const tires = collectionDuCatalogue('careerLevels', cat).flatMap((l) => l.traits ?? []).filter((id) => entreeDe('traits', id, cat)!.bonusDeCaracteristiqueAppris);
     expect(tires).toEqual([]);
+  });
+});
+
+describe.each(['4e', '5e'] as const)('le Trait Invisibilité (ADE3 71 l.81-83), %s', (coeur) => {
+  const GESTE = 'traits/invisibilite';
+  const TALENT = 'perception-de-la-magie';
+  /** La bête, son Trait acheté. */
+  const achete = () => {
+    const j = banc({ careerLevel: 4, coeur });
+    j.g().acheterLeTrait(UID, 'invisibilite');
+    expect(j.g().refus).toBeNull();
+    const offre = () => offresDesGestesOfferts(j.g(), UID).find((o) => o.id === GESTE);
+    return { ...j, offre, devenir: () => j.g().jouerLeGesteOffert(UID, GESTE) };
+  };
+  const cachee = (c: Combatant) => (c.activeEffects ?? []).filter((e) => e.passive?.some((o) => o.op === 'inapercu'));
+  const combattant = (g: () => Jeu, id: string) => g().battle!.combatants.find((c) => c.id === id)!;
+
+  it('se joue une fois par jour, dure sa Force Mentale en heures et ne se lève pas avant', () => {
+    const j = achete();
+    const heures = effectiveChar(j.bete(), 'force-mentale', j.cat);
+    const debut = j.g().gameTime;
+    expect([j.offre()?.refus, cachee(j.bete())]).toEqual([null, []]);
+    j.devenir();
+    expect(cachee(j.bete()).map((e) => e.duration)).toEqual([{ scale: 'clock', until: debut + heures * 60 }]);
+    const ferme = { motif: 'gesteOffertFerme', rouvre: debut + 1440 };
+    expect(j.offre()?.refus).toEqual(ferme);
+    j.devenir();
+    expect([j.g().refus?.raison, cachee(j.bete()).length]).toEqual([ferme, 1]);
+    expect(offresDesGestesOfferts(j.g(), UID).filter((o) => o.id === GESTE && o.refus === null), 'rien ne la lève').toEqual([]);
+    relire(j);
+    const passer = (jusqua: number) => j.g().avancerLeTemps(debut + jusqua - j.g().gameTime);
+    const constats: Record<number, () => void> = {
+      [heures * 60 - 1]: () => expect(cachee(j.bete())).toHaveLength(1), [heures * 60]: () => expect(cachee(j.bete())).toEqual([]),
+      1439: () => expect(j.offre()?.refus).toEqual(ferme), 1440: () => expect(j.offre()?.refus).toBeNull(),
+    };
+    for (const minute of Object.keys(constats).map(Number).sort((a, b) => a - b)) { passer(minute); constats[minute](); }
+  });
+
+  it('se prend en combat pour une Action, et un Test de Perception Très difficile (−30) la perce', () => {
+    const j = achete();
+    engager(j);
+    lancerLeRoundDu(j.b);
+    draineCascade(j.g);
+    const { b, g, cat } = j;
+    donnerUnTourNeuf(b, UID, { combatants: g().battle!.combatants.map((c) => (c.id === UID ? { ...c, conditions: [] } : c)) });
+    b.actions.jouerLeGesteOffert(UID, GESTE);
+    expect([g().refus, g().battle!.acted]).toEqual([null, true]);
+    const adverse = g().battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    expect(apercoit(adverse, combattant(g, UID), cat, 'adversaire')).toBe(false);
+    expect(reperagesOuverts(adverse, combattant(g, UID), cat).flatMap((r) => r.tests)).toEqual([{ skill: { id: 'perception' }, difficulty: 'tresDifficile' }]);
+  });
+
+  it.each([[false, true], [true, false]])('embusqué, seul qui possède Perception de la magie (%s) joue son Test : surpris %s', (talent, surpris) => {
+    const j = achete();
+    j.devenir();
+    engager(j);
+    const { b, g, cat } = j;
+    const garde = g().battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    garde.talents = talent ? [{ talentId: TALENT, times: 1 }] : [];
+    b.setState({ battle: { ...g().battle!, combatants: [combattant(g, UID), garde] } });
+    imposerLesD100(99, 1, 99);
+    applySurprise(g, b.setState, 'ennemis');
+    expect(hasCondition(combattant(g, garde.id), 'surpris', cat)).toBe(surpris);
   });
 });
 

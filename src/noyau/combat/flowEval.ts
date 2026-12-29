@@ -27,6 +27,7 @@ import {
   type OptionDeChoix,
 } from '../../engine/flowCore';
 import { deployerLesOptions } from '../../engine/optionsDuChoix';
+import { qualitesDeLObjet } from '../../engine/qualities/dispatch';
 import { effectivelyHostile } from '../../engine/relations';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { deSaReserve } from '../../data/schemas/grammaire/mecanique/valeursDOp';
@@ -48,6 +49,7 @@ export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, 
     aBougeOuAgi: ctx.aBougeOuAgi, elanEnJeu: ctx.elanEnJeu,
     source: ctx.source, causeDeLEvenement: ctx.causeDeLEvenement,
     alliesAuContact: ctx.alliesAuContact,
+    ...(ctx.objet === undefined ? {} : { qualitesDeLObjetVise: (c?.items ?? []).filter((it) => [ctx.objet].flat().includes(it.uid)).flatMap((it) => qualitesDeLObjet(it, cat).map((q) => q.id)) }),
     ...(ctx.sourceSpellId ? { sortEnJeu: { durable: durationFromCtx(ctx).scale !== 'permanent', protecteur: entreeDe('spells', ctx.sourceSpellId, cat)?.protection === true } } : {}),
     cibleEnVue: ctx.cibleEnVue, roundDeCombat: ctx.round !== undefined,
     target: vueDeLaCible(buildActorView(c, cat), ctx.blessuresRecues), caster: buildActorView(ctx.caster, cat), victime: buildActorView(ctx.victime, cat),

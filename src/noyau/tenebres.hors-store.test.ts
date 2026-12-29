@@ -99,7 +99,7 @@ describe('courir sans voir (LSS 38 l.47)', () => {
 });
 
 describe('porter la seule lumière (LSS 38 l.76)', () => {
-  const vue = (c: Combatant) => testStatePenalty(c, 'perception', { sense: 'vue' }, CAT);
+  const vue = (c: Combatant) => testStatePenalty(c, { id: 'perception' }, { sense: 'vue' }, CAT);
   it('elle éblouit son porteur et le désigne au tir', () => {
     const c = ouvrir({}, mk('a', 1), mk('d', 3, { kind: 'ennemi', ...eclaire('lampe-du-banc', CAT) }));
     expect([vue(c.de('a')), vue(c.de('d'))]).toEqual([0, -15]);
@@ -134,11 +134,11 @@ describe('un combat dans un boyau, sans lumière puis à la torche (LSS 38 l.13-
     expect([lignes(noir, LANCE), lignes(torche, LANCE)], 'noir −20, espace clos −20').toEqual([[-20, -20], [-20]]);
     expect([lignes(noir, ARC), lignes(torche, ARC)], 'tir dans le noir −30 ; cible porte-lumière +20').toEqual([expect.arrayContaining([-30]), expect.arrayContaining([20])]);
     expect(lignes(torche, ARC)).not.toContain(-30);
-    expect(testStatePenalty(torche.de('d'), 'perception', { sense: 'vue' }, cat)).toBe(-10);
+    expect(testStatePenalty(torche.de('d'), { id: 'perception' }, { sense: 'vue' }, cat)).toBe(-10);
   });
 
   it('la lampe tempête dirige sa lumière : son porteur n’en pâtit pas', () => {
     const c = dansLeBoyau(eclaire('lampe-tempete', cat));
-    expect([testStatePenalty(c.de('d'), 'perception', { sense: 'vue' }, cat), lignes(c, ARC).includes(20)]).toEqual([0, false]);
+    expect([testStatePenalty(c.de('d'), { id: 'perception' }, { sense: 'vue' }, cat), lignes(c, ARC).includes(20)]).toEqual([0, false]);
   });
 });

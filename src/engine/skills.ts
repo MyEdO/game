@@ -148,8 +148,8 @@ export function reussiteDOfficeDe(c: Combatant, sujet: SujetDuJet, cat: Catalogu
 
 /** Le contexte où se juge la portée d'un État ou d'un effet sur le Test `sujet` de `c`, hors combat : lu par la valeur, ses
  *  composantes et ce que le combat en retire (`testStatePenalty`). LDB 16 l.13, l.105 ; DSLF 060 l.49 */
-export const contexteDesEtats = (c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined, cat: Catalogue): Omit<EtatTestCtx, 'skill'> =>
-  ({ ...porteeDuSujet(sujet), sense, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) });
+export const contexteDesEtats = (c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined, cat: Catalogue): EtatTestCtx =>
+  ({ ...porteeDuSujet(sujet), skill: sujet.skill, sense, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) });
 
 /** Le contexte où se jugent les modificateurs de la Caractéristique testée : celui des États, et si le Test est de déplacement. */
 const contexteDuNiveau = (c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined, cat: Catalogue) =>
@@ -217,7 +217,7 @@ export function testValue(
   // Caractéristique : POINT UNIQUE partagé avec castingValue (carac d'instance data-driven + carac alternative).
   const contexte = contexteDuNiveau(c, sujet, sense, cat);
   const niveau = niveauAuTest(c, sujetEmploye(c, sujet, cat), contexte, cat);
-  const states = testStatePenalty(c, skill, contexte, cat);
+  const states = testStatePenalty(c, ref, contexte, cat);
   // La Compétence nommée (`skillModSum` : séquelle, mutation, port d'armure, objet, effet posé). Les mods de Test
   // char-qualifiés (`passiveTestMod` : mutation Visage inversé −20 Soc, objet Laid −Soc) vivent dans le niveau (`niveauAuTest`).
   // Mods de Test char-QUALIFIÉS d'effets ACTIFS (op `testMod{characteristic}` exécutée — Mystracine « +10 aux
@@ -306,7 +306,7 @@ export function testValueParts(
   const ck = effectiveSkillCharKey(c, employee?.teste ?? sujet, undefined, cat);
   const out: ModLine[] = [];
   const contexte = contexteDuNiveau(c, sujet, sense, cat);
-  out.push(...testStatePenaltyParts(c, skill, contexte, cat)); // LDB 16 l.13, l.105
+  out.push(...testStatePenaltyParts(c, ref, contexte, cat)); // LDB 16 l.13, l.105
   if (employee) out.push({
     ...passivePartLine(employee.passif, skillBaseValue(c, employee.teste, cat) - skillBaseValue(c, sujet, cat), cat),
     label: t('sk.aLaPlace', { competence: employee.teste.skill ? refLabel('skills', employee.teste.skill, undefined, cat) : CHAR_LABELS[employee.teste.characteristic] }),
@@ -363,7 +363,7 @@ export function skillBaseValue(
  *  intrinsèques + Encombrement/Traumatisme, SANS la pénalité d'État (réappliquée en version combat par
  *  l'appelant). Utilisée par les Tests de RÉCUPÉRATION d'États (Empoisonné… : −10 d'État compté une fois). */
 export function rawCombatTestBase(c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return testValue(c, sujet, sense, cat) - testStatePenalty(c, sujet.skill?.id, contexteDesEtats(c, sujet, sense, cat), cat);
+  return testValue(c, sujet, sense, cat) - testStatePenalty(c, sujet.skill, contexteDesEtats(c, sujet, sense, cat), cat);
 }
 
 /** Le personnage possède-t-il la compétence `skillId` (et, si `spec` fourni, cette spécialisation —
@@ -434,7 +434,7 @@ export function augmentationsDe(c: Combatant, ref: RefDesignee, cat: Catalogue):
 }
 
 /** Une op `testInterdit` portée par `c` lui ferme-t-elle les Tests de `skill` ? DPG 34 l.301 */
-const testInterdit = (c: Combatant, skill: NonNullable<SujetDuJet['skill']>, cat: Catalogue): boolean =>
+export const testInterdit = (c: Combatant, skill: NonNullable<SujetDuJet['skill']>, cat: Catalogue): boolean =>
   passiveMods(c, cat).some(({ op }) => op.op === 'testInterdit' && refCouvre(op.skill, skill));
 
 /** Qui peut TENTER un Test ACTIF — le mener, le soutenir, s'y porter candidat. LDB 09 l.30, LDB 16 l.113.

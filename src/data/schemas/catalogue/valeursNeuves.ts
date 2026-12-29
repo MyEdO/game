@@ -4,6 +4,7 @@ import type { customStatblockSchema } from '../defs-scenes/communs';
 import { attitudeSchema } from '../grammaire/faction';
 import { ficheDeHerosSchema, type FicheDeHerosEcrite } from '../grammaire/ficheDeHeros';
 import { LIEU_NEUF } from '../grammaire/lieu';
+import type { Id } from '../grammaire/ref';
 import { actorRefSchema, partyWhoSchema, startleCauseSchema, type Condition } from '../grammaire/mecanique/conditions';
 import { armeAdverseSchema, hitLocationSchema, marqueurDeGroupeSchema } from '../grammaire/valeurs/armure';
 import { ouvrageSchema } from '../grammaire/valeurs/enums';
@@ -65,6 +66,11 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'foeInLoS': return { kind: 'foeInLoS' };
     case 'cibleEnVue': return cond.kind === 'cibleEnVue' ? cond : { kind: 'cibleEnVue' };
     case 'domaineDeLObjet': return cond.kind === 'domaineDeLObjet' ? cond : { kind: 'domaineDeLObjet', parmi: [''] as string[] as Extract<Condition, { kind: 'domaineDeLObjet' }>['parmi'] };
+    case 'objetVise': {
+      if (cond.kind === kind) return cond;
+      const [qualite] = collectionDuCatalogue('qualities', cat);
+      return qualite && { kind, est: [qualite.id] };
+    }
     case 'visiblePassive': return cond.kind === 'visiblePassive' ? cond : { kind: 'visiblePassive', who: ACTEUR };
     case 'ouvrage': return cond.kind === kind ? cond : { kind, who: ACTEUR, sortes: [ouvrageSchema.options[0]] };
     case 'navire': return cond.kind === 'navire' ? cond : { kind: 'navire', who: ACTEUR };
@@ -84,6 +90,11 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
       if (cond.kind === kind) return cond;
       const [milieu] = collectionDuCatalogue('milieux', cat);
       return milieu && { kind, est: [milieu.id] };
+    }
+    case 'phenomene': {
+      if (cond.kind === kind) return cond;
+      const [phenomene] = cat['arcane-phenomena.json']?.phenomena ?? [];
+      return phenomene && { kind, est: [phenomene.id as Id<'phenomeneArcanique'>] };
     }
     case 'enEspaceClos': return { kind: 'enEspaceClos' };
     case 'engaged': return { kind: 'engaged' };

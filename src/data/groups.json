@@ -455,6 +455,17 @@
     "maison": "Groupe relatif (#3045) : tout combattant Engagé avec le porteur, tant que dure la Haine, sans filtre de camp. Lecture révisable."
   },
   {
+    "id": "allies",
+    "type": "groups",
+    "label": "Alliés",
+    "relatif": "alliesDuPorteur",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 260,
+      "note": "CRB 074 l.91"
+    }
+  },
+  {
     "id": "autres-races",
     "type": "groups",
     "label": "Autres races",

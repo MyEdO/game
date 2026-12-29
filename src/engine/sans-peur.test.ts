@@ -100,9 +100,11 @@ describe('Sans Peur (Ennemi) — Test de Calme Accessible (+20), un seul Test (L
     expect(fearSourceFor(brave, sourceCombattant(fauve), undefined, cat)?.kind).toBe('peur'); // détectée → le porteur la TESTE (+20)
   });
 
-  it('la spécialisation nomme un Groupe : une spécialisation `@id` ne vise pas le combattant de cet id (#3045)', () => {
+  it('une spécialisation `@id` vise l’individu de cet id, et nul autre de son Groupe (AA 06 l.495)', () => {
     const fauve = mk({ id: 'o', causesPeur: 2, groups: [groupeRedoute] });
+    const autre = mk({ id: 'autre', causesPeur: 2, groups: [groupeRedoute] });
     const brave = mk({ talents: [{ talentId: talentBrave, spec: '@o', times: 1 }] });
-    expect(sansPeurVs(brave, sourceCombattant(fauve), cat)).toBe(false);
+    expect(sansPeurVs(brave, sourceCombattant(fauve), cat)).toBe(true);
+    expect(sansPeurVs(brave, sourceCombattant(autre), cat)).toBe(false);
   });
 });

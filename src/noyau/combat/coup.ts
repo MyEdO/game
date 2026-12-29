@@ -241,7 +241,7 @@ export function ouvrirLaRecuperationDeMunition(get: Get, set: SetFn, tireur: Com
  *  Structures avec (`structuresDesZones`). VDM 04 l.329 ; VDM 08 l.392 */
 export function accorderLesSols(get: Get, set: SetFn, finies?: readonly BattleZone[], neuves: readonly SolPose[] = []): void {
   const { scene, battle, catalogue: cat } = get();
-  if (battle) battle.combatants = structuresDesZones(battle.combatants, zonesEnJeu({ battle }), cat);
+  if (battle) battle.combatants = structuresDesZones(battle.combatants, zonesEnJeu({ battle }), scene, cat);
   if (!scene) return;
   for (const z of finies ?? []) if (battle && z.sol && z.qui) {
     const caster = poseurDeLaZone(z, battle.combatants);
