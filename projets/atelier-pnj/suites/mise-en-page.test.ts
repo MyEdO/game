@@ -3,12 +3,16 @@
  *  saisie ; « Une fiche vierge » qui ouvre les réglages d'une fiche vierge ; le focus gardé sur la liste après un choix ; l'impression hors
  *  de la vue. MyEdO/game#5814 */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { texteDe } from '../../../src/lib/insecables.testkit';
 import { profilsDuBestiaire } from '../atelier';
 import { choisir, cles, ecrite, garder, gardes, page, POS, presser, ongletOuvert } from './page.testkit';
 
 const profils = profilsDuBestiaire();
-beforeEach(() => localStorage.clear());
-afterEach(() => { vi.useRealTimers(); });
+beforeEach(() => {
+  localStorage.clear();
+  vi.useFakeTimers();
+});
+afterEach(() => vi.useRealTimers());
 
 /** Les intertitres des blocs de la saisie. */
 const blocs = (racine: HTMLElement) => [...racine.querySelectorAll('.gs-saisie .gs-corps .bloc > .rub')].map((r) => r.textContent);
@@ -102,11 +106,10 @@ describe('la mise en page de l’atelier', () => {
   });
 
   it('Échap ferme le dialogue même quand l’impression a rendu le focus à la page', () => {
-    vi.useFakeTimers();
     const racine = page();
     presser(racine, 'imprimer');
-    vi.advanceTimersByTime(400);
-    expect(racine.querySelector('[role="dialog"]')!.textContent).toContain('seules les fiches choisies s’impriment');
+    vi.runAllTimers();
+    expect(racine.querySelector('[role="dialog"]'), 'témoin : le dialogue est ouvert').not.toBeNull();
     (document.activeElement as HTMLElement).blur();
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(racine.querySelector('[role="dialog"]')).toBeNull();
@@ -124,9 +127,10 @@ describe('la mise en page de l’atelier', () => {
   });
 
   it('l’impression se pose hors de la vue, que l’impression masque, sur le parchemin de l’atelier qui donne ses encres à la fiche', () => {
-    vi.useFakeTimers();
     const racine = page();
     presser(racine, 'imprimer');
     expect(racine.querySelectorAll(':scope > .impression.atelier.parchemin > article.fiche')).toHaveLength(1);
+    vi.runAllTimers();
+    expect(texteDe(racine.querySelector('[role="dialog"]')!), 'sans fenêtre d’impression, la page dit le raccourci').toContain('Faites Ctrl+P');
   });
 });
