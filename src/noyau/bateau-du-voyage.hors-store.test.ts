@@ -18,6 +18,7 @@ import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catal
 import { catalogueDu } from '../engine/catalogueDu';
 import { garanti } from '../lib/garanti';
 import type { PartieAuGroupe } from '../hote/partie';
+import { auSiege } from '../hote/geste.testkit';
 import { ouvrirLaRencontre, rendreLaRencontreJouee } from '../hote/tour';
 import { espionnerLesEtapes, jeuAccompagne, lancer, poserLeBancDeLExpedition, resoudreLeTour, rouverte } from '../bancDeLExpedition.testkit';
 import { bateauArrete, bateauDeLaCompagnie, passifsDuBateau, refusDeNaviguer, repareEnRoute, type BateauPossede } from './bateauDuVoyage';
@@ -33,6 +34,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { COMPTOIR, RANGEES, ROUTE, RUINES, carteAuSite } from './sites.testkit';
 import { poserSous, REGLAGE } from './tourDeCampagne.testkit';
 import { placeById, type WorldMap } from './worldMap';
+import { lireSave, snapshotSave } from './persistance/save';
 
 const VIDE = catalogueDeTest({});
 const source = { book: 'ennemi-dans-l-ombre-compagnon', page: 31 };
@@ -316,7 +318,7 @@ describe('une avarie qui arrête le bateau (Lustria 83 l.139)', () => {
 
 describe('un bateau perdu hors de l’eau', () => {
   const relue = (o: PartieAuGroupe) => rouverte(o, JEU, (data) => data);
-  const jouer = (o: PartieAuGroupe, type: string, ...args: unknown[]) => expect(o.partie.envoyer({ type, args, siege: etat(o).net.mySeat } as never).issue).toBe('appliquee');
+  const jouer = (o: PartieAuGroupe, type: string, ...args: unknown[]) => expect(auSiege(o, type, args).issue).toBe('appliquee');
   const abandonner = (o: PartieAuGroupe, uid: string) => jouer(o, 'cederLaPossession', uid);
 
   /** La compagnie en route sur son canot, une rencontre en chemin l'arrête. */
@@ -353,6 +355,24 @@ describe('un bateau perdu hors de l’eau', () => {
     abandonner(o, 'b');
     expect(etat(o).tourDeCampagne!.ordres[c]).toBeUndefined();
     expect(etat(relue(o)).tourDeCampagne!.ordres[c]).toBeUndefined();
+  });
+
+  it('abandonné pendant que le temps du tour s’écoule, il laisse une save lisible à chaque reprise', () => {
+    const { o, c } = aQuai([coqueDe(CANOT, 'b')]);
+    partir(o, c, CANOT, 'b');
+    resoudreLeTour(o);
+    const lisible = () => typeof lireSave(JSON.stringify(snapshotSave(etat(o), '2026-12-29T00:00:00.000Z')), null) !== 'string';
+    const file = [...o.jetons.programmes(auSiege(o, 'resoudreLeTour'))];
+    file.push(...o.jetons.programmes(o.jetons.reprendre(file.shift()!.id)));
+    expect(file.length, 'prémisse : le temps s’écoule encore').toBeGreaterThan(0);
+    file.push(...o.jetons.programmes(auSiege(o, 'cederLaPossession', ['b'])));
+    const lues = [lisible()];
+    while (file.length) {
+      file.push(...o.jetons.programmes(o.jetons.reprendre(file.shift()!.id)));
+      lues.push(lisible());
+    }
+    expect(lues).not.toContain(false);
+    expect(trajet(o, c)).toMatchObject({ mode: 'pied', etapes: 4 });
   });
 
   it('abandonné en plein combat, il laisse la compagnie finir à pied, une Étape de plus', () => {
