@@ -103,7 +103,7 @@ export function severiteDuSymptome(c: PorteurDEffets, s: SymptomeActif): Disease
   return 'maladie' in s.origine ? severiteEffective(c, s.origine.maladie.id, s.inst) : s.inst.gravite;
 }
 
-/** LDB 20 l.12-14, l.157-159 ; LDB 72 l.28 ; MSRC 16 l.140 */
+/** LDB 20 l.12-14, l.157-159 ; LDB 72 l.28 ; MSRC 16 l.134 */
 export function diseasePassiveOps(c: PorteurDeSymptomes, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   const out: PassiveMod[] = [];
   for (const s of activeSymptoms(c)) {

@@ -16,7 +16,7 @@
 
 In the Empire, bronzed Myrmidia, daughter of Verena and Morr, sister of Shallya, is the goddess of strategy and scientific warfare. In the sun-drenched south, Myrmidia acts as a patron deity of both the Estalian kingdoms and the Tilean city-states, and is fanatically worshipped in both nations. She is commonly portrayed as a tall, athletic young woman armed and equipped in archaic, southern stylings. She is known for her calm, honourable approach to all matters, and her clerics do what they can to emulate this.
 
-#### **Worshippers**
+### **Worshippers**
 
 Myrmidia grants generals insight to win battles with minimal losses, and soldiers skill-at-arms to defeat enemies quickly. Her cult is steadily growing among the armies of the Empire, especially in the Reikland, Averland, and Wissenland.
 
@@ -24,7 +24,7 @@ In the Empire, the cult has three orders of significance. The Order of the Eagle
 
 Myrmidia's clerics in the Empire normally wear blue cowls over white robes with red edging, with her symbol either sewn onto the left breast or worn as a cloak-clasp.
 
-#### **Holy Sites**
+### **Holy Sites**
 
 Most of Myrmidia's holy sites are found in Estalia and Tilea, and are associated with the goddess' campaigns across those nations when she manifested as a mortal over two thousand years ago. In the Empire, the goddess has much less of a presence, with temples only in major towns and cities, and only a single monastic order cloistered in the Monastary of the Vengeful Maiden in Wissenland.
 
@@ -34,7 +34,7 @@ Temples to Myrmidia tend to follow the architectural styles of Tilea and Estalia
 
 Penances from Myrmidia are usually military in nature. A cultist may be ordered to defeat an enemy champion in single combat, or to train a group of peasants and lead them in the defence of their village. Protecting pilgrimage routes to sites of importance to Myrmidia are also not uncommon.
 
-#### **Strictures**
+### **Strictures**
 
 - Act with honour and dignity in all matters.
 

@@ -42,6 +42,12 @@ export const AUX_ARMES_DE_TEST = {
   'books.json': [{ id: 'aux-armes', type: 'books', label: 'Supplément de test', abbr: 'AA', langue: null, folder: null }],
 } satisfies LivreDeTest;
 
+/** Le livre dont s'écarte l'entrée maison d'un catalogue privé, et sa page (`SOURCE_DE_TEST`). */
+export const LIVRE_DE_TEST = {
+  'books.json': [{ id: 'livre-de-base', type: 'books', label: 'Livre de test', abbr: 'LDB', langue: null, folder: null }],
+} satisfies LivreDeTest;
+export const SOURCE_DE_TEST = { book: 'livre-de-base', page: 1 };
+
 const SOURCE_DE_NAVIRE = { book: 'mer-des-griffes', page: 1 } as const;
 const decorDeVoie = { relief: [], avant: [] };
 

@@ -402,7 +402,7 @@ export function plaieSurDegats(cible: Combatant, lieu: HitLocation, coup: Attack
     && !!cible.traumas?.some((t) => t.location === lieu && t.reouvertureSur === 'degats');
 }
 
-/** Le lancer de `spell` par `parId` au DR `dr`, `drDOption` à son option : la source de tout ce que le sort fait. EDOC 13 l.443 ; VDM 10 l.518 */
+/** Le lancer de `spell` par `parId` au DR `dr`, `drDOption` à son option : la source de tout ce que le sort fait. EDOC 13 l.443 ; VDM 10 l.517 */
 export const sourceDuLancer = (parId: string, spell: SortJoue, dr: number, drDOption = 0): EffectSource =>
   ({ kind: castInfoIsPrayer(spell) ? 'priere' : 'sort', id: spell.id, lancer: { parId, dr, ...(drDOption ? { drDOption } : {}) } });
 
@@ -503,7 +503,7 @@ export function applyCriticalToTarget(
 ): IssueDuCritique {
   const { ctx, prerolled, suppressReveal, get, origine } = opts;
   const { catalogue: cat } = get();
-  // Aiguillage par porteur : `porteurDeCritique` (AA 10 l.114 ; MDG 13 l.656 ; EDOC 07 l.334).
+  // Aiguillage par porteur : `porteurDeCritique` (AA 10 l.114 ; MDG 13 l.654 ; EDOC 07 l.334).
   const porteur = porteurDeCritique(target);
   if (porteur === 'structure') {
     ouvrirLeCritiqueDeStructure(get, set, target, overkill, {

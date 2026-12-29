@@ -569,7 +569,7 @@ Pour créer une maladie, définir :
 
 **Cas Rongeur Infecté** : un rongeur (dont skavens) avec Infecté qui blesse un héros → Tests de **Résistance Accessible (+20)** pour *Fièvre du Rongeur* (en plus du Test Blessure Purulente). Source : `LDB 20 l.51` (Fièvre du Rongeur § Contraction).
 
-**Cas équipage collectif** : la fièvre du rongeur d'une infestation de bord tirée sur un marin se porte par l'équipage collectif du navire, qui fait le Test de Contraction de la maladie. Source : `MDG 15 l.145`, `MDG 15 l.149`.
+**Cas équipage collectif** : la fièvre du rongeur d'une infestation de bord tirée sur un marin se porte par l'équipage collectif du navire, qui fait le Test de Contraction de la maladie. Source : `MDG 15 l.144`, `MDG 15 l.148`.
 
 **Qualité Infecté (arme)** : les munitions portant la qualité Infecté (Aux Armes — ferraille/débris souillés) exposent aussi à la Blessure Purulente.
 
@@ -779,7 +779,7 @@ compte des Rounds de combat, `LDB 16 l.97`). Le Test est donc roulé à chaque j
 
 ## Maladies et parasites aquatiques — MSRC 14
 
-**Sources RAW** : `MSRC 16 l.4-160` (fichier `Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/16 - CHAPITRE 14 - Maladies transmises par l'eau.md`)
+**Sources RAW** : `MSRC 16 l.4-154` (fichier `Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/16 - CHAPITRE 14 - Maladies transmises par l'eau.md`)
 
 ### Règle
 
@@ -813,7 +813,7 @@ compte des Rounds de combat, `LDB 16 l.97`). Le Test est donc roulé à chaque j
 
 (MSRC 16 l.41, MSRC 16 l.42, MSRC 16 l.43, MSRC 16 l.44, MSRC 16 l.45, MSRC 16 l.46, MSRC 16 l.47)
 
-**Raté : lance 1d100**, +10 par DR négatif. Relance une *Infection mineure* ou une *Blessure purulente* si tu n'es pas blessé. (MSRC 16 l.49, MSRC 16 l.63)
+**Raté : lance 1d100**, +10 par DR négatif. Relance une *Infection mineure* ou une *Blessure purulente* si tu n'es pas blessé. (MSRC 16 l.49, MSRC 16 l.57)
 
 | 1d100 | Maladie |
 |---|---|
@@ -825,32 +825,32 @@ compte des Rounds de combat, `LDB 16 l.97`). Le Test est donc roulé à chaque j
 | 81–90 | *Vers du Reik* |
 | 91 ou plus | *Flux sanglant* |
 
-(MSRC 16 l.53, MSRC 16 l.61)
+(MSRC 16 l.53, MSRC 16 l.55)
 
 #### Maladies › Colique
 
-- **Contraction** : boire de l'eau sale. (MSRC 16 l.112)
-- **Incubation** : 2 heures. (MSRC 16 l.114)
-- **Durée** : 2d10 jours. (MSRC 16 l.114)
-- **Symptômes** : *Crampes abdominales*, *Fièvre*, *Intoxication alimentaire* (Modérée), *Nausée*. (MSRC 16 l.116, MSRC 16 l.118)
-- **Soin** : boire, et attendre. (MSRC 16 l.110)
+- **Contraction** : boire de l'eau sale. (MSRC 16 l.106)
+- **Incubation** : 2 heures. (MSRC 16 l.108)
+- **Durée** : 2d10 jours. (MSRC 16 l.108)
+- **Symptômes** : *Crampes abdominales*, *Fièvre*, *Intoxication alimentaire* (Modérée), *Nausée*. (MSRC 16 l.110, MSRC 16 l.112)
+- **Soin** : boire, et attendre. (MSRC 16 l.104)
 
 #### Maladies › Vers de carie
 
-- **Contraction** : boire de l'eau sale, ou manger un aliment avarié. (MSRC 16 l.74)
-- **Incubation** : 1d10 + 5 jours. (MSRC 16 l.76)
+- **Contraction** : boire de l'eau sale, ou manger un aliment avarié. (MSRC 16 l.68)
+- **Incubation** : 1d10 + 5 jours. (MSRC 16 l.70)
 
-**La première semaine**, le ver est dans ta bouche : −10 à tous les Tests. (MSRC 16 l.84, MSRC 16 l.86, MSRC 16 l.78)
+**La première semaine**, le ver est dans ta bouche : −10 à tous les Tests. (MSRC 16 l.78, MSRC 16 l.80, MSRC 16 l.72)
 
-- **Le remarquer** : Test de Perception Intermédiaire (+0) chaque jour. (MSRC 16 l.84)
-- **L'enlever** : Test de Guérison Accessible (+20), ou de Dextérité Intermédiaire (+0) sans formation. Sur toi-même, il faut un miroir, et −10 au Test. Raté : *Hémorragique*. (MSRC 16 l.84)
+- **Le remarquer** : Test de Perception Intermédiaire (+0) chaque jour. (MSRC 16 l.78)
+- **L'enlever** : Test de Guérison Accessible (+20), ou de Dextérité Intermédiaire (+0) sans formation. Sur toi-même, il faut un miroir, et −10 au Test. Raté : *Hémorragique*. (MSRC 16 l.78)
 
-**Après une semaine**, il monte au cerveau. (MSRC 16 l.88)
+**Après une semaine**, il monte au cerveau. (MSRC 16 l.82)
 
-- **Le remarquer** : Test de Perception Accessible (+20) chaque jour. (MSRC 16 l.88)
-- **L'enlever** : Test de Guérison Complexe (−10), avec le Talent *Chirurgie*. (MSRC 16 l.88)
+- **Le remarquer** : Test de Perception Accessible (+20) chaque jour. (MSRC 16 l.82)
+- **L'enlever** : Test de Guérison Complexe (−10), avec le Talent *Chirurgie*. (MSRC 16 l.82)
 
-**Trois jours plus tard**, l'enlever te tue. Chaque jour, Test d'Endurance Accessible (+20). Raté : lance 1d10, +1 par DR négatif. (MSRC 16 l.90)
+**Trois jours plus tard**, l'enlever te tue. Chaque jour, Test d'Endurance Accessible (+20). Raté : lance 1d10, +1 par DR négatif. (MSRC 16 l.84)
 
 | Résultat | Pour toujours |
 |---|---|
@@ -863,32 +863,32 @@ compte des Rounds de combat, `LDB 16 l.97`). Le Test est donc roulé à chaque j
 | 11–12 | Trait *Bestial* |
 | 13 | Tu meurs |
 
-(MSRC 16 l.94, MSRC 16 l.95, MSRC 16 l.96, MSRC 16 l.97, MSRC 16 l.98, MSRC 16 l.99, MSRC 16 l.100, MSRC 16 l.101, MSRC 16 l.103)
+(MSRC 16 l.88, MSRC 16 l.89, MSRC 16 l.90, MSRC 16 l.91, MSRC 16 l.92, MSRC 16 l.93, MSRC 16 l.94, MSRC 16 l.95, MSRC 16 l.97)
 
-**Les œufs éclosent** 1d10 jours après la ponte. Seuls la magie ou un miracle effacent ces pertes. (MSRC 16 l.103)
+**Les œufs éclosent** 1d10 jours après la ponte. Seuls la magie ou un miracle effacent ces pertes. (MSRC 16 l.97)
 
 #### Maladies › Vers du Reik
 
-- **Contraction** : boire de l'eau sale. (MSRC 16 l.128)
-- **Incubation** : 1d10 + 85 jours. (MSRC 16 l.130)
-- **Durée** : 1 semaine. (MSRC 16 l.132)
+- **Contraction** : boire de l'eau sale. (MSRC 16 l.122)
+- **Incubation** : 1d10 + 85 jours. (MSRC 16 l.124)
+- **Durée** : 1 semaine. (MSRC 16 l.126)
 
-1. **Tous les 30 jours d'infection** : −5 à tes Tests de Résistance contre les maladies. Ce malus baisse de 1 par jour une fois le ver mort. (MSRC 16 l.138)
-2. **Une cloque se forme** à une Localisation tirée au dé. −5 aux Tests d'Agilité, et −10 aux Tests de Sociabilité si elle se voit. (MSRC 16 l.140)
-3. **Le septième jour**, Test de Résistance toutes les heures. Au premier raté, ou à la dernière heure, la cloque éclate : 1 Blessure et un État *Sonné*. (MSRC 16 l.142)
-4. **La brûlure dure** jusqu'à des soins. L'eau la calme un moment. (MSRC 16 l.142)
+1. **Tous les 30 jours d'infection** : −5 à tes Tests de Résistance contre les maladies. Ce malus baisse de 1 par jour une fois le ver mort. (MSRC 16 l.132)
+2. **Une cloque se forme** à une Localisation tirée au dé. −5 aux Tests d'Agilité, et −10 aux Tests de Sociabilité si elle se voit. (MSRC 16 l.134)
+3. **Le septième jour**, Test de Résistance toutes les heures. Au premier raté, ou à la dernière heure, la cloque éclate : 1 Blessure et un État *Sonné*. (MSRC 16 l.136)
+4. **La brûlure dure** jusqu'à des soins. L'eau la calme un moment. (MSRC 16 l.136)
 
-**Aucun soin** ne tue le ver. L'arracher fait plus de mal que de bien. (MSRC 16 l.144)
+**Aucun soin** ne tue le ver. L'arracher fait plus de mal que de bien. (MSRC 16 l.138)
 
 #### Symptômes › Crampes abdominales
 
-**−20 à tous les Tests.** Et chaque fois que tu en rates un : (MSRC 16 l.152)
+**−20 à tous les Tests.** Et chaque fois que tu en rates un : (MSRC 16 l.146)
 
-- **Raté** : tu ne peux rien faire au Round suivant, et tu gagnes un État *Sonné*. (MSRC 16 l.154)
-- **−4 DR ou pire** : Test de Force Mentale, ou tu tombes *À Terre*. (MSRC 16 l.156)
-- **−6 DR ou pire** : tu tombes *Inconscient*. (MSRC 16 l.158)
+- **Raté** : tu ne peux rien faire au Round suivant, et tu gagnes un État *Sonné*. (MSRC 16 l.148)
+- **−4 DR ou pire** : Test de Force Mentale, ou tu tombes *À Terre*. (MSRC 16 l.150)
+- **−6 DR ou pire** : tu tombes *Inconscient*. (MSRC 16 l.152)
 
-**Remède** : l'écorce de saule donne +10 à tes Tests contre la Colique pendant 1d10 heures. (MSRC 16 l.160)
+**Remède** : l'écorce de saule donne +10 à tes Tests contre la Colique pendant 1d10 heures. (MSRC 16 l.154)
 
 ### Preuves
 
@@ -927,7 +927,7 @@ compte des Rounds de combat, `LDB 16 l.97`). Le Test est donc roulé à chaque j
 
 **Résolution** (`MSRC 16 l.16-49`) : Test de **Résistance Intermédiaire (+0)**, modifié par les deux tableaux ci-dessus (cumulables). En cas d'échec, lancer 1d100 + (+10 par DR négatif) sur le Tableau des maladies ci-dessous.
 
-### Tableau des maladies transmissibles par l'eau (`MSRC 16 l.51-63`)
+### Tableau des maladies transmissibles par l'eau (`MSRC 16 l.51-57`)
 
 | 1d100 | Maladie |
 |---|---|
@@ -943,7 +943,7 @@ compte des Rounds de combat, `LDB 16 l.97`). Le Test est donc roulé à chaque j
 
 ---
 
-### Vers de Carie (`MSRC 16 l.71-86`)
+### Vers de Carie (`MSRC 16 l.65-80`)
 
 > « Le ver de carie est un parasite inquiétant qui infeste les eaux sales et les denrées alimentaires avariées. D'une longueur d'environ 2,5 cm et d'une largeur de 6 mm, ce ver a une peau marbrée vert-brun qui forme un étrange motif de crâne au niveau de sa tête. »
 
@@ -955,13 +955,13 @@ compte des Rounds de combat, `LDB 16 l.97`). Le Test est donc roulé à chaque j
 
 **Symptômes :** spéciaux (progression en trois phases décrites ci-dessous).
 
-**Phase 1 — Colonisation buccale** (`MSRC 16 l.76-76`) : Le ver s'enfonce dans les tissus mous de la bouche ou de la gorge, sécrétant un liquide anesthésiant. Tant qu'il demeure, pénalité de **−10 à tous les Tests**.
+**Phase 1 — Colonisation buccale** (`MSRC 16 l.70-70`) : Le ver s'enfonce dans les tissus mous de la bouche ou de la gorge, sécrétant un liquide anesthésiant. Tant qu'il demeure, pénalité de **−10 à tous les Tests**.
 - Chaque jour : Test de **Perception Intermédiaire (+0)** pour détecter la présence du ver.
 - **Retrait (Médecin/Personnage qualifié)** : Test de **Guérison Accessible (+20)**. Les non-qualifiés : Test de **Dextérité Intermédiaire (+0)** ; avec miroir si auto-traitement (−10). Échec → État *Hémorragique*.
 
-**Phase 2 — Migration cérébrale** (`MSRC 16 l.77-79`) : Au bout d'une semaine sans extraction, le ver se dirige vers le cerveau. Détection : Test de **Perception Accessible (+20)** (sang s'écoulant de la bouche). Retrait désormais : Test de **Guérison Complexe (−10)** + Talent **Chirurgie** requis.
+**Phase 2 — Migration cérébrale** (`MSRC 16 l.71-73`) : Au bout d'une semaine sans extraction, le ver se dirige vers le cerveau. Détection : Test de **Perception Accessible (+20)** (sang s'écoulant de la bouche). Retrait désormais : Test de **Guérison Complexe (−10)** + Talent **Chirurgie** requis.
 
-**Phase 3 — Ponte irréversible** (`MSRC 16 l.80-86`) : Après trois jours supplémentaires sans extraction, le retrait tue l'hôte. Chaque jour, Test d'**Endurance Accessible (+20)** ; sur un échec : 1d10 + DR négatifs sur le tableau suivant.
+**Phase 3 — Ponte irréversible** (`MSRC 16 l.74-80`) : Après trois jours supplémentaires sans extraction, le retrait tue l'hôte. Chaque jour, Test d'**Endurance Accessible (+20)** ; sur un échec : 1d10 + DR négatifs sur le tableau suivant.
 
 | Résultat modifié (1d10) | Effet |
 |---|---|
@@ -976,11 +976,11 @@ compte des Rounds de combat, `LDB 16 l.97`). Le Test est donc roulé à chaque j
 
 Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les pénalités sont **permanentes** (seuls des moyens magiques ou miraculeux peuvent les annuler).
 
-**Implémente :** [État calculé](../implemente.generated.md#4emaladiesvers-de-carie-msrc-16-l-71-86)
+**Implémente :** [État calculé](../implemente.generated.md#4emaladiesvers-de-carie-msrc-16-l-65-80)
 
 ---
 
-### Colique (`MSRC 16 l.104-118`)
+### Colique (`MSRC 16 l.98-112`)
 
 > « Le patient est saisi par des douleurs abdominales aiguës qui donnent son nom à cette maladie. Elles surviennent de manière irrégulière, sans prévenir… »
 
@@ -992,13 +992,13 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 
 **Symptômes :** Crampes abdominales, Fièvre, Intoxication alimentaire (Modérée), Nausée.
 
-**Traitement** (`MSRC 16 l.109-111`) : Aucun remède à base d'herbes n'est plus efficace qu'un autre. Seul vrai traitement : s'hydrater (compenser la perte de liquides) et attendre.
+**Traitement** (`MSRC 16 l.103-105`) : Aucun remède à base d'herbes n'est plus efficace qu'un autre. Seul vrai traitement : s'hydrater (compenser la perte de liquides) et attendre.
 
-**Implémente :** [État calculé](../implemente.generated.md#4emaladiescolique-msrc-16-l-104-118)
+**Implémente :** [État calculé](../implemente.generated.md#4emaladiescolique-msrc-16-l-98-112)
 
 ---
 
-### Vers du Reik (`MSRC 16 l.121-144`)
+### Vers du Reik (`MSRC 16 l.115-138`)
 
 > « Lorsque la minuscule larve du ver du Reik pénètre dans le corps, elle s'enfonce profondément dans les intestins de son hôte, où elle se nourrit et se développe. Rapidement, le système immunitaire de l'hôte est affaibli, ce qui réduit sa résistance à d'autres maladies. »
 
@@ -1010,7 +1010,7 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 
 **Symptômes :** spéciaux (voir ci-dessous).
 
-**Effets progressifs** (`MSRC 16 l.137-144`) :
+**Effets progressifs** (`MSRC 16 l.131-138`) :
 - **Phase d'incubation** : pour chaque tranche de 30 jours complète d'infection, pénalité de **−5 à tous les Tests de Résistance contre les maladies**. Cette pénalité se réduit de 1 point/jour après la mort du ver.
 - **Apparition de l'ampoule** (fin d'incubation) : la localisation est déterminée comme en combat (lancer de localisation). Tant que l'ampoule est présente : **−5 à tous les Tests d'Agilité** ; si visible, **−10 aux Tests de Sociabilité** en sus.
 - **Jours 1–6 après l'ampoule** : aucun test requis.
@@ -1018,11 +1018,11 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 
 **Traitement** : aucun traitement connu. Toute tentative d'extraction chirurgicale fait plus de mal que de bien.
 
-**Implémente :** [État calculé](../implemente.generated.md#4emaladiesvers-du-reik-msrc-16-l-121-144)
+**Implémente :** [État calculé](../implemente.generated.md#4emaladiesvers-du-reik-msrc-16-l-115-138)
 
 ---
 
-### Nouveau symptôme — Crampes Abdominales (`MSRC 16 l.149-160`)
+### Nouveau symptôme — Crampes Abdominales (`MSRC 16 l.143-154`)
 
 *Symptôme utilisé par la Colique. Non présent dans les 12 symptômes LDB 20.*
 
@@ -1034,9 +1034,9 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 | Échec Impressionnant ou pire | Test de **Force Mentale** ou tombe au sol → État *À Terre* |
 | Échec Stupéfiant | S'évanouit → État *Inconscient* |
 
-**Traitement** (`MSRC 16 l.160`) : infusion d'écorce de saule → bonus de +10 à tous les Tests résultant de la colique pendant 1d10 heures. Pas d'autre traitement.
+**Traitement** (`MSRC 16 l.154`) : infusion d'écorce de saule → bonus de +10 à tous les Tests résultant de la colique pendant 1d10 heures. Pas d'autre traitement.
 
-**Implémente :** [État calculé](../implemente.generated.md#4emaladiesnouveau-symptome-crampes-abdominales-msrc-16-l-149-160)
+**Implémente :** [État calculé](../implemente.generated.md#4emaladiesnouveau-symptome-crampes-abdominales-msrc-16-l-143-154)
 
 ---
 
@@ -1064,7 +1064,7 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 
 **Symptômes :** démangeaisons fréquentes, honte (`MSR 08 l.76`).
 
-**Implémentation** (#6280) : entrée `poux` de `src/data/maladies.json`, Durée `jusquAuTraitement` (`sansEcheance`, `src/engine/disease.ts`) ; la Honte est un symptôme textuel ; ses trois traitements la guérissent par `cureDisease { disease: 'poux' }`, sur soi ou administrés à un membre ou une bête du groupe : le peigne (`peigne`, `LDB 67 l.46`) et le rasage (`couteau-2`, `LDB 67 l.30`, usage maison) sans être consommés, le savon (`savon`, `VDM 03 l.695`) à raison d'un pain par traitement (#6325). Contagion : `contagionParContact` (#6326), un Test de Contraction par `maladie-contact-heures` entamées de vie commune avec un porteur, dès l'infection, incubation comprise (« une personne infectée », `MSR 08 l.72` ; `cadenceDeContagion`, `src/engine/disease.ts`), sans en ouvrir un second à une reprise du contact avant ce terme ; l'équipage collectif reste hors de ce contact (`MDG 14 l.208`) ; de même la Fièvre Cérébrale Pourpre, la Fièvre Bilieuse, la Fièvre du Crâne Jaune et, en 5e, la Vérole Urticante.
+**Implémentation** (#6280) : entrée `poux` de `src/data/maladies.json`, Durée `jusquAuTraitement` (`sansEcheance`, `src/engine/disease.ts`) ; la Honte est un symptôme textuel ; ses trois traitements la guérissent par `cureDisease { disease: 'poux' }`, sur soi ou administrés à un membre ou une bête du groupe : le peigne (`peigne`, `LDB 67 l.46`) et le rasage (`couteau-2`, `LDB 67 l.30`, usage maison) sans être consommés, le savon (`savon`, `VDM 03 l.693`) à raison d'un pain par traitement (#6325). Contagion : `contagionParContact` (#6326), un Test de Contraction par `maladie-contact-heures` entamées de vie commune avec un porteur, dès l'infection, incubation comprise (« une personne infectée », `MSR 08 l.72` ; `cadenceDeContagion`, `src/engine/disease.ts`), sans en ouvrir un second à une reprise du contact avant ce terme ; l'équipage collectif reste hors de ce contact (`MDG 14 l.208`) ; de même la Fièvre Cérébrale Pourpre, la Fièvre Bilieuse, la Fièvre du Crâne Jaune et, en 5e, la Vérole Urticante.
 
 ---
 
@@ -1861,7 +1861,7 @@ Maladie de **privation prolongée** qui frappe ceux qui restent longtemps en mer
 
 ## Provisions et privations en mer — eau, rations, faim (MDG)
 
-**Sources RAW** : `MDG 14 l.236-271`, `MDG 14 l.247-252`, `MDG 15 l.147`
+**Sources RAW** : `MDG 14 l.236-271`, `MDG 14 l.247-252`, `MDG 15 l.146`
 
 Planifier l'approvisionnement est vital pour un long voyage : l'équipage fournit un dur labeur et a besoin de beaucoup d'eau et de nourriture. Acheter n'importe quelle nourriture du marché risque le désastre, car elle **pourrit vite** ; seules les provisions ci-dessous sont prévues pour tenir en mer.
 
@@ -1889,7 +1889,7 @@ Le RAW ne chiffre pas la durée : règle maison `mer-vivres-frais-peremption-jou
 
 **Avarie des provisions** — pendant un long voyage, la nourriture peut moisir ou être infestée par la vermine : l'événement de bord **Pénurie de nourriture** gâte alors **la moitié des provisions à bord**.
 
-> « Pénurie de nourriture. La nourriture a moisi ou a été infestée par de la vermine pendant le voyage. La moitié des provisions à bord sont gâtées. » — `MDG 15 l.147`
+> « Pénurie de nourriture. La nourriture a moisi ou a été infestée par de la vermine pendant le voyage. La moitié des provisions à bord sont gâtées. » — `MDG 15 l.146`
 
 **Dans le jeu** : le RAW ne dit pas d'où vient le repas d'un Personnage en mer ; arbitrage du 2026-11-22 (#4453) : à bord en mer, les Personnages mangent les vivres de la cale comme l'équipage et boivent l'eau de ses tonneaux, quand le navire les suit ; leurs rations portées ne servent qu'à terre. L'équipage mange le jour, les Personnages à leur entretien, après minuit : à court, l'équipage a mangé avant eux. Le voyage rapide avance alors jour par jour, pour le même résultat. Le dernier jour de mer se mange à la cale avant l'accostage, et qui ce repas mène à un multiple de 30 jours sans vivre frais y fait son Test de scorbut. `MDG 14 l.238`, `LDB 18 l.342`
 

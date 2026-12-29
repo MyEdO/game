@@ -263,7 +263,7 @@ const ciblesDesOptions = (spell: Pick<SpellData, 'surincantation'>) => (spell.su
 const filtresDesOptions = (spell: Pick<SpellData, 'surincantation'>): Condition[] => ciblesDesOptions(spell).flatMap((c) => filtreDeCiblesDuSort(c) ?? []);
 
 /** Le refus de viser `cible` d'un Sort dont la Cible est une bête du lanceur, un navire, un décor ou des cibles à filtre (`SpellTarget`), que
- *  la Cible d'une de ses options admet aussi ; aucun autre Sort ne la refuse. VDM 02 l.336 ; MDG 10 l.262 ; Lustria 53 l.151 ; VDM 10 l.413-415 */
+ *  la Cible d'une de ses options admet aussi ; aucun autre Sort ne la refuse. VDM 02 l.336 ; MDG 10 l.262 ; Lustria 53 l.151 ; VDM 10 l.412-414 */
 export function refusDeLaCibleNommee(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Combatant, spell: Pick<SpellData, 'id' | 'target' | 'effects' | 'surincantation'>, cible: Combatant): RaisonDuRefus | null {
   const { target } = spell;
   if (target?.kind === 'bete') {
@@ -291,7 +291,7 @@ export function refusDeLaCibleNommee(s: Jeu & Partial<CatalogueDeLaPartie>, lanc
   return fermee ? { motif: 'conditionDeLancement', sort: { id: spell.id }, condition: fermee } : null;
 }
 
-/** L'autre lanceur qui, ce Round, a déjà lancé d'un autre Domaine sa part du Sort uni `spell` de `caster`. VDM 15 l.407 */
+/** L'autre lanceur qui, ce Round, a déjà lancé d'un autre Domaine sa part du Sort uni `spell` de `caster`. VDM 15 l.406 */
 export const autrePart = (s: Parameters<typeof acteursEnJeu>[0] & Pick<Jeu, 'gameTime'>, caster: Combatant, spell: SortJoue, cat: Catalogue): Combatant | undefined => {
   if (!partsDuSort(spell, cat).length) return undefined;
   const domaine = domaineDuLancement(caster, spell, cat);
@@ -375,7 +375,7 @@ export function castRefused(get: Get, set: SetFn, actor: Combatant, raison: Rais
  *  (`evaluateMissile`). Lu par `lancerLIncantation` et le flux `incantation` (relance, dé saisi, Résilience, +1 DR), et
  *  avant le dé (`jete` faux : les seuls Vents que `lanceur` a perçus, `ventsAnnonces`) par l'aperçu (`previewCast`) et l'estimation de
  *  l'IA (`buildAiInput`).
- *  LDB 43 l.145 ; LDB 48 l.203, l.690 ; LDB 40 l.40-42 ; LDB 46 l.179-190 ; LDB 47 l.28 ; CRB 024 l.58-63 ; CRB 115 l.174 */
+ *  LDB 43 l.145 ; LDB 48 l.203, l.690 ; LDB 40 l.40-42 ; LDB 46 l.179-189 ; LDB 47 l.28 ; CRB 024 l.58-63 ; CRB 115 l.174 */
 export function jetNaturelDIncantation(
   s: Jeu, p: Pick<IncantationEnCours, 'zone' | 'missile' | 'discreet' | 'vents' | 'rituel'>, lanceur: Combatant, cible: Combatant, spell: SpellLike, cat: Catalogue, jete = true,
 ): { difficulty: Difficulty; extraMod: number; mods: ModLine[]; sea: ReturnType<typeof seaMagicContext>; env: MagieDuTest; missile: boolean; soutien?: SupportDetail; sources: readonly LigneDeSource[] } {
@@ -464,9 +464,9 @@ function issueDeLIncantation(s: Jeu & CatalogueDeLaPartie, pc: IncantationEnCour
 }
 
 /** Refus d'incanter `spell`, AVANT toute modale, sinon null — porte UNIQUE de `castSpell` et de
- *  `castZoneSpell` : Sort quand l'Action est due à une Prière (LDB 40 l.74), sort hostile de qui aucune attaque n'est permise (`refusDAttaquer`, CRB 042 l.61), contrecoup bloquant
+ *  `castZoneSpell` : Sort quand l'Action est due à une Prière (LDB 40 l.71), sort hostile de qui aucune attaque n'est permise (`refusDAttaquer`, CRB 042 l.61), contrecoup bloquant
  *  (« Propos ésotériques », « Vous abusez de ma patience »…, LDB 46/40), Talent de Prière que le lanceur ne possède pas (LDB 10 l.109, l.625), Talent suspendu (CRB 070 l.193), verrou de Péché du
- *  culte lu en DONNÉE (`GodData.sinLocks`, MDG 11 l.148), Sort sans NI chiffré (VDM 02 l.567, l.620, l.718 ; VDM 15 l.407), composant
+ *  culte lu en DONNÉE (`GodData.sinLocks`, MDG 11 l.148), Sort sans NI chiffré (VDM 02 l.567, l.620, l.718 ; VDM 15 l.406), composant
  *  que son Domaine exige (`composant.requis`, CRB 072 l.9), sauf de qui lit le Sort sur l'objet `supportUid` et d'un PNJ, Sort ou
  *  Prière déjà actif (`refusDuSortActif`) ; et la Condition de lancement que le lanceur et le lieu suffisent à juger
  *  (`cibleLue`), sauf d'un Sort qu'il inscrit. */
@@ -589,7 +589,7 @@ export function poseAttendue(s: JeuAvecCatalogue, caster: Combatant, spell: Spel
 
 /** L'option du choix de lancement (`choixDuLancement`) retenue à l'ouverture de l'incantation : la première admise, parmi celles
  *  que son dieu ne réprouve pas tant qu'il en reste (LDB 40 l.25-31), la meilleure
- *  pour un lanceur que le moteur conduit (`meilleureOption`, `meilleurePose`). VDM 09 l.311 ; VDM 07 l.465 */
+ *  pour un lanceur que le moteur conduit (`meilleureOption`, `meilleurePose`). VDM 09 l.310 ; VDM 07 l.465 */
 export function optionDeDepart(s: JeuAvecCatalogue, caster: Combatant, target: Combatant, spell: SpellData): Pick<IncantationEnCours, 'effetAuChoix'> {
   const choix = choixDuLancement(spell.effects), lieu = faitsDuLieu(() => s);
   if (!choix) return {};
@@ -812,7 +812,7 @@ export const porteePropreDuSort = (caster: Combatant, spell: SortJoue, echelle: 
 export const porteeDuSort = (caster: Combatant, spell: SortJoue, echelle: Echelle, cat: Catalogue): number | null =>
   porteePropreDuSort(caster, spell, echelle, cat) ?? spellRangeTiles(spell, caster, echelle, cat);
 
-/** Les options de Surincantation ouvertes à `caster` qui changent la Portée de `spell`. LDB 47 l.17 ; CRB 072 l.150 */
+/** Les options de Surincantation ouvertes à `caster` qui changent la Portée de `spell`. LDB 47 l.17 ; CRB 072 l.148 */
 export const optionsDePortee = (caster: Combatant, spell: SortJoue, cat: Catalogue): OptionDuLancement[] =>
   optionsDuLancement(caster, spell, cat).filter((g) => g.ouvert).flatMap((g) => g.options).filter((o) => o.valeursDuSort?.range);
 
@@ -907,7 +907,7 @@ export function poserLIncantationRetenue(get: Get, set: SetFn, step: CascadeStep
 }
 
 /** L'étape où l'incantation `pc` de `lanceur` tire la force des Vents avant son Test : près d'un objet qui les attire
- *  (`exposeAuxVents`), sauf Vents déjà tirés au combat, Prière ou Sort sans Test. ADE II 04 l.181 ; LDB 46 l.183-190 */
+ *  (`exposeAuxVents`), sauf Vents déjà tirés au combat, Prière ou Sort sans Test. ADE II 04 l.181 ; LDB 46 l.183-189 */
 function etapeDesVents(get: Get, lanceur: Combatant, pc: IncantationDue): BuiltCascadeStep | undefined {
   const { battle, catalogue } = get();
   const spell = effectiveSpellOf(pc, lanceur, catalogue);
@@ -1353,7 +1353,7 @@ export function aiOvercastPlan(
 }
 
 /** Ids que les répartitions du Sort laissent désigner (`OpsCtx.ciblesDesignables`) : `atteintes`, celles qu'il touche, pour un
- *  Sort à zone ou à nombre de cibles ; sinon tout combattant en jeu à sa portée, étendue de `pasDePortee` pas de Surincantation. VDM 06 l.427 ; VDM 09 l.340 ; Lustria 78 l.77, l.105 */
+ *  Sort à zone ou à nombre de cibles ; sinon tout combattant en jeu à sa portée, étendue de `pasDePortee` pas de Surincantation. VDM 06 l.427 ; VDM 09 l.339 ; Lustria 78 l.77, l.105 */
 export function ciblesDesignables(get: Get, caster: Combatant, spell: SortJoue, pasDePortee: number, atteintes: () => readonly Combatant[]): string[] {
   if (spell.target?.kind === 'area' || spell.target?.kind === 'count') return atteintes().map((c) => c.id);
   return aPorteeDuLanceur(get, caster, spell, pasDePortee).map((c) => c.id);
@@ -1370,7 +1370,7 @@ function aPorteeDuLanceur(get: Get, caster: Combatant, spell: SortJoue, pasDePor
 let toucheDeLaReprise: Parameters<typeof suiteALaTouche>[1] | null = null;
 
 /** Joue `reprise` de l'étape `step` ; close, sa touche de Projectile écrit ses Blessures dans la suite du Flow qui l'a émise
- *  (`suiteALaTouche`). Ré-entrante. LDB 48 l.43 ; VDM 10 l.552 */
+ *  (`suiteALaTouche`). Ré-entrante. LDB 48 l.43 ; VDM 10 l.551 */
 export function rendreLaTouche(step: CascadeStep, reprise: () => ReturnType<CascadeApplier>): ReturnType<CascadeApplier> {
   const avant = toucheDeLaReprise;
   toucheDeLaReprise = {};
@@ -1537,7 +1537,7 @@ export function etapeDeDissipation(get: Get, lanceur: Combatant, cible: Omit<Dis
  *  soutient qui l'assiste (`assiste`) et a encore son Action. `undefined` quand
  *  la porte des jets la refuse (`monoStep`). Lue par `focaliserLeSort` après le verdict `refusDeFocalisation`, et par le tour
  *  de l'IA. Le Test d'un Rituel `rituel` vise son NI, ne s'annule pas, fait passer son Round (`TIME_COST.combatRound`) et
- *  rend la main à sa boucle. LDB 46 l.128-132, l.179-190 ; LDB 10 l.19 ; ADE3 71 l.11 ; CRB 024 l.58-63 ; VDM 02 l.129-141, l.777 */
+ *  rend la main à sa boucle. LDB 46 l.128-132, l.179-189 ; LDB 10 l.19 ; ADE3 71 l.11 ; CRB 024 l.58-63 ; VDM 02 l.129-141, l.777 */
 export function etapeDeFocalisation(get: Get, lanceur: Combatant, sort: SpellData & Pick<SpellLike, 'canal'>, { id = idDansLaSequence(get, FOCALISATION_KIND), rituel }: { id?: string; rituel?: RituelEnCours } = {}): BuiltCascadeStep | undefined {
   const s = get();
   const cat = s.catalogue;

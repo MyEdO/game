@@ -317,7 +317,7 @@ export { listesDeSorts, sortsImprimes } from '../engine/sortsDuPnj';
 export { choixOuvertsDuGabarit, choixParDefautDuGabarit, libelleDeLOption, quotasDesGabarits, refusDesGabarits } from '../engine/gabaritsDeCreature';
 export { variationDuMarchandage, type SensDuPrix } from '../engine/bargain';
 export { BOURSE_TRAPPING_ID } from '../engine/bourse';
-export { talentMaxById, type PorteurDeTalents } from '../engine/acquisitionTalents';
+export { predictionDuTalent, talentMaxById, type PorteurDeTalents } from '../engine/acquisitionTalents';
 export {
   availableChars,
   candidatsDuSlot,

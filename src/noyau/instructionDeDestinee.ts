@@ -1,6 +1,6 @@
 import { libelleOuAbsence, rangeesNommees } from '../data';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { destineeDe, talentDeDestinee } from '../engine/acquisitionTalents';
+import { talentDeDestinee } from '../engine/acquisitionTalents';
 import { catalogueDu } from '../engine/catalogueDu';
 import { entiteDeLaCause } from '../engine/fortune';
 import { entreeDeDonnee } from '../engine/journal';
@@ -84,7 +84,7 @@ export function nouveauxDossiersDeDestinee(s: Jeu & Partial<CatalogueDeLaPartie>
   for (const defunt of defuntsDesJoueurs(s)) {
     if (!defunt.deces || Object.prototype.hasOwnProperty.call(s.dossiersDeDestinee, defunt.id)) continue;
     const talent = talentDeDestinee(defunt, cat);
-    const prophetie = talent && prophetieEnVigueur(destineeDe(defunt, cat));
+    const prophetie = talent && prophetieEnVigueur(defunt.destinee);
     const place = prophetie && placeDuHeros(s, defunt.id);
     if (!place || !estTenueParUnSiege(s, compagnieDeLaPlace(s, place))) continue;
     const participantId = joueurDe(s.succession, defunt.id);

@@ -10,7 +10,7 @@ export const soins = {
   'dz.deDAllonge': 'Prolongation de « {disease} »',
   'dz.destinEviter': 'Dépenser un Point de Destin pour ne pas contracter « {disease} »',
   'dz.destinRetarder': 'Dépenser un Point de Destin pour retarder les symptômes de « {disease} »',
-  // Résidu de Résistance qui survit à l'infection et décroît de 1/jour (MSRC 16 l.138) — chip NOMMÉE
+  // Résidu de Résistance qui survit à l'infection et décroît de 1/jour (MSRC 16 l.132) — chip NOMMÉE
   // de la ligne de jet, qui porte la pénalité en clair (#1685).
   'dz.residualMod': 'Séquelle d’infection',
   // Unités d'incubation/durée (`formatDiseaseTime`) et échelle du restant (`formatRemaining`).

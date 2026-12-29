@@ -1,6 +1,6 @@
 /**
  * La Résistance à la Magie, les attributs des Domaines et des Dieux Sombres et l'offre des Sorts sous le cœur 5e, sur la
- * donnée du jeu ; 4e en regard. CRB 021 l.394 ; CRB 070 l.71, l.95-109, l.139 ; CRB 071 l.79, l.219, l.507 ; CRB 072 l.9, l.81, l.150 ;
+ * donnée du jeu ; 4e en regard. CRB 021 l.394 ; CRB 070 l.71, l.95-109, l.139 ; CRB 071 l.79, l.219, l.507 ; CRB 072 l.9, l.81, l.148 ;
  * CRB 074 l.11, l.39, l.61 ; CRB 115 l.174
  */
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -299,7 +299,7 @@ describe('Cieux, Ombres et Mort (CRB 071 l.79, l.219, l.507)', () => {
   });
 });
 
-describe('Guérison à distance : la Portée payée 3 DR (CRB 072 l.150)', () => {
+describe('Guérison à distance : la Portée payée 3 DR (CRB 072 l.148)', () => {
   it.each([{ options: undefined, soignees: 0 }, { options: ['spells:make-hale:portee'], soignees: 4 }])('option $options : $soignees Blessures rendues', ({ options, soignees }) => {
     const [w, o] = auCombat(mage({ talents: [arcanes('sorcellerie')], spells: ['make-hale'] } as Fiche), pion('o', { kind: 'heros', wounds: { ...blessuresDeBase(60), current: 20 } } as Fiche));
     expect(refusDuLancer(g(), w, o, sort('make-hale'))).toBeNull();

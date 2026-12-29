@@ -102,7 +102,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
   });
 
   it('en 4e, une mort conforme laisse au joueur la moitié des PX du défunt, sans rendre de Chance aux alliés (LDB 10 l.315)', () => {
-    const victime = combattantDeTest({ id: 'v', kind: 'heros', fate: 0, xpGagnes: 705, talents: [{ talentId: 'destinee', times: 1, spec: prediction.texte }] });
+    const victime = combattantDeTest({ id: 'v', kind: 'heros', fate: 0, xpGagnes: 705, talents: [{ talentId: 'destinee', times: 1 }], destinee: prediction });
     const allie = combattantDeTest({ id: 'a', kind: 'heros', fate: 2, fortune: 0 });
     for (const [choix, droits] of [['conforme', [{ sortantId: 'v', participantId: 0, don: 'px', px: 352 }]], ['ecartee', []]] as const) {
       const banc = ouvrirLeBanc({ etat: { party: [victime, allie], succession: { titulaireParHeros: { v: 0 }, droits: [] } } });

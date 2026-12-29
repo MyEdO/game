@@ -27,7 +27,7 @@ export function objetDeLaTenue(c: Combatant, w: Weapon, resolveTrapping: Trappin
   return objetSourceDeLArme(c, w) ?? ficheDObjetPorte(w, resolveTrapping);
 }
 
-/** L'arme tenue `w` est-elle fixée à la main de `c`, qui ne peut en être désarmé (`disarmImmune`). ADE II 02 l.738 ;
+/** L'arme tenue `w` est-elle fixée à la main de `c`, qui ne peut en être désarmé (`disarmImmune`). ADE II 02 l.735 ;
  *  CRB 021 l.195 */
 export function fixeeALaMain(c: Combatant, w: Weapon, resolveTrapping: TrappingResolver): boolean {
   const objet = objetDeLaTenue(c, w, resolveTrapping);
@@ -36,7 +36,7 @@ export function fixeeALaMain(c: Combatant, w: Weapon, resolveTrapping: TrappingR
 
 /** Contexte explicite de la naissance d’un objet (#2948) : l'espèce, la classe et la Taille du destinataire, le Domaine de
  *  l'objet de sorcier qui naît pour lui (`domaineDeLObjet`), et le trajet où il naît, sa route et le jour de campagne (`dayIndex`), ensemble : sujet et date d'un objet dont le trapping déclare une
- *  source de lieux (`SourceDeLieux`). VDM 12 l.23 ; EDOC 08 l.161 ; MDG 15 l.290 ; ADE II 02 l.751 ; MyEdO/game#7023 ; #4091 */
+ *  source de lieux (`SourceDeLieux`). VDM 12 l.23 ; EDOC 08 l.161 ; MDG 15 l.289 ; ADE II 02 l.748 ; MyEdO/game#7023 ; #4091 */
 export interface ContexteDeNaissanceDObjet {
   espece?: string;
   classe?: string;
@@ -57,7 +57,7 @@ export function contexteDeNaissanceDObjet(
 }
 
 /** Ce que le contexte `contexte` fixe à la naissance de `objet` : son destinataire (`objetDuDestinataire`), puis son apparence. Un grimoire
- *  y naît vierge : son dé l'écrit (`ecrireLeGrimoire`). VDM 12 l.645-653 */
+ *  y naît vierge : son dé l'écrit (`ecrireLeGrimoire`). VDM 12 l.643-651 */
 export function deciderALaNaissance<T extends GabaritDObjet>(
   objet: T,
   contexte: ContexteDeNaissanceDObjet | undefined,
@@ -71,12 +71,12 @@ export function deciderALaNaissance<T extends GabaritDObjet>(
 }
 
 /** Ce que son destinataire fixe de l'objet `objet`, à sa naissance chez lui ou à la remise d'un achat né sans propriétaire :
- *  son sujet (`sujetALaNaissance`) et sa Taille (`objetALaTaille`). ADE II 02 l.751 ; VDM 12 l.23 ; #4091 */
+ *  son sujet (`sujetALaNaissance`) et sa Taille (`objetALaTaille`). ADE II 02 l.748 ; VDM 12 l.23 ; #4091 */
 export const objetDuDestinataire = <T extends GabaritDObjet>(objet: T, contexte: ContexteDeNaissanceDObjet, resoudre: TrappingResolver, cat: Catalogue): T =>
   objetALaTaille(sujetALaNaissance(objet, contexte, resoudre), contexte.taille, resoudre, cat);
 
 /** L'objet `objet` sans Taille propre, fait pour un porteur de Taille `taille`, prend la Taille de sa version pour lui
- *  (`tailleALaNaissance`). SEULE décision de la Taille d'un objet. ADE II 02 l.649, l.751 ; CRB 087 l.56 ; #4091 */
+ *  (`tailleALaNaissance`). SEULE décision de la Taille d'un objet. ADE II 02 l.649, l.748 ; CRB 087 l.56 ; #4091 */
 function objetALaTaille<T extends GabaritDObjet>(objet: T, taille: SizeCategory | undefined, resoudre: TrappingResolver, cat: Catalogue): T {
   const fiche = objet.sizeFor === undefined && objet.trappingId ? resoudre(objet.trappingId) : undefined;
   const sizeFor = fiche && tailleALaNaissance(versionnable(fiche), taille, cat);
@@ -85,7 +85,7 @@ function objetALaTaille<T extends GabaritDObjet>(objet: T, taille: SizeCategory 
 
 /** L'objet `objet` sans sujet qui naît en route prend pour sujet la route du trajet (`ContexteDeNaissanceDObjet.trajet`)
  *  et pour date son jour (`ItemInstance.jourDuSujet`) quand son trapping déclare une source de lieux ; l'objet de sorcier
- *  prend le Domaine de son destinataire. EDOC 08 l.161 ; MDG 15 l.290 ; VDM 12 l.23, l.48 ; CRB 099 l.9 ; MyEdO/game#7023 */
+ *  prend le Domaine de son destinataire. EDOC 08 l.161 ; MDG 15 l.289 ; VDM 12 l.23, l.48 ; CRB 099 l.9 ; MyEdO/game#7023 */
 function sujetALaNaissance<T extends GabaritDObjet>(objet: T, { trajet, domaine }: ContexteDeNaissanceDObjet, resoudre: TrappingResolver): T {
   if (objet.spec !== undefined || !objet.trappingId) return objet;
   const source = resoudre(objet.trappingId)?.specsSource;

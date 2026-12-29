@@ -467,7 +467,7 @@ describe('Munitions & rechargement', () => {
     const munitions = trappings.filter((t) => t.categorie === 'ammunition');
     const charge = (armeId: string, munitionId: string) => chargeLArme(findTrappingById, objet(munitionId), objet(armeId), catalogueDuProcessus());
     const armesQuiChargent = (munitionId: string) => distances.filter((a) => charge(a.id, munitionId)).map((a) => a.id).sort();
-    it('Pistolet : balle et poudre seule parmi les munitions à poudre que le livre réserve (LDB 62 l.131 ; AA 08 l.517, l.521, l.534 ; ADE II 02 l.712)', () => {
+    it('Pistolet : balle et poudre seule parmi les munitions à poudre que le livre réserve (LDB 62 l.131 ; AA 08 l.517, l.521, l.534 ; ADE II 02 l.709)', () => {
       expect(charge('pistolet', 'balle-et-poudre')).toBe(true);
       for (const m of ['petites-munitions-et-poudre', 'munitions-improvisees-et-poudre', 'ferraille-et-poudre', 'balle-crache-plomb', 'boulet-crache-plomb', 'grappin-munition', 'bombe-explosive'])
         expect(charge('pistolet', m), m).toBe(false);
@@ -479,15 +479,15 @@ describe('Munitions & rechargement', () => {
       ['grappin-munition', ['mortier-a-main']], // AA 08 l.534
       ['bombe-explosive', ['mortier-a-main']], // AA 08 l.521-523
       ['balle-de-gros-calibre-et-poudre', ['haquebute', 'mortier-a-main']], // AA 08 l.517
-      ['balle-crache-plomb', ['canon-crache-plomb']], // ADE II 02 l.712
-      ['boulet-crache-plomb', ['canon-crache-plomb']], // ADE II 02 l.712
+      ['balle-crache-plomb', ['canon-crache-plomb']], // ADE II 02 l.709
+      ['boulet-crache-plomb', ['canon-crache-plomb']], // ADE II 02 l.709
     ])('les armes à distance qui chargent %s : exactement %j', (munitionId, attendues) => {
       expect(armesQuiChargent(munitionId)).toEqual(attendues);
     });
     it.each([
       ['tromblon', 'petites-munitions-et-poudre'], // AA 08 l.482
       ['mortier-a-main', 'bombe-explosive'], // AA 08 l.509
-      ['canon-crache-plomb', 'balle-crache-plomb'], // ADE II 02 l.712
+      ['canon-crache-plomb', 'balle-crache-plomb'], // ADE II 02 l.709
     ])('%s : sa munition représentative est %s', (armeId, munitionId) => {
       expect(objet(armeId).defaultAmmo).toBe(munitionId);
     });

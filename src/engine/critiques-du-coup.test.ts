@@ -44,7 +44,7 @@ describe('porteurDeCritique — classifieur TOTAL', () => {
   });
 });
 
-// MSRC 07 l.56, l.86 ; MDG 13 l.580, l.664
+// MSRC 07 l.56, l.86 ; MDG 13 l.578, l.662
 describe('Critique de la même Barge au fleuve et en mer', () => {
   const fiche = findVehicleById('barge-fluviale')!;
 
@@ -99,7 +99,7 @@ describe('critiquesDuCoup — porteur × jeu × cause', () => {
     expect(origines(compte(structure, jeu, { current: 2, lost: 30 }))).toEqual([]);
   });
 
-  it.each([[navire], [bateauFluvial]])('%#, navire et bateau : double → 1, à 0 tout coup → 1, jamais de dépassement (MDG 13 l.656 ; MSRC 07 l.74)', (c) => {
+  it.each([[navire], [bateauFluvial]])('%#, navire et bateau : double → 1, à 0 tout coup → 1, jamais de dépassement (MDG 13 l.654 ; MSRC 07 l.74)', (c) => {
     for (const jeu of ['ldb', 'aa'] as const) {
       expect(origines(compte(c, jeu, { cc: 'incantation-critique', current: 30, lost: 2 }))).toEqual(['coup-critique:0']);
       expect(origines(compte(c, jeu, { current: 0, lost: 2 }))).toEqual(['a-zero:2']);
@@ -123,7 +123,7 @@ describe('critiquesDuCoup — porteur × jeu × cause', () => {
       expect(compte(c, 'ldb', { cc: 'double', prise: false, current: 0, lost: 9 })).toEqual({ critiques: [], mortSubite: false, relance: false, blessures: 9 });
   });
 
-  it.each([[structure], [navire]])('%#, Dégât hors touche sur une coque à 0 : aucun a-zero (AA 10 l.114 ; MDG 13 l.656)', (c) => {
+  it.each([[structure], [navire]])('%#, Dégât hors touche sur une coque à 0 : aucun a-zero (AA 10 l.114 ; MDG 13 l.654)', (c) => {
     expect(origines(compte(c, 'ldb', { current: 0, lost: 3, touche: false }))).toEqual([]);
     expect(origines(compte(c, 'ldb', { current: 0, lost: 3, touche: true }))).toEqual(['a-zero:3']);
   });

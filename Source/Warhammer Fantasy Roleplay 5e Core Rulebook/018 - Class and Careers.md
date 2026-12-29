@@ -32,11 +32,11 @@ You can also opt to change to a new Career entirely by paying XP and working wit
 
 To understand your Career, there are six main things you need to pay attention to: Career Levels, Characteristics, Skills, Talents, Trappings, and Status.
 
-## **1. Career Levels**
+### **1. Career Levels**
 
 Every Career has four levels, each progressively better than the last. When choosing a Career for a new Character, you always start at the first level of the Career — so, if you were a Soldier, you would start as a Recruit.
 
-## **2. Characteristics**
+### **2. Characteristics**
 
 Every Career has an *Advance Scheme* governing its Characteristic Advances. The Advance Scheme shows your character's ten Characteristics, three marked with h, one marked with ② on a green background, one marked with a ③ on silver, and the last marked ④ on gold.
 
@@ -58,25 +58,25 @@ The three marked h are Characteristics you can Advance in the Career's first lev
 
 **Trappings:** Leather Breastplate, Uniform, Weapon (Any One)
 
-## <span id="page-43-0" data-folio="44"></span>**3. Skills**
+### <span id="page-43-0" data-folio="44"></span>**3. Skills**
 
 You can Advance all the Skills listed for your current Career level and lower. So, if you were a Recruit (Soldier level 1), you could only access the Skills listed under Recruit (level 1). But, if you were a Sergeant (level 3), you could access all the Skills for Sergeant (level 3), Soldier (level 2), and Recruit (level 1).
 
 **Note:** One of the Skills in your Career's first level will be marked in ***bold italics***. This is the Skill you Test when earning money with the *Income* Endeavour during Downtime (see page 199).
 
-## **NON-CAREER ADVANCES**
+### **NON-CAREER ADVANCES**
 
 You can purchase Advances for Characteristics and Basic Skills that are not in your Career for double the cost listed in the **Characteristic and Skill Advance XP Costs** table (page 191). Normally, you can only acquire non-Career Advanced Skills and Talents through the *Training* and *Unusual Learning* Endeavours in **Chapter 6: Between Adventures**.
 
-## **4. Talents**
+### **4. Talents**
 
 You may purchase Talents listed in your current Career level, plus any Talents listed in your Career's lower levels. So a Sergeant (Soldier level 3) could purchase Talents available to: Recruits (level 1), Soldiers (level 2), and Sergeants (level 3).
 
-## **5. Trappings**
+### **5. Trappings**
 
 These are the Trappings typical of a Character at each Career Level. When creating a Character, you receive all of the Trappings listed at Career Level 1. So a Recruit would begin play with the Trappings of the Warrior Class, as well as a Leather Breastplate, Uniform, and a Weapon of their choice. You will have to acquire the Trappings of higher Career Levels by yourself.
 
-## **6. Status**
+### **6. Status**
 
 This shows the Status of your current Career Level. As long as you have at least one Trapping from your current Career level, you can use this Status. If you don't, or if you have otherwise disgraced yourself, your Status is lowered (see page 141).
 
@@ -274,7 +274,7 @@ Every Artisan must serve an apprenticeship to learn their craft before earning t
 
 An Artisan's skills are valuable almost everywhere, so playing this career could prove lucrative. You will be able to make contact with local guildsmen and, providing you can prove your skill, quickly acquire valuable connections. In time, you may create a true masterpiece of your craft and earn the acclaim of important patrons.
 
-## **A MULTITUDE OF TRADES**
+### **A MULTITUDE OF TRADES**
 
 This selection of crafts may inspire a trade for your Artisan Character: Armourer, Baker, Bookbinder, Bowyer, Brewer, Brickmaker, Carpenter, Chandler, Cheesemonger, Chef, Clockmaker, Cobbler, Cooper, Cutler, Dyer, Embroiderer, Fletcher, Founder, Furrier, Glazier, Goldsmith, Gunsmith, Hatter, Jeweller, Joiner, Leatherworker, Locksmith, Mason, Milliner, Minter, Pewterer, Pie-maker, Potter, Printer, Ropemaker, Saddler, Shipwright, Silversmith, Tailor, Tanner, Thatcher, Weaponsmith, Weaver, Wheelwright, Woodcarver
 
@@ -2252,7 +2252,7 @@ As a Pilot, you are canny and perceptive, with a keen eye and deep local knowled
 |----|----|---|---|---|----|-----|-----|----|-----|
 |    |    | h |   | h | ②  |     | h   | ④  | ③   |
 
-### **Career Path**
+## **Career Path**
 
 #### h **Riverguide — Brass 4**
 
@@ -2314,7 +2314,7 @@ Playing a Pit Fighter lets you dominate close-quarters combat through toughness,
 |----|----|---|---|---|----|-----|-----|----|-----|
 | h  |    | h | h | ② | ③  |     |     |    | ④   |
 
-### **Career Path**
+## **Career Path**
 
 #### h **Pugilist — Brass 4**
 
@@ -2370,7 +2370,7 @@ Priests tend to the faithful throughout the Old World. While many serve a single
 |----|----|---|---|---|----|-----|-----|----|-----|
 |    |    |   | ③ | ④ | ②  |     | h   | h  | h   |
 
-### **Career Path**
+## **Career Path**
 
 #### h **Initiate — Brass 2**
 
@@ -2438,7 +2438,7 @@ Playing a Protagonist means you are equally at home intimidating foes, fighting 
 |----|----|---|---|---|----|-----|-----|----|-----|
 | h  | ③  | h | h |   | ②  |     |     |    | ④   |
 
-### **Career Path**
+## **Career Path**
 
 #### h **Braggart — Brass 3**
 
@@ -2498,7 +2498,7 @@ Playing a Racketeer lets you command respect through fear. You understand how th
 |----|----|---|---|---|----|-----|-----|----|-----|
 | h  |    | h | h | ② |    |     | ④   | ③  |     |
 
-### **Career Path**
+## **Career Path**
 
 #### h **Thug — Brass 3**
 
@@ -2558,7 +2558,7 @@ Playing a Rat Catcher lets you go where few others dare. You are at home in sewe
 |----|----|---|---|---|----|-----|-----|----|-----|
 | h  |    | ④ | h | ② |    | h   |     | ③  |     |
 
-### **Career Path**
+## **Career Path**
 
 #### h **Rat Hunter — Brass 3**
 
@@ -2618,7 +2618,7 @@ Playing a Riverwarden combines the skills of a sailor, investigator, and fighter
 |----|----|---|---|---|----|-----|-----|----|-----|
 | h  | ②  | h |   | ③ |    |     | ④   |    | h   |
 
-### **Career Path**
+## **Career Path**
 
 #### h **River Recruit — Brass 4**
 
@@ -2680,7 +2680,7 @@ Playing a Riverwoman makes you a practical and dependable companion. Whether row
 |----|----|---|---|---|----|-----|-----|----|-----|
 |    |    | ③ | h |   | h  | h   | ④   |    | ②   |
 
-### **Career Path**
+## **Career Path**
 
 #### h **Greenfish — Brass 2**
 
@@ -2740,7 +2740,7 @@ Playing a Roadwarden lets you bring law and order to the wilderness between sett
 |----|----|---|---|---|----|-----|-----|----|-----|
 | h  | ②  |   | h | h | ④  |     |     |    | ③   |
 
-### **Career Path**
+## **Career Path**
 
 #### h **Toll Keeper — Brass 5**
 
@@ -2802,7 +2802,7 @@ Playing a Sailor makes you a hardy and dependable companion. Used to hard work, 
 |----|----|---|---|---|----|-----|-----|----|-----|
 | ②  |    | h |   | ③ | h  | h   | ④   |    |     |
 
-### **Career Path**
+## **Career Path**
 
 #### h **Landsman — Brass 4**
 
@@ -2864,7 +2864,7 @@ Playing a Scholar lets you bring learning and reason to your party. Whether deci
 |----|----|---|---|---|----|-----|-----|----|-----|
 |    |    |   | ④ | ③ |    | h   | h   | h  | ②   |
 
-### **Career Path**
+## **Career Path**
 
 #### h **Student — Brass 3**
 
@@ -2926,7 +2926,7 @@ Playing a Scout makes you the eyes of the party, able to lead your companions sa
 |----|----|---|---|---|----|-----|-----|----|-----|
 |    | ②  |   | h | h | h  | ④   | ③   |    |     |
 
-### **Career Path**
+## **Career Path**
 
 #### h **Guide — Brass 3**
 
@@ -2990,7 +2990,7 @@ Playing a Servant lets you move easily through every level of society. You can r
 |----|----|---|---|---|----|-----|-----|----|-----|
 |    |    | h | h | ③ | h  |     | ④   |    | ②   |
 
-### **Career Path**
+## **Career Path**
 
 #### h **Menial — Brass 3**
 
@@ -3054,7 +3054,7 @@ Playing a Slayer is unlike any other Career. You do not seek power or riches, bu
 |----|----|---|---|---|----|-----|-----|----|-----|
 | h  |    | h | ② | ④ | ③  |     |     | h  |     |
 
-### **Career Path**
+## **Career Path**
 
 #### h **Troll Slayer — Brass 2**
 
@@ -3116,7 +3116,7 @@ Playing a Smuggler lets you stay one step ahead of the law. You are resourceful,
 |----|----|---|---|---|----|-----|-----|----|-----|
 |    |    | h |   | h | h  |     | ④   | ②  | ③   |
 
-### **Career Path**
+## **Career Path**
 
 #### h **River Runner — Brass 4**
 
@@ -3174,7 +3174,7 @@ Playing a Soldier makes you a disciplined and dependable warrior. Used to fighti
 |----|----|---|---|---|----|-----|-----|----|-----|
 | h  | h  | h | ③ | ④ |    |     |     | ②  |     |
 
-### **Career Path**
+## **Career Path**
 
 #### h **Recruit — Brass 5**
 
@@ -3230,7 +3230,7 @@ Spies are brave (or foolhardy) individuals who gather information and uncover se
 |----|----|---|---|---|----|-----|-----|----|-----|
 |    |    |   |   | h | h  | ②   | ④   | ③  | h   |
 
-### **Career Path**
+## **Career Path**
 
 #### h **Informer — Brass 4**
 
@@ -3298,7 +3298,7 @@ Playing a Stevedore makes you a tough and dependable companion. You can handle y
 |----|----|---|---|---|----|-----|-----|----|-----|
 | ②  |    | h | h |   | h  |     |     | ④  | ③   |
 
-### **Career Path**
+## **Career Path**
 
 #### h **Dockhand — Brass 3**
 
@@ -3360,7 +3360,7 @@ Playing a Thief makes you a very useful recruit to an adventuring party, since m
 |----|----|---|---|---|----|-----|-----|----|-----|
 |    |    | h |   | ② | h  | h   | ③   |    | ④   |
 
-### **Career Path**
+## **Career Path**
 
 #### h **Prowler — Brass 3**
 
@@ -3420,7 +3420,7 @@ Playing a Townsman lets you navigate the bustle of urban life with confidence. Y
 |----|----|---|---|---|----|-----|-----|----|-----|
 |    |    | h |   | ② |    | ④   | h   | ③  | h   |
 
-### **Career Path**
+## **Career Path**
 
 #### h **Clerk — Brass 5**
 
@@ -3478,7 +3478,7 @@ Playing a Villager makes you a sturdy and resourceful companion. You understand 
 |----|----|---|---|---|----|-----|-----|----|-----|
 |    |    | h | h |   | h  | ②   | ④   |    | ③   |
 
-### **Career Path**
+## **Career Path**
 
 #### h **Peasant — Brass 2**
 
@@ -3512,7 +3512,7 @@ Playing a Villager makes you a sturdy and resourceful companion. You understand 
 
 **Trappings:** The Respect of the Village
 
-#### **A JOB FOR ALL SEASONS**
+### **A JOB FOR ALL SEASONS**
 
 If you are playing a Villager, this list of jobs may help you choose a vocation: Beekeeper, Charcoal Burner, Farmer, Herder, Miller, Ploughman, Poultryman, Reaper, Shearer, Slaughterman, Spinner, Woodsman
 
@@ -3544,7 +3544,7 @@ Playing a Warden gives you the keen eye of a watchman, the resilience of an outd
 |----|----|---|---|---|----|-----|-----|----|-----|
 | ②  |    |   | h | h |    |     | h   | ④  | ③   |
 
-### **Career Path**
+## **Career Path**
 
 #### h **Custodian — Brass 4**
 
@@ -3602,7 +3602,7 @@ Playing a Warrior Priest lets you stand at the forefront of battle, inspiring yo
 |----|----|---|---|---|----|-----|-----|----|-----|
 | h  |    | ② | ③ | ④ |    |     |     | h  | h   |
 
-### **Career Path**
+## **Career Path**
 
 #### h **Neophyte — Brass 2**
 
@@ -3664,7 +3664,7 @@ Playing a Watchman lets you uphold the law on your own terms. You are observant,
 |----|----|---|---|---|----|-----|-----|----|-----|
 | h  |    | h |   | h | ②  |     |     | ③  | ④   |
 
-### **Career Path**
+## **Career Path**
 
 #### h **Watch Recruit — Brass 3**
 
@@ -3724,7 +3724,7 @@ Playing a Witch lets you wield magic beyond the strictures of the Colleges. Free
 |----|----|---|---|---|----|-----|-----|----|-----|
 | ③  |    |   | ④ | h |    |     | h   | h  | ②   |
 
-### **Career Path**
+## **Career Path**
 
 #### h **Dabbler — Brass 3**
 
@@ -3782,7 +3782,7 @@ Playing a Witch Hunter lets you combine keen investigative skills with martial p
 |----|----|---|---|---|----|-----|-----|----|-----|
 | h  | ②  |   | ③ | h |    |     | ④   | h  |     |
 
-### **Career Path**
+## **Career Path**
 
 #### h **Interrogator — Silver 1**
 
@@ -3842,7 +3842,7 @@ Playing a Wizard lets you wield some of the most powerful magic in the Old World
 |----|----|---|---|---|----|-----|-----|----|-----|
 | ②  |    |   |   | h | ③  | ④   | h   | h  |     |
 
-### **Career Path**
+## **Career Path**
 
 #### h **Wizard's Apprentice — Brass 3**
 
@@ -3900,7 +3900,7 @@ Playing a Wrecker means you are adept at ambushes, stealth, and intimidation, wi
 |----|----|---|---|---|----|-----|-----|----|-----|
 | h  | ②  | h |   |   | h  |     |     | ③  | ④   |
 
-### **Career Path**
+## **Career Path**
 
 #### h **Cargo Scavenger — Brass 2**
 

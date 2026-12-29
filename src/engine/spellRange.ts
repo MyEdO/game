@@ -44,7 +44,7 @@ export function groupesDuSort(effects: unknown): NoeudDeRepartition | undefined 
 export const toucheApresSaPose = (effects: unknown): boolean => !!(vortexDuSort(effects) ?? groupesDuSort(effects));
 
 /** Le `choix` que le lanceur tranche une fois, au lancement : la racine de ses effets, ou l'étape de cette racine dont une
- *  option pose les zones du Sort, celui que tranche la cible (`par`) mis à part ; `sous` : les effets du Sort sous l'option de Flow `flow`. VDM 09 l.311 ; VDM 07 l.465 */
+ *  option pose les zones du Sort, celui que tranche la cible (`par`) mis à part ; `sous` : les effets du Sort sous l'option de Flow `flow`. VDM 09 l.310 ; VDM 07 l.465 */
 export function choixDuLancement<E>(effects: Flow<E> | null | undefined): { noeud: Extract<Flow<E>, { kind: 'choix' }>; sous: (flow: Flow<E> | undefined) => Flow<E> | undefined } | undefined {
   if (effects?.kind === 'choix') return effects.par ? undefined : { noeud: effects, sous: (flow) => flow };
   if (effects?.kind !== 'sequence') return undefined;

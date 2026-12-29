@@ -60,7 +60,6 @@
 | Des projectiles dans la nuit 38                        |
 | Conclusion 40                                          |
 | PNJ 40                                                 |
-|                                                        |
 | CHAPITRE 4 : SUR LA ROUTE                              |
 | DE BÖGENHAFEN43                                        |
 | Meurtre dans la nuit43                                 |
@@ -72,7 +71,6 @@
 | Voyage jusqu'à Bögenhafen 49                           |
 | Conclusion 49                                          |
 | PNJ 50                                                 |
-|                                                        |
 | CHAPITRE 5 : LE FAUX HÉRITAGE52                        |
 | Bögenhafen52                                           |
 | La carte52                                             |
@@ -81,136 +79,128 @@
 | C'est un piège !52                                     |
 | Conclusion54                                           |
 
-| CHAPITRE 6 : LA SCHAFFENFEST55                               |  |
-|--------------------------------------------------------------|--|
-| Faire un tour à la Schaffenfest55                            |  |
-| Animer la Schaffenfest55                                     |  |
-| Le Guet 56                                                   |  |
-| Événements optionnels 56<br>Les démonstrations médicales 56  |  |
-| Diseurs de bonne aventure 56                                 |  |
-| Événements aléatoires 58                                     |  |
-| Emplacements principaux 60                                   |  |
-| Le ring de lutte 60                                          |  |
-| Le marché aux bestiaux 61                                    |  |
-| Les lices 62                                                 |  |
-| Le tribunal des fêtes et les piloris 63                      |  |
-| La Zoocopée du docteur Malthusius 64                         |  |
-| Conclusion 65                                                |  |
-| PNJ 65                                                       |  |
-|                                                              |  |
-| CHAPITRE 7 : DANS LES TÉNÈBRES70<br>Entrer dans les égouts70 |  |
-| S'aventurer dans les égouts70                                |  |
-| Se déplacer dans les égouts70                                |  |
-| Les égouts et les couleurs71                                 |  |
-| Vue, ouïe et odorat71                                        |  |
-| Rencontres facultatives72                                    |  |
-| Événements aléatoires72                                      |  |
-| Emplacements principaux74                                    |  |
-| Lieu d'entrée du gobelin74                                   |  |
-| Porte des Piques Croisées74                                  |  |
-| Cadavre de Gottri75                                          |  |
-| Tuyaux d'évacuation75                                        |  |
-| Canal à ciel ouvert75                                        |  |
-| Temple secret75<br>Au sortir des égouts77                    |  |
-|                                                              |  |
-|                                                              |  |
-| Aller se coucher77                                           |  |
-| Conclusion77                                                 |  |
-| PNJ77                                                        |  |
-| CHAPITRE 8 : CHASSER LES OMBRES80                            |  |
-| L'enquête commence ! 80                                      |  |
-| Par où commencer ? 80                                        |  |
-| Un dessus pour le dessous 80                                 |  |
-| Planques 80                                                  |  |
-| Évènements 80                                                |  |
-| Jour 1 80                                                    |  |
-| Jour 2 81                                                    |  |
-| Jour 3 - Le jour précédant le rituel 83                      |  |
-| Jour 4 - Le jour du rituel 83                                |  |
-| Emplacements principaux 84                                   |  |
-| Le Tribunal des Fêtes 84                                     |  |
-| Les appartements de Richter 84                               |  |
-| L'hôtel de ville 85<br>Retour dans les égouts87              |  |
-| Les Piques Croisées87                                        |  |
-| Les bureaux de Steinhäger 88                                 |  |
-| L'Adel Ring 90                                               |  |
-| L'entrepôt n°4 de Steinhäger 92                              |  |
-| La Schaffenfest 92                                           |  |
-| La caserne du Guet 92                                        |  |
-| Les temples 92                                               |  |
-| Les guildes 94                                               |  |
-| La Truite d'Or 95                                            |  |
-| L'heure du rituel approche 96                                |  |
-| Conclusion 96<br>PNJ 96                                      |  |
+| CHAPITRE 6 : LA SCHAFFENFEST55                               |
+|--------------------------------------------------------------|
+| Faire un tour à la Schaffenfest55                            |
+| Animer la Schaffenfest55                                     |
+| Le Guet 56                                                   |
+| Événements optionnels 56<br>Les démonstrations médicales 56  |
+| Diseurs de bonne aventure 56                                 |
+| Événements aléatoires 58                                     |
+| Emplacements principaux 60                                   |
+| Le ring de lutte 60                                          |
+| Le marché aux bestiaux 61                                    |
+| Les lices 62                                                 |
+| Le tribunal des fêtes et les piloris 63                      |
+| La Zoocopée du docteur Malthusius 64                         |
+| Conclusion 65                                                |
+| PNJ 65                                                       |
+| CHAPITRE 7 : DANS LES TÉNÈBRES70<br>Entrer dans les égouts70 |
+| S'aventurer dans les égouts70                                |
+| Se déplacer dans les égouts70                                |
+| Les égouts et les couleurs71                                 |
+| Vue, ouïe et odorat71                                        |
+| Rencontres facultatives72                                    |
+| Événements aléatoires72                                      |
+| Emplacements principaux74                                    |
+| Lieu d'entrée du gobelin74                                   |
+| Porte des Piques Croisées74                                  |
+| Cadavre de Gottri75                                          |
+| Tuyaux d'évacuation75                                        |
+| Canal à ciel ouvert75                                        |
+| Temple secret75<br>Au sortir des égouts77                    |
+| Aller se coucher77                                           |
+| Conclusion77                                                 |
+| PNJ77                                                        |
+| CHAPITRE 8 : CHASSER LES OMBRES80                            |
+| L'enquête commence ! 80                                      |
+| Par où commencer ? 80                                        |
+| Un dessus pour le dessous 80                                 |
+| Planques 80                                                  |
+| Évènements 80                                                |
+| Jour 1 80                                                    |
+| Jour 2 81                                                    |
+| Jour 3 - Le jour précédant le rituel 83                      |
+| Jour 4 - Le jour du rituel 83                                |
+| Emplacements principaux 84                                   |
+| Le Tribunal des Fêtes 84                                     |
+| Les appartements de Richter 84                               |
+| L'hôtel de ville 85<br>Retour dans les égouts87              |
+| Les Piques Croisées87                                        |
+| Les bureaux de Steinhäger 88                                 |
+| L'Adel Ring 90                                               |
+| L'entrepôt n°4 de Steinhäger 92                              |
+| La Schaffenfest 92                                           |
+| La caserne du Guet 92                                        |
+| Les temples 92                                               |
+| Les guildes 94                                               |
+| La Truite d'Or 95                                            |
+| L'heure du rituel approche 96                                |
+| Conclusion 96<br>PNJ 96                                      |
 
-| CHAPITRE 9 : L'HEURE FATIDIQUE100 |  |
-|-----------------------------------|--|
-| Déclencher le rituel100           |  |
-| Une visite inattendue100          |  |
-| Le message100                     |  |
-| Un horrible meurtre101            |  |
-| Pris au piège !102                |  |
-| S'enfuir de la maison102          |  |
-| Une chose après l'autre103        |  |
-| Un incident flamboyant103         |  |
-| L'Ostendamm103                    |  |
-| L'Entrepôt 17104                  |  |
-| L'Entrepôt 13104                  |  |
-| L'instant critique104             |  |
-| Derniers préparatifs104           |  |
-| La consécration105                |  |
-| Le rituel105                      |  |
-| Faire échouer le rituel106        |  |
-| Le rituel est interrompu106       |  |
-| Le rituel est achevé107           |  |
-| Conclusion109                     |  |
-| PNJ111                            |  |
-|                                   |  |
-| APPENDICE                         |  |
-|                                   |  |
-| UN GUIDE DE BÖGENHAFEN118         |  |
-| Bögenhafen de nos jours118        |  |
-| Dirigeants118                     |  |
-| Le Conseil municipal118           |  |
-| Les Guildes119                    |  |
-| Les maisons de marchands119       |  |
-| Bögenhafen : Guide du visiteur120 |  |
-| L'Adel Ring120                    |  |
-| Altstadt123                       |  |
-| Le Quartier des artisans 125      |  |
-| Bögenseite126                     |  |
-| La Dreieckeplatz 127              |  |
-| La Göttenplatz129                 |  |
-| La Fosse132                       |  |
-| Teuerberg134                      |  |
-| Les murs et au-delà 137           |  |
-| Le Duché de Saponatheim139        |  |
-| Le comté de Kleinwald140          |  |
-| La baronnie de Stürmdunkel141     |  |
-| Cultes sombres et gangs miteux141 |  |
-| Le Nez Sanglant141                |  |
-| Les Brochets Noirs 142            |  |
-| L'Œil Vigilant 142                |  |
-|                                   |  |
-| NOUVELLES RÈGLES 144              |  |
-| PNJ 144                           |  |
-| Créez le vôtre 144                |  |
-| Les accents de l'Empire 144       |  |
-| Portes et serrures 145            |  |
-| Serrures 145                      |  |
-| Portes 145                        |  |
-| Maladie et infection 145          |  |
-| Litanie de la Pestilence 145      |  |
-| Symptômes 145                     |  |
-| Nouveaux Traits de créatures 147  |  |
-| Mutations 147                     |  |
-| Traits de créature 147            |  |
-|                                   |  |
-| DOCUMENTS ET AIDES DE JEUX149     |  |
-| Le Calendrier Impérial (CI)149    |  |
-| Jours149                          |  |
-| Mois149                           |  |
-|                                   |  |
+| CHAPITRE 9 : L'HEURE FATIDIQUE100 |
+|-----------------------------------|
+| Déclencher le rituel100           |
+| Une visite inattendue100          |
+| Le message100                     |
+| Un horrible meurtre101            |
+| Pris au piège !102                |
+| S'enfuir de la maison102          |
+| Une chose après l'autre103        |
+| Un incident flamboyant103         |
+| L'Ostendamm103                    |
+| L'Entrepôt 17104                  |
+| L'Entrepôt 13104                  |
+| L'instant critique104             |
+| Derniers préparatifs104           |
+| La consécration105                |
+| Le rituel105                      |
+| Faire échouer le rituel106        |
+| Le rituel est interrompu106       |
+| Le rituel est achevé107           |
+| Conclusion109                     |
+| PNJ111                            |
+| APPENDICE                         |
+| UN GUIDE DE BÖGENHAFEN118         |
+| Bögenhafen de nos jours118        |
+| Dirigeants118                     |
+| Le Conseil municipal118           |
+| Les Guildes119                    |
+| Les maisons de marchands119       |
+| Bögenhafen : Guide du visiteur120 |
+| L'Adel Ring120                    |
+| Altstadt123                       |
+| Le Quartier des artisans 125      |
+| Bögenseite126                     |
+| La Dreieckeplatz 127              |
+| La Göttenplatz129                 |
+| La Fosse132                       |
+| Teuerberg134                      |
+| Les murs et au-delà 137           |
+| Le Duché de Saponatheim139        |
+| Le comté de Kleinwald140          |
+| La baronnie de Stürmdunkel141     |
+| Cultes sombres et gangs miteux141 |
+| Le Nez Sanglant141                |
+| Les Brochets Noirs 142            |
+| L'Œil Vigilant 142                |
+| NOUVELLES RÈGLES 144              |
+| PNJ 144                           |
+| Créez le vôtre 144                |
+| Les accents de l'Empire 144       |
+| Portes et serrures 145            |
+| Serrures 145                      |
+| Portes 145                        |
+| Maladie et infection 145          |
+| Litanie de la Pestilence 145      |
+| Symptômes 145                     |
+| Nouveaux Traits de créatures 147  |
+| Mutations 147                     |
+| Traits de créature 147            |
+| DOCUMENTS ET AIDES DE JEUX149     |
+| Le Calendrier Impérial (CI)149    |
+| Jours149                          |
+| Mois149                           |
 
 <span id="page-2-0" data-folio="3"></span>
 # AVANT-PROPOS

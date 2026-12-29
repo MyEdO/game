@@ -51,7 +51,7 @@ describe("IA — Grimpant exploite les cases atteignables par-delà la falaise",
       .toEqual({ kind: 'franchir', vers: { x: 2, y: 1, z: 0 }, geste: 'escalade', thenTargetId: 'h' });
   });
 
-  it('sous une Prière imposée, seule l’escalade sans Test reste ouverte : le Grimpant la joue, un autre non (LDB 40 l.74 ; LDB 85 l.162)', () => {
+  it('sous une Prière imposée, seule l’escalade sans Test reste ouverte : le Grimpant la joue, un autre non (LDB 40 l.71 ; LDB 85 l.162)', () => {
     const impose = { activeEffects: [{ label: 'Pénitence', bonus: 0, duration: { scale: 'rounds', left: 1 }, prayerForAction: true }] } as Partial<Combatant>;
     const auPied = (traits: Combatant['traits']) => chooseEnemyAction(input(mk('e', 'ennemi', { x: 2, y: 2, h: 0 }, { ...impose, traits }), [hero], { movement: 4 })).kind;
     expect([auPied([{ id: 'grimpant' }]), auPied([])]).toEqual(['franchir', expect.not.stringMatching('franchir')]);

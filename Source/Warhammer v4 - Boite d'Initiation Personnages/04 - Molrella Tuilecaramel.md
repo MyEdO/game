@@ -159,9 +159,6 @@ Ce sont les objets que transporte votre Personnage et toutes les règles qu'ils 
 | Dague       | 23    | Aucune    | +2     | Aucun            |
 | Épée courte | 23    | Aucune    | +3     | Aucun            |
 | Fronde      | 49    | 60 mètres | +6     | Assommante       |
-|             |       |           |        |                  |
-|             |       |           |        |                  |
-|             |       |           |        |                  |
 
 ## NOTES
 
@@ -226,4 +223,3 @@ Vous débutez le jeu avec 1d10 sous de cuivre. En plus, vous gagnez +1d10 sous d
 | BOURSE |        |        |
 |--------|--------|--------|
 | Or     | Argent | Cuivre |
-|        |        |        |

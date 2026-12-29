@@ -39,7 +39,7 @@ const equipementSchema = structureDuDomaine(nommerChamps(z.strictObject({
   ticket: 6498,
 });
 
-/** MDG 13 l.203-225 ; EDOC 08 l.90, l.92, l.122 ; LDB 18 l.328 ; LDB 65 l.44 */
+/** MDG 13 l.202-224 ; EDOC 08 l.90, l.92, l.122 ; LDB 18 l.328 ; LDB 65 l.44 */
 export const temperatureSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string(),

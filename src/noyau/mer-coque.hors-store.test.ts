@@ -1,4 +1,4 @@
-/** L'état de la coque : salissures et critiques maritimes. MDG 13 l.148 ; MDG 15 l.143 */
+/** L'état de la coque : salissures et critiques maritimes. MDG 13 l.148 ; MDG 15 l.142 */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc } from './banc.testkit';
@@ -197,13 +197,13 @@ describe('Salissures — Test de Résistance hebdomadaire du vaisseau par la por
   });
 });
 
-describe('Critiques maritimes de Bateau endommagé (MDG 15 l.143)', () => {
+describe('Critiques maritimes de Bateau endommagé (MDG 15 l.142)', () => {
   beforeEach(freshState);
   const MAT_BRISE = 'mat-brise';
-  /** L'entrée d'un Critique réparé. MDG 13 l.692 */
+  /** L'entrée d'un Critique réparé. MDG 13 l.690 */
   const reparee = (e: EntreeDuJournal): boolean => e.sorte === 'geste' && e.geste.verbe === 'remettreEnEtat';
 
-  /** Les dés d'un Critique tiré au Gréement, à la rangée de `critique`. MDG 13 l.578 */
+  /** Les dés d'un Critique tiré au Gréement, à la rangée de `critique`. MDG 13 l.576 */
   const auGreement = (critique: number): DesDuCritiqueDeNavire => ({ localisation: 15, critique });
 
   function jouerLaJourneeAvecCritique(des?: DesDuCritiqueDeNavire, {
@@ -275,7 +275,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.143)', () => {
     }
     const trajet = get().travelPlan!;
     expect(trajet.sea!.daysAtSea).toBe(1);
-    if (m === 0) expect(trajet.km, 'un jour immobile n’allonge pas la route (MDG 13 l.311)').toBe(plan.km);
+    if (m === 0) expect(trajet.km, 'un jour immobile n’allonge pas la route (MDG 13 l.310)').toBe(plan.km);
     expect(genresDuCritique).toEqual(des ? ['localisationDeNavire', 'critiqueDeNavire'] : []);
     if (reparer) expect(offres[0]).toEqual(expect.arrayContaining([`heures/${MAT_BRISE}`]));
     return { m, milles: trajet.kmDone, dr };
@@ -324,7 +324,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.143)', () => {
     expect(resultat.dr).toEqual(expect.any(Number));
   });
 
-  it('installe la voile improvisée en dix heures, puis fait route à 25 % le reste du jour (MDG 13 l.692, l.718)', () => {
+  it('installe la voile improvisée en dix heures, puis fait route à 25 % le reste du jour (MDG 13 l.690, l.716)', () => {
     expect(jouerLaJourneeAvecCritique(auGreement(10), { reparer: true })).toEqual({ m: 1.25, milles: 13, dr: 0 });
     expect(get().vessel!.criticals).toEqual([reparerDeFortune(MAT_BRISE)]);
     expect(get().travelPlan?.log?.[0]?.lines.filter((ligne) => reparee(ligne.entree))).toHaveLength(1);
@@ -386,7 +386,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.143)', () => {
     expect(get().travelPlan!.log![0].sea!.progression).toEqual({ cause: 'affale', derive: 23, vent: 1 });
   });
 
-  it('Coque 8 : la Voie d’eau touche la coque en voyage, et nul à bord ne la rebouche : le navire coule (MDG 13 l.672-676)', () => {
+  it('Coque 8 : la Voie d’eau touche la coque en voyage, et nul à bord ne la rebouche : le navire coule (MDG 13 l.670-674)', () => {
     const avant = get().party.map((h) => h.wounds.current);
     let touchee: string | undefined;
     const observer = () => {

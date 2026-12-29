@@ -32,7 +32,7 @@ export const APP_ROOT_MODULES = [
  *  par son entrée, et le code commun que ce contenu tire. */
 const closureDeLApplication = () =>
   clotureDImports(APP_ROOT_MODULES, { retenir: (abs) => RACINES_DU_CODE.some((racine) => abs.includes(`/${racine}/`)), porte: porteDeTousLesProjets })
-// Fenêtre de match en lignes : comble le décalage folio↔fiche (ex. `MSRC 16 l.109-111` contre la
+// Fenêtre de match en lignes : comble le décalage folio↔fiche (ex. `MSRC 16 l.103-105` contre la
 // plage folio `l.65-105`) ; `renderBlock` accepte `ctx.tol`. Le bruit des pages-catalogues denses
 // vient de la plage FOLIO, pas de TOL (#434).
 export const TOL = 10

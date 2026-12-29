@@ -441,9 +441,9 @@ Ewald von Laue est un homme d'une quarantaine d'années à l'air contrarié et a
 
 Au cours des derniers mois, le baron est parvenu à s'attirer les faveurs du graf Otto von Bitternach, chancelier du Sceau. Il est ravi d'être l'homme à tout faire du « Graf de fer ». Malheureusement pour lui, le chambellan lui a demandé de lui ouvrir les voies politiques à Salzenmund afin de réduire l'influence de Middenheim dans le nord. Von Laue requiert les services d'un groupe aux compétences diverses pour mettre en œuvre un plan aussi tordu que dangereux.
 
-| BARON EWALD VON LAUE - NOBLE HUMAIN (OR 3) |  |  |  |
-|--------------------------------------------|--|--|--|
-|--------------------------------------------|--|--|--|
+| BARON EWALD VON LAUE - NOBLE HUMAIN (OR 3) |
+|--------------------------------------------|
+|--------------------------------------------|
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
@@ -998,9 +998,9 @@ Il fournira de l'or aux aventuriers qui récupèrent des artefacts militaires, e
 
 ### REINHOLDT WAFFENKAMMER - OFFICIER HUMAIN (OR 1)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|
-| 3 | 67 | 64 | 35 | 54 | 47 | 33 | 47  | 70  | 55 | 61  | 18 |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 3 | 67 | 64 | 35 | 54 | 47 | 33 | 47  | 70  | 55 | 61  | 18 |
 
 **Compétences :** Athlétisme 43, Calme 75, Charme 76, Commandement 76, Corps à corps (Arme d'hast 82, Base 87), Escalade 45, Esquive 43, Évaluation 85, Guérison 85, Intuition 67, Langue (Bataille) 80, Marchandage 71, Musicien (Fifre) 57, Orientation 67, Pari 75, Perception 62, Projectiles (Arc) 74, Ragot 71, Résistance 59, Résistance à l'alcool 74, Savoir (Guerre) 85, Survie en extérieur 75
 
@@ -1402,10 +1402,10 @@ L'Abomination du Stirland est une énorme bête à la fourrure laineuse qui poss
 
 Cette créature est étroitement liée au rhinox, plus petit, et a servi de bête de somme à une bande d'ogres lors d'une incursion récente dans les Montagnes du Bord du Monde. Elle s'est détachée du groupe parti en guerre avant d'être capturée par des Stirlanders, pour finalement se retrouver à Altdorf. Malgré son apparente tranquillité, si la bête a la moindre chance de s'échapper, elle saisira violemment l'occasion.
 
-|   | L'ABOMINATION DU STIRLAND |    |    |    |    |    |     |     |    |     |    |  |  |
-|---|---------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|
-| M | CC                        | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |
-| 5 | 55                        | –  | 60 | 51 | 25 | 23 | –   | 10  | 35 | –   | 76 |  |  |
+|   | L'ABOMINATION DU STIRLAND |    |    |    |    |    |     |     |    |     |    |
+|---|---------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                        | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 5 | 55                        | –  | 60 | 51 | 25 | 23 | –   | 10  | 35 | –   | 76 |
 
 **Traits :** Arme +9, Belliqueux, Bestial, Cornes +8, Increvable, Rage, Taille (Énorme)
 
@@ -1448,9 +1448,8 @@ Le Galimatias de la Drakwald a récemment été acquis par le zoo impérial. Il 
 
 En réalité, la bête ne raconte pas que des sottises, mais offre des visions perspicaces sur la vie de ceux qui l'écoutent. Elle parvient à ressentir les pensées et les émotions de quiconque est en harmonie avec elle. Si l'on prend le temps de se concentrer sur ce qu'elle baragouine, on peut apprendre une chose ou deux sur soi-même. Mais n'oublions pas qu'il s'agit d'une créature du Chaos : en fin de compte, seules la damnation et la corruption ressortent de ses sinistres murmures.
 
-|  | LE GALIMATIAS DE LA DRAKWALD |  |  |
-|--|------------------------------|--|--|
-|  |                              |  |  |
+| LE GALIMATIAS DE LA DRAKWALD |
+|------------------------------|
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
@@ -1533,9 +1532,8 @@ Gretchen Schwanz et son compagnon petit, mais féroce, l'empereur Nitnit IV, son
 
 Gretchen tire ses cicatrices d'une rencontre malheureuse, remontant au début de sa carrière, avec un rat aux proportions étranges qui a rampé depuis l'atrium des égouts une veille de Geheimnisnacht. Des moustaches à l'extrémité de la queue, il mesurait près d'un mètre cinquante de long et était extrêmement violent. Si l'empereur Nitnit II ne s'était pas sacrifié, Gretchen serait morte ce jour-là. Depuis, elle est borgne à l'œil gauche, marche en boitant et il lui manque un doigt à la main droite. Pour autant, son infirmité ne l'a pas empêchée d'attraper et d'éliminer bon nombre de rats qui sévissent dans la capitale. Elle facture plus cher que ses confrères moins expérimentés, mais ses services en valent le prix.
 
-| GRETCHEN SCHWANZ - RATIER HUMAIN (ARGENT 1) |  |  |  |  |  |  |  |  |  |  |  |
-|---------------------------------------------|--|--|--|--|--|--|--|--|--|--|--|
-|                                             |  |  |  |  |  |  |  |  |  |  |  |
+| GRETCHEN SCHWANZ - RATIER HUMAIN (ARGENT 1) |
+|---------------------------------------------|
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
@@ -1982,9 +1980,8 @@ Mauer est une vendeuse de porte-bonheur qui exerce son métier sur la Schmutzpla
 
 Mauer est l'un des éléments publics du gang des Rôdeurs d'Ogasse. Ses techniques de vente à la sauvette sont en réalité une distraction qui permet aux voleurs de sa bande de s'attaquer à leurs victimes sans qu'elles se doutent de rien. Sa présence dans la rue lui permet d'espionner les cibles potentielles qui s'éloignent un peu trop de la sécurité de la Schmutzplatz. Elle se sert également de sa couverture pour dénicher des bâtiments vides permettant d'accueillir les cambrioleurs de la bande.
 
-|  | MAREN MAUER - COLPORTEUR HUMAIN (BRONZE 4) |
-|--|--------------------------------------------|
-|  |                                            |
+| MAREN MAUER - COLPORTEUR HUMAIN (BRONZE 4) |
+|--------------------------------------------|
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|

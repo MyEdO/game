@@ -47,7 +47,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { planEnMer, planDeDescente } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
-/** La réparation temporaire d'un navire et son Test d'Endurance de suivi. MDG 13 l.649-651 ; MSRC 7 l.115-117 */
+/** La réparation temporaire d'un navire et son Test d'Endurance de suivi. MDG 13 l.647-649 ; MSRC 7 l.115-117 */
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 const get = () => banc.getState();
@@ -79,13 +79,13 @@ function jouerLeTest(st: CascadeStep, roll: number, face: number): Applique {
 }
 
 /** Le fait des Dégâts `n` de la réparation qui cède, sur `coque`, sous la source de son dé ; `camp`, celui de la coque.
- *  MDG 13 l.651 */
+ *  MDG 13 l.649 */
 const degatsDeLaReparation = (coque: Combatant, n: number, camp: Camp = 'groupe'): Applique => [{
   sorte: 'fait', nom: nomDe(coque), source: { libelle: t('sv.reparationTemporaireDegats') },
   fait: { genre: 'blessures', cible: coque.id, camp, valeur: -n, mitigation: 'sans' },
 }];
 
-describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.651, MDG 14 l.120)', () => {
+describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.649, MDG 14 l.120)', () => {
   const seaMap: WorldMap = {
     id: 'm', label: 'Mer des Griffes',
     places: [
@@ -130,7 +130,7 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.651,
     expect(testsDeReparation(journee())[0].difficulty).toBe('difficile');
   });
 
-  it('l’Entretien du soir, qui remplace le Test de réparation temporaire, se joue à sa Difficulté au jet de chaque membre (MDG 13 l.649, MDG 14 l.120 ; MDG 14 l.13)', () => {
+  it('l’Entretien du soir, qui remplace le Test de réparation temporaire, se joue à sa Difficulté au jet de chaque membre (MDG 13 l.647, MDG 14 l.120 ; MDG 14 l.13)', () => {
     prendreLaMer();
     const entretien = () => journee().find((s) => s.kind === 'equipage-entretien')!;
     const parDefaut = entretien();
@@ -170,7 +170,7 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.651,
     expect(steps[i + 1]?.kind).toBe('mer-reparation-temporaire');
   });
 
-  it('la réparation au port lève « Réparation temporaire » (−1) : plus aucun Test (MDG 13 l.643, l.651)', () => {
+  it('la réparation au port lève « Réparation temporaire » (−1) : plus aucun Test (MDG 13 l.641, l.649)', () => {
     prendreLaMer();
     reparerAuSoir();
     expect(testsDeReparation(journee())).toHaveLength(1);
@@ -187,7 +187,7 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.651,
     expect(testsDeReparation(journee())).toEqual([]);
   });
 
-  it('une coque que l’Entretien a remplie se répare encore au port, à 0 CO, et le Test cesse (MDG 13 l.643)', () => {
+  it('une coque que l’Entretien a remplie se répare encore au port, à 0 CO, et le Test cesse (MDG 13 l.641)', () => {
     set({ vessel: { ...get().vessel!, wounds: { current: 49, max: 50 } } });
     prendreLaMer();
     reparerAuSoir();
@@ -219,7 +219,7 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.651,
   });
 });
 
-describe('combat naval — la Manœuvre du navire réparé est suivie du Test d’Endurance (MDG 13 l.651)', () => {
+describe('combat naval — la Manœuvre du navire réparé est suivie du Test d’Endurance (MDG 13 l.649)', () => {
   const helm = (): Combatant =>
     combattantDeTest({ id: 'helm', label: 'Timonier', kind: 'heros',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },

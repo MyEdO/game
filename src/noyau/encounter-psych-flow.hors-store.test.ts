@@ -245,7 +245,7 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
     expect(done.filter((e) => e.sorte === 'fait' && e.fait.genre === 'reserve')).toEqual([expect.objectContaining({ fait: expect.objectContaining({ cible: a.id, champ: 'resolve', valeur: -1 }), source: { entite: { kind: 'action', id: 'determination-psychologie' } } })]);
   });
 
-  // Sonde du juge (L1) : une bande ne doit pas être SOURDE au seam `onOwnTestFailed` — MSRC 16 l.152-158
+  // Sonde du juge (L1) : une bande ne doit pas être SOURDE au seam `onOwnTestFailed` — MSRC 16 l.146-152
   // (Crampes abdominales) : « Lorsqu'un Test se solde par un échec normal ou pire, il se plie en deux de
   // douleur […] et gagne l'État *Sonné*. » Le trigger est dû au TEST, pas à la forme de la fenêtre.
   it('Crampes abdominales : une RANGÉE perdante de la bande émet onOwnTestFailed → État Sonné pour SON porteur', () => {

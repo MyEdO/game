@@ -741,7 +741,8 @@
     "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
-      "page": 300
+      "page": 300,
+      "note": "LDB 63 l.41"
     },
     "variantesPieces": {
       "plastron": {
@@ -861,7 +862,8 @@
     "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
-      "page": 300
+      "page": 300,
+      "note": "LDB 63 l.46"
     },
     "variantesPieces": {
       "plastron": {
@@ -981,7 +983,8 @@
     "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
-      "page": 300
+      "page": 300,
+      "note": "LDB 63 l.48"
     },
     "variantesPieces": {
       "plastron": {
@@ -1196,7 +1199,8 @@
     "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
-      "page": 300
+      "page": 300,
+      "note": "LDB 63 l.53"
     },
     "variantesPieces": {
       "plastron": {
@@ -1476,7 +1480,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 301,
-      "note": "Chapitre dédié « Sacs et Contenants » (LDB 64-74, un chapitre par catégorie d'inventaire)."
+      "note": "Chapitre dédié « Sacs et Contenants » (LDB 64-74, un chapitre par catégorie d'inventaire) ; LDB 64 l.3"
     }
   },
   {
@@ -1490,7 +1494,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 302,
-      "note": "Chapitre dédié « Vêtements et Accessoires » (LDB 64-74, un chapitre par catégorie d'inventaire)."
+      "note": "Chapitre dédié « Vêtements et Accessoires » (LDB 64-74, un chapitre par catégorie d'inventaire) ; LDB 65 l.3"
     },
     "metiers": [
       "tailleur",
@@ -1515,8 +1519,8 @@
     "kind": "inventory",
     "source": {
       "book": "livre-de-base",
-      "page": 303,
-      "note": "Chapitre dédié « Nourriture, Boisson et Hébergement » (LDB 64-74, un chapitre par catégorie d'inventaire)."
+      "page": 302,
+      "note": "Chapitre dédié « Nourriture, Boisson et Hébergement » (LDB 64-74, un chapitre par catégorie d'inventaire) ; LDB 66 l.3"
     }
   },
   {
@@ -1528,8 +1532,8 @@
     "kind": "inventory",
     "source": {
       "book": "livre-de-base",
-      "page": 304,
-      "note": "Chapitre dédié « Outils et nécessaires » (LDB 64-74, un chapitre par catégorie d'inventaire)."
+      "page": 303,
+      "note": "Chapitre dédié « Outils et nécessaires » (LDB 64-74, un chapitre par catégorie d'inventaire) ; LDB 67 l.3"
     }
   },
   {
@@ -1542,8 +1546,8 @@
     "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "livre-de-base",
-      "page": 305,
-      "note": "Chapitre dédié « Livres et documents » (LDB 64-74, un chapitre par catégorie d'inventaire)."
+      "page": 304,
+      "note": "Chapitre dédié « Livres et documents » (LDB 64-74, un chapitre par catégorie d'inventaire) ; LDB 68 l.3"
     },
     "metiers": [
       "reliure",
@@ -1564,7 +1568,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 305,
-      "note": "Chapitre dédié « Outils professionnels et ateliers » (LDB 64-74, un chapitre par catégorie d'inventaire)."
+      "note": "Chapitre dédié « Outils professionnels et ateliers » (LDB 64-74, un chapitre par catégorie d'inventaire) ; LDB 69 l.3"
     }
   },
   {
@@ -1576,7 +1580,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 306,
-      "note": "Chapitre dédié « Animaux et véhicules » (LDB 64-74, un chapitre par catégorie d'inventaire)."
+      "note": "Chapitre dédié « Animaux et véhicules » (LDB 64-74, un chapitre par catégorie d'inventaire) ; LDB 70 l.3"
     }
   },
   {
@@ -1588,8 +1592,8 @@
     "kind": "inventory",
     "source": {
       "book": "livre-de-base",
-      "page": 307,
-      "note": "Chapitre dédié « Drogues et poisons » (LDB 64-74, un chapitre par catégorie d'inventaire)."
+      "page": 306,
+      "note": "Chapitre dédié « Drogues et poisons » (LDB 64-74, un chapitre par catégorie d'inventaire) ; LDB 71 l.3"
     }
   },
   {
@@ -1603,7 +1607,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 307,
-      "note": "Chapitre dédié « Herbes et potions » (LDB 64-74, un chapitre par catégorie d'inventaire)."
+      "note": "Chapitre dédié « Herbes et potions » (LDB 64-74, un chapitre par catégorie d'inventaire) ; LDB 72 l.3"
     },
     "metiers": [
       "herboriste",
@@ -1620,7 +1624,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 308,
-      "note": "Chapitre dédié « Prothèses » (LDB 64-74, un chapitre par catégorie d'inventaire)."
+      "note": "Chapitre dédié « Prothèses » (LDB 64-74, un chapitre par catégorie d'inventaire) ; LDB 73 l.3"
     }
   },
   {
@@ -1631,8 +1635,8 @@
     "kind": "inventory",
     "source": {
       "book": "livre-de-base",
-      "page": 309,
-      "note": "Chapitre dédié « Possessions diverses » (LDB 64-74, un chapitre par catégorie d'inventaire)."
+      "page": 308,
+      "note": "Chapitre dédié « Possessions diverses » (LDB 64-74, un chapitre par catégorie d'inventaire) ; LDB 74 l.3"
     }
   },
   {

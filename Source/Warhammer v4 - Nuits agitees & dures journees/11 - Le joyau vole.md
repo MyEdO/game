@@ -6,10 +6,10 @@
 
 La Duchesse douairière est à la recherche de son quatrième mari, après le regrettable accident de son troisième époux dans les canaux du Telland. Elle est bruyante, aguichante et n'hésite pas à montrer la gemme géante à tous ceux qui s'intéressent à l'exposition de son imposante poitrine.
 
-| CLOTHILDE TELLAND – NOBLE (OR 4) |    |    |    |    |    |    |     |     |    |     |    |  |  |  |
-|----------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| M                                | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-| 4                                | 34 | 32 | 29 | 37 | 45 | 34 | 45  | 36  | 31 | 53  | 11 |  |  |  |
+| CLOTHILDE TELLAND – NOBLE (OR 4) |    |    |    |    |    |    |     |     |    |     |    |
+|----------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| M                                | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4                                | 34 | 32 | 29 | 37 | 45 | 34 | 45  | 36  | 31 | 53  | 11 |
 
 **Talents :** *Affable*, Nanti, Noblesse, Noctambule
 
@@ -35,9 +35,9 @@ Raja Shrimant Rao d'Ind a envoyé ses meilleurs agents mettre la main sur son ru
 
 En tant que graf Josef, le Spectre joue le rôle d'un charmant jeune noble pas très malin, sans aucun autre centre d'intérêt que la dernière mode et les ragots. En tant que Spectre, le graf Josef est spirituel, charmant et toujours à l'affut d'un bon mot, si l'occasion se présente.
 
-|  |  |  | JOSEF VON ANGENDORF – CAMBRIOLEUR (OR 2) |  |
-|--|--|--|------------------------------------------|--|
-|--|--|--|------------------------------------------|--|
+| JOSEF VON ANGENDORF – CAMBRIOLEUR (OR 2) |
+|------------------------------------------|
+|------------------------------------------|
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|

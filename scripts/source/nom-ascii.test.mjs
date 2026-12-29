@@ -3,6 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { nomAscii } from './nom-ascii.mjs'
 import { estNomDExtraction, graphieDeChapitre, largeurDeChapitre } from '../../src/data/schemas/source/decoupe.ts'
@@ -88,7 +89,7 @@ test('un caractère HORS table LÈVE, nominativement (la table se déclare, elle
 // CÂBLAGE des scripts de découpe : les tables de titres ne sont pas exportées (ces scripts LISENT
 // leur source au chargement), le banc les mesure donc dans leur TEXTE — les titres qu'ils écrivent
 // passent la table, et l'appel à `nomAscii` est présent à chaque site d'écriture de nom.
-const lire = (rel) => readFileSync(new URL(rel, new URL('file:///' + RACINE.replace(/\\/g, '/'))), 'utf8')
+const lire = (rel) => readFileSync(join(RACINE, rel), 'utf8')
 
 test('les titres de `split-vdm.mjs` (— et œ) rendent des noms ASCII', () => {
   const texte = lire('scripts/raw/split-vdm.mjs')

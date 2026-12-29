@@ -94,7 +94,7 @@ describe('les dés d’un tirage d’op', () => {
     expect(c.activeEffects![0].passive).toEqual([{ op: 'skillMod', skill: { id: associees[1] }, mod: -10 }]);
   });
 
-  it('un dé qu’une somme ou un produit change ne porte pas l’unité de son champ (LDB 40 l.70)', () => {
+  it('un dé qu’une somme ou un produit change ne porte pas l’unité de son champ (LDB 40 l.67)', () => {
     const c = combattantDeTest({ id: 'h', kind: 'heros' });
     const de = { dice: { n: 1, sides: 10 } };
     const unites = [de, { sum: [de, { sinPoints: true }] }, { times: [de, 2] }]

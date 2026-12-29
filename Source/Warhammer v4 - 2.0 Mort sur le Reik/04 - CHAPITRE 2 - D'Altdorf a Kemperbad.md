@@ -440,9 +440,9 @@ Ernst est un homme sec et dégingandé au visage de fouine, aux cheveux châtain
 
 #### ERNST HEIDLEMANN - MAÎTRE SORCIER HUMAIN (OR 1)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|--|
-| 4 | 39 | 31 | 31 | 23 | 32 | 29 | 27  | 47  | 39 | 29  | 10 |  |  |  |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 39 | 31 | 31 | 23 | 32 | 29 | 27  | 47  | 39 | 29  | 10 |
 
 **Compétences** : Charme 34, Commandement 32, Corps à corps (Base 45, Arme d'hast 43), Esquive 32, Évaluation 52, Focalisation (*Dhar*) 47, Intuition 37, Langue (Magick 54, Wastelander 50), Perception 37, Ragot 32, Savoir (Magie 51, Reikland 52)
 
@@ -481,10 +481,10 @@ La plupart du temps, Aynjulls porte une veste de cuir maculée de taches d'huile
 
 Il reste six ingénieurs la première fois que les aventuriers rencontrent Aynjulls. Thingrim, Belegol, Kardak, Gundrun, Guzul et Minak. Ils sont tous désarçonnés et terrifiés par la mort mystérieuse de leurs collègues, mais ils tentent de ne rien laisser paraître.
 
-| LES INGÉNIEURS (6) - INGÉNIEURS NAINS (ARGENT 2) |    |    |    |    |    |    |     |     |    |     |    |  |  |  |
-|--------------------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| M                                                | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-| 3                                                | 40 | 35 | 30 | 40 | 30 | 20 | 45  | 40  | 50 | 20  | 16 |  |  |  |
+| LES INGÉNIEURS (6) - INGÉNIEURS NAINS (ARGENT 2) |    |    |    |    |    |    |     |     |    |     |    |
+|--------------------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| M                                                | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 3                                                | 40 | 35 | 30 | 40 | 30 | 20 | 45  | 40  | 50 | 20  | 16 |
 
 **Compétences** : Calme 55, Conduite d'attelage 25, Corps à corps (Base) 45, Esquive 25, Évaluation 43, Langue (classique 45, guilde 45, khazalid 43), Métier (Ingénieur) 50, Perception 35, Projectiles (Poudre noire) 40, Recherche 45, Résistance 45, Résistance à l'alcool 45, Savoir (Nains 43, Ingénieur 45, Géologie 45, Métallurgie 45)
 

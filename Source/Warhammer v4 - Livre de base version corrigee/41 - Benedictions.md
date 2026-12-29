@@ -20,9 +20,9 @@ Les dieux s'irritent quand les Bienheureux abusent de leurs privilèges. Si le M
 
 Pour chaque +2 DR que vous obtenez à un Test de Prière quand vous effectuez une Bénédiction, vous pouvez choisir l'un des bénéfices suivants :
 
-• **Portée :** +6 mètres • **Cibles :** +1
-
-• **Durée :** +6 Rounds
+- **Portée :** +6 mètres
+- **Cibles :** +1
+- **Durée :** +6 Rounds
 
 Si la Bénédiction en question a une Durée « Instantanée », vous ne pouvez pas augmenter la Durée. Vous pouvez choisir plusieurs fois la même option. Par exemple, si vous obtenez +4 DR sur une Bénédiction de Guérison, vous pouvez guérir trois cibles que vous touchez, deux cibles jusqu'à 6 mètres, ou une cible jusqu'à 12 mètres.
 

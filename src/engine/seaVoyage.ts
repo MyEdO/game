@@ -35,17 +35,17 @@ import { navigationAerienne } from './airNavigation';
 import { navigationFluviale } from './riverNavigation';
 import type { ProcedureDeVoie } from './coque';
 
-/** La voie du catalogue que porte la table de ce livre (MDG 15 l.406-418). */
+/** La voie du catalogue que porte la table de ce livre (MDG 15 l.405-417). */
 export const VOIE_MARITIME: Voie = 'mer';
 
 // ── Types de la donnée ───────────────────────────────────────────────────────────────────────────
 
 /** Modificateur du navire posé par l'op `navireMod` : levé au carénage (`carenage`), au prochain événement de
  *  bord (`evenementDeBord`) ou à son échéance d'horloge (minute `gameTime`). `evite` : les périls que le navire
- *  ne heurte pas ; `intact` : ni sa coque ni ses voiles ne cassent en route. MDG 15 l.152, l.154, l.171, l.172 ; ISS 14 l.19 */
+ *  ne heurte pas ; `intact` : ni sa coque ni ses voiles ne cassent en route. MDG 15 l.151, l.153, l.170, l.171 ; ISS 14 l.19 */
 export interface ModificateurDuNavire { label: string; m?: number; manDR?: number; evite?: string[]; intact?: true; jusqua: 'carenage' | 'evenementDeBord' | number }
 /** Météo imposée au navire par l'op `meteoImposee`, jusqu'à son échéance d'horloge (minute `gameTime`).
- *  MDG 15 l.153, l.156, l.158, l.166, l.170, l.248, l.256 */
+ *  MDG 15 l.152, l.155, l.157, l.165, l.169, l.247, l.255 */
 export interface MeteoImposeeDuNavire { label: string; jusqua: number; meteo?: MeteoImposee; ventInverse?: true; aggravation?: AggravationMeteo }
 
 /** Les modificateurs encore actifs à la minute `now`. PUR. */
@@ -59,7 +59,7 @@ export const evitementDuPeril = (mods: readonly ModificateurDuNavire[] | undefin
   modificateursActifs(mods, now).find((m) => m.evite?.includes(perilId));
 /** Un modificateur actif à la minute `now` garde-t-il le navire de la casse ? ISS 14 l.19. PUR. */
 export const navireIntact = (mods: readonly ModificateurDuNavire[] | undefined, now: number): boolean => modificateursActifs(mods, now).some((m) => m.intact);
-/** Les modificateurs levés au carénage (« jusqu'à ce que la coque soit raclée », MDG 15 l.152). PUR. */
+/** Les modificateurs levés au carénage (« jusqu'à ce que la coque soit raclée », MDG 15 l.151). PUR. */
 export const modificateursAuCarenage = (mods: readonly ModificateurDuNavire[] | undefined): ModificateurDuNavire[] =>
   (mods ?? []).filter((m) => m.jusqua === 'carenage');
 /** Somme d'un axe (`m`, `manDR`) des modificateurs actifs à la minute `now`. PUR. */
@@ -69,7 +69,7 @@ export const sommeDesModificateurs = (mods: readonly ModificateurDuNavire[] | un
 export const meteosActives = <M extends { jusqua: number }>(meteos: readonly M[] | undefined, now: number): M[] =>
   (meteos ?? []).filter((m) => m.jusqua > now);
 
-/** Un Événement de bord ou d'escale (MDG 15 l.134, l.243), joué par `runFlow` (`consequence`). */
+/** Un Événement de bord ou d'escale (MDG 15 l.133, l.242), joué par `runFlow` (`consequence`). */
 export type SeaEventDef = SeaEventsData['boardEvents']['entries'][number];
 
 /** Palier de SURCHARGE de la cale (MDG 12 l.72-77 ; MSRC 07 l.182 ; EER 014 l.37) : `pctDepuis` = seuil en % de la Contenance, strict sauf `seuilInclus`,
@@ -85,17 +85,17 @@ const evenementsMaritimes = (cat: Catalogue): SeaEventsData => {
   return garanti(document, 'sea-events.json', 'document des événements maritimes');
 };
 
-/** MDG 15 l.89-129/132-262 */
+/** MDG 15 l.89-128/131-261 */
 const tableDesEvenementsDeBord = memoParIdentite((cat: Catalogue) => tableOuverte(evenementsMaritimes(cat).boardEvents.entries));
 export const evenementsDeBord = (cat: Catalogue = catalogueDuProcessus()) => tableDesEvenementsDeBord(cat);
 
-/** MDG 15 l.89/132-174 */
+/** MDG 15 l.89/131-173 */
 export const deDesEvenementsDeBord = (cat: Catalogue): DeDeTable => deDeLaTableTiree(evenementsMaritimes(cat).boardEvents);
 
-/** MDG 15 l.127-129/239-262 */
+/** MDG 15 l.126-128/238-261 */
 export const evenementsDePort = memoParIdentite((cat: Catalogue) => tableOuverte(evenementsMaritimes(cat).portEvents.entries));
 
-/** MDG 15 l.127-129/239-262 */
+/** MDG 15 l.126-128/238-261 */
 export const deDesEvenementsDePort = (cat: Catalogue): DeDeTable => deDeLaTableTiree(evenementsMaritimes(cat).portEvents);
 
 /** MDG 15 l.30-37 */
@@ -105,7 +105,7 @@ export const paliersDeVoyageRapide = memoParIdentite((cat: Catalogue) => tableOu
 export const deDuVoyageRapide = (cat: Catalogue = catalogueDuProcessus()): DeDeTable => deDeLaTableTiree(evenementsMaritimes(cat).fastVoyage);
 export const commerceDOpportunite = (cat: Catalogue): SeaCargoData['opportunite'] => cargaisonsMaritimes(cat).opportunite;
 /** La table du Prix d'offre telle que `findTableEntry` la lit (`tableOuverte`, tronc commun — sa
- *  dernière bande est OUVERTE, MDG 15 l.383 « 4 ou plus »). */
+ *  dernière bande est OUVERTE, MDG 15 l.382 « 4 ou plus »). */
 const bandesDuPrixDOffre = memoParIdentite((cat: Catalogue) => tableOuverte(cargaisonsMaritimes(cat).vente.prixDOffre));
 
 // ── Surcharge de la cale (MDG 12 l.72-77 ; MSRC 07 l.182 ; EER 014 l.37) ───────────────────────────────────────────
@@ -181,13 +181,13 @@ export const scoreDHumeur = (portees: JaugesPortees | undefined, cat: Catalogue)
 
 /** Les jours d'un événement de bord au suivant. MDG 15 l.89 */
 export const JOURS_ENTRE_EVENEMENTS_DE_BORD: DiceSpec = { n: 1, sides: 10 };
-/** Les heures de l'accostage à l'événement de port. MDG 15 l.129 */
+/** Les heures de l'accostage à l'événement de port. MDG 15 l.128 */
 export const HEURES_AVANT_L_EVENEMENT_DE_PORT: DiceSpec = { n: 2, sides: 10 };
 
 /** Événement de bord NOMMÉ par son `id`. Pour forcer un tirage en recette (#332). */
 export const seaBoardEventById = (id: string, cat: Catalogue = catalogueDuProcessus()): SeaEventDef | undefined => entreeDe('seaBoardEvents', id, cat);
 
-/** Ce que l'Humeur `humeur` ajoute au dé des événements de port. MDG 15 l.129 */
+/** Ce que l'Humeur `humeur` ajoute au dé des événements de port. MDG 15 l.128 */
 export const modDeLEvenementDePort = (humeur: number, cat: Catalogue): number =>
   (humeur === 0 ? 0 : Math.sign(humeur) * evenementsMaritimes(cat).humeur.modDePort);
 
@@ -215,14 +215,14 @@ export interface PortProfile {
   demande?: Record<string, number>;
   /** Grand port cosmopolite (Marienburg/Lothern, l.343-349) : 3 cargaisons « commerce », marchands à 3d10+55. */
   cosmopolite?: boolean;
-  /** Signal qui guide les navires vers le port (phare ou clocher) ; absent, aucun. MDG 13 l.333-351 */
+  /** Signal qui guide les navires vers le port (phare ou clocher) ; absent, aucun. MDG 13 l.332-350 */
   signal?: SignalDuPort;
 }
 
 /** ALTÉRATION du marché du port `placeId` posée par l'op `marcheDuPort`, jusqu'au départ du navire (`escale`)
  *  ou à son échéance d'horloge (minute `gameTime`) : bascule des colonnes de l'Index (`colonnes`),
  *  Demande accrue d'une cargaison (`demande`), ou lot offert à l'achat sous son prix de base (`offre`).
- *  MDG 15 l.252, l.255, l.258, l.262 */
+ *  MDG 15 l.251, l.254, l.257, l.261 */
 export type AlterationDuMarche = { placeId: IdDeLieu; jusqua: 'escale' | number } & (
   | { colonnes: 'penurie' | 'saturation'; demande?: never; offre?: never }
   | { demande: { cargoId: string; delta: number }; colonnes?: never; offre?: never }
@@ -278,7 +278,7 @@ export function rollMerchantSkill(cosmopolite: boolean, lancer: (de: DiceSpec, r
   return { value: dice.reduce((a, b) => a + b, 0) + spec.plus, negotiator: cosmopolite ? tens >= 1 : tens >= 2 };
 }
 
-/** DR de camp du Marchandage d'ACHAT (MDG 15 l.335-341). PUR — écart de camp ouvert en #3002. */
+/** DR de camp du Marchandage d'ACHAT (MDG 15 l.334-340). PUR — écart de camp ouvert en #3002. */
 export function buySellerDR(partial: boolean, surplus: boolean, cat: Catalogue = catalogueDuProcessus()): number {
   const { achat } = cargaisonsMaritimes(cat);
   return (partial ? achat.drVendeurAchatPartiel : 0) + (surplus ? achat.drVendeurSurplus : 0);
@@ -325,14 +325,14 @@ export function sellChance(port: PortProfile, cargoId: string, milles: number, c
 /** PRIX D'OFFRE d'un acheteur trouvé (l.374-383) : % du prix de base selon Richesse + Taille + Demande. PUR.
  *  La table commence à 1 et sa dernière bande est ouverte : une somme SOUS la table ne peut venir que
  *  d'un profil hors des indices imprimés (`defs-scenes/worldmap.ts` borne la saisie à 1..4 / 1..5).
- *  Le refus nomme la somme, ses termes et la cargaison. MDG 15 l.378-383 */
+ *  Le refus nomme la somme, ses termes et la cargaison. MDG 15 l.377-382 */
 export function offerPricePct(port: PortProfile, cargoId: string, cat: Catalogue = catalogueDuProcessus()): number {
   const sum = port.richesse + port.taille + (port.demande?.[cargoId] ?? 0);
   const bandes = bandesDuPrixDOffre(cat);
   const i = findTableEntryIndex(bandes, sum);
   if (i < 0) {
     throw new Error(
-      `Prix d'offre : Richesse (${port.richesse}) + Taille (${port.taille}) + Demande (${port.demande?.[cargoId] ?? 0}) = ${sum}, hors du tableau (MDG 15 l.378-383, bandes 1 à « 4 ou plus ») — cargaison ${cargoId}.`,
+      `Prix d'offre : Richesse (${port.richesse}) + Taille (${port.taille}) + Demande (${port.demande?.[cargoId] ?? 0}) = ${sum}, hors du tableau (MDG 15 l.377-382, bandes 1 à « 4 ou plus ») — cargaison ${cargoId}.`,
     );
   }
   return 100 + bandes[i].pct;

@@ -11,29 +11,29 @@ The most important rule in a running roleplaying game is to ensure that everyone
 - You Decide When the Rules Are Needed
 - You Arbitrate the Rules
 
-# **You Tell the Story**
+### **You Tell the Story**
 
 As a GM, you narrate the events of the story your players embark on, and portray every non-player character (NPC) they encounter. You play the role of the ruthless tyrant demanding satisfaction for a petty grievance and the pathetic urchin seeking just a penny or two for your ailing sibling. You describe the way the wind whispers through the trees, bringing the howls of distant wolves to those with ears keen enough to discern them. Every sense is yours to convey the world to your players: sights, sounds, smells, tastes, and touch. Your descriptions are the foundations upon which all that occurs in your game will be built. You do not always have to be lavish with them, but strive to have one or two memorable scenes in every game.
 
-#### **You Decide How the World Reacts**
+### **You Decide How the World Reacts**
 
 Roleplaying games differ from traditional storytelling in that your players get to decide what their Characters do and say. When this happens, you get to decide how the NPCs around them respond. If the Witch Hunter decides to throw their authority around with the local graf, you're the one who chooses the graf 's reaction — possibly with the help of some dice rolls (see our next point, below). When the party foils the cult's plans and sets the watch on its leader, you tell your players what happens next: how the authorities deal with the heretic, and how the rest of the cult, still in hiding, responds to the players' actions.
 
 In this way, you keep the story moving forward, adapting to the decisions your players make along the way. You'll usually have an idea of how the story should end, but the exact details will in large part be decided by these reactions.
 
-# **You Decide When the Rules Are Needed**
+### **You Decide When the Rules Are Needed**
 
 If you read **Chapter 5**, you'll know that we've provided rules for a wide variety of eventualities. But a lot of the time, you won't need to use these rules to play the game. Very often when your players decide to do something, it just happens without any need to roll dice. This is especially true for conversations, which make up a lot of roleplaying games. When the Investigator is questioning witnesses, they will often simply tell what they know, as long as the player has chosen the right people to talk to and the correct questions to ask. Your player will only need to roll a Charm Test (or Intimidate, depending on their style of questioning) if the witness has some reason to resist.
 
 A large part of being the GM is deciding when to bring in the rules to decide the outcome of an action, and when to just let the story continue and keep the game flowing. Which brings us to our next point.
 
-# **FAILING FORWARD**
+### **FAILING FORWARD**
 
 One common mistake first-time GMs make is asking a player to roll a Test when failing that Test will stop the adventure in its tracks. If the party needs to get past that door to find the cult's lair, don't make them roll to unlock it unless you have a plan for what happens if they fail — perhaps a cultist hears them fiddling with the lock and opens it to see what's happening, getting the party inside but losing the element of surprise. If the vital next clue to the mystery is hidden in a dusty library, only call for a Test to determine how quickly it is uncovered, not *if* it is.
 
 Every time you call for a Test, have a plan for both success and failure. Failure should move the story on, but with some negative consequences.
 
-#### <span id="page-261-0" data-folio="262"></span>**You Arbitrate the Rules**
+### <span id="page-261-0" data-folio="262"></span>**You Arbitrate the Rules**
 
 The rules exist as a framework to decide how actions play out in a fair and transparent way. The chance for failure is what keeps a game interesting and makes success all the sweeter. What the rules shouldn't do is get in the way of having fun.
 

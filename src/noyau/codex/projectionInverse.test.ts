@@ -126,6 +126,7 @@ describe('projection des inverses du Codex depuis le schéma, sous le catalogue 
   });
 
   it('publie le Trait octroyé par une Mutation dont la Morsure confère du Venin', () => {
+    const source = { book: idDeFixture('book', 'livre-de-la-fixture-du-codex'), page: 1 };
     const mutation = {
       id: 'mutation-de-fixture',
       type: 'mutations',
@@ -134,10 +135,9 @@ describe('projection des inverses du Codex depuis le schéma, sous le catalogue 
       kind: 'physique',
       maison: 'Fixture du test du Codex',
       passive: [{ op: 'grantTrait', trait: { id: MORSURE, confere: [{ id: VENIN }] } }],
+      source,
     };
-
-    const source = { book: idDeFixture('book', 'livre-de-la-fixture-du-codex'), page: 1 };
-    const cat = catalogueAvec({ 'traits.json': [
+    const cat = catalogueAvec({ 'books.json': [{ id: source.book, type: 'books', label: 'Livre de fixture', abbr: 'FIXT', langue: 'fr', folder: null }], 'traits.json': [
       { id: MORSURE, type: 'traits', label: 'Morsure de fixture', attaque: true, source },
       { id: VENIN, type: 'traits', label: 'Venin de fixture', source },
     ] });

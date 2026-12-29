@@ -16,7 +16,7 @@ import { heros } from '../../src/noyau/herosDeRencontre.testkit';
 import { snapshotSave, type SaveGame } from '../../src/noyau/persistance/save';
 import { FOUILLES, GRAVURE, OBJETS, RANGEES, RUINES, carteAuSite } from '../../src/noyau/sites.testkit';
 import { REGLAGE, jouerLesOps, poserSous } from '../../src/noyau/tourDeCampagne.testkit';
-import { combatOuvert } from './ecranDeCombat';
+import { combatOuvert } from './combatALEcran';
 import { jouerAuClic } from './ecranDeCombat.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import { joueurDeCampagne } from './joueurDeCampagne';

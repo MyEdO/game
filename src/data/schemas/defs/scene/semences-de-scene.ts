@@ -58,7 +58,7 @@ const doc = document(
     profil: { label: 'Profil par défaut', hint: 'Libellé d’un statbloc personnalisé d’une fiche sans nom', texte: { regime: 'designation' } },
   },
   { codex: { keys: ['semencesDeScene'] }, edit: { object: 'unique' } },
-  { exiges: ['maison'] },
+  { exiges: ['maison'], provenanceExclusive: true },
 );
 
 export const schema = doc.schema;

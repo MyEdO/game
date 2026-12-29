@@ -7,7 +7,7 @@
  * réconciliation (`syncDerivedConditions`) et reviennent d'office à l'expiration (l'effet quitte la
  * liste ; `LDB 16 l.117`).
  *
- * Un seul mécanisme : le délai entre deux emplois d'une manœuvre (`ManeuverDef.delaiHeures`, `CRB 115 l.374`), les ops `suppressSymptom` (`LDB 72 l.28`), `suppressTalents` (`LDB 40 l.80`, `l.82`) et
+ * Un seul mécanisme : le délai entre deux emplois d'une manœuvre (`ManeuverDef.delaiHeures`, `CRB 115 l.374`), les ops `suppressSymptom` (`LDB 72 l.28`), `suppressTalents` (`LDB 40 l.77`, `l.79`) et
  * `suspendreLObjet` (`MSRC 04 l.211`), et la dépense de Détermination contre l'ivresse (`LDB 09 l.487`), qui suspendent la
  * source ENTIÈRE — un Talent suspendu manque aussi à la porte de possession `effectiveTalents` —, et celle sur un État
  * porté (`LDB 17 l.61`, fenêtre `ResolveWindow`), qui ne suspend que l'ÉTAT nommé (`suppressedCondition`).
@@ -77,7 +77,7 @@ export const malusTu = (c: Pick<Combatant, 'activeEffects' | 'pos'>, key: CharKe
 
 /** Les effets actifs de `c` qui agissent : tous, hors ceux qui ne sont plus en place (`effetEnPlace`) et ceux dont la
  *  source est suspendue (`sourceSuspended`) ; l'effet qui porte la suspension agit. Porte UNIQUE de ce qu'un effet donne au porteur, chiffre, État ou capacité ; seuls les lecteurs de
- *  sa vie (échéance, retrait, identité, pastille) lisent `activeEffects`. MSRC 04 l.211 ; LDB 40 l.80 */
+ *  sa vie (échéance, retrait, identité, pastille) lisent `activeEffects`. MSRC 04 l.211 ; LDB 40 l.77 */
 export function effetsAgissants<E extends EffetSuspendable>(c: { readonly activeEffects?: readonly E[]; readonly pos?: ActiveEffect['surPlace'] }): readonly E[] {
   const poses = c.activeEffects ?? [];
   const effets = poses.some((e) => e.surPlace) ? poses.filter((e) => effetEnPlace(c, e)) : poses;
@@ -159,7 +159,7 @@ export const passifsPosesSur = (c: PorteurDePassifsPoses): GameOp[] =>
 
 const suspendLesObjets = (o: GameOp, quoi: 'magiques' | 'armure'): boolean => o.op === 'suspendreLObjet' && !!o[quoi] && !o.qualities;
 
-/** `c` a-t-il ôté l'armure qu'il porte (op `suspendreLObjet`, `armure`) ? VDM 10 l.453 */
+/** `c` a-t-il ôté l'armure qu'il porte (op `suspendreLObjet`, `armure`) ? VDM 10 l.452 */
 export const armureOtee = (c: PorteurDePassifsPoses): boolean =>
   passifsPosesSur(c).some((o) => suspendLesObjets(o, 'armure'));
 

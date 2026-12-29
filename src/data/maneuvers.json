@@ -12,7 +12,8 @@
     "effects": [],
     "source": {
       "book": "livre-de-base",
-      "page": 338
+      "page": 338,
+      "note": "LDB 85 l.31"
     },
     "stake": "Aucun effet supplémentaire : la touche n’inflige que ses Dégâts.",
     "stakeForm": "descripteur",
@@ -33,7 +34,8 @@
     "effects": [],
     "source": {
       "book": "livre-de-base",
-      "page": 340
+      "page": 340,
+      "note": "LDB 85 l.235"
     },
     "stake": "Aucun effet supplémentaire : la touche n’inflige que ses Dégâts.",
     "stakeForm": "descripteur",
@@ -117,7 +119,8 @@
     ],
     "source": {
       "book": "livre-de-base",
-      "page": 338
+      "page": 338,
+      "note": "LDB 85 l.45"
     },
     "stake": "La touche n’inflige que ses Dégâts, sauf à une cible PLUS PETITE que l’attaquant qui y perd des Points de Blessure : elle gagne en plus l’État À Terre si elle ne l’a pas déjà.",
     "stakeForm": "descripteur",
@@ -153,7 +156,8 @@
     "effects": [],
     "source": {
       "book": "livre-de-base",
-      "page": 338
+      "page": 338,
+      "note": "LDB 85 l.81"
     },
     "stake": "Aucun effet supplémentaire : la touche n’inflige que ses Dégâts.",
     "stakeForm": "descripteur",
@@ -221,7 +225,8 @@
     ],
     "source": {
       "book": "livre-de-base",
-      "page": 343
+      "page": 343,
+      "note": "LDB 85 l.403"
     },
     "stake": "Une touche qui fait perdre des Points de Blessure pose l’État Empêtré, une empoignade dont la Force d’évasion est la Force de l’attaquant.",
     "stakeForm": "descripteur",
@@ -311,7 +316,8 @@
     ],
     "source": {
       "book": "livre-de-base",
-      "page": 340
+      "page": 340,
+      "note": "LDB 85 l.209"
     },
     "stake": "Esquive — réussie : la langue manque sa prise. Ratée : Dégâts égaux à l’Indice (Bonus d’Endurance et PA déduits), puis État Empêtré, dont la Force d’évasion est la Force de l’attaquant.",
     "stakeForm": "descripteur",
@@ -424,7 +430,8 @@
     ],
     "source": {
       "book": "livre-de-base",
-      "page": 339
+      "page": 339,
+      "note": "LDB 85 l.136"
     },
     "stake": "La touche inflige 1d10 Blessures, +1 par DR, en ignorant le Bonus d’Endurance et les PA.",
     "stakeForm": "descripteur",
@@ -535,7 +542,8 @@
     ],
     "source": {
       "book": "livre-de-base",
-      "page": 341
+      "page": 341,
+      "note": "LDB 85 l.288"
     },
     "stake": "Test opposé d’Initiative — vous l’emportez : le regard glisse. L’attaquant l’emporte de 6 DR ou plus : État Pétrifié et Points de Blessure ramenés à 0 ; de 2 DR ou plus : 1 État Sonné par tranche de 2 DR.",
     "stakeForm": "descripteur",
@@ -647,7 +655,8 @@
     "magic": true,
     "source": {
       "book": "livre-de-base",
-      "page": 341
+      "page": 341,
+      "note": "LDB 85 l.316"
     },
     "effects": [
       {
@@ -774,7 +783,8 @@
     ],
     "source": {
       "book": "livre-de-base",
-      "page": 343
+      "page": 343,
+      "note": "LDB 85 l.441"
     },
     "stake": "Esquive — réussie : la gerbe est évitée. Ratée : Dégâts d’Arme égaux au Bonus d’Endurance de l’attaquant +4 (Bonus d’Endurance et PA déduits), État Sonné, et toutes les Armures et Armes portées subissent 1 Dégât.",
     "stakeForm": "descripteur",
@@ -961,7 +971,8 @@
     ],
     "source": {
       "book": "livre-de-base",
-      "page": 339
+      "page": 339,
+      "note": "LDB 85 l.168"
     },
     "stake": "Le hurlement inflige 1d10 Blessures ignorant le Bonus d’Endurance et les PA, puis 3 États Assourdi ; un Test de Résistance Accessible (+20) raté y ajoute 1 État Brisé.",
     "stakeForm": "descripteur",
@@ -1155,7 +1166,8 @@
     ],
     "source": {
       "book": "middenheim",
-      "page": 115
+      "page": 115,
+      "note": "MCLB 04 l.22"
     },
     "stake": "Le hurlement pose 3 États Assourdi, puis un Test de Calme Complexe (-10) : échoué, il y ajoute 3 États Brisé ; réussi, il immunise contre ce hurlement jusqu’à la fin de la rencontre.",
     "stakeForm": "descripteur",
@@ -1201,7 +1213,8 @@
     ],
     "source": {
       "book": "middenheim",
-      "page": 117
+      "page": 117,
+      "note": "MCLB 04 l.70"
     },
     "stake": "Esquive — réussie : le frisson est évité. Ratée : aucun Dégât, mais 1 État Sonné par DR.",
     "stakeForm": "descripteur",
@@ -1354,7 +1367,8 @@
     ],
     "source": {
       "book": "middenheim",
-      "page": 116
+      "page": 116,
+      "note": "MCLB 04 l.44"
     },
     "stake": "Sur soi : la forme hybride prend — Capacité de Combat, Force, Endurance, Initiative et Agilité +10, Dextérité et Intelligence −10, Sociabilité −20, Mouvement +1, Blessures +4 au total, et les Traits Arme (BF +4), Armure 2, Morsure (BF +3), Peur 2, Pisteur, Vision nocturne — au prix de l’Action du tour.",
     "stakeForm": "descripteur",
@@ -1394,7 +1408,8 @@
     ],
     "source": {
       "book": "middenheim",
-      "page": 116
+      "page": 116,
+      "note": "MCLB 04 l.44"
     },
     "stake": "Sur soi : la forme hybride prend fin, au prix de l’Action du tour.",
     "stakeForm": "descripteur",
@@ -1636,7 +1651,8 @@
     "ciblage": "distance",
     "source": {
       "book": "aux-armes",
-      "page": 137
+      "page": 137,
+      "note": "AA 12 l.7"
     },
     "stake": "Selon le DR du Test : Localisation des Dégâts au choix, Atout Perforante, Coup Critique d’office, Atout Dévastatrice.",
     "stakeForm": "descripteur",
@@ -1683,7 +1699,8 @@
     "difficulty": "complexe",
     "source": {
       "book": "aux-armes",
-      "page": 137
+      "page": 137,
+      "note": "AA 12 l.20"
     },
     "stake": "Test remporté : l’auteur subit 1d10 Dégâts qui ignorent l’Armure. Test perdu : il subit un Coup Critique.",
     "stakeForm": "descripteur",

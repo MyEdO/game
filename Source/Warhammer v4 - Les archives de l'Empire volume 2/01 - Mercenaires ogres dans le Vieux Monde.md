@@ -50,11 +50,11 @@ Ce n'est pas parce que les ogres mangent des choses qui feraient vomir un bouc q
 
 Les prix indiqués ne comprennent pas la nourriture, qui représente un supplément de 10/- par jour si elle est achetée chez un boucher réputé. Cependant, les ogres étant prêts à manger tout ce qui a un jour été en vie, les Personnages entreprenants peuvent trouver d'autres moyens de nourrir leurs camarades ogres.
 
-| Mercenaire     | Tâche rapide | Coût journalier | Coût hebdomadaire | Remarques                                                                            |  |
-|----------------|--------------|-----------------|-------------------|--------------------------------------------------------------------------------------|--|
-| Ouvrier        | 2/–          | 6/–             | 2 CO              | Il est conseillé de s'en tenir aux travaux<br>impliquant des denrées non comestibles |  |
-| Mercenaire     | 6/–          | 1 CO            | 6 CO              | Loyal tant que la nourriture est disponible                                          |  |
-| Garde du corps | 8/–          | 1 CO 6/–        | 8 CO              | Peut détecter la nourriture empoisonnée, mais a<br>tendance à finir le plat          |  |
+| Mercenaire     | Tâche rapide | Coût journalier | Coût hebdomadaire | Remarques                                                                            |
+|----------------|--------------|-----------------|-------------------|--------------------------------------------------------------------------------------|
+| Ouvrier        | 2/–          | 6/–             | 2 CO              | Il est conseillé de s'en tenir aux travaux<br>impliquant des denrées non comestibles |
+| Mercenaire     | 6/–          | 1 CO            | 6 CO              | Loyal tant que la nourriture est disponible                                          |
+| Garde du corps | 8/–          | 1 CO 6/–        | 8 CO              | Peut détecter la nourriture empoisonnée, mais a<br>tendance à finir le plat          |
 
 
 ## <span id="page-10-0" data-folio="9"></span>**S'en mettre plein les joues**

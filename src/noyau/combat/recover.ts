@@ -2,7 +2,7 @@
  * Test de RÉCUPÉRATION par ACTION d'un État et son application (LDB 16 l.66, l.84) — SOURCE UNIQUE lue de la
  * DONNÉE (`EtatData.recover`), lue par l'étape `liberation` (`seRemettre`, combat/gestes/tour), son applier
  * (combat/) et l'entrave d'un coureur (`poursuiteComplexe.ts`). Le porteur de l'État teste, ou, pour un véhicule, son
- * équipage. MDG 13 l.491, l.588, l.676
+ * équipage. MDG 13 l.489, l.586, l.674
  */
 import { nomDe } from '../../engine/nom';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type ConditionInstance, type Difficulty, type EffectSource, type Entrave } from '../../engine/types';
@@ -200,7 +200,7 @@ export function appliquerLaRecuperation(get: Get, set: Set, porteur: Combatant, 
 }
 
 /** Le Test étendu qui retire l'État `etat` de `porteur`, au jet `step` : le total atteint l'ôte tout entier, sinon l'État en
- *  porte le cumul (`drCumule`). MDG 13 l.491 ; LDB 12 l.170-185 ; CRB 076 l.111-113 */
+ *  porte le cumul (`drCumule`). MDG 13 l.489 ; LDB 12 l.170-185 ; CRB 076 l.111-113 */
 function reunirLesDR(get: Get, set: Set, porteur: Combatant, etat: string, step: CascadeStep & { result: CascadeRoll }, cible: number): Applique {
   const { catalogue, forgerUnId } = get();
   const avant = porteur.conditions.find((x) => x.id === etat)?.drCumule ?? 0;
@@ -222,7 +222,7 @@ export interface CollectifDuBord { hommes: number; valeurDe: (test: TestDesigne)
 /** L'étape du Test d'`acteur` qui retire l'État `etat` de `porteur`, lu de la donnée (`resolveRecoverTest`), sur la carte `carte`. Le jet
  *  de l'entrave s'y fige à l'ouverture : sa valeur figée sans porteur, sinon celui de sa source vivante. `equipage` : qui teste
  *  pour un véhicule, sous les Précipitations `pont`, un Test chacun, et un pour le `collectif` des membres sans fiche, ou un seul Test du groupe quand il est étendu ; `undefined` si nul ne peut le tenter.
- *  LDB 16 l.66, l.84 ; LDB 12 l.160, l.166 ; MDG 13 l.185, l.491, l.676 ; LDB 09 l.30 */
+ *  LDB 16 l.66, l.84 ; LDB 12 l.160, l.166 ; MDG 13 l.185, l.489, l.674 ; LDB 09 l.30 */
 export function etapeDeRecuperation(
   get: Get, porteur: Combatant, etat: string, carte: Pick<Parameters<typeof monoStep>[0], 'id' | 'kind' | 'label' | 'icon' | 'meta'> & { annulable?: BandeAnnulable },
   { acteur = porteur, equipage, autrement = false }: { acteur?: Combatant; equipage?: { membres: readonly Combatant[]; pont?: string; collectif?: CollectifDuBord }; autrement?: boolean } = {},

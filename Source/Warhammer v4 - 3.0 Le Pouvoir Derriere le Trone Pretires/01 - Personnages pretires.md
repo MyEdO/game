@@ -175,15 +175,15 @@ Commencez avec 3d10 pistoles d’argent en plus par secret choisi.
 
 ### CORRUPTION ET MUTATION
 
-|       |                             |  |
-|-------|-----------------------------|--|
-| 01-09 | Tête                        |  |
-| 10-24 | Bras gauche (ou secondaire) |  |
-| 25-44 | Bras droit (ou principal)   |  |
-| 45-79 | Corps                       |  |
-| 80-89 | Jambe gauche                |  |
-| 90-00 | Jambe droite                |  |
-|       | Bouclier                    |  |
+|       |                             |
+|-------|-----------------------------|
+| 01-09 | Tête                        |
+| 10-24 | Bras gauche (ou secondaire) |
+| 25-44 | Bras droit (ou principal)   |
+| 45-79 | Corps                       |
+| 80-89 | Jambe gauche                |
+| 90-00 | Jambe droite                |
+|       | Bouclier                    |
 
 ### SORTS
 

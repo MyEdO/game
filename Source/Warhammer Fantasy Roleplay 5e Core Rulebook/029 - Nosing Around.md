@@ -6,7 +6,7 @@ The Empire is rife with secretive schemes and dark conspiracies. Nobles expend a
 
 Characters will inevitably find themselves uncovering these plots — examining the site of a grisly murder, poring over dusty records, following whispered rumours, and prising secrets from those who would rather keep silent.
 
-#### **HIDING CLUES**
+### **HIDING CLUES**
 
 Don't hide vital clues behind a Test. It can be tempting to make Players work for information, but if finding that information is essential to the adventure, they should find it.
 
@@ -40,7 +40,7 @@ Let the Players piece the evidence together where possible, and if they still be
 | Hard (-2 SL)        | Research: Find the true name of a daemon hidden in a mad wizard's grimoire.<br>Lore (Law): Recall the perfect legal precedent to make a stunning point in court.<br>Track: Follow a day-old trail across barren, rocky mountains.  |
 | Very Hard (-3 SL)   | Research: Get to the bottom of a dwarf grudge.<br>Perception: Notice that a single book is missing from a towering bookshelf.<br>Lore (Reikland): Recall the name of every one of Karl Franz's cousins.                            |
 
-# <span id="page-147-0" data-folio="148"></span>**What You Already Know**
+## <span id="page-147-0" data-folio="148"></span>**What You Already Know**
 
 Even the most ignorant peasant in the Empire knows something of the world around them, even if it is only which cow provides the most milk and how much coin it will take to ensure their lord does not evict them come winter. The information in **Chapter 10** is common knowledge, and does not require a Test to know or remember.
 
@@ -58,7 +58,7 @@ Even the most ignorant peasant in the Empire knows something of the world around
 | Science        | Knowledge of natural philosophy — how the mundane phenomena appear to work, and the theory behind creating unusual compounds such as black powder or soap.                                      |
 | Theology       | The practices and beliefs behind religions common to your culture, such as Sigmar, Taal, or Ulric, worshipped in the Empire, or Asuryan and Khaine, who are revered by the elves. |
 
-#### **Lore**
+### **Lore**
 
 A Character's Lore Specialisations represent their knowledge. If you have at least one Advance in an appropriate Lore, you automatically know basic facts about that subject. For example, a Character with Lore (Reikland) simply knows that the Reikland is a province of the Empire. Make a Lore Test only to recall unusual, obscure, or hidden information.
 
@@ -66,7 +66,7 @@ The more specific a Lore skill is to the question at hand, the more nuanced and 
 
 Lore represents theoretical knowledge about a subject, while Trade represents putting that knowledge into practice.
 
-#### **Language**
+### **Language**
 
 Every Character speaks their native language fluently and does not need a Language Skill to use it. A Language Test is required only to convey especially complex ideas, understand obscure vocabulary or dialects, or pass as a native speaker. Once you have 4 Advances (+20) in a Language Specialisation, you speak that language fluently and no longer need to make Language Tests in most cases.
 
@@ -104,7 +104,7 @@ The following are the most common languages of the Old World, and the peoples wh
 | Thieves Tongue | None                                      | …street folk of the Old World. Expressions of this language are highly localised and individual, with local variants common.                                                                                               |
 | Wastelander    | Bretonnian, Haffennaff, Reikspiel      | ...the rural folk of the Wasteland, a windswept territory to the west of the Reikland. The official language of the Wasteland's capital, Marienburg, is Reikspiel, a reminder that the nation was once part of the Empire. |
 
-# <span id="page-149-0" data-folio="150"></span>**Research**
+## <span id="page-149-0" data-folio="150"></span>**Research**
 
 Most people in the Empire cannot read or write, so knowledge is usually spread by rumour, gossip, and proclamation. For the literate, however, books, records, and grimoires hold a wealth of information.
 
@@ -112,23 +112,23 @@ A Character with at least one Advance in Research can, given enough time, find s
 
 If you do not even know where to begin, a **Challenging (+0 SL) Research Test** points you towards a useful source.
 
-# **Asking Around**
+## **Asking Around**
 
 People in the Empire are often wary of strangers, but everyone enjoys a good story. News of distant places, a round of drinks, or a few well-placed coins can loosen even the tightest lips.
 
-#### **Good Roleplay**
+### **Good Roleplay**
 
 Good and entertaining roleplay should be rewarded with useful information whenever appropriate, without requiring a Test. If the information is especially valuable or dangerous, a **Challenging (+0 SL) Charm Test** or a suitable bribe may be needed instead.
 
 Players who prefer to rely on their Character's abilities rather than acting in character should still explain what they are trying to say or ask before making a Test. The GM can then decide whether a Test is required, and if so, which Skill and Difficulty are appropriate..
 
-#### **Gossip**
+### **Gossip**
 
 A successful Gossip Test uncovers local rumours. The Difficulty depends on how willing people are to talk and where you find them. Swapping stories in a tavern might be Easy (+4 SL) or Average (+2 SL), while chatting with the guards outside your cell could be Difficult (-1 SL) or harder. Spreading a rumour is usually at least Difficult (-1 SL), depending on its target and credibility.
 
 Rumours are not always true, but they should always be useful. Every vicious rumour about a hated noble is unlikely to be true, but the existence of such tales reveals that he is indeed hated.
 
-#### **EXAMPLE OUTCOMES**
+### **EXAMPLE OUTCOMES**
 
 **An Average (+2 SL) Gossip Test to gather rumours about a nearby mine**
 
@@ -148,19 +148,19 @@ Rumours are not always true, but they should always be useful. Every vicious rum
 
 **Astounding Failure (-5 SL):** You waste the night drinking with a man who claims to know everything there is to know about the mine, only to learn that he was talking about a quarry three days' walk towards Altdorf.
 
-#### **Interrogation**
+### **Interrogation**
 
 To extract information from a specific individual, make a Charm or Intimidate Test opposed by the target's Cool. On a success, the target reveals something useful, whether by answering truthfully, telling an obvious lie, or giving themselves away through a notable omission.
 
-# **Investigating**
+## **Investigating**
 
 Investigation is about interpreting clues, not finding them. Essential clues should never depend on a successful Test (see **Hiding Clues**, page 146), though careful investigation can uncover additional evidence and valuable insights.
 
-#### **Searching a Room**
+### **Searching a Room**
 
 Searching a room usually requires a **Challenging (+0 SL) Perception Test**. Higher SL reveal better-hidden clues or provide additional insights. If several Characters search the same area, try to reward every successful Test with something useful, rather than letting the highest result reveal everything.
 
-# <span id="page-150-0" data-folio="151"></span>**EXAMPLE OUTCOMES**
+### <span id="page-150-0" data-folio="151"></span>**EXAMPLE OUTCOMES**
 
 **A Challenging (+0 SL) Perception Test to search the scene of a murder**
 
@@ -180,7 +180,7 @@ Searching a room usually requires a **Challenging (+0 SL) Perception Test**. Hig
 
 **Astounding Failure (-5 SL):** You notice the dead body, but manage to leave bloody footprints throughout the room, muddying the scene and leaving evidence of your own presence in the process.
 
-#### **Intuition and Insights**
+### **Intuition and Insights**
 
 An Intuition Test can be used to detect a lie (page 145) or gain useful insights about another person, such as their Status (page 140), profession, origins, or general mood. An appropriate Lore or Trade Skill may be used instead, and may even grant an easier Difficulty. For example, an **Easy (+4 SL) Trade (Cook) Test** is enough to realise that a shifty-looking chef has never held a filleting knife before.
 

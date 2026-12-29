@@ -60,7 +60,7 @@ export interface PropulsionDuNavire {
   carburant?: Extract<NonNullable<VehicleData['propulsions']>[number], { carburant?: unknown }>['carburant'];
 }
 
-/** Gréement des propulsions de CONCEPTION d'un véhicule, deux colonnes ensemble = `mixte` (MDG 13 l.568-582) ; `null` =
+/** Gréement des propulsions de CONCEPTION d'un véhicule, deux colonnes ensemble = `mixte` (MDG 13 l.566-580) ; `null` =
  *  aucune propulsion à colonne. PUR. */
 export function rigDuNavire(vehicule: Pick<VehicleData, 'propulsions'>, cat: Catalogue = catalogueDuProcessus()): ShipRig | null {
   const colonnes = new Set((vehicule.propulsions ?? []).flatMap((p) => entreeDe('propulsions', p.propulsion.id, cat)?.colonne ?? []));
@@ -75,7 +75,7 @@ export function estAVoiles(c: Pick<Combatant, 'creatureId'>, cat: Catalogue): bo
 }
 
 /** La table de coque d'un véhicule : la sienne, sinon celle de la voie qu'il fait quand il sait la lire, sinon celle de sa
- *  première voie. Une table sans colonne de gréement ne se lit qu'à une voie du véhicule. MSRC 07 l.48-94 ; MDG 13 l.568-582, l.656-756 ;
+ *  première voie. Une table sans colonne de gréement ne se lit qu'à une voie du véhicule. MSRC 07 l.48-94 ; MDG 13 l.566-580, l.654-754 ;
  *  EDOC 07 l.334 ; EER 014 l.49-58. PUR. */
 export function tableDeLaCoque(coque: CoqueEnVoie, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'tablesDeCoque'> | undefined {
   const vehicule = entreeDe('vehicles', coque.creatureId, cat);
@@ -108,7 +108,7 @@ export function localisationDeLaCoque(coque: Pick<Combatant, 'bodyShape'> & Coqu
 }
 
 /** Les propulsions d'un navire, désigné par son couple (id de véhicule, améliorations) comme `navalTraitsDe`, sur la voie
- *  `voie` : celles que ses Traits apportent, puis celles de sa conception, dans leur ordre. MDG 12 l.133-135, l.313 ;
+ *  `voie` : celles que ses Traits apportent, puis celles de sa conception, dans leur ordre. MDG 12 l.133-135, l.311 ;
  *  MSRC 12 l.255 ; MDG 13 l.17-24 ; MSRC 07 l.172-178. PUR. */
 export function propulsionsDuNavire(
   vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(),
@@ -248,25 +248,25 @@ export function installCost(install: NavalInstall, coque: CoqueAEquiper | number
   };
 }
 
-// ── Réparations (MDG 13 l.639-651) ────────────────────────────────────────────────────────────
+// ── Réparations (MDG 13 l.637-649) ────────────────────────────────────────────────────────────
 
-/** Facteur du coût de réparation d'une coque lissée ou non. MDG 12 l.297 */
+/** Facteur du coût de réparation d'une coque lissée ou non. MDG 12 l.295 */
 const facteurDeLissage = (lissage: boolean, cat: Catalogue): number =>
   lissage ? 1 + reparationMaritime(cat).lissageRepairSurcoutPct / 100 : 1;
 
-/** Prix au port de `wounds` Blessures restaurées, coque lissée ou non. MDG 13 l.643 ; MDG 12 l.297 */
+/** Prix au port de `wounds` Blessures restaurées, coque lissée ou non. MDG 13 l.641 ; MDG 12 l.295 */
 export const prixDeLaReparation = (wounds: number, lissage: boolean, cat: Catalogue = catalogueDuProcessus()): number =>
   wounds * reparationMaritime(cat).portCostGoldPerWound * facteurDeLissage(lissage, cat);
 
 /** Enc de pièces détachées de navire que coûtent `wounds` Blessures restaurées, tranche entamée comptée, arrondi
- *  au-dessus, coque lissée ou non. MDG 15 l.306 ; MDG 12 l.297 */
+ *  au-dessus, coque lissée ou non. MDG 15 l.305 ; MDG 12 l.295 */
 export function piecesDeLaReparation(wounds: number, lissage: boolean, cat: Catalogue = catalogueDuProcessus()): number {
   const { piecesEncParTranche: encParTranche, piecesBlessuresParTranche: blessuresParTranche } = reparationMaritime(cat);
   return Math.ceil(Math.ceil(wounds / blessuresParTranche) * encParTranche * facteurDeLissage(lissage, cat));
 }
 
 /** Blessures que `enc` Enc de pièces détachées de navire paient au plus, en tranches entières (réciproque de
- *  `piecesDeLaReparation`). MDG 15 l.306 ; MDG 12 l.297 */
+ *  `piecesDeLaReparation`). MDG 15 l.305 ; MDG 12 l.295 */
 export function blessuresPayeesParLesPieces(enc: number, lissage: boolean, cat: Catalogue = catalogueDuProcessus()): number {
   const { piecesEncParTranche: encParTranche, piecesBlessuresParTranche: blessuresParTranche } = reparationMaritime(cat);
   return blessuresParTranche * Math.floor(enc / (encParTranche * facteurDeLissage(lissage, cat)));

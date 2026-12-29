@@ -219,7 +219,7 @@ const doc = document(
     protegesDuSoin: quantiteDuTestSchema.optional(),
     /** CRB 039 l.201 */
     soinAuRepos: z.literal(true).optional(),
-    /** ADE II 04 l.94, l.98, l.371 ; ZI 13 l.879 */
+    /** ADE II 04 l.94, l.98, l.371 ; ZI 13 l.877 */
     creationDArtefact: creationDArtefactSchema.optional(),
     /** DPG 33 l.17, l.37, l.43 */
     runesNaines: runesNainesSchema.optional(),
@@ -244,7 +244,7 @@ const doc = document(
     sansMalepierre: sansMalepierreSchema.optional(),
     /** LDB 46 l.156 ; VDM 02 l.178 ; CRB 070 l.149 */
     drApresContreSort: enumNomme({ net: 'Le DR net du Test opposé', incantation: 'Le DR du Test d’Incantation' }).optional(),
-    /** LDB 47 l.21 ; VDM 12 l.646-647 ; CRB 070 l.121-123 */
+    /** LDB 47 l.21 ; VDM 12 l.644-645 ; CRB 070 l.121-123 */
     niDuGrimoire: z.array(castingNumberModSchema).optional(),
     /** CRB 070 l.123 */
     grimoireSurincante: z.boolean().optional(),
@@ -279,7 +279,7 @@ const doc = document(
     tenebres: tenebresSchema.optional(),
     /** LDB 17 l.81-83 */
     acteReconnu: gainDActeReconnuSchema.optional(),
-    /** LDB 40 l.29, l.100 */
+    /** LDB 40 l.29, l.97 */
     actesDeFoi: actesDeFoiSchema.optional(),
     /** `target` : la victime ; `caster` : l'auteur. LDB 40 l.25-31 */
     condition: conditionSurLaVue('Condition de la règle').superRefine((v, ctx) => walkConditionLeaves(v, (c) => {

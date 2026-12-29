@@ -21,7 +21,7 @@ import type { TestDesigne } from './skills';
 
 /** Une coque qui fait un trajet. */
 export type CombatantEnVoie = Combatant & {
-  /** La voie du trajet qu'elle fait (`voies-de-deplacement.json`). MSRC 07 l.48-58, l.72-94 ; MDG 13 l.571-582, l.656-664. */
+  /** La voie du trajet qu'elle fait (`voies-de-deplacement.json`). MSRC 07 l.48-58, l.72-94 ; MDG 13 l.569-580, l.654-662. */
   voie?: string;
 };
 

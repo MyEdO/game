@@ -372,13 +372,14 @@ export interface OptionsDocument {
    * dans ce test, jamais recopiés ici : une copie se périme en silence à chaque vague d'adoption, et
    * un JSDoc ne rend aucun verdict vérifiable. Le verrou de contrepartie (l'entrée AMPUTÉE d'une clé
    * exigée est refusée, def par def) vit dans le même fichier.
-   * ATTENTION : `source` dans `exiges` la rend STRICTEMENT requise : le refine de provenance `source ∨ maison`
-   * en devient INATTEIGNABLE (il ne s'exécute que sur un objet dont `source` est déjà validée) — il n'y
-   * a donc pas de second chemin à éteindre, c'est une conséquence de la forme, pas un branchement.
+   * `source` dans `exiges` la rend requise dès la forme et au type de l'entrée : le refine de provenance n'est alors
+   * plus atteint.
    */
   readonly exiges?: readonly CleExigible[];
-  /** Exige exactement une provenance parmi `source` et `maison`. */
+  /** Exige exactement une provenance parmi `source` et `maison` ; `maison` exigée (`exiges`), l'entrée ne porte aucun `source`. */
   readonly provenanceExclusive?: true;
+  /** Admet une entrée sans livre, que sa raison `maison` seule fonde : un contenu de scénario, qu'un projet invente. */
+  readonly maisonSeule?: true;
   /**
    * Genres de fragment qu'une `descRef` de CE document admet (`descRefSchemaDe`, `grammaire/valeurs/prose.ts`) — défaut :
    * tous. Un genre absent est refusé au parse, à l'adresse de l'entrée.
@@ -484,8 +485,8 @@ function champEnveloppe<S extends z.ZodType>(optionnel: S, exige: boolean, nonVi
   return (exige ? nonVide : optionnel.optional()) as z.ZodOptional<S>;
 }
 
-function enveloppe(type: string, idDocument?: z.ZodType<string>, exiges: readonly CleExigible[] = [], fragmentsAdmis?: readonly GenreDeFragment[]) {
-  const requis = (k: CleExigible) => exiges.includes(k);
+function enveloppe(type: string, { idDocument, exiges = [], fragmentsAdmis, provenanceExclusive, maisonSeule }: OptionsDocument = {}) {
+  const requis = (k: CleExigible) => exiges.includes(k) || (k === 'source' && !provenanceExclusive && !maisonSeule && exigeSource(type));
   return {
     id: (idDocument ?? z.string().min(1)) as z.ZodType<string>,
     type: z.literal(type),
@@ -643,7 +644,7 @@ export function document<T extends string, F extends FamilleDocument, C extends 
   options?: OptionsDocument & O,
 ): DocumentHandle<T, DatasetDuDocument<T, F, C, O>, EntreeDuDocument<T, F, C, O>> {
   const opts: OptionsDocument = options ?? {};
-  const { variantes, nullables = [], valeurRecord, idDocument, exiges = [], provenanceExclusive, fragmentsAdmis, porteursDeProse, rangee, deDeTirage, affinerEntree, affinerDataset, espace = {} } = opts;
+  const { variantes, nullables = [], valeurRecord, idDocument, exiges = [], provenanceExclusive, maisonSeule, porteursDeProse, rangee, deDeTirage, affinerEntree, affinerDataset, espace = {} } = opts;
   if (idDocument && idDocument.safeParse('').success) {
     throw new Error(
       `document('${type}') : \`idDocument\` admet la CHAÎNE VIDE — l'enveloppe ferme l'id à \`.min(1)\`, un schéma d'id ne le ré-ouvre pas.`,
@@ -717,10 +718,14 @@ export function document<T extends string, F extends FamilleDocument, C extends 
     }
   }
   const exposition = poseExposition(type, declaration);
-  const nomsEntree = { ...tableTotale(Object.keys(enveloppe(type)) as CleEnveloppe[], k => ({ label: LIBELLES_ENVELOPPE[k] })), ...meta };
+  // Une provenance exclusive que `maison`, exigée, tient toujours : `source` n'est pas un champ de l'entrée.
+  const posee = enveloppe(type, opts);
+  const { source: _source, ...sansSource } = posee;
+  const enveloppeDuDocument: z.ZodRawShape = provenanceExclusive && exiges.includes('maison') ? sansSource : posee;
+  const nomsEntree = { ...tableTotale(Object.keys(enveloppeDuDocument) as CleEnveloppe[], k => ({ label: LIBELLES_ENVELOPPE[k] })), ...meta };
   const champsDuDef = champs as Record<string, z.ZodType>;
   const entree = marquerProduit(nommerChamps(z.strictObject({
-    ...enveloppe(type, idDocument, exiges, fragmentsAdmis),
+    ...enveloppeDuDocument,
     ...champsDuDef,
   }) as z.ZodObject<z.ZodRawShape>, nomsEntree), 'document', 'entree', champsDuDef);
   const completes = variantes === 'completes';
@@ -772,10 +777,13 @@ export function document<T extends string, F extends FamilleDocument, C extends 
   for (const marqueur of espaceDuDocument.marqueurs ?? [])
     if (!clesEntree.includes(marqueur.split('.')[0]))
       throw new Error(`document('${type}') : le marqueur d’espace « ${marqueur} » n’est aucun champ de l’entrée.`);
-  // Les documents qui exigent une provenance admettent `source` et `maison` ensemble par défaut.
-  const avecProvenance = !provenanceExclusive && exigeSource(type)
-    ? corps.superRefine((v, ctx) => refuserSansProvenance(v, ctx, 'de l’entrée'))
-    : corps;
+  // Hors provenance exclusive ou `maisonSeule`, `maison` dit l'écart d'une entrée à la source qu'elle cite : requise dès la
+  // forme où le type cite un livre (`enveloppe`), jugée ici où il n'en cite pas d'office.
+  const avecProvenance = provenanceExclusive ? corps : corps.superRefine((v: Provenance, ctx) => {
+    if (maisonSeule) refuserSansProvenance(v, ctx, 'de l’entrée');
+    else if (v.source === undefined && v.maison !== undefined)
+      ctx.addIssue({ code: 'custom', path: ['source'], message: 'raison maison sans source : cite le livre et la page dont l’entrée s’écarte.' });
+  });
   // Variante COMPLÈTE : la variante seule ne voit pas la base, le refus d'un `maison` hérité vit donc à l'entrée. #7047
   const avecMaison = completes
     ? avecProvenance.superRefine((v, ctx) => {

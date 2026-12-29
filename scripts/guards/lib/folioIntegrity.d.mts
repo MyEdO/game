@@ -63,14 +63,6 @@ export interface TitleViolation {
   ranges: FolioRange[];
 }
 
-export interface NoteAuthoredEntry {
-  key: string;
-  file: string;
-  page: number;
-  note: string;
-  proche: FolioRange | null;
-}
-
 export interface UnresolvedEntry {
   key: string;
   file: string;
@@ -118,7 +110,6 @@ export function citedEntriesOf(
 export interface AuditDesFolios {
   violations: FolioViolation[];
   titleViolations: TitleViolation[];
-  noteAuthored: NoteAuthoredEntry[];
   unresolved: UnresolvedEntry[];
   stats: Record<string, number>;
   total: number;
@@ -127,7 +118,6 @@ export interface AuditDesFolios {
 export function auditFolios(dataDir: string, lecteur?: LecteurDesFolios): AuditDesFolios;
 export function entreesCiteesDuDossier(dataDir: string): (EntreeCitee & { file: string })[];
 export function auditDesEntrees(entrees: (EntreeCitee & { file: string })[], lecteur?: LecteurDesFolios): AuditDesFolios;
-export function renderStock(violations: FolioViolation[], entete: string): string;
 
 export interface SecondaryEntry {
   key: string;

@@ -10,7 +10,7 @@ import { parSaison, saisonSchema } from './valeurs/meteo';
 import { prixSaisonnierSchema } from './valeurs/monnaie';
 import { settlementSchema } from './valeurs/enums';
 import { tirageSchema } from './valeurs/des';
-import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, LIVRE_DE_TEST, SOURCE_DE_TEST } from '../catalogue/catalogueDeTest.testkit';
 import { cheminLisible, lieuDe, validateDataset, validateDocument } from '../validate';
 import { schema as seaWeatherSchema } from '../defs/mer/sea-weather';
 import { MOIS_DE_FIXTURE } from '../../../engine/profilsDeVoyageDeTest.testkit';
@@ -23,11 +23,12 @@ const meteoDeTest = (label: (id: keyof typeof NOMS_DE_TEST) => string) => ({
   type: 'weather' as const,
   label: 'Météo de la suite',
   maison: 'fixture de test',
+  source: SOURCE_DE_TEST,
   saisons: (Object.keys(NOMS_DE_TEST) as (keyof typeof NOMS_DE_TEST)[]).map((id) => ({
     id,
     label: label(id),
     debut: { mois: 1, jour: 1 },
-    provenanceDuDebut: { maison: 'fixture de test' },
+    provenanceDuDebut: { maison: 'fixture de test', source: SOURCE_DE_TEST },
     die: { n: 1, sides: 100 },
     entries: [{ min: 1, max: null, weather: { id: 'sec' as const } }],
   })),
@@ -36,7 +37,7 @@ const meteoDeTest = (label: (id: keyof typeof NOMS_DE_TEST) => string) => ({
   temperatures: [],
 });
 
-const CAT = catalogueDeTest({ 'weather.json': meteoDeTest((id) => NOMS_DE_TEST[id]), 'calendarMonths.json': MOIS_DE_FIXTURE });
+const CAT = catalogueDeTest({ ...LIVRE_DE_TEST, 'weather.json': meteoDeTest((id) => NOMS_DE_TEST[id]), 'calendarMonths.json': MOIS_DE_FIXTURE });
 const SANS_METEO = catalogueDeTest({});
 const IDS = { printemps: 'printemps', ete: 'ete', automne: 'automne', hiver: 'hiver' };
 
@@ -73,6 +74,6 @@ describe('libellés au catalogue — la saison se nomme par sa collection, sous 
   it('`weather.json` refuse une saison au libellé VIDE', () => {
     expect(validateDataset('weather.json', meteoDeTest((id) => NOMS_DE_TEST[id]), CAT)).toBeNull();
     const vide = meteoDeTest((id) => (id === 'hiver' ? '' : NOMS_DE_TEST[id]));
-    expect(validateDataset('weather.json', vide, catalogueDeTest({ 'weather.json': vide, 'calendarMonths.json': MOIS_DE_FIXTURE }))).toContain('Libellé');
+    expect(validateDataset('weather.json', vide, catalogueDeTest({ ...LIVRE_DE_TEST, 'weather.json': vide, 'calendarMonths.json': MOIS_DE_FIXTURE }))).toContain('Libellé');
   });
 });

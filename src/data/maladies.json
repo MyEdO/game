@@ -209,8 +209,8 @@
     ],
     "source": {
       "book": "livre-de-base",
-      "page": 186,
-      "note": "Maladies communes, LDB 20 — section continue p.186-188, pas de folio Marker par entrée dans l'extraction."
+      "page": 187,
+      "note": "LDB 20 l.74"
     },
     "variants": [
       {
@@ -1508,7 +1508,8 @@
     ],
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 93
+      "page": 93,
+      "note": "MSRC 16 l.100"
     }
   },
   {
@@ -1540,7 +1541,8 @@
     ],
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 92
+      "page": 92,
+      "note": "MSRC 16 l.64"
     }
   },
   {
@@ -1578,7 +1580,8 @@
     ],
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 93
+      "page": 93,
+      "note": "MSRC 16 l.114"
     }
   },
   {
@@ -1698,7 +1701,7 @@
     ],
     "source": {
       "book": "middenheim",
-      "page": 131
+      "page": 128
     }
   },
   {
