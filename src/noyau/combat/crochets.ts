@@ -17,7 +17,7 @@ import { DIR8_DELTA, DIR8_ORDER } from '../../geometry/dir8';
 import type { Dir8 } from '../../geometry/dir8';
 import { isEngagedWith, clearEngagementOf } from '../../engine/engagement';
 import { groupAdvantage } from '../../engine/advantagePool';
-import { campGain } from './advantagePool';
+import { gagnerALOppose } from './advantagePool';
 import { adversairesEngages } from './surnombre';
 import { auContact, footprintN, footprintTiles, porteParLaScene } from '../monde/footprint';
 import { portDe } from '../../engine/actesReconnus';
@@ -162,7 +162,7 @@ export function departagerLElan(get: Get, meneur: Combatant, adversaire: Combata
   if (jet.statuQuo) return [];
   const cat = get().catalogue;
   const [gagnant, perdant] = jet.success ? [meneur, adversaire] : [adversaire, meneur];
-  campGain(get, gagnant, 1, 'opposeDeMeleeGagne');
+  gagnerALOppose(get, gagnant, meneur, 'opposeDeMeleeGagne');
   return [...(groupAdvantage(cat) ? [] : perdreToutLElan(perdant, 'opposeDeMeleePerdu', cat)), ...perdreToutLElan(perdant, 'meleeRate', cat)];
 }
 

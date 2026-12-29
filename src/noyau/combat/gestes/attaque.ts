@@ -49,14 +49,18 @@ import type { Pt } from '../../monde/path';
 import { controlsCombatant } from '../../netOwnership';
 import { combatantsWithinRadius } from '../../monde/combatGeometry';
 import { nomDe } from '../../../engine/nom';
+import { groupAdvantage } from '../../../engine/advantagePool';
+import { spendableAdvantage } from '../advantagePool';
+import { adversairesDuCoup, ouvrirLeCoup } from '../coupsDAvantage';
+import type { IdDuCoupDAvantage } from '../../designations';
 import { t } from '../../../i18n';
 import type { BattleActionMode } from '../../../data/schemas/defs/combat/actions';
 import { barreDuGeste } from './porte';
 import { ACTION_GATES } from '../../actionRegistry';
 import { refusHorsDEtatDAgir } from '../../refusDuTour';
 import { ouvrirLEtape } from '../../rollSeam';
-import { skillAdvantageCap } from '../../../engine/skillCombatApps';
-import { elanDe, libelleDElan } from '../../../engine/elan';
+import { elanAuPlafond, skillAdvantageCap } from '../../../engine/skillCombatApps';
+import { libelleDElan } from '../../../engine/elan';
 import { entreeDe } from '../../../data/schemas/catalogue/catalogue';
 import { CHAR_LABELS } from '../../../engine/types';
 import { openSkillTest } from '../../effets/testDuFlux';
@@ -161,6 +165,16 @@ export function gestesDAttaque(get: Get, set: Set) {
       if (!active || !canTakeAction(active, get().catalogue) || !hasDesarmer(active, get().catalogue)) return;
       const foes = adversairesADesarmer(active, battle.combatants, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue);
       startDesarmer(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
+    },
+    // AA 11 l.34-35
+    tenterUnCoup: (coupId: IdDuCoupDAvantage, foeId?: string) => {
+      const battle = get().battle;
+      if (!battle || battle.over || battle.acted || !groupAdvantage(get().catalogue)) return;
+      const active = activeCombatant(battle);
+      const cout = entreeDe('actions', coupId, get().catalogue)?.coutEnAvantage;
+      if (!active || cout === undefined || !canTakeAction(active, get().catalogue) || spendableAdvantage(battle, active) < cout) return;
+      const foes = adversairesDuCoup(coupId, active, battle.combatants, get().catalogue);
+      ouvrirLeCoup(get, set, coupId, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
     },
     // ── Tir rapide (talent, LDB 11 l.97-103) : INTERRUPTION à distance en début de Round, hors de l'ordre d'Initiative ──
     declencherLeTirPreventif: (heroId: string, targetId: string) => {
@@ -309,7 +323,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       const active = activeCombatant(battle);
       if (!active || !canTakeAction(active, cat)) return;
       const cap = skillAdvantageCap(active, skillId, cat);
-      if (cap <= 0 || elanDe(active) >= cap) return; // pas d'application « Avantage », ou déjà au plafond de la méthode
+      if (cap <= 0 || elanAuPlafond(active, cap, cat)) return; // pas d'application « Avantage », ou déjà au plafond de la méthode
       const sd = entreeDe('skills', skillId, cat);
       // Le plafond est une DONNÉE PAR COMPÉTENCE (`SkillData.combatAdvantage.cap`, appliquée par
       // `skillAdvantageCap`) : Intuition relève de l'Initiative mais plafonne au Bonus d'Intelligence

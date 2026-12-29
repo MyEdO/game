@@ -41,6 +41,7 @@ import {
   toucheParLIncantation,
 } from '../../engine/magic';
 import { garanti } from '../../lib/garanti';
+import { groupAdvantage } from '../../engine/advantagePool';
 import { maxBy } from '../../engine/pick';
 import { overcastSourceOf } from '../../engine/overcast';
 import { modulationDeLaFiche } from '../../engine/apportsDeLaFiche';
@@ -871,7 +872,7 @@ function gainDeLaFiche(auteur: Combatant, sujet: Combatant, effets: readonly OpE
 
 /** Ce que la charge qu'il peut encore faire ajoute au coup de `c` sur `adverse`. */
 const apportDeLaCharge = (c: Combatant, adverse: Combatant, cat: Catalogue): number =>
-  (c.engagedWith?.length || c.chargedThisTurn ? 0 : meilleurCoup({ ...c, chargedThisTurn: true }, adverse, cat, { sorte: 'melee' }) - meilleurCoup(c, adverse, cat, { sorte: 'melee' }));
+  (c.engagedWith?.length || c.chargedThisTurn ? 0 : meilleurCoup({ ...c, chargedThisTurn: true, ...(groupAdvantage(cat) ? { elanDeCharge: true as const } : {}) }, adverse, cat, { sorte: 'melee' }) - meilleurCoup(c, adverse, cat, { sorte: 'melee' }));
 
 /** Une fiche et ce qu'elle porte hors de son coup. */
 interface FichePortee { c: Combatant; port: PortHorsDuCoup }
@@ -1377,9 +1378,28 @@ function tortAuxSiens(def: ManoeuvrePesee, auteur: Combatant, cibles: readonly C
   return attenduDeLaManoeuvre(def, auteur, siens, ctx.elan - prixSurLElan(def, ctx.elan), ctx, (ops) => parSujet(ops).reduce((n, { sujet, ops: siennes }) => n + (sujet.id === auteur.id ? 0 : malDesOps(auteur, sujet, siennes, { ...ctx, refEnemy: null })), 0));
 }
 
-/** Ce que coûte à `c` la perte de `avantage` : la frappe espérée qu'il lui retire, sur l'horizon d'un buff. */
+/** Le prix de l'Action supplémentaire. AA 11 l.38 */
+const prixDeLAction = (cat: Catalogue): number =>
+  garanti(entreeDe('actions', 'action-supplementaire', cat)?.coutEnAvantage, 'action-supplementaire', 'coût en Avantage');
+
+/** Ce que vaut à `c`, contre `foe`, un Avantage de la réserve de son camp : la part d'une frappe qu'achète l'Action supplémentaire,
+ *  gardée pour plus tard (`PART_DUNE_GARDE`) ; 0 hors du mode groupe. AA 11 l.38 */
+export const valeurDUnAvantage = (c: Combatant, foe: Combatant | null, cat: Catalogue): number =>
+  (groupAdvantage(cat) ? PART_DUNE_GARDE * bestAttackEV(c, foe, cat) / prixDeLAction(cat) : 0);
+
+/** Ce que coûte à `c`, contre `foe`, de prendre `n` Avantages aux `reserve` de son camp : ce qu'ils valent (`valeurDUnAvantage`), et la
+ *  frappe de l'Action supplémentaire de ce Tour, s'il ne l'a pas achetée, qu'ils lui ôtent. AA 11 l.38 */
+export function prixALaReserve(c: Combatant, foe: Combatant | null, n: number, reserve: number, cat: Catalogue): number {
+  const [point, cout] = [valeurDUnAvantage(c, foe, cat), prixDeLAction(cat)];
+  const otee = c.sansGainDElan !== 'tour' && reserve >= cout && reserve - n < cout;
+  return n * point + (otee ? Math.max(0, bestAttackEV(c, foe, cat) - cout * point) : 0);
+}
+
+/** Ce que coûte à `c` la perte de `avantage` : en mode groupe, le prix à la réserve qu'il entame (`prixALaReserve`) ; sinon la frappe
+ *  espérée qu'il lui retire, sur l'horizon d'un buff. */
 function valeurDeLElan(c: Combatant, avantage: number, ctx: OpEvalCtx, cat: Catalogue): number {
   if (avantage <= 0) return 0;
+  if (groupAdvantage(cat)) return prixALaReserve(c, ctx.refEnemy, avantage, elanDe(c), cat);
   const sans = structuredClone(c);
   poserLElan(sans, Math.max(0, elanDe(c) - avantage));
   return ctx.horizon * Math.max(0, bestAttackEV(c, ctx.refEnemy, cat) - bestAttackEV(sans, ctx.refEnemy, cat));

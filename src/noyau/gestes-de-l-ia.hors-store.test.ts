@@ -774,12 +774,12 @@ describe('Les gestes de l’IA (#5042)', () => {
     });
   });
 
-  it('l’Avantage du camp se compte : au bâton elle souffle, à l’arme lourde elle garde la réserve commune (AA 11 l.11, l.30)', () => {
+  it('l’Avantage du camp se compte : au bâton elle souffle, à l’arme lourde elle garde la réserve de l’Action supplémentaire (AA 11 l.11, l.30, l.38)', () => {
     const souffle = (arme: Weapon): boolean => {
       banc.recomposer(composer(BIBLIOTHEQUE, { regles: { 'combat-aa-avantage-groupe': true }, coeur: '4e' }));
       bataille(fiche('bete', 'ennemi', ICI.x, { weapons: [arme], traits: [{ id: 'souffle', value: 9 }] as never }), fiche('a', 'heros', ICI.x + 1, IMPASSIBLE, 60), fiche('meute', 'ennemi', ICI.x - 8));
       setEngaged(vif('bete'), vif('a'));
-      campGain(banc.getState, vif('meute'), 2, 'contenu');
+      campGain(banc.getState, vif('meute'), 4, 'contenu');
       return notes('bete').some(({ offre: o }) => o.args.attackId === 'souffle');
     };
     expect(souffle(BATON)).toBe(true);

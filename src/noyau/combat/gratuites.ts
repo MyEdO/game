@@ -18,6 +18,7 @@ import type { AttackResult } from '../../engine/combat';
 import { reachTiles, setEngaged } from '../../engine/engagement';
 import { empoigner } from '../../engine/grapple';
 import { regleDElanJoue } from '../../engine/elan';
+import { groupAdvantage } from '../../engine/advantagePool';
 import { campGain, attaquePayable } from './advantagePool';
 import { sizeGap } from '../../engine/size';
 import { refusDAttaquer } from '../refusDuTour';
@@ -598,12 +599,15 @@ export function useSpellComponent(caster: Combatant, spellId: string, lines: Ent
 export const regimeDuSort = (caster: Combatant, contrecoups: readonly ContrecoupEnJeu[], spell: SpellData, composant: boolean, cat: Catalogue) =>
   ({ ...regimeDeLImparfaite(caster, contrecoups, composant, entreeDe('domains', domaineDuLancement(caster, spell, cat), cat)?.composant?.jetMax), sort: spell.id });
 
-/** `chargeur` Charge `cible`, `adv` = l'Avantage de sa course (`chargeAdvantage`) : SOURCE UNIQUE de la déclaration
+/** `chargeur` Charge `cible`, `adv` = l'Avantage de sa course (`chargeAdvantage`), que l'Avantage de groupe change en bonus de son
+ *  premier Test de Corps à corps (`elanDeCharge`, AA 11 l.92) : SOURCE UNIQUE de la déclaration
  *  d'une Charge, de l'IA comme du joueur, après le placement et avant la frappe. Rend `true` si la cible a répondu
  *  (`subirLaCharge`) ou si le chargeur, sans voir où il court, a dû faire son Test (`courirDansLeNoir`). LDB 15 l.35-37 ; LDB 85 l.83 ; LDB 62 l.319 */
 export function declarerLaCharge(get: Get, set: SetFn, chargeur: Combatant, cible: Combatant, adv: number): boolean {
-  const gain = adv ? campGain(get, chargeur, adv, 'charge') : null;
+  const enGroupe = groupAdvantage(get().catalogue);
+  const gain = adv && !enGroupe ? campGain(get, chargeur, adv, 'charge') : null;
   if (adv) {
+    if (enGroupe) chargeur.elanDeCharge = true;
     chargeur.gainedAdvThisRound = true;
     chargeur.chargeAvecAvantage = true;
   }

@@ -1148,6 +1148,7 @@ export function attackModifiers(
     if (target) verser(out, ...incomingAttackLines(target, 'distance', { attaquant: attacker, deja: opts.env, sansCouvert: ignorees.has('cible-sous-couverture') }, cat));
     if (target && !target.swarm && !ignorees.has('taille-cible-au-tir')) verser(out, ligneDeTailleAuTir(attacker, target, cat)); // Tireur d'élite (LDB 10)
   } else if (target) {
+    if (attacker.elanDeCharge) verser(out, ligneDeRegle('charge-en-avantage-de-groupe', 'premier-test-de-corps-a-corps', undefined, cat)); // AA 11 l.92
     verser(out, ...incomingAttackLines(target, 'melee', { attaquant: attacker, flankRear: opts.flankRear, deja: opts.env }, cat));
     // Option « Longueur d'Arme » (LDB 62 l.172).
     verser(out, weaponReachPenalty(weapon, target.weapons?.find((w) => w.type === 'melee'), cat));

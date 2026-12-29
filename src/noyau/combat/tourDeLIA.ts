@@ -48,7 +48,7 @@ import { estNavire, isVehicle } from '../../engine/coque';
 import { actionDePlusOfferte, tenirLaReserve } from '../endTurnGuard';
 import { mountableNear, refusDuMouvement } from '../mount';
 import { buildAiInput, ciblesDeStructureIA, prendreUnePlaceUtile } from './vueIA';
-import { gesteVoulu } from '../gestesDeLIA';
+import { acheteUneAction, effortDeLIA, gesteVoulu } from '../gestesDeLIA';
 import { decisionNotee } from '../monde/ai';
 import { etapeDIncantationCourante, reglerLIncantation } from '../etapeDIncantation';
 import { adversairesEngages } from './surnombre';
@@ -259,16 +259,18 @@ function jouerLaSuite(get: Get, set: SetFn, acteurId: string, cle: string, n: nu
 
 /** La frappe d'un tour d'IA par le GESTE du joueur (#5042) : l'attaque de l'offre (`armerLAttaque`) sur la cible, par le clic du joueur
  *  (`cliquerLaCase`) sous le pilote IA, Charge armée (`charge`) ; la fenêtre d'attaque reçoit les réglages de la
- *  décision (arme, deux armes). Refusé, rien n'a bougé : la cible est écartée et l'IA re-décide (`redeciderLeTour`).
+ *  décision (arme, deux armes, feinte, Effort supplémentaire). Refusé, rien n'a bougé : la cible est écartée et l'IA re-décide (`redeciderLeTour`).
  *  Une fenêtre ouverte reprend le tour à sa fermeture ; sinon « poursuivre » (`poursuivreApresLaFrappe`). */
 function frapperParLeGeste(get: Get, set: SetFn, acteur: Combatant, cible: Combatant, geste: Extract<GesteDeSuite, { kind: 'frappe' }>): void {
   const avant = etatDuGeste(get, acteur);
   const offre = offreDuGeste(get, acteur, geste.weaponUid);
   const arme = offre?.weaponUid ? undefined : geste.weaponUid;
+  const effort = effortDeLIA(get, acteur, cible, firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, acteur, cible, geste.weaponUid, get().battle?.combatants, undefined, undefined, get().catalogue));
   poserLesReglages(get, acteur, [
     ...(arme ? [['cascade', 'arme', arme] satisfies ArgumentsDuReglage] : []),
     ...(geste.deuxArmes ? [['cascade', 'deuxArmes', true] satisfies ArgumentsDuReglage] : []),
     ...(feinteDeLIA(get().battle, acteur, cible, get().catalogue) ? [['cascade', 'feinte', true] satisfies ArgumentsDuReglage] : []), // CRB 021 l.262
+    ...(effort ? [['cascade', 'effort', effort] satisfies ArgumentsDuReglage] : []),
   ]);
   jouerSousLePiloteIA(get, acteur, () => jouerLOffre(get, offre, cible, geste.charge ? 'charge' : undefined), cible.id);
   // L'IA ne défait jamais son approche : elle est irrévocable dès le geste joué (`sealApproachMoves`, LDB 21 l.27).
@@ -285,7 +287,7 @@ export function poursuivreApresLaFrappe(get: Get, set: SetFn, acteur: Combatant)
 }
 
 /** SEULE sortie d'un geste joué du tour de l'IA (#5179) : ses gratuites, l'Action prise (`drainerLesGratuites`), puis
- *  son Action de plus (`prendreLActionDePlus`), puis la re-décision sur le budget vivant (`redeciderLeTour`), que la décision lit par les portes du joueur (`refusDuMouvement`,
+ *  son Action de plus (`prendreLActionDePlus`) ou celle qu'il achète (`acheteUneAction`), puis la re-décision sur le budget vivant (`redeciderLeTour`), que la décision lit par les portes du joueur (`refusDuMouvement`,
  *  `sansAction`). Sans Action ni Mouvement, un geste gratuit encore voulu se joue
  *  (`gesteVoulu`), sinon, ou pour l'acteur que l'IA ne conduit plus, un véhicule ou un hors de combat, le tour
  *  finit. LDB 13 l.14 */
@@ -293,6 +295,7 @@ function poursuivreLeTour(get: Get, set: SetFn, acteur: Combatant): void {
   if (!aiDriven(get(), acteur) || isVehicle(acteur) || isOutOfAction(acteur, get().catalogue)) return advanceTurn(get, set);
   if (get().battle!.acted && drainerLesGratuites(get, acteur)) return;
   if (actionDePlusOfferte(acteur, get().battle!, get().catalogue)) jouerSousLePiloteIA(get, acteur, (a) => a.prendreLActionDePlus());
+  else if (acheteUneAction(get, acteur)) jouerSousLePiloteIA(get, acteur, (a) => a.acheterUneAction());
   const battle = get().battle!;
   if (battle.acted && refusDuMouvement(battle, acteur, echelleDe(get().scene), get().catalogue)) {
     const input = buildAiInput(acteur, get);

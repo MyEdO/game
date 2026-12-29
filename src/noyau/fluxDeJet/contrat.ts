@@ -50,6 +50,9 @@ export interface PendingBase {
   /** Le bonus qu'un effet laissait au choix du porteur, posé par `jouerLeModificateur` avant le jet : il vaut pour chaque jet du
    *  porteur de ce Test, relances comprises, et meurt avec lui. PDTC 27 l.363 */
   modificateurJoue?: LigneDeSource;
+  /** L'Avantage de la réserve du camp dépensé en Effort supplémentaire, réglé avant le jet et payé à son lancer (`payerLEffort`) : il vaut
+   *  pour chaque jet du porteur de ce Test, relances comprises, et meurt avec lui. AA 11 l.36 */
+  effort?: number;
   /** Dé qu'un objet du porteur impose à ce Test, décidé avant le jet : il vaut pour chaque jet du porteur, relances comprises
    *  (`avecLeDeImpose`). DPG 34 l.219, l.437 */
   deImpose?: number;

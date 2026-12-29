@@ -35,6 +35,7 @@ export const step = {
   'step.objetDuSort.sac': '{objet} (dans ses affaires)',
   'step.pointDImpact.frapper': 'Frapper {noms}',
   'step.pointDImpact.personne': 'Ne frapper personne',
+  'step.coupTordu.aucun': 'Aucun État',
   'step.saisieEnLAir': 'Attraper l’arme au vol ({item}) contre l’Élan ?',
   'step.saisieEnLAir.saisir': 'Attraper au vol',
   'step.saisieEnLAir.laisser': 'La laisser voler',

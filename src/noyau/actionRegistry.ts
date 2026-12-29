@@ -14,7 +14,7 @@
  * candidats (`Offre.gate`), plus
  * jamais par des closures anonymes publiées positionnellement.
  */
-import { elanDe, regleDElanJoue } from '../engine/elan';
+import { regleDElanJoue } from '../engine/elan';
 import { campOf } from '../engine/relations';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { IconId } from '../data/schemas/icons';
@@ -113,6 +113,8 @@ import { campAuContact } from './monde/combatGeometry';
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
 import { alliesAPorteeDeVoix, canAidTeam } from './monde/commandTeam';
 import { spendableAdvantage } from './combat/advantagePool';
+import { adversairesDuCoup } from './combat/coupsDAvantage';
+import { groupAdvantage } from '../engine/advantagePool';
 import { alliesSansBouclier, pousseeAuBouclierPayable, prixDeLaReaction, reactionDeBouclierPortee } from './combat/porteBouclier';
 import { controlsCombatant, decidingSeat, unSiegeAgit } from './netOwnership';
 import { surfaceTientLaMain } from './modalArbiter';
@@ -121,7 +123,7 @@ import type { DispellableSpell } from '../engine/dispel';
 import { sortsDisponibles } from '../engine/sortsDuPnj';
 import { parcheminsDe, type ParcheminPorte } from '../engine/lecture';
 import { aUnNi, nomDuSort, refusDeLireAuGrimoire, sortsDuGrimoire } from '../engine/grimoire';
-import { combatAdvantageSkills } from '../engine/skillCombatApps';
+import { combatAdvantageSkills, elanAuPlafond } from '../engine/skillCombatApps';
 import { activeCombatant } from './combat/arme';
 import { placingZoneOf, runesAPortee, sortsDissipables } from './combat/incantation';
 import { STANCE_BLOCK } from './combat/defense';
@@ -162,7 +164,7 @@ import {
   refusABord,
 } from './refusDuTour';
 import { refusDeSaut, sautsDuTour } from './saut';
-import { actionDePlusOfferte } from './endTurnGuard';
+import { actionDePlusOfferte, refusDAcheterUneAction } from './endTurnGuard';
 import {
   servablePostes,
   posteDeLaBataille,
@@ -399,6 +401,19 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'peut-agir': peutAgir,
   'peut-agir-hors-empoignade': peutAgirHorsEmpoignade,
   'action-libre': actionLibre,
+  'avantage-de-groupe': (ctx) => (groupAdvantage(catalogueDu(ctx)) ? ok : no({ motif: 'avantageIndividuel' })),
+  /** La réserve du camp de l'actif paie `coutEnAvantage`. AA 11 l.30 */
+  'avantage-suffisant': ({ battle, active, def }) => {
+    const cout = def?.coutEnAvantage ?? 0;
+    const avantage = spendableAdvantage(battle, active);
+    return avantage >= cout ? ok : no({ motif: 'elanInsuffisant', qui: nomDe(active), cout, avantage });
+  },
+  /** Un adversaire au contact peut s'opposer au coup de l'offre (`adversairesDuCoup`), celui de la case s'il est nommé. AA 11 l.34-35 */
+  'adversaire-au-contact': (ctx) => {
+    const foes = ctx.def ? adversairesDuCoup(ctx.def.id, ctx.active, ctx.battle.combatants, catalogueDu(ctx)) : [];
+    return foes.some((f) => ctx.args?.targetId === undefined || f.id === ctx.args.targetId) ? ok : no({ motif: 'aucunEngageABattre' });
+  },
+  'action-a-acheter': (ctx) => verdict(refusDAcheterUneAction(ctx.battle, ctx.active, catalogueDu(ctx))),
   'action-de-plus-offerte': (ctx) => (actionDePlusOfferte(ctx.active, ctx.battle, catalogueDu(ctx)) ? ok : no({ motif: 'noExtraAction' })),
   'action-libre-hors-frenesie': (ctx) => {
     if (isFrenzied(ctx.active)) return no({ motif: 'frenzyOnly' });
@@ -503,7 +518,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     et(ACTION_GATES['action-libre-hors-frenesie'], (contexte) => {
       const { active, args } = contexte;
       const methode = combatAdvantageSkills(active, catalogueDu(contexte)).find((s) => s.skillId === args?.skillId);
-      return methode && elanDe(active) >= methode.cap
+      return methode && elanAuPlafond(active, methode.cap, catalogueDu(contexte))
         ? no({ motif: 'plafondDElan', n: methode.cap })
         : ok;
     })(ctx),
@@ -749,7 +764,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
 /** Les gates de PERTINENCE (#2911) : une entrée dont l'un refuse n'a pas lieu d'être pour ce porteur, et
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
-  'fantassin', 'set-de-melee', 'tireur', 'casque-a-visiere', 'rune-a-reveiller', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
+  'fantassin', 'set-de-melee', 'tireur', 'casque-a-visiere', 'rune-a-reveiller', 'arme-de-repousse', 'avantage-de-groupe', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
   'dressage-en-combat', 'emprise-en-combat', 'charme-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'poste-a-bord-servi', 'a-la-barre', 'appareil-au-sol', 'appareil-en-vol', 'coque-qui-plonge', 'coque-en-plongee', 'altitude-a-prendre', 'altitude-a-perdre', 'bord-en-flammes', 'piece-a-desamorcer', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter',
 ]);
 
@@ -1319,6 +1334,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   aspergerDEau: { args: [{ cle: 'targetId', defaut: (ctx) => ciblesAAsperger(ctx, catalogueDuSelecteur(ctx))[0]?.id, omissible: true }] },
   prendreLaDefensive: {},
   prendreLActionDePlus: {},
+  acheterUneAction: {},
   rompreLEngagement: {},
   quitterLeCombat: {},
   gagnerLAvantage: { args: [{ cle: 'skillId' }], requis: ['skillId'] },
@@ -1327,6 +1343,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   faireUnBattement: { args: [{ cle: 'targetId', omissible: true }] },
   tenterDeDistraire: { args: [{ cle: 'targetId', omissible: true }] },
   tenterDeDesarmer: { args: [{ cle: 'targetId', omissible: true }] },
+  tenterUnCoup: { args: [{ entree: (def) => def.id }, { cle: 'targetId', omissible: true }] },
   entrerEnFrenesie: {},
   manoeuvrerSurSoi: { args: [{ cle: 'maneuverId' }, { cle: 'trace', omissible: true }], requis: ['maneuverId'] },
   monterEnSelle: { args: [{ cle: 'targetId', defaut: ({ active, battle, scene, state }) => mountablesNear(state, battle, scene, active)[0]?.id, omissible: true }] },
@@ -1545,6 +1562,7 @@ const CLES_DES_PREALABLES: Readonly<Record<string, readonly (keyof ContexteDOffr
   'battement-cible-eligible': ['targetId'],
   'distraire-cible-eligible': ['targetId'],
   'adversaire-a-desarmer': ['targetId'],
+  'adversaire-au-contact': ['targetId'],
   'adversaire-a-intimider': ['targetId'],
   'animal-a-dresser': ['targetId'],
   'animal-a-influencer': ['targetId'],

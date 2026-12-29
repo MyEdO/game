@@ -139,6 +139,7 @@ export function applyAttackResult(
   }
   const avant = comptePorteursDeSuite(get());
   const avaitLElan = elanDe(target) > 0;
+  if (weapon.type === 'melee') delete attacker.elanDeCharge; // AA 11 l.92
   // CRB 087 l.40
   if (bouclierQuiCompte({ weapons: [weapon] }, undefined, 'melee', get().catalogue)) attacker.bouclierAFrappe = weapon.uid;
   const finale = dansUnEvenement(() => appliquerLaTouche(get, set, attacker, target, weapon, res, coup), true);

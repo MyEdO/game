@@ -87,6 +87,7 @@ import { chansonsDuChanteur, etapeDeLaChanson } from '../shipCrew';
 import { poserLaChanson } from './chansonDeMarin';
 import { reglerLaDistance, reglerLeVirage } from './manoeuvreDuNavire';
 import { spendableAdvantage } from './advantagePool';
+import { effortRegle } from './effort';
 import { etapeDeManoeuvre } from '../combatManeuvers';
 import { fermerLEnchainement } from './attaque';
 import { rendreLAction } from '../endTurnGuard';
@@ -533,6 +534,10 @@ function reglagesDeLEtape(get: Get, set: Set) {
       const avantage = Math.max(1, Math.min(n, spendableAdvantage(get().battle, attaquant)));
       const { attaque, cible, passe } = e.meta ?? {};
       const etape = etapeDeManoeuvre(get, attaquant, { attaque: String(attaque), ...(cible ? { cible: String(cible) } : {}), avantage, passe: garanti(passe, e.id, 'laissez-passer de la manœuvre') }, e.id);
+      if (etape) poserLaCourante(get, set, etape);
+    },
+    effort: (n) => {
+      const etape = effortRegle(get(), n);
       if (etape) poserLaCourante(get, set, etape);
     },
   } satisfies Partial<CorpsDesReglages['cascade']>;

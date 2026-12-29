@@ -185,10 +185,10 @@ export function plafondDElan(c: Combatant | undefined, cat: Catalogue = catalogu
   return corps && regleActive('combat-plafond-avantage-bi', cat) ? Math.max(...corps.map((x) => bonus(effectiveChar(x, 'initiative', cat)))) : regleActive('combat-plafond-avantage', cat) ?? PLAFOND_SANS_REGLE;
 }
 
-/** `porteur` peut-il gagner de l'élan : ni privé de tout gain par un Trait, ni distrait, ni sous une Psychologie active qui le lui refuse ; un camp sans
- *  fiche (`undefined`) le peut. AA 09 l.57 ; LDB 10 l.364 ; CRB 021 l.199 ; CRB 041 l.25 ; VDM 09 l.434 */
+/** `porteur` peut-il gagner de l'élan : ni privé de tout gain par une dépense (`Combatant.sansGainDElan`) ou un Trait, ni distrait, ni sous une Psychologie active qui le lui refuse ; un camp sans
+ *  fiche (`undefined`) le peut. AA 09 l.57 ; AA 11 l.36, l.38 ; LDB 10 l.364 ; CRB 021 l.199 ; CRB 041 l.25 ; VDM 09 l.434 */
 export function peutGagnerLElan(porteur: Combatant | undefined, cat: Catalogue): boolean {
-  return !porteur || (!priveDElan(porteur) && !estDistrait(porteur) && !traitCapability(porteur.traits, 'pasDeGainDElan', cat)
+  return !porteur || (!porteur.sansGainDElan && !priveDElan(porteur) && !estDistrait(porteur) && !traitCapability(porteur.traits, 'pasDeGainDElan', cat)
     && !afflictionsDe(porteur, cat).some((p) => isPsychAfflictionActive(p, cat) && entreeDe('psychologies', p.type, cat)?.pasDeGainDElan));
 }
 

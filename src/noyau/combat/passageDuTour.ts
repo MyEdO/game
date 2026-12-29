@@ -115,10 +115,12 @@ export function advanceTurn(get: Get, set: SetFn) {
   if (!horsDuTour && (prevActive?.riderId || prevActive?.mountable) && battle.acted) prendreLActionDeLaMonture(prevActive); // AA 09 l.27
   if (prevActive?.chargedThisTurn) prevActive.chargedThisTurn = false;
   if (prevActive?.chargeAvecAvantage) prevActive.chargeAvecAvantage = false;
+  if (prevActive) delete prevActive.elanDeCharge;
   if (prevActive?.freeAttacksThisTurn) prevActive.freeAttacksThisTurn = undefined; // `Combatant.freeAttacksThisTurn`
   remettreLesAttaquesAchetees(battle.combatants, get().catalogue);
   if (prevActive?.pendingFreeAttacks) prevActive.pendingFreeAttacks = undefined; // la file des gratuites de créature se pose une fois par tour
   if (horsDuTour) return cloreLActionImmediate(get, set);
+  if (prevActive?.sansGainDElan) prevActive.sansGainDElan = undefined;
   if (prevActive) ecoulerLeTour(get, set, prevActive.id, 'fin');
   if (prevActive) finirLaMarche(get, set, prevActive);
   fireTurnEndTriggers(get, set, prevActive); // effets de bord « fin de tour » authorés (inerte sans donnée)

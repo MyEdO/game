@@ -332,7 +332,7 @@
     "kind": "flag",
     "default": false,
     "coeur": "4e",
-    "hint": "Avec cette option, les héros et leurs alliés alimentent une réserve d’Avantage commune, et les combattants hostiles ou neutres en alimentent une autre. En fin de Round, le camp le plus nombreux gagne 1 Avantage, pris à l’autre camp s’il lui en reste. Un combattant avec Coude-à-coude compte pour deux. Ce gain remplace la décroissance et le Surnombre du Livre de base. Les Talents et Traits qui ont une variante dans Aux Armes utilisent cette variante, indiquée dans le Compendium. Par défaut, chaque combattant conserve sa propre réserve."
+    "hint": "Avec cette option, les héros et leurs alliés alimentent une réserve d’Avantage commune, et les combattants hostiles ou neutres en alimentent une autre. L’Avantage ne donne plus de bonus aux jets : il se dépense pour Battre, tenter un Coup tordu, fournir un Effort supplémentaire, faire une Retraite stratégique ou prendre une Action supplémentaire. Un Test opposé gagné n’en rapporte qu’à celui qui l’a déclenché, une Compétence bien employée en rapporte 2, ou 3 avec 6 DR, et une Charge aide de 10 le premier Test de Corps à corps au lieu d’en rapporter. En fin de Round, le camp le plus nombreux gagne 1 Avantage, pris à l’autre camp s’il lui en reste. Un combattant avec Coude-à-coude compte pour deux. Ce gain remplace la décroissance et le Surnombre du Livre de base. Les Talents et Traits qui ont une variante dans Aux Armes utilisent cette variante, indiquée dans le Compendium. Par défaut, chaque combattant conserve sa propre réserve."
   },
   {
     "id": "combat-aa-armement",
