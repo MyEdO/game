@@ -147,6 +147,16 @@ describe('la fenêtre où un dé se joue', () => {
     const nomme = (titre: string) => { auDe({}, { 'fenetre.titre': [ligne('titre', titre)], 'fenetre.corps': [jet(), table] }); return dit('.gs-tirage h3'); };
     expect([nomme('Les voleurs'), nomme('La nuit')]).toEqual([undefined, 'Les voleurs']);
   });
+  it('un dé sans seuil montre ce qu’il donne, et dit en bulle les autres dés du tirage', () => {
+    const tirage = { type: 'entite', id: 'tirage', ton: 'neutre', nom: 'Volée de bois vert', elements: [puce('de', 'Volée de bois vert', '7'), ligne('autre/0', 'Anna : 3'), ligne('dit/0', 'Il tombe à terre.')] } as never;
+    auDe({}, { 'fenetre.corps': [tirage], 'fenetre.gestes': [VALIDER] });
+    expect([dit('.gs-chances b'), document.querySelector('.gs-chances')!.getAttribute('data-bulle'), dit('.gs-tirage')]).toEqual(['7', 'Anna : 3', 'Volée de bois vertIl tombe à terre.']);
+  });
+  it('ce que la fenêtre ne place pas se dessine à la suite, dans la scène', () => {
+    const groupe = { type: 'entite', id: 'soute', ton: 'neutre', nom: 'La soute', elements: [puce('sel', 'Sel', '12')] } as never;
+    poser({ zones: zones({ 'fenetre.corps': [groupe], 'fenetre.gestes': [VALIDER] }) });
+    expect([dit('.gs-puces'), document.querySelector('.gs-pieces')]).toEqual(['Sel 12', null]);
+  });
   it.each([['sa cible', 'Cible : Ratichon', false], ['un autre que sa cible', 'Cible : Anna', true]])('un coup qui a blessé %s : son compte en bulle, que la phrase ne dit que si nul ne le lit ailleurs', (_qui, vise, enPhrase) => {
     const compte = 'Skritt touche Ratichon : 9 − 4 = 5 Blessures.';
     const tombe = { resultat: '12', verdict: 'réussite', ton: 'reussite', chances: undefined } as const;

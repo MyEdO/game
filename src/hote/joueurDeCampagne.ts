@@ -444,7 +444,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
       const lieu = lieuDuDepart(origine?.lieu?.id);
       const entree = entrer(poser, lieu);
       campagne.jouerLOuverture(o);
-      const arrivee = depart !== undefined || origine?.lieu ? [flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: lieu.id } } }] }])] : [];
+      const arrivee = lieuDuGroupe(etat())?.id !== lieu.id ? [flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: lieu.id } } }] }])] : [];
       const etapes = [...arrivee, ...(origine?.flow ? [origine.flow] : [])];
       if (etapes.length) poser(jouerLeFlow({ kind: 'sequence', etapes }, entree.panneau));
       poser(jouerLeResultat(o, o.partie.poserLeGroupe(etat().partyPos), entree.panneau));

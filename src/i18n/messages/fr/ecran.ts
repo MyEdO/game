@@ -172,6 +172,7 @@ export const ecran = {
   'ecran.semaine.autres': 'Autres occupations',
   'ecran.semaine.commande': 'Suivre sa commande',
   'ecran.semaine.retirer': 'Reprendre cet argent à la banque',
+  'ecran.semaine.pxManquent': 'Il faut {cout} PX',
   'ecran.semaine.manque': '{nom} : {raison}',
   'ecran.semaine.guerit': 'Blessures : {reste} sur {max}. Chaque nuit, un jet de Résistance réussi lui en rend ; son occupation n’y change rien.',
   'ecran.semaine.guerissent': 'Blessés : {noms}. Chaque nuit, un jet de Résistance réussi leur rend des Blessures ; leur occupation n’y change rien.',

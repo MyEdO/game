@@ -141,14 +141,15 @@ export const rendre = (seance: Seance) => {
   if (vue['creation.titre'].length) return montrerLaCreation(seance, s, vue, duJet);
   if ((commencee(seance) ? seJoueEnScene(seance) : enHistoire(seance)) && rendreLHistoire(seance, { s, disposition, monde, duJet, vue, ici, domaine })) return;
   if (seance.panneau && 'fiche' in seance.panneau && vue['fiche.porteur'].length && (seJoueEnScene(seance) || auDepart || !commencee(seance))) return montrerLaFiche(seance, s, seance.panneau.fiche, vue);
-  // La fenêtre qui n'est à aucun lieu garde la scène derrière elle.
   if (seance.panneau && (commencee(seance) ? seJoueEnScene(seance) && ici : auDepart)) {
     seance.grandeScene.enFond(null);
     seance.barre.replaceChildren();
     seance.route.hidden = true;
     return seance.afficher({ type: 'panneau', zones: { ...vue, 'journal.lignes': [] }, disposition, refus: seance.refus, monde: null, duJet, ...auDevant(seance, s) });
   }
-  seance.grandeScene.cacher();
+  // La fenêtre qui n'est à aucun lieu garde la scène derrière elle.
+  if (enInterlude && seJoueEnScene(seance) && ici) seance.grandeScene.enFond(null);
+  else seance.grandeScene.cacher();
   const fenetre = {
     type: 'panneau' as const, refus: seance.refus, disposition, duJet, monde: null, ...auDevant(seance, s),
     zones: { ...vue, 'journal.lignes': [], 'groupe.heros': vue['groupe.heros'].filter((h) => h.elements.some((e) => e.type === 'jet')), 'groupe.gestes': [], 'exploration.gestes': [], 'carnet.titre': [], 'carnet.affaires': [], 'carnet.documents': [] },
@@ -452,11 +453,11 @@ const enPause = (seance: Seance, s: ReturnType<typeof etat>, sous: string): Part
   const { membres, prets, argent } = groupeEnScene(s);
   const refus = refusDeGarder(s), aJour = !seance.visite && refus === null;
   return {
-    sous, reglesDuJeu: seance.projet.composition.regles, catalogue: s.catalogue, bourse: { argent, precision: `${enLettres(membres.length, true)} membre${membres.length > 1 ? 's' : ''}, ${enLettres(prets)} prêt${prets > 1 ? 's' : ''}` },
+    sous, reglesDuJeu: seance.projet.composition.regles, catalogue: s.catalogue, bourse: { argent, precision: `${enLettres(membres.length, true)} membre${membres.length > 1 ? 's' : ''}${prets === membres.length ? '' : `, ${enLettres(prets)} prêt${prets > 1 ? 's' : ''}`}` },
     niveau: seance.campagne.guide && !seance.tableEnLigne ? { nom: t('ecran.niveau.entree'), touche: 'N', attrs: 'data-geste="niveau"', precision: garanti(seance.campagne.guide.niveaux.find((n) => n.id === niveauDe(seance)), 'niveau', 'niveau de la partie').nom, fermee: refus } : null,
     garde: seance.tableEnLigne || seance.semaineZero ? null : gardeDeLaPartie(seance.garde, seance.projet, {
       aJour, auJourLeJour: auJourLeJour(seance) || !aLaSemaine(seance), refus: seance.visite ? 'Finissez votre visite d’abord.' : refus, sauver: () => seance.campagne.sauver(seance.o, new Date().toISOString()), reprendre: (autre) => { fermer(seance); seance.retour(autre); },
     }),
-    sortie: { nom: seance.sortie.auMenu, touche: 'T', attrs: joue({ quitter: true }), precision: seance.tableEnLigne ? null : seance.semaineZero ? 'La semaine 0 ne se garde pas' : aJour ? 'La partie est déjà gardée' : 'Elle reprendra à sa dernière sauvegarde' },
+    sortie: { nom: seance.sortie.auMenu, touche: 'T', attrs: joue({ quitter: true }), precision: seance.tableEnLigne ? null : seance.semaineZero ? 'La semaine 0 ne se garde pas' : aJour ? null : 'Elle reprendra à sa dernière sauvegarde' },
   };
 };

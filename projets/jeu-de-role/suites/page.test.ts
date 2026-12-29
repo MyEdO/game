@@ -34,14 +34,14 @@ describe('la page du jeu de rôle jouée au clic (MyEdO/game#5004)', () => {
     expect($('[data-id="observer"]')).toBeNull();
   }, 60_000);
 
-  it('un héros recruté, le groupe commence au premier lieu de sa campagne, en scène', () => {
+  it.each([['barge-du-sel', `${EN_SCENE} .gs-lieu h1`, 'Le quai de départ'], ['arene', '.gs-panneau h2', 'Le Bourg de l’Arène']])('%s : un héros recruté, le groupe commence au premier lieu de sa campagne, en scène et sans refus', (campagne, titre, lieu) => {
     const { $, clic } = ouvrir();
-    clic('[data-campagne="barge-du-sel"]');
+    clic(`[data-campagne="${campagne}"]`);
     clic('[data-id="jouer"]');
     clic('[data-id^="recruter/"]');
     for (const geste of ['jetLancer', 'fenetreFermer']) if ($(`[data-jeu*='"${geste}","args":["cascade"]']:enabled`)) clic(`[data-jeu*='"${geste}","args":["cascade"]']:enabled`);
     clic('[data-geste="commencer"]:enabled');
-    expect($(`${EN_SCENE} .gs-lieu h1`)?.textContent).toBe('Le quai de départ');
+    expect([$(titre)?.textContent, $('[role="alert"]')?.textContent]).toEqual([lieu, undefined]);
   }, 120_000);
 
   it('un personnage importé se garde pour toutes ses campagnes : recruté dans l’une, exporté puis retiré dans l’autre', async () => {

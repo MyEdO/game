@@ -32,7 +32,7 @@ export interface VueDeLaSemaine {
 
 const MOTS = {
   chef: 'Votre chef', lieutenant: 'Lieutenant', nommer: 'Nommer un lieutenant', libre: 'Place libre', pasEncore: 'Pas encore', sienne: 'Son occupation cette semaine', leur: 'Leur occupation cette semaine', repos: 'Se reposer',
-  progres: 'Leurs progrès', suivent: 'Ils suivent leur plan', suit: 'Il suit son plan', seuls: 'Leurs progrès vous attendent', banque: 'À la banque', seul: 'À qui donner cet ordre ?', passer: 'Passer la semaine', revenir: 'Revenir',
+  progres: 'Leurs progrès', suivent: 'Ils suivent leur plan', suit: 'Il suit son plan', seuls: 'Leurs progrès vous attendent', banque: 'À la banque', seul: 'À qui donner cet ordre ?', passer: 'Passer la semaine', revenir: 'Revenir', sansVivres: 'aucun vivre',
 };
 
 /** Ce qui choisit les membres `ids`. */
@@ -119,7 +119,7 @@ export function semaineDeScene(v: VueDeLaSemaine, d: DessinsDeLHote): string {
   const hommes = groupes.flat();
   return pageDeScene({
     classe: 'gs-semaine', titre, refus: v.refus,
-    sous: `<p>${[dates, ...(vivres === null ? [] : [`vivres pour ${vivres} jour${vivres > 1 ? 's' : ''}`])].map(esc).join(' · ')}</p>${bourseDeScene({ argent, precision: cout }, d)}`,
+    sous: `<p>${[dates, ...(vivres === null ? [] : [vivres ? `vivres pour ${vivres} jour${vivres > 1 ? 's' : ''}` : MOTS.sansVivres])].map(esc).join(' · ')}</p>${bourseDeScene({ argent, precision: cout }, d)}`,
     outils: commencee || v.attente ? [] : [{ ...COMMANDES.menu, nom: MOTS.revenir, attrs: 'data-semaine-rester' }],
     corps: `<div class="gs-bande-en-semaine">${rangDeCompagnons(meneurs.map((m) => meneur(m, v.volet !== 'nommer' && v.choisis.length === 1 && v.choisis[0] === m.id, d)).join(''), meneurs.length, 6)}${
       hommes.length ? `<div class="gs-hommes"><h3>${hommesDeMain(hommes)}</h3><div>${groupes.map((g) => groupe(g, v.choisis, d)).join('')}</div></div>` : ''}</div>

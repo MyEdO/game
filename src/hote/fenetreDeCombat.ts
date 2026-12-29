@@ -121,14 +121,14 @@ const autreJet = (premier: Jet, e: Jet): string =>
 /** Un tirage sans seuil : qui tire à gauche ; au large, son dé et ce qu'il lit, ou la table qu'il tire, sous son
  *  nom, son dé et ce que sa rangée fait, son porteur menacé, le double raté d'une Maladresse sous son nom. Une table que
  *  nul ne tire tient tout au large, sans nom quand le `titre` de la fenêtre le dit. */
-function tirage(etat: Partie, e: Jet, table: boolean, dits: readonly string[], titre: string): Element[] {
+function tirage(etat: Partie, e: Jet, table: boolean, { autres, dits, titre }: { autres: readonly string[]; dits: readonly string[]; titre: string }): Element[] {
   const lu = e.verdict ? capitale(e.verdict) : null;
   const porteur = (elements: Element[]) => entite(`heros/${e.combattant ?? e.id}`, e.qui ?? e.libelle, [...(e.combattant ? visage(etat, e.combattant) : []), ...elements], table ? 'alerte' : 'neutre');
-  if (!table) return [porteur(e.qui === null ? [] : [ligne('motif', e.libelle)]), entite('tirage', e.libelle, [puce('de', e.libelle, e.resultat), ...(lu && lu !== e.resultat ? [ligne('lu', lu)] : []), ...dits.map((dit, k) => ligne(`dit/${k}`, dit))])];
+  if (!table) return [porteur(e.qui === null ? [] : [ligne('motif', e.libelle)]), entite('tirage', e.libelle, [puce('de', e.libelle, e.resultat), ...(lu && lu !== e.resultat ? [ligne('lu', lu)] : []), ...autres.map((dit, k) => ligne(`autre/${k}`, dit)), ...dits.map((dit, k) => ligne(`dit/${k}`, dit))])];
   const rate = doubleRate(etat);
   const cause = rate ? [ligne('motif', t('ecran.maladresse.cause', { jet: rate.resultat }))] : [];
   const issue = rate ? [ligne('issue/table', e.libelle, 'alerte')] : [];
-  const texte = ligne('texte', [...(lu ? [lu] : []), ...dits].join('\n'));
+  const texte = ligne('texte', [...(lu ? [lu] : []), ...autres, ...dits].join('\n'));
   if (e.qui === null && !rate) {
     return [entite('table', e.libelle === titre ? '' : e.libelle, [{ ...e, id: 'tirage', libelle: '', verdict: null }, ligne('tirage/dit', t(e.resultat ? 'ecran.tirage.tire' : 'ecran.tirage.aTirer', { de: deDeLaTable(etat) })), texte])];
   }
@@ -239,7 +239,7 @@ function jets(etat: Partie, p: Projection, corps: readonly Element[], titre: str
   if (premier.cible === null && !masque(premier)) {
     const faits = consequences(etat, p);
     const table = ligneDe(premier)?.genre === 'table';
-    return tirage(etat, premier, table, [...autres.map((e) => autreJet(premier, e)), ...(premier.resultat === null ? textes(annonces) : []), ...textes(issues), ...(table ? faits.map((f) => [f.libelle, f.valeur].filter(Boolean).join(' ')) : [])], titre);
+    return tirage(etat, premier, table, { titre, autres: autres.map((e) => autreJet(premier, e)), dits: [...(premier.resultat === null ? textes(annonces) : []), ...textes(issues), ...(table ? faits.map((f) => [f.libelle, f.valeur].filter(Boolean).join(' ')) : [])] });
   }
   const enjeux = premier.poste?.enjeux ?? [];
   const tombe = premier.resultat !== null && !masque(premier), marche = p.jets[0]?.marchandage;
