@@ -11,7 +11,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { applyEffects } from './effets/effets';
 import { avecRencontres } from './monde/encounterAuthoring';
 import { emptyScene, type Scene } from './monde/scene';
@@ -195,12 +195,11 @@ describe('un changement de scène laisse au joueur ce qui l’attend (#4123)', (
     { nom: 'change de scène puis relance un combat', suite: [VERS_SB, COMBAT], arrivee: 'sb' },
     { nom: 'relance un combat', suite: [COMBAT], arrivee: 'sa' },
   ]) it(`une victoire qui ${nom} : le jour de route attend sous le second combat, et se clôt après lui`, () => {
-    const jouerLeSlot = (): void => { for (let k = 0; k < 6 && get().pendingCascade; k++) { get().jetLancer('cascade'); validerEtFermer(); } };
     const gagner = (): void => {
-      jouerLeSlot();
+      draineCascade(banc.getState);
       banc.setState((s) => ({ pendingRoundStart: null, battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => c.kind === 'heros' ? c : { ...c, dead: true, wounds: { ...c.wounds, current: 0 } }) } }));
       checkBattleOver(banc.getState, banc.setState);
-      jouerLeSlot();
+      draineCascade(banc.getState);
       expect(get().pendingVictory, 'prémisse : le combat est gagné').not.toBeNull();
       get().fenetreFermer('victoire');
     };

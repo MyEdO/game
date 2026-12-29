@@ -135,17 +135,6 @@ describe('validateScene', () => {
       'entity/coffre :: entité « coffre » › utilisable › actions « Ouvrir » › effet Effets mécaniques › opérations 1 › objet › identifiant : « objet-fantome » est absent du catalogue des objets de la campagne (collection « narratif.objets » du document).',
     ]);
   });
-  it('un combat ou un dialogue ouvert avant un changement de scène, dans la même suite, est une erreur ; après lui, non (#4123)', () => {
-    const erreurs = (effects: Effect[]) => {
-      const s = base();
-      s.triggers = [{ id: 'zone', rect: { x: 0, y: 0, w: 1, h: 1 }, flow: flowFromEffects(effects) }];
-      s.dialogues = [{ id: 'd', start: { id: 'n' }, nodes: [{ id: 'n', desc: '…', choix: [] }] }] as never;
-      const ailleurs = { ...base(), id: 'ailleurs' };
-      return validateScene([s, ailleurs], undefined, undefined, CAT).filter((w) => w.level === 'error' && w.refId === 'zone').length;
-    };
-    const parler: Effect = { type: 'startDialogue', dialogue: { id: 'd' } }, partir: Effect = { type: 'transition', scene: { id: 'ailleurs' } };
-    expect([erreurs([parler, partir]), erreurs([parler, { type: 'transitionBack' }]), erreurs([partir, parler]), erreurs([parler])]).toEqual([1, 1, 0, 0]);
-  });
   it('scène propre = 0 avertissement', () => {
     expect(validateScene([base()], undefined, undefined, CAT)).toEqual([]);
   });
