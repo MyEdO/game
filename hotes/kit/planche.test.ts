@@ -239,6 +239,7 @@ const OUTILS = new Set([
   'pluriel',
   'plusLongMot',
   'pointsAuCadre',
+  'portraitsDe',
   'poseDuSymbole',
   'poserLEcran',
   'poserLImpression',

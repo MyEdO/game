@@ -219,6 +219,7 @@ import {
   apercuDuHeros,
   creationDuSiege,
   fabriqueLocale,
+  creatureMontree,
   type RaisonDuRefus,
   lanceurDeLaCorde,
   presencesRevelees,
@@ -758,11 +759,16 @@ const pretireDuCatalogue = (cat: Catalogue, id: string): Combatant | undefined =
   return d && pretiresRetenus(d, [cat], () => heroDuPretire(d, fabriqueLocale(ID_D_APERCU), cat));
 };
 
+/** L'id sous lequel un écran montre la créature `ref` du catalogue, hors de toute partie. */
+const CREATURE_MONTREE = 'creature/';
+export const idDeCreatureMontree = (ref: string): string => `${CREATURE_MONTREE}${ref}`;
+
 /** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), un candidat
  *  (`candidatsOfferts`) compris, sinon un PNJ de la scène en vue (`pnjDeSceneEnVue`) ou un porte-parole du lieu (`porteParoleAuLieu`), sinon, à l'id de son aperçu
  *  (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`), sinon qui s'offre au départ en préparation
- *  (`candidatsDuDepart`), sinon un pré-tiré du catalogue de la partie (`pretireDuCatalogue`). MyEdO/game#5236, MyEdO/game#6916, MyEdO/game#7160 */
+ *  (`candidatsDuDepart`), sinon un pré-tiré du catalogue de la partie (`pretireDuCatalogue`) ou une de ses créatures (`idDeCreatureMontree`). MyEdO/game#5236, MyEdO/game#6916, MyEdO/game#7160 */
 export const combattantDeLEcran = (etat: EtatPourLaProjection, id: string): Combatant | undefined => {
+  if (id.startsWith(CREATURE_MONTREE)) return creatureMontree(id.slice(CREATURE_MONTREE.length), id, catalogueDu(etat));
   const brouillon = id === ID_D_APERCU ? creationDuSiege(etat)?.brouillon : undefined;
   return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? porteParoleAuLieu({ ...etat, catalogue: catalogueDu(etat) }).find((p) => p.heros.id === id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
     ?? candidatsDuDepart({ ...etat, catalogue: catalogueDu(etat) }).find((c) => c.id === id)?.heros

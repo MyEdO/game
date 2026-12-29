@@ -12,7 +12,9 @@ import { localisationsDeLoc } from '../../engine/classementDeTrait';
 import { factionDe } from '../../engine/groups';
 import { priestCult } from '../../engine/magic';
 import { apparencesCandidates, formeResolue } from '../../engine/items/apparence';
+import type { EntityAppearance } from '../../engine/authoringAppearance';
 import { estUneVraieArme } from '../../engine/items/armesDuPorteur';
+import { weaponHands } from '../../engine/items/maniement';
 import { armourPhysiqueAt, sommeDesPA, sourcesDuTraitA } from '../../engine/armourBypass';
 import { findTierEntry } from '../../engine/tables';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -28,7 +30,6 @@ import {
   emplacementsDeRangement,
   facteursDeComposition,
   groupeDArmureDe,
-  paletteDesCouleurs,
   porteeDeLaCoiffure,
   porteesDeLaTenue,
   porteesDesObjets,
@@ -38,15 +39,18 @@ import {
   type Portee,
   type PorteeDeComposition,
 } from './composition';
-import { ligneDeGardeRobe, pieceRacine, type EmblemeResolu, type LigneDeGardeRobe } from './gardeRobe';
+import { ligneDeGardeRobe, paletteDesCouleurs, pieceRacine, type EmblemeResolu, type LigneDeGardeRobe } from './gardeRobe';
 import { footprintN } from '../monde/footprint';
 import { profilDuPorteur } from '../../engine/statblock';
 import { hullNavalTraits } from '../../engine/navalTraits';
 import { isObjet } from '../../engine/structures';
 
-/** La race de rendu d'une espèce : celle de son plan (`planDeLEspece`) ; aucune si l'espèce n'y porte pas la base
- *  humanoïde. */
-const raceDeRendu = (species: string | undefined, cat: Catalogue) => entreeDe('raceAppearance', planDeLEspece(species, cat)?.race?.id, cat);
+/** L'apparence d'auteur de `c` : celle de sa créature, sous la sienne (`appearanceOverride`). */
+const apparenceDAuteur = (c: Combatant, cat: Catalogue): EntityAppearance => ({ ...entreeDe('creatures', c.creatureId, cat)?.appearance, ...c.appearanceOverride });
+
+/** La race de rendu de `c` : celle que nomme son auteur (`rendu`), sinon celle du plan de son espèce (`planDeLEspece`) ; aucune
+ *  si l'espèce n'y porte pas la base humanoïde. */
+const raceDeRendu = (c: Combatant, cat: Catalogue) => entreeDe('raceAppearance', apparenceDAuteur(c, cat).rendu?.id ?? planDeLEspece(c.species, cat)?.race?.id, cat);
 
 /** La forme du corps d'un combattant, lue du plan de son espèce (#5410) : son échelle d'art, et le corps de la
  *  garde-robe qu'il porte, s'il n'a pas la base humanoïde (#6433) ; d'un objet, le corps de son id (#7418). */
@@ -182,14 +186,14 @@ function couleursTirees(c: Combatant, cat: Catalogue): Couleurs {
 }
 
 /** La palette de `c` (`paletteDesCouleurs`) : les couleurs de sa `race` de rendu (#4379), chacune remplacée par celle qu'il
- *  a tirée (`couleursTirees`), puis par celle de sa tenue, de sa créature et de son apparence d'auteur (`appearanceOverride`). */
+ *  a tirée (`couleursTirees`), puis par celle de sa tenue, de la livrée de sa faction, de sa créature et de son apparence d'auteur (`appearanceOverride`). */
 const paletteDuCombattant = (
   c: Combatant,
   race: EntreeDuDataset<'raceAppearance'> | undefined,
   tenue: LigneDeGardeRobe<'tenue'> | undefined,
   cat: Catalogue,
 ): Pick<PorteeDeComposition, 'palette'> =>
-  paletteDesCouleurs({ ...race?.couleurs, ...couleursTirees(c, cat), ...tenue?.couleurs, ...entreeDe('creatures', c.creatureId, cat)?.appearance?.couleurs, ...c.appearanceOverride?.couleurs }, cat);
+  paletteDesCouleurs({ ...race?.couleurs, ...couleursTirees(c, cat), ...tenue?.couleurs, ...entreeDe('factions', factionDe(c), cat)?.livree, ...entreeDe('creatures', c.creatureId, cat)?.appearance?.couleurs, ...c.appearanceOverride?.couleurs }, cat);
 
 /** Les formes de la tête de `c` : celles de chacune de ses Mutations, lues au catalogue par son id (#4413), au plus fort
  *  des poids qui nomment une même forme ; absentes si aucune n'en donne. */
@@ -203,11 +207,11 @@ function formesDeTeteDuCombattant(c: Combatant, cat: Catalogue): Pick<PorteeDeCo
 
 /** Ce que porte `c`, ses armes au poing (`auPoing`) ou toutes rangées, `null` si son espèce n'a aucune race de rendu (#2993) : sa tête, ses armes tenues puis rangées,
  *  ses objets équipés qui revêtent des pièces (`piecesDeLObjet`), son armure (`armuresDuCombattant`), puis la tenue
- *  que son engagement a fixée (`Appearance.tenue`), sinon celle de sa faction pour sa carrière (`tenues`), sinon celle de
- *  sa carrière et de son culte, chaque pièce sous la variante qu'en porte cette tenue (`variantesPieces`, #6434), hors les pièces qu'elle masque (`sansLesPiecesMasquees`). Une pièce n'est portée qu'une fois, par le premier qui la revêt, et le couvre-chef de
+ *  que son engagement a fixée (`Appearance.tenue`), sinon son `habit` d'auteur, sinon celle de sa faction pour sa carrière (`tenues`), sinon celle de
+ *  sa carrière, à défaut celle que nomme son auteur, et de son culte, chaque pièce sous la variante qu'en porte cette tenue (`variantesPieces`, #6434), hors les pièces qu'elle masque (`sansLesPiecesMasquees`). Une pièce n'est portée qu'une fois, par le premier qui la revêt, et le couvre-chef de
  *  la tenue cède devant une pièce portée, masque appliqué, qui occupe la tête (`occupeLaTete`). Les formes de la tête viennent des Mutations. */
 export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus(), auPoing = true): PorteeDeComposition | null {
-  const race = raceDeRendu(c.species, cat);
+  const race = raceDeRendu(c, cat);
   if (!race) return null;
   const tete = ligneDeGardeRobe('tete', race.id, cat);
   const lues = armesDuCombattant(c, cat);
@@ -216,15 +220,16 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   const armures = armuresDuCombattant(c, armes, cat);
   const objets: ObjetPorte[] = [
     ...tenues.filter(({ arme }) => estUneVraieArme(arme)).map(({ arme, hand, mains }) => ({ nom: arme.trappingId ?? arme.label, trappingId: arme.trappingId, candidats: apparencesCandidates(arme, cat), prise: hand, mains, ...saTeinte(arme, cat) })),
-    ...rangees.filter(estUneVraieArme).map((w) => ({ nom: w.trappingId ?? w.label, trappingId: w.trappingId, candidats: apparencesCandidates(w, cat), ...rangementDerive(w, cat), ...saTeinte(w, cat) })),
+    ...rangees.filter(estUneVraieArme).map((w) => ({ nom: w.trappingId ?? w.label, trappingId: w.trappingId, candidats: apparencesCandidates(w, cat), mains: weaponHands(w, undefined, cat), ...rangementDerive(w, cat), ...saTeinte(w, cat) })),
     ...(c.items ?? [])
       .filter((i) => i.equipped && i.kind !== 'armor' && !armes.has(i.uid) && i.trappingId !== undefined && piecesDeLObjet(i.trappingId, undefined, cat).length > 0)
       .map((i) => ({ nom: i.trappingId!, trappingId: i.trappingId, candidats: [], ...saTeinte(i, cat) })),
     ...armures,
   ];
   const tenuesDeLaFaction: Readonly<Partial<Record<string, { id: string }>>> = entreeDe('factions', factionDe(c), cat)?.tenues ?? {};
-  const tenue = ligneDeGardeRobe('tenue', c.appearance?.tenue ?? tenuesDeLaFaction[c.career ?? '']?.id, cat)
-    ?? tenueDeLaCarriere(c.career, priestCult(c, cat), cat);
+  const dAuteur = apparenceDAuteur(c, cat), carriere = c.career ?? dAuteur.tenue;
+  const tenue = ligneDeGardeRobe('tenue', c.appearance?.tenue ?? dAuteur.habit?.id ?? tenuesDeLaFaction[carriere ?? '']?.id, cat)
+    ?? tenueDeLaCarriere(carriere, priestCult(c, cat), cat);
   const variantes = tenue?.variantesPieces;
   const { portees: apportees, rapport } = porteesDesObjets(objets, variantes, cat);
   const portees = sansLesPiecesMasquees(apportees, tenue);

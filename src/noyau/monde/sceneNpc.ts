@@ -172,6 +172,9 @@ export function pnjAuProfil(profil: string, id: string, cat: Catalogue = catalog
   return profilsStandardDe(collectionDuCatalogue('species', cat)).includes(profil) ? spawnEnemy({ ref: profil }, id, { x: 0, y: 0 }, sourceSansDe, undefined, cat) : undefined;
 }
 
+/** La créature `ref` du catalogue, montrée hors de toute scène sous l'id `id`. */
+export const creatureMontree = (ref: string, id: string, cat: Catalogue): Combatant => spawnEnemy({ ref }, id, { x: 0, y: 0 }, sourceSansDe, undefined, cat);
+
 /** UN PNJ SANS ENTITÉ DE SCÈNE, nommé par un preset du narratif (#671) — le vendeur d'un billet
  *  marchandé (`billetFlow`), la cible d'une intrigue (`intrigueFlow`) : sa fiche est celle du preset, aux dés de `des`,
  *  sous son libellé. `undefined` si le preset ne se résout pas. */

@@ -29,9 +29,10 @@ export interface RecrueDeCarriere<out L extends Livre = LivreVide> {
   espece?: IdDuJeu<'species', L>;
   plan?: IdDuJeu<'planDeCarriere', L>;
   budget: BudgetDEngagement;
-  /** Le sexe et la tenue de la garde-robe que la recrue fixe ; absents, ceux de sa faction (`withFaction`) ou de sa carrière.
+  /** Le sexe, la tenue de la garde-robe et la forme de ses objets que la recrue fixe ; absents, ceux de sa faction
+   *  (`withFaction`) ou de sa carrière, et la forme commune de l'objet.
    *  MyEdO/game#5215 */
-  apparence?: { sex?: Sexe; tenue?: IdDuJeu<'gardeRobe', L> };
+  apparence?: { sex?: Sexe; tenue?: IdDuJeu<'gardeRobe', L>; apparencesObjets?: Readonly<Record<string, { id: IdDuJeu<'apparence', L> }>> };
   /** LDB 17 l.9 ; LDB 18 l.46 */
   important?: true;
 }

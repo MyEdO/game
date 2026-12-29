@@ -537,7 +537,9 @@ export interface Plan {
 export interface EsquisseDuPlan { outil: 'etendue' | 'trace' | 'region'; motif: IdDeMotif | null; points: { x: number; y: number }[] }
 
 /** Le portrait d'un combattant : son corps, celui que l'hôte monte au plateau (`combattant`, son id), vu en buste. */
-export interface Portrait { type: 'portrait'; id: string; combattant: string }
+export interface Portrait { type: 'portrait'; id: string; combattant: string; plan?: PlanDuPortrait }
+/** Où se tient une figure de sa bande : `fond`, qui dépasse les autres ; `sol`, une bête à leurs pieds. */
+export type PlanDuPortrait = 'fond' | 'sol';
 
 export const portraitDe = (combattant: string): Portrait => ({ type: 'portrait', id: 'portrait', combattant });
 

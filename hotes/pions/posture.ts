@@ -53,14 +53,19 @@ export function postureDe(a: Attitude, s: Squelette): Deformation {
   };
 }
 
-/** La déformation d'un corps de squelette `s` planté face à qui le regarde : les pieds écartés de `ecart`, leurs pointes
- *  au dehors, la taille serrée sous des épaules larges. */
-export function deFace(ecart: number, s: Squelette): Deformation {
+/** La déformation d'un corps de squelette `s` planté d'aplomb face à qui le regarde : la tête, les épaules et le bassin sur
+ *  un même axe, les pieds écartés de `ecart`, leurs pointes au dehors, la taille serrée sous des épaules larges ; une jambe
+ *  au repos (`libre`, de -1 la gauche à 1 la droite, plus ou moins franchement), un peu plus ouverte et avancée. */
+export function deFace({ ecart, libre }: { ecart: number; libre: number }, s: Squelette): Deformation {
   return (x, y) => {
     const bas = borne(y / s.hanche, -0.2, 1), v = borne((y - s.hanche) / (s.epaule - s.hanche), 0, 1.2);
-    const cote = 2 * adoucie((x + 3) / 6) - 1, u = borne(x / s.largeur, -1, 1);
-    const pointe = 1.8 * borne(1 + y / 5) * u;
-    return [0.88 * x * (1 - 0.1 * Math.sin(Math.PI * borne(v)) + 0.1 * borne(v)) + cote * ecart * (1 - bas) + pointe, y];
+    const cote = 2 * adoucie((x + 3) / 6) - 1, pointe = 1.8 * borne(1 + y / 5) * borne(x / s.largeur, -1, 1);
+    /** De combien le point suit la jambe au repos, 0 sur l'autre. */
+    const repos = borne(cote * Math.sign(libre)) * Math.abs(libre);
+    return [
+      0.88 * x * (1 - 0.1 * Math.sin(Math.PI * borne(v)) + 0.1 * borne(v)) + cote * (ecart + 1.4 * repos) * (1 - bas) + pointe,
+      y + 1.4 * repos * (1 - borne(bas)),
+    ];
   };
 }
 
@@ -126,5 +131,7 @@ export function dessinDeforme(svg: string, f: Deformation): string {
   });
 }
 
+/** Où va chaque point d'une tête ou de sa coiffe tournée de trois quarts vers l'avant. */
+export const TROIS_QUARTS: Deformation = tournee(1.5, 8.5);
 /** Le dessin `svg` d'une tête ou de sa coiffe, tourné de trois quarts vers l'avant. */
-export const deTroisQuarts = (svg: string): string => dessinDeforme(svg, tournee(1.5, 8.5));
+export const deTroisQuarts = (svg: string): string => dessinDeforme(svg, TROIS_QUARTS);

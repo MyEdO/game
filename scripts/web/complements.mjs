@@ -25,13 +25,13 @@ const PAQUET = /-projet\.json$/;
 const CORPS_DU_PAQUET = ['scenes', 'worldMap'];
 
 /** Vide `donnee` de ses longs textes, de ses `JUSTIFICATIONS` et de ce qui se lit `A_LA_DEMANDE`, une `MARQUE` à leur place ; rend leurs
- *  valeurs, dans l'ordre où `completer` relit les marques : celles d'un objet, puis celles de ses enfants. Ce que la composition d'un
+ *  valeurs, dans l'ordre où `completer` relit les marques : celles d'un objet ou d'une liste, puis celles de ses enfants. Ce que la composition d'un
  *  catalogue recopie (`composer`) reste entier : un objet hors de toute liste, le premier niveau d'une entrée à variantes et de chacune
  *  (`remplacerLesChamps`). */
 export function sortir(donnee) {
   const valeurs = [];
   const visiter = (o, nom, enListe, recopie = Object.hasOwn(o, 'variants')) => {
-    const cles = enListe && !recopie && !Array.isArray(o) ? Object.keys(o).filter((k) => JUSTIFICATIONS.has(k) || A_LA_DEMANDE.has(k) || (typeof o[k] === 'string' && !NOMS.has(k) && o[k].length > LONG)) : [];
+    const cles = enListe && !recopie ? Object.keys(o).filter((k) => JUSTIFICATIONS.has(k) || A_LA_DEMANDE.has(k) || (typeof o[k] === 'string' && !NOMS.has(k) && o[k].length > LONG)) : [];
     for (const cle of cles) {
       valeurs.push(o[cle]);
       o[cle] = MARQUE;

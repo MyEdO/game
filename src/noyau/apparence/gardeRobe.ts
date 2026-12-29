@@ -8,7 +8,8 @@ import { ensembleDe, varianteDePiece } from '../../data/schemas/catalogue/garde-
 import { couleurDe } from '../../data/schemas/catalogue/apparences';
 import type { Slot } from '../../lib/palette';
 import type { CorpsDeRaceId, CorpsId, EmplacementId, HabilleDEnsemble } from '../../data/schemas/defs/apparence/garde-robe';
-import type { Allure } from '../../data/schemas/defs/apparence/raceAppearance';
+import type { Allure, Facture } from '../../data/schemas/defs/apparence/raceAppearance';
+import type { Couleurs } from '../../data/schemas/grammaire/valeurs/objets';
 import { garanti } from '../../lib/garanti';
 
 type EntreeDeGardeRobe = EntreeDuDataset<'gardeRobe'>;
@@ -69,14 +70,15 @@ export function dessinDuCorps({ id }: { id: CorpsId }, cat: Catalogue = catalogu
   return { svg, pointDeTete, sommet };
 }
 
-/** Le dessin d'une tête : son document SVG, au repère de la tête, son dessin de face s'il en a
- *  un autre, et le haut de son dessin. */
-export type DessinDeLaTete = Pick<LigneDeGardeRobe<'tete'>, 'svg' | 'svgDeFace' | 'sommet'>;
+/** Le dessin d'une tête : son document SVG, au repère de la tête, ses dessins de face s'il en a
+ *  d'autres, et le haut de son dessin. */
+export type DessinDeLaTete = Pick<LigneDeGardeRobe<'tete'>, 'svg' | 'visages' | 'visagesDeFace' | 'sommet'>;
 
 /** Le dessin de la tête `tete` de la garde-robe, sur une femme ou un homme (`sex`). MyEdO/game#6432 */
 export function dessinDeLaTete({ id }: { id: string }, cat: Catalogue = catalogueDuProcessus(), sex: 'M' | 'F' = 'M'): DessinDeLaTete {
-  const { svg, svgFeminin, svgDeFace, sommet } = garanti(ligneDeGardeRobe('tete', id, cat), id, 'tête de la garde-robe');
-  return { svg: (sex === 'F' && svgFeminin) || svg, ...(svgDeFace === undefined ? {} : { svgDeFace }), sommet };
+  const { svg, visages, svgFeminin, visagesFeminins, visagesDeFace, sommet } = garanti(ligneDeGardeRobe('tete', id, cat), id, 'tête de la garde-robe');
+  const femme = sex === 'F' && svgFeminin !== undefined, autres = femme ? visagesFeminins : visages;
+  return { svg: femme ? svgFeminin : svg, ...(autres === undefined ? {} : { visages: autres }), ...(visagesDeFace === undefined ? {} : { visagesDeFace }), sommet };
 }
 
 /** Le dessin d'une coiffure : son document SVG au repère de la coiffure et le haut de son dessin, absents pour une
@@ -122,14 +124,24 @@ export function dessinDuCorpsDeRace({ id }: { id: CorpsDeRaceId }, cat: Catalogu
   return { dessins, flancs, ...(bras && { manches: bras }), ...(mains && { mains }), ...(griffes && { griffes }) };
 }
 
-/** La silhouette d'une race de rendu : son allure (`debout` sans allure déclarée), la coiffure que porte chaque sexe et
- *  le dessin de son corps (`dessinDuCorpsDeRace`), absent sans corps de race. */
-export type SilhouetteDeLaRace = { allure: Allure; coiffures: NonNullable<EntreeDuDataset<'raceAppearance'>['coiffures']>; corps?: DessinDuCorpsDeRace };
+/** La couleur `#rrggbb` de chaque emplacement de palette (`SLOTS`) qu'une palette colore. */
+export type Palette = Partial<Record<Slot, string>>;
+
+/** La palette de `couleurs`, chacune résolue au nuancier sous `cat` (`couleurDe`), à étaler : absente sans couleur. */
+export function paletteDesCouleurs(couleurs: Couleurs, cat: Catalogue): { palette?: Palette } {
+  const entrees = Object.entries(couleurs) as [Slot, { id: string } | undefined][];
+  const palette: Palette = Object.fromEntries(entrees.flatMap(([slot, c]) => (c ? [[slot, couleurDe(c.id, cat)!.couleur]] : [])));
+  return Object.keys(palette).length ? { palette } : {};
+}
+
+/** La silhouette d'une race de rendu : son allure (`debout` sans allure déclarée), la coiffure que porte chaque sexe,
+ *  le dessin de son corps (`dessinDuCorpsDeRace`), absent sans corps de race, la facture de ses armes et ses couleurs. */
+export type SilhouetteDeLaRace = { allure: Allure; coiffures: NonNullable<EntreeDuDataset<'raceAppearance'>['coiffures']>; corps?: DessinDuCorpsDeRace; facture?: Facture } & ReturnType<typeof paletteDesCouleurs>;
 
 /** La silhouette de la race de rendu `race`. MyEdO/game#6432 #6464 */
 export function silhouetteDeLaRace({ id }: { id: string }, cat: Catalogue = catalogueDuProcessus()): SilhouetteDeLaRace {
-  const { allure, coiffures, corps } = garanti(entreeDe('raceAppearance', id, cat), id, 'race de rendu');
-  return { allure: allure ?? 'debout', coiffures: coiffures ?? {}, ...(corps && { corps: dessinDuCorpsDeRace(corps, cat) }) };
+  const { allure, coiffures, corps, facture, couleurs } = garanti(entreeDe('raceAppearance', id, cat), id, 'race de rendu');
+  return { allure: allure ?? 'debout', coiffures: coiffures ?? {}, ...(corps && { corps: dessinDuCorpsDeRace(corps, cat) }), ...(facture && { facture }), ...paletteDesCouleurs(couleurs ?? {}, cat) };
 }
 
 export function emblemeDuPorteur(

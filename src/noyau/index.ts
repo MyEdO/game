@@ -152,7 +152,7 @@ export { findCritEntrySuffered, type CritiqueDuCombattant } from '../engine/crit
 export { critiquesEnVigueur, entreeDuCritiqueDeNavire, estRafistole } from '../engine/critiquesAuRegistre';
 export type { CritiqueDuNavire } from '../engine/shipCritical';
 export type { CritiqueDeStructure } from '../engine/structureCritical';
-export { SIZE_LABEL } from '../engine/size';
+export { SIZE_LABEL, sizeGap } from '../engine/size';
 export type { IncidentDuCoup, IssueDuGroupe, ToucheDuCoup } from '../engine/combat';
 export { strandingPenalty } from '../engine/seaPerils';
 export {
@@ -405,6 +405,7 @@ export {
   type DessinDeLaPiece,
   type SilhouetteDeLaRace,
   type EmblemeResolu,
+  type Palette,
 } from './apparence/gardeRobe';
 export type { GabaritResolu } from './apparence/gabarit';
 export {
@@ -420,7 +421,6 @@ export {
   presetDeComposition,
   type CoiffureEtPieces,
   type Composition,
-  type Palette,
   type LectureAuSchema,
   type Portee,
   type PorteeDeComposition,
@@ -761,7 +761,7 @@ export { ciblesDAncreDeBataille } from './massBattleFlow';
 export { allMusicDefs } from '../data/schemas/sons/musique';
 export { BORNES_D_OUVERTURE, DEFAUTS_D_OUVERTURE } from './sceneEdit/architecture';
 export { toitureEffective } from './sceneEdit/toitures';
-export { ficheDEntite, ficheNommee, nomDEntite } from './monde/sceneNpc';
+export { creatureMontree, ficheDEntite, ficheNommee, nomDEntite } from './monde/sceneNpc';
 export { libelleDuBord } from './monde/fireArc';
 export { ambitionsDeLaPartie, objetDuNarratif, objetsInstanciablesDuProjet, presetDuNarratif } from './monde/resolveursDuNarratif';
 export {
