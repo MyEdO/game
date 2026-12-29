@@ -109,16 +109,12 @@ function fouler({ libre, passages, etroits, departs }: ReturnType<typeof parcour
     if (piece !== undefined) { pieces.add(piece); aVoir.delete(piece); }
     file.push({ p: vers, y, maille });
   };
-  for (let i = 0; i < file.length && !fini(); i++) {
-    const ici = file[i], gx = Math.round(ici.p.x / MAILLE_M), gy = Math.round(ici.p.y / MAILLE_M);
+  /** Les pas de la maille large, et ceux qui joignent un nœud serré ou suivent un passage. */
+  const parGrandsPas = (ici: typeof file[number]) => {
+    const gx = Math.round(ici.p.x / MAILLE_M), gy = Math.round(ici.p.y / MAILLE_M);
     for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) visiter(ici, { x: (gx + dx) * MAILLE_M, y: (gy + dy) * MAILLE_M });
-    // La maille fine se cale sur le nœud serré : une bande large d'un pas y passerait entre deux nœuds du monde.
-    for (const p of ici.maille ? [ici.maille] : etroits) if (Math.hypot(p.x - ici.p.x, p.y - ici.p.y) < ABORD_ETROIT_M) for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++)
-      visiter(ici, { x: p.x + (Math.round((ici.p.x - p.x) / PAS_DE_PLACE_M) + dx) * PAS_DE_PLACE_M, y: p.y + (Math.round((ici.p.y - p.y) / PAS_DE_PLACE_M) + dy) * PAS_DE_PLACE_M }, true, p);
     // Droit d'un nœud serré à ce qui l'entoure, et l'inverse, comme `desservir` joint ses volées.
     for (const p of etroits) if (p !== ici.p && Math.hypot(p.x - ici.p.x, p.y - ici.p.y) < PORTEE_DROITE_M) visiter(ici, p);
-    if (etroits.includes(ici.p)) for (let dx = -RANGS_DROITS; dx <= RANGS_DROITS; dx++) for (let dy = -RANGS_DROITS; dy <= RANGS_DROITS; dy++)
-      if (Math.hypot(dx, dy) <= RANGS_DROITS) visiter(ici, { x: ici.p.x + dx * PAS_DE_PLACE_M, y: ici.p.y + dy * PAS_DE_PLACE_M }, true, ici.p);
     const proches: { chaine: Point[]; j: number }[] = [];
     unNoeud(ici.p, ici.p, (n) => { proches.push(n); return false; });
     for (const { chaine, j } of proches) if (Math.hypot(chaine[j].x - ici.p.x, chaine[j].y - ici.p.y) <= PORTEE_D_UN_NOEUD_M) visiter(ici, chaine[j]);
@@ -127,7 +123,16 @@ function fouler({ libre, passages, etroits, departs }: ReturnType<typeof parcour
       if (j > 0) visiter(ici, chaine[j - 1], false);
       if (j < chaine.length - 1) visiter(ici, chaine[j + 1], false);
     }
-  }
+  };
+  const parPasFins = (ici: typeof file[number]) => {
+    // La maille fine se cale sur le nœud serré : une bande large d'un pas y passerait entre deux nœuds du monde.
+    for (const p of ici.maille ? [ici.maille] : etroits) if (Math.hypot(p.x - ici.p.x, p.y - ici.p.y) < ABORD_ETROIT_M) for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++)
+      visiter(ici, { x: p.x + (Math.round((ici.p.x - p.x) / PAS_DE_PLACE_M) + dx) * PAS_DE_PLACE_M, y: p.y + (Math.round((ici.p.y - p.y) / PAS_DE_PLACE_M) + dy) * PAS_DE_PLACE_M }, true, p);
+    if (etroits.includes(ici.p)) for (let dx = -RANGS_DROITS; dx <= RANGS_DROITS; dx++) for (let dy = -RANGS_DROITS; dy <= RANGS_DROITS; dy++)
+      if (Math.hypot(dx, dy) <= RANGS_DROITS) visiter(ici, { x: ici.p.x + dx * PAS_DE_PLACE_M, y: ici.p.y + dy * PAS_DE_PLACE_M }, true, ici.p);
+  };
+  // Les pas fins attendent que les grands n'aillent plus nulle part.
+  for (let i = 0, j = 0; j < file.length && !fini();) if (i < file.length) parGrandsPas(file[i++]); else parPasFins(file[j++]);
   return { pieces, passages: passages.map(({ id, chaine, cotes, pieds }) => ({ id, foules: chaine.map((p, i) => clesDe(p, pieds[i] ?? cotes[i]).some((c) => vus.has(c))) })) };
 }
 

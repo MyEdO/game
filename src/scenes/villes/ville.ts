@@ -4,6 +4,7 @@ import { LISTES_DU_TERRAIN, refusDesCourbes, type ListeDuTerrain } from '../../d
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
 import { villeSchema } from '../../data/schemas/defs-scenes/ville';
 import { sceneMetresPerTile } from '../../geometry/grid';
+import { boiteDe } from '../../geometry/indexDeBoites';
 import { doublonDeVille, messageDuDoublon } from '../../lib/doublonsDeVille';
 import { nextEntityId } from '../../lib/entityId';
 import { tableTotale } from '../../lib/tableTotale';
@@ -32,10 +33,13 @@ export function lireVille(brut: unknown, cat: Catalogue) {
   return ville;
 }
 
+/** Jusqu'où (m) d'un secteur une maison ferme encore ses cours. */
+const COUR_AU_PLUS_M = 40;
 /** Les contours au sol des maisons hors du secteur `secteur`, en cases : ceux de ses voisines ferment ses cours. */
 export function autourDuSecteur(ville: ReturnType<typeof lireVille>, secteur: string, cat: Catalogue) {
-  const m = sceneMetresPerTile(cat['semences-de-scene.json']);
-  return ville.secteurs.filter((s) => s.id !== secteur).flatMap((s) => s.emprises.map((e) => contourAuNiveau(e, 0, m)));
+  const m = sceneMetresPerTile(cat['semences-de-scene.json']), ici = ville.secteurs.find((s) => s.id === secteur)!;
+  const { x0, y0, x1, y1 } = boiteDe(ici.emprises.flatMap((e) => e.contour), COUR_AU_PLUS_M / m);
+  return ville.secteurs.filter((s) => s !== ici).flatMap((s) => s.emprises.filter(({ contour }) => contour.some((p) => p.x > x0 && p.x < x1 && p.y > y0 && p.y < y1)).map((e) => contourAuNiveau(e, 0, m)));
 }
 
 export function scenarioDeVille(ville: ReturnType<typeof lireVille>, secteur?: string): TestScenario {
