@@ -7,7 +7,9 @@ import type { SpellData } from '../data';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Banc } from './banc.testkit';
 import { advanceTurn } from './combat/passageDuTour';
+import { verserLesReserves } from './combatDeTest.testkit';
 import { sourcesDesSoinsTenus } from './effets/soins';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { cat, finDuRound, jouer, lancer, loin, lu, mage, ouvrir, pion, tourDe } from './sortsJoues.testkit';
 
@@ -106,6 +108,14 @@ describe('ce qui interrompt la prière', () => {
   it('une Action de plus, au tour même où il la commence', () => {
     const b = enPriere(true, 0, porteur({ op: 'actionSupplementaire' }));
     b.getState().prendreLActionDePlus();
+    expect([b.getState().battle!.acted, b.getState().scheduledEffects]).toEqual([false, []]);
+  });
+  it('une Action achetée à la réserve d’Avantage (AA 11 l.38)', () => {
+    const b = enPriere();
+    reglerLaPartie('combat-aa-avantage-groupe', true);
+    verserLesReserves(b, 9, 0);
+    b.setState((s) => ({ battle: { ...s.battle!, acted: true } }));
+    b.getState().acheterUneAction();
     expect([b.getState().battle!.acted, b.getState().scheduledEffects]).toEqual([false, []]);
   });
   it.each([true, false])('une Action immédiate hors de son tour, dans le même Round, prise : %s', (acted) => {
