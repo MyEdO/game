@@ -67,7 +67,7 @@ function enclume(banc: Banc): number[] {
   const epee = lui(banc).items!.find((i) => i.trappingId === 'epee')!;
   pratiquer(banc.getState, lui(banc).id, 'graver-une-rune', { itemUid: epee.uid, qualites: [DECOUPE] });
   pratiquer(banc.getState, lui(banc).id, 'graver-une-rune');
-  return activiteOuverte(banc.getState())!.mods!.filter((m) => m.ref?.id === 'enclume-du-destin').map((m) => m.value);
+  return activiteOuverte(banc.getState())!.mods.filter((m) => m.ref?.id === 'enclume-du-destin').map((m) => m.value);
 }
 
 /** Les Faveurs dues du graveur, leur niveau et leur créancier. */
