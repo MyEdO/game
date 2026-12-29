@@ -116,7 +116,7 @@ import {
   difficultyText,
   type TrajetEnVue,
   isPrayerFamily,
-  maladieDeclaree,
+  mauxDe,
 } from '../noyau/index';
 import { bibliothequeDe, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { careerLabelFor, refLabel } from '../data/schemas/catalogue/libelles';
@@ -396,12 +396,6 @@ export function etatsEnPuces(c: Pick<Combatant, 'conditions' | 'bodyShape' | 'al
     }),
   ];
 }
-
-/** Les séquelles et les maladies déclarées que porte `c`, chacune sous son id de puce. */
-export const mauxDe = (c: Combatant, cat: Catalogue) => [
-  ...(c.traumas ?? []).filter((x) => !x.cosmetic).map((x) => [`sequelle/${x.uid}`, renvoyable('traumas', x.traumaId ?? x.critiqueId, x.label, cat)] as const),
-  ...(c.diseases ?? []).filter(maladieDeclaree).map((x) => [`maladie/${x.id}`, renvoyable('maladies', x.id, refLabel('maladies', { id: x.id }, undefined, cat), cat)] as const),
-];
 
 /** Les réserves de Points de `c`, une puce par champ (`reserve/<champ>`, `RESERVES`), sans double, celles qu'il a : sur
  *  un Test (`test`), la Chance et les champs que son modèle lit pour la Résilience et la Détermination ; sur sa fiche, le

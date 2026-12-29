@@ -246,7 +246,6 @@ export {
   ventDuDomaine,
   leDieuReprouveLePort,
 } from '../engine/magic';
-export { maladieDeclaree } from '../engine/passifsDeMaladie';
 export { formatDiseaseTime, sansEcheance } from '../engine/disease';
 export { corruptionThreshold } from '../engine/corruption';
 export { HEAL_SKILL, actesDeSoin, libelleDeLActe, retraitParSoins, type HealMode } from '../engine/healing';
@@ -835,6 +834,7 @@ export {
   fenetreDuSoin,
   infirmerieEnVue,
 } from './soin';
+export { maladieDeclaree } from '../engine/passifsDeMaladie';
 export { difficultyText } from './difficultyText';
 export { expositionEnJeu } from './corruptionFlow';
 export { fenetreDeDefense } from './fenetreDeDefense';
@@ -845,6 +845,7 @@ export {
   ficheDuPorteur,
   iconeDeLObjet,
   foiDe,
+  mauxDe,
   porteurDeLaFiche,
   renvoyable,
   type EntreeDeLaFiche,
@@ -1031,7 +1032,8 @@ export { activiteDuChangement } from './verdictsDInterlude/accueil';
 export { seDonneDOffice } from './verdictsDInterlude/cibles';
 export { batailleEnVue } from './batailleEnVue';
 export { reposEnVue, type ReposEnVue } from './reposEnVue';
-export { LIBELLES_DE_CHAMBRE, TITRE_DE_LA_NUIT, gesteDuRepos, nuitsDeTroupe, refusDuRepos, type NuitDeTroupe } from './restFlow';
+export { LIBELLES_DE_CHAMBRE, TITRE_DE_LA_NUIT, gesteDuRepos, refusDuRepos } from './restFlow';
+export { nuitsDeTroupe, type NuitDeTroupe } from './reposEnVue';
 export { gesteDeLaisserPasserLeTemps } from './horloge';
 export { fenetreDuButin, REGLAGES_DU_BUTIN } from './fenetreDuButin';
 export { fenetreDeDetermination } from './determinationDuJet';

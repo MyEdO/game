@@ -3,6 +3,7 @@
  * marché et ce qu'il a rencontré en chemin.
  */
 import { lieuDuGroupe, MINUTES_PER_DAY, type EntreeDuJournal } from '../noyau/index';
+import { garanti } from '../lib/garanti';
 import { listeEt, t } from '../i18n';
 import { libelleDeLObjetPossede } from './journal';
 import type { PartieDeLHote } from './jouerLeJeu';
@@ -40,7 +41,7 @@ export function bilanDeLaRoute(s: Partie, route: RoutePrise, entrees: readonly E
   const jours = Math.ceil((s.gameTime - route.minute) / MINUTES_PER_DAY), vues = entrees.filter((e) => !e.ailleurs);
   const epreuves = [...new Set(vues.flatMap((e) => (e.sorte === 'donnee' && e.detail?.nature === 'rangeeCommune' ? [e.detail.libelle] : [])))];
   return {
-    titre: t('ecran.depart.arrivee', { lieu: lieuDuGroupe(s)?.label ?? '' }), sous: t(jours > 1 ? 'ecran.depart.duree' : 'ecran.depart.dureePourUn', { jours }),
+    titre: t('ecran.depart.arrivee', { lieu: garanti(lieuDuGroupe(s), 'groupe', 'lieu d’arrivée').label }), sous: t(jours > 1 ? 'ecran.depart.duree' : 'ecran.depart.dureePourUn', { jours }),
     depart: t('ecran.depart.bourseAuDepart'), epreuves: epreuves.map((nom) => ({ nom, dit: coutDeLEpreuve(vues, nom) })),
   };
 }

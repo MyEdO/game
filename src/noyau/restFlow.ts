@@ -22,7 +22,6 @@
  *    engine/exposure) selon `expositionDeLaNuit` (combat/meteo) ;
  *  - Faim (LDB 18 l.337-343) : un héros sans pitance ne récupère pas (engine/provisions).
  */
-import { catalogueDu } from '../engine/catalogueDu';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { z } from 'zod';
 import type { IconId } from '../data/schemas/icons';
@@ -548,7 +547,7 @@ const UPKEEP_STEP_ICON: Record<string, IconId> = {
 /** La table des suites de la bête négligée (`tables.json`). AA 09 l.15 */
 const ANIMAL_NEGLIGE_SUITE = 'animal-neglige-suite';
 /** La table des voleurs de la chambre commune (`tables.json`), et la règle qui l'ouvre. LDB 66 l.26 */
-const VOLEURS = 'voleurs-de-la-chambre-commune';
+export const VOLEURS = 'voleurs-de-la-chambre-commune';
 /** Le libellé et l'icône de l'étape de chaque table de la nuit (`tirerLaTableDeLaNuit`). */
 const TABLES_DE_LA_NUIT = {
   [ANIMAL_NEGLIGE_SUITE]: { label: 'step.animalNegligeSuite', icon: 'voyage/en-selle' },
@@ -896,7 +895,7 @@ const QUALITE_DU_REPOS = {
 } as const satisfies Record<QualiteDeRepos, { prix: number; courante: number }>;
 
 /** Les lits et le prix (en chambres privées) de chaque couchage en chambre. LDB 66 l.28 ; TAV 18 l.29-31 */
-const CHAMBRES = { chambre: { lits: 2, prix: 1 }, grande: { lits: 4, prix: 2 }, belle: { lits: 2, prix: 2 } } as const satisfies Record<CouchageEnChambre, { lits: number; prix: number }>;
+export const CHAMBRES = { chambre: { lits: 2, prix: 1 }, grande: { lits: 4, prix: 2 }, belle: { lits: 2, prix: 2 } } as const satisfies Record<CouchageEnChambre, { lits: number; prix: number }>;
 
 /** LDB 66 l.12-16, l.28 */
 const SERVICES_DU_REPOS: Record<CouchageDuRepos['id'], { id: string; multiplicateur: number; lits?: number; risqueDuRepas?: boolean }> = {
@@ -921,7 +920,7 @@ export const couchageDuRepos = (p: Pick<PendingRest, 'couchages'>, id: CouchageD
 /** Le couchage en chambre de l'appariement de troupe (`appariementEnChambres`) : le premier de `CHAMBRES` que la nuit
  *  offre. */
 const chambreDeTroupe = (p: Pick<PendingRest, 'couchages'>): CouchageEnChambre | undefined => COUCHAGES_EN_CHAMBRE.find((o) => couchageDuRepos(p, o));
-const COUCHAGES_EN_CHAMBRE = Object.keys(CHAMBRES) as CouchageEnChambre[];
+export const COUCHAGES_EN_CHAMBRE = Object.keys(CHAMBRES) as CouchageEnChambre[];
 /** Le libellé d'une chambre prise et d'une chambre neuve, par couchage. */
 export const LIBELLES_DE_CHAMBRE = {
   chambre: { prise: 'rf.chambre', neuve: 'rf.chambreNeuve' },
@@ -1143,45 +1142,6 @@ function nuitParDefaut(s: Jeu & CatalogueDeLaPartie, nuit: Omit<PartsDeLaNuit, '
   const nuits = [toits, sansChambre.filter((c) => c === 'dehors').map((c) => () => c)].flatMap((couchages) => rangs.flatMap((k) => couchages.map((couchage) =>
     Object.fromEntries(vivants.map((h, i) => [h.id, { lodging: couchage(h), food: pitances[i][Math.min(k, pitances[i].length - 1)] }])))));
   return nuits.find((perHero) => !refusDuMontant(s, restCost({ ...nuit, perHero }, party, cat))) ?? nuits[nuits.length - 1];
-}
-
-/** Une nuit que tout le groupe passe sous le même toit : le couchage et la pitance de chacun, les chambres prises, les mets servis à qui
- *  n'a pas mangé (`null` : tous ont mangé), la chance d'y tomber malade en pour cent, si des
- *  voleurs y passent, sa note et la raison qui empêche de la payer. */
-export interface NuitDeTroupe {
-  toit: CouchageSansChambre | CouchageEnChambre;
-  chambres: number;
-  perHero: PendingRest['perHero'];
-  mets: RestFood | null;
-  risque: number;
-  voleurs: boolean;
-  cout: Money;
-  refus: RaisonDuRefus | null;
-}
-
-/** Les nuits de troupe que le lieu offre à la nuit à régler : une par couchage, chacun à la première pitance du lieu qu'on y sert ; la
- *  chambre à plus de lits que la privée ne s'offre qu'à qui l'emplit mieux qu'elle. PUR. MyEdO/game#7967 */
-export function nuitsDeTroupe(s: Jeu & Partial<CatalogueDeLaPartie>): NuitDeTroupe[] {
-  const p = s.pendingRest, cat = catalogueDu(s);
-  if (!p) return [];
-  const vivants = s.party.filter((h) => !h.dead && p.perHero[h.id]);
-  const mets = foodOptions(s, p, s.party, cat);
-  const enChambre = COUCHAGES_EN_CHAMBRE.filter((c) => couchageDuRepos(p, c) && (CHAMBRES[c].lits <= CHAMBRES.chambre.lits || vivants.length > CHAMBRES.chambre.lits));
-  const toits: { toit: NuitDeTroupe['toit']; lits: Record<string, RestLodging> }[] = [
-    ...enChambre.map((toit) => ({ toit, lits: appariementEnChambres(vivants, toit) })),
-    ...lodgingOptions(p).map((toit) => ({ toit, lits: Object.fromEntries(vivants.map((h) => [h.id, toit])) })),
-  ];
-  return toits.map(({ toit, lits }) => {
-    const [servi] = mets.filter((m) => toit !== 'dehors' || m !== 'repas');
-    const aMange = (h: Combatant) => p.jours === 1 && h.hunger?.coveredDay === true;
-    const perHero = Object.fromEntries(vivants.map((h) => [h.id, { lodging: lits[h.id], food: aMange(h) ? 'rien' as const : servi }]));
-    const cout = restCost({ ...p, perHero }, s.party, cat);
-    return {
-      toit, chambres: new Set(Object.values(lits)).size, perHero, mets: vivants.every(aMange) ? null : servi,
-      risque: Math.max(0, ...Object.values(perHero).flatMap((cfg) => risquesDesCouchages(p, cfg).map((r) => r.pourcent))),
-      voleurs: toit === 'commune' && regle(VOLEURS, cat), cout, refus: toBrass(cout) > 0 ? refusDuMontant(s, cout) : null,
-    };
-  });
 }
 
 /** Ouvre la modale de Repos avec une OFFRE de lieux (effet, halte de voyage, bouton de Repos).

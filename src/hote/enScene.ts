@@ -43,6 +43,7 @@ import {
   metierEnVue,
   MINUTES_PER_DAY,
   nomEnVue,
+  mauxDe,
   nuitsDeTroupe,
   objectifEnTete,
   objectifsDeLaPartie,
@@ -92,7 +93,6 @@ import { garanti } from '../lib/garanti';
 import { chargeDuMembre, type ChargeDuMembre } from './charge';
 import { annonceDeLAffiche, repliqueDuPorteParole, titreDeLAffiche } from './ecran/lieu';
 import type { Jeu as JeuDeLHote } from './elements';
-import { mauxDe } from './fiche';
 import { recruesParMetier } from './fondation';
 import type { CoupJoue } from './jouerLeJeu';
 import { repliqueDite } from './nouvelles';

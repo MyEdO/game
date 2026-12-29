@@ -9,7 +9,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene, type Scene } from './monde/scene';
 import { toBrass } from '../engine/money';
 import { totalDesBourses } from './bourseFlow';
-import { nuitsDeTroupe } from './restFlow';
+import { nuitsDeTroupe } from './reposEnVue';
 import { exposesAuRisque } from './cascade.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
