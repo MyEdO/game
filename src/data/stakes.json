@@ -3918,7 +3918,7 @@
     "type": "stakes",
     "label": "Franchir son Obstacle",
     "cascade": "combat",
-    "template": "Franchis : {franchis}. À franchir pour l’emporter : {requis} sur {coureurs}.",
+    "template": "Franchis : {franchis}. Il en faut {requis} sur {coureurs}. {sinon}",
     "form": "descripteur",
     "rule": {
       "id": "poursuite",

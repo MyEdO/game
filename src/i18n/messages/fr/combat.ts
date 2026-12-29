@@ -356,6 +356,8 @@ export const combat = {
   'pursuit.titreRattrapes': 'Poursuite — rattrapés !',
   'pursuit.titreSemes': 'Poursuite — semés !',
   'pursuit.titreOppose': 'La poursuite',
+  'pursuit.sinon.fleeing': 'En dessous, ils vous rattrapent.',
+  'pursuit.sinon.pursuing': 'En dessous, ils vous échappent.',
   'pursuit.titreObstacles': 'Poursuite — les Obstacles',
   'pursuit.facteur.oppose': 'Test opposé remporté',
   'pursuit.facteur.terrain': 'terrain favorable',

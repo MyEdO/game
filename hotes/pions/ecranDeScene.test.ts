@@ -58,7 +58,7 @@ function aLEcran(montre = true) {
     const de = banc.getState().partyPos.x;
     banc.setState({ partyPos: { x, y: 5 } });
     const chemin = Array.from({ length: Math.abs(x - de) + 1 }, (_, i) => ({ x: de + i * Math.sign(x - de), y: 5, z: 0 }));
-    ecran.montrer(etat(), { scene: { ...enScene(etat())!, ...scene }, bourse: { argent: { gold: 2, silver: 0, brass: 0 }, precision: null }, outils: [], equipe: [], pied: [], mener: null, fenetre, nouvelles: [], trouvaille: null, fouille: null, refus: null, chapitre: null, metier: null, choix: null, changer: null }, chemin);
+    ecran.montrer(etat(), { scene: { ...enScene(etat())!, ...scene }, bourse: { argent: { gold: 2, silver: 0, brass: 0 }, precision: null }, outils: [], equipe: enScene(etat())!.equipe.map((m) => ({ ...m, attrs: '' })), pied: [], mener: null, fenetre, nouvelles: [], trouvaille: null, fouille: null, refus: null, chapitre: null, metier: null, choix: null, changer: null }, chemin);
   };
   if (montre) montrer(2);
   const meneur = () => { const el = racine.querySelector<HTMLElement>('.pion.camp-heros')!; return [parseFloat(el.style.left), el.classList.contains('marche')] as const; };
@@ -132,7 +132,7 @@ it('les sorties se tiennent au-dessus de la frise du groupe et des gestes du lie
   vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(1080);
   vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(240);
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-    return this.matches('.gs-equipe') ? FRISE : this.matches('.gs-lieu') ? LIEU : new DOMRect();
+    return this.matches('.gs-equipe > *') ? FRISE : this.matches('.gs-lieu') ? LIEU : new DOMRect();
   });
   const { racine, montrer } = aLEcran();
   racine.style.fontSize = '21px';

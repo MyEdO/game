@@ -222,8 +222,9 @@ export function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Comb
   };
 }
 
-/** Les refus qui ferment un candidat sans le retirer de la barre : il y reste, sa raison dite. EW 16 l.29-31 ; EW 19 l.5-7 */
-const REFUS_DITS: ReadonlySet<RaisonDuRefus['motif']> = new Set(['pieceDejaTiree', 'pieceHorsService', 'pieceCoincee', 'vehiculeEpave', 'reserveDuVehicule', 'stationDejaServie', 'vehiculeArrete', 'vehiculeDejaAvance', 'tropGrandPourLaPlace', 'allieRetenu', 'embarquementCapacite']);
+/** Les refus qui ferment une offre ou son candidat sans les retirer de la barre : ils y restent, leur raison dite. EW 16 l.29-31 ;
+ *  EW 19 l.5-7 ; MyEdO/game#7967 */
+const REFUS_DITS: ReadonlySet<RaisonDuRefus['motif']> = new Set(['horsDIssue', 'pieceDejaTiree', 'pieceHorsService', 'pieceCoincee', 'vehiculeEpave', 'reserveDuVehicule', 'stationDejaServie', 'vehiculeArrete', 'vehiculeDejaAvance', 'tropGrandPourLaPlace', 'allieRetenu', 'embarquementCapacite']);
 
 /** Les parts de l'économie du tour montrées en emplacements fixes : les plaques de l'Action et le coin du tour. */
 const EMPLACEMENTS_FIXES: ReadonlySet<string> = new Set(['action', 'aucun']);
@@ -283,8 +284,8 @@ function tourTenu(raison: string, sorties: Bouton[]): Choix {
  *  elle est armée ; rangées par la part de l'économie du tour qu'elles prennent, chaque part un choix qui la nomme une
  *  fois, au dessin de sa part (`DESSINS_DES_PARTS`), en `alerte` quand l'une de ses offres est armée, celles qui n'en
  *  prennent aucune (la fin du tour) sous le tour. Les parts aux emplacements fixes (`EMPLACEMENTS_FIXES`) gardent leurs
- *  offres fermées, refusées avec leur raison ; une autre part ne porte que ses offres ouvertes et n'est pas projetée sans
- *  elles. Une offre qui s'offre par candidat (le sort, l'arme, l'attaque de trait) est un choix à elle, au dessin de son
+ *  offres fermées, refusées avec leur raison ; une autre part ne porte que ses offres ouvertes ou fermées d'un refus dit (`REFUS_DITS`), et n'est pas projetée
+ *  sans elles. Une offre qui s'offre par candidat (le sort, l'arme, l'attaque de trait) est un choix à elle, au dessin de son
  *  action, de son nom court (`nomDePastille`), ouvert sur une page au nom de son action (ce que la liste demande), en `alerte` quand l'un de ses candidats est armé, sous sa part, en liste au-delà de `CHOIX_EN_BOUTONS`
  *  candidats ouverts : chaque candidat ouvert un bouton qui le nomme et joue son geste, ouvert sur la page de son sort
  *  (`ficheDuSort`) ou de sa munition, son stock (`unitesDeLObjet`) en exemplaires comme un objet du héros (`nombre`) ; sans candidat ouvert, ni fermé d'un refus dit (`REFUS_DITS`), elle n'est
@@ -335,7 +336,7 @@ export function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c
   };
   return [...new Set(offres.map((o) => o.economie))].flatMap((e): Choix[] => {
     const part = offres.filter((o) => o.economie === e);
-    const uniques = part.filter((o) => !o.candidats.length && o.geste && (EMPLACEMENTS_FIXES.has(e) || o.refus === null));
+    const uniques = part.filter((o) => !o.candidats.length && o.geste && (EMPLACEMENTS_FIXES.has(e) || o.refus === null || REFUS_DITS.has(o.refus.motif)));
     return [
       ...(uniques.length ? [partDuTour(e, uniques.map(bouton))] : []),
       ...part.filter((o) => o.candidats.length).flatMap(parCandidat),

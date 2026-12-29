@@ -598,6 +598,10 @@ function tenterAuSite(get: Get, set: Set, compagnie: IdDeCompagnie, defs: readon
  *  défenses vaincues. */
 const entreDeuxVisites = (site: EtatDuSite, lieu: IdDeLieu): EtatDuSite => ({ lieu, rangee: site.rangee, surPiste: site.surPiste, closes: site.closes, ...defensesVaincues(site) });
 
+/** La visite du groupe close : ce que son site garde, à son lieu (`entreDeuxVisites`) ; rien sans site. PUR. */
+export const visiteClose = ({ site, sitesVisites }: Pick<EtatDeJeu, 'site' | 'sitesVisites'>): Partial<Pick<EtatDeJeu, 'site' | 'sitesVisites'>> =>
+  (site ? { site: null, ...(site.lieu ? { sitesVisites: { ...sitesVisites, [site.lieu]: entreDeuxVisites(site, site.lieu) } } : {}) } : {});
+
 /** Les sites visités `visites`, celui du lieu `lieu` oublié. */
 export const sansLeSite = (lieu: IdDeLieu, { [lieu]: _passee, ...restent }: Jeu['sitesVisites']): Jeu['sitesVisites'] => restent;
 
@@ -707,13 +711,9 @@ export function creerActionsDesSites(get: Get, set: Set) {
     quitterLeSite: () => {
       const refus = refusDeChangerDeSite(get()) ?? (get().site ? null : { motif: 'horsSite' });
       if (refus) return void refuserGeste(get, set, refus);
-      const { site, sitesVisites } = get();
-      if (!site) return;
-      const { lieu } = site;
       const partis = griefsSansReponseDuGroupe(get()).filter(({ grief }) => !grief.parti && activityById(grief.poursuite, get().catalogue)?.poursuite?.expedition);
       set({
-        site: null,
-        ...(lieu ? { sitesVisites: { ...sitesVisites, [lieu]: entreDeuxVisites(site, lieu) } } : {}),
+        ...visiteClose(get()),
         ...patchDesGriefs(get(), partis, (g) => ({ ...g, parti: true }), get().catalogue),
       });
     },

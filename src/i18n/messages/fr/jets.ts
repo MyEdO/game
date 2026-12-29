@@ -452,6 +452,7 @@ export const jets = {
   'opt.desengagement.esquive': 'Esquive',
   'opt.desengagement.acrobaties': 'Représentation (Acrobaties)',
   'opt.desengagement.fuir': 'Fuir',
+  'opt.desengagement.fuirDetail': 'Gagnez un bord ou un accès : de là, vous pourrez quitter le combat.',
   'opt.garderSonAction': 'Garder son Action',
   'opt.rituel.focaliser': 'Focaliser',
   'opt.rituel.incanter': 'Incanter',

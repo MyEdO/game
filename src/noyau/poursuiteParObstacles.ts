@@ -257,7 +257,7 @@ export const TABLES = {
         id: `${step.id}-franchir`, kind: 'poursuiteFranchir', icon: 'voyage/a-pied', label: dataLabel(refLabel('effectTableRows', { id: tiree.id }, undefined, cat)),
         groupe: { membres: [h], impose: h, sansSoutien: true }, test: voiesDe(s, h, p, tiree.id), difficulty: DIFFICULTE_DE_LA_COURSE,
         ligne: { surLeDR: () => surLeDR, sources: () => tempsDeReste(ctx) },
-        stake: combatStakeRef('poursuite-franchir', { values: { franchis, ...objectif(s, p) } }, cat),
+        stake: combatStakeRef('poursuite-franchir', { values: { franchis, ...objectif(s, p), sinon: t(`pursuit.sinon.${roleDansLaPoursuite(s, p)}`) } }, cat),
       }, cat);
       return franchir && { insert: [franchir] };
     },

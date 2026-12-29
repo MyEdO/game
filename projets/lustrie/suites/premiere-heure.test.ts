@@ -446,7 +446,7 @@ describe('la première heure à Skeggi', () => {
     });
   });
 
-  type Pas = readonly [scene: string, dialogue: string, ...reponses: string[]];
+  type Pas = readonly [scene: string, dialogue: string, ...reponses: string[]] | readonly [indicateur: string];
 
   /** « La mission » : ce que Klara obtient, comment Gudda rend la chapelle, puis ce qui en reste : l'argent de Klara en couronnes, les cochons. */
   const [QUARTIER, GUTTER, CHAPELLE] = ['skeggi-quartier-des-etrangers', 'skeggi-blood-gutter', 'la-chapelle'];
@@ -508,6 +508,8 @@ describe('la première heure à Skeggi', () => {
   /** Chaque fin des trois autres grandes Ambitions, sans un seul jet : ce qu'on y répond, puis l'objectif du prochain chapitre. */
   it.each([
     ['le culte du palais, dit à Sigrun', 'envie_nom', 'le-culte', [...CULTE, ['skeggi-tour-d-eriksson', 'sigrun', 'r1', 'r1']]],
+    ['le culte du palais, le nom de Harl su avant qu’on le cherche', 'envie_nom', 'le-culte', [['ami_du_sterk'], CULTE[1], ['skeggi-kings-hill', 'gerd', 'r5', 'r1'], CULTE[0], ...CULTE.slice(3), ['skeggi-tour-d-eriksson', 'sigrun', 'r1', 'r1']]],
+    ['le culte du palais, le nom de Harl dit par Gerd sans qu’on le lui demande', 'envie_nom', 'le-culte', [CULTE[0], CULTE[1], ['skeggi-kings-hill', 'gerd', 'r5', 'r1'], ...CULTE.slice(3), ['skeggi-tour-d-eriksson', 'sigrun', 'r1', 'r1']]],
     ['le culte du palais, dénoncé à la garde', 'envie_nom', 'le-culte', [...CULTE, ['skeggi-kings-hill', 'gerd', 'r-medaille', 'r1']]],
     ['le culte du palais, tu contre l’or du conseiller', 'envie_nom', 'le-culte', [...CULTE, ['skeggi-kings-hill', 'harl', 's1', 'r1']]],
     ['le culte du palais, vendu à l’agent de Harald', 'envie_nom', 'le-culte', [...CULTE.slice(0, 2), ['eureka', 'sverri', 'r1', 'r1', 'r9'], ...CULTE.slice(2), ['eureka', 'sverri', 'v1', 'r9']]],
@@ -519,9 +521,12 @@ describe('la première heure à Skeggi', () => {
     ['le navire noir, son livre volé', 'envie_rentrer', 'la-coque-noire', [...REGRET, ENCHAINE, [...LA_NUIT, 'c3', 'r1']]],
   ] as const satisfies readonly (readonly [string, string, string, readonly Pas[]])[])('%s : l’Ambition avance étape par étape jusqu’au prochain chapitre', (_, envie, ambition, pas) => {
     avec(PRETS[0].id, (j, s) => {
-      const { parler, franchies } = conteur(j, s, envie);
+      const { flow, parler, franchies } = conteur(j, s, envie);
       expect(enScene(s())!.chapitre, 'tant que quelqu’un attend, rien n’est fini').toBeNull();
-      for (const [scene, dialogue, ...reponses] of pas) parler(scene, dialogue, ...reponses);
+      for (const [ou, dialogue, ...reponses] of pas) {
+        if (dialogue === undefined) flow({ type: 'setFlag', flag: ou });
+        else parler(ou, dialogue, ...reponses);
+      }
       expect(s().dialogue, 'chacun a dit ce qu’il avait à dire').toBeFalsy();
       const etapes = PAQUET.narratif!.ambitions.find((a) => a.id === ambition)!.etapes;
       expect(franchies(ambition), 'toutes les étapes, sauf celle du prochain chapitre').toBe(etapes.length - 1);

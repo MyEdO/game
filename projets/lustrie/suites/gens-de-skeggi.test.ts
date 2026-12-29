@@ -79,4 +79,26 @@ describe('les gens de Skeggi', () => {
     jouer(conversation().reponses.find((r) => r.id === 'laisser')!.jeu);
     expect(s().medic).toBeFalsy();
   }));
+
+  it('à l’auberge, une réponse par toit, à son prix ; dormir se joue d’un geste, ne pas dormir aussi (MyEdO/game#7967)', () => dansLaPeauDe(({ flow }, s, j) => {
+    const lieu = PAQUET.worldMap!.places.find((p) => p.id === 'cast-away')!;
+    flow({ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: lieu.id } } }, { op: 'money', montant: { brass: 480 }, groupe: true }, { op: 'wounds', amount: 5 }] });
+    j.o.partie.entrer({ scene: PAQUET.scenes.find((x) => x.id === 'cast-away-salle')! });
+    const jouer = (jeu: unknown) => ('suite' in (jeu as object) ? (jeu as { suite: unknown[] }).suite : [jeu]).forEach((a) => j.o.partie.envoyer(a as Parameters<typeof j.o.partie.envoyer>[0]));
+    const conversation = () => enScene(s())!.conversation!;
+    const coucher = () => {
+      flow({ type: 'startDialogue', dialogue: { id: 'willsen' }, speakerId: { id: 'willsen' } });
+      jouer(conversation().reponses.find((r) => /un lit/.test(r.texte))!.jeu);
+    };
+    coucher();
+    expect(conversation().reponses.map((r) => r.id)).toEqual(['nuit/commune', 'nuit/chambre', 'nuit/dehors', 'laisser']);
+    expect(conversation().reponses.map((r) => r.marques.length)).toEqual([1, 1, 0, 0]);
+    jouer(conversation().reponses.find((r) => r.id === 'laisser')!.jeu);
+    expect(s().pendingRest).toBeFalsy();
+    coucher();
+    const [avant, bourse] = [s().gameTime, toBrass(bourseDeLaCompagnie(s(), s().compagnieDuGroupe))], [commune] = conversation().reponses;
+    jouer(commune.jeu);
+    jouerLesGestesAttendus(j.o, [], {}, (e) => (e.pendingCascade ? null : true));
+    expect([s().gameTime > avant, toBrass(bourseDeLaCompagnie(s(), s().compagnieDuGroupe)) < bourse, s().pendingRest]).toEqual([true, true, null]);
+  }));
 });

@@ -354,7 +354,7 @@
         "id": "chambre-commune-rien",
         "min": 11,
         "max": 100,
-        "label": "Rien de plus",
+        "label": "Aucun voleur",
         "ops": []
       }
     ]
@@ -28607,7 +28607,7 @@
         "id": "chariot-renverse",
         "min": 1,
         "max": 1,
-        "label": "Un chariot se renverse",
+        "label": "Le passage se bouche",
         "ops": [],
         "obstacle": {
           "voies": [
@@ -28628,7 +28628,7 @@
         "id": "garde-curieux",
         "min": 2,
         "max": 2,
-        "label": "Un garde trop curieux",
+        "label": "Quelqu’un se met en travers",
         "ops": [],
         "obstacle": {
           "voies": [
@@ -28670,7 +28670,7 @@
         "id": "sur-le-passage",
         "min": 4,
         "max": 4,
-        "label": "Un importun ou une bête affolée",
+        "label": "Une bête affolée",
         "ops": [],
         "obstacle": {
           "voies": [
@@ -28691,7 +28691,7 @@
         "id": "bourbier-ou-foule",
         "min": 5,
         "max": 5,
-        "label": "Un bourbier ou une foule",
+        "label": "Un bourbier",
         "ops": [],
         "obstacle": {
           "voies": [
@@ -28752,7 +28752,7 @@
         "id": "sombre-couvert",
         "min": 7,
         "max": 7,
-        "label": "Une ruelle sombre ou un fourré",
+        "label": "Une cachette dans l’ombre",
         "ops": [],
         "obstacle": {
           "voies": [

@@ -21,7 +21,7 @@
    },
    {
     "id": "le-culte-du-palais",
-    "titre": "Le culte sous le palais"
+    "titre": "Qui monte chez le roi, la nuit ?"
    },
    {
     "id": "la-voix-du-reve",
@@ -4111,7 +4111,7 @@
       },
       {
        "id": "temple",
-       "desc": "« Pahuax. Une vieille cité, vide depuis longtemps. Il faut marcher un jour et une nuit jusqu’au Naufragé, puis traverser le lac en barque. Quatre nuits. »\n\n*Il hésite.*\n\n« On était douze à y aller. »",
+       "desc": "« Pahuax. Une vieille cité, vide depuis longtemps. Il faut une journée de marche jusqu’au Naufragé, puis quatre nuits de barque sur le lac. »\n\n*Il hésite.*\n\n« On était douze à y aller. »",
        "choix": [
         {
          "id": "r1",
@@ -5005,7 +5005,7 @@
       },
       {
        "id": "deserteurs",
-       "desc": "« Au Naufragé, à un jour et une nuit de marche. Six hommes. Ils ont vendu leurs lances pour boire, et maintenant ils n’osent plus rentrer. Ramenez-les, ou au moins ramenez les lances. Je paie deux couronnes. »",
+       "desc": "« Au Naufragé, à une journée de marche. Six hommes. Ils ont vendu leurs lances pour boire, et maintenant ils n’osent plus rentrer. Ramenez-les, ou au moins ramenez les lances. Je paie deux couronnes. »",
        "choix": [
         {
          "id": "r1",
@@ -7835,13 +7835,6 @@
            {
             "kind": "effet",
             "effet": {
-             "type": "giveTrapping",
-             "custom": "Pli d’Aldegonde Brask"
-            }
-           },
-           {
-            "kind": "effet",
-            "effet": {
              "type": "clearObjective",
              "id": "la-lettre-d-aldegonde"
             }
@@ -7852,7 +7845,7 @@
              "type": "setObjective",
              "id": "le-pli",
              "titre": "La lettre d’Aldegonde",
-             "desc": "Porter la lettre à Willsen, au Naufragé, à un jour et une nuit de marche, puis rapporter sa réponse à la Playa. Une couronne.",
+             "desc": "Porter la lettre à Willsen, au Naufragé, à une journée de marche, puis rapporter sa réponse à la Playa. Une couronne.",
              "vers": {
               "lieu": {
                "id": "cast-away"
@@ -7902,13 +7895,6 @@
             {
              "kind": "effet",
              "effet": {
-              "type": "giveTrapping",
-              "custom": "Pli d’Aldegonde Brask"
-             }
-            },
-            {
-             "kind": "effet",
-             "effet": {
               "type": "clearObjective",
               "id": "la-lettre-d-aldegonde"
              }
@@ -7919,7 +7905,7 @@
               "type": "setObjective",
               "id": "le-pli",
               "titre": "La lettre d’Aldegonde",
-              "desc": "Porter la lettre à Willsen, au Naufragé, à un jour et une nuit de marche, puis rapporter sa réponse à la Playa. Une couronne et dix pistoles.",
+              "desc": "Porter la lettre à Willsen, au Naufragé, à une journée de marche, puis rapporter sa réponse à la Playa. Une couronne et dix pistoles.",
               "vers": {
                "lieu": {
                 "id": "cast-away"
@@ -9249,13 +9235,6 @@
            {
             "kind": "effet",
             "effet": {
-             "type": "giveTrapping",
-             "custom": "Pli d’Aldegonde Brask"
-            }
-           },
-           {
-            "kind": "effet",
-            "effet": {
              "type": "clearObjective",
              "id": "la-lettre-d-aldegonde"
             }
@@ -9266,7 +9245,7 @@
              "type": "setObjective",
              "id": "le-pli",
              "titre": "La lettre d’Aldegonde",
-             "desc": "Porter la lettre à Willsen, au Naufragé, à un jour et une nuit de marche, puis rapporter sa réponse à la Playa. Une couronne.",
+             "desc": "Porter la lettre à Willsen, au Naufragé, à une journée de marche, puis rapporter sa réponse à la Playa. Une couronne.",
              "vers": {
               "lieu": {
                "id": "cast-away"
@@ -19355,17 +19334,64 @@
             }
            },
            {
-            "kind": "effet",
-            "effet": {
-             "type": "setObjective",
-             "id": "le-culte",
-             "titre": "Les capuches",
-             "desc": "Des gens montent au palais la nuit. Silemon, le vieux sorcier au bas de la Colline du Roi, dort à côté de l’escalier. Lui demander qui il a vu.",
-             "vers": {
-              "lieu": {
-               "id": "kings-hill"
+            "kind": "si",
+            "condition": {
+             "kind": "flag",
+             "expr": "harl_reconnu"
+            },
+            "alors": {
+             "kind": "sequence",
+             "etapes": [
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "setFlag",
+                "flag": "harl_nomme"
+               }
               },
-              "who": "silemon"
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                 {
+                  "op": "px",
+                  "amount": 25
+                 }
+                ]
+               }
+              },
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "setObjective",
+                "id": "le-culte",
+                "titre": "Une preuve contre Harl",
+                "desc": "Le conseiller Harl monte au palais la nuit. Trouver de quoi le prouver. Il se repose souvent sur les marches de la Colline du Roi, et Dagny, la nièce de Sigrun, travaille aux cuisines juste à côté.",
+                "vers": {
+                 "lieu": {
+                  "id": "kings-hill"
+                 },
+                 "who": "harl"
+                }
+               }
+              }
+             ]
+            },
+            "sinon": {
+             "kind": "effet",
+             "effet": {
+              "type": "setObjective",
+              "id": "le-culte",
+              "titre": "Les capuches",
+              "desc": "Des gens montent au palais la nuit. Silemon, le vieux sorcier au bas de la Colline du Roi, dort à côté de l’escalier. Lui demander qui il a vu.",
+              "vers": {
+               "lieu": {
+                "id": "kings-hill"
+               },
+               "who": "silemon"
+              }
              }
             }
            }
@@ -19792,7 +19818,7 @@
       },
       {
        "id": "ou",
-       "desc": "« À Pahuax. Un jour et une nuit de marche, puis quatre nuits sur le lac. Mes deux dernières expéditions ont mal tourné parce que j’avais pris n’importe qui. Cette fois, je fais attention. »",
+       "desc": "« À Pahuax. Une journée de marche, puis quatre nuits sur le lac. Mes deux dernières expéditions ont mal tourné parce que j’avais pris n’importe qui. Cette fois, je fais attention. »",
        "choix": [
         {
          "id": "r1",
@@ -25078,7 +25104,7 @@
      "nodes": [
       {
        "id": "accueil",
-       "desc": "*Six hommes en uniforme du guet sont assis autour d’un feu. Le plus jeune se lève.*\n\n« On ne cherche pas d’ennuis. »",
+       "desc": "*Un homme en uniforme du guet se lève à votre approche. Cinq autres dorment derrière lui, à l’ombre.*\n\n« On ne cherche pas d’ennuis. »",
        "choix": [
         {
          "id": "r1",
@@ -25237,13 +25263,6 @@
            {
             "kind": "effet",
             "effet": {
-             "type": "giveTrapping",
-             "custom": "Six lances de la Dodvakt"
-            }
-           },
-           {
-            "kind": "effet",
-            "effet": {
              "type": "setObjective",
              "id": "les-deserteurs",
              "titre": "Les déserteurs du Naufragé",
@@ -25380,7 +25399,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Ils en discutent un moment entre eux. Puis l’un d’eux ramasse sa lance.*\n\n« D’accord, on rentre. Mais on est payés d’abord. Vous l’avez promis », dit Halfdan.",
+       "desc": "*Ils en discutent un moment entre eux. Puis l’un d’eux ramasse sa lance.*\n\n« D’accord, on rentre. Mais le sergent nous paie d’abord. Vous lui dites bien ça », dit Halfdan.",
        "choix": [
         {
          "id": "r1",
@@ -26305,7 +26324,7 @@
      "id": "willsen",
      "kind": "personnage",
      "pos": {
-      "x": 5,
+      "x": 7,
       "y": 2
      },
      "label": "Willsen",
@@ -26403,7 +26422,7 @@
      "nodes": [
       {
        "id": "accueil",
-       "desc": "*Un vieil homme tire de la bière derrière un comptoir en planches. Par la fenêtre, on voit le lac.*\n\n« Willsen. Bienvenue au Naufragé. J’ai de la bière, de la soupe, des lits, et une barque pour ceux qui vont de l’autre côté. Qu’est-ce que ce sera ? »",
+       "desc": "*Un vieil homme tire de la bière au tonneau, au bout du comptoir. Par la fenêtre, on voit le lac.*\n\n« Willsen. Bienvenue au Naufragé. J’ai de la bière, de la soupe, des lits, et une barque pour ceux qui vont de l’autre côté. Qu’est-ce que ce sera ? »",
        "relu": "*Willsen essuie un verre.*\n\n« Une bière, un lit, la barque ? »",
        "choix": [
         {
@@ -61442,7 +61461,7 @@
              "type": "setObjective",
              "id": "le-lac",
              "titre": "Partir pour Pahuax",
-             "desc": "Un jour et une nuit de marche jusqu’au Naufragé, puis quatre nuits de barque. Là-bas, demander Willsen : c’est lui qui loue la barque.",
+             "desc": "Une journée de marche jusqu’au Naufragé, puis quatre nuits de barque. Là-bas, demander Willsen : c’est lui qui loue la barque.",
              "vers": {
               "lieu": {
                "id": "cast-away"
@@ -61553,7 +61572,7 @@
              "type": "setObjective",
              "id": "le-lac",
              "titre": "Partir pour Pahuax",
-             "desc": "Un jour et une nuit de marche jusqu’au Naufragé, puis quatre nuits de barque. Là-bas, demander Willsen : c’est lui qui loue la barque.",
+             "desc": "Une journée de marche jusqu’au Naufragé, puis quatre nuits de barque. Là-bas, demander Willsen : c’est lui qui loue la barque.",
              "vers": {
               "lieu": {
                "id": "cast-away"
@@ -65607,6 +65626,53 @@
                 "type": "revealClue",
                 "indiceId": "capuches-de-la-colline",
                 "stade": "harl"
+               }
+              },
+              {
+               "kind": "si",
+               "condition": {
+                "kind": "flag",
+                "expr": "culte_cherche,!harl_nomme"
+               },
+               "alors": {
+                "kind": "sequence",
+                "etapes": [
+                 {
+                  "kind": "effet",
+                  "effet": {
+                   "type": "setFlag",
+                   "flag": "harl_nomme"
+                  }
+                 },
+                 {
+                  "kind": "effet",
+                  "effet": {
+                   "type": "ops",
+                   "on": "groupe",
+                   "ops": [
+                    {
+                     "op": "px",
+                     "amount": 25
+                    }
+                   ]
+                  }
+                 },
+                 {
+                  "kind": "effet",
+                  "effet": {
+                   "type": "setObjective",
+                   "id": "le-culte",
+                   "titre": "Une preuve contre Harl",
+                   "desc": "Le conseiller Harl monte au palais la nuit. Trouver de quoi le prouver. Il se repose souvent sur les marches de la Colline du Roi, et Dagny, la nièce de Sigrun, travaille aux cuisines juste à côté.",
+                   "vers": {
+                    "lieu": {
+                     "id": "kings-hill"
+                    },
+                    "who": "harl"
+                   }
+                  }
+                 }
+                ]
                }
               },
               {
@@ -69707,13 +69773,6 @@
            {
             "kind": "effet",
             "effet": {
-             "type": "giveTrapping",
-             "custom": "Bec-rasoir vivant, très mécontent"
-            }
-           },
-           {
-            "kind": "effet",
-            "effet": {
              "type": "setObjective",
              "id": "l-oiseau",
              "titre": "Un oiseau de l’Escarpe",
@@ -69749,13 +69808,6 @@
          "flow": {
           "kind": "sequence",
           "etapes": [
-           {
-            "kind": "effet",
-            "effet": {
-             "type": "giveTrapping",
-             "custom": "Nid de bec-rasoir"
-            }
-           },
            {
             "kind": "effet",
             "effet": {
@@ -77964,6 +78016,93 @@
          }
         },
         {
+         "id": "r-sten",
+         "label": "« Un garde a joué toute la paie de son poste, et il l’a perdue. »",
+         "when": {
+          "kind": "flag",
+          "expr": "sten_paye,!sten_conte"
+         },
+         "note": "Cinq pistoles, mais Torunn l’apprendra",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "sten_conte"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 60
+               },
+               "groupe": true
+              }
+             ]
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "sten"
+         }
+        },
+        {
+         "id": "r-grenouille",
+         "label": "« Il y a une grenouille à l’œil vert, enterrée dans les ruines. »",
+         "when": {
+          "kind": "flag",
+          "expr": "gertrud_fouille,!gertrud_fachee,!grenouille_contee"
+         },
+         "note": "Cinq pistoles, mais d’autres iront la chercher",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "grenouille_contee"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 60
+               },
+               "groupe": true
+              }
+             ]
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "grenouille"
+         }
+        },
+        {
+         "id": "r-genre",
+         "label": "« Quel genre d’histoire vous faut-il ? »",
+         "next": {
+          "id": "genre"
+         }
+        },
+        {
          "id": "r3",
          "label": "« Et vous, qu’avez-vous entendu ? »",
          "next": {
@@ -78019,6 +78158,43 @@
         },
         {
          "id": "r1",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "sten",
+       "desc": "« Toute la paie ? En une soirée ? » Il n’écrit plus, il rit. « Je la raconte ce soir. Tout le port va venir. »",
+       "choix": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "grenouille",
+       "desc": "*Il lève la tête d’un coup.*\n\n« Une vraie pierre verte ? Et vous l’avez laissée là-bas ? » Il note l’endroit deux fois.",
+       "choix": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "genre",
+       "desc": "« Une histoire vraie, que personne d’autre n’a vue. Parlez à ceux qui se cachent. Allez dans les ruines. Et si vous avez promis de vous taire, réfléchissez avant de venir me voir. »",
+       "choix": [
+        {
+         "id": "r-encore",
+         "label": "« Une autre question. »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "r9",
          "label": "S’éloigner."
         }
        ]
@@ -79304,7 +79480,7 @@
               "type": "setObjective",
               "id": "le-fourreau",
               "titre": "Le morceau de Pahuax",
-              "desc": "Le dernier morceau du fourreau est à Pahuax, de l’autre côté du lac. Au Naufragé, sur le chemin, Berta Klug cherche du monde pour y aller. Demander autour de vous, sur place.",
+              "desc": "Le dernier morceau du fourreau est à Pahuax, de l’autre côté du lac. Le Naufragé est sur le chemin : on y trouve du monde pour la traversée. Demander autour de vous, sur place.",
               "vers": {
                "lieu": {
                 "id": "pahuax"
@@ -79407,7 +79583,7 @@
                  "type": "setObjective",
                  "id": "le-fourreau",
                  "titre": "Le morceau de Pahuax",
-                 "desc": "Le dernier morceau du fourreau est à Pahuax, de l’autre côté du lac. Au Naufragé, sur le chemin, Berta Klug cherche du monde pour y aller. Demander autour de vous, sur place.",
+                 "desc": "Le dernier morceau du fourreau est à Pahuax, de l’autre côté du lac. Le Naufragé est sur le chemin : on y trouve du monde pour la traversée. Demander autour de vous, sur place.",
                  "vers": {
                   "lieu": {
                    "id": "pahuax"
@@ -79528,7 +79704,7 @@
                  "type": "setObjective",
                  "id": "le-fourreau",
                  "titre": "Le morceau de Pahuax",
-                 "desc": "Le dernier morceau du fourreau est à Pahuax, de l’autre côté du lac. Au Naufragé, sur le chemin, Berta Klug cherche du monde pour y aller. Demander autour de vous, sur place.",
+                 "desc": "Le dernier morceau du fourreau est à Pahuax, de l’autre côté du lac. Le Naufragé est sur le chemin : on y trouve du monde pour la traversée. Demander autour de vous, sur place.",
                  "vers": {
                   "lieu": {
                    "id": "pahuax"
@@ -79653,7 +79829,7 @@
               "type": "setObjective",
               "id": "le-fourreau",
               "titre": "Le morceau de Pahuax",
-              "desc": "Le dernier morceau du fourreau est à Pahuax, de l’autre côté du lac. Au Naufragé, sur le chemin, Berta Klug cherche du monde pour y aller. Demander autour de vous, sur place.",
+              "desc": "Le dernier morceau du fourreau est à Pahuax, de l’autre côté du lac. Le Naufragé est sur le chemin : on y trouve du monde pour la traversée. Demander autour de vous, sur place.",
               "vers": {
                "lieu": {
                 "id": "pahuax"
@@ -79746,7 +79922,7 @@
                 "type": "setObjective",
                 "id": "le-fourreau",
                 "titre": "Le morceau de Pahuax",
-                "desc": "Le dernier morceau du fourreau est à Pahuax, de l’autre côté du lac. Au Naufragé, sur le chemin, Berta Klug cherche du monde pour y aller. Demander autour de vous, sur place.",
+                "desc": "Le dernier morceau du fourreau est à Pahuax, de l’autre côté du lac. Le Naufragé est sur le chemin : on y trouve du monde pour la traversée. Demander autour de vous, sur place.",
                 "vers": {
                  "lieu": {
                   "id": "pahuax"
@@ -83098,6 +83274,15 @@
       {
        "when": {
         "kind": "flag",
+        "expr": "sten_paye,sten_conte"
+       },
+       "noeud": {
+        "id": "conte"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
         "expr": "sten_paye"
        },
        "noeud": {
@@ -83341,6 +83526,33 @@
       {
        "id": "avoue",
        "desc": "« Encore une nuit de garde ce soir, et toutes les autres après. Au moins, je peux regarder Arne en face. »",
+       "choix": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "conte",
+       "desc": "« Quelqu’un a tout raconté à la taverne. Torunn m’a mis toutes les nuits jusqu’au printemps, sans paie. »\n\n*Il vous regarde un peu trop longtemps.*\n\n« Vous ne savez pas qui c’est ? »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Non. »"
+        },
+        {
+         "id": "r2",
+         "label": "« C’était moi. »",
+         "next": {
+          "id": "conte-aveu"
+         }
+        }
+       ]
+      },
+      {
+       "id": "conte-aveu",
+       "desc": "*Il ne dit rien pendant un moment.*\n\n« Vous aviez payé, au moins », dit-il. Il rentre chez sa sœur.",
        "choix": [
         {
          "id": "r9",
@@ -100310,6 +100522,16 @@
          "label": "S’éloigner."
         }
        ]
+      },
+      {
+       "id": "pillee",
+       "desc": "*La pierre est renversée. Le trou est vide.*\n\n« Trois hommes sont venus cette nuit. Ils savaient exactement où creuser », dit Gertrud. « Il me reste le dessin. »",
+       "choix": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
       }
      ],
      "reprises": [
@@ -100320,6 +100542,15 @@
        },
        "noeud": {
         "id": "fachee"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "grenouille_contee"
+       },
+       "noeud": {
+        "id": "pillee"
        }
       }
      ]

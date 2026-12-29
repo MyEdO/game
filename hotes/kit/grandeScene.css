@@ -506,7 +506,7 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-libre > .gs-pied { display: none; }
   .gs-foule { margin-bottom: calc(4 * var(--u)); }
   .gs-fiche { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); }
-  .gs-fiche:has(> .gs-a-droite .gs-outil[aria-pressed="true"]) { grid-template-rows: auto auto minmax(0, .5fr) minmax(0, 1fr); }
+  .gs-fiche:has(> .gs-a-droite:not(.d-office) .gs-outil[aria-pressed="true"]) { grid-template-rows: auto auto minmax(0, .5fr) minmax(0, 1fr); }
   /* la chose pressée monte du bas, par-dessus la page qu'elle laisse lire ; ouverte d'office, elle attend */
   .gs-a-droite { grid-area: 4 / 1; max-height: 58dvh; gap: 0; }
   .gs-a-droite.d-office > .gs-panneau { display: none; }

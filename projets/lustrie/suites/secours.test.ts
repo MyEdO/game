@@ -14,17 +14,20 @@ import { contenu, partie } from '../skeggi';
 const PAQUET = paquetDuJeu(contenu.campagnes[0]);
 type JoueurDeSkeggi = ReturnType<typeof ouvrirLaPartieJoueur>;
 
-/** La partie neuve d'un héros prêt, sa bourse vidée s'il est `sansLeSou`, à terre au lieu `lieu`, et ce qui se présente alors joué. */
-function aTerre(lieu: string, sansLeSou: boolean, lire: (j: JoueurDeSkeggi) => void): void {
+/** La partie neuve d'un héros prêt, sa bourse vidée s'il est `sansLeSou`, à terre au lieu `lieu`, dans son site s'il y est entré (`auSite`), et ce qui se présente alors joué. */
+function aTerre(lieu: string, sansLeSou: boolean, lire: (j: JoueurDeSkeggi) => void, auSite = false): void {
   const j = ouvrirLaPartieJoueur(partie, { depart: PAQUET.worldMap!.places[0].id, graine: 1 });
   try {
     j.prendre(partie.prets[0].id, null);
     const ici = PAQUET.worldMap!.places.find((p) => p.id === idDeLieuSchema.parse(lieu))!;
     j.o.partie.entrer({ scene: PAQUET.scenes.find((x) => x.id === ici.scene.id)! });
+    const venir = { type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: ici.id } } }] };
+    j.o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([venir] as Effect[]) });
+    if (auSite) j.o.partie.envoyer({ type: 'entrerAuSite', args: [] });
     const s = j.o.partie.etat();
     j.o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([
       ...(sansLeSou ? [{ type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { brass: -10_000 } }] }] : []),
-      { type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: ici.id } } }, { op: 'contractDisease', disease: { id: 'blessure-purulente' } }, { op: 'wounds', amount: s.party[0].wounds.current }, { op: 'condition', id: { id: 'inconscient' }, value: 1 }] },
+      { type: 'ops', on: 'groupe', ops: [{ op: 'contractDisease', disease: { id: 'blessure-purulente' } }, { op: 'wounds', amount: s.party[0].wounds.current }, { op: 'condition', id: { id: 'inconscient' }, value: 1 }] },
     ] as Effect[]) });
     j.sansDecision(null);
     lire(j);
@@ -57,6 +60,13 @@ describe('les secours de Skeggi', () => {
     expect(finirLaConversation(j)).toBeLessThan(10);
     expect(s().partyWiped).toBeFalsy();
   }));
+
+  it('un groupe à terre dans le site qu’il visitait n’y est plus à son réveil', () => aTerre('pahuax', false, (j) => {
+    const s = j.o.partie.etat;
+    expect([s().site, Object.keys(s().sitesVisites ?? {})]).toEqual([null, ['pahuax']]);
+    finirLaConversation(j);
+    expect(enScene(s())?.conversation ?? null).toBeNull();
+  }, true));
 
   it('un groupe mort au combat y finit son histoire : l’écran de sa fin, et rien d’autre à jouer', () => {
     const j = ouvrirLaPartieJoueur(partie, { depart: PAQUET.worldMap!.places[0].id, graine: 1 });

@@ -43,12 +43,14 @@ import {
   metierEnVue,
   MINUTES_PER_DAY,
   nomEnVue,
+  nuitsDeTroupe,
   objectifEnTete,
   objectifsDeLaPartie,
   porteursEnVue,
   poursuitesEnVue,
   previsualiserLeTest,
   repasPayes,
+  reposEnVue,
   sansCommandement,
   servicesDuLieu,
   siteDuLieuEnVue,
@@ -70,6 +72,7 @@ import {
   type InterlocuteurEnScene,
   type Jeu,
   type MarcheurEnVue,
+  type NuitDeTroupe,
   type Pt,
   type RaisonDuRefus,
   type RangDuMembre,
@@ -84,7 +87,7 @@ import {
   retenusDuGroupe,
 } from '../noyau/index';
 import { metierDe } from '../data/schemas/catalogue/libelles';
-import { listeEt, pluriel, t } from '../i18n';
+import { listeEt, pluriel, t, type MsgKey } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { chargeDuMembre, type ChargeDuMembre } from './charge';
 import { annonceDeLAffiche, repliqueDuPorteParole, titreDeLAffiche } from './ecran/lieu';
@@ -498,7 +501,7 @@ export function groupeEnScene(s: Partie): { repartir: { jeu: JeuDeLHote; refus: 
     nom: entreeDe('factions', compagnieParId(s, s.compagnieDuGroupe)?.faction, cat)?.label ?? null, prets: membresDebout(s, s.compagnieDuGroupe).filter((h) => h.wounds.current > 0).length,
     membres: ranges.map(({ h, membre }) => ({
       ...membre, qui: metierDe(h, cat), caractere: caractereDe(h, cat).map((r) => r.libelle).join(' · ') || null,
-      renvoi: { jeu: intentionDeRenvoi(h.id), refus: humanizeRefus(refusDeRenvoyer(s, h.id), cat) },
+      renvoi: { jeu: intentionDeRenvoi(h.id), refus: membres.length === 1 ? t('ecran.groupe.renvoyer.dernier') : humanizeRefus(refusDeRenvoyer(s, h.id), cat) },
       roles: (marcheurs.get(h.id)?.roles ?? []).map(({ id, libelle, famille, effet, competence, tenu, refus, geste }) => ({ id, libelle, famille, effet, competence, tenu, refus: humanizeRefus(refus, cat), jeu: { type: geste.verbe, args: geste.args } })),
     })),
     bourse: bourseEnScene(s), argent, semaine: gagesEnMots(coutDeLaSemaine(s), argent), vivres: vivresDuGroupe(s, membres),
@@ -562,6 +565,51 @@ function soinEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
   };
 }
 
+/** Les mots de chaque toit de la nuit, pour une chambre et pour plusieurs. */
+const TOITS = {
+  commune: ['ecran.enScene.nuit.commune'], chambre: ['ecran.enScene.nuit.chambre', 'ecran.enScene.nuit.chambres'], belle: ['ecran.enScene.nuit.belle', 'ecran.enScene.nuit.belles'],
+  grande: ['ecran.enScene.nuit.grande', 'ecran.enScene.nuit.grandes'], maison: ['ecran.enScene.nuit.maison'], bord: ['ecran.enScene.nuit.bord'], dehors: ['ecran.enScene.nuit.dehors'],
+} as const satisfies Record<NuitDeTroupe['toit'], readonly MsgKey[]>;
+/** Ce qu'on mange cette nuit. */
+const METS = { repas: 'ecran.enScene.nuit.repas', maison: 'ecran.enScene.nuit.repas', ration: 'ecran.enScene.nuit.vivres', rien: 'ecran.enScene.nuit.ventreVide' } as const satisfies Record<NonNullable<NuitDeTroupe['mets']>, MsgKey>;
+
+/** La nuit à régler, en conversation : une réponse par toit où dort tout le groupe (`nuitsDeTroupe`), sa note, ce qu'on y mange et ce
+ *  qu'on y risque ; `null` hors d'elle. MyEdO/game#7967 */
+function nuitEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
+  const p = fenetreDuJeu(s)?.cle === 'repos' ? s.pendingRest : null;
+  if (!p) return null;
+  const nuits = nuitsDeTroupe(s), seul = nuits.length === 1;
+  const dormeurs = s.party.filter((h) => !h.dead && p.perHero[h.id]);
+  const blesses = dormeurs.filter((h) => h.wounds.current < h.wounds.max);
+  const temps = reposEnVue(s)?.temps, expose = !!temps && temps.severite !== 'clement' && !temps.pleinAir && !temps.abrite;
+  const choisir = (axe: 'couchage' | 'pitance', valeur: string, id: string) => ({ type: NOM_DE_VERBE.fenetreChoisir, args: ['repos', axe, valeur, id] });
+  const reponse = (n: NuitDeTroupe): ReponseEnScene => {
+    const [un, plusieurs] = TOITS[n.toit] as readonly MsgKey[];
+    return {
+      id: `nuit/${n.toit}`, texte: seul ? t('ecran.enScene.nuit.ici') : plusieurs && n.chambres > 1 ? t(plusieurs, { n: n.chambres }) : t(un),
+      marques: toBrass(n.cout) > 0 ? [{ genre: 'prix', texte: argentEnMots(n.cout) }] : [],
+      note: [...(n.mets === null ? [] : [t(METS[n.mets])]), ...(n.risque ? [t('ecran.enScene.nuit.risque', { n: n.risque })] : []), ...(n.voleurs ? [t('ecran.enScene.nuit.voleurs')] : []), ...(n.toit === 'dehors' && expose ? [t('ecran.enScene.nuit.temps')] : [])].join(' ') || null,
+      refus: humanizeRefus(n.refus, cat),
+      jeu: { suite: [
+        ...dormeurs.flatMap(({ id }) => [choisir('couchage', n.perHero[id].lodging, id), choisir('pitance', n.perHero[id].food, id)]),
+        { type: NOM_DE_VERBE.fenetreValider, args: ['repos'] },
+      ] },
+    };
+  };
+  const dits = [
+    ...(p.jours > 1 ? [t('ecran.enScene.nuit.nuits', { n: p.jours })] : []), ...(blesses.length ? [t('ecran.enScene.nuit.blesses', { qui: listeEt(blesses.map((h) => garanti(nomEnVue(s, h.id), h.id, 'dormeur'))) })] : []),
+    ...(nuits.some((n) => toBrass(n.cout) > 0) ? [t('ecran.enScene.nuit.bourse', { bourse: argentEnMots(bourseDeLaCompagnie(s, s.compagnieDuGroupe)) })] : []),
+  ];
+  return {
+    orateur: null,
+    replique: [t(seul ? 'ecran.enScene.nuit.iciMeme' : 'ecran.enScene.nuit.ou'), ...(dits.length ? [`*${dits.join(' ')}*`] : [])].join('\n\n'),
+    reponses: [
+      ...[...nuits].sort((a, b) => Number(a.toit === 'dehors') - Number(b.toit === 'dehors') || toBrass(a.cout) - toBrass(b.cout)).map(reponse),
+      ...(p.travelHalt ? [] : [{ id: 'laisser', texte: t('ecran.enScene.nuit.veiller'), marques: [], note: null, refus: null, jeu: { type: NOM_DE_VERBE.fenetreFermer, args: ['repos'] } }]),
+    ],
+  };
+}
+
 /** Le groupe dans sa scène, face à `aborde` quand il a abordé une compagnie de passage ou un établissement ; `null` hors de
  *  toute scène ou en combat. */
 export function enScene(s: Partie, aborde: string | null = null): EnScene | null {
@@ -613,7 +661,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
     equipe: (geole ? retenusDuGroupe(s).map((d) => d.heros) : libres).map((h) => membreEnScene(h, rangs)),
     porteurs: [...porteurs, ...passage],
     sorties: geole || s.site ? [] : sortiesEnScene(s),
-    conversation: suspendue ? abordeEnScene(s, aborde, cat) ?? tableEnScene(s, cat) ?? soinEnScene(s, cat) : !conversation ? siteEnScene(s, cat) : { orateur: conversation.orateur && { ...conversation.orateur, visage: !!s.scene?.entities.every((e) => e.id !== conversation.orateur!.id || e.kind === 'personnage') }, replique: repliqueDite(conversation), reponses: conversation.reponses.filter((r) => r.refus?.motif !== 'sansIntrigue').map((r) => reponseEnScene(s, r, cat)) },
+    conversation: suspendue ? abordeEnScene(s, aborde, cat) ?? tableEnScene(s, cat) ?? soinEnScene(s, cat) ?? nuitEnScene(s, cat) : !conversation ? siteEnScene(s, cat) : { orateur: conversation.orateur && { ...conversation.orateur, visage: !!s.scene?.entities.every((e) => e.id !== conversation.orateur!.id || e.kind === 'personnage') }, replique: repliqueDite(conversation), reponses: conversation.reponses.filter((r) => r.refus?.motif !== 'sansIntrigue').map((r) => reponseEnScene(s, r, cat)) },
     captif: geole !== undefined,
     commande: commandeIci(s),
   };

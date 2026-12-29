@@ -247,12 +247,12 @@ function seJoueAuLoin(s: Jeu, fait: FaitDuTour): boolean {
   return !Object.values(fait).some(nomme);
 }
 
-/** L'entrée `entree` se tait-elle au récit du groupe : des tirages, un Test, déjà lu à sa fenêtre ou joué d'office, un fait du tour qui se joue au loin, l'ordre donné, ou ce
- *  qui arrive au membre d'une autre compagnie. MyEdO/game#7827 ; MyEdO/game#7875 */
+/** L'entrée `entree` se tait-elle au récit du groupe : des tirages, un Test, déjà lu à sa fenêtre ou joué d'office, un fait du tour qui se joue au loin, l'ordre donné, ce
+ *  qui arrive, hors combat, à qui n'est pas des siens, ou au membre d'une autre compagnie. MyEdO/game#7827 ; MyEdO/game#7875 */
 function horsDuRecit(s: Jeu, entree: EntreeDuJournal): boolean {
   if (entree.sorte === 'tour') return entree.fait.genre === 'ordre' || seJoueAuLoin(s, entree.fait);
   const place = entree.sorte === 'fait' ? placeDuHeros(s, entree.fait.cible) : undefined;
-  return entree.sorte === 'tirages' || entree.sorte === 'jet' || (!!place && compagnieDeLaPlace(s, place) !== s.compagnieDuGroupe);
+  return entree.sorte === 'tirages' || entree.sorte === 'jet' || (entree.sorte === 'fait' && !s.battle && entree.fait.camp !== 'groupe') || (!!place && compagnieDeLaPlace(s, place) !== s.compagnieDuGroupe);
 }
 
 const DES_SEULS: ReadonlySet<EntreeDuJournal['sorte']> = new Set(['de', 'dePose', 'jet']);

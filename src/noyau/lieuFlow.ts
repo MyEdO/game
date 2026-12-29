@@ -110,6 +110,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { visiteClose } from './sites';
 import { nomDuSiege, siegeDeLaCompagnie, worldSeat } from './sieges';
 import { idDEtablissementSchema, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import type { OpDeDeplacement } from '../engine/famillesDOps';
@@ -162,7 +163,7 @@ function apresLeDeplacement(o: OpDeDeplacement, s: EtatDuDeplacement): Pick<Jeu,
 }
 
 /** Joue l'op `o` sur l'état de la partie, la région que la compagnie quitte puis celle où elle se pose relevées
- *  (`eprouverLaRegion`) ; qui gagne un lieu garde en mémoire le site qui s'y cache (`avecLeSiteVu`) ; le groupe qui y gagne
+ *  (`eprouverLaRegion`) ; le groupe emmené loin du site qu'il visite en sort (`visiteClose`) ; qui gagne un lieu garde en mémoire le site qui s'y cache (`avecLeSiteVu`) ; le groupe qui y gagne
  *  un lieu, par elle ou emmené par sa compagnie employeur, y entre avec sa cargaison (`controlerALEntree`). */
 export function jouerLeDeplacement(get: Get, set: Set, o: OpDeDeplacement): [] {
   if (refusDuDeplacement(o, get()) !== null) return [];
@@ -170,6 +171,8 @@ export function jouerLeDeplacement(get: Get, set: Set, o: OpDeDeplacement): [] {
   quitterLeTravail(get, set, compagnie);
   eprouverLaRegion(get, set, compagnie);
   set(apresLeDeplacement(o, get()));
+  const { site } = get();
+  if (site?.lieu && positionDuGroupe(get())?.lieu !== site.lieu) set(visiteClose(get()));
   eprouverLaRegion(get, set, compagnie);
   const s = get();
   const emmeneLeGroupe = compagnie === s.compagnieDuGroupe || compagnie === employeurDuGroupe(s)?.id;

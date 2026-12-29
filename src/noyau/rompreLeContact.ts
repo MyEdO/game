@@ -125,7 +125,7 @@ function choixDeLaVoie(get: Get, mover: Combatant, foe: Combatant, voie: VoieDuD
       ...(peutSacrifierLAvantage(ctx, cat) ? [{ key: 'sacrifier', label: libelleDElan('sacrifice', undefined, cat) }] : []),
       { key: 'esquive', label: t('opt.desengagement.esquive'), ...(sansEsquive ? { refus: sansEsquive } : {}) },
       ...(acrobatiesOffertes(mover, cat) ? [{ key: 'acrobaties', label: t('opt.desengagement.acrobaties'), ...(ferme ? { refus: ferme } : {}) }] : []),
-      { key: 'fuir', label: t('opt.desengagement.fuir'), ...(sansFuite ? { refus: sansFuite } : {}) },
+      { key: 'fuir', label: t('opt.desengagement.fuir'), detail: t('opt.desengagement.fuirDetail'), ...(sansFuite ? { refus: sansFuite } : {}) },
     ],
     defaultChoice: voie, annulable: {}, stake: stakeRef('flux', 'desengagement-choix', undefined, cat), meta: { choiceTargetId: foe.id },
   }), mover.id, 'choix du Désengagement');
