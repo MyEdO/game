@@ -6,6 +6,7 @@ import { buste, figurine, hauteurDeLaFigurine, teteDeLaFigurine } from './figure
 import { dessinDArme, longueurDe, type Arme } from './armes';
 import { deFace, deTroisQuarts, TROIS_QUARTS } from './posture';
 import { assombrir } from './trace';
+import { tableTotale } from '../../src/lib/tableTotale';
 import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
 import { collectionDuCatalogue } from '../../src/data/schemas/catalogue/catalogue';
 import { dessinDeLaCoiffure, dessinDeLaTete, dessinDuCorps, gardeRobe, type LigneDeGardeRobe } from '../../src/noyau/index';
@@ -205,7 +206,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       return tronc === 'torse' ? `M${min},${epaule}L${max},${hanche}` : `M${min},${hanche}L${max},0`;
     };
     const diagonales = (allure: typeof ALLURES[number], flancs: FlancsDeTest, marque: string) =>
-      Object.fromEntries((['torse', 'jambes'] as const).map((tronc) => [tronc, doc(diagonale(allure, flancs, tronc)).replace(/data-temoin="[^"]*"/, `data-temoin="${marque}-${tronc}"`)]));
+      tableTotale(['torse', 'jambes'] as const, (tronc) => doc(diagonale(allure, flancs, tronc)).replace(/data-temoin="[^"]*"/, `data-temoin="${marque}-${tronc}"`));
     /** Les corps de race témoins, chacun à ses flancs : ceux de la peau unie de son allure, ou les siens. */
     const CORPS: readonly (readonly [nom: string, allure: typeof ALLURES[number], flancs: FlancsDeTest])[] = [
       ...ALLURES.map((allure) => [`au-gabarit-${allure}`, allure, FLANCS[allure]] as const), ['large', 'brute', CORPS_LARGE], ['voute-etroit', 'voute', CORPS_VOUTE],
@@ -227,7 +228,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       ...ALLURES.flatMap((allure) => [tete(race(allure)), tete(race(allure, false)), tete(raceAuCorps(allure, true)), tete(raceAuCorps(allure, false))]), tete('race-de-tenue-des-figures'),
       corpsDeRace(true), corpsDeRace(false), ...CORPS.flatMap((c) => [corpsAuxFlancs(c), tete(raceDuCorps(c[0]))]),
       { ...lignePiece('torse', 'torse'), id: piece('etalon'), dessins: diagonales('debout', FLANCS.debout, 'etalon') } as LigneDeGardeRobe<'piece'>,
-      { ...lignePiece('torse', 'torse'), id: piece('d-allure'), allures: Object.fromEntries((['voute', 'brute', 'os'] as const).map((allure) => [allure, { dessins: diagonales(allure, FLANCS[allure], 'allure') }])) } as LigneDeGardeRobe<'piece'>,
+      { ...lignePiece('torse', 'torse'), id: piece('d-allure'), allures: tableTotale(['voute', 'brute', 'os'] as const, (allure) => ({ dessins: diagonales(allure, FLANCS[allure], 'allure') })) } as LigneDeGardeRobe<'piece'>,
       { type: 'garde-robe', id: 'embleme-des-figures', kind: 'embleme', label: 'Emblème de test', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M0 0"/></svg>' },
       { ...lignePiece('torse', 'torse'), id: piece('coupee'), allures: {
         voute: { dessins: { torse: doc(COUPE.voute) } },
