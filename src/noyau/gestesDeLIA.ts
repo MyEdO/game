@@ -9,7 +9,7 @@ import { surFichesFigees } from '../engine/fichesFigees';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { flowPorteUneOp, spellEffectOps, spellOps, type Flow } from '../engine/flowCore';
 import { forceDuPorteur } from '../engine/characteristics';
-import { armeADesarmer, armeDeLaParadeOuDeLaMain, combatValue, coupSansJet, defenseValue, hitLocation } from '../engine/combat';
+import { armeADesarmer, armeDeLaParadeOuDeLaMain, combatValue, coupSansJet, hitLocation } from '../engine/combat';
 import { armeLeModeDeTouche, distraireDe } from '../engine/combatFeatures/dispatch';
 import {
   canTakeAction,
@@ -80,7 +80,7 @@ import { etapeDeDissipation, sortsDissipables } from './combat/incantation';
 import { immuniseALaPeurDe } from './combat/psychologie';
 import { conduiteAuChoixDuJoueur } from './combat/gratuites';
 import {
-  adversairesADesarmer, adversairesAIntimider, alliesDuRang, animauxADresser, animauxAInfluencer, ciblesGagnees, dressageContre, sensiblesACharmer, avantageDebite, availableAttacks, battementFoes, battementRemoval, bestDefenseMode, ciblesDeManoeuvre,
+  adversairesADesarmer, adversairesAIntimider, alliesDuRang, animauxADresser, animauxAInfluencer, ciblesGagnees, dressageContre, sensiblesACharmer, avantageDebite, availableAttacks, battementFoes, battementRemoval, bestDefenseMode, valeurDeSaDefense, ciblesDeManoeuvre,
   distraireFoes, frappesDArmeDuTour, gratuitesRestantes, meilleurTestDuDistraire, refusDeCibleDeManoeuvre, roundsDeLaFumee,
   type AttackOption,
 } from './combatManeuvers';
@@ -652,7 +652,7 @@ const EFFET_DU_MODE: Record<ModeDeTouche, (x: Plateau, cible: Combatant) => numb
   },
   // Chacun des siens au contact en profite, lui au prochain Tour. CRB 021 l.63
   battement: (x, c) => {
-    if (bestDefenseMode(c, x.cat) !== 'parade' || plusGrand(x, c)) return 0;
+    if (bestDefenseMode(c, x.cat, x.battle.combatants) !== 'parade' || plusGrand(x, c)) return 0;
     const battu = cloneSousLesOps(c, opsAuDeclencheur(x, 'onBattement'), { kind: 'action', id: 'battement-de-lame' }, x.cat);
     return adversairesEngages({ active: c, battle: x.battle }, x.cat).reduce((n, sien) => n + bestAttackEV(sien, battu, x.cat) - x.coup(sien, c), 0);
   },
@@ -664,7 +664,7 @@ const EFFET_DU_MODE: Record<ModeDeTouche, (x: Plateau, cible: Combatant) => numb
 
 /** La chance que la frappe l'emporte sur la meilleure défense de `c` au DR du Désarmement (`DR_DU_DESARMEMENT`). CRB 021 l.195 */
 const chanceDeDesarmer = (x: Plateau, c: Combatant, arme: Weapon): number =>
-  chanceDeLOppose(combatValue(x.moi, 'melee', arme, x.cat) - 10 * DR_DU_DESARMEMENT, defenseValue(c, bestDefenseMode(c, x.cat), undefined, undefined, x.cat));
+  chanceDeLOppose(combatValue(x.moi, 'melee', arme, x.cat) - 10 * DR_DU_DESARMEMENT, valeurDeSaDefense(c, x.cat, x.battle.combatants));
 
 const armerLeMode: ValeurDuGeste = (x, { def: { modeDeTouche: mode } }) => {
   const { action } = x.decision;

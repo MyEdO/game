@@ -214,7 +214,7 @@ export function stationsDOffice(equipage: readonly Combatant[], vehicule: Combat
   const prises = new Map<string, StationData>();
   if (!isVehicle(vehicule) || isOutOfAction(vehicule, cat) || entreeDe('vehicles', vehicule.creatureId, cat)?.ponts) return prises;
   const coque = { ...vehicule, crewIds: equipage.map((c) => c.id) };
-  const ouvertes = collectionDuCatalogue('stations', cat).filter((s) => !s.cover && stationOuverte(coque.creatureId, hullNavalTraits(coque, cat), s.id, cat));
+  const ouvertes = collectionDuCatalogue('stations', cat).filter((s) => !s.cover && !s.posee && stationOuverte(coque.creatureId, hullNavalTraits(coque, cat), s.id, cat));
   for (const c of equipage) {
     if (isOutOfAction(c, cat) || stationTenue([coque, ...equipage], c, cat)) continue;
     const loges = equipage.map((x) => ({ ...x, station: prises.get(x.id)?.id ?? x.station }));

@@ -97,17 +97,18 @@ export function rendreLesPieces(coque: Combatant, vessel: PorteurDePieces, poste
   return [...(vessel.pieces ?? []).filter((p) => !uids.includes(p.item.uid)), ...rendues];
 }
 
-/** Pose sur `coque`, neuve de sa fiche, l'état que garde le véhicule possédé `p` : ses Blessures, ses États, ses pièces. Mute
+/** Pose sur `coque`, neuve de sa fiche, l'état que garde le véhicule possédé `p` : ses Blessures, ses États, ses Critiques, ses pièces. Mute
  *  `coque`. EDOC 07 l.266-286 ; EW 17 l.20-40 */
 export function reprendreLaCoque(coque: Combatant, p: Possession & { nature: 'vehicule' }, cat: Catalogue): void {
   if (p.wounds) coque.wounds = { ...coque.wounds, current: p.wounds.current };
+  if (p.criticals) coque.critEntriesSuffered = [...p.criticals];
   if (p.conditions) projeterLesEtats(coque, structuredClone(p.conditions));
   const postes = postesDeLaCoque(undefined, entreeDe('vehicles', p.vehicleId, cat));
   if (postes) prendreLesPieces(coque, p, postes, cat);
 }
 
 /** Le véhicule possédé `p` sous l'état de sa coque `coque` : ses Blessures, absentes au maximum, ses États persistants
- *  (`synchroniserLesEtatsNavals`) et ses pièces (`rendreLesPieces`). PUR. EDOC 07 l.266-286 ; EW 17 l.20-40 */
+ *  (`synchroniserLesEtatsNavals`), ses Critiques et ses pièces (`rendreLesPieces`). PUR. EDOC 07 l.266-286 ; EW 17 l.20-40 */
 export function garderLaCoque(p: Possession & { nature: 'vehicule' }, coque: Combatant, cat: Catalogue): Possession {
   const { current, max } = coque.wounds;
   const etats: Pick<Combatant, 'conditions'> = { conditions: [] };
@@ -115,6 +116,7 @@ export function garderLaCoque(p: Possession & { nature: 'vehicule' }, coque: Com
   const postes = coque.postes && postesDeLaCoque(undefined, entreeDe('vehicles', p.vehicleId, cat));
   return {
     ...p, wounds: current < max ? { current, max } : undefined, conditions: etats.conditions.length ? etats.conditions : undefined,
+    criticals: coque.critEntriesSuffered?.length ? [...coque.critEntriesSuffered] : undefined,
     ...(postes ? { pieces: rendreLesPieces(coque, p, postes, cat) } : {}),
   };
 }

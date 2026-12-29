@@ -244,6 +244,7 @@ export const refus = {
   'refus.vehiculeSansAttelage': '{vehicule} ne se tire pas par des bêtes.',
   'refus.attelageAuComplet': '{vehicule} a déjà ses {max} bêtes.',
   'refus.attelageSousLeMinimum': '{vehicule} ne roule pas sans attelage complet. Bêtes attelées : {n} sur {minimum}.',
+  'refus.vehiculeSansPlace': '{vehicule} n’a pas la place d’entrer ici : le groupe se bat à pied.',
   'refus.vehiculeTropCharge': '{vehicule} est trop chargé pour prendre la route : allégez-le.',
   'refus.rythmeIntenable': '{vehicule} n’ira pas à {m} km/h avec cet équipage.',
   'refus.attelageTropCharge': '{vehicule} est trop chargé pour son attelage : allégez-le ou ajoutez une bête.',
