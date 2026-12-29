@@ -121,7 +121,7 @@ const avecUnSorcier = (save: SaveGame): SaveGame => {
     skills: [...h.skills, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }],
   } as Combatant);
   return { ...save, data: { ...save.data,
-    tourDeCampagne: { ...tourDeCampagne!, graine: 1 },
+    tourDeCampagne: { ...tourDeCampagne!, graine: 2 },
     party: party.map((h, i) => (i ? tenace : sorcier)(h)),
     compagnies: compagnies.map((c) => (c.participant ? { ...c, reserve: c.reserve.map((m, i) => ({ ...m, heros: (i ? tenace : sorcier)(m.heros) })) } : c)),
   } };

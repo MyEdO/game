@@ -7,6 +7,7 @@ import type { EnScene, MarcheurEnScene, MarqueDeReponse, ReponseEnScene } from '
 import type { fouilleEnScene, Trouvaille } from '../../src/hote/gainsEnScene';
 import { joue, type DessinsDeLHote } from './elements';
 import { esc } from './kit';
+import { metierDeScene, type VueDuMetier } from './metierDeScene';
 import { momentDeScene } from './momentDeScene';
 import { enLigne } from './pages';
 import {
@@ -36,10 +37,14 @@ export interface VueDeLaGrandeScene {
   pied: readonly OutilDeScene[];
   /** Ce qui mène au but : le départ vers son lieu, ce qu'il coûte, ou, sur place, qui aborder. */
   mener: (OutilDeScene & { precisions: readonly string[] }) | null;
-  /** Ce que la bande peut faire de sa semaine, vue de son camp : aller en ville, y rester. */
-  semaine: readonly CarteDeScene[];
+  /** Ce que le groupe a à choisir, sous son `titre` s'il en a un : sa semaine, vue de son camp ; la piste qu'il suit. */
+  choix: { titre?: string; cartes: readonly CarteDeScene[] } | null;
+  /** Le geste qui quitte la piste suivie pour une autre. */
+  changer: OutilDeScene | null;
   /** La fin d'un chapitre, le temps qu'on la lise : son titre, ce que le groupe a fait, le geste qui la ferme. */
   chapitre: { titre: string; faites: readonly string[]; suite: OutilDeScene } | null;
+  /** Le métier qu'on vient d'ouvrir au meneur, le temps qu'il choisisse. */
+  metier: VueDuMetier | null;
   /** Une fenêtre tient le pied de l'écran : le groupe, le lieu et les outils s'effacent. */
   fenetre: boolean;
   /** Ce qui vient d'arriver, la plus neuve en dernier. */
@@ -56,11 +61,11 @@ export interface VueDeLaGrandeScene {
 /** Le gabarit de la grande scène. */
 export const GRANDE_SCENE = { cadres: [], socle: [], classe: 'grande-scene' } as const;
 
-/** Le fil de l'histoire : l'Ambition, ce qu'il faut faire et pourquoi, au survol à qui vit à son camp (`auCamp`), le geste qui y mène. */
-export const filDeLHistoire = ({ ambition, but }: Pick<EnScene, 'ambition' | 'but'>, mener: VueDeLaGrandeScene['mener'], auCamp: boolean): string => (ambition || but || mener ? `<div class="gs-fil">
+/** Le fil de l'histoire : l'Ambition, ce qu'il faut faire et pourquoi, au survol à qui vit à son camp (`auCamp`), le geste qui y mène, celui qui en change. */
+export const filDeLHistoire = ({ ambition, but }: Pick<EnScene, 'ambition' | 'but'>, mener: VueDeLaGrandeScene['mener'], auCamp: boolean, changer: VueDeLaGrandeScene['changer'] = null): string => (ambition || but || mener ? `<div class="gs-fil">
   ${ambition ? `<div class="gs-ambition">${esc(ambition)}</div>` : ''}
   ${but ? `<div class="gs-but"${auCamp && but.texte ? ` data-bulle="${esc(but.texte)}"` : ''}>${esc(but.titre)}</div>${but.texte && !auCamp ? `<p class="gs-pourquoi">${esc(but.texte)}</p>` : ''}` : ''}
-  ${mener ? appelDeScene({ ...mener, precision: mener.precisions.join(' · ') }) : ''}
+  ${mener ? appelDeScene({ ...mener, precision: mener.precisions.join(' · ') }) : ''}${changer ? outilsDeScene([changer]) : ''}
 </div>` : '');
 
 /** Le premier mot d'un nom, que porte le portrait ; sa bulle le dit entier. */
@@ -108,14 +113,15 @@ export function grandeScene(v: VueDeLaGrandeScene, d: DessinsDeLHote): string {
   const { scene, outils, equipe, pied, nouvelles, refus } = v;
   const parle = scene.conversation;
   if (v.fouille) return laFouille(v.fouille, d);
+  if (v.metier) return metierDeScene(v.metier, d);
   if (v.chapitre) return `<div class="gs-chrome parle">${finDeChapitre(scene, v.chapitre, d)}</div>`;
   const libre = !parle && !v.fenetre;
   const recentes = `<div class="gs-nouvelles" role="status">${nouvelles.map((n) => `<p>${esc(n)}</p>`).join('')}${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}${refus && v.remede ? outilsDeScene([v.remede]) : ''}</div>`;
   return `<div class="gs-chrome${parle ? ' parle' : ''}">
-    ${v.fenetre ? '' : filDeLHistoire(scene, libre ? v.mener : null, v.semaine.length > 0)}
+    ${v.fenetre ? '' : filDeLHistoire(scene, libre ? v.mener : null, v.choix !== null, libre ? v.changer : null)}
     ${libre ? bourseDeScene(v.bourse, d) + outilsDeScene(outils) : ''}
     ${v.fenetre && !parle ? recentes : ''}
     ${parle ? conversation(parle, v.trouvaille, recentes, d) : libre ? `<div class="gs-au-pied">${recentes}${membresAuPied(equipe, d)}
-    <div class="gs-lieu">${scene.lieu === null ? '' : `<h1>${esc(scene.lieu)}</h1>`}<p>${esc(scene.quand)}</p>${v.semaine.length ? `<div class="gs-de-la-semaine"><div>${v.semaine.map((a) => carteDeScene(a, d)).join('')}</div></div>` : ''}${outilsDeScene(pied)}</div></div>` : ''}
+    <div class="gs-lieu">${scene.lieu === null ? '' : `<h1>${esc(scene.lieu)}</h1>`}<p>${esc(scene.quand)}</p>${v.choix ? `<div class="gs-de-la-semaine">${v.choix.titre ? `<h3>${esc(v.choix.titre)}</h3>` : ''}<div>${v.choix.cartes.map((a) => carteDeScene(a, d)).join('')}</div></div>` : ''}${outilsDeScene(pied)}</div></div>` : ''}
   </div>`;
 }

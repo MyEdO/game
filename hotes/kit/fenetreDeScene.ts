@@ -55,6 +55,9 @@ const mene = ({ valeurs }: Question): Bouton | undefined => valeurs.find((b) => 
 /** Ce qu'entraîne la valeur `b` : son détail, sinon ce que dit sa page. */
 const precisionDe = (b: Bouton): string | null => b.detail ?? (b.page?.elements.flatMap((e) => (e.type === 'ligne' ? [e.texte] : e.type === 'puce' && e.id === 'marque' ? [[e.valeur, e.libelle].filter(Boolean).join(' ')] : [])).join(' · ') || null);
 
+/** Le geste `b`, le prix que son survol donne à une influence du jet écrit sur lui. */
+const avecSonPrix = (b: Bouton): Bouton => ({ ...b, detail: b.detail ?? (b.apercu?.lignes?.map((l) => `${l.nom} ${l.valeur}`).join(' · ') || null) });
+
 /** Ce que joue le clic d'une valeur : elle, puis `valider` s'il la suit. */
 function jeuDuChoix(b: Bouton, valider: Appel | null): Jeu {
   const appel = appelDe(b);
@@ -95,7 +98,7 @@ export function fenetreDeScene({ zones: z, rencontre, gravure = rencontre && RUE
   const questions = [...heros.flatMap((h) => questionsDe(h.elements, h.nom)), ...questionsDe([...corps, ...reglages.filter((e) => !deLaRangee(e, bande)), ...gestes])];
   const tousLesDes = bande.length > 0 && gestes.some((e) => e.id === `${LANCER_LE_JET}@cascadeEnBande*`);
   const boutons = [...heros.flatMap((h) => h.elements), ...gestes].filter((e): e is Bouton => e.type === 'bouton' && !('fiche' in e.jeu)
-    && !deLaRangee(e, bande) && !(tousLesDes && e.id === `${LANCER_LE_JET}@cascadeEnBande`));
+    && !deLaRangee(e, bande) && !(tousLesDes && e.id === `${LANCER_LE_JET}@cascadeEnBande`)).map(avecSonPrix);
   const lance = auJet(z), placee = lance || corps.some(estPlace), dansLeCorps = placee ? [] : corps;
   const reste = [...dansLeCorps, ...reglages, ...gestes].filter((e) => e.type !== 'ligne' && e.type !== 'choix' && e.type !== 'liste' && e.type !== 'bouton');
   const jete = lance ? [...corps, ...heros.flatMap((h) => h.elements)].find((e) => e.type === 'jet') : undefined;

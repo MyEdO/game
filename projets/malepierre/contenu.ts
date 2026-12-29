@@ -34,6 +34,10 @@ type Metier = Extract<Recrue, { carriere: unknown }>;
 const recrues = (n: number, carriere: Metier['carriere'] & NonNullable<Metier['plan']>, espece?: Metier['espece']): Recrue[] =>
   Array.from({ length: n }, () => ({ carriere, plan: carriere, ...(espece ? { espece } : {}), budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }));
 
+/** Les recrues `liste`, l'arme simple de chacune à la forme de même rang de `formes`, reprises en boucle. */
+const armees = (liste: Recrue[], ...formes: ('epee' | 'hache' | 'masse' | 'marteau_guerre' | 'demi_lance')[]): Recrue[] =>
+  liste.map((r, i) => ('fiche' in r ? r : { ...r, apparence: { ...r.apparence, apparencesObjets: { 'arme-simple': { id: formes[i % formes.length] } } } }));
+
 /** `n` recrues de la carrière `carriere`, sous le plan `plan`. */
 const sousLePlan = (n: number, carriere: 'pretre-guerrier' | 'nonne', plan: NonNullable<Metier['plan']>): Recrue[] => recrues(n, carriere).map((r) => ({ ...r, plan }));
 
@@ -130,17 +134,17 @@ const profil = (buts: NonNullable<Profil['ordres']>['buts'], liste: readonly Rec
 /** Chaque bande : les buts de l'IA qui la mène, les francs-tireurs qu'elle engage à la suite, et la liste entière de ses recrues, son chef au premier rang, longue de son
  *  `effectifMax` moins un au plus. Valeurs d'adaptation MyEdO/game#5215 */
 const TROUPES: Readonly<Record<Bande, { buts: Parameters<typeof profil>[0]; liste: readonly Recrue[]; francs: readonly Recrue[] }>> = {
-  'bande-de-mordheim': { buts: { conquerir: 1, commercer: 0.5, defendre: 0.4, explorer: 0.2 }, francs: francs('chevalier-solitaire', 'ogre-a-louer'), liste: [
+  'bande-de-mordheim': { buts: { conquerir: 1, commercer: 0.5, defendre: 0.4, explorer: 0.2 }, francs: francs('chevalier-solitaire', 'ogre-a-louer'), liste: armees([
     capitaine('soldat', 'capitaine-mercenaire', 17), ...recrues(1, 'soldat'), ...recrues(1, 'spadassin'), ...recrues(1, 'arquebusier'), ...recrues(1, 'soldat', 'nains'), ...recrues(1, 'voleur', 'halflings'), ...recrues(1, 'eclaireur', 'elfes-sylvains'),
-    ...recrues(2, 'soldat'), ...recrues(2, 'spadassin'), ...recrues(2, 'arquebusier'), ...recrues(1, 'voleur')] },
-  'mercenaires-de-marienburg': { buts: { conquerir: 0.8, commercer: 0.8, servir: 0.4, explorer: 0.2 }, francs: francs('eclaireur-elfe', 'tueur-de-trolls-a-louer'), liste: [
+    ...recrues(2, 'soldat'), ...recrues(2, 'spadassin'), ...recrues(2, 'arquebusier'), ...recrues(1, 'voleur')], 'epee', 'hache', 'masse', 'epee', 'hache', 'epee', 'demi_lance') },
+  'mercenaires-de-marienburg': { buts: { conquerir: 0.8, commercer: 0.8, servir: 0.4, explorer: 0.2 }, francs: francs('eclaireur-elfe', 'tueur-de-trolls-a-louer'), liste: armees([
     capitaine('soldat', 'capitaine-mercenaire', 24), ...recrues(2, 'soldat'), ...recrues(1, 'duelliste'), ...recrues(2, 'spadassin'), ...recrues(1, 'arquebusier'),
-    ...recrues(2, 'soldat'), ...recrues(1, 'duelliste'), ...recrues(2, 'spadassin'), ...recrues(2, 'arquebusier')] },
-  'soeurs-de-sigmar': { buts: { conquerir: 1, defendre: 0.5, chasser: 0.3, explorer: 0.2 }, francs: francs('gladiateur-a-louer'), liste: [
-    MATRIARCHE, ...superieures(2), ...encapuchonnees(1), ...soeurs(2), AUGURE, ...soeurs(7)] },
-  repurgateurs: { buts: { chasser: 1, conquerir: 0.3, explorer: 0.2 }, francs: francs('chevalier-solitaire'), liste: [
+    ...recrues(2, 'soldat'), ...recrues(1, 'duelliste'), ...recrues(2, 'spadassin'), ...recrues(2, 'arquebusier')], 'epee', 'demi_lance', 'demi_lance', 'epee', 'masse', 'epee', 'epee') },
+  'soeurs-de-sigmar': { buts: { conquerir: 1, defendre: 0.5, chasser: 0.3, explorer: 0.2 }, francs: francs('gladiateur-a-louer'), liste: armees([
+    MATRIARCHE, ...superieures(2), ...encapuchonnees(1), ...soeurs(2), AUGURE, ...soeurs(7)], 'marteau_guerre', 'masse', 'marteau_guerre', 'masse') },
+  repurgateurs: { buts: { chasser: 1, conquerir: 0.3, explorer: 0.2 }, francs: francs('chevalier-solitaire'), liste: armees([
     capitaine('repurgateur', 'capitaine-repurgateur', 15), ...recrues(1, 'repurgateur'), ...sousLePlan(1, 'pretre-guerrier', 'pretre-guerrier-de-sigmar'), ...recrues(1, 'flagellant'), ...unites(1, 'fanatique-religieux'), ...unites(2, 'chien-de-chasse'),
-    ...recrues(1, 'repurgateur'), ...recrues(2, 'flagellant'), ...unites(1, 'fanatique-religieux')] },
+    ...recrues(1, 'repurgateur'), ...recrues(2, 'flagellant'), ...unites(1, 'fanatique-religieux')], 'epee', 'epee', 'marteau_guerre') },
   'culte-des-possedes': { buts: { conquerir: 1, commercer: 0.5, explorer: 0.2 }, francs: francs('mage-a-louer'), liste: [
     ...unites(1, 'sorcier-du-chaos'), ...unites(1, 'possede'), ...unites(1, 'mutant'), ...unites(2, 'ame-damnee'), ...unites(1, 'cultiste-du-chaos'), ...unites(1, 'mutant'),
     ...unites(3, 'gor'), ...unites(1, 'possede'), ...unites(3, 'cultiste-du-chaos')] },

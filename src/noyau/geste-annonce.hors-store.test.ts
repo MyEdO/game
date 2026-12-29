@@ -173,7 +173,7 @@ describe('la Charge dit son gain d’Avantage, et son annulation le rend (C4, C4
     poser(banc, [h, f], 'h');
     declarerLaCharge(g, banc.setState, h, f, 1);
     expect(g().battle!.log).toEqual([
-      { kind: 'charge', entree: { sorte: 'geste', acteur: A(h), geste: { verbe: 'joue', entite: act('charge'), cible: A(f) } }, actorId: 'h', targetId: 'f', entite: act('charge') },
+      { kind: 'charge', entree: { sorte: 'geste', acteur: A(h), geste: { verbe: 'charger', cible: A(f) } }, actorId: 'h', targetId: 'f', entite: act('charge') },
       { kind: 'detail', entree: { sorte: 'fait', fait: { genre: 'avantage', cible: 'h', camp: 'groupe', valeur: 1, total: 1, unite: 'avantage' }, nom: 'Hans' }, actorId: 'h' },
     ]);
   });

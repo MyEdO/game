@@ -1017,8 +1017,8 @@ export function poserLaCourante(get: Get, set: Set, etape: CascadeStep): void {
  *  à son même porteur, ce qu'il a pris pour ce jet. */
 export function reposerLaCourante(get: Get, set: Set, refaite: CascadeStep): void {
   const { participants, cursor } = get().pendingCascade!;
-  const { actorId, avantageAchete, sansMalus, modificateurJoue, meta } = participants[cursor];
-  const prises = refaite.actorId === actorId ? { ...(avantageAchete ? { avantageAchete } : {}), ...(sansMalus ? { sansMalus } : {}), ...(modificateurJoue ? { modificateurJoue } : {}) } : {};
+  const { actorId, avantageAchete, sansMalus, modificateurJoue, effort, meta } = participants[cursor];
+  const prises = refaite.actorId === actorId ? { ...(avantageAchete ? { avantageAchete } : {}), ...(sansMalus ? { sansMalus } : {}), ...(modificateurJoue ? { modificateurJoue } : {}), ...(effort ? { effort } : {}) } : {};
   poserLaCourante(get, set, { ...refaite, ...prises, meta: { ...meta, ...refaite.meta } });
 }
 

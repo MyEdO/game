@@ -235,6 +235,13 @@ test('chaque step CI_SEULEMENT saute avec les gates qu’il sert dans son job SS
   assert.deepEqual(ecarts, [])
 })
 
+test('le job de la suite restaure les modèles épinglés dès que la gate `test` y joue, un push documentaire compris', () => {
+  const { texte } = jobsRequis({ cwd: RACINE }).find(({ texte: lu }) => stepsDu(lu).some(({ bloc }) => /run: npm test\s*$/m.test(bloc)))
+  const cache = stepsDu(texte).find(({ bloc }) => bloc.includes('uses: ./.github/actions/caches-3d'))
+  assert.ok(cache.bloc.includes(conditionDeSaut('test')), cache.bloc)
+  assert.ok(!cache.bloc.includes(CONDITION_PRODUIT), cache.bloc)
+})
+
 test('chaque job à check requis ouvre sur le PROLOGUE, et le rejeu des migrations porte sa condition', () => {
   const requis = jobsRequis({ cwd: RACINE })
   assert.ok(requis.length >= 2, `jobs requis lus : ${requis.map((b) => b.job).join(', ')}`)

@@ -29,6 +29,7 @@ import { combatOuvert } from '../combatALEcran';
 import { presenceAuPoste } from '../../../src/hote/domaines';
 import { laSemaineEnVue } from './compagnie';
 import { type SujetDeConversation, offresDuLieu } from '../../../src/hote/enScene';
+import { passagesDuMeneur } from '../../../src/hote/metierEnScene';
 import type { RegardAuComptoir } from '../../../src/hote/comptoirEnScene';
 import type { OngletDeFiche } from '../../kit/ficheDeScene';
 import type { ChoixDuPersonnage } from '../../../src/hote/herosPrets';
@@ -65,7 +66,7 @@ const jouerLeGeste = (seance: Seance, jeu: Jeu) => ('quitter' in jeu ? laisser(s
   if ('creation' in jeu && jeu.creation?.geste === 'ouvrir') seance.joueur.ouvrirLaCreation(seance.panneau).forEach((c) => poserLeCoup(seance, c));
   poserLeCoup(seance, jouerLeJeu(table(seance), jeu, seance.panneau));
   if (!seance.visite) seance.refus = seance.joueur.suivre(jeu, seance.panneau, (c) => poserLeCoup(seance, c));
-  if (seJoueEnScene(seance) && seance.joueur.lieu() !== la) seance.ouvert = null;
+  if (seance.ouvert === 'pistes' || (seJoueEnScene(seance) && seance.joueur.lieu() !== la)) seance.ouvert = null;
   if (seance.semaine && 'type' in jeu && jeu.type === NOM_DE_VERBE.designerLeLieutenant) seance.semaine = { ...seance.semaine, choisis: [String(jeu.args[0])], volet: 'ordre' };
   // Les recrues se présentent, et restent devant le groupe tant qu'il en engage. MyEdO/game#7875
   if ('type' in jeu && (jeu.type === NOM_DE_VERBE.prendreLOffre || jeu.type === NOM_DE_VERBE.changerDeCompagnie)) seance.sujet = 'recrues';
@@ -198,6 +199,11 @@ const cliquerLeRecit = (seance: Seance, cible: Element): boolean => {
   const lu = cible.closest<HTMLElement>('[data-chapitre-lu]')?.dataset.chapitreLu;
   if (lu !== undefined) {
     seance.chapitreLu = lu;
+    rendre(seance);
+    return true;
+  }
+  if (cible.closest('[data-metier-lu]')) {
+    seance.metiersVus = passagesDuMeneur(etat(seance));
     rendre(seance);
     return true;
   }

@@ -36,7 +36,7 @@ const fait = (f: FaitApplique, source?: string): EntreeDuJournal =>
 
 const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'blessures', ...sur, valeur: -6 }, 'Cobaye subit 6 Blessures.'],
-  [{ genre: 'blessures', ...sur, valeur: -3, mitigation: 'sans' }, 'Cobaye subit 3 Blessures (ignorant BE et PA).'],
+  [{ genre: 'blessures', ...sur, valeur: -3, mitigation: 'sans' }, 'Cobaye subit 3 Blessures, sans que l’armure ni l’Endurance n’y changent rien.'],
   [{ genre: 'blessures', ...sur, valeur: -3, mitigation: { pa: 'touches', be: 'deduit' } }, 'Cobaye subit 3 Blessures (PA, BE déduit).'],
   [{ genre: 'blessures', ...sur, valeur: -5, mitigation: { pa: 'ignores', be: 'deduit' } }, 'Cobaye subit 5 Blessures (PA ignorés, BE déduit).'],
   [{ genre: 'blessures', ...sur, valeur: 4 }, 'Cobaye regagne 4 Blessures.'],
@@ -114,7 +114,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
   });
 
   it.each<[string, Catalogue, string[]]>([
-    ['au cœur 5e, l’Élan', catalogueDuJeu5e(), ['Cobaye gagne 1 Élan.', 'Cobaye perd tout son Élan.']],
+    ['au cœur 5e, l’Élan', catalogueDuJeu5e(), ['Cobaye gagne l’Élan.', 'Cobaye perd l’Élan.']],
     ['au cœur 4e, l’Avantage', catalogueDuBanc(), ['Cobaye gagne 1 Avantage.', 'Cobaye perd tous ses Avantages.']],
   ])('le fait d’élan se rédige dans l’unité que le noyau lui pose, %s (CRB 037 l.11)', (_nom, cat, phrases) => {
     const c = combattantDeTest({ id: 'h', label: 'Cobaye' });
@@ -214,7 +214,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
       entreeDeNarration(fixtureText('Le sol tremble.')),
       fait({ genre: 'etat', ...sur, id: 'sonne', valeur: 1 }),
     ];
-    expect(application.map((e) => redigerLEntree(e))).toEqual(['Cobaye tombe.', 'Cobaye subit 3 Blessures (ignorant BE et PA).', 'Le sol tremble.', 'Cobaye reçoit 1 État Sonné.']);
+    expect(application.map((e) => redigerLEntree(e))).toEqual(['Cobaye tombe.', 'Cobaye subit 3 Blessures, sans que l’armure ni l’Endurance n’y changent rien.', 'Le sol tremble.', 'Cobaye reçoit 1 État Sonné.']);
   });
 
   it('une narration est neutre, le ton d’un fait se dérive de sa cible', () => {

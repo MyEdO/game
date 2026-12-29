@@ -284,14 +284,14 @@ function notifySlain(get: Get, set: SetFn, c: Combatant): { actorId: string; lin
   else if (!c.slainNotified) {
     c.slainNotified = true;
     releaseSeatsOfDowned(get, set); // un corps mis hors d'action ne tient plus sa chaise
-    crediterLAuteur(get, set, c, c.misHorsDeCombatPar, parActeur);
+    crediterLAuteur(get, set, 'horsDeCombat', c, c.misHorsDeCombatPar, parActeur);
     emitCombatEvent('onSlain', { get, set, battle: get().battle, self: c, sink, triggerCtx: auteurEnVictime(get, c.misHorsDeCombatPar) });
   }
   if (c.dead && !c.mortNotifiee) {
     c.mortNotifiee = true;
     if (c.deces) c.deces = { ...c.deces, a: get().gameTime };
     const tueur = c.deces ? auteurDeLaCause(c.deces) : null;
-    if (tueur !== c.misHorsDeCombatPar) crediterLAuteur(get, set, c, tueur, parActeur);
+    if (tueur !== c.misHorsDeCombatPar) crediterLAuteur(get, set, 'mort', c, tueur, parActeur);
     emitCombatEvent('onDeath', { get, set, battle: get().battle, self: c, sink, triggerCtx: { ...auteurEnVictime(get, tueur), cause: sortDeLaCause(c.deces) } });
     if (c.summon?.poste) lines.push(...perdreUnHomme(get, set, c.summon.poste.bien, c.summon.poste.id));
     parActeur.push(...eprouverLeLien(get, set, c));

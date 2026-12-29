@@ -11,6 +11,7 @@ import type { VueDeLaCite } from '../kit/citeDeScene';
 import type { VueDeLaCompagnie } from '../kit/compagnieDeScene';
 import type { VueDuComptoirDeScene } from '../kit/comptoirDeScene';
 import type { VueDeLaCreation } from '../kit/creationDeScene';
+import type { VueDuDepart } from '../kit/departDeScene';
 import type { DessinsDeLHote } from '../kit/elements';
 import type { VueDeLaFiche } from '../kit/ficheDeScene';
 import type { VueDeLaFondation } from '../kit/fondationDeScene';
@@ -30,7 +31,7 @@ import { ouvrirLaScene, type ClicDeScene, type Decor, type Etat } from './ecranD
 import { peindreLeSol, poserUnDecor } from './ecranDeScene/sol';
 
 /** Une page du groupe, un moment de sa semaine, un comptoir ou une fenêtre (`null`), devant la scène assombrie. */
-type EnFond = { fiche: VueDeLaFiche } | { compagnie: VueDeLaCompagnie } | { recrutement: VueDuRecrutement } | { fondation: VueDeLaFondation }
+type EnFond = { fiche: VueDeLaFiche } | { compagnie: VueDeLaCompagnie } | { recrutement: VueDuRecrutement } | { depart: VueDuDepart } | { fondation: VueDeLaFondation }
   | { semaine: VueDeLaSemaine } | { moment: VueDuMoment } | { bilan: VueDuBilan } | { comptoir: VueDuComptoirDeScene } | { creation: VueDeLaCreation } | null;
 
 /** Le choix d'un personnage ou d'une origine, ou la bande qui se fonde, devant la scène où l'histoire commence. */
@@ -44,6 +45,7 @@ function pageEnFond(ecran: EnFond, d: DessinsDeLHote): EcranMonte {
   if ('moment' in ecran) return monterLeGabarit('momentDeScene', ecran.moment, d);
   if ('bilan' in ecran) return monterLeGabarit('bilanDeScene', ecran.bilan, d);
   if ('comptoir' in ecran) return monterLeGabarit('comptoirDeScene', ecran.comptoir, d);
+  if ('depart' in ecran) return monterLeGabarit('departDeScene', ecran.depart, d);
   if ('recrutement' in ecran) return monterLeGabarit('recrutementDeScene', ecran.recrutement, d);
   return pageDeFondation(ecran, d);
 }
@@ -68,9 +70,14 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
       s.fondDeLaCite.montrer(plan, { cite: vue.cite, chef: (vue.equipe.find((m) => m.rang === 'chef') ?? vue.equipe[0])?.id });
       s.fondDeLaCite.mesurer();
     },
-    /** Assombrit la scène montrée derrière `ecran` ; une page n'attend pas que la scène soit montrée : une partie reprise s'ouvre sur la sienne. */
-    enFond(ecran: EnFond): void {
+    /** Assombrit la scène montrée derrière `ecran` ; une page n'attend pas que la scène soit montrée : une partie reprise s'ouvre sur la sienne ;
+     *  `arrivee` : le décor du lieu où le groupe vient d'arriver, qui prend la place de celui qu'il a quitté. */
+    enFond(ecran: EnFond, arrivee: { decor: Decor; catalogue: Etat['catalogue'] } | null = null): void {
+      if (arrivee) poserUnDecor(s, arrivee.decor, arrivee.catalogue);
       if (s.sol || ecran) poserDevant(s, pageEnFond(ecran, dessins), { moment: momentTenu(), au: 'fond' });
+      if (!arrivee) return;
+      recadrer(s);
+      void peindreLeSol(s, arrivee.decor.id);
     },
     /** Joue `suite` quand la marche en cours arrive, sur-le-champ sans elle ; jamais si un autre geste l'interrompt. */
     aLArrivee: (suite: () => void) => { if (s.marche) s.marche.puis = suite; else suite(); },

@@ -31,7 +31,7 @@ function sansLeSou(faction: Bande, reste: (cout: number) => number): Page {
   const stockage = stockageEnMemoire(), duGroupe = { ...JEU, id: `${JEU.id}-joueur` };
   const cout = sousDuTexte(enBande(faction, 2, undefined, stockage).$(dans('.gs-bourse small'))!.textContent!);
   const o = partie.recharger(lireLaSauvegarde(stockage, duGroupe, AUTO_SLOT)!);
-  changer(o.partie, ({ party }) => ({ party: party.map((h, i) => ({ ...h, items: h.items.map((o) => (o.trappingId === BOURSE_TRAPPING_ID ? { ...o, money: { gold: 0, silver: 0, brass: i ? 0 : reste(cout) } } : o)) })) }));
+  changer(o.partie, ({ party }) => ({ party: party.map((h, i) => ({ ...h, items: h.items!.map((o) => (o.trappingId === BOURSE_TRAPPING_ID ? { ...o, money: { gold: 0, silver: 0, brass: i ? 0 : reste(cout) } } : o)) })) }));
   ecrireLaSauvegarde(stockage, duGroupe, AUTO_SLOT, partie.sauver(o, '2026-01-01T00:00:00.000Z'));
   o.partie.fermer();
   return pageDeLaFaction({ demarrer, jeu: JEU, partie }, stockage);

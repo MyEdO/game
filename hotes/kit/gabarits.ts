@@ -61,6 +61,7 @@ import { PANNEAUX, panneaux } from './panneaux';
 import { ECHOPPE, echoppe, type TenueDeLEchoppe } from './echoppe';
 import { LIEU_OUVERT, lieuOuvert, type PagesDuLieu } from './lieuOuvert';
 import { PREPARATIFS, preparatifs } from './preparatifs';
+import { departDeScene, type VueDuDepart } from './departDeScene';
 import { recrutementDeScene, type VueDuRecrutement } from './recrutementDeScene';
 import { DECISION, decisionEnScene, type RepitEnVue } from './decision';
 import { FENETRE_DE_SCENE, fenetreDeScene, type VueDeLaFenetre } from './fenetreDeScene';
@@ -228,12 +229,12 @@ const GABARITS_PAR_ZONES = {
 } as const satisfies Record<string, Gabarit>;
 
 /** Les deux carnets d'aventure, le comptoir d'une colonie et son en-tête, l'en-tête d'une partie de groupe, la barre d'une
- *  visite, une annonce, la grande scène, la cité vue du camp, sa compagnie, la fiche d'un membre, son recrutement, sa semaine et le bilan qui la clôt, le comptoir d'une échoppe, le fond de ses fenêtres, les deux choix du départ d'un héros, la fenêtre d'un signalement, l'écran d'un panneau en route (`enRoute`), la rencontre à préparer et les personnages d'un atelier nomment leurs
+ *  visite, une annonce, la grande scène, la cité vue du camp, sa compagnie, la fiche d'un membre, son recrutement, son départ, sa semaine et le bilan qui la clôt, le comptoir d'une échoppe, le fond de ses fenêtres, les deux choix du départ d'un héros, la fenêtre d'un signalement, l'écran d'un panneau en route (`enRoute`), la rencontre à préparer et les personnages d'un atelier nomment leurs
  *  données propres (`VuesDuVoyage`, `VuesPropres`). */
 export const GABARITS = {
   ...GABARITS_PAR_ZONES, hameau: HAMEAU, voyage: VOYAGE, comptoir: COMPTOIR, enTeteDuComptoir: EN_TETE_DU_COMPTOIR, enTeteDuGroupe: EN_TETE_DU_GROUPE,
   visite: VISITE, annonce: ANNONCE, signalement: SIGNALEMENT, enRoute: EN_ROUTE, grandeScene: GRANDE_SCENE, origines: ORIGINES, personnages: ORIGINES, composition: ORIGINES, fondationDeScene: COMPAGNIE_DE_SCENE, niveauDeScene: COMPAGNIE_DE_SCENE, creationDeScene: COMPAGNIE_DE_SCENE,
-  compagnieDeScene: COMPAGNIE_DE_SCENE, recrutementDeScene: COMPAGNIE_DE_SCENE, semaineDeScene: COMPAGNIE_DE_SCENE, bilanDeScene: COMPAGNIE_DE_SCENE, momentDeScene: FENETRE_DE_SCENE, guideDevantLaPage: FENETRE_DE_SCENE, comptoirDeScene: COMPAGNIE_DE_SCENE, fondDeScene: COMPAGNIE_DE_SCENE, ficheDeScene: FICHE_DE_SCENE, rencontreDeScene: RENCONTRE_DE_SCENE, personnageDeScene: PERSONNAGE_DE_SCENE, recitDeScene: RECIT_DE_SCENE, fenetreDeScene: FENETRE_DE_SCENE, citeDeScene: CITE_DE_SCENE, lieuxDeLaCite: CITE_DE_SCENE, solDeLaCite: CITE_DE_SCENE, menuDeScene: MENU_DE_SCENE, optionsDeScene: OPTIONS_DE_SCENE,
+  compagnieDeScene: COMPAGNIE_DE_SCENE, recrutementDeScene: COMPAGNIE_DE_SCENE, departDeScene: COMPAGNIE_DE_SCENE, semaineDeScene: COMPAGNIE_DE_SCENE, bilanDeScene: COMPAGNIE_DE_SCENE, momentDeScene: FENETRE_DE_SCENE, guideDevantLaPage: FENETRE_DE_SCENE, comptoirDeScene: COMPAGNIE_DE_SCENE, fondDeScene: COMPAGNIE_DE_SCENE, ficheDeScene: FICHE_DE_SCENE, rencontreDeScene: RENCONTRE_DE_SCENE, personnageDeScene: PERSONNAGE_DE_SCENE, recitDeScene: RECIT_DE_SCENE, fenetreDeScene: FENETRE_DE_SCENE, citeDeScene: CITE_DE_SCENE, lieuxDeLaCite: CITE_DE_SCENE, solDeLaCite: CITE_DE_SCENE, menuDeScene: MENU_DE_SCENE, optionsDeScene: OPTIONS_DE_SCENE,
 };
 interface VuesPropres {
   comptoir: VueDuComptoir; enTeteDuComptoir: Entete; enTeteDuGroupe: VueDeLEnTeteDuGroupe; visite: VueDeLaVisite; annonce: VueDeLAnnonce;
@@ -247,6 +248,7 @@ interface VuesPropres {
   creationDeScene: VueDeLaCreation;
   compagnieDeScene: VueDeLaCompagnie;
   recrutementDeScene: VueDuRecrutement;
+  departDeScene: VueDuDepart;
   semaineDeScene: VueDeLaSemaine;
   bilanDeScene: VueDuBilan;
   momentDeScene: VueDuMoment;
@@ -404,6 +406,7 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (montage[0] === 'fondationDeScene') return fondationDeScene(montage[1], montage[2]);
   if (montage[0] === 'creationDeScene') return creationDeScene(montage[1], montage[2]);
   if (montage[0] === 'compagnieDeScene') return compagnieDeScene(montage[1], montage[2]);
+  if (montage[0] === 'departDeScene') return departDeScene(montage[1], montage[2]);
   if (montage[0] === 'recrutementDeScene') return recrutementDeScene(montage[1], montage[2]);
   if (montage[0] === 'semaineDeScene') return semaineDeScene(montage[1], montage[2]);
   if (montage[0] === 'bilanDeScene') return bilanDeScene(montage[1], montage[2]);

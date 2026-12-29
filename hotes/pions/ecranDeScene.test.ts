@@ -2,7 +2,7 @@
 /** L'écran de la grande scène (`monterLEcranDeScene`, MyEdO/game#7827) : le groupe marche le long de son chemin, ce qui
  *  l'attend s'ouvre à son arrivée, ses sorties se pressent. Scène et carte CONSTRUITES. */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { engage } from '../../src/noyau/creation/engagement.testkit';
 import { lieuDeTest } from '../../src/engine/lieuDeTest.testkit';
 import { emptyScene } from '../../src/noyau/monde/scene';
@@ -58,7 +58,7 @@ function aLEcran(montre = true) {
     const de = banc.getState().partyPos.x;
     banc.setState({ partyPos: { x, y: 5 } });
     const chemin = Array.from({ length: Math.abs(x - de) + 1 }, (_, i) => ({ x: de + i * Math.sign(x - de), y: 5, z: 0 }));
-    ecran.montrer(etat(), { scene: { ...enScene(etat())!, ...scene }, bourse: { argent: { gold: 2, silver: 0, brass: 0 }, precision: null }, outils: [], equipe: [], pied: [], mener: null, fenetre, nouvelles: [], trouvaille: null, fouille: null, refus: null, chapitre: null, semaine: [] }, chemin);
+    ecran.montrer(etat(), { scene: { ...enScene(etat())!, ...scene }, bourse: { argent: { gold: 2, silver: 0, brass: 0 }, precision: null }, outils: [], equipe: enScene(etat())!.equipe.map((m) => ({ ...m, attrs: '' })), pied: [], mener: null, fenetre, nouvelles: [], trouvaille: null, fouille: null, refus: null, chapitre: null, metier: null, choix: null, changer: null }, chemin);
   };
   if (montre) montrer(2);
   const meneur = () => { const el = racine.querySelector<HTMLElement>('.pion.camp-heros')!; return [parseFloat(el.style.left), el.classList.contains('marche')] as const; };
@@ -141,7 +141,7 @@ it('les sorties se tiennent au-dessus de la frise du groupe et des gestes du lie
   vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(1080);
   vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(240);
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-    return this.matches('.gs-equipe') ? FRISE : this.matches('.gs-lieu') ? LIEU : new DOMRect();
+    return this.matches('.gs-equipe > *') ? FRISE : this.matches('.gs-lieu') ? LIEU : new DOMRect();
   });
   const { racine, montrer } = aLEcran();
   racine.style.fontSize = '21px';
@@ -238,6 +238,16 @@ it('une partie reprise s’ouvre sur sa page, sans scène montrée encore ; ferm
   expect(racine.classList.contains('en-fond')).toBe(false);
   ecran.enFond({ compagnie: page });
   expect([racine.classList.contains('en-fond'), racine.querySelectorAll('.gs-compagnon').length]).toEqual([true, 2]);
+});
+
+it('au bout d’un voyage, la page se pose devant le lieu où l’on arrive ; la scène rendue y remet le groupe (#7976)', () => {
+  const { racine, ecran, montrer } = aLEcran();
+  const groupe = () => racine.querySelectorAll('.pion.camp-heros').length;
+  const parti = groupe();
+  ecran.enFond({ compagnie: page }, { decor: emptyScene('ruine', 6, 6), catalogue: catalogueDuBanc() });
+  expect([racine.classList.contains('en-fond'), groupe(), racine.querySelectorAll('.gs-sortie').length]).toEqual([true, 0, 0]);
+  montrer(2);
+  expect([racine.classList.contains('en-fond'), groupe()]).toEqual([false, parti]);
 });
 
 it('la page du groupe se pose devant la scène assombrie : ses membres debout, ce que porte celui que l’on a choisi, ses rôles au départ d’un voyage', () => {

@@ -19,6 +19,7 @@ import type { SujetDeConversation, marcheEnScene } from '../../../src/hote/enSce
 import type { OngletDeFiche } from '../../kit/ficheDeScene';
 import { REGARD_NEUF, type RegardAuComptoir } from '../../../src/hote/comptoirEnScene';
 import type { VueDeLaSemaine } from '../../kit/semaineDeScene';
+import type { RoutePrise } from '../../../src/hote/bilanDeLaRoute';
 import { semaineAuJournal } from '../../../src/hote/bilanDeLaSemaine';
 import type { Jeu, Ligne, PanneauDeLHote } from '../../../src/hote/elements';
 import type { EcranDeLaCarte, EcranDeLaCarteOuvert } from '../ecranDeLaCarte';
@@ -136,8 +137,12 @@ export interface EtatDeSeance {
   sujet: SujetDeConversation | null;
   /** Le chapitre clos que le joueur a lu : `undefined` tant que la page n'a montré aucune scène, qui tient pour lu celui qu'elle trouve. */
   chapitreLu?: string | null;
-  /** `lieuTenu` : une page du lieu où le groupe commande (`PLAQUES_DU_LIEU`) ; `roles` : ceux de la route qui se prépare. */
-  ouvert: 'carte' | 'carnet' | 'compagnie' | 'roles' | 'lieuTenu' | null;
+  /** Les métiers ouverts au meneur (`passagesDuMeneur`) sur lesquels il s'est décidé : `undefined` tant que la page n'a montré aucune scène. */
+  metiersVus?: readonly string[];
+  /** Qui a parlé en dernier au groupe, et ce qu'il disait en dernier. */
+  parole: { id: string; nom: string; dit: string } | null;
+  /** `lieuTenu` : une page du lieu où le groupe commande (`PLAQUES_DU_LIEU`) ; `roles` : ceux de la route qui se prépare ; `pistes` : l'affaire à suivre. */
+  ouvert: 'carte' | 'carnet' | 'compagnie' | 'roles' | 'lieuTenu' | 'pistes' | null;
   /** Le membre du groupe que montre la page de sa compagnie. */
   membre: string | null;
   /** La troupe que le joueur y a choisie à sa place, et s'il a demandé de renvoyer ce membre. */
@@ -172,6 +177,8 @@ export interface EtatDeSeance {
   depuis: number;
   /** Où commence au journal le voyage en cours, que la carte raconte. */
   voyageDepuis: number;
+  /** D'où et quand le groupe a pris la route qu'il suit au jour le jour ; `null` : aucune, ou son bilan est lu. MyEdO/game#7967 */
+  routeDepuis: RoutePrise | null;
   /** Le lieu que le joueur a choisi sur la carte vue de son camp ; `null` : celui qu'elle choisit. */
   quartier: string | null;
   panneau: PanneauDeLHote;
@@ -231,10 +238,10 @@ export function etatDeDepart(jeu: Campagne, lancement: LancementDePartie, retour
   const etat = o.partie.etat();
   const bilanDu = !!reprise && tableEnLigne?.sorte === 'semaine' && etat.tourDeCampagne!.numero > 1;
   return {
-    depart, reprise, retour, sortie, tableEnLigne, semaineZero: null, niveauTenu: null, joueur, o, visite: null, bandeDeLaSemaine: new Map(), chemin: [], aborde: null, sujet: null,
+    depart, reprise, retour, sortie, tableEnLigne, semaineZero: null, niveauTenu: null, joueur, o, visite: null, bandeDeLaSemaine: new Map(), chemin: [], aborde: null, parole: null, sujet: null,
     ouvert: null, membre: null, troupe: null, renvoyer: false, onglet: 'combat', deroule: '', regard: REGARD_NEUF,
     enPlace: reprise && etat.scene ? joueur.lieu() : undefined, origine: null, origineDite: false, pret: null, enComposition: null,
-    semaine: null, semainePassee: null, bilanDu, vecue: semaineAuJournal(etat, bilanDu), tourVecu: null, momentsLus: 0, auQuartierPris: false, depuis: 0, voyageDepuis: 0,
+    semaine: null, semainePassee: null, bilanDu, vecue: semaineAuJournal(etat, bilanDu), tourVecu: null, momentsLus: 0, auQuartierPris: false, depuis: 0, voyageDepuis: 0, routeDepuis: null,
     quartier: null, panneau: null, refus: null, journal: reprise ? journalRelu(o) : [], enVisite: [],
     recus: tableEnLigne?.sorte === 'semaine' ? [{ issue: 'appliquee', evenements: [], journal: fouilleDuTourJoue(etat) }] : [], recusDits: false,
     engagee: !!reprise, regarde: '', abandon: false, lecture: null, retirees: avisDesRetraits(stockage, projet), fermerLeLieu: null,

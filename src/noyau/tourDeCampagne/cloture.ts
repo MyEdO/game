@@ -25,6 +25,7 @@ import { refusDEclairer } from '../eclaireurs';
 import { suivreLesPlansDOffice } from '../progressionDOffice';
 import { quitterLeLogement } from '../siegesDuTour';
 import { garderLesPrisonniers } from '../prisonniers';
+import { avancerLesChantiers } from '../chantierDuLieu';
 import { avancerLesTravaux } from '../travauxDuLieu';
 import { aUnMembreVivant } from './presence';
 import { journaliser, avecLeTour, deplacer } from './journal';
@@ -118,6 +119,7 @@ export function cloreLeTour(get: Get, set: Set): void {
   pourvoirLesPostes(get, set);
   remplacerLesMorts(get, set, get().tourDeCampagne!.debut);
   avancerLesTravaux(get, set, get().tourDeCampagne!.debut);
+  avancerLesChantiers(get, set, get().tourDeCampagne!.debut);
   menerLesApproches(get, set, get().tourDeCampagne!.debut);
   retenirLesGarnisons(get, set, get().tourDeCampagne!.debut);
   cloturer(get, set, undefined, [{ verbe: 'compterLHumeur' }, { verbe: 'suivreLHumeur' }, ...leveesEchues(get()), { verbe: 'passerAuTourSuivant' }]);

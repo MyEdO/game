@@ -380,10 +380,6 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     'src/noyau/interlude/resolution.ts | depenserPx(get, set, h.id, (lu) => ({ ...lu, xp: Math.max(0, (lu.xp ?? 0) - (pa.xpCost ?? 0)) }), sourceDuTuteur);': 'depense',
     'projets/roguelite/balayage.ts | h.c.xp = 1e6;': 'fixture',
     'projets/roguelite/balayage.ts | e.heros(id)!.c.xp = 1e6;': 'fixture',
-    'projets/roguelite/recette/debords.mjs | membres(e)[LANCEUR].xp = 3000;': 'fixture',
-    'projets/roguelite/recette/parcours.mjs | membres(e)[0].xp = 0;': 'fixture',
-    'projets/roguelite/recette/partie-fixe.ts | for (const h of membresDeLaCompagnieDuGroupe(save.data)) h.xp = 400;': 'fixture',
-    'projets/roguelite/recette/partie.mjs | for (const h of membres(e)) h.xp = 630;': 'fixture',
   };
 
   it('les clés PX de métadonnées ne cachent aucune écriture exécutée', () => {

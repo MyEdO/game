@@ -1,6 +1,7 @@
-import { documentEnVue, porteurParId, humanizeRefus } from '../../noyau/index';
+import { documentEnVue, nomEnVue, porteurParId, humanizeRefus } from '../../noyau/index';
 import type { Catalogue, Jeu } from '../../noyau/index';
 import { t } from '../../i18n';
+import { garanti } from '../../lib/garanti';
 import type { MsgKey } from '../../i18n';
 import { consigneDeLaCarte } from '../projection';
 import { redigerLeDocument } from '../document';
@@ -24,15 +25,19 @@ export function victoire(etat: Jeu): Element[] {
 }
 
 /** Le Sauvetage par le Destin en attente : ce qui emporte le héros, ce qu'il subit sans sacrifice au détail (sa mort, ou
- *  le coup ou le sort avant les Dégâts), et ses Points de Destin. */
+ *  le coup ou le sort avant les Dégâts, avec qui le porte et ce qu'il lui reste de Blessures), et ses Points de Destin. */
 export function destinEnJeu(etat: Jeu, cle: string): Element[] {
   const p = etat.pendingFateSave;
   const heros = p && porteurParId(etat, p.heroId);
   if (!heros) return [];
-  const [enjeu, refus] = p.source === 'avantLesDegats'
-    ? [t(`ecran.destin.avantLesDegats.${p.touche.mode}`), t(`ecran.destin.refus.avantLesDegats.${p.touche.mode}`)]
-    : [t(`ecran.destin.cause.${p.cause.genre}`), t('ecran.destin.refus')];
-  return [ligne(`${cle}/enjeu`, enjeu, 'alerte', refus), puce(`${cle}/points`, t('ecran.destin'), String(heros.fate ?? 0))];
+  const points = puce(`${cle}/points`, t('ecran.destin'), String(heros.fate ?? 0));
+  if (p.source !== 'avantLesDegats') return [ligne(`${cle}/enjeu`, t(`ecran.destin.cause.${p.cause.genre}`), 'alerte', t('ecran.destin.refus')), points];
+  const nom = (id: string) => garanti(nomEnVue(etat, id), id, 'corps du coup');
+  return [
+    ligne(`${cle}/enjeu`, t(`ecran.destin.avantLesDegats.${p.touche.mode}`, { assaillant: nom(p.cause.assaillantId), cible: nom(heros.id) }), 'alerte', t(`ecran.destin.refus.avantLesDegats.${p.touche.mode}`)),
+    puce(`${cle}/blessures`, t('ecran.jauge.blessures'), `${heros.wounds.current} / ${heros.wounds.max}`),
+    points,
+  ];
 }
 
 /** Le libellé d'un besoin de privation sur sa puce. */
