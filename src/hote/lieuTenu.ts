@@ -161,7 +161,7 @@ const argent = (sous: number) => formatMoney(fromBrass(Math.abs(sous)));
 /** Ce que la construction `c` fait au lieu. */
 const faitAuLieu = (c: Construction): string => [
   c.clos && t('ecran.lieuTenu.ferme'), c.puissance > 0 && t('ecran.lieuTenu.renforce', { puissance: avecSigne(c.puissance) }),
-  c.hommes && t('ecran.lieuTenu.enrole', { n: nombre(c.hommes.nombre), poste: t(`ecran.lieuTenu.poste.${c.hommes.poste}`) }),
+  c.hommes && t('ecran.lieuTenu.enrole', { n: nombre(c.hommes.count), poste: t(`ecran.lieuTenu.poste.${c.hommes.poste}`) }),
   c.revenu !== 0 && t(c.revenu > 0 ? 'ecran.lieuTenu.rapporte' : 'ecran.lieuTenu.coute', { prix: argent(c.revenu) }),
   c.humeur && t('ecran.lieuTenu.plait', { jauge: c.humeur.jauge, effet: formatEffetSigne(c.humeur.effet) }),
   c.vivres > 0 && t('ecran.lieuTenu.stocke', { n: nombre(c.vivres) }), c.produit && t('ecran.lieuTenu.produit', { nom: c.produit }),

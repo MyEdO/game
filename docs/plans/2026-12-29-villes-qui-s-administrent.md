@@ -1,6 +1,6 @@
 # Des villes qui s'administrent
 
-Ticket: #6075 (lot M8 de #5580)
+Ticket: #6075
 
 S'appuie sur #7566 et #7708 (assaut, siège), #7672 (hommes et travaux d'un lieu), #7769 (conseil et caisse d'une ville), #7713 (pays qui souffre), #5480 (structures de colonie).
 
@@ -14,7 +14,7 @@ S'appuie sur #7566 et #7708 (assaut, siège), #7672 (hommes et travaux d'un lieu
 
 ## Sources
 
-- **Solde** : ADE II 08 l.55-56 (l'armée impayée se disperse) ; EERC 109 l.5-9.
+- **Solde** : ADE II 08 l.55-56 (l'armée impayée se disperse).
 - **Revenus** : EDOC 05 l.236-242 (impôt par tête) ; EDOC 10 l.28-32, LDB 53 l.7 (péages et octrois).
 - **Murs** : EERC 102-104 ; AA 10 l.86-135 (structures, taille, bris) ; ADE II 08 l.233-304 (prix et Puissance des machines).
 - **Colonie** : Lustria 86 l.24-100 ; l.37, une couronne par point de Bois importé ; l.48, couvert et hauteur d'une Fortification attaquée.
@@ -52,7 +52,7 @@ Rendu d'un auditeur neuf le 2026-12-29, corrections portées ici.
 | enceinte bâtie | `MapPlace.assaut`, `rencontreDAssaut` | un seul lecteur, `enceinteDuLieu`, pour les quinze lectures d'`assaut` ; la carte dit le plateau des enceintes bâties (`WorldMap.enceinteBatie`), validé comme `assaut` |
 | murs franchis | `fly`, `autoClimb` (`traits/dispatch.ts`), Taille | un prédicat moteur qui les lit ; une capacité neuve pour le Fouissement, le Tunnelier et l'Éthéré, qui n'en ont aucune |
 | poids derrière les murs | trois calculs séparés (`rapportAuxMurs`, `rapportDesHommes`, `puissancesDeLaRencontre`) | une fonction, `poidsDerriereLesMurs`. La bataille compte les défenseurs en liste : elle en reçoit `arrondi(n × poids)`, pris dans l'ordre |
-| Puissance d'une construction | `puissanceDesTravaux` | additionnée au même endroit ; elle ne se bâtit que derrière une enceinte |
+| Puissance d'une construction | `puissanceDesTravaux` | `puissanceDuLieu` les réunit, seule lue par la bataille ; elle ne se bâtit que derrière une enceinte |
 | hommes d'une construction | `porterLeGuet`, `ecrireLesManquants` | recrues à pourvoir, au rythme de `remplacement-des-morts-pct` ; pour le Guet, son complet monte d'autant |
 | vivres d'une construction | `JOURS_DE_RESERVE`, `rationsDe`, `vivresApres` | les jours de réserve du lieu passent en argument |
 | production | `marcheDuLieu` | les cargaisons bâties s'y joignent ; à un lieu de Taille et de Richesse connues sans marché, elles en ouvrent un. Les lieux tenus de Chroniques reçoivent leur Richesse (MSRC 13) |
@@ -64,7 +64,7 @@ Déjà là, retiré du neuf : la machine de siège qui force l'enceinte (#7632).
 - **Revenu d'un seigneur**, par jour et par lieu tenu : le revenu du lieu ; l'impôt des habitants là où aucun conseil ne le lève ; ce que rapportent ses constructions là où aucun conseil ne les tient. Le tout à la part d'habitants restée (`paysDuLieu`). La ville gouvernée garde son impôt et ses constructions dans sa caisse. Une compagnie de joueurs qui tient le lieu touche ce revenu dans sa bourse (`toucherPourLaCompagnie`), en plus de ce qu'écrit `MapPlace.rapporte`.
 - **Habitants** : ceux de l'index de MSRC 13 (l.183-272) ; un lieu qu'il ne nomme pas porte une valeur d'adaptation à sa Taille : 75 âmes et une Richesse de 1 pour un hameau, 120 et 1 pour un village, 3 000 et 3 pour une ville, 10 000 à Nuln et Carroburg, plafond de leur classe (l.49). Blutroch, que la Vérole a vidé, n'en a pas.
 - **Charges** : la garnison de chaque lieu tenu ; le Guet d'un lieu sans conseil ; les compagnies de campagne de la faction, à solde pleine, sur leur bourse si le trésor n'y suffit pas.
-- Le trésor part de huit semaines de revenu, comme la caisse d'une ville (`SEMAINES_D_AVANCE`), et n'en garde pas davantage : le surplus se dépense en train de maison, et aucune faction n'amasse sans fin.
+- Le trésor part de huit semaines de revenu, comme la caisse d'une ville (`SEMAINES_D_AVANCE`), comptées en paix, et n'y gagne rien au-delà : le surplus de ses revenus se dépense en train de maison, et aucune faction n'amasse sans fin. Un lieu assiégé ne rapporte rien, mais ni un siège ni un lieu perdu ne lui prennent ce qu'elle a déjà.
 - **Solde** : entière, sinon la demi-solde, sinon due ; les hommes dus depuis `JOURS_SANS_SOLDE` partent, et le tour le dit. Un mort-vivant n'est payé nulle part ; une faction de morts, de bêtes ou de brigands qui tient un repaire sans habitants n'y touche rien.
 
 Seuil de la sonde : sur une année, aucune faction à garnison payée ne passe sous deux semaines de charges, sauf Wittgenstein, dont le village affamé (MSR 08) n'a pas de quoi ; aucun trésor ne dépasse son plafond de huit semaines.
@@ -116,7 +116,7 @@ Derrière des murs, un défenseur compte pour deux (`ASSAILLANTS_PAR_DEFENSEUR`)
 | Hospice (`hospice`) | EDO 10 l.458 ; MCLB 02 l.1683 | humeur, coûte |
 | Orphelinat (`orphelinat`) | MCLB 02 l.1457 ; ACE 05 l.1888 | humeur, coûte |
 | Bains publics (`bains-publics`) | ACE 05 l.1836 | humeur, rapporte |
-| Égouts (`egouts`), fontaine (`fontaine`) | MCLB 02 l.2445 ; l.1155 | humeur |
+| Égouts (`egouts`), fontaine (`fontaine`) | MCLB 02 l.2445 ; l.1937 | humeur |
 | Salle de spectacle (`spectacle`) | EERC 102 ; ACE 07 l.893 | humeur, rapporte |
 | Jardin public (`jardin-public`) | ACE 05 l.713 ; MCLB 02 l.835 | humeur |
 | Université (`universite`) | ACE 07 l.200 | humeur, coûte |
@@ -125,4 +125,4 @@ Relevés et non retenus : le péage, que les routes portent déjà (`MapRoute.pe
 
 ## Preuves
 
-Suites hors-store et tour (`src/tourAuSiege.testkit.ts`) : solde et désertion ; chantier du premier jour à l'établissement ; enceinte bâtie, assaillie, avec et sans machine, avec et sans ailes ; colonie de Lustria 86 l.48. Sonde de Chroniques sur une année de jeu : hommes payés, constructions finies, dont une au moins qui produit une marchandise, trésors sans dérive ; durée du tour avant et après, à cinq secondes au plus. Règle éteinte : empreintes de sauvegarde égales à main, hors des deux corrections générales (solde des morts-vivants, assaillants que les murs n'arrêtent pas).
+Suites hors-store et tour (`src/tourAuSiege.testkit.ts`) : solde et désertion ; chantier du premier jour à l'établissement ; enceinte bâtie, assaillie, avec et sans machine, avec et sans ailes ; colonie de Lustria 86 l.48. Sonde de Chroniques sur une année de jeu : hommes payés, constructions finies, dont une au moins qui produit une marchandise, trésors sans dérive ; durée du tour avant et après, à cinq secondes au plus. Règle éteinte : empreintes de sauvegarde égales à main, hors des deux corrections générales (solde des morts-vivants, assaillants que les murs n'arrêtent pas) et de la Palissade de Skeggi, que sa Fortification clôt désormais (Lustria 86 l.48).

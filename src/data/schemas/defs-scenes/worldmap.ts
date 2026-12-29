@@ -511,7 +511,7 @@ export const worldMapSchema = nommerChamps(ouvrirPortees(z
     /** Le lieu où se tient le groupe au lancement quand la scène d'entrée n'est la scène d'aucun lieu. MyEdO/game#5490 */
     depart: ref(LIEUX_DE_LA_CARTE).optional(),
     decor: decorSchema.optional(),
-    /** L'enceinte d'un lieu ouvert où l'on en a bâti une (`enceinteDuLieu`, `noyau/enceintes.ts`) ; absente : la carte n'en laisse pas bâtir. MyEdO/game#6075 */
+    /** L'enceinte d'un lieu ouvert où l'on en a bâti une (`enceinteDuLieu`, `noyau/constructionsDuLieu.ts`) ; absente : la carte n'en laisse pas bâtir. MyEdO/game#6075 */
     enceinteBatie: ref(SCENES_DU_PROJET).optional(),
   })
   .superRefine((carte, ctx) => {

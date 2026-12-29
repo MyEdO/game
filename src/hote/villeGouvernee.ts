@@ -147,7 +147,7 @@ function laVille(v: Ville, geste: Geste): Service {
   const dit = (touche: string | null) => etat[(touche ?? 'impot') as keyof typeof etat];
   return { elements: [
     ...x.humeurs.slice(0, 1).map((h) => avecIcone(entite(`humeur/${h.id}`, t('ecran.lieuTenu.humeur'), [ligne('sous', h.palier ?? ''), jauge(h.id, h.nom, [h.score, h.max])]), SERVICES.ville)),
-    avecIcone(entite('caisse', t('ecran.gouverner.laCaisse'), [ligne('sous', t('ecran.lieuTenu.cetteSemaine')), puce('entrees', t('ecran.gouverner.impots'), `+${argent(x.recettes)}`), puce('sorties', t('ecran.gouverner.gages'), `−${argent(x.gages)}`)]), 'ressource/bourse'),
+    avecIcone(entite('caisse', t('ecran.gouverner.laCaisse'), [ligne('sous', t('ecran.lieuTenu.cetteSemaine')), puce('entrees', t('ecran.gouverner.impots'), `+${argent(x.recettes + Math.max(0, x.constructions))}`), puce('sorties', t('ecran.gouverner.gages'), `−${argent(x.gages + Math.max(0, -x.constructions))}`)]), 'ressource/bourse'),
   ], page: page(v.nom, t('ecran.gouverner.service.ville'), t('ecran.gouverner.enCaisse', { prix: argent(x.caisse) }), [
     ...x.regles.map((r) => entite(`regle/${r.id}`, r.nom, [ligne('sous', r.ouverte ? t('ecran.gouverner.auConseil') : dit(r.touche)[0]), puce('prix', '', dit(r.touche)[1])])),
     ...(regle && proposee ? [
