@@ -253,8 +253,8 @@ export interface RegleEnScene {
   id: string; nom: string; aide: string | null; maison: boolean; changee: boolean; controle: Choix | Curseur; lecture: string | null;
   depart: { lecture: string; duLivre: boolean; remettre: Appel }; action: Bouton | null;
 }
-/** Une préférence de confort : son contrôle, et ce qu'elle fait à sa valeur tenue. */
-export interface PreferenceEnScene { controle: Choix | Curseur; aide: string | null }
+/** Une préférence de confort : son contrôle, ce qu'elle fait à sa valeur tenue, et ce qu'elle ferait aux `autres`. */
+export interface PreferenceEnScene { controle: Choix | Curseur; aide: string | null; autres: readonly string[] }
 
 /** Les réglages d'une partie en scène : ses préférences par volet, celles à garder sous la main, ses règles par famille, ce qui les ferme
  *  et ce que le registre en a retiré. */
@@ -268,7 +268,10 @@ const A_PORTEE: readonly (readonly [Preference['id'], MsgKey])[] = [
   ['volume-musique', 'ecran.reglages.musique'], ['volume-effets', 'ecran.reglages.effets'], ['volume-ambiance', 'ecran.reglages.ambiances'], ['combat-cadence', 'ecran.reglages.cadence'],
 ];
 
-const preferenceEnScene = (p: Preference): PreferenceEnScene => ({ controle: controle('preference', p, p.get(), null), aide: p.aides?.[String(p.get())] ?? p.hint ?? null });
+function preferenceEnScene(p: Preference): PreferenceEnScene {
+  const aide = p.aides?.[String(p.get())] ?? p.hint ?? null;
+  return { controle: controle('preference', p, p.get(), null), aide, autres: Object.values(p.aides ?? {}).filter((x) => x !== aide) };
+}
 
 /** Les réglages en scène sur `stockage`, aux règles de la partie `etat`, sinon à celles de l'hôte `regles` (`zonesDesReglages`),
  *  dont le départ est celui du jeu, `duJeu`, sinon le livre. */

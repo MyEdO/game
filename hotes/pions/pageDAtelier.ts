@@ -15,7 +15,7 @@ import { ficheSurPapier } from './ficheDePnj';
 import { dialogueDesRencontres, type DialogueDesRencontres, type PageDesRencontres } from './rencontresDAtelier';
 import { monterLaSceneDesRencontres, type RencontreAPlacer } from './sceneDesRencontres';
 import {
-  avecLeMessage, dialogueDAtelier, membreEnScene, ouvertEnScene, reglagesEnScene, tousEnScene, type DialogueDAtelier, type DonneesDAtelier, type FicheDAtelier,
+  avecLeMessage, dialogueDAtelier, membreEnScene, ouvertEnScene, reglagesEnScene, tousEnScene, type CreationLaissee, type DialogueDAtelier, type DonneesDAtelier, type FicheDAtelier,
   type EncadreDAtelier, type FicheLue, type LieuDAtelier, type MembreRegarde, type OngletDAtelier, type PersonnagesDAtelier, type SorteDeCreation,
 } from './vueDAtelier';
 import {
@@ -41,7 +41,16 @@ export type { FicheDuCatalogue, FaitDuCatalogue, SectionsDuCatalogue } from './f
 export type { BaseDuPersonnage, ListeDAtelier } from './saisieDAtelier';
 export type { BilanDeLaRencontre } from './rencontresDAtelier';
 export type { SaisieDAtelier, SourceDeListe } from './gestesDAtelier';
-export type { DonneesDuCatalogue, EncadreDAtelier, FicheLue, LieuDAtelier, MembreRegarde, OngletDAtelier } from './vueDAtelier';
+export type {
+  CreationLaissee,
+  DonneesDuCatalogue,
+  EncadreDAtelier,
+  FicheLue,
+  LieuDAtelier,
+  MembreRegarde,
+  OngletDAtelier,
+  SorteDeCreation,
+} from './vueDAtelier';
 
 /** A4 à 7 mm de marge. La v1 passe en paysage au-delà de 60 % de la hauteur utile. */
 const LARGEUR_UTILE = 196;
@@ -82,16 +91,18 @@ export interface ProjetDAtelier extends Pick<Gestes, 'saisir' | 'fiche'> {
     /** Le membre dont on regarde la fiche. */
     regarde: () => MembreRegarde | undefined;
     saisir: Gestes['saisir'];
-    /** Joue un combat de la mesure en cours ; vrai s'il en reste. */
-    avancerLaMesure: () => boolean;
+    /** Joue un combat de la mesure en cours, ou sa part que `rendre` interrompt : s'il en `reste`, et s'il s'en est fini un. */
+    avancerLaMesure: (rendre?: () => boolean) => { reste: boolean; neuf: boolean };
     jouer: () => Required<Omit<SourceVivante, 'dessins' | 'aLaTable' | 'enScene'>>;
     poserSurLeTerrain: (scene: Scene) => void;
     exporter: () => { nom: string; contenu: string };
     /** Le journal du combat gardé de ce rang, ou de tous sans lui. */
     exporterLesJournaux: (rang?: number) => { nom: string; contenu: string };
   };
+  /** Les créations laissées en route que le navigateur garde ; `garder` rend faux s'il refuse. */
+  laissees: { lire: () => Map<SorteDeCreation, CreationLaissee>; garder: (laissees: ReadonlyMap<SorteDeCreation, CreationLaissee>) => boolean };
   creation: (sorte: SorteDeCreation) => Pick<CreationAMener, 'partie' | 'brouillon'> & { garder: (rendu: CreationAMener['brouillon']) => void };
-  exporter: (tout: boolean) => { nom: string; contenu: string };
+  exporter: (quoi: 'tout' | 'selection' | 'fiche') => { nom: string; contenu: string };
   /** La fiche ouverte au format de Foundry VTT ; `undefined` si elle comporte des erreurs. */
   exporterPourFoundry: () => Promise<{ nom: string; contenu: string } | undefined>;
   fiches: (selection: boolean) => EncadreDAtelier[];
@@ -129,14 +140,14 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
   let dialogueOuvert: (() => DialogueDAtelier) | undefined;
   const { vue, scene, message, fichiers, combat, creation, impression, dialogues } = poserLesCouches(racine, {
     vue: { classes: 'vue atelier grande-scene en-scene' }, scene: { classes: 'grande-scene en-scene rencontres-en-scene', cachee: true }, message: { classes: 'message', cachee: true }, fichiers: { classes: 'fichiers', cachee: true },
-    combat: { classes: 'combat', cachee: true }, creation: { classes: 'creation en-scene', cachee: true },
+    combat: { classes: 'combat en-scene', cachee: true }, creation: { classes: 'creation en-scene', cachee: true },
     impression: { classes: 'impression atelier parchemin' }, dialogues: { classes: 'dialogues atelier en-scene' },
   });
   message.id = 'toast';
   message.role = 'status';
   fichiers.append(champDeFichier());
   const poserLaVue = installerLaPage('empire');
-  tenirLOuvrage(() => projet.exporter(true));
+  tenirLOuvrage(() => projet.exporter('tout'));
   const ouvrirLaCreation = creationDAtelier(creation, poserLaVue);
   const enScene = monterLaSceneDesRencontres(scene, { donnees: projet.pageDesRencontres.donnees, rencontre: projet.rencontre, apres: poserLaVue });
   /** La couche du lieu ouvert. */
@@ -149,12 +160,12 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
     vueDessinee = undefined;
   }
   /** La fiche de `p` où la page la tient, et la chose qu'elle ouvre d'elle-même tant que rien n'y est pressé. */
-  function lireLaFiche({ id, lire }: { id: string; lire: (objet?: string) => FicheLue }): [FicheLue, typeof regard] {
+  function lireLaFiche({ id, lire }: { id: string; lire: (objet?: string) => FicheLue }): [FicheLue, typeof regard & { pressee: boolean }] {
     if (regard.de !== id) regard = { de: id, onglet: 'combat' };
     const lue = lire(regard.objet);
-    if ('fautes' in lue || lue.zones['fiche.objet'].length || lue.scene.arme) return [lue, regard];
+    if ('fautes' in lue || lue.zones['fiche.objet'].length || lue.scene.arme) return [lue, { ...regard, pressee: true }];
     const objet = choseDOffice(lue.zones, regard.onglet);
-    return [lire(objet), { ...regard, objet }];
+    return [lire(objet), { ...regard, objet, pressee: false }];
   }
   /** Pose la vue `montree` à la couche des personnages, sous les figures des personnages `figures`. */
   function poserUnPersonnage(montree: VueDuPersonnage, figures: Parameters<typeof dessinsAuxFigures>[0]): void {
@@ -220,15 +231,18 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
       else fermerLeDialogue();
       return;
     }
-    lieu = voulue.lieu;
-    vueOuverte = voulue.vue ?? vueOuverte;
-    if (lieu === 'rencontres') {
-      projet.pageDesRencontres.saisir('voirLaRencontre', { ...SANS_SAISIE, k: projet.pageDesRencontres.donnees().liste.find((r) => r.nom === voulue.rencontre)?.nom });
-      if (voulue.membre !== undefined) projet.pageDesRencontres.saisir('ficheDeLaRencontre', { ...SANS_SAISIE, id: voulue.membre });
-    }
+    revenirA(voulue);
     montrer();
     posee = etape();
   });
+  /** Ouvre le lieu, la vue, la rencontre et le membre de l'étape `voulue` ; une rencontre qui n'est plus laisse leur liste. */
+  function revenirA(voulue: Etape): void {
+    lieu = voulue.lieu;
+    vueOuverte = voulue.vue ?? vueOuverte;
+    if (lieu !== 'rencontres') return;
+    projet.pageDesRencontres.saisir('voirLaRencontre', { ...SANS_SAISIE, k: projet.pageDesRencontres.donnees().liste.find((r) => r.nom === voulue.rencontre)?.nom });
+    if (voulue.membre !== undefined) projet.pageDesRencontres.saisir('ficheDeLaRencontre', { ...SANS_SAISIE, id: voulue.membre });
+  }
 
   /** Copie `texte` au presse-papiers, sinon le montre sélectionné. */
   function copier(texte: string, ok: string, dire: (texte: string) => void): void {
@@ -311,8 +325,14 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
       .then(() => dire('Copié'), () => copier(texte, 'Copié en texte : la mise en forme est refusée par ce navigateur.', dire));
   }
 
-  /** Les créations laissées en route : le brouillon où elles s'ouvraient, celui où elles en sont et leur panneau. */
-  const laissees = new Map<SorteDeCreation, Pick<CreationAMener, 'brouillon' | 'panneau'> & { depart: CreationAMener['brouillon'] }>();
+  /** Les créations laissées en route : le brouillon où elles s'ouvraient, celui où elles en sont et leur étape. */
+  const laissees = projet.laissees.lire();
+  /** La création de `sorte` laissée telle que `laissee`, ou aucune ; faux si le navigateur ne la garde pas. */
+  function laisser(sorte: SorteDeCreation, laissee: CreationLaissee | undefined): boolean {
+    if (laissee) laissees.set(sorte, laissee);
+    else laissees.delete(sorte);
+    return projet.laissees.garder(laissees);
+  }
   /** La création laissée de `sorte` : d'un personnage neuf, ou reprise du même personnage, `depart` inchangé. */
   function laisseeDe(sorte: SorteDeCreation, depart: CreationAMener['brouillon']) {
     const l = laissees.get(sorte);
@@ -323,18 +343,20 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
   function creer(sorte: SorteDeCreation, neuve = false): void {
     const { garder, ...creation } = projet.creation(sorte);
     const { depart, ...laissee } = (neuve ? undefined : laisseeDe(sorte, creation.brouillon)) ?? { depart: creation.brouillon, brouillon: creation.brouillon };
+    const avant = laissees.get(sorte);
+    let gardee = true;
     const refus = ouvrirLaCreation({
       ...creation, ...laissee,
-      sortir(rendu, fin, panneau) {
+      suivre(brouillon, page) { gardee = laisser(sorte, { depart, brouillon, page }); },
+      sortir(rendu, fin) {
         if (fin === 'engagee') {
-          laissees.delete(sorte);
+          laisser(sorte, undefined);
           garder(rendu);
           if (sorte !== 'reprise') vueOuverte = 'fiche';
-        } else if (fin === 'intacte') projet.message('Création fermée : rien n’a changé.');
-        else {
-          laissees.set(sorte, { depart, brouillon: rendu, panneau });
-          projet.message('Création mise de côté : rouvrez-la, elle reprend où vous en étiez.');
-        }
+        } else if (fin === 'intacte') {
+          laisser(sorte, avant);
+          projet.message('Création fermée : rien n’a changé.');
+        } else projet.message(gardee ? 'Création mise de côté : rouvrez-la, elle reprend où vous en étiez.' : 'Création mise de côté tant que cette page reste ouverte : le navigateur ne la garde pas.');
         couverte = false;
         afficher();
         if (fin === 'engagee' && sorte !== 'reprise') rendreLeFocus('modifier');
@@ -383,13 +405,16 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
     }
   }
 
+  /** Ce que la mesure tient la page au plus (ms) avant de la rendre. */
+  const PART_DE_MESURE_MS = 12;
   let prochainCombat: ReturnType<typeof setTimeout> | undefined;
-  /** Joue la mesure en cours, un combat par tâche : le navigateur dessine et répond entre deux. */
+  /** Joue la mesure en cours par parts d'un combat : le navigateur dessine et répond entre deux. */
   function mesurer(): void {
     clearTimeout(prochainCombat);
     prochainCombat = setTimeout(() => {
-      const reste = projet.pageDesRencontres.avancerLaMesure();
-      dessiner();
+      const debut = performance.now();
+      const { reste, neuf } = projet.pageDesRencontres.avancerLaMesure(() => performance.now() - debut >= PART_DE_MESURE_MS);
+      if (neuf) dessiner();
       if (reste) mesurer();
     });
   }
@@ -397,13 +422,15 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
   function jouerLaRencontre(): void {
     const { partie, recus, fin, quitter } = projet.pageDesRencontres.jouer();
     cacherLaVue();
+    window.onbeforeunload = (ev) => ev.preventDefault();
     const revenir = () => {
+      window.onbeforeunload = null;
       couverte = false;
       afficher();
       rendreLeFocus('jouerLaRencontre');
     };
     ouvrirLeCombat(combat, {
-      vie: VIE_DE_LA_PAGE, partie, recus, dessins: dessinsDeLaPage(() => partie.partie.etat()),
+      vie: VIE_DE_LA_PAGE, enScene: {}, partie, recus, dessins: dessinsDeLaPage(() => partie.partie.etat()),
       fin(issue) {
         fin(issue);
         revenir();
@@ -481,7 +508,9 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
     reserve(liste, ouvert) { if (ouvert) reserves.add(liste); else reserves.delete(liste); },
     saisir(action, saisie) {
       switch (action) {
-        case 'exporterTout': case 'exporterLaSelection': return telecharger(projet.exporter(action === 'exporterTout'), dire);
+        case 'exporterTout': return telecharger(projet.exporter('tout'), dire);
+        case 'exporterLaSelection': return telecharger(projet.exporter('selection'), dire);
+        case 'exporterLaFiche': return telecharger(projet.exporter('fiche'), dire);
         case 'exporterPourFoundry': return void charger(projet.exporterPourFoundry(), (fichier) => {
           if (!fichier) return dire('La fiche comporte des erreurs. Corrigez-la avant de l’exporter.');
           telecharger(fichier, dire, 'json', 'Fichier téléchargé : dans Foundry, créez un acteur PNJ, puis clic droit et Importer les données.');
@@ -522,5 +551,8 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
       afficher();
     },
   });
+  // Rechargée, la page se rouvre à la rencontre où le navigateur la garde ; un personnage en cours se rouvre de lui-même.
+  const gardee = (history.state as { atelier?: Etape } | null)?.atelier;
+  if (gardee?.lieu === 'rencontres') revenirA(gardee);
   afficher();
 }

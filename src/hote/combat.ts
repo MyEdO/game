@@ -297,8 +297,9 @@ export const offreDePasser = (): Choix => choix('deroule', t('ecran.combat.passe
   { ...bouton('passer', t('ecran.combat.passer'), { finDuCombat: true }), detail: t('ecran.combat.passer.detail'), icone: 'interface/suivant', place: 'fin' },
 ]);
 
-/** Ce qu'un camp a perdu sur N combats : ses combattants engagés, ceux mis hors de combat vivants (`isOutOfAction`), ses morts. */
-export interface PertesDuCamp { engages: number; horsDeCombat: number; morts: number }
+/** Ce qu'un camp a perdu sur N combats : ses combattants engagés, créatures invoquées à part, ceux mis hors de combat vivants
+ *  (`isOutOfAction`), ses morts, ceux qui ont fui. */
+export interface PertesDuCamp { engages: number; horsDeCombat: number; morts: number; fuites: number }
 /** Le bilan de N combats : leurs issues comptées, la fuite du groupe en défaite, et par camp (`Combatant.kind`) ses pertes, sommées sur les combats. */
 export interface BilanDesCombats { combats: number; victoires: number; defaites: number; impasses: number; parCamp: Partial<Record<Combatant['kind'], PertesDuCamp>> }
 
@@ -310,9 +311,11 @@ export function bilanDesCombats(issues: readonly Pick<IssueDuCombat, 'issue' | '
   for (const issue of issues) {
     bilan[compte[issue.issue]] += 1;
     for (const c of issue.combattants) {
-      const camp = (bilan.parCamp[c.kind] ??= { engages: 0, horsDeCombat: 0, morts: 0 });
+      if (c.summon) continue;
+      const camp = (bilan.parCamp[c.kind] ??= { engages: 0, horsDeCombat: 0, morts: 0, fuites: 0 });
       camp.engages += 1;
       if (c.dead) camp.morts += 1;
+      else if (c.exitReason === 'fuite') camp.fuites += 1;
       else if (isOutOfAction(c, cat)) camp.horsDeCombat += 1;
     }
   }

@@ -122,7 +122,7 @@ import { careerLabelFor, refLabel } from '../data/schemas/catalogue/libelles';
 import { relationDuContactSchema, serviceDuContactSchema } from '../data/schemas/grammaire/contacts';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { NOM_DE_VERBE } from './verbes.generated';
-import { apercuDuRenvoyable, termeDuCodex } from './ficheDePnj';
+import { apercuDuRenvoyable, faitsDuSort, termeDuCodex } from './ficheDePnj';
 import { parLibelle } from '../lib/ordre.mjs';
 import { enPhrase, elision, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
@@ -724,7 +724,7 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
   const carac = new Map(f.caracteristiques.map((c) => [c.cle, c]));
   const pas = achats?.pas ?? modeleDe(f.reserves).pas;
   const entrees = (id: string, liste: readonly EntreeDeLaFiche[], icone: string): Puce[] =>
-    liste.map((x, i) => ouvrir(terme(puce(`${id}/${i}`, x.libelle, null), x, cat), () => voletDuTerme(`${id}/${i}`, x, icone, cat)));
+    liste.map((x, i) => ouvrir(terme(puce(`${id}/${i}`, x.libelle, null), x, cat), () => voletDuTerme(`${id}/${i}`, x, icone, cat, { faits: faitsDuSort(x.renvoi, cat) })));
   const augmenter = (o: Offre | undefined) => (o ? [achatAuVolet('augmenter', t('ecran.progression.augmenter'), o, cat)] : []);
   /** Ce qu'achète l'offre `o` : le niveau suivant d'un Talent que le héros possède (`possede`) sous son Maxi (`auMaxi`),
    *  sinon la chose. LDB 10 l.9, l.18 */
@@ -819,7 +819,7 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
         const o = x.renvoi && achats?.composants.get(x.renvoi.id);
         const prix = o && formatMoney(o.prix);
         return {
-          ...ouvrir(terme(puce(id, x.libelle, null), x, cat), () => voletDuTerme(id, x, ICONE_DE_SORT, cat, { gestes: o ? [boutonDeGeste('composant', avecCout(t('ecran.progression.acheterUnComposant'), { prix: o.prix }), o.geste, humanizeRefus(o.refus, cat))] : [] })),
+          ...ouvrir(terme(puce(id, x.libelle, null), x, cat), () => voletDuTerme(id, x, ICONE_DE_SORT, cat, { faits: faitsDuSort(x.renvoi, cat), gestes: o ? [boutonDeGeste('composant', avecCout(t('ecran.progression.acheterUnComposant'), { prix: o.prix }), o.geste, humanizeRefus(o.refus, cat))] : [] })),
           ...(o && prix ? { page: entite(id, x.libelle, [{ ...boutonDeGeste('acheter', t('ecran.progression.composant'), o.geste, humanizeRefus(o.refus, cat)), detail: prix }]) } : {}),
         };
       }),

@@ -16,7 +16,8 @@ export const alleger = (m: NonNullable<DepartEnScene['aAlleger']>) => ({ nom: t(
 /** La fiche `ouverte` en scène, ouverte à sa chose, sinon à la première de son onglet. MyEdO/game#7875 */
 export const montrerLaFiche = (seance: Seance, s: ReturnType<typeof etat>, ouverte: FicheOuverte, vue: ReturnType<typeof vueDeGestion>['zones']): void => {
   let zones = vue, { objet } = ouverte, ajouts = ficheEnScene(s, ouverte)!;
-  if (!zones['fiche.objet'].length && !ajouts.arme) {
+  const pressee = !!zones['fiche.objet'].length || !!ajouts.arme;
+  if (!pressee) {
     objet = choseDOffice(zones, seance.onglet);
     const fiche = { porteur: ouverte.porteur, objet };
     ajouts = ficheEnScene(s, fiche)!;
@@ -25,7 +26,7 @@ export const montrerLaFiche = (seance: Seance, s: ReturnType<typeof etat>, ouver
   seance.barre.replaceChildren();
   seance.route.hidden = true;
   seance.afficher({ type: 'repos', refus: null });
-  seance.grandeScene.enFond({ fiche: { zones, scene: ajouts, onglet: seance.onglet, objet, deroule: seance.deroule, refus: seance.refus } });
+  seance.grandeScene.enFond({ fiche: { zones, scene: ajouts, onglet: seance.onglet, objet, pressee, deroule: seance.deroule, refus: seance.refus } });
 };
 /** L'étape de la création que tient la page, le dé qu'elle jette devant elle. MyEdO/game#7875 */
 export const montrerLaCreation = (seance: Seance, s: ReturnType<typeof etat>, vue: ReturnType<typeof vueDeGestion>['zones'], duJet: ReturnType<typeof vueDeGestion>['duJet']): void => {

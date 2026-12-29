@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // MyEdO/game#5805, MyEdO/game#5814, MyEdO/game#6554
 import { beforeEach, describe, expect, it } from 'vitest';
-import { caseACocher, installerLesListesAChoisir, listeAChoisir, tableauDeSaisie, type Branche } from './saisies';
+import { caseACocher, installerLesListesAChoisir, listeAChoisir, type Branche } from './saisies';
 
 /** Un arbre à deux niveaux de groupes, et une entrée à la racine. */
 const ARBRE: Branche = {
@@ -32,7 +32,11 @@ const taper = (texte: string) => {
   champ().value = texte;
   champ().dispatchEvent(new Event('input', { bubbles: true }));
 };
-const survoler = (el: Element) => el.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+const survolerALaSouris = () => document.body.dispatchEvent(new MouseEvent('pointerover', { bubbles: true }));
+const survoler = (el: Element) => {
+  el.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+  el.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+};
 
 beforeEach(() => installerLesListesAChoisir({ fiche: (liste, cle) => `<b class="fiche-${liste.dataset.attrs === 'data-a="objet"' ? 'objet' : 'autre'}">${cle}</b>` }));
 
@@ -88,6 +92,17 @@ describe('la liste à choisir', () => {
     expect(deroulant().querySelector('.aucun')!.textContent).toBe('Aucun résultat');
   });
 
+  it('un mot au féminin ou au pluriel trouve l’entrée ; sans entrée qui les porte tous, les plus proches se montrent et se disent', () => {
+    monter('', { arbre: { entrees: [{ cle: 'sorcier', nom: 'Sorcier' }, { cle: 'pyromancien', nom: 'Pyromancien', precision: 'Sorcier, Feu' }, { cle: 'soldat', nom: 'Soldat' }] } });
+    const dit = () => deroulant().querySelector('.aucun')?.textContent;
+    taper('sorcières');
+    expect([colonnes(), dit()]).toEqual([[['Sorcier', 'Pyromancien']], undefined]);
+    taper('sorcière du feu');
+    expect([colonnes(), dit()]).toEqual([[['Pyromancien']], undefined]);
+    taper('sorcière volante');
+    expect([colonnes(), dit()]).toEqual([[['Sorcier', 'Pyromancien']], 'Rien de tel. Au plus près :']);
+  });
+
   it('la frappe range les plus proches d’abord : le nom qui commence par la saisie, celui qui la contient, le reste ; les groupes par leur meilleure entrée, à égalité l’ordre de l’arbre', () => {
     monter('', { arbre: { groupes: [
       { nom: 'Lointains', entrees: [{ cle: 'reste', nom: 'Veilleur', precision: 'Garde' }, { cle: 'contient', nom: 'Jeune gardé' }, { cle: 'contient-2', nom: 'Vieux garde' }] },
@@ -100,11 +115,67 @@ describe('la liste à choisir', () => {
     expect(choix).toEqual(['garde']);
   });
 
+  it('le nom que la saisie dit en entier passe devant celui qu’elle ne fait que commencer', () => {
+    monter('', { arbre: { groupes: [
+      { nom: 'Trolls', entrees: [{ cle: 'troll', nom: 'Sorcière Troll' }] },
+      { nom: 'Chaos', entrees: [{ cle: 'chaos', nom: 'Sorcier du Chaos' }] },
+      { nom: 'Lettrés', entrees: [{ cle: 'sorcier', nom: 'Sorcier' }] },
+    ] } });
+    taper('sorcier');
+    expect(colonnes()).toEqual([['Sorcier', 'Sorcier du Chaos', 'Sorcière Troll']]);
+  });
+
   it('le plafond des résultats se prend après le classement', () => {
     const lointains = Array.from({ length: 700 }, (_, i) => ({ cle: `l${i}`, nom: `Vieux garde ${i}` }));
     monter('', { arbre: { groupes: [{ nom: 'Un', entrees: [...lointains, { cle: 'proche', nom: 'Garde' }] }] } });
     taper('garde');
     expect(colonnes()[0][0]).toBe('Garde');
+  });
+
+  it('une liste dont rien n’a de fiche n’en garde pas la place, et se choisit au premier toucher', () => {
+    installerLesListesAChoisir({ fiche: () => '' });
+    monter();
+    taper('arc');
+    expect(deroulant().querySelector('.fiche-de-liste')).toBeNull();
+    const survol = new MouseEvent('pointerover', { bubbles: true });
+    Object.defineProperty(survol, 'pointerType', { value: 'touch' });
+    const ligne = deroulant().querySelectorAll<HTMLElement>('.entree')[1];
+    ligne.dispatchEvent(survol);
+    ligne.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(choix).toEqual(['arc-court']);
+  });
+
+  it('au doigt : le premier toucher montre la fiche, le second ou « Choisir » choisit', () => {
+    monter();
+    const toucher = (el: Element) => {
+      const survol = new MouseEvent('pointerover', { bubbles: true });
+      Object.defineProperty(survol, 'pointerType', { value: 'touch' });
+      el.dispatchEvent(survol);
+      el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    };
+    taper('arc');
+    const ligne = () => deroulant().querySelectorAll('.entree')[1];
+    const cle = (ligne() as HTMLElement).dataset.k!;
+    toucher(ligne());
+    expect([deroulant().hidden, deroulant().querySelector('.fiche-de-liste')!.textContent]).toEqual([false, `${cle}Choisir`]);
+    toucher(deroulant().querySelector('.prendre')!);
+    expect(deroulant().hidden).toBe(true);
+    taper('arc');
+    toucher(ligne());
+    toucher(ligne());
+    expect(deroulant().hidden).toBe(true);
+    survolerALaSouris();
+  });
+
+  it('une ligne venue sous la souris immobile pendant la frappe n’est pas tenue', () => {
+    monter();
+    taper('arc');
+    const tenue = () => deroulant().querySelector('.tenue')?.textContent;
+    const avant = tenue();
+    deroulant().querySelectorAll('.entree')[1].dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    expect(tenue()).toBe(avant);
+    survoler(deroulant().querySelectorAll('.entree')[1]);
+    expect(tenue()).not.toBe(avant);
   });
 
   it('au clavier : ↓ déroule et parcourt, → entre dans un groupe, ← remonte, Entrée choisit, Échap replie', () => {
@@ -213,14 +284,5 @@ describe('la liste à choisir', () => {
     const cases = [...hote.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
     expect(cases.map((c) => [c.dataset.a, c.checked])).toEqual([['lanceur', true], ['mutant', false]]);
     expect(cases[0].closest('label')!.textContent).toBe('Lanceur');
-  });
-
-  it('la cellule d’un tableau porte le texte de sa tête, qu’un écran étroit lui met devant ; `centre` garde ses colonnes', () => {
-    const tableau = (centre: boolean) => {
-      const hote = document.createElement('div');
-      hote.innerHTML = tableauDeSaisie({ centre, tetes: [{ texte: 'Armes' }, { texte: 'Dégâts' }, { texte: '' }], rangs: [{ cellules: ['Épée', '+BF+4', '×'] }] });
-      return [...hote.querySelectorAll('td')].map((td) => td.dataset.tete);
-    };
-    expect([tableau(false), tableau(true)]).toEqual([['Armes', 'Dégâts', undefined], [undefined, undefined, undefined]]);
   });
 });

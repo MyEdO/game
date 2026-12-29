@@ -85,6 +85,16 @@ describe('la cadence et les dés fixés du joueur (#7945)', () => {
     expect(lues()).toEqual(['manuel', true]);
   });
 
+  it('suspendue, la partie rend les siennes au joueur, et les reprend au prochain appel', () => {
+    const partie = ouvrir('auto');
+    partie.suspendre();
+    expect(lues()).toEqual(['manuel', true]);
+    partie.relever();
+    expect(lues()).toEqual(['auto', false]);
+    partie.fermer();
+    expect(lues()).toEqual(['manuel', true]);
+  });
+
   it('ce que le joueur choisit pendant la partie vaut encore après', () => {
     const partie = ouvrir('auto');
     choisirLaPreference('combat-cadence', 'rapide');

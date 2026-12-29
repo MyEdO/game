@@ -13,7 +13,6 @@ import {
   ouvrirAuGroupe,
   type EntreesDeLEntete,
   type JeuOuvert,
-  type PartieAuGroupe,
 } from '../../src/hote/partie';
 import { apparenceDuCombattant } from '../../src/hote/projection';
 import { memoParIdentite } from '../../src/lib/memoParIdentite';
@@ -26,7 +25,7 @@ import {
   choixDeLArg,
   especesDuCorps,
   candidatsDuSlot,
-  careerLabelFor,
+  careerLabelForSousCatalogue,
   displayLabelForSex,
   sexeDuPorteur,
   charModLines,
@@ -62,6 +61,7 @@ import {
   refusDuParcours,
   texteDeLaFaute,
   libelleDuStatut,
+  couleursTirees,
   libelleDeCouleur,
   makeRNG,
   ouvrirLEdition,
@@ -116,7 +116,6 @@ import {
 
 export {
   CHAR_KEYS,
-  charAbr,
   fauteLisible,
   parseSceneDeProjet,
   ProjetRefuse,
@@ -254,25 +253,21 @@ function choixTenus(ent: SceneEntity, carrieres: Parcours): Pick<SceneEntity, 't
 export const auProfil = (ent: SceneEntity, profil: string, carrieres?: Parcours): SceneEntity =>
   ({ ...sansCorps(ent), creature: { id: profil }, ...(carrieres && Object.keys(carrieres).length ? { carrieres, ...choixTenus(ent, carrieres) } : {}) });
 
-/** Ce que `jouer` rend de la partie jetable qu'`ouvrir` ouvre à la graine `graine`, en cadence automatique et sans dés
- *  fixés, fermée ensuite. */
-export function dansUnePartieJetable<O extends PartieAuGroupe, T>(graine: number, ouvrir: (entrees: EntreesDeLEntete) => O, jouer: (o: O) => T): T {
-  const o = ouvrir(nouvellesEntrees({ graine, regles: JEU_DE_L_ATELIER.composition.regles, cadence: 'auto', desFixes: false }));
-  try {
-    return jouer(o);
-  } finally {
-    o.partie.fermer();
-  }
-}
+/** Les entrées d'une partie jetable de graine `graine` : en cadence automatique et sans dés fixés. */
+export const entreesJetables = (graine: number): EntreesDeLEntete =>
+  nouvellesEntrees({ graine, regles: JEU_DE_L_ATELIER.composition.regles, cadence: 'auto', desFixes: false });
 
 /** Le brouillon `depart` levé jusqu'à l'étape `jusqua`, chaque tirage par la porte des jets, dans une partie jetable de
  *  l'atelier à sa graine, fermée ensuite (`Partie.leverLeBrouillon`). #6118 */
 export function leve(depart: CreatorDraft, jusqua: StepId): CreatorDraft {
-  return dansUnePartieJetable(depart.seed, (entrees) => ouvrirAuGroupe(entrees, JEU_DE_L_ATELIER, () => {}), (o) => {
-    const leve = o.partie.leverLeBrouillon(depart, jusqua);
-    if ('refus' in leve) throw new Error(humanizeRefus(leve.refus, o.partie.etat().catalogue));
+  const { partie } = ouvrirAuGroupe(entreesJetables(depart.seed), JEU_DE_L_ATELIER, () => {});
+  try {
+    const leve = partie.leverLeBrouillon(depart, jusqua);
+    if ('refus' in leve) throw new Error(humanizeRefus(leve.refus, partie.etat().catalogue));
     return leve;
-  });
+  } finally {
+    partie.fermer();
+  }
 }
 
 /** La partie jetable de graine `graine` où un personnage se crée pas à pas hors du groupe, à la cadence et aux dés fixés
@@ -433,6 +428,9 @@ export const brouillonSuiviNeuf = (espece: string, carriere: string, graine: num
 /** `ent` à l'identifiant `id`. */
 export const aLIdentifiant = (ent: SceneEntity, id: string): SceneEntity => ({ ...ent, id });
 
+/** Le PNJ nommé `ent` sous l'identité de ses tirages (`individu`) : sa fiche le suit sous un autre identifiant. */
+export const memePersonne = (ent: SceneEntity): SceneEntity => (ent.label ? { ...ent, individu: ent.individu ?? ent.id } : ent);
+
 /** `ent` nommé `nom` ; si `nom` est vide, individu anonyme (sans `label`), ou au libellé de son statbloc, qui n'a pas
  *  d'individu anonyme. */
 export function nomme(ent: SceneEntity, nom: string): SceneEntity {
@@ -476,15 +474,16 @@ export const portees = (ids: readonly string[]): Record<string, boolean> => tabl
  *  refusé. */
 export function ficheDuPersonnage(ent: SceneEntity): { fiche: FicheDuPorteur } | { fautes: readonly Faute[] } {
   const c = ficheEditee(ent, NARRATIF, catalogue());
-  return c ? { fiche: ficheDuCombattant(c, () => undefined)! } : { fautes: fautesDeLEntite(ent, catalogue()) };
+  return c ? { fiche: ficheDuCombattant(c, () => undefined, catalogue())! } : { fautes: fautesDeLEntite(ent, catalogue()) };
 }
 
-/** La fiche en scène de `ent`, ouverte à sa chose `objet`, et sous ses pages les `notes` que l'Atelier en garde ; ou ses fautes. */
-export function ficheDeSceneDe(ent: SceneEntity, notes: readonly string[], objet?: string): ReturnType<typeof ficheSansPartie> | { fautes: string[] } {
+/** La fiche en scène de `ent`, ouverte à sa chose `objet`, et sous ses pages les `notes` que l'Atelier en garde, chacune
+ *  sous son titre ; ou ses fautes. */
+export function ficheDeSceneDe(ent: SceneEntity, notes: readonly { titre: string; texte: string }[], objet?: string): ReturnType<typeof ficheSansPartie> | { fautes: string[] } {
   const c = ficheEditee(ent, NARRATIF, catalogue());
   if (!c) return { fautes: fautesDuPersonnage(ent).map(fauteLisible) };
   const { zones, scene } = ficheSansPartie(c, catalogue(), objet);
-  return { scene, zones: { ...zones, 'fiche.sections': [...zones['fiche.sections'], ...(notes.length ? [entite('section/notes', 'Notes', notes.map((x, i) => ligne(`note/${i}`, x)))] : [])] } };
+  return { scene, zones: { ...zones, 'fiche.sections': [...zones['fiche.sections'], ...(notes.length ? [entite('section/notes', 'Notes', notes.map((x, i) => entite(`note/${i}`, x.titre, [ligne(`note/${i}/texte`, x.texte)])))] : [])] } };
 }
 
 /** Ce que montre le personnage `ent` hors d'une partie : l'apparence de sa fiche ; `undefined` s'il est refusé. */
@@ -741,7 +740,7 @@ export function ajouterAuStatbloc(sb: Statbloc, sorte: 'skills' | 'talents' | 't
 
 /** `ent` à l'identifiant `ent.id` marqué de la graine `graine` : ce sur quoi le noyau tire un nom et une apparence neufs
  *  (`nomDEntite`, `ficheEditee`). MyEdO/game#5815 */
-const aLaGraine = (ent: SceneEntity, graine: number): SceneEntity => ({ ...ent, id: `${ent.id}~${graine}` });
+const aLaGraine = (ent: SceneEntity, graine: number): SceneEntity => ({ ...ent, id: `${ent.id}~${graine}`, individu: undefined });
 
 /** Le nom que le noyau tire à `ent` sur la graine `graine` (`nomDEntite`), son nom d'auteur retiré : celui d'un individu
  *  de son espèce et de son sexe, sinon celui de sa fiche. MyEdO/game#5815 */
@@ -760,35 +759,61 @@ export function duSexe(ent: SceneEntity, sexe: 'M' | 'F'): SceneEntity {
   return { ...reste, appearance: { ...ent.appearance, sex: sexe } };
 }
 
-/** L'apparence que le noyau tire à `ent` sur la graine `graine` (âge, taille, yeux, cheveux, `ficheEditee` d'un individu
- *  de race), en une ligne ; `undefined` s'il n'est pas d'une race qui en tire. MyEdO/game#5815 */
-export function apparenceTiree(ent: SceneEntity, graine: number): string | undefined {
-  const d = ficheEditee(aLaGraine(ent, graine), NARRATIF, catalogue())?.details;
-  return d && physiqueEnUneLigne(d);
+/** `ent` de sexe `sexe`, nommé `nom`, sinon du nom que lui tire la graine `graine`. */
+export function identifie(ent: SceneEntity, sexe: 'M' | 'F', graine: number, nom?: string): SceneEntity {
+  const sexue = duSexe(ent, sexe);
+  return nomme(sexue, nom || nomTire(sexue, graine));
 }
 
-/** Le physique `d` (âge, taille, yeux, cheveux) en une ligne, vide sans aucun trait. */
+/** L'apparence que le noyau tire à `ent` sur la graine `graine` (âge, taille, yeux, cheveux, `ficheEditee` d'un individu
+ *  de race), en une ligne, et `ent` dessiné à ses couleurs ; `undefined` s'il n'est pas d'une race qui en tire.
+ *  MyEdO/game#5815, #7945 */
+export function avecApparenceTiree(ent: SceneEntity, graine: number): { ent: SceneEntity; apparence: string } | undefined {
+  const details = ficheEditee(aLaGraine(ent, graine), NARRATIF, catalogue())?.details;
+  if (!details) return undefined;
+  const couleurs = { ...ent.appearance?.couleurs, ...couleursTirees({ details }, catalogue()) };
+  return { ent: { ...ent, appearance: { ...ent.appearance, couleurs } }, apparence: physiqueEnUneLigne(details) };
+}
+
+/** Le physique `d` (âge, taille, yeux, cheveux) en une ligne, vide sans aucun trait, sans la couleur que sa rangée laisse au
+ *  choix. */
 export function physiqueEnUneLigne(d: Pick<CreatorDraft, 'age' | 'height' | 'yeux' | 'cheveux'>): string {
-  const yeux = (d.yeux ?? []).map((x) => libelleDeCouleur('yeux', x, catalogue())).filter((x) => x).join(' et ');
+  const auChoix = (x: NonNullable<typeof d.yeux>[number]) => 'id' in x && !!entreeDe('races', x.colonne, catalogue())?.yeux.entries.find((r) => r.id === x.id)?.choixLibre;
+  const yeux = (d.yeux ?? []).filter((x) => !auChoix(x)).map((x) => libelleDeCouleur('yeux', x, catalogue())).filter((x) => x).join(' et ');
   const cheveux = libelleDeCouleur('cheveux', d.cheveux, catalogue());
   return [d.age !== undefined && `${d.age} ans`, d.height !== undefined && `${d.height} cm`, yeux && `yeux ${yeux}`, cheveux && `cheveux ${cheveux}`].filter((x) => x).join(', ');
 }
 
+const porteurDuPnj = (ent: SceneEntity) => ({ appearanceOverride: ent.appearance, creatureId: ent.creature?.id });
+/** Le titre du Niveau de carrière actuel de `ent` (`niveauActuel`), accordé à son sexe, et son Statut ; aucun sans carrière connue. */
+export function titreDeCarriere(ent: SceneEntity) {
+  const actuel = niveauActuel(ent);
+  const niveau = actuel?.levels.find((l) => l.niveau === actuel.niveau);
+  return niveau && { titre: displayLabelForSex(sexeDuPorteur(porteurDuPnj(ent), catalogue()), niveau.label, niveau.labelF), statut: niveau.statut };
+}
+
+/** Le Niveau de carrière actuel de `ent` : sa carrière accordée à son sexe et son rang ; `undefined` sans parcours.
+ *  MyEdO/game#7945 */
+export function sousTitreDeCarriere(ent: SceneEntity): string | undefined {
+  const actuelle = carriereActuelle({ carrieres: parcoursDuPersonnage(ent) });
+  if (!actuelle) return undefined;
+  const carriere = careerLabelForSousCatalogue({ career: actuelle.id, ...porteurDuPnj(ent) }, catalogue());
+  const titre = titreDeCarriere(ent)?.titre ?? carriere;
+  return titre === carriere ? `${carriere} ${actuelle.niveau}` : `${titre} (${carriere} ${actuelle.niveau})`;
+}
+
 /** Le sous-titre d'office de l'encadré de `ent` : son espèce, ou son profil du bestiaire que son nom ne dit
- *  pas, son Niveau de carrière actuel (sa carrière accordée à son
- *  sexe et son rang), ses carrières passées, puis le Statut de ce Niveau. MyEdO/game#5815 */
+ *  pas, son Niveau de carrière actuel (`sousTitreDeCarriere`), ses carrières passées, puis le Statut de ce Niveau. MyEdO/game#5815 */
 export function sousTitreDOffice(ent: SceneEntity): string {
   const c = ficheEditee(ent, NARRATIF, catalogue());
-  const f = c && ficheDuCombattant(c, () => undefined);
-  const porteur = { appearanceOverride: ent.appearance, creatureId: ent.creature?.id };
-  const carriere = (id: string) => careerLabelFor({ career: id, ...porteur });
+  const f = c && ficheDuCombattant(c, () => undefined, catalogue());
+  const carriere = (id: string) => careerLabelForSousCatalogue({ career: id, ...porteurDuPnj(ent) }, catalogue());
   const etapes = Object.entries(parcoursDuPersonnage(ent));
-  const actuelle = etapes[etapes.length - 1] as [string, number] | undefined;
-  const niveau = actuelle && levelsForCareer(actuelle[0], catalogue()).find((l) => l.niveau === actuelle[1]);
+  const niveau = titreDeCarriere(ent);
   const profil = entreeDe('creatures', ent.creature?.id, catalogue())?.label;
   const tete = [
     f?.espece?.libelle ?? (profil && !replier(ent.label ?? profil).includes(replier(profil)) ? profil : undefined),
-    actuelle ? `${niveau ? displayLabelForSex(sexeDuPorteur(porteur, catalogue()), niveau.label, niveau.labelF) : carriere(actuelle[0])} (${carriere(actuelle[0])} ${actuelle[1]})` : f?.carriere?.libelle,
+    sousTitreDeCarriere(ent) ?? f?.carriere?.libelle,
     ...etapes.slice(0, -1).map(([id]) => `ex-${carriere(id)}`),
   ].filter((x) => x).join(', ');
   return niveau ? `${tete} — ${libelleDuStatut(niveau.statut)}` : tete;
@@ -826,7 +851,7 @@ export interface CaracteristiqueDeLaGrille { cle: CharKey; abrege: string; libel
 export function grilleDuPersonnage(ent: SceneEntity): { caracteristiques: CaracteristiqueDeLaGrille[]; mouvement: number; blessures: number } | undefined {
   const c = ficheEditee(ent, NARRATIF, catalogue());
   if (!c) return undefined;
-  const f = ficheDuCombattant(c, () => undefined)!;
+  const f = ficheDuCombattant(c, () => undefined, catalogue())!;
   const { carrieres: _c, talentsDeCarriere: _t, competencesDeCarriere: _k, dotationsDeCarriere: _d, ...sansParcours } = ent;
   const base = ent.heros ? tableTotale(CHAR_KEYS, (k) => c.characteristics[k] - (c.charAdvances?.[k] ?? 0)) : ficheEditee(auCombat(sansParcours, 'charAdvances', undefined), NARRATIF, catalogue())?.characteristics ?? c.characteristics;
   const actuel = niveauActuel(ent);
@@ -846,7 +871,7 @@ export function grilleDuPersonnage(ent: SceneEntity): { caracteristiques: Caract
 export function sourcesDesModificateurs(ent: SceneEntity): { source: string; abrege: string; valeur: number }[] {
   const c = ficheEditee(ent, NARRATIF, catalogue());
   if (!c) return [];
-  return ficheDuCombattant(c, () => undefined)!.caracteristiques.flatMap((x) => charModLines(c, x.cle, catalogue()).map((l) => ({ source: l.label, abrege: x.abrege, valeur: l.value })));
+  return ficheDuCombattant(c, () => undefined, catalogue())!.caracteristiques.flatMap((x) => charModLines(c, x.cle, catalogue()).map((l) => ({ source: l.label, abrege: x.abrege, valeur: l.value })));
 }
 
 /** `ent`, hors statbloc, où la Caractéristique `k` a `voulues` augmentations : celles qu'écrit l'auteur (`heros.charAdvances`
@@ -892,7 +917,7 @@ export function competencesDuPersonnage(ent: SceneEntity): CompetenceDuPersonnag
   const actuel = niveauActuel(ent);
   const deCarriere = new Set(actuel ? skillSlots(actuel.deCompetence, actuel.niveau, catalogue()).flatMap((s) => candidatsDuSlot(s, catalogue())) : []);
   const ecrites = competencesEcrites(ent);
-  return [...ficheDuCombattant(c, () => undefined)!.competences].sort((a, b) => a.libelle.localeCompare(b.libelle, 'fr')).map((x) => ({
+  return [...ficheDuCombattant(c, () => undefined, catalogue())!.competences].sort((a, b) => a.libelle.localeCompare(b.libelle, 'fr')).map((x) => ({
     id: x.id, ...(x.spec ? { spec: x.spec } : {}), libelle: x.libelle, caracteristique: x.caracteristique, augm: x.avances, valeur: x.valeur,
     deCarriere: deCarriere.has(refKey(x.id, x.spec)) || deCarriere.has(x.id), deLAuteur: ecrites.some((e) => e.id === x.id && e.spec === x.spec),
   }));
@@ -1014,12 +1039,27 @@ export function talentsDeCarriereNonPris(ent: SceneEntity): { carriere: string; 
   });
 }
 
-/** `ent` qui prend le Talent `cle` (`refKey`), son rang augmenté s'il le tient (LDB 10 l.9) : choisi à son parcours de
- *  PNJ de carrière pour sa carrière `carriere` (`talentsDeCarriere`), sinon écrit à sa fiche de héros ou en Talent
+/** Les Talents de carrière de `ent`, PNJ de carrière, par carrière : ceux qu'il choisit, et celui que le noyau a tiré à
+ *  chaque Niveau sans choix (`porterAuParcours`). MyEdO/game#7945 */
+function talentsChoisisEtTires(ent: SceneEntity): NonNullable<SceneEntity['talentsDeCarriere']> {
+  const { niveaux } = talentsDuParcours({ carrieres: parcoursDuPersonnage(ent), talentsDeCarriere: ent.talentsDeCarriere }, catalogue());
+  const choisis = Object.values(ent.talentsDeCarriere ?? {}).flat();
+  const tires = talentsDuPersonnage(ent).filter((t) => !t.rangEditable && !choisis.some((r) => memeRef(r, t))).map((t) => refKey(t.id, t.spec));
+  return Object.fromEntries(Object.entries(niveaux).map(([carriere, ns]) => [carriere, ns.flatMap((n) => {
+    const rang = n.choisis.length ? -1 : tires.findIndex((k) => n.offerts.includes(k));
+    return rang < 0 ? n.choisis : tires.splice(rang, 1).map(parseRefKey);
+  })]));
+}
+
+/** `ent` qui prend le Talent `cle` (`refKey`) en plus des siens, son rang augmenté s'il le tient (LDB 10 l.9) : choisi à son parcours de
+ *  PNJ de carrière pour sa carrière `carriere` (`talentsChoisisEtTires`), sinon écrit à sa fiche de héros ou en Talent
  *  d'auteur. MyEdO/game#5815 */
 export function avecLeTalent(ent: SceneEntity, cle: string, carriere?: string): SceneEntity {
   const ref = parseRefKey(cle);
-  if (carriere && !ent.heros) return { ...ent, talentsDeCarriere: { ...ent.talentsDeCarriere, [carriere]: [...(ent.talentsDeCarriere?.[carriere] ?? []), ref] } };
+  if (carriere && !ent.heros) {
+    const tenus = talentsChoisisEtTires(ent);
+    return { ...ent, talentsDeCarriere: { ...tenus, [carriere]: [...tenus[carriere], ref] } };
+  }
   const tenu = talentsDuPersonnage(ent).find((t) => memeRef(t, ref));
   return auRangDuTalent(ent, ref, (tenu?.rang ?? 0) + 1);
 }
@@ -1135,7 +1175,7 @@ export function possessionsDuPersonnage(ent: SceneEntity): PossessionDuPersonnag
   const c = ficheEditee(ent, NARRATIF, catalogue());
   if (!c) return [];
   const toutes = new Map<string, PossessionDuPersonnage>();
-  for (const p of ficheDuCombattant(c, () => undefined)!.possessions) {
+  for (const p of ficheDuCombattant(c, () => undefined, catalogue())!.possessions) {
     if (p.argent) continue;
     const id = p.renvoi?.categorie === 'trappings' ? p.renvoi.id : undefined;
     const cle = id ? `id:${id}` : `texte:${p.libelle}`;
@@ -1203,7 +1243,7 @@ export const refusDeTirerLaBourse = (ent: SceneEntity): string | undefined =>
 /** La somme que le noyau tire à la bourse de `ent` sur la graine `graine` : celle de la fiche d'un `ent` d'identifiant
  *  marqué de la graine, sans somme d'auteur (`argentDuPnj`, EDO 11 l.44). MyEdO/game#5816 */
 export function bourseTiree(ent: SceneEntity, graine: number): Money {
-  const r = ficheDuPersonnage(aLaBourse({ ...ent, id: `${ent.id}~${graine}` }, undefined));
+  const r = ficheDuPersonnage(aLaBourse(aLaGraine(ent, graine), undefined));
   return 'fiche' in r ? r.fiche.bourse : { gold: 0, silver: 0, brass: 0 };
 }
 
@@ -1326,7 +1366,7 @@ export function sortsDuPersonnage(ent: SceneEntity): { listes: ListeDeSortsDuPer
 }
 
 /** Les choix de magie que `ent` n'a pas faits : le Dieu de Béni ou d'Invocation, le Domaine de Magie des Arcanes, le type
- *  de magie d'un Trait Lanceur de Sorts. MyEdO/game#5816 */
+ *  de magie d'un Trait Lanceur de Sorts, les sorts d'une liste qui n'en donne aucun. MyEdO/game#5816 */
 export function aFaireEnMagie(ent: SceneEntity): string[] {
   const c = ficheEditee(ent, NARRATIF, catalogue());
   if (!c) return [];
@@ -1335,6 +1375,7 @@ export function aFaireEnMagie(ent: SceneEntity): string[] {
     ...(sans(talentsDeLanceur(TALENTS_DU_DIEU)) ? ['choisissez le Dieu de Béni ou d’Invocation'] : []),
     ...(sans(talentsDeLanceur(TALENTS_DU_DOMAINE)) ? ['choisissez le Domaine de Magie des Arcanes'] : []),
     ...((c.traits ?? []).some((t) => entreeDe('traits', t.id, catalogue())?.capabilities?.spellcaster && !t.arg) ? ['précisez le type de magie du Trait Lanceur de Sorts'] : []),
+    ...sortsDuPersonnage(ent).listes.filter((l) => l.quota === undefined && !l.connus.length && l.reserve.length).map((l) => `choisissez ses sorts de ${l.libelle}, aucun n’est donné d’office`),
   ];
 }
 

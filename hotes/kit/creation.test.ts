@@ -246,7 +246,7 @@ describe('la création d’un héros au gabarit du kit', () => {
   });
 
   it('un Talent de carrière refusé dit son refus au survol : en bulle sans aperçu, au pied de son aperçu à la place de sa source (#7066)', () => {
-    installerLesSurvols((texte) => [document.createTextNode(texte)]);
+    installerLesSurvols();
     const [bulle, apercu] = ['.bulle-du-jeu', '.apercu-du-jeu'].map((c) => [...document.querySelectorAll<HTMLElement>(c)].pop()!);
     const z = zones('skills.talents', [choix('talentDeCarriere', [
       bouton('talentDeCarriere/0', 'Infatigable', { presse: true, page: entite('talent', 'Infatigable', []) }),
