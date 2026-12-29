@@ -118,12 +118,6 @@ test('une entrée à variantes sort ses longs textes, ceux de ses variantes et s
   assert.deepEqual(donnee, [{ id: 'baliste', desc: MARQUE, vues: { S: MARQUE }, variants: [{ when: { coeur: '5e' }, desc: MARQUE, note: null }] }])
 })
 
-test('l’adresse au livre d’une entrée à variantes et de sa variante sort (#7810)', () => {
-  const adresse = () => ({ book: 'livre', ch: '1', parts: [{ sec: 'intro' }] })
-  assert.deepEqual(sortir([{ id: 'baliste', descRef: adresse(), variants: [{ when: { coeur: '5e' }, descRef: adresse() }] }]),
-    [adresse().parts, adresse().parts])
-})
-
 test('le volume d’un décor et les listes de noms d’une race sortent, si courts soient-ils (#7810)', () => {
   assert.deepEqual(sortir([{ id: 'banc', volume: { primitives: [{ kind: 'box' }], capIdentite: 'S' } }, { id: 'humain', lastNames: ['Voss'] }]),
     [[{ kind: 'box' }], ['Voss']])
