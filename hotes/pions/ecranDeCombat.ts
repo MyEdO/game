@@ -30,10 +30,11 @@ import { defilerAuPied } from '../kit/listes';
 import { poserLesInsecables } from '../kit/survols';
 import { combatAutomatique } from './cadence';
 import { idDuRang, montrerLaZone, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
+import { offrirLesPortes, porterLesOffresDuChamp } from './offresDuChamp';
 import { auDoigt, encore, montrerLaCase } from './toucherDesCases';
 import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
 import { libelleDeLaSource, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
-import { deploiementEnVue, portesDuTour, solDuTourEnVue, type CombattantProjete, type SolDuTourEnVue, type ViseeDuSol } from '../../src/hote/projection';
+import { deploiementEnVue, solDuTourEnVue, type CombattantProjete, type SolDuTourEnVue, type ViseeDuSol } from '../../src/hote/projection';
 import { esc, jauge, plaque, portrait, rondsDuZoom, ruban } from '../kit/kit';
 import { reconnaitreLesGestes, zoomDuChamp } from '../kit/gestes';
 import { poserLeDialogue } from '../kit/pose';
@@ -1052,44 +1053,6 @@ function suivreLeCurseur(champ: HTMLElement) {
   });
 }
 
-/** Ce qu'une porte offerte couvre de part et d'autre de son mur (m). */
-const EPAISSEUR_DE_PORTE_M = 0.9;
-
-/** Offre au clic du plateau chaque porte du bâti que le mobile du tour touche (`portesDuTour`). */
-function offrirLesPortes(etat: Parameters<typeof portesDuTour>[0]) {
-  for (const { libelle, geste: { verbe, args }, x, y, largeurM, angle } of portesDuTour(etat)) {
-    const sol = plateau!;
-    const [px, py] = sol.centre(x, y, 1, 0);
-    const auMetre = (sol.centre(x + 1, y, 1, 0)[0] - px) / sol.terrain.metresParCase;
-    const el = document.createElement('button');
-    el.type = 'button';
-    el.className = 'porte-du-tour';
-    el.dataset.jeu = JSON.stringify({ type: verbe, args });
-    el.title = libelle;
-    el.setAttribute('aria-label', libelle);
-    Object.assign(el.style, { left: `${px}px`, top: `${py}px`, width: `${largeurM * auMetre}px`, height: `${EPAISSEUR_DE_PORTE_M * auMetre}px`, rotate: `${angle}rad` });
-    $('.pions').append(el);
-  }
-}
-
-/** Ce dont les offres d'une entité du champ se posent au-dessus d'elle, dans le repère d'une figure : de la tête de sa figure et de sa jauge, ou de sa case
- *  quand elle n'a pas de pion. */
-const AU_DESSUS = { figure: 16, sansPion: 40 };
-
-/** Porte au plateau les offres de chaque entité du champ (`tourDeCombat`, `data-sur`), au-dessus de sa figure, sinon de sa case : elles la suivent quand le
- *  champ défile ou se rapproche, à la taille du tour de l'actif (`.pastilles-entite`, `pions.css`). */
-function porterLesOffresDuChamp({ scene: lieu }: Pick<ReturnType<PartieDeLHote['partie']['etat']>, 'scene'>) {
-  const pions = pionsDu(enCours!.vus.pas!);
-  for (const el of $('.main').querySelectorAll<HTMLElement>('.pastilles-entite')) {
-    const id = el.dataset.sur!, pion = pions.find((c) => c.id === id);
-    const [x, y, z] = pion?.pos ?? (({ pos, z: etage }) => [pos.x, pos.y, etage ?? 0] as const)(lieu!.entities.find((e) => e.id === id)!);
-    const { px, py, echelle } = placeDuPion(plateau!, x, y, pion?.empreinte ?? 1, z, pion?.rayonM);
-    const haut = pion ? hauteurDeLaFigurine(pion) + AU_DESSUS.figure : AU_DESSUS.sansPion;
-    Object.assign(el.style, { left: `${px}px`, top: `${py - haut * (pion?.vue ? ECHELLE_DES_FIGURINES : echelle)}px` });
-    $('.pions').append(el);
-  }
-}
-
 /** Offre au clic du plateau, le temps du déploiement (`deploiementEnVue`), ceux que le joueur place et les cases de celui qu'il tient. */
 function offrirLeDeploiement(v: Vivant) {
   const enVue = deploiementEnVue(v.partie.partie.etat(), v.tenu);
@@ -1136,8 +1099,8 @@ function rattraper() {
     if (!$('.main').querySelector('[data-jeu]')) r.mainPosee = performance.now();
     const { jeteurs, aRetenir } = poserLaMain($('.plateau'), $('.chrome-du-combat'), $('.main'), v.partie, v.panneau, v.refus, v.dessins, v.retenue, v.barre.liste ?? v.barre.onglet ?? undefined, v.barre.garnie);
     v.aRetenir = aRetenir;
-    offrirLesPortes(v.partie.partie.etat());
-    porterLesOffresDuChamp(v.partie.partie.etat());
+    offrirLesPortes($('.pions'), plateau!, v.partie.partie.etat());
+    porterLesOffresDuChamp($('.main'), $('.pions'), plateau!, v.partie.partie.etat(), pionsDu(r.vus.pas!));
     offrirLeDeploiement(v);
     if (plateau!.libre) porterLeTour(solDuTourEnVue(v.partie.partie.etat()));
     // Lors d'une réaction, le héros qui se défend n'est pas le personnage qui joue son tour.
