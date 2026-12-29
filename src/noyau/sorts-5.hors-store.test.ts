@@ -174,6 +174,11 @@ describe('le Métal', () => {
 });
 
 describe('la Mort', () => {
+  it.each([['4e', 0, 2, true], ['4e', 0, 1, false], ['4e', 1, 2, false], ['5e', 0, 0, true], ['5e', 1, 2, false]] as const)('Mort rapide (%s) : à %i Blessure et %i Blessures Critiques, la cible touchée meurt : %s (LDB 48 l.546 ; CRB 071 l.135)', (c, current, criticalWounds, meurt) => {
+    const b = ouvrir(c, [mage(), pion('e', 'ennemi', 6, { wounds: { ...blessuresDeBase(12), current }, criticalWounds }), pion('loin', 'ennemi', 29)]);
+    lancer(b, 'mort-rapide', { sur: ['e'] });
+    expect(!!lu(b, 'e').dead).toBe(meurt);
+  });
   it.each(COEURS)('Dernières paroles dit de quoi et quand le mort a péri (%s)', (c) => {
     const b = ouvrir(c, [mage(), pion('m', 'ennemi', 6, { dead: true, species: 'nain', deces: { genre: 'coup', a: 700 } } as never)]);
     expect(refus(b, 'dernieres-paroles', 'm')).toBeUndefined();
@@ -236,12 +241,12 @@ describe('l’Ombre', () => {
     expect(visent()).toEqual([false, true]);
   });
 
-  it('Linceul d’Invisibilité cache sa cible, jusqu’à ce qu’elle attaque', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 6), pion('v', 'ennemi', 9, TALENT('seconde-vue'))]);
+  it.each(COEURS.flatMap((c) => (['onAttackResolved', 'onBruit'] as const).map((geste) => [c, geste] as const)))('Linceul d’Invisibilité cache sa cible (%s), jusqu’à ce qu’elle attaque ou fasse du bruit : %s', (c, geste) => {
+    const b = ouvrir(c, [mage(), pion('e', 'ennemi', 6), pion('v', 'ennemi', 9, TALENT('seconde-vue'))]);
     lancer(b, 'linceul-d-invisibilite');
     const voient = () => ['e', 'v'].map((x) => apercoit(lu(b, x), lu(b, 'mage'), cat(b)));
     expect(voient()).toEqual([false, false]);
-    fireTriggers(b.getState, lu(b, 'mage'), 'onAttackResolved', { set: b.setState, victim: lu(b, 'e') } as never);
+    fireTriggers(b.getState, lu(b, 'mage'), geste, { set: b.setState, victim: lu(b, 'e') } as never);
     drainer(b);
     expect(voient()).toEqual([true, true]);
   });
@@ -280,6 +285,10 @@ describe('la Vie', () => {
       return [ouvert, ...['mage', 'e'].map((x) => lu(b, x).wounds.current)];
     };
     expect([sur('herbe'), sur('pave')]).toEqual([[undefined, 14, 14], ['conditionDeLancement', 10, 10]]);
+  });
+  it.each([['4e', 'conditionDeLancement'], ['5e', undefined]] as const)('Sang de la terre, À Terre, au cœur %s : %s (LDB 48 l.786 ; CRB 071 l.313)', (coeur, motif) => {
+    const depuis = (conditions: object[]) => refus(ouvrir(coeur, [mage({ conditions } as never), pion('e', 'ennemi', 20)], { layers: emptyScene('s', 30, 11).layers.map((l) => ({ ...l, tiles: l.tiles.map(() => 'herbe') })) } as never), 'sang-de-la-terre', 'mage');
+    expect([depuis([]), depuis([{ id: 'a-terre', value: 1 }])]).toEqual([undefined, motif]);
   });
 });
 
@@ -355,8 +364,8 @@ describe('la Magie noire', () => {
     expect(dites(b)).toMatch(/Présences à 40 m au plus : diablotin\./);
   });
 
-  it.each([[90, 'groupe'], [10, 'hostile']] as const)('Manifestation de Démon mineur : à %i en Force Mentale, le Démon est du camp %s', (fm, camp) => {
-    const b = ouvrir('4e', [FOCALISATEUR(fm), pion('e', 'ennemi', 20)]);
+  it.each([['4e', 90, 'groupe'], ['4e', 10, 'hostile'], ['5e', 90, 'groupe'], ['5e', 10, 'hostile']] as const)('Manifestation de Démon mineur (%s) : à %i en Force Mentale, le Démon est du camp %s', (coeur, fm, camp) => {
+    const b = ouvrir(coeur, [FOCALISATEUR(fm), pion('e', 'ennemi', 20)]);
     deDeCombat(35);
     lancer(b, 'manifestation-de-demon-mineur', { de: 35 });
     expect(campOf(b.getState().battle!.combatants.find((c) => c.summon)!)).toBe(camp);

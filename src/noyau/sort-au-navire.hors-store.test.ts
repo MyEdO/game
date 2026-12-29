@@ -22,7 +22,15 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { carteDeMer } from './carteDeMer.testkit';
 import { draineEtapes } from './cascade.testkit';
+import { applierDe } from './cascade';
+import { applyCast } from './combat/resolutionDuSort';
 import { castTargetBlock, sortsDissipables } from './combat/incantation';
+import { effectiveSpellOf } from './combat/surincantation';
+import { faitsDuLieu } from './faitsDuLieu';
+import { PASSE } from './laissezPasser.testkit';
+import { damageVesselHull } from './voyageEnMer/coque';
+import { fixtureText } from '../i18n/fixtureText';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { shipManeuverParams } from './shipManeuver';
 import { propulsionEnJeu, ventSurLaCoque } from './shipCrew';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
@@ -98,6 +106,12 @@ describe('Cible « navire »', () => {
     banc.setState({ travelPlan: null });
     const humeur = () => etatDeLaJauge(g().vessel!.jauges, entreeDe('jauges', 'humeur-de-manann', g().catalogue)!).score, avant = humeur();
     expect([lancer(HUMEUR.id), humeur() - avant, lancer(VOILES.id)]).toMatchObject([null, 3, { motif: 'conditionDeLancement' }]);
+  });
+
+  it('en voyage, Mer d’huile tombe sur la coque qui porte le groupe (LDB 48 l.246)', () => {
+    embarquer('brise-fraiche');
+    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, focus: { spell: 'mer-d-huile', dr: 10 }, spells: ['mer-d-huile'], talents: [{ talentId: 'magie-des-arcanes', spec: 'cieux', times: 1 }] })) } as never));
+    expect([lancer('mer-d-huile'), !!ventSurLaCoque(g(), coque())?.encalmine]).toEqual([null, true]);
   });
 
   it('« affects » trie les coques', () => {
@@ -195,6 +209,32 @@ describe('Régime du navire', () => {
     const dr = jours(modificateurs![0].jusqua) - 2;
     expect(dr).toBeGreaterThan(0);
     expect(Math.floor(jours(meteosImposees![0].jusqua) / 100)).toBe(dr);
+  });
+});
+
+describe('« Préservation » du bateau (ISS 14 l.19)', () => {
+  it.each([['grande-barge', true], ['le-carroburg', false]] as const)('%s : offert %s', (vehicleId, offert) => {
+    embarquer('legere-brise', vehicleId);
+    expect(faitsDuLieu(g).entreesDuMonde(g().party[0])({ de: 'navireDuGroupe', empriseMax: 3 }).map((e) => e.id)).toEqual(offert ? ['navire-1'] : []);
+  });
+
+  it('ni la coque ni les voiles n’y cassent en route, le temps du Sort', () => {
+    const [m] = g().party;
+    const jet = { cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0 } as never;
+    const casser = () => {
+      const avant = coque().wounds.current;
+      damageVesselHull(g, banc.setState, coque(), 30, { label: 'Écueil' });
+      const entamee = coque().wounds.current < avant;
+      const voiles = applierDe('equipage-affaler')!(g, banc.setState, { id: 'equipage-affaler', kind: 'equipage-affaler', label: fixtureText('Affaler'), result: { roll: 90, target: 40, sl: drFixe(-3), success: verdictFixe(false) } } as never, undefined, { steps: [], index: 0 });
+      return [entamee, voiles !== undefined];
+    };
+    applyCast(g, banc.setState, PASSE, m, [m], effectiveSpellOf({ spellId: 'preservation', effetAuChoix: 'navire/navire-1' } as never, m, g().catalogue)!, jet, false);
+    draineEtapes(g);
+    const [mod] = g().vessel!.modificateurs!;
+    expect([mod.intact, mod.jusqua]).toEqual([true, g().gameTime + Math.floor(m.characteristics['force-mentale'] / 10) * 1440]);
+    expect(casser()).toEqual([false, false]);
+    banc.setState({ gameTime: Number(mod.jusqua) + 1 });
+    expect(casser()).toEqual([true, true]);
   });
 });
 

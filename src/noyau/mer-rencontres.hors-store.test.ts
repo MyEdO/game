@@ -495,7 +495,8 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
       const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), abordageMap.routes[0], { cadence: 'jourParJour' })!;
       set({ vessel: { ...get().vessel!, daysToEvent: 3 }, travelPlan: { ...plan, kmDone: 275 } });
       runSeaDay(get, set);
-      for (let pas = 0; pas < 20 && get().pendingCascade; pas++) {
+      for (let pas = 0; pas < 20 && (get().pendingCascade || get().pendingFateSave); pas++) {
+        if (get().pendingFateSave) { get().fenetreChoisir('destin', 'issue', 'survivre'); continue; }
         const p = get().pendingCascade!;
         if (p.participants[p.cursor]?.kind === 'equipage-progression') break;
         stepCascade();

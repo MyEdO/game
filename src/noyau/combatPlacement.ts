@@ -5,6 +5,7 @@
  */
 import type { BattleState, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
+import { echelleDesDeplacementsSubis } from '../engine/trauma';
 import type { Combatant } from '../engine/types';
 import { Scene, hauteurDe, heightAt, sansLesEntites } from './monde/scene';
 import { terrainEntree } from './monde/terrain';
@@ -64,6 +65,7 @@ import {
 import { trajetSubi } from './monde/lineOfSight';
 import { jouerLaPriseDeZone } from './combat/triggeredTest';
 import { franchirLesAuras } from './combat/entreeDansLAura';
+import { signalerLesMatieres } from './metauxEtGemmes';
 import { toucherQuiEntre } from './combat/vortex';
 import { normaliserLesAppuis } from './monde/poseDuDecor';
 import { placerLeCouple, positionPosee, terrainSousLeCorps } from './monde/spawn';
@@ -82,7 +84,7 @@ export function reculPerturbant(etat: { scene: Scene | null; battle: BattleState
   const { scene, battle } = etat;
   const target = battle && corpsQuiRecule(battle.combatants, cible);
   if (!scene || !battle || !attacker.pos || !target?.pos) return null;
-  const echelle = echelleDe(scene), cases = casesDansLaPorteeSansPlancher(metres, echelle);
+  const echelle = echelleDe(scene), cases = casesDansLaPorteeSansPlancher(metres * echelleDesDeplacementsSubis(target, cat), echelle);
   const recul = pushAway(scene, sensDepuis(attacker.pos, target.pos, echelle), target.pos, cases, moveEnv(scene, battle, target, cat), cat);
   return { ...recul, bloque: recul.chute === undefined && recul.pushed < cases };
 }
@@ -276,6 +278,13 @@ export function hebergerLePnjGarde(get: Get, set: SetFn, sceneId: string | undef
   return fiche;
 }
 
+/** Les acteurs en jeu que sont `cibles` : hors combat, chaque personne de la scène parmi elles y est hébergée (`hebergerLePnjGarde`). LDB 47 l.28 */
+export function hebergerLesCibles(get: Get, set: SetFn, cibles: readonly Combatant[]): readonly Combatant[] {
+  const { battle, scene } = get();
+  if (battle || !scene) return cibles;
+  return cibles.map((c) => (scene.entities.some((e) => e.kind === 'personnage' && e.id === c.id) ? hebergerLePnjGarde(get, set, scene.id, c) : c));
+}
+
 export function removeEntity(get: Get, set: SetFn, id: string) {
   removeEntities(get, set, [id]);
 }
@@ -317,7 +326,7 @@ function passePlusDeLaMoitie({ battle, scene, catalogue }: Jeu & { catalogue: Ca
  *  (`toucherQuiEntre`) ; la Téléportation, qui est une apparition, n'en traverse aucune. Le lanceur se résout par `actorIn`
  *  (combat ou groupe) : mort ou inconscient, il reste le référent des formules. Parti de `depart`, il éprouve d'abord les barrières à
  *  Test de son trajet, une par une dans l'ordre où il les atteint, hors des `eprouvees` : le reste attend l'issue
- *  (`poursuivreLeFranchissement`). Les auras où il fait entrer se jouent ensuite (`franchirLesAuras`).
+ *  (`poursuivreLeFranchissement`). Les auras où il fait entrer, et les matières qu'une rune cherche (`signalerLesMatieres`), se jouent ensuite (`franchirLesAuras`).
  *  Rend si une barrière l'attend ou l'a jugé. LDB 47 ; LDB 48 l.749 ; VDM 04 l.373-380 ; DPG 34 l.277 ; #211 */
 export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, depart: Pt, path: Pt[], eprouvees: readonly string[] = []): boolean {
   const { battle, scene, catalogue: cat } = get();
@@ -335,6 +344,7 @@ export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, depar
     return true;
   }
   franchirLesAuras(get, set, mover, depart, path);
+  signalerLesMatieres(get, set, { mobile: mover.id, depart, chemin: path });
   if (battle) for (const c of couple) quitterLesAires(get, set, c);
   const presse = passePlusDeLaMoitie(get(), mover, trajet);
   const traverser = (gardees: boolean): void => {

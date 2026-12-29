@@ -118,7 +118,7 @@ function rejeterLeJetFige(s: Partial<CatalogueDeLaPartie>, st: Pick<CascadeStep,
   const cat = catalogueDu(s);
   const aT = rejeter({ porteur, teste }, opp.aT, cat);
   const selonLeJeteur = opp.selonLeJeteur && Object.fromEntries(Object.entries(opp.selonLeJeteur).map(([jeteur, t]) =>
-    [jeteur, relireContre({ ...t, roll: aT.roll, deNaturel: aT.deNaturel }, cibleDe({ ...t, drDAvantage: undefined }), t.base ?? t.target, cat)]));
+    [jeteur, relireContre({ ...t, roll: aT.roll, deNaturel: aT.deNaturel }, cibleDe(t), t.base ?? t.target, cat)]));
   const meta = { ...st.meta, opposed: { ...opp, aT, ...(selonLeJeteur ? { selonLeJeteur } : {}) } };
   const face = stepOpposedFreeze({ meta })!;
   return { meta, relire: (r, target, base) => opposedCascadeRoll(hydrateTR({ ...r, base }), face, target, base) };

@@ -196,7 +196,7 @@ function jouerLesModificateurs(get: Get, set: SetFn, attacker: Combatant, target
     ouvrirAbsorption: (absorption, courant) => { pousserAbsorption(set, target.id, absorption, laSuite(courant)); },
     ouvrirLeTestDAmorti: (op, courant) => { pousserLeTestDAmorti(get, set, target, op, laSuite(courant)); },
     ouvrirLeDestin: (courant) => {
-      ouvrirLaFenetreDuDestin(get, set, { heroId: target.id, source: 'avantLesDegats', suite: laSuite(courant), cause: { genre: 'coup', assaillantId: attacker.id } });
+      ouvrirLaFenetreDuDestin(get, set, { heroId: target.id, source: 'avantLesDegats', touche: laSuite(courant), cause: { genre: 'coup', assaillantId: attacker.id } });
     },
   });
 }
@@ -310,11 +310,11 @@ function montrerLeCoup(get: Get, set: SetFn, attacker: Combatant, target: Combat
  *  visé, les délits, puis l'issue des deux Tests de l'échange. LDB 09 l.103-108, l.287 ; LDB 12 l.160 ; AA 12 l.30 ; LDB 48 l.134 ;
  *  LDB 43 l.281 ; MSRC 16 l.152 ; LDB 17 l.81 */
 function signalerLeCoup(get: Get, set: SetFn, coup: {
-  attacker: Combatant; target: Combatant; opposant: Combatant; weapon: Weapon; res: AttackResult; passe: SuiteDeCoup['passe'];
+  attacker: Combatant; target: Combatant; opposant: Combatant; weapon: Weapon; res: AttackResult; suite: SuiteDeCoup;
   vulnerable: ReturnType<typeof auteursDeSaVulnerabilite>; battle: BattleState | null; issues: ReturnType<typeof issuesDuCoup>;
   maladroit: boolean; objetDuCoup: ReturnType<typeof objetSourceDeLArme>; firedAmmo: DepenseDuTir['firedAmmo']; log: CombatEvent[];
 }): void {
-  const { attacker, target, opposant, weapon, res, passe, vulnerable, battle, issues, maladroit, objetDuCoup, firedAmmo, log } = coup;
+  const { attacker, target, opposant, weapon, res, suite, vulnerable, battle, issues, maladroit, objetDuCoup, firedAmmo, log } = coup;
   const { catalogue: cat } = get();
   const auJournal = (id: string) => (entree: EntreeDuJournal): void => { log.push(ev('etat', entree, id)); };
   const { joueLAction, leveSurEchec } = entreeDe('skills', res.defenderDetail?.competenceSubstituee?.id, cat)?.combatSubstitute ?? {};
@@ -327,8 +327,8 @@ function signalerLeCoup(get: Get, set: SetFn, coup: {
   });
   emitCombatEvent('onAttackResolved', deLAttaquant());
   if (res.advantageTo === 'defenseur') emitCombatEvent('onAttaquePerdue', deLAttaquant());
-  log.push(...evLines(jouerLAgression(get, set, passe, attacker, viseeDuCoup(battle, target, res)), 'etat', attacker.id));
-  emitCombatEvent('onAttacked', { get, set, battle, self: target, audience: [target], sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, issue: issues.vise, location: res.location, ...faitsDeLArmeAdverse(weapon, cat) } });
+  log.push(...evLines(jouerLAgression(get, set, suite.passe, attacker, viseeDuCoup(battle, target, res)), 'etat', attacker.id));
+  emitCombatEvent('onAttacked', { get, set, battle, self: target, audience: [target], sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, issue: issues.vise, location: res.location, ...faitsDeLArmeAdverse(weapon, cat), ...(suite.grapple ? { attackKind: 'empoignade' } : {}) } });
   for (const id of new Set(vulnerable.length ? [attacker.id, ...vulnerable] : [])) {
     const delinquant = inBattleId(battle, id ?? undefined);
     if (delinquant) enfilerAuJournal(get, set, jouerLeDelit(get, set, delinquant), delinquant.id);
@@ -450,7 +450,7 @@ function appliquerLaTouche(
   // Une arme à Salve encore chargée laisse l’Action au tireur. AA 10 l.262
   const salvoContinues = tireSesMunitions(attacker) && weapon.type === 'distance' && qualiteACapacite(weapon, 'salvo', cat) !== undefined && (loadRegister(attacker, weapon).chambered ?? 0) > 0
     && !refusDeLaPiece(battle?.combatants ?? [], weapon.uid, cat);
-  signalerLeCoup(get, set, { attacker, target, opposant, weapon, res, passe, vulnerable, battle, issues, maladroit, objetDuCoup, firedAmmo, log });
+  signalerLeCoup(get, set, { attacker, target, opposant, weapon, res, suite, vulnerable, battle, issues, maladroit, objetDuCoup, firedAmmo, log });
   log.push(...drainPendingLog(get, set));
   suspendreSesEtapes();
   journaliserLeCoup(get, set, battle, log, !salvoContinues);
