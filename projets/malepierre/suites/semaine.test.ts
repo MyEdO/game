@@ -119,7 +119,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     expect([noms?.split(/, | et /).length, annonces.some((x) => x.startsWith('Il manque ')), annonces.some((x) => x.includes('se battre'))], 'le chef reste seul : nul autre à compter').toEqual([2, true, false]);
     presser('Enter');
     jusquAuBilan(p);
-    expect(p.tous(dans('.gs-suivi .gs-ligne')).map((e) => e.textContent!).filter((x) => x.includes('impayé')).length).toBe(noms!.split(/, | et /).length);
+    expect(p.tous(dans('.gs-suivi .gs-puces > *')).map((e) => e.textContent!).filter((x) => x.includes('impayé')).length).toBe(noms!.split(/, | et /).length);
   }, 120_000);
 
   it('un seul s’en va impayé : les prêts se comptent parmi ceux qui restent', () => {

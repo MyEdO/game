@@ -12,7 +12,7 @@ import { enLettres } from './enLettres';
 import { designe, joue, type DessinsDeLHote } from './elements';
 import { apercuDe, esc } from './kit';
 import {
-  appelDeScene, bourseDeScene, chargeDeScene, familleDeScene, jaugeDeScene, ligneDeScene, mesureDeScene, modesDeScene, outilsDeScene, pageDeScene, panneauDeScene, piedDeScene, pucesDeScene, pxDeScene, scoresDeScene, vieDeScene,
+  appelDeScene, bourseDeScene, chargeDeScene, familleDeScene, jaugeDeScene, ligneDeScene, mesureDeScene, modesDeScene, outilsDeScene, pageDeScene, panneauDeScene, pastillesDeScene, piedDeScene, pucesDeScene, pxDeScene, scoresDeScene, vieDeScene,
   type OutilDeScene,
 } from './piecesDeScene';
 
@@ -122,9 +122,9 @@ const troupeDebout = (hommes: Troupe, tenue: boolean, d: DessinsDeLHote): string
     vieDeScene([hommes.reduce((n, m) => n + Math.max(0, m.vie[0]), 0), hommes.reduce((n, m) => n + m.vie[1], 0)])}${chargeDeTroupe(hommes)}</button>`;
 
 /** Ce que `commun` dit de qui est choisi : ses scores, sa `charge`, ce qu'il porte, son sac, ce qui le distingue ; `milieu` avant ce dernier. */
-function affairesDe({ scores, porte, sac, distingue }: CommunDesMembres, charge: string, mots: (typeof MOTS)['un'], milieu: string): string {
+function affairesDe({ scores, porte, sac, distingue }: CommunDesMembres, charge: string, mots: (typeof MOTS)['un'], milieu: string, d: DessinsDeLHote): string {
   return scoresDeScene(scores, 3) + charge
-    + (porte.length ? `<h3>${mots.porte}</h3>${porte.map((p) => ligneDeScene({ ...p, apercu: apercuDe(p.apercu) })).join('')}` : '')
+    + (porte.length ? `<h3>${mots.porte}</h3>${porte.map((p) => ligneDeScene({ nom: p.nom, apercu: apercuDe(p.apercu) }) + pastillesDeScene(p.mesures, d)).join('')}` : '')
     + (sac.length ? `<h3>${mots.sac}</h3><p>${esc(sac.join(', '))}</p>` : '') + milieu
     + (distingue.length ? `<h3>${mots.distingue}</h3>${pucesDeScene(distingue.map((x) => ({ nom: x.nom, apercu: apercuDe(x.apercu) })))}` : '');
 }
@@ -138,7 +138,7 @@ function panneauDuMembre(m: MarcheurEnScene, v: VueDeLaCompagnie, d: DessinsDeLH
     ? `<h3>Renvoyer ${esc(m.nom)} ?</h3>${ligneDeScene({ nom: 'Renvoyer', precision: 'Ce départ est sans retour.', attrs: joue(m.renvoi.jeu) })}${ligneDeScene({ nom: MOTS.garder, attrs: 'data-renvoyer' })}` : '';
   return panneauDeScene({
     titre: m.nom, rang: m.rang, sousTitre: [m.qui, m.rang && (m.qui ? MOTS[m.rang].toLowerCase() : MOTS[m.rang])].filter(Boolean).join(', ') || null, cle: `${m.id}/${v.route}/${v.renvoyer}`,
-    corps: conge + (v.rangDansLaBande ? ligneDeScene({ nom: v.rangDansLaBande.libelle, precision: v.rangDansLaBande.detail }) : '') + (m.caractere ? `<p>${esc(m.caractere)}</p>` : '') + (v.route ? rolesDe(m.roles) : affairesDe(v.commun, chargeDeScene(m.charge), MOTS.un, milieu)),
+    corps: conge + (v.rangDansLaBande ? ligneDeScene({ nom: v.rangDansLaBande.libelle, precision: v.rangDansLaBande.detail }) : '') + (m.caractere ? `<p>${esc(m.caractere)}</p>` : '') + (v.route ? rolesDe(m.roles) : affairesDe(v.commun, chargeDeScene(m.charge), MOTS.un, milieu, d)),
     pied: outilsDeScene(v.gestes) + (v.suite ? appelDeScene(v.suite) : ''),
   }, d);
 }
@@ -146,7 +146,7 @@ function panneauDuMembre(m: MarcheurEnScene, v: VueDeLaCompagnie, d: DessinsDeLH
 /** Le panneau de la troupe `hommes` : ce qu'ils ont tous, puis chacun d'eux. */
 const panneauDeLaTroupe = (hommes: Troupe, v: VueDeLaCompagnie, d: DessinsDeLHote): string => panneauDeScene({
   titre: nomDeTroupe(hommes), sousTitre: etatDeTroupe(hommes), cle: hommes[0].troupe!, pied: v.suite ? appelDeScene(v.suite) : '',
-  corps: affairesDe(v.commun, chargeDeTroupe(hommes), MOTS.tous, '') + `<h3>${MOTS.hommes}</h3>${hommes.map((m) => ligneDeScene({ nom: m.nom, marques: `${estTropCharge(m) ? `<em class="mal">${MOTS.tropCharge}</em>` : ''}<em>${m.vie.join('/')}</em>`, precision: [...m.etats, `${MOTS.charge} ${m.charge.porte} / ${m.charge.limite}`].join(', '), attrs: `data-membre-en-scene="${esc(m.id)}"` })).join('')}`,
+  corps: affairesDe(v.commun, chargeDeTroupe(hommes), MOTS.tous, '', d) + `<h3>${MOTS.hommes}</h3>${hommes.map((m) => ligneDeScene({ nom: m.nom, marques: `${estTropCharge(m) ? `<em class="mal">${MOTS.tropCharge}</em>` : ''}<em>${m.vie.join('/')}</em>`, precision: [...m.etats, `${MOTS.charge} ${m.charge.porte} / ${m.charge.limite}`].join(', '), attrs: `data-membre-en-scene="${esc(m.id)}"` })).join('')}`,
 }, d);
 
 /** Les troupes de `membres`, dans leur ordre ; aucune quand tous tiennent sur un rang. */

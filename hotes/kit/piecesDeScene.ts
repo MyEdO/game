@@ -53,7 +53,7 @@ export const panneauDeScene = ({ titre, rang, sousTitre, corps, pied = '', cle }
 
 /** La semaine `a` qui se joue : son jour, ce qu'on apprend des autres, et la barre qui court tant qu'elle dure. */
 export const attenteDeScene = (a: SemaineQuiPasse, d: DessinsDeLHote): string =>
-  panneauDeScene({ titre: a.titre, sousTitre: a.jour, corps: a.dits.map((x) => `<p>${esc(x)}</p>`).join(''), pied: '<i class="gs-attente" role="progressbar"></i>' }, d);
+  panneauDeScene({ titre: a.titre, sousTitre: a.jour, corps: pastillesDeScene(a.nouvelles, d), pied: '<i class="gs-attente" role="progressbar"></i>' }, d);
 
 /** La ligne qui se choisit : sa `tete` en HTML, son nom, ses `marques` à droite, sa précision dessous, ou la raison qui la ferme, en bulle quand
  *  la précision tient sa place ; sans `attrs`, elle se lit seulement, son `apercu` au survol (`apercuDe`). */

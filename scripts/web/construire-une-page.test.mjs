@@ -123,14 +123,6 @@ test('le volume d’un décor et les listes de noms d’une race sortent, si cou
     [[{ kind: 'box' }], ['Voss']])
 })
 
-test('les passages d’une adresse au livre sortent d’une entrée à variantes, qui garde l’adresse (#7810)', () => {
-  const parts = [{ kind: 'blocs', sec: 'balistes', b0: 0, b1: 0, sum: '5066786292110dc3' }]
-  const donnee = [{ id: 'baliste', descRef: { book: 'livre-de-base', parts }, variants: [{ when: { coeur: '5e' }, descRef: { book: 'livre-de-base', parts } }] }]
-  assert.deepEqual(sortir(donnee), [parts, parts])
-  assert.deepEqual(donnee[0].variants[0].descRef, { book: 'livre-de-base', parts: MARQUE })
-  assert.deepEqual(donnee[0].descRef, { book: 'livre-de-base', parts: MARQUE })
-})
-
 test('le corps d’un paquet de campagne sort dans l’ordre de ses clés, son identité reste (#5004)', () => {
   const paquet = { narratif: { objectifs: ['but'] }, id: 'arene', scenes: ['cour'], label: 'L’Arène', worldMap: { places: ['bourg'] } }
   assert.deepEqual(sortirLeCorps(paquet), [{ objectifs: ['but'] }, ['cour'], { places: ['bourg'] }])

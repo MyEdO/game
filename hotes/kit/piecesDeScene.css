@@ -92,6 +92,7 @@
 .gs-corps > h3 { margin: calc(20 * var(--u)) calc(32 * var(--u)) calc(6 * var(--u)); }
 .gs-corps > h3 + p { margin-top: 0; }
 .gs-corps > :is(.gs-scores, .gs-puces, .gs-faits, .gs-modes, .gs-mesure, .gs-formulaire, ul, table) { margin: calc(12 * var(--u)) calc(32 * var(--u)) 0; }
+.gs-corps > div.gs-ligne + .gs-puces { margin-top: 0; }
 .gs-corps > h3 + :is(.gs-puces, .gs-modes, .gs-scores) { margin-top: 0; }
 .gs-panneau > footer { flex: none; margin-top: auto; }
 .gs-panneau > :is(footer, footer > .gs-choix) > .gs-outils { padding: calc(6 * var(--u)) calc(32 * var(--u)) calc(10 * var(--u)); }

@@ -229,7 +229,7 @@ const membre = (id: string, nom: string): VueDeLaCompagnie['membres'][number] =>
 /** La page du groupe, hors du départ d'un voyage. */
 const page: VueDeLaCompagnie = {
   nom: null, membres: [membre('h1', 'Ada'), membre('h2', 'Bruno')], choisi: 'h2', troupe: null, renvoyer: false, route: false, faits: ['3 jours de vivres'], bourse: { argent: { gold: 2, silver: 0, brass: 0 }, precision: null }, outils: [], gestes: [], suite: null, refus: null,
-  commun: { scores: [{ nom: 'Mêlée', valeur: '45' }], porte: [{ nom: 'Dague', precision: '45 au Test' }], sac: ['Corde'], distingue: [{ nom: 'Robuste' }] },
+  commun: { scores: [{ nom: 'Mêlée', valeur: '45' }], porte: [{ nom: 'Dague', mesures: [{ nom: 'Test', valeur: '45' }] }], sac: ['Corde'], distingue: [{ nom: 'Robuste' }] },
 };
 
 it('une partie reprise s’ouvre sur sa page, sans scène montrée encore ; fermer ce qui n’est pas ouvert ne pose rien', () => {
@@ -245,7 +245,7 @@ it('la page du groupe se pose devant la scène assombrie : ses membres debout, c
   ecran.enFond({ compagnie: { ...page, membres: page.membres.map((m) => ({ ...m, caractere: `Humeur de ${m.nom}` })) } });
   expect(racine.querySelector('.gs-corps > p')?.textContent, 'son caractère sous son nom').toBe('Humeur de Bruno');
   ecran.enFond({ compagnie: page });
-  expect([...racine.querySelectorAll('.gs-corps > :not(h3)')].map((e) => e.textContent), 'hors du départ, ce que l’on vaut, ce que l’on porte et le rôle que l’on tient').toEqual(['45Mêlée', 'Encombrement3 / 9', 'Dague45 au Test', 'Corde', 'Guet de BrunoVoir venir', 'Robuste']);
+  expect([...racine.querySelectorAll('.gs-corps > :not(h3)')].map((e) => e.textContent), 'hors du départ, ce que l’on vaut, ce que l’on porte et le rôle que l’on tient').toEqual(['45Mêlée', 'Encombrement3 / 9', 'Dague', 'Test 45', 'Corde', 'Guet de BrunoVoir venir', 'Robuste']);
   ecran.enFond({ compagnie: { ...page, route: true } });
   expect(racine.classList.contains('en-fond')).toBe(true);
   expect([...racine.querySelectorAll<HTMLElement>('.gs-compagnon')].map((el) => [el.dataset.membreEnScene, el.getAttribute('aria-pressed')])).toEqual([['h1', 'false'], ['h2', 'true']]);

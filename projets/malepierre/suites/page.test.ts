@@ -169,18 +169,25 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     expect([jouee.gameTime, s.gameTime]).toEqual([OUVERTURE.date, OUVERTURE.date]);
   }, 60_000);
 
-  it('deux parties neuves ont deux graines ; changer de cœur ou de faction garde la sienne', () => {
-    let suivante = 7;
-    const graine = () => suivante++;
+  describe('la graine d’une partie', () => {
+    let suivante: number;
+    const ouvrir = () => { const p = ouvrirLaPage(stockageEnMemoire(), () => suivante++); p.choisir(MORDHEIM); return p; };
     const graineDe = (p: Page) => { p.prendreUnChef(); return p.gardee()!.suiteDesBrouillons.graine; };
-    const ouvrir = () => { const p = ouvrirLaPage(stockageEnMemoire(), graine); p.choisir(MORDHEIM); return p; };
-    expect([graineDe(ouvrir()), graineDe(ouvrir())]).toEqual([7, 8]);
-    const p = ouvrir();
-    p.clic('[data-geste="factions"]');
-    p.clic('.joueur-de-campagne [data-primitive="choixDesRegles"] .plaque:not(.armee)');
-    p.choisir('peaux-vertes');
-    expect(graineDe(p)).toBe(9);
-  }, 60_000);
+
+    it('deux parties neuves en ont deux', () => {
+      suivante = 7;
+      expect([graineDe(ouvrir()), graineDe(ouvrir())]).toEqual([7, 8]);
+    }, 60_000);
+
+    it('changer de cœur ou de faction garde la sienne', () => {
+      suivante = 7;
+      const p = ouvrir();
+      p.clic('[data-geste="factions"]');
+      p.clic('.joueur-de-campagne [data-primitive="choixDesRegles"] .plaque:not(.armee)');
+      p.choisir('peaux-vertes');
+      expect(graineDe(p)).toBe(7);
+    }, 60_000);
+  });
 
   it('au camp, la page de la bande donne à un membre la tête et son rang au départ de la bataille, gardés (MyEdO/game#7160)', () => {
     const p = enVille();
@@ -223,7 +230,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     expect(p.tous('[data-tour]:enabled'), 'aucun geste ne finit la semaine sans ordre').toEqual([]);
     p.clic('.gs-quartier[data-quartier="porte-sud"]');
     const panneau = () => texteDe(p.$('.gs-cite > .gs-panneau'))!;
-    expect(panneau(), 'ce que le quartier rapporte et ouvre').toMatch(/^La porte Sud.*2 couronnes.*le corps de garde/s);
+    expect(panneau(), 'ce que le quartier rapporte et ouvre').toMatch(/^La porte Sud.*2 couronnes.*Le corps de garde/s);
     presser('Enter');
     const entrer = '[data-moment-lu][data-entrer]';
     for (let n = 0; n < 200 && !p.$(entrer); n++) avancer(p);

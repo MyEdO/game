@@ -82,13 +82,19 @@ function atoutsDuLieu({ apports, magie, ouvertures, ferme }: LieuVuDuCamp, cat: 
   };
 }
 
+/** Ce que le lieu `l` donne à qui le tient et lui ouvre, sous le titre `titre` ; aucun groupe s'il ne donne rien. */
+export function gainsDuLieu(l: LieuVuDuCamp, cat: Catalogue, titre: string): GroupeDePastilles[] {
+  const { gains, services } = atoutsDuLieu(l, cat), liste = [...gains, ...services];
+  return liste.length ? [{ titre, liste }] : [];
+}
+
 /** Ce que le lieu `l` change pour la bande, en groupes : ce qu'elle a, ou aurait, à le tenir, ce qu'un camp ouvre à tous, ses effets, ses dangers. */
 export function valeurDuLieu(l: LieuVuDuCamp, cat: Catalogue): GroupeDePastilles[] {
-  const { gains, services, effets, dangers } = atoutsDuLieu(l, cat);
+  const { effets, dangers } = atoutsDuLieu(l, cat);
   return [
-    { titre: t(l.treve ? 'ecran.cite.trouve' : l.sien ? 'ecran.cite.donne' : 'ecran.cite.gains'), liste: [...gains, ...services] },
-    { titre: t('ecran.cite.effets'), liste: effets }, { titre: t('ecran.cite.dangers'), liste: dangers },
-  ].filter((x) => x.liste.length);
+    ...gainsDuLieu(l, cat, t(l.treve ? 'ecran.cite.trouve' : l.sien ? 'ecran.cite.donne' : 'ecran.cite.gains')),
+    ...[{ titre: t('ecran.cite.effets'), liste: effets }, { titre: t('ecran.cite.dangers'), liste: dangers }].filter((x) => x.liste.length),
+  ];
 }
 
 /** Les signes du lieu `l` sur la carte, chacun une fois : ce qui le distingue d'un autre, donc pas les ratés, graves presque partout ; trop loin, ses effets et ses dangers seuls. */
@@ -100,7 +106,7 @@ function signesDuLieu(l: LieuVuDuCamp, cat: Catalogue): SigneDuLieu[] {
 }
 
 /** L'écu de la faction `faction`, sinon, sans emblème, l'icône de ce qui rôde là. */
-function ecuDe(faction: string | null | undefined, cat: Catalogue): string | Blason {
+export function ecuDe(faction: string | null | undefined, cat: Catalogue): string | Blason {
   const entree = entreeDe('factions', faction, cat);
   return entree?.embleme ? blasonDeLaFaction(entree, cat) : 'creature/cornes';
 }
