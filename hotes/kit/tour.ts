@@ -451,7 +451,7 @@ export const FENETRE_DE_COMBAT = {
         cartes: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('reaction'), REGLAGE('cascade')('reaction')] },
         cartesAuSurvol: { zone: 'fenetre.reglages', ids: [REGLAGE('cascade')('chanson')] },
         equipage: { zone: 'fenetre.reglages', ids: [REGLAGE('cascade')('virage'), REGLAGE('cascade')('distance'), REGLAGE('cascade')('munition')] },
-        reglages: { zone: 'fenetre.reglages', ids: [...reglagesDAttaque('arme', 'atoutOptionnel'), REGLAGE('cascade')('voie'), `${REGLAGE('cascadeEnBande')('voie')}/`] },
+        reglages: { zone: 'fenetre.reglages', ids: [...reglagesDAttaque('arme', 'atoutOptionnel'), REGLAGE('cascade')('voie'), `${REGLAGE('cascadeEnBande')('voie')}/`, REGLAGE('cascade')('effort')] },
         testeurs: { zone: 'fenetre.reglages', ids: [REGLAGE('cascade')('participants')] },
         parade: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('armeDeParade'), REGLAGE('cascade')('armeDeParade')] },
         reponse: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('porteBouclier'), REGLAGE('cascade')('porteBouclier'), REGLAGE_DE_DEFENSE('riposte'), REGLAGE('cascade')('riposte')] },

@@ -11,6 +11,7 @@ import type { Applique } from '../engine/faits';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex } from '../engine/clock';
 import { entreeDePiste, entreeDeSansObjet } from '../engine/journal';
 import {
@@ -26,7 +27,7 @@ import { pushStep, purposeDeLaCascadeEnCours, type TableStepDef } from './cascad
 import { nomDeLaCargaison } from '../engine/cargo';
 import { pushDie, tableStep } from './rollSeam';
 import { rumeursDePrix } from './rumeurs';
-import { visiblePlaces } from './worldMap';
+import { marcheEcrit, visiblePlaces } from './worldMap';
 
 const RUMEUR_LIEU = 'rumeurLieu';
 const RUMEUR_RANGEE = 'rumeurRangee';
@@ -49,7 +50,7 @@ export function entendreUneRumeurDePrix(
   get: Get, set: Set, { auteur, porteur }: { auteur: Combatant; porteur: IdDeCompagnie }, ici: IdDeLieu | null, table: TableDeRumeurs = 'land-cargo.json',
 ): Applique {
   const { worldMap: map } = get();
-  const lieux = (map ? visiblePlaces(map, conditionCtxDe(get(), porteur)) : []).filter((p) => p.market && p.id !== ici).map((p) => p.id);
+  const lieux = (map ? visiblePlaces(map, conditionCtxDe(get(), porteur)) : []).filter((p) => marcheEcrit(p, catalogueDu(get())) && p.id !== ici).map((p) => p.id);
   if (!lieux.length) return sansRumeur(auteur);
   if (lieux.length === 1) tirerLaRangee(get, set, auteur, { porteur, table, lieux });
   else pushDie(set, {

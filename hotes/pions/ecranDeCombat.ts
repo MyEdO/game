@@ -91,6 +91,7 @@ const sons = lecteurDeSons(gainDuSon);
 
 /** Le sol posé dans chaque conteneur. */
 const dessines = new WeakMap<HTMLElement, SolDuCombat>();
+/** Ce dont est dessinée la figurine de chaque pion (`poserLaFigurine`). */
 const sourcesDesFigurines = new WeakMap<HTMLElement, string>();
 
 /** Ce qu'un plateau posé montre, en combat (`Pas`) ou hors de lui (`ecranDeScene.ts`) : ses pions, leurs marques, son terrain et son actif. */
@@ -117,13 +118,15 @@ export const gisant = (c: CombattantProjete): boolean => !c.sorti && c.horsDActi
  *  son porteur (`MarqueDEtat.couche`) ? */
 export const seCouche = (c: CombattantProjete, marques: Pas['marques'][string] = []): boolean => !c.sorti && (gisant(c) || marques.some((m) => m.couche));
 
+/** Pose sur le pion `el` la figurine de `c`, ou son jeton si le monde le porte, redessinée quand change ce dont elle se dessine. */
 function poserLaFigurine(el: HTMLElement, c: CombattantProjete, parLeMonde: boolean): void {
-  const dessin = parLeMonde ? jeton(c) : figurine(c, c.camp === 'heros' ? 'heros' : 'ennemi');
-  if (sourcesDesFigurines.get(el) === dessin) return;
+  const source = parLeMonde ? jeton(c) : JSON.stringify([c.camp, c.portee, c.forme, c.vue]);
+  if (sourcesDesFigurines.get(el) === source) return;
+  const dessin = parLeMonde ? source : figurine(c, c.camp === 'heros' ? 'heros' : 'ennemi');
   const svg = el.querySelector(':scope > svg.figurine');
   if (svg) svg.outerHTML = dessin;
   else el.insertAdjacentHTML('afterbegin', dessin);
-  sourcesDesFigurines.set(el, dessin);
+  sourcesDesFigurines.set(el, source);
 }
 
 /** Où un lanceur tient sa ligne, dans le repère de son pied : ses mains, devant lui. */

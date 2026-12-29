@@ -146,7 +146,7 @@ export { findCritEntrySuffered, type CritiqueDuCombattant } from '../engine/crit
 export { critiquesEnVigueur, entreeDuCritiqueDeNavire, estRafistole } from '../engine/critiquesAuRegistre';
 export type { CritiqueDuNavire } from '../engine/shipCritical';
 export type { CritiqueDeStructure } from '../engine/structureCritical';
-export { SIZE_LABEL } from '../engine/size';
+export { SIZE_LABEL, sizeGap } from '../engine/size';
 export type { IncidentDuCoup, IssueDuGroupe, ToucheDuCoup } from '../engine/combat';
 export { strandingPenalty } from '../engine/seaPerils';
 export {
@@ -394,6 +394,7 @@ export {
   type DessinDeLaPiece,
   type SilhouetteDeLaRace,
   type EmblemeResolu,
+  type Palette,
 } from './apparence/gardeRobe';
 export type { GabaritResolu } from './apparence/gabarit';
 export {
@@ -405,7 +406,6 @@ export {
   porteesDeCoiffureEtPieces,
   porteesDeLaTenueDeRace,
   type CoiffureEtPieces,
-  type Palette,
   type Portee,
   type PorteeDeComposition,
 } from './apparence/composition';
@@ -458,6 +458,7 @@ export { aLInterieur, sortiesDeLaScene, versLaPersonne } from './sortiesDeLaScen
 export { texteDuGain, type GainDAmbition } from './paieDesAmbitions';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
 export { fenetreDeLaChanson } from './combat/chansonDeMarin';
+export { fenetreDeLEffort } from './combat/effort';
 export { fenetreDesRangees } from './testsDeScene';
 export { fenetreDesParticipants, rangeesAPoser, tableStepDef, tirageSansLecture } from './cascade';
 export { stepInteraction } from './interactionDEtape';
@@ -731,7 +732,7 @@ export { allMusicDefs } from '../data/schemas/sons/musique';
 export { musiqueDeLaPartie } from './musiqueDeLaPartie';
 export { BORNES_D_OUVERTURE, DEFAUTS_D_OUVERTURE } from './sceneEdit/architecture';
 export { toitureEffective } from './sceneEdit/toitures';
-export { ficheDEntite, ficheNommee, nomDEntite } from './monde/sceneNpc';
+export { creatureMontree, ficheDEntite, ficheNommee, nomDEntite } from './monde/sceneNpc';
 export { ambitionsDeLaPartie, objetDuNarratif, objetsInstanciablesDuProjet, presetDuNarratif } from './monde/resolveursDuNarratif';
 export {
   calquesAStocker,

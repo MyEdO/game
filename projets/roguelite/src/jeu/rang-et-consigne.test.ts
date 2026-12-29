@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { charger, sauver } from '../sauvegarde';
-import { installerLeStockageDuBanc } from '../../recette/noyau.testkit';
+import { installerLeStockageDuBanc } from '../noyau.testkit';
 import {
   avancerEnAuto,
   consigneDe,

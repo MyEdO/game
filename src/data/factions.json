@@ -173,7 +173,12 @@
       "id": "pris-par-la-patrouille"
     },
     "couleur": "#a8322a",
-    "captifs": "rancon"
+    "captifs": "rancon",
+    "penchants": {
+      "defense": 2,
+      "ordre": 1,
+      "commerce": 1
+    }
   },
   {
     "id": "repurgateurs",
@@ -865,7 +870,11 @@
       "id": "pris-par-la-patrouille"
     },
     "captifs": "rancon",
-    "traite": "mariages"
+    "traite": "mariages",
+    "penchants": {
+      "commerce": 2,
+      "defense": 1
+    }
   },
   {
     "id": "conseil-de-kemperbad",
@@ -907,7 +916,11 @@
       "id": "pris-par-la-patrouille"
     },
     "captifs": "rancon",
-    "traite": "accords"
+    "traite": "accords",
+    "penchants": {
+      "commerce": 2,
+      "defense": 1
+    }
   },
   {
     "id": "maison-saponatheim",
@@ -949,7 +962,12 @@
       "id": "pris-par-la-patrouille"
     },
     "captifs": "rancon",
-    "traite": "mariages"
+    "traite": "mariages",
+    "penchants": {
+      "commerce": 2,
+      "impot": 1,
+      "defense": 1
+    }
   },
   {
     "id": "maison-wallenstein",
@@ -991,7 +1009,11 @@
       "id": "pris-par-la-patrouille"
     },
     "captifs": "rancon",
-    "traite": "mariages"
+    "traite": "mariages",
+    "penchants": {
+      "defense": 2,
+      "commerce": 1
+    }
   },
   {
     "id": "dodvakt",
@@ -1309,7 +1331,11 @@
       "maison": "Dwarf Hospitality (LSS 40 l.7-11) : les exceptions que le livre donne en exemple s’ouvrent toutes ensemble, sous leur règle optionnelle, sauf « certain kinds of Income », dont le livre ne dit pas lesquels. L’accueil plus large de Barak Varr, de Karak Kadrin, de Karak aux Huit Pics et des amis des Nains n’est pas distingué."
     },
     "captifs": "rancon",
-    "traite": "accords"
+    "traite": "accords",
+    "penchants": {
+      "defense": 2,
+      "commerce": 1
+    }
   },
   {
     "id": "chasseurs-de-primes",
@@ -1376,7 +1402,11 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "penchants": {
+      "defense": 1,
+      "impot": 1
+    }
   },
   {
     "id": "morts-sans-repos",

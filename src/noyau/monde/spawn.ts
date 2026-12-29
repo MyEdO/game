@@ -67,7 +67,7 @@ import type { InventaireDAuteur, ObjetsLibres } from '../../data/schemas/defs-sc
 import { terrainAbsent } from './terrain';
 import { profilDuPorteur, randomizeChars, type PorteurDeFiche, CustomStatblock } from '../../engine/statblock';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
-import { apparencesObjetsDe, deciderApparencesDesArmes } from '../../engine/items/apparence';
+import { apparencesObjetsDe, choisirApparenceDObjet, deciderApparencesDesArmes } from '../../engine/items/apparence';
 import {
   armuresSousLesRegles,
   equipConflicts,
@@ -799,9 +799,14 @@ function equiperDeLInventaire(
   let n = 0;
   const flux = des(`dotations-de-fiche:${c.id}`);
   const fiche = doterLePorteur(resoudreLesDotations(refs, (de, ref) => totalDuDe(de, flux(de, nomAuDeDeLaDotation(ref, cat)))), () => `${c.id}-fiche-${n++}`, contexte, resolveTrapping, cat);
-  for (const o of fiche.items) o.possessionDeDepart = c.id;
+  const choisies = apparencesObjetsDe(c.appearanceOverride, c.creatureId, cat);
+  for (const o of fiche.items) {
+    o.possessionDeDepart = c.id;
+    const apparence = choisies[o.trappingId ?? '']?.id;
+    if (apparence !== undefined) choisirApparenceDObjet(o, apparence, resolveTrapping, cat);
+  }
   if (fiche.mentions) c.mentions = [...c.mentions ?? [], ...fiche.mentions];
-  const auteur = objetsDeLInventaire(inventaire, (t) => `${c.id}-objet-${t}`, apparencesObjetsDe(c.appearanceOverride, c.creatureId, cat), resolveTrapping, contexte, cat)
+  const auteur = objetsDeLInventaire(inventaire, (t) => `${c.id}-objet-${t}`, choisies, resolveTrapping, contexte, cat)
     .filter((o) => !armureDecriteParLeTrait.has(o.trappingId ?? ''));
   if (!c.items?.length && !fiche.items.length && !auteur.length) return;
 

@@ -21,7 +21,7 @@ import { MAIN_RENDUE } from '../effets/marche';
 import { comptePorteursDeSuite, confierLaSuite } from '../effets/suites';
 import { jouerLaSuiteDuCoup } from './suiteDuCoup';
 import { reconcilierLOffre } from './attaque';
-import { coupEnCours } from './defense';
+import { autreCoupEnCours, coupEnCours } from './defense';
 import { armeDeLAutreMain } from './resolution';
 import { offrirLaSecondeArme } from './gratuites';
 import type { Combatant } from '../../engine/types';
@@ -114,6 +114,11 @@ export function jouerLApresCoup(get: Get, set: SetFn, queue: QueueDuCoup): boole
         break;
       }
       case 'suite': {
+        // Un dé du coup repris pendant qu'un autre coup tient la main : sa suite attend la fermeture. LDB 85 l.41-43
+        if (autreCoupEnCours(get(), q)) {
+          confierLaSuite(set, [{ verbe: 'apresCoup', queue: { ...q, depuis: 'suite' } }]);
+          return true;
+        }
         const avant = comptePorteursDeSuite(get());
         const suspendu = jouerLaSuiteDuCoup(get, set, attacker, target, q);
         reconcilierLOffre(get, set, attacker);

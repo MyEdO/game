@@ -21,6 +21,7 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import type { CombatEvent } from './combatLog';
+import { jouerLaDefense } from './defenseReactive.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
@@ -77,7 +78,8 @@ describe('la pose d’un tour perdu parle', () => {
     advanceTurn(banc.getState, banc.setState);
     g().fenetreValider('debutDuRound');
     expect(defenseEnCours(g()), 'chemin : le tir de l’IA attend la défense du héros').toMatchObject({ attackerId: 'e', defenderId: 'h' });
-    expect(deLActeur(g().battle!.log, 'e'), 'IA').toEqual([pose(ia.e, TIR_RAPIDE, 'tir')]);
+    jouerLaDefense(g);
+    expect(deLActeur(g().battle!.log, 'e').find((e) => e.entree.sorte === 'fait'), 'IA').toEqual(pose(ia.e, TIR_RAPIDE, 'tir'));
 
     const joueur = arene(-1, { h: { talents: [{ talentId: 'tir-rapide', times: 1 }] } });
     banc.setState({ pendingRoundStart: { round: 2 } as never });
