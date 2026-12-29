@@ -183,6 +183,11 @@ describe('les survols du kit', () => {
     expect(apercu.querySelector('.corps-apercu > p.rendu')?.textContent).toBe('Dégâts\u00a0: +4');
   });
 
+  it('un nombre ne quitte pas la monnaie qu’il compte en toutes lettres (#7951)', () => {
+    survoler('<span data-bulle="9 couronnes 1 pistole 9 sous, 2 soupes">Bourse</span>');
+    expect(bulle.textContent).toBe('9\u00a0couronnes 1\u00a0pistole 9\u00a0sous, 2 soupes');
+  });
+
   it('un nombre ne quitte pas son unité, ni « CO » la somme qui la suit (#7160)', () => {
     survoler('<span data-bulle="Barge · 3 CO 8 sc, 12 km, 4 j">Barge</span>');
     expect(bulle.textContent).toBe('Barge · 3\u00a0CO\u00a08\u00a0sc, 12\u00a0km, 4\u00a0j');

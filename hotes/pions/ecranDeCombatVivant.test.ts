@@ -29,6 +29,7 @@ import {
   reglerLaReglette,
 } from './ecranDeCombat.testkit';
 import { t } from '../../src/i18n';
+import { retirerLaMain } from './mainDuJoueur';
 import { installerLaPage } from './page';
 import { TETE } from './plateau';
 import { partieDuScenario, type Variante } from './partie.testkit';
@@ -234,6 +235,55 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     } finally {
       t.fermer();
     }
+  });
+
+  describe('les offres des entités du champ (#7930)', () => {
+    const COFFRE = 'coffre-de-cour', CHEVAL = 'enemy-enc-pastilles-1';
+    const offres = (t: ReturnType<typeof ouvrir>) => [...t.racine.querySelectorAll<HTMLElement>('.pastilles-entite')];
+    const offreDe = (t: ReturnType<typeof ouvrir>, id: string) => offres(t).find((e) => e.dataset.sur === id)!;
+    /** La main d'un tour qui offre de ramasser, de monter et de pousser. */
+    const auChamp = (jouer: (t: ReturnType<typeof ouvrir>) => void) => {
+      const t = ouvrir('manuel', 3, {}, 'pastilles-entite');
+      try {
+        jouerAuClic(t.ecran, () => !!t.close() || offres(t).length > 0);
+        expect(offres(t).map((e) => e.dataset.sur), 'témoin : une seule fois par entité').toEqual(expect.arrayContaining([COFFRE, CHEVAL]));
+        jouer(t);
+      } finally {
+        t.fermer();
+      }
+    };
+
+    it('chacune se pose dans le calque des pions, au-dessus de l’entité qui la porte', () => auChamp((t) => {
+      for (const el of offres(t)) expect(el.parentElement!.className).toBe('pions');
+      const pion = t.racine.querySelector<HTMLElement>(`.pion[data-id="${CHEVAL}"]`)!, cheval = offreDe(t, CHEVAL);
+      expect(parseFloat(cheval.style.left)).toBeCloseTo(Number(pion.dataset.px));
+      expect(parseFloat(cheval.style.top)).toBeLessThan(Number(pion.dataset.py) - TETE);
+      const { x, y } = t.etat().scene!.entities.find((e) => e.id === COFFRE)!.pos;
+      const boite = [...t.racine.querySelector(`.case[data-cle="${x},${y}"]`)!.getAttribute('d')!.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+      const milieu = [0, 1].map((axe) => boite.reduce((s, p) => s + p[axe], 0) / boite.length), coffre = offreDe(t, COFFRE);
+      expect(parseFloat(coffre.style.left)).toBeCloseTo(milieu[0]);
+      expect(parseFloat(coffre.style.top)).toBeLessThan(milieu[1]);
+    }));
+
+    it('une main reposée les remplace, une main retirée les ôte', () => auChamp((t) => {
+      const avant = offres(t).map((e) => e.dataset.sur);
+      cliquer(t.racine.querySelector('#barre [data-a="onglet"]')!);
+      vi.runAllTimers();
+      expect(offres(t).map((e) => e.dataset.sur)).toEqual(avant);
+      retirerLaMain(...(['.plateau', '.chrome-du-combat', '.main'].map((sel) => t.racine.querySelector<HTMLElement>(sel)!) as [HTMLElement, HTMLElement, HTMLElement]));
+      expect(offres(t)).toEqual([]);
+    }));
+
+    it('« Ramasser » ouvre au clic les objets de son coffre ; l’objet pressé passe au héros', () => auChamp((t) => {
+      cliquer(offreDe(t, COFFRE).querySelector('button')!);
+      const objets = [...t.racine.querySelectorAll<HTMLElement>('.main #liste [data-jeu]')];
+      expect(objets.map((e) => e.textContent)).toEqual(['Dague', expect.stringMatching(/^Fiole d’huile/)]);
+      const portes = () => t.etat().battle!.combatants.filter((c) => c.kind === 'heros').flatMap((c) => c.items ?? []).length;
+      const avant = portes();
+      cliquer(objets[0]);
+      vi.runAllTimers();
+      expect(portes()).toBe(avant + 1);
+    }));
   });
 
   it('un onglet de la barre s’ouvre au clic et le reste après un geste ; la liste d’une offre s’ouvre et se referme (#7448)', () => {
