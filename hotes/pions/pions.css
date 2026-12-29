@@ -17,6 +17,8 @@
 .corde .cerne { stroke: #15100c; stroke-width: 4.4; }
 .corde .toron { stroke: #8d6f42; stroke-width: 1; stroke-dasharray: 2 3; stroke-linecap: butt; }
 .pion .figurine { width: 100%; height: 100%; overflow: visible; }
+/* ce qui se dresse devant un pion (`poserCeQuiCache`), repassé sur lui à demi : il se devine derrière */
+.pions > .devant { position: absolute; pointer-events: none; opacity: .5; filter: blur(1.2px); }
 :has(> .combat-ecran) { position: fixed; inset: 0; z-index: 30; overflow: auto; background: #0b0a0e; }
 .combat-ecran {
   font-family: "Spectral", serif;
@@ -31,7 +33,7 @@
 .champ-de-bataille .plateau-cadre { margin: 45vh 45vw; }
 .combat-ecran::before {
   content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: linear-gradient(90deg, #09070be0, #09070b91 10%, transparent 25%), linear-gradient(0deg, #08070bf0, transparent 38%);
+  background: linear-gradient(90deg, #09070be0, #09070b91 10%, transparent 25%), linear-gradient(0deg, #08070be0, transparent 22%);
 }
 .combat-tete { position: absolute; z-index: 6; inset: max(12px, env(safe-area-inset-top,0px)) var(--bord) auto; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
 .combat-tete button { pointer-events: auto; }
@@ -42,16 +44,20 @@
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(180deg, transparent, #000 9%, #000 90%, transparent); -webkit-mask-composite: source-in;
   mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(180deg, transparent, #000 9%, #000 90%, transparent); mask-composite: intersect; }
 .pion .corps { transition: transform .5s ease; }
-.pion .halo { fill: transparent; transition: fill .2s; filter: blur(5px); }
+.pion .halo { fill: rgba(110,180,240,.34); transition: fill .2s; filter: blur(5px); }
+.pion.camp-ennemi .halo { fill: rgba(255,84,50,.42); }
+.pion .corps { filter: drop-shadow(0 0 1.5px rgba(150,205,250,.95)); }
+.pion.camp-ennemi .pv-fig i { background: #d9482f; }
+.pion.camp-ennemi .corps { filter: drop-shadow(0 0 1.5px rgba(255,96,64,.95)); }
 .pion:is(.actif, .en-main) .halo { fill: rgba(255,226,166,.55); }
 .pion.camp-ennemi.actif .halo { fill: rgba(224,85,58,.5); }
 .pion.cible .halo, .pion.ciblable .halo { fill: rgba(224,85,58,.6); }
-.pion:is(.actif, .en-main) .socle { stroke-width: 3; }
+.pion:is(.actif, .en-main) .socle { stroke-width: 3.6; }
 .pion:is(.actif, .en-main)::before { content: ""; position: absolute; left: 50%; top: calc(130px - var(--haut) - 26px); width: 10px; height: 10px; transform: translateX(-50%) rotate(45deg); background: var(--or-eclat); box-shadow: 0 0 10px var(--halo-vif); animation: flotte 1s ease-in-out infinite; }
 .pion.camp-ennemi.actif::before { background: #e07a62; box-shadow: 0 0 10px var(--halo-ennemi); }
 @keyframes flotte { 50% { transform: translateX(-50%) translateY(-5px) rotate(45deg); } }
 .pion .pv-fig { position: absolute; left: 31px; width: 38px; top: calc(130px - var(--haut)); height: 6px; background: #0d0806; box-shadow: 0 0 0 .8px rgba(233,220,192,.55); border-radius: 1px; }
-.pion .pv-fig i { display: block; height: 4px; margin: 1px; max-width: calc(100% - 2px); background: #b9412c; transition: width .3s; }
+.pion .pv-fig i { display: block; height: 4px; margin: 1px; max-width: calc(100% - 2px); background: #6fae5a; transition: width .3s; }
 .pion.couche .corps { transform: var(--gisant); }
 .pion.gisant .pv-fig, .pion.sorti .pv-fig { opacity: 0; }
 .pion.sans-blessures .pv-fig { display: none; }
