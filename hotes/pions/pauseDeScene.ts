@@ -25,7 +25,7 @@ type Catalogue = Parameters<typeof terrainDeLaScene>[1];
 
 /** Ce qu'une partie en scène dit à son menu : où elle s'est arrêtée, sa bourse, ses sauvegardes (`null` là où elle ne se garde pas), les règles
  *  que son jeu règle, le catalogue sous lequel leurs lieux se dessinent, et le geste qui la quitte, `null` sans lui. */
-export interface PartieEnPause { sous: string; bourse: VueDuMenuDeScene['bourse']; garde: GardeDeLaPartie | null; reglesDuJeu: JeuQuiRelitSesSauvegardes['composition']['regles']; catalogue: Catalogue; sortie: (GesteDeScene & { precision: string | null }) | null }
+export interface PartieEnPause { sous: string; niveau: (GesteDeScene & { precision: string }) | null; bourse: VueDuMenuDeScene['bourse']; garde: GardeDeLaPartie | null; reglesDuJeu: JeuQuiRelitSesSauvegardes['composition']['regles']; catalogue: Catalogue; sortie: (GesteDeScene & { precision: string | null }) | null }
 /** Le menu d'une partie en scène, `null` sans partie, où les options s'ouvrent seules ; et ses réglages. */
 export interface MenuEnScene { partie: PartieEnPause | null; reglages(): ReglagesEnScene; raccourcis: readonly GesteDePage[] }
 
@@ -76,7 +76,7 @@ export function ouvrirLaPauseDeScene(place: HTMLElement, page: PageDeLaPause, { 
     return { question: texte, oui: { nom, touche: 'Entrée', attrs: 'data-pause="oui"' }, non: { nom: MOTS.renoncer, touche: 'Échap', attrs: 'data-pause="annuler"' } };
   };
 
-  const vueDuMenu = ({ sous, bourse, garde: siens, sortie }: PartieEnPause, raccourcis: readonly GesteDePage[]): VueDuMenuDeScene => {
+  const vueDuMenu = ({ sous, niveau, bourse, garde: siens, sortie }: PartieEnPause, raccourcis: readonly GesteDePage[]): VueDuMenuDeScene => {
     const signaler = entreeDuSignalement(), tenue = gardees.find((x) => x.slot === choisie);
     return {
       sous, bourse, refus, demande: tenue ? question(tenue) : null,
@@ -85,6 +85,7 @@ export function ouvrirLaPauseDeScene(place: HTMLElement, page: PageDeLaPause, { 
       entrees: [
         ...(siens ? [{ nom: MOTS.garder, precision: vientDEtreGardee ? MOTS.garde : MOTS.dePlus, touche: 'S', attrs: 'data-pause="garder"', fermee: siens.refus }] : []),
         { nom: MOTS.options, precision: MOTS.ceQuiSeRegle, touche: 'O', attrs: 'data-pause="options"' },
+        ...(niveau ? [niveau] : []),
         ...raccourcis.map((g) => ({ nom: g.libelle, attrs: `data-geste="${g.id}"`, fermee: g.refus })),
         { nom: signaler.libelle, precision: MOTS.signaler, touche: 'P', attrs: `data-geste="${SIGNALER}"` },
         ...(sortie ? [sortie] : []),

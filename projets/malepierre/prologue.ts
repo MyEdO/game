@@ -3,9 +3,10 @@
 import { campagneDuPaquet, MINUTES_PER_DAY } from '../../src/noyau';
 import { composerLeJeu } from '../../src/hote/catalogue';
 import type { ContenuDUnJeu } from '../../src/hote/contenu';
-import { partieDeCampagne, type Prologue } from '../../src/hote/partieDeCampagne';
+import type { Prologue } from '../../src/hote/guide';
+import { partieDeCampagne } from '../../src/hote/partieDeCampagne';
 import { garanti } from '../../src/lib/garanti';
-import { JOURS_PAR_SEMAINE, OUVERTURE, PROFILS, REGLAGE_DU_TOUR, troupePretee } from './contenu';
+import { JOURS_PAR_SEMAINE, OUVERTURE, PRETES, PROFILS, REGLAGE_DU_TOUR, troupePretee } from './contenu';
 import { COMPOSITION, type Bande, type LIVRE } from './livre';
 import malepierreProjet from './malepierre-projet.json';
 import type { JeuOuvert } from '../../src/hote/partie';
@@ -43,7 +44,7 @@ function paquetDuPrologue(faction: Bande) {
 
 /** Le jeu de la semaine 0 : une troupe sans chef ni solde, une bataille simple. */
 const JEU_DU_PROLOGUE = (campagne: ReturnType<typeof campagneDuPaquet>): ContenuDUnJeu<typeof LIVRE> => ({
-  id: 'malepierre', tailleDuGroupe: 3, formatDuContenu: null, successionDuPatron: null, offreLesPretires: false, richesseDeDepartDeCompagnie: null,
+  id: 'malepierre', tailleDuGroupe: PRETES, formatDuContenu: null, successionDuPatron: null, offreLesPretires: false, richesseDeDepartDeCompagnie: { gold: 5, silver: 0, brass: 0 },
   profilsDeCompagnie: PROFILS,
   reglageDuTour: { ...REGLAGE_DU_TOUR, levees: undefined, lieutenants: undefined, scenarios: REGLAGE_DU_TOUR.scenarios!.filter((x) => x.id === 'escarmouche') } as JeuOuvert<typeof LIVRE>['reglageDuTour'],
   composition: COMPOSITION, campagnes: [campagne], scenarios: [],

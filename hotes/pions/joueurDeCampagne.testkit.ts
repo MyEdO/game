@@ -8,6 +8,7 @@ import { quitterLAccueil } from './accueil.testkit';
 import { combatOuvert } from './ecranDeCombat';
 import { jouerAuClic } from './ecranDeCombat.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
+import { vecue } from './joueurDeCampagne/semaineZero';
 import type { pageDeCampagne } from './pageDeCampagne';
 
 type Demarrer = ReturnType<typeof pageDeCampagne>;
@@ -228,9 +229,10 @@ export function menerALaScene(p: PageDuGroupe): void {
 }
 
 /** La page de la campagne, à groupe qui choisit sa faction, jouée au clic sous jsdom sur `stockage` : chaque partie neuve à
- *  la graine que rend `graine`, son écran titre quitté par « Continuer » sur une partie gardée, sinon par « Jouer ».
+ *  la graine que rend `graine`, son écran titre quitté par « Continuer » sur une partie gardée, sinon par « Jouer », sa semaine 0 déjà vécue, ou `semaineZero` due.
  *  MyEdO/game#5215 */
-export function pageDeLaFaction({ demarrer, jeu, partie }: { demarrer: Demarrer; jeu: JeuQuiRelitSesSauvegardes; partie: PartieDeCampagne }, stockage: Stockage = stockageEnMemoire(), graine: () => number = () => 1) {
+export function pageDeLaFaction({ demarrer, jeu, partie }: { demarrer: Demarrer; jeu: JeuQuiRelitSesSauvegardes; partie: PartieDeCampagne }, stockage: Stockage = stockageEnMemoire(), graine: () => number = () => 1, semaineZero: 'due' | 'faite' = 'faite') {
+  vecue.choisir(semaineZero);
   const duGroupe = { ...jeu, id: jeu.id + '-joueur' };
   const racine = document.createElement('main');
   racine.dataset.theme = 'campagne';
@@ -261,10 +263,11 @@ export function pageDeLaFaction({ demarrer, jeu, partie }: { demarrer: Demarrer;
       o.partie.fermer();
       return etat;
     },
-    /** Regarde la faction, puis fonde sa bande. */
+    /** Regarde la faction, puis fonde sa bande, au niveau conseillé d'un jeu qui en offre. */
     choisir(faction: string) {
       regarder(faction);
       cliquer($(`.joueur-de-campagne .fonder [data-id="choisir/${faction}"]:enabled`));
+      if ($('[data-geste="jouer-au-niveau"]')) cliquer($('[data-geste="jouer-au-niveau"]'));
     },
     /** Engage le premier chef prêt de la faction choisie. */
     prendreUnChef() { cliquer($('.joueur-de-campagne [data-id^="recruter/chef-pret/"]:enabled')); },

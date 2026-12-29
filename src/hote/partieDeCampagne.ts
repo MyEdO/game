@@ -20,11 +20,11 @@ import {
   endroitAuPlan,
   type PlanMisEnPage,
   premierTour,
-  type RecrueDuProfil,
 } from '../noyau/index';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import { garanti } from '../lib/garanti';
 import type { ContenuDUnJeu } from './contenu';
+import type { Guide } from './guide';
 import type { HerosPret } from './herosPrets';
 import { refusDesResultats } from './jouerLeJeu';
 import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type EntreesDeLEntete, type JeuOuvert, type PartieAuGroupe } from './partie';
@@ -49,10 +49,6 @@ export interface OuvertureDuJeu {
   tour?: number;
 }
 
-/** La semaine 0 d'une faction, que le joueur vit avant de fonder sa bande : sa partie, et la troupe qu'on lui prête (`pretesDuPrologue`).
- *  MyEdO/game#5215 */
-export interface Prologue { partie: PartieDeCampagne; troupe: readonly RecrueDuProfil<Livre>[] }
-
 /** La partie d'un jeu de campagne, telle que sa page la joue. */
 export interface PartieDeCampagne {
   /** Le jeu ouvert de ses parties, celui des parties dérivées de leurs rencontres (`ouvrirLaRencontre`). */
@@ -71,8 +67,8 @@ export interface PartieDeCampagne {
   jouerLOuverture(o: PartieAuGroupe): void;
   /** L'offre qui présente ses recrues à la compagnie qui se fonde ; `undefined` : le jeu n'en a pas. */
   recrues: OffreDuRepaire | undefined;
-  /** La semaine 0 que joue d'abord une bande de la faction `faction` ; absente : le jeu commence par la fondation. MyEdO/game#5215 */
-  prologue?(faction: string): Prologue;
+  /** Ce qui guide le joueur (`Guide`) : sa semaine 0, ses niveaux, ses bulles ; `undefined` : le jeu commence par la fondation. MyEdO/game#5215 */
+  guide: Guide | undefined;
   /** La sauvegarde de la partie `o`, datée de `date`. */
   sauver(o: PartieAuGroupe, date: string): SaveGame;
   /** La partie de la sauvegarde `save`, rouverte aux dés et sur la carte que la sauvegarde a gardés. */
@@ -95,14 +91,14 @@ export function ouvrirLaCampagne<L extends Livre>(campagne: BuiltinCampaign, con
   return ouvrirAuGroupe({ ...entrees, regles: { ...contenu.composition.regles, ...entrees.regles } }, contenu, persisterLeHeros, premierJeton, { ...campagneEnPartie(campagne), screen: 'campaign', ...(ouverture ? { gameTime: ouverture.date } : {}), ...(ouverture?.tour === undefined ? {} : { tourDeCampagne: premierTour(ouverture.date, entrees.graine, ouverture.tour) }) }, humaines);
 }
 
-/** La partie du jeu `contenu` sur la carte de sa campagne `campagne`, qui commence à son `ouverture`, ses héros prêts `prets`, les Activités préférées de ses semaines `semaine`, précédée de son `prologue`. */
-export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, contenu: ContenuDUnJeu<L>, { ouverture, prets = [], semaine = [], prologue }: { ouverture?: OuvertureDuJeu; prets?: readonly HerosPret[]; semaine?: readonly string[]; prologue?: PartieDeCampagne['prologue'] } = {}): PartieDeCampagne {
+/** La partie du jeu `contenu` sur la carte de sa campagne `campagne`, qui commence à son `ouverture`, ses héros prêts `prets`, les Activités préférées de ses semaines `semaine`, son joueur guidé par `guide`. */
+export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, contenu: ContenuDUnJeu<L>, { ouverture, prets = [], semaine = [], guide }: { ouverture?: OuvertureDuJeu; prets?: readonly HerosPret[]; semaine?: readonly string[]; guide?: Guide } = {}): PartieDeCampagne {
   return {
     contenu,
     prets,
     semaine,
     recrues: ouverture?.recrues,
-    ...(prologue ? { prologue } : {}),
+    guide,
     ouvrir: (graine, coeur, humaines, niveau, persisterLeHeros = sansPersistance) => ouvrirLaCampagne(campagne, contenu, { ...entreesDuJeu(graine, {}, coeur), niveau }, persisterLeHeros, 0, ouverture, humaines),
     jouerLOuverture(o) {
       if (!ouverture?.flow) return;

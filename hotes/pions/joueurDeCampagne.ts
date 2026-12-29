@@ -13,6 +13,8 @@ import {
   fermer,
 } from './joueurDeCampagne/seance';
 import type { LancementDePartie } from '../../src/hote/joueurDeCampagne';
+import { suivreLeGuide } from './guide';
+import { finirLaSemaineZero } from './joueurDeCampagne/semaineZero';
 import { dessinsDeLaPage, type installerLaPage } from './page';
 import { combattantDeLEcran } from '../../src/hote/projection';
 import { monterLaGestion } from './pageDeGestion';
@@ -57,6 +59,8 @@ function ouvrirLaSeance(jeu: Campagne, section: HTMLElement, lancement: Lancemen
     grandeScene: monterLEcranDeScene(scene, dessins, { cliquer: (cible, id) => marcher(seance, cible, id), vie }),
   });
   brancherLaSeance(seance);
+  const { guide } = jeu.campagne;
+  if (guide && !tableEnLigne) suivreLeGuide(guide, { stockage: jeu.stockage, dessins, vie, semaineZero: () => !!seance.semaineZero?.enCours, passer: () => { finirLaSemaineZero(seance, true); rendre(seance); } });
   const { joueur, reprise } = seance;
   tenter(seance, () => { if (tableEnLigne && reprise && (tableEnLigne.sorte ?? 'semaine') === 'semaine' && joueur.avancement() !== 'enCampagne' && joueur.lieu()) joueur.entrer((c) => poserLeCoup(seance, c)); });
   return {

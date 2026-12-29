@@ -148,15 +148,18 @@ const TROUPES: Readonly<Record<Bande, { buts: Parameters<typeof profil>[0]; list
     ...unites(1, 'costaud-orc'), ...unites(3, 'guerrier-orc'), ...unites(2, 'archer-orc'), ...unites(3, 'gobelin'), ...unites(2, 'squig'), ...unites(1, 'troll')] },
 };
 
-/** Ceux qui prient ou lancent des sorts, que la semaine 0 ne prête pas : son combat n'apprend que les coups. */
-const LANCEURS: ReadonlySet<string> = new Set(['pretre-guerrier', 'sorcier-eshin', 'necromancien', 'chamane-orc-sauvage']);
+/** Ceux que la semaine 0 ne prête pas : qui prie ou lance des sorts, son combat n'apprenant que les coups, et le gobelin, qui fuit. */
+const JAMAIS_PRETES: ReadonlySet<string> = new Set(['pretre-guerrier', 'sorcier-eshin', 'necromancien', 'chamane-orc-sauvage', 'gobelin']);
 const metierDe = (r: Recrue): string => ('fiche' in r ? r.fiche.ref : r.carriere);
 
-/** Les trois hommes que la semaine 0 prête à la bande `id` : les premiers de sa liste derrière son chef. Valeur d'adaptation MyEdO/game#5215 */
-export const troupePretee = (id: Bande): readonly Recrue[] => TROUPES[id].liste.slice(1).filter((r) => !LANCEURS.has(metierDe(r))).slice(0, 3);
+/** Combien d'hommes la semaine 0 prête. Valeur d'adaptation MyEdO/game#5215 */
+export const PRETES = 3;
+
+/** Les hommes que la semaine 0 prête à la bande `id` : les premiers de sa liste derrière son chef. Valeur d'adaptation MyEdO/game#5215 */
+export const troupePretee = (id: Bande): readonly Recrue[] => TROUPES[id].liste.slice(1).filter((r) => !JAMAIS_PRETES.has(metierDe(r))).slice(0, PRETES);
 
 /** Les premiers rangs de sa liste (`TROUPES`) qu'une bande de l'IA engage, à chaque niveau. Valeurs d'adaptation MyEdO/game#5215 */
-const RANGS_DE_L_IA = { decouverte: 5, aventure: 7, 'cite-maudite': 9 };
+const RANGS_DE_L_IA = { decouverte: 4, aventure: 7, 'cite-maudite': 9 };
 
 /** Les troupiers de chaque bande, ses autres recrues son élite : à la Découverte, l'IA n'engage qu'eux derrière son chef. Valeurs
  *  d'adaptation MyEdO/game#5215 */
@@ -185,7 +188,7 @@ export const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
   'la-bete': sansOrdres(creatures(1, 'troll')),
   'recrues-d-essen': sansOrdres((['soldat', 'chasseur', 'medecin', 'voleur', 'duelliste', 'eclaireur'] as const).flatMap((c) => recrues(1, c, HUMAINE))),
   // Les deux que rencontre la semaine 0.
-  rodeurs: sansOrdres(recrues(2, 'hors-la-loi', HUMAINE)),
+  rodeurs: sansOrdres(Array.from({ length: 2 }, () => ({ carriere: 'mendiant', espece: HUMAINE, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }))),
   'recrues-hors-la-loi': sansOrdres(recrues(4, 'hors-la-loi', HUMAINE)),
   'recrues-des-geoles': sansOrdres([...recrues(4, 'hors-la-loi', HUMAINE), ...francs('geolier-a-louer')]),
   'recrues-du-quartier-nain': sansOrdres(francs('tueur-de-trolls-a-louer')),
@@ -308,7 +311,7 @@ export const NIVEAUX = {
     get reglageDuTour(): ReglageDuTour { return { ...REGLAGE_DU_TOUR, repit: { tours: 3 }, lieutenants: { ...LIEUTENANTS, destin: 1 } }; },
   },
   aventure: {},
-  'cite-maudite': { profilsDeCompagnie: { ...PROFILS, ...profilsDeLIA('cite-maudite') }, richesseDeDepartDeCompagnie: { gold: 35, silver: 0, brass: 0 } },
+  'cite-maudite': { profilsDeCompagnie: { ...PROFILS, ...profilsDeLIA('cite-maudite') }, richesseDeDepartDeCompagnie: { gold: 40, silver: 0, brass: 0 } },
 } satisfies JeuOuvert<typeof LIVRE>['niveaux'];
 
 /** Les semaines entières du 6 Pflugzeit à Mittherbst. EDO 12 l.155 */

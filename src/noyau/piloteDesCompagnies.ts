@@ -56,7 +56,7 @@ import { refusDeLaPrise } from '../engine/careerSlots';
 import { planDe } from './monde/planDuNiveau';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { logerLaCompagnieASonLieu } from './lieuDeLaReserve';
-import { creerLaCompagnie, optionsDuMembre, refusComposition, type OptionsDeRecrutement } from './partyFlow';
+import { creerLaCompagnie, laisserPartirLeHeros, optionsDuMembre, refusComposition, type OptionsDeRecrutement } from './partyFlow';
 import { hommesAMobiliser, mobiliser, mobiliserLaTroupe } from './garde';
 
 /** Un tour de compagnie se joue-t-il sur `s` : hors combat, étal fermé, aucune fenêtre qui tienne la main. */
@@ -219,6 +219,22 @@ export function offrirDesRecrues(get: Get, set: Set, profil: IdDeProfil, label: 
   const { id } = compagnies[compagnies.length - 1];
   changerLaCompagnie(set, id, (c) => ({ ...c, candidats: true }));
   engagerLEffectifDeDepart(get, set, id, get().profilsDeCompagnie[profil], offre.offertes);
+}
+
+/** Un homme prêté au groupe avant sa campagne : la recrue de son profil, et l'engagement qui l'a levé, `null` s'il est mort. MyEdO/game#5215 */
+export interface HommePrete { recrue: RecrueDuProfil<Livre>; engagement: HerosEngage | null }
+
+/** Parmi les candidats présentés au groupe à son lieu (`offrirDesRecrues`), rend à chacun des `pretes` la place de la recrue de son profil : le
+ *  vivant s'y présente à la place de l'inconnu, sans prime à payer (`OptionsDeRecrutement.aServi`), le mort n'y laisse personne ; rien sans candidats. MyEdO/game#5215 */
+export function rappelerLesPretes(get: Get, set: Set, pretes: readonly HommePrete[]): void {
+  const lieu = positionDuGroupe(get())?.lieu;
+  const candidats = get().compagnies.find((c) => c.candidats && lieu !== undefined && c.position?.lieu === lieu);
+  if (!candidats) return;
+  for (const { recrue, engagement } of pretes) {
+    const inconnu = vivantsDe(get(), candidats.id).find((h) => !h.gages && !recruesManquantes({ recrues: [recrue] }, [h], get().catalogue).length);
+    if (inconnu) laisserPartirLeHeros(get, set, inconnu.id);
+    if (engagement) jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => actions.recruterLeHeros(engagement, candidats.id, { aServi: true }));
+  }
 }
 
 /** Engage un renfort à la compagnie `compagnie` sous le profil `p`, à son tour daté `tour`, si elle en lève un

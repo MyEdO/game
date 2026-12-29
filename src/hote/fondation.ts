@@ -62,13 +62,13 @@ function metier(h: Combatant, dominante: string | undefined, cat: Catalogue): st
   return [metierDe(h, cat) ?? h.label, autre?.toLowerCase()].filter(Boolean).join(' ');
 }
 
-/** Les recrues offertes au groupe de `etat`, celles d'un même métier et d'une même espèce ensemble (`id`), les moins chères d'abord, puis dans l'ordre de leur `nom` : ce `nom`,
+/** Les recrues offertes au groupe de `etat`, celles d'un même métier et d'une même espèce ensemble (`id`), qui l'a déjà servi (`gages`) à part, les moins chères d'abord, puis dans l'ordre de leur `nom` : ce `nom`,
  *  celle qui s'engage d'abord (`h`, son `offre`), son contrat (`contratEnMots`), et combien l'attendent (`offertes`). */
 export function recruesParMetier(etat: Parameters<typeof candidatsOfferts>[0] & Parameters<typeof placeDuHeros>[0], dominante: string | undefined, cat: Catalogue) {
   const parMetier = new Map<string, { h: Combatant; offre: ReturnType<typeof candidatsOfferts>[number] }[]>();
   for (const offre of candidatsOfferts(etat)) {
     const { heros: h } = garanti(placeDuHeros(etat, offre.id), offre.id, 'place de la recrue');
-    const id = `${idDuMetier(h, cat)}/${h.species}`;
+    const id = `${idDuMetier(h, cat)}/${h.species}${h.gages ? '/a-servi' : ''}`;
     parMetier.set(id, [...(parMetier.get(id) ?? []), { h, offre }]);
   }
   return [...parMetier].map(([id, offertes]) => {
@@ -78,7 +78,7 @@ export function recruesParMetier(etat: Parameters<typeof candidatsOfferts>[0] & 
 }
 
 const recrues = (etat: EtatDeLaFondation, dominante: string | undefined, cat: Catalogue): Entite[] => recruesParMetier(etat, dominante, cat).map(({ id, nom, h, offre, avance, parSemaine, offertes }) => entite(`recrue/${id}`, nom, [
-  ligne('reste', t('ecran.fondation.aRecruter', { n: offertes.length })),
+  ligne('reste', h.gages ? t('ecran.fondation.aServi') : t('ecran.fondation.aRecruter', { n: offertes.length })),
   ligne('prix', avance),
   ligne('gages', t('ecran.fondation.puis', { parSemaine })),
   portraitDe(offre.id), ...ficheDe(h, cat),

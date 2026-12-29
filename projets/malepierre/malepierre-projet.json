@@ -162547,6 +162547,11 @@
     "scene": {
      "id": "quartier-porte-sud"
     },
+    "tenant": {
+     "faction": {
+      "id": "bande-de-mordheim"
+     }
+    },
     "services": [
      {
       "id": "recruteur",

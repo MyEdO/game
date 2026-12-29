@@ -1,7 +1,7 @@
 /* Les pièces d'un écran en scène (`piecesDeScene.ts`, MyEdO/game#7875) : une règle par pièce, aux teintes `--gs-*` du thème
    (`themes.ts`), que lisent aussi la scène (`grandeScene.css`), le noir d'un passage et ses fenêtres (`fenetresDeScene.css`).
    Toute cote est une cote de la maquette, fois l'unité `--u` de la fenêtre. */
-:is(.grande-scene, .gs-voile, .en-scene, .accueil-de-campagne) {
+:is(.grande-scene, .gs-voile, .gs-guide, .en-scene, .accueil-de-campagne) {
   --gs-nuit: #17100a; --gs-brume: 0; --gs-fond: 32, 21, 13; --gs-noir: 14, 8, 4; --gs-relief: 255, 255, 255; --gs-contour: 0, 0, 0; --gs-os: #f3e6c6; --gs-os-2: #cdbd99; --gs-voile: #9c2a1a; --gs-toile: #e6d5ad; --gs-lune: #c9b995; --gs-or: #e2c06a; --gs-or-vif: #f3dc93; --gs-perte: #ff9d86; --gs-encre: #2b1a10;
   --gs-arme: var(--gs-voile); --gs-arme-survol: #b53622; --gs-sur-arme: #f3e6c6; --gs-sur-arme-2: #ffe0cc; --gs-touche-armee: #ffffff66; --gs-survol: #9c2a1a80;
   --gs-choisi: linear-gradient(#e2c06a1a, #e2c06a4d); --gs-eclat: #e2c06a59; --gs-insigne: linear-gradient(#f3dc93, #a8842f); --gs-sur-insigne: #1b1208;
@@ -12,24 +12,24 @@
   --raie: calc(22 * var(--u)); --gs-lisere: linear-gradient(#f3dc93, #c39c44 30%, #6b4a18 80%, #2a1a10); --gs-lisere-haut: 0px; --gs-lisere-epais: calc(var(--raie) / 4);
 }
 :is(.en-scene, .accueil-de-campagne) { --raie: 15px; }
-[data-theme-du-kit="clair"] :is(.grande-scene, .gs-voile, .en-scene, .accueil-de-campagne) {
+[data-theme-du-kit="clair"] :is(.grande-scene, .gs-voile, .gs-guide, .en-scene, .accueil-de-campagne) {
   --gs-nuit: #dcd9d0; --gs-brume: .68; --gs-fond: 248, 247, 243; --gs-noir: 236, 235, 230; --gs-relief: 40, 32, 22; --gs-contour: 248, 247, 243; --gs-os: #24211d; --gs-os-2: #5d564d; --gs-voile: #7d2318; --gs-toile: #fffdf6; --gs-lune: #5d564d; --gs-or: #8a4a12; --gs-or-vif: #7d2318; --gs-perte: #9b2415;
   --gs-arme-survol: #97301f; --gs-sur-arme: #fff8f0; --gs-survol: #7d231826; --gs-choisi: linear-gradient(#8a4a120d, #8a4a1233); --gs-eclat: #8a4a1240;
   --gs-gain: #3d5a26; --gs-ferme: #8b857a; --gs-refuse: #756e63; --gs-rond: #b9b2a5; --gs-lisere: var(--gs-voile);
 }
-[data-theme-du-kit="sombre"] :is(.grande-scene, .gs-voile, .en-scene, .accueil-de-campagne) {
+[data-theme-du-kit="sombre"] :is(.grande-scene, .gs-voile, .gs-guide, .en-scene, .accueil-de-campagne) {
   --gs-nuit: #121110; --gs-fond: 31, 29, 27; --gs-noir: 10, 9, 9; --gs-os: #e6dfd3; --gs-os-2: #b3aa9c; --gs-voile: #8a3022; --gs-toile: #e6dfd3; --gs-lune: #b3aa9c; --gs-or: #e39a7f; --gs-or-vif: #f3bda8; --gs-perte: #f0907a;
   --gs-arme-survol: #a23c2c; --gs-sur-arme: #fdeee4; --gs-survol: #8a302280; --gs-choisi: linear-gradient(#e39a7f14, #e39a7f3d); --gs-eclat: #e39a7f4d;
   --gs-ferme: #847d73; --gs-refuse: #989084; --gs-rond: #5d564e; --gs-lisere: var(--gs-voile);
 }
-[data-theme-du-kit="lustrie"] :is(.grande-scene, .gs-voile, .en-scene, .accueil-de-campagne) {
+[data-theme-du-kit="lustrie"] :is(.grande-scene, .gs-voile, .gs-guide, .en-scene, .accueil-de-campagne) {
   --gs-nuit: #0c1a1e; --gs-fond: 10, 22, 26; --gs-noir: 5, 9, 11; --gs-os: #f1e9d8; --gs-os-2: #b9bfb4; --gs-voile: #c23b2a; --gs-toile: #efe3c8; --gs-lune: #7fb9b2; --gs-or: #e9b757; --gs-or-vif: #ffe2a0; --gs-perte: #ffb9a6;
   --gs-arme-survol: #d64b38; --gs-sur-arme: #f1e9d8; --gs-sur-arme-2: #ffe9df; --gs-survol: #c23b2a80; --gs-choisi: linear-gradient(#e9b7571a, #e9b7574d); --gs-eclat: #e9b75759; --gs-insigne: linear-gradient(#f0cd78, #b98630);
   --gs-gain: #9fd08a; --gs-ferme: #7f8a86; --gs-refuse: #8d9892; --gs-rond: #38555a; --gs-marque: var(--gs-toile);
   --gs-socle-heros: #7fd0c6; --gs-socle-ennemi: var(--gs-socle); --gs-trait-ennemi: 1.2; --gs-halo-cle: #e9b7578c; --gs-seuil: #e9b75766, #e9b75722;
   --gs-lisere: repeating-linear-gradient(115deg, var(--gs-voile) 0 var(--raie), var(--gs-toile) var(--raie) calc(2 * var(--raie))); --gs-lisere-epais: calc(var(--raie) / 3);
 }
-[data-theme-du-kit="malepierre"] :is(.grande-scene, .gs-voile, .en-scene, .accueil-de-campagne) {
+[data-theme-du-kit="malepierre"] :is(.grande-scene, .gs-voile, .gs-guide, .en-scene, .accueil-de-campagne) {
   --gs-nuit: #0e0a14; --gs-fond: 15, 10, 21; --gs-noir: 8, 5, 12; --gs-os: #f4ead5; --gs-os-2: #b9b0bd; --gs-voile: #c9973c; --gs-toile: #e8d9b4; --gs-lune: #b3a4d6; --gs-or: #e5b657; --gs-or-vif: #ffe2a0; --gs-perte: #ff9d8a;
   --gs-arme: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 64' preserveAspectRatio='none' stroke-linejoin='round'><path d='M6 3L130 5 260 2 394 4 398 31 392 61 250 62 120 60 8 62 2 34Z' fill='%233a2a54'/><path d='M4 47L120 45 250 49 395 46 392 61 250 62 120 60 8 62Z' fill='%23261a39'/><g fill='none'><path d='M6 3L130 5 260 2 394 4 398 31 392 61 250 62 120 60 8 62 2 34Z' stroke='%23120a16' stroke-width='7' vector-effect='non-scaling-stroke'/><path d='M6 3L130 5 260 2 394 4 398 31 392 61 250 62 120 60 8 62 2 34Z' stroke='%237dff6a' stroke-width='2.4' vector-effect='non-scaling-stroke'/></g></svg>") center / 100% 100% no-repeat; --gs-arme-survol: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 64' preserveAspectRatio='none' stroke-linejoin='round'><path d='M6 3L130 5 260 2 394 4 398 31 392 61 250 62 120 60 8 62 2 34Z' fill='%2352406c'/><path d='M4 47L120 45 250 49 395 46 392 61 250 62 120 60 8 62Z' fill='%2335264c'/><g fill='none'><path d='M6 3L130 5 260 2 394 4 398 31 392 61 250 62 120 60 8 62 2 34Z' stroke='%23120a16' stroke-width='7' vector-effect='non-scaling-stroke'/><path d='M6 3L130 5 260 2 394 4 398 31 392 61 250 62 120 60 8 62 2 34Z' stroke='%237dff6a' stroke-width='2.4' vector-effect='non-scaling-stroke'/></g></svg>") center / 100% 100% no-repeat; --gs-sur-arme: #f4ead5; --gs-sur-arme-2: #cbbfda; --gs-touche-armee: #f4ead566; --gs-survol: #c9973c40;
   --gs-choisi: linear-gradient(#e2b65a1a, #e2b65a4d); --gs-eclat: #e2b65a59; --gs-gain: #a9c6e8; --gs-precieux: #7dff6a; --gs-insigne: linear-gradient(#f0cd78, #b98630);

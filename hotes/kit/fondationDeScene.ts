@@ -78,7 +78,7 @@ function fiche(e: Entite): string {
   const enPuces = (titre: string, liste: readonly Puce[]) => (liste.length ? `<h3>${titre}</h3>${pucesDeScene(liste.map((p) => ({ nom: p.libelle, valeur: p.valeur, apercu: apercuDe(p.apercu) })))}` : '');
   const attaques = e.elements.filter((x): x is Entite => x.type === 'entite' && x.id.startsWith('arme/'));
   const suite = parmi('competence', 'talent', 'trait');
-  return (rang ? ligneDeScene({ nom: rang.libelle, precision: rang.detail }) : '') + scoresDeScene(puces.filter((p) => !suite.includes(p)).map((p) => ({ valeur: p.valeur ?? '–', nom: p.libelle, apercu: apercuDe(p.apercu) })), 6)
+  return (rang ? ligneDeScene({ nom: rang.libelle, precision: rang.detail, designe: designe('puce', rang.id) }) : '') + scoresDeScene(puces.filter((p) => !suite.includes(p)).map((p) => ({ valeur: p.valeur ?? '–', nom: p.libelle, apercu: apercuDe(p.apercu) })), 6)
     + (attaques.length ? `<h3>${MOTS.combat}</h3>${attaques.map(attaque).join('')}` : '')
     + enPuces(MOTS.competences, parmi('competence')) + enPuces(MOTS.talents, parmi('talent', 'trait'));
 }

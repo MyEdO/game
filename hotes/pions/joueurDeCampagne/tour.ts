@@ -171,7 +171,8 @@ const jouer = (seance: Seance, agir: () => void) => {
   try {
     agir();
     if (seance.ailleurs) return;
-    if (seance.tableEnLigne?.sorte === 'jet') return rendre(seance);
+    if (seance.tableEnLigne?.sorte === 'jet' || seance.niveauTenu) return rendre(seance);
+    if (seance.semaineZero?.enCours && partieFinie(etat(seance))) return jouer(seance, seance.semaineZero.enCours.finir);
     if (seance.visite && partieFinie(etat(seance))) return jouer(seance, () => repartir(seance));
     if (commencee(seance) && etat(seance).screen === 'menu') {
       const halte = lireLaSauvegarde(seance.garde, seance.projet, HALTE_SLOT);
@@ -202,6 +203,7 @@ const jouer = (seance: Seance, agir: () => void) => {
     if (auJourLeJour(seance) && !seance.panneau && etat(seance).pendingLoot) fermerLaFenetre(seance);
     seTenirAuLieu(seance);
     seance.tableEnLigne?.jouee(seance.o);
+    if (seance.semaineZero) return rendre(seance);
     seance.engagee ||= commencee(seance) || (seance.joueur.faction() !== undefined && entamee(seance));
     if (!seance.tableEnLigne && seance.engagee && !seance.visite && seance.joueur.sauvegardable()) {
       const save = seance.campagne.sauver(seance.o, new Date().toISOString());

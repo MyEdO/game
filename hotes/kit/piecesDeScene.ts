@@ -60,7 +60,7 @@ export const attenteDeScene = (a: SemaineQuiPasse, d: DessinsDeLHote): string =>
 export function ligneDeScene({ tete = '', nom, precision, marques, tenue, attrs, apercu = '', ...g }: Omit<GesteDeScene, 'attrs'> & { tete?: string; attrs?: string; apercu?: string; precision?: string | null; marques?: string; tenue?: boolean }): string {
   const dedans = `${tete}${touche(g.touche)}<b>${esc(nom)}</b>${marques ? `<span class="gs-marques">${marques}</span>` : ''}${dessous(precision ?? g.fermee)}`;
   const classe = `gs-ligne${tenue ? ' tenu' : ''}`;
-  return attrs === undefined ? `<div class="${classe}"${apercu}>${dedans}</div>`
+  return attrs === undefined ? `<div class="${classe}"${g.designe ? ` ${g.designe}` : ''}${apercu}>${dedans}</div>`
     : `<button type="button" class="${classe}"${tenue === undefined ? '' : ` aria-pressed="${tenue}"`} ${presser({ ...g, attrs })}${bulle(precision && g.fermee)}>${dedans}</button>`;
 }
 

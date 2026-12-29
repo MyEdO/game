@@ -854,7 +854,7 @@ const menuDuCombat = () => {
   const { stockage, vivant } = enCours!;
   const etat = vivant?.partie.partie.etat() ?? null;
   const menu = menuDeLaPage(stockage, null, etat, (jeu) => 'quitter' in jeu && !!vivant?.quitter, [], etat && vivant?.enScene ? {
-    sous: t('ecran.combat.enCours'), bourse: null, garde: null, reglesDuJeu: vivant.enScene, catalogue: etat.catalogue,
+    sous: t('ecran.combat.enCours'), niveau: null, bourse: null, garde: null, reglesDuJeu: vivant.enScene, catalogue: etat.catalogue,
     sortie: vivant.quitter ? { nom: t('ecran.combat.quitter'), precision: null, touche: 'Q', attrs: joue({ quitter: true }) } : null,
   } : undefined);
   return { ...menu, zones: { ...menu.zones, 'partie.gestes': menu.zones['partie.gestes']?.map((b) => ('quitter' in b.jeu ? { ...b, libelle: t('ecran.combat.quitter') } : b)) } };
@@ -1674,6 +1674,9 @@ export function fermerLeCombat() {
   retirerLEcran();
   f.fin();
 }
+
+/** Retire l'écran de combat ouvert, laissé sans issue. */
+export const laisserLeCombat = (): void => { if (enCours) retirerLEcran(); };
 
 /** Le plateau reste disponible pour le recadrage, sa ville 3D démontée. Un seul écran doit porter le menu du combat. */
 function retirerLEcran() {
