@@ -134,7 +134,8 @@ import { eaveSideSchema, facadeFeatureKindSchema, roofProfileSchema, sceneSchema
 import { choixDuNoeud, elementDuNoeud, type ValeurDuChoix } from '../codex/editFields';
 import { optionsDuNoeud } from '../../data/schemas/grammaire/meta';
 import { qualiteDeReposSchema, type QualiteDeRepos } from '../../data/schemas/grammaire/valeurs/enums';
-import { architectureSelectionForWarning, validateScene, type Warning } from '../validateScene';
+import { architectureSelectionForWarning, validateScene } from '../validateScene';
+import type { Warning } from '../validateScene/avis';
 import { memoByDeps } from '../../lib/memoParIdentite';
 import { versionDesDatasets } from '../../data/versionDataset';
 import { planDefectKey, planFocusAt, planFocusTiles } from '../planDefects';

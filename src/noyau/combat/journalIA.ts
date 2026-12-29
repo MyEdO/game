@@ -1,4 +1,5 @@
-import type { EnemyAction, AiCandTrace } from '../monde/ai';
+import type { EnemyAction } from '../monde/ai/contrat';
+import type { AiCandTrace } from '../monde/ai/candidats';
 
 // === TRACE DE DÉCISION IA (DEV uniquement) ==================================================
 // Buffer en anneau des derniers tours pilotés par l'IA : action CHOISIE + classement des candidats

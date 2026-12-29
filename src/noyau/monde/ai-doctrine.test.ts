@@ -13,7 +13,8 @@
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { pickDoctrine } from './aiDoctrine';
-import { chooseEnemyAction, type EnemyTurnInput, type CastableSpell } from './ai';
+import { chooseEnemyAction } from './ai';
+import type { EnemyTurnInput, CastableSpell } from './ai/contrat';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import { doctrineDeTest } from './doctrinesDeTest.testkit';
 import { elaguerLePersiste, nommerLesRetraits } from '../persistance/elagage';

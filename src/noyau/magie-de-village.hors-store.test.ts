@@ -23,7 +23,7 @@ import { draineEtapes } from './cascade.testkit';
 import { applyCast } from './combat/resolutionDuSort';
 import { openScriptedPsych } from './encounterPsychFlow';
 import type { BattleState } from './etat';
-import { adversairesDe } from './monde/ai';
+import { adversairesDe } from './monde/ai/frappe';
 import { emptyScene } from './monde/scene';
 import { applySummon, purgeExpiredSummons } from './summonFlow';
 import { PASSE } from './laissezPasser.testkit';

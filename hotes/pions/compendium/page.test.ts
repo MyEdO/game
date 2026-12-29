@@ -2,7 +2,9 @@
 /** La page du Compendium jouée au clic (MyEdO/game#5004) : une fiche corrigée part au dépôt, un refus se lit et garde la
  *  saisie, et sans dépôt rien ne s'édite. */
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { dossierDesProjetsLivres, lireLeLivre, listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 import { hash32 } from '../../../src/lib/hash';
 import type { Depot } from '../../../src/hote/compendiumAuDepot';
 import { poserLEcranDeJsdom } from '../ecranDeJsdom.testkit';
@@ -10,12 +12,18 @@ import { monterLeCompendium } from './page';
 
 const FICHIER = 'doctrines.json';
 
+/** Les projets livrés tels que le poste les sert (`GET donnees/`). */
+const projetsServis = (): Depot['paquets'] => listerProjetsLivres().map((fichier) => {
+  const chemin = join(dossierDesProjetsLivres(), fichier);
+  return { fichier, projet: JSON.parse(readFileSync(chemin, 'utf8')) as unknown, livre: lireLeLivre(chemin) };
+});
+
 /** La page ouverte sur la doctrine « Embuscade », et les écritures que le dépôt a reçues, auxquelles il répond `refus`. */
-function ouvrir(depot: boolean, refus: string | null = null) {
+function ouvrir(depot: boolean, refus: string | null = null, paquets: Depot['paquets'] = []) {
   const page = document.createElement('main');
   document.body.replaceChildren(page);
   const ecrits: Parameters<Depot['ecrire']>[] = [];
-  const servi: Depot = { manifeste: {}, paquets: [], chapitre: async () => null, ecrire: async (...e) => { ecrits.push(e); return refus; } };
+  const servi: Depot = { manifeste: {}, paquets, chapitre: async () => null, ecrire: async (...e) => { ecrits.push(e); return refus; } };
   monterLeCompendium(page, depot ? servi : null);
   const $ = (sel: string) => page.querySelector<HTMLElement>(sel);
   const clic = (sel: string) => { expect($(sel), sel).not.toBeNull(); $(sel)!.click(); };
@@ -49,8 +57,8 @@ describe('la page du Compendium jouée au clic (MyEdO/game#5004)', () => {
     expect(($('[data-id="valeur/label"] input') as HTMLInputElement).value).toBe('Guet-apens');
   }, 60_000);
 
-  it('une fiche corrigée part au dépôt avec l’empreinte du fichier lu, et la page la relit', async () => {
-    const { $, ecrits, corriger } = ouvrir(true);
+  it('une fiche corrigée part au dépôt des projets livrés avec l’empreinte du fichier lu, et la page la relit', async () => {
+    const { $, ecrits, corriger } = ouvrir(true, null, projetsServis());
     await corriger();
     const lu = readFileSync(`src/data/${FICHIER}`, 'utf8');
     expect(ecrits).toEqual([[FICHIER, lu.replace('"label": "Embuscade"', '"label": "Guet-apens"'), hash32(lu)]]);

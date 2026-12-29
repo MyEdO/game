@@ -1,6 +1,7 @@
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { chooseEnemyAction, type CastableSpell } from './ai';
+import { chooseEnemyAction } from './ai';
+import type { CastableSpell } from './ai/contrat';
 import { emptyScene, Scene } from './scene';
 import { Combatant } from '../../engine/types';
 import { doctrines, type SpellData } from '../../data';

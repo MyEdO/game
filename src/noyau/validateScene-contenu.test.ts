@@ -5,7 +5,8 @@
  * auteur la corrige, et son verdict n'appartient pas à ce banc.
  */
 import { describe, expect, it } from 'vitest';
-import { validateScene, type Warning } from './validateScene';
+import { validateScene } from './validateScene';
+import type { Warning } from './validateScene/avis';
 import { emptyScene, type Scene, type SceneEntity, type WallSeg } from './monde/scene';
 import type { PorteurDeFiche } from '../engine/statblock';
 import { RefIrresoluble, spawnEnemy } from './monde/spawn';
