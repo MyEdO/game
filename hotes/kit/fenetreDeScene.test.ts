@@ -189,6 +189,8 @@ describe('la fenêtre où un dé se joue', () => {
     };
     expect([etat([jet()], [LANCER]), etat(enBande(jet()), [LANCER]), etat([tombe], [VALIDER]), etat(enBande(tombe), [VALIDER])]).toEqual(['nue', 'nue', 'lue', 'lue']);
     expect([etat([jet()], [relancer, LANCER]), etat([jet()], [LANCER], [choix(attaquer, passer)]), etat([tombe], [relancer, VALIDER]), etat([tombe], [ferme]), etat([jet()], [LANCER], [], false), etat([tombe], [VALIDER], [], false)]).toEqual(['', '', '', '', '', '']);
+    const pacte = (refus: string | null = null) => bouton('jetPacte/r', 'Pacte', 'jetPacte', ['cascadeEnBande', 'r'], { refus } as never);
+    expect([etat(enBande(jet()), [pacte(), LANCER]), etat(enBande(tombe), [pacte(), VALIDER]), etat(enBande(tombe), [pacte('Il a déjà pactisé.'), VALIDER])], 'ce qui se joue à la ligne de l’un').toEqual(['', '', 'lue']);
   });
   it('une fenêtre qui n’a rien à faire lire se dit à passer', () => {
     poser({ zones: zones({ 'fenetre.corps': [jet({ resultat: '6' })], 'fenetre.reglages': [], 'fenetre.gestes': [VALIDER] }), passe: true });

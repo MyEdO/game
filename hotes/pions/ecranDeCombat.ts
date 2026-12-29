@@ -1088,7 +1088,7 @@ const LECTURE_MS = 900, PAR_SIGNE_MS = 14, LECTURE_MAX_MS = 4000;
 /** Joue le seul geste d'une pause que rien n'occupe (`.fenetre-nue`, `.gs-fenetre.nue`) quand nul autre siège ne l'attend ; celui d'une
  *  issue à lire (`.gs-fenetre.lue`), une fois lue et sans pointeur dessus. MyEdO/game#7827 ; MyEdO/game#7875 */
 function passerLaPauseNue() {
-  const seul = scene?.querySelector<HTMLButtonElement>('.main :is(.fenetre-nue, .gs-fenetre:is(.nue, .lue)) [data-jeu]:enabled');
+  const seul = scene?.querySelector<HTMLButtonElement>('.main :is(.fenetre-nue [data-jeu], .gs-fenetre:is(.nue, .lue) .gs-appel[data-jeu]):enabled');
   if (!seul || enCours!.vivant!.partie.partie.etat().net.mode !== 'local') return;
   const issue = seul.closest<HTMLElement>('.gs-fenetre.lue'), jouer = () => { if (seul.isConnected) seul.click(); };
   if (!issue) return void differer(jouer, 0);
