@@ -142,10 +142,10 @@ import {
   type TableSpec,
   pousseSi,
   sourceAuxFaces,
-  testeurDOffice,
   dieStep,
   stepDetail,
   idDansLaSequence,
+  type GroupeDuTest,
 } from './rollSeam';
 import { rencontresDuJour } from './rencontresDeVoyage';
 import { COND } from '../engine/conditions';
@@ -1016,16 +1016,14 @@ function runTravelDays(get: Get, set: Set): void {
     // Les bêtes qu'une séquelle blesse ce matin, avant que la journée en selle n'en pose une autre.
     const betes = etapeDesBetesMenees(get);
     const forcedEligible = plan.allure === 'galop' && plan.mode !== 'monture' && !auPas && mene.attelage.length > 0;
-    // Sans conducteur qui puisse tenter la Conduite d'attelage (`peutTenter`, lu par `forcedPaceDriver`),
-    // l'attelage ne part pas au pas de course : la journée suit la cadence de base.
-    const forcedDriver = forcedEligible ? forcedPaceDriver(get) : null;
+    // Sans conducteur qui puisse tenter la Conduite d'attelage, l'attelage ne part pas au pas de course : la journée suit
+    // la cadence de base.
     // Chaque Test de Conduite d'attelage au km est une ÉTAPE de la cascade `travelDay`, chaînée par insertions
     // successives jusqu'au premier échec ; sans siège humain au conducteur, le pilote du jour la joue.
     // `finirLaChaine` avance le temps et `continueTravelDayAfterCascade` reporte la progression et l'état de l'attelage.
     // EW 16 l.35-39
-    const premierKm = forcedDriver
-      ? buildForcedPaceStep(get(), undefined, kmLeft, 0, 0, 0)
-      : marcherALaMachine(get, set, { kmLeft, km: 0, hours: 0 }).etape;
+    const premierKm = (forcedEligible ? buildForcedPaceStep(get(), undefined, kmLeft, 0, 0, 0) : undefined)
+      ?? marcherALaMachine(get, set, { kmLeft, km: 0, hours: 0 }).etape;
     if (premierKm) {
       const recapDay: TravelRecapDay = { kmFrom: plan.kmDone, kmTo: plan.kmDone, hours: 0, lines: [], ...meteoQuiTient(plan) };
       recap?.days.push(recapDay);
@@ -1477,24 +1475,20 @@ function cloreLePasDeCourse(get: Get, set: Set, { journee }: Extract<Cloture, { 
   insert?.forEach((etape) => pushStep(set, etape, revealPurpose('travelDay', false)));
 }
 
-/** Le CONDUCTEUR d'un attelage forcé et son Soutien, quand aucune étape ne le fait désigner : `conducteur` s'il tient
- *  déjà les rênes, sinon le testeur d'office (`testeurDOffice`). Les passagers d'un même véhicule sont adjacents
- *  (LDB 12 l.196) et la Conduite d'attelage n'est pas un Test de résistance (l.197). LDB 12 l.189 */
-function forcedPaceDriver(get: Get, conducteur?: Combatant) {
-  const cat = get().catalogue;
-  const tenu = conducteur && peutTenter(conducteur, CONDUITE_D_ATTELAGE, cat) ? { impose: conducteur } : {};
-  return testeurDOffice({ membres: get().party, ...tenu }, CONDUITE_D_ATTELAGE, 'sansSiege', cat);
-}
+/** Le groupe qui mène l'attelage forcé : `conducteur` garde les rênes tant qu'il peut les tenir, sinon le groupe désigne
+ *  qui les prend. Les passagers d'un même véhicule sont adjacents (LDB 12 l.196) et la Conduite d'attelage n'est pas un
+ *  Test de résistance (l.197). LDB 12 l.189 */
+const auxRenes = ({ party, catalogue }: Jeu & CatalogueDeLaPartie, conducteur: Combatant | undefined): GroupeDuTest =>
+  ({ membres: party, ...(conducteur && peutTenter(conducteur, CONDUITE_D_ATTELAGE, catalogue) ? { impose: conducteur } : {}) });
 
 /** Les km et les heures du jour, une fois l'attelage repassé au pas, que l'étape `step` porte. */
 const journeeDuPasDeCourse = (step: CascadeStep) => ({
   km: Number(garanti(step.meta?.km, step.id, 'km du jour')), hours: Number(garanti(step.meta?.hours, step.id, 'heures du jour')),
 });
 
-/** L'étape du km `galloped` de l'allure forcée : le `conducteur` qui tient les rênes (`forcedPaceDriver`), sinon le groupe
- *  désigne qui conduit (régime de groupe de `monoStep`). EDOC 07 l.229 ; LDB 12 l.189 */
+/** L'étape du km `galloped` de l'allure forcée, `conducteur` aux rênes (`auxRenes`). EDOC 07 l.229 ; LDB 12 l.189 */
 function buildForcedPaceStep(s: Jeu & { catalogue: Catalogue }, conducteur: Combatant | undefined, kmLeft: number, galloped: number, km: number, hours: number): BuiltCascadeStep | undefined {
-  const { party, catalogue } = s;
+  const { catalogue } = s;
   const penalite: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   verser(penalite, ligneAllureForcee(galloped, catalogue)); // EDOC 07 l.229
   // SWC 05 l.63-65
@@ -1505,7 +1499,7 @@ function buildForcedPaceStep(s: Jeu & { catalogue: Catalogue }, conducteur: Comb
     difficulty: DIFFICULTE_DE_L_ALLURE_FORCEE,
     stake: stakeRef('voyage', 'route-allure-forcee', undefined, catalogue),
     groupe: {
-      membres: party, ...(conducteur ? { impose: conducteur } : {}),
+      ...auxRenes(s, conducteur),
       ...(penalite.mods.length ? { dansLaValeur: () => penalite.mods } : {}),
     },
     test: CONDUITE_D_ATTELAGE, ligne: { temps: (h) => tempsSubiPar(s, h.id) },
@@ -1778,10 +1772,6 @@ export const TABLES = {
       if (!step.result) return;
       const m = step.meta!;
       const kmLeft = Number(m.kmLeft), galloped = Number(m.galloped);
-      // Le conducteur désigné garde les rênes, son Soutien RE-RÉSOLU : le km suivant et la reprise de contrôle
-      // testent la MÊME chose que le km courant, ils ne rejouent pas une valeur figée (LDB 12 l.189).
-      // `null` : plus personne ne peut tenter la Conduite d'attelage — pas de km suivant, pas de reprise de contrôle.
-      const driver = forcedPaceDriver(get, hero);
       let km = Number(m.km), hours = Number(m.hours);
       const plan = get().travelPlan!;
       const cat = get().catalogue, possede = vehiculeDuGroupeEnRoute(get());
@@ -1790,8 +1780,8 @@ export const TABLES = {
       const budget = travelDayBudget(plan.hoursPerDay, hoursTravelledToday(get()));
       if (step.result.success) {
         km += 1; hours += 1 / gallopKmh;
-        if (hours < budget - 1e-9 && km < kmLeft - 1e-9 && step.actorId && hero && driver) {
-          const suivant = buildForcedPaceStep(get(), driver.actor, kmLeft, galloped + 1, km, hours);
+        if (hours < budget - 1e-9 && km < kmLeft - 1e-9) {
+          const suivant = buildForcedPaceStep(get(), hero, kmLeft, galloped + 1, km, hours);
           if (suivant) return { applique: [], insert: [suivant] };
         }
         return finirLaChaine(get, set, { km: Math.min(km, kmLeft), hours }, []);
@@ -1835,12 +1825,11 @@ export const TABLES = {
       const journee = journeeDuPasDeCourse(step);
       const { subie, aMaitriser, dites } = suiteDuProbleme(get, vehiculeDuTrajet(get, step.id), tiree.id);
       if (!aMaitriser) return subirLeProbleme(get, set, subie, journee, dites, step.meta?.apresSuite ?? [], hero);
-      const driver = forcedPaceDriver(get, hero);
-      const reprise = driver && monoStep({
+      const reprise = monoStep({
         id: `${step.id}-control`, kind: 'rythmeForceATerreControle', icon: 'voyage/charrette',
         label: t('step.reprendreControle'), difficulty: DIFFICULTE_DE_REPRISE,
         stake: stakeRef('voyage', 'route-allure-forcee-controle', undefined, get().catalogue),
-        groupe: { membres: get().party, impose: driver.actor }, test: CONDUITE_D_ATTELAGE, ligne: { temps: (h) => tempsSubiPar(get(), h.id) },
+        groupe: auxRenes(get(), hero), test: CONDUITE_D_ATTELAGE, ligne: { temps: (h) => tempsSubiPar(get(), h.id) },
         meta: { ...journee, nonMaitrise: subie },
       }, get().catalogue);
       return reprise ? { applique: dites, insert: [reprise] }

@@ -146,7 +146,7 @@ describe('la table de sites du livre d’un jeu (MyEdO/game#5274)', () => {
       const { party: [heros], fouillerLeSite } = s();
       sousLaBase(() => fouillerLeSite(heros.id, POURSUITE_DU_PROJET));
       const etape = s().pendingCascade?.participants[0];
-      expect([String(etape?.label), etape?.rollLabel, etape?.base]).toEqual([expect.stringContaining('Flair des gravats'), 'Flair des gravats', effectiveChar(heros, 'initiative', s().catalogue)]);
+      expect([etape?.rollLabel, etape?.base]).toEqual(['Flair des gravats', effectiveChar(heros, 'initiative', s().catalogue)]);
     } finally {
       o.partie.fermer();
     }

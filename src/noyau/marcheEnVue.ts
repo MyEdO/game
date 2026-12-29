@@ -15,7 +15,7 @@ import { bourseOf } from '../engine/bourse';
 import { enCo, fromBrass, PA_PER_CO, toBrass, type Money } from '../engine/money';
 import { carrierFreeEnc, findCargoById, nomDeLaCargaison, type CargoCarrier, type CargoLot } from '../engine/cargo';
 import { nomDe } from '../engine/nom';
-import { marchandeurDuGroupe } from './negoceDeCargaison';
+import { marchandeurPrevu } from './negoceDeCargaison';
 import { availabilityPct } from '../engine/landCargo';
 import { natureAuLieu, natureIllicite } from '../engine/contrebande';
 import { placeById } from './worldMap';
@@ -169,7 +169,7 @@ function marcheOuvert(s: Jeu, cle: FenetreDuMarche, cat: Catalogue): MarcheEnVue
   };
   const compose = formule.brouillon(s)?.offre;
   const tous = bulkCarriers(s, cat);
-  const candidat = marchandeurDuGroupe(s.party, cat);
+  const candidat = marchandeurPrevu(s.party, cat);
   const local = garanti(cle === 'port' ? s.port : s.landMarket, cle, 'marché ouvert');
   const marchandises = (ids: string[]) => [...new Set(ids)].flatMap((id) => {
     const cargo = findCargoById(id, cat);
@@ -188,7 +188,7 @@ function marcheOuvert(s: Jeu, cle: FenetreDuMarche, cat: Catalogue): MarcheEnVue
   };
   return {
     lieu: local.label,
-    marchandage: candidat ? { heros: candidat.actor.id, nom: nomDe(candidat.actor), valeur: candidat.value } : null,
+    marchandage: candidat ? { heros: candidat.id, nom: nomDe(garanti(s.party.find((h) => h.id === candidat.id), candidat.id, 'marchandeur attendu')), valeur: candidat.value } : null,
     production: marchandises('port' in local ? [...local.port.production, ...Object.keys(local.port.surplus ?? {})] : local.market.produits),
     demande: marchandises('port' in local ? Object.keys(local.port.demande ?? {}) : local.market.demande ?? []),
     chanceDeMarchand: 'market' in local ? availabilityPct(local.market, cat) : null,

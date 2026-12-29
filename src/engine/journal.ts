@@ -1,4 +1,5 @@
 import type { IssueDuRisque } from '../data/schemas/grammaire/integrite';
+import type { MetalOuGemme } from '../data/schemas/grammaire/valeurs/armure';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import type { SourceDUsage } from './issueDeSeance';
 import type { FauteDeDonnee } from './fauteDeDonnee';
@@ -104,24 +105,37 @@ export type FaitRevele =
   | { quoi: 'morts'; morts: readonly MortRevelee[]; metres: number }
   /** Le temps prévu : l'Étape de rang `etape` (1 la première à venir) et son temps (`weather.json`). */
   | { quoi: 'meteo'; etape: number; temps: string }
+  /** La tempête du lieu : son temps à terre (`weather.json`) ou son vent en mer (`sea-weather.json`), la minute où elle change et comment, si un Sort la tient. HEPG 46 l.111 */
+  | { quoi: 'tempete'; temps?: string; vent?: string; jusquA: number; evolution?: 'forcit' | 'faiblit'; magique?: true }
   | { quoi: 'ambitions'; nom: PlayerText; ambitions: readonly { sorte: string; titre: PlayerText }[] }
   | { quoi: 'sante'; nom: PlayerText; blessures: number; max: number; etats: readonly string[]; critiques: number; maladies: readonly string[] }
   | { quoi: 'attributPhysique'; nom: PlayerText; attribut: CharKey }
+  | { quoi: 'profil'; nom: PlayerText; mouvement: number; blessures: number; caracteristiques: Readonly<Record<CharKey, number>> }
+  | { quoi: 'competences'; nom: PlayerText; competences: readonly { id: string; spec?: string; valeur: number }[] }
+  | { quoi: 'talents'; nom: PlayerText; talents: readonly { id: string; spec?: string; rang: number }[] }
   | { quoi: 'traits' | 'mutations'; nom: PlayerText; ids: readonly string[] }
   | { quoi: 'sorts'; nom: PlayerText; ids: readonly string[] }
+  /** Les effets durables (`effetDurableSchema`) des symboles d'Augure qui l'attendent. VDM 03 l.485 */
+  | { quoi: 'presages'; nom: PlayerText; effets: readonly string[] }
   | { quoi: 'malefices'; nom: PlayerText; malefices: readonly MaleficeRevele[] }
   | { quoi: 'magie'; nom: PlayerText; vents: readonly string[]; /** Un Sort tient sur elle. */ sort?: true }
-  | { quoi: 'sorcier'; nom: PlayerText; oui: boolean }
+  /** Son apparence cache quelque chose. EDOC 13 l.288 */
+  | { quoi: 'apparenceFardee'; nom: PlayerText }
+  | { quoi: 'sorcier' | 'mensonge'; nom: PlayerText; oui: boolean }
+  /** Il a résisté à la question posée, sans dire de combien. LDB 43 l.299 */
+  | { quoi: 'reticence'; nom: PlayerText }
   | { quoi: 'specialisation'; nom: PlayerText; domaine?: string }
-  | { quoi: 'metal'; nom: PlayerText; objets: readonly PlayerText[]; pistoles: number }
+  | { quoi: 'metal'; nom: PlayerText; /** Chaque objet, et ce qui le compose (`metauxEtGemmesDe`). ISS 10 l.55 */ objets: readonly { nom: PlayerText; matieres: readonly MetalOuGemme[] }[]; pistoles: number }
   | { quoi: 'auteur'; nom: PlayerText; auteur?: PlayerText }
+  /** Les DR de l'ouvrage qui le referait et ses matériaux, en sous ; sans `ouvrage`, nul artisan ne le refait. HEPG 47 l.125 */
+  | { quoi: 'fabrication'; objet: PlayerText; ouvrage?: { dr: number; materiaux: number } }
   | { quoi: 'danger'; objet: PlayerText; dangers: readonly ('poison' | 'gate' | 'piege')[] }
   | { quoi: 'objets'; objets: readonly ObjetRevele[]; metres: number }
   | { quoi: 'lieux'; nature: NonNullable<Extract<GameOp, { op: 'reveler' }>['nature']>; lieux: readonly LieuRevele[]; km: number }
   | { quoi: 'passages'; nombre: number; metres: number }
   /** La réponse de `nom`, `muette` quand il n'a rien à apprendre. */
   | { quoi: 'parole'; nom: PlayerText; muette?: true }
-  | { quoi: 'objetSansSecret' | 'aucunIndice' | 'aucuneMeteo' };
+  | { quoi: 'objetSansSecret' | 'aucunIndice' | 'aucuneMeteo' | 'aucuneTempete' };
 
 /** Un maléfice : son Sort, ce qu'il lui reste à courir, et les événements qui le lèvent. RM 48 l.51 */
 export interface MaleficeRevele { sort: string; reste?: { rounds: number } | { jusquA: number }; levee: readonly EffectTrigger[] }
@@ -882,7 +896,7 @@ export type RaisonDuRefus =
       | 'approcheToiPourFrapper' | 'chargeHorsPortee' | 'desengageAvantDeRejoindre' | 'cibleHorsDePortee' | 'meleeOutOfRange'
       | 'sansJeteur' | 'sansParticipant' | 'sansPartenaire' | 'ligneDeVueMasquee' }
   | { motif: 'attaqueInterdite'; qui: NomDeDonnee; portee: PorteeDAssaut; source: NomDeDonnee }
-  | { motif: 'determinationInterdite' | 'actionInterdite' | 'mouvementImpose'; qui: NomDeDonnee; source: NomDeDonnee }
+  | { motif: 'determinationInterdite' | 'actionInterdite' | 'mouvementImpose' | 'elanIntransmissible'; qui: NomDeDonnee; source: NomDeDonnee }
   | { motif: 'attaqueImposee'; qui: NomDeDonnee; cible: NomDeDonnee; source: NomDeDonnee }
   | { motif: 'equipeTropReduite' | 'armeQuiEntrave' | 'armeHorsDeSaTaille' | 'sansSpecialisationDeTir'
       | 'engageSansPistolet' | 'armeARecharger'; qui: NomDeDonnee; arme: NomDeDonnee }

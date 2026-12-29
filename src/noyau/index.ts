@@ -458,6 +458,7 @@ export { aLInterieur, sortiesDeLaScene, versLaPersonne } from './sortiesDeLaScen
 export { texteDuGain, type GainDAmbition } from './paieDesAmbitions';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
 export { fenetreDeLaChanson } from './combat/chansonDeMarin';
+export { fenetreDesRangees } from './testsDeScene';
 export { fenetreDesParticipants, rangeesAPoser, tableStepDef, tirageSansLecture } from './cascade';
 export { stepInteraction } from './interactionDEtape';
 export { lanceurDeLaCorde } from './grappins';
@@ -1263,6 +1264,8 @@ export { cleDuContact } from './contacts';
 export { contactPresent, type Contact } from '../engine/contacts';
 export { tailleEcrite } from '../engine/croissances';
 export { rangeeDeSite } from '../data/schemas/catalogue/sites';
+export { libelleDeTalent } from '../engine/psych/ciblage';
+export { nomDIndividu } from './monde/sceneNpc';
 export {
   coeurDeLaPartie,
   entreeDe,

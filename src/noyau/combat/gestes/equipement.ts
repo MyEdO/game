@@ -60,6 +60,7 @@ import { echelleDe } from '../../../geometry/grid';
 import { touchActors } from '../../combatOrParty';
 import { objetTenu } from '../../../engine/items/gabarit';
 import { drainPendingLog } from '../../effets/journal';
+import { decorInapercu } from '../../visionDuGroupe';
 
 /** Refus de prendre le set d'armes `loadoutId` de `hero` : en combat, le tour (`refusDuTourDe`), puis le set déjà
  *  changé ce tour (`refusSetDejaChange`) ; puis le set introuvable. Verdict UNIQUE de `prendreLaPanoplie` et de son offre
@@ -199,7 +200,7 @@ export function gestesDEquipement(get: Get, set: Set) {
       if (heroId !== undefined && heroId !== active.id) return void refuserGesteDuSiege(get, set, { motif: 'ramasserHorsDuTour', qui: nomOuAbsence(actorIn(s, heroId), 'combattant', heroId) });
       if (refuseParSonEntree(get, set, 'ramassage', active, battle, { entityId, pickKey: key })) return;
       const scene = s.scene!;
-      const ent = scene.entities.find((e) => e.id === entityId && e.kind === 'prop');
+      const ent = scene.entities.find((e) => e.id === entityId && e.kind === 'prop' && !decorInapercu(s, e));
       const objetDe = objetDuNarratif(s.campaignNarratif, s.catalogue);
       const pickable = ent && entityPickables(s.scene, ent, s.flags, objetDe, s.objetsAuSol, s.catalogue).find((p) => p.key === key);
       if (!ent || !pickable) return void refuserGesteDuSiege(get, set, { motif: 'ramasserInconnu' });

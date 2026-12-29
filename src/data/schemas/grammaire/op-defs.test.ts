@@ -267,16 +267,16 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     for (const [op, def] of Object.entries(OP_DEFS)) {
       const shape = (def as { shape?: Record<string, z.ZodType> }).shape ?? {};
       for (const [champ, schema] of Object.entries(shape)) {
-        const admet = (gabarit: string) => [
+        const admise = (gabarit: string) => [
           (id: string) => id,
           (id: string) => ({ id }),
-        ].some((forme) =>
+        ].find((forme) =>
           parserSousCatalogue(schema, forme(gabarit), catalogueDuProcessus()).success &&
           !parserSousCatalogue(schema, forme('$non-reserve'), catalogueDuProcessus()).success);
-        const arg = admet(ARG_TEMPLATE);
-        if (!arg && !admet(INDICE_TEMPLATE)) continue;
+        const arg = admise(ARG_TEMPLATE);
+        if (!arg && !admise(INDICE_TEMPLATE)) continue;
         porteurs.push(`${op}.${champ}`);
-        if (arg && schema.safeParse(undefined).success) expect(opAvecLArgument({ op, [champ]: { id: ARG_TEMPLATE } } as unknown as GameOp, {}), `${op}.${champ}`).toBeNull();
+        if (arg && schema.safeParse(undefined).success) expect(opAvecLArgument({ op, [champ]: arg(ARG_TEMPLATE) } as unknown as GameOp, {}), `${op}.${champ}`).toBeNull();
       }
     }
     expect(porteurs).toEqual(expect.arrayContaining(['exposeDisease.disease', 'topUpAdvantage.amount', 'condition.escapeStrength']));

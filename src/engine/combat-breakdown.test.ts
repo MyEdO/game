@@ -549,17 +549,17 @@ describe('MÊLÉE + Chance : le surnombre survit au re-jet (#1153 L4)', () => {
 describe('COUP DANS LE DOS : le +20 est NOMMÉ à sa cause (#1153 L4, #1218)', () => {
   /** Le +20 du dos tourné est l'entrée `LDB 14 l.62` (`LDB 13 l.171`, `LDB 15 l.68` ; rappel
    *  `LDB 15 l.66`) : il COMPOSE la Difficulté du jet, il n'est pas une chip hors table. */
-  for (const [nom, cible] of [
-    ['cible saine', mk({ id: 'c' })],
-    ['cible À TERRE', mk({ id: 'c', conditions: [{ id: 'a-terre', value: 1 }] as never })],
+  for (const [nom, cible, palier] of [
+    ['cible saine', mk({ id: 'c' }), 'accessible'],
+    ['cible À TERRE', mk({ id: 'c', conditions: [{ id: 'a-terre', value: 1 }] as never }), 'facile'],
   ] as const) {
     it(`${nom} : la Difficulté porte le dos tourné, et la ligne s'explique`, () => {
       const frappeur = mk({ id: 'f', weapons: [sword] });
-      const jete = { ...evaluateTest(33, cibleDuTest(70)), base: 50 };
-      const d = rederivePassiveAttack(frappeur, cible, sword, jete, 'melee', { catalogue: cat }, undefined, false, composeAttack(compositionDuCoupDansLeDos(frappeur, cat), cat)).attackerDetail!;
+      const jete = { ...evaluateTest(33, cibleDuTest(70 + (palier === 'facile' ? 20 : 0))), base: 50 };
+      const d = rederivePassiveAttack(frappeur, cible, sword, jete, 'melee', { catalogue: cat }, undefined, false, composeAttack(compositionDuCoupDansLeDos(frappeur, cible, sword, cat), cat)).attackerDetail!;
       expect(inexplique(d)).toBe(0);
       expect(ligneDe(d.difficultyParts, refDeRegle('fuite'))?.value).toBe(20);
-      expect(d.difficulty, 'le +20 composé tombe sur Accessible').toBe('accessible');
+      expect(d.difficulty, 'les circonstances composent la Difficulté').toBe(palier);
       expect(ligneDe(d.mods, refDeRegle('fuite')), 'plus aucune chip hors table ne porte ce +20').toBeUndefined();
     });
   }

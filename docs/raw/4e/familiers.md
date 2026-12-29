@@ -353,9 +353,9 @@ L'animal devient un Personnage une fois lié. Il n'a ni Capacité de Tir ni Dext
 > **Verbatim** (`ADE3 71 l.11`) : « Each assistant provides the normal +10 bonus (**WFRP** page 155) whether it knows the Skill or not. »
 > **Verbatim** (`ADE3 71 l.15`) : « Companion Traits give the caster access to two Talents. If the listed Talents are already known, add +1 SL. Traits of multiple familiars can be used simultaneously. »
 
-**Omission documentée.** Trois Traits s'achètent et se disent « Sans effet en jeu » à l'offre : *Télépathie animale*, *Messager*, *Partage sensoriel*. Le joueur commande lui-même le familier, qui suit le groupe sur la carte et n'y part jamais seul : il n'y a ni consigne à transmettre, ni message à porter, ni lieu à voir de loin. Les **manières** du maître sont un jeu d'acteur : aucun PNJ n'y réagit, le Test de Calme qui les tait n'aurait rien à éviter.
+**Omission documentée.** Trois Traits s'achètent et se disent « Sans effet en jeu » à l'offre : *Télépathie animale*, *Messager*, *Partage sensoriel*. Le joueur commande lui-même le familier, qui suit le groupe sur la carte et n'y part jamais seul : il n'y a ni consigne à transmettre, ni message à porter. En combat, le groupe voit déjà ce que voit le familier, et le Trait n'ouvre aucun Sort de plus : aucun ne part du corps du familier (`ADE3 71 l.79`). Les **manières** du maître sont un jeu d'acteur : aucun PNJ n'y réagit, le Test de Calme qui les tait n'aurait rien à éviter.
 
-**Non joué encore.** *Invisibilité* (`ADE3 71 l.81`) se dit aussi « Sans effet en jeu » : aucun combattant du jeu ne peut être invisible, ni par ce Trait, ni par un Sort. Le vocabulaire commun aux deux est l'objet de #6222.
+**Lecture maison.** *Invisibilité* (`ADE3 71 l.83`) prend une Action en combat, et se rejoue vingt-quatre heures après la fois précédente. « Se cacher » est l'embuscade : qui n'a pas *Perception de la magie* n'a aucun Test pour repérer le familier invisible, et subit la Surprise sans Test quand aucun autre embusqueur ne lui est visible.
 
 **Implémente :** [État calculé](../implemente.generated.md#4efamiliersce-qu-un-familier-apporte-a-son-maitre)
 

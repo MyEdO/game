@@ -125,8 +125,8 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
     if (!target) return null;
     const cat = catalogueDu(s);
     const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
-    const { attackerDetail, defenderDetail } = p.result ?? {};
-    if (!attackerDetail || !defenderDetail) return jeterLAttaqueEnAttente(get, p, actor, target, attackWeaponOf(resolveTrapping, s.scene, s.battle, actor, target, p, cat), jeterAuDe(cat));
+    const { attackerDetail } = p.result ?? {};
+    if (!attackerDetail) return jeterLAttaqueEnAttente(get, p, actor, target, attackWeaponOf(resolveTrapping, s.scene, s.battle, actor, target, p, cat), jeterAuDe(cat));
     const pose = hydrateAttackTR(attackerDetail, cat);
     const jet = { porteur: actor.id, teste: testeDeLAttaque(s, p, actor, target) };
     const cible = cibleDe(pose);
@@ -190,10 +190,10 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
       if (b) set({ battle: { ...b, movementUsed: Math.max(0, (b.movementUsed ?? 0) - pa.coutPaye.movement) } });
       if (attacker) attacker.aiming = pa.coutPaye.visee; // CRB 036 l.175
     }
-    // Charge : Annuler AVANT tout jet (`result===null`) DÉFAIT le misclic tant que la cible n'a pas répondu
-    // (`chargeUndo`, posé par le geste) — comme annuler un déplacement, mais pour la manœuvre combinée
+    // Charge : Annuler AVANT tout jet (`result===null`) DÉFAIT le misclic tant que rien ne l'a engagé
+    // (`refusDAnnulerLAttaque`) — comme annuler un déplacement, mais pour la manœuvre combinée
     // « déplacement + attaque ». On restaure positions, orientation, Mouvement, Avantage (+1 de charge rendu) et
-    // `chargedThisTurn`. Dé lancé ou cible qui a répondu : la charge est ENGAGÉE, l'Annuler est refusé. LDB 15 l.35 ; LDB 10 l.500
+    // `chargedThisTurn`. LDB 15 l.35
     if (pa.fromCharge) {
       const battle = get().battle;
       if (pa.result || !battle || !pa.chargeUndo) return;
@@ -251,8 +251,8 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Parti
       : dd.competenceSubstituee && substitutionJetee(target, dd.competenceSubstituee, cat);
     const binome = combatants ? bouclierDuBinomeEnDefense(scene, combatants, target, cat) : undefined;
     return weapon.type === 'distance'
-      ? finishRanged(resolveTrapping, attacker, target, weapon, atk2, def, mode, { fige: r.critLocation, ...provenance, emplacement: p.emplacement }, p.distanceTiles, lieu, [], r.parryWeapon, p.defenseEnv, sceneMetresPerTile(scene), compo, retenu, binome, cat)
-      : finishMelee(attacker, target, weapon, atk2, def, mode, { fige: r.critLocation, ...provenance, emplacement: p.emplacement }, lieu, [], p.defenseEnv, dmgProxy, r.parryWeapon, retenu, sub, compo, binome, cat);
+      ? finishRanged(resolveTrapping, attacker, target, weapon, atk2, def, mode, { fige: r.critLocation, ...provenance, emplacement: p.emplacement }, p.distanceTiles, lieu, [], r.parryWeapon, p.defenseEnv, sceneMetresPerTile(scene), compo, retenu, binome, cat, frozenDifficulty(dd))
+      : finishMelee(attacker, target, weapon, atk2, def, mode, { fige: r.critLocation, ...provenance, emplacement: p.emplacement }, lieu, [], p.defenseEnv, dmgProxy, r.parryWeapon, retenu, sub, compo, binome, cat, frozenDifficulty(dd));
   }
   return rederivePassiveAttack(attacker, target, weapon, atk2, weapon.type === 'distance' ? 'distance' : 'melee',
     { fige: r.critLocation, ...provenance, emplacement: p.emplacement, catalogue: cat }, lieu, retenu, compo, dmgProxy);
@@ -270,15 +270,16 @@ const armeDuJet = (s: Jeu & Partial<CatalogueDeLaPartie>, p: AttaqueDue, actor: 
   p.weapon ?? firedWeapon(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s.scene, actor, target, p.weaponUid, s.battle?.combatants, p.harpoonRopeCut, undefined, catalogueDu(s));
 
 /** Pourquoi l'Annuler d'avant le jet est refusé, `null` s'il est offert : la 2ᵉ frappe d'un Maniement de deux armes
- *  (LDB 10 l.767-773) ; un coup au prix payé (`AttaqueDue.suite`) ; une Charge dont la cible a répondu (LDB 15 l.35 ; LDB 10 l.500) ; la frappe
+ *  (LDB 10 l.767-773) ; un coup au prix payé (`AttaqueDue.suite`) ; une Charge dont la cible a répondu, ou dont
+ *  l'approche a dû un Test (LDB 15 l.35 ; LDB 10 l.500 ; LDB 21 l.27) ; la frappe
  *  d'un héros qu'un autre conduit (`ActiveEffect.allegeance`), dont son joueur ne tient que le jet. Lu par `refusDAnnuler` et par
  *  la fenêtre (`fenetreDAttaque`). */
 export function refusDAnnulerLAttaque(s: Jeu, pa: AttaqueDue): RaisonDuRefus | null {
   if (pa.result) return null;
   if (pa.dualSecond) return { motif: 'secondCoupImpose' };
   if (pa.suite) return { motif: 'coupEngage' };
-  if (pa.fromCharge && !pa.chargeUndo) return { motif: 'chargeEngagee' };
   const attaquant = inBattleId(s.battle, pa.attackerId);
   if (attaquant && campDeNature(attaquant) === 'groupe' && effetAgissant(attaquant, 'allegeance')) return { motif: 'pasLaMain', qui: nomDe(attaquant) };
+  if (pa.fromCharge && (!pa.chargeUndo || attaquant?.approcheEprouvee)) return { motif: 'chargeEngagee' };
   return null;
 }

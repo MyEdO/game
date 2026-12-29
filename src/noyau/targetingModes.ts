@@ -83,7 +83,7 @@ import { spellAffinity } from '../engine/polariteDesOps';
 import { apercoit } from '../engine/perception';
 import { campOf } from '../engine/relations';
 import { corpsQuiPorte, depenserLeMouvement, segmentJoue, prendreToutLeMouvement, attackGeomOf, combatGeomOf, pickAttackWeapon } from './mount';
-import { acteursEnJeu, actorIn, inBattleId } from './monde/combatants';
+import { actorIn, inBattleId } from './monde/combatants';
 import { designationOuverte, detenteurDuCiblage } from './targetingHolder';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { ouvrirLEtape } from './rollSeam';
@@ -108,14 +108,13 @@ import { noteApproachMove, frappePiloteeEnAttente } from './combat/tourPilote';
 import {
   placingZoneOf,
   placedZoneValidAt,
-  overcastTargetCandidates,
   castZoneSpell,
   castSpell,
   sortElu,
-  spellSightOf,
   castTargetBlock,
   sortsDissipables,
 } from './combat/incantation';
+import { candidatesDeLIncantation, spellSightOf } from './combat/ciblesDeSurincantation';
 import { commitPlacedZone } from './combat/lancement';
 import { ciblesDuBalayage } from './combat/attaque';
 import { etapeDeProtection } from './combat/protection';
@@ -602,11 +601,10 @@ function dispelAffordance(get: Get, _active: Combatant, target: Combatant): Hove
 function overcastAffordance(get: Get, _active: Combatant, target: Combatant): HoverTargeting {
   const s = get();
   const pc = garanti(incantationEnCours(s), 'incantation', 'incantation surincantée');
-  const pool = acteursEnJeu(s);
   const caster = actorIn(s, pc.casterId);
   const cat = catalogueDu(s);
   const spell = effectiveSpellOf(pc, caster, cat);
-  if (!caster || !spell || !overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, pc.overcast?.range ?? 0, spellSightOf(get), cat).some((c) => c.id === target.id)) return { kind: 'none' };
+  if (!caster || !spell || !candidatesDeLIncantation(s, pc, caster, spell, spellSightOf(get)).some((c) => c.id === target.id)) return { kind: 'none' };
   return { kind: 'ok', line: 'dashed', title: spell.label, skill: testSkillLabel(incantationArcane(), cat), base: 0, mod: 0, dmg: null };
 }
 
@@ -951,12 +949,11 @@ const OVERCAST_MODE = {
   candidates: (get) => {
     const s: Jeu & Partial<CatalogueDeLaPartie> = get();
     const pc = incantationEnCours(s);
-    const pool = acteursEnJeu(s);
     const caster = pc && actorIn(s, pc.casterId);
     const cat = catalogueDu(s);
     const spell = pc && effectiveSpellOf(pc, caster ?? undefined, cat);
     if (!pc || !caster || !spell) return [];
-    return overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, pc.overcast?.range ?? 0, spellSightOf(get), cat);
+    return candidatesDeLIncantation({ ...s, catalogue: cat }, pc, caster, spell, spellSightOf(get));
   },
   commitCombatant: (get, set, _active, id) => {
     const s = get();

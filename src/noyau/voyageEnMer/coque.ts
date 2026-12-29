@@ -27,6 +27,7 @@ import { touchActors } from '../combatOrParty';
 import { faitsDesVivres, navireVise } from '../navireOps';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Applique } from '../../engine/faits';
+import { navireIntact } from '../../engine/seaVoyage';
 
 /** Notifie les abonnés d'une mutation IN-PLACE d'un membre de `party` (héros/`diseases`) — les
  *  appliers de maladie de mer (Scorbut, Mal de mer, Tonneau d'eau) mutent `hero` par référence
@@ -257,8 +258,10 @@ export function setVesselHull(get: Get, set: Set, current: number, max: number):
 /** Inflige `amount` Dégâts à la coque de TRAJET (`hull`, `travelPlan.vehicle`) et PERSISTE aussitôt sur
  *  `vessel.wounds` (#296) — UNE écriture, jamais un `damageHull` orphelin de sa persistance (c'était le
  *  double chemin : certains sites persistaient au coup par coup, d'autres seulement en fin de jour, la
- *  fenêtre entre les deux pouvait écraser une valeur plus fraîche écrite ailleurs, ex. fin de combat naval). */
+ *  fenêtre entre les deux pouvait écraser une valeur plus fraîche écrite ailleurs, ex. fin de combat naval). Aucun à un navire que
+ *  rien ne casse (`navireIntact`), hors une réparation qui cède (`sansDeduction`). ISS 14 l.19 */
 export function damageVesselHull(get: Get, set: Set, hull: Combatant, amount: number, lot: LotDeCoque): EntreeDuJournal[] {
+  if (!lot.sansDeduction && estLeNavireDeCampagne(hull, get().vessel) && navireIntact(get().vessel?.modificateurs, get().gameTime)) return [];
   const j = damageHull(hull, amount, { ...lot, idNeuf: get().forgerUnId });
   persistHullWounds(get, set);
   return j;

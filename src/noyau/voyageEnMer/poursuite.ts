@@ -21,7 +21,7 @@ import { UNDERCREW_DR, capToSuccesMinime } from '../../engine/crewMorale';
 import type { Combatant } from '../../engine/types';
 import type { CascadeStep } from '../pendings/cascade';
 import type { Get, Set } from '../flowTypes';
-import { composeRollLabel, monoStep, choiceStep, openChoice, testeurDOffice, idDansLaSequence } from '../rollSeam';
+import { composeRollLabel, monoStep, choiceStep, openChoice, testeurPrevu, idDansLaSequence } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { ouvrirLesCritiques, rompreAuTestManque } from '../critiqueDeNavire';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -37,6 +37,7 @@ import { effectiveSeaM } from './perils';
 import { startChaseBoarding } from './abordage';
 import { damageVesselHull } from './coque';
 import type { SeaBoarding } from './etat';
+import { navireIntact } from '../../engine/seaVoyage';
 
 /** La Progression du jour laisse au joueur le choix ouvert par MDG 14 l.63 (« vous POUVEZ effectuer un
  *  Test d'équipage AU LIEU d'un Test de Navigation ») : aucune des deux voies ne se prend en silence.
@@ -73,14 +74,14 @@ export function openSeaHalt(get: Get, set: Set, travelDay: TravelRecapDay): void
 
 /** MDG 13 l.288-294 ; MDG 14 l.13/92-96 */
 export function affalerConsequence(get: Get, set: Set, step: CascadeStep): { applique: Applique } | undefined {
-  if (!step.result || step.result.success) return;
+  if (!step.result || step.result.success || navireIntact(get().vessel?.modificateurs, get().gameTime)) return;
   return { applique: ouvrirLesCritiques(get, set, { file: [affalerDe(get().catalogue).failCritLocation] }) };
 }
 
 /** Ce que le Test d'équipage de l'étape `step`, manqué, brise à bord (`rompreAuTestManque`). MDG 13 l.727 */
 export function rompreEnMer(get: Get, set: Set, step: CascadeStep): Applique {
   const coque = get().travelPlan?.vehicle;
-  const applique = coque && step.result && typeof step.meta?.crewTestType === 'string' ? rompreAuTestManque(get, set, coque, step.meta.crewTestType, step.result) : [];
+  const applique = coque && step.result && !navireIntact(get().vessel?.modificateurs, get().gameTime) && typeof step.meta?.crewTestType === 'string' ? rompreAuTestManque(get, set, coque, step.meta.crewTestType, step.result) : [];
   noteSeaLine(get, set, applique);
   return applique;
 }
@@ -182,12 +183,12 @@ export function startSeaPursuit(get: Get, set: Set, b: SeaBoarding): void {
 }
 
 /** PORTEUR d'une décision de BORD (interpellation pirate, tribut) : celui qui mènerait la manœuvre —
- *  le testeur d'office de la barre (`helmSkill`), à défaut le premier vivant. La porte de choix exige un
+ *  celui que l'équipage propose à la barre (`helmSkill`), à défaut le premier vivant. La porte de choix exige un
  *  porteur : sans lui, aucun siège ne la tient et elle se résout sur place à son `defaultChoice` (`openChoice`). */
 export function seaDecider(get: Get): string {
   const party = get().party;
   const helm = helmSkill(get);
-  return testeurDOffice({ membres: party, sansSoutien: true }, { skill: helm }, 'decideur', get().catalogue)?.actor.id ?? party.find((h) => !h.dead)?.id ?? '';
+  return testeurPrevu({ membres: party, sansSoutien: true }, { skill: helm }, get().catalogue)?.id ?? party.find((h) => !h.dead)?.id ?? '';
 }
 
 /** NAVIRE HOSTILE en vue (op `navireHostile`) : il n'approche que s'il juge le navire de campagne vulnérable —

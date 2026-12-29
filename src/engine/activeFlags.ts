@@ -13,7 +13,7 @@
  * La durée de vie (rounds/horloge) est celle de l'ActiveEffect porteur (entretien existant).
  */
 import type { RelanceOfferte } from './tests';
-import type { ActiveEffect, Combatant } from './types';
+import type { ActiveEffect, Combatant, ContexteDeTest } from './types';
 import { effetsAgissants } from './suspension';
 
 export type ActiveFlag = 'freeReroll' | 'ignoreStatePenalties' | 'sansEffetDEtat' | 'suffocates' | 'noBreath' | 'noHunger' | 'maladresseIgnoree' | 'premierCoupAmorti' | 'mortSuspendue' | 'vivresAssures' | 'eauAssuree' | 'penalitesDeStatutIgnorees' | 'critiqueFatal' | 'deuxJetsUneFois';
@@ -40,20 +40,20 @@ export const relanceDeTable = (c: Combatant, tableId: string): boolean =>
   effetsAgissants(c).some((e) => e.regimeDeRelance?.tables?.some((id) => id === tableId));
 
 /** Ce qu'une relance gratuite lit du jet, hors de sa Compétence : l'attaque qu'il porte, manquée ou non, s'il est déjà
- *  relancé, le Trait Psychologique (id) auquel il résiste, et le Domaine (id) du Sort dont il sert le lancer. PDTC 35 l.13 ;
+ *  relancé, le Trait Psychologique (id) auquel il résiste, le Domaine (id) du Sort dont il sert le lancer, et son contexte. PDTC 35 l.13 ; EDOC 13 l.481 ;
  *  LDB 12 l.40 ; HEPG 09 l.158 ; HEPG 40 */
-export interface JetARelancer { readonly attaque?: { readonly manquee: boolean }; readonly relance?: boolean; readonly psych?: string; readonly domaine?: string; readonly enVoyage?: boolean; readonly dAutrui?: boolean }
+export interface JetARelancer { readonly attaque?: { readonly manquee: boolean }; readonly relance?: boolean; readonly psych?: string; readonly domaine?: string; readonly enVoyage?: boolean; readonly dAutrui?: boolean; readonly contexte?: ContexteDeTest }
 
 /** L'effet de relance gratuite de `c` qui vaut pour un Test de la Compétence `competence` (id), raté si `echec`, le jet
  *  `jet` : un effet sans restriction vaut pour tout Test, un effet sans
  *  `relanceSurEchecSeulement` pour un Test réussi comme raté ; borné aux attaques, il lit celle qui manque comme un échec ;
- *  à cadence, il ne relance pas un Test déjà relancé ni deux fois au même Round. D'abord celui qui se rouvre à chaque Test
+ *  à cadence, il ne relance pas un Test déjà relancé ni deux fois au même Round ; à `cout`, il ne relance pas le Test qui le paie. D'abord celui qui se rouvre à chaque Test
  *  sans rien coûter, puis le plus étroit, restreint au Domaine, à l'échec puis à des Compétences, qu'une relance étroite ne brûle pas une
- *  plus large. LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101 ; PDTC 35 l.13 ; LDB 12 l.40 ; HEPG 09 l.158 ; HEPG 40 */
+ *  plus large. LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101 ; PDTC 35 l.13 ; LDB 12 l.40 ; HEPG 09 l.158 ; HEPG 40 ; EDOC 13 l.481 */
 export function relanceGratuite(c: Combatant, competence: string | undefined, echec: boolean, jet: JetARelancer = {}): ActiveEffect | undefined {
   const valent = effetsAgissants(c).filter((e) => {
     const regime = e.regimeDeRelance;
-    if (!e.freeReroll || e.relanceContreLui || regime?.jouee || (regime?.cadence && jet.relance) || (regime?.attaque && !jet.attaque) || (regime?.enVoyage ? !jet.enVoyage : jet.dAutrui)) return false;
+    if (!e.freeReroll || e.relanceContreLui || regime?.jouee || (regime?.cadence && jet.relance) || (regime?.cout && jet.contexte === 'coutDeRelance') || (regime?.attaque && !jet.attaque) || (regime?.enVoyage ? !jet.enVoyage : jet.dAutrui)) return false;
     return (echec || !e.relanceSurEchecSeulement || (!!regime?.attaque && !!jet.attaque?.manquee))
       && (!e.domainesDeRelance || (jet.domaine !== undefined && e.domainesDeRelance.includes(jet.domaine)))
       && (!e.competencesDeRelance || (competence !== undefined && e.competencesDeRelance.includes(competence)))

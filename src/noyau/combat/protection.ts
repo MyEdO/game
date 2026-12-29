@@ -21,6 +21,7 @@ import { membreAuTest, possesses } from '../../engine/skills';
 import { porteurParId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
+import { decelableEnEmbuscade } from '../../engine/perception';
 import { campOf } from '../../engine/relations';
 import { isOutOfAction, COND } from '../../engine/conditions';
 import { idsDuNoeud } from '../../engine/disease';
@@ -30,7 +31,7 @@ import { runCombatFlow, rollFrozenOpposedAttacker, sujetDeLOpposition, frozenOpp
 import { gardesQuiVoient, sentinelleQuiAlerte } from './sentinelle';
 import { prevenirLesGraveurs, signalDUnRodeur, sonnerLAlerte } from './entreeDansLAura';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
-import { surfaceDuJet, monoStep, idDansLaSequence } from '../rollSeam';
+import { groupeDUnSeul, surfaceDuJet, monoStep, idDansLaSequence } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { entreeDeSansObjet } from '../../engine/journal';
 import { conditionsTenues } from '../soldeDuJet';
@@ -58,7 +59,7 @@ const testDeLaGarde = ({ skill, difficulty }: NonNullable<ReturnType<typeof gard
 const etapeDeGarde = (get: Get, auteur: Combatant, { label, tests, stake }: { label: PlayerText; tests: readonly (TestIds & { difficulty: Difficulty })[] | TestDAgir['tests']; stake: ReturnType<typeof stakeRef> }, meta: CascadeStepMeta): BuiltCascadeStep | undefined =>
   monoStep({
     id: idDansLaSequence(get, 'protection'), kind: 'protection', label, stake, meta,
-    groupe: { membres: [auteur], impose: auteur, sansSoutien: true }, test: tests.map(({ difficulty, ...test }) => ({ test, difficulty: () => difficulty })), difficulty: tests[0].difficulty,
+    groupe: groupeDUnSeul(auteur), test: tests.map(({ difficulty, ...test }) => ({ test, difficulty })), difficulty: tests[0].difficulty,
     ...(meta.coupRetenu || meta.sortRetenu?.enZone ? {} : { annulable: {} }),
   }, get().catalogue);
 
@@ -88,7 +89,7 @@ export function manquerLActeHostile(get: Get, set: SetFn, step: CascadeStep): Ap
 
 /** Surprise au début du combat (LDB 13 l.52-81) : le camp pris en EMBUSCADE (`surprisedSide`) subit UN
  *  Test opposé de Discrétion/Perception (l.77) — la Discrétion la plus FAIBLE des embusqueurs, jetée UNE
- *  fois, contre TOUS les guetteurs. Ce jet unique (`rollFrozenOpposedAttacker`) est le FREEZE partagé par
+ *  fois, contre TOUS les guetteurs ; celui qui ne peut repérer aucun embusqueur (`decelableEnEmbuscade`) est surpris sans Test (ADE3 71 l.83). Ce jet unique (`rollFrozenOpposedAttacker`) est le FREEZE partagé par
  *  les deux voies : les guetteurs pilotés par un humain forment UNE bande (étape BATCH `testDeclencheEnBande`,
  *  une rangée influençable par guetteur dans la MÊME fenêtre) ; les autres (ennemi embusqué, héros en cadence
  *  auto) passent par l'exécuteur cadence-aware (`runCombatFlow`, jet inline) avec le MÊME freeze en
@@ -124,7 +125,10 @@ export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'e
   // VDM 04 l.495
   if (!ambushers.every((c) => possesses(c, { id: 'discretion' }, cat))) return;
   // LDB 13 l.77
-  const sneak = garanti(membreAuTest(ambushers, { skill: { id: 'discretion' } }, 'plusFaible', cat), 'embuscade', 'embusqueur');
+  // ADE3 71 l.83
+  const flaire = (garde: Combatant): boolean => ambushers.some((c) => decelableEnEmbuscade(garde, c, cat));
+  const decelables = ambushers.filter((c) => surprised.some((garde) => decelableEnEmbuscade(garde, c, cat)));
+  const sneak = garanti(membreAuTest(decelables.length ? decelables : ambushers, { skill: { id: 'discretion' } }, 'plusFaible', cat), 'embuscade', 'embusqueur');
   // Conséquence d'une défaite du guetteur : l'État Surpris. Vigilance (talent `vigilance`) interpose AVANT un
   // Test de Perception (+0) cadence-aware — réussite = pas de Surprise, échec = Surpris.
   // `sense` NON posé sur les deux Tests ci-dessous (Surprise ET Vigilance) — DÉCISION, pas un oubli :
@@ -148,16 +152,16 @@ export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'e
   // UN SEUL jet d'embusqueur pour toute l'embuscade (l.77) : tiré ici, partagé par la bande et les inlines.
   const whenHolds = conditionsTenues(get());
   const aT = rollFrozenOpposedAttacker(sneak, sujetDeLOpposition(opposition), difficulty, whenHolds, cat);
-  const veille = sentinelleQuiAlerte(get, surprised, sneak, { aT, test: { skill: { id: 'discretion' } } }, difficulty, cat);
+  const veille = sentinelleQuiAlerte(get, surprised.filter(flaire), sneak, { aT, test: { skill: { id: 'discretion' } } }, difficulty, cat);
   enfilerAuJournal(get, set, veille.entrees, sneak.id);
   const aSurprendre = veille.alerte ? [] : surprised.filter((c) => !voyants.some((v) => v.garde === c));
   // SURFACE (#1262), pas affordance locale : le guetteur d'un AUTRE siège entre dans la bande — c'est SON
   // joueur qui roulera sa rangée.
-  const bande = aSurprendre.filter((c) => surfaceDuJet(get, c.id));
+  const bande = aSurprendre.filter((c) => flaire(c) && surfaceDuJet(get, c.id));
   const step = bande.length ? frozenOpposedBatchStep(bande, avecLeContexteDEtat({ test, reussite: branches.onSuccess, echec: branches.onFail }, cat).test, branches, EMPTY_FLOW, sneak, aT, whenHolds, cat, get().scene?.environment, faitsDuLieu(get)) : undefined;
   if (step) pushCombatStep(set, step);
   for (const c of aSurprendre.filter((x) => !bande.includes(x))) {
-    runCombatFlow({ get, set, target: c, caster: sneak, label: 'Surprise', opposedFreeze: aT }, testFlow<Effect>(test, branches.onSuccess, branches.onFail));
+    runCombatFlow({ get, set, target: c, caster: sneak, label: 'Surprise', opposedFreeze: aT }, flaire(c) ? testFlow<Effect>(test, branches.onSuccess, branches.onFail) : onLose);
   }
   // Inline (embusqué ennemi / héros auto) : les lignes partent dans la file différée → on les folde dans le
   // journal de combat. Le héros manuel suspend (cascade) et n'en pousse aucune.

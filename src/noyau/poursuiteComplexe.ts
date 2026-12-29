@@ -23,10 +23,9 @@ import { itemLabel } from '../engine/items/don';
 import { retirerLesUnites } from '../engine/items/inventaire';
 import { entreeDeCompte, entreeDeGeste, entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
-import { maxBy } from '../engine/pick';
 import type { PursuitPolicy, RuptureDeCombat } from '../engine/pursuit';
 import { testDeRegle } from '../engine/reglesChiffrees';
-import { peutTenter, testValue, type TestDesigne } from '../engine/skills';
+import { membreAuTest, peutTenter, testValue, type TestDesigne } from '../engine/skills';
 import { reprendreSonSouffle, suffocationTick } from '../engine/suffocation';
 import { getTestPolicy } from '../engine/testPolicy';
 import { estJete, type JetPose } from '../engine/tests';
@@ -43,7 +42,7 @@ import { applyLeafOps } from './effets/ops';
 import { MAIN_RENDUE } from './effets/marche';
 import { touchActors } from './combatOrParty';
 import {
-  competenceDe, drDePoursuite, FIN_DE_POURSUITE, milieuxDeLaCourse, monture, mouvementDeCourse, mouvementPar, porteurs, rangeeDeCourse,
+  alaCourse, competenceDe, drDePoursuite, FIN_DE_POURSUITE, milieuxDeLaCourse, monture, mouvementDeCourse, mouvementPar, porteurs, rangeeDeCourse,
   roleDansLaPoursuite, type CampsDePoursuite, type JeuLu,
 } from './coureurs';
 import type { Get, Set } from './flowTypes';
@@ -61,7 +60,7 @@ import {
   vehiculeAuPas,
   vehiculeHorsDUsage,
 } from './problemeDeVehicule';
-import { bandStep, choiceStep, dieStep, displayStep, idDansLaSequence, monoStep, sourceSansDe, stepPrecision, tableStep } from './rollSeam';
+import { bandStep, choiceStep, dieStep, displayStep, groupeDUnSeul, idDansLaSequence, monoStep, sourceSansDe, stepPrecision, tableStep } from './rollSeam';
 import {
   SEQUENCE_HARD_MAX_ROUNDS,
   type MancheClose,
@@ -77,8 +76,8 @@ import { jetSurfaced, siegeDe } from './sieges';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
-/** Ce qu'une fenêtre met en jeu, dans l'ordre où un Round les joue ; la rupture ne s'ouvre qu'au départ. */
-const PHASES = ['rupture', 'tirage', 'course', 'obstacles', 'creation', 'rattrapage', 'epuisement'] as const;
+/** Ce qu'une fenêtre met en jeu, dans l'ordre où un Round les joue ; les rênes et la rupture ne s'ouvrent qu'au départ. */
+const PHASES = ['attelage', 'rupture', 'tirage', 'course', 'obstacles', 'creation', 'rattrapage', 'epuisement'] as const;
 type Phase = (typeof PHASES)[number];
 
 /** La charge utile d'une poursuite complexe. */
@@ -126,7 +125,7 @@ declare module './sequenceContract' {
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  'courseRupture', 'courseRound', 'courseRelevement', 'courseLiberation', 'courseEtreinte', 'courseCalme', 'courseNoyade', 'courseVehicule', 'courseControle',
+  'courseAttelage', 'courseRupture', 'courseRound', 'courseRelevement', 'courseLiberation', 'courseEtreinte', 'courseCalme', 'courseNoyade', 'courseVehicule', 'courseControle',
   'coursePerception', 'courseDevantLObstacle', 'courseFranchir', 'courseEpreuve', 'courseCasse', 'courseRattrapage', 'courseCreer', 'courseChercher', 'coursePoser', 'courseEpuisement',
   'courseRelancer', 'courseObstacle', 'courseDistance', 'courseTrouver',
 ] as const;
@@ -252,20 +251,41 @@ function subirLObstacle(get: Get, set: Set, id: string, ops: readonly GameOp[], 
 
 /** Le Test imposé au seul `actor`, sous le temps qu'il subit (`tempsSubiPar`), sa `ligne` jointe. EDOC 08 l.82 */
 const testDe = <L extends object>(get: Get, actor: Combatant, ligne?: L) =>
-  ({ groupe: { membres: [actor], impose: actor, sansSoutien: true as const }, ligne: { temps: (h: Combatant) => tempsSubiPar(get(), h.id), ...ligne } });
+  ({ groupe: groupeDUnSeul(actor), ligne: { temps: (h: Combatant) => tempsSubiPar(get(), h.id), ...ligne } });
 
 const stupefiant = (r: JetPose, cat: Catalogue): boolean => !r.success && r.sl <= -getTestPolicy(cat).paliers.stupefiant;
 const impressionnant = (r: JetPose, cat: Catalogue): boolean => !r.success && r.sl <= -getTestPolicy(cat).paliers.impressionnant;
 
 // ── L'OUVERTURE ──────────────────────────────────────────────────────────────────────────────────
 
-/** Le véhicule que mène le groupe en route : ses bêtes entrent dans la course, le meilleur cocher y court pour tous.
+/** Ceux de `bord` qui peuvent mener l'attelage. LDB 09 l.30 */
+const cochers = (s: JeuLu, bord: readonly Combatant[]): Combatant[] => bord.filter((h) => peutTenter(alaCourse(h), CONDUITE_D_ATTELAGE, catalogueDu(s)));
+
+/** Les occupants du véhicule de la course `p`, son cocher en tête. */
+const occupants = (s: JeuLu, p: CourseEnPoints): Combatant[] =>
+  (p.attelage ? [p.attelage.cocher, ...p.attelage.passagers] : []).flatMap((id) => porteurParId(s, id) ?? []);
+
+/** La course `p`, l'attelage mené par `id` à la place de son cocher. */
+function auxRenes(p: CourseEnPoints, id: string): CourseEnPoints {
+  const { attelage } = p;
+  if (!attelage || attelage.cocher === id) return p;
+  const { cocher: avant, passagers } = attelage;
+  const releve = <T extends { id: string }>(cs: T[]): T[] => cs.map((c) => (c.id === avant ? { ...c, id } : c));
+  const { [avant]: position, ...positions } = p.positions;
+  return {
+    ...p, fuyards: releve(p.fuyards), poursuivants: releve(p.poursuivants), positions: { ...positions, [id]: position },
+    auPas: p.auPas.map((x) => (x === avant ? id : x)), attelage: { ...attelage, cocher: id, passagers: [avant, ...passagers.filter((x) => x !== id)] },
+  };
+}
+
+/** Le véhicule que mène le groupe en route : ses bêtes entrent dans la course, un cocher y court pour tous, le
+ *  meilleur d'abord (`etapeDesRenes`).
  *  AA 10 l.328, l.418 */
 function atteler(s: JeuLu, camps: CampsDePoursuite): Pick<CourseEnPoints, 'fuyards' | 'poursuivants' | 'attelage'> {
   const cat = catalogueDu(s);
   const role = roleDansLaPoursuite(s, camps) === 'fleeing' ? 'fuyards' : 'poursuivants';
   const bord = s.travelPlan?.vehicle && camps.skill === competenceDe(s, 'a-l-attelage') ? porteurs(s, camps, camps[role]) : [];
-  const cocher = maxBy(bord.filter((h) => peutTenter(h, CONDUITE_D_ATTELAGE, cat)), (h) => testValue(h, CONDUITE_D_ATTELAGE, undefined, cat))?.item;
+  const cocher = membreAuTest(cochers(s, bord), CONDUITE_D_ATTELAGE, 'meilleur', cat);
   if (!cocher) return { fuyards: camps.fuyards, poursuivants: camps.poursuivants };
   return {
     fuyards: camps.fuyards, poursuivants: camps.poursuivants, [role]: camps[role].filter((c) => c.id === cocher.id),
@@ -288,6 +308,9 @@ function ouvrirLeRound(s: JeuLu, p: CourseEnPoints, round: number): CourseEnPoin
   const q: CourseEnPoints = { ...p, round, arretes: [], reste: {}, obstacles: p.obstacles.filter((o) => o.position >= dernier) };
   return { ...q, phase: aSemer(s, q).length ? 'tirage' : 'course' };
 }
+
+/** La course `p` part : par la Fuite de qui a rompu le combat, sinon par son premier Round. AA 10 l.434 */
+const partir = (s: JeuLu, p: CourseEnPoints): CourseEnPoints => (p.rompu ? { ...p, phase: 'rupture', round: 0 } : ouvrirLeRound(s, p, 1));
 
 /** Les deux dés de la route : l'Obstacle qui attend, et à combien de points devant la proie de tête. */
 function etapesDeLaRoute(get: Get, p: CourseEnPoints): (BuiltCascadeStep | undefined)[] {
@@ -323,7 +346,8 @@ export function ouvrirLaPoursuiteComplexe(get: Get, set: Set, camps: CampsDePour
     auPas: attelage.attelage && s.travelPlan && vehiculeAuPas(s.travelPlan, catalogueDu(s)) ? [attelage.attelage.cocher] : [], aPied: [], enlises: {}, depasses: {},
     figurants: [], prochain: 1,
   };
-  const enRoute: CourseEnPoints = rompu?.rupture.voie === 'fuite' ? { ...p, phase: 'rupture', round: 0, rompu: { id: rompu.id, coup: !rompu.rupture.sansCoup } } : ouvrirLeRound(s, p, 1);
+  const partie: CourseEnPoints = rompu?.rupture.voie === 'fuite' ? { ...p, rompu: { id: rompu.id, coup: !rompu.rupture.sansCoup } } : p;
+  const enRoute: CourseEnPoints = FENETRES.attelage.due(s, partie) ? { ...partie, phase: 'attelage' } : partir(s, partie);
   s.ecrireAuJournal(entreeDeJalon({ flux: 'poursuite', moment: 'ouverture', role: roleDansLaPoursuite(s, p), distance: distanceDeLaCourse(p), evasion }));
   startSequence(get, set, { definition: POURSUITE_COMPLEXE, parametres: { maxRounds: SEQUENCE_HARD_MAX_ROUNDS }, chargeUtile: enRoute });
 }
@@ -361,7 +385,7 @@ function etapesDeLaCourse(get: Get, p: CourseEnPoints): (BuiltCascadeStep | unde
   const s = get();
   const cat = catalogueDu(s);
   const ordre = tous(s, p).filter((c) => !horsDeCourse(c, cat)).sort((a, b) => comparerEn4e(a.h, b.h, cat));
-  const rangees = ordre.filter((c) => libre(c, cat)).map((c) => rangeeDeCourse(s, c.h, c.role, c.skill, { propre: c.teste, difficulty: difficulteDeCourse(s, c, mouvementDe(s, c)) }));
+  const rangees = ordre.filter((c) => libre(c, cat)).map((c) => rangeeDeCourse(s, c.h, c.role, c.skill, { ...(c.teste ? { voies: [c.teste] } : {}), difficulty: difficulteDeCourse(s, c, mouvementDe(s, c)) }));
   return [
     ...ordre.filter((c) => gene(c, cat)).map((c) => etapeDeLEntrave(get, c)),
     bandStep({
@@ -523,8 +547,23 @@ function etapesDeLaRupture(get: Get, p: CourseEnPoints): (BuiltCascadeStep | und
   }, cat)];
 }
 
+/** Qui mène l'attelage de la course, parmi ses occupants qui le peuvent ; le cocher proposé en porte le choix. AA 10 l.328 */
+function etapeDesRenes(get: Get, p: CourseEnPoints): BuiltCascadeStep | undefined {
+  const s = get();
+  const { cocher } = garanti(p.attelage, 'poursuite', 'attelage de la course');
+  return choiceStep({
+    ...carte(get, 'courseAttelage', cocher), actorId: cocher, label: t('step.course.renes'),
+    options: cochers(s, occupants(s, p)).map((h) => ({ key: h.id, label: nomDe(h), detail: t('opt.course.renesDetail', { valeur: testValue(h, CONDUITE_D_ATTELAGE, undefined, catalogueDu(s)) }) })),
+    defaultChoice: cocher, stakeRule: { category: 'regles', id: 'poursuite' },
+  });
+}
+
 /** Ce que chaque phase ouvre, et ce qui la rend due. */
 const FENETRES: Record<Phase, { due: (s: JeuLu, p: CourseEnPoints) => boolean; etapes: (get: Get, p: CourseEnPoints) => (BuiltCascadeStep | undefined)[] }> = {
+  attelage: {
+    due: (s, p) => { const [cocher, ...autres] = occupants(s, p); return !!cocher && jetSurfaced(s, cocher) && cochers(s, autres).length > 0; },
+    etapes: (get, p) => [etapeDesRenes(get, p)],
+  },
   rupture: { due: () => false, etapes: etapesDeLaRupture },
   tirage: { due: () => false, etapes: etapesDeLaRoute },
   course: { due: () => true, etapes: etapesDeLaCourse },
@@ -574,6 +613,7 @@ function clore({ get, seq, mancheClose }: SequenceCloseCtx<CourseEnPoints>): Seq
   const s = get();
   const log: EntreeDuJournal[] = [];
   let p = seq.chargeUtile;
+  if (p.phase === 'attelage') return { suite: 'poursuivre', chargeUtile: partir(s, p) };
   if (p.phase === 'tirage') return { suite: 'poursuivre', chargeUtile: semerLaRoute(s, p, mancheClose) };
   if (p.phase === 'course' || p.phase === 'obstacles') {
     const deplaces = libres(s, p).map((c) => c.h.id).filter((id) => !p.arretes.includes(id));
@@ -742,6 +782,11 @@ const prisDe = (get: Get, step: CascadeStep): Combatant => garanti(porteurParId(
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
+    /** AA 10 l.328 */
+    courseAttelage: (get, set, step) => {
+      const { chosen } = step;
+      if (chosen !== undefined) changer(get, set, (p) => auxRenes(p, chosen));
+    },
     /** AA 10 l.434 */
     courseRupture: auTest((get, set, step, r, id) => {
       const s = get();
@@ -982,7 +1027,7 @@ export const TABLES = {
       const autre = competenceDe(s, allure === 'enSelle' ? 'a-l-attelage' : 'en-selle');
       const persuader = monoStep({
         ...carte(get, 'courseRelancer', id), id: `${step.id}-relancer`, label: t('step.course.relancer', { nom: nomDe(corps) }), ...testDe(get, coureur(get, id).h),
-        test: relancer.filter((v) => v.skill.id === skill || v.skill.id !== autre).map((v) => ({ test: { skill: v.skill }, difficulty: () => v.difficulty })), difficulty: relancer[0].difficulty, stake: enjeu(cat),
+        test: relancer.filter((v) => v.skill.id === skill || v.skill.id !== autre).map((v) => ({ test: { skill: v.skill }, difficulty: v.difficulty })), difficulty: relancer[0].difficulty, stake: enjeu(cat),
       }, cat);
       return { applique, insert: inserer(persuader) };
     }),

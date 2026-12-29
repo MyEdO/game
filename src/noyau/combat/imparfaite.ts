@@ -17,6 +17,7 @@ import { aUnePasseDuLanceur, evalCondition, spellFlowFor, lierLesTirages } from 
 import { combatConditionCtx } from './flowEval';
 import { faitsDuLieu } from '../faitsDuLieu';
 import { applyOps } from '../../engine/ops';
+import { hebergerLesCibles } from '../combatPlacement';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { FormuleSansTirage } from '../../engine/ops/formules';
 import { gainCorruption, crochetsDeCorruption } from '../corruptionFlow';
@@ -258,8 +259,8 @@ export function jouerLeSortLance(get: Get, set: SetFn, caster: Combatant, target
   const affects = filtreHorsPoseDuSort(spell);
   const apresSaPose = agitApresSaPose(spell);
   const centreDirect = centreDirectDeLaZone(get, spell, caster, target);
-  const cibles = apresSaPose ? [] : (couvertsHorsCombat(get(), caster, spell, 0, { sl }) ?? [target, ...voisins])
-    .filter((c) => !affects || evalCondition(affects, combatConditionCtx(c, { caster, now: get().gameTime, centreDeZone: centreDirect, issue: issueDeMarge(sl) }, faitsDuLieu(get))));
+  const cibles = apresSaPose ? [] : hebergerLesCibles(get, set, (couvertsHorsCombat(get(), caster, spell, 0, { sl }) ?? [target, ...voisins])
+    .filter((c) => !affects || evalCondition(affects, combatConditionCtx(c, { caster, now: get().gameTime, centreDeZone: centreDirect, issue: issueDeMarge(sl) }, faitsDuLieu(get)))));
   const aire = aireDuSort(get, caster, spell, centreDirect, 0);
   const duree = dureeDuLancer(get, caster, spell, sl);
   const lignes = cibles.flatMap((cible) => runCastFlow(get, set, cible, caster, spellFlowFor(spell.effects, 'target'),

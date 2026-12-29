@@ -14,6 +14,10 @@ import { porteeEnCases } from '../engine/grid';
 import { echelleDe } from '../geometry/grid';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatantsWithinRadius } from './monde/combatGeometry';
+import { sceneDuLieu as sceneDeLaPlace } from './monde/registreDesScenes';
+import { lieuxALaRonde } from './milieuxDeLaCarte';
+import { lieuDuGroupe, nomDuLieu } from './worldMap';
+import type { IdDeLieu } from '../lib/idDeLieu';
 
 /** `lanceur` se tient-il dans le rayon du phénomène `occ`, que rien ne borne sans `radiusM`. TT 11 l.444 */
 function dansSonRayon(etat: Pick<Jeu, 'scene' | 'battle' | 'partyPos'> & { readonly catalogue?: Catalogue }, occ: NonNullable<MagicEnvironment['phenomena']>[number], lanceur: Combatant): boolean {
@@ -22,6 +26,19 @@ function dansSonRayon(etat: Pick<Jeu, 'scene' | 'battle' | 'partyPos'> & { reado
   if (rayon === undefined) return true;
   const ici = etat.battle ? lanceur.pos : etat.partyPos;
   return !!ici && !!occ.case && combatantsWithinRadius(etat.scene, occ.case, undefined, porteeEnCases(valeurSansTirage(rayon, lanceur, cat), echelleDe(etat.scene)), [{ ...lanceur, pos: ici }], () => true).length > 0;
+}
+
+/** Les autres lieux de la carte où se dresse l'un des phénomènes `ids`, quand le lieu du groupe en a un, hors combat. HEPG 42 l.231 */
+export function lieuxAuPhenomene(s: Pick<Jeu, 'scene' | 'battle' | 'worldMap'> & Parameters<typeof lieuDuGroupe>[0], ids: readonly string[]): { id: IdDeLieu; label: string }[] {
+  const ici = lieuDuGroupe(s)?.id;
+  const la = s.battle ? [] : (s.worldMap?.places ?? []).filter((p) => sceneDeLaPlace(s.scene, p)?.magie?.phenomena?.some((x) => ids.includes(x.id)));
+  return la.some((p) => p.id === ici) ? la.filter((p) => p.id !== ici).map((p) => ({ id: p.id, label: nomDuLieu(s.worldMap, p.id) })) : [];
+}
+
+/** Les phénomènes que déclarent les scènes des lieux à `km` au plus de celui du groupe (`lieuxALaRonde`). Lustria 53 l.136 */
+export function phenomenesALaRonde(s: Pick<Jeu, 'scene' | 'worldMap'> & Parameters<typeof lieuDuGroupe>[0], km: number): string[] {
+  const ici = lieuDuGroupe(s)?.id;
+  return s.worldMap && ici ? lieuxALaRonde(s.worldMap, ici, km).flatMap((p) => sceneDeLaPlace(s.scene, p)?.magie?.phenomena?.map((x) => x.id) ?? []) : [];
 }
 
 type EtatDuLieu = Pick<Jeu, 'scene' | 'interlude' | 'enSceneDepuis' | 'travelPlan' | 'travelRecap'>;
@@ -49,9 +66,12 @@ export function magieDuLieu(etat: EtatDuLieu & Pick<Jeu, 'battle' | 'party' | 'p
     ...effetsAgissants(lanceur).filter((e) => !e.phenomene?.auLieu),
     ...presents.flatMap((c) => effetsAgissants(c).filter((e) => e.phenomene?.auLieu)),
   ].flatMap((e) => e.phenomene ?? []);
-  if (!effets.length) return lieu;
+  const flux = etat.battle?.fluxMagique;
+  if (!effets.length && flux === undefined) return lieu;
   return {
     ...lieu,
+    ...(flux === undefined ? {} : { flux }),
+    ...(effets.some((x) => x.fluxSansMaitre) ? { fluxSansMaitre: true as const } : {}),
     poses: effets.flatMap(({ pose }) => pose ?? []),
     neutralises: effets.flatMap(({ neutralise }) => neutralise ?? []),
   };

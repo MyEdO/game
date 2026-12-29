@@ -189,8 +189,8 @@ export function lighthouseSpotDifficulty(milles: number, clocher: boolean, cat: 
 
 /** Bonus d'ORIENTATION une fois le repère perçu : phare → « premier chiffre » de Savoir (Océans)
  *  (MDG 13 l.335, via `savoirOceansBonus`) ; clocher → +2 DR forfaitaires (MDG 13 l.351). PUR. */
-export function lighthouseOrientationDR(navigator: Combatant, clocher: boolean, cat: Catalogue = catalogueDuProcessus()): number {
-  return clocher ? navigationMaritime(cat).phares.clocher.orientationDR : savoirOceansBonus(navigator, cat);
+export function lighthouseOrientationDR(navigator: Combatant | undefined, clocher: boolean, cat: Catalogue = catalogueDuProcessus()): number {
+  return clocher ? navigationMaritime(cat).phares.clocher.orientationDR : navigator ? savoirOceansBonus(navigator, cat) : 0;
 }
 
 // ── Longs voyages : milles par jour (MDG 15 l.53-78) ──────────────────────────────────────────────

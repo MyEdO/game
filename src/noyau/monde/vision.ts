@@ -58,6 +58,8 @@ export interface Viewer {
   darkTiles: number;
   extensionTiles?: number;
   seesInDark?: boolean;
+  /** L'obscurité magique à percer, où il ne voit rien (`tenebresAPercer`). VDM 04 l.434 */
+  tenebres?: readonly PartDeZone[];
   /** Le voile de sa vue (`voileDuLieu`), aucun absent. */
   voile?: VoileDeVue;
 }
@@ -257,14 +259,17 @@ export function hauteurDeLaFlamme(scene: Scene, s: Pick<LightSource, 'pos' | 'z'
   return (scene.deplacement === 'libre' ? coteDuPied(scene, pied, cat) : hauteurDe(scene, pied)) + FLAME_LIFT_M;
 }
 
-/** Les flammes nues de `c` qui portent à `max` mètres au plus (op `light`, `feu`) : les objets qu'il tient ou porte, et ses effets. ISS 12 l.10-28 */
-export const flammesNuesDe = (c: Combatant, max = Infinity): { objets: ItemInstance[]; effets: ActiveEffect[] } => ({
-  objets: (c.items ?? []).filter((it) => isHeld(c, it) && passifsDeLaFiche(it).some((op) => op.op === 'light' && op.feu && op.radiusM <= max)),
+/** L'état de l'objet `it` éteint-il sa flamme (`etatsDObjet.sansFlamme`) ? DPG 25 l.83 ; LDB 47 l.107 */
+const flammeEteinte = (it: { etat?: ItemInstance['etat'] }, cat: Catalogue): boolean => !!entreeDe('etatsDObjet', it.etat?.id, cat)?.sansFlamme;
+
+/** Les flammes nues de `c` qui portent à `max` mètres au plus (op `light`, `feu`) : les objets qu'il tient ou porte, allumés, et ses effets. ISS 12 l.10-28 */
+export const flammesNuesDe = (c: Combatant, cat: Catalogue, max = Infinity): { objets: ItemInstance[]; effets: ActiveEffect[] } => ({
+  objets: (c.items ?? []).filter((it) => isHeld(c, it) && !flammeEteinte(it, cat) && passifsDeLaFiche(it).some((op) => op.op === 'light' && op.feu && op.radiusM <= max)),
   effets: (c.activeEffects ?? []).filter((e) => e.light?.feu && e.light.radiusM <= max),
 });
 
 /** `c` porte-t-il une flamme nue ? */
-export const porteUneFlamme = (c: Combatant): boolean => Object.values(flammesNuesDe(c)).some((l) => l.length > 0);
+export const porteUneFlamme = (c: Combatant, cat: Catalogue): boolean => Object.values(flammesNuesDe(c, cat)).some((l) => l.length > 0);
 
 /** Source de lumière PORTÉE par un combattant/groupe : le plus grand rayon parmi ses émetteurs, émis depuis
  *  `pos`. PUR. Deux canaux UNIFIÉS (op `light`) : (1) un OBJET portant un `passive` `op:'light'`, GATÉ sur
@@ -274,7 +279,7 @@ export const porteUneFlamme = (c: Combatant): boolean => Object.values(flammesNu
 export function combatantLights(c: {
   id?: string;
   pos?: Pt;
-  items?: ({ uid?: string; trappingId?: string; equipped?: boolean } & Partial<QualityCarrier> & Parameters<typeof passifsDeLaFiche>[0])[];
+  items?: ({ uid?: string; trappingId?: string; equipped?: boolean; etat?: ItemInstance['etat'] } & Partial<QualityCarrier> & Parameters<typeof passifsDeLaFiche>[0])[];
   weapons?: { uid?: string }[];
   activeEffects?: readonly (EffetSuspendable & { light?: ActiveEffect['light'] })[];
 }, mpt: number, cat: Catalogue = catalogueDuProcessus()): LightSource[] {
@@ -286,7 +291,7 @@ export function combatantLights(c: {
   let dirigee: true | undefined;
   let perceM = 0;
   for (const it of c.items ?? []) {
-    if (!isHeld(c, it)) continue;
+    if (!isHeld(c, it) || flammeEteinte(it, cat)) continue;
     for (const op of [...passifsDeLaFiche(it), ...(it.qualities?.length ? resolveQualities({ ...it, qualities: it.qualities }, cat).flatMap((q) => q.passive) : [])]) { // DPG 34 l.39
       if (op.op === 'light' && op.perceLesTenebres) perceM = Math.max(perceM, op.radiusM);
       if (op.op === 'light' && op.radiusM > rM) { rM = op.radiusM; tone = op.tone?.id; dirigee = op.dirigee; }
@@ -313,7 +318,7 @@ export function combatantLights(c: {
  */
 export function eclairageDeLaCase(c: Pt, light: LightField, spectateur: Viewer | null, cat: Catalogue, scene: Scene | null = null): 'plein' | 'penombre' | 'noir' {
   const z = c.z ?? 0;
-  if (light.tenebres?.has(`${c.x},${c.y},${z}`)) return spectateur?.seesInDark ? 'plein' : 'noir';
+  if (light.tenebres?.has(`${c.x},${c.y},${z}`)) return spectateur?.seesInDark && !(spectateur.tenebres && casesContiennent(spectateur.tenebres, { ...c, z }, scene, cat)) ? 'plein' : 'noir';
   if (light.sourceLit?.has(`${c.x},${c.y},${z}`) || light.ambient >= regle('eclairage-seuil-pleine-lumiere', cat) || spectateur?.seesInDark) return 'plein';
   if (spectateur && distanceDeVue(scene, spectateur.pos, c, cat) <= spectateur.darkTiles && light.at(c.x, c.y, z) > 0) return 'plein';
   return light.ambient > 0 ? 'penombre' : 'noir';
@@ -443,16 +448,17 @@ export function* solEnVue(
     }
   }
   const percees = sources.filter((s) => s.perceLesTenebres);
-  const noires = tenebres.filter((t) => (t.z ?? 0) === auSol(t).z).flatMap((t) => {
+  const noircies = (parts: readonly PartDeZone[]) => parts.filter((t) => (t.z ?? 0) === auSol(t).z).flatMap((t) => {
     const trous = percees.filter((s) => memeNiveau(scene, { ...s.pos, z: s.z }, t, cat)).map((s) => contourDeLaPart({ ...s.pos, forme: { kind: 'disque', rayon: s.radiusTiles } }));
     return perceDe(contourDeLaPart(t), trous);
   });
+  const noires = noircies(tenebres);
   const eclaires = new Map<number, Sommet[][]>();
   for (const v of viewers) {
     const { x, y } = v.pos, extension = v.extensionTiles ?? 0;
     const rayon = pleine || v.seesInDark ? Math.max(v.radiusTiles, v.darkTiles) : Math.max(assez ? v.radiusTiles : 0, ambient > 0 ? v.darkTiles : 0);
     const voit = (p: Required<Pt>) => losClear(scene, { ...v.pos, z: v.z }, p, v.voile, cat);
-    for (const part of tour({ x, y }, () => rayon, voit)) for (const contour of perceDe(part, v.seesInDark ? [] : noires)) yield { contour };
+    for (const part of tour({ x, y }, () => rayon, voit)) for (const contour of perceDe(part, v.seesInDark ? noircies(v.tenebres ?? []) : noires)) yield { contour };
     const auLoin = sources.filter((s) => Math.hypot(s.pos.x - x, s.pos.y - y) + s.radiusTiles + extension > rayon);
     if (!auLoin.length) continue;
     if (!eclaires.has(extension)) {

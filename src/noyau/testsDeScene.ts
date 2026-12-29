@@ -21,6 +21,9 @@ import {
   openSequence,
   participantsDuJet,
   rangeeDuRoundSuivant,
+  rangeeSurLaVoie,
+  rangeesAVoies,
+  libelleDuTeste,
   rangeesDuTestEtendu,
   type BandRowsSpec,
 } from './rollSeam';
@@ -54,7 +57,15 @@ import type { CascadeStep } from './pendings/cascade';
 import type { PorteAEnfoncer, TestEtendu, TestEtenduClos } from './pendings/testEtendu';
 import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
+import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import type { IdDeVoie } from './designations';
 import type { CorpsDesReglages } from './reglagesDuJet';
+import { gesteDuReglage, type ChoixNomme } from './reglages';
+import { libelleDuReglage } from './libelles';
+import { catalogueDu } from '../engine/catalogueDu';
+import { testeDeLaCle } from '../engine/skills';
+import { mainsNuesDe } from '../engine/items/armesDuPorteur';
 import { recapDe } from './recapLine';
 import { dataLabel } from '../data/schemas/dataLabel';
 
@@ -81,12 +92,12 @@ const bandeDeLaPorte = (get: Get, label: CascadeStep['label'], porte: PorteAEnfo
 
 export function creerActionsDesTestsDeScene(get: Get, set: Set) {
   return {
-    ouvrirLeTestEtendu: ({ jet, label, drCible, stake, contexte, candidats, ...reste }) => {
+    ouvrirLeTestEtendu: ({ jet, label, drCible, stake, contexte, candidats, total = 0, ...reste }) => {
       const etape = buildBand(get, {
         id: `${idDansLaSequence(get, 'test-etendu', 'test')}-1`, kind: TEST_ETENDU, label: dataLabel(label), stake: stake ?? stakeRef('flux', 'test-etendu', undefined, get().catalogue),
         annulable: { par: jet.id }, aLaMain: true, ...(contexte ? { contexte } : {}), ...(candidats ? { candidats } : {}),
-        rows: rangeesDuTestEtendu(jet, { extendedDrTarget: drCible, extendedDrDone: 0 }),
-        meta: { differeLaSuite: true, testEtendu: { ...reste, drCible, total: 0, round: 1, rates: [], impliques: [] } },
+        rows: rangeesDuTestEtendu(jet, { extendedDrTarget: drCible, extendedDrDone: total }),
+        meta: { differeLaSuite: true, testEtendu: { ...reste, drCible, total, round: 1, rates: [], impliques: [] } },
       });
       if (etape) openSequence(get, set, { title: label, icon: 'interface/cle', purpose: 'test', steps: [etape] });
     },
@@ -97,10 +108,41 @@ export function creerActionsDesTestsDeScene(get: Get, set: Set) {
   } satisfies FabriqueDuNoyau;
 }
 
+/** Les réglages que chaque rangée encore à lancer de l'étape courante laisse à son porteur : sa voie parmi celles qu'il peut
+ *  tenter, l'arme dont il frappe la porte ; `null` sans aucun. PUR. LDB 12 l.195 ; EDOC 08 l.27 ; EDO 11 l.93 */
+export function fenetreDesRangees(s: Jeu & Partial<CatalogueDeLaPartie>): { voies: ChoixNomme<IdDeVoie>[]; armes: ChoixNomme[] } | null {
+  const cat = catalogueDu(s);
+  const etape = s.pendingCascade?.participants[s.pendingCascade.cursor];
+  const nommer = <V extends string>(reglage: 'voie' | 'arme', rangee: string, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> =>
+    ({ geste: gesteDuReglage('cascadeEnBande', reglage), rangee, libelle: libelleDuReglage('cascadeEnBande', reglage, cat), choisie, options });
+  const voies = rangeesAVoies(s).map((r) => nommer('voie', r.id, r.voie, Object.keys(r.voies).map((cle) => ({ valeur: cle, libelle: libelleDuTeste(testeDeLaCle(cle), cat) }))));
+  const porte = etape?.meta?.porte;
+  const armes = porte ? (etape.participants ?? []).filter((r) => r.interactive && !r.result).map(({ id }) => {
+    const actor = garanti(porteurParId(s, id), id, 'héros qui frappe la porte');
+    return nommer('arme', id, porte.armes[id] ?? null, [
+      ...armesDEnfoncement(actor, cat).map((w) => ({ valeur: garanti(w.uid, id, 'id de l’arme'), libelle: w.label })),
+      { valeur: null, libelle: mainsNuesDe(actor, cat).label },
+    ]);
+  }) : [];
+  return voies.length || armes.length ? { voies, armes } : null;
+}
+
 /** Les réglages des Tests de scène (`CorpsDesReglages`) : `jetRegler` les joue, dans leur phase. */
 export function reglagesDesTestsDeScene(get: Get, set: Set): Pick<CorpsDesReglages, 'cascadeEnBande'> {
   return {
     cascadeEnBande: {
+      /** LDB 12 l.195 ; EDOC 08 l.27 */
+      voie: (voie, pid) => {
+        const pc = garanti(get().pendingCascade, 'voie', 'séquence de la rangée');
+        const etape = pc.participants[pc.cursor];
+        const rangee = garanti(etape.participants?.find((r) => r.id === pid), 'voie', 'rangée du Test');
+        const reglee = rangeeSurLaVoie(rangee, voie, (id) => porteurParId(get(), id));
+        if (!reglee) {
+          refuserGeste(get, set, { motif: 'reglageAbsent' });
+          return;
+        }
+        poserLaCourante(get, set, { ...etape, participants: etape.participants?.map((r) => (r === rangee ? reglee : r)) });
+      },
       /** L'arme dont le héros `heroId` frappe la porte, parmi `armesDEnfoncement`, ou ses mains nues (`null`). EDO 11 l.93 */
       arme: (uid, pid) => {
         const heroId = garanti(pid, 'arme', 'rangée de la porte');

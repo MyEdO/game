@@ -192,8 +192,13 @@ describe('Sort Souffle — Projectile magique délivré par l’attaque de Souff
 describe('Flot de corruption — Infection du Sang (LDB 51 l.17 ; LDB 20 l.78-80)', () => {
   beforeEach(() => setCadence('rapide'));
 
-  it('Blessures reçues au-delà du BE : un Test de Résistance, l’Infection sur son échec seul', () => {
-    incanter(combat('heros', [victime('t1', 'ennemi', 5)]), 'flot-de-test', relu('t1'), 4);
+  it('le Sort du catalogue : Souffle opposé au Bonus d’Endurance et au DR, PA ignorés, Poison (LDB 51 l.17)', () => {
+    incanter(combat('heros', [victime('t1', 'ennemi', 5, { armour: { ...SANS_ARMURE, corps: 5 } }, 90), victime('hors', 'ennemi', 11)]), 'flot-de-corruption', relu('t1'), 4);
+    expect([perdues('t1'), (relu('t1').conditions ?? []).some((e) => e.id === 'empoisonne')]).toEqual([6 + 4 + 4 - 9, true]);
+  });
+
+  it.each(['flot-de-test', 'flot-de-corruption'])('%s, Blessures reçues au-delà du BE : un Test de Résistance, l’Infection sur son échec seul', (id) => {
+    incanter(combat('heros', [victime('t1', 'ennemi', 5)]), id, relu('t1'), 4);
     const tests = testsDeResistance();
     expect(tests).toHaveLength(1);
     expect(infecte('t1')).toBe(!tests[0]);

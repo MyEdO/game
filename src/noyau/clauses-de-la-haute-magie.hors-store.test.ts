@@ -59,12 +59,13 @@ const perdre = (champs: object = {}) => feuilleDOps('target', declencher({ durat
 const TUE = { missile: true, damage: 60, duration: { kind: 'instant' } };
 const POUDROIE = sortEnCombat('poudroie', perdre(), TUE);
 const BANNIT = sortEnCombat('bannit', perdre({ jours: 1001 }), TUE);
+const SANS_AME = sortEnCombat('sans-ame', perdre({ ame: true }), TUE);
 const VISE = sortEnCombat('vise', feuilleDOps('target', { op: 'narrative', texte: 'vise' }), { duration: { kind: 'instant' }, target: { kind: 'count', n: 1, corps: true } });
 
 const PANIQUE = sortEnCombat('panique', feuilleDOps('target', { op: 'sansVoix' }, declencher({},
   effet('onTurnStart', feuilleDOps('target', { op: 'push', metres: 4, direction: 'E', impact: { damage: 'distance', attaque: true } }, { op: 'loseTurn' })))), LONGS);
 
-const SORTS = [CHUTE, SOUFFLE, MIRAGE, MIRAGE_LONG, BRULE, POUDROIE, BANNIT, VISE, PANIQUE];
+const SORTS = [CHUTE, SOUFFLE, MIRAGE, MIRAGE_LONG, BRULE, POUDROIE, BANNIT, SANS_AME, VISE, PANIQUE];
 const ouvrir = (cible: SurchargeDeCombattant = {}, autres: Combatant[] = []) => ouvrirLeCombatDeSorts(SORTS, cible, autres);
 const pertes = (c: Combatant) => c.wounds.max - c.wounds.current;
 
@@ -194,7 +195,7 @@ describe('Corps perdu (HEPG 42 l.151, l.213)', () => {
     expect([acteur('cible').dead, acteur('cible').corpsPerdu]).toEqual([true, undefined]);
   });
 
-  it.each([['à jamais', POUDROIE, []], ['1 001 jours', BANNIT, [1001 * 1440]]] as const)('la créature qui se reconstitue : %s', (_nom, sort, attendu) => {
+  it.each([['à jamais', POUDROIE, []], ['l’âme partie, à jamais', SANS_AME, []], ['1 001 jours', BANNIT, [1001 * 1440]]] as const)('la créature qui se reconstitue : %s', (_nom, sort, attendu) => {
     const { banc } = tuer(sort, { ...DEMON, traits: [...DEMON.traits!, { id: 'gardien-eternel' }], porteurDeFiche: { ref: 'squelette' } } as SurchargeDeCombattant);
     const { gameTime, scheduledEffects } = banc.getState();
     expect(scheduledEffects.map((e) => e.executeAt - gameTime)).toEqual(attendu);

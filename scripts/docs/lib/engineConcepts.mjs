@@ -306,6 +306,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/bras.ts', 'Disponibilité des bras et usage de la main secondaire'],
   ['src/engine/jambes.ts', 'Mouvement après une blessure à la jambe'],
   ['src/engine/sequellesDuTest.ts', 'Séquelles des blessures sur les Tests'],
+  ['src/engine/prochainsModificateurs.ts', 'Modificateurs qui ne servent qu’au prochain Test de leur portée'],
   ['src/engine/suiviDesCritiques.ts', 'Suivi individuel des Blessures critiques et de leur guérison'],
   ['src/engine/trauma.ts', 'Traumatisme, passifs collectés'],
   ['src/engine/travel.ts', 'Voyage'],

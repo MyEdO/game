@@ -113,7 +113,7 @@ export function overcastAxesFor(spell: OvercastSpell & AuxValeursInitiales, miss
     range: range?.kind === 'distance' || (range?.kind === 'touch' && source === 'blessing'),
     zone: target?.kind === 'area' || murAllonge,
     duration: duration?.kind === 'rounds' || duration?.kind === 'clock',
-    targets: range?.kind !== 'self' && target?.kind === 'count' && !target.maximum,
+    targets: range?.kind !== 'self' && (target?.kind === 'count' ? !target.maximum : target?.kind === 'decor' && !!target.entreLesCibles), // Lustria 53 l.162
   });
   const lus = [ouvre(spell), ...(spell.initiales && !tableDeSurincantation(source, cat) ? [ouvre(spell.initiales)] : [])];
   return overcastAxes(source, missile, cat).filter((a) =>

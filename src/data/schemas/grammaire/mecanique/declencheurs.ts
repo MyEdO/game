@@ -14,7 +14,7 @@ export const effectOnSchema = enumNomme({
   victime: 'l’autre partie de l’événement',
   engages: 'les adversaires engagés',
   empoigne: 'la victime empoignée (absorbée)',
-  maitre: 'le propriétaire de la bête, où qu’il soit',
+  maitre: 'le propriétaire de la bête, où qu’il soit, ou l’invocateur de la créature',
   cavalier: 'celui qui le monte',
   temoins: 'les adversaires qui le voient',
   invocation: 'les créatures que le même sort a invoquées',
@@ -25,7 +25,7 @@ export const effectOnSchema = enumNomme({
 
 /** CIBLE(S) d'un effet déclenché : le porteur (`soi`), l'autre partie de l'événement (`victime` : la victime touchée,
  *  le chargeur d'`onCharged`, l'attaquant qui touche d'`onHitTaken`), les adversaires
- *  Engagés (`engages`), le propriétaire vivant de la bête porteuse, même hors de combat (`maitre`, ADE3 70 l.49), qui monte le porteur (`cavalier`, SWC 06 l.83, l.113), les adversaires que le porteur EMPOIGNE actuellement (`empoigne`, = ses
+ *  Engagés (`engages`), le propriétaire vivant de la bête porteuse, même hors de combat, ou l'invocateur de la créature (`maitre`, ADE3 70 l.49 ; HEPG 42 l.181), qui monte le porteur (`cavalier`, SWC 06 l.83, l.113), les adversaires que le porteur EMPOIGNE actuellement (`empoigne`, = ses
  *  `grapplingWith` — la « victime absorbée » de l'Absorption pour la digestion/redirection), les adversaires qui le voient
  *  (`temoins`, ADE II 04 l.256), les créatures que le porteur
  *  a invoquées par le sort source de l'effet (`invocation`, LSS 55 l.49), ceux qui tiennent une station à bord du véhicule du
@@ -96,6 +96,8 @@ export const effectTriggerSchema = enumNomme({
   onSlain: 'À sa mise hors de combat',
   onDeath: 'À sa mort',
   onZeroWounds: 'À 0 Blessure',
+  /** Le PORTEUR vient de regagner des Blessures (`applyHealWounds`), au balayage qui suit. ADE2 02 l.863 */
+  onBlessuresRegagnees: 'En regagnant des Blessures',
   onMutation: 'En gagnant une Mutation de Corruption',
   onMortDuMaitre: 'À la mort de son propriétaire',
   onRoundStart: 'Au début du Round',
@@ -190,6 +192,8 @@ export const effectTriggerSchema = enumNomme({
   /** Le PORTEUR vient de s'en prendre à la victime : attaque résolue, Au contact, empoignade, manœuvre, tir ou sort hostile
    *  (`jouerLAgression`). LDB 40 l.25-31 */
   onAgression: 'En s’en prenant à quelqu’un',
+  /** La victime vient de s'en prendre au PORTEUR (`jouerLAgression`). LDB 43 l.281 */
+  onAgresse: 'Quand on s’en prend à lui',
   /** Le PORTEUR vient de porter un objet ou de le prendre en main (`jouerLePort`). LDB 40 l.25-31 */
   onPort: 'En portant ou prenant en main un objet',
   /** Le PORTEUR vient d'accomplir une Activité (`jouerLActivite`). LDB 40 l.25-31 */

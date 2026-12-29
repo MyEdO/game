@@ -437,15 +437,15 @@ export function zonesDuTour(
 }
 
 /** Les gestes de la fenêtre `gestes` qu'une carte porte : en route (`Projection.voyage`), chaque bouton qui désigne un héros du
- *  groupe, sur la carte de ce héros ; `restants` : les autres. */
-export function gestesDesCartes(etat: Jeu, p: Projection, gestes: (Bouton | Choix | Formulaire)[]): { restants: (Bouton | Choix | Formulaire)[]; parHeros: Map<string, Bouton[]> } {
-  const parHeros = new Map<string, Bouton[]>();
+ *  groupe et chaque choix de sa rangée (`rangeeDe`), sur la carte de ce héros ; `restants` : les autres. */
+export function gestesDesCartes(etat: Jeu, p: Projection, gestes: (Bouton | Choix | Formulaire)[], rangeeDe: (id: string) => string | undefined): { restants: (Bouton | Choix | Formulaire)[]; parHeros: Map<string, (Bouton | Choix)[]> } {
+  const parHeros = new Map<string, (Bouton | Choix)[]>();
   if (!p.voyage) return { restants: gestes, parHeros };
   const groupe = new Set(etat.party.map((h) => h.id));
   const restants: (Bouton | Choix | Formulaire)[] = [];
   for (const g of gestes) {
-    const h = g.type === 'bouton' && 'args' in g.jeu ? g.jeu.args.find((a): a is string => typeof a === 'string' && groupe.has(a)) : undefined;
-    if (h && g.type === 'bouton') parHeros.set(h, [...(parHeros.get(h) ?? []), g]);
+    const h = g.type === 'bouton' && 'args' in g.jeu ? g.jeu.args.find((a): a is string => typeof a === 'string' && groupe.has(a)) : rangeeDe(g.id);
+    if (h !== undefined && groupe.has(h) && g.type !== 'formulaire') parHeros.set(h, [...(parHeros.get(h) ?? []), g]);
     else restants.push(g);
   }
   return { restants, parHeros };
