@@ -2897,7 +2897,7 @@
     "default": 50,
     "min": 0,
     "max": 100,
-    "hint": "Valeur de Compétence à partir de laquelle un marin embauché se joint au Test d’équipage, à un rôle que les héros laissent libre. À 0, chaque marin s’y joint ; à 100, presque aucun. Par défaut : 50."
+    "hint": "Valeur de Compétence à partir de laquelle un marin embauché se joint au Test d’équipage, à un rôle que les héros laissent libre. À 0, chaque marin s’y joint ; à 100, presque aucun. Aux profils du livre, le Capitaine, le Timonier et le Chirurgien s’y joignent ; les autres rôles attendent un marin formé. Par défaut : 50."
   },
   {
     "id": "mer-resistance-de-l-equipage",

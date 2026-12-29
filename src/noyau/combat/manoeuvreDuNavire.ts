@@ -28,7 +28,7 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import { libelleDuReglage } from '../libelles';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { inBattleId } from '../monde/combatants';
-import type { CascadeStep } from '../pendings/cascade';
+import { estAuMonde, type CascadeStep } from '../pendings/cascade';
 import type { CascadeStepMeta } from '../pendings/etape';
 import { gesteDuReglage, type ChoixNomme, type QuantiteNommee } from '../reglages';
 import { buildBand, displayStep, idDansLaSequence, monoStep, openSequence } from '../rollSeam';
@@ -55,7 +55,7 @@ import { markActed } from './tourPilote';
 
 const MANOEUVRE_KIND = 'manoeuvreDuNavire';
 
-/** L'étape du Test d'équipage qui manœuvre le bateau `ship` ; `undefined` sans rôle tenu. Sans titulaire tenu par un humain,
+/** L'étape du Test d'équipage qui manœuvre le bateau `ship` ; `undefined` sans rôle tenu. Sans titulaire tenu par un joueur,
  *  elle reste à `actif`, qui choisit le virage. MDG 14 l.13, l.39-55 */
 function etapeDuBateau(get: Get, ship: Combatant, actif: Combatant): BuiltCascadeStep | undefined {
   const { battle, catalogue } = get();
@@ -68,7 +68,7 @@ function etapeDuBateau(get: Get, ship: Combatant, actif: Combatant): BuiltCascad
   return buildBand(get, {
     ...declaration(get, ship, actif), aggregate: 'summed-dr', rows, meta: { ...meta, turnSteps: 0 },
     stake: stakeRef('combat', MANOEUVRE_DU_BARREUR, undefined, catalogue),
-    ...(titulaires.some(({ crew }) => tenuParUnHumain(get(), crew.id)) ? {} : { decideur: actif.id }),
+    ...(titulaires.some(({ crew }) => !estAuMonde(crew.id) && tenuParUnHumain(get(), crew.id)) ? {} : { decideur: actif.id }),
   });
 }
 

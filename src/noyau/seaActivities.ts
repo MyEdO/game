@@ -9,8 +9,8 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { toBrass, fromBrass, PA_PER_CO } from '../engine/money';
-import { faitsDuMouvement, payFromGroup, payWithAllocation, refusDuMontant, soloPayer, distributeCredit, bourseDeLaCotisation } from './bourseFlow';
-import { competencesAEnseigner, coutDeLaFormation, ouvrirLaFormation } from './entrainementDEquipage';
+import { faitsDuMouvement, payFromGroup, payWithAllocation, soloPayer, distributeCredit, bourseDeLaCotisation } from './bourseFlow';
+import { ouvrirLaFormation, refusDeLaFormation } from './entrainementDEquipage';
 import { nombreDInscrits } from './shipCrew';
 import { currentPort, refusAQuai } from './portFlow';
 import { refuserGeste } from './refusVisible';
@@ -106,7 +106,7 @@ export function plafondDePlanque(s: CarrierStateSlice & Pick<Jeu, 'pendingSeaAct
 export function seaActivityBlocked(s: CarrierStateSlice & Partial<CatalogueDeLaPartie>, def: ActivityDef): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   if (def.resolver === 'shipMaintenance' && !entreeDe('vehicles', s.vessel?.vehicleId, cat)?.ship) return { motif: 'entretienSansNavire' };
-  if (def.resolver === 'crewTraining') return !s.vessel || !nombreDInscrits(s.vessel) ? { motif: 'aucunMarinAEntrainer' } : refusDuMontant(s, coutDeLaFormation(s.vessel, def)); // MDG 15 l.296
+  if (def.resolver === 'crewTraining' && !(s.vessel && nombreDInscrits(s.vessel))) return { motif: 'aucunMarinAEntrainer' }; // MDG 15 l.296
   if (def.resolver === 'opportunityTrade' && encLibreNominale(s, cat) <= 0) return { motif: 'navireSansEncLibre' };
   return null;
 }
@@ -119,13 +119,13 @@ function seaActivityTest(def: ActivityDef, cat: Catalogue): { skill: RefDesignee
   return undefined;
 }
 
-/** Refus NOMMÉ de CE héros pour une Activité en mer dont il ne peut pas tenter le Test (`peutTenter`), ou qui n'a rien à
- *  enseigner à l'équipage (`competencesAEnseigner`) : l'Activité est un choix (MDG 15 l.268), offerte FERMÉE avec sa raison.
+/** Refus NOMMÉ de CE héros pour une Activité en mer dont il ne peut pas tenter le Test (`peutTenter`), ou qui ne peut
+ *  rien enseigner à l'équipage (`refusDeLaFormation`) : l'Activité est un choix (MDG 15 l.268), offerte FERMÉE avec sa raison.
  *  LDB 09 l.30 ; MDG 15 l.296 ; #2588. PUR. */
-export function seaActivityRefus(s: Pick<Jeu, 'vessel'> & Partial<CatalogueDeLaPartie>, hero: Combatant, def: ActivityDef): RaisonDuRefus | undefined {
+export function seaActivityRefus(s: CarrierStateSlice & Partial<CatalogueDeLaPartie>, hero: Combatant, def: ActivityDef): RaisonDuRefus | undefined {
   const cat = catalogueDu(s);
   if (def.resolver === 'shipMaintenance') return undefined;
-  if (def.resolver === 'crewTraining' && s.vessel && !competencesAEnseigner(s.vessel, hero, cat).length) return { motif: 'rienAEnseigner', qui: nomDe(hero) };
+  if (def.resolver === 'crewTraining') return refusDeLaFormation(s, hero, def);
   const test = seaActivityTest(def, cat);
   const refus = test ? (peutTenter(hero, test, cat) ? undefined : refusNePeutTenter(hero, test)) : travelActivitySpec(hero, def, {}, cat)!.refus;
   return refus;

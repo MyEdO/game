@@ -18,7 +18,7 @@ import { buildScene } from './mapSpec';
 import type { Combatant, SkillInstance } from '../engine/types';
 import type { WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import type { CascadeStep } from './pendings/cascade';
+import { inscritAuRole, type CascadeStep } from './pendings/cascade';
 import { fixtureText } from '../i18n/fixtureText';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -149,6 +149,16 @@ describe('traversée COMMANDÉE (mer) — routine auto-résolue, PV du jour, auc
       expect(e.group).toBeTruthy();
     }
     expect(new Set(crewLines.map((e) => e.group)).size).toBe(1); // un seul Test → une seule rubrique
+  });
+
+  it('le jet d’un marin embauché a sa ligne au PV, sous son rôle', () => {
+    set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])! });
+    const result = { roll: 40, target: 51, sl: drFixe(1), success: verdictFixe(true) };
+    noterAuProcesVerbal(get, set, {
+      id: 'pv-du-jour', kind: 'equipage-progression', label: fixtureText('Progression'), result,
+      participants: [{ id: inscritAuRole('timonier'), porteurDuMonde: fixtureText('Timonier'), roleId: 'timonier', base: 51, target: 51, teste: { skill: { id: 'voile' } }, difficulty: 'intermediaire', result }],
+    }, []);
+    expect(get().travelPlan!.procesVerbal!.map((l) => [l.actorId, l.d?.roll])).toEqual([[inscritAuRole('timonier'), 40]]);
   });
 
   it('le rôle, la Compétence et le succès à zéro DR au PV viennent du catalogue du voyage', () => {

@@ -918,6 +918,8 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     op: 'attaquesSubies', count: { dice: { n: 1, sides: 10 } },
     assaillant: { statblock: { ...rats, traits: [...rats.traits, { id: 'maladie', arg: 'fievre-du-rongeur' }] } },
   }));
+  /** Une coque sans voile : la Navigation d'un marin y reste au choix de son profil. */
+  const SANS_VOILE = 'barque-fluviale';
   const voiles = (c: Combatant) => c.skills.filter((x) => x.id === 'voile').map((x) => x.spec);
   const auHasard = (o: typeof op): Effect => ({ type: 'ops', on: 'membreAuHasard', ops: [o] });
   /** L'attaque qui touche (5) contre la Défense d'office perdue (99), autant de fois que la série en joue. */
@@ -965,7 +967,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
   });
 
   it('dés fixés éteints : les dés du membre tombent sans fenêtre, et le font naître comme sa graine (#7589)', () => {
-    const { banc, membre } = serieSurLeMembre({ crew: [{ role: 'timonier', count: 15 }] }, touches, 1);
+    const { banc, membre } = serieSurLeMembre({ vehicleId: SANS_VOILE, crew: [{ role: 'timonier', count: 15 }] }, touches, 1);
     expect(voiles(membre())).toEqual(voiles(membreDuBord(banc.getState(), { role: 'timonier', registre: 'crew' }, membre().id, sourceDeLaGraine)));
     expect(banc.getState().journal.flatMap((e) => (e.sorte === 'tirages' ? [[e.ailleurs, e.entrees.length]] : [])).slice(-1)).toEqual([[true, 1]]);
   });
@@ -975,7 +977,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     const avant = desFixes();
     setDesFixes(true);
     try {
-      banc.setState({ vessel: { vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ role: 'timonier', count: 15 }], uid: 'navire-1' } });
+      banc.setState({ vessel: { vehicleId: SANS_VOILE, jauges: moralDeTest(), crew: [{ role: 'timonier', count: 15 }], uid: 'navire-1' } });
       applyEffects(banc.getState, banc.setState, [auHasard(op)]);
       avanceEtapeCascade(banc.getState, poseLeMaximum);
       let membre: Combatant | undefined;

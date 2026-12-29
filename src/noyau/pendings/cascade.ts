@@ -30,7 +30,7 @@ export interface CascadeRoll extends JetPose {
 export const WORLD_STEP_OWNER = '__world-step__';
 
 /** Le porteur sans fiche en jeu qui tient pour l'équipage le rôle `roleId` : l'un des inscrits du bord. MDG 14 l.39-41 */
-export const inscritAuRole = (roleId: string): string => `${WORLD_STEP_OWNER}${roleId}`;
+export const inscritAuRole = (roleId: string, rang = 0): string => `${WORLD_STEP_OWNER}${roleId}${rang ? `/${rang}` : ''}`;
 
 /** Le porteur `id` est-il au monde : sa sentinelle, ou un inscrit à son rôle (`inscritAuRole`) ? */
 export const estAuMonde = (id: string | undefined): boolean => !!id?.startsWith(WORLD_STEP_OWNER);
