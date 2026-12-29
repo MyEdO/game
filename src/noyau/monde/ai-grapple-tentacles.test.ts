@@ -1,7 +1,8 @@
 import { projeterLesEtats } from '../../engine/conditions';
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { chooseEnemyAction, EnemyTurnInput } from './ai';
+import { chooseEnemyAction } from './ai';
+import { EnemyTurnInput } from './ai/contrat';
 import { emptyScene } from './scene';
 import type { Combatant, Weapon } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';

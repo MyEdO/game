@@ -6,7 +6,8 @@
  */
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { chooseEnemyAction, type EnemyTurnInput, type CastableSpell } from './ai';
+import { chooseEnemyAction } from './ai';
+import type { EnemyTurnInput, CastableSpell } from './ai/contrat';
 import { opValue } from './aiSpellValue';
 import { spellIsOffensive } from '../../engine/polariteDesOps';
 import { emptyScene } from './scene';

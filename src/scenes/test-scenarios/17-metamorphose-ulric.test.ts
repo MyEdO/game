@@ -8,7 +8,8 @@
 import { elanFixe } from '../../engine/elan.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { chooseEnemyAction, type EnemyTurnInput } from '../../noyau/monde/ai';
+import { chooseEnemyAction } from '../../noyau/monde/ai';
+import type { EnemyTurnInput } from '../../noyau/monde/ai/contrat';
 import { creatureToCombatant } from '../../noyau/monde/spawn';
 import { emptyScene } from '../../noyau/monde/scene';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';

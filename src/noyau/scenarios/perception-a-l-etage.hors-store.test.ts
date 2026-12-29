@@ -4,7 +4,8 @@ import { heroDuDuel, ouvrirLeDuel } from '../combatDeTest.testkit';
 import { avecRencontres } from '../monde/encounterAuthoring';
 import { sceneDeScenarioPosee } from '../../scenes/fixtures/scenesPosees.testkit';
 import { buildAiInput } from '../combat/vueIA';
-import { chooseEnemyAction, consumeAiRanking, setAiTrace } from '../monde/ai';
+import { chooseEnemyAction } from '../monde/ai';
+import { consumeAiRanking, setAiTrace } from '../monde/ai/candidats';
 import type { CustomStatblock } from '../../engine/statblock';
 import type { Weapon } from '../../engine/types';
 

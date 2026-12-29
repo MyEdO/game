@@ -9,7 +9,8 @@
  */
 import { describe, it, expect } from 'vitest';
 import { ELAN_NUL } from '../../engine/elan';
-import { chooseEnemyAction, type EnemyAction, type EnemyTurnInput, type CastableSpell } from './ai';
+import { chooseEnemyAction } from './ai';
+import type { EnemyAction, EnemyTurnInput, CastableSpell } from './ai/contrat';
 import { emptyScene, type Scene } from './scene';
 import { chebyshev } from '../../engine/grid';
 import type { Combatant, Weapon } from '../../engine/types';
