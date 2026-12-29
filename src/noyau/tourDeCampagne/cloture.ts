@@ -4,7 +4,15 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { IdDeCompagnie } from '../designations';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { RaisonDuRefus } from '../../engine/journal';
-import { changerLaCompagnie, compagnieParId, designeLaCompagnie } from '../compagnies';
+import { changerLaCompagnie, compagnieParId, designeLaCompagnie, effectifDeLaCompagnie } from '../compagnies';
+import { repartirLeButin } from '../affairesDesMorts';
+import { jouerPourLIA } from '../cascade';
+import { butinDesVaincus, verserLesBourses } from '../effets/butin';
+import { solderCeQuiSEnVa } from '../effets/effets';
+import { sEquipeSeul } from '../lieutenants';
+import { partagerLesSacs } from '../partageDesSacs';
+import { laisserPartirLeHeros } from '../partyFlow';
+import { estTenueParUnSiege } from '../sieges';
 import { checkPartyWiped } from '../partyWipe';
 import { designeLeLieu, otherEnd } from '../worldMap';
 import { logerLaCompagnieASonLieu } from '../lieuDeLaReserve';
@@ -32,7 +40,8 @@ import { refusDOrdonner } from './ordres';
 import { TENIR } from './reglage';
 import { vaincreAuLieu } from './rencontre';
 import { routesOuvertes } from './marche';
-import { daterLesCompagniesLibres, dissoudreLesCompagnies } from './compagnies';
+import { daterLesCompagniesLibres, dissoudreLesCompagnies, traceDesPartis } from './compagnies';
+import { materielDeLaRoute } from './executionDesOrdres';
 import { formerLesBandes, leverLesEquipes, leveesEchues, leverLesReponses } from './levees';
 
 /** Sous `ReglageDuTour.depuisLeCamp`, les affaires du tour réglées, chaque compagnie qui garde un membre vivant rentre à son camp (`campDe`), ou l'établit où son
@@ -92,9 +101,34 @@ export function fuirAuLieuVoisin(get: Get, set: Set, id: IdDeCompagnie): void {
   logerLaCompagnieASonLieu(get, set, id);
 }
 
+/** Chaque compagnie de l'IA arrivée à un lieu y laisse ses morts : ce qui sert (`partagerLesSacs`), leur Bourse (`verserLesBourses`)
+ *  et ce que ses vivants peuvent porter (`repartirLeButin`) pris sur eux, leurs affaires soldées (`solderCeQuiSEnVa`), puis ils
+ *  quittent l'état (`laisserPartirLeHeros`) ; sauf un mort recherché (`Casier.mandats`), dont la prime court.
+ *  Valeur maison du tour. MyEdO/game#6363, MyEdO/game#7825 */
+function laisserLesMorts(get: Get, set: Set): void {
+  for (const { id, pilotage, position } of get().compagnies) {
+    if (!pilotage || !position || estTenueParUnSiege(get(), id) || !aUnMembreVivant(get(), id)) continue;
+    const morts = () => effectifDeLaCompagnie(get(), id).filter((h) => h.dead);
+    if (!morts().length) continue;
+    partagerLesSacs(get, id, () => materielDeLaRoute(get(), id));
+    verserLesBourses(get, set, morts(), id);
+    const lignes = butinDesVaincus(morts(), get().forgerUnId, get().catalogue);
+    const receveurs = effectifDeLaCompagnie(get(), id).filter((h) => !h.dead && !sEquipeSeul(get(), h));
+    const destinataires = Object.entries(repartirLeButin(get(), lignes, receveurs));
+    if (destinataires.length) jouerPourLIA(get, receveurs[0].id, (actions) => {
+      for (const [ligne, vers] of destinataires) actions.transmettreLObjet(garanti(lignes.find((g) => g.uid === ligne)?.transfert, ligne, 'possession du mort').lot[0].uid, vers);
+    });
+    const partis = morts().filter((h) => !h.casier?.mandats?.length);
+    if (!partis.length) continue;
+    solderCeQuiSEnVa(get, set, new Set(partis.map((h) => h.id)));
+    set(traceDesPartis(get(), partis));
+    for (const { id: mort } of partis) laisserPartirLeHeros(get, set, mort);
+  }
+}
+
 /** Étape 6, la clôture du tour : le constat du groupe (`checkPartyWiped`, avant que ses
  *  morts ne se dissolvent), les compagnies libres datées (`daterLesCompagniesLibres`), les parts des équipes remises à leur chef (`remettreLesParts`), celles que la mort a vidées,
- *  les réponses rentrées et celles que le jeu oublie dissoutes (`dissoudreLesCompagnies`), les déserteurs mis en bande (`formerLesBandes`), les prisonniers gardés, nourris, rachetés ou relâchés (`garderLesPrisonniers`), les équipes des repaires levées (`leverLesEquipes`), le Guet porté où l'on sévit (`redeployerLesGuets`), les recrues entraînées, puis les chefs et les hommes morts remplacés (`entrainerLesPostes`, `pourvoirLesPostes`, `remplacerLesMorts`), les travaux avancés (`avancerLesTravaux`), puis l'humeur des
+ *  les réponses rentrées et celles que le jeu oublie dissoutes (`dissoudreLesCompagnies`), les morts des autres laissés (`laisserLesMorts`), les déserteurs mis en bande (`formerLesBandes`), les prisonniers gardés, nourris, rachetés ou relâchés (`garderLesPrisonniers`), les équipes des repaires levées (`leverLesEquipes`), le Guet porté où l'on sévit (`redeployerLesGuets`), les recrues entraînées, puis les chefs et les hommes morts remplacés (`entrainerLesPostes`, `pourvoirLesPostes`, `remplacerLesMorts`), les travaux avancés (`avancerLesTravaux`), puis l'humeur des
  *  habitants comptée (`compterLHumeur`) et suivie, les places approchées (`menerLesApproches`), ce que chacun retient des garnisons (`retenirLesGarnisons`), les travaux ordonnés (`suivreLHumeur`, `ordonnerLesTravaux`), les levées échues
  *  (`leveesEchues`, `leverDesCompagnies`) et le tour suivant (`passerAuTourSuivant`), chacun à la suite du précédent. */
 export function cloreLeTour(get: Get, set: Set): void {
@@ -102,6 +136,7 @@ export function cloreLeTour(get: Get, set: Set): void {
   daterLesCompagniesLibres(get, set);
   remettreLesParts(get, set);
   dissoudreLesCompagnies(get, set);
+  laisserLesMorts(get, set);
   formerLesBandes(get, set);
   garderLesPrisonniers(get, set, get().tourDeCampagne!.debut);
   leverLesEquipes(get, set);
