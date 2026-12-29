@@ -7,14 +7,14 @@
  */
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { chargementDuVehicule } from './coque';
-import { contenanceDuNavire } from './navalTraits';
+import { contenanceDuNavire, fichePossedee } from './navalTraits';
 import type {
   Characteristics,
   Combatant,
   ItemInstance,
-  NavalTraitRef,
   QualityInstance,
   ShipPoste,
+  NavalTraitRef,
 } from './types';
 import type { FacesDeNaissance } from './dice';
 import type { CargoLot } from './cargo';
@@ -26,8 +26,9 @@ import { itemsEncumbrance } from './items/charge';
 import { mountProfileForCreature } from './mountTravel';
 import type { MountInjury } from './mountTravel';
 import { interditsDesSequelles } from './travelTables';
-import type { CrewHire } from './crewMorale';
+import type { CorpsDuNavire } from './corpsDuNavire';
 import type { JaugesPortees } from './jauges';
+import { surpoidsDesPieces } from './piecesDuBord';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { tableTotale } from '../lib/tableTotale';
 import { sizeShipboardEnc, type SizeCategory } from './size';
@@ -103,27 +104,31 @@ export type Possession = PossessionCommon &
         qualities?: QualityInstance[]; // ADE3 09 l.27, l.91 ; ADE3 10 l.19
         wounds?: { current: number; max: number };
         conditions?: Combatant['conditions']; // les États persistants de sa coque, EW 17 l.20-40
+        jauges?: JaugesPortees; // sa réserve (`VehicleData.reserve`), MDG 04 l.150
+        criticals?: string[]; // les Critiques de sa coque, par leur clé, comme `CampaignVessel.criticals`, SWC 05 l.63-65
         pieces?: PieceGardee[]; // ses pièces telles que la route ou le combat les a rendues, EW 17 l.32
+        upgrades?: NavalTraitRef[]; // SWC 05 l.81-83 ; EW 20
+        blessuresRafistolees?: number; // rendues de fortune, comme `CampaignVessel.blessuresRafistolees`, EDOC 07 l.355
         heuresDeMarche?: number; // depuis le dernier Test de son machiniste, EW 16 l.35
       }
-    | {
+    | ({
         // T2 (#267/#250)
         nature: 'navire';
-        vehicleId: string;
-        wounds?: { current: number; max: number };
-        upgrades?: NavalTraitRef[]; // MDG 12, MSRC 12
         qualities?: QualityInstance[]; // ADE3 09 l.27, l.91 ; ADE3 10 l.19
-        conditions?: Combatant['conditions']; // ses avaries de voyage, Lustria 83 l.140-142
-        rafistolage?: { blessures: number; avaries: NonNullable<Combatant['conditions']> }; // réparé en route, jusqu'au bout de l'expédition. Lustria 83 l.96
-        crew?: CrewHire[]; // marins nommés #250 (individuation)
-        jauges: JaugesPortees; // MDG 14 l.141-143
-      }
+        avariesRafistolees?: NonNullable<Combatant['conditions']>; // réparées en route, jusqu'au bout de l'expédition, Lustria 83 l.96
+      } & CorpsDuNavire)
     | {
         // Engin de siège possédé, servi en poste, jamais un objet de sac (#4143). AA 02 l.335-339
         nature: 'engin';
         exemplaire: ItemInstance; // sa pièce, que le combat prend et rend (`finalizeBattle`), fiche de siege-engines.json. MyEdO/game#7464
       }
   );
+
+/** Un navire possédé, désarmé. */
+export type NavirePossede = Extract<Possession, { nature: 'navire' }>;
+
+/** Ce qu'un navire armé garde de sa possession : son propriétaire, ce qu'on y a rangé, l'Entreprise dont il est le bien, ses Qualités. MyEdO/game#7899 */
+export type TitreDuNavire = Pick<NavirePossede, 'ownerId' | 'items' | 'bien' | 'qualities'>;
 
 /** La possession vivante : une bête ou un serviteur, que projette sa fiche (`projeterLaBete`). Lustria 87 l.51 ; #6536 */
 export type PossessionVivante = Extract<Possession, { nature: 'bete' | 'serviteur' }>;
@@ -158,7 +163,7 @@ export function possessionCapacity(p: Possession, cat: Catalogue = catalogueDuPr
     case 'serviteur':
       return undefined; // porte son sac (ItemInstance) comme un héros — pas de bât dédié (LDB 75)
     case 'vehicule':
-      return chargementDuVehicule(entreeDe('vehicles', p.vehicleId, cat));
+      return chargementDuVehicule(fichePossedee(p, cat));
     case 'navire':
       return entreeDe('vehicles', p.vehicleId, cat)?.ship && contenanceDuNavire(p.vehicleId, p.upgrades, cat);
     case 'engin':
@@ -275,13 +280,14 @@ function traitsPsyAcquis(c: Pick<Combatant, 'traits' | 'psychTraits' | 'activeEf
 /** La bête ou le serviteur `p` sous l'état de corps de `c`, sa projection (`projeterLaBete`) : morte, détruite et dételée (SWC 05 l.161) ; ses Blessures
  *  courantes, absentes au maximum du profil, et son corps (`CHAMPS_DU_CORPS_DE_LA_BETE`), réduit aux champs qui portent
  *  une valeur, sa Corruption et ses mutations telles quelles ; née en Personnage, ses champs de Personnage aussi
- *  (`CHAMPS_DU_PERSONNAGE_DE_LA_BETE`), tels quels ; et les objets de `c` à la place de ceux qu'elle avait sur elle
+ *  (`CHAMPS_DU_PERSONNAGE_DE_LA_BETE`), tels quels ; celle que son registre dit attelée (`atteleeA`) n'écrit pas sa station ; et les objets de `c` à la place de ceux qu'elle avait sur elle
  *  (`objetsSurElle`), chacun à son rang, son chargement intact. Seul écrivain de la bête et du serviteur depuis leur projection. Rend `p` inchangée quand rien ne bouge. #4804 #6143 #6267 #6536 */
 export function ecrireLeCorpsDeLaBete(p: PossessionVivante, c: Pick<Combatant, 'wounds' | 'traits' | 'items'> & CorpsDeLaBete, cat: Catalogue = catalogueDuProcessus()): PossessionVivante {
   const acquis = estNeeEnPersonnage(p) ? traitsPsyAcquis(c, cat) : [];
+  const attelee = p.nature === 'bete' && p.atteleeA !== undefined; // #6875
   const porte: CorpsDeLaBete = { ...c, psychTraits: acquis.length ? acquis : undefined };
   const corps = tableTotale([
-    ...CHAMPS_DU_CORPS_DE_LA_BETE.filter((k) => k === 'roundsAvantMortParCritiques' || k === 'corruption' || k === 'mutations' ? porte[k] != null : porteUneValeur(porte[k])),
+    ...CHAMPS_DU_CORPS_DE_LA_BETE.filter((k) => (k !== 'station' || !attelee) && (k === 'roundsAvantMortParCritiques' || k === 'corruption' || k === 'mutations' ? porte[k] != null : porteUneValeur(porte[k]))),
     ...(estNeeEnPersonnage(p) ? CHAMPS_DU_PERSONNAGE_DE_LA_BETE.filter((k) => porte[k] !== undefined) : []),
   ], (k) => structuredClone(porte[k])) as CorpsDeLaBete;
   const blessures = c.wounds.current < c.wounds.max ? c.wounds.current : undefined;
@@ -415,7 +421,7 @@ function chargePortee(p: Possession, all: Possession[], visited: Set<string>, ca
     .reduce((s, child) => s + encTotal(child, all, visited, cat), 0);
   const porteur = p.nature === 'bete' ? { id: p.uid, ...profilDeLaBete(p, cat) } : undefined;
   const charge = tientSonSac(p, cat) ? p.items : p.items.filter((i) => i.possessionDeDepart !== p.uid);
-  return itemsEncumbrance(charge, cat, porteur) + cargoTotalEnc(p.cargo ?? []) + childrenEnc;
+  return itemsEncumbrance(charge, cat, porteur) + cargoTotalEnc(p.cargo ?? []) + childrenEnc + (p.nature === 'navire' ? surpoidsDesPieces(p, cat) : 0);
 }
 
 /** Enc TOTAL transitif (propre + charge portée, `possessionLoadEnc`), replié dans la capacité de

@@ -5,6 +5,7 @@ import math
 import geometrie
 from geometrie import coque
 from gestes import Gestes, P
+from livres import livre, livre_ouvert
 
 TOUR = 2 * math.pi
 
@@ -239,27 +240,6 @@ def coffre_a_jouets(g):
         g.b(m, u, v, w, .09, .09, .088, .006)
     g.t("rouge", .26, .42, 0, [(0, .004), (.05, .05), (.08, .055), (.1, .02), (.14, .012), (.15, .016)], 10)
     g.tore("clair", "f", -.66, -.12, .31, .3, .012, (28, 5))
-
-
-def livre(g, mat, x, f, z, l, p, e, a=0):
-    """Un livre fermé, posé à plat."""
-    c, s = math.cos(a), math.sin(a)
-    q = lambda u, v, h: (x + u * c - v * s, f + u * s + v * c, h)
-    for z0, h in ((z, .005), (z + e - .005, .005)):
-        g.plaque(mat, [q(-l / 2, -p / 2, z0), q(l / 2, -p / 2, z0), q(l / 2, p / 2, z0), q(-l / 2, p / 2, z0)], (0, 0, 1), h, .001)
-    g.plaque("papier", [q(-l / 2 + .006, -p / 2 + .006, z + .005), q(l / 2 - .006, -p / 2 + .006, z + .005), q(l / 2 - .006, p / 2 - .006, z + .005), q(-l / 2 + .006, p / 2 - .006, z + .005)], (0, 0, 1), e - .01, .001)
-    g.plaque(mat, [q(-l / 2, -p / 2, z), q(-l / 2 + .007, -p / 2, z), q(-l / 2 + .007, p / 2, z), q(-l / 2, p / 2, z)], (0, 0, 1), e, .001)
-
-
-def livre_ouvert(g, x, f, z, l, p, lignes=8, mat="cuir"):
-    """Un registre ouvert, ses deux pages bombées et leurs lignes."""
-    g.b(mat, x, f, z, 2 * l + .02, p + .02, .012, .002)
-    for s in (-1, 1):
-        page = lambda u: z + .014 + .03 * math.sin(math.pi * min(1, u * 1.1)) ** .6
-        g.nappe("papier", [[(x + s * (.004 + l * u), v, page(u)) for u in (0, .15, .4, .7, 1)] for v in (f - p / 2, f + p / 2)], (0, 0, .008))
-        for k in range(lignes):
-            v = f - p * .4 + p * .8 * k / (lignes - 1)
-            g.tube("noir", [(x + s * (.004 + l * u), v, page(u) + .009) for u in (.18, .4, .7, .88)], .0016, 3)
 
 
 def bureau_aux_registres(g):

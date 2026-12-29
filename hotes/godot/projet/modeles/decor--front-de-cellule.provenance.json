@@ -1,0 +1,13 @@
+{
+  "model": "decor--front-de-cellule.glb",
+  "model_sha256": "95c5601863780aa553d1f9b6b9437616abb90a9a5e798973c4e941a4eb957383",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -1,0 +1,51 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "bouquets-au-clou"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "corde",
+      "palette": "cuir",
+      "matiere": "prop--corde"
+    },
+    {
+      "nom": "vegetal",
+      "palette": "vegetal",
+      "matiere": "prop--feuillage"
+    },
+    {
+      "nom": "ble",
+      "palette": "cuir",
+      "matiere": "prop--paille"
+    },
+    {
+      "nom": "violet",
+      "palette": "vet1",
+      "matiere": "prop--petale-violet"
+    },
+    {
+      "nom": "rougevif",
+      "palette": "accent",
+      "matiere": "prop--petale-rouge"
+    }
+  ],
+  "glb": {
+    "sha256": "7cbea5d9ef9df310e31437fe9e3810ddbfb23a379ff3b217ebf14102d4838055",
+    "octets": 366848
+  }
+}

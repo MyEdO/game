@@ -419,7 +419,8 @@
           {
             "op": "grantTrait",
             "trait": {
-              "id": "maladie"
+              "id": "maladie",
+              "arg": "pourriture-de-nurgle"
             }
           }
         ]

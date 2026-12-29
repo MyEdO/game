@@ -1,0 +1,41 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "portail-de-shallya"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "farine",
+      "palette": "vet2",
+      "matiere": "prop--albatre"
+    },
+    {
+      "nom": "pierre",
+      "palette": "corps",
+      "matiere": "prop--albatre"
+    },
+    {
+      "nom": "bleu",
+      "palette": "vet1",
+      "matiere": "prop--toile-bleue"
+    },
+    {
+      "nom": "blanc",
+      "palette": "vet2",
+      "matiere": "prop--petale"
+    },
+    {
+      "nom": "or",
+      "palette": "metal2",
+      "matiere": "prop--or-fin"
+    }
+  ],
+  "glb": {
+    "sha256": "08ee8ae7abc97e01920d622b715a74a1705afe5b142b92f42a48f73bb207feb7",
+    "octets": 540092
+  }
+}

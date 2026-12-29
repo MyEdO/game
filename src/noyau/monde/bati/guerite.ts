@@ -1,5 +1,5 @@
 /** LE MUR D'UNE GUÉRITE, pan à pan : son parement, son dedans, et la meurtrière qui les perce en s'évasant vers le tireur. MyEdO/game#7264 */
-import { FENTE, JOUR, type AtelierDeBati, type PointDeBati } from './atelier';
+import type { AtelierDeBati, PointDeBati } from './atelier';
 
 type AuSol = readonly [x: number, z: number];
 export interface PanDeGuerite {
@@ -12,7 +12,7 @@ export interface PanDeGuerite {
   fente?: { seuil: number; linteau: number; dehorsM: number; dedansM: number };
 }
 
-export function poserUnPan({ face, horsDuMur }: AtelierDeBati, { dehors, dedans, bas, haut, fente }: PanDeGuerite, mat: string, pierre: number, tableau: number) {
+export function poserUnPan({ face }: AtelierDeBati, { dehors, dedans, bas, haut, fente }: PanDeGuerite, mat: string, pierre: number, tableau: number) {
   const parement = ([p, q]: readonly [AuSol, AuSol], demi: number): PointDeBati[] => {
     const long = Math.hypot(q[0] - p[0], q[1] - p[1]), bord = long / 2;
     const au = (t: number, y: number): PointDeBati => [p[0] + (0.5 + t / long) * (q[0] - p[0]), y, p[1] + (0.5 + t / long) * (q[1] - p[1])];
@@ -35,5 +35,4 @@ export function poserUnPan({ face, horsDuMur }: AtelierDeBati, { dehors, dedans,
     const q = devant[(k + 1) % 4], Q = fond[(k + 1) % 4], P = fond[k];
     face(mat, tableau, [p, q, Q, P], Math.hypot(Q[0] - P[0], Q[1] - P[1], Q[2] - P[2]) / 3, Math.hypot(P[0] - p[0], P[2] - p[2]) / 3);
   });
-  horsDuMur(() => face(FENTE, JOUR, fond));
 }

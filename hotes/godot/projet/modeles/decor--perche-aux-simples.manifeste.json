@@ -1,0 +1,66 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "perche-aux-simples"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "corde",
+      "palette": "cuir",
+      "matiere": "prop--corde"
+    },
+    {
+      "nom": "ivoire",
+      "palette": "corps",
+      "matiere": "prop--os"
+    },
+    {
+      "nom": "vegetal",
+      "palette": "vegetal",
+      "matiere": "prop--feuillage"
+    },
+    {
+      "nom": "ble",
+      "palette": "cuir",
+      "matiere": "prop--paille"
+    },
+    {
+      "nom": "violet",
+      "palette": "vet1",
+      "matiere": "prop--petale-violet"
+    },
+    {
+      "nom": "jaune",
+      "palette": "cuir",
+      "matiere": "prop--petale-jaune"
+    },
+    {
+      "nom": "rougevif",
+      "palette": "accent",
+      "matiere": "prop--petale-rouge"
+    },
+    {
+      "nom": "clair",
+      "palette": "bois",
+      "matiere": "prop--bois-blond"
+    }
+  ],
+  "glb": {
+    "sha256": "d09fcaf8c0512b39c840b1d5581e61ce403942b4ca05e74b9908ce437f65a379",
+    "octets": 1215204
+  }
+}

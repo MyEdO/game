@@ -6,7 +6,13 @@ import { nommerChamps } from '../../grammaire/meta';
  */
 import { z } from 'zod';
 import { marqueDeListe, marquerCollection } from '../../grammaire/collection-cle';
-import { acheteurSchema, exclusSchema, qualitesMinimalesSchema, tarifsSchema } from '../../grammaire/offreDuMarchand';
+import {
+  acheteurSchema,
+  exclusSchema,
+  qualitesMinimalesSchema,
+  tarifsSchema,
+  uniteAchetableSchema,
+} from '../../grammaire/offreDuMarchand';
 import { affinerAvecCatalogues, ref, refs } from '../../grammaire/ref';
 import { INSTANCIABLE_PAR_ID } from '../../grammaire/sousListes';
 import { document } from '../../grammaire/document';
@@ -62,7 +68,7 @@ const doc = document(
      *  (`grammaire/sousListes.ts`) ; `curated` ignore la Disponibilité. */
     curated: refs('trapping', { sousListe: INSTANCIABLE_PAR_ID }).optional(),
     rayon: refs('trapping', { sousListe: INSTANCIABLE_PAR_ID }).optional(),
-    unitKinds: z.array(z.enum(['bete', 'vehicule-terrestre', 'engin'])).optional(), // 'navire' non géré à l'achat (marchand.payer) -> #748
+    unitKinds: z.array(uniteAchetableSchema).optional(),
   },
   {
     categorie: { label: 'Familles vendues', hint: 'Filtre le catalogue vendu par type/sous-type de possession' },
@@ -79,7 +85,7 @@ const doc = document(
     rayon: { label: 'Rayon', hint: 'Les seuls objets vendus, toujours en stock, à la place du catalogue par famille' },
     unitKinds: {
       label: 'Catégories d’unités vendues',
-      hint: 'Types d’unités (bêtes, véhicules terrestres, engins de siège) proposées à l’achat',
+      hint: 'Types d’unités (bêtes, véhicules terrestres, navires que le lieu reçoit, engins de siège) proposées à l’achat et reprises',
     },
   },
   {

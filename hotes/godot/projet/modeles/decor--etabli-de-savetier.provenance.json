@@ -1,0 +1,13 @@
+{
+  "model": "decor--etabli-de-savetier.glb",
+  "model_sha256": "d70b40935174d621c460ebaf0555ce38211e429d1b186c2ea394eb4543915f62",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

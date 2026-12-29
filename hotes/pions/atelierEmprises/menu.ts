@@ -69,11 +69,12 @@ export function menu(atelier: Atelier) {
   atelier.bouton('supprimer').disabled = !e || atelier.mode !== 'choisir';
   atelier.bouton('vers-secteur').disabled = !e || atelier.mode !== 'choisir' || !!atelier.prise || !atelier.etat.secteurOuvert
     || !!atelier.etat.secteurs.find((secteur) => secteur.id === atelier.etat.secteurOuvert)?.emprises.includes(e);
+  atelier.bouton('desencombrer').disabled = atelier.mode !== 'choisir' || !!atelier.prise;
   atelier.bouton('centrer').disabled = !e;
   atelier.bouton('valider').disabled = atelier.mode !== 'pans' || !!atelier.points.length || !atelier.pans.length;
   atelier.bouton('valider').textContent = atelier.pans.length ? `Valider le toit (${atelier.pans.length} pan${atelier.pans.length > 1 ? 's' : ''})` : 'Valider le toit';
   atelier.bouton('fermer').disabled = atelier.points.length < pointsAuMoins(atelier);
-  atelier.bouton('fermer').textContent = atelier.mode === 'pans' ? 'Fermer le pan' : atelier.mode === 'volee' ? 'Terminer l’escalier' : atelier.mode === 'vide' ? 'Fermer le trou' : atelier.mode === 'piece' ? 'Fermer la pièce' : estDuTerrain(atelier.mode) ? `Fermer ${atelier.volets[atelier.mode].nom}` : 'Fermer les murs';
+  atelier.bouton('fermer').textContent = atelier.mode === 'pans' ? 'Fermer le pan' : atelier.mode === 'volee' ? 'Terminer l’escalier' : atelier.mode === 'couloir' ? 'Terminer le couloir' : atelier.mode === 'vide' ? 'Fermer le trou' : atelier.mode === 'piece' ? 'Fermer la pièce' : estDuTerrain(atelier.mode) ? `Fermer ${atelier.volets[atelier.mode].nom}` : 'Fermer les murs';
   atelier.bouton('stop').disabled = atelier.mode === 'choisir' && !atelier.prise;
   atelier.bouton('diagonale').disabled = atelier.mode === 'caler' || !!atelier.prise;
   atelier.chercher('[data-pente-egale]').hidden = !maison;

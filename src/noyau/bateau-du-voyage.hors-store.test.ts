@@ -299,7 +299,7 @@ describe('réparer le bateau en route (Lustria 83 l.96)', () => {
     partir(o, c, VOILIER, 'b');
     resoudreLeTour(o);
     o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', on: 'navire', ops: [{ op: 'heal', amount: 4 }, { op: 'removeCondition', id: { id: 'gouvernail-brise' } }] } } } as never);
-    expect(sien(o, 'b')).toMatchObject({ wounds: { current: 7, max: 10 }, rafistolage: { blessures: 4 } });
+    expect(sien(o, 'b')).toMatchObject({ wounds: { current: 7, max: 10 }, blessuresRafistolees: 4 });
     arriver(o, c);
     expect({ wounds: sien(o, 'b').wounds, avaries: (sien(o, 'b').conditions ?? []).map((x) => x.id) }).toEqual(attendu);
   });
@@ -308,7 +308,7 @@ describe('réparer le bateau en route (Lustria 83 l.96)', () => {
     const b = coqueDe(VOILIER, 'b', { conditions: [{ id: 'gouvernail-brise', value: 1 }] as never }) as BateauPossede;
     const levee = repareEnRoute(b, { ...b, conditions: [] });
     const relevee = repareEnRoute({ ...levee, conditions: b.conditions }, { ...levee, conditions: [] });
-    expect(relevee.rafistolage?.avaries.map((x) => x.id)).toEqual(['gouvernail-brise']);
+    expect(relevee.avariesRafistolees?.map((x) => x.id)).toEqual(['gouvernail-brise']);
   });
 });
 
@@ -323,7 +323,7 @@ describe('une avarie qui arrête le bateau (Lustria 83 l.139)', () => {
     for (let i = 0; i < 90 && (i === 0 || trajet(o, c)); i += 1) { resoudreLeTour(o); etapes = Math.max(etapes, trajet(o, c)?.etapes ?? 0); }
     expect(trajet(o, c), 'il arrive').toBeUndefined();
     expect([2, 3], 'une seule Étape, neuf ; deux de perdues au plus').toContain(etapes);
-    expect(sien(o, 'b').rafistolage?.avaries.map((x) => x.id)).toEqual(['greement-arrache']);
+    expect(sien(o, 'b').avariesRafistolees?.map((x) => x.id)).toEqual(['greement-arrache']);
   });
 
   /** Le voyage du canot dont le gréement lâche au premier tour, sous le profil `au` : le poste de chaque héros à chaque Étape ouverte ensuite. */

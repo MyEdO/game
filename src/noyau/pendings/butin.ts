@@ -15,14 +15,13 @@ export interface RepartitionEnCours {
 }
 
 /** Une ligne de butin d'équipement ATTRIBUABLE par portrait — partagée entre l'écran de victoire et la fenêtre de loot
- *  (fouille/Test/dialogue). `magic` = qualités cachées ou ajoutées, révélables par Évaluation. Elle se désigne par son
+ *  (fouille/Test/dialogue). Elle se désigne par son
  *  `uid`, posé à sa création, et se livre par `livrerLeButin` : un objet NEUF (`effect`, l'Effet `giveTrapping`
  *  d'origine conservé tel quel, `gearFromEffects`) ou une instance qui CHANGE DE PORTEUR (`transfert`,
  *  `butinDesVaincus`). */
 export type LootGear = {
   uid: IdDeLigneDeButin;
   label: string;
-  magic: boolean;
 } & (
   | { effect: Extract<Effect, { type: 'giveTrapping' }>; transfert?: undefined }
   | { transfert: TransfertDeButin; effect?: undefined }

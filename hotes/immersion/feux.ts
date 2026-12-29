@@ -9,6 +9,8 @@ export interface Feu { place: Vector3; couleur: string; energie: number; porteeM
 const LAMPES = 4;
 /** L'intensité (candelas) d'un feu d'énergie 1. */
 const ECLAT = 2.5;
+/** La portée (m) sous laquelle un feu perd de son éclat à mesure. */
+const PLEIN_ECLAT_M = 8;
 /** Le déclin d'un feu avec la distance : doux, pour que la pierre qui le touche ne brûle pas l'image. */
 const DECLIN = 0.5;
 /** La portée au plus d'un feu du dehors ; sous un toit, chacun garde la sienne. */
@@ -48,7 +50,7 @@ export function allumerLesFeux(scene: Scene, feux: readonly Feu[]) {
       avant = instant;
       const utiles = feuxUtiles(feux, regard.clone().setY(0).multiplyScalar(AVANCE_M).add(oeil), solM, abrite, nuit), attendent = utiles.filter(({ feu }) => !lampes.some((l) => l.feu === feu));
       for (const l of lampes) {
-        const utile = utiles.find(({ feu }) => feu === l.feu), cible = utile ? ECLAT * utile.feu.energie * utile.part : 0;
+        const utile = utiles.find(({ feu }) => feu === l.feu), cible = utile ? ECLAT * utile.feu.energie * utile.part * Math.min(1, utile.feu.porteeM / PLEIN_ECLAT_M) : 0;
         l.lampe.intensity += (cible - l.lampe.intensity) * pas;
         if (utile || l.lampe.intensity > 0.05) continue;
         l.feu = attendent.shift()?.feu;

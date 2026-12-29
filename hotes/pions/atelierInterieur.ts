@@ -3,31 +3,37 @@
  * des volées et des meubles du bâtiment de l'emprise choisie, niveau par niveau, et ses outils. Ce qui se dessine est le plan que la 3D
  * et la marche lisent (`interieurDuTrace`), volées calculées comprises. Les façades ne s'y déplacent pas.
  */
-import { carreDeLaDistanceAuSegment, contourDuNiveau } from '../../src/geometry/contour';
+import { carreDeLaDistanceAuSegment, contourDuCouloir, contourDuNiveau } from '../../src/geometry/contour';
 import type { Jeu } from '../../src/hote/elements';
 import { refusDeValeurDit, type ElementDuFormulaire } from '../../src/hote/formulaire';
 import type { FormulaireDuTrace, OperationsDuTrace } from '../../src/hote/traceDeVille';
 import { brancherLesElements, dessinerLesElements } from '../kit/elements';
 import { esc } from '../kit/kit';
+import { avecSigne } from '../../src/lib/avecSigne';
 import type { Batiment, Decor, Emprise, PointTrace as Point, RepereTrace } from './documentEmprises';
 import { elementsDuTrace, gesteDuTrace } from './formulaireDuTrace';
 
 type Passage = NonNullable<Batiment['passages']>[number];
+type Limite = NonNullable<Batiment['limites']>[number];
 type Interieur = ReturnType<OperationsDuTrace['interieurDuTrace']>;
 type AuReleve = { x: number; z: number };
 type ListeDuDedans = 'pieces' | 'passages' | 'meubles';
 
-export type OutilDInterieur = 'piece' | 'pieceDroite' | 'vide' | 'ouverture' | 'volee' | 'meuble' | 'reunir';
+export type OutilDInterieur = 'piece' | 'pieceDroite' | 'couloir' | 'vide' | 'ouverture' | 'volee' | 'meuble' | 'reunir' | 'mur';
 export const CONSIGNES_D_INTERIEUR: Record<OutilDInterieur, string> = {
   piece: 'Posez les angles de la pièce, qui s’aimantent aux façades et aux autres pièces. Cliquez sur le premier point ou appuyez sur Entrée pour fermer.',
   pieceDroite: 'Cliquez deux angles d’un côté de la pièce, puis sa profondeur : le rectangle se ferme.',
+  couloir: 'Cliquez l’axe du couloir : un bout, un point à chaque coude, l’autre bout. Un bout posé sur un mur s’y raccorde. Entrée pour terminer.',
   vide: 'Tracez le trou du plancher dans la pièce choisie.',
   ouverture: 'Cliquez sur le mur entre deux pièces pour y poser une porte.',
   volee: 'Cliquez le pied de l’escalier, un point à chaque coude, puis l’arrivée. Entrée pour terminer.',
   meuble: 'Cliquez où poser le meuble choisi : son dos se tourne vers le mur le plus proche, et s’y adosse de près.',
   reunir: 'Cliquez une maison voisine pour la réunir à celle-ci, ou une maison réunie pour l’en sortir.',
+  mur: 'Cliquez le mur entre deux pièces : il s’ouvre, puis devient un garde-corps, puis redevient un mur.',
 };
 export const estDInterieur = (outil: string): outil is OutilDInterieur => outil in CONSIGNES_D_INTERIEUR;
+/** Les outils qui tracent un axe, d'un bout à l'autre, sans se fermer. */
+export const estUnAxe = (outil: string) => outil === 'volee' || outil === 'couloir';
 
 /** L'écart (m) à un mur sous lequel un clic y pose une porte. */
 const PORTEE_DE_LA_PORTE_M = 0.8;
@@ -35,15 +41,25 @@ const PORTEE_DE_LA_PORTE_M = 0.8;
 const PORTEE_DU_DOS_M = 0.6;
 /** La longueur (m) du bras dont la poignée tourne un meuble, et le pas (degrés) de son cap. */
 const BRAS_DU_MEUBLE_M = 1.2, PAS_DU_CAP_DEG = 5;
-const LARGEUR_DE_PORTE_M = 0.95, HAUTEUR_DE_PORTE_M = 2.05, LARGEUR_DE_VOLEE_M = 0.9, PROFONDEUR_DE_CAVE_M = 2.4;
+/** Le calme (ms) qui suit le dernier geste avant de relire un dedans. */
+const REPOS_MS = 1200;
+/** Ce que devient, d'un clic à l'autre, le bord commun de deux pièces. */
+const SUITE_DU_MUR = { cloison: 'ouverte', ouverte: 'gardeCorps', gardeCorps: 'cloison' } as const satisfies Record<Limite['forme'], Limite['forme']>;
+const LARGEUR_DE_PORTE_M = 0.95, HAUTEUR_DE_PORTE_M = 2.05, LARGEUR_DE_VOLEE_M = 0.9, LARGEUR_DE_COULOIR_M = 1.6, PROFONDEUR_DE_CAVE_M = 2.4;
 
 export const VOLET_DE_L_INTERIEUR = (outil: (id: OutilDInterieur, texte: string) => string) => `<details data-interieur><summary>Intérieur</summary>
   <label class="ae-modele">Niveau<select data-niveau-interieur></select></label>
   <div class="ae-ligne">${outil('piece', 'Pièce')}${outil('pieceDroite', 'Pièce droite')}</div>
-  <div class="ae-ligne">${outil('ouverture', 'Porte')}${outil('volee', 'Escalier')}</div>
+  <div class="ae-ligne">${outil('couloir', 'Couloir')}</div>
+  <label class="ae-modele">Largeur du couloir (m)<input data-largeur-du-couloir type="number" step="any" min="0.8" value="${LARGEUR_DE_COULOIR_M}" required></label>
+  <div class="ae-ligne">${outil('ouverture', 'Porte')}${outil('volee', 'Escalier')}${outil('mur', 'Ouvrir un mur')}</div>
   <div class="ae-ligne">${outil('vide', 'Trou du plancher')}${outil('reunir', 'Réunir')}</div>
   <label class="ae-modele">Meuble à poser<select data-meuble-a-poser></select></label>
   <div class="ae-ligne">${outil('meuble', 'Poser ce meuble')}</div>
+  <label class="ae-modele">Train de vie<select data-train-de-vie></select></label>
+  <div class="ae-ligne"><button type="button" data-cloisonner>Cloisonner les niveaux d’une pièce</button></div>
+  <div class="ae-ligne"><button type="button" data-meubler>Meubler les niveaux vides</button></div>
+  <div class="ae-ligne"><button type="button" data-vider>Vider la maison</button></div>
   <fieldset class="ae-formulaire" data-pose-facade>
     <legend>Fixation en façade</legend>
     <label class="ae-modele">Côté<input data-cote-facade type="number" step="1" min="0" value="0" required></label>
@@ -64,6 +80,8 @@ export const VOLET_DE_L_INTERIEUR = (outil: (id: OutilDInterieur, texte: string)
     <label class="ae-modele">Ton<select data-ton-du-meuble></select></label>
     <label class="ae-modele">Rayon (m, 0 pour éteindre)<input type="number" step="any" min="0" data-rayon-du-meuble></label>
   </fieldset>
+  <div data-remplacement hidden><label class="ae-modele"><input type="checkbox" data-semblables> Tous ses semblables du secteur</label>
+    <button type="button" data-remplacer>Remplacer par le décor à poser</button></div>
   <button data-retirer-du-dedans hidden>Retirer</button>
   <details><summary>Bâtiment : cave, cloisons, locaux</summary><fieldset class="ae-formulaire" data-formulaire-du-batiment></fieldset></details>
 </details>`;
@@ -72,15 +90,15 @@ interface OptionsDInterieur {
   cadre: HTMLElement;
   repere: RepereTrace;
   catalogue: Parameters<FormulaireDuTrace['formulaireDeBatiment']>[1];
-  trace: Pick<OperationsDuTrace, 'interieurDuTrace' | 'dansLeContour' | 'contourDuMeuble' | 'fixerEnFacade' | 'poseAdossee' | 'poseDuMeuble' | 'poserLeMeuble' | 'retirerLeMeuble'>;
+  trace: Pick<OperationsDuTrace, 'interieurDuTrace' | 'memeDedans' | 'dansLeContour' | 'contourDuMeuble' | 'fixerEnFacade' | 'cloisonnerLesNiveaux' | 'meublerLesNiveauxVides' | 'poseAdossee' | 'poseDuMeuble' | 'poserLeMeuble' | 'remplacerLesMeubles' | 'retirerLeMeuble' | 'TRAINS_DE_VIE'>;
   formulaire: Pick<FormulaireDuTrace, 'formulaireDeBatiment' | 'ecritureDeBatiment'>;
   dessins: Parameters<typeof dessinerLesElements>[1];
   emprises(): Emprise[];
   batiments(): readonly Batiment[];
   /** Pose `suite` à la place du bâtiment `b`, ou le retire. */
   ecrire(b: Batiment, suite?: Batiment): void;
-  /** Les décors du secteur du bâtiment `b`. */
-  decors(b: Batiment): readonly Decor[];
+  /** Le secteur du bâtiment `b` : ses emprises et ses décors. */
+  secteur(b: Batiment): Parameters<OperationsDuTrace['interieurDuTrace']>[2];
   /** Pose `suite` à la place des décors du secteur du bâtiment `b`. */
   ecrireLesDecors(b: Batiment, suite: Decor[]): void;
   /** Vrai de l'identifiant `id` d'un décor de la ville. */
@@ -127,31 +145,47 @@ export function monterLInterieur(options: OptionsDInterieur) {
   ton.innerHTML = '<option value="">Ton du modèle</option>' + tons.map((t) => `<option value="${esc(t.id)}">${esc(t.label)}</option>`).join('');
   aPoser.innerHTML = [...catalogue['props.json']].sort((p, q) => p.label.localeCompare(q.label, 'fr')).map((p) => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join('');
 
+  const trainDeVie = chercher<HTMLSelectElement>('[data-train-de-vie]');
+  trainDeVie.innerHTML = Object.entries(options.trace.TRAINS_DE_VIE).map(([id, { label }]) => `<option value="${esc(id)}">${esc(label)}</option>`).join('');
+
   const auReleve = (p: Point): AuReleve => ({ x: Math.round((p.x * m + o.x) * 1e3) / 1e3, z: Math.round((p.y * m + o.z) * 1e3) / 1e3 });
   const enCases = ({ x, y }: Point): Point => ({ x: (x - o.x) / m, y: (y - o.z) / m });
   const surLePlan = ({ x, z }: AuReleve): Point => enCases({ x, y: z });
 
-  let emprise: Emprise | undefined, niveau = 0;
+  let emprise: Emprise | undefined, niveau = 0, fige = false;
   /** Le rang, dans sa liste, de ce que le volet montre ouvert. */
   let ouverte: { liste: ListeDuDedans; id: string } | undefined;
   let elements: ElementDuFormulaire[] = [];
 
   const floorsDe = (e?: Emprise) => (e?.batisseur?.type === 'maisonMarchande' ? e.batisseur.floors : 0);
   const actif = () => volet.open && !!floorsDe(emprise);
-  const vierges = new WeakMap<Emprise, Batiment>();
+  const vierges = new Map<string, Batiment>();
   function batiment(): Batiment {
     const e = emprise!, decrit = options.batiments().find((b) => b.emprises.includes(e.id));
     if (decrit) return decrit;
-    if (!vierges.has(e)) vierges.set(e, { id: e.id, emprises: [e.id] });
-    return vierges.get(e)!;
+    if (!vierges.has(e.id)) vierges.set(e.id, { id: e.id, emprises: [e.id] });
+    return vierges.get(e.id)!;
   }
   const siennes = (b: Batiment, parmi = options.emprises()) => parmi.filter((e) => b.emprises.includes(e.id));
   const lus = new WeakMap<Batiment, { emprises: Emprise[]; decors: readonly Decor[]; dedans: Interieur }>();
-  /** Le dedans du bâtiment `b` parmi `parmi`, recalculé quand lui, l'une de ses emprises ou un décor de son secteur change. */
+  let repos: ReturnType<typeof setTimeout> | undefined;
+  /** Relit le dedans du bâtiment `b` quand les gestes s'arrêtent. */
+  function relireAuRepos(b: Batiment) {
+    clearTimeout(repos);
+    repos = setTimeout(() => { lus.delete(b); montrer(emprise, fige); }, REPOS_MS);
+  }
+  /** Le dedans du bâtiment `b` parmi `parmi`, recalculé quand lui, l'une de ses emprises ou un décor de son secteur change ;
+   *  au repos, si seul un ajout pendu à ses façades change. */
   function lire(b: Batiment, parmi = options.emprises()): Interieur {
-    const emprises = siennes(b, parmi), decors = options.decors(b), lu = lus.get(b);
-    if (lu && lu.decors === decors && lu.emprises.length === emprises.length && emprises.every((e, i) => e === lu.emprises[i])) return lu.dedans;
-    const dedans = options.trace.interieurDuTrace(parmi, b, decors, repere, catalogue);
+    const emprises = siennes(b, parmi), secteur = options.secteur(b), { decors } = secteur, lu = lus.get(b);
+    if (lu && lu.decors === decors && lu.emprises.length === emprises.length) {
+      if (emprises.every((e, i) => e === lu.emprises[i])) return lu.dedans;
+      if (!lu.dedans.refus && emprises.every((e, i) => options.trace.memeDedans(lu.emprises[i], e))) {
+        relireAuRepos(b);
+        return lu.dedans;
+      }
+    }
+    const dedans = options.trace.interieurDuTrace(parmi, b, secteur, repere, catalogue);
     lus.set(b, { emprises, decors, dedans });
     return dedans;
   }
@@ -171,29 +205,33 @@ export function monterLInterieur(options: OptionsDInterieur) {
   const pieceOuverte = (b: Batiment) => (ouverte?.liste === 'pieces' ? b.pieces?.find((p) => p.id === ouverte!.id) : undefined);
   const passageOuvert = (b: Batiment) => (ouverte?.liste === 'passages' ? b.passages?.find((p) => p.id === ouverte!.id) : undefined);
 
-  const meubleOuvert = (b: Batiment) => (ouverte?.liste === 'meubles' ? options.decors(b).find((d) => d.id === ouverte!.id) : undefined);
-  const plafondDeFixation = (b: Batiment, d: Decor) => lire(b).meubles.find((q) => q.id === d.id)?.surelevationMaxM;
+  const meubleOuvert = (b: Batiment) => (ouverte?.liste === 'meubles' ? options.secteur(b).decors.find((d) => d.id === ouverte!.id) : undefined);
+  const lieuDuMeuble = (b: Batiment, d: Decor) => lire(b).meubles.find((q) => q.id === d.id);
 
   /** Le mur du plan que vise `p` (cases) à moins de `porteeM`, et le point de son axe. */
   function murVise(p: Point, porteeM = PORTEE_DE_LA_PORTE_M) {
     const ici = { x: p.x * m + o.x, y: p.y * m + o.z };
-    let limite = porteeM ** 2, vise: { a: Point; b: Point; epaisseur: number; point: Point } | undefined;
+    let limite = porteeM ** 2, vise: { a: Point; b: Point; epaisseur: number; contour: Point[]; point: Point } | undefined;
     for (const c of lire(batiment()).plan?.planchers ?? []) if (c.niveau === niveau) for (const { nature, a, b, epaisseur } of c.parois) {
       const d = nature === 'gardeCorps' ? Infinity : carreDeLaDistanceAuSegment(ici, a, b);
       if (d >= limite) continue;
       const t = ((ici.x - a.x) * (b.x - a.x) + (ici.y - a.y) * (b.y - a.y)) / distance(a, b) ** 2;
       limite = d;
-      vise = { a, b, epaisseur, point: entre(a, b, Math.max(0, Math.min(1, t))) };
+      vise = { a, b, epaisseur, contour: c.contour, point: entre(a, b, Math.max(0, Math.min(1, t))) };
     }
     return vise;
   }
 
   const propAPoser = () => aPoser.value as NonNullable<Decor['decor']>['id'];
-  function ajouterLeMeuble(b: Batiment, placer: (id: string) => Decor[]) {
-    const racine = `${emprise!.id}-${aPoser.value}`;
+  /** Un identifiant libre dans la ville, hors de ceux de `pris`, pour un décor du type `prop` de la maison `maison`. */
+  function idDeDecorLibre(maison: string, prop: string, pris: ReadonlySet<string> = new Set()) {
+    const racine = `${maison}-${prop}`;
     let n = 1;
-    while (options.estUnDecor(`${racine}-${n}`)) n++;
-    const id = `${racine}-${n}`, suite = placer(id);
+    while (options.estUnDecor(`${racine}-${n}`) || pris.has(`${racine}-${n}`)) n++;
+    return `${racine}-${n}`;
+  }
+  function ajouterLeMeuble(b: Batiment, placer: (id: string) => Decor[]) {
+    const id = idDeDecorLibre(emprise!.id, aPoser.value), suite = placer(id);
     ouverte = { liste: 'meubles', id };
     options.ecrireLesDecors(b, suite);
   }
@@ -205,23 +243,37 @@ export function monterLInterieur(options: OptionsDInterieur) {
   /** Le contour (cases) du meuble qu'un clic en `p` (cases) poserait. */
   const meubleVise = (p: Point): Point[] =>
     options.trace.poserLeMeuble([], 'vise', propAPoser(), poseVisee(p), repere, catalogue).flatMap((d) => options.trace.contourDuMeuble(d, repere, catalogue).map(enCases));
-  /** Refuse un meuble dont l'ancre `p` (cases) sort des murs du niveau. */
-  function verifierDedans(p: Point) {
-    if (!contours().slice(0, siennes(batiment()).length).some((c) => options.trace.dansLeContour(p, c))) throw new Error('Restez entre les murs de la maison.');
+  /** Refuse un meuble dont l'ancre `p` (cases) sort des murs du niveau, ceux de la maison ou d'une cave creusée plus loin ; au rez-de-chaussée,
+   *  la rue le reçoit, jamais la maison d'à côté. */
+  function verifierLaPlace(p: Point) {
+    const dans = (c: readonly Point[]) => options.trace.dansLeContour(p, c), b = batiment(), siens = niveau < 0 ? contours() : contours().slice(0, siennes(b).length);
+    if (siens.some(dans)) return;
+    if (niveau) throw new Error('Restez entre les murs de la maison.');
+    const autre = options.emprises().find((e) => floorsDe(e) && !b.emprises.includes(e.id) && dans(e.contour));
+    if (autre) throw new Error(`Ouvrez « ${autre.label || autre.id} » pour la meubler.`);
   }
   /** Déplace le meuble ouvert, ou le tourne. */
   function bouger(b: Batiment, d: Decor, vers: Partial<ReturnType<OperationsDuTrace['poseDuMeuble']>>) {
-    options.ecrireLesDecors(b, options.trace.poserLeMeuble(options.decors(b), d.id, d.decor!.id, { ...options.trace.poseDuMeuble(d, repere, catalogue), ...vers }, repere, catalogue));
+    options.ecrireLesDecors(b, options.trace.poserLeMeuble(options.secteur(b).decors, d.id, d.decor!.id, { ...options.trace.poseDuMeuble(d, repere, catalogue), ...vers }, repere, catalogue));
   }
 
   /** Les contours où s'aimantent l'outil `outil` ou, sans lui, la poignée tirée : ceux des pièces, jamais l'axe d'une volée. */
   const aimants = (outil?: OutilDInterieur): Point[][] =>
-    (outil ? outil === 'piece' || outil === 'pieceDroite' || outil === 'vide' : ouverte?.liste === 'pieces') ? contours() : [];
+    (outil ? outil === 'piece' || outil === 'pieceDroite' || outil === 'couloir' || outil === 'vide' : ouverte?.liste === 'pieces') ? contours() : [];
+
+  /** Le contour (cases) du couloir d'axe `axe`, à la largeur réglée. */
+  function contourAutourDe(axe: readonly Point[]): readonly Point[] {
+    const largeur = chercher<HTMLInputElement>('[data-largeur-du-couloir]');
+    if (!largeur.checkValidity()) throw new Error('Un couloir fait au moins 0,8 m de large.');
+    const contour = contourDuCouloir(axe, largeur.valueAsNumber / m, contours());
+    if (!contour) throw new Error('L’axe du couloir revient sur lui-même.');
+    return contour;
+  }
 
   /** Pose ce que l'outil `outil` a tracé en `points` (cases). */
   function terminer(outil: OutilDInterieur, points: readonly Point[]) {
-    const b = batiment(), trace = points.map(auReleve);
-    if (outil === 'piece' || outil === 'pieceDroite') {
+    const b = batiment(), trace = (outil === 'couloir' ? contourAutourDe(points) : points).map(auReleve);
+    if (outil === 'piece' || outil === 'pieceDroite' || outil === 'couloir') {
       const pieces = b.pieces ?? [], id = idLibre('piece', b);
       const cave = niveau < 0 && b.caveM === undefined ? { caveM: PROFONDEUR_DE_CAVE_M } : {};
       ecrire(b, { ...b, ...cave, pieces: [...pieces, { id, label: `Pièce ${pieces.length + 1}`, niveau, contour: trace }] });
@@ -235,6 +287,17 @@ export function monterLInterieur(options: OptionsDInterieur) {
       ecrire(b, { ...b, passages: [...passages, { type: 'volee', id, niveau, trajet: trace, largeurM: LARGEUR_DE_VOLEE_M }] });
       ouverte = { liste: 'passages', id };
     }
+  }
+
+  /** Les pièces du niveau dont `p` (cases) touche le bord, deux au plus, la plus proche d'abord. */
+  function piecesAuBord(b: Batiment, p: Point): string[] {
+    const ici = { x: p.x * m + o.x, y: p.y * m + o.z };
+    const bords = (b.pieces ?? []).filter((q) => q.niveau === niveau).map((q) => {
+      const c = q.contour.map(({ x, z }) => ({ x, y: z }));
+      return { id: q.id, ecart: Math.min(...c.map((u, i) => carreDeLaDistanceAuSegment(ici, u, c[(i + 1) % c.length]))) };
+    }).filter((q) => q.ecart < PORTEE_DE_LA_PORTE_M ** 2).sort((u, v) => u.ecart - v.ecart);
+    if (!bords.length) throw new Error('Cliquez plus près du bord d’une pièce de ce niveau.');
+    return bords.slice(0, 2).map((q) => q.id);
   }
 
   /** Joue le clic en `p` (cases) d'un outil d'un seul point, sur l'emprise `visee`. */
@@ -252,9 +315,14 @@ export function monterLInterieur(options: OptionsDInterieur) {
       if (deja) throw new Error(`« ${autre.label || autre.id} » a déjà son intérieur (${deja.id}).`);
       return ecrire(b, { ...b, emprises: [...b.emprises, autre.id] });
     }
+    if (outil === 'mur') {
+      const entre = piecesAuBord(b, p), sien = (l: Limite) => l.entre.length === entre.length && l.entre.every((id) => entre.includes(id));
+      const forme = SUITE_DU_MUR[b.limites?.find(sien)?.forme ?? 'cloison'], autres = (b.limites ?? []).filter((l) => !sien(l));
+      return ecrire(b, { ...b, limites: forme === 'cloison' ? autres : [...autres, { forme, entre }] });
+    }
     if (outil === 'meuble') {
-      verifierDedans(p);
-      return ajouterLeMeuble(b, (id) => options.trace.poserLeMeuble(options.decors(b), id, propAPoser(), poseVisee(p), repere, catalogue));
+      verifierLaPlace(p);
+      return ajouterLeMeuble(b, (id) => options.trace.poserLeMeuble(options.secteur(b).decors, id, propAPoser(), poseVisee(p), repere, catalogue));
     }
     const mur = murVise(p);
     if (!mur) throw new Error('Cliquez plus près d’un mur intérieur de ce niveau.');
@@ -282,7 +350,7 @@ export function monterLInterieur(options: OptionsDInterieur) {
   /** Les points à tirer de ce qui est ouvert, en cases. */
   function poignees(): Point[] {
     const b = batiment(), piece = pieceOuverte(b), passage = passageOuvert(b), meuble = meubleOuvert(b);
-    if (meuble) return (meuble.z ?? 0) === niveau && plafondDeFixation(b, meuble) === undefined ? brasDe(meuble) : [];
+    if (meuble) return (meuble.z ?? 0) === niveau && !lieuDuMeuble(b, meuble)?.enFacade ? brasDe(meuble) : [];
     if (piece?.niveau === niveau) return piece.contour.map(surLePlan);
     if (passage?.niveau === niveau) return passage.type === 'volee' ? passage.trajet.map(surLePlan) : [surLePlan(passage)];
     return [];
@@ -292,7 +360,7 @@ export function monterLInterieur(options: OptionsDInterieur) {
     const b = batiment(), piece = pieceOuverte(b), passage = passageOuvert(b), meuble = meubleOuvert(b);
     if (meuble) {
       const [milieu] = brasDe(meuble), cap = Math.atan2(vers.x - milieu.x, milieu.y - vers.y) * 180 / Math.PI;
-      if (!rang) verifierDedans(vers);
+      if (!rang) verifierLaPlace(vers);
       bouger(b, meuble, rang ? { lacet: Math.round(cap / PAS_DU_CAP_DEG) * PAS_DU_CAP_DEG } : auReleve(vers));
     } else if (piece) {
       const de = piece.contour[rang], but = auReleve(vers), suit = (p: AuReleve) => (Math.hypot(p.x - de.x, p.z - de.z) < 0.01 ? but : p);
@@ -344,11 +412,11 @@ export function monterLInterieur(options: OptionsDInterieur) {
       if (q.id === ouverte?.id) { const u = place(centreDe(q.contour)); formes.push(`<text x="${u.x}" y="${u.y - 10}">${esc(q.nom)}</text>`); }
     }
     const bras = meubleOuvert(b);
-    if (bras && (bras.z ?? 0) === niveau && plafondDeFixation(b, bras) === undefined) { const [u, v] = brasDe(bras).map(ecran); formes.push(`<line x1="${u.x}" y1="${u.y}" x2="${v.x}" y2="${v.y}" class="ae-montee"/>`); }
+    if (bras && (bras.z ?? 0) === niveau && !lieuDuMeuble(b, bras)?.enFacade) { const [u, v] = brasDe(bras).map(ecran); formes.push(`<line x1="${u.x}" y1="${u.y}" x2="${v.x}" y2="${v.y}" class="ae-montee"/>`); }
     return formes;
   }
 
-  const branchesDe = (b: Batiment) => ['valeur/chantier', 'valeur/caveM', 'valeur/cloison', 'valeur/locaux', 'valeur/limites', ...(b.emprises.length > 1 ? ['valeur/label'] : [])];
+  const branchesDe = (b: Batiment) => ['valeur/chantier', 'valeur/caveM', 'valeur/cloison', 'valeur/dallage', 'valeur/locaux', 'valeur/limites', ...(b.emprises.length > 1 ? ['valeur/label'] : [])];
   const TRACE = /^valeur\/(pieces|passages)\/\d+\/(contour|trajet|vides\/\d+\/|x$|z$|id$|type$)/;
   function montrerLesFormulaires(b: Batiment) {
     const f = options.formulaire.formulaireDeBatiment(b, catalogue);
@@ -361,13 +429,15 @@ export function monterLInterieur(options: OptionsDInterieur) {
     formulaireOuvert.innerHTML = dessinerLesElements(siens, options.dessins);
     const meuble = meubleOuvert(b);
     retirer.hidden = !objet && !meuble;
-    const plafond = meuble && plafondDeFixation(b, meuble);
-    capDuMeuble.hidden = !meuble || plafond !== undefined;
+    chercher('[data-remplacement]').hidden = !meuble;
+    const { surelevationMaxM: plafond, enFacade } = (meuble && lieuDuMeuble(b, meuble)) ?? {};
+    capDuMeuble.hidden = !meuble || !!enFacade;
     chercher('[data-hauteur-fixation]').hidden = plafond === undefined;
     if (meuble && plafond !== undefined) {
       hauteur.max = String(plafond);
       hauteur.value = String(meuble.sureleveM ?? 0);
-    } else if (meuble) lacet.value = String(options.trace.poseDuMeuble(meuble, repere, catalogue).lacet);
+    }
+    if (meuble) lacet.value = String(options.trace.poseDuMeuble(meuble, repere, catalogue).lacet);
     const modele = meuble && catalogue['props.json'].find((p) => p.id === meuble.decor?.id)?.light;
     lumiere.hidden = !modele;
     if (modele) {
@@ -378,8 +448,9 @@ export function monterLInterieur(options: OptionsDInterieur) {
   }
 
   let montre: { batiment: Batiment; dedans: Interieur; emprises: Emprise[]; niveau: number; ouverte?: string } | undefined;
-  /** Montre l'intérieur de l'emprise `e` ; `fige`, ses formulaires attendent la fin d'un geste. */
-  function montrer(e: Emprise | undefined, fige: boolean) {
+  /** Montre l'intérieur de l'emprise `e` ; `enCours`, ses formulaires attendent la fin d'un geste. */
+  function montrer(e: Emprise | undefined, enCours: boolean) {
+    fige = enCours;
     if (e?.id !== emprise?.id) { ouverte = undefined; niveau = 0; }
     emprise = e;
     const floors = floorsDe(e);
@@ -403,10 +474,10 @@ export function monterLInterieur(options: OptionsDInterieur) {
     const etagesAuPied = ({ x, z }: AuReleve) => floorsDe(emprises.find((e) => options.trace.dansLeContour(enCases({ x, y: z }), e.contour)) ?? emprises[0]);
     const nomDuPassage = (p: Passage) => (p.type === 'volee' ? `Escalier vers ${nomDuNiveau(p.niveau + 1, etagesAuPied(p.trajet[0])).toLowerCase()}` : p.battant ? 'Porte' : 'Ouverture');
     liste.innerHTML = [
-      ...(b.pieces ?? []).filter((p) => p.niveau === niveau).map((p) => ligne('pieces', p.id, p.label)),
+      ...(b.pieces ?? []).filter((p) => p.niveau === niveau).map((p) => ligne('pieces', p.id, p.releveM ? `${p.label} (${avecSigne(p.releveM, (m) => m.toLocaleString('fr'))} m)` : p.label)),
       ...(b.passages ?? []).filter((p) => p.niveau === niveau).map((p) => ligne('passages', p.id, `${nomDuPassage(p)} · ${p.id}`)),
       ...calculees.filter((p) => p.niveau === niveau).map((p) => `<li class="ae-calcul">${esc(nomDuPassage(p))} · calculé</li>`),
-      ...dedans.meubles.filter((q) => q.niveau === niveau).map((q) => ligne('meubles', q.id, `${q.nom}${q.surelevationMaxM !== undefined ? ' · façade' : ''}${q.signale ? ' · mal placé' : ''}`)),
+      ...dedans.meubles.filter((q) => q.niveau === niveau).map((q) => ligne('meubles', q.id, `${q.nom}${q.enFacade ? ' · façade' : q.dehors ? ' · rue' : ''}${q.signale ? ' · mal placé' : ''}`)),
     ].join('');
     montrerLesFormulaires(b);
   }
@@ -431,13 +502,42 @@ export function monterLInterieur(options: OptionsDInterieur) {
   retirer.addEventListener('click', () => options.tenter(() => {
     const b = batiment(), { liste: cle, id } = ouverte!;
     ouverte = undefined;
-    if (cle === 'meubles') return options.ecrireLesDecors(b, options.trace.retirerLeMeuble(options.decors(b), id));
+    if (cle === 'meubles') return options.ecrireLesDecors(b, options.trace.retirerLeMeuble(options.secteur(b).decors, id));
     ecrire(b, cle === 'passages' ? { ...b, passages: b.passages!.filter((p) => p.id !== id) }
       : { ...b, pieces: b.pieces!.filter((p) => p.id !== id), limites: b.limites?.filter((l) => !l.entre.includes(id)) });
   }));
+  chercher('[data-remplacer]').addEventListener('click', () => options.tenter(() => {
+    const b = batiment(), d = meubleOuvert(b)!;
+    options.ecrireLesDecors(b, options.trace.remplacerLesMeubles(options.secteur(b).decors, d.decor!.id, propAPoser(), repere, catalogue, chercher<HTMLInputElement>('[data-semblables]').checked ? undefined : d.id));
+  }));
+  chercher('[data-cloisonner]').addEventListener('click', () => options.tenter(() => {
+    const b = batiment(), suite = options.trace.cloisonnerLesNiveaux(options.emprises(), b, options.secteur(b), repere, catalogue, trainDeVie.value as keyof typeof options.trace.TRAINS_DE_VIE);
+    if (!suite) throw new Error('Chaque niveau de cette maison a déjà ses pièces.');
+    ouverte = undefined;
+    ecrire(b, suite);
+  }));
+  chercher('[data-meubler]').addEventListener('click', () => options.tenter(() => {
+    const b = batiment(), secteur = options.secteur(b), pris = new Set<string>();
+    const poses = options.trace.meublerLesNiveauxVides(options.emprises(), b, secteur, repere, catalogue, trainDeVie.value as keyof typeof options.trace.TRAINS_DE_VIE, (maison, prop) => {
+      const id = idDeDecorLibre(maison, prop, pris);
+      pris.add(id);
+      return id;
+    });
+    if (!poses.length) throw new Error('Chaque niveau de cette maison a déjà ses meubles, ou n’a pas la place d’en recevoir.');
+    ouverte = undefined;
+    options.ecrireLesDecors(b, [...secteur.decors, ...poses]);
+  }));
+  // Le bâtiment part d'abord : refusé, il ne dirait plus ses meubles.
+  chercher('[data-vider]').addEventListener('click', () => options.tenter(() => {
+    ouverte = undefined;
+    const plein = batiment();
+    ecrire(plein, { id: plein.id, emprises: plein.emprises });
+    const b = batiment(), dedans = new Set(lire(b).meubles.filter((m) => !m.dehors && !m.enFacade).map((m) => m.id));
+    options.ecrireLesDecors(b, options.secteur(b).decors.filter((d) => !dedans.has(d.id)));
+  }));
   chercher('[data-fixer-facade]').addEventListener('click', () => options.tenter(() => {
     const b = batiment(), pose = { cote: cote.valueAsNumber, x: decalage.valueAsNumber, sureleveM: elevation.valueAsNumber, niveau };
-    ajouterLeMeuble(b, (id) => [...options.decors(b), options.trace.fixerEnFacade(emprise!, id, propAPoser(), pose, repere, catalogue)]);
+    ajouterLeMeuble(b, (id) => [...options.secteur(b).decors, options.trace.fixerEnFacade(emprise!, id, propAPoser(), pose, repere, catalogue)]);
   }));
   hauteur.addEventListener('change', () => options.tenter(() => {
     const b = batiment(), meuble = meubleOuvert(b)!;
@@ -449,7 +549,7 @@ export function monterLInterieur(options: OptionsDInterieur) {
     const suite = { ...meuble };
     if (hauteur.valueAsNumber) suite.sureleveM = hauteur.valueAsNumber;
     else delete suite.sureleveM;
-    options.ecrireLesDecors(b, options.decors(b).map((d) => d === meuble ? suite : d));
+    options.ecrireLesDecors(b, options.secteur(b).decors.map((d) => d === meuble ? suite : d));
   }));
   const tourner = (vers: (cap: number) => number) => options.tenter(() => {
     const b = batiment(), d = meubleOuvert(b)!;
@@ -467,7 +567,7 @@ export function monterLInterieur(options: OptionsDInterieur) {
     const suite = { ...meuble };
     if (tone === undefined && radiusM === undefined) delete suite.light;
     else suite.light = { ...(tone !== undefined && { tone }), ...(radiusM !== undefined && { radiusM }) };
-    options.ecrireLesDecors(b, options.decors(b).map((d) => d === meuble ? suite : d));
+    options.ecrireLesDecors(b, options.secteur(b).decors.map((d) => d === meuble ? suite : d));
   });
   ton.addEventListener('change', reglerLaLumiere);
   rayon.addEventListener('change', reglerLaLumiere);

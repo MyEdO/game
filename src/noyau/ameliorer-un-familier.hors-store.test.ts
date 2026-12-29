@@ -19,6 +19,7 @@ import { applyTalentAcquisition, maximaDesReserves, reporterLaHausseDesMaxima } 
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { activityById, cleDEntrainement, entrainementOptions, learnableTalents } from '../engine/activities';
 import { itemFromTrappingById } from '../engine/items/gabarit';
+import { objetInconnu } from '../engine/items/objetInconnu.testkit';
 import { toBrass } from '../engine/money';
 import { testValue } from '../engine/skills';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -296,7 +297,7 @@ describe('le familier accomplit son Activité (VDM 02 l.783-790)', () => {
 
   it('Tester des objets magiques : ceux du sac du maître, au Test de Recherche du familier (ACE 12 l.33-42)', () => {
     const { uid } = offrir(POUVOIR, { sues: [RECHERCHE] });
-    const objet = { ...itemFromTrappingById('dague', () => 'mystere', undefined, undefined, cat())!, identified: false as const };
+    const objet = objetInconnu({ ...itemFromTrappingById('dague', () => 'mystere', undefined, undefined, cat())!, qualities: [{ id: 'magique' }] }, cat());
     banc.setState({ party: g().party.map((h) => ({ ...h, items: [...h.items!, objet] })) });
     pratiquer(g, uid, OBJETS, { itemUid: 'mystere' });
     expect(activiteOuverte(g())).toMatchObject({ heroId: uid, teste: { skill: { id: 'recherche' } } });
@@ -308,7 +309,7 @@ describe('le familier accomplit son Activité (VDM 02 l.783-790)', () => {
 
   it('Tester des objets magiques, échec impressionnant : la Corruption menace le familier (ACE 12 l.39-41)', () => {
     const { uid } = offrir(POUVOIR, { sues: [RECHERCHE] });
-    const objet = { ...itemFromTrappingById('dague', () => 'mystere', undefined, undefined, cat())!, identified: false as const };
+    const objet = objetInconnu(itemFromTrappingById('dague', () => 'mystere', undefined, undefined, cat())!, cat());
     banc.setState({ party: g().party.map((h) => ({ ...h, items: [...h.items!, objet] })) });
     pratiquer(g, uid, OBJETS, { itemUid: 'mystere' });
     tester(false, -5);

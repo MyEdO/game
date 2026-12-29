@@ -26,6 +26,7 @@ import {
   traits,
   creatures,
   ACTIVITIES,
+  NAVAL_TRAITS,
   ACTIONS,
   domains,
   stations,
@@ -175,6 +176,7 @@ describe('un enjeu porte sa RÈGLE (#1117)', () => {
       effectTableRows: rangeesNommees().map((r) => r.rangee),
       lieuxServices,
       methodesDIntrigue,
+      navalTraits: NAVAL_TRAITS,
       incidentsMonture: collectionDuCatalogue('incidentsMonture', catalogueDuProcessus()),
     };
     const muettes: string[] = [];

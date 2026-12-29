@@ -59,7 +59,7 @@ export const RANG = '#';
 export const CLE_DE_RECORD = '*';
 
 /** La lecture `lire` d'un nœud, mémoïsée par nœud : le schéma ne change pas pendant le banc. */
-function parNoeud<T>(lire: (noeud: unknown) => T): (noeud: unknown) => T {
+export function parNoeud<T>(lire: (noeud: unknown) => T): (noeud: unknown) => T {
   const lus = new WeakMap<object, { v: T }>();
   return (noeud) => {
     if (noeud === null || typeof noeud !== 'object') return lire(noeud);
@@ -779,7 +779,10 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
       }
       if (!depuis) continue;
       const autre = ecrireLaVariante(s, depuis.bouton);
-      const retour = choix(autre, id).valeurs.find((r) => formeDe(valeurDe(r)) === variante);
+      const deSaVariante = (r: Choix['valeurs'][number] | undefined): boolean => r !== undefined && formeDe(valeurDe(r)) === variante;
+      const { valeurs: offertes } = choix(autre, id);
+      const auRang = offertes[valeurs.indexOf(bouton)];
+      const retour = deSaVariante(auRang) ? auRang : offertes.find(deSaVariante);
       if (retour) ecrireLaVariante(autre, retour);
       for (const c of depuis.gain) cles.add(c);
     }

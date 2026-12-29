@@ -9,8 +9,7 @@ import { estUnAeronef } from '../engine/airNavigation';
 import { catalogueDu } from '../engine/catalogueDu';
 import { commerceDOpportunite } from '../engine/seaVoyage';
 import { scoreDuMoral } from '../engine/crewMorale';
-import { voieDePlongee } from '../engine/coque';
-import { refusDePlongerEnMer } from './plongee';
+import { plongeurEnMer, refusDePlongerEnMer } from './plongee';
 import { etatDeLaJauge, jaugesTenues, palierDeLaJauge, sureteDe } from '../engine/jauges';
 import { vesselNavalTraits } from '../engine/navalTraits';
 import { rationsDeCale } from '../engine/provisions';
@@ -27,6 +26,7 @@ import { equipageApte, laBeteEnJeu } from './monde/combatants';
 import { isOutOfAction } from '../engine/conditions';
 import { possessionLaOuEstLeGroupe } from './compagnies';
 import { possessionLabel } from '../engine/possession';
+import { nomDe } from '../engine/nom';
 import { navigationDuNavire, shipboardSouls, shipDefaultRoles } from './shipCrew';
 
 /** Les Tests d'équipage que la journée de mer jouera, chacun sous son enjeu. MDG 14 l.63, l.88, l.98-104, l.116-124 */
@@ -65,7 +65,7 @@ export function bordEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, semaine: boolea
     competence: r.skills.map((c) => refLabel('skills', c, undefined, cat)).join(' / '),
   }));
   const coque = blessuresDeCoqueARestaurer(v, cat);
-  const vehicule = coqueDuNavireDeCampagne(s.travelPlan, v);
+  const vehicule = coqueDuNavireDeCampagne(s.travelPlan, v), plongeur = plongeurEnMer(s);
   const navigation = () => ({ travelPlan: s.travelPlan, vessel: v, catalogue: cat });
   const immobile = vehicule ? avarieImmobilisante(navigation, vehicule) : null;
   const journee = semaine || !vehicule ? [] : testsDeLaJournee(v.infestation, coque.missing > 0, immobile !== null).flatMap(({ test, enjeu }) => {
@@ -84,7 +84,7 @@ export function bordEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, semaine: boolea
     // DPG 30 l.117
     reserve: surete ? { libelle: jauge.label, score: etatDeLaJauge(v.jauges, jauge).score, surete, bas: palierDeLaJauge(jauge, surete.min - 1)?.label } : null,
     // DPG 30 l.107-119
-    plongee: s.travelPlan?.sea && voieDePlongee(v.vehicleId, cat) ? { altitude: vehicule?.altitude ?? 0, refus: refusDePlongerEnMer(s) } : null,
+    plongee: plongeur ? { coque: 'embarque' in plongeur ? dataLabel(possessionLabel(plongeur.embarque, cat)) : plongeur.coque === s.travelPlan?.vehicle ? null : nomDe(plongeur.coque), altitude: 'coque' in plongeur ? plongeur.coque.altitude ?? 0 : 0, refus: refusDePlongerEnMer(s) } : null,
     vivres: v.provisions == null ? null : rationsDeCale(v.provisions),
     roles, stations, attelages, repos: reposAsPoste(),
     // TOS 24 l.9-11 ; MSRC 07 l.38

@@ -12,6 +12,7 @@ import type { DevisDeTrajet } from '../travelFlow';
 import type { TravelMode } from '../../engine/travel';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { refusDuSiege } from '../placeAssiegee';
+import { memoParValeur } from '../../lib/memoParIdentite';
 import type { OrdreDeCampagne } from './etat';
 
 /** Le refus de la marche de la compagnie `id` par la route `route` depuis `lieu` au mode `mode`, à l'allure
@@ -20,12 +21,14 @@ import type { OrdreDeCampagne } from './etat';
 export const refusDeLaMarche = (s: Jeu, id: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu, mode: TravelMode, heuresParJour?: number, aPied?: number, bateau?: IdDePossession): RaisonDuRefus | null =>
   refusDuSiege(s, id, lieu, otherEnd(route, lieu)) ?? refusDuTrajet(s, { compagnie: id }, route, lieu, mode, { hoursPerDay: heuresParJour, bateau }, aPied);
 
-/** Les modes où la compagnie `id` peut voyager par la route `route` depuis `lieu`, à l'allure `heuresParJour` : chaque
- *  mode de la route puis la selle, hors mer (plan § 3.14), que sa marche admet (`refusDeLaMarche`) ; dans cet ordre.
+/** Chaque mode de la route `route`, puis la selle, hors mer. */
+const modesCandidats = (route: MapRoute): TravelMode[] => [...new Set<TravelMode>([...route.modes, 'monture'])].filter((m) => m !== 'mer');
+
+/** Les modes où la compagnie `id` peut voyager par la route `route` depuis `lieu`, à l'allure `heuresParJour` : ceux
+ *  de la route (`modesCandidats`, plan § 3.14) que sa marche admet (`refusDeLaMarche`), dans cet ordre.
  *  Plan § 3.18 ; PUR. */
 export function modesDeLaCompagnie(s: Jeu, id: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu, heuresParJour?: number, aPied?: number): TravelMode[] {
-  const candidats = [...new Set<TravelMode>([...route.modes, 'monture'])].filter((m) => m !== 'mer');
-  return candidats.filter((m) => refusDeLaMarche(s, id, route, lieu, m, heuresParJour, aPied) === null);
+  return modesCandidats(route).filter((m) => refusDeLaMarche(s, id, route, lieu, m, heuresParJour, aPied) === null);
 }
 
 /** Les routes d'un lieu que la compagnie `id` connaît (`routesConnues`), ouvertes à elle par au moins un mode
@@ -35,7 +38,7 @@ export function routesOuvertes(s: Jeu, id: IdDeCompagnie, aPied: number = vitess
   const { worldMap } = s;
   if (!worldMap) return () => [];
   const ctx = conditionCtxDe(s, id);
-  return (lieu) => routesConnues(worldMap, lieu, ctx).filter((r) => modesDeLaCompagnie(s, id, r, lieu, undefined, aPied).length > 0);
+  return memoParValeur((lieu: IdDeLieu) => routesConnues(worldMap, lieu, ctx).filter((r) => modesCandidats(r).some((m) => refusDeLaMarche(s, id, r, lieu, m, undefined, aPied) === null)));
 }
 
 /** Le devis du voyage de la compagnie `id` par la route `route` depuis `lieu` au mode `mode`, à l'allure `heuresParJour` :

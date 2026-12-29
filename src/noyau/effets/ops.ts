@@ -21,7 +21,7 @@ import type { OpAChoix } from '../../engine/opAChoix';
 import { crochetsDeCorruption } from '../corruptionFlow';
 import { degatsDeChute } from '../../engine/movement';
 import { lanceDeuxFois } from '../../engine/combatFeatures/dispatch';
-import { nomDIndividu } from '../monde/sceneNpc';
+import { nomDIndividu, pnjDeSceneHorsRencontre } from '../monde/sceneNpc';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { etatAZeroTenu } from '../../engine/shipBuild';
 import { etatDeLaJauge, jaugeDuCatalogue, jaugesTenues, sureteDe } from '../../engine/jauges';
@@ -89,7 +89,7 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   const etat = get();
   const catalogue = base.catalogue ?? etat.catalogue;
   const now = base.now ?? etat.gameTime;
-  const lancer = e.source?.lancer, lanceur = base.caster ?? (lancer && porteurParId(etat, lancer.parId)); // LDB 43 l.20
+  const lancer = e.source?.lancer, lanceur = base.caster ?? (lancer && (porteurParId(etat, lancer.parId) ?? pnjDeSceneHorsRencontre(etat, lancer.parId, null))); // LDB 43 l.20
   const ctx = leafOpsCtx({
     ...base, ...(base.drDIncantation === undefined && lancer ? { drDIncantation: lancer.dr, drDOption: lancer.drDOption ?? 0 } : {}), ...(lanceur ? { caster: lanceur } : {}), now, catalogue, resolveTrapping: objetDuNarratif(etat.campaignNarratif, catalogue),
     ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set), ...crochetDeZone(get, set), ...crochetsDInvocation(get, set), ...crochetDImparfaite(get, set), ...crochetDeLOups(get, set), ...crochetDeLaFrayeur(get, set), ...crochetDeLOccupant(get, set), ...crochetDePoussee(get, set),
@@ -121,6 +121,7 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   // La touche de la feuille se lit aux nœuds suivants du Flow, comme au marcheur pur (`runPureFlowLines`).
   base.woundsDealt = ctx.woundsDealt;
   base.blessuresRecues = ctx.blessuresRecues;
+  base.miracleCompte = ctx.miracleCompte;
   if (!get().battle) lignes.push(...drainPendingLog(get, set).map((e) => e.entree));
   if (comptePorteursDeSuite(get()) <= avant) return lignes;
   set(touchActors(get()));
@@ -402,7 +403,7 @@ function programmerLesDifferees(get: Get, set: SetFn, cible: Combatant, ops: rea
   const posees = structuredClone(ops);
   if (ctx.des) poserLesDes(posees, ctx.des);
   for (const o of posees) {
-    if (o.op === 'delayed') scheduleDelayedOps(get, set, cible, o, { now: ctx.now ?? get().gameTime, label: ctx.label, source: ctx.source, catalogue: ctx.catalogue, drs: ctx, lanceur: ctx.caster?.id });
+    if (o.op === 'delayed') scheduleDelayedOps(get, set, cible, o, { now: ctx.now ?? get().gameTime, label: ctx.label, source: ctx.source, catalogue: ctx.catalogue, drs: ctx, lanceur: ctx.caster });
   }
 }
 
@@ -414,10 +415,10 @@ export function applyOpsReprises(get: Get, set: SetFn, cible: Combatant, ops: Ga
   return { applique: [...drainPendingLog(get, set).map((e) => e.entree), ...journal] };
 }
 
-/** La suite d'une feuille de combat différée, sa touche (`woundsDealt`, `blessuresRecues`) écrite par les ops reprises :
+/** La suite d'une feuille de combat différée, sa touche (`woundsDealt`, `blessuresRecues`, `miracleCompte`) écrite par les ops reprises :
  *  les nœuds suivants du Flow la lisent, comme au marcheur (`applyLeafOps`). */
-export const suiteALaTouche = (suite: Suite, { woundsDealt, blessuresRecues }: Pick<OpsCtx, 'woundsDealt' | 'blessuresRecues'>): Suite => suite.map((c) =>
-  (c.verbe === 'reprendreFlowDeCombat' ? { ...c, ctx: { ...c.ctx, gele: { ...c.ctx.gele, woundsDealt, blessuresRecues } } } : c));
+export const suiteALaTouche = (suite: Suite, { woundsDealt, blessuresRecues, miracleCompte }: Pick<OpsCtx, 'woundsDealt' | 'blessuresRecues' | 'miracleCompte'>): Suite => suite.map((c) =>
+  (c.verbe === 'reprendreFlowDeCombat' ? { ...c, ctx: { ...c.ctx, gele: { ...c.ctx.gele, woundsDealt, blessuresRecues, ...(miracleCompte ? { miracleCompte } : {}) } } } : c));
 
 /** IDENTITÉ de la grappe de dés d'une étape : celle qu'elle DÉCLARE, sinon la SIENNE (elle l'ouvre). */
 export const groupeDe = (s: CascadeStep): string => (typeof s.meta?.opsDeGroupe === 'string' ? s.meta.opsDeGroupe : s.id);

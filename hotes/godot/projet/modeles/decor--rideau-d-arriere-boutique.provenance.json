@@ -1,0 +1,13 @@
+{
+  "model": "decor--rideau-d-arriere-boutique.glb",
+  "model_sha256": "b5a985e74a10b71ab4fbdd0f9c75addad64dcfd113b59a80f9e00c1f103dcfcc",
+  "importe_le": "2026-12-27",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

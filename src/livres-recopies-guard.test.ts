@@ -40,6 +40,12 @@ const REGISTRE_FIXTURE = [
 ];
 const IDS = identitesDe(REGISTRE_FIXTURE);
 
+/** Les analyses de `corpus`, tranche par tranche : les arbres de tout le dépôt à la fois dépassent le tas d'un worker déjà servi. */
+function* analyses(corpus: ReturnType<typeof readCorpus>) {
+  const TRANCHE = 400;
+  for (let i = 0; i < corpus.length; i += TRANCHE) yield* analyserCorpus(corpus.slice(i, i + TRANCHE));
+}
+
 const formes = (src: string, nom = 'fixture.ts') => scanLivresRecopies(nom, src, IDS).map((s) => s.forme);
 
 describe('listes de livres recopiées — le code ne nomme aucun livre (#1825)', () => {
@@ -47,7 +53,7 @@ describe('listes de livres recopiées — le code ne nomme aucun livre (#1825)',
     const offenders: string[] = [];
     const perimees = new Set(SITE_EXEMPTIONS);
     const ambigues = [];
-    for (const { fichier: { rel, text }, sourceFile } of analyserCorpus(readCorpus(SCAN_DIRS, { tests: true }).filter(({ rel }) => !estExclu(rel)))) {
+    for (const { fichier: { rel, text }, sourceFile } of analyses(readCorpus(SCAN_DIRS, { tests: true }).filter(({ rel }) => !estExclu(rel)))) {
       const bilan = analyserLivresRecopies(rel, text, undefined, sourceFile!);
       for (const s of bilan.fautes) {
         offenders.push(`${rel}:${s.line} — ${s.forme} figeant ${s.valeurs.length} livres : ${s.valeurs.join(', ')}`);

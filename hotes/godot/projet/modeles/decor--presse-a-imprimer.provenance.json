@@ -1,0 +1,13 @@
+{
+  "model": "decor--presse-a-imprimer.glb",
+  "model_sha256": "39189a899f41e3b014de30af4ee539fe2a168e792925539816cddeedd9301d65",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

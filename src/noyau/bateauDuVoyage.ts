@@ -20,7 +20,7 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { compagnieDeLaPossession, compagnieParId, effectifDeLaCompagnie, possessionLaOuEstLeGroupe } from './compagnies';
 import type { IdDeCompagnie, IdDePossession } from './designations';
-import type { Jeu } from './etat';
+import type { EtatObserve, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { estLeNavireDeCampagne, reprendreLaCoque, type CombattantDeRencontreOuTrajet } from './monde/coqueDeCampagne';
@@ -28,7 +28,7 @@ import { routeEnMer, type MapRoute } from './worldMap';
 
 type AbimeDuBateau = (typeof abimeDuBateauSchema.options)[number];
 export type BateauPossede = Possession & { nature: 'navire' };
-type EtatDuBateau = Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tourDeCampagne'> & Partial<Pick<Jeu, 'vessel' | 'travelPlan'>> & Partial<CatalogueDeLaPartie>;
+type EtatDuBateau = Pick<EtatObserve, 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tourDeCampagne'> & Partial<Pick<Jeu, 'vessel' | 'travelPlan'>> & Partial<CatalogueDeLaPartie>;
 
 /** Les propulsions de la fiche `vehicleId` qui la meuvent à la main de son équipage. */
 const propulsionsMenees = (vehicleId: string, cat: Catalogue) =>
@@ -92,21 +92,21 @@ export function bateauDeLaCompagnie(s: EtatDuBateau, id: IdDeCompagnie): BateauP
 }
 
 /** Le bateau `apres` une feuille jouée en route, `avant` elle : les Blessures qu'elle lui rend et les avaries qu'elle lève ne tiennent que
- *  jusqu'au bout de l'expédition (`rafistolage`). PUR. Lustria 83 l.96 */
+ *  jusqu'au bout de l'expédition (`blessuresRafistolees`, `avariesRafistolees`). PUR. Lustria 83 l.96 */
 export function repareEnRoute(avant: BateauPossede, apres: BateauPossede): BateauPossede {
   const rendues = avant.wounds ? Math.max(0, (apres.wounds?.current ?? avant.wounds.max) - avant.wounds.current) : 0;
-  const { blessures = 0, avaries = [] } = avant.rafistolage ?? {};
+  const { blessuresRafistolees: blessures = 0, avariesRafistolees: avaries = [] } = avant;
   const levees = (avant.conditions ?? []).filter(({ id }) => ![...(apres.conditions ?? []), ...avaries].some((x) => x.id === id));
   if (!rendues && !levees.length) return apres;
-  return { ...apres, rafistolage: { blessures: blessures + rendues, avaries: [...avaries, ...levees] } };
+  return { ...apres, blessuresRafistolees: blessures + rendues, avariesRafistolees: [...avaries, ...levees] };
 }
 
 /** L'expédition finie, le bateau `uid` reperd ce qu'on n'a réparé qu'en route ; à quai, il garde une Blessure, valeur maison.
  *  Lustria 83 l.96 */
 export function lacherLeRafistolage(get: Get, set: Set, uid: string): void {
   const p = get().possessions.find((x): x is BateauPossede => x.uid === uid && x.nature === 'navire');
-  if (!p?.rafistolage) return;
-  const { rafistolage: { blessures, avaries }, ...sans } = p;
+  if (!p?.blessuresRafistolees && !p?.avariesRafistolees) return;
+  const { blessuresRafistolees: blessures = 0, avariesRafistolees: avaries = [], ...sans } = p;
   const coque = coqueDuBateau(p, get().catalogue);
   const { max } = coque.wounds;
   const conditions = [...(p.conditions ?? []), ...avaries.filter(({ id }) => !p.conditions?.some((x) => x.id === id))];
@@ -116,7 +116,7 @@ export function lacherLeRafistolage(get: Get, set: Set, uid: string): void {
 }
 
 /** Faute de qui répare, les voyageurs bricolent ce qui arrête leur bateau `uid` (`bateauArrete`) : il repart, l'avarie ne tient que jusqu'au
- *  bout de l'expédition (`rafistolage`). Lustria 83 l.139 */
+ *  bout de l'expédition (`repareEnRoute`). Lustria 83 l.139 */
 export const bricolerLeBateau = (set: Set, uid: IdDePossession, cat: Catalogue): void => set((s: Jeu) => ({
   possessions: s.possessions.map((p) => (p.uid !== uid || p.nature !== 'navire' ? p
     : repareEnRoute(p, { ...p, conditions: p.conditions?.filter((c) => !bateauArrete({ ...p, conditions: [c] }, cat)) }))),
