@@ -12,7 +12,7 @@ import { lignesDApercu, prose, type LecteurDeTable } from './pages';
 
 /** L'espace d'une ponctuation haute ou d'un guillemet de `texte`, insécable : la ligne ne se coupe ni avant l'une, ni à
  *  l'intérieur des autres. */
-const insecables = (texte: string): string => texte.replace(/(?<=\S) (?=[»:;!?])|(?<=«) |(?<=\d) (?=(?:CO|sc|j|km|m|L|Enc|DR|PX|%)(?![\p{L}\d]))|(?<=\d CO) (?=\d)/gu, '\u00a0');
+const insecables = (texte: string): string => texte.replace(/(?<=\S) (?=[»:;!?])|(?<=«) |(?<=\d) (?=(?:CO|sc|couronnes?|pistoles?|sous?|j|km|m|L|Enc|DR|PX|%)(?![\p{L}\d]))|(?<=\d CO) (?=\d)/gu, '\u00a0');
 
 /** Ce dont le texte ne se met pas en forme : une saisie, qui reste au joueur, et ce qui n'est pas du texte. */
 const BRUT = 'textarea, style, script';
