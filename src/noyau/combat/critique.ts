@@ -388,8 +388,8 @@ function faitsSansDe(cible: Combatant, crit: CriticalResolved, jeu: JeuDeCritiqu
   return { faits, borne: auxDes.length > 0 };
 }
 
-/* CRB 038 l.166. Les Dégâts avant absorption sont ceux de la cible qui les reçoit réellement. */
-function degatsRecus(coup: CoupSuspendu): number {
+/** Les Dégâts de `coup` avant absorption, ceux de la cible qui les reçoit réellement. CRB 038 l.166 ; EDOC 07 l.347 */
+export function degatsRecus(coup: CoupSuspendu): number {
   const touche = coup.mode === 'sansJet' ? coup.sansJet : coup;
   if (touche.mode === 'melee' && !toucheAvecPrise(touche.res)) return 0;
   const resultat = touche.mode === 'melee' ? touche.res : touche.touche.mres;

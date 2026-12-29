@@ -297,7 +297,38 @@
       "note": "EDOC 07 l.332-347, l.200"
     },
     "critiqueAZero": "depassement",
-    "maison": "EDOC 07 ne dit pas combien de roues portent les chariots ; ces « grands véhicules ouverts » (l.223) tirés par un attelage lisent la table de la diligence, qui en a quatre (l.200). #7491"
+    "reparations": {
+      "fortune": {
+        "skill": {
+          "id": "metier",
+          "spec": "charpentier"
+        },
+        "difficulty": "intermediaire",
+        "minutes": 60,
+        "blessures": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      },
+      "chantier": {
+        "skill": {
+          "id": "metier",
+          "spec": "charpentier"
+        },
+        "minutes": 60,
+        "blessures": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "artisan": 65,
+        "tarif": 1
+      }
+    },
+    "maison": "EDOC 07 ne dit pas combien de roues portent les chariots ; ces « grands véhicules ouverts » (l.223) tirés par un attelage lisent la table de la diligence, qui en a quatre (l.200). #7491 EDOC 07 l.355 ne chiffre pas le rafistolage : le Test de l.353, Intermédiaire (+0), une heure et 1d10 plus les DR, qui tiennent jusqu’à la fin de l’aventure comme sur un appareil (DPG 28 l.25). L’artisan d’une ville vaut 65 et prend 1 CO par Blessure rendue, ou par heure de travail sur une avarie, comme sur le fleuve (MSRC 7 l.111) ; il n’est payé que s’il réussit. #7491"
   },
   {
     "id": "vehicule-a-deux-roues",
@@ -308,7 +339,39 @@
       "page": 29,
       "note": "EDOC 07 l.332-347, l.190, l.213"
     },
-    "critiqueAZero": "depassement"
+    "critiqueAZero": "depassement",
+    "reparations": {
+      "fortune": {
+        "skill": {
+          "id": "metier",
+          "spec": "charpentier"
+        },
+        "difficulty": "intermediaire",
+        "minutes": 60,
+        "blessures": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      },
+      "chantier": {
+        "skill": {
+          "id": "metier",
+          "spec": "charpentier"
+        },
+        "minutes": 60,
+        "blessures": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "artisan": 65,
+        "tarif": 1
+      }
+    },
+    "maison": "EDOC 07 l.355 ne chiffre pas le rafistolage : le Test de l.353, Intermédiaire (+0), une heure et 1d10 plus les DR, qui tiennent jusqu’à la fin de l’aventure comme sur un appareil (DPG 28 l.25). L’artisan d’une ville vaut 65 et prend 1 CO par Blessure rendue, ou par heure de travail sur une avarie, comme sur le fleuve (MSRC 7 l.111) ; il n’est payé que s’il réussit. #7491"
   },
   {
     "id": "chaise-et-litieres",
@@ -319,7 +382,39 @@
       "page": 29,
       "note": "EDOC 07 l.332-347, l.249"
     },
-    "critiqueAZero": "depassement"
+    "critiqueAZero": "depassement",
+    "reparations": {
+      "fortune": {
+        "skill": {
+          "id": "metier",
+          "spec": "charpentier"
+        },
+        "difficulty": "intermediaire",
+        "minutes": 60,
+        "blessures": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      },
+      "chantier": {
+        "skill": {
+          "id": "metier",
+          "spec": "charpentier"
+        },
+        "minutes": 60,
+        "blessures": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "artisan": 65,
+        "tarif": 1
+      }
+    },
+    "maison": "EDOC 07 l.355 ne chiffre pas le rafistolage : le Test de l.353, Intermédiaire (+0), une heure et 1d10 plus les DR, qui tiennent jusqu’à la fin de l’aventure comme sur un appareil (DPG 28 l.25). L’artisan d’une ville vaut 65 et prend 1 CO par Blessure rendue, ou par heure de travail sur une avarie, comme sur le fleuve (MSRC 7 l.111) ; il n’est payé que s’il réussit. #7491"
   },
   {
     "id": "engin-a-vapeur",
@@ -341,7 +436,32 @@
     },
     "etatAZero": {
       "id": "epave"
-    }
+    },
+    "reparations": {
+      "chantier": {
+        "skill": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "minutes": 60,
+        "blessures": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "artisan": 65,
+        "tarif": 1,
+        "partout": true
+      },
+      "remorquage": {
+        "par": "animaux",
+        "min": 4,
+        "max": 8,
+        "part": 0.1
+      }
+    },
+    "maison": "EW 19 l.135 veut des outils et des matériaux : les outils de l’Ingénieur, les matériaux allant avec eux. L’artisan d’une ville vaut 65 et prend 1 CO par Blessure rendue, ou par heure de travail sur un incident, comme pour un appareil ; il n’est payé que s’il réussit. #7491 EW 19 l.139 fait remorquer l’épave, de 450 points d’Encombrement, sans dire par quoi : quatre à huit bêtes attelées, comme un chariot lourd, à un dixième du poids (EDOC 07 l.233-243 ; SWC 05 l.13), au pas du groupe. #7491"
   },
   {
     "id": "dirigeable",

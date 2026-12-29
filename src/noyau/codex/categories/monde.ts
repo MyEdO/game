@@ -1,7 +1,13 @@
 /** Les catégories du Codex : le monde : créatures, lieux, navires et factions. */
 
 import { type Catalogue, type EntreeDuDataset, coeurDeLaPartie, collectionDuCatalogue, entreeDe } from '../../../data/schemas/catalogue/catalogue';
-import { charAbr, refLabel as refLabelAuCatalogue, skillRefLabel, talentRefLabel } from '../../../data/schemas/catalogue/libelles';
+import {
+  charAbr,
+  refLabel as refLabelAuCatalogue,
+  skillRefLabel,
+  talentRefLabel,
+  testSkillLabel as testSkillLabelAuCatalogue,
+} from '../../../data/schemas/catalogue/libelles';
 import { type AmenagementsDuNiveau, type MarqueDeSorte, type NiveauDEtablissement, consecrationSchema } from '../../../data/schemas/grammaire/etablissement';
 import { t as tr } from '../../../i18n';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
@@ -36,6 +42,7 @@ import {
   priceLabel,
   regleChips,
   reverseSections,
+  sectionDesReparations,
   sections,
   signedFact,
   traitItem,
@@ -555,6 +562,7 @@ export const CATEGORIES_MONDE = {
         },
         // EW 16 l.11-15
         { title: tr('codex.vehicule.places'), layout: 'list', rows: (v.bords ?? []).map(({ closed: ferme, places, chargement }): CodexRow => ({ t: 'kv', k: tr(ferme ? 'ecran.bord.ferme' : 'ecran.bord.ouvert'), v: chargement === undefined ? String(places) : tr('codex.vehicule.placesEtCharge', { places, enc: chargement }) })) },
+        sectionDesReparations(v.reparations, cat),
         chips(tr('codex.fiche.traits'), traitRefRows(v.hull?.traits, undefined, cat)),
         chips(tr('codex.vehicule.ameliorations'), (v.upgrades ?? []).map(({ id }) => idRefRow('navalTraits', id, undefined, undefined, cat))),
         chips(tr('codex.vehicule.traits'), (v.ship?.traits ?? []).map(({ id, value }) => idRefRow('navalTraits', id, undefined, [refLabelAuCatalogue('navalTraits', { id }, undefined, cat), value].filter(Boolean).join(' '), cat))),
@@ -607,6 +615,7 @@ export const CATEGORIES_MONDE = {
     build: (_bibliotheque, cat) => collectionDuCatalogue('lieuxServices', cat).map((e) => depuisEnveloppe(e, {
       sections: sections(
         chips(tr('codex.fiche.ateliers'), (e.ateliers ?? []).map((id) => idRefRow('trappings', id, undefined, undefined, cat))),
+        e.rafistoleur ? { title: tr('codex.fiche.rafistoleur'), rows: [{ t: 'kv', k: testSkillLabelAuCatalogue(e.rafistoleur, cat) ?? '', v: tr('codex.fiche.rafistoleur.dit', { artisan: e.rafistoleur.artisan, tarif: e.rafistoleur.tarif }) } satisfies CodexRow] } : undefined,
         e.niveaux ? {
           title: tr('codex.fiche.niveaux'),
           rows: e.niveaux.map((n, i): CodexRow => ({ t: 'kv', k: tr('codex.fiche.niveauN', { n: i + 1 }), v: niveauEnClair(n, e.marques ?? [], cat) })),

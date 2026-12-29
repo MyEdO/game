@@ -991,7 +991,7 @@ export const refus = {
   'refus.sansReparateurEnMer': 'Personne dans le groupe ne peut tenter Métier (Constructeur de navires) ni Métier (Charpentier).',
   'refus.sansPiecesDetachees': 'Il faut au moins {enc} Enc de pièces détachées de navire, en cale ou sur les héros.',
   'refus.sansCaleSeche': 'Le bateau ne peut pas être mis en cale sèche ici.',
-  'refus.sansAtelierDAppareil': 'Aucun atelier ici : il faut une ville où l’on commerce.',
+  'refus.sansAtelierDAppareil': 'Aucun atelier ici : il faut une ville où l’on commerce, ou un établissement qui en ouvre un.',
   'refus.reparationEnCours': 'Terminez la réparation en cours.',
   'refus.upgradeNotFound': 'Amélioration ou véhicule introuvable.',
   'refus.upgradeIsTrait': '{amelioration} est un Trait de construction — il ne se pose pas après coup.',

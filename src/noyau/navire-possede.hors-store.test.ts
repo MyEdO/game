@@ -231,6 +231,24 @@ describe('revendre une bête, un véhicule ou un engin', () => {
     expect(bourse() - avant).toBe(gain);
     expect(get().possessions.filter((p) => !p.destroyed)).toEqual([]);
   });
+
+  it('un véhicule abîmé se reprend moins ce que ses Blessures, rafistolées comprises, et ses Critiques coûtent chez l’artisan', () => {
+    auMarche(etal('maquignon'));
+    const uid = donner({ nature: 'vehicule', vehicleId: 'diligence' } as never, true);
+    ouvrirLeChantier([], 'etal');
+    get().fenetreChoisir('marchand', 'ajouterALaVente', uid);
+    const entier = toBrass(vente().total);
+    const { B: max } = entreeDe('vehicles', 'diligence', CAT)!.hull!.char;
+    const perte = (etat: object): number => {
+      banc.setState((s) => ({ possessions: s.possessions.map((p) => ({ ...p, wounds: { current: max, max }, criticals: undefined, blessuresRafistolees: undefined, ...etat }) as Possession) }));
+      return entier - toBrass(vente().total);
+    };
+    const couronne = entier / 150;
+    expect(perte({})).toBe(0);
+    expect(perte({ wounds: { current: max - 2, max } })).toBe(2 * couronne);
+    expect(perte({ blessuresRafistolees: 3 })).toBe(3 * couronne);
+    expect(perte({ criticals: ['roue-cassee'] })).toBe(couronne);
+  });
 });
 
 describe('échanger la pièce d’un poste', () => {

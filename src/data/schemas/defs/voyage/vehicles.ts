@@ -28,6 +28,7 @@ import { listeCle, ouvrirPortees } from '../../grammaire/collection-cle';
 import { affinerAvecCatalogues, ref } from '../../grammaire/ref';
 import { entreeDe } from '../../catalogue/catalogue';
 import { munitionsRefusees } from '../../../../engine/items/munitions';
+import { reparationsDeCoqueSchema } from '../../grammaire/localisation';
 import { tractionSchema } from '../../grammaire/route';
 import { navalTraitRefSchema, traitDeVehiculeSchema } from '../../grammaire/reference';
 import { coqueDesPonts, defautsDesPonts, grilleDesPonts } from '../../grammaire/carte-ascii';
@@ -132,6 +133,8 @@ const doc = document(
     postes: z.array(posteDeSerieSchema).min(1).optional(),
     /** MDG 13 l.568-582, l.656-756 ; MSRC 07 l.48-94 */
     tableDeCoque: ref('tableDeCoque').optional(),
+    /** MDG 04 l.150 ; #7491 */
+    reparations: reparationsDeCoqueSchema.optional(),
     /** EW 04 l.13-30 */
     upgrades: z.array(navalTraitRefSchema).min(1).optional(),
     /** EER 014 l.45 ; DPG 29 l.27 */
@@ -214,6 +217,7 @@ const doc = document(
     travel: { label: 'Facette Voyage', hint: 'Passage payant : vitesse du trajet, classes de passage' },
     voies: { label: 'Voies', hint: 'Ce que le véhicule parcourt, la première hors d’un trajet et pour son quai ; Mouvement et longueur là où le livre les fixe', inverseCodex: true },
     propulsions: { label: 'Propulsions', hint: 'Ce qui le meut, de la préférée à la dernière : Mouvement et équipage minimum, ou nombre de bêtes, et Spécialisation', inverseCodex: true },
+    reparations: { label: 'Réparations', hint: 'Ce que le groupe répare en route, et ce que rend le chantier d’une ville ; vide : ce que dit sa table de coque' },
     tableDeCoque: { label: 'Table de coque', hint: 'Où porte un coup sur sa coque, et ses Blessures critiques ; vide : celle de sa voie' },
     upgrades: { label: 'Améliorations de série', hint: 'Celles qu’il porte dès sa conception, et dont ses valeurs ne tiennent pas compte', inverseCodex: true },
     plafond: { label: 'Altitude maximum', hint: 'En pieds, sans aucun Critique ; vide : le véhicule ne vole pas' },

@@ -3848,7 +3848,21 @@
         }
       }
     ],
-    "maison": "Le score compte ce qui peut encore se casser, l’Indice du Trait au départ. Une heure d’utilisation est une heure pleine sous l’eau, et le Test se jette par l’un de ceux qui sont à bord. Le livre ne dit pas ce que devient le bord d’une cloche qui cesse de fonctionner : son robinet d’air ne donne plus, et il suffoque jusqu’à la surface, comme quand sa coque cède. Valeurs maison révisables. #7491",
+    "reparation": {
+      "essais": [
+        {
+          "test": {
+            "skill": {
+              "id": "metier",
+              "spec": "ingenieur"
+            },
+            "difficulty": "intermediaire"
+          }
+        }
+      ],
+      "minutes": 60
+    },
+    "maison": "Le score compte ce qui peut encore se casser, l’Indice du Trait au départ. Une heure d’utilisation est une heure pleine sous l’eau, et le Test se jette par l’un de ceux qui sont à bord. Le livre ne dit pas ce que devient le bord d’une cloche qui cesse de fonctionner : son robinet d’air ne donne plus, et il suffoque jusqu’à la surface, comme quand sa coque cède. Le livre ne dit pas non plus ce que devient ce qui s’est cassé : une heure et le même Test, avec ses outils, en réparent un, comme une avarie de véhicule (EDOC 07 l.353). Valeurs maison révisables. #7491",
     "source": {
       "book": "mer-des-griffes",
       "page": 33,

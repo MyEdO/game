@@ -230,7 +230,7 @@ export const DU_CRITIQUE_DE_COQUE = { raison: 'ce qu’un Critique de coque fait
  *    épreuve les liste (`MDG 13 l.680`), elle ne se dédouble pas en deux coups ;
  *  - `{ role }` : le seul cas où le livre nomme un RÔLE d'équipage (`MSRC 07 l.86`) ;
  *  - `{ occupants }` : tous ceux que porte la coque, ou un seul au hasard (`EDOC 07 l.343, l.347`), d'un `bord` du véhicule
- *    (`EW 17 l.24`), ou tous et ceux qui la
+ *    (`EW 17 l.24`), ou un d'eux ou un élément du chargement (`EDOC 07 l.347`), ou tous et ceux qui la
  *    tirent (`SWC 05 l.165`).
  * Résolution : `applyCrewHit` (`src/engine/shipCritical.ts`) compare l'ÉPINGLAGE du joueur
  * (`Combatant.station` / `Combatant.shipRole`) — jamais une inférence par Compétence.
@@ -244,7 +244,7 @@ export const crewTargetSchema = z.union([
   }), { poste: { label: "poste" } }),
   nommerChamps(z.strictObject({ stations: refs('station', { min: 1 }) }), { stations: { label: "présences" , texte: { regime: "technique"} } }),
   cibleDeRoleSchema,
-  nommerChamps(z.strictObject({ occupants: enumNomme({ tous: 'Tous', un: 'Un, au hasard', attelageCompris: 'Tous, bêtes de l’attelage comprises' }), bord: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).optional() }).refine((v) => v.bord === undefined || v.occupants === 'un', { path: ['bord'], message: 'Seul un occupant tiré au hasard se cherche à un bord.' }), {
+  nommerChamps(z.strictObject({ occupants: enumNomme({ tous: 'Tous', un: 'Un, au hasard', unOuChargement: 'Un, ou un élément du chargement, au hasard', attelageCompris: 'Tous, bêtes de l’attelage comprises' }), bord: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).optional() }).refine((v) => v.bord === undefined || v.occupants === 'un', { path: ['bord'], message: 'Seul un occupant tiré au hasard se cherche à un bord.' }), {
     occupants: { label: "occupants" }, bord: { label: 'bord', hint: 'Le bord du véhicule où l’occupant se tire ; absent : tous', texte: { regime: 'technique' } },
   }),
 ]);

@@ -11140,7 +11140,7 @@
         }
       ]
     },
-    "maison": "Le livre n’imprime ni prix ni Encombrement : elle ne s’achète pas, et pèse à bord ce que pèse la foreuse naine, l’autre machine de métal à quatre places. Profondeur sûre : 112,5 m, en pieds. Un navire la met à l’eau et la remonte au bout d’un câble. #7491",
+    "maison": "Le livre n’imprime ni prix ni Encombrement : elle ne s’achète pas, et pèse à bord ce que pèse la foreuse naine, l’autre machine de métal à quatre places. Profondeur sûre : 112,5 m, en pieds. Un navire la met à l’eau et la remonte au bout d’un câble. Le livre ne dit pas comment sa coque se répare : comme celle d’un véhicule, par le Métier de l’Ingénieur qui la sert (EDOC 07 l.351-355). #7491",
     "enc": 60,
     "voies": [
       {
@@ -11155,6 +11155,37 @@
       }
     ],
     "profondeurSure": 369,
+    "reparations": {
+      "fortune": {
+        "skill": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "difficulty": "intermediaire",
+        "minutes": 60,
+        "blessures": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      },
+      "chantier": {
+        "skill": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "minutes": 60,
+        "blessures": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "artisan": 65,
+        "tarif": 1
+      }
+    },
     "reserve": {
       "id": "experimental"
     },

@@ -40,7 +40,7 @@ export function refusDAppareiller(navire: NavireEnRoute, charge: number, voie?: 
 
 /** Blessures de coque d'un navire de campagne : maximum, courantes, à restaurer. SOURCE UNIQUE du devis de
  *  chantier et des réparations. PUR. */
-export function blessuresDeCoqueARestaurer(vessel: CorpsDuNavire, cat: Catalogue = catalogueDuProcessus()): { max: number; current: number; missing: number } {
+export function blessuresDeCoqueARestaurer(vessel: Pick<CorpsDuNavire, 'wounds' | 'vehicleId'>, cat: Catalogue = catalogueDuProcessus()): { max: number; current: number; missing: number } {
   const max = vessel.wounds?.max ?? entreeDe('vehicles', vessel.vehicleId, cat)?.hull?.char.B ?? 0;
   const current = vessel.wounds?.current ?? max;
   return { max, current, missing: max - current };

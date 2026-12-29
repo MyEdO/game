@@ -19,11 +19,11 @@ import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { possessionGrantsFromRefs } from '../engine/possessionGrants';
 import { dotationsDeLaClasse, resolveTrappingChoices } from '../engine/trappingChoices';
 import type { Get, Set } from './flowTypes';
-import { betesAttelees, betesDemandees, vehiculesDeRoute } from './attelage';
-import { coquesAQuai, faitsDeCargaison, nomDuNavire } from './carriers';
+import { betesAdmises, betesAttelees, resteSurPlace, vehiculesDeRoute, type VehiculePossede } from './attelage';
+import { coquesAQuai, faitsDeCargaison, nomDuNavire, partyLandPossessions } from './carriers';
 import { catalogueDu } from '../engine/catalogueDu';
 import { cleDeDe, type DemandeDe } from '../engine/faitsDOp';
-import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
+import { entreeDeDonnee, entreeDeGeste, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { entreeDeFait, faitDePossession, type Applique } from '../engine/faits';
 import { hydratePoste } from '../engine/items/postes';
 import { garanti } from '../lib/garanti';
@@ -185,7 +185,7 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
       if (refus) return refus;
       const vehicule = s.possessions.find((v) => v.uid === vehiculeUid && !v.destroyed);
       if (!vehicule) return { motif: 'possessionIntrouvable' };
-      const demandees = vehicule.nature === 'vehicule' ? betesDemandees(vehicule.vehicleId, cat) : undefined;
+      const demandees = vehicule.nature === 'vehicule' ? betesAdmises(s, vehicule, cat) : undefined;
       const nom = dataLabel(possessionLabel(vehicule, cat));
       if (!demandees) return { motif: 'vehiculeSansAttelage', vehicule: nom };
       if (!vehiculesDeRoute(s, cat).some((v) => v.uid === vehiculeUid)) return { motif: 'possessionAilleurs', chose: nom };
@@ -272,7 +272,7 @@ export function ciblesDEmbarquement(s: EtatDesPossessions, uid: string): { cible
 /** Les véhicules du groupe où la bête `uid` s'attelle MAINTENANT, et la raison quand il n'y en a aucun. */
 export function ciblesDAttelage(s: EtatDesPossessions, uid: string): { cibles: Possession[]; refus: RaisonDuRefus | null } {
   const cat = catalogueDu(s);
-  const atteles = vehiculesDeRoute(s, cat).filter((v) => betesDemandees(v.vehicleId, cat));
+  const atteles = vehiculesDeRoute(s, cat).filter((v) => betesAdmises(s, v, cat));
   const refus = atteles.map((v) => refusGestePossession(s, uid, { kind: 'atteler', vehiculeUid: v.uid }));
   const cibles = atteles.filter((_, i) => refus[i] === null);
   if (cibles.length) return { cibles, refus: null };
@@ -315,6 +315,15 @@ const deplacer = (uid: string, location: (s: EtatDesPossessions) => PossessionLo
 /** Dépose la possession au lieu courant du groupe (auberge, écurie…). */
 export function remiserLaPossession(get: Get, set: Set, uid: string): void {
   gesteDePossession(get, set, uid, { kind: 'laisser' }, deplacer(uid, (s) => ({ kind: 'au-lieu', ref: { lieu: positionDuGroupe(s)!.lieu } })));
+}
+
+/** Le groupe part par la route : ses véhicules cassés que rien ne remorque restent au lieu qu'il quitte. EDOC 07 l.274, l.343 ; EW 19 l.139 */
+export function laisserLesVehiculesCasses(get: Get, set: Set): void {
+  const casses = partyLandPossessions(get()).filter((p): p is VehiculePossede => p.nature === 'vehicule' && resteSurPlace(get(), p, get().catalogue));
+  for (const p of casses) {
+    remiserLaPossession(get, set, p.uid);
+    get().ecrireAuJournal([entreeDeGeste(null, { verbe: 'laisserLeVehicule', vehicule: { id: p.uid, nom: dataLabel(possessionLabel(p, get().catalogue)) } })]);
+  }
 }
 
 /** Reprend une possession déposée — elle suit de nouveau son propriétaire. */

@@ -69,7 +69,16 @@
           }
         }
       }
-    ]
+    ],
+    "rafistoleur": {
+      "skill": {
+        "id": "metier",
+        "spec": "charpentier"
+      },
+      "artisan": 45,
+      "tarif": 1
+    },
+    "maison": "EDOC 07 l.355 donne à la plupart des auberges relais un forgeron qui sait peut-être assez de charpenterie pour rafistoler un véhicule : toute auberge en a un, au lieu comme sur une route à auberges, qui vaut 45, sous l’artisan d’une ville, et prend 1 CO par heure de travail, s’il réussit. #7491"
   },
   {
     "id": "port",
@@ -212,11 +221,19 @@
     "ateliers": [
       "atelier-forgeron"
     ],
-    "maison": "LDB 23 l.76 exige un atelier adéquat sans dire où le trouver : la forge ouvre le sien à l’artisan de passage, sans prix, valeur maison révisable.",
+    "maison": "LDB 23 l.76 exige un atelier adéquat sans dire où le trouver : la forge ouvre le sien à l’artisan de passage, sans prix, valeur maison révisable. Il rafistole un véhicule comme le forgeron d’une auberge relais (EDOC 07 l.355), à la même valeur et au même prix. #7491",
     "source": {
       "book": "livre-de-base",
       "page": 196,
       "note": "LDB 23 l.76"
+    },
+    "rafistoleur": {
+      "skill": {
+        "id": "metier",
+        "spec": "charpentier"
+      },
+      "artisan": 45,
+      "tarif": 1
     }
   },
   {

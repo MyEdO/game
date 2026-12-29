@@ -114,6 +114,7 @@ export const step = {
   'step.souffleDeCoque': 'Éviter l’explosion',
   'step.accesAuFeu': 'Atteindre le feu',
   'step.reparation': 'Réparer l’appareil',
+  'step.reparationDuVehicule': 'Réparer le véhicule',
   'step.reparationDeFortune': 'Réparation de fortune',
   'step.reparationDuNavire': 'Réparer le navire',
   'step.critiqueStructure': 'Critique de Structure',

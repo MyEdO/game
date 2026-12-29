@@ -6,8 +6,8 @@ import type { CargoLot } from '../../engine/cargo';
 import { piecesDeLaReparation, blessuresPayeesParLesPieces } from '../../engine/shipBuild';
 import type { Tirage } from '../../engine/dice';
 import { RULE_REF } from '../../engine/ruleRefs';
-import { peutTenter } from '../../engine/skills';
-import type { VoieDuTest } from '../../engine/skills';
+import { peutTenter, refusPersonneNePeutTenter } from '../../engine/skills';
+import type { TestDesigne, VoieDuTest } from '../../engine/skills';
 import { consommerLaCapacite, encDeLaCapacite } from '../../engine/items/usure';
 import { reparationMaritime } from '../../engine/seaNavigation';
 import { shipHasNavalTrait, vesselNavalTraits } from '../../engine/navalTraits';
@@ -26,7 +26,12 @@ import { garanti } from '../../lib/garanti';
 import { appliquerAuNavire } from '../navireOps';
 import type { PlayerText } from '../../i18n/playerText';
 import type { GenreDEtape } from '../tablesPosees';
-import type { SourceDuFait } from '../../engine/journal';
+import type { RaisonDuRefus, SourceDuFait } from '../../engine/journal';
+import { nomDe } from '../../engine/nom';
+import { sertLeMetier } from '../../engine/items/gabarit';
+import { refCouvre, type RefDesignee } from '../../data/schemas/grammaire/ref';
+import { designeGaranti } from '../ligneDeJet';
+import { equipageApte } from '../monde/combatants';
 import type { Applique } from '../../engine/faits';
 import { blessuresDeCoqueARestaurer } from './croisiere';
 import { leverLaReparationTemporaire } from './reparationTemporaire';
@@ -82,6 +87,26 @@ export function voiesDuConstructeur(fluvial: boolean, cat: Catalogue): VoieDuTes
       ref: RULE_REF[fluvial ? 'reparer-des-bateaux' : 'reparer-les-navires'],
     }] } : {}) },
   ];
+}
+
+/** Le Métier : le seul Test de réparation qui veut des outils, et que l'équipage remplace à perte. MDG 13 l.692 ; MDG 14 l.120 */
+export const METIER: RefDesignee = { id: 'metier' };
+
+/** `c` sait-il le Test `test`, avec ses outils quand c'est un Métier ? MDG 13 l.692 */
+export const repare = (c: Combatant, test: Pick<TestDesigne, 'skill' | 'characteristic'>, cat: Catalogue): boolean => {
+  const { skill } = test;
+  return peutTenter(c, test, cat) && (!skill || !refCouvre(METIER, skill) || (c.items ?? []).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'outils', skill, cat)));
+};
+
+/** Les membres du groupe `party` qui portent les outils du Métier de `test` et peuvent le tenter. EER 014 l.115 ; DPG 28 l.25 ; EW 19 l.135 */
+export const reparateurs = (party: readonly Combatant[], test: Pick<TestDesigne, 'skill' | 'characteristic'>, cat: Catalogue): Combatant[] =>
+  equipageApte(party).filter((h) => repare(h, test, cat));
+
+/** Pourquoi nul du groupe `party` ne répare par `test` : ses outils manquent, ou nul ne le sait. EER 014 l.115 */
+export function refusDuReparateur(party: readonly Combatant[], test: Pick<TestDesigne, 'skill' | 'characteristic'>, cat: Catalogue): RaisonDuRefus | undefined {
+  if (reparateurs(party, test, cat).length) return undefined;
+  const savant = equipageApte(party).find((h) => peutTenter(h, test, cat));
+  return savant && test.skill ? { motif: 'sansOutils', qui: nomDe(savant), metier: { ...test.skill } } : refusPersonneNePeutTenter(designeGaranti(test, 'refusDuReparateur'));
 }
 
 /** Le groupe qui répare par l'un des Tests `voies` ; `null` : personne ne peut le tenter. */

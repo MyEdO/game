@@ -139,7 +139,7 @@ describe('coup à l’équipage — le moteur DÉSIGNE et REND, il ne roule plus
       const cible = hit.crewTarget;
       const epingle = 'poste' in cible ? {} : 'occupants' in cible ? {} : 'role' in cible ? { shipRole: cible.role.id } : { station: cible.stations[0] };
       const equipage = ids.map((i) => Object.assign(sailor(i), epingle));
-      const designe = 'poste' in cible || ('occupants' in cible && cible.occupants === 'un');
+      const designe = 'poste' in cible || ('occupants' in cible && (cible.occupants === 'un' || cible.occupants === 'unOuChargement'));
       // La barge n’a ni station « dedans » ni poste de chaudière : le coup qui les vise n’y trouve personne. EW 17 l.24, l.36
       const absente = 'occupants' in cible ? !!cible.bord : 'stations' in cible && !cible.stations.some((s) => stationOuverte('barge-fluviale', hullNavalTraits(coqueAvecPostes(ids), catalogue), s, catalogue));
       const attendues = absente ? [] : designe ? ['m2'] : ids;

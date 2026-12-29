@@ -130,6 +130,8 @@ import { avecSigne } from '../lib/avecSigne';
 import { ameliorationsDuBien } from './ameliorationsDuBien';
 import { RESERVES } from './journal';
 import { raccourcisDeLaFiche } from './rapides';
+import { profilDuVehicule } from './profilDuVehicule';
+import { avariesDuBien, gestesDeReparation } from './reparationsDuBien';
 import {
   avecCout,
   boutonDeGeste,
@@ -1250,31 +1252,12 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
     { porteur: f.id, objet: 'bien/' + uid + '/' + cle }, volet === cle);
   const v = b.vehicule;
   const n = b.navire;
-  const [premiere] = v?.propulsions ?? [];
   const voilure = v?.propulsions?.flatMap((p) => ('crew' in p && entreeDe('propulsions', p.propulsion.id, cat)?.vent === 'voiles' ? [p] : []))[0];
   const forme = b.nature;
   const mots = MOTS_DE_LA_FORME[forme];
   // EDOC 07 l.231-243
   const traction = v?.traction && { ...v.traction, n: v.traction.min === v.traction.max ? String(v.traction.min) : `${v.traction.min}-${v.traction.max}`, s: pluriel(v.traction.max) };
-  const profil: Puce[] = b.bete ? profilDeLaFiche(b.bete, cat) : [];
-  const caseDuProfil = (ab: string, nom: string, valeur?: number, ecrire: (n: number) => string = String) => {
-    if (valeur !== undefined) profil.push(puce('profil/' + ab, ab, ecrire(valeur), nom));
-  };
-  if (v) {
-    caseDuProfil('M', t('ecran.jauge.mouvement'), premiere && 'm' in premiere ? premiere.m : v.travel?.movement);
-    caseDuProfil('E', t('ecran.bien.endurance'), b.coque?.endurance);
-    caseDuProfil('B', t('ecran.jauge.blessures'), b.coque?.B);
-    // MDG 12 l.52 ; SWC 05 l.45
-    caseDuProfil('Man', t('ecran.bien.manoeuvre'), v.manoeuvre, avecSigne);
-    caseDuProfil('Éq', t('ecran.bien.equipage'), n?.crew);
-    caseDuProfil('Enc', t('ecran.bien.encombrement'), v.enc ?? undefined);
-    const soutes = (v.bords ?? []).filter((x) => x.chargement !== undefined);
-    for (const x of soutes) profil.push(puce('profil/Ch/' + x.id, t('ecran.bien.chargementDuBord', { bord: t(x.closed ? 'ecran.bord.ferme' : 'ecran.bord.ouvert').toLowerCase() }), String(x.chargement)));
-    if (soutes.length === 0 && forme === 'vehicule') caseDuProfil('Ch', t('ecran.bien.chargement'), b.capacite);
-    else if (forme !== 'vehicule') caseDuProfil('Cap', t('ecran.bien.capacite'), b.capacite);
-    if (b.choc) profil.push(puce('profil/Choc', t('arme.choc'), b.choc, t('ecran.bien.choc')));
-    if (traction) profil.push(puce('profil/Att', t(`ecran.bien.traction.${traction.par}.ab`), traction.n, t(`ecran.bien.traction.${traction.par}.dit`, traction)));
-  }
+  const profil: Puce[] = b.bete ? profilDeLaFiche(b.bete, cat) : profilDuVehicule(b, traction);
   const compteurs: Puce[] = [
     ...(n ? [puce('equipage', t('ecran.bien.equipage'), String(n.crew))] : []),
     ...(voilure ? [puce('voiles', t('ecran.bien.voiles'), String(voilure.crew))] : []),
@@ -1323,6 +1306,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
       boutonDeGeste('deteler/' + i, t('ecran.bien.deteler'), x.geste, humanizeRefus(x.refus, cat)),
     ]))));
   }
+  etatDuBien.push(...avariesDuBien(b.reparer, cat));
   const gestes: Element[] = b.bete ? [boutonDeFiche('fiche/' + uid, t('ecran.fiche.ouvrir'), { porteur: uid }, false)] : [];
   if (b.renommer) gestes.push(formulaireDuNoyau('renommer', t('ecran.bien.renommer'), { geste: b.renommer, refus: null }, [{
     type: 'saisieTexte', id: 'nom', nom: 'label', libelle: t('ecran.bien.nom'), valeur: b.nom, optionnel: false, ton: 'neutre',
@@ -1336,6 +1320,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
   destinations('attelage', 'atteler', 'vehicule', b.atteler);
   destinations('armement', 'monterLaPiece', 'navire', b.monterLaPiece && { ...b.monterLaPiece, choix: b.monterLaPiece.choix.map((c) => ({ ...c, nom: t(c.bord ? 'ecran.bien.poste' : 'ecran.bien.posteSansBord', { piece: c.nom, bord: c.bord ? t(`bord.${c.bord}`) : '', navire: c.navire }) })) });
   if (b.deteler) gestes.push(boutonDeGeste('deteler', t('ecran.bien.deteler'), b.deteler.geste, humanizeRefus(b.deteler.refus, cat)));
+  gestes.push(...gestesDeReparation(b.reparer, cat));
   if (b.abandon) gestes.push(choisir('abandon', t('ecran.bien.abandonner')));
   const chargement: Element[] = b.lots.map((lot, i) => entite('lot/' + i, lot.nom, [
     puce('enc', t('ecran.bien.encombrement'), String(lot.enc)),

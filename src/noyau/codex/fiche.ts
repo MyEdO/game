@@ -415,3 +415,21 @@ export function ficheDeTableDeRefs(
     }),
   }, cat);
 }
+
+/** Ce qu'on répare sur une coque, en route et au chantier (`reparationsDeCoqueSchema`) : le Test, le temps, et ce que
+ *  chaque geste use, coûte ou rend. EER 014 l.115 ; DPG 28 l.25 ; EDOC 07 l.351-355 */
+export function sectionDesReparations(reparations: EntreeDuDataset<'tablesDeCoque'>['reparations'], cat: Catalogue): CodexSection | undefined {
+  if (!reparations) return undefined;
+  const { critique, fortune, chantier, remorquage } = reparations;
+  const dit = (r: NonNullable<typeof fortune> | NonNullable<typeof critique> | typeof chantier, suite: string) =>
+    [testSkillLabelAuCatalogue(r, cat), 'difficulty' in r && r.difficulty && libelleDeDifficulte(r.difficulty, coeurDeLaPartie(cat)), tr('codex.reparations.minutes', { n: r.minutes }), suite].filter(Boolean).join(' · ');
+  return {
+    title: tr('codex.reparations.titre'), layout: 'list',
+    rows: [
+      ...(critique ? [{ t: 'kv', k: tr('codex.reparations.critique'), v: dit(critique, tr('codex.reparations.use', { objet: refLabelAuCatalogue('trappings', critique.materiel, undefined, cat) })) } as CodexRow] : []),
+      ...(fortune ? [{ t: 'kv', k: tr('codex.reparations.fortune'), v: dit(fortune, tr('codex.reparations.rend', { degats: formatDice(fortune.blessures.dice) })) } as CodexRow] : []),
+      { t: 'kv', k: tr(chantier.partout ? 'codex.reparations.partout' : 'codex.reparations.chantier'), v: dit(chantier, tr('codex.reparations.permanente', { degats: formatDice(chantier.blessures.dice), valeur: chantier.artisan, tarif: chantier.tarif })) },
+      ...(remorquage ? [{ t: 'kv', k: tr('codex.reparations.remorquage'), v: tr('codex.reparations.betes', remorquage) } as CodexRow] : []),
+    ],
+  };
+}

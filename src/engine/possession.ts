@@ -107,6 +107,7 @@ export type Possession = PossessionCommon &
         criticals?: string[]; // les Critiques de sa coque, par leur clé, comme `CampaignVessel.criticals`, SWC 05 l.63-65
         pieces?: PieceGardee[]; // ses pièces telles que la route ou le combat les a rendues, EW 17 l.32
         upgrades?: NavalTraitRef[]; // SWC 05 l.81-83 ; EW 20
+        blessuresRafistolees?: number; // rendues de fortune, comme `CampaignVessel.blessuresRafistolees`, EDOC 07 l.355
         heuresDeMarche?: number; // depuis le dernier Test de son machiniste, EW 16 l.35
       }
     | ({

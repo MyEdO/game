@@ -128,11 +128,15 @@ const ouvragesDesCritiques = (ouvrages: Combatant['reparationsEnCours'], critica
   return gardes.length ? Object.fromEntries(gardes) : undefined;
 };
 
-/** Ôte de `coque` les pions d'État que les Critiques `avant` posaient et que ceux d'`apres` ne posent plus. MDG 13 l.670-676, l.740-744 */
+/** Ôte de `coque` les pions d'État que les Critiques `avant` posaient et que ceux d'`apres` ne posent plus ; un État qui ne se cumule
+ *  pas reste tant qu'un d'eux le pose, ou qu'un autre État de `coque` l'emporte (`retireAvec`). MDG 13 l.670-676, l.740-744 ; EDOC 07 l.274, l.343 */
 function leverLesEtatsRepares(coque: Combatant, avant: readonly string[] | undefined, apres: readonly string[], cat: Catalogue): Applique {
   const restants = etatsDesCritiques(apres, cat);
   return [...etatsDesCritiques(avant, cat)].flatMap(([id, pions]) => {
-    const n = pions - (restants.get(id) ?? 0);
+    const { nonCumulable, retireAvec } = entreeDe('etats', id, cat) ?? {};
+    if (retireAvec?.some((e) => hasCondition(coque, e, cat))) return [];
+    const restent = restants.get(id) ?? 0;
+    const n = nonCumulable && restent ? 0 : pions - restent;
     return n > 0 && hasCondition(coque, id, cat) ? retirerLEtat(coque, id, n, cat) : [];
   });
 }

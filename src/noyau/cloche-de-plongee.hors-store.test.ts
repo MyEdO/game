@@ -5,6 +5,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { etatDeLaJauge } from '../engine/jauges';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
@@ -25,6 +26,7 @@ import { emptyScene, type Scene } from './monde/scene';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { ajouterLaPossession } from './possessionsFlow';
+import { dossierDuBien } from './possessionsEnVue';
 import { propulsionEnJeu } from './shipCrew';
 import type { MapRoute, WorldMap } from './worldMap';
 
@@ -148,6 +150,35 @@ describe('Expérimental 5 : le Test de l’heure (MDG 04 l.150)', () => {
     expect(reserve()).toBe(0);
     const [auFond, surLeNavire] = perdues();
     expect([auFond > 0, surLeNavire]).toEqual([true, 0]);
+  });
+});
+
+describe('elle se répare', () => {
+  /** L'ingénieur a ses outils ; le choix `option` se prend, son Test à `d100`, le dé des Blessures à 5. */
+  const reparer = (option: string, d100 = 1): void => {
+    lesDesA(5, d100, () => { get().reparerEnRoute(cloche().uid); avanceEtapeCascade(get, undefined, () => option); draineCascade(get, 20, undefined, () => 'terminer'); });
+  };
+  const offertes = (): string[] => (dossierDuBien(get(), heros()[0].id, cloche().uid)?.reparer?.gestes ?? []).filter((x) => !x.refus).map((x) => x.cle);
+  const outiller = (): void => set({ party: heros().map((h, i) => (i ? h : { ...h, items: [...(h.items ?? []), garanti(itemFromTrappingById('outils-professionnels-ingenieur', idsDeTest), 'outils', 'objet')] })) });
+  const CRAN = `avarie/${INDICE.id}/0`;
+
+  it('une heure et un Test rendent un cran, jusqu’à l’Indice ; manqué, l’heure passe et rien n’est rendu ; sans outils, nul ne s’y met', () => {
+    appareiller(INDICE.base - 1);
+    expect(offertes()).toEqual([]);
+    outiller();
+    reparer(CRAN, 95);
+    expect([reserve(), heure()]).toEqual([INDICE.base - 1, 60]);
+    reparer(CRAN);
+    expect([reserve(), heure(), offertes()]).toEqual([INDICE.base, 120, []]);
+  });
+
+  it('sa coque se rafistole', () => {
+    outiller();
+    const max = garanti(FICHE.hull, CLOCHE, 'coque').char.B;
+    set({ possessions: get().possessions.map((p) => (p.uid === cloche().uid ? { ...p, wounds: { current: max - 20, max } } as VehiculePossede : p)) });
+    reparer('fortune');
+    expect(cloche().wounds!.current).toBeGreaterThan(max - 20);
+    expect(cloche().blessuresRafistolees).toBe(cloche().wounds!.current - (max - 20));
   });
 });
 

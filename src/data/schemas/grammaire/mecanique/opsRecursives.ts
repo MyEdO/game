@@ -1007,13 +1007,20 @@ export function construire<R extends Regimes>(regimes: R) {
       essais: z.array(structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
         test: testDeReparation,
         dr: z.number().int().positive().optional(),
-      }), { test: { label: 'Test' }, dr: { label: 'DR à réunir', hint: 'Absent : un Test simple' } }), 'construire', 'essaiDeReparation'), DU_CRITIQUE_DE_COQUE)).min(1),
-      lieu: enumNomme({ caleSeche: 'en cale sèche' }).optional(),
+        /** EDOC 07 l.255 */
+        materiel: ref('trapping').optional(),
+      }), {
+        test: { label: 'Test' }, dr: { label: 'DR à réunir', hint: 'Absent : un Test simple' },
+        materiel: { label: 'pièce de rechange', hint: 'Usée par la réussite ; elle dispense d’outils et d’atelier' },
+      }), 'construire', 'essaiDeReparation'), DU_CRITIQUE_DE_COQUE)).min(1),
+      minutes: z.number().int().positive().optional(),
+      lieu: enumNomme({ caleSeche: 'en cale sèche', atelier: 'à l’atelier d’une ville' }).optional(),
       fortune: passifsDe().optional(),
     }), {
       reperage: { label: 'repérage', hint: 'Le Test qui trouve l’avarie, avant de la réparer' },
       essais: { label: 'Tests au choix' },
-      lieu: { label: 'lieu', hint: 'Absent : là où est le navire' },
+      minutes: { label: 'minutes', hint: 'Le temps d’un essai hors du combat, réussi ou non ; absent : les heures de la rangée' },
+      lieu: { label: 'lieu', hint: 'Absent : là où est la coque' },
       fortune: { label: 'réparation de fortune', hint: 'Ce que la rangée fait encore une fois réparée ; absente : la réparation la lève' },
     }), 'construire', 'reparationDeCritique'), DU_CRITIQUE_DE_COQUE)),
   ]);
@@ -1086,7 +1093,7 @@ export function construire<R extends Regimes>(regimes: R) {
 
   for (const noeud of [gameOp, gameOpPassif, effectOp, flow]) REGIMES_DES_NOEUDS.set(noeud, regimes);
   const catalogue: Readonly<Record<string, z.ZodType>> = opDefs;
-  return { regimes, opDefs: catalogue, condition, gameOp, gameOpPassif, effectOp, flow, triggeredEffect, shipCrewHit, shipCritEntry };
+  return { regimes, opDefs: catalogue, condition, gameOp, gameOpPassif, effectOp, flow, triggeredEffect, shipCrewHit, shipCritEntry, reparationDeCritique };
 }
 
 /**

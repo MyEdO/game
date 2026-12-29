@@ -88,6 +88,10 @@ export function tableDeLaCoque(coque: CoqueEnVoie, cat: Catalogue = catalogueDuP
   return (lisible ? enVoie : undefined) ?? deLaVoie(premiereVoie(coque.creatureId, cat));
 }
 
+/** Ce que la coque `coque` laisse réparer en route et au chantier : ce que dit sa fiche, sinon sa table. EER 014 l.115 ; EDOC 07 l.351-355 ; #7491. PUR. */
+export const reparationsDeLaCoque = (coque: CoqueEnVoie, cat: Catalogue) =>
+  entreeDe('vehicles', coque.creatureId, cat)?.reparations ?? tableDeLaCoque(coque, cat)?.reparations;
+
 /** Le DR que compte sans jeter un véhicule attaqué au corps à corps, et sa table (`tables-de-coque.json › drDuDefenseurImmobile`). DPG 28 l.23 ; EW 19 l.116. PUR. */
 export function defenseurImmobile(defender: Pick<Combatant, 'bodyShape'> & CoqueEnVoie, cat: Catalogue): { dr: number; table: string } | undefined {
   const table = isVehicle(defender) ? tableDeLaCoque(defender, cat) : undefined;

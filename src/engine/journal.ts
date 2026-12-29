@@ -1466,6 +1466,8 @@ export type GesteJoue =
   | { verbe: 'fouillerLeLieu'; lieu: Designe; trouves: readonly ObjetTenu[] }
   | { verbe: 'prendreLeNavire' | 'laisserLeNavire'; navire: Designe }
   | { verbe: 'monterLaPiece'; piece: NomDeDonnee; navire: Designe }
+  /** EDOC 07 l.274, l.343 ; EW 19 l.139 */
+  | { verbe: 'laisserLeVehicule' | 'reprendreLeVehicule'; vehicule: Designe }
   | { verbe: 'troquer'; objet: ObjetTenu; contre: readonly [ObjetTenu, ...ObjetTenu[]] }
   | { verbe: 'ranger'; objet: ObjetTenu; dans?: ObjetTenu }
   | { verbe: 'verser'; objet: ObjetTenu; dans: ObjetTenu }

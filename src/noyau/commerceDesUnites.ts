@@ -9,7 +9,8 @@ import { fromBrass, priceToMoney, toBrass, toMoney, type Money } from '../engine
 import { shipHasNavalTrait, vesselNavalTraits } from '../engine/navalTraits';
 import { estLieeAuMaitre, idDuCatalogue, possessionLabel, type Possession } from '../engine/possession';
 import { possessionNeuve } from '../engine/possessionGrants';
-import { prixDeLaReparation } from '../engine/shipBuild';
+import { reparationDuCritique } from '../engine/critiquesAuRegistre';
+import { prixDeLaReparation, reparationsDeLaCoque } from '../engine/shipBuild';
 import type { Combatant } from '../engine/types';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
@@ -63,8 +64,13 @@ function articleDeLaPossession(p: Possession, cat: Catalogue): (CatalogEntry & R
 /** Une unité du panier de vente ou à y mettre, chez son propriétaire, avec son gain et son refus. */
 export interface UniteAVendre { hero: Combatant; bien: Possession; gain: Money; refus: RaisonDuRefus | null }
 
-/** Ce que coûterait la réparation de la coque du navire `p`. MDG 13 l.639-651 */
+/** Ce que coûterait la réparation du navire `p`, ou, chez l'artisan d'une ville, celle du véhicule `p` et de ses Critiques. MDG 13 l.639-651 ; EDOC 07 l.351-355 */
 function coutDeLaCoque(p: Possession, cat: Catalogue): number {
+  if (p.nature === 'vehicule') {
+    const tarif = reparationsDeLaCoque({ creatureId: p.vehicleId, voie: undefined }, cat)?.chantier.tarif ?? 0;
+    const heures = (p.criticals ?? []).reduce((n, cle) => n + (reparationDuCritique(cle, cat)?.minutes ?? 0) / 60, 0);
+    return toBrass(toMoney({ gold: Math.ceil(tarif * (blessuresDeCoqueARestaurer(p, cat).missing + (p.blessuresRafistolees ?? 0) + heures)) }));
+  }
   if (p.nature !== 'navire') return 0;
   return toBrass(toMoney({ gold: Math.ceil(prixDeLaReparation(blessuresDeCoqueARestaurer(p, cat).missing, shipHasNavalTrait(vesselNavalTraits(p, cat), 'lissage'), cat)) }));
 }
