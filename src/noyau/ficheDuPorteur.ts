@@ -17,6 +17,7 @@ import { gestesDesTirages, rangeesDeCaractere } from './tiragesDePersonnage';
 import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { CONSCIENCE_PROFESSIONNELLE } from '../engine/gages';
+import { maladieDeclaree } from '../engine/passifsDeMaladie';
 import { bibliothequeDe, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { mentionsParNature } from '../data/schemas/catalogue/objets';
 import { etatDeLaJauge, jaugesTenues, palierDeLaJauge, passifsDuPalier } from '../engine/jauges';
@@ -288,6 +289,12 @@ export function foiDe(c: Combatant, now: number, cat: Catalogue): FicheDuPorteur
 
 /** L'entrée `id` de la catégorie `categorie`, nommée `libelle`. */
 export const renvoyable = (categorie: string, id: string | undefined, libelle: string, cat: Catalogue): Renvoyable => ({ libelle, renvoi: cibleDuCodex(categorie, id, undefined, bibliothequeDe(cat), cat) });
+/** Les séquelles et les maladies déclarées que porte `c`, chacune sous son id de puce. */
+export const mauxDe = (c: Combatant, cat: Catalogue) => [
+  ...(c.traumas ?? []).filter((x) => !x.cosmetic).map((x) => [`sequelle/${x.uid}`, renvoyable('traumas', x.traumaId ?? x.critiqueId, x.label, cat)] as const),
+  ...(c.diseases ?? []).filter(maladieDeclaree).map((x) => [`maladie/${x.id}`, renvoyable('maladies', x.id, refLabel('maladies', { id: x.id }, undefined, cat), cat)] as const),
+];
+
 /** Le terme `libelle` d'une instance de l'entrée `id` de `categorie` (Spécialisation, Indice, niveau, page), qui la
  *  renvoie sous son nom. */
 const instance = (categorie: string, id: string | undefined, libelle: string, cat: Catalogue): Renvoyable => ({ libelle, renvoi: cibleDuCodex(categorie, id, libelle, bibliothequeDe(cat), cat) });

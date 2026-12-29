@@ -16,7 +16,7 @@ const NOMS = new Set(['id', 'label']);
 /** Sous ce nombre de caractères sortis, un dataset reste entier : une demande de plus coûterait davantage. */
 const PEU = 8_000;
 /** Ce que la donnée porte à la place d'une valeur sortie, le seul poids qu'elle y laisse. */
-export const MARQUE = '\u0001';
+export const MARQUE = '\x7f';
 /** Un dataset de la base de jeu. */
 const DATASET = /\/src\/data\/[^/]+\.json$/;
 /** Le paquet d'une campagne livrée, dont l'ouverture de la page ne lit que l'identité (`campagneDuPaquet`). */

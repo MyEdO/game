@@ -34,7 +34,8 @@ import { idDuRang, montrerLaZone, poserLaMain, RANGS_A_JOUER, retirerLaMain } fr
 import { offrirLesPortes, porterLesOffresDuChamp } from './offresDuChamp';
 import { auDoigt, encore, montrerLaCase } from './toucherDesCases';
 import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
-import { libelleDeLaSource, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
+import { libelleDeLaSource } from '../../src/hote/desAuJournal';
+import { redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
 import { deploiementEnVue, solDuTourEnVue, type CombattantProjete, type SolDuTourEnVue, type ViseeDuSol } from '../../src/hote/projection';
 import { esc, jauge, plaque, portrait, rondsDuZoom, ruban } from '../kit/kit';
 import { reconnaitreLesGestes, zoomDuChamp } from '../kit/gestes';
@@ -470,12 +471,19 @@ function poserLeChampSousLOrdre() {
   champ.scrollTop += haut - avant;
 }
 
+/** La droite du champ `champ` que couvre la fenêtre d'un jet posée au bord de l'écran. */
+function droiteCouverte(champ: HTMLElement): number {
+  const cadre = champ.getBoundingClientRect(), panneau = scene?.querySelector<HTMLElement>('.main .gs-fenetre > .gs-panneau')?.getBoundingClientRect();
+  return panneau && panneau.width && panneau.left > cadre.left + cadre.width / 2 ? Math.max(0, cadre.right - panneau.left) : 0;
+}
+
 /** Le bas du champ `champ` que la main laisse voir, depuis son haut : au-dessus d'elle quand elle est au pied de l'écran,
- *  sinon de sa barre ou de sa fenêtre. */
+ *  sinon de sa barre ou de sa fenêtre, tout entier quand celle-ci en tient la droite (`droiteCouverte`). */
 function basDegage(champ: HTMLElement): number {
+  if (droiteCouverte(champ)) return champ.clientHeight;
   const cadre = champ.getBoundingClientRect();
   const rect = (s: string) => scene?.querySelector<HTMLElement>(s)?.getBoundingClientRect();
-  const main = rect(':is(.main, .attente-du-tour):has(#barre, #jet, .gs-fenetre)'), barre = rect(':is(.main, .attente-du-tour) :is(#barre, #jet, .gs-fenetre > .gs-panneau)');
+  const main = rect(':is(.main, .attente-du-tour):has(#barre, #jet)'), barre = rect(':is(.main, .attente-du-tour) :is(#barre, #jet, .gs-fenetre > .gs-panneau)');
   return champ.clientHeight - (main && main.top > cadre.top ? cadre.bottom - main.top : barre?.height ?? 0);
 }
 
@@ -490,7 +498,7 @@ function gaucheCouverte(champ: HTMLElement): number {
 function amenerEnVue(pieds: readonly Point[], anime: boolean) {
   const champ = $('.champ-de-bataille'), cadre = $('.plateau-cadre');
   if (!champ.clientWidth) return;
-  const k = echelleDuCadre(), bas = basDegage(champ), couverte = gaucheCouverte(champ), largeur = champ.clientWidth - couverte, { x, y } = plateau!.cadrage;
+  const k = echelleDuCadre(), bas = basDegage(champ), couverte = gaucheCouverte(champ), largeur = champ.clientWidth - couverte - droiteCouverte(champ), { x, y } = plateau!.cadrage;
   const { emprise: e } = ouvertureDuPlateau(pieds, { largeur, hauteur: bas });
   if (pieds.length > 1 && (e.largeur * k > largeur || e.hauteur * k > bas)) return amenerEnVue([pieds[0]], anime);
   champ.scrollTo({
@@ -504,7 +512,7 @@ function amenerEnVue(pieds: readonly Point[], anime: boolean) {
 function enVue([px, py]: Point): boolean {
   const champ = $('.champ-de-bataille'), cadre = $('.plateau-cadre'), k = echelleDuCadre(), { x, y } = plateau!.cadrage;
   const gauche = cadre.offsetLeft + (px - x) * k - champ.scrollLeft, haut = cadre.offsetTop + (py - TETE / 2 - y) * k - champ.scrollTop;
-  return gauche >= gaucheCouverte(champ) && gauche <= champ.clientWidth && haut >= 0 && haut <= basDegage(champ);
+  return gauche >= gaucheCouverte(champ) && gauche <= champ.clientWidth - droiteCouverte(champ) && haut >= 0 && haut <= basDegage(champ);
 }
 
 const pionActif = () => scene?.querySelector<HTMLElement>('.pion.actif') ?? null;
@@ -521,9 +529,14 @@ const gesteArme = (v: Vivant): boolean => {
 };
 
 /** Garde en vue ce que la barre demande : l'actif, ou les cibles du geste armé (`gesteArme`), la plus
- *  proche de lui en premier, amenés quand le champ n'en montre aucun, l'actif tant que le joueur ne regarde pas ailleurs. Une fenêtre qui tient la main, ou un impact, laisse la vue où elle est. */
-function suivreLaMain(anime = false) {
-  if (enCours!.impact || !scene!.querySelector('.main #barre')) return;
+ *  proche de lui en premier, amenés quand le champ n'en montre aucun, l'actif tant que le joueur ne regarde pas ailleurs. La fenêtre
+ *  d'un jet montre ses `jeteurs` et l'actif ; toute autre fenêtre, ou un impact, laisse la vue où elle est. */
+function suivreLaMain(anime = false, jeteurs: readonly string[] = []) {
+  if (enCours!.impact) return;
+  if (!scene!.querySelector('.main #barre')) {
+    const duel = [...$('.pions').querySelectorAll<HTMLElement>('.pion')].filter((e) => jeteurs.includes(e.dataset.id ?? '')).concat(pionActif() ?? []).map(piedDe);
+    return jeteurs.length && $('.main').querySelector('.gs-fenetre') && !duel.every(enVue) ? amenerEnVue(duel, anime) : undefined;
+  }
   const cibles = gesteArme(enCours!.vivant!) ? [...$('.pions').querySelectorAll<HTMLElement>('.pion.ciblable')].map(piedDe) : [];
   const actif = pionActif();
   if (!cibles.length) return enCours!.regarde || (actif && enVue(piedDe(actif))) ? undefined : garderLActifEnVue(anime);
@@ -1102,7 +1115,7 @@ function rattraper() {
     }
     poserLesInsecables($('.main'));
     ajusterLaScene(HAUTEUR_DE_LA_SCENE);
-    if ($('.plateau').querySelector('.pion.actif')) suivreLaMain();
+    if ($('.plateau').querySelector('.pion.actif')) suivreLaMain(false, jeteurs);
     else cadrerLePlateau($('.plateau-cadre'), plateau!, zoom!);
     passerLaPauseNue();
     return ajusterLeRecit();

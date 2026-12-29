@@ -145,6 +145,7 @@ export const faitDElan = (c: Combatant, valeur: number, total: number, cat: Cata
 /** Les libellés qui nomment l'élan, par unité. */
 const LIBELLES_DE_L_ELAN = {
   nom: { avantage: 'ecran.avantage', momentum: 'ecran.momentum' },
+  aide: { avantage: 'ecran.avantage.aide', momentum: 'ecran.momentum.aide' },
   cout: { avantage: 'elan.cout.avantage', momentum: 'elan.cout.momentum' },
   coutEnToutesLettres: { avantage: 'elan.coutEnToutesLettres.avantage', momentum: 'elan.cout.momentum' },
   enTeteDeCout: { avantage: 'codex.fiche.coutAv', momentum: 'codex.fiche.coutMomentum' },

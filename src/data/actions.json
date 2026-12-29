@@ -13,6 +13,10 @@
     "mode": "attaque",
     "intent": "portee-arme",
     "coutAction": "action",
+    "rule": {
+      "id": "attaquer",
+      "type": "regle"
+    },
     "rendu": null
   },
   {

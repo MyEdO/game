@@ -94,6 +94,38 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
     expect(page.querySelector('.gs-membre'), 'le groupe y est en scène').not.toBeNull();
   }), 120000);
 
+  /** Le groupe à la tour, un objectif d'essai par titre de `titres`, chacun à suivre s'il le choisit, puis le dialogue d'Elsabeth ouvert. */
+  function devantElsabeth(titres: readonly string[]) {
+    const x = leGroupeEnSceneALaTour();
+    x.partie.jouerLeFlowDeScene({ flow: flowFromEffects([
+      { type: 'setFlag', flag: 'connu_a_skeggi' }, { type: 'setFlag', flag: 'candidats_juges' },
+      ...titres.map((titre, i) => ({ type: 'setObjective' as const, id: `piste-d-essai-${i}`, titre, desc: titre, enRetrait: true as const })),
+      { type: 'startDialogue', dialogue: { id: 'elsabeth' } },
+    ]) });
+    return x;
+  }
+
+  it('plusieurs pistes : le joueur en choisit une sur une carte, la suit, puis en change (MyEdO/game#7967)', () => aLaTour(({ page, $, clic }) => {
+    for (let i = 0; i < 4 && $('.gs-conversation'); i++) page.querySelector<HTMLElement>('.gs-conversation')!.querySelectorAll<HTMLElement>('[data-reponse]').item(page.querySelectorAll('[data-reponse]').length - 1).click();
+    const cartes = () => [...page.querySelectorAll<HTMLElement>('[data-piste]')];
+    expect(cartes().map(texteDe).join(' '), 'chaque piste a sa carte').toMatch(/Première[^]*Seconde|Seconde[^]*Première/);
+    cartes().find((c) => c.textContent!.includes('Première'))!.click();
+    expect(cartes(), 'la piste prise, les cartes s’en vont').toHaveLength(0);
+    expect($('.gs-but')!.textContent).toContain('Première');
+    clic('[data-ouvrir="pistes"]');
+    cartes().find((c) => c.textContent!.includes('Seconde'))!.click();
+    expect($('.gs-but')!.textContent).toContain('Seconde');
+  }, devantElsabeth(['Première', 'Seconde'])), 120000);
+
+  it('un métier que l’on vous ouvre s’offre sur sa page, dit ce qu’il coûte et se laisse pour plus tard (MyEdO/game#7967)', () => aLaTour(({ $, clic }) => {
+    clic('[data-reponse="r-embauche"]');
+    for (let i = 0; i < 4 && $('[data-reponse]'); i++) clic('[data-reponse]');
+    expect($('[data-metier="prendre"]')?.textContent).toMatch(/^.*Devenir .*\d+ points d’expérience/);
+    clic('[data-metier-lu]');
+    expect($('[data-metier="prendre"]'), 'laissé, il ne se propose plus').toBeNull();
+    expect($('.gs-au-pied'), 'la scène reprend').not.toBeNull();
+  }, devantElsabeth([])), 120000);
+
   it('le seul héros vendu au sterk : sa scène dit où il est captif et son prix ; sa semaine d’interlude s’ouvre sur ses gestes de thrall (MyEdO/game#7658)', () => {
     const x = leGroupeEnSceneALaTour();
     const heroId = x.partie.etat().party[0].id;

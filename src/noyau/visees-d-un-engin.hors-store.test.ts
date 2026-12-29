@@ -143,7 +143,8 @@ describe('les lieux que la fenêtre d’attaque offre (EW 19 l.126-131)', () => 
     lancer();
     ouvrir(10, null);
     expect(offres()).toEqual([[null, 'Au hasard'], ['roues', 'roues'], [uid(0), 'pièce (canon-de-test)'], [uid(1), 'pièce (tourelle-de-test)'], ['chaudiere', 'chaudière'], ['acces', 'accès']]);
-    expect(fenetreDAttaque(g())!.localisation!.options.slice(1).every((o) => /20/.test(o.libelle))).toBe(true);
+    const [auHasard, ...visees] = fenetreDAttaque(g())!.localisation!.options.map((o) => Number.parseInt(o.detail!, 10));
+    expect(visees).toEqual(visees.map(() => auHasard - 20));
     g().jetRegler('cascade', 'localisation', uid(1), idDeLAttaque(g()));
     expect([fenetreDAttaque(g())!.localisation!.choisie, attaqueEnCours(g())!.emplacement]).toEqual([uid(1), { id: 'piece', piece: uid(1) }]);
     expect(DESIGNATIONS.IdDeLieuVisable.nom(g())(uid(1))).toBe('pièce (tourelle-de-test)');

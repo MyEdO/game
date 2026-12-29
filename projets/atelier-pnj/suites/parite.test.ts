@@ -124,7 +124,7 @@ describe('Identité', () => {
     const r = rencontreComposee('Duel', [[garde.entite, 'allie'], [{ ...garde.entite, id: `${garde.entite.id}-adverse` }, 'ennemi']]);
     const { partie } = ouvrirLaRencontre(r.scene, r.combat!, 1, { allie: true, ennemi: false });
     try {
-      expect(partie.partie.etat().battle!.combatants.map((c) => c.label)).toEqual([nom, nom]);
+      expect(partie.partie.etat().battle!.combatants.map((c) => c.label)).toEqual([`${nom} 1`, `${nom} 2`]);
     } finally {
       partie.partie.fermer();
     }

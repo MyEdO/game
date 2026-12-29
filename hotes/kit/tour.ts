@@ -42,6 +42,7 @@ import {
   cadre,
   esc,
   jauge,
+  apercuDe,
   moinsPlus,
   onglets as ongletsDuKit,
   outil,
@@ -76,6 +77,7 @@ const MOTS = {
   enjeu: 'Ce que le Test décide',
   cible: 'Cible',
   attaque: 'Attaque',
+  cases: (reste: number, sur: number) => `${reste} / ${sur} cases`,
   aLancer: 'à lancer',
   aVenir: 'à venir',
   garnir: 'Choisir ce que porte cette case',
@@ -258,11 +260,11 @@ function valeursDeLActif(actif: Entite, rapides: boolean, adverse: boolean, d: D
   const rang = jetons.length ? rangDePas({ pleins, total: jetons.length }) : '';
   const charge = actif.charge;
   const mouvement = (dessous: boolean) => (charge ? mesure(charge.libelle, charge.courant, charge.max, 'or')
-    : regle({ libelle: esc(pas?.nom ?? ''), valeur: jetons.length ? `${pleins} / ${jetons.length}` : esc(reste ? `${reste.texte}` : ''), variante: 'mesure', format: 'nombre', ...(dessous ? { dessous: rang } : {}) }));
+    : regle({ libelle: esc(pas?.nom ?? ''), valeur: jetons.length ? MOTS.cases(pleins, jetons.length) : esc(reste ? `${reste.texte}` : ''), variante: 'mesure', format: 'nombre', ...(dessous ? { dessous: rang } : {}) }));
   const puce = (id: string) => actif.elements.find((e): e is Puce => e.type === 'puce' && e.id === id);
   const action = puce('action'), avantage = puce('avantage');
   const jetonDeLAction = action ? `<div class="jeton"${action.ton === 'reussite' ? '' : ' data-jouee'}>${sceau(d.icone(DESSINS_DU_CHROME.action))}<div class="v"><span class="rubrique">${esc(action.libelle)}</span> <em>${esc(action.valeur ?? '')}</em></div></div>` : '';
-  const jetonDeLAvantage = avantage ? `<div class="jeton avantage"${avantage.valeur === '0' ? ' data-vide' : ''}><div class="chiffre">${esc(avantage.valeur ?? '')}</div><div class="v"><span class="rubrique">${esc(avantage.libelle)}</span></div></div>` : '';
+  const jetonDeLAvantage = avantage ? `<div class="jeton avantage"${apercuDe(avantage.apercu)}${avantage.valeur === '0' ? ' data-vide' : ''}><div class="chiffre">${esc(avantage.valeur ?? '')}</div><div class="v"><span class="rubrique">${esc(avantage.libelle)}</span></div></div>` : '';
   const resolve = actif.reserves?.filter((p) => p.id === 'reserve/resolve') ?? [];
   const determination = resolve.length ? reserves(jetonsDesReserves(resolve, d)) : '';
   const puces = actif.elements.filter((e): e is Puce => e.type === 'puce' && e.id.startsWith('etat/'));

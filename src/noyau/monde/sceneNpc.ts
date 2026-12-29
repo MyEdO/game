@@ -5,7 +5,7 @@
  * fiche, quelle que soit la porte par laquelle la partie le rencontre (#1882), et ce que la partie écrit sur elle se garde
  * (`ficheDuPnjDeScene`, #2333).
  */
-import { nomDe } from '../../engine/nom';
+import { nomDe, nomDuCorps } from '../../engine/nom';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -108,7 +108,8 @@ export function nomDEntite(
     return preset && nomDePreset(preset, cat);
   }
   if (ent.statblock) return ent.statblock.label;
-  return ent.creature && entreeDe('creatures', ent.creature.id, cat)?.label;
+  const creature = ent.creature && entreeDe('creatures', ent.creature.id, cat);
+  return creature && nomDuCorps(creature);
 }
 
 /** Ce que lit `nomDIndividu` de l'état de la partie : le groupe, la bataille, la scène et son narratif. */

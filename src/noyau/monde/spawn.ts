@@ -52,6 +52,7 @@ import {
   possessionLabel,
   tientSonSac,
 } from '../../engine/possession';
+import { nomDuCorps } from '../../engine/nom';
 import { estNavire } from '../../engine/coque';
 import { inanimateCombatant } from '../../engine/inanimate';
 import { hullArmourBonus, hullNavalTraits } from '../../engine/navalTraits';
@@ -610,7 +611,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, des: Sou
   const movement = (typeof creature.char.M === 'number' ? creature.char.M - apports.mouvement : 4) + (avecGabarits?.mouvement ?? 0); // facultatifs → liveTraits (effectiveMovement) ; TT 10 l.179, l.193, l.205
   const sansBlessures: Omit<Combatant, 'wounds'> = {
     id,
-    label: creature.label,
+    label: nomDuCorps(creature),
     creatureId: creature.id, // identité bestiaire STABLE, résolue par id (jamais par `name`)
     kind: 'ennemi',
     ...(liveTraits.length ? { liveTraits } : {}),
