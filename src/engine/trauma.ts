@@ -1364,12 +1364,13 @@ function collecterLesPassifs(c: Combatant, cat: Catalogue, domaine: string | und
     && !(suspend && sourceSuspended(c, m.src, m.op.op === 'condition' ? m.op.id.id : undefined)));
 }
 
-/** Les passifs de `c` avec ceux de TOUS ses Traits, inhérents compris (`passiveMods` ne rend que ceux de `liveTraits`) :
+/** Les passifs de `c` avec ceux de TOUS ses Traits, inhérents compris (`passiveMods` ne rend que ceux de `liveTraits`), et ceux d'un effet
+ *  qu'un Trait a posé (`PassiveMod.duration`) :
  *  pour les ops qu'un profil ne cuit pas dans ses Caractéristiques (source d'Avantage, DR, Compétence de base).
  *  CRB 115 l.11, l.62 */
 export function passifsAvecLesTraits(c: Combatant, cat: Catalogue): PassiveMod[] {
   const traits = [...(c.traits ?? []), ...(c.liveTraits ?? []).filter((l) => !c.traits?.some((t) => t.id === l.id))];
-  return [...passiveMods(c, cat).filter((m) => m.src?.category !== 'traits'), ...traitPassiveMods(traits, cat)];
+  return [...passiveMods(c, cat).filter((m) => m.src?.category !== 'traits' || m.duration !== undefined), ...traitPassiveMods(traits, cat)];
 }
 
 /** Les passifs de `c` (`passiveMods`) et ceux qu'une aura ou une zone lui projettent. */

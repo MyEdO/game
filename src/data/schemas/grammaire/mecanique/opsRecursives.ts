@@ -445,7 +445,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     .refine((o) => !o.cumul || (!o.viseUnAdversaire && flowHasTest(o.flow as Flow)), { path: ['cumul'], message: 'Le cumul d’un geste offert exige un Test et aucun adversaire.' }).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'flow', v.flow)), {
     op: { label: "opération" }, flow: { label: "geste offert" }, cout: { label: "part du tour", hint: "Vide : l’Action" },
     viseUnAdversaire: { label: "vise un adversaire", hint: "Le porteur choisit l’adversaire en vue qui le subit" }, viseUnEtre: { label: "vise un être en vue", hint: "De l’un ou l’autre camp, une fois par heure chacun" }, parmi: { label: "seulement si", hint: "Jugée sur chaque être en vue" },
-    minutes: { label: "durée en minutes", hint: "Durée de ce qu’il pose, pendant laquelle il ne se rejoue pas" }, sansEcheance: { label: "à volonté", hint: "Ouvert tant que dure l’effet, et rejoué aussitôt" }, sequelle: { label: "tant qu’il garde la séquelle" },
+    minutes: { label: "durée en minutes", hint: "Durée de ce qu’il pose, pendant laquelle il ne se rejoue pas" }, sansEcheance: { label: "à volonté", hint: "Ouvert tant que dure ce qui l’offre ; sans durée en minutes, il se rejoue aussitôt" }, sequelle: { label: "tant qu’il garde la séquelle" },
     cumul: { label: "Test étendu", hint: "Les DR de chaque geste s’ajoutent jusqu’à la cible ; avec des minutes, hors combat seulement" },
     durationRounds: META_D_ECHEANCE.durationRounds, effet: { label: "effet durable" },
   }), 'declarationsDOpsRecursives', 'gesteOffert'),

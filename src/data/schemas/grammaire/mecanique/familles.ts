@@ -50,12 +50,12 @@ export function effetsDArmeDe<E extends z.ZodType>(effet: E, contexte: (porteur:
 export type FormePassive<O> = O extends ChargesHorsDesPassifs ? never : O extends { op: 'attrMod'; attr: 'wounds' } ? ChargePassiveDesBlessures : O extends { op: 'moveMod' } ? ModDeMouvementPassif : O extends { op: 'grantReverseToken' } ? InversionPassive : O extends { op: 'suppressTalents' } ? SuspensionDeTalentsPassive : AQuantiteFigee<O>;
 
 /** Ce qu'une op passive ne peut tenir faute d'un effet qui le garde : toute révélation autre que celle d'un rayon (ISS 12 l.41 ; EDOC 13 l.544 ; VDM 07 l.353),
- *  la hauteur d'un lanceur et le geste qui se ferme (VDM 06 l.391). */
-export function refuserCeQuUnPassifNeGardePas(ops: readonly { op: string; quoi?: unknown; comme?: unknown; minutes?: unknown; cumul?: unknown; cout?: unknown }[], ctx: z.RefinementCtx): void {
+ *  la hauteur d'un lanceur, le Test étendu d'un geste et son compte par Round (VDM 06 l.391). */
+export function refuserCeQuUnPassifNeGardePas(ops: readonly { op: string; quoi?: unknown; comme?: unknown; cumul?: unknown; cout?: unknown }[], ctx: z.RefinementCtx): void {
   ops.forEach((o, i) => {
     if (o.op === 'reveler' && o.quoi !== 'presences' && o.quoi !== 'objets' && o.quoi !== 'passages') ctx.addIssue({ code: 'custom', path: [i, 'quoi'], message: 'reveler : en passif, `presences`, `objets` ou `passages` seulement.' });
     if (o.op === 'altitude' && o.comme !== undefined) ctx.addIssue({ code: 'custom', path: [i, 'comme'], message: 'altitude : en passif, une hauteur « m » ; « comme » se lit à la pose.' });
-    if (o.op === 'gesteOffert' && (o.minutes !== undefined || o.cumul !== undefined || o.cout === 'gratuit')) ctx.addIssue({ code: 'custom', path: [i, 'cout'], message: 'gesteOffert : en passif, une Action ou un Mouvement, sans minutes ni Test étendu, que garde un effet posé.' });
+    if (o.op === 'gesteOffert' && (o.cumul !== undefined || o.cout === 'gratuit')) ctx.addIssue({ code: 'custom', path: [i, 'cout'], message: 'gesteOffert : en passif, une Action ou un Mouvement, sans Test étendu, que garde un effet posé.' });
   });
 }
 
