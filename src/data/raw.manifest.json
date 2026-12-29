@@ -190,13 +190,6 @@
     "bloque": "Jouée : EDOC 09 l.21. Non jouées : EDOC 09 l.19, l.23."
   },
   {
-    "id": "4e/lustrie#cites-temples-butin-et-consequences",
-    "type": "raw.manifest",
-    "label": "Cités-temples : butin et conséquences",
-    "ticket": "#5399",
-    "bloque": "Lustria 85 l.7 : l’acheteur préféré ; le marchand n’a aucune catégorie d’acheteur"
-  },
-  {
     "id": "4e/lustrie#colonie-fortifications-ports-monuments-venues-capitols",
     "type": "raw.manifest",
     "label": "Colonie : Fortifications, Ports, Monuments, Venues, Capitols",

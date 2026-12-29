@@ -939,6 +939,7 @@ export const codex = {
   'codex.op.difficulteEnversLesFideles': 'tout Test envers un fidèle de son dieu est {difficulte}, sans rien qui l’améliore',
   'codex.op.ecouler': 'cède l’objet choisi pour {pourcent} % de sa valeur',
   'codex.op.ecouler.clientele': 'vend à sa clientèle, dès la taille {taille}, l’objet choisi pour {pourcent} % de sa valeur',
+  'codex.fiche.acheteursPreferes': 'Le paient plus cher',
   'codex.fiche.clientele': 'Clientèle',
   'codex.fiche.clienteleTrouvee': 'Ragot {difficulte}{partout}',
   'codex.fiche.clientelePartout': ', à peu près n’importe où',

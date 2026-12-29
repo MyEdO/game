@@ -263,6 +263,7 @@ export const refus = {
   'refus.hommeDeMainSEquipe': '{qui} est un homme de main : il choisit et paie lui-même son équipement.',
   'refus.acheteDeSaSolde': '{qui} achète de sa solde ce qui manque à son plan.',
   'refus.bienDeLHomme': '{objet} appartient à {qui}, homme de main : la bande n’en dispose pas.',
+  'refus.preneurSansInteret': '{objet} : ce n’est pas ce qu’on cherche ici.',
   'refus.objetIncessible': '{objet} appartient au franc-tireur : il ne le cède pas.',
   'refus.poserSansScene': '{objet} ne se pose pas : aucun sol ici.',
   'refus.ramasserHorsDePortee': '{objet} est hors de portée.',

@@ -3382,6 +3382,17 @@
      },
      "dialogueId": {
       "id": "crieur"
+     },
+     "merchant": {
+      "merchantArchetype": {
+       "id": "acheteur-particulier"
+      },
+      "acheteur": {
+       "metiers": [
+        "menagerie"
+       ],
+       "exclusif": true
+      }
      }
     },
     {
@@ -6374,6 +6385,13 @@
          }
         },
         {
+         "id": "achete",
+         "label": "« Vous achetez quelque chose ? »",
+         "next": {
+          "id": "achete"
+         }
+        },
+        {
          "id": "r2",
          "label": "« Non merci. »"
         }
@@ -6470,6 +6488,34 @@
         {
          "id": "r9",
          "label": "« Pas pour moi. »"
+        }
+       ]
+      },
+      {
+       "id": "achete",
+       "desc": "« Des œufs ! Pas d’oiseau : de sang-froid. Un monsieur d’Altdorf me les prend pour la ménagerie de l’Empereur. »  *Il baisse la voix.*  « Je les paie le double de la halle. Mais il faut que ça bouge encore dedans. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Regardez ce que j’ai. »",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "openMerchant",
+             "entityId": {
+              "id": "crieur"
+             }
+            }
+           }
+          ]
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Je reviendrai. »"
         }
        ]
       }
@@ -58421,6 +58467,18 @@
      },
      "dialogueId": {
       "id": "baron"
+     },
+     "merchant": {
+      "merchantArchetype": {
+       "id": "acheteur-particulier"
+      },
+      "acheteur": {
+       "metiers": [
+        "collectionneur",
+        "naturaliste"
+       ],
+       "exclusif": true
+      }
      }
     }
    ],
@@ -60694,6 +60752,13 @@
          }
         },
         {
+         "id": "achete",
+         "label": "« Vous achetez quelque chose ? »",
+         "next": {
+          "id": "achete"
+         }
+        },
+        {
          "id": "r9",
          "label": "S’éloigner."
         }
@@ -60713,6 +60778,13 @@
        "id": "attente",
        "desc": "« Alors, ces dents ? Vraies ou fausses ? »",
        "choix": [
+        {
+         "id": "achete",
+         "label": "« Vous achetez quelque chose ? »",
+         "next": {
+          "id": "achete"
+         }
+        },
         {
          "id": "r9",
          "label": "« Je me renseigne. »"
@@ -61235,6 +61307,13 @@
        "desc": "*Il porte toujours son collier.*\n\n« De vraies dents de sang-froid. J’en ai commandé un deuxième pour ma femme. »",
        "choix": [
         {
+         "id": "achete",
+         "label": "« Vous achetez quelque chose ? »",
+         "next": {
+          "id": "achete"
+         }
+        },
+        {
          "id": "r9",
          "label": "S’éloigner."
         }
@@ -61255,8 +61334,43 @@
        "desc": "« On ne rit plus, vous avez vu ? Je dis à tout le monde que c’est du crocodile, et que je l’ai tué moi-même. »",
        "choix": [
         {
+         "id": "achete",
+         "label": "« Vous achetez quelque chose ? »",
+         "next": {
+          "id": "achete"
+         }
+        },
+        {
          "id": "r9",
          "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "achete",
+       "desc": "« Un crâne ! Un vrai, de grande bête, avec les cornes. C’est pour mettre au-dessus de ma cheminée. »  *Il montre la taille avec les bras.*  « Apportez-m’en un et je le paie le double de ce qu’on vous en donne ailleurs. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Regardez ce que j’ai. »",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "openMerchant",
+             "entityId": {
+              "id": "baron"
+             }
+            }
+           }
+          ]
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Je reviendrai. »"
         }
        ]
       }
@@ -64807,6 +64921,19 @@
      },
      "dialogueId": {
       "id": "silemon"
+     },
+     "merchant": {
+      "merchantArchetype": {
+       "id": "acheteur-particulier"
+      },
+      "acheteur": {
+       "metiers": [
+        "lanceur-de-sorts",
+        "sorcier-imperial"
+       ],
+       "exclusif": true
+      },
+      "settlement": "ville"
      }
     },
     {
@@ -65151,6 +65278,13 @@
          },
          "next": {
           "id": "metier-b"
+         }
+        },
+        {
+         "id": "achete",
+         "label": "« Vous achetez quelque chose ? »",
+         "next": {
+          "id": "achete"
          }
         },
         {
@@ -65524,6 +65658,13 @@
          }
         },
         {
+         "id": "achete",
+         "label": "« Vous achetez quelque chose ? »",
+         "next": {
+          "id": "achete"
+         }
+        },
+        {
          "id": "r3",
          "label": "S’éloigner."
         }
@@ -65685,6 +65826,34 @@
         {
          "id": "r1",
          "label": "« Merci. »"
+        }
+       ]
+      },
+      {
+       "id": "achete",
+       "desc": "« Les pierres gravées des temples. Vous en avez ? »  *Il est debout avant d’avoir fini sa phrase.*  « La halle vous les prend au poids. Mon Ordre les paie dix fois plus, et j’ai encore de l’argent à lui, cousu dans ma doublure. C’est la seule chose qu’on ne m’a pas prise. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Regardez ce que j’ai. »",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "openMerchant",
+             "entityId": {
+              "id": "silemon"
+             }
+            }
+           }
+          ]
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Je reviendrai. »"
         }
        ]
       }
@@ -88695,6 +88864,18 @@
      },
      "dialogueId": {
       "id": "thrund"
+     },
+     "merchant": {
+      "merchantArchetype": {
+       "id": "acheteur-particulier"
+      },
+      "acheteur": {
+       "metiers": [
+        "guilde-d-ingenieurs",
+        "forgeron"
+       ],
+       "exclusif": true
+      }
      }
     },
     {
@@ -88789,6 +88970,13 @@
          "label": "« Un rivet, s’il vous plaît. »",
          "next": {
           "id": "rivet"
+         }
+        },
+        {
+         "id": "achete",
+         "label": "« Vous achetez quelque chose ? »",
+         "next": {
+          "id": "achete"
          }
         },
         {
@@ -89076,6 +89264,13 @@
          }
         },
         {
+         "id": "achete",
+         "label": "« Vous achetez quelque chose ? »",
+         "next": {
+          "id": "achete"
+         }
+        },
+        {
          "id": "r1",
          "label": "« À personne. »"
         }
@@ -89206,6 +89401,34 @@
         {
          "id": "r9",
          "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "achete",
+       "desc": "« La roche noire des temples. L’obsinite. Elle ne s’use pas, elle ne rouille pas, et personne ici ne sait quoi en faire. Moi si. »  *Il pousse ses caisses pour faire de la place.*  « Je vous la paie trois fois ce qu’en donne la halle. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Regardez ce que j’ai. »",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "openMerchant",
+             "entityId": {
+              "id": "thrund"
+             }
+            }
+           }
+          ]
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Je reviendrai. »"
         }
        ]
       }

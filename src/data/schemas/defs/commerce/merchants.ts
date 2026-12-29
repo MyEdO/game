@@ -6,7 +6,7 @@ import { nommerChamps } from '../../grammaire/meta';
  */
 import { z } from 'zod';
 import { marqueDeListe, marquerCollection } from '../../grammaire/collection-cle';
-import { exclusSchema, qualitesMinimalesSchema, tarifsSchema } from '../../grammaire/offreDuMarchand';
+import { acheteurSchema, exclusSchema, qualitesMinimalesSchema, tarifsSchema } from '../../grammaire/offreDuMarchand';
 import { affinerAvecCatalogues, ref, refs } from '../../grammaire/ref';
 import { INSTANCIABLE_PAR_ID } from '../../grammaire/sousListes';
 import { document } from '../../grammaire/document';
@@ -54,6 +54,7 @@ const doc = document(
     qualitesMinimales: qualitesMinimalesSchema.optional(),
     tarifs: tarifsSchema.optional(),
     exclus: exclusSchema.optional(),
+    acheteur: acheteurSchema.optional(),
     bargainSkill: z.number(),
     restockDays: joursDeReassortSchema.optional(),
     licencesDeGuilde: licencesDeGuildeSchema.optional(),
@@ -70,6 +71,7 @@ const doc = document(
     qualitesMinimales: { label: 'Qualités minimales', hint: 'Atouts de Fabrication que porte au moins tout objet vendu : ils entrent au prix, jamais à la Disponibilité' },
     tarifs: { label: 'Tarifs propres', hint: 'Prix et Disponibilité de ce marchand, à la place de ceux de la fiche' },
     exclus: { label: 'Objets exclus', hint: 'Possessions que ce marchand ne vend jamais' },
+    acheteur: { label: 'Ce qu’il recherche', hint: 'Les métiers dont il paie les prises plus cher que le premier venu' },
     bargainSkill: { label: 'Valeur de Marchandage', hint: 'Valeur opposée au Test de Marchandage du client' },
     restockDays: { label: 'Délai de réassort', hint: 'Jours écoulés avant que le stock ne soit re-tiré' },
     licencesDeGuilde: { label: 'Licences de Guilde appropriées', hint: 'Licences dont les contacts peuvent renseigner le client sur les articles de ce négoce' },

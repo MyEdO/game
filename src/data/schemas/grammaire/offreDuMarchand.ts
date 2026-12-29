@@ -7,7 +7,7 @@ import { listeSansCle } from './liste-sans-cle';
 import { qualityRefSchema } from './reference';
 import { ref, refs } from './ref';
 import { INSTANCIABLE_PAR_ID } from './sousListes';
-import { availabilitySchema } from './valeurs/enums';
+import { availabilitySchema, enumNomme } from './valeurs/enums';
 import { moneySchema } from './valeurs/monnaie';
 import { trappingCategorieSchema } from './valeurs/recolte';
 
@@ -37,3 +37,31 @@ export const tarifsSchema = listeCle(tarifSchema, { nom: 'objet', de: (x) => x.o
 
 /** Objets que ce marchand ne vend jamais. HEPG 09 l.105 */
 export const exclusSchema = refs('trapping', { min: 1, sousListe: INSTANCIABLE_PAR_ID });
+
+/** Les métiers et les institutions qu'une prise intéresse plus que le premier venu. Lustria 85 l.17-21 */
+export const metierDAcheteurSchema = enumNomme({
+  forgeron: 'forgeron',
+  alchimiste: 'alchimiste',
+  'guilde-d-ingenieurs': 'ingénieur',
+  naturaliste: 'naturaliste',
+  collectionneur: 'collectionneur',
+  menagerie: 'ménagerie impériale',
+  'maitre-des-betes': 'maître des bêtes',
+  'lanceur-de-sorts': 'lanceur de sorts',
+  'sorcier-imperial': 'sorcier impérial',
+  'mage-elfe': 'mage elfe',
+});
+
+/** Qui paie un objet plus que le premier venu, et combien de fois sa valeur. Lustria 85 l.7, l.17-21 */
+export const acheteursPreferesSchema = listeCle(nommerChamps(z.strictObject({
+  acheteur: metierDAcheteurSchema,
+  facteur: z.int().min(2),
+}), { acheteur: { label: 'acheteur' }, facteur: { label: 'fois sa valeur' } }), { nom: 'acheteur', de: (x) => x.acheteur });
+
+export type AcheteurPrefere = z.infer<typeof acheteursPreferesSchema>[number];
+
+/** Ce qu'un marchand est pour qui lui vend : ses métiers, et s'il ne prend que ce qu'ils recherchent. Lustria 85 l.7 */
+export const acheteurSchema = nommerChamps(z.strictObject({
+  metiers: listeSansCle(z.array(metierDAcheteurSchema).min(1)),
+  exclusif: z.literal(true).optional(),
+}), { metiers: { label: 'métiers' }, exclusif: { label: 'exclusif', hint: 'Il ne vend rien et ne prend que ce que ses métiers recherchent' } });

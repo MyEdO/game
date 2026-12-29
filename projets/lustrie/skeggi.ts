@@ -52,12 +52,12 @@ const creatures = (n: number, ref: Extract<Recrue, { fiche: unknown }>['fiche'][
 type OrdresDuProfil = NonNullable<Profils[string]['ordres']>;
 
 /** Un profil des compagnies, aux buts `buts`, de toutes ses recrues `liste` : une recrue tous les `jours` jours, à une portée de `portee` km,
- *  huit heures de marche par jour, un repli sous la moitié de son effectif, deux hommes pour trois en face au moins pour
+ *  huit heures de marche par jour, un repli sous la moitié de son effectif, au moins `rapportMin` homme pour un en face, deux pour trois par défaut, pour
  *  attaquer, et `preparation`, ce qu'il se procure avant de marcher, ses vivres et ses Bandages par défaut, une couronne
  *  d'or toujours gardée en bourse. Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7672, MyEdO/game#5602 */
-const profil = (buts: OrdresDuProfil['buts'], liste: readonly Recrue[], preparation: OrdresDuProfil['preparation'] = ['vivres', 'pansement'], postes: OrdresDuProfil['postes'] = [], { portee = 30, jours = 1 } = {}): Profils[string] => ({
+const profil = (buts: OrdresDuProfil['buts'], liste: readonly Recrue[], preparation: OrdresDuProfil['preparation'] = ['vivres', 'pansement'], postes: OrdresDuProfil['postes'] = [], { portee = 30, jours = 1, rapportMin = 2 / 3 } = {}): Profils[string] => ({
   effectif: liste.length, recrues: liste,
-  periode: jours * 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee, heuresParJour: 8, seuilDeRepli: 1 / 2, rapportMin: 2 / 3, preparation, postes, reserve: 240 },
+  periode: jours * 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee, heuresParJour: 8, seuilDeRepli: 1 / 2, rapportMin, preparation, postes, reserve: 240 },
 });
 
 /** Les compagnies que lève la cité-temple pour reprendre ce qu'on lui a pris : la bande de six Saurus et six Skinks
@@ -74,10 +74,10 @@ const PROFILS_DES_LEZARDS: Profils = {
 };
 
 /** La bande de quatre Orcs sauvages et de leur chamane, la taille d'une rencontre de jungle (Lustria 78 l.19, l.169) : elle chasse qui
- *  se montre autour de son camp, guette les pistes et le garde, sans jamais tenir un lieu ni commercer, et ne remplace un des
+ *  se montre autour de son camp si elle ne lui cède pas en nombre, guette les pistes et le garde, sans jamais tenir un lieu ni commercer, et ne remplace un des
  *  siens que toutes les quatre semaines et demie. Valeur d'adaptation MyEdO/game#7820 */
 const PROFILS_DES_ORCS: Profils = {
-  'bande-d-orcs-sauvages': profil({ chasser: 1, detrousser: 0.25, defendre: 0.4 }, [...creatures(4, 'orc-sauvage'), ...creatures(1, 'chamane-orc-sauvage')], ['vivres'], [], { portee: 22, jours: 32 }),
+  'bande-d-orcs-sauvages': profil({ chasser: 1, detrousser: 0.25, defendre: 0.4 }, [...creatures(4, 'orc-sauvage'), ...creatures(1, 'chamane-orc-sauvage')], ['vivres'], [], { portee: 22, jours: 32, rapportMin: 1 }),
 };
 
 /** Les profils, un par puissance : la garnison de la Dodvakt, quatre marins (Lustria 17 l.61) ; la bande du sterk, six
@@ -227,7 +227,7 @@ export const contenu: ContenuDUnJeu<typeof LIVRE_DE_SKEGGI> = {
   offreLesPretires: true,
   richesseDeDepartDeCompagnie: { gold: 20, silver: 0, brass: 0 },
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
-  composition: { proseVO: 'enClair', regles: { 'voyage-etapes': true, 'avancement-reconnu-en-jeu': true, 'caractere-des-compagnons': true, 'jeux-de-taverne': true, 'jeux-de-taverne-rapides': true }, coeur: '5e', livre: LIVRE_DE_SKEGGI, modifications: { effectTables: { ...JUSTICE_DE_SKEGGI, ...CARACTERES_DE_SKEGGI }, activities: { 'payer-l-amende': { label: 'Racheter sa liberté' } }, ...TEXTES_COURTS } },
+  composition: { proseVO: 'enClair', regles: { 'voyage-etapes': true, 'avancement-reconnu-en-jeu': true, 'caractere-des-compagnons': true, 'jeux-de-taverne': true, 'jeux-de-taverne-rapides': true, 'nouveau-monde-prix': 50, 'mort-heroique': true }, coeur: '5e', livre: LIVRE_DE_SKEGGI, modifications: { effectTables: { ...JUSTICE_DE_SKEGGI, ...CARACTERES_DE_SKEGGI }, activities: { 'payer-l-amende': { label: 'Racheter sa liberté' } }, ...TEXTES_COURTS } },
   tailleDuGroupe: 4,
   campagnes: [paquet],
   scenarios: [],

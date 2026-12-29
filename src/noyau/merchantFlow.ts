@@ -467,7 +467,7 @@ export function porteursDeLaVisite(s: Jeu, m: MerchantState): Combatant[] {
 const positionDuMarche = (s: Jeu, compagnie: IdDeCompagnie) => ({ region: regionDe(s.worldMap, ouSeTient(s, compagnie)), lieu: lieuDuGroupe(s, compagnie)?.id });
 
 /** Une visite de l'étal lue par la cotation d'un bien : l'état et la visite `m`. */
-interface CotationDeLaVisite { s: Jeu; m: Pick<MerchantState, 'compagnie' | 'archetype'> }
+interface CotationDeLaVisite { s: Jeu; m: MerchantState }
 
 /** Le facteur des prix d'achat au marché de la région `region` : la majoration de la règle `nouveau-monde-prix` au Nouveau
  *  Monde (`auNouveauMonde`), 1 ailleurs. Lustria 88 l.9 */
@@ -1528,13 +1528,22 @@ export function coursDuProchain(s: Jeu, m: MerchantState, resolveTrapping: Trapp
   return [...parMarche.values()];
 }
 
+/** Ce que l'étal `m` recherche : à sa surcharge de scène, sinon à son archétype. */
+export const acheteurDeLEtal = (s: Jeu | undefined, m: MerchantState, cat: Catalogue) => (s && entiteDuMarchand(s, m)?.merchant?.acheteur) ?? entreeDe('merchants', m.archetype, cat)?.acheteur;
+
+/** Combien de fois sa valeur l'étal `m` paie l'objet de fiche `t` : le plus fort facteur de ses métiers, un sans préférence. Lustria 85 l.7 */
+export function facteurDePreference(s: Jeu | undefined, m: MerchantState, t: TrappingData | undefined, cat: Catalogue): number {
+  const metiers = acheteurDeLEtal(s, m, cat)?.metiers;
+  return (t?.acheteursPreferes ?? []).reduce((n, p) => (metiers?.some((x) => x === p.acheteur) ? Math.max(n, p.facteur) : n), 1);
+}
+
 /** Gain de revente d'un objet (catalogue × qualité × resaleRate × facteur de Marchandage), à la valeur que l'acheteur lui voit (`facteurFeint`). SOURCE UNIQUE
  *  du prix de vente — partagée par `vendreLeLot` ET l'aperçu UI (pas de formule dupliquée).
- *  Facteur : `facteurDeVente`, ou celui du receleur de son porteur quand il l'écoule (`recele`) ; un objet à cours, à la
+ *  Facteur : la préférence de l'étal (`facteurDePreference`), puis `facteurDeVente`, ou celui du receleur de son porteur quand il l'écoule (`recele`) ; un objet à cours, à la
  *  part de son rang (`partDuCours`). */
 export function sellGain(item: ItemInstance, m: MerchantState, resolveTrapping: TrappingResolver, s?: Jeu, cat: Catalogue = catalogueDuProcessus()): Money {
   const t = ficheDObjetPorte(item, resolveTrapping);
-  const facteurRegional = facteurDuBien(t, s && { s, m }) * (s ? facteurFeint(item, s) : 1);
+  const facteurRegional = facteurDuBien(t, s && { s, m }) * (s ? facteurFeint(item, s) : 1) * facteurDePreference(s, m, t, cat);
   const sellFactor = s && recele(s, m, item, resolveTrapping, cat) ? FACTEUR_DU_RECELEUR : facteurDeVente(m);
   // LDB 59 l.60
   const halve = (b: number) => priceAfterHalvings(b, m.sellHalvings?.[item.uid] ?? 0);
@@ -1562,6 +1571,7 @@ export function sellRefusal(item: ItemInstance, resolveTrapping: TrappingResolve
   if (item.propreAuFranc || (porteur && estIncessible(porteur, item, cat))) return { motif: 'objetIncessible', objet: dataLabel(item.label) };
   const aLui = visite && porteur && refusDePrendreALHomme(visite.s, porteur, [item]);
   if (aLui) return aLui;
+  if (visite && acheteurDeLEtal(visite.s, visite.m, cat)?.exclusif && facteurDePreference(visite.s, visite.m, t, cat) === 1) return { motif: 'preneurSansInteret', objet: dataLabel(itemLabel(item, cat)) };
   if (t && !valeurNette(item, t, cat) && !isTradable(t.availability)) return outOfTradeReason(t.label);
   const reconnue = visite && t && refusDeLaReplique(item, t, visite.m, cat);
   if (reconnue) return reconnue;
