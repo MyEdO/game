@@ -1,5 +1,5 @@
 import { nommerChamps } from '../../grammaire/meta';
-/** LDB 14 l.157-167 ; LDB 14 l.159 ; VDM 27 l.234 ; VDM 69 l.269. */
+/** LDB 14 l.157-167 ; LDB 14 l.159 ; VDM 27 l.230 ; VDM 69 l.269. */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { executeesDe } from '../../grammaire/mecanique/opsRecursives';

@@ -381,9 +381,9 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Avance d’Avantage (sur tous les engagés)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('engagedAdvantageLead'), op: compareOpSchema, value: z.number() }), { kind: { label: "type"  }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.engagedAdvantageLead')),
     variante('Ennemi en Ligne de Vue', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('foeInLoS') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.foeInLoS')),
     variante('Caché de l’ennemi (hors de vue)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('hiddenFromFoes') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.hiddenFromFoes')),
-    // ADE II 21 l.365 ; VDM 51 l.286-298
+    // ADE II 21 l.365 ; VDM 51 l.284-296
     variante('Éclairage de la case', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('eclairage'), who: actorRefSchema, objet: z.string().min(1).optional(), est: listeSansCle(z.array(enumNomme({ plein: 'la pleine lumière', penombre: 'la pénombre', noir: 'le noir' })).min(1)) }), { kind: { label: "type" }, who: { label: "acteur" }, objet: { label: 'l’objet posé, à la place de l’acteur', texte: { regime: 'technique' } }, est: { label: "éclairages" } }), 'conditionDe', 'condition.eclairage')),
-    // LDB 48 l.778-785
+    // LDB 48 l.776-783
     variante('Terrain sous le corps', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('terrain'), who: actorRefSchema, est: refs('terrain', { min: 1 }) }), { kind: { label: "type" }, who: { label: "acteur" }, est: { label: "terrains", texte: { regime: "technique" } } }), 'conditionDe', 'condition.terrain')),
     // LDB 43 l.115
     variante('En plein air', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('pleinAir') }), { kind: { label: "type" } }), 'conditionDe', 'condition.pleinAir')),
@@ -393,8 +393,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Milieu du site', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('milieu'), est: refs('milieu', { min: 1 }) }), { kind: { label: "type" }, est: { label: "milieux", texte: { regime: "technique" } } }), 'conditionDe', 'condition.milieu')),
     // HEPG 47 l.228 ; Lustria 53 l.136
     variante('Phénomène de la magie du lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('phenomene'), est: refs('phenomeneArcanique', { min: 1 }), kmALaRonde: formuleSansTirageSchema.optional() }), { kind: { label: "type" }, kmALaRonde: { label: "à la ronde (km)", hint: "Vide : au lieu même", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, est: { label: "phénomènes", texte: { regime: "technique" } } }), 'conditionDe', 'condition.phenomene')),
-    // LDB 48 l.335-365 ; LDB 42 l.159-165 ; VDM 63 l.166
-    variante('Regarde dans la direction', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('regarde'), vers: enumNomme({ caster: LIBELLES_D_ACTEUR.caster, point: 'le point visé', feu: 'un feu qui brûle' }), feuMaxM: z.number().positive().optional(), /** VDM 63 l.65 ; VDM 45 l.66 */ auContact: z.literal(true).optional(), who: enumNomme({ adversaire: 'un adversaire du lanceur' }).optional() })
+    // LDB 48 l.333-363 ; LDB 42 l.157-163 ; VDM 63 l.164
+    variante('Regarde dans la direction', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('regarde'), vers: enumNomme({ caster: LIBELLES_D_ACTEUR.caster, point: 'le point visé', feu: 'un feu qui brûle' }), feuMaxM: z.number().positive().optional(), /** VDM 63 l.63 ; VDM 45 l.64 */ auContact: z.literal(true).optional(), who: enumNomme({ adversaire: 'un adversaire du lanceur' }).optional() })
       .refine((c) => c.feuMaxM === undefined || c.vers === 'feu', { path: ['feuMaxM'], message: '« feuMaxM » borne un feu : écrire « vers: feu ».' })
       .refine((c) => !c.auContact || (c.vers !== 'point' && c.feuMaxM === undefined && !c.who), { path: ['auContact'], message: '« auContact » se dit d’un feu du décor ou du lanceur : écrire « vers: feu » ou « vers: caster », sans « feuMaxM » ni « who ».' }), { auContact: { label: "à portée de main", hint: "Un feu du décor ou le lanceur, où qu’il se tourne" }, who: { label: "qui regarde", hint: "Vide : la cible" }, feuMaxM: { label: "largeur de la flamme au plus (m)", hint: "Vide : tous les feux" }, kind: { label: "type" }, vers: { label: "regardé" } }), 'conditionDe', 'condition.regarde')),
     variante('En espace clos', reservee('enEspaceClos', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('enEspaceClos') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.enEspaceClos'))),
@@ -418,7 +418,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('En légitime défense', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('legitimeDefense') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.legitimeDefense')),
     variante('Allié au contact', reservee('allieAuContact', conditionAllieAuContactSchema)),
     variante('Test d’une action', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('testDAction'), action: ref('action') }), { kind: { label: "type" }, action: { label: "action" } }), 'conditionDe', 'condition.testDAction')),
-    // `gibier` : la bête visée, `null` au petit gibier ; `milieux` : ceux du site du Test. LDB 10 l.864, l.915 ; DSLF 118 l.17 ; DSLF 121 l.13-15
+    // `gibier` : la bête visée, `null` au petit gibier ; `milieux` : ceux du site du Test. LDB 10 l.860, l.911 ; DSLF 118 l.17 ; DSLF 121 l.13-15
     variante('Test d’une Activité', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('testDActivite'), activite: ref('activity'), gibier: ref('trapping').nullable().optional(), milieux: refs('milieu', { min: 1 }).optional() }), { kind: { label: "type" }, activite: { label: "Activité" }, gibier: { label: "gibier visé" }, milieux: { label: "terrain, l’un d’eux", texte: { regime: "technique" } } }), 'conditionDe', 'condition.testDActivite')),
     variante('Pendant un Round de combat', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('roundDeCombat') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.roundDeCombat')),
     // `connues` : le porteur tient le Savoir d'une région de son lieu ou de sa route. CRB 021 l.452, l.530, l.732
@@ -433,17 +433,17 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     // VDM 11 l.37
     variante('Qualité de l’objet visé', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('objetVise'), est: refs('quality', { min: 1 }) }), { kind: { label: "type" }, est: { label: "qualités", texte: { regime: "technique" } } }), 'conditionDe', 'condition.objetVise')),
     variante('Atteinte VISIBLE (apparence)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('visiblePassive'), who: actorRefSchema }), { kind: { label: "type"  }, who: { label: "acteur"  } }), 'conditionDe', 'condition.visiblePassive')),
-    /** AA 77 l.5 ; VDM 27 l.13 */
+    /** AA 77 l.5 ; VDM 27 l.11 */
     variante('Est un ouvrage de guerre', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('ouvrage'), who: actorRefSchema, sortes: z.array(ouvrageSchema).min(1) }), { kind: { label: "type"  }, who: { label: "acteur"  }, sortes: { label: "sortes" } }), 'conditionDe', 'condition.ouvrage')),
     variante('Est un NAVIRE', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('navire'), who: actorRefSchema, voiles: z.literal(true).optional() }), { kind: { label: "type"  }, who: { label: "acteur"  }, voiles: { label: "à voiles" } }), 'conditionDe', 'condition.navire')),
     variante('Est un personnage joueur', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('personnageJoueur'), who: actorRefSchema }), { kind: { label: "type" }, who: { label: "acteur" } }), 'conditionDe', 'condition.personnageJoueur')),
     // CRB 115 l.136, l.308 ; LDB 85 l.179
     variante('Immunisé à la Psychologie', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('immunitePsychologique'), who: actorRefSchema }), { kind: { label: "type" }, who: { label: "acteur" } }), 'conditionDe', 'condition.immunitePsychologique')),
-    // LDB 48 l.393
+    // LDB 48 l.391
     variante('Est profane', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('profane'), who: actorRefSchema }), { kind: { label: "type" }, who: { label: "acteur" } }), 'conditionDe', 'condition.profane')),
     variante('L’interlocuteur est de l’un des Groupes, ou celui que le Sort vise', reservee('interlocuteur', marquerProduit(nommerChamps(z.strictObject({
       kind: z.literal('interlocuteur'), groupes: refs('groupe', { min: 1, sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
-      /** La cible du Sort, dont l'id se fige à la pose (`figerLaCible`, `engine/ops/passifs.ts`). VDM 51 l.312 */
+      /** La cible du Sort, dont l'id se fige à la pose (`figerLaCible`, `engine/ops/passifs.ts`). VDM 51 l.310 */
       cibleDuSort: z.union([variante('La cible du Sort', z.literal(true)), variante('Son id', z.string())]).optional(),
     }).superRefine((c, ctx) => {
       if ((c.groupes === undefined) === (c.cibleDuSort === undefined)) ctx.addIssue({ code: 'custom', path: ['groupes'], message: 'interlocuteur : exactement l’un de `groupes` et `cibleDuSort`.' });

@@ -27,7 +27,7 @@ export const coutDArtefactSchema = nommerChamps(z.strictObject({
   niMin: { label: 'NI au moins', hint: 'Le NI compté pour un Sort dont le NI est plus bas' },
 });
 
-/** L'ingrédient exotique d'une séance. ADE II 21 l.98 ; ZI 46 l.38 */
+/** L'ingrédient exotique d'une séance. ADE II 21 l.98 ; ZI 46 l.36 */
 const ingredientDArtefactSchema = nommerChamps(z.strictObject({
   crans: z.partialRecord(harvestRaritySchema, z.number().int().positive()),
   parSeance: z.number().int().positive(),
@@ -38,7 +38,7 @@ const ingredientDArtefactSchema = nommerChamps(z.strictObject({
   maison: { label: 'Raison' },
 });
 
-/** ADE II 21 l.94, l.98, l.102-115, l.249, l.369 ; ZI 49 l.19 */
+/** ADE II 21 l.94, l.98, l.102-115, l.249, l.369 ; ZI 49 l.17 */
 export const creationDArtefactSchema = nommerChamps(z.strictObject({
   dr: z.number().int().positive(),
   talent: ref('talent'),

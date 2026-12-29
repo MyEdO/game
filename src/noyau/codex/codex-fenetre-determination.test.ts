@@ -11,14 +11,14 @@ const CAT = catalogueDeTest({
     { id: 'extenue', type: 'etats', label: 'Exténué', source: SOURCE, marqueCouleur: '#773355' },
   ],
   'reglesOptionnelles.json': [{
-    id: REGLE, type: 'reglesOptionnelles', label: 'Durée de la fenêtre de test', citation: 'LDB 20 l.170',
+    id: REGLE, type: 'reglesOptionnelles', label: 'Durée de la fenêtre de test', citation: 'LDB 20 l.164',
     source: SOURCE, group: 'Test', kind: 'param', default: 5, min: 1, max: 60,
   }],
   regles: { [REGLE]: 8 },
 });
 
 describe('humanizeResolveWindow — une phrase joueur par forme', () => {
-  it('`none` (LDB 20 l.188) : la Détermination ne lève rien tant que la cause dure', () => {
+  it('`none` (LDB 20 l.182) : la Détermination ne lève rien tant que la cause dure', () => {
     expect(humanizeResolveWindow('none', CAT)).toBe('la Détermination ne le lève pas tant que sa cause dure');
   });
 

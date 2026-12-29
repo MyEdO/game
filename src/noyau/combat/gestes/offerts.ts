@@ -53,7 +53,7 @@ const presentsHorsCombat = (s: Jeu): readonly Combatant[] => (s.battle ? s.party
 
 /** Refus de `porteur` de jouer le geste offert `id` sur `cibleId` : en combat, l'entrée du registre de sa part du tour ; hors combat,
  *  son porteur en état d'agir ; un geste à cumul qui prend ses minutes, seulement hors combat (RM 48 l.83) ; puis une cible hors de celles qu'il choisit (`ciblesDuGesteOffert`). Verdict UNIQUE du verbe
- *  `jouerLeGesteOffert` et de son offre (`offresDesGestesOfferts`). MSRC 10 l.115 */
+ *  `jouerLeGesteOffert` et de son offre (`offresDesGestesOfferts`). MSRC 10 l.113 */
 export function refusDeJouerLeGesteOffert(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, id: string, cibleId: string | undefined): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const { battle } = s;

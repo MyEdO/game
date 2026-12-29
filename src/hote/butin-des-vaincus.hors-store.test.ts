@@ -328,7 +328,7 @@ describe('#5204 — la Détection d’artefact d’une ligne de butin des vaincu
     return (battle ? battle.log.map((e) => e.entree) : journal).slice(-1)[0];
   }
 
-  it('un objet à la magie connue : la ligne du vaincu dit le même savoir que l’objet porté, identifié et magique (LDB 10 l.336)', () => {
+  it('un objet à la magie connue : la ligne du vaincu dit le même savoir que l’objet porté, identifié et magique (LDB 10 l.334)', () => {
     const dague: ItemInstance = { ...itemFromTrappingById(DAGUE, idsDeTest, undefined, undefined, catalogue)!, magicKnown: true };
     const { banc, detecteur } = victoire(dague);
     const ligne = banc.getState().pendingVictory!.gear!.find((g) => g.transfert?.lot[0].uid === dague.uid)!;

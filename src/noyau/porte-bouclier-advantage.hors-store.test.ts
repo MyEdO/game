@@ -18,7 +18,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * Porte-Bouclier (LDB 10 l.972, VERBATIM) : « vous gagnez un nombre d'Avantages égal au nombre de Niveaux
+ * Porte-Bouclier (LDB 10 l.968, VERBATIM) : « vous gagnez un nombre d'Avantages égal au nombre de Niveaux
  * que vous possédez en Porte-bouclier SI VOUS PERDEZ le Test opposé » en vous défendant au Bouclier. C'est
  * une consolation de défense PERDUE (« situation désespérée »), pas un bonus de défense gagnée — le code
  * l'accordait à tort sur une défense GAGNÉE (advantageTo 'defenseur'). Fixe la fidélité RAW.
@@ -56,7 +56,7 @@ const loseWithShield: AttackResult = {
 };
 const adv = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!.advantage;
 
-describe('Porte-Bouclier — Avantage en défense PERDUE (LDB 10 l.972)', () => {
+describe('Porte-Bouclier — Avantage en défense PERDUE (LDB 10 l.968)', () => {
   it('défense PERDUE au Bouclier + Porte-Bouclier 2 → le défenseur gagne 2 Avantages (consolation)', () => {
     seedBattleRng(7);
     const { attacker, defender } = setup([{ talentId: 'porte-bouclier', times: 2 }]);

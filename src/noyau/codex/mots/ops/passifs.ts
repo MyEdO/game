@@ -70,7 +70,7 @@ export const MOTS_DES_PASSIFS = {
   ventsSurLesSorts: (o) => t('codex.op.ventsSurLesSorts', { n: o.radiusM }),
   blessuresContreDR: (o) => t('codex.op.blessuresContreDR', { n: o.plafond }),
   castingNumberMod: (o, cat) => t('codex.op.modificateurDeNiveauDIncantation', { mod: humanizeNiMod(o.modificateur, cat) }),
-  // LDB 10 l.1026 ; LDB 85 l.302 ; CRB 115 l.174 ; CRB 021 l.394
+  // LDB 10 l.1022 ; LDB 85 l.302 ; CRB 115 l.174 ; CRB 021 l.394
   incomingSpellDRMod: (o, cat) => {
     if (o.auTest === 'chacune') return t('codex.op.modificateurDeDRDeSortSubi.cumul', { quantite: humanizeFormula(o.amount, cat) });
     if (o.auTest === 'nuisible') return t('codex.op.modificateurDeDRDeSortSubi.auTestNuisible', { quantite: humanizeFormula(o.amount, cat) });

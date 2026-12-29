@@ -210,7 +210,7 @@ function jouerLaSuite(get: Get, set: SetFn, acteurId: string, cle: string, n: nu
         const arme = attackWeaponOf(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, acteur, cible, geste.pa, get().catalogue);
         if (arme.type === 'melee' && distanceDeLAttaque(get(), acteur, cible, arme, get().catalogue) > reachTiles(arme, echelleDe(get().scene))) {
           journaliser(get, set, [entreeDeRefus({ motif: 'meleeOutOfRange' })], 'information', { actorId: acteur.id });
-          if (geste.pa.fromCharge) set({ battle: { ...markActed(get, set), action: null } }); // LDB 15 l.35 ; VDM 27 l.124-131
+          if (geste.pa.fromCharge) set({ battle: { ...markActed(get, set), action: null } }); // LDB 15 l.35 ; VDM 27 l.122-129
           maybeRunEnemyTurn(get, set);
           return;
         }

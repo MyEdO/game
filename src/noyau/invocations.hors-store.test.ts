@@ -1,6 +1,6 @@
 /** Les créatures qu'un Sort invoque : profil tiré du lanceur, nombre et Indice par DR plafonnés, arrivée dans la zone visée ou
  *  sur la cible qu'elles empoignent, issues de leur prise, capacités qui les mettent hors d'atteinte. LDB 50 l.94, l.106 ;
- *  LDB 85 l.134 ; VDM 27 l.232-234 ; VDM 51 l.138, l.211 ; VDM 57 l.197 ; VDM 63 l.67, l.151 ; VDM 69 l.266-274 */
+ *  LDB 85 l.134 ; VDM 27 l.228-230 ; VDM 51 l.136, l.209 ; VDM 57 l.197 ; VDM 63 l.65, l.149 ; VDM 69 l.266-274 */
 import { chebyshev } from '../engine/grid';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
@@ -119,7 +119,7 @@ const invoquer = (op: Partial<OpDInvocation>, opts: SummonOpts = {}): Combatant[
 };
 const incantation = (sl = 0): CastResult => ({ cast: true, roll: 44, target: 60, sl: drFixe(sl), isCritical: false, isFumble: false });
 
-describe('le profil que la créature tient du lanceur (VDM 27 l.232 ; VDM 51 l.211 ; VDM 63 l.67)', () => {
+describe('le profil que la créature tient du lanceur (VDM 27 l.228 ; VDM 51 l.209 ; VDM 63 l.65)', () => {
   it('sa Capacité de Combat est la Force Mentale du lanceur, sa Force celle que l’op chiffre, le reste celui du bestiaire', () => {
     const [c] = invoquer({ characteristics: { 'capacite-de-combat': { charOf: 'force-mentale' }, force: 50 } });
     expect([effectiveChar(c, 'capacite-de-combat', CAT), effectiveChar(c, 'force', CAT), effectiveChar(c, 'agilite', CAT)]).toEqual([47, 50, 30]);
@@ -152,11 +152,11 @@ describe('le nombre et l’Indice par DR', () => {
     expect(valeur({ ...OP, count: 1, countParDR: doublee })).toBeGreaterThan(valeur({ ...OP, count: 1, countParDR: { every: 1, amount: 1 } }));
   });
 
-  it('l’ajout s’arrête à son plafond (VDM 63 l.151)', () => {
+  it('l’ajout s’arrête à son plafond (VDM 63 l.149)', () => {
     expect(invoquer({ countParDR: { every: 1, amount: 1, max: 5 } }, { issue: issueDeMarge(9) })).toHaveLength(6);
   });
 
-  it('l’Indice d’un Trait ajouté monte au DR, jusqu’au plafond (VDM 51 l.138)', () => {
+  it('l’Indice d’un Trait ajouté monte au DR, jusqu’au plafond (VDM 51 l.136)', () => {
     const indice = (sl: number) => {
       const avant = invoques().length;
       return invoquer({ addTraits: [{ id: 'crainte-du-banc' as never, value: 1, indiceParDR: { every: 2, amount: 1, max: 3 } }] }, { issue: issueDeMarge(sl) })[avant].traits?.find((t) => t.id === 'crainte-du-banc')?.value;
@@ -541,7 +541,7 @@ describe('deux Sorts qui modifient en DR un même Test ne se cumulent pas (LDB 4
   });
 });
 
-describe('la prise à l’arrivée (VDM 69 l.266-274 ; VDM 27 l.232-234)', () => {
+describe('la prise à l’arrivée (VDM 69 l.266-274 ; VDM 27 l.228-230)', () => {
   const lancer = (): Combatant => {
     applyCast(g, banc.setState, PASSE, lu('lanceur'), [lu('cible')], SORT_DE_PRISE, incantation(), false, undefined, {});
     return garanti(invoques()[0], VER, 'créature invoquée');

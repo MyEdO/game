@@ -28,9 +28,7 @@ Le Sudenland, dont la forme est semblable à une pointe de flèche, est situé e
 
 Le Sudenland étant considéré comme une contrée reculée, la majeure partie du commerce avec les étrangers a lieu à Pfeildorf, sur la grande Marktplatz où se rejoignent la Söll et le Haut Reik. Les cours d'eau ont une importance vitale pour l'économie du Sudenland, le minerai et les produits finis étant acheminés par barge depuis les ports situés en amont, d'aussi loin que Mendelhof et Kroppenleben. Cela en fait des cibles particulièrement attractives pour les pirates des rivières, et la Grande Baronne maintient donc une force importante de patrouilleurs fluviaux.
 
-Le Sudenland contrôle une armée régulière constituée, en plus de la cavalerie de la Grande Baronne et des milices urbaines, d'une infanterie légère de patrouilleurs routiers et fluviaux, ainsi que d'une infanterie équipée de haches et de marteaux issue du Vennland au sud. En période de crise, la Grande Baronne peut invoquer des traités pour lever des contingents issus des forteresses naines, bien que les nains soient parvenus à obtenir des clauses leur permettant de *« rester à l'écart de vos guerres civiles ridicules »*. Le Margrave du Vennland commande
-
-l'armée d'État au nom de la Comtesse Électrice en tant que « Sudenmarshal ».
+Le Sudenland contrôle une armée régulière constituée, en plus de la cavalerie de la Grande Baronne et des milices urbaines, d'une infanterie légère de patrouilleurs routiers et fluviaux, ainsi que d'une infanterie équipée de haches et de marteaux issue du Vennland au sud. En période de crise, la Grande Baronne peut invoquer des traités pour lever des contingents issus des forteresses naines, bien que les nains soient parvenus à obtenir des clauses leur permettant de *« rester à l'écart de vos guerres civiles ridicules »*. Le Margrave du Vennland commande l'armée d'État au nom de la Comtesse Électrice en tant que « Sudenmarshal ».
 
 ## **Les habitants**
 

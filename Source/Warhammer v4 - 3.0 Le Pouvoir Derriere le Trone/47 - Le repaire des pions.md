@@ -25,9 +25,7 @@ L'installation générale est semblable à celle de Dagmar, si ce n'est qu'au so
 
 ### **Cellier**
 
-Contient de la bière, du vin, des fruits, des friandises, des cornichons, du fromage, des pommes de terre,
-
-de la viande séchée, du poisson salé, etc. La nourriture est sans doute ce qu'il y a de meilleur dans le repaire.
+Contient de la bière, du vin, des fruits, des friandises, des cornichons, du fromage, des pommes de terre, de la viande séchée, du poisson salé, etc. La nourriture est sans doute ce qu'il y a de meilleur dans le repaire.
 
 ### **Latrines**
 

@@ -24,7 +24,7 @@ import { imposerLesD100 } from './battleRng.testkit';
 
 /**
  * Progression d'un Test ÉTENDU (LDB 12 l.170-185) : la fenêtre annonce le cumul que le résolveur applique.
- * Peur de combat (LDB 21 l.25 ; Sans Peur LDB 10 l.1051), poste servi (MDG 58 l.13-27 ; LDB 62 l.331),
+ * Peur de combat (LDB 21 l.25 ; Sans Peur LDB 10 l.1047), poste servi (MDG 58 l.13-27 ; LDB 62 l.331),
  * règle optionnelle « DR 0 = ±1 » (LDB 12 l.185).
  */
 let banc: Banc;

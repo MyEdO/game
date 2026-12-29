@@ -46,7 +46,7 @@ describe('création ↔ Magie (grimoire, LDB 10/41/46)', () => {
     expect(learnable.length).toBeGreaterThan(0);
     const minor = learnable.filter((x) => x.spell.ecole === 'Magie mineure');
     expect(minor.length).toBeGreaterThan(0);
-    expect(minor[0].cost).toBe(0); // BFM sorts INCLUS au Talent (LDB 10 l.715), payants ensuite
+    expect(minor[0].cost).toBe(0); // BFM sorts INCLUS au Talent (LDB 10 l.711), payants ensuite
   });
 });
 
@@ -76,12 +76,12 @@ describe('création ↔ Voyage & Nourriture (#T2, LDB 18 l.335-341)', () => {
 
 /**
  * INTÉGRATION création ↔ dotation SPÉCIALISÉE (#1463 L-ref-1). Le livre imprime la spécialisation
- * d'une possession entre parenthèses (`LDB 08 l.1126, Écuyer : « outils de la profession
+ * d'une possession entre parenthèses (`LDB 08 l.1106, Écuyer : « outils de la profession
  * (Maréchal-ferrant) ») ; la donnée l'écrit `{id, spec}`. Ce test suit le chemin RÉEL du créateur —
  * `createHero` → `resolveTrappingChoices` → `buildInventory` → `itemFromTrappingRef` — et non une
  * ref forgée : c'est entre la ref résolue et l'objet de sac que la spécialisation se perdait.
  */
-describe('création ↔ dotation spécialisée (LDB 08 l.1126)', () => {
+describe('création ↔ dotation spécialisée (LDB 08 l.1106)', () => {
   const ecuyer = () => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'chevalier', label: 'E', seed: 7 }, cat);
 
   it('l’Écuyer sort du créateur avec la spéc PORTÉE PAR L’OBJET, et l’affiche', () => {

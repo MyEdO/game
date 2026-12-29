@@ -271,9 +271,9 @@ export const drLuSchema = enumNomme(DRS_DU_LANCER);
 /** Le DR qu'une échelle `PerSL` peut lire : ceux du lancer, et celui du Test de l'auteur. #7491 */
 const drLuDeLEchelleSchema = enumNomme({ ...DRS_DU_LANCER, auteur: "du Test de l'auteur" });
 /** `PerSL` (`src/engine/ops/formules.ts`) — échelle « par +N DR » d'un payload d'op. */
-export const perSLSchema = nommerChamps(z.strictObject({ every: z.number().min(1), amount: z.number(), enCasDEchec: z.boolean().optional(), de: drLuDeLEchelleSchema.optional(), /** CRB 042 l.43, l.105 ; CRB 041 l.43 */ apresLePremier: z.literal(true).optional(), /** VDM 51 l.138 ; VDM 63 l.151 */ max: z.number().positive().optional() }), { every: { label: "intervalle" }, amount: { label: "quantité" }, enCasDEchec: { label: "en cas d’échec" }, de: { label: "DR lu" }, apresLePremier: { label: "au-delà du premier DR" }, max: { label: "ajout au plus" } });
+export const perSLSchema = nommerChamps(z.strictObject({ every: z.number().min(1), amount: z.number(), enCasDEchec: z.boolean().optional(), de: drLuDeLEchelleSchema.optional(), /** CRB 042 l.43, l.105 ; CRB 041 l.43 */ apresLePremier: z.literal(true).optional(), /** VDM 51 l.136 ; VDM 63 l.149 */ max: z.number().positive().optional() }), { every: { label: "intervalle" }, amount: { label: "quantité" }, enCasDEchec: { label: "en cas d’échec" }, de: { label: "DR lu" }, apresLePremier: { label: "au-delà du premier DR" }, max: { label: "ajout au plus" } });
 
-/** Marqueur « + » de fin de Durée : le Test qui prolonge d'un Round, celui de Force Mentale ou celui qu'il nomme. LDB 47 l.311 ; LRCC 23 l.107 ; ADE3 56 l.21 */
+/** Marqueur « + » de fin de Durée : le Test qui prolonge d'un Round, celui de Force Mentale ou celui qu'il nomme. LDB 47 l.309 ; LRCC 23 l.107 ; ADE3 56 l.21 */
 const plusDeDuree = {
   schema: z.union([
     nommerNoeud(z.literal(true), { label: 'par un Test de Force Mentale' }),

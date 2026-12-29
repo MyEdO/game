@@ -290,7 +290,7 @@ export const nullifieUnType = (m: Mesurage): number => PART_DUNE_GARDE * m.round
 export const voirDansLeNoir = (m: Mesurage): number => (m.dansLeNoir() ? PART_DUNE_GARDE * m.rounds * m.coup(m.sujet, m.adverse) : 0);
 
 /** Le Trait psychologique que l'op donne envers la personne choisie : un ami du sujet quand l'auteur lui est hostile, qui prend
- *  sa part de ses coups s'il n'y résiste pas ; sinon l'adverse. VDM 63 l.79-80 */
+ *  sa part de ses coups s'il n'y résiste pas ; sinon l'adverse. VDM 63 l.77-78 */
 function enversLaPersonneChoisie(op: OpDe<'grantPsychTrait'>, m: Mesurage): number | GameOp {
   const { envers: _envers, resistanceSiAmis: resistance, ...trait } = op;
   if (!effectivelyHostile(m.auteur, m.sujet)) return { ...trait, target: refDeCible(ciblePsy.individu(m.adverse.id)) };
@@ -311,8 +311,8 @@ function incantationGenee(op: OpDe<'castPenalty'>, m: Mesurage): number {
 
 /** L'abri que la zone donne au sujet qui s'y tient, ce qu'elle joue sur ceux qu'elle couvre se mesurant sur eux (`sortDansSaZone`) :
  *  les assauts que retient sa barrière ou que ralentit son sol, les tirs et les Sorts qu'arrête sa vue bouchée, les siens en
- *  moins, les coups que gênent ses ténèbres, et sa clarté ; où qu'il se tienne, la route que lui ouvre son sol. LDB 47 l.150-162,
- *  l.463 ; VDM 51 l.129-138 ; LDB 14 l.79 */
+ *  moins, les coups que gênent ses ténèbres, et sa clarté ; où qu'il se tienne, la route que lui ouvre son sol. LDB 47 l.148-160,
+ *  l.463 ; VDM 51 l.127-136 ; LDB 14 l.79 */
 function abriDeLaZone(op: OpDe<'zone'>, m: Mesurage): number {
   const route = (op.sol?.terrain ? m.routePar(op.sol.terrain.id) : 0) + (op.jumelle ? m.routeParLaPorte() : 0);
   if (m.horsDeSaZone) return route;

@@ -91,7 +91,7 @@ export interface DemandeDe {
   table?: TableDeLOp;
   posee?: true;
   auMJ?: true;
-  /** Le genre de dé que sa cible peut lancer deux fois (`lanceDeuxFois`). MSRC 61 l.183 */
+  /** Le genre de dé que sa cible peut lancer deux fois (`lanceDeuxFois`). MSRC 61 l.181 */
   deuxJets?: GenreDeDeuxJets;
   /** Le tirage tombé que sa cible garde ou relance (`DECISION_DE_RELANCE`) : une décision, aucun dé. DSLF 022 l.5 */
   decision?: string;
@@ -402,7 +402,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
       ...(de ? [{ champ: 'degats' as const, spec: de, libelle: t('op.chute.deDegats') }] : []),
     ];
   },
-  // MSRC 10 l.145
+  // MSRC 10 l.141
   reduceDiseaseDays: (o): DeDeclare<ChampsDOp['reduceDiseaseDays']>[] => (o.dice
     ? [{ champ: 'jours' as const, spec: o.dice, libelle: t('op.maladieRaccourcie.de'), unite: 'jours' }]
     : []),
@@ -580,7 +580,7 @@ function habillageDuDe(op: GameOp['op'], chemin: string): HabillageDeDe {
 function habillageDuChamp(op: GameOp['op'], champ: string): HabillageDeDe {
   switch (`${op}.${champ}`) {
     case 'wounds.amount': return { libelle: t('op.blessures.de'), unite: 'Dégâts', posee: true };
-    case 'heal.amount': return { libelle: t('op.soin.de'), unite: 'Blessures' }; // MSRC 10 l.117
+    case 'heal.amount': return { libelle: t('op.soin.de'), unite: 'Blessures' }; // MSRC 10 l.115
     case 'condition.value': return { libelle: t('op.etat.dePions'), unite: 'pions' };
     case 'charDamage.amount': return { libelle: t('op.caracteristique.dePerte') };
     case 'amputer.unites': return { libelle: t('op.amputation.de') };
@@ -597,12 +597,12 @@ function habillageDuChamp(op: GameOp['op'], champ: string): HabillageDeDe {
     case 'equipage.delta': return { libelle: t('op.equipage.de'), unite: 'marins' }; // MDG 79 l.164
     case 'summon.count': return { libelle: t('op.invocation.deNombre'), posee: true };
     case 'zone.durationRounds': return { libelle: t('op.zone.deDuree'), unite: 'Rounds', posee: true }; // #4202
-    case 'augmentWeapon.durationRounds': return { libelle: t('op.armeAugmentee.deDuree'), unite: 'Rounds', posee: true }; // ZI 47 l.45
+    case 'augmentWeapon.durationRounds': return { libelle: t('op.armeAugmentee.deDuree'), unite: 'Rounds', posee: true }; // ZI 47 l.43
     case 'scheduleRespawn.delayDays': return { libelle: t('op.reconstitution.deDelai'), unite: 'jours', posee: true }; // Middenheim 38 p.115
     case 'scheduleRespawn.delayRounds': return { libelle: t('op.reconstitution.deDelai'), unite: 'Rounds', posee: true }; // SWC 06 l.85
     case 'scheduleRespawn.count': return { libelle: t('op.reconstitution.deNombre'), posee: true };
   }
-  // MSRC 10 l.115 ; LDB 71 l.24
+  // MSRC 10 l.113 ; LDB 71 l.24
   const temps = op === 'delayed' ? TEMPS_DU_DIFFERE.find((x) => x.champ === champ) : undefined;
   if (temps) {
     return { libelle: t(estUnDelai(temps.champ) ? 'op.differe.deDelai' : 'op.differe.deDuree'), unite: temps.minutes === 1 ? 'minutes' : temps.minutes === 60 ? 'heures' : 'jours' };
@@ -651,7 +651,7 @@ const champDuDeSuivant = (champ: string): string => `${champ}+`;
 function desDesFormules(o: GameOp, drs: DrsDuCtx & Pick<OpsCtx, 'des'> = {}, rang = 0): DeDeclare[] {
   if (o.op === 'fall' || estOpDAttaquesSubies(o)) return [];
   const des: DeDeclare[] = [];
-  const enPlus = o.op === 'money' ? slBonus(drs, o.diceParDR) : 0; // VDM 33 l.276
+  const enPlus = o.op === 'money' ? slBonus(drs, o.diceParDR) : 0; // VDM 33 l.274
   visiterLesDes(o, (champ, ecrit) => {
     const spec = desTires(ecrit, drs);
     if (!spec || (o.op === 'poserDesQualites' && champ === 'enMunitions.count')) return;

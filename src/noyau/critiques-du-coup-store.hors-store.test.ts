@@ -516,7 +516,7 @@ describe('véhicule routier : la coque refuse le Critique (EDOC 047 l.25)', () =
     expect(emis.every((n) => !n), '`critiques` 0 ou absent').toBe(true);
   });
 
-  it('Frappe blessante, niveau 1, sur un Critique subi : le fait d’une Blessure sans atténuation, à la source du talent (LDB 10 l.488)', () => {
+  it('Frappe blessante, niveau 1, sur un Critique subi : le fait d’une Blessure sans atténuation, à la source du talent (LDB 10 l.486)', () => {
     const { cible } = coup({ frappeBlessante: true, current: 20 });
     expect(faitsDeLaFrappe()).toMatchObject([{ sorte: 'fait', fait: { genre: 'blessures', cible: cible.id, valeur: -1, mitigation: 'sans' } }]);
   });

@@ -755,15 +755,7 @@ Vasya est né dans un petit village situé dans une région désolée de l'Oster
 
 Votre grand secret est indissociable de votre Personnage, mais vous pouvez en choisir d'autres. Vous commencez avec 1d10 pistoles d'argent en plus par secret supplémentaire choisi.
 
-**Grand secret :** une femme voilée apparaît régulièrement dans vos rêves. Elle su- surre le récit de vos exploits à venir, et certains événements qu'elle avait prédits se sont déjà réalisés. Vous êtes persuadé qu'il s'agit d'une divinité, mais vous ne savez
-
-pas laquelle et cela vous terrifie. Vous n'êtes pas fier de tous vos combats de gladiateur. Les plus sordides d'entre eux
-
-continuent de vous hanter. Vous recevez +3 Corruption. Les cicatrices dans votre dos vous démangent en permanence. Vous subissez une pénalité de -10 à l'Initiative jusqu'à ce que vous ayez infligé des Blessures pendant un combat. Après cela, vous perdez la pénalité pour le reste de la journée et vous
-
-gagnez un bonus de +5 à l'Initiative. Vous ne supportez pas de voir des enfants maltraités. Vous intervenez systémati- quement, sans vous soucier des conséquences. Vous vous faites un plaisir de combattre tout ce qui saigne, mais les morts, c'est
-
-une autre affaire... Vous subissez une pénalité de -10 pour les Tests de Calme provoqués par des morts-vivants.
+**Grand secret :** une femme voilée apparaît régulièrement dans vos rêves. Elle su- surre le récit de vos exploits à venir, et certains événements qu'elle avait prédits se sont déjà réalisés. Vous êtes persuadé qu'il s'agit d'une divinité, mais vous ne savez pas laquelle et cela vous terrifie. Vous n'êtes pas fier de tous vos combats de gladiateur. Les plus sordides d'entre eux continuent de vous hanter. Vous recevez +3 Corruption. Les cicatrices dans votre dos vous démangent en permanence. Vous subissez une pénalité de -10 à l'Initiative jusqu'à ce que vous ayez infligé des Blessures pendant un combat. Après cela, vous perdez la pénalité pour le reste de la journée et vous gagnez un bonus de +5 à l'Initiative. Vous ne supportez pas de voir des enfants maltraités. Vous intervenez systémati- quement, sans vous soucier des conséquences. Vous vous faites un plaisir de combattre tout ce qui saigne, mais les morts, c'est une autre affaire... Vous subissez une pénalité de -10 pour les Tests de Calme provoqués par des morts-vivants.
 
 #### NOTES
 

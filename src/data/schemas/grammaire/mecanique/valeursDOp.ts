@@ -118,7 +118,7 @@ export const CHAMPS_EXCLUS_DE_CARRIED = [
 
 /** Refus du payload `condition` : `perRound` + durée d'HORLOGE, mot pour mot comme `applyOps` le lève
  *  (`messageRecurrenceHorloge`, `engine/ops/contexte.ts`) ; `carried` + tout `CHAMPS_EXCLUS_DE_CARRIED` (#1695,
- *  LDB 48 l.495) ; `pionDistinct` sans verrou. */
+ *  LDB 48 l.493) ; `pionDistinct` sans verrou. */
 export function refusDeLaPoseDEtat(v: Readonly<Record<string, unknown>> & { id: { id: string } }, ctx: z.RefinementCtx): void {
   const id = v.id.id;
   if (v.jusquALAube === true) {
@@ -164,14 +164,14 @@ export const lecturesDuDR = (ops: unknown, sousTest = false): Record<string, unk
 
 const litLIncantation = (n: Record<string, unknown>): boolean => n.de === 'incantation' || n.dr === 'incantation';
 
-/** Refuse, sous `champ`, toute lecture d'un DR que rien ne relaie ; ceux du lancer le sont à `duLancer`. LDB 48 l.286 ; VDM 51 l.138 */
+/** Refuse, sous `champ`, toute lecture d'un DR que rien ne relaie ; ceux du lancer le sont à `duLancer`. LDB 48 l.284 ; VDM 51 l.136 */
 export const refuserLesLecturesDuDR = (ctx: z.RefinementCtx, champ: string, ops: unknown, sousTest = false, duLancer = false): void => {
   for (const n of lecturesDuDR(ops, sousTest)) if (!duLancer || !nommeUnDRDuLancer(n))
     ctx.addIssue({ code: 'custom', path: [champ], message: `« ${champ} » : aucun Test ne donne ce DR ici, écrire une valeur fixe à la place de ${JSON.stringify(n)}.` });
 };
 
 /** Refuse, dans les ops de `champ` rejouées chaque Round, toute lecture d'un autre DR que celui de l'Incantation, que le
- *  re-jeu ne relaie à aucun Flow d'expiration (`atExpiry`), ou de l'option quand `relaieLOption`. VDM 63 l.271 ; LDB 46 l.104 */
+ *  re-jeu ne relaie à aucun Flow d'expiration (`atExpiry`), ou de l'option quand `relaieLOption`. VDM 63 l.267 ; LDB 46 l.104 */
 export const refusDuDRPerduAuRound = <C extends string>(champ: C, relaieLOption = false) => (v: { readonly [K in C]?: unknown }, ctx: z.RefinementCtx): void => {
   const directes = new Set(opsRetenues(v[champ], () => true, (n) => n.op === 'atExpiry'));
   for (const n of lecturesDuDR(v[champ])) {
@@ -211,7 +211,7 @@ export const MESSAGE_DUREE_DE_DIVINITE = 'durée EXCLUSIVE : « durationHours »
 /** Le sens où l'on franchit le bord d'une `zone`. LDB 49 l.31 ; HEPG 45 l.217 */
 export const franchissementDeZoneSchema = enumNomme({ entree: 'en y entrant', sortie: 'en en sortant', bord: 'en en passant le bord' });
 
-/** Les objets d'une cible qu'un sort peut viser ; `deValeur` : ceux qui ont un prix. LDB 48 l.423 ; VDM 33 l.84, l.179 ; VDM 51 l.246 ; CRB 071 l.444 ; VDM 69 l.269 ; LDB 47 l.230 ;
+/** Les objets d'une cible qu'un sort peut viser ; `deValeur` : ceux qui ont un prix. LDB 48 l.421 ; VDM 33 l.84, l.177 ; VDM 51 l.244 ; CRB 071 l.444 ; VDM 69 l.269 ; LDB 47 l.228 ;
  *  DSLF 018 l.49 */
 export const cibleObjetSchema = nommerChamps(z.strictObject({
   dans: enumNomme({ tenus: 'tenu ou porté', possessions: 'parmi ses possessions' }),
@@ -241,7 +241,7 @@ export const cibleObjetSchema = nommerChamps(z.strictObject({
   facultatif: { label: 'Facultatif', hint: 'Une option du sort joue sans objet : une cible qui n’en a aucun reste visable' },
 });
 
-/** Le cap d'une `push` quand l'op ne le fixe pas. LDB 47 l.479 ; VDM 69 l.35-36 ; TOS 19 l.60 */
+/** Le cap d'une `push` quand l'op ne le fixe pas. LDB 47 l.477 ; VDM 69 l.35-36 ; TOS 19 l.60 */
 export const directionDePousseeSchema = enumNomme({ auChoix: 'au choix du lanceur', auHasard: 'au hasard', versLePlusProche: 'vers le personnage le plus proche', lanceur: 'vers l’auteur', auChoixAChaqueFois: 'au choix, à chaque fois', courant: 'dans le sens du courant' });
 
 /** Forme d'une `zone`. */
@@ -253,7 +253,7 @@ export const perSLEnFormuleSchema = nommerChamps(z.strictObject({ ...perSLSchema
 /** La part du tour que prend un geste offert, hors l'Action, son défaut. LDB 13 l.106 ; LDB 15 l.35 */
 export const coutDuGesteOffertSchema = enumNomme({ mouvement: 'Mouvement', gratuit: 'Gratuit' });
 
-/** Le terme d'un retrait du jeu qui n'est ni en Rounds ni en heures. VDM 45 l.27 ; VDM 57 l.148 */
+/** Le terme d'un retrait du jeu qui n'est ni en Rounds ni en heures. VDM 45 l.25 ; VDM 57 l.148 */
 export const termeDuRetraitSchema = enumNomme({ finDuTour: 'La fin de son tour', prochaineIncantation: 'L’incantation suivante du même Sort' });
 
 /** La quantité qu'un Test accorde : une part à la réussite, une part par DR (`PerSL`). LDB 15 l.82 ; CRB 032 l.43 ; LDB 09 l.265 ;
@@ -340,12 +340,12 @@ export const reussiteDOfficeSchema = nommerChamps(z.strictObject({
   dr: { label: 'DR de la réussite', hint: 'Absent : +0 DR' },
 });
 /** La quantité `formule` gagnée à chaque tranche de `every` DR (`quantiteParDR`, `engine/formule.ts`) : les mètres d'une
- *  distance, d'un mur, d'un rayon ou d'une chute, le nombre d'un récit, les cibles d'une répartition, les niveaux d'un Talent. LDB 47 l.17, l.479, l.519 ; VDM 39 l.186, l.277 */
+ *  distance, d'un mur, d'un rayon ou d'une chute, le nombre d'un récit, les cibles d'une répartition, les niveaux d'un Talent. LDB 47 l.17, l.477, l.513 ; VDM 39 l.186, l.275 */
 export const formuleParDRSchema = nommerChamps(z.strictObject({ every: perSLSchema.shape.every, formule: formuleSansTirageSchema, de: drLuSchema.optional() }), {
   every: { label: 'intervalle' }, formule: { label: 'quantité', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, de: { label: 'DR lu' },
 });
 export type FormuleParDR = z.output<typeof formuleParDRSchema>;
-/** Une dimension en mètres, ce que chaque tranche de DR y ajoute et son plus : la forme de `fall.hauteurM`, sans dé. VDM 27 l.80, l.110 */
+/** Une dimension en mètres, ce que chaque tranche de DR y ajoute et son plus : la forme de `fall.hauteurM`, sans dé. VDM 27 l.78, l.108 */
 export const dimensionAuDRSchema = nommerChamps(z.strictObject({ metres: formuleAuDRSchema, parDR: formuleParDRSchema.optional(), max: formuleSansTirageSchema.optional() }), {
   metres: { label: 'mètres', hint: 'Négatifs : vers le bas', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, parDR: { label: 'mètres par DR' }, max: { label: 'au plus', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
 });
@@ -354,7 +354,7 @@ export type DimensionAuDR = z.output<typeof dimensionAuDRSchema>;
 export const metaDAura = { rangeChar: { label: 'Caractéristique de portée' }, rangeM: { label: 'Portée fixe (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, affects: { label: 'Cibles affectées' }, cibleVivante: { label: 'Cibles vivantes', hint: 'N’affecte que des créatures vivantes : ni Mort-vivant, ni objet inanimé' }, groupes: { label: 'Groupes affectés', hint: 'Absents : tous', texte: { regime: 'technique' } }, porteurCompris: { label: 'Porteur compris' }, sourceUnique: { label: 'Une seule source' }, horsDesEtats: { label: 'Suspendue par tout État du porteur' }, passive: { label: 'Passifs', texte: { regime: 'technique', usage: 'opérations mécaniques résolues par la grammaire' } } } as const;
 export const ciblesDAura = { ennemis: 'les ennemis', allies: 'les alliés', tous: 'tous les autres', maitre: 'le maître lié', engages: 'les adversaires Engagés avec lui', cavalier: 'son cavalier' };
 /** Les champs de toute AURA de combat : `TraitData.aura`, `TalentData.aura` (`champsDAura`) et l'op `aura`. `maitre` : le
- *  propriétaire lié de la bête porteuse ; `engages` : LDB 48 l.530 ; `cavalier` : LDB 48 l.605 ; `porteurCompris` : le porteur la reçoit aussi. `sourceUnique` : qui la reçoit de plusieurs
+ *  propriétaire lié de la bête porteuse ; `engages` : LDB 48 l.528 ; `cavalier` : LDB 48 l.603 ; `porteurCompris` : le porteur la reçoit aussi. `sourceUnique` : qui la reçoit de plusieurs
  *  porteurs ne la reçoit que d'un ; `horsDesEtats` la suspend tant que son porteur subit un État. À zéro mètre, elle ne touche que sa
  *  case. LDB 85 l.262 ; LRCC 23 l.411 ; ADE3 71 l.15 ; VDM 83 l.110 ; DPG 34 l.265 ;
  *  CRB 115 l.96 ; DPG 21 l.117 ; DPG 26 l.23 ; TNP 23 l.25-31 */
@@ -587,7 +587,7 @@ export const metaDuDebutDAventure = { pourLaProchaineAventure: { label: 'pour la
 export const champsDeLAttenuation = { op: z.literal('mitigateIncoming') };
 export const metaDeLAttenuation = { op: { label: 'opération' }, mode: { label: 'mode' } } as const;
 /** Ce contre quoi une atténuation joue : l'un de ces Types, aucun de ceux-là, le magique ou le reste, et d'où vient le coup.
- *  LDB 85 l.134 ; DPG 34 l.149, l.201 ; VDM 27 l.246 ; VDM 39 l.74, l.243 */
+ *  LDB 85 l.134 ; DPG 34 l.149, l.201 ; VDM 27 l.242 ; VDM 39 l.74, l.243 */
 export const porteeDeLAttenuationSchema = nommerChamps(z.strictObject({
   types: refs('damageType', { min: 1 }).optional(),
   saufTypes: refs('damageType', { min: 1 }).optional(),
@@ -644,19 +644,19 @@ export const modDeMouvementExecuteSchema = nommerChamps(
   { ...metaDuModDeMouvement, mod: { label: 'Mouvement (±)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, parDR: { label: 'par DR' }, max: { label: 'Mouvement au plus' }, sansCumul: { label: 'remplace celui de la même source' } },
 );
 
-/** Ce que l'op `reveler` dit d'une personne, d'un mort et d'un objet. AA 40 l.23 ; ADE II 13 l.73 ; VDM 27 l.284 ; VDM 33 l.120 ; VDM 57 l.228 ; LDB 47 l.53 ; RM 48 l.51 ; LDB 43 l.289, l.299 ; HEPG 47 l.125 */
+/** Ce que l'op `reveler` dit d'une personne, d'un mort et d'un objet. AA 40 l.23 ; ADE II 13 l.73 ; VDM 27 l.278 ; VDM 33 l.120 ; VDM 57 l.228 ; LDB 47 l.53 ; RM 48 l.51 ; LDB 43 l.289, l.299 ; HEPG 47 l.125 */
 export const champsRevelesSchema = enumNomme({
   corruption: 'la Corruption', motivation: 'la Motivation', destinee: 'la Destinée', intention: 'l’intention', cause: 'la cause de la mort', date: 'la date de la mort', espece: 'l’espèce',
   ambitions: 'les Ambitions', sante: 'la santé', attributPhysique: 'l’Attribut physique le plus élevé', profil: 'le profil', competences: 'les Compétences', talents: 'les Talents', traits: 'des Traits', sorts: 'les Sorts en cours', malefices: 'les maléfices', presages: 'les symboles d’Augure en attente',
   magie: 'les Vents qui l’imprègnent', mutations: 'les mutations', metal: 'le métal porté', auteur: 'l’auteur de l’effet', danger: 'le poison ou le piège', fabrication: 'la façon dont il a été fait',
   sorcier: 's’il lance des Sorts', specialisation: 'sa meilleure Focalisation', mensonge: 's’il ment', reticence: 'qu’il résiste à la question',
 });
-/** La nature des lieux que dit l'op `reveler`. LDB 48 l.700 ; VDM 39 l.265 ; DSLF 018 l.33 */
+/** La nature des lieux que dit l'op `reveler`. LDB 48 l.698 ; VDM 39 l.263 ; DSLF 018 l.33 */
 export const natureDesLieuxSchema = enumNomme({ naturels: 'reliefs, forêts et eaux', telluriques: 'lignes de force et cercles de pierres', receleurs: 'receleur le plus proche' });
 /** De quoi se dit un champ de `champsRevelesSchema` : un mort, un objet, sinon une personne. */
 export const SUJET_DU_CHAMP: Partial<Record<z.infer<typeof champsRevelesSchema>, 'mort' | 'objet'>> = { cause: 'mort', date: 'mort', espece: 'mort', danger: 'objet', fabrication: 'objet' };
 /** Les objets d'une op sur les biens de sa cible : ceux que `cibleObjet` retient, un seul au choix de la cible sans `nombre`, sinon l'instance
- *  désignée. LDB 47 l.97 ; VDM 63 l.218 */
+ *  désignée. LDB 47 l.97 ; VDM 63 l.214 */
 export const CHAMPS_D_OBJET_AU_CHOIX = { cibleObjet: cibleObjetSchema.optional(), objet: z.string().min(1).optional() };
 export const META_D_OBJET_AU_CHOIX = {
   cibleObjet: { label: 'objets de la cible', hint: 'Vide : celui que vise le sort' },
@@ -670,7 +670,7 @@ export const META_DE_DUREE_D_OBJET = {
   durationDays: { label: 'durée en jours', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
 } as const;
 
-/** Le nombre de jets que sert un modificateur : sans valeur, chacun de sa portée. VDM 45 l.206 */
+/** Le nombre de jets que sert un modificateur : sans valeur, chacun de sa portée. VDM 45 l.204 */
 const AU_PROCHAIN = { prochain: 'au seul prochain jet de sa portée' } as const;
 export const usageDeModificateurSchema = enumNomme(AU_PROCHAIN);
 /** Les usages d'un `testMod` : au prochain Test, ou à celui que son porteur choisit avant de le jeter. PDTC 27 l.363 ; DSLF 018 l.51 ; DSLF 019 l.21 */
@@ -775,7 +775,7 @@ export type LiensChampsDOps<O, V, P, F, D, FS = F, DA = D> = {
   flowJoueEnScene: () => z.ZodType<FS>;
   /** Le Flow d'une op que joue le walker de combat (`applyLeafOps`), ouvert aux ops de ses crochets. EDOC 103 l.60 ; VDM 69 l.25 */
   flowDuWalker: () => z.ZodType<F>;
-  /** Le Flow de la traversée d'une zone, dont la durée est celle de ce que ses ops posent (`dureeEtSortDeLaZone`, `noyau/monde/zones.ts`). VDM 63 l.202-208 */
+  /** Le Flow de la traversée d'une zone, dont la durée est celle de ce que ses ops posent (`dureeEtSortDeLaZone`, `noyau/monde/zones.ts`). VDM 63 l.198-204 */
   flowDeTraversee: () => z.ZodType<F>;
   declenche: () => z.ZodType<D>;
   /** L'effet déclenché que porte un effet actif : la Condition `cibleEnVue` y lit la cible que retient son Sort, et ses ops y

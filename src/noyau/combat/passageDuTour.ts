@@ -137,7 +137,7 @@ export function advanceTurn(get: Get, set: SetFn) {
 
 /** Ouvre la prochaine Action jouée hors du tour (`BattleState.actionsImmediates`), avant que le tour avance : ceux qu'un effet
  *  en dote entrent dans la file et le perdent, puis le premier par Initiative prend la main, sans Mouvement ni déclencheur de
- *  tour. File vide : le tour revient à celui après qui il reprend, et rend `false`. VDM 27 l.100 ; VDM 57 l.264 */
+ *  tour. File vide : le tour revient à celui après qui il reprend, et rend `false`. VDM 27 l.98 ; VDM 57 l.264 */
 function ouvrirLActionImmediate(get: Get, set: SetFn): boolean {
   const { battle, scene, catalogue } = get();
   if (!battle || battle.over) return false;
@@ -166,7 +166,7 @@ function ouvrirLActionImmediate(get: Get, set: SetFn): boolean {
 }
 
 /** L'Action hors du tour est jouée : le mourant qui l'a prise meurt, puis la suivante s'ouvre, ou le tour avance.
- *  VDM 27 l.100 ; VDM 57 l.264 */
+ *  VDM 27 l.98 ; VDM 57 l.264 */
 function cloreLActionImmediate(get: Get, set: SetFn): void {
   const { battle, catalogue } = get();
   const immediates = garanti(battle?.actionsImmediates, undefined, 'Action hors du tour en cours');
@@ -341,9 +341,9 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
     }
     passerLeRoundDesInfluences(c); // LDB 09 l.108, l.219
     c.partDeSort = undefined;
-    c.usedShieldReactionRound = false; // Porte-Bouclier (variante AA 86 l.83) : « une fois par Round »
-    c.ripostesThisRound = undefined; // LDB 10 l.1037
-    c.freeAttacksThisRound = undefined; // CRB 021 l.294 ; LDB 10 l.78 ; LDB 10 l.500
+    c.usedShieldReactionRound = false; // Porte-Bouclier (variante AA 86 l.79) : « une fois par Round »
+    c.ripostesThisRound = undefined; // LDB 10 l.1033
+    c.freeAttacksThisRound = undefined; // CRB 021 l.294 ; LDB 10 l.78 ; LDB 10 l.498
     c.servisCeRound = undefined; // EW 16 l.17-31
     c.dispelledThisRound = undefined; // Dissipation : « un seul Sort chaque Round » (LDB 46 l.159)
   }

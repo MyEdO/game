@@ -19,7 +19,7 @@
  *           cyclopéen fimir, VDM 97 folio 217, vs le Sort du Domaine de la Sorcellerie homonyme, LDB 49 l.64),
  *           telepathie (le Trait de créature, Lustria 62 folio 151, vs le Sort homonyme).
  *       • qualité↔sort : maudit (l'Atout d'objet porté par tout objet maudit, VDM 78 folio 170, vs le
- *           Sort du Domaine des Cieux homonyme, LDB 48 l.187, bouclier-magique (la capacité d'un bouclier, ADE II 21 l.389,
+ *           Sort du Domaine des Cieux homonyme, LDB 48 l.185, bouclier-magique (la capacité d'un bouclier, ADE II 21 l.389,
  *           vs le Sort d'Arcane homonyme, LDB folio 243).
  *       • sort↔possession : un sort et l'objet homonyme (Carreau le sort vs le carreau) —
  *           broyeur-d-os, carreau, flechette, silence (l'arme de corps à corps « Silence » ZI folio 115 vs
@@ -53,9 +53,9 @@
  *           vs la TOILE d'araignée posée en décor (#1680 ligne 14) : le trait la TISSE, le décor la montre.
  *       • règle↔entité : une fiche de RÈGLE (`regles.json`) adresse une PROCÉDURE du livre, l'entité
  *           homonyme en est une autre ; confrontées au Source, aucune ne porte la règle de l'autre —
- *           fuite (la procédure de Fuite, LDB 15 l.59 folio 165, vs le Talent « Fuite ! », LDB 10 l.508
+ *           fuite (la procédure de Fuite, LDB 15 l.59 folio 165, vs le Talent « Fuite ! », LDB 10 l.506
  *           folio 138, qui la RENVOIE), chute (les Dégâts de chute, LDB 15 l.78 folio 166, vs le Sort
- *           d'Arcane « Chute », LDB 47 l.380 folio 243), mouvement (le Mouvement au cours d'un combat,
+ *           d'Arcane « Chute », LDB 47 l.378 folio 243), mouvement (le Mouvement au cours d'un combat,
  *           LDB 15 l.14 folio 165, vs l'Attribut « Mouvement (M) », LDB 06 l.131 folio 35), aeskhaine (l'état conté,
  *           HEPG 49 l.19-23 folio 113, vs le Trait qui en porte l'effet, HEPG 49 l.23),
  *           escalade (la procédure, LDB 15 l.53-57 folio 165, vs la Compétence homonyme).
@@ -66,7 +66,7 @@
  *       • créature↔décor : epouvantail — la créature animée (FOB 15 l.9) vs l'épouvantail des champs ; chien, boeuf,
  *           cheval, cochon, mouton, ours — la bête du bestiaire vs celle qui se tient dans une rue ou un enclos, sans fiche.
  *       • créature↔sort : rebouteux — le PNJ rebouteux vs le Sort *Bonesetter* de la Magie naturelle (RM 48 l.23) ;
- *           ombre-errante — l'ombre qu'anime le Sort homonyme (VDM 51 l.211) ; oeil-invisible — l'œil que pose le Sort homonyme (HEPG 42 l.171).
+ *           ombre-errante — l'ombre qu'anime le Sort homonyme (VDM 51 l.209) ; oeil-invisible — l'œil que pose le Sort homonyme (HEPG 42 l.171).
  *       • sort↔trapping : malveillance — le Sort *Badwill* (RM 48 l.9) vs l'arme nommée du ZI (folio 109).
  *       • caractéristique↔trait : corruption — le compteur de Points de Corruption (LDB 19 l.7 folio
  *           182) vs le Trait de créature « Corruption (Degré) » (LDB 85 l.85 folio 338).

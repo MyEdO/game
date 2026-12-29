@@ -14,9 +14,7 @@ Uli Breitner est l'aubergiste. Cet homme joyeux et accueillant aspire à tenir u
 
 #### Ô GLORIEUSE PITANCE
 
-La nourriture est de bonne qualité et les portions sont généreuses. Au bout de quelques jours, quand Uli aura appris à connaître les aventuriers et s'il finit par les apprécier, ces derniers seront accueillis dans
-
-l'arrière-salle, un petit bar d'appoint où Uli se délecte lui-même de quelques boissons. Ils peuvent louer une salle à manger privée pour un coût supplémentaire de 6 pistoles la soirée, en plus de la nourriture.
+La nourriture est de bonne qualité et les portions sont généreuses. Au bout de quelques jours, quand Uli aura appris à connaître les aventuriers et s'il finit par les apprécier, ces derniers seront accueillis dans l'arrière-salle, un petit bar d'appoint où Uli se délecte lui-même de quelques boissons. Ils peuvent louer une salle à manger privée pour un coût supplémentaire de 6 pistoles la soirée, en plus de la nourriture.
 
 - Le petit-déjeuner (1/-) est servi de 7 h à 9 h. Menu classique : gruau, bacon, œufs, pain frais, beurre, confitures, hydromel et tisanes.
 - Le déjeuner (1/3) est servi entre midi et 14 heures. Menu classique : bouillon, pain, tourtes à la viande, chaudes et froides, fromage, cornichons, fruits frais et une pinte de bière.

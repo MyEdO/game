@@ -1,6 +1,6 @@
 /**
  * L'issue qu'un passif donne à un Test sans toucher à son dé (`issueDuTest`), et la Difficulté que des crans ne passent pas
- * (`testMod.jusqua`), aux deux cœurs. LDB 43 l.162 ; VDM 57 l.125 ; VDM 27 l.70-78 ; DSLF 019 l.53 ; ISS 15 l.19
+ * (`testMod.jusqua`), aux deux cœurs. LDB 43 l.162 ; VDM 57 l.125 ; VDM 27 l.68-76 ; DSLF 019 l.53 ; ISS 15 l.19
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -43,7 +43,7 @@ describe.each([['4e', ldb], ['5e', crb]] as const)('`issueDuTest` au cœur %s', 
     expect([issue(cat, c, 72, { ...SAUT, contexte: 'course' }), issue(cat, c, 72, { ...SAUT, teste: { skill: { id: 'escalade' } } })].map(([ok]) => ok)).toEqual([false, false]);
   });
 
-  it('« Compréhension parfaite » : toute langue se comprend, un Test de Langue raté réussit à 0 DR, l’incantation non (VDM 27 l.78)', () => {
+  it('« Compréhension parfaite » : toute langue se comprend, un Test de Langue raté réussit à 0 DR, l’incantation non (VDM 27 l.76)', () => {
     const c = porte(cat, ...spellOps(entreeDe('spells', 'comprehension-parfaite', cat)!.effects, 'caster'));
     const langue = (contexte?: 'incantation') => issue(cat, c, 72, { teste: { skill: { id: 'langue' } }, ...(contexte ? { contexte } : {}) } as never).slice(0, 2);
     expect([c.activeEffects?.some((e) => e.effectId === 'toutes-les-langues'), langue(), langue('incantation')]).toEqual([true, [true, 0], [false, -3]]);

@@ -124,7 +124,7 @@ export function paParMatiereA(
   });
 }
 
-/** L'objet est-il fragilisé par un enchantement ? VDM 33 l.181 */
+/** L'objet est-il fragilisé par un enchantement ? VDM 33 l.179 */
 const estFragile = (it: ItemInstance): boolean => !!it.enchants?.some((e) => e.fragile);
 
 /** 1 Dégât à la pièce d'armure `it` de `c`, à l'Emplacement `loc`, et son fait ; brisée, son mécanisme ne la retient plus.
@@ -356,7 +356,7 @@ export const armuresAUser = (c: Combatant, visee: UsureDArmure, cat: Catalogue):
 
 /** L'armure que l'op `visee` userait chez `c` : l'exemplaire porteur de l'effet, même rangé, sinon la première pièce portée, qui protège
  *  encore une Localisation, sinon, pour le cuir, la Localisation de son armure de Trait , à la seule `lieu` si elle est dite ; `undefined` sans rien à user.
- *  LDB 47 l.238 ; TOS 20 l.9 ; VDM 69 l.269 */
+ *  LDB 47 l.236 ; TOS 20 l.9 ; VDM 69 l.269 */
 export function armureAUser(c: Combatant, visee: UsureDArmure, cat: Catalogue = catalogueDuProcessus(), exemplaire?: string, lieu?: HitLocation): { loc: HitLocation; piece?: ItemInstance } | undefined {
   for (const piece of c.items ?? []) {
     if (piece.kind !== 'armor' || (exemplaire === undefined || !visee.objet ? !piece.equipped : piece.uid !== exemplaire)) continue;
@@ -383,7 +383,7 @@ export const deLaNatureVisee = (it: Pick<ItemInstance, 'trappingId' | 'sauvage'>
   !!entreeDe('trappings', it.trappingId, cat)?.[visee === 'sauvage' ? 'aliment' : visee] && (visee !== 'sauvage' || !!it.sauvage);
 
 /** L'objet ou l'arme `it` est-il de la matière que vise un sort, `undefined` les admettant toutes ? Le cuir et la peau sont organiques.
- *  LDB 47 l.238 ; VDM 33 l.96, l.179 */
+ *  LDB 47 l.236 ; VDM 33 l.96, l.177 */
 export function deLaMatiereVisee(it: { matiere?: MatiereDObjet; subType?: ItemInstance['subType'] }, visee: FiltreDObjet['matiere'], cat: Catalogue): boolean {
   const m = it.matiere ?? matiereDuGroupe(it.subType, cat);
   return visee === undefined || (visee === 'nonMetal' ? m !== 'metal' : m === visee || (visee === 'organique' && (m === 'leather' || m === 'peau')));
@@ -432,7 +432,7 @@ export function enVersionMetallique(it: ItemInstance, resolveTrapping: TrappingR
 /** Les objets de `c` qu'admet le filtre `vise` d'un sort : tenus, puis portés, puis ses autres possessions, les plus
  *  précieuses d'abord ; les deux bras, ou les deux jambes, sont une seule partie du corps. `encMax` : l'Encombrement que le
  *  lanceur atteint, sans limite avant son jet ; `brises` : les objets détruits aussi. Un contenant pèse ce qu'il pèse vide,
- *  comme un seul objet. La Bourse pleine est de valeur (DSLF 018 l.49). LDB 48 l.423 ; VDM 33 l.84, l.179 ; VDM 51 l.246 ; CRB 071 l.444 */
+ *  comme un seul objet. La Bourse pleine est de valeur (DSLF 018 l.49). LDB 48 l.421 ; VDM 33 l.84, l.177 ; VDM 51 l.244 ; CRB 071 l.444 */
 export function objetsVisables(c: Combatant, vise: FiltreDObjet, cat: Catalogue, { encMax = Infinity, brises = false }: { encMax?: number; brises?: boolean } = {}): ObjetVise[] {
   const parties = (it: ItemInstance): number => new Set((it.locs ?? []).map(critTableKeyFor)).size;
   const duGroupe = (it: { subType?: string }): boolean => vise.groupe === undefined || it.subType === vise.groupe.id;
@@ -486,7 +486,7 @@ export function viderLesContenants(c: Combatant, uids: readonly string[], tombe:
   return contenu;
 }
 
-/** À la seule `lieu` si elle est dite : VDM 69 l.269. LDB 47 l.238 ; TOS 20 l.9 */
+/** À la seule `lieu` si elle est dite : VDM 69 l.269. LDB 47 l.236 ; TOS 20 l.9 */
 export function userLArmure(c: Combatant, visee: UsureDArmure, cat: Catalogue = catalogueDuProcessus(), exemplaire?: string, lieu?: HitLocation): FaitDObjet | null {
   const armure = armureAUser(c, visee, cat, exemplaire, lieu);
   if (!armure) return null;

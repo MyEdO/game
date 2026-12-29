@@ -1,5 +1,5 @@
 /**
- * L'issue d'un combat (#4411, #5742) : la victoire et son butin (dépeçage : ZI 46 l.54-66), dans une petite troupe,
+ * L'issue d'un combat (#4411, #5742) : la victoire et son butin (dépeçage : ZI 46 l.52-64), dans une petite troupe,
  * dans une compagnie de quinze et sans rien à prendre ; la défaite du dôme, le repli et l'anéantissement de la bataille
  * (ADE II 29 l.66, ADE II 29 l.114), puis le combat qui s'enlise, chacun son titre et sa sortie, sur la cour. Chaque
  * état porte les zones du récit (`ZonesDuRecit`, `src/hote/recit.ts`), que le kit monte (`GABARITS.recit`).

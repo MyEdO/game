@@ -1,6 +1,6 @@
 /**
  * Distract (CRB 021 l.199), Feint (CRB 021 l.262) et Drilled (CRB 021 l.228) sous le cœur `5e` (#6163), joués sous le jeu
- * des tests 5e (`JEU_DE_TEST_5E`) ; la forme du LDB de Distraire (LDB 10 l.364) reste au cœur 4e.
+ * des tests 5e (`JEU_DE_TEST_5E`) ; la forme du LDB de Distraire (LDB 10 l.362) reste au cœur 4e.
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, JEU_DE_TEST_5E, type Banc } from './banc.testkit';
@@ -33,7 +33,7 @@ import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 
-/** Le Talent de Distraire de la fixture : sa forme du LDB, et sa variante du cœur 5e. LDB 10 l.364 ; CRB 021 l.199 */
+/** Le Talent de Distraire de la fixture : sa forme du LDB, et sa variante du cœur 5e. LDB 10 l.362 ; CRB 021 l.199 */
 const DISTRAIRE = 'distraire-de-la-fixture';
 const TALENT_DISTRAIRE = {
   id: DISTRAIRE, type: 'talents', label: 'Distraire de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null,
@@ -160,7 +160,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       expect(offre(H, 'distraire')?.gate.ok, 'à 3 cases').toBe(false);
     });
 
-    it('au cœur 4e, la forme du LDB : Athlétisme contre Calme, l’effet jusqu’à la fin du prochain Round, l’Avantage gardé (LDB 10 l.364)', () => {
+    it('au cœur 4e, la forme du LDB : Athlétisme contre Calme, l’effet jusqu’à la fin du prochain Round, l’Avantage gardé (LDB 10 l.362)', () => {
       const { H: [H], E: [E] } = combat([herosDeLElan()], 1, DISTRAIRE_4E);
       apprendre(vif(H), DISTRAIRE);
       poserLElan(vif(E), 1);
@@ -185,7 +185,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       expect([!!distrait(E), banc.getState().battle!.advantagePools]).toEqual([true, { allies: 1, adversaires: 0 }]);
     });
 
-    it('au cœur 4e, le héros distrait sort du combat sans l’effet (LDB 10 l.364)', () => {
+    it('au cœur 4e, le héros distrait sort du combat sans l’effet (LDB 10 l.362)', () => {
       const { H: [H], E: [E] } = combat([herosDeLElan()], 1, DISTRAIRE_4E);
       apprendre(vif(E), DISTRAIRE);
       resolveDistraire(banc.getState, banc.setState, vif(E), vif(H), true);

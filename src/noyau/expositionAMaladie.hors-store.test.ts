@@ -23,7 +23,7 @@ it.each([
   { debutIncubee: 15, nombre: 1 },
   { debutIncubee: 20, nombre: 1 },
   { debutIncubee: 21, nombre: 2 },
-])('unit ou sépare les contacts pour une éclosion à la minute $debutIncubee (LDB 20 l.12-13, l.206)', ({ debutIncubee, nombre }) => {
+])('unit ou sépare les contacts pour une éclosion à la minute $debutIncubee (LDB 20 l.12-13, l.200)', ({ debutIncubee, nombre }) => {
   const banc = ouvrirLeBanc();
   const declaree = { ...contractDisease(maladieId, { incubation: 'instant', duration: enJours(1) })!, minutesLeft: 20 };
   const incubee = {
@@ -63,7 +63,7 @@ it.each([
   expect(nombres).toEqual(attendus);
 });
 
-it('expose à chaque heure tant qu’elle court jusqu’au traitement (LDB 20 l.13, l.206 ; MSR 53 l.23)', () => {
+it('expose à chaque heure tant qu’elle court jusqu’au traitement (LDB 20 l.13, l.200 ; MSR 53 l.23)', () => {
   const banc = ouvrirLeBanc();
   const maladie = { ...contractDisease('poux', { incubation: 'instant' })!, symptoms: contractDisease(maladieId)!.symptoms };
   const source = { id: 'source', porteur: { id: 'source', label: fixtureText('Source'), kind: 'heros' as const, diseases: [maladie] } };
@@ -90,7 +90,7 @@ it('ouvre une nouvelle heure après une séparation réelle malgré une phase in
 });
 
 it.each([{ segments: [1550] }, { segments: [50, 1500] }, { segments: [50, 20, 1480] }])(
-  'conserve les 24 heures contagieuses avec le vrai décompte collectif, découpage $segments (LDB 20 l.12-13, l.206)',
+  'conserve les 24 heures contagieuses avec le vrai décompte collectif, découpage $segments (LDB 20 l.12-13, l.200)',
   ({ segments }) => {
     const banc = ouvrirLeBanc();
     const maladie = { ...contractDisease('rhume-commun', { incubation: enJours(1), duration: enJours(1) })!, minutesLeft: 30 };
@@ -133,7 +133,7 @@ it('part de la déclaration observée quand la phase bascule sans temps d’infe
   expect(heures(dus)).toBe(24);
 });
 
-it('attend l’heure d’éclosion, le minuit franchi compris (LDB 20 l.12, l.206)', () => {
+it('attend l’heure d’éclosion, le minuit franchi compris (LDB 20 l.12, l.200)', () => {
   const banc = ouvrirLeBanc();
   const maladie = { ...contractDisease(maladieId, { incubation: enJours(1), duration: enJours(8) })!, minutesLeft: 1380 };
   const source = { id: 'source', porteur: { id: 'source', label: fixtureText('Source'), kind: 'heros' as const, diseases: [maladie] } };

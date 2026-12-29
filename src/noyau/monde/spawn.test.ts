@@ -157,14 +157,14 @@ describe('spawnEnemy — l’objet réel fait céder le Trait qui le résumait (
     expect(c.traits?.map((t) => t.id)).toEqual(['arme', 'armure']);
   });
 
-  it('une barde portée s’ajoute au Trait Armure du demigriffon : l’armure du demigriffon monté (AA 70 l.48 ; #4135)', () => {
+  it('une barde portée s’ajoute au Trait Armure du demigriffon : l’armure du demigriffon monté (AA 70 l.46 ; #4135)', () => {
     const c = spawnEnemy({ ref: 'demigriffon' }, 'dg-barde', { x: 0, y: 0 }, sourceDeLaGraine, { inventaire: { barde: true } }, cat);
     expect(paDuCombattant(c)).toEqual({ tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 1, jambeD: 1 });
     expect(paDuCombattant(c)).toEqual(paDuCombattant(spawnEnemy({ ref: 'demigriffon-adulte' }, 'dg-adulte', { x: 0, y: 0 }, sourceDeLaGraine, undefined, cat)));
     expect(c.traits?.some((t) => t.id === 'armure')).toBe(true);
   });
 
-  it('un caparaçon porté s’ajoute au Trait Armure du blaireau, sur la tête et le torse (ADE I 40 l.64 ; #4135)', () => {
+  it('un caparaçon porté s’ajoute au Trait Armure du blaireau, sur la tête et le torse (ADE I 40 l.62 ; #4135)', () => {
     const c = spawnEnemy({ ref: 'blaireau' }, 'bl-caparacon', { x: 0, y: 0 }, sourceDeLaGraine, { inventaire: { 'caparacon-pour-blaireau': true } }, cat);
     expect(paDuCombattant(c)).toEqual({ tete: 3, brasG: 1, brasD: 1, corps: 3, jambeG: 1, jambeD: 1 });
   });
@@ -262,7 +262,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     expect(effectiveArmourAt(c, 'corps', cat)).toBe(6);
   });
 
-  it('LDB 62 l.268 et LDB 48 l.106/399 : Perforante ignore les 6 PA du Chaos', () => {
+  it('LDB 62 l.268 et LDB 48 l.106/397 : Perforante ignore les 6 PA du Chaos', () => {
     const c = spawnEnemy({ ref: 'guerrier-du-chaos-chef-de-guerre' }, 'chef', undefined, sourceDeLaGraine, undefined, cat);
     const loc = 'corps';
     const blessures = (perfore: boolean) => woundsFromHit(perfore ? armePerforante : undefined, c, loc, 30, 0, 1, undefined, cat);
@@ -335,7 +335,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     expect(paDuCombattant(c)).toEqual({ tete: 2, brasG: 0, brasD: 0, corps: 2, jambeG: 0, jambeD: 0 });
   });
 
-  it('ZI 44 l.57 : le Technomage tient son jezaïl à l’apparition et garde la Malelame dans une autre panoplie', () => {
+  it('ZI 44 l.55 : le Technomage tient son jezaïl à l’apparition et garde la Malelame dans une autre panoplie', () => {
     const c = spawnEnemy({ ref: 'technomage' }, 'technomage', undefined, sourceDeLaGraine, undefined, cat);
     const jezail = c.items?.find((it) => it.trappingId === 'jezail-a-malepierre');
     const malelame = c.items?.find((it) => it.trappingId === 'malelame-a-une-main');
@@ -396,7 +396,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     expect(presetCreature.trappings[1]).toEqual({ texte: 'Une poignée de souvenirs' });
   });
 
-  it('AA 70 l.48-52 : le demigriffon porte sa barde, même si le cavalier en apporte une autre', () => {
+  it('AA 70 l.46-50 : le demigriffon porte sa barde, même si le cavalier en apporte une autre', () => {
     const c = spawnEnemy({ ref: 'demigriffon-adulte' }, 'monture', undefined, sourceDeLaGraine, undefined, cat);
     const rider = spawnEnemy({ ref: 'humain' }, 'cavalier', undefined, sourceDeLaGraine, { inventaire: { barde: false } }, cat);
     expect(c.items).toEqual([expect.objectContaining({ trappingId: 'barde', equipped: true })]);
@@ -445,7 +445,7 @@ describe('creatureToCombatant — fidélité du profil du bestiaire (LDB 76/78)'
     expect(big.wounds.max).toBe((bf + 2 * be + bfm) * 2); // Grande = ×2 (LDB 85)
   });
 
-  describe('Caractéristiques aléatoires (LDB 77 l.109 : « soustrayez -10 et ajoutez 2d10 »)', () => {
+  describe('Caractéristiques aléatoires (LDB 77 l.107 : « soustrayez -10 et ajoutez 2d10 »)', () => {
     const mutant = entreeDe('creatures', 'mutant', cat)!;
     it('chaque caractéristique tirée reste dans [v−8, v+10] ; déterministe par id ; ids ≠ → profils ≠', () => {
       const a = creatureToCombatant(mutant, 'enemy-0', sourceDeLaGraine, at, { randomChars: true }, cat);
@@ -473,7 +473,7 @@ describe('creatureToCombatant — fidélité du profil du bestiaire (LDB 76/78)'
       expect(CHAR_KEYS.some((k) => a.characteristics[k] !== rond.characteristics[k]), 'tiré, le profil quitte le rond').toBe(true);
       expect(CHAR_KEYS.some((k) => a.characteristics[k] !== b.characteristics[k]), 'deux ids, deux profils').toBe(true);
     });
-    it('un individu nommé n’est pas varié : son profil et ses Blessures imprimés ; le même profil non nommé l’est (LDB 77 l.85, MyEdO/game#5883)', () => {
+    it('un individu nommé n’est pas varié : son profil et ses Blessures imprimés ; le même profil non nommé l’est (LDB 77 l.83, MyEdO/game#5883)', () => {
       const nomme: CreatureData = { ...mutant, named: true };
       const imprime = creatureToCombatant(nomme, 'enemy-0', sourceDeLaGraine, at, undefined, cat);
       const tire = creatureToCombatant(nomme, 'enemy-0', sourceDeLaGraine, at, { randomChars: true }, cat);
@@ -578,7 +578,7 @@ describe('creatureToCombatant — CreatureData.corruption projeté au Combatant'
   });
 });
 
-// LDB 10 l.943 ; LDB 85 l.344.
+// LDB 10 l.939 ; LDB 85 l.344.
 describe('spawn — Taille d’un profil : Trait Taille, sinon Talent de Taille, sinon Moyenne', () => {
   const at = { x: 0, y: 0 };
   const base = entreeDe('creatures', 'cultiste', cat)!;
@@ -731,7 +731,7 @@ describe('PNJ de campagne — compétences/talents/sorts de la donnée (Eusapia 
     expect(c.talents.filter((t) => t.talentId === A_RANGS).map((t) => t.spec)).toEqual(['Spécialisation de test']);
   });
 
-  it('les Augmentations d’auteur (`combat.charAdvances`) s’ajoutent au profil et déplacent les Blessures imprimées de leur seul effet (LDB 06 l.147, LDB 77 l.91-95, MyEdO/game#5815)', () => {
+  it('les Augmentations d’auteur (`combat.charAdvances`) s’ajoutent au profil et déplacent les Blessures imprimées de leur seul effet (LDB 06 l.147, LDB 77 l.89-93, MyEdO/game#5815)', () => {
     const c = statblockToCombatant({ ...garde5815, char: { ...garde5815.char, B: 99 } }, 'e1', sourceDeLaGraine, at, undefined, { charAdvances: { force: 5, endurance: 10 } }, cat5815);
     expect([c.characteristics.force, c.characteristics.endurance]).toEqual([35, 40]);
     expect(c.wounds.max).toBe(101);
@@ -739,7 +739,7 @@ describe('PNJ de campagne — compétences/talents/sorts de la donnée (Eusapia 
     expect([blessures(), blessures({ agilite: 1 }), blessures({}), blessures({ endurance: 10 })]).toEqual([99, 99, 99, 101]);
   });
 
-  it('un Talent de Taille d’auteur (`combat.talents`) donne sa Taille comme imprimé au profil (LDB 10 l.943, MyEdO/game#5815)', () => {
+  it('un Talent de Taille d’auteur (`combat.talents`) donne sa Taille comme imprimé au profil (LDB 10 l.939, MyEdO/game#5815)', () => {
     const imprime = creatureToCombatant({ ...creature5815, talents: [{ id: DE_TAILLE }] }, 'p1', sourceDeLaGraine, undefined, undefined, cat5815);
     expect(imprime.size).toBe('petite');
     expect(creatureToCombatant(creature5815, 'p1', sourceDeLaGraine, undefined, { talents: [{ id: DE_TAILLE }] }, cat5815).size).toBe('petite');
@@ -753,7 +753,7 @@ describe('PNJ de campagne — compétences/talents/sorts de la donnée (Eusapia 
     expect([admis({ talents: [{ id: PLAFONNE, times: 2 }] }), admis({ talents: [{ id: PLAFONNE }] }), admis({ talents: [{ id: A_RANGS, times: 4 }] })]).toEqual([false, true, true]);
   });
 
-  it('la graine du tirage (`combat.graineDuTirage`) refait les Caractéristiques aléatoires du même id ; absente, l’id seul les tire (LDB 77 l.109, MyEdO/game#5815)', () => {
+  it('la graine du tirage (`combat.graineDuTirage`) refait les Caractéristiques aléatoires du même id ; absente, l’id seul les tire (LDB 77 l.107, MyEdO/game#5815)', () => {
     const sb: CustomStatblock = { type: 'statblock', label: 'Garde', char: tableTotale(CHAR_KEYS, () => 40) };
     const tirage = (graineDuTirage?: number) => CHAR_KEYS.map((k) => statblockToCombatant(sb, 'e1', sourceDeLaGraine, at, undefined, { randomChars: true, ...(graineDuTirage === undefined ? {} : { graineDuTirage }) }).characteristics[k]);
     expect(tirage(1)).toEqual(tirage(1));
@@ -886,11 +886,11 @@ describe('PNJ de carrière : la fiche d’une entité portée à son parcours (E
   });
 });
 
-describe('L’argent des PNJ : les dés du Statut, sans Test, dans la Bourse (EDO 79 l.38-42 ; #3712)', () => {
+describe('L’argent des PNJ : les dés du Statut, sans Test, dans la Bourse (EDO 79 l.36-40 ; #3712)', () => {
   const sansPreset = () => undefined;
   const doktor = (id: string): SceneEntity => ({ id, kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'humain' }, carrieres: { medecin: 3 } });
 
-  it('le PNJ de carrière porte une Bourse de 5d10 pistoles d’argent (Argent 5, EDO 79 l.42), la même pour un même id', () => {
+  it('le PNJ de carrière porte une Bourse de 5d10 pistoles d’argent (Argent 5, EDO 79 l.40), la même pour un même id', () => {
     const argent = (id: string) => toBrass(bourseOf(ficheDEntite(doktor(id), sansPreset, sourceDeLaGraine, undefined, cat)));
     const pistoles = argent('langstrasse') / 12;
     expect(Number.isInteger(pistoles), 'des pistoles entières').toBe(true);
@@ -904,7 +904,7 @@ describe('L’argent des PNJ : les dés du Statut, sans Test, dans la Bourse (ED
     expect(ficheDEntite({ id: 'badaud', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'humain' } }, sansPreset, sourceDeLaGraine, undefined, cat).items ?? []).toEqual([]);
   });
 
-  it('le PNJ créé façon PJ, qui a un Statut, tire aussi la sienne (EDO 79 l.40) ; MyEdO/game#5816', () => {
+  it('le PNJ créé façon PJ, qui a un Statut, tire aussi la sienne (EDO 79 l.38) ; MyEdO/game#5816', () => {
     const c = ficheDEntite({ id: 'herboriste', kind: 'personnage', pos: { x: 0, y: 0 }, heros: FICHE_DE_HEROS_DE_TEST }, sansPreset, sourceDeLaGraine, undefined, cat);
     expect(toBrass(bourseOf(c))).toBeGreaterThan(0);
     expect((c.items ?? []).filter((i) => i.trappingId === 'bourse'), 'une seule Bourse').toHaveLength(1);
@@ -1063,10 +1063,10 @@ describe('PNJ anonyme : nom, âge, taille, yeux et cheveux tirés à la graine d
     const copies = posee.entities.filter((e) => ids.includes(e.id));
     expect(new Set([garde, ...copies].map((e) => nomDEntite(e, sansPreset, sourceDeLaGraine, cat))).size).toBe(6);
     expect(new Set([garde, ...copies].map((e) => JSON.stringify(ficheDEntite(e, sansPreset, sourceDeLaGraine, undefined, cat).details))).size).toBeGreaterThan(1);
-    expect(copies.every((e) => e.combat?.randomChars === true), 'chaque copie anonyme est variée (LDB 77 l.109)').toBe(true);
+    expect(copies.every((e) => e.combat?.randomChars === true), 'chaque copie anonyme est variée (LDB 77 l.107)').toBe(true);
   });
 
-  it('la troupe d’un individu nommé ne coche pas la variation de ses copies (LDB 77 l.85, MyEdO/game#5883)', () => {
+  it('la troupe d’un individu nommé ne coche pas la variation de ses copies (LDB 77 l.83, MyEdO/game#5883)', () => {
     const scene = emptyScene('troupe', 8, 8, cat);
     const eusapia = humain('eusapia', { creature: { id: 'eusapia-balacanon' }, pos: { x: 3, y: 3 } });
     const { scene: posee, ids } = poserUneTroupe({ ...scene, entities: [eusapia] }, eusapia, 2, { autres: HORS_PROJET, catalogue: cat, presetDe: sansPreset });

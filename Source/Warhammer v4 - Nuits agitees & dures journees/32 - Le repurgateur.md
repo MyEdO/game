@@ -44,9 +44,7 @@ Cependant, la plupart de ces représentants de la Garde sont un peu trop suffisa
 
 **Talents :** Caïd, Coude-à-Coude
 
-**Traits :** Armes (Épée et bouclier) +8, Armure (Demi-
-
-plate) 3, *Élite*, *Endurant*, *Meneur*
+**Traits :** Armes (Épée et bouclier) +8, Armure (Demi-plate) 3, *Élite*, *Endurant*, *Meneur*
 
 ### **Spectateurs**
 

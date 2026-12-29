@@ -41,11 +41,11 @@ export interface CastableSpell {
   /** Focalisation (LDB 46 l.131-135) : `ready` = sort focalisé et prêt (NI 0) ; un plan = sort d'arcane que le
    *  lanceur sait focaliser, lancé au NI 0 après `rounds` Rounds espérés ; `none` = aucune Focalisation. */
   focusState: 'none' | 'ready' | PlanDeFocalisation;
-  /** Les autres combattants de la Zone ancrée à une cible (`SpellData.voisins`). LDB 48 l.252 ; CRB 071 l.207 */
+  /** Les autres combattants de la Zone ancrée à une cible (`SpellData.voisins`). LDB 48 l.250 ; CRB 071 l.207 */
   voisins?: (cible: Combatant) => readonly Combatant[];
   /** La cible du prochain rebond (op `chain`). CRB 070 l.467 */
   rebond?: SuitesDeLaTouche['rebond'];
-  /** Ce que vaut l'attaque de Souffle du sort centrée sur la cible. LDB 47 l.509 ; CRB 070 l.443 */
+  /** Ce que vaut l'attaque de Souffle du sort centrée sur la cible. LDB 47 l.505 ; CRB 070 l.443 */
   souffle?: (cible: Combatant) => number;
   /** Ce que vaut la meilleure case où une téléportation porte le lanceur (`OpEvalCtx.arrivee`). */
   arrivee?: number;
@@ -82,7 +82,7 @@ export type EnemyAction =
   | { kind: 'incantation'; targetId: string; spell: string; supportUid?: string } // incantation offensive sur la cible
   | { kind: 'incantationDeZone'; spell: string; supportUid?: string; center: PoseDeZone['centre'] } // sort de ZONE (ZdE) auto-posé sur un point couvrant ≥2 héros
   | { kind: 'focalisation'; spell: string } // Focalisation (LDB 46) d'un sort offensif infaisable en un seul jet
-  | { kind: 'tir'; targetId: string; weaponUid?: string; deuxArmes?: true } // tir depuis la position courante, avec l'arme évaluée (`pickAttackWeaponList`) ; `deuxArmes` : des deux armes (LDB 10 l.767-773)
+  | { kind: 'tir'; targetId: string; weaponUid?: string; deuxArmes?: true } // tir depuis la position courante, avec l'arme évaluée (`pickAttackWeaponList`) ; `deuxArmes` : des deux armes (LDB 10 l.763-769)
   | { kind: 'rechargement' } // LDB 62 l.333 ; CRB 086 l.296
   | { kind: 'melee'; targetId: string; weaponUid?: string; deuxArmes?: true }
   | { kind: 'poussee'; targetId: string; to: Pt }
@@ -235,7 +235,7 @@ export interface EnemyTurnInput {
    *  purs) = un mémo local à l'appel est créé — mêmes verdicts, mémoïsation seulement moins large. */
   losMemo?: LosMemo;
   /** La paire du Maniement de deux armes de l'ennemi (`paireDesDeuxArmes`), surfacée par l'appelant impur. ABSENT =
-   *  aucune attaque des deux armes. LDB 10 l.767-773 */
+   *  aucune attaque des deux armes. LDB 10 l.763-769 */
   paireDesDeuxArmes?: { principale: Weapon; secondaire: Weapon };
   /** MÉMOS de la DÉCISION en cours (`MemoDeLaDecision`) : posés et repassés comme `losMemo`, renouvelés quand
    *  l'ennemi change (`nouveauMemoDeLaDecision`). ABSENT (tests purs) = des mémos locaux à l'appel. */

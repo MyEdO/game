@@ -502,12 +502,12 @@ Quand tous ses États sont retirés et tous ses malus passagers terminés. (LDB 
 
 **Les malus écrits restent** jusqu'à ce que tu voies un chirurgien, ou que la magie ou un dieu en fasse l'office. (LDB 18 l.314)
 
-**Le Talent *Chirurgie*** permet de traiter ces Blessures critiques, hors combat. (LDB 10 l.182, LDB 10 l.184)
+**Le Talent *Chirurgie*** permet de traiter ces Blessures critiques, hors combat. (LDB 10 l.180, LDB 10 l.182)
 
-**Opérer un mal interne** : Test étendu de Guérison Intermédiaire (+0), de 5 à 10 DR d'après le MJ. (LDB 10 l.184)
+**Opérer un mal interne** : Test étendu de Guérison Intermédiaire (+0), de 5 à 10 DR d'après le MJ. (LDB 10 l.182)
 
-- **À chaque Test** : le patient perd 1d10 Blessures et prend 1 État Hémorragique. (LDB 10 l.184)
-- **À la fin** : il fait un Test de Résistance Accessible (+20), ou attrape une Infection mineure. (LDB 10 l.184)
+- **À chaque Test** : le patient perd 1d10 Blessures et prend 1 État Hémorragique. (LDB 10 l.182)
+- **À la fin** : il fait un Test de Résistance Accessible (+20), ou attrape une Infection mineure. (LDB 10 l.182)
 
 ### Preuves
 

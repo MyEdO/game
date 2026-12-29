@@ -217,7 +217,7 @@ export const soeurDeShallya = (fiche: FicheDeSoigneur & { priere: number }, acti
   veilleLesMalades: true,
 });
 
-/** Le chirurgien de l'hospice (`fiche` : Intelligence, Sociabilité, Guérison ; Talent Chirurgie). LDB 10 l.184 ;
+/** Le chirurgien de l'hospice (`fiche` : Intelligence, Sociabilité, Guérison ; Talent Chirurgie). LDB 10 l.182 ;
  *  MyEdO/game#5485 */
 export const chirurgienDeLHospice = (fiche: FicheDeSoigneur, actions: readonly ActionDUnPnj[]): Scene['entities'][number] =>
   soigneurDeLHospice(ID_DU_CHIRURGIEN, 'Chirurgien', 1, fiche, { skills: [], talents: [{ id: 'chirurgie' }] }, actions);

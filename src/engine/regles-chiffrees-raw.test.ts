@@ -458,7 +458,7 @@ describe('valeurs chiffrées des entités — la donnée porte le nombre du livr
     expect(findQualityById('salve')?.capabilities?.salvo).toEqual({ parTirSuivant: -10 });
     expect(findQualityById('arme-d-equipe')?.capabilities?.crewedTeam).toBe(-10);
   });
-  it('Maniement de deux armes : −10 aux défenses après la double frappe (LDB 10 l.773)', () => {
+  it('Maniement de deux armes : −10 aux défenses après la double frappe (LDB 10 l.769)', () => {
     expect(findTalentById('maniement-de-deux-armes')?.combat?.dualStrikeDefense).toBe(-10);
   });
   it('N’écoutez point la Sorcière : −20 au Test de Langue (Magick) (LDB 43 l.145)', () => {

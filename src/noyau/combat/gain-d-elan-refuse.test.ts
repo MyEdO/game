@@ -1,5 +1,5 @@
 /**
- * Un seul prédicat refuse tout gain d'élan (`peutGagnerLElan`) : au porteur distrait (LDB 10 l.364 ; CRB 021 l.199), et
+ * Un seul prédicat refuse tout gain d'élan (`peutGagnerLElan`) : au porteur distrait (LDB 10 l.362 ; CRB 021 l.199), et
  * au porteur d'une Psychologie active dont l'entrée refuse le gain (`pasDeGainDElan`, CRB 041 l.25). Chaque chemin qui
  * écrit un gain le lit : `elanApresGain`, `gagnerLElan`, `completerLElan`, et le gain de combat (`campGain`), qui marque seul
  * l'Avantage gagné ce Round (LDB 14 l.217).

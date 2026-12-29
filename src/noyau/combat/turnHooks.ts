@@ -211,7 +211,7 @@ function appliquerLeTestDePerteDeSang(c: Combatant, success: boolean, a: Appliqu
 }
 
 // ============================================================================================
-// GATE D'ACTION (op `testDAgir` sans `contre`, LDB 71 l.35 ; VDM 51 l.92, l.108 ; TOS 28 l.89), joué au tour ouvert du porteur : une
+// GATE D'ACTION (op `testDAgir` sans `contre`, LDB 71 l.35 ; VDM 51 l.90, l.106 ; TOS 28 l.89), joué au tour ouvert du porteur : une
 // étape `testDAgir` par exigence, à ses voies au choix ; sur un échec, l'applier joue l'`echec` déclaré, ou INSÈRE l'étape de CHOIX
 // `choixDAgir`.
 // ============================================================================================
@@ -227,7 +227,7 @@ const choixDAgir = (actorId: string) => ({
   defaultChoice: 'action',
 } as const);
 
-/** Prend à `c`, dont le tour court, son Action ou son Mouvement. LDB 71 l.35 ; VDM 51 l.92, l.108 */
+/** Prend à `c`, dont le tour court, son Action ou son Mouvement. LDB 71 l.35 ; VDM 51 l.90, l.106 */
 function perdreAuTour(get: Get, set: SetFn, c: Combatant, what: 'action' | 'movement'): Applique {
   const battle = get().battle;
   if (!tientLeTour(battle, c.id)) return []; // plus son tour → sans objet
@@ -242,7 +242,7 @@ function subirLEchec(get: Get, c: Combatant, { ops, source }: EchecDuTestDAgir):
 }
 
 /** Joue les gates d'action du combattant dont le tour vient de s'ouvrir : UN Test par exigence distincte et par Round (LDB 71 l.35 ;
- *  VDM 51 l.92, l.108) ; un effet `mouvementOuAction` ouvre le choix sans Test, et l'emporte sur un gate dont l'échec
+ *  VDM 51 l.90, l.106) ; un effet `mouvementOuAction` ouvre le choix sans Test, et l'emporte sur un gate dont l'échec
  *  l'ouvrirait (LDB 09 l.479 ; CRB 028 l.222). */
 export function resolveActGates(get: Get, set: SetFn, c: Combatant): void {
   const etat = get();
@@ -268,7 +268,7 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): void {
 
 // ============================================================================================
 // REPÉRAGE D'UN INAPERÇU : à l'ouverture de son tour, l'observateur joue un Test par adversaire inaperçu qu'une op `inapercu`,
-// une op `percer` ou le souvenir de son coup (`memoireDeLInvisible`) lui permet de repérer. VDM 75 l.447 ; LDB 48 l.625-637
+// une op `percer` ou le souvenir de son coup (`memoireDeLInvisible`) lui permet de repérer. VDM 75 l.447 ; LDB 48 l.623-635
 // ============================================================================================
 
 /** La tête de l'`effectId` du souvenir qu'une victime garde du coup de l'invisible `id` ; le Round du coup la suit. */
@@ -314,7 +314,7 @@ function etapeDeReperage(get: Get, c: Combatant, cible: Combatant): BuiltCascade
   }, cat);
 }
 
-/** Le Test de `c` pour percer l'obscurité magique qu'a posée `lanceur`, au prix que dit son op `percer`. VDM 27 l.185 */
+/** Le Test de `c` pour percer l'obscurité magique qu'a posée `lanceur`, au prix que dit son op `percer`. VDM 27 l.183 */
 function etapeDesTenebres(get: Get, c: Combatant, lanceur: Combatant): BuiltCascadeStep | undefined {
   const etat = get(), cat = catalogueDu(etat), { skill, characteristic, difficulty, contre } = garanti(testDesTenebres(c, cat), c.id, 'Test des ténèbres');
   const teste = designeGaranti({ skill, characteristic }, c.id);

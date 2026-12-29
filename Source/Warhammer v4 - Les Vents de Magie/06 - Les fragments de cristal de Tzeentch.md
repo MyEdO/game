@@ -73,9 +73,7 @@ De retour à Ulthuan, Caledor ne réussit pas à convaincre le roi Aenarion de s
 
 **Le Grand Rituel**
 
-Les démons du Chaos exploitèrent cette fracture et rassemblèrent la plus grande horde jamais vue pour attaquer Ulthuan. Tous les elfes, à l'exception d'Aenarion devenu fou, savaient qu'aucune armée ne pourrait la contrer et se désespérèrent d'avoir définitivement perdu la
-
-guerre. La mort dans l'âme, Caledor décida seul de mettre en œuvre son plan et de faire venir les meilleurs sorciers d'Ulthuan sur l'Île des Morts, au centre de la Mer Intérieure.
+Les démons du Chaos exploitèrent cette fracture et rassemblèrent la plus grande horde jamais vue pour attaquer Ulthuan. Tous les elfes, à l'exception d'Aenarion devenu fou, savaient qu'aucune armée ne pourrait la contrer et se désespérèrent d'avoir définitivement perdu la guerre. La mort dans l'âme, Caledor décida seul de mettre en œuvre son plan et de faire venir les meilleurs sorciers d'Ulthuan sur l'Île des Morts, au centre de la Mer Intérieure.
 
 Les légions démoniaques manœuvrèrent pour interrompre le rituel des elfes et Caledor lança un appel désespéré à Aenarion pour qu'il leur vienne en aide. Tout semblait perdu, mais au moment critique il arriva, repoussa l'attaque démoniaque et se sacrifia pour que le rituel puisse être achevé. Caledor, lui, abandonna son âme pour s'intégrer au vortex.
 

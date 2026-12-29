@@ -114,7 +114,7 @@ function maxDeLaReserve(hero: Combatant, champ: Reserve, cat: Catalogue): number
     .reduce((s, attr) => s + sommeAttrMods(passiveMods(hero, cat), attr, hero, cat) + activeAttrSum(hero, attr), base);
 }
 
-/** Maximum de Points de Chance (de Fortune). LDB 17 l.41 ; LDB 10 l.160 ; CRB 116 l.35 */
+/** Maximum de Points de Chance (de Fortune). LDB 17 l.41 ; LDB 10 l.158 ; CRB 116 l.35 */
 export function fortuneMax(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return maxDeLaReserve(hero, 'fortune', cat);
 }
@@ -219,7 +219,7 @@ export function maximaDesReserves(hero: Combatant, cat: Catalogue = catalogueDuP
 }
 
 /** Reporte sur chaque réserve de `hero` la hausse de son maximum depuis `avant` (`maximaDesReserves` pris avant
- *  l'achat) : Chanceux, Obstiné, LDB 10 l.160. */
+ *  l'achat) : Chanceux, Obstiné, LDB 10 l.158. */
 export function reporterLaHausseDesMaxima(hero: Combatant, avant: Partial<Record<Reserve, number>>, cat: Catalogue = catalogueDuProcessus()): void {
   for (const [champ, max] of Object.entries(maximaDesReserves(hero, cat)) as [Reserve, number][]) {
     if (reserveEstFermee(hero, champ, cat)) continue;
@@ -231,7 +231,7 @@ export function reporterLaHausseDesMaxima(hero: Combatant, avant: Partial<Record
 interface AjoutDeCompetence { ref: RefASpecialisation; remise: number }
 
 /** Les Compétences qu'ajoute l'op `op` : l'emplacement `choix` désigné par la spécialisation `spec` du Talent qui la porte,
- *  ouvert sans elle, ou, `duLieu`, chaque Savoir des régions `ici` où se tient le porteur. LDB 10 l.70, l.745, l.891 ;
+ *  ouvert sans elle, ou, `duLieu`, chaque Savoir des régions `ici` où se tient le porteur. LDB 10 l.70, l.741, l.887 ;
  *  CRB 021 l.566 */
 function ajoutsDeLOp(op: Extract<OpPassive, { op: 'grantCareerSkill' }>, spec: string | undefined, ici: readonly string[]): AjoutDeCompetence[] {
   const { skill: { id, choix, ...reste }, remise = 0 } = op;
@@ -240,11 +240,11 @@ function ajoutsDeLOp(op: Extract<OpPassive, { op: 'grantCareerSkill' }>, spec: s
   return [{ ref: spec ? { id, spec } : { id, choix }, remise }];
 }
 
-/** Les ajouts de Compétences du Talent `t`, les Savoirs du lieu parmi `ici`. LDB 10 l.70, l.745, l.891 ; CRB 021 l.566 */
+/** Les ajouts de Compétences du Talent `t`, les Savoirs du lieu parmi `ici`. LDB 10 l.70, l.741, l.887 ; CRB 021 l.566 */
 const ajoutsDuTalent = (t: Pick<TalentInstance, 'talentId' | 'spec'>, cat: Catalogue, ici: readonly string[]): AjoutDeCompetence[] =>
   (entreeDe('talents', t.talentId, cat)?.passive ?? []).flatMap((op) => (op.op === 'grantCareerSkill' ? ajoutsDeLOp(op, t.spec, ici) : []));
 
-/** Compétences que le Talent `t` ajoute aux listes de carrière, où que se tienne son porteur. LDB 10 l.70, l.745, l.891 */
+/** Compétences que le Talent `t` ajoute aux listes de carrière, où que se tienne son porteur. LDB 10 l.70, l.741, l.887 */
 export const competencesAjouteesPar = (t: Pick<TalentInstance, 'talentId' | 'spec'>, cat: Catalogue = catalogueDuProcessus()): RefASpecialisation[] =>
   ajoutsDuTalent(t, cat, []).map(({ ref }) => ref);
 
@@ -260,7 +260,7 @@ export const careerSkillAdditions = (hero: Combatant, cat: Catalogue = catalogue
   ajoutsDeCompetence(hero, cat, ici).map(({ ref }) => ref);
 
 /** Talents que le Talent `talentId` ajoute aux listes de carrière (« Le Talent X est ajouté à la liste des Talents
- *  de n'importe laquelle de vos Carrière », LDB 10 l.467 — Flagellant → Frénésie). */
+ *  de n'importe laquelle de vos Carrière », LDB 10 l.465 — Flagellant → Frénésie). */
 export function talentsAjoutesPar(talentId: string, cat: Catalogue = catalogueDuProcessus()): RefASpecialisation[] {
   const out: RefASpecialisation[] = [];
   for (const op of entreeDe('talents', talentId, cat)?.passive ?? []) if (op.op === 'grantCareerTalent') out.push(op.talent);
@@ -303,7 +303,7 @@ export const talentsVendusParListe = (cat: Catalogue): Set<string> =>
   new Set([...collectionDuCatalogue('talents', cat), ...collectionDuCatalogue('traits', cat)]
     .flatMap((e) => listesDeTalents(e.passive ?? []).flatMap((l) => l.talents.map((t) => t.id))));
 
-/** Ajouts de carrière DÉPLIÉS en références désignées : un ajout à `choix` couvre son pool (LDB 10 l.467/745 ;
+/** Ajouts de carrière DÉPLIÉS en références désignées : un ajout à `choix` couvre son pool (LDB 10 l.465/741 ;
  *  EDOC 104 l.133). Lecture UNIQUE des ajouts, Compétences (`competenceEnCarriere`) comme Talents
  *  (`talentsAjoutesALaCarriere`). */
 export function deplierAjouts(ajouts: readonly RefASpecialisation[], kind: 'skill' | 'talent', cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
@@ -319,14 +319,14 @@ function ajoutCouvre(ajouts: readonly RefDesignee[], id: string, spec: string | 
   return ajouts.some((a) => a.id === id && memeSpecialisation(a.spec, spec));
 }
 
-/** LDB 10 l.70, l.745, l.891 */
+/** LDB 10 l.70, l.741, l.887 */
 export function competencesAjouteesALaCarriere(hero: Combatant, cat: Catalogue = catalogueDuProcessus(), ici: readonly string[] = []): RefDesignee[] {
   return deplierAjouts(careerSkillAdditions(hero, cat, ici), 'skill', cat);
 }
 
-/** Statut « en carrière » d'une Compétence (LDB 07 l.76 ; LDB 10 l.745) : un emplacement cumulé la couvre
+/** Statut « en carrière » d'une Compétence (LDB 07 l.76 ; LDB 10 l.741) : un emplacement cumulé la couvre
  *  (`inCareerStatus`), sinon un ajout de carrière déplié (`deplierAjouts`), Savoirs du lieu `ici` compris → `'ajout'`.
- *  `remise` : la plus haute des ajouts qui la couvrent, quand la Carrière la donnait déjà. LDB 10 l.745 ; CRB 021 l.566 */
+ *  `remise` : la plus haute des ajouts qui la couvrent, quand la Carrière la donnait déjà. LDB 10 l.741 ; CRB 021 l.566 */
 export function competenceEnCarriere(
   hero: Combatant,
   slots: CareerSlot[],

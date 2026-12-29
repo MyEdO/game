@@ -153,7 +153,7 @@ describe('Le choix se fait au lancer, une fois', () => {
     expect(laide.lancer('forge-de-chamon', 'c').map((o) => o.id)).toEqual(atouts);
   });
 
-  it.each([['metal', ['pratique'], ['defaut/laid']], [undefined, [], []]] as const)('Forge de Chamon : une arme de matière %s reçoit %j et rend %j (LDB 48 l.446)', (matiere, recus, rendus) => {
+  it.each([['metal', ['pratique'], ['defaut/laid']], [undefined, [], []]] as const)('Forge de Chamon : une arme de matière %s reçoit %j et rend %j (LDB 48 l.444)', (matiere, recus, rendus) => {
     const arme = armer({ id: 'laid' });
     arme.items![0].matiere = matiere;
     const { lancer, jouer, qui } = auCombat(arme);

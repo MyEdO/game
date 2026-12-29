@@ -1,5 +1,5 @@
 /**
- * Sans Peur (Ennemi) — LDB 10 l.1051 : « Avec un seul Test de Calme Accessible (+20), vous pouvez
+ * Sans Peur (Ennemi) — LDB 10 l.1047 : « Avec un seul Test de Calme Accessible (+20), vous pouvez
  * IGNORER les effets … de Peur ou de Terreur de l'ennemi spécifié ». Ce n'est PAS une immunité
  * automatique (l'ancien comportement). On vérifie ici la mécanique RAW au niveau moteur :
  *  - le Test passe à Accessible (+20) ;
@@ -42,7 +42,7 @@ const mk = (o: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
   weapons: [], armour: {} as never, skills: [], talents: [], movement: 4, wounds: blessuresDeBase(10), ...o,
 }) as Combatant);
 
-describe('Sans Peur (Ennemi) — Test de Calme Accessible (+20), un seul Test (LDB 10 l.1051)', () => {
+describe('Sans Peur (Ennemi) — Test de Calme Accessible (+20), un seul Test (LDB 10 l.1047)', () => {
   it('le Test allégé a une seule source, `psychTest(kind, sansPeur)` : Accessible (+20) pour la Peur et la Terreur', () => {
     for (const kind of ['peur', 'terreur'] as const) {
       expect(psychTest(kind, true, cat).difficulty).toBe('accessible');
@@ -83,7 +83,7 @@ describe('Sans Peur (Ennemi) — Test de Calme Accessible (+20), un seul Test (L
     expect(sousPeur(sansTalent.psychState!.find((p) => p.type === 'peur')!)).toBe(true);
   });
 
-  it('Sans Peur RÉUSSI ignore la Peur d’un seul Test ; RATÉ, le Test étendu reprend (LDB 10 l.1051 ; LDB 21 l.25)', () => {
+  it('Sans Peur RÉUSSI ignore la Peur d’un seul Test ; RATÉ, le Test étendu reprend (LDB 10 l.1047 ; LDB 21 l.25)', () => {
     expect(pasDePeur(0, { success: true, sl: 1, isDouble: false }, 3, true, cat)).toEqual({ calmeDR: 3, surmontee: true, echoue: false });
     expect(pasDePeur(0, { success: false, sl: -2, isDouble: false }, 3, true, cat)).toEqual({ calmeDR: 0, surmontee: false, echoue: false });
     expect(pasDePeur(0, { success: false, sl: -2, isDouble: false }, 0, true, cat), 'une Peur 0 : le Test étendu la surmonte').toEqual({ calmeDR: 0, surmontee: true, echoue: false });

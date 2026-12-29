@@ -249,7 +249,7 @@ export function effectSourcesOf(
     if (fiche) out.push(fiche);
     out.push(...sourcesDesDons(donsDesObjets[i]));
   }
-  // Traits du porteur que rien ne suspend (EDOC 103 l.60), puis ceux que confère l'attaque de la touche (`Weapon.traitsConferes`, ZI 15 l.19, l.21) :
+  // Traits du porteur que rien ne suspend (EDOC 103 l.60), puis ceux que confère l'attaque de la touche (`Weapon.traitsConferes`, ZI 15 l.19) :
   // un Trait conféré ne tire qu'aux touches de l'attaque qui le confère.
   out.push(...effetsDesTraits([...(actor.traits ?? []).filter((t) => !traitSuspendu(actor, t.id) && !traitTu(actor, t) && !sourceSuspended(actor, { category: 'traits', id: t.id })), ...(weapon?.traitsConferes ?? [])], cat));
   // L'argument et l'Indice de l'instance (`Taillade (1A)` → 1) PARAMÈTRENT les effets de la qualité comme l'arg/l'Indice
@@ -281,7 +281,7 @@ export function effectSourcesOf(
 }
 
 /** Un effet de période `tousLes` joue-t-il au terme de `rounds` Rounds depuis la pose de ce qui le porte ? Sans période en Rounds, toujours.
- *  LDB 16 l.74 ; LDB 48 l.296 ; CRB 042 l.73, l.103 */
+ *  LDB 16 l.74 ; LDB 48 l.294 ; CRB 042 l.73, l.103 */
 const aSaPeriode = (tousLes: TriggeredEffect['tousLes'], rounds: number | undefined, porteur: Combatant, cat: Catalogue): boolean =>
   tousLes == null || estPeriodeDHorloge(tousLes) || (!!rounds && rounds % Math.max(1, valeurSansTirage(tousLes, porteur, cat)) === 0);
 
@@ -427,7 +427,7 @@ export function exposeChaqueJour(get: Get, c: Combatant): boolean {
 /** Les sources d'effet déclenché des Traits `traits`, portés ou conférés par une attaque : les effets de chaque
  *  Trait paramétrés par son instance (`withArg`) et tamponnés de leur provenance (`withSource`). SOURCE UNIQUE de
  *  la composition « Trait → effets », lue par `effectSourcesOf` et par les effets d'une manœuvre
- *  (`applyManeuverEffects`). ZI 15 l.19, l.21 */
+ *  (`applyManeuverEffects`). ZI 15 l.19 */
 export function effetsDesTraits(traits: readonly TraitInstance[], cat: Catalogue): TriggerSource[] {
   return traits.flatMap((tr) => {
     const d = entreeDe('traits', tr.id, cat);
@@ -646,7 +646,7 @@ export interface TriggerCtx {
   /** L'emplacement de coque touché (`OpsCtx.emplacement`). EER 014 l.49 */
   emplacement?: string;
   /** DR du Test d'Incantation dont naît l'effet joué : celui de l'effet actif qui le porte, ou du Sort qui touche.
-   *  VDM 63 l.271 ; LDB 48 l.106 */
+   *  VDM 63 l.267 ; LDB 48 l.106 */
   drDIncantation?: OpsCtx['drDIncantation'];
   /** Le sort lancé qui cause l'événement (`onZeroWounds`, `onDeath`, `onMutation`) — alimente la Condition `parCeSort`.
    *  EDOC 104 l.52, l.78 */
@@ -995,7 +995,7 @@ export function riderDesAttributs(get: Get, set: SetFn, caster: Combatant, spell
  *  Un effet dont le Flow est un nœud `test` ET pour lequel `ctx.set` est fourni (hook
  *  `onGainCondition`) est ROUTÉ vers la voie cadence-aware (jamais la branche succès silencieuse).
  *  Un Flow qui accorde une attaque gratuite (`flowHasFreeAttack`) n'est joué ici que pour une manœuvre (`ctx.frappes`) ;
- *  sinon son seul émetteur est `resolveFreeAttacks` (combat/gratuites), qui tient le tiers visé (LDB 10 l.500). */
+ *  sinon son seul émetteur est `resolveFreeAttacks` (combat/gratuites), qui tient le tiers visé (LDB 10 l.498). */
 export function applyTriggeredEffects(
   get: Get, actor: Combatant, effects: TriggeredEffect[], trigger: EffectTrigger, ctx: TriggerCtx,
 ): EntreeDuJournal[] {
@@ -1107,7 +1107,7 @@ export function exercerSurLaCible(
 /** Les `declenches` des sorts lancés dont dépend l'événement que vit `actor` : celui qui le cause (`ctx.cause`) et ceux qui
  *  tiennent un pion de ses États (`sortsDesEtatsDe`), une fois par lanceur, au DR de leur lancer ; ce que cause un État dû à un
  *  sort, ce sort le cause. EDOC 104 l.52, l.78, l.171 ;
- *  VDM 63 l.271 */
+ *  VDM 63 l.267 */
 function declenchesDesSorts(get: Get, actor: Combatant, trigger: EffectTrigger, ctx: TriggerCtx, cat: Catalogue): EntreeDuJournal[] {
   const parEtat = sortsDesEtatsDe(actor);
   const candidats = [...(ctx.cause?.lancer ? [ctx.cause] : []), ...parEtat.flatMap(([, sorts]) => sorts)];
@@ -1136,7 +1136,7 @@ export function fireTriggers(get: Get, actor: Combatant, trigger: EffectTrigger,
   const cat = catalogueDu(etat);
   const lines = effectsOf(actor, objetDuNarratif(etat.campaignNarratif, cat), ctx.weapon, cat)
     .flatMap(({ effects, actif }) => (effects.some((e) => e.trigger === trigger)
-      ? applyTriggeredEffects(get, actor, effects, trigger, { ...ctx, actif, ...(actif?.drDIncantation === undefined ? {} : { drDIncantation: actif.drDIncantation }) }) : [])); // VDM 63 l.271
+      ? applyTriggeredEffects(get, actor, effects, trigger, { ...ctx, actif, ...(actif?.drDIncantation === undefined ? {} : { drDIncantation: actif.drDIncantation }) }) : [])); // VDM 63 l.267
   lines.push(...declenchesDesSorts(get, actor, trigger, ctx, cat));
   lines.push(...fireConditionEffects(get, actor, trigger, ctx)); // États dispatchés EXACTEMENT comme Traits
   lines.push(...firePsychEffects(get, actor, trigger, ctx)); // états PSY (Frénésie…) — MÊME folding générique
@@ -1282,7 +1282,7 @@ export function sourcesDEtats(actor: Combatant, cat: Catalogue = catalogueDuProc
     const reduce = pionsIgnores(actor, cond.id, 'finDeRound', cat);
     // Part DÉRIVÉE du pion (`derivedFrom.stacks`, socle #1599) : un fait passif vivant la porte, donc elle n'est ni
     // récupérable ni dissipable (`retireEtat` y est déjà inerte). D'un pion ENTIÈREMENT dérivé, seul le GAIN joue ses
-    // effets : ceux de sa récupération rouleraient un Test qui ne peut rien lever (#1695, LDB 48 l.495 ; CRB 042 l.119).
+    // effets : ceux de sa récupération rouleraient un Test qui ne peut rien lever (#1695, LDB 48 l.493 ; CRB 042 l.119).
     // Un pion NATIF posé par-dessus reste, lui, pleinement joué, sur sa part native seule.
     const derive = cond.derivedFrom?.stacks ?? 0;
     const natifs = (cond.value ?? 1) - derive;

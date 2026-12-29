@@ -64,7 +64,7 @@ export function decalerLeStatut(statut: Status, delta: number): Status {
 
 type MetierIllegal = NonNullable<EntreeDuDataset<'talents'>['metierIllegal']>;
 
-/** Les métiers illégaux que donnent les Talents de `c`, et le niveau de chacun. LDB 10 l.287 */
+/** Les métiers illégaux que donnent les Talents de `c`, et le niveau de chacun. LDB 10 l.285 */
 export const metiersIllegaux = (c: Combatant, cat: Catalogue): { metier: MetierIllegal; niveau: number }[] =>
   effectiveTalents(c, cat).flatMap((t) => { const metier = entreeDe('talents', t.talentId, cat)?.metierIllegal; return metier ? [{ metier, niveau: t.times ?? 1 }] : []; });
 
@@ -72,7 +72,7 @@ export const metiersIllegaux = (c: Combatant, cat: Catalogue): { metier: MetierI
 export const reserveChezLesSiens = (c: Pick<Combatant, 'species'>, metier: MetierIllegal, cat: Catalogue): MetierIllegal['auChoixChezLesSiens'] | undefined =>
   (regleActive(metier.auChoixChezLesSiens.rule.id, cat) && entreeDe('species', c.species, cat)?.refChar.id === metier.auChoixChezLesSiens.race.id ? metier.auChoixChezLesSiens : undefined);
 
-/** Le public `devant` tient-il `c` pour un criminel, d'un Statut inférieur au sien ? LDB 10 l.146, l.300 ; DPG 20 l.53 */
+/** Le public `devant` tient-il `c` pour un criminel, d'un Statut inférieur au sien ? LDB 10 l.144, l.298 ; DPG 20 l.53 */
 const malVuDe = (c: Combatant, devant: readonly string[], cat: Catalogue): boolean => {
   const enEst = (groupes: readonly string[]) => groupes.some((g) => groupMatch(g, devant, cat));
   return metiersIllegaux(c, cat).some(({ metier }) => !enEst(metier.entreSoi) && !enEst(reserveChezLesSiens(c, metier, cat)?.aupresDe ?? [])
@@ -83,7 +83,7 @@ const malVuDe = (c: Combatant, devant: readonly string[], cat: Catalogue): boole
  *  (`echelonMod`), jusqu'au plus bas, relevé au plus haut `plancher`. Un passif à `groupes` ne compte que devant un public
  *  `devant` (les ids de ses Groupes) qui en est ; un public qui le tient pour un criminel (`malVuDe`) lui compte un
  *  Échelon de moins, et au plus bas aucun Standing. SEUL lecteur du Statut d'un personnage. LDB 08 l.101, LDB 23 l.232 ;
- *  CRB 048 l.206 ; DPG 19 l.101 ; LDB 10 l.300 */
+ *  CRB 048 l.206 ; DPG 19 l.101 ; LDB 10 l.298 */
 export function actorStatus(c: Combatant, cat: Catalogue = catalogueDuProcessus(), devant?: readonly string[]): Status {
   const mods = passiveMods(c, cat).flatMap(({ op }) => (op.op === 'statusMod' && (!op.groupes || op.groupes.some((g) => groupMatch(g, devant ?? [], cat))) ? [op] : []));
   const { tier, standing } = decalerLeStatut(statutTenu(c, cat), mods.reduce((s, op) => s + valeurSansTirage(op.amount, c, cat), 0));
@@ -105,17 +105,17 @@ export function statutAuTest(c: Combatant, competence: string, cat: Catalogue = 
 /** Le sens où une Activité change le Statut d'un héros. DSLF 040 l.37 */
 export type SensDuStatut = 'relever' | 'rabaisser';
 
-/** Les instances des Talents de `c` qui lui prêtent une identité (`TalentData.identite`). LDB 10 l.570 */
+/** Les instances des Talents de `c` qui lui prêtent une identité (`TalentData.identite`). LDB 10 l.568 */
 const talentsDIdentite = (c: Pick<Combatant, 'talents'>, cat: Catalogue) => c.talents.filter((x) => entreeDe('talents', x.talentId, cat)?.identite);
 
 /** Les identités qu'un Talent de `c` lui prête (`TalentData.identite`), à l'interlude seulement sous `interlude` : la Carrière
- *  de sa spécialisation, au Niveau que `c` tient dans la sienne (valeur maison). LDB 10 l.570 ; CRB 021 l.574-576 */
+ *  de sa spécialisation, au Niveau que `c` tient dans la sienne (valeur maison). LDB 10 l.568 ; CRB 021 l.574-576 */
 export const identitesDuTalent = (c: Pick<Combatant, 'talents' | 'careerLevel'>, cat: Catalogue, interlude = false): NiveauDeCarriere[] =>
   talentsDIdentite(c, cat).filter((x) => !interlude || entreeDe('talents', x.talentId, cat)?.identite === 'interlude').flatMap((x) => niveauTenu({ career: x.spec, careerLevel: c.careerLevel }, cat) ?? []);
 
 /** Les Statuts d'emprunt que `c` peut compter à un Test social dans la région de lignée `ici` : ceux de ses identités
  *  établies là (op `identiteDEmprunt`), partout s'il en a le Talent, et ceux que ce Talent lui prête (`identitesDuTalent`).
- *  LDB 10 l.568-570 ; DSLF 040 l.29 */
+ *  LDB 10 l.566-568 ; DSLF 040 l.29 */
 export function identitesDEmprunt(c: Pick<Combatant, 'activeEffects' | 'talents' | 'careerLevel'>, ici: readonly IdDeRegion[], cat: Catalogue): Status[] {
   const partout = talentsDIdentite(c, cat).length > 0;
   return [

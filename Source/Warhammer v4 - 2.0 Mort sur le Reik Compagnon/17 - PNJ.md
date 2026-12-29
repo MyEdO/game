@@ -44,9 +44,7 @@ Armure (Veste de cuir) 1
 
 2d10 pistoles d'argent chacun
 
-\*Karl et Hans ont tous les deux été réduits à zéro Points
-
-de Blessure.
+\*Karl et Hans ont tous les deux été réduits à zéro Points de Blessure.
 
 #### **« Graf » Orlok**
 

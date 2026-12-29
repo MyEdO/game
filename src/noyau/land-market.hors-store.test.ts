@@ -180,7 +180,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 40)', () => {
     expect(partyMoneyTotal(get).gold).toBeGreaterThan(before);
   });
 
-  it('l’achat de cargaison : Marchandage gagné de 6 DR ou plus par un Négociateur → remise de 30 % (LDB 59 l.43, LDB 10 l.818 ; arbitrage #2547)', () => {
+  it('l’achat de cargaison : Marchandage gagné de 6 DR ou plus par un Négociateur → remise de 30 % (LDB 59 l.43, LDB 10 l.814 ; arbitrage #2547)', () => {
     const meneur = get().party[0];
     meneur.talents = [...meneur.talents, { talentId: 'negociateur', times: 1 }];
     meneur.skills = [...meneur.skills.filter((sk) => sk.id !== 'marchandage'), { id: 'marchandage', advances: 60 } as never];
@@ -193,7 +193,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 40)', () => {
     expect(before - partyMoneyTotal(get).gold).toBe(140); // 20 Enc × 10 CO × 0,7
   });
 
-  it('la vente de cargaison : un Négociateur qui gagne de moins de 6 DR monte la mise à prix de 20 % (LDB 59 l.43, LDB 10 l.818 ; arbitrage #2547)', () => {
+  it('la vente de cargaison : un Négociateur qui gagne de moins de 6 DR monte la mise à prix de 20 % (LDB 59 l.43, LDB 10 l.814 ; arbitrage #2547)', () => {
     const meneur = get().party[0];
     meneur.talents = [...meneur.talents, { talentId: 'negociateur', times: 1 }];
     meneur.skills = [...meneur.skills.filter((sk) => sk.id !== 'marchandage'), { id: 'marchandage', advances: 60 } as never];

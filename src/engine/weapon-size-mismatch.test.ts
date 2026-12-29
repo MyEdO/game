@@ -89,7 +89,7 @@ describe('sizeFor — pénalité de Taille (ADE II 12 l.108)', () => {
     const lignes = lignesDAttaque(attacker('grande'), weapon());
     expect(ligneDe(lignes, PAS_A_SA_TAILLE)?.value).toBe(-20);
   });
-  it("arme SANS `sizeFor` maniée par un porteur PLUS PETIT que la Moyenne (halfling, Taille Petite) : aucune ligne — la LDB (Talent Petit, LDB 10 l.939-943) est muette sur une pénalité d'équipement ordinaire", () => {
+  it("arme SANS `sizeFor` maniée par un porteur PLUS PETIT que la Moyenne (halfling, Taille Petite) : aucune ligne — la LDB (Talent Petit, LDB 10 l.935-939) est muette sur une pénalité d'équipement ordinaire", () => {
     const lignes = lignesDAttaque(attacker('petite'), weapon());
     expect(ligneDe(lignes, PAS_A_SA_TAILLE)).toBeUndefined();
   });

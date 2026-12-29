@@ -141,7 +141,7 @@ export function dureeDuLancer(get: Get, caster: Combatant, spell: SortJoue, sl: 
 }
 
 /** Ce que dure une zone posée par le Sort `spell` lancé pour `duree` : autant que lui, le Round d'un Sort instantané, ou sans échéance
- *  pour une durée spéciale. LDB 47 l.15 ; VDM 63 l.273 ; LDB 48 l.252 */
+ *  pour une durée spéciale. LDB 47 l.15 ; VDM 63 l.269 ; LDB 48 l.250 */
 export const dureeDeLaZone = (spell: SortJoue, duree: ReturnType<typeof dureeDuLancer>): Duration =>
   Object.keys(duree).length || spell.duration?.kind === 'special' ? durationFromCtx(duree) : { scale: 'rounds', left: 1 };
 
@@ -365,7 +365,7 @@ export function effetsDuProjectile(get: Get, set: SetFn, { touche: ch, lieu, inf
     }));
   };
   if (spellOps(spell.effects, 'target').length) lignes.push(...jouerLesEffets(spellFlowFor(spell.effects, 'target')));
-  // Les ops du lanceur que mesurent les Blessures infligées se jouent touche par touche. LDB 48 l.512, l.570 ; CRB 071 l.87
+  // Les ops du lanceur que mesurent les Blessures infligées se jouent touche par touche. LDB 48 l.510, l.568 ; CRB 071 l.87
   const opsDuDrain = spellOps(spell.effects, 'caster').filter((o) => o.op === 'lifeSteal' || o.op === 'gainFocus');
   if (opsDuDrain.length) lignes.push(...applyOps(caster, opsDuDrain, { idNeuf: get().forgerUnId, caster, auteurId: caster.id, catalogue: get().catalogue, label: spell.label, woundsDealt: infligees, sourceSpellId: spell.id, source: sourceDuLancer(caster.id, spell, mres.sl) }));
   if (infligees > 0) lignes.push(...reactionsALaPerte(get, set, cible, infligees, types));
@@ -383,7 +383,7 @@ export function nouvelleLocalisationDuProjectile(touche: ToucheDeProjectile, cib
 
 /** Ce qui retient le Sort `spell` de `caster` d'atteindre `cible`, FILTRE UNIQUE par cible de tout lancement, Projectile
  *  ou non : la portée que seule une option non prise atteignait (`horsDePortee`, CRB 072 l.148), le contact manqué (`contactManque`, LDB 46 l.108), l'opposition remportée (`resiste`), la Prière interdite (LDB 40 l.64), l'immunité au Sort (VDM 80 l.16,
- *  VDM 80 l.53 ; ZI 35 l.27 ; RM 06 l.119-121), le NI sous la Résistance à la Magie (LDB 85 l.302 ; LDB 10 l.1026 ; LDB 46 l.24). Rend ses lignes
+ *  VDM 80 l.53 ; ZI 35 l.27 ; RM 06 l.119-121), le NI sous la Résistance à la Magie (LDB 85 l.302 ; LDB 10 l.1022 ; LDB 46 l.24). Rend ses lignes
  *  et le modificateur de DR de la Résistance ; une cible qu'il n'atteint pas n'a ni effet ni fenêtre de Destin. #6166 */
 export function atteinteDuSort(
   get: Get, caster: Combatant, spell: SpellData, cible: Combatant,
@@ -405,7 +405,7 @@ export function atteinteDuSort(
 }
 
 /** L'attribut de Domaine du Sort `s`, qui a coûté `blessures` à sa cible, puis le cœur du vortex qui le porte ; le Projectile
- *  qu'émet le Sort porte déjà l'attribut de sa touche. VDM 63 l.307 */
+ *  qu'émet le Sort porte déjà l'attribut de sa touche. VDM 63 l.301 */
 export function effetsDuDomaineEtDuCoeur(get: Get, set: SetFn, s: SortSurLaCible, blessures: number): EntreeDuJournal[] {
   const caster = actorIn(get(), s.casterId);
   const cible = actorIn(get(), s.targetId);
@@ -425,7 +425,7 @@ export const jouerLeFlowDuSort = (get: Get, set: SetFn, caster: Combatant, cible
 }));
 
 type OpDeChaine = Extract<GameOp, { op: 'chain' }>;
-/** L'op `chain` du Sort, jouée par le lanceur. LDB 47 l.340 ; CRB 070 l.467 */
+/** L'op `chain` du Sort, jouée par le lanceur. LDB 47 l.338 ; CRB 070 l.467 */
 export const opDeChaine = (spell: Pick<SortJoue, 'effects'>): OpDeChaine | undefined => spellOps(spell.effects, 'caster').find((o): o is OpDeChaine => o.op === 'chain');
 
 type MesuresDuRebond = Pick<RebondDeChaine, 'hopTiles' | 'initialRange' | 'ligne'>;
@@ -443,7 +443,7 @@ export function mesuresDuRebond(get: Get, caster: Combatant, spell: SortJoue, ch
 }
 
 /** La cible du prochain rebond de `spell` : la plus proche de `prev`, de tout camp, ni touchée ni le lanceur, et que le dieu du
- *  lanceur ne protège pas (LDB 40 l.25-31) ; sur une ligne, la première qu'elle traverse au-delà de `prev`. LDB 47 l.340 ; LDB 48 l.43 ; CRB 070 l.467 */
+ *  lanceur ne protège pas (LDB 40 l.25-31) ; sur une ligne, la première qu'elle traverse au-delà de `prev`. LDB 47 l.338 ; LDB 48 l.43 ; CRB 070 l.467 */
 export function prochainRebond(get: Get, caster: Combatant, prev: Combatant, touchees: readonly string[], mesures: MesuresDuRebond, spell: SortJoue): Combatant | undefined {
   const { battle, scene, gameTime, catalogue } = get();
   if (!battle || !prev.pos) return undefined;
@@ -589,7 +589,7 @@ export function resteDuBatiment({ battle, scene, catalogue: cat }: Pick<Jeu, 'sc
 }
 
 /** Un Sort qui n'agit qu'après sa pose : sur ce que ses zones couvrent (`toucheApresSaPose`), ou à son impact différé.
- *  VDM 10 l.78 ; VDM 45 l.232 ; LDB 48 l.147 ; CRB 071 l.237 */
+ *  VDM 10 l.78 ; VDM 45 l.230 ; LDB 48 l.147 ; CRB 071 l.237 */
 export const agitApresSaPose = (spell: SortJoue): boolean => !!spell.impactDiffere || toucheApresSaPose(spell.effects);
 
 /** Pose au point `pose` la zone de l'impact différé du lancer `lancer`, visible jusqu'à lui. LDB 48 l.147-149 ; CRB 071 l.237-239 */

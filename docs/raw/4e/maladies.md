@@ -49,7 +49,7 @@
 1. **Tu t'exposes** : fais le Test écrit à « Contraction ». Réussi, tu n'as rien. (LDB 20 l.11)
 2. **Raté : l'Incubation.** Tu ne sens encore rien. (LDB 20 l.12)
 3. **Puis la Durée** : tu subis tous les Symptômes. (LDB 20 l.13, LDB 20 l.14)
-4. **À la fin de la Durée**, tu es guéri. Si la maladie est *Persistante*, fais d'abord le Test de ce Symptôme. (LDB 20 l.13, LDB 20 l.200)
+4. **À la fin de la Durée**, tu es guéri. Si la maladie est *Persistante*, fais d'abord le Test de ce Symptôme. (LDB 20 l.13, LDB 20 l.194)
 
 ### Preuves
 
@@ -83,7 +83,7 @@ Chaque maladie est définie par les champs suivants :
 
 ## Litanie de la Pestilence — 9 maladies LDB
 
-**Sources RAW** : `LDB 20 l.19-128`
+**Sources RAW** : `LDB 20 l.19-123`
 
 ### Règle
 
@@ -106,50 +106,50 @@ Chaque maladie est définie par les champs suivants :
 - **Contraction** : Test de Résistance Accessible (+20), après avoir été blessé par un rongeur ou un skaven *Infecté*. Test de Résistance Facile (+40), si quelque chose d'infecté a touché ta bouche. (LDB 20 l.51)
 - **Incubation** : 3d10 + 5 jours. (LDB 20 l.54)
 - **Durée** : 3d10 + 10 jours. (LDB 20 l.54)
-- **Symptômes** : *Blessé*, *Convulsions*, *Démangeaisons*, *Fièvre*, *Malaise*, *Persistant* (Accessible). (LDB 20 l.56, LDB 20 l.58)
+- **Symptômes** : *Blessé*, *Convulsions*, *Démangeaisons*, *Fièvre*, *Malaise*, *Persistant* (Accessible). (LDB 20 l.56)
 
 #### Maladies › Flux sanglant
 
-- **Contraction** : Test d'Endurance Facile (+40), après avoir avalé quelque chose d'infecté. (LDB 20 l.64, LDB 20 l.66)
-- **Incubation** : 2d10 jours. (LDB 20 l.68)
-- **Durée** : 1d10 jours. (LDB 20 l.68)
-- **Symptômes** : *Fièvre*, *Intoxication alimentaire* (Grave), *Malaise*, *Nausée*, *Persistant* (Intermédiaire). (LDB 20 l.70, LDB 20 l.72)
+- **Contraction** : Test d'Endurance Facile (+40), après avoir avalé quelque chose d'infecté. (LDB 20 l.62, LDB 20 l.64)
+- **Incubation** : 2d10 jours. (LDB 20 l.66)
+- **Durée** : 1d10 jours. (LDB 20 l.66)
+- **Symptômes** : *Fièvre*, *Intoxication alimentaire* (Grave), *Malaise*, *Nausée*, *Persistant* (Intermédiaire). (LDB 20 l.68)
 
 #### Maladies › Infection du sang
 
-- **Contraction** : elle suit une autre maladie, ou une Blessure critique. (LDB 20 l.78, LDB 20 l.80)
-- **Incubation** : aucune. (LDB 20 l.80)
-- **Durée** : 1d10 jours. (LDB 20 l.82)
-- **Symptômes** : *Fièvre* (Grave), *Malaise*, *Toxine*. (LDB 20 l.84)
+- **Contraction** : elle suit une autre maladie, ou une Blessure critique. (LDB 20 l.74, LDB 20 l.76)
+- **Incubation** : aucune. (LDB 20 l.76)
+- **Durée** : 1d10 jours. (LDB 20 l.78)
+- **Symptômes** : *Fièvre* (Grave), *Malaise*, *Toxine*. (LDB 20 l.80)
 
 #### Maladies › Infection mineure
 
-- **Contraction** : Test de Résistance Très Facile (+60), après un combat où tu as reçu une Blessure critique. (LDB 20 l.90) <!-- 4e et 5e -->
-- **Incubation** : 1d10 jours. (LDB 20 l.92) <!-- 4e et 5e -->
-- **Durée** : 1d10 jours. (LDB 20 l.92) <!-- 4e et 5e -->
-- **Symptômes** : *Blessé*, *Malaise*, *Persistant* (Facile). (LDB 20 l.94) <!-- 4e et 5e -->
+- **Contraction** : Test de Résistance Très Facile (+60), après un combat où tu as reçu une Blessure critique. (LDB 20 l.86) <!-- 4e et 5e -->
+- **Incubation** : 1d10 jours. (LDB 20 l.88) <!-- 4e et 5e -->
+- **Durée** : 1d10 jours. (LDB 20 l.88) <!-- 4e et 5e -->
+- **Symptômes** : *Blessé*, *Malaise*, *Persistant* (Facile). (LDB 20 l.90) <!-- 4e et 5e -->
 
 #### Maladies › Peste noire
 
-- **Contraction** : Test de Résistance Accessible (+20), à chaque heure entamée dans la zone infectée, ou au contact de fluides infectés. (LDB 20 l.100)
-- **Incubation** : 1d10 minutes. (LDB 20 l.102)
-- **Durée** : 3d10 jours. (LDB 20 l.102)
-- **Symptômes** : *Bubons*, *Fièvre*, *Gangrène*, *Malaise*, *Toxine*. (LDB 20 l.104)
+- **Contraction** : Test de Résistance Accessible (+20), à chaque heure entamée dans la zone infectée, ou au contact de fluides infectés. (LDB 20 l.96)
+- **Incubation** : 1d10 minutes. (LDB 20 l.98)
+- **Durée** : 3d10 jours. (LDB 20 l.98)
+- **Symptômes** : *Bubons*, *Fièvre*, *Gangrène*, *Malaise*, *Toxine*. (LDB 20 l.100)
 
 #### Maladies › Vérole du Tanneur
 
-- **Contraction** : Test de Résistance Facile (+40), après avoir touché un animal, une peau ou un cadavre infectés. (LDB 20 l.110)
-- **Incubation** : 1d10 jours. (LDB 20 l.112)
-- **Durée** : 5d10 jours. (LDB 20 l.112)
-- **Symptômes** : *Démangeaisons*, *Persistant* (Intermédiaire). (LDB 20 l.114)
+- **Contraction** : Test de Résistance Facile (+40), après avoir touché un animal, une peau ou un cadavre infectés. (LDB 20 l.106)
+- **Incubation** : 1d10 jours. (LDB 20 l.108)
+- **Durée** : 5d10 jours. (LDB 20 l.108)
+- **Symptômes** : *Démangeaisons*, *Persistant* (Intermédiaire). (LDB 20 l.110)
 
 #### Maladies › Vérole urticante
 
-- **Contraction** : Test de Résistance Accessible (+20), quand tu touches un malade, ou à chaque heure près de quelqu'un qui tousse. (LDB 20 l.121)
-- **Incubation** : 1d10 jours. (LDB 20 l.123)
-- **Durée** : 1d10 + 7 jours. (LDB 20 l.123)
-- **Symptômes** : *Démangeaisons*, *Toux et éternuements*. (LDB 20 l.125)
-- **Une seule fois** : qui l'a eue ne l'attrape plus. (LDB 20 l.127, LDB 20 l.129)
+- **Contraction** : Test de Résistance Accessible (+20), quand tu touches un malade, ou à chaque heure près de quelqu'un qui tousse. (LDB 20 l.117)
+- **Incubation** : 1d10 jours. (LDB 20 l.119)
+- **Durée** : 1d10 + 7 jours. (LDB 20 l.119)
+- **Symptômes** : *Démangeaisons*, *Toux et éternuements*. (LDB 20 l.121)
+- **Une seule fois** : qui l'a eue ne l'attrape plus. (LDB 20 l.123)
 
 ### Preuves
 
@@ -169,7 +169,7 @@ Chaque maladie est définie par les champs suivants :
 | `verole-du-tanneur` | Vérole du Tanneur | Résistance Facile (+40) après contact avec animal/peau/cadavres infectés | 1d10 j | 5d10 j | démangeaisons, persistant (Intermédiaire) |
 | `verole-urticante` | Vérole Urticante | Résistance Accessible (+20) au toucher d'une personne infectée, ou par toux/éternuement (1 Test/heure) | 1d10 j | 1d10+7 j | démangeaisons, toux et éternuements |
 
-**Effet permanent — Vérole Urticante** (`LDB 20 l.127-129`) : « vous ne pouvez pas l'attraper une seconde fois, si vous l'avez déjà contractée dans le passé. »
+**Effet permanent — Vérole Urticante** (`LDB 20 l.123-125`) : « vous ne pouvez pas l'attraper une seconde fois, si vous l'avez déjà contractée dans le passé. »
 
 ---
 
@@ -201,7 +201,7 @@ Chaque maladie est définie par les champs suivants :
 
 ---
 
-#### Fièvre du Rongeur (`LDB 20 l.47-58`)
+#### Fièvre du Rongeur (`LDB 20 l.47-56`)
 
 **Contraction :** sur un échec d'un Test de **Résistance Accessible (+20)** après un combat où vous avez été blessé par des rongeurs (dont les skavens) possédant le Trait Infecté, ou sur un échec d'un Test de **Résistance Facile (+40)** après qu'une source infectée est entrée en contact avec votre bouche.
 
@@ -213,7 +213,7 @@ Chaque maladie est définie par les champs suivants :
 
 ---
 
-#### Flux Sanglant (`LDB 20 l.61-71`)
+#### Flux Sanglant (`LDB 20 l.60-68`)
 
 **Contraction :** sur un échec d'un Test d'**Endurance Facile (+40)** après avoir ingéré de la matière infectée.
 
@@ -225,7 +225,7 @@ Chaque maladie est définie par les champs suivants :
 
 ---
 
-#### Infection du Sang (`LDB 20 l.75-82`)
+#### Infection du Sang (`LDB 20 l.71-78`)
 
 **Contraction :** c'est le développement d'une autre maladie, ou cela intervient après une Blessure critique.
 
@@ -237,7 +237,7 @@ Chaque maladie est définie par les champs suivants :
 
 ---
 
-#### Infection Mineure (`LDB 20 l.86-91`)
+#### Infection Mineure (`LDB 20 l.82-87`)
 
 **Contraction :** sur un échec d'un Test de **Résistance Très Facile (+60)** après un combat où vous avez subi une **Blessure critique**.
 
@@ -249,7 +249,7 @@ Chaque maladie est définie par les champs suivants :
 
 ---
 
-#### Peste Noire (`LDB 20 l.93-104`)
+#### Peste Noire (`LDB 20 l.89-100`)
 
 **Contraction :** effectuer un Test de **Résistance Accessible (+20)** pour chaque heure entamée passée dans la zone infectée, ou lorsque vous vous retrouvez en présence de fluides infectés.
 
@@ -261,7 +261,7 @@ Chaque maladie est définie par les champs suivants :
 
 ---
 
-#### Vérole du Tanneur (`LDB 20 l.107-112`)
+#### Vérole du Tanneur (`LDB 20 l.103-108`)
 
 **Contraction :** sur un échec d'un Test de **Résistance Facile (+40)** après être entré en contact avec un animal, de la peau, ou des cadavres infectés.
 
@@ -273,7 +273,7 @@ Chaque maladie est définie par les champs suivants :
 
 ---
 
-#### Vérole Urticante (`LDB 20 l.115-128`)
+#### Vérole Urticante (`LDB 20 l.112-123`)
 
 **Contraction :** sur un échec d'un Test de **Résistance Accessible (+20)** lorsque vous touchez une personne infectée ou que vous échouez à ce même Test après qu'un patient contagieux a toussé ou éternué juste à côté de vous (effectuez un Test par heure).
 
@@ -289,13 +289,13 @@ Chaque maladie est définie par les champs suivants :
 
 ## Symptômes — 12 kinds LDB 20
 
-**Sources RAW** : `LDB 20 l.131-214`
+**Sources RAW** : `LDB 20 l.125-208`
 
 ### Règle
 
 #### Se soigner › Remèdes du commerce
 
-**Un remède acheté ne marche pas toujours.** « Marche » : tes chances sur 100 d'en acheter un vrai. (LDB 20 l.159, LDB 20 l.172)
+**Un remède acheté ne marche pas toujours.** « Marche » : tes chances sur 100 d'en acheter un vrai. (LDB 20 l.153, LDB 20 l.166)
 
 | Symptôme | Marche | S'il marche |
 |---|---|---|
@@ -307,77 +307,77 @@ Chaque maladie est définie par les champs suivants :
 | Nausée, 30 sous | 60 | Test de Résistance (+0) : ignorée pendant ton Bonus d'Endurance en heures |
 | Persistant, rarement plus d'une pistole | 10 | Pas de Test à la fin. À prendre le bon jour, qu'un Test de Guérison révèle |
 
-(LDB 20 l.159, LDB 20 l.165, LDB 20 l.172, LDB 20 l.184, LDB 20 l.190, LDB 20 l.196, LDB 20 l.202)
+(LDB 20 l.153, LDB 20 l.159, LDB 20 l.166, LDB 20 l.178, LDB 20 l.184, LDB 20 l.190, LDB 20 l.196)
 
-**Fabriquer le remède contre les Convulsions** : Métier (Apothicaire), et jusqu'à 10 pistoles d'ingrédients la dose, ou plus. (LDB 20 l.159)
+**Fabriquer le remède contre les Convulsions** : Métier (Apothicaire), et jusqu'à 10 pistoles d'ingrédients la dose, ou plus. (LDB 20 l.153)
 
-**Contre la Toux et la Toxine**, rien ne marche. Les temples de Shallya donnent de la crème contre les Démangeaisons. (LDB 20 l.208, LDB 20 l.217, LDB 20 l.165)
+**Contre la Toux et la Toxine**, rien ne marche. Les temples de Shallya donnent de la crème contre les Démangeaisons. (LDB 20 l.202, LDB 20 l.211, LDB 20 l.159)
 
 #### Symptômes › Blessé (Infection)
 
-- **Une de tes Blessures ne guérit pas**, pour chaque Symptôme *Blessé*. (LDB 20 l.145)
-- **Chaque jour**, Test de Résistance Accessible (+20). Raté : *Blessure purulente*, si tu ne l'as pas déjà. (LDB 20 l.145)
+- **Une de tes Blessures ne guérit pas**, pour chaque Symptôme *Blessé*. (LDB 20 l.139)
+- **Chaque jour**, Test de Résistance Accessible (+20). Raté : *Blessure purulente*, si tu ne l'as pas déjà. (LDB 20 l.139)
 
-**Soin** : un Test de Guérison réussi dans la journée évite ce Test. (LDB 20 l.147)
+**Soin** : un Test de Guérison réussi dans la journée évite ce Test. (LDB 20 l.141)
 
 #### Symptômes › Bubons
 
-- **−10 aux Tests physiques.** (LDB 20 l.151)
-- **−10 aux Tests de Sociabilité**, s'ils se voient ou se sentent. (LDB 20 l.151)
+- **−10 aux Tests physiques.** (LDB 20 l.145)
+- **−10 aux Tests de Sociabilité**, s'ils se voient ou se sentent. (LDB 20 l.145)
 
-**Soin** : un Test de Guérison avec le Talent *Chirurgie* les perce, et le malus disparaît. (LDB 20 l.153)
+**Soin** : un Test de Guérison avec le Talent *Chirurgie* les perce, et le malus disparaît. (LDB 20 l.147)
 
-- **Raté** : *Blessure purulente*. (LDB 20 l.153)
-- **Une fois percés** : réussis un Test de Résistance Complexe (−10), ou d'autres poussent. (LDB 20 l.153)
+- **Raté** : *Blessure purulente*. (LDB 20 l.147)
+- **Une fois percés** : réussis un Test de Résistance Complexe (−10), ou d'autres poussent. (LDB 20 l.147)
 
 #### Symptômes › Convulsions
 
-- **−10 aux Tests physiques.** (LDB 20 l.157)
-- **Modéré** : −20 à la place. (LDB 20 l.157)
-- **Grave** : on doit t'attacher, et tu ne peux plus rien faire. (LDB 20 l.157)
+- **−10 aux Tests physiques.** (LDB 20 l.151)
+- **Modéré** : −20 à la place. (LDB 20 l.151)
+- **Grave** : on doit t'attacher, et tu ne peux plus rien faire. (LDB 20 l.151)
 
 #### Symptômes › Démangeaisons
 
-- **−10 aux Tests de Sociabilité.** (LDB 20 l.163)
-- **Pour ne pas te gratter** : Test de Calme Accessible (+20). (LDB 20 l.163)
+- **−10 aux Tests de Sociabilité.** (LDB 20 l.157)
+- **Pour ne pas te gratter** : Test de Calme Accessible (+20). (LDB 20 l.157)
 
-**Quand elles s'arrêtent**, Test de Calme Accessible (+20). Raté : une cicatrice pour toujours. Inverse les deux chiffres du lancer pour savoir où. À la Tête, perds 1 Point de Sociabilité. (LDB 20 l.163)
+**Quand elles s'arrêtent**, Test de Calme Accessible (+20). Raté : une cicatrice pour toujours. Inverse les deux chiffres du lancer pour savoir où. À la Tête, perds 1 Point de Sociabilité. (LDB 20 l.157)
 
 #### Symptômes › Fièvre
 
-- **−10 aux Tests physiques et de Sociabilité.** (LDB 20 l.170)
-- **Grave** : tu es aussi *Inconscient*. Un Point de Détermination te réveille quelques minutes. (LDB 20 l.170)
+- **−10 aux Tests physiques et de Sociabilité.** (LDB 20 l.164)
+- **Grave** : tu es aussi *Inconscient*. Un Point de Détermination te réveille quelques minutes. (LDB 20 l.164)
 
-**Un Test de Guérison réussi** dit combien de temps elle durera. (LDB 20 l.172)
+**Un Test de Guérison réussi** dit combien de temps elle durera. (LDB 20 l.166)
 
 #### Symptômes › Gangrène
 
-1. **Tire une Localisation.** Tête : le nez. Bras : les doigts. Jambe : le pied. Corps : tu y échappes. (LDB 20 l.176)
-2. **Chaque jour**, Test de Résistance Accessible (+20). Raté, elle empire. (LDB 20 l.176)
-3. **Plus d'échecs que ton Bonus d'Endurance** : la partie est perdue. Suis les règles d'Amputation. (LDB 20 l.176)
+1. **Tire une Localisation.** Tête : le nez. Bras : les doigts. Jambe : le pied. Corps : tu y échappes. (LDB 20 l.170)
+2. **Chaque jour**, Test de Résistance Accessible (+20). Raté, elle empire. (LDB 20 l.170)
+3. **Plus d'échecs que ton Bonus d'Endurance** : la partie est perdue. Suis les règles d'Amputation. (LDB 20 l.170)
 
-**Tant que tu l'as** : −10 aux Tests de Sociabilité, et les Symptômes *Blessé* et *Toxine*. *Toxine* reste, même guéri de la maladie, jusqu'à l'amputation. (LDB 20 l.176)
+**Tant que tu l'as** : −10 aux Tests de Sociabilité, et les Symptômes *Blessé* et *Toxine*. *Toxine* reste, même guéri de la maladie, jusqu'à l'amputation. (LDB 20 l.170)
 
-**Soin** : amputer. (LDB 20 l.178)
+**Soin** : amputer. (LDB 20 l.172)
 
 #### Symptômes › Intoxication alimentaire
 
-**Quand le MJ le décide**, tu as ton Bonus d'Endurance en Rounds pour trouver un endroit où te soulager. (LDB 20 l.182)
+**Quand le MJ le décide**, tu as ton Bonus d'Endurance en Rounds pour trouver un endroit où te soulager. (LDB 20 l.176)
 
-- **Modérée** : deux fois par séance. (LDB 20 l.182)
-- **Grave** : trois fois par séance, et tu perds 1 Blessure à chaque fois. (LDB 20 l.182)
+- **Modérée** : deux fois par séance. (LDB 20 l.176)
+- **Grave** : trois fois par séance, et tu perds 1 Blessure à chaque fois. (LDB 20 l.176)
 
 #### Symptômes › Malaise
 
-**Un État *Exténué***, que tu gardes jusqu'à la guérison. (LDB 20 l.188)
+**Un État *Exténué***, que tu gardes jusqu'à la guérison. (LDB 20 l.182)
 
 #### Symptômes › Nausée
 
-**Tu rates un Test où tu te déplaces** : tu vomis, et gagnes un État *Sonné*. (LDB 20 l.194)
+**Tu rates un Test où tu te déplaces** : tu vomis, et gagnes un État *Sonné*. (LDB 20 l.188)
 
 #### Symptômes › Persistant
 
-**À la fin de la Durée**, Test de Résistance, de la Difficulté écrite entre parenthèses. (LDB 20 l.200) <!-- 4e et 5e -->
+**À la fin de la Durée**, Test de Résistance, de la Difficulté écrite entre parenthèses. (LDB 20 l.194) <!-- 4e et 5e -->
 
 | Raté de | Ce qui arrive |
 |---|---|
@@ -385,25 +385,25 @@ Chaque maladie est définie par les champs suivants :
 | −2 à −5 DR | *Blessure purulente* |
 | −6 DR ou pire | *Infection du sang* |
 
-(LDB 20 l.200) <!-- 4e et 5e -->
+(LDB 20 l.194) <!-- 4e et 5e -->
 
 #### Symptômes › Toux et éternuements
 
-**Qui reste près de toi** fait le Test pour ne pas attraper ta maladie, une fois par heure entamée. (LDB 20 l.206)
+**Qui reste près de toi** fait le Test pour ne pas attraper ta maladie, une fois par heure entamée. (LDB 20 l.200)
 
 #### Symptômes › Toxine
 
-**Chaque jour**, souvent en dormant, un Test de Résistance. Raté, tu meurs. (LDB 20 l.212, LDB 20 l.215)
+**Chaque jour**, souvent en dormant, un Test de Résistance. Raté, tu meurs. (LDB 20 l.206, LDB 20 l.209)
 
-- **Sans degré** : Très Facile (+60). (LDB 20 l.212)
-- **Modéré** : Facile (+40). (LDB 20 l.215)
-- **Grave** : Accessible (+20). (LDB 20 l.215)
+- **Sans degré** : Très Facile (+60). (LDB 20 l.206)
+- **Modéré** : Facile (+40). (LDB 20 l.209)
+- **Grave** : Accessible (+20). (LDB 20 l.209)
 
 ### Preuves
 
 > « Cette section explique la façon dont se manifestent chacun des symptômes des différentes infections. Servez-vous en pour inventer des maladies bien répugnantes. »
 
-### Blessé (`LDB 20 l.144-147`)
+### Blessé (`LDB 20 l.138-141`)
 
 Vous avez une blessure ou une plaie ouverte qui ne guérit pas correctement à cause d'une infection. Pour chaque symptôme Blessé dont vous souffrez, **vous ne pouvez pas guérir l'une de vos Blessures**, qui reste donc ouverte et vous fait souffrir. Chaque jour, réussissez un **Test de Résistance Accessible (+20)** ou subissez une *Blessure Purulente* si vous n'en avez pas déjà une.
 
@@ -411,7 +411,7 @@ Vous avez une blessure ou une plaie ouverte qui ne guérit pas correctement à c
 
 ---
 
-### Bubons (`LDB 20 l.149-154`)
+### Bubons (`LDB 20 l.143-148`)
 
 Vous êtes victime d'une inflammation des ganglions lymphatiques de l'aine, du cou ou des aisselles. **Pénalité de −10 à tous vos Tests Physiques ainsi qu'à tous vos Tests de Sociabilité** si ces bubons sont apparents (ou peuvent être sentis).
 
@@ -419,7 +419,7 @@ Vous êtes victime d'une inflammation des ganglions lymphatiques de l'aine, du c
 
 ---
 
-### Convulsions (`LDB 20 l.156-159`)
+### Convulsions (`LDB 20 l.150-153`)
 
 **Pénalité de −10 à tous les Tests Physiques** alors que votre corps convulse. Si le symptôme est indiqué **(Modéré)**, cette pénalité passe à **−20**. Si le symptôme est indiqué comme **(Grave)**, vous devez être attaché sous peine de risquer de vous blesser tout seul, ce qui vous laisse dans un état d'**incapacité totale**.
 
@@ -427,7 +427,7 @@ Vous êtes victime d'une inflammation des ganglions lymphatiques de l'aine, du c
 
 ---
 
-### Démangeaisons (`LDB 20 l.161-165`)
+### Démangeaisons (`LDB 20 l.155-159`)
 
 **Pénalité de −10 à tous les Tests de Sociabilité.** Pour vous retenir de gratter, réussissez un **Test de Calme Accessible (+20)**. Lorsque les démangeaisons s'arrêtent, effectuez un **Test de Calme Accessible (+20)** : sur un échec, intervertissez les deux chiffres du résultat → **cicatrice permanente à la Localisation correspondante**. Si la Localisation est la **Tête**, **perdez définitivement 1 Point de Sociabilité**.
 
@@ -435,7 +435,7 @@ Vous êtes victime d'une inflammation des ganglions lymphatiques de l'aine, du c
 
 ---
 
-### Fièvre (`LDB 20 l.171-173`)
+### Fièvre (`LDB 20 l.165-167`)
 
 **Pénalité de −10 à tous les Tests Physiques et de Sociabilité.** Si la fièvre est indiquée comme **(Grave)**, vous vous retrouvez dans un état de faiblesse totale : gagnez l'**État Inconscient** (la dépense de Points de Détermination peut vous ramener à la conscience pendant quelques minutes).
 
@@ -443,7 +443,7 @@ Vous êtes victime d'une inflammation des ganglions lymphatiques de l'aine, du c
 
 ---
 
-### Gangrène (`LDB 20 l.175-178`)
+### Gangrène (`LDB 20 l.169-172`)
 
 Effectuez un lancer de pourcentage pour déterminer une **Localisation** (voir Combat). Corps = la Gangrène ne s'est pas propagée. Tête = nez. Bras = doigts. Jambe = pied.
 
@@ -455,7 +455,7 @@ Tant que vous souffrez de la Gangrène : **−10 à tous vos Tests de Sociabilit
 
 ---
 
-### Intoxication Alimentaire (`LDB 20 l.180-185`)
+### Intoxication Alimentaire (`LDB 20 l.174-179`)
 
 Le MJ peut décider, n'importe quand au cours de la partie, que vous devez vous isoler. Vous disposez d'un nombre de Rounds équivalent à votre **Bonus d'Endurance** pour trouver un endroit calme. Si l'*Intoxication alimentaire* est **(Modérée)**, le MJ peut vous demander de vous isoler **2 fois** par séance. Si elle est **(Grave)**, **3 fois**, et vous **perdrez une Blessure** à chaque fois.
 
@@ -463,7 +463,7 @@ Le MJ peut décider, n'importe quand au cours de la partie, que vous devez vous 
 
 ---
 
-### Malaise (`LDB 20 l.187-190`)
+### Malaise (`LDB 20 l.181-184`)
 
 Vous ne vous sentez pas bien du tout. **Gagnez un État Exténué** dont vous ne pourrez vous défaire qu'une fois votre maladie guérie.
 
@@ -471,7 +471,7 @@ Vous ne vous sentez pas bien du tout. **Gagnez un État Exténué** dont vous ne
 
 ---
 
-### Nausée (`LDB 20 l.193-196`)
+### Nausée (`LDB 20 l.187-190`)
 
 Chaque fois que vous échouez à un Test qui implique un déplacement physique, votre nausée prend le dessus et vous vomissez. **Gagnez l'État Sonné** (conséquence des vomissements répétitifs ou de la déshydratation).
 
@@ -479,7 +479,7 @@ Chaque fois que vous échouez à un Test qui implique un déplacement physique, 
 
 ---
 
-### Persistant (`LDB 20 l.199-202`)
+### Persistant (`LDB 20 l.193-196`)
 
 Après que votre maladie est arrivée à la fin de sa Durée, effectuez un **Test de Résistance** (Difficulté indiquée entre parenthèses) :
 
@@ -494,7 +494,7 @@ Après que votre maladie est arrivée à la fin de sa Durée, effectuez un **Tes
 
 ---
 
-### Toux et Éternuements (`LDB 20 l.205-208`)
+### Toux et Éternuements (`LDB 20 l.199-202`)
 
 Vous toussez et éternuez régulièrement, **propageant votre maladie**. Tout Personnage se trouvant dans votre environnement immédiat s'expose à la maladie et doit effectuer un **Test pour éviter la Contraction une fois par heure entamée** d'exposition.
 
@@ -504,7 +504,7 @@ Vous toussez et éternuez régulièrement, **propageant votre maladie**. Tout Pe
 
 ---
 
-### Toxine (`LDB 20 l.211-215`)
+### Toxine (`LDB 20 l.205-209`)
 
 Le RAW est COMPLET (le verbatim intégral vit dans `symptoms.json`, entrée `toxine` : échec du Test quotidien
 = mort ; difficulté indexée sur la sévérité — Très Facile +60, Modéré → Facile +40, Grave → Accessible +20).
@@ -517,17 +517,17 @@ IMPLÉMENTÉ (#338) : le cycle est un nœud `test` du Flow — sa branche d'éch
 
 ## Créer une maladie (Remuer le Chaudron de Nurgle)
 
-**Sources RAW** : `LDB 20 l.136-141`
+**Sources RAW** : `LDB 20 l.130-135`
 
 ### Règle
 
 #### Tomber malade › Inventer une maladie
 
-1. **Comment on l'attrape**, et la Difficulté du Test. (LDB 20 l.139)
-2. **Son Incubation et sa Durée.** (LDB 20 l.139, LDB 20 l.141)
-3. **Quelques Symptômes**, pris dans la liste. (LDB 20 l.139)
+1. **Comment on l'attrape**, et la Difficulté du Test. (LDB 20 l.133)
+2. **Son Incubation et sa Durée.** (LDB 20 l.133, LDB 20 l.135)
+3. **Quelques Symptômes**, pris dans la liste. (LDB 20 l.133)
 
-**Exemple, la Toux du charançon** : au contact d'un malade, Test de Résistance Accessible (+20). Incubation 1d10 jours, Durée 1d10 jours. Toux et éternuements, Malaise. (LDB 20 l.141)
+**Exemple, la Toux du charançon** : au contact d'un malade, Test de Résistance Accessible (+20). Incubation 1d10 jours, Durée 1d10 jours. Toux et éternuements, Malaise. (LDB 20 l.135)
 
 ### Preuves
 
@@ -551,7 +551,7 @@ Pour créer une maladie, définir :
 
 #### Tomber malade › Après un combat
 
-- **Tu as reçu une Blessure critique** : Test de Résistance Très Facile (+60), ou *Infection mineure*. (LDB 20 l.90)
+- **Tu as reçu une Blessure critique** : Test de Résistance Très Facile (+60), ou *Infection mineure*. (LDB 20 l.86)
 - **Une créature *Infecté* t'a fait perdre des Blessures** : Test de Résistance Facile (+40), ou *Blessure purulente*. (LDB 85 l.187, LDB 20 l.25)
 - **C'était un rongeur ou un skaven *Infecté*** : Test de Résistance Accessible (+20), ou *Fièvre du rongeur*. (LDB 20 l.51)
 - **La créature a le Trait *Maladie*** : fais le Test de la maladie dite. (LDB 85 l.225)
@@ -778,7 +778,7 @@ compte des Rounds de combat, `LDB 16 l.97`). Le Test est donc roulé à chaque j
 
 ## Maladies et parasites aquatiques — MSRC 53-56
 
-**Sources RAW** : `MSRC 53 l.4-9, MSRC 54 l.3-55, MSRC 55 l.3-80, MSRC 56 l.3-17` (fichier `Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/16 - CHAPITRE 14 - Maladies transmises par l'eau.md`)
+**Sources RAW** : `MSRC 53 l.4-9, MSRC 54 l.3-55, MSRC 55 l.3-78, MSRC 56 l.3-17` (fichier `Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/16 - CHAPITRE 14 - Maladies transmises par l'eau.md`)
 
 ### Règle
 
@@ -831,7 +831,7 @@ compte des Rounds de combat, `LDB 16 l.97`). Le Test est donc roulé à chaque j
 - **Contraction** : boire de l'eau sale. (MSRC 55 l.48)
 - **Incubation** : 2 heures. (MSRC 55 l.50)
 - **Durée** : 2d10 jours. (MSRC 55 l.50)
-- **Symptômes** : *Crampes abdominales*, *Fièvre*, *Intoxication alimentaire* (Modérée), *Nausée*. (MSRC 55 l.52, MSRC 55 l.54)
+- **Symptômes** : *Crampes abdominales*, *Fièvre*, *Intoxication alimentaire* (Modérée), *Nausée*. (MSRC 55 l.52)
 - **Soin** : boire, et attendre. (MSRC 55 l.46)
 
 #### Maladies › Vers de carie
@@ -868,16 +868,16 @@ compte des Rounds de combat, `LDB 16 l.97`). Le Test est donc roulé à chaque j
 
 #### Maladies › Vers du Reik
 
-- **Contraction** : boire de l'eau sale. (MSRC 55 l.64)
-- **Incubation** : 1d10 + 85 jours. (MSRC 55 l.66)
-- **Durée** : 1 semaine. (MSRC 55 l.68)
+- **Contraction** : boire de l'eau sale. (MSRC 55 l.62)
+- **Incubation** : 1d10 + 85 jours. (MSRC 55 l.64)
+- **Durée** : 1 semaine. (MSRC 55 l.66)
 
-1. **Tous les 30 jours d'infection** : −5 à tes Tests de Résistance contre les maladies. Ce malus baisse de 1 par jour une fois le ver mort. (MSRC 55 l.74)
-2. **Une cloque se forme** à une Localisation tirée au dé. −5 aux Tests d'Agilité, et −10 aux Tests de Sociabilité si elle se voit. (MSRC 55 l.76)
-3. **Le septième jour**, Test de Résistance toutes les heures. Au premier raté, ou à la dernière heure, la cloque éclate : 1 Blessure et un État *Sonné*. (MSRC 55 l.78)
-4. **La brûlure dure** jusqu'à des soins. L'eau la calme un moment. (MSRC 55 l.78)
+1. **Tous les 30 jours d'infection** : −5 à tes Tests de Résistance contre les maladies. Ce malus baisse de 1 par jour une fois le ver mort. (MSRC 55 l.72)
+2. **Une cloque se forme** à une Localisation tirée au dé. −5 aux Tests d'Agilité, et −10 aux Tests de Sociabilité si elle se voit. (MSRC 55 l.74)
+3. **Le septième jour**, Test de Résistance toutes les heures. Au premier raté, ou à la dernière heure, la cloque éclate : 1 Blessure et un État *Sonné*. (MSRC 55 l.76)
+4. **La brûlure dure** jusqu'à des soins. L'eau la calme un moment. (MSRC 55 l.76)
 
-**Aucun soin** ne tue le ver. L'arracher fait plus de mal que de bien. (MSRC 55 l.80)
+**Aucun soin** ne tue le ver. L'arracher fait plus de mal que de bien. (MSRC 55 l.78)
 
 #### Symptômes › Crampes abdominales
 
@@ -979,7 +979,7 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 
 ---
 
-### Colique (`MSRC 55 l.41-54`)
+### Colique (`MSRC 55 l.42-52`)
 
 > « Le patient est saisi par des douleurs abdominales aiguës qui donnent son nom à cette maladie. Elles surviennent de manière irrégulière, sans prévenir… »
 
@@ -993,11 +993,11 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 
 **Traitement** (`MSRC 55 l.45-47`) : Aucun remède à base d'herbes n'est plus efficace qu'un autre. Seul vrai traitement : s'hydrater (compenser la perte de liquides) et attendre.
 
-**Implémente :** [État calculé](../implemente.generated.md#4emaladiescolique-msrc-55-l-41-54)
+**Implémente :** [État calculé](../implemente.generated.md#4emaladiescolique-msrc-55-l-42-52)
 
 ---
 
-### Vers du Reik (`MSRC 55 l.57-80`)
+### Vers du Reik (`MSRC 55 l.55-78`)
 
 > « Lorsque la minuscule larve du ver du Reik pénètre dans le corps, elle s'enfonce profondément dans les intestins de son hôte, où elle se nourrit et se développe. Rapidement, le système immunitaire de l'hôte est affaibli, ce qui réduit sa résistance à d'autres maladies. »
 
@@ -1009,7 +1009,7 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 
 **Symptômes :** spéciaux (voir ci-dessous).
 
-**Effets progressifs** (`MSRC 55 l.73-80`) :
+**Effets progressifs** (`MSRC 55 l.71-78`) :
 - **Phase d'incubation** : pour chaque tranche de 30 jours complète d'infection, pénalité de **−5 à tous les Tests de Résistance contre les maladies**. Cette pénalité se réduit de 1 point/jour après la mort du ver.
 - **Apparition de l'ampoule** (fin d'incubation) : la localisation est déterminée comme en combat (lancer de localisation). Tant que l'ampoule est présente : **−5 à tous les Tests d'Agilité** ; si visible, **−10 aux Tests de Sociabilité** en sus.
 - **Jours 1–6 après l'ampoule** : aucun test requis.
@@ -1017,7 +1017,7 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 
 **Traitement** : aucun traitement connu. Toute tentative d'extraction chirurgicale fait plus de mal que de bien.
 
-**Implémente :** [État calculé](../implemente.generated.md#4emaladiesvers-du-reik-msrc-55-l-57-80)
+**Implémente :** [État calculé](../implemente.generated.md#4emaladiesvers-du-reik-msrc-55-l-55-78)
 
 ---
 
@@ -1069,7 +1069,7 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 
 ## Maladies propres à un lieu — MCLB 44, LRCC 17, DSLF 113
 
-**Sources RAW** : `MCLB 44 l.136-152`, `LRCC 17 l.108-124`, `DSLF 113 l.53`
+**Sources RAW** : `MCLB 44 l.136-152`, `LRCC 17 l.108-122`, `DSLF 113 l.53`
 
 ### Règle
 
@@ -1085,7 +1085,7 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 - **Contraction** : Test d'Endurance Facile (+40), après avoir bu de l'eau infectée. (LRCC 17 l.112, LRCC 17 l.114) <!-- id: oeil-contraction -->
 - **Incubation** : 3d10 + 5 jours. (LRCC 17 l.114) <!-- id: oeil-incubation -->
 - **Durée** : 3d10 + 8 jours. (LRCC 17 l.114) <!-- id: oeil-duree -->
-- **Symptômes** : *Blessé*, *Défaillance d'un organe* (Yeux), *Persistant* (Intermédiaire). (LRCC 17 l.116, LRCC 17 l.118) <!-- id: oeil-symptomes -->
+- **Symptômes** : *Blessé*, *Défaillance d'un organe* (Yeux), *Persistant* (Intermédiaire). (LRCC 17 l.116) <!-- id: oeil-symptomes -->
 
 #### Maladies › Fièvre des marais
 
@@ -1104,9 +1104,9 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 
 #### Symptômes › Défaillance d'un organe
 
-**−3 DR aux Tests de Perception** qui se servent de l'organe. (LRCC 17 l.122) <!-- id: organe -->
+**−3 DR aux Tests de Perception** qui se servent de l'organe. (LRCC 17 l.120) <!-- id: organe -->
 
-**Remède** : un onguent, 1 pistole les dix doses. Une dose suffit pour 1d10 heures. (LRCC 17 l.124) <!-- id: onguent -->
+**Remède** : un onguent, 1 pistole les dix doses. Une dose suffit pour 1d10 heures. (LRCC 17 l.122) <!-- id: onguent -->
 
 ### Preuves
 
@@ -1128,17 +1128,13 @@ La VF écrit « Facile (+0) » : la donnée lit Facile (+40), le nom de la Diffi
 
 **Décomposœil sanglante et Défaillance d'un organe**
 
-> « **Contraction :** échec à un Test d'**Endurance Facile (+40)** après » — `LRCC 17 l.112`
+> « **Contraction :** échec à un Test d'**Endurance Facile (+40)** après avoir bu de l'eau infectée. **Incubation :** 3d10 + 5 jours **Durée :** 3d10 + 8 jours » — `LRCC 17 l.112`
 
-> « avoir bu de l'eau infectée. **Incubation :** 3d10 + 5 jours **Durée :** 3d10 + 8 jours » — `LRCC 17 l.114`
+> « **Symptômes :** blessé, défaillance d'un organe (Yeux), persistant (Intermédiaire) » — `LRCC 17 l.116`
 
-> « **Symptômes :** blessé, défaillance d'un organe (Yeux), » — `LRCC 17 l.116`
+> « Une partie de votre organisme est gravement atteinte par la maladie. Pendant la durée de la maladie, tous les Tests de Perception reposant sur cet organe subissent de -3 DR. » — `LRCC 17 l.120`
 
-> « persistant (Intermédiaire) » — `LRCC 17 l.118`
-
-> « Une partie de votre organisme est gravement atteinte par la maladie. Pendant la durée de la maladie, tous les Tests de Perception reposant sur cet organe subissent de -3 DR. » — `LRCC 17 l.122`
-
-> « **Traitement :** des onguents apaisants peuvent être achetés chez tous les bons apothicaires (dix doses pour une pistole). L'application d'une dose soulage le symptôme pendant 1d10 heures. » — `LRCC 17 l.124`
+> « **Traitement :** des onguents apaisants peuvent être achetés chez tous les bons apothicaires (dix doses pour une pistole). L'application d'une dose soulage le symptôme pendant 1d10 heures. » — `LRCC 17 l.122`
 
 **Swamp Fever**
 
@@ -1384,7 +1380,7 @@ La VF écrit « Facile (+0) » : la donnée lit Facile (+40), le nom de la Diffi
 
 ## Herbes de l'Empire — MSRC 06-10
 
-**Sources RAW** : `MSRC 10 l.89-148` (fichier `Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/10 - Herbes de l'Empire.md`)
+**Sources RAW** : `MSRC 10 l.89-144` (fichier `Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/10 - Herbes de l'Empire.md`)
 
 ### Règle
 
@@ -1456,26 +1452,26 @@ Chaque herbe a ses préparations, et l'effet change de l'une à l'autre. (MSRC 0
 - **Alfunas**, cataplasme : une dose par jour jusqu'à la guérison, et un os cassé ou déboîté guérit deux fois plus vite. (MSRC 10 l.21, MSRC 10 l.23)
 - **Cervolent**, cataplasme : retire 1 État *Hémorragique* sur une blessure récente. Dès la deuxième dose, Test de Résistance Intermédiaire (+0), ou les effets de son infusion. (MSRC 10 l.51, MSRC 10 l.55)
 - **Feuille d'araignée**, cataplasme sous un bandage serré : retire 1 État *Hémorragique* par DR au Test de Guérison de qui pose le bandage. Crue, elle en retire 1 si ce Test est réussi. (MSRC 10 l.63, MSRC 10 l.65, MSRC 10 l.67)
-- **Juck**, cataplasme : rend 1d10 des Blessures perdues à cause du froid. Une fois par jour. (MSRC 10 l.113, MSRC 10 l.117)
-- **Tarrabeth**, cataplasme : fait dormir 24 heures, et le Test de Résistance pour regagner des Blessures devient Très facile (+60) ce jour-là. (MSRC 10 l.179, MSRC 10 l.181)
-- **Valériane**, infusion : rend 1 Blessure. Une dose par jour, et rien contre une Blessure Critique. (MSRC 10 l.191, MSRC 10 l.193)
+- **Juck**, cataplasme : rend 1d10 des Blessures perdues à cause du froid. Une fois par jour. (MSRC 10 l.111, MSRC 10 l.115)
+- **Tarrabeth**, cataplasme : fait dormir 24 heures, et le Test de Résistance pour regagner des Blessures devient Très facile (+60) ce jour-là. (MSRC 10 l.175, MSRC 10 l.177)
+- **Valériane**, infusion : rend 1 Blessure. Une dose par jour, et rien contre une Blessure Critique. (MSRC 10 l.187, MSRC 10 l.189)
 
 #### Les herbes de l'Empire › Soigner une maladie
 
 - **Gesundheit**, cataplasme frais : Test de Résistance Accessible (+20), et une Blessure Purulente dure un jour de moins par DR. Une fois par jour, jusqu'à la guérison. (MSRC 10 l.89, MSRC 10 l.91)
-- **Racine des tombes**, cataplasme : +20 aux Tests de la journée contre une Blessure Purulente, seulement si elle vient d'un mort-vivant qui a le Trait *Infecté*. (MSRC 10 l.127, MSRC 10 l.131)
-- **Rouille mouchetée**, crue, contre la Vérole du Tanneur : une dose par jour jusqu'à la guérison donne +10 à tous les Tests liés à la maladie. (MSRC 10 l.141, MSRC 10 l.143)
-- **Rouille mouchetée**, potion, une fois la Vérole du Tanneur attrapée : 1d10 jours de maladie en moins par dose. Plus d'une dose par jour donne la Nausée pendant 1d10 heures. (MSRC 10 l.141, MSRC 10 l.145)
+- **Racine des tombes**, cataplasme : +20 aux Tests de la journée contre une Blessure Purulente, seulement si elle vient d'un mort-vivant qui a le Trait *Infecté*. (MSRC 10 l.123, MSRC 10 l.127)
+- **Rouille mouchetée**, crue, contre la Vérole du Tanneur : une dose par jour jusqu'à la guérison donne +10 à tous les Tests liés à la maladie. (MSRC 10 l.137, MSRC 10 l.139)
+- **Rouille mouchetée**, potion, une fois la Vérole du Tanneur attrapée : 1d10 jours de maladie en moins par dose. Plus d'une dose par jour donne la Nausée pendant 1d10 heures. (MSRC 10 l.137, MSRC 10 l.141)
 
 #### Les herbes de l'Empire › Dormir, veiller, dessoûler
 
-- **Schlafenkraut**, infusion : sommeil au bout de 2d10 + 10 minutes. Pendant 4 heures, un bruit a deux fois moins de chances de te réveiller. Réveillé avant leur fin : Test de Résistance Intermédiaire (+0), ou 3 États *Exténué*. (MSRC 10 l.159, MSRC 10 l.161)
-- **Schlafenkraut**, potion : sommeil au bout de 1d10 minutes, et seulement 2 heures difficiles à réveiller. Un Test de Calme Intermédiaire (+0) y résiste, mais il faut encore un Test de Résistance contre l'État *Exténué*. (MSRC 10 l.159, MSRC 10 l.163, MSRC 10 l.165)
+- **Schlafenkraut**, infusion : sommeil au bout de 2d10 + 10 minutes. Pendant 4 heures, un bruit a deux fois moins de chances de te réveiller. Réveillé avant leur fin : Test de Résistance Intermédiaire (+0), ou 3 États *Exténué*. (MSRC 10 l.155, MSRC 10 l.157)
+- **Schlafenkraut**, potion : sommeil au bout de 1d10 minutes, et seulement 2 heures difficiles à réveiller. Un Test de Calme Intermédiaire (+0) y résiste, mais il faut encore un Test de Résistance contre l'État *Exténué*. (MSRC 10 l.155, MSRC 10 l.159, MSRC 10 l.161)
 - **Herbuste**, infusion : +10 d'Initiative pendant 1d10 + 4 minutes. Ensuite, Test de Résistance Accessible (+20), ou 1 État *Exténué* par DR d'échec. (MSRC 10 l.101, MSRC 10 l.103)
-- **Varena**, crue : pendant 1d10 heures, tu comptes comme au repos tout en restant actif. Si tu te reposes, tu en tires le double. Ensuite, 1 État *Exténué* pendant une heure. (MSRC 10 l.203, MSRC 10 l.205)
-- **Sobriandre**, crue : +20 aux Tests de Résistance à l'alcool pendant 24 heures. (MSRC 10 l.169, MSRC 10 l.171)
+- **Varena**, crue : pendant 1d10 heures, tu comptes comme au repos tout en restant actif. Si tu te reposes, tu en tires le double. Ensuite, 1 État *Exténué* pendant une heure. (MSRC 10 l.199, MSRC 10 l.201)
+- **Sobriandre**, crue : +20 aux Tests de Résistance à l'alcool pendant 24 heures. (MSRC 10 l.165, MSRC 10 l.167)
 
-**Le Trait *Immunité (Poison)*** annule la schlafenkraut, et évite l'*Exténué* de l'herbuste sans en ôter le bienfait. (MSRC 10 l.103, MSRC 10 l.165)
+**Le Trait *Immunité (Poison)*** annule la schlafenkraut, et évite l'*Exténué* de l'herbuste sans en ôter le bienfait. (MSRC 10 l.103, MSRC 10 l.161)
 
 #### Les herbes de l'Empire › La magie
 
@@ -1530,9 +1526,9 @@ Non modélisés : la voie Métier (Empoisonneur) des préparations nocives (`MSR
 
 ---
 
-### Racine des Tombes (`MSRC 10 l.108-133`)
+### Racine des Tombes (`MSRC 10 l.107-129`)
 
-**Préparation :** Cru (sève sur une arme, poison des Mort-vivants : Résistance Complexe (–10) ou *Empoisonné*, `MSRC 10 l.127`), Cataplasme, Potion (pâleur cadavérique et peau froide au toucher pendant 1d10+2 heures, `MSRC 10 l.133`, sans effet de règle).
+**Préparation :** Cru (sève sur une arme, poison des Mort-vivants : Résistance Complexe (–10) ou *Empoisonné*, `MSRC 10 l.123`), Cataplasme, Potion (pâleur cadavérique et peau froide au toucher pendant 1d10+2 heures, `MSRC 10 l.129`, sans effet de règle).
 
 **Maladie ciblée :** Blessure Purulente causée par une créature **Mort-vivante** portant le Trait Infecté.
 
@@ -1540,11 +1536,11 @@ Non modélisés : la voie Métier (Empoisonneur) des préparations nocives (`MSR
 
 **Disponibilité** : Rare. **Saison** : Automne, Hiver. **Emplacement** : Clairières, Cimetières. **Coût** : 5 CO.
 
-**Implémente :** [État calculé](../implemente.generated.md#4emaladiesracine-des-tombes-msrc-10-l-108-133)
+**Implémente :** [État calculé](../implemente.generated.md#4emaladiesracine-des-tombes-msrc-10-l-107-129)
 
 ---
 
-### Rouille Mouchetée (`MSRC 10 l.145-155`)
+### Rouille Mouchetée (`MSRC 10 l.141-151`)
 
 **Préparation :** Cru (dose quotidienne) ou Potion.
 
@@ -1558,29 +1554,29 @@ Non modélisés : la voie Métier (Empoisonneur) des préparations nocives (`MSR
 
 **Disponibilité** : Rare. **Saison** : Printemps. **Emplacement** : Collines. **Coût** : 2 CO.
 
-**Implémente :** [État calculé](../implemente.generated.md#4emaladiesrouille-mouchetee-msrc-10-l-145-155)
+**Implémente :** [État calculé](../implemente.generated.md#4emaladiesrouille-mouchetee-msrc-10-l-141-151)
 
 ---
 
-### Juck (`MSRC 10 l.111-117`)
+### Juck (`MSRC 10 l.109-115`)
 
-**Préparation :** Cru (démangeaison : –20 à tous les Tests pendant 2d10+40 minutes, `MSRC 10 l.115`) ou Cataplasme.
+**Préparation :** Cru (démangeaison : –20 à tous les Tests pendant 2d10+40 minutes, `MSRC 10 l.113`) ou Cataplasme.
 
 > **Cataplasme :** « Une dose soigne 1d10 Points de blessure perdus lors d'une Exposition à de basses températures (WFJDR, p. 181). Ce traitement peut être appliqué une fois par jour. »
 
 Seules les Blessures que l'Exposition au froid a coûtées se regagnent, dans la limite de celles qui manquent encore ; un soin d'une autre cause ramène ce compte à ce qui manque.
 
-> **S'en remettre :** « Un Test de **Force Mentale Intermédiaire (+0)** peut être réalisé pour ignorer la démangeaison pendant 10 minutes : un seul DR obtenu réduit le malus de 10, obtenir au moins deux DR annule le malus deux DR. » — `MSRC 10 l.115`
+> **S'en remettre :** « Un Test de **Force Mentale Intermédiaire (+0)** peut être réalisé pour ignorer la démangeaison pendant 10 minutes : un seul DR obtenu réduit le malus de 10, obtenir au moins deux DR annule le malus deux DR. » — `MSRC 10 l.113`
 
 Le Test se tente tant que la démangeaison agit, son malus pesant sur lui aussi ; son effet ne survit pas à elle. Réussi ou raté, il vaut pour ses 10 minutes et ne se retente qu'ensuite (valeur maison : le livre ne dit rien d'un nouvel essai). En combat, il prend l'Action (valeur maison : le livre n'en dit rien ; un État se retire de même, `LDB 16 l.66`).
 
 **Disponibilité** : Limitée. **Saison** : Printemps. **Emplacement** : Forêts. **Coût** : 1 CO.
 
-**Implémente :** [État calculé](../implemente.generated.md#4emaladiesjuck-msrc-10-l-111-117)
+**Implémente :** [État calculé](../implemente.generated.md#4emaladiesjuck-msrc-10-l-109-115)
 
 ---
 
-### Schlafenkraut (`MSRC 10 l.157-165`)
+### Schlafenkraut (`MSRC 10 l.153-161`)
 
 **Préparation :** Infusion ou Potion.
 
@@ -1591,11 +1587,11 @@ Le Test se tente tant que la démangeaison agit, son malus pesant sur lui aussi 
 
 **[au MJ]** : ni le moment du Test de Calme, ni le nombre d'États *Exténué* de qui résiste. Valeur maison révisable : à la prise, et trois États comme l'infusion.
 
-**Implémente :** [État calculé](../implemente.generated.md#4emaladiesschlafenkraut-msrc-10-l-157-165)
+**Implémente :** [État calculé](../implemente.generated.md#4emaladiesschlafenkraut-msrc-10-l-153-161)
 
 ---
 
-### Autres herbes de l'Empire (`MSRC 10 l.7-205`)
+### Autres herbes de l'Empire (`MSRC 10 l.7-201`)
 
 | Herbe | Préparation | Effet | Réf |
 |---|---|---|---|
@@ -1610,11 +1606,11 @@ Le Test se tente tant que la démangeaison agit, son malus pesant sur lui aussi 
 | Feuille d'araignée | Cru | Retire 1 État *Hémorragique* si ce Test réussit | `MSRC 10 l.67` |
 | Feuille de mage | Cru | +10 au prochain Test d'Incantation ; dose suivante : 1d10, sans effet s'il ne dépasse pas les doses du jour | `MSRC 10 l.77` |
 | Herbuste | Infusion | Initiative +10 pendant 1d10+4 minutes, puis Résistance Accessible (+20) ou 1 État *Exténué* par niveau d'échec | `MSRC 10 l.103` |
-| Sobriandre | Cru | Résistance à l'Alcool +20 pendant 24 heures | `MSRC 10 l.171` |
-| Tarrabeth | Cataplasme | Sur une blessure : 24 heures de sommeil, et la récupération du jour se teste à Très Facile (+60) | `MSRC 10 l.181` |
-| Tarrabeth | Étalée sur une arme | Blessé : Résistance Intermédiaire (+0) ou 1 État *Exténué* | `MSRC 10 l.183` |
-| Valériane | Infusion | 1 Point de Blessure, une dose par jour | `MSRC 10 l.193` |
-| Varena | Cru | Compte comme du repos, qui double si le Personnage se repose ; après 1d10 heures, 1 État *Exténué* une heure | `MSRC 10 l.205` |
+| Sobriandre | Cru | Résistance à l'Alcool +20 pendant 24 heures | `MSRC 10 l.167` |
+| Tarrabeth | Cataplasme | Sur une blessure : 24 heures de sommeil, et la récupération du jour se teste à Très Facile (+60) | `MSRC 10 l.177` |
+| Tarrabeth | Étalée sur une arme | Blessé : Résistance Intermédiaire (+0) ou 1 État *Exténué* | `MSRC 10 l.179` |
+| Valériane | Infusion | 1 Point de Blessure, une dose par jour | `MSRC 10 l.189` |
+| Varena | Cru | Compte comme du repos, qui double si le Personnage se repose ; après 1d10 heures, 1 État *Exténué* une heure | `MSRC 10 l.201` |
 
 Les États que retire la feuille d'araignée s'ajoutent à ceux du Test de Guérison lui-même, et son bandage serré est compris dans la pose (lecture maison révisable).
 
@@ -1624,9 +1620,9 @@ Lectures maison révisables :
 - cervolent : les doses du cataplasme se comptent sur la journée ;
 - varena : la dose vaut une journée de repos, le jour où elle est prise.
 
-Non modélisés : l'invisibilité à la Seconde vue de la potion d'aromage (`MSRC 10 l.37`) et la dose de tarrabeth partagée entre trois flèches (`MSRC 10 l.183`), qui enduit ici l'arme employée.
+Non modélisés : l'invisibilité à la Seconde vue de la potion d'aromage (`MSRC 10 l.37`) et la dose de tarrabeth partagée entre trois flèches (`MSRC 10 l.179`), qui enduit ici l'arme employée.
 
-**Implémente :** [État calculé](../implemente.generated.md#4emaladiesautres-herbes-de-l-empire-msrc-10-l-7-205)
+**Implémente :** [État calculé](../implemente.generated.md#4emaladiesautres-herbes-de-l-empire-msrc-10-l-7-201)
 
 ---
 
@@ -1640,20 +1636,20 @@ Non modélisés : l'invisibilité à la Seconde vue de la potion d'aromage (`MSR
 - **Agurk**, potion : 2 États *Empoisonné*, contre lesquels on fait un Test de Résistance Complexe (−10). (MSRC 10 l.9, MSRC 10 l.13)
 - **Cervolent**, infusion : Test de Résistance Intermédiaire (+0), ou −10 aux Tests d'Intelligence et de Force Mentale pendant 2d10 + 4 heures. Une dose de plus ne change rien. (MSRC 10 l.51, MSRC 10 l.53)
 - **Son goût amer** se remarque dans une boisson par un Test de Perception Complexe (−10). (MSRC 10 l.53)
-- **Racine des tombes**, potion : pâleur de cadavre et peau froide pendant 1d10 + 2 heures, rien d'autre. (MSRC 10 l.127, MSRC 10 l.133)
+- **Racine des tombes**, potion : pâleur de cadavre et peau froide pendant 1d10 + 2 heures, rien d'autre. (MSRC 10 l.123, MSRC 10 l.129)
 
 **Le Trait *Immunité (Poison)*** annule l'agurk et le cervolent. (MSRC 10 l.11, MSRC 10 l.53)
 
 #### Les herbes qui nuisent › Une herbe sur la peau <!-- 4e -->
 
-**Juck**, sève crue : au bout de 1d10 minutes, démangeaison et −20 à tous les Tests pendant 2d10 + 40 minutes. (MSRC 10 l.113, MSRC 10 l.115)
+**Juck**, sève crue : au bout de 1d10 minutes, démangeaison et −20 à tous les Tests pendant 2d10 + 40 minutes. (MSRC 10 l.111, MSRC 10 l.113)
 
-**Pour l'oublier 10 minutes** : Test de Force Mentale Intermédiaire (+0). 1 DR réduit ce malus de moitié, 2 DR l'annulent. (MSRC 10 l.115)
+**Pour l'oublier 10 minutes** : Test de Force Mentale Intermédiaire (+0). 1 DR réduit ce malus de moitié, 2 DR l'annulent. (MSRC 10 l.113)
 
 #### Les herbes qui nuisent › Une herbe sur une arme
 
-- **Racine des tombes**, sève crue, contre les morts-vivants : Test de Résistance Complexe (−10), ou 1 État *Empoisonné*. (MSRC 10 l.127, MSRC 10 l.129)
-- **Tarrabeth** : qui est blessé fait un Test de Résistance Intermédiaire (+0), ou prend 1 État *Exténué*. Une dose suffit à une arme, ou à trois flèches ou carreaux. (MSRC 10 l.183)
+- **Racine des tombes**, sève crue, contre les morts-vivants : Test de Résistance Complexe (−10), ou 1 État *Empoisonné*. (MSRC 10 l.123, MSRC 10 l.125)
+- **Tarrabeth** : qui est blessé fait un Test de Résistance Intermédiaire (+0), ou prend 1 État *Exténué*. Une dose suffit à une arme, ou à trois flèches ou carreaux. (MSRC 10 l.179)
 
 ### Preuves
 
@@ -1663,19 +1659,19 @@ Non modélisés : l'invisibilité à la Seconde vue de la potion d'aromage (`MSR
 
 > « Le cervolent est une neurotoxine très légère. Son infusion a un goût amer, et, si elle est ajoutée à une boisson, son goût pourra être détecté par un Test de **Perception Complexe (–10)**. Un Personnage qui boit une infusion de cervolent doit réussir un Test de **Résistance Intermédiaire (+0)** ou subir un malus de –10 à ses jets d'Intelligence et de Force mentale pendant 2d10+4 heures. Une personne ne peut recevoir qu'une dose à la fois ; toute dose supplémentaire est sans effet. Le Trait Immunité (Poison) annule complètement les effets du cervolent. » — `MSRC 10 l.53`
 
-> « Cette herbe est surtout utilisée pour faire des farces, et elle est particulièrement appréciée des enfants des campagnes. Ils frottent un peu de la sève des feuilles sur la peau de leur pauvre victime, et 1d10 minutes plus tard, la zone touchée commence à la démanger de façon incontrôlable. Le Personnage subit alors un malus de –20 à tous ses Tests pendant 2d10 + 40 minutes, à cause de la distraction que provoquent la démangeaison et le besoin de se gratter. Un Test de **Force Mentale Intermédiaire (+0)** peut être réalisé pour ignorer la démangeaison pendant 10 minutes : un seul DR obtenu réduit le malus de 10, obtenir au moins deux DR annule le malus deux DR. » — `MSRC 10 l.115`
+> « Cette herbe est surtout utilisée pour faire des farces, et elle est particulièrement appréciée des enfants des campagnes. Ils frottent un peu de la sève des feuilles sur la peau de leur pauvre victime, et 1d10 minutes plus tard, la zone touchée commence à la démanger de façon incontrôlable. Le Personnage subit alors un malus de –20 à tous ses Tests pendant 2d10 + 40 minutes, à cause de la distraction que provoquent la démangeaison et le besoin de se gratter. Un Test de **Force Mentale Intermédiaire (+0)** peut être réalisé pour ignorer la démangeaison pendant 10 minutes : un seul DR obtenu réduit le malus de 10, obtenir au moins deux DR annule le malus deux DR. » — `MSRC 10 l.113`
 
-> « Étalée sur une arme, la sève coagulée issue du tubercule de cette plante est nocive pour les créatures qui ont le Trait Mort-vivant, et leur inflige un État *Empoisonné* si elles ne réussissent pas un Test de **Résistance Complexe (–10)**. » — `MSRC 10 l.129`
+> « Étalée sur une arme, la sève coagulée issue du tubercule de cette plante est nocive pour les créatures qui ont le Trait Mort-vivant, et leur inflige un État *Empoisonné* si elles ne réussissent pas un Test de **Résistance Complexe (–10)**. » — `MSRC 10 l.125`
 
-> « Assez étrangement, toute personne qui consomme une potion de racine de tombes préparée correctement devient soudain d'une pâleur cadavérique, et sa peau devient froide au toucher pendant 1d10+2 heures. Si la potion a d'autres effets plus utiles, la plupart des herboristes l'ignorent. » — `MSRC 10 l.133`
+> « Assez étrangement, toute personne qui consomme une potion de racine de tombes préparée correctement devient soudain d'une pâleur cadavérique, et sa peau devient froide au toucher pendant 1d10+2 heures. Si la potion a d'autres effets plus utiles, la plupart des herboristes l'ignorent. » — `MSRC 10 l.129`
 
-> « Étalée sur une lame, ou, comme c'est plus souvent le cas, sur la pointe d'une flèche, la dose sera trop petite pour provoquer un lourd sommeil, utilisation pour laquelle la plante est connue. Cependant, les personnes blessées par une arme ainsi préparée se sentiront quand même terriblement fatiguées, et devront réussir un Test de **Résistance Intermédiaire (+0)** ou subir un État *Exténué*. Une dose de tarrabeth peut être appliquée sur une seule arme, ou trois flèches ou carreaux. » — `MSRC 10 l.183`
+> « Étalée sur une lame, ou, comme c'est plus souvent le cas, sur la pointe d'une flèche, la dose sera trop petite pour provoquer un lourd sommeil, utilisation pour laquelle la plante est connue. Cependant, les personnes blessées par une arme ainsi préparée se sentiront quand même terriblement fatiguées, et devront réussir un Test de **Résistance Intermédiaire (+0)** ou subir un État *Exténué*. Une dose de tarrabeth peut être appliquée sur une seule arme, ou trois flèches ou carreaux. » — `MSRC 10 l.179`
 
 ---
 
 ## Guérison et soins (renvoi)
 
-**Sources RAW** : `LDB 09 l.262-269` (compétence Guérison), `LDB 10 l.178-184` (Talent Chirurgie), `LDB 41 l.?` (Bénédiction de Convalescence), `LDB 42 l.?` (Miracle Amère Catharsis)
+**Sources RAW** : `LDB 09 l.262-269` (compétence Guérison), `LDB 10 l.176-182` (Talent Chirurgie), `LDB 41 l.?` (Bénédiction de Convalescence), `LDB 42 l.?` (Miracle Amère Catharsis)
 
 ### Règle
 
@@ -1746,7 +1742,7 @@ La promiscuité à bord et la mauvaise qualité de la nourriture et de la boisso
 
 > « Si un membre d'équipage souffrant de la *peste noire*, du *flux sanglant*, de la *courante galopante* ou de la vé*role urticante* boit dans un tonneau d'eau, il doit effectuer un Test de **Résistance Intermédiaire (+0)**. En cas d'échec, le tonneau devient une source de contagion pour quiconque boit dedans ensuite. La *petite bière* n'est pas soumise à cette règle. » — `MDG 75 l.8`
 
-**Dans le jeu**, l'équipage PNJ constitue un porteur collectif de maladies (`CampaignVessel.porteurDeLEquipage`). Il utilise la Résistance maison `mer-resistance-de-l-equipage` et joue un Test par heure entamée pour tout l'effectif. Pendant la navigation et le repos à bord, un équipage contagieux expose chaque Personnage à bord, et un Personnage contagieux expose aussi l'équipage. `LDB 20 l.206` `MDG 75 l.7` Seuls la Toux et les Éternuements l'atteignent : une maladie qui passe par contact (`contagionParContact`) ne va ni à lui ni de lui.
+**Dans le jeu**, l'équipage PNJ constitue un porteur collectif de maladies (`CampaignVessel.porteurDeLEquipage`). Il utilise la Résistance maison `mer-resistance-de-l-equipage` et joue un Test par heure entamée pour tout l'effectif. Pendant la navigation et le repos à bord, un équipage contagieux expose chaque Personnage à bord, et un Personnage contagieux expose aussi l'équipage. `LDB 20 l.200` `MDG 75 l.7` Seuls la Toux et les Éternuements l'atteignent : une maladie qui passe par contact (`contagionParContact`) ne va ni à lui ni de lui.
 
 Pour le tonneau, chaque porteur d'une maladie déclarée qui contamine l'eau, l'équipage compris, fait le Test de Résistance Intermédiaire (+0). Le lendemain d'un échec, tout porteur qui boit au tonneau est exposé. `MDG 75 l.8`
 

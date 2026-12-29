@@ -4,9 +4,7 @@
 
 <span id="page-58-0" data-folio="55"></span>**Symboles :** serpent, chandelle, miroir, colonne
 
-**Thèmes de prédilection :** vérité, illumination, pureté,
-
-protection
+**Thèmes de prédilection :** vérité, illumination, pureté, protection
 
 **Champ d'étude :** thaumaturgie illuminatrice
 

@@ -18,7 +18,7 @@ import { jouerLOpDeLaTenue } from './tenueFlow';
 import { changerDeMaitre } from './viesDesChefs';
 import { designeLeLieu } from './worldMap';
 
-/** Le lieu `lieu` a un nouveau tenant : le chef de sa garnison la quitte, ou y est mort au combat de sa garde sur pied, ceux qui restent servent un nouveau maître (`changerDeMaitre`). MSRC 61 l.179 */
+/** Le lieu `lieu` a un nouveau tenant : le chef de sa garnison la quitte, ou y est mort au combat de sa garde sur pied, ceux qui restent servent un nouveau maître (`changerDeMaitre`). MSRC 61 l.177 */
 export function changerDeSeigneur(get: Get, set: Set, lieu: IdDeLieu): void {
   const garde = get().compagnies.find((c) => c.garde && c.position?.lieu === lieu);
   viderLePoste(get, set, lieu, 'garnison', garde?.reserve.some((m) => m.chef === 'garnison' && m.heros.dead) === true);
@@ -26,7 +26,7 @@ export function changerDeSeigneur(get: Get, set: Set, lieu: IdDeLieu): void {
 }
 
 /** Le lieu `ref`, pris par les compagnies `preneuses`, passe à la faction `faction` (op `changerDeTenant`), fait `prise`
- *  au journal, qui nomme aussi la faction qui le perd, et leur vaut l'offrande (`poserLOffrande`) ; ses hommes changent de seigneur (`changerDeSeigneur`). MSRC 61 l.179 */
+ *  au journal, qui nomme aussi la faction qui le perd, et leur vaut l'offrande (`poserLOffrande`) ; ses hommes changent de seigneur (`changerDeSeigneur`). MSRC 61 l.177 */
 export function passerALaFaction(get: Get, set: Set, ref: RefDeLieu, faction: Id<'faction'>, preneuses: readonly IdDeCompagnie[]): void {
   const lieu = { lieu: { id: ref.lieu }, ...(ref.etablissement ? { etablissement: { id: ref.etablissement } } : {}) };
   const ancienne = ref.etablissement ? undefined : factionDuTenant(get(), ref.lieu);

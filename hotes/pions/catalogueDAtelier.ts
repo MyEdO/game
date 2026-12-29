@@ -150,7 +150,7 @@ export function bourse(pieces: Monnaie[], refus: string | undefined): string {
   const champs = pieces.map((p) => `<span class="champ-de-piece">${champ('', `data-a="bourse" data-k="${esc(p.cle)}" min="0" aria-label="${esc(p.nom)}"`, { valeur: p.valeur, attente: p.attente, nature: 'nombre' })}${monnaie(p.sorte, esc(p.abr))}</span>`);
   return section('bourse-du-pnj', 'Bourse', barre(
     ...champs,
-    // EDO 79 l.40
+    // EDO 79 l.38
     plaque('Tirer', 'data-a="tirerBourse"', { taille: 'petite', fermee: !!refus, titre: esc(refus ?? 'Une somme selon son Statut') }),
   ));
 }

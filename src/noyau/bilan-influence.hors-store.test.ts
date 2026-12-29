@@ -97,7 +97,7 @@ describe('#253 — CONTAGION de promiscuité : étape de cascade influençable',
   it('un compagnon contagieux → jet de Contraction DIFFÉRÉ pour le sain, Chance proposable, contracté 1×', () => {
     const sick = contractDisease('verole-urticante', { incubation: 'instant', duration: enJours(5) })!;
     const a = hero({ id: 'A', label: 'Malade', diseases: [sick] });
-    expect(contagiousDiseases(a).length).toBe(1); // garde : la maladie est bien active + contagieuse (LDB 20 l.121)
+    expect(contagiousDiseases(a).length).toBe(1); // garde : la maladie est bien active + contagieuse (LDB 20 l.117)
     const b = hero({ id: 'B', label: 'Sain', fortune: 2 });
     banc.setState({ party: [a, b] });
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });

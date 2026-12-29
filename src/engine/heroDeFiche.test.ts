@@ -14,8 +14,8 @@ import { CHAR_KEYS, type Characteristics, type Combatant } from './types';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
-/** Fiche N1 : halfling herboriste, Initiales et Talents d'après Harbull Piedvelu (EDOC 145 l.382-451), dont
- *  Imperturbable « +5 FM, déjà compté » (EDOC 145 l.454) ; Bon marcheur sur une spécialisation du catalogue. */
+/** Fiche N1 : halfling herboriste, Initiales et Talents d'après Harbull Piedvelu (EDOC 145 l.380-449), dont
+ *  Imperturbable « +5 FM, déjà compté » (EDOC 145 l.452) ; Bon marcheur sur une spécialisation du catalogue. */
 const HALFLING_HERBORISTE: FicheDeHeros = {
   speciesId: 'halflings',
   parcours: { carrieres: { herboriste: 1 } },
@@ -160,7 +160,7 @@ describe('heroDeFiche — le héros d\'une fiche imprimée', () => {
     expect(h.items?.find((i) => i.trappingId === 'vetements')?.qualities?.map((q) => q.id)).toContain('raffine');
   });
 
-  it('la mort que prédit son Talent est la Destinée du héros (LDB 10 l.315)', () => {
+  it('la mort que prédit son Talent est la Destinée du héros (LDB 10 l.313)', () => {
     const fiche = { ...HALFLING_HERBORISTE, talents: [...HALFLING_HERBORISTE.talents, { id: 'destinee', times: 1, prediction: 'Un pont brisé' }] };
     expect(heroDeFiche(fiche, idsDeTest, cat).destinee).toEqual({ nature: 'convenue', texte: 'Un pont brisé' });
     expect(heroDeFiche(HALFLING_HERBORISTE, idsDeTest, cat).destinee).toBeUndefined();

@@ -139,9 +139,7 @@ De furieuses rafales de *Chamon* tourbillonnent autour de vous, déviant les cou
 
 **Durée :** (Force Mentale) minutes
 
-Vous modifiez la qualité d'un objet composé de métal. Vous pouvez ajouter 1 Atout d'objet ou en retirer 1 Défaut. Pour chaque +2 DR, vous pouvez ajouter un autre Atout
-
-ou retirer un autre Défaut.
+Vous modifiez la qualité d'un objet composé de métal. Vous pouvez ajouter 1 Atout d'objet ou en retirer 1 Défaut. Pour chaque +2 DR, vous pouvez ajouter un autre Atout ou retirer un autre Défaut.
 
 
 <span id="page-79-0" data-folio="76"></span>### **Globe doré de Gehenna**

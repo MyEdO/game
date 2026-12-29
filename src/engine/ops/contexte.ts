@@ -142,7 +142,7 @@ export interface OpsCtx {
   /** Référent des formules « (Bonus de X) » (le lanceur d'un sort) ; défaut : la cible. */
   caster?: Combatant;
   /** L'autre combattant de l'événement qui a déclenché le Flow, lu par une Condition `victime` ; la cible du Sort, à la passe
-   *  de son lanceur. CRB 115 l.134 ; VDM 51 l.312 */
+   *  de son lanceur. CRB 115 l.134 ; VDM 51 l.310 */
   victime?: Combatant;
   /** L'auteur des bascules hors de combat que ces ops causent et des États qu'elles posent : le lanceur, l'assaillant
    *  d'une Blessure critique, la source de l'État qui joue ces ops ou fait lutter ; `null` : sans auteur. #5347 */
@@ -243,7 +243,7 @@ export interface OpsCtx {
   defaultDuree?: Extract<Duration, { scale: 'tours' | 'adventure' | 'penitences' }>;
   /** Le Test qu'une barrière de zone oppose à un déplacement : la zone, le corps qui l'éprouve et celui qui se déplace, le trajet (départ
    *  compris), le rang du point où l'échec l'arrête, et les barrières déjà éprouvées ; ou le Test d'entrée de la zone `zone`, dont l'échec y
-   *  inscrit `entrant` (`BattleZone.pris`). VDM 27 l.124-131 ; LDB 42 l.116 ; LDB 49 l.31 */
+   *  inscrit `entrant` (`BattleZone.pris`). VDM 27 l.122-129 ; LDB 42 l.116 ; LDB 49 l.31 */
   franchissement?: { mobile: string; trajet: { x: number; y: number; z?: number }[]; arret: number; eprouvees: string[] } | { entrant: string; zone: string };
   /** Horloge de jeu (minutes) — base des `castPenalty` à durée en minutes/jours. */
   now?: number;
@@ -272,7 +272,7 @@ export interface OpsCtx {
    *  jamais forcé), borné à `overcastDurationSteps`. Absent = tous les pas alloués (défaut, IA). */
   chosenTableRolls?: number;
   /** Le nom d'un individu de la partie (`nomDIndividu`, `noyau/monde/sceneNpc.ts`), lu par l'`envers` d'un Trait
-   *  psychologique accordé (`enversDeLaCible`). VDM 63 l.80 */
+   *  psychologique accordé (`enversDeLaCible`). VDM 63 l.78 */
   nomDIndividu?: NomDIndividu;
   /** Confie à la cible le choix que l'op lui laisse ; faux, l'op prend le premier. EDOC 100 l.20 ;
    *  ADE II 21 l.109, l.113, l.247 */
@@ -392,7 +392,7 @@ export interface OpsCtx {
    *  délibérée ? `true` : son Test est ouvert à la porte et la joue, l'op `fall` s'arrête là. CRB 021 l.109 */
   onChute?: (cible: Combatant, metres: number) => boolean;
   /** GAIN d'Avantage de l'op `gainAdvantage`, fourni par le noyau (`noyau/combat/advantagePool.ts`
-   *  `campGain` : seul point de gain en combat, AA 84 l.11-13, LDB 10 l.364). Absent : `engine/elan.gagnerLElan`. */
+   *  `campGain` : seul point de gain en combat, AA 84 l.11-13, LDB 10 l.362). Absent : `engine/elan.gagnerLElan`. */
   onGainAdvantage?: (c: Combatant, n: number) => void;
   /** Branché par la couche state (`campAdvantageHooks`) : DÉBITE `n` (ou tout) de l'Avantage de `c` par la porte du camp
    *  (`campSpend`), la réserve sous l'Avantage de groupe. Sans crochet (moteur pur), l'élan de la fiche. AA 84 l.36 ; CRB 116 l.15 */
@@ -421,7 +421,7 @@ export interface OpsCtx {
   onOups?: (cible: Combatant, jetDuTest: number) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/combat/crochets.crochetDeLaFrayeur`) : fait ÉPROUVER à `cible` la Peur ou la Terreur d'Indice
    *  `indice` que lui inspire le lot `ctx` de l'auteur `auteurId`, ou l'auteur lui-même à `source` (op `beginPsych`). Sans crochet
-   *  (moteur pur), l'op reste inerte. LDB 21 l.25, l.54-56 ; VDM 63 l.309 */
+   *  (moteur pur), l'op reste inerte. LDB 21 l.25, l.54-56 ; VDM 63 l.303 */
   onFrayeur?: (cible: Combatant, frayeur: { kind: string; indice: number; source?: Extract<GameOp, { op: 'beginPsych' }>['source'] }, auteurId: string, ctx: OpsCtx) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/effets/ops.crochetDeLOccupant`) : JOUE les ops de l'occupant des objets de `cible` qui
    *  portent la Qualité `ctx.source`. Sans crochet (moteur pur), l'op reste inerte. ADE II 21 l.177 */
@@ -458,16 +458,16 @@ export interface OpsCtx {
    *  qui a consenti au même lancer. Sans crochet (moteur pur), le consentement tient sans effet. LDB 43 l.50 */
   onConception?: (parent: Combatant) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/combat/entreeDansLAura.crochetDuBruit`) : `emetteur` fait un bruit fort. Sans crochet (moteur pur), l'op reste
-   *  inerte. LDB 48 l.219 */
+   *  inerte. LDB 48 l.217 */
   onBruit?: (emetteur: Combatant) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/feuDuDecor.crochetDuFeu`) : allume ou éteint les feux du décor, et sous `portes` ceux que l'on y tient, de `casesDeZone`, sinon de
-   *  `centreDeZone` ou de la case de `cible`, et rend ce qui s'écrit au journal. Sans crochet (moteur pur), l'op reste inerte. VDM 63 l.15-23 */
+   *  `centreDeZone` ou de la case de `cible`, et rend ce qui s'écrit au journal. Sans crochet (moteur pur), l'op reste inerte. VDM 63 l.13-21 */
   onFeuDuDecor?: (op: Extract<GameOp, { op: 'feuDuDecor' }>, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/decorAgrandi.crochetDuDecorAgrandi`) : agrandit le décor `cible`, et rend ce qui s'écrit au
    *  journal. Sans crochet (moteur pur), l'op reste inerte. VDM 39 l.106 */
   onDecorAgrandi?: (op: Extract<GameOp, { op: 'agrandirLeDecor' }>, cible: Combatant) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/porteDuDecor.crochetDeLaPorte`) : défait `nombre` verrous de la porte ou du contenant `cible`, ou
-   *  referme sa porte, et rend ce qui s'écrit au journal. Sans crochet (moteur pur), l'op reste inerte. LDB 47 l.107, l.267 */
+   *  referme sa porte, et rend ce qui s'écrit au journal. Sans crochet (moteur pur), l'op reste inerte. LDB 47 l.107, l.265 */
   onPorteDuDecor?: (op: Extract<GameOp, { op: 'porteDuDecor' }>, cible: Combatant, nombre: number) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/combat/incantation.crochetDeZoneDeplacee`) : fait choisir à `cible` la case où vont les zones de son
    *  Sort, celui de la source du contexte, ou les fait entendre à `entendueAM` sur place. Sans crochet (moteur pur), l'op reste inerte. LDB 48 l.100 ; LRCC 23 l.269 ; CRB 070 l.365 */
@@ -570,11 +570,11 @@ export interface SujetsDeFormule { ref: Combatant; cible: Combatant }
 export const quantiteDuCtx = (q: FormuleParDR | undefined, sujets: SujetsDeFormule, ctx: OpsCtx): number =>
   quantiteParDR(q, ctx, referentDuLancer(sujets.ref, sujets.cible, catalogueDu(ctx)), catalogueDu(ctx));
 
-/** Le nombre d'une op dans son contexte : sa base et ce que ses DR y ajoutent (`quantiteDuCtx`), `max` au plus. LDB 47 l.17 ; VDM 27 l.90 */
+/** Le nombre d'une op dans son contexte : sa base et ce que ses DR y ajoutent (`quantiteDuCtx`), `max` au plus. LDB 47 l.17 ; VDM 27 l.88 */
 export const nombreParDR = ({ count = 0, parDR, max }: { count?: Formula; parDR?: FormuleParDR; max?: Formula }, sujets: SujetsDeFormule, ctx: OpsCtx): number =>
   Math.min(max === undefined ? Infinity : formuleDuCtx(max, sujets, ctx), formuleDuCtx(count, sujets, ctx) + quantiteDuCtx(parDR, sujets, ctx));
 
-/** La distance d'une poussée ou d'une téléportation : ses mètres, plus ceux de chaque palier de DR. LDB 47 l.479, l.519 */
+/** La distance d'une poussée ou d'une téléportation : ses mètres, plus ceux de chaque palier de DR. LDB 47 l.477, l.513 */
 export function distanceDuCtx(o: Extract<GameOp, { op: 'push' | 'teleport' }>, sujets: SujetsDeFormule, ctx: OpsCtx): number {
   return Math.max(0, formuleDuCtx(o.metres, sujets, ctx)) + quantiteDuCtx(o.parDR, sujets, ctx);
 }
@@ -663,16 +663,16 @@ export const traceDuLancement = (ctx: OpsCtx): Pick<ActiveEffect, 'spell' | 'sou
 /** `e` est-il l'œuvre du lancement de `ctx` ? Une option de Surincantation s'y ajoute. LDB 47 l.17 */
 export const duMemeLancement = (e: ActiveEffect, ctx: OpsCtx): boolean => e.lancement === ctx.lancement && e.sourceSpellId === ctx.sourceSpellId;
 
-/** La perte de tour `perte` une fois l'un de ses tours passé, `undefined` au dernier. VDM 27 l.112 */
+/** La perte de tour `perte` une fois l'un de ses tours passé, `undefined` au dernier. VDM 27 l.110 */
 export const unTourDeMoins = <P extends { tours?: number }>({ tours = 1, ...perte }: P): P | undefined =>
   (tours > 1 ? { ...perte, ...(tours > 2 ? { tours: tours - 1 } : {}) } as P : undefined);
 
-/** La chute de `metres` que joue la fin de l'effet qui soulève. VDM 27 l.67 */
+/** La chute de `metres` que joue la fin de l'effet qui soulève. VDM 27 l.65 */
 export const chuteDe = (metres: number): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'fall', hauteur: { metres } }] } });
 
 /** Pose un effet actif PORTEUR : ops RÉCURRENTES (`opsPerRound`, re-jouées chaque fin de Round par `endOfRound`),
  *  Flow d'expiration (`flowAtExpiry`), effets déclenchés (`effects`), passifs (`passive`), geste (`gesteOffert`) ou manœuvre (`manoeuvreOfferte`) offerts au porteur. Durée : celle que l'op PORTE (`duration`), sinon celle du sort (`ctx`), Surincantation
- *  de Durée incluse. L'effet garde de ce contexte ce que le re-jeu relaie : l'origine du coup et le DR d'Incantation. VDM 63 l.271 */
+ *  de Durée incluse. L'effet garde de ce contexte ce que le re-jeu relaie : l'origine du coup et le DR d'Incantation. VDM 63 l.267 */
 export function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'opsPerRound' | 'flowAtExpiry' | 'objetUid' | 'surDissipation' | 'effects' | 'roundsDepuisLaPose' | 'casesDeZone' | 'gesteOffert' | 'retireDuJeu' | 'manoeuvreOfferte' | 'gardeDesCommandements' | 'effectId' | 'corruptionContenue' | 'passive' | 'spell' | 'sourceSpellId' | 'tantQueEtat'> & { label?: string }, ctx: OpsCtx, duration?: Duration): void {
   target.activeEffects = target.activeEffects ?? [];
   const { effectId } = porte;
@@ -685,7 +685,7 @@ export function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'ops
   });
 }
 
-/** Joue `reprise` sur `c` au terme de la Durée du contexte. VDM 33 l.272-276 */
+/** Joue `reprise` sur `c` au terme de la Durée du contexte. VDM 33 l.270-274 */
 export const reprendreAuTerme = (c: Combatant, reprise: GameOp, ctx: OpsCtx): void =>
   poserUnPorteur(c, { flowAtExpiry: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [reprise] } } }, ctx);
 

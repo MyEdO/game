@@ -1,6 +1,6 @@
 /**
  * #7465 — le familier de sorts lance hors combat les Sorts qu'il a appris : il incante, focalise et dissipe comme un héros,
- * ce que son geste écrit reste sur lui, sauvegarde relue, et le groupe reste le groupe. VDM 12 l.23, l.151 ; VDM 82 l.104
+ * ce que son geste écrit reste sur lui, sauvegarde relue, et le groupe reste le groupe. VDM 12 l.23, l.149 ; VDM 82 l.104
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -95,7 +95,7 @@ describe('la naissance (VDM 82 l.104)', () => {
   });
 });
 
-describe('incanter hors combat (VDM 12 l.151)', () => {
+describe('incanter hors combat (VDM 12 l.149)', () => {
   it('réussi : l’effet est sur la bête, y reste après sauvegarde relue', () => {
     const { bete } = sorcier(ARMURE);
     expect(ficheDuPorteur(g(), bete)!.sorts).toHaveLength(1);
@@ -330,7 +330,7 @@ it('la potion qu’un familier créé tient en son sac ne le soigne pas : son us
   expect([bete, possession().items]).toHaveLength(2);
 });
 
-describe('les Rituels d’un lanceur du Chaos (VDM 12 l.23, l.141)', () => {
+describe('les Rituels d’un lanceur du Chaos (VDM 12 l.23, l.139)', () => {
   const chaos = { kind: 'chaos', spec: 'tzeentch' } as const;
   it('« N’importe quel Domaine » et les Sorts d’Arcane communs, rien d’autre des Arcanes', () => {
     const cat = g().catalogue;

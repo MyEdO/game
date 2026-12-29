@@ -17,7 +17,7 @@ describe('bargain — Marchandage RAW (LDB 59 l.43 / l.54)', () => {
     expect(bargainPct(true, 6, false)).toBe(20);
     expect(bargainBuyFactor(issue(true, 6, false))).toBe(0.8);
   });
-  it('achat, LDB 10 l.818 (arbitrage #2547, 2026-10-09) : Négociateur seul → −20 %', () => {
+  it('achat, LDB 10 l.814 (arbitrage #2547, 2026-10-09) : Négociateur seul → −20 %', () => {
     expect(bargainPct(true, 1, true)).toBe(20);
     expect(bargainBuyFactor(issue(true, 1, true))).toBe(0.8);
   });
@@ -62,7 +62,7 @@ describe('négoce de cargaison — MSRC 40 l.124/154, MDG 81 l.29/78', () => {
     expect(variationDuNegoce({ winner: 'attaquant', netSL: 1 }, 'vente', personne)).toBe(10);
     expect(variationDuNegoce({ winner: 'defenseur', netSL: 1 }, 'vente', personne)).toBe(-10);
   });
-  it('le Négociateur ne compte que pour le vainqueur (LDB 10 l.818)', () => {
+  it('le Négociateur ne compte que pour le vainqueur (LDB 10 l.814)', () => {
     expect(variationDuNegoce({ winner: 'attaquant', netSL: 1 }, 'achat', { joueur: true, marchand: true })).toBe(-20);
     expect(variationDuNegoce({ winner: 'attaquant', netSL: 1 }, 'achat', { joueur: false, marchand: true })).toBe(-10);
     expect(variationDuNegoce({ winner: 'defenseur', netSL: 1 }, 'vente', { joueur: true, marchand: true })).toBe(-20);

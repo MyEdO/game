@@ -80,7 +80,7 @@ describe('l’horloge des chemins réels tire l’échéancier (#668)', () => {
     attendQueLEcheanceTire(t0);
   });
 
-  it('voyage fluvial : le jour en barge tire l’échéance et les Tests de Contraction de sa durée (LDB 20 l.206)', () => {
+  it('voyage fluvial : le jour en barge tire l’échéance et les Tests de Contraction de sa durée (LDB 20 l.200)', () => {
     const gunnar = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'batelier', label: 'Gunnar', seed: 11, id: 'r-gunnar' });
     for (const [id, advances, spec] of [['ramer', 50, undefined], ['voile', 45, 'chaland']] as const) {
       const sk = gunnar.skills.find((x) => x.id === id && (x.spec ?? null) === (spec ?? null));

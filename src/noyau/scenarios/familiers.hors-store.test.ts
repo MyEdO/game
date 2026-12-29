@@ -1,7 +1,7 @@
 /**
  * #7465 — le scénario « Les familiers » joué par ses gestes, sans poser d'état : le Rituel de Liese à l'intermède et
  * l'Activité qu'elle offre à son familier, le combat où il entre, puis le chat que Hedda dresse et se lie.
- * VDM 12 l.139-175, VDM 13 l.15-26 ; ADE3 68 l.5-41 ; ADE3 70 l.7-23
+ * VDM 12 l.137-173, VDM 13 l.15-26 ; ADE3 68 l.5-41 ; ADE3 70 l.7-23
  */
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';

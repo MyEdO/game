@@ -163,7 +163,7 @@ les deux races, Humain cède 2 valeurs : 01-88 Humain / 89-92 Halfling / 93-96 N
 99 Haut elfe / 00 Elfe sylvain.
 
 Une rangée désigne une race : le joueur y choisit l'espèce (variante régionale, clan) et garde les +20 PX
-(`LDB 04 l.91` ; `ADE I 15 l.236`).
+(`LDB 04 l.91` ; `ADE I 15 l.228`).
 
 **Bonus PX :** +20 PX si le résultat aléatoire est conservé. `LDB 04 l.91`
 
@@ -599,7 +599,7 @@ Table : talentsAleatoires/talents-aleatoires
 
 `LDB 06 l.218-237`
 
-**Règle Magie mineure à la création :** si le Personnage possède le Talent Magie mineure (Sorcier N1, etc.), il mémorise un nombre de sorts égal à son BFM au départ. `LDB 10 l.715` (voir aussi `src/noyau/creation/brouillon.ts`, `choixDeSortsDuBrouillon`)
+**Règle Magie mineure à la création :** si le Personnage possède le Talent Magie mineure (Sorcier N1, etc.), il mémorise un nombre de sorts égal à son BFM au départ. `LDB 10 l.711` (voir aussi `src/noyau/creation/brouillon.ts`, `choixDeSortsDuBrouillon`)
 
 ---
 
@@ -1043,7 +1043,7 @@ Les personnages originaires du **nord de l'Empire** (Middenheim, Middenland, Nor
 
 ### Humains du Nordland
 
-`MCLB 59 l.52-57`
+`MCLB 59 l.50-55`
 
 **Compétences :** Corps à corps (Base), Évaluation, Langue (Norse), Langue (Wastelander), Marchandage, Métier (un au choix), Natation, Projectiles (Arc), Ragot, Résistance à l'alcool, Savoir (Nordland), Voile.
 **Talents :** Destinée *ou* Talent aléatoire supplémentaire, Pêcheur *ou* Nomade, Cœur vaillant *ou* Très résistant, 2 Talents aléatoires.
@@ -1168,7 +1168,7 @@ Ces Carrières se choisissent à la création, ou prennent la place de celle que
 
 
 
-Source : **Les Archives de l'Empire vol. 1**, Annexe I, pages PDF 88–92 (`ADE I ANNEXE I ADE I 40 l.3-78`).
+Source : **Les Archives de l'Empire vol. 1**, Annexe I, pages PDF 88–92 (`ADE I ANNEXE I ADE I 40 l.3-76`).
 
 Quatre nouvelles Carrières disponibles à la création par remplacement d'un résultat aléatoire du tableau LDB :
 
@@ -1328,13 +1328,13 @@ Table : effectTables/tableau-des-destinees
 
 ### Preuves
 
-Cent Destinées d'exemple au d100, pour le Talent Destinée (`GMB 36 l.268-373`). Le Talent laisse la prédiction à l'accord du joueur et du MJ ; une mort qui y correspond laisse au prochain Personnage la moitié des PX du défunt (`LDB 10 l.315`).
+Cent Destinées d'exemple au d100, pour le Talent Destinée (`GMB 36 l.268-373`). Le Talent laisse la prédiction à l'accord du joueur et du MJ ; une mort qui y correspond laisse au prochain Personnage la moitié des PX du défunt (`LDB 10 l.313`).
 
 > « The following is a list of 100 example Doomings to be used with the Doomed Talent. » — GMB 36 l.270
 
 **Lecture du jeu** : le héros écrit sa prédiction ou la tire, une seule fois ; la Destinée que nomme son Talent est déjà la sienne.
 
-**Sources RAW** : `GMB 36 l.268-373`, `LDB 10 l.315`.
+**Sources RAW** : `GMB 36 l.268-373`, `LDB 10 l.313`.
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecreationdestinees-d-exemple-gmb)
 
@@ -1409,12 +1409,12 @@ Les compagnons de campagne et *Le Zoo impérial* impriment des Personnages prêt
 
 | Prétiré | Fiche | Apparence et personnalité | Historique | Secrets |
 |---|---|---|---|---|
-| Harbull Piedvelu | `EDOC 145 l.378` | `EDOC 145 l.498` | `EDOC 145 l.504` | `EDOC 145 l.510` |
-| Werner Murrmann | `EDOC 145 l.526` | `EDOC 145 l.641` | `EDOC 145 l.649` | `EDOC 145 l.655` |
-| Wanda Weltschmertz | `EDOC 145 l.671` | `EDOC 145 l.793` | `EDOC 145 l.799` | `EDOC 145 l.803` |
-| Johann « Dam'de nage » Dassbüt | `EDOC 145 l.823` | `EDOC 145 l.941` | `EDOC 145 l.949` | `EDOC 145 l.955` |
-| Malmir Giluviel | `EDOC 145 l.971` | `EDOC 145 l.1104` | `EDOC 145 l.1112` | `EDOC 145 l.1120` |
-| Kirsten Krank | `EDOC 145 l.1136` | `EDOC 145 l.1261` | `EDOC 145 l.1273` | `EDOC 145 l.1281` |
+| Harbull Piedvelu | `EDOC 145 l.376` | `EDOC 145 l.496` | `EDOC 145 l.502` | `EDOC 145 l.508` |
+| Werner Murrmann | `EDOC 145 l.524` | `EDOC 145 l.639` | `EDOC 145 l.647` | `EDOC 145 l.653` |
+| Wanda Weltschmertz | `EDOC 145 l.669` | `EDOC 145 l.791` | `EDOC 145 l.797` | `EDOC 145 l.801` |
+| Johann « Dam'de nage » Dassbüt | `EDOC 145 l.821` | `EDOC 145 l.939` | `EDOC 145 l.947` | `EDOC 145 l.953` |
+| Malmir Giluviel | `EDOC 145 l.969` | `EDOC 145 l.1102` | `EDOC 145 l.1110` | `EDOC 145 l.1118` |
+| Kirsten Krank | `EDOC 145 l.1134` | `EDOC 145 l.1259` | `EDOC 145 l.1269` | `EDOC 145 l.1275` |
 | Sigrid Sommerfeld | `MSRC 72 l.257` | `MSRC 72 l.373` | `MSRC 72 l.379` | `MSRC 72 l.383` |
 | Erina Eberhauer | `PDTP 01 l.3` | `PDTP 01 l.157` | `PDTP 01 l.163` | `PDTP 01 l.167` |
 | Golthog | `PDTP 01 l.204` | `PDTP 01 l.355` | `PDTP 01 l.361` | `PDTP 01 l.367` |
@@ -1423,9 +1423,9 @@ Les compagnons de campagne et *Le Zoo impérial* impriment des Personnages prêt
 | Lynathryn Chantenuit | `ZI 52 l.320` | `ZI 52 l.430` | `ZI 52 l.436` | `ZI 52 l.450` |
 | Theodosius Schreiber | `ZI 52 l.466` | `ZI 52 l.598` | `ZI 52 l.604` | `ZI 52 l.616` |
 | Vasya Ghorshkov | `ZI 52 l.631` | `ZI 52 l.744` | `ZI 52 l.750` | `ZI 52 l.754` |
-| Kistiane Brockdorf | `ZI 52 l.774` | `ZI 52 l.889` | `ZI 52 l.895` | `ZI 52 l.899` |
+| Kistiane Brockdorf | `ZI 52 l.766` | `ZI 52 l.881` | `ZI 52 l.887` | `ZI 52 l.891` |
 
-Spécialisations imprimées par ces fiches : Bon marcheur (Rural) `EDOC 145 l.450`, Musicien (Mandoline) `EDOC 145 l.1042`, Savoir (Ostermark) `ZI 52 l.694`.
+Spécialisations imprimées par ces fiches : Bon marcheur (Rural) `EDOC 145 l.448`, Musicien (Mandoline) `EDOC 145 l.1040`, Savoir (Ostermark) `ZI 52 l.694`.
 
 **Statut du niveau atteint et Richesse de départ.** Les prétirés du *Zoo impérial* sont au niveau 2 de leur carrière (1000 PX dépensés), et leur Richesse de départ se tire au Statut de ce niveau, au barème de la création (`LDB 06 l.262-267`) : Erich Massenbach, Artiste, Argent 3, 3d10 pistoles d'argent (`ZI 52 l.5-9`, `ZI 52 l.48-50`) ; Jorunn Gromsdottir, Apothicaire, Argent 1, 1d10 pistoles (`ZI 52 l.166-168`, `ZI 52 l.215`) ; Lynathryn Chantenuit, Chasseur, Bronze 4, 8d10 sous de cuivre (`ZI 52 l.324-326`, `ZI 52 l.367`) ; Theodosius Schreiber, Érudit, Argent 2, 2d10 pistoles d'argent (`ZI 52 l.468-470`, `ZI 52 l.565`).
 
@@ -1441,7 +1441,7 @@ Le RAW ne dit pas comment un héros entre au-delà du niveau 1. Arbitrage du 202
 |----------|--------|
 | `LDB 04 l.XX` | Livre de Base VF corrigé, chapitre 04 (Les pouvoirs en place) |
 | `LDB 05 l.XX` | Livre de Base VF corrigé, chapitre 05 (Humains (Reiklanders)) |
-| `LDB 10 l.715` | Livre de Base VF corrigé, chapitre 10 — Magie mineure à la création |
+| `LDB 10 l.711` | Livre de Base VF corrigé, chapitre 10 — Magie mineure à la création |
 | `MCLB 53` à `MCLB 59` | Middenheim la Cité du Loup Blanc, Annexe II |
 | `ADE I ANNEXE I l.XX` | Archives de l'Empire vol. 1, Annexe I |
 | `ADE II 09 l.XX` | Les Archives de l’Empire vol. 2, chapitre 09 — Annexe I |
@@ -1489,7 +1489,7 @@ Le RAW ne dit pas comment un héros entre au-delà du niveau 1. Arbitrage du 202
 | Couleur des cheveux (2d10, table par espèce) | `src/engine/creation.ts l.124` — `LDB 06 l.440-452` |
 | 5 Augmentations gratuites sur 3 Caractéristiques de carrière | `src/engine/character.ts l.256, 263` — `LDB 06 l.143/147` |
 | 40 Augmentations de Compétences de carrière (max 10 / Comp.) | `src/engine/character.ts` (`CAREER_SKILL_ADVANCES`) · `src/noyau/creation/brouillon.ts` |
-| Magie mineure : BFM sorts mémorisés à la création | `src/noyau/creation/brouillon.ts` (`choixDeSortsDuBrouillon`) — `LDB 10 l.715` |
+| Magie mineure : BFM sorts mémorisés à la création | `src/noyau/creation/brouillon.ts` (`choixDeSortsDuBrouillon`) — `LDB 10 l.711` |
 | Compétences/Talents des Races LDB | `src/data/species.json` |
 
 ---
@@ -1840,9 +1840,9 @@ Un prénom long et son diminutif (Esméralda, Esme ; Theodosius, Theo), et un no
 
 #### Clans › Venir d'un clan <!-- option: Venir d'un clan halfling -->
 
-Garde sept Compétences de halfling et prends-en quatre à ton clan. Le Talent de ton clan remplace un Talent aléatoire. (ADE I 15 l.236, ADE I 15 l.238, ADE I 15 l.240)
+Garde sept Compétences de halfling et prends-en quatre à ton clan. Le Talent de ton clan remplace un Talent aléatoire. (ADE I 15 l.228, ADE I 15 l.230, ADE I 15 l.232)
 
-Les listes qui suivent sont déjà complètes. (ADE I 15 l.236)
+Les listes qui suivent sont déjà complètes. (ADE I 15 l.228)
 
 #### Clans › Cendreplaine
 

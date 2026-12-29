@@ -235,7 +235,7 @@ export function attackEnv(
     // Couvert de PONT du défenseur (#248) : le servant d'un poste (`crewPosteOf`, chef ET support) ou qui se tient sur
     // une case des ponts d'une coque posée (`provenanceDesNavires`), ou à bord d'un véhicule sans ponts (`vehiculeDeBord`), reçoit le couvert de la coque (`couvertDuPoste`),
     // le plus protecteur avec celui du terrain et celui de sa station (`stationTenue`). Une cible au statut `sansCouvertDeStructure` perd le couvert de Structure
-    // (arêtes et coque), une cible inanimée celui de la coque. MDG 56 l.170 ; MSRC 39 l.83 ; AA 76 l.17 ; MSRC 39 l.107.
+    // (arêtes et coque), une cible inanimée celui de la coque. MDG 56 l.170 ; MSRC 39 l.83 ; AA 76 l.15 ; MSRC 39 l.107.
     const exposee = sansCouvertDeStructure(target, cat);
     const abord = vehiculeDeBord(battle.combatants, target, cat);
     const servi = crewPosteOf(target.id, battle.combatants);

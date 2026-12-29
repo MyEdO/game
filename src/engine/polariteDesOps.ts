@@ -52,7 +52,7 @@ function montantSigne(op: { amount: Formula; parDR?: { amount: number } }, cat: 
 /** L'issue que donne `o` sert-elle son porteur : une réussite plus haute, l'échec empirât-il avec elle. DSLF 019 l.53 */
 const issueFavorable = (o: Extract<GameOp, { op: 'issueDuTest' }>): boolean => o.plancher !== undefined || o.reussite !== undefined;
 
-/** Une op `augmentWeapon` ôte-t-elle à l'arme ses Atouts, ou aggrave-t-elle ses Défauts ? VDM 33 l.96, l.181 */
+/** Une op `augmentWeapon` ôte-t-elle à l'arme ses Atouts, ou aggrave-t-elle ses Défauts ? VDM 33 l.96, l.179 */
 const degradeLArme = (o: Extract<GameOp, { op: 'augmentWeapon' }>): boolean => o.removeType === 'atout' || o.empirerLesDefauts === true;
 
 /** Les ops d'un COMBATTANT : toutes, hors celles du navire et du monde (`famillesDOps`), que rien ne joue sur lui en combat. */
@@ -163,7 +163,7 @@ function polariteDe(op: GameOp, cat: Catalogue): Polarite {
   return typeof polarite === 'function' ? polarite(op, cat) : polarite;
 }
 
-/** L'op ôte-t-elle des Blessures : ce qui fait d'un sort une attaque ? Une mise à mort s'offre aussi à qui agonise. LDB 48 l.546 */
+/** L'op ôte-t-elle des Blessures : ce qui fait d'un sort une attaque ? Une mise à mort s'offre aussi à qui agonise. LDB 48 l.544 */
 const oteDesBlessures = (op: GameOp): boolean => estOpDuCombattant(op) && POLARITE_DES_OPS[op.op] === 'degats';
 
 /** Une op est-elle de DÉGÂTS directs, mise à mort comprise ? */
@@ -226,7 +226,7 @@ function effetParRelation(flow: SpellData['effects']): boolean {
 }
 
 /** Le sort tel que le vit qui se tient dans sa zone : sa lumière, ses passifs, ce qu'elle joue à sa traversée, à chaque Round ou sur qui la voit, son tourbillon et l'arrêt d'une
- *  barrière à deux sens comptent comme des effets à la cible, sur ceux que la zone trie (`who`). LDB 48 l.252, l.286, l.558 ; CRB 071 l.177 ; VDM 51 l.138 */
+ *  barrière à deux sens comptent comme des effets à la cible, sur ceux que la zone trie (`who`). LDB 48 l.250, l.284, l.556 ; CRB 071 l.177 ; VDM 51 l.136 */
 export function sortDansSaZone<S extends Pick<SpellData, 'effects'>>(spell: S): S {
   const vecues = spellOps(spell.effects, 'caster').flatMap((o) => (o.op === 'zone' ? vecuDansLaZone(o) : []));
   return vecues.length && spell.effects ? { ...spell, effects: { kind: 'sequence', etapes: [spell.effects, ...vecues] } } : spell;

@@ -299,7 +299,7 @@ describe('un coup qui ignore le Bonus d’Endurance (ACE 33 l.89 ; LDB 46 l.104)
     ['Métal, cible en plates', 'metal', enPlates, nu, DEGATS + PLATES],
     ['Résistance de la cible', undefined, resistant, nu, DEGATS - 2],
     ['Résistance du prêtre', undefined, nu, resistant, DEGATS],
-  ] as const)('Martyr, %s : les Dégâts de la cible, réduits par le prêtre selon le Projectile (LDB 43 l.107 ; LDB 48 l.106, l.399)', (_, domaine, surLaCible, surLePretre, degats) => {
+  ] as const)('Martyr, %s : les Dégâts de la cible, réduits par le prêtre selon le Projectile (LDB 43 l.107 ; LDB 48 l.106, l.397)', (_, domaine, surLaCible, surLePretre, degats) => {
     const sort = { ...trait(false), domain: domaine && { id: domaine } } as SpellData;
     const b = monter([corps('l', 7, { id: 'l', kind: 'ennemi', characteristics: { 'force-mentale': 30 } }), garde(surLaCible(corps('v', 8))), surLePretre(pretre())]);
     applyCast(b.getState, b.setState, PASSE, relu(b, 'l'), [relu(b, 'v')], sort, evaluateMissile(relu(b, 'l'), relu(b, 'v'), sort, INCANTATION, undefined, 0, CAT), true, undefined, undefined);
@@ -406,7 +406,7 @@ describe('le Martyr, pour tout Dégât (LDB 43 l.107 ; CRB 067 l.288)', () => {
     }
     expect([perdues(b, 'pretre'), perdues(b, 'v')]).toEqual([attendu, 0]);
     appliquer(b, [{ op: 'wounds', amount: 5 } as GameOp, { op: 'heal', amount: 9, perdues: 'froid' } as GameOp]);
-    expect(perdues(b, 'v'), 'le froid ne lui a rien coûté (MSRC 10 l.117)').toBe(5);
+    expect(perdues(b, 'v'), 'le froid ne lui a rien coûté (MSRC 10 l.115)').toBe(5);
   });
 
   it.each([

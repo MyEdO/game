@@ -88,7 +88,7 @@ interface EntretienDuPorteur {
   /** Le dé d'agonie du Round a été confié à la cascade (`etapeDAgonie`), sa suite comprise. LDB 16 l.105 */
   agonieTraitee?: true;
   effetsRestants?: EffetDEtatEnFinDeRound[];
-  /** Les zones posées dont ce Round a déjà joué l'effet sur lui. LDB 48 l.747 */
+  /** Les zones posées dont ce Round a déjà joué l'effet sur lui. LDB 48 l.745 */
   zonesJouees?: number;
 }
 
@@ -170,7 +170,7 @@ function porteUneDureeEnRounds(c: Combatant): boolean {
 }
 
 /** `c` vit-il les Rounds jusqu'à la minute `fin` : un effet gelé, à ops récurrentes, ou à Durée d'horloge « + » échue d'ici
- *  `fin`, ou une durée en Rounds. LDB 47 l.311 */
+ *  `fin`, ou une durée en Rounds. LDB 47 l.309 */
 function faitPasserUnRound(c: Combatant, fin: number, cat: Catalogue): boolean {
   return (c.activeEffects ?? []).some((e) => e.awaitingExtension || e.opsPerRound != null || (echuAHorloge(fin)(e) && spellDurationPlusSource(e, cat)))
     || porteUneDureeEnRounds(c) || escaladeHorsCombat(c);
@@ -238,7 +238,7 @@ function publierLesPorteurs(get: Get, set: Set): void {
   if (get().travelPlan?.vehicle) persistHullWounds(get, set);
 }
 
-/** Ce que les zones posées font au Round à `p`, héros du groupe qu'elles couvrent. LDB 48 l.747 */
+/** Ce que les zones posées font au Round à `p`, héros du groupe qu'elles couvrent. LDB 48 l.745 */
 function prisesDesZones(get: Get, p: PorteurDesRounds): PriseDeZone[] {
   const { party, partyPos, scene, catalogue } = get();
   if (p.sceneId !== undefined || !scene?.zonesPosees) return [];
@@ -269,7 +269,7 @@ function rendreLaMain(get: Get, set: Set, reprise: RepriseEntretienDesRounds): S
  *  mutés en place, se publient (`touchActors`) une fois, à la suite confiée ou à la fin des Rounds. Chaque porteur vit
  *  son Round dans l'ordre du combat : l'Action qui retire l'État qui le blesse (`etatQueSonActionRetire`), purge d'horloge à
  *  l'instant du Round, `endOfRound`, États, agonie, puis offres de prolongation dues ; qui attend le choix de son Destin
- *  (`attendSonDestin`) n'en vit plus aucun. LDB 47 l.311 ; LRCC 23 l.107 */
+ *  (`attendSonDestin`) n'en vit plus aucun. LDB 47 l.309 ; LRCC 23 l.107 */
 export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: RepriseEntretienDesRounds): SignalDeSuite {
   const { porteurs, fin: finDesRounds } = reprise;
   let { rounds, index, roundActif, soigneurs = [], soigne, entretien } = reprise;

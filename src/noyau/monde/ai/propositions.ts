@@ -69,7 +69,7 @@ const utiliteParLeSort = (ia: Choix, flow: Flow, cibles: readonly string[] | und
   return somme + (subi > 0 ? attackUtility(ia, c, { kind: 'spell', value: subi, blessures: () => surElle(true) }) : 0);
 }, 0);
 /** Les gestes offerts par ses effets (op `gesteOffert`) : ce que l'adversaire choisi en subit, compté comme un coup, et ce
- *  que l'ennemi y gagne. Celui qui lui prend l'Action sans gain mesuré ne se joue que faute de mieux. MSRC 10 l.115 ; VDM 33 l.167 */
+ *  que l'ennemi y gagne. Celui qui lui prend l'Action sans gain mesuré ne se joue que faute de mieux. MSRC 10 l.113 ; VDM 33 l.165 */
 export function proposerLesGestesOfferts(ia: Choix): void {
   for (const { gesteId, cibleId, zone } of ia.input.gestesOfferts ?? []) {
     if (zone && !zone.couverts.length) continue;
@@ -179,7 +179,7 @@ export function proposerLesAssauts(ia: Choix): void {
     }
   }
 }
-/** LDB 10 l.767-773 : la 2ᵉ frappe espérée (touche de la 1ʳᵉ × meilleure cible de la secondaire) moins le coût du
+/** LDB 10 l.763-769 : la 2ᵉ frappe espérée (touche de la 1ʳᵉ × meilleure cible de la secondaire) moins le coût du
  *  −10 aux défenses, poids d'ingénierie. */
 export function proposerLesDeuxArmes(ia: Choix): void {
   const paire = ia.input.paireDesDeuxArmes;

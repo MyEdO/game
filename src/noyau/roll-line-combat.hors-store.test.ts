@@ -182,7 +182,7 @@ describe('Fin de rencontre (combat/finDeCombat) — Contraction et Corruption', 
     expect(inexplique(row), 'aucune chip « autres »').toBe(0);
   });
 
-  it.each(['courante-galopante', 'flux-sanglant'])('Contraction de %s : Endurance Facile (LDB 20 l.41, l.64)', (disease) => {
+  it.each(['courante-galopante', 'flux-sanglant'])('Contraction de %s : Endurance Facile (LDB 20 l.41, l.62)', (disease) => {
     const patient = hero({ skills: [{ id: 'resistance', advances: 17, characteristic: 'endurance' }] as never });
     banc.setState({ party: [patient], battle: null, pendingCascade: null });
 

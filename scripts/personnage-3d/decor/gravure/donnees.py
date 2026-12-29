@@ -6,7 +6,7 @@ et de magnum ainsi que les autres statues sont de codex »)."""
 
 REFERENCES = ("Aventures à Ubersreik, ch. 10 : chapelle de Saint Arnold", "modèle fait par Codex pour l’utilisateur (#7142)")
 
-# BIU 10 l.29
+# BIU 10 l.27
 IDS = tuple(f"gravure-{n}" for n in range(1, 8))
 MATERIAUX = {id_: {
     "papier": ("vet2", "cire"), "ocre": ("bois", "bois-blond"), "dore": ("vet2", "toile-de-jute"), "gris": ("corne", "drap-terne"),

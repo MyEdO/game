@@ -130,7 +130,7 @@ describe('campSpend — dépense d’Avantage (symétrique de campGain)', () => 
   });
 });
 
-describe('Distraire (LDB 10 l.364) — le distrait ne génère plus d’Avantage', () => {
+describe('Distraire (LDB 10 l.362) — le distrait ne génère plus d’Avantage', () => {
   it('campGain refuse tout gain tant que l’effet distrait dure', () => {
     const a = mk('h1', 'heros', { activeEffects: [distraitDeTest(2)] });
     const { get } = makeGet([a]);
@@ -166,7 +166,7 @@ describe('reconcileAdvantageToPool — bidirectionnel (octroi/dépense par op)',
   });
 });
 
-describe('Renversement (variante AA 86 l.91-97) — vole 1 dans la réserve adverse', () => {
+describe('Renversement (variante AA 86 l.87-93) — vole 1 dans la réserve adverse', () => {
   const renverseur = (): Combatant => mk('h1', 'heros', { talents: [{ talentId: 'renversement', times: 1 }] } as Partial<Combatant>);
   const melee = { type: 'melee', label: 'Épée' } as Weapon;
   const gagne = { advantageTo: 'attaquant' as const, hit: true };

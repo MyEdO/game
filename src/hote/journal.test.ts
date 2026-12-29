@@ -464,7 +464,7 @@ describe('le journal rédige une incantation et une Focalisation (#4574)', () =>
     expect(redigerLEntree(incantation({ genre: 'lance', dr: 4, critique: 'ineluctable' }))).toBe(`Elsa — Incantation CRITIQUE : ${nomDuSort} (DR 4), Force inéluctable : le Sort ne peut pas être Dissipé.`);
   });
 
-  it('chaque étape du déroulé d’un Sort a sa phrase, de ton neutre (LDB 46 l.114 ; LDB 85 l.302 ; LDB 47 l.340 ; LDB 40 l.36)', () => {
+  it('chaque étape du déroulé d’un Sort a sa phrase, de ton neutre (LDB 46 l.114 ; LDB 85 l.302 ; LDB 47 l.338 ; LDB 40 l.36)', () => {
     const elsa = { id: 'e', nom: lanceur };
     const cas: readonly (readonly [EtapeDuSort, string])[] = [
       [{ etape: 'imparfaiteDegradee', lanceur: elsa }, "Elsa : le composant ramène l'Incantation Imparfaite Majeure à Mineure."],
@@ -563,7 +563,7 @@ describe('le journal rédige le Round d’un Test étendu, par son test et sa ph
     const rompue: EntreeDuJournal = { sorte: 'etendu', test: 'focalisation', porteur, objet: fixtureText('Dôme'), cumul: 0, cible: 7, echoue: true };
     // @ts-expect-error la dissipation est collective : un test d'équipe ne porte pas de meneur (LDB 46 l.163)
     const menee: EntreeDuJournal = { sorte: 'etendu', test: 'dissipation', porteur, objet: fixtureText('Dôme'), cumul: 2, cible: 3, echoue: true };
-    // @ts-expect-error la chirurgie n'est un Test étendu qu'au cœur LDB, où son cumul ne se rompt pas (LDB 10 l.184 ; CRB 038 l.88)
+    // @ts-expect-error la chirurgie n'est un Test étendu qu'au cœur LDB, où son cumul ne se rompt pas (LDB 10 l.182 ; CRB 038 l.88)
     const passeRompue: EntreeDuJournal = { sorte: 'etendu', test: 'chirurgie', porteur, objet: fixtureText('Kurt'), cumul: 0, cible: 7, echoue: true };
     // @ts-expect-error le Test de scène est collectif : il ne porte pas de meneur (LDB 12 l.174)
     const sceneMenee: EntreeDuJournal = { sorte: 'etendu', test: 'scene', porteur, objet: fixtureText('Serrure'), cumul: 2, cible: 6 };
@@ -896,7 +896,7 @@ describe('le journal rédige l’entrée dans une Psychologie (#5876)', () => {
   });
 });
 
-describe('le journal rédige le Trait psychologique accordé envers un individu, et le trauma des cauchemars (#6840 ; ADE II 31 l.5, ADE II 32 l.5 ; VDM 63 l.80 ; LDB 21 l.95)', () => {
+describe('le journal rédige le Trait psychologique accordé envers un individu, et le trauma des cauchemars (#6840 ; ADE II 31 l.5, ADE II 32 l.5 ; VDM 63 l.78 ; LDB 21 l.95)', () => {
   const sur = { cible: 'h', camp: 'groupe' } as const;
   const animosite = refLabel('psychologies', { id: 'animosite' });
   it.each<[string, FaitApplique, string]>([
@@ -911,7 +911,7 @@ describe('le journal rédige le Trait psychologique accordé envers un individu,
   });
 });
 
-describe('le journal rédige le repas du Talent (LDB 10 l.864, l.915)', () => {
+describe('le journal rédige le repas du Talent (LDB 10 l.860, l.911)', () => {
   it.each([
     [true, [], 'Hans trouve de quoi manger, sans entamer les rations.'],
     [true, ['Bert', 'Carl'], 'Hans trouve de quoi manger, et nourrit Bert et Carl, sans entamer les rations.'],
@@ -948,7 +948,7 @@ describe('le journal rédige la Faveur par son issue, le Niveau de carrière per
   });
 });
 
-describe('le journal rédige une désignation, chose par chose (LDB 09 l.34-44 ; LDB 46 l.116 ; VDM 63 l.80)', () => {
+describe('le journal rédige une désignation, chose par chose (LDB 09 l.34-44 ; LDB 46 l.116 ; VDM 63 l.78)', () => {
   const sur = { cible: 'h', camp: 'groupe' } as const;
   it.each<[string, FaitApplique, string]>([
     ['l’emplacement de Compétence', { genre: 'designation', ...sur, valeur: 0, designe: { quoi: 'creneau', competence: { id: 'competence-du-banc' } } },
@@ -1106,7 +1106,7 @@ describe('le journal rédige la mort, cause par cause (LDB 18 l.34 ; CRB 038 l.9
   });
 });
 
-describe('le journal rédige l’issue d’une maladie, issue par issue (LDB 20 l.10-14, l.172-178, l.200 ; EDOC 052 l.75)', () => {
+describe('le journal rédige l’issue d’une maladie, issue par issue (LDB 20 l.10-14, l.166-172, l.194 ; EDOC 052 l.75)', () => {
   const sur = { cible: 'h', camp: 'groupe' } as const;
   const disease = refLabel('maladies', { id: 'mal-du-banc' });
   const vers = refLabel('maladies', { id: 'suite-du-banc' });

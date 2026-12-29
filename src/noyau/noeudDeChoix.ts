@@ -69,7 +69,7 @@ export function offreDesOptions(ouvertes: readonly OptionOuverte[], cat: Catalog
   };
 }
 
-/** Un choix DÛ : chaque option a son effet, aucune ne coûte. VDM 12 l.254 */
+/** Un choix DÛ : chaque option a son effet, aucune ne coûte. VDM 12 l.252 */
 export const choixDu = (options: readonly OptionPortee[]): boolean =>
   options.every((o) => o.flow && o.cout === undefined && o.prixDuChoix === undefined);
 

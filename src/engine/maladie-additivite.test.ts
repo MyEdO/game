@@ -1,5 +1,5 @@
 /** Une maladie vit chaque minute une fois, et son cycle chaque minuit une fois, quel que soit le découpage du temps.
- *  LDB 20 l.10-14, l.145, l.200, l.212 ; EDOC 052 l.75 ; EDOC 055 l.13 ; MDG 75 l.31 ; #7270 */
+ *  LDB 20 l.10-14, l.139, l.194, l.206 ; EDOC 052 l.75 ; EDOC 055 l.13 ; MDG 75 l.31 ; #7270 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -88,7 +88,7 @@ describe('l’état produit ne dépend pas du découpage du pas', () => {
   });
 });
 
-describe('le Test de fin de Durée suspend la maladie (LDB 20 l.200 ; MDG 75 l.19)', () => {
+describe('le Test de fin de Durée suspend la maladie (LDB 20 l.194 ; MDG 75 l.19)', () => {
   /** La fiche d'une Durée finie à la minute 760 du pas, avant minuit, passée d'un jour ; ses Tests dus. */
   const enFinDeDuree = () => {
     const c = combattantDeTest({ id: 'h', kind: 'heros' });

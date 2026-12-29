@@ -992,7 +992,7 @@ function applyEchouageSteps(get: Get, set: Set, idPrefix: string, j: EntreeDuJou
 
 const naufrage = (): JalonDeFlux => ({ flux: 'voyage', moment: 'naufrage' });
 
-/** LDB 20 l.206 ; MDG 75 l.7 */
+/** LDB 20 l.200 ; MDG 75 l.7 */
 function finishRiverDay(get: Get, set: Set, jour: TravelRecapDay): void {
   const plan = get().travelPlan!;
   const river = plan.river!;
@@ -1126,7 +1126,7 @@ function perilSurvenu(get: Get, set: Set, peril: RiverPerilDef, step: Pick<Casca
     if (!onFail) return resolveRiverPerilConsequence(get, set, peril, { ...step, result: null });
     const difficulty = peril.difficulty ?? navBaseDifficulty(catalogue);
     const drDeManoeuvre = peril.manoeuvre ? manoeuvreDuBateau(garanti(travelPlan?.vehicle, step.id, 'bateau de la descente'), catalogue) : [];
-    const contexte = 'perilDesEaux'; // Test d'évitement d'un péril de rivière : LDB 10 l.966
+    const contexte = 'perilDesEaux'; // Test d'évitement d'un péril de rivière : LDB 10 l.962
     const { test, groupe } = barreDuJour(get);
     // CRB 021 l.530
     for (const h of groupe.impose ? [groupe.impose] : groupe.membres.filter((m) => peutTenter(m, test, catalogue))) {

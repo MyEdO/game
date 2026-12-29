@@ -1,7 +1,7 @@
 /**
  * Une zone de sort vit pareil en combat et hors combat : même durée, mêmes pris, mêmes effets, gardée au passage de l'un à l'autre et
  * par la sauvegarde. #6255
- * LDB 47 l.15 ; LDB 49 l.31 ; VDM 39 l.88-99, l.150 ; VDM 27 l.124-131 ; LRCC 23 l.279 ; ISS 12 l.10-28 ; VDM 45 l.108-121 ; Lustria 35 l.127-135
+ * LDB 47 l.15 ; LDB 49 l.31 ; VDM 39 l.88-99, l.150 ; VDM 27 l.122-129 ; LRCC 23 l.279 ; ISS 12 l.10-28 ; VDM 45 l.106-119 ; Lustria 35 l.127-135
  */
 import { describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
@@ -295,7 +295,7 @@ describe('l’altitude', () => {
   });
 });
 
-describe('la fin d’une altitude (VDM 27 l.67)', () => {
+describe('la fin d’une altitude (VDM 27 l.65)', () => {
   const COLLET = sortDeTest('collet-de-fixture', {
     range: { kind: 'self' }, target: { kind: 'self' }, duration: { kind: 'rounds', value: 2 },
     effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [
@@ -425,7 +425,7 @@ describe('le groupe qui saute ou se téléporte', () => {
   });
 });
 
-describe('une flamme que rien n’éteint (ISS 15 l.55 ; VDM 63 l.184)', () => {
+describe('une flamme que rien n’éteint (ISS 15 l.55 ; VDM 63 l.180)', () => {
   it('la lumière d’un Sort sans flamme nue survit au souffle, au sol comme au poing', () => {
     const banc = promenade(6, { scene: { zonesPosees: [zone({ lumiere: { centre: { x: 6, y: 5 }, radiusM: 5 } })] } });
     const h = structuredClone(qui(banc, 'h'));

@@ -324,7 +324,7 @@ export function sansReactionAuxEtats<T>(fn: () => T): T {
 /** Un pion de plus par DR. LDB 16 l.66, l.76, l.84, l.107, l.127 */
 const UN_PAR_DR: PerSL = { every: 1, amount: 1 };
 
-/** Resserre de `force` l'étreinte de l'État `etat` de `c` : la Force qu'il faut vaincre pour s'en libérer. AA 83 l.92 */
+/** Resserre de `force` l'étreinte de l'État `etat` de `c` : la Force qu'il faut vaincre pour s'en libérer. AA 83 l.90 */
 export function resserrerLEtreinte(c: Combatant, etat: string, force: number): void {
   for (const pion of inscriptible(c).conditions.find((x) => x.id === etat)?.pionsLies ?? [])
     if (pion.entrave) pion.entrave = { ...pion.entrave, escapeStrength: (pion.entrave.escapeStrength ?? 0) + force };
@@ -625,7 +625,7 @@ export function raisonVerrouEtat(inst: ConditionInstance, c: Combatant, cat: Cat
   if (acte != null) return { motif: inst.unlockBy == null ? 'verrouJusquALaFinDeLaRencontre' : 'verrouParActe', acte };
   const passage = passifsRecus(c).find((m) => m.op.op === 'etatTenace' && m.op.verrou && m.op.etat.id === inst.id)?.src;
   if (passage) return { motif: 'verrouDUnPassif', etat: { id: inst.id }, par: passage };
-  if (effetsAgissants(c).some((e) => e.etatRetenu === inst.id)) return { motif: 'etatVerrouille' }; // ZI 49 l.111
+  if (effetsAgissants(c).some((e) => e.etatRetenu === inst.id)) return { motif: 'etatVerrouille' }; // ZI 49 l.109
   const type = entreeDe('etats', inst.id, cat);
   if (inst.pionsLies && natifs(inst) > 0 && nombreProtege(inst, c, cat) >= natifs(inst)) return { motif: 'etatVerrouille' };
   if (!inst.lockedUntil && !type?.lockedUntil) return undefined; // aucun prédicat : rien à projeter
@@ -718,7 +718,7 @@ export function hasSurgeryLockedCondition(c: Combatant): boolean {
  * RETRAIT d'État — `porSaSource` réservé à la réconciliation des États DÉRIVÉS : elle EST la source du
  * pion marqué, elle seule peut donc l'emporter. Tout autre retrait (sommeil, soin, Détermination,
  * dissipation) s'arrête à la part NATIVE du pion : un État qu'un fait passif toujours vivant porte ne
- * se retire pas à la main (`LDB 20 l.188` ; le fait le reposerait de toute façon à la réconciliation).
+ * se retire pas à la main (`LDB 20 l.182` ; le fait le reposerait de toute façon à la réconciliation).
  * Le VERROU (LDB 18) ne protège que des retraits NATIFS : un pion part avec sa source, verrouillé ou
  * non (#1695) — sinon il survivrait au fait qui le porte.
  *
@@ -1004,7 +1004,7 @@ export function opsPassivesDe(c: Combatant, cat: Catalogue): OpPassive[] {
 }
 
 /** `c` est-il immunisé à l'État `id` : un objet, qui n'en subit aucun (`isObjet`), une op `conditionWard` de ses ops passives (`opsPassivesDe`), ou une armure complète qui résiste
- *  à son Type (`etatEcarteParLArmure`). LDB 16 l.5 ; HEPG 09 l.80 ; EERC 008 l.41 ; ZI 47 l.139, l.249 ; AA 40 l.57 */
+ *  à son Type (`etatEcarteParLArmure`). LDB 16 l.5 ; HEPG 09 l.80 ; EERC 008 l.41 ; ZI 47 l.137, l.247 ; AA 40 l.57 */
 export function immuniseALEtat(c: Combatant, id: string, cat: Catalogue): boolean {
   return isObjet(c) || etatEcarteParLArmure(c, id, undefined, cat) || opsPassivesDe(c, cat).some((op) => op.op === 'conditionWard' && op.etats.some((e) => e === id));
 }
@@ -1077,7 +1077,7 @@ export function hasCondition(c: PorteurDEtats, name: string, cat: Catalogue = ca
 
 /** Pions de l'État `name` POSÉS par la réconciliation d'un canal passif (`ConditionInstance.derivedFrom`).
  *  Lu par les sites qui doivent laisser ces pions-là en place (le sommeil ne dissipe pas un Exténué que
- *  le Malaise porte, LDB 20 l.188 : « dont vous ne pourrez vous défaire qu'une fois votre maladie guérie »). */
+ *  le Malaise porte, LDB 20 l.182 : « dont vous ne pourrez vous défaire qu'une fois votre maladie guérie »). */
 export function derivedStacks(c: Combatant, name: string, cat: Catalogue = catalogueDuProcessus()): number {
   exigerUnEtatCompte(name, cat);
   return c.conditions.find((x) => x.id === name)?.derivedFrom?.stacks ?? 0;
@@ -1116,7 +1116,7 @@ export function fenetreDetermination(c: Combatant, conditionId: string, now: num
  * RAISON pour laquelle un Point de Détermination ne peut RIEN sur cet État — `undefined` = la dépense est ouverte.
  * Consommée par le store ET par l'UI (l'affordance porte sa raison au survol). Le verrou de l'État
  * (`raisonVerrouEtat`), sauf dépense `verrouCompris`, puis la fenêtre `'none'` du retrait (`fenetreDuRetrait`). LDB 17 l.61 ;
- * LDB 16 l.117 ; LDB 20 l.188 ; CRB 042 l.33, l.137
+ * LDB 16 l.117 ; LDB 20 l.182 ; CRB 042 l.33, l.137
  */
 export function raisonRefusDetermination(c: Combatant, conditionId: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | undefined {
   const inst = c.conditions.find((x) => x.id === conditionId);
@@ -1170,7 +1170,7 @@ const reconciliationEnCours = new WeakSet<Combatant>();
  * comblé par le cœur de la pose et du retrait (`poserEtat`, `retireEtat`) — jamais par une pose en aveugle.
  *
  * Ce que la réconciliation NE touche PAS : les pions NON marqués (un Inconscient de KO à 0 PB,
- * LDB 16 l.113, coexiste avec celui d'une Fièvre (Grave), LDB 20 l.170 — la fièvre qui redescend n'emporte que
+ * LDB 16 l.113, coexiste avec celui d'une Fièvre (Grave), LDB 20 l.164 — la fièvre qui redescend n'emporte que
  * le sien). Un pion VERROUILLÉ (LDB 18) ne lui résiste PAS : le verrou arrête les retraits natifs, pas
  * la source qui l'a posé (#1695).
  *
@@ -1260,7 +1260,7 @@ function reconcilierEtatsDerives(c: Combatant, cat: Catalogue, maintenant: numbe
 }
 
 /** `c` dort : son Inconscient porte une durée (`roundsLeft`/`untilTime`) et il a des Blessures. Lu par le réveil à
- *  l'attaque. LDB 47 l.269 ; LDB 72 l.18 */
+ *  l'attaque. LDB 47 l.267 ; LDB 72 l.18 */
 export function isMagicallyAsleep(c: Combatant): boolean {
   const inc = c.conditions.find((x) => x.id === COND.inconscient);
   return !!inc && (inc.roundsLeft != null || inc.untilTime != null) && c.wounds.current > 0;
@@ -1362,7 +1362,7 @@ function etatTestMods(c: Combatant, cat: Catalogue): { op: Extract<OpPassive, { 
 }
 
 /** Nombre d'États dont les pénalités de Test sont IGNORÉES (op `ignoreStatePenalties{count}` — « Les dames
- *  de L'Anguille », MDG 41 l.95 : « peut ignorer un État », UN seul au choix). Σ des effets actifs porteurs. */
+ *  de L'Anguille », MDG 41 l.93 : « peut ignorer un État », UN seul au choix). Σ des effets actifs porteurs. */
 function ignoredStatesCount(c: Combatant): number {
   return effetsAgissants(c).reduce((s, e) => s + (e.ignoreStatesCount ?? 0), 0);
 }
@@ -1394,7 +1394,7 @@ function poolWinner(cand: PoolCandidate[]): PoolCandidate | undefined {
 type UniteDuPool = 'pourcent' | Exclude<NonNullable<Extract<GameOp, { op: 'testMod' }>['unite']>, 'avantage' | 'cran'>;
 
 /** Les gagnants du pool des États au Test `ctx`, un par unité, les N États ignorés retirés de chaque unité
- *  (`dropWorst`, MDG 41 l.95), ceux qu'il ignore à ce Test (HEPG 46 l.72) ; rien sous `ignoreStatePenalties` (LDB 42). LDB 16 l.11, l.13 ; CRB 042 l.11, l.13 */
+ *  (`dropWorst`, MDG 41 l.93), ceux qu'il ignore à ce Test (HEPG 46 l.72) ; rien sous `ignoreStatePenalties` (LDB 42). LDB 16 l.11, l.13 ; CRB 042 l.11, l.13 */
 function gagnantsDesEtats(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): Partial<Record<UniteDuPool, PoolCandidate>> {
   if (hasActiveFlag(c, 'ignoreStatePenalties')) return {};
   const cand: Record<UniteDuPool, PoolCandidate[]> = { pourcent: [], dr: [], desavantage: [] };
@@ -1593,15 +1593,15 @@ export interface EtatTestCtx { skill?: RefDesignee; sense?: PairedSense; disease
   vsCulte?: string;
   /** Les Groupes de la source du Trait Psychologique auquel le Test résiste. GMB 23 l.23 */
   psychGroups?: readonly string[];
-  /** L'id de l'autre partie du Test, son Statut et le monde, que lit une Condition `testMod.when`. VDM 51 l.312 ; ADE3 34 l.55 */
+  /** L'id de l'autre partie du Test, son Statut et le monde, que lit une Condition `testMod.when`. VDM 51 l.310 ; ADE3 34 l.55 */
   autrePartie?: string;
   vsStatus?: Status;
   /** La Compétence du Test auquel il s'oppose (`JetDeTest.competenceAdverse`). DSLF 024 l.27 */
   competenceAdverse?: string;
   monde?: ConditionCtx['monde'];
-  /** La menace à laquelle le Test résiste (`FlowTest.menace`). LDB 10 l.1016-1020 */
+  /** La menace à laquelle le Test résiste (`FlowTest.menace`). LDB 10 l.1012-1016 */
   menace?: MenaceId;
-  /** L'État que la réussite du Test retire (`avecLeContexteDEtat`). LDB 48 l.353 */
+  /** L'État que la réussite du Test retire (`avecLeContexteDEtat`). LDB 48 l.351 */
   etat?: string;
   /** Le `testMod` d'usage `auChoix` que le porteur joue à ce Test ; tout autre s'y tait. PDTC 27 l.363 */
   joue?: GameOp }
@@ -1673,7 +1673,7 @@ export function issuesDuTest(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat:
   });
 }
 
-/** Le Test `jet` de `c` se jette-t-il deux fois, le moins bon dé gardé (op `deuxJets`). VDM 45 l.189 */
+/** Le Test `jet` de `c` se jette-t-il deux fois, le moins bon dé gardé (op `deuxJets`). VDM 45 l.187 */
 export function jetteDeuxFois(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat: Catalogue): boolean {
   const ctx = contexteDuJetDe(c, jet, cat);
   return !!ctx && passifsAvecLesTraits(c, cat).some(({ op }) => op.op === 'deuxJets' && porteeAtteinte(c, op, ctx, cat));
@@ -1705,7 +1705,7 @@ export function modificateurAuChoix(c: Combatant, jet: JetDeTest, cat: Catalogue
 }
 
 /** Les effets de `cible` dont un `incomingAttackMod` ne sert qu'à la prochaine attaque qui la vise, et que celle de
- *  `attaquant` éteint, sous l'environnement `milieu` de la Scène. VDM 45 l.206 */
+ *  `attaquant` éteint, sous l'environnement `milieu` de la Scène. VDM 45 l.204 */
 export function prochainesAttaquesConsommees(cible: Combatant, attaquant: Combatant | null, mode: 'melee' | 'distance', milieu: EnvironnementDeScene | undefined, cat: Catalogue): ActiveEffect[] {
   return effetsAgissants(cible).filter((e) => e.passive?.some((o) => o.op === 'incomingAttackMod' && o.usage === 'prochain' && (o.mode === 'all' || o.mode === mode)
     && (!o.environments || (!!milieu && o.environments.includes(milieu))) && !(o.saufAttaquant && attaquant && hasCondition(attaquant, o.saufAttaquant.id, cat))));
@@ -1823,7 +1823,7 @@ export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: Cond
 }
 
 /** Ce que les effets portés ou projetés imposent au tour de `c` (op `tourImpose`), chacun nommé, avec le lanceur et le Sort qui
- *  l'impose. AA 40 l.69 ; PDTC 27 l.15 ; VDM 51 l.109-110 */
+ *  l'impose. AA 40 l.69 ; PDTC 27 l.15 ; VDM 51 l.107-108 */
 export function toursImposes(c: Combatant, cat: Catalogue): { op: Extract<GameOp, { op: 'tourImpose' }>; source: NomDeDonnee; lanceurId: string | undefined; sort: string | undefined }[] {
   return passifsSubis(c, cat).flatMap((m) => {
     if (m.op.op !== 'tourImpose') return [];
@@ -1854,7 +1854,7 @@ export function cannotDefend(c: Combatant, cat: Catalogue, competence?: RefDesig
   return typeof interdit === 'boolean' ? interdit : !!competence && interdit.some((r) => refCouvre(r, competence));
 }
 
-/** Le porteur perd le couvert de Structure au tir : lu du `gating.sansCouvertDeStructure` des statuts portés. AA 76 l.17 */
+/** Le porteur perd le couvert de Structure au tir : lu du `gating.sansCouvertDeStructure` des statuts portés. AA 76 l.15 */
 export function sansCouvertDeStructure(c: Combatant, cat: Catalogue): boolean {
   return conditionGating(c, cat).sansCouvertDeStructure;
 }
@@ -2010,7 +2010,7 @@ export function effetActif(c: Pick<Combatant, 'activeEffects'>, effectId: string
  *  SOURCE UNIQUE du retrait d'effets actifs : expiration en Rounds (`tickDurations`), horloge, et
  *  DISSIPATION (LDB 46 l.161-165, `engine/dispel`). Renvoie les effets retirés (pour le journal). La fin d'un symptôme
  *  octroyé à Test de fin (`aLaFin`) va à `finsDeSymptome`, comme à la guérison d'une maladie.
- *  Un effet retiré emporte les États qu'il PORTAIT (`ActiveEffect.passive`, #1695, LDB 48 l.495) : la
+ *  Un effet retiré emporte les États qu'il PORTAIT (`ActiveEffect.passive`, #1695, LDB 48 l.493) : la
  *  réconciliation clôt donc CE point unique, jamais chaque appelant. `recueil` reçoit ce qu'elle dit,
  *  lignes et faits, que l'appelant verse à son journal. */
 export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boolean, recueil: Applique, cat: Catalogue = catalogueDuProcessus()): ActiveEffect[] {
@@ -2031,7 +2031,7 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   changerLesAfflictions(c, removed.flatMap((e) => (e.passive ?? []).flatMap((o) => (o.op === 'psychDevient' ? [{ de: o.vers.id, vers: o.de.id }] : []))), cat); // RM 48 l.19
   restoreSuppressedPsych(c, removed); // Traits psy suspendus (Baume, LDB 43 l.70) restitués
   dropExpiredGrantedPsych(c, removed); // Traits psy accordés (op grantPsychTrait à durée) retirés APRÈS la restitution : un Trait échu pendant une suspension n'est pas rendu
-  // LDB 20 l.163 ; CRB 039 l.197
+  // LDB 20 l.157 ; CRB 039 l.197
   const fins = removed.flatMap(({ grantedSymptom: g, source }) => (g && entreeDe('symptoms', g.symptom, cat)?.aLaFin ? [{ source: source ?? { kind: 'symptome' as const, id: g.symptom }, symptome: g.symptom }] : []));
   if (fins.length) c.finsDeSymptome = [...(c.finsDeSymptome ?? []), ...fins];
   // États PORTÉS par l'effet (#1695) : ils partent au MÊME geste. IDEMPOTENTE. La réconciliation est
@@ -2063,7 +2063,7 @@ function amorcerLaMortParCritiques(c: Combatant, cat: Catalogue): void {
 
 /** Échéance des effets actifs de `c` : un effet échu (`echu`) dont le Sort source porte le « + » est GELÉ
  *  (`awaitingExtension`), les autres sont retirés (`removeActiveEffects`). Seule règle d'échéance, partagée par le
- *  décompte en Rounds (`tickDurations`) et la purge d'horloge. LDB 47 l.311 ; LRCC 23 l.107 */
+ *  décompte en Rounds (`tickDurations`) et la purge d'horloge. LDB 47 l.309 ; LRCC 23 l.107 */
 export function echoirLesEffets(
   c: Combatant, echu: (e: ActiveEffect) => boolean, recueil: Applique, cat: Catalogue = catalogueDuProcessus(),
 ): { echus: ActiveEffect[]; geles: ActiveEffect[] } {
@@ -2099,7 +2099,7 @@ export function poseDeterminationCanceller(c: Combatant, duration: Duration, lab
   applyActiveEffect(c, { label, effectId: annulateurDeSequelles.id, bonus: 0, duration, ignoreCritMods: true }, a, cat);
 }
 
-/** Le SORT source d'un effet actif porte-t-il le marqueur « + » de fin de Durée (LDB 47 l.311) ? Lookup
+/** Le SORT source d'un effet actif porte-t-il le marqueur « + » de fin de Durée (LDB 47 l.309) ? Lookup
  *  PUR par `spell.spellId`/`sourceSpellId` (posés à l'incantation, cf. `OpsCtx.sourceSpell`/`sourceSpellId`).
  *  Sans sort source (effet non-magique) ou sort introuvable/sans marqueur → false. */
 export function spellDurationPlusSource(e: ActiveEffect, cat: Catalogue = catalogueDuProcessus()): boolean {
@@ -2109,7 +2109,7 @@ export function spellDurationPlusSource(e: ActiveEffect, cat: Catalogue = catalo
   return (d?.kind === 'rounds' || d?.kind === 'clock') && d.plus !== undefined;
 }
 
-/** Offre de prolongation d'UN Sort (LDB 47 l.311) : tous les effets GELÉS (`awaitingExtension`) qu'il a posés
+/** Offre de prolongation d'UN Sort (LDB 47 l.309) : tous les effets GELÉS (`awaitingExtension`) qu'il a posés
  *  sur ce porteur. Un Sort = (sort, lanceur), l'identité de `isFromSpell` ; `casterId` absent = effet sans
  *  `spell` (Prière), keyé par son seul `sourceSpellId`. */
 export interface ProlongationEnAttente {
@@ -2125,12 +2125,12 @@ function duSortDe(e: ActiveEffect, o: ProlongationEnAttente): boolean {
 }
 
 /** L'offre `o` est-elle due à la minute `a` : un effet gelé en Rounds l'est dès son gel, un effet d'horloge à son
- *  échéance (`echuAHorloge`). LDB 47 l.311 ; LRCC 23 l.107 */
+ *  échéance (`echuAHorloge`). LDB 47 l.309 ; LRCC 23 l.107 */
 export function prolongationDue(o: ProlongationEnAttente, a: number): boolean {
   return o.effets.some((e) => e.duration.scale !== 'clock' || echuAHorloge(a)(e));
 }
 
-/** Offres de prolongation en attente d'un combattant, UNE PAR SORT (sort, lanceur ; LDB 47 l.311) — requête PURE
+/** Offres de prolongation en attente d'un combattant, UNE PAR SORT (sort, lanceur ; LDB 47 l.309) — requête PURE
  *  pour le state layer (collecte de cascade héros / résolution PNJ). */
 export function pendingPlusExtensions(c: Combatant): ProlongationEnAttente[] {
   const offres: { sourceSpellId: string; casterId?: string; label: string; effets: ActiveEffect[] }[] = [];
@@ -2152,13 +2152,13 @@ export interface RetraitDEffets {
 }
 
 /** La fin de l'effet `e` que `c` ne porte plus : un effet actif ou un contrecoup d'incantation, et si la source de `e`
- *  tient encore `c` par un autre effet. MSRC 10 l.115 */
+ *  tient encore `c` par un autre effet. MSRC 10 l.113 */
 export function finDEffet(c: Combatant, e: Pick<ActiveEffect, 'label' | 'source' | 'sourceSpellId'>): EntreeDuJournal {
   const demeure = c.activeEffects?.some((x) => x !== e && memeSource(effectRef(x), effectRef(e)));
   return entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), effetActif: sourceDuLot(e), valeur: -1, ...(demeure ? { demeure } : {}) });
 }
 
-/** Résout l'offre de prolongation (LDB 47 l.311) d'UN Sort, pour TOUS ses effets GELÉS : succès (Test
+/** Résout l'offre de prolongation (LDB 47 l.309) d'UN Sort, pour TOUS ses effets GELÉS : succès (Test
  *  réussi) → +1 Round, effets dégelés ; refus/échec → expiration NORMALE (mêmes réversions
  *  que `removeActiveEffects` — traits/armes/ressources accordés repris). Fonction PARTAGÉE par la
  *  résolution PNJ (inline, hook `end-of-round`) et l'applier de cascade héros (`sortProlongeTest`). */
@@ -2228,7 +2228,7 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
     for (const e of c.activeEffects) if (e.degatsParRound) e.effects = e.effects?.map((x) => ({ ...x, flow: reecrireLesOps(x.flow, (o) => (o.op === 'wounds' ? { ...o, amount: { sum: [o.amount, e.degatsParRound!] } } : o)) }));
     // AA 55 l.15
     for (const e of c.activeEffects) if (e.tantQue && e.duration.scale === 'rounds' && e.duration.left <= 0 && causeDure(c, e.tantQue)) e.duration = { scale: 'rounds', left: 1 };
-    // LDB 47 l.311 ; LRCC 23 l.107
+    // LDB 47 l.309 ; LRCC 23 l.107
     const porte: Applique = []; // l'effet se dissipe D'ABORD au journal, les États qu'il portait partent ENSUITE (#1695)
     echus = echoirLesEffets(c, (e) => e.duration.scale === 'rounds' && e.duration.left <= 0, porte, cat).echus;
     for (const e of echus) log.push(finDEffet(c, e));
@@ -2269,7 +2269,7 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
     }
   }
   // Un effet qui vient d'EXPIRER peut avoir porté (ou levé) un fait source d'État dérivé : la fenêtre de
-  // Détermination de LDB 20 l.170 se referme ici, et l'État repart. Point d'appel de la frontière de
+  // Détermination de LDB 20 l.164 se referme ici, et l'État repart. Point d'appel de la frontière de
   // Round (`endOfRound` chaîne ici) ET de toute expiration en Rounds — jamais une copie de la logique.
   log.push(...syncDerivedConditions(c, cat));
   return { journal: log, echus };

@@ -56,9 +56,7 @@ Focalisation (*Chamon*)
 
 (Empoisonneur)
 
-**Possessions :** laboratoire de bonne qualité, lettre de
-
-nomination
+**Possessions :** laboratoire de bonne qualité, lettre de nomination
 
 
 <span id="page-40-0" data-folio="37"></span>D'autres alchimistes de la même faculté cherchent à créer un alliage qui fasse de meilleurs canons pour les tromblons et autres armes à poudre. Dans la vie civile, les alchimistes conçoivent, fabriquent et améliorent des produits comme du savon, des teintures et des pigments, des médicaments ou encore des pesticides. Cette activité peut être lucrative et après avoir inventé de nouvelles concoctions, ils sont devenus assez doués pour convaincre les gens de les acheter à des prix exorbitants.

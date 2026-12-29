@@ -15,9 +15,7 @@
 
 **Traits :** Préjugé (nains)
 
-**Possessions :** habits de cour raffinés, luth de qualité, bourse contenant des pièces d'une valeur de 1 CO et
-
-quelques cordes de rechange
+**Possessions :** habits de cour raffinés, luth de qualité, bourse contenant des pièces d'une valeur de 1 CO et quelques cordes de rechange
 
 ### **Rôle**
 

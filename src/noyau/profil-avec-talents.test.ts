@@ -1,6 +1,6 @@
 /**
  * Un Talent à +5 change la Caractéristique du profil, partout où on la lit (MyEdO/game#1701) : un héros et une créature de
- * même profil, Talents compris, se lisent de même. LDB 10 l.36, l.1004 ; LDB 11 l.138, l.144, l.190 ; CRB 021 l.584
+ * même profil, Talents compris, se lisent de même. LDB 10 l.36, l.1000 ; LDB 11 l.138, l.144, l.190 ; CRB 021 l.584
  */
 import { describe, expect, it } from 'vitest';
 import { combatOrder, comparerLInitiative, initiativeDue } from './combatSetup';

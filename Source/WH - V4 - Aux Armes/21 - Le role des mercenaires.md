@@ -82,9 +82,7 @@ Comme elles comptent moins de cavalerie lourde que l'Empire, les armées de merc
 
 **Talents :** Acrobaties équestres, Combat instinctif,
 
-Rechargement rapide, Voyageur aguerri **Possessions :** chausses de mailles, écuyer, lance de
-
-cavalerie, page
+Rechargement rapide, Voyageur aguerri **Possessions :** chausses de mailles, écuyer, lance de cavalerie, page
 
 #### ④ **Capitaine cavalier léger – Or 1**
 
@@ -161,9 +159,7 @@ Robuste, Vigilance **Possessions :** insigne de rang, plastron de plaques
 
 **Compétences :** Chevaucher (Cheval), Savoir (Loi)
 
-**Talents :** Exaltant, Inébranlable, Seigneur de guerre, Très
-
-résistant
+**Talents :** Exaltant, Inébranlable, Seigneur de guerre, Très résistant
 
 **Possessions :** bâton de rang, brassards et jambières d'acier, cheval de guerre léger, étendard de l'unité, porte-étendard, uniforme de qualité
 
@@ -236,9 +232,7 @@ Tir précis **Possessions :** livres de tableaux balistiques, lot de six mèches
 
 **Compétences :** Chevaucher (Cheval), Savoir (Loi)
 
-**Talents :** Perspicace, Seigneur de guerre, Travailleur
-
-qualifié (Ingénierie), Vigilance
+**Talents :** Perspicace, Seigneur de guerre, Travailleur qualifié (Ingénierie), Vigilance
 
 **Possessions :** cheval de guerre léger, tente pavillon et page porteur d'armes, vêtements de qualité
 

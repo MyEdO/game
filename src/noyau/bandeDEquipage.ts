@@ -64,7 +64,7 @@ export function rangeesDEquipage(get: Get, ship: Combatant, test: TestDEquipage)
     return {
       ...garanti(rangeeDuPorteur({
         actor: crew, essential: roleId === essentiel, voies: voiesDuRole(role, navigation, ship, { avaries: test.avaries, surLaBarre }, catalogue),
-        ligne: { sense, contexte: 'equipage', pont: test.pont(crew), whenHolds }, groupe: { sansSoutien: true, dansLaValeur: crewTestModParts }, // MDG 39 l.54, MDG 41 l.75
+        ligne: { sense, contexte: 'equipage', pont: test.pont(crew), whenHolds }, groupe: { sansSoutien: true, dansLaValeur: crewTestModParts }, // MDG 39 l.54, MDG 41 l.73
       }, test.difficulte(crew), catalogue), roleId, 'rangée du rôle'),
       roleId, ...(estAuMonde(crew.id) ? { porteurDuMonde: role.label } : {}),
     };

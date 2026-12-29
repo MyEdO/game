@@ -86,7 +86,7 @@ describe('traitsDuPorteur / resoudreTrait — d’un Trait posé à l’instance
     expect(traitsDuPorteur([pose], porteurDuProfil('porteur-fixture', { force: 35 }), tirerLaFourchette)).toEqual([{ id: 'trait-fixture', value: 7 }]);
     expect(traitsDuPorteur([pose], porteurDuProfil('porteur-fixture', { force: 52 }), tirerLaFourchette)).toEqual([{ id: 'trait-fixture', value: 9 }]);
   });
-  it('les Traits conférés se résolvent pour le porteur du Trait qui les confère (ZI 15 l.19, l.21)', () => {
+  it('les Traits conférés se résolvent pour le porteur du Trait qui les confère (ZI 15 l.19)', () => {
     const pose = { id: 'trait-fixture', value: 3, confere: [{ id: 'autre-fixture', value: { bonusOf: 'force' as const }, ...provenance }] };
     expect(traitsDuPorteur([pose], porteurDuProfil('porteur-fixture', { force: 40 }), tirerLaFourchette)).toEqual([{ id: 'trait-fixture', value: 3, confere: [{ id: 'autre-fixture', value: 4 }] }]);
   });

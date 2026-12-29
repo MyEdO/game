@@ -10,9 +10,7 @@
 
 **Capitale :** Averheim
 
-**Provinces intérieures :** Principauté d'Averheim **Freistadts notables :** Agbeiten, Bernloch, Sarheim, Zorje **Principales exportations :** bétail, vêtements à la mode,
-
-porcelaine fine, chevaux, produits en cuir, vin
+**Provinces intérieures :** Principauté d'Averheim **Freistadts notables :** Agbeiten, Bernloch, Sarheim, Zorje **Principales exportations :** bétail, vêtements à la mode, porcelaine fine, chevaux, produits en cuir, vin
 
 
 <span id="page-7-0" data-folio="7"></span>Contrairement au reste de l'Empire, l'Averland se compose d'une série de plaines vallonnées et inondées de soleil, qui s'étendent du nord-ouest au sud-est entre les cours d'eau que sont le Haut Reik, l'Aver et le Bief bleu. À l'ouest se trouvent le Wissenland et Nuln, alors qu'à l'est la plaine s'élève pour atteindre les Montagnes Noires et les Montagnes du Bord du Monde, où vivent les nains, mais aussi les peaux-vertes, les trolls et pire encore. L'Averland est une contrée fertile dont les plaines sont irriguées par les crues annuelles. Certaines années, celles-ci viennent semer la pagaille dans les communautés établies le long des berges des grands cours d'eau, mais les habitants de l'Averland considèrent que c'est là le prix imposé par Taal en échange de récoltes abondantes.

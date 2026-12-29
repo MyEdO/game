@@ -179,7 +179,7 @@ export type IdDeCombattantAPlacer = string;
 export type IdDeTireurRapide = string;
 /** Une chanson que le réglage `cascade.chanson` accepte (`chansonsDuChanteur`, `shipCrew.ts`). */
 export type IdDeChanson = string;
-/** Une forme que le Sort en attente laisse au choix de son lanceur (`formesAuChoix`), par l'id de son arme ou de sa créature. LDB 47 l.321 ; LDB 48 l.23 */
+/** Une forme que le Sort en attente laisse au choix de son lanceur (`formesAuChoix`), par l'id de son arme ou de sa créature. LDB 47 l.319 ; LDB 48 l.23 */
 export type IdDeFormeConjuree = string;
 /** Un choix de cibles déclaré par le sort en attente. */
 export type IdDeChoixDeCibles = string;
@@ -471,7 +471,7 @@ const lieuxDeLattaque = (s: Parameters<Designation['lire']>[0]) => {
     return l.piece ? { id: l.piece.uid, label: stepPrecision(lieu, dataLabel(l.piece.label)) } : { id: l.emplacement, label: lieu };
   });
 };
-/** Les combattants ; hors combat, le groupe et les bêtes qui y agissent (`betesActrices`). VDM 12 l.153 */
+/** Les combattants ; hors combat, le groupe et les bêtes qui y agissent (`betesActrices`). VDM 12 l.151 */
 const lesCombattants = (s: Jeu) => avecLaBataille(s, s.battle ? s.party : [...s.party, ...betesActrices(s)]);
 /** Les porteurs des objets et des panoplies : les combattants, et hors combat la réserve de la compagnie du groupe
  *  (`herosHorsScene`). */

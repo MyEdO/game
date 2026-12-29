@@ -219,7 +219,7 @@ const doc = document(
     protegesDuSoin: quantiteDuTestSchema.optional(),
     /** CRB 039 l.201 */
     soinAuRepos: z.literal(true).optional(),
-    /** ADE II 21 l.94, l.98, l.369 ; ZI 49 l.19 */
+    /** ADE II 21 l.94, l.98, l.369 ; ZI 49 l.17 */
     creationDArtefact: creationDArtefactSchema.optional(),
     /** DPG 33 l.17, l.37, l.43 */
     runesNaines: runesNainesSchema.optional(),
@@ -288,7 +288,7 @@ const doc = document(
     acteRuineux: echangeDActeRuineuxSchema.optional(),
     /** LDB 15 l.90-94 ; CRB 032 l.108-114 */
     obstaclesDePoursuite: ref('table', undefined, 'tiree').optional(),
-    /** AA 83 l.3-48, AA 83 l.50-114 */
+    /** AA 83 l.3-48, AA 83 l.50-112 */
     courseComplexe: courseComplexeSchema.optional(),
     /** LDB 15 l.117 */
     epreuvesDePoursuite: epreuvesDePoursuiteSchema.optional(),

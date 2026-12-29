@@ -36,8 +36,8 @@ Ce fichier couvre le **système de Classes et Carrières** (structure, avancemen
 - [Nouvelles Carrières arcaniques (VDM)](#nouvelles-carrières-arcaniques-vdm) — `VDM 14 l.9-21`
 - [Obtenir aléatoirement les nouvelles Carrières (VDM)](#obtenir-aléatoirement-les-nouvelles-carrières-vdm) — `VDM 14 l.15-31`
 - [10 Compétences de départ (VDM)](#10-compétences-de-départ-vdm) — `VDM 14 l.35-37`
-- [Carrière Alchimiste ordinaire (VDM)](#carrière-alchimiste-ordinaire-vdm) — `VDM 15 l.5-104`
-- [Carrière Bedeau (VDM)](#carrière-bedeau-vdm) — `VDM 16 l.5-58`
+- [Carrière Alchimiste ordinaire (VDM)](#carrière-alchimiste-ordinaire-vdm) — `VDM 15 l.5-102`
+- [Carrière Bedeau (VDM)](#carrière-bedeau-vdm) — `VDM 16 l.5-56`
 - [Carrière Devin (VDM)](#carrière-devin-vdm) — `VDM 17 l.3-66`
 - [Carrière Magister Vigilant (VDM)](#carrière-magister-vigilant-vdm) — `VDM 18 l.3-65`
 - [Changer de Statut peu à peu — GMB 33](#changer-de-statut-peu-à-peu--gmb-33)
@@ -565,7 +565,7 @@ Les Carrières de Riverain possédant la Compétence **Savoir (Voies fluviales)*
 | Ratisseur de plages | 72–73 | – | 74–77 | – | – |
 
 Les 8 Carrières de la Classe (Race d'accès : ligne explicite de la Carrière quand elle existe — `MDG 40 l.5`, `MDG 46 l.3`, `MDG 47 l.5` — sinon déduite de la table de tirage `MDG 39 l.21-30`) :
-- **Artilleur de navire** — Halfling, haut elfe, humain, nain (`MDG 40 l.5`) ; 4 niveaux : Mousse artilleur (Bronze 3) → Artilleur de navire (Argent 3) → Capitaine d'artillerie (Argent 5) → Maître artilleur (Or 1). Compétence d'acquisition (italique N1) = **Projectiles (Poudre noire)**. Variante hauts elfes : **Projectiles (Arbalète)** à la place de Poudre noire (`MDG 40 l.79`).
+- **Artilleur de navire** — Halfling, haut elfe, humain, nain (`MDG 40 l.5`) ; 4 niveaux : Mousse artilleur (Bronze 3) → Artilleur de navire (Argent 3) → Capitaine d'artillerie (Argent 5) → Maître artilleur (Or 1). Compétence d'acquisition (italique N1) = **Projectiles (Poudre noire)**. Variante hauts elfes : **Projectiles (Arbalète)** à la place de Poudre noire (`MDG 40 l.77`).
 - **Chansonnier** — Humain, haut elfe (déduit de la table `MDG 39 l.24`) ; Chanteur (Argent 1) → Chansonnier (Argent 3) → Capitaine chansonnier (Argent 5) → Maître chansonnier (Or 1). Italique N1 = **Divertissement (Chant)**.
 - **Marin** — Mousse (Argent 1) → Marin (Argent 3) → Quartier-maître (Argent 5) → Bosco (Or 2). Italique N1 = **Voile**.
 - **Naufrageur** — Pilleur d'épaves (Bronze 2) → Naufrageur (Bronze 3) → Pirate (Bronze 5) → Capitaine pirate (Argent 2). Italique N1 = **Corps à corps (Base)**.
@@ -576,7 +576,7 @@ Les 8 Carrières de la Classe (Race d'accès : ligne explicite de la Carrière q
 
 Détails complets par niveau (compétences/talents/possessions) → [`catalogue-carrieres.md`](catalogue-carrieres.md) section **[MDG 39-47]**.
 
-**Sources RAW** : `MDG 39 l.3-30` + `MDG 40 l.3-93, MDG 41 l.3-103, MDG 42 l.3-87, MDG 43 l.3-114, MDG 44 l.3-91, MDG 45 l.3-101, MDG 46 l.3-89, MDG 47 l.3-18`
+**Sources RAW** : `MDG 39 l.3-30` + `MDG 40 l.3-91, MDG 41 l.3-101, MDG 42 l.3-81, MDG 43 l.3-110, MDG 44 l.3-91, MDG 45 l.3-97, MDG 46 l.3-89, MDG 47 l.3-18`
 **Voir aussi** : [Index des carrières](#index-des-carrières) · [Carrières norses (MDG)](#carrières-norses-mdg) · [`talents.md`](talents.md) (Chanson de marin, Commandant d'équipe, Commandant émérite)
 **Implémente :** [État calculé](../implemente.generated.md#4ecarrieresclasse-cotier-mdg)
 
@@ -628,27 +628,27 @@ Une chanson de marin affecte un équipage entier. Le Personnage doit trouver un 
 | **Les dames de L'Anguille** | Qui chante aussi ignore un État |
 | **Suivez le capitaine** | +20 en Sociabilité au capitaine et à ses officiers, face à l'équipage |
 
-(MDG 41 l.75, MDG 41 l.79, MDG 41 l.83, MDG 41 l.87, MDG 41 l.91, MDG 41 l.95, MDG 41 l.99)
+(MDG 41 l.73, MDG 41 l.77, MDG 41 l.81, MDG 41 l.85, MDG 41 l.89, MDG 41 l.93, MDG 41 l.97)
 
 ### Preuves
 
-La liste des chansons utilisables via le Talent **Chanson de marin** (`MDG 41 l.69-99`).
+La liste des chansons utilisables via le Talent **Chanson de marin** (`MDG 41 l.67-97`).
 > « Les Chansons de marins ne sont pas des actes de vénération en tant que tels et aucun pouvoir divin ne se manifeste quand quelqu'un les entonne. Elles sont subtiles et nécessitent la participation de l'équipage du navire […] pour fonctionner. »
-> — `MDG 41 l.75`
+> — `MDG 41 l.73`
 
 | Chanson | Effet RAW |
 |---|---|
-| **Naviguons tous ensemble, ho hisse, ho hisse…** | +10 sur les Tests individuels de chaque membre d'équipage impliqué dans un Test d'équipage (`MDG 41 l.75`). |
-| **Jacques Bret a rencontré notre acier sur les mers !** | +1 DR sur tout Test de Corps à corps réussi pour tous les membres de l'équipage (`MDG 41 l.79`). |
-| **De toutes les terreurs sur les mers…** | +1 DR sur les Tests de Calme (`MDG 41 l.83`). |
-| **Camarades d'équipage, rassemblez-vous…** | +1 DR sur tout Test de Sociabilité visant à fraterniser avec d'autres membres ou à les apaiser (`MDG 41 l.87`). |
-| **Tous à la vigie, car la nuit a des yeux…** | +20 sur tous les Tests qui endormiraient en cas d'échec, et +10 sur tout Test de Perception (`MDG 41 l.91`). |
-| **Les dames de L'Anguille…** | Toute personne qui participe peut ignorer un État (`MDG 41 l.95`). |
-| **Suivez le capitaine, suivez le héros…** | +20 à tout Test de Sociabilité tenté par le capitaine ou une figure d'autorité ciblant l'équipage (`MDG 41 l.99`). |
+| **Naviguons tous ensemble, ho hisse, ho hisse…** | +10 sur les Tests individuels de chaque membre d'équipage impliqué dans un Test d'équipage (`MDG 41 l.73`). |
+| **Jacques Bret a rencontré notre acier sur les mers !** | +1 DR sur tout Test de Corps à corps réussi pour tous les membres de l'équipage (`MDG 41 l.77`). |
+| **De toutes les terreurs sur les mers…** | +1 DR sur les Tests de Calme (`MDG 41 l.81`). |
+| **Camarades d'équipage, rassemblez-vous…** | +1 DR sur tout Test de Sociabilité visant à fraterniser avec d'autres membres ou à les apaiser (`MDG 41 l.85`). |
+| **Tous à la vigie, car la nuit a des yeux…** | +20 sur tous les Tests qui endormiraient en cas d'échec, et +10 sur tout Test de Perception (`MDG 41 l.89`). |
+| **Les dames de L'Anguille…** | Toute personne qui participe peut ignorer un État (`MDG 41 l.93`). |
+| **Suivez le capitaine, suivez le héros…** | +20 à tout Test de Sociabilité tenté par le capitaine ou une figure d'autorité ciblant l'équipage (`MDG 41 l.97`). |
 
-Le **Chansonnier** est inextricablement lié au culte de **Manann** ; d'autres dieux peuvent inspirer des Chansonniers (le culte elfique de **Mathlann** est une possibilité évidente) (`MDG 41 l.57-67`).
+Le **Chansonnier** est inextricablement lié au culte de **Manann** ; d'autres dieux peuvent inspirer des Chansonniers (le culte elfique de **Mathlann** est une possibilité évidente) (`MDG 41 l.55-65`).
 
-**Sources RAW** : `MDG 41 l.57-99`
+**Sources RAW** : `MDG 41 l.55-97`
 **Voir aussi** : [Nouveaux Talents de la Classe Côtier (MDG)](#nouveaux-talents-de-la-classe-côtier-mdg)
 **Implémente :** [État calculé](../implemente.generated.md#4ecarriereschansons-de-marins-mdg)
 
@@ -904,15 +904,15 @@ Pour compléter le niveau et progresser, il faut en augmenter **au moins 8** (2 
 
 #### L'atelier › Un alchimiste qui lance des sorts
 
-**Avec *Magie mineure* et *Magie des Arcanes (Métal)***, il n'apprend que ces sorts : (VDM 15 l.94)
+**Avec *Magie mineure* et *Magie des Arcanes (Métal)***, il n'apprend que ces sorts : (VDM 15 l.92)
 
-- **Mineurs** : *Alerte, Choc, Repères, Serrure ouverte*. (VDM 15 l.96)
-- **D'Arcane** : *Aura ordinaire, Protection*. (VDM 15 l.98)
-- **Du Métal** : *Arme enchantée, Forge de Chamon, Métal changeant, L'Or des fous*. (VDM 15 l.100)
+- **Mineurs** : *Alerte, Choc, Repères, Serrure ouverte*. (VDM 15 l.94)
+- **D'Arcane** : *Aura ordinaire, Protection*. (VDM 15 l.96)
+- **Du Métal** : *Arme enchantée, Forge de Chamon, Métal changeant, L'Or des fous*. (VDM 15 l.98)
 
-**Pour en apprendre d'autres** et avoir le droit de lancer des sorts, il lui faut une Carrière de Sorcier. (VDM 15 l.102)
+**Pour en apprendre d'autres** et avoir le droit de lancer des sorts, il lui faut une Carrière de Sorcier. (VDM 15 l.100)
 
-**Un alchimiste nain ou halfling** ne lance pas de sorts. (VDM 15 l.104)
+**Un alchimiste nain ou halfling** ne lance pas de sorts. (VDM 15 l.102)
 
 ### Preuves
 
@@ -928,33 +928,33 @@ Experts des propriétés de la matière (matériaux, préparations chimiques, po
 **Lien à Chamon et au Collège Doré** (place dans les Collèges) :
 
 > « L'art de l'alchimie est inextricablement lié à *Chamon*, le vent de la transmutation et de l'expérimentation. »
-> — VDM 15 l.74
+> — VDM 15 l.72
 
 > « C'est pourquoi le Collège Doré entretient de bonnes relations avec des institutions alchimiques dans l'Empire et les soutient même financièrement. »
-> — VDM 15 l.76
+> — VDM 15 l.74
 
 ### Lancement de sorts pour les alchimistes (règle)
 
-L'Alchimiste ordinaire peut accéder aux Talents **Magie mineure** et **Magie des Arcanes (Métal)**, mais ceux qui les prennent ne peuvent apprendre qu'une **liste fermée** de sorts (VDM 15 l.94) :
+L'Alchimiste ordinaire peut accéder aux Talents **Magie mineure** et **Magie des Arcanes (Métal)**, mais ceux qui les prennent ne peuvent apprendre qu'une **liste fermée** de sorts (VDM 15 l.92) :
 
 > « Les alchimistes peuvent accéder aux Talents Magie mineure et Magie des Arcanes (Métal). Pour représenter un lien inné et instinctif avec *Chamon*, ceux qui les choisissent ne peuvent apprendre que les Sorts suivants : »
-> — VDM 15 l.94
+> — VDM 15 l.92
 
-- **Magie mineure :** Alerte, Choc, Repères, Serrure ouverte (VDM 15 l.96).
-- **Sorts d'Arcane :** Aura ordinaire, Protection (VDM 15 l.98).
-- **Domaine du Métal :** Arme enchantée, Forge de *Chamon*, Métal changeant, L'Or des fous (VDM 15 l.100).
+- **Magie mineure :** Alerte, Choc, Repères, Serrure ouverte (VDM 15 l.94).
+- **Sorts d'Arcane :** Aura ordinaire, Protection (VDM 15 l.96).
+- **Domaine du Métal :** Arme enchantée, Forge de *Chamon*, Métal changeant, L'Or des fous (VDM 15 l.98).
 
 Pour davantage de sorts et une licence de pratique, il faut prendre une Carrière de Sorcier :
 
 > « Il faudrait qu'ils choisissent une Carrière de Sorcier s'ils voulaient avoir accès à plus de sorts et obtenir une licence de pratique de la Magie. »
-> — VDM 15 l.102
+> — VDM 15 l.100
 
 **Restriction raciale de lancement** :
 
 > « Les alchimistes nains et halflings ne peuvent pas devenir des lanceurs de sorts et ne peuvent pas prendre les Talents suivants : *Magie mineure* et *Magie des Arcanes (Métal)*. »
-> — VDM 15 l.104
+> — VDM 15 l.102
 
-**Sources RAW** : `VDM 15 l.5`, `l.9`, `l.27`, `l.35`, `l.41`, `l.49`, `l.74`, `l.76`, `l.94`, `l.96`, `l.98`, `l.100`, `l.102`, `l.104`
+**Sources RAW** : `VDM 15 l.5`, `l.9`, `l.27`, `l.35`, `l.41`, `l.49`, `l.72`, `l.74`, `l.92`, `l.94`, `l.96`, `l.98`, `l.100`, `l.102`
 **Voir aussi** : [Structure d'une Carrière](#structure-dune-carrière) · [Obtenir aléatoirement les nouvelles Carrières (VDM)](#obtenir-aléatoirement-les-nouvelles-carrières-vdm) · [Index des carrières](#index-des-carrières)
 
 ---
@@ -972,12 +972,12 @@ Garde spécialisé des institutions savantes (universités, Collèges de Magie) 
 > « C'est pourquoi ces dernières ont besoin de personnel plus pragmatique : les bedeaux. Ils protègent les salles, les bibliothèques et les laboratoires des établissements contre les voleurs ou les espions, et avant tout contre les étudiants qui se comportent mal. »
 > — VDM 16 l.9
 
-**Rôle et responsabilités** (VDM 16 l.61-65) : entretien des bâtiments, gestion des fournitures, relations avec les autorités, rites et traditions de l'établissement.
+**Rôle et responsabilités** (VDM 16 l.59-63) : entretien des bâtiments, gestion des fournitures, relations avec les autorités, rites et traditions de l'établissement.
 
 > « Les bedeaux ont la responsabilité de veiller à ce que les universitaires d'une institution soient pleinement secondés afin qu'ils puissent se consacrer à leurs travaux. »
-> — VDM 16 l.63
+> — VDM 16 l.61
 
-**Sources RAW** : `VDM 16 l.5`, `l.9`, `l.26`, `l.32`, `l.40`, `l.48`, `l.61-65`
+**Sources RAW** : `VDM 16 l.5`, `l.9`, `l.26`, `l.32`, `l.40`, `l.48`, `l.59-63`
 **Voir aussi** : [Structure d'une Carrière](#structure-dune-carrière) · [Obtenir aléatoirement les nouvelles Carrières (VDM)](#obtenir-aléatoirement-les-nouvelles-carrières-vdm) · [Index des carrières](#index-des-carrières)
 
 ---

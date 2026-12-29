@@ -2,7 +2,7 @@
  * POLARITÉ d'un sort (#6035) : l'effet VISÉ (`spellOpsVisees`) décide du côté qu'un sort vise, pour l'IA
  * (`spellIsOffensive` → `chooseEnemyAction`) comme pour le ciblage joueur (`spellAffinity`) ; l'effet que la cible
  * résiste (branche de réussite de son Test) n'en décide pas. Une opposition gardée (`opposed.garde`) ne décote que
- * les cibles qu'elle désigne (`oppositionDiscount`). LRCC 23 l.129 ; VDM 39 l.55 ; LDB 46 l.106-108 ; LDB 48 l.375
+ * les cibles qu'elle désigne (`oppositionDiscount`). LRCC 23 l.129 ; VDM 39 l.55 ; LDB 46 l.106-108 ; LDB 48 l.373
  */
 import { elanFixe } from '../../engine/elan.testkit';
 import { afterEach, beforeEach, describe, it, expect } from 'vitest';
@@ -150,7 +150,7 @@ describe('spellAffinity : une op se classe par sa polarité signée', () => {
   });
 });
 
-describe('ce que la zone d’un sort joue sur qui la voit en fait la polarité et la valeur (VDM 51 l.138 ; EDOC 103 l.64)', () => {
+describe('ce que la zone d’un sort joue sur qui la voit en fait la polarité et la valeur (VDM 51 l.136 ; EDOC 103 l.64)', () => {
   const peur = surLaCible([{ op: 'beginPsych', psychType: { id: 'peur' }, indice: 1 }]);
   const zone = (plus: object): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', quiLaVoit: peur, ...plus }] } }) as Flow;
   const valeur = (effects: Flow) => spellActionValue(combattant('lanceur', 'ennemi', { x: 0, y: 0 }), sortDansSaZone(sort('vue', { effects })), { kind: 'area', covered: [combattant('heros', 'heros', { x: 1, y: 0 })] },

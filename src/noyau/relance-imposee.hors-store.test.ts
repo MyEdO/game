@@ -1,6 +1,6 @@
 /**
  * La relance qu'un lanceur impose au Test du porteur de son Sort (op `relanceImposee`) : payée de sa Chance, à son siège, une fois
- * par jet, et jouée par l'IA à la porte des jets. LDB 48 l.197 ; LDB 17 l.23 ; LDB 12 l.40
+ * par jet, et jouée par l'IA à la porte des jets. LDB 48 l.195 ; LDB 17 l.23 ; LDB 12 l.40
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -283,7 +283,7 @@ describe('les autres coups et l’opposition d’une bande', () => {
     expect(s().pendingCascade ?? null).toBeNull();
   });
 
-  it('la seconde frappe de deux armes se montre et se relance (LDB 10 l.773)', () => {
+  it('la seconde frappe de deux armes se montre et se relance (LDB 10 l.769)', () => {
     enCombat();
     maudire('e1', 'h1');
     lu('h2').aiControlled = true;

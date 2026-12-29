@@ -1,7 +1,7 @@
 /**
  * MANŒUVRES de combat : celles des créatures (attaques naturelles activées, LDB 85 ; `maneuvers.json`, effets en
  * GameOp), jouées par le résolveur générique `resolveManeuver`, et les Tests de Battement (LDB 10 l.103) et de
- * Distraire (LDB 10 l.364) et du Désarmer (LDB 10 l.306), étapes de la cascade. La géométrie, la portée et l'opposition sont moteur (dérivées de
+ * Distraire (LDB 10 l.362) et du Désarmer (LDB 10 l.304), étapes de la cascade. La géométrie, la portée et l'opposition sont moteur (dérivées de
  * `ManeuverDef.ciblage`, `range`, `blast`) ; les Dégâts et États sont la donnée (`ManeuverDef.effects`).
  *
  * Module FEUILLE : n'importe RIEN de la chaîne du coup (`combat/toucheDuCoup`, `combat/apresLeCoup`).
@@ -263,7 +263,7 @@ function floatTag(tgt: Combatant, text: string): void {
  *  voie SILENCIEUSE (non-héros/Surpris) ET la voie CASCADE (héros influençable) tirent à l'identique. */
 export type ManeuverPostHitHook = (get: Get, set: SetFn, attacker: Combatant, def: ManeuverDef, tgt: Combatant, hadEmpetre: number) => EntreeDuJournal[] | void;
 
-/** Les effets d'une touche de `def` : les siens (`def.effects`) et ceux des Traits qu'elle confère. ZI 15 l.19, l.21 */
+/** Les effets d'une touche de `def` : les siens (`def.effects`) et ceux des Traits qu'elle confère. ZI 15 l.19 */
 const effetsDeLaTouche = (def: ManoeuvreComposee, cat: Catalogue) => [...maneuverEffects(def), ...effetsDesTraits(def.confere ?? [], cat).flatMap((s) => s.effects)];
 
 /** Les effets authorés d'une manœuvre (`def.effects`, et ceux des Traits qu'elle confère) sur UNE cible qui a perdu
@@ -285,7 +285,7 @@ function applyManeuverEffects(get: Get, set: SetFn, attacker: Combatant, touche:
 }
 
 /** Le visé de `def` réagit à l'attaque, touché ou non, l'attaquant en `victim` ; une manœuvre de zone n'attaque personne en
- *  propre. LDB 48 l.134 ; VDM 63 l.95 */
+ *  propre. LDB 48 l.134 ; VDM 63 l.93 */
 function reagirALaManoeuvre(get: Get, set: SetFn, attacker: Combatant, def: ManeuverDef, tgt: Combatant, issue: IssueDeTest | undefined = undefined, woundsDealt = 0): EntreeDuJournal[] {
   const lines: EntreeDuJournal[] = [];
   if (def.ciblage === 'melee' || def.ciblage === 'distance') emitCombatEvent('onAttacked', { get, set, battle: get().battle, self: tgt, audience: [tgt], sink: (entree) => lines.push(entree), triggerCtx: { victim: attacker, woundsDealt, issue, contactDuCorps: true, attackKind: def.kind, attackType: def.ciblage } });
@@ -309,7 +309,7 @@ function acheverLaManoeuvre(
   const consequences: Applique = [];
   if (tgt.wounds.current <= 0) applyZeroWounds(tgt, attacker.id, consequences, cat);
   lines.push(...consequences);
-  // LDB 47 l.509 ; LDB 48 l.203 ; CRB 070 l.441-453
+  // LDB 47 l.505 ; LDB 48 l.201 ; CRB 070 l.441-453
   if (sort) {
     const { id, roll, marge, drDIncantation, ...duLancer } = sort;
     lines.push(...riderDesAttributs(get, set, attacker, garanti(entreeDe('spells', id, cat), id, 'Sort de la manœuvre'), tgt, {
@@ -330,7 +330,7 @@ const cleDesFrappes = (def: Pick<ManeuverDef, 'id'>): string => `frappe:${def.id
 /** LA TOUCHE D'UNE MANŒUVRE SUR UNE CIBLE, RÉ-ENTRANTE (#6166) : la sauvegarde de la cible se jette contre une attaque, d'un
  *  Test ou magique (`seuilsDeSauvegarde`), ou contre la source de Dégâts qu'est la manœuvre (`seuilsContre`), puis son Destin s'offre, puis l'objet qu'elle porte absorbe, sauf sous Martyr, avant les effets, et la reprise de chaque fenêtre la rappelle avec la décision ;
  *  sauvée ou niée, la manœuvre n'a aucun effet sur elle, sinon `applyManeuverEffects`. Jumeau d'`appliquerLeSortSurCible`.
- *  Lu par la voie silencieuse et par l'applier `defenseDeManoeuvre`. LDB 85 l.98, l.278 ; LDB 47 l.410, l.509 ;
+ *  Lu par la voie silencieuse et par l'applier `defenseDeManoeuvre`. LDB 85 l.98, l.278 ; LDB 47 l.408, l.505 ;
  *  ADE II 21 l.477, l.479 ; LSS 42 l.65 ; LDB 43 l.107 ; CRB 067 l.288 ; CRB 025 l.25 */
 export function appliquerLaManoeuvreSurCible(get: Get, set: SetFn, touche: ToucheDeManoeuvre): EntreeDuJournal[] {
   const attacker = inBattleId(get().battle, touche.attackerId);
@@ -402,14 +402,14 @@ const gratuitesJouees = (c: Combatant, ids: readonly string[]): number => ids.re
 
 /** PRIX de l'attaque `def` pour `c`, en Avantage et en Mouvement — SOURCE UNIQUE lue par `availableAttacks` (option du
  *  héros, débitée au commit) et par l'IA (`aiCreatureFreeAttacks`) ; une manœuvre offerte (`offreDeManoeuvre`) n'en coûte
- *  aucun. LDB 85 l.387 ; LDB 85 l.314 ; CRB 115 l.374 ; ZI 47 l.185 */
+ *  aucun. LDB 85 l.387 ; LDB 85 l.314 ; CRB 115 l.374 ; ZI 47 l.183 */
 export function freeAttackCost(battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): { advantage: number; movement: boolean } {
   if (maneuverPaidByMovement(traitsPortes(c, cat), def.id, cat) && battle.movementUsed === 0) return { advantage: 0, movement: true };
   const freres = manoeuvresDesTetes(c, def, cat);
   return { advantage: offreDeManoeuvre(c, def) || (freres && gratuitesJouees(c, freres) > 0) ? 0 : def.coutEnAvantage, movement: !!def.movement };
 }
 
-/** L'effet de `c` qui lui offre la manœuvre `def` sans dépenser d'Avantage (`ActiveEffect.manoeuvreOfferte`). ZI 47 l.185 */
+/** L'effet de `c` qui lui offre la manœuvre `def` sans dépenser d'Avantage (`ActiveEffect.manoeuvreOfferte`). ZI 47 l.183 */
 export const offreDeManoeuvre = (c: Combatant, def: Pick<ManeuverDef, 'id'>): ActiveEffect | undefined =>
   effetsAgissants(c).find((e) => e.manoeuvreOfferte?.manoeuvre === def.id);
 
@@ -494,7 +494,7 @@ export function enginMene(battle: BattleState, c: Combatant, def: ManeuverDef, c
  *  (`conditionLockCtx`), son Engagement et celui où son Tour l'a trouvé (`engageAuDebutDuTour`), est fausse ; son délai court
  *  (`poserLeDelai`) ; la station qui la donne a servi ce Round (`stationAUnGeste`) ; la réserve du véhicule est sous son prix (`refusDuPrix`) ; elle conduit un véhicule hors d'usage (`vehiculeHorsDUsage`) ou dont un État ferme la conduite (`etatQuiFerme`) ; elle conduit une épave ou touche à sa réserve (`refusDeLEpave`) ; elle suit la route d'un véhicule sans attelage en ligne, à l'arrêt ou déjà avancé (`routeVers`), ou frappe du choc d'un véhicule qui n'en a pas (`vehicles.json › choc`) ; un effet interdit l'attaque qu'elle porte (`refusDAttaquer`), sans jet ni contact seulement quand il
  *  interdit toute attaque ; elle mène un engin (`enginMene`) déjà avancé, dont la réserve ne paie pas chaque point de `trace`, ou qu'elle ne peut pas suivre (`routeDuTrace`) ; ou elle prend le Mouvement, qui n'est pas intact. Prédicat UNIQUE du gate `manoeuvre-ouverte`, du
- *  verbe, d'`availableAttacks` et de la file des gratuites. #7491 ; CRB 042 l.61 ; CRB 115 l.374 ; VDM 51 l.312 ; SWC 05 l.141 ; EW 18 l.31-35 */
+ *  verbe, d'`availableAttacks` et de la file des gratuites. #7491 ; CRB 042 l.61 ; CRB 115 l.374 ; VDM 51 l.310 ; SWC 05 l.141 ; EW 18 l.31-35 */
 export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus(), trace = ''): RaisonDuRefus | null {
   if (def.ouverte && !evalCondition(def.ouverte, { ...conditionLockCtx(c, cat), faitsDuLieu: () => ({ engaged: adversairesEngages({ active: c, battle }, cat).length > 0 }), engageAuDebutDuTour: battle.engageAuDebutDuTour === c.id }, cat))
     return { motif: 'manoeuvreFermee', manoeuvre: dataLabel(def.label), condition: def.ouverte };
@@ -977,7 +977,7 @@ export function valeurDeLaZone(scene: Scene | null, battle: BattleState, voile: 
 
 /** La touche de `def` sur `tgt`, en donnée (`ToucheDeManoeuvre`) : l'Indice de l'attaque, ou les Dégâts contre `tgt` du
  *  Projectile magique qu'elle délivre, dont l'Indice est les Dégâts du Sort. Lu par les voies silencieuse et cascade.
- *  LDB 46 l.104 ; LDB 47 l.509 ; LDB 51 l.17 */
+ *  LDB 46 l.104 ; LDB 47 l.505 ; LDB 51 l.17 */
 const toucheDeManoeuvre = (attacker: Combatant, def: ManoeuvreComposee, tgt: Combatant, indice: number, projectile: IncantationDuProjectile | undefined, issues: ToucheDeManoeuvre['issues'], cat: Catalogue): ToucheDeManoeuvre => ({
   attackerId: attacker.id, targetId: tgt.id, def: structuredClone(def),
   indice: projectile ? degatsDuProjectileContre(attacker, indice, projectile, tgt, cat) : indice,
@@ -1248,14 +1248,14 @@ export function resolveBattement(get: Get, foe: Combatant, jet: { success: boole
   return fait ? [entreeDeFait(foe, fait, { entite: { kind: 'action', id: 'battement' } })] : [];
 }
 
-/** Distraire (`LDB 10 l.364` · `AA 86 l.51`) est-il déclarable par `attacker` contre `foe` ? Conditions
+/** Distraire (`LDB 10 l.362` · `AA 86 l.51`) est-il déclarable par `attacker` contre `foe` ? Conditions
  *  mesurées ici : camp opposé, `foe` peut tenter le Calme du Test opposé (`peutTenter`). LDB 12 l.160 */
 export function distraireEligible(attacker: Combatant, foe: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return campOf(foe) !== campOf(attacker) && peutTenter(foe, CALME, cat);
 }
 
 /** Les Tests que `mover` mène pour son Distraire (`distraireDe`) : chaque Compétence de son Talent qu'il peut tester
- *  (`possesses`), une par Spécialisation qu'il possède d'une Compétence groupée. LDB 10 l.364 ; CRB 021 l.199 */
+ *  (`possesses`), une par Spécialisation qu'il possède d'une Compétence groupée. LDB 10 l.362 ; CRB 021 l.199 */
 export function testsDuDistraire(mover: Combatant, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
   return (distraireDe(mover, cat)?.tests ?? []).flatMap((ref) => {
     const specs = ref.spec ? [] : (mover.skills ?? []).filter((s) => !!s.spec && refCouvre(ref, s) && possesses(mover, { id: s.id, spec: s.spec }, cat));
@@ -1271,7 +1271,7 @@ export function meilleurTestDuDistraire(mover: Combatant, cat: Catalogue = catal
 
 /** La conséquence du Distraire de `mover` sur `foe` (`gagne` : le Test opposé l'emporte) : l'événement `onDistraction`
  *  joue sur victoire les effets que le Talent de `mover` déclare sur `foe`. Rend ce que ces effets ont appliqué. MUTE
- *  `foe`. LDB 10 l.364 ; CRB 021 l.199 */
+ *  `foe`. LDB 10 l.362 ; CRB 021 l.199 */
 export function resolveDistraire(get: Get, set: SetFn, mover: Combatant, foe: Combatant, gagne: boolean): Applique {
   const sortie: Applique = [];
   if (gagne) emitCombatEvent('onDistraction', { get, set, battle: get().battle, self: mover, audience: [mover], sink: (e) => sortie.push(e), triggerCtx: { victim: foe } });
@@ -1285,7 +1285,7 @@ export function battementFoes(attacker: Combatant, battle: BattleState, cat: Cat
 }
 
 /** Adversaires ÉLIGIBLES au Distraire de `mover`, à la portée de son Talent quand il en a une (`DistraireDuTalent.portee`,
- *  en mètres de `scene`) — SOURCE UNIQUE : gate de la hotbar, défaut de l'ouverture, picker de la modale, IA. LDB 10 l.364 ;
+ *  en mètres de `scene`) — SOURCE UNIQUE : gate de la hotbar, défaut de l'ouverture, picker de la modale, IA. LDB 10 l.362 ;
  *  AA 86 l.51 ; CRB 021 l.199. Pur. */
 export function distraireFoes(scene: Scene | null, mover: Combatant, battle: BattleState, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
   const portee = distraireDe(mover, cat)?.range;
@@ -1295,7 +1295,7 @@ export function distraireFoes(scene: Scene | null, mover: Combatant, battle: Bat
 
 /** Adversaires ÉLIGIBLES au désarmement de `c` : Engagés, pas de Taille supérieure, une arme tenue à perdre, celle du
  *  mode de touche que `c` arme (`armeDeLaParadeOuDeLaMain`), sinon celle de l'action (`armeADesarmer`) — SOURCE UNIQUE :
- *  gate `adversaire-a-desarmer`, candidats de `tenterDeDesarmer`, IA. LDB 10 l.306 ; CRB 021 l.195 ; CRB 115 l.204-215. Pur. */
+ *  gate `adversaire-a-desarmer`, candidats de `tenterDeDesarmer`, IA. LDB 10 l.304 ; CRB 021 l.195 ; CRB 115 l.204-215. Pur. */
 export function adversairesADesarmer(c: Combatant, combatants: readonly Combatant[], resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
   const armeAPerdre = armeLeModeDeTouche(c, 'desarmement', cat)
     ? (f: Combatant) => armeDeLaParadeOuDeLaMain(f, undefined, resolveTrapping)
@@ -1340,7 +1340,7 @@ export function startBattement(get: Get, set: SetFn, attacker: Combatant, candid
 }
 
 /** L'étape du Test opposé de Distraire de `mover` contre `foe` : ses Tests du Talent en voies (`testsDuDistraire`), contre
- *  le Test `contre` de `foe`, figé à la construction. LDB 10 l.362, l.364 ; CRB 021 l.199 ; LDB 12 l.160 */
+ *  le Test `contre` de `foe`, figé à la construction. LDB 10 l.360, l.362 ; CRB 021 l.199 ; LDB 12 l.160 */
 function etapeDeDistraire(get: Get, mover: Combatant, foe: Combatant): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const sujet: TestDesigne = { skill: structuredClone(garanti(distraireDe(mover, cat), mover.id, 'Talent du Distraire').contre) }; // #2097
@@ -1355,7 +1355,7 @@ function etapeDeDistraire(get: Get, mover: Combatant, foe: Combatant): BuiltCasc
 }
 
 /** Ouvre le Distraire de `mover` parmi les adversaires `candidats` (`distraireFoes`) : l'étape de son Test contre le seul,
- *  sinon celle du choix de l'adversaire, le premier par défaut. LDB 10 l.364 ; CRB 021 l.199 */
+ *  sinon celle du choix de l'adversaire, le premier par défaut. LDB 10 l.362 ; CRB 021 l.199 */
 export function startDistraire(get: Get, set: SetFn, mover: Combatant, candidats: readonly Combatant[]): void {
   const [premier] = candidats;
   if (!premier) return;
@@ -1369,7 +1369,7 @@ export function startDistraire(get: Get, set: SetFn, mover: Combatant, candidats
 }
 
 /** L'étape du Test opposé de Corps à corps du Désarmer de `mover` contre `foe` : le Corps à corps de `foe`
- *  figé à la construction, que `mover` doit remporter. LDB 10 l.306 ; LDB 12 l.160 */
+ *  figé à la construction, que `mover` doit remporter. LDB 10 l.304 ; LDB 12 l.160 */
 function etapeDuDesarmer(get: Get, mover: Combatant, foe: Combatant): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const { teste, ligne } = testDeCombatBrut(mover, 'melee', armeDeMainPrincipale(mover, cat), cat);
@@ -1386,7 +1386,7 @@ function etapeDuDesarmer(get: Get, mover: Combatant, foe: Combatant): BuiltCasca
 }
 
 /** Ouvre le Désarmer de `mover` parmi les adversaires `candidats` (`adversairesADesarmer`) : l'étape de son Test contre le
- *  seul, sinon celle du choix de l'adversaire, le premier par défaut. LDB 10 l.306 */
+ *  seul, sinon celle du choix de l'adversaire, le premier par défaut. LDB 10 l.304 */
 export function startDesarmer(get: Get, set: SetFn, mover: Combatant, candidats: readonly Combatant[]): void {
   const [premier] = candidats;
   if (!premier) return;
@@ -1639,13 +1639,13 @@ export const GENRES_D_ETAPE = ['defenseDeManoeuvre', 'adversaireADistraire', 'ad
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    // LDB 10 l.364 ; CRB 021 l.199
+    // LDB 10 l.362 ; CRB 021 l.199
     adversaireADistraire: (get, _set, step, mover) => {
       const foe = mover && step.chosen !== undefined ? inBattleId(get().battle, step.chosen) : undefined;
       const test = mover && foe && etapeDeDistraire(get, mover, foe);
       if (test) return { insert: [test] };
     },
-    // LDB 10 l.306
+    // LDB 10 l.304
     adversaireADesarmer: (get, _set, step, mover) => {
       const foe = mover && step.chosen !== undefined ? inBattleId(get().battle, step.chosen) : undefined;
       const test = mover && foe && etapeDuDesarmer(get, mover, foe);

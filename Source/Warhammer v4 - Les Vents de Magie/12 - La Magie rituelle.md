@@ -41,9 +41,9 @@ Les Rituels se présentent de la manière suivante : **NI :** Niveau d'Incantati
 
 **PX d'apprentissage :** 200 (100)
 
-**Composants :** Aucun, mais vous devez pouvoir accéder à
+**Composants :** Aucun, mais vous devez pouvoir accéder à l'objet à maudire.
 
-l'objet à maudire. **Conditions :** Aucune.
+**Conditions :** Aucune.
 
 **Sacrifices :** Une malédiction est alimentée par la force vitale de son créateur. Il doit sacrifier un unique Point de Blessure, qui ne guérira jamais. De plus, ce processus équivaut à une Exposition Modérée à la Corruption (voir **WFJDR**, page 182).
 
@@ -73,9 +73,7 @@ Si la pierre gardienne fait partie d'une ligne de force artificielle, ceci nuit 
 
 **PX d'apprentissage :** 400
 
-**Composants :** Une forme convenable que le Fabriqué
-
-peut occuper.
+**Composants :** Une forme convenable que le Fabriqué peut occuper.
 
 **Conditions :** Il n'y a pas de condition nécessaire.
 
@@ -304,13 +302,9 @@ S'il est contrôlé, il suivra les ordres précis que vous lui donnerez. Vous po
 
 **NI :** 85 **Type :** Domaine du Feu **PX d'apprentissage :** 500
 
-**Composants :** Un énorme bûcher doit être érigé et
+**Composants :** Un énorme bûcher doit être érigé et alimenté pendant que le Rituel se déroule.
 
-alimenté pendant que le Rituel se déroule.
-
-**Conditions :** Une Saturation Extrême, un Appui arcanique
-
-ou une Tempête de Magie (voir **Chapitre 14**).
+**Conditions :** Une Saturation Extrême, un Appui arcanique ou une Tempête de Magie (voir **Chapitre 14**).
 
 **Sacrifices :** À chaque Round de Focalisation, le lanceur de sorts doit effectuer un Test de **Résistance Accessible (+20)** ou recevoir un État *Exténué*.
 
@@ -330,9 +324,7 @@ Vous convoquez un élémentaire incarné du Feu (page 174) provenant de la fourn
 
 **Sacrifices :** À chaque Round de Focalisation, le lanceur de sorts doit effectuer un Test de **Résistance Accessible (+20)** ou recevoir un État *Exténué*.
 
-**Conséquences :** Les individus qui se trouvent dans un rayon de (Bonus de Force Mentale) mètres du lanceur de sorts, lui y compris, subissent une explosion glacée de *Ghur* pur. Il s'agit d'une attaque avec Dégâts 12 qui ignore
-
-les armures faites de cuir ou de fourrure.
+**Conséquences :** Les individus qui se trouvent dans un rayon de (Bonus de Force Mentale) mètres du lanceur de sorts, lui y compris, subissent une explosion glacée de *Ghur* pur. Il s'agit d'une attaque avec Dégâts 12 qui ignore les armures faites de cuir ou de fourrure.
 
 Le totem sanglant prend la forme d'un élémentaire incarné de la Bête (voir page 176).
 
@@ -343,9 +335,7 @@ Le totem sanglant prend la forme d'un élémentaire incarné de la Bête (voir p
 
 **PX d'apprentissage :** 200
 
-**Composants :** Aucun, mais vous avez besoin de l'objet
-
-maudit.
+**Composants :** Aucun, mais vous avez besoin de l'objet maudit.
 
 **Conditions :** À la suite d'un Sort *Décrypter une malédiction* (voir page 26) réussi, l'objet doit s'avérer maudit.
 
@@ -377,9 +367,7 @@ Si elle est liée avec succès, elle vous sert durant (Bonus de Force Mentale) j
 
 **NI :** 32 **Type :** N'importe quel Domaine des Huit Vents
 
-**PX d'apprentissage :** 600 **Composants :** Aucun, mais une pierre de pouvoir et un élémentaire mineur (ou un esprit similaire) sont nécessaires. **Conditions :** Si le Rituel se déroule à une Jonction tellurique (page 197) ou à un Appui arcanique (page 198),
-
-le NI est réduit de moitié.
+**PX d'apprentissage :** 600 **Composants :** Aucun, mais une pierre de pouvoir et un élémentaire mineur (ou un esprit similaire) sont nécessaires. **Conditions :** Si le Rituel se déroule à une Jonction tellurique (page 197) ou à un Appui arcanique (page 198), le NI est réduit de moitié.
 
 **Sacrifices :** Aucun sacrifice n'est requis.
 

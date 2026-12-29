@@ -2,7 +2,7 @@
  * Les Traits que confère à un combattant ce qui les lui prête (`grantTrait` en passif) : la fiche ou la Qualité d'un objet
  * porté ou tenu, une aura reçue, un passif tenu sous Condition. POSÉS dans `c.traits`, donc vus de tous leurs lecteurs, et
  * repris quand le donneur ne les prête plus. ADE II 21 l.480 ; Lustria 39 l.31 ; DPG 34 l.33 ;
- * LDB 48 l.595-603 ; VDM 51 l.23-36
+ * LDB 48 l.593-601 ; VDM 51 l.21-34
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';

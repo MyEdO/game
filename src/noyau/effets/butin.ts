@@ -279,7 +279,7 @@ export function donnerLObjet(e: Extract<Effect, { type: 'giveTrapping' }>, env: 
   const ne = objetDuDon(etat, e, etat.forgerUnId, destinataire ?? undefined);
   const ecrit = destinataire ? ecrireLeGrimoire(ne, jetsDeLIdentite(ne.uid), cat) : ne;
   const it = e.heroId ? ecrit : quitterSonPorteur(ecrit, undefined, cat);
-  // Butin magique : qualités ajoutées, objet non identifié, aura connue. ADE II 21 l.43-52 ; LDB 10 l.336
+  // Butin magique : qualités ajoutées, objet non identifié, aura connue. ADE II 21 l.43-52 ; LDB 10 l.334
   if (e.identified === false) it.identified = false;
   if (e.magicKnown) it.magicKnown = true; // aura détectée en fenêtre de loot → suit l'objet
   if (e.detectTriedBy) it.detectTriedBy = [...e.detectTriedBy];

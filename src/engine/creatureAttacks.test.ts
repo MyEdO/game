@@ -81,7 +81,7 @@ describe('creatureAttacks — attaques + RÈGLES dérivées des traits (RAW)', (
     const m = by([{ id: 'morsure', value: 10 }], 'morsure');
     expect([m.def.id, m.indice]).toEqual(['morsure', 10]);
   });
-  it('l’attaque porte les Traits que son Trait confère (ZI 15 l.21)', () => {
+  it('l’attaque porte les Traits que son Trait confère (ZI 15 l.19)', () => {
     expect(by([{ id: 'attaque-caudale', value: 12, confere: [{ id: 'venin' }] }], 'caudale').def.confere).toEqual([{ id: 'venin' }]);
     expect(by([{ id: 'attaque-caudale', value: 12 }], 'caudale').def.confere).toBeUndefined();
   });

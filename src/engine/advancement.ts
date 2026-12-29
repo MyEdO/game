@@ -62,7 +62,7 @@ const tablesDeCout = memoParIdentite((cat: Catalogue) => {
 });
 
 /** `hero` n'a-t-il pas la Caractéristique `char` : `null` à la base de son espèce sous son modèle (`especeDuModele`) ?
- *  LDB 77 l.109 */
+ *  LDB 77 l.107 */
 export function caracteristiqueInexistante(hero: Pick<Combatant, 'species' | 'progression'>, char: CharKey, cat: Catalogue): boolean {
   return !!hero.species && especeDuModele(cleDeProgression(hero), hero.species, cat)?.baseChar[char] === null;
 }
@@ -92,7 +92,7 @@ export type Chiffrage = { ok: true; cout: number } | { ok: false; raison: Raison
  *  l'espèce (`interditALEspece`) ou que le héros ne peut apprendre (`incompatibiliteDe`), hors carrière d'un secret du métier
  *  (`secretFerme`), sans aucune de ses Carrières préalables (`carrieresPrealablesManquantes`), ou au plafond de la Focalisation qui réunit des Vents (`plafondDeFocalisation`), l'Augmentation est
  *  refusée ; le prix fixe d'un Talent (`prixFixeDUneAugmentation`) vaut partout.
- *  LDB 07 l.51-70, l.91 ; CRB 045 l.33-52 ; CRB 018 l.69 ; LDB 77 l.109 ; CRB 021 l.382, l.394 ; HEPG 38 l.9 ; VDM 20 l.18-29 */
+ *  LDB 07 l.51-70, l.91 ; CRB 045 l.33-52 ; CRB 018 l.69 ; LDB 77 l.107 ; CRB 021 l.382, l.394 ; HEPG 38 l.9 ; VDM 20 l.18-29 */
 export function coutDeLAugmentation(hero: Combatant, cible: CibleDAugmentation, inCareer = true, discount = 0, cat: Catalogue = catalogueDuProcessus()): Chiffrage {
   if (cible.kind === 'caracteristique' && caracteristiqueInexistante(hero, cible.char, cat)) return { ok: false, raison: { motif: 'caracteristiqueInexistante' } };
   if (cible.kind === 'competence' && interditALEspece(hero, 'skill', cible.competence, cat)) return { ok: false, raison: { motif: 'interditALEspece' } };
@@ -482,7 +482,7 @@ export function changeCareer(hero: Combatant, newCareer: string, newLevel: numbe
 }
 
 /** Met `hero` au Niveau `level` de `career`, à l'entrée `alternatif` ou d'origine (mute le héros). L'historique garde
- *  chaque Carrière à son plus haut Niveau atteint ; l'offrande du Niveau quitté et le passage pris s'effacent. AA 85 l.5 ; EDOC 095 l.13 ; MSRC 61 l.179 */
+ *  chaque Carrière à son plus haut Niveau atteint ; l'offrande du Niveau quitté et le passage pris s'effacent. AA 85 l.5 ; EDOC 095 l.13 ; MSRC 61 l.177 */
 export function poserLaCarriere(hero: Combatant, career: string, level: number, cat: Catalogue = catalogueDuProcessus(), alternatif?: string): void {
   const history = carrieresAtteintes(hero);
   const niveau = niveauVise(career, level, alternatif, cat);

@@ -192,7 +192,7 @@ export function completeFlee(get: Get, set: SetFn, moverId: string, foeId: strin
 /** Joue à l'ouverture de son tour le déplacement que son tour impose à `c` (`mouvementImpose`) : tout son Mouvement y passe.
  *  `errer` le mène dans une direction de la Dispersion, tirée à la porte des dés (`ouvrirLaDispersion`, `faireErrer`) ;
  *  `rejoindre`, à la case de sa Course (`reserveDeCourse`) la plus proche du contact de sa cible, ou du milieu du Sort (`milieuDuSort`). Engagé, il ne bouge pas.
- *  LDB 15 l.43-49, l.68 ; VDM 51 l.109 ; VDM 69 l.40 ; PDTC 27 l.192 */
+ *  LDB 15 l.43-49, l.68 ; VDM 51 l.107 ; VDM 69 l.40 ; PDTC 27 l.192 */
 export function jouerLeMouvementImpose(get: Get, set: SetFn, c: Combatant): void {
   const { battle, scene, catalogue: cat } = get();
   const impose = battle && !isOutOfAction(c, cat) ? mouvementImpose(battle, c, cat) : undefined;
@@ -225,7 +225,7 @@ export function jouerLeMouvementImpose(get: Get, set: SetFn, c: Combatant): void
 }
 
 /** `c` erre de `metres` au plus dans la direction de la rangée `direction` de la Dispersion : il s'arrête à l'obstacle, à
- *  l'occupant, au bord d'une chute et où son Mouvement s'épuise (`arretSurLeChemin`). VDM 51 l.109 */
+ *  l'occupant, au bord d'une chute et où son Mouvement s'épuise (`arretSurLeChemin`). VDM 51 l.107 */
 export function faireErrer(get: Get, set: SetFn, c: Combatant, direction: number, metres: number): void {
   const { battle, scene, catalogue: cat } = get();
   if (!battle || !scene || !c.pos || isOutOfAction(c, cat)) return;
@@ -382,7 +382,7 @@ export function faireTomberLeSouffle(get: Get, set: SetFn, s: SouffleAuPoint, di
 }
 
 /** Pousse le Test d'attaquant du lanceur `lanceur` d'un Sort Souffle, dont l'applier `souffleDeSort` joue la zone, ou la joue
- *  aussitôt quand son attaque est sans opposition. LDB 47 l.509 ; LDB 51 l.17 ; LDB 85 l.318 ; CRB 070 l.443 */
+ *  aussitôt quand son attaque est sans opposition. LDB 47 l.505 ; LDB 51 l.17 ; LDB 85 l.318 ; CRB 070 l.443 */
 export function pousserLeSouffle(get: Get, set: SetFn, lanceur: Combatant, souffle: SouffleDeSort): void {
   const cat = get().catalogue;
   const { def } = souffle;
@@ -396,7 +396,7 @@ export function pousserLeSouffle(get: Get, set: SetFn, lanceur: Combatant, souff
 }
 
 /** Résout la zone du Souffle `souffle` de `lanceur`, au jet `atk` d'attaquant, chaque victime subissant les Dégâts de son
- *  Projectile magique. LDB 47 l.509 ; LDB 51 l.17 */
+ *  Projectile magique. LDB 47 l.505 ; LDB 51 l.17 */
 export function jouerLeSouffle(get: Get, set: SetFn, lanceur: Combatant, { passe, cible, def, indice, projectile }: SouffleDeSort, atk: TestResult | null): void {
   resolveManeuver(get, set, passe, lanceur, def, indice, atk, 0, inBattleId(get().battle, cible), projectile);
   checkBattleOver(get, set);
@@ -466,19 +466,19 @@ export function castNearCorruption(get: Get, lanceur: Combatant): boolean {
 
 /**
  * ENTRÉE DE RÈGLE d'un Test de Contraction (LDB 20) — DISCRIMINANT de bande, jamais un libellé :
- *  - `infection` : Infection Mineure d'après Blessure critique (LDB 20 l.90) ;
+ *  - `infection` : Infection Mineure d'après Blessure critique (LDB 20 l.86) ;
  *  - `contagion` : exposition à une créature/source infectée (LDB 20 l.25/l.51) ;
- *  - `chirurgie` : suites d'une opération (LDB 10 l.184, hors combat).
+ *  - `chirurgie` : suites d'une opération (LDB 10 l.182, hors combat).
  * Deux entrées peuvent réclamer la MÊME maladie au MÊME personnage — d'où deux fenêtres, pas une.
  */
 export type ContractionEntry = 'infection' | 'contagion' | 'chirurgie';
 
-/** LDB 18 l.296 ; LDB 20 l.25, l.51, l.90 ; EDO 82 l.59-61 */
+/** LDB 18 l.296 ; LDB 20 l.25, l.51, l.86 ; EDO 82 l.59-61 */
 interface CombatEndDiseaseTest extends EpreuveDeMaladie { entry: ContractionEntry; disease: string; label: PlayerText; instant?: boolean; transmetteur?: DiseaseExposure['transmetteur'] }
 
 /**
  * DÉCIDE et CONSOMME les Tests de fin de combat DUS pour le porteur `c` retenu par `ouvrirLaFinDeRencontre`
- * (LDB 18 l.296 ; LDB 20 l.25, l.51, l.90 ; LDB 19 ; #143 ; #6306) — SOURCE UNIQUE de
+ * (LDB 18 l.296 ; LDB 20 l.25, l.51, l.86 ; LDB 19 ; #143 ; #6306) — SOURCE UNIQUE de
  * la décision : les marqueurs (`tookCriticalThisFight`/`woundDressed`/`diseaseExposure`/`corruptionExposure`) sont purgés ICI
  * (idempotent). Retourne la LISTE des Tests de Contraction de maladie dus + le NIVEAU d'exposition à la
  * Corruption (le plus fort du pire des créatures affrontées et de son marqueur) s'il la reçoit (`recoitLaCorruption`), ou `null`. PUR de RNG (aucun
@@ -489,7 +489,7 @@ function decideCombatEndHeroTests(
 ): { diseases: CombatEndDiseaseTest[]; aTirer: EpreuveATirer[]; corruption: ExposureLevel | null; contenue?: Difficulty } {
   const dm = regle('maladie-mode', cat) as string;
   const diseases: CombatEndDiseaseTest[] = [];
-  // Infection Mineure post-critique (LDB 20 l.90) : Résistance Très Facile (+60) — sauf blessure PANSÉE
+  // Infection Mineure post-critique (LDB 20 l.86) : Résistance Très Facile (+60) — sauf blessure PANSÉE
   // (LDB 18 l.296). Règle « Utilisation des Maladies » : seul 'full' (RAW) applique l'Infection Mineure.
   if (c.tookCriticalThisFight && entreeOfferteDe('maladies', 'infection-mineure', cat)) {
     const dressed = c.woundDressed;
@@ -665,11 +665,11 @@ export function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readon
   inlineLines.push(...drainPendingLog(get, set).map((e) => e.entree));
   const exposes = new Map<string, { c: Combatant; niveau: NonNullable<ReturnType<typeof decideCombatEndHeroTests>['corruption']>; contenue?: Difficulty }>();
   for (const c of combattants) {
-    if (c.dead || !(followsCharacterRules(c) || possessionEnJeu(get(), c.id)?.nature === 'bete')) continue; // LDB 18 l.5 ; LDB 20 l.14, l.25, l.206 ; #143 ; #6306
+    if (c.dead || !(followsCharacterRules(c) || possessionEnJeu(get(), c.id)?.nature === 'bete')) continue; // LDB 18 l.5 ; LDB 20 l.14, l.25, l.200 ; #143 ; #6306
     const decided = decideCombatEndHeroTests(c, affrontee, dayIndex(get().gameTime), get().catalogue);
     for (const d of decided.diseases) {
       // L'id porte l'ENTRÉE DE RÈGLE en plus de la maladie : l'Infection post-critique et la Contagion
-      // peuvent viser la MÊME maladie chez le MÊME personnage (LDB 20 l.90 vs l.25/l.51) — deux étapes de
+      // peuvent viser la MÊME maladie chez le MÊME personnage (LDB 20 l.86 vs l.25/l.51) — deux étapes de
       // même id étaient injoignables (la surface de rangée keye par id nu).
       const step = monoStep({
         id: `maladieDeFinDeCombat-${c.id}-${d.entry}-${d.disease}`, kind: 'maladieDeFinDeCombat', actor: c, icon: 'medical/infection',
@@ -721,7 +721,7 @@ export function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readon
   if (queued.length) libererLesPnjsHeberges(get, set);
 }
 
-/** Ouvre le Test de Contraction du patient après une Chirurgie. LDB 10 l.184 */
+/** Ouvre le Test de Contraction du patient après une Chirurgie. LDB 10 l.182 */
 export function openContractionCascade(get: Get, set: SetFn, patient: Combatant, disease: string, difficulty: Difficulty, title: string): void {
   ouvrirLaBandeDeContraction(get, set, [patient], { entry: 'chirurgie', disease, sujet: sujetDeContraction(disease, get().catalogue), difficulty }, title);
 }
@@ -1230,7 +1230,7 @@ export function finishCombatEnd(get: Get, set: SetFn, issue: IssueDuGroupe): voi
 /** Clôt SANS ISSUE la bataille que le groupe quitte (`quitterLaScene`) : sa fin de rencontre, sans borne ni écran
  *  d'issue (`ouvrirLaFinDeLaBataille`), puis le report (`finalizeBattle`), comme la série subie
  *  (`fermerLaSerieSubie`). Une bataille déjà reportée (`over`) ne se reporte pas deux fois : son écran d'issue garde
- *  sa sortie. Rend `true` quand elle a clos la bataille. LDB 18 l.171 ; LDB 20 l.25, l.90 */
+ *  sa sortie. Rend `true` quand elle a clos la bataille. LDB 18 l.171 ; LDB 20 l.25, l.86 */
 export function cloreLeCombatQuitte(get: Get, set: SetFn): boolean {
   const battle = get().battle;
   if (!battle || battle.over) return false;

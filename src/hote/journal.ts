@@ -1019,7 +1019,7 @@ function texteDeLIncantation(e: Extract<EntreeDuJournal, { sorte: 'incantation' 
   }
 }
 
-/** La phrase de l'étape `e` du déroulé d'un Sort. LDB 46 l.114 ; LDB 85 l.302 ; LDB 47 l.340 ; LDB 40 l.36 */
+/** La phrase de l'étape `e` du déroulé d'un Sort. LDB 46 l.114 ; LDB 85 l.302 ; LDB 47 l.338 ; LDB 40 l.36 */
 function texteDeLEtapeDuSort(e: EtapeDuSort): string {
   switch (e.etape) {
     case 'imparfaiteDegradee': return t('journal.etapeDuSort.imparfaiteDegradee', { name: e.lanceur.nom });
@@ -1117,7 +1117,7 @@ function phraseDeTouche(touche: ToucheDuCoup, chiffres: Extract<EntreeDuCoup, { 
   return sansPrise === 'empoignade' ? `${dite} ${t('cf.debutDEmpoignade', { name: touche.attaquant, foe: touche.cible })}` : dite;
 }
 
-/** La phrase d'un incident du coup, sur les noms du coup. LDB 14 l.104, l.114 ; LDB 43 l.107 ; LDB 47 l.277 */
+/** La phrase d'un incident du coup, sur les noms du coup. LDB 14 l.104, l.114 ; LDB 43 l.107 ; LDB 47 l.275 */
 function texteDeLIncident(i: IncidentDuCoup, attaquant: PlayerText, cible: PlayerText | null): string {
   const visee = (): PlayerText => garanti(cible, i.genre, 'cible du coup');
   switch (i.genre) {
@@ -1427,7 +1427,7 @@ function texteDuManqueDAir(f: Extract<FaitApplique, { genre: 'privation'; besoin
   return t(textes.tombe, { name });
 }
 
-/** La phrase d'une maladie par son issue. LDB 20 l.10-14, l.176, l.200 ; EDOC 052 l.75 */
+/** La phrase d'une maladie par son issue. LDB 20 l.10-14, l.170, l.194 ; EDOC 052 l.75 */
 function texteDeMaladie(f: Extract<FaitApplique, { genre: 'maladie' }>, name: string): string {
   const disease = refLabel('maladies', { id: f.id });
   switch (f.issue) {
@@ -1438,7 +1438,7 @@ function texteDeMaladie(f: Extract<FaitApplique, { genre: 'maladie' }>, name: st
   }
 }
 
-/** La phrase d'une Durée de maladie allongée, raccourcie ou inchangée. EDOC 052 l.75 ; LDB 41 l.84 ; LDB 20 l.200 */
+/** La phrase d'une Durée de maladie allongée, raccourcie ou inchangée. EDOC 052 l.75 ; LDB 41 l.84 ; LDB 20 l.194 */
 function texteDeDureeDeMaladie(f: FaitDeDureeDeMaladie, name: string): string {
   const disease = refLabel('maladies', { id: f.id });
   if (f.valeur > 0) return t('dz.persists', { name, disease, days: f.valeur });
@@ -1511,7 +1511,7 @@ export const texteDesSoupcons = (soupcons: readonly { id: string }[]): string =>
   listeEt(soupcons.map((q) => t('codex.guillemets', { nom: refLabel('qualities', q) })));
 
 /** La phrase d'une désignation : l'option d'un emplacement de carrière, le Sort d'un composant lié, la personne désignée
- *  par ce qui applique son lot. LDB 09 l.34-44 ; LDB 46 l.116 ; VDM 63 l.80 */
+ *  par ce qui applique son lot. LDB 09 l.34-44 ; LDB 46 l.116 ; VDM 63 l.78 */
 function texteDeDesignation(d: Extract<FaitApplique, { genre: 'designation' }>['designe'], name: string, source: string | undefined): string {
   switch (d.quoi) {
     case 'creneau': return t('journal.designation.creneau', { name, label: 'competence' in d ? refLabel('skills', d.competence) : refLabel('talents', d.talent) });

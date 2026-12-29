@@ -1,7 +1,7 @@
 /**
  * Ce que le groupe apprend d'un objet se dit par un fait `objet` sur l'objet désigné (#6859) : l'identification, la
  * recherche, la Détection d'artefact et l'Évaluation, sur le flux réel, sous un catalogue de fixtures. Un objet révélé
- * n'a qu'une forme, le champ `identified` absent (#4880). ADE II 21 l.43-52 ; ACE 93 l.29-42 ; LDB 10 l.336 ; LDB 59 l.41
+ * n'a qu'une forme, le champ `identified` absent (#4880). ADE II 21 l.43-52 ; ACE 93 l.29-42 ; LDB 10 l.334 ; LDB 59 l.41
  */
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -276,7 +276,7 @@ const deB = (banc: Banc, uid = 'art1') => banc.getState().party.find((h) => h.id
 /** Une ligne de butin hors victoire. */
 const ligneDeButin = (g: Omit<LootGear, 'uid'>): LootGear => ({ uid: 'L0', ...g }) as LootGear;
 
-describe('la Détection d’artefact, Intuition 50 (LDB 10 l.336)', () => {
+describe('la Détection d’artefact, Intuition 50 (LDB 10 l.334)', () => {
   /** MUTATION : `cible` = le porteur `b` ; ou `revele` non passé — rouge. */
   it('C12 — d100 05, DR +5 ≥ 1 règle : identifié, magie connue', () => {
     const { banc, a } = marche([], [art([])]);

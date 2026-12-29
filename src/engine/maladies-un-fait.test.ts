@@ -2,7 +2,7 @@ import { enJours, auxDes, avecSesTemps, tickDisease } from './maladie.testkit';
 /**
  * Une conséquence de maladie, un fait (#4574 lot D) : chaque producteur de contraction rend exactement le fait `maladie`
  * de son porteur, jamais une ligne ; un immunisé ne contracte rien ; la Durée allongée ou raccourcie se dit par
- * `dureeDeMaladie`, ses jours réels. LDB 20 l.10-14, l.127-129, l.200 ; EDOC 052 l.75 ; LDB 41 l.84 ; MSRC 10 l.91
+ * `dureeDeMaladie`, ses jours réels. LDB 20 l.10-14, l.123, l.194 ; EDOC 052 l.75 ; LDB 41 l.84 ; MSRC 10 l.91
  */
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -75,13 +75,13 @@ describe('contraction : un producteur, un fait `maladie` (LDB 20 l.10-14)', () =
     expect(faitsDe(log).filter((f) => f.genre === 'maladie')).toEqual([{ genre: 'maladie', cible: 'h', camp: 'groupe', id: 'infection-mineure', issue: 'contractee', valeur: 1 }]);
   });
 
-  it.each(PRODUCTEURS)('immunisé : %s ne contracte rien et n’en pose aucun fait (LDB 20 l.127-129)', (_nom, produire) => {
+  it.each(PRODUCTEURS)('immunisé : %s ne contracte rien et n’en pose aucun fait (LDB 20 l.123)', (_nom, produire) => {
     const c = heros({ maladiesSurvecues: ['fievre-du-banc'] });
     expect(produire(c)).toEqual([]);
     expect((c.diseases ?? []).map((d) => d.id)).not.toContain('fievre-du-banc');
   });
 
-  it('immunisé : l’échec stupéfiant de Guérison ne contracte rien (LDB 09 l.263 ; LDB 20 l.127-129)', () => {
+  it('immunisé : l’échec stupéfiant de Guérison ne contracte rien (LDB 09 l.263 ; LDB 20 l.123)', () => {
     const c = heros({ maladiesSurvecues: ['infection-mineure'] });
     const { log } = resolveWoundsHeal(c, 0, -6, false, auxDes(desDuTest, catalogue), 0, { test: 'guerison', bandages: false }, catalogue);
     expect(faitsDe(log).filter((f) => f.genre === 'maladie')).toEqual([]);
@@ -111,7 +111,7 @@ describe('Durée de maladie : allongée ou raccourcie de ses jours réels (`dure
   });
 });
 
-describe('symptôme gagné, aggravé ou atténué : le fait `effet` de son op, à la source de la maladie (EDOC 052 l.57-61 ; LDB 20 l.159)', () => {
+describe('symptôme gagné, aggravé ou atténué : le fait `effet` de son op, à la source de la maladie (EDOC 052 l.57-61 ; LDB 20 l.153)', () => {
   const sourceMaladie = { source: { kind: 'maladie' as const, id: febrile } };
   const { sinon: _echelon, ...aggravation } = toussePlus;
   const effetDe = (op: unknown, duree?: unknown) => ({ genre: 'effet', cible: 'h', camp: 'groupe', op, valeur: 1, ...(duree ? { duree } : {}) });
@@ -141,7 +141,7 @@ describe('symptôme gagné, aggravé ou atténué : le fait `effet` de son op, �
   });
 });
 
-describe('symptôme poussé sans jet par la journée de la maladie : le même fait que par `applyOps` (LDB 20 l.145)', () => {
+describe('symptôme poussé sans jet par la journée de la maladie : le même fait que par `applyOps` (LDB 20 l.139)', () => {
   const { sinon: _echelon, ...aggravation } = toussePlus;
   const effetDe = (op: unknown) => ({ genre: 'effet', cible: 'h', camp: 'groupe', op, valeur: 1 });
   const febrileDe = (severity: 'moderee' | 'grave') => portee(febrile, 5, { symptoms: [{ symptom: toux, gravite: severity }, { symptom: pousse }] });

@@ -138,9 +138,7 @@ Le culte officiel ne soutient pas la cause de Walpurga, mais il ne la dénonce p
 
 **Traits :** Animosité (Menteurs, trompeurs, sophistes),
 
-Préjugé (Acteurs, amateurs de théâtre) **Possessions et particularités :** discours moralisateur,
-
-regard accusateur, symbole de Verena
+Préjugé (Acteurs, amateurs de théâtre) **Possessions et particularités :** discours moralisateur, regard accusateur, symbole de Verena
 
 ### **Frère Bengt**
 

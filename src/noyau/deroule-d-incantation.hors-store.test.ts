@@ -3,7 +3,7 @@
  * les étapes qu'aucune issue ni aucun fait ne dit (`etapeDuSort`), les étapes restées sans objet (`sortResiste`,
  * `sortSousLeNi`, `souffleSansType`, `imparfaiteAbsorbee`), et les lignes qu'une Vue ou un fait disent déjà, jouées sur le
  * flux réel du banc.
- * LDB 46 l.24, l.28-32, l.114, l.126-128, l.139, l.143 ; LDB 85 l.302 ; LDB 10 l.344, l.556 ; LDB 47 l.28-31, l.340, l.509 ;
+ * LDB 46 l.24, l.28-32, l.114, l.126-128, l.139, l.143 ; LDB 85 l.302 ; LDB 10 l.342, l.554 ; LDB 47 l.28-31, l.338, l.505 ;
  * LDB 40 l.36 ; LDB 14 l.217 ; LDB 43 l.139-145 ; LDB 12 l.160
  */
 import { issueDeMarge } from '../engine/issueDeTest';
@@ -179,7 +179,7 @@ function valider(lanceur: Combatant, cible: Combatant, sort: string, result: Cas
 }
 const lancer = (...args: Parameters<typeof valider>): EntreeDuJournal[] => tranche(() => valider(...args));
 
-describe('effet d’Incantation Critique et Diction instinctive (LDB 46 l.28-32 ; LDB 10 l.344)', () => {
+describe('effet d’Incantation Critique et Diction instinctive (LDB 46 l.28-32 ; LDB 10 l.342)', () => {
   it('C1 : l’effet choisi est dit par l’issue, l’Imparfaite du double est absorbée par le Talent', () => {
     const H = pion('h', 'heros', 0, [LANCEUR, DICTION]);
     const A = pion('a', 'heros', 1);
@@ -252,7 +252,7 @@ describe('Sort résisté (LDB 12 l.160)', () => {
   });
 });
 
-describe('Attaques en chaîne (LDB 47 l.340)', () => {
+describe('Attaques en chaîne (LDB 47 l.338)', () => {
   /** H (BFM 1) en (0, 1), un ennemi lointain qui garde le combat ouvert, et `ennemis`. */
   const chaine = (ennemis: Combatant[]): Combatant => {
     const H = pion('h', 'heros', 0, [LANCEUR], { characteristics: { 'force-mentale': 15 } } as Partial<Combatant>);
@@ -327,7 +327,7 @@ describe('Vents convergents (LDB 46 l.126-128 ; LDB 14 l.217)', () => {
   });
 });
 
-describe('Focalisation : composant et Harmonisation aethyrique (LDB 46 l.114, l.139, l.143 ; LDB 10 l.556)', () => {
+describe('Focalisation : composant et Harmonisation aethyrique (LDB 46 l.114, l.139, l.143 ; LDB 10 l.554)', () => {
   const focaliseur = (talents: string[], items: Combatant['items'] = []): Combatant => pion('h', 'heros', 0, talents, {
     characteristics: { 'force-mentale': 30 }, spells: [S], items,
     skills: [{ id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 10 }],
@@ -396,7 +396,7 @@ describe('Surincantation en Durée (LDB 47 l.28-31)', () => {
   });
 });
 
-describe('Sort Souffle (LDB 47 l.509 ; LDB 51 l.17)', () => {
+describe('Sort Souffle (LDB 47 l.505 ; LDB 51 l.17)', () => {
   it('C13 : hors combat, le Souffle reste sans place', () => {
     const H = pion('h', 'heros', 0, [LANCEUR]);
     const A = pion('a', 'heros', 1);

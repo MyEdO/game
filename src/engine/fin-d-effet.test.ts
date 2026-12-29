@@ -28,7 +28,7 @@ describe('la fin d’un effet à la frontière de Round précède les États qu�
     ]);
   });
 
-  it('C1c : une source qui tient encore son porteur par un autre effet demeure (MSRC 10 l.115)', () => {
+  it('C1c : une source qui tient encore son porteur par un autre effet demeure (MSRC 10 l.113)', () => {
     const c = combattantDeTest({ id: 'c', label: 'C' });
     c.activeEffects = [
       { label: 'Arme (fixture)', source: SRC, bonus: 0, duration: { scale: 'rounds', left: 1 } },
@@ -51,7 +51,7 @@ describe('la fin d’un effet à la frontière de Round précède les États qu�
   });
 });
 
-describe('la prolongation d’un Sort « + » se dit par effet dégelé, son refus par une fin par effet (LDB 47 l.311)', () => {
+describe('la prolongation d’un Sort « + » se dit par effet dégelé, son refus par une fin par effet (LDB 47 l.309)', () => {
   const effet = (characteristic: ActiveEffect['characteristic']): ActiveEffect => ({
     label: 'Arme (fixture)', source: SRC, characteristic, bonus: 5, duration: { scale: 'rounds', left: 1 },
     spell: { spellId: S, ni: 2, casterId: 'm', label: 'Arme (fixture)' },

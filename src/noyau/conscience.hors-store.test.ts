@@ -128,7 +128,7 @@ describe('le héros béni', () => {
     expect(etapes('protection')).toHaveLength(1);
   });
 
-  it('la seconde frappe des deux armes ne refait pas le Test de la première (LDB 10 l.773)', () => {
+  it('la seconde frappe des deux armes ne refait pas le Test de la première (LDB 10 l.769)', () => {
     const lame = (uid: string, hand: string) => ({ ...(ARME as object[])[0], uid, hand, hands: 1 });
     bataille(heros({ talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }], weapons: [lame('m', 'main'), lame('o', 'secondaire')] } as never), brigand({ groups: ['nain'] } as never), 'sigmar');
     const autre = brigand({ id: 'e2', pos: { x: 2, y: 1 }, groups: ['nain'] } as never);

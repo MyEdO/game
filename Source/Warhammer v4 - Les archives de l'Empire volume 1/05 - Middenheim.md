@@ -8,9 +8,7 @@
 
 Milieu, *Ban-Ulric* (« Aimé d'Ulric »)
 
-**Gouvernement :** autocratie, soutenue par une importante
-
-bureaucratie
+**Gouvernement :** autocratie, soutenue par une importante bureaucratie
 
 <span id="page-8-0" data-folio="8"></span>**Capitale :** Middenheim
 
@@ -18,9 +16,7 @@ bureaucratie
 
 **Freistadts notables :** Middenheim, Salzenmund
 
-**Principales exportations :** livres enluminés, miel, sel, verre
-
-teinté, minerai d'argent, ouvrages en argent
+**Principales exportations :** livres enluminés, miel, sel, verre teinté, minerai d'argent, ouvrages en argent
 
 ## **Géographie**
 

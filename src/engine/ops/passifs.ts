@@ -99,14 +99,14 @@ function passifsDesObjets(c: Combatant, domaine: string | undefined, cat: Catalo
 }
 
 /** Ce qui borne un `skillDRBonus` : le Domaine du sort, les milieux et le contexte du Test, et l'issue qu'il exige.
- *  MDG 41 l.83, l.87 ; LDB 47 l.366 */
+ *  MDG 41 l.81, l.85 ; LDB 47 l.364 */
 interface ContexteDuBonusDeDR extends Pick<JetDeTest, 'contexte' | 'psych' | 'chaosMagic'> { domaine?: string; milieux?: () => readonly string[]; surReussite?: boolean }
 
 /** Les DR à la Compétence `skill` (Spécialisation comprise) que porte `c`, une ligne par passif ou effet, au nom de son
  *  octroyeur et liée à sa fiche : op `skillDRBonus` de ses Traits, passifs et passifs projetés (`drDesOps`), de ses objets
  *  (`passifsDesObjets`) ou d'un effet actif (`drDesEffetsActifs`). Le `contexte` du Test borne chaque bonus : son Domaine à
  *  celui du Sort, ses milieux à ceux où se fait le Test (`trouveDans`), son contexte à celui du Test (`contexteTenu`), et ce qu'il lit, les bonus d'un Test réussi
- *  (`surReussite`) ou de toute issue. Distincts de `skillMod` (valeur du Test). LDB 10 l.19 ; LDB 85 l.29 ; MDG 41 l.79 ;
+ *  (`surReussite`) ou de toute issue. Distincts de `skillMod` (valeur du Test). LDB 10 l.19 ; LDB 85 l.29 ; MDG 41 l.77 ;
  *  MDG 76 l.41 ; LDB 18 l.61, l.72 ; DSLF 125 l.16 ; CRB 046 l.17 */
 export function skillDRBonusLines(c: Combatant, skill: RefDesignee, contexte: ContexteDuBonusDeDR = {}, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
   const { domaine, chaosMagic, milieux = () => [], surReussite = false } = contexte;
@@ -175,7 +175,7 @@ export function offTerrainSuffocates(c: Combatant, cat: Catalogue = catalogueDuP
 }
 
 /** Les lignes de DR aux Tests d'une CARACTÉRISTIQUE (op `charDRBonus` — chanson « Camarades
- *  d'équipage » : +1 DR aux Tests de Sociabilité, MDG 41 l.87) : Traits, passifs (`passifsADR`), auras et effets actifs, hors
+ *  d'équipage » : +1 DR aux Tests de Sociabilité, MDG 41 l.85) : Traits, passifs (`passifsADR`), auras et effets actifs, hors
  *  `testBrut` (`drDesTestsBruts`) ; `surReussite` lit les bonus d'un Test réussi, sinon ceux de toute issue. */
 export function charDRBonusOf(c: Combatant, char: CharKey | undefined, cat: Catalogue = catalogueDuProcessus(), surReussite = false): LigneDeDR[] {
   if (!char) return [];
@@ -265,7 +265,7 @@ export function incomingAttackLines(
 const adverseDuDehors = (attaquant: Combatant | undefined, cible: Combatant, src: CodexTarget | undefined): boolean =>
   !!attaquant && campOf(attaquant) !== campOf(cible) && !attaquant.passifsProjetes?.some((p) => memeSource(p.src, src));
 
-/** La Condition `cond` d'un modificateur de Test, l'autre partie `cibleDuSort` figée en l'id de `cible`. VDM 51 l.312 */
+/** La Condition `cond` d'un modificateur de Test, l'autre partie `cibleDuSort` figée en l'id de `cible`. VDM 51 l.310 */
 export function figerLaCible(cond: ConditionDuTest, cible: Combatant | undefined): ConditionDuTest {
   switch (cond.kind) {
     case 'all': case 'any': return { ...cond, of: cond.of.map((x) => figerLaCible(x, cible)) };
@@ -280,7 +280,7 @@ export function figerLaCible(cond: ConditionDuTest, cible: Combatant | undefined
 
 /** Ce que l'op passive `incomingTestMod` de `cible`, projetée sur elle comprise (`passifsProjetes`), impose à un Test au `sujet` opposé à elle, sous l'environnement `milieu`
  *  de la Scène : sur la cible du jet et sur son DR, chaque unité sous ses pools (`sousLesPools`). ADE II 21 l.496, l.499, l.502 ;
- *  LDB 46 l.122 ; LDB 47 l.212 */
+ *  LDB 46 l.122 ; LDB 47 l.210 */
 export function incomingTestLines(
   cible: Combatant, sujet: SujetDuJet & Pick<EtatTestCtx, 'contexte' | 'psych'>, milieu: EnvironnementDeScene | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): { surLaCible: ModLine[]; surLeDR: LigneDeDR[] } {

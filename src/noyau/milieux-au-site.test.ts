@@ -120,7 +120,7 @@ describe('l’eau d’une route (`MapRoute.voie`)', () => {
   });
 });
 
-describe('l’eau dessinée à portée d’un lieu ou d’une route (`portee`) — LDB 10 l.915', () => {
+describe('l’eau dessinée à portée d’un lieu ou d’une route (`portee`) — LDB 10 l.911', () => {
   const EAUX: Record<string, object> = { [VILLE]: { motif: 'eau/riviere', portee: 5 }, [QUARTIER]: { motif: 'eau/lac', portee: 5 }, [PRAIRIE]: { motif: 'eau/marais' } };
   const cat = catalogueDeTest({ 'milieux.json': LIVRE_DES_MILIEUX['milieux.json'].map((m) => ({ ...m, ...EAUX[m.id] })) } as never);
   /** Une unité du cadre vaut `km` : une rivière à x = 14, un lac de x = 60 à 80, un marais de x = 95 à 100. */

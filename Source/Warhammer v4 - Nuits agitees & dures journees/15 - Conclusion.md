@@ -25,6 +25,4 @@ Le voyage jusqu'à Kemperbad se passe sans encombre à moins que vous ne décidi
 
 ### **Une aventure indépendante**
 
-Si *Une nuit agitée aux Trois Plumes* est jouée comme une aventure indépendante, les PJ n'ont aucune obligation envers la gravin Maria Ulrike. Elle explique que son nouveau « champion » n'était qu'un appât pour piéger la meurtrière et fait remarquer, un peu douloureusement peut-
-
-être, qu'elle peut trouver un bien meilleur champion de toute façon. Toutefois, elle donnera à chaque Personnage 3 CO comme récompense pour leur aide et elle pourra être un puissant contact pour le futur.
+Si *Une nuit agitée aux Trois Plumes* est jouée comme une aventure indépendante, les PJ n'ont aucune obligation envers la gravin Maria Ulrike. Elle explique que son nouveau « champion » n'était qu'un appât pour piéger la meurtrière et fait remarquer, un peu douloureusement peut-être, qu'elle peut trouver un bien meilleur champion de toute façon. Toutefois, elle donnera à chaque Personnage 3 CO comme récompense pour leur aide et elle pourra être un puissant contact pour le futur.

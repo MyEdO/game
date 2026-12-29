@@ -27,9 +27,7 @@ Sonny n'est qu'ambition. Bien que lui et sa bande d'orphelins soient actuellemen
 
 **Talents :** Baratiner, Faire la manche, Insignifiant
 
-**Possessions :** béquille, bol, bouteilles vides, couverture de
-
-mauvaise qualité, tasse, 4d10 sous de cuivre.
+**Possessions :** béquille, bol, bouteilles vides, couverture de mauvaise qualité, tasse, 4d10 sous de cuivre.
 
 
 # <span id="page-57-0" data-folio="57"></span>LES PNJ DE L'OMBRE SANS SE FAIRE REMARQUER

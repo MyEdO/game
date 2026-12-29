@@ -67,7 +67,7 @@ export interface TestDeScene {
   combatAdvantage?: { combatantId: string; cap: number };
   escalade?: EscaladeEnAttente;
 }
-/** La réaction de Porte-bouclier, `AA 86 l.83`. */
+/** La réaction de Porte-bouclier, `AA 86 l.79`. */
 export type ReactionDeBouclier = 'degats' | 'repousser';
 
 /** Ce que le Marchandage négocie : les prix d'un marchand (achat ou vente, LDB 59 l.43), ou un billet de passage

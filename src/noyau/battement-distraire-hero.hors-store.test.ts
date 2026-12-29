@@ -1,5 +1,5 @@
 /**
- * Le verdict d'offre de Battement (LDB 10 l.103) et de Distraire (LDB 10 l.364), sur la donnée réelle des deux Talents.
+ * Le verdict d'offre de Battement (LDB 10 l.103) et de Distraire (LDB 10 l.362), sur la donnée réelle des deux Talents.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -56,7 +56,7 @@ describe('Battement & Distraire — le verdict d’offre porte la condition de C
   it('DISTRAIRE : un adversaire ACTIF ouvre la case, même masqué par une fumée ; plus aucun, elle est refusée AVEC sa raison', () => {
     const { H, E } = terrain();
     expect(actionGate('distraire', ctx(H)).ok, 'un adversaire actif ouvre le geste').toBe(true);
-    // Aucune Ligne de vue au prédicat (`distraireFoes`) — sources : `LDB 10 l.364` · `AA 86 l.51`.
+    // Aucune Ligne de vue au prédicat (`distraireFoes`) — sources : `LDB 10 l.362` · `AA 86 l.51`.
     const b = banc.getState().battle!;
     banc.setState({
       battle: { ...b, zones: [{ id: 'fumee', label: 'Fumée', tiles: [{ x: 8, y: 10 }], duration: { scale: 'permanent' }, blocksLoS: true }] } as typeof b,

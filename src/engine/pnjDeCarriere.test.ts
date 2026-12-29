@@ -100,7 +100,7 @@ describe('au moins un Talent par Niveau atteint (EDO 79 l.15)', () => {
   });
 });
 
-describe('ce qu’un Talent ajoute aux carrières est de carrière dès le Niveau où il est pris (LDB 10 l.70, l.467, l.745, l.891 ; arbitrage du 2026-11-08, #773)', () => {
+describe('ce qu’un Talent ajoute aux carrières est de carrière dès le Niveau où il est pris (LDB 10 l.70, l.465, l.741, l.887 ; arbitrage du 2026-11-08, #773)', () => {
   const voyageur = (carrieres: ParcoursDeCarriere['carrieres']) => porte({ carrieres, talentsDeCarriere: { flagellant: [{ id: 'voyageur-aguerri' }] } });
   it('Voyageur aguerri pris au Niveau 3 du Flagellant : Savoir (Région) reçoit +5 aux Niveaux 3 et 4, puis à chaque Niveau des carrières suivantes', () => {
     expect(avances(voyageur({ flagellant: 3 }), 'savoir', 'region')).toBe(5);
@@ -203,7 +203,7 @@ describe('dotations de la carrière actuelle et de ses Niveaux inférieurs, sans
     expect(plume.items!.map((i) => i.trappingId)).toEqual(['plume-d-oie']);
     expect(porte({ carrieres: { artiste: 1 } }).items!.map((i) => i.trappingId)).toEqual([expect.stringMatching(/^(pinceau|ciseau|plume-d-oie)$/)]);
   });
-  it('le Maître artilleur ne porte au sac aucune pièce d’artillerie, quelle qu’elle soit (AA 10 l.230 ; #4143)', () => {
+  it('le Maître artilleur ne porte au sac aucune pièce d’artillerie, quelle qu’elle soit (AA 10 l.224 ; #4143)', () => {
     const piece = emplacementsDeDotation(dotationsDuPnj('artilleur', 4, cat), cat).find((e) => e.sorte === 'branches' && e.ref.of.every((b) => 'type' in b && b.type === 'engin'))!;
     for (const j of valeursDeLEmplacement(piece, { size: 'moyenne' }, cat)) {
       const artilleur = porte({ carrieres: { artilleur: 4 }, dotationsDeCarriere: { [piece.adresse]: j } });
@@ -229,7 +229,7 @@ describe('armes au choix du PNJ : joker d’un Groupe d’armes, joker à Atout 
   });
 });
 
-describe('Atouts au choix d’une dotation de Haute Qualité : le Noble 4 (LDB 08 l.983, arbitrage #4053)', () => {
+describe('Atouts au choix d’une dotation de Haute Qualité : le Noble 4 (LDB 08 l.967, arbitrage #4053)', () => {
   const habits = () => emplacementsDeDotation(dotationsDuPnj('noble', 4, cat), cat).find((e) => e.sorte === 'atout' && 'id' in e.ref && e.ref.id === 'costume-de-cour' && e.ref.qualityChoice === 'haute')!;
   const habitsDeHauteQualite = (c: Combatant) => c.items!.filter((i) => i.trappingId === 'costume-de-cour' && craftAtoutCount(i, cat) === 2);
   const quantite = (c: Combatant) => habitsDeHauteQualite(c).reduce((n, i) => n + unitesDeLObjet(i), 0);
@@ -267,13 +267,13 @@ describe('refusDuParcours et parcoursRetouche', () => {
   });
 });
 
-describe('argentDuPnj — l’argent du PNJ qui n’en porte pas, dans sa Bourse (EDO 79 l.38-42)', () => {
+describe('argentDuPnj — l’argent du PNJ qui n’en porte pas, dans sa Bourse (EDO 79 l.36-40)', () => {
   const tire = (id: string) => {
     const c = porte({ carrieres: { medecin: 3 } }, id);
     argentDuPnj(c, sourceDeLaGraine, cat);
     return bourseInstanceOf(c);
   };
-  it('le Doktor (Argent 5) porte 5d10 pistoles d’argent, sans Test (EDO 79 l.42), à la graine de son id', () => {
+  it('le Doktor (Argent 5) porte 5d10 pistoles d’argent, sans Test (EDO 79 l.40), à la graine de son id', () => {
     const pistoles = ['langstrasse', 'a', 'b', 'c', 'd', 'e'].map((id) => toBrass(tire(id)!.money!) / 12);
     expect(pistoles.every((p) => Number.isInteger(p) && p >= 5 && p <= 50), pistoles.join(', ')).toBe(true);
     expect(tire('langstrasse')).toEqual(tire('langstrasse'));
@@ -286,7 +286,7 @@ describe('argentDuPnj — l’argent du PNJ qui n’en porte pas, dans sa Bourse
   });
 });
 
-describe('porterAuParcours — l’argent et les mentions imprimés aux Niveaux atteints (EDO 79 l.15, l.40)', () => {
+describe('porterAuParcours — l’argent et les mentions imprimés aux Niveaux atteints (EDO 79 l.15, l.38)', () => {
   it('le Marchand de Niveau 2 porte les 3d10 pistoles du Niveau 1 et les 20 couronnes du Niveau 2, sans revenu de Statut', () => {
     for (const id of ['a', 'b', 'c']) {
       const c = porte({ carrieres: { marchand: 2 } }, id);
@@ -315,7 +315,7 @@ describe('porterAuParcours — les dotations s\'ajoutent à ce que le porteur ti
   });
 });
 
-describe('un Talent spécialisé tiré et une Compétence « Au choix » tirée portent la même spécialisation (LDB 10 l.745 ; LDB 11 l.126-132 ; #7945)', () => {
+describe('un Talent spécialisé tiré et une Compétence « Au choix » tirée portent la même spécialisation (LDB 10 l.741 ; LDB 11 l.126-132 ; #7945)', () => {
   const GRAINES = Array.from({ length: 40 }, (_, i) => `pnj-${i}`);
   const metiers = (c: Combatant) => c.skills.filter((s) => s.id === 'metier').map((s) => s.spec);
   const duTalent = (c: Combatant) => c.talents.flatMap((x) => competenceDuTalent({ id: x.talentId, spec: x.spec }, cat) ?? []).filter((r) => r.id === 'metier').map((r) => r.spec);

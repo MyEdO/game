@@ -238,7 +238,7 @@ export interface ActorView {
   armes?: string[];
   /** Les objets de l'acteur (`Combatant.items`), lus par `has what:'possession'` et par `hasItem` sous `provenance`. HEPG 40 l.5 ; EDOC 104 l.102 */
   objets?: Combatant['items'];
-  /** Objets dont un effet agit sur l'acteur (`effetsAgissants`), lus par `has what:'objet'`. Absent : aucun. ZI 47 l.239 */
+  /** Objets dont un effet agit sur l'acteur (`effetsAgissants`), lus par `has what:'objet'`. Absent : aucun. ZI 47 l.237 */
   objetsAgissants?: string[];
   /** Les Sorts connus (`sortsConnus`), lus par `has`. VDM 39 l.150 ; EDOC 104 l.102 */
   sorts?: string[];
@@ -275,7 +275,7 @@ export interface ActorView {
   personnageJoueur?: boolean;
   /** L'acteur ignore-t-il la Psychologie (`isPsychImmune`) ? Lu par la Condition `immunitePsychologique`. CRB 115 l.136 */
   immunitePsychologique?: boolean;
-  /** L'acteur est-il profane (`isProfane`) ? Lu par la Condition `profane`. LDB 48 l.393 */
+  /** L'acteur est-il profane (`isProfane`) ? Lu par la Condition `profane`. LDB 48 l.391 */
   profane?: boolean;
   /** L'acteur est-il hors de son terrain d'élection (`Combatant.offTerrain`) ? Lu par la Condition `horsDeSonTerrain`. */
   horsDeSonTerrain?: boolean;
@@ -289,11 +289,11 @@ export interface ActorView {
   possede?: (ref: RefDesignee) => boolean;
   /** Points d'Armure PORTÉE au corps (`sourcesDArmureA`, hors Armure de Trait). LDB 63 l.13 */
   armureDuCorps?: number;
-  /** Points d'Armure PORTÉE de métal, toutes Localisations (`sourcesDArmureA`). VDM 33 l.167 */
+  /** Points d'Armure PORTÉE de métal, toutes Localisations (`sourcesDArmureA`). VDM 33 l.165 */
   armureDeMetal?: number;
   /** 1 si l'acteur court encore de son dernier Tour (`Combatant.aCouru`), 0 sinon. LDB 49 l.45 */
   enCourse?: number;
-  /** Mètres au-dessus du sol (`altitudeDe`, `Combatant.altitude`), 0 au sol. VDM 27 l.67 */
+  /** Mètres au-dessus du sol (`altitudeDe`, `Combatant.altitude`), 0 au sol. VDM 27 l.65 */
   altitude?: number;
   /** Dégâts de la meilleure arme, hors Bonus de Force (`effectiveWeaponDamage`), 0 sans arme. LDB 62 l.133 */
   meilleureArme?: number;
@@ -315,15 +315,15 @@ export interface ActorView {
   joursSansManger?: number;
   /** Doses prises ce jour, par objet (`Combatant.dosesDuJour`), lues par `compare` via `{who, dosesDuJour}`. MSRC 10 l.55 */
   dosesDuJour?: Readonly<Record<string, number>>;
-  /** Blessures critiques portées (`Combatant.criticalWounds`). LDB 48 l.546 */
+  /** Blessures critiques portées (`Combatant.criticalWounds`). LDB 48 l.544 */
   blessuresCritiques?: number;
-  /** Points de Chance (`Combatant.fortune`). LDB 42 l.187 */
+  /** Points de Chance (`Combatant.fortune`). LDB 42 l.185 */
   chance?: number;
   /** DR de la Focalisation en cours (`Combatant.focus`), 0 sans elle. VDM 11 l.63 */
   focalisation?: number;
   /** Minute de son dernier gain de Corruption (`Combatant.derniereCorruption`), absente s'il n'en a gagné aucun. LDB 43 l.91 */
   derniereCorruption?: number;
-  /** Minute de sa mort (`Combatant.deces`) ; `Infinity` du mort qui vient de tomber. LDB 48 l.522 */
+  /** Minute de sa mort (`Combatant.deces`) ; `Infinity` du mort qui vient de tomber. LDB 48 l.520 */
   mortA?: number;
   /** Âge en années (`HeroDetails.age`), absent d'une fiche qui n'en dit pas. LDB 06 l.395 */
   age?: number;
@@ -374,7 +374,7 @@ export interface FaitsDuLieu {
   /** L'éclairage de sa case, quel que soit le regard, et l'id de son terrain (`terrains.json`) : aucun sans scène ni case. */
   readonly eclairage: Extract<Condition, { kind: 'eclairage' }>['est'][number] | undefined;
   readonly terrain: string | undefined;
-  /** L'éclairage de chaque case du décor `id` de la scène, ou de l'objet au sol qu'il montre ; aucun s'il n'y est pas. VDM 51 l.294-298 */
+  /** L'éclairage de chaque case du décor `id` de la scène, ou de l'objet au sol qu'il montre ; aucun s'il n'y est pas. VDM 51 l.292-296 */
   readonly eclairagesDuDecor: (id: string) => readonly NonNullable<FaitsDuLieu['eclairage']>[];
   /** Aucun intérieur ne l'abrite du ciel. */
   readonly pleinAir: boolean;
@@ -392,7 +392,7 @@ export interface FaitsDuLieu {
   /** Distance (cases) à l'adversaire vivant le plus proche, +∞ sans aucun. */
   readonly nearestFoeDist: number;
   /** Il voit le lanceur, le point visé, ou un feu qui brûle (`feuMaxM`, la largeur de sa flamme au plus), et ne lui tourne pas le dos ; `auContact` : un feu du décor à portée de sa main, ou lui à portée de celle du lanceur ;
-   *  `qui: 'adversaire'` : un adversaire du lanceur, quel qu'il soit. LDB 48 l.355-365 ; VDM 63 l.166 ; LDB 42 l.215 */
+   *  `qui: 'adversaire'` : un adversaire du lanceur, quel qu'il soit. LDB 48 l.353-363 ; VDM 63 l.164 ; LDB 42 l.213 */
   readonly regarde: (cond: Omit<Extract<Condition, { kind: 'regarde' }>, 'kind'>) => boolean;
   /** Le score des jauges du navire de campagne à son bord, par id ; aucune hors de lui. MDG 79 l.7 */
   readonly jaugesDuBord: Readonly<Record<string, number>>;
@@ -1034,7 +1034,7 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   /** Chaque héros vivant admis fait le Test (`runFlow`). EDOC 054 l.48 */
   chacun?: z.output<typeof flowTestDeSceneSchema>['chacun'];
   /** Les voies au choix : le Test se jette sur celle que les joueurs retiennent, la meilleure présélectionnée.
-   *  EDOC 050 l.9 ; ZI 46 l.66 ; LDB 12 l.195 */
+   *  EDOC 050 l.9 ; ZI 46 l.64 ; LDB 12 l.195 */
   ou?: z.output<typeof flowTestDeSceneSchema>['ou'];
   /** L'auteur du Flow jette le Test, dont les branches visent la cible ; sans lui, sa cible. CRB 071 l.408 ; HEPG 36 l.29 ; #7491 */
   jeteur?: 'auteur';
@@ -1054,7 +1054,7 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
    *  pose. LDB 21 l.27 ; GMB 23 l.23 */
   psych?: string;
   psychGroups?: readonly string[];
-  /** L'État que sa réussite retire au testeur : le moteur le pose (`avecLeContexteDEtat`). LDB 48 l.353 */
+  /** L'État que sa réussite retire au testeur : le moteur le pose (`avecLeContexteDEtat`). LDB 48 l.351 */
   etat?: string;
   /** L'interlocuteur du dialogue fait le Test. ADE II 21 l.496 */
   interlocuteur?: z.output<typeof testDeSceneSchema>['interlocuteur'];
@@ -1084,7 +1084,7 @@ export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof 
  *    terme, des choix de dialogue/pièges. Son exécuteur (`resolveFlowChoice`) pousse une étape-choix
  *    GÉNÉRIQUE `choixDeclenche` (`pushCombatStep` + applier unique) — il n'invente pas de mécanisme ;
  *  - `repartition` : l'auteur du Flow désigne une cible, `count` + `parDR` fois, et `effects` se joue sur elle, ou, sans
- *    eux, les effets du sort sur sa Zone d'Effet autour d'elle ; seul un sort en porte, joué une fois par lancer. VDM 39 l.186 ; VDM 45 l.232 ;
+ *    eux, les effets du sort sur sa Zone d'Effet autour d'elle ; seul un sort en porte, joué une fois par lancer. VDM 39 l.186 ; VDM 45 l.230 ;
  *  - `pourChaque` : un sous-Flow contre chaque adversaire Engagé, d'une manœuvre (`parAdversaireEngage`) ;
  *  - `repeter`  : `faire` joué `fois` fois, en passages ordinaires (`passagesDuFlow`), d'un Sort (`repetitions`).
  */
@@ -1239,7 +1239,7 @@ const refuseLAdversaire = (c: Condition): boolean =>
 
 /** Celles de `spellOpsVisees` à la cible, hors des branches qu'aucun adversaire n'ouvre : une op hostile n'y rend pas le
  *  sort offensif. LDB 42 l.94 ; CRB 067 l.107. Celles que ses zones jouent sur qui les voit (`quiLaVoit`) en sont, sauf d'une zone qui
- *  trie qui elle gêne (`barriere`, `qui`). VDM 51 l.138 ; EDOC 103 l.64 */
+ *  trie qui elle gêne (`barriere`, `qui`). VDM 51 l.136 ; EDOC 103 l.64 */
 export function opsContreUnAdversaire(flow: Flow | undefined): GameOp[] {
   if (!flow) return [];
   const ouvert = reecrireFlow(flow, (n) => (n.kind === 'si' && refuseLAdversaire(n.condition) ? n.sinon ?? EMPTY_FLOW : n));
@@ -1777,7 +1777,7 @@ function conditionAvecLeDomaine(cond: Condition, domaine: string | undefined): C
   }
 }
 
-/** La Condition `cond` attend-elle l'argument d'une option : le Talent de `has` à la spécialisation au choix, l'interlocuteur ou l'objet posé que désigne `ARG_TEMPLATE` ? LDB 43 l.200 ; VDM 51 l.298 */
+/** La Condition `cond` attend-elle l'argument d'une option : le Talent de `has` à la spécialisation au choix, l'interlocuteur ou l'objet posé que désigne `ARG_TEMPLATE` ? LDB 43 l.200 ; VDM 51 l.296 */
 function attendSonArgument(cond: Condition): boolean {
   let attend = false;
   walkConditionLeaves(cond, (c) => { attend ||= (c.kind === 'has' && c.what === 'talent' && c.ref.choix !== undefined) || (c.kind === 'interlocuteur' && c.cibleDuSort === ARG_TEMPLATE) || (c.kind === 'eclairage' && c.objet === ARG_TEMPLATE); });
@@ -1937,7 +1937,7 @@ function branchePorteSurLeTesteur(branche: unknown, op: 'condition' | 'removeCon
 
 /** Le nœud `test` à l'État que sa réussite retire au testeur (`etat`) et à son contexte : celui que sa donnée déclare, sinon `empetre` quand son échec pose au testeur un État dont
  *  on se libère contre sa source (`recover.opposedBy`), `etat` quand il en pose un autre ou que sa réussite en retire un.
- *  DPG 19 l.103 ; VDM 69 l.237 ; LDB 16 l.66 ; LDB 48 l.353 */
+ *  DPG 19 l.103 ; VDM 69 l.237 ; LDB 16 l.66 ; LDB 48 l.351 */
 export function avecLeContexteDEtat<N extends { test: { contexte?: ContexteDeTest; etat?: string }; reussite: unknown; echec: unknown }>(declare: N, cat: Catalogue = catalogueDuProcessus()): N {
   let etat: string | undefined;
   const retire = branchePorteSurLeTesteur(declare.reussite, 'removeCondition', undefined, (id) => { etat = id; return true; });

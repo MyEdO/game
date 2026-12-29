@@ -70,7 +70,7 @@ const compteDeLUnite = ({ membres }: UniteDeCombat, cat: Catalogue): number =>
 const cranDeLUnite = ({ membres }: UniteDeCombat, cat: Catalogue): number =>
   Math.max(...membres.map((c) => cranDeTaille(c.size, cat)));
 
-/** LDB 13 l.171 ; LDB 14 l.108 ; LDB 10 l.765 ; CRB 036 l.191 ; CRB 021 l.137 ; CRB 115 l.246-256 ; CRB 115 l.308 ;
+/** LDB 13 l.171 ; LDB 14 l.108 ; LDB 10 l.761 ; CRB 036 l.191 ; CRB 021 l.137 ; CRB 115 l.246-256 ; CRB 115 l.308 ;
  *  arbitrage #4202. */
 function surnombreDuDuel(unites: readonly UniteDeCombat[], attaquant: UniteDeCombat, cible: UniteDeCombat, cat: Catalogue): Surnombre | null {
   if (campOf(attaquant.representant) === campOf(cible.representant)) return null;
@@ -142,7 +142,7 @@ export function surnombreSubi(combattants: readonly Combatant[], cible: Combatan
   return surnombre;
 }
 
-/** Les combattants posés et au contact de la cible. ZI 44 l.57 ; arbitrage #4202. */
+/** Les combattants posés et au contact de la cible. ZI 44 l.55 ; arbitrage #4202. */
 export function auContactParmi(scene: Scene | null, combattants: readonly Combatant[], cible: Combatant, camp: Camp, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
   return combattants.filter((c) => campOf(c) === camp && !c.riderId && compteDansLeCombat(c, cat) && c.pos && auContact(scene, c, cible, cat));
 }
@@ -157,7 +157,7 @@ export function effectifAuContactParmi(scene: Scene | null, combattants: readonl
   return auContactParmi(scene, combattants, cible, camp, cat).length;
 }
 
-/** Le bouclier du binôme de `c` et son porteur (ZI 44 l.57) : celui que tient un allié au contact (`auContactParmi`)
+/** Le bouclier du binôme de `c` et son porteur (ZI 44 l.55) : celui que tient un allié au contact (`auContactParmi`)
  *  quand `c` tient une arme dont c'est le `bouclierDEquipe`, ou celui que `c` tient au contact d'un allié qui tient une
  *  telle arme. `undefined` hors binôme. */
 function binomeAuBouclier(scene: Scene | null, combattants: readonly Combatant[], c: Combatant, cat: Catalogue): { arme: Weapon; porteur: Combatant } | undefined {

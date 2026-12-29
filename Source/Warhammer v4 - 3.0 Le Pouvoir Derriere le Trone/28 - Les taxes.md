@@ -171,11 +171,7 @@ L'atmosphère y est encore plus électrique que dans le temple d'Ulric, et bien 
 
 #### OPTION POUR LE MJ : DES NOMS FAMILIERS
 
-Une visite au temple d'Ulric offre au MJ l'opportunité de présenter aux Personnages deux PNJ : l'un destiné à la gloire, l'autre à la notoriété, mais qui sont encore relativement obscurs pour le moment. Faire rencontrer aux Personnages des PNJ dont les Joueurs reconnaîtront plus tard les noms vous donnerait une chance de leur faire forte impression. Cependant, il est tout à fait acceptable que vous choisissiez de ne pas inclure ces personnages ou de les faire apparaître plus tard
-
-dans la campagne. Ils pourraient actuellement être en poste dans des temples éloignés de Middenheim, attendant avec impatience la
-
-promotion qui les ramènera à la Cité du Loup Blanc : un pas de plus vers leur rendez-vous avec l'Histoire.
+Une visite au temple d'Ulric offre au MJ l'opportunité de présenter aux Personnages deux PNJ : l'un destiné à la gloire, l'autre à la notoriété, mais qui sont encore relativement obscurs pour le moment. Faire rencontrer aux Personnages des PNJ dont les Joueurs reconnaîtront plus tard les noms vous donnerait une chance de leur faire forte impression. Cependant, il est tout à fait acceptable que vous choisissiez de ne pas inclure ces personnages ou de les faire apparaître plus tard dans la campagne. Ils pourraient actuellement être en poste dans des temples éloignés de Middenheim, attendant avec impatience la promotion qui les ramènera à la Cité du Loup Blanc : un pas de plus vers leur rendez-vous avec l'Histoire.
 
 <span id="page-57-0" data-folio="55"></span>accuser Ar-Ulric de soutenir les taxes dans le but de chasser les autres religions de la ville ; avec un succès Impressionnant ou plus, il se demande même si le temple d'Ulric paie réellement l'impôt sur les temples.
 

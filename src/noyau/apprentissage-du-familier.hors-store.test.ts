@@ -138,7 +138,7 @@ describe('le refus en carrière dit que l’espèce ne l’apprend jamais', () =
     expect(j.g().refus?.raison).toMatchObject({ motif: 'designateRefused', raison: { motif: 'interditALEspece' } });
   });
 
-  it('un ajout à la carrière n’en ouvre aucun : Marque de Tzeentch et Talent Sorcier (MDG 34 l.58 ; LDB 10 l.891)', () => {
+  it('un ajout à la carrière n’en ouvre aucun : Marque de Tzeentch et Talent Sorcier (MDG 34 l.58 ; LDB 10 l.887)', () => {
     const j = banc(POUVOIR);
     const marque = { ...j.bete(), traits: [...j.bete().traits!, { id: 'marque-de-tzeentch' }], talents: [...j.bete().talents, { talentId: 'sorcier', times: 1 }] };
     const vue = buildAdvancementView(j.g(), marque);
@@ -217,7 +217,7 @@ describe('les Sorts que le maître enseigne au familier de sorts (VDM 82 l.104)'
     expect(j.offres().map((o) => [o.id, o.refus])).toEqual([['choc', null]]);
   });
 
-  it('les sorts mineurs inclus au Talent restent gratuits, dans la même borne (LDB 10 l.715)', () => {
+  it('les sorts mineurs inclus au Talent restent gratuits, dans la même borne (LDB 10 l.711)', () => {
     const j = banc(SORTS, { duMaitre: 4, enseignes, xp: 0 });
     expect(j.offres().map((o) => [o.cout, o.refus])).toEqual([[0, null], [0, null]]);
     for (const id of MINEURS) j.g().acheterLeSort(UID, id);

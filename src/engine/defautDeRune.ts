@@ -33,7 +33,7 @@ export interface RuneReveillee { objet: string; rune: string; action?: string }
 
 type MomentDuCombat = { round: number; turn: number; actionsDePlus?: number; actionsImmediates?: { readonly reprise?: string | null }; runesReveillees?: readonly RuneReveillee[] };
 
-/** L'Action en cours : son Round, son Tour et son rang dans le Tour, ou hors du tour. ADE II 21 l.236 ; VDM 27 l.100 */
+/** L'Action en cours : son Round, son Tour et son rang dans le Tour, ou hors du tour. ADE II 21 l.236 ; VDM 27 l.98 */
 export const actionEnCours = ({ round, turn, actionsDePlus = 0, actionsImmediates }: MomentDuCombat): string =>
   `${round}/${turn}/${actionsImmediates?.reprise === undefined ? actionsDePlus : 'immediate'}`;
 

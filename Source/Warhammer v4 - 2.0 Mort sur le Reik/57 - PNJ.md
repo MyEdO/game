@@ -109,9 +109,7 @@ Sigrid est une femme déterminée qui protège les hors-la-loi sous son commande
 
 #### **Hilda Eysenck**
 
-Hilda est l'agent secret des hors-la-loi à Wittgendorf. Elle vit avec son grand-père vieillissant, Hans, et ils gagnent péniblement leur vie en tant que meuniers du village. Elle a réussi à cacher ses liens avec les hors-la-loi aux gardes du château, mais elle est prête à risquer sa couverture pour emmener les aventuriers au campement des hors-la-loi. Elle est courageuse, mais reste prudente. Après avoir mené les Personnages au camp, elle les accompagnera dans leur reconnaissance du château, mais
-
-seulement si on le lui demande.
+Hilda est l'agent secret des hors-la-loi à Wittgendorf. Elle vit avec son grand-père vieillissant, Hans, et ils gagnent péniblement leur vie en tant que meuniers du village. Elle a réussi à cacher ses liens avec les hors-la-loi aux gardes du château, mais elle est prête à risquer sa couverture pour emmener les aventuriers au campement des hors-la-loi. Elle est courageuse, mais reste prudente. Après avoir mené les Personnages au camp, elle les accompagnera dans leur reconnaissance du château, mais seulement si on le lui demande.
 
 #### HILDA EYSENCK – BANDIT HUMAIN (BRONZE 1)
 

@@ -139,7 +139,7 @@ describe('parler à une bête', () => {
 describe('parler à un mort, à un absent', () => {
   const tuer = (b: Banc, id: string, a: number) => b.setState((s) => ({ fichesDesPnj: [...s.fichesDesPnj, { sceneId: s.scene!.id, fiche: { ...fiche(b, id), dead: true, deces: { genre: 'coup', assaillantId: 'mage', a } } as Combatant }] }));
 
-  it.each([[60, true], [25 * 60, false]])('Dernières paroles : mort depuis %i minutes, il parle : %s (LDB 48 l.522)', (minutes, parle) => {
+  it.each([[60, true], [25 * 60, false]])('Dernières paroles : mort depuis %i minutes, il parle : %s (LDB 48 l.520)', (minutes, parle) => {
     const b = enScene([pnj('mort', 6)]);
     b.setState({ gameTime: 3000 });
     tuer(b, 'mort', 3000 - minutes);
@@ -242,7 +242,7 @@ describe('un objet, un sort et le lieu qui parlent', () => {
 });
 
 describe('faire oublier', () => {
-  it.each([['4e', 99, true], ['4e', 1, false], ['5e', 99, true], ['5e', 1, false]] as const)('Perte de mémoire (%s) : le sort fini, l’Intelligence de l’oublieux au dé %i : l’oubli reste %s (LDB 48 l.669 ; CRB 071 l.541)', (coeur, de, reste) => {
+  it.each([['4e', 99, true], ['4e', 1, false], ['5e', 99, true], ['5e', 1, false]] as const)('Perte de mémoire (%s) : le sort fini, l’Intelligence de l’oublieux au dé %i : l’oubli reste %s (LDB 48 l.667 ; CRB 071 l.541)', (coeur, de, reste) => {
     const b = enScene([pnj('temoin', 6)], [mage()], {}, coeur);
     lancerSurLePnj(b, 'perte-de-memoire', 'temoin', { dr: 0 });
     expect(oublie(fiche(b, 'temoin'), 'mage')).toBe(true);
@@ -259,7 +259,7 @@ describe('faire oublier', () => {
     expect(['mage', 'ami'].filter((id) => oublie(lu(b, 'a'), id))).toEqual([oubli]);
   });
 
-  it('la Condition du dialogue lit si l’interlocuteur a oublié (LDB 48 l.669)', () => {
+  it('la Condition du dialogue lit si l’interlocuteur a oublié (LDB 48 l.667)', () => {
     const b = enScene([pnj('temoin', 6), pnj('autre', 7)]);
     lancerSurLePnj(b, 'perte-de-memoire', 'temoin', { dr: 0 });
     const lue = (entityId: string) => {
@@ -270,7 +270,7 @@ describe('faire oublier', () => {
     expect([lue('temoin'), lue('autre')]).toEqual([true, false]);
   });
 
-  it.each(['4e', '5e'] as const)('Nepenthès (%s) : qui boit choisit une personne connue et l’oublie pour toujours (LDB 48 l.836 ; CRB 072 l.47)', (coeur) => {
+  it.each(['4e', '5e'] as const)('Nepenthès (%s) : qui boit choisit une personne connue et l’oublie pour toujours (LDB 48 l.834 ; CRB 072 l.47)', (coeur) => {
     const b = enScene([pnj('ennui', 6)], [mage()], {}, coeur);
     lancer(b, 'nepenthes');
     const [offre] = offresDesGestesOfferts(b.getState(), 'mage').filter((o) => o.refus === null);
@@ -284,7 +284,7 @@ describe('faire oublier', () => {
 describe('faire du bruit', () => {
   const mur = Array.from({ length: 11 }, (_, y) => ({ x: 14, y, side: 'E' })) as never;
 
-  it.each([['bruits', '4e'], ['murmures', '4e'], ['bruits', '5e'], ['murmures', '5e']] as const)('%s (%s) : l’adversaire qui ne voit aucun ennemi va au point, celui qui en voit un reste (LDB 47 l.73, l.204)', (sort, coeur) => {
+  it.each([['bruits', '4e'], ['murmures', '4e'], ['bruits', '5e'], ['murmures', '5e']] as const)('%s (%s) : l’adversaire qui ne voit aucun ennemi va au point, celui qui en voit un reste (LDB 47 l.73, l.202)', (sort, coeur) => {
     const b = ouvrir(coeur, [mage(), pion('garde', 'ennemi', 19), pion('voit', 'ennemi', 9), loin()], true, { walls: mur });
     lancer(b, sort, { sur: ['garde', 'voit'], centre: { x: 25, y: 5 }, rayon: 20 });
     deDeCombat(50);
@@ -305,7 +305,7 @@ describe('faire du bruit', () => {
     expect(lu(b, 'garde').pos!.x > 18).toBe(va);
   });
 
-  it.each([['linceul-d-invisibilite', 99, false], ['linceul-d-invisibilite', 1, true], ['vous-ne-m-avez-pas-vu-n-est-ce-pas', 99, false]] as const)('%s : le cautérisé qui jette %i passe inaperçu encore : %s (LDB 48 l.219, l.637 ; LDB 42 l.215)', (sort, de, cache) => {
+  it.each([['linceul-d-invisibilite', 99, false], ['linceul-d-invisibilite', 1, true], ['vous-ne-m-avez-pas-vu-n-est-ce-pas', 99, false]] as const)('%s : le cautérisé qui jette %i passe inaperçu encore : %s (LDB 48 l.217, l.635 ; LDB 42 l.213)', (sort, de, cache) => {
     const b = ouvrir('4e', [mage(), pion('a', 'heros', 6), loin()]);
     lancer(b, sort, { sur: ['a'] });
     expect(lu(b, 'a').activeEffects!.some((e) => e.sourceSpellId === sort)).toBe(true);
@@ -313,7 +313,7 @@ describe('faire du bruit', () => {
     expect(lu(b, 'a').activeEffects!.some((e) => e.sourceSpellId === sort)).toBe(cache);
   });
 
-  it.each([['commandement', false], ['calme', true]] as const)('Vous ne m’avez pas vu : un Test de %s tenté, le Miracle tient : %s (LDB 42 l.215)', (skill, tient) => {
+  it.each([['commandement', false], ['calme', true]] as const)('Vous ne m’avez pas vu : un Test de %s tenté, le Miracle tient : %s (LDB 42 l.213)', (skill, tient) => {
     const b = ouvrir('4e', [mage(), pion('a', 'heros', 6), loin()]);
     lancer(b, 'vous-ne-m-avez-pas-vu-n-est-ce-pas', { sur: ['a'] });
     jouerLIssueDuTest(b.getState, 'a', { issue: issueDeMarge(-1), de: null, jet: { porteur: 'a', teste: { skill: { id: skill } } } as never, set: b.setState });
@@ -343,7 +343,7 @@ describe('être averti', () => {
 describe('regarder', () => {
   const actif = (b: Banc, id: string, sort: string) => lu(b, id).activeEffects!.some((e) => e.sourceSpellId === sort);
 
-  it.each([['ouest', 'O', true], ['est', 'E', false]] as const)('Vous ne m’avez pas vu : le garde tourné vers l’%s regarde le lanceur et l’en empêche : %s (LDB 42 l.215)', (_, cap, refuse) => {
+  it.each([['ouest', 'O', true], ['est', 'E', false]] as const)('Vous ne m’avez pas vu : le garde tourné vers l’%s regarde le lanceur et l’en empêche : %s (LDB 42 l.213)', (_, cap, refuse) => {
     const b = ouvrir('4e', [mage(), pion('garde', 'ennemi', 9)]);
     b.setState({ facing: { garde: cap } as never });
     const sort = effectiveSpellOf({ spellId: 'vous-ne-m-avez-pas-vu-n-est-ce-pas' }, lu(b, 'mage'), cat(b))!;
@@ -372,7 +372,7 @@ describe('tenir un être en son pouvoir', () => {
   const ARME = { weapons: [{ label: 'Arme', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }] } as unknown as Partial<Combatant>;
   const BLESSE = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 3 }] } };
 
-  it.each([[true, 'ordreTropDangereux'], [false, undefined]])('Traître de Tarn, une zone qui blesse sur son chemin : %s, l’ordre refusé : %s (VDM 51 l.312)', (feu, motif) => {
+  it.each([[true, 'ordreTropDangereux'], [false, undefined]])('Traître de Tarn, une zone qui blesse sur son chemin : %s, l’ordre refusé : %s (VDM 51 l.310)', (feu, motif) => {
     const b = ouvrir('4e', [mage(), pion('traitre', 'ennemi', 9), pion('geant', 'ennemi', 11, { size: 'enorme' }), loin()]);
     lancer(b, 'traitre-de-tarn', { sur: ['traitre'] });
     tourDe(b, 'traitre');
@@ -381,7 +381,7 @@ describe('tenir un être en son pouvoir', () => {
     expect([refus(b), lu(b, 'traitre').pos]).toEqual([motif, feu ? { x: 9, y: 5 } : { x: 9, y: 7 }]);
   });
 
-  it.each([['geant', 'ordreTropDangereux'], ['e', undefined]])('Traître de Tarn, sommé d’attaquer « %s » : %s (VDM 51 l.312)', (cible, motif) => {
+  it.each([['geant', 'ordreTropDangereux'], ['e', undefined]])('Traître de Tarn, sommé d’attaquer « %s » : %s (VDM 51 l.310)', (cible, motif) => {
     const b = ouvrir('4e', [mage(), pion('traitre', 'ennemi', 9, ARME), pion('geant', 'ennemi', 11, { size: 'enorme' }), pion('e', 'ennemi', 8), loin()]);
     lancer(b, 'traitre-de-tarn', { sur: ['traitre'] });
     tourDe(b, 'traitre');
@@ -417,12 +417,12 @@ describe('tenir un être en son pouvoir', () => {
       return chooseEnemyAction(buildAiInput(lu(b, 'traitre'), b.getState));
     };
 
-    it.each([['moyenne', true], ['enorme', false]] as const)('il frappe un ancien allié de Taille %s : %s (VDM 51 l.312)', (size, frappe) => {
+    it.each([['moyenne', true], ['enorme', false]] as const)('il frappe un ancien allié de Taille %s : %s (VDM 51 l.310)', (size, frappe) => {
       const d = decision(pion('proie', 'heros', 8, { size }));
       expect(d.kind === 'melee' && d.targetId === 'proie').toBe(frappe);
     });
 
-    it.each([[false, true], [true, false]])('une zone qui blesse entre eux : %s, il la passe : %s (VDM 51 l.312)', (feu, passe) => {
+    it.each([[false, true], [true, false]])('une zone qui blesse entre eux : %s, il la passe : %s (VDM 51 l.310)', (feu, passe) => {
       const d = decision(pion('proie', 'heros', 5), feu ? [MURAILLE] : []);
       expect(d.kind === 'deplacement' && d.to.x < 8).toBe(passe);
     });
@@ -515,7 +515,7 @@ describe('faire dire, faire voir', () => {
     expect(JSON.stringify(b.getState().battle!.log).includes('possede')).toBe(dit);
   });
 
-  it('Lentille céleste : la vue porte à trois milles et perce la brume (VDM 45 l.108)', () => {
+  it('Lentille céleste : la vue porte à trois milles et perce la brume (VDM 45 l.106)', () => {
     const b = ouvrir('4e', [mage(), loin()]);
     const ops = () => passiveMods(lu(b, 'mage'), cat(b)).map(({ op }) => op).filter((o) => o.op === 'visionLointaine' || o.op === 'percer');
     expect(ops()).toEqual([]);

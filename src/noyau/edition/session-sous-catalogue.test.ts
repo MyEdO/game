@@ -514,7 +514,7 @@ describe('le renommage d’une entrée du narratif se juge sous le catalogue de 
   });
 });
 
-describe('les Caractéristiques aléatoires d’un individu nommé sont sans objet à l’inspecteur (LDB 77 l.85, MyEdO/game#5883)', () => {
+describe('les Caractéristiques aléatoires d’un individu nommé sont sans objet à l’inspecteur (LDB 77 l.83, MyEdO/game#5883)', () => {
   const NOMME = 'nomme-de-la-suite';
   const ANONYME = 'anonyme-de-la-suite';
   const CAT_NOMME = catalogueAvec({ 'creatures.json': [{ ...fiche(NOMME), named: true }, fiche(ANONYME)] });

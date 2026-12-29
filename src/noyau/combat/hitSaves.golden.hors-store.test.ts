@@ -139,7 +139,7 @@ describe('GOLDEN — sauvegardes post-touche (applyAttackResult)', () => {
   });
 
   it('Bouclier anti-flèches : le projectile est détruit EN VOL — aucun dé de sauvegarde n’est jeté', () => {
-    // Le projectile organique est détruit avant l'impact (LDB 47 l.358) : ce n'est donc pas un coup
+    // Le projectile organique est détruit avant l'impact (LDB 47 l.356) : ce n'est donc pas un coup
     // reçu (LDB 85 l.98), et la sauvegarde de la cible n'a rien à sauver. Le nombre de dés
     // jetés se LIT sur l'avance du RNG : avec ou sans le Trait, le flux d'aléa doit être le MÊME.
     const tirer = (avecTrait: boolean): { pb: number; rng: number } => {

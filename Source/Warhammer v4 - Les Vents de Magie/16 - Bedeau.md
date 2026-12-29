@@ -53,9 +53,7 @@ C'est pourquoi ces dernières ont besoin de personnel plus pragmatique : les bed
 
 Orateur
 
-**Possessions :** plastron, équipe de
-
-bedeaux
+**Possessions :** plastron, équipe de bedeaux
 
 
 <span id="page-42-0" data-folio="39"></span># **Rôle et responsabilités**

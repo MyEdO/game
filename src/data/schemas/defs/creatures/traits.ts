@@ -44,7 +44,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   pasDeGainDElan: z.boolean().optional(),
   /** VDM 57 l.197 */
   inattaquable: z.boolean().optional(),
-  /** VDM 69 l.266-274 ; VDM 27 l.232-234 */
+  /** VDM 69 l.266-274 ; VDM 27 l.228-230 */
   issuesDEmpoignade: z.array(issueDEmpoignadeSchema).min(1).optional(),
   /** VDM 83 l.155, l.159 */
   etatsDeSourceMagique: refs('etat').optional(),
@@ -121,7 +121,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   psychReciproque: z.literal(true).optional(),
   /** MDG 34 l.56 */
   grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
-  /** LDB 21 l.31 ; LDB 85 l.150 ; LDB 10 l.506 */
+  /** LDB 21 l.31 ; LDB 85 l.150 ; LDB 10 l.504 */
   frenzyCapable: z.boolean().optional(),
   mindless: z.boolean().optional(),
   /** LDB 85 l.142 */
@@ -276,7 +276,7 @@ const doc = document(
     /** LDB 85 l.37-39 */
     parLocalisation: z.boolean().optional(),
     range: z.boolean().optional(),
-    /** LDB 85 l.31-33 ; ZI 15 l.19, l.21 */
+    /** LDB 85 l.31-33 ; ZI 15 l.19 */
     attaque: z.boolean().optional(),
     /** LDB 85 l.35, l.47, l.83, l.237, l.405 */
     bfInclus: z.literal(true).optional(),

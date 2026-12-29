@@ -227,7 +227,7 @@ function jetFige(detail: RollBreakdown, cat: Catalogue): { atk: TestResult; atkC
 
 /** Le coup `r` de `attacker` sur `target`, jeté sans Défense réactive, montré dans la fenêtre de Défense, son issue posée, quand un
  *  siège humain peut en faire relancer l'attaque (`payeurHumain`). Un résultat choisi (`cible-sans-defense`) n'en ouvre pas. Rend
- *  `true` quand la fenêtre s'ouvre. LDB 48 l.197 */
+ *  `true` quand la fenêtre s'ouvre. LDB 48 l.195 */
 export function ouvrirLaRelanceDuCoup(get: Get, set: SetFn, attacker: Combatant, target: Combatant, r: NonNullable<ReturnType<typeof resolveAttack>>, suite: SuiteDeCoup, tirImmobile?: boolean): boolean {
   const { catalogue: cat } = get();
   const { res, weapon } = r;

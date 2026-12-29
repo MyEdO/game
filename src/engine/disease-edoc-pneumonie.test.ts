@@ -227,7 +227,7 @@ describe('`aggravateSymptom` : TROIS issues distinctes, jamais un booléen (EDOC
     const dz = c.diseases![0];
     dz.symptoms = dz.symptoms.filter((s) => s.symptom !== 'fievre'); // aucune Fièvre portée
     expect(aggraver(c)).toEqual(['absent', []]);
-    // L'État *Exténué* que le Malaise PORTE (LDB 20 l.188) est posé d'avance : il n'appartient pas à
+    // L'État *Exténué* que le Malaise PORTE (LDB 20 l.182) est posé d'avance : il n'appartient pas à
     // la chaîne d'aggravation, et ce test-ci ne juge QU'elle.
     syncDerivedConditions(c, cat);
     const log = applyOps(c, onFail(), { auteurId: null, idNeuf: idsDeTest, catalogue: cat });

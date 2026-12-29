@@ -38,13 +38,9 @@ Vision nocturne
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 5 | 45 | 35 | 35 | 35 | 55 | 50 | 30  | 30  | 25 | 20  | 11 |
 
-**Compétences :** Athlétisme 60, Corps à corps (Arme
+**Compétences :** Athlétisme 60, Corps à corps (Arme d'hast) 55, Intimidation 50
 
-d'hast) 55, Intimidation 50
-
-**Traits :** Arme (Hallebarde) +7, Armure 4, Infecté, Vision
-
-nocturne
+**Traits :** Arme (Hallebarde) +7, Armure 4, Infecté, Vision nocturne
 
 **Possessions :** plastron, hallebarde, cotte de mailles
 
@@ -94,9 +90,9 @@ Les chefs sont des guerriers skavens chevronnés qui sont envoyés par les Seign
 
 **Compétences :** Athlétisme 45, Corps à corps (Base) 35, Discrétion (Souterrain) 45, Esquive 40, Métier (Ingénieur) 60
 
-**Traits :** Arme (Épée) +7, Armure 3, Infecté, Vision
+**Traits :** Arme (Épée) +7, Armure 3, Infecté, Vision nocturne
 
-nocturne **Possessions :** trousse à outils d'ingénieur, épée, casque, armure lourde
+**Possessions :** trousse à outils d'ingénieur, épée, casque, armure lourde
 
 ## <span id="page-11-0" data-folio="8"></span>ARMEMENT DU CLAN SKRYRE
 
@@ -110,9 +106,7 @@ De nombreux guerriers du clan Skryre sont formés à l'utilisation de leurs prop
 
 **Compétences :** Athlétisme 45, Corps à corps (Base 35, Foreuse à malepierre 35), Discrétion (Souterrain) 45, Esquive 40, Métier (Ingénieur) 40
 
-**Traits :** Arme (Épée) +7, Armure 3, Infecté, Vision
-
-nocturne
+**Traits :** Arme (Épée) +7, Armure 3, Infecté, Vision nocturne
 
 **Possessions :** épée, casque, armure lourde
 

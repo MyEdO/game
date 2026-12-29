@@ -258,7 +258,7 @@ function blessuresDesBonus(b: (k: CharKey) => number, size: SizeCategory, traits
   return woundsForSize(bonusDe, size, cat, avantTaille);
 }
 
-/** Parts du maximum des Blessures (LDB 06 l.682, LDB 10 l.384, LDB 48 l.23, LDB 71 l.20, LDB 85 l.253) :
+/** Parts du maximum des Blessures (LDB 06 l.682, LDB 10 l.382, LDB 48 l.23, LDB 71 l.20, LDB 85 l.253) :
  *  `derive` (`maxWounds` sur `charDesBlessures`, à `tailleCourante`), `facteur` (`facteurDesBlessures`), `plats`
  *  (`attrMod{wounds}` de `passiveMods` et des effets actifs). `passiveMods` collecté une fois par évaluation (#5982). */
 function partsDesBlessures(c: Combatant, cat: Catalogue): { derive: number; facteur: number; plats: number } {

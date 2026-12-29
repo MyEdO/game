@@ -54,9 +54,7 @@ Si le groupe de hors-la-loi dirigé par Sigrid perd 25 % de son effectif, elle d
 
 ### **Mettre fin à l'attaque**
 
-Une fois que la basse lice et la tour de garde centrale ont été prises, le combat est terminé pour les hors-la-loi. Sigrid ne mettra pas en danger ses compagnons dans la haute lice (sauf si les aventuriers ont réussi à la convaincre de les accompagner, auquel cas elle viendra seule ou avec deux de ses hommes), et elle leur ordonnera de tenir la porte principale et la porte extérieure. Si la zone n'a pas été complètement fouillée, le
-
-capitaine Hegel et ses squelettes (voir *La Tour du capitaine*, p. 98) attaquent les hors-la-loi par surprise en l'absence des aventuriers. L'issue de ce combat dépend de vous, mais si les squelettes l'emportent et font fuir les hors-la-loi, le capitaine Hegel conduira ceux qui restent dans la haute lice pour protéger dame Margritte.
+Une fois que la basse lice et la tour de garde centrale ont été prises, le combat est terminé pour les hors-la-loi. Sigrid ne mettra pas en danger ses compagnons dans la haute lice (sauf si les aventuriers ont réussi à la convaincre de les accompagner, auquel cas elle viendra seule ou avec deux de ses hommes), et elle leur ordonnera de tenir la porte principale et la porte extérieure. Si la zone n'a pas été complètement fouillée, le capitaine Hegel et ses squelettes (voir *La Tour du capitaine*, p. 98) attaquent les hors-la-loi par surprise en l'absence des aventuriers. L'issue de ce combat dépend de vous, mais si les squelettes l'emportent et font fuir les hors-la-loi, le capitaine Hegel conduira ceux qui restent dans la haute lice pour protéger dame Margritte.
 
 #### PRÉPARÉ OU PRIS PAR SURPRISE ?
 

@@ -49,7 +49,7 @@ const SANS_NI = { ...SORT_COMMUN, id: 'sans-ni-du-contexte', label: 'Rituel sans
 const PRIERE_SANS_NI = { ...PRIERE, id: 'priere-sans-ni-du-contexte', label: 'Prière sans NI de test', cn: null };
 /** Un Sort du Domaine A à longue Focalisation. */
 const GRAND = { ...SORT_A, id: 'grand-sort-du-contexte', label: 'Grand sort de test', cn: 24 };
-/** Les fixtures, le Domaine A modifié par la mer, les flammes et le lieu (LDB 48 l.203, l.688), les Prières murmurées à Difficulté accrue. MDG 11 l.9-15 ; LDB 40 l.42 */
+/** Les fixtures, le Domaine A modifié par la mer, les flammes et le lieu (LDB 48 l.201, l.686), les Prières murmurées à Difficulté accrue. MDG 11 l.9-15 ; LDB 40 l.42 */
 const catalogueDuContexte = (fond: Catalogue, regles: Catalogue['composition']['regles'] = {}): Catalogue => {
   const livre = livreDe(catalogueDesVents(fond, { 'priere-conviction': true, ...regles }, PRIERE, PROJECTILE, GRAND, SANS_NI, PRIERE_SANS_NI));
   return catalogueDeTest({ ...livre, coeur: fond.composition.coeur, 'domains.json': (livre['domains.json'] ?? []).map((d) => d.id === DOMAINE_A.id ? { ...d, seaModifier: { incantationStormDR: -1, focalisationDR: -1, critFumbleOnTens: true }, castBonus: { compte: { etat: 'en-flammes' }, radiusM: { bonusOf: 'force-mentale' as const }, mod: 10 }, environmentBonus: { environments: ['rural'], mod: 5 } } : d) });
@@ -177,7 +177,7 @@ describe('la valeur testée est celle de tout Test (#6648)', () => {
   });
 });
 
-describe('la Focalisation lit le Domaine et le lieu, comme l’Incantation (LDB 48 l.203, l.688)', () => {
+describe('la Focalisation lit le Domaine et le lieu, comme l’Incantation (LDB 48 l.201, l.686)', () => {
   /** `w` En flammes sous sa propre aura, au milieu rural : +10 du Domaine, +5 du lieu, aucune aura (aucune cible). */
   function auFeu(vents?: { connusDe: Camp[] }) {
     const w = lanceur({ spells: [GRAND.id], activeEffects: [{ label: 'Aura de test', bonus: 0, duration: { scale: 'rounds', left: 9 }, castWard: { radiusM: 4, mod: WARD } }] });

@@ -41,9 +41,7 @@ En effet, si leur route est toute tracée, pourquoi s'en écarter ? Il est vital
 
 **Ascendant :** fin de l'hiver/début du printemps **Dates dans le calendrier :** 9 nachhexen - 28 nachhexen
 
-**Divinité associée :** Vallich (forgerons et constructeurs de
-
-navires (Nordland))
+**Divinité associée :** Vallich (forgerons et constructeurs de navires (Nordland))
 
 **Apparence :** un archer bandant son arc **Bonus :** +2 Capacité de Tir, +2 Agilité **Pénalité :** -3 Capacité de Combat
 
@@ -90,9 +88,7 @@ Audacieux, sûrs d'eux et forts, les natifs de Dragomas le Dragon sont faits pou
 
 **Divinité associée :** Morr
 
-**Apparence :** un amas d'étoiles rouges et bleues qui n'apparaissent
-
-qu'au crépuscule
+**Apparence :** un amas d'étoiles rouges et bleues qui n'apparaissent qu'au crépuscule
 
 **Bonus :** +2 Intelligence, +2 Initiative
 
@@ -265,9 +261,7 @@ Le lien existant entre la Charrette Brisée et Nurgle est rarement évoqué, car
 
 **Divinité associée :** Taal **Apparence :** une chèvre
 
-**Bonus :** vous gagnez un niveau dans le Talent Affinité avec les
-
-animaux
+**Bonus :** vous gagnez un niveau dans le Talent Affinité avec les animaux
 
 **Pénalité :** -3 Endurance
 

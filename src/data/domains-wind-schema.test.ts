@@ -30,10 +30,10 @@ const GHYRAN_EAU =
 /** VDM 35 l.23. */
 const GHYRAN_SAISONS =
   "Les pouvoirs des sorciers de Jade ont tendance à croître et à décroître selon les saisons, étant intimement liés à celui de la nature : ils sont vigoureux au printemps, puissants pendant l'été, diminués en automne et affaiblis durant l'hiver. Les Tests de Focalisation (*Ghyran*) bénéficient de +1 DR pendant les mois de Sommerzeit et de Vorgeheim, mais subissent un malus de −1 DR durant ceux de Ulriczeit et Vorhexen.";
-/** VDM 41 l.33 (Azyr, folio 91). */
+/** VDM 41 l.31 (Azyr, folio 91). */
 const AZYR_HAUTEUR =
   "Les lanceurs de sorts qui se servent du Domaine des Cieux obtiennent un bonus de +1 DR aux Tests de Focalisation lorsqu'ils se trouvent dans des tours ou sur des collines élevées. S'ils sont au sommet de hautes montagnes ou à bord d'un appareil en plein vol, ce bonus passe à +2 DR.";
-/** VDM 47 l.25 (Ulgu, folio 103). */
+/** VDM 47 l.23 (Ulgu, folio 103). */
 const ULGU_METEO =
   "Les Tests de Focalisation (*Ulgu*) bénéficient de +1 DR lorsque le temps est suffisamment orageux ou brumeux. Ils subissent un malus de −1 DR les jours ensoleillés ou lorsqu'une brise légère balaye les nuages.";
 /** VDM 53 l.23 (Shyish, folio 115). */
@@ -42,10 +42,10 @@ const SHYISH_MORT =
 /** VDM 59 l.27 (Aqshy, folio 127). */
 const AQSHY_FEU =
   "Les sorciers Flamboyants gagnent +1 DR aux Tests de Focalisation (*Aqshy*) lorsqu'ils sont suffisamment proches de feux comme des feux de joie ou des bâtiments en flammes. S'ils sont à proximité d'un volcan actif ou d'une ville en proie aux flammes, ce bonus passe à +2 DR.";
-/** VDM 65 l.25 (Ghur, folio 139). */
+/** VDM 65 l.23 (Ghur, folio 139). */
 const GHUR_SAUVAGE =
   "*Ghur* n'occupe pas facilement les environnements urbains, les Tests de Focalisation (*Ghur*) subissent donc −1 DR dans les villes et −2 DR dans les cités. Le Vent d'Ambre est plus facile à percevoir dans les régions sauvages du Vieux Monde où les Tests de Focalisation (*Ghur*) ont un bonus de +1 DR en pleine nature. Dans les régions vraiment reculées où de nombreuses bêtes chassent ou se rassemblent, il est de +2 DR.";
-/** VDM 65 l.27. */
+/** VDM 65 l.25. */
 const GHUR_MIDDENHEIM =
   "La cité de Middenheim est une exception notable puisqu'une puissante Source de *Ghur* émane des profondeurs du rocher du Fauschlag. Les Tests de Focalisation (*Ghur*) qui y sont effectués ont un bonus de +2 DR. Pour plus d'informations, consultez **Middenheim - La Cité du Loup Blanc**.";
 

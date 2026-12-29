@@ -75,5 +75,5 @@ export function tombeDeTest(c: Combatant): Combatant {
 }
 
 /** L'effet distrait que pose un Distraire du LDB gagné (`effetDurable` des `effects` du Talent `distraire`), `left` Rounds à
- *  courir, borné à la rencontre. LDB 10 l.364 */
+ *  courir, borné à la rencontre. LDB 10 l.362 */
 export const distraitDeTest = (left = 2): ActiveEffect => ({ label: 'Distrait', effectId: EFFET_DISTRAIT, bonus: 0, duration: { scale: 'rounds', left }, finDeRencontre: true });

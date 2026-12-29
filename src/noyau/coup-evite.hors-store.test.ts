@@ -59,7 +59,7 @@ const EFFETS: Record<string, { regles?: Parameters<typeof catalogueDuBanc>[0]; p
     poser: ({ H, E }) => { E.talents = [...E.talents, { talentId: 'renversement', times: 1 }]; poserLElan(H, 3); },
     lire: ({ banc, E }) => elanDe(vivant(banc, E.id)), porte: 3, evite: 0,
   },
-  'l’Avantage de groupe du Renversement (AA 86 l.91-97)': {
+  'l’Avantage de groupe du Renversement (AA 86 l.87-93)': {
     regles: { 'combat-aa-avantage-groupe': true },
     poser: ({ banc, E }) => { E.talents = [...E.talents, { talentId: 'renversement', times: 1 }]; banc.getState().battle!.advantagePools = { allies: 3, adversaires: 1 }; },
     lire: ({ banc }) => banc.getState().battle!.advantagePools, porte: { allies: 2, adversaires: 2 }, evite: { allies: 3, adversaires: 1 },
@@ -132,7 +132,7 @@ describe('« Comment ça a pu rater ? » : le coup évité ne laisse rien aux au
     expect([vivant(banc, E.id).wounds.current < 40, elanDe(vivant(banc, E.id))]).toEqual([true, 0]);
   });
 
-  it.each([[0, null, 1], [1, 'eviter', 0], [1, 'survivre', 1]] as const)('la seconde arme qui tue d’office un Inconscient vaut son Avantage (LDB 10 l.773 ; LDB 16 l.113) : Destin %s, %s', (fate, issue, gagne) => {
+  it.each([[0, null, 1], [1, 'eviter', 0], [1, 'survivre', 1]] as const)('la seconde arme qui tue d’office un Inconscient vaut son Avantage (LDB 10 l.769 ; LDB 16 l.113) : Destin %s, %s', (fate, issue, gagne) => {
     const { banc, H, E } = duel({ 'combat-cible-inconsciente': 'mort-auto' }, fate);
     poserLEtat(H, COND.inconscient, 1, banc.getState().catalogue, { auteur: null });
     const res = { hit: true, autoKill: true, attackerRoll: 12, netSL: 1, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } as const;

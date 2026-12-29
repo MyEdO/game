@@ -28,7 +28,7 @@ export function priantDeLaPetitePriere(s: Pick<Jeu, 'party'> & Partial<Catalogue
 
 /** Le soigneur de l'effet `medicalAid` : sa fiche, sa Guérison, son Bonus d'Intelligence, les actes qu'il pratique
  *  (`pratiqueLActe`), leur tarif résolu (`prixHorsChoix`) et qui les paie, ou la raison qu'il ne soigne pas. LDB 09 l.30 ;
- *  LDB 10 l.184 ; LDB 75 ; PUR. */
+ *  LDB 10 l.182 ; LDB 75 ; PUR. */
 export function soigneurDuSoinPayant(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'medicalAid' }>): MedicNpc | { refus: RaisonDuRefus } {
   const npc = ficheDuPnjDeScene(s, e.entityId.id, accueilDuGroupe(s));
   if (!npc) return { refus: { motif: 'medecinAbsent', id: e.entityId.id || '(aucun)' } };

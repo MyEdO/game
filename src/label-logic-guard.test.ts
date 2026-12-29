@@ -268,7 +268,7 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
       .toEqual({ id: 'armure', parLocalisation: { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 1, jambeD: 1 } });
     const restreinte = (locs: Partial<Record<'tete' | 'brasG' | 'brasD' | 'corps' | 'jambeG' | 'jambeD', number>>, matiere?: 'metal' | 'leather') =>
       ({ id: 'armure', parLocalisation: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0, ...locs }, ...(matiere ? { matiere } : {}) });
-    expect(lire('Armure (Plastron et heaume) 2'), 'pièces de la table, MCLB 08 l.101').toEqual(restreinte({ tete: 2, corps: 2 }, 'metal'));
+    expect(lire('Armure (Plastron et heaume) 2'), 'pièces de la table, MCLB 08 l.99').toEqual(restreinte({ tete: 2, corps: 2 }, 'metal'));
     expect(lire('Armure (Veste et jambières de cuir) 1'), 'pièces de la table, ADE II 24 l.108').toEqual(restreinte({ brasG: 1, brasD: 1, corps: 1, jambeG: 1, jambeD: 1 }, 'leather'));
     expect(lire('Armure (Casque, Chemise de mailles, Chausses de mailles) 2'), 'pièces de la table, MSR 74 l.22').toEqual(restreinte({ tete: 2, corps: 2, jambeG: 2, jambeD: 2 }, 'metal'));
     expect(lire('Armure (Veste de cuir et cotte de mailles) 2'), 'deux matières, EDOC 059 l.107').toEqual(restreinte({ brasG: 2, brasD: 2, corps: 2 }, 'metal'));
@@ -291,7 +291,7 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
     const lus: [string, TraitPose][] = [
       ['Arme (BF +4)', { id: 'arme', value: { sum: [{ bonusOf: 'force' }, 4] } }], // Middenheim 39 l.18
       ['Morsure (BF)', { id: 'morsure', value: { bonusOf: 'force' } }],
-      ['Attaque caudale +12 (Venin)', { id: 'attaque-caudale', value: 12, confere: [{ id: 'venin' }] }], // ZI 15 l.21
+      ['Attaque caudale +12 (Venin)', { id: 'attaque-caudale', value: 12, confere: [{ id: 'venin' }] }], // ZI 15 l.19
       ['Arme (Crocs) +10 (Infecté)', { id: 'arme', value: 10, arg: 'Crocs', confere: [{ id: 'infecte' }] }], // ZI 15 l.19
       ['Morsure +11 (Venin (Complexe))', { id: 'morsure', value: 11, confere: [{ id: 'venin', arg: 'complexe' }] }], // ZI 42 l.27
       ['Souffle (Poison, Difficulté Difficile (–20)) +10', { id: 'souffle', value: 10, arg: 'poison', difficulty: 'difficile' }], // MDG 88 l.56

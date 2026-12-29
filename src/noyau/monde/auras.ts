@@ -152,8 +152,8 @@ function projeterLesAuras(scene: Scene | null, combatants: readonly Combatant[],
       return ({ aura, rangeM: porteeM, servants }: AuraEmise): boolean => {
         if (aura.affects === 'servants' ? !servants?.includes(c.id) : porteur?.id === c.id ? !aura.porteurCompris : aura.affects === 'ennemis' || aura.affects === 'engages' ? campOf(c) === campOf(de) : aura.affects === 'allies' && campOf(c) !== campOf(de)) return false;
         if (aura.affects === 'maitre' && !(porteur && maitres.get(porteur.id) === c.id)) return false;
-        if (aura.affects === 'cavalier' && porteur?.riderId !== c.id) return false; // LDB 48 l.605
-        if (aura.affects === 'engages' && !(porteur && isEngagedWith(porteur, c, cat))) return false; // LDB 48 l.530
+        if (aura.affects === 'cavalier' && porteur?.riderId !== c.id) return false; // LDB 48 l.603
+        if (aura.affects === 'engages' && !(porteur && isEngagedWith(porteur, c, cat))) return false; // LDB 48 l.528
         if (aura.cibleVivante && !vivante(c, cat)) return false; // CRB 115 l.96
         if (aura.groupes && !aura.groupes.some((g) => groupMatch(g, groupesDe(c, cat), cat))) return false;
         if (aura.siEngage && !(porteur && engagesDe(porteur, combatants, cat).length)) return false;
@@ -175,7 +175,7 @@ function projeterLesAuras(scene: Scene | null, combatants: readonly Combatant[],
 
 /** Les passifs que les `zones` donnent à ceux qu'elles couvrent et concernent (`zoneTargets`), et à ceux d'entre eux qu'elles ont pris
  *  (`BattleZone.pris`, LDB 49 l.31), par id : une seule fois chaque passif d'un même
- *  Sort, sans cumul. VDM 11 l.86-88 ; LDB 46 l.122 */
+ *  Sort, sans cumul. VDM 11 l.86 ; LDB 46 l.122 */
 export function passifsDesZones(scene: Scene | null, combatants: readonly Combatant[], zones: readonly BattleZone[] = [], cat: Catalogue = catalogueDuProcessus()): Map<string, PassiveMod[]> {
   const out = new Map<string, PassiveMod[]>();
   for (const zone of zones) {

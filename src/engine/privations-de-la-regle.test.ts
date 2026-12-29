@@ -1,4 +1,4 @@
-/** LDB 18 l.324-340 ; CRB 037 l.55-67 ; LDB 10 l.139 ; #6899 */
+/** LDB 18 l.324-340 ; CRB 037 l.55-67 ; LDB 10 l.137 ; #6899 */
 import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { REGLES_DE_FAIM_ET_SOIF, REGLES_DE_GUERISON, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -114,7 +114,7 @@ describe('Privations : la règle déclarée décide, sous chaque cœur', () => {
   });
 });
 
-describe('subsisterAvecPeu, op passive du porteur (LDB 10 l.139)', () => {
+describe('subsisterAvecPeu, op passive du porteur (LDB 10 l.137)', () => {
   /** Les jours, sur `jours`, où un héros sans vivres confie un Test de Faim. */
   const joursDeTest = (talents: { talentId: string; times: number }[], jours: number) => {
     const c = combattantDeTest({ kind: 'heros', talents });

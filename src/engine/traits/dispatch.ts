@@ -43,7 +43,7 @@ function resolveTraitArg(def: TraitData | undefined, arg: string, cat: Catalogue
   return dieu?.chaosSpells?.length ? dieu.label : libelleDeSpecSource(source, cle, cat);
 }
 
-/** LDB 85 l.7, l.94, l.235 ; Middenheim 39 l.18 ; ZI 15 l.21 ; MDG 88 l.56 */
+/** LDB 85 l.7, l.94, l.235 ; Middenheim 39 l.18 ; ZI 15 l.19 ; MDG 88 l.56 */
 export function formatTrait(t: TraitPose, cat: Catalogue = catalogueDuProcessus()): string {
   return formaterTrait(t, (_id, def, arg) => resolveTraitArg(def, arg, cat), cat);
 }
@@ -246,7 +246,7 @@ export function markMutationsAtSpawn(traits: TraitList | undefined, cat: Catalog
 
 // ── Mathématique de combat ────────────────────────────────────────────────────────────────────────
 /** CE QUI OFFRE une sauvegarde — un TRAIT du porteur (Démoniaque `LDB 85 l.98`,
- *  Protection `LDB 85 l.278`, celui qu'un Dôme octroie `LDB 47 l.410`), une QUALITÉ de l'objet
+ *  Protection `LDB 85 l.278`, celui qu'un Dôme octroie `LDB 47 l.408`), une QUALITÉ de l'objet
  *  (Solide `LDB 60 l.30`, contre la cassure instantanée ; Armure du farceur `ADE II 21 l.366`) ou un OBJET porté
  *  (`ADE II 21 l.477`), un TRAIT NAVAL de la coque (`SKC 23 l.33`). Id STABLE + son dataset : la LOGIQUE ne connaît que ceux-là, la graphie se rend ici.
  *  JSON-sérialisable (il voyage sur l'étape). */
@@ -267,7 +267,7 @@ export const D10_AU_MOINS: DeDeSauvegarde = Object.freeze({ faces: 10, sens: 'au
 export const D100_AU_PLUS: DeDeSauvegarde = Object.freeze({ faces: 100, sens: 'auPlus' });
 
 /** Le seuil d'une sauvegarde, sur son dé et dans son sens : l'Indice, ce qui l'offre, et si un Dôme l'octroie.
- *  LDB 85 l.98, l.278 ; LDB 47 l.410 ; LDB 60 l.30 ; ADE II 21 l.366, l.393, l.477 */
+ *  LDB 85 l.98, l.278 ; LDB 47 l.408 ; LDB 60 l.30 ; ADE II 21 l.366, l.393, l.477 */
 export interface SeuilDeSauvegarde extends DeDeSauvegarde {
   indice: number;
   source: SourceDeSauvegarde;
@@ -284,7 +284,7 @@ export interface CoupASauver {
 export const sauveDe = (s: { contre?: 'projectileMagique' | 'nonMagique' }, coup: CoupASauver): boolean =>
   (s.contre === 'projectileMagique' ? coup.projectileMagique : s.contre !== 'nonMagique' || !coup.magique);
 
-/** Le `total` d'un dé atteint-il l'Indice du `seuil`, dans son sens : la sauvegarde tient. LDB 85 l.98, l.278 ; LDB 47 l.410 ;
+/** Le `total` d'un dé atteint-il l'Indice du `seuil`, dans son sens : la sauvegarde tient. LDB 85 l.98, l.278 ; LDB 47 l.408 ;
  *  LDB 60 l.30 ; ADE II 21 l.393, l.477 */
 export const seuilAtteint = (seuil: Pick<SeuilDeSauvegarde, 'indice' | 'sens'>, total: number): boolean =>
   (seuil.sens === 'auMoins' ? total >= seuil.indice : total <= seuil.indice);
@@ -295,7 +295,7 @@ export const signeDuSeuil = (seuil: Pick<SeuilDeSauvegarde, 'indice' | 'sens'>, 
 
 const NICHE_DE_LA_SOURCE = { objet: 'trappings', qualite: 'qualities', naval: 'navalTraits' } as const;
 
-/** LDB 47 l.410 ; LDB 60 l.30-32 ; ADE II 21 l.393, l.477 */
+/** LDB 47 l.408 ; LDB 60 l.30-32 ; ADE II 21 l.393, l.477 */
 export function formatWardSave(
   { source, indice, faces, sens }: DeDeSauvegarde & { source: SourceDeSauvegarde; indice: number | string }, cat: Catalogue = catalogueDuProcessus(),
 ): string {

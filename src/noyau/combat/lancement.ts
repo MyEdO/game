@@ -108,7 +108,7 @@ export function lancerLAttaque(get: Get, set: SetFn, jeter: Jeteur): void {
   const target = porteurParId(get(), pa.targetId);
   if (!attacker || !target) return;
   // « Des deux armes » tient aussi l'arme de la main secondaire ; la principale est éprouvée à la déclaration
-  // (`openAttackCascade`). AA 46 l.49 ; LDB 10 l.767-773
+  // (`openAttackCascade`). AA 46 l.49 ; LDB 10 l.763-769
   const seconde = pa.dualMode && !pa.secondeMainEprouvee ? paireDeLaDoubleFrappe(get, attacker)?.secondaire : undefined;
   if (seconde?.uid && attackHandGate(attacker, seconde.uid)) return testerLaMain(get, set, attacker, 'secondaire', { mode: 'deuxArmes' });
   // L'arme réglée dans la fenêtre change ceux que le coup atteint. LDB 40 l.29-31

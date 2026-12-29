@@ -240,9 +240,7 @@ Pour lancer ce Sort, vous devez être en contact direct avec la terre, soit en l
 
 **Durée :** (Bonus de Force Mentale) heures.
 
-Vous transformez une cible consentante ou vous-même en chêne. La cible peut voir et entendre normalement ainsi qu'être blessée par des haches, du feu ou toute autre attaque qui endommagerait un arbre. Les cibles réticentes peuvent entreprendre un Test de **Force Mentale Accessible (+20)**
-
-pour résister au Sort.
+Vous transformez une cible consentante ou vous-même en chêne. La cible peut voir et entendre normalement ainsi qu'être blessée par des haches, du feu ou toute autre attaque qui endommagerait un arbre. Les cibles réticentes peuvent entreprendre un Test de **Force Mentale Accessible (+20)** pour résister au Sort.
 
 ### **Transmutation fantasmagorique de Colchis**
 

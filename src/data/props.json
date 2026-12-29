@@ -672,7 +672,7 @@
       "page": 161,
       "note": "LDB 14 l.72 « La cible est sous couverture imparfaite (derrière une haie, par exemple). »"
     },
-    "maison": "couvert maison : la def d’art est une clôture à CLAIRE-VOIE (quatre poteaux, deux lisses). Aucun ancrage canon ne colle : la clôture en clayonnage d’AA (l.28-51) vaut +0 mais est un TRESSAGE serré de minces branches de saule (AA 76 l.58), et la barrière en bois de l’étalon MOYEN (LDB 14 l.81) est faite de planches pleines. À claire-voie, l’objet est entre les deux — valeur INTERCALÉE sur l’étalon IMPARFAIT de la haie (LDB 14 l.72), le seul que le canon donne à un obstacle AJOURÉ",
+    "maison": "couvert maison : la def d’art est une clôture à CLAIRE-VOIE (quatre poteaux, deux lisses). Aucun ancrage canon ne colle : la clôture en clayonnage d’AA (l.28-51) vaut +0 mais est un TRESSAGE serré de minces branches de saule (AA 76 l.56), et la barrière en bois de l’étalon MOYEN (LDB 14 l.81) est faite de planches pleines. À claire-voie, l’objet est entre les deux — valeur INTERCALÉE sur l’étalon IMPARFAIT de la haie (LDB 14 l.72), le seul que le canon donne à un obstacle AJOURÉ",
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -26577,9 +26577,9 @@
     "source": {
       "book": "livre-de-base",
       "page": 233,
-      "note": "LDB 45 l.115 « scintillent d'une lueur verte désagréable »"
+      "note": "LDB 45 l.101 « scintillent d'une lueur verte désagréable »"
     },
-    "maison": "rayon maison : le canon dit que la malepierre scintille d’une lueur verte (LDB 45 l.115) sans la chiffrer — une lueur, non une flamme : 4 m pour un bloc à hauteur d’homme, sous la moitié de l’étalon de la bougie (LDB 74 l.43 : 10 m) ; proximité maison : LDB 19 l.40 dit « à proximité d'une malepierre » sans distance — commencer son tour sur sa case ou une case voisine, au même étage (MyEdO/game#5215)",
+    "maison": "rayon maison : le canon dit que la malepierre scintille d’une lueur verte (LDB 45 l.101) sans la chiffrer — une lueur, non une flamme : 4 m pour un bloc à hauteur d’homme, sous la moitié de l’étalon de la bougie (LDB 74 l.43 : 10 m) ; proximité maison : LDB 19 l.40 dit « à proximité d'une malepierre » sans distance — commencer son tour sur sa case ou une case voisine, au même étage (MyEdO/game#5215)",
     "volume": {
       "capIdentite": "S",
       "primitives": [

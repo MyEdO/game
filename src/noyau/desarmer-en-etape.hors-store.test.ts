@@ -1,5 +1,5 @@
 /**
- * Désarmer du LDB, étape de la cascade (LDB 10 l.306) : le Test opposé de Corps à corps du meneur contre le Corps à corps
+ * Désarmer du LDB, étape de la cascade (LDB 10 l.304) : le Test opposé de Corps à corps du meneur contre le Corps à corps
  * de l'adversaire, figé à l'ouverture, que le meneur doit remporter (LDB 12 l.160) ; l'élan du vainqueur et du vaincu
  * (LDB 14 l.206, l.217), la conséquence par paliers de marge, puis l'Action. Le Talent, l'action et la lame sont des
  * fixtures du catalogue.
@@ -141,7 +141,7 @@ function desarmer(adverse: number, meneur: number, choix: (e: CascadeStep) => st
   return draineCascade(banc.getState, 30, poser, choix);
 }
 
-describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
+describe('Désarmer du LDB, étape de la cascade (LDB 10 l.304)', () => {
   describe('l’offre', () => {
     it('s’offre au porteur du Talent contre un adversaire Engagé armé de même Taille', () => {
       duel();
@@ -167,7 +167,7 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
     });
 
     /** La mécanique est celle de l'appelant, sous un même catalogue au cœur 4e : l'action perd toute arme tenue
-     *  (LDB 10 l.308), le mode de touche seulement celle de la parade ou de la main (CRB 021 l.195). */
+     *  (LDB 10 l.306), le mode de touche seulement celle de la parade ou de la main (CRB 021 l.195). */
     it('une arme en main secondaire seule se perd à l’action, et au mode de touche seulement sur sa parade', () => {
       const uid = duel();
       const e = vif('e');
@@ -365,7 +365,7 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
     } finally { resetCadence(); }
   });
 
-  it('la réussite prend le Talent de l’action et les DR d’effet du Corps à corps et de sa Caractéristique (LDB 10 l.19, l.306 ; MDG 41 l.83, l.87)', () => {
+  it('la réussite prend le Talent de l’action et les DR d’effet du Corps à corps et de sa Caractéristique (LDB 10 l.19, l.304 ; MDG 41 l.81, l.85)', () => {
     const dr = (opts: Parameters<typeof duel>[0]): number => {
       duel(opts);
       deDeCombat(95);

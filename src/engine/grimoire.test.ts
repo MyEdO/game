@@ -79,7 +79,7 @@ describe('casterTalents — extraction des specs', () => {
   });
 });
 
-describe('ce qu’ouvre Magie des Arcanes (LDB 47 l.309 ; LRCC 23 l.105) — MyEdO/game#5868', () => {
+describe('ce qu’ouvre Magie des Arcanes (LDB 47 l.307 ; LRCC 23 l.105) — MyEdO/game#5868', () => {
   const feu = { kind: 'arcane', spec: 'feu' } as const;
   it('un Sort d’Arcane ni commun, ni d’un Domaine, ni listé par un Domaine : aucun Talent spécialisé ne l’ouvre', () => {
     expect(talentOuvre(feu, sp(SORT_SANS_DOMAINE), CAT)).toBe(false);
@@ -110,7 +110,7 @@ describe('coûts de mémorisation (Talents LDB 10)', () => {
     };
     expect([spellCost(c, sp('flechette'), CAT), prix({ spells: true }), prix({ spells: true }, 33), prix({ talents: ['affable'] })]).toEqual([50, 25, 34, 50]);
   });
-  it('Magie mineure : BFM sorts INCLUS au Talent (0 PX, LDB 10 l.715), puis bandes inclusives ×50', () => {
+  it('Magie mineure : BFM sorts INCLUS au Talent (0 PX, LDB 10 l.711), puis bandes inclusives ×50', () => {
     const c = hero({ talents: [{ talentId: TALENT_MINEUR, times: 1 }] }); // FM 35 → BFM 3
     expect(spellCost(c, sp('flechette'), CAT)).toBe(0); // « vous mémorisez… BFM Sorts » au Talent
     c.spells = ['alerte', 'bruits']; // 2 connus < BFM → toujours inclus (ids de sort runtime)
@@ -152,7 +152,7 @@ describe('coûts de mémorisation (Talents LDB 10)', () => {
     expect(spellCost(c, ulric, CAT)).toBeNull(); // autre culte
   });
 
-  it('Magie du Chaos (Tzeentch) : le Sort de la prise inclus, les suivants du Dieu Sombre choisi à 100 PX ; autre dieu refusé (LDB 10 l.707-709)', () => {
+  it('Magie du Chaos (Tzeentch) : le Sort de la prise inclus, les suivants du Dieu Sombre choisi à 100 PX ; autre dieu refusé (LDB 10 l.703-705)', () => {
     const tzeentch = dieuDeTest('tzeentch').chaosSpells!.map(sp);
     expect(tzeentch.length).toBeGreaterThan(1);
     const neuf = hero({ talents: [{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }] });
@@ -322,7 +322,7 @@ describe('sort listé par un Domaine (`extraSpells`) : un sort de ce Domaine (LR
     expect(domainSpellsKnown(c, 'feu', CAT)).toBe(2);
     expect(domainSpellsKnown(c, 'ombres', CAT)).toBe(0);
   });
-  it('un Sort d’Arcane commun compte dans le Domaine de son lanceur (LDB 46 l.180, LDB 47 l.309)', () => {
+  it('un Sort d’Arcane commun compte dans le Domaine de son lanceur (LDB 46 l.180, LDB 47 l.307)', () => {
     const c = hero({ spells: ['arme-aethyrique', 'cauteriser'], talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
     expect([domainSpellsKnown(c, 'feu', CAT), domainSpellsKnown(c, 'ombres', CAT)]).toEqual([2, 0]);
   });
@@ -332,7 +332,7 @@ describe('sort listé par un Domaine (`extraSpells`) : un sort de ce Domaine (LR
     expect(domaineDuLancement(feu, sp('destrier-d-ombre'), CAT)).toBe('ombres');
     expect(domaineDuLancement(hero(), sp(SORT_LISTE_PAR_LE_FEU), CAT)).toBeUndefined();
   });
-  it('un Sort d’Arcane commun se lance dans le premier Domaine du lanceur (LDB 47 l.309)', () => {
+  it('un Sort d’Arcane commun se lance dans le premier Domaine du lanceur (LDB 47 l.307)', () => {
     const arcanes = (...specs: string[]) => hero({ talents: specs.map((spec) => ({ talentId: 'magie-des-arcanes', spec, times: 1 })) });
     expect(domaineDuLancement(arcanes('ombres'), sp('arme-aethyrique'), CAT)).toBe('ombres');
     expect(domaineDuLancement(arcanes('ombres', 'feu'), sp('arme-aethyrique'), CAT)).toBe('ombres');

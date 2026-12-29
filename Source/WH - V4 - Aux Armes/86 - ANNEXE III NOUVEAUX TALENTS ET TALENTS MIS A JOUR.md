@@ -60,9 +60,7 @@ Vous êtes un expert pour frapper vos ennemis aux endroits les plus vulnérables
 
 **Maxi :** Bonus d'Agilité
 
-**Tests :** Athlétisme quand vous Fuyez ou quand vous êtes
-
-la Cible d'une Poursuite
+**Tests :** Athlétisme quand vous Fuyez ou quand vous êtes la Cible d'une Poursuite
 
 Quand votre vie est en jeu, vous êtes capable de courir à une vitesse impressionnante. Votre Attribut de Mouvement compte comme s'il était augmenté de 1 quand vous Fuyez ou quand vous êtes la Cible d'une Poursuite.
 
@@ -76,9 +74,7 @@ Quand votre esprit est rivé sur une cible, personne ne peut vous empêcher de l
 
 **Maxi :** Bonus de Force
 
-**Tests :** n'importe quel Test pour vous défendre avec un
-
-bouclier
+**Tests :** n'importe quel Test pour vous défendre avec un bouclier
 
 Vous êtes habile dans le maniement de votre bouclier pour manœuvrer en combat afin de pouvoir tirer le meilleur parti d'une situation désespérée. Quand vous utilisez un bouclier pour vous défendre, une fois par Round, vous pouvez dépenser 2 Avantages soit pour causer des Dégâts quand vous êtes attaqué comme s'il s'agissait de votre Action, soit pour pousser votre adversaire sur 2 mètres dans la direction directement opposée à vous et ne plus être considéré comme Engagé.
 

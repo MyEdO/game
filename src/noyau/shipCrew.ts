@@ -386,14 +386,14 @@ export interface PorteurABord {
   /** Sa rangée de Test de Résistance. */
   rangee: BandPorteur;
   /** Sa rangée de Test de Contraction contre `diseaseId` (au `sujet` tiré, sinon celui qu'elle déclare), taguée de la menace `maladie` : celle du PJ porte en lignes
-   *  nommées sur la cible les bonus d'effet scopés à cette maladie (`diseaseTestModLines`). LDB 10 l.1016-1020 ; LDB 20 l.25 */
+   *  nommées sur la cible les bonus d'effet scopés à cette maladie (`diseaseTestModLines`). LDB 10 l.1012-1016 ; LDB 20 l.25 */
   contraction: (diseaseId: string, sujet?: SujetContextualise) => BandPorteur;
   /** Écrit l'état muté de `porteur` dans le jeu. */
   ecrire: () => void;
 }
 
 const RESISTANCE: SujetDuJet = { skill: { id: 'resistance' }, characteristic: 'endurance' };
-/** La rangée `r` en Test de Contraction, qui résiste à la menace maladie. LDB 10 l.1016-1020 */
+/** La rangée `r` en Test de Contraction, qui résiste à la menace maladie. LDB 10 l.1012-1016 */
 const enContraction = (r: BandPorteur): BandPorteur => ({ ...r, menace: 'maladie' });
 
 /** Le navire `vessel` qui porte `equipage` comme équipage collectif ; sans maladie ni régime, le champ tombe. */
@@ -436,7 +436,7 @@ export function porteursDeMaladies(get: Get, set: SetFn): PorteurABord[] {
 const porteurDeLaBete = (get: Get, set: SetFn, b: Combatant): PorteurABord => porteurAFiche(b, () => set(touchActors(get())), get());
 
 /** Les bêtes et serviteurs vivants qui suivent le groupe (`betesALEntretien`) en porteurs de maladies, chacun sur sa copie en bataille.
- *  LDB 20 l.206 ; #6306 */
+ *  LDB 20 l.200 ; #6306 */
 export const porteursDesBetes = (get: Get, set: SetFn): PorteurABord[] =>
   betesALEntretien(get()).filter((b) => !b.dead).map((b) => porteurDeLaBete(get, set, b));
 
@@ -538,7 +538,7 @@ export const quartIndex = (gameTime: number): number => Math.floor(gameTime / QU
 /** Le quart en cours a-t-il déjà eu la chanson de ce navire ? MDG 39 l.40. */
 export const quartChante = (ship: Combatant, gameTime: number): boolean => ship.lastShantyQuart === quartIndex(gameTime);
 
-/** Qui entend un chant du bord : l'équipage exposé, et ceux de ses membres qui tiennent un rôle d'autorité. MDG 41 l.97-103 */
+/** Qui entend un chant du bord : l'équipage exposé, et ceux de ses membres qui tiennent un rôle d'autorité. MDG 41 l.95-101 */
 export function auditoireDuChant(get: Get, ship: Combatant): { equipage: Combatant[]; officiers: Combatant[] } {
   const combatants = get().battle?.combatants ?? get().party;
   const equipage = occupantsExposes((ship.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c), get().catalogue);
@@ -578,7 +578,7 @@ export function titulaireDuRole(get: Get<Pick<EtatDeJeu, 'travelPlan' | 'vessel'
   return maxBy(crew.filter((c) => postes.get(c.id) === roleId), (c) => crewRoleValue(c, role, navigation, undefined, catalogue).value ?? -Infinity)?.item;
 }
 
-/** Les rôles des figures d'autorité à bord : ceux qu'un officier tient, sous le profil du Capitaine. MDG 41 l.103 ;
+/** Les rôles des figures d'autorité à bord : ceux qu'un officier tient, sous le profil du Capitaine. MDG 41 l.101 ;
  *  MDG 77 l.59 */
 function rolesDAutorite(cat: Catalogue): string[] {
   const profil = entreeDe('crewRoles', 'capitaine', cat)?.profil.id;
@@ -618,9 +618,9 @@ export function passifsDesCoques(combatants: readonly Combatant[], cat: Catalogu
 }
 
 /**
- * APPLIQUE une chanson de marin RÉUSSIE (MDG 39 l.36-40 + MDG 41 l.69-99) : ses `crewOps` sur CHAQUE membre
+ * APPLIQUE une chanson de marin RÉUSSIE (MDG 39 l.36-40 + MDG 41 l.67-97) : ses `crewOps` sur CHAQUE membre
  * d'équipage APTE (« Une chanson de marin affecte un équipage entier », MDG 39 l.36) et ses `captainOps` sur les
- * figures d'autorité à bord (`rolesDAutorite`, MDG 41 l.97-103). Durée : « trois minutes plus un
+ * figures d'autorité à bord (`rolesDAutorite`, MDG 41 l.95-101). Durée : « trois minutes plus un
  * nombre de minutes égal au DR » (MDG 39 l.38) → effets d'HORLOGE (`defaultUntilTime`). Pose l'identité de chant
  * sur le chanteur (interruption sur Dégâts, MDG 39 l.38). Renvoie le journal.
  */

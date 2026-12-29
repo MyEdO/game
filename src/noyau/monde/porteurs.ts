@@ -72,7 +72,7 @@ interface SourcePsyAuCombat {
   pos: readonly Pt[];
 }
 
-/** #3045 Q4 ; LDB 21 l.27 ; VDM 51 l.138 */
+/** #3045 Q4 ; LDB 21 l.27 ; VDM 51 l.136 */
 export function sourcePsyAuCombat(battle: BattleState, id: string, cat: Catalogue = catalogueDuProcessus()): SourcePsyAuCombat {
   if (estIdDEtiquetteDObjet(id)) {
     for (const porteur of battle.combatants) {

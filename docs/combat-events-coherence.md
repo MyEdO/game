@@ -116,7 +116,7 @@ la règle maison `combat-cadavre-recent` (`src/data/reglesOptionnelles.json`) : 
 
 **Attaques gratuites — un seul émetteur, kind-agnostique.** Un Flow qui porte `grantFreeAttack`
 (`flowHasFreeAttack`) est SAUTÉ par le bus (`applyTriggeredEffects`) et joué ENTIER par
-`resolveFreeAttacks`, une fois par déclencheur (LDB 10 l.500). Celui-ci itère `freeAttackSourcesOf(actor,
+`resolveFreeAttacks`, une fois par déclencheur (LDB 10 l.498). Celui-ci itère `freeAttackSourcesOf(actor,
 arme)` (les sources d'`effectSourcesOf`, arme de la touche comprise, chacune taguée `key`/`cap`) et lit la MÊME
 enveloppe d'effet que le bus (`ciblesDeLEffet` : `condition`/`attackType`/`coupCritique`/`optional`/hors
 de combat, cible `on`). Sites : `onCharged` → `subirLaCharge`, appelé par `declarerLaCharge`, déclaration UNIQUE

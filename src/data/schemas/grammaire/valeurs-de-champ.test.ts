@@ -104,7 +104,7 @@ const NOMMES = [
   'identite|force|faiblesse',
   // `combatSubstitute.gate` : ce qui ouvre une Compétence à la place de la Compétence de combat. LDB 09 l.103, l.287 ; EDOC 047 l.5
   'peur|sensible|enMarche',
-  // `directionDePousseeSchema` : le cap que l'op `push` ne fixe pas. LDB 47 l.479 ; VDM 69 l.35-36 ; TOS 19 l.60
+  // `directionDePousseeSchema` : le cap que l'op `push` ne fixe pas. LDB 47 l.477 ; VDM 69 l.35-36 ; TOS 19 l.60
   'auChoix|auHasard|versLePlusProche|lanceur|auChoixAChaqueFois|courant',
   // `franchissementDeZoneSchema` : le sens où l'on franchit le bord d'une zone. LDB 49 l.31
   'entree|sortie|bord',
@@ -112,15 +112,15 @@ const NOMMES = [
   'mineure|arcane|invocation|beni|chaos|runique',
   // `lesionEnConvalescenceSchema` : les lésions dont l'op `convalescenceAbregee` raccourcit la convalescence. MSRC 10 l.23
   'fracture|dechirure|luxation',
-  // Condition `eclairage` : la lumière de la case. ADE II 21 l.365 ; VDM 51 l.286-298
+  // Condition `eclairage` : la lumière de la case. ADE II 21 l.365 ; VDM 51 l.284-296
   'plein|penombre|noir',
   // `champsDAura.affects` : qui l'aura touche. LDB 85 l.262 ; ADE3 71 l.15
   'ennemis|allies|tous|maitre|engages|cavalier',
-  // `momentDeLUsageSchema` : quand se prend l'usage de séance qui décide l'issue d'un Test. LDB 10 l.1016-1020 ; CRB 021 l.514
+  // `momentDeLUsageSchema` : quand se prend l'usage de séance qui décide l'issue d'un Test. LDB 10 l.1012-1016 ; CRB 021 l.514
   'avantLeJet|toutMoment',
   // Portée des cotisations et de la répartition d’un marchand. MyEdO/game#5251
   'compagnie',
-  // `issueDEmpoignadeSchema` (LDB 14 l.159 ; VDM 27 l.234) : ce que fait le vainqueur d'une Empoignade.
+  // `issueDEmpoignadeSchema` (LDB 14 l.159 ; VDM 27 l.230) : ce que fait le vainqueur d'une Empoignade.
   'degats|empetrer|liberer|etrangler|dissoudre',
   // `testMod.unite` et `incomingAttackMod.unite`, `incomingAttackMod.rangee` (#6165) : l'unité d'une pénalité d'État ou d'un apport à l'attaquant, la rangée de table qu'il partage. CRB 036 l.159 ; CRB 042 l.13 ; CRB 115 l.62
   'dense|ouvert',
@@ -192,7 +192,7 @@ const NOMMES = [
   'election|nomination|fonction|rotation',
   // `incidentDeBete.issue` (#6281) : ce que devient la bête sur un Échec, LDB 22 l.24, l.103.
   'perdue|morte',
-  // `grantPsychTrait.envers` : qui le Trait vise. VDM 63 l.80 ; ADE II 21 l.254
+  // `grantPsychTrait.envers` : qui le Trait vise. VDM 63 l.78 ; ADE II 21 l.254
   'personneChoisie|porteur',
   // Condition `regarde.qui`. RM 48 l.299
   'adversaire',
@@ -349,7 +349,7 @@ const NOMMES = [
   'fortune|fate|determination|resilience|perteDeResilience',
   // `momentDuDestinSchema` (#6166) : le moment où une dépense de Destin s'offre (`characteristics.options[].moments`).
   'hit|immediate|slow|avantLesDegats',
-  // `maladies.apresGuerison` (#7310) : ce que la guérison laisse au survivant. LDB 20 l.127-129 ; CRB 039 l.29 ;
+  // `maladies.apresGuerison` (#7310) : ce que la guérison laisse au survivant. LDB 20 l.123 ; CRB 039 l.29 ;
   // Lustria 79 l.126
   'immunite|accoutumance|testQuotidienAvecAvantage',
   'floor|ceil',
@@ -365,7 +365,7 @@ const NOMMES = [
   // `couchageDAubergeSchema` (#4277) : les couchages d'auberge d'un hébergement (LDB 66 l.12-16, l.28).
   'commune|chambre|grande|belle|repas',
   // `availabilitySchema`, `dispoPctAvailabilitySchema`, `harvestRaritySchema`, `harvestDangerSchema` (#3691),
-  // `harvestSizeSchema`, `conservationSchema`, `etatDeRecolteSchema` (#738) : Disponibilité (LDB 59) et récolte (ZI 46 l.38-60, l.125-142), en ids nommés.
+  // `harvestSizeSchema`, `conservationSchema`, `etatDeRecolteSchema` (#738) : Disponibilité (LDB 59) et récolte (ZI 46 l.36-58, l.123-140), en ids nommés.
   'commune|limitee|rare|exotique',
   'limitee|rare',
   'commune|limitee|rare|exotique|unique',
@@ -373,7 +373,7 @@ const NOMMES = [
   'inf-moyenne|moyenne|grande|enorme|monstrueuse',
   'frais|conserve|faisande|pourri',
   'frais|conserve|faisande|pourri|perdu',
-  // `giveTrappingSchema.recolte` (#738) : la pièce donnée vient d'une dépouille. ZI 46 l.125-131
+  // `giveTrappingSchema.recolte` (#738) : la pièce donnée vient d'une dépouille. ZI 46 l.123-129
   'fraiche|conservee',
   // `settlementSchema` (LDB 59 l.25-34) et `marketModeSchema` (#3606) : la taille d'agglomération d'un
   // marché et le mode de marché d'un marchand de scène.
@@ -386,7 +386,7 @@ const NOMMES = [
   'doublePair|doubleZero|chaqueTir|auLoin',
   // Les rangs des emplacements rapides d'une entité de scène (`barreSchema`, #7796).
   '0|1|2|3|4|5',
-  // `jokerDObjetMagiqueSchema` : l'objet ou l'arme magique au choix d'une dotation. LDB 08 l.2466 ; ADE II 21 l.21
+  // `jokerDObjetMagiqueSchema` : l'objet ou l'arme magique au choix d'une dotation. LDB 08 l.2408 ; ADE II 21 l.21
   'objetMagique|armeMagique',
   // Le cœur de `reglesOptionnelles.json` › `coeur` (#6161).
   '4e|5e',
@@ -416,7 +416,7 @@ const NOMMES = [
   'voute|brute|os',
   // `faceDuMotif` (#6457) : la face d'une case qu'habille une tuile de motif (`terrains.json`).
   'dessus|flanc|flanc-haut',
-  // `zone.gate` : les seuls occupants que la zone garde. LDB 48 l.387/393 ; TOS 28 l.89
+  // `zone.gate` : les seuls occupants que la zone garde. LDB 48 l.385/391 ; TOS 28 l.89
   // `terrains.json › terrainDifficile` (#6163) : la rangée de terrain de « neige, eau, terrain difficile » (LDB 14 l.82 ; CRB 036 l.167).
   'profond|boue',
   // `maneuvers.json › entraine` (#7040) : la proie que la touche entraîne, Engagée ou non (LDB 85 l.213 ; CRB 115 l.328).
@@ -425,7 +425,7 @@ const NOMMES = [
   'qualite|haute|rune|runeMaitresse',
   'rune|runeMaitresse',
   // `difficultySchema` (#1921) : l'échelle canon des Difficultés (LDB 12 l.143-151, EDO 78-82), nommée
-  // par `DIFFICULTY_NAMES` ; `couvertDifficultySchema` en est le sous-univers de couvert (AA 76 l.21-44).
+  // par `DIFFICULTY_NAMES` ; `couvertDifficultySchema` en est le sous-univers de couvert (AA 76 l.19-42).
   'tresFacile|facile|accessible|intermediaire|complexe|difficile|tresDifficile|presqueImpossible|impossible',
   // `ActivityDef.expert` : l'expert que l'Activité exige (CRB 048 l.80, l.216).
   'requis|pourAvancee',
@@ -502,7 +502,7 @@ const NOMMES = [
   'indice|raison|degre',
   'humeur|tout',
   'jeu|interlude',
-  // `genreDeDeuxJetsSchema` : les dés lancés deux fois. MSRC 61 l.183 ; CRB 021 l.17, l.141
+  // `genreDeDeuxJetsSchema` : les dés lancés deux fois. MSRC 61 l.181 ; CRB 021 l.17, l.141
   'mutation|initiative|critique|imparfaiteMineure|imparfaiteMajeure',
   // `donneDuTalentSchema` : ce que la ligne « Tests » d'un Talent donne. CRB 021 l.5, l.530, l.680 ; MDG 39 l.54
   'avantage|unites|dispense|sansOpposition|drParNiveau',
@@ -526,7 +526,7 @@ const NOMMES = [
   'repousse|battement|desarmement|coupBas',
   // `degatsEnPlusSchema.quand` et `localisationViseeSchema.sansPenaliteSi` : CRB 021 l.9, l.71, l.101, l.175, l.632
   'charge|visee|avantage',
-  // `blessureCritique.entree` : la Blessure critique qu'une règle nomme. AA 83 l.91
+  // `blessureCritique.entree` : la Blessure critique qu'une règle nomme. AA 83 l.89
   'cheville-tordue',
   'visee|avantage',
   'testsSociaux|interlude',
@@ -539,7 +539,7 @@ const NOMMES = [
   // `castPenalty.doublesRates`. HEPG 42 l.123-125
   'dissipation|horsMagie',
   'distance',
-  // `mitigateIncoming.contre.provenance` (#7464, #6255). DPG 34 l.149 ; VDM 27 l.246
+  // `mitigateIncoming.contre.provenance` (#7464, #6255). DPG 34 l.149 ; VDM 27 l.242
   'coup|distanceOuSort|autre',
   'jetImpair|avantZeroBlessure',
   ...hasWhatSchema.options,
@@ -567,7 +567,7 @@ const NOMMES = [
   'adversaire|adversaireBlesse',
   // `feuDuDecor.geste` (#6255) : ce que le sort fait des feux du décor. ISS 12 l.10-28
   'allumer|eteindre|consumer',
-  // `regarde.vers` (#6255) : ce que la cible regarde. LDB 48 l.335-365
+  // `regarde.vers` (#6255) : ce que la cible regarde. LDB 48 l.333-363
   'caster|point|feu',
   // `regardDepuis.corps` (#6255) : le corps qui prête ses yeux. VDM 69 l.285-295
   'lanceur|invocation|cibles|zone',
@@ -628,11 +628,11 @@ const NOMMES = [
   'sl|st|legs|arms|head',
   // `cibleObjet` d'un Sort (`defs/magie/spells.ts`) : où sont les objets qu'il vise. CRB 071 l.444
   'tenus|possessions',
-  // `matiereViseeSchema` (`grammaire/valeurs/armure.ts`) : la matière de l'objet que vise un Sort. VDM 33 l.179
+  // `matiereViseeSchema` (`grammaire/valeurs/armure.ts`) : la matière de l'objet que vise un Sort. VDM 33 l.177
   'metal|leather|chaos|peau|verre|organique|nonMetal',
-  // Cible `decor` (`grammaire/sort.ts`) : ce qu'un Sort vise du décor. Lustria 53 l.151 ; LDB 47 l.392
+  // Cible `decor` (`grammaire/sort.ts`) : ce qu'un Sort vise du décor. Lustria 53 l.151 ; LDB 47 l.390
   'structure|batiment|objet|porte|flamme',
-  // `cibleObjet.nature` (#6255) : ce que l'objet visé est. LDB 47 l.230 ; DSLF 079 l.25
+  // `cibleObjet.nature` (#6255) : ce que l'objet visé est. LDB 47 l.228 ; DSLF 079 l.25
   'aliment|liquide|sauvage',
   // `hasItem.provenance` (#6255) : au corps de qui l'objet fut pris. EDOC 104 l.102
   'target',
@@ -640,7 +640,7 @@ const NOMMES = [
   'serrure|loquet|corde',
   'loquet|classique|securisee|coffre|blindee',
   'deverrouiller|fermer',
-  // `matiereDObjetSchema` (`grammaire/valeurs/armure.ts`) : la matière d'un objet (`trappings.matiere`). LDB 47 l.238
+  // `matiereDObjetSchema` (`grammaire/valeurs/armure.ts`) : la matière d'un objet (`trappings.matiere`). LDB 47 l.236
   'metal|leather|chaos|peau|verre|organique',
   // Payloads d'`OP_DEFS` : `loseTurnWhatSchema`, `zoneShapeSchema`
   // (`grammaire/mecanique/valeursDOp.ts`) ;
@@ -651,7 +651,7 @@ const NOMMES = [
   // `freeReroll.cadence` (#6255). PDTC 35 l.13 ; EDOC 104 l.90
   'round|illimitee',
   'action|movement',
-  // La créature qu'un tour imposé attaque ou rejoint (op `tourImpose`). PDTC 27 l.192, l.383 ; VDM 51 l.110
+  // La créature qu'un tour imposé attaque ou rejoint (op `tourImpose`). PDTC 27 l.192, l.383 ; VDM 51 l.108
   'adversaires|tous|allies|designee',
   'arrivee|lanceur|feu',
   'cible|lanceur',
@@ -679,7 +679,7 @@ const NOMMES = [
   // `faceDAreteSchema` (#700) : la face d'une arête d'où se découvre une porte secrète (`WallSeg.secret.face`).
   'portee|duree',
   'porteuse|voisine|les-deux',
-  // `specsSourceDObjetSchema` : le registre que désigne la spécialisation d'un objet (`trappings.specsSource`). VDM 75 l.255 ; LDB 69 l.5-30 ; ADE II 21 l.466 ; ZI 46 l.27
+  // `specsSourceDObjetSchema` : le registre que désigne la spécialisation d'un objet (`trappings.specsSource`). VDM 75 l.255 ; LDB 69 l.5-30 ; ADE II 21 l.466 ; ZI 46 l.25
   'arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|creaturesVisees|creatures|difficulties',
   // `outillageSchema` : le rôle d'une possession au Métier (`trappings.outillage.role`). LDB 23 l.74
   'outils|atelier',
@@ -740,7 +740,7 @@ const NOMMES = [
   'penurie|saturation',
   // `navireMod.jusqua` (#3606 M2e) : l'échéance de bord d'un modificateur de navire.
   'carenage|evenementDeBord|duree',
-  // `sourceDeLaPosePsy` : ce qui cause la Peur ou la Terreur qu'un effet inspire. VDM 63 l.309
+  // `sourceDeLaPosePsy` : ce qui cause la Peur ou la Terreur qu'un effet inspire. VDM 63 l.303
   'caster',
   // `departDuFeuSchema` (#7421) : ce qu'il faut à une partie de la coque pour prendre feu. EER 014 l.68, l.105
   'cargaison|critique',
@@ -764,12 +764,12 @@ const NOMMES = [
   // `natureDeMentionSchema` (`grammaire/valeurs/monnaie.ts`, #4053) : la nature d'une mention de dotation.
   'personne|bete|vehicule|immeuble|titre|intangible',
   'personne|maladies|objetsMagiques|parole|presences|objet|objets|lieux|passages|indice|direction|mort|meteo|tempetes',
-  // `reveler.a` et `reveler.nature`. DSLF 018 l.33 ; VDM 39 l.265
+  // `reveler.a` et `reveler.nature`. DSLF 018 l.33 ; VDM 39 l.263
   'cible|groupe',
   'naturels|telluriques|receleurs',
-  // `flowTest.contre`. LDB 47 l.232
+  // `flowTest.contre`. LDB 47 l.230
   'incantation',
-  // `reveler.vers`. LDB 47 l.241-247 ; RM 48 l.315
+  // `reveler.vers`. LDB 47 l.239-245 ; RM 48 l.315
   'nord|cible|objetPerdu',
   // `topUpAdvantage.amount` (`grammaire/mecanique/`, `ouReserve`) : le gabarit d'instance `INDICE_TEMPLATE`
   // (`engine/flowCore`), réservé à côté de la formule et nommé « valeur de l'indice ».
@@ -780,7 +780,7 @@ const NOMMES = [
   'choc',
   'sonBord',
   'engages',
-  // `choix.par` et `suspendreLObjet.parmi`. ADE2 13 l.55 ; Lustria 53 l.73 ; VDM 63 l.206
+  // `choix.par` et `suspendreLObjet.parmi`. ADE2 13 l.55 ; Lustria 53 l.73 ; VDM 63 l.202
   'cible',
   // `variationDeJaugeSchema` : le sens de la variation d'une jauge du navire. MDG 50 l.55
   'versZero',
@@ -859,7 +859,7 @@ const NOMMES = [
   // `effetDuVentEnVolSchema` : où la fuite mène l'appareil. EER 014 l.29
   'ecart|retour',
   'echelon|statut',
-  // `environnementDeSceneSchema` : la classification écologique d'une scène, qui borne un passif ou un attribut de Domaine. LDB 48 l.688 ; CRB 028 l.80 ; ADE II 21 l.502
+  // `environnementDeSceneSchema` : la classification écologique d'une scène, qui borne un passif ou un attribut de Domaine. LDB 48 l.686 ; CRB 028 l.80 ; ADE II 21 l.502
   'rural|urbain|sauvage',
   's-accrocher',
   // `modeleDePorteSchema`, `modeleDePortailSchema` (#7260) : les dessins des portes et des grandes portes du bâti.

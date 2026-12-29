@@ -24,9 +24,7 @@ Cette Carrière ne doit pas nécessairement être une Carrière de Côtier ; les
 
 **Compétences :** *Corps à corps (Base)*, Escalade, Intimidation, Intuition, Natation, Prière, Ramer, Résistance, Résistance à l'alcool, Voile
 
-**Talents :** Béni (Stromfels), Criminel, Nageur
-
-endurant, Visions sacrées
+**Talents :** Béni (Stromfels), Criminel, Nageur endurant, Visions sacrées
 
 **Possessions :** arme simple, gants de cuir, grand sac, justaucorps de cuir, pied-de-biche
 
@@ -42,9 +40,7 @@ endurant, Visions sacrées
 
 Savoir (Océans)
 
-**Talents :** Ferveur ardente, Grand orateur, Haine (Manannites *ou* Suivants du Chaos), Nomade **Possessions :** bateau de transport fluvial, corde
-
-avec grappin, relique religieuse
+**Talents :** Ferveur ardente, Grand orateur, Haine (Manannites *ou* Suivants du Chaos), Nomade **Possessions :** bateau de transport fluvial, corde avec grappin, relique religieuse
 
 #### ④ **Prêtre terreur des mers – Argent 5**
 
@@ -52,9 +48,7 @@ avec grappin, relique religieuse
 
 Projectiles (Poudre noire)
 
-**Talents :** Assaut féroce, Combattant au
-
-contact, Guerrier né, Pilote
+**Talents :** Assaut féroce, Combattant au contact, Guerrier né, Pilote
 
 **Possessions :** groupe de cultistes, pistolet avec
 

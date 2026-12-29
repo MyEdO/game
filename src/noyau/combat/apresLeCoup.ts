@@ -143,7 +143,7 @@ export function jouerLApresCoup(get: Get, set: SetFn, queue: QueueDuCoup): boole
 
 /** La défense de la cible visée du tir `q`, porté sur un autre, `visee` son échange (`suiteSurLaVictime`) : ce que son Test
  *  produit, l'Avantage qu'elle lui vaut, puis les temps de défense de l'après-coup ; ceux du coup, à partir de `volee`, les
- *  suivent. LDB 14 l.19, l.114 ; CRB 036 l.72 ; CRB 021 l.616 ; AA 86 l.83 */
+ *  suivent. LDB 14 l.19, l.114 ; CRB 036 l.72 ; CRB 021 l.616 ; AA 86 l.79 */
 function jouerLaDefenseVisee(get: Get, set: SetFn, attacker: Combatant, q: QueueDuCoup, visee: QueueDuCoup): boolean {
   const { enchainement, ...deLaDefense } = visee.suite;
   const { enchainement: _range, ...suite } = q.suite;
@@ -260,7 +260,7 @@ function infligerLeCoupBas(get: Get, set: SetFn, attacker: Combatant, target: Co
 
 /** LA FRAPPE PASSIVE d'un défenseur, portée par son Test de défense gagné — appliquée comme toute touche
  *  (`applyAttackResult`), puis rend la main à l'après-coup du coup qui l'a provoquée (`suivant`). Rend
- *  `true` quand une fenêtre tient la main. LDB 10 l.1037 ; LDB 85 l.71 ; LDB 13 l.151 ; LDB 14 l.3 ;
+ *  `true` quand une fenêtre tient la main. LDB 10 l.1033 ; LDB 85 l.71 ; LDB 13 l.151 ; LDB 14 l.3 ;
  *  LDB 14 l.206-207 ; #1595 c.6234104573. */
 function jouerLaFrappePassive(get: Get, set: SetFn, passe: LaissezPasser, attacker: Combatant, defenseur: Combatant, q: QueueDuCoup, suivant: QueueDuCoup, incident: IncidentDuCoup): boolean {
   const tenue = q.res.parryWeapon ?? armeDeMainPrincipale(defenseur, get().catalogue);

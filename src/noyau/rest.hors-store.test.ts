@@ -86,7 +86,7 @@ describe('applyRecoveryDay — repos d’une nuit (LDB 16 l.92 ; LDB 18 l.294)',
     expect(c.wounds.current).toBe(4 + gain);
   });
 
-  /** LDB 16 l.7 ; LDB 18 l.15 ; LDB 20 l.188 */
+  /** LDB 16 l.7 ; LDB 18 l.15 ; LDB 20 l.182 */
   it.each([
     { malaisePoseLEtat: false, avantageDeGroupe: false, etats: [], avantage: 3 },
     { malaisePoseLEtat: true, avantageDeGroupe: false, etats: [{ id: 'extenue', value: 1 }], avantage: 0 },
@@ -160,7 +160,7 @@ describe('applyRecoveryDay — repos d’une nuit (LDB 16 l.92 ; LDB 18 l.294)',
     expect(hasCondition(c, 'extenue')).toBe(true);
   });
 
-  it('maladie : l’incubation se déclare à l’entretien quotidien et le malaise impose un Exténué « collant » (LDB 20 l.188)', () => {
+  it('maladie : l’incubation se déclare à l’entretien quotidien et le malaise impose un Exténué « collant » (LDB 20 l.182)', () => {
     // Infection Mineure : incubation 1 j, durée 5 j. E 40 → blessé Accessible (cible 60) réussi avec d100=10.
     const c = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-mineure', { incubation: enJours(1), duration: enJours(5) })!] });
     vivreUnJour(c, auxDes(deFixe(10)), () => {}); // jour 1 (cascade #T3) → symptômes déclarés → +1 Exténué (malaise)
@@ -191,7 +191,7 @@ describe('applyRecoveryDay — repos d’une nuit (LDB 16 l.92 ; LDB 18 l.294)',
     expect(c.wounds.current).toBe(11); // plafonné à max(12) − 1 munition logée
   });
 
-  it('maladie : un symptôme « blessé » bloque la guérison d’1 PB (LDB 20 l.110)', () => {
+  it('maladie : un symptôme « blessé » bloque la guérison d’1 PB (LDB 20 l.106)', () => {
     const base = hero({ wounds: blessuresDeBase(20, 4) }); // E 40 → BE 4 ; sans maladie
     dormir(base, REUSSI);
     const sick = hero({ wounds: blessuresDeBase(20, 4), diseases: [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(5) })!] });

@@ -147,7 +147,7 @@ export function faitsDeLEntretien(get: Get, set: Set, opts: OptionsDeLEntretien,
     notes: new Map() as Carnet,
     /** Les couverts. LDB 57 l.36 ; MyEdO/game#7129 */
     couverts: new Map() as Carnet,
-    /** La pitance des bêtes. AA 70 l.31 */
+    /** La pitance des bêtes. AA 70 l.29 */
     pitances: new Map() as Carnet,
     /** Leurs écuries. LDB 66 l.14 */
     ecuries: new Map() as Carnet,
@@ -192,7 +192,7 @@ export const veilleursDuLieu = (ent: Entretien, sceneId: string | undefined) => 
   const sceneDuLieu = sceneId === undefined ? undefined : sceneDuRegistre(sceneId);
   return sceneDuLieu ? veilleursDeLaScene({ ...ent.etat, scene: sceneDuLieu }) : [];
 };
-/** L'eau que donne le lieu `lieu`, sinon le pays. LDB 48 l.710 ; LDB 49 l.20 */
+/** L'eau que donne le lieu `lieu`, sinon le pays. LDB 48 l.708 ; LDB 49 l.20 */
 export const eauAuLieu = (ent: Entretien, lieu: IdDeLieu | undefined): boolean => (lieu === undefined ? undefined : eauDuLieu(ent.etat, lieu)) ?? ent.eauDuPays;
 export const assure = (ent: Entretien, h: Combatant): boolean => ent.assurees.has(ent.compagnieParHeros.get(h.id));
 /** Le membre `id` est-il nourri et logé par son travail le jour qui finit à la minute `borne` : il travaille depuis une

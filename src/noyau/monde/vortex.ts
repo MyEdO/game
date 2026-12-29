@@ -1,5 +1,5 @@
 /** L'ESPÉRANCE D'UN SORT QUI TOUCHE APRÈS SA POSE, pure : ce que valent pour son lanceur le premier déplacement de ses vortex vers
- *  chaque cap, et les groupes qu'il désigne. VDM 10 l.78-79 ; VDM 45 l.232 */
+ *  chaque cap, et les groupes qu'il désigne. VDM 10 l.78-79 ; VDM 45 l.230 */
 import { DIR8_ORDER, type Dir8 } from '../../geometry/dir8';
 import { porteeEnCases } from '../../engine/grid';
 import { echelleDe } from '../../geometry/grid';
@@ -43,7 +43,7 @@ export function meilleurCap(
   return { cap: mieux.item, valeur: mieux.value, cases: trajet(mieux.item, mieux.item).flatMap((c) => discTiles(c, rayon, c.z, echelle)) };
 }
 
-/** Un groupe désignable : son centre, et ceux que la Zone d'Effet couvre autour de lui. VDM 45 l.232 */
+/** Un groupe désignable : son centre, et ceux que la Zone d'Effet couvre autour de lui. VDM 45 l.230 */
 interface Groupe { centre: Combatant; couverts: readonly Combatant[] }
 
 /** De `groupes`, celui où le Sort `spell` vaut le plus pour `caster`, le premier à égalité ; `null` s'il n'y vaut rien. */
@@ -53,7 +53,7 @@ export function meilleurGroupe(caster: Combatant, spell: SpellData, groupes: rea
 }
 
 /** Ce que `caster` attend du Sort `spell`, qui touche après sa pose dans `rayon`, sous l'option de lancement qui vaut le
- *  plus (`option`) : sa valeur et les cases qu'il menace ; `aPortee` : qui il peut désigner. VDM 10 l.78 ; VDM 45 l.232 */
+ *  plus (`option`) : sa valeur et les cases qu'il menace ; `aPortee` : qui il peut désigner. VDM 10 l.78 ; VDM 45 l.230 */
 export function meilleurePose(
   caster: Combatant & Corps, spell: SpellData, rayon: number, presents: readonly Combatant[], aPortee: (c: Combatant) => boolean, scene: Scene | null, ctx: SpellEvalCtx, cat: Catalogue,
 ): { option?: string; valeur: number; cases: PartDeZone[] } {

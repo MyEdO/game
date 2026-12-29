@@ -52,7 +52,7 @@ export function passiveSection(ops: GameOp[] | undefined, title: string = t('cod
   return { title, layout: 'list', rows: mods.flatMap((o): CodexRow[] => (o.op === 'grantReverseToken' ? [{ t: 'text', text: humanizeInversionPassive(o, cat) }] : opRows([o], undefined, cat))) };
 }
 
-/** Références du Codex aux Compétences et Talents octroyés. LDB 10 l.467, l.745 */
+/** Références du Codex aux Compétences et Talents octroyés. LDB 10 l.465, l.741 */
 export function careerGrantSection(ops: GameOp[] | undefined, title: string = t('codex.describe.ajouteAVosCarrieres'), cat: Catalogue = catalogueDuProcessus()): CodexSection | null {
   const rows: CodexRow[] = (ops ?? []).flatMap((o): CodexRow[] => {
     if (o.op === 'grantCareerSkill') { const l = refLabel('skills', o.skill, undefined, cat); return [{ t: 'ref', category: 'skills', id: o.skill.id, label: statName(l), show: l }]; }

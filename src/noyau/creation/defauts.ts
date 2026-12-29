@@ -193,7 +193,7 @@ function fillTrappings(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRem
 }
 
 /** Le nom : tiré à la banque de la race (LDB 06 l.274-317 ; ADE II 08 l.226) ; « Aventurier » sans banque. Puis la prédiction de
- *  sa mort, quand son Talent l'ouvre. LDB 10 l.315 ; CRB 021 l.203 */
+ *  sa mort, quand son Talent l'ouvre. LDB 10 l.313 ; CRB 021 l.203 */
 function fillDetails(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplissage {
   if (d.label.trim()) {
     const tirage = tirageOffert(d, 'details', 'tirerLaDestinee', cat);

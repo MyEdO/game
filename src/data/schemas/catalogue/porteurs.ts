@@ -8,10 +8,10 @@ import { niveauAdapte } from './adaptations';
 import { competencesEchangeables, type PorteurDEchange } from './echanges';
 import { memoParIdentiteEtDeps } from '../../../lib/memoParIdentite';
 
-/** LDB 10 l.943 */
+/** LDB 10 l.939 */
 export const tailleDuTalent = (id: string, cat: Catalogue): SizeCategory | undefined => entreeDe('talents', id, cat)?.size;
 
-/** LDB 10 l.943 */
+/** LDB 10 l.939 */
 export function tailleDuProfil(p: {
   readonly size?: SizeCategory;
   readonly traits?: Parameters<typeof sizeFromProfile>[0];
@@ -20,7 +20,7 @@ export function tailleDuProfil(p: {
   return p.size ?? sizeFromProfile(p.traits, p.talents, (id) => tailleDuTalent(id, cat)) ?? 'moyenne';
 }
 
-/** LDB 10 l.943, #572 */
+/** LDB 10 l.939, #572 */
 export function speciesSize(sp: EntreeDuDataset<'species'>, cat: Catalogue): SizeCategory {
   const ids = sp.talents.filter((t): t is RefDesignee => 'id' in t && t.choix == null).map((t) => t.id);
   return sizeFromTalents(ids, (id) => tailleDuTalent(id, cat)) ?? 'moyenne';
@@ -70,7 +70,7 @@ export function genresDeLaCreature(creature: Pick<EntreeDuDataset<'creatures'>, 
   return genres;
 }
 
-/** La fiche `id` est-elle une des `creatures`, ou une créature de leur genre ? ZI 48 l.11 */
+/** La fiche `id` est-elle une des `creatures`, ou une créature de leur genre ? ZI 48 l.9 */
 export function estUneDesCreatures(id: string | undefined, creatures: readonly string[], cat: Catalogue): boolean {
   const creature = entreeDe('creatures', id, cat);
   return !!creature && [creature, ...genresDeLaCreature(creature, cat)].some((e) => creatures.includes(e.id));
@@ -139,7 +139,7 @@ type ProfilARecolter = Pick<EntreeDuDataset<'creatures'>, 'genre' | 'named' | 'h
 
 /** La rareté de récolte de `creature` : la sienne, sinon celle du plus proche de ses genres qui en dit une, « Unique » pour
  *  un individu nommé ; `null` quand elle, ou ce genre, ne se récolte pas ; `undefined` quand rien ne le dit.
- *  ZI 46 l.38, l.68-122 ; MyEdO/game#738 */
+ *  ZI 46 l.36, l.66-120 ; MyEdO/game#738 */
 export function rareteDeLaCreature(creature: ProfilARecolter, cat: Catalogue): z.infer<typeof harvestRaritySchema> | null | undefined {
   if (creature.harvest) return creature.harvest.rarity;
   for (const e of [creature, ...genresDeLaCreature(creature, cat)]) {
@@ -150,7 +150,7 @@ export function rareteDeLaCreature(creature: ProfilARecolter, cat: Catalogue): z
 }
 
 /** Le coût de la pitance de `creature` par semaine : la sienne, sinon celle du plus proche de ses genres qui en dit une.
- *  AA 70 l.31 */
+ *  AA 70 l.29 */
 export const pitanceDeLaCreature = (creature: Pick<EntreeDuDataset<'creatures'>, 'genre' | 'pitance'>, cat: Catalogue): z.infer<typeof moneySchema> | undefined =>
   (creature.pitance ?? genresDeLaCreature(creature, cat).find((e) => e.pitance)?.pitance)?.parSemaine;
 

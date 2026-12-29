@@ -1,6 +1,6 @@
 /**
  * Les Dégâts en plus qu'un Talent donne sans condition comptent une fois dans une attaque imprimée, créature et bloc de
- * scène, au coup joué comme à l'espérance de l'IA (MyEdO/game#7793). LDB 85 l.35 ; LDB 10 l.285 ; LDB 11 l.95 ; LDB 76 l.9
+ * scène, au coup joué comme à l'espérance de l'IA (MyEdO/game#7793). LDB 85 l.35 ; LDB 10 l.283 ; LDB 11 l.95 ; LDB 76 l.9
  */
 import { describe, expect, it } from 'vitest';
 import { expectedDamage } from './aiSpellValue';
@@ -64,7 +64,7 @@ describe.each([['la créature', engage], ['le bloc de scène', copie]] as const)
     ['Long Drong, épée (MDG 93) : 5 + 4 + 1', 56, [cogneur(1), tireur(1)], lame(10), 10],
     ['Long Drong, pistolet (MDG 93) : l’Indice oublie le bonus', 56, [cogneur(1), tireur(1)], tir(8, 'pistolet-de-test'), 9],
     ['Wolfgard Hohmann : 4 + 4, l’Indice oublie le bonus', 42, [cogneur(1)], lame(8), 9],
-    ['le cultiste de la Lune, arc long (ZI 33 l.57) : 4 + 4 + 2', 40, [tireur(2)], tir(10, 'arc-de-test'), 10],
+    ['le cultiste de la Lune, arc long (ZI 33 l.53) : 4 + 4 + 2', 40, [tireur(2)], tir(10, 'arc-de-test'), 10],
     ['un Indice qui ne compte qu’une part du bonus', 40, [cogneur(3)], lame(9), 11],
     ['un Indice sous Bonus de Force et arme', 40, [cogneur(1)], lame(6), 7],
     ['une arme sans Dégâts au catalogue', 40, [cogneur(2)], lame(9, 'relique-de-test'), 9],

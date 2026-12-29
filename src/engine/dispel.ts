@@ -8,7 +8,7 @@
  * par `assistedTest`. Ici : ÉNUMÉRER les sorts actifs (`sortsActifs`) et les RETIRER proprement à la dissipation (réversion des octrois via
  * `removeActiveEffects`) en rendant ce qui part, dont le noyau joue la fin (`flowAtExpiry`). Un Sort levé emporte ses
  * effets actifs (buffs/débuffs, traits octroyés, armes invoquées, ops `perRound`, contrecoups d'incantation, États PORTÉS
- * `passive`/`carried` — #1695, LDB 48 l.495) et les pions d'État qu'il a posés (`pionsLies.source`).
+ * `passive`/`carried` — #1695, LDB 48 l.493) et les pions d'État qu'il a posés (`pionsLies.source`).
  */
 import type { ActiveEffect, Combatant, ConditionInstance } from './types';
 import type { Applique } from './faits';
@@ -127,12 +127,12 @@ export interface EffetsRetires {
  *  des octrois via `removeActiveEffects`, comme l'expiration naturelle) et ses pions d'État, hors ceux qu'un verrou tient, le sien compris ;
  *  une créature qu'il a invoquée échoit sur l'heure (`purgeExpiredSummons`).
  *  Couture UNIQUE de la Dissipation et de l'op `leverLEffetDurable{sort}`. Rend, par combattant nettoyé, les effets retirés,
- *  dont l'appelant joue la fin (`flowAtExpiry`) (LDB 46 l.163 ; VDM 51 l.282). `recueil` reçoit, par porteur, la fin de
+ *  dont l'appelant joue la fin (`flowAtExpiry`) (LDB 46 l.163 ; VDM 51 l.280). `recueil` reçoit, par porteur, la fin de
  *  chaque effet puis ses États qui partent avec le Sort (#1695), que l'appelant verse à son journal. */
 export function dissipateSpell(combatants: Combatant[], spellId: string, casterId: string | undefined, recueil: Applique, cat: Catalogue = catalogueDuProcessus()): EffetsRetires[] {
   return combatants.flatMap((porteur) => {
     if (porteur.summon?.spellId === spellId && (casterId === undefined || porteur.summon.byId === casterId)) porteur.summon.expiresAtRound = 0;
-    const tenus = new Set(porteur.conditions.filter((inst) => isConditionLocked(inst, porteur, cat)).map(({ id }) => id)); // LDB 48 l.353
+    const tenus = new Set(porteur.conditions.filter((inst) => isConditionLocked(inst, porteur, cat)).map(({ id }) => id)); // LDB 48 l.351
     return retirer(porteur, (e) => isFromSpell(e, spellId, casterId), recueil, cat, (local) => retirerLesPions(porteur, (p, inst) => !tenus.has(inst.id) && pionLeveAvecLeSort(p, inst, porteur, spellId, casterId, cat), local, cat));
   });
 }

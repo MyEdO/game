@@ -1,6 +1,6 @@
 /**
  * Les Talents à usage par séance, joués au banc sur des Talents de fixture : le Test sans modificateur négatif
- * (CRB 021 l.652), la réussite d'office contre une menace (CRB 021 l.514 ; LDB 10 l.1016-1020), l'objet prévu
+ * (CRB 021 l.652), la réussite d'office contre une menace (CRB 021 l.514 ; LDB 10 l.1012-1016), l'objet prévu
  * (CRB 021 l.740 ; LDB 10) et les Blessures guéries en plus (CRB 021 l.534). #7376
  */
 import { poserLIssue, soinTenu, validerLeSoin } from './soin.testkit';
@@ -248,7 +248,7 @@ describe('un porteur qu’aucun siège ne tient use de ses Talents de lui-même'
     expect(jeter(p, -2).sources ?? []).toEqual([]);
   });
 
-  it('le Test qui prend l’usage prend aussi l’effet de son prochain Test (VDM 33 l.205)', () => {
+  it('le Test qui prend l’usage prend aussi l’effet de son prochain Test (VDM 33 l.203)', () => {
     const p = pnj({ talents: [{ talentId: TALENT, times: 1 }], activeEffects: [{ label: 'Essai', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'testMod', amount: 2, unite: 'dr', characteristic: 'force', usage: 'prochain' }] }] as never });
     const b = seul(catAvec(SANS_MALUS), heros({ talents: [] }));
     b.setState({ party: [b.getState().party[0], p] });

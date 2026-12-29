@@ -14,7 +14,7 @@ const sommeDesBonus = (hero: PorteurDeTalents, termes: readonly { bonusOf: CharK
   termes.reduce((n, { bonusOf }) => n + bonus(caracDeProfil(hero, bonusOf, cat)), 0);
 
 /** Le nombre de prises que permet le Maxi : du Talent, ou de sa spécialisation `spec` quand il se prend une fois par
- *  spécialisation, celles des autres déduites de la somme qui les borne. LDB 06 l.90 ; LDB 07 l.47 ; LDB 10 l.17-18, l.705 ; AA 86 l.55, l.71 ;
+ *  spécialisation, celles des autres déduites de la somme qui les borne. LDB 06 l.90 ; LDB 07 l.47 ; LDB 10 l.17-18, l.701 ; AA 86 l.55, l.69 ;
  *  CRB 021 l.13 ; DPG 21 l.165-173. */
 export function talentMaxById(
   hero: PorteurDeTalents,
@@ -48,7 +48,7 @@ const parSpecialisation = (max: EntreeDuDataset<'talents'>['max'] | undefined) =
   (max != null && typeof max === 'object' && 'parSpecialisation' in max ? max : undefined);
 
 /** Les prises que compte le prix de la suivante : celles de la spécialisation `spec` quand elle seule borne le Talent,
- *  sinon toutes. LDB 07 l.105, l.156 ; LDB 10 l.17-18, l.548 ; LDB 46 l.180 ; CRB 021 l.13 */
+ *  sinon toutes. LDB 07 l.105, l.156 ; LDB 10 l.17-18, l.546 ; LDB 46 l.180 ; CRB 021 l.13 */
 export function talentAcquisitions(
   hero: Pick<PorteurDeTalents, 'talents'>,
   talentId: string,
@@ -70,7 +70,7 @@ export function interditALEspece(porteur: Pick<Combatant, 'species'>, quoi: 'ski
     || (entreeDe('species', porteur.species, cat)?.interdits?.[dataset].some((r) => refCouvre(r, ref)) ?? false);
 }
 
-/** Le Talent de `hero` qui prédit sa mort, et ce qu'il en fait ; `undefined` sans lui. LDB 10 l.315 ; CRB 021 l.203 */
+/** Le Talent de `hero` qui prédit sa mort, et ce qu'il en fait ; `undefined` sans lui. LDB 10 l.313 ; CRB 021 l.203 */
 export function talentDeDestinee(hero: Pick<PorteurDeTalents, 'talents'>, cat: Catalogue = catalogueDuProcessus()) {
   for (const { talentId, times } of hero.talents ?? []) {
     const destinee = entreeDe('talents', talentId, cat)?.destinee;
@@ -79,17 +79,17 @@ export function talentDeDestinee(hero: Pick<PorteurDeTalents, 'talents'>, cat: C
   return undefined;
 }
 
-/** La mort que le Talent `talentId` de `hero` lui prédit en toutes lettres. LDB 10 l.315 ; CRB 021 l.203 */
+/** La mort que le Talent `talentId` de `hero` lui prédit en toutes lettres. LDB 10 l.313 ; CRB 021 l.203 */
 export const predictionDuTalent = ({ destinee }: Pick<Combatant, 'destinee'>, talentId: string, cat: Catalogue): string | undefined =>
   (destinee?.nature === 'convenue' && entreeDe('talents', talentId, cat)?.destinee ? destinee.texte : undefined);
 
-/** La prédiction qu'écrivent les Talents `ecrits` d'un profil ou d'une fiche, au porteur qui en naît. LDB 10 l.315 ; CRB 021 l.203 */
+/** La prédiction qu'écrivent les Talents `ecrits` d'un profil ou d'une fiche, au porteur qui en naît. LDB 10 l.313 ; CRB 021 l.203 */
 export function predictionEcrite(ecrits: readonly { prediction?: string }[]): Pick<Combatant, 'destinee'> {
   const texte = ecrits.find((t) => t.prediction !== undefined)?.prediction;
   return texte === undefined ? {} : { destinee: { nature: 'convenue', texte } };
 }
 
-/** Le porteur a-t-il atteint le Maxi du Talent, ou celui de sa spécialisation `spec` (`talentMaxById`) ? LDB 10 l.18, l.570 ; DPG 21 l.49 */
+/** Le porteur a-t-il atteint le Maxi du Talent, ou celui de sa spécialisation `spec` (`talentMaxById`) ? LDB 10 l.18, l.568 ; DPG 21 l.49 */
 export function talentMaxReached(
   hero: PorteurDeTalents,
   talentId: string,

@@ -16,7 +16,7 @@ const extenue = (c: Combatant) => entreeDeFait(c, { genre: 'etat', cible: c.id, 
 
 /** #4574 G1 : un État posé ou retiré se dit par son fait, jamais par une ligne qui le redit. */
 describe('un État échu ou soigné se dit par son fait', () => {
-  it('un État de sort à son dernier Round sort tout entier, dit par son fait, puis sa suite de sortie (LDB 47 l.311 ; LDB 16 l.129)', () => {
+  it('un État de sort à son dernier Round sort tout entier, dit par son fait, puis sa suite de sortie (LDB 47 l.309 ; LDB 16 l.129)', () => {
     const c = combattantDeTest({ label: 'X' });
     poserLEtat(c, 'sonne', 2, cat, { duree: { roundsLeft: 1 } });
     const dits = tickDurations(c, cat).journal.filter((e) => e.sorte === 'fait');

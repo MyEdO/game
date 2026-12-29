@@ -45,9 +45,7 @@ SLURD LE MAJORDOME – DOMESTIQUE HUMAIN (ARGENT 1)
 
 **Compétences :** Discrétion (Urbaine) 34, Esquive 35, Perception 27, Résistance 34
 
-**Talents** : Destinée (*La Mort appelle ceux dont les battements vitaux flanchent*), Insignifiant, Savoir-vivre (Serviteur) **Traits** : Arme (Main griffue) +4, Mutation (Main griffue) **Possessions :** livrée tachée et sale, avec une cravate jaune
-
-décolorée
+**Talents** : Destinée (*La Mort appelle ceux dont les battements vitaux flanchent*), Insignifiant, Savoir-vivre (Serviteur) **Traits** : Arme (Main griffue) +4, Mutation (Main griffue) **Possessions :** livrée tachée et sale, avec une cravate jaune décolorée
 
 ### **48. Le balcon**
 

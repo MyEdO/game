@@ -46,7 +46,7 @@ it('un Sort d’Arcane commun le court chez un nécromancien, pas chez un sorcie
   expect(CONTRECOUPS(mage('feu', 'feu'), commun)).toEqual([[], []]);
 });
 
-it('une source de Dhar aide la seule Focalisation (Dhar), du DR que la scène écrit, borné de 1 à 3 (EDOC 098 l.48)', () => {
+it('une source de Dhar aide la seule Focalisation (Dhar), du DR que la scène écrit, borné de 1 à 3 (EDOC 098 l.46)', () => {
   const dr = (test: 'incantation' | 'focalisation', canal: string, domaine: string, ecrit?: number) =>
     lignesDuTestDeMagie(avec(canal), test, 'toujours', { spell: sort(domaine)!, env: { phenomena: [{ id: 'source-de-dhar', ...(ecrit === undefined ? {} : { dr: ecrit }) }] } }, cat)
       .filter((l) => l.ref?.category === 'arcanePhenomena').map((l) => l.dr);

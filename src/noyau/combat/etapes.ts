@@ -128,7 +128,7 @@ export function aUneActionADonner(battle: BattleState, c: Combatant): boolean {
 /** L'Action de chacun de `payeurs` : l'actif paie par son tour (`markActed`), ou par son Mouvement quand l'action
  *  `source` coûte le Mouvement (`coutDeLAction`) ; un combattant sans tour propre, par son engagement du Round sur sa coque
  *  (`crewActed`) ; un autre, par l'Action de son tour à venir (op `loseTurn`). Rend les faits du journal.
- *  LDB 13 l.23, l.106 ; LDB 12 l.189 ; MDG 72 l.32, l.48 ; VDM 10 l.139 ; LDB 10 l.364 */
+ *  LDB 13 l.23, l.106 ; LDB 12 l.189 ; MDG 72 l.32, l.48 ; VDM 10 l.139 ; LDB 10 l.362 */
 export function payerLesActions(get: Get, set: SetFn, aPayer: readonly string[], source: EffectSource | undefined): Applique {
   const battle = get().battle;
   if (!battle) {
@@ -236,7 +236,7 @@ function rechargerSansTest(get: Get, set: SetFn, porteur: Combatant, arme: Weapo
 
 /** Applique la recharge jetée `step` : cumul du Test étendu (`progresDeRecharge`), Avantage d'Évaluer du jeteur, et
  *  l'Action du porteur et des participants, l'aidant exempté hors `recharge-aidant-depense-son-action`
- *  (`finirLaRecharge`). LDB 62 l.333 ; LDB 13 l.106 (arbitrage #3595) ; AA 86 l.9, l.89 ; MDG 58 l.27 */
+ *  (`finirLaRecharge`). LDB 62 l.333 ; LDB 13 l.106 (arbitrage #3595) ; AA 86 l.9, l.85 ; MDG 58 l.27 */
 export function appliquerLaRecharge(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
   const battle = garanti(get().battle, step.id, 'combat de la recharge');
@@ -280,7 +280,7 @@ export function leverLeSort(get: Get, set: SetFn, porteurs: readonly Combatant[]
 /** Le contexte du jet naturel de Focalisation de `spell` par `lanceur` : la mer, la magie du lieu, ses lignes et leur somme
  *  (`castContextMods` sans cible, Vents Tourbillonnants), et les sources d'Avantage du lieu (`sourcesDeFocalisation`). Lu par
  *  l'étape (`etapeDeFocalisation`), et avant le dé (`jete` faux : les seuls Vents que `lanceur` a perçus) par l'estimation de
- *  l'IA (`buildAiInput`). LDB 48 l.203, l.688 ; LDB 46 l.182-192 ; CRB 070 l.71 */
+ *  l'IA (`buildAiInput`). LDB 48 l.201, l.686 ; LDB 46 l.182-192 ; CRB 070 l.71 */
 export function jetNaturelDeFocalisation(
   s: Jeu, lanceur: Combatant, spell: SpellLike, cat: Catalogue, jete = true, rituel?: RituelEnCours,
 ): { sea: ReturnType<typeof seaMagicContext>; env: MagieDuTest; mods: ModLine[]; extraMod: number; sources: LigneDeSource[] } {

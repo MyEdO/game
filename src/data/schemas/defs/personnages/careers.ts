@@ -63,7 +63,7 @@ const doc = document(
     sansDevoirsDuPouvoir: ref('regleOptionnelle').optional(),
     /** DPG 20 l.231-237 */
     sansProtection: ref('regleOptionnelle').optional(),
-    /** MSRC 61 l.179 */
+    /** MSRC 61 l.177 */
     ascension: z.literal(true).optional(),
     /** Ce qui précède les Revenus que le héros tire de sa carrière, joué l'Activité acceptée (`prendreApresLeTirage`).
      *  Salzenmund 71 l.69 */

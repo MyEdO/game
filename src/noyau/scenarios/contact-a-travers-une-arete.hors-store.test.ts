@@ -203,7 +203,7 @@ describe('#4105 — coins et arêtes que la vue traverse (courDeFerme)', () => {
 });
 
 /** #4105 lot 3 : décision de Clément du 2026-11-13 (commentaire 6861489526), « Non, pas de coup ». Herse posée sur
- *  l'arête libre de `courDeFerme`, entre `COUR.enHaut` et `COUR.enBas`. LDB 13 l.114 ; AA 76 l.35. */
+ *  l'arête libre de `courDeFerme`, entre `COUR.enHaut` et `COUR.enBas`. LDB 13 l.114 ; AA 76 l.33. */
 describe('#4105 lot 3 — la herse baissée sépare pour le corps à corps', () => {
   const HAUT = COUR.enHaut, BAS = COUR.enBas;
   const ARC = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 48, reload: 0, qualities: [], uid: 'arc', loaded: true } as unknown as Weapon;

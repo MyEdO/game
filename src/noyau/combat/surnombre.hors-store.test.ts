@@ -97,7 +97,7 @@ describe('le cavalier subit le Surnombre par le lien de sa seule monture, omis u
   });
 });
 
-describe('le bouclier du binôme couvre en défense, sauf quand son porteur vient d’en frapper (ZI 44 l.57 ; CRB 087 l.40)', () => {
+describe('le bouclier du binôme couvre en défense, sauf quand son porteur vient d’en frapper (ZI 44 l.55 ; CRB 087 l.40)', () => {
   const BOUCLIER: Weapon = { label: 'Bouclier', type: 'melee', shield: true, damage: { plusBF: true, flat: 1 }, qualities: [], trappingId: 'bouclier-du-binome', uid: 'b' };
   const ARME: Weapon = { label: 'Arquebuse', type: 'distance', damage: { plusBF: false, flat: 9 }, qualities: [], bouclierDEquipe: { id: 'bouclier-du-binome' }, uid: 'a' };
   const binome = (porteur: Partial<Combatant> = {}) => {

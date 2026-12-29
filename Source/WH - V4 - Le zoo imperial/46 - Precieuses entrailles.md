@@ -6,9 +6,7 @@
 
 – Sorge Krause
 
-Al'exception notable des dragons et de leurs légendaires trésors, la plupart des bêtes féroces qui peuplent le Vieux Monde ne gardent pas des
-
-coffres entiers de butin dans leur tanière. Toutefois, quelques créatures sont assez intelligentes pour comprendre qu'amasser des richesses permet d'attirer plus de proies. Elles sont souvent bien plus rusées et dangereuses que la majorité des monstres que les aventuriers pourraient rencontrer.
+Al'exception notable des dragons et de leurs légendaires trésors, la plupart des bêtes féroces qui peuplent le Vieux Monde ne gardent pas des coffres entiers de butin dans leur tanière. Toutefois, quelques créatures sont assez intelligentes pour comprendre qu'amasser des richesses permet d'attirer plus de proies. Elles sont souvent bien plus rusées et dangereuses que la majorité des monstres que les aventuriers pourraient rencontrer.
 
 En règle générale, si vous parvenez à tuer une créature redoutable, les possessions de leurs précédentes victimes pourront être pillées directement sur leurs cadavres... à condition d'avoir l'estomac bien accroché. Dans tous les cas, il est peu probable que quelqu'un fasse ainsi fortune. Il est rare que les personnes qui voyagent avec de l'or et des pierres précieuses partent se faire dévorer dans des cols de montagne isolés, loin des sentiers fréquentés ou au plus profond des forêts du Vieux Monde, là où rodent habituellement les monstres.
 

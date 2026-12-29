@@ -417,7 +417,7 @@ export function refusDePorter(c: Combatant, uid: string, cat: Catalogue = catalo
 
 /** Pourquoi la possession `p` ne peut pas porter son objet `it` : une bête qui ne tient pas son sac (`tientSonSac`) ne porte
  *  que ce qui est né avec elle, l'armure de monture et ce qui n'est ni une arme ni porté sur soi (`isWearable`) ; une pièce au
- *  mécanisme bloqué (`refusDuMecanisme`). AA 70 l.48 ; ADE3 27 l.28 ; #6267 */
+ *  mécanisme bloqué (`refusDuMecanisme`). AA 70 l.46 ; ADE3 27 l.28 ; #6267 */
 export function refusDePorterDeLaPossession(p: Possession, it: ItemInstance, cat: Catalogue): RaisonDuRefus | null {
   const surUnePersonne = isWearable(it, cat) || it.kind === 'melee' || it.kind === 'distance';
   if (p.nature === 'bete' && !tientSonSac(p, cat) && surUnePersonne && !itemCapability(it, 'armureDeMonture') && it.possessionDeDepart !== p.uid) {
@@ -461,7 +461,7 @@ const tablesDEssayage = (cat: Catalogue): ReadonlyMap<string, TableStepDef> =>
 /** Équipe (`porte`) ou déséquipe un objet de son PORTEUR (héros de `party` OU possession de `possessions`, doctrine
  *  « porteur unique » #614/#620) ; rejoué, il ne change rien — un héros recalcule aussi ses armes/armure actives
  *  (`recomputeLoadout`, réservé aux Combatant : une possession n'a pas de loadout d'arme), et essaie d'abord l'armure faite
- *  pour un autre (`essayerLArmure`) ; le refus d'une possession est celui de `refusDePorterDeLaPossession`, un homme de main s'équipe seul (`refusDEquiperLHomme`). Une arme se tient en main par `garnirLaPanoplie`. ADE3 22 l.11 ; AA 70 l.48 */
+ *  pour un autre (`essayerLArmure`) ; le refus d'une possession est celui de `refusDePorterDeLaPossession`, un homme de main s'équipe seul (`refusDEquiperLHomme`). Une arme se tient en main par `garnirLaPanoplie`. ADE3 22 l.11 ; AA 70 l.46 */
 export function equiperLObjet(get: Get, set: Set, uid: string, porte: boolean): void {
   if (refuseSi(get, set, (s) => refusDInventaire(s))) return;
   const carrierId = porte ? porteurDuGroupe(get, set, uid) : porteurQuiSEnDefait(get, set, uid);
@@ -543,7 +543,7 @@ function applyStow(
 }
 
 /** Pourquoi `porteurId` ne retire pas l'objet `uid` du hors du monde (`ItemInstance.horsDuMonde`), `null` s'il l'en retire : le sort qui l'y a
- *  rangé le rend seul (`parLeSort`) ; en combat, c'est l'Action de son tour (`etatDeLaBarre`, `action-libre`). VDM 51 l.246 ; ISS 11 l.31 */
+ *  rangé le rend seul (`parLeSort`) ; en combat, c'est l'Action de son tour (`etatDeLaBarre`, `action-libre`). VDM 51 l.244 ; ISS 11 l.31 */
 export function refusDeRetirerDuHorsDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>, uid: string, porteurId: string): RaisonDuRefus | null {
   const objet = actorIn(s, porteurId)?.items?.find((i) => i.uid === uid);
   if (objet?.horsDuMonde?.parLeSort) return refusHorsDuMonde(objet, catalogueDu(s));
@@ -556,7 +556,7 @@ export function refusDeRetirerDuHorsDuMonde(s: Jeu & Partial<CatalogueDeLaPartie
   return offre.ok ? null : offre.reason!;
 }
 
-/** Retire du hors du monde l'objet `uid` de `porteurId`, avec ce qu'il contient. VDM 51 l.246 ; ISS 11 l.31 */
+/** Retire du hors du monde l'objet `uid` de `porteurId`, avec ce qu'il contient. VDM 51 l.244 ; ISS 11 l.31 */
 function retirerDuHorsDuMonde(get: Get, set: Set, uid: string, porteurId: string): void {
   if (refuseSi(get, set, (s) => refusDeRetirerDuHorsDuMonde(s, uid, porteurId))) return;
   let msg: EntreeDuJournal | null = null;
@@ -975,7 +975,7 @@ export function acheterLaCompetence(get: Get, set: Set, heroId: string, skill: R
   jouerAchatDeProgression(get, set, { verbe: 'acheterLaCompetence', args: [heroId, skill] });
 }
 
-/** LDB 09 l.40, l.44 ; LDB 10 l.70, l.745, l.891 ; CRB 021 l.566, l.744 */
+/** LDB 09 l.40, l.44 ; LDB 10 l.70, l.741, l.887 ; CRB 021 l.566, l.744 */
 function resoudreAchatDeCompetence(s: EtatDAvancement, heros: Combatant, skill: RefDesignee): ResolutionDAchat {
   const cat = catalogueDu(s);
   const { id: skillId, spec } = skill;
@@ -1106,7 +1106,7 @@ function resoudreAbandonDeTalent(heros: Combatant, talent: RefDesignee, cat: Cat
   };
 }
 
-/** LDB 07 l.93, l.103, l.105 ; LDB 10 l.715 ; CRB 045 l.58-62 */
+/** LDB 07 l.93, l.103, l.105 ; LDB 10 l.711 ; CRB 045 l.58-62 */
 function resoudreAchatDeTalent(heros: Combatant, talent: RefDesignee, cat: Catalogue): ResolutionDAchat {
   const { id: talentId, spec } = talent;
   const ctx = contexteDeCarriere(heros, heros.career ?? '', heros.careerLevel ?? 1, cat);
@@ -1132,7 +1132,7 @@ function resoudreAchatDeTalent(heros: Combatant, talent: RefDesignee, cat: Catal
   return { heros: clone, cout: r.cost, acquis: faitDAcquis(clone, { quoi: 'talent', talent, ...(sortsOfferts > 0 ? { sortsOfferts } : {}) }, false) };
 }
 
-/** LDB 46 l.14-20 ; LDB 10 l.705-709, l.715 ; ACE 93 l.55 ; VDM 82 l.104 ; CRB 021 l.115-121 */
+/** LDB 46 l.14-20 ; LDB 10 l.701-705, l.711 ; ACE 93 l.55 ; VDM 82 l.104 ; CRB 021 l.115-121 */
 function resoudreAchatDuSort(s: EtatDAvancement, heros: Combatant, cle: string, opts: OptionsDAchat): ResolutionDAchat {
   const cat = catalogueDu(s);
   const conditions = { ...opts, maitre: maitreDuPorteur(s, heros.id) };
@@ -1183,7 +1183,7 @@ export function acheterLaComposante(get: Get, set: Set, heroId: string, spellId:
 const COMPOSANT_D_INCANTATION = 'composant-d-incantation';
 
 /** Coût d'un composant de `hero` pour le Sort `sp`, au Domaine où il le lance (`domaineDuLancement`), par la règle en vigueur (`composant`) : la part du NI en pistoles d'argent, ou le
- *  prix d'un Sort au NI 0 ; celui que dit son Domaine (`composant.prix`), ou le NI en sous de cuivre (`composant.prixAuNi`). LDB 46 l.116 ; LDB 47 l.309 ;
+ *  prix d'un Sort au NI 0 ; celui que dit son Domaine (`composant.prix`), ou le NI en sous de cuivre (`composant.prixAuNi`). LDB 46 l.116 ; LDB 47 l.307 ;
  *  LDB 49 l.5 ; CRB 070 l.45 ; CRB 072 l.11, l.81 */
 function coutDuComposant(hero: Combatant, sp: EntreeDuDataset<'spells'>, cat: Catalogue): Money {
   const composant = entreeDe('domains', domaineDuLancement(hero, sp, cat), cat)?.composant;
@@ -1258,12 +1258,12 @@ export function designerLObjet(get: Get, set: Set, uid: string, designe: string)
   get().ecrireAuJournal(entreeDeFait(hero, { genre: 'designation', cible: hero.id, camp: campOf(hero), valeur: 0, designe: auDomaine ? { quoi: 'domaine', objet: objetTenu(it), domaine: { id: designe } } : { quoi: 'composant', objet: objetTenu(it), sort: { id: designe } } }));
 }
 
-/** Les doses de poison que porte `hero` et que son objet `solvant` peut recevoir. ZI 47 l.115 */
+/** Les doses de poison que porte `hero` et que son objet `solvant` peut recevoir. ZI 47 l.113 */
 export const dosesAVerser = (hero: Combatant, solvant: ItemInstance, resolveTrapping: TrappingResolver): ItemInstance[] =>
   (hero.items ?? []).filter((i) => i.uid !== solvant.uid && !i.destroyed && estUnPoison(ficheDObjetPorte(i, resolveTrapping)));
 
 /** Pourquoi `hero` ne peut pas verser une dose dans son objet `solvant`, ou, `doseUid` nommée, pourquoi pas celle-là.
- *  ZI 47 l.115-117 */
+ *  ZI 47 l.113-115 */
 export function refusDeVerser(hero: Combatant, solvant: ItemInstance, doseUid: string | undefined, resolveTrapping: TrappingResolver): RaisonDuRefus | null {
   const horsDEtat = refusHorsDEtatDAgir(hero);
   if (horsDEtat) return horsDEtat;
@@ -1274,7 +1274,7 @@ export function refusDeVerser(hero: Combatant, solvant: ItemInstance, doseUid: s
 }
 
 /** Le héros qui porte le solvant `uid` y verse une dose de son poison `doseUid` : le solvant devient l'antidote de ce
- *  poison (`ItemInstance.spec`), la dose et le solvant nu partent. ZI 47 l.115 */
+ *  poison (`ItemInstance.spec`), la dose et le solvant nu partent. ZI 47 l.113 */
 export function verserLaDose(get: Get, set: Set, uid: string, doseUid: string): void {
   if (refuseSi(get, set, refusDInventaire)) return;
   const heroId = herosPorteur(get, set, uid);
@@ -1337,7 +1337,7 @@ const refusDeNourrir = (objet: ItemInstance, cat: Catalogue): RaisonDuRefus | nu
 const LONGUEUR_DE_LA_DESTINEE = 300;
 const normaliserLeTexteDeLaDestinee = (texte: string): string => texte.trim().normalize('NFC');
 
-/** LDB 10 l.315 ; CRB 021 l.203 ; CRB 047 l.53 */
+/** LDB 10 l.313 ; CRB 021 l.203 ; CRB 047 l.53 */
 function refusDuHerosDeLaDestinee(heros: Combatant | undefined, cat: Catalogue): RaisonDuRefus | null {
   return heros && !heros.dead && talentDeDestinee(heros, cat) ? null : { motif: 'inapteALaDestinee' };
 }
@@ -1363,7 +1363,7 @@ export interface GestesDeLaDestinee {
   decision: { accepter: GesteFermable; refuser: GesteFermable } | null;
 }
 
-/** LDB 10 l.315 ; CRB 021 l.203 */
+/** LDB 10 l.313 ; CRB 021 l.203 */
 export function gestesDeLaDestinee(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string): GestesDeLaDestinee | null {
   const heros = placeDuHeros(s, heroId)?.heros;
   if (!heros || heros.dead || !talentDeDestinee(heros, catalogueDu(s))) return null;
@@ -1409,7 +1409,7 @@ export function ecrireLHistorique(get: Get, set: Set, heroId: string, patch: Par
   if (hero) persisterLeHeros(hero, catalogueDu(get()));
 }
 
-/** Tire la prédiction du héros `heroId` à la table de son Talent. LDB 10 l.315 ; CRB 021 l.203 */
+/** Tire la prédiction du héros `heroId` à la table de son Talent. LDB 10 l.313 ; CRB 021 l.203 */
 function tirerLaDestinee(get: Get, set: Set, heroId: string): void {
   const s = get();
   const heros = placeDuHeros(s, heroId)?.heros;
@@ -1833,7 +1833,7 @@ function verserLaRichesse(get: Get, set: Set, heros: Combatant, montant: Money):
   return entreeDeFait(heros, faitDArgent(heros, toBrass(montant)), { libelle: t('pf.richesseDeDepart') });
 }
 
-/** Le genre du dé d'une dotation d'un héros engagé. LDB 06 l.258 ; EDOC 145 l.378 ; #7589 */
+/** Le genre du dé d'une dotation d'un héros engagé. LDB 06 l.258 ; EDOC 145 l.376 ; #7589 */
 const DOTATION_DE_L_ENGAGE = 'dotationDeLEngage';
 
 /** Le genre du choix de l'allié qui disparaît (`perdreUnAllie`). Lustria 83 l.116 */
@@ -1927,7 +1927,7 @@ export const TABLES = {
 
 /** L'offrande d'un acte qui la vaut, un recrutement (`recruterLeHeros`) ou une prise de lieu (`tourDeCampagne/`), posée
  *  au niveau courant de chaque héros vivant de `heros` dont la carrière courante porte l'ascension (`CareerData.ascension`,
- *  `Combatant.offrandeAuNiveau`). MSRC 61 l.179 */
+ *  `Combatant.offrandeAuNiveau`). MSRC 61 l.177 */
 export function poserLOffrande(get: Get, set: Set, heros: readonly Combatant[]): void {
   const cat = catalogueDu(get());
   const porteurs = heros.filter((h) => !h.dead && entreeDe('careers', h.career, cat)?.ascension === true).map((h) => h.id);

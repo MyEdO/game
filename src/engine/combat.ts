@@ -245,7 +245,7 @@ import { garanti } from '../lib/garanti';
 
 /** Jet de la seconde frappe du Maniement de deux armes : le lancer du tableau des Critiques que la Blessure critique
  *  infligée a tiré (`lancerDuTableau`, gardé par la porte quand il se tire deux fois) ; sans lui, le dé qui reste à lancer :
- *  celui de la table ; sans Localisation (objet inanimé, `isInanimate`), celui du Test. LDB 10 l.773 ;
+ *  celui de la table ; sans Localisation (objet inanimé, `isInanimate`), celui du Test. LDB 10 l.769 ;
  *  LDB 18 l.53 ; #1595 c.6229550544 ; #1667. */
 export function lancerDeLaSecondeMain(
   touche: Pick<AttackResult, 'critical' | 'lancerDuTableau' | 'critLocation' | 'location'>,
@@ -424,7 +424,7 @@ export function combatValueMods(c: Combatant, kind: 'melee' | 'distance', weapon
 export function combatValueModParts(c: Combatant, kind: 'melee' | 'distance', weapon: Weapon | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
   if (weapon?.resolveChar) return []; // carac BRUTE (ADE II 29 l.124) : aucun mod de Test char-qualifié
   const charKey = kind === 'melee' ? 'capacite-de-combat' : 'capacite-de-tir';
-  // Le bonus d'une arme ne vaut qu'aux coups portés avec elle. VDM 78 l.54
+  // Le bonus d'une arme ne vaut qu'aux coups portés avec elle. VDM 78 l.52
   const autreArme = (l: ModLine) => l.ref?.category === 'trappings' && l.ref.id !== weapon?.trappingId && c.weapons.some((w) => w.trappingId === l.ref!.id);
   return [
     ...skillModParts(c, { id: weaponSkillId(kind), ...(weapon?.subType ? { spec: weapon.subType } : {}) }, undefined, cat).filter((l) => !autreArme(l)),
@@ -678,7 +678,7 @@ export interface RollBreakdown extends JetPose {
   second?: SecondReadLine;
 }
 
-/** Ce qui ôte au coup toute prise sur sa cible : MDG 68 l.41, l.49 ; ADE II 29 l.187, l.191 ; LDB 85 l.98, l.278 ; LDB 47 l.358 ;
+/** Ce qui ôte au coup toute prise sur sa cible : MDG 68 l.41, l.49 ; ADE II 29 l.187, l.191 ; LDB 85 l.98, l.278 ; LDB 47 l.356 ;
  *  LDB 85 l.134 ; LDB 85 l.174, CRB 115 l.142 ; LDB 14 l.157 ; LDB 62 l.76, AA 78 l.58, #4202 ; CRB 025 l.25, #6166 ; VDM 69 l.50. */
 export type SansPrise = 'coque-bloquee' | 'structure-immune' | 'sauvegarde' | 'bouclier-anti-fleches' | 'ethere' | 'immunite' | 'empoignade' | 'sans-degats' | 'destin' | 'renvoi';
 
@@ -753,14 +753,14 @@ export interface AttackResult {
    *  LDB 18 l.17 ; AA 45 l.21 ; LDB 63 l.30. */
   critiques?: number;
   /** Dé nu du tableau des Critiques du Coup Critique de CE coup (`critiqueDie`), quand une table l'a tiré.
-   *  LDB 10 l.773 ; LDB 18 l.53. */
+   *  LDB 10 l.769 ; LDB 18 l.53. */
   lancerDuTableau?: number;
   /** #1595 c.6221792068 Q2. */
   sansPrise?: SansPrise;
   /** Les incidents du coup que le journal dit avec lui (`coupApplique`), posés par les modifiers de touche et la
    *  cause du coup. LDB 14 l.104, l.114. */
   incidents?: readonly IncidentDuCoup[];
-  /** SAUVEGARDE « 1d10 ≥ Indice » de CE coup, DÉCIDÉE (LDB 85 l.98, LDB 85 l.278, LDB 47 l.410) — posée
+  /** SAUVEGARDE « 1d10 ≥ Indice » de CE coup, DÉCIDÉE (LDB 85 l.98, LDB 85 l.278, LDB 47 l.408) — posée
    *  par la porte (étape de dé), jamais par le moteur. Sa présence dit que le dé est tombé : le registre
    *  de touche APPLIQUE l'issue au lieu d'en redemander un, et un coup qui repasse par le registre après
    *  une autre fenêtre (Déviation) ne rejoue pas la sauvegarde. */
@@ -812,7 +812,7 @@ export interface AttackResult {
   /** Les Défauts d'armure que l'attaquant ignore avec l'arme du coup (`defautsIgnoresDe`). CRB 021 l.676 */
   defautsIgnores?: readonly string[];
   /** La touche n'est pas portée par un Test d'attaque de son auteur : frappe passive du défenseur, portée par son Test de
-   *  défense gagné (`toucheDuTestDeDefense`), ou touche sans jet propre (`ToucheSansJet`). LDB 10 l.1037 ; AA 86 l.83 */
+   *  défense gagné (`toucheDuTestDeDefense`), ou touche sans jet propre (`ToucheSansJet`). LDB 10 l.1033 ; AA 86 l.79 */
   frappePassive?: true;
 }
 
@@ -1327,7 +1327,7 @@ export function defenseModifiers(
     out.modsDR.push(...drDePrise(defender, parante));
     if (!parante.resolveChar) out.modsDR.push(...activeCharTestDRParts(defender, 'capacite-de-combat', { weaponHand: parante.hand, deuxMains: parante.hands === 2 }, cat));
   }
-  if (mode !== 'substituee' && defender.dualStrikeDefensePenalty) out.mods.push({ label: 'Maniement deux armes', value: defender.dualStrikeDefensePenalty, famille: 'jet', ref: RULE_REF['combat-deux-armes'] }); // LDB 10 l.773
+  if (mode !== 'substituee' && defender.dualStrikeDefensePenalty) out.mods.push({ label: 'Maniement deux armes', value: defender.dualStrikeDefensePenalty, famille: 'jet', ref: RULE_REF['combat-deux-armes'] }); // LDB 10 l.769
   out.mods.push(...weatherTestMods(defender.envWeather, defenseTestChar(mode), cat)); // EDOC 052 l.35
   out.mods.push(...precipitationTestMods(defender.envPrecipitation, defenseTestSkill(mode), cat)); // MDG 63 l.26
   return out;
@@ -1428,7 +1428,7 @@ export interface AttackOptions {
    *  bonus SUPPLÉMENTAIRE d'Assourdi (+10, LDB 16 l.29) dans `meleeAttackerBonus`. Absent = de face. */
   flankRear?: boolean;
   /** Bouclier du binôme du défenseur (`bouclierDuBinome`, noyau) : il compte à sa défense (`protectriceQuiCompte`,
-   *  `bouclierQuiCompte`). ZI 44 l.57 */
+   *  `bouclierQuiCompte`). ZI 44 l.55 */
   bouclierDuBinome?: Weapon;
 }
 
@@ -1483,7 +1483,7 @@ export function rollMeleeAttacker(
   return jeterLAttaque(jet, de, cible, combatBaseValue(attacker, 'melee', weapon, { cat }), defender, 'melee', m.sources, cat, localisationDuCoup(attacker, weapon, location)); // LDB 12 l.160
 }
 
-/** Le jet d'attaque de `c` à l'arme `w`, sous le contexte des deux armes quand il frappe des deux. LDB 10 l.765 ; DPG 34 l.45 */
+/** Le jet d'attaque de `c` à l'arme `w`, sous le contexte des deux armes quand il frappe des deux. LDB 10 l.761 ; DPG 34 l.45 */
 export const jetDAttaque = (c: Combatant, w: Weapon, kind: 'melee' | 'distance', cat: Catalogue): Pick<JetDeTest, 'porteur' | 'teste' | 'contexte'> =>
   ({ porteur: c.id, teste: attackTestOf(c, w, kind, { cat }), ...(w.desDeuxArmes ? { contexte: 'desDeuxArmes' } : {}) });
 
@@ -1559,7 +1559,7 @@ export function rollMeleeDefender(defender: Combatant, mode: DefenseMode, de: De
 export const GRAPPLE_TEST_CTX: EtatTestCtx = { movement: true };
 
 /** Ce que la Taille impose au Test opposé de Force de `attaquant` contre `defenseur`, chacun compté de ses crans
- *  (`tailleEnForceOpposee`) ; `undefined` à Tailles égales. LDB 85 l.378 ; CRB 115 l.242 ; ZI 49 l.83 */
+ *  (`tailleEnForceOpposee`) ; `undefined` à Tailles égales. LDB 85 l.378 ; CRB 115 l.242 ; ZI 49 l.81 */
 export function issuesSelonLaTaille(attaquant: Combatant, defenseur: Combatant, cat: Catalogue): IssuesSelonLaTaille | undefined {
   const [a, d] = [attaquant, defenseur].map((c) => stepSize(c.size, passiveMods(c, cat).reduce((n, { op }) => (op.op === 'tailleEnForceOpposee' ? n + op.crans : n), 0)));
   const issues: IssuesSelonLaTaille = { attaquant: forceOpposedOutcome(a, d, cat), defenseur: forceOpposedOutcome(d, a, cat) };
@@ -1575,7 +1575,7 @@ export function backstabWeapon(foe: Combatant, cat: Catalogue = catalogueDuProce
 }
 
 /** Arme de MÊLÉE de la main principale de `c`, la plus forte non Défensive ; Mains nues si cette main est
- *  vide. LDB 10 l.500 ; LDB 14 l.137 ; LDB 85 l.33-35, l.47 ; #1595 c.6237601266 (feuilles 2b, 2c). */
+ *  vide. LDB 10 l.498 ; LDB 14 l.137 ; LDB 85 l.33-35, l.47 ; #1595 c.6237601266 (feuilles 2b, 2c). */
 export function armeDeMainPrincipale(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Weapon {
   const force = forceDuPorteur(c, cat);
   const tenues = c.weapons.filter((w) => w.type === 'melee' && w.hand !== 'secondaire' && !estDefensive(w, cat));
@@ -1595,7 +1595,7 @@ export function armeDeLaParadeOuDeLaMain(cible: Combatant, parade: Weapon | unde
   return arme && arme.mountSide === undefined && peutTomber(cible, arme, resolveTrapping) ? arme : undefined;
 }
 
-/** L'arme tenue que `cible` perd à l'action `desarmer` : la principale, sinon une autre arme tenue. LDB 10 l.308 */
+/** L'arme tenue que `cible` perd à l'action `desarmer` : la principale, sinon une autre arme tenue. LDB 10 l.306 */
 export function armeADesarmer(cible: Combatant, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
   const arme = armeDeMainPrincipale(cible, cat);
   if (peutTomber(cible, arme, resolveTrapping)) return arme;
@@ -1616,7 +1616,7 @@ export function freeAttackWeapon(gratuite: CreatureAttack, cat: Catalogue = cata
     uid: `gratuite-${gratuite.cle}`, // #2907
     ...(gratuite.qualites ? { qualities: gratuite.qualites.map(qualityInstance) } : {}),
   });
-  return appliquerProfilDuTrait(w, { damage: w.damage, traitsConferes: def.confere, ajustements: gratuite.profilDArme }, cat); // ZI 15 l.21
+  return appliquerProfilDuTrait(w, { damage: w.damage, traitsConferes: def.confere, ajustements: gratuite.profilDArme }, cat); // ZI 15 l.19
 }
 
 /** Ce qui pèse sur le Test de Corps à corps de `foe` qui frappe `fuyard` dans le dos à l'arme `weapon` : ce qui pèse sur
@@ -1646,7 +1646,7 @@ export function finishMelee(
   withhold = false, // LDB 18 l.30 ; AA 45 l.37, l.39
   sub: SubstitutionJetee | undefined = undefined, // la Compétence substituée, et qui la jette
   compo: AttackComposition | undefined = undefined, // Difficulté FIGÉE par la résolution d'origine (#1153 L4) ; absente = composée ici
-  bouclierDuBinome: Weapon | undefined = undefined, // ZI 44 l.57
+  bouclierDuBinome: Weapon | undefined = undefined, // ZI 44 l.55
   cat: Catalogue = catalogueDuProcessus(),
   compoDefense: AttackComposition | undefined = undefined, // la même, du jet du défenseur
 ): AttackResult {
@@ -1765,7 +1765,7 @@ function combineOpposed(
     };
   }
   const critical = atk.isDouble && atkBd.success;
-  // LDB 62 l.294 ; CRB 087 l.34 ; ZI 44 l.57
+  // LDB 62 l.294 ; CRB 087 l.34 ; ZI 44 l.55
   const bouclierNul = assautFausse(defender, weapon.type, 'bouclierSansEffet', cat); // HEPG 42 l.69
   const protectrice = defenseMode === 'parade' && !bouclierNul ? protectriceQuiCompte(parryWeapon, opts.bouclierDuBinome, weapon.type, cat) : undefined;
   const bouclier = defenseMode === 'substituee' || bouclierNul ? undefined : bouclierQuiCompte(defender, opts.bouclierDuBinome, weapon.type, cat);
@@ -1987,7 +1987,7 @@ export function degatsAuDR(attaquant: Combatant, arme: Weapon, roll: number, dr:
  * est un Test de Projectiles non opposé). Trois exceptions, indépendantes (le défenseur choisit parmi
  * les modes obtenus) :
  *  - Parade : bouclier/arme **Protectrice 2+**, projectile en Ligne de Vue (LDB 62 l.294), ou bouclier du binôme
- *    `bouclierDuBinome` Protectrice 2+ (ZI 44 l.57) ;
+ *    `bouclierDuBinome` Protectrice 2+ (ZI 44 l.55) ;
  *  - Parade : tireur **Engagé** avec sa cible (tir au contact) → « n'importe quelle Corps à corps » (LDB 14 l.44) ;
  *  - Esquive : tir à **Bout Portant** (LDB 14 l.40), ou bouclier qui compte (`bouclierQuiCompte`) de 2 PA ou plus, à
  *    toute portée (CRB 087 l.36).
@@ -2011,7 +2011,7 @@ export function rangedDefenseModes(
   if (resolveQualities(weapon, cat).some((r) => r.caps?.sansOpposition)) return los && (defender.weapons ?? []).some((w) => pareToutTir(w, cat)) ? ['parade'] : []; // CRB 086 l.212 ; HEPG 30 l.51
   const modes = new Set<'parade' | 'esquive'>();
   if (isEngagedWith(attacker, defender)) modes.add('parade'); // tireur Engagé (LDB 14 l.44) : toute Corps à corps
-  else if (los && (rangedOpposeWeapon(defender.weapons, cat) || pareLesTirs(bouclierDuBinome, cat))) modes.add('parade'); // bouclier Protectrice 2+ en Ligne de Vue (LDB 62 l.294) ; ZI 44 l.57
+  else if (los && (rangedOpposeWeapon(defender.weapons, cat) || pareLesTirs(bouclierDuBinome, cat))) modes.add('parade'); // bouclier Protectrice 2+ en Ligne de Vue (LDB 62 l.294) ; ZI 44 l.55
   if (porteeDuTir(distanceTiles, porteeDeTir(resolveTrapping, attacker, weapon, cat), metresPerTile, attacker, defender, cat, reglesIgnorees(attacker, weapon, cat)) === 'bout-portant')
     modes.add('esquive'); // Bout Portant (LDB 14 l.40)
   if ((bouclierQuiCompte(defender, bouclierDuBinome, weapon.type, cat)?.pa ?? 0) >= 2) modes.add('esquive'); // CRB 087 l.36
@@ -2148,7 +2148,7 @@ export function finishRanged(
   metresPerTile: number,
   compo: AttackComposition | undefined = undefined, // Difficulté FIGÉE par le jet d'origine (#1153 L4) ; absente = composée ici
   withhold = false, // LDB 18 l.30 ; AA 45 l.37
-  bouclierDuBinome: Weapon | undefined = undefined, // ZI 44 l.57
+  bouclierDuBinome: Weapon | undefined = undefined, // ZI 44 l.55
   cat: Catalogue = catalogueDuProcessus(),
   compoDefense: AttackComposition | undefined = undefined, // la même, du jet du défenseur
 ): AttackResult {
@@ -2198,8 +2198,8 @@ export function toucheAuJetPose(attacker: Combatant, defender: Combatant, weapon
 }
 
 /** Touche d'une frappe passive, portée par le Test de défense GAGNÉ (`defBd`) au DR du Test opposé. Le
- *  double de la défense est le Critique d'`applyCoupCritiqueSec` (LDB 14 l.3). LDB 10 l.1037 ; LDB 85 l.71 ;
- *  AA 86 l.83 ; LDB 13 l.123, l.151, l.183 ; LDB 62 l.246 ; #1595 c.6234104573. */
+ *  double de la défense est le Critique d'`applyCoupCritiqueSec` (LDB 14 l.3). LDB 10 l.1033 ; LDB 85 l.71 ;
+ *  AA 86 l.79 ; LDB 13 l.123, l.151, l.183 ; LDB 62 l.246 ; #1595 c.6234104573. */
 export function toucheDuTestDeDefense(defenseur: Combatant, attaquant: Combatant, arme: Weapon, defBd: RollBreakdown, dr: number, derivation: DerivationDeTouche): AttackResult {
   return { ...applyHit(defenseur, attaquant, arme, defBd, dr, false, derivation, undefined, { gratuite: true }), frappePassive: true };
 }
@@ -2260,7 +2260,7 @@ export function toucheAvecPrise(res: Pick<AttackResult, 'hit' | 'sansPrise'>): b
 }
 
 /** Le coup touche et n'est pas IGNORÉ (sauvegarde, projectile détruit, Destin dépensé, coup renvoyé) : il porte ses effets de touche,
- *  même sans prise. LDB 85 l.98, l.278 ; LDB 47 l.358 ; LDB 85 l.75, l.417 ; LDB 14 l.157 ; CRB 025 l.25. */
+ *  même sans prise. LDB 85 l.98, l.278 ; LDB 47 l.356 ; LDB 85 l.75, l.417 ; LDB 14 l.157 ; CRB 025 l.25. */
 export function toucheNonIgnoree(res: Pick<AttackResult, 'hit' | 'sansPrise'>): boolean {
   return res.hit && res.sansPrise !== 'sauvegarde' && res.sansPrise !== 'bouclier-anti-fleches' && res.sansPrise !== 'destin' && res.sansPrise !== 'renvoi';
 }

@@ -1,7 +1,7 @@
 /**
  * Une bête possédée vit son jour une fois, là où elle se tient, que son maître soit au groupe, en réserve, d'une autre
- * compagnie ou détenu, ou qu'elle soit déposée à un lieu (#7726), en rencontre comme hors d'elle (#6307). AA 66 l.7-9, AA 70 l.31 ;
- * LDB 09 l.521 ; LDB 18 l.294 ; LDB 20 l.12-13, l.205-206 ; LDB 66 l.14 ; LSS 41 l.45
+ * compagnie ou détenu, ou qu'elle soit déposée à un lieu (#7726), en rencontre comme hors d'elle (#6307). AA 66 l.7-9, AA 70 l.29 ;
+ * LDB 09 l.521 ; LDB 18 l.294 ; LDB 20 l.12-13, l.199-200 ; LDB 66 l.14 ; LSS 41 l.45
  */
 import { describe, expect, it } from 'vitest';
 import { livreAugmente } from '../data/schemas/catalogue/catalogue';
@@ -244,7 +244,7 @@ describe('la nuit des bêtes hors du groupe (LDB 18 l.294)', () => {
   });
 });
 
-describe('les bourses (AA 70 l.31 ; LDB 66 l.14)', () => {
+describe('les bourses (AA 70 l.29 ; LDB 66 l.14)', () => {
   it('l’écurie du maître logé se paie de sa bourse chaque jour ; vide, sa bête est négligée', () => {
     const b = monter({ reserve: [{ heros: heros('maitre', {}, ECURIE), noeud: AUBERGE }], betes: [bete('chien', 'maitre')] });
     passer(b, J);
@@ -322,7 +322,7 @@ describe('les bourses (AA 70 l.31 ; LDB 66 l.14)', () => {
   });
 });
 
-describe('la contagion au même lieu (LDB 20 l.205-206)', () => {
+describe('la contagion au même lieu (LDB 20 l.199-200)', () => {
   const malades = (b: Banc, uid: string) => (corps(b, uid)?.diseases ?? []).map((d) => d.id);
   const tousseur = () => heros('tousseur', { diseases: [active(TOUX)] });
 

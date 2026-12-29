@@ -162,7 +162,7 @@ export function sansLeTraitPsy(list: readonly PsychTrait[], pt: PsychTrait): Psy
 }
 
 /** Reprend l'instance accordée `pt` à `c` : elle quitte `c.psychTraits`, ou la suspension d'un effet actif
- *  (`suppressedPsych`) qui la restituerait. VDM 63 l.85 ; LDB 43 l.70. Mute `c`. */
+ *  (`suppressedPsych`) qui la restituerait. VDM 63 l.83 ; LDB 43 l.70. Mute `c`. */
 function reprendreLeTraitPsy(c: Combatant, pt: PsychTrait): void {
   const reste = sansLeTraitPsy(c.psychTraits ?? [], pt);
   if (reste?.length) c.psychTraits = reste;
@@ -175,7 +175,7 @@ function reprendreLeTraitPsy(c: Combatant, pt: PsychTrait): void {
 
 /** Retire les Traits psy accordés par les effets actifs EXPIRÉS (`grantedPsychTrait`), à appeler APRÈS la
  *  restitution des Traits suspendus (`restoreSuppressedPsych`) : l'instance est reprise (`reprendreLeTraitPsy`), puis l'affliction de
- *  même identité est désactivée quand plus aucun Trait ne la porte. VDM 63 l.85 ; LDB 43 l.70. Mute `c`. */
+ *  même identité est désactivée quand plus aucun Trait ne la porte. VDM 63 l.83 ; LDB 43 l.70. Mute `c`. */
 export function dropExpiredGrantedPsych(c: Combatant, expired: readonly { grantedPsychTrait?: PsychTrait }[]): void {
   for (const e of expired) {
     const pt = e.grantedPsychTrait;

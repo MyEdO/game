@@ -1,5 +1,5 @@
 /** La psychologie qu'un Sort éteint, inspire ou fait naître (ops `immunitePsy`, `peurInspiree`, `psychDevient`,
- *  `beginPsych`). LDB 48 l.806 ; LDB 43 l.129 ; VDM 51 l.79 ; VDM 57 l.115 ; VDM 63 l.309 */
+ *  `beginPsych`). LDB 48 l.804 ; LDB 43 l.129 ; VDM 51 l.77 ; VDM 57 l.115 ; VDM 63 l.303 */
 import { describe, expect, it } from 'vitest';
 import { careers, creatures, gods, groups } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -49,7 +49,7 @@ describe('`immunitePsy` posée par un Sort', () => {
     const [de, peur] = [sourceCombattant(horreur({ causesTerreur: 3 })), sourceCombattant(horreur({ causesPeur: 3 }))];
     expect([de, peur].map((s) => psychImmuneToFrom(h, s, 'peur', cat))).toEqual([false, true]);
   });
-  it('tait une Animosité active le temps du Sort, et ne la guérit pas : LDB 48 l.806', () => {
+  it('tait une Animosité active le temps du Sort, et ne la guérit pas : LDB 48 l.804', () => {
     const cible = { nom: 'elfe' } as never;
     const h = heros({ psychTraits: [{ type: 'animosite', cible }] as never, psychState: [{ type: 'animosite', cible, active: true }] as never });
     const types = () => [effectivePsychTraits(h, cat).map((p) => p.type), afflictionsDe(h, cat).map((p) => p.type)];
@@ -72,7 +72,7 @@ describe('`peurInspiree` posée par un Sort', () => {
 
 describe('`beginPsych` causé par le lanceur', () => {
   const POSE: GameOp = { op: 'beginPsych', psychType: { id: 'peur' }, indice: 2, source: 'caster' };
-  it('part au crochet avec sa source, le lanceur : VDM 63 l.309', () => {
+  it('part au crochet avec sa source, le lanceur : VDM 63 l.303', () => {
     const c = horreur(), recues: unknown[] = [];
     applyOps(c, [POSE], { idNeuf: idsDeTest, auteurId: 'mage', catalogue: cat, source: SORT, onFrayeur: (_cible, frayeur, auteurId) => { recues.push([frayeur, auteurId]); return []; } });
     expect(recues).toEqual([[{ kind: 'peur', indice: 2, source: 'caster' }, 'mage']]);
@@ -82,7 +82,7 @@ describe('`beginPsych` causé par le lanceur', () => {
 
 describe('les Groupes `myrmidien` et `vegetal`', () => {
   const porteurs = (dataset: readonly { id: string; grantGroups?: readonly string[] }[], g: string) => dataset.filter((e) => e.grantGroups?.includes(g)).map((e) => e.id).sort();
-  it('Myrmidien : la déesse, son prêtre, le chevalier du Soleil flamboyant : LDB 42 l.163', () => {
+  it('Myrmidien : la déesse, son prêtre, le chevalier du Soleil flamboyant : LDB 42 l.161', () => {
     expect(groups.some((g) => g.id === 'myrmidien')).toBe(true);
     expect([porteurs(gods as never, 'myrmidien'), porteurs(careers as never, 'myrmidien')]).toEqual([['myrmidia'], ['chevalier-du-soleil-flamboyant', 'pretre-de-myrmidia']]);
   });

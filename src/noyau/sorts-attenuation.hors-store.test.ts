@@ -1,6 +1,6 @@
 /**
  * L'ATTÉNUATION QUE POSE UN SORT, jouée : coup, chute, Souffle, Projectile et op `wounds` lisent les mêmes effets actifs.
- * LDB 48 l.254-262, l.428-435 ; LDB 85 l.134, l.174, l.278 ; VDM 27 l.238-246 ; VDM 39 l.68-74, l.233-246 ; CRB 071 l.147-153
+ * LDB 48 l.252-260, l.426-433 ; LDB 85 l.134, l.174, l.278 ; VDM 27 l.234-242 ; VDM 39 l.68-74, l.233-244 ; CRB 071 l.147-153
  */
 import { describe, expect, it } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
@@ -96,7 +96,7 @@ describe('Chute de feuilles (VDM 39 l.74)', () => {
   });
 });
 
-describe('Manteau miroitant (VDM 27 l.246)', () => {
+describe('Manteau miroitant (VDM 27 l.242)', () => {
   const vetu = (coeur: Coeur = '4e', ennemi: Partial<Combatant> = {}) => lancer(ouvrir(coeur, {}, ennemi), 'manteau-miroitant');
   it.each(['4e', '5e'] as const)('un coup n’inflige que son DR, en Blessures, au cœur %s', (coeur) => {
     expect(coup(vetu(coeur), EPEE, { dr: 4 })).toBe(4);
@@ -148,7 +148,7 @@ describe('Éthéré (LDB 85 l.134, l.331)', () => {
   });
 });
 
-describe("L'Égide d'Aqshy (LDB 48 l.262 ; CRB 071 l.153)", () => {
+describe("L'Égide d'Aqshy (LDB 48 l.260 ; CRB 071 l.153)", () => {
   const vetu = (coeur: Coeur = '4e', mage: Partial<Combatant> = {}) => lancer(ouvrir(coeur, mage), 'l-egide-d-aqshy');
   const perte = (b: Banc, joue: () => void): number => { const avant = lu(b).wounds.current; joue(); return avant - lu(b).wounds.current; };
   const deFeu = (b: Banc, de: number) => perte(b, () => lancer(b, 'flechette', { par: 'e', dr: 4, de }));
@@ -174,7 +174,7 @@ describe("L'Égide d'Aqshy (LDB 48 l.262 ; CRB 071 l.153)", () => {
   });
 });
 
-describe("Écaille d'acier (LDB 48 l.434)", () => {
+describe("Écaille d'acier (LDB 48 l.432)", () => {
   const seuil = (b: Banc) => lu(b).traits?.find((t) => t.id === 'protection')?.value;
   it('la Protection gagne 1 à chaque coup ignoré, jusqu’à 3+', () => {
     const b = lancer(ouvrir(), 'ecaille-d-acier');

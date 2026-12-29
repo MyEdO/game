@@ -44,7 +44,7 @@ export const wallSecretSchema = nommerChamps(z.strictObject({
 
 /** Un système de verrouillage d'une porte ou d'un contenant : `qualite`, sa ligne de la table des serrures (`serrures`,
  *  `regles.json`), que ne porte pas une corde ; `cle`, l'objet qui l'ouvre ; `magique`, hors de la portée d'un Sort qui
- *  n'ouvre que le non magique. LDB 09 l.170-176 ; LDB 42 l.181 ; LDB 47 l.267 */
+ *  n'ouvre que le non magique. LDB 09 l.170-176 ; LDB 42 l.179 ; LDB 47 l.265 */
 export const verrouSchema = nommerChamps(z.strictObject({
   genre: enumNomme({ serrure: 'Serrure', loquet: 'Loquet', corde: 'Corde' }),
   qualite: enumNomme({ loquet: 'Loquet', classique: 'Porte classique', securisee: 'Porte sécurisée', coffre: 'Coffre au trésor', blindee: 'Porte blindée' }).optional(),

@@ -387,35 +387,35 @@ Une créature plus grande peut effectuer une **Attaque de Piétinement comme Act
 
 ## Caractéristiques aléatoires
 
-**Source RAW** : `LDB 77 l.109-111` (chapitre Les populations du Reikland)
+**Source RAW** : `LDB 77 l.107-109` (chapitre Les populations du Reikland)
 
 ### Règle
 
 #### Changer une créature › La rendre unique
 
-**Pour chaque Caractéristique** : retire 10 et ajoute 2d10. Si elle vaut 5, lance juste 1d10. (LDB 77 l.109)
+**Pour chaque Caractéristique** : retire 10 et ajoute 2d10. Si elle vaut 5, lance juste 1d10. (LDB 77 l.107)
 
-**Pour en faire un Personnage de joueur**, comme un Soldat ogre ou un Noble vampire : fais ces jets, puis donne-lui une Carrière. (LDB 77 l.111)
+**Pour en faire un Personnage de joueur**, comme un Soldat ogre ou un Noble vampire : fais ces jets, puis donne-lui une Carrière. (LDB 77 l.109)
 
 ### Preuves
 
-Les profils du Bestiaire présentent leurs Caractéristiques en **nombres ronds** (« comme 20, 25 ou 30 ») ; la règle vaut pour tout le Bestiaire, PNJ humains compris (`LDB 77 l.85`). Bascule d'auteur `combat.randomChars` (« Si vous souhaitez ») :
+Les profils du Bestiaire présentent leurs Caractéristiques en **nombres ronds** (« comme 20, 25 ou 30 ») ; la règle vaut pour tout le Bestiaire, PNJ humains compris (`LDB 77 l.83`). Bascule d'auteur `combat.randomChars` (« Si vous souhaitez ») :
 
-> « Soustrayez -10 et ajoutez 2d10. Une Caractéristique de 30 se traduit donc par 2d10+20. Si une Caractéristique vaut 5, lancez juste 1d10. » — source `LDB 77 l.109`
+> « Soustrayez -10 et ajoutez 2d10. Une Caractéristique de 30 se traduit donc par 2d10+20. Si une Caractéristique vaut 5, lancez juste 1d10. » — source `LDB 77 l.107`
 
 Les Caractéristiques inexistantes (« – » → 0) **ne sont pas tirées**.
 
-La même méthode sert à créer un PJ d'une race réservée aux PNJ, avec une Carrière appropriée ; le livre prévient qu'il faut alors adapter un peu les règles, sans dire lesquelles (`LDB 77 l.111`) :
+La même méthode sert à créer un PJ d'une race réservée aux PNJ, avec une Carrière appropriée ; le livre prévient qu'il faut alors adapter un peu les règles, sans dire lesquelles (`LDB 77 l.109`) :
 
-> « Cette méthode peut aussi être utilisée pour créer des PJ à partir de races généralement réservées aux PNJ, en utilisant les Caractéristiques aléatoires et en ajoutant une Carrière appropriée, créant, par exemple, un Soldat ogre, un Ingénieur skaven ou un Noble vampire. Cela demandera bien sûr une petite adaptation des règles pour fonctionner, mais si vous désirez jouer avec ce genre de personnages, ce n'est pas bien difficile à faire. » — source `LDB 77 l.111`
+> « Cette méthode peut aussi être utilisée pour créer des PJ à partir de races généralement réservées aux PNJ, en utilisant les Caractéristiques aléatoires et en ajoutant une Carrière appropriée, créant, par exemple, un Soldat ogre, un Ingénieur skaven ou un Noble vampire. Cela demandera bien sûr une petite adaptation des règles pour fonctionner, mais si vous désirez jouer avec ce genre de personnages, ce n'est pas bien difficile à faire. » — source `LDB 77 l.109`
 
 Le cœur 5e porte la même règle sans la clause d'adaptation : [`../5e/creation.md`](../5e/creation.md#caractéristiques-dune-espèce-du-bestiaire) ; ses profils d'espèce : [`../5e/bestiaire.md`](../5e/bestiaire.md).
 
-La règle vaut aussi pour la base d'une espèce de création (`baseChar`, valeur du profil moins 10, `LDB 77 l.109`) : sous la création 4e, une base de −5 (profil à 5) lance juste 1d10. Réassignée, elle lit la première face de la paire qu'elle tient, et chaque jet de sa ligne affiche cette face (maison révisable, #5216 : `LDB 77 l.111` ; `LDB 06 l.23` ne dit rien d'une face) ; la répartition des 100 Points ne tire aucun dé (`LDB 06 l.25`). Au cœur 5e, la clause du 5 est absente ([`../5e/creation.md`](../5e/creation.md#caractéristiques-dune-espèce-du-bestiaire)) : un profil varié au hasard et une base d'espèce suivent toujours −10 + 2d10 (#5216, #5883).
+La règle vaut aussi pour la base d'une espèce de création (`baseChar`, valeur du profil moins 10, `LDB 77 l.107`) : sous la création 4e, une base de −5 (profil à 5) lance juste 1d10. Réassignée, elle lit la première face de la paire qu'elle tient, et chaque jet de sa ligne affiche cette face (maison révisable, #5216 : `LDB 77 l.109` ; `LDB 06 l.23` ne dit rien d'une face) ; la répartition des 100 Points ne tire aucun dé (`LDB 06 l.25`). Au cœur 5e, la clause du 5 est absente ([`../5e/creation.md`](../5e/creation.md#caractéristiques-dune-espèce-du-bestiaire)) : un profil varié au hasard et une base d'espèce suivent toujours −10 + 2d10 (#5216, #5883).
 
-Une Caractéristique de **1 à 4** sort **inchangée** (RAW déduit, `LDB 77 l.109` : la variation corrige un nombre rond, et la clause du 5 écarte un résultat nul ou négatif ; MyEdO/game#5748).
+Une Caractéristique de **1 à 4** sort **inchangée** (RAW déduit, `LDB 77 l.107` : la variation corrige un nombre rond, et la clause du 5 écarte un résultat nul ou négatif ; MyEdO/game#5748).
 
-Un **individu nommé** (`named`, `isNamed`) **n'est pas varié** : la bascule est sans objet sur sa fiche (RAW déduit, `LDB 77 l.85` : un PNJ nommé est le produit de la variation, pas un profil moyen de type ; MyEdO/game#5883).
+Un **individu nommé** (`named`, `isNamed`) **n'est pas varié** : la bascule est sans objet sur sa fiche (RAW déduit, `LDB 77 l.83` : un PNJ nommé est le produit de la variation, pas un profil moyen de type ; MyEdO/game#5883).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ebestiairecaracteristiques-aleatoires)
 
@@ -423,7 +423,7 @@ Un **individu nommé** (`named`, `isNamed`) **n'est pas varié** : la bascule es
 
 ## Créez le vôtre — PNJ de carrière (EDO)
 
-**Source RAW** : `EDO 79 l.13-17` (Appendice 2, Nouvelles règles), exemple `EDO 79 l.17-36`
+**Source RAW** : `EDO 79 l.13-17` (Appendice 2, Nouvelles règles), exemple `EDO 79 l.17-34`
 
 ### Règle
 
@@ -450,25 +450,25 @@ Lecture arbitrée (#773, arbitrages utilisateur R1 à R4 du 2026-11-08, verbatim
 
 Arbitrages utilisateur du 2026-11-08 sur les ajouts de Talent et les montures (#773, verbatim au ticket) :
 
-- Une Compétence qu'un Talent ajoute aux carrières (« Ajoutez … à n'importe quelle Carrière que vous entamez », `LDB 10 l.70`, `l.745`, `l.891`) est une Compétence de carrière. Elle reçoit le +5 à chaque Niveau atteint à partir de celui où le Talent est pris, dans cette carrière puis dans les suivantes.
-- Un Talent qu'un Talent ajoute (« Le Talent Frénésie est ajouté à la liste des Talents de n'importe laquelle de vos Carrière », `LDB 10 l.467`) rejoint les Talents disponibles des Niveaux suivants.
+- Une Compétence qu'un Talent ajoute aux carrières (« Ajoutez … à n'importe quelle Carrière que vous entamez », `LDB 10 l.70`, `l.741`, `l.887`) est une Compétence de carrière. Elle reçoit le +5 à chaque Niveau atteint à partir de celui où le Talent est pris, dans cette carrière puis dans les suivantes.
+- Un Talent qu'un Talent ajoute (« Le Talent Frénésie est ajouté à la liste des Talents de n'importe laquelle de vos Carrière », `LDB 10 l.465`) rejoint les Talents disponibles des Niveaux suivants.
 - Une dotation de possession (monture, véhicule) n'est pas posée avec le PNJ : l'auteur pose la monture à côté de lui.
 
 Jeu sans MJ (règle 7) : l'auteur du PNJ choisit dans l'éditeur ses Talents, ses Compétences « Au choix » et ses dotations au choix. Ce qu'il laisse libre est tiré d'une graine stable, l'id du PNJ.
 
-Ce qui est tiré s'accorde à ce que le PNJ tient déjà (#7945, lecture d'ingénierie, révisable) : la spécialisation d'un Talent lié à une Compétence (Maître artisan, `LDB 10 l.745` ; Travailleur qualifié, `LDB 11 l.126-132`) est celle d'une Compétence désignée par sa carrière, son auteur ou un autre de ses Talents, et une Compétence « Au choix » suit de même ses Talents. Sans rien à suivre, elle reste au sort. De même, le Niveau qui offre un Talent de lanceur que le PNJ n'a pas (Magie mineure, Magie des Arcanes, Béni, Invocation) donne celui-là : sans lui, sa carrière ne lui sert à rien.
+Ce qui est tiré s'accorde à ce que le PNJ tient déjà (#7945, lecture d'ingénierie, révisable) : la spécialisation d'un Talent lié à une Compétence (Maître artisan, `LDB 10 l.741` ; Travailleur qualifié, `LDB 11 l.126-132`) est celle d'une Compétence désignée par sa carrière, son auteur ou un autre de ses Talents, et une Compétence « Au choix » suit de même ses Talents. Sans rien à suivre, elle reste au sort. De même, le Niveau qui offre un Talent de lanceur que le PNJ n'a pas (Magie mineure, Magie des Arcanes, Béni, Invocation) donne celui-là : sans lui, sa carrière ne lui sert à rien.
 
 **Sorts d'un PNJ lanceur de sorts** (#3715). Un PNJ, du Bestiaire comme de carrière, dont le profil n'imprime aucun sort reçoit d'office ce que ses Talents de lanceur chiffrent :
 
-> « Quand vous prenez ce Talent, vous pratiquez, et mémorisez de façon permanente, un nombre de Sorts égal à votre Bonus de Force Mentale. » — `LDB 10 l.715` (Magie mineure)
+> « Quand vous prenez ce Talent, vous pratiquez, et mémorisez de façon permanente, un nombre de Sorts égal à votre Bonus de Force Mentale. » — `LDB 10 l.711` (Magie mineure)
 
-> « Vous êtes béni par l'un des dieux, et pouvez donc effectuer l'un des Miracles de votre culte. » — `LDB 10 l.625` (Invocation)
+> « Vous êtes béni par l'un des dieux, et pouvez donc effectuer l'un des Miracles de votre culte. » — `LDB 10 l.623` (Invocation)
 
-> « Votre chef de la Ruine vous confère immédiatement l'accès à un seul Sort du Domaine choisi » — `LDB 10 l.707` ; « Lorsque vous prenez ce Talent, qui coûte à chaque fois 100 PX, vous apprenez un autre Sort du Domaine choisi » — `LDB 10 l.709` (Magie du Chaos : un Sort par prise du Talent)
+> « Votre chef de la Ruine vous confère immédiatement l'accès à un seul Sort du Domaine choisi » — `LDB 10 l.703` ; « Lorsque vous prenez ce Talent, qui coûte à chaque fois 100 PX, vous apprenez un autre Sort du Domaine choisi » — `LDB 10 l.705` (Magie du Chaos : un Sort par prise du Talent)
 
 > « Un Personnage ayant Magie du Chaos (Tzeentch) peut sélectionner des Sorts dans la liste des Sorts d'Arcanes, la liste des Sorts d'Arcanes du Chaos et la liste des Sorts du Domaine de Tzeentch. » — `EDOC 102 l.5`
 
-Béni donne déjà les Bénédictions du culte au spawn (`LDB 10 l.109`). Magie des Arcanes (« Vous pouvez à présent mémoriser des Sorts du Domaine choisi pour le prix en PX suivant », `LDB 10 l.687`) et les Traits Lanceur de Sorts (« le type de magie spécifique est indiqué entre parenthèses », `LDB 85 l.207`) et Miracles (« La divinité concernée est indiquée entre parenthèses », `LDB 85 l.233`) ne chiffrent aucun sort.
+Béni donne déjà les Bénédictions du culte au spawn (`LDB 10 l.109`). Magie des Arcanes (« Vous pouvez à présent mémoriser des Sorts du Domaine choisi pour le prix en PX suivant », `LDB 10 l.685`) et les Traits Lanceur de Sorts (« le type de magie spécifique est indiqué entre parenthèses », `LDB 85 l.207`) et Miracles (« La divinité concernée est indiquée entre parenthèses », `LDB 85 l.233`) ne chiffrent aucun sort.
 
 Arbitrage utilisateur du 2026-11-08 (#3715, carte de décision, verbatim au ticket) : à la question « Combien de sorts connaît un PNJ à Magie des Arcanes dont le profil n'en liste aucun ? », Clément choisit « Aucun d'office », dont la conséquence lue sur la carte est : « L'auteur choisit tous les sorts dans l'éditeur. Sans choix de sa part, le PNJ n'en lance aucun. » Aucun sort de Domaine n'est donc tiré, pour Magie des Arcanes comme pour un Trait de lanceur.
 
@@ -476,7 +476,7 @@ Jeu sans MJ (règle 7) : l'auteur choisit les sorts du PNJ dans l'inspecteur de 
 
 Lecture d'ingénierie, révisable : la parenthèse du Trait Lanceur de Sorts est un texte libre (« Bêtes, n'importe laquelle du Chaos, Mort ou Ombres ») ; le Trait ouvre donc tous les Sorts, mineurs, d'Arcane, de Domaine et du Chaos, et l'auteur lit la parenthèse. Celle de Miracles nomme une divinité : le Trait ouvre ses Miracles.
 
-L'exemple ne se recalcule pas : son profil (`EDO 79 l.23-28`) ne se retrouve pas en appliquant la règle. Ce qui s'en vérifie, c'est le Statut du Niveau atteint (**Argent 5**, `EDO 79 l.23`) et les possessions de la carrière (`EDO 79 l.34-36`).
+L'exemple ne se recalcule pas : son profil (`EDO 79 l.23-28`) ne se retrouve pas en appliquant la règle. Ce qui s'en vérifie, c'est le Statut du Niveau atteint (**Argent 5**, `EDO 79 l.23`) et les possessions de la carrière (`EDO 79 l.34`).
 
 Son argent : [L'argent des PNJ](#largent-des-pnj-edo).
 
@@ -488,13 +488,13 @@ Son argent : [L'argent des PNJ](#largent-des-pnj-edo).
 
 ## L'argent des PNJ (EDO)
 
-**Source RAW** : `EDO 79 l.38-40` (Appendice 2, Nouvelles règles), exemple `EDO 79 l.42`, renvoi à `LDB 08 l.105-118`
+**Source RAW** : `EDO 79 l.36-38` (Appendice 2, Nouvelles règles), exemple `EDO 79 l.40`, renvoi à `LDB 08 l.105-118`
 
 ### Règle
 
 #### Lire un profil › Ce qu'il a en poche
 
-**Si son profil n'indique pas d'argent**, lance les dés du Revenu de son Statut. Un Doktor, Argent 5, porte 5d10 pistoles. (EDO 79 l.40, EDO 79 l.42)
+**Si son profil n'indique pas d'argent**, lance les dés du Revenu de son Statut. Un Doktor, Argent 5, porte 5d10 pistoles. (EDO 79 l.38, EDO 79 l.40)
 
 | Échelon | Par niveau de Statut |
 |---|---|
@@ -502,13 +502,13 @@ Son argent : [L'argent des PNJ](#largent-des-pnj-edo).
 | Argent | 1d10 pistoles |
 | Or | 1 CO |
 
-(EDO 79 l.40)
+(EDO 79 l.38)
 
 ### Preuves
 
-> « La plupart des personnages de l'Empire utilisent des pièces de monnaie. Pour déterminer au hasard ce que possède un PNJ, faites un jet de Gagner de l'argent en utilisant le Statut du Personnage, comme indiqué dans **WFJDR**, page 51. Les PNJ ayant de l'argent indiqué dans leur équipement ignorent cette option. » — `EDO 79 l.40`
+> « La plupart des personnages de l'Empire utilisent des pièces de monnaie. Pour déterminer au hasard ce que possède un PNJ, faites un jet de Gagner de l'argent en utilisant le Statut du Personnage, comme indiqué dans **WFJDR**, page 51. Les PNJ ayant de l'argent indiqué dans leur équipement ignorent cette option. » — `EDO 79 l.38`
 
-> « *Helga Langstrasse, le Doktor, a un Statut Argent 5, elle possède donc 5d10 pièces d'argent.* » — `EDO 79 l.42`
+> « *Helga Langstrasse, le Doktor, a un Statut Argent 5, elle possède donc 5d10 pièces d'argent.* » — `EDO 79 l.40`
 
 La page 51 du Livre de base ouvre « Gagner de l'argent grâce au Statut » (`LDB 08 l.105`, folio 51), et non la Richesse initiale de la création (`LDB 06 l.258-267`, folio 37). Ce passage joue un Test avant la somme du Statut :
 
@@ -522,7 +522,7 @@ La page 51 du Livre de base ouvre « Gagner de l'argent grâce au Statut » (`LD
 
 — `LDB 08 l.114-118`
 
-Arbitrage utilisateur du 2026-11-08, verbatim au ticket #3712 : le PNJ reçoit les dés seuls du tableau à son Statut, comme l'exemple (`EDO 79 l.42`) ; le Test Spectaculaire Accessible de `LDB 08 l.110` (la moitié sur un Échec, rien sur un Échec Stupéfiant) est écarté.
+Arbitrage utilisateur du 2026-11-08, verbatim au ticket #3712 : le PNJ reçoit les dés seuls du tableau à son Statut, comme l'exemple (`EDO 79 l.40`) ; le Test Spectaculaire Accessible de `LDB 08 l.110` (la moitié sur un Échec, rien sur un Échec Stupéfiant) est écarté.
 
 Jeu sans MJ (règle 7) : le PNJ à Statut est le PNJ de carrière ([Créez le vôtre](#créez-le-vôtre--pnj-de-carrière-edo)), dont le Statut est celui du Niveau atteint. Ses dés se tirent à son apparition, sur la graine de son id, et l'argent va dans sa Bourse.
 
@@ -897,10 +897,10 @@ Les livres situent ces morts-vivants au Reikland ; aucun ne chiffre leur nombre.
 | Blessures par Taille | `LDB 85 l.391-406` | ✅ table verbatim |
 | Utiliser les Tailles | `LDB 85 l.339-340` | ✅ verbatim |
 | Mods Taille en combat | `LDB 85 l.357-387` | ✅ |
-| Caractéristiques aléatoires | `LDB 77 l.109` | ✅ implémenté (`variationAleatoire` : `randomizeChars`, `variationDEspece`) |
+| Caractéristiques aléatoires | `LDB 77 l.107` | ✅ implémenté (`variationAleatoire` : `randomizeChars`, `variationDEspece`) |
 | PNJ de carrière | `EDO 79 l.13-17` | ✅ implémenté (`porterAuParcours`, arbitrages #773) |
-| L'argent des PNJ | `EDO 79 l.38-42` | ✅ implémenté (`argentDuPnj`, `richesseAuxFaces`), arbitrage du 2026-11-08 |
-| Sorts d'un PNJ lanceur de sorts | `LDB 10 l.625`, `l.707-715`, `EDOC 102 l.5` | ✅ implémenté (`sortsDuPnj`, arbitrage #3715) |
+| L'argent des PNJ | `EDO 79 l.36-40` | ✅ implémenté (`argentDuPnj`, `richesseAuxFaces`), arbitrage du 2026-11-08 |
+| Sorts d'un PNJ lanceur de sorts | `LDB 10 l.623`, `l.703-711`, `EDOC 102 l.5` | ✅ implémenté (`sortsDuPnj`, arbitrage #3715) |
 | Index Traits — déclenchement | `LDB 85 l.83-455` | ✅ tableau de synthèse |
 
 ### Catalogue créatures — flagué
@@ -910,9 +910,9 @@ Les chapitres `LDB 77-83`, `ZI`, `EDO`, `MSR/MSRC`, `PDT`, `NADJ`, `ADE I/II` co
 ### Refs code confirmées
 
 - `src/engine/size.ts` — `LDB 85 l.343-406` (7 catégories, Blessures, mods combat).
-- `src/noyau/monde/spawn.ts` — `LDB 76 l.45` (Facultatifs), `LDB 77 l.109` (carac. aléatoires).
-- `src/engine/pnjDeCarriere.ts` — `EDO 79 l.13-17` (PNJ de carrière : +5 par Niveau, Talents, dotations de la carrière actuelle), `EDO 79 l.38-42` (son argent, `argentDuPnj`).
-- `src/engine/sortsDuPnj.ts` — `LDB 10 l.625`, `l.707-715`, `EDOC 102 l.5` (sorts d'un PNJ : choix de l'auteur, quotas de Magie mineure, Invocation et Magie du Chaos).
+- `src/noyau/monde/spawn.ts` — `LDB 76 l.45` (Facultatifs), `LDB 77 l.107` (carac. aléatoires).
+- `src/engine/pnjDeCarriere.ts` — `EDO 79 l.13-17` (PNJ de carrière : +5 par Niveau, Talents, dotations de la carrière actuelle), `EDO 79 l.36-40` (son argent, `argentDuPnj`).
+- `src/engine/sortsDuPnj.ts` — `LDB 10 l.623`, `l.703-711`, `EDOC 102 l.5` (sorts d'un PNJ : choix de l'auteur, quotas de Magie mineure, Invocation et Magie du Chaos).
 - `src/engine/creatureAttacks.ts` — `LDB 85 traits` (grantsManeuvers par id).
 - `src/engine/creatureEquip.ts` — `LDB 85 l.405` (Tentacules, compte/attaques gratuites).
 - `src/engine/combat.ts` — `LDB 85 l.253` (Nuée : ignore les règles de Taille), `l.360-362` (Atouts, multiplicateur de Dégâts, Frappe Mortelle par Taille), `l.366` (+10 au plus petit), `l.387` (Piétinement).

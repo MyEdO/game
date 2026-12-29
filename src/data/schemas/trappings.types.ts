@@ -67,7 +67,7 @@ export interface ItemCapabilities {
   detruitAuLancer?: boolean;
   /** Employé contre une porte ou un mur, il en vient à bout (`enfoncerUnePorte.ts`). VDM 21 l.129 */
   dissoutLObstacle?: boolean;
-  /** Armure de monture, portée par la bête et jamais équipée par une dotation (`harnacher`, `noyau/mount.ts`). AA 70 l.48 ; ADE I 40 l.64 ; #4135 */
+  /** Armure de monture, portée par la bête et jamais équipée par une dotation (`harnacher`, `noyau/mount.ts`). AA 70 l.46 ; ADE I 40 l.62 ; #4135 */
   armureDeMonture?: boolean;
   /** Arme à corde séparable (Lance-harpon, ADE II 12 l.75 : « Si la corde est séparée de la flèche, la
    *  portée passe à 60 et l'arme ne possède plus l'Atout Immobilisante ») — active le mode de tir
@@ -103,9 +103,9 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   /** Rendu visuel et sonore de l'arme (`rendus.json`), à la place de celui de son Groupe : un engin de siège, dont le
    *  Groupe dit qui le sert, pas ce qu'il tire (#3771). */
   rendu?: { id: string };
-  /** Cf. `Weapon.perteSansEquipe`. AA 78 l.15 ; ZI 44 l.57 */
+  /** Cf. `Weapon.perteSansEquipe`. AA 78 l.15 ; ZI 44 l.55 */
   perteSansEquipe?: ConsequenceDeManiement;
-  /** Cf. `Weapon.bouclierDEquipe`. ZI 44 l.57 */
+  /** Cf. `Weapon.bouclierDEquipe`. ZI 44 l.55 */
   bouclierDEquipe?: { id: string };
   /** Pièce à TIR INDIRECT (mortier/catapulte — « arc élevé », AA 78 l.35/37) : peut viser une CASE au sol.
    *  Propagé Trapping → ItemInstance → Weapon (`indirect`) ; lu par `availableAttacks`. Canon/baliste = direct. */
@@ -132,7 +132,7 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
    *  copiés sur l'instance. #4202 */
   effects?: TriggeredEffect[];
   /** Passifs de l'ARME elle-même (vocabulaire de `weaponPassiveOps`), ≠ `passive` du PORTEUR. Propagé
-   *  Trapping → ItemInstance → Weapon (`passifDArme`). ZI 44 l.63 */
+   *  Trapping → ItemInstance → Weapon (`passifDArme`). ZI 44 l.61 */
   passifDArme?: import('./grammaire/mecanique/typesDesOps').OpPassive[];
   /** PORTÉE MINIMALE de tir (bande) : la cible plus proche que cette bande REFUSE le tir (≠ malus). Machines
    *  de siège à distance = `'courte'` (pas de Bout Portant, ADE II 29 l.144) ; trébuchet/mortier =
@@ -150,7 +150,7 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   unarmed?: true;
   /** LDB 62 l.31 ; LDB 62 l.133 */
   improvised?: true;
-  /** LDB 62 l.33-35 ; AA 52 l.3 ; ZI 49 l.51 ; AA 57 l.23 ; ADE II 12 l.16 */
+  /** LDB 62 l.33-35 ; AA 52 l.3 ; ZI 49 l.49 ; AA 57 l.23 ; ADE II 12 l.16 */
   shield?: true;
   /** Formes choisibles (racines de `apparences.json`) d'une arme ABSTRAITE (« Arme simple » → épée/hache/
    *  masse/marteau de guerre/demi-lance). Le picker pose le choix sur `ItemInstance.apparence` ;

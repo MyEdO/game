@@ -511,7 +511,7 @@ export function embarquerLaCargaison(get: Get, set: Set, lot: Omit<CargoLot, 'ui
 }
 
 /** Embarque `n` tonneaux d'eau douce, ou remplit ceux du bord (`tonneauxDuBord`), leur fait dit sous `source`. MDG 79 l.75 ; MDG 76 l.9 ;
- *  MDG 11 l.41 */
+ *  MDG 11 l.39 */
 export function ajouterDeLEau(get: Get, set: Set, n: number | 'pleins', source: SourceDuFait | undefined): EntreeDuJournal[] {
   const vessel = garanti(get().vessel, 'provisions', 'navire de campagne de la coque visée');
   if (vessel.waterLitres == null) return [entreeDeSansObjet(nomDuNavire(vessel, get().catalogue), { op: 'provisions', suivi: 'eauDouce' })];

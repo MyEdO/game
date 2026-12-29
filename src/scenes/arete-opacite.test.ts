@@ -162,6 +162,6 @@ describe('structures.json — le schéma n’accepte qu’une graphie par état 
   });
 
   it('`occulte: false` AVEC son `maison` passe', () => {
-    expect(parse({ ...base, occulte: false, maison: 'AA 76 l.58 — enclos d’animaux' }).success).toBe(true);
+    expect(parse({ ...base, occulte: false, maison: 'AA 76 l.56 — enclos d’animaux' }).success).toBe(true);
   });
 });

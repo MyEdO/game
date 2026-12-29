@@ -426,7 +426,7 @@ export function fenetreSansTemoin(s: Jeu, porteurId: string): boolean {
 
 /** Le geste de l'IA sur la main qu'un joueur parti a laissée (`mainReprise`), quand aucune politique de cadence ne le joue :
  *  la rangée due, le ciblage rendu à sa fenêtre, « Je te renie ! » refusé, l'enchaînement sur la première cible qu'il
- *  admet, à défaut la sortie de la fenêtre ; `null` : la politique de la fenêtre le joue. LDB 14 l.9 ; LDB 10 l.767-773 ; LDB 17 l.67 */
+ *  admet, à défaut la sortie de la fenêtre ; `null` : la politique de la fenêtre le joue. LDB 14 l.9 ; LDB 10 l.763-769 ; LDB 17 l.67 */
 function gesteDeReprise(s: Jeu): ((get: Get) => void) | null {
   if (!mainReprise(s)) return null;
   const rangee = rangeeReprise(s);

@@ -138,7 +138,7 @@ const CHAMPS_DES_PNJ = ['fichesDesPnj', 'pnjsHeberges'] as const satisfies reado
 const ENTREES_DES_PASSIFS = [...ENTREES_DE_LA_VISION, 'compagnies', 'compagnieDuGroupe', 'possessions', 'vessel', 'travelPlan', 'tourDeCampagne', 'worldMap', 'entreprises', 'interlude', 'ravitaillementEchange', 'detenus', 'objetsAuSol', ...CHAMPS_DES_PNJ, 'massBattle'] as const satisfies readonly (keyof EtatDeJeu)[];
 
 /**
- * LA MAGIE D'UN OBJET SUIT LE LIEU, L'HEURE ET SON PORTEUR (ADE II 21 l.159-172, l.291), L'ÉTAT D'UNE PIÈCE RÉCOLTÉE SON ÂGE (ZI 46 l.125-135), LA CHANCE LE PORT (DPG 34 l.207) : une écriture qui change l'heure,
+ * LA MAGIE D'UN OBJET SUIT LE LIEU, L'HEURE ET SON PORTEUR (ADE II 21 l.159-172, l.291), L'ÉTAT D'UNE PIÈCE RÉCOLTÉE SON ÂGE (ZI 46 l.123-133), LA CHANCE LE PORT (DPG 34 l.207) : une écriture qui change l'heure,
  * la scène, le combat ou le voyage juge les objets de tout combattant de l'état ; une autre, ceux des champs qu'elle a
  * remplacés. Objet reçu, équipé, identifié ou enchanté, Péché, repos, rechargement : aucun écrivain n'a à le dire. Le
  * jugement (`synchroniserLaMagieDesObjets`, `synchroniserLesPiecesRecoltees`, `synchroniserLaChanceDesObjets`) écrit EN PLACE, comme les auras : un flux qui tient un combattant le garde ;
@@ -220,7 +220,7 @@ function runesSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
  * Un `tantQue` se juge là où se tient qui le reçoit : reçu d'autrui et tenu, il se projette déplié ; du porteur lui-même et tenu, il se
  * projette tel quel, et `passifsSousCondition` en sert les passifs ; ceux d'une zone (`passifsDesZones`) aussi, sous un `tantQue` toujours tenu. Les Traits prêtés suivent (`synchroniserLesTraitsConferes`), et en combat les États dérivés (`syncDerivedConditions`).
  * La bête d'un héros placé, hors de la file, et la fiche gardée d'un PNJ (`CHAMPS_DES_PNJ`) reçoivent les leurs de même.
- * LRCC 23 l.429 ; LDB 48 l.595-603 ; VDM 51 l.23-36
+ * LRCC 23 l.429 ; LDB 48 l.593-601 ; VDM 51 l.21-34
  */
 function passifsProjetesSuivis(prev: EtatDeJeu & Partial<CatalogueDeLaPartie>, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> {
   const memeCatalogue = catalogueDu(s) === catalogueDu(prev);
@@ -352,7 +352,7 @@ function chaisesLevees(prev: EtatDeJeu, s: EtatDeJeu): EtatDeJeu['scene'] {
 }
 
 /** LE SOL D'UNE ZONE PART AVEC ELLE : hors combat, la scène ne garde que les sols de ses zones posées et ceux d'aucune zone
- *  (`solsDesZones`). VDM 27 l.80 */
+ *  (`solsDesZones`). VDM 27 l.78 */
 const solsRendus = ({ scene, battle }: Pick<EtatDeJeu, 'scene' | 'battle'>): EtatDeJeu['scene'] => (scene && (scene.solsPoses || scene.zonesPosees) && !battle ? solsDesZones(scene, scene.zonesPosees) : scene);
 
 /**

@@ -1,6 +1,6 @@
 /**
  * LES ROUNDS DES ÉTATS SUR LES CHEMINS QUI FONT PASSER LE TEMPS (#4855), au cœur 4e : repos d'interlude, trajet
- * terrestre, journée fluviale, naufrage, pas en mer détaillé. LDB 16 l.76, l.105 ; LDB 47 l.311 ; LRCC 23 l.107
+ * terrestre, journée fluviale, naufrage, pas en mer détaillé. LDB 16 l.76, l.105 ; LDB 47 l.309 ; LRCC 23 l.107
  */
 import { describe, expect, it } from 'vitest';
 import { dawnMinute, MINUTES_PER_DAY } from '../engine/clock';
@@ -180,7 +180,7 @@ describe.each(CHEMINS)('$nom', (chemin) => {
     expect(hasCondition(h, 'empoisonne', banc.getState().catalogue)).toBe(false);
   });
 
-  it('une durée « + » échue reçoit son offre de prolongation, puis le chemin reprend (LDB 47 l.311 ; LRCC 23 l.107)', () => {
+  it('une durée « + » échue reçoit son offre de prolongation, puis le chemin reprend (LDB 47 l.309 ; LRCC 23 l.107)', () => {
     const banc = chemin.lancer(combattantDeTest(enRoute({
       activeEffects: [{ label: 'Souillure', bonus: 0, duration: { scale: 'clock', until: DEPART + 3 }, sourceSpellId: SOUILLURE.id }],
     })));

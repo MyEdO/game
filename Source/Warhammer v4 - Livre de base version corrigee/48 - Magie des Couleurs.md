@@ -180,9 +180,7 @@ Gagnez +DR Points de Chance. Pour chaque +2 DR, gagnez +1 Point de Chance suppl�
 
 **Durée :** (Bonus d'Initiative) Rounds
 
-Gagnez +1 Point de Destin. Si ce Point de Destin n'a pas été
-
-utilisé à la fin de la Durée du Sort, il est perdu.
+Gagnez +1 Point de Destin. Si ce Point de Destin n'a pas été utilisé à la fin de la Durée du Sort, il est perdu.
 
 ### **Maudit**
 

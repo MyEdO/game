@@ -17,10 +17,10 @@ export const EFFET_BATTU = 'battue';
 /** L'animal que Bête indomptée fait fuir. VDM 69 l.29 */
 export const EFFET_BETE_EN_FUITE = 'bete-en-fuite';
 
-/** L'adversaire distrait par un Distraire. LDB 10 l.364 ; CRB 021 l.199 */
+/** L'adversaire distrait par un Distraire. LDB 10 l.362 ; CRB 021 l.199 */
 export const EFFET_DISTRAIT = 'distrait';
 
-/** `c` est-il distrait (`EFFET_DISTRAIT`). LDB 10 l.364 ; CRB 021 l.199 */
+/** `c` est-il distrait (`EFFET_DISTRAIT`). LDB 10 l.362 ; CRB 021 l.199 */
 export const estDistrait = (c: Pick<Combatant, 'activeEffects'>): boolean => effetAgit(c, EFFET_DISTRAIT);
 
 /** ADE II 21 l.449 */

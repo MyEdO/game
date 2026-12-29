@@ -8,7 +8,7 @@ export const soins = {
   'dz.deDIncubation': 'Incubation de « {disease} »',
   'dz.deDeDuree': 'Durée de « {disease} »',
   'dz.deDAllonge': 'Prolongation de « {disease} »',
-  // Résidu de Résistance qui survit à l'infection et décroît de 1/jour (MSRC 55 l.74) — chip NOMMÉE
+  // Résidu de Résistance qui survit à l'infection et décroît de 1/jour (MSRC 55 l.72) — chip NOMMÉE
   // de la ligne de jet, qui porte la pénalité en clair (#1685).
   'dz.residualMod': 'Séquelle d’infection',
   // Unités d'incubation/durée (`formatDiseaseTime`) et échelle du restant (`formatRemaining`).
@@ -118,7 +118,7 @@ export const soins = {
   'upkeep.sobering': 'Dessoûlage',
   'upkeep.sourceRepasALaCale': 'Repas du groupe à la cale',
   'upkeep.sourceVivresPourris': 'Vivres pourris en cale',
-  // ── #1318 V8c₄ — SOINS & CHIRURGIE (`noyau/medicFlow.ts`, `medic.*`, LDB 10 l.184, LDB 18 l.120/179).
+  // ── #1318 V8c₄ — SOINS & CHIRURGIE (`noyau/medicFlow.ts`, `medic.*`, LDB 10 l.182, LDB 18 l.120/179).
   'medic.chirurgieReussie': '{healer} opère {patient} avec succès.',
   'medic.chirurgieRatee': '{healer} échoue à opérer {patient}.',
   'medic.blessuresDeChirurgie': 'Opération — perte de Points de Blessure',

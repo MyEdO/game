@@ -877,7 +877,7 @@ Les listes de sorts et miracles (LDB 47-51, 40-43) infligent des États en cours
 
 - **Atout Assommante** (LDB 62 l.231-233) : sur touche à la Tête, Test opposé Force/Résistance — succès de l'attaquant → gain d'un État Sonné par la cible. Armes concernées : bâton de combat, marteau de guerre, marteau à bec-de-corbin, masse, matraque, bille de plomb (fronde).
 - **Sort Enchevêtrement** (LDB 47) : inflige État Empêtré à la cible. La variante Force Mentale au lieu de Force pour s'en dépêtrer est introduite dans un sort de ZI (Forêt d'épines, voir ci-dessous).
-- **Forêt d'épines** (ZI 52 l.922, sort chamanique Gobelin) : traverser la zone nécessite un Test d'**Agilité Difficile (-20)** ; en cas d'échec, la victime gagne **1 État Empêtré** (Force Mentale à la place de Force pour résister) **et 1 État Hémorragique** simultanément.
+- **Forêt d'épines** (ZI 52 l.914, sort chamanique Gobelin) : traverser la zone nécessite un Test d'**Agilité Difficile (-20)** ; en cas d'échec, la victime gagne **1 État Empêtré** (Force Mentale à la place de Force pour résister) **et 1 État Hémorragique** simultanément.
 - **Filets** (ZI 13 l.41/51, groupe d'armes à Entraves) : sur touche réussie, cible gagne 1 État Empêtré. Pour se libérer : Test de **Force Intermédiaire (+0)** avec un nombre de DR **égal à l'Indice du filet** (les DR ne sont pas cumulatifs) ; en cas d'échec, gagne 1 État Empêtré supplémentaire. Filets barbelés (ZI 13 l.53) : infligent automatiquement des Dégâts ignorant l'armure à chaque tentative d'évasion (réussie ou non).
 - **Chant de la Sirène** (ZI 41 l.25) : Test de **Force Mentale Complexe (-10)** ou la cible est séduite et compte comme ayant l'État Inconscient sans l'être mécaniquement (elle se rapproche de la source du chant). Si préparé (oreilles bouchées) : test devient Facile (+40). Si victime attaquée : nouveau Test immédiat.
 - **Trait Instable** (LDB 85) : les créatures Instables perdent des PB si elles ne parviennent pas à atteindre des points Avantage minimum — indirectement source d'États (via 0 PB → À Terre/Inconscient).
@@ -885,7 +885,7 @@ Les listes de sorts et miracles (LDB 47-51, 40-43) infligent des États en cours
 
 **Sources RAW** :
 - `LDB 62 l.231-233` — Atout Assommante → État Sonné
-- `ZI 52 l.922` — Forêt d'épines : Empêtré FM + Hémorragique simultané
+- `ZI 52 l.914` — Forêt d'épines : Empêtré FM + Hémorragique simultané
 - `ZI 41 l.25` — Chant de la Sirène : pseudo-Inconscient narratif
 - `ZI 13 l.41/51/53` — Filets : Empêtré avec DR non cumulatifs (≠ LDB Test de Force opposé)
 - `ADE II 21 l.220, l.228, l.365` — objets magiques : sources d'État En flammes / Surpris / Aveuglé
@@ -898,7 +898,7 @@ Les listes de sorts et miracles (LDB 47-51, 40-43) infligent des États en cours
 
 ### « État Assommé »
 
-Le Zoo Impérial (ZI) utilise à plusieurs reprises le terme « **État Assommé** » dans la description de traits/attaques de créatures (`ZI 18 l.37`, `ZI 23 l.53`, `ZI 44 l.63`, `ZI 53 l.142/166`). Ce terme **n'existe pas** dans la liste officielle des 12 États du LDB 16.
+Le Zoo Impérial (ZI) utilise à plusieurs reprises le terme « **État Assommé** » dans la description de traits/attaques de créatures (`ZI 18 l.37`, `ZI 23 l.53`, `ZI 44 l.61`, `ZI 53 l.142/166`). Ce terme **n'existe pas** dans la liste officielle des 12 États du LDB 16.
 
 Interprétation probable : traduction alternative de l'anglais *Stunned* = **Sonné** (État officiel). À traiter comme Sonné si ce trait est importé dans le jeu. Ne pas créer d'état « Assommé » distinct.
 

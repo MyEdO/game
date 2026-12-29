@@ -2,9 +2,7 @@
 
 ### <span id="page-115-0" data-folio="113"></span>**L'Autel des Frères Loups**
 
-La falaise au pied du flanc nord du Fauschlag est envahie de lierre grimpant. Le lierre est tellement épais et résistant qu'il est possible de l'escalader. Un bon grimpeur pourra ainsi
-
-atteindre une alcôve naturelle exiguë sur le côté de la falaise, où se trouve une petite estrade en bois qui soutient le crâne d'un loup immense. Cette alcôve est sans doute l'autel d'Ulric le plus petit et le plus humble du monde. Seule une poignée des adorateurs d'Ulric les plus zélés, les Frères Loups, connaissent son existence. Ces fanatiques s'en servent pour adorer le dieu de la manière qui leur est propre.
+La falaise au pied du flanc nord du Fauschlag est envahie de lierre grimpant. Le lierre est tellement épais et résistant qu'il est possible de l'escalader. Un bon grimpeur pourra ainsi atteindre une alcôve naturelle exiguë sur le côté de la falaise, où se trouve une petite estrade en bois qui soutient le crâne d'un loup immense. Cette alcôve est sans doute l'autel d'Ulric le plus petit et le plus humble du monde. Seule une poignée des adorateurs d'Ulric les plus zélés, les Frères Loups, connaissent son existence. Ces fanatiques s'en servent pour adorer le dieu de la manière qui leur est propre.
 
 Les Frères Loups ne sont pas un groupe organisé, et ils n'ont que peu de choses en commun. Pourtant, ils trouvent tous dans ce minuscule autel l'un des rares endroits du monde où ils peuvent rendre hommage à Ulric selon leurs propres termes. Même s'il n'existe aucun code ou doctrine de culte commun aux Frères Loups, se rendre devant l'autel est devenu l'une de leurs traditions. Chaque jour, une poignée de ces individus sauvages se rassemble au pied du Fauschlag. Ils n'ont aucune envie d'attirer l'attention sur eux, et attendent donc la tombée de la nuit. Puis, patiemment, un par un, ils escaladent l'épais mur de lierre, rejoignent l'alcôve, et rendent grâce à leur dieu.
 

@@ -300,7 +300,7 @@ describe('Gratuite qui balaie : l’Action d’origine au bout de la chaîne (#1
 });
 
 /** Un attaquant mis HORS DE COMBAT pendant son propre coup n'enchaîne rien : ni balayage
- *  (LDB 14 l.9, LDB 85 l.362), ni 2ᵉ frappe (LDB 10 l.767-773). */
+ *  (LDB 14 l.9, LDB 85 l.362), ni 2ᵉ frappe (LDB 10 l.763-769). */
 describe('Suite d’un coup dont l’attaquant est hors de combat', () => {
   const horsDeCombat = (enemy: Combatant) => { enemy.wounds.current = 0; (enemy as { dead?: boolean }).dead = true; };
 
@@ -428,7 +428,7 @@ describe('Gratuite de talent : l’arme du coup ouvre la porte de mêlée', () =
   }
 });
 
-// `grantFreeAttack.weapon` désigne l'arme de la frappe : 'mainHand' (Frappe réactive, LDB 10 l.500), 'held'
+// `grantFreeAttack.weapon` désigne l'arme de la frappe : 'mainHand' (Frappe réactive, LDB 10 l.498), 'held'
 // (Assaut féroce LDB 10 l.78, Frénésie LDB 21 l.33) — #4268.
 describe('Gratuite de talent : l’arme que désigne la donnée', () => {
   const dague: Weapon = { name: 'Dague', label: 'Dague', uid: 'dague', type: 'melee', hand: 'main', damage: { plusBF: true, flat: 0 }, qualities: [] } as unknown as Weapon;

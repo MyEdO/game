@@ -131,11 +131,11 @@ export interface RituelEnCours {
   familier?: FamilierDuRituel;
 }
 
-/** Ce qu'un Rituel écrit sur l'op qui crée son familier. VDM 12 l.149-175 */
+/** Ce qu'un Rituel écrit sur l'op qui crée son familier. VDM 12 l.147-173 */
 type CreationDuRituel = NonNullable<Extract<GameOp, { op: 'naitreLeFamilier' }>['creation']>;
 
 /** Les choix du familier que crée un Rituel : sa fiche (`creatures.json`), son `receptacle` (l'uid d'un objet du lanceur,
- *  `null` pour une idée) et ses Traits. VDM 12 l.139-175 */
+ *  `null` pour une idée) et ses Traits. VDM 12 l.137-173 */
 export interface FamilierDuRituel {
   creature?: CreationDuRituel['creature']['id'];
   receptacle?: string | null;

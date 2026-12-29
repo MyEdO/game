@@ -507,7 +507,7 @@ const battre: ValeurDuGeste = (x) => {
   }));
 };
 
-/** LDB 10 l.364 ; AA 86 l.51 ; CRB 021 l.199 */
+/** LDB 10 l.362 ; AA 86 l.51 ; CRB 021 l.199 */
 const distraire: ValeurDuGeste = (x) => {
   const skill = meilleurTestDuDistraire(x.moi, x.cat);
   if (!skill) return [];
@@ -520,7 +520,7 @@ const distraire: ValeurDuGeste = (x) => {
 
 const sansLArme = (uid: string | undefined) => (clone: Combatant): void => { clone.weapons = clone.weapons.filter((w) => w.uid !== uid); };
 
-/** LDB 10 l.306 */
+/** LDB 10 l.304 */
 const desarmer: ValeurDuGeste = (x) => {
   const resoudre = objetDuNarratif(x.s.campaignNarratif, x.cat);
   const arme = armeDeMelee(x.moi);
@@ -758,7 +758,7 @@ const reprendreLArme: ValeurDuGeste = (x, { args: { entityId, pickKey } }) => {
   return objet && objet.uid === pickKey ? [{ valeur: enMain(x, objet) }] : [];
 };
 
-/** La marche jusqu'à portée d'un objet au sol : elle engage l'Action qui le reprend. LDB 10 l.306 ; CRB 036 l.80 */
+/** La marche jusqu'à portée d'un objet au sol : elle engage l'Action qui le reprend. LDB 10 l.304 ; CRB 036 l.80 */
 const marcherVersLArme: ValeurDuGeste = (x) => {
   const { s, battle, moi, cat } = x;
   const { scene } = s;

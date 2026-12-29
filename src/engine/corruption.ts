@@ -53,7 +53,7 @@ export type ExposureLevel = 'mineure' | 'moderee' | 'majeure';
  *  « cran » d'Influence corruptrice. */
 export const EXPOSURE_LADDER: ExposureLevel[] = ['mineure', 'moderee', 'majeure'];
 
-/** Les Degrés d'Exposition des Traits de créature de `c` dont la spécialisation en est un. LDB 85 l.87 ; VDM 27 l.284 */
+/** Les Degrés d'Exposition des Traits de créature de `c` dont la spécialisation en est un. LDB 85 l.87 ; VDM 27 l.278 */
 export const degresDExposition = (c: Combatant, cat: Catalogue): ExposureLevel[] =>
   traitsPortes(c, cat).filter((t) => entreeDe('traits', t.id, cat)?.specsSource === 'exposureLevels').map((t) => t.arg as ExposureLevel);
 
@@ -182,7 +182,7 @@ export function corruptionThresholdExceeded(c: Combatant, cat: Catalogue = catal
   return (c.corruption ?? 0) > corruptionThreshold(c, cat);
 }
 
-/** « PROFANE » au sens de la Protection de Phâ (LDB 48 l.393) : créature ayant le Trait Mort-vivant OU
+/** « PROFANE » au sens de la Protection de Phâ (LDB 48 l.391) : créature ayant le Trait Mort-vivant OU
  *  Démoniaque, OU porteuse de Mutations, OU dont la Corruption dépasse ses Bonus de FM + E combinés.
  *  Lue par la Zone sacrée (barrière d'entrée + Brisé aux profanes présents). */
 export function isProfane(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {

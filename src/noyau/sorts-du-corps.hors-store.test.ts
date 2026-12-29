@@ -59,7 +59,7 @@ const enSelle = (b: Banc, cavalier: string, monture: string): void => {
 };
 const talent = (talentId: string, spec: string) => ({ talents: [{ talentId, spec, times: 1 }] }) as unknown as Partial<Combatant>;
 
-describe('Fauche-démon (LDB 48 l.341)', () => {
+describe('Fauche-démon (LDB 48 l.339)', () => {
   const bannir = (dr: number) => {
     const b = ouvrir('4e', [
       mage(), pion('demon', 'ennemi', 9, { traits: [{ id: 'demoniaque' }] } as never),
@@ -83,7 +83,7 @@ describe('Fauche-démon (LDB 48 l.341)', () => {
   });
 });
 
-describe('Destrier d’Ombre (LDB 48 l.605 ; VDM 51 l.128)', () => {
+describe('Destrier d’Ombre (LDB 48 l.603 ; VDM 51 l.126)', () => {
   it.each([['ombres', 20], ['feu', -20]] as const)('au Domaine %s, le cavalier du Destrier monte à %i, et lui seul', (spec, ecart) => {
     const b = ouvrir('4e', [mage(talent('magie-des-arcanes', spec)), pion('ami', 'heros', 5), loin()]);
     const monter = (id: string) => testStatePenaltyParts(lu(b, id), { id: 'chevaucher' }, {} as never, cat(b)).reduce((n, l) => n + l.value, 0);
@@ -143,7 +143,7 @@ describe('Êtres du dessous (VDM 39 l.162)', () => {
   });
 });
 
-describe('Corps de feu (VDM 63 l.95)', () => {
+describe('Corps de feu (VDM 63 l.93)', () => {
   it.each([[1, true], [99, false]] as const)('au Calme de %i, qui l’empoigne tient sa prise : %s', (de, tient) => {
     const b = ouvrir('4e', [mage(), pion('lutteur', 'heros', 6), loin()]);
     lancer(b, 'corps-de-feu');
@@ -154,7 +154,7 @@ describe('Corps de feu (VDM 63 l.95)', () => {
   });
 });
 
-describe('Corps de feu, contre l’étreinte ou les tentacules d’une créature (VDM 63 l.95)', () => {
+describe('Corps de feu, contre l’étreinte ou les tentacules d’une créature (VDM 63 l.93)', () => {
   it.each([['etreinte-glaciale', true], ['tentacules', true], ['morsure', false]] as const)('%s : qui la porte brûle, %s', (trait, brule) => {
     const b = ouvrir('4e', [mage({ aiControlled: true, conditions: [{ id: 'surpris', stacks: 1 }] as never }), pion('e', 'ennemi', 6, { traits: [{ id: trait, value: 5 }] as never, advantage: elanFixe(3), characteristics: { 'capacite-de-combat': 90, force: 30, endurance: 30 } as never }), loin()]);
     lancer(b, 'corps-de-feu', { dr: 2 });
@@ -392,7 +392,7 @@ describe('Parole de Tzeentch (EDOC 104 l.137)', () => {
   });
 });
 
-describe('Projection astrale (VDM 45 l.212)', () => {
+describe('Projection astrale (VDM 45 l.210)', () => {
   const expositionsDe = (etapes: readonly string[]) => etapes.filter((e) => e === 'expositionALaCorruption').length;
   it.each([[true, 0], [false, 1]] as const)('le lanceur rentré (%s) dans son corps à la fin du Sort s’expose %i fois à la Corruption', (rentre, exposition) => {
     const b = ouvrir('4e', [mage(), loin()]);
@@ -474,7 +474,7 @@ describe('Transe ambrée (VDM 69 l.198)', () => {
   });
 });
 
-describe('Qui ne peut être déplacé (VDM 69 l.202 ; VDM 51 l.296)', () => {
+describe('Qui ne peut être déplacé (VDM 69 l.202 ; VDM 51 l.294)', () => {
   /** Ce que Poussée fait parcourir à `c` et à son témoin, `c` sous le Sort `id`. */
   const pousses = (id?: string, choix?: string) => {
     const b = ouvrir('4e', [mage(), pion('c', 'heros', 7), pion('t', 'heros', 3), loin()]);
@@ -513,7 +513,7 @@ describe('Qui ne peut être déplacé (VDM 69 l.202 ; VDM 51 l.296)', () => {
   it('dans l’ombre d’un autre, la cible ne se pousse pas', () => expect(pousses('substance-de-l-ombre', 'cible')[0]).toBe(0));
 });
 
-describe('Sommeil (LDB 47 l.277)', () => {
+describe('Sommeil (LDB 47 l.275)', () => {
   const endormir = (...aTerre: string[]) => {
     const b = ouvrir('4e', [mage(), pion('d', 'ennemi', 7), pion('t', 'ennemi', 6), loin()]);
     for (const id of aTerre) poserLEtat(lu(b, id), 'a-terre', 1, cat(b));

@@ -20,13 +20,9 @@ Sur scène, sa voix est mélodieuse et profonde, presque distinguée, et il ponc
 
 **Talents** : Baratiner, Criminel 1, Orateur
 
-**Traits** : Arme (Dague) +5, Armure (Cuir) 1, Préjugé (Les
+**Traits** : Arme (Dague) +5, Armure (Cuir) 1, Préjugé (Les petits malins)
 
-petits malins)
-
-**Possessions** : 1 CO 15/10, chariot, clé (pour le coffre), coffre (contenant 5 CO 107/56), dague, mule, ring de lutte (repliable), sablier (durant 3 minutes 1/2), veste de cuir
-
-(sous les vêtements), vêtements (colorés)
+**Possessions** : 1 CO 15/10, chariot, clé (pour le coffre), coffre (contenant 5 CO 107/56), dague, mule, ring de lutte (repliable), sablier (durant 3 minutes 1/2), veste de cuir (sous les vêtements), vêtements (colorés)
 
 #### **Le lutteur**
 
@@ -42,9 +38,7 @@ Braugen « l'Écraseur » est une brute qui pourrait intimider un mur. Quand il 
 
 > 2, Mâchoires d'acier, Renversement
 
-**Traits** : Arme (Poings) +5 **Possessions** : rose écrasée,
-
-tatouage
+**Traits** : Arme (Poings) +5 **Possessions** : rose écrasée, tatouage
 
 ## **Le tribunal des fêtes et les piloris**
 
@@ -60,17 +54,13 @@ Richter n'est pas un imbécile, et il est difficile de le bluffer ou de l'embobi
 |-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|
 | 4   | 23  | 25  | 36  | 52  | 60  | 25  | 49  | 62  | 58  | 59  | 18  |
 
-**Compétences** : Art (Calligraphie) 59, Charme 74, Divertissement (Discours) 74, Intuition 90, Langue (Classique) 72, Langue (Guilde) 77, Marchandage 69, Perception 75, Ragot 69, Recherche 82, Résistance 72, Résistance à l'alcool 57, Savoir (Bögenhafen) 72, Savoir (Loi) 82, Savoir (Théologie) 72, Signes secrets (Guilde) 70 **Talents** : Destinée (*Par le chat ou par le chien, qui par la* 
-
-*brume s'en vient*), Lire/Écrire, Nanti 3, Perspicace, Savant (*Loi*), Savoir-vivre (Érudits), Savoir-vivre (Membres de Guilde), Sociable 3, Studieux 4, Vivacité
+**Compétences** : Art (Calligraphie) 59, Charme 74, Divertissement (Discours) 74, Intuition 90, Langue (Classique) 72, Langue (Guilde) 77, Marchandage 69, Perception 75, Ragot 69, Recherche 82, Résistance 72, Résistance à l'alcool 57, Savoir (Bögenhafen) 72, Savoir (Loi) 82, Savoir (Théologie) 72, Signes secrets (Guilde) 70 **Talents** : Destinée (*Par le chat ou par le chien, qui par la brume s'en vient*), Lire/Écrire, Nanti 3, Perspicace, Savant (*Loi*), Savoir-vivre (Érudits), Savoir-vivre (Membres de Guilde), Sociable 3, Studieux 4, Vivacité
 
 **Traits** : Arme (Épée) +7 **Possessions** : amulettes (vérénéennes), bague sigillaire (Guilde des Juristes), épée de cérémonie, marteau de juge, perruque, robes de magistrat, sceau de la ville
 
 ## **L'ivrogne nain**
 
-Gottri est bedonnant, sale, ses cheveux grisonnants tout comme sa barbe sont emmêlés, laissant à peine voir ses yeux marrons injectés de sang. C'est une créature puante et dégoûtante, dont la carrière d'ingénieur est bien loin derrière lui. Quand les Personnages le verront pour la première fois, ils pourraient le prendre en pitié, mais ils changeront vite d'avis quand ils le verront prendre son prochain verre. Et le suivant. Sa barbe et ses vêtements sont dégoulinants de fruits pourris, et il se gratte sans cesse à cause des puces. Quand il est mis au pilori, il n'est qu'à
-
-panneau où est écrit « IVROGNE ET VAGABOND » a été accroché à son cou. Il parle mal, jure beaucoup, et est prompt à passer du coq à l'âne, rendant difficile toute conversation.
+Gottri est bedonnant, sale, ses cheveux grisonnants tout comme sa barbe sont emmêlés, laissant à peine voir ses yeux marrons injectés de sang. C'est une créature puante et dégoûtante, dont la carrière d'ingénieur est bien loin derrière lui. Quand les Personnages le verront pour la première fois, ils pourraient le prendre en pitié, mais ils changeront vite d'avis quand ils le verront prendre son prochain verre. Et le suivant. Sa barbe et ses vêtements sont dégoulinants de fruits pourris, et il se gratte sans cesse à cause des puces. Quand il est mis au pilori, il n'est qu'à panneau où est écrit « IVROGNE ET VAGABOND » a été accroché à son cou. Il parle mal, jure beaucoup, et est prompt à passer du coq à l'âne, rendant difficile toute conversation.
 
 #### <span id="page-67-0" data-folio="67"></span>GOTTRI GURNISSON - MENDIANT NAIN (BRONZE 2)
 
@@ -223,9 +213,7 @@ Si vous avez besoin de Caractéristiques pour les différentes personnes rencont
 
 **Traits** : Arme +6
 
-**Facultatif** : À distance (10) +5, Furtif, Infecté, Maladie
-
-(au choix), Parasité
+**Facultatif** : À distance (10) +5, Furtif, Infecté, Maladie (au choix), Parasité
 
 #### GUERRIERS
 
@@ -257,6 +245,4 @@ Maladie (au choix)
 
 **Traits** : Arme +3
 
-**Facultatif** : À distance (50) +8, Dur à cuire, Maladie (au
-
-choix), Parasité, Pisteur
+**Facultatif** : À distance (50) +8, Dur à cuire, Maladie (au choix), Parasité, Pisteur

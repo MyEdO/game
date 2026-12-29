@@ -4,9 +4,7 @@
 
 <span id="page-106-0" data-folio="103"></span>**Symboles :** épée, capuchon, nuage
 
-**Thèmes de prédilection :** tromperie, illusion, confusion,
-
-obscurité
+**Thèmes de prédilection :** tromperie, illusion, confusion, obscurité
 
 **Champ d'étude :** thaumaturgie cryptoclastique
 

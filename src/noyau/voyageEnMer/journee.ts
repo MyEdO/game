@@ -290,7 +290,7 @@ function accosterAuPort(get: Get, set: Set, plan: TravelPlan, to: MapPlace | und
 }
 
 /** Le temps de mer s'interrompt à la minute où la réserve de la coque s'épuise (`reserveEpuisee`) : le récit rend la main, et
- *  `reprendreLeVoyage` le poursuit. LDB 20 l.12-13, l.206 ; MDG 75 l.7, l.29 ; MDG 78 l.25 ; DPG 30 l.117 */
+ *  `reprendreLeVoyage` le poursuit. LDB 20 l.12-13, l.200 ; MDG 75 l.7, l.29 ; MDG 78 l.25 ; DPG 30 l.117 */
 export function continuerLeTempsEnMer(get: Get, set: Set, doneSteps?: CascadeStep[]): void {
   if (doneSteps && !get().travelPlan?.sea?.fast) noteSeaLine(get, set, lignesResolues(doneSteps));
   for (;;) {

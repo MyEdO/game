@@ -1,5 +1,5 @@
 /**
- * LA FRAPPE PASSIVE (Riposte LDB 10 l.1037, Champion LDB 85 l.71) passe par l'applicateur de la touche, au
+ * LA FRAPPE PASSIVE (Riposte LDB 10 l.1033, Champion LDB 85 l.71) passe par l'applicateur de la touche, au
  * temps `reaction` de l'après-coup du coup qui la provoque (#1595 c.6234104573) : dépassement des PB et Mort
  * subite (LDB 18 l.17, l.46), arme de la défense, plafond du Round, déclaration, Coup Critique (LDB 13 l.183),
  * Avantage (LDB 14 l.206-207), suspension puis reprise de la suite.
@@ -91,7 +91,7 @@ describe('frappe passive — Riposte par l’applicateur de la touche', () => {
     expect(isOutOfAction(cur('a'))).toBe(true);
   });
 
-  it('R3 — frappe avec l’arme de PARADE Rapide, jamais `weapons[0]` (LDB 10 l.1037)', () => {
+  it('R3 — frappe avec l’arme de PARADE Rapide, jamais `weapons[0]` (LDB 10 l.1033)', () => {
     monte({ pbAttaquant: 30, armes: [HACHE, RAPIERE] });
     const attendu = resolveMeleePassive(cur('d'), cur('a'), RAPIERE, { roll: 12, target: 60, success: verdictFixe(true), sl: drFixe(4), isDouble: false }, {}).woundsLost!;
     const hache = resolveMeleePassive(cur('d'), cur('a'), HACHE, { roll: 12, target: 60, success: verdictFixe(true), sl: drFixe(4), isDouble: false }, {}).woundsLost!;
@@ -211,7 +211,7 @@ describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () =
     expect(cur('a').conditions).not.toContainEqual(expect.objectContaining({ id: 'sonne' }));
   });
 
-  it('C1 — Esquive gagnée sur un double : frappe à l’arme de main principale, sans Critique (LDB 13 l.183 ; LDB 10 l.500)', () => {
+  it('C1 — Esquive gagnée sur un double : frappe à l’arme de main principale, sans Critique (LDB 13 l.183 ; LDB 10 l.498)', () => {
     const secondaire = { ...HACHE, hand: 'secondaire' } as Weapon;
     monte({ pbAttaquant: 30, champion: true, armes: [secondaire, EPEE] });
     expect(blessures(EPEE)).not.toBe(blessures(HACHE));
@@ -252,7 +252,7 @@ describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () =
     expect(30 - cur('a').wounds.current).toBe(blessures(EPEE, 0));
   });
 
-  it('C6 — Riposte, Esquive gagnée : aucune frappe (LDB 10 l.1032)', () => {
+  it('C6 — Riposte, Esquive gagnée : aucune frappe (LDB 10 l.1028)', () => {
     monte({ pbAttaquant: 30 });
     coup(esquiveGagnee()); draine();
     expect(cur('a').wounds.current).toBe(30);
@@ -301,7 +301,7 @@ describe('Disarm : seule la frappe de l’attaquant désarme (CRB 021 l.195 ; CR
     expect([cur('a').wounds.current < 30, tient('a', 'epee')]).toEqual([true, true]);
   });
 
-  it('le mode armé survit à la Riposte et joue à l’attaque suivante (LDB 10 l.1037)', () => {
+  it('le mode armé survit à la Riposte et joue à l’attaque suivante (LDB 10 l.1033)', () => {
     monte({ pbAttaquant: 30 });
     cur('d').talents = [...(cur('d').talents ?? []), { talentId: 'desarmer', times: 1 }];
     cur('d').modeDeTouche = 'desarmement';
@@ -331,7 +331,7 @@ describe('témoin 4e : le mode de touche armé vise l’attaque de l’Action, l
     defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 64, success: false, sl: -1, mods: [], mode: 'parade' },
   } as unknown as AttackResult;
 
-  it('Riposte à l’arme Perturbante, Repousse armée : la Riposte blesse, le mode reste armé et joue à l’attaque suivante (LDB 10 l.1037 ; LDB 62 l.270-272)', () => {
+  it('Riposte à l’arme Perturbante, Repousse armée : la Riposte blesse, le mode reste armé et joue à l’attaque suivante (LDB 10 l.1033 ; LDB 62 l.270-272)', () => {
     monte({ pbAttaquant: 30, armes: [MARTEAU] });
     cur('a').pos = { x: 3, y: 3 };
     cur('d').pos = { x: 4, y: 3 };

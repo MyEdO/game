@@ -635,7 +635,7 @@ function lignesDeLaTenue(etat: Jeu, lieu: WorldMap['places'][number]): string[] 
   return [`Tenant de ${lieu.label} : ${ligneDuTenant(tenue.tenant)}`, `Factions présentes : ${presentes.length ? presentes.join(' · ') : 'aucune'}`];
 }
 
-/** Les états posés au lieu `lieu` en cours, chacun jusqu'à sa date. RM 48 l.67 ; LDB 48 l.710 ; LDB 49 l.20 ; ADE3 64 l.21 */
+/** Les états posés au lieu `lieu` en cours, chacun jusqu'à sa date. RM 48 l.67 ; LDB 48 l.708 ; LDB 49 l.20 ; ADE3 64 l.21 */
 const lignesDesEtatsPoses = (etat: EtatPourLaProjection, lieu: WorldMap['places'][number]): string[] =>
   etatsPosesDuLieu(etat, lieu.id).map(({ nom, jusqua }) => `État de ${lieu.label} : ${nom} jusqu’au ${formatImperial(jusqua, catalogueDu(etat))}`);
 

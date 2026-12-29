@@ -76,6 +76,6 @@ const deTalent = (op: OpPassive): boolean => op.op === 'grantTalent' || op.op ==
 const talentsDesFiches = lecteurDesFiches(deTalent);
 const talentsDesQualites = lecteurDesQualites(deTalent);
 
-/** De `passifsDesObjetsPortes`, ce qui octroie ou suspend un Talent. ADE II 21 l.226 ; ZI 49 l.47 */
+/** De `passifsDesObjetsPortes`, ce qui octroie ou suspend un Talent. ADE II 21 l.226 ; ZI 49 l.45 */
 export const talentsDesObjetsPortes = (c: PorteurDObjets, cat: Catalogue): PassifsDObjet[] =>
   [...talentsDesFiches(c), ...talentsDesQualites(c, cat)];

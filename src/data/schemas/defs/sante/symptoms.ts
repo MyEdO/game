@@ -35,15 +35,15 @@ export const symptomCapabilitiesSchema = nommerChamps(z.strictObject({
 
 export type SymptomCapabilities = z.output<typeof symptomCapabilitiesSchema>;
 
-/** LDB 20 l.212 */
+/** LDB 20 l.206 */
 const noeudDuCycle = noeudTestFixe(flowDuSymptomeSchema, { echecSeulServi: 'plat' });
 
-/** MSRC 55 l.78 */
+/** MSRC 55 l.76 */
 const onTickSchema = nommerChamps(z
   .strictObject({
     test: noeudDuCycle.optional(),
     ops: executeesDe().optional(),
-    /** LDB 20 l.215 */
+    /** LDB 20 l.209 */
     difficultyBySeverity: nommerChamps(z
       .strictObject({
         moderee: difficultySchema.optional(),
@@ -89,7 +89,7 @@ const doc = document(
   famille,
   {
     passive: passifQuiSuspend().optional(),
-    /** LDB 20 l.157 */
+    /** LDB 20 l.151 */
     passiveBySeverity: nommerChamps(z
       .strictObject({
         moderee: passifQuiSuspend().optional(),
@@ -99,17 +99,17 @@ const doc = document(
     /** MSRC 53-56 */
     effects: z.array(triggeredEffectSchema).optional(),
     onTick: onTickSchema.optional(),
-    /** MSRC 55 l.76 */
+    /** MSRC 55 l.74 */
     visiblePassive: passifQuiSuspend().optional(),
     /** Localisations VISIBLES (`maison`) qui activent `visiblePassive`. */
     visibleLocations: z.array(hitLocationSchema).optional(),
     capabilities: symptomCapabilitiesSchema.optional(),
     /** FOH 48 l.23 */
     grantsManeuvers: z.array(ref('maneuver')).optional(),
-    /** LDB 20 l.163 ; CRB 039 l.197 */
+    /** LDB 20 l.157 ; CRB 039 l.197 */
     aLaFin: noeudTestFixe(flowDuSymptomeSchema, { echecSeulServi: 'conditionnel' }).optional(),
     perteLocalisee: perteLocaliseeSchema.optional(),
-    /** LDB 20 l.200 */
+    /** LDB 20 l.194 */
     persistance: luSansStore(flowDuSymptomeSchema).optional(),
     /** CRB 039 l.211-215 ; CRB 097 l.15-17 */
     groupeDeRemede: ref('groupeDeRemedes').optional(),

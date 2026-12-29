@@ -145,7 +145,7 @@ function attaqueEmportee(p: DefenseEnCours, drDefense: number): TestResult {
 }
 
 /** Le jet d'attaque figé qui fait face à la défense `p` : son porteur, ce qui ferme déjà sa relance, et la défense due une fois ce
- *  jet rejeté (`rejeter`). LDB 48 l.197 ; LDB 12 l.40 */
+ *  jet rejeté (`rejeter`). LDB 48 l.195 ; LDB 12 l.40 */
 export function attaqueEnFace(s: Partie, p: DefenseDue): { porteur: string; fermeture: 'jetImpose' | 'dejaRelance' | null; rejeter: () => DefenseDue | null } {
   return {
     porteur: p.attackerId,

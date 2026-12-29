@@ -356,7 +356,7 @@ Défaut du texte : *invovled* (DSLF 085 l.19).
 
 ### Preuves
 
-Critère : le Talent *Noble Blood* (DSLF 086 l.7), que son objet rapproche du Talent VF [Noblesse](talents.md#noblesse) (LDB 10 l.822-828).
+Critère : le Talent *Noble Blood* (DSLF 086 l.7), que son objet rapproche du Talent VF [Noblesse](talents.md#noblesse) (LDB 10 l.818-824).
 
 > « Any Character who possesses the *Noble Blood* Talent is likely to be treated with far more consideration than their fellows if they are caught committing an offence or suspected of criminal activity. » — DSLF 086 l.7
 
@@ -979,15 +979,15 @@ Aucun livre ne donne une règle générale : chaque ville décrite tranche à sa
 | Ville | Qui décide | Comment |
 |---|---|---|
 | Diesdorf | le Baronnet ; sans lui, le conseil | présent, il décide et le conseil l'avise ; absent, la majorité de ceux qui sont dans la chambre [EERC 100 l.63] |
-| Middenheim | le Graf seul édicte les lois | onze personnes ou groupes pèsent 17 votes d'influence ; 9 l'emportent [PDT 22 l.37-55] |
+| Middenheim | le Graf seul édicte les lois | onze personnes ou groupes pèsent 17 votes d'influence ; 9 l'emportent [PDT 22 l.37-53] |
 | Kemperbad | un Conseil des treize, élu par les guildes et les familles les plus puissantes | l'Empereur peut nommer un conseiller ou lui mettre son véto, ce qu'il n'a jamais fait [MSR 22 l.21] ; les conseils des villes libres réunissent les plus anciens des guildes et des cultes [EDOC 016 l.7] |
 | Bögenhafen | un conseil de 15 sièges, une fois par mois | 8 aux marchands, 5 à d'autres guildes, 1 à un artisan, 1 au culte de Sigmar ; le Premier magistrat siège sans voter [EDO 74 l.9-16] |
 
 **Peser sur une voix** (Diesdorf) : un Test de Charme ou d'Intimidation Accessible (+20), de plus en plus dur à chaque reprise ; qui y a trop recours se rend le conseiller hostile. Le capitaine Hayek ne vote qu'en cas de blocage [EERC 100 l.63].
 
 **Peser autrement** : les règles générales de la persuasion valent au conseil.
-- *Le discours* gagne d'un Test de Charme un nombre de cibles égal au Bonus de Sociabilité + DR, à commencer par celles à la plus faible Force Mentale ; une foule non réceptive s'oppose, à 35 en général ; un Échec Stupéfiant la met en colère [LDB 09 l.91-93]. Orateur multiplie ce nombre [LDB 10 l.866-884], Grand orateur ajoute des DR [LDB 10 l.520].
-- *Le mensonge* est un Test opposé à l'Intuition de qui écoute : [Tests sociaux courants](../5e/carrieres.md#tests-sociaux-courants) ; à qui a le Talent Menteur, nul ne s'oppose [LDB 10 l.796].
+- *Le discours* gagne d'un Test de Charme un nombre de cibles égal au Bonus de Sociabilité + DR, à commencer par celles à la plus faible Force Mentale ; une foule non réceptive s'oppose, à 35 en général ; un Échec Stupéfiant la met en colère [LDB 09 l.91-93]. Orateur multiplie ce nombre [LDB 10 l.862-880], Grand orateur ajoute des DR [LDB 10 l.518].
+- *Le mensonge* est un Test opposé à l'Intuition de qui écoute : [Tests sociaux courants](../5e/carrieres.md#tests-sociaux-courants) ; à qui a le Talent Menteur, nul ne s'oppose [LDB 10 l.792].
 - *Le pot-de-vin* suit [ses propres règles](#pot-de-vin-bribery).
 - Un siège à plusieurs vote d'un bloc : au discours comme au pot-de-vin, il suit quand la majorité des siens est gagnée. Valeur maison, le livre comptant des personnes [LDB 09 l.91].
 
@@ -1007,8 +1007,8 @@ Aucun livre ne donne une règle générale : chaque ville décrite tranche à sa
 
 **Sources RAW** :
 - `EERC 100 l.63` — le conseil de Diesdorf, le vote, le Test sur une voix.
-- `LDB 09 l.91-93`, `LDB 10 l.520, l.796, l.866-884` — le discours, le mensonge et leurs Talents.
-- `PDT 22 l.37-55` — les votes d'influence sur le Graf de Middenheim.
+- `LDB 09 l.91-93`, `LDB 10 l.518, l.792, l.862-880` — le discours, le mensonge et leurs Talents.
+- `PDT 22 l.37-53` — les votes d'influence sur le Graf de Middenheim.
 - `MSR 22 l.21-25` — le Conseil des treize et les impôts de Kemperbad.
 - `EDO 74 l.5-34` — le conseil de Bögenhafen et les alliances de ses guildes.
 - `EDOC 016 l.3-11, EDOC 027 l.5-7` — seigneurs et villes libres, impôts.

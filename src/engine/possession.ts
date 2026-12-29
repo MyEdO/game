@@ -73,7 +73,7 @@ export type Possession = PossessionCommon &
   (
     | ({
         ref: LivingRef; // dont statblocs GÉNÉRÉS carrière+espèce (le générateur produit un CustomStatblock)
-        faces?: FacesDeNaissance; // LDB 77 l.109 ; #7589
+        faces?: FacesDeNaissance; // LDB 77 l.107 ; #7589
         appearanceSeed?: string;
         blessures?: number; // Blessures courantes, absentes = au maximum du profil (`projeterLaBete`) ; #4804
         corps?: CorpsDeLaBete; // #6143 ; #6536
@@ -90,7 +90,7 @@ export type Possession = PossessionCommon &
             valeursDesTraitsAppris?: Record<string, number>; // LDB 85 l.106 ; CRB 115 l.338
             jeune?: true; // ADE3 69 l.5-13
             dompteurId?: string; // le maître qui l'a léguée, quand elle n'accepte que son dompteur (`dompteurSeul`). AA 70 l.21
-            pitanceJusquAu?: number; // le premier jour que la pitance payée ne couvre plus, AA 70 l.31
+            pitanceJusquAu?: number; // le premier jour que la pitance payée ne couvre plus, AA 70 l.29
             ecurieJusquAu?: number; // le premier jour que l'écurie d'une nuit sans minuit ne couvre plus, LDB 66 l.14
             harmonie?: { avec: string; jours: number }; // jours négatifs : ce qui reste de la semaine du dressage. ADE3 70 l.7
           }
@@ -116,7 +116,7 @@ export type Possession = PossessionCommon &
         jauges: JaugesPortees; // MDG 74 l.11-13
       }
     | {
-        // Engin de siège possédé, servi en poste, jamais un objet de sac (#4143). AA 10 l.226-230
+        // Engin de siège possédé, servi en poste, jamais un objet de sac (#4143). AA 10 l.220-224
         nature: 'engin';
         exemplaire: ItemInstance; // sa pièce, que le combat prend et rend (`finalizeBattle`), fiche de siege-engines.json. MyEdO/game#7464
       }
@@ -227,7 +227,7 @@ export const sansLeLienDeVie = (p: Possession & { nature: 'bete' }, cat: Catalog
  *  Blessures reçu depuis la rencontre (`soinRencontreUtilise`), sa mort (`dead`), sous sa cause (`deces`), sa Corruption, ses
  *  mutations, ses sets d'armes et la station qu'elle tient à bord (`station`).
  *  Les Blessures courantes vivent à part (`blessures`).
- *  LDB 16 ; LDB 18 l.25, l.34, l.336 ; LDB 20 l.127-129 ; LDB 46 l.96 ; LDB 09 l.525 ; AA 66 l.7 ; CRB 070 l.27 ;
+ *  LDB 16 ; LDB 18 l.25, l.34, l.336 ; LDB 20 l.123 ; LDB 46 l.96 ; LDB 09 l.525 ; AA 66 l.7 ; CRB 070 l.27 ;
  *  CRB 038 l.31+92 ; CRB 039 l.175 ; CRB 042 l.55 ; TOS 24 l.9 ; #6143 ; #6145 ; #6146 ; #6159 ; #6267 ; #6268 ; #6306 ; #6536 */
 const CHAMPS_DU_CORPS_DE_LA_BETE = ['station', 'dead', 'deces', 'conditions', 'criticalWounds', 'critEntriesSuffered', 'critiquesEnCours', 'traumas', 'handGates', 'diseases', 'maladiesSurvecues', 'protectionsDeMaladie', 'finsDeSymptome', 'residualDiseaseTestMod', 'slainNotified', 'mortNotifiee', 'zeroNotifie', 'hunger', 'activeEffects', 'fortune', 'fate', 'soinRencontreUtilise',
   'plaieOuverte', 'infectionsDePlaie', 'caracteristiquesPerdues', 'recuperationsEnAttente', 'blessuresDExposition', 'roundsAvantMortParCritiques', 'mortEnSuspens',

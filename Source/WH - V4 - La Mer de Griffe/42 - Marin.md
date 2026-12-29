@@ -40,9 +40,7 @@ Nageur endurant, Pêcheur
 
 **Compétences :** Athlétisme, Corps à corps (Base), Divertissement (Chant), Esquive, Langue (Au choix), Résistance
 
-**Talents :** Bonnes jambes, Pied marin, Souplesse
-
-féline, Voyageur aguerri
+**Talents :** Bonnes jambes, Pied marin, Souplesse féline, Voyageur aguerri
 
 **Possessions :** gaffe, justaucorps de cuir
 
@@ -56,13 +54,9 @@ Persévérant, Très fort **Possessions :** outils professionnels (Charpentier)
 
 #### ④ **Bosco – Or 2**
 
-**Compétences :** Charme, Orientation **Talents :** Orateur, Perspicace, Pilote, Sens
+**Compétences :** Charme, Orientation **Talents :** Orateur, Perspicace, Pilote, Sens de l'orientation
 
-de l'orientation
-
-**Possessions :** cartes de navigation, longue
-
-vue, sextant
+**Possessions :** cartes de navigation, longue vue, sextant
 
 # <span id="page-72-0" data-folio="69"></span>**Marins estaliens**
 

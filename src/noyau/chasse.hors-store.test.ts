@@ -467,7 +467,7 @@ describe('le recherché caché', () => {
     expect(issues()).toEqual(['piste', 'debusque', 'pris']);
   });
 
-  // VDM 39 l.277
+  // VDM 39 l.275
   it('qui ne laisse aucune trace ne se piste pas, tant que l’effet dure', () => {
     const { banc, larrons, issues } = traqueCachee();
     const porter = (effectId?: 'sans-trace') => banc.setState((s) => ecrireActeur(s, 'r1', (h) => ({ ...h, activeEffects: effectId ? [{ label: fixtureText('Sort'), bonus: 0, duration: { scale: 'permanent' }, effectId }] : [] })));

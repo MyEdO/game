@@ -1,6 +1,6 @@
 /**
  * La portée d'un modificateur de Test posé par un Sort : la partie adverse, le sens, l'autre partie, le contexte ; et ce
- * que lit une comparaison sur un acteur. LDB 46 l.122 ; LDB 47 l.212 ; VDM 27 l.177 ; VDM 51 l.312 ; ADE3 47 l.21
+ * que lit une comparaison sur un acteur. LDB 46 l.122 ; LDB 47 l.210 ; VDM 27 l.175 ; VDM 51 l.310 ; ADE3 47 l.21
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -31,7 +31,7 @@ const poser = (c: Combatant, op: object, id = SORT_A, ctx: Partial<OpsCtx> = {})
   return c;
 };
 
-describe('`incomingTestMod` posé par un Sort (LDB 47 l.212)', () => {
+describe('`incomingTestMod` posé par un Sort (LDB 47 l.210)', () => {
   const PISTE = { op: 'incomingTestMod', skills: [{ id: 'pistage' }], amount: -30, environments: ['rural', 'sauvage'] };
   const subi = (c: Combatant, skill: string, milieu?: 'rural' | 'urbain') => {
     const { surLaCible, surLeDR } = incomingTestLines(c, { skill: { id: skill } }, milieu, cat);
@@ -62,7 +62,7 @@ describe('l’odorat d’un Test', () => {
   });
 });
 
-describe('`testMod.quand` juge l’autre partie (VDM 51 l.312 ; ADE3 34 l.55)', () => {
+describe('`testMod.quand` juge l’autre partie (VDM 51 l.310 ; ADE3 34 l.55)', () => {
   const OP = { op: 'testMod', amount: 20, skills: [{ id: 'charme' }], when: { kind: 'interlocuteur', cibleDuSort: true } };
   const face = (c: Combatant, autre?: string) => testValue(c, { skill: { id: 'charme' }, ...(autre ? { adversaire: hero(autre) } : {}) }, undefined, cat);
 
@@ -109,7 +109,7 @@ describe('le contexte d’un Test', () => {
   });
 });
 
-describe('le modificateur du prochain jet (VDM 45 l.206)', () => {
+describe('le modificateur du prochain jet (VDM 45 l.204)', () => {
   it('le Test de sa portée le désigne, un autre non', () => {
     const c = poser(hero(), { op: 'testMod', amount: 20, skills: [{ id: 'charme' }], usage: 'prochain' });
     const eteints = (skill: string) => prochainsConsommes(c, { porteur: 'h', teste: { skill: { id: skill } } } as never, cat).length;

@@ -269,7 +269,7 @@ function zoneDuDesengagementAVenir(scene: Scene, battle: BattleState, enemy: Com
 
 /** Les adversaires que le dieu de `c`, que nul joueur ne tient, lui interdit, tant qu'une autre cible lui reste, et ceux que
  *  sa prudence refuse (`refusDuPrudent`) ; jamais celle que son tour lui impose (`cibleImposee`). LDB 40 l.25-31 ; LDB 21 l.33 ;
- *  VDM 51 l.312 */
+ *  VDM 51 l.310 */
 export function ciblesInterdites(get: Get, c: Combatant): ReadonlySet<string> {
   const { battle, gameTime, catalogue: cat } = get();
   const campAdverse = campOf(c) === 'hostile' ? 'groupe' : 'hostile';
@@ -410,14 +410,14 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   const voile = voileDuLieu(get(), enemy);
   // Une attaque qui atteindrait une cible interdite n'en atteint aucune. LDB 40 l.25-31
   const epargnerLesInterdites = (atteints: Combatant[]) => (atteints.some((c) => interdites.has(c.id)) ? [] : atteints);
-  const paire = attackModesFor(enemy, get().catalogue).includes('dual-wield') ? paireDeLaDoubleFrappe(get, enemy) : undefined; // LDB 10 l.767-773
+  const paire = attackModesFor(enemy, get().catalogue).includes('dual-wield') ? paireDeLaDoubleFrappe(get, enemy) : undefined; // LDB 10 l.763-769
   return {
     lieu: faitsDuLieu(get), echelleDeMarche: echelleDeMarche(battle, enemy, echelleDe(scene), get().catalogue), enemy, heroes, resolveTrapping, catalogue: get().catalogue, but: butDeLIA(get(), battle, scene, enemy, get().catalogue), ...(doitFuir(battle, enemy, get().catalogue) ? { doitFuir: true as const } : {}), ...(paire ? { paireDesDeuxArmes: paire } : {}), ...(pulsion.length ? { ciblesDePulsion: pulsion } : {}), scene, env: moveEnv(scene, battle, geom, get().catalogue), movement, spells,
     ...(mouvementDeVol(geom) == null ? { sauts: sautsDeLaScene(scene, mouvementDeSaut(geom, get().catalogue), footprintN(geom, get().catalogue), get().catalogue), sautOuvert: (arrivee: Pt) => !prudent && !('refus' in sautVersLaCase(get, enemy, arrivee)) } : {}),
     portes: portesMagiquesPour(battle.zones ?? [], enemy).map((p) => ({ ...p, arrivee: placeDArrivee(scene, battle, enemy, p.arrivee, get().catalogue) })),
     ...(battle.action === null && battle.reachable.size > 0 ? { zonePosee: battle.reachable } : auContact && movement > 0 ? zoneDuDesengagementAVenir(scene, battle, enemy, get().catalogue) : {}),
     // La case que le geste a refusée à une décision de ce tour, qui n'approche pas de la cible imposée, ou qui
-    // rapproche d'une source de Peur après l'échec du Test (`retenuParLaPeur`, LDB 21 l.27), ou que sa prudence refuse (VDM 51 l.312).
+    // rapproche d'une source de Peur après l'échec du Test (`retenuParLaPeur`, LDB 21 l.27), ou que sa prudence refuse (VDM 51 l.310).
     deplacementRetenu: (to) => refuses.has(tileKey(to.x, to.y, to.z ?? 0)) || resteAussiLoinDe(scene, enemy, to, imposee) || (battle.fearGate === 'failed' && fearedSourcesTowards(get, battle, enemy, to).length > 0)
       || (prudent && !!refusDuPrudent(get, enemy, { chemin: cheminDuDeplacement(scene, battle, geom, geom.pos!, to, get().catalogue) ?? [] })),
     attaqueRetenue: (id) => ciblesRefusees.has(id),

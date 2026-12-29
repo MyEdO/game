@@ -1,5 +1,5 @@
 /** Les tableaux des poursuites : celle où chaque coureur compte sa Distance, et les épreuves d'une manche.
- *  AA 83 l.3-48, AA 83 l.50-114 ; LDB 15 l.117 */
+ *  AA 83 l.3-48, AA 83 l.50-112 ; LDB 15 l.117 */
 import { z } from 'zod';
 import { listeCle, ouvrirPortees } from './collection-cle';
 import { executeesDe } from './mecanique/opsRecursives';
@@ -12,12 +12,12 @@ import { maisonSchema, sourceRefSchema } from './valeurs/source';
 
 const OBSTACLES = { collection: 'obstacles', catalogue: 'Obstacles de la poursuite' } as const satisfies PorteeLocale;
 
-/** Un Test à sa Difficulté. AA 83 l.78, l.92 */
+/** Un Test à sa Difficulté. AA 83 l.76, l.90 */
 const voieSchema = nommerChamps(z.strictObject({ skill: ref('skill'), difficulty: difficultySchema }), {
   skill: { label: 'Compétence' }, difficulty: { label: 'Difficulté' },
 });
 
-/** Un Test et ce que son échec pose sur qui le jette. AA 83 l.92, l.97-98 */
+/** Un Test et ce que son échec pose sur qui le jette. AA 83 l.90, l.95-96 */
 const epreuveSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   test: testFixeSchema,
   passant: ref('creature').optional(),
@@ -28,12 +28,12 @@ const epreuveSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   echec: { label: 'À l’échec' },
 });
 
-/** L'enlisement : l'étreinte se resserre d'un dé par Round ; au dernier, l'épreuve, puis, ratée, la noyade. AA 83 l.92 */
+/** L'enlisement : l'étreinte se resserre d'un dé par Round ; au dernier, l'épreuve, puis, ratée, la noyade. AA 83 l.90 */
 const enlisementSchema = nommerChamps(z.strictObject({ parRound: diceSpecSchema, rounds: z.number().int().positive(), epreuve: voieSchema, noyade: epreuveSchema }), {
   parRound: { label: 'Force ajoutée par Round' }, rounds: { label: 'Rounds avant l’épreuve' }, epreuve: { label: 'Épreuve' }, noyade: { label: 'Noyade, à l’épreuve ratée' },
 });
 
-/** Un Obstacle : qui l'aperçoit, le Test qui le négocie et les suites de son échec. AA 83 l.50-98 */
+/** Un Obstacle : qui l'aperçoit, le Test qui le négocie et les suites de son échec. AA 83 l.50-96 */
 const obstacleSchema = nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string().min(1),
@@ -78,7 +78,7 @@ const obstacleSchema = nommerChamps(z.strictObject({
   laisse: { label: 'Laisse à l’échec', hint: 'L’Obstacle laissé derrière le coureur' },
 });
 
-/** Un milieu de course : la Distance qui sème, et le Test qui y trouve de quoi faire un Obstacle. AA 83 l.11-19, AA 83 l.64-66 */
+/** Un milieu de course : la Distance qui sème, et le Test qui y trouve de quoi faire un Obstacle. AA 83 l.11-19, AA 83 l.64 */
 const environnementSchema = nommerChamps(z.strictObject({
   evasion: z.number().int().positive(),
   milieux: refs('milieu', { min: 1 }),
@@ -100,12 +100,12 @@ const progressionSchema = nommerChamps(z.strictObject({
   chute: { label: 'Chute' },
 });
 
-/** L'épuisement d'une allure : le Test de Résistance de chaque Round nommé. AA 83 l.101-114 */
+/** L'épuisement d'une allure : le Test de Résistance de chaque Round nommé. AA 83 l.99-112 */
 const epuisementSchema = z.array(nommerChamps(z.strictObject({ round: z.number().int().positive(), difficulty: difficultySchema, mod: z.number().int().optional() }), {
   round: { label: 'Round' }, difficulty: { label: 'Difficulté' }, mod: { label: 'Modificateur', hint: 'Ce que le livre ajoute à la plus dure des Difficultés' },
 })).min(1);
 
-/** Déployer un Obstacle : le Test, les points perdus à l'échec, et l'Échec Impressionnant. AA 83 l.68 */
+/** Déployer un Obstacle : le Test, les points perdus à l'échec, et l'Échec Impressionnant. AA 83 l.66 */
 const deployerSchema = nommerChamps(z.strictObject({ skill: ref('skill'), difficulty: difficultySchema, recul: z.number().int().positive(), pireEchec: executeesDe() }), {
   skill: { label: 'Compétence' }, difficulty: { label: 'Difficulté' }, recul: { label: 'Points perdus à l’échec' }, pireEchec: { label: 'À l’Échec Impressionnant' },
 });

@@ -2,7 +2,7 @@
  * Les transitions du brouillon que l'écran du créateur appelle (#3059) : chacune est une fonction de `brouillon.ts`,
  * ses refus et ses réinitialisations compris — méthode des Caractéristiques et réassignation (LDB 06 l.21-25),
  * signe astral (ADE II 18 l.9), Compétences de race (LDB 06 l.168), répartition de carrière et Talent de carrière
- * (LDB 06 l.219), Magie mineure (LDB 10 l.715), état civil.
+ * (LDB 06 l.219), Magie mineure (LDB 10 l.711), état civil.
  */
 import { describe, it, expect } from 'vitest';
 import {

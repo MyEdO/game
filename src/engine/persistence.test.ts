@@ -78,7 +78,7 @@ describe('persistence — carryOverState', () => {
     expect(s.conditions!.some((x) => x.id === 'extenue')).toBe(true);
     expect(s.conditions!.some((x) => x.id === 'surpris')).toBe(false);
   });
-  it('purge les effets bornés à la rencontre et ceux comptés en Turns, et garde l’effet d’un sort à durée en Rounds (LDB 10 l.364 ; CRB 021 l.63 ; CRB 021 l.199)', () => {
+  it('purge les effets bornés à la rencontre et ceux comptés en Turns, et garde l’effet d’un sort à durée en Rounds (LDB 10 l.362 ; CRB 021 l.63 ; CRB 021 l.199)', () => {
     const c = baseCombatant({ activeEffects: [] });
     const poser = (ops: GameOp[], defaultDurationRounds?: number) => applyOps(c, ops, { catalogue: cat, auteurId: 'x', idNeuf: idsDeTest, defaultDurationRounds });
     poser([{ op: 'effetDurable', effet: 'distrait', durationRounds: 2, finDeRencontre: true }]);

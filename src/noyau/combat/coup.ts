@@ -238,7 +238,7 @@ export function ouvrirLaRecuperationDeMunition(get: Get, set: SetFn, tireur: Com
 
 /** Accorde les sols de la scène aux zones en jeu (`solsDesZones`), les poses permanentes `neuves` en plus, et y repose les corps dont
  *  le sol change ; ceux des zones `finies` le perdent (`subirLaPerteDuSol`), celui qu'une illusion réservait à ses dupes compris, et leurs
- *  Structures avec (`structuresDesZones`). VDM 27 l.80 ; VDM 51 l.156 */
+ *  Structures avec (`structuresDesZones`). VDM 27 l.78 ; VDM 51 l.154 */
 export function accorderLesSols(get: Get, set: SetFn, finies?: readonly BattleZone[], neuves: readonly SolPose[] = []): void {
   const { scene, battle, catalogue: cat } = get();
   if (battle) battle.combatants = structuresDesZones(battle.combatants, zonesEnJeu({ battle }), scene, cat);
@@ -259,7 +259,7 @@ export function accorderLesSols(get: Get, set: SetFn, finies?: readonly BattleZo
   bus.emit(EVT.SCENE_DIRTY);
 }
 
-/** Qui déplace ou bouscule `c` le réveille (`reveiller`), au journal. LDB 47 l.277 */
+/** Qui déplace ou bouscule `c` le réveille (`reveiller`), au journal. LDB 47 l.275 */
 export function reveillerAuContact(get: Get, set: SetFn, c: Combatant): void {
   const lignes = reveiller(get, set, c, { par: 'contact' });
   if (lignes.length) journaliser(get, set, lignes, 'etat', { actorId: c.id });
@@ -348,7 +348,7 @@ export function proposerLEcart(get: Get, set: SetFn, attacker: Combatant, target
 }
 
 /** La réaction de Porte-bouclier déclarée sur ce coup, son bouclier et le sort de la défense ; la machine n'en prend pas les
- *  Dégâts contre qui le dieu du défenseur protège (`enfreint`). AA 86 l.83 ; CRB 021 l.592 ; LDB 40 l.25-31 */
+ *  Dégâts contre qui le dieu du défenseur protège (`enfreint`). AA 86 l.79 ; CRB 021 l.592 ; LDB 40 l.25-31 */
 export function reactionDeBouclierDeclaree(get: Get, attacker: Combatant, target: Combatant, q: QueueDuCoup): { reaction: ReactionDeBouclier; bouclier: Weapon; gagnee: boolean } | undefined {
   const cat = get().catalogue;
   const reaction = q.suite.reaction ?? (defenseSurfaced(get(), target) ? undefined
@@ -359,7 +359,7 @@ export function reactionDeBouclierDeclaree(get: Get, attacker: Combatant, target
 
 /** La frappe passive du défenseur est-elle due sur ce coup ? Test opposé de défense GAGNÉ en mêlée, plafond
  *  du Round non atteint, déclarée quand le porteur la choisit ; la machine n'en choisit aucune contre qui le dieu du
- *  défenseur protège (`enfreint`). LDB 10 l.1032, l.1037 ; LDB 85 l.71 ; LDB 13 l.123 ; LDB 40 l.25-31 ;
+ *  défenseur protège (`enfreint`). LDB 10 l.1028, l.1033 ; LDB 85 l.71 ; LDB 13 l.123 ; LDB 40 l.25-31 ;
  *  #1595 c.6237601266. */
 export function riposteDeclaree(get: Get, attacker: Combatant, target: Combatant, q: QueueDuCoup): boolean {
   const cat = get().catalogue;

@@ -37,7 +37,7 @@ export interface StatEntry {
   indice?: number;
   /** Parenthèse NUMÉRIQUE : « À distance +8 (50) » → 50 (portée en mètres). */
   range?: number;
-  /** Fourchette, en fin ou en parenthèse : « Peur 1-2 » (ZI 41 l.31), « Protection (7-9) » (ZI 19 l.101). */
+  /** Fourchette, en fin ou en parenthèse : « Peur 1-2 » (ZI 41 l.31), « Protection (7-9) » (ZI 19 l.97). */
   plage?: Plage;
   /** Chaîne d'origine, telle qu'affichée. */
   raw: string;
@@ -157,7 +157,7 @@ export interface TraitInstance extends SansFourchette {
    *  Absent = instance NATIVE (statbloc/authoring). */
   src?: EffectSource;
   /** Qui confère le Trait tant qu'il le confère : l'objet porté ou tenu (`ItemInstance.uid`), ou le combattant dont un
-   *  passif le projette (`synchroniserLesTraitsConferes`). ADE II 21 l.480 ; LDB 48 l.595-603 */
+   *  passif le projette (`synchroniserLesTraitsConferes`). ADE II 21 l.480 ; LDB 48 l.593-601 */
   donneur?: string;
   /** L'Indice s'ajoute à celui que le porteur inspire déjà (`grantTrait.sAjoute`). DPG 34 l.33 */
   sAjoute?: true;
@@ -165,7 +165,7 @@ export interface TraitInstance extends SansFourchette {
   uid?: string;
   /** État du Trait qui tient lieu d'arme. LDB 62 l.133, l.278, l.333 */
   etatDArme?: WeaponLoadState & { damageTaken?: number; lachee?: true };
-  /** AA 70 l.48 */
+  /** AA 70 l.46 */
   parLocalisation?: ParLocalisation;
   /** LDB 63 l.19 */
   usure?: Partial<ParLocalisation>;
@@ -175,9 +175,9 @@ export interface TraitInstance extends SansFourchette {
   difficulty?: Difficulty;
   /** Puissance dont la colonne tire les mutations du Trait. EDOC 084 l.7, l.12 ; TT 10 l.153 */
   align?: ChaosAlign;
-  /** Traits conférés aux touches de ce Trait d'attaque, lus par l'arme qui en naît. ZI 15 l.19, l.21 */
+  /** Traits conférés aux touches de ce Trait d'attaque, lus par l'arme qui en naît. ZI 15 l.19 */
   confere?: TraitInstance[];
-  /** ZI 44 l.87, l.103, l.105 ; Guide de Frenchy, chap. 26, ligne 882 */
+  /** ZI 44 l.85, l.101, l.103 ; Guide de Frenchy, chap. 26, ligne 882 */
   profilDArme?: TraitPose['profilDArme'];
   /** Les Dégâts en plus des Talents que l'Indice imprimé compte déjà, posés à la naissance (`posesAuxTalentsInclus`,
    *  `noyau/monde/spawn.ts`). LDB 85 l.35 ; MyEdO/game#7793 */
@@ -186,7 +186,7 @@ export interface TraitInstance extends SansFourchette {
 
 /**
  * Valeur d'une fourchette pour son porteur, tirée entre ses bornes incluses sur une graine stable (le porteur,
- * l'id du Trait, son rang parmi ses homonymes). LDB 76 l.45 ; LDB 77 l.109 ; ZI 41 l.31 ; ZI 19 l.101 ; #1463.
+ * l'id du Trait, son rang parmi ses homonymes). LDB 76 l.45 ; LDB 77 l.107 ; ZI 41 l.31 ; ZI 19 l.97 ; #1463.
  */
 export function tirerLaFourchette(plage: Plage, graine: string): number {
   return makeRNG(hashSeed(`fourchette:${graine}`)).int(plage.min, plage.max);

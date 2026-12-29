@@ -1,7 +1,7 @@
 /**
  * #7465 — les règles de vie du familier créé : l'Encombrement doublé et l'échange contre un objet magique, En flammes sous
  * Empreint d'Aqshy, les Traits qui manquent, le Rituel que joue un familier, les gestes de héros refusés à une bête, son
- * objet utilisé, et la purge de l'aventure. VDM 83 l.142-151 ; VDM 12 l.153-175
+ * objet utilisé, et la purge de l'aventure. VDM 83 l.142-151 ; VDM 12 l.151-173
  */
 import { describe, expect, it } from 'vitest';
 import { fixtureText } from '../i18n/fixtureText';
@@ -143,7 +143,7 @@ describe('En flammes sous Empreint d’Aqshy (VDM 83 l.151)', () => {
   });
 });
 
-describe('Sans bras, Sans odorat, Sans parole (VDM 12 l.162-175)', () => {
+describe('Sans bras, Sans odorat, Sans parole (VDM 12 l.160-173)', () => {
   it('sans bras : aucune arme tenue, sa dague au sac', () => {
     const p = nee(POUVOIR);
     const c = projete({ ...p, learnedTraits: ['sans-bras'] });
@@ -169,7 +169,7 @@ describe('Sans bras, Sans odorat, Sans parole (VDM 12 l.162-175)', () => {
   });
 });
 
-describe('un familier devant un Rituel de familier (VDM 12 l.153-155)', () => {
+describe('un familier devant un Rituel de familier (VDM 12 l.151-153)', () => {
   it.each(['creer-un-familier', 'lien-spirituel'])('« %s » lui est refusé, pas à son maître', (id) => {
     const { banc, maitre } = ouvrir(nee(SORTS));
     for (const c of ['pos-7', maitre]) banc.setState((s) => ecrireLePorteur(s, c, (x) => ({ ...x, spells: [id] })));

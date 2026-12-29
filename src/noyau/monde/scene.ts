@@ -214,7 +214,7 @@ export interface SceneEntity {
     /** Sorts choisis par l'auteur (ids de spells.json), bornés par `refusDesSortsChoisis` et complétés au spawn
      *  (`sortsDuPnj`, `engine/sortsDuPnj.ts`) ; un profil qui imprime ses sorts n'en prend aucun. #3715 */
     spells?: string[];
-    /** Caractéristiques aléatoires au spawn. LDB 77 l.109 */
+    /** Caractéristiques aléatoires au spawn. LDB 77 l.107 */
     randomChars?: boolean;
     /** Graine du tirage de `randomChars`, qui le refait sans changer d'id ; absente, l'id seul. MyEdO/game#5815 */
     graineDuTirage?: number;
@@ -340,7 +340,7 @@ export function isDescriptiveZone(ez: SceneEffectZone): boolean {
 }
 
 /** Un sol changé en jeu : le terrain ou l'élévation (m, ajoutée à la hauteur nue) de `cases`. `zone` : il dure ce que dure la
- *  zone de cet id ; absente, il reste. `sur` : les seuls terrains que `terrain` remplace. VDM 27 l.13, l.80 ; VDM 45 l.169 ; Lustria 53 l.148 */
+ *  zone de cet id ; absente, il reste. `sur` : les seuls terrains que `terrain` remplace. VDM 27 l.11, l.78 ; VDM 45 l.167 ; Lustria 53 l.148 */
 export interface SolPose {
   cases: { x: number; y: number; z?: number }[];
   terrain?: Terrain;
@@ -349,7 +349,7 @@ export interface SolPose {
   zone?: string;
 }
 
-/** Un bâtiment changé de place en jeu : son corps d'architecture et son décalage en cases. VDM 51 l.167 */
+/** Un bâtiment changé de place en jeu : son corps d'architecture et son décalage en cases. VDM 51 l.165 */
 export interface BatimentDeplace { corps: string; dx: number; dy: number }
 
 /** RESTE MANUSCRIT : le SEAM diverge en OPTIONALITÉ. `sceneSchema` voit le document AVANT

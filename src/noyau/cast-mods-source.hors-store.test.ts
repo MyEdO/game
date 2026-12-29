@@ -187,7 +187,7 @@ describe('castTestDRModsInconditionnels et castTestDRModsSurReussite — gates p
     expect(SUR(NU(), 'incantation', { spell: SORT('cieux'), sea: TEMPETE, env: {} }), 'modificateur de mer rangé dans la part de réussite').toBe(0);
   });
 
-  it('vent du Domaine (VDM 23 l.29) : Incantation ET Focalisation, réussies comme ratées, jamais la Dissipation', () => {
+  it('vent du Domaine (VDM 23 l.27) : Incantation ET Focalisation, réussies comme ratées, jamais la Dissipation', () => {
     expect(INC(NU(), 'incantation', { spell: SORT('lumiere'), env: {} }), 'Hysh : −1 DR d’Incantation muet').toBe(-1);
     expect(INC(NU(), 'focalisation', { spell: SORT('lumiere'), env: {} }), 'Hysh : −1 DR de Focalisation muet').toBe(-1);
     expect(INC(NU(), 'dissipation', { spell: SORT('lumiere'), env: {} }), 'le Contre-sort a hérité du Vent d’un Sort').toBe(0);

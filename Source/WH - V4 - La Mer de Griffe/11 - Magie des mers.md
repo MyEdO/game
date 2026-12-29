@@ -16,9 +16,7 @@ Les modificateurs suivants s'appliquent aux tentatives de Focalisation et d'Inca
 
 # <span id="page-18-0" data-folio="15"></span>**Domaine de la Vie**
 
-Les druides de l'école de jade peuvent sembler ne pas être à leur place à bord d'un bateau, mais leur présence est très
-
-bien accueillie par les capitaines avisés. *Ghyran* souffle sur les mers, ce qui fait d'un sorcier de jade un ajout précieux pour n'importe quel équipage.
+Les druides de l'école de jade peuvent sembler ne pas être à leur place à bord d'un bateau, mais leur présence est très bien accueillie par les capitaines avisés. *Ghyran* souffle sur les mers, ce qui fait d'un sorcier de jade un ajout précieux pour n'importe quel équipage.
 
 ### **Bourbier vivant**
 
@@ -59,9 +57,7 @@ Vous tirez sur le *Ghyran* entourant la zone ciblée et vous le faites tourner s
 
 # **Domaine des Cieux**
 
-Pour l'équipage d'un navire, les sorciers célestes semblent souvent distants et toujours plongés dans leurs livres, mais
-
-certains en sont venus à aimer la vie en mer. Sur le vaste océan, un astromancien peut communier avec *Azyr* de manières inconnues sur terre. Les sorciers montent souvent dans le nid-de-pie pour méditer sur leur art et suivre les tours et détours du Vent bleu de leurs doigts.
+Pour l'équipage d'un navire, les sorciers célestes semblent souvent distants et toujours plongés dans leurs livres, mais certains en sont venus à aimer la vie en mer. Sur le vaste océan, un astromancien peut communier avec *Azyr* de manières inconnues sur terre. Les sorciers montent souvent dans le nid-de-pie pour méditer sur leur art et suivre les tours et détours du Vent bleu de leurs doigts.
 
 #### **Bienfait de Bel Shanaar**
 

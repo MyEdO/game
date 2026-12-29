@@ -124,7 +124,7 @@ export const coupGratuit = (suite: SuiteDeCoup | undefined): boolean =>
   !!suite && (!!suite.restitution || !!suite.secondeFrappe || suite.enchainement?.mode === 'chaine');
 
 /** L'attaque en attente `pa` est-elle le coup PRINCIPAL de `attacker` : ni balayage, ni 2ᵉ frappe, ni manœuvre
- *  gratuite. LDB 10 l.773 ; LDB 14 l.9 ; LDB 85 l.41-43 */
+ *  gratuite. LDB 10 l.769 ; LDB 14 l.9 ; LDB 85 l.41-43 */
 export const coupPrincipal = (s: JeuAvecCatalogue, attacker: Combatant, pa: AttaqueDue): boolean =>
   (agitEnHeros(s, attacker) || aiDriven(s, attacker)) && !pa.cleave && !pa.dualSecond && !pa.freeManeuverId && !pa.suite;
 
@@ -352,7 +352,7 @@ function defenseAutoDuTir(get: Get, target: Combatant, best: ReturnType<typeof b
 /** Une attaque au jet d'attaquant IMPOSÉ `jet` : la 2ᵉ du Maniement de deux armes (`PendingDualStrike.jet`), un tir relancé ; un
  *  défenseur SURFACÉ (#998) oppose sa défense dans SA fenêtre (`openSurfacedDefense` au chemin piloté,
  *  `maybeOpenDefense` à celui de la machine).
- *  LDB 10 l.767-773 ; LDB 14 l.78 ; LDB 14 l.114 ; LDB 16 l.113 ; LDB 16 l.125 */
+ *  LDB 10 l.763-769 ; LDB 14 l.78 ; LDB 14 l.114 ; LDB 16 l.113 ; LDB 16 l.125 */
 export function resolveDualSecond(
   get: Get,
   attacker: Combatant,
@@ -419,7 +419,7 @@ export const apercuDeLaSeconde = (get: Get<JeuAvecCatalogue>, attacker: Combatan
 /** Cibles de la 2ᵉ frappe du Maniement de deux armes : aucune si l'arme secondaire ne peut plus frapper
  *  (`refusDeLArmeSansCible`, munition dépensée par la 1ʳᵉ frappe), sinon les adversaires actifs qu'elle atteint
  *  (`previewAttack` : Allonge, ou portée et Ligne de Vue du tir), hors celles que le dieu d'un attaquant conduit par la
- *  machine protège (`enfreint`). Sans position connue → non filtré sur la distance. LDB 10 l.773 ; LDB 13 l.114 ;
+ *  machine protège (`enfreint`). Sans position connue → non filtré sur la distance. LDB 10 l.769 ; LDB 13 l.114 ;
  *  LDB 40 l.25-31 */
 export function dualStrikeTargets(get: Get<Jeu & JeuAvecCatalogue>, attacker: Combatant, offWeapon: Weapon): Combatant[] {
   if (refusDeLArmeSansCible(get, attacker, offWeapon)) return [];

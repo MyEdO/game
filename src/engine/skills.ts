@@ -177,7 +177,7 @@ export function remplacementsOuverts(c: Combatant, adversaire: Combatant | undef
 
 /** Ce que `c` emploie à la place de la Compétence, ou de la Caractéristique, du `sujet` (op passive `competenceALaPlace`), et
  *  le passif qui l'ouvre : la Caractéristique imposée, sinon la meilleure de ses Compétences, si elle vaut mieux ou si celle
- *  du Test lui manque. Le Test garde les modificateurs de sa propre Compétence (maison). SOURCE UNIQUE. VDM 83 l.110-126 ; LDB 48 l.353 ; HEPG 37 l.101 */
+ *  du Test lui manque. Le Test garde les modificateurs de sa propre Compétence (maison). SOURCE UNIQUE. VDM 83 l.110-126 ; LDB 48 l.351 ; HEPG 37 l.101 */
 export function competenceEmployee(c: Combatant, sujet: SujetContextualise, cat: Catalogue = catalogueDuProcessus()): { teste: TestDesigne; passif: PassiveMod } | undefined {
   const { skill, characteristic, psych, etat, adversaire } = sujet;
   const offertes = remplacementsOuverts(c, adversaire, cat).flatMap(({ op, passif }) => ((!op.skill || hasSkillAdvance(c, op.skill, cat))
@@ -522,7 +522,7 @@ type TestFaceAuStatut = Pick<FlowTest, 'skill' | 'vsStatus' | 'vsGroups' | 'cont
  *  règle du Statut pour la Compétence du Test, sous la Réaction tirée, une pénalité que le testeur ignore ramenée à 0, et
  *  la source de qui l'introduit auprès d'un Échelon supérieur (`introduitAupres`) ; les plus favorables de celles de son
  *  Statut et de celles de ses identités `emprunts` (`identitesDEmprunt`).
- *  LDB 08 l.40-46, l.57-83 ; CRB 028 l.78-82 ; ADE3 17 l.33 ; LDB 10 l.570 ; CRB 021 l.672 */
+ *  LDB 08 l.40-46, l.57-83 ; CRB 028 l.78-82 ; ADE3 17 l.33 ; LDB 10 l.568 ; CRB 021 l.672 */
 export function modificateursDeStatut(testeur: Combatant, test: TestFaceAuStatut, cat: Catalogue, emprunts: readonly Status[] = []): ModificateursDuTest {
   const m: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   const vis = test.vsStatus;

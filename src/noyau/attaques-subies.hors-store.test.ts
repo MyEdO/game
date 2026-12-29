@@ -318,7 +318,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
   const etapesDeFinDeRencontre = (s: ReturnType<Banc['getState']>) =>
     (s.pendingCascade?.participants ?? []).filter((x) => x.kind === 'maladieDeFinDeCombat' || x.kind === 'expositionALaCorruption');
 
-  it('Critique encaissé pendant la série, maladies « full » : l’Infection mineure s’ouvre à la fermeture et frappe le héros rendu au groupe : LDB 20 l.90', () => {
+  it('Critique encaissé pendant la série, maladies « full » : l’Infection mineure s’ouvre à la fermeture et frappe le héros rendu au groupe : LDB 20 l.86', () => {
     const { banc, H } = serieFermeeApresUnCritique(1, 50, composerLeJeu({ regles: { 'maladie-mode': 'full' } }));
     expect(banc.getState().serieSubie).toBeNull();
     const [etape, ...autres] = etapesDeFinDeRencontre(banc.getState());
@@ -332,7 +332,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     expect(banc.getState().party[0].diseases?.map((d) => d.id)).toContain('infection-mineure');
   });
 
-  it('Critique encaissé pendant la série, maladies « off » : aucune étape de fin de rencontre : LDB 20 l.90', () => {
+  it('Critique encaissé pendant la série, maladies « off » : aucune étape de fin de rencontre : LDB 20 l.86', () => {
     const { banc } = serieFermeeApresUnCritique(1, 50, composerLeJeu({ regles: { 'maladie-mode': 'off' } }));
     expect(banc.getState().serieSubie).toBeNull();
     expect(etapesDeFinDeRencontre(banc.getState())).toEqual([]);
@@ -346,7 +346,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     return ouvertes[0];
   }
 
-  /** Le héros résiste à l'Infection mineure, dernier Test de la fin de rencontre. LDB 20 l.90 */
+  /** Le héros résiste à l'Infection mineure, dernier Test de la fin de rencontre. LDB 20 l.86 */
   function resisterALInfection(banc: Banc, H: Combatant) {
     expect(etapesDeFinDeRencontre(banc.getState()).filter((x) => !x.committed).map((x) => x.kind)).toEqual(['maladieDeFinDeCombat']);
     imposerLesD100(1);
@@ -429,7 +429,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     expect(defenseEnCours(s)).toBeNull();
   });
 
-  it('Nez cassé hors bataille : Mâchoires d’acier retire deux Sonné à DR +1 avant la Défense suivante (LDB 18 l.72 ; LDB 10 l.673)', () => {
+  it('Nez cassé hors bataille : Mâchoires d’acier retire deux Sonné à DR +1 avant la Défense suivante (LDB 18 l.72 ; LDB 10 l.671)', () => {
     const { banc, H } = horsBataille(testScene());
     const g = banc.getState;
     banc.setState({ party: [{ ...H, wounds: blessuresPosees(H, 20) }] });

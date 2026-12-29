@@ -943,7 +943,7 @@ export function cannotWieldTwoHanded(c: Combatant, cat: Catalogue = catalogueDuP
   return pmods(c, 'maxWeaponHands', undefined, cat).some((o) => o.hands < 2);
 }
 
-/** La main `hand` est-elle PERDUE (corps sans main d'arme, `maxWeaponHands` à 0, VDM 12 l.170 ; ou amputation non
+/** La main `hand` est-elle PERDUE (corps sans main d'arme, `maxWeaponHands` à 0, VDM 12 l.168 ; ou amputation non
  *  compensée par une prothèse « tout », Merveille, LDB 73) ?
  *  Son bras : `brasDeLaMain`. Une main perdue ne peut tenir ni arme ni
  *  bouclier → `recomputeLoadout` vide le slot de loadout correspondant. (Un Crochet fournit sa PROPRE arme à
@@ -966,7 +966,7 @@ export function extractionDe(c: Combatant, uid: string | undefined, cat: Catalog
 
 /** Retire le trauma chirurgical d'`uid` donné PARMI les blessures chirurgicales (le joueur choisit
  *  quelle Blessure Critique opérer s'il y en a plusieurs), opération réussie ;
- *  décrémente `criticalWounds`. Mute `c`, rend le fait de sa guérison. Les dégâts et l'Infection de l'opération (LDB 10 l.184)
+ *  décrémente `criticalWounds`. Mute `c`, rend le fait de sa guérison. Les dégâts et l'Infection de l'opération (LDB 10 l.182)
  *  sont appliqués par l'appelant (`medicFlow`) : ils dépendent de `loseWounds`/`poserLEtat`, hors de ce module pur. */
 export function removeSurgicalTrauma(c: Combatant, uid: string, cat: Catalogue = catalogueDuProcessus()): Applique {
   const t = garanti(surgeryTraumas(c).find((x) => x.uid === uid), uid, 'plaie opérée');
@@ -1156,7 +1156,7 @@ const PASSIVE_CANCELLERS: Record<PassiveKind, ('determination' | 'painless' | 'p
   mobilite: ['determination', 'painless', 'prosthesis-move'],
   structurel: ['prosthesis-all'],
   sensoriel: [],
-  maladie: [], // LDB 17 l.59-61 n'ouvre la Détermination QUE sur Psychologie / modificateurs de Critique / retrait d'UN État — la fenêtre de conscience de LDB 20 l.170 suspend la SOURCE qui porte l'État (`suspendSource`), pas le canal
+  maladie: [], // LDB 17 l.59-61 n'ouvre la Détermination QUE sur Psychologie / modificateurs de Critique / retrait d'UN État — la fenêtre de conscience de LDB 20 l.164 suspend la SOURCE qui porte l'État (`suspendSource`), pas le canal
   faim: [], // annulé par `noHunger` (flag de sort) — géré à la source Faim (P2), pas par une prothèse de séquelle
   magique: [], // effet actif : rien ne l'annule (il expire) ; pool selon sa source (`poolDeNonCumul`)
   etat: [], // État (LDB 16) : annulé NON PAS ici mais par le flag de combat `ignoreStatePenalties` (au consommateur) ; pool des États (LDB 16 l.13)
@@ -1234,7 +1234,7 @@ export function aPassifVisible(c: Combatant, cat: Catalogue = catalogueDuProcess
 }
 
 /** `c` porte-t-il l'op `op` : d'un effet actif (`hasActiveFlag`), d'un passif (`passiveMods`) ou d'un Trait porté
- *  (`Combatant.traits`), inhérent compris. LDB 48 l.760 ; LDB 85 l.241 ; CRB 115 l.358 */
+ *  (`Combatant.traits`), inhérent compris. LDB 48 l.758 ; LDB 85 l.241 ; CRB 115 l.358 */
 export const porteLOp = (c: Readonly<Combatant>, op: 'noHunger' | 'noBreath', cat: Catalogue): boolean =>
   hasActiveFlag(c, op) || [...passiveMods(c, cat), ...traitPassiveMods(c.traits, cat)].some((m) => m.op.op === op);
 
@@ -1263,7 +1263,7 @@ export function passiveMods(
 function collecterLesPassifs(c: Combatant, cat: Catalogue, domaine: string | undefined, etats: readonly Combatant['conditions'][number][]): PassiveMod[] {
   const out: PassiveMod[] = [];
   out.push(...traumaPassiveMods(c, cat));
-  // LDB 20 l.157-159 ; LDB 18 l.338, l.340
+  // LDB 20 l.151-153 ; LDB 18 l.338, l.340
   if (modSurvives(c, 'maladie', cat)) {
     out.push(...diseasePassiveOps(c, cat));
   }
@@ -1341,7 +1341,7 @@ function collecterLesPassifs(c: Combatant, cat: Catalogue, domaine: string | und
     // un sort temporaire s'y annonçait comme une mutilation permanente).
     // Canal UNIQUE des passifs d'effet (#1695, `ActiveEffect.passive`) : toute op qu'un effet porte
     // s'annonce ICI au nom de l'effet, donc suspendable (`sourceSuspended`). Une op `condition` y devient
-    // un pion DÉRIVÉ que la réconciliation pose et retire AVEC l'effet (LDB 48 l.495).
+    // un pion DÉRIVÉ que la réconciliation pose et retire AVEC l'effet (LDB 48 l.493).
     if (!effetEnPlace(c, e)) continue;
     for (const op of e.passive ?? []) out.push({ op, kind: 'magique', src: effectRef(e), label: e.label, duration: e.duration });
   }
@@ -1355,8 +1355,8 @@ function collecterLesPassifs(c: Combatant, cat: Catalogue, domaine: string | und
   const ignores = new Set<string>(out.flatMap(({ op }) => (op.op === 'ignoreStatePenalties' && op.etats && !op.saufMagiques && !op.skills && !op.contexte && (!op.enCombat || c.initiative !== undefined) ? op.etats : [])));
   const jauges = new Set<string>(out.flatMap(({ op }) => (op.op === 'ignoreStatePenalties' && op.jauges ? op.jauges : [])));
   const suspend = !!c.activeEffects?.some((e) => e.suppressedSource);
-  const muettes = c.psychState?.length ? psychologiesMuettes([...out, ...(c.passifsProjetes ?? [])], cat) : undefined; // LDB 48 l.806
-  // Une mutation physique ne pèse pas sur les pensées. LDB 48 l.329
+  const muettes = c.psychState?.length ? psychologiesMuettes([...out, ...(c.passifsProjetes ?? [])], cat) : undefined; // LDB 48 l.804
+  // Une mutation physique ne pèse pas sur les pensées. LDB 48 l.327
   const tu = ({ op, src }: PassiveMod): boolean => (op.op === 'charMod' || (op.op === 'testMod' && op.characteristic !== undefined))
     && malusTu(c, op.characteristic, op.op === 'charMod' ? op.mod : op.unite === 'desavantage' ? -1 : op.amount) && !(src?.category === 'mutations' && entreeDe('mutations', src.id, cat)?.kind === 'physique');
   if (!suspend && !ignores.size && !jauges.size && !muettes?.size && !c.activeEffects?.length) return out;
@@ -1385,10 +1385,10 @@ export const opsDuPorteur = <N extends OpPassive['op']>(c: Combatant, nom: N, ca
   passifsAvecLesTraits(c, cat).flatMap(({ op }) => (op.op === nom ? [op as Extract<OpPassive, { op: N }>] : []));
 
 /** `c` prend-il l'apparence `forme` (op `inapercu`) : ordinaire aux sens magiques, sans tache visible, ou sans rien livrer de ses
- *  pensées à qui le contraint ? LDB 47 l.342 ; EDOC 103 l.27 ; HEPG 37 l.71 */
+ *  pensées à qui le contraint ? LDB 47 l.340 ; EDOC 103 l.27 ; HEPG 37 l.71 */
 export const semble = (c: Combatant, forme: 'ordinaire' | 'sansTache' | 'secret', cat: Catalogue): boolean => opsDuPorteur(c, 'inapercu', cat).some((o) => o.forme === forme);
 
-/** La hauteur (m) où `c` se tient au-dessus du sol : la plus grande de ses ops `altitude`. VDM 39 l.150 ; VDM 27 l.67 */
+/** La hauteur (m) où `c` se tient au-dessus du sol : la plus grande de ses ops `altitude`. VDM 39 l.150 ; VDM 27 l.65 */
 export const altitudeDe = (c: Combatant, cat: Catalogue): number => Math.max(0, ...opsDuPorteur(c, 'altitude', cat).map((o) => o.m ?? 0));
 
 /** Ops PASSIVES de type `op` collectées (kind aplati), filtrées par mode de combinaison quand il importe :
@@ -1415,7 +1415,7 @@ export function echelleDeMouvement(c: Combatant, cat: Catalogue = catalogueDuPro
   return { reduit: Math.min(1, ...fractions), augmente: Math.max(1, ...fractions) };
 }
 
-/** La fraction de tout déplacement qu'un autre impose à `c` que lui laissent ses `moveScale` `subi`, 1 sans eux. VDM 51 l.296 ; VDM 69 l.208 */
+/** La fraction de tout déplacement qu'un autre impose à `c` que lui laissent ses `moveScale` `subi`, 1 sans eux. VDM 51 l.294 ; VDM 69 l.208 */
 export const echelleDesDeplacementsSubis = (c: Combatant, cat: Catalogue): number =>
   Math.min(1, ...pmods(c, 'moveScale', undefined, cat).filter((o) => o.subi).map((o) => o.num / o.den));
 
@@ -1470,7 +1470,7 @@ export const testModRestreint = (op: Extract<GameOp, { op: 'testMod' }>): boolea
   !!(op.sense ?? op.contexte ?? op.skills ?? op.exceptSkills ?? op.attaque ?? op.diseases ?? op.when ?? op.usage ?? op.surReussite) || !!op.movementOnly;
 
 /** Modificateurs de TEST char-qualifiés PASSIFS en pourcentage (`testMod{characteristic}` sans `unite` ni autre borne, `testModRestreint`) pour la Caractéristique `charKey` — mutation
- *  (Visage inversé −20 Soc), objet (Laid), symptôme (Fièvre, LDB 20 l.170), séquelle (Cécité, LDB 18 l.271).
+ *  (Visage inversé −20 Soc), objet (Laid), symptôme (Fièvre, LDB 20 l.164), séquelle (Cécité, LDB 18 l.271).
  *  N'altèrent PAS la Caractéristique (≠ charMod, donc hors stats dérivées) : sommés au seul Test
  *  (LDB 14 l.93), les Sorts sous leur pool (LDB 46 l.122). Hors le pool des États (LDB 16 l.13). Lus par `testValue` et
  *  `combatValueModParts`. */

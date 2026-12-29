@@ -1,4 +1,4 @@
-/** LDB 48 l.9, l.106, l.203, l.302, l.399, l.501, l.588, l.688 */
+/** LDB 48 l.9, l.106, l.201, l.300, l.397, l.499, l.586, l.686 */
 import type {
   Combatant,
   EffectSource,
@@ -70,7 +70,7 @@ export function effetsDesAttributs(caster: Combatant, spell: SpellDomainRef & { 
 }
 
 /** Le bonus que le Domaine du Sort tire de l'environnement `env` de la Scène au Test `kind`
- *  (`DomainData.environmentBonus`), 0 hors de ceux qu'il nomme. LDB 48 l.688 */
+ *  (`DomainData.environmentBonus`), 0 hors de ceux qu'il nomme. LDB 48 l.686 */
 export function domainEnvironmentBonus(spell: SpellDomainRef, env: EnvironnementDeScene | undefined, kind: 'incantation' | 'focalisation', cat: Catalogue = catalogueDuProcessus()): number {
   const eb = entreeDe('domains', spell.domain?.id, cat)?.environmentBonus;
   if (!eb?.mod || !env || (eb.tests && !eb.tests.includes(kind))) return 0;
@@ -144,9 +144,9 @@ export function domainSeaWidensCritFumble(spell: SpellDomainRef, atSea: boolean,
 /**
  * Modificateurs de DR propres au VENT du Domaine (`DomainData.windModifiers`) — hors mer
  * (`seaModifier`, MDG). Les huit Vents en portent une rubrique dans Les Vents de Magie :
- * `VDM 23 l.27-35` (Hysh, folio 55) · `VDM 29 l.21-27` (Chamon, 67) · `VDM 35 l.19-23` (Ghyran, 79)
- * `VDM 41 l.27-33` (Azyr, 91) · `VDM 47 l.21-25` (Ulgu, 103) · `VDM 53 l.19-23` (Shyish, 115)
- * `VDM 59 l.23-27` (Aqshy, 127) · `VDM 65 l.21-27` (Ghur, 139).
+ * `VDM 23 l.25-33` (Hysh, folio 55) · `VDM 29 l.21-27` (Chamon, 67) · `VDM 35 l.19-23` (Ghyran, 79)
+ * `VDM 41 l.25-31` (Azyr, 91) · `VDM 47 l.19-23` (Ulgu, 103) · `VDM 53 l.19-23` (Shyish, 115)
+ * `VDM 59 l.23-27` (Aqshy, 127) · `VDM 65 l.19-25` (Ghur, 139).
  *
  * POINT DE LECTURE UNIQUE de la donnée : `castTestDRModsInconditionnels` (`engine/magic`)
  * n'appelle que cette fonction, et aucun Domaine n'y est nommé.

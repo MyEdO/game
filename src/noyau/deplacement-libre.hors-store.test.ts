@@ -65,7 +65,7 @@ describe('chaque distance de règle mesurée sur une scène libre vaut ses mètr
     ['largeur d’une ligne de 3 m (LRCC 23 l.191)', enMetres(LIGNE?.kind === 'ligne' ? LIGNE.largeur : null), 3],
     ['longueur d’une ligne de 9 m (LRCC 23 l.191)', enMetres(LIGNE?.kind === 'ligne' ? LIGNE.longueur : null), 9],
     ['aura de 5 m', enMetres(porteeEnCases(5, LIBRE)), 5],
-    ['poussée au bouclier (AA 86 l.83)', enMetres(casesDeLaPoussee({ ...testScene(), metresPerTile: M_ATYPIQUE, deplacement: 'libre' }), M_ATYPIQUE), 2],
+    ['poussée au bouclier (AA 86 l.79)', enMetres(casesDeLaPoussee({ ...testScene(), metresPerTile: M_ATYPIQUE, deplacement: 'libre' }), M_ATYPIQUE), 2],
   ])('%s', (_nom, mesure, metres) => { expect(mesure).toBeCloseTo(metres, 9); });
 
   it('0 m reste 0 m, et la portée d’une arme s’arrête à sa Portée (LDB 14 l.50-86)', () => {

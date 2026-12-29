@@ -418,7 +418,7 @@ function etapesDesDormeurs(get: Get, journee: Parameters<typeof nuitDuDormeur>[2
 }
 
 /** Une bête couche avec son propriétaire (`avec-son-proprietaire`), un membre de la réserve logé à la scène du groupe à son
- *  couchage, hors d'une chambre. LDB 20 l.206 ; LDB 66 l.28 ; MDG 75 l.7 ; #6306 */
+ *  couchage, hors d'une chambre. LDB 20 l.200 ; LDB 66 l.28 ; MDG 75 l.7 ; #6306 */
 function groupesDeLaNuit(get: Get, set: Set, p: PendingRest): GroupeExpose[] {
   const parCouchage = new Map<RestLodging, GroupeExpose>();
   for (const porteur of [...porteursABord(get, set), ...porteursDesBetes(get, set)]) {
@@ -509,7 +509,7 @@ function suitesPuisVague(get: Get, band: CascadeStep | undefined, suites: readon
   return [...suites];
 }
 
-/** Fin de Durée : résolution ET réconciliation des États portés par un passif (LDB 20 l.188) en UN geste —
+/** Fin de Durée : résolution ET réconciliation des États portés par un passif (LDB 20 l.182) en UN geste —
  *  `applyDiseaseEnd` (engine/rest) est le foyer unique, ici comme dans toute autre voie. Les Tests que doit la maladie qui
  *  reste, sa Durée encore écoulée ou les minuits qu'elle attendait, s'insèrent à l'issue du précédent (MDG 75 l.19). */
 const appliquerLaFinDeDuree = bandeDeNuit((get, set, band, row, hero, ctx) => {
@@ -714,7 +714,7 @@ export function deferredUpkeepSteps(
       steps.push(etapeDuRisque(id, h.id, t, cat));
       continue;
     }
-    // MSRC 55 l.76 ; LDB 20 l.176
+    // MSRC 55 l.74 ; LDB 20 l.170
     if (t.tirage) {
       pousseSi(steps, tableStep({ id, kind: t.kind, label: dataLabel(t.label), icon: UPKEEP_STEP_ICON[t.kind],
         actorId: h.id, table: { tableId: tableDeLocalisation(t.tirage.forme, cat) }, stake: stakeRef('nuit', t.kind, undefined, cat), meta: { ...t.meta, day: t.day } as CascadeStepMeta }));
@@ -784,7 +784,7 @@ function avancerLaNuitReglee(get: Get, set: Set, p: PendingRest, pas: PasDeNuit)
   return contagion;
 }
 
-/** LDB 18 l.200, l.340 ; LDB 20 l.110, l.135, l.163 ; LDB 66 l.14 */
+/** LDB 18 l.200, l.340 ; LDB 20 l.106, l.129, l.157 ; LDB 66 l.14 */
 function effectuerLEntretienDeLaNuitReglee(
   get: Get, set: Set, p: PendingRest, pas: PasDeNuit, exposition: readonly ContagionSpec[], extraContagion: readonly ContagionSpec[],
   couvert: Pick<Parameters<typeof runDailyUpkeep>[2], 'fedDaily' | 'nuitPayee'> = {},
@@ -808,7 +808,7 @@ function effectuerLEntretienDeLaNuitReglee(
   steps.push(...etapesDeLaMarche(get, p.travelMarch ?? []));
   // Tests d'entretien DIFFÉRÉS (faim, soif, maladie, convalescence, dessoûlage) → étapes influençables.
   steps.push(...deferredUpkeepSteps(s, deferred, steps.length, catalogue), ...camps);
-  // LDB 20 l.206 ; MDG 75 l.7 ; LDB 66 l.5
+  // LDB 20 l.200 ; MDG 75 l.7 ; LDB 66 l.5
   steps.push(...etapesDeContagion(get, set, [...contagion, ...extraContagion]));
   return steps;
 }
@@ -1242,7 +1242,7 @@ function dormir(get: Get, set: Set): void {
   const s = get();
   const reglee = s.pendingRest!;
   // « rien » ne refuse que la ration offerte (`foodOptions`) : à qui n'en a pas, le garde-manger du jour reste ouvert à ce
-  // que le camp ou un des siens y apporte. LDB 09 l.552 ; LDB 10 l.864, l.915 ; #4770
+  // que le camp ou un des siens y apporte. LDB 09 l.552 ; LDB 10 l.860, l.911 ; #4770
   const offerte = foodOptions(s, reglee, s.party, s.catalogue).includes('ration');
   const p: PendingRest = offerte ? reglee : { ...reglee, perHero: Object.fromEntries(Object.entries(reglee.perHero).map(([id, cfg]) => [id, cfg.food === 'rien' ? { ...cfg, food: 'ration' as const } : cfg])) };
 
@@ -1600,7 +1600,7 @@ export const TABLES = {
     'infection-plaie': bandeDeNuit(denouerLaPlaie),
     'maladie-test-quotidien': bandeDeNuit((get, set, _band, row, hero) => {
       // Le Test d'un symptôme (`onTick`) ou de la maladie (`DiseaseDef.dailyTest`), ses ops d'échec en `meta.opsEchec`.
-      // LDB 20 l.145 ; EDOC 052 l.57-61
+      // LDB 20 l.139 ; EDOC 052 l.57-61
       if (row.result!.success) return {};
       const opsEchec = row.meta?.opsEchec ?? [];
       // L'issue du Test (DR négatif de l'échec) → alimente `rollTable{drAjoute}` (Vers de carie : « ajoutez le
@@ -1609,14 +1609,14 @@ export const TABLES = {
       // actif posé par ces ops (Trait octroyé, État durable) porte son ancrage de règle, donc sa fiche à l'écran.
       return { applique: opsDeLaSource(get, set, hero, opsEchec, row.meta?.source, { issue: issueDeTest(row.result!, { requis: 0 }, get().catalogue) }) };
     }),
-    // LDB 20 l.176 ; CRB 039 l.181
+    // LDB 20 l.170 ; CRB 039 l.181
     'maladie-perte-localisee': bandeDeNuit((get, set, _band, row, hero) => {
       const source = { kind: 'maladie' as const, id: String(row.meta?.diseaseName ?? '') };
       const issue = issueDeTest(row.result!, { requis: 0 }, get().catalogue);
       const { applique, perte } = compterLaPerteLocalisee(hero, source.id, issue, Number(row.meta?.be ?? 0), get().catalogue);
       return { applique: perte ? [...applique, ...opsDeLaSource(get, set, hero, perte.ops, source, { location: perte.localisation, issue })] : applique };
     }),
-    // MSRC 55 l.76 ; LDB 20 l.176 ; CRB 039 l.179
+    // MSRC 55 l.74 ; LDB 20 l.170 ; CRB 039 l.179
     'localisation-de-maladie': (get, set, step, hero) => {
       const rangee = step.table?.result?.id;
       if (!hero || !rangee) return;
@@ -1652,7 +1652,7 @@ export const TABLES = {
       }
       return {};
     }),
-    // LDB 20 l.163 ; CRB 039 l.197
+    // LDB 20 l.157 ; CRB 039 l.197
     'maladie-fin-de-symptome': bandeDeNuit((get, set, _band, row, hero) => {
       const { catalogue } = get();
       const symptome = String(row.meta?.symptom);

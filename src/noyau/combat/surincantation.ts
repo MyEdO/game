@@ -49,7 +49,7 @@ export function overcastReset(): Partial<IncantationEnCours> {
 }
 
 /** L'op dont `effects` poserait plus d'une, au-delà de celles que le Sort pose sans option (`propres`) : une zone ou un rebond
- *  par Sort. LDB 47 l.28, l.340 ; VDM 27 l.126-133 */
+ *  par Sort. LDB 47 l.28, l.338 ; VDM 27 l.124-131 */
 function poseEnDouble(effects: Flow | undefined, propres: Flow | undefined): 'zone' | 'chain' | null {
   const nombre = (flow: Flow | undefined, op: 'zone' | 'chain') => spellOps(flow, 'caster').filter((o) => o.op === op).length;
   return (['zone', 'chain'] as const).find((op) => nombre(effects, op) > Math.max(1, nombre(propres, op))) ?? null;
@@ -79,7 +79,7 @@ export function formeDuMoteur(caster: Combatant, spell: SpellData, cat: Catalogu
  *  ceux du sort ;
  *  LDB 47 l.15-17 ; HEPG 42 l.35), le cap de ses poussées au
  *  choix (`directionDePoussee`, à l'opposé du lanceur par défaut ; VDM 39 l.186), le Domaine de l'objet que lie son Rituel
- *  (`RituelEnCours.domaine` ; VDM 73 l.11), le familier qu'il crée (`RituelEnCours.familier` ; VDM 12 l.149-175). */
+ *  (`RituelEnCours.domaine` ; VDM 73 l.11), le familier qu'il crée (`RituelEnCours.familier` ; VDM 12 l.147-173). */
 export function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<IncantationEnCours, 'effetAuChoix' | 'directionDePoussee' | 'rituel'> = {}, options: readonly (OptionDuLancement & { dAbord?: SpellData['effects'] })[] = []): S & AuxValeursInitiales {
   const e = spell.effects;
   type Effets = NonNullable<SpellData['effects']>;

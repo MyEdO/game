@@ -1,7 +1,7 @@
 /**
  * Une zone dure ce que dure son sort, ne prend que ceux qu'admet `qui`, et ce qu'elle fait (passif, Round, traversée, barrière) suit la
  * même règle pour un héros et un PNJ.
- * LDB 47 l.15 ; LDB 48 l.286, l.387-393, l.558, l.747 ; LDB 46 l.122 ; VDM 27 l.124-131 ; VDM 11 l.86-88
+ * LDB 47 l.15 ; LDB 48 l.284, l.385-391, l.556, l.745 ; LDB 46 l.122 ; VDM 27 l.122-129 ; VDM 11 l.86
  */
 import { describe, expect, it } from 'vitest';
 import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';

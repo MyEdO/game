@@ -164,9 +164,7 @@ GRAND ANDERS, PETIT ANDERS, BERTOLDO, IVAN, MAGDA ET MIKHAIL - COCHER HUMAIN (AR
 
 **Talents :** Brouet, Voyageur aguerri
 
-**Traits :** À distance (Fouet) (6) +5, Arme (Dagues) +6 **Possessions :** fouet, dague, vêtements, 1d10 pistoles
-
-d'argent.
+**Traits :** À distance (Fouet) (6) +5, Arme (Dagues) +6 **Possessions :** fouet, dague, vêtements, 1d10 pistoles d'argent.
 
 
 <span id="page-113-0" data-folio="113"></span>#### **Index**
@@ -1264,9 +1262,7 @@ sc, /-
 
 Mais pour Kirsten, « cheval donné » peut signifier bien des choses, en forme d'équidé ou pas, du moment qu'on peut le dérober.
 
-Elle n'est pas vraiment malhonnête, c'est juste qu'elle n'a pas conscience que les gens
-
-désirent garder les objets qui leur appartiennent.
+Elle n'est pas vraiment malhonnête, c'est juste qu'elle n'a pas conscience que les gens désirent garder les objets qui leur appartiennent.
 
 Kirsten est maigre, de petite taille, avec des cheveux bruns et des yeux malins bleu pâle. Elle insiste sur le fait qu'elle dépasse d'un peu plus de 2 cm, les 1m50 officiels, et mesurerait bien plus de 2 m, si on pouvait prendre en compte son assurance. C'est une roublarde née avec un sens de l'humour effronté, voire dangereux : farces, bons mots et numéros de pets. Cela s'étend bien sûr aux figures d'autorité, même lorsqu'elle devrait vraiment faire attention.
 
@@ -1274,9 +1270,7 @@ Kirsten est maigre, de petite taille, avec des cheveux bruns et des yeux malins 
 
 Élevée dans l'un des quartiers les plus sordides de Delbren dans le Middenland, Kirsten est la plus jeune enfant d'une famille miséreuse. Le nombre de ses frères varie selon qui écoute et les probabilités de boissons ou de repas offerts par son public. Kirsten a toujours eu l'esprit vif et elle a appris très vite que la vie n'était qu'une lutte contre la faim et les riches, à moins d'être emporté par une maladie. Ses parents l'ont laissée se débrouiller seule et pour elle, cela signifie enfreindre les règles. Rapidement, les commerçants et les vendeurs ambulants ne l'ont pas laissé approcher trop près de leurs marchandises. Elle a vraiment dépassé les bornes lorsqu'elle a piégé une chaise, sous le postérieur du maître de la Guilde des Marchands.
 
-Après cela, et la chasse au voleur qui en a résulté, Kirsten a compris que la vie pouvait être plus agréable et plus longue ailleurs. Elle s'est emparé d'une pile de libelles que quelqu'un avait « laissé traîner », et s'est dirigée vers Altdorf. Par une étrange coïncidence, elle a appris (en demandant à un étranger qui avait l'air intelligent) que ces feuillets qu'elle portait commençaient pas les mots « Recherche aventuriers
-
-courageux ! » Et le courage, c'est son rayon
+Après cela, et la chasse au voleur qui en a résulté, Kirsten a compris que la vie pouvait être plus agréable et plus longue ailleurs. Elle s'est emparé d'une pile de libelles que quelqu'un avait « laissé traîner », et s'est dirigée vers Altdorf. Par une étrange coïncidence, elle a appris (en demandant à un étranger qui avait l'air intelligent) que ces feuillets qu'elle portait commençaient pas les mots « Recherche aventuriers courageux ! » Et le courage, c'est son rayon
 
 #### SECRETS
 

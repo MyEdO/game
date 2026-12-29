@@ -1,6 +1,6 @@
 /**
  * La bête possédée du groupe contracte les maladies comme un héros, sans la Corruption (#6306) : en fin de rencontre,
- * entre porteurs en voyage, et elle garde l'immunité d'une maladie guérie. LDB 20 l.25, l.90, l.127-129, l.206 ;
+ * entre porteurs en voyage, et elle garde l'immunité d'une maladie guérie. LDB 20 l.25, l.86, l.123, l.200 ;
  * LDB 18 l.296
  */
 import { describe, it, expect } from 'vitest';
@@ -35,7 +35,7 @@ const MALADIE = idDeFixtureSousCatalogue('maladie', 'maladie-de-test', undefined
 const IMMUNISANTE = idDeFixtureSousCatalogue('maladie', 'maladie-immunisante-de-test', undefined, vide);
 const TIREE = idDeFixtureSousCatalogue('maladie', 'maladie-a-epreuve-tiree-de-test', undefined, vide);
 const CONTAGIEUSE = idDeFixtureSousCatalogue('maladie', 'maladie-contagieuse-de-test', undefined, vide);
-/** L'id que la fin de rencontre nomme pour l'Infection post-critique (LDB 20 l.90), redéclaré ici en fixture. */
+/** L'id que la fin de rencontre nomme pour l'Infection post-critique (LDB 20 l.86), redéclaré ici en fixture. */
 const INFECTION_MINEURE = 'infection-mineure';
 const LDB = { book: 'livre-de-base', page: 186 };
 const JOURS = { dice: { n: 1, sides: 10 }, unite: 'days' } as const;
@@ -45,7 +45,7 @@ const maladieDeTest = (id: string, extra: Partial<Maladie> = {}): Maladie => ({
 });
 
 /** Le livre du banc, la bête de fixture, et les maladies de fixture : simple, Infection post-critique, à immunité
- *  après guérison, contagieuse (LDB 20 l.206). */
+ *  après guérison, contagieuse (LDB 20 l.200). */
 const livre = (regles: LivreDeTest['regles'] = {}): LivreDeTest => {
   const base = livreDe(catalogueDuBanc());
   return {
@@ -105,7 +105,7 @@ const resoudre = (b: Banc, de: number): void => {
   for (let i = 0; i < 20 && b.getState().pendingCascade; i++) avanceEtapeCascade(b.getState, () => de);
 };
 
-describe('la bête du groupe en fin de rencontre (LDB 20 l.25, l.90 ; #6306)', () => {
+describe('la bête du groupe en fin de rencontre (LDB 20 l.25, l.86 ; #6306)', () => {
   it('exposée par l’op `exposeDisease` contre un adversaire corrompu : contraction du héros et de la bête, Corruption du héros seul ; l’échec reste au corps de la bête', () => {
     const adverse = combattantDeTest({ id: 'adverse', kind: 'ennemi', label: 'Adverse', porteurDeFiche: FICHE_DE_TEST, traits: [{ id: 'corruption', arg: 'mineure' }] });
     const { b } = enRencontre(adverse, (c) => applyOps(c, [{ op: 'exposeDisease', disease: { id: MALADIE } }], ops));
@@ -131,7 +131,7 @@ describe('la bête du groupe en fin de rencontre (LDB 20 l.25, l.90 ; #6306)', (
   });
 });
 
-describe('la bête guérie garde son immunité (LDB 20 l.127-129 ; #6306)', () => {
+describe('la bête guérie garde son immunité (LDB 20 l.123 ; #6306)', () => {
   it('guérie d’une maladie à immunité par l’entretien quotidien, sa projection n’en doit plus la contraction', () => {
     const active = contractDisease(IMMUNISANTE, { incubation: 'instant', duration: enJours(1) }, CATALOGUE)!;
     const b = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { party: [heros('h1')], possessions: [bete('chien', 'h1', [active])] } });
@@ -176,7 +176,7 @@ const carte: WorldMap = {
   routes: [{ id: 'route-de-la-contagion', a: { id: lieuDeTest('depart') }, b: { id: lieuDeTest('arrivee') }, km: 30, modes: ['pied'] }],
 };
 
-describe('la bête en voyage terrestre avec un porteur contagieux (LDB 20 l.206 ; #6306)', () => {
+describe('la bête en voyage terrestre avec un porteur contagieux (LDB 20 l.200 ; #6306)', () => {
   it('la bête a sa rangée de contagion, et la maladie contractée s’écrit dans sa possession', () => {
     const b = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { gameTime: campaignStart(CATALOGUE) } });
     const get = b.getState;

@@ -69,7 +69,7 @@ interface DecisionDuTour {
   /** Le classement de la décision jouée (`consumeAiRanking`), relevé à chaque décision : les estimations qui suivent la
    *  rejouent (`gesteVoulu`, `aiApproachPlan`). */
   classement: AiCandTrace[];
-  /** L'atteinte des barrières à Test fermées, quand le tour les contourne. VDM 27 l.124-131 */
+  /** L'atteinte des barrières à Test fermées, quand le tour les contourne. VDM 27 l.122-129 */
   contourne?: MoveEnv;
   pieceServie?: true;
   pousseeJouee?: EnemyAction;
@@ -348,7 +348,7 @@ function jouerLeDeplacement(d: DecisionDuTour, action: ActionDe<'deplacement'>):
   const { get, set, acteur, battle, geom, contourne, input } = d;
   const scene = get().scene!;
   const { catalogue } = get();
-  if (action.fuite) lacherLeBouclierDuBinome(get, set, acteur); // ZI 44 l.57
+  if (action.fuite) lacherLeBouclierDuBinome(get, set, acteur); // ZI 44 l.55
   const echelle = echelleDe(scene);
   const budgets = budgetsDAllure(scene, battle, acteur, { charge: budgetDeCharge(battle, acteur, null, echelle, catalogue), course: budgetDeCourse(battle, acteur, echelle, catalogue) }, catalogue);
   const { plan, allure, auContact } = aiApproachPlan(contourne ? { ...input, env: contourne, zonePosee: undefined } : input, action, budgets, (cible) => budgetDeCharge(battle, acteur, cible, echelle, catalogue), catalogue);

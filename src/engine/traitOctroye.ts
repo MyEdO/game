@@ -42,7 +42,7 @@ export function tablesDuTirage(o: Pick<OctroiDeTrait, 'target'>): TableDeCibles[
 
 type OctroiPose = Pick<OctroiDeTrait, 'trait' | 'target' | 'indiceParDR' | 'choix' | 'sAjoute'>;
 
-/** Les Traits que pose un octroi à `porteur` : `indiceParDR` au DR (LDB 47 l.420) ajouté à l'Indice, le premier choix d'un
+/** Les Traits que pose un octroi à `porteur` : `indiceParDR` au DR (LDB 47 l.418) ajouté à l'Indice, le premier choix d'un
  *  Trait à choisir, une pose par Cible de `cibles` (EDOC 084 l.166, l.183). */
 export function posesOctroyees(o: OctroiPose, porteur: Combatant, cibles: readonly string[], drs: DrsDuCtx, cat: Catalogue): TraitPose[] {
   const { value, ...pose } = o.trait;
@@ -58,7 +58,7 @@ export function posesOctroyees(o: OctroiPose, porteur: Combatant, cibles: readon
 
 /**
  * Les instances qu'accorde un Trait octroyé à `porteur`, chacune à la provenance `src` : l'Indice formulé se
- * lit sur le `lanceur` (LDB 47 l.441), plus `indiceParDR` au DR `sl` (LDB 47 l.420) ; chaque Cible déjà tirée
+ * lit sur le `lanceur` (LDB 47 l.439), plus `indiceParDR` au DR `sl` (LDB 47 l.418) ; chaque Cible déjà tirée
  * (`cibles`, une par table de `tablesDuTirage`) donne une instance (EDOC 084 l.166, l.183), aucun dé ne se tirant ici
  * (`traitsSansTirage`). SEULE résolution d'un Trait octroyé.
  */

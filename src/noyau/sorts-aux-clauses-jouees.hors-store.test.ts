@@ -213,7 +213,7 @@ describe('Les rangées « inutilisable » des Blessures critiques (LDB 18 l.110-
   });
 });
 
-describe('Les ajouts au prochain Test (VDM 33 l.205, l.256 ; VDM 40-45)', () => {
+describe('Les ajouts au prochain Test (VDM 33 l.203, l.254 ; VDM 40-45)', () => {
   it('Méthode essai-erreur : +2 DR au prochain Test de la Compétence, une fois', () => {
     const { qui } = choisir(auCombat({ id: 'c', x: 3, kind: 'heros' }), 'methode-essai-erreur', 'c', 'competence/perception');
     const perception = jet('c', { skill: { id: 'perception' } });
@@ -430,7 +430,7 @@ describe('Ce que la cible subit ou charge', () => {
 describe('Les clauses sous un choix', () => {
   const etats = (c: Combatant) => (c.conditions ?? []).map((e) => e.id);
 
-  it('Charme changeant, l’air mort : ni pas, ni Action, ni parole, les sens intacts (VDM 51 l.50)', () => {
+  it('Charme changeant, l’air mort : ni pas, ni Action, ni parole, les sens intacts (VDM 51 l.48)', () => {
     const combat = lancer(auCombat({ id: 'c', x: 3, kind: 'heros' }), 'charme-changeant', 'c', 'mort');
     const c = combat.qui('c');
     expect([effectiveMovement(c, CAT), !!sansVoix(c, CAT), !!conditionGating(c, CAT).noAction, etats(c)]).toEqual([0, true, true, []]);
@@ -444,7 +444,7 @@ describe('Les clauses sous un choix', () => {
   };
   const deplacer = ({ banc, qui }: ReturnType<typeof auCombat>, id: string, x: number) => { qui(id).pos = { x, y: 4 }; banc.setState({ battle: { ...banc.getState().battle! } }); };
 
-  it('Chut !, aucun son à l’intérieur : muet qui est dans l’aura, tant qu’il y est ; elle suit la cible (VDM 51 l.63-67)', () => {
+  it('Chut !, aucun son à l’intérieur : muet qui est dans l’aura, tant qu’il y est ; elle suit la cible (VDM 51 l.61-65)', () => {
     const combat = chut('interieur');
     const muets = () => ['l', 'c', 'loin'].filter((id) => sansVoix(combat.qui(id), CAT) !== null);
     expect(muets()).toEqual(['l', 'c']);
@@ -452,7 +452,7 @@ describe('Les clauses sous un choix', () => {
     expect(muets()).toEqual(['c', 'loin']);
   });
 
-  it('Chut ! : ce qu’un son traverse selon la forme retenue (VDM 51 l.65-67)', () => {
+  it('Chut ! : ce qu’un son traverse selon la forme retenue (VDM 51 l.63-65)', () => {
     const sons = (forme: string) => { const { qui } = chut(forme); return (['c>loin', 'loin>c', 'c>l'] as const).filter((p) => { const [de, vers] = p.split('>'); return sonParvient(qui(de), qui(vers)); }); };
     expect([sons('sortie'), sons('entree'), sons('interieur')]).toEqual([['loin>c', 'c>l'], ['c>loin', 'c>l'], ['loin>c']]);
   });
@@ -473,7 +473,7 @@ describe('Les clauses sous un choix', () => {
     expect([brises('sortie'), brises('entree'), brises('interieur')]).toEqual([0, 3, 0]);
   });
 
-  it('Chut ! ne prend pas sur qui ne le souhaite pas (VDM 51 l.63)', () => {
+  it('Chut ! ne prend pas sur qui ne le souhaite pas (VDM 51 l.61)', () => {
     const { qui } = choisir(auCombat({ id: 'c', x: 3 }), 'chut', 'c', 'interieur');
     expect(sansVoix(qui('c'), CAT)).toBeNull();
   });
@@ -486,7 +486,7 @@ describe('Les clauses sous un choix', () => {
   const cuirasse = () => vetu('cotte-de-mailles', 'chausses-de-mailles');
   const armure = (c: Combatant) => Object.values(c.armour).reduce((n, v) => n + v, 0);
 
-  it('Inscription, le jet d’acide : le Point d’Armure tombe au bout de 10 Rounds (VDM 33 l.167)', () => {
+  it('Inscription, le jet d’acide : le Point d’Armure tombe au bout de 10 Rounds (VDM 33 l.165)', () => {
     const combat = cuirasse();
     const neuve = armure(combat.qui('c'));
     choisir(combat, 'inscription', 'c');
@@ -498,7 +498,7 @@ describe('Les clauses sous un choix', () => {
     expect(gestesDesEffets(combat.qui('c'))).toEqual([]);
   });
 
-  it.each([['nu', []], ['de cuir', ['plastron-de-cuir']]])('Inscription ne fait rien à l’adversaire %s, sans armure en métal (VDM 33 l.167)', (_, pieces) => {
+  it.each([['nu', []], ['de cuir', ['plastron-de-cuir']]])('Inscription ne fait rien à l’adversaire %s, sans armure en métal (VDM 33 l.165)', (_, pieces) => {
     const { qui } = choisir(vetu(...pieces), 'inscription', 'c');
     const c = qui('c');
     expect([c.wounds.current, c.activeEffects ?? []]).toEqual([c.wounds.max, []]);
@@ -523,7 +523,7 @@ describe('Les clauses sous un choix', () => {
     return choisir(combat, 'silence', 'l');
   };
 
-  it('Silence : aucun son ne naît dans la zone ni n’y entre, et l’Incantation y perd 3 DR (VDM 11 l.86-88)', () => {
+  it('Silence : aucun son ne naît dans la zone ni n’y entre, et l’Incantation y perd 3 DR (VDM 11 l.86)', () => {
     const { qui } = silence();
     const sons = (['c>l', 'c>loin', 'loin>c'] as const).filter((p) => { const [de, vers] = p.split('>'); return sonParvient(qui(de), qui(vers)); });
     expect(sons).toEqual([]);
@@ -544,7 +544,7 @@ describe('Les clauses sous un choix', () => {
     expect(banc.getState().battle!.zones).toHaveLength(1);
   });
 
-  it.each<[string, string, Combatant['kind']]>([['lui-même', 'l', 'ennemi'], ['un allié', 'c', 'heros']])('Inscription gravée sur ce que porte %s n’inflige rien (VDM 33 l.165)', (_, cible, kind) => {
+  it.each<[string, string, Combatant['kind']]>([['lui-même', 'l', 'ennemi'], ['un allié', 'c', 'heros']])('Inscription gravée sur ce que porte %s n’inflige rien (VDM 33 l.163)', (_, cible, kind) => {
     const combat = choisir(auCombat({ id: 'c', x: 3, kind }), 'inscription', cible);
     const c = combat.qui(cible);
     expect([c.wounds.current, c.activeEffects ?? []]).toEqual([c.wounds.max, []]);

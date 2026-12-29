@@ -316,7 +316,7 @@ export function castOutOfSightTargetIds(get: Get): Set<string> {
 }
 
 /** Lève l'Engagement de `mover` par le sacrifice de l'Avantage, dépensé par `campSpend` : la réserve du camp en mode
- *  « Avantage de groupe » (AA 84 l.36 ; AA 86 l.73), sinon l'Avantage ramené à 0, ou gardé par Impitoyable (LDB 10 l.591).
+ *  « Avantage de groupe » (AA 84 l.36 ; AA 86 l.71), sinon l'Avantage ramené à 0, ou gardé par Impitoyable (LDB 10 l.589).
  *  LDB 15 l.47 ; CRB 035 l.47 */
 export function sacrifierLAvantagePourPartir(get: Get, mover: Combatant): FaitDAvantage | null {
   const foes = adversairesEngages({ active: mover, battle: get().battle! });
@@ -725,11 +725,11 @@ export function fearedSourcesTowards(get: Get, battle: BattleState, active: Comb
   });
 }
 
-/** L'allégeance de `c` lui laisse-t-elle refuser un ordre ? VDM 51 l.312 ; DSLF 022 l.13 */
+/** L'allégeance de `c` lui laisse-t-elle refuser un ordre ? VDM 51 l.310 ; DSLF 022 l.13 */
 export const estPrudent = (c: Combatant): boolean => !!effetAgissant(c, 'allegeance')?.allegeance?.prudent;
 
 /** Le refus de `c`, dont l'allégeance est `prudente`, de sauter, de suivre un `chemin` que coupe une zone qui blesse, ou, devant tout
- *  `danger`, d'attaquer une `cible` plus grande que lui de deux crans ; `null` : il obéit. VDM 51 l.312 ; DSLF 022 l.13 */
+ *  `danger`, d'attaquer une `cible` plus grande que lui de deux crans ; `null` : il obéit. VDM 51 l.310 ; DSLF 022 l.13 */
 export function refusDuPrudent(get: Get<JeuAvecCatalogue>, c: Combatant, ordre: { saut: true } | { chemin: readonly Pt[] } | { cible: Combatant }): RaisonDuRefus | null {
   if (!estPrudent(c)) return null;
   const s = get(), cat = catalogueDu(s);

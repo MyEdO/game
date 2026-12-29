@@ -79,7 +79,7 @@ export function opReroll<P extends PendingBase>(
 }
 
 /** Le dé de la relance qu'un lanceur sans siège humain, ou sous une cadence déférée à un automate, impose au Test réussi `jet` du
- *  porteur de son Sort, son adversaire (`effectivelyHostile`), son Point de Chance dépensé ; `undefined` : aucune. Politique maison. LDB 48 l.197 */
+ *  porteur de son Sort, son adversaire (`effectivelyHostile`), son Point de Chance dépensé ; `undefined` : aucune. Politique maison. LDB 48 l.195 */
 export function relanceDeLIA(get: Get, set: Set, jet: JetDeTest): number | undefined {
   const s = get();
   const c = payeurDeLaRelance(s, jet.porteur);
@@ -105,7 +105,7 @@ function relanceGratuiteDeLIA(get: Get, set: Set, jet: JetDeTest, rendu: TestRes
 }
 
 /** Le dé que le jet `jet`, rendu en `rendu`, relance aussitôt sans fenêtre : d'office (`relanceDOffice`), imposé à un succès ou
- *  gratuit sur un échec ; `undefined` : aucun. CRB 072 l.128 ; LDB 48 l.197 ; LDB 41 l.64 */
+ *  gratuit sur un échec ; `undefined` : aucun. CRB 072 l.128 ; LDB 48 l.195 ; LDB 41 l.64 */
 export function relanceAuDe(get: Get, set: Set, jet: JetDeTest, rendu: TestResult): number | undefined {
   if (relanceDOffice(get(), jet.porteur, rendu.deNaturel ?? rendu.roll)) return d100(battleRng());
   return rendu.success ? relanceDeLIA(get, set, jet) : relanceGratuiteDeLIA(get, set, jet, rendu);

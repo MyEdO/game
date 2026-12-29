@@ -232,7 +232,7 @@ export function applyExposureFailure(
     const perdues = (sansCritique ? perteSansCritique(cat) : perdre)(martyr?.pretre ?? c, { blessures: wounds, lieu: 'corps', auteur: null, mitigation: { pa: 'ignores', be: 'deduit' }, source: { entite: source, libelle: label } }, consequences);
     log.push(...consequences);
     if (c.dead) return { log, wounds };
-    releverBlessuresDExposition(c, kind, dues + (martyr ? 0 : perdues)); // MSRC 10 l.117
+    releverBlessuresDExposition(c, kind, dues + (martyr ? 0 : perdues)); // MSRC 10 l.115
   }
   const chute = avant > 0 && c.wounds.current <= 0;
   let echeance: EntreeDuJournal | undefined;

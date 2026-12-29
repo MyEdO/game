@@ -118,7 +118,7 @@ export const fermetureDuForcage = <P extends PendingBase, Slot extends PendingBa
   return fermetureDeLaResilience(actorInfluenceView(actor, undefined, undefined, catalogueDu(s)), { rolled: spec.rolled(slot, s), failed: isFailed(spec, slot, s), rerolled: slot.rerolled, lost: !!spec.perdu?.(slot, s) });
 };
 /** Fenêtre UNIQUE de `imposerLaRelance`, lue par le verbe et par `fermetures` : ce qui la ferme, ou son payeur et le jet qu'elle
- *  rejette. LDB 48 l.197 ; LDB 12 l.40 */
+ *  rejette. LDB 48 l.195 ; LDB 12 l.40 */
 export const relanceDuTiers = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, s: JeuLu, get: Get, p: P, slot: Slot): FermetureDuJet | { payeur: Combatant; enFace: boolean; jet: JetARejeter<P, Slot> } => {
   const cat = catalogueDu(s);
   const face = spec.jetEnFace?.(s, slot, p, get) ?? null;
@@ -165,7 +165,7 @@ export const fermetureDuModificateur = <P extends PendingBase, Slot extends Pend
   return spec.rolled(slot, s) ? 'jetLance' : null;
 };
 /** La décision de `issue` offerte sur le slot, la première de ses sources qui soit ouverte, au DR qu'elle pose ; ou ce qui la
- *  ferme. Lue par le verbe et par `fermetures`. LDB 10 l.1016-1020 ; CRB 021 l.514 ; HEPG 17 l.21 */
+ *  ferme. Lue par le verbe et par `fermetures`. LDB 10 l.1012-1016 ; CRB 021 l.514 ; HEPG 17 l.21 */
 export const offreDeLIssue = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, s: JeuLu, get: Get<Jeu>, p: P, slot: Slot, actor: Combatant | undefined, issue: VerdictDuJet): { de: SourceDUsage | null; sl: number } | FermetureDuJet => {
   if (!spec.caps?.deciderLIssue) return 'nonOffert';
   if (slot.decidee) return 'jetImpose';

@@ -65,7 +65,7 @@ export function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
     // MDG 67 l.23-25
     const aLaBarre = entreeDe('crewTestTypes', testTypeId, get().catalogue)?.steering;
     const empetre = aLaBarre ? empetrementDuNavire(plan.vehicle!, get().catalogue) : undefined;
-    // Le Test d'Évasion d'un Tourbillon (MDG 67 l.55-78) traverse des eaux dangereuses (LDB 10 l.966).
+    // Le Test d'Évasion d'un Tourbillon (MDG 67 l.55-78) traverse des eaux dangereuses (LDB 10 l.962).
     const evasion = sea.crisis.kind === 'tourbillon' ? garanti(findWhirlpool(sea.crisis.whirlpoolId, get().catalogue), sea.crisis.whirlpoolId, 'tourbillon').evasion : undefined;
     const st = etapeDEquipageOuDuMonde(get, testTypeId, kind, {
       ...(empetre?.penalite.manDR ? { surLeDR: [{ label: empetre.peril.label, famille: 'jet', dr: empetre.penalite.manDR, ref: RULE_REF['echouer-en-mer'] }] } : {}),

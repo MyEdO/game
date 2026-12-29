@@ -29,10 +29,10 @@ export const PURSUIT_ESCAPE_DISTANCE = 10;
 export type IssueDePoursuite = 'caught' | 'escaped' | 'abandon';
 
 /** Comment un combattant a rompu le combat : l'Avantage qu'il y a dépensé, son Esquive, ou sa Fuite, `sansCoup` quand son
- *  adversaire renonce à le frapper pour le poursuivre. AA 83 l.115-125 */
+ *  adversaire renonce à le frapper pour le poursuivre. AA 83 l.113-123 */
 export type RuptureDeCombat = { voie: 'avantage'; depense: number } | { voie: 'esquive' } | { voie: 'fuite'; sansCoup: boolean };
 
-/** La Distance d'avance que vaut une rupture à la poursuite simple. AA 83 l.120-125 */
+/** La Distance d'avance que vaut une rupture à la poursuite simple. AA 83 l.118-123 */
 export const avanceDeRupture = (r: RuptureDeCombat): number =>
   (r.voie === 'avantage' ? r.depense : r.voie === 'fuite' && !r.sansCoup ? 3 : 1);
 /** Les Distances de départ d'une poursuite, de la proie presque à portée à la proie presque hors de portée. LDB 15 l.90 */

@@ -577,7 +577,7 @@ De plus, tous les coups qui touchent une fois que le score de Blessures… est t
 
 > Éclairage VO : Sea of Claws 22 l.484 — la VF dit « le Critique le plus proche en termes de gravité », la VO « the next most serious Critical Hit » ; la valeur reste celle de la VF
 
-**Renvoi d'AA vers le MSRC.** `AA 76 l.7-9` : « mieux vaut utiliser les règles de **L'Ennemi dans l'Ombre -
+**Renvoi d'AA vers le MSRC.** `AA 76 l.7` : « mieux vaut utiliser les règles de **L'Ennemi dans l'Ombre -
 Compagnon** (pour les Dégâts infligés aux véhicules) et de **Mort sur le Reik - Compagnon** (pour les Dégâts infligés
 aux navires) ». Bateau fluvial : `MSRC 29 l.31` (« Une fois le bateau réduit à zéro Point de Blessure, chaque nouveau
 coup reçu est considéré comme Critique ») ; `MSRC 29 l.47` (« Il coule en un nombre de minutes égal à son Endurance »).
@@ -596,9 +596,9 @@ personnages : colonne *Résultat du d10* des tables (`MDG 70 l.45`) ; « la colo
 Critiques » (`MDG 70 l.41`). Le double d'un jet d'attaque réussi fait obtenir le Critique à l'attaquant
 (`MDG 70 l.5`) ; sur un bateau fluvial, « Quand un double est obtenu au jet de dés, le bateau subit un Coup Critique
 là où il a été touché. » (`MSRC 29 l.31`), sans table à lancer. **Silence du texte** : la seconde frappe du talent
-*Maniement de deux armes* prend « le lancer du tableau des Critiques » (`LDB 10 l.773`), le second d100 du Coup Critique
+*Maniement de deux armes* prend « le lancer du tableau des Critiques » (`LDB 10 l.769`), le second d100 du Coup Critique
 d'un personnage (`LDB 18 l.53`) ; ni MDG ni MSRC ne disent quel lancer elle prend contre un navire (voir
-[combat.md, Talent *Maniement de deux armes*](combat.md#talent-maniement-de-deux-armes--ldb-10-l773)).
+[combat.md, Talent *Maniement de deux armes*](combat.md#talent-maniement-de-deux-armes--ldb-10-l769)).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombat-navalcritiques-de-navire-eclats-voie-d-eau-en-flammes)
 

@@ -36,7 +36,7 @@ import { freshState, get, set, banc, stepCascade, cataloguesDuJour, etatDuPeril,
 
 poserLeBancDeMer();
 
-describe('Contagion de proximité en mer (LDB 20 l.206 ; MDG 75 l.7)', () => {
+describe('Contagion de proximité en mer (LDB 20 l.200 ; MDG 75 l.7)', () => {
   beforeEach(freshState);
 
   it('la journée détaillée expose les PJ à l’équipage jusqu’au crépuscule avant la halte', () => {
@@ -196,7 +196,7 @@ describe('Entretien-survie maritime — #272 résiduel (Scorbut/Épuisement : la
     expect(enMer.diseases![0].minutesLeft).toBe(avant);
   });
 
-  it('Résistance (Maladie) : chaque rangée de Test de contraction, PJ et équipage, porte la menace maladie — scorbut et tonneau exposé (LDB 10 l.1016-1020 ; MDG 75 l.8, l.29)', () => {
+  it('Résistance (Maladie) : chaque rangée de Test de contraction, PJ et équipage, porte la menace maladie — scorbut et tonneau exposé (LDB 10 l.1012-1016 ; MDG 75 l.8, l.29)', () => {
     moisSansFraisDuGroupe();
     const equipage: Pick<Combatant, 'regimeDeBord'> = {};
     repasSansFrais(equipage, 29);
@@ -634,7 +634,7 @@ describe('Tonneau d\'eau contaminé — #460 (MDG 75 l.8, `vessel.waterLitres` s
     expect(get().pendingRest).toBeTruthy();
   });
 
-  it.each(['courante-galopante', 'flux-sanglant'])('tonneau contaminé par %s : Endurance Facile des PJ et seuil de l’équipage (MDG 75 l.8 ; LDB 20 l.41, l.64)', (diseaseId) => {
+  it.each(['courante-galopante', 'flux-sanglant'])('tonneau contaminé par %s : Endurance Facile des PJ et seuil de l’équipage (MDG 75 l.8 ; LDB 20 l.41, l.62)', (diseaseId) => {
     const [heros, ...autres] = get().party;
     set({ party: [{
       ...heros,

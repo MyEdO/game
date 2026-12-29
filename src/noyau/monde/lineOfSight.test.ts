@@ -251,13 +251,13 @@ describe('lineOfSightCover — fumée Z-AWARE (#805)', () => {
 });
 
 /**
- * COUVERT D'ARÊTE (`AA 76 l.17`) — la Pénalité de Couvert d'une Structure EST la Difficulté par défaut
+ * COUVERT D'ARÊTE (`AA 76 l.15`) — la Pénalité de Couvert d'une Structure EST la Difficulté par défaut
  * d'un assaillant qui tire sur qui s'y abrite. La situation où le tir atteint une cible qu'une arête
  * INTACTE abrite est le contournement d'EXTRÉMITÉ (« jeter un œil au-delà de l'extrémité d'un mur »,
  * `wallOnSight`) — MÊME ÉTAGE. Le tir INTER-ÉTAGES n'en reçoit aucun : `couvertDArete` le refuse, et
  * son JSDoc dit pourquoi (aucune donnée ne porte le défenseur posté SUR une Structure).
  */
-describe('couvert des STRUCTURES d’arête au tir (AA 76 l.17)', () => {
+describe('couvert des STRUCTURES d’arête au tir (AA 76 l.15)', () => {
   /** Le tir d'un corps 1×1 sur un autre : la LdV et le couvert du trajet, puis celui des arêtes (`couvertDuTir`). */
   const tir = (s: Scene, f: Pt, t: Pt) => {
     const r = lineOfSightCover(s, f, t, [], undefined, CAT);
@@ -287,7 +287,7 @@ describe('couvert des STRUCTURES d’arête au tir (AA 76 l.17)', () => {
     expect(tir(abriteePar({ structure: 'mur-en-pierre' }), from, to).cover).toBe('none');
   });
 
-  it('Structure dont la colonne d’AA est N/A (Solide porte en bois, AA 76 l.43) → aucun couvert', () => {
+  it('Structure dont la colonne d’AA est N/A (Solide porte en bois, AA 76 l.41) → aucun couvert', () => {
     expect(tir(abriteePar({ structure: 'solide-porte-en-bois' }), from, to).cover).toBe('none');
   });
 

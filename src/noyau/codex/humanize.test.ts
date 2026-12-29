@@ -184,7 +184,7 @@ describe('terme `{rule}` d’une Formula — la VALEUR au joueur, la règle nomm
   });
 });
 
-describe('humanizeOp — grantTrait à Portée (LDB 85 l.209 ; LDB 79 l.145)', () => {
+describe('humanizeOp — grantTrait à Portée (LDB 85 l.209 ; LDB 79 l.143)', () => {
   it('la phrase dit la Portée de l’op', () => {
     expect(humanizeOp({ op: 'grantTrait', trait: { id: 'langue-prehensile', value: 5, range: 12 } }, CAT)).toBe('gagne le Trait Langue préhensile +5 (12)');
   });

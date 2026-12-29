@@ -59,13 +59,13 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['absorption', 'engloutissement de fin de Round MÉCANISÉ 100% data-driven (`absorption.effects` : onRoundEnd Empêtré×BF + Empoigné + Digéré ; digestion drain BF ignore PA/BE + créature guérit ; redirection onWoundLoss ; un/Round ; purge à la mort) — dispatché par `fireTriggers`, cf. `absorption.test.ts` (EDO 82 l.53)'],
   ['vampirique', 'drain de PB sur Morsure — `effects` AUTHORÉ du trait (Condition Flow `attackKind: morsure` + op `lifeSteal`, fireTriggers onHit)'],
   ['attaquant-immobile', 'confère Immunité Psychologique (`confereTrait`, `idsDesTraitsGagnes`) ; immobilité, allonge et embuscade restent en desc (Lustria 166)'],
-  ['etreinte-etouffante', '`capabilities.issuesDEmpoignade` lu par la prise tenue (VDM 27 l.234)'],
+  ['etreinte-etouffante', '`capabilities.issuesDEmpoignade` lu par la prise tenue (VDM 27 l.230)'],
   ['etreinte-gluante', '`capabilities.issuesDEmpoignade` lu par la prise tenue (VDM 69 l.266-274)'],
-  ['indestructible', '`mitigateIncoming` sans exception lu par `incomingDamageNullified` (VDM 63 l.153)'],
+  ['indestructible', '`mitigateIncoming` sans exception lu par `incomingDamageNullified` (VDM 63 l.151)'],
   ['ombre-insaisissable', '`capabilities.inattaquable` et passif `inapercu` lus par le ciblage et `apercoit` (VDM 57 l.197)'],
-  ['flammes-vives', 'En flammes sur PB infligés — `effects` AUTHORÉ du trait (fireTriggers onHit, VDM 63 l.67)'],
-  ['guide-son-invocation', 'marqueur du lanceur lu par la Condition `has` des Épées sanguines et de l’Ombre errante (VDM 51 l.211 ; VDM 63 l.153)'],
-  ['prive-d-avantage', '`capabilities.pasDeGainDElan` lu par `peutGagnerLElan` (LDB 48 l.530)'],
+  ['flammes-vives', 'En flammes sur PB infligés — `effects` AUTHORÉ du trait (fireTriggers onHit, VDM 63 l.65)'],
+  ['guide-son-invocation', 'marqueur du lanceur lu par la Condition `has` des Épées sanguines et de l’Ombre errante (VDM 51 l.209 ; VDM 63 l.151)'],
+  ['prive-d-avantage', '`capabilities.pasDeGainDElan` lu par `peutGagnerLElan` (LDB 48 l.528)'],
   ['se-cabrer','Piétinement payé par l’Action de Mouvement — `capabilities.freeTrample` lu par `freeAttackCost` (LDB 85 l.314)'],
   // Bestiaire fluvial (MSRC 45) — mécanique AUTHORÉE en `effects` (fireTriggers), comme Constricteur/Venin.
   ['s-accrocher-pour-se-nourrir', 'attache post-Morsure + drain 1 PB/Round — `effects` AUTHORÉ (condition empetre grapple onHit + wounds onRoundStart on grappled, fireTriggers)'],
@@ -163,7 +163,7 @@ const JOURNAL_MJ = new Map<string, string>([
   ['cameleon', 'Lustria 151 — `incomingAttackMod` et `incomingTestMod` portent un DR, la donnée du Trait n’en porte aucun (#5966)'],
   ['telepathie-animale', 'ADE3 82 — le joueur mène lui-même le familier : aucune consigne à transmettre'],
   ['messager-ade3', 'ADE3 82 — le familier suit le groupe sur la carte : aucun message à porter'],
-  ['sans-odorat', 'VDM 12 l.171 — aucun Test du jeu ne demande l’odorat'],
+  ['sans-odorat', 'VDM 12 l.169 — aucun Test du jeu ne demande l’odorat'],
   ['partage-sensoriel', 'ADE3 82 — le familier suit le groupe, qui voit déjà par ses yeux en combat ; aucun Sort ne part de son corps'],
   ['horreur-metamorphe', 'PDTC 85 — `polymorph` et `transform` nomment une créature fixe : aucune op ne prend une forme choisie en jeu, ni celle d’un individu étudié'],
   ['main-massue', 'EERC 62 — aucun op ne modifie le jet de sévérité d’une Blessure critique infligée'],
@@ -310,7 +310,7 @@ const DISPATCH = new Set<string>([
   // `besoinDuMode`, `engine/healing.ts`), `sansSubsistance` (`soinsDesBetes`, `noyau/entretien/journee.ts`),
   // `lienAuMaitre` (`estLieeAuMaitre`, `engine/possession.ts`).
   'familier-cree',
-  // Traits offerts au Rituel « Créer un familier » (VDM 12 l.170, l.172) : `passive` `maxWeaponHands` à 0
+  // Traits offerts au Rituel « Créer un familier » (VDM 12 l.168, l.170) : `passive` `maxWeaponHands` à 0
   // (`handAmputated`, `engine/trauma.ts`) ; `skillMod` et `castPenalty` sur Langue.
   'sans-bras', 'sans-parole',
   // Mâchoires distensibles (LSS 53 l.35) : `effects` onHit (Empêtré à la Force de la créature). Dispatché comme tout `effects`.

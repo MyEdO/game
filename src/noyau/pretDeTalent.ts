@@ -1,6 +1,6 @@
 /**
  * LE RANG DE TALENT PRÊTÉ (op `preterUnTalent`) : un Personnage de la compagnie par DR, que l'Exaltant multiplie, gagne un
- * rang du Talent pour la prochaine aventure, sans dépasser celui de qui l'enseigne. AA 85 l.32-42 ; LDB 10 l.419-440
+ * rang du Talent pour la prochaine aventure, sans dépasser celui de qui l'enseigne. AA 85 l.32-42 ; LDB 10 l.417-438
  */
 import { multiplicateurDAuditoire } from '../engine/combatFeatures/dispatch';
 import { catalogueDu } from '../engine/catalogueDu';

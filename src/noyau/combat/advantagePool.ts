@@ -56,7 +56,7 @@ function variation(c: Combatant, de: number, total: number, cat: Catalogue): Fai
 }
 
 /** Le gain de `n` Avantages par `c`, qui en tient `avant`, par la règle `regle` : en mode groupe (`reserve`), à la
- *  réserve de son camp, `total` = la réserve ; `null` sans variation, ou quand la règle ne joue pas. LDB 10 l.364 ;
+ *  réserve de son camp, `total` = la réserve ; `null` sans variation, ou quand la règle ne joue pas. LDB 10 l.362 ;
  *  AA 86 l.51 ; CRB 021 l.199 ; LDB 14 l.195-196 ; AA 84 l.11-13. PUR. */
 function gainDeCamp(reserve: AdvantagePools | null, c: Combatant, avant: number, n: number, regle: RegleDElan, cat: Catalogue): FaitDAvantage | null {
   if (n <= 0 || !peutGagnerLElan(c, cat) || !regleDElanJoue(regle, cat)) return null;
@@ -113,7 +113,7 @@ export function etatDAvantage(battle: { advantagePools?: AdvantagePools } | null
 }
 
 /** Le Renversement joué au coup : l'entité qui le porte, et les faits qu'il pose, le gain du gagnant et la perte du
- *  perdant qu'aucune autre règle ne lui inflige. LDB 10 ; AA 86 l.91-97 */
+ *  perdant qu'aucune autre règle ne lui inflige. LDB 10 ; AA 86 l.87-93 */
 export interface RenversementDuCoup { source: EffectSource; faits: FaitDAvantage[] }
 
 /** Ce que l'Avantage d'une phase du coup devient : ses faits, l'état qu'ils laissent, le Renversement joué, et `aGagne`
@@ -123,8 +123,8 @@ export interface AvantageDuCoup { faits: FaitDAvantage[]; etat: EtatDAvantage; r
 /**
  * L'AVANTAGE D'UN COUP, au jet comme à l'application ; ne tire rien. `touche` : celui de l'attaquant vainqueur, sauf
  * `differe` (Maniement de deux armes) ; `apresCoup` : celui du défenseur vainqueur, les pertes, le Porte-Bouclier.
- * Chaque mouvement lit l'état laissé par le précédent. LDB 13 l.123, l.125 ; LDB 10 ; AA 86 l.91-97 ; LDB 14 l.217 ;
- * AA 84 l.29-37 ; LDB 10 l.972 ; LDB 10 l.767-773 ; CRB 037 l.11, l.17. PUR.
+ * Chaque mouvement lit l'état laissé par le précédent. LDB 13 l.123, l.125 ; LDB 10 ; AA 86 l.87-93 ; LDB 14 l.217 ;
+ * AA 84 l.29-37 ; LDB 10 l.968 ; LDB 10 l.763-769 ; CRB 037 l.11, l.17. PUR.
  */
 export function avantageDuCoup(
   phase: 'touche' | 'apresCoup',
@@ -148,7 +148,7 @@ export function avantageDuCoup(
     } else if (f.cible === attaquant.id) e.attaquant = f.total;
     else e.cible = f.total;
   };
-  // AA 86 l.91-97 ; LDB 10 ; #4785 (arbitrage 2026-11-23).
+  // AA 86 l.87-93 ; LDB 10 ; #4785 (arbitrage 2026-11-23).
   const perdre = (c: Combatant, regle: RegleDElan): void => poser(variation(c, avantDe(c), elanApresPerte(avantDe(c), 'tout', regle, c, cat, (c === attaquant ? cible : attaquant).id), cat));
   const vaincre = (gagnant: Combatant, perdant: Combatant, regle: RegleDElan): void => {
     const renverse = arme.type === 'melee' && !estDistrait(gagnant);
@@ -217,14 +217,14 @@ export function avantageDuCoup(
 }
 
 /** Les faits du Renversement de `coup`, chacun à son porteur pris dans `porteurs`, à la source de l'entité qui le porte ;
- *  rien sans Renversement. LDB 10 ; AA 86 l.91-97 */
+ *  rien sans Renversement. LDB 10 ; AA 86 l.87-93 */
 export function faitsDuRenversement(coup: AvantageDuCoup, porteurs: readonly Combatant[]): EntreeDuJournal[] {
   const r = coup.renversement;
   if (!r) return [];
   return r.faits.flatMap((f) => porteurs.filter((p) => p.id === f.cible).map((p) => entreeDeFait(p, f, { entite: r.source })));
 }
 
-/** L'Avantage de l'attaquant du coup de `pa` est différé : Maniement de deux armes. LDB 10 l.767-773. */
+/** L'Avantage de l'attaquant du coup de `pa` est différé : Maniement de deux armes. LDB 10 l.763-769. */
 export const avantageDiffere = (pa: Pick<AttaqueDue, 'dualMode' | 'dualSecond'>): boolean => !!pa.dualMode || !!pa.dualSecond;
 
 /** Un dé reste-t-il à tirer avant l'après-coup du coup `res` : une Blessure critique au compte, le Critique de

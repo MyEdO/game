@@ -2,9 +2,7 @@
 
 ### <span id="page-105-0" data-folio="103"></span>**Potions et onguents**
 
-De nombreux sorciers trouvent une utilité aux parties de différents monstres, généralement comme composants pour lancer des sorts ou créer des objets
-
-magiques. Toutefois, les yeux, les os, la bile et le sang de ces créatures servent aussi à préparer des remèdes traditionnels et des concoctions alchimiques depuis plus longtemps encore. Les alchimistes financent souvent des chasses pour ces ingrédients précieux. Grâce à leur domaine d'expertise bien précis, ils sont également en mesure de fournir le matériel nécessaire pour conserver les parties désirées.
+De nombreux sorciers trouvent une utilité aux parties de différents monstres, généralement comme composants pour lancer des sorts ou créer des objets magiques. Toutefois, les yeux, les os, la bile et le sang de ces créatures servent aussi à préparer des remèdes traditionnels et des concoctions alchimiques depuis plus longtemps encore. Les alchimistes financent souvent des chasses pour ces ingrédients précieux. Grâce à leur domaine d'expertise bien précis, ils sont également en mesure de fournir le matériel nécessaire pour conserver les parties désirées.
 
 Malheureusement, ces potions exigent souvent les organes des monstres les plus rares et les plus dangereux du Vieux Monde. Certains pensent que les créatures plus inoffensives ont été chassées jusqu'à l'extinction par les alchimistes d'autrefois, et que seules les abominations les plus redoutables possèdent encore des propriétés ésotériques. D'autres personnes, qui ont déjà traqué ces monstres, affirment plutôt que les alchimistes prennent un malin plaisir à envoyer les aventuriers vers une mort certaine. Toutefois, cette hypothèse n'est généralement exprimée qu'en trinquant en l'honneur de compagnons disparus.
 

@@ -199,7 +199,7 @@ function* pasDHorloge(get: Get, set: Set, restantes: number, reprise?: Extract<C
       ...(momentDeLaRecuperation(s.catalogue) === 'finDuJour' || s.party.some(tempsSuspendu) ? [minuit] : []), ...(aube === undefined ? [] : [aube]),
     ];
     const minutes = reprise?.minutes ?? pasDeLaReserve(get, Math.min(restantes, ...coupes.map((coupe) => coupe - s.gameTime)));
-    // LDB 20 l.206 ; MSR 53 l.21
+    // LDB 20 l.200 ; MSR 53 l.21
     const contagion = reprise ? reprise.contagion ?? [] : calculerLesTestsDExposition(get, set, minutes, [groupeAuMemeLieu(get, set)], incubationPendantLeVoyage(get));
     const suite = { verbe: 'reprendreEntretienDeLHorloge', minutes, ...(contagion.length ? { contagion } : {}) } as const;
     if (!reprise) {

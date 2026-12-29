@@ -91,7 +91,7 @@ const cotesDe = (points: readonly Point[]): { a: Point; b: Point }[] =>
   (points.length === 1 ? [{ a: points[0], b: points[0] }] : points.slice(1).map((b, i) => ({ a: points[i], b })));
 
 /** Les milieux que le décor dessine à la portée `porteeDe`, en kilomètres, du site `ou` de la carte `carte` : ceux de ses zones, de ses tracés et de ses poses
- *  dont le trait en est à cette distance (`kmParUnite`) ou dont la zone le touche ; aucun d'un milieu sans portée. LDB 10 l.915 ; MyEdO/game#6808 */
+ *  dont le trait en est à cette distance (`kmParUnite`) ou dont la zone le touche ; aucun d'un milieu sans portée. LDB 10 l.911 ; MyEdO/game#6808 */
 function milieuxDessines(carte: WorldMap, ou: OuSurLaCarte, porteeDe: (milieu: EntreeDuDataset<'milieux'>) => number | undefined, cat: Catalogue): string[] {
   const dessin = dessinDuSite(carte, ou, cat);
   if (!dessin) return [];
@@ -113,7 +113,7 @@ function milieuxDessines(carte: WorldMap, ou: OuSurLaCarte, porteeDe: (milieu: E
 }
 
 /** Les milieux d'eau du site `ou` de la carte `carte` : celui dont la `voie` est celle de la route (`MapRoute.voie`),
- *  ou d'une route qui finit au lieu, et ceux que son décor dessine à leur portée (`milieuxDessines`). LDB 10 l.915 */
+ *  ou d'une route qui finit au lieu, et ceux que son décor dessine à leur portée (`milieuxDessines`). LDB 10 l.911 */
 function eauxDuSite(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined, cat: Catalogue): readonly string[] {
   if (!carte || !ou) return [];
   const routes = carte.routes.filter((r) => r.voie && ('lieu' in ou ? r.a.id === ou.lieu || r.b.id === ou.lieu : r.id === ou.route));
@@ -136,7 +136,7 @@ export function lieuxALaRonde(carte: WorldMap, depuis: IdDeLieu, km: number): Ma
 }
 
 /** Les milieux naturels à `km` au plus du lieu `depuis` de la carte `carte` : les siens (`milieuxAuSite`), ceux de ses voisins (`lieuxALaRonde`), chacun au
- *  premier lieu qui le porte, et ceux que le décor y dessine ; aucun que des hommes ont bâti (`milieux.json`, `bati`). LDB 48 l.700 */
+ *  premier lieu qui le porte, et ceux que le décor y dessine ; aucun que des hommes ont bâti (`milieux.json`, `bati`). LDB 48 l.698 */
 export function naturelsALaRonde(carte: WorldMap, depuis: IdDeLieu, km: number, cat: Catalogue): { milieu: string; lieu?: IdDeLieu }[] {
   const trouves = [
     ...lieuxALaRonde(carte, depuis, km).flatMap(({ id }) => milieuxAuSite(carte, { lieu: id }, cat).map((milieu) => ({ milieu, lieu: id }))),
@@ -149,7 +149,7 @@ export function naturelsALaRonde(carte: WorldMap, depuis: IdDeLieu, km: number, 
 const milieuxRetenus = memoByRef((_carte: WorldMap) => memoParIdentite((_cat: Catalogue) => new Map<string, readonly string[]>()));
 
 /** Les milieux du site `ou` de la carte `carte` : ceux de sa terre (`terresDuSite`) et de ses eaux (`eauxDuSite`), lus une
- *  fois par site. VDM 75 l.40 ; MSRC 08 l.11 ; LDB 10 l.915 */
+ *  fois par site. VDM 75 l.40 ; MSRC 08 l.11 ; LDB 10 l.911 */
 export function milieuxAuSite(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined, cat: Catalogue): readonly string[] {
   if (!carte || !ou) return [];
   const retenus = milieuxRetenus(carte)(cat);
@@ -196,7 +196,7 @@ export function milieuxDuTest(s: OuSeTientUnActeur, acteur: string, test: SujetD
 
 /** Ceux de `bouches`, tous les `membres` par défaut, que nourrit le Talent d'un des `membres` (`nourrisParLesSiens`) à l'un
  *  des `sites`, dont un milieu est de ceux de l'op ; sous `partout`, l'eau du site (`eauxDuSite`) ou chacune de ses terres.
- *  Une op `enRoute` ne vaut que sur une route, hors d'une marche forcée. LDB 10 l.864, l.915 ; CRB 021 l.270, l.324 ;
+ *  Une op `enRoute` ne vaut que sur une route, hors d'une marche forcée. LDB 10 l.860, l.911 ; CRB 021 l.270, l.324 ;
  *  DSLF 118 l.17 */
 export function nourrisAuSite(
   carte: WorldMap | null | undefined, sites: readonly OuSurLaCarte[], membres: readonly Combatant[],

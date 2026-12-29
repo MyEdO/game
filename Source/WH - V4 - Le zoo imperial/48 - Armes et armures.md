@@ -2,9 +2,7 @@
 
 ### <span id="page-114-0" data-folio="112"></span>**Armes et armures**
 
-Des épées trempées dans du sang de dragon aux flèches à l'empennage en plumes de griffon, les créatures du Vieux Monde fournissent de nombreux
-
-composants utiles pour produire des armes et munitions magiques. Certains objets doivent être créés par magie, tandis que d'autres ne nécessitent qu'un artisan expérimenté et doté de la Compétence Métier appropriée.
+Des épées trempées dans du sang de dragon aux flèches à l'empennage en plumes de griffon, les créatures du Vieux Monde fournissent de nombreux composants utiles pour produire des armes et munitions magiques. Certains objets doivent être créés par magie, tandis que d'autres ne nécessitent qu'un artisan expérimenté et doté de la Compétence Métier appropriée.
 
 ### **Articles ordinaires**
 

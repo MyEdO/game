@@ -10,6 +10,4 @@ Le dirigeant de la ville, le graf Boris Todbringer, l'un des Comtes Électeurs, 
 
 #### OPTIONS : ENCARTS POUR LES GROGNARDS
 
-Comme dans les autres volumes de cette série, de nouveaux contenus optionnels sont présentés dans les encarts « Pour les grognards ». Ils proposent au MJ des alternatives permettant de renouveler l'aventure et d'offrir des défis inédits aux Joueurs qui ont déjà joué à la première version du *Pouvoir* 
-
-*derrière le Trône*. Bien sûr, vous avez aussi tout à fait le droit d'utiliser ces options avec un groupe y jouant pour la première fois !
+Comme dans les autres volumes de cette série, de nouveaux contenus optionnels sont présentés dans les encarts « Pour les grognards ». Ils proposent au MJ des alternatives permettant de renouveler l'aventure et d'offrir des défis inédits aux Joueurs qui ont déjà joué à la première version du *Pouvoir derrière le Trône*. Bien sûr, vous avez aussi tout à fait le droit d'utiliser ces options avec un groupe y jouant pour la première fois !

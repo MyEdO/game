@@ -208,7 +208,7 @@ describe('le Soutien du familier (VDM 13 l.19 ; VDM 83 l.169 ; LDB 12 l.195)', (
   });
 });
 
-describe('un seul Soutien, sous le plafond (LDB 12 l.187-198 ; VDM 12 l.153 ; ADE3 68 l.5)', () => {
+describe('un seul Soutien, sous le plafond (LDB 12 l.187-198 ; VDM 12 l.151 ; ADE3 68 l.5)', () => {
   const sujet = { skill: { id: 'recherche' } };
   it('le familier créé et l’animal né en Personnage soutiennent hors combat, une fois, jamais le chien dressé', () => {
     const maitre = poser([SORTS], [RECHERCHE], animauxOrdinaires);

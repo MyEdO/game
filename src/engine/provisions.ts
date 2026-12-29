@@ -1,7 +1,7 @@
 /**
  * Faim et Soif : Tests de privation, pénalités et dégâts, lus sur la règle `faim-et-soif` (`penaliteDEchec`,
  * `chuteSansCritique`, rangée `test-suivant`) et sur le Talent porteur de `subsisterAvecPeu`. `isDeprived` est lu par
- * `rest.ts`. LDB 18 l.334-340 ; LDB 10 l.139 ; CRB 037 l.61-67
+ * `rest.ts`. LDB 18 l.334-340 ; LDB 10 l.137 ; CRB 037 l.61-67
  *
  * La nourriture vient du garde-manger (`GardeManger`) choisi par l'appelant : les objets `isRations` du sac
  * (`rationsDuSac`, LDB 66 l.20), ou la cale du navire à bord en mer (`caleDuGroupe`). L'accès à l'eau aussi (`hasWater`) :
@@ -67,7 +67,7 @@ export interface HungerState {
   /** Échecs cumulés : 1ᵉʳ → −10 F/E ; 2ᵉ et suivants → −10 autres caracs + 1d10 dégâts (LDB 18 l.340). */
   failures: number;
   /** Journée DÉJÀ couverte : `true` par un repas (`feedFromMeal`) ; sinon par le vivre dit (`RepasDuJour`), la seconde
-   *  moitié de la demi-ration de Brouet (LDB 10 l.139), ou par des en-cas, qui n'en disent aucun (TAV 16 l.89). */
+   *  moitié de la demi-ration de Brouet (LDB 10 l.137), ou par des en-cas, qui n'en disent aucun (TAV 16 l.89). */
   coveredDay?: true | { repas: RepasDuJour };
   /** Journées de suite couvertes par des en-cas. TAV 16 l.89 */
   enCas?: number;
@@ -200,7 +200,7 @@ export type OpDeSubsistance = Extract<OpPassive, { op: 'nourrirLesSiens' }>;
  *  `permise` admet l'op, un de ses outils au sac du porteur (`unitesDuTrapping`) : l'id de chacun et le porteur qui le
  *  nourrit. Un porteur se nourrit, puis `autres` personnes par niveau de son Talent, celles qui ont le moins de vivres
  *  d'abord (`joursDeVivres`) ; qui a déjà mangé (`coveredDay`) ou ne connaît pas la faim ne prend aucune place.
- *  LDB 10 l.864, l.915 ; CRB 021 l.270, l.324 */
+ *  LDB 10 l.860, l.911 ; CRB 021 l.270, l.324 */
 export function nourrisParLesSiens(membres: readonly Combatant[], bouches: readonly Combatant[], permise: (op: OpDeSubsistance) => boolean, cat: Catalogue): Map<string, Combatant> {
   const sources = membres.filter((c) => !isOutOfAction(c, cat)).flatMap((porteur) => {
     const ops = passiveMods(porteur, cat).flatMap(({ op }) => (op.op === 'nourrirLesSiens' && permise(op) && op.outils.some((id) => unitesDuTrapping([porteur], id)) ? [op] : []));
@@ -315,7 +315,7 @@ export const testDeFaimHorsDesJours = (c: Combatant, base: number, cat: Catalogu
 export type GardeManger = (besoin: number, a: Applique) => RepasDuJour | null;
 
 /** Les vivres assurés pour l'aventure (`vivresAssures`) ou pris ce jour-là par un des siens (`nourrisParLesSiens`) : un
- *  repas, sans rien prendre. Lustria 88 l.68 ; LDB 10 l.864, l.915 */
+ *  repas, sans rien prendre. Lustria 88 l.68 ; LDB 10 l.860, l.911 */
 export const vivresDuGroupe: GardeManger = () => 'repas';
 
 /** Le sac du héros : ses objets `isRation` (`uids` : ceux-là seuls), unité par unité, dans l'ordre de l'inventaire. LDB 66 l.20 */
@@ -372,7 +372,7 @@ export function entamerLesVivresAssures(membres: readonly Combatant[], recueil: 
 export const eauAssureeParmi = (membres: readonly Combatant[]): boolean => membres.some((h) => !h.dead && hasActiveFlag(h, 'eauAssuree'));
 
 /** Les jours que le sac de `c` nourrit (`dailyFoodUpkeep`), sa journée déjà couverte comprise ; `Infinity` : il ne connaît
- *  pas la faim. LDB 10 l.139 ; LDB 48 l.760 ; ADE II 12 l.106 */
+ *  pas la faim. LDB 10 l.137 ; LDB 48 l.758 ; ADE II 12 l.106 */
 export function joursDeVivres(c: Combatant, cat: Catalogue): number {
   if (porteLOp(c, 'noHunger', cat)) return Infinity;
   const { due, normale } = partsDuJour(c, facteursDesQualites(c, cat), cat);
@@ -381,7 +381,7 @@ export function joursDeVivres(c: Combatant, cat: Catalogue): number {
 }
 
 /** Les rations dont le sac de `c` nourrit `jours` jours, l'inverse de `joursDeVivres` ; 0 : il ne connaît pas la faim.
- *  LDB 10 l.139 ; LDB 48 l.760 ; ADE II 12 l.106 */
+ *  LDB 10 l.137 ; LDB 48 l.758 ; ADE II 12 l.106 */
 export function rationsPour(c: Combatant, jours: number, cat: Catalogue): number {
   if (hasActiveFlag(c, 'noHunger')) return 0;
   const repas = Math.ceil(Math.max(0, jours - (c.hunger?.coveredDay ? 1 : 0)) / (subsisteAvecPeu(c, cat) ? 2 : 1));
@@ -416,11 +416,11 @@ export function joursALaTable(membres: readonly Combatant[], cat: Catalogue, nou
 /** Ceux de `membres` que ni leur sac ni la table ne nourrissent `jours` jours (`manquesDeVivres`). LDB 18 l.336 */
 export const aCourtDeVivres = (membres: readonly Combatant[], jours: number, cat: Catalogue): Combatant[] => [...manquesDeVivres(membres, jours, cat).keys()];
 
-/** LDB 10 l.139 */
+/** LDB 10 l.137 */
 const subsisteAvecPeu = (c: Combatant, cat: Catalogue): boolean => passiveMods(c, cat).some((m) => m.op.op === 'subsisterAvecPeu');
 
 /** `joursEntreLesTests` : les jours sans manger entre deux Tests de Faim ; `jour` : celui du repas. La part due qui manque
- *  retombe à la part normale. LDB 10 l.139 ; LDB 18 l.336, l.340 ; LDB 48 l.760 ; ADE II 12 l.106 ; ADE II 21 l.164 ;
+ *  retombe à la part normale. LDB 10 l.137 ; LDB 18 l.336, l.340 ; LDB 48 l.758 ; ADE II 12 l.106 ; ADE II 21 l.164 ;
  *  Lustria 83 l.119 */
 export function dailyFoodUpkeep(
   c: Combatant,
@@ -434,7 +434,7 @@ export function dailyFoodUpkeep(
   const res: FoodUpkeepResult = { ate: false, rationConsumed: false, log: [], vivres: [] };
   if (c.dead) return res;
   const facteurs = facteursDesQualites(c, cat);
-  // LDB 48 l.760
+  // LDB 48 l.758
   if (porteLOp(c, 'noHunger', cat)) {
     res.ate = true;
     c.hunger = undefined;
@@ -445,7 +445,7 @@ export function dailyFoodUpkeep(
   const avecPeu = subsisteAvecPeu(c, cat);
   const h: HungerState = c.hunger ?? { days: 0, tests: 0, failures: 0 };
 
-  // LDB 10 l.139 ; ADE II 12 l.106
+  // LDB 10 l.137 ; ADE II 12 l.106
   let repas: RepasDuJour;
   let entiere: boolean;
   if (h.coveredDay) {
@@ -479,12 +479,12 @@ export function dailyFoodUpkeep(
 
   if (res.ate) {
     if (h.days > 0 || h.failures > 0) res.log.push(entreeDeFait(c, faitDePrivation(c, 'faim', { valeur: -1 })));
-    // Brouet : demi-ration → le jour suivant est couvert (LDB 10 l.139). Sinon, plus d'état de faim.
+    // Brouet : demi-ration → le jour suivant est couvert (LDB 10 l.137). Sinon, plus d'état de faim.
     c.hunger = avecPeu && res.rationConsumed ? { days: 0, tests: 0, failures: 0, coveredDay: { repas } } : undefined;
     return res;
   }
 
-  // LDB 18 l.340 ; LDB 10 l.139 ; Lustria 83 l.119
+  // LDB 18 l.340 ; LDB 10 l.137 ; Lustria 83 l.119
   h.coveredDay = undefined;
   h.portions = undefined;
   h.days += 1;
@@ -521,7 +521,7 @@ export function dailyWaterUpkeep(
 /** Contenance d'un tonneau d'eau douce, en litres. MDG 76 l.9 */
 export const LITRES_PAR_TONNEAU = 145;
 
-/** Les tonneaux d'eau du bord, pleins et vides. MDG 76 l.9 ; MDG 11 l.41 */
+/** Les tonneaux d'eau du bord, pleins et vides. MDG 76 l.9 ; MDG 11 l.39 */
 export const tonneauxDuBord = ({ waterLitres = 0, tonneauxDEau = 0 }: { waterLitres?: number; tonneauxDEau?: number }): number =>
   Math.max(tonneauxDEau, Math.ceil(waterLitres / LITRES_PAR_TONNEAU));
 

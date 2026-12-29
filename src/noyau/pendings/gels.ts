@@ -96,7 +96,7 @@ export interface ManeuverDefenseFreeze {
   indice: number;
   /** Avantage dépensé (marge des manœuvres à Avantage VARIABLE, ex. Regard +1 DR/Av, LDB 85 l.290). */
   spent: number;
-  /** L'Incantation du Projectile magique que la manœuvre délivre (Sort Souffle). LDB 47 l.509 ; LDB 51 l.17 */
+  /** L'Incantation du Projectile magique que la manœuvre délivre (Sort Souffle). LDB 47 l.505 ; LDB 51 l.17 */
   projectile?: IncantationDuProjectile;
 }
 /** La touche d'une arme en jet, figée pour ceux qu'elle prend : l'arme effective, son jet pour toucher, la Localisation,
@@ -110,7 +110,7 @@ export interface ToucheDuJet {
   issue: IssueDeTest;
 }
 /** Le Souffle d'un Sort dont l'étape `souffleDeSort` jette le Test : la cible au centre de sa zone, la manœuvre et l'Indice
- *  qu'il délivre (comme `ManeuverDefenseFreeze`), l'Incantation qui le porte. LDB 47 l.509 ; LDB 51 l.17 ; LDB 85 l.318 */
+ *  qu'il délivre (comme `ManeuverDefenseFreeze`), l'Incantation qui le porte. LDB 47 l.505 ; LDB 51 l.17 ; LDB 85 l.318 */
 export interface SouffleDeSort extends Pick<ManeuverDefenseFreeze, 'def' | 'indice'> {
   passe: LaissezPasser;
   cible: string;
@@ -119,7 +119,7 @@ export interface SouffleDeSort extends Pick<ManeuverDefenseFreeze, 'def' | 'indi
 /** L'incantation que retient un Test de contact, et ce qui l'a admise. LDB 46 l.108 */
 export type LancerRetenu = IncantationEnCours & { passe: LaissezPasser };
 /** Ce que l'adversaire d'un fuyard fait de son Attaque gratuite : la porter, y renoncer, ou y renoncer pour le poursuivre de
- *  plus près. LDB 15 l.63 ; AA 83 l.125 */
+ *  plus près. LDB 15 l.63 ; AA 83 l.123 */
 export type IssueDuCoupDeFuite = 'frapper' | 'laisser' | 'poursuivre';
 /** Ce que devient un coup que la porte d'infraction ne laisse pas partir : il attend un choix ou un Test, ou il est perdu. LDB 40 l.25-31 ; LDB 41 l.76 */
 export type SortDuCoup = 'attend' | 'perdu';
@@ -128,7 +128,7 @@ export type SortDuCoup = 'attend' | 'perdu';
  *  `faits` ; la 2ᵉ frappe de la machine au jet imposé `jet`, `premiere` le reste de l'après-coup de la 1ʳᵉ ; un projectile
  *  de la volée `queue` ; l'attaque gratuite `op` ; la frappe passive du défenseur, à l'après-coup `queue` ; le coup dans le dos de `fuyardId` ; la saisie au vol
  *  de l'arme `arme` que perd `porteurId` ; le guidage à `point` de l'impact de `zoneId` ; le départ du vortex `zoneId` vers `cap` ; le choix `choix` de qui dirige la zone `zoneId` ; le sort jeté
- *  (`CascadeStepMeta.incantation`), à la case `pose` de sa zone ; le renversement des créatures du chemin de `charge`. LDB 48 l.147 ; VDM 10 l.78 ; ADE II 21 l.285 ; LDB 41 l.142 ; AA 46 l.49 ; MDG 79 l.65 ; LDB 11 l.97-103 ; LDB 10 l.767-773 */
+ *  (`CascadeStepMeta.incantation`), à la case `pose` de sa zone ; le renversement des créatures du chemin de `charge`. LDB 48 l.147 ; VDM 10 l.78 ; ADE II 21 l.285 ; LDB 41 l.142 ; AA 46 l.49 ; MDG 79 l.65 ; LDB 11 l.97-103 ; LDB 10 l.763-769 */
 export type CoupRetenu =
   | { mode: 'declaration'; pa: AttaqueDue; title: string; icon: IconId; franchis?: ('protection')[] }
   | { mode: 'deuxArmes' }

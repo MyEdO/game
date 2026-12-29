@@ -70,11 +70,11 @@ export const attenuationSubieSchema = z.discriminatedUnion('mode', [
     ...metaDeLAttenuation, amount: { label: 'Dégâts en moins', hint: 'Négatif : en plus' }, coupNulSansBlessure: { label: 'un coup à 0 Dégât ne blesse pas' }, ...metaDuContre,
     test: { label: 'au prix d’un Test', hint: 'Absent : d’office' }, renvoi: { label: 'un coup à 0 Dégât est renvoyé' },
   })),
-  /** VDM 27 l.246 */
+  /** VDM 27 l.242 */
   variante('Le DR seul', nommerChamps(z.strictObject({
     ...champsDeLAttenuation, mode: z.literal('drSeul'), ...champContre,
   }), { ...metaDeLAttenuation, ...metaDuContre })),
-  /** LDB 48 l.262 ; CRB 071 l.153 */
+  /** LDB 48 l.260 ; CRB 071 l.153 */
   variante('Sauvegarde', nommerChamps(z.strictObject({
     ...champsDeLAttenuation, mode: z.literal('sauvegarde'), trait: traitInstanceSchema, contre: porteeDeLAttenuationSchema,
   }).superRefine((o, ctx) => {
@@ -93,7 +93,7 @@ export const attenuationSubieSchema = z.discriminatedUnion('mode', [
   }), { ...metaDeLAttenuation, par: { label: 'Blessures divisées par' }, groupe: { label: 'infligées par' } })),
 ]);
 /** Le Test qui perce ce qui cache un corps (ops `inapercu`, `percer`) ; `contre` : le DR d'Incantation à battre, ou le même
- *  Test joué par l'auteur ; `talent` : seul son possesseur le joue. CRB 071 l.565-571 ; LDB 48 l.625-637 ; VDM 27 l.185 */
+ *  Test joué par l'auteur ; `talent` : seul son possesseur le joue. CRB 071 l.565-571 ; LDB 48 l.623-635 ; VDM 27 l.183 */
 export const testDeReperageSchema = nommerChamps(z.strictObject({
   ...sujetDuJetSchema.shape,
   difficulty: difficultySchema,
@@ -129,7 +129,7 @@ export const champsDePorteeDuTest = {
 /** La capacité Chef de guerre d'un Talent, sous l'une de ses deux formes : un allié qu'il a commandé résiste à la
  *  Psychologie `resiste` par la valeur de Commandement du porteur, tant que le porteur vérifie `valideSi` (CRB 021 l.720) ;
  *  ou un allié de son camp qui le voit ajoute son Niveau au DR de son premier Test de la Caractéristique `niveauAuDR`
- *  réussi du Round, le plus haut porteur en vue seul (LDB 10 l.1085). */
+ *  réussi du Round, le plus haut porteur en vue seul (LDB 10 l.1081). */
 export const chefDeGuerreSchema = z.discriminatedUnion('kind', [
   variante('Psychologie résistée', nommerChamps(z.strictObject({
     kind: z.literal('resiste'),
@@ -359,7 +359,7 @@ const champsDuTestApresLaDecision = {
    *  dialogue : soutenable ; effet déclenché / consommable : non soutenable) ; `true` = jamais
    *  soutenable ; `false` = soutenable malgré la voie (Test de soin d'un nécessaire). */
   noSupport: z.boolean().optional(),
-  /** Tag MENACE du talent « Résistance (Menace) » (LDB 10 l.1016-1020). */
+  /** Tag MENACE du talent « Résistance (Menace) » (LDB 10 l.1012-1016). */
   menace: menaceSchema.optional(),
   /** Le contexte du Test, qui borne un `testMod`. CRB 021 l.612 ; ADE II 21 l.481 */
   contexte: contexteDeTestSchema.optional(),
@@ -439,7 +439,7 @@ export const voieDuTestSchema = nommerChamps(z.strictObject({
 
 /** Les voies au choix des Tests de flux du monde et de scène, du Test d'un consommable et du Test de scène : le Test se jette sur l'une, que les joueurs
  *  retiennent (réglage `voie`), la plus sûre présélectionnée (`candidatsDuTest`). EDOC 050 l.9 ;
- *  ZI 46 l.66 ; LDB 12 l.195 */
+ *  ZI 46 l.64 ; LDB 12 l.195 */
 const champsDesVoies = { ou: z.array(voieDuTestSchema).min(1).optional() };
 const metaDesVoies: MetaDesChamps<typeof champsDesVoies> = { ou: { label: 'ou un Test de' } };
 

@@ -1,7 +1,7 @@
 /**
  * LES DÉS DE LA DOTATION D'UN ENGAGÉ (#7589) : entré, un pré-tiré ou une fiche de créature joue à la porte un dé par
  * possession imprimée à quantité aux dés, puis un par d10 de sa Richesse de départ. Tenus par un siège, sa fenêtre les
- * montre ; par une compagnie de l'IA, ils tombent dans le geste. LDB 06 l.236, l.258-264 ; EDOC 145 l.378
+ * montre ; par une compagnie de l'IA, ils tombent dans le geste. LDB 06 l.236, l.258-264 ; EDOC 145 l.376
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';

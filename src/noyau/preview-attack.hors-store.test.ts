@@ -116,7 +116,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     expect(a.engagedWith).toBeUndefined();
   });
 
-  it('la Maîtrise du combat augmente seulement l’effectif du camp surpassé (LDB 10 l.765)', () => {
+  it('la Maîtrise du combat augmente seulement l’effectif du camp surpassé (LDB 10 l.761)', () => {
     const a = combatant({ id: 'A' });
     const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
     const allie = combatant({ id: 'A2', pos: { x: 1, y: 1 } });

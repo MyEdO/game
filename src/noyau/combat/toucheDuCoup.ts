@@ -157,7 +157,7 @@ export function applyAttackResult(
 }
 
 /** Ce que le Test de défense de `target` contre `attacker` produit de lui-même, quoi qu'il advienne du coup : son Critique,
- *  et la nausée d'une Esquive ratée. LDB 13 l.183 ; LDB 20 l.194 ; CRB 036 l.72 */
+ *  et la nausée d'une Esquive ratée. LDB 13 l.183 ; LDB 20 l.188 ; CRB 036 l.72 */
 export function suitesDeLaDefense(get: Get, set: SetFn, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, critLog: EntreeDuJournal[]): void {
   const dd = res.defenderDetail;
   // LDB 13 l.183 ; LDB 62 l.276 ; CRB 036 l.72. `res.parryWeapon` n'est posé qu'en Parade (finishMelee).
@@ -176,7 +176,7 @@ export function suitesDeLaDefense(get: Get, set: SetFn, attacker: Combatant, tar
       applyCoupCritiqueSec(get, set, attacker, dd.roll, 'double', { attackerId: target.id, weapon: res.parryWeapon?.label, weaponObj: res.parryWeapon }, critLog, target, avant);
     }
   }
-  // LDB 20 l.194.
+  // LDB 20 l.188.
   const nausee = res.defenderDetail?.mode === 'esquive' && !res.defenderDetail.success ? symptomeALaCapacite(target, 'nausea', get().catalogue) : undefined;
   if (nausee) critLog.push(...poserLEtat(target, COND.sonne, 1, get().catalogue, { source: { entite: nausee } }));
 }
@@ -184,7 +184,7 @@ export function suitesDeLaDefense(get: Get, set: SetFn, attacker: Combatant, tar
 /** Les modificateurs de la touche, en registre ordonné (`noyau/combat/hitModifiers.ts`) : chacun relit la touche courante et la
  *  transforme. Celui qui attend une fenêtre la déclare ici et arrête la chaîne (`suspendu`) avant toute mutation de la cible ; sa
  *  reprise rejoue la chaîne entière, la décision portée par la touche (`res.sauvegarde`, `res.destin`). LDB 85 l.98, l.278 ;
- *  LDB 47 l.410 ; CRB 025 l.25 */
+ *  LDB 47 l.408 ; CRB 025 l.25 */
 function jouerLesModificateurs(get: Get, set: SetFn, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, suite: SuiteDeCoup): ReturnType<typeof runHitModifiers> {
   const laSuite = (courant: AttackResult): Extract<SauvegardeSuite, { mode: 'melee' }> => ({
     mode: 'melee', attackerId: attacker.id, targetId: target.id, weapon, res: courant, suite,
@@ -275,7 +275,7 @@ function interrompreParLaBlessure(cible: Combatant, cat: Catalogue): void {
 const avantageDiffere = (suite: SuiteDeCoup): boolean => !!(suite.deferAttackerAdvantage || suite.eperonnage);
 
 /** Le coup consomme la visée et la pénalité de Maladresse de l'attaquant, sauf la frappe passive, jouée sur un Test de défense.
- *  LDB 10 l.1037 ; LDB 85 l.71 ; LDB 14 l.61 ; CRB 036 l.175 */
+ *  LDB 10 l.1033 ; LDB 85 l.71 ; LDB 14 l.61 ; CRB 036 l.175 */
 function employerLaVisee(get: Get, attacker: Combatant, suite: SuiteDeCoup): void {
   const declare = suite.enchainement;
   if ((declare?.mode === 'defenseVisee' ? declare.queue.suite.enchainement : declare)?.mode === 'apresCoup') return;

@@ -263,7 +263,7 @@ export function ouvrirDesDOps(get: Get, set: SetFn, cible: Combatant, ops: GameO
     }), purpose));
     return;
   }
-  const deuxFois = demande.deuxJets !== undefined && lanceDeuxFois(cible, demande.deuxJets, get().catalogue); // MSRC 61 l.183
+  const deuxFois = demande.deuxJets !== undefined && lanceDeuxFois(cible, demande.deuxJets, get().catalogue); // MSRC 61 l.181
   if (demande.table) {
     const { enjeu, ...table } = demande.table;
     ouvrirAuSlotLibre(get, set, () => pushStep(set, (i) => {

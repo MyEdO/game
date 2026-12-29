@@ -4,7 +4,7 @@ import { nommerChamps } from './meta';
 import { ref, refs } from './ref';
 import { sommeSchema } from './reference';
 
-/** Le métier illégal que donne un Talent. LDB 10 l.287-300 ; DPG 20 l.53 */
+/** Le métier illégal que donne un Talent. LDB 10 l.285-298 ; DPG 20 l.53 */
 export const metierIllegalSchema = nommerChamps(z.strictObject({
   revenus: z.array(sommeSchema).min(1),
   entreSoi: refs('groupe', { min: 1 }),

@@ -267,7 +267,7 @@ export function harvestVictoryCreature(get: Get, set: SetFn, creatureId: string)
   const size = harvestSizeOf(c, cat);
   const [{ difficulty, ...conserver }, ...autrement] = testsDeConservation(c, cat);
   /** Les pièces prélevées au DR `dr` du jet, à conserver aussitôt si le groupe en a le matériel et le veut ; aucune quand la
-   *  quantité tombe à 0. ZI 46 l.66, l.129-131 */
+   *  quantité tombe à 0. ZI 46 l.64, l.127-129 */
   const pieces = (dr: number): Flow => {
     const { enc, total } = harvestYield(p, size, dr, 'conserve', cat);
     const lot = (recolte: 'fraiche' | 'conservee'): Flow =>
@@ -281,12 +281,12 @@ export function harvestVictoryCreature(get: Get, set: SetFn, creatureId: string)
       ],
     } : EMPTY_FLOW;
   };
-  /** L'échec, Degré par Degré, jusqu'à la quantité nulle : un cran de moins par DR sous 0. ZI 46 l.66 */
+  /** L'échec, Degré par Degré, jusqu'à la quantité nulle : un cran de moins par DR sous 0. ZI 46 l.64 */
   const parDegre = (dr: number): Flow => (harvestYield(p, size, dr, 'conserve', cat).enc === 0
     ? EMPTY_FLOW
     : { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: dr }, alors: pieces(dr), sinon: parDegre(dr - 1) });
   const titre = stepDetail(t('eff.recolte'), dataLabel(name));
-  // ZI 46 l.66
+  // ZI 46 l.64
   const [{ skill }, ...ou] = testsDeRecolte(c, cat);
   set({ pendingVictory: { ...pv, harvested: [...(pv.harvested ?? []), creatureId] } }); // grise le bouton
   jouerFlowEntier(runFlow(get, set, testFlow<Effect>(
@@ -1046,7 +1046,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       return porteLaMaladie(cible, e.disease) ? { motif: 'maladieDejaPortee', qui: nomDe(cible), maladie: { id: e.disease } } : null;
     },
     apply: (e, env) => {
-      // LDB 20 l.10-14, l.127-129
+      // LDB 20 l.10-14, l.123
       const cible = env.hero(e.heroId);
       if (!cible) return;
       const { catalogue } = env.get();

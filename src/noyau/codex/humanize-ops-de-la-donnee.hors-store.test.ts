@@ -81,7 +81,7 @@ describe('humanizeOp — les ops de la donnée réelle', () => {
     }
   });
 
-  it('la DONNÉE livrée se lit : Fièvre (Grave) → Inconscient, fenêtre en minutes (LDB 20 l.170)', () => {
+  it('la DONNÉE livrée se lit : Fièvre (Grave) → Inconscient, fenêtre en minutes (LDB 20 l.164)', () => {
     const fievre = symptoms.find((s) => s.id === 'fievre')!;
     const op = (fievre.passiveBySeverity?.grave ?? []).find((o) => o.op === 'condition') as GameOp;
     expect(op, 'la Fièvre (Grave) ne porte plus l’Inconscient en passif').toBeTruthy();
@@ -212,7 +212,7 @@ it('un Effet qui n’est pas une liste d’opérations se dit par son libellé, 
 it.each([
   ['horreurs-noires', /pour tous ceux qui la voient, .*6 DR, tombe sous Peur 4 .*4 DR, tombe sous Peur 3 .*2 DR, tombe sous Peur 2 .*tombe sous Peur 1/],
   ['cendre-et-poussiere', /vortex.*pour tous ceux qui la voient, .*4 DR, tombe sous Peur 2/],
-])('%s : sa zone dit ce qu’éprouve qui la voit, vortex ou non (VDM 51 l.138 ; VDM 57 l.66)', (id, dite) => {
+])('%s : sa zone dit ce qu’éprouve qui la voit, vortex ou non (VDM 51 l.136 ; VDM 57 l.66)', (id, dite) => {
   const lues: string[] = [];
   walkFlow(spells.find((s) => s.id === id)!.effects as Flow, (n) => { if (n.kind === 'effet' && n.effet.type === 'ops') lues.push(...n.effet.ops.map((op) => humanizeOp(op, CAT))); });
   expect(lues.join(' ')).toMatch(dite);

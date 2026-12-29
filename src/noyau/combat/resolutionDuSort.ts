@@ -247,7 +247,7 @@ function ouvrirLeLancement(
   const zoneSteps = reglages.overcastZoneSteps ?? 0;
   // Un Sort qui agit après sa pose n'affecte personne avant elle (`toucherLesCouverts`). CRB 115 l.174 ; CRB 021 l.394
   const voisins = spell.voisins ? hebergerLesCibles(get, set, voisinsDeLaZone(get, caster, spell, centreDirect ?? pose?.centre, targets, zoneSteps)) : [];
-  // Le Talent se lit sur les cibles du lancement, le Trait sur chacune. LDB 85 l.302 ; LDB 10 l.1026 ; #1007
+  // Le Talent se lit sur les cibles du lancement, le Trait sur chacune. LDB 85 l.302 ; LDB 10 l.1022 ; #1007
   const resistance = sousLaResistance(jete, agitApresSaPose(spell) ? [] : [...targets, ...voisins], spell, cat);
   let res = resistance.res;
   if (res !== jete && premiere) res = evaluer(premiere, res);
@@ -380,7 +380,7 @@ function jugerLeTest({ get, set, cat, caster, spell, res, critique, isSort, rese
 }
 
 /** Le Domaine d'un Sort lancé : ce qu'il coûte au profanateur, et l'Avantage d'une cible que le même Domaine a déjà visée ce Round.
- *  LDB 46 l.126-128 ; LRCC 23 l.105 ; LDB 47 l.309 ; VDM 10 l.126 */
+ *  LDB 46 l.126-128 ; LRCC 23 l.105 ; LDB 47 l.307 ; VDM 10 l.126 */
 function signerLeDomaine({ get, cat, caster, spell, res, battle, isSort, ancre, targets, contactDe, lignes }: Lancement): void {
   const domaine = auDomaineDuLancement(caster, spell, cat).domain?.id;
   if (!res.cast || !domaine) return;
@@ -428,14 +428,14 @@ function frapperAuProjectile(l: Lancement, t: Combatant, touche: ToucheDeProject
   return appliquee;
 }
 
-/** Les autres cibles de la Zone jouent leur propre touche. LDB 48 l.252 ; CRB 071 l.207 */
+/** Les autres cibles de la Zone jouent leur propre touche. LDB 48 l.250 ; CRB 071 l.207 */
 function toucherLesVoisins({ porte, spell, voisins }: Lancement, toucher: (t: Combatant, sort: SortJoue) => void): void {
   if (!porte || !spell.voisins) return;
   const sort = sortDesVoisins(spell, spell.voisins);
   for (const t of voisins) toucher(t, sort);
 }
 
-/** Le Projectile frappe sa cible, puis celles de la Surincantation au même jet, les voisines, et rebondit. LDB 46 l.104 ; LDB 47 l.28-31, l.340 ;
+/** Le Projectile frappe sa cible, puis celles de la Surincantation au même jet, les voisines, et rebondit. LDB 46 l.104 ; LDB 47 l.28-31, l.338 ;
  *  CRB 070 l.467 */
 function toucherAuProjectile(l: Lancement): void {
   const { get, set, cat, caster, res, targets, ancre, frappees, zoneMod, contactDe, objetDe } = l;
@@ -460,7 +460,7 @@ function toucherAuProjectile(l: Lancement): void {
   poserSaZone(l);
 }
 
-/** Le rebond que déclare un Projectile en chaîne parti de `premiere` ; aucun hors du combat. LDB 47 l.340 ; CRB 070 l.467 */
+/** Le rebond que déclare un Projectile en chaîne parti de `premiere` ; aucun hors du combat. LDB 47 l.338 ; CRB 070 l.467 */
 function rebondDeclare({ get, cat, caster, spell, res, battle, targets, drDOption }: Lancement, premiere: Combatant): RebondDeChaine | undefined {
   const op = opDeChaine(spell);
   if (!op || !res.cast || !battle || !caster.pos) return undefined;
@@ -493,7 +493,7 @@ function toucherSansProjectile(l: Lancement): void {
   bus.emit(EVT.ANIM_ATTACK, { from: caster.id, to: ancre.id, result: res, kind: 'spell', projectile: false, spell: spell.id, ...domaineDe(spell), defense: 'aucune' });
 }
 
-/** Le Souffle qu'un Sort donne à son lanceur, sur `ancre` et son cône. LDB 46 l.104 ; LDB 47 l.509 ; LDB 51 l.17 */
+/** Le Souffle qu'un Sort donne à son lanceur, sur `ancre` et son cône. LDB 46 l.104 ; LDB 47 l.505 ; LDB 51 l.17 */
 function soufflerDuSort({ get, set, passe, cat, caster, spell, res, battle, portee, marge, sourceSpell, drDOption, overcastDamageSteps, dureeAllongee, lignes }: Lancement, souffle: NonNullable<SortJoue['breathAttack']>, ancre: Combatant): void {
   if (!battle || !caster.pos) {
     lignes.push(entreeDeSansObjet(dataLabel(spell.label), { motif: 'zoneSansPlace' }));

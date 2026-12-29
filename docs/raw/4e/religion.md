@@ -57,9 +57,9 @@
 #### Faire une prière › Qui peut prier
 
 - **Le Talent *Béni*** donne les six Bénédictions de ton dieu. (LDB 10 l.109, LDB 41 l.5)
-- **Le Talent *Invocation*** donne ses Miracles, un par un. (LDB 10 l.625, LDB 42 l.5)
-- **Un seul dieu** : on ne prend pas deux fois *Béni* ni *Invocation*. (LDB 10 l.109, LDB 10 l.625)
-- **Avec *Invocation***, tu ne peux apprendre ni *Magie mineure* ni *Magie des Arcanes*. (LDB 10 l.625)
+- **Le Talent *Invocation*** donne ses Miracles, un par un. (LDB 10 l.623, LDB 42 l.5)
+- **Un seul dieu** : on ne prend pas deux fois *Béni* ni *Invocation*. (LDB 10 l.109, LDB 10 l.623)
+- **Avec *Invocation***, tu ne peux apprendre ni *Magie mineure* ni *Magie des Arcanes*. (LDB 10 l.623)
 
 ### Preuves
 
@@ -115,9 +115,9 @@ Un personnage avec Invocation peut pratiquer l'un des Miracles de son culte (lis
 
 #### Bénédictions et Miracles › Apprendre des Miracles
 
-**Avec *Invocation*, tu choisis un Miracle de ton dieu.** Chaque nouveau coûte **100 PX par Miracle que tu connais déjà** : 300 PX si tu en connais 3. (LDB 10 l.625)
+**Avec *Invocation*, tu choisis un Miracle de ton dieu.** Chaque nouveau coûte **100 PX par Miracle que tu connais déjà** : 300 PX si tu en connais 3. (LDB 10 l.623)
 
-**Oublier *Invocation*** coûte 100 PX. Tu perds tous tes Miracles et ton dieu t'en veut beaucoup. (LDB 10 l.625)
+**Oublier *Invocation*** coûte 100 PX. Tu perds tous tes Miracles et ton dieu t'en veut beaucoup. (LDB 10 l.623)
 
 ### Preuves
 
@@ -688,7 +688,7 @@ Carrières : Nonne, Prêtre, Prêtre guerrier. `ADE3 53 l.5-9`
 
 **Bénédictions :** =. (LDB 41 l.35)
 
-**Miracles :** =. (LDB 42 l.165)
+**Miracles :** =. (LDB 42 l.163)
 
 **Commandements :** (LDB 29 l.39)
 

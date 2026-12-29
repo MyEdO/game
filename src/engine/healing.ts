@@ -322,7 +322,7 @@ function porteLeMalDuMode(target: Combatant, mode: HealMode, cat: Catalogue, rem
   switch (mode) {
     case 'blessures': return target.wounds.current < target.wounds.max;
     case 'traumatisme': return hasTreatableTrauma(target, cat);
-    case 'chirurgie': return hasSurgeryTrauma(target) || hasSurgeryLockedCondition(target); // LDB 10 l.184, LDB 18
+    case 'chirurgie': return hasSurgeryTrauma(target) || hasSurgeryLockedCondition(target); // LDB 10 l.182, LDB 18
     case 'reeducation': return hasRecoverableTrauma(target) || hasLimbAwaitingAid(target); // LDB 18 l.120/179
     case 'aideMedicale': return aideOperante(target, 'medicalAid'); // LDB 18 l.306 ; CRB 038 l.82
     case 'bandage': return bandageOperant(target, cat);
@@ -473,7 +473,7 @@ export function applyHealWounds(
   const healed = cappedHealAmount(target, delta * facteur, cat, limites);
   target.wounds.current += healed;
   if (healed > 0) {
-    bornerLeReleveDExposition(target); // MSRC 10 l.117
+    bornerLeReleveDExposition(target); // MSRC 10 l.115
     bornerLesBlessuresDeFeu(target); // LDB 85 l.298
     if (target.activeEffects?.some((x) => x.effects?.some((e) => e.trigger === 'onBlessuresRegagnees'))) target.blessuresRegagnees = true;
   }
@@ -492,7 +492,7 @@ export function applyHealWounds(
     reprendreConnaissance(target, a, source, cat);
   }
   // Le réveil ci-dessus retire TOUT l'Inconscient : celui qu'un fait toujours vivant PORTE (Fièvre
-  // (Grave), LDB 20 l.170) revient par la réconciliation — un soin ne guérit pas la fièvre.
+  // (Grave), LDB 20 l.164) revient par la réconciliation — un soin ne guérit pas la fièvre.
   a.push(...syncDerivedConditions(target, cat));
   return healed;
 }

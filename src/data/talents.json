@@ -1355,7 +1355,7 @@
           "sec": "bricoleur",
           "secOcc": 1,
           "b0": 1,
-          "b1": 2,
+          "b1": 1,
           "sum": "d6eb316f2df0a040"
         }
       ]
@@ -6420,8 +6420,8 @@
               "kind": "blocs",
               "sec": "fuite",
               "secOcc": 1,
-              "b0": 3,
-              "b1": 3,
+              "b0": 2,
+              "b1": 2,
               "sum": "327a6dcff3988d0c"
             }
           ]
@@ -8306,7 +8306,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 140,
-      "note": "LDB 10 l.681"
+      "note": "LDB 10 l.679"
     },
     "combat": {
       "castingKind": "arcane",
@@ -8380,7 +8380,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 140,
-      "note": "LDB 10 l.703"
+      "note": "LDB 10 l.699"
     },
     "combat": {
       "castingKind": "chaos",
@@ -9002,7 +9002,7 @@
         "source": {
           "book": "archives-de-l-empire-1",
           "page": 32,
-          "note": "ADE I 15 l.246"
+          "note": "ADE I 15 l.238"
         }
       }
     ],
@@ -10842,7 +10842,7 @@
       "book": "livre-de-base",
       "page": 143
     },
-    "maison": "L’étendue d’eau suffisante (LDB 10 l.915) est celle d’une rivière, d’un lac, d’une mer, d’une côte ou d’un marais, celle que longe la route ou que la carte dessine à une heure de marche ; une seule de ces eaux sur la route ou au lieu suffit, et un terrain inconnu n’en a aucune. L’équipement est une canne à pêche, un filet de pêche ou des hameçons ; les appâts vont avec la ligne, sans être exigés. Le Talent nourrit chaque jour, en route comme à l’arrêt, marche forcée comprise : son porteur, puis ceux qui ont le moins de vivres. Au cœur 4e, le Test de Chasser et pêcher compte s’il vise le petit gibier ou le poisson, sur les terrains de DSLF 118 l.17 (« Light Woodland, Hills, Deep Forest, Temperate Plains or Wetland ») et là où est l’eau de LDB 10 l.915 ; au petit gibier, ce bonus et celui d’Œil du chasseur se cumulent. Valeurs maison révisables.",
+    "maison": "L’étendue d’eau suffisante (LDB 10 l.911) est celle d’une rivière, d’un lac, d’une mer, d’une côte ou d’un marais, celle que longe la route ou que la carte dessine à une heure de marche ; une seule de ces eaux sur la route ou au lieu suffit, et un terrain inconnu n’en a aucune. L’équipement est une canne à pêche, un filet de pêche ou des hameçons ; les appâts vont avec la ligne, sans être exigés. Le Talent nourrit chaque jour, en route comme à l’arrêt, marche forcée comprise : son porteur, puis ceux qui ont le moins de vivres. Au cœur 4e, le Test de Chasser et pêcher compte s’il vise le petit gibier ou le poisson, sur les terrains de DSLF 118 l.17 (« Light Woodland, Hills, Deep Forest, Temperate Plains or Wetland ») et là où est l’eau de LDB 10 l.911 ; au petit gibier, ce bonus et celui d’Œil du chasseur se cumulent. Valeurs maison révisables.",
     "passive": [
       {
         "op": "nourrirLesSiens",
@@ -11458,7 +11458,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 144,
-      "note": "LDB 10 l.968"
+      "note": "LDB 10 l.964"
     },
     "combat": {
       "shieldAdvantage": true
@@ -11476,8 +11476,8 @@
               "kind": "blocs",
               "sec": "porte-bouclier",
               "secOcc": 1,
-              "b0": 3,
-              "b1": 3,
+              "b0": 2,
+              "b1": 2,
               "sum": "87613c9fcdb1eab8"
             }
           ]
@@ -13036,7 +13036,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre-compagnon",
           "page": 77,
-          "note": "EDOC 098 l.39"
+          "note": "EDOC 098 l.37"
         }
       },
       {
@@ -13161,7 +13161,7 @@
         "source": {
           "book": "livre-de-base",
           "page": 73,
-          "note": "LDB 08 l.1291"
+          "note": "LDB 08 l.1271"
         }
       },
       {
@@ -13204,7 +13204,7 @@
         "source": {
           "book": "archives-de-l-empire-1",
           "page": 32,
-          "note": "ADE I 15 l.255"
+          "note": "ADE I 15 l.247"
         }
       },
       {
@@ -13300,7 +13300,7 @@
         "source": {
           "book": "nuits-agitees-et-dures-journees",
           "page": 83,
-          "note": "NADJ 47 l.205"
+          "note": "NADJ 47 l.203"
         }
       },
       {
@@ -13309,7 +13309,7 @@
         "source": {
           "book": "mort-sur-le-reik-compagnon",
           "page": 101,
-          "note": "MSRC 61 l.209"
+          "note": "MSRC 61 l.207"
         }
       },
       {
@@ -13504,7 +13504,7 @@
       "book": "livre-de-base",
       "page": 145
     },
-    "maison": "« pendant la guerre » : toute rencontre de combat (LDB 10 l.1081) ; les subalternes : les alliés du camp qui voient le porteur ; « un Test de Force Mentale par Round » : le premier Test de la seule Force Mentale réussi du Round, l’allié « pouvant » ajouter le bonus (LDB 10 l.1085 ; lecture de #6165).",
+    "maison": "« pendant la guerre » : toute rencontre de combat (LDB 10 l.1077) ; les subalternes : les alliés du camp qui voient le porteur ; « un Test de Force Mentale par Round » : le premier Test de la seule Force Mentale réussi du Round, l’allié « pouvant » ajouter le bonus (LDB 10 l.1081 ; lecture de #6165).",
     "chefDeGuerre": {
       "kind": "niveauAuDR",
       "niveauAuDR": "force-mentale"
@@ -17580,7 +17580,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 100,
-      "note": "MSRC 61 l.183"
+      "note": "MSRC 61 l.181"
     },
     "combat": {
       "deuxJets": [

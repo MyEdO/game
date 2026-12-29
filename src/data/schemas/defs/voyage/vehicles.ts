@@ -157,7 +157,7 @@ const doc = document(
       footprint: z.number().int().positive().optional(),
       /** DPG 28 l.23 ; LDB 85 l.342-344 ; EW 19 l.118 ; EDOC 047 l.23 */
       size: sizeCategorySchema.optional(),
-      /** AA 76 l.17 ; AA 76 l.21-32 */
+      /** AA 76 l.15 ; AA 76 l.19-30 */
       couvertPenalty: couvertDifficultySchema.optional(),
       /** L'État qu'un Coup Critique laisse à la coque d'un véhicule routier. DPG 28 l.49, l.61 */
       critique: ref('etat').optional(),

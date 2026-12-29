@@ -49,9 +49,7 @@ Ces Sorciers revêtent généralement des vêtements d'un blanc immaculé, une c
 
 Recherche, Savoir (Démonologie)
 
-**Talents :** Diction instinctive, Maniement de deux armes, Perception de la magie, Tour des souvenirs **Possessions :** apprenti acolyte, cheval de guerre léger,
-
-objet magique, robe ordinaire
+**Talents :** Diction instinctive, Maniement de deux armes, Perception de la magie, Tour des souvenirs **Possessions :** apprenti acolyte, cheval de guerre léger, objet magique, robe ordinaire
 
 #### ④ **Gardien de l'Ordre Lumineux – Or 2**
 

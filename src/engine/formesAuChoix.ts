@@ -1,6 +1,6 @@
 /**
  * Les formes qu'un Sort laisse au choix de son lanceur : celles d'une arme invoquée, ou les bêtes d'une métamorphose. Lues
- * par la fenêtre, le réglage, la désignation et l'IA. LDB 47 l.321 ; LDB 48 l.23 ; CRB 070 l.415 ; CRB 071 l.27
+ * par la fenêtre, le réglage, la désignation et l'IA. LDB 47 l.319 ; LDB 48 l.23 ; CRB 070 l.415 ; CRB 071 l.27
  */
 import type { SpellData } from '../data';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';

@@ -167,13 +167,7 @@ Des membres du Guet accourent de toute la place et se ruent à l'intérieur du p
 
 Les magistrats et les gardes reviennent et font signe au héraut qui annonce que le combat va reprendre et appelle les deux champions à sortir de leurs pavillons. Une rumeur fiévreuse parcourt la foule affirmant qu'un gang de criminels a tenté de faire sauter le palais de justice pour libérer un prisonnier (*Intrigue n° 2*).
 
-Les détails varient fortement : certains avancent que l'évasion a réussi, d'autres que tous ceux qui y ont participé sont morts. Certains
-
-prétendent que le mur
-
-
-
-d'autres que l'explosion n'a causé aucun dégât. Certains disent que le condamné était un meurtrier, d'autres affirment que c'était un rançonneur et d'autres encore sont surs qu'il s'agissait d'une lavandière accusée de sorcellerie, qui s'est échappée grâce à un sort. C'est à vous de décider du résultat de la tentative d'évasion de Kappan, mais tout Personnage qui se trouvait dans la prison (voir *10h45*) peut aisément s'enfuir dans la confusion et rejoindre le groupe. Pendant ce temps, les deux champions s'avancent et le magistrat lâche son mouchoir à nouveau pour redémarrer le combat.
+Les détails varient fortement : certains avancent que l'évasion a réussi, d'autres que tous ceux qui y ont participé sont morts. Certains prétendent que le mur du fond du palais de justice s'est effondré, d'autres que l'explosion n'a causé aucun dégât. Certains disent que le condamné était un meurtrier, d'autres affirment que c'était un rançonneur et d'autres encore sont surs qu'il s'agissait d'une lavandière accusée de sorcellerie, qui s'est échappée grâce à un sort. C'est à vous de décider du résultat de la tentative d'évasion de Kappan, mais tout Personnage qui se trouvait dans la prison (voir *10h45*) peut aisément s'enfuir dans la confusion et rejoindre le groupe. Pendant ce temps, les deux champions s'avancent et le magistrat lâche son mouchoir à nouveau pour redémarrer le combat.
 
 ### **Deux Rounds plus tard…**
 

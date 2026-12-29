@@ -1,6 +1,6 @@
 /**
  * Le bouclier du binôme du jezaïl à malepierre : Protectrice 2 au tireur et à son partenaire au contact, ni Course ni
- * Fuite volontaires, et la fuite forcée qui fait tomber le bouclier. ZI 44 l.57 ; #4202
+ * Fuite volontaires, et la fuite forcée qui fait tomber le bouclier. ZI 44 l.55 ; #4202
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -65,7 +65,7 @@ const EPEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: false, 
 describe.each([
   { camp: 'héros', kind: 'heros' as const, tireur: (pos: { x: number; y: number }) => porteur('tireur', 'heros', pos, [JEZAIL]) },
   { camp: 'PNJ', kind: 'ennemi' as const, tireur: technomage },
-])('le binôme au bouclier du jezaïl, $camp — ZI 44 l.57', ({ kind, tireur }) => {
+])('le binôme au bouclier du jezaïl, $camp — ZI 44 l.55', ({ kind, tireur }) => {
   function binome(): { T: Combatant; P: Combatant } {
     return { T: tireur({ x: 5, y: 5 }), P: porteur('partenaire', kind, { x: 6, y: 5 }, [BOUCLIER]) };
   }
@@ -215,7 +215,7 @@ describe('le Surnombre compte un cavalier et sa monture pour un — LDB 14 l.108
   });
 });
 
-describe('la fuite forcée du partenaire : le bouclier tombe au sol, il fuit — ZI 44 l.57', () => {
+describe('la fuite forcée du partenaire : le bouclier tombe au sol, il fuit — ZI 44 l.55', () => {
   let banc: Banc;
   beforeEach(() => { banc = ouvrirLeBanc(); });
 
@@ -241,7 +241,7 @@ describe('la fuite forcée du partenaire : le bouclier tombe au sol, il fuit —
   });
 });
 
-describe('la fenêtre de Défense du héros contre un tir s’ouvre par le bouclier du binôme — ZI 44 l.57', () => {
+describe('la fenêtre de Défense du héros contre un tir s’ouvre par le bouclier du binôme — ZI 44 l.55', () => {
   it('le tireur héros seul ne pare pas le tir ; au contact de son partenaire, la fenêtre s’ouvre', () => {
     const banc = ouvrirLeBanc();
     const T = porteur('tireur', 'heros', { x: 5, y: 5 }, [JEZAIL]);
@@ -255,7 +255,7 @@ describe('la fenêtre de Défense du héros contre un tir s’ouvre par le boucl
   });
 });
 
-describe('donnée : le bouclier d’équipe du jezaïl — ZI 44 l.57', () => {
+describe('donnée : le bouclier d’équipe du jezaïl — ZI 44 l.55', () => {
   it('`bouclierDEquipe` se résout vers un bouclier à la seule Protectrice 2', () => {
     const b = findTrappingById(findTrappingById(JEZAIL)!.bouclierDEquipe!.id)!;
     expect(b.shield).toBe(true);

@@ -16,9 +16,7 @@
 
 Vandengart
 
-**Principales exportations :** pots d'étain, sel, fromages, vodka,
-
-bois
+**Principales exportations :** pots d'étain, sel, fromages, vodka, bois
 
 ## **Géographie**
 

@@ -117,7 +117,7 @@ import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import { garanti } from '../lib/garanti';
 
 /** Le Test d'EXPOSITION de nature `nature` : la fiche `influences-corruptrices` (LDB 19 l.29), à la Difficulté
- *  `difficulty` quand la source en imprime une (ZI 44 l.61). SEULE construction du Test, pour tout producteur
+ *  `difficulty` quand la source en imprime une (ZI 44 l.59). SEULE construction du Test, pour tout producteur
  *  (scène, interlude, fin de combat, op `corruptionExposure`). */
 export function testDExposition(nature: NatureDInfluence, difficulty: Difficulty | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): { nature: NatureDInfluence; test: TestNomme } {
   const test = testDeRegle('influences-corruptrices', nature, cat);
@@ -218,7 +218,7 @@ export function expositionEnJeu(s: Jeu & Partial<CatalogueDeLaPartie>): { origin
 const SEUIL_DE_CORRUPTION = 'seuilDeCorruption';
 
 /** L'étape du Test du seuil de `c`, qui garde ce que la source `due` dit de la mutation ; le talent Résistance (Menace) y résiste à la
- *  Mutation. LDB 19 l.70 ; LDB 10 l.1016-1020 */
+ *  Mutation. LDB 19 l.70 ; LDB 10 l.1012-1016 */
 function etapeDuSeuil(c: Combatant, due: CorruptionDue, cat: Catalogue): BuiltCascadeStep | undefined {
   const test = testDeRegle('corrompu', 'contenir', cat), corruption = chargeDe(due);
   return monoStep({
@@ -317,7 +317,7 @@ export function faitsPrevusDeLaRangee(s: Jeu & Partial<CatalogueDeLaPartie>, ban
 }
 
 /** Le fait du gain de `n` Points de Corruption par `hero` sur l'état `s`, sans rien appliquer : aucun pour qui ne la
- *  reçoit pas (LDB 19 l.29, l.70), écarté sous la protection d'une Zone `noCorruption` (LDB 48 l.393), sinon `n` Points
+ *  reçoit pas (LDB 19 l.29, l.70), écarté sous la protection d'une Zone `noCorruption` (LDB 48 l.391), sinon `n` Points
  *  et le total qu'ils portent. La position se lit sur la file de combat, après le report compris (#4860). Lu par
  *  `gainCorruption` et par la fenêtre qui le prévoit. */
 export function faitDuGainDeCorruption(s: Pick<Jeu, 'battle' | 'scene'>, hero: Combatant, n: number, cat: Catalogue = catalogueDuProcessus()): FaitDeCorruption | null {
@@ -549,7 +549,7 @@ function suiteDeLaMutation(get: Get, set: Set, hero: Combatant, m: Mutation, ctx
 }
 
 /** Une étape à table de la mutation de `hero` : doublée par la garde quand il lance deux fois le dé de mutation
- *  (`lanceDeuxFois`), le héros choisissant le jet gardé. MSRC 61 l.183 */
+ *  (`lanceDeuxFois`), le héros choisissant le jet gardé. MSRC 61 l.181 */
 function etapeDeMutation(get: Get, hero: Combatant, etape: TableSpec): BuiltCascadeStep | undefined {
   return lanceDeuxFois(hero, 'mutation', get().catalogue) ? gardeDeDeuxJets(get, etape, hero.id) : tableStep(etape);
 }
@@ -746,7 +746,7 @@ export const TABLES = {
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   politiquesDeGarde: {
-    /** La nature dont une mutation ne franchit pas les Limites. MSRC 61 l.183 ; LDB 19 l.87 */
+    /** La nature dont une mutation ne franchit pas les Limites. MSRC 61 l.181 ; LDB 19 l.87 */
     mutationNature: (get, etape, jets) => {
       const { catalogue: cat } = get();
       const hero = etape.mutation && porteurParId(get(), etape.mutation.heroId);
@@ -754,7 +754,7 @@ export const TABLES = {
       return jetQuiEpargne([natureFranchitLesLimites(hero, jets[0].id, cat), natureFranchitLesLimites(hero, jets[1].id, cat)], get, etape, jets);
     },
     /** La mutation dont l'attache ne franchit pas les Limites ; un jet qui renvoie à une sous-table : `plusHaut`.
-     *  MSRC 61 l.183 ; LDB 19 l.87 */
+     *  MSRC 61 l.181 ; LDB 19 l.87 */
     mutationTable: (get, etape, jets) => {
       const { catalogue: cat } = get();
       const hero = etape.mutation && porteurParId(get(), etape.mutation.heroId);

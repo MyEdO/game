@@ -71,7 +71,7 @@ describe('#316 — triggers orphelins câblés au bus (émission + déclenchemen
     expect(empetre(c)?.value).toBe(1);
   });
 
-  it('onCharged (point 4) : un effet de donnée se déclenche via le bus, un Flow qui accorde une attaque gratuite y est sauté (LDB 10 l.500)', () => {
+  it('onCharged (point 4) : un effet de donnée se déclenche via le bus, un Flow qui accorde une attaque gratuite y est sauté (LDB 10 l.498)', () => {
     // Le seul émetteur d'un Flow `flowHasFreeAttack` est `resolveFreeAttacks` (reaction-une-offre.hors-store.test.ts) :
     // le bus ne joue ni son attaque ni ses autres ops.
     const c = withSyntheticTrait('synth-oncharged', [

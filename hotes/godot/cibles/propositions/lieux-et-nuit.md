@@ -105,7 +105,7 @@ dans les lits d'une chambre ou les places d'un abri, et à part ceux qui restent
 ### services-du-lieu-medecin
 - La page des services du quartier (rail : auberge, taverne, guilde des Joailliers, guilde des Médecins, Guet),
   le cabinet en image, le docteur et son boniment ; le patient se choisit par son portrait dans le bandeau ; soins :
-  Panser (Guérison, LDB 09 l.260), Recoudre (Chirurgie, LDB 10 l.184, LDB 18 l.312).
+  Panser (Guérison, LDB 09 l.260), Recoudre (Chirurgie, LDB 10 l.182, LDB 18 l.312).
 - Payer : chaque acte se paie au lancer du Test (`src/noyau/medicFlow.ts:182`), par le bénéficiaire (#3004) :
   « À payer », « Bourse de Greta », « Payer et soigner ». La page des soins est celle des soins entre héros
   (état `soins-entre-heros`, `exploration-et-recit.md`).

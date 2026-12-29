@@ -76,9 +76,7 @@ Vous êtes empli de l'indignation vertueuse de Myrmidia. Tant que le Miracle est
 
 ([Force Mentale] mètres)
 
-**Durée :** 4 Rounds Vous insufflez en vos alliés le talent aux armes de Myrmidia. Tant que le Miracle est actif, tous les alliés à portée bénéficient
-
-d'un bonus de +10 à leur CC et à leur CT.
+**Durée :** 4 Rounds Vous insufflez en vos alliés le talent aux armes de Myrmidia. Tant que le Miracle est actif, tous les alliés à portée bénéficient d'un bonus de +10 à leur CC et à leur CT.
 
 ## **Terrifier l'ennemi**
 

@@ -1,5 +1,5 @@
 /** Un porteur contagieux expose, à la cadence de sa maladie, tous ceux qui partagent son lieu, une fois par tranche entamée :
- *  groupe, bêtes et réserve, au pas ordinaire, à la nuit et en bataille. LDB 20 l.205-206 ; MSR 53 l.19-23 ; EDO 81 l.13 ;
+ *  groupe, bêtes et réserve, au pas ordinaire, à la nuit et en bataille. LDB 20 l.199-200 ; MSR 53 l.19-23 ; EDO 81 l.13 ;
  *  MyEdO/game#5315 ; #6326 */
 import { describe, expect, it } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -108,7 +108,7 @@ describe('la cadence de la contagion', () => {
   it.each([
     ['4e', 'poux', 24], ['4e', 'fievre-cerebrale-pourpre', 24], ['4e', 'fievre-bilieuse', 24], ['4e', 'fievre-du-crane-jaune', 24],
     ['4e', 'verole-urticante', 1], ['5e', 'verole-urticante', 24], ['4e', 'toux-du-charancon', 1], ['4e', 'peste-noire', undefined],
-  ] as const)('en %s, %s : %s heures par Test (LDB 20 l.121, l.206 ; MSR 53 l.21 ; EDO 81 l.13 ; Lustria 79 l.13, l.134 ; CRB 039 l.85)', (coeur, id, heures) => {
+  ] as const)('en %s, %s : %s heures par Test (LDB 20 l.117, l.200 ; MSR 53 l.21 ; EDO 81 l.13 ; Lustria 79 l.13, l.134 ; CRB 039 l.85)', (coeur, id, heures) => {
     const cat = coeur === '5e' ? catalogueDuJeu5e() : catalogueDuBanc();
     expect(cadenceDeContagion(contractDisease(id, undefined, cat)!, cat)).toBe(heures && heures * H);
   });
@@ -139,7 +139,7 @@ describe('la fenêtre du contact', () => {
     expect(nombres(CONTACT, [[H, true], [5 * H, false], [H, true], [20 * H, false], [H, true]])).toEqual([1, 0, 0, 0, 1]);
   });
 
-  it('la reprise d’une Toux ouvre une nouvelle heure (LDB 20 l.206)', () => {
+  it('la reprise d’une Toux ouvre une nouvelle heure (LDB 20 l.200)', () => {
     expect(nombres(TOUX, [[20, true], [5, false], [20, true]])).toEqual([1, 0, 1]);
   });
 
@@ -156,7 +156,7 @@ describe('la fenêtre du contact', () => {
 });
 
 describe('le groupe au pas ordinaire', () => {
-  it('90 min avec un tousseur : deux Tests ; trois pas de 20 min : un seul (LDB 20 l.206)', () => {
+  it('90 min avec un tousseur : deux Tests ; trois pas de 20 min : un seul (LDB 20 l.200)', () => {
     const joues = (pas: readonly number[]) => {
       const banc = monter([heros('tousseur', TOUX), heros('sain')]);
       return pas.map((minutes) => { banc.getState().avancerLeTemps(minutes); return exposes(banc); });
@@ -182,7 +182,7 @@ describe('le groupe au pas ordinaire', () => {
     expect(contractees([], ['poux'])).toEqual([['h'], ['poux'], ['poux']]);
   });
 
-  it('en incubation, la maladie de contact se transmet déjà, voyage compris ; la Toux attend d’être déclarée (MSR 53 l.21 ; EDO 81 l.13 ; LDB 20 l.12, l.206)', () => {
+  it('en incubation, la maladie de contact se transmet déjà, voyage compris ; la Toux attend d’être déclarée (MSR 53 l.21 ; EDO 81 l.13 ; LDB 20 l.12, l.200)', () => {
     const joues = (id: string, minutesLeft: number, inclure?: () => boolean) => {
       const banc = monter([heros('source'), heros('sain')]);
       const [source, temoin] = banc.getState().party;
@@ -198,7 +198,7 @@ describe('le groupe au pas ordinaire', () => {
     expect(calculerLesTestsDExposition(banc.getState, banc.setState, H, [exposer(banc.getState(), banc.getState().party)]).map((d) => d.porteurId)).toEqual(['sain']);
   });
 
-  it('une source guérie à 20 min, une autre éclose à 40 : deux Tests dans le même pas (LDB 20 l.12-13, l.206)', () => {
+  it('une source guérie à 20 min, une autre éclose à 40 : deux Tests dans le même pas (LDB 20 l.12-13, l.200)', () => {
     const banc = monter([heros('guerit'), heros('sain'), heros('eclot')]);
     const [guerit, , eclot] = banc.getState().party;
     guerit!.diseases = [{ ...active(TOUX), minutesLeft: 20 }];
@@ -289,7 +289,7 @@ describe('l’équipage collectif', () => {
 });
 
 describe('la réserve', () => {
-  it('au même lieu, le tousseur expose l’autre membre, une fois par heure ; pas celui d’un autre lieu (LDB 20 l.205-206)', () => {
+  it('au même lieu, le tousseur expose l’autre membre, une fois par heure ; pas celui d’un autre lieu (LDB 20 l.199-200)', () => {
     const banc = monter([heros('temoin')], [heros('tousseur', TOUX), heros('voisin'), heros('lointain')]);
     loger(banc, ['tousseur', 'voisin'], RELAIS);
     loger(banc, ['lointain'], AILLEURS);

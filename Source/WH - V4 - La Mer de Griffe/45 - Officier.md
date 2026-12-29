@@ -44,9 +44,7 @@ Sens de l'orientation
 
 Loup de mer, Pilote
 
-**Possessions :** coffre de navire, uniforme de
-
-bonne qualité
+**Possessions :** coffre de navire, uniforme de bonne qualité
 
 #### ③ **Capitaine – Or 2**
 
@@ -58,9 +56,7 @@ Esquive, Intuition
 
 Voyageur aguerri
 
-**Possessions :** bateau à commander, grand chapeau,
-
-journal du capitaine
+**Possessions :** bateau à commander, grand chapeau, journal du capitaine
 
 #### ④ **Amiral – Or 5**
 

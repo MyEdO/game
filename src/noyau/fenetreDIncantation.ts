@@ -185,7 +185,7 @@ export function refusDuReglage(s: EtatDIncantation, reglage: ReglageDu<'cascade'
 }
 
 /** Ce qui refuse l'effet d'Incantation Critique `choix` (`null` : offert) : le réglage fermé, ou la Blessure Critique
- *  d'un Sort qui n'inflige pas de Dégâts. LDB 46 l.30 ; LDB 47 l.453 */
+ *  d'un Sort qui n'inflige pas de Dégâts. LDB 46 l.30 ; LDB 47 l.451 */
 export function refusDuChoixCritique(s: EtatDIncantation, choix: CritChoice): RaisonDuRefus | null {
   const ferme = refusDuReglage(s, 'effetCritique');
   if (ferme) return ferme;
@@ -195,7 +195,7 @@ export function refusDuChoixCritique(s: EtatDIncantation, choix: CritChoice): Ra
 }
 
 /** Ce qui refuse la forme `forme` (id de l'arme ou de la créature) : le réglage fermé, ou une forme que le sort n'offre pas
- *  au lanceur. LDB 47 l.321 ; LDB 48 l.23 */
+ *  au lanceur. LDB 47 l.319 ; LDB 48 l.23 */
 export function refusDeLaForme(s: EtatDIncantation, forme: IdDeFormeConjuree): RaisonDuRefus | null {
   return refusDuReglage(s, 'formeConjuree') ?? (formesEnAttente(s).some((f) => f.id === forme) ? null : { motif: 'formeNonOfferte' });
 }
@@ -445,7 +445,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
           valeur: cap.id, libelle: cap.label, refus: refusDuReglage(s, 'directionDePoussee'),
         })))
       : null,
-    // LDB 47 l.321 ; LDB 48 l.23
+    // LDB 47 l.319 ; LDB 48 l.23
     forme: montre('formeConjuree')
       ? choix('formeConjuree', pc.formeChoisie ?? null, formes.map((f) => ({
           valeur: f.id,

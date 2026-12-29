@@ -4,9 +4,7 @@
 
 <span id="page-142-0" data-folio="139"></span>**Symboles :** flèche, griffe, plume, dent
 
-**Thèmes de prédilection :** survie, sauvagerie, spiritualité,
-
-la chasse
+**Thèmes de prédilection :** survie, sauvagerie, spiritualité, la chasse
 
 **Champ d'étude :** thaumaturgie primale
 

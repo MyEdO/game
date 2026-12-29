@@ -115,9 +115,7 @@ Ce dispositif est une reconstitution abâtardie d'un Héliobolis de *Hysh*, une 
 
 #### **Test de Focalisation**
 
-Si un utilisateur de magie le souhaite, vous pouvez lui permettre d'effectuer un Test de **Focalisation Complexe (−10)** sur l'appareil. Ce Test devient **Accessible (+20)** si le Personnage utilise lui-même **Focalisation (***Hysh***)**. En cas de réussite, l'appareil revient momentanément à la vie, émettant un léger vrombissement, mais le magicien prend rapidement conscience de
-
-la puissance et des risques associés à son utilisation, ainsi que de l'absence d'un composant nécessaire pour lui permettre de fonctionner correctement.
+Si un utilisateur de magie le souhaite, vous pouvez lui permettre d'effectuer un Test de **Focalisation Complexe (−10)** sur l'appareil. Ce Test devient **Accessible (+20)** si le Personnage utilise lui-même **Focalisation (***Hysh***)**. En cas de réussite, l'appareil revient momentanément à la vie, émettant un léger vrombissement, mais le magicien prend rapidement conscience de la puissance et des risques associés à son utilisation, ainsi que de l'absence d'un composant nécessaire pour lui permettre de fonctionner correctement.
 
 #### **Test d**'**Intuition avec Seconde vue**
 

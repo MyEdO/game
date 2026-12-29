@@ -98,13 +98,13 @@ export const OPS_DES_ETATS = {
     if (reserve && !subiDeMagie()) { sortie.push(entreeSansObjet(target, { op: 'condition', etat: id, magieSeule: true })); return; }
     const epargne = exceptionDeLEtat(target, id, cat);
     const v = formuleDuCtx(o.value ?? 1, sujets, ctx) + slBonus(ctx, o.valueParDR);
-    if (v <= 0) return; // LDB 48 l.363
+    if (v <= 0) return; // LDB 48 l.361
     if (!o.perRound && isVehicle(target) && entreeDe('etats', id, cat)?.surUneCoque) {
       absorber(ctx.onCoqueEnFlammes?.(target, v, ctx) ?? []);
       return;
     }
     if (o.carried) {
-      // État PORTÉ (#1695, LDB 48 l.495, LDB 16 l.117) : UN effet porteur par op — deux lancers du même
+      // État PORTÉ (#1695, LDB 48 l.493, LDB 16 l.117) : UN effet porteur par op — deux lancers du même
       // sort font deux effets, donc deux pions (LDB 16 l.11). L'effet porteur dure ce que l'op déclare,
       // à défaut ce que le contexte déclare. L'op passive porte la valeur RÉSOLUE ; le pion, sa durée
       // et son retrait sont l'affaire de la réconciliation (`syncDerivedConditions`, fin d'`applyOps`)
@@ -199,7 +199,7 @@ export const OPS_DES_ETATS = {
     target.activeEffects.push({
       label: nomDeSource(ctx), bonus: 0,
       duration: duree,
-      // `count` (Les dames de L'Anguille, MDG 41 l.95 : « peut ignorer UN État ») → n'ignore que
+      // `count` (Les dames de L'Anguille, MDG 41 l.93 : « peut ignorer UN État ») → n'ignore que
       // les N pires États ; absent = TOUTES les pénalités d'État (Endurance de l'anachorète, LDB 42).
       ...(o.etats || o.pensees ? { passive: [o] } : o.count != null ? { ignoreStatesCount: o.count } : { ignoreStatePenalties: true, ...(o.toutEffet ? { sansEffetDEtat: true } : {}) }),
     });
@@ -238,7 +238,7 @@ export const OPS_DES_ETATS = {
     });
     appliquer(o, duree);
   },
-  // LDB 50 l.81 ; VDM 27 l.100
+  // LDB 50 l.81 ; VDM 27 l.98
   actionSupplementaire: (o, { target, ctx, appliquer }) => {
     if (o.immediate && !o.avantDeMourir && ctx.round === undefined) return;
     const duree = o.round === undefined && !o.avantDeMourir ? jusquALaFinDuTourDe(target.id) : durationFromCtx(ctx);
@@ -252,13 +252,13 @@ export const OPS_DES_ETATS = {
     target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, retraitParDetermination: o.etat.id });
     appliquer(o, duree);
   },
-  // ZI 49 l.45
+  // ZI 49 l.43
   sansVoix: (o, { target, ctx, cat, sujets, source, sortie, appliquer }) => {
     const duree = durationFromOp(o, ctx, sujets);
     applyActiveEffect(target, { label: nomDeSource(ctx), bonus: 0, duration: duree, sansVoix: true, ...(source ? { source } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}) }, sortie, cat);
     appliquer(sansDuree(o), duree);
   },
-  // ZI 47 l.195, ZI 49 l.111
+  // ZI 47 l.193, ZI 49 l.109
   etatRetenu: (o, { target, ctx, sujets, source, appliquer }) => {
     const duree = durationFromOp(o, ctx, sujets);
     (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, etatRetenu: o.etat.id, ...(source ? { source } : {}) });

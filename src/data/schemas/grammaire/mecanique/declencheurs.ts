@@ -119,14 +119,14 @@ export const effectTriggerSchema = enumNomme({
   onTurnEnd: 'À la fin de son tour',
   /** Le PORTEUR entre, de lui-même ou parce qu'elle avance, dans l'aura qui projette l'effet (`franchirLesAuras`). DPG 34 l.331 */
   onEntreeDansLAura: 'En entrant dans l’aura',
-  /** Le PORTEUR vient de faire un bruit fort (`effrayerDuBruit`). LDB 48 l.637 ; LDB 42 l.215 */
+  /** Le PORTEUR vient de faire un bruit fort (`effrayerDuBruit`). LDB 48 l.635 ; LDB 42 l.213 */
   onBruit: 'En faisant un bruit fort',
   onHorloge: 'À intervalle régulier',
   /** Le PORTEUR vient de se déplacer de lui-même (`emettreLeDeplacement`), ni recul, ni écart, ni téléportation, ou de rejoindre une Scène
-   *  d'une bataille de masse (`traverserLeChamp`). LDB 48 l.647 ; ADE II 29 l.205, l.211 */
+   *  d'une bataille de masse (`traverserLeChamp`). LDB 48 l.645 ; ADE II 29 l.205, l.211 */
   onDeplacement: 'En se déplaçant',
   onWake: 'Au réveil',
-  /** Le PORTEUR, endormi d'un Inconscient à durée, vient d'être réveillé par une attaque (`wake-sleeper`). MSRC 10 l.161 */
+  /** Le PORTEUR, endormi d'un Inconscient à durée, vient d'être réveillé par une attaque (`wake-sleeper`). MSRC 10 l.157 */
   onReveilDuDormeur: 'Réveillé de force',
   /** L'arme du PORTEUR gagne un Test opposé de Corps à corps, en attaque ou en parade, contre `armeVisee`, celle de la victime. DPG 34 l.85 */
   onTestDArmeGagne: 'En gagnant avec l’arme un Test opposé de Corps à corps',
@@ -141,9 +141,9 @@ export const effectTriggerSchema = enumNomme({
   onRituelRompu: 'Quand son Rituel est rompu',
   /** Le PORTEUR vient de dissiper par la Force Mentale le Sort (`sortDissipe`) de la victime. DPG 34 l.225 */
   onSortDissipe: 'En dissipant un Sort par sa Résistance à la Magie',
-  /** Le PORTEUR vient de gagner son Distraire contre la victime (`resolveDistraire`). LDB 10 l.364 ; CRB 021 l.199 */
+  /** Le PORTEUR vient de gagner son Distraire contre la victime (`resolveDistraire`). LDB 10 l.362 ; CRB 021 l.199 */
   onDistraction: 'En distrayant un adversaire',
-  /** Le PORTEUR vient d'être arrosé à pleine contenance (`aspergerDEau`). VDM 63 l.67 */
+  /** Le PORTEUR vient d'être arrosé à pleine contenance (`aspergerDEau`). VDM 63 l.65 */
   onAsperge: 'Arrosé d’eau',
   /** Une rencontre du voyage survient au groupe du PORTEUR (`jouerLaRencontre`). DSLF 079 l.69 */
   onRencontre: 'À une rencontre du voyage',
@@ -172,7 +172,7 @@ export const effectTriggerSchema = enumNomme({
   /** Le PORTEUR est touché en mêlée alors que son Test opposé de défense a réussi (`jouerLApresCoup`) ; `elanEnJeu` dit s'il
    *  avait le Momentum avant la touche. CRB 021 l.522 */
   onToucheMalgreLaDefense: 'Touché malgré sa défense réussie',
-  /** LDB 48 l.434 */
+  /** LDB 48 l.432 */
   onSauvegarde: 'En ignorant un coup par une sauvegarde',
   /** Le PORTEUR vient d'ÉCHOUER un Test (n'importe lequel : combat, scène, entretien) — `ctx.issue.sl` = le
    *  DR de l'échec (négatif). Les paliers de gravité s'expriment en DONNÉE via la Condition `slThreshold`

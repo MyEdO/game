@@ -63,7 +63,7 @@ export const siegeSchema = nommerChamps(z.strictObject({
 });
 
 /** Le seigneur du lieu : il décide quand il est là ; sous un `seuil`, il suit les voix qui l'atteignent.
- *  EERC 100 l.63 ; PDT 22 l.37, l.55 */
+ *  EERC 100 l.63 ; PDT 22 l.37, l.53 */
 export const seigneurDuLieuSchema = nommerChamps(z.strictObject({
   label: z.string().min(1),
   penchants: themesPesesSchema.optional(),

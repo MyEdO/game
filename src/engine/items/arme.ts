@@ -191,7 +191,7 @@ export function construireLeProfilDArme(spec: Omit<WeaponSpec, 'uid'> & { uid?: 
 }
 
 /** L'entrée de catalogue `id` est-elle DÉCLARÉE « Bouclier » (`TrappingData.shield`) ? LDB 62 l.33-35 ;
- *  AA 52 l.3 ; ZI 49 l.51. ≠ l'Atout Protectrice (AA 57 l.23 ; ADE II 12 l.16). */
+ *  AA 52 l.3 ; ZI 49 l.49. ≠ l'Atout Protectrice (AA 57 l.23 ; ADE II 12 l.16). */
 export const isShieldTrapping = (id: string | undefined, resolveTrapping: TrappingResolver | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): boolean =>
   !!(id && (resolveTrapping ?? trappingDuCatalogue(cat))(id)?.shield);
 

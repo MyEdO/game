@@ -730,7 +730,7 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   partagé par plusieurs PNJ = UN preset ; un statbloc complet porte `optionals: []` ; sa prose est une
   ADRESSE (`profil.descRef`, dérivée par `judge`, `scripts/source/derive-decoupes.mjs`) dans le livre de
   `source`, jamais le texte recopié.
-- **Tirer les Caractéristiques d'un personnage à la pose (LDB 77 l.109, #3710).** Dans l'inspecteur,
+- **Tirer les Caractéristiques d'un personnage à la pose (LDB 77 l.107, #3710).** Dans l'inspecteur,
   ouvre l'onglet Combat et ajoute au besoin le rôle au combat. Le réglage « Caractéristiques aléatoires »
   écrit `combat.randomChars` sur la pose, qu'elle porte une carrière, un préréglage ou un statbloc.
   Pour convertir les réglages de pose d'un ancien export avant de le réimporter, joue
@@ -745,7 +745,7 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   le +5 par Niveau, un Talent par Niveau, les dotations matérialisées en objets réels. L'inventaire d'auteur s'y ajoute,
   et ce que l'auteur fait porter ôte la dotation qui chevauche. Ce que l'auteur laisse libre est tiré de la graine,
   l'id de l'entité. Ces champs s'éditent dans la section « Carrières » de l'inspecteur (`src/hote/editeur/`).
-  Au spawn, le PNJ de carrière qui ne porte pas d'argent tire sa bourse (`argentDuPnj`, `EDO 79 l.38-42`) : les dés du
+  Au spawn, le PNJ de carrière qui ne porte pas d'argent tire sa bourse (`argentDuPnj`, `EDO 79 l.36-40`) : les dés du
   tableau de `LDB 08 l.114-118` à son Statut (`richesseAuxFaces`), sans Test, à la graine de son id.
 - **PNJ anonyme (#3712).** Un personnage sans `label`, sans `presetId` ni `statblock`, d'une fiche du bestiaire qui n'est
   pas un individu nommé (`named`) et dont l'espèce (`appearance.species`, sinon celle de la fiche) est d'une race jouable,
@@ -827,7 +827,7 @@ variantes que chaque type admet sont déclarées dans `psychology.json` (`target
   en donnée : les cas du livre sont tous des statblocs.
 - **Op psy** (`beginPsych`, `grantPsychTrait`) : la Cible est un Groupe, `"target": { "id": "nain" }`, dans tout
   document. Seul un Sort vise une personne que son lanceur désigne au lancement : `grantPsychTrait` y porte
-  `"envers": "personneChoisie"` à la place de la Cible (Colérique, VDM 63 l.80 ; `noyau/personneChoisie.ts`).
+  `"envers": "personneChoisie"` à la place de la Cible (Colérique, VDM 63 l.78 ; `noyau/personneChoisie.ts`).
   Lectures adoptées à titre révisable (#3045) : deux personnes sont amies
   quand elles sont du même camp ; un lanceur que personne ne pilote désigne, dans le camp de la cible, la
   personne la plus proche d'elle, et prend le plus haut palier offert ; sans personne, le Trait reste sans

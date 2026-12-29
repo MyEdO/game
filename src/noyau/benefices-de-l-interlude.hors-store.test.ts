@@ -1,7 +1,7 @@
 /**
  * Les bénéfices gagnés entre deux aventures et joués pendant la suivante : la cible observée (LDB 23 l.213-216 ;
  * CRB 048 l.208-212), la foule que la dissension acquiert (LDB 23 l.238-246 ; CRB 048 l.129-137), et les rangs que prête la
- * Méthode Alcatani (AA 85 l.32-42 ; LDB 10 l.279, l.419-440). MyEdO/game#7649, #7084, #7696
+ * Méthode Alcatani (AA 85 l.32-42 ; LDB 10 l.277, l.417-438). MyEdO/game#7649, #7084, #7696
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -274,7 +274,7 @@ describe('Méthode Alcatani (AA 85 l.32-42)', () => {
     expect(niveaux(banc)).toEqual([2, 0, 2, 2]);
   });
 
-  it('Exaltant multiplie les Personnages par cinq au premier rang (LDB 10 l.421)', () => {
+  it('Exaltant multiplie les Personnages par cinq au premier rang (LDB 10 l.419)', () => {
     expect(niveaux(enseigner(quatre([...rang(2)!, { talentId: 'exaltant', times: 1 }]), true, 1))).toEqual([2, 1, 2, 2]);
   });
 
@@ -322,7 +322,7 @@ describe.each([
   });
 });
 
-describe('Coude-à-coude au cœur 4e : les Avantages gardés au contact du rang (LDB 10 l.279)', () => {
+describe('Coude-à-coude au cœur 4e : les Avantages gardés au contact du rang (LDB 10 l.277)', () => {
   it.each([
     ['au contact d’un allié qui l’a', 'e', { x: 1, y: 0 }, 2],
     ['loin de lui', 'e', { x: 6, y: 6 }, 0],

@@ -1,8 +1,8 @@
 /**
  * Les options de Surincantation que les Sorts des Vents de Magie et des petits livres écrivent, jouées par les verbes du
  * jeu : la fenêtre les offre, le lanceur les reprend, le Sort joue chaque prise ; le moteur les prend sans se tromper de cible.
- * LDB 47 l.17 ; LDB 48 l.134 ; LRCC 23 l.195, l.385 ; VDM 33 l.181 ; VDM 39 l.106, l.277 ; VDM 45 l.179 ; VDM 51 l.138 ;
- * VDM 57 l.17, l.125 ; VDM 63 l.151, l.166, l.180, l.281 ; VDM 69 l.221-237
+ * LDB 47 l.17 ; LDB 48 l.134 ; LRCC 23 l.195, l.385 ; VDM 33 l.179 ; VDM 39 l.106, l.275 ; VDM 45 l.177 ; VDM 51 l.136 ;
+ * VDM 57 l.17, l.125 ; VDM 63 l.149, l.164, l.176, l.277 ; VDM 69 l.221-237
  */
 import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';

@@ -99,7 +99,7 @@ describe('Battement (LDB 10 l.103 / AA 86 l.17)', () => {
   });
 });
 
-describe('Distraire (LDB 10 l.364 / AA 86 l.51)', () => {
+describe('Distraire (LDB 10 l.362 / AA 86 l.51)', () => {
   it('éligibilité : adversaire vivant du camp opposé', () => {
     const a = mk('h', 'heros');
     expect(distraireEligible(a, mk('e', 'ennemi'))).toBe(true);
@@ -146,7 +146,7 @@ describe('Cavalier émérite (AA 86 l.25) — Taille = monture face à la Peur d
   });
 });
 
-describe('Retraite stratégique / Impitoyable (AA 84 l.36 / AA 86 l.73, LDB 10 l.591)', () => {
+describe('Retraite stratégique / Impitoyable (AA 84 l.36 / AA 86 l.71, LDB 10 l.589)', () => {
   it('retreatAdvantageCost : 2 par défaut, 1 avec Impitoyable AA', () => {
     reglerLaPartie('combat-aa-avantage-groupe', true);
     const plain = mk('h', 'heros');

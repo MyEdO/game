@@ -104,7 +104,7 @@ it('suspend la reprise quand un héros ne marche plus, puis reprend quand il se 
     const halte = cycle(o);
     expect(halte.commandes.find((c) => c.id === 'reprendreLeVoyage')?.refus).toBeTruthy();
     expect(halte.commandes.some((c) => c.id.startsWith('inventaire/') && !c.refus)).toBe(true);
-    // Une maladie peut tenir le dormeur plus longtemps que la halte du test. LDB 20 l.170
+    // Une maladie peut tenir le dormeur plus longtemps que la halte du test. LDB 20 l.164
     o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'cureDisease', count: 9 }] }]) });
     for (let nuit = 0; nuit < 5 && cycle(o).commandes.find((c) => c.id === 'reprendreLeVoyage')?.refus; nuit++) {
       choisir('ouvrirLeRepos');

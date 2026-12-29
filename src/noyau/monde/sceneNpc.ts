@@ -65,7 +65,7 @@ export function corpsDuPorteur(p: PorteurDeFiche): AuMoinsUnPorteurDeFiche {
 }
 
 /** La fiche de l'entité `ent` est-elle celle d'un individu nommé (`isNamed`) : son statbloc, sa créature
- *  ou celle de son preset (`profilDuPorteur`) ; ses Caractéristiques aléatoires y sont sans objet. LDB 77 l.85,
+ *  ou celle de son preset (`profilDuPorteur`) ; ses Caractéristiques aléatoires y sont sans objet. LDB 77 l.83,
  *  MyEdO/game#5883 */
 export function ficheNommee(ent: SceneEntity, presetDe: ResolveurDePreset, cat: Catalogue = catalogueDuProcessus()): boolean {
   const profil = profilDuPorteur(porteurDeFiche(ent, presetDe, cat)?.porteur, cat);

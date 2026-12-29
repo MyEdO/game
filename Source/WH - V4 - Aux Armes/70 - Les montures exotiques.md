@@ -24,9 +24,7 @@ Comme il est très difficile d'en dompter un, les chevaliers demigriffons sont r
 
 #### **Nourrir la bête**
 
-Les demigriffons ne peuvent pas manger d'herbe ou de grain. Il leur faut de la viande, la plus fraîche possible, c'est pourquoi s'occuper d'une telle monture coûte cher. Les
-
-demigriffons qui ne peuvent pas chasser leur propre gibier commencent vite à s'ennuyer et si vous préférez que vos palefreniers restent en un seul morceau, veillez bien à laisser à ces bêtes l'occasion de le faire au moins une fois par mois.
+Les demigriffons ne peuvent pas manger d'herbe ou de grain. Il leur faut de la viande, la plus fraîche possible, c'est pourquoi s'occuper d'une telle monture coûte cher. Les demigriffons qui ne peuvent pas chasser leur propre gibier commencent vite à s'ennuyer et si vous préférez que vos palefreniers restent en un seul morceau, veillez bien à laisser à ces bêtes l'occasion de le faire au moins une fois par mois.
 
 Les demigriffons ont besoin d'une quantité de viande fraîche valant 2 Couronnes d'or chaque semaine. De plus, il est si rare de devoir fabriquer une selle et un harnais pour une telle monture que le cavalier doit les commander sur mesure, ce qui coûte le double du prix par rapport à ceux d'un cheval. Cela dit, la fureur et la présence de la bête compensent largement ce coût exorbitant, et les ordres de chevalerie qui ont la chance de compter un chevalier demigriffon dans leurs rangs paient les frais sans se plaindre.
 

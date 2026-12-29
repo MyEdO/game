@@ -1,7 +1,7 @@
 /**
  * LES DÉS D'UNE MALADIE À LA PORTE : l'incubation, la Durée et ce qui l'allonge, une étape par temps dû
  * (`engine/disease.TempsDu`), l'épreuve que certaines maladies tirent avant leur Test, et le d100 d'un vivre qui lasse.
- * LDB 20 l.10-14, l.200 ; EDOC 052 l.45 ; Lustria 79 l.111-126 ; SYL 16 l.72 ; #6539
+ * LDB 20 l.10-14, l.194 ; EDOC 052 l.45 ; Lustria 79 l.111-126 ; SYL 16 l.72 ; #6539
  */
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -66,7 +66,7 @@ export const etapeDuRisque = (id: string, porteurId: string, risque: Pick<Extrac
  *  avant que son dé ne tombe. `ouvrir` reçoit un temps à tirer ; `defer`, ce que doit la fiche d'un porteur que l'horloge suit,
  *  celle d'un PNJ gardée sous `sceneId` comprise : ses étapes sont celles de l'entretien, en file jusqu'à la fin d'une bataille
  *  (#253), d'office pour un membre hors du groupe (`differe`). La suite de l'appelant attend les étapes ouvertes. LDB 20 l.10-14,
- *  l.200 ; MSRC 55 l.76 */
+ *  l.200 ; MSRC 55 l.74 */
 export function avecLesDus<T>(
   get: Get, set: Set, geste: (ouvrir: OuvreurDeTemps, defer: (porteur: Combatant, sceneId?: string) => UpkeepDeferTest) => T,
 ): T {
@@ -188,7 +188,7 @@ function testsDus(get: Get, set: Set, step: CascadeStep, hero: Combatant, rang: 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    // LDB 20 l.10-14, l.200 ; EDOC 055 l.13
+    // LDB 20 l.10-14, l.194 ; EDOC 055 l.13
     'temps-de-maladie': (get, set, step, hero, ctx) => {
       const total = step.de?.result?.total;
       if (total === undefined) return;

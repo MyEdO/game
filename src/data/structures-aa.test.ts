@@ -5,15 +5,15 @@ import { structureCombatant } from '../engine/structures';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 /**
- * Catalogue AA « Tableau des Structures Courantes » (AA 76 l.19-84, VERBATIM) — les 11 lignes « Structures »
- * (AA 76 l.33-44) au catalogue `structures.json` (5 colonnes ENC / Limite d'Encombrement / Endurance / Blessures /
+ * Catalogue AA « Tableau des Structures Courantes » (AA 76 l.17-82, VERBATIM) — les 11 lignes « Structures »
+ * (AA 76 l.31-42) au catalogue `structures.json` (5 colonnes ENC / Limite d'Encombrement / Endurance / Blessures /
  * Pénalité de Couvert, DISTINCT du profil ADE II 29 à 2 colonnes BE/B) ; ses lignes « Véhicules » et « Navires
- * fluviaux » (AA 76 l.23-32) sont des entrées de `vehicles.json`, qui citent AA en `alsoIn`. `BE` se dérive de
+ * fluviaux » (AA 76 l.21-30) sont des entrées de `vehicles.json`, qui citent AA en `alsoIn`. `BE` se dérive de
  * l'Endurance BRUTE de la table par troncature à la dizaine (convention Bonus = dizaines).
- * « Mur de pierre » (AA 76 l.40) coexiste avec « mur-en-pierre » (ADE II, BE 12/B 40, Impénétrable) :
+ * « Mur de pierre » (AA 76 l.38) coexiste avec « mur-en-pierre » (ADE II, BE 12/B 40, Impénétrable) :
  * collision de livres à valeurs DIVERGENTES, résolue par coexistence sourcée (#450), pas par tranchage.
  */
-describe('Structures AA (AA 76 l.19-84)', () => {
+describe('Structures AA (AA 76 l.17-82)', () => {
   it('Mur de château : ENC N/A, Limite 150, Endurance 65 → BE 6, Blessures 100, Couvert Très Difficile', () => {
     const s = findStructureById('mur-de-chateau')!;
     expect(s.enc).toBeUndefined();

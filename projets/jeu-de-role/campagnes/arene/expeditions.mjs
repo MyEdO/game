@@ -122,7 +122,7 @@ export function makeForet() {
         ]),
       },
       {
-        // Le camp de Bella la Noire — PNJ nommée du bestiaire (LDB 77 l.87), à la tête de ses coupe-jarrets (LDB 08 l.3099).
+        // Le camp de Bella la Noire — PNJ nommée du bestiaire (LDB 77 l.85), à la tête de ses coupe-jarrets (LDB 08 l.3017).
         id: 'enc-foret-bande',
         butinDesVaincus: true,
         enemies: [

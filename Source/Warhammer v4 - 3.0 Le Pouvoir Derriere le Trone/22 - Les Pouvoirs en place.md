@@ -48,9 +48,7 @@ Le Graf de Middenheim est le seul à pouvoir édicter des lois : les Seigneurs d
 - Pavarotti, le médecin de la cour : 1 vote
 - Les Seigneurs des Lois : 3 votes
 
-Il existe bien entendu d'autres groupes capables de murmurer à l'oreille du Graf de temps à autre ; les cultes d'Ulric et de Sigmar, la Guilde des Marchands, d'autres guildes, certains petits nobles, etc., mais ce cercle intérieur est celui qui l'influence le plus, notamment dans l'état dans lequel
-
-il se trouve présentement.
+Il existe bien entendu d'autres groupes capables de murmurer à l'oreille du Graf de temps à autre ; les cultes d'Ulric et de Sigmar, la Guilde des Marchands, d'autres guildes, certains petits nobles, etc., mais ce cercle intérieur est celui qui l'influence le plus, notamment dans l'état dans lequel il se trouve présentement.
 
 Wasmeier contrôle 9 des 17 votes, ce qui lui assure la victoire, même si les autres se prononcent contre les taxes. Il a obtenu le soutien du Chancelier Sparsam (2 voix), des Seigneurs des Lois (3 voix), d'Emmanuelle et d'Ar-Ulric (3 voix) et du Champion (1 voix).
 

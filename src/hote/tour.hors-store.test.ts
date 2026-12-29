@@ -769,13 +769,13 @@ describe('le lieu tenu qui paie le groupe, au tour joué par l’hôte (MyEdO/ga
   });
 });
 
-/** Le livre de la recrue, sa carrière d'ascension. MSRC 61 l.179 */
+/** Le livre de la recrue, sa carrière d'ascension. MSRC 61 l.177 */
 const LIVRE_DE_L_ASCENSION = {
   ...LIVRE_D_UNE_RECRUE,
   'careers.json': LIVRE_D_UNE_RECRUE['careers.json'].map((c) => ({ ...c, ascension: true as const })),
 };
 
-describe('la prise d’un lieu vaut l’offrande des compagnies qui la font (MyEdO/game#6002 ; MSRC 61 l.179)', () => {
+describe('la prise d’un lieu vaut l’offrande des compagnies qui la font (MyEdO/game#6002 ; MSRC 61 l.177)', () => {
   it('la ligue prend E sans combat, puis la guilde, victorieuse en D, le prend : chaque prise pose l’offrande des seuls porteurs de ses preneuses', () => {
     const jeu: JeuOuvert<Livre> = { ...JEU, composition: { regles: {}, livre: LIVRE_DE_L_ASCENSION } };
     const { o, g1, l1 } = partieDuTour(ENTREES.graine, jeu);

@@ -102,7 +102,7 @@ export type DeclarationAuRegime<K, D, R> = K extends keyof typeof OPS_AU_REGIME_
 export type CatalogueDePayloads<D, R> = { [K in keyof D & string]: SchemaAuRegime<K, DeclarationAuRegime<K, D[K], R>, R> };
 
 /** Les quantités qu'une op exécutée résout à la pose et qu'un passif porte déjà en nombre, comme `moveMod`
- *  (`modDeMouvementPassifSchema`). LDB 46 l.122 ; LRCC 23 l.467 ; VDM 45 l.110 */
+ *  (`modDeMouvementPassifSchema`). LDB 46 l.122 ; LRCC 23 l.467 ; VDM 45 l.108 */
 export const QUANTITES_FIGEES = {
   testMod: { amount: z.number() },
   charMod: { mod: z.number() },
@@ -337,7 +337,7 @@ const sousTypeDOptionSchema = enumNomme({ arme: 'd’arme', objet: 'd’objet' }
 /** Ce qu'une option propose, lu au catalogue et sur la cible (`deployerLesOptions`, `engine/optionsDuChoix.ts`) : une option
  *  par entrée, dont l'id remplit le gabarit `ARG_TEMPLATE` de ses effets, ou la spécialisation `choix` de son `grantTalent`.
  *  `defauts` : ceux de l'arme tenue par la cible, de la `matiere` dite ; `objets` : les objets inanimés sans magie, hors des Groupes `sauf` ; `objetsDeLaCible` : les siens, sans magie, en métal ou non (`metal`), qui portent ou non une Qualité (`avec`, `sans`), ou ceux d'un état (`enEtat`), magiques compris.
- *  LDB 48 l.134, l.446 ; VDM 19 l.17-34 ; VDM 33 l.181, l.272-278 ; VDM 57 l.211 */
+ *  LDB 48 l.134, l.444 ; VDM 19 l.17-34 ; VDM 33 l.179, l.270-276 ; VDM 57 l.211 */
 const sourceDOptionsSchema = z.discriminatedUnion('de', [
   variante('Atouts', nommerChamps(z.strictObject({ de: z.literal('atouts'), subType: sousTypeDOptionSchema }), { de: { label: 'source' }, subType: { label: 'genre' } })),
   variante('Défauts de l’arme tenue', nommerChamps(z.strictObject({ de: z.literal('defauts'), subType: sousTypeDOptionSchema, matiere: cibleObjetSchema.shape.matiere }), { de: { label: 'source' }, subType: { label: 'genre' }, matiere: { label: 'matière de l’arme', hint: 'Vide : toutes' } })),
@@ -443,7 +443,7 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
     /** Les mètres qui séparent au plus deux cibles désignées, là où elles se tiennent quand on les désigne. TT 11 l.418 */
     dispersion: formuleSansTirageSchema.optional(),
     parmi: condition.optional(),
-    /** Désignables : ceux qui se tiennent à `metres` au plus de la cible touchée, elle exceptée, ou du lanceur. VDM 63 l.117 ; VDM 45 l.248 */
+    /** Désignables : ceux qui se tiennent à `metres` au plus de la cible touchée, elle exceptée, ou du lanceur. VDM 63 l.115 ; VDM 45 l.246 */
     autour: marquerProduit(nommerChamps(z.strictObject({ de: enumNomme({ cible: 'la cible', lanceur: 'le lanceur' }), metres: formuleSansTirageSchema }), {
       de: { label: 'autour de' }, metres: { label: 'rayon (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
     }), 'arbreDeFlow', 'flow.repartition.autour').optional(),
@@ -594,7 +594,7 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
     etat: idDe('etat').optional(),
     /** Filtre du déclencheur `onEtatPsychologique`, au patron de `condition`. */
     psychType: idDe('psychology').optional(),
-    /** Filtre des déclencheurs de l'issue d'un Test du porteur : ces Compétences seules. LDB 47 l.342 */
+    /** Filtre des déclencheurs de l'issue d'un Test du porteur : ces Compétences seules. LDB 47 l.340 */
     skills: listeSansCle(z.array(ref('skill')).min(1)).optional(),
     /** Filtre par TYPE d'attaque (`onHit`/`onHitTaken`/`onAttacked`/`onKill`) : ne réagit que si la touche ou la mise hors de combat provient d'une
      *  attaque de ce type (`melee`/`distance`). Absent = tout type. Lu via `ctx.attackType`. */
@@ -607,9 +607,9 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
     parLeLanceur: z.literal(true).optional(),
     /** Filtre d'`onMiscast` : le Sort en cause est celui que la source de l'effet ouvre au porteur (`sortOuvert`). EDOC 104 l.25 */
     surLeSortOuvert: z.literal(true).optional(),
-    /** Filtre `onCrit` : le seul Coup Critique (`estUnCoupCritique(ctx.origine)`). LDB 62 l.246-248 ; VDM 78 l.135. */
+    /** Filtre `onCrit` : le seul Coup Critique (`estUnCoupCritique(ctx.origine)`). LDB 62 l.246-248 ; VDM 78 l.125. */
     coupCritique: z.boolean().optional(),
-    /** Effet OPT-IN (LDB 10 l.251-255) : le porteur CHOISIT de le déclencher. Héros en cadence MANUELLE →
+    /** Effet OPT-IN (LDB 10 l.249-253) : le porteur CHOISIT de le déclencher. Héros en cadence MANUELLE →
      *  proposé (étape de CHOIX de fin de Round, skippable) ; IA / cadence auto → JAMAIS exercé (ni décision
      *  silencieuse ni jet caché). */
     optional: z.boolean().optional(),
@@ -617,7 +617,7 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
     memeRange: z.literal(true).optional(),
     /** Période de l'effet : en Rounds à `onRoundEnd`, comptée depuis la pose de l'État ou de l'effet actif, ou celle de l'État
      *  que sa Condition (`when`) exige si elle la suit (`ConditionInstance.roundsDepuisLaPose`), et
-     *  lue par `sourcesDEtats` et `sourcesDesEffetsActifs` (LDB 16 l.74 ; LDB 48 l.296 ; CRB 042 l.73, l.103) ; en temps d'horloge à `onHorloge`, qui l'exige (`echeancesFranchies`). */
+     *  lue par `sourcesDEtats` et `sourcesDesEffetsActifs` (LDB 16 l.74 ; LDB 48 l.294 ; CRB 042 l.73, l.103) ; en temps d'horloge à `onHorloge`, qui l'exige (`echeancesFranchies`). */
     tousLes: z.union([variante('Rounds', z.lazy(() => formuleSansTirageSchema)), ...periodeDHorlogeSchema.options]).optional(),
   }).superRefine((v, ctx) => {
     const { trigger } = v;

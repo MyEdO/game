@@ -568,7 +568,7 @@ describe('CHEMIN RÉEL — la règle d’une étape de maladie est celle du SYMP
   });
 });
 
-describe('Contagion de proximité (LDB 20 l.206 ; MDG 75 l.7)', () => {
+describe('Contagion de proximité (LDB 20 l.200 ; MDG 75 l.7)', () => {
   const verole = () => contractDisease('verole-urticante', { incubation: 'instant', duration: enJours(5) }, banc.getState().catalogue)!;
 
   const aube = () => {

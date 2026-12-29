@@ -1,6 +1,6 @@
 /**
  * Plusieurs Domaines, Sorts à deux Vents et objets liés à un Vent, au moteur. LDB 46 l.20, l.133, l.153-155, l.180 ;
- * LDB 47 l.309 ; HEPG 35 l.23-35 ; HEPG 37 l.5-11 ; HEPG 41 l.13, l.29 ; VDM 10 l.131 ; VDM 72 l.19-33, VDM 73 l.3-13 ; #7492 ; #7503
+ * LDB 47 l.307 ; HEPG 35 l.23-35 ; HEPG 37 l.5-11 ; HEPG 41 l.13, l.29 ; VDM 10 l.131 ; VDM 72 l.19-33, VDM 73 l.3-13 ; #7492 ; #7503
  */
 import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
@@ -72,7 +72,7 @@ describe('un Sort commun se retient sous un Domaine (HEPG 35 l.25-29)', () => {
     expect(domainesOuRetenir(w, sort(SORT_COMMUN.id), cat)).toEqual([A, B]);
   });
 
-  it('la Focalisation testée est celle du Domaine du lancement (LDB 46 l.133 ; LDB 47 l.309)', () => {
+  it('la Focalisation testée est celle du Domaine du lancement (LDB 46 l.133 ; LDB 47 l.307)', () => {
     const w = mageDeDeuxDomaines({ skills: [focalisation(A, 20)] });
     expect(focusSkillFor(w, lanceEn(SORT_COMMUN.id, A), cat)?.spec).toBe(A);
     expect(focusSkillFor(w, lanceEn(SORT_COMMUN.id, B), cat)).toBeUndefined();

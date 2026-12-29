@@ -312,7 +312,7 @@ const peutViserLesMorts = (spell: Pick<EntreeDuDataset<'spells'>, 'target' | 'su
   [spell.target, ...(spell.surincantation ?? []).flatMap((g) => (g.options ?? []).map((o) => o.valeursDuSort?.target))].some((target) => viseLesMorts({ target: target ?? null }));
 
 /** Celui qui gît sur la case `pt` et que le sort armé peut viser : un Inconscient, ou un mort au sort qui vise les morts.
- *  LDB 42 l.110 ; LDB 48 l.546 ; CRB 067 l.93 ; CRB 071 l.139 */
+ *  LDB 42 l.110 ; LDB 48 l.544 ; CRB 067 l.93 ; CRB 071 l.139 */
 export function gisantSousLeSort(get: Get, pt: Pt): Combatant | undefined {
   const { battle, catalogue: cat } = get();
   const spell = battle?.action === 'incantation' && entreeDe('spells', battle.selectedSpellId ?? undefined, cat);
@@ -331,7 +331,7 @@ function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   // Côté ciblable dérivé de l'EFFET du sort (spellAffinity), non du seul flag Projectile : un sort
   // offensif non-Projectile (Choc, Sommeil…) se cible sur l'ennemi, comme le tir.
   const aff = spellAffinity(spell, cat);
-  // Inconscient, un combattant reste une cible, pour ses alliés comme pour ses ennemis. LDB 48 l.546 ; CRB 071 l.139
+  // Inconscient, un combattant reste une cible, pour ses alliés comme pour ses ennemis. LDB 48 l.544 ; CRB 071 l.139
   const vif = !target.dead && !target.outOfRencontre;
   const enemyOk = vif && campOf(target) !== campOf(active);
   const allyOk = vif && campOf(target) === campOf(active);
@@ -615,7 +615,7 @@ function cleaveAffordance(get: Get, _active: Combatant, target: Combatant): Hove
   return { kind: 'ok', line: 'solid', title: 'Frappe Mortelle', skill: attackTestLabel(atk, weapon, 'melee', cat), base: p.base, mod: p.target - p.base, dmg: p.dmg, ...(difficultyOf(p) ? { difficulty: difficultyOf(p)! } : {}) };
 }
 
-/** Mode 2ᵉ FRAPPE (deux armes, LDB 10 l.767-773) : cibles à portée de la main secondaire. */
+/** Mode 2ᵉ FRAPPE (deux armes, LDB 10 l.763-769) : cibles à portée de la main secondaire. */
 function dualAffordance(get: Get, _active: Combatant, target: Combatant): HoverTargeting {
   const s = get();
   const battle = s.battle!;
@@ -777,7 +777,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
     noteApproachMove(active, chargeFrom); // LDB 21 l.27 — événement EN ATTENTE : purgé si la charge est annulée avant le jet
     set({ battle: { ...get().battle!, ...prendreToutLeMouvement(battle, active, echelleDe(get().scene), cat), action: null, preview: null } });
     const elanAvantCharge = spendableAdvantage(get().battle, active);
-    const repondu = declarerLaCharge(get, set, active, target, plan.adv); // LDB 10 l.500
+    const repondu = declarerLaCharge(get, set, active, target, plan.adv); // LDB 10 l.498
     const advGained = spendableAdvantage(get().battle, active) - elanAvantCharge;
     pa = { attackerId: active.id, targetId: target.id, location: null, result: null, fromCharge: true, ...(repondu || definitif ? {} : { chargeUndo: { ...chargeUndo, advGained } }), ...(option.freeManeuverId ? { freeManeuverId: option.freeManeuverId } : {}), ...(option.weaponUid ? { weaponUid: option.weaponUid } : {}) };
   } else {

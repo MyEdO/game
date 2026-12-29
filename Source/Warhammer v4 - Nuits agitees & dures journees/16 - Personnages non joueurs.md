@@ -195,9 +195,9 @@ Thomas est un homme puissant habitué à tout contrôler, que ce soit ses bateau
 | M | CC                                         | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 | 4 | 50                                         | 33 | 53 | 43 | 42 | 41 | 29  | 27  | 43 | 28  | 17 |
 
-**Compétences :** Corps-à-corps (Bagarre) 60, Corps-à-
+**Compétences :** Corps-à-corps (Bagarre) 60, Corps-à-corps (Base) 55, Esquive 56
 
-corps (Base) 55, Esquive 56 **Traits :** Armure (Cuirs) 1, Préjugé (Nobles), Arme (Gourdin) +9, Arme (Cestes) +7
+**Traits :** Armure (Cuirs) 1, Préjugé (Nobles), Arme (Gourdin) +9, Arme (Cestes) +7
 
 ### **Les cultistes**
 

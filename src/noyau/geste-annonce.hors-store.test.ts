@@ -369,7 +369,7 @@ describe('franchir et briser disent leur geste (C9, C9b ; LDB 85 l.160-162 ; LDB
   });
 });
 
-describe('un déplacement forcé par une op se dit par le fait `effet` de l’op (C10, C11 ; LDB 47 l.479, l.517-519 ; VDM 45 l.232)', () => {
+describe('un déplacement forcé par une op se dit par le fait `effet` de l’op (C10, C11 ; LDB 47 l.477, l.513 ; VDM 45 l.230)', () => {
   /** Joue `op` sur Fritz par le Flow de combat de Hans, sur une scène à 1 m par case ; rend la lecture de la tranche du
    *  journal, file d'attente comprise. */
   const jouer = (op: GameOp, autres: Combatant[] = []) => {

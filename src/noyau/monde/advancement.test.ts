@@ -141,7 +141,7 @@ describe('buildAdvancementView — coûts & in-carrière depuis careerLevels.jso
     expect(open!.options.length).toBeGreaterThan(0);
   });
 
-  it('Perception apparaît au Sergent 4e et reste offerte après le Soldat 5e. LDB 08 l.1366 ; CRB 018 l.3189 ; CRB 045 l.25', () => {
+  it('Perception apparaît au Sergent 4e et reste offerte après le Soldat 5e. LDB 08 l.1344 ; CRB 018 l.3189 ; CRB 045 l.25', () => {
     const etat = HORS_COMBAT;
     const perception = (career: string, careerLevel: number, progression?: '5e') =>
       buildAdvancementView(etat, hero({ career, careerLevel, progression, skills: [] }))
@@ -213,7 +213,7 @@ describe('autresCarrieres — le changement de carrière offre les carrières du
   });
 });
 
-describe('buildAdvancementView — Maxi et coût d\'un emplacement « (Au choix) » (LDB 10 l.17-18, l.548 ; LDB 07 l.105)', () => {
+describe('buildAdvancementView — Maxi et coût d\'un emplacement « (Au choix) » (LDB 10 l.17-18, l.546 ; LDB 07 l.105)', () => {
   // Patrouilleur routier Niveau 3 : « Haine (Au choix) » ; FM 30 → Maxi 3.
   const haineAuChoix = (times: number) =>
     buildAdvancementView(ETAT, hero({ career: 'patrouilleur-routier', careerLevel: 3, talents: [{ talentId: 'haine', spec: 'peau-verte', times }] }))

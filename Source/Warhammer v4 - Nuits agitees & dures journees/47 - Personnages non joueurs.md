@@ -121,9 +121,9 @@ Heinrich est originaire de la ville de Stimmingen dans le duché de Falkenhayn, 
 | M | CC                                     | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 | 4 | 44                                     | 35 | 32 | 37 | 67 | 33 | 48  | 48  | 38 | 41  | 12 |
 
-**Talents :** Attirant 2, Lire/Écrire, Noblesse, *Perspicace*, Sens
+**Talents :** Attirant 2, Lire/Écrire, Noblesse, *Perspicace*, Sens aiguisé (Vue), *Vivacité*
 
-aiguisé (Vue), *Vivacité* **Traits :** Arme (Poings) +3
+**Traits :** Arme (Poings) +3
 
 ### **Jean-Luc de Cadent, baron de Grenouille**
 
@@ -186,9 +186,7 @@ Le Doktor Otto Krupp ne s'intéresse pas vraiment à la politique. Il participe 
 
 **Compétences :** Guérison 79, Marchandage 68
 
-**Talents :** Chirurgie, Négociateur, Pansement de fortune, Savoir-vivre (Membres de Guilde), Savoir-vivre (Nobles) **Traits :** Arme (Poings) +2, Armure (Cuirs d'un Doktor
-
-de la Peste) 1
+**Talents :** Chirurgie, Négociateur, Pansement de fortune, Savoir-vivre (Membres de Guilde), Savoir-vivre (Nobles) **Traits :** Arme (Poings) +2, Armure (Cuirs d'un Doktor de la Peste) 1
 
 #### **Le Bourgmestre**
 

@@ -2,9 +2,7 @@
 
 ## <span id="page-122-0" data-folio="120"></span>**Expéditions prévues**
 
-Ce livre présente une sélection de créatures du Vieux Monde à travers les textes de Theodosius « Theo » Schreiber. Celui-ci
-
-détaille les bêtes rencontrées par ses camarades et lui-même au cours de leurs expéditions, avec le point de vue de chaque membre du groupe et les témoignages de citoyens apeurés. Si toutes les informations compilées par Herr Schreiber ne sont pas strictement exactes, elles reflètent les histoires et légendes racontées au sujet de ces créatures.
+Ce livre présente une sélection de créatures du Vieux Monde à travers les textes de Theodosius « Theo » Schreiber. Celui-ci détaille les bêtes rencontrées par ses camarades et lui-même au cours de leurs expéditions, avec le point de vue de chaque membre du groupe et les témoignages de citoyens apeurés. Si toutes les informations compilées par Herr Schreiber ne sont pas strictement exactes, elles reflètent les histoires et légendes racontées au sujet de ces créatures.
 
 Après avoir lu le récit de ces expéditions, vous aurez peut-être envie de partir vous-même à l'aventure. Toutefois, avant d'aller explorer les recoins les plus sauvages et les plus reculés de l'Empire, il est important de bien se préparer.
 

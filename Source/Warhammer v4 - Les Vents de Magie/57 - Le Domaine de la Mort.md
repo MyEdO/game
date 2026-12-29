@@ -269,9 +269,7 @@ Vous imprégnez une cible ou vous-même d'une vitesse surnaturelle. La cible peu
 
 **Durée :** (Bonus de Force Mentale) Rounds
 
-Vous confectionnez un voile composé de brins fins de *Shyish*. Gagnez +(Bonus de Force Mentale) PA à toutes les Localisations, et le Trait de créature *Peur (1)* (voir **WFJDR**, page 341). Pour chaque +2 DR, vous pouvez
-
-augmenter l'Indice de Peur de 1.
+Vous confectionnez un voile composé de brins fins de *Shyish*. Gagnez +(Bonus de Force Mentale) PA à toutes les Localisations, et le Trait de créature *Peur (1)* (voir **WFJDR**, page 341). Pour chaque +2 DR, vous pouvez augmenter l'Indice de Peur de 1.
 
 #### **Vol de vie**
 

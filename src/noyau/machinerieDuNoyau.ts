@@ -144,7 +144,7 @@ export interface MachinerieDuNoyau {
   /** Balayage (Frappe Mortelle, LDB 14 l.9) : enchaîne l'attaque sur une cible adjacente (ouvre une
    *  modale d'attaque standard) ; borné à BCC enchaînements. */
   frapperEnBalayage: (targetId: IdDeCombattant) => void;
-  /** Maniement de deux armes (LDB 10 l.767-773) : 2ᵉ frappe (main secondaire) contre la cible choisie. */
+  /** Maniement de deux armes (LDB 10 l.763-769) : 2ᵉ frappe (main secondaire) contre la cible choisie. */
   frapperDeLaSecondeArme: (targetId: IdDeCombattant) => void;
   /** Guérison (LDB 09-Compétences) — ouvre la modale de soin EN COMBAT (soi/allié adjacent). */
   ouvrirLaGuerison: (targetId: IdDeCombattant, voulu?: SoinPret) => void;

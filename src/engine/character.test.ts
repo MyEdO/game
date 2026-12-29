@@ -435,7 +435,7 @@ describe('createHero — applique compétences et talents raciaux', () => {
   });
 });
 
-describe('createHero — sorts de Magie mineure par id (LDB 10 l.715)', () => {
+describe('createHero — sorts de Magie mineure par id (LDB 10 l.711)', () => {
   const sorcier = (sortsChoisis: string[]) => createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'sorcier', label: 'S', seed: 3, careerTalent: { id: 'magie-mineure' }, sortsChoisis }, cat);
   it('un sort mineur choisi est appris par son id', () => {
     expect(sorcier(['alerte']).spells).toContain('alerte');
@@ -471,7 +471,7 @@ describe('createHero — Trait racial + Taille par talent (#572)', () => {
   });
 });
 
-describe('createHero — Signe astral à Talent non désigné (ADE II 19 l.168)', () => {
+describe('createHero — Signe astral à Talent non désigné (ADE II 19 l.164)', () => {
   it('Les Deux Bœufs : le Métier choisi à l’adresse de l’op du signe désigne le Talent octroyé', () => {
     const hero = createHero({ idNeuf: idsDeTest,
       speciesId: REIK, careerId: 'soldat', label: 'T', seed: 3, espece: sansTirage(REIK),
@@ -570,7 +570,7 @@ describe('createHero — les Possessions du premier Échelon, argent, valeur et 
   const heros = (careerId: string, speciesId = REIK, seed = 4) => createHero({ idNeuf: idsDeTest, speciesId, careerId, label: 'T', seed }, cat);
   const bourse = (h: Combatant) => h.items!.filter((i) => i.trappingId === 'bourse');
 
-  it('le Marchand porte dans sa Bourse les 3d10 pistoles d’argent de son Échelon (LDB 08 l.417)', () => {
+  it('le Marchand porte dans sa Bourse les 3d10 pistoles d’argent de son Échelon (LDB 08 l.407)', () => {
     for (const seed of [1, 2, 3]) {
       const sacs = bourse(heros('marchand', REIK, seed));
       const pistoles = toBrass(sacs[0].money!) / 12;
@@ -578,14 +578,14 @@ describe('createHero — les Possessions du premier Échelon, argent, valeur et 
     }
   });
 
-  it('le Noble porte des bijoux valant 3d10 couronnes d’or, au prix tiré (LDB 08 l.961)', () => {
+  it('le Noble porte des bijoux valant 3d10 couronnes d’or, au prix tiré (LDB 08 l.945)', () => {
     const bijoux = heros('noble').items!.filter((i) => i.trappingId === 'bijoux');
     expect(bijoux).toHaveLength(1);
     const p = bijoux[0].valeurDeMarche!;
     expect([p.silver, p.brass, p.gold >= 3 && p.gold <= 30], String(p.gold)).toEqual([0, 0, true]);
   });
 
-  it('le Tueur porte la mention « Honte », sous sa nature (LDB 08 l.1470)', () => {
+  it('le Tueur porte la mention « Honte », sous sa nature (LDB 08 l.1448)', () => {
     expect(heros('tueur', 'nains').mentions).toEqual([{ nature: 'intangible', label: 'Honte', nombre: 1 }]);
   });
 

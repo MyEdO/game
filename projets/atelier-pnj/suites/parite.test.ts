@@ -246,7 +246,7 @@ describe('Traits, Talents et Augm. de Caractéristique d’un profil du bestiair
     expect(ent.combat?.talents).toEqual([max > 1 ? { id, times: max } : { id }]);
   });
 
-  it('la mort que prédit un Talent de Destinée se saisit à son nom et s’imprime avec lui (LDB 10 l.315 ; MyEdO/game#1621)', () => {
+  it('la mort que prédit un Talent de Destinée se saisit à son nom et s’imprime avec lui (LDB 10 l.313 ; MyEdO/game#1621)', () => {
     const racine = page();
     choisir(racine, 'profil', profilDEspece);
     presser(racine, 'onglet', 'talents');

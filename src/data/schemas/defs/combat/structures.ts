@@ -1,5 +1,5 @@
 import { nommerChamps } from '../../grammaire/meta';
-/** ADE II 26-29 ; AA ; AA 76 l.19-84 ; ADE II ; ADE II 89 ; AA 119-120 */
+/** ADE II 26-29 ; AA ; AA 76 l.17-82 ; ADE II ; ADE II 89 ; AA 119-120 */
 import { z } from 'zod';
 import { couvertDifficultySchema } from '../../grammaire/valeurs/difficulte';
 import { sizeCategorySchema } from '../../grammaire/valeurs/profil';
@@ -21,7 +21,7 @@ const doc = document(
     char: nommerChamps(z.strictObject({ BE: z.number(), B: z.number() }), { BE: { label: 'Bonus d’Endurance' }, B: { label: 'Blessures' } }),
     /** ADE II 26-29 */
     traits: z.array(ref('trait')),
-    /** AA ; AA 76 l.21-45 ; ADE II */
+    /** AA ; AA 76 l.19-43 ; ADE II */
     enc: z.number().optional(),
     encLimit: z.number().optional(),
     couvertPenalty: couvertDifficultySchema.optional(),

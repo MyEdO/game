@@ -1,7 +1,7 @@
 /**
  * BIJECTION couvert ⇄ Difficulté (`engine/cover.ts`). Le canon dit la même chose deux fois : la table
  * de difficulté du combat nomme le couvert par un ÉTALON d'objet (`LDB 14 l.72/81/86`), le « Tableau
- * des Structures Courantes » par la DIFFICULTÉ qu'un assaillant subit (`AA 76 l.17`, colonne l.21-44).
+ * des Structures Courantes » par la DIFFICULTÉ qu'un assaillant subit (`AA 76 l.15`, colonne l.19-42).
  * Ce fichier verrouille que les deux graphies sont la MÊME échelle : quatre rangs, un pour un.
  */
 import { describe, it, expect } from 'vitest';

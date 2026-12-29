@@ -146,7 +146,7 @@ export function crochetDuSol(get: Get, set: Set): Required<Pick<OpsCtx, 'onLache
 }
 
 /** `c` lâche au sol, à sa case, le bouclier du binôme qu'il tient (`bouclierDuBinome`), et le journal le dit.
- *  ZI 44 l.57 ; #4202 */
+ *  ZI 44 l.55 ; #4202 */
 export function lacherLeBouclierDuBinome(get: Get, set: Set, c: Combatant): void {
   const jeu = get();
   const bouclier = jeu.battle ? bouclierDuBinome(jeu.scene, jeu.battle.combatants, c) : undefined;
@@ -168,7 +168,7 @@ export function ramasserDuSol(get: Get, set: Set, entityId: string, receveurId: 
 }
 
 /** Les objets que le groupe n'a plus en main : ceux qui gisent au sol de la scène, et ceux que tient un autre et qui viennent d'un des siens
- *  (`ItemInstance.provenance`), chacun à sa case. VDM 45 l.209 */
+ *  (`ItemInstance.provenance`), chacun à sa case. VDM 45 l.207 */
 export function objetsPerdus(s: Partial<Pick<Jeu, 'objetsAuSol'>> & Pick<Jeu, 'scene' | 'party'> & Parameters<typeof acteursEnJeu>[0]): { id: string; label: string; pos?: Pt }[] {
   const cat = catalogueDu(s), siens = new Set(s.party.map((h) => h.id));
   const entree = (it: ItemInstance, pos: Pt | undefined) => ({ id: it.uid, label: itemLabel(it, cat), pos });

@@ -1,4 +1,4 @@
-/** Un Sort d'Arcane commun se lance au Domaine de son lanceur, attributs compris. LDB 47 l.309 ; LDB 48 l.203, l.399 */
+/** Un Sort d'Arcane commun se lance au Domaine de son lanceur, attributs compris. LDB 47 l.307 ; LDB 48 l.201, l.397 */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
@@ -111,7 +111,7 @@ describe('Tests d’un sort commun : les modificateurs du Domaine de son lanceur
     return castTestDRModsInconditionnels(mage, kind, { spell: sort(id), sea, env: {} });
   };
 
-  it('Vent de la Lumière : -1 DR (VDM 23 l.29)', () => {
+  it('Vent de la Lumière : -1 DR (VDM 23 l.27)', () => {
     expect([dr('carreau', 'incantation', {}, 'lumiere'), dr('carreau', 'focalisation', {}, 'lumiere')]).toEqual([-1, -1]);
     expect([dr('carreau', 'incantation', {}), dr('carreau', 'incantation', {}, 'metal')]).toEqual([0, 0]);
   });

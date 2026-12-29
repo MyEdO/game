@@ -80,7 +80,7 @@ function setupBattle(heroOver: Partial<Combatant> = {}) {
   };
 }
 
-describe('resolveDualSecond : 2ᵉ attaque du Maniement de deux armes (LDB 10 l.767-773)', () => {
+describe('resolveDualSecond : 2ᵉ attaque du Maniement de deux armes (LDB 10 l.763-769)', () => {
   beforeEach(() => setupBattle());
 
   it('le jet INVERSÉ de la main directrice est tranché à l’ouverture, puis joué tel quel (34 → 43)', () => {
@@ -92,7 +92,7 @@ describe('resolveDualSecond : 2ᵉ attaque du Maniement de deux armes (LDB 10 l.
     expect(attaqueEnCours(banc.getState())?.result?.attackerRoll).toBe(43);
   });
 
-  it('exception Critique, ldb : le jet est le d100 du tableau des Critiques du Coup Critique appliqué (LDB 10 l.773 ; LDB 18 l.53)', () => {
+  it('exception Critique, ldb : le jet est le d100 du tableau des Critiques du Coup Critique appliqué (LDB 10 l.769 ; LDB 18 l.53)', () => {
     const { f1 } = setupBattle(DEUX_ARMES);
     f1.important = true; // LDB 18 l.44 : hors Mort subite
     banc.setState({ ...attaquePosee({ attackerId: 'h', targetId: 'f1', location: 'corps', result: hitRes({ critical: true, critLocation: 'corps' }), dualMode: true } as any) });
@@ -144,7 +144,7 @@ describe('applyAttackResult : defer de l’Avantage de l’attaquant', () => {
   });
 });
 
-describe('−10 à toutes les défenses du dual-wield (LDB 10 l.767-773)', () => {
+describe('−10 à toutes les défenses du dual-wield (LDB 10 l.763-769)', () => {
   it('un défenseur avec le flag pare 10 plus bas (cible) qu’un défenseur sans', () => {
     const { f1 } = setupBattle();
     const withPen = { ...f1, dualStrikeDefensePenalty: -10 } as Combatant;
@@ -168,7 +168,7 @@ const hitRes = (over: Partial<AttackResult> = {}): AttackResult => ({
   woundsLost: 0, location: 'corps', attackerDetail: { roll: 30, target: 50, success: true, sl: 2 }, issue: issueDuCoupDeTest(over.hit ?? true), ...over,
 } as unknown as AttackResult);
 
-/** L'Action « des deux armes » est celle du talent (LDB 10 l.773). */
+/** L'Action « des deux armes » est celle du talent (LDB 10 l.769). */
 const DEUX_ARMES: Partial<Combatant> = { talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] };
 
 describe('chaînage de l’Action « des deux armes »', () => {
@@ -198,7 +198,7 @@ describe('chaînage de l’Action « des deux armes »', () => {
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'h')!.dualStrikeDefensePenalty).toBe(-10);
   });
 
-  it('main touche et TUE la seule cible à portée → aucun « adversaire disponible » (LDB 10 l.773) : pas de 2ᵉ frappe', () => {
+  it('main touche et TUE la seule cible à portée → aucun « adversaire disponible » (LDB 10 l.769) : pas de 2ᵉ frappe', () => {
     const { f1, f2 } = setupBattle(DEUX_ARMES);
     f2.pos = { x: 7, y: 3 }; // hors d'Allonge de la main secondaire
     f1.wounds.current = 8; // dépassement : Mort Subite du figurant (LDB 18 l.46)
@@ -208,12 +208,12 @@ describe('chaînage de l’Action « des deux armes »', () => {
     expect(isOutOfAction(banc.getState().battle!.combatants.find((c) => c.id === 'f1')!), 'pré-requis : la 1re frappe a tué').toBe(true);
     expect(banc.getState().pendingDualStrike).toBeNull();
     const h = banc.getState().battle!.combatants.find((c) => c.id === 'h')!;
-    expect(h.advantage, 'une seule frappe a touché : aucun Avantage (LDB 10 l.773)').toBe(0);
-    expect(h.dualStrikeDefensePenalty, 'les deux armes ont été choisies : −10 aux défenses (LDB 10 l.773)').toBe(-10);
+    expect(h.advantage, 'une seule frappe a touché : aucun Avantage (LDB 10 l.769)').toBe(0);
+    expect(h.dualStrikeDefensePenalty, 'les deux armes ont été choisies : −10 aux défenses (LDB 10 l.769)').toBe(-10);
   });
 });
 
-describe('Avantage : +1 UNIQUE et seulement si les DEUX frappes touchent (LDB 10 l.767-773)', () => {
+describe('Avantage : +1 UNIQUE et seulement si les DEUX frappes touchent (LDB 10 l.763-769)', () => {
   it('les deux touchent → +1 Avantage (pas +1 par frappe)', () => {
     const { h } = setupBattle();
     poserLElan(h, 0);
@@ -239,7 +239,7 @@ describe('Avantage : +1 UNIQUE et seulement si les DEUX frappes touchent (LDB 10
   });
 });
 
-describe('bornage : jamais sur une attaque gratuite / enchaînée (LDB 10 l.767-773 « pour votre Action »)', () => {
+describe('bornage : jamais sur une attaque gratuite / enchaînée (LDB 10 l.763-769 « pour votre Action »)', () => {
   it('attaque d’enchaînement (cleave) avec le talent : pas de pendingDualStrike', () => {
     setupBattle({ talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] as any });
     // Une attaque de balayage (cleave) n'a JAMAIS dualMode (le toggle est masqué si pa.cleave).
@@ -331,7 +331,7 @@ describe('purge du −10 au début du prochain Tour du porteur', () => {
   });
 });
 
-describe('#998 — la 2ᵉ frappe opposée à un défenseur SURFACÉ passe par SA fenêtre (LDB 10 l.773)', () => {
+describe('#998 — la 2ᵉ frappe opposée à un défenseur SURFACÉ passe par SA fenêtre (LDB 10 l.769)', () => {
   it('siège MJ : 2ᵉ frappe résolue en attaquant seul, la fenêtre s’interpose, la fermeture l’applique', () => {
     setupBattle(DEUX_ARMES);
     banc.setState({ net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} } });
@@ -388,7 +388,7 @@ describe('#998 — la 2ᵉ frappe opposée à un défenseur SURFACÉ passe par S
   });
 });
 
-describe('Maniement de deux armes au tir (LDB 10 l.767-773 ; LDB 14 l.136)', () => {
+describe('Maniement de deux armes au tir (LDB 10 l.763-769 ; LDB 14 l.136)', () => {
   const objet = (id: string, uid: string, over: Partial<ItemInstance> = {}): ItemInstance =>
     ({ ...itemFromTrappingById(id, idsDeTest)!, uid, equipped: true, ...over });
 
@@ -531,7 +531,7 @@ describe('Maniement de deux armes au tir (LDB 10 l.767-773 ; LDB 14 l.136)', () 
   });
 });
 
-describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.136 ; AA 46 l.49)', () => {
+describe('Maniement de deux armes de la machine (LDB 10 l.763-769 ; LDB 14 l.136 ; AA 46 l.49)', () => {
   const objet = (id: string, uid: string, over: Partial<ItemInstance> = {}): ItemInstance =>
     ({ ...itemFromTrappingById(id, idsDeTest)!, uid, equipped: true, ...over });
   const g = () => banc.getState();
@@ -589,7 +589,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.136
     expect(e.advantage).toBe(1);
   });
 
-  it('la 2e frappe manque : aucun Avantage (LDB 10 l.773)', () => {
+  it('la 2e frappe manque : aucun Avantage (LDB 10 l.769)', () => {
     arene(ennemiAuTalent(), ...deuxPistolets(), [herosAuto('h1', { x: 5, y: 8 }), herosAuto('h2', { x: 6, y: 8 })], 5);
     jouerLeTour('e');
     expect(coupsPortes('e').map(aTouche)).toEqual([true, false]);
@@ -620,7 +620,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.136
     const seconde = defenseEnCours(g())!;
     expect(seconde.defenderId).toBe('h');
     expect(seconde.suite).toMatchObject({ mode: 'machine', coup: { secondeFrappe: true } });
-    expect(seconde.atk!.roll, 'LDB 10 l.773 : le jet de la 1re frappe, inversé').toBe(reverseRoll(jet));
+    expect(seconde.atk!.roll, 'LDB 10 l.769 : le jet de la 1re frappe, inversé').toBe(reverseRoll(jet));
     g().jetLancer('cascade', idDeLaDefense(g()));
     g().jetImposerLeResultat('cascade', 100, idDeLaDefense(g()));
     g().jetValider('cascade');
@@ -686,7 +686,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.136
   it.each([
     ['la 2e frappe', { size: 'moyenne' as const, deuxArmes: true, suivant: ['h0', { mode: 'machine', coup: { secondeFrappe: true } }] }],
     ['le balayage', { size: 'grande' as const, deuxArmes: false, suivant: ['h1', {}] }],
-  ])('le MJ quitte la table pendant la défense de la 1re frappe : la machine joue %s (LDB 10 l.767-773 ; LDB 85 l.362)', (_, { size, deuxArmes, suivant }) => {
+  ])('le MJ quitte la table pendant la défense de la 1re frappe : la machine joue %s (LDB 10 l.763-769 ; LDB 85 l.362)', (_, { size, deuxArmes, suivant }) => {
     const cibles = [{ x: 6, y: 5 }, { x: 4, y: 5 }].map((pos, i) => mkHero({ id: `h${i}`, pos, wounds: blessuresDeBase(90), weapons: [W(`h${i}-m`, 'main')] }));
     const e = ennemiAuTalent();
     e.size = size;
@@ -727,7 +727,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.136
     expect(aLaMain('e')).toBe(false);
   });
 
-  it('Main ensanglantée de la seule main secondaire, Test réussi : la 2e frappe part, au jet de la 1re inversé (AA 46 l.49 ; LDB 10 l.773)', () => {
+  it('Main ensanglantée de la seule main secondaire, Test réussi : la 2e frappe part, au jet de la 1re inversé (AA 46 l.49 ; LDB 10 l.769)', () => {
     const e = ennemiAuTalent();
     e.handGates = ['secondaire'];
     arene(e, ...deuxPistolets(), [herosAuto('h1', { x: 5, y: 8 }), herosAuto('h2', { x: 6, y: 8 })], 1);

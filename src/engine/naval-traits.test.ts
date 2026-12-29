@@ -275,7 +275,7 @@ describe('Améliorations MSRC 39 (Personnalisation) — MÊME canal que MDG, ent
   });
 });
 
-describe('couvert de pont : la Pénalité de Couvert de la Structure que l’Amélioration installe (MDG 56 l.170, MSRC 39 l.83, MSRC 39 l.107, AA 76 l.17)', () => {
+describe('couvert de pont : la Pénalité de Couvert de la Structure que l’Amélioration installe (MDG 56 l.170, MSRC 39 l.83, MSRC 39 l.107, AA 76 l.15)', () => {
   const LIVRE = { book: 'livre-du-navire-de-test', page: 1 };
   const structure = (id: string, couvertPenalty: 'difficile' | 'tresDifficile') =>
     ({ id, type: 'structures' as const, label: id, kind: 'mur' as const, char: { BE: 1, B: 1 }, traits: [], couvertPenalty, size: 'moyenne' as const, source: LIVRE, maison: 'Taille de test.' });
@@ -306,7 +306,7 @@ describe('couvert de pont : la Pénalité de Couvert de la Structure que l’Am�
   });
 });
 
-describe('couvert de pont : la Pénalité de Couvert propre au type de coque (AA 76 l.17 ; AA 76 l.30-32 ; MDG 56 l.170 ; MSRC 39 l.107)', () => {
+describe('couvert de pont : la Pénalité de Couvert propre au type de coque (AA 76 l.15 ; AA 76 l.28-30 ; MDG 56 l.170 ; MSRC 39 l.107)', () => {
   const { 'structures.json': structuresDuPlatBord, 'naval-traits.json': platBord } = platBordDuLivreDeTest();
   const penalites = { complexe: 'complexe', difficile: 'difficile', intermediaire: 'intermediaire' } as const;
   const CAT = catalogueAvec({

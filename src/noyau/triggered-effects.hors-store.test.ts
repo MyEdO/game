@@ -713,7 +713,7 @@ describe('Test déclenché INLINE : la pénalité d’État lit la Compétence t
   });
 });
 
-/** ZI 15 l.19, l.21 ; LDB 16 l.70 ; MDG 88 l.56 */
+/** ZI 15 l.19 ; LDB 16 l.70 ; MDG 88 l.56 */
 describe('Traits conférés par une attaque, Difficulté portée par l’État', () => {
   const cles = (c: Combatant, w?: Weapon) => effectSourcesOf(c, objetDuTest, w, cat).map((s) => s.key);
   it('un Trait conféré est une source de la touche de l’attaque qui le confère, et d’elle seule', () => {

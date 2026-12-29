@@ -147,7 +147,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       const foes = battementFoes(active, battle, get().catalogue);
       startBattement(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
     },
-    // LDB 10 l.364 ; AA 86 l.51 ; CRB 021 l.199
+    // LDB 10 l.362 ; AA 86 l.51 ; CRB 021 l.199
     tenterDeDistraire: (foeId?: string) => {
       const { battle } = get();
       if (!battle || battle.over || battle.movementUsed > 0) return;
@@ -156,7 +156,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       const foes = distraireFoes(get().scene, active, battle, get().catalogue);
       startDistraire(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
     },
-    // LDB 10 l.306
+    // LDB 10 l.304
     tenterDeDesarmer: (foeId?: string) => {
       const battle = get().battle;
       if (!battle || battle.over || battle.acted) return;

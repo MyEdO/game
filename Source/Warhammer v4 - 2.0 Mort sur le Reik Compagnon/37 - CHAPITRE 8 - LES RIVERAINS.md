@@ -114,9 +114,7 @@ Uwe et ses amis ne se lassent jamais de « cabrioler », selon leur expression, 
 
 **Traits :** Arme (Fleuret) +6
 
-**Possessions :** bijoux d'une valeur de 3d10 CO, fleuret,
-
-habit de cour
+**Possessions :** bijoux d'une valeur de 3d10 CO, fleuret, habit de cour
 
 ### <span id="page-53-0" data-folio="54"></span>**Personne d'importance**
 
@@ -174,15 +172,11 @@ Il peut être difficile de vivre en Bretonnie quand on est une jeune libre-pense
 
 **Talents :** Attirant, Noblesse
 
-**Possessions :** bol, habit de troubadour, magnifique harpe elfique (d'une valeur d'au moins 45 CO, ou plus pour un
-
-collectionneur intéressé), 3d10 sous de cuivre
+**Possessions :** bol, habit de troubadour, magnifique harpe elfique (d'une valeur d'au moins 45 CO, ou plus pour un collectionneur intéressé), 3d10 sous de cuivre
 
 #### ACCROCHE D'AVENTURE : DE VIEILLES RANCUNES
 
-Les Personnages arrivent dans un village ou une petite ville où un bateau-théâtre vient d'accoster. Les saltimbanques étaient en train de préparer leur spectacle quand ils se sont retrouvés encerclés par des villageois en colère déterminés à lyncher un membre de leur troupe. Il peut y avoir plusieurs raisons derrière cela : peut-être que la personne en question est un parieur ou un charlatan qui a mené l'un des citoyens à la ruine, ou peut-être qu'une jeune femme portant un bébé dans les bras confronte l'un des saltimbanques, affirmant qu'il est le père de l'enfant. Les Personnages peuvent reconnaître le saltimbanque en question : ils peuvent l'avoir rencontré précédemment ou
-
-l'avoir croisé à la Schaffenfest de Bögenhafen ; le parieur peut se révéler être Phillipe Descartes (voir **L'Ennemi dans l'Ombre - Campagne**, p. 23).
+Les Personnages arrivent dans un village ou une petite ville où un bateau-théâtre vient d'accoster. Les saltimbanques étaient en train de préparer leur spectacle quand ils se sont retrouvés encerclés par des villageois en colère déterminés à lyncher un membre de leur troupe. Il peut y avoir plusieurs raisons derrière cela : peut-être que la personne en question est un parieur ou un charlatan qui a mené l'un des citoyens à la ruine, ou peut-être qu'une jeune femme portant un bébé dans les bras confronte l'un des saltimbanques, affirmant qu'il est le père de l'enfant. Les Personnages peuvent reconnaître le saltimbanque en question : ils peuvent l'avoir rencontré précédemment ou l'avoir croisé à la Schaffenfest de Bögenhafen ; le parieur peut se révéler être Phillipe Descartes (voir **L'Ennemi dans l'Ombre - Campagne**, p. 23).
 
 Les autorités municipales, si elles existent, ne font rien pour empêcher le lynchage, et les Personnages peuvent tenter de résoudre le problème de manière pacifique (voir *Parler en public*, **WFJDR**, p. 119), ou, s'ils ont eux aussi des raisons d'en vouloir au saltimbanque, ils peuvent se contenter d'assister à la scène en encourageant les villageois. S'ils aident le saltimbanque, ils auront gagné un ami pour la vie, qui pourrait même les aider dans de prochaines aventures.
 
@@ -268,9 +262,7 @@ Les mystérieuses runes, que les Personnages ne verront cependant probablement j
 
 **Talents :** Lire/Écrire, Résistance (Chaos) **Traits :** Arme (Dague) +6, Taille (Petit)
 
-**Possessions :** livre en halfling (*De l'importance de rester à l'écart - Anecdotes sur les Puissances de la Ruine*), nécessaire
-
-d'écriture
+**Possessions :** livre en halfling (*De l'importance de rester à l'écart - Anecdotes sur les Puissances de la Ruine*), nécessaire d'écriture
 
 **Particularités :** peur diffuse
 
@@ -294,9 +286,9 @@ AGRIN « LE SANG DU FLAGELLANT EST CELUI DE SIGMAR » LOSBURG - ZÉLOTE HUMAIN (
 
 **Compétences :** Corps à corps (Fléau) 52, Esquive 34, Guérison 35, Intimidation 41, Intuition 43, Résistance 72, Savoir (Sigmar) 39, Survie en extérieur 53
 
-**Talents :** Destinée (*Par la foi ta vie prolongée, par le doute* 
+**Talents :** Destinée (*Par la foi ta vie prolongée, par le doute ton âme livrée à Morr*), Frénésie
 
-*ton âme livrée à Morr*), Frénésie **Traits :** Arme (Fléau) +8
+**Traits :** Arme (Fléau) +8
 
 **Possessions :** fléau, haillons, petit bocal de pommade pour les blessures cutanées et soigneusement dissimulé
 
@@ -324,7 +316,5 @@ Arborant une attitude étrangement décontractée pour une naine, Kraz, comme el
 
 **Traits :** Arme (Gaffe) +8
 
-**Possessions :** cartes de la rivière, barge échouée (*Attention* 
-
-*en dessous*), gaffe, lampe tempête avec huile
+**Possessions :** cartes de la rivière, barge échouée (*Attention en dessous*), gaffe, lampe tempête avec huile
 

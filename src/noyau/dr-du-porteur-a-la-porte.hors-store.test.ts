@@ -1,7 +1,7 @@
 /**
  * TOUT TEST REÇOIT UNE FOIS LES DR DE SON PORTEUR (#6808), par quelque voie que son dé naisse et quel que soit son
- * porteur : la part de toute issue (LDB 85 l.154 ; MDG 41 l.87 ; MDG 82 l.17) et celle d'une réussite (LDB 10 l.19 ;
- * MDG 41 l.83). Chaque cas compare le porteur à son jumeau sans DR, au même dé.
+ * porteur : la part de toute issue (LDB 85 l.154 ; MDG 41 l.85 ; MDG 82 l.17) et celle d'une réussite (LDB 10 l.19 ;
+ * MDG 41 l.81). Chaque cas compare le porteur à son jumeau sans DR, au même dé.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -163,7 +163,7 @@ describe('chaque jet d’un coup, au 4e', () => {
     expect([t.success, t.sl, t.isDouble]).toEqual([true, dr, true]);
   });
 
-  it('la chanson qui veut un Corps à corps réussi n’ajoute rien au raté (MDG 41 l.83)', () => {
+  it('la chanson qui veut un Corps à corps réussi n’ajoute rien au raté (MDG 41 l.81)', () => {
     const chanson = (nu: boolean, de: number) => {
       const a = porteur('corps-a-corps', {}, true); const d = adversaire();
       engager(a, d);

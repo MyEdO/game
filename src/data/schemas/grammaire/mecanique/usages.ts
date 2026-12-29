@@ -50,7 +50,7 @@ export const autourDuLanceurSchema = nommerChamps(z.strictObject({
 /** Le Flow que joue le symptôme d'une maladie : son `contractDisease` sans maladie vise la sienne (régime `maladieDuSymptome`). */
 export const flowDuSymptomeSchema: z.ZodType<FlowAuteur> = mecaniqueDe({ maladieDuSymptome: 'admis' }).flow;
 /** La perte d'une Localisation par une maladie : Test quotidien, conséquences à la Localisation et à la perte, symptômes de la
- *  Localisation. LDB 20 l.176 ; CRB 039 l.179-181 */
+ *  Localisation. LDB 20 l.170 ; CRB 039 l.179-181 */
 export const perteLocaliseeSchema = nommerChamps(z.strictObject({
   test: noeudTestFixe(flowSchema, { echecSeulServi: 'plat' }),
   aLaLocalisation: luSansStore(flowDuSymptomeSchema).optional(),
@@ -70,13 +70,13 @@ export const perteLocaliseeSchema = nommerChamps(z.strictObject({
  *  combat comme en scène, et son Test
  *  porte des voies au choix. #2967 #5676 */
 export const flowDeConsommableSchema: z.ZodType<FlowDeConsommableAuteur> = mecaniqueDe({ ...REGIMES_DES_HEROS_VISES, opsDuWalkerDeCombat: 'admis', opsDifferees: 'admis', voiesDuTest: 'admis', dureeDeLaSource: 'admis' }).flow;
-/** MSRC 09 l.7-23 ; ZI 47 l.21 */
+/** MSRC 09 l.7-23 ; ZI 47 l.19 */
 export const preparationDObjetSchema = nommerChamps(z.strictObject({
   id: preparationSchema,
   consumable: flowDeConsommableSchema.optional(),
   consumableDuration: consumableDurationSchema.optional(),
   dose: periodeDeDoseSchema.optional(),
-  /** ZI 47 l.153 */
+  /** ZI 47 l.151 */
   dosesParUsage: z.number().int().min(1).optional(),
 }), {
   id: { label: 'Préparation' },

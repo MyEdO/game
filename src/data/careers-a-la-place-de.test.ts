@@ -2,7 +2,7 @@
  * #3908 L2 — les carrières qu'un tirage au Tableau des Classes et Carrières aléatoires permet de prendre à la place
  * de la carrière tirée (`careers[].aLaPlaceDe`), bornées à leurs espèces (`especesALaPlaceDe`), à la race de la
  * carrière (`races`) et à sa règle optionnelle (`gatedByRule`) : Middenheim 54 l.11 ; AA 24 l.23-28 ; VDM 14 l.11,
- * VDM 14 l.27 ; ADE I 40 l.9-11 ; LDB 08 l.1672, l.2290, l.2355.
+ * VDM 14 l.27 ; ADE I 40 l.9-11 ; LDB 08 l.1640, l.2240, l.2301.
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { findCareerById, findSpeciesById, offreDuJet, substitutionsDe, varianteDe } from '.';

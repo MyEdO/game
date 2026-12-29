@@ -704,15 +704,15 @@ Autrement dit : chaque fois qu'un personnage *réussit* un test utilisant une Co
 | Talent | Compétence liée | Effet supplémentaire notable |
 |--------|----------------|------------------------------|
 | Attirant | Charme (envers ceux qui vous trouvent attirant) | Sur réussite, choisir entre DR du jet ou chiffre des unités (`LDB 10 l.89`) |
-| Ergoteur | Charme (débattre) | Sur réussite, choisir entre DR ou chiffre des unités (`LDB 10 l.411`) |
-| Coopératif | Compétences sociales (envers un supérieur) | Sur réussite, choisir entre DR ou chiffre des unités (`LDB 10 l.263`) |
-| Maîtrise des Dés | Pari / Escamotage (jeux de dés) | Sur réussite, choisir entre DR ou chiffre des unités (`LDB 10 l.759`) |
-| Grand Orateur | Charme (parler en public) | Bonus de DR = niveaux du Talent à tout Test de Charme en public (`LDB 10 l.520`) |
-| Menaçant | Intimidation | Bonus de DR = niveaux du Talent (`LDB 10 l.787`) |
+| Ergoteur | Charme (débattre) | Sur réussite, choisir entre DR ou chiffre des unités (`LDB 10 l.409`) |
+| Coopératif | Compétences sociales (envers un supérieur) | Sur réussite, choisir entre DR ou chiffre des unités (`LDB 10 l.261`) |
+| Maîtrise des Dés | Pari / Escamotage (jeux de dés) | Sur réussite, choisir entre DR ou chiffre des unités (`LDB 10 l.755`) |
+| Grand Orateur | Charme (parler en public) | Bonus de DR = niveaux du Talent à tout Test de Charme en public (`LDB 10 l.518`) |
+| Menaçant | Intimidation | Bonus de DR = niveaux du Talent (`LDB 10 l.783`) |
 | Artilleur | Test étendu de rechargement Poudre noire | Ajoute un DR = niveau du Talent à chaque test du test étendu (`LDB 10 l.62`) |
-| Feinte | Corps à corps (Escrime) pour la Feinte | Si réussi, ajoute le DR de la Feinte à l'attaque suivante contre la même cible (`LDB 10 l.453`) |
+| Feinte | Corps à corps (Escrime) pour la Feinte | Si réussi, ajoute le DR de la Feinte à l'attaque suivante contre la même cible (`LDB 10 l.451`) |
 | Bonnes Jambes | Athlétisme (Saut) | Ajoute niveau du Talent au DR (`LDB 10 l.123`) |
-| Infatigable | Tests opposés de Force | Ajoute niveaux au DR dans les tests opposés de Force (`LDB 10 l.605`) |
+| Infatigable | Tests opposés de Force | Ajoute niveaux au DR dans les tests opposés de Force (`LDB 10 l.603`) |
 
 **Remarque** : le mécanisme « choisir entre DR du jet ou chiffre des unités » (Attirant, Ergoteur, Coopératif, Maîtrise des Dés) est une forme d'amplification de DR conditionnelle — il ne remplace pas la relance ou l'inversion, mais permet de lire le dé différemment sur une réussite.
 
@@ -721,13 +721,13 @@ Autrement dit : chaque fois qu'un personnage *réussit* un test utilisant une Co
 - `LDB 10 l.62` — Artilleur : Test étendu rechargement
 - `LDB 10 l.89` — Attirant : DR ou chiffre des unités
 - `LDB 10 l.123` — Bonnes Jambes : +DR Saut
-- `LDB 10 l.263` — Coopératif : DR ou chiffre des unités (social/supérieur)
-- `LDB 10 l.411` — Ergoteur : DR ou chiffre des unités (débattre)
-- `LDB 10 l.453` — Feinte : DR de la feinte ajouté à l'attaque
-- `LDB 10 l.520` — Grand Orateur : +DR en public
-- `LDB 10 l.605` — Infatigable : +DR Force opposée
-- `LDB 10 l.759` — Maîtrise des Dés : DR ou chiffre des unités
-- `LDB 10 l.787` — Menaçant : +DR Intimidation
+- `LDB 10 l.261` — Coopératif : DR ou chiffre des unités (social/supérieur)
+- `LDB 10 l.409` — Ergoteur : DR ou chiffre des unités (débattre)
+- `LDB 10 l.451` — Feinte : DR de la feinte ajouté à l'attaque
+- `LDB 10 l.518` — Grand Orateur : +DR en public
+- `LDB 10 l.603` — Infatigable : +DR Force opposée
+- `LDB 10 l.755` — Maîtrise des Dés : DR ou chiffre des unités
+- `LDB 10 l.783` — Menaçant : +DR Intimidation
 
 **Voir aussi** : [Degrés de Réussite (DR)](#degrés-de-réussite-dr), [Tests étendus](#tests-étendus)
 **Implémente :** [État calculé](../implemente.generated.md#4eteststalents-lies-a-un-test-bonus-de-dr)
@@ -744,26 +744,26 @@ Talents concernés (LDB 10) :
 
 | Talent | Compétence(s) | Condition | Plafond DR |
 |--------|--------------|-----------|-----------|
-| Chat de Gouttière | Discrétion (Urbaine) | Test raté → inverser si succès | Aucun plafond mentionné (`LDB 10 l.176`) |
-| Pansement de Fortune | Guérison (avec Bandages, pendant le combat) | Test raté → inverser si succès | +1 DR max (`LDB 10 l.899`) |
-| Pilote | Ramer / Voile (eaux dangereuses) | Test raté → inverser si succès | +1 DR max (`LDB 10 l.966`) |
-| Pharmacologie | Métier (Apothicaire) | Test raté → inverser si succès | Aucun plafond mentionné (`LDB 10 l.950`) |
-| Noctambule | Résistance à l'alcool | Test raté → inverser si succès | Aucun plafond mentionné (`LDB 10 l.834`) |
-| Lecture Rapide | Recherche | Test raté → inverser si succès | Aucun plafond mentionné (`LDB 10 l.635`) |
+| Chat de Gouttière | Discrétion (Urbaine) | Test raté → inverser si succès | Aucun plafond mentionné (`LDB 10 l.174`) |
+| Pansement de Fortune | Guérison (avec Bandages, pendant le combat) | Test raté → inverser si succès | +1 DR max (`LDB 10 l.895`) |
+| Pilote | Ramer / Voile (eaux dangereuses) | Test raté → inverser si succès | +1 DR max (`LDB 10 l.962`) |
+| Pharmacologie | Métier (Apothicaire) | Test raté → inverser si succès | Aucun plafond mentionné (`LDB 10 l.946`) |
+| Noctambule | Résistance à l'alcool | Test raté → inverser si succès | Aucun plafond mentionné (`LDB 10 l.830`) |
+| Lecture Rapide | Recherche | Test raté → inverser si succès | Aucun plafond mentionné (`LDB 10 l.633`) |
 
-> « Quand vous utilisez Discrétion (Urbaine), vous pouvez inverser le lancer de n'importe quel Test raté si cela entraîne un Succès. » — `LDB 10 l.176` (Chat de Gouttière)
+> « Quand vous utilisez Discrétion (Urbaine), vous pouvez inverser le lancer de n'importe quel Test raté si cela entraîne un Succès. » — `LDB 10 l.174` (Chat de Gouttière)
 
-> « Si vous ratez un Test de Guérison quand vous utilisez des Bandages, vous pouvez inverser le résultat si cela entraîne un succès ; cependant, si vous le faites, vous ne pouvez pas obtenir plus de +1 DR. » — `LDB 10 l.899` (Pansement de Fortune)
+> « Si vous ratez un Test de Guérison quand vous utilisez des Bandages, vous pouvez inverser le résultat si cela entraîne un succès ; cependant, si vous le faites, vous ne pouvez pas obtenir plus de +1 DR. » — `LDB 10 l.895` (Pansement de Fortune)
 
 **Note de cohérence** : le plafond à +1 DR ne s'applique qu'à Pansement de Fortune et Pilote, qui précisent explicitement « car vous vous concentrez sur la vitesse plutôt que sur la précision ». Pour les autres Talents (Chat de Gouttière, Pharmacologie, Noctambule, Lecture Rapide), le DR calculé normalement après inversion s'applique.
 
 **Sources RAW** :
-- `LDB 10 l.176` — Chat de Gouttière
-- `LDB 10 l.635` — Lecture Rapide
-- `LDB 10 l.834` — Noctambule
-- `LDB 10 l.899` — Pansement de Fortune
-- `LDB 10 l.950` — Pharmacologie
-- `LDB 10 l.966` — Pilote
+- `LDB 10 l.174` — Chat de Gouttière
+- `LDB 10 l.633` — Lecture Rapide
+- `LDB 10 l.830` — Noctambule
+- `LDB 10 l.895` — Pansement de Fortune
+- `LDB 10 l.946` — Pharmacologie
+- `LDB 10 l.962` — Pilote
 
 **Voir aussi** : [Relance et inversion du dé](#relance-et-inversion-du-dé)
 **Implémente :** [État calculé](../implemente.generated.md#4etestsinversion-de-de-par-talent-variante-du-rate-reussi)

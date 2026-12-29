@@ -1028,7 +1028,7 @@ function talentEnVue(ref: RefDesignee, note: PlayerText | null, cat: Catalogue):
   };
 }
 
-/** 4c) Les Talents (LDB 06 l.168, l.219 ; LDB 10 l.715) : ceux de race (acquis, « A ou B », tirés, leur
+/** 4c) Les Talents (LDB 06 l.168, l.219 ; LDB 10 l.711) : ceux de race (acquis, « A ou B », tirés, leur
  *  relance, leur utilisation et la Compétence qui se prend à la place de chacun, VDM 20 l.18), le Talent de carrière, puis chaque liste de sorts ou de Prières où un Talent laisse
  *  choisir (`choixDeSortsDuBrouillon`), à son quota : `sorts` celle du Talent de carrière, `sorts/<cle>` celle d'un autre. */
 function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
@@ -1176,7 +1176,7 @@ function choixDeCouleurDesYeux(d: CreatorDraft, cat: Catalogue): RubriqueDeCreat
   ];
 }
 
-/** La prédiction de la mort du héros de `d`, une fois tirée. LDB 10 l.315 ; CRB 021 l.203 */
+/** La prédiction de la mort du héros de `d`, une fois tirée. LDB 10 l.313 ; CRB 021 l.203 */
 function predictionDuBrouillon(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const rangee = destineeDuBrouillon(d, cat)?.rangee;
   return rangee ? [valeur('destinee', { genre: 'destinee', rangee: rangee.id, texte: rangee.desc ?? null, renvoi: renvoyable('effectTableRows', rangee.id, rangee.label ?? rangee.id, cat).renvoi })] : [];
@@ -1192,7 +1192,7 @@ function reglageDeLAge(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
 }
 
 /** 6) L'identité ; le nom d'emprunt de la race s'offre à côté du sien ; la Motivation, quand le modèle en porte une
- *  (`ModeleDeProgression.motivation`) ; la prédiction de sa mort, quand un Talent l'ouvre. LDB 06 l.115-127, l.385-452 ; LDB 10 l.315 ; ADE II 08 l.226 */
+ *  (`ModeleDeProgression.motivation`) ; la prédiction de sa mort, quand un Talent l'ouvre. LDB 06 l.115-127, l.385-452 ; LDB 10 l.313 ; ADE II 08 l.226 */
 function pageDeLIdentite(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const sp = draftSpecies(d, cat);
   const race = sp && documentDeRace(sp.refChar.id, cat);

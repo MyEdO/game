@@ -96,9 +96,7 @@ Un autre petit succès. J'ai coupé plusieurs longs brins de ronces mortes dans 
 
 Ainsi sont les Arts Sombres !
 
-Une journée heureuse ! J'ai enfin mêlé Ghyran au Dhar pour animer un petit bonhommebrindille (mon savoir-faire artisanal s'est amélioré). Je crois que le centre de l'animation a été ce cœur de souris desséché épinglé sur le
-
-bâtonnet du milieu. J'ai fait porter au petit gars des graines d'une pile à une autre pendant un moment avant que son minuscule cœur ne cède. Je me demande si je dois mieux l'attacher la prochaine fois. J'ai eu recours aux compétences d'un vannier pour fabriquer quelque chose en forme de chien ou de loup. Tout en bois mort : des épines pour les dents, des ronces pour la queue, mais avec un cœur de loup dans le panier qui lui sert de poitrail. C'est peut-être un bon chien de garde, mais il n'est pas discret. À mon avis, il grince trop !
+Une journée heureuse ! J'ai enfin mêlé Ghyran au Dhar pour animer un petit bonhommebrindille (mon savoir-faire artisanal s'est amélioré). Je crois que le centre de l'animation a été ce cœur de souris desséché épinglé sur le bâtonnet du milieu. J'ai fait porter au petit gars des graines d'une pile à une autre pendant un moment avant que son minuscule cœur ne cède. Je me demande si je dois mieux l'attacher la prochaine fois. J'ai eu recours aux compétences d'un vannier pour fabriquer quelque chose en forme de chien ou de loup. Tout en bois mort : des épines pour les dents, des ronces pour la queue, mais avec un cœur de loup dans le panier qui lui sert de poitrail. C'est peut-être un bon chien de garde, mais il n'est pas discret. À mon avis, il grince trop !
 
 Les bonhommes-brindilles me divertissent, mais comme serviteurs à proprement parler ? Ou gardes ? Des épouvantails seraient plus appropriés. Leurs articulations pourraient être compliquées à fabriquer et demander du travail. Des boyaux de chats et des nerfs pour les lier ? Les morceaux d'animaux morts attirent Dhar. Un cœur peut-être bien. De chien ou d'humain ? Et pour la tête… un navet ?
 

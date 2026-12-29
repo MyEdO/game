@@ -1,6 +1,6 @@
 /**
  * Une réussite sans que le dé compte le dit au journal, à la fenêtre et à l'hôte texte ; un dé compté ou une réussite
- * achetée ne le dit pas. LDB 85 l.142 ; LDB 10 l.1020 ; CRB 021 l.514 ; LDB 17 l.68
+ * achetée ne le dit pas. LDB 85 l.142 ; LDB 10 l.1016 ; CRB 021 l.514 ; LDB 17 l.68
  */
 import { sourceDeLaGraine } from '../../src/noyau/rollSeam';
 import { describe, expect, it } from 'vitest';
@@ -162,7 +162,7 @@ describe('Résistance (Menace) prise par un joueur ou par l’IA', () => {
     expect([choisir((jeu) => jeu.jetForcerLaReussite('cascadeEnBande', corruptionDue(jeu)!.heroId)), choisir((jeu) => jeu.jetDeciderLIssue('cascadeEnBande', 'reussite', corruptionDue(jeu)!.heroId))]).toEqual([true, false]);
   });
 
-  it('une exposition à la Corruption le dit, et rien n’influe plus sur son issue décidée (LDB 10 l.1016-1020)', () => {
+  it('une exposition à la Corruption le dit, et rien n’influe plus sur son issue décidée (LDB 10 l.1012-1016)', () => {
     const banc = ouvrirLeBanc({ catalogue: CATALOGUES['4e'] });
     banc.setState({ party: [fiche('h', { talents: RESISTANT, fortune: 1 })] });
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', niveau: 'moderee', nature: 'physique', heroId: 'h' }]);

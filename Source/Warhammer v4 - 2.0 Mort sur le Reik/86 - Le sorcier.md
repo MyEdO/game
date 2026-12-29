@@ -70,6 +70,4 @@ Sens de l'orientation, Vivacité **Traits :** Arme (Dague) +4
 
 #### SORTS
 
-**Magie mineure :** *Choc*, *En catimini*, *Lumière*, *Serrure* 
-
-*ouverte*, *Sommeil*
+**Magie mineure :** *Choc*, *En catimini*, *Lumière*, *Serrure ouverte*, *Sommeil*

@@ -382,7 +382,7 @@ export function refusDeLEdition(edition: Coeur, cat: Catalogue): RaisonDuRefus |
 
 /** Les possessions de `h` dont le nombre se tire à son entrée : celles d'un pré-tiré imprimées à quantité aux dés
  *  (`possessionsAuxDes`) ; aucune pour une fiche ou un brouillon, dont les dés sont tombés (`jetsDesDotations`).
- *  EDOC 145 l.378 ; ZI 52 l.3 ; #7589 */
+ *  EDOC 145 l.376 ; ZI 52 l.3 ; #7589 */
 export const possessionsDeLEngagement = (h: HerosEngage, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] =>
   ('pretire' in h ? possessionsAuxDes(garanti(entreeDe('pregens', h.pretire, cat), String(h.pretire), 'pré-tiré')) : []);
 

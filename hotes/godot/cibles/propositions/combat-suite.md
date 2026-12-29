@@ -188,7 +188,7 @@ exemple.
   tombée en cire ; `apresLeDe` du socle sur un échec (« Relancer », « Chance : +1 DR », « Pacte », « Résilience »
   ouvertes), puis la plaque « Résistance » du flux, fermée ici : la raison se lit au survol (« Rien ne
   permet de décider l’issue de ce Test. », `refus.jetFerme.sansIssueOfferte`).
-- Verbes : `jetDeciderLIssue('cascadeEnBande', 'reussite')` (Talent Résistance, LDB 10 l.1016-1020 : le premier Test contre la menace
+- Verbes : `jetDeciderLIssue('cascadeEnBande', 'reussite')` (Talent Résistance, LDB 10 l.1012-1016 : le premier Test contre la menace
   réussit d'office, une fois par séance), `jetRelancer`, `jetAjouterUnDR`, `jetPactiser`, `jetForcerLaReussite`,
   `jetValider` sur `'cascade'` (`src/noyau/flowVerbs.ts`).
 - À valider : la ligne tombée marquée dans la table ; « Résistance » en sixième plaque, à droite de « Résilience » ;
@@ -199,7 +199,7 @@ exemple.
 
 ## test-de-corruption-resistance
 - Le même Test tombé pour un héros doté du Talent Résistance (Corruption) : le Talent nommé à côté du nom, la plaque
-  « Résistance » ouverte en sixième geste (LDB 10 l.1016-1020, `offreDeLIssue`).
+  « Résistance » ouverte en sixième geste (LDB 10 l.1012-1016, `offreDeLIssue`).
 - Verbes : `jetDeciderLIssue('cascadeEnBande', 'reussite')` ; les autres gestes sont ceux de `test-de-corruption-tombe`.
 - À valider : le Talent écrit en étiquette à droite du nom ; Berta dotée du Talent pour l'exemple.
 

@@ -211,7 +211,7 @@ Les sept catégories de Taille et leurs exemples (LDB 85 l.343-355) :
 
 ### Blessures dynamiques (le maximum suit le profil)
 
-**Source :** LDB 06 l.682 ; LDB 10 l.384 ; LDB 48 l.23, l.27.
+**Source :** LDB 06 l.682 ; LDB 10 l.382 ; LDB 48 l.23, l.27.
 
 > « Votre score maximum résulte de vos Caractéristiques et Talents. […] Quand vous gagnez des
 > Augmentations dans vos Caractéristiques et Talents, vos Points de Blessure peuvent, à leur tour,
@@ -286,7 +286,7 @@ Module principal : **`src/engine/characteristics.ts`**
 | `caracDeProfil(c, key)` | Carac. de base + charMods des `liveTraits` (Élite/Coriace…) et des Talents acquis, sans effets volatils |
 | `effectiveChar(c, key)` | Valeur effective : base + passifs permanents + meilleur bonus − pire pénalité des effets magiques actifs — LDB 46 l.122 |
 | `maxWounds(chars, size, traits)` | Blessures d'un profil : `BF + 2×BE + BFM` par Taille, Fabriqué (BF pour BFM), Endurant (+BE avant la Taille) — LDB 06 l.49, LDB 85 l.130/142/393-401 |
-| `effectiveMaxWounds(c)` | Maximum : (`maxWounds` du profil courant à la Taille courante `tailleCourante` + `wounds.ecart`) × 5 sous le Trait Nuée (`isSwarm`, LDB 85 l.253), + `attrMod` de Blessures de tout porteur et des effets — LDB 06 l.682, LDB 10 l.384 |
+| `effectiveMaxWounds(c)` | Maximum : (`maxWounds` du profil courant à la Taille courante `tailleCourante` + `wounds.ecart`) × 5 sous le Trait Nuée (`isSwarm`, LDB 85 l.253), + `attrMod` de Blessures de tout porteur et des effets — LDB 06 l.682, LDB 10 l.382 |
 | `blessuresReconciliees(c)` | Réconciliation : `wounds.max` recalé, Points perdus conservés (plancher 0, part sous 0 dans `perduesSousZero` tant que le courant est 0, éteinte dès qu'il remonte, LDB 48 l.27) — LDB 06 l.682, LDB 48 l.23 ; coutures : fin d'`applyOps`, `applyActiveEffect`, `removeActiveEffects`, spawn d'un porteur né mutant, et toute écriture de l'état (`transitionDuJeu`, chemins `CHEMINS_DES_COMBATTANTS`) |
 | `blessuresPosees(c, maximum?, restantes?)` | Fabrique d'un porteur né : au maximum dérivé (écart 0), ou au B imprimé (écart dans l'unité d'une créature type : (B − attrMod) / 5 sous Nuée − formule, posé à la naissance) |
 | `effectiveArmourAt(c, loc)` | PA effectifs à une localisation : armure portée + PA temporaires des effets magiques actifs |

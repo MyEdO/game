@@ -786,7 +786,7 @@ export const regles = datasetDe<typeof reglesDef>(reglesJson);
 /** Tables numériques de Disponibilité & de Troc (LDB 59 « Faire son marché » p.290-291) — app-owned
  *  éditable ; consommé par `engine/disponibilite` (mêmes références). */
 export const disponibilite = datasetDe<typeof disponibiliteDef>(disponibiliteJson);
-/** Barèmes de la récolte d'une créature, lus par `engine/harvest`. ZI 46 l.27-66, l.125-142 */
+/** Barèmes de la récolte d'une créature, lus par `engine/harvest`. ZI 46 l.25-64, l.123-140 */
 export const recolte = datasetDe<typeof recolteDef>(recolteJson);
 /** Maladie (LDB 20), son id fermé sur l'union générée (`Id<'maladie'>`) ; le cycle vit dans `engine/disease`. */
 export type DiseaseDef = EntreeDe<typeof maladiesDef>;
@@ -821,7 +821,7 @@ export const symptoms = datasetDe<typeof symptomsDef>(symptomsJson);
 export const findSymptomById = (id: string): SymptomData | undefined => entreeDe('symptoms', id, catalogueDuProcessus());
 /** Libellé FR d'un symptôme par son id (repli sur l'id si inconnu). */
 export const symptomLabel = (id: string): PlayerText => dataLabel(findSymptomById(id)?.label, id);
-/** Les paliers de SÉVÉRITÉ d'une instance de symptôme, dans l'ordre CROISSANT (LDB 20 l.157 « (Modéré) »,
+/** Les paliers de SÉVÉRITÉ d'une instance de symptôme, dans l'ordre CROISSANT (LDB 20 l.151 « (Modéré) »,
  *  l.170 « (Grave) ») — SOURCE UNIQUE de l'énumération (canaux `passiveBySeverity`/`difficultyBySeverity`,
  *  atelier du Codex). La LOGIQUE reste keyée par ces ids ; leur AFFICHAGE vit sur le nœud
  *  `symptomSeveritySchema` (`schemas/grammaire/valeurs/enums.ts`), lu par `libelleDeValeur`. */
@@ -1000,7 +1000,7 @@ export const contrebande = datasetDe<typeof contrebandeDef>(contrebandeJson);
  *  (`src/noyau/worldMap.ts`). `port`/`marche` y donnent le libellé, l'icône et le fond par défaut du port et du
  *  marché d'un lieu, qui gardent leur propre schéma riche — id STABLE → libellé/icône d'affichage du hub de lieu. */
 export const lieuxServices = datasetDe<typeof lieuxServicesDef>(lieuxServicesJson);
-/** Chanson de marins (MDG 41 l.69-99), payload du Talent Chanson de marin ; ses ops jouées par `chanterLaChanson`
+/** Chanson de marins (MDG 41 l.67-97), payload du Talent Chanson de marin ; ses ops jouées par `chanterLaChanson`
  *  (`noyau/combat/gestes/equipage`). */
 export type SeaShantyData = EntreeDe<typeof seaShantiesDef>;
 export const seaShanties = datasetDe<typeof seaShantiesDef>(seaShantiesJson);

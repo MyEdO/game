@@ -148,8 +148,8 @@
             "kind": "blocs",
             "sec": "l-e-trait-d-u-peintre",
             "secOcc": 1,
-            "b0": 5,
-            "b1": 5,
+            "b0": 4,
+            "b1": 4,
             "sum": "1943837d1bc97ac6"
           }
         ]
@@ -289,8 +289,8 @@
             "kind": "blocs",
             "sec": "le-crepuscule",
             "secOcc": 1,
-            "b0": 8,
-            "b1": 8,
+            "b0": 7,
+            "b1": 7,
             "sum": "3a1ec92f94af0e96"
           }
         ]
@@ -422,7 +422,7 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 43,
-        "note": "ADE II 19 l.142"
+        "note": "ADE II 19 l.138"
       }
     },
     {
@@ -721,8 +721,8 @@
             "kind": "blocs",
             "sec": "la-chevre-sauvage",
             "secOcc": 1,
-            "b0": 6,
-            "b1": 7,
+            "b0": 5,
+            "b1": 6,
             "sum": "1fee23737d4bbb72"
           }
         ]
@@ -915,7 +915,7 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 47,
-        "note": "ADE II 19 l.336"
+        "note": "ADE II 19 l.330"
       }
     },
     {
@@ -943,7 +943,7 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 47,
-        "note": "ADE II 19 l.336"
+        "note": "ADE II 19 l.330"
       }
     },
     {
@@ -971,7 +971,7 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 47,
-        "note": "ADE II 19 l.336"
+        "note": "ADE II 19 l.330"
       }
     },
     {
@@ -999,7 +999,7 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 47,
-        "note": "ADE II 19 l.336"
+        "note": "ADE II 19 l.330"
       }
     }
   ]

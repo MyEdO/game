@@ -323,9 +323,9 @@ const baseDEntiteSchema = nommerChamps(z.strictObject({
       optionals: listeSansCle(z.array(optionalDeSceneSchema)).optional(),
       /** Sorts choisis par l'auteur (`sortsDuPnj`, `engine/sortsDuPnj.ts`). #3715 */
       spells: refs('spell').optional(),
-      /** Caractéristiques aléatoires au spawn (`LDB 77 l.109`). */
+      /** Caractéristiques aléatoires au spawn (`LDB 77 l.107`). */
       randomChars: z.boolean().optional(),
-      /** Graine du tirage de `randomChars` (LDB 77 l.109). MyEdO/game#5815 */
+      /** Graine du tirage de `randomChars` (LDB 77 l.107). MyEdO/game#5815 */
       graineDuTirage: z.number().int().optional(),
       skills: listeSansCle(z.array(competenceChiffreeSchema)).optional(),
       /** Talents d'auteur posés par-dessus ceux du profil, à leur rang (LDB 10 l.9). MyEdO/game#5815 */
@@ -940,7 +940,7 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
   zoneJouable: rectDeCasesSchema.optional(),
   /** Le décor du dehors semé hors de `zoneJouable` (`sceneEnJeu`). MyEdO/game#6459 */
   lisiere: ref('lisiere').optional(),
-  /** Lue par les attributs de Domaine (LDB 48 l.688) et la Condition `environnement`. */
+  /** Lue par les attributs de Domaine (LDB 48 l.686) et la Condition `environnement`. */
   environment: environnementDeSceneSchema.optional(),
   /** Ses milieux, à la place de ceux de son lieu sur la carte (`milieuxDuPorteur`). CRB 115 l.292 */
   milieux: refs('milieu', { min: 1 }).optional(),

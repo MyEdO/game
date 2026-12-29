@@ -919,11 +919,11 @@
     "run": "jouerLeGesteOffert",
     "candidates": "gestes-offerts",
     "coutAction": "action",
-    "maison": "MSRC 10 l.115 : le livre ne dit pas ce que coûte le Test en combat ; il prend l’Action, comme un État se retire (LDB 16 l.66).",
+    "maison": "MSRC 10 l.113 : le livre ne dit pas ce que coûte le Test en combat ; il prend l’Action, comme un État se retire (LDB 16 l.66).",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 14,
-      "note": "MSRC 10 l.115"
+      "note": "MSRC 10 l.113"
     },
     "rendu": null
   },
@@ -1027,7 +1027,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 136,
-      "note": "LDB 10 l.358"
+      "note": "LDB 10 l.356"
     },
     "rendu": null
   },
@@ -1052,7 +1052,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 135,
-      "note": "LDB 10 l.306"
+      "note": "LDB 10 l.304"
     },
     "rendu": null
   },

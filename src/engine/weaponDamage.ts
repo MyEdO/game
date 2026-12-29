@@ -159,7 +159,7 @@ export interface WeaponContext {
   harpoonRopeCut?: boolean;
   /** AA 53 l.11, AA 57 l.46, AA 59 l.7 */
   maniement?: ManiementRetenu;
-  /** AA 78 l.15 ; ZI 44 l.57 */
+  /** AA 78 l.15 ; ZI 44 l.55 */
   sansEquipe?: boolean;
   /** Celui que l'arme frappe, dont les Groupes ouvrent les `contre`. EER 010 l.539 ; EER 010 l.579 ; EER 093 l.33 */
   cible?: PorteurDeGroupes;
@@ -175,7 +175,7 @@ export interface WeaponContext {
   atoutsReleves?: readonly QualityRef[];
 }
 
-/** AA 78 l.15 ; ZI 44 l.57 */
+/** AA 78 l.15 ; ZI 44 l.55 */
 export function sansEquipe(presents: number): boolean {
   return presents <= 1;
 }
@@ -195,7 +195,7 @@ export function retraitsDits(
 /** `w` sous la conséquence `c` d'un maniement ou d'un tir sans équipe : ses qualités de même id remplacées par
  *  `qualites`, ses retraits (`removedQualities`, `removedTypes`) étendus, ses Dégâts décalés de `damageBonus` ; `w` tel
  *  quel sans conséquence. Le DR de `c` pèse sur le Test (`attackModifiers`). AA 53 l.11 ; AA 57 l.46 ; AA 59 l.7 ;
- *  AA 78 l.15 ; ZI 44 l.57 ; LDB 62 l.137 ; CRB 086 l.19 ; CRB 086 l.98 */
+ *  AA 78 l.15 ; ZI 44 l.55 ; LDB 62 l.137 ; CRB 086 l.19 ; CRB 086 l.98 */
 export function armeSousLaConsequence(w: Weapon, c: ConsequenceDeManiement | undefined): Weapon {
   if (!c || (!c.qualities?.length && !c.removeQualities?.length && !c.removeType && !c.damageBonus)) return w;
   const remplacees = c.qualities ?? [];
@@ -226,7 +226,7 @@ function sEmploieImprovisee(w: Weapon, ctx: WeaponContext | undefined, cat: Cata
 }
 
 /** L'arme employée `arme` dans le contexte `ctx`, et ce que son porteur en change. LDB 62 l.58/133/137/145/174/182/186 ;
- *  AA 53 l.11 ; AA 53 l.23 ; AA 57 l.46 ; AA 59 l.7 ; ADE II 12 l.75 ; AA 78 l.15 ; ZI 44 l.57 ; CRB 086 l.19 ; CRB 086 l.23 ; CRB 086 l.27 ; CRB 086 l.31 ;
+ *  AA 53 l.11 ; AA 53 l.23 ; AA 57 l.46 ; AA 59 l.7 ; ADE II 12 l.75 ; AA 78 l.15 ; ZI 44 l.55 ; CRB 086 l.19 ; CRB 086 l.23 ; CRB 086 l.27 ; CRB 086 l.31 ;
  *  CRB 021 l.302, l.640 ; EER 010 l.539 ; EER 010 l.579 ; EER 093 l.33 ; DPG 21 l.179 */
 export function effectiveWeapon(arme: Weapon, ctx: WeaponContext | undefined, cat: Catalogue = catalogueDuProcessus()): Weapon {
   const employee = armeEmployee(arme, ctx, cat);

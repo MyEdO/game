@@ -293,7 +293,7 @@ export function stepPsych(kind: string, indice: number | string): PlayerText {
   return t('step.psychIndice', { kind: t(kind === PSY.terreur ? 'step.terreur' : 'step.peur'), indice });
 }
 
-/** « {compétence} · Sans Peur » : la RANGÉE dont le Test est allégé par Sans Peur (Ennemi). LDB 10 l.1051 */
+/** « {compétence} · Sans Peur » : la RANGÉE dont le Test est allégé par Sans Peur (Ennemi). LDB 10 l.1047 */
 export function stepSansPeur(skill: PlayerText, cat: Catalogue = catalogueDuProcessus()): PlayerText {
   return t('step.sansPeur', { skill, talent: sansPeurLabel(cat) });
 }
@@ -417,7 +417,7 @@ export function surfaceDuChoix(get: Get<Jeu>, porteurId: string | undefined): bo
 }
 
 /** Un JET de `porteurId` se surface aussi quand un siège humain peut le faire relancer (`payeurHumain`) : il s'ouvre à sa fenêtre.
- *  LDB 48 l.197 */
+ *  LDB 48 l.195 */
 export const surfaceDuJet = (get: Get<Jeu>, porteurId: string | undefined): boolean => surfaceOf(get, porteurId) || !!payeurHumain(get(), porteurId);
 
 /** Le jeu `s` jette-t-il sans fenêtre les dés qui ne sont à aucun personnage (`ReglageDuTour.desDuMondeDOffice`), sans meneur pour les
@@ -1799,7 +1799,7 @@ export function tableStepDone(spec: TableSpec, result: CascadeTableResult, cat: 
   return step && tableStepPosee(step, spec.table, result, cat) as BuiltCascadeStep;
 }
 
-/** Le genre de l'étape de GARDE « deux jets, en garder un » (`gardeDeDeuxJets`). MSRC 61 l.183 */
+/** Le genre de l'étape de GARDE « deux jets, en garder un » (`gardeDeDeuxJets`). MSRC 61 l.181 */
 export const DEUX_JETS = 'deuxJets';
 
 /** Les deux jets d'une garde à table, tirés au montage par la porte. */
@@ -1831,7 +1831,7 @@ export function plusBas(_get: Get, _etape: unknown, [a, b]: readonly [{ roll: nu
  * `cascade.ts`), puis offerts en `choix` à `choisit` ; la politique du `kind` doublé pose le `defaultChoice` (à dé nu :
  * `plusHaut`). `inverse` : le second jet d'une table est le premier, chiffres inversés. `impose` : la garde que la règle impose au lieu du choix, l'étape née tranchée à son jet (`chosen`). L'applicateur
  * (`TABLES.appliers`) insère l'étape doublée déjà tirée au jet gardé. Un `forcedRoll` déjà présent au montage : pas de
- * garde, l'étape doublée telle quelle. MSRC 61 l.183 ; CRB 021 l.141 ; CRB 086 l.304 ; ADE II 21 l.246
+ * garde, l'étape doublée telle quelle. MSRC 61 l.181 ; CRB 021 l.141 ; CRB 086 l.304 ; ADE II 21 l.246
  */
 export function gardeDeDeuxJets(get: Get, etape: TableSpec | DieStepSpec, choisit: string, { impose, inverse = false }: { impose?: GardeImposee; inverse?: boolean } = {}): BuiltCascadeStep | undefined {
   if ('spec' in etape) {
@@ -1877,7 +1877,7 @@ export const GENRES_D_ETAPE = [DEUX_JETS] as const;
 export const TABLES = {
   appliers: {
     /** Trace les deux jets, le gardé et l'écarté, puis insère l'étape doublée DÉJÀ tirée au jet gardé, posée par le site
-     *  unique de pose (`tableStepResolved`, pli post-dé compris), avec la suite qu'elle fait attendre (`differeLaSuite`). MSRC 61 l.183 */
+     *  unique de pose (`tableStepResolved`, pli post-dé compris), avec la suite qu'elle fait attendre (`differeLaSuite`). MSRC 61 l.181 */
     [DEUX_JETS]: (get, _set, step, porteur) => {
       const charge = step.deuxJets;
       const gardeAt = Number(step.chosen);

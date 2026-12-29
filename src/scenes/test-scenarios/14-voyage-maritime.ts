@@ -100,7 +100,7 @@ function crew(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   renforcerCompetence(navi, 'orientation', 55, undefined, cat);
   renforcerCompetence(navi, 'savoir', 40, 'oceans', cat); // bonus d'Orientation au phare (MDG 64 l.31)
   // Astromancien de bord (Magie des mers, MDG 11 l.5) : lance Bienfait de Bel Shanaar (Domaine des
-  // Cieux, MDG 11 l.66) en mer — +2 DR aux Tests d'Orientation qui l'impliquent (Test d'équipage compris).
+  // Cieux, MDG 11 l.62) en mer — +2 DR aux Tests d'Orientation qui l'impliquent (Test d'équipage compris).
   renforcerCompetence(navi, 'langue', 40, 'magick', cat);
   renforcerCompetence(navi, 'focalisation', 40, 'cieux', cat);
   navi.spells = ['bienfait-de-bel-shanaar'];

@@ -72,7 +72,7 @@ export function reponseDeLaCible<E>(options: readonly OptionDeChoix<E>[], lanceu
   return options.find((o) => resiste(o) === veutResister) ?? derniere;
 }
 
-/** Le Projectile magique du Sort frappe-t-il `cible`, ou n'en reçoit-elle que les effets (`missileContre`) ? LDB 48 l.582 ;
+/** Le Projectile magique du Sort frappe-t-il `cible`, ou n'en reçoit-elle que les effets (`missileContre`) ? LDB 48 l.580 ;
  *  CRB 071 l.127 */
 export function projectileFrappe(caster: Combatant, spell: Pick<EntreeDuDataset<'spells'>, 'missileContre'>, cible: Combatant, now: number | undefined, cat: Catalogue): boolean {
   return !spell.missileContre || evalCondition(spell.missileContre, combatConditionCtx(cible, { caster, now, catalogue: cat }), cat);

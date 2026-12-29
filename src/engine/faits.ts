@@ -266,7 +266,7 @@ export interface FaitDAmelioration extends FaitSurUneCible {
 }
 
 /** Ce que la cible désigne, sans rien acquérir : l'option d'un emplacement de carrière au choix, le Sort qu'un composant à
- *  lier sert, le Domaine d'un objet de sorcier, la personne envers qui un effet est tenu, ou le nom que prend un navire. LDB 09 l.34-44 ; CRB 045 l.25 ; LDB 46 l.116 ; VDM 72 l.19 ; VDM 63 l.80 */
+ *  lier sert, le Domaine d'un objet de sorcier, la personne envers qui un effet est tenu, ou le nom que prend un navire. LDB 09 l.34-44 ; CRB 045 l.25 ; LDB 46 l.116 ; VDM 72 l.19 ; VDM 63 l.78 */
 export interface FaitDeDesignation extends FaitSurUneCible {
   genre: 'designation';
   valeur: 0;
@@ -337,7 +337,7 @@ export type FaitDEffet = FaitSurUneCible & {
   arme?: ObjetTenu;
   /** Le lieu que l'op vise : le port d'une commission. MDG 79 l.179 */
   lieu?: Designe;
-  /** L'individu envers qui le Trait psychologique accordé est tenu (`enversDeLaCible`). ADE II 31 l.5, ADE II 32 l.5 ; VDM 63 l.80 */
+  /** L'individu envers qui le Trait psychologique accordé est tenu (`enversDeLaCible`). ADE II 31 l.5, ADE II 32 l.5 ; VDM 63 l.78 */
   envers?: Designe;
 } & (
   | { op: OpAppliquee; valeur: 1 }
@@ -346,7 +346,7 @@ export type FaitDEffet = FaitSurUneCible & {
    *  comme sa pastille : son libellé et l'entité qui l'a posé (`sourceDuLot`) ; `demeure` quand un autre effet de la
    *  même entité tient encore. */
   | { effetActif: SourceDuFait; valeur: -1; demeure?: true; duree?: never }
-  /** Le même, prolongé de `duree`. LDB 47 l.311 ; LRCC 23 l.107 */
+  /** Le même, prolongé de `duree`. LDB 47 l.309 ; LRCC 23 l.107 */
   | { effetActif: SourceDuFait; valeur: 0; duree: { rounds: number } }
 );
 
@@ -388,7 +388,7 @@ export interface ObjetTenu {
   nom: PlayerText;
 }
 
-/** Ce qu'un héros apprend d'un objet. ADE II 21 l.43-52 ; ACE 93 l.29-42 ; LDB 10 l.336 ; LDB 59 l.41 ;
+/** Ce qu'un héros apprend d'un objet. ADE II 21 l.43-52 ; ACE 93 l.29-42 ; LDB 10 l.334 ; LDB 59 l.41 ;
  *  ADE3 22 l.13-33 ; AA 68 l.5 */
 export type ConnaissanceDObjet =
   /** Objet révélé ; `magie` : `magicKnown` posé avec lui. */
@@ -406,7 +406,7 @@ export type ConnaissanceDObjet =
   | { issue: EssaiDArmure; valeur: 0 };
 
 /** Ce qu'un fait a fait d'une pièce d'armure à une Localisation, ou d'un objet tenu ; ou ce que sa cible en apprend.
- *  LDB 63 l.19, l.21, l.62 ; LDB 62 l.133, l.278 ; LDB 60 l.30, l.50 ; ADE II 21 l.45-52 ; ACE 93 l.29-42 ; LDB 10 l.336 ;
+ *  LDB 63 l.19, l.21, l.62 ; LDB 62 l.133, l.278 ; LDB 60 l.30, l.50 ; ADE II 21 l.45-52 ; ACE 93 l.29-42 ; LDB 10 l.334 ;
  *  LDB 59 l.41 */
 export type FaitDObjet = FaitSurUneCible & { genre: 'objet' } & (
   /** `forme` : la silhouette du porteur, qui nomme sa Localisation. `valeur` −1 : un point d'arme ou de PA perdu, ou
@@ -523,7 +523,7 @@ export type IssueDeMaladie =
   | { issue: 'contractee'; valeur: 1 }
   /** LDB 20 l.12-14 */
   | { issue: 'declaree'; valeur: 1 }
-  /** LDB 20 l.176 ; CRB 039 l.181 */
+  /** LDB 20 l.170 ; CRB 039 l.181 */
   | { issue: 'perteLocalisee'; valeur: 1; echecs: number; localisation: HitLocation; perdue?: true }
   /** LDB 20 l.13 */
   | { issue: 'guerie'; valeur: -1 }
@@ -531,7 +531,7 @@ export type IssueDeMaladie =
   | { issue: 'resiste'; valeur: 1 }
   /** CRB 039 l.153 */
   | { issue: 'incisee'; valeur: -1; symptome: string }
-  /** LDB 20 l.200 ; EDOC 052 l.75 */
+  /** LDB 20 l.194 ; EDOC 052 l.75 */
   | { issue: 'aggravee' | 'muee'; valeur: 1; vers: string };
 
 /** Une maladie et son issue. LDB 20 l.10-14 */
@@ -560,7 +560,7 @@ export interface FaitDeMonture extends FaitSurUneCible {
 }
 
 /** La Durée d'une maladie portée allongée (+) ou raccourcie (−) de `valeur` jours ; 0 : inchangée. EDOC 052 l.75 ;
- *  LDB 41 l.84 ; MSRC 10 l.91, l.145 ; LDB 20 l.200 */
+ *  LDB 41 l.84 ; MSRC 10 l.91, l.141 ; LDB 20 l.194 */
 export interface FaitDeDureeDeMaladie extends FaitSurUneCible {
   genre: 'dureeDeMaladie';
   /** Id de la maladie (`maladies.json`). */

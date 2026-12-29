@@ -2,7 +2,7 @@
  * Les influences ouvertes après le dé d'une étape OPPOSÉE de la cascade (Au contact, Distraire), aux cœurs 4e et 5e :
  * au 4e, la Chance suit le jet propre, la Résilience la perte de l'opposition (`RollInfluenceView`) ; au 5e, la seule
  * relance de Fortune. LDB 12 l.13, l.160 ; LDB 17 l.23, l.24, l.68 ; LDB 19 l.17 ; CRB 024 l.83 ; CRB 025 l.7-11,
- * l.32 ; LDB 62 l.174 ; LDB 10 l.364
+ * l.32 ; LDB 62 l.174 ; LDB 10 l.362
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';

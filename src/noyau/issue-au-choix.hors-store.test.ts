@@ -1,6 +1,6 @@
 /**
  * L'issue d'un Test décidée une fois par séance (op `issueDeSeance`), et l'effet que son usage déclenche à la clôture du Test
- * (`onIssueChoisie`), joués au banc sur des Talents de fixture. LDB 10 l.1016-1020 ; CRB 021 l.514 ; HEPG 17 l.21, l.38
+ * (`onIssueChoisie`), joués au banc sur des Talents de fixture. LDB 10 l.1012-1016 ; CRB 021 l.514 ; HEPG 17 l.21, l.38
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';

@@ -25,7 +25,7 @@ const tableDesLieux = (lieux: readonly HitLocation[]): TableStepDef => {
 };
 
 /** Les tables de Localisation par forme du corps (`localisation.json`), tirées au d100. LDB 13 l.137 ; LDB 76 l.25 ;
- *  LDB 20 l.176 */
+ *  LDB 20 l.170 */
 export const tablesDeLocalisation = memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>([
   [TABLES_DE_MEMBRE.jambe, tableDesLieux(['jambeG', 'jambeD'])],
   [TABLES_DE_MEMBRE.membre, tableDesLieux(['brasG', 'brasD', 'jambeG', 'jambeD'])],

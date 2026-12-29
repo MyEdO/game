@@ -299,7 +299,7 @@ describe('plans de carrière livrés', () => {
   );
 
   it.each(plansDeCarriere.filter(nommeUnDieuSansSpec).map((plan) => [plan.id, plan] as const))(
-    '%s : l’Invocation suit le dieu du Béni, un Miracle de ce dieu est connu au niveau 3, et plusieurs héros tirent plus d’un dieu (LDB 10 l.109, l.625)',
+    '%s : l’Invocation suit le dieu du Béni, un Miracle de ce dieu est connu au niveau 3, et plusieurs héros tirent plus d’un dieu (LDB 10 l.109, l.623)',
     (_id, plan) => {
       const dieux = new Set<string>();
       const ecarts: string[] = [];
@@ -316,7 +316,7 @@ describe('plans de carrière livrés', () => {
     },
   );
 
-  describe.each(plansDeCarriere.filter((plan) => prenantMagieMineure(plan)).map((plan) => [plan.id, plan] as const))('%s : Magie mineure au plan du niveau 1 (LDB 10 l.715)', (_id, plan) => {
+  describe.each(plansDeCarriere.filter((plan) => prenantMagieMineure(plan)).map((plan) => [plan.id, plan] as const))('%s : Magie mineure au plan du niveau 1 (LDB 10 l.711)', (_id, plan) => {
     const magie = prenantMagieMineure(plan)!;
     const sortsMineursGratuits = (etapes: ReturnType<typeof planDuNiveau>) =>
       etapes.filter((x) => x.genre === 'sort' && x.cout === 0 && entreeDe('spells', x.id, catalogueDuProcessus())?.famille === 'mineure');
@@ -615,7 +615,7 @@ describe('les sorts d’un plan de carrière (MyEdO/game#6002)', () => {
     expect(porte.xp).toBe(c.xp);
   });
 
-  it('un sort du Chaos ajoute 1 Point de Corruption, par la simulation comme par le verbe (LDB 10 l.709)', () => {
+  it('un sort du Chaos ajoute 1 Point de Corruption, par la simulation comme par le verbe (LDB 10 l.705)', () => {
     const cat = catalogueAuxSorts([CHAOS]);
     brancherLeCatalogue(() => cat);
     const c = { ...lanceur('magie-du-chaos'), xp: 500 };

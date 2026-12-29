@@ -151,7 +151,7 @@ describe('trappings — Disponibilité : les 4 classes, la marque « ND », ou r
       [
         // Tiret en colonne Disponibilité (LDB 62 l.28) : le livre n'imprime AUCUNE valeur.
         'mains-nues',
-        // Hors table d'équipement : malepierre (LDB 45 l.113-119, ch.46 l.167-176 — le livre ne lui
+        // Hors table d'équipement : malepierre (LDB 45 l.99-105, ch.46 l.167-176 — le livre ne lui
         // donne ni prix ni Disponibilité nulle part), sel sacré (MDG 48 l.109-119, prose seule),
         // carte marine (MDG 80 l.27 — produite par une Activité, sa valeur est PAR INSTANCE).
         'malepierre-brute', 'malepierre-raffinee', 'sel-sacre', 'carte-marine',
@@ -171,7 +171,7 @@ describe('trappings — Disponibilité : les 4 classes, la marque « ND », ou r
         'dague-voleuse-de-chance', 'dechireur-de-sociabilite', 'epee-de-retenue',
         'fibule-d-attraction-non-souhaitee', 'fleau-d-attention-non-sollicitee', 'hache-de-fureur-incessante',
         'pistolet-de-solitude-involontaire', 'poings-d-ignominie',
-        // Anneau d'Opsianon (EDO 82 l.77-93) : objet d'intrigue décrit en prose, hors de toute table
+        // Anneau d'Opsianon (EDO 82 l.75-91) : objet d'intrigue décrit en prose, hors de toute table
         // d'équipement — l'Appendice ne lui imprime ni Prix ni Disponibilité.
         'anneau-d-opsianon',
       ].filter((id) => !sansValeur.includes(id)),

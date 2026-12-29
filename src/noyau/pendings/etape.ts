@@ -199,7 +199,7 @@ export interface CascadeStepMeta {
   tempsDe?: import('../../engine/disease').TempsDu['sur'];
   /** Ce que la règle qui impose la Blessure critique ajoute au jet de son tableau. AA 85 l.56 */
   severite?: number;
-  /** La Blessure critique que la règle nomme, sans jet. AA 83 l.91 */
+  /** La Blessure critique que la règle nomme, sans jet. AA 83 l.89 */
   entree?: string;
   /** La Blessure critique ne brise aucun os. PDTC 27 l.113 */
   sansFracture?: true;
@@ -249,7 +249,7 @@ export interface CascadeStepMeta {
   zoneId?: string;
   /** CRB 021 l.195 */
   desarmement?: DesarmementEnSuspens;
-  /** Le décor ou le bâtiment qui surgit ailleurs hors combat, les écarts en cases où il tient, celui d'Est en Ouest une fois retenu. VDM 51 l.167 */
+  /** Le décor ou le bâtiment qui surgit ailleurs hors combat, les écarts en cases où il tient, celui d'Est en Ouest une fois retenu. VDM 51 l.165 */
   arriveeDuDecor?: ArriveeDuDecor;
   /** La Qualité dont l'étape renomme la Cible. DPG 34 l.53 */
   cibleARenommer?: CibleARenommer;
@@ -259,7 +259,7 @@ export interface CascadeStepMeta {
   volee?: QueueDuCoup;
   /** Ce qu'enseigne l'étape à l'équipage. MDG 80 l.33 */
   formation?: FormationDEquipage;
-  /** La queue du coup dont l'étape tire le jet de la 2ᵉ frappe. LDB 10 l.773 */
+  /** La queue du coup dont l'étape tire le jet de la 2ᵉ frappe. LDB 10 l.769 */
   secondeFrappe?: QueueDuCoup;
   /** La bordée dont l'étape tire le dé de la première pièce. MDG 73 l.73 */
   bordee?: TirsDeBordee;
@@ -297,7 +297,7 @@ export interface CascadeStepMeta {
   souffleDeCoque?: import('../combatArea').SouffleDeCoque;
   /** L'exposition que le d100 de l'étape décide. LDB 66 l.5 ; ACE 23 l.56 */
   expositionDue?: import('../contagion').ContagionSpec;
-  /** LDB 47 l.509 ; LDB 51 l.17 */
+  /** LDB 47 l.505 ; LDB 51 l.17 */
   souffleDeSort?: SouffleDeSort;
   /** VDM 69 l.50 */
   amortiDuCoup?: PendingAmorti;
@@ -428,7 +428,7 @@ export interface CascadeStepMeta {
   embuscade?: import('../embuscade').ActeDEmbuscade;
   /** La compagnie qui piste et sa proie (`noyau/pistage.ts`). MyEdO/game#7875 */
   pistage?: { compagnie: IdDeCompagnie; proie: IdDeCompagnie };
-  /** La créature qui transmet la maladie que juge l'étape. MSRC 10 l.131 */
+  /** La créature qui transmet la maladie que juge l'étape. MSRC 10 l.127 */
   transmetteur?: import('../../engine/types').TransmetteurDeMaladie;
   /** La journée dont l'étape joue la récupération (`journeesDeRepos`). CRB 038 l.13 */
   journee?: import('../../engine/rest').JourneeVecue;
@@ -456,7 +456,7 @@ export interface CascadeStepMeta {
   rangeeDeLIncident?: string;
   /** LDB 85 l.106 ; CRB 115 l.338 */
   apprentissageDeDressage?: import('../verdictsDInterlude/confirmation').CibleDeDressage;
-  /** Le soin ou la passe dont le Test est validé, et dont la conséquence attend son d10. CRB 038 l.19 ; LDB 10 l.184 */
+  /** Le soin ou la passe dont le Test est validé, et dont la conséquence attend son d10. CRB 038 l.19 ; LDB 10 l.182 */
   soinEnAttente?: SoinJoue;
   /** Le soin que joue l'étape (`etapeDuSoin.ts`). */
   soin?: SoinDeclare;
@@ -553,13 +553,13 @@ export interface CascadeStepMeta {
   /** Semaine du train de vie (`SemaineJugee.semaine`) qu'une étape `reglementDuTrainDeVie` offre de régler
    *  (`noyau/trainDeVie.ts`). LDB 08 l.97-99 */
   semaineARegler?: number;
-  /** Feuille d'ops SUSPENDUE d'une étape `personneChoisie` (VDM 63 l.80) : jouée, Traits psy `envers` la
+  /** Feuille d'ops SUSPENDUE d'une étape `personneChoisie` (VDM 63 l.78) : jouée, Traits psy `envers` la
    *  personne désignée (`noyau/personneChoisie.fluxDEnvers`), quand le décideur a choisi. */
   feuilleEnvers?: Flow;
   /** La répartition que désigne l'étape `cibleRepartie` : son nœud, la désignation en cours et ce qui reste désignable
    *  (`combat/triggeredTest.jouerLaRepartition`). VDM 39 l.186 */
   repartition?: RepartitionEnCours;
-  /** Ids des personnes indexés par rang d'option et scène d'origine du choix (VDM 63 l.80, #4017). */
+  /** Ids des personnes indexés par rang d'option et scène d'origine du choix (VDM 63 l.78, #4017). */
   personnesEnOption?: IdentitesDuChoix;
   /** Le nœud dont une étape `quantiteDeclenchee` pose le nombre. #7491 */
   quantite?: Extract<Flow, { kind: 'quantite' }>;
@@ -618,7 +618,7 @@ export interface CascadeStepMeta {
   esquiveDuJet?: ToucheDuJet;
   /** L'éperonnage que joue ce Test de Conduite. */
   eperonnage?: EperonnageEnRoute;
-  /** RÉFÉRENT des Formules de la branche (« votre Force Mentale » — Forêt d'épines LDB 48 l.747) quand
+  /** RÉFÉRENT des Formules de la branche (« votre Force Mentale » — Forêt d'épines LDB 48 l.745) quand
    *  il DIFFÈRE du combattant qui jette (`hero`) — le LANCEUR d'un effet posé par un tiers (zone de
    *  Sort, Trait déclenché d'un attaquant). Id sérialisable : la bande (`testDeclencheEnBande`) le résout
    *  (`actorIn`, combat OU groupe) → `applyTriggeredTestBranch` ; l'étape mono le porte dans `opsDeCtx`
@@ -633,7 +633,7 @@ export interface CascadeStepMeta {
   /** L'entité qui applique le lot d'ops de la bande (`OpsCtx.source`) : l'applier la rend à chaque rangée, dont les
    *  lignes nomment le geste. */
   source?: EffectSource;
-  /** « Sans Peur (Ennemi) » (LDB 10 l.1051) sur CETTE rangée : son Test est allégé (Accessible +20) et
+  /** « Sans Peur (Ennemi) » (LDB 10 l.1047) sur CETTE rangée : son Test est allégé (Accessible +20) et
    *  une réussite ignore la Peur d'emblée. Divergence PAR HÉROS d'une bande, jamais de l'étape. */
   sansPeur?: boolean;
   /** RANGÉE RÉSOLUE D'OFFICE (#1281) : aucune fenêtre ne s'ouvrira sur elle. POSÉE par le seul pilote
@@ -735,7 +735,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   competenceAdverse?: string;
   /** L'autre partie du Test (`JetDeTest.autrePartie`). LDB 43 l.200 */
   autrePartie?: string;
-  /** Les Groupes de l'interlocuteur, et l'État que la réussite retire (`JetDeTest`). DPG 34 l.249 ; LDB 48 l.353 */
+  /** Les Groupes de l'interlocuteur, et l'État que la réussite retire (`JetDeTest`). DPG 34 l.249 ; LDB 48 l.351 */
   vsGroups?: readonly string[];
   etat?: string;
   /** Le Test de l'étape défend son porteur (`JetDeTest.enDefense`). CRB 036 l.175 */
@@ -856,7 +856,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  `resolveBladeTrap(step.piegeLame, chosen === 'piege')`. */
   piegeLame?: PendingBladeTrap;
   /** Étape de CHOIX « deux jets, en garder un » (`rollSeam.gardeDeDeuxJets`) : l'étape doublée et ses deux jets
-   *  tirés au montage ; l'applier insère l'étape doublée au jet gardé (`chosen`). MSRC 61 l.183 */
+   *  tirés au montage ; l'applier insère l'étape doublée au jet gardé (`chosen`). MSRC 61 l.181 */
   deuxJets?: PendingDeuxJets;
   /** Étape de REPRISE « fuite » (LDB 15 l.68) : le coup dans le dos a SUSPENDU son application (choix
    *  de Déviation Critique du fuyard) ; une fois le Critique tranché, l'applier `mouvementDeFuite` complète la

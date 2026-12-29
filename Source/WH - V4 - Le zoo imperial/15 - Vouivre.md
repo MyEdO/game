@@ -16,9 +16,7 @@ D'aucuns soutiennent que certaines vouivres sont, en fait, des créatures rusée
 
 **Traits :** Armure 2 (7), Bestial, Taille (Énorme), Vol 90
 
-**Traits d'attaque :** Arme (Crocs) +10 (Infecté), Attaque
-
-caudale +12 (Venin)
+**Traits d'attaque :** Arme (Crocs) +10 (Infecté), Attaque caudale +12 (Venin)
 
 **Malveillance de la vouivre :** un ennemi qui gagne un État *Surpris* à cause d'une vouivre doit effectuer un Test de **Force Mentale**. En cas d'échec, il succombe à la malédiction. Une cible maudite subit un malus de -10 à tous ses Tests et est incapable de se servir de ses Points de Chance. La malédiction dure jusqu'à ce que la vouivre qui l'a infligée meure, ou jusqu'à ce que la cible ait subi 5 Blessures ou plus.
 

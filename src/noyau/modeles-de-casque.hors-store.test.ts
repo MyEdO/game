@@ -318,7 +318,7 @@ describe('le dé de l’armet (ADE3 27 l.21-28)', () => {
       return { ...f, frapper, des, etat, eviter };
     };
 
-    it.each(['heaume', 'armet'])('l’Avantage des deux armes se défait avec le coup, sous le %s (LDB 10 l.773)', (id) => {
+    it.each(['heaume', 'armet'])('l’Avantage des deux armes se défait avec le coup, sous le %s (LDB 10 l.769)', (id) => {
       const f = heros(porte(id), 2);
       f.frapper(EPEE, true, { suite: { passe: PASSE, enchainement: { mode: 'aucun' }, deferAttackerAdvantage: true, secondeFrappe: true } } as ApplicationDuCoup);
       const deE = () => elanDe(porteurParId(f.s(), f.e.id)!);

@@ -288,7 +288,7 @@ export const avecLaPosition = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>,
 /** Le patch où la compagnie `compagnie` garde la route `route` qu'elle vient de finir à la minute `fin`
  *  (`Compagnie.routesFinies`), et au tour ses heures à pied du jour, sans celles dont l'entretien a jugé le jour
  *  (`EtatDeJeu.lastUpkeepDay`) : l'écriture unique des routes finies, que passent l'arrivée du groupe et celle d'une
- *  compagnie du tour. LDB 10 l.864 */
+ *  compagnie du tour. LDB 10 l.860 */
 export const avecLaRouteFinie = (s: Pick<Jeu, 'compagnies' | 'lastUpkeepDay'>, compagnie: IdDeCompagnie, route: string, fin: number, heures?: number): Pick<Jeu, 'compagnies'> =>
   ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, (c) => ({
     ...c, routesFinies: [...(c.routesFinies ?? []).filter(({ jour }) => jour >= s.lastUpkeepDay), { route, jour: dayIndex(fin - 1), ...(heures === undefined ? {} : { heures }) }],

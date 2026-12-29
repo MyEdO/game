@@ -70,9 +70,7 @@ Leurs accents sont ceux des quartiers défavorisés du Reikland, mais il est dif
 
 (Les gens plus intelligents qu'eux)
 
-**Possessions :** arme simple (Gourdin), coup-de-poing,
-
-dague, veste de cuir
+**Possessions :** arme simple (Gourdin), coup-de-poing, dague, veste de cuir
 
 \* Ce Talent n'est applicable que lorsque les deux Rein agissent de concert
 

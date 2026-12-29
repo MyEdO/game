@@ -51,13 +51,13 @@ const verdict = (affects: Condition | undefined) => ({
 
 /** ZdE dont la source réserve le ciblage aux ALLIÉS du lanceur, lanceur EXCLU (`soi` ≠ `allie`). */
 const ALLIES_SEULS = [
-  'prouesses-martiales', // AA 40 l.79-81
+  'prouesses-martiales', // AA 40 l.79
   'obstination-du-boeuf', // VDM 69 l.148
   'regiment-monstrueux-de-merciw', // VDM 69 l.180
-  'coeurs-ardents', // LDB 48 l.229
+  'coeurs-ardents', // LDB 48 l.227
   'en-bon-ordre', // AA 40 l.39-45
   'en-terrain-dangereux', // AA 40 l.51-57
-  'distorsion-temporelle', // VDM 27 l.100
+  'distorsion-temporelle', // VDM 27 l.98
   'courage-du-loup', // PDTC 35 l.19
 ];
 

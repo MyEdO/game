@@ -73,7 +73,7 @@ import { entreeDeSansObjet, type EntreeDuJournal, type SourceDuFait } from './jo
 
 /** Le Test de récupération de la nuit, tel que le jet d'office, l'étape de cascade et le Test différé d'un PNJ gardé le
  *  lisent : son enjeu de nuit, son libellé, la compétence testée et sa Difficulté, que le remède de la journée `jour` de `c`
- *  remplace (`Combatant.guerisonDuJour`). LDB 18 l.294 ; MSRC 10 l.181 */
+ *  remplace (`Combatant.guerisonDuJour`). LDB 18 l.294 ; MSRC 10 l.177 */
 export function testDeRecuperation(c: Combatant, jour: number): { kind: 'recuperation'; label: PlayerText; test: TestDesigne; difficulty: Difficulty } {
   return { kind: 'recuperation', label: t('step.recuperation'), test: { skill: { id: 'resistance' } }, difficulty: (c.guerisonDuJour?.jour === jour ? c.guerisonDuJour.difficulty : undefined) ?? 'accessible' };
 }
@@ -111,7 +111,7 @@ const cycleDe = (c: Combatant, defer: UpkeepDeferTest, peutDeclarer: CycleDeFich
 
 /** Le temps de `depuis` à `jusqua`, en minutes d'horloge, vécu par les maladies de la fiche `c` (`vivreLesMaladies`), Tests de fin
  *  différés à `defer`, puis ses États portés réconciliés et le Test de chaque fin de symptôme due (`finsDeSymptome`) différé.
- *  Mute `c`, rend le journal. LDB 20 l.10-14, l.163, l.170, l.188 ; CRB 039 l.197 */
+ *  Mute `c`, rend le journal. LDB 20 l.10-14, l.157, l.164, l.182 ; CRB 039 l.197 */
 export function vivreLesMaladiesDeLaFiche(
   c: Combatant, { depuis, jusqua }: { depuis: number; jusqua: number }, ouvrir: OuvreurDeTemps, defer: UpkeepDeferTest,
   peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue, perdre: NonNullable<OpsCtx['onPerteHorsCoup']>,
@@ -119,7 +119,7 @@ export function vivreLesMaladiesDeLaFiche(
   if (c.dead) return [];
   const log = c.diseases?.length
     ? [...vivreLesMaladies(c, depuis, jusqua, ouvrir, cycleDe(c, defer, peutDeclarer, cat, perdre), cat), ...syncDerivedConditions(c, cat)] : [];
-  // LDB 20 l.163 ; CRB 039 l.197
+  // LDB 20 l.157 ; CRB 039 l.197
   const fins = c.finsDeSymptome ?? [];
   c.finsDeSymptome = undefined;
   for (const fin of fins) {
@@ -148,7 +148,7 @@ export function dailyDiseaseUpkeep(
   perdre: NonNullable<OpsCtx['onPerteHorsCoup']> = perteSansCritique(cat),
 ): EntreeDuJournal[] {
   if (c.dead) return [];
-  // MSRC 55 l.74
+  // MSRC 55 l.72
   if (c.residualDiseaseTestMod) c.residualDiseaseTestMod = c.residualDiseaseTestMod - 1 || undefined;
   const log = c.diseases?.length
     ? [...journeeDesMaladies(c, minuit, caredFor, ouvrir, cycleDe(c, defer, peutDeclarer, cat, perdre), cat), ...syncDerivedConditions(c, cat)] : [];
@@ -160,7 +160,7 @@ export function dailyDiseaseUpkeep(
 }
 
 /** Le temps `sur` de la maladie `maladieId` de `c`, tombé à `total` (`poserLeTemps`) : ce que la fiche en vit, Tests de cycle
- *  différés à `defer`, puis ses États portés réconciliés. Mute `c`, renvoie le journal. LDB 20 l.10-14, l.170, l.188 */
+ *  différés à `defer`, puis ses États portés réconciliés. Mute `c`, renvoie le journal. LDB 20 l.10-14, l.164, l.182 */
 export function poserLeTempsDeLaFiche(
   c: Combatant, maladieId: string, sur: TempsDu['sur'], total: number, ouvrir: OuvreurDeTemps, defer: UpkeepDeferTest,
   peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue, perdre: NonNullable<OpsCtx['onPerteHorsCoup']>,
@@ -174,7 +174,7 @@ export function poserLeTempsDeLaFiche(
  * L'issue `issue` du Test de fin de Durée de la maladie `diseaseName` de `c` : elle se résout (`applyDiseasePersist`), `jouer`
  * applique les ops qu'elle rend, la maladie qui reste vit ce qui l'attendait (`rejouerLAttente`), ses temps à `ouvrir` et ses Tests
  * à `defer`, puis les États portés par les symptômes se réconcilient (`syncDerivedConditions`). Mute `c`, rend le journal.
- * LDB 20 l.188, l.200 ; MDG 75 l.19
+ * LDB 20 l.182, l.194 ; MDG 75 l.19
  *
  * Le foyer est CE module et non `disease.ts` : la réconciliation lit `conditions`, que `disease.ts` ne
  * peut pas importer (cycle mesuré `conditions` → `trauma` → `disease`).
@@ -191,13 +191,13 @@ export function applyDiseaseEnd(
 }
 
 /** Les maladies portées que guérirait `cureDiseases`, la seule `disease` quand elle est nommée ; une séquelle a déjà guéri.
- *  LDB 20 l.176 */
+ *  LDB 20 l.170 */
 export const maladiesAGuerir = (c: Combatant, disease: string | undefined, saufMagiques: true | undefined = undefined): Disease[] =>
   (c.diseases ?? []).filter((d) => d.phase !== 'sequelle' && (!disease || d.id === disease) && !(saufMagiques && d.magique));
 
 /** Retire jusqu'à `n` maladies de `c`, la seule `disease` quand elle est nommée, actives d'abord, l'immunité après
  *  guérison et les États que portaient leurs symptômes compris. Mute `c`, renvoie le journal. LDB 43 l.54-60 ;
- *  LDB 20 l.127-129 ; MSR 53 l.19 */
+ *  LDB 20 l.123 ; MSR 53 l.19 */
 export function cureDiseases(
   c: Combatant, n: number, disease: string | undefined, source: SourceDuFait | undefined, cat: Catalogue = catalogueDuProcessus(), saufMagiques: true | undefined = undefined,
 ): EntreeDuJournal[] {
@@ -222,7 +222,7 @@ export function maladieABenir(c: Combatant, opts: OptionsDeBenediction = {}): Di
 }
 
 /** Raccourcit la maladie active `dz` de `c` (`maladieABenir`) de `days` jour(s), jamais sous 1 jour restant ni au-delà de
- *  sa durée ; `once` pose son verrou. Mute `c`, rend la Durée raccourcie (0 : inchangée). LDB 41 l.84 ; MSRC 10 l.91, l.145 */
+ *  sa durée ; `once` pose son verrou. Mute `c`, rend la Durée raccourcie (0 : inchangée). LDB 41 l.84 ; MSRC 10 l.91, l.141 */
 export function blessDiseaseDuration(c: Combatant, dz: Disease, days: number, once: boolean | undefined = undefined): Applique {
   if (once) dz.convalescenceBlessed = true;
   const avant = dz.minutesLeft;
@@ -259,7 +259,7 @@ export interface JourneeVecue { jour: number; reposDepuis?: number }
 
 /** Les journées de repos que vaut à `c` la journée dans la guérison de ses Blessures : une pour celle passée au repos
  *  (`reposeDepuisLAube`), ou couverte par l'Étape où il a pris soin de lui (`etapeDeRepos`), une de plus pour le remède qui en
- *  tient lieu (`guerisonDuJour`). Lu à la résolution du Test. LDB 18 l.294 ; CRB 038 l.13 ; EDOC 053 l.50 ; MSRC 10 l.205 */
+ *  tient lieu (`guerisonDuJour`). Lu à la résolution du Test. LDB 18 l.294 ; CRB 038 l.13 ; EDOC 053 l.50 ; MSRC 10 l.201 */
 export function journeesDeRepos(c: Combatant, { jour, reposDepuis }: JourneeVecue, cat: Catalogue): number {
   const e = c.etapeDeRepos;
   const repos = reposeDepuisLAube(jour, reposDepuis, cat) || (!!e && e.du <= jour && (e.au === undefined || jour <= e.au));
@@ -291,7 +291,7 @@ function rendreLesBlessures(c: Combatant, roll: { sl: number; success: boolean }
   if (montant > 0) applyHealWounds(c, montant, a, { wake: jour.blessuresARecuperer !== undefined }, cat);
 }
 
-/** Les États qu'une nuit rendrait à `c` (`renduParLeRepos`) et leurs pions. LDB 18 l.336 ; LDB 20 l.145, l.188 */
+/** Les États qu'une nuit rendrait à `c` (`renduParLeRepos`) et leurs pions. LDB 18 l.336 ; LDB 20 l.139, l.182 */
 const fatigueADelasser = (c: Combatant, cat: Catalogue): { etat: string; pions: number }[] =>
   isDeprived(c) ? [] : [...new Set((c.conditions ?? []).map(({ id }) => id))]
     .filter((id) => entreeDe('etats', id, cat)?.renduParLeRepos)
@@ -312,7 +312,7 @@ function testDeLEtatTenace(c: Combatant, etat: string): NonNullable<Extract<Game
 /**
  * En 5e, un `jour` à `blessuresARecuperer` applique les PB à la validation du Test de fin de journée (CRB 038 l.13). Sans
  * elles, seule la nuit fait son œuvre (CRB 042 l.93-95, l.135). En 4e, le sommeil comprend le Test de récupération — ou
- * `null` si aucun jet n'était requis (LDB 16 l.92 ; LDB 18 l.294, l.28 ; LDB 20 l.145). Mute `c` et émet les faits dans
+ * `null` si aucun jet n'était requis (LDB 16 l.92 ; LDB 18 l.294, l.28 ; LDB 20 l.139). Mute `c` et émet les faits dans
  * `a`.
  */
 export function applyRecoveryDay(
@@ -325,7 +325,7 @@ export function applyRecoveryDay(
   if (jour.blessuresARecuperer !== undefined) return rendreLesBlessures(c, recoveryRoll, be, a, cat, jour);
   a.push(...regagnerLesCaracteristiques(c, (regain) => (regain.parJourDeRepos ?? 0) * jour.journeesDeRepos));
   a.push(...seDelasser(c, cat, 'parLeRepos'));
-  // LDB 18 l.294 ; LDB 62 l.248 ; LDB 20 l.145 ; LDB 18 l.28 ; CRB 042 l.135
+  // LDB 18 l.294 ; LDB 62 l.248 ; LDB 20 l.139 ; LDB 18 l.28 ; CRB 042 l.135
   if (momentDeLaRecuperation(cat) === 'finDuJour') reprendreConnaissance(c, a, undefined, cat);
   else {
     rendreLesBlessures(c, recoveryRoll, be, a, cat, jour);
@@ -336,7 +336,7 @@ export function applyRecoveryDay(
     }
   }
   // Le réveil ci-dessus retire TOUT l'Inconscient : celui qu'un fait toujours vivant PORTE (Fièvre
-  // (Grave), LDB 20 l.170 — « vous obligeant à rester alité ») revient par la réconciliation.
+  // (Grave), LDB 20 l.164 — « vous obligeant à rester alité ») revient par la réconciliation.
   a.push(...syncDerivedConditions(c, cat));
 }
 

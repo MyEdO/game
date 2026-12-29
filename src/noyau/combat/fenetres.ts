@@ -277,7 +277,7 @@ function reglagesDeLAttaque(get: Get, set: Set) {
     deuxArmes: (on) => {
       const pa = attaque();
       if (pa.suite) return;
-      // LDB 10 l.767-773 : l'Action frappe de la main principale, la 2ᵉ frappe suit.
+      // LDB 10 l.763-769 : l'Action frappe de la main principale, la 2ᵉ frappe suit.
       const a = inBattleId(get().battle, pa.attackerId);
       const paire = a && attackModesFor(a, get().catalogue).includes('dual-wield') ? paireDeLaDoubleFrappe(get, a) : undefined;
       if (on && !paire) return;
@@ -550,7 +550,7 @@ export function sortiesDuCombat(get: Get, set: Set) {
       if (attaqueEnCours(get())?.suite) return;
       fermerLEnchainement(get, set, { pendingCleave: null, ...(battle && pc?.restitution ? { battle: rendreLAction(battle, pc.restitution.prevActed) } : {}) });
     },
-    /** Renoncer à la 2ᵉ frappe : pas de 2ᵉ attaque, pas d'Avantage. LDB 10 l.767-773 */
+    /** Renoncer à la 2ᵉ frappe : pas de 2ᵉ attaque, pas d'Avantage. LDB 10 l.763-769 */
     secondeFrappe: () => { if (!attaqueEnCours(get())?.suite) fermerLEnchainement(get, set, { pendingDualStrike: null }); },
   } satisfies Partial<SortiesDeFenetre>;
 }

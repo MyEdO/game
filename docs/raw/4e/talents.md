@@ -691,13 +691,13 @@ Vous êtes un maître des jeux de dés, et tous ceux qui affirment que vous tric
 Vous avez accumulé des années d'expérience au combat, ce qui vous permet de tenir facilement les combattants les plus faibles à distance. Pour chaque fois que vous avez ce Talent, vous comptez comme une personne supplémentaire lors du calcul pour déterminer si l'un des camps dépasse l'autre en nombre. Ce Talent n'entre en jeu que lorsque vous êtes dépassé en nombre. Voir page 162 pour les règles concernant ce cas.
 
 ### Maniement de deux armes
-**Source :** LDB 10 l.773  
+**Source :** LDB 10 l.769  
 **Maxi :** Bonus d'Agilité  
 **Tests :** Corps à corps ou Projectiles si vous attaquez avec deux armes  
 
 Quand vous êtes équipé de deux armes, vous pouvez attaquer avec les deux pour votre Action. Effectuez un lancer pour toucher avec l'arme tenue par votre main principale. Si vous touchez, déterminez les Dégâts normalement, mais rappelez-vous de conserver votre lancer de dés, car vous l'utiliserez de nouveau. Si la première frappe est réussie, une fois résolue, l'arme dans votre main secondaire peut ensuite viser un adversaire disponible de votre choix en utilisant le même lancer de dés que celui de la première frappe, mais inversé. Donc, si vous avez obtenu 34 pour toucher avec la première arme, vous obtenez 43 pour toucher avec la seconde. Rappelez-vous de modifier ce second lancer avec la pénalité de votre mauvaise main (-20 à moins que vous ne possédiez le Talent Ambidextre). Cette seconde attaque est opposée à un nouveau lancer de défense et les Dégâts pour cette seconde frappe sont calculés normalement. Une exception à cela : si vous obtenez un Critique pour votre première frappe. Si cela se produit, utilisez le lancer du tableau des Critiques pour servir de lancer à la seconde attaque. Donc, si vous infligez un Critique à la tête et lancez un 56 sur le tableau des Critiques et obtenez une Blessure majeure à l'œil, votre seconde attaque aurait donc une valeur de 56. Si vous choisissez d'attaquer avec les deux armes, tous vos lancers défensifs subissent une pénalité de -10 jusqu'au début de votre prochain Tour. Vous ne gagnez pas d'Avantage quand vous réussissez à frapper ou à infliger une Blessure à un adversaire avec le Maniement de deux armes sauf si les deux attaques touchent.
 
-**Voir aussi** : [Combat à Deux Armes, talent](combat.md#talent-maniement-de-deux-armes--ldb-10-l773) (déclencheur `LDB 13 l.183`, valeur, silences) ; [Critiques](combat.md#critiques-et-frappe-mortelle) ; [Déviation Critique](combat.md#5-déviation-critique-par-larmure-ldb-63) ; [*Aux Armes*, jet de table au d100 nu](combat.md#6-système-alternatif-daux-armes-remplace-les-tables-ldb).
+**Voir aussi** : [Combat à Deux Armes, talent](combat.md#talent-maniement-de-deux-armes--ldb-10-l769) (déclencheur `LDB 13 l.183`, valeur, silences) ; [Critiques](combat.md#critiques-et-frappe-mortelle) ; [Déviation Critique](combat.md#5-déviation-critique-par-larmure-ldb-63) ; [*Aux Armes*, jet de table au d100 nu](combat.md#6-système-alternatif-daux-armes-remplace-les-tables-ldb).
 
 ### Marinier
 **Source :** LDB 10 p.141  
@@ -922,61 +922,61 @@ Votre forte constitution vous permet de survivre plus facilement à une menace s
 Vous êtes très résistant à la magie. Le DR de tout Sort vous affectant est réduit de 2 par point que vous possédez dans ce Talent. Le DR d'un Sort est uniquement modifié par le plus haut score du Talent Résistance à la Magie dans la zone de sa cible. De plus, vous ne pourrez jamais apprendre les Talents Béni, Invocation, Magie des Arcanes, Magie mineure et Sorcier !.
 
 ### Riposte
-**Source :** LDB 10 l.1028-1037  
+**Source :** LDB 10 l.1024-1033  
 **Maxi :** Bonus d'Agilité  
 **Tests :** Corps à corps quand vous vous défendez  
 
 La meilleure défense c'est l'attaque, donc vous répondez à une attaque par une contre-attaque rapide comme l'éclair. Si votre arme possède l'Atout Rapide, vous pouvez infliger des Dégâts quand vous êtes attaqué, comme si c'était votre Action. Vous pouvez Riposter à un nombre d'attaques par Round égal à votre Niveau de Riposte. 
 
 ### Robuste
-**Source :** LDB 10 l.1039-1043  
+**Source :** LDB 10 l.1035-1039  
 **Maxi :** Bonus d'Endurance  
 
 Vous êtes un dur à cuire et vous encaissez les Dégâts. Vous réduisez tous les Dégâts subis de 1 par nombre de fois où vous avez pris le Talent Robuste, même si les Dégâts ne peuvent normalement pas être réduits. Mais vous subissez toujours un minimum de 1 Blessure de n'importe quelle source de Dégâts.
 
 ### Sans peur
-**Source :** LDB 10 l.1045-1051  
+**Source :** LDB 10 l.1041-1047  
 **Maxi :** Bonus de Force Mentale  
 **Tests :** Calme pour vous opposer à l'Intimidation, la Peur et la Terreur de votre Ennemi  
 
 Vous êtes suffisamment courageux ou fou pour que la peur de certains ennemis ne soit qu'un lointain souvenir. Avec un seul Test de Calme Accessible (+20), vous pouvez ignorer les effets d'Intimidation, de Peur ou de Terreur de l'ennemi spécifié quand vous le rencontrez. Les ennemis courants comprennent les hommes-bêtes, les peaux-vertes, les hors-la-loi, les vampires, les gardes et les Sorciers dissidents.
 
 ### Saut carpé
-**Source :** LDB 10 l.1053-1057  
+**Source :** LDB 10 l.1049-1053  
 **Maxi :** 1  
 
 Il est difficile de vous mettre à terre. Vous pouvez effectuer un Test d'Athlétisme Intermédiaire (+0) pour atterrir immédiatement sur vos pieds chaque fois que vous gagnez un État À Terre. Ce Test d'Athlétisme est souvent modifié par la Force du coup qui vous renverse : pour chaque tranche de +10 en Force que possède le coup au-delà de votre Endurance, vous subissez une pénalité de -10 au Test d'Athlétisme, et vice versa.
 
 ### Savant
-**Source :** LDB 10 l.1059-1063  
+**Source :** LDB 10 l.1055-1059  
 **Maxi :** Bonus d'Intelligence  
 **Tests :** Savoir (Savoir choisi)  
 
 Vous êtes exceptionnellement instruit, et vous possédez un niveau important de connaissances avancées dans un domaine d'études. Vous connaissez automatiquement un nombre d'informations correctes égal à votre Niveau de Savant (Savoir), au sujet d'une question pertinente sans avoir besoin de Test de Compétence Savoir. Les Tests, comme toujours, vous fourniront plus d'informations, déterminées par le MJ. 
 
 ### Savoir-vivre
-**Source :** LDB 10 l.1065-1071  
+**Source :** LDB 10 l.1061-1067  
 **Maxi :** Bonus de Sociabilité  
 **Tests :** Charme et Ragot (Groupe Social)  
 
 Vous pouvez vous intégrer socialement au groupe choisi, tant que vous vous habillez et vous comportez de façon appropriée. Voici des exemples de groupes sociaux pour ce Talent : Criminels, Cultistes, Guildes, Nobles, Érudits, Serviteurs et Soldats. Si vous ne possédez pas le Talent, ceux qui le possèdent remarquent votre gêne dans un environnement non familier. Cela concerne principalement l'interprétation du Personnage, mais peut conférer un bonus aux Tests de Sociabilité à la discrétion du MJ.
 
 ### Seconde vue
-**Source :** LDB 10 l.1073-1077  
+**Source :** LDB 10 l.1069-1073  
 **Maxi :** Bonus d'Initiative  
 **Tests :** N'importe quel Test pour détecter les Vents de Magie  
 
 Vous pouvez percevoir les Vents changeants de la Magie, qui soufflent depuis les Portes du Chaos jusqu'aux pôles du monde. Vous possédez à présent Seconde vue (voir page 233).
 
 ### Seigneur de guerre
-**Source :** LDB 10 l.1079-1085  
+**Source :** LDB 10 l.1075-1081  
 **Maxi :** Bonus de Sociabilité  
 **Tests :** Tests de Commandement pendant la guerre  
 
 Votre regard sévère et vos mots exaltants incitent vos soldats à se battre jusqu'au bout. Tous les subalternes capables de vous voir peuvent ajouter votre Niveau de Seigneur de guerre au DR d'un Test de Force Mentale par Round. Ce bonus n'est pas cumulatif.
 
 ### Sens aiguisé
-**Source :** LDB 10 l.1087-1091  
+**Source :** LDB 10 l.1083-1087  
 **Maxi :** Bonus d'Initiative  
 **Tests :** Perception (Sens)  
 
@@ -1238,7 +1238,7 @@ Vous portez l'empreinte du Vent de Magie gris, que les personnes dotées de Seco
 ### AA --- Aux Armes (VF disponible)
 
 > Source VF : `Source/WH - V4 - Aux Armes/` (un fichier par chapitre).
-> Annexe III (`AA 86 l.3-97, AA 87 l.3-229`) : « Nouveaux Talents et Talents Mis À Jour ».
+> Annexe III (`AA 86 l.3-94, AA 87 l.3-229`) : « Nouveaux Talents et Talents Mis À Jour ».
 
 #### Artilleur (mise à jour AA)
 **Source :** AA 86 l.5-9  
@@ -1284,32 +1284,32 @@ Un Personnage doté de ce Talent a l'habitude de gérer des équipes maniant des
 **Changement AA :** Quand vous effectuez un lancer dans un tableau de Blessures Critiques, **lancez les dés deux fois** et choisissez le résultat que vous préférez (vs LDB : infliger +Blessures supplémentaires sur Critique).
 
 #### Fuite ! (mise à jour AA)
-**Source :** AA 86 l.59-67  
+**Source :** AA 86 l.59-65  
 **Maxi :** Bonus d'Agilité  
 **Ajout AA :** Test d'Athlétisme aussi **quand vous êtes la Cible d'une Poursuite** (en plus de quand vous Fuyez).
 
 #### Impitoyable (mise à jour AA)
-**Source :** AA 86 l.69-73  
+**Source :** AA 86 l.67-71  
 **Maxi :** 1  
 **Changement AA :** La dépense d'Avantages pour une Retraite stratégique tombe à **1** pour vous (vs LDB : formulation différente concernant l'adversaire et les dépenses d'Avantages).
 
 #### Porte-Bouclier (mise à jour AA)
-**Source :** AA 86 l.75-83  
+**Source :** AA 86 l.73-79  
 **Maxi :** Bonus de Force  
 **Tests :** n'importe quel Test pour vous défendre avec un bouclier  
 **Condition :** règle d'Avantage de groupe seulement (AA 84 l.69) : « Plusieurs Talents ont été modifiés pour correspondre à ces règles d'Avantage alternatives. […] Porte-bouclier […] »  
 
-> « Quand vous utilisez un bouclier pour vous défendre, une fois par Round, vous pouvez dépenser 2 Avantages soit pour causer des Dégâts quand vous êtes attaqué comme s'il s'agissait de votre Action, soit pour pousser votre adversaire sur 2 mètres dans la direction directement opposée à vous et ne plus être considéré comme Engagé. » — AA 86 l.83
+> « Quand vous utilisez un bouclier pour vous défendre, une fois par Round, vous pouvez dépenser 2 Avantages soit pour causer des Dégâts quand vous êtes attaqué comme s'il s'agissait de votre Action, soit pour pousser votre adversaire sur 2 mètres dans la direction directement opposée à vous et ne plus être considéré comme Engagé. » — AA 86 l.79
 
-> LDB : « Quand vous utilisez un Bouclier pour vous défendre, vous gagnez un nombre d'Avantages égal au nombre de Niveaux que vous possédez en Porte-bouclier si vous perdez le Test opposé. » — LDB 10 l.972
+> LDB : « Quand vous utilisez un Bouclier pour vous défendre, vous gagnez un nombre d'Avantages égal au nombre de Niveaux que vous possédez en Porte-bouclier si vous perdez le Test opposé. » — LDB 10 l.968
 
 #### Rechargement rapide (mise à jour AA)
-**Source :** AA 86 l.85-89  
+**Source :** AA 86 l.81-85  
 **Maxi :** Bonus de Dextérité  
 **Ajout AA :** Recharger une arme à distance en combat = Action Évaluer ; +1 Avantage supplémentaire lors de ce Test.
 
 #### Renversement (mise à jour AA)
-**Source :** AA 86 l.91-97  
+**Source :** AA 86 l.87-93  
 **Maxi :** Bonus de Capacité de Combat  
 **Tests :** Corps à corps quand vous vous défendez  
 **Changement AA :** Si vous gagnez le Test opposé, au lieu de +1 Avantage, vous pouvez **prendre 1 Avantage dans la réserve du camp opposé** et l'ajouter à la vôtre (vs LDB : prendre TOUS les Avantages adverses).

@@ -15,7 +15,7 @@ import type { TraitsDesignes } from '../statEntry';
 import type { GabaritDObjet } from './gabarit';
 import { isWearable } from './port';
 
-/** LDB 61 l.5 · LDB 10 l.271 · ADE II 12 l.106 · CRB 021 l.644, l.660 */
+/** LDB 61 l.5 · LDB 10 l.269 · ADE II 12 l.106 · CRB 021 l.644, l.660 */
 export function maxEncumbrance(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const factor = traitEncumbranceFactor(c, cat);
   const profil = lectureDuProfil((k) => caracDeProfil(c, k, cat));
@@ -64,7 +64,7 @@ export function itemsEncumbrance(items: readonly GabaritDObjet[], cat: Catalogue
  *  (`essaiPour`), en entier même portée ; le double chez qui tout objet pèse double (`encombrementDouble`), sauf magique ou
  *  de son propre départ (`possessionDeDepart`). ADE3 22 l.27 ; VDM 83 l.142 */
 export function encombrementPorte(i: GabaritDObjet, porteur: PorteurDeCharge | undefined, cat: Catalogue): number {
-  if (i.inside || i.horsDuMonde) return 0; // VDM 51 l.246
+  if (i.inside || i.horsDuMonde) return 0; // VDM 51 l.244
   if (!!i.equipped && i.subType === 'protheses') return 0; // LDB 73
   const enc = encDeLObjet(i, cat);
   const worn = !!i.equipped && isWearable(i, cat) && !(porteur && essaiPour(i, porteur, cat) === 'mal');

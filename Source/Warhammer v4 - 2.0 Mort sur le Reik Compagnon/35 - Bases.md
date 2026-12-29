@@ -46,9 +46,7 @@ Parmi ceux qui ont connu Gertrud dans sa jeunesse, très peu auraient pu imagine
 
 Nageur endurant, Sixième sens
 
-**Traits :** Armure (Veste de cuir) 1, Arme (Épée) +7 **Possessions :** amulette de Bögenhauer volée, épée,
-
-uniforme, 2d10 sous de cuivre, veste de cuir
+**Traits :** Armure (Veste de cuir) 1, Arme (Épée) +7 **Possessions :** amulette de Bögenhauer volée, épée, uniforme, 2d10 sous de cuivre, veste de cuir
 
 #### UN POINT FAIBLE
 

@@ -16,7 +16,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * Talent « Résistance (Menace) » CÂBLÉ sur les flux de jet (LDB 10 l.1016-1020) — verbe `deciderLIssue` de la
+ * Talent « Résistance (Menace) » CÂBLÉ sur les flux de jet (LDB 10 l.1012-1016) — verbe `deciderLIssue` de la
  * fabrique rollFlow (MÊME mécanisme d'auto-succès que la Résilience, autre ressource : 1× par spec et
  * par séance) : le Test tagué `menace` réussit d'office avec DR = Bonus d'Endurance. Le tag `menace` ET
  * la spec du talent sont des ids stables : exposition à la Corruption ('corruption'),
@@ -93,7 +93,7 @@ describe('Résistance (Corruption) — exposition ( LDB 19 l.23-75)', () => {
   });
 
   // « Si le DR requis est important, utilisez votre Bonus d'Endurance comme DR pour le Test »
-  // (LDB 10 l.1020) : le talent porte le DR à BE, y compris sur un Test RÉUSSI dont le DR ne suffit
+  // (LDB 10 l.1016) : le talent porte le DR à BE, y compris sur un Test RÉUSSI dont le DR ne suffit
   // pas — c'est le DR qui pilote le coût en Points d'une exposition (LDB 19 l.56).
   it('APRÈS un Test RÉUSSI à DR insuffisant (exposition MAJEURE, 40/43 → DR 0 = 2 Points) : le DR passe à BE = 4 → 0 Point, usage consommé', () => {
     seedBattleRng(18); // 1er d100 = 40 contre cible 43 → réussite à DR 0 (Succès Minime)

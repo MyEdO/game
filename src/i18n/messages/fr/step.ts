@@ -175,7 +175,7 @@ export const step = {
   // Corruption / mutation
   'step.dissolution': 'Dissolution — corps ou esprit',
   'step.mutation': 'Mutation',
-  // Garde « deux jets, en garder un » (rollSeam.gardeDeDeuxJets), MSRC 61 l.183
+  // Garde « deux jets, en garder un » (rollSeam.gardeDeDeuxJets), MSRC 61 l.181
   'step.deuxJets': 'deux jets, en garder un',
   'step.jetDeGarde': '{roll} — {ligne}',
   'step.jetGarde': 'jet gardé',

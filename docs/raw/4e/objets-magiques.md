@@ -143,7 +143,7 @@ Les prix et délais sont ceux du tableau de génération (`ADE II 21 l.25-36`).
 
 #### Créer un objet magique › Ce qu'il faut
 
-- **Savoir (Magie)**, le Talent *Magie des Arcanes (Domaine)* et le Métier de l'objet. (ZI 49 l.19, ZI 49 l.21)
+- **Savoir (Magie)**, le Talent *Magie des Arcanes (Domaine)* et le Métier de l'objet. (ZI 49 l.17, ZI 49 l.19)
 - **À deux** : un sorcier et un artisan font chacun leur part. Les deux y passent une Activité *Artisanat*. (ADE II 21 l.96)
 - **Des matières brutes.** On n'enchante pas pour toujours une arme ou une armure déjà faite. (ADE II 21 l.100)
 - **Souvent un ingrédient rare**, à aller chercher. (ADE II 21 l.92)
@@ -155,7 +155,7 @@ Les prix et délais sont ceux du tableau de génération (`ADE II 21 l.25-36`).
 3. **Ajoute au total le plus faible des deux DR.** (ADE II 21 l.98)
 4. **À 20 DR, l'objet est fait.** Il reste à voir le produit fini. (ADE II 21 l.98)
 
-**Un composant rare et bien choisi** rend le Test de Savoir (Magie) plus facile, ou baisse le total de DR à réunir. (ZI 49 l.9, ZI 49 l.25)
+**Un composant rare et bien choisi** rend le Test de Savoir (Magie) plus facile, ou baisse le total de DR à réunir. (ZI 49 l.7, ZI 49 l.23)
 
 ### Preuves
 
@@ -1082,7 +1082,7 @@ Tables et profils : `VDM 75 l.240-245`, `VDM 75 l.271-277`, `VDM 75 l.316-326`.
 
 > « Enfin, n'importe quelle maladie est soignée avec un Test de **Résistance Accessible (+20)**. Si le buveur en a plus d'une, effectuez un lancer par maladie. » — `VDM 75 l.431`
 
-> « environnementale Élevée ou Extrême **Difficulté des ingrédients :** −20 **Difficulté de création :** −2 DR **Temps de création :** 2 mois » — `VDM 75 l.443`
+> « **Difficulté des ingrédients :** −20 **Difficulté de création :** −2 DR **Temps de création :** 2 mois » — `VDM 75 l.443`
 
 > « La potion rend le buveur invisible et il ne peut pas être perçu avec les sens ordinaires. Ceux dotés du Talent *Seconde vue* peuvent tenter de le voir, mais ils subissent une pénalité de −2 DR à leur Test de Perception. Le buveur peut quand même être repéré si des gens l'entendent. » — `VDM 75 l.445`
 
@@ -1602,33 +1602,33 @@ Tables et profils : `VDM 76 l.40-44`, `VDM 76 l.83-95`.
 #### Les objets maudits › Les armes
 
 - **Arc d'empathie sanglante** : +20 aux Tests de Projectiles (Arc). Si tu touches avec +2 DR ou moins, 1 État *Hémorragique* pour toi. (VDM 78 l.23, VDM 78 l.27)
-- **Dague voleuse de chance** : +20 aux Tests de Corps à corps (Base). Si tu touches avec +2 DR ou moins, tu perds 1 point de Chance. (VDM 78 l.54, VDM 78 l.58)
-- **Déchireur de sociabilité**, marteau : +30 aux Tests de Corps à corps (Base). Si tu touches avec +3 DR ou moins, un fracas fait 1 Blessure à tous à 6 mètres, toi compris, sans rien retrancher. (VDM 78 l.62, VDM 78 l.64)
-- **Son fracas**, la première fois : Test de Résistance Complexe (−10), ou 1 État *Assourdi*. Un casque ou un tissu sur les oreilles en protège. La deuxième fois du combat, 1 État *Hémorragique* aux blessés. (VDM 78 l.66)
-- **Épée de retenue** : +20 aux Tests de Corps à corps (Base), et retire 1 PA à l'endroit touché. Avec +2 DR ou moins, ou au premier Critique sur une cible sans armure, elle s'y coince : une Action et un Test de Force Difficile (−20) pour la reprendre. (VDM 78 l.76, VDM 78 l.78, VDM 78 l.80)
-- **Fléau d'attention non sollicitée** : +10 aux Tests de Corps à corps (Fléau). Deux ennemis ou plus s'en prennent d'abord à toi, et tu perds *Maîtrise du combat*. (VDM 78 l.101, VDM 78 l.103)
-- **Pistolet de solitude involontaire** : +20 aux Tests de Projectiles (Poudre noire). Si tu touches avec +2 DR ou moins, tu empestes 24 heures : −30 de Sociabilité. Un nez fin à 6 mètres fait un Test de Résistance Difficile (−20), ou vomit. (VDM 78 l.127)
+- **Dague voleuse de chance** : +20 aux Tests de Corps à corps (Base). Si tu touches avec +2 DR ou moins, tu perds 1 point de Chance. (VDM 78 l.52, VDM 78 l.56)
+- **Déchireur de sociabilité**, marteau : +30 aux Tests de Corps à corps (Base). Si tu touches avec +3 DR ou moins, un fracas fait 1 Blessure à tous à 6 mètres, toi compris, sans rien retrancher. (VDM 78 l.60, VDM 78 l.62)
+- **Son fracas**, la première fois : Test de Résistance Complexe (−10), ou 1 État *Assourdi*. Un casque ou un tissu sur les oreilles en protège. La deuxième fois du combat, 1 État *Hémorragique* aux blessés. (VDM 78 l.64)
+- **Épée de retenue** : +20 aux Tests de Corps à corps (Base), et retire 1 PA à l'endroit touché. Avec +2 DR ou moins, ou au premier Critique sur une cible sans armure, elle s'y coince : une Action et un Test de Force Difficile (−20) pour la reprendre. (VDM 78 l.72, VDM 78 l.74, VDM 78 l.76)
+- **Fléau d'attention non sollicitée** : +10 aux Tests de Corps à corps (Fléau). Deux ennemis ou plus s'en prennent d'abord à toi, et tu perds *Maîtrise du combat*. (VDM 78 l.95, VDM 78 l.97)
+- **Pistolet de solitude involontaire** : +20 aux Tests de Projectiles (Poudre noire). Si tu touches avec +2 DR ou moins, tu empestes 24 heures : −30 de Sociabilité. Un nez fin à 6 mètres fait un Test de Résistance Difficile (−20), ou vomit. (VDM 78 l.117)
 
 #### Les objets maudits › Hache de fureur incessante
 
-1. **À chaque fois qu'elle blesse**, fais un Test de Force Mentale Intermédiaire (+0), à −10 par essai du même combat. (VDM 78 l.119)
-2. **Raté** : *Frénésie*. Sans ennemi, tu attaques l'être conscient le plus proche. (VDM 78 l.119)
-3. **Elle ne cesse** que si l'on te désarme, t'assomme ou te rend *Inconscient*. (VDM 78 l.119)
+1. **À chaque fois qu'elle blesse**, fais un Test de Force Mentale Intermédiaire (+0), à −10 par essai du même combat. (VDM 78 l.109)
+2. **Raté** : *Frénésie*. Sans ennemi, tu attaques l'être conscient le plus proche. (VDM 78 l.109)
+3. **Elle ne cesse** que si l'on te désarme, t'assomme ou te rend *Inconscient*. (VDM 78 l.109)
 
 #### Les objets maudits › Poings d'ignominie
 
-**Atout *Empaleuse*.** Sur un Coup critique, tu attrapes une maladie, sans Test pour l'éviter : (VDM 78 l.141)
+**Atout *Empaleuse*.** Sur un Coup critique, tu attrapes une maladie, sans Test pour l'éviter : (VDM 78 l.129)
 
 Table : effectTables/vdm-maladie-coups-de-poing-maudits
 
-**Elle vient en 1 ou 2 jours**, au pire moment en public, et passe dans les 24 heures qui suivent. (VDM 78 l.143)
+**Elle vient en 1 ou 2 jours**, au pire moment en public, et passe dans les 24 heures qui suivent. (VDM 78 l.131)
 
 #### Les objets maudits › Vêtements et bijoux
 
 - **Bottes du remords soudain** : aucune trace, presque aucun bruit. Mais tout Test de Discrétion devient un Échec Stupéfiant, même bottes au sac. (VDM 78 l.35)
-- **Cotte de mailles de bravoure usurpée** : 3 PA au corps et aux bras. À chaque coup encaissé, un Test de Calme : Très facile (+60) au premier, puis un cran plus dur à chaque fois. (VDM 78 l.44, VDM 78 l.46, VDM 78 l.48)
-- **Si ce Test de Calme rate**, tu fuis, sans PA, jusqu'à réussir un Test de Force Mentale Intermédiaire (+0). (VDM 78 l.50)
-- **Fibule d'attraction non souhaitée** : quand un coup te rate, lance 1d10. Sur 7 ou plus, il touche, avec +1 DR à 7 et 1 de plus par point au-delà. (VDM 78 l.88)
+- **Cotte de mailles de bravoure usurpée** : 3 PA au corps et aux bras. À chaque coup encaissé, un Test de Calme : Très facile (+60) au premier, puis un cran plus dur à chaque fois. (VDM 78 l.44)
+- **Si ce Test de Calme rate**, tu fuis, sans PA, jusqu'à réussir un Test de Force Mentale Intermédiaire (+0). (VDM 78 l.48)
+- **Fibule d'attraction non souhaitée** : quand un coup te rate, lance 1d10. Sur 7 ou plus, il touche, avec +1 DR à 7 et 1 de plus par point au-delà. (VDM 78 l.84)
 
 ### Preuves
 
@@ -1642,41 +1642,39 @@ Table : effectTables/vdm-maladie-coups-de-poing-maudits
 
 > « **Description :** En marchant normalement, ces somptueuses bottes en cuir finement travaillées ne laissent pas de traces de pas et ont un son presque imperceptible. Elles ne peuvent donc pas être pistées. Cependant, dès que l'on essaye d'être silencieux (à chaque fois que le Personnage qui porte les bottes effectue un Test de Discrétion), elles émettent un grincement sonore qui équivaut à un Échec Stupéfiant, indépendamment du résultat du Test. Curieusement, même si le Personnage enlève les bottes ou les range dans un sac, le bruit se reproduit pour n'importe quel Test de Discrétion : elles émettent un couinement tant que le porteur qui essaye d'être discret les transporte. » — `VDM 78 l.35`
 
-> « **Description :** Cette cotte de mailles semble lustrée jusqu'à un éclat brillant presque irréel. Elle donne 3 PA » — `VDM 78 l.44`
+> « **Description :** Cette cotte de mailles semble lustrée jusqu'à un éclat brillant presque irréel. Elle donne 3 PA de protection au corps et aux bras. » — `VDM 78 l.44`
 
-> « de protection au corps et aux bras. » — `VDM 78 l.46`
+> « Chaque fois que cette cotte de mailles maudite encaisse les dégâts d'un coup, le porteur doit effectuer un Test de Calme. Au premier coup, il s'agit d'un Test de **Calme Très Facile (+60)**. La difficulté augmente d'un cran à chaque coup suivant : un Test de **Calme Facile (+40)** pour le deuxième, un Test de **Calme Accessible (+20)** pour le troisième et ainsi de suite… » — `VDM 78 l.46`
 
-> « Chaque fois que cette cotte de mailles maudite encaisse les dégâts d'un coup, le porteur doit effectuer un Test de Calme. Au premier coup, il s'agit d'un Test de **Calme Très Facile (+60)**. La difficulté augmente d'un cran à chaque coup suivant : un Test de **Calme Facile (+40)** pour le deuxième, un Test de **Calme Accessible (+20)** pour le troisième et ainsi de suite… » — `VDM 78 l.48`
+> « Si le porteur échoue à un Test de Calme, il doit mettre fin au combat et fuir jusqu'à ce qu'il réussisse un Test de **Force Mentale Intermédiaire (+0)**. Tant que ce lâche est en fuite, la cotte de mailles ne donne pas de Points d'Armure contre les dégâts, ce qui peut le conduire à sa perte. » — `VDM 78 l.48`
 
-> « Si le porteur échoue à un Test de Calme, il doit mettre fin au combat et fuir jusqu'à ce qu'il réussisse un Test de **Force Mentale Intermédiaire (+0)**. Tant que ce lâche est en fuite, la cotte de mailles ne donne pas de Points d'Armure contre les dégâts, ce qui peut le conduire à sa perte. » — `VDM 78 l.50`
+> « **Déclencheur :** une frappe réussie avec +2 DR ou moins **Description :** Cette dague possède une lame brillante et lustrée en métal poli, et une poignée faite d'un ivoire blanc éclatant. Elle donne +20 en Corps à corps (Base), mais enlève 1 Point de Chance à chaque fois que le bonus fait la différence entre une réussite et un échec, c'est-à-dire lorsqu'une frappe est réussie avec +2 DR ou moins. » — `VDM 78 l.56`
 
-> « **Déclencheur :** une frappe réussie avec +2 DR ou moins **Description :** Cette dague possède une lame brillante et lustrée en métal poli, et une poignée faite d'un ivoire blanc éclatant. Elle donne +20 en Corps à corps (Base), mais enlève 1 Point de Chance à chaque fois que le bonus fait la différence entre une réussite et un échec, c'est-à-dire lorsqu'une frappe est réussie avec +2 DR ou moins. » — `VDM 78 l.58`
+> « **Déclencheur :** une attaque réussie avec +3 DR ou moins **Description :** Ce marteau comporte une étrange rune inscrite et donne +30 en Corps à corps (Base). La rune n'apparaît dans aucune langue connue ou reconnaissable et les nains nient en avoir une quelconque connaissance. Avec une attaque réussie de +3 DR ou moins, le marteau maudit émet à chaque fois un bruit retentissant qui sonne comme des métaux s'entrechoquant, et ce quelle que soit la matière que le marteau frappe. Ce bruit sonore perce les tympans de tous ceux qui se trouvent dans un rayon 6 mètres du porteur, lui y compris, et entraîne 1 Blessure indépendamment de l'Endurance ou de l'Armure portée. » — `VDM 78 l.62`
 
-> « **Déclencheur :** une attaque réussie avec +3 DR ou moins **Description :** Ce marteau comporte une étrange rune inscrite et donne +30 en Corps à corps (Base). La rune n'apparaît dans aucune langue connue ou reconnaissable et les nains nient en avoir une quelconque connaissance. Avec une attaque réussie de +3 DR ou moins, le marteau maudit émet à chaque fois un bruit retentissant qui sonne comme des métaux s'entrechoquant, et ce quelle que soit la matière que le marteau frappe. Ce bruit sonore perce les tympans de tous ceux qui se trouvent dans un rayon 6 mètres du porteur, lui y compris, et entraîne 1 Blessure indépendamment de l'Endurance ou de l'Armure portée. » — `VDM 78 l.64`
+> « La première fois que cela arrive, tous ceux qui prennent 1 Dégât doivent effectuer un Test de **Résistance Complexe (−10)** ou recevoir l'État *Assourdi*. Porter un casque ou mettre une étoffe quelconque sur les oreilles protège de l'État *Assourdi*, mais pas des Blessures infligées par le bruit. Si ceci se produit deux fois au cours du même combat, tous les personnages qui subissent des Blessures reçoivent également l'État *Hémorragique*. » — `VDM 78 l.64`
 
-> « La première fois que cela arrive, tous ceux qui prennent 1 Dégât doivent effectuer un Test de **Résistance Complexe (−10)** ou recevoir l'État *Assourdi*. Porter un casque ou mettre une étoffe quelconque sur les oreilles protège de l'État *Assourdi*, mais pas des Blessures infligées par le bruit. Si ceci se produit deux fois au cours du même combat, tous les personnages qui subissent des Blessures reçoivent également l'État *Hémorragique*. » — `VDM 78 l.66`
+> « **Déclencheur :** une attaque réussie avec +2 DR ou moins **Description :** Cette épée dentelée à une main est un objet manifestement antique, à la beauté gâchée par des filets noircis d'ichor au niveau de la base de la lame et de la garde. Ses possesseurs se sont servis de l'arme jusqu'à ce que l'un d'eux frappe et tue un sanguinaire, en la coinçant dans ce corps en lambeaux. Incapable de retirer la lame, le porteur mourut d'une façon horrible aux mains des cohortes du démon. La lame est condamnée à se remémorer encore et encore ces évènements tragiques. Elle possède l'Atout *Taille*, ce qui lui accorde la capacité unique de détruire des armures, du jamais vu pour une épée de cette taille. Elle semble également avoir été forgée avec un grand savoir-faire et accorde au porteur un bonus de +20 en Corps à corps (Base). » — `VDM 78 l.72`
 
-> « **Déclencheur :** une attaque réussie avec +2 DR ou moins **Description :** Cette épée dentelée à une main est un objet manifestement antique, à la beauté gâchée par des filets noircis d'ichor au niveau de la base de la lame et de la garde. Ses possesseurs se sont servis de l'arme jusqu'à ce que l'un d'eux frappe et tue un sanguinaire, en la coinçant dans ce corps en lambeaux. Incapable de retirer la lame, le porteur mourut d'une façon horrible aux mains des cohortes du démon. La lame est condamnée à se remémorer encore et encore ces évènements tragiques. Elle possède l'Atout *Taille*, ce qui lui accorde la capacité unique de détruire des armures, du jamais vu pour une épée de cette taille. Elle semble également avoir été forgée avec un grand savoir-faire et accorde au porteur un bonus de +20 en Corps à corps (Base). » — `VDM 78 l.76`
+> « À chaque frappe réussie avec cette épée maudite, 1 PA est retiré de l'armure de la victime à la Localisation obtenue, à l'instar de l'Atout *Taille*. Néanmoins, si l'attaque a +2 DR ou moins, alors l'épée se coince également au même endroit. Il faut une Action pour la retirer et un Test de **Force Difficile (−20)** au cours duquel la victime de la malédiction est extrêmement vulnérable aux attaques. » — `VDM 78 l.74`
 
-> « À chaque frappe réussie avec cette épée maudite, 1 PA est retiré de l'armure de la victime à la Localisation obtenue, à l'instar de l'Atout *Taille*. Néanmoins, si l'attaque a +2 DR ou moins, alors l'épée se coince également au même endroit. Il faut une Action pour la retirer et un Test de **Force Difficile (−20)** au cours duquel la victime de la malédiction est extrêmement vulnérable aux attaques. » — `VDM 78 l.78`
+> « Si l'adversaire ne porte pas d'armure, la lame maudite continue d'accorder +20 en Corps à corps (Base), mais, au premier Coup Critique qu'elle inflige, elle s'enfonce alors dans la chair et les os de l'opposant avec les mêmes effets que ceux listés plus haut. » — `VDM 78 l.76`
 
-> « Si l'adversaire ne porte pas d'armure, la lame maudite continue d'accorder +20 en Corps à corps (Base), mais, au premier Coup Critique qu'elle inflige, elle s'enfonce alors dans la chair et les os de l'opposant avec les mêmes effets que ceux listés plus haut. » — `VDM 78 l.80`
+> « **Description :** Cette malédiction, l'une des rares sans avantage significatif, est apposée sur une fibule antique simple, mais assez élégante. Cette broche est suffisamment petite pour être glissée dans le bagage, sac à dos ou poche de quelqu'un. La malédiction qui y est rattachée est l'inverse du Trait de créature *Protection* (**WFJDR**, page 341). Si un coup rate le possesseur de cet objet maudit, lancez 1d10. Sur un résultat de 7, le coup s'abat avec +1 DR ; ajoutez +1 DR à chaque nombre supérieur à 7. Beaucoup de gens meurent avant de s'apercevoir que cet objet est maudit. » — `VDM 78 l.84`
 
-> « **Description :** Cette malédiction, l'une des rares sans avantage significatif, est apposée sur une fibule antique simple, mais assez élégante. Cette broche est suffisamment petite pour être glissée dans le bagage, sac à dos ou poche de quelqu'un. La malédiction qui y est rattachée est l'inverse du Trait de créature *Protection* (**WFJDR**, page 341). Si un coup rate le possesseur de cet objet maudit, lancez 1d10. Sur un résultat de 7, le coup s'abat avec +1 DR ; ajoutez +1 DR à chaque nombre supérieur à 7. Beaucoup de gens meurent avant de s'apercevoir que cet objet est maudit. » — `VDM 78 l.88`
+> « **Description :** Ce fléau sans ornement augmente la Compétence de Corps à corps (Fléau) de 10, mais pour une curieuse raison, les ennemis du porteur se liguent tous contre lui. Deux opposants ou plus l'attaquent en priorité, même si cela suppose que d'autres Personnages se retrouvent sans adversaire. La supériorité numérique accorde aux attaquants un bonus pour toucher. » — `VDM 78 l.95`
 
-> « **Description :** Ce fléau sans ornement augmente la Compétence de Corps à corps (Fléau) de 10, mais pour une curieuse raison, les ennemis du porteur se liguent tous contre lui. Deux opposants ou plus l'attaquent en priorité, même si cela suppose que d'autres Personnages se retrouvent sans adversaire. La supériorité numérique accorde aux attaquants un bonus pour toucher. » — `VDM 78 l.101`
+> « Le porteur perd tous ses niveaux du Talent *Maîtrise du combat* quand il manie ce fléau. » — `VDM 78 l.97`
 
-> « Le porteur perd tous ses niveaux du Talent *Maîtrise du combat* quand il manie ce fléau. » — `VDM 78 l.103`
+> « À chaque fois que cette hache provoque des Blessures, le Personnage doit effectuer un Test de **Force Mentale Intermédiaire (+0)** modifié de −10 par essai réalisé lors d'un seul Combat. Si le Personnage échoue au Test, il entre en Frénésie spéciale avec tous les effets habituels du Trait, listés à la page 190 de **WFJDR**. Cependant, cet état détestable ne s'arrête pas lorsque tous les ennemis ont été tués. Si ceux-ci viennent à manquer et que le Personnage soumis à cette *Frénésie* est toujours conscient, il doit attaquer l'être conscient le plus proche, quel qu'il soit. Il n'y a que trois moyens de libérer le Personnage de cette abominable *Frénésie* : le désarmer, le sonner ou le rendre inconscient. » — `VDM 78 l.109`
 
-> « À chaque fois que cette hache provoque des Blessures, le Personnage doit effectuer un Test de **Force Mentale Intermédiaire (+0)** modifié de −10 par essai réalisé lors d'un seul Combat. Si le Personnage échoue au Test, il entre en Frénésie spéciale avec tous les effets habituels du Trait, listés à la page 190 de **WFJDR**. Cependant, cet état détestable ne s'arrête pas lorsque tous les ennemis ont été tués. Si ceux-ci viennent à manquer et que le Personnage soumis à cette *Frénésie* est toujours conscient, il doit attaquer l'être conscient le plus proche, quel qu'il soit. Il n'y a que trois moyens de libérer le Personnage de cette abominable *Frénésie* : le désarmer, le sonner ou le rendre inconscient. » — `VDM 78 l.119`
+> « **Déclencheur :** une attaque réussie avec +2 DR ou moins **Description :** Le pistolet accorde +20 à la Compétence Projectiles (Poudre noire). À chaque fois qu'une attaque est réussie de +2 DR ou moins avec cette arme, elle émet un nuage nauséabond de poudre noire qui colle au porteur pendant 24 heures. Pendant ce laps de temps, le Personnage a −30 en Sociabilité. Les PNJ chercheront à tout prix à l'éviter et quiconque a un sens de l'odorat développé et se trouve à 6 mètres ou moins de lui doit réussir un Test de **Résistance Difficile (−20)** ou bien vomir. » — `VDM 78 l.117`
 
-> « **Déclencheur :** une attaque réussie avec +2 DR ou moins **Description :** Le pistolet accorde +20 à la Compétence Projectiles (Poudre noire). À chaque fois qu'une attaque est réussie de +2 DR ou moins avec cette arme, elle émet un nuage nauséabond de poudre noire qui colle au porteur pendant 24 heures. Pendant ce laps de temps, le Personnage a −30 en Sociabilité. Les PNJ chercheront à tout prix à l'éviter et quiconque a un sens de l'odorat développé et se trouve à 6 mètres ou moins de lui doit réussir un Test de **Résistance Difficile (−20)** ou bien vomir. » — `VDM 78 l.127`
+> « Toute attaque effectuée avec ces coups-de-poing bénéficie de l'Atout *Empaleuse*. En revanche, lorsqu'ils infligent un Coup critique, leur porteur contracte automatiquement une maladie qu'aucun Test ne peut éviter (voir tableau ci-dessous) – telle est la nature de cette malédiction. » — `VDM 78 l.129`
 
-> « Toute attaque effectuée avec ces coups-de-poing bénéficie de l'Atout *Empaleuse*. En revanche, lorsqu'ils infligent un Coup critique, leur porteur contracte automatiquement une maladie qu'aucun Test ne peut éviter (voir tableau ci-dessous) – telle est la nature de cette malédiction. » — `VDM 78 l.141`
+> « L'apparition est soudaine, en 1 ou 2 jours, et le plus souvent dans un cadre public ou social où sa fulgurance est source d'embarras ou d'humiliation. Contrairement aux maladies d'origine naturelle, celles engendrées par cette malédiction se résorbent dans les 24 heures, après que le Personnage ait eu au moins une interaction sociale gênante. À chaque utilisation de l'Atout *Empaleuse* des coups-de-poing au cours d'un combat, faites un lancer dans le tableau suivant : » — `VDM 78 l.131`
 
-> « L'apparition est soudaine, en 1 ou 2 jours, et le plus souvent dans un cadre public ou social où sa fulgurance est source d'embarras ou d'humiliation. Contrairement aux maladies d'origine naturelle, celles engendrées par cette malédiction se résorbent dans les 24 heures, après que le Personnage ait eu au moins une interaction sociale gênante. À chaque utilisation de l'Atout *Empaleuse* des coups-de-poing au cours d'un combat, faites un lancer dans le tableau suivant : » — `VDM 78 l.143`
-
-Tables et profils : `VDM 78 l.23`, `VDM 78 l.54`, `VDM 78 l.62`, `VDM 78 l.145-151`.
+Tables et profils : `VDM 78 l.23`, `VDM 78 l.52`, `VDM 78 l.60`, `VDM 78 l.133-139`.
 
 ---
 
@@ -1704,7 +1702,7 @@ Tables et profils : `VDM 78 l.23`, `VDM 78 l.54`, `VDM 78 l.62`, `VDM 78 l.145-1
 
 #### Créer un objet magique › Quelques recettes de monstre
 
-Les DR de la table remplacent les 20 DR d'un objet magique ordinaire. (ZI 49 l.25)
+Les DR de la table remplacent les 20 DR d'un objet magique ordinaire. (ZI 49 l.23)
 
 | Objet | DR | Composant |
 |---|---|---|
@@ -1715,36 +1713,36 @@ Les DR de la table remplacent les 20 DR d'un objet magique ordinaire. (ZI 49 l.2
 | Gants de l'étrangleur | 19 | Ligaments de géant (1 Enc) |
 | Dernière gorgée, tasse | 18 | Crâne d'une chose du Bois mort (1 Enc) |
 
-(ZI 49 l.29, ZI 49 l.31, ZI 49 l.39, ZI 49 l.41, ZI 49 l.51, ZI 49 l.53, ZI 49 l.67, ZI 49 l.69, ZI 49 l.79, ZI 49 l.81, ZI 49 l.93, ZI 49 l.95)
+(ZI 49 l.27, ZI 49 l.29, ZI 49 l.37, ZI 49 l.39, ZI 49 l.49, ZI 49 l.51, ZI 49 l.65, ZI 49 l.67, ZI 49 l.77, ZI 49 l.79, ZI 49 l.91, ZI 49 l.93)
 
-- **Broyeur d'os** : quand il tue, tout vivant à 10 mètres, sauf toi, fait un Test de Résistance Intermédiaire (+0). Raté : 1 État *Assourdi* et 1d10 Blessures. L'armure n'y fait rien, le Bonus d'Endurance oui. (ZI 49 l.33)
-- **Silence** : Atout *Dévastatrice*. Ni toi ni ceux qu'elle blesse ne pouvez dire un mot. Si la mèche a été prise de force, ton Talent *Chanceux* ne marche plus. (ZI 49 l.45, ZI 49 l.47)
-- **Vision de vie** : tu vois les morts-vivants tels qu'ils étaient vivants. Ils ne te font plus *Peur*, sauf s'ils faisaient déjà peur de leur vivant. Difficile alors de reconnaître l'ennemi. (ZI 49 l.55, ZI 49 l.57)
-- **Cape du Loup** : *Peur (2)* aux loups, lions, chèvres et chimères, ou aux bêtes dont la chimère était faite. (ZI 49 l.73)
-- **Gants de l'étrangleur** : une Taille de plus pour tes Tests opposés de Force. (ZI 49 l.83)
-- **Dernière gorgée** : à chaque gorgée, pendant une minute, tu vois les fantômes, tu les entends et tu leur parles. Le culte de Morr veut la détruire. (ZI 49 l.99)
+- **Broyeur d'os** : quand il tue, tout vivant à 10 mètres, sauf toi, fait un Test de Résistance Intermédiaire (+0). Raté : 1 État *Assourdi* et 1d10 Blessures. L'armure n'y fait rien, le Bonus d'Endurance oui. (ZI 49 l.31)
+- **Silence** : Atout *Dévastatrice*. Ni toi ni ceux qu'elle blesse ne pouvez dire un mot. Si la mèche a été prise de force, ton Talent *Chanceux* ne marche plus. (ZI 49 l.43, ZI 49 l.45)
+- **Vision de vie** : tu vois les morts-vivants tels qu'ils étaient vivants. Ils ne te font plus *Peur*, sauf s'ils faisaient déjà peur de leur vivant. Difficile alors de reconnaître l'ennemi. (ZI 49 l.53, ZI 49 l.55)
+- **Cape du Loup** : *Peur (2)* aux loups, lions, chèvres et chimères, ou aux bêtes dont la chimère était faite. (ZI 49 l.71)
+- **Gants de l'étrangleur** : une Taille de plus pour tes Tests opposés de Force. (ZI 49 l.81)
+- **Dernière gorgée** : à chaque gorgée, pendant une minute, tu vois les fantômes, tu les entends et tu leur parles. Le culte de Morr veut la détruire. (ZI 49 l.97)
 
 ### Preuves
 
-> « Quand le Personnage a effectué les deux Tests, ajoutez le plus faible DR obtenu sur les deux Tests pour le cumul du Test étendu. Quand vous avez atteint le nombre de DR requis, l'objet est terminé. Le DR requis pour créer un objet magique est généralement de 20, mais vous pouvez vous faciliter la tâche en rassemblant les bons composants. C'est ce que reflète le DR indiqué pour chaque objet. » — `ZI 49 l.25`
+> « Quand le Personnage a effectué les deux Tests, ajoutez le plus faible DR obtenu sur les deux Tests pour le cumul du Test étendu. Quand vous avez atteint le nombre de DR requis, l'objet est terminé. Le DR requis pour créer un objet magique est généralement de 20, mais vous pouvez vous faciliter la tâche en rassemblant les bons composants. C'est ce que reflète le DR indiqué pour chaque objet. » — `ZI 49 l.23`
 
-> « La tête de ce marteau a été forgée avec les os réduits en poudre d'une grande créature, dont le cri se fait entendre à chaque coup porté. Si le marteau est utilisé pour tuer un ennemi, ce son devient assourdissant. Les créatures vivantes dans un rayon de 10 mètres, à l'exception de l'utilisateur du marteau, doivent effectuer un Test de **Résistance Intermédiaire (+0)** ou subir un État *Assourdi* et 1d10 Blessures qui ignorent l'armure, mais pas le Bonus d'Endurance. » — `ZI 49 l.33`
+> « La tête de ce marteau a été forgée avec les os réduits en poudre d'une grande créature, dont le cri se fait entendre à chaque coup porté. Si le marteau est utilisé pour tuer un ennemi, ce son devient assourdissant. Les créatures vivantes dans un rayon de 10 mètres, à l'exception de l'utilisateur du marteau, doivent effectuer un Test de **Résistance Intermédiaire (+0)** ou subir un État *Assourdi* et 1d10 Blessures qui ignorent l'armure, mais pas le Bonus d'Endurance. » — `ZI 49 l.31`
 
-> « Une fois forgée, la lame se distingue par son tranchant redoutable et obtient l'Atout Dévastatrice. Cependant, l'utilisateur est dans l'incapacité de parler ou de produire le moindre son tant qu'il manie cette arme. Les bruits de pas et autres sons indirects peuvent être entendus, mais aucune tentative de parler ou crier ne sera audible. Cela s'applique également aux personnes blessées par cette arme, quelle que soit la gravité de la plaie. » — `ZI 49 l.45`
+> « Une fois forgée, la lame se distingue par son tranchant redoutable et obtient l'Atout Dévastatrice. Cependant, l'utilisateur est dans l'incapacité de parler ou de produire le moindre son tant qu'il manie cette arme. Les bruits de pas et autres sons indirects peuvent être entendus, mais aucune tentative de parler ou crier ne sera audible. Cela s'applique également aux personnes blessées par cette arme, quelle que soit la gravité de la plaie. » — `ZI 49 l.43`
 
-> « Si la mèche de cheveux utilisée pour fabriquer cette arme a été donnée de plein gré, il n'y a aucun autre effet. Toutefois, si elle a été prise par la force, l'utilisateur ne pourra pas utiliser le Talent Chanceux tant qu'il tient ou porte Silence. » — `ZI 49 l.47`
+> « Si la mèche de cheveux utilisée pour fabriquer cette arme a été donnée de plein gré, il n'y a aucun autre effet. Toutefois, si elle a été prise par la force, l'utilisateur ne pourra pas utiliser le Talent Chanceux tant qu'il tient ou porte Silence. » — `ZI 49 l.45`
 
-> « Ce bouclier est créé à partir de la poudre de cadavres de revenant. Il confère à son porteur la capacité de voir les créatures mort-vivantes telles qu'elles étaient avant leur trépas. Cela neutralise le Trait Peur du mort-vivant, sauf si cette créature le possédait également de son vivant. Le bouclier ne permet pas de communiquer ou de contrôler les morts-vivants, seulement d'observer leur apparence juste avant de mourir. » — `ZI 49 l.55`
+> « Ce bouclier est créé à partir de la poudre de cadavres de revenant. Il confère à son porteur la capacité de voir les créatures mort-vivantes telles qu'elles étaient avant leur trépas. Cela neutralise le Trait Peur du mort-vivant, sauf si cette créature le possédait également de son vivant. Le bouclier ne permet pas de communiquer ou de contrôler les morts-vivants, seulement d'observer leur apparence juste avant de mourir. » — `ZI 49 l.53`
 
-> « Cependant, cette capacité a aussi l'inconvénient de compliquer l'identification des ennemis dans le feu de l'action. De nombreux contes parlent de guerriers équipés de ce bouclier qui se sont ensuite retournés contre leurs compagnons et criaient des encouragements à leurs propres victimes. » — `ZI 49 l.57`
+> « Cependant, cette capacité a aussi l'inconvénient de compliquer l'identification des ennemis dans le feu de l'action. De nombreux contes parlent de guerriers équipés de ce bouclier qui se sont ensuite retournés contre leurs compagnons et criaient des encouragements à leurs propres victimes. » — `ZI 49 l.55`
 
-> « La Cape du Loup a l'apparence d'une peau de loup classique, mais en y regardant de plus près, on constate la présence d'écailles nacrées sous la fourrure. Le porteur de cette cape provoque *Peur 2* chez les loups, les lions, les chèvres et les chimères. En toute logique, si d'autres exemplaires de cet objet venaient à être créés, l'effet porterait sur les animaux composant la chimère en question. » — `ZI 49 l.73`
+> « La Cape du Loup a l'apparence d'une peau de loup classique, mais en y regardant de plus près, on constate la présence d'écailles nacrées sous la fourrure. Le porteur de cette cape provoque *Peur 2* chez les loups, les lions, les chèvres et les chimères. En toute logique, si d'autres exemplaires de cet objet venaient à être créés, l'effet porterait sur les animaux composant la chimère en question. » — `ZI 49 l.71`
 
-> « Ces gants sont dotés de la puissance brute du géant dont les ligaments ont été cousus pour former ces sinistres accessoires. Porter une paire de gants de l'étrangleur confère la force d'une créature plus grande. Dans le cadre de Tests opposés de **Force** et de jets similaires uniquement, la Taille du porteur est supérieure d'une catégorie à sa Taille réelle. Cela lui permettra généralement de l'emporter sur des adversaires de Taille similaire. Reportez-vous à **WFJDR**, p. 342, pour plus d'informations sur les effets de la Taille sur ces Tests. » — `ZI 49 l.83`
+> « Ces gants sont dotés de la puissance brute du géant dont les ligaments ont été cousus pour former ces sinistres accessoires. Porter une paire de gants de l'étrangleur confère la force d'une créature plus grande. Dans le cadre de Tests opposés de **Force** et de jets similaires uniquement, la Taille du porteur est supérieure d'une catégorie à sa Taille réelle. Cela lui permettra généralement de l'emporter sur des adversaires de Taille similaire. Reportez-vous à **WFJDR**, p. 342, pour plus d'informations sur les effets de la Taille sur ces Tests. » — `ZI 49 l.81`
 
-> « Ces objets sont créés en liant *Shyish* au crâne de certains types de morts-vivants. Si le culte de Morr avait vent de leur existence, il mettrait certainement tout en œuvre pour localiser et détruire chaque exemplaire. Lorsqu'il boit dans cette tasse (n'importe quel liquide convient), l'utilisateur peut percevoir les esprits, les fantômes et autres entités éthérées normalement invisibles qui n'ont pas encore franchi la porte de Morr. Il peut aussi entendre et communiquer avec ces créatures, qui le considèrent comme un autre esprit. Cet effet ne dure qu'une minute, mais il peut être prolongé en prenant d'autres gorgées dans le crâne. » — `ZI 49 l.99`
+> « Ces objets sont créés en liant *Shyish* au crâne de certains types de morts-vivants. Si le culte de Morr avait vent de leur existence, il mettrait certainement tout en œuvre pour localiser et détruire chaque exemplaire. Lorsqu'il boit dans cette tasse (n'importe quel liquide convient), l'utilisateur peut percevoir les esprits, les fantômes et autres entités éthérées normalement invisibles qui n'ont pas encore franchi la porte de Morr. Il peut aussi entendre et communiquer avec ces créatures, qui le considèrent comme un autre esprit. Cet effet ne dure qu'une minute, mais il peut être prolongé en prenant d'autres gorgées dans le crâne. » — `ZI 49 l.97`
 
-Tables et profils : `ZI 49 l.29`, `ZI 49 l.31`, `ZI 49 l.39`, `ZI 49 l.41`, `ZI 49 l.51`, `ZI 49 l.53`, `ZI 49 l.67`, `ZI 49 l.69`, `ZI 49 l.79`, `ZI 49 l.81`, `ZI 49 l.93`, `ZI 49 l.95`.
+Tables et profils : `ZI 49 l.27`, `ZI 49 l.29`, `ZI 49 l.37`, `ZI 49 l.39`, `ZI 49 l.49`, `ZI 49 l.51`, `ZI 49 l.65`, `ZI 49 l.67`, `ZI 49 l.77`, `ZI 49 l.79`, `ZI 49 l.91`, `ZI 49 l.93`.
 
 ---
 
@@ -1754,7 +1752,7 @@ Tables et profils : `ZI 49 l.29`, `ZI 49 l.31`, `ZI 49 l.39`, `ZI 49 l.41`, `ZI 
 
 #### Les armes de monstre › Prix et composants
 
-**Elles se commandent à un artisan.** Il faut en général lui apporter le composant. (ZI 48 l.11)
+**Elles se commandent à un artisan.** Il faut en général lui apporter le composant. (ZI 48 l.9)
 
 | Objet | Prix | Disponibilité | Composant |
 |---|---|---|---|
@@ -1767,45 +1765,45 @@ Tables et profils : `ZI 49 l.29`, `ZI 49 l.31`, `ZI 49 l.39`, `ZI 49 l.41`, `ZI 
 | 12 pointes barbelées | 3 CO | Rare | Écailles de dragon barbelé (1 Enc) |
 | 6 traits à la sève de trégara | 4 CO | Rare | Sève de trégara (1 Enc) |
 
-(ZI 48 l.19, ZI 48 l.29, ZI 48 l.41, ZI 48 l.53, ZI 48 l.61, ZI 48 l.75, ZI 48 l.83, ZI 48 l.91, ZI 48 l.97-107)
+(ZI 48 l.17, ZI 48 l.27, ZI 48 l.39, ZI 48 l.51, ZI 48 l.59, ZI 48 l.73, ZI 48 l.81, ZI 48 l.89, ZI 48 l.95-105)
 
 #### Les armes de monstre › Ce qu'elles font
 
-- **Dague funeste** : dès 1 Blessure, 1 État *Empoisonné*, sauf Test de Résistance Complexe (−10) réussi. À chaque usage, le MJ lance 1d10 en secret. Sur 1, le poison est épuisé, et la dague casse la fois suivante. Elle est interdite dans tout l'Empire. (ZI 48 l.33)
-- **Lame en bois de cerf, ramure trouvée** : elle ne se brise jamais au combat. (ZI 48 l.45)
-- **Lame en bois de cerf, ramure prise de force** : à chaque Blessure Critique, 1 État *Hémorragique* pour la victime et pour toi. (ZI 48 l.47)
-- **Surin de l'aigle** : une dague exceptionnelle, surtout faite pour fâcher les elfes sylvains. (ZI 48 l.55)
-- **Trempe au sang de dragon** : Atout *Solide*, sans DR de plus à la fabrication. (ZI 48 l.63)
-- **Armure du léviathan**, de plates : 1 Encombrement de moins. (ZI 48 l.23)
-- **Empennage de griffon** : comme une flèche elfique. (ZI 48 l.77)
-- **Pointes barbelées** : dès 1 Blessure, 1 État *Hémorragique*. (ZI 48 l.85)
-- **Sève de trégara** : Atout *Perforante*, à tirer dans la journée. (ZI 48 l.93)
+- **Dague funeste** : dès 1 Blessure, 1 État *Empoisonné*, sauf Test de Résistance Complexe (−10) réussi. À chaque usage, le MJ lance 1d10 en secret. Sur 1, le poison est épuisé, et la dague casse la fois suivante. Elle est interdite dans tout l'Empire. (ZI 48 l.31)
+- **Lame en bois de cerf, ramure trouvée** : elle ne se brise jamais au combat. (ZI 48 l.43)
+- **Lame en bois de cerf, ramure prise de force** : à chaque Blessure Critique, 1 État *Hémorragique* pour la victime et pour toi. (ZI 48 l.45)
+- **Surin de l'aigle** : une dague exceptionnelle, surtout faite pour fâcher les elfes sylvains. (ZI 48 l.53)
+- **Trempe au sang de dragon** : Atout *Solide*, sans DR de plus à la fabrication. (ZI 48 l.61)
+- **Armure du léviathan**, de plates : 1 Encombrement de moins. (ZI 48 l.21)
+- **Empennage de griffon** : comme une flèche elfique. (ZI 48 l.75)
+- **Pointes barbelées** : dès 1 Blessure, 1 État *Hémorragique*. (ZI 48 l.83)
+- **Sève de trégara** : Atout *Perforante*, à tirer dans la journée. (ZI 48 l.91)
 
 ### Preuves
 
-- `ZI 47 l.7-37` : Métiers et modificateurs des potions, des onguents et des poisons ; durée de chaque préparation selon l'état de son composant (potion : un an, six mois, un mois ; onguent : un mois, un mois, une semaine ; crue : composant Frais, un jour ou deux).
-- `ZI 46 l.123-142` : degrés de conservation d'une pièce, le Test et le matériel qui la conservent, ce qu'elle devient avec les jours et ce que vaut chaque état (`recolte.json`).
-- `ZI 46 l.144` : le sort *Conservation* garde 1 à 2 points d'Encombrement de pièces à l'état Conservé sans limite de temps (`spells.json`, op `piecesMaintenues`).
-- `ZI 47 l.29-32` : une préparation crue ne demande aucune Compétence ; une pièce Fraîche se prend telle quelle (`usageBrutDe`).
-- `ZI 48 l.13-23`, `ZI 48 l.57-67`, `ZI 48 l.103` : les matières d'ouvrage, écailles de léviathan pour des plates et trempe au sang de dragon (`qualities.json`, `matiere`).
-- `ZI 46 l.30-122` : rareté et dangerosité des pièces de créature. Valeurs maison pour ce que le tableau n'imprime pas : une variante prend la rareté de son espèce, un monstre nommé est Unique, une autre espèce reçoit une rareté par comparaison (`creatures.json`), et la dangerosité se lit sur la valeur du profil (1 200, 8 000 et 16 000 PX, `recolte.json`). Ne se récoltent pas : les gens, peaux-vertes, skavens, hommes-bêtes, hommes-lézards, animaux domestiques et familiers, démons, morts-vivants éthérés et êtres sans chair.
-- `ZI 48 l.11` : composants que fournissent les Personnages.
-- `ZI 49 l.5-25` : DR et composants des objets magiques, Difficulté du Savoir (Magie).
+- `ZI 47 l.5-35` : Métiers et modificateurs des potions, des onguents et des poisons ; durée de chaque préparation selon l'état de son composant (potion : un an, six mois, un mois ; onguent : un mois, un mois, une semaine ; crue : composant Frais, un jour ou deux).
+- `ZI 46 l.121-140` : degrés de conservation d'une pièce, le Test et le matériel qui la conservent, ce qu'elle devient avec les jours et ce que vaut chaque état (`recolte.json`).
+- `ZI 46 l.142` : le sort *Conservation* garde 1 à 2 points d'Encombrement de pièces à l'état Conservé sans limite de temps (`spells.json`, op `piecesMaintenues`).
+- `ZI 47 l.27-30` : une préparation crue ne demande aucune Compétence ; une pièce Fraîche se prend telle quelle (`usageBrutDe`).
+- `ZI 48 l.11-21`, `ZI 48 l.55-65`, `ZI 48 l.101` : les matières d'ouvrage, écailles de léviathan pour des plates et trempe au sang de dragon (`qualities.json`, `matiere`).
+- `ZI 46 l.28-120` : rareté et dangerosité des pièces de créature. Valeurs maison pour ce que le tableau n'imprime pas : une variante prend la rareté de son espèce, un monstre nommé est Unique, une autre espèce reçoit une rareté par comparaison (`creatures.json`), et la dangerosité se lit sur la valeur du profil (1 200, 8 000 et 16 000 PX, `recolte.json`). Ne se récoltent pas : les gens, peaux-vertes, skavens, hommes-bêtes, hommes-lézards, animaux domestiques et familiers, démons, morts-vivants éthérés et êtres sans chair.
+- `ZI 48 l.9` : composants que fournissent les Personnages.
+- `ZI 49 l.5-23` : DR et composants des objets magiques, Difficulté du Savoir (Magie).
 
-> « Les victimes qui subissent au moins 1 Blessure à cause d'une dague funeste reçoivent immédiatement un État *Empoisonné* auquel il est possible de résister avec un Test de **Résistance Complexe (-10)**. Chaque fois que la lame est utilisée, le MJ doit lancer un d10 en secret. Sur un 1, le poison s'est épuisé et la dague se brisera à sa prochaine utilisation. Les dagues funestes sont illégales dans toutes les provinces de l'Empire. » — `ZI 48 l.33`
+> « Les victimes qui subissent au moins 1 Blessure à cause d'une dague funeste reçoivent immédiatement un État *Empoisonné* auquel il est possible de résister avec un Test de **Résistance Complexe (-10)**. Chaque fois que la lame est utilisée, le MJ doit lancer un d10 en secret. Sur un 1, le poison s'est épuisé et la dague se brisera à sa prochaine utilisation. Les dagues funestes sont illégales dans toutes les provinces de l'Empire. » — `ZI 48 l.31`
 
-> « Les cerfs, même les grands cerfs, perdent leur ramure chaque année. Malgré tout, il est extrêmement rare d'en trouver. Une épée dotée d'une telle poignée ne se brisera jamais pendant la bataille. Elle pourra rouiller, se fissurer, plier ou même se casser en mille morceaux suite à une chute en dehors d'un affrontement, mais elle restera toujours intacte tant que son utilisateur la manie. Certains pensent que cela reflète les combats brutaux qui opposent les mâles à l'automne. » — `ZI 48 l.45`
+> « Les cerfs, même les grands cerfs, perdent leur ramure chaque année. Malgré tout, il est extrêmement rare d'en trouver. Une épée dotée d'une telle poignée ne se brisera jamais pendant la bataille. Elle pourra rouiller, se fissurer, plier ou même se casser en mille morceaux suite à une chute en dehors d'un affrontement, mais elle restera toujours intacte tant que son utilisateur la manie. Certains pensent que cela reflète les combats brutaux qui opposent les mâles à l'automne. » — `ZI 48 l.43`
 
-> « Si la ramure a été obtenue par la violence, une épée montée sur cette poignée infligera toujours un État *Hémorragique* à la fois à son utilisateur et à sa victime, chaque fois qu'elle inflige une Blessure Critique. Cette lame porte en elle l'écho de la violence infligée l'une des créatures élues de Taal, et elle se comporte en conséquence. » — `ZI 48 l.47`
+> « Si la ramure a été obtenue par la violence, une épée montée sur cette poignée infligera toujours un État *Hémorragique* à la fois à son utilisateur et à sa victime, chaque fois qu'elle inflige une Blessure Critique. Cette lame porte en elle l'écho de la violence infligée l'une des créatures élues de Taal, et elle se comporte en conséquence. » — `ZI 48 l.45`
 
-> « Les nains des Montagnes Grises prélèvent de temps à autre la serre d'un grand aigle particulièrement majestueux qu'ils ont abattu, pour en faire une arme. Les « lames » façonnées par les forgerons nains à partir de ces serres sont exceptionnelles, mais leur principal intérêt est de contrarier les elfes sylvains d'Athel Loren. » — `ZI 48 l.55`
+> « Les nains des Montagnes Grises prélèvent de temps à autre la serre d'un grand aigle particulièrement majestueux qu'ils ont abattu, pour en faire une arme. Les « lames » façonnées par les forgerons nains à partir de ces serres sont exceptionnelles, mais leur principal intérêt est de contrarier les elfes sylvains d'Athel Loren. » — `ZI 48 l.53`
 
-> « Souvent créés par les maîtres-fléchiers d'Ostermark et utilisés par les chasseurs les plus compétents, ces projectiles très prisés agissent comme des flèches elfiques. » — `ZI 48 l.77`
+> « Souvent créés par les maîtres-fléchiers d'Ostermark et utilisés par les chasseurs les plus compétents, ces projectiles très prisés agissent comme des flèches elfiques. » — `ZI 48 l.75`
 
-> « Les écailles acérées recouvrant les dragons barbelés sauvages qui rôdent dans les tunnels les plus profonds du Vieux Monde permettent de créer des pointes redoutables pour des carreaux ou des flèches. Elles sont incroyablement aiguisées et lorsqu'elles sont endommagées, le tranchant disparaît pour révéler une nouvelle pointe tout aussi affûtée. Les attaques effectuées avec ces munitions et qui infligent au moins une Blessure appliquent également un État *Hémorragique*. » — `ZI 48 l.85`
+> « Les écailles acérées recouvrant les dragons barbelés sauvages qui rôdent dans les tunnels les plus profonds du Vieux Monde permettent de créer des pointes redoutables pour des carreaux ou des flèches. Elles sont incroyablement aiguisées et lorsqu'elles sont endommagées, le tranchant disparaît pour révéler une nouvelle pointe tout aussi affûtée. Les attaques effectuées avec ces munitions et qui infligent au moins une Blessure appliquent également un État *Hémorragique*. » — `ZI 48 l.83`
 
-> « La substance utilisée par les trégaras pour réparer leur coquille est conservée dans des jarres hermétiques en terre, car elle durcit au contact de l'air. Une jarre contient assez de « sève » pour couvrir jusqu'à 6 carreaux d'arbalète. Ces derniers doivent ensuite être tirés dans la journée, avant de se fissurer sous l'effet de la sève et de devenir inutilisables. Les carreaux d'arbalète et les flèches traités ainsi gagnent l'Atout Perforante. » — `ZI 48 l.93`
+> « La substance utilisée par les trégaras pour réparer leur coquille est conservée dans des jarres hermétiques en terre, car elle durcit au contact de l'air. Une jarre contient assez de « sève » pour couvrir jusqu'à 6 carreaux d'arbalète. Ces derniers doivent ensuite être tirés dans la journée, avant de se fissurer sous l'effet de la sève et de devenir inutilisables. Les carreaux d'arbalète et les flèches traités ainsi gagnent l'Atout Perforante. » — `ZI 48 l.91`
 
-Tables et profils : `ZI 48 l.19`, `ZI 48 l.29`, `ZI 48 l.41`, `ZI 48 l.53`, `ZI 48 l.61`, `ZI 48 l.75`, `ZI 48 l.83`, `ZI 48 l.91`, `ZI 48 l.97-107`.
+Tables et profils : `ZI 48 l.17`, `ZI 48 l.27`, `ZI 48 l.39`, `ZI 48 l.51`, `ZI 48 l.59`, `ZI 48 l.73`, `ZI 48 l.81`, `ZI 48 l.89`, `ZI 48 l.95-105`.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eobjets-magiquesarmes-et-munitions-tirees-d-un-monstre-zi-48)

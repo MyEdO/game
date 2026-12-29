@@ -235,9 +235,7 @@ Lorsqu'un répurgateur a commencé à donner des coups de botte pour enfoncer la
 
 **Compétences :** Athlétisme 40, Calme 43, Corps à corps (Bagarre) 49, Corps à corps (Base) 49, Esquive 40, Intimidation 55, Pari 51, Résistance 46
 
-**Traits :** Arme (Coup-de-poing) +6, Arme (Hache) +8 **Possessions :** bandages, coup-de-poing, hache, sculpture
-
-en bois brut d'un enfant
+**Traits :** Arme (Coup-de-poing) +6, Arme (Hache) +8 **Possessions :** bandages, coup-de-poing, hache, sculpture en bois brut d'un enfant
 
 ### <span id="page-44-0" data-folio="45"></span>**DÉBARDEURS**
 
@@ -331,9 +329,7 @@ Fille d'un prince marchand ruiné et devenu chef cuisinier assassiné, Avaloi s'
 
 **Traits :** Arme (Couperet) +7, Préjugé (Humains),
 
-**Possessions :** couperet, outils professionnels (Cuisinier),
-
-tablier, 1d10 pistoles d'argent
+**Possessions :** couperet, outils professionnels (Cuisinier), tablier, 1d10 pistoles d'argent
 
 ### <span id="page-47-0" data-folio="48"></span>**SORCIERS**
 
@@ -371,9 +367,9 @@ La grâce et la sophistication de l'aristocratie estalienne associées à la pr�
 
 **Mineurs :** Alerte, Fléchette, Pas léger, Repères
 
-**Arcane :** Carreau, Protection, Terrifiant, Vision dans
+**Arcane :** Carreau, Protection, Terrifiant, Vision dans l'obscurité
 
-l'obscurité **Domaine de la Bête :** La lance d'Ambre, Langue bestiale,
+**Domaine de la Bête :** La lance d'Ambre, Langue bestiale,
 
 Maître de la bête, Vol du Destin
 
@@ -391,9 +387,7 @@ Un Doktor est un allié pratique pour tout aventurier. Rappelez-vous que de nomb
 
 Schnee s'intéresse professionnellement à la santé des citoyens de Wittgendorf, car elle a entendu des rumeurs sur un étrange malaise qui a frappé le village. Elle pourrait même être convaincue de rejoindre le groupe pour se rendre sur place. Sinon, elle peut fournir quelques informations sur Wittgendorf, à partir des rumeurs qu'elle a entendues, ce qui pourrait aider les Personnages à préparer leur visite. Après tout, une fois arrivés à Wittgendorf, les membres du groupe y seront probablement retenus jusqu'à la fin de l'aventure. Au début de l'aventure, vous pourriez faire mentionner à Schnee qu'elle a soigné un malheureux jeune érudit du nom d'Ernst Heidlemann pour une maladie débilitante, dans un village au début de son voyage vers le sud (voir Mort sur le Reik, p. 24). Il est assez facile pour les Personnages de perdre la trace d'Ernst au milieu d'autres événements, il peut donc être utile de leur rappeler cet étrange érudit et son voyage vers le sud
 
-. Cela servira à annoncer le moment où les aventuriers
-
-rencontreront finalement Ernst.
+. Cela servira à annoncer le moment où les aventuriers rencontreront finalement Ernst.
 
 #### **Johanna Schnee**
 

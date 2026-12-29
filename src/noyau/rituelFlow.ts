@@ -2,7 +2,7 @@
  * RITUEL hors combat — `ouvrirLeRituel` pose ses choix, que `commencerLeRituel` paie (Activité, composants, réceptacle,
  * sacrifice), puis joue sa boucle en étapes de cascade : focaliser (`etapeDeFocalisation`), incanter (`castSpell`), ou
  * renoncer. L'Incantation aboutie joue les effets du Sort (`applyCast`) ; toute autre fin, ses conséquences
- * (`SpellData.echec`). VDM 12 l.3-35, l.139-175, VDM 13 l.13
+ * (`SpellData.echec`). VDM 12 l.3-35, l.137-173, VDM 13 l.13
  */
 import { objetsAuMonde } from '../engine/capabilities';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -104,7 +104,7 @@ export function cibleDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellDa
 }
 
 /** Le tarif du familier que crée le Rituel `sort` quand `lanceur` en a déjà un, créé (`DomainData.familiers`) et en vie ;
- *  `undefined` pour son premier. VDM 12 l.155 */
+ *  `undefined` pour son premier. VDM 12 l.153 */
 function tarifSupplementaire(s: EtatDuRituel, lanceur: Pick<Combatant, 'id'>, sort: SpellData) {
   const cat = catalogueDu(s);
   const cree = (p: Possession) => collectionDuCatalogue('domains', cat).some((d) => d.familiers?.some((f) => f === idDuCatalogue(p)));
@@ -112,7 +112,7 @@ function tarifSupplementaire(s: EtatDuRituel, lanceur: Pick<Combatant, 'id'>, so
 }
 
 /** Les modificateurs du NI que donnent les choix du `familier` : son tarif, ses Traits, puis l'idée. Le grimoire, que le NI
- *  imprimé porte déjà, multiplie aussi leurs ajouts. VDM 12 l.11, l.143, l.155-175 */
+ *  imprimé porte déjà, multiplie aussi leurs ajouts. VDM 12 l.11, l.141, l.153-173 */
 function niModsDuFamilier(s: EtatDuRituel, lanceur: Pick<Combatant, 'id'>, sort: SpellData, { familier, grimoire }: Pick<RituelEnCours, 'familier' | 'grimoire'>): CastingNumberMod[] {
   const regle = sort.ritual?.familier;
   if (!familier || !regle) return [];
@@ -128,7 +128,7 @@ function niModsDuFamilier(s: EtatDuRituel, lanceur: Pick<Combatant, 'id'>, sort:
 
 /** Les modificateurs du NI du Rituel `sort` de `lanceur` : ceux de ses `choix` (`niModsDuFamilier`) ; entre deux aventures,
  *  celui de l'Activité ; puis, par bête vivante qui lui est liée, où qu'elle soit, celui que le Rituel déclare
- *  (`niParBeteLiee`). VDM 12 l.143-175, VDM 13 l.13 ; ADE3 70 l.23 */
+ *  (`niParBeteLiee`). VDM 12 l.141-173, VDM 13 l.13 ; ADE3 70 l.23 */
 export function niModsDuRituel(s: EtatDuRituel, lanceur: Pick<Combatant, 'id'>, sort: SpellData, entreDeuxAventures = false, choix: Pick<RituelEnCours, 'familier' | 'grimoire'> = {}): CastingNumberMod[] {
   const parBete = sort.ritual?.niParBeteLiee;
   const lien = traitDuLien(sort);
@@ -180,11 +180,11 @@ type TraitDuRituel = FamilierDuRituel['traits'][number];
 /** La clé d'option d'un Trait de familier : son id, et son argument. */
 const cleDuTrait = (x: TraitDuRituel): string => (x.arg === undefined ? x.id : `${x.id}-${x.arg}`);
 
-/** La clé d'option du réceptacle qui n'est pas un objet. VDM 12 l.143 */
+/** La clé d'option du réceptacle qui n'est pas un objet. VDM 12 l.141 */
 const IDEE = 'idee';
 
 /** Les réceptacles que `lanceur` porte, un par sorte d'objet : son exemplaire non porté, et les moins chers d'abord ; sa
- *  Bourse n'en est pas un. VDM 12 l.143 */
+ *  Bourse n'en est pas un. VDM 12 l.141 */
 function receptaclesDe(lanceur: Combatant, cat: Catalogue): { objet: ItemInstance; n: number }[] {
   const sortes = new Map<string, { objet: ItemInstance; n: number }>();
   const objets = objetsAuMonde(lanceur).filter((i) => !i.destroyed && i.money === undefined);
@@ -210,13 +210,13 @@ export function ouvrirLeRituel(get: Get, set: Set, lanceur: Combatant, sort: Spe
   });
 }
 
-/** Le NI du Rituel `sort` de `lanceur` sous les choix déjà faits de `rituel`. VDM 12 l.143-175, VDM 13 l.13 */
+/** Le NI du Rituel `sort` de `lanceur` sous les choix déjà faits de `rituel`. VDM 12 l.141-173, VDM 13 l.13 */
 const niDesChoix = (s: EtatDuRituel, lanceur: Combatant, sort: SpellData, rituel: RituelEnCours): number =>
   garanti(niSansFocalisation(garanti(effectiveSpellOf({ spellId: sort.id, ...(rituel.grimoire ? { support: { uid: carriedGrimoire(lanceur, sort.id)?.uid ?? '', grimoire: true as const } } : {}) }, lanceur, catalogueDu(s)), sort.id, 'Rituel'), lanceur, magieDuLieu(s, lanceur), catalogueDu(s), niModsDuRituel(s, lanceur, sort, rituel.activite !== undefined, rituel)), sort.id, 'NI du Rituel');
 
 /** Pose le prochain choix du Rituel `rituel` : la catégorie de son familier, son Domaine, son réceptacle, puis ses Traits. Un
  *  choix à une seule issue se fait sans se poser ; sans choix, le Rituel commence. Y renoncer ne coûte rien.
- *  VDM 12 l.139-175 ; VDM 82 l.23-30, VDM 83 l.25 */
+ *  VDM 12 l.137-173 ; VDM 82 l.23-30, VDM 83 l.25 */
 function choisirAvantDePayer(get: Get, set: Set, lanceur: Combatant, sort: SpellData, rituel: RituelEnCours): void {
   const { catalogue: cat } = get();
   const pris = structuredClone(rituel);
@@ -273,7 +273,7 @@ function choisirAvantDePayer(get: Get, set: Set, lanceur: Combatant, sort: Spell
 }
 
 /** Ce qui refuse `trait` au familier `creature` : il lui ôte ce qui fait sa catégorie, la parole à qui apprend des Sorts
- *  (`sortsDuMaitre`), ses mains à qui choisit des armes (`armesDeNaissance`). VDM 12 l.151, l.170-172 ; valeur maison, #7465 */
+ *  (`sortsDuMaitre`), ses mains à qui choisit des armes (`armesDeNaissance`). VDM 12 l.149, l.168-170 ; valeur maison, #7465 */
 function refusDuTrait(trait: TraitDuRituel, creature: FamilierDuRituel['creature'], cat: Catalogue): RaisonDuRefus | undefined {
   const espece = entreeDe('species', entreeDe('creatures', creature, cat)?.especeDeNaissance?.id, cat);
   const contraire = entreeDe('traits', trait.id, cat)?.passive?.some((o) =>
@@ -282,7 +282,7 @@ function refusDuTrait(trait: TraitDuRituel, creature: FamilierDuRituel['creature
 }
 
 /** Les Traits `pris` quand le joueur désigne `trait` : il s'ôte s'il y est, sinon il s'ajoute et chasse l'autre ligne du même
- *  Trait (les deux Tailles). VDM 12 l.162-175 */
+ *  Trait (les deux Tailles). VDM 12 l.160-173 */
 const avecLeTrait = (pris: readonly TraitDuRituel[], trait: TraitDuRituel): TraitDuRituel[] =>
   (pris.some((x) => cleDuTrait(x) === cleDuTrait(trait)) ? pris.filter((x) => cleDuTrait(x) !== cleDuTrait(trait)) : [...pris.filter((x) => x.id !== trait.id), trait]);
 
@@ -290,7 +290,7 @@ const avecLeTrait = (pris: readonly TraitDuRituel[], trait: TraitDuRituel): Trai
 const viderLaFocalisation = (set: Set, lanceur: Combatant): void => set((s) => ecrireLePorteur(s, lanceur.id, (c) => ({ ...c, focus: undefined })));
 
 /** Paie le début du Rituel `rituel`, ses choix faits : son Activité, sa réserve de Focalisation vidée, ses composants, son
- *  réceptacle, puis chacun de ses sacrifices ; sa boucle suit. VDM 12 l.27-31, l.149-155, VDM 13 l.13 */
+ *  réceptacle, puis chacun de ses sacrifices ; sa boucle suit. VDM 12 l.27-31, l.147-153, VDM 13 l.13 */
 function commencerLeRituel(get: Get, set: Set, lanceur: Combatant, sort: SpellData, choisi: RituelEnCours): void {
   const { catalogue: cat } = get();
   const rituel = { ...choisi, niMods: niModsDuRituel(get(), lanceur, sort, choisi.activite !== undefined, choisi) };
@@ -372,7 +372,7 @@ function poursuivreLeRituel(get: Get, set: Set, c: Extract<Cloture, { verbe: 'po
 }
 
 /** Joue un choix d'avant paiement (`choisirAvantDePayer`) : `renoncer` clôt sans rien coûter ; sinon `suite` rend le Rituel
- *  sous la clé choisie, et le choix suivant se pose. VDM 12 l.139-175 */
+ *  sous la clé choisie, et le choix suivant se pose. VDM 12 l.137-173 */
 const surUnChoix = (suite: (rituel: RituelEnCours, cle: string, sort: SpellData) => RituelEnCours) => (get: Get, set: Set, step: CascadeStep, lanceur: Combatant | undefined) => {
   if (step.chosen === 'renoncer' || !lanceur) return {};
   const { rituel, sort } = rituelDeLEtape(get, step);
@@ -418,7 +418,7 @@ export const TABLES = {
     domaineDuRituel: surUnChoix((rituel, cle) => ({ ...rituel, domaine: cle as Domaine })),
     receptacleDuRituel: surUnChoix((rituel, cle) => choisirLeFamilier(rituel, { receptacle: cle === IDEE ? null : cle })),
     /** « Commencer » rejuge le Rituel sur l'état du moment : refusé, il se clôt sans rien coûter ; son réceptacle parti, il se
-     *  rechoisit. VDM 12 l.139-175 */
+     *  rechoisit. VDM 12 l.137-173 */
     traitsDuRituel: (get, set, step, lanceur) => {
       if (step.chosen !== 'commencer' || !lanceur) return changerDeTrait(get, set, step, lanceur);
       const { rituel, sort } = rituelDeLEtape(get, step);

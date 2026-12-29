@@ -95,7 +95,7 @@ export function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee, victimeId?:
   const frenesie = coupDeFrenesie(get(), attacker, pa);
   // LES PRIX DE LA DÉCLARATION, dus quelle que soit l'issue du coup : payés AVANT lui.
   if (fumbled) set({ pendingCleave: null }); // la Maladresse interrompt le balayage
-  // Maniement de deux armes, pénalité de défense (LDB 10 l.773) : `dualStrikeDefensePenalty`.
+  // Maniement de deux armes, pénalité de défense (LDB 10 l.769) : `dualStrikeDefensePenalty`.
   if (isDualMain) {
     attacker.dualStrikeDefensePenalty = dualStrikeDefensePenalty(attacker, get().catalogue);
     set({ battle: { ...get().battle! } });
@@ -149,7 +149,7 @@ export function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee, victimeId?:
     ...(isDualSecond ? { secondeFrappe: true as const } : {}),
     ...(pa.tirImmobile ? { tirImmobile: true as const } : {}),
     ...(pa.reaction ? { reaction: pa.reaction } : {}),
-    ...(weapon.manoeuvre?.acquisAdversesSuspendus ? { riposte: false } : pa.riposte != null ? { riposte: pa.riposte } : {}), // LDB 10 l.1037 ; AA 85 l.30
+    ...(weapon.manoeuvre?.acquisAdversesSuspendus ? { riposte: false } : pa.riposte != null ? { riposte: pa.riposte } : {}), // LDB 10 l.1033 ; AA 85 l.30
   };
   return applyAttackResult(get, set, attacker, target, weapon, lance, { victime: victim, suite });
 }

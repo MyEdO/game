@@ -1,4 +1,4 @@
-// LDB 10 l.773 ; LDB 18 l.53 ; LDB 41 l.170 ; #1595 c.6229550544 ; #1667.
+// LDB 10 l.769 ; LDB 18 l.53 ; LDB 41 l.170 ; #1595 c.6229550544 ; #1667.
 import { describe, it, expect, afterEach } from 'vitest';
 import { lancerDeLaSecondeMain, causeDuCoupCritique } from './combat';
 import { reverseRoll } from './tests';
@@ -35,7 +35,7 @@ describe('lancerDeLaSecondeMain : le dé du tableau des Critiques de la Localisa
   afterEach(() => resetRule('combat-aa-blessures'));
   const D10 = { n: 1, sides: 10 };
 
-  // LDB 10 l.773 ; LDB 18 l.53.
+  // LDB 10 l.769 ; LDB 18 l.53.
   it('sous un dé d10 posé sur le tableau du Corps, le Critique au Corps demande ce d10', () => {
     sousLeDe('criticalsCorps', D10, () => {
       expect(lancerDeLaSecondeMain({ critical: true, critLocation: 'corps' }, 34)).toEqual({ de: D10 });

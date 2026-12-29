@@ -65,7 +65,7 @@ function bandEntry(step: CascadeStep): string {
 }
 
 /** Les étapes dont l'issue tient une maladie, ou la fin d'un symptôme, en suspens : elles se jouent même au porteur qui attend
- *  le choix de son Destin (`attendSonDestin`), que son choix fasse vivre ou non. LDB 20 l.12-14, l.200 ; LDB 17 l.29-32 */
+ *  le choix de son Destin (`attendSonDestin`), que son choix fasse vivre ou non. LDB 20 l.12-14, l.194 ; LDB 17 l.29-32 */
 export const ISSUES_DUES: ReadonlySet<string> = new Set([
   'temps-de-maladie', 'epreuve-de-maladie', 'maladie-persistance', 'maladie-fin-de-duree', 'maladie-epreuve-tiree', 'maladie-fin-de-symptome',
 ]);

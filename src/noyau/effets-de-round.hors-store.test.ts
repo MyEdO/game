@@ -1,6 +1,6 @@
 /**
  * Un effet que le livre place à un moment du Round se joue à ce moment, chaque fois qu'il revient, Test compris, avec le DR
- * du lancer qui l'a créé. VDM 63 l.31, l.271 ; VDM 69 l.24-42 ; VDM 97 l.86 ; LDB 48 l.106, l.286 ; PDTC 27 l.255 ; #7548
+ * du lancer qui l'a créé. VDM 63 l.29, l.267 ; VDM 69 l.24-42 ; VDM 97 l.86 ; LDB 48 l.106, l.284 ; PDTC 27 l.255 ; #7548
  */
 import { describe, expect, it } from 'vitest';
 import { composerLeJeu } from '../hote/catalogue';

@@ -117,7 +117,7 @@ export function auteurDeLActe(battle: BattleState | null, c: Combatant, cat: Cat
 }
 
 /** `cavalier` dirige-t-il `monture` sans Test ni Action : le Talent (`dirigeSansAction`), et la Compétence Chevaucher de cette
- *  monture (`chevaucher`). AA 67 l.15 ; LDB 10 l.154 ; CRB 021 l.538 */
+ *  monture (`chevaucher`). AA 67 l.15 ; LDB 10 l.152 ; CRB 021 l.538 */
 export const dirigeLibrement = (cavalier: Combatant, monture: Combatant, cat: Catalogue): boolean =>
   dirigeSansAction(cavalier, cat) && possesses(cavalier, chevaucher(monture, cat), cat);
 
@@ -354,7 +354,7 @@ export function mountUp(rider: Combatant, mount: Combatant, a: Applique, cat: Ca
   a.push(entreeDeFait(rider, { genre: 'monture', cible: rider.id, camp: campOf(rider), monture: { id: mount.id, nom: nomDe(mount) }, valeur: 1 }));
 }
 
-/** AA 70 l.48 ; #4135. */
+/** AA 70 l.46 ; #4135. */
 export function harnacher(rider: Combatant, mount: Combatant): void {
   const bardes = (rider.items ?? []).filter((it) => itemCapability(it, 'armureDeMonture'));
   if (!bardes.length) return;

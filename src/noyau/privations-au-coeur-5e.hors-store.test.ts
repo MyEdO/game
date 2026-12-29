@@ -29,7 +29,7 @@ import type { DeferredUpkeepTest } from './entretien/tests';
 import { TAILLES_DU_BANC } from '../engine/tailles.testkit';
 
 const source = { book: 'core-rulebook-5e', page: 170 };
-/** LDB 10 l.139 ; CRB 021 l.620 */
+/** LDB 10 l.137 ; CRB 021 l.620 */
 const BROUET = {
   id: 'brouet', type: 'talents', label: 'Brouet de test', source: { book: 'livre-de-base', page: 133 }, max: 1, test: null, specs: [],
   passive: [{ op: 'subsisterAvecPeu' }],
@@ -123,7 +123,7 @@ describe('Faim et soif au cœur 5e', () => {
   });
 });
 
-describe('Brouet sous chaque cœur (LDB 10 l.139 ; CRB 021 l.620)', () => {
+describe('Brouet sous chaque cœur (LDB 10 l.137 ; CRB 021 l.620)', () => {
   const livreDuBanc = livreDe(catalogueDuBanc());
   /** EDOC 053 l.19 ; LDB 09 l.558 */
   const FOURRAGE = {

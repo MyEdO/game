@@ -178,7 +178,7 @@ export function refusDuSortALier(s: EtatDInterlude, h: Combatant, spellId: IdDeS
   return sortsALier(h, associe, catalogueDu(s)).some((x) => x.id === spellId) ? null : { motif: 'spellUnknown', qui: nomDe(h), sort: { id: spellId } };
 }
 
-/** Refus de tenir le Savoir (Magie) d'un artefact : la Compétence, puis le Talent de la fiche. ADE II 21 l.92, l.98 ; ZI 49 l.19 */
+/** Refus de tenir le Savoir (Magie) d'un artefact : la Compétence, puis le Talent de la fiche. ADE II 21 l.92, l.98 ; ZI 49 l.17 */
 export function refusDuSavoir(h: Combatant, cat: Catalogue): RaisonDuRefus | null {
   if (!savoirDeLaMagie(h, cat)) return { motif: 'noSavoirMagie', qui: nomDe(h) };
   const { talent } = creationDArtefact(cat);
@@ -190,7 +190,7 @@ export function refusDuSavoir(h: Combatant, cat: Catalogue): RaisonDuRefus | nul
 export const voieALAtelier = <T extends TestDesigne>(s: EtatDeLAtelier, h: Combatant, test: T, mods: readonly ModLine[] = []): { test: T; surLaCible: ModLine[] } =>
   ({ test, surLaCible: [...mods, modDeLAtelier(s, h.id, test) ?? []].flat() });
 
-/** La valeur de `h` sur la voie `voie`, ses modificateurs comptés. ZI 47 l.17, l.27 */
+/** La valeur de `h` sur la voie `voie`, ses modificateurs comptés. ZI 47 l.15, l.25 */
 export const valeurDeLaVoie = (h: Combatant, { test, surLaCible }: { test: TestDesigne; surLaCible: readonly ModLine[] }, cat: Catalogue): number =>
   surLaCible.reduce((n, m) => n + m.value, testValue(h, test, undefined, cat));
 

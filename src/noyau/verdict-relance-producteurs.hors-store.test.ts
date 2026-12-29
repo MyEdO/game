@@ -13,7 +13,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /** Chaque producteur fait naître le verdict de relance sur la cible que le compte lit, d'après son état à la
- *  naissance. AA 45 l.5 ; LDB 18 l.53, l.55 ; LDB 14 l.134 ; LDB 10 l.1037 ; MDG 73 l.73. */
+ *  naissance. AA 45 l.5 ; LDB 18 l.53, l.55 ; LDB 14 l.134 ; LDB 10 l.1033 ; MDG 73 l.73. */
 
 const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
 const arc = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, qualities: [], range: 50 } as unknown as Weapon;

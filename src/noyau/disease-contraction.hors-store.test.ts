@@ -41,7 +41,7 @@ function resolveCombatEnd(): void {
   draineCascade(banc.getState, 30);
 }
 
-describe('Fin de combat — infection post-critique (LDB 20 l.90) & persistance des maladies', () => {
+describe('Fin de combat — infection post-critique (LDB 20 l.86) & persistance des maladies', () => {
   beforeEach(() => { banc.setState({ mode: 'exploration', journal: [], pendingCascade: null }); });
 
   it('héros ayant subi un critique : Test de Résistance Très Facile (+60) — E 40 réussit → pas de maladie, flag consommé', () => {
@@ -122,7 +122,7 @@ describe('Fin de combat — règle « Utilisation des Maladies » (maladie-mode,
 });
 
 // #143 : le vrai prédicat RAW de la boucle de fin de combat est « suit les règles de Personnage »
-// (LDB 18 l.5 « la plupart des Personnages » ; LDB 20 l.14/206 « Personnage »), pas `kind === 'heros'` —
+// (LDB 18 l.5 « la plupart des Personnages » ; LDB 20 l.14/200 « Personnage »), pas `kind === 'heros'` —
 // un ennemi MODÉLISÉ comme personnage (PNJ humain hostile, `followsCharacterRules`) fait ses Tests de
 // fin de combat (maladie/Corruption) comme un héros ; une créature générique en reste exemptée.
 describe('Fin de combat — prédicat personnage-vs-créature (#143, followsCharacterRules)', () => {
@@ -148,7 +148,7 @@ describe('Fin de combat — prédicat personnage-vs-créature (#143, followsChar
     expect(monster.tookCriticalThisFight).toBe(true); // jamais décidé → marqueur NON consommé (créature exemptée)
   });
 
-  it('un ennemi PERSONNAGE (`followsCharacterRules: true`) contracte une Infection Mineure post-critique comme un héros (LDB 20 l.90)', () => {
+  it('un ennemi PERSONNAGE (`followsCharacterRules: true`) contracte une Infection Mineure post-critique comme un héros (LDB 20 l.86)', () => {
     seedBattleRng(4); // 1er d100 = 93 > cible 90 (E 30 + 60) → échec garanti
     const npc = enemy({ id: 'e', followsCharacterRules: true, tookCriticalThisFight: true });
     setBattle([npc]);
@@ -195,7 +195,7 @@ describe('Fin de combat — prédicat personnage-vs-créature (#143, followsChar
 describe('Fin de combat — #152 : bestiaire humain rétro-flagué (CreatureData.followsCharacterRules)', () => {
   beforeEach(() => { banc.setState({ mode: 'exploration', journal: [], pendingCascade: null }); });
 
-  it('Cultiste (bestiaire, flagué) contracte une Infection Mineure post-critique comme un héros (LDB 20 l.90)', () => {
+  it('Cultiste (bestiaire, flagué) contracte une Infection Mineure post-critique comme un héros (LDB 20 l.86)', () => {
     seedBattleRng(4); // même graine que le #143 direct : E30 → 1er d100 93 > cible 90 → échec garanti
     const npc = spawnEnemy({ ref: 'cultiste' }, 'e', { x: 0, y: 0 }, sourceDeLaGraine);
     npc.tookCriticalThisFight = true;
@@ -273,7 +273,7 @@ describe('Effet d’éditeur inflictDisease (LDB 20)', () => {
     expect(get().party[0].diseases).toHaveLength(1);
   });
 
-  it('un héros immunisé ne contracte rien : ni maladie, ni entrée, ni révélation (LDB 20 l.127-129)', () => {
+  it('un héros immunisé ne contracte rien : ni maladie, ni entrée, ni révélation (LDB 20 l.123)', () => {
     const catalogue = catalogueDeTest({
       'maladies.json': [{
         id: 'fievre-du-banc', type: 'maladies', label: 'Fièvre du banc', desc: 'Une fièvre.',

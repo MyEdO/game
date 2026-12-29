@@ -1,7 +1,7 @@
 /**
  * #5612 — le combat que le groupe quitte (`quitterLaScene`) se clôt sans issue (`cloreLeCombatQuitte`) : sa fin de
  * rencontre, puis le report sur le groupe (`finalizeBattle`, `REPORT_DE_COMBATTANT`). Ses Tests de fin de rencontre se
- * jouent dans la scène d'arrivée. LDB 18 l.171 ; LDB 19 l.70 ; LDB 20 l.25, l.90
+ * jouent dans la scène d'arrivée. LDB 18 l.171 ; LDB 19 l.70 ; LDB 20 l.25, l.86
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
@@ -78,7 +78,7 @@ describe('le combat quitté se clôt sans issue (#5612)', () => {
     expect(etats).not.toContain(COND.assourdi);
   });
 
-  it('le Test d’Infection Mineure du Critique est dû et se joue dans la scène d’arrivée : LDB 20 l.90', () => {
+  it('le Test d’Infection Mineure du Critique est dû et se joue dans la scène d’arrivée : LDB 20 l.86', () => {
     const { banc, H } = critiqueEncaisse();
     quitter(banc);
     const g = banc.getState;

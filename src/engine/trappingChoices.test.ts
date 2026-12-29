@@ -307,7 +307,7 @@ describe('valeursDeLEmplacement — le domaine d’une arme au choix', () => {
   });
 });
 
-describe('valeursDeLEmplacement — l’objet magique au choix (LDB 08 l.2466 ; ADE II 21 l.21-36, l.187-249 ; HEPG 26 l.17)', () => {
+describe('valeursDeLEmplacement — l’objet magique au choix (LDB 08 l.2408 ; ADE II 21 l.21-36, l.187-249 ; HEPG 26 l.17)', () => {
   const table = (id: string, ops: GameOp[][]): EntreeDuDataset<'effectTables'> => ({
     id, type: 'tables', kind: 'tiree', label: id, die: { n: 1, sides: ops.length }, source,
     entries: ops.map((o, i) => ({ id: `${id}-${i + 1}`, min: i + 1, max: i + 1, label: `Rangée ${i + 1}`, ops: o })),

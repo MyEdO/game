@@ -4,9 +4,7 @@
 
 Bienvenue dans le « Director's cut » de **L'Ennemi dans l'Ombre**, le premier d'une série de volumes complémentaires à **L'Ennemi Intérieur**, qui présente divers éléments pour améliorer vos parties.
 
-Pour perpétuer la métaphore du « Director's Cut », on pourrait les considérer comme les « bonus » ou « extras » que l'on trouvait sur les éditions spéciales des DVD et disques Blu-Ray en édition spéciale, avant l'ère du streaming. Les grognards et les vidéophiles s'en souviennent sûrement : ils comprenaient généralement des commentaires du réalisateur et d'autres personnages clés, des scènes prolongées et coupées au montage, des documentaires sur les « coulisses », et d'autres informations pour les vrais fans et les
-
-collectionneurs. C'est la fonction que remplit cet ouvrage pour
+Pour perpétuer la métaphore du « Director's Cut », on pourrait les considérer comme les « bonus » ou « extras » que l'on trouvait sur les éditions spéciales des DVD et disques Blu-Ray en édition spéciale, avant l'ère du streaming. Les grognards et les vidéophiles s'en souviennent sûrement : ils comprenaient généralement des commentaires du réalisateur et d'autres personnages clés, des scènes prolongées et coupées au montage, des documentaires sur les « coulisses », et d'autres informations pour les vrais fans et les collectionneurs. C'est la fonction que remplit cet ouvrage pour
 
 **L'Ennemi dans l'Ombre**, mais cela va bien au-delà. Voici ce que propose cet ouvrage :
 
@@ -38,9 +36,7 @@ Phil Gallagher, Andy Law, Andy Leask, T.S. Luikart, Lewis Page, Ben Scerri **Ill
 
 Cubicle 7 Entertainment Ltd, Unit 6, Block 3, City North Business Campus, Co. Meath, Ireland
 
-Toute reproduction, totale ou partielle, de ce livre ainsi que son traitement informatique et sa transcription, sous n'importe quelle forme et par n'importe quel moyen électronique, photocopie, enregistrement ou autre, sont rigoureusement interdits sans l'autorisation préalable et écrite du titulaire du copyright et de l'éditeur. Warhammer Fantasy Roleplay 4e édition © Copyright Games Workshop Limited 2021. Cette édition est © Games Workshop Limited 2021. Les logos de Games Workshop,Warhammer Fantasy Roleplay 4e édition, Warhammer, le jeu de rôle, GW, Games Workshop, Warhammer, The Game of Fantasy Battle, le logo de la comète à deux queux et tous les symboles associés, logos, emblèmes, devises, noms, races et insignes raciaux, véhicules, lieux, unités, personnages, illustrations et images issus du monde de Warhammer et de l'univers du jeu
-
-de rôle Warhammer sont ®, ™ et/ou © de Games Workshop Ltd 2021, enregistrés selon les lois en vigueur au Royaume-Uni et dans les autres pays du monde et utilisés uniquement sous licence. Cubicle 7 Entertainment et le logo Cubicle 7 Entertainment sont des marques déposées de Cubicle 7 Entertainment Limited. Tous droits réservés.
+Toute reproduction, totale ou partielle, de ce livre ainsi que son traitement informatique et sa transcription, sous n'importe quelle forme et par n'importe quel moyen électronique, photocopie, enregistrement ou autre, sont rigoureusement interdits sans l'autorisation préalable et écrite du titulaire du copyright et de l'éditeur. Warhammer Fantasy Roleplay 4e édition © Copyright Games Workshop Limited 2021. Cette édition est © Games Workshop Limited 2021. Les logos de Games Workshop,Warhammer Fantasy Roleplay 4e édition, Warhammer, le jeu de rôle, GW, Games Workshop, Warhammer, The Game of Fantasy Battle, le logo de la comète à deux queux et tous les symboles associés, logos, emblèmes, devises, noms, races et insignes raciaux, véhicules, lieux, unités, personnages, illustrations et images issus du monde de Warhammer et de l'univers du jeu de rôle Warhammer sont ®, ™ et/ou © de Games Workshop Ltd 2021, enregistrés selon les lois en vigueur au Royaume-Uni et dans les autres pays du monde et utilisés uniquement sous licence. Cubicle 7 Entertainment et le logo Cubicle 7 Entertainment sont des marques déposées de Cubicle 7 Entertainment Limited. Tous droits réservés.
 
 **Traduction VF :** Manuel Ponce, Valérie Laproye, Gilles Snoeck **Relecture :** Thomas Coquery, Marc Dubouchet, Florent 'Loye' Lacour, Aline et Denis Méric, Yanick Porchet, Jérôme Regad, T. Nym Robillard et André-Pierre Tayot **Maquette :** Florrent
 

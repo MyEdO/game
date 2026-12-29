@@ -114,8 +114,8 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     kind: { label: 'Type' }, affects: { label: 'Navires affectés' },
   }, { label: 'Un navire' }),
   /** Une structure, le bâtiment entier que tient celle qu'il vise : ses murs, ses portes et ceux qui s'y trouvent, une porte ou un
-   *  contenant à verrous (`fermetureDe`, `noyau/monde/decorVise.ts`). LDB 42 l.181 ; LDB 47 l.107, l.267 ; Lustria 53 l.151 ; DSLF 079 l.13 ; LDB 47 l.392 ; CRB 070 l.537 */
-  nommerChamps(z.strictObject({ kind: z.literal('decor'), quoi: listeSansCle(z.array(enumNomme({ structure: 'Une structure', batiment: 'Un bâtiment', objet: 'Un objet posé', porte: 'Une porte ou un contenant verrouillé', flamme: 'La flamme que porte quelqu’un' })).min(1)), tailleMax: formuleAuDRSchema.optional(), /** VDM 27 l.258 */ encMax: formuleAuDRSchema.optional(), vegetal: z.literal(true).optional(),
+   *  contenant à verrous (`fermetureDe`, `noyau/monde/decorVise.ts`). LDB 42 l.179 ; LDB 47 l.107, l.265 ; Lustria 53 l.151 ; DSLF 079 l.13 ; LDB 47 l.390 ; CRB 070 l.537 */
+  nommerChamps(z.strictObject({ kind: z.literal('decor'), quoi: listeSansCle(z.array(enumNomme({ structure: 'Une structure', batiment: 'Un bâtiment', objet: 'Un objet posé', porte: 'Une porte ou un contenant verrouillé', flamme: 'La flamme que porte quelqu’un' })).min(1)), tailleMax: formuleAuDRSchema.optional(), /** VDM 27 l.254 */ encMax: formuleAuDRSchema.optional(), vegetal: z.literal(true).optional(),
     /** Ses cibles supplémentaires, les plus proches de la première, chacune une fois ; le sol s'ouvre de l'une à l'autre, et `flow` se joue sur qui s'y tient. Lustria 53 l.162 */
     entreLesCibles: nommerChamps(z.strictObject({ largeurM: z.number().positive(), profondeurM: z.number().positive(), flow: mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow }), {
       largeurM: { label: 'largeur (m)' }, profondeurM: { label: 'profondeur (m)' }, flow: { label: 'Effets sur qui s’y tient' },
@@ -128,7 +128,7 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
   }, { label: 'Un décor' }),
 ]);
 
-/** Le chemin `chemin` d'un nœud des effets `flow`, compté depuis l'option du choix fait au lancement qui le porte. VDM 45 l.232 */
+/** Le chemin `chemin` d'un nœud des effets `flow`, compté depuis l'option du choix fait au lancement qui le porte. VDM 45 l.230 */
 function sousLeChoixDuLancement(flow: Flow<unknown>, chemin: readonly (string | number)[]): readonly (string | number)[] {
   const rang = chemin.indexOf('options');
   const noeud = choixDuLancement(flow)?.noeud;
@@ -204,7 +204,7 @@ function refuserLaRepartitionHorsDuLancer(flow: Flow<unknown>, ctx: z.Refinement
 
 /** Un sort frappe la coque qu'il vise, amie ou ennemie (`appliquerAuNavire`, `noyau/navireOps.ts`) : les ops de navire
  *  qu'il y joue sont `shipCritical`, d'un nombre fixe, sur toute coque, et, sur le navire de campagne, `jauge`, `provisions`, le
- *  `perilDeMer` qu'il apaise et le `navireMod` qui le garde `intact` ; les autres règlent son voyage. HEPG 46 l.123 ; MDG 50 l.13, l.55 ; MDG 11 l.41 ; ISS 14 l.19 */
+ *  `perilDeMer` qu'il apaise et le `navireMod` qui le garde `intact` ; les autres règlent son voyage. HEPG 46 l.123 ; MDG 50 l.13, l.55 ; MDG 11 l.39 ; ISS 14 l.19 */
 function refuserLesOpsDuVoyage(flow: Flow<unknown>, ctx: z.RefinementCtx): void {
   walkFlow(flow, (noeud, chemin) => {
     if (noeud.kind !== 'effet' || !isEffectOp(noeud.effet) || noeud.effet.on !== 'navire') return;
@@ -216,7 +216,7 @@ function refuserLesOpsDuVoyage(flow: Flow<unknown>, ctx: z.RefinementCtx): void 
 }
 
 /** Le Flow des effets d'un Sort. Famille des sorts : le Trait psy d'un sort vise une personne choisie, à durée d'horloge
- *  (VDM 63 l.80-83) ; l'op différée se programme à sa feuille (`runCastFlow` → `applyLeafOps`), comme se jouent les ops
+ *  (VDM 63 l.78-81) ; l'op différée se programme à sa feuille (`runCastFlow` → `applyLeafOps`), comme se jouent les ops
  *  des autres crochets du walker ; l'op de navire vit dans une feuille `on: navire`, que joue la passe de la cible ; la réparation et l'altération, sur l'objet que vise le sort (`cibleObjet`) ; la zone et le rebond sont ceux du sort (`refuserLesOpsDuLancerHorsDuLanceur`). */
 export const effetsDeSortSchema = mecaniqueDe({
   'grantPsychTrait.envers': 'admis',
@@ -296,11 +296,11 @@ const ajoutsDOptionSchema = nommerChamps(z.strictObject({
   zone: formuleSansTirageSchema.optional(),
   targets: formuleSansTirageSchema.optional(),
   duration: formuleSansTirageSchema.optional(),
-  /** Les mètres du mur que le sort pose. VDM 27 l.110 ; LDB 47 l.471 */
+  /** Les mètres du mur que le sort pose. VDM 27 l.108 ; LDB 47 l.469 */
   longueurM: formuleSansTirageSchema.optional(),
   largeurM: formuleSansTirageSchema.optional(),
   hauteurM: formuleSansTirageSchema.optional(),
-  /** VDM 27 l.110 */
+  /** VDM 27 l.108 */
   courbeDeg: formuleSansTirageSchema.optional(),
   ouvertures: formuleSansTirageSchema.optional(),
 }).superRefine((v, ctx) => {
@@ -503,7 +503,7 @@ export const chiffresDuTestSchema = listeSansCle(z.array(nommerChamps(z.strictOb
   aggrave: { label: 'Aggrave', hint: 'Une Incantation Imparfaite Mineure déjà due à ce Test devient Majeure, à la place de celle de la rangée' },
 })).min(1));
 
-/** Le compte des pions d'un État. LDB 48 l.203 */
+/** Le compte des pions d'un État. LDB 48 l.201 */
 const compteDUnEtatSchema = nommerChamps(z.strictObject({ etat: idDe('etat') }), { etat: { label: 'État', hint: 'Chaque pion porté vaut une unité' } }, { label: 'Un État porté' });
 
 /** Un Groupe compté, et ce qu'il faut de ses membres pour une unité. TT 11 l.22 */
@@ -517,7 +517,7 @@ export const testDeFouleSchema = enumNomme({ incantation: 'Incantation', focalis
 
 /** Ce qu'un Domaine compte autour du lanceur, et ce que chaque unité donne à ses Tests de Focalisation et d'Incantation : un
  *  modificateur ou un DR par unité, ou un Avantage dès la première. `isole` : le DR des deux Tests quand la scène n'a personne
- *  d'autre de ces Groupes. LDB 48 l.203 ; TT 11 l.21-22 ; CRB 070 l.71, l.109 */
+ *  d'autre de ces Groupes. LDB 48 l.201 ; TT 11 l.21-22 ; CRB 070 l.71, l.109 */
 export const foulePorteeSchema = nommerChamps(z.strictObject({
   compte: z.union([
     compteDUnEtatSchema,

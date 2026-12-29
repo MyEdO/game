@@ -51,11 +51,11 @@ export const capacitesMagiques = (cat: Catalogue, genre?: Id<'artefact'>): Quali
     .filter((q) => estQualiteMagique(q) && !q.rune && q.artefacts && (genre === undefined || q.artefacts.some((a) => a === genre)))
     .map((q) => q.id);
 
-/** Les matières d'ouvrage du catalogue. ZI 48 l.13-23, l.57-67 */
+/** Les matières d'ouvrage du catalogue. ZI 48 l.11-21, l.55-65 */
 export const matieresDOuvrage = memoParIdentite((cat: Catalogue): QualityData['id'][] =>
   collectionDuCatalogue('qualities', cat).filter((q) => q.matiere).map((q) => q.id));
 
-/** L'objet `t` est-il d'un des Groupes et de la matière que nomme `filtre` ? ZI 48 l.13-23 ; DPG 33 l.31, 34 l.7 */
+/** L'objet `t` est-il d'un des Groupes et de la matière que nomme `filtre` ? ZI 48 l.11-21 ; DPG 33 l.31, 34 l.7 */
 const repondAuFiltreDObjet = (
   t: Pick<TrappingData, 'subType' | 'weaponGroup' | 'matiere'>,
   filtre: { readonly groupes?: readonly string[]; readonly matiere?: string }, cat: Catalogue,
@@ -77,7 +77,7 @@ export function supportRunique(genre: Id<'artefact'>, objet: ObjetOuvre, cat: Ca
   return admet(runique?.supports) ? 'support' : admet(runique?.voisins) ? 'voisin' : undefined;
 }
 
-/** Les matières que peut recevoir l'objet `t`. ZI 48 l.13-23, l.57-67 */
+/** Les matières que peut recevoir l'objet `t`. ZI 48 l.11-21, l.55-65 */
 export const matieresDeLObjet = (t: Pick<TrappingData, 'categorie' | 'subType' | 'weaponGroup' | 'matiere'> | undefined, cat: Catalogue): QualityData['id'][] =>
   (t ? matieresDOuvrage(cat).filter((id) => {
     const m = entreeDe('qualities', id, cat)?.matiere;
@@ -281,7 +281,7 @@ const objetsMagiquesOfferts = memoParIdentite((cat: Catalogue): ObjetMagiqueOffe
 const estArmeDArtefact = (t: TrappingData, cat: Catalogue): boolean =>
   (t.categorie === 'melee' || t.categorie === 'distance') && !!genreDArtefactDe(t, cat)?.categories?.includes(t.categorie);
 
-/** Les objets que le joker magique `ref` offre : tous, ou les seules armes. LDB 08 l.2466 ; HEPG 26 l.17 */
+/** Les objets que le joker magique `ref` offre : tous, ou les seules armes. LDB 08 l.2408 ; HEPG 26 l.17 */
 export const objetsMagiquesChoisissables = (ref: JokerMagique, cat: Catalogue): ObjetMagiqueOffert[] =>
   objetsMagiquesOfferts(cat).filter((o) => ref.wildcard === 'objetMagique' || estArmeDArtefact(garanti(entreeDe('trappings', o.id, cat), o.id, 'objet magique offert'), cat));
 
@@ -294,7 +294,7 @@ export type JokerDArme = Extract<JokerDeDotation, { wildcard: 'arme' }>;
 export type JokerMagique = Exclude<JokerDeDotation, JokerDArme>;
 
 /** L'objet possédé `objet` répond-il au joker `ref` : une arme choisissable, du Groupe qu'il nomme, ou un objet, une arme, magique de
- *  naissance ou par ses qualités ? LDB 08 l.2466 ; HEPG 26 l.17 */
+ *  naissance ou par ses qualités ? LDB 08 l.2408 ; HEPG 26 l.17 */
 export function repondAuJoker(ref: JokerDeDotation, objet: ObjetPossede, cat: Catalogue): boolean {
   if (ref.wildcard === 'arme') return armesChoisissables(cat).some((a) => a.id === objet.id && (ref.groupe === undefined || a.groupe === ref.groupe.id));
   const t = entreeDe('trappings', objet.id, cat);

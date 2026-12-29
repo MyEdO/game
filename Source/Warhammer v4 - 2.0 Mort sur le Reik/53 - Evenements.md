@@ -18,9 +18,9 @@ Alors que les aventuriers atteignent le haut du chemin emprunté depuis l'appont
 
 Bien qu'il s'agisse d'un problème très courant et relativement bénin dans le Vieux Monde, les infestations de poux peuvent être très perturbantes. Ces petits insectes, qui vivent dans et autour des cheveux, provoquent des démangeaisons et des irritations de la peau au niveau de la tête et du haut du cou. Si les mêmes vêtements sont portés pendant plusieurs semaines, les poux de corps peuvent également devenir problématiques. Parmi les traitements efficaces, on trouve l'utilisation d'un peigne très fin pour enlever les poux et leurs lentes, le rasage de la tête ou encore l'utilisation d'un savon de soude caustique très rugueux.
 
-**Contraction :** sur un échec à un Test de Résistance Accessible (+20) après un contact rapproché avec une
+**Contraction :** sur un échec à un Test de Résistance Accessible (+20) après un contact rapproché avec une personne infectée.
 
-personne infectée. **Incubation :** 1d10+5 heures. **Durée :** jusqu'au traitement.
+**Incubation :** 1d10+5 heures. **Durée :** jusqu'au traitement.
 
 **Symptômes :** démangeaisons fréquentes, honte.
 

@@ -68,7 +68,7 @@ describe.each(['4e', '5e'] as const)('au %s', (coeur) => {
     expect([t.sl, bumpSL(t, 1, P[coeur]).sl]).toEqual([2, 3]);
   });
 
-  it('un DR imposé reçoit ensuite les parts (LDB 10 l.1016-1020)', () => {
+  it('un DR imposé reçoit ensuite les parts (LDB 10 l.1012-1016)', () => {
     const t = sous(-1, 2, () => forcedTR(JET_DE_TEST, 1, cible(coeur), { impose: 4 }, undefined, P[coeur], CAT[coeur]));
     expect([t.sl, bumpSL(t, 1, P[coeur]).sl]).toEqual([5, 6]);
   });

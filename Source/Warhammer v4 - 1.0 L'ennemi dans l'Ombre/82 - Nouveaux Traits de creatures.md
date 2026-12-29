@@ -70,9 +70,7 @@ Si la créature subit une Blessure Critique, ou perd toutes ses Blessures, elle 
 
 ## **Voleur de chair**
 
-La créature, qui doit avoir le Trait Démoniaque, peut se glisser dans le corps de n'importe quel humain qu'elle tue. De plus, elle peut parfaitement incarner ce Personnage, et elle est capable d'imiter les voix et les manies grâce à une capacité étrange. La préparation de la chair prend 1d10 Rounds, après quoi elle peut être portée ou retirée à volonté, ce qui prend 1 Round. Une fois préparée, la chair ne pourrit que si la créature meurt, mais elle peut être endommagée par des moyens normaux. Si la créature le souhaite, elle peut sortir d'un costume de chair porté d'une manière horrible, conférant le Trait Terreur 1 pour 1 Round, mais détruisant aussi la matière, ce qui signifie qu'il ne peut plus être utilisé. Ceux qui connaissent le Personnage imité peuvent tenter un Test d'**Intuition Presque Impossible (-40)** pour détecter qu'il y a quelque
-
-chose qui ne va pas, bien qu'ils ne sachent pas exactement quoi.
+La créature, qui doit avoir le Trait Démoniaque, peut se glisser dans le corps de n'importe quel humain qu'elle tue. De plus, elle peut parfaitement incarner ce Personnage, et elle est capable d'imiter les voix et les manies grâce à une capacité étrange. La préparation de la chair prend 1d10 Rounds, après quoi elle peut être portée ou retirée à volonté, ce qui prend 1 Round. Une fois préparée, la chair ne pourrit que si la créature meurt, mais elle peut être endommagée par des moyens normaux. Si la créature le souhaite, elle peut sortir d'un costume de chair porté d'une manière horrible, conférant le Trait Terreur 1 pour 1 Round, mais détruisant aussi la matière, ce qui signifie qu'il ne peut plus être utilisé. Ceux qui connaissent le Personnage imité peuvent tenter un Test d'**Intuition Presque Impossible (-40)** pour détecter qu'il y a quelque chose qui ne va pas, bien qu'ils ne sachent pas exactement quoi.
 
 ## ANNEAU D'OPSIANON
 

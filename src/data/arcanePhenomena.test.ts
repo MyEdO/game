@@ -168,7 +168,7 @@ describe('lieux magiques sous les règles de base (EER 040 l.15 ; EER 084 l.7-42
     expect(TESTS.map((test) => dr(id, auDomaine(domaine), test))).toEqual([0, 0, 0]);
   });
 
-  it('un Sort d’Arcane commun y compte au Domaine de son lanceur (LDB 47 l.309)', () => {
+  it('un Sort d’Arcane commun y compte au Domaine de son lanceur (LDB 47 l.307)', () => {
     const lance = (spec: string) => dr('empreint-de-ghur', sort('arme-aethyrique'), 'incantation', 'reussite', lanceur('magie-des-arcanes', spec));
     expect([lance('bete'), lance('feu')]).toEqual([1, 0]);
   });

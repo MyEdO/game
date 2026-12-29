@@ -602,7 +602,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(gestesNotes('soigneur').includes('repousse')).toBe(repousse);
   });
 
-  it('guider ses épées vaut le Tour qu’elles perdraient (VDM 63 l.153)', () => {
+  it('guider ses épées vaut le Tour qu’elles perdraient (VDM 63 l.151)', () => {
     bataille(soigneur(), fiche('heros', 'heros', ICI.x + 5));
     applyCast(banc.getState, banc.setState, PASSE, vif('soigneur'), [vif('soigneur')], entreeDe('spells', 'epees-sanguines', cat)!, { cast: true, roll: 44, target: 60, sl: drFixe(2), isCritical: false, isFumble: false }, false, undefined, {});
     draineCascade(banc.getState);
@@ -652,7 +652,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     }
   });
 
-  it('l’arme projetée hors de portée, il va la reprendre et la tient ; le choix d’aussi bien en main, il approche (LDB 10 l.306)', () => {
+  it('l’arme projetée hors de portée, il va la reprendre et la tient ; le choix d’aussi bien en main, il approche (LDB 10 l.304)', () => {
     const projetee = (reste: readonly string[]): void => {
       const c = fiche('desarme', 'ennemi', ICI.x, { traits: [] });
       c.items = ['epee', ...reste].map((id, i) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: `arme-${i}`, equipped: true }));

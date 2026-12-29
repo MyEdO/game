@@ -1,6 +1,6 @@
 /**
  * Gouverner une ville (#7769) : qui tranche à Diesdorf, un conseil qui vote (EERC 100 l.63 ; EERC 102) ; à Middenheim, un Graf
- * sous influence (PDT 22 l.37-55) ; un siège à prendre à Kemperbad (MSR 22 l.21) ; ce que la ville a et doit (EDOC 027 l.5-7 ;
+ * sous influence (PDT 22 l.37-53) ; un siège à prendre à Kemperbad (MSR 22 l.21) ; ce que la ville a et doit (EDOC 027 l.5-7 ;
  * EERC 108).
  */
 import type { Bouton, Entite, Jeu } from '../../../../../../src/hote/elements.ts';

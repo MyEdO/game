@@ -70,7 +70,7 @@ export type RegimeDeCondition = `condition.${ConditionReservee}`;
  *  des dieux (`formulaSinSchema`). LDB 40 l.46 */
 type RegimeDeFormule = { formule: 'peche' };
 
-/** L'op remet-elle un objet en état ? VDM 33 l.258 ; LSS 41 l.113 */
+/** L'op remet-elle un objet en état ? VDM 33 l.256 ; LSS 41 l.113 */
 const estNomDeReparation = (op: string): boolean => op === 'reparerUnObjet';
 
 /** Les classes d'ops à CHEMIN RESTREINT, inertes dans `applyOps` : une famille n'en admet une qu'à son régime ; hors de
@@ -78,7 +78,7 @@ const estNomDeReparation = (op: string): boolean => op === 'reparerUnObjet';
 export const OPS_A_CHEMIN_RESTREINT = {
   /** Jouées par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`) sur chaque héros visé. */
   opsDesHerosVises: { estNom: (op: string): boolean => estNomDOpDesHerosVises(op) && !estNomDeReparation(op), genre: 'une op du monde' },
-  /** Jouée par `applyOps` sur l'objet en jeu, à défaut par l'intermède (`jouerLesOpsDuMonde`). VDM 33 l.258 */
+  /** Jouée par `applyOps` sur l'objet en jeu, à défaut par l'intermède (`jouerLesOpsDuMonde`). VDM 33 l.256 */
   reparations: { estNom: estNomDeReparation, genre: 'une réparation d’objet' },
   /** Jouées par `applyOps` sur l'objet que vise un sort (`SpellData.cibleObjet`). */
   alterations: { estNom: estNomDAlteration, genre: 'une altération de l’objet visé' },
@@ -189,7 +189,7 @@ export const REPARTITIONS = 'repartitions';
 type RegimeDeRepartition = typeof REPARTITIONS;
 
 /** Régime d'un Flow que joue le symptôme d'une maladie : le `contractDisease` sans maladie y vise la sienne (`dansLaMaladie`,
- *  `engine/disease.ts`) ; hors de lui, l'op nomme la maladie qu'elle prolonge. LDB 20 l.200 */
+ *  `engine/disease.ts`) ; hors de lui, l'op nomme la maladie qu'elle prolonge. LDB 20 l.194 */
 export const MALADIE_DU_SYMPTOME = 'maladieDuSymptome';
 type RegimeDeMaladie = typeof MALADIE_DU_SYMPTOME;
 
@@ -205,7 +205,7 @@ const CHAMPS_DE_DUREE_DIFFEREE = ['forMinutes', 'forHours', 'forDays'] as const;
 
 /** Le refus de l'op `op` quand elle porte un État, octroie un symptôme sans maladie, rend Ivre d'emblée ou offre un
  *  geste sans dire sa durée ; celui d'une op différée sans durée est le premier de ses ops.
- *  #1695 ; CRB 040 l.7 ; CRB 031 l.89 ; MSRC 10 l.115 */
+ *  #1695 ; CRB 040 l.7 ; CRB 031 l.89 ; MSRC 10 l.113 */
 export function refusSansDuree(op: unknown): string | undefined {
   if (!estObjet(op) || CHAMPS_DE_DUREE.some((champ) => op[champ] != null)) return undefined;
   if (op.op === 'delayed') return CHAMPS_DE_DUREE_DIFFEREE.some((champ) => op[champ] != null) ? undefined : portesSansDuree(op.ops)[0];

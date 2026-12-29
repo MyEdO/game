@@ -117,7 +117,7 @@ const focaliserEnPerdantLesMots = (b: Banc, mineure: number, majeure: number) =>
 };
 const offre = (b: Banc, cle: string) => etape(b)!.options!.find((x) => x.key === cle)!;
 
-describe.each([false, true])('Imprégner un bâton en Activité, sous `magie-vdm-incantation` à %s (VDM 12 l.250-256, VDM 13 l.13)', (vdm) => {
+describe.each([false, true])('Imprégner un bâton en Activité, sous `magie-vdm-incantation` à %s (VDM 12 l.248-254, VDM 13 l.13)', (vdm) => {
   it('dépense l’Activité, le bâton de combat et la Chance, focalise la moitié du NI, incante, et reçoit le bâton enchanté', () => {
     const { banc, id } = ouvrir({ vdm });
     const avant = activites(banc);
@@ -137,7 +137,7 @@ describe.each([false, true])('Imprégner un bâton en Activité, sous `magie-vdm
     expect(incantationEnCours(banc.getState())).toBeNull();
   });
 
-  it('manque son Incantation : ses composants sont perdus, sa réserve vidée, rien n’est reçu (VDM 12 l.256)', () => {
+  it('manque son Incantation : ses composants sont perdus, sa réserve vidée, rien n’est reçu (VDM 12 l.254)', () => {
     const { banc, id } = ouvrir({ vdm });
     pratiquer(banc.getState, id, ACTIVITE, { spellId: RITUEL });
     payer(banc);

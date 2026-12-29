@@ -100,7 +100,7 @@ describe('#1262 lot 2 — l’entretien de fin de Round du héros d’un INVITÉ
     expect(seatOwns(g(), 1, H.id), 'la fenêtre est au siège 1, qui possède le porteur').toBe(true);
   });
 
-  it('opt-in « Vous pouvez… » (Contrôle de la Frénésie, LDB 10 l.251-255) : l’étape de CHOIX survit au siège du porteur', () => {
+  it('opt-in « Vous pouvez… » (Contrôle de la Frénésie, LDB 10 l.249-253) : l’étape de CHOIX survit au siège du porteur', () => {
     const H = setupCoop(true);
     (H.psychState ??= []).push({ type: 'frenesie' });
 
@@ -167,7 +167,7 @@ describe('#1262 lot 2 — l’entretien de fin de Round du héros d’un INVITÉ
     expect(etapes().some((s) => s.kind === 'hemorragieInconscient'), 'déjà Inconscient : aucun Test à lui soumettre').toBe(false);
   });
 
-  it('Durée « + » (LDB 47 l.311) : la prolongation n’est pas tentée d’office, elle devient un CHOIX du porteur', () => {
+  it('Durée « + » (LDB 47 l.309) : la prolongation n’est pas tentée d’office, elle devient un CHOIX du porteur', () => {
     seedBattleRng(4);
     const H = setupCoop();
     H.activeEffects = [
@@ -278,7 +278,7 @@ describe('#1262 lot 4 — les producteurs mintés : la CIBLE ne bouge pas, la ba
       .toEqual({ actorId: H.id, stake: true });
   });
 
-  it('Durée « + » (LDB 47 l.311) : le CHOIX reste un choix — aucun dé, aucune cible, le porteur possède', () => {
+  it('Durée « + » (LDB 47 l.309) : le CHOIX reste un choix — aucun dé, aucune cible, le porteur possède', () => {
     const H = porteurCharge();
     H.activeEffects = [
       ...(H.activeEffects ?? []),

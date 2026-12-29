@@ -1,6 +1,6 @@
 /**
  * DES SORTS QUE LE LIEU OU LE VOYAGE BORNE, joués : leur fin et leur réserve valent pour toute la compagnie et passent la sauvegarde.
- * VDM 39 l.267-277 ; ISS 11 l.49-61 ; DSLF 079 l.63-69 ; et les notes des livres jouées avec eux : DSLF 019 l.43 ; LDB 43 l.281 ; VDM 27 l.21 ;
+ * VDM 39 l.265-275 ; ISS 11 l.49-61 ; DSLF 079 l.63-69 ; et les notes des livres jouées avec eux : DSLF 019 l.43 ; LDB 43 l.281 ; VDM 27 l.19 ;
  * MDG 50 l.65 ; PDTC 27 l.267
  */
 import { describe, expect, it } from 'vitest';

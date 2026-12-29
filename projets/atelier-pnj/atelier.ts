@@ -448,11 +448,11 @@ function auCombat<K extends keyof NonNullable<SceneEntity['combat']>>(ent: Scene
   return Object.keys(neuf).length ? { ...reste, combat: neuf } : reste;
 }
 
-/** La fiche de `ent` est-elle celle d'un individu nommé, que la variation laisse telle (`ficheNommee`) ? LDB 77 l.85,
+/** La fiche de `ent` est-elle celle d'un individu nommé, que la variation laisse telle (`ficheNommee`) ? LDB 77 l.83,
  *  MyEdO/game#5883 */
 export const ficheDIndividuNomme = (ent: SceneEntity): boolean => ficheNommee(ent, () => undefined, catalogue());
 
-/** `ent` aux Caractéristiques variées au spawn (`combat.randomChars`, LDB 77 l.109) si `oui`, tirées sur la graine
+/** `ent` aux Caractéristiques variées au spawn (`combat.randomChars`, LDB 77 l.107) si `oui`, tirées sur la graine
  *  `graine` (`combat.graineDuTirage`) si elle est donnée ; sinon au profil du livre. */
 export function varie(ent: SceneEntity, oui: boolean, graine?: number): SceneEntity {
   const tire = auCombat(ent, 'randomChars', oui ? true : undefined);
@@ -965,7 +965,7 @@ export function specialisationsDe(sorte: SorteSpecialisable, id: string): Choix[
   return estSpecialisable(type, id, catalogue()) ? choixDeLaSpec({ type, id }, catalogue()) : undefined;
 }
 
-/** Le Talent `id` prédit-il la mort de son porteur ? LDB 10 l.315 ; MyEdO/game#1621 */
+/** Le Talent `id` prédit-il la mort de son porteur ? LDB 10 l.313 ; MyEdO/game#1621 */
 const preditUneMort = (id: string): boolean => entreeDe('talents', id, catalogue())?.destinee !== undefined;
 
 /** `ent` où la Compétence (`skills`) ou le Talent (`talents`) `ref` que son auteur écrit prend la spécialisation
@@ -1247,13 +1247,13 @@ export const aLaBourse = (ent: SceneEntity, somme: Money | undefined): SceneEnti
   return Object.keys(neuf).length ? neuf : typeof v === 'object' ? undefined : v;
 });
 
-/** Pourquoi la bourse de `ent` ne se tire pas, `undefined` si elle se tire : sans carrière, pas de Statut (EDO 79 l.40).
+/** Pourquoi la bourse de `ent` ne se tire pas, `undefined` si elle se tire : sans carrière, pas de Statut (EDO 79 l.38).
  *  MyEdO/game#5816 */
 export const refusDeTirerLaBourse = (ent: SceneEntity): string | undefined =>
   (Object.keys(parcoursDuPersonnage(ent)).length ? undefined : 'Sans carrière, pas de Statut : saisissez la somme à la main.');
 
 /** La somme que le noyau tire à la bourse de `ent` sur la graine `graine` : celle de la fiche d'un `ent` d'identifiant
- *  marqué de la graine, sans somme d'auteur (`argentDuPnj`, EDO 79 l.40). MyEdO/game#5816 */
+ *  marqué de la graine, sans somme d'auteur (`argentDuPnj`, EDO 79 l.38). MyEdO/game#5816 */
 export function bourseTiree(ent: SceneEntity, graine: number): Money {
   const r = ficheDuPersonnage(aLaBourse(aLaGraine(ent, graine), undefined));
   return 'fiche' in r ? r.fiche.bourse : { gold: 0, silver: 0, brass: 0 };
@@ -1352,7 +1352,7 @@ function sansLesSortsHorsListes(ent: SceneEntity): SceneEntity {
   return auxSorts(ent, choisis.filter((id) => { const sp = entreeDe('spells', id, catalogue()); return sp && listes.some((l) => l.admet(sp)); }));
 }
 
-/** `ent` au Domaine des Arcanes `domaine` (Magie des Arcanes, LDB 10 l.681), retiré s'il est vide. MyEdO/game#5816 */
+/** `ent` au Domaine des Arcanes `domaine` (Magie des Arcanes, LDB 10 l.679), retiré s'il est vide. MyEdO/game#5816 */
 export const auDomaine = (ent: SceneEntity, domaine: string): SceneEntity => sansLesSortsHorsListes(auxTalentsDeLanceur(ent, talentsDeLanceur(TALENTS_DU_DOMAINE), domaine));
 /** `ent` au Dieu `dieu` (Béni, Invocation), Béni ajouté s'il ne tient ni l'un ni l'autre, ses sorts choisis qu'aucune
  *  liste n'admet plus retirés ; ses Bénédictions sont celles que la fiche donne à Béni (LDB 10, Béni). MyEdO/game#5816 */

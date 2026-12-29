@@ -392,7 +392,7 @@ Quatre Activités d'entre deux aventures, ouvertes à tout Personnage (DSLF 040 
 > « Should they succeed, any Charm and Performance Tests made as their chosen identity in their next adventure benefit from +2 SL. In addition, any Character who would not normally have the *Secret Identity* Talent counts as having it for their next adventure provided that adventure takes place in the same region as the one in which they established their false identity. » — DSLF 040 l.29
 
 - *Per Status level* se lit par Standing : le maximum des Revenus du Personnage pour chaque Standing qui sépare son Statut de celui de l'identité (cinq par Échelon, LDB 08 l.9).
-- Sous le Talent, le Personnage compte aux Tests sociaux le Statut de l'identité quand il vaut mieux que le sien (LDB 10 l.564-570). Qui a le Talent en propre garde ses identités dans toute région, et prête à chaque Niveau du Talent le Statut d'une Carrière choisie, au Niveau qu'il tient dans la sienne : le livre ne dit pas lequel (valeur maison). L'identité d'une personne célèbre, plus difficile au gré du MJ, n'est pas offerte.
+- Sous le Talent, le Personnage compte aux Tests sociaux le Statut de l'identité quand il vaut mieux que le sien (LDB 10 l.562-568). Qui a le Talent en propre garde ses identités dans toute région, et prête à chaque Niveau du Talent le Statut d'une Carrière choisie, au Niveau qu'il tient dans la sienne : le livre ne dit pas lequel (valeur maison). L'identité d'une personne célèbre, plus difficile au gré du MJ, n'est pas offerte.
 
 **Campagne de rumeurs (Whisper Campaign)** — Charme Difficile (-20).
 

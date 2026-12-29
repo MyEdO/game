@@ -204,7 +204,7 @@ export function autoCleave(get: Get, set: SetFn, attacker: Combatant, primaryTar
 /** La 2ᵉ frappe du Maniement de deux armes jouée par la machine (`aiDriven`), maillon de la forme
  *  de `runCleaveChain` : cible choisie parmi `cibles` (`dualStrikeTargets`), au jet imposé `jet` ; un défenseur
  *  surfacé l'oppose dans SA fenêtre au jet figé ; le reste de l'après-coup de la 1ʳᵉ frappe (`premiere`) la suit.
- *  Rend `true` quand la frappe suspend (fenêtre, ou suspension de son propre coup). LDB 10 l.767-773 */
+ *  Rend `true` quand la frappe suspend (fenêtre, ou suspension de son propre coup). LDB 10 l.763-769 */
 export function frapperDeLaSecondeParLaMachine(get: Get, set: SetFn, attacker: Combatant, off: Weapon, cibles: Combatant[], jet: number, premiere: QueueDuCoup): boolean {
   const s = get();
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, get().catalogue);
@@ -247,12 +247,12 @@ export function jouerLaSuiteDuCoup(get: Get, set: SetFn, attacker: Combatant, ta
   if (suite?.manoeuvre) applyFreeAttackEffects(get, set, attacker, target, suite.manoeuvre.id, touche);
   if (suite?.lacherLaCible) journaliser(get, set, lacherLaCible(get, set, attacker, target), 'etat', { actorId: attacker.id });
   const enAction = !isOutOfAction(attacker, get().catalogue);
-  // LDB 10 l.767-773 ; patron de la chaîne de balayage sans cible restante (`maybeHeroCleave`).
+  // LDB 10 l.763-769 ; patron de la chaîne de balayage sans cible restante (`maybeHeroCleave`).
   const dual = suite?.dualMain;
   const offDual = dual ? attacker.weapons.find((w) => w.uid === dual.offWeaponUid) : undefined;
   const ciblesDual = enAction && touche.hit && offDual && res.attackerDetail ? dualStrikeTargets(get, attacker, offDual) : [];
   if (dual && offDual && res.attackerDetail && ciblesDual.length) {
-    // LDB 10 l.773 ; LDB 18 l.53 ; #1595 c.6229354257, c.6229550544.
+    // LDB 10 l.769 ; LDB 18 l.53 ; #1595 c.6229354257, c.6229550544.
     const cat = get().catalogue;
     const du = dual.jet === undefined ? lancerDeLaSecondeMain(touche, res.attackerDetail.roll, cat) : { lancer: dual.jet };
     if ('de' in du) {
@@ -296,7 +296,7 @@ export function jouerLaSuiteDuCoup(get: Get, set: SetFn, attacker: Combatant, ta
     case 'tirRapide': suspendu = runPreemptShots(get, set, enchainement.faits); break; // la boucle des tireurs reprend (#997)
     case 'aucun': break; // le site d'origine a tranché : aucun balayage ne suit ce coup
     case 'defenseVisee': // LDB 14 l.114
-    case 'apresCoup': suspendu = jouerLApresCoup(get, set, enchainement.queue); break; // LDB 10 l.1037 ; LDB 85 l.71
+    case 'apresCoup': suspendu = jouerLApresCoup(get, set, enchainement.queue); break; // LDB 10 l.1033 ; LDB 85 l.71
     case 'subie': suspendu = poursuivreLaSerie(get, set) === MAIN_RENDUE; break; // MDG 79 l.65, l.69
   }
   if (suspendu) return true;
@@ -433,7 +433,7 @@ export function resolveDeviation(get: Get, set: SetFn, etapeId: string, dev: Pen
 
 /** REPRISE du coup qu'une fenêtre de Blessure critique ou le tirage de sa Localisation a suspendu, `critiques` tranchées : un coup d'arme
  *  ré-entre `applyAttackResult` (après-coup compris) ; `critiques` absentes, une touche de Projectile passe encore ses sauvegardes ; une touche sans jet propre ré-entre son seul pipeline
- *  (MDG 68 l.20) ; une touche de Projectile ré-entre son application, puis joue le rebond d'« Attaques en chaîne » (`LDB 47 l.340`) qu'elle déclarait, sur les PB frais. */
+ *  (MDG 68 l.20) ; une touche de Projectile ré-entre son application, puis joue le rebond d'« Attaques en chaîne » (`LDB 47 l.338`) qu'elle déclarait, sur les PB frais. */
 export function reprendreLeCoup(get: Get, set: SetFn, dev: CoupALocaliser, critiques: readonly DecisionDeCritique[] | undefined): void {
   if (dev.mode === 'melee') {
     resumeMeleeAfterSuspension(get, set, dev.attackerId, dev.targetId, dev.weapon, dev.res, { critiques, suite: dev.suite });

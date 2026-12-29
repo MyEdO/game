@@ -2,8 +2,8 @@
  * LE PNJ DE CARRIÈRE (#773) : un profil de base, celui du Bestiaire ou son tirage, porté au Niveau atteint d'une ou
  * plusieurs carrières. EDO 79 l.13-17 ; arbitrages R1-R4 au ticket #773 (2026-11-08). L'auteur choisit les Talents,
  * les Compétences des emplacements à choix et les dotations à choix ; ce qu'il laisse se tire sur les flux de
- * l'id du porteur (`SourceDeDes`). Une Compétence ou un Talent qu'un Talent ajoute aux carrières (LDB 10 l.70, l.467, l.745, l.891)
- * est de carrière dès le Niveau où ce Talent est pris : arbitrage du 2026-11-08 au ticket #773. Son argent : EDO 79 l.38-42.
+ * l'id du porteur (`SourceDeDes`). Une Compétence ou un Talent qu'un Talent ajoute aux carrières (LDB 10 l.70, l.465, l.741, l.887)
+ * est de carrière dès le Niveau où ce Talent est pris : arbitrage du 2026-11-08 au ticket #773. Son argent : EDO 79 l.36-40.
  */
 import type { Combatant } from './types';
 import type { RefASpecialisation, RefDesignee } from '../data/schemas/grammaire/ref';
@@ -76,7 +76,7 @@ export function carriereActuelle(p: ParcoursDeCarriere): { id: string; niveau: n
 
 /** Les Talents de chaque Niveau atteint du parcours `p`, carrière par carrière dans son ordre. `offerts` (`refKey`) :
  *  ceux des emplacements du Niveau (`talentSlots`), et ceux qu'ajoute un Talent choisi à un Niveau antérieur
- *  (`talentsAjoutesPar`, LDB 10 l.467) ; `niveau` : son rang. `choisis` : les Talents choisis de la carrière dont c'est le premier Niveau
+ *  (`talentsAjoutesPar`, LDB 10 l.465) ; `niveau` : son rang. `choisis` : les Talents choisis de la carrière dont c'est le premier Niveau
  *  qui les offre ; `refuses`, ceux qu'aucun n'offre. */
 export function talentsDuParcours(p: ParcoursDeCarriere, cat: Catalogue = catalogueDuProcessus()): { niveaux: Record<string, { niveau: number; offerts: string[]; choisis: RefDesignee[] }[]>; refuses: { carriere: string; ref: RefDesignee }[] } {
   const ajoutes: string[] = [];
@@ -287,7 +287,7 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, des: Sourc
 }
 
 /** L'argent du PNJ `c` dont la Bourse est vide, aucune dotation d'argent ne l'ayant remplie : la somme de son Statut
- *  (`statusIncome`), tirée sur le flux `argent:<id>` de `des`, dans sa Bourse. EDO 79 l.38-42, LDB 08 l.114-118.
+ *  (`statusIncome`), tirée sur le flux `argent:<id>` de `des`, dans sa Bourse. EDO 79 l.36-40, LDB 08 l.114-118.
  *  Mute `c`. */
 export function argentDuPnj(c: Combatant, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus()): void {
   if (toBrass(bourseOf(c)) > 0) return;

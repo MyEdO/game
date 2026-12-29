@@ -137,7 +137,7 @@ export const OPS_DE_BLESSURES = {
     const avant = target.wounds.current;
     // LDB 62 l.248 ; LDB 09 l.260
     soigner(target, n, ctx.sourceSpellId != null, undefined, o);
-    if (o.perdues) releverBlessuresDExposition(target, o.perdues, dues - (target.wounds.current - avant)); // MSRC 10 l.117
+    if (o.perdues) releverBlessuresDExposition(target, o.perdues, dues - (target.wounds.current - avant)); // MSRC 10 l.115
     absorber(receiveMedicalAid(target)); // LDB 18 l.309
     absorber(releaseConditionLocks(target, ctx.sourceSpellId != null ? 'magic' : 'medicalAid', cat)); // LDB 18 l.53, l.306-309
   },
@@ -221,7 +221,7 @@ export const OPS_DE_BLESSURES = {
     ].map((t) => ({ ...t, ...duCritique }));
     // Cumuls (LDB 18 l.245/249/271/275/279) : agrégation + escalade au seuil, au MÊME point que la pose.
     sortie.push(...poserLesSequelles(target, poses, ctx.critiqueId), ...consolidateAmputations(target, cat));
-    for (const membre of o.deuxJambes ? LEG : [loc]) leverLesPertesLocalisees(target, membre, cat); // LDB 20 l.176
+    for (const membre of o.deuxJambes ? LEG : [loc]) leverLesPertesLocalisees(target, membre, cat); // LDB 20 l.170
   },
   reduceToZero: (o, { target, ctx, cat, auteur, sortie }) => {
     // LDB 40 l.76, l.81 ; LDB 18 l.15 ; AA 77 l.35

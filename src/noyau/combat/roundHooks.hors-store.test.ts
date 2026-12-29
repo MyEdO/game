@@ -159,7 +159,7 @@ describe('roundHooks — se-fatiguer (combat-se-fatiguer, LDB 16 l.97)', () => {
   });
 });
 
-describe('roundHooks — Durée « + » PNJ (LDB 47 l.311, #543) : arbitrage — l’IA prolonge SYSTÉMATIQUEMENT, résolu INLINE', () => {
+describe('roundHooks — Durée « + » PNJ (LDB 47 l.309, #543) : arbitrage — l’IA prolonge SYSTÉMATIQUEMENT, résolu INLINE', () => {
   const plusEffect = (): ActiveEffect => ({ label: 'Arme aethyrique', bonus: 0, duration: { scale: 'rounds', left: 1 }, sourceSpellId: 'arme-aethyrique' });
 
   it('Test de Force Mentale réussi (FM haute) → +1 Round, aucune offre laissée en attente', () => {
@@ -222,7 +222,7 @@ describe('Vents Tourbillonnants : le jet de Seconde vue de chaque combattant, un
   });
 });
 
-describe('roundHooks — Surnombre (LDB 14 l.108, LDB 10 l.765)', () => {
+describe('roundHooks — Surnombre (LDB 14 l.108, LDB 10 l.761)', () => {
   it('le Surnombre retire 1 Avantage : un fait à la source de sa règle, avec son reste', () => {
     const cible = combatant({ id: 'c', label: 'Cible', kind: 'heros', advantage: elanFixe(2)});
     const adversaires = [combatant({ id: 'e0' }), combatant({ id: 'e1' })];

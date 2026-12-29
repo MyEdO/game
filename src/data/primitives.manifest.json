@@ -1498,7 +1498,7 @@
     "type": "primitives.manifest",
     "label": "sousPeur/indiceDePeur/pasDePeur/sansPeurFace",
     "fichier": "src/engine/psychology.ts",
-    "concept": "état de Peur (LDB 21 l.25 ; LDB 10 l.1051) : `sousPeur` seul lecteur du drapeau `surmontee`, `indiceDePeur` seul lecteur de l’Indice, `pasDePeur` seule arithmétique du Test étendu et de Sans Peur, `sansPeurFace` seule décision de la rangée allégée",
+    "concept": "état de Peur (LDB 21 l.25 ; LDB 10 l.1047) : `sousPeur` seul lecteur du drapeau `surmontee`, `indiceDePeur` seul lecteur de l’Indice, `pasDePeur` seule arithmétique du Test étendu et de Sans Peur, `sansPeurFace` seule décision de la rangée allégée",
     "perimetre": "lecteurs de la Peur (DR, approche, icône, vue d’acteur, re-test, IA), Test étendu des héros et de l’IA, portes de Psychologie en combat et à la rencontre",
     "verrou": "src/engine/psych-vise.test.ts, src/engine/sans-peur.test.ts, src/engine/psych-branch-ops.test.ts"
   },
@@ -1552,7 +1552,7 @@
     "type": "primitives.manifest",
     "label": "personnesCandidates/sontAmis/personneDuDecideurAuto/visePersonneChoisie/fluxDEnvers",
     "fichier": "src/noyau/personneChoisie.ts",
-    "concept": "la personne choisie d’un Trait psy accordé `envers: 'personneChoisie'` (VDM 63 l.80) : les personnes désignables (combattants en action, ou groupe et personnages de la scène hors combat), l’amitié (même camp), la désignation d’un décideur non surfacé (allié le plus proche de la cible), et le Flow qui pose le Trait derrière son Test de résistance ; l’étape `personneChoisie` de l’hôte de combat (`runCombatFlow`, `combat/triggeredTest.ts`) les compose — lectures révisables #3045",
+    "concept": "la personne choisie d’un Trait psy accordé `envers: 'personneChoisie'` (VDM 63 l.78) : les personnes désignables (combattants en action, ou groupe et personnages de la scène hors combat), l’amitié (même camp), la désignation d’un décideur non surfacé (allié le plus proche de la cible), et le Flow qui pose le Trait derrière son Test de résistance ; l’étape `personneChoisie` de l’hôte de combat (`runCombatFlow`, `combat/triggeredTest.ts`) les compose — lectures révisables #3045",
     "perimetre": "Sorts dont un `grantPsychTrait` vise une personne que le lanceur désigne (Colérique), en combat comme hors combat",
     "verrou": "src/noyau/colerique.hors-store.test.ts"
   },

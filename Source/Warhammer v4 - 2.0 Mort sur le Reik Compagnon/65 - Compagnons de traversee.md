@@ -52,17 +52,13 @@ Les riches marchands sont des passagers que l'on retrouve fréquemment à bord d
 
 **Traits :** Arme (Epée) +7, Préjugé (Halflings)
 
-**Possessions :** épée, regard perspicace, vêtements
-
-respectables
+**Possessions :** épée, regard perspicace, vêtements respectables
 
 #### **Courtier expérimenté**
 
 **Apparence :** âgé, aristocrate, bien habillé.
 
-**Personnalité :** exige le respect. Sympathique à moins d'être
-
-offensé.
+**Personnalité :** exige le respect. Sympathique à moins d'être offensé.
 
 **Motivations :** profit, statut social.
 
@@ -88,9 +84,7 @@ L'*Empereur Luitpold* transporte la classe la plus élevée de passagers, ce qui
 
 **Apparence :** âgée, impeccable, légèrement frêle. **Personnalité :** impérieux, exigeant, snob.
 
-**Motivations :** inspirer le respect, terrifier les serviteurs, effrayer
-
-les roturiers.
+**Motivations :** inspirer le respect, terrifier les serviteurs, effrayer les roturiers.
 
 **Exemple de dialogue :** *« Je déteste voyager. C'est si inconfortable. Une telle agitation ! »* et « *Certaines personnes n'ont aucune idée de la façon correcte de se comporter* ».
 
@@ -110,9 +104,7 @@ les roturiers.
 
 **Apparence :** jeune, athlétique, magnifiquement habillé. **Personnalité :** fougueux, irresponsable, bruyant.
 
-**Motivations :** s'amuser, faire des blagues, embarrasser les
-
-autres.
+**Motivations :** s'amuser, faire des blagues, embarrasser les autres.
 
 **Exemple de dialogue :** *« Je vous le dis, mes amis ! C'est tout à fait splendide ! Quel amusement ! »* et « *Certaines personnes n'ont vraiment aucun sens de l'humour. Quel ennui ».*
 
@@ -129,9 +121,7 @@ autres.
 
 **Traits :** Arme (Fleuret) +5
 
-**Possessions :** beaux vêtements, fleuret, miroir à main,
-
-serviteur personnel
+**Possessions :** beaux vêtements, fleuret, miroir à main, serviteur personnel
 
 #### **Parieurs**
 
@@ -192,9 +182,7 @@ Les militaires de haut rang doivent voyager régulièrement entre la capitale et
 
 **Apparence :** impeccable, d'âge moyen ou âgé. **Personnalité :** courtois, charmant, snob.
 
-**Motivations :** fréquenter des gens, raconter des histoires sans
-
-fin.
+**Motivations :** fréquenter des gens, raconter des histoires sans fin.
 
 **Exemple de dialogue :** « *La dernière fois que j'étais au palais...* » et « *Je vous ai parlé de la bataille de Rogenburg ? J'étais sur le flanc gauche...* »
 

@@ -1,4 +1,4 @@
-/** La récolte d'une créature du bestiaire. ZI 46 l.30-122 ; MyEdO/game#738 */
+/** La récolte d'une créature du bestiaire. ZI 46 l.28-120 ; MyEdO/game#738 */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { rareteDeLaCreature } from '../data/schemas/catalogue/porteurs';
@@ -26,7 +26,7 @@ const profils = memoParIdentite((cat: Catalogue) =>
   }));
 
 /** La rareté et la dangerosité de la créature `creatureId`, sa dangerosité imprimée d'abord ; `undefined` : elle ne se
- *  récolte pas. ZI 46 l.30-122 ; MyEdO/game#738 */
+ *  récolte pas. ZI 46 l.28-120 ; MyEdO/game#738 */
 export function harvestProfileFor(creatureId: string | undefined, cat: Catalogue = catalogueDuProcessus()): HarvestProfile | undefined {
   const creature = entreeDe('creatures', creatureId, cat);
   return creature && profils(cat)(creature);

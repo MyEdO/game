@@ -316,7 +316,7 @@ export const TABLES = {
       return { applique, suite: [{ verbe: 'secourirLaCoque', meta: { ...meta, etat: undefined, rounds: 1 } }, ...(apresSuite ?? [])] };
     },
     // `resolveDistraire` sur le verdict de l'opposition figée (`meta.opposed`), puis le coût de l'action (`payerLesActions`).
-    // LDB 10 l.364 ; CRB 021 l.199
+    // LDB 10 l.362 ; CRB 021 l.199
     distraire: (get, set, step) => {
       if (!estJete(step.result)) return {};
       const battle = garanti(get().battle, step.id, 'combat du Distraire');
@@ -327,7 +327,7 @@ export const TABLES = {
       return { applique: [...sortie, ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)] };
     },
     // L'élan au verdict de l'opposition figée (`departagerLElan`), la conséquence d'une victoire (`jouerLeDesarmer`), puis
-    // le coût de l'action (`payerLesActions`). LDB 10 l.306 ; LDB 12 l.160 ; LDB 14 l.206, l.217
+    // le coût de l'action (`payerLesActions`). LDB 10 l.304 ; LDB 12 l.160 ; LDB 14 l.206, l.217
     desarmer: (get, set, step) => {
       if (!estJete(step.result)) return {};
       const battle = garanti(get().battle, step.id, 'combat du Désarmer');
@@ -468,7 +468,7 @@ export const TABLES = {
       jouerLaManoeuvre(get, set, garanti(step.meta?.passe, step.id, 'laissez-passer de la manœuvre'), attaquant, a, hydrateTR(step.result, cat), Number(step.meta?.avantage), typeof step.meta?.cible === 'string' ? inBattleId(battle, step.meta.cible) : undefined);
       return {};
     },
-    // LDB 47 l.509 ; LDB 51 l.17 ; LDB 85 l.318
+    // LDB 47 l.505 ; LDB 51 l.17 ; LDB 85 l.318
     souffleDeSort: (get, set, step) => {
       const souffle = step.meta?.souffleDeSort;
       if (!souffle || !estJete(step.result)) return {};
@@ -616,7 +616,7 @@ export const TABLES = {
         return;
       }
       const suites: EntreeDuJournal[] = [];
-      if (sauve) emitCombatEvent('onSauvegarde', { get, set, battle: get().battle, self: porteur, audience: [porteur], sink: (e) => suites.push(e) }); // LDB 48 l.434
+      if (sauve) emitCombatEvent('onSauvegarde', { get, set, battle: get().battle, self: porteur, audience: [porteur], sink: (e) => suites.push(e) }); // LDB 48 l.432
       return rendreLaTouche(step, () => ({ applique: [...suites, ...reprendreApresSauvegarde(get, set, ws.suite, { sauvegarde: { sauve } })] }));
     },
     /** L'objet qui absorbe se décharge, et la suite du coup RÉ-ENTRE à son site d'origine avec les Blessures retranchées.
@@ -673,7 +673,7 @@ export const TABLES = {
       const total = step.de.result.total;
       if (d.direction !== undefined) faireTomber(get, set, d, d.direction, Math.min(total * METRES_PAR_UNITE[d.unite], d.plafondM ?? Infinity));
       else if (!rangeeADistance(rangeeDeDispersion(total, get().catalogue))) {
-        // Un impact dévie toujours, un occupant est toujours rejeté, un errant marche : la rangée sans direction se rejette. CRB 071 l.239, l.319 ; VDM 51 l.109
+        // Un impact dévie toujours, un occupant est toujours rejeté, un errant marche : la rangée sans direction se rejette. CRB 071 l.239, l.319 ; VDM 51 l.107
         if (d.chute.genre === 'impact' || d.chute.genre === 'eruption' || d.chute.genre === 'errance') ouvrirLaDispersion(set, d, get().catalogue);
         else faireTomber(get, set, d, total, 0);
       }
@@ -748,7 +748,7 @@ export const TABLES = {
       const saisit = step.chosen === 'saisir' && spendableAdvantage(get().battle, attaquant) > 0;
       return { applique: saisit ? saisirEnLAir(get, set, attaquant, porteur, dz.arme) : desarmer(get, set, attaquant, porteur, dz.arme, 'chute') };
     },
-    // VDM 51 l.167
+    // VDM 51 l.165
     arriveeDuDecor: (get, set, step) => {
       const a = step.meta?.arriveeDuDecor, n = Number(step.chosen), { scene, catalogue: cat } = get();
       if (!a || !scene || step.chosen == null) return;
@@ -800,7 +800,7 @@ export const TABLES = {
     },
     /** La distance de l'arme désarmée est choisie, ou sa saisie : saisie, elle va au vainqueur ; sinon, au palier de la
      *  direction, l'étape `directionDuDesarmer` la suit, et sans lui elle vole à cette distance dans une direction de la
-     *  Dispersion. LDB 10 l.306 */
+     *  Dispersion. LDB 10 l.304 */
     // CRB 037 l.45 ; AA 85 l.56
     localisationDeCritique: (get, set, step) => {
       const porteur = porteurParId(get(), step.actorId ?? '');
@@ -812,7 +812,7 @@ export const TABLES = {
     },
     /** La distance de l'arme désarmée est choisie, ou sa saisie : saisie, elle va au vainqueur ; sinon, au palier de la
      *  direction, l'étape `directionDuDesarmer` la suit, et sans lui elle vole à cette distance dans une direction de la
-     *  Dispersion. LDB 10 l.306 */
+     *  Dispersion. LDB 10 l.304 */
     issueDuDesarmer: (get, set, step) => {
       const dz = step.meta?.desarmement;
       if (!dz || step.chosen === undefined) return;
@@ -850,7 +850,7 @@ export const TABLES = {
       const signal = porterLImpact(get, set, zone.id, { x, y });
       return { applique: [], ...confierLaSuiteDeLEtape(set, step, signal) };
     },
-    /** La direction de l'arme désarmée est choisie : elle tombe à la distance et dans la direction choisies. LDB 10 l.306 */
+    /** La direction de l'arme désarmée est choisie : elle tombe à la distance et dans la direction choisies. LDB 10 l.304 */
     directionDuDesarmer: (get, set, step) => {
       const dz = step.meta?.desarmement;
       if (!dz || dz.distance === undefined || step.chosen === undefined) return;
@@ -878,7 +878,7 @@ export const TABLES = {
       jouerFlowEntier(jouerLApresCoup(get, set, { ...q, suite: { ...q.suite, volee: { restantes: step.de.result.total - 1 } } }) ? MAIN_RENDUE : undefined);
       return { applique: [] };
     },
-    /** Le jet de la 2ᵉ frappe est tombé : elle s'ouvre. LDB 10 l.773 */
+    /** Le jet de la 2ᵉ frappe est tombé : elle s'ouvre. LDB 10 l.769 */
     jetDeSecondeFrappe: (get, set, step) => {
       const { suite, ...q } = garanti(step.meta?.secondeFrappe, step.id, 'coup de la première frappe');
       const dualMain = { ...garanti(suite?.dualMain, step.id, 'seconde frappe déclarée'), jet: garanti(step.de?.result, step.id, 'jet de la seconde frappe').total };

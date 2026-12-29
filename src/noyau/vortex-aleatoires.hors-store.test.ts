@@ -361,14 +361,14 @@ describe('Vortex aléatoires : l’IA', () => {
 });
 
 describe('Vortex aléatoires : les cinq Sorts', () => {
-  it('Globe doré de Gehenna : une cible balayée qui rate sa Force Mentale est statufiée (VDM 33 l.157)', () => {
+  it('Globe doré de Gehenna : une cible balayée qui rate sa Force Mentale est statufiée (VDM 33 l.155)', () => {
     const { banc, lu } = ouvrirLeCombat(ennemi('statue', 15, 10), ennemi('hors', 10, 16));
     lancer(banc, GLOBE);
     jouer(banc);
     expect([lu('statue'), lu('hors')].map((c) => c.activeEffects?.some((e) => e.source?.kind === 'sort' && e.source.id === GLOBE) ?? false)).toEqual([true, false]);
   });
 
-  it('Tornade de Thorsen : Projectile magique +8, puis projection et À Terre (VDM 45 l.258)', () => {
+  it('Tornade de Thorsen : Projectile magique +8, puis projection et À Terre (VDM 45 l.256)', () => {
     const { banc, lu } = ouvrirLeCombat(ennemi('balaye', 15, 10, { wounds: blessuresDeBase(60) }));
     lancer(banc, TORNADE);
     const etapes = jouer(banc);
@@ -457,7 +457,7 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     expect([lu('centre').dead ?? false, lu('bord').dead ?? false]).toEqual([meurt, false]);
   });
 
-  it('Tempête de magma : Projectile +12 et 2 En flammes ; 4 DR et 8 m, deux petits vortex d’un déplacement (VDM 63 l.293-295)', () => {
+  it('Tempête de magma : Projectile +12 et 2 En flammes ; 4 DR et 8 m, deux petits vortex d’un déplacement (VDM 63 l.289-291)', () => {
     const { banc, lu, vortex } = ouvrirLeCombat(ennemi('balaye', 15, 10, { wounds: blessuresDeBase(90) }));
     lancer(banc, MAGMA, 4);
     const etapes = jouer(banc, des({ metres: 8, direction: 9 }));
@@ -469,13 +469,13 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     expect(lu('balaye').conditions.find((c) => c.id === 'en-flammes')?.value).toBe(2 + 2 + 3);
   });
 
-  it('Tempête de magma : au-delà de 8 m, aucun petit vortex (VDM 63 l.295)', () => {
+  it('Tempête de magma : au-delà de 8 m, aucun petit vortex (VDM 63 l.291)', () => {
     const { banc } = ouvrirLeCombat(ennemi('loin', 2, 22));
     lancer(banc, MAGMA, 4);
     expect(jouer(banc, des({ metres: 9 })).map((e) => e.kind)).toEqual(['vortexCap', 'vortexTrajectoire', 'vortexDistance']);
   });
 
-  it('Que soufflent les Quatre Vents ! : quatre vortex d’un déplacement, qui repoussent et mettent À Terre sans Dégâts (VDM 45 l.232)', () => {
+  it('Que soufflent les Quatre Vents ! : quatre vortex d’un déplacement, qui repoussent et mettent À Terre sans Dégâts (VDM 45 l.230)', () => {
     const { banc, lu, vortex } = ouvrirLeCombat(ennemi('balaye', 14, 10));
     lancer(banc, VENTS, 0, 'vortex');
     const caps = ['E', 'N', 'S', 'O'];
@@ -492,7 +492,7 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     return etapes.filter((e) => e.kind === 'cibleRepartie').map((e) => (e.options ?? []).map((o) => o.key));
   };
 
-  it('Que soufflent les Quatre Vents ! : quatre groupes, chacun repoussé et À Terre, une fois chacun (VDM 45 l.232)', () => {
+  it('Que soufflent les Quatre Vents ! : quatre groupes, chacun repoussé et À Terre, une fois chacun (VDM 45 l.230)', () => {
     const { banc, lu, vortex } = ouvrirLeCombat(
       ennemi('n1', 10, 5), ennemi('n2', 11, 5), ennemi('n3', 12, 5), ennemi('s', 10, 15), ennemi('e', 15, 10), ennemi('o', 5, 10), ennemi('reste', 15, 15), ennemi('loin', 10, 34));
     lancer(banc, VENTS, 0, 'groupes');
@@ -505,7 +505,7 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     expect(['n1', 'n2', 'n3', 's', 'e', 'o', 'reste'].map((id) => lu(id).conditions.filter((c) => c.id === 'a-terre').length)).toEqual([1, 1, 1, 1, 1, 1, 0]);
   });
 
-  it('Que soufflent les Quatre Vents ! : couvert par deux groupes, repoussé une seule fois, l’option comprise (VDM 45 l.232)', () => {
+  it('Que soufflent les Quatre Vents ! : couvert par deux groupes, repoussé une seule fois, l’option comprise (VDM 45 l.230)', () => {
     const { banc, lu } = ouvrirLeCombat(ennemi('a', 10, 6), ennemi('milieu', 11, 6), ennemi('b', 12, 6));
     lancer(banc, VENTS, 2, 'groupes');
     designer(banc, 'a', 'b');
@@ -514,7 +514,7 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     expect(lu('b').conditions.filter((c) => c.id === 'a-terre')).toHaveLength(1);
   });
 
-  it('Que soufflent les Quatre Vents ! : l’IA prend le terme qui vaut le plus (VDM 45 l.232)', () => {
+  it('Que soufflent les Quatre Vents ! : l’IA prend le terme qui vaut le plus (VDM 45 l.230)', () => {
     const joues = (...places: [number, number][]) => {
       const cibles = places.map(([x, y], i) => heros(`h${i}`, x, y));
       const { banc, lu } = ouvrirLeCombat(ennemi('sorcier', 12, 12, { characteristics: { intelligence: 50, 'force-mentale': 40, endurance: 20 } as never, spells: SORTS,
@@ -593,7 +593,7 @@ describe('Vortex aléatoires : le cœur suit le sort de la touche (CRB 025 l.25)
   });
 });
 
-describe('Vortex aléatoires : qui y entre est touché (VDM 45 l.258 ; VDM 57 l.64)', () => {
+describe('Vortex aléatoires : qui y entre est touché (VDM 45 l.256 ; VDM 57 l.64)', () => {
   /** Un vortex de `sort` centré en (18,10), de (16,8) à (20,12). */
   function pose(sort: string, drDOption: number, ...autres: Combatant[]) {
     const c = ouvrirLeCombat(...autres);
@@ -642,7 +642,7 @@ describe('Vortex aléatoires : qui y entre est touché (VDM 45 l.258 ; VDM 57 l.
     expect(perdu(lu('balaye'))).toBe(6);
   });
 
-  it('poussé dedans, il est touché (LDB 47 l.479)', () => {
+  it('poussé dedans, il est touché (LDB 47 l.477)', () => {
     const { banc, lu } = pose(CENDRE, 0, ennemi('pousse', 18, 14, { wounds: blessuresDeBase(60) }), ennemi('loin', 2, 22));
     crochetDePoussee(banc.getState, banc.setState).onPoussee({ op: 'push', direction: 'N' } as never, 6, lu('pousse'), {} as never);
     expect(lu('pousse').pos).toMatchObject({ x: 18, y: 11 });
@@ -722,7 +722,7 @@ describe('Vortex aléatoires : qui y entre est touché (VDM 45 l.258 ; VDM 57 l.
     expect([perdu(lu('homme')), lu('homme').dead ?? false, lu('central').dead ?? false]).toEqual([6, false, true]);
   });
 
-  it('la Tornade projette hors d’elle ou dans elle sans retoucher ce qu’elle vient de balayer (VDM 45 l.258)', () => {
+  it('la Tornade projette hors d’elle ou dans elle sans retoucher ce qu’elle vient de balayer (VDM 45 l.256)', () => {
     const { lu } = pose(TORNADE, 0, ennemi('balaye', 18, 10, { wounds: blessuresDeBase(90) }), ennemi('loin', 2, 22));
     expect(perdu(lu('balaye'))).toBe(17);
   });
@@ -755,7 +755,7 @@ describe('Vortex aléatoires : une grande créature se touche par toute son empr
   });
 });
 
-describe('Tempête de magma : un vortex resté sur place ne produit rien (VDM 63 l.295)', () => {
+describe('Tempête de magma : un vortex resté sur place ne produit rien (VDM 63 l.291)', () => {
   it('le Tableau à 5, aucun petit vortex, 4 DR à l’option', () => {
     const { banc, vortex } = ouvrirLeCombat(ennemi('loin', 2, 22));
     lancer(banc, MAGMA, 4);
@@ -764,7 +764,7 @@ describe('Tempête de magma : un vortex resté sur place ne produit rien (VDM 63
   });
 });
 
-describe('Globe doré de Gehenna : impacté comme par Contact doré (VDM 33 l.74, l.157)', () => {
+describe('Globe doré de Gehenna : impacté comme par Contact doré (VDM 33 l.74, l.155)', () => {
   const effetsDe = (id: string) => findSpellById(id)!.effects as unknown as { etapes: { kind: string }[] };
 
   it('les deux Sorts écrivent les mêmes clauses', () => {
@@ -793,7 +793,7 @@ describe('Globe doré de Gehenna : impacté comme par Contact doré (VDM 33 l.74
     expect([!!lu('statufie').loseNextAction, !!lu('statufie').loseNextMovement]).toEqual([true, true]);
   });
 
-  it('la statue dure les minutes de Contact doré, au-delà du Globe dissipé (VDM 33 l.72, l.157)', () => {
+  it('la statue dure les minutes de Contact doré, au-delà du Globe dissipé (VDM 33 l.72, l.155)', () => {
     const { banc, lu, vortex } = sousLeGlobe(95);
     const durees = (lu('statufie').activeEffects ?? []).map((e) => e.duration);
     expect(vortex()[0].duration).toEqual({ scale: 'rounds', left: 4 });

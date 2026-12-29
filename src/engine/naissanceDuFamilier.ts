@@ -68,7 +68,7 @@ function nombreDeTalents(espece: Espece, cat: Catalogue): number {
 export const RESERVES_CEDEES = ['fate', 'perteDeResilience'] as const satisfies readonly ReserveVariee[];
 
 /** Ce que la création d'un familier impose à sa naissance : le Domaine de son créateur, et la Taille que lui donne le Rituel.
- *  VDM 12 l.162-175 ; VDM 83 l.25-27 */
+ *  VDM 12 l.160-173 ; VDM 83 l.25-27 */
 export interface CreationDuFamilier { domaine: string; taille?: SizeCategory }
 
 /** Les choix du joueur à la naissance d'un familier : ses Compétences à +5 et à +3, ses Talents (`talentsAChoisir`), sa
@@ -192,7 +192,7 @@ function exigerLesArmes(armes: readonly string[], fiche: EntreeDuDataset<'creatu
 }
 
 /** Les Tailles qu'offre la fiche `fiche` à une bête de Taille `profil` : celle qu'impose sa `creation`, seule, sinon la
- *  sienne, puis ses facultatives. ADE3 68 l.33-37 ; VDM 12 l.162-175 */
+ *  sienne, puis ses facultatives. ADE3 68 l.33-37 ; VDM 12 l.160-173 */
 const taillesOffertes = (fiche: EntreeDuDataset<'creatures'>, profil: SizeCategory, creation: CreationDuFamilier | undefined): SizeCategory[] => creation?.taille ? [creation.taille] : [...new Set([
   profil, ...fiche.optionals.flatMap((o) => (isOptionalNote(o) ? [] : sizeFromTraits([o]) ?? [])),
 ])];

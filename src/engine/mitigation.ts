@@ -52,7 +52,7 @@ export interface SourceDeDegats { types: readonly string[]; magique: boolean; pr
 
 type Portee = NonNullable<Extract<OpDAttenuation, { mode: 'degats' }>['contre']>;
 
-/** Les provenances d'une source que nomme chaque valeur de `contre.provenance`. DPG 34 l.149 ; VDM 27 l.246 */
+/** Les provenances d'une source que nomme chaque valeur de `contre.provenance`. DPG 34 l.149 ; VDM 27 l.242 */
 const PROVENANCES: Record<NonNullable<Portee['provenance']>, readonly SourceDeDegats['provenance'][]> = {
   coup: ['melee', 'distance'], distanceOuSort: ['distance', 'sort'], autre: ['autre'],
 };
@@ -84,7 +84,7 @@ export function incomingDamageNullified(defender: Combatant, source: SourceDeDeg
     || (!!source && typesJugesParLImmunite(source, cat).some((t) => immunityTypes(defender.traits, cat).includes(t)));
 }
 
-/** Les Traits de sauvegarde que ses effets donnent à `c` contre `source`. LDB 48 l.262 ; CRB 071 l.153 */
+/** Les Traits de sauvegarde que ses effets donnent à `c` contre `source`. LDB 48 l.260 ; CRB 071 l.153 */
 export const traitsContre = (c: Combatant, source: SourceDeDegats, cat: Catalogue): TraitList =>
   attenuationsSubies(c, 'sauvegarde', cat).flatMap(({ op }) => (joueContre(op.contre, source, cat) ? traitsSansTirage([op.trait], { id: c.id, indice: indiceSurLeProfil(c, cat) }, cat) : []));
 
@@ -95,7 +95,7 @@ export const vientDUnSort = (sort: string | undefined, cat: Catalogue): boolean 
 };
 
 /** Les Dégâts `degats` de `source` que `c` subit : d'une attaque, moins Robuste et ses atténuations de mode `degats` ; d'une
- *  autre perte (`horsAttaque`), moins celles qui la désignent. `sansBlessure` : à 0, ils ne blessent pas. LDB 10 l.1043 ;
+ *  autre perte (`horsAttaque`), moins celles qui la désignent. `sansBlessure` : à 0, ils ne blessent pas. LDB 10 l.1039 ;
  *  ADE II 21 l.481 ; LSS 05 l.53 ; DPG 34 l.149, l.201 */
 export function degatsReduits(c: Combatant, degats: number, source: SourceDeDegats, cat: Catalogue, horsAttaque = false): { degats: number; sansBlessure: boolean } {
   const jouent = attenuationsSubies(c, 'degats', cat).filter(({ op }) => !op.test && (!horsAttaque || !!op.contre) && joueContre(op.contre, source, cat));

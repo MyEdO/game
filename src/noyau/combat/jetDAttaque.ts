@@ -134,7 +134,7 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
     return { result: rederiveAttack(resolveTrapping, s, actor, target, { ...p, localisationAuPalier: undefined }, atk2, cat), localisationAuPalier: undefined, lieuDuCritique: undefined };
   },
   // 2ᵉ frappe du Maniement de deux armes : un jet IMPOSÉ (d100 inversé), engagé dès que la cible est choisie.
-  // LDB 10 l.767-773
+  // LDB 10 l.763-769
   jetImpose: (p) => !!p.dualSecond,
   // Issue CANONIQUE : l'attaquant l'emporte (`attackerDetail.success`) contre la cible visée (LDB 17 l.23) ; le jet imposé compte réussi.
   outcome: (p) => {
@@ -270,8 +270,8 @@ const armeDuJet = (s: Jeu & Partial<CatalogueDeLaPartie>, p: AttaqueDue, actor: 
   p.weapon ?? firedWeapon(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s.scene, actor, target, p.weaponUid, s.battle?.combatants, p.harpoonRopeCut, undefined, catalogueDu(s));
 
 /** Pourquoi l'Annuler d'avant le jet est refusé, `null` s'il est offert : la 2ᵉ frappe d'un Maniement de deux armes
- *  (LDB 10 l.767-773) ; un coup au prix payé (`AttaqueDue.suite`) ; une Charge dont la cible a répondu, ou dont
- *  l'approche a dû un Test (LDB 15 l.35 ; LDB 10 l.500 ; LDB 21 l.27) ; la frappe
+ *  (LDB 10 l.763-769) ; un coup au prix payé (`AttaqueDue.suite`) ; une Charge dont la cible a répondu, ou dont
+ *  l'approche a dû un Test (LDB 15 l.35 ; LDB 10 l.498 ; LDB 21 l.27) ; la frappe
  *  d'un héros qu'un autre conduit (`ActiveEffect.allegeance`), dont son joueur ne tient que le jet. Lu par `refusDAnnuler` et par
  *  la fenêtre (`fenetreDAttaque`). */
 export function refusDAnnulerLAttaque(s: Jeu, pa: AttaqueDue): RaisonDuRefus | null {

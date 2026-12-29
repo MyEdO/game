@@ -32,7 +32,7 @@ export function resolveFocus(
   /** Vents Tourbillonnants (LDB 46 l.182-192, option `vents-tourbillonnants`) : modificateur de la
    *  force des Vents CE Round, calculé par l'ÉTAT (`windsMagicModOf`, hors du moteur pur). */
   extraMod = 0,
-  /** Rubrique de VENT du Domaine (`VDM 23 l.27-35` et ses 7 homologues) : circonstances du monde
+  /** Rubrique de VENT du Domaine (`VDM 23 l.25-33` et ses 7 homologues) : circonstances du monde
    *  courant, fournies par l'appelant (état). */
   windCtx: WindContext = {},
   /** Magie ENVIRONNEMENTALE (`VDM 84-93` ; EER 040 l.15) : état magique du LIEU,

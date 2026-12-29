@@ -48,6 +48,4 @@ Petite, de corpulence moyenne, les cheveux blonds mal teints et les yeux marron 
 
 **Traits :** Arme (Dague) +4
 
-**Possessions :** dague, bracelet en or (2 CO), fiole de parfum
-
-écœurant, pendentif en argent (5 pistoles)
+**Possessions :** dague, bracelet en or (2 CO), fiole de parfum écœurant, pendentif en argent (5 pistoles)

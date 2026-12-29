@@ -36,7 +36,7 @@ const symptomesDeclares = ({ symptoms, selonLePorteur, suite }: SymptomesDeMalad
 
 /** Le Test de fin de Durée a un seul déclarant : la maladie (`endTestDifficulty`, `epreuveTiree`) ou un symptôme à
  *  `persistance`. Une maladie contagieuse déclare sa Difficulté (`contractDifficulty`), que lisent les expositions
- *  par contact. LDB 20 l.200, l.206 ; MDG 75 l.19 ; Lustria 79 l.126 */
+ *  par contact. LDB 20 l.194, l.200 ; MDG 75 l.19 ; Lustria 79 l.126 */
 const declarantsDesTests = raffinementDeCatalogue((lire) => {
   const cat = lire.catalogueLu('symptome');
   return (v, ctx) => {
@@ -52,7 +52,7 @@ const declarantsDesTests = raffinementDeCatalogue((lire) => {
 });
 
 /** La contagion d'une maladie a une seule cadence, à chaque édition : celle de son symptôme contagieux, ou celle du contact
- *  (`contagionParContact`), qui demande une Difficulté de contraction déclarée. LDB 20 l.206 ; MSR 53 l.21 */
+ *  (`contagionParContact`), qui demande une Difficulté de contraction déclarée. LDB 20 l.200 ; MSR 53 l.21 */
 const voieDeContagion = raffinementDeCatalogue((lire) => {
   const cat = lire.catalogueLu('symptome');
   return (v, ctx) => {
@@ -81,9 +81,9 @@ const champs = {
   selonLePorteur: z.array(selonLePorteurSchema).min(1).optional(),
   /** FOH 48 l.17, l.33 */
   prolongations: z.array(prolongationSchema).min(1).optional(),
-  /** LDB 20 l.127-129 ; CRB 039 l.27-29 ; Lustria 79 l.126. */
+  /** LDB 20 l.123 ; CRB 039 l.27-29 ; Lustria 79 l.126. */
   apresGuerison: enumNomme({ immunite: 'Immunité', accoutumance: 'Immunité, sur un Test réussi', testQuotidienAvecAvantage: 'Un Test par jour, avec Avantage' }).optional(),
-  /** MSRC 55 l.74. */
+  /** MSRC 55 l.72. */
   infectionPassive: passifsDe().optional(),
   /** MDG 75 l.8. */
   contaminatesWaterBarrel: z.boolean().optional(),

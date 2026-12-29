@@ -120,7 +120,7 @@ export const OPS_DES_TESTS = {
     if (o.groupesAdverses) throw new Error('op `testMod` : `groupesAdverses` non figé, seul un effet déclenché le lit à l’événement (`figerLEvenement`).');
     const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
     if (o.effet) removeActiveEffects(target, (e) => e.effectId === o.effet, sortie, cat);
-    // VDM 45 l.206
+    // VDM 45 l.204
     if (o.usage === 'prochain') removeActiveEffects(target, (e) => !duMemeLancement(e, ctx) && e.source?.kind === source?.kind && e.source?.id === source?.id && !!e.passive?.some((p) => p.op === 'testMod' && p.usage === 'prochain'), sortie, cat);
     const { jusquALaFinDuProchainTour: _tour, parDR: _parDR, ...portee } = sansDuree(o);
     const amount = formuleDuCtx(o.amount, sujets, ctx) + slBonus(ctx, o.parDR);
@@ -198,7 +198,7 @@ export const OPS_DES_TESTS = {
   },
   domeWard: (o, { target, ctx, cat, ref, appliquer }) => {
     const [ward] = traitsOctroyes(o, { lanceur: ref, porteur: target, cibles: [] }, cat);
-    if (ward.value === undefined) throw new Error(`[domeWard] Trait « ${ward.id} » octroyé sans Indice (LDB 47 l.410)`);
+    if (ward.value === undefined) throw new Error(`[domeWard] Trait « ${ward.id} » octroyé sans Indice (LDB 47 l.408)`);
     const duree = durationFromCtx(ctx);
     target.activeEffects = target.activeEffects ?? [];
     target.activeEffects.push({

@@ -2,7 +2,7 @@
  * LE LIEN d'une bête possédée à son maître — l'op `lierLaBete` : les choix de sa naissance, posés à son maître, puis sa
  * naissance en Personnage (`naitreEnPersonnage`) et le Trait du lien ; l'op `naitreLeFamilier` : la Possession du familier
  * créé, les Points que lui cède son maître, puis la même naissance ; l'op `desapprendreLeTrait` : un Trait appris perdu.
- * ADE3 68 l.5-41 ; ADE3 70 l.11-23 ; VDM 12 l.149-175 ; VDM 83 l.25-65 ; #7465
+ * ADE3 68 l.5-41 ; ADE3 70 l.11-23 ; VDM 12 l.147-173 ; VDM 83 l.25-65 ; #7465
  */
 import { dataLabel } from '../data/schemas/dataLabel';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
@@ -196,7 +196,7 @@ function cederUnPoint(get: Get, set: Set, bete: Bete, naissance: NaissanceEnCour
 }
 
 /** Crée le familier de `maitre`, avec lui, sans objet offert ; sa Taille du Rituel prime sur celle de sa fiche, ses autres
- *  Traits lui sont acquis. VDM 12 l.149-175 ; VDM 83 l.61-65 */
+ *  Traits lui sont acquis. VDM 12 l.147-173 ; VDM 83 l.61-65 */
 function creer(get: Get, set: Set, maitre: Combatant, { creation }: Extract<GameOp, { op: 'naitreLeFamilier' }>): EntreeDuJournal[] {
   const { creature, domain: domaine, traits } = garanti(creation, maitre.id, 'création du familier');
   const taille = sizeFromTraits(traits);

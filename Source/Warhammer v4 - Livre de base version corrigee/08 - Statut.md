@@ -231,9 +231,9 @@ Les guildes de nains n'acceptent pas les humains en général, et les nains ont 
 
 **Compétences :** Athlétisme, Calme, Discrétion (Urbaine), Esquive, Évaluation, *Métier (au choix),* Résistance, Résistance à l'alcool
 
-**Talents :** Artiste, Infatigable, Maître artisan (au choix), Très
+**Talents :** Artiste, Infatigable, Maître artisan (au choix), Très fort
 
-fort **Possessions :** craie, pourpoint en cuir, 1d10 chiffons
+**Possessions :** craie, pourpoint en cuir, 1d10 chiffons
 
 #### ② **Artisan – Argent 1**
 
@@ -292,9 +292,9 @@ Les Bourgeois font partie d'une classe croissante de citoyens disposant à la fo
 
 #### ② **Bourgeois – Argent 2**
 
-**Compétences :** Corps à corps (Bagarre), Évaluation, Musicien
+**Compétences :** Corps à corps (Bagarre), Évaluation, Musicien (au choix), Intuition, Savoir (Région), Subornation
 
-(au choix), Intuition, Savoir (Région), Subornation **Talents :** Escroquer, Négociateur, Savoir-vivre (au choix),
+**Talents :** Escroquer, Négociateur, Savoir-vivre (au choix),
 
 Sociable
 
@@ -347,25 +347,17 @@ Escalade, Intuition, *Perception*, Pistage, Ragot **Talents :** Chat de gouttiè
 
 Vivacité
 
-**Possessions :** lanterne, huile de lampe, journal, plume et
-
-encre
+**Possessions :** lanterne, huile de lampe, journal, plume et encre
 
 #### ② **Enquêteur – Argent 2**
 
-**Compétences :** Corps à corps (Bagarre), Crochetage, Escamotage, Esquive, Résistance à l'alcool, Savoir (Loi) **Talents :** Discret, Persévérant, Perspicace, Savoir-
+**Compétences :** Corps à corps (Bagarre), Crochetage, Escamotage, Esquive, Résistance à l'alcool, Savoir (Loi) **Talents :** Discret, Persévérant, Perspicace, Savoir-vivre (au choix)
 
-vivre (au choix)
-
-**Possessions :** arme simple, loupe, outils de
-
-crochetage, veste en cuir
+**Possessions :** arme simple, loupe, outils de crochetage, veste en cuir
 
 #### ③ **Maître Enquêteur – Argent 3**
 
-**Compétences :** Commandement, Évaluation, Savoir
-
-(au choix), Subornation
+**Compétences :** Commandement, Évaluation, Savoir (au choix), Subornation
 
 **Talents :** Affable, Effraction, Sixième sens, Studieux
 
@@ -375,9 +367,7 @@ crochetage, veste en cuir
 
 **Compétences :** Intimidation, Savoir (au choix)
 
-**Talents :** Lecture rapide, Savant (au choix), Sens aiguisé
-
-(au choix), Tour des souvenirs
+**Talents :** Lecture rapide, Savant (au choix), Sens aiguisé (au choix), Tour des souvenirs
 
 **Possessions :** longue vue, réseau d'informateurs
 
@@ -438,9 +428,7 @@ Vivacité
 
 **Compétences :** Intimidation, Savoir (au choix) **Talents :** Chanceux, Intrigant, Nanti, Volonté de fer
 
-**Possessions :** 2 bateaux de transport fluvial *ou* 4 chariots, grand
-
-domaine, 2 entrepôts, 1000 CO, vêtements de qualité
+**Possessions :** 2 bateaux de transport fluvial *ou* 4 chariots, grand domaine, 2 entrepôts, 1000 CO, vêtements de qualité
 
 
 <span id="page-59-0" data-folio="58"></span>*Vous vivez dans la rue et vous subsistez grâce à la charité des autres, vous servant de votre charisme et de votre force de persuasion.*
@@ -612,9 +600,7 @@ Si vous voulez jouer un Personnage qui sait ce que sont ces « trop gros » ou �
 
 # <span id="page-62-0" data-folio="61"></span>**ARTISTE** Elfe sylvain, Halfling, Haut Elfe, Humain, Nain
 
-*Vous possédez un talent artistique inné, un de ceux qui transcendent la* 
-
-*vie de tous les jours et qui exaltent l'âme d'autrui.*
+*Vous possédez un talent artistique inné, un de ceux qui transcendent la vie de tous les jours et qui exaltent l'âme d'autrui.*
 
 Les Artistes utilisent leurs talents – pour la peinture, la sculpture, l'écriture ou autre – pour créer des œuvres d'art raffinées. Souvent, ils débutent leur Carrière en tant qu'Étudiants en Arts auprès d'Artistes de renom, même si certains sont déjà de purs prodiges. Certains mécènes vont prendre les plus talentueux sous leur coupe alors que d'autres vont se tourner vers l'enseignement, se retrouvant à la tête de leur propre école, et faire venir les donateurs parmi les plus riches dans leurs galeries d'art à la mode.
 
@@ -768,9 +754,7 @@ Les Duellistes, qu'ils soient expérimentés ou novices, parcourent l'Empire à 
 
 #### ④ **Champion de Justice – Or 3**
 
-**Compétences :** Corps à corps (au choix), Savoir (Loi) **Talents :** Frappe blessante, Frappe réactive, Maîtrise du
-
-combat, Menaçant
+**Compétences :** Corps à corps (au choix), Savoir (Loi) **Talents :** Frappe blessante, Frappe réactive, Maîtrise du combat, Menaçant
 
 **Possessions :** 2 armes de qualité
 
@@ -1066,9 +1050,7 @@ Un Cavalier en service dans l'Armée impériale ne va pas tout laisser tomber su
 
 #### h **Apprenti Cavalier – Argent 2**
 
-**Compétences :** *Chevaucher (Cheval)*, Corps à corps (Base), Emprise sur les animaux, Langue (Bataille), Perception, Résistance, Soin aux animaux, Survie en extérieur **Talents :** Cavalier émérite, Claquer le fouet, Réflexes
-
-foudroyants, Vigilance
+**Compétences :** *Chevaucher (Cheval)*, Corps à corps (Base), Emprise sur les animaux, Langue (Bataille), Perception, Résistance, Soin aux animaux, Survie en extérieur **Talents :** Cavalier émérite, Claquer le fouet, Réflexes foudroyants, Vigilance
 
 **Possessions :** veste en cuir, cheval de selle avec selle et harnais
 
@@ -1119,9 +1101,7 @@ Les Chevaliers peuvent être envoyés à l'aventure pour remplir une mission au 
 
 #### h **Écuyer – Argent 3**
 
-**Compétences :** Athlétisme, Chevaucher (Cheval), *Corps à corps (Cavalerie)*, Emprise sur les animaux, Guérison, Métier (Maréchal-ferrant), Savoir (Héraldique), Soin aux animaux **Talents :** Cavalier émérite, Costaud, Guerrier né, Savoir-vivre
-
-(au choix)
+**Compétences :** Athlétisme, Chevaucher (Cheval), *Corps à corps (Cavalerie)*, Emprise sur les animaux, Guérison, Métier (Maréchal-ferrant), Savoir (Héraldique), Soin aux animaux **Talents :** Cavalier émérite, Costaud, Guerrier né, Savoir-vivre (au choix)
 
 **Possessions :** veste en cuir, chemise de mailles, cheval de selle avec selle et harnais, bouclier, outils de la profession (Maréchal-ferrant)
 
@@ -1355,9 +1335,7 @@ Les Soldats ont peu de temps libre, mais ont toujours des opportunités d'aventu
 
 #### ② **Soldat – Argent 3**
 
-**Compétences :** Corps à corps (au choix), Pari, Projectiles (au choix), Ragot, Résistance à l'alcool, Survie en extérieur **Talents :** Coude-à-coude, Porte-Bouclier, Rechargement
-
-rapide, Savoir-vivre (Soldats)
+**Compétences :** Corps à corps (au choix), Pari, Projectiles (au choix), Ragot, Résistance à l'alcool, Survie en extérieur **Talents :** Coude-à-coude, Porte-Bouclier, Rechargement rapide, Savoir-vivre (Soldats)
 
 **Possessions :** arme (au choix), heaume, plastron
 
@@ -1491,9 +1469,7 @@ Renversement
 
 **Compétences :** Intuition, Savoir (Chaos)
 
-**Talents :** Coup puissant, Effrayant, Maîtrise du combat, Très
-
-fort
+**Talents :** Coup puissant, Effrayant, Maîtrise du combat, Très fort
 
 **Possessions :** tête de dragon
 
@@ -1536,9 +1512,7 @@ Les Chasseurs de primes, en fonction du criminel qu'ils recherchent, doivent que
 
 Voyageur aguerri
 
-**Possessions :** arbalète et dix carreaux, calotte en cuir, filet,
-
-mandat d'arrêt, menottes
+**Possessions :** arbalète et dix carreaux, calotte en cuir, filet, mandat d'arrêt, menottes
 
 #### ③ **Maître Chasseur de primes – Argent 5**
 
@@ -1552,9 +1526,7 @@ Tir précis **Possessions** : chemise de mailles, cheval de selle et selle
 
 **Compétences :** Conduite d'attelage, Savoir (Loi)
 
-**Talents :** Dur à cuire, Sans peur (Primes), Tir mortel, Tir sûr **Possessions :** cheval de trait et charrette, chemise de mailles,
-
-quatre paires de menottes
+**Talents :** Dur à cuire, Sans peur (Primes), Tir mortel, Tir sûr **Possessions :** cheval de trait et charrette, chemise de mailles, quatre paires de menottes
 
 
 <span id="page-79-0" data-folio="78"></span>*Obstiné, vous menez vos passagers à bon port, en vous assurant de leur sécurité, et ce, malgré les dangers permanents auxquels vous faites face.*
@@ -1644,9 +1616,7 @@ Résistance, Survie en extérieur
 
 **Talents :** Bricoleur, Fuite !, Nomade, Pêcheur
 
-**Possessions :** sac à dos, sac de couchage, biens pour une
-
-valeur de 2d10 sous de cuivre, tente
+**Possessions :** sac à dos, sac de couchage, biens pour une valeur de 2d10 sous de cuivre, tente
 
 #### ② **Colporteur – Bronze 4**
 
@@ -1664,9 +1634,7 @@ Soin aux animaux **Talents :** Infatigable, Négociateur, Sens de l'orientation,
 
 #### ④ **Négociant itinérant – Argent 3**
 
-**Compétences :** Savoir (Géographie), Savoir (Région) **Talents :** Affable, Menteur, Obstiné, Persévérant **Possessions :** cheval de trait avec charrette, biens pour une
-
-valeur d'au moins 5d10 CO, 50 pistoles d'argent.
+**Compétences :** Savoir (Géographie), Savoir (Région) **Talents :** Affable, Menteur, Obstiné, Persévérant **Possessions :** cheval de trait avec charrette, biens pour une valeur d'au moins 5d10 CO, 50 pistoles d'argent.
 
 
 # <span id="page-81-0" data-folio="80"></span>**FLAGELLANT** Humain
@@ -1709,9 +1677,9 @@ Il n'est pas compliqué pour un Flagellant de se retrouver embarqué dans une av
 
 #### ② **Flagellant – Bronze 0**
 
-**Compétences :** Art (Icones), Athlétisme, Calme, Langue (Classique), Projectiles (Fronde), Savoir
+**Compétences :** Art (Icones), Athlétisme, Calme, Langue (Classique), Projectiles (Fronde), Savoir (l'Empire)
 
-(l'Empire) **Talents :** Dur à cuire, Endurci, Flagellant, Haine (Hérétiques)
+**Talents :** Dur à cuire, Endurci, Flagellant, Haine (Hérétiques)
 
 **Possessions :** fronde, pancarte, symbole religieux
 
@@ -1766,9 +1734,7 @@ Les messages peuvent renfermer toutes sortes d'informations, et certains peuvent
 
 #### ② **Messager – Argent 1**
 
-**Compétences :** Calme, Charme, Chevaucher (Cheval), Corps
-
-à corps (Base), Savoir (Région), Soin aux animaux
+**Compétences :** Calme, Charme, Chevaucher (Cheval), Corps à corps (Base), Savoir (Région), Soin aux animaux
 
 **Talents :** Claquer le fouet, Criminel, Sens de l'orientation,
 
@@ -1776,9 +1742,7 @@ Voyageur aguerri **Possessions :** arme simple, veste en cuir, cheval de selle a
 
 #### ③ **Estafette – Argent 3**
 
-**Compétences :** Emprise sur les animaux, Résistance à
-
-l'alcool, Subornation, Survie en extérieur
+**Compétences :** Emprise sur les animaux, Résistance à l'alcool, Subornation, Survie en extérieur
 
 **Talents :** Acrobaties équestres, Flairer les ennuis, Impitoyable,
 
@@ -1790,13 +1754,9 @@ Persévérant
 
 **Compétences :** Commandement, Intimidation
 
-**Talents :** Caïd, Haine (Hors-la-loi), Négociateur, Très
+**Talents :** Caïd, Haine (Hors-la-loi), Négociateur, Très résistant
 
-résistant
-
-**Possessions :** estafettes, chemise de mailles, nécessaire
-
-d'écriture
+**Possessions :** estafettes, chemise de mailles, nécessaire d'écriture
 
 
 # <span id="page-83-0" data-folio="82"></span>**PATROUILLEUR ROUTIER** Halfling, Humain
@@ -1892,9 +1852,7 @@ L'existence d'un Répurgateur est une aventure permanente au cours de laquelle i
 
 #### ② **Répurgateur – Argent 3**
 
-**Compétences :** Calme, Chevaucher (Cheval), Corps à corps (Base), Projectiles (au choix), Ragot, Savoir (Sorcières) **Talents :** Discret, Maniement de deux armes, Tireur de
-
-précision, Voyageur aguerri
+**Compétences :** Calme, Chevaucher (Cheval), Corps à corps (Base), Projectiles (au choix), Ragot, Savoir (Sorcières) **Talents :** Discret, Maniement de deux armes, Tireur de précision, Voyageur aguerri
 
 **Possessions :** arbalète de poing *ou* pistolet, chapeau en cuir, veste en cuir, cheval de selle avec selle et harnais, corde, épée plaquée argent
 
@@ -2014,9 +1972,7 @@ Les Apothicaires se spécialisent dans la préparation de traitements médicamen
 
 (Apothicaire), Savoir-vivre (Érudit)
 
-**Possessions :** livre (vierge), décoction de guérison, pourpoint
-
-en cuir, pilon et mortier.
+**Possessions :** livre (vierge), décoction de guérison, pourpoint en cuir, pilon et mortier.
 
 #### ② **Apothicaire – Argent 1**
 
@@ -2077,9 +2033,7 @@ Les Érudits les plus pauvres qui ne peuvent, ou ne veulent pas enseigner auront
 
 **Compétences :** Divertissement (Narration), Langue (Classique), Marchandage, Pari, Ragot, Résistance à l'alcool,
 
-Recherche, *Savoir (au choix)* **Talents :** Doué en calcul, Lire/Écrire, Noctambule, Perspicace **Possessions :** alcool, livre, lettre de recommandation,
-
-nécessaire d'écriture
+Recherche, *Savoir (au choix)* **Talents :** Doué en calcul, Lire/Écrire, Noctambule, Perspicace **Possessions :** alcool, livre, lettre de recommandation, nécessaire d'écriture
 
 #### ② **Érudit – Argent 2**
 
@@ -2258,19 +2212,15 @@ Il est de notoriété publique que les honoraires de la guilde des Médecins son
 
 **Compétences :** Calme, Conduite d'attelage, Escamotage, *Guérison*, Perception, Ragot, Résistance, Subornation
 
-**Talents :** Frappe assommante, Lire/Écrire, Pansement de
-
-fortune, Studieux,
+**Talents :** Frappe assommante, Lire/Écrire, Pansement de fortune, Studieux,
 
 **Possessions :** bandages, décoction de guérison
 
 #### ② **Médecin – Argent 3**
 
-**Compétences :** Charme, Langue (guilde), Marchandage, Métier (Barbier), Savoir (Anatomie), Savoir (Remèdes) **Talents :** Chirurgie, Criminel, Imperturbable, Savoir-vivre
+**Compétences :** Charme, Langue (guilde), Marchandage, Métier (Barbier), Savoir (Anatomie), Savoir (Remèdes) **Talents :** Chirurgie, Criminel, Imperturbable, Savoir-vivre (guilde)
 
-(guilde) **Possessions :** livre (Médecine), licence de guilde, outils de la
-
-profession (Médecin)
+**Possessions :** livre (Médecine), licence de guilde, outils de la profession (Médecin)
 
 #### ③ **Docteur en médecine – Argent 5**
 
@@ -2325,9 +2275,7 @@ Lorsqu'un ordre religieux découvre de terribles secrets ou une partie d'une pro
 
 Savoir-vivre (Fidèles), Visions sacrées,
 
-**Possessions :** livre (Religion), relique, outils de la profession
-
-(au choix)
+**Possessions :** livre (Religion), relique, outils de la profession (au choix)
 
 #### ③ **Abbesse – Argent 2**
 
@@ -2345,9 +2293,7 @@ Savant (Théologie)
 
 **Compétences :** Langue (au choix), Savoir (au choix)
 
-**Talents :** Âme pure, Obstiné, Présence Imposante, Volonté de
-
-fer
+**Talents :** Âme pure, Obstiné, Présence Imposante, Volonté de fer
 
 **Possessions :** ordre religieux
 
@@ -2414,9 +2360,7 @@ Divertissement (Narration), Guérison, Intimidation, Ragot.
 
 Savant (Théologie)
 
-**Possessions :** bibliothèque (Théologie), Grands Prêtres
-
-subordonnés
+**Possessions :** bibliothèque (Théologie), Grands Prêtres subordonnés
 
 
 # <span id="page-93-0" data-folio="92"></span>**SORCIER** Elfe sylvain, Haut Elfe, Humain
@@ -2449,9 +2393,7 @@ Les Sorciers font d'excellents Personnages, car ils ajoutent de la puissance de 
 
 **Compétences :** Calme, Charme, Intimidation, Langue
 
-(Bataille), Langue (au choix), Ragot **Talents :** Magie des Arcanes (Domaine au choix), Détection
-
-d'artefact, Mains agiles, Sixième sens
+(Bataille), Langue (au choix), Ragot **Talents :** Magie des Arcanes (Domaine au choix), Détection d'artefact, Mains agiles, Sixième sens
 
 **Possessions :** licence magique
 
@@ -2583,9 +2525,7 @@ Pêcheur
 
 #### ④ **Roi des contrebandiers – Argent 2**
 
-**Compétences :** Commandement, Langue (au choix) **Talents :** Bon marcheur (Littoral), Caïd, Perspicace, Pied marin **Possessions :** nécessaire de déguisement, flottille de bateaux
-
-de transport fluvial
+**Compétences :** Commandement, Langue (au choix) **Talents :** Bon marcheur (Littoral), Caïd, Perspicace, Pied marin **Possessions :** nécessaire de déguisement, flottille de bateaux de transport fluvial
 
 
 # <span id="page-96-0" data-folio="95"></span>**DÉBARDEUR** Halfling, Humain, Nain
@@ -2622,11 +2562,9 @@ Malgré la monotonie et la répétition qui régissent la vie sur les quais, cer
 
 #### ② **Débardeur – Argent 1**
 
-**Compétences :** Discrétion (Urbaine), Divertissement (Narration), Intimidation, Pari, Perception, Subornation **Talents :** Criminel, Bonnes jambes, Persévérant, Savoir-vivre
+**Compétences :** Discrétion (Urbaine), Divertissement (Narration), Intimidation, Pari, Perception, Subornation **Talents :** Criminel, Bonnes jambes, Persévérant, Savoir-vivre (guildes)
 
-(guildes) **Possessions :** licence de guilde, pourpoint en cuir, pipe et
-
-tabac, casquette de porteur
+**Possessions :** licence de guilde, pourpoint en cuir, pipe et tabac, casquette de porteur
 
 #### ③ **Contremaître – Argent 3**
 
@@ -2681,9 +2619,7 @@ Pêcheur, Sociable
 
 Projectiles (Lancer), Savoir (Région), Savoir (Voies fluviales)
 
-**Talents :** Infatigable, Maître artisan (Constructeur de
-
-bateaux), Marinier, Nomade
+**Talents :** Infatigable, Maître artisan (Constructeur de bateaux), Marinier, Nomade
 
 **Possessions :** piège à anguilles, pourpoint en cuir, filet, lance
 
@@ -2736,9 +2672,7 @@ Une fois Marienburg franchie, c'est le monde entier qui attend le Marin : la dan
 
 **Compétences :** Corps à corps (Bagarre), Escalade, Natation, Pari, Ramer, Résistance à l'alcool, Ragot, *Voile*
 
-**Talents :** Bon marcheur (Littoral), Infatigable, Nageur
-
-endurant, Pêcheur
+**Talents :** Bon marcheur (Littoral), Infatigable, Nageur endurant, Pêcheur
 
 **Possessions :** seau, brosse, serpillère
 
@@ -2768,9 +2702,7 @@ Voyageur aguerri
 
 **Compétences :** Charme, Orientation
 
-**Talents :** Orateur, Perspicace, Pilote, Sens de l'orientation **Possessions :** cartes maritimes, voilier et équipage, sextant,
-
-longue vue
+**Talents :** Orateur, Perspicace, Pilote, Sens de l'orientation **Possessions :** cartes maritimes, voilier et équipage, sextant, longue vue
 
 
 # <span id="page-99-0" data-folio="98"></span>**NAUFRAGEUR** Elfe sylvain, Humain, Nain
@@ -2811,9 +2743,7 @@ La préparation et l'exécution d'un naufrage est une aventure en elle-même : �
 
 Perception, Piégeage, Subornation
 
-**Talents :** Fuite !, Nageur endurant, Nomade, Trappeur **Possessions :** arme simple (Gaffe), veste en cuir, lampe
-
-tempête et huile
+**Talents :** Fuite !, Nageur endurant, Nomade, Trappeur **Possessions :** arme simple (Gaffe), veste en cuir, lampe tempête et huile
 
 #### ③ **Pirate des rivières – Bronze 5**
 
@@ -2907,9 +2837,7 @@ Un Patrouilleur fluvial consciencieux, qui fouille les bâtiments et qui pousse 
 
 Natation, Perception, Ramer, Résistance, Voile
 
-**Talents :** Infatigable, Marinier, Nageur endurant, Très fort **Possessions :** arme simple (Épée), veste en cuir,
-
-uniforme
+**Talents :** Infatigable, Marinier, Nageur endurant, Très fort **Possessions :** arme simple (Épée), veste en cuir, uniforme
 
 #### ② **Patrouilleur fluvial – Argent 2**
 
@@ -2917,9 +2845,7 @@ uniforme
 
 Subornation **Talents :** Artilleur, Criminel, Pêcheur, Voyageur aguerri
 
-**Possessions :** lanterne et huile, pistolet avec dix munitions,
-
-bouclier
+**Possessions :** lanterne et huile, pistolet avec dix munitions, bouclier
 
 #### ③ **Abordeur – Argent 4**
 
@@ -2931,13 +2857,9 @@ bouclier
 
 **Compétences :** Orientation, Savoir (Loi)
 
-**Talents :** Caïd, Menaçant, Présence imposante, Sens de
+**Talents :** Caïd, Menaçant, Présence imposante, Sens de l'orientation
 
-l'orientation
-
-**Possessions :** bateaux de patrouille avec équipage, symbole de
-
-grade
+**Possessions :** bateaux de patrouille avec équipage, symbole de grade
 
 
 <span id="page-102-0" data-folio="101"></span>*Peu scrupuleux et charmant, vous séparez les imbéciles de leur argent ; et Dieu merci, les imbéciles ne manquent pas…*
@@ -3051,17 +2973,13 @@ Résistance (Maladie)
 
 **Compétences :** Calme, Évaluation, Langue (au choix),
 
-Savoir (Loi) **Talents :** Affable, Escroquer, Négociateur, Savoir-vivre
-
-(au choix) **Possessions :** un réseau de prostituées
+Savoir (Loi) **Talents :** Affable, Escroquer, Négociateur, Savoir-vivre (au choix) **Possessions :** un réseau de prostituées
 
 #### ④ **Meneur – Argent 3**
 
 **Compétences :** Commandement, Savoir (Héraldique) **Talents :** Caïd, Numismate, Perspicace, Suborneur
 
-**Possessions :** maison de ville avec discrète entrée arrière, un
-
-réseau d'Entremetteurs
+**Possessions :** maison de ville avec discrète entrée arrière, un réseau d'Entremetteurs
 
 
 # <span id="page-104-0" data-folio="103"></span>**HORS-LA-LOI**
@@ -3102,9 +3020,7 @@ Les bandes de Hors-la-loi ne sont pas toutes constituées de monstres sauvages, 
 
 **Compétences :** Discrétion (Rurale), Esquive, Guérison,
 
-Perception, Projectiles (Arc), Savoir (Région) **Talents :** Combat déloyal, Frappe assommante, Tireur de
-
-précision, Trappeur
+Perception, Projectiles (Arc), Savoir (Région) **Talents :** Combat déloyal, Frappe assommante, Tireur de précision, Trappeur
 
 **Possessions :** arc avec 10 flèches, bouclier, tente
 
@@ -3120,9 +3036,7 @@ précision, Trappeur
 
 **Compétences :** Charme, Savoir (Empire)
 
-**Talents :** Robuste, Sans peur (Patrouilleurs routiers), Tir
-
-mortel, Volonté de fer
+**Talents :** Robuste, Sans peur (Patrouilleurs routiers), Tir mortel, Volonté de fer
 
 **Possessions :** « fief » de Chefs de bande, antre
 
@@ -3157,15 +3071,11 @@ Les Pilleurs de tombes embrassent facilement une vie d'aventure, en particulier 
 
 **Compétences :** Calme, *Discrétion (au choix)*, Escalade, Esquive, Intuition, Perception, Ragot, Résistance
 
-**Talents :** Chat de gouttière, Criminel, Fuite !, Infatigable **Possessions :** pied-de-biche, charrette à bras, cape à capuche,
-
-bâche en toile
+**Talents :** Chat de gouttière, Criminel, Fuite !, Infatigable **Possessions :** pied-de-biche, charrette à bras, cape à capuche, bâche en toile
 
 #### ② **Pilleur de tombes – Bronze 3**
 
-**Compétences :** Conduite d'attelage, Corps à corps (Base), Évaluation, Marchandage, Savoir (Remèdes), Subornation **Talents :** Effraction, Résistance (Maladie), Très fort, Vision
-
-nocturne
+**Compétences :** Conduite d'attelage, Corps à corps (Base), Évaluation, Marchandage, Savoir (Remèdes), Subornation **Talents :** Effraction, Résistance (Maladie), Très fort, Vision nocturne
 
 **Possessions :** sac à dos, arme simple, pelle, lampe tempête et huile
 
@@ -3284,9 +3194,7 @@ La recherche d'acheteurs et de vendeurs, ou le besoin d'échapper à une terribl
 
 Savoir (Région), Subornation
 
-**Talents :** Affable, Caïd, Doué en calcul, Frappe
-
-assommante
+**Talents :** Affable, Caïd, Doué en calcul, Frappe assommante
 
 **Possessions :** échoppe de prêteur sur gages
 
@@ -3294,9 +3202,9 @@ assommante
 
 **Compétences :** Recherche, Savoir (Héraldique)
 
-**Talents :** Combat déloyal, Menaçant, Suborneur, Volonté de
+**Talents :** Combat déloyal, Menaçant, Suborneur, Volonté de fer
 
-fer **Possessions :** gros bras, réseau d'Informateurs, entrepôt
+**Possessions :** gros bras, réseau d'Informateurs, entrepôt
 
 # <span id="page-108-0" data-folio="107"></span>**SORCIER DISSIDENT** Humain
 
@@ -3338,9 +3246,9 @@ Les Sorciers dissidents mènent des existences dangereuses. Bien que certains se
 
 #### ④ **Démoniste – Bronze 5**
 
-**Compétences :** Savoir (Démonologie), Savoir (Magie) **Talents :** Chanceux, Harmonisation aethyrique, Obstiné, Très
+**Compétences :** Savoir (Démonologie), Savoir (Magie) **Talents :** Chanceux, Harmonisation aethyrique, Obstiné, Très résistant
 
-résistant **Possessions :** robes, crâne
+**Possessions :** robes, crâne
 
 
 <span id="page-109-0" data-folio="108"></span>*Vous volez les autres dans le but de remplir vos propres poches, et vous êtes plutôt doué pour ça.*
@@ -3389,9 +3297,7 @@ Savoir (Région), Signes secrets (Voleur) **Talents :** Discret, Effraction, Mai
 
 **Compétences :** Intimidation, Pari, Projectiles (Arbalète),
 
-Subornation **Talents :** Doigts de fée, Pas de côté, Trappeur, Vision
-
-nocturne **Possessions :** arbalète de poing avec dix carreaux
+Subornation **Talents :** Doigts de fée, Pas de côté, Trappeur, Vision nocturne **Possessions :** arbalète de poing avec dix carreaux
 
 #### ④ **Cambrioleur – Argent 3**
 
@@ -3452,13 +3358,9 @@ La grande majorité des Baillis disposent d'une certaine liberté, ce qui leur p
 
 **Compétences :** Langue (Classique), Savoir (Loi)
 
-**Talents :** Intrigant, Perspicace, Présence imposante, Volonté
+**Talents :** Intrigant, Perspicace, Présence imposante, Volonté de fer
 
-de fer
-
-**Possessions :** bibliothèque (Loi), robes de qualité, sceau
-
-d'office
+**Possessions :** bibliothèque (Loi), robes de qualité, sceau d'office
 
 
 # <span id="page-111-0" data-folio="110"></span>**CHASSEUR**
@@ -3593,9 +3495,7 @@ Les Herboristes trouvent très facilement une place dans un groupe d'aventuriers
 
 #### ② **Herboriste – Bronze 4**
 
-**Compétences :** Calme, Guérison, Marchandage, Résistance à
-
-l'alcool, Ragot, Savoir (Région)
+**Compétences :** Calme, Guérison, Marchandage, Résistance à l'alcool, Ragot, Savoir (Région)
 
 **Talents :** Costaud, Doigts de fée, Négociateur, Vivacité **Possessions :** arme simple (Faucille), cataplasme de soin, outils de la profession (Herboriste)
 
@@ -3777,9 +3677,7 @@ Outils de la profession (Herboriste)
 
 (Herboriste), Vision nocturne
 
-**Possessions :** assortiment de crânes d'animaux, cape de
-
-cérémonie et couronne de fleurs
+**Possessions :** assortiment de crânes d'animaux, cape de cérémonie et couronne de fleurs
 
 # <span id="page-117-0" data-folio="116"></span>**VILLAGEOIS** Halfling, Humain, Nain
 
@@ -3815,9 +3713,9 @@ Le calme bucolique d'un village protégé est bien souvent, pour les plus jeunes
 
 #### ② **Villageois – Bronze 3**
 
-**Compétences :** Conduite d'attelage, Corps à corps (Base), Divertissement (Narration), Esquive, Marchandage, Métier
+**Compétences :** Conduite d'attelage, Corps à corps (Base), Divertissement (Narration), Esquive, Marchandage, Métier (au choix)
 
-(au choix) **Talents :** Affinité avec les animaux, Dur à cuire,
+**Talents :** Affinité avec les animaux, Dur à cuire,
 
 Persévérant, Très fort
 
@@ -3835,8 +3733,6 @@ Persévérant, Très fort
 
 **Compétences :** Intuition, Savoir (Histoire)
 
-**Talents :** Doigts de fée, Orateur, Savant (Région), Travailleur
-
-qualifié (au choix)
+**Talents :** Doigts de fée, Orateur, Savant (Région), Travailleur qualifié (au choix)
 
 **Possessions :** le respect du village

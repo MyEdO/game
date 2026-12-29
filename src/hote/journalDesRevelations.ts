@@ -54,7 +54,7 @@ const texteDuMalefice = ({ sort, reste, levee }: MaleficeRevele): string => `${r
   ...(levee.length ? [t('journal.revelation.malefice.levee', { quand: levee.map((d) => libelleDeValeur(effectTriggerSchema, d)).join(', ') })] : []),
 ].join(' ; ')})`;
 
-/** Un lieu révélé : ce qu'il est, et d'où il est proche. LDB 48 l.700 ; VDM 39 l.265 ; DSLF 018 l.33 */
+/** Un lieu révélé : ce qu'il est, et d'où il est proche. LDB 48 l.698 ; VDM 39 l.263 ; DSLF 018 l.33 */
 function texteDuLieuRevele({ milieu, phenomene, etablissement, pres }: LieuRevele): string {
   const nom = milieu !== undefined ? refLabel('milieux', { id: milieu }) : phenomene !== undefined ? refLabel('arcanePhenomena', { id: phenomene }) : etablissement;
   return nom !== undefined && pres !== undefined ? t('journal.revelation.lieu.pres', { nom, pres }) : nom ?? pres ?? '';

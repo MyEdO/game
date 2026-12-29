@@ -22,7 +22,7 @@
  *     Salzenmund 65 l.74-95.
  * Par journée et par bête ou serviteur possédé (`betesEntretenues`), à sa place (`placesDesBetes`) : pour la bête, pitance, écurie
  * (celle d'une Entreprise, `ecuriesDEntreprise`, puis celle du lieu ou de l'auberge), soins ou négligence ; plaies, maladies, récupération.
- * AA 66 l.7-9, AA 70 l.31 ; LDB 66 l.14 ; LDB 20 l.10-14 ; LSS 41 l.45
+ * AA 66 l.7-9, AA 70 l.29 ; LDB 66 l.14 ; LDB 20 l.10-14 ; LSS 41 l.45
  * (Corruption : AUCUN déclencheur temporel dans LDB 19 — rien à câbler, vérifié à la source ; les
  * mutations à cadence quotidienne des suppléments passent par leurs effets `onHorloge`, que joue l'avance de l'horloge.)
  *

@@ -38,9 +38,7 @@ Résistance, Savoir (Ulric), *Survie en extérieur*
 
 Savoir (Bêtes), Savoir (Herbes)
 
-**Talents** : Dur à Cuire, Endurci, Foulée (au choix), Sens aiguisé
-
-(au choix)
+**Talents** : Dur à Cuire, Endurci, Foulée (au choix), Sens aiguisé (au choix)
 
 **Possessions :** arme simple, haillons
 
@@ -48,9 +46,9 @@ Savoir (Bêtes), Savoir (Herbes)
 
 **Compétences :** Orientation, Perception, Pistage
 
-**Talents** : Assaut féroce, Pansement de fortune, Sens de
+**Talents** : Assaut féroce, Pansement de fortune, Sens de l'orientation, Voyageur aguerri
 
-l'orientation, Voyageur aguerri **Possessions :** arme simple, haillons
+**Possessions :** arme simple, haillons
 
 #### ④ **Grand Loup – Bronze 0**
 

@@ -86,7 +86,7 @@ export function cibleDeMeleeOuverte(a: Combatant, cible: Combatant, roster: read
 /** `a` est-il détourné de `cible` : aucune attaque de sa part ne la vise, tant que l'effet dure et que tient, dans `roster`,
  *  l'adversaire sur qui il s'est reporté (`ActiveEffect.detournement`). Prédicat UNIQUE de l'interdit, joueur comme IA.
  *  Un invoqué à `ciblesDistinctes` l'est de celle qu'un autre de son Sort a attaquée ce Round. `manoeuvre` : celle qu'il jouerait, un
- *  détournement qui n'en nomme qu'une laissant les autres. LDB 09 l.219 ; RM 48 l.257-259 ; VDM 63 l.153 ; ZI 47 l.227 */
+ *  détournement qui n'en nomme qu'une laissant les autres. LDB 09 l.219 ; RM 48 l.257-259 ; VDM 63 l.151 ; ZI 47 l.225 */
 export function detourneDe(a: Combatant, cible: Combatant, roster: readonly Combatant[], cat: Catalogue = catalogueDuProcessus(), manoeuvre?: string): boolean {
   const s = a.summon;
   if (s?.ciblesDistinctes && roster.some((c) => c.id !== a.id && c.summon?.byId === s.byId && c.summon.spellId === s.spellId && c.attackedThisRound?.includes(cible.id))) return true;
@@ -106,7 +106,7 @@ export function avertirLeDetourne(a: Combatant, cible: Pick<Combatant, 'id'>): v
   for (const { detournement } of avertissements(a, cible.id)) if (detournement) detournement.averti = true;
 }
 
-/** `c` a-t-il oublié la personne `id` : un effet « souvenir effacé » le détourne d'elle. LDB 48 l.53 ; LDB 48 l.828 */
+/** `c` a-t-il oublié la personne `id` : un effet « souvenir effacé » le détourne d'elle. LDB 48 l.53 ; LDB 48 l.826 */
 export const oublie = (c: Pick<Combatant, 'activeEffects' | 'pos'>, id: string): boolean =>
   effetsAgissants(c).some((e) => estLEffet(e, 'souvenir-efface') && e.detournement?.de === id);
 

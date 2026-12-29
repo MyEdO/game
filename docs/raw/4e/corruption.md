@@ -228,7 +228,7 @@ Exemples d'Expositions Majeures :
 #### Muter › Les Talents qui aident
 
 - ***Âme pure*** : ta limite avant de faire le Test monte de 1 par fois où tu as pris ce Talent. (LDB 10 l.56)
-- ***Résistance (Mutation)*** : tu réussis d'office ton premier Test de la séance contre une mutation. (LDB 10 l.1020)
+- ***Résistance (Mutation)*** : tu réussis d'office ton premier Test de la séance contre une mutation. (LDB 10 l.1016)
 
 ### Preuves
 
@@ -811,24 +811,24 @@ Jet 2d10, pour Haine sporadique (`EDOC 084 l.166`) et Terribles phobies (`EDOC 0
 ## Magie du Chaos — gain de Corruption à l'apprentissage (LDB Talents)
 
 > « Par accident ou à dessein, vous avez cédé une partie de votre âme à l'un des Dieux Sombres, et pouvez à présent pratiquer les infâmes magies du Chaos. Votre chef de la Ruine vous confère immédiatement l'accès à un seul Sort du Domaine choisi et vous gagnez un Point de Corruption lorsque le Sort s'insinue dans votre esprit. Lorsque vous prenez ce Talent, vous apprenez un autre Sort du Domaine choisi et gagnez un Point de Corruption. »
-> — LDB 10 l.707-709
+> — LDB 10 l.703-705
 
 Le Talent **Magie du Chaos (Domaine)** coûte 100 PX par prise et confère **+1 Point de Corruption à chaque apprentissage**.
 
-**Sources RAW** : `LDB 10 l.703-711`
+**Sources RAW** : `LDB 10 l.699-707`
 
 ---
 
 ## Talent Résistance (Mutation) — LDB 10
 
 > « Votre forte constitution vous permet de survivre plus facilement à une menace spécifique. Vous pouvez réussir automatiquement le premier Test pour résister à la menace spécifiée, telle que Magie, Poison, Maladie, Mutation, à chaque séance de jeu. »
-> — LDB 10 l.1020
+> — LDB 10 l.1016
 
 **Maxi** : Bonus d'Endurance.
 
 Quand la menace choisie est **Mutation** : réussir automatiquement le premier Test de Résistance au seuil par séance de jeu. Si le DR requis est important, utiliser le Bonus d'Endurance comme DR.
 
-**Sources RAW** : `LDB 10 l.1016-1020`
+**Sources RAW** : `LDB 10 l.1012-1016`
 
 ---
 
@@ -871,7 +871,7 @@ Quand la menace choisie est **Mutation** : réussir automatiquement le premier T
 
 - **Qui est d'une autre race** : lecture littérale de `LDB 19 l.152`, « tous ceux qui ne sont pas de votre race ». Toute source qui ne porte aucune des Races du porteur est visée, une source sans Race comprise (une bête, un démon). Lecture contraire, citable (`EDOC 084 l.168`, « envers toutes autres races ») : seules les sources qui portent une autre Race.
 - **Un porteur sans Race** : il n'a aucune Race à partager, donc il vise toute source sauf lui-même. C'est la même lecture littérale de `LDB 19 l.152`, appliquée à un porteur sans marqueur `race`. Lecture contraire : un porteur sans Race ne vise personne.
-- **Quels Groupes sont des Races** (marqueur `race`, `groups.json`) : ceux qu'un livre nomme race. `humain` (`LDB 05 l.5`, `ADE II 32 l.5`) ; `nain` et `elfe` (`ADE II 32 l.5`, `LDB 05 l.37`, `LDB 05 l.214`) ; `halfling` (`LDB 05 l.214`, `ADE I 15 l.238`) ; `gnome` (`NADJ 50 l.9`, `NADJ 52 l.5`) ; `ogre` (`ADE II 08 l.99`) ; `peau-verte` (`LDB 45 l.24`, « les races peuplant l'Empire comme les peaux-vertes »), seul Groupe qui couvre aussi « les orcs » de `ADE II 32 l.5`, et gobelins et snotlings (`creatures.json`) ; `skaven` (`LDB 84 l.69`, « une race malveillante d'hommes-rats ») ; `homme-bete` (`LDB 83 l.11`, « devant toutes les autres races »). Non marqués : `tileen`, une nation, et `teutogen`, des clans humains (`Middenheim 05 l.5`) ; `elfe-noir`, qu'aucun passage VF ne nomme race, Groupe porté par aucune créature, seulement Cible d'une Animosité. Lecture contraire : un Groupe `orque` distinct (catalogue A1).
+- **Quels Groupes sont des Races** (marqueur `race`, `groups.json`) : ceux qu'un livre nomme race. `humain` (`LDB 05 l.5`, `ADE II 32 l.5`) ; `nain` et `elfe` (`ADE II 32 l.5`, `LDB 05 l.37`, `LDB 05 l.214`) ; `halfling` (`LDB 05 l.214`, `ADE I 15 l.230`) ; `gnome` (`NADJ 50 l.9`, `NADJ 52 l.5`) ; `ogre` (`ADE II 08 l.99`) ; `peau-verte` (`LDB 45 l.24`, « les races peuplant l'Empire comme les peaux-vertes »), seul Groupe qui couvre aussi « les orcs » de `ADE II 32 l.5`, et gobelins et snotlings (`creatures.json`) ; `skaven` (`LDB 84 l.69`, « une race malveillante d'hommes-rats ») ; `homme-bete` (`LDB 83 l.11`, « devant toutes les autres races »). Non marqués : `tileen`, une nation, et `teutogen`, des clans humains (`Middenheim 05 l.5`) ; `elfe-noir`, qu'aucun passage VF ne nomme race, Groupe porté par aucune créature, seulement Cible d'une Animosité. Lecture contraire : un Groupe `orque` distinct (catalogue A1).
 
 ### Note : « Écailles Épineuses » — version LDB vs EDOC
 

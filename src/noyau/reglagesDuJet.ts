@@ -68,7 +68,7 @@ export interface ReglagesDuJet {
     arme: IdDArme | null;
     /** AA 48 l.59-67 */
     atoutOptionnel: IdDAtoutOptionnel;
-    /** LDB 10 l.767-773 */
+    /** LDB 10 l.763-769 */
     deuxArmes: boolean;
     /** AA 45 l.37-39 */
     retenirSesCoups: boolean;
@@ -90,9 +90,9 @@ export interface ReglagesDuJet {
     reaction: ModeDeDefenseArmee | IdDeDefenseSubstituee | 'renoncement';
     /** `null` : la main principale. */
     armeDeParade: IdDArme | null;
-    /** AA 86 l.83 ; `null` : aucune. */
+    /** AA 86 l.79 ; `null` : aucune. */
     porteBouclier: ReactionDeBouclier | null;
-    /** LDB 10 l.1037 */
+    /** LDB 10 l.1033 */
     riposte: boolean;
     /** L'abandon de la séquence en cours (`SequenceDef.abandon`). */
     abandon: true;

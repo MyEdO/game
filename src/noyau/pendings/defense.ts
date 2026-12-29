@@ -51,13 +51,13 @@ export interface DefenseDue {
   critLocation?: NouvelleLocalisation;
   /** Le défenseur renonce à s'opposer : aucun jet, il compte sans défense (`coupSansOpposition`). CRB 036 l.187 */
   renonce?: true;
-  /** Rien n'oppose le coup, montré avant d'être porté : l'étape n'a pas de dé (`ouvrirLaRelanceDuCoup`). LDB 48 l.197 */
+  /** Rien n'oppose le coup, montré avant d'être porté : l'étape n'a pas de dé (`ouvrirLaRelanceDuCoup`). LDB 48 l.195 */
   sansOpposition?: true;
-  /** Réaction de Porte-Bouclier (variante AA 86 l.83) déclarée par le défenseur pour CETTE défense au
+  /** Réaction de Porte-Bouclier (variante AA 86 l.79) déclarée par le défenseur pour CETTE défense au
    *  Bouclier : 'degats' = causer des Dégâts « comme s'il s'agissait de son Action » ; 'repousser' = repousser
    *  l'attaquant de 2 m et se désengager. Appliquée à l'Appliquer (`applyShieldReaction`), coût débité alors. */
   shieldReaction?: ReactionDeBouclier;
-  /** Riposte (LDB 10 l.1037) : `false` = refusée ; absente = déclarée. */
+  /** Riposte (LDB 10 l.1033) : `false` = refusée ; absente = déclarée. */
   riposte?: boolean;
   /** CE QUE LA FERMETURE JOUERA (#1858) : déclaré par le producteur qui ouvre la fenêtre, jamais patché
    *  après coup ni deviné à la fermeture. */

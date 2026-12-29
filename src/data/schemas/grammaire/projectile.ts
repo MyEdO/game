@@ -1,5 +1,5 @@
 /** Ce qu'un Sort fait de sa touche : son Souffle, son impact différé, les autres cibles de sa Zone.
- *  LDB 47 l.509 ; LDB 48 l.147-149, l.252 ; CRB 070 l.441-453 ; CRB 071 l.207, l.237-239 */
+ *  LDB 47 l.505 ; LDB 48 l.147-149, l.250 ; CRB 070 l.441-453 ; CRB 071 l.207, l.237-239 */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { deDeTirageSchema } from './valeurs/des';
@@ -25,7 +25,7 @@ const typeDuSouffleDuDomaineSchema = nommerChamps(z.strictObject({
   dieux: { label: 'Domaines du Chaos qui le lancent' },
 });
 
-/** L'attaque de Souffle qu'un Sort déclenche. LDB 47 l.509 ; LDB 51 l.17 ; CRB 070 l.441-453 ; CRB 074 l.33 */
+/** L'attaque de Souffle qu'un Sort déclenche. LDB 47 l.505 ; LDB 51 l.17 ; CRB 070 l.441-453 ; CRB 074 l.33 */
 export const souffleDuSortSchema = nommerChamps(z.strictObject({
   indice: formuleSansTirageSchema,
   range: formuleSansTirageSchema.optional(),
@@ -58,7 +58,7 @@ export const impactDiffereSchema = nommerChamps(z.strictObject({
 });
 
 /** Ce que subissent les autres cibles de la Zone d'un Sort, ou de la Zone de `metres` au même centre.
- *  LDB 48 l.252 ; CRB 071 l.207 ; HEPG 45 l.135 */
+ *  LDB 48 l.250 ; CRB 071 l.207 ; HEPG 45 l.135 */
 export const voisinsDuProjectileSchema = nommerChamps(z.strictObject({
   damage: z.number().int().optional(),
   bypass: armourBypassSchema.optional(),

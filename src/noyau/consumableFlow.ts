@@ -143,7 +143,7 @@ function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: F
 }
 
 /** Consigne sur `hero` la dose de `item` qu'il prend dans son usage `vise`, quand cet usage en porte une, et compte l'usage
- *  par défaut d'un objet aux effets un jour permanents. LDB 72 l.22-30 ; MSRC 10 l.55, l.77, l.145 ; TOS 21 l.23 */
+ *  par défaut d'un objet aux effets un jour permanents. LDB 72 l.22-30 ; MSRC 10 l.55, l.77, l.141 ; TOS 21 l.23 */
 export function consignerLaDose(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, vise?: UsageVise): void {
   const dose = doseDe(s, item, vise);
   if (dose) prendreLaDose(hero, dose.cle, dose.periode, dose.jour);
@@ -168,7 +168,7 @@ const payerLeCaprice = (get: Get, set: SetFn, porteur: Combatant): void =>
 /** PAIE l'usage de `item` `vise` par `hero`, PORTE UNIQUE de l'usage d'un objet : l'objet à `consumable`
  *  quitte son porteur sauf s'il lui reste (`usageConsommeLObjet`), une pièce récoltée pour les unités de son usage (`usageBrutDe`), son pouvoir entre en recharge et la dose de cet usage se
  *  consigne, puis ce que son usage déclenche joue (`utiliserLObjetPorte`). Rend ce que le porteur perd et les suites de
- *  l'usage. LDB 72 l.22-30 ; ADE II 21 l.162, l.463-466 ; ZI 47 l.29-32 */
+ *  l'usage. LDB 72 l.22-30 ; ADE II 21 l.162, l.463-466 ; ZI 47 l.27-30 */
 export function payerLUsage(get: Get, set: SetFn, hero: Combatant, item: ItemInstance, vise?: UsageVise): { perdu: Applique; suites: EntreeDuJournal[] } {
   const s = get();
   const resoudre = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
@@ -257,7 +257,7 @@ function jouerSurSonPorteur(
  *  le ferme d'autant (op `fermerLeGesteOffert`) ; sans minutes, il se rejoue aussitôt ;
  *  l'être qu'il inspecte se consigne pour l'heure (`consignerLInspection`) ;
  *  un geste à cumul ajoute son DR au total de l'effet, et passe ses minutes à l'horloge ; celui d'une zone ou d'une
- *  aura se joue au nom de qui la tient (`de`). VDM 39 l.150 ; MSRC 10 l.115 ; ZI 49 l.111 ; VDM 63 l.151 ; RM 48 l.83 */
+ *  aura se joue au nom de qui la tient (`de`). VDM 39 l.150 ; MSRC 10 l.113 ; ZI 49 l.109 ; VDM 63 l.149 ; RM 48 l.83 */
 export function lancerLeGesteOffert(get: Get, set: SetFn, porteur: Combatant, { effet, de, coque }: GesteOffertPorte, cible: Combatant | undefined): void {
   const { gesteOffert: { flow: geste, minutes, cumul }, duration, label, source, sourceSpellId, spell } = effet;
   const { battle, gameTime } = get();

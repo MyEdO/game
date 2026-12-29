@@ -2,9 +2,7 @@
 
 # <span id="page-64-0" data-folio="61"></span>**LE DOMAINE DE LA LUMIÈRE**
 
-<span id="page-65-0" data-folio="62"></span>Les sorts psalmodiés issus du Domaine de la Lumière émettent des rayons éblouissants d'une lumière blanche aveuglante ou enveloppent le lanceur dans des vagues
-
-chatoyantes d'une pureté radieuse. Vous pouvez choisir d'infliger un État *Aveuglé* aux cibles des Sorts du Domaine de la Lumière, sauf si elles possèdent le Talent *Magie des Arcanes (Lumière)*.
+<span id="page-65-0" data-folio="62"></span>Les sorts psalmodiés issus du Domaine de la Lumière émettent des rayons éblouissants d'une lumière blanche aveuglante ou enveloppent le lanceur dans des vagues chatoyantes d'une pureté radieuse. Vous pouvez choisir d'infliger un État *Aveuglé* aux cibles des Sorts du Domaine de la Lumière, sauf si elles possèdent le Talent *Magie des Arcanes (Lumière)*.
 
 Si une cible a le Trait de créature *Démoniaque* ou *Mort-vivant*, les Sorts infligent des Dégâts supplémentaires égaux à votre Bonus d'Intelligence et ignorent le Bonus d'Endurance et les Points d'Armure.
 
@@ -196,9 +194,7 @@ Vous obtenez la capacité de voir à travers les ténèbres, la brume, la fumée
 
 **Durée :** Instantané
 
-Vous créez une explosion de pure lumière. Quiconque se trouve dans la Zone d'Effet reçoit 1 État *Aveuglé*, à moins qu'il ne possède le Talent *Magie des Arcanes (Lumière)*. Les
-
-démons reçoivent 1 État *Sonné*.
+Vous créez une explosion de pure lumière. Quiconque se trouve dans la Zone d'Effet reçoit 1 État *Aveuglé*, à moins qu'il ne possède le Talent *Magie des Arcanes (Lumière)*. Les démons reçoivent 1 État *Sonné*.
 
 
 <span id="page-68-0" data-folio="65"></span>### **Lumière aveuglante**
@@ -263,9 +259,7 @@ Vous comprimez la lumière en une matière solide autour d'un objet de n'importe
 
 **Durée :** (Bonus de Force Mentale) rounds
 
-Un voile de *Hysh* recouvre votre esprit, permettant une accélération de vos pensées. Vous gagnez un Bonus de +20
-
-en Initiative et en Intelligence.
+Un voile de *Hysh* recouvre votre esprit, permettant une accélération de vos pensées. Vous gagnez un Bonus de +20 en Initiative et en Intelligence.
 
 #### **Protection de Phâ**
 

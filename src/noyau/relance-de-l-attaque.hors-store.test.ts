@@ -444,7 +444,7 @@ describe.each([['du siège', false], ['de la machine', true]] as const)('un tir 
     expect(elan(60, 29, undefined, { weapons: [{ ...MELEE, uid: 'bouclier', trappingId: 'bouclier', shield: true, qualities: [{ id: 'protectrice', value: 2 }] }] }, 6), 'cœur 4e, dévié').toEqual([true, 0, 0]);
   });
 
-  it('la poussée déclarée au bouclier de la parade part après le tir dévié, payée par la cible visée (AA 86 l.83)', () => {
+  it('la poussée déclarée au bouclier de la parade part après le tir dévié, payée par la cible visée (AA 86 l.79)', () => {
     const bouclier: Weapon = { ...MELEE, uid: 'bouclier', trappingId: 'bouclier', shield: true, qualities: [{ id: 'protectrice', value: 2 }] };
     const { banc, lu, clore } = defendre(60, { weapons: [bouclier], talents: [{ talentId: 'porte-bouclier', times: 1 }] }, undefined, 6);
     reglerLaPartie('combat-aa-avantage-groupe', true);

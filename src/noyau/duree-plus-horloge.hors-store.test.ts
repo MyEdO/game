@@ -2,7 +2,7 @@
  * DURÉE D'HORLOGE « + » ET PROLONGATION HORS COMBAT : « lorsque le Sort doit prendre fin, vous pouvez effectuer un Test de
  * Force Mentale pour prolonger la Durée pour +1 Round ». Un effet d'horloge « + » échu est gelé par la purge d'horloge et
  * offert dans la fin de Round où il échoit, en combat comme dans les Rounds écoulés hors combat ; le porteur hors
- * d'action renonce. LDB 47 l.311 ; LRCC 23 l.107 ; LDB 16 l.113
+ * d'action renonce. LDB 47 l.309 ; LRCC 23 l.107 ; LDB 16 l.113
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -51,7 +51,7 @@ const etapeCourante = (banc: Banc): CascadeStep | undefined => {
 const effetsDe = (banc: Banc, id: string) => (banc.getState().party.find((c) => c.id === id)?.activeEffects ?? [])
   .map((e) => [e.label, e.duration.scale === 'rounds' ? e.duration.left : 'horloge', e.awaitingExtension ?? false]);
 
-describe('hors combat : l’offre tombe au Round de l’échéance (LDB 47 l.311 ; LRCC 23 l.107)', () => {
+describe('hors combat : l’offre tombe au Round de l’échéance (LDB 47 l.309 ; LRCC 23 l.107)', () => {
   function avance(fm = 50): { banc: Banc; t0: number } {
     const banc = ouvrirLeBanc({ graine: 1, desFixes: true });
     const t0 = banc.getState().gameTime;

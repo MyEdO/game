@@ -1,5 +1,5 @@
 import { enJours, auxDes, tickDisease } from './maladie.testkit';
-/** La Localisation d'une maladie et la perte qu'elle déclare. MSRC 55 l.76 ; LDB 20 l.176 ; CRB 039 l.179-181 ; Lustria 79 l.105 */
+/** La Localisation d'une maladie et la perte qu'elle déclare. MSRC 55 l.74 ; LDB 20 l.170 ; CRB 039 l.179-181 ; Lustria 79 l.105 */
 import { describe, it, expect } from 'vitest';
 import type { z } from 'zod';
 import type { Difficulty, HitLocation } from './types';
@@ -86,7 +86,7 @@ function journee(c: ReturnType<typeof malade>) {
 const rateA = (roll: number) => issueDeTest({ roll, target: 50, ...issue(-3, false) }, { requis: 0 }, cat);
 const symptomesDe = (c: ReturnType<typeof malade>) => c.diseases![0].symptoms.map((s) => [s.symptom, !!s.deLaLocalisation]);
 
-describe('le tirage de la Localisation part à la porte (MSRC 55 l.76 ; LDB 20 l.176)', () => {
+describe('le tirage de la Localisation part à la porte (MSRC 55 l.74 ; LDB 20 l.170)', () => {
   it('au premier jour actif, une seule fois, à la forme du porteur, sans un dé du moteur', () => {
     const c = malade(gangrene);
     expect(journee(c)).toEqual([{ kind: 'localisation-de-maladie', label: gangrene, tirage: { forme: 'humanoide' }, meta: { diseaseName: gangrene } }]);
@@ -103,7 +103,7 @@ describe('le tirage de la Localisation part à la porte (MSRC 55 l.76 ; LDB 20 l
   });
 });
 
-describe('la Localisation tirée décide de la suite (LDB 20 l.176 ; CRB 039 l.179)', () => {
+describe('la Localisation tirée décide de la suite (LDB 20 l.170 ; CRB 039 l.179)', () => {
   it('au Corps, rien à perdre : la perte tombe, aucun Test ne la suit', () => {
     const c = malade(gangrene);
     journee(c);
@@ -127,7 +127,7 @@ describe('la Localisation tirée décide de la suite (LDB 20 l.176 ; CRB 039 l.1
   });
 });
 
-describe('la Localisation est perdue au-delà du Bonus d’Endurance (LDB 20 l.176 ; CRB 039 l.181)', () => {
+describe('la Localisation est perdue au-delà du Bonus d’Endurance (LDB 20 l.170 ; CRB 039 l.181)', () => {
   it.each([
     ['tete', nez, undefined],
     ['brasD', main, { partieDuBras: 'main' }],
@@ -170,7 +170,7 @@ describe('la Localisation est perdue au-delà du Bonus d’Endurance (LDB 20 l.1
   });
 });
 
-describe('la Toxine survit à la guérison jusqu’à la perte (LDB 20 l.176)', () => {
+describe('la Toxine survit à la guérison jusqu’à la perte (LDB 20 l.170)', () => {
   const sequelleA = (loc: HitLocation) => {
     const c = malade(gangrene);
     journee(c);

@@ -126,7 +126,7 @@ describe('le prisme de pouvoir (VDM 21 l.148-166)', () => {
     expect([focalise({}), focalise(env)]).toEqual([[-1, 3], [0, 6]]);
   });
 
-  it('en un lieu qui ne favorise aucun Vent, la Lumière n’y gagne rien : son -1 DR est le sien (VDM 23 l.29)', () => {
+  it('en un lieu qui ne favorise aucun Vent, la Lumière n’y gagne rien : son -1 DR est le sien (VDM 23 l.27)', () => {
     const { uid } = sorcier('lumiere', null);
     expect(poses(uid).every((c) => c.refus)).toBe(true);
     const lumiere = { domain: { id: 'lumiere' } } as SpellLike;

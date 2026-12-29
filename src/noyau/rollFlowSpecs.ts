@@ -111,7 +111,7 @@ import {
 } from './soldeDuJet';
 
 /** Ce que devient l'étape `st` quand son jet figé (`meta.opposed.aT`) se rejette : son `meta`, et la lecture d'un jet de défenseur
- *  contre lui ; `null` sans jet figé. LDB 48 l.197 ; LDB 12 l.160 */
+ *  contre lui ; `null` sans jet figé. LDB 48 l.195 ; LDB 12 l.160 */
 function rejeterLeJetFige(s: Partial<CatalogueDeLaPartie>, st: Pick<CascadeStep, 'meta'>): { meta: CascadeStepMeta; relire: (r: CascadeRoll, target: number, base?: number) => CascadeRoll } | null {
   const opp = st.meta?.opposed;
   if (!opp?.attackerId || !opp.test) return null;
@@ -569,7 +569,7 @@ export const FLOWS = paresseux({
       };
     },
     // Une bande met en jeu les mêmes règles qu'une étape seule, et chaque rangée les joue POUR ELLE :
-    // Résilience (`forced`) et issue décidée (`deciderLIssue`, LDB 10 l.1016-1020).
+    // Résilience (`forced`) et issue décidée (`deciderLIssue`, LDB 10 l.1012-1016).
     caps: {
       forcer: true,
       // La menace et le contexte de la rangée, posés à la construction par le producteur de la bande comme sur l'étape

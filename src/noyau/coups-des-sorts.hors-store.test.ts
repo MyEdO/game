@@ -1,7 +1,7 @@
 /**
  * Ce qu'un Sort fait à un corps : ses Dégâts en Formule, le Projectile qu'émettent son Flow ou un effet déclenché, celui qui
- * traverse, la mort défaite ou évitée. LDB 46 l.104 ; LDB 48 l.43, l.423 ; LDB 50 l.71 ; LRCC 23 l.257, l.301 ; VDM 39 l.27-29 ;
- * VDM 57 l.264 ; VDM 63 l.271, l.305 ; #6255
+ * traverse, la mort défaite ou évitée. LDB 46 l.104 ; LDB 48 l.43, l.421 ; LDB 50 l.71 ; LRCC 23 l.257, l.301 ; VDM 39 l.27-29 ;
+ * VDM 57 l.264 ; VDM 63 l.267, l.301 ; #6255
  */
 import { describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';

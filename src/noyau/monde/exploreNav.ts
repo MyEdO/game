@@ -127,7 +127,7 @@ export function mouvementDuGroupe(party: readonly Combatant[], cat: Catalogue): 
   return slowestMovement(party.filter(niMortNiATerre), (c) => mouvementDeSaut(c, cat));
 }
 
-/** Les sols (`solsOuvertsA`) où chacun des vivants de `party` tient, le groupe marchant d'un seul pas ; aucun : `undefined`. LDB 42 l.33 ; VDM 51 l.156 */
+/** Les sols (`solsOuvertsA`) où chacun des vivants de `party` tient, le groupe marchant d'un seul pas ; aucun : `undefined`. LDB 42 l.33 ; VDM 51 l.154 */
 export function solsDuGroupe(scene: Scene & Pick<SceneDeLaPartie, 'zonesPosees'>, party: readonly Combatant[], cat: Catalogue): PathOpts['swim'] {
   const siens = party.filter((h) => !h.dead).map((h) => new Set(solsOuvertsA(h, scene, zonesEnJeu({ scene }), party, cat)));
   const terrainDe = (sol: string): string => { const { x, y, z } = tileFromKey(sol); return Number.isNaN(x) ? sol : tileAt(scene, x, y, z ?? 0, cat); };

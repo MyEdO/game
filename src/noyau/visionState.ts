@@ -116,7 +116,7 @@ export function sceneLightField(s: VisionInput, cat: Catalogue = s.catalogue ?? 
 }
 
 /** Les entrées de la vue de `s` : plancher ambiant, `sceneLightSources`, voile du lieu (`voileDuLieu`) et cases
- *  noires des zones en jeu. VDM 51 l.129-138 */
+ *  noires des zones en jeu. VDM 51 l.127-136 */
 export function entreesDeLaVue(s: VisionInput, cat: Catalogue): EntreesDeLaVue {
   return {
     ambient: ambientScalar(s.scene!, s.gameTime, s.lightLevel, cat),
@@ -220,7 +220,7 @@ export function eclairagePourLePorteur(s: VisionInput, porteur: Combatant, depui
 }
 
 /** Les corps en jeu par les yeux desquels `c` regarde : le sien, et ceux que lui prête un effet (op `regardDepuis`), le lanceur, ce
- *  que son sort a invoqué ou ceux qu'il atteint, le sien fermé sous `exclusif` ; sous un `tantQue`, tant qu'il est tenu (`passifsProjetes`). VDM 69 l.285-295 ; LDB 42 l.150-157, l.217-228 ; ADE3 64 l.35 */
+ *  que son sort a invoqué ou ceux qu'il atteint, le sien fermé sous `exclusif` ; sous un `tantQue`, tant qu'il est tenu (`passifsProjetes`). VDM 69 l.285-295 ; LDB 42 l.148-155, l.215-226 ; ADE3 64 l.35 */
 export function yeuxDe(s: Pick<VisionInput, 'battle'>, c: Combatant, cat: Catalogue): Combatant[] {
   const enJeu = (): Combatant[] => (s.battle?.combatants ?? []).filter((x) => x.id !== c.id && x.pos && !isOutOfAction(x, cat));
   const tenus = new Set((c.passifsProjetes ?? []).map(({ op }) => JSON.stringify(op)));
@@ -262,7 +262,7 @@ export function regardsDuGroupe(scene: Scene, s: VisionInput, cat: Catalogue): V
   return yeuxDuGroupe(s, cat).flatMap((c) => regardsDe(scene, s, c, cat));
 }
 
-/** Les ténèbres des zones en jeu que `c` a encore à percer (`tenebresAPercer`). VDM 27 l.185 */
+/** Les ténèbres des zones en jeu que `c` a encore à percer (`tenebresAPercer`). VDM 27 l.183 */
 const tenebresTenues = (s: VisionInput, c: Combatant, cat: Catalogue): { tenebres?: PartDeZone[] } => {
   const parts = zonesEnJeu(s).flatMap((z) => (z.lumiere === 'tenebres' && tenebresAPercer(c, z.casterId, cat) ? z.tiles : []));
   return parts.length ? { tenebres: parts } : {};

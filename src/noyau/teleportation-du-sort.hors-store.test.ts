@@ -63,7 +63,7 @@ function lancer(banc: Banc, sortId: string, cibleId?: string): void {
 describe('Téléportation d’un Sort (op teleport, crochet du walker de combat)', () => {
   poserLeDataset('spells', (livre) => [...livre, TELEPORTE_LA_CIBLE, TELEPORTE_LE_LANCEUR, TELEPORTE_LA_ZONE]);
 
-  it('téléporte la cible du Sort sur la case choisie, à sa distance (VDM 51 l.11)', () => {
+  it('téléporte la cible du Sort sur la case choisie, à sa distance (VDM 51 l.9)', () => {
     const { banc, lanceur, cible, pos } = ouvrirLeCombat();
     lancer(banc, TELEPORTE_LA_CIBLE.id, cible.id);
     const b = banc.getState().battle!;
@@ -76,7 +76,7 @@ describe('Téléportation d’un Sort (op teleport, crochet du walker de combat)
     expect(banc.getState().battle).toMatchObject({ action: null, teleportes: undefined });
   });
 
-  it('téléporte le lanceur quand le Sort le vise (LDB 47 l.517-519)', () => {
+  it('téléporte le lanceur quand le Sort le vise (LDB 47 l.513)', () => {
     const { banc, lanceur, pos } = ouvrirLeCombat();
     lancer(banc, TELEPORTE_LE_LANCEUR.id, lanceur.id);
     expect(banc.getState().battle).toMatchObject({ action: 'teleportation', teleportes: [{ id: lanceur.id }] });

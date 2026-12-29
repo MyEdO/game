@@ -2,7 +2,7 @@
  * Résistance à la Magie (#1007) — la réduction vit au DR du Sort, jamais aux Blessures finales.
  *
  * RAW : trait `LDB 85 l.302` (« Le DR de tous les Sorts l'affectant est réduit du nombre indiqué »),
- * talent `LDB 10 l.1026` (« réduit de 2 par point (…) uniquement modifié par le plus haut score du
+ * talent `LDB 10 l.1022` (« réduit de 2 par point (…) uniquement modifié par le plus haut score du
  * Talent (…) dans la zone de sa cible »), Dégâts d'un Projectile `LDB 46 l.104`, plancher de 1
  * Blessure `LDB 13 l.155-163`.
  *
@@ -76,7 +76,7 @@ describe('#1007 — Collecteurs : la réduction vient de la DONNÉE (op passive 
     expect(traitSpellDRMod(mk({ traits: [{ id: TRAIT_DE_RESISTANCE, value: 5 }] }), CATALOGUE)).toBe(-5);
     expect(traitSpellDRMod(nu(), CATALOGUE)).toBe(0);
   });
-  it('talent : −2 par niveau (`LDB 10 l.1026`)', () => {
+  it('talent : −2 par niveau (`LDB 10 l.1022`)', () => {
     expect(talentSpellDRMod(talent(1), CATALOGUE)).toBe(-2);
     expect(talentSpellDRMod(talent(3), CATALOGUE)).toBe(-6);
     expect(talentSpellDRMod(nu(), CATALOGUE)).toBe(0);
@@ -97,7 +97,7 @@ describe('#1007 — Collecteurs : la réduction vient de la DONNÉE (op passive 
     expect(spellDRModFor(trait2(), undefined, CATALOGUE)).toBe(-2);
     expect(spellDRModFor(talent(1), undefined, CATALOGUE)).toBe(-2);
   });
-  it('entre TALENTS, le plus haut score de la zone s’applique SEUL (`LDB 10 l.1026`, verbatim de talents.json)', () => {
+  it('entre TALENTS, le plus haut score de la zone s’applique SEUL (`LDB 10 l.1022`, verbatim de talents.json)', () => {
     const zone = [talent(1), talent(3)];
     const mod = zoneTalentSpellDRMod(zone, CATALOGUE);
     expect(mod, 'jamais −2 + −6').toBe(-6);
@@ -205,7 +205,7 @@ describe('Bâton de nightelm (HEPG 09 l.184)', () => {
     expect(contre(mk({ id: 't', items: [baton] }), { famille: 'chaos' })).toBe(0);
   });
 
-  it('se compare au Trait du porteur sans s’y ajouter (LDB 10 l.1026)', () => {
+  it('se compare au Trait du porteur sans s’y ajouter (LDB 10 l.1022)', () => {
     expect(contre(porteur({ traits: [{ id: 'resistance-a-la-magie', value: 2 }] }), { famille: 'chaos' })).toBe(-3);
   });
 });

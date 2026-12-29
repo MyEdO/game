@@ -91,7 +91,7 @@ export function offHandPenalty(c: Combatant, base: number, cat: Catalogue = cata
   return pen;
 }
 
-/** Pénalité de défense après une double frappe (LDB 10 l.773), celle de la capacité qui la porte ; 0 sans. */
+/** Pénalité de défense après une double frappe (LDB 10 l.769), celle de la capacité qui la porte ; 0 sans. */
 export function dualStrikeDefensePenalty(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return featuresOf(c, cat).find(({ def }) => def.dualStrikeDefense !== undefined)?.def.dualStrikeDefense ?? 0;
 }
@@ -123,7 +123,7 @@ export function attackModesFor(c: Combatant, cat: Catalogue = catalogueDuProcess
 export type CirconstancesDuCoup = Partial<Record<'charge' | 'visee' | 'avantage', boolean>>;
 
 /** Les Dégâts que les capacités de `c` ajoutent à cette attaque de `weapon`, chacun par niveau, à son canal, à son Groupe
- *  et dans sa circonstance (`degatsEnPlus`), moins ceux que son Indice compte déjà (`talentsInclus`). LDB 10 l.168, l.208,
+ *  et dans sa circonstance (`degatsEnPlus`), moins ceux que son Indice compte déjà (`talentsInclus`). LDB 10 l.166, l.206,
  *  l.285, l.342 ; CRB 021 l.9, l.71, l.632, l.676 ; MyEdO/game#7793 */
 export function talentDamageBonus(c: Parameters<typeof featuresOf>[0], weapon: Weapon, du: CirconstancesDuCoup, cat: Catalogue = catalogueDuProcessus()): number {
   const groupe = groupeDeLArme(weapon, cat);
@@ -228,7 +228,7 @@ export function canPreemptRanged(c: Combatant, cat: Catalogue = catalogueDuProce
   return c.weapons.some((w) => w.type === 'distance' && weaponLoaded(c, w));
 }
 
-/** LDB 10 l.998 ; LDB 10 l.62 */
+/** LDB 10 l.994 ; LDB 10 l.62 */
 export function reloadDRBonus(c: Combatant, weapon: Weapon | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   const blackpowder = !!weapon && groupeAPoudre(groupeDeLArme(weapon, cat), cat);
   return levelSum(c, (d) => d.reloadDR === 'all' || (d.reloadDR === 'blackpowder' && blackpowder), cat);
@@ -263,7 +263,7 @@ export const poursuitQuiSeDesengage = (c: Combatant, cat: Catalogue): boolean =>
 
 /** Ce que les Talents de `c`, qui court par `mouvementPar` au rôle `role`, apportent à sa poursuite (`poursuite`) : les DR
  *  de ses Tests et son Mouvement de plus ; `surTerrain` dit si l'un des milieux de la spécialisation est celui de la
- *  course. AA 86 l.67 ; CRB 021 l.161, l.278, l.510, l.538, l.628, l.656 */
+ *  course. AA 86 l.65 ; CRB 021 l.161, l.278, l.510, l.538, l.628, l.656 */
 export function apportsDePoursuite(
   c: Combatant, course: { role: RoleDansLaPoursuite; mouvementPar: string; surTerrain: (milieux: readonly string[]) => boolean }, cat: Catalogue,
 ): { drs: LigneDeDR[]; mouvement: number } {
@@ -280,13 +280,13 @@ export function apportsDePoursuite(
   };
 }
 
-/** Porte-bouclier (LDB 10 l.972). Bouclier = `isShieldItem`. */
+/** Porte-bouclier (LDB 10 l.968). Bouclier = `isShieldItem`. */
 export function shieldAdvantageLevel(c: Combatant, parryWeapon: Weapon | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   if (!parryWeapon || !isShieldItem(parryWeapon)) return 0;
   return levelSum(c, (d) => !!d.shieldAdvantage, cat);
 }
 
-/** Réaction défensive à coût d'Avantages de réserve (Porte-Bouclier variante AA 86 l.83) : coût en
+/** Réaction défensive à coût d'Avantages de réserve (Porte-Bouclier variante AA 86 l.79) : coût en
  *  Avantages (0 = capacité absente) de la réaction offerte quand on se défend au Bouclier. Bouclier requis
  *  (`isShieldItem`). GÉNÉRIQUE — tout talent effectif déclarant `advantageDefenseReaction`. */
 export function shieldReactionCost(c: Combatant, parryWeapon: Weapon | undefined, cat: Catalogue = catalogueDuProcessus()): number {
@@ -302,7 +302,7 @@ export interface ContreSurDefense { choisie: boolean; plafond?: number }
 /** Contre-attaque sur Test opposé de DÉFENSE gagné en mêlée — lue en DONNÉES (capacité GÉNÉRIQUE
  *  `counterOnDefenseWin`), arme de PARADE Rapide exigée par `counterRequiresFastParry`, déclaration et
  *  plafond par Niveau portés par `counterDeclaredPerLevel`. Une contre-attaque non déclarée prime.
- *  LDB 85 l.71 ; LDB 10 l.1037. */
+ *  LDB 85 l.71 ; LDB 10 l.1033. */
 export function contreSurDefenseGagnee(
   c: Combatant,
   parryWeapon: Weapon | undefined,
@@ -322,13 +322,13 @@ export function contreSurDefenseGagnee(
   return plafond > 0 ? { choisie: true, plafond } : null;
 }
 
-/** Contre-attaques déjà portées ce Round quand le plafond est atteint, sinon `null`. LDB 10 l.1037. */
+/** Contre-attaques déjà portées ce Round quand le plafond est atteint, sinon `null`. LDB 10 l.1033. */
 export function contresEpuisees(c: Combatant, contre: ContreSurDefense): number | null {
   const portees = c.ripostesThisRound ?? 0;
   return contre.plafond != null && portees >= contre.plafond ? portees : null;
 }
 
-/** Le porteur lance-t-il deux fois le dé `genre` pour garder l'un par ses capacités de combat ? MSRC 61 l.183 ; AA 86 l.57 */
+/** Le porteur lance-t-il deux fois le dé `genre` pour garder l'un par ses capacités de combat ? MSRC 61 l.181 ; AA 86 l.57 */
 export const capaciteDeDeuxJets = (c: Combatant, genre: GenreDeDeuxJets, cat: Catalogue): boolean =>
   featuresOf(c, cat).some(({ def }) => def.deuxJets?.includes(genre));
 
@@ -337,12 +337,12 @@ export const effetDeDeuxJets = (c: Combatant, genre: GenreDeDeuxJets): ActiveEff
   effetsAgissants(c).find((e) => e.deuxJets?.includes(genre));
 
 /** Le porteur lance-t-il deux fois le dé `genre` pour garder l'un, par ses capacités de combat ou un effet actif ?
- *  MSRC 61 l.183 ; LDB 41 l.170 */
+ *  MSRC 61 l.181 ; LDB 41 l.170 */
 export function lanceDeuxFois(c: Combatant, genre: GenreDeDeuxJets, cat: Catalogue = catalogueDuProcessus()): boolean {
   return capaciteDeDeuxJets(c, genre, cat) || effetDeDeuxJets(c, genre) !== undefined;
 }
 
-/** Les personnes que la Maîtrise du combat de `c` ajoute à son camp `camp` du Surnombre. LDB 10 l.765 ; CRB 021 l.137 */
+/** Les personnes que la Maîtrise du combat de `c` ajoute à son camp `camp` du Surnombre. LDB 10 l.761 ; CRB 021 l.137 */
 export function outnumberCountBonus(c: Combatant, camp: NonNullable<CombatFeature['outnumberCount']>[number], cat: Catalogue = catalogueDuProcessus()): number {
   return levelSum(c, (d) => !!d.outnumberCount?.includes(camp), cat);
 }
@@ -371,19 +371,19 @@ export function fearSizeAsMount(c: Combatant, cat: Catalogue = catalogueDuProces
 export const dirigeSansAction = (c: Combatant, cat: Catalogue): boolean => featuresOf(c, cat).some(({ def }) => def.dirigeSansAction);
 
 /** Coût d'Avantage d'une Retraite stratégique (Désengagement, mode groupe AA 84 l.36 : 2 Avantages) pour
- *  `c` : abaissé au `retreatCost` déclaré par un Talent (Impitoyable AA 86 l.73 → 1). Défaut 2. Lu par le
+ *  `c` : abaissé au `retreatCost` déclaré par un Talent (Impitoyable AA 86 l.71 → 1). Défaut 2. Lu par le
  *  Désengagement en mode « Avantage de groupe ». */
 export function retreatAdvantageCost(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return featuresOf(c, cat).reduce((m, { def }) => (def.retreatCost != null ? Math.min(m, def.retreatCost) : m), 2);
 }
 
-/** Impitoyable (LDB 10 l.591) : au Désengagement « Sacrifier l'Avantage », le porteur GARDE niveau
+/** Impitoyable (LDB 10 l.589) : au Désengagement « Sacrifier l'Avantage », le porteur GARDE niveau
  *  Avantages au lieu de tomber à 0 (0 si le talent est absent). Mode Livre de base uniquement. */
 export function keptAdvantageOnDisengage(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return levelSum(c, (d) => !!d.keepAdvantageOnDisengage, cat);
 }
 
-/** Impitoyable (LDB 10 l.591) : le porteur peut se Désengager en Sacrifiant l'Avantage même sans être
+/** Impitoyable (LDB 10 l.589) : le porteur peut se Désengager en Sacrifiant l'Avantage même sans être
  *  strictement supérieur en Avantage à ses adversaires (Mode Livre de base). */
 export function canDisengageWithLessAdvantage(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.disengageWithLessAdvantage);
@@ -400,7 +400,7 @@ export function armeLeModeDeTouche(c: Combatant, mode: ModeDeTouche, cat: Catalo
   return featuresOf(c, cat).some(({ def }) => def.armeLeModeDeTouche === mode);
 }
 
-/** Le combattant porte-t-il un Talent qui lui fait déclarer le Test opposé du Désarmer. LDB 10 l.306 */
+/** Le combattant porte-t-il un Talent qui lui fait déclarer le Test opposé du Désarmer. LDB 10 l.304 */
 export function hasDesarmer(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.desarmer);
 }
@@ -408,7 +408,7 @@ export function hasDesarmer(c: Combatant, cat: Catalogue = catalogueDuProcessus(
 /** Le Distraire d'un Talent (`CombatFeature.distraire`). */
 export type DistraireDuTalent = NonNullable<CombatFeature['distraire']>;
 
-/** Le Distraire que le combattant déclare, celui de son Talent ; `undefined` sans lui. LDB 10 l.364 ; CRB 021 l.199 */
+/** Le Distraire que le combattant déclare, celui de son Talent ; `undefined` sans lui. LDB 10 l.362 ; CRB 021 l.199 */
 export function distraireDe(c: Combatant, cat: Catalogue = catalogueDuProcessus()): DistraireDuTalent | undefined {
   return featuresOf(c, cat).find(({ def }) => def.distraire)?.def.distraire;
 }
@@ -424,7 +424,7 @@ export function couvreLeDesengagement(c: Combatant, cat: Catalogue = catalogueDu
   return featuresOf(c, cat).some(({ def }) => def.couvreLeDesengagement);
 }
 
-/** Combien d'Avantages `c` garde de ceux qu'un ennemi lui fait perdre au contact du rang, un par niveau. LDB 10 l.279 */
+/** Combien d'Avantages `c` garde de ceux qu'un ennemi lui fait perdre au contact du rang, un par niveau. LDB 10 l.277 */
 export const avantagesGardes = (c: Combatant, cat: Catalogue): number => levelSum(c, (d) => !!d.gardeLAvantagePerdu, cat);
 
 /** `c` transmet-il le Momentum au rang, et le reçoit-il. CRB 021 l.228 */
@@ -603,12 +603,12 @@ export const concoctionsDe = (c: Combatant, cat: Catalogue = catalogueDuProcessu
 export const brasDeLEquipage = (equipage: readonly Combatant[], voie: string | undefined, cat: Catalogue = catalogueDuProcessus()): number =>
   equipage.reduce((n, c) => n + (featuresOf(c, cat).some(({ def }) => def.compteDoubleDansLEquipage && def.compteDoubleDansLEquipage.id === voie) ? 2 : 1), 0);
 
-/** Négociateur : LDB 10 l.818 ; appliqué par `engine/bargain`. */
+/** Négociateur : LDB 10 l.814 ; appliqué par `engine/bargain`. */
 export function hasBargainBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.bargainBonus);
 }
 
-/** Ce que multiplie `c` du nombre de personnes qu'il influence par la Compétence `par`. LDB 10 l.419-440, l.866-884 */
+/** Ce que multiplie `c` du nombre de personnes qu'il influence par la Compétence `par`. LDB 10 l.417-438, l.862-880 */
 export const multiplicateurDAuditoire = (c: Combatant, par: string, cat: Catalogue): number =>
   Math.max(1, ...featuresOf(c, cat).flatMap(({ def: { auditoire }, ctx }) => (auditoire?.par.id === par ? [auditoire.fois[ctx.level - 1] ?? Infinity] : [])));
 

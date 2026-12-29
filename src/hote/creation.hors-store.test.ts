@@ -305,7 +305,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(de<Puce>(cede, 'skills.talents', `tire/${x.adresse}`).valeur).toBe('Abandonné');
   });
 
-  it('les sorts de Magie mineure : ce qu’il reste à répartir de leur quota (LDB 10 l.715)', () => {
+  it('les sorts de Magie mineure : ce qu’il reste à répartir de leur quota (LDB 10 l.711)', () => {
     const sorcier = withCareerTalent(withCareer(humain(7), 'sorcier'), { id: 'magie-mineure' });
     const quota = choixDeSortsDuBrouillon(sorcier)[0].quota;
     const premier = de<Choix>(sorcier, 'skills.talents', 'sorts').valeurs[0];

@@ -231,7 +231,7 @@ describe('l’attaque gratuite acceptée (LDB 32 l.26 ; CRB 035 l.57)', () => {
   });
 });
 
-describe('la Riposte (LDB 10 l.1037)', () => {
+describe('la Riposte (LDB 10 l.1033)', () => {
   /** `h` vient de gagner sa défense à la rapière contre le Nain. */
   function defense(tenu: Tenu): void {
     const [h, n] = [tenuPar('sigmar', tenu, { weapons: [arme('rapiere', [{ id: 'rapide' }])], talents: [talent('riposte')] as never }), nain()];
@@ -258,7 +258,7 @@ describe('la Riposte (LDB 10 l.1037)', () => {
   });
 });
 
-describe('l’arme saisie au vol (LDB 10 l.308 ; LDB 31 l.39)', () => {
+describe('l’arme saisie au vol (LDB 10 l.306 ; LDB 31 l.39)', () => {
   /** `acteur` gagne de loin son Désarmer sur l'épée de `e`, une main libre. */
   function desarmer(acteur: Combatant): void {
     const lame = itemFromTrappingById('arme-simple', idsDeTest, undefined, undefined, CAT)!;
@@ -370,7 +370,7 @@ describe('le sort qui arme son lanceur pèse une fois l’arme en main (LDB 31 l
     expect([incanter('persister', forme), etat()]).toEqual([portes, [1, peche, 0]]);
   });
 
-  describe('sans toucher au réglage, l’écran, la porte et la main ont la même forme (LDB 47 l.321)', () => {
+  describe('sans toucher au réglage, l’écran, la porte et la main ont la même forme (LDB 47 l.319)', () => {
     const tenue = () => lanceur().weapons[0]?.label;
     /** L'arme que la fenêtre montre choisie, et celles qu'elle offre. */
     const montree = () => { const { choisie, options } = fenetreDIncantation(g())!.forme!; return { choisie, offertes: options.map((o) => o.valeur) }; };
@@ -482,7 +482,7 @@ describe('la Fuite accorde un coup, elle ne l’impose pas (LDB 15 l.63)', () =>
     expect(issue()).toEqual([frappe, 0, true, 'fuite']);
   });
 
-  it('au bord du plateau, l’offre de courir après lui avertit aussi sur le coup (AA 83 l.125)', () => {
+  it('au bord du plateau, l’offre de courir après lui avertit aussi sur le coup (AA 83 l.123)', () => {
     const [h, n] = [tenuPar('sigmar', 'pretre', { pos: { x: 2, y: 4 } }), nain({ pos: { x: 1, y: 4 } })];
     engage(h, n);
     bataille(n, h);
@@ -854,7 +854,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       expect([coups('tir') > 0, !!vif().loseNextAction, vif('nain').wounds.current, refus(), g().battle!.turn >= 0, reste()]).toEqual([autre, autre, 90, [], true, VIDE]);
     });
 
-    it('la 2ᵉ frappe des deux armes, puis la suite du coup (LDB 10 l.767-773)', () => {
+    it('la 2ᵉ frappe des deux armes, puis la suite du coup (LDB 10 l.763-769)', () => {
       const lames = [{ ...arme('m'), hand: 'main', hands: 1 }, { ...arme('o'), hand: 'secondaire', hands: 1 }] as never as Weapon[];
       poser(pretre({ weapons: lames }), cible(true, true, { characteristics: { ...CARS, endurance: 10 } }));
       applyAttackResult(banc.getState, banc.setState, vif(), vif('nain'), vif().weapons[0], TOUCHE, { suite: { ...SUITE, dualMain: { offWeaponUid: 'o' } } });
@@ -914,7 +914,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       expect([vise(), vif('nain').wounds.current, refus()]).toEqual([autre ? 'autre' : undefined, autre ? 90 : 88, []]);
     });
 
-    it('la Riposte, contre qui le frappe (LDB 10 l.1037)', () => {
+    it('la Riposte, contre qui le frappe (LDB 10 l.1033)', () => {
       poser(pretre({ weapons: [arme('rapiere', [{ id: 'rapide' }])], talents: [...pretre().talents!, talent('riposte')] as never }), cible(true, true));
       const assaillant = autre ? 'autre' : 'nain';
       applyAttackResult(banc.getState, banc.setState, vif(assaillant), vif(), vif(assaillant).weapons[0], PAREE, { suite: SUITE });
@@ -922,7 +922,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       expect([vif(assaillant).wounds.current < 90, refus(), reste()]).toEqual([autre, [], VIDE]);
     });
 
-    it('la réaction de Porte-bouclier en Dégâts (AA 86 l.83)', () => {
+    it('la réaction de Porte-bouclier en Dégâts (AA 86 l.79)', () => {
       reglerLaPartie('combat-aa-avantage-groupe', true);
       const bouclier = { ...weaponFromItem(itemFromTrappingById('bouclier', idsDeTest, undefined, undefined, CAT)!), uid: 'bouclier' } as Weapon;
       poser(pretre({ weapons: [arme('epee'), bouclier], talents: [...pretre().talents!, talent('porte-bouclier')] as never, advantage: elanFixe(9) }), cible(true, true));
@@ -933,7 +933,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       expect([vif(assaillant).wounds.current < 90, refus(), reste()]).toEqual([autre, [], VIDE]);
     });
 
-    it('le rebond des Attaques en chaîne (LDB 47 l.340)', () => {
+    it('le rebond des Attaques en chaîne (LDB 47 l.338)', () => {
       const touchee = combattant({ id: 'touchee', pos: { x: 6, y: 2 }, wounds: blessuresDeBase(8, 1) });
       bataille(pretre(), touchee, cible(true, true, { pos: { x: 6, y: 3 } }), ...(autre ? [permis({ pos: { x: 6, y: 4 } })] : []), loin());
       deDeCombat(5);
@@ -1676,7 +1676,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     const VENTS = 'que-soufflent-les-quatre-vents';
     const aTerre = () => ['nain', 'autre'].filter((id) => vif(id).conditions.some((c) => c.id === 'a-terre'));
 
-    it.each<[Tenu, number, string[], number, number]>([['pretre', 5, ['nain', 'autre'], 2, 0], ['garde', 5, ['nain', 'autre'], 0, 1], ['garde', 95, ['autre'], 0, 1]])('le groupe que désigne un Sort à options se juge à sa désignation, non au lancer (VDM 45 l.232) ; %s, Conscience à %i', (tenu, de, frappes, peche, tests) => {
+    it.each<[Tenu, number, string[], number, number]>([['pretre', 5, ['nain', 'autre'], 2, 0], ['garde', 5, ['nain', 'autre'], 0, 1], ['garde', 95, ['autre'], 0, 1]])('le groupe que désigne un Sort à options se juge à sa désignation, non au lancer (VDM 45 l.230) ; %s, Conscience à %i', (tenu, de, frappes, peche, tests) => {
       banc = ouvrirLeBanc({ catalogue: FACILE });
       const autour = cible(false, true, { id: 'contre', pos: { x: 13, y: 12 } });
       bataille(tenuPar('sigmar', tenu, mage(VENTS)), cible(false, true, { pos: { x: 12, y: 9 } }), autre({ pos: { x: 9, y: 12 } }), autour);
@@ -1695,7 +1695,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       if (tenu === 'pretre') expect(vif().infractionsConsenties ?? []).toEqual([]);
     });
 
-    it('le groupe d’une protégée n’est pas à la machine (VDM 45 l.232)', () => {
+    it('le groupe d’une protégée n’est pas à la machine (VDM 45 l.230)', () => {
       bataille(tenuPar('sigmar', 'pretre', { ...mage(VENTS), kind: 'ennemi' }), cible(true, true, { pos: { x: 12, y: 9 } }), autre({ kind: 'heros', pos: { x: 9, y: 12 } }));
       deDeCombat(20);
       applyCast(banc.getState, banc.setState, PASSE, vif(), [], { ...entreeDe('spells', VENTS, CAT)!, effects: choixDuLancement(entreeDe('spells', VENTS, CAT)!.effects)!.sous(choixDuLancement(entreeDe('spells', VENTS, CAT)!.effects)!.noeud.options.find((o) => o.id === 'groupes')!.flow) } as never, { cast: true, dispelled: false, roll: 13, target: 90, sl: 9, niRequired: 9 } as never, false);

@@ -196,7 +196,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     ));
   });
 
-  // AA 76 l.35 ; AA 76 l.62 ; #4105, commentaire 6861489526.
+  // AA 76 l.33 ; AA 76 l.60 ; #4105, commentaire 6861489526.
   it.each(GATE_COLS)('colonne %i : la herse baissée laisse voir et tirer sans couvert et barre le pas et la mêlée', (x) => {
     const { H, E, poser } = ouvrirLeDuel(banc, scenario.construire(idsDeTest, banc.getState().catalogue), 'assaut');
     const champ = { x, y: MOUTH_ROW - 1, z: 0 };

@@ -267,7 +267,7 @@ describe('une bande par MALADIE', () => {
   });
 
   it('deux MALADIES distinctes → DEUX fenêtres ; deux héros exposés à la MÊME → UNE fenêtre à deux rangées', () => {
-    // La clé de dédoublonnage du RAW est la maladie (LDB 20 l.206, « Toux et éternuements ») — une
+    // La clé de dédoublonnage du RAW est la maladie (LDB 20 l.200, « Toux et éternuements ») — une
     // `ContagionSpec` ne porte AUCUN id de source : la bande « par source » est inconstructible.
     const deux = nightBands([contagion('c1', 'h1', 'verole-urticante'), contagion('c2', 'h1', 'courante-galopante')]);
     expect(deux).toHaveLength(2);

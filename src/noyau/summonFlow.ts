@@ -211,7 +211,7 @@ function appele(get: Get, caster: Combatant, summon: Invocation, opts: SummonOpt
   return id === undefined ? { invoque: t('codex.op.invocation.serviteur') } : { porteur: { ref: id }, invoque: refLabel('creatures', { id }, undefined, cat) };
 }
 
-/** Les Traits que `summon` ajoute à ses créatures, leur Indice au DR de l'incantation. LDB 47 l.420 */
+/** Les Traits que `summon` ajoute à ses créatures, leur Indice au DR de l'incantation. LDB 47 l.418 */
 const traitsAjoutes = (get: Get, caster: Combatant, summon: Invocation, opts: SummonOpts) =>
   (summon.addTraits ?? []).flatMap(({ indiceParDR, ...trait }) => posesOctroyees({ trait, indiceParDR }, caster, [], opts, get().catalogue));
 
@@ -225,7 +225,7 @@ function effectifAppele(get: Get, caster: Combatant, summon: Invocation, opts: S
 }
 
 /** Les ids que `idDe` donne aux créatures de `summon`, nées sans dé ; `null` quand leur fiche du bestiaire en demande : ils tombent
- *  d'abord, puis la clôture `poserLesInvoques` les pose, l'attente de l'appel `dejaDit` déjà. ZI 47 l.161 ; #7589 */
+ *  d'abord, puis la clôture `poserLesInvoques` les pose, l'attente de l'appel `dejaDit` déjà. ZI 47 l.159 ; #7589 */
 function naitreDAbord(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts, idDe: (rang: number) => string, dejaDit: boolean): Nes | null {
   const { porteur } = appele(get, caster, summon, opts);
   const ids = porteur ? Array.from({ length: effectifAppele(get, caster, summon, opts) }, (_, i) => idDe(i)) : [];
@@ -323,7 +323,7 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
 }
 
 /** L'appel qu'un héros garde sur lui tant que la créature hostile de `summon` n'a pas de place ; `null` de toute autre invocation,
- *  dont celle qui surgit à une case de la rencontre (`centre`). LDB 40 l.73, l.84 ; ZI 47 l.161 */
+ *  dont celle qui surgit à une case de la rencontre (`centre`). LDB 40 l.73, l.84 ; ZI 47 l.159 */
 const appelDe = (get: Get, caster: Combatant, summon: Invocation, { centre, cibleId: _cible, ...opts }: SummonOpts): Appel | null =>
   ('porteur' in summon || summon.camp !== 'adverse' || caster.kind !== 'heros' || (centre && estEnRencontre(get().battle, caster.id)) ? null : { op: summon, opts });
 
@@ -462,7 +462,7 @@ export function jouerLesAppelsEnAttente(get: Get, set: SetFn): void {
 /** Ouvre, dans la scène du groupe, le combat des créatures hostiles que `summon` appelle autour de lui : leur rencontre
  *  entre dans la scène, à la case que `opts` nomme ou près de lui, avec leurs fiches (`fichesDesPnj`), se lance (`lancerLeCombat`), puis en sort : les invoqués
  *  vivent dans la seule bataille, comme ceux qu'on y appelle ; `null` quand leurs dés tombent d'abord (`naitreDAbord`).
- *  LDB 40 l.73, l.84 ; ZI 47 l.161 */
+ *  LDB 40 l.73, l.84 ; ZI 47 l.159 */
 function ouvrirLeCombatDesInvoques(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts, dejaDit = false, dejaNes?: Nes): EntreeDuJournal[] | null {
   const { partyPos, party } = get();
   const scene = garanti(sceneDuLieu(get()), caster.id, 'scène du groupe');
@@ -519,7 +519,7 @@ export function purgeExpiredSummons(get: Get, set: SetFn, battle: BattleState, r
   });
 }
 
-/** À la fin de son Tour, l'invocation `c` que sa laisse ramène (`retour`) revient à la case libre la plus proche de son lanceur. VDM 63 l.153 */
+/** À la fin de son Tour, l'invocation `c` que sa laisse ramène (`retour`) revient à la case libre la plus proche de son lanceur. VDM 63 l.151 */
 export function ramenerAuLanceur(get: Get, set: SetFn, c: Combatant): void {
   const { battle, scene, catalogue: cat } = get();
   const lanceur = c.summon?.laisse?.retour && inBattleId(battle, c.summon.byId);

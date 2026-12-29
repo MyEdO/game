@@ -14,9 +14,7 @@ Duchesse de Meissen (dans le Sudenland)
 
 **Provinces intérieures :** Comté de Wissenland **Freistadts notables :** Halstadt, Nuln, Wissenburg
 
-**Principales exportations :** produits manufacturés en argent et
-
-en or, vêtements de haute couture, alcools distillés
+**Principales exportations :** produits manufacturés en argent et en or, vêtements de haute couture, alcools distillés
 
 ## **Géographie**
 

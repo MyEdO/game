@@ -28,9 +28,7 @@ Divertissement (Narration), Intimidation.
 
 **Talents :** Disciple du Changement, Grand orateur, Magie des
 
-Arcanes (Démonologie), Maître en déguisement. **Possessions :** cellule de cultistes, objet magique, dague
-
-sacrificielle.
+Arcanes (Démonologie), Maître en déguisement. **Possessions :** cellule de cultistes, objet magique, dague sacrificielle.
 
 #### ④ **Maître Magus - Or 2**
 

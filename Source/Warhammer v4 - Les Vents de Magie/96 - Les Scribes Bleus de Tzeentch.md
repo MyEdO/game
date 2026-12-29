@@ -39,9 +39,7 @@ Leur but ultime est de rassembler tous les sorts et de faire à nouveau partie d
 
 <span id="page-216-0" data-folio="213"></span>**Talents :** Écrire (sans Lire)
 
-**Traits :** Arme (Plume) +9, Corruption (Modérée), Démoniaque 8+, Immunité Psychologique, Instable, Mutation (un bras supplémentaire, +1 attaque), Perturbant, Peur 1, Siphonnage de sort, Taille (Petite) **Possessions :** une gamme d'encriers, des plumes, du
-
-sable pour sécher l'encre, des parchemins
+**Traits :** Arme (Plume) +9, Corruption (Modérée), Démoniaque 8+, Immunité Psychologique, Instable, Mutation (un bras supplémentaire, +1 attaque), Perturbant, Peur 1, Siphonnage de sort, Taille (Petite) **Possessions :** une gamme d'encriers, des plumes, du sable pour sécher l'encre, des parchemins
 
 | XIRAT'P, CELUI QUI LIT |     |     |     |     |     |     |     |     |     |     |     |
 |------------------------|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|

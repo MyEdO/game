@@ -151,7 +151,7 @@ import { attaqueDeLEtape } from './etapeDAttaque';
 
 export interface DeDuTest {
   d100: number;
-  /** Le dé écarté d'un Test jeté deux fois (`CibleMesuree.deEcarte`). VDM 45 l.189 */
+  /** Le dé écarté d'un Test jeté deux fois (`CibleMesuree.deEcarte`). VDM 45 l.187 */
   ecarte?: number;
   dr: number | null;
   reussi: boolean;
@@ -313,10 +313,10 @@ export type DetailDEffet =
     arme?: ObjetTenu;
     /** Le lieu que l'op vise : son id et son nom à la naissance du fait (le port d'une commission). */
     lieu?: Designe;
-    /** L'individu envers qui le Trait psychologique accordé est tenu. ADE II 31 l.5, ADE II 32 l.5 ; VDM 63 l.80 */
+    /** L'individu envers qui le Trait psychologique accordé est tenu. ADE II 31 l.5, ADE II 32 l.5 ; VDM 63 l.78 */
     envers?: Designe;
   }
-  /** Un effet actif qui prend fin (valeur −1) ou est prolongé (valeur 0, `duree`). LDB 47 l.311 */
+  /** Un effet actif qui prend fin (valeur −1) ou est prolongé (valeur 0, `duree`). LDB 47 l.309 */
   | {
     /** L'effet, nommé comme sa pastille : son libellé et l'entité qui l'a posé. */
     effetActif: SourceDuFait;
@@ -411,11 +411,11 @@ export interface DetailDeMaladie {
   id: string;
   /** Genre `maladie` : ce qui lui arrive, `contractee`, `declaree`, `gangrene`, `guerie`, `aggravee` ou `muee`. LDB 20 l.10-14 */
   issue?: IssueDeMaladie['issue'];
-  /** Les échecs cumulés d'une Gangrène. LDB 20 l.176 */
+  /** Les échecs cumulés d'une Gangrène. LDB 20 l.170 */
   echecs?: number;
-  /** La Localisation perdue à la Gangrène. LDB 20 l.176 */
+  /** La Localisation perdue à la Gangrène. LDB 20 l.170 */
   perdue?: true;
-  /** L'id de la maladie qui la remplace, aggravée ou muée (`maladies.json`). LDB 20 l.200 ; EDOC 052 l.75 */
+  /** L'id de la maladie qui la remplace, aggravée ou muée (`maladies.json`). LDB 20 l.194 ; EDOC 052 l.75 */
   vers?: string;
 }
 
@@ -505,7 +505,7 @@ export interface DetailDAmelioration {
 }
 
 /**
- * Le détail d'une conséquence de genre `designation`. LDB 09 l.34-44 ; LDB 46 l.116 ; VDM 63 l.80
+ * Le détail d'une conséquence de genre `designation`. LDB 09 l.34-44 ; LDB 46 l.116 ; VDM 63 l.78
  */
 export interface DetailDeDesignation {
   /** Ce que la cible désigne : l'option d'un emplacement de carrière (`creneau`, sa Compétence ou son Talent), le Sort

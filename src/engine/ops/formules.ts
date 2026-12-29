@@ -142,7 +142,7 @@ export type FormuleDe<J> =
 
 /** Le contenu lu sur la CIBLE de l'op, et non sur le lanceur : un terme d'application, admis dans la seule grammaire
  *  avec jet (la cible n'est connue qu'à l'application). Évalué sans cible, il lève (`cibleNonLiee`). #6215 ;
- *  ISS 09 l.49 ; VDM 57 l.101 ; LDB 48 l.353 */
+ *  ISS 09 l.49 ; VDM 57 l.101 ; LDB 48 l.351 */
 export type SurLaCible<J> = [J] extends [never] ? never : { surLaCible: FormuleDe<J> };
 
 /** Quantité résolue à l'application : littéral, « (Bonus de X) », « (X) », dés, terme de jet. */
@@ -199,7 +199,7 @@ export function isValidFormula(f: unknown): f is Formula {
 }
 
 /** Fenêtre d'une dépense de Point de Détermination sur l'État que porte une op `condition` PASSIVE, distincte de la durée
- *  de l'État posé (`durationRounds`/`durationMinutes`/`durationHours`). LDB 16 l.117 ; LDB 17 l.61 ; LDB 20 l.170, l.188 */
+ *  de l'État posé (`durationRounds`/`durationMinutes`/`durationHours`). LDB 16 l.117 ; LDB 17 l.61 ; LDB 20 l.164, l.182 */
 export type ResolveWindow = z.output<typeof fenetreDeDeterminationSchema>;
 
 /** Résout la fenêtre ci-dessus en `Duration` sous `cat`, `undefined` pour un refus. PURE (`now` injecté). */

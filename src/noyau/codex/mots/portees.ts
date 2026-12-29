@@ -81,7 +81,7 @@ export function enversLisible(envers: EnversDuPassifDArme | undefined, cat: Cata
 }
 
 /** Les temps que dit une op `contractDisease` : ce dont elle prolonge la maladie, ou l'incubation et la Durée qu'elle lui
- *  donne ; vide quand ce sont ceux de la maladie. LDB 20 l.27, l.200 */
+ *  donne ; vide quand ce sont ceux de la maladie. LDB 20 l.27, l.194 */
 export function tempsDeLaMaladieDite({ contraction, incubation, duration }: Extract<GameOp, { op: 'contractDisease' }>): string {
   if (contraction === false) return duration ? formatDiseaseTime(duration) : '';
   return [

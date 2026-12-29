@@ -107,7 +107,7 @@ type TranslationDeFormation = { mobile: Combatant; depart: NonNullable<Combatant
  *  arrive au coin nord-ouest de ses cases portées, un cavalier sur sa monture (`mountId`) ; un corps que la scène
  *  porte (`porteParLaScene`) ne se porte pas. ADE II 29 l.149 ; MDG 59-70. */
 export function planifierTranslationFormation(combatants: Combatant[], scene: Scene | null | undefined, ids: Iterable<string>): (carte: CarteDeCases) => TranslationDeFormation[] | null {
-  // Les corps qu'un mobile emmène partent avec lui (`corpsEntraines`). LDB 14 l.177 ; VDM 27 l.67
+  // Les corps qu'un mobile emmène partent avec lui (`corpsEntraines`). LDB 14 l.177 ; VDM 27 l.65
   const corps = [...new Set(ids)].flatMap((id) => {
     const c = combatants.find((x) => x.id === id);
     return c ? corpsEntraines({ combatants }, c) : [];
@@ -183,7 +183,7 @@ export function poserLAltitude(combatants: readonly Combatant[], vehicule: Comba
 }
 
 /** Le contexte d'un Test de `de` envers `vers` : `contexte` quand la même coque de `combatants` les porte, sinon aucun.
- *  MDG 41 l.91, l.103 */
+ *  MDG 41 l.89, l.101 */
 export function contexteDeBord(combatants: Combatant[], de: string, vers: string, contexte: 'equipage' | 'apaiserLEquipage'): { contexte?: ContexteDeTest } {
   const coque = shipOfCrew(combatants, de);
   return coque?.crewIds?.includes(vers) ? { contexte } : {};

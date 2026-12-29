@@ -122,7 +122,7 @@ export function jouerLesOpsDuDe(get: Get, set: SetFn, caster: Combatant, suites:
 }
 
 /** Le Domaine que lisent les rangées à `domainTable` du contrecoup `ctx` de `caster` : celui où il lance le Sort. VDM 10 l.239 ;
- *  LDB 47 l.309 */
+ *  LDB 47 l.307 */
 export function domaineDuContrecoup(caster: Combatant, ctx: Pick<PendingMiscastStep, 'sort'>, cat: Catalogue): string | undefined {
   const sort = ctx.sort && entreeDe('spells', ctx.sort, cat);
   return sort ? domaineDuLancement(caster, sort, cat) : undefined;

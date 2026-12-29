@@ -1,7 +1,7 @@
 /**
  * LES NAISSANCES D'UNE SCÈNE (#7589) : à la première entrée du groupe, les dés de la fiche de chaque PNJ passent par la
  * porte. Sans siège qui les fixe, rien ne s'ouvre et les fiches sont celles de la graine ; sinon, une face posée est celle de
- * la fiche partout où la partie la lit. LDB 76 ; LDB 77 l.85 ; LDB 06 l.385-452
+ * la fiche partout où la partie la lit. LDB 76 ; LDB 77 l.83 ; LDB 06 l.385-452
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

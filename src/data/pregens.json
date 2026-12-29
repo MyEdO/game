@@ -22,7 +22,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 115,
-      "note": "EDOC 145 l.498"
+      "note": "EDOC 145 l.496"
     },
     "species": {
       "id": "halflings"
@@ -224,7 +224,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 117,
-      "note": "EDOC 145 l.641"
+      "note": "EDOC 145 l.639"
     },
     "species": {
       "id": "humains-reiklander"
@@ -425,7 +425,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 119,
-      "note": "EDOC 145 l.793"
+      "note": "EDOC 145 l.791"
     },
     "species": {
       "id": "humains-reiklander"
@@ -588,7 +588,7 @@
         }
       }
     },
-    "maison": "Un composant pour la « Besace contenant des ingrédients de sorts » (EDOC 145 l.730) : Wanda ne connaît que de la Magie mineure, sans composant (arbitrage du 2026-11-16) ; le composant attend le premier Sort d'Arcane qu'elle apprend. Valeur d'adaptation du ticket #4132 (https://github.com/MyEdO/game/issues/4132)."
+    "maison": "Un composant pour la « Besace contenant des ingrédients de sorts » (EDOC 145 l.728) : Wanda ne connaît que de la Magie mineure, sans composant (arbitrage du 2026-11-16) ; le composant attend le premier Sort d'Arcane qu'elle apprend. Valeur d'adaptation du ticket #4132 (https://github.com/MyEdO/game/issues/4132)."
   },
   {
     "id": "johann-dassbut",
@@ -613,7 +613,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 121,
-      "note": "EDOC 145 l.941"
+      "note": "EDOC 145 l.939"
     },
     "species": {
       "id": "humains-reiklander"
@@ -785,7 +785,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 123,
-      "note": "EDOC 145 l.1104"
+      "note": "EDOC 145 l.1102"
     },
     "species": {
       "id": "elfes-sylvains"
@@ -974,7 +974,7 @@
           "b0": 0,
           "finSec": "historique",
           "finSecOcc": 6,
-          "b1": 2,
+          "b1": 1,
           "sum": "67754302297addf1"
         }
       ]
@@ -982,7 +982,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 125,
-      "note": "EDOC 145 l.1261"
+      "note": "EDOC 145 l.1259"
     },
     "species": {
       "id": "humains-reiklander"
@@ -2849,7 +2849,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 133,
-      "note": "ZI 52 l.889"
+      "note": "ZI 52 l.881"
     },
     "species": {
       "id": "humains-reiklander"

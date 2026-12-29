@@ -263,7 +263,7 @@ const ciblesDesOptions = (spell: Pick<SpellData, 'surincantation'>) => (spell.su
 const filtresDesOptions = (spell: Pick<SpellData, 'surincantation'>): Condition[] => ciblesDesOptions(spell).flatMap((c) => filtreDeCiblesDuSort(c) ?? []);
 
 /** Le refus de viser `cible` d'un Sort dont la Cible est une bête du lanceur, un navire, un décor ou des cibles à filtre (`SpellTarget`), que
- *  la Cible d'une de ses options admet aussi ; aucun autre Sort ne la refuse. VDM 11 l.73 ; MDG 50 l.33 ; Lustria 53 l.151 ; VDM 63 l.166-168 */
+ *  la Cible d'une de ses options admet aussi ; aucun autre Sort ne la refuse. VDM 11 l.73 ; MDG 50 l.33 ; Lustria 53 l.151 ; VDM 63 l.164-166 */
 export function refusDeLaCibleNommee(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Combatant, spell: Pick<SpellData, 'id' | 'target' | 'effects' | 'surincantation'>, cible: Combatant): RaisonDuRefus | null {
   const { target } = spell;
   if (target?.kind === 'bete') {
@@ -375,7 +375,7 @@ export function castRefused(get: Get, set: SetFn, actor: Combatant, raison: Rais
  *  (`evaluateMissile`). Lu par `lancerLIncantation` et le flux `incantation` (relance, dé saisi, Résilience, +1 DR), et
  *  avant le dé (`jete` faux : les seuls Vents que `lanceur` a perçus, `ventsAnnonces`) par l'aperçu (`previewCast`) et l'estimation de
  *  l'IA (`buildAiInput`).
- *  LDB 43 l.145 ; LDB 48 l.203, l.688 ; LDB 40 l.40-42 ; LDB 46 l.182-192 ; LDB 47 l.28 ; CRB 024 l.58-63 ; CRB 115 l.174 */
+ *  LDB 43 l.145 ; LDB 48 l.201, l.686 ; LDB 40 l.40-42 ; LDB 46 l.182-192 ; LDB 47 l.28 ; CRB 024 l.58-63 ; CRB 115 l.174 */
 export function jetNaturelDIncantation(
   s: Jeu, p: Pick<IncantationEnCours, 'zone' | 'missile' | 'discreet' | 'vents' | 'rituel'>, lanceur: Combatant, cible: Combatant, spell: SpellLike, cat: Catalogue, jete = true,
 ): { difficulty: Difficulty; extraMod: number; mods: ModLine[]; sea: ReturnType<typeof seaMagicContext>; env: MagieDuTest; missile: boolean; soutien?: SupportDetail; sources: readonly LigneDeSource[] } {
@@ -465,8 +465,8 @@ function issueDeLIncantation(s: Jeu & CatalogueDeLaPartie, pc: IncantationEnCour
 
 /** Refus d'incanter `spell`, AVANT toute modale, sinon null — porte UNIQUE de `castSpell` et de
  *  `castZoneSpell` : Sort quand l'Action est due à une Prière (LDB 40 l.71), sort hostile de qui aucune attaque n'est permise (`refusDAttaquer`, CRB 042 l.61), contrecoup bloquant
- *  (« Propos ésotériques », « Vous abusez de ma patience »…, LDB 46/40), Talent de Prière que le lanceur ne possède pas (LDB 10 l.109, l.625), Talent suspendu (CRB 070 l.193), verrou de Péché du
- *  culte lu en DONNÉE (`GodData.sinLocks`, MDG 53 l.5), Sort sans NI chiffré (VDM 12 l.209, l.262, l.360 ; VDM 98 l.37), composant
+ *  (« Propos ésotériques », « Vous abusez de ma patience »…, LDB 46/40), Talent de Prière que le lanceur ne possède pas (LDB 10 l.109, l.623), Talent suspendu (CRB 070 l.193), verrou de Péché du
+ *  culte lu en DONNÉE (`GodData.sinLocks`, MDG 53 l.5), Sort sans NI chiffré (VDM 12 l.207, l.260, l.350 ; VDM 98 l.37), composant
  *  que son Domaine exige (`composant.requis`, CRB 072 l.9), sauf de qui lit le Sort sur l'objet `supportUid` et d'un PNJ, Sort ou
  *  Prière déjà actif (`refusDuSortActif`) ; et la Condition de lancement que le lanceur et le lieu suffisent à juger
  *  (`cibleLue`), sauf d'un Sort qu'il inscrit. */
@@ -589,7 +589,7 @@ export function poseAttendue(s: JeuAvecCatalogue, caster: Combatant, spell: Spel
 
 /** L'option du choix de lancement (`choixDuLancement`) retenue à l'ouverture de l'incantation : la première admise, parmi celles
  *  que son dieu ne réprouve pas tant qu'il en reste (LDB 40 l.25-31), la meilleure
- *  pour un lanceur que le moteur conduit (`meilleureOption`, `meilleurePose`). VDM 57 l.74 ; VDM 45 l.232 */
+ *  pour un lanceur que le moteur conduit (`meilleureOption`, `meilleurePose`). VDM 57 l.74 ; VDM 45 l.230 */
 export function optionDeDepart(s: JeuAvecCatalogue, caster: Combatant, target: Combatant, spell: SpellData): Pick<IncantationEnCours, 'effetAuChoix'> {
   const choix = choixDuLancement(spell.effects), lieu = faitsDuLieu(() => s);
   if (!choix) return {};
@@ -803,7 +803,7 @@ export function ciblesDeLIncantation(s: JeuAvecCatalogue, pc: IncantationEnCours
   return ids.map((id) => actorIn(s, id)).filter((x): x is Combatant => !!x);
 }
 
-/** La portée en cases d'un Sort que son champ Portée ne chiffre pas : celle de son Souffle ; `null` sinon. LDB 47 l.509 ;
+/** La portée en cases d'un Sort que son champ Portée ne chiffre pas : celle de son Souffle ; `null` sinon. LDB 47 l.505 ;
  *  CRB 070 l.443 */
 export const porteePropreDuSort = (caster: Combatant, spell: SortJoue, echelle: Echelle, cat: Catalogue): number | null =>
   spell.breathAttack?.range !== undefined ? porteeEnCases(valeurSansTirage(spell.breathAttack.range, caster, cat), echelle) : null;
@@ -967,8 +967,8 @@ function zoneADeplacerEnPose(s: Pick<Jeu, 'battle' | 'scene'>, deplacee: Pending
 /** La moyenne de `v`. */
 const moyenne = (v: readonly number[]): number => v.reduce((s, x) => s + x, 0) / Math.max(1, v.length);
 
-/** Les zones du Sort `deplacee` se déplacent d'un même pas, la première sur `pt`, chacune sur la carte. LDB 47 l.160 ; LDB 48 l.100 ;
- *  LRCC 23 l.269 ; VDM 45 l.169 */
+/** Les zones du Sort `deplacee` se déplacent d'un même pas, la première sur `pt`, chacune sur la carte. LDB 47 l.158 ; LDB 48 l.100 ;
+ *  LRCC 23 l.269 ; VDM 45 l.167 */
 export function deplacerLesZones(get: Get, set: SetFn, deplacee: PendingZoneADeplacer, pt: Pt): EntreeDuJournal[] {
   const { battle, scene } = get();
   const origine = inBattleId(battle, deplacee.casterId)?.pos;
@@ -1160,7 +1160,7 @@ function occupantsVises(
 }
 
 /** Le Sort `spell` vise-t-il `c`, à la Condition `affects` de sa Zone (`SpellTarget`) ou de son choix de cibles ? Sans elle, tous.
- *  Le DR confronté est celui que SUBIT `c`. LDB 47 l.28 ; LDB 85 l.302 ; LDB 10 l.1026 */
+ *  Le DR confronté est celui que SUBIT `c`. LDB 47 l.28 ; LDB 85 l.302 ; LDB 10 l.1022 */
 export function viseParLeSort(
   caster: Combatant, c: Combatant, spell: SortJoue, choixDeCibles: string | undefined, ctx: { now?: number; sl: number; resistance?: number; centreDeZone?: PoseDeZone['centre'] }, cat: Catalogue, lieu?: ReturnType<typeof faitsDuLieu>,
 ): boolean {
@@ -1370,7 +1370,7 @@ function aPorteeDuLanceur(get: Get, caster: Combatant, spell: SortJoue, pasDePor
 let toucheDeLaReprise: Parameters<typeof suiteALaTouche>[1] | null = null;
 
 /** Joue `reprise` de l'étape `step` ; close, sa touche de Projectile écrit ses Blessures dans la suite du Flow qui l'a émise
- *  (`suiteALaTouche`). Ré-entrante. LDB 48 l.43 ; VDM 63 l.305 */
+ *  (`suiteALaTouche`). Ré-entrante. LDB 48 l.43 ; VDM 63 l.301 */
 export function rendreLaTouche(step: CascadeStep, reprise: () => ReturnType<CascadeApplier>): ReturnType<CascadeApplier> {
   const avant = toucheDeLaReprise;
   toucheDeLaReprise = {};
@@ -1400,7 +1400,7 @@ function occupantsDeLaPose(get: Get, pose: PoseCouverte, sauf: readonly Combatan
 }
 
 /** Les autres cibles de la Zone centrée en `centre`, ou de celle de `voisins.metres`, tout camp, que ses `voisins` admettent (`parmi`),
- *  hors du lanceur que le Sort exclut. LDB 48 l.252 ; CRB 071 l.207 ; HEPG 45 l.135 */
+ *  hors du lanceur que le Sort exclut. LDB 48 l.250 ; CRB 071 l.207 ; HEPG 45 l.135 */
 export function voisinsDeLaZone(get: Get, caster: Combatant, spell: SortJoue, centre: PoseDeZone['centre'] | undefined, frappees: readonly Combatant[], paliers: number): Combatant[] {
   const { target, voisins } = spell;
   const aire = target?.kind === 'area' ? target : undefined;
@@ -1435,7 +1435,7 @@ export function poserLaZoneDuSort(
   placeSpellZone(get, set, caster, pose, spell, zones.map((pz) => ({ pz, vortex: vortexDe(pz.vortex) })), opts.drs, dureeDeLaZone(spell, duree), logLines, opts.jet);
 }
 
-/** LDB 47 l.15, l.28 ; LDB 48 l.252, l.284. */
+/** LDB 47 l.15, l.28 ; LDB 48 l.250, l.282. */
 function placeSpellZone(
   get: Get,
   set: SetFn,
@@ -1453,7 +1453,7 @@ function placeSpellZone(
   for (const { pz, vortex } of zones) {
     const nombre = pz.count === undefined ? 1 : Math.max(1, Math.floor(valeurSansTirage(pz.count, caster, catalogue)));
     for (let n = 0; n < nombre; n++) placeZoneFromOp(get, set, caster, n ? poseVoisine(pose, n, scene) : pose, pz, spell.label, duration, drs, logLines, source,
-      spell.domain?.id, spell.missile && jet !== undefined ? hitLocationByShape(reverseRoll(jet), undefined, catalogue) : undefined, vortex); // LDB 46 l.104 ; LDB 48 l.286
+      spell.domain?.id, spell.missile && jet !== undefined ? hitLocationByShape(reverseRoll(jet), undefined, catalogue) : undefined, vortex); // LDB 46 l.104 ; LDB 48 l.284
     if (nombre > 1 && get().battle && !aiDriven(get(), caster)) {
       const deplacee = { spellId: spell.id, casterId: caster.id }, seconde = zonesDuLancer(get().battle, deplacee)[1]?.id;
       if (seconde !== undefined) set({ pendingZoneADeplacer: { ...deplacee, zoneId: seconde } });
@@ -1462,7 +1462,7 @@ function placeSpellZone(
 }
 
 /** Pose ce que touche le lancer `lancer` après le Sort : ses vortex, son impact différé au point `centre`, ou les groupes que le lanceur
- *  désigne. VDM 10 l.78 ; VDM 45 l.232 ; LDB 48 l.147 */
+ *  désigne. VDM 10 l.78 ; VDM 45 l.230 ; LDB 48 l.147 */
 export function poserApresLeLancer(get: Get, set: SetFn, caster: Combatant, lancer: LancerDuSort, paliers: { zone: number; range: number }, centre: PoseDeZone['centre'] | undefined, logLines: EntreeDuJournal[]): void {
   if (vortexDuSort(lancer.spell.effects)) poserLesVortex(get, set, caster, lancer, paliers.zone, centre, logLines);
   else if (lancer.spell.impactDiffere) poserLImpact(get, set, caster, lancer, paliers.zone, centre, logLines);
@@ -1470,7 +1470,7 @@ export function poserApresLeLancer(get: Get, set: SetFn, caster: Combatant, lanc
 }
 
 /** Fait désigner au lanceur les groupes du lancer `lancer` (`groupesDuSort`), chacun la Zone d'Effet autour d'une cible à portée,
- *  par la répartition (`jouerLaRepartition`). VDM 45 l.232 */
+ *  par la répartition (`jouerLaRepartition`). VDM 45 l.230 */
 function designerLesGroupes(get: Get, set: SetFn, caster: Combatant, lancer: LancerDuSort, paliers: { zone: number; range: number }, logLines: EntreeDuJournal[]): void {
   const { spell, res } = lancer;
   const { catalogue: cat, battle, scene } = get();

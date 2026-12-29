@@ -16,7 +16,7 @@ import type { EntreeDuJournal } from './journal';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
-/** Une main porte-t-elle un contenant d'eau (Outre à eau, LDB 64 l.35 / Seau, LDB 67 l.59) ? Capacité par-OBJET
+/** Une main porte-t-elle un contenant d'eau (Outre à eau, LDB 64 l.33 / Seau, LDB 67 l.59) ? Capacité par-OBJET
  *  `waterContainer`, NON gatée sur le port — on le sort du sac pour asperger, comme `isRation`
  *  (`engine/provisions.ts`). Gate de l'Action « Asperger d'eau » (#497). */
 export function hasWaterContainer(c: Combatant): boolean {
@@ -95,7 +95,7 @@ export function suffocationTick(c: Combatant, cat: Catalogue = catalogueDuProces
   return lines;
 }
 
-/** Rend l'air à `c`, que `source` étouffait. Mute `c`. AA 83 l.92 ; LDB 18 l.342-344 */
+/** Rend l'air à `c`, que `source` étouffait. Mute `c`. AA 83 l.90 ; LDB 18 l.342-344 */
 export function reprendreSonSouffle(c: Combatant, source: EffectSource): void {
   c.activeEffects = c.activeEffects?.filter((e) => !(e.suffocates && memeSource(effectRef(e), effectRef({ source }))));
   if (hasActiveFlag(c, 'suffocates')) return;

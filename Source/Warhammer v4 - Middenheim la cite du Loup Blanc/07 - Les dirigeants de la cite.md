@@ -89,9 +89,7 @@ Luigi Pavarotti est le médecin de la cour. Ce Tiléen plus grand que nature se 
 
 ### DES GOÛTS DISPENDIEUX
 
-Les Middenheimers répètent à qui veut l'entendre qu'ils ne partagent pas la passion des Altdorfers pour le luxe et les aliments raffinés, mais les courtisans du Graf s'intéressent tout de même à la mode et aux tendances qui émergent de la cour de Karl Franz. Ils demandent constamment de recevoir les tissus les plus récents, les nouvelles épices et les derniers mets délicats, sans oublier les ragots les plus croustillants du moment. Les Personnages qui viennent du sud, en particulier ceux qui possèdent le Talent *Baratiner*, pourront trouver un auditoire captif, à condition d'avoir une histoire convaincante à raconter. De même, les marchands avec assez d'audace et de bagout pourront persuader l'un des chefs de Bettie Vertebutte que leur cargaison
-
-d'oreilles de mouton salées (achetées pour une bouchée de pain à Delbren) connait un succès spectaculaire dans les établissements les plus sophistiqués d'Altdorf.
+Les Middenheimers répètent à qui veut l'entendre qu'ils ne partagent pas la passion des Altdorfers pour le luxe et les aliments raffinés, mais les courtisans du Graf s'intéressent tout de même à la mode et aux tendances qui émergent de la cour de Karl Franz. Ils demandent constamment de recevoir les tissus les plus récents, les nouvelles épices et les derniers mets délicats, sans oublier les ragots les plus croustillants du moment. Les Personnages qui viennent du sud, en particulier ceux qui possèdent le Talent *Baratiner*, pourront trouver un auditoire captif, à condition d'avoir une histoire convaincante à raconter. De même, les marchands avec assez d'audace et de bagout pourront persuader l'un des chefs de Bettie Vertebutte que leur cargaison d'oreilles de mouton salées (achetées pour une bouchée de pain à Delbren) connait un succès spectaculaire dans les établissements les plus sophistiqués d'Altdorf.
 
 ### **Bettie Vertebutte — Chef de cuisine**
 
@@ -199,9 +197,7 @@ Les trois Seigneurs des Lois ont beaucoup d'influence à la cour du Graf. Si vou
 
 Cependant, les Seigneurs des Lois sont aussi d'excellents points de départ pour les aventures. Il est possible qu'un groupe de mercenaires « entreprenants » de passage à Middenheim se mette la justice à dos, et les Seigneurs des Lois disposent d'une grande autonomie dans les sanctions qu'ils infligent aux fauteurs de troubles et autres délinquants. Les Personnages peuvent ainsi être forcés d'accomplir différentes tâches pénibles ou tout simplement impossibles, par exemple retrouver la trace d'agents notoires des Petits Rois ou bien patrouiller les égouts pour enquêter sur l'existence supposée d'hommes-bêtes à tête de rat.
 
-Les Personnages plus portés sur les compétences sociales pourraient se retrouver impliqués dans la lutte de pouvoir politique qui émerge entre les trois Seigneurs des Lois. Comme le veut la tradition, les Seigneurs des Lois restent unis face au Graf, mais les désaccords sont monnaie courante au sein de leur triumvirat. Un Seigneur des Lois pourrait ainsi demander à un Personnage discret d'enquêter sur l'un de ses confrères qu'il soupçonne de corruption. On raconte même que les sinistres
-
-cultes des Puissances de la Ruine auraient réussi à séduire un ou plusieurs des Seigneurs des Lois, mais ce ne sont sans doute que d'infâmes ragots...
+Les Personnages plus portés sur les compétences sociales pourraient se retrouver impliqués dans la lutte de pouvoir politique qui émerge entre les trois Seigneurs des Lois. Comme le veut la tradition, les Seigneurs des Lois restent unis face au Graf, mais les désaccords sont monnaie courante au sein de leur triumvirat. Un Seigneur des Lois pourrait ainsi demander à un Personnage discret d'enquêter sur l'un de ses confrères qu'il soupçonne de corruption. On raconte même que les sinistres cultes des Puissances de la Ruine auraient réussi à séduire un ou plusieurs des Seigneurs des Lois, mais ce ne sont sans doute que d'infâmes ragots...
 
 ### **Les Burgerlich Komissionen**
 

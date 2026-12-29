@@ -39,7 +39,7 @@ export type AttackTrigger = ManeuverDef['activation'];
  *  `maneuvers.json` ne le porte. */
 export interface EtatDeComposition {
   enjeu?: Record<string, string>;
-  /** Traits que confère l'attaque (`TraitPose.confere`). ZI 15 l.19, l.21 */
+  /** Traits que confère l'attaque (`TraitPose.confere`). ZI 15 l.19 */
   confere?: TraitInstance[];
   /** Ce que dure la fumée ; absent, le Bonus d'Endurance de l'attaquant. LDB 85 l.329 ; CRB 070 l.453 */
   roundsDeFumee?: number;
@@ -202,7 +202,7 @@ export function souffleDuType(
 
 /** La manœuvre que l'instance tire d'un octroi : composée avec son Type quand le Trait prend un Type de
  *  Souffle pour argument, avec la Portée en mètres que l'instance porte entre parenthèses, et avec les Traits que
- *  l'instance confère. LDB 85 l.322 ; LDB 85 l.213 ; ZI 15 l.19, l.21 */
+ *  l'instance confère. LDB 85 l.322 ; LDB 85 l.213 ; ZI 15 l.19 */
 function manoeuvreDeLInstance(id: string, inst: TraitInstance, trait: TraitData, cat: Catalogue): ManoeuvreComposee | undefined {
   const def = entreeDe('maneuvers', id, cat);
   if (!def) return undefined;

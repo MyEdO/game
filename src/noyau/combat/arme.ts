@@ -202,7 +202,7 @@ export function manoeuvreOfferte(s: Jeu & Partial<CatalogueDeLaPartie>): ReturnT
   return manoeuvresAccordees(attaquant, cat).find(({ def }) => def.ciblage === arme.type && def.surLAttaque && ouverte[def.surLAttaque.apres]);
 }
 
-/** L'arme `w` de la 2ᵉ frappe du Maniement de deux armes, dans la main secondaire. LDB 10 l.765-773 ; DPG 34 l.45 */
+/** L'arme `w` de la 2ᵉ frappe du Maniement de deux armes, dans la main secondaire. LDB 10 l.761-769 ; DPG 34 l.45 */
 export const enSecondeMain = (w: Weapon): Weapon => ({ ...w, hand: 'secondaire', desDeuxArmes: true });
 
 /** Arme de l'attaque gratuite de créature `maneuverId` de `attacker` : celle du jet piloté
@@ -251,7 +251,7 @@ export function firedWeapon(
 }
 
 /** `attacker` tire `w` sans équipe : servants aptes de la pièce qu'il sert (`servingCrewPresent`), sinon lui et ses
- *  alliés au contact (`effectifAuContactParmi`). Faux pour une arme sans `perteSansEquipe`. AA 78 l.15 ; ZI 44 l.57 ;
+ *  alliés au contact (`effectifAuContactParmi`). Faux pour une arme sans `perteSansEquipe`. AA 78 l.15 ; ZI 44 l.55 ;
  *  #4202 */
 export function tireSansEquipe(scene: Scene | null, attacker: Combatant, w: Weapon, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): boolean {
   if (!w.perteSansEquipe) return false;
@@ -279,7 +279,7 @@ export function weaponContextOf(attacker: Combatant, w: Weapon, target: Combatan
     // la capacité de l'arme (`ItemCapabilities.ropeMode`) — jamais un id d'arme en dur.
     harpoonRopeCut: !!opts?.harpoonRopeCut && !!objetSource && itemCapability(objetSource, 'ropeMode'),
     maniement: maniementRetenu(attacker, w, w.hands, cat), // AA 53 l.11 ; AA 59 l.7
-    sansEquipe: !!opts?.sansEquipe, // AA 78 l.15 ; ZI 44 l.57
+    sansEquipe: !!opts?.sansEquipe, // AA 78 l.15 ; ZI 44 l.55
     cible: target, // EER 010 l.539 ; EER 010 l.579 ; EER 093 l.33
     ...ceQueLePorteurChange(attacker, w, target, cat),
   };
@@ -316,14 +316,14 @@ export function refusDuDetourne(get: Get<JeuAvecCatalogue>, attaquant: Combatant
 }
 
 /** Les deux armes de `c` (`paireTenue`), chacune prête (`refusDeLArmeSansCible`) ; `undefined` sans paire.
- *  LDB 10 l.767-773 ; LDB 14 l.136 ; CRB 036 l.209 */
+ *  LDB 10 l.763-769 ; LDB 14 l.136 ; CRB 036 l.209 */
 export function paireDesDeuxArmes(get: Get<JeuAvecCatalogue>, c: Combatant): { principale: Weapon; secondaire: Weapon } | undefined {
   const paire = paireTenue(c, catalogueDu(get()));
   return paire && !refusDeLArmeSansCible(get, c, paire.principale) && !refusDeLArmeSansCible(get, c, paire.secondaire) ? paire : undefined;
 }
 
 /** Les deux armes de la double frappe du Talent de `c` : sa paire (`paireDesDeuxArmes`), sinon l'arme tenue qui compte pour
- *  deux (`compteDouble`), prête. LDB 10 l.767-773 ; DPG 34 l.45 */
+ *  deux (`compteDouble`), prête. LDB 10 l.763-769 ; DPG 34 l.45 */
 export function paireDeLaDoubleFrappe(get: Get<JeuAvecCatalogue>, c: Combatant): { principale: Weapon; secondaire: Weapon } | undefined {
   const cat = catalogueDu(get());
   const double = (w: Weapon): boolean => w.derivedFromItem == null && resolveQualities(w, cat).some((q) => q.caps?.compteDouble) && !refusDeLArmeSansCible(get, c, w);

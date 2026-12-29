@@ -4,9 +4,7 @@
 
 Dans ce contexte, le terme « Structure » désigne tout élément trop grand et trop résistant pour être détruit en effectuant des Tests étendus de Force comme décrit dans le **Livre de Règles WFJDR.** Les Tests de Force sont un bon moyen de déterminer si un Personnage peut enfoncer une porte ou réduire une chaise en miettes. Mais les herses en fer renforcées et les murailles de château sont évidemment conçues pour résister à bien plus de force brute que quelques coups d'épaule résolus.
 
-Les règles pour infliger des Dégâts aux Structures sont similaires sur bien des points à celles pour en infliger aux véhicules et aux navires. Les statistiques en termes de règles des véhicules et des navires les plus répandus sont indiquées ci-dessous. Les règles pour infliger des Dégâts aux Structures pourraient être employées pour définir les Dégâts infligés aux véhicules, mais dans ce cas, mieux vaut utiliser les règles de **L'Ennemi dans l'Ombre - Compagnon** (pour les Dégâts infligés aux véhicules) et de **Mort sur le Reik - Compagnon** 
-
-(pour les Dégâts infligés aux navires).
+Les règles pour infliger des Dégâts aux Structures sont similaires sur bien des points à celles pour en infliger aux véhicules et aux navires. Les statistiques en termes de règles des véhicules et des navires les plus répandus sont indiquées ci-dessous. Les règles pour infliger des Dégâts aux Structures pourraient être employées pour définir les Dégâts infligés aux véhicules, mais dans ce cas, mieux vaut utiliser les règles de **L'Ennemi dans l'Ombre - Compagnon** (pour les Dégâts infligés aux véhicules) et de **Mort sur le Reik - Compagnon** (pour les Dégâts infligés aux navires).
 
 #### **L'ENC et la Limite d'Encombrement**
 

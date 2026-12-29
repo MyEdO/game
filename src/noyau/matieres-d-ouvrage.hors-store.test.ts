@@ -1,6 +1,6 @@
 /**
  * La matière qu'un artisan emploie à un ouvrage (MyEdO/game#738) : la trempe au sang de dragon, les écailles de léviathan
- * et une matière de fixture ; ce que laisse un composant pris sur une dépouille. ZI 48 l.13-23, l.45-67, l.103, ZI 49 l.47
+ * et une matière de fixture ; ce que laisse un composant pris sur une dépouille. ZI 48 l.11-21, l.43-65, l.101, ZI 49 l.45
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -76,7 +76,7 @@ function achever(banc: Banc, ouvrage: string) {
 beforeEach(() => setDesFixes(true));
 afterEach(() => setDesFixes(false));
 
-describe('la trempe au sang de dragon (ZI 48 l.57-67, l.103)', () => {
+describe('la trempe au sang de dragon (ZI 48 l.55-65, l.101)', () => {
   it('s’offre à une arme de corps à corps en métal, ni à un bâton, ni à un arc, ni à une armure', () => {
     const banc = interludeApres([]);
     expect(['arme-simple', 'baton-de-combat', 'arc', 'plastron'].map((o) => offertes(banc, o).includes(TREMPE))).toEqual([true, false, false, false]);
@@ -114,7 +114,7 @@ describe('la trempe au sang de dragon (ZI 48 l.57-67, l.103)', () => {
   });
 });
 
-describe('les plates du léviathan (ZI 48 l.13-23)', () => {
+describe('les plates du léviathan (ZI 48 l.11-21)', () => {
   it('s’offrent aux seules pièces de plates', () => {
     const banc = interludeApres([]);
     expect(['plastron', 'heaume', 'cotte-de-mailles', 'arme-simple'].map((o) => offertes(banc, o).includes(ECAILLES))).toEqual([true, true, false, false]);
@@ -142,7 +142,7 @@ describe('une matière de fixture', () => {
   });
 });
 
-describe('un composant pris de force (ZI 48 l.45-53, ZI 49 l.47)', () => {
+describe('un composant pris de force (ZI 48 l.43-51, ZI 49 l.45)', () => {
   /** Les Qualités de `ouvrage`, fait des pièces de `creature` récoltées, ou reçues autrement. */
   function qualites(ouvrage: string, creature: string, recoltee: boolean): string[] {
     const banc = interludeApres([creature]);
@@ -150,7 +150,7 @@ describe('un composant pris de force (ZI 48 l.45-53, ZI 49 l.47)', () => {
     engager(banc, ouvrage);
     return achever(banc, ouvrage).qualities.map((q) => q.id);
   }
-  it('la lame à poignée en bois de cerf ne se brise pas (ZI 48 l.45)', () => {
+  it('la lame à poignée en bois de cerf ne se brise pas (ZI 48 l.43)', () => {
     const cat = catalogueDuProcessus();
     expect(['lame-a-poignee-en-bois-de-cerf', 'arme-simple'].map((id) => isUnbreakable(itemFromTrappingById(id, idsDeTest)!, cat))).toEqual([true, false]);
   });

@@ -68,7 +68,7 @@ export const REPORT_DE_COMBATTANT = {
   offTerrain: rencontre(POSITION), escalade: rencontre(POSITION), surSesPonts: rencontre(POSITION), size: PERSISTE, footprint: PERSISTE, bodyShape: PERSISTE,
   structureEdge: rencontre(COQUE), conduite: rencontre('allure d’une coque ou d’une monture'), inert: rencontre(COQUE), aTire: rencontre(COQUE), aiControlled: rencontre('pilotage d’un allié PNJ de la rencontre'),
   effondree: rencontre(REGLE), // AA 77 l.35
-  zoneTenue: rencontre(REGLE), // VDM 27 l.114
+  zoneTenue: rencontre(REGLE), // VDM 27 l.112
   causesPeur: PERSISTE, causesTerreur: PERSISTE, psychImmune: PERSISTE,
   psychState: rencontre(REGLE), // LDB 21 l.9
   groups: PERSISTE, aiDoctrine: PERSISTE, psychTraits: PERSISTE, terreursSubies: PERSISTE, traits: PERSISTE, liveTraits: PERSISTE, swarm: PERSISTE,
@@ -99,24 +99,24 @@ export const REPORT_DE_COMBATTANT = {
   ouvrages: PERSISTE, movement: PERSISTE,
   fate: PERSISTE, destinee: PERSISTE, fortune: PERSISTE, resilience: PERSISTE, resolve: PERSISTE, fortuneDeBase: PERSISTE, usagesDeSeance: PERSISTE,
   motivation: PERSISTE, mentions: PERSISTE, entrepriseDeDepart: PERSISTE, star: PERSISTE, details: PERSISTE, criticalWounds: PERSISTE,
-  tookCriticalThisFight: rencontre(REGLE, false), // LDB 20 l.90
+  tookCriticalThisFight: rencontre(REGLE, false), // LDB 20 l.86
   critEntriesSuffered: PERSISTE,
   critiquesEnCours: PERSISTE,
   woundDressed: rencontre(REGLE, false), // LDB 09 l.260
   traumas: PERSISTE, handGates: PERSISTE, corruption: PERSISTE, derniereCorruption: PERSISTE, sortsSubis: PERSISTE, mutations: PERSISTE, damned: PERSISTE, retraite: PERSISTE, nightmares: PERSISTE,
   attenteExposee: rencontre('Une rencontre interrompt la série d’attentes sous le même péril'), // CRB 037 l.55
   cadences: PERSISTE, actesReconnus: PERSISTE, appelsEnAttente: PERSISTE, infractionsConsenties: rencontre(TOUR),
-  blessuresDExposition: PERSISTE, // MSRC 10 l.117
+  blessuresDExposition: PERSISTE, // MSRC 10 l.115
   soinJusqua: PERSISTE, // LDB 43 l.20
   caracteristiquesPerdues: PERSISTE, // LRCC 23 l.303
   recuperationsEnAttente: PERSISTE, // CRB 038 l.13, Tests reportés (#253)
   etapeDeRepos: PERSISTE, // EDOC 053 l.50
-  guerisonDuJour: PERSISTE, // MSRC 10 l.181, l.205
+  guerisonDuJour: PERSISTE, // MSRC 10 l.177, l.201
   plaieOuverte: PERSISTE, infectionsDePlaie: PERSISTE, // CRB 038 l.31, CRB 039 l.175
   diseases: PERSISTE, hunger: PERSISTE, thirst: PERSISTE, trainDeVie: PERSISTE, gitePaye: PERSISTE, maladiesSurvecues: PERSISTE, protectionsDeMaladie: PERSISTE, finsDeSymptome: PERSISTE, residualDiseaseTestMod: PERSISTE, regimeDeBord: PERSISTE,
   diseaseExposure: rencontre(REGLE), // LDB 20 l.25
   corruptionExposure: rencontre(REGLE), // LDB 19 l.40
-  corruptionContenue: rencontre(REGLE), // VDM 27 l.262
+  corruptionContenue: rencontre(REGLE), // VDM 27 l.258
   nextActionPenalty: rencontre(REGLE), // LDB 14 l.26
   loseNextAction: rencontre(REGLE), // LDB 14 l.28
   loseNextMovement: rencontre(REGLE), // LDB 14 l.27
@@ -136,7 +136,7 @@ export const REPORT_DE_COMBATTANT = {
   prieresDeRencontre: { sort: true, entree: {} }, // LDB 41 l.17
   marquesDeDose: PERSISTE, // LDB 72 l.22, l.28
   usagesComptes: PERSISTE, // TOS 21 l.23
-  dosesDuJour: PERSISTE, // MSRC 10 l.55, l.77, l.145
+  dosesDuJour: PERSISTE, // MSRC 10 l.55, l.77, l.141
   dead: PERSISTE, deces: PERSISTE, slainNotified: { sort: true, raison: SUIT_LA_BASCULE }, important: PERSISTE,
   mortNotifiee: { sort: true, raison: SUIT_LA_BASCULE },
   zeroNotifie: { sort: true, raison: SUIT_LA_BASCULE },

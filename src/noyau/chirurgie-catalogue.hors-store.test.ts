@@ -20,7 +20,7 @@ const medecin: MedicNpc = {
   skill: { id: 'guerison', value: 50 }, intBonus: 4, acts: [{ act: 'chirurgie', montant: fromBrass(tarif) }],
 };
 
-// LDB 10 l.184 ; LDB 12 l.172
+// LDB 10 l.182 ; LDB 12 l.172
 it('arme et paie la Chirurgie selon le catalogue de sa partie', () => {
   const bibliotheque = catalogueDuBanc({ 'chirurgie-dr-cible': 7 });
   const stakes = bibliotheque['stakes.json'];

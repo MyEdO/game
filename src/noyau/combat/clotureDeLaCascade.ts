@@ -152,7 +152,7 @@ export const TABLES = {
     },
     /** Le défenseur s'est opposé, ou a renoncé : le coup se résout avec son issue, celui d'une attaque pilotée par le jet qui
      *  l'attend (`openSurfacedDefense`), sinon celui de la machine. Une étape close sans jet n'en porte aucun.
-     *  LDB 13 l.123 ; AA 86 l.83 ; CRB 021 l.592 */
+     *  LDB 13 l.123 ; AA 86 l.79 ; CRB 021 l.592 */
     jetDeDefense: (get, set, step) => {
       const d = defenseDeLEtape(get(), step);
       // Hors bataille, l'assaillant est celui de la série d'attaques subies (`porteurParId`). MDG 79 l.65

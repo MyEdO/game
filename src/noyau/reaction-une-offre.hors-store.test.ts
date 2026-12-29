@@ -1,5 +1,5 @@
 /**
- * Une réaction à Attaque gratuite n'est offerte qu'UNE fois par déclencheur (#3159, LDB 10 l.500) : le bus
+ * Une réaction à Attaque gratuite n'est offerte qu'UNE fois par déclencheur (#3159, LDB 10 l.498) : le bus
  * (`applyEffetDuTraits`) saute tout Flow `flowHasFreeAttack`, `resolveFreeAttacks` en est le seul
  * émetteur et lit la MÊME enveloppe d'effet (`ciblesDeLEffet`), avec l'arme de la touche.
  */

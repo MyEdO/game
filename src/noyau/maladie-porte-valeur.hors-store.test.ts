@@ -168,7 +168,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
       avanceEtapeCascade(banc.getState);
     }
     expect(banc.getState().party[0].diseases?.[0]?.activeDaysElapsed, 'trois journées de cycle traitées').toBe(3);
-    // L'état du héros évolue d'une nuit à l'autre (Malaise → Exténué, LDB 20 l.188 ; Faim, LDB 18 l.340) : seul le dernier
+    // L'état du héros évolue d'une nuit à l'autre (Malaise → Exténué, LDB 20 l.182 ; Faim, LDB 18 l.340) : seul le dernier
     // Test est monté dans l'état observé ici.
     expect(cibles).toHaveLength(3);
     expect(cibles[2]).toBe(clampTarget(cibleDuTest(testValue(banc.getState().party[0], { skill: { id: 'resistance' } }) + modificateurDeDifficulte('intermediaire', '4e'))).target);
@@ -220,7 +220,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
 
   it('B2 — le HARNAIS de test et la NUIT réelle appliquent la MÊME guérison (Exténué collant compris)', () => {
     // `applyDiseaseEnd` est le foyer unique : la fin de Durée retire la maladie ET réconcilie les États
-    // PORTÉS par les passifs de ses symptômes (`LDB 20 l.188`, l'Exténué du Malaise). Un kit qui n'en
+    // PORTÉS par les passifs de ses symptômes (`LDB 20 l.182`, l'Exténué du Malaise). Un kit qui n'en
     // ferait que la moitié mentirait sur ce que la nuit fait — c'est ce que ce test interdit, en
     // comparant les DEUX chemins sur la même fixture.
     const parLeKit = (() => {
@@ -256,6 +256,6 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
     expect(parLeKit.maladies, 'la cure retire la maladie des deux côtés').toBe(0);
     expect(parLaNuit.maladies).toBe(0);
     expect(parLeKit.extenue, 'l’État porté par le passif est réconcilié des DEUX côtés — même foyer').toBe(parLaNuit.extenue);
-    expect(parLaNuit.extenue, 'la guérison retire l’Exténué du malaise (LDB 20 l.188)').toBe(0);
+    expect(parLaNuit.extenue, 'la guérison retire l’Exténué du malaise (LDB 20 l.182)').toBe(0);
   });
 });

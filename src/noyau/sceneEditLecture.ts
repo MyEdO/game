@@ -755,11 +755,11 @@ const APPARENCE_DU_PNJ_DE_CARRIERE: CheminsOfferts = champsDeclares(entityAppear
 /** Les sorts que l'auteur choisit pour un personnage. */
 const SORTS_CHOISIS = ['combat', 'spells'] as const;
 
-/** Les Caractéristiques aléatoires d'un personnage (LDB 77 l.109). */
+/** Les Caractéristiques aléatoires d'un personnage (LDB 77 l.107). */
 const CARACTERISTIQUES_ALEATOIRES = ['combat', 'randomChars'] as const;
 
 /** Les choix que le contexte du personnage `ent` pose à ses Caractéristiques aléatoires : sur la fiche d'un individu
- *  nommé (`ficheNommee`), ceux du nœud, le tirage refusé, sans objet ; `undefined` : ceux du nœud. LDB 77 l.85,
+ *  nommé (`ficheNommee`), ceux du nœud, le tirage refusé, sans objet ; `undefined` : ceux du nœud. LDB 77 l.83,
  *  MyEdO/game#5883 */
 function choixDuTirage(ent: SceneEntity, { projet: { narratif }, catalogue }: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   if (!ficheNommee(ent, presetDuNarratif(narratif), catalogue)) return undefined;

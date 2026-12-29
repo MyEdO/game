@@ -60,9 +60,7 @@ Sendener est une femme brusque et nerveuse aux cheveux argentés, hâtivement at
 
 #### **Une décision difficile**
 
-Les Personnages ont deux jours pour décider d'aider ou non Fassenwütend. S'ils refusent, elle se moque « *Une autre bande de lâches. Très bien.* » Elle engagera des mercenaires pour l'assister, car elle pense que des soldats, quels qu'ils soient, seront inadaptés. Voyez l'encart **Nous ne voulons pas être mêlés à ça**. Si le groupe accepte de l'aider, Fassenwütend explique immédiatement la route à suivre. Ils la retrouveront une bonne heure avant l'aube dans un poste de guet sur la rive sud de la Teufel où ils prendront
-
-en charge le prisonnier, puis escorteront Maurer le long de la rivière, sortiront d'Ubersreik par la porte Ouest, et le mèneront jusqu'aux Jardins de Morr où le billot l'attend. Le Patrouilleur routier acceptera facilement de coucher leur accord par écrit, de le signer et d'y apposer un sceau, si le groupe le demande.
+Les Personnages ont deux jours pour décider d'aider ou non Fassenwütend. S'ils refusent, elle se moque « *Une autre bande de lâches. Très bien.* » Elle engagera des mercenaires pour l'assister, car elle pense que des soldats, quels qu'ils soient, seront inadaptés. Voyez l'encart **Nous ne voulons pas être mêlés à ça**. Si le groupe accepte de l'aider, Fassenwütend explique immédiatement la route à suivre. Ils la retrouveront une bonne heure avant l'aube dans un poste de guet sur la rive sud de la Teufel où ils prendront en charge le prisonnier, puis escorteront Maurer le long de la rivière, sortiront d'Ubersreik par la porte Ouest, et le mèneront jusqu'aux Jardins de Morr où le billot l'attend. Le Patrouilleur routier acceptera facilement de coucher leur accord par écrit, de le signer et d'y apposer un sceau, si le groupe le demande.
 
 ## NOUS NE VOULONS PAS ÊTRE MÊLÉS À ÇA
 

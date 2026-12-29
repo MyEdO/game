@@ -292,7 +292,7 @@ export function parseFiche(relatif, content) {
       exigerChampPourLaPreuve()
       nearestHeading = h[2].trim()
       if (h[1].length === 2) pending = []
-      // Réfs portées par la ligne de heading (`### Racine des Tombes (MSRC 10 l.108-133)`) : rattachées
+      // Réfs portées par la ligne de heading (`### Racine des Tombes (MSRC 10 l.107-129)`) : rattachées
       // au segment que ce heading OUVRE (dans `pending`, consommé par le prochain champ) — jamais au
       // topic précédent (son champ a déjà vidé `pending`). Corrige les topics dont la SEULE réf vit
       // dans leur titre (sinon `refs = []`, « non implémenté » mécanique quel que soit le code).

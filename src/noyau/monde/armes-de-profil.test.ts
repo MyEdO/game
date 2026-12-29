@@ -82,7 +82,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     expect(specialisations.size).toBeGreaterThan(1);
   });
 
-  // Guide de Frenchy, chap. 26, lignes 295, 322, 353, 400, 632, 674, 759, 787, 827 ; LDB 08 l.3600 ; LDB 67 l.5
+  // Guide de Frenchy, chap. 26, lignes 295, 322, 353, 400, 632, 674, 759, 787, 827 ; LDB 08 l.3500 ; LDB 67 l.5
   it.each([
     'herboriste', 'maistre-herboriste', 'rebouteux', 'maitre-des-taillis',
     'druide-de-la-foi-antique', 'haut-druide-de-la-foi-antique',
@@ -228,7 +228,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     expect(modDeTaille(c, { ...dague, sizeFor: undefined })).toBe(-20);
   });
 
-  // ZI 13 l.39 ; ZI 19 l.47-49 ; LDB 62 l.39/125
+  // ZI 13 l.39 ; ZI 19 l.45 ; LDB 62 l.39/125
   it.each([
     ['gobelin-de-la-nuit', 7],
     ['chef-de-meute-du-clan-moulder', 8],
@@ -240,7 +240,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     verifierProfil(armeDuCatalogue(porteur('p-tarix-celui-qui-ecrit'), 'arme-improvisee'), 9, ['inoffensive'], 'Variable');
   });
 
-  it('Lame spectrale du revenant : l’Atout Empaleuse est propre à l’attaque du profil (ZI 44 l.39-41)', () => {
+  it('Lame spectrale du revenant : l’Atout Empaleuse est propre à l’attaque du profil (ZI 44 l.37-39)', () => {
     const lame = armeDuCatalogue(porteur('chevalier-mort-vivant-revenant'), 'arme-simple');
     verifierProfil(lame, 9, ['empaleuse'], 'Moyenne');
     verifierProfil(armeDuCatalogue(porteur('gobelin-de-la-nuit'), 'arme-simple'), 7, [], 'Moyenne');

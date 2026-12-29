@@ -33,9 +33,7 @@ Le sol de cet étage est en parquet. Depuis le haut des marches, on peut voir la
 
 Une plume, un pot d'encre et quelques petits rouleaux de parchemin se trouvent sur le bureau. Le tiroir est fermé à clé et contient un liquide vert sombre et visqueux enfermé dans une fiole rouge vernie (une potion de guérison) accompagnée d'une lettre adressée à Etelka Herzen (*Document 9*).
 
-Si Ernst Heidlemann a rencontré Etelka à Kemperbad au lieu de venir ici (voir le chapitre *Contretemps Imprévus*, p. 24), la lettre
-
-ordonne à Etelka de retrouver Heidlemann à Kemperbad, à la taverne de la Demi-Lune. Cette lettre contient son nom et une description sommaire, ainsi qu'un signe de reconnaissance : elle devra commander un brandy pour ensuite refuser de le boire, en s'écriant qu'il n'est pas bretonnien.
+Si Ernst Heidlemann a rencontré Etelka à Kemperbad au lieu de venir ici (voir le chapitre *Contretemps Imprévus*, p. 24), la lettre ordonne à Etelka de retrouver Heidlemann à Kemperbad, à la taverne de la Demi-Lune. Cette lettre contient son nom et une description sommaire, ainsi qu'un signe de reconnaissance : elle devra commander un brandy pour ensuite refuser de le boire, en s'écriant qu'il n'est pas bretonnien.
 
 **10. Le salon** : Gutbag a investi le salon d'Etelka et l'a mis sens dessus dessous. Les meubles sont sévèrement dégradés, et les décorations ont été mises au sol et piétinées.
 

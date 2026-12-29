@@ -55,9 +55,7 @@ Respectés pour leur Compétence et leur maîtrise du champ de bataille ou mépr
 
 **Compétences :** Athlétisme, Discrétion (Rurale), Escalade, Esquive, Langue (Bataille), Musicien (Cor), Perception, *Projectiles (Arc)*, Résistance, Résistance à l'alcool
 
-**Talents :** Guerrier né, Infatigable, Tir précis, Tir rapide **Possessions :** arc, carquois et 10 flèches, paquetage,
-
-uniforme
+**Talents :** Guerrier né, Infatigable, Tir précis, Tir rapide **Possessions :** arc, carquois et 10 flèches, paquetage, uniforme
 
 #### ② **Archer – Argent 3**
 
@@ -83,9 +81,7 @@ Commandement, Orientation
 
 Voyageur aguerri
 
-**Possessions :** lettres de marque, cheval de guerre léger avec
-
-selle et harnais, insigne de son rang
+**Possessions :** lettres de marque, cheval de guerre léger avec selle et harnais, insigne de son rang
 
 <span id="page-13-0" data-folio="11"></span>Bien que considérés comme quelque peu dépassés par les gens des villes habitués à la poudre noire et aux armures rutilantes, les archers reçoivent plus de considération dans les campagnes, où les paysans les considèrent comme les leurs.
 
@@ -159,9 +155,7 @@ Orientation, Projectiles (Ingénierie)
 
 Voyageur aguerri
 
-**Possessions :** lettre de marque, cheval de guerre léger avec
-
-selle et harnais, insigne de rang
+**Possessions :** lettre de marque, cheval de guerre léger avec selle et harnais, insigne de rang
 
 <span id="page-15-0" data-folio="13"></span>*« Ils sont peu fiables, prétentieux et laissent derrière eux une odeur pestilentielle. Et leurs armes ne valent pas mieux. »*
 
@@ -383,13 +377,9 @@ Soutien de toutes les armées impériales, les hallebardiers se retrouvent dans 
 
 **Compétences :** Charme, Savoir (Guerre)
 
-**Talents :** Exaltant, Orateur, Présence imposante, Voyageur
+**Talents :** Exaltant, Orateur, Présence imposante, Voyageur aguerri
 
-aguerri
-
-**Possessions :** cheval de guerre léger avec selle et harnais,
-
-insigne de rang, lettre de marque
+**Possessions :** cheval de guerre léger avec selle et harnais, insigne de rang, lettre de marque
 
 <span id="page-21-0" data-folio="19"></span>*« La meilleure des manœuvres possibles avec une hallebarde, je l'ai apprise d'un vétéran tiléen. Regardez avec attention. Prenez la pâte, ajoutez la sauce, quelques tronçons de saucisse, un peu de fromage, et placez la lame de votre arme dans le feu, comme ça, quelque minutes jusqu'à ce que la croûte soit brun doré. »*
 

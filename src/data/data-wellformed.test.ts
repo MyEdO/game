@@ -160,8 +160,8 @@ describe('Intégrité des données src/data/*.json', () => {
  * Un État PORTÉ par un canal passif (op `condition` dans `passive`/`passiveBySeverity`/`visiblePassive`)
  * peut venir de N'IMPORTE quel porteur : ce qu'une dépense de Détermination y fait est dit par l'OP
  * elle-même (`resolveWindow`), plus par un drapeau de son porteur. Ce que cette garde tient encore :
- * chaque op porteuse doit déclarer une fenêtre DÉCLARABLE — `'none'` (refus, LDB 20 l.188), une durée
- * authorée (LDB 20 l.170), ou RIEN, auquel cas le défaut de LDB 16 l.117 (un Round) s'applique.
+ * chaque op porteuse doit déclarer une fenêtre DÉCLARABLE — `'none'` (refus, LDB 20 l.182), une durée
+ * authorée (LDB 20 l.164), ou RIEN, auquel cas le défaut de LDB 16 l.117 (un Round) s'applique.
  */
 describe('États portés par un canal PASSIF — la fenêtre de Détermination est DÉCLARABLE (#1599)', () => {
   // Tout canal PASSIF, quel que soit le schéma qui le déclare (`passive`, `passiveBySeverity`,

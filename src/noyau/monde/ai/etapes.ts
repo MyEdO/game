@@ -146,7 +146,7 @@ export interface Choix extends Moyens {
    *  Contact). Null si aucun héros visible → bénéfice marginal contre un mannequin neutre (aiSpellValue). */
   refEnemy: Combatant | null;
   evaluationDuGeste: ReturnType<typeof evaluationDe>;
-  /** Ce que ses effets font à ses invocations, elles comptées des siens. VDM 63 l.153 */
+  /** Ce que ses effets font à ses invocations, elles comptées des siens. VDM 63 l.151 */
   invocations: Combatant[];
   /** Pas menacé au contact avec un repli (LDB 46 l.147), et sans réserve aboutie : elle se lance ou attend, aucune autre
    *  Focalisation ne la remplace (LDB 46 l.133). */
@@ -160,7 +160,7 @@ export interface Choix extends Moyens {
   /** Une action de PRÉPARATION (Focalisation/Recharge) est CHOISIE → on ne lui oppose pas
    *  une APPROCHE de mêlée (le lanceur/tireur reste en place). MÊLÉE reste possible (un acculé se défend). */
   committingPrep: boolean;
-  /** Le geste qui prend l'Action sans gain mesuré, joué faute de mieux. MSRC 10 l.115 */
+  /** Le geste qui prend l'Action sans gain mesuré, joué faute de mieux. MSRC 10 l.113 */
   fauteDeMieux?: EnemyAction;
   /** Un sort offensif se lance ce tour : le lanceur garde sa distance (`positionValue`) et n'approche pas qui il vise de sa place. */
   canCast: boolean;

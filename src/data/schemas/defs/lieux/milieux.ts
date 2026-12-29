@@ -28,7 +28,7 @@ const doc = document(
     /** CRB 032 l.89-95 */
     couvert: enumNomme({ dense: 'Dense', ouvert: 'Découvert' }).optional(),
     voie: ref('voieDeDeplacement').optional(),
-    /** LDB 48 l.700 */
+    /** LDB 48 l.698 */
     bati: z.literal(true).optional(),
   },
   {

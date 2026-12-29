@@ -16,7 +16,7 @@ export const baremeDEmbaucheSchema = nommerChamps(z.strictObject({ daily: moneyS
   source: { label: 'source' },
 });
 
-/** Ce que coûte la nourriture d'une bête que le fourrage ne nourrit pas. AA 70 l.31 */
+/** Ce que coûte la nourriture d'une bête que le fourrage ne nourrit pas. AA 70 l.29 */
 export const pitanceDeBeteSchema = nommerChamps(z.strictObject({ parSemaine: moneySchema, source: sourceRefSchema }), {
   parSemaine: { label: 'coût par semaine' },
   source: { label: 'source' },

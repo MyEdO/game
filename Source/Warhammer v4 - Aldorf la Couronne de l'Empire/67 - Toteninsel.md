@@ -18,9 +18,7 @@ Ce jardin de Morr est entretenu par des acolytes qui effectuent leur dernier ser
 
 <span id="page-201-0" data-folio="199"></span># **Le temple de Morr**
 
-Le temple principal de Morr à Altdorf est la plus grande structure de Toteninsel. C'est un bâtiment en pierre massif, situé juste à côté du cimetière. Les murs en eux-
-
-mêmes ne sont pas décorés, mais les contreforts abritent des gargouilles de toutes tailles et de toutes formes. Des corbeaux se perchent sur leurs têtes et au bout de leurs ailes. Un clocher fuselé s'élance vers le ciel depuis l'arrière de l'édifice. Tous les matins et tous les soirs, les Cloches du deuil sonnent leur glas grave et vibrant, rappelant à tous les habitants d'Altdorf que Morr est éternellement présent.
+Le temple principal de Morr à Altdorf est la plus grande structure de Toteninsel. C'est un bâtiment en pierre massif, situé juste à côté du cimetière. Les murs en eux-mêmes ne sont pas décorés, mais les contreforts abritent des gargouilles de toutes tailles et de toutes formes. Des corbeaux se perchent sur leurs têtes et au bout de leurs ailes. Un clocher fuselé s'élance vers le ciel depuis l'arrière de l'édifice. Tous les matins et tous les soirs, les Cloches du deuil sonnent leur glas grave et vibrant, rappelant à tous les habitants d'Altdorf que Morr est éternellement présent.
 
 Le temple n'est jamais vide, car Altdorf produit un flux continu de cadavres. Des funérailles y ont lieu chaque jour, et les bancs de pierre austères se remplissent alors de pleureurs et de clercs de Morr.
 

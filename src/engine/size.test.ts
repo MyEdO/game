@@ -23,7 +23,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 const CAT = catalogueDuProcessus();
 
-describe('sizeFromProfile — Taille d’un profil : Trait Taille, sinon Talent (LDB 85 l.342-344 ; LDB 10 l.943)', () => {
+describe('sizeFromProfile — Taille d’un profil : Trait Taille, sinon Talent (LDB 85 l.342-344 ; LDB 10 l.939)', () => {
   const tailles: Record<string, SizeCategory> = { petit: 'petite', massif: 'grande' };
   const sizeOf = (id: string): SizeCategory | undefined => tailles[id];
   it('Talent seul : sa Taille', () => {

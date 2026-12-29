@@ -50,10 +50,6 @@ Utilisez le profil suivant pour tout soldat du Guet que les Personnages pourraie
 
 Savoir (Local) 40, Perception 40 **Talents :** Frappe assommante
 
-**Traits :** Arme (Gourdin) +8, Armure 1, Préjugé (Petits
+**Traits :** Arme (Gourdin) +8, Armure 1, Préjugé (Petits malins et têtes brûlées)
 
-malins et têtes brûlées)
-
-**Possessions :** 1 pistole, 1d10 sous, un badge en cuivre, une
-
-lanterne, une veste en cuir, un uniforme
+**Possessions :** 1 pistole, 1d10 sous, un badge en cuivre, une lanterne, une veste en cuir, un uniforme

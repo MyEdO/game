@@ -156,7 +156,7 @@ describe('la prévision d’attaque est ce que la validation applique', () => {
     expect(applique.avantage).toEqual({ adversaires: 1 });
   });
 
-  it('Porte-Bouclier (LDB 10 l.972) : la défense perdue au Bouclier rend ses Niveaux au défenseur', () => {
+  it('Porte-Bouclier (LDB 10 l.968) : la défense perdue au Bouclier rend ses Niveaux au défenseur', () => {
     poserLAttaque(hardi(), brute({ advantage: elanFixe(0), talents: [{ talentId: 'porte-bouclier', times: 2 }], weapons: [SHIELD] }), { ...TOUCHE, parryWeapon: SHIELD });
     const { faits, applique } = preverPuisValider();
     expect(faits.filter((f) => f.genre === 'avantage')).toEqual([
@@ -166,7 +166,7 @@ describe('la prévision d’attaque est ce que la validation applique', () => {
     expect(applique).toEqual(annonces(faits, false));
   });
 
-  it('le vainqueur Distrait ne gagne rien, mais son gain du Round est marqué (LDB 10 l.364)', () => {
+  it('le vainqueur Distrait ne gagne rien, mais son gain du Round est marqué (LDB 10 l.362)', () => {
     poserLAttaque(hardi({ activeEffects: [distraitDeTest(1)] }), brute(), TOUCHE);
     const { faits, applique } = preverPuisValider();
     expect(faits.some((f) => f.genre === 'avantage' && f.cible === 'h1'), 'aucun Avantage gagné').toBe(false);

@@ -112,7 +112,7 @@ import { executantDe } from './activiteConfiee';
 /** Engage un Artisanat : la Compétence Métier du héros (`metierDeLOuvrage`), ou des créateurs d'un artefact
  *  (`rolesDeLArtefact`), matériaux payés avant l'Activité, sauf offerts (`materiauxOfferts`), composants versés (`verserLesComposants`) ; l'engagement n'en consomme aucune (verdict `refusDArtisanat`, que juge le choix `pratiquer`).
  *  Par le Talent `parTalent`, une Activité lui est offerte (`offrirLaConcoction`).
- *  LDB 23 l.74 ; ADE II 21 l.94-98 ; ADE3 11 l.19 ; ZI 48 l.11 ; CRB 021 l.149 */
+ *  LDB 23 l.74 ; ADE II 21 l.94-98 ; ADE3 11 l.19 ; ZI 48 l.9 ; CRB 021 l.149 */
 export function engagerLOuvrage(get: Get, set: Set, heroId: string, def: ActivityDef, c: CompositionDActivite, source: SourceDuFait): void {
   const { atouts, defauts, cibles: { parTalent } } = c;
   const trappingId = garanti(c.ouvrage, heroId, 'ouvrage composé');
@@ -237,7 +237,7 @@ export function perdreLesConcoctions(h: Combatant, cat: Catalogue): Applique {
 }
 
 /** Ce que l'ouvrage retient des `pieces` versées : l'état de la moins bien gardée, et si l'une vient d'une dépouille. Une
- *  pièce qu'aucune récolte ne date est conservée. ZI 46 l.125-137, ZI 47 l.17-35, ZI 48 l.53 */
+ *  pièce qu'aucune récolte ne date est conservée. ZI 46 l.123-135, ZI 47 l.15-33, ZI 48 l.51 */
 function composantVerse(pieces: readonly ItemInstance[]): Pick<NonNullable<OuvrageEnCours['objet']>, 'composant'> {
   if (!pieces.length) return {};
   const etats = pieces.map((p) => p.recolte?.etat ?? 'conserve');
@@ -246,7 +246,7 @@ function composantVerse(pieces: readonly ItemInstance[]): Pick<NonNullable<Ouvra
 }
 
 /** Verse les `composants` d'un ouvrage, des pièces que porte `heroId` (`prisesDesComposants`), sous `source` ; rend ces
- *  pièces et ce qui le dit. ZI 48 l.11 */
+ *  pièces et ce qui le dit. ZI 48 l.9 */
 export function verserLesComposants(get: Get, set: Set, heroId: string, composants: readonly ComposantEssentiel[], source: SourceDuFait): { faits: Applique; pieces: ItemInstance[] } {
   const cat = get().catalogue;
   const faits: Applique = [];
@@ -310,7 +310,7 @@ function livrerLOuvrage(get: Get, set: Set, h: Combatant, uid: string, activite:
 
 /** L'objet de l'ouvrage achevé `ouvrage` de `h` naît chez lui, à ses Atouts et Défauts et à ce que lui laisse son composant, sous l'Activité `activite`, et
  *  l'ouvrage s'éteint ; de son Métier `metier`, aux doses que ses Talents y ajoutent (`dosesEnPlusDeLOuvrage`) ; rend l'objet et la ligne qui le dit.
- *  LDB 23 l.76 ; ADE II 21 l.102 ; ZI 47 l.17-35, ZI 48 l.53 ; CRB 021 l.149, l.482 */
+ *  LDB 23 l.76 ; ADE II 21 l.102 ; ZI 47 l.15-33, ZI 48 l.51 ; CRB 021 l.149, l.482 */
 function naitreLOuvrage(get: Get, { proprietaire: h, ouvrage }: Chantier, activite: EffectSource | undefined, metier: RefDesignee | undefined): { objet: ItemInstance; ligne: EntreeDuJournal } | undefined {
   const cat = get().catalogue;
   const { id, spec, atouts, defauts, composant, concoction, enc } = garanti(ouvrage.objet, h.id, 'objet de l’ouvrage');

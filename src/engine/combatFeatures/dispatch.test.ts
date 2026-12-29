@@ -38,7 +38,7 @@ describe('offHandPenalty (registre de capacités)', () => {
 });
 
 describe('attackModesFor (registre de capacités)', () => {
-  it('héros avec Maniement de deux armes → contient "dual-wield" (LDB 10 l.767-773)', () => {
+  it('héros avec Maniement de deux armes → contient "dual-wield" (LDB 10 l.763-769)', () => {
     expect(attackModesFor(mk([{ name: 'Maniement de deux armes', times: 1 }]), catalogueDesTalents)).toContain('dual-wield');
   });
   it('sans le talent → vide', () => {
@@ -46,7 +46,7 @@ describe('attackModesFor (registre de capacités)', () => {
   });
 });
 
-describe('sourceDeLaCapacite : l’entité qui porte une capacité de combat, par clé (LDB 10 l.344, l.556)', () => {
+describe('sourceDeLaCapacite : l’entité qui porte une capacité de combat, par clé (LDB 10 l.342, l.554)', () => {
   it('chaque porteur rend son Talent pour sa seule capacité ; sans Talent, aucune entité', () => {
     const diction = mk([{ name: 'Diction instinctive', times: 1 }]);
     const harmonie = mk([{ name: 'Harmonisation aethyrique', times: 1 }]);

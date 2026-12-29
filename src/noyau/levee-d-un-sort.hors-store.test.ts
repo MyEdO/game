@@ -1,7 +1,7 @@
 /**
  * Un Sort qui finit finit tout entier, à son échéance, dissipé ou levé par l'op `leverLEffetDurable` : effets, pions
  * d'État, contrecoups d'incantation, zones et créatures partent, sa fin se joue une fois sous son lanceur ; ce que ses
- * effets déclenchés posent sur un tiers finit avec lui. LDB 46 l.96, l.122, l.163 ; LDB 48 l.649 ; LDB 85 l.134
+ * effets déclenchés posent sur un tiers finit avec lui. LDB 46 l.96, l.122, l.163 ; LDB 48 l.647 ; LDB 85 l.134
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { findSpellById, type SpellData } from '../data';
@@ -88,7 +88,7 @@ describe('un Sort finit tout entier, de quelque façon qu’il finisse (LDB 46 l
     expect([stacks(H, COND.extenue), stacks(E, COND.extenue)]).toEqual([1, 0]);
   });
 
-  it.each(FINS.map(([cas, rounds, finir]) => [cas, rounds, finir, cas === 'dissipé' ? 1 : 0] as const))('%s : la fin réservée à la Dissipation (LDB 48 l.649)', (_cas, rounds, finir, joue) => {
+  it.each(FINS.map(([cas, rounds, finir]) => [cas, rounds, finir, cas === 'dissipé' ? 1 : 0] as const))('%s : la fin réservée à la Dissipation (LDB 48 l.647)', (_cas, rounds, finir, joue) => {
     poser(E, [{ op: 'atExpiry', flow: effet('target', EXTENUE), surDissipation: true }], rounds);
     finir();
     expect(stacks(E, COND.extenue)).toBe(joue);

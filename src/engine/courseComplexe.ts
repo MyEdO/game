@@ -1,7 +1,7 @@
 /**
  * LES RÈGLES PURES DE LA POURSUITE COMPLEXE : la position de chaque coureur en points de Distance, ce que son Test lui fait
  * parcourir, les Obstacles de sa route et l'épuisement. Le tirage, les fenêtres et les conséquences vivent chez
- * `noyau/poursuiteComplexe.ts`. AA 83 l.3-48, AA 83 l.50-125 ; MyEdO/game#451
+ * `noyau/poursuiteComplexe.ts`. AA 83 l.3-48, AA 83 l.50-123 ; MyEdO/game#451
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CourseComplexe, ObstacleDeCourse } from '../data/schemas/grammaire/poursuite';
@@ -28,7 +28,7 @@ export function environnementDe(regle: CourseComplexe, milieux: readonly string[
   return dense ?? garanti(regle.environnements.find((e) => e.evasion === regle.evasionParDefaut), String(regle.evasionParDefaut), 'environnement par défaut');
 }
 
-/** Le DR que lit le tableau de progression, où +0 et −0 ne tiennent pas la même rangée. AA 83 l.29-39, AA 83 l.125 */
+/** Le DR que lit le tableau de progression, où +0 et −0 ne tiennent pas la même rangée. AA 83 l.29-39, AA 83 l.123 */
 export const drDeProgression = ({ success, sl }: Pick<TestResult, 'success' | 'sl'>): number => (sl === 0 && !success ? -1 : sl);
 
 /** La rangée du tableau de progression à `dr`. AA 83 l.29-39 */
@@ -36,7 +36,7 @@ export const rangeeDeProgression = (regle: CourseComplexe, dr: number): CourseCo
   regle.progression.find((r) => r.dr === undefined || dr >= r.dr) ?? regle.progression[regle.progression.length - 1];
 
 /** Les points que couvre en un Round un coureur au Mouvement `mouvement`, à la course ou, une bête `auPas`, à la marche :
- *  au moins 1. AA 83 l.35, AA 83 l.80 ; LDB 15 l.18-31 */
+ *  au moins 1. AA 83 l.35, AA 83 l.78 ; LDB 15 l.18-31 */
 export const pointsParRound = (regle: CourseComplexe, mouvement: number, auPas: boolean): number =>
   Math.max(1, Math.floor((mouvement * (auPas ? 2 : 4)) / regle.metresParPoint));
 
@@ -61,21 +61,21 @@ export function avancerLesCoureurs<P extends PositionsDeCourse>(p: P, ids: reado
   return { ...p, positions, reste };
 }
 
-/** Les rangées d'Obstacle que l'on rencontre aux `milieux`, ou que laisse tomber l'objet `trapping`. AA 83 l.50-98 */
+/** Les rangées d'Obstacle que l'on rencontre aux `milieux`, ou que laisse tomber l'objet `trapping`. AA 83 l.50-96 */
 export const obstaclesPossibles = (regle: CourseComplexe, milieux: readonly string[], cat: Catalogue): ObstacleDeCourse[] =>
   regle.obstacles.filter((o) => !o.objets && (!o.milieux || !milieux.length || trouveDans(milieux, o.milieux, cat)));
 
 /** Le Test de Résistance dû après `foulees` Rounds de course d'affilée ; passé la dernière rangée, elle se répète à chaque
- *  Round. AA 83 l.86-114 */
+ *  Round. AA 83 l.84-112 */
 export function epreuveDEpuisement(tableau: CourseComplexe['epuisement']['aPied'], foulees: number): CourseComplexe['epuisement']['aPied'][number] | undefined {
   const derniere = maxBy(tableau, (r) => r.round)?.item;
   return derniere && foulees > derniere.round ? derniere : tableau.find((r) => r.round === foulees);
 }
 
-/** L'avance d'une rupture par l'Avantage ou l'Esquive ; la Fuite la doit à son Test (`undefined`). AA 83 l.120-125 */
+/** L'avance d'une rupture par l'Avantage ou l'Esquive ; la Fuite la doit à son Test (`undefined`). AA 83 l.118-123 */
 export const avanceDeRuptureComplexe = (r: RuptureDeCombat): number | undefined => (r.voie === 'fuite' ? undefined : r.voie === 'avantage' && r.depense >= 3 ? 2 : 1);
 
-/** Le DR que le coup reçu ajoute au Test de la Fuite. AA 83 l.125 */
+/** Le DR que le coup reçu ajoute au Test de la Fuite. AA 83 l.123 */
 export const DR_DU_COUP_RECU = 2;
 
 /** Les points de départ des coureurs, à `metres` de leur adversaire le plus proche : ceux qui se tiennent à portée du premier

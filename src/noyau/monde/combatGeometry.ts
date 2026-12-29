@@ -113,7 +113,7 @@ export function caseDansLeTerrain(scene: Scene, terrain: string, depuis: Pt, cas
 }
 
 /** Les cases que rien n'ouvre à tous et que `c` foule : celles d'une étendue assez large du terrain qu'une op `offTerrainMod` lui ouvre, et
- *  celles d'un sol de zone que ceux qu'elle concerne sont seuls à fouler. LDB 42 l.33 ; VDM 51 l.156 */
+ *  celles d'un sol de zone que ceux qu'elle concerne sont seuls à fouler. LDB 42 l.33 ; VDM 51 l.154 */
 export function casesOuvertesA(c: Combatant, scene: Scene, zones: readonly BattleZone[], combatants: readonly Combatant[], cat: Catalogue): string[] {
   const bornes = opsDuPorteur(c, 'offTerrainMod', cat).flatMap((o) => (o.etendueMinM === undefined ? [] : [{ terrain: o.terrain.id, min: o.etendueMinM }]));
   const eaux = scene.deplacement === 'libre' ? [] : bornes.flatMap(({ terrain, min }) => scene.layers.flatMap((l) => l.tiles.flatMap((t, i) => {
@@ -131,7 +131,7 @@ export const solsOuvertsA = (c: Combatant, scene: Scene | null, zones: readonly 
 type ZonesPosees = Pick<BattleState, 'zones'> & FilePosee;
 
 /** Les zones de `battle` dont le bord peut arrêter `mover`, et celle que lui fait sa laisse (`Combatant.summon`), autour de son ancre du
- *  moment et à chaque étage : ce qu'il l'a déjà passée l'élargit, il ne s'en éloigne pas davantage. VDM 57 l.197 ; VDM 63 l.67, l.153 */
+ *  moment et à chaque étage : ce qu'il l'a déjà passée l'élargit, il ne s'en éloigne pas davantage. VDM 57 l.197 ; VDM 63 l.65, l.151 */
 function zonesQuiBornent(scene: Scene | null, battle: ZonesPosees, mover: Combatant | undefined): BattleZone[] {
   const zones = zonesEnJeu({ battle }), { laisse, byId = '' } = mover?.summon ?? {};
   const centre = laisse && laisse.sursis === undefined ? laisse.centre ?? inBattleId(battle, byId)?.pos : undefined;
@@ -145,7 +145,7 @@ const tuilesBarrees = (scene: Scene | null, battle: ZonesPosees, mover: Combatan
   casesBarrees(zonesQuiBornent(scene, battle, mover), mover, battle.combatants, scene, cat).flatMap((t) => (t.forme ? [] : [tileKey(t.x, t.y, t.z ?? 0)]));
 
 /** Les corps qui tiennent, au déplacement libre, le bord des barrières de `battle` contre `mover` : le disque entier, ou son pourtour à qui y est
- *  retenu et celui d'une ligne. LDB 48 l.387-393, l.558 */
+ *  retenu et celui d'une ligne. LDB 48 l.385-391, l.556 */
 function corpsDesBarrieres(scene: Scene, battle: ZonesPosees, mover: Combatant, cat: Catalogue): CorpsEnPlace[] {
   const mpt = sceneMetresPerTile(scene), rayonM = rayonDuCorps(mover, mpt, cat);
   return zonesQuiBornent(scene, battle, mover).flatMap((z) => {

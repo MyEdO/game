@@ -134,7 +134,7 @@
       "book": "aux-armes",
       "page": 119
     },
-    "maison": "opacité maison : aucun folio ne déclare une Structure transparente (LDB 14 l.86, LDB 85 l.329). Décision maison déduite d’AA 76 l.58 : une barrière d’enclos se regarde par-dessus, elle ne coupe pas la Ligne de Vue. Elle garde son couvert Intermédiaire (AA 76 l.34) et reste INFRANCHISSABLE. Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : barrière d’enclos tressée, à hauteur d’homme — encombrement d’une créature Grande, jamais celui d’un rempart.",
+    "maison": "opacité maison : aucun folio ne déclare une Structure transparente (LDB 14 l.86, LDB 85 l.329). Décision maison déduite d’AA 76 l.56 : une barrière d’enclos se regarde par-dessus, elle ne coupe pas la Ligne de Vue. Elle garde son couvert Intermédiaire (AA 76 l.32) et reste INFRANCHISSABLE. Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : barrière d’enclos tressée, à hauteur d’homme — encombrement d’une créature Grande, jamais celui d’un rempart.",
     "descRef": {
       "book": "aux-armes",
       "ch": "76",
@@ -168,7 +168,7 @@
       "book": "aux-armes",
       "page": 120
     },
-    "maison": "opacité maison : aucun folio ne déclare une Structure transparente (LDB 14 l.86, LDB 85 l.329). Décision maison déduite d’AA 76 l.62 : on voit à travers une grille. Elle n’a aucune Pénalité de Couvert (N/A, AA 76 l.35) et reste INFRANCHISSABLE une fois baissée. Corps à corps maison (LDB 13 l.114, décision de Clément du 2026-11-13, #4105) : « Non, pas de coup » — baissée, la herse sépare comme la meurtrière, ni mêlée ni Engagement à travers elle ; le tir passe toujours entre les barreaux. Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : grille de fer qui ferme l’entrée principale d’une forteresse, à l’échelle de la porte de ville et du rempart qu’elle défend — Énorme.",
+    "maison": "opacité maison : aucun folio ne déclare une Structure transparente (LDB 14 l.86, LDB 85 l.329). Décision maison déduite d’AA 76 l.60 : on voit à travers une grille. Elle n’a aucune Pénalité de Couvert (N/A, AA 76 l.33) et reste INFRANCHISSABLE une fois baissée. Corps à corps maison (LDB 13 l.114, décision de Clément du 2026-11-13, #4105) : « Non, pas de coup » — baissée, la herse sépare comme la meurtrière, ni mêlée ni Engagement à travers elle ; le tir passe toujours entre les barreaux. Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : grille de fer qui ferme l’entrée principale d’une forteresse, à l’échelle de la porte de ville et du rempart qu’elle défend — Énorme.",
     "descRef": {
       "book": "aux-armes",
       "ch": "76",
@@ -367,7 +367,7 @@
       "book": "aux-armes",
       "page": 120
     },
-    "maison": "opacité maison : aucun folio ne déclare une Structure transparente (LDB 14 l.86, LDB 85 l.329). Arbitrage utilisateur 2026-11-13 (#4105, commentaire 6849608906) : « Le coup passe par-dessus clôture, muret ou bastingage avec le malus de couvert de l'obstacle (-10 à -30) ; fenêtre -30 ; meurtrière : pas de coup. » Le muret se regarde par-dessus, il ne coupe pas la Ligne de Vue. Il garde son couvert Complexe (AA 76 l.41) et reste INFRANCHISSABLE. Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : muret de pierres empilées sans mortier, à hauteur d’appui (Limite d’Encombrement 30) — encombrement d’une créature Grande.",
+    "maison": "opacité maison : aucun folio ne déclare une Structure transparente (LDB 14 l.86, LDB 85 l.329). Arbitrage utilisateur 2026-11-13 (#4105, commentaire 6849608906) : « Le coup passe par-dessus clôture, muret ou bastingage avec le malus de couvert de l'obstacle (-10 à -30) ; fenêtre -30 ; meurtrière : pas de coup. » Le muret se regarde par-dessus, il ne coupe pas la Ligne de Vue. Il garde son couvert Complexe (AA 76 l.39) et reste INFRANCHISSABLE. Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : muret de pierres empilées sans mortier, à hauteur d’appui (Limite d’Encombrement 30) — encombrement d’une créature Grande.",
     "descRef": {
       "book": "aux-armes",
       "ch": "76",
@@ -502,7 +502,7 @@
       "page": 66,
       "note": "MSRC 39 l.101"
     },
-    "maison": "Bonus d’Endurance et Blessures maison (MSRC 39 l.107 n’en donne aucun) : l’Endurance de la Barge moyenne (AA 76 l.30), les Blessures d’une Clôture en clayonnage (AA 76 l.34), pour une section de bordage. Opacité maison : la coque est « surélevée au-dessus du pont, environ à hauteur de taille » (MSRC 39 l.107), on voit et on frappe par-dessus avec son couvert (arbitrage #4105 du 2026-11-13). Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : un bordage à hauteur de taille, Moyenne."
+    "maison": "Bonus d’Endurance et Blessures maison (MSRC 39 l.107 n’en donne aucun) : l’Endurance de la Barge moyenne (AA 76 l.28), les Blessures d’une Clôture en clayonnage (AA 76 l.32), pour une section de bordage. Opacité maison : la coque est « surélevée au-dessus du pont, environ à hauteur de taille » (MSRC 39 l.107), on voit et on frappe par-dessus avec son couvert (arbitrage #4105 du 2026-11-13). Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : un bordage à hauteur de taille, Moyenne."
   },
   {
     "id": "sabord",
@@ -521,7 +521,7 @@
       "page": 99,
       "note": "MDG 56 l.162"
     },
-    "maison": "Bonus d’Endurance et Blessures maison (MDG 56 l.168-170 n’en donne aucun) : ceux d’une Solide porte en bois (AA 76 l.43), une trappe refermable de bordé. Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : une trappe de bordé, Moyenne."
+    "maison": "Bonus d’Endurance et Blessures maison (MDG 56 l.168-170 n’en donne aucun) : ceux d’une Solide porte en bois (AA 76 l.41), une trappe refermable de bordé. Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : une trappe de bordé, Moyenne."
   },
   {
     "id": "murs-blindes",

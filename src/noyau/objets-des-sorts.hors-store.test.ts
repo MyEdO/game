@@ -1,6 +1,6 @@
 /**
  * L'objet que vise un Sort, choisi par le filtre de sa donnée, détruit ou remis en état ; l'objet au prix feint et l'objet
- * rangé hors du monde. VDM 33 l.181, l.258 ; VDM 51 l.240-248 ; ISS 09 l.37-47 ; ISS 13 l.27-45 ; CRB 071 l.444
+ * rangé hors du monde. VDM 33 l.179, l.256 ; VDM 51 l.238-246 ; ISS 09 l.37-47 ; ISS 13 l.27-45 ; CRB 071 l.444
  */
 import { describe, expect, it } from 'vitest';
 import { JEU_DE_TEST_5E, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -87,7 +87,7 @@ function optionsDeLObjet(banc: Banc, cible: string, s: { id: string }, dr = 0): 
 }
 
 describe('`cibleObjet` : le filtre des objets visés', () => {
-  it('la nature, la valeur, la bourse pleine parmi ce qui a de la valeur, elle seule : LDB 47 l.230 ; DSLF 018 l.49', () => {
+  it('la nature, la valeur, la bourse pleine parmi ce qui a de la valeur, elle seule : LDB 47 l.228 ; DSLF 018 l.49', () => {
     const banc = ouvrir([pion('mage', 'heros', 0), pion('a', 'heros', 1, [objet('ration'), objet('vin-bouteille'), objet('epee'), objet('eau'), objet('bourse', { money: { gold: 5, silver: 0, brass: 0 } })])]);
     const uids = (filtre: object) => objetsDuSort(lu(banc, 'mage'), lu(banc, 'a'), FEINTE(filtre), undefined, banc.getState().catalogue).map((o) => o.uid).sort();
     expect(uids({ nature: 'aliment' })).toEqual(['ration']);
@@ -119,7 +119,7 @@ describe('`cibleObjet` : le filtre des objets visés', () => {
     expect([refus('a'), refus('b'), refus()]).toEqual([null, 'conditionDeLancement', 'conditionDeLancement']);
   });
   const garni = () => [objet('epee'), objet('hallebarde'), objet('dague'), objet('sac-a-dos')];
-  it('les possessions, l’Encombrement selon le DR : VDM 33 l.181', () => {
+  it('les possessions, l’Encombrement selon le DR : VDM 33 l.179', () => {
     const banc = ouvrir([pion('mage', 'heros', 0), pion('a', 'heros', 1, garni())]);
     const uids = (dr: number) => objetsDuSort(lu(banc, 'mage'), lu(banc, 'a'), sort(banc, ROUILLE), { drDIncantation: dr }, banc.getState().catalogue).map((o) => o.uid);
     const enc = (id: string) => item(banc, 'a', id)!.enc;
@@ -128,7 +128,7 @@ describe('`cibleObjet` : le filtre des objets visés', () => {
     expect(uids(8)).toContain('hallebarde');
     expect(uids(0)).not.toContain('hallebarde');
   });
-  it('le verre et l’organique : VDM 45 l.179 ; CRB 071 l.444', () => {
+  it('le verre et l’organique : VDM 45 l.177 ; CRB 071 l.444', () => {
     const c = pion('a', 'heros', 1, [objet('miroir-a-main'), objet('bottes'), objet('cape'), objet('dague')]);
     const de = (matiere: 'verre' | 'organique') => objetsVisables(c, { dans: 'possessions', matiere }, catalogueDuJeu5e()).map((x) => x.uid).sort();
     expect([de('verre'), de('organique')]).toEqual([['miroir-a-main'], ['bottes', 'cape']]);
@@ -183,7 +183,7 @@ describe('l’objet visé, détruit ou remis en état', () => {
     draineCascade(banc.getState);
     expect(item(banc, 'a', 'dague')!.destroyed).toBe(true);
   });
-  it('la réparation rend son état d’origine à l’armure usée, puis à l’objet brisé : VDM 33 l.258 ; ISS 09 l.47', () => {
+  it('la réparation rend son état d’origine à l’armure usée, puis à l’objet brisé : VDM 33 l.256 ; ISS 09 l.47', () => {
     const banc = ouvrir([pion('mage', 'heros', 0), pion('a', 'heros', 1, [objet('dague'), objet('plastron', { equipped: true, usure: { corps: 1 } }), objet('epee', { destroyed: true, damageTaken: 2 })]), pion('e', 'ennemi', 9)]);
     const pa = lu(banc, 'a').armour.corps;
     expect(objetsDuSort(lu(banc, 'mage'), lu(banc, 'a'), sort(banc, REMISE), undefined, banc.getState().catalogue).map((o) => o.uid)).toEqual(['epee', 'plastron', 'dague']);
@@ -268,7 +268,7 @@ describe('`prixFeint` : ISS 13 l.37-39', () => {
   });
 });
 
-describe('`horsDuMonde` : VDM 51 l.240-248', () => {
+describe('`horsDuMonde` : VDM 51 l.238-246', () => {
   const HORS = { horsDuMonde: { sort: ROUILLE.id, jusquA: 800 } };
   const range = () => [objet('sac-a-dos', HORS), objet('dague', { ...HORS, inside: 'sac-a-dos' }), objet('epee', HORS), objet('hallebarde')];
   it('ni poids, ni main, ni compte : le reste du sac pèse seul', () => {
@@ -312,7 +312,7 @@ describe('`horsDuMonde` : VDM 51 l.240-248', () => {
     expect(lu(banc, 'a').items!.filter((i) => i.horsDuMonde).map((i) => i.uid)).toEqual(['epee']);
     expect(item(banc, 'a', 'dague')!.inside).toBe('sac-a-dos');
   });
-  it('en combat, l’en sortir coûte l’Action, refusée une fois prise ou hors de son tour : VDM 51 l.246', () => {
+  it('en combat, l’en sortir coûte l’Action, refusée une fois prise ou hors de son tour : VDM 51 l.244', () => {
     const banc = ouvrir([pion('a', 'heros', 0, range()), pion('b', 'heros', 1, [objet('dague', { ...HORS, uid: 'autre' })]), pion('e', 'ennemi', 9)]);
     banc.getState().rangerLObjet('autre' as never, null);
     expect(banc.getState().refus?.raison).toMatchObject({ motif: 'horsDuTour' });
@@ -322,7 +322,7 @@ describe('`horsDuMonde` : VDM 51 l.240-248', () => {
     expect(banc.getState().refus?.raison).toMatchObject({ motif: 'actionSpent' });
     expect(item(banc, 'a', 'sac-a-dos')!.horsDuMonde).toBeDefined();
   });
-  it.each([false, true])('à l’échéance, ce qui y reste est perdu, et le journal le dit (porteur mort %s) : VDM 51 l.248', (mort) => {
+  it.each([false, true])('à l’échéance, ce qui y reste est perdu, et le journal le dit (porteur mort %s) : VDM 51 l.246', (mort) => {
     const banc = ouvrir([{ ...pion('a', 'heros', 0, range()), ...(mort ? { dead: true } : {}) }], false);
     expect(purgeClockEffects(banc.getState, banc.setState)).toEqual([]);
     banc.setState({ gameTime: 800 });

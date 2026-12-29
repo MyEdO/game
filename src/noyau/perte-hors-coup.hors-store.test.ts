@@ -118,7 +118,7 @@ describe.each([['du cœur 4e', {}], ['d’Aux Armes', { 'combat-aa-blessures': '
     expect(excedent.critEntriesSuffered!.map((id) => findCritEntrySuffered(id)?.table), 'à la Localisation Corps').toEqual(['corps']);
   });
 
-  it('maladie, cycle certain (MSRC 55 l.78) : la perte à 0 Blessure', () => {
+  it('maladie, cycle certain (MSRC 55 l.76) : la perte à 0 Blessure', () => {
     const f: Famille = { nom: 'maladie', porteur: { diseases: [VERS_DU_REIK] }, avant: (b) => b.setState({ gameTime: 480, lastUpkeepDay: 0 }), jouer: (b) => { b.getState().avancerLeTemps(MINUTES_PER_DAY); } };
     expect([1, 0].map((pb) => critiques(apres(f, catalogueDuBanc(regles), pb)))).toEqual([0, 1]);
   });
@@ -177,7 +177,7 @@ describe('Oups « vous vous blessez » (LDB 14 l.24)', () => {
   });
 });
 
-describe('la Critique reçue pendant ce combat (LDB 20 l.90)', () => {
+describe('la Critique reçue pendant ce combat (LDB 20 l.86)', () => {
   it.each([[false, undefined], [true, true]] as const)('rencontre engagée %s : marque %s', (engagee, marque) => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() });
     if (engagee) combatReduit(banc, testScene(), [heroDuDuel()], 1);

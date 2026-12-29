@@ -103,14 +103,14 @@ import { fuiteDeLaMontureNonDressee } from './gratuites';
 
 /** La réaction de Porte-bouclier du défenseur `target`, déclarée par le défenseur surfacé, la première du cœur
  *  (`reactionsDuBouclier`) sinon, au bouclier de sa défense (`bouclierDeLaDefense`) ; coût, réserve et défense gagnée
- *  jugés par `applyShieldReaction`, dont elle rend l'issue. AA 86 l.83 ; CRB 021 l.592 ; #1595. */
+ *  jugés par `applyShieldReaction`, dont elle rend l'issue. AA 86 l.79 ; CRB 021 l.592 ; #1595. */
 export function reactionDuDefenseurAuBouclier(get: Get, set: SetFn, attacker: Combatant, target: Combatant, q: QueueDuCoup): ReturnType<typeof applyShieldReaction> {
   const r = reactionDeBouclierDeclaree(get, attacker, target, q);
   return r && applyShieldReaction(get, set, target, attacker, r.reaction, r.bouclier, r.gagnee);
 }
 
 /** La frappe passive due sur ce coup est-elle un choix du défenseur : la Riposte qu'il peut refuser, ou la réaction de
- *  Porte-bouclier en Dégâts ? LDB 10 l.1037 ; AA 86 l.83 ; CRB 021 l.592 */
+ *  Porte-bouclier en Dégâts ? LDB 10 l.1033 ; AA 86 l.79 ; CRB 021 l.592 */
 export function frappePassiveChoisie(get: Get, attacker: Combatant, target: Combatant, q: QueueDuCoup): boolean {
   const cat = get().catalogue;
   if (riposteDeclaree(get, attacker, target, q)) return !!contreSurDefenseGagnee(target, q.res.parryWeapon, cat)?.choisie;
@@ -178,7 +178,7 @@ export function publierLaTransition(set: SetFn, suite:
 
 /**
  * OUVRE LE TOUR de rang `turn`, point UNIQUE des deux ouvertures (`ouvrirLeRound`, `advanceTurn`) : les postures du tour
- * passé de l'actif expirent (Sur la défensive, LDB 13 l.110 ; Maniement de deux armes, LDB 10 l.767-773), ses effets de
+ * passé de l'actif expirent (Sur la défensive, LDB 13 l.110 ; Maniement de deux armes, LDB 10 l.763-769), ses effets de
  * début de tour (`fireTurnStartTriggers`) se jouent, puis tout ce que `loseTurn` lui doit, d'avant ou d'eux (`prendreLesPertes`), se
  * replie dans le budget du tour posé ; son gate d'action (`resolveActGates`, LDB 71 l.35) et ses Tests de repérage
  * (`ouvrirLesReperages`, VDM 75 l.447) se jouent dans ce tour. Rend `false` quand le combat s'achève à l'ouverture.
@@ -601,7 +601,7 @@ export function demandesDeLaCasse(get: Get, casse: PendingCasseDArme): DemandeDe
   return c ? desDeLaMaladresse(get(), c, reprise.weapon, reprise.maladresse, new Map(casse.des), catalogue) : [];
 }
 
-/** Le coût en Avantage de la réaction `kind` que `defender` peut prendre et payer maintenant, 0 sinon. AA 86 l.79, l.83 ;
+/** Le coût en Avantage de la réaction `kind` que `defender` peut prendre et payer maintenant, 0 sinon. AA 86 l.77, l.79 ;
  *  CRB 021 l.592 */
 function coutDeLaReactionDue(get: Get, defender: Combatant, kind: ReactionDeBouclier, parryWeapon: Weapon | undefined, defenseGagnee: boolean): number {
   const { battle, catalogue: cat } = get();
@@ -612,7 +612,7 @@ function coutDeLaReactionDue(get: Get, defender: Combatant, kind: ReactionDeBouc
 }
 
 /**
- * Réaction de Porte-bouclier en défense (AA 86 l.79, l.83 ; CRB 021 l.592). Coût et éligibilité en
+ * Réaction de Porte-bouclier en défense (AA 86 l.77, l.79 ; CRB 021 l.592). Coût et éligibilité en
  * DONNÉE (`shieldReactionCost`), réactions offertes sous le cœur (`reactionsDuBouclier`), sur une défense gagnée
  * (`reactionSurDefenseGagnee`). Débite la réserve et marque la cadence quand la réaction part (`payerLaReaction`) :
  * la poussée s'applique ici, et rend `MAIN_RENDUE` quand une étape attend ; `degats`, la frappe passe par

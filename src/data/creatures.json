@@ -437,7 +437,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 311,
-      "note": "LDB 77 l.31"
+      "note": "LDB 77 l.29"
     },
     "appearance": {
       "species": "halfling"
@@ -633,7 +633,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 311,
-      "note": "LDB 77 l.41"
+      "note": "LDB 77 l.39"
     },
     "appearance": {
       "species": "haut-elfe"
@@ -847,7 +847,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 312,
-        "note": "LDB 77 l.60"
+        "note": "LDB 77 l.58"
       }
     },
     "variants": [
@@ -1497,7 +1497,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Araignée géante des bois, comme la Mangeuse d’hommes de la Drakwald (ZI 46 l.103)."
+      "maison": "Araignée géante des bois, comme la Mangeuse d’hommes de la Drakwald (ZI 46 l.101)."
     },
     "variants": [
       {
@@ -2202,7 +2202,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Bête commune des forêts, comme le Chat sauvage (ZI 46 l.81)."
+      "maison": "Bête commune des forêts, comme le Chat sauvage (ZI 46 l.79)."
     },
     "variants": [
       {
@@ -2442,7 +2442,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Grande bête sauvage que le chasseur rencontre peu, comme le Rhinox (ZI 46 l.112)."
+      "maison": "Grande bête sauvage que le chasseur rencontre peu, comme le Rhinox (ZI 46 l.110)."
     }
   },
   {
@@ -2679,7 +2679,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Vermine de toutes les caves, aussi répandue que le Chat sauvage (ZI 46 l.81)."
+      "maison": "Vermine de toutes les caves, aussi répandue que le Chat sauvage (ZI 46 l.79)."
     },
     "variants": [
       {
@@ -2916,7 +2916,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Bête commune des forêts, comme le Chat sauvage (ZI 46 l.81)."
+      "maison": "Bête commune des forêts, comme le Chat sauvage (ZI 46 l.79)."
     },
     "variants": [
       {
@@ -3156,7 +3156,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Bête des haies et des mares, aussi répandue que le Chat sauvage (ZI 46 l.81)."
+      "maison": "Bête des haies et des mares, aussi répandue que le Chat sauvage (ZI 46 l.79)."
     }
   },
   {
@@ -3279,7 +3279,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre à écailles redouté, comme la Vouivre (ZI 46 l.122)."
+      "maison": "Monstre à écailles redouté, comme la Vouivre (ZI 46 l.120)."
     }
   },
   {
@@ -3398,7 +3398,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des marais, comme le Ver des marais (ZI 46 l.119)."
+      "maison": "Monstre des marais, comme le Ver des marais (ZI 46 l.117)."
     },
     "variants": [
       {
@@ -3603,7 +3603,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 46 l.95)."
+      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 46 l.93)."
     },
     "pitance": {
       "parSemaine": {
@@ -3614,7 +3614,7 @@
       "source": {
         "book": "aux-armes",
         "page": 109,
-        "note": "AA 70 l.31"
+        "note": "AA 70 l.29"
       }
     },
     "variants": [
@@ -3874,7 +3874,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 46 l.88)."
+      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 46 l.86)."
     }
   },
   {
@@ -3976,7 +3976,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des marais, comme le Ver des marais (ZI 46 l.119)."
+      "maison": "Monstre des marais, comme le Ver des marais (ZI 46 l.117)."
     }
   },
   {
@@ -4545,12 +4545,12 @@
       "source": {
         "book": "livre-de-base",
         "page": 321,
-        "note": "LDB 79 l.109"
+        "note": "LDB 79 l.107"
       }
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 46 l.95)."
+      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 46 l.93)."
     }
   },
   {
@@ -4663,7 +4663,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre à écailles redouté, comme la Vouivre (ZI 46 l.122)."
+      "maison": "Monstre à écailles redouté, comme la Vouivre (ZI 46 l.120)."
     },
     "variants": [
       {
@@ -4914,12 +4914,12 @@
       "source": {
         "book": "livre-de-base",
         "page": 322,
-        "note": "LDB 79 l.139"
+        "note": "LDB 79 l.137"
       }
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du Chaos que peu ont vu vivant, comme la Chimère (ZI 46 l.82)."
+      "maison": "Monstre du Chaos que peu ont vu vivant, comme la Chimère (ZI 46 l.80)."
     }
   },
   {
@@ -5043,7 +5043,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 46 l.95)."
+      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 46 l.93)."
     },
     "variants": [
       {
@@ -5242,12 +5242,12 @@
       "source": {
         "book": "livre-de-base",
         "page": 323,
-        "note": "LDB 79 l.171"
+        "note": "LDB 79 l.169"
       }
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 46 l.95)."
+      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 46 l.93)."
     },
     "variants": [
       {
@@ -5421,12 +5421,12 @@
       "source": {
         "book": "livre-de-base",
         "page": 323,
-        "note": "LDB 79 l.187"
+        "note": "LDB 79 l.185"
       }
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des marais, comme le Ver des marais (ZI 46 l.119)."
+      "maison": "Monstre des marais, comme le Ver des marais (ZI 46 l.117)."
     },
     "variants": [
       {
@@ -5628,12 +5628,12 @@
       "source": {
         "book": "livre-de-base",
         "page": 323,
-        "note": "LDB 79 l.201"
+        "note": "LDB 79 l.199"
       }
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Squig, à la cote du livre (ZI 46 l.116)."
+      "maison": "Squig, à la cote du livre (ZI 46 l.114)."
     },
     "variants": [
       {
@@ -5859,12 +5859,12 @@
       "source": {
         "book": "livre-de-base",
         "page": 324,
-        "note": "LDB 79 l.241-243"
+        "note": "LDB 79 l.237-239"
       }
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Troll, comme le Troll des rivières (ZI 46 l.119)."
+      "maison": "Troll, comme le Troll des rivières (ZI 46 l.117)."
     },
     "variants": [
       {
@@ -7339,7 +7339,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 46 l.111)."
+      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 46 l.109)."
     },
     "variants": [
       {
@@ -7748,7 +7748,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Mort relevé en nombre, moins rare que le Revenant (ZI 46 l.111)."
+      "maison": "Mort relevé en nombre, moins rare que le Revenant (ZI 46 l.109)."
     },
     "variants": [
       {
@@ -7953,7 +7953,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.111)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
     },
     "variants": [
       {
@@ -8390,7 +8390,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Mort relevé en nombre, moins rare que le Revenant (ZI 46 l.111)."
+      "maison": "Mort relevé en nombre, moins rare que le Revenant (ZI 46 l.109)."
     },
     "variants": [
       {
@@ -8627,7 +8627,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 46 l.111)."
+      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 46 l.109)."
     },
     "variants": [
       {
@@ -8920,7 +8920,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Mort relevé en nombre, moins rare que le Revenant (ZI 46 l.111)."
+      "maison": "Mort relevé en nombre, moins rare que le Revenant (ZI 46 l.109)."
     },
     "variants": [
       {
@@ -15301,16 +15301,16 @@
           "kind": "blocs",
           "sec": "le-premier-incident-le-griffon-et-les-hommes-rats",
           "secOcc": 1,
-          "b0": 6,
-          "b1": 6,
+          "b0": 5,
+          "b1": 5,
           "sum": "844d705bc7df8c7c"
         },
         {
           "kind": "blocs",
           "sec": "chef-de-meute-du-clan-moulder",
           "secOcc": 1,
-          "b0": 5,
-          "b1": 5,
+          "b0": 4,
+          "b1": 4,
           "sum": "a132717aab7f4b5f"
         }
       ]
@@ -15425,8 +15425,8 @@
           "kind": "blocs",
           "sec": "le-premier-incident-le-griffon-et-les-hommes-rats",
           "secOcc": 1,
-          "b0": 6,
-          "b1": 6,
+          "b0": 5,
+          "b1": 5,
           "sum": "844d705bc7df8c7c"
         },
         {
@@ -15567,8 +15567,8 @@
           "kind": "blocs",
           "sec": "le-premier-incident-le-griffon-et-les-hommes-rats",
           "secOcc": 1,
-          "b0": 10,
-          "b1": 10,
+          "b0": 9,
+          "b1": 9,
           "sum": "45830db910938dfc"
         },
         {
@@ -15753,8 +15753,8 @@
           "kind": "blocs",
           "sec": "le-premier-incident-le-griffon-et-les-hommes-rats",
           "secOcc": 1,
-          "b0": 6,
-          "b1": 6,
+          "b0": 5,
+          "b1": 5,
           "sum": "844d705bc7df8c7c"
         },
         {
@@ -18230,8 +18230,8 @@
           "kind": "blocs",
           "sec": "le-second-incident-ce-qui-se-passe-a-wheburg",
           "secOcc": 1,
-          "b0": 15,
-          "b1": 15,
+          "b0": 13,
+          "b1": 13,
           "sum": "aed2c41015370b97"
         },
         {
@@ -18354,8 +18354,8 @@
           "kind": "blocs",
           "sec": "le-second-incident-ce-qui-se-passe-a-wheburg",
           "secOcc": 1,
-          "b0": 14,
-          "b1": 18,
+          "b0": 12,
+          "b1": 16,
           "sum": "1d98ae663405754d"
         },
         {
@@ -18393,9 +18393,9 @@
       "source": {
         "book": "zoo-imperial",
         "page": 68,
-        "note": "ZI 33 l.19-21"
+        "note": "ZI 33 l.15-17"
       },
-      "maison": "Le Vorbergland, plaines et collines (LDB 52 l.26) ; le village : maudit sous une apparence humaine (ZI 33 l.35)."
+      "maison": "Le Vorbergland, plaines et collines (LDB 52 l.26) ; le village : maudit sous une apparence humaine (ZI 33 l.31)."
     }
   },
   {
@@ -20022,16 +20022,16 @@
           "kind": "blocs",
           "sec": "vouivre",
           "secOcc": 2,
-          "b0": 4,
-          "b1": 4,
+          "b0": 3,
+          "b1": 3,
           "sum": "efa0f01e7380fc1d"
         },
         {
           "kind": "blocs",
           "sec": "vouivre",
           "secOcc": 2,
-          "b0": 7,
-          "b1": 10,
+          "b0": 6,
+          "b1": 9,
           "sum": "13807d95661a8138"
         }
       ]
@@ -20929,8 +20929,8 @@
           "kind": "blocs",
           "sec": "le-dernier-incident-moindres-maux",
           "secOcc": 1,
-          "b0": 9,
-          "b1": 9,
+          "b0": 8,
+          "b1": 8,
           "sum": "2c5ee75eb2ce38c7"
         },
         {
@@ -20967,7 +20967,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 93,
-        "note": "ZI 44 l.45"
+        "note": "ZI 44 l.43"
       },
       "maison": "La tombe lue en cimetière."
     }
@@ -21302,7 +21302,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre que peu ont vu et ramené, comme le Cornu (ZI 46 l.85)."
+      "maison": "Monstre que peu ont vu et ramené, comme le Cornu (ZI 46 l.83)."
     }
   },
   {
@@ -27736,7 +27736,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 46 l.114)."
+      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 46 l.112)."
     }
   },
   {
@@ -27844,7 +27844,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 46 l.114)."
+      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 46 l.112)."
     }
   },
   {
@@ -27956,7 +27956,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 46 l.114)."
+      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 46 l.112)."
     }
   },
   {
@@ -28066,7 +28066,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Prise que les pêcheurs ramènent parfois, plus rare que le Brochet du Stir (ZI 46 l.77)."
+      "maison": "Prise que les pêcheurs ramènent parfois, plus rare que le Brochet du Stir (ZI 46 l.75)."
     }
   },
   {
@@ -28287,7 +28287,7 @@
     ],
     "harvest": {
       "rarity": "unique",
-      "maison": "Monstre nommé, seul de son espèce, comme le Fantasma (ZI 46 l.89)."
+      "maison": "Monstre nommé, seul de son espèce, comme le Fantasma (ZI 46 l.87)."
     }
   },
   {
@@ -28417,7 +28417,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.98)."
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.96)."
     },
     "variants": [
       {
@@ -28760,7 +28760,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.98)."
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.96)."
     }
   },
   {
@@ -28878,7 +28878,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.98)."
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.96)."
     }
   },
   {
@@ -28987,7 +28987,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.98)."
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.96)."
     }
   },
   {
@@ -29101,7 +29101,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.98)."
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.96)."
     }
   },
   {
@@ -29412,7 +29412,7 @@
     ],
     "harvest": {
       "rarity": "unique",
-      "maison": "Monstre nommé, seul de son espèce, comme le Fantasma (ZI 46 l.89)."
+      "maison": "Monstre nommé, seul de son espèce, comme le Fantasma (ZI 46 l.87)."
     }
   },
   {
@@ -32308,7 +32308,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Poisson des rivières, comme le Brochet du Stir (ZI 46 l.77)."
+      "maison": "Poisson des rivières, comme le Brochet du Stir (ZI 46 l.75)."
     }
   },
   {
@@ -32439,7 +32439,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Sangsue géante, comme la Sangsue caméléon (ZI 46 l.113)."
+      "maison": "Sangsue géante, comme la Sangsue caméléon (ZI 46 l.111)."
     }
   },
   {
@@ -34270,8 +34270,8 @@
           "kind": "blocs",
           "sec": "creer-un-fabrique",
           "secOcc": 1,
-          "b0": 7,
-          "b1": 7,
+          "b0": 6,
+          "b1": 6,
           "sum": "84f0879246b87b97"
         }
       ]
@@ -34912,7 +34912,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 213,
-      "note": "VDM 96 l.46"
+      "note": "VDM 96 l.44"
     },
     "appearance": {
       "species": "horreur-bleue",
@@ -80652,7 +80652,7 @@
       "riviere"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le troll du LDB (LDB 79 l.241-243)."
+      "maison": "Il suit le troll du LDB (LDB 79 l.237-239)."
     }
   },
   {
@@ -80835,7 +80835,7 @@
       "riviere"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le troll du LDB (LDB 79 l.241-243)."
+      "maison": "Il suit le troll du LDB (LDB 79 l.237-239)."
     }
   },
   {
@@ -81052,7 +81052,7 @@
       "riviere"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le troll du LDB (LDB 79 l.241-243)."
+      "maison": "Il suit le troll du LDB (LDB 79 l.237-239)."
     }
   },
   {
@@ -81284,7 +81284,7 @@
       "riviere"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le troll du LDB (LDB 79 l.241-243)."
+      "maison": "Il suit le troll du LDB (LDB 79 l.237-239)."
     }
   },
   {
@@ -82173,7 +82173,7 @@
       "souterrain"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.201)."
+      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.199)."
     }
   },
   {
@@ -82238,7 +82238,7 @@
       "souterrain"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.201)."
+      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.199)."
     }
   },
   {
@@ -82375,7 +82375,7 @@
       "souterrain"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.201)."
+      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.199)."
     }
   },
   {
@@ -82534,7 +82534,7 @@
       "souterrain"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.201)."
+      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.199)."
     }
   },
   {
@@ -82714,7 +82714,7 @@
       "souterrain"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.201)."
+      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.199)."
     }
   },
   {
@@ -86206,7 +86206,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.111)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
     }
   },
   {
@@ -86524,7 +86524,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.111)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
     }
   },
   {
@@ -86608,7 +86608,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 46 l.111)."
+      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 46 l.109)."
     }
   },
   {
@@ -87967,7 +87967,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 46 l.73)."
+      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 46 l.71)."
     }
   },
   {
@@ -88066,7 +88066,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.118)."
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.116)."
     }
   },
   {
@@ -88155,7 +88155,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.117)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -88233,7 +88233,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.79)."
+      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.77)."
     }
   },
   {
@@ -88325,7 +88325,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.74)."
+      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.72)."
     }
   },
   {
@@ -88428,7 +88428,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 46 l.118)."
+      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 46 l.116)."
     }
   },
   {
@@ -88592,7 +88592,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 46 l.118)."
+      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 46 l.116)."
     }
   },
   {
@@ -88696,7 +88696,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.117)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -89121,7 +89121,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.117)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -89857,7 +89857,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Vermine de toutes les caves, aussi répandue que le Chat sauvage (ZI 46 l.81)."
+      "maison": "Vermine de toutes les caves, aussi répandue que le Chat sauvage (ZI 46 l.79)."
     }
   },
   {
@@ -89940,7 +89940,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.74)."
+      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.72)."
     }
   },
   {
@@ -90035,7 +90035,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Horreur rampante des sous-bois, comme l’Amibe (ZI 46 l.72)."
+      "maison": "Horreur rampante des sous-bois, comme l’Amibe (ZI 46 l.70)."
     }
   },
   {
@@ -90142,7 +90142,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Prise que les pêcheurs ramènent parfois, plus rare que le Brochet du Stir (ZI 46 l.77)."
+      "maison": "Prise que les pêcheurs ramènent parfois, plus rare que le Brochet du Stir (ZI 46 l.75)."
     }
   },
   {
@@ -90330,7 +90330,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Changeur de forme que l’on démasque rarement, comme le Peau-de-loup (ZI 46 l.101)."
+      "maison": "Changeur de forme que l’on démasque rarement, comme le Peau-de-loup (ZI 46 l.99)."
     }
   },
   {
@@ -90412,7 +90412,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.98)."
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.96)."
     }
   },
   {
@@ -90825,7 +90825,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Vermine géante des lieux reculés, comme le Ver des marais (ZI 46 l.119)."
+      "maison": "Vermine géante des lieux reculés, comme le Ver des marais (ZI 46 l.117)."
     }
   },
   {
@@ -90916,7 +90916,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Vermine géante des lieux reculés, comme le Ver des marais (ZI 46 l.119)."
+      "maison": "Vermine géante des lieux reculés, comme le Ver des marais (ZI 46 l.117)."
     }
   },
   {
@@ -90995,7 +90995,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 46 l.95)."
+      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 46 l.93)."
     },
     "variants": [
       {
@@ -91152,7 +91152,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Grande bête sauvage que le chasseur rencontre peu, comme le Rhinox (ZI 46 l.112)."
+      "maison": "Grande bête sauvage que le chasseur rencontre peu, comme le Rhinox (ZI 46 l.110)."
     }
   },
   {
@@ -91212,7 +91212,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Horreur rampante des sous-bois, comme l’Amibe (ZI 46 l.72)."
+      "maison": "Horreur rampante des sous-bois, comme l’Amibe (ZI 46 l.70)."
     }
   },
   {
@@ -91381,7 +91381,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 46 l.111)."
+      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 46 l.109)."
     }
   },
   {
@@ -91461,7 +91461,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Oiseau commun des campagnes, loin du Faucon des Montagnes Grises (ZI 46 l.90)."
+      "maison": "Oiseau commun des campagnes, loin du Faucon des Montagnes Grises (ZI 46 l.88)."
     }
   },
   {
@@ -91546,7 +91546,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Rapace géant de nos contrées, comme le Faucon des Montagnes Grises (ZI 46 l.90)."
+      "maison": "Rapace géant de nos contrées, comme le Faucon des Montagnes Grises (ZI 46 l.88)."
     }
   },
   {
@@ -91615,7 +91615,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 46 l.114)."
+      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 46 l.112)."
     }
   },
   {
@@ -91706,7 +91706,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Rapace de nos contrées, moins rare que le Faucon des Montagnes Grises (ZI 46 l.90)."
+      "maison": "Rapace de nos contrées, moins rare que le Faucon des Montagnes Grises (ZI 46 l.88)."
     }
   },
   {
@@ -91761,7 +91761,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 224,
-      "note": "LDB 42 l.157"
+      "note": "LDB 42 l.155"
     },
     "appearance": {
       "species": "grand-aigle"
@@ -91773,7 +91773,7 @@
     "provenanceDesMilieux": {
       "maison": "Aigle né d’un Miracle : jamais rencontré au hasard."
     },
-    "sansRecolte": "Un aigle spectral est fait de magie : il ne laisse aucun reste (LDB 42 l.157).",
+    "sansRecolte": "Un aigle spectral est fait de magie : il ne laisse aucun reste (LDB 42 l.155).",
     "variants": [
       {
         "when": {
@@ -91898,7 +91898,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Bête commune des forêts, comme le Chat sauvage (ZI 46 l.81)."
+      "maison": "Bête commune des forêts, comme le Chat sauvage (ZI 46 l.79)."
     }
   },
   {
@@ -91973,7 +91973,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Bête des haies et des mares, aussi répandue que le Chat sauvage (ZI 46 l.81)."
+      "maison": "Bête des haies et des mares, aussi répandue que le Chat sauvage (ZI 46 l.79)."
     }
   },
   {
@@ -92059,7 +92059,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Rapace de nos contrées, moins rare que le Faucon des Montagnes Grises (ZI 46 l.90)."
+      "maison": "Rapace de nos contrées, moins rare que le Faucon des Montagnes Grises (ZI 46 l.88)."
     }
   },
   {
@@ -92134,7 +92134,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 46 l.81)."
+      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 46 l.79)."
     }
   },
   {
@@ -92213,7 +92213,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 46 l.81)."
+      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 46 l.79)."
     }
   },
   {
@@ -92294,7 +92294,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Oiseau commun des campagnes, loin du Faucon des Montagnes Grises (ZI 46 l.90)."
+      "maison": "Oiseau commun des campagnes, loin du Faucon des Montagnes Grises (ZI 46 l.88)."
     }
   },
   {
@@ -92384,7 +92384,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 46 l.81)."
+      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 46 l.79)."
     }
   },
   {
@@ -92467,7 +92467,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 46 l.81)."
+      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 46 l.79)."
     }
   },
   {
@@ -92578,7 +92578,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Vermine de toutes les caves, aussi répandue que le Chat sauvage (ZI 46 l.81)."
+      "maison": "Vermine de toutes les caves, aussi répandue que le Chat sauvage (ZI 46 l.79)."
     }
   },
   {
@@ -92670,7 +92670,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 46 l.83)."
+      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 46 l.81)."
     }
   },
   {
@@ -92749,7 +92749,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Créature des forêts enchantées, comme le Preyton (ZI 46 l.107)."
+      "maison": "Créature des forêts enchantées, comme le Preyton (ZI 46 l.105)."
     }
   },
   {
@@ -92872,7 +92872,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Créature des forêts enchantées, comme le Preyton (ZI 46 l.107)."
+      "maison": "Créature des forêts enchantées, comme le Preyton (ZI 46 l.105)."
     }
   },
   {
@@ -95199,7 +95199,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.118)."
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.116)."
     }
   },
   {
@@ -95303,7 +95303,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 46 l.118)."
+      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 46 l.116)."
     }
   },
   {
@@ -95395,7 +95395,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.118)."
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.116)."
     }
   },
   {
@@ -95468,7 +95468,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du Chaos que peu ont vu vivant, comme la Chimère (ZI 46 l.82)."
+      "maison": "Monstre du Chaos que peu ont vu vivant, comme la Chimère (ZI 46 l.80)."
     }
   },
   {
@@ -95554,7 +95554,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.118)."
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.116)."
     }
   },
   {
@@ -95793,7 +95793,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 46 l.118)."
+      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 46 l.116)."
     }
   },
   {
@@ -95876,7 +95876,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 46 l.83)."
+      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 46 l.81)."
     }
   },
   {
@@ -95962,7 +95962,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 46 l.88)."
+      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 46 l.86)."
     }
   },
   {
@@ -96053,7 +96053,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.118)."
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.116)."
     }
   },
   {
@@ -96148,7 +96148,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.118)."
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.116)."
     }
   },
   {
@@ -96236,7 +96236,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.74)."
+      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.72)."
     }
   },
   {
@@ -96323,7 +96323,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.74)."
+      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.72)."
     }
   },
   {
@@ -96399,7 +96399,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.74)."
+      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.72)."
     }
   },
   {
@@ -96485,7 +96485,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Vermine géante des lieux reculés, comme le Ver des marais (ZI 46 l.119)."
+      "maison": "Vermine géante des lieux reculés, comme le Ver des marais (ZI 46 l.117)."
     }
   },
   {
@@ -96575,7 +96575,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.74)."
+      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.72)."
     }
   },
   {
@@ -96686,7 +96686,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre que peu ont vu et ramené, comme le Cornu (ZI 46 l.85)."
+      "maison": "Monstre que peu ont vu et ramené, comme le Cornu (ZI 46 l.83)."
     }
   },
   {
@@ -96785,7 +96785,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.118)."
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.116)."
     }
   },
   {
@@ -96875,7 +96875,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.98)."
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.96)."
     }
   },
   {
@@ -96975,7 +96975,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre que peu ont vu et ramené, comme le Cornu (ZI 46 l.85)."
+      "maison": "Monstre que peu ont vu et ramené, comme le Cornu (ZI 46 l.83)."
     }
   },
   {
@@ -97144,7 +97144,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.98)."
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.96)."
     }
   },
   {
@@ -97247,7 +97247,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Prise que les pêcheurs ramènent parfois, plus rare que le Brochet du Stir (ZI 46 l.77)."
+      "maison": "Prise que les pêcheurs ramènent parfois, plus rare que le Brochet du Stir (ZI 46 l.75)."
     }
   },
   {
@@ -97334,7 +97334,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 46 l.83)."
+      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 46 l.81)."
     }
   },
   {
@@ -97519,7 +97519,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 46 l.83)."
+      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 46 l.81)."
     }
   },
   {
@@ -97602,7 +97602,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Rapace de nos contrées, moins rare que le Faucon des Montagnes Grises (ZI 46 l.90)."
+      "maison": "Rapace de nos contrées, moins rare que le Faucon des Montagnes Grises (ZI 46 l.88)."
     }
   },
   {
@@ -97718,7 +97718,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 46 l.88)."
+      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 46 l.86)."
     }
   },
   {
@@ -97800,7 +97800,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.117)."
+      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -97897,7 +97897,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.117)."
+      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -98005,7 +98005,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.117)."
+      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -98108,7 +98108,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.117)."
+      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -98205,7 +98205,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.117)."
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -98303,7 +98303,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.117)."
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -98408,7 +98408,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.117)."
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -98507,7 +98507,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.117)."
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -98603,7 +98603,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.117)."
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -98704,7 +98704,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.117)."
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -98816,7 +98816,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.117)."
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -98924,7 +98924,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.117)."
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -99030,7 +99030,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.79)."
+      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.77)."
     }
   },
   {
@@ -99129,7 +99129,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.79)."
+      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.77)."
     }
   },
   {
@@ -99235,7 +99235,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.117)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -99348,7 +99348,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.117)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -99452,7 +99452,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.79)."
+      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.77)."
     }
   },
   {
@@ -99559,7 +99559,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.117)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -99680,7 +99680,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 46 l.73)."
+      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 46 l.71)."
     }
   },
   {
@@ -99786,7 +99786,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 46 l.73)."
+      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 46 l.71)."
     }
   },
   {
@@ -99897,7 +99897,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 46 l.73)."
+      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 46 l.71)."
     }
   },
   {
@@ -100002,7 +100002,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.79)."
+      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.77)."
     }
   },
   {
@@ -100133,7 +100133,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.117)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -100244,7 +100244,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.117)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -100363,7 +100363,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.117)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -100484,7 +100484,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.117)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -100615,7 +100615,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.117)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -100752,7 +100752,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.117)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -100890,7 +100890,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.117)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -108299,7 +108299,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 46 l.73)."
+      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 46 l.71)."
     }
   },
   {
@@ -108535,7 +108535,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.79)."
+      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.77)."
     },
     "variants": [
       {
@@ -110626,7 +110626,7 @@
     ],
     "harvest": {
       "rarity": "unique",
-      "maison": "Monstre nommé, seul de son espèce, comme le Fantasma (ZI 46 l.89)."
+      "maison": "Monstre nommé, seul de son espèce, comme le Fantasma (ZI 46 l.87)."
     }
   },
   {
@@ -111095,7 +111095,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête de guerre des ogres, plus rare que le Rhinox (ZI 46 l.112)."
+      "maison": "Bête de guerre des ogres, plus rare que le Rhinox (ZI 46 l.110)."
     }
   },
   {
@@ -111571,7 +111571,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Horreur des étendues glacées, ni vivante ni morte, comme les Choses du Bois mort (ZI 46 l.83)."
+      "maison": "Horreur des étendues glacées, ni vivante ni morte, comme les Choses du Bois mort (ZI 46 l.81)."
     }
   },
   {
@@ -111676,7 +111676,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Géant à deux têtes, comme le Géant (ZI 46 l.91)."
+      "maison": "Géant à deux têtes, comme le Géant (ZI 46 l.89)."
     }
   },
   {
@@ -111832,7 +111832,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.111)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
     }
   },
   {
@@ -111992,7 +111992,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 46 l.111)."
+      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 46 l.109)."
     }
   },
   {
@@ -112901,7 +112901,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du Chaos que peu ont vu vivant, comme la Chimère (ZI 46 l.82)."
+      "maison": "Monstre du Chaos que peu ont vu vivant, comme la Chimère (ZI 46 l.80)."
     }
   },
   {
@@ -120226,7 +120226,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Bête d’Ulthuan, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.79)."
+      "maison": "Bête d’Ulthuan, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.77)."
     }
   },
   {
@@ -120314,7 +120314,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.98)."
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.96)."
     },
     "appearance": {
       "species": "pieuvre-des-tourbieres"
@@ -120766,7 +120766,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre à écailles redouté, comme la Vouivre (ZI 46 l.122)."
+      "maison": "Monstre à écailles redouté, comme la Vouivre (ZI 46 l.120)."
     },
     "appearance": {
       "species": "carnosaure"
@@ -120886,7 +120886,7 @@
     ],
     "harvest": {
       "rarity": "exotique",
-      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 46 l.88)."
+      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 46 l.86)."
     },
     "appearance": {
       "species": "dragon"
@@ -121101,7 +121101,7 @@
     ],
     "harvest": {
       "rarity": "exotique",
-      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 46 l.88)."
+      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 46 l.86)."
     },
     "appearance": {
       "species": "dragon"
@@ -121901,7 +121901,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.111)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
     },
     "appearance": {
       "species": "fabrique-par-magie"
@@ -124125,7 +124125,7 @@
     ],
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.111)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
     }
   },
   {
@@ -124237,7 +124237,7 @@
     ],
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.111)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
     }
   },
   {
@@ -124364,7 +124364,7 @@
     ],
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.111)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
     }
   },
   {
@@ -124833,7 +124833,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.111)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
     }
   },
   {
@@ -125822,7 +125822,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.111)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
     }
   },
   {
@@ -126147,7 +126147,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.111)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
     }
   },
   {
@@ -126197,7 +126197,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 65,
-      "note": "VDM 27 l.234"
+      "note": "VDM 27 l.230"
     },
     "appearance": {
       "species": "fabrique-par-magie"
@@ -126246,7 +126246,7 @@
           "sec": "transformation-en-arbre",
           "secOcc": 1,
           "b0": 4,
-          "b1": 5,
+          "b1": 4,
           "sum": "bd0f6ad76a0fff30"
         }
       ]
@@ -126314,7 +126314,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 101,
-      "note": "VDM 45 l.220"
+      "note": "VDM 45 l.218"
     },
     "appearance": {
       "species": "fabrique-par-magie"
@@ -126424,7 +126424,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 112,
-      "note": "VDM 51 l.211"
+      "note": "VDM 51 l.209"
     },
     "appearance": {
       "species": "fabrique-par-magie"
@@ -126551,7 +126551,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 134,
-      "note": "VDM 63 l.67"
+      "note": "VDM 63 l.65"
     },
     "maison": "Mouvement, Dégâts et Peur du livre ; le reste du profil est celui du Petit élémentaire (`elementaire-petite`). Valeurs maison révisables (#6255).",
     "appearance": {
@@ -126560,7 +126560,7 @@
     "provenanceDesMilieux": {
       "maison": "Élémentaire né d’un Sort : jamais rencontré au hasard."
     },
-    "sansRecolte": "Des flammes : elles ne laissent rien (VDM 63 l.67)."
+    "sansRecolte": "Des flammes : elles ne laissent rien (VDM 63 l.65)."
   },
   {
     "id": "epee-sanguine",
@@ -126611,7 +126611,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 135,
-      "note": "VDM 63 l.153"
+      "note": "VDM 63 l.151"
     },
     "maison": "Vol, Capacité de Combat et Dégâts du livre ; Mouvement 4, Force, Endurance, Initiative et Agilité 30, Blessures 1 posés. Valeurs maison révisables (#6255).",
     "appearance": {
@@ -126620,7 +126620,7 @@
     "provenanceDesMilieux": {
       "maison": "Objet né d’un Sort : jamais rencontré au hasard."
     },
-    "sansRecolte": "De la magie : elle ne laisse aucun reste (VDM 63 l.153)."
+    "sansRecolte": "De la magie : elle ne laisse aucun reste (VDM 63 l.151)."
   },
   {
     "id": "ver-d-ambre",

@@ -1,6 +1,6 @@
 /**
  * LA POURSUITE COMPLEXE (MyEdO/game#451), sur la règle du livre : la position de chaque coureur, les Obstacles de sa route,
- * le rattrapage, l'Obstacle créé, l'épuisement, l'entrave et la rupture du combat. AA 83 l.3-48, AA 83 l.50-125 ; EDOC 043 l.41-47
+ * le rattrapage, l'Obstacle créé, l'épuisement, l'entrave et la rupture du combat. AA 83 l.3-48, AA 83 l.50-123 ; EDOC 043 l.41-47
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -120,7 +120,7 @@ describe('l’ouverture (AA 83 l.3-26)', () => {
     expect(course().positions.a).toBe(avance);
   });
 
-  it.each([[true, 0], [false, 2]] as const)('la Fuite se teste ; sans coup : %s, le Test porte %i DR de plus (AA 83 l.125)', (sansCoup, plus) => {
+  it.each([[true, 0], [false, 2]] as const)('la Fuite se teste ; sans coup : %s, le Test porte %i DR de plus (AA 83 l.123)', (sansCoup, plus) => {
     ouvrir('fleeing', [heros('a')], { plateau: { metres: { a: 0, x: 0 }, rompu: { id: 'a', rupture: { voie: 'fuite', sansCoup } } } });
     const e = etape()!;
     expect([e.kind, (e.modsDR ?? []).reduce((n, m) => n + m.dr, 0)]).toEqual(['courseRupture', plus]);
@@ -128,7 +128,7 @@ describe('l’ouverture (AA 83 l.3-26)', () => {
     expect(course().positions.a).toBe(2);
   });
 
-  it('un Test de Fuite raté que le coup reçu porte à +1 DR donne l’avance de +1 (AA 83 l.125)', () => {
+  it('un Test de Fuite raté que le coup reçu porte à +1 DR donne l’avance de +1 (AA 83 l.123)', () => {
     ouvrir('fleeing', [heros('a')], { plateau: { metres: { a: 0, x: 0 }, rompu: { id: 'a', rupture: { voie: 'fuite', sansCoup: false } } } });
     avanceEtapeCascade(banc.getState, (x) => x.target! + 10);
     expect(course().positions.a).toBe(1);
@@ -198,7 +198,7 @@ describe('le Round de course (AA 83 l.25-42)', () => {
   });
 });
 
-describe('les Obstacles (AA 83 l.50-98)', () => {
+describe('les Obstacles (AA 83 l.50-96)', () => {
   /** `a` court vers l'Obstacle `rangee`, à un point devant lui, `x` loin derrière. */
   const vers = (rangee: string, over: Partial<Combatant> = {}, milieu?: string) =>
     ouvrir('fleeing', [heros('a', over)], { milieu, champs: { evasion: 13, positions: { a: 6, x: 0 }, obstacles: [pose(rangee, 7)] } });
@@ -324,7 +324,7 @@ describe('le rattrapage (AA 83 l.42 ; LDB 15 l.94)', () => {
   });
 });
 
-describe('créer un Obstacle (AA 83 l.60-71)', () => {
+describe('créer un Obstacle (AA 83 l.60-69)', () => {
   it('trouvé et déployé, il barre la route des poursuivants seuls', () => {
     ouvrir('fleeing', [heros('a')], { milieu: 'village', champs: { positions: { a: 4, x: 0 } } });
     const vues = round({ dr: () => 0, adverse: () => -3, choisir: (e) => (e.kind === 'courseCreer' ? 'chercher:a' : undefined) });
@@ -356,7 +356,7 @@ describe('créer un Obstacle (AA 83 l.60-71)', () => {
   });
 });
 
-describe('l’épuisement (AA 83 l.74-114)', () => {
+describe('l’épuisement (AA 83 l.72-112)', () => {
   it('au dixième Round couru d’affilée, à pied, une Résistance ratée exténue ; s’arrêter remet le compte à zéro', () => {
     ouvrir('fleeing', [heros('a')], { champs: { positions: { a: 5, x: 0 }, foulees: { a: 9 } } });
     const vues = round({ dr: (e) => (e.kind === 'courseEpuisement' ? -1 : 0), adverse: () => -5 });
@@ -376,7 +376,7 @@ describe('l’épuisement (AA 83 l.74-114)', () => {
   });
 });
 
-describe('en selle (AA 83 l.25, AA 83 l.78 ; EDOC 043 l.41-47, EDOC 044 l.72)', () => {
+describe('en selle (AA 83 l.25, AA 83 l.76 ; EDOC 043 l.41-47, EDOC 044 l.72)', () => {
   const cheval = (ownerId: string): Possession => ({ uid: 'pos-cheval', nature: 'bete', ownerId, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: 'cheval-de-monte' } });
   const bete = () => garanti(porteurParId(banc.getState(), 'pos-cheval'), 'pos-cheval', 'monture');
   const cavalier = (champs: Partial<CourseEnPoints> = {}) => {
@@ -469,7 +469,7 @@ describe('à l’attelage (AA 83 l.25 ; EDOC 044 l.72-105)', () => {
     expect(course().auPas).toEqual(['a']);
   });
 
-  it('chaque bête de l’attelage passe son Test de Résistance, et porte son Exténué au trajet (AA 83 l.76-78)', () => {
+  it('chaque bête de l’attelage passe son Test de Résistance, et porte son Exténué au trajet (AA 83 l.74-76)', () => {
     cocher();
     ecrire({ foulees: { a: 30 }, positions: { a: 5, x: 0 }, evasion: 13 });
     const vues = round({ dr: (e) => (e.kind === 'courseEpuisement' ? -1 : 0), adverse: () => -3 });

@@ -839,7 +839,7 @@ describe('applyOps — opérations unitaires', () => {
     expect(c.conditions.some((x) => x.id === 'inconscient')).toBe(false);
   });
 
-  describe('kill — mort directe hors Critique (Toxine, LDB 20 l.215)', () => {
+  describe('kill — mort directe hors Critique (Toxine, LDB 20 l.209)', () => {
     it('sans Destin : la cible meurt, EXACTEMENT une mort sourcée à l’entité de l’effet', () => {
       const c = hero({ fate: 0 });
       const sortie = applyOps(c, [{ op: 'kill' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, source: { kind: 'sort', id: 'sort-du-banc' } });
@@ -1084,7 +1084,7 @@ describe("op:'charDamage' — perte PERMANENTE de Caractéristique (jamais sous 
   });
 });
 
-describe('op `gainResource` — EXACTEMENT le fait `reserve` de la variation réelle ; un `amount` négatif retire (VDM 78 l.58)', () => {
+describe('op `gainResource` — EXACTEMENT le fait `reserve` de la variation réelle ; un `amount` négatif retire (VDM 78 l.56)', () => {
   const reserve = (c: Combatant, champ: 'fate' | 'fortune', valeur: number, total: number, duree?: object) =>
     ({ genre: 'reserve', cible: c.id, camp: 'groupe', champ, valeur, total, ...(duree ? { duree } : {}) });
   it('±n, au plancher du compteur, à 0 : la variation réelle, rien quand rien ne bouge', () => {
@@ -1095,7 +1095,7 @@ describe('op `gainResource` — EXACTEMENT le fait `reserve` de la variation ré
     expect(entreesDe(c, [{ op: 'gainResource', resource: 'fortune', amount: -1 }])).toEqual([]);
     expect([c.fortune, c.fate]).toEqual([0, 1]);
   });
-  it('la Détermination et la Résilience varient sur leur champ (VDM 12 l.147, l.254)', () => {
+  it('la Détermination et la Résilience varient sur leur champ (VDM 12 l.145, l.252)', () => {
     const c = hero({ resolve: 1, resilience: 2 });
     applyOps(c, [{ op: 'gainResource', resource: 'determination', amount: -1 }, { op: 'gainResource', resource: 'perteDeResilience', amount: -1 }], { auteurId: null, idNeuf: idsDeTest });
     expect([c.resolve, c.resilience]).toEqual([0, 1]);
@@ -1167,7 +1167,7 @@ describe('op `narrative` : une entrée `narration`, la prose de la donnée telle
   });
 });
 
-describe('op `wounds` à une jambe au hasard, `testMod` en jours (AA 83 l.86 ; DSLF 030 l.38)', () => {
+describe('op `wounds` à une jambe au hasard, `testMod` en jours (AA 83 l.84 ; DSLF 030 l.38)', () => {
   it('un d2 désigne la jambe, dont les PA se déduisent', () => {
     const c = combattantDeTest();
     const des: DiceSpec[] = [];

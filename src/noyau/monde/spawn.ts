@@ -177,7 +177,7 @@ export function placeCombatant(c: Combatant, scene: Scene | null | undefined, p:
 }
 
 /** Pose `c` sur `p` (`placeCombatant`) et les corps qu'il emmène avec lui (`corpsEntraines`) ; rend la pose de
- *  `c`. LDB 14 l.177 ; VDM 27 l.67 */
+ *  `c`. LDB 14 l.177 ; VDM 27 l.65 */
 export function placerLeCouple(battle: Pick<BattleState, 'combatants'> | null, scene: Scene | null | undefined, c: Combatant, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
   return corpsEntraines(battle, c).map((corps) => placeCombatant(corps, scene, p, cat))[0];
 }
@@ -318,7 +318,7 @@ export interface SpawnExtras {
   optionals?: OptionalEntry[];
   /** Sorts choisis par l'auteur (`combat.spells`), complétés au spawn (`sortsDuPnj`). */
   spells?: string[];
-  /** Caractéristiques aléatoires (LDB 77 l.109), sans objet sur un individu nommé (`isNamed`, LDB 77 l.85). */
+  /** Caractéristiques aléatoires (LDB 77 l.107), sans objet sur un individu nommé (`isNamed`, LDB 77 l.83). */
   randomChars?: boolean;
   /** Graine du tirage de `randomChars`, mêlée à l'id ; absente, l'id seul. MyEdO/game#5815 */
   graineDuTirage?: number;
@@ -418,7 +418,7 @@ export const porteurDuProfil = (id: string, char: Partial<Record<string, number 
 };
 
 /** Profil de l'individu au spawn : ses Caractéristiques aléatoires demandées, tirées sur le profil imprimé, `chars` et ses
- *  `imprimes`, ou celles de sa naissance en Personnage (`charsRolled`). LDB 77 l.109 ; CRB 102 l.19 */
+ *  `imprimes`, ou celles de sa naissance en Personnage (`charsRolled`). LDB 77 l.107 ; CRB 102 l.19 */
 const profilDeLIndividu = (chars: Characteristics, imprimes: Partial<Record<CharKey, number>>, id: string, charsRolled: Characteristics | undefined, aleatoire: boolean | undefined, des: SourceDeDes, cat: Catalogue): Characteristics =>
   charsRolled ? { ...charsRolled } : aleatoire ? ote(randomizeChars(ajoute(chars, imprimes), id, des, cat), imprimes) : chars;
 
@@ -492,7 +492,7 @@ function posesALaForceAugmentee(poses: readonly TraitPose[], force: number, augm
 
 /** Les poses `poses` du profil imprimé `profil` de `id`, chacune avec ce que son Indice compte déjà des Dégâts en plus que
  *  ses Talents `talents` donnent sans condition (`TraitInstance.talentsInclus`) ; tous, valeur maison (#7793), pour une arme
- *  sans Dégâts au catalogue. LDB 85 l.35 ; LDB 10 l.285 ; LDB 11 l.95 */
+ *  sans Dégâts au catalogue. LDB 85 l.35 ; LDB 10 l.283 ; LDB 11 l.95 */
 function posesAuxTalentsInclus(poses: readonly TraitPose[], talents: readonly TalentRef[] | undefined, profil: Characteristics, id: string, des: SourceDeDes, cat: Catalogue): (TraitPose & Pick<TraitInstance, 'talentsInclus'>)[] {
   const traits = traitsDeLIndividu(poses, { id, indice: indiceSurLeProfil((k) => profil[k], cat) }, des, undefined, cat);
   const porteur = { talents: talentsFromBook(talents, cat), traits };
@@ -514,7 +514,7 @@ function posesAuxTalentsInclus(poses: readonly TraitPose[], talents: readonly Ta
  *  (`optPoses`, fusionnés et appliqués en direct) ou notes « swap » (ZI : bonus de Caractéristique sur la base, Compétences
  *  sur le profil final, Taille, Traits retirés, Blessures imposées) ; le joker « all-traits » n'est qu'une indication au
  *  choix ; ses Compétences d'auteur (AA 78 l.9-13) ; son tirage figé ou ses Caractéristiques aléatoires
- *  (LDB 77 l.109) ; la Taille facultative (LDB 85 l.340). `base` reste intacte ; `avantTirage` est le profil où se lisent les
+ *  (LDB 77 l.107) ; la Taille facultative (LDB 85 l.340). `base` reste intacte ; `avantTirage` est le profil où se lisent les
  *  avances des Compétences imprimées, `imprimes` ce que les Traits et Talents imprimés y ajoutent, et où se lisent, de
  *  plus, celles de l'auteur. */
 function profilDAuteur(base: Characteristics, imprimes: Partial<Record<CharKey, number>>, tailleDeBase: SizeCategory, id: string, extras: SpawnExtras | undefined, des: SourceDeDes, cat: Catalogue) {
@@ -537,7 +537,7 @@ function profilDAuteur(base: Characteristics, imprimes: Partial<Record<CharKey, 
   return {
     avantTirage, chars, optPoses, optSize,
     size: optSize ?? tailleDeBase,
-    /** LDB 77 l.91-95 ; ZI 13 l.17-19 */
+    /** LDB 77 l.89-93 ; ZI 13 l.17-19 */
     profilChange: !!extras?.randomChars || !!extras?.charsRolled || resize,
     augmentations,
     /** Ce que la Taille facultative et les Augmentations ajoutent à la Force. LDB 85 l.340 ; LDB 06 l.147 */
@@ -572,7 +572,7 @@ const augmentationsGardees = (augmentations: Partial<Record<CharKey, number>>): 
   (Object.values(augmentations).some((n) => n) ? { charAdvances: { ...augmentations } } : {});
 
 export function creatureToCombatant(creature: CreatureData, id: string, des: SourceDeDes, pos?: { x: number; y: number; z?: number }, extras?: SpawnExtras, cat: Catalogue = catalogueDuProcessus()): Combatant {
-  // « – » imprimé (`null`) → 0 : #2304. Int/FM nulles d'un Fabriqué : LDB 85 l.142. Individu nommé jamais varié : LDB 77 l.85, MyEdO/game#5883.
+  // « – » imprimé (`null`) → 0 : #2304. Int/FM nulles d'un Fabriqué : LDB 85 l.142. Individu nommé jamais varié : LDB 77 l.83, MyEdO/game#5883.
   const base = charsFrom(creature.char, 0);
   const livreDesigne = imprimesDesignes(creature, id, extras, des, cat);
   const avecGabarits = auteurAvecLesGabarits(extras, livreDesigne.skills, livreDesigne.talents, base, {}, id, des, cat);
@@ -637,7 +637,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, des: Sou
     ...(pos ? { pos } : {}),
   };
   // Écart du livre posé sur le profil imprimé, sans les facultatifs ni les Talents et Augmentations d'auteur, qui
-  // déplacent ensuite le maximum : LDB 77 l.91-95, LDB 06 l.682.
+  // déplacent ensuite le maximum : LDB 77 l.89-93, LDB 06 l.682.
   const imprime: Omit<Combatant, 'wounds'> = {
     ...sansBlessures, traits: traitsDeLIndividu(creature.traits, porteur, des, {}, cat), liveTraits: [], characteristics: ote(chars, augmentations),
     talents: talentsImprimes, size: auteur.optSize ?? tailleDuProfil(creature, cat),
@@ -682,7 +682,7 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, des: Sourc
   const apportsImprimes = apportsDesTalents(talentsFromBook(sb.talents, cat), cat).caracteristiques;
   const imprimesSurLeProfil = modsDuProfilImprime(sb.traits ?? [], sb.talents, cat);
   const avecGabarits = auteurAvecLesGabarits(extras, sb.skills, sb.talents, base, imprimesSurLeProfil, id, des, cat);
-  const deLAuteur = isNamed(sb) ? { ...avecGabarits, randomChars: undefined } : avecGabarits; // LDB 77 l.85
+  const deLAuteur = isNamed(sb) ? { ...avecGabarits, randomChars: undefined } : avecGabarits; // LDB 77 l.83
   const sousLesGabarits = traitsSousLesGabarits(posesAuxTalentsInclus(sb.traits ?? [], sb.talents, ajoute(base, imprimesSurLeProfil), id, des, cat), avecGabarits, cat);
   const talentsPortes = talentsDAuteur(sb.talents, avecGabarits);
   const tailleDesGabarits = sizeFromTraits(avecGabarits?.traitsDesGabarits) !== null;
@@ -697,7 +697,7 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, des: Sourc
   const designes = [...poses, ...gagnes];
   const skills = parDessus(skillsFromBook(sb.skills, auteur.avantTirage, `spec:${id}`, des, cat), auteur.competences, memeEntree);
   const talents = talentsFromBook(talentsPortes, cat);
-  // Blessures : `char.B` saisi, réputé final avec ses Traits (LDB 77 l.91-95), écart figé à la naissance
+  // Blessures : `char.B` saisi, réputé final avec ses Traits (LDB 77 l.89-93), écart figé à la naissance
   // (`blessuresPosees`) ; sinon, ou si le profil a changé, la formule par Taille (LDB 85).
   const livre = auteur.blessuresImposees ?? (!auteur.profilChange && typeof sb.char.B === 'number' ? sb.char.B : undefined);
   const charsEff = withTraitChars(ajoute(chars, apportsImprimes), designes, cat);
@@ -734,7 +734,7 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, des: Sourc
     ...(pos ? { pos } : {}),
   };
   // `char.B` d'une Nuée : celui d'une créature type, LDB 85 l.253 ; facultatifs, Talents et Augmentations d'auteur hors
-  // de l'écart : LDB 77 l.91-95.
+  // de l'écart : LDB 77 l.89-93.
   const horsNuee = traitsDeLIndividu(sb.traits ?? [], porteur, des, {}, cat).filter((t) => !isSwarm([t], cat));
   const imprime: Omit<Combatant, 'wounds'> = {
     ...sansBlessures, traits: horsNuee, liveTraits: horsNuee, characteristics: ote(chars, augmentations),
@@ -838,7 +838,7 @@ function equiperDeLInventaire(
   const armeDEquipe = duProfil.find((o) => o.bouclierDEquipe && objetDeSlot(c, o.uid, cat));
   if (armeDEquipe) {
     ensureDefaultLoadout(c, cat);
-    // ZI 44 l.57.
+    // ZI 44 l.55.
     const panoplie = c.loadouts?.find((set) => set.main === armeDEquipe.uid);
     if (panoplie) loadoutSetActive(c, panoplie.id);
   }

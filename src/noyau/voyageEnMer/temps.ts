@@ -26,7 +26,7 @@ import { JOURS_DU_MOIS, buildScurvySteps, joursSansFraisABord } from './vivres';
 import { patchSea, noteSeaLine } from './journal';
 import { millesDuJour } from './jour';
 
-/** LDB 20 l.12-13, l.206 ; MDG 75 l.7 */
+/** LDB 20 l.12-13, l.200 ; MDG 75 l.7 */
 export function contagionPossibleABord(porteurs: GroupeExpose, catalogue: Catalogue): boolean {
   return regle('maladie-mode', catalogue) !== 'off' && porteurs.some((source) =>
     source.porteur.diseases?.some((maladie) => cadenceDeContagion(maladie, catalogue) !== undefined));

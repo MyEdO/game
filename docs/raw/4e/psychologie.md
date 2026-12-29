@@ -56,12 +56,12 @@ Les instincts et émotions influencent fortement la façon dont les personnages 
 > « Nos instincts et nos émotions ont une très forte influence sur la façon dont nous réagissons en fonction des circonstances. » — `LDB 21 l.5`
 
 - Lieu, lecture recommandée, révisable (#3045) : une scène porte des Groupes (`Scene.groups`) et en est la source, en vue partout dans la scène, en combat comme hors combat (`etiquetteDeScene`) ; elle n'a ni Taille, ni Indice de statbloc, ni hostilité, ni menace, et ni un Groupe joker ni un Groupe relatif ne la visent. Lecture contraire : seuls les personnes et les créatures sont des sources.
-- Objet possédé, lecture recommandée, révisable (#3045, Q4) : la fiche de la possession porte ses Groupes. Sa présence en vue déclenche la Psychologie quand un autre personnage le porte sur lui ou tient l’arme dans son set actif. Un objet dans un contenant ou détruit est absent de cette vue. Le personnage qui le porte conserve ses propres Groupes. Les Tests d’approche d’une Peur due à cette possession prennent pour position celle de son porteur tant que la possession est exposée et en vue (`LDB 21 l.27`). Un Symbole religieux porte Figures/Symboles religieux (`LDB 65 l.27`) et l’Insigne de milice porte Figures/Symboles d’autorité (`LDB 08 l.539`, `EDOC 084 l.127-128`).
+- Objet possédé, lecture recommandée, révisable (#3045, Q4) : la fiche de la possession porte ses Groupes. Sa présence en vue déclenche la Psychologie quand un autre personnage le porte sur lui ou tient l’arme dans son set actif. Un objet dans un contenant ou détruit est absent de cette vue. Le personnage qui le porte conserve ses propres Groupes. Les Tests d’approche d’une Peur due à cette possession prennent pour position celle de son porteur tant que la possession est exposée et en vue (`LDB 21 l.27`). Un Symbole religieux porte Figures/Symboles religieux (`LDB 65 l.27`) et l’Insigne de milice porte Figures/Symboles d’autorité (`LDB 08 l.527`, `EDOC 084 l.127-128`).
 - Emprises plus fines, lectures révisables sans porteur (#3045) : la magie d'une zone de sort (Q1), le feu des zones de sort (Q3), l'eau d'un terrain (Q8) et l'élément qui a presque tué le porteur d'une Animosité acquise (Q16, `ADE II 32 l.5`) n'ont aucun porteur ; le lieu porte l'étiquette par `Scene.groups`.
-- Cibles de conduite, lecture révisable sans porteur de catalogue (#3629) : les Groupes qu'un statbloc définit par la conduite ou le jugement de son porteur, comme les maigrichons (`LDB 77 l.66`), les nains lâches (`MCLB 27 l.74`), les Ulricains pas assez zélés (`MCLB 37 l.57`), les créanciers, les réactionnaires et les utilisateurs de mystracine (`MCLB 51 l.139`), n'ont aucun porteur de catalogue : l'auteur les pose sur le statbloc (`CustomStatblock.groups`), et la lumière (`ZI 28 l.21`) ou le sel (`MSRC 48 l.14`) sur le lieu (`Scene.groups`). Lecture contraire : un porteur se déduit de sa carrière ou de ses possessions.
-- Porteurs de catalogue, lecture recommandée, révisable (#3045) : les carrières de guerre, d'autorité et religieuses portent les Figures/Symboles du même nom (Q14 A) ; les carrières religieuses, chaque culte qui accorde des Bénédictions (par le Talent Béni), le Trait Béni et Traudl Bauer portent `religion` ; Sorcier dissident, Sorcier de village et Johen portent `sorcieres` (`LDB 08 l.1863`) ; les Humains de Middenheim et du Middenland portent `teutogen` ; les Traits Dressé, les animaux de `LDB 70 l.13-26` (chevaux, chiens, mule, poney, poulet, singe, pigeon) et le mouton et le cochon du coût de l'animal (`EDOC 041 l.96-97`) portent `animaux-domestiques` (Q7 A) ; une liste fermée de bêtes (loup, ours, araignée géante, serpent, griffon, demigriffon, vouivre, manticore, hydre, chimère, chat sauvage, lion de guerre de Chrace), avec les créatures de leur genre, porte `predateur` (`LDB 79 l.163`). La prose `maison` de chaque entrée de `groups.json` nomme ses porteurs. Lecture contraire : seule une donnée d'auteur (statbloc de scène) range un combattant dans ces Groupes.
-- Porteurs du bestiaire, lecture recommandée, révisable (#3045) : chaque créature porte le Groupe de nature que son livre lui donne, sur son entrée ou par son `genre` ; hors des bêtes monstrueuses de `LDB 79`, `monstres` va à une liste fermée : arachnarok, razorgor, gueule d'effroi, preyton, cockatrice, chimère, grand taurus, léviathan, sirène, wyrm des mers, volée de noctecorbes, expérience unique du clan Moulder, et les créatures fantastiques des Terres du Sud (stégadon, cornu, carnosaure, `ZI 38 l.3`) au Zoo impérial ; baudroye, crabe boxeur, anguille mâcheprise, gargantuan, kharibde, sangsue des abysses, léviathan-phare, léviathan noir (`MDG 82 l.5`) et l'hydre d'os, bête elle aussi (`MDG 88 l.45`), en Mer des Griffes. Hors de cette liste : le stylet, poisson comestible (`MDG 84 l.39`), la syrène bleue, morte-vivante, et le brochet du Stir, le rat-loup et le rat ogre briseur d'os, que leur texte dit monstres en passant (`ZI 17 l.9`, `ZI 19 l.29`, `l.67`). Une nuée porte les Groupes de ses membres ; un PNJ au profil humain sans espèce écrite porte `humain` ; le rat géant porte `rats`, le rhinox `grandes-betes` (`ADE II 15 l.47`). Sans Groupe de nature : l'amibe (`ZI 21 l.11`), le Triton, les esprits de la nature, les élémentaires, ce qui est fabriqué par magie et les familiers, dont l'auteur pose le Groupe de leur forme sur le statbloc (`CustomStatblock.groups`). Lecture contraire : `monstres` réservé aux bêtes monstrueuses de `LDB 79`.
-- Porteurs de fiche, lecture recommandée, révisable (#3045) : qui lance des sorts porte `magie` (Talents Magie des Arcanes, Magie mineure, Sorcier !, Magie du Chaos, Bénédiction de Tzeentch (`EDOC 091 l.15`), Trait Lanceur de Sorts, et Triton (`MDG 91 l.32`) ; Q1 A) ; la Magie du Chaos porte aussi le Groupe des suivants de son Dieu (Khorne, Nurgle, Slaanesh, Tzeentch) ; le porteur d'une maladie déclarée porte `maladie`, symptômes suspendus compris (Q2 A) ; un combattant *En flammes* et l'Élémentaire incarné du Feu portent `feu` (Q3 A) ; qui pratique la Démonologie, Magie des Arcanes ou Lanceur de Sorts qui nomme ce Domaine (`EDOC 098 l.31`, `LDB 79 l.73`, `LDB 50 l.9`), porte `demonologue` (`EDOC 105 l.28`) ; le Trait Béni porte les Groupes de son culte, comme le Talent. Un État ou une maladie porte son Groupe tant qu'il dure (`groupesDe`). Coupé : le Démoniste (`LDB 08 l.3339`), qui n'octroie pas le Domaine. Un sorcier qui se cache reste perçu `magie` (`groupesPercus` ne retire que les Groupes des Traits dissimulés). Lecture contraire : seuls les Traits de créature portent ces Groupes.
+- Cibles de conduite, lecture révisable sans porteur de catalogue (#3629) : les Groupes qu'un statbloc définit par la conduite ou le jugement de son porteur, comme les maigrichons (`LDB 77 l.64`), les nains lâches (`MCLB 27 l.74`), les Ulricains pas assez zélés (`MCLB 37 l.55`), les créanciers, les réactionnaires et les utilisateurs de mystracine (`MCLB 51 l.139`), n'ont aucun porteur de catalogue : l'auteur les pose sur le statbloc (`CustomStatblock.groups`), et la lumière (`ZI 28 l.21`) ou le sel (`MSRC 48 l.14`) sur le lieu (`Scene.groups`). Lecture contraire : un porteur se déduit de sa carrière ou de ses possessions.
+- Porteurs de catalogue, lecture recommandée, révisable (#3045) : les carrières de guerre, d'autorité et religieuses portent les Figures/Symboles du même nom (Q14 A) ; les carrières religieuses, chaque culte qui accorde des Bénédictions (par le Talent Béni), le Trait Béni et Traudl Bauer portent `religion` ; Sorcier dissident, Sorcier de village et Johen portent `sorcieres` (`LDB 08 l.1823`) ; les Humains de Middenheim et du Middenland portent `teutogen` ; les Traits Dressé, les animaux de `LDB 70 l.13-26` (chevaux, chiens, mule, poney, poulet, singe, pigeon) et le mouton et le cochon du coût de l'animal (`EDOC 041 l.96-97`) portent `animaux-domestiques` (Q7 A) ; une liste fermée de bêtes (loup, ours, araignée géante, serpent, griffon, demigriffon, vouivre, manticore, hydre, chimère, chat sauvage, lion de guerre de Chrace), avec les créatures de leur genre, porte `predateur` (`LDB 79 l.161`). La prose `maison` de chaque entrée de `groups.json` nomme ses porteurs. Lecture contraire : seule une donnée d'auteur (statbloc de scène) range un combattant dans ces Groupes.
+- Porteurs du bestiaire, lecture recommandée, révisable (#3045) : chaque créature porte le Groupe de nature que son livre lui donne, sur son entrée ou par son `genre` ; hors des bêtes monstrueuses de `LDB 79`, `monstres` va à une liste fermée : arachnarok, razorgor, gueule d'effroi, preyton, cockatrice, chimère, grand taurus, léviathan, sirène, wyrm des mers, volée de noctecorbes, expérience unique du clan Moulder, et les créatures fantastiques des Terres du Sud (stégadon, cornu, carnosaure, `ZI 38 l.3`) au Zoo impérial ; baudroye, crabe boxeur, anguille mâcheprise, gargantuan, kharibde, sangsue des abysses, léviathan-phare, léviathan noir (`MDG 82 l.5`) et l'hydre d'os, bête elle aussi (`MDG 88 l.45`), en Mer des Griffes. Hors de cette liste : le stylet, poisson comestible (`MDG 84 l.39`), la syrène bleue, morte-vivante, et le brochet du Stir, le rat-loup et le rat ogre briseur d'os, que leur texte dit monstres en passant (`ZI 17 l.9`, `ZI 19 l.27`, `l.63`). Une nuée porte les Groupes de ses membres ; un PNJ au profil humain sans espèce écrite porte `humain` ; le rat géant porte `rats`, le rhinox `grandes-betes` (`ADE II 15 l.47`). Sans Groupe de nature : l'amibe (`ZI 21 l.11`), le Triton, les esprits de la nature, les élémentaires, ce qui est fabriqué par magie et les familiers, dont l'auteur pose le Groupe de leur forme sur le statbloc (`CustomStatblock.groups`). Lecture contraire : `monstres` réservé aux bêtes monstrueuses de `LDB 79`.
+- Porteurs de fiche, lecture recommandée, révisable (#3045) : qui lance des sorts porte `magie` (Talents Magie des Arcanes, Magie mineure, Sorcier !, Magie du Chaos, Bénédiction de Tzeentch (`EDOC 091 l.15`), Trait Lanceur de Sorts, et Triton (`MDG 91 l.32`) ; Q1 A) ; la Magie du Chaos porte aussi le Groupe des suivants de son Dieu (Khorne, Nurgle, Slaanesh, Tzeentch) ; le porteur d'une maladie déclarée porte `maladie`, symptômes suspendus compris (Q2 A) ; un combattant *En flammes* et l'Élémentaire incarné du Feu portent `feu` (Q3 A) ; qui pratique la Démonologie, Magie des Arcanes ou Lanceur de Sorts qui nomme ce Domaine (`EDOC 098 l.31`, `LDB 79 l.73`, `LDB 50 l.9`), porte `demonologue` (`EDOC 105 l.28`) ; le Trait Béni porte les Groupes de son culte, comme le Talent. Un État ou une maladie porte son Groupe tant qu'il dure (`groupesDe`). Coupé : le Démoniste (`LDB 08 l.3247`), qui n'octroie pas le Domaine. Un sorcier qui se cache reste perçu `magie` (`groupesPercus` ne retire que les Groupes des Traits dissimulés). Lecture contraire : seuls les Traits de créature portent ces Groupes.
 
 **Sources RAW** :
 - `LDB 21 l.5-11` — introduction générale
@@ -152,7 +152,7 @@ Un lieu a un Statut, et parfois l'étiquette d'un Groupe social. Ses gens du mê
 Le lieu est un établissement de la carte (`PlaceService.echelon`, `savoirVivre`, `habitue`, `accueil`), sa table est au catalogue (`accueil-selon-le-statut`). Valeurs maison, révisables (#7489) :
 - Groupe aux Statuts mêlés : chaque personnage a son accueil.
 - Étiquette manquante à écart nul : un cran, donc Préjugé.
-- Un Statut montré par un déguisement, ou une identité d'emprunt établie dans la région (`LDB 10 l.570`), compte au plus petit écart.
+- Un Statut montré par un déguisement, ou une identité d'emprunt établie dans la région (`LDB 10 l.568`), compte au plus petit écart.
 - Un cran d'écart en 5e, qui n'a pas de Préjugé : sans effet, et rien n'est annoncé.
 - PNJ sans carrière, donc sans Statut : il ne réagit pas.
 - Réputation gagnée dans un lieu (l.35) : une Condition que l'auteur écrit (`habitue`).
@@ -818,11 +818,11 @@ Un Test de FM raté est relu avec ses chiffres inversés (ex. 91 → 19) ; si le
 
 #### Être immunisé › Les Talents qui comptent
 
-- ***Sans peur*** : un seul Test de Calme Accessible (+20) te fait ignorer l'Intimidation, la Peur et la Terreur de l'ennemi choisi. (LDB 10 l.1051)
-- ***Frénésie*** : tu peux entrer en Frénésie. (LDB 10 l.506)
-- ***Contrôle de la Frénésie*** : tu en sors avec un Test de Calme réussi à la fin du Round. (LDB 10 l.255)
-- ***Effrayant*** : tu inspires la Peur, avec un Indice égal au nombre de fois où tu l'as pris. (LDB 10 l.398)
-- ***Haine*** : tu hais un groupe de ton choix. (LDB 10 l.548)
+- ***Sans peur*** : un seul Test de Calme Accessible (+20) te fait ignorer l'Intimidation, la Peur et la Terreur de l'ennemi choisi. (LDB 10 l.1047)
+- ***Frénésie*** : tu peux entrer en Frénésie. (LDB 10 l.504)
+- ***Contrôle de la Frénésie*** : tu en sors avec un Test de Calme réussi à la fin du Round. (LDB 10 l.253)
+- ***Effrayant*** : tu inspires la Peur, avec un Indice égal au nombre de fois où tu l'as pris. (LDB 10 l.396)
+- ***Haine*** : tu hais un groupe de ton choix. (LDB 10 l.546)
 
 ### Preuves
 
@@ -832,11 +832,11 @@ Un Test de FM raté est relu avec ses chiffres inversés (ex. 91 → 19) ; si le
 
 **Tests** : Corps à corps quand en Frénésie
 
-> « Vous êtes davantage en mesure de contrôler votre *Frénésie* en combat. Vous pouvez y mettre fin avec un Test de Calme réussi à la fin du Round. » — `LDB 10 l.255`
+> « Vous êtes davantage en mesure de contrôler votre *Frénésie* en combat. Vous pouvez y mettre fin avec un Test de Calme réussi à la fin du Round. » — `LDB 10 l.253`
 
 Par défaut (sans ce Talent), la Frénésie ne peut pas être terminée volontairement.
 
-**Sources RAW** : `LDB 10 l.255`
+**Sources RAW** : `LDB 10 l.253`
 
 ---
 
@@ -844,11 +844,11 @@ Par défaut (sans ce Talent), la Frénésie ne peut pas être terminée volontai
 
 **Maxi** : Bonus de Force
 
-> « Toute personne saine d'esprit réfléchit à deux fois avant de vous approcher. Si vous le souhaitez, vous avez un *Indice* de Peur de 1 (voir page 190). Ajoutez +1 à cet *Indice* par nombre de fois supplémentaires que vous avez pris ce Talent. » — `LDB 10 l.398`
+> « Toute personne saine d'esprit réfléchit à deux fois avant de vous approcher. Si vous le souhaitez, vous avez un *Indice* de Peur de 1 (voir page 190). Ajoutez +1 à cet *Indice* par nombre de fois supplémentaires que vous avez pris ce Talent. » — `LDB 10 l.396`
 
 Un personnage avec ce Talent peut activer un Indice de Peur de 1+ (selon les niveaux du Talent).
 
-**Sources RAW** : `LDB 10 l.398`
+**Sources RAW** : `LDB 10 l.396`
 
 ---
 
@@ -856,11 +856,11 @@ Un personnage avec ce Talent peut activer un Indice de Peur de 1+ (selon les niv
 
 **Maxi** : 1
 
-> « Vous pouvez entrer en *Frénésie* comme décrit à la page 190. » — `LDB 10 l.506`
+> « Vous pouvez entrer en *Frénésie* comme décrit à la page 190. » — `LDB 10 l.504`
 
 Confère le Trait de créature *Frénésie* (`confereTrait`, `talents.json`), lu par le même chemin que le Trait posé (`traitsConferes`, `isFrenzyCapable`).
 
-**Sources RAW** : `LDB 10 l.506`
+**Sources RAW** : `LDB 10 l.504`
 
 **Implémente :** [État calculé](../implemente.generated.md#4epsychologiefrenesie-talent)
 
@@ -872,17 +872,17 @@ Confère le Trait de créature *Frénésie* (`confereTrait`, `talents.json`), lu
 
 **Tests** : Force Mentale (Groupe à combattre)
 
-> « Vous êtes consumé par la haine pour quelque chose dans le Vieux Monde, comme décrit à la page 190. Chaque fois que vous prenez ce Talent, vous développez une certaine haine envers un nouveau groupe. » — `LDB 10 l.548`
+> « Vous êtes consumé par la haine pour quelque chose dans le Vieux Monde, comme décrit à la page 190. Chaque fois que vous prenez ce Talent, vous développez une certaine haine envers un nouveau groupe. » — `LDB 10 l.546`
 
 Exemples de groupes : hommes-bêtes, peaux-vertes, monstres, hors-la-loi, sigmarites, morts-vivants, Sorciers dissidents.
 
 Confère le Trait *Haine* (`confereTrait`, `talents.json`), sa spécialisation pour Cible : un Groupe de `groups.json` (`specsSource: ciblesPsy`), dérivé à la lecture par le même chemin que le Trait posé (`traitsConferes`, `parsePsychTraits`), pour un héros comme pour un PNJ. Sous un effet de suppression des Traits psy (Baume pour un esprit blessé, `LDB 43 l.70`), un Trait conféré n'est plus effectif.
 
-- Pluriel ramené au Groupe : Morts-vivants → `mort-vivant` (`MDG 92 l.32`), Cultistes → `cultiste` (`EDOC 059 l.107`), Suivants du Chaos → `chaos` (`MDG 52 l.45`).
-- Groupes de culte, portés par le culte (`gods.json`, `grantGroups`) : Manannites → `manannite` (`MDG 52 l.45`), Suivants de Stromfels → `stromfelsien` (`MDG 46 l.51`).
-- Hérétiques (`LDB 08 l.1714`), lecture recommandée, révisable (#3045) : le Groupe `heretiques` inclut les cultistes, adorateurs des Puissances de la Ruine. Lecture contraire : les seuls porteurs déclarés du Groupe.
+- Pluriel ramené au Groupe : Morts-vivants → `mort-vivant` (`MDG 92 l.32`), Cultistes → `cultiste` (`EDOC 059 l.107`), Suivants du Chaos → `chaos` (`MDG 52 l.43`).
+- Groupes de culte, portés par le culte (`gods.json`, `grantGroups`) : Manannites → `manannite` (`MDG 52 l.43`), Suivants de Stromfels → `stromfelsien` (`MDG 46 l.51`).
+- Hérétiques (`LDB 08 l.1682`), lecture recommandée, révisable (#3045) : le Groupe `heretiques` inclut les cultistes, adorateurs des Puissances de la Ruine. Lecture contraire : les seuls porteurs déclarés du Groupe.
 
-**Sources RAW** : `LDB 10 l.548` ; effets à la page 190 = `LDB 21 l.37-39`
+**Sources RAW** : `LDB 10 l.546` ; effets à la page 190 = `LDB 21 l.37-39`
 
 **Implémente :** [État calculé](../implemente.generated.md#4epsychologiehaine-groupe-talent)
 
@@ -904,7 +904,7 @@ Talent qui confère le Trait psychologique *Vice* ; sa Cible est un vice (alcool
 
 **Tests** : Calme pour s'opposer à l'Intimidation, la *Peur* et la *Terreur* de l'Ennemi
 
-> « Vous êtes suffisamment courageux ou fou pour que la peur de certains ennemis ne soit qu'un lointain souvenir. Avec un seul Test de **Calme Accessible (+20)**, vous pouvez ignorer les effets d'Intimidation, de *Peur* ou de *Terreur* de l'ennemi spécifié quand vous le rencontrez. » — `LDB 10 l.1051`
+> « Vous êtes suffisamment courageux ou fou pour que la peur de certains ennemis ne soit qu'un lointain souvenir. Avec un seul Test de **Calme Accessible (+20)**, vous pouvez ignorer les effets d'Intimidation, de *Peur* ou de *Terreur* de l'ennemi spécifié quand vous le rencontrez. » — `LDB 10 l.1047`
 
 **Ennemis courants** : hommes-bêtes, peaux-vertes, hors-la-loi, vampires, gardes, Sorciers dissidents.
 
@@ -914,13 +914,13 @@ Talent qui confère le Trait psychologique *Vice* ; sa Cible est un vice (alcool
 
 **L'Ennemi est un Groupe**, lecture recommandée, révisable (Q13 A, #3045) : la spécialisation de Sans Peur est un id de `groups.json` hors des Groupes relatifs (source `groupesDAppartenance`, la sous-liste `CIBLE_D_APPARTENANCE`), lue par `sansPeurVs` comme une Cible de Groupe.
 - Pluriel ramené au Groupe existant : Criminels → `criminel`, Gardes → `garde`, Hommes-bêtes → `homme-bete`, Morts-vivants → `mort-vivant`, Peaux-vertes → `peau-verte`.
-- Groupes de spécialisation : Animaux (`LDB 08 l.3512`), Hors-la-loi (`LDB 08 l.1850`, `LDB 10 l.1051`), Hérétiques (`LDB 08 l.1728`), Intrus (`LDB 08 l.1199`), Miliciens (`LDB 08 l.484`), Naufrageurs (`LDB 08 l.2926`), Patrouilleurs fluviaux (`LDB 08 l.2580`), Patrouilleurs routiers (`LDB 08 l.3123`), Primes (`LDB 08 l.1555`), Rats (`LDB 08 l.594`), Sorciers dissidents et Vampires (`LDB 10 l.1051`), Sorcières (`LDB 08 l.1905`), Chaos (`AA 16 l.43`), Cavalerie (`AA 21 l.150`), Grandes bêtes (`ADE II 15 l.31`).
+- Groupes de spécialisation : Animaux (`LDB 08 l.3414`), Hors-la-loi (`LDB 08 l.1810`, `LDB 10 l.1047`), Hérétiques (`LDB 08 l.1696`), Intrus (`LDB 08 l.1179`), Miliciens (`LDB 08 l.472`), Naufrageurs (`LDB 08 l.2852`), Patrouilleurs fluviaux (`LDB 08 l.2522`), Patrouilleurs routiers (`LDB 08 l.3039`), Primes (`LDB 08 l.1529`), Rats (`LDB 08 l.582`), Sorciers dissidents et Vampires (`LDB 10 l.1047`), Sorcières (`LDB 08 l.1863`), Chaos (`AA 16 l.43`), Cavalerie (`AA 21 l.148`), Grandes bêtes (`ADE II 15 l.31`).
 - Composites (`inclut`) : Animaux = bêtes et animaux domestiques ; Animaux sauvages = bêtes, hormis les animaux domestiques et les monstres (`LDB 78 l.5`, `LDB 79 l.5`), donc hormis toute bête Dressée ; Chaos = démons, cultistes et mutants. Tout Groupe-cible, joker ou composite, retranche les porteurs de ses Groupes exclus (`exceptGroups`). Lecture contraire : les hommes-bêtes dans Chaos (« les véritables enfants du Chaos », `LDB 83 l.11`).
 - Cavalerie : tout combattant monté (`mountId`), dérivée comme Mutants. Lecture contraire : un Groupe déclaré par les seules troupes montées du bestiaire.
-- Choix du joueur, lecture révisable (#3045) : le pool propose toute cette sous-liste, étiquettes du Tableau des Obsessions comprises (feu, eau, pauvreté, bonheur, richesse, objets inanimés, `EDOC 084 l.119`), qui ne sont pas des ennemis au sens de « l'ennemi spécifié quand vous le rencontrez » (`LDB 10 l.1051`). Lecture contraire : un pool restreint aux Groupes de personnes et de créatures.
+- Choix du joueur, lecture révisable (#3045) : le pool propose toute cette sous-liste, étiquettes du Tableau des Obsessions comprises (feu, eau, pauvreté, bonheur, richesse, objets inanimés, `EDOC 084 l.119`), qui ne sont pas des ennemis au sens de « l'ennemi spécifié quand vous le rencontrez » (`LDB 10 l.1047`). Lecture contraire : un pool restreint aux Groupes de personnes et de créatures.
 
 **Sources RAW** :
-- `LDB 10 l.1051` — définition, Test Accessible (+20), liste d'ennemis courants
+- `LDB 10 l.1047` — définition, Test Accessible (+20), liste d'ennemis courants
 
 **Implémente :** [État calculé](../implemente.generated.md#4epsychologiesans-peur-ennemi)
 
@@ -995,7 +995,7 @@ Cette immunité ne supprime pas les afflictions déjà actives de façon permane
 - `LDB 21 l.5-95` — toutes les règles de Psychologie (Traits courants + personnalisés)
 - `LDB 85 l.178-179` — Immunité Psychologique
 - `LDB 85 l.382-383` — Peur/Terreur par Taille
-- `LDB 10 l.1051` — Talent Sans Peur (Ennemi)
+- `LDB 10 l.1047` — Talent Sans Peur (Ennemi)
 - `LDB 17 l.59` — Détermination vs Psychologie
 
 **Implémente :** [État calculé](../implemente.generated.md#4epsychologietable-recapitulative)

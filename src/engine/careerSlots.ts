@@ -204,7 +204,7 @@ export function candidatsDuSlot(slot: CareerSlot, cat: Catalogue = catalogueDuPr
 }
 
 /** La Compétence spécialisée que visent les Tests du Talent `t`, à la spécialisation de sa prise (`specFromInstance`) ;
- *  aucune s'il n'en vise pas. LDB 10 l.70, l.745 ; LDB 11 l.126-132 */
+ *  aucune s'il n'en vise pas. LDB 10 l.70, l.741 ; LDB 11 l.126-132 */
 export function competenceDuTalent(t: RefDesignee, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
   const id = t.spec === undefined ? undefined : entreeDe('talents', t.id, cat)?.test?.matches.find((m) => m.specFromInstance)?.skill?.id;
   return id === undefined ? undefined : { id, spec: t.spec };

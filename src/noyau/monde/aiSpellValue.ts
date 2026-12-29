@@ -345,11 +345,11 @@ const toutLEffet = <C extends object>(ctx: C): C => ({ ...ctx, degatsSeuls: unde
 /** Contexte de scoring d'UN sort lancé : ajoute la fiabilité d'incantation `landProb` (fournie). */
 export interface SpellEvalCtx extends OpEvalCtx { landProb: number }
 /** Qui un Projectile atteint au-delà de sa cible : les autres combattants de sa Zone, la cible du rebond suivant depuis
- *  `de`, hors de celles déjà touchées, et son Souffle. LDB 48 l.252 ; CRB 071 l.207 ; CRB 070 l.467 */
+ *  `de`, hors de celles déjà touchées, et son Souffle. LDB 48 l.250 ; CRB 071 l.207 ; CRB 070 l.467 */
 export interface SuitesDeLaTouche {
   voisins?: readonly Combatant[];
   rebond?: (de: Combatant, touchees: readonly string[]) => Combatant | undefined;
-  /** Ce que vaut l'attaque de Souffle du sort centrée sur la cible (`valeurDeLaZone`). LDB 47 l.509 ; CRB 070 l.443 */
+  /** Ce que vaut l'attaque de Souffle du sort centrée sur la cible (`valeurDeLaZone`). LDB 47 l.505 ; CRB 070 l.443 */
   souffle?: number;
 }
 /** Endroit où le sort est lancé : sur soi, sur une unité, ou en ZdE couvrant `covered`. */
@@ -388,7 +388,7 @@ function frappeDuProjectile(caster: Combatant, target: Combatant | null, spell: 
 const objetViseSur = (caster: Combatant, target: Combatant, spell: SpellData, cat: Catalogue): ObjetVise | undefined =>
   (spell.cibleObjet ? objetViseDOffice(objetsDuSort(caster, target, spell, drsMedians(cat), cat), frappeDuProjectile(caster, target, spell, cat) >= target.wounds.current) : undefined);
 
-/** Ce que perd `target` à voir détruit l'objet qu'elle tient : l'attaque qu'elle n'a plus, sur l'horizon. LDB 48 l.423 ;
+/** Ce que perd `target` à voir détruit l'objet qu'elle tient : l'attaque qu'elle n'a plus, sur l'horizon. LDB 48 l.421 ;
  *  CRB 071 l.444 */
 function perteDeLObjetTenu(caster: Combatant, target: Combatant, spell: SpellData, horizon: number, cat: Catalogue): number {
   const vise = detruitSonObjet(spell) ? objetViseSur(caster, target, spell, cat) : undefined;
@@ -424,7 +424,7 @@ function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null,
 export const blessuresAttendues = (ops: readonly GameOp[], sujet: Combatant, cat: Catalogue): number =>
   ops.reduce((n, op) => n + damageOpOutput(op, sujet, sujet, cat, drsMedians(cat)), 0);
 
-/** Les ops « à la cible » des effets `effets` d'un sort ; s'il tue ou suspend la mort, celles seules que ses Conditions ouvrent contre `cible`. LDB 42 l.94, l.110 ; LDB 48 l.546 ; CRB 067 l.93, l.107 ; CRB 071 l.139 */
+/** Les ops « à la cible » des effets `effets` d'un sort ; s'il tue ou suspend la mort, celles seules que ses Conditions ouvrent contre `cible`. LDB 42 l.94, l.110 ; LDB 48 l.544 ; CRB 067 l.93, l.107 ; CRB 071 l.139 */
 function opsSurLaCible(caster: Combatant, cible: Combatant, effets: FlowDeSort | undefined, cat: Catalogue, lieu?: Lieu): GameOp[] {
   const ops = spellOps(effets, 'target');
   if (!effets || !ops.some((o) => o.op === 'kill' || o.op === 'deathWard' || (o.op === 'wounds' && o.projectile))) return ops;
@@ -709,7 +709,7 @@ function priseSurLeTour(auteur: Combatant, sujet: Combatant, prises: readonly Ga
 /** La clé de la source `source` de `c` dans `OpEvalCtx.enCours`. */
 const cleDUnPorteur = (c: Combatant, source: string): string => `${c.id}|${source}`;
 
-/** Le mal de la Peur ou de la Terreur que `source` inspire à `c`. LDB 21 l.41-56 ; LDB 10 l.1051 */
+/** Le mal de la Peur ou de la Terreur que `source` inspire à `c`. LDB 21 l.41-56 ; LDB 10 l.1047 */
 function malDeLaPeur(c: Combatant, source: Combatant, rounds: number, ctx: OpEvalCtx, cat: Catalogue): number {
   const s = sourceCombattant(source);
   const subie = fearSourceFor(c, s, undefined, cat);
@@ -733,7 +733,7 @@ const valeurDesTests = (c: Combatant, adverse: Combatant, cat: Catalogue): numbe
     }, 0);
 
 /** Ce que `c` apporte par Round aux siens face à `adverse` : le DR ou la valeur que leur prête son Chef de guerre, la retraite
- *  qu'il leur couvre et l'élan qu'il leur transmet, et celui que leur rang lui garde. LDB 10 l.279, l.1085 ; CRB 021 l.228, l.720 */
+ *  qu'il leur couvre et l'élan qu'il leur transmet, et celui que leur rang lui garde. LDB 10 l.277, l.1081 ; CRB 021 l.228, l.720 */
 function apportAuxSiens(c: Combatant, adverse: Combatant, { combatants = [] }: OpEvalCtx, cat: Catalogue): number {
   const parLeNiveau = chefDeGuerreDe(c, cat, 'niveauAuDR'), parLaValeur = chefDeGuerreDe(c, cat, 'resiste');
   const [couvre, transmet] = [couvreLeDesengagement(c, cat), transmetLElanAuRang(c, cat)];
@@ -1403,8 +1403,8 @@ function chanceDeToucher(spell: SpellData, caster: Combatant, target: Combatant 
   return test === 'simple' ? Math.max(0.1, Math.min(0.95, effectiveChar(caster, 'capacite-de-combat', cat) / 100)) : chanceAuContact(caster, target, cat);
 }
 
-/** Le mal que les suites d'un Projectile sur `subject` font au camp adverse, moins celui qu'elles font au sien. LDB 48 l.252 ;
- *  CRB 071 l.207 ; CRB 070 l.443, l.467 ; LDB 47 l.340, l.509 */
+/** Le mal que les suites d'un Projectile sur `subject` font au camp adverse, moins celui qu'elles font au sien. LDB 48 l.250 ;
+ *  CRB 071 l.207 ; CRB 070 l.443, l.467 ; LDB 47 l.338, l.505 */
 function valeurDesSuites(caster: Combatant, spell: SpellData, subject: Combatant, suites: SuitesDeLaTouche, cat: Catalogue, lieu?: Lieu): number {
   const signe = (c: Combatant): number => (effectivelyHostile(caster, c) ? 1 : -FRIENDLY_FIRE_AVERSION);
   let total = suites.souffle ?? 0;
@@ -1536,7 +1536,7 @@ const sortDecide = (caster: Combatant, spell: SpellData, sujets: readonly Combat
   ({ ...spell, effects: effetsDecides(caster, spell.effects, sujets, ctx) });
 
 /** Les Rounds où les effets de `spell` comptent pour la décision : sa durée, `horizon` au plus ; un Sort instantané ne borne pas les
- *  siens. LDB 47 l.311 */
+ *  siens. LDB 47 l.309 */
 function horizonDuSort({ duration }: SpellData, caster: Combatant, horizon: number, cat: Catalogue): number {
   return duration?.kind === 'rounds' ? Math.min(horizon, Math.max(1, finite(formulaExpectation(duration.value, caster, cat), horizon))) : horizon;
 }

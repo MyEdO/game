@@ -1,4 +1,4 @@
-/** EDOC 145 l.378 ; MSRC 72 l.257 ; ZI 52 l.3 ; PDTP 01 l.3 */
+/** EDOC 145 l.376 ; MSRC 72 l.257 ; ZI 52 l.3 ; PDTP 01 l.3 */
 import type { Combatant } from '../engine/types';
 import { ecrireLesGrimoires } from '../engine/grimoire';
 import { heroDeFiche } from '../engine/heroDeFiche';

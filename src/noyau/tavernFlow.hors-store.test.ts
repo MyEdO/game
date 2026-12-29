@@ -163,7 +163,7 @@ describe('jouerALaTaverne', () => {
     expect(get().refus?.raison).toEqual({ motif: 'equipeSansCoequipier', jeu: { id: TORCHON_DE_FIXTURE.id } });
     get().jouerALaTaverne(a.id, { gameId: TORCHON_DE_FIXTURE.id, opponent: { kind: 'profil', id: 'humain' }, allyProfil: 'elfe-haut-et-sylvain' });
     const p = activeSequence<{ opponentValue: number; allyValue: number }>(get)!.chargeUtile;
-    expect([p.opponentValue, p.allyValue], 'Projectiles non acquis = CT : Humain 30 en face, Elfe 40 à vos côtés (LDB 77 l.13, l.45)').toEqual([30, 40]);
+    expect([p.opponentValue, p.allyValue], 'Projectiles non acquis = CT : Humain 30 en face, Elfe 40 à vos côtés (LDB 77 l.13, l.43)').toEqual([30, 40]);
   });
 
   it('Chance « +1 DR » RÉ-OPPOSE le jet du joueur contre le jet tombé de l’adversaire — jamais un second tirage', () => {

@@ -24,9 +24,7 @@ Kind a été engagé par un impitoyable propriétaire terrien pour « acquérir 
 
 **Compétences :** Athlétisme 41, Calme 37, Charme 50, Corps à corps (Base) 42, Intimidation 40, Pari 34, Résistance 39, Résistance à l'alcool 39, Survie en extérieur 34
 
-**Traits :** Arme (Outils de ferme volés) +6, Armure (Veste
-
-en cuir) 1
+**Traits :** Arme (Outils de ferme volés) +6, Armure (Veste en cuir) 1
 
 **Talents :** Affable, Nomade
 
@@ -34,7 +32,5 @@ en cuir) 1
 
 ## LES PNJ DE L'OMBRE HI-HA !
 
-Si vous voulez d'autres problèmes sur la route de Bögenhafen, vous pouvez faire rencontrer Kind qui se bat pour amener « son » troupeau à la Schaffenfest, et qui propose de partager une partie de ses profits avec les Personnages s'ils l'aident avec son bétail. Bien sûr, cela peut s'avérer difficile lorsque le fermier outragé dont le bétail a été volé arrive avant Kind à la foire et sait facilement discerner les marques distinctives sur plusieurs de ses précieux taureaux. Les Personnages devront parlementer pour éviter
-
-d'être accusés de vol de bétail.
+Si vous voulez d'autres problèmes sur la route de Bögenhafen, vous pouvez faire rencontrer Kind qui se bat pour amener « son » troupeau à la Schaffenfest, et qui propose de partager une partie de ses profits avec les Personnages s'ils l'aident avec son bétail. Bien sûr, cela peut s'avérer difficile lorsque le fermier outragé dont le bétail a été volé arrive avant Kind à la foire et sait facilement discerner les marques distinctives sur plusieurs de ses précieux taureaux. Les Personnages devront parlementer pour éviter d'être accusés de vol de bétail.
 

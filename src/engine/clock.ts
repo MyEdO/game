@@ -227,7 +227,7 @@ export function dawnMinute(cat: Catalogue = catalogueDuProcessus()): number {
   return ancreDePhase(collectionDuCatalogue('calendarPhases', cat), 'aube');
 }
 
-/** Minutes jusqu'à la prochaine aube ; à l'aube pile, un jour plein. LDB 47 l.311 */
+/** Minutes jusqu'à la prochaine aube ; à l'aube pile, un jour plein. LDB 47 l.309 */
 export const minutesJusquALAube = (now: number, cat: Catalogue = catalogueDuProcessus()): number => minutesUntilNext(now, dawnMinute(cat)) || MINUTES_PER_DAY;
 
 /** Minutes de `n` semaines, mois ou années du calendrier depuis `now` : au même jour, à la même heure, d'un mois ou d'une année

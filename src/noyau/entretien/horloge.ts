@@ -180,7 +180,7 @@ const contrecoupEchu = (a: number) => (p: CastPenalty): boolean => p.untilTime !
 /** Un État d'horloge échu à la minute `a`. LDB 72 l.18 */
 const etatEchu = (a: number) => (x: ConditionInstance): boolean => x.untilTime != null && x.untilTime <= a;
 
-/** L'objet resté hors du monde à son échéance `jusquA`, passée à la minute `a`. VDM 51 l.248 */
+/** L'objet resté hors du monde à son échéance `jusquA`, passée à la minute `a`. VDM 51 l.246 */
 const horsDuMondeEchu = (a: number) => (i: ItemInstance): boolean => i.horsDuMonde?.jusquA !== undefined && i.horsDuMonde.jusquA <= a;
 
 /** L'état qu'un sort a posé sur l'objet (`ItemInstance.etat`) échoit-il à la minute `a` ? LDB 47 l.97 ; ISS 14 l.19 */
@@ -241,7 +241,7 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
   }
   const libres = (h.items ?? []).filter(etatDObjetEchu(a));
   for (const it of libres) delete it.etat;
-  // LDB 20 l.170
+  // LDB 20 l.164
   lignes.push(...syncDerivedConditions(h, cat));
   return { lignes, mute: repoussees || reveilDiffere || geles.length > 0 || rendus.length > 0 || libres.length > 0 };
 }

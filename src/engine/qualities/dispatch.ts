@@ -83,7 +83,7 @@ export const passifsDeLInstance = <P extends GameOp>(passive: readonly P[], p: A
 
 /** SOURCE UNIQUE des ops PASSIVES d'ARME à consulter : celles des qualités présentes (`resolveQualities`),
  *  celles conférées par une ALTÉRATION de l'arme (`Weapon.passive`, op `augmentWeapon.passive` — VDM 28-33
- *  *Défaut*) et celles de l'arme de catalogue (`Weapon.passifDArme`, ZI 44 l.63). Tout lecteur de passif
+ *  *Défaut*) et celles de l'arme de catalogue (`Weapon.passifDArme`, ZI 44 l.61). Tout lecteur de passif
  *  d'arme passe ICI. Celles qui visent une cible (`envers`) n'y sont que sur un `coup` porté à elle. */
 export function weaponPassiveOps(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus(), coup: CoupPorte = HORS_DU_COUP): GameOp[] {
   if (!w) return [];
@@ -174,7 +174,7 @@ export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue =
     const gagnees = merged.flatMap((q) => entreeDe('qualities', q.id, cat)?.capabilities?.visiere?.qualities ?? []);
     merged.push(...gagnees.filter((id) => !merged.some((q) => q.id === id)).map((id) => qualityInstance({ id })));
   }
-  // VDM 28-33 ; ZI 44 l.87, l.103
+  // VDM 28-33 ; ZI 44 l.85, l.101
   const removedIds = w.removedQualities?.length ? new Set(w.removedQualities) : undefined;
   const removedTypes = w.removedTypes?.length ? new Set(w.removedTypes) : undefined;
   const out: (ResolvedQuality & { clauses: ClauseDObjet[] })[] = [];
@@ -528,7 +528,7 @@ function indiceDeProtectrice(w: QualityCarrier | undefined, cap: 'parryAP' | 'pa
 }
 
 /** Protectrice (Indice) : PA conférés à TOUTES les localisations quand on OPPOSE l'attaque avec
- *  cette arme (LDB 62 l.294), ou au plus haut du bouclier du binôme (`bouclierDuBinome`, ZI 44 l.57). `undefined` si la
+ *  cette arme (LDB 62 l.294), ou au plus haut du bouclier du binôme (`bouclierDuBinome`, ZI 44 l.55). `undefined` si la
  *  qualité est absente des deux. */
 export function protectriceQuiCompte(
   parryWeapon: Weapon | undefined, bouclierDuBinome: Weapon | undefined, attaque: Weapon['type'], cat: Catalogue = catalogueDuProcessus(),
@@ -600,7 +600,7 @@ export function maniementAvecSangle(c: Pick<Combatant, 'weapons' | 'items'>, bou
   });
 }
 
-/** Un seul bouclier, le meilleur indice contre `attaque`, à égalité celui qui couvre tout le corps. CRB 087 l.34-40 ; ZI 44 l.57 */
+/** Un seul bouclier, le meilleur indice contre `attaque`, à égalité celui qui couvre tout le corps. CRB 087 l.34-40 ; ZI 44 l.55 */
 export function bouclierQuiCompte(
   c: PorteurDeBouclier, bouclierDuBinome: Weapon | undefined, attaque: Weapon['type'], cat: Catalogue = catalogueDuProcessus(),
 ): ObjetQuiProtege | undefined {

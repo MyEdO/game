@@ -136,7 +136,7 @@ function aurasCouvrant<T extends { radiusM: number }>(
 }
 
 /** Le tir de `weapon` contre `target` est-il arrêté : sous une garde qui le couvre et non `attacker` (`aurasCouvrant`), ou sous celle qu'il porte
- *  (`arrowWard`) ? Tout tir hors de ses `saufGroupes`, ou les projectiles organiques. LDB 47 l.356 ; DSLF 079 l.61 */
+ *  (`arrowWard`) ? Tout tir hors de ses `saufGroupes`, ou les projectiles organiques. LDB 47 l.354 ; DSLF 079 l.61 */
 export function wardedAgainst(
   combatants: Combatant[],
   attacker: Combatant,
@@ -149,7 +149,7 @@ export function wardedAgainst(
   return gardes.some((sauf) => (sauf ? !sauf.some((g) => g === weapon.subType) : organicProjectile(weapon)));
 }
 
-/** Les Traits que les Dômes couvrant la cible lui OCTROIENT (LDB 47 l.410) — la charge de l'aura est
+/** Les Traits que les Dômes couvrant la cible lui OCTROIENT (LDB 47 l.408) — la charge de l'aura est
  *  de la DONNÉE (`domeWard.ward`, posé par l'op du sort), lue par le MÊME collecteur de sauvegardes
  *  que les traits propres du porteur (`engine/traits/dispatch.wardSaves`). */
 export function domeWardTraits(
@@ -175,8 +175,8 @@ const estUnCoupRecu = (res: Pick<AttackResult, 'hit' | 'sansPrise'>): boolean =>
 
 /** LES SAUVEGARDES offertes à la cible CONTRE CE COUP : celles de ses propres Traits
  *  (Démoniaque `LDB 85 l.98`, Protection `LDB 85 l.278`), celles qu'une zone lui octroie
- *  (Dôme `LDB 47 l.410` : aucune contre une mêlée qui n'est pas magique), celles que ses effets lui donnent contre cette `source`
- *  (`traitsContre`, `LDB 48 l.262`), lues par UN SEUL collecteur d'Indices
+ *  (Dôme `LDB 47 l.408` : aucune contre une mêlée qui n'est pas magique), celles que ses effets lui donnent contre cette `source`
+ *  (`traitsContre`, `LDB 48 l.260`), lues par UN SEUL collecteur d'Indices
  *  (`engine/traits/dispatch.wardSaves`), et celles des objets qu'elle porte (`sauvegardesDesObjets`, `ADE II 21 l.366`,
  *  `ADE II 21 l.368`, `l.393`) et celles des Traits navals d'une coque (`sauvegardesDeCoque`, `SKC 23 l.33`). La SOURCE voyage avec son seuil : le journal nomme celle qui a réellement sauvé, et `dome` dit
  *  d'où elle vient. */
@@ -192,7 +192,7 @@ export function seuilsDeSauvegarde(
 ): SeuilDeSauvegarde[] {
   const coup = { projectileMagique: attaque === 'magique', magique: source.magique };
   const octroyes = attaque === 'melee' && !source.magique ? [] : domeWardTraits(combatants, attacker, target, scene);
-  // CHOIX D'IMPLÉMENTATION non sourcé — le RAW (LDB 47 l.410) OCTROIE le Trait et reste MUET sur le
+  // CHOIX D'IMPLÉMENTATION non sourcé — le RAW (LDB 47 l.408) OCTROIE le Trait et reste MUET sur le
   // cumul : ici un Trait ne se possède qu'UNE fois, donc deux dômes couvrants (ou un dôme sur un porteur
   // qui a déjà le Trait) n'offrent pas deux dés : UN seul par id de Trait, au meilleur Indice, la
   // PROVENANCE restant celle de la première source vue. Deux Traits DISTINCTS (Démoniaque + Protection)
@@ -325,7 +325,7 @@ export function seuilsContreLeSort(cible: Combatant, sort: SpellData, cat: Catal
 }
 
 /** Les seuils des Traits que ses effets donnent à `cible` contre `source` (`traitsContre`), un par Trait, au meilleur Indice :
- *  la sauvegarde d'un Sort sans Projectile et d'une manœuvre. LDB 48 l.262 ; CRB 071 l.153 */
+ *  la sauvegarde d'un Sort sans Projectile et d'une manœuvre. LDB 48 l.260 ; CRB 071 l.153 */
 export function seuilsContre(cible: Combatant, source: SourceDeDegats, cat: Catalogue): SeuilDeSauvegarde[] {
   if (incomingDamageNullified(cible, source, cat)) return [];
   const traits = traitsContre(cible, source, cat);
@@ -358,7 +358,7 @@ function ignoreLeBE({ weapon, attacker, res, spell }: Pick<LectureDeTouche, 'wea
 type EffetDuMode = () => { issue: AttackResult['issue']; ecrire: (ctx: Pick<HitModifierCtx, 'get' | 'set'>) => Applique; suite?: SuiteDuMode } | null;
 
 /** L'effet du mode de touche armé de l'attaquant `l.attacker` quand cette attaque le porte (elle le consomme alors),
- *  `null` sinon, comme pour une frappe passive. LDB 62 l.270-272 ; CRB 021 l.63 ; CRB 021 l.191 ; CRB 021 l.592 ; CRB 037 l.11 ; LDB 10 l.1037 */
+ *  `null` sinon, comme pour une frappe passive. LDB 62 l.270-272 ; CRB 021 l.63 ; CRB 021 l.191 ; CRB 021 l.592 ; CRB 037 l.11 ; LDB 10 l.1033 */
 function modeDeLaTouche(l: LectureDeTouche): EffetDuMode | null {
   const { attacker, weapon, attaque } = l;
   if (!attacker.modeDeTouche || attaque !== 'melee' || !weapon || l.res.frappePassive) return null;
@@ -427,7 +427,7 @@ export interface HitModifierCtx {
    *  lisent (Bouclier anti-flèches, Perturbante) sont alors hors de leur cas. */
   weapon?: Weapon;
   /** NATURE de l'attaque, la seule que les modifiers interrogent : une règle qui vise les attaques
-   *  magiques ou à distance (LDB 47 l.410) ne se lit pas sur `weapon.type`, qu'un Projectile magique
+   *  magiques ou à distance (LDB 47 l.408) ne se lit pas sur `weapon.type`, qu'un Projectile magique
    *  n'a pas. */
   attaque: TypeDAttaque;
   res: AttackResult;
@@ -576,7 +576,7 @@ export function hitModifiers(): readonly HitModifier[] {
 export const TABLES = {
   modificateursDeTouche: [
     {
-      // LDB 47 l.277 ; LDB 16 l.113 ; MSRC 10 l.161 ; capacité `wakelessBite` (Trait `salive-analgesique`)
+      // LDB 47 l.275 ; LDB 16 l.113 ; MSRC 10 l.157 ; capacité `wakelessBite` (Trait `salive-analgesique`)
       id: 'wake-sleeper',
       order: 5,
       toucher: ({ etat, attacker, target, res }) => {
@@ -589,7 +589,7 @@ export const TABLES = {
     },
     {
       // SITE UNIQUE de la sauvegarde (Démoniaque LDB 85 l.98, Protection LDB 85 l.278, le Trait qu'un Dôme
-      // octroie, LDB 47 l.410, l'objet porté, ADE II 21 l.366) : un seul collecteur d'Indices, quelle que soit la
+      // octroie, LDB 47 l.408, l'objet porté, ADE II 21 l.366) : un seul collecteur d'Indices, quelle que soit la
       // provenance. Ce modifier ne ROULE RIEN (#1508) : il DÉCLARE ses seuils à la porte, qui pousse l'étape
       // de dé pour TOUT porteur (`pousserSauvegarde`) ; la touche revient ici avec sa sauvegarde
       // DÉCIDÉE (`res.sauvegarde`), et c'est ce champ qui interdit un second dé quand le même coup repasse

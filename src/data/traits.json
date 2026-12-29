@@ -6914,7 +6914,7 @@
           "sec": "voleur-de-chair",
           "secOcc": 1,
           "b0": 0,
-          "b1": 1,
+          "b1": 0,
           "sum": "fe4ef4ed4ec280de"
         }
       ]
@@ -9791,9 +9791,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 29,
-      "note": "VDM 12 l.157, l.170"
+      "note": "VDM 12 l.155, l.168"
     },
-    "maison": "VDM 12 l.170 n’écrit que « Sans bras | −10 ». Il ne tient en main ni arme, ni bouclier, ni objet, et frappe à mains nues, du corps ; ses autres Tests ne changent pas. MyEdO/game#7465",
+    "maison": "VDM 12 l.168 n’écrit que « Sans bras | −10 ». Il ne tient en main ni arme, ni bouclier, ni objet, et frappe à mains nues, du corps ; ses autres Tests ne changent pas. MyEdO/game#7465",
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -9823,9 +9823,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 29,
-      "note": "VDM 12 l.157, l.171"
+      "note": "VDM 12 l.155, l.169"
     },
-    "maison": "VDM 12 l.171 n’écrit que « Sans odorat | −5 ». Aucun Test du jeu ne demande l’odorat : le Trait n’a pas d’effet. MyEdO/game#7465",
+    "maison": "VDM 12 l.169 n’écrit que « Sans odorat | −5 ». Aucun Test du jeu ne demande l’odorat : le Trait n’a pas d’effet. MyEdO/game#7465",
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -9849,9 +9849,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 29,
-      "note": "VDM 12 l.157, l.172"
+      "note": "VDM 12 l.155, l.170"
     },
-    "maison": "VDM 12 l.172 n’écrit que « Sans parole | −10 ». Il n’incante aucun Sort, « comme un Sort doit être prononcé » (LDB 46 l.120), rate tout Test de Langue comme qui a perdu la sienne (LDB 18 l.257), et n’en soutient aucun. MyEdO/game#7465",
+    "maison": "VDM 12 l.170 n’écrit que « Sans parole | −10 ». Il n’incante aucun Sort, « comme un Sort doit être prononcé » (LDB 46 l.120), rate tout Test de Langue comme qui a perdu la sienne (LDB 18 l.257), et n’en soutient aucun. MyEdO/game#7465",
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -13739,9 +13739,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 65,
-      "note": "VDM 27 l.234"
+      "note": "VDM 27 l.230"
     },
-    "maison": "Trait maison des mains qui entraînent sous terre : leur prise n’ouvre que la Suffocation (VDM 27 l.234). MyEdO/game#6255",
+    "maison": "Trait maison des mains qui entraînent sous terre : leur prise n’ouvre que la Suffocation (VDM 27 l.230). MyEdO/game#6255",
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "27",
@@ -13784,7 +13784,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 251,
-      "note": "LDB 48 l.530"
+      "note": "LDB 48 l.528"
     },
     "capabilities": {
       "pasDeGainDElan": true
@@ -13811,9 +13811,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 135,
-      "note": "VDM 63 l.153"
+      "note": "VDM 63 l.151"
     },
-    "maison": "Trait maison de ce que rien ne blesse, pas même la magie (VDM 63 l.153 ; VDM 69 l.208, l.271). MyEdO/game#6255",
+    "maison": "Trait maison de ce que rien ne blesse, pas même la magie (VDM 63 l.151 ; VDM 69 l.208, l.271). MyEdO/game#6255",
     "horsDeLaCreation": true,
     "passive": [
       {
@@ -13884,9 +13884,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 134,
-      "note": "VDM 63 l.67"
+      "note": "VDM 63 l.65"
     },
-    "maison": "Trait maison de l’élémentaire de l’âtre : ses Dégâts mettent le feu, une pinte d’eau le détruit (VDM 63 l.67). MyEdO/game#6255",
+    "maison": "Trait maison de l’élémentaire de l’âtre : ses Dégâts mettent le feu, une pinte d’eau le détruit (VDM 63 l.65). MyEdO/game#6255",
     "horsDeLaCreation": true,
     "effects": [
       {
@@ -13957,9 +13957,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 135,
-      "note": "VDM 63 l.153"
+      "note": "VDM 63 l.151"
     },
-    "maison": "Trait maison du lanceur qui a dépensé son Action à diriger ce qu’il a invoqué ce Round (VDM 51 l.211 ; VDM 63 l.153). MyEdO/game#6255",
+    "maison": "Trait maison du lanceur qui a dépensé son Action à diriger ce qu’il a invoqué ce Round (VDM 51 l.209 ; VDM 63 l.151). MyEdO/game#6255",
     "horsDeLaCreation": true
   },
   {

@@ -56,9 +56,7 @@ Cette pièce est équipée de six cellules à barreaux. Les plier nécessite un 
 
 Armure (Veste de cuir) 1 **Talents :** Frappe assommante
 
-**Possessions :** hache, masque noir, arc et 2d10 flèches
-
-noires, veste en cuir, 2d10 sous de cuivre.
+**Possessions :** hache, masque noir, arc et 2d10 flèches noires, veste en cuir, 2d10 sous de cuivre.
 
 Sinon, l'endroit semble inoccupé, mais un happeur carnivore affamé y vit dans une fosse creusée dans le sol, surmontée d'une grille à charnière. Le verrou de la grille est accessible à un Personnage dans la fosse, et peut être facilement ouverte. L'une des dalles du sol de la fosse peut être retirée pour révéler le tunnel secret situé en dessous (par lequel les Personnages ont pu s'infiltrer dans le château).
 

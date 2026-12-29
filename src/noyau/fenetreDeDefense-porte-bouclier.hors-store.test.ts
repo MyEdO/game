@@ -1,5 +1,5 @@
 /**
- * La réaction de Porte-Bouclier dans la fenêtre de Défense (`AA 86 l.83`, variante « Avantage de groupe ») : une fois
+ * La réaction de Porte-Bouclier dans la fenêtre de Défense (`AA 86 l.79`, variante « Avantage de groupe ») : une fois
  * par Round, 2 Avantages, Dégâts ou poussée ; ses refus se lisent par `fenetreDeDefense(...).porteBouclier`.
  */
 import { elanFixe } from '../engine/elan.testkit';
@@ -61,7 +61,7 @@ function ouvrirLaDefense(avantage: number, dejaUtilise = false, projete = avanta
 
 const refus = () => Object.fromEntries(fenetreDeDefense(g())!.porteBouclier!.options.map((o) => [String(o.valeur), o.refus]));
 
-describe('fenêtre de Défense — Porte-Bouclier (AA 86 l.83)', () => {
+describe('fenêtre de Défense — Porte-Bouclier (AA 86 l.79)', () => {
   it('2 Avantages, bouclier en parade : Dégâts et poussée s’offrent avant le jet, au coût annoncé', () => {
     ouvrirLaDefense(2);
     const f = fenetreDeDefense(g())!;

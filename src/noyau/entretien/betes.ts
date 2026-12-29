@@ -25,7 +25,7 @@ import { jourSansSoins } from '../../engine/provisions';
 import { joursParSemaine } from '../../engine/clock';
 
 /** Achète pour une semaine la pitance des bêtes `betes` dont la dernière ne couvre plus le jour `jour` (`noterPourLaBete`) ;
- *  rend celles qui restent sans pitance. AA 70 l.31 */
+ *  rend celles qui restent sans pitance. AA 70 l.29 */
 const acheterLesPitances = (ent: Entretien, jour: number, betes: readonly PlaceDeLaBete[]): { payees: ReadonlySet<string>; sansPitance: ReadonlySet<string> } => {
   const payees = new Set<string>();
   const sansPitance = new Set<string>();
@@ -69,7 +69,7 @@ const soigneesAuPoste = (ent: Entretien, betes: readonly PlaceDeLaBete[], minute
 const seNourrit = (ent: Entretien, { heros, possession: p }: PlaceDeLaBete): boolean =>
   p.nature === 'bete' && p.convalescente === undefined && !traitCapability(heros.traits, 'sansSubsistance', ent.cat);
 /** Ce que reçoit chacune des `betes` du jour : pitance, écurie, soin d'un membre. LDB 09 l.254, l.265, l.519, l.521 ; AA 66 l.7,
- *  AA 66 l.9, AA 70 l.31 ; LDB 66 l.14 ; LSS 41 l.45 ; VDM 83 l.195 */
+ *  AA 66 l.9, AA 70 l.29 ; LDB 66 l.14 ; LSS 41 l.45 ; VDM 83 l.195 */
 const soinsDuJour = (ent: Entretien, { d, minuit }: Jour, betes: readonly PlaceDeLaBete[]) => {
   // Une bête sans lieu à ce minuit n'y mange ni n'y est soignée, comme son maître : ses maladies le vivent.
   const aUnePlace = ({ lieu, compagnie }: PlaceDeLaBete) => lieu !== null || compagnie === ent.etat.compagnieDuGroupe || ent.compagniesAuMonde.has(compagnie);

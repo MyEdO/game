@@ -113,7 +113,7 @@ export function dissiperLeVortex(get: Get, set: SetFn, id: string): EntreeDuJour
 
 /** Invoque les vortex que déclare `vortex.mouvement`, chacun au cap que le lanceur choisit : le siège qui le tient à une étape,
  *  sinon le meilleur (`meilleurCap`), de ceux qu'aucun dieu qui le tient ne réprouve tant qu'il en reste ; `auPoint`, il est déjà en place.
- *  VDM 10 l.78 ; VDM 45 l.232 ; HEPG 42 l.225 */
+ *  VDM 10 l.78 ; VDM 45 l.230 ; HEPG 42 l.225 */
 export function invoquerLesVortex(get: Get, set: SetFn, lanceur: Combatant, zone: BattleZone, vortex: VortexDeZone): EntreeDuJournal[] {
   const lignes: EntreeDuJournal[] = [];
   const pilote = tenuParUnHumain(get(), lanceur.id);
@@ -197,7 +197,7 @@ const rayonDuCoeur = (scene: Scene | null, coeur: NonNullable<VortexDeZone['mouv
   rayonDuDisque('diameter', valeurSansTirage(coeur.diametre, lanceur, cat), echelleDe(scene));
 
 /** Touche `mover` et l'autre corps de son couple, qui parcourent `path`, par chaque vortex où ils entrent, et par son cœur, une
- *  fois chacun par déplacement du vortex. VDM 45 l.258 ; VDM 57 l.64-66 */
+ *  fois chacun par déplacement du vortex. VDM 45 l.256 ; VDM 57 l.64-66 */
 export function toucherQuiEntre(get: Get, set: SetFn, mover: Combatant, path: readonly Pt[]): void {
   const { battle, catalogue: cat, scene } = get();
   for (const zone of battle?.zones?.filter(estVortex) ?? []) {
@@ -220,7 +220,7 @@ export function toucherQuiEntre(get: Get, set: SetFn, mover: Combatant, path: re
 }
 
 /** Déplace le vortex `zoneId` de `metres` vers `cap`, ou le laisse sur place, puis touche une fois chacun de ceux qu'il balaie ;
- *  hors de la carte, ou éphémère, il disparaît. VDM 10 l.79-97 ; VDM 63 l.295 */
+ *  hors de la carte, ou éphémère, il disparaît. VDM 10 l.79-97 ; VDM 63 l.291 */
 function deplacer(get: Get, set: SetFn, zoneId: string, cap: Dir8 | null, metres: number): EntreeDuJournal[] {
   const v = vortexDe(get, zoneId);
   if (!v) return [];
@@ -368,7 +368,7 @@ function lacher(get: Get, set: SetFn, zone: ZoneVortex, lanceur: Combatant): Ent
   return lignes;
 }
 
-/** Produit au centre de `parent` un vortex plus petit, qui se déplace une fois aussitôt. VDM 63 l.295 */
+/** Produit au centre de `parent` un vortex plus petit, qui se déplace une fois aussitôt. VDM 63 l.291 */
 function produireUnPetit(get: Get, set: SetFn, parent: ZoneVortex, petits: NonNullable<VortexDeZone['mouvement']['petits']>, rayon: number): void {
   const { touches: _touches, touchesAuCoeur: _touchesAuCoeur, ...mobile } = parent.vortex;
   const { lancer, mouvement: { mouvements } } = mobile;

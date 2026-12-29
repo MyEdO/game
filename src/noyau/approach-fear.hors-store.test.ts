@@ -343,7 +343,7 @@ describe('Approche du HÉROS vers un ennemi qui le craint (LDB 21 l.27)', () => 
     expect([H.pos, attaqueEnCours(banc.getState())?.fromCharge]).toEqual([arrivee, true]);
   });
 
-  it('CHARGE sur qui a Frappe réactive → son Test précède sa riposte (LDB 10 l.500)', () => {
+  it('CHARGE sur qui a Frappe réactive → son Test précède sa riposte (LDB 10 l.498)', () => {
     const { E } = field();
     E.talents = [{ talentId: 'frappe-reactive', times: 1 }];
     E.characteristics.initiative = 99;

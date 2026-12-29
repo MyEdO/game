@@ -34,7 +34,7 @@ const scope = nommerChamps(z.strictObject({
   domains: refs('domain', { min: 1 }).optional(),
 
   domainsExcept: refs('domain', { min: 1 }).optional(),
-  /** Les Vents dont le Test est celui de leur Focalisation. EDOC 098 l.48 */
+  /** Les Vents dont le Test est celui de leur Focalisation. EDOC 098 l.46 */
   focalisation: refs('domain', { min: 1 }).optional(),
   chaosMagic: magieDuChaosSchema.optional(),
 

@@ -106,7 +106,7 @@ export function overcastAxesFor(spell: OvercastSpell & AuxValeursInitiales, miss
   if (spell.famille === 'mineure' && politiqueDIncantation('magieMineureSimple', cat)) return [];
   if (spell.famille === 'runique') return [];
   const source = overcastSourceOf(spell);
-  // Un mur dont le sort dit le prix de la longueur l'allonge par son option. LDB 48 l.286
+  // Un mur dont le sort dit le prix de la longueur l'allonge par son option. LDB 48 l.284
   const mur = murDuSort(spell);
   const murAllonge = !!mur && !mur.longueurParDR && !spell.surincantation?.some((g) => g.options?.some((o) => o.ajoute?.longueurM !== undefined));
   const ouvre = ({ range, target, duration }: Pick<OvercastSpell, 'range' | 'target' | 'duration'>): Record<Exclude<OvercastAxis, 'damage' | 'option'>, boolean> => ({

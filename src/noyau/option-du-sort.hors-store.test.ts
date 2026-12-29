@@ -191,7 +191,7 @@ describe('Les DR alloués suivent le lancer jusqu’à l’effet', () => {
     expect(aveugles(cible())).toBe(3);
   });
 
-  it.each([[0, 'intermediaire'], [2, 'complexe'], [4, 'difficile']])('à la Difficulté du Test de la cible : %i DR, %s (LDB 47 l.390)', (dr, difficulty) => {
+  it.each([[0, 'intermediaire'], [2, 'complexe'], [4, 'difficile']])('à la Difficulté du Test de la cible : %i DR, %s (LDB 47 l.388)', (dr, difficulty) => {
     const { banc } = ouvrirLeCombat('heros');
     jeter(banc, TEST_DURCI);
     if (dr) allouer(banc, dr);
@@ -199,7 +199,7 @@ describe('Les DR alloués suivent le lancer jusqu’à l’effet', () => {
     expect(banc.getState().pendingCascade?.participants.find((p) => p.kind === 'testDeclenche')).toMatchObject({ actorId: 'cible', difficulty });
   });
 
-  it.each([[0, 0], [2, 1]])('au choix qu’ouvre le premier cran : %i DR, %i question(s) (VDM 27 l.67)', (dr, questions) => {
+  it.each([[0, 0], [2, 1]])('au choix qu’ouvre le premier cran : %i DR, %i question(s) (VDM 27 l.65)', (dr, questions) => {
     const { banc } = ouvrirLeCombat();
     jeter(banc, AU_CHOIX);
     if (dr) allouer(banc, dr);
@@ -234,7 +234,7 @@ describe('Les DR alloués suivent le lancer jusqu’à l’effet', () => {
     expect(pertes(PROJECTILE, 4).perdues - pertes(PROJECTILE, 0).perdues).toBe(4);
   });
 
-  it.each([[0, 1], [2, 2], [4, 3]])('à la longueur d’un mur : %i DR, %i case(s) (LDB 48 l.252)', (dr, cases) => {
+  it.each([[0, 1], [2, 2], [4, 3]])('à la longueur d’un mur : %i DR, %i case(s) (LDB 48 l.250)', (dr, cases) => {
     const { banc } = ouvrirLeCombat();
     jeter(banc, MUR);
     if (dr) allouer(banc, dr);

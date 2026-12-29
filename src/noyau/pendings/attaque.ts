@@ -80,7 +80,7 @@ export type AttaqueDue = {
   /** La Localisation donnée au Critique d'un jet forcé qui frappe au hasard (`localiserLeCritique`) ; sur la cible visée, elle
    *  est à son échange (`result.critLocation`). LDB 17 l.68 */
   lieuDuCritique?: HitLocation;
-  /** Attaque-Action en mode « des deux armes » (main directrice) : chaîne une 2ᵉ frappe si elle touche (LDB 10 l.767-773). */
+  /** Attaque-Action en mode « des deux armes » (main directrice) : chaîne une 2ᵉ frappe si elle touche (LDB 10 l.763-769). */
   dualMode?: boolean;
   /** Le Test de Main ensanglantée de la main secondaire est passé pour cette Action des deux armes. AA 46 l.49 */
   secondeMainEprouvee?: boolean;
@@ -90,11 +90,11 @@ export type AttaqueDue = {
    *  Taille d'une créature qu'un héros joue) : ne consomme pas l'Action ; effets onHit propres à la
    *  manœuvre appliqués à la confirmation (`coupAuJet.resoudreLeCoup`). Plafond par tour : `plafondParTour`. */
   freeManeuverId?: string;
-  /** Réaction de Porte-Bouclier déclarée par le défenseur SURFACÉ (`AA 86 l.83`) : la fenêtre de défense
+  /** Réaction de Porte-Bouclier déclarée par le défenseur SURFACÉ (`AA 86 l.79`) : la fenêtre de défense
    *  la rend ici avec le résultat opposé, et la résolution du coup (`coupAuJet.resoudreLeCoup`) la verse dans la
    *  `SuiteDeCoup`. */
   reaction?: ReactionDeBouclier;
-  /** Riposte refusée par le défenseur SURFACÉ (LDB 10 l.1037), rendue comme `reaction`. */
+  /** Riposte refusée par le défenseur SURFACÉ (LDB 10 l.1033), rendue comme `reaction`. */
   riposte?: boolean;
   /** Ce que la fermeture jouera après le coup : DÉCLARÉ par la couture d'un coup porté hors du geste d'attaque
    *  (`combat/porterLeCoup.porterLeCoup`), dont le prix est payé et l'arme imposée (`weapon`). */
@@ -135,7 +135,7 @@ export interface PendingSiegeAim {
   rangeTiles: number | null;
 }
 /** Les zones du Sort `spellId` que son lanceur `casterId` déplace attendent leur case (op `deplacerLaZone`) ; `zoneId` : la seule de
- *  celles qu'il vient de poser qui attend la sienne. LDB 47 l.160 ; LDB 48 l.100 */
+ *  celles qu'il vient de poser qui attend la sienne. LDB 47 l.158 ; LDB 48 l.100 */
 export interface PendingZoneADeplacer { casterId: string; spellId: string; zoneId?: string }
 /** Balayage en attente (Frappe Mortelle d'un HÉROS plus grand, LDB 14 l.9 / 85 l.299) : après une
  *  touche de mêlée, le joueur enchaîne sur d'autres adversaires adjacents (jusqu'à BCC), par une
@@ -153,7 +153,7 @@ export interface PendingCleave {
 }
 /** Sélection de la 2ᵉ cible du Maniement de deux armes, calquée sur PendingCleave (renoncer :
  *  `fenetreFermer('secondeFrappe')`) ; `jet` = le jet d'attaquant de la 2ᵉ frappe, tranché à l'ouverture.
- *  LDB 10 l.767-773 */
+ *  LDB 10 l.763-769 */
 export interface PendingDualStrike {
   attackerId: string;
   offWeaponUid: string;

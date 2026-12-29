@@ -267,10 +267,10 @@ export function slBonus(drs: DrsDuCtx, p?: PerSL): number {
   const magnitude = p.enCasDEchec ? Math.max(0, -sl) : Math.max(0, sl);
   const compte = p.apresLePremier ? Math.max(0, magnitude - 1) : magnitude; // CRB 024 l.26-27 ; CRB 042 l.105
   const ajout = Math.floor(compte / Math.max(1, p.every)) * p.amount;
-  return p.max === undefined ? ajout : Math.min(p.max, ajout); // VDM 51 l.138 ; VDM 63 l.151
+  return p.max === undefined ? ajout : Math.min(p.max, ajout); // VDM 51 l.136 ; VDM 63 l.149
 }
 
-/** La quantité que `q` ajoute au DR qu'elle lit dans `drs`, sa formule lue contre `ref` ; 0 sans elle. LDB 47 l.17, l.479, l.519 ; VDM 39 l.186 */
+/** La quantité que `q` ajoute au DR qu'elle lit dans `drs`, sa formule lue contre `ref` ; 0 sans elle. LDB 47 l.17, l.477, l.513 ; VDM 39 l.186 */
 export function quantiteParDR(q: FormuleParDR | undefined, drs: DrsDuCtx, ref: Combatant | Referent, cat: Catalogue = catalogueDuProcessus()): number {
   return q ? slBonus(drs, { every: q.every, amount: 1, de: q.de }) * Math.max(0, valeurSansTirage(q.formule, ref, cat)) : 0;
 }

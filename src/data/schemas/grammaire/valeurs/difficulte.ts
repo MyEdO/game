@@ -24,7 +24,7 @@ export const acteDeDeverrouillageSchema = enumNomme({ medicalAid: 'Aide Médical
 
 /**
  * Sous-ensemble de `difficultySchema` que la colonne « Pénalité de Couvert » d'une Structure peut porter
- * (`AA 76 l.21-44`) : les quatre échelons auxquels une classe de couvert répond (`CoverClass`,
+ * (`AA 76 l.19-42`) : les quatre échelons auxquels une classe de couvert répond (`CoverClass`,
  * `engine/cover.ts`). DÉRIVE du tuple canon `COUVERT_DIFFICULTES` (`src/engine/types.ts`) et des
  * noms canon `DIFFICULTY_NAMES` — il ne re-tape rien, et garde ses libellés (son propre `enumNomme`).
  */

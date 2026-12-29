@@ -55,9 +55,7 @@ D'après elle, les seuls vrais révolutionnaires sont tous morts, ou bien ils at
 
 Armure (Bras, Corps) 1
 
-**Possessions :** arc, dague, lourdes chaînes de fer, veste de
-
-cuir
+**Possessions :** arc, dague, lourdes chaînes de fer, veste de cuir
 
 # RANCUNES À RÉDIGER
 

@@ -1,7 +1,7 @@
 /**
  * Inversion de Test (LDB 12 l.42) : chaque source ne s'offre que sur les Tests que son passage vise
  * (contexte de Test), et l'aperçu comme la condition du Talent sont l'issue que la rangée écrit.
- * ADE II 34 l.11 (jeton de Convalescence), LDB 21 l.9/l.27, LDB 23 l.216, LDB 10 l.899/l.966,
+ * ADE II 34 l.11 (jeton de Convalescence), LDB 21 l.9/l.27, LDB 23 l.216, LDB 10 l.895/l.962,
  * EDOC 053 l.46, MDG 39 l.54
  */
 import { elanFixe } from '../engine/elan.testkit';
@@ -147,7 +147,7 @@ describe('Calme d’approche (LDB 21 l.27)', () => {
   });
 });
 
-describe('Pilote (LDB 10 l.966) : seulement sur un Test pour traverser des eaux dangereuses', () => {
+describe('Pilote (LDB 10 l.962) : seulement sur un Test pour traverser des eaux dangereuses', () => {
   const PILOTE = () => heros('H', { talents: [{ talentId: 'pilote', times: 1 }] as never });
   const etapeDeVoile = (contexte?: 'perilDesEaux'): CascadeStep => ({
     id: 'st0', kind: cleDeFixture('fleuvePerilNavigation'), actorId: 'H', target: 40, base: 40, rollLabel: 'Voile', difficulty: 'intermediaire', teste: { skill: { id: 'voile' } },
@@ -172,7 +172,7 @@ describe('Pilote (LDB 10 l.966) : seulement sur un Test pour traverser des eaux 
   });
 });
 
-describe('Pansement de fortune (LDB 10 l.899) : seulement avec des Bandages', () => {
+describe('Pansement de fortune (LDB 10 l.895) : seulement avec des Bandages', () => {
   it('Test de Guérison raté sans Bandages déclarés : non offert', () => {
     const banc = ouvrirLeBanc();
     const h = heros('H', { talents: [{ talentId: 'pansement-de-fortune', times: 1 }] as never });

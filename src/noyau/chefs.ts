@@ -214,7 +214,7 @@ function passerAuCamp(get: Get, set: Set, id: IdDeCompagnie, faction: Id<'factio
 
 /** Les chefs à la clôture d'un tour : leur semaine comptée (`compterLesChefs`), puis chacun à la loyauté rompue change de camp (`campDAccueil`), ou déserte ; une compagnie reste, faute de camp ou
  *  tant qu'elle attend un des siens captif. Une compagnie franche à vendre une semaine entière, un ennemi de qui l'emploie l'achète ; libre, elle attend qu'on l'engage.
- *  AA 19 l.11, AA 21 l.196 ; AA 09 l.11 */
+ *  AA 19 l.11, AA 21 l.192 ; AA 09 l.11 */
 export function suivreLesChefs(get: Get, set: Set): void {
   const aVendre = (s: EnJeu) => new Map(s.compagnies.flatMap((c) => {
     const vie = c.franche && leChef(s, { compagnie: c.id })?.vie;

@@ -1,6 +1,6 @@
 /**
  * #7465 — le Rituel « Créer un familier », joué par ses gestes : ses choix avant tout paiement, son NI, son réceptacle, ses
- * sacrifices, la naissance du familier et l'échec. VDM 12 l.27-35, l.139-175, VDM 13 l.13 ; VDM 82 l.23-30, VDM 83 l.25
+ * sacrifices, la naissance du familier et l'échec. VDM 12 l.27-35, l.137-173, VDM 13 l.13 ; VDM 82 l.23-30, VDM 83 l.25
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -124,7 +124,7 @@ function aboutir(b: Banc): Bete {
 }
 const intact = (b: Banc) => ({ fate: mage(b).fate, resilience: mage(b).resilience, max: mage(b).wounds.max, objets: mage(b).items!.map((i) => i.uid), activites: activites(b), focus: mage(b).focus });
 
-describe('du lancement à la bête née (VDM 12 l.139-175)', () => {
+describe('du lancement à la bête née (VDM 12 l.137-173)', () => {
   it.each(TOUTES.flatMap((c) => [[c, false], [c, true]] as const))('%s, Activité %s : né, à son maître, sous son Domaine', (categorie, interlude) => {
     const b = ouvrir({ interlude });
     const avant = intact(b);
@@ -270,7 +270,7 @@ describe('les choix d’avant paiement', () => {
   });
 });
 
-describe('le NI (VDM 12 l.11, l.141-175, VDM 13 l.13)', () => {
+describe('le NI (VDM 12 l.11, l.139-173, VDM 13 l.13)', () => {
   const auxTraits = (o: Parameters<typeof ouvrir>[0] = {}, receptacle: 'objet' | 'idee' = 'objet') => { const b = ouvrir(o); lancer(b); choisir(b, COMBAT, receptacle); return b; };
 
   it.each([['amphibie', 20], ['foulee', 10], ['infravision', 5], ['protection', 30], ['sans-odorat', -5], ['sans-parole', -10], ['taille-minuscule', -10], ['taille-tresPetite', -5], ['vol', 20]])('%s : %i, annoncé, pris, puis défait', (cle, delta) => {
@@ -282,7 +282,7 @@ describe('le NI (VDM 12 l.11, l.141-175, VDM 13 l.13)', () => {
     expect(niDit(b)).toBe(NI);
   });
 
-  it('le Trait sans effet en jeu le dit avant d’être pris et pris, lui seul (VDM 12 l.171)', () => {
+  it('le Trait sans effet en jeu le dit avant d’être pris et pris, lui seul (VDM 12 l.169)', () => {
     const b = auxTraits();
     const muets = () => cles(b).filter((cle) => String(option(b, cle).detail).endsWith(` · ${t('ecran.progression.sansEffet')}`));
     expect(muets()).toEqual(['sans-odorat']);
@@ -297,7 +297,7 @@ describe('le NI (VDM 12 l.11, l.141-175, VDM 13 l.13)', () => {
     expect(niDit(b)).toBe(NI + 20 + 30 - 5);
   });
 
-  it.each<[string, string[]]>([[COMBAT, ['sans-bras']], [POUVOIR, []], [SORTS, ['sans-parole']]])('%s : refuse le manque qui lui ôte son office (%j), offre les autres (VDM 12 l.170-172)', (categorie, refuses) => {
+  it.each<[string, string[]]>([[COMBAT, ['sans-bras']], [POUVOIR, []], [SORTS, ['sans-parole']]])('%s : refuse le manque qui lui ôte son office (%j), offre les autres (VDM 12 l.168-170)', (categorie, refuses) => {
     const b = ouvrir();
     lancer(b);
     choisir(b, categorie);
@@ -334,7 +334,7 @@ describe('le NI (VDM 12 l.11, l.141-175, VDM 13 l.13)', () => {
   });
 });
 
-describe('le sacrifice (VDM 12 l.149, l.155)', () => {
+describe('le sacrifice (VDM 12 l.147, l.153)', () => {
   const payes = (dons: string[], familiers = 0) => {
     const b = ouvrir({ familiers });
     const max = mage(b).wounds.max;
@@ -401,7 +401,7 @@ describe('le sacrifice (VDM 12 l.149, l.155)', () => {
   });
 });
 
-it.each(['renoncer', 'manquer'])('l’échec (%s) : réceptacle et sacrifice perdus, aucun familier (VDM 12 l.151)', (voie) => {
+it.each(['renoncer', 'manquer'])('l’échec (%s) : réceptacle et sacrifice perdus, aucun familier (VDM 12 l.149)', (voie) => {
   const b = ouvrir();
   lancer(b);
   choisir(b, COMBAT);
@@ -412,7 +412,7 @@ it.each(['renoncer', 'manquer'])('l’échec (%s) : réceptacle et sacrifice per
   expect([objets(b), mage(b).fate, echecs(b), familiers(b)]).toEqual([[], 1, 1, []]);
 });
 
-describe('apprendre le Rituel (VDM 12 l.141)', () => {
+describe('apprendre le Rituel (VDM 12 l.139)', () => {
   const domaines = collectionDuCatalogue('domains', catalogueDuProcessus()).filter((d) => d.familiers).map((d) => d.id);
   it.each(domaines)('un sorcier du Domaine %s le paie 250 PX, ou le lit au grimoire', (domaine) => {
     const b = ouvrir({ domaines: [domaine], sorts: [] });

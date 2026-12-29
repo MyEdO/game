@@ -204,7 +204,7 @@ export interface CrewAssignment {
 }
 
 /** COMPOSANTES du modificateur « Test d'équipage » porté par les effets ACTIFS du marin (op
- *  `crewTestMod` — chanson « Naviguons tous ensemble », MDG 41 l.75 : « un modificateur de +10 sur
+ *  `crewTestMod` — chanson « Naviguons tous ensemble », MDG 41 l.73 : « un modificateur de +10 sur
  *  les Tests individuels de chaque membre d'équipage impliqué dans un Test d'équipage »). Chaque part
  *  tire son NOM de l'effet émetteur (`ActiveEffect.label`) et sa fiche de `effectRef` : la rangée
  *  d'équipage nomme la chanson, elle n'affiche pas un +10 anonyme. PUR. */

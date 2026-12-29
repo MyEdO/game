@@ -1,6 +1,6 @@
 /**
  * #7465 — l'op `naitreLeFamilier` jouée sur le lanceur : la Possession du familier créé, les Points que son maître lui cède,
- * les choix de sa naissance, son Domaine et les Traits du Rituel. VDM 12 l.149-175 ; VDM 82 l.23-30, VDM 83 l.23-81
+ * les choix de sa naissance, son Domaine et les Traits du Rituel. VDM 12 l.147-173 ; VDM 82 l.23-30, VDM 83 l.23-81
  */
 import { describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -151,7 +151,7 @@ describe('le Domaine de création (VDM 83 l.25-27)', () => {
   });
 });
 
-describe('les Traits du Rituel (VDM 12 l.162-175)', () => {
+describe('les Traits du Rituel (VDM 12 l.160-173)', () => {
   it.each([
     ['amphibie', undefined], ['foulee', undefined], ['infravision', undefined], ['protection', 10], ['vol', 20],
   ])('%s %s : porté par le familier né', (id, value) => {

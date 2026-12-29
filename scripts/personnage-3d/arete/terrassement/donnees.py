@@ -1,6 +1,6 @@
 """Données du terrassement (#4471) : le GLB `arete--terrassement`, les pièces que l'hôte pose sur les arêtes des
 apparences dont `kit` vaut `terrassement` dans `src/data/structureAppearance.json` : un contrefort de terre (
-AA 76 l.84). Sa forme se lit dans ce fichier, aux seuls champs de forme de `TALUS_DE_REFERENCE` (`detail.courses` : `hauteurM`,
+AA 76 l.82). Sa forme se lit dans ce fichier, aux seuls champs de forme de `TALUS_DE_REFERENCE` (`detail.courses` : `hauteurM`,
 `edgeWobble`). Aucune couleur ne s'y lit : chaque surface nomme l'emplacement de palette que l'hôte teint de la
 couleur de l'apparence posée.
 

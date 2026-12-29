@@ -400,12 +400,12 @@ export function rangDansLePlan(plan: PlanDeCarriere, achat: AchatDuPlan): number
 }
 
 /** Le Talent `id` est-il un Talent de Prière, Béni ou Invocation (`isPrayerFamily` de son `castingKind`) ? LDB 10 l.109 ;
- *  LDB 10 l.625 */
+ *  LDB 10 l.623 */
 export const estUnTalentDePriere = (id: string, cat: Catalogue = catalogueDuProcessus()): boolean =>
   isPrayerFamily(entreeDe('talents', id, cat)?.combat?.castingKind);
 
 /** Les dieux que la carrière `carriere` offre : les spécialisations de ses Talents de Prière « (Au choix) »
- *  (`estUnTalentDePriere`, `poolDuJoker`), tous Niveaux, chacun une fois. LDB 10 l.109 ; LDB 10 l.625 */
+ *  (`estUnTalentDePriere`, `poolDuJoker`), tous Niveaux, chacun une fois. LDB 10 l.109 ; LDB 10 l.623 */
 export function divinitesDeLaCarriere(carriere: string, cat: Catalogue = catalogueDuProcessus()): string[] {
   return [...new Set(levelsForCareer(carriere, cat).flatMap((l) => l.talents).flatMap((ref) => (
     'id' in ref && ref.choix != null && estUnTalentDePriere(ref.id, cat) ? poolDuJoker('talent', ref, cat) : []
@@ -426,7 +426,7 @@ export const selectionDeLaDivinite = (dieu: string, cat: Catalogue = catalogueDu
 const dieuDe = (divinite: string, cat: Catalogue): string => entreeDe('gods', divinite, cat)?.aspectDe?.id ?? divinite;
 
 /** Le Talent `ref` est-il un Talent de Prière d'un autre dieu (`dieuDe`) que celui du culte de `c` (`priestCult`) ?
- *  LDB 10 l.109, l.625 ; SYL 46 l.11 */
+ *  LDB 10 l.109, l.623 ; SYL 46 l.11 */
 function dUnAutreCulte(c: Combatant, ref: RefDesignee, cat: Catalogue): boolean {
   if (ref.spec === undefined || !estUnTalentDePriere(ref.id, cat)) return false;
   const culte = priestCult(c, cat);
@@ -451,8 +451,8 @@ type PasSimule = { heros: Combatant; etapes: EtapeDeProgression[] };
 
 /** Les sorts que le Talent de lanceur `talent`, que `heros` vient d'acheter, lui donne d'office : ceux que `sortsDuPnj`
  *  tire de `des` au quota de sa liste, ses sorts connus pris pour choisis, que `talent` ouvre (`talentOuvre`) et que `selection` retient,
- *  achetés un à un (`acheterLeSort`) ; aucun si `talent` n'est pas un Talent de lanceur. LDB 10 l.625 ;
- *  LDB 10 l.707 ; LDB 10 l.715 */
+ *  achetés un à un (`acheterLeSort`) ; aucun si `talent` n'est pas un Talent de lanceur. LDB 10 l.623 ;
+ *  LDB 10 l.703 ; LDB 10 l.711 */
 function sortsInclus(heros: Combatant, talent: RefDesignee, des: SourceDeDes, selection: SelectionDuJeu, cat: Catalogue): PasSimule {
   const lanceur = casterTalents(heros, cat).find((t) => t.talentId === talent.id && memeSpecialisation(t.spec, talent.spec));
   if (!lanceur) return { heros, etapes: [] };

@@ -247,7 +247,7 @@ describe('les serviteurs divins', () => {
     for (let i = 0; i < 5; i++) finDuRound(b);
     expect(yeuxDe(b.getState(), lu(b, 'mage'), cat(b)).map((c) => c.id)).toEqual(['mage']);
   });
-  it.each(['oeil-de-l-aigle', 'yeux-de-chat'])('%s : ni un Sort ni une arme magique ne blessent la créature (LDB 42 l.157, l.225)', (id) => {
+  it.each(['oeil-de-l-aigle', 'yeux-de-chat'])('%s : ni un Sort ni une arme magique ne blessent la créature (LDB 42 l.155, l.223)', (id) => {
     /** Un témoin, puis la créature envoyée, perdent-ils des Blessures à `coup`, chacun d'un combat neuf ? */
     const perdent = (coup: (b: Banc, cible: string) => void): boolean[] => [false, true].map((creature) => {
       const b = ouvrir('4e', [mage(), pion('t', 'heros', 7), pion('e', 'ennemi', 8, { weapons: [{ ...armeDeTest('epee'), qualities: [{ id: 'magique' }] }] }), pion('loin', 'ennemi', 29)]);

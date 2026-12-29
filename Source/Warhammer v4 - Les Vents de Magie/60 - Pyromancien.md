@@ -45,11 +45,7 @@ Tout le monde le sait, les sorciers Flamboyants sont les plus combatifs des sorc
 
 **Compétences :** Chevaucher (Cheval), Évaluation,
 
-Recherche, Soin aux animaux **Talents :** Diction instinctive, Maniement de deux
-
-armes, Menaçant, Perception de la magie **Possessions :** apprenti, quatrième et cinquième Clefs des Secrets, cheval de guerre léger, objet magique,
-
-robe ordinaire
+Recherche, Soin aux animaux **Talents :** Diction instinctive, Maniement de deux armes, Menaçant, Perception de la magie **Possessions :** apprenti, quatrième et cinquième Clefs des Secrets, cheval de guerre léger, objet magique, robe ordinaire
 
 #### ④ **Seigneur Pyromancien – Or 2**
 

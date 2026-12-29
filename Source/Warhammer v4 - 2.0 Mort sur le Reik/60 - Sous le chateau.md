@@ -27,9 +27,7 @@ Brutagh était jadis bûcheron. Mais à cause de son exposition prolongée à la
 
 **Compétences :** Corps à corps (Base) 58, Perception 35 **Traits :** Arme (Hache) +8, Corruption (Mineure),
 
-Grimpant, Mutation **Mutations :** Carapace (+2 PA, Tronc, Bras, Tête), Long
-
-cou, Ventouses **Possessions :** hache
+Grimpant, Mutation **Mutations :** Carapace (+2 PA, Tronc, Bras, Tête), Long cou, Ventouses **Possessions :** hache
 
 ### **2. Squelette**
 

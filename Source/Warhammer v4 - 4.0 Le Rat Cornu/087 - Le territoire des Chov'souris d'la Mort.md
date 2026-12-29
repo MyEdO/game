@@ -68,9 +68,9 @@ Esquive 25
 
 **Talents :** Combat instinctif, Déterminé
 
-**Traits :** Affamé, Arme (Merlin) +10, Armure 2, Coriace, Increvable, Infecté, Morsure +8, Régénération, Résistance
+**Traits :** Affamé, Arme (Merlin) +10, Armure 2, Coriace, Increvable, Infecté, Morsure +8, Régénération, Résistance à la Magie 2, Stupide, Taille (Grande), Vomissement
 
-à la Magie 2, Stupide, Taille (Grande), Vomissement **Possessions :** arme simple (grand merlin en bois)
+**Possessions :** arme simple (grand merlin en bois)
 
 #### **Bataille au sommet**
 

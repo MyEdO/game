@@ -192,7 +192,7 @@ export function navalNavTestDR(traits: NavalTraitRef[] | undefined, cat: Catalog
 
 /** COUVERT de pont conféré par les Traits/Améliorations d'une coque : la Pénalité de Couvert de la Structure que
  *  chacun installe (`structure`, barème `couvertDepuisDifficulte`), la plus protectrice ; `none` sans elle.
- *  MDG 56 l.170 ; MSRC 39 l.83 ; MSRC 39 l.107 ; AA 76 l.17. PUR. */
+ *  MDG 56 l.170 ; MSRC 39 l.83 ; MSRC 39 l.107 ; AA 76 l.15. PUR. */
 export function navalDeckCover(traits: NavalTraitRef[] | undefined, cat: Catalogue = catalogueDuProcessus()): CoverClass {
   let best: CoverClass = 'none';
   for (const ref of traits ?? []) {
@@ -204,7 +204,7 @@ export function navalDeckCover(traits: NavalTraitRef[] | undefined, cat: Catalog
 
 /** Couvert de qui se tient sur le pont de la coque `hull` : le plus protecteur entre celui du poste qu'il sert (gun-port
  *  authoré, `poste`), celui des Améliorations de la coque (`navalDeckCover`) et la Pénalité de Couvert propre à son
- *  type (`hull.couvertPenalty`). AA 76 l.17 ; AA 76 l.30-32 ; MDG 56 l.170 ; MSRC 39 l.83 ; MSRC 39 l.107. PUR. */
+ *  type (`hull.couvertPenalty`). AA 76 l.15 ; AA 76 l.28-30 ; MDG 56 l.170 ; MSRC 39 l.83 ; MSRC 39 l.107. PUR. */
 export function couvertDuPoste(hull: Combatant, poste: { cover?: DeckCoverClass } = {}, cat: Catalogue = catalogueDuProcessus()): CoverClass {
   const coque = entreeDe('vehicles', hull.creatureId, cat)?.hull?.couvertPenalty;
   const sources: CoverClass[] = [poste.cover ?? 'none', navalDeckCover(hullNavalTraits(hull, cat), cat), coque ? couvertDepuisDifficulte(coque) : 'none'];

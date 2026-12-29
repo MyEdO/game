@@ -24,7 +24,7 @@ import { idDeFixture } from './idDeFixture.testkit';
  * - `empreint-de-la-magie` (EDOC 101 « Influence Maléfique de Tzeentch » l.248-258) : octroyé comme
  *   effet d'Incantation imparfaite dans une zone influencée par Tzeentch — mécanique de scène de
  *   campagne (« Main pourpre ») non authorée dans `src/scenes/`. `codexOnly:true`.
- * - `magie-du-chaos` (LDB 10 l.703-711 ; carrière concrète EDOC 095 l.7 « Magus du Culte de
+ * - `magie-du-chaos` (LDB 10 l.699-707 ; carrière concrète EDOC 095 l.7 « Magus du Culte de
  *   Tzeentch — destinée uniquement aux PNJ … utilisée par les PJ avec la permission du MJ ») : AUCUNE
  *   carrière/mutation de nos livres ne l'accorde à un PJ (vérifié `careerLevels.json`/mutations table
  *   Physique+Mentale EDOC 084 — aucune entrée « Magie du Chaos », seule « Fuite aethyrique » octroie

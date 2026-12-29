@@ -283,7 +283,7 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.340)', () 
     expect(effectiveChar(c, 'force', catalogue)).toBe(30);
   });
 
-  it('Brouet (LDB 10 l.139) : 1 ration couvre 2 jours, Test de faim tous les 3 jours', () => {
+  it('Brouet (LDB 10 l.137) : 1 ration couvre 2 jours, Test de faim tous les 3 jours', () => {
     const c = hero({ rations: 1, brouet: true });
     const d1 = jourDeVivres(c, rationsDuSac(c), 30, makeRNG(1), catalogue);
     expect(d1.rationConsumed).toBe(true);
@@ -629,7 +629,7 @@ describe('régime de bord — écrit en mangeant (MDG 75 l.29-31)', () => {
     expect(c.regimeDeBord).toEqual({ joursSansVivreFrais: 0, joursDeSoupe: 0 });
   });
 
-  it('Brouet (LDB 10 l.139) : le jour couvert par la demi-ration est fait du même vivre, jamais du frais', () => {
+  it('Brouet (LDB 10 l.137) : le jour couvert par la demi-ration est fait du même vivre, jamais du frais', () => {
     const c = hero({ rations: 0, brouet: true });
     c.items = [soupe('s1')];
     jourDeVivres(c, rationsDuSac(c), 30, makeRNG(1), catalogue);

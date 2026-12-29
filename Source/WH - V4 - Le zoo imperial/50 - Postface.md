@@ -8,9 +8,7 @@ Le chasseur esquissa un sourire plus triste encore. « La fin de tout. »
 
 Je commençai à rédiger les derniers chapitres du livre demandé par le Zoo Impérial alors que notre embarcation remontait le Reik jusqu'à Altdorf. Ce fut aussi long que pénible, car le cœur n'y était pas. Les membres de la faculté du zoo et de l'université d'Altdorf furent ravis de nous revoir et de nous couvrir de questions sur le voyage et nos aventures en Tilée. Seule Warnicke eut la décence d'exprimer ses condoléances pour Kistiane.
 
-Deux semaines après notre retour à Altdorf, je fus réveillé tard dans la nuit par des coups à la porte. Il s'agissait de Ghorshkov, qui se tenait maculé de sang devant mes appartements. Il expliqua avoir été impliqué dans une « petite bagarre » et qu'il était temps pour lui de prendre congé. Je l'invitai à chercher parmi mes affaires des vêtements qui pourraient lui convenir, ou à défaut, une vieille cape qui pourrait être découpée à cet
-
-effet. Alors qu'il retirait sa tunique écarlate, je pus voir clairement son dos à la lumière de la lanterne. Ses anciennes cicatrices avaient changé. Elles avaient maintenant une tout autre apparence.
+Deux semaines après notre retour à Altdorf, je fus réveillé tard dans la nuit par des coups à la porte. Il s'agissait de Ghorshkov, qui se tenait maculé de sang devant mes appartements. Il expliqua avoir été impliqué dans une « petite bagarre » et qu'il était temps pour lui de prendre congé. Je l'invitai à chercher parmi mes affaires des vêtements qui pourraient lui convenir, ou à défaut, une vieille cape qui pourrait être découpée à cet effet. Alors qu'il retirait sa tunique écarlate, je pus voir clairement son dos à la lumière de la lanterne. Ses anciennes cicatrices avaient changé. Elles avaient maintenant une tout autre apparence.
 
 « Où vas-tu ? », demandai-je doucement.
 

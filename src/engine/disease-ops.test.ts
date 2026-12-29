@@ -99,7 +99,7 @@ describe('contractDisease — les temps de la maladie, sauf ceux que porte l’o
     expect(contracte({ contraction: false, duration: enJours(3) })).toBeUndefined();
   });
 
-  it('instantanée, elle déclare la même maladie portée en incubation, par l’op ou par un cycle certain (LDB 20 l.27, l.200)', () => {
+  it('instantanée, elle déclare la même maladie portée en incubation, par l’op ou par un cycle certain (LDB 20 l.27, l.194)', () => {
     const couvee = () => contractDisease(tanneur, { incubation: enJours(5), duration: enJours(4) }, catalogue)!;
     const declaree = { phase: 'active', minutesLeft: 4 * MINUTES_PER_DAY, durationMinutes: 4 * MINUTES_PER_DAY, dus: undefined };
     expect(contracte({ incubation: 'instant' }, dummy({ diseases: [couvee()] }))).toEqual([declaree]);
@@ -134,7 +134,7 @@ describe('contractDisease — les temps de la maladie, sauf ceux que porte l’o
 describe('cureDisease — Amère catharsis (LDB 42)', () => {
   it('purge 1 + ⌊DR/2⌋ maladies (actives d’abord) et rend l’Exténué du malaise', () => {
     const c = dummy({ diseases: [sick('infection-mineure'), sick('blessure-purulente')] });
-    // Les deux Malaises PORTENT chacun leur État *Exténué* (LDB 20 l.188) : la réconciliation les pose.
+    // Les deux Malaises PORTENT chacun leur État *Exténué* (LDB 20 l.182) : la réconciliation les pose.
     syncDerivedConditions(c, catalogue);
     expect(stacks(c, 'extenue', catalogue)).toBe(2);
     applyOps(c, [{ op: 'cureDisease', count: 1, countParDR: { every: 2, amount: 1 } }], { ...contexte, issue: issueDeMarge(2) });
@@ -165,7 +165,7 @@ describe('reduceDiseaseDays — Bénédiction de Convalescence (LDB 41) + extens
     expect(c.diseases![0].minutesLeft).toBe(5 * MINUTES_PER_DAY); // non ciblée : intacte
     expect(c.diseases![1].minutesLeft).toBe(7 * MINUTES_PER_DAY);
   });
-  it("`dice` tire les jours à l'application (Rouille mouchetée : « 1d10 jours », MSRC 10 l.145)", () => {
+  it("`dice` tire les jours à l'application (Rouille mouchetée : « 1d10 jours », MSRC 10 l.141)", () => {
     const c = dummy({ diseases: [sick('verole-du-tanneur', 15)] });
     opsAuxDes(c, [{ op: 'reduceDiseaseDays', dice: { n: 1, sides: 10 }, disease: { id: 'verole-du-tanneur' } }], contexte, desDuTest);
     const reduced = 15 - c.diseases![0].minutesLeft / MINUTES_PER_DAY;

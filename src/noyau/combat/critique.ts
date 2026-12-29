@@ -257,7 +257,7 @@ export function critSeverityDecl(
     ...(hasActiveFlag(target, 'critiqueFatal') ? { forcedRoll: DE_DU_CRITIQUE_FATAL } : {}),
   };
 }
-/** VDM 45 l.135 */
+/** VDM 45 l.133 */
 const DE_DU_CRITIQUE_FATAL = 100;
 
 /** L'étape de sévérité `etape` d'une Blessure critique que `inflige` porte : doublée par la porte de garde sous
@@ -269,7 +269,7 @@ function etapeDeSeverite(get: Get, etape: TableSpec, inflige: string, garde: Gar
   return gardeDeDeuxJets(get, etape, choisit, { impose: garde.mode === 'auPlusBas' ? plusBas : undefined, inverse: garde.mode === 'inversible' });
 }
 
-/** La Blessure critique que le mode de touche ou la règle désigne sur `target`, sans dé. CRB 021 l.191 ; AA 83 l.91 */
+/** La Blessure critique que le mode de touche ou la règle désigne sur `target`, sans dé. CRB 021 l.191 ; AA 83 l.89 */
 export function critiqueDesigne(target: Combatant, location: HitLocation, designe: { modeDeTouche: ModeDeTouche } | { entree: string }, cat: Catalogue): CriticalResolved {
   const jeu = 'entree' in designe ? garanti(findCritEntrySuffered(designe.entree, cat), designe.entree, 'Blessure critique nommée').jeu : jeuDeCritique(false, cat);
   return resolveCritique(jeu, target, location, designe, cat);
@@ -402,7 +402,7 @@ export function plaieSurDegats(cible: Combatant, lieu: HitLocation, coup: Attack
     && !!cible.traumas?.some((t) => t.location === lieu && t.reouvertureSur === 'degats');
 }
 
-/** Le lancer de `spell` par `parId` au DR `dr`, `drDOption` à son option : la source de tout ce que le sort fait. EDOC 104 l.52 ; VDM 63 l.271 */
+/** Le lancer de `spell` par `parId` au DR `dr`, `drDOption` à son option : la source de tout ce que le sort fait. EDOC 104 l.52 ; VDM 63 l.267 */
 export const sourceDuLancer = (parId: string, spell: SortJoue, dr: number, drDOption = 0): EffectSource =>
   ({ kind: castInfoIsPrayer(spell) ? 'priere' : 'sort', id: spell.id, lancer: { parId, dr, ...(drDOption ? { drDOption } : {}) } });
 
@@ -543,13 +543,13 @@ export function applyCriticalToTarget(
   }
   const tire = critiqueDUneTete(target, prerolled ?? critiqueDesigne(target, location, { entree: garanti(ctx?.entree, target.id, 'Blessure critique tombée ou nommée') }, cat), cat);
   const crit = ctx?.sansFracture ? { ...tire, traumas: tire.traumas.filter((s) => s.kind !== 'fracture') } : tire;
-  consumeActiveFlag(target, 'critiqueFatal'); // VDM 45 l.135
+  consumeActiveFlag(target, 'critiqueFatal'); // VDM 45 l.133
   // AA 46 l.13
   const jeu = jeuDuCritique(crit, cat);
   const aaTrivial = critiqueTriviale(jeu, crit.critique.localisation, crit.roll, cat);
   const critiqueId = ouvrirLeCritique(target, crit.critique.rangee.id, jeu);
   if (!critiqueId && !aaTrivial) target.criticalWounds = (target.criticalWounds ?? 0) + 1;
-  if (rencontreEngagee(get())) target.tookCriticalThisFight = true; // LDB 20 l.90
+  if (rencontreEngagee(get())) target.tookCriticalThisFight = true; // LDB 20 l.86
   // Historique d'occurrence PAR ID D'ENTRÉE (LDB 18 l.71) : appendé après résolution — persiste à vie (jamais
   // réinitialisé au combat). `resolveCritique` l'a LU avant (`onRepeat` sur une 2e occurrence).
   target.critEntriesSuffered = [...(target.critEntriesSuffered ?? []), crit.critique.rangee.id];
@@ -959,7 +959,7 @@ function confierLAvantage(get: Get, set: SetFn, avantLeCoup: Combatant, faits: r
   if (faits.length || premier !== undefined) confierAuCoup(get, set, avantLeCoup, { genre: 'avantage', faits, touche, ...(premier !== undefined ? { gagnant: premier } : {}) });
 }
 
-/** Les deux armes de `attacker` ont touché : l'Avantage du coup de la seconde, `res`. LDB 10 l.773 ; LDB 13 l.123 ; CRB 037 l.11 */
+/** Les deux armes de `attacker` ont touché : l'Avantage du coup de la seconde, `res`. LDB 10 l.769 ; LDB 13 l.123 ; CRB 037 l.11 */
 export function gagnerParLesDeuxArmes(get: Get, set: SetFn, attacker: Combatant, weapon: Weapon, res: AttackResult, avantLeCoup: Combatant): void {
   if (res.advantageTo !== 'attaquant') return;
   const gagnait = !!attacker.gainedAdvThisRound;

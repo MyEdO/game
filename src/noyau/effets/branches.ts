@@ -126,7 +126,7 @@ export const detailDeBranche = (f: Flow | undefined, cat: Catalogue): { detail?:
 /** Ce qui empêche `decideur` de payer la branche `f`, `null` s'il le peut : un bien de prix (`objetPerdu`, hors ce qu'un peuple réclame et l'objet désigné) qu'il n'a pas
  *  (`objetsAPrix`), un allié (`alliePerdu`) quand il n'en a pas parmi les `allies`, plus de points d'une réserve (`gainResource` négatif) qu'il n'en a (`valeurDeLaReserve`), ou tout son
  *  maximum de Blessures (`attrMod` négatif au total). `fois` : payée autant de fois. Un choix se paie dès que ses
- *  options, mélangées, se paient `fois` fois. Lustria 83 l.116-117 ; VDM 12 l.149, l.155, l.254 */
+ *  options, mélangées, se paient `fois` fois. Lustria 83 l.116-117 ; VDM 12 l.147, l.153, l.252 */
 export function refusDeLaBranche(f: Flow | undefined, decideur: Combatant, allies: readonly Combatant[], cat: Catalogue, fois = 1): RaisonDuRefus | null {
   if (f?.kind === 'sequence') return f.etapes.map((s) => refusDeLaBranche(s, decideur, allies, cat, fois)).find((r) => r !== null) ?? null;
   if (f?.kind === 'choix') {
@@ -168,7 +168,7 @@ export const premierPriant = (heros: readonly Combatant[]): number => Math.max(0
 
 /** Ce que joue une étape de choix de Flow : l'effet de l'option prise (`optionPrise`), `undefined` sans clé connue. Un choix
  *  dû (`choixDu`) dont cette option ne se paie plus (`refusDeLaBranche`, jugé sur `decideur` au moment de jouer) se repose
- *  tant qu'une autre se paie. VDM 12 l.254 */
+ *  tant qu'une autre se paie. VDM 12 l.252 */
 export function brancheDeLEtape(step: Pick<BuiltCascadeStep, 'id' | 'chosen' | 'label' | 'icon' | 'options' | 'meta'>, decideur: Combatant | undefined, allies: readonly Combatant[], cat: Catalogue): Flow | undefined {
   const prise = optionPrise(step);
   if (!prise) return undefined;

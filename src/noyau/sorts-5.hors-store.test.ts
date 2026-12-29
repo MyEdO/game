@@ -174,7 +174,7 @@ describe('le Métal', () => {
 });
 
 describe('la Mort', () => {
-  it.each([['4e', 0, 2, true], ['4e', 0, 1, false], ['4e', 1, 2, false], ['5e', 0, 0, true], ['5e', 1, 2, false]] as const)('Mort rapide (%s) : à %i Blessure et %i Blessures Critiques, la cible touchée meurt : %s (LDB 48 l.546 ; CRB 071 l.135)', (c, current, criticalWounds, meurt) => {
+  it.each([['4e', 0, 2, true], ['4e', 0, 1, false], ['4e', 1, 2, false], ['5e', 0, 0, true], ['5e', 1, 2, false]] as const)('Mort rapide (%s) : à %i Blessure et %i Blessures Critiques, la cible touchée meurt : %s (LDB 48 l.544 ; CRB 071 l.135)', (c, current, criticalWounds, meurt) => {
     const b = ouvrir(c, [mage(), pion('e', 'ennemi', 6, { wounds: { ...blessuresDeBase(12), current }, criticalWounds }), pion('loin', 'ennemi', 29)]);
     lancer(b, 'mort-rapide', { sur: ['e'] });
     expect(!!lu(b, 'e').dead).toBe(meurt);
@@ -286,7 +286,7 @@ describe('la Vie', () => {
     };
     expect([sur('herbe'), sur('pave')]).toEqual([[undefined, 14, 14], ['conditionDeLancement', 10, 10]]);
   });
-  it.each([['4e', 'conditionDeLancement'], ['5e', undefined]] as const)('Sang de la terre, À Terre, au cœur %s : %s (LDB 48 l.784 ; CRB 071 l.313)', (coeur, motif) => {
+  it.each([['4e', 'conditionDeLancement'], ['5e', undefined]] as const)('Sang de la terre, À Terre, au cœur %s : %s (LDB 48 l.782 ; CRB 071 l.313)', (coeur, motif) => {
     const depuis = (conditions: object[]) => refus(ouvrir(coeur, [mage({ conditions } as never), pion('e', 'ennemi', 20)], { layers: emptyScene('s', 30, 11).layers.map((l) => ({ ...l, tiles: l.tiles.map(() => 'herbe') })) } as never), 'sang-de-la-terre', 'mage');
     expect([depuis([]), depuis([{ id: 'a-terre', value: 1 }])]).toEqual([undefined, motif]);
   });

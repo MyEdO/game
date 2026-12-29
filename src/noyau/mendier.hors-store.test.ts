@@ -175,7 +175,7 @@ describe('Modificateurs de situation d’un Test de flux (LDB 09 l.97 : discours
     expect(ecart(heros(45))).toBe(-10);
   });
 
-  /** Vers du Reik (MSRC 55 l.76) : la cloque au VISAGE est la lésion apparente du catalogue —
+  /** Vers du Reik (MSRC 55 l.74) : la cloque au VISAGE est la lésion apparente du catalogue —
    *  `symptoms.json › vers-du-reik.visiblePassive` gaté par `visibleLocations`. */
   function avecLesionVisible(loc: 'tete' | 'corps'): Combatant {
     const h = heros(45);

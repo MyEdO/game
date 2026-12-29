@@ -41,9 +41,7 @@ Dans l'histoire du Vieux Monde, de nombreux objets ont été conçus en imaginan
 
 **Méfait :** fuite forcée **Déclencheur :** un Test de Calme échoué
 
-**Description :** Cette cotte de mailles semble lustrée jusqu'à un éclat brillant presque irréel. Elle donne 3 PA
-
-de protection au corps et aux bras.
+**Description :** Cette cotte de mailles semble lustrée jusqu'à un éclat brillant presque irréel. Elle donne 3 PA de protection au corps et aux bras.
 
 Chaque fois que cette cotte de mailles maudite encaisse les dégâts d'un coup, le porteur doit effectuer un Test de Calme. Au premier coup, il s'agit d'un Test de **Calme Très Facile (+60)**. La difficulté augmente d'un cran à chaque coup suivant : un Test de **Calme Facile (+40)** pour le deuxième, un Test de **Calme Accessible (+20)** pour le troisième et ainsi de suite…
 
@@ -67,9 +65,7 @@ La première fois que cela arrive, tous ceux qui prennent 1 Dégât doivent effe
 
 # **Épée de retenue**
 
-**Bienfait :** +20 à la Compétence Corps à corps (Base),
-
-l'Atout *Taille*
+**Bienfait :** +20 à la Compétence Corps à corps (Base), l'Atout *Taille*
 
 **Méfait :** l'épée se loge dans une armure
 
@@ -94,9 +90,7 @@ Si l'adversaire ne porte pas d'armure, la lame maudite continue d'accorder +20 e
 
 **Méfait :** attire plusieurs ennemis
 
-**Déclencheur :** n'importe quelle attaque avec ce fléau
-
-maudit
+**Déclencheur :** n'importe quelle attaque avec ce fléau maudit
 
 **Description :** Ce fléau sans ornement augmente la Compétence de Corps à corps (Fléau) de 10, mais pour une curieuse raison, les ennemis du porteur se liguent tous contre lui. Deux opposants ou plus l'attaquent en priorité, même si cela suppose que d'autres Personnages se retrouvent sans adversaire. La supériorité numérique accorde aux attaquants un bonus pour toucher.
 
@@ -106,13 +100,9 @@ Le porteur perd tous ses niveaux du Talent *Maîtrise du combat* quand il manie 
 
 **Bienfait :** le Talent *Frénésie* (**WFJDR**, page 138)
 
-**Méfait :** la *Frénésie* continue jusqu'à ce que le porteur soit
+**Méfait :** la *Frénésie* continue jusqu'à ce que le porteur soit désarmé, sonné ou inconscient
 
-désarmé, sonné ou inconscient
-
-**Déclencheur :** un Test de Force Mentale échoué après
-
-avoir provoqué des Blessures
+**Déclencheur :** un Test de Force Mentale échoué après avoir provoqué des Blessures
 
 **Description :** Cette hache scintillante semble être de facture naine, en apparence du moins, et est constamment froide au toucher. On peut lire sur une inscription en Khazalid le long de son manche : *« Fureur incessante de Grimnir »*. Mais tout nain qui l'inspecte reconnaît immédiatement qu'elle n'a pas été créée par son peuple. Elle a été conçue à la place par des humains en Bretonnie et maudite par une Damoiselle.
 
@@ -132,9 +122,7 @@ avoir provoqué des Blessures
 
 **Méfait :** contracte une maladie aléatoire
 
-**Déclencheur :** quand les Poings provoquent un Coup
-
-critique
+**Déclencheur :** quand les Poings provoquent un Coup critique
 
 **Description :** Ces coups-de-poing appartenaient à l'origine à un gladiateur volubile de Tilée qui avait un penchant pour les insultes en public. Un courtisan tiléen (et démoniste à ses heures perdues) l'a maudit lorsque l'une d'elles s'avéra abusive. L'arme semble avoir été conçue à partir d'une vieille matière cuivrée décolorée avec une patine que l'on ne peut pas retirer, quels que soient les efforts entrepris. Après examen détaillé, les endroits où les doigts serrent l'arme sont déchiquetés et irréguliers.
 

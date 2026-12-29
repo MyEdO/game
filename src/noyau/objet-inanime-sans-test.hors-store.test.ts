@@ -43,7 +43,7 @@ const RESISTER: Flow = { kind: 'test', test: { characteristic: 'endurance', skil
 /** Le Test d'Endurance d'une coque (trident de Triton, MDG 91 l.50). */
 const ENDURER: Flow = { kind: 'test', test: { characteristic: 'endurance', difficulty: 'complexe' }, reussite: RIEN, echec: poser('a-terre') };
 
-/** Un sort que sa cible oppose par sa Force Mentale (Fauche-démon, LDB 48 l.331). */
+/** Un sort que sa cible oppose par sa Force Mentale (Fauche-démon, LDB 48 l.329). */
 const SORT_OPPOSE = 'sort-oppose-de-test';
 const SORT: NonNullable<LivreDeTest['spells.json']>[number] = {
   id: SORT_OPPOSE, type: 'spells', label: SORT_OPPOSE, famille: 'arcane', ecole: 'Magie des Arcanes', subType: null,
@@ -96,7 +96,7 @@ const jouer = (caster: Combatant, target: Combatant, flow: Flow) =>
 const ids = (cs: readonly Combatant[]) => cs.map((c) => c.id);
 
 describe('un objet inanimé ne lance que le Test de sa Caractéristique d’objet (#6613)', () => {
-  it('Distraire (Athlétisme/Calme, LDB 10 l.364) : la coque n’est pas une cible, l’ennemi l’est', () => {
+  it('Distraire (Athlétisme/Calme, LDB 10 l.362) : la coque n’est pas une cible, l’ennemi l’est', () => {
     const { h, e, e2 } = terrain();
     expect(ids(distraireFoes(banc.getState().scene, h, banc.getState().battle!))).toEqual([e.id, e2.id]);
   });

@@ -550,7 +550,7 @@ export const VISUELS = {
       },
     };
   },
-  /** Une lumière blanche aveuglante : ses rais, son cœur éclatant et un anneau qui chatoie. LDB 48 l.302 */
+  /** Une lumière blanche aveuglante : ses rais, son cœur éclatant et un anneau qui chatoie. LDB 48 l.300 */
   eblouissement: (x, pied, { couleur, echelle: k, graine }) => {
     const y = pied - CORPS * k;
     const r = hasard(graine);
@@ -687,7 +687,7 @@ export const VISUELS = {
       },
     };
   },
-  /** Des ronces vertes hérissées d'épines qui jaillissent du sol autour de la cible, sous une pluie fine de lueurs vertes. LDB 48 l.745 */
+  /** Des ronces vertes hérissées d'épines qui jaillissent du sol autour de la cible, sous une pluie fine de lueurs vertes. LDB 48 l.743 */
   ronces: (x, pied, { couleur, echelle: k, graine }) => {
     const r = hasard(graine);
     const tiges = gerbe(r, 7, { v: [16, 40], t: [44, 68], d: [0, 180] }).map((t) => ({ ...t, sens: r() < 0.5 ? -1 : 1 })).sort((a, b) => Math.sin(a.a) - Math.sin(b.a));
@@ -742,7 +742,7 @@ export const VISUELS = {
       },
     };
   },
-  /** Des lambeaux de suaire violets qui dérivent lentement, et le sable fin qui s'écoule. VDM 55 l.9, LDB 48 l.501 */
+  /** Des lambeaux de suaire violets qui dérivent lentement, et le sable fin qui s'écoule. VDM 55 l.9, LDB 48 l.499 */
   suaires: (x, pied, { couleur, echelle: k, graine }) => {
     const r = hasard(graine);
     const lambeaux = Array.from({ length: 4 }, (_, i) => ({ x0: (i - 1.5) * 26 + (r() - 0.5) * 12, y0: 24 + r() * 56, l: 34 + r() * 18, w: 9 + r() * 4, d: i * 90 + r() * 120, ph: r() * 6, dx: (r() - 0.5) * 30, penche: (r() - 0.5) * 0.6, bord: bosses(r, 8, 0.8) }));
@@ -786,7 +786,7 @@ export const VISUELS = {
       },
     };
   },
-  /** Une fange sombre et stagnante qui sourd du sol, ses bulles et ses reflets verdâtres. LDB 45 l.111 */
+  /** Une fange sombre et stagnante qui sourd du sol, ses bulles et ses reflets verdâtres. LDB 45 l.97 */
   bourbier: (x, pied, { couleur, echelle: k, graine }) => {
     const r = hasard(graine);
     const flaque = bosses(r, 11, 0.45);

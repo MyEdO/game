@@ -167,7 +167,7 @@ export const reactionAuStatutActive = (spec: Pick<FlowTest, 'skill' | 'vsStatus'
   seMesureAuStatut(spec, cat) && regleActive('social-reaction-au-statut', cat) === true;
 
 /** Les lignes que l'écart des Statuts pose au Test `test` de `acteur`, qui se tient en `ou`, sous la Réaction `reaction`.
- *  LDB 08 l.57-83 ; LDB 10 l.570 ; CRB 028 l.78-82 */
+ *  LDB 08 l.57-83 ; LDB 10 l.568 ; CRB 028 l.78-82 */
 export const lignesDuStatut = (s: Pick<EtatDeJeu, 'worldMap' | 'battle'>, ou: Parameters<typeof regionsDe>[1], acteur: Combatant,
   test: Omit<Parameters<typeof modificateursDeStatut>[1], 'roundDeCombat'>, cat: Catalogue): ModificateursDuTest =>
   modificateursDeStatut(acteur, { ...test, roundDeCombat: !!s.battle }, cat, identitesDEmprunt(acteur, regionsDe(s.worldMap, ou), cat));

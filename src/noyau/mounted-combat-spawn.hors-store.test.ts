@@ -401,7 +401,7 @@ describe('Combat monté AUTHORÉ — `mount` / `ridesEntityId` au spawn (LDB 14 
   });
 });
 
-describe('Barde authorée au cavalier : le couple pré-monté la passe à sa monture (AA 70 l.48 ; #4135)', () => {
+describe('Barde authorée au cavalier : le couple pré-monté la passe à sa monture (AA 70 l.46 ; #4135)', () => {
   it('la barde du cavalier, portée par le demigriffon, s’ajoute à son Trait Armure', () => {
     const decor = testScene();
     const scene = avecRencontres({
@@ -426,7 +426,7 @@ describe('Barde authorée au cavalier : le couple pré-monté la passe à sa mon
   });
 });
 
-describe('Montures du Chevalier commandeur (LDB 08 l.1126, l.1136, l.1144 ; #773, #4355)', () => {
+describe('Montures du Chevalier commandeur (LDB 08 l.1106, l.1116, l.1124 ; #773, #4355)', () => {
   const destrier = 'destrier-cheval-de-guerre-lourd';
 
   it('la dotation cumulée de Chevalier 3 liste le cheval de monte et le destrier', () => {

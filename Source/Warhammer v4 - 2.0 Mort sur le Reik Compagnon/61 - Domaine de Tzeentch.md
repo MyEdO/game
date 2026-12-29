@@ -38,9 +38,7 @@ Votre visage change subtilement, affichant la marque de Tzeentch et les signes d
 
 #### ACCROCHE D'AVENTURE : UN TALENT IMPORTUN
 
-La Magie mineure se manifeste souvent spontanément chez ceux qui en ont l'aptitude. Les sorciers et les répurgateurs l'utilisent pour identifier ceux qui ont un talent pour la magie, bien que leurs motivations soient totalement différentes. Dans un village rural, une âme malheureuse a été « douée » d'une capacité qu'elle comprend à peine et peut maintenant lancer le sort Signe de la bête. Elle l'a utilisé à plusieurs reprises pour
-
-protéger son village d'une tribu locale d'hommes-bêtes de Tzeentch. Maintenant, la Couronne Rouge, un sorcier d'un Collège et un répurgateur sont à la recherche de cette personne, qui préférerait de loin qu'on la laisse tranquille...
+La Magie mineure se manifeste souvent spontanément chez ceux qui en ont l'aptitude. Les sorciers et les répurgateurs l'utilisent pour identifier ceux qui ont un talent pour la magie, bien que leurs motivations soient totalement différentes. Dans un village rural, une âme malheureuse a été « douée » d'une capacité qu'elle comprend à peine et peut maintenant lancer le sort Signe de la bête. Elle l'a utilisé à plusieurs reprises pour protéger son village d'une tribu locale d'hommes-bêtes de Tzeentch. Maintenant, la Couronne Rouge, un sorcier d'un Collège et un répurgateur sont à la recherche de cette personne, qui préférerait de loin qu'on la laisse tranquille...
 
 #### LANGUE SOMBRE
 

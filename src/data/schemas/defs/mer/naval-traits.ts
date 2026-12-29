@@ -82,7 +82,7 @@ const doc = document(
     ram: nommerChamps(z.strictObject({ ic: z.number(), ap: z.number() }), { ic: { label: 'Indice de Critique' }, ap: { label: 'Points d’Armure' } }).optional(),
     /** SWC 05 l.81-83 */
     choc: chocAmelioreSchema.optional(),
-    /** MDG 56 l.170 ; MSRC 39 l.83 ; MSRC 39 l.107 ; AA 76 l.17 */
+    /** MDG 56 l.170 ; MSRC 39 l.83 ; MSRC 39 l.107 ; AA 76 l.15 */
     structure: ref('structure').optional(),
     /** MSRC 39 l.107 ; LDB 15 l.55 */
     allegeDuPourtour: z.number().min(0).optional(),

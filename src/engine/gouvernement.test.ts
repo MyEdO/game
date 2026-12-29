@@ -16,7 +16,7 @@ const DIESDORF = lire({
     { id: 'hayek', label: 'Capitaine Hayek', corps: 'La garnison', sansVote: true, penchants: { defense: 2, ordre: 1 } },
   ],
 });
-/** PDT 22 l.37-49, l.55 */
+/** PDT 22 l.37-49, l.53 */
 const POUR_LES_TAXES = [['chancelier', 2], ['champion', 1], ['emmanuelle', 2], ['ar-ulric', 1], ['lois', 3]] as const;
 const INDECIS = [['lafarel', 1], ['katarina', 3], ['zimperlich', 1], ['middenmarshalls', 1], ['sorciers', 1], ['pavarotti', 1]] as const;
 const MIDDENHEIM = lire({

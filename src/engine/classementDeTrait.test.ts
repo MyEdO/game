@@ -1,8 +1,8 @@
 /**
  * Table de classement d'un Trait imprimé (#1463) : fourchette, Indice par Localisation, Aspect et Indice.
- * Fixtures : textes de profils imprimés (ZI 41 l.31, ZI 19 l.101, AA 70 l.48, LDB 78 l.58, PDT 46 l.42,
- * PDT 51 l.61, ACE 45 l.140, MCLB 08 l.101, MCLB 13 l.132, MSR 74 l.22, EDO 28 l.22, EDOC 065 l.24 ;
- * Aspects d'Armure : LDB 77 l.95, LDB 78 l.58, MSR 66 l.67, VDM 68 l.52, NADJ 16 l.37, NADJ 16 l.73,
+ * Fixtures : textes de profils imprimés (ZI 41 l.31, ZI 19 l.97, AA 70 l.46, LDB 78 l.58, PDT 46 l.42,
+ * PDT 51 l.61, ACE 45 l.140, MCLB 08 l.99, MCLB 13 l.132, MSR 74 l.22, EDO 28 l.22, EDOC 065 l.24 ;
+ * Aspects d'Armure : LDB 77 l.93, LDB 78 l.58, MSR 66 l.67, VDM 68 l.52, NADJ 16 l.37, NADJ 16 l.73,
  * NADJ 16 l.147, NADJ 16 l.187, NADJ 47 l.141, NADJ 47 l.189, et les autres graphies du relevé des profils
  * d'Armure (#1463).
  */
@@ -161,7 +161,7 @@ describe('lireMatiere', () => {
     { label: 'Plastron', localisation: 'Corps', pa: 2, subType: { id: 'plate' } },
     { label: "Jambières d'acier", localisation: 'Jambes', pa: 2, subType: { id: 'plate' } },
   ], (groupe) => MATIERES[groupe]);
-  it('pièces de la table : la matière de leur Groupe (MCLB 08 l.101, EDO 28 l.22, EDO 19 l.78)', () => {
+  it('pièces de la table : la matière de leur Groupe (MCLB 08 l.99, EDO 28 l.22, EDO 19 l.78)', () => {
     expect(lireMatiere('Plastron et Heaume', { indice: 2, pieces: table })).toBe('metal');
     expect(lireMatiere('Calotte et veste de cuir', { indice: 1, pieces: table })).toBe('leather');
     expect(lireMatiere('Chemise de mailles', { indice: 2, pieces: table })).toBe('metal');

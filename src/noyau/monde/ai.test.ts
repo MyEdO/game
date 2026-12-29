@@ -287,7 +287,7 @@ describe('IA — chaque arme de tir tenue a sa charge (#4835)', () => {
   });
 });
 
-describe('IA — Maniement de deux armes (LDB 10 l.767-773)', () => {
+describe('IA — Maniement de deux armes (LDB 10 l.763-769)', () => {
   const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 45, force: 35, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } as Combatant['characteristics'];
   const pistolet = (uid: string, hand: 'main' | 'secondaire'): Weapon =>
     ({ label: 'Pistolet', uid, hand, hands: 1, type: 'distance', damage: { plusBF: false, flat: 8 }, range: 20, reload: 1, loaded: true, qualities: [] });

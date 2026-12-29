@@ -88,7 +88,7 @@ export interface GestesDeLObjet {
   mains: { set: string; main: MainDuSet; secondaire: MainDuSet } | null;
   /** Un objet en vrac qui tient dans un contenant du porteur (`canStow`) : chacun de ces contenants. */
   ranger: GesteAChoix<ItemInstance> | null;
-  /** Un solvant d'un héros qui attend son poison (`attendUnPoison`) : chacune des doses qu'il porte (`dosesAVerser`). ZI 47 l.115 */
+  /** Un solvant d'un héros qui attend son poison (`attendUnPoison`) : chacune des doses qu'il porte (`dosesAVerser`). ZI 47 l.113 */
   verser: GesteAChoix<ItemInstance> | null;
   /** Un objet de sorcier d'un héros qui pratique un autre Domaine que celui auquel il est lié : chacun d'eux ; un composant à
    *  lier : chacun des Sorts connus du héros qui en prennent un (`refusDeDesignation`). VDM 72 l.19, VDM 73 l.11 ; CRB 099 l.9 ; LDB 46 l.116 */
@@ -115,7 +115,7 @@ export interface GestesDeLObjet {
   ecrire: GesteAChoix<EntreeDuDataset<'spells'>> | null;
   /** Un objet non identifié d'un héros, refusé tant que court le délai de son Évaluation manquée (`refusDEvaluation`). */
   evaluer: GesteFermable | null;
-  /** Un objet non identifié d'un héros, jamais détecté (LDB 10 l.336). */
+  /** Un objet non identifié d'un héros, jamais détecté (LDB 10 l.334). */
   detecter: GesteFermable | null;
   /** Une arme ou une armure abîmée qu'un héros sait réparer (`reparationParUnHeros`). LDB 62 l.133 ; LDB 63 l.64 ; CRB 031 l.17, l.21 */
   reparer: GesteFermable | null;
@@ -131,7 +131,7 @@ export interface GestesDeLObjet {
   emporte: ItemInstance[];
 }
 
-/** Aucun geste : l'objet hors du monde n'offre que d'en être retiré (`refusHorsDuMonde`). VDM 51 l.246 */
+/** Aucun geste : l'objet hors du monde n'offre que d'en être retiré (`refusHorsDuMonde`). VDM 51 l.244 */
 const SANS_GESTE: Omit<GestesDeLObjet, 'poser'> = {
   porter: null, mains: null, ranger: null, verser: null, nourrir: null, liberer: null, sortir: null, donner: null, utiliser: null, lire: null, lier: null,
   ecrire: null, evaluer: null, detecter: null, reparer: null, ajuster: null, mecanisme: null, visiere: null, reveiller: null, emporte: [],

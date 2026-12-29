@@ -129,7 +129,7 @@ const champs = {
      *  marais : LDB 79 l.21, republiée verbatim par VDM 81 folio 179). L'ANCRE `source` reste seule
      *  à porter la `desc` ; jamais une seconde entrée. */
     appearance: entityAppearanceSchema.optional(),
-    /** La ligne imprimée du livre (`danger`, `uses`), ou une rareté `maison`. ZI 46 l.68-122 ; MyEdO/game#738 */
+    /** La ligne imprimée du livre (`danger`, `uses`), ou une rareté `maison`. ZI 46 l.66-120 ; MyEdO/game#738 */
     harvest: nommerChamps(z.strictObject({
       rarity: harvestRaritySchema,
       danger: harvestDangerSchema.optional(),
@@ -162,7 +162,7 @@ const champs = {
     }), { price: { label: "prix" }, availability: { label: "disponibilité" }, jeune: { label: "vendue jeune" }, dresse: { label: "déjà dressée à la vente" } }).optional(),
     /** Facette EMBAUCHE (mercenaires, MDG 77 l.11-20 ; francs-tireurs, MyEdO/game#5215). */
     embauche: embaucheSchema.optional(),
-    /** AA 70 l.31 */
+    /** AA 70 l.29 */
     pitance: pitanceDeBeteSchema.optional(),
     /** Le niveau de carrière dont ce profil d'homme en armes tient son Statut (`soldeDuJour`). ADE II 27 l.42 ; MyEdO/game#7672 */
     carriere: ref('career', { niveau: nommerNoeud(z.number().int().min(1).max(4), { nom: 'niveau' }) }).optional(),

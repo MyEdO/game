@@ -308,7 +308,7 @@ flèches, Forgeron, Maçon, Maréchale-ferrant, Mineur, Scribe
 ### Musicien (Dex) — Avancée, Groupée
 **LDB :** Clavecin, Cor, Cornemuse, Luth, Violon
 (LDB 09 l.368)
-**AA :** Musicien (Flûte), Musicien (Tambour) (AA 10 l.130, l.358)
+**AA :** Musicien (Flûte), Musicien (Tambour) (AA 10 l.126, l.352)
 
 ### Projectiles (Ct) — Avancée, Groupée
 **LDB :** Arbalète, Arc, Entraves, Explosifs, Fronde, Ingénierie, Lancer, Poudre noire
@@ -320,7 +320,7 @@ Catapulte = groupe Catapulte exclusif.
 ### Représentation (Ag) — Avancée, Groupée
 **LDB :** Acrobaties, Cracheur de feu, Danser, Funambule, Jonglage, Mime, Pitreries
 (LDB 09 l.463)
-**AA :** Représentation (Parade) — défilé militaire (AA 10 l.358)
+**AA :** Représentation (Parade) — défilé militaire (AA 10 l.352)
 
 ### Savoir (Int) — Avancée, Groupée
 **LDB :** Géologie, Héraldique, Histoire, Ingénierie, Loi, Magick, Métallurgie, Science, Théologie
@@ -337,7 +337,7 @@ MDG 94 l.30, MDG 95 l.23)
 ### Signes secrets (Int) — Avancée, Groupée
 **LDB :** Ordre Gris, Guildes (au choix), Ruraux, Éclaireurs, Voleurs, Vagabonds
 (LDB 09 l.502)
-**AA :** Signes secrets (Ranger) (ADE I 40 l.194) ; Signes secrets (Ulric) (AA 14 l.51) ;
+**AA :** Signes secrets (Ranger) (ADE I 40 l.192) ; Signes secrets (Ulric) (AA 14 l.51) ;
 Signes secrets (Soleil flamboyant) (AA 15 l.45) ; Signes secrets (Chevaliers Panthères) (AA 16 l.49)
 **Campagne :** Signes secrets (Main Pourpre) (MSR 17 l.118), profil de l'Adepte de la Main Pourpre ;
 Signes secrets (Espions) (EER 098 l.63), profil des agents du Spionwerber
@@ -979,7 +979,7 @@ Aisance avec les langues. Tous les personnages parlent le reikspiel (et leur lan
 différente) sans Test. Si Compétence possédée : se faire comprendre ou comprendre des concepts
 simples sans Test (LDB 09 l.296) ; Test requis pour un concept particulièrement difficile, un
 dialecte ou un vocabulaire obscur. Sans la Compétence, aucun Test : Compétence Avancée (LDB 09 l.30).
-Lire un document exige en plus le Talent Lire/Écrire (LDB 10 l.651).
+Lire un document exige en plus le Talent Lire/Écrire (LDB 10 l.649).
 
 **Langue (Magick) :** sert à lancer des sorts ; peut nécessiter un Test avec conséquences en cas
 d'échec (voir [Magie](magie.md)).
@@ -987,7 +987,7 @@ d'échec (voir [Magie](magie.md)).
 **Langue (Bataille) :** ordres et gestes simples utilisables en combat sans pénalité pour celui qui
 la possède ; coordination d'attaques et stratégie inaccessibles à ceux qui ne la possèdent pas.
 
-**Sources RAW :** LDB 09 l.308-310, l.296-300, l.312-339 ; LDB 09 l.30 ; LDB 10 l.651 ; ADE II 13 l.15 (ogres : Langue Magick sur Endurance).
+**Sources RAW :** LDB 09 l.308-310, l.296-300, l.312-339 ; LDB 09 l.30 ; LDB 10 l.649 ; ADE II 13 l.15 (ogres : Langue Magick sur Endurance).
 
 ---
 

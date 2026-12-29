@@ -1,7 +1,7 @@
 /**
  * La Peur qu'un effet provoque : sa source, celui qui l'éprouve, son Indice qui monte, son Test à la fin du Round, sa fin avec
  * le combat. Les Sorts et la manœuvre sont des fixtures à la forme de leur donnée.
- * LDB 21 l.25, l.41, l.54-56 ; LDB 10 l.1051 ; CRB 041 l.23, l.41-45 ; VDM 51 l.138 ; VDM 57 l.66 ; #6289
+ * LDB 21 l.25, l.41, l.54-56 ; LDB 10 l.1047 ; CRB 041 l.23, l.41-45 ; VDM 51 l.136 ; VDM 57 l.66 ; #6289
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -39,7 +39,7 @@ import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant, EffectSource } from '../engine/types';
 
 const peur = (indice: number) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [opPsy.pose('peur', { indice })] } });
-/** VDM 51 l.138 */
+/** VDM 51 l.136 */
 const OMBRE = sortDeTest('ombre-de-test', {
   label: 'Ombre', effects: { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: 4, de: 'option' }, alors: peur(3), sinon: peur(1) }, range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'area', span: 'diameter', metres: 6 },
   duration: { kind: 'rounds', value: 2 },
@@ -49,7 +49,7 @@ const CENDRE = sortDeTest('cendre-de-test', {
   ...OMBRE, id: 'cendre-de-test', label: 'Cendre', effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 5, ignoreTB: true, ignoreAP: true }, opPsy.pose('peur', { indice: 1 })] } },
 } as never);
 
-/** VDM 51 l.138 */
+/** VDM 51 l.136 */
 const HANTISE = sortDeTest('hantise-de-test', {
   ...OMBRE, id: 'hantise-de-test', label: 'Hantise', effects: { kind: 'sequence', etapes: [peur(1), { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc' }] } }] },
 } as never);
@@ -101,7 +101,7 @@ const poser = (indice: number, source: EffectSource, auteurId: string | null = '
 const MANOEUVRE: EffectSource = { kind: 'manoeuvre', id: 'souffle' };
 const SORT: EffectSource = { kind: 'sort', id: OMBRE.id };
 
-describe('un Sort qui provoque la Peur en est la source, pas son lanceur (VDM 51 l.138 ; VDM 57 l.66)', () => {
+describe('un Sort qui provoque la Peur en est la source, pas son lanceur (VDM 51 l.136 ; VDM 57 l.66)', () => {
   it.each(COEURS)('%s : la Peur nomme le Sort et se teste à la fin du Round', (coeur) => {
     combat(coeur);
     lancer(['cible']);
@@ -117,13 +117,13 @@ describe('un Sort qui provoque la Peur en est la source, pas son lanceur (VDM 51
     expect(peurs()).toEqual([['peur', ETIQUETTE, 3, 0]]);
   });
 
-  it.each([[0, 1], [4, 3]])('Sans Peur, %i DR à l’option : un seul Test, à l’Indice %i (LDB 10 l.1051)', (drDOption, indice) => {
+  it.each([[0, 1], [4, 3]])('Sans Peur, %i DR à l’option : un seul Test, à l’Indice %i (LDB 10 l.1047)', (drDOption, indice) => {
     combat('4e', { talents: [{ talentId: 'sans-peur', times: 1 }] });
     expect(lancer(['cible'], drDOption)).toEqual(['psychologieDeCombat']);
     expect(peurs().map(([, source, i]) => [source, i])).toEqual([[ETIQUETTE, indice]]);
   });
 
-  it('la Peur finit avec le Sort, au terme de sa Durée ou dissipé ; la Peur du lanceur demeure (VDM 51 l.136-138 ; LDB 46 l.163)', () => {
+  it('la Peur finit avec le Sort, au terme de sa Durée ou dissipé ; la Peur du lanceur demeure (VDM 51 l.134-136 ; LDB 46 l.163)', () => {
     const duLanceur = { type: 'peur' as const, sourceId: 'auteur', indice: 9, calmeDR: 0 };
     const autres = () => peurs().filter(([, source]) => source !== 'auteur').length;
     combat('4e', { psychState: [duLanceur] });
@@ -211,7 +211,7 @@ describe('l’Indice d’une Peur portée monte, ne baisse jamais, et garde le c
   });
 });
 
-describe('la source surmontée en un seul Test par Sans Peur (LDB 10 l.1051)', () => {
+describe('la source surmontée en un seul Test par Sans Peur (LDB 10 l.1047)', () => {
   it.each([['réussi, la Peur reste surmontée', 41, 1, true], ['manqué, la Peur monte', 99, 3, false]] as const)('%s à une relance plus forte', (_nom, de, indice, surmontee) => {
     combat('4e', { talents: [{ talentId: 'sans-peur', times: 1 }] });
     expect(lancer(['cible'], 0, { de })).toEqual(['psychologieDeCombat']);
@@ -258,7 +258,7 @@ const retenue = (x: number): string[] => fearedSourcesTowards(banc.getState, g()
 const zones = () => g().battle!.zones ?? [];
 const journal = () => g().battle!.log.map((l) => redigerLEntree(l.entree) ?? '');
 
-describe('la Peur d’un Sort se tient au milieu de sa zone, et finit avec elle (LDB 21 l.25-27 ; VDM 51 l.138 ; VDM 57 l.62-66)', () => {
+describe('la Peur d’un Sort se tient au milieu de sa zone, et finit avec elle (LDB 21 l.25-27 ; VDM 51 l.136 ; VDM 57 l.62-66)', () => {
   const HANTEE = idDEtiquetteDeSort('auteur', HANTISE.id);
   const hanter = (en: number, rounds = 9, par = 'auteur') => lancer(['cible'], 0, { id: HANTISE.id, rounds, en, par });
   const retirer = (n: number) => changerLesZones(banc.getState, banc.setState, zones().filter((_z, i) => i !== n));
@@ -314,7 +314,7 @@ const finirLeRound = (): void => {
   if (g().pendingRoundStart) g().fenetreValider('debutDuRound');
 };
 
-describe('qui voit la zone d’un Sort qui provoque la Peur l’éprouve à la fin du Round (LDB 21 l.25 ; VDM 51 l.138)', () => {
+describe('qui voit la zone d’un Sort qui provoque la Peur l’éprouve à la fin du Round (LDB 21 l.25 ; VDM 51 l.136)', () => {
   const OMBRES = 'horreurs-noires';
   const OMBRE_DU_LIVRE = idDEtiquetteDeSort('auteur', OMBRES);
   const hanter = (drDOption = 0, rounds = 9) => lancer(['cible'], drDOption, { id: OMBRES, en: 8, rounds });
@@ -366,7 +366,7 @@ describe('qui voit la zone d’un Sort qui provoque la Peur l’éprouve à la f
     expect(peurs()).toEqual([]);
   });
 
-  it('au dernier Round de la zone, le Test ouvert se joue avant qu’elle ne disparaisse : elle n’en laisse rien (LDB 10 l.1051)', () => {
+  it('au dernier Round de la zone, le Test ouvert se joue avant qu’elle ne disparaisse : elle n’en laisse rien (LDB 10 l.1047)', () => {
     combat('4e', { talents: [{ talentId: 'sans-peur', times: 1 }] });
     hanter();
     zones()[0].duration = { scale: 'rounds', left: 1 };

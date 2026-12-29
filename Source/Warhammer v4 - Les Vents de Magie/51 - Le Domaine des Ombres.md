@@ -2,9 +2,7 @@
 
 # <span id="page-112-0" data-folio="109"></span>**LE DOMAINE DES OMBRES**
 
-<span id="page-113-0" data-folio="110"></span>Les Sorts du Domaine des Ombres sont lancés de manière furtive, tout comme les mots de la *lingua praestantia* sont prononcés en toute discrétion. Tous les Sorts de protection
-
-que vous lancerez vous envelopperont dans des ombres et dans des volutes de fumée, vous accordant un bonus de +20 pour les Tests de Discrétion pendant la Durée d'un Sort. De plus, les Sorts lancés depuis le Domaine des Ombres qui infligent des Dégâts ignorent tous les Points d'Armure non magiques.
+<span id="page-113-0" data-folio="110"></span>Les Sorts du Domaine des Ombres sont lancés de manière furtive, tout comme les mots de la *lingua praestantia* sont prononcés en toute discrétion. Tous les Sorts de protection que vous lancerez vous envelopperont dans des ombres et dans des volutes de fumée, vous accordant un bonus de +20 pour les Tests de Discrétion pendant la Durée d'un Sort. De plus, les Sorts lancés depuis le Domaine des Ombres qui infligent des Dégâts ignorent tous les Points d'Armure non magiques.
 
 **Composants :** tout objet utilisé pour se cacher ou se dissimuler peut être un composant pour le Vent Gris ; cela comprend entre autres le maquillage, les parfums, les foulards, les lunettes, les miroirs et les perruques. Les objets utilisés par des professions versées dans les intrigues, comme les artefacts diplomatiques, les symboles de rang et l'épée, expression ultime du pouvoir, sont utilisés très fréquemment.
 

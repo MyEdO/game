@@ -50,18 +50,18 @@ export function desavantagesDePrivation(c: Combatant, key: CharKey | undefined, 
     + parRegle('exposition', [touche('froid', echecs('froid'), key), touche('chaleur', echecs('chaleur'), key)]);
 }
 
-/** Les Blessures que l'Exposition de genre `kind` a coûtées à `c` et qui lui manquent encore. MSRC 10 l.117 */
+/** Les Blessures que l'Exposition de genre `kind` a coûtées à `c` et qui lui manquent encore. MSRC 10 l.115 */
 export function blessuresDExposition(c: Pick<Combatant, 'blessuresDExposition' | 'wounds'>, kind: ExposureKind): number {
   return Math.max(0, Math.min(c.blessuresDExposition?.[kind] ?? 0, c.wounds.max - c.wounds.current));
 }
 
-/** Relève sur `c` les `n` Blessures dues à l'Exposition de genre `kind`. Mute `c`. MSRC 10 l.117 */
+/** Relève sur `c` les `n` Blessures dues à l'Exposition de genre `kind`. Mute `c`. MSRC 10 l.115 */
 export function releverBlessuresDExposition(c: Combatant, kind: ExposureKind, n: number): void {
   c.blessuresDExposition = { ...c.blessuresDExposition, [kind]: n };
 }
 
 /** Ramène le relevé d'Exposition de `c`, soigné, aux Blessures qui lui manquent encore : une perte ultérieure d'une autre
- *  cause ne s'y ajoute pas. Mute `c`. MSRC 10 l.117 */
+ *  cause ne s'y ajoute pas. Mute `c`. MSRC 10 l.115 */
 export function bornerLeReleveDExposition(c: Combatant): void {
   for (const kind of Object.keys(c.blessuresDExposition ?? {}) as ExposureKind[]) releverBlessuresDExposition(c, kind, blessuresDExposition(c, kind));
 }

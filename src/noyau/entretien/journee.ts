@@ -81,7 +81,7 @@ export const joursEntreLesTestsDeFaim = (get: Get, heroId: string): number | und
 /** Ceux de `bouches`, des `membres` de la compagnie `compagnie`, que nourrit le jour `jour` le Talent d'un des membres
  *  (`nourrisAuSite`) où elle se tient (`ouSeTient`) ou sur une route qu'elle a finie ce jour-là ou après
  *  (`Compagnie.routesFinies`) ; marche forcée : ses heures à pied du jour passent la base (`baseHoursPerDay`).
- *  LDB 10 l.864, l.915 ; CRB 021 l.270, l.324 ; LDB 51 l.195 */
+ *  LDB 10 l.860, l.911 ; CRB 021 l.270, l.324 ; LDB 51 l.195 */
 export function nourrisDuJour(s: Jeu & CatalogueDeLaPartie, compagnie: IdDeCompagnie, membres: readonly Combatant[], jour: number, bouches: readonly Combatant[] = membres): Map<string, Combatant> {
   const trajet = s.tourDeCampagne?.trajets[compagnie];
   const finies = (compagnieParId(s, compagnie)?.routesFinies ?? []).filter((finie) => jour <= finie.jour);
@@ -174,7 +174,7 @@ export function journeeDuCorps(
 }
 
 /** Le minuit `d` des maladies de `c`, puis leur vie jusqu'au minuit suivant ou à la minute `maintenant` (`dailyDiseaseUpkeep`) ;
- *  une maladie sans `vecueJusqua` est née `maintenant`. LDB 20 l.10-14, l.212 */
+ *  une maladie sans `vecueJusqua` est née `maintenant`. LDB 20 l.10-14, l.206 */
 export function maladiesDuJour(
   c: Combatant, d: number, maintenant: number, defer: UpkeepDeferTest, soin: boolean, peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue,
   perdre: NonNullable<OpsCtx['onPerteHorsCoup']>,

@@ -51,11 +51,11 @@ describe('degatsEnPlus : au canal, au Groupe et dans la circonstance du coup', (
     ['sans viser, le seul bonus sans condition', [{ canal: 'distance', damage: 1 }, { canal: 'distance', circonstance: 'visee', damage: 1 }], ARC, {}, 1],
     ['avec l’Avantage', [{ canal: 'melee', damage: 1 }, { canal: 'melee', circonstance: 'avantage', damage: 1 }], EPEE, { avantage: true }, 2],
     ['sans l’Avantage', [{ canal: 'melee', damage: 1 }, { canal: 'melee', circonstance: 'avantage', damage: 1 }], EPEE, {}, 1],
-  ])('%s (CRB 021 l.9, l.71, l.632 ; LDB 10 l.208)', (_cas, degatsEnPlus, arme, du, attendu) => {
+  ])('%s (CRB 021 l.9, l.71, l.632 ; LDB 10 l.206)', (_cas, degatsEnPlus, arme, du, attendu) => {
     for (const coeur of COEURS) expect(talentDamageBonus(porteur(), arme, du, livre({ degatsEnPlus }, coeur)), coeur).toBe(attendu);
   });
 
-  it('chaque Niveau en rajoute (LDB 10 l.285)', () => {
+  it('chaque Niveau en rajoute (LDB 10 l.283)', () => {
     expect(talentDamageBonus(porteur({}, 3), EPEE, {}, livre({ degatsEnPlus: [{ canal: 'melee', damage: 1 }] }, '4e'))).toBe(3);
   });
 });

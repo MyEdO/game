@@ -1140,7 +1140,7 @@ Leurs conséquences renvoient à celles de l'or (Lustria 85 l.33).
 
 > « Whole armies will not hesitate to assault colonies that harbour stolen Stelae, whilst if a Sacred Plaque is taken, they will cross oceans to recover it. In some cases, even if an army is defeated, another may be despatched. » — Lustria 85 l.51
 
-Entrées de l'Atlas 4e qui correspondent : [Marchandage — Test opposé, réductions, Négociateur](economie.md#marchandage--test-opposé-réductions-négociateur) et [Négociateur](talents.md#négociateur), « Quand vous utilisez la Compétence Marchandage, vous réduisez ou augmentez le prix des produits de 10 % supplémentaires. » (LDB 10 l.818). Le texte ne donne pas de folio WFRP pour ces renvois (Lustria 85 l.7).
+Entrées de l'Atlas 4e qui correspondent : [Marchandage — Test opposé, réductions, Négociateur](economie.md#marchandage--test-opposé-réductions-négociateur) et [Négociateur](talents.md#négociateur), « Quand vous utilisez la Compétence Marchandage, vous réduisez ou augmentez le prix des produits de 10 % supplémentaires. » (LDB 10 l.814). Le texte ne donne pas de folio WFRP pour ces renvois (Lustria 85 l.7).
 
 **Implémente :** [État calculé](../implemente.generated.md#4elustriecites-temples-butin-et-consequences)
 
@@ -1302,7 +1302,7 @@ Exportations, suite de l'encadré *Imports and Exports* (colonne droite du folio
 
 > « As always, the costs listed here may be modified slightly using the Haggle Skill (**WFRP** page 291) and the *Dealmaker* Talent (**WFRP** page 135). » — Lustria 86 l.40
 
-Renvois : Marchandage `**WFRP** page 291` tombe sur [Marchandage — Test opposé, réductions, Négociateur](economie.md#marchandage--test-opposé-réductions-négociateur), même folio en VF (LDB 59 l.37) ; *Dealmaker* `**WFRP** page 135` tombe en VF sur [Négociateur](talents.md#négociateur) au folio 142 (LDB 10 l.812), folio non concordant.
+Renvois : Marchandage `**WFRP** page 291` tombe sur [Marchandage — Test opposé, réductions, Négociateur](economie.md#marchandage--test-opposé-réductions-négociateur), même folio en VF (LDB 59 l.37) ; *Dealmaker* `**WFRP** page 135` tombe en VF sur [Négociateur](talents.md#négociateur) au folio 142 (LDB 10 l.808), folio non concordant.
 
 **Encadré *Colonial Trade*** (Lustria 86 l.50-52) :
 

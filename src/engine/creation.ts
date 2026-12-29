@@ -48,7 +48,7 @@ export const XP_CHARS_REASSIGNED = 25; // LDB 06 l.23
 export const XP_STAR_ROLLED = 25; // ADE II 18 l.9 (signe astral tiré et accepté)
 
 /** Une rangée du Tableau des Races aléatoires : sa fourchette, l'espèce nominale de sa race puis les autres
- *  espèces ouvertes de la même race, au choix du joueur. LDB 04 l.91 ; ADE I 15 l.236 */
+ *  espèces ouvertes de la même race, au choix du joueur. LDB 04 l.91 ; ADE I 15 l.228 */
 export interface RangeeDeRaces { min: number; max: number; ids: string[] }
 
 /** Le Tableau des Races aléatoires qui s'applique : la table dont les races égalent celles des espèces
@@ -262,7 +262,7 @@ export function montantDeNaissance(op: Extract<GameOp, { op: 'charMod' }>): numb
 }
 
 /** Applique AUX ATTRIBUTS DE DÉPART les `ops` de naissance d'un signe astral ou d'une option de création : `charMod` ajuste
- *  une Caractéristique de départ parmi `caracs`, celles de l'espèce (LDB 77 l.109), `grantTalent` octroie son emplacement de Talent (`talent`, un `choix`
+ *  une Caractéristique de départ parmi `caracs`, celles de l'espèce (LDB 77 l.107), `grantTalent` octroie son emplacement de Talent (`talent`, un `choix`
  *  pour une spécialisation « Au choix ») via `addTalent`, avec le rang `k` de l'op dans son porteur
  *  (l'adresse de son emplacement). Effet baked une fois à la création — PAS un passif. ADE II 18 l.11 ; HEPG 19 l.23 */
 export function appliquerLesOpsDeNaissance(ops: readonly GameOp[], chars: Characteristics, caracs: readonly CharKey[], addTalent: (ref: RefASpecialisation, k: number) => void): void {

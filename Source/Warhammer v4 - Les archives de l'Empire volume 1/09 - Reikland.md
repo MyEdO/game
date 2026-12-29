@@ -12,9 +12,7 @@ Comte de la Marche de l'Ouest, Élu de Sigmar
 
 **Capitale :** Altdorf
 
-**Provinces intérieures :** Principauté d'Altdorf, Archiduché de
-
-la Teufel supérieure
+**Provinces intérieures :** Principauté d'Altdorf, Archiduché de la Teufel supérieure
 
 **Freistadts notables :** Essel, Fielbach, Garmdek, Geetberg, Gerlbach, Gient, Jettenberg, Kalegan, Kemperbad, Loder,
 

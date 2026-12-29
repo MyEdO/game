@@ -52,7 +52,7 @@ export interface PartsDeDR { readonly toute: LigneDeDR[]; readonly reussite: Lig
  *  bonus par Compétence et par Caractéristique, ses Traits hors de leur terrain, ses Talents, et ceux que la partie lui
  *  donne (`aLaReussite`). Au cœur où tout DR juge la réussite (`drDesEffetsDansLaCible`), ils comptent tous à toute issue, et
  *  aucun jet ne les compose. Seule lecture du dé (`apportsDeLaFiche`) et de son annonce. LDB 10 l.19 ; MDG 82 l.17 ;
- *  MDG 41 l.87 ; CRB 024 l.58-63 ; CRB 042 l.13 ; CRB 087 l.85 */
+ *  MDG 41 l.85 ; CRB 024 l.58-63 ; CRB 042 l.13 ; CRB 087 l.85 */
 export function drDuPorteur(
   c: Combatant, jet: Pick<JetDUneFiche, 'teste' | 'contexte' | 'psych' | 'domaine' | 'chaosMagic' | 'menace' | 'vsGroups' | 'vsStatus' | 'composeSonDR'>, combat: boolean,
   { whenHolds = () => false, milieux = () => [], aLaReussite = [] }: Omit<PartieDuPorteur, 'monture'>, cat: Catalogue,

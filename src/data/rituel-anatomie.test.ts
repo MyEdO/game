@@ -121,7 +121,7 @@ describe('Type — la LISTE de Domaines admis gouverne qui peut y prendre part',
 
   /**
    * « N'importe quel Domaine sombre » (`VDM 12 l.56`) : la catégorie est celle du chapitre de
-   * Magie noire du Livre de base (`LDB 50`, cf. `LDB 47 l.309`) — Démonologie et Nécromancie.
+   * Magie noire du Livre de base (`LDB 50`, cf. `LDB 47 l.307`) — Démonologie et Nécromancie.
    */
   it('« N’importe quel Domaine sombre » se résout aux deux Domaines du chapitre de Magie noire', () => {
     const pierre = rituel('corrompre-une-pierre-gardienne');
@@ -145,7 +145,7 @@ describe('Type — la LISTE de Domaines admis gouverne qui peut y prendre part',
 /**
  * Rubrique **PX d'apprentissage** (`VDM 12 l.25`) : « Un lanceur de sorts peut acquérir un Rituel
  * en dépensant le nombre de PX indiqués. » Le nombre EST celui de la rubrique — pas les bandes de
- * Bonus d'Intelligence des Sorts de Domaine (LDB 10 l.681-687).
+ * Bonus d'Intelligence des Sorts de Domaine (LDB 10 l.679-685).
  */
 describe('PX d’apprentissage — le nombre imprimé gouverne le coût réel', () => {
   it('chaque Rituel apprenable coûte SES PX, jamais la bande d’Arcane', () => {

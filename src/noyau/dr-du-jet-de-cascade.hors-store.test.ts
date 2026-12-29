@@ -2,7 +2,7 @@
  * Le DR d'un jet de cascade, une seule fonction (`drDuJetDeCascade`), étape mono comme rangée de bande : `meta.modificateurDR`
  * et les DR du porteur (`drDuPorteur`), lus au dé, ceux d'une réussite seule sur le jet modifié s'il est réussi, puis la
  * ré-opposition au jet figé. #6639 ; #6808
- * LDB 10 l.19 ; LDB 10 l.1016-1020 ; LDB 12 l.160, l.206 ; LDB 17 l.24 ; CRB 024 l.58-63
+ * LDB 10 l.19 ; LDB 10 l.1012-1016 ; LDB 12 l.160, l.206 ; LDB 17 l.24 ; CRB 024 l.58-63
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';

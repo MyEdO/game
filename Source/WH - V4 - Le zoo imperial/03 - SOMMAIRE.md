@@ -63,9 +63,7 @@ Sommaire
 
 **3**
 
-<span id="page-6-0" data-folio="4"></span>Sachez tout d'abord, cher lecteur, chère lectrice, que ce livre n'est pas celui que j'avais l'intention d'écrire. Et pourtant, le voici. À l'origine, ce sont la Société
-
-zoologique impériale et les professeurs du Département de bestiarologie de l'Université d'Altdorf qui ont fait appel à ma plume. Ils m'ont demandé de leur écrire une encyclopédie digne de figurer dans leur cursus qui présenterait en détail certaines des créatures les plus remarquables de l'Empire et d'ailleurs.
+<span id="page-6-0" data-folio="4"></span>Sachez tout d'abord, cher lecteur, chère lectrice, que ce livre n'est pas celui que j'avais l'intention d'écrire. Et pourtant, le voici. À l'origine, ce sont la Société zoologique impériale et les professeurs du Département de bestiarologie de l'Université d'Altdorf qui ont fait appel à ma plume. Ils m'ont demandé de leur écrire une encyclopédie digne de figurer dans leur cursus qui présenterait en détail certaines des créatures les plus remarquables de l'Empire et d'ailleurs.
 
 Mais ce livre-là, ils l'ont brûlé.
 

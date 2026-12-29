@@ -1,6 +1,6 @@
 /**
  * Les fixtures du bouclier du CRB : une Protectrice à variante 5e Shield, un Porte-Bouclier à réaction Shieldsman, et le
- * bouclier qui porte cette Protectrice. LDB 62 l.294 ; CRB 087 l.32-40 ; AA 86 l.83 ; CRB 021 l.592 ; #6163
+ * bouclier qui porte cette Protectrice. LDB 62 l.294 ; CRB 087 l.32-40 ; AA 86 l.79 ; CRB 021 l.592 ; #6163
  */
 import type { Weapon } from './types';
 

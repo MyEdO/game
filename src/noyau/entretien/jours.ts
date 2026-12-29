@@ -102,7 +102,7 @@ export const attablerLeJour = (ent: Entretien, { d, minuit, engages, reserveDuJo
     if (ent.couvertDuTour && !nourriParSonTravail(ent, heros.id, minuit) && payeParSaCompagnie(ent, heros, d)) ent.lines.push(...lignesDEntretien(feedFromMeal(vivant(ent, heros)), heros.id));
     attabler(vivant(ent, heros), !assure(ent, heros));
   }
-  // LDB 10 l.864, l.915 ; CRB 021 l.270, l.324
+  // LDB 10 l.860, l.911 ; CRB 021 l.270, l.324
   const nourris = new Map([...tables].flatMap(([compagnie, { membres, bouches }]) => [...nourrisDuJour(ent.etat, compagnie, membres, d - 1, bouches)]));
   const servis = new Set<Combatant>();
   const tableDe = (h: Combatant) => ([...tables.values()].find(({ membres }) => membres.includes(h))?.membres ?? []).filter((c) => c !== h)

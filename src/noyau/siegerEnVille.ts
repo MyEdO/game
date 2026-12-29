@@ -220,7 +220,7 @@ function rencontre(s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, { deliberatio
 }
 
 /** Ce qui s'oppose au Test de la persuasion `p` : l'Intuition de qui l'on trompe, la Force Mentale d'une salle où une voix défend une autre
- *  issue, le Calme de toute salle au cœur 5e ; `null` : rien. CRB 028 l.36-38 ; LDB 09 l.91 ; LDB 10 l.796 */
+ *  issue, le Calme de toute salle au cœur 5e ; `null` : rien. CRB 028 l.36-38 ; LDB 09 l.91 ; LDB 10 l.792 */
 export function oppositionAuConseil(s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, heros: Combatant, p: Persuasion): { valeur: number; test: CeQueTeste } | null {
   const { salle, test: { opposed, siReticente, skill, contexte } } = rencontre(s, lieu, g, p);
   if (!opposed || (siReticente && !salle.some((x) => x.penche !== undefined))) return null;

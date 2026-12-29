@@ -10,7 +10,7 @@ import { sortDeTest } from './grimoireCatalogue.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 /**
- * Durée « + » de fin de Round (LDB 47 l.311, #543) : « tous les Sorts marqués d'un « + » à la fin de
+ * Durée « + » de fin de Round (LDB 47 l.309, #543) : « tous les Sorts marqués d'un « + » à la fin de
  * leur Durée […] lorsque le Sort doit prendre fin, vous pouvez effectuer un Test de Force Mentale pour
  * prolonger la Durée pour +1 Round. »
  */
@@ -26,7 +26,7 @@ const dummy = (p: Partial<Combatant> = {}): Combatant =>
 const plusEffect = (left: number): ActiveEffect => ({
   label: 'Arme aethyrique', bonus: 0, duration: { scale: 'rounds', left }, sourceSpellId: 'arme-aethyrique',
 });
-/** Effet posé par l'incantation d'arme-aethyrique (LDB 47 l.319) par `casterId`, marqué `spell` (sort, lanceur). */
+/** Effet posé par l'incantation d'arme-aethyrique (LDB 47 l.317) par `casterId`, marqué `spell` (sort, lanceur). */
 const sortDe = (casterId: string, characteristic: ActiveEffect['characteristic']): ActiveEffect => ({
   label: 'Arme aethyrique', characteristic, bonus: 5, duration: { scale: 'rounds', left: 1 },
   sourceSpellId: 'arme-aethyrique', spell: { spellId: 'arme-aethyrique', ni: 4, casterId, label: 'Arme aethyrique' },
@@ -47,11 +47,11 @@ const aHorloge = (sourceSpellId: string, until: number): ActiveEffect => ({
   label: sourceSpellId, bonus: 0, duration: { scale: 'clock', until }, sourceSpellId,
 });
 
-describe('spellDurationPlusSource — LDB 47 l.311, #543', () => {
-  it('sort source portant `duration.plus` → true (arme-aethyrique, LDB 47 l.319)', () => {
+describe('spellDurationPlusSource — LDB 47 l.309, #543', () => {
+  it('sort source portant `duration.plus` → true (arme-aethyrique, LDB 47 l.317)', () => {
     expect(spellDurationPlusSource(plusEffect(1), catalogueDesDurees)).toBe(true);
   });
-  it('sort source SANS marqueur → false (perturbant, LDB 47 l.459)', () => {
+  it('sort source SANS marqueur → false (perturbant, LDB 47 l.457)', () => {
     expect(spellDurationPlusSource(noPlusEffect(1), catalogueDesDurees)).toBe(false);
   });
   it('effet sans sort source (non-magique) → false', () => {
@@ -59,7 +59,7 @@ describe('spellDurationPlusSource — LDB 47 l.311, #543', () => {
   });
 });
 
-describe('Durée d’horloge « + » — LDB 47 l.311 ; LRCC 23 l.107', () => {
+describe('Durée d’horloge « + » — LDB 47 l.309 ; LRCC 23 l.107', () => {
   it('le marqueur « + » d’une Durée d’horloge est lu comme celui d’une Durée en Rounds', () => {
     expect([aHorloge('souillure-de-test', 5), aHorloge('veille-de-test', 5)].map((e) => spellDurationPlusSource(e, catalogueDesDurees))).toEqual([true, false]);
   });

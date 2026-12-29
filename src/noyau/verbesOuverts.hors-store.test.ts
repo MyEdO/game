@@ -113,7 +113,7 @@ describe('fermeturesDeLaFenetre — une étape-jet de combat n’ouvre que ce qu
     expect(apres.fermes).toMatchObject({ 'jetLancer@cascade': 'jetLance', 'jetAnnuler@cascade': 'jetLance', 'jetRelancer@cascade': 'jetReussi', 'jetForcerLaReussite@cascade': 'jetReussi', 'jetInverser@cascade': 'sansVoieDInversion' });
   });
 
-  it('attaque : la 2ᵉ frappe du Maniement de deux armes a son jet imposé (LDB 10 l.767-773)', () => {
+  it('attaque : la 2ᵉ frappe du Maniement de deux armes a son jet imposé (LDB 10 l.763-769)', () => {
     const { fermes } = verbes(attaquePosee({ ...attaque(COUP), dualSecond: true } as AttaqueDue));
     expect(fermes).toMatchObject({ 'jetRelancer@cascade': 'jetImpose', 'jetPactiser@cascade': 'jetImpose', 'jetInverser@cascade': 'jetImpose', 'jetAnnuler@cascade': 'jetLance' });
     const avant = verbes(attaquePosee({ ...attaque(), dualSecond: true } as AttaqueDue));

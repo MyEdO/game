@@ -32,12 +32,12 @@ export type SupportDuSort = { uid: string; grimoire: boolean; inscription?: true
  * lit APRÈS la sauvegarde. Calquée sur `PendingCritSeverity` ci-dessus : le sort y voyage entier (comme
  * l'arme y voyage), parce qu'un lancement peut porter un sort qui n'est dans aucun dataset (Souffle de
  * créature, sort monté par un test). `zoneTalentMod` est le modificateur de DR du TALENT Résistance à la
- * Magie de la ZONE du lancement (`LDB 10 l.1026`), figé à l'ouverture : sans lui, la reprise devrait
+ * Magie de la ZONE du lancement (`LDB 10 l.1022`), figé à l'ouverture : sans lui, la reprise devrait
  * rebâtir cette zone, qui n'est pas une donnée de la cible. Le DR subi (`spellSLFor`) s'en dérive.
  */
 export interface ToucheDeProjectile {
   casterId: string;
-  /** D'où part la touche à l'écran : le lanceur, ou la cible précédente d'un rebond (LDB 47 l.340). */
+  /** D'où part la touche à l'écran : le lanceur, ou la cible précédente d'un rebond (LDB 47 l.338). */
   de: string;
   targetId: string;
   spell: SortJoue;
@@ -105,7 +105,7 @@ export interface ToucheDeProjectile {
  *    l'attaquant, frappe du Maniement de deux armes ;
  *  - `bordee` : les coups RESTANTS d'une bordée (MDG 73 l.73), posés par `jouerLesTirsDeBordee` ;
  *  - `apresCoup` : la frappe passive d'un défenseur (`jouerLaFrappePassive`) rend la main à l'après-coup
- *    du coup qui l'a provoquée, au temps porté par `queue`. LDB 10 l.1037 ; LDB 85 l.71 ;
+ *    du coup qui l'a provoquée, au temps porté par `queue`. LDB 10 l.1033 ; LDB 85 l.71 ;
  *  - `defenseVisee` : la défense de la cible visée d'un tir porté sur un autre, `queue` son échange et l'enchaînement
  *    déclaré, posé par la seule `suiteSurLaVictime`. LDB 14 l.114 ;
  *  - `subie` : les attaques RESTANTES de la série d'attaques subies hors bataille (`EtatDeJeu.serieSubie`),
@@ -167,7 +167,7 @@ export interface ChaineDeBalayage { hitIds: string[]; n: number; bcc: number; fm
  * laquelle vient de s'ouvrir — elle reçoit la suite dans sa propre charge.
  *
  * Les champs sont ceux que la reprise lit déjà : deux DRAPEAUX DU COUP (l'Avantage différé du
- * Maniement de deux armes LDB 10 l.767-773, l'Empoignade LDB 14 l.157 — un coup repris sans eux ne
+ * Maniement de deux armes LDB 10 l.763-769, l'Empoignade LDB 14 l.157 — un coup repris sans eux ne
  * serait plus le même coup), la RESTITUTION de l'Action d'une gratuite, les EFFETS de sa manœuvre,
  * les gratuites « à la touche » du héros, la 2ᵉ frappe du Maniement de deux armes, et l'ENCHAÎNEMENT
  * (ci-dessous). Tous JSON-sérialisables : la suite voyage sur l'étape.
@@ -194,17 +194,17 @@ export interface SuiteDeCoup {
   /** 2ᵉ frappe du Maniement de deux armes, DÉCLARÉE par le site d'origine de la frappe de la main
    *  principale : la fenêtre `pendingDualStrike` d'un siège humain ou la machine (`aiDriven`) la joue.
    *  Son jet se tire du coup appliqué (`lancerDeLaSecondeMain`) ; `jet` : le dé qui lui manquait est tombé.
-   *  LDB 10 l.767-773 */
+   *  LDB 10 l.763-769 */
   dualMain?: { offWeaponUid: string; jet?: number };
   /** Ce coup est la 2ᵉ frappe du Maniement de deux armes, qui n'existe que si la 1ʳᵉ a touché : sa touche
-   *  donne l'Avantage des deux frappes (`applyAttackResult`). LDB 10 l.773 */
+   *  donne l'Avantage des deux frappes (`applyAttackResult`). LDB 10 l.769 */
   secondeFrappe?: true;
   /** Le coup d'un engin sur qui il traverse : ni Avantage gagné par lui, ni Engagement. EW 18 l.39 */
   eperonnage?: true;
-  /** Réaction de Porte-Bouclier DÉCLARÉE par le défenseur qui a paré (variante `AA 86 l.83`) : jouée
+  /** Réaction de Porte-Bouclier DÉCLARÉE par le défenseur qui a paré (variante `AA 86 l.79`) : jouée
    *  au temps `reaction` de l'après-coup, APRÈS l'application — suspendue ou non. */
   reaction?: ReactionDeBouclier;
-  /** Riposte du défenseur (LDB 10 l.1037) : `false` = refusée à sa fenêtre ; absente = déclarée. */
+  /** Riposte du défenseur (LDB 10 l.1033) : `false` = refusée à sa fenêtre ; absente = déclarée. */
   riposte?: boolean;
   /** Ce que le tir a déjà dépensé avant que son coup ne s'applique : les pièces d'une bordée. MDG 73 l.73 */
   depense?: DepenseDuTir;

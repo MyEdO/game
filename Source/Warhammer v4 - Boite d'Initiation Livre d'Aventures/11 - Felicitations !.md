@@ -16,9 +16,7 @@ L'une des meilleures choses dans le jeu de rôle est la progression de vos Perso
 
 Pour en apprendre plus à ce propos, procurez-vous un exemplaire de Warhammer Fantasy le Jeu de Rôle, et téléchargez les Feuilles de Personnages complètes pour les Personnages prétirés sur www.khaos-project.fr.
 
-Si vous utilisez les règles complètes, les Points d'Expérience
-
-suivants sont gagnés à la fin de chaque session :
+Si vous utilisez les règles complètes, les Points d'Expérience suivants sont gagnés à la fin de chaque session :
 
 - 25-50 points chacun pour avoir passé un bon moment à interpréter votre Personnage lors de chaque session
 - 15 points pour avoir sauvé Dame Karstadt lors de la Partie 1

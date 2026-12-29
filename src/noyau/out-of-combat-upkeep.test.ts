@@ -274,7 +274,7 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     expect(porteur(banc, c).wounds.current).toBe(10);
   });
 
-  it('un effet en attente de prolongation reçoit son offre au premier Round écoulé, qui attend la réponse (LDB 47 l.311)', () => {
+  it('un effet en attente de prolongation reçoit son offre au premier Round écoulé, qui attend la réponse (LDB 47 l.309)', () => {
     const gele = { label: 'Bénédiction', bonus: 10, characteristic: 'capacite-de-combat', duration: { scale: 'rounds', left: 0 }, sourceSpellId: 'benediction-de-fixture', awaitingExtension: true } as const;
     const c = mk({ current: 8 });
     c.activeEffects = [{ ...gele }];
@@ -444,7 +444,7 @@ describe.each([
     expect(r.party[0].dead).toBe(true);
   });
 
-  it.runIf(regime !== 'aa')('une durée en Rounds échoit dans la fenêtre (LDB 47 l.311)', () => {
+  it.runIf(regime !== 'aa')('une durée en Rounds échoit dans la fenêtre (LDB 47 l.309)', () => {
     const r = oracle(() => ({ party: [avec(aZero(), (c) => { c.activeEffects = [effetEnRounds(6)]; })] }), 20);
     expect(r.party[0].activeEffects).toEqual([]);
   });

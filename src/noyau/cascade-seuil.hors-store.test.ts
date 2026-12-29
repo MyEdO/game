@@ -1,6 +1,6 @@
 /**
  * LA LECTURE EN SEUIL d'un dé d'étape (#1508) : le total contre un INDICE déclaré SUR l'étape. LDB 85 l.98, l.278 ;
- * LDB 47 l.410
+ * LDB 47 l.408
  *  - l'égalité SAUVE ;
  *  - le seuil DÉCLARÉ à la porte voyage jusqu'à l'étape (`dieStep`), qui naît NON RÉSOLUE, puis jusqu'à la trace du dé
  *    qu'aucune fenêtre n'a montré.
@@ -36,7 +36,7 @@ describe('le seuil d’un dé d’étape', () => {
     expect([8, 7].map((total) => seuilAtteint(DEMONIAQUE, total))).toEqual([true, false]);
   });
 
-  it('se lit au total, à la graphie unique du seuil, la provenance dite quand une zone octroie le Trait (LDB 47 l.410)', () => {
+  it('se lit au total, à la graphie unique du seuil, la provenance dite quand une zone octroie le Trait (LDB 47 l.408)', () => {
     expect(lectureDuTotal({ seuil: PROTECTION }, 8)).toBe('8 ≥ Protection (6+)');
     expect(lectureDuTotal({ seuil: PROTECTION }, 5)).toBe('5 < Protection (6+)');
     expect(lectureDuTotal({ seuil: DOME }, 9)).toBe('9 ≥ Protection (6+) du Dôme');

@@ -206,7 +206,7 @@ Ces règles s'appliquent en et hors combat.
 > Vorbergland qui s'étend entre la forêt de Reikwald et les dangereuses Montagnes Grises »
 
 - Les milieux du Vorbergland : plaines (`prairie`) et collines (`colline`), lus par les créatures que le
-  livre y place (basilic, LDB 79 l.11 ; peau-de-loup, ZI 33 l.19). MyEdO/game#6550
+  livre y place (basilic, LDB 79 l.11 ; peau-de-loup, ZI 33 l.15). MyEdO/game#6550
 
 ---
 
@@ -573,13 +573,13 @@ Chevaucher jusqu'à réparation. EDOC 043 l.36-39.
 
 ### Sellerie — selle et harnais
 
-**Source :** LDB 70 l.7-25 · LDB 08 l.549-555
+**Source :** LDB 70 l.7-25 · LDB 08 l.537-543
 
 | Objet | Coût | Enc | Contenu | Disponibilité |
 |---|:--:|:--:|:--:|:--:|
 | Selle et Harnais | 6 CO | 4 | – | Commune |
 
-Les Possessions d'un Niveau de Carrière monté nomment la bête ET sa sellerie (LDB 08 l.555,
+Les Possessions d'un Niveau de Carrière monté nomment la bête ET sa sellerie (LDB 08 l.543,
 Capitaine de la Milice — Or 1) :
 
 > **Possessions :** cheval de selle avec selle et harnais, chapeau de qualité, arme simple de
@@ -702,7 +702,7 @@ Blessures (−BE, min 1). Réparation obligatoire avant usage. EDOC 044 l.85-87.
 
 ## Dégâts infligés aux véhicules (EDOC)
 
-**Source :** EDOC 047 l.5, l.23-38 ; aiguillage AA 76 l.7-8
+**Source :** EDOC 047 l.5, l.23-38 ; aiguillage AA 76 l.7
 
 > « toute attaque au corps à corps contre un véhicule immobile est considérée comme touchant automatiquement. Si le véhicule se déplace, ou si un Personnage souhaite attaquer un endroit spécifique, difficile à atteindre, comptez l'attaque comme un tir ciblé à -20. Si le conducteur d'un véhicule en mouvement est attaqué en mêlée, résolvez cela comme un Test opposé de **Corps à Corps**, mais le conducteur peut utiliser une Compétence de conduite appropriée, s'il le souhaite. » — `EDOC 047 l.5`
 
@@ -879,7 +879,7 @@ C'est ce que confirme LDB 51 l.195 (« État *Exténué* supplémentaire si Enco
 - **Piéger**, Test de Piégeage avec des pièges à animaux : comme chasser. (LDB 09 l.562) <!-- option: Trouver de la nourriture et des herbes -->
 - **Herbes**, Test de Savoir (Herbes) : 1 dose de l'herbe cherchée, et 1 de plus par DR. −10 si elle est Limitée, −20 si elle est Rare, −30 si elle est Exotique. (LDB 09 l.563) <!-- option: Trouver de la nourriture et des herbes -->
 
-**Talent Œil du chasseur ou Pêcheur.** Sans Test, tu te nourris, toi et autant de personnes que ton niveau du Talent. Il te faut l'équipement et du temps, en pays giboyeux pour l'un, près de l'eau pour l'autre. (LDB 10 l.864, LDB 10 l.915)
+**Talent Œil du chasseur ou Pêcheur.** Sans Test, tu te nourris, toi et autant de personnes que ton niveau du Talent. Il te faut l'équipement et du temps, en pays giboyeux pour l'un, près de l'eau pour l'autre. (LDB 10 l.860, LDB 10 l.911)
 
 ### Preuves
 
@@ -899,9 +899,9 @@ C'est ce que confirme LDB 51 l.195 (« État *Exténué* supplémentaire si Enco
 
 > « **Savoir (Herbes) :** si vous préférez cueillir des herbes en utilisant Savoir (Herbes), un succès permet de ramasser une dose de l'herbe recherchée (voir page 307), et chaque DR ajoute une dose supplémentaire. Les Tests de cueillette sont modifiés en fonction de la Disponibilité des herbes : Commune (0), Limitée (-10), Rare (-20) ou Exotique (-30). » — `LDB 09 l.563`
 
-> « Quand vous voyagez à travers des régions giboyeuses, vous êtes automatiquement capable de chasser suffisamment de gibier pour vous nourrir vous et un nombre de personnes égal à votre niveau d'Œil du chasseur, tant que vous avez le temps et l'équipement approprié. Vous pouvez fournir plus de nourriture encore en utilisant les règles normales de Recherche de nourriture (voir page 131). » — `LDB 10 l.864`
+> « Quand vous voyagez à travers des régions giboyeuses, vous êtes automatiquement capable de chasser suffisamment de gibier pour vous nourrir vous et un nombre de personnes égal à votre niveau d'Œil du chasseur, tant que vous avez le temps et l'équipement approprié. Vous pouvez fournir plus de nourriture encore en utilisant les règles normales de Recherche de nourriture (voir page 131). » — `LDB 10 l.860`
 
-> « Vous êtes un pêcheur très habile et connaissez les meilleures façons d'attraper du poisson. En supposant qu'une étendue d'eau suffisamment grande soit disponible, vous êtes automatiquement considéré comme capable de pêcher suffisamment de poisson pour vous nourrir vous et un nombre de personnes égal à votre niveau de Pêcheur, en partant du principe que vous choisissez de passer au moins une heure ou deux avec une ligne et des appâts. Vous pouvez fournir plus de poisson en utilisant les règles normales pour la Recherche de nourriture (voir page 131). » — `LDB 10 l.915`
+> « Vous êtes un pêcheur très habile et connaissez les meilleures façons d'attraper du poisson. En supposant qu'une étendue d'eau suffisamment grande soit disponible, vous êtes automatiquement considéré comme capable de pêcher suffisamment de poisson pour vous nourrir vous et un nombre de personnes égal à votre niveau de Pêcheur, en partant du principe que vous choisissez de passer au moins une heure ou deux avec une ligne et des appâts. Vous pouvez fournir plus de poisson en utilisant les règles normales pour la Recherche de nourriture (voir page 131). » — `LDB 10 l.911`
 
 ---
 
@@ -1224,7 +1224,7 @@ EDOC 054 l.26-37, l.44-54) ; EDOC 054 l.56-58 (usage facultatif, nombre par Éta
 | 41–50 | **Même la nature vous déteste !** | EDOC 054 l.50 | Danger naturel : affrontement, État ou confrontation mineure, au choix ; créatures des Bêtes du Reikland (LDB 78) suggérées — au MJ. |
 | 51–70 | **Très mauvais temps** | EDOC 054 l.51 | +40 au prochain jet de Météo (op du groupe `meteoDuProchainJet`, servie une fois à la Météo de l'Étape suivante, perdue avec le trajet) ; à la dernière Étape, les intempéries frappent la destination (narratif, aucun effet chiffré). |
 | 71–80 | **Équipement essentiel endommagé** | EDOC 054 l.52 | Un équipement de voyage crucial perdu ou détruit (exemples : ciré, tente, roue) ; réparations, ou Test d'Exposition (WFJDR p.181). Objet non désigné — au MJ. |
-| 81–90 | **Conditions répugnantes !** | EDOC 054 l.53 | Tous les Personnages exposés à la Vérole du Tanneur (contraction : LDB 20 l.107-112). |
+| 81–90 | **Conditions répugnantes !** | EDOC 054 l.53 | Tous les Personnages exposés à la Vérole du Tanneur (contraction : LDB 20 l.103-108). |
 | 91–00 | **Monture en fuite** | EDOC 054 l.54 | Une monture s'enfuit ; chaque Personnage qui le souhaite part la récupérer, prend un État *Exténué* et fait un Test d'Exposition s'il cherche de nuit, sous la pluie, la neige ou le blizzard. Jouée : une bête en selle d'un héros vivant tirée au dé du monde (op du trajet `montureEnFuite`) ; chaque volontaire prend un Exténué et fait le Test d'Exposition (`testDExposition`, Difficulté sans tente, EDOC 052 l.43 ; aucun sous une Météo clémente ni après un Plein air réussi, EDOC 053 l.15) et retrouve la bête (`montureRetrouvee`) ; sans volontaire, elle est perdue (`monturePerdue`) ; sans monture, la rangée est sans effet. |
 
 **Implémente :** [État calculé](../implemente.generated.md#4edeplacementrencontres-d-etape)

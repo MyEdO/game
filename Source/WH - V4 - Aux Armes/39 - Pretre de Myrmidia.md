@@ -46,8 +46,6 @@ Les prêtres de Myrmidia de l'Ordre de la Lance Vertueuse et de l'Ordre de la Fu
 
 #### ④ **Prêtre capitaine – Argent 5**
 
-**Compétences :** Chevaucher (Cheval), Soin aux animaux **Talents :** Combat instinctif, Maîtrise du combat, Sans
-
-peur (Au choix), Seigneur de guerre
+**Compétences :** Chevaucher (Cheval), Soin aux animaux **Talents :** Combat instinctif, Maîtrise du combat, Sans peur (Au choix), Seigneur de guerre
 
 **Possessions :** relique religieuse (myrmidéenne)

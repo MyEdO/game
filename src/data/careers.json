@@ -154,8 +154,8 @@
           "kind": "blocs",
           "sec": "prince-marchand-or-3",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 5,
+          "b0": 2,
+          "b1": 4,
           "sum": "4a91be54595d2181"
         },
         {
@@ -247,7 +247,7 @@
           "sec": "artiste-elfe-sylvain-halfling-haut-elfe-humain-nain",
           "secOcc": 1,
           "b0": 0,
-          "b1": 6,
+          "b1": 5,
           "sum": "b851d49b7f0dc532"
         }
       ]
@@ -856,8 +856,8 @@
           "kind": "blocs",
           "sec": "chasseur-de-primes-veteran-or-1",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 9,
+          "b0": 2,
+          "b1": 8,
           "sum": "8b79e67d17c8853c"
         }
       ]
@@ -1747,8 +1747,8 @@
           "kind": "blocs",
           "sec": "maitre-abordeur-or-1",
           "secOcc": 1,
-          "b0": 5,
-          "b1": 12,
+          "b0": 3,
+          "b1": 10,
           "sum": "85dd2a58b039b9ef"
         }
       ]
@@ -1861,8 +1861,8 @@
           "kind": "blocs",
           "sec": "roi-des-bandits-argent-2",
           "secOcc": 1,
-          "b0": 4,
-          "b1": 12,
+          "b0": 3,
+          "b1": 11,
           "sum": "09bcf2b6ec0458df"
         }
       ]
@@ -2678,7 +2678,7 @@
     "source": {
       "book": "aux-armes",
       "page": 48,
-      "note": "AA 21 l.199"
+      "note": "AA 21 l.195"
     }
   },
   {
@@ -2700,7 +2700,7 @@
     "source": {
       "book": "aux-armes",
       "page": 22,
-      "note": "AA 10 l.482"
+      "note": "AA 10 l.472"
     }
   },
   {
@@ -2830,8 +2830,8 @@
           "kind": "blocs",
           "sec": "maitre-chansonnier-or-1",
           "secOcc": 1,
-          "b0": 4,
-          "b1": 6,
+          "b0": 3,
+          "b1": 5,
           "sum": "80e7e13c8fb13087"
         }
       ]
@@ -3532,7 +3532,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 62,
-      "note": "LDB 08 l.678"
+      "note": "LDB 08 l.664"
     },
     "alsoIn": [
       {
@@ -3624,7 +3624,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 85,
-      "note": "LDB 08 l.1999"
+      "note": "LDB 08 l.1957"
     },
     "alsoIn": [
       {
@@ -3707,7 +3707,7 @@
           "sec": "artiste-elfe-sylvain-halfling-haut-elfe-humain-nain",
           "secOcc": 1,
           "b0": 0,
-          "b1": 6,
+          "b1": 5,
           "sum": "b851d49b7f0dc532"
         }
       ]
@@ -3715,7 +3715,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 61,
-      "note": "LDB 08 l.629"
+      "note": "LDB 08 l.615"
     },
     "alsoIn": [
       {
@@ -3762,7 +3762,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 109,
-      "note": "LDB 08 l.3421"
+      "note": "LDB 08 l.3327"
     },
     "alsoIn": [
       {
@@ -3797,8 +3797,8 @@
           "kind": "blocs",
           "sec": "prince-marchand-or-3",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 5,
+          "b0": 2,
+          "b1": 4,
           "sum": "4a91be54595d2181"
         },
         {
@@ -3814,7 +3814,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 58,
-      "note": "LDB 08 l.452"
+      "note": "LDB 08 l.440"
     },
     "alsoIn": [
       {
@@ -3860,7 +3860,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 93,
-      "note": "LDB 08 l.2489"
+      "note": "LDB 08 l.2431"
     },
     "alsoIn": [
       {
@@ -3906,7 +3906,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 77,
-      "note": "LDB 08 l.1515"
+      "note": "LDB 08 l.1491"
     },
     "alsoIn": [
       {
@@ -3953,7 +3953,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 69,
-      "note": "LDB 08 l.1059"
+      "note": "LDB 08 l.1043"
     },
     "alsoIn": [
       {
@@ -3988,8 +3988,8 @@
           "kind": "blocs",
           "sec": "maitre-abordeur-or-1",
           "secOcc": 1,
-          "b0": 5,
-          "b1": 12,
+          "b0": 3,
+          "b1": 10,
           "sum": "85dd2a58b039b9ef"
         }
       ]
@@ -3997,7 +3997,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 101,
-      "note": "LDB 08 l.2959"
+      "note": "LDB 08 l.2881"
     },
     "alsoIn": [
       {
@@ -4033,8 +4033,8 @@
           "kind": "blocs",
           "sec": "chasseur-de-primes-veteran-or-1",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 9,
+          "b0": 2,
+          "b1": 8,
           "sum": "8b79e67d17c8853c"
         }
       ]
@@ -4042,7 +4042,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 78,
-      "note": "LDB 08 l.1574"
+      "note": "LDB 08 l.1546"
     },
     "alsoIn": [
       {
@@ -4085,7 +4085,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 63,
-      "note": "LDB 08 l.739"
+      "note": "LDB 08 l.725"
     },
     "alsoIn": [
       {
@@ -4137,7 +4137,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 87,
-      "note": "LDB 08 l.2151"
+      "note": "LDB 08 l.2105"
     },
     "alsoIn": [
       {
@@ -4190,7 +4190,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 84,
-      "note": "LDB 08 l.1946"
+      "note": "LDB 08 l.1904"
     },
     "alsoIn": [
       {
@@ -4238,7 +4238,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 64,
-      "note": "LDB 08 l.798"
+      "note": "LDB 08 l.782"
     },
     "alsoIn": [
       {
@@ -4283,7 +4283,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 106,
-      "note": "LDB 08 l.3261"
+      "note": "LDB 08 l.3171"
     },
     "alsoIn": [
       {
@@ -4330,7 +4330,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 80,
-      "note": "LDB 08 l.1694"
+      "note": "LDB 08 l.1662"
     },
     "alsoIn": [
       {
@@ -4364,8 +4364,8 @@
           "kind": "blocs",
           "sec": "roi-des-bandits-argent-2",
           "secOcc": 1,
-          "b0": 4,
-          "b1": 12,
+          "b0": 3,
+          "b1": 11,
           "sum": "09bcf2b6ec0458df"
         }
       ]
@@ -4373,7 +4373,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 104,
-      "note": "LDB 08 l.3148"
+      "note": "LDB 08 l.3062"
     },
     "alsoIn": [
       {
@@ -4422,7 +4422,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 71,
-      "note": "LDB 08 l.1167"
+      "note": "LDB 08 l.1147"
     },
     "alsoIn": [
       {
@@ -4467,7 +4467,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 115,
-      "note": "LDB 08 l.3738"
+      "note": "LDB 08 l.3638"
     },
     "alsoIn": [
       {
@@ -4512,7 +4512,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 112,
-      "note": "LDB 08 l.3578"
+      "note": "LDB 08 l.3480"
     },
     "alsoIn": [
       {
@@ -4558,7 +4558,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 110,
-      "note": "LDB 08 l.3484"
+      "note": "LDB 08 l.3386"
     },
     "alsoIn": [
       {
@@ -4647,7 +4647,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 102,
-      "note": "LDB 08 l.3020"
+      "note": "LDB 08 l.2942"
     },
     "alsoIn": [
       {
@@ -4695,7 +4695,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 70,
-      "note": "LDB 08 l.1112"
+      "note": "LDB 08 l.1094"
     },
     "alsoIn": [
       {
@@ -4743,7 +4743,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 88,
-      "note": "LDB 08 l.2188"
+      "note": "LDB 08 l.2142"
     },
     "alsoIn": [
       {
@@ -4788,7 +4788,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 57,
-      "note": "LDB 08 l.403"
+      "note": "LDB 08 l.393"
     },
     "alsoIn": [
       {
@@ -4834,7 +4834,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 81,
-      "note": "LDB 08 l.1751"
+      "note": "LDB 08 l.1719"
     },
     "alsoIn": [
       {
@@ -4878,7 +4878,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 113,
-      "note": "LDB 08 l.3631"
+      "note": "LDB 08 l.3531"
     },
     "alsoIn": [
       {
@@ -4921,7 +4921,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 114,
-      "note": "LDB 08 l.3678"
+      "note": "LDB 08 l.3578"
     },
     "alsoIn": [
       {
@@ -4983,7 +4983,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 67,
-      "note": "LDB 08 l.949"
+      "note": "LDB 08 l.933"
     },
     "alsoIn": [
       {
@@ -5028,7 +5028,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 90,
-      "note": "LDB 08 l.2306"
+      "note": "LDB 08 l.2256"
     },
     "alsoIn": [
       {
@@ -5076,7 +5076,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 103,
-      "note": "LDB 08 l.3085"
+      "note": "LDB 08 l.3003"
     },
     "alsoIn": [
       {
@@ -5150,7 +5150,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 79,
-      "note": "LDB 08 l.1631"
+      "note": "LDB 08 l.1603"
     },
     "alsoIn": [
       {
@@ -5194,7 +5194,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 89,
-      "note": "LDB 08 l.2249"
+      "note": "LDB 08 l.2203"
     },
     "alsoIn": [
       {
@@ -5239,7 +5239,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 99,
-      "note": "LDB 08 l.2845"
+      "note": "LDB 08 l.2775"
     },
     "alsoIn": [
       {
@@ -5285,7 +5285,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 72,
-      "note": "LDB 08 l.1228"
+      "note": "LDB 08 l.1208"
     },
     "alsoIn": [
       {
@@ -5331,7 +5331,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 91,
-      "note": "LDB 08 l.2375"
+      "note": "LDB 08 l.2321"
     },
     "alsoIn": [
       {
@@ -5376,7 +5376,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 75,
-      "note": "LDB 08 l.1393"
+      "note": "LDB 08 l.1371"
     },
     "alsoIn": [
       {
@@ -5423,7 +5423,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 105,
-      "note": "LDB 08 l.3207"
+      "note": "LDB 08 l.3117"
     },
     "alsoIn": [
       {
@@ -5468,7 +5468,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 60,
-      "note": "LDB 08 l.574"
+      "note": "LDB 08 l.562"
     },
     "alsoIn": [
       {
@@ -5516,7 +5516,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 100,
-      "note": "LDB 08 l.2896"
+      "note": "LDB 08 l.2826"
     },
     "alsoIn": [
       {
@@ -5559,7 +5559,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 96,
-      "note": "LDB 08 l.2660"
+      "note": "LDB 08 l.2598"
     },
     "alsoIn": [
       {
@@ -5606,7 +5606,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 82,
-      "note": "LDB 08 l.1818"
+      "note": "LDB 08 l.1778"
     },
     "alsoIn": [
       {
@@ -5650,7 +5650,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 97,
-      "note": "LDB 08 l.2727"
+      "note": "LDB 08 l.2663"
     },
     "alsoIn": [
       {
@@ -5696,7 +5696,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 86,
-      "note": "LDB 08 l.2068"
+      "note": "LDB 08 l.2024"
     },
     "alsoIn": [
       {
@@ -5742,7 +5742,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 111,
-      "note": "LDB 08 l.3533"
+      "note": "LDB 08 l.3435"
     },
     "alsoIn": [
       {
@@ -5786,7 +5786,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 68,
-      "note": "LDB 08 l.1004"
+      "note": "LDB 08 l.988"
     },
     "alsoIn": [
       {
@@ -5828,7 +5828,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 76,
-      "note": "LDB 08 l.1456"
+      "note": "LDB 08 l.1434"
     },
     "alsoIn": [
       {
@@ -5876,7 +5876,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 94,
-      "note": "LDB 08 l.2552"
+      "note": "LDB 08 l.2494"
     },
     "alsoIn": [
       {
@@ -5943,7 +5943,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 74,
-      "note": "LDB 08 l.1340"
+      "note": "LDB 08 l.1320"
     },
     "alsoIn": [
       {
@@ -5989,7 +5989,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 65,
-      "note": "LDB 08 l.849"
+      "note": "LDB 08 l.833"
     },
     "alsoIn": [
       {
@@ -6033,7 +6033,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 95,
-      "note": "LDB 08 l.2609"
+      "note": "LDB 08 l.2549"
     },
     "alsoIn": [
       {
@@ -6078,7 +6078,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 108,
-      "note": "LDB 08 l.3362"
+      "note": "LDB 08 l.3270"
     },
     "alsoIn": [
       {
@@ -6168,7 +6168,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 116,
-      "note": "LDB 08 l.3800"
+      "note": "LDB 08 l.3698"
     },
     "alsoIn": [
       {
@@ -6217,7 +6217,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 66,
-      "note": "LDB 08 l.896"
+      "note": "LDB 08 l.880"
     },
     "alsoIn": [
       {
@@ -6263,7 +6263,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 73,
-      "note": "LDB 08 l.1281"
+      "note": "LDB 08 l.1261"
     },
     "alsoIn": [
       {
@@ -6312,7 +6312,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 59,
-      "note": "LDB 08 l.519"
+      "note": "LDB 08 l.507"
     },
     "alsoIn": [
       {
@@ -6358,7 +6358,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 107,
-      "note": "LDB 08 l.3313"
+      "note": "LDB 08 l.3221"
     },
     "alsoIn": [
       {
@@ -6403,7 +6403,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 83,
-      "note": "LDB 08 l.1879"
+      "note": "LDB 08 l.1839"
     },
     "alsoIn": [
       {
@@ -6447,7 +6447,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 92,
-      "note": "LDB 08 l.2436"
+      "note": "LDB 08 l.2380"
     },
     "alsoIn": [
       {
@@ -6495,7 +6495,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 98,
-      "note": "LDB 08 l.2794"
+      "note": "LDB 08 l.2726"
     },
     "alsoIn": [
       {
@@ -7243,9 +7243,9 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 101,
-      "note": "MSRC 61 l.197"
+      "note": "MSRC 61 l.195"
     },
-    "maison": "Classe non imprimée (MSRC 61 l.186-197) : Guerriers, d’après le nom de la Carrière et LRCC 70 l.9 ; valeur d’adaptation du ticket MyEdO/game#6002"
+    "maison": "Classe non imprimée (MSRC 61 l.184-195) : Guerriers, d’après le nom de la Carrière et LRCC 70 l.9 ; valeur d’adaptation du ticket MyEdO/game#6002"
   },
   {
     "id": "forgeron-des-runes",

@@ -55,9 +55,9 @@ const flowHorsDuLancer = mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow;
 const ritualSchema = nommerChamps(z.strictObject({
   /** VDM 12 l.23 */
   type: z.string(),
-  /** VDM 12 l.56 ; LDB 50 ; LDB 47 l.309 */
+  /** VDM 12 l.56 ; LDB 50 ; LDB 47 l.307 */
   domains: refs('domain'),
-  /** VDM 12 l.262 */
+  /** VDM 12 l.260 */
   cnFrom: z.string().optional(),
   /** VDM 12 l.25 */
   xp: z.number(),
@@ -121,7 +121,7 @@ const champs = {
   ecole: z.string(),
   subType: z.string().nullable(),
   domain: ref('domain').optional(),
-  /** LDB 47 l.309 ; VDM 11 l.5-7. MyEdO/game#5868 */
+  /** LDB 47 l.307 ; VDM 11 l.5-7. MyEdO/game#5868 */
   commun: z.literal(true).optional(),
   /** HEPG 37 l.5 */
   ventsDeMagie: refs('domain', { min: 2 }).optional(),
@@ -142,7 +142,7 @@ const champs = {
   /** CRB 072 l.124-128 */
   avecUnBienDeLaCible: avecUnBienDeLaCibleSchema.optional(),
   missile: z.boolean().optional(),
-  /** LDB 48 l.423 ; LDB 50 l.71 */
+  /** LDB 48 l.421 ; LDB 50 l.71 */
   damage: formuleSansTirageSchema.optional(),
   /** HEPG 42 l.151 */
   degatsContre: degatsContreSchema.optional(),
@@ -154,15 +154,15 @@ const champs = {
   ignoreBE: z.boolean().optional(),
   /** ADE II 21-22 */
   severiteDesCritiques: z.number().int().positive().optional(),
-  /** LDB 48 l.582 ; CRB 071 l.127 */
+  /** LDB 48 l.580 ; CRB 071 l.127 */
   missileContre: conditionSurLaVue('Cibles du projectile').optional(),
-  /** LDB 48 l.252 ; CRB 071 l.207 */
+  /** LDB 48 l.250 ; CRB 071 l.207 */
   voisins: voisinsDuProjectileSchema.optional(),
   /** CRB 071 l.65 */
   localisationAuChoix: z.literal(true).optional(),
   /** TT 11 l.346 */
   localisation: hitLocationSchema.optional(),
-  /** LDB 48 l.423 ; VDM 33 l.84 ; CRB 071 l.444 */
+  /** LDB 48 l.421 ; VDM 33 l.84 ; CRB 071 l.444 */
   cibleObjet: cibleObjetSchema.optional(),
   impactDiffere: impactDiffereSchema.optional(),
   /** Le Sort joué sur le lanceur à la place de l'Incantation Imparfaite. TOS 28 l.33 */
@@ -188,7 +188,7 @@ const champs = {
   /** LDB 42 l.86 ; EDOC 103 l.109 */
   once: enumNomme({ parCible: 'Une fois par cible', parDomaine: 'Une fois par cible et par Domaine' }).optional(),
   /** Joués quand l'événement est causé par ce sort, ou vécu par qui porte un État dû à lui, Instantané compris, le lanceur pour
-   *  référent (`declenchesDesSorts`). EDOC 104 l.52 ; VDM 63 l.271 */
+   *  référent (`declenchesDesSorts`). EDOC 104 l.52 ; VDM 63 l.267 */
   declenches: z.array(triggeredEffectSchema).min(1).optional(),
   /** LDB 47 l.17 */
   surincantation: surincantationSchema.optional(),
@@ -197,14 +197,14 @@ const champs = {
     variante('Sans borne', z.literal(true)),
     variante('Au plus (lu sur le lanceur)', formuleSansTirageSchema),
   ]).optional(),
-  /** VDM 45 l.133 */
+  /** VDM 45 l.131 */
   unSeulParCible: z.literal(true).optional(),
   /** Lustria 35 l.135 ; HEPG 46 l.121 */
   indissipable: z.literal(true).optional(),
   editionExclusive: z.literal(true).optional(),
   /** #7492 */
   coeur: coeurSchema.optional(),
-  /** LDB 48 l.588 ; CRB 071 l.507 */
+  /** LDB 48 l.586 ; CRB 071 l.507 */
   protection: z.literal(true).optional(),
 };
 
@@ -212,7 +212,7 @@ const champs = {
  *  (`findSpellById`, `entreeDe`) ; un champ n'entre dans la liste qu'une fois exercé par une donnée réelle. #729 */
 export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'avecUnBienDeLaCible', 'missile', 'damage', 'damageParDR', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'imparfaite', 'breathAttack', 'effects', 'surincantation', 'contactALaMain', 'opposed', 'declenches', 'conditionDeLancement', 'maison'] as const;
 
-/** La Durée porte-t-elle le « + » de fin ? LDB 47 l.311 */
+/** La Durée porte-t-elle le « + » de fin ? LDB 47 l.309 */
 const ajoutDeDuree = (d: object | null | undefined): boolean => !!d && 'plus' in d && d.plus !== undefined;
 
 const doc = document(
@@ -284,7 +284,7 @@ const doc = document(
     variantes: VARIANT_RESOLVED_FIELDS,
     nullables: ['damageParDR', 'surincantation', 'opposed', 'maison'],
     espace: { discriminant: 'famille', marqueurs: ['cn'] },
-    /** LDB 48 l.495 */
+    /** LDB 48 l.493 */
     affinerEntree: (entree) =>
       affinerAvecCatalogues(entree.superRefine((v, ctx) => {
         type Duree = { duration?: { kind?: string } | null; effects?: unknown };
@@ -367,7 +367,7 @@ const doc = document(
             ctx.addIssue({ code: 'custom', path: [...chemin, 'spell', 'duration'], message: 'la Durée d’une option garde le « + » de la Durée du sort (« plus ») : l’écrire aux deux, ou à aucune.' });
           }
         }
-        // LDB 47 l.340
+        // LDB 47 l.338
         for (const porteur of [{ effects: e.effects, chemin: [] }, ...options]) {
           if (!(v as { missile?: boolean }).missile && !opsRetenues(porteur.effects, (n) => n.op === 'chain').next().done) {
             ctx.addIssue({ code: 'custom', path: [...porteur.chemin, 'effects'], message: 'op « chain » : le rebond est celui d’un Projectile magique (« missile »).' });
@@ -394,7 +394,7 @@ const doc = document(
           const sort = v as Parameters<typeof clausesDOption>[0];
           const clauses = clausesDOption(sort, cat());
           const intervalles = new Set(clauses.filter((c) => c.kind !== 'slThreshold').map((c) => c.every));
-          // VDM 27 l.67
+          // VDM 27 l.65
           const premiersCrans = new Set([...opsRetenues(sort.effects, (n) => n.kind === 'si')]
             .filter((si) => clausesDOption({ effects: si.alors as (typeof sort)['effects'] }, cat()).some((c) => c.every !== undefined && c.every === (si.condition as { value?: unknown }).value))
             .map((si) => si.condition));

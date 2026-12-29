@@ -161,7 +161,7 @@ function autresSourcesDuTestUnique(get: Get, c: Combatant, cp: CombatPsychDecl):
 }
 
 export function dueDeSource(c: Combatant, n: SourceNeuve, cat: Catalogue): PsychDue {
-  return { kind: n.kind, sourceId: n.id, groupes: groupesDeSource(n.source, cat), sourceName: n.label, indice: n.indice, prevDR: 0, sansPeur: sansPeurFace(c, n.kind, n.source) }; // LDB 10 l.1051
+  return { kind: n.kind, sourceId: n.id, groupes: groupesDeSource(n.source, cat), sourceName: n.label, indice: n.indice, prevDR: 0, sansPeur: sansPeurFace(c, n.kind, n.source) }; // LDB 10 l.1047
 }
 
 /** Le nom de la source `id` d'une Peur portée : parmi les sources de la passe, sinon au roster (combattant hors de
@@ -196,7 +196,7 @@ function retestsCibles(c: Combatant, sources: readonly SourceEnVue[], round: num
 }
 
 /** Tests de Psychologie dus à `c` au DÉBUT du Round `round`. Terreur : LDB 21 l.54-56 ; Peur neuve face à
- *  Sans Peur : LDB 10 l.1051, #3045 ; re-test : LDB 21 l.48 ; premier Test d'un Trait ciblé : LDB 21 l.9.
+ *  Sans Peur : LDB 10 l.1047, #3045 ; re-test : LDB 21 l.48 ; premier Test d'un Trait ciblé : LDB 21 l.9.
  *  Pur de lecture. */
 export function collectRoundStartPsych(get: Get, c: Combatant, round: number): PsychDue[] {
   const l = lecturePsy(get, c);
@@ -394,7 +394,7 @@ export function resolveCombatPsychRow(get: Get, set: SetFn, hero: Combatant, cp:
   // LDB 17 l.59
   if (immune) return [];
   const res = psychResolution(cp.kind);
-  // LDB 21 l.25 ; LDB 10 l.1051
+  // LDB 21 l.25 ; LDB 10 l.1047
   const pas = res.mode === 'terreur' || estCibleType(cp.kind, get().catalogue) ? undefined : pasDePeur(rm.prevDR, { ...r, isDouble: r.roll != null && isDoubleRoll(r.roll) }, cp.indice, rm.sansPeur);
   // CONSÉQUENCES de la branche réalisée, en ops dérivées de `psychology.json` — les MÊMES que la
   // surface annonce (`meta.onSuccess`/`onFail`). Le DR du jet est versé au contexte : la quantité

@@ -67,9 +67,7 @@ Dans un angle presque oublié des catacombes, un caveau semble étrangement diff
 
 Le reliquaire conserve en toute sécurité les objets les plus sacrés du culte sous terre. Certains d'entre eux sont très puissants. Sur ordre du Grand Théogoniste, le culte peut remonter certaines reliques du caveau afin que les armées impériales puissent les utiliser au combat. Ces artefacts comprennent notamment le Saint Suaire de Magnus, la Massue de Helstrum et la Bannière du Griffon. Le réseau souterrain comprend également un sanctuaire où le Grand Théogoniste et les différents lecteurs se réunissent pour discuter des affaires les plus secrètes du culte. Un ensemble de tunnels secrets relie ce sanctuaire à d'autres parties stratégiques du complexe de la cathédrale.
 
-Un réseau de passages souterrains situé sous la cathédrale permet aux membres du clergé d'éviter de se mêler à la population lorsqu'ils se déplacent dans la cathédrale. Il leur permet également de s'échapper lorsque le peuple se révolte. Cependant, personne ne connaît absolument tous les chemins cachés sous la cathédrale. Les nains auraient même mis en place un système supplémentaire d'accès secret dont ils n'ont jamais révélé l'existence au
-
-culte.
+Un réseau de passages souterrains situé sous la cathédrale permet aux membres du clergé d'éviter de se mêler à la population lorsqu'ils se déplacent dans la cathédrale. Il leur permet également de s'échapper lorsque le peuple se révolte. Cependant, personne ne connaît absolument tous les chemins cachés sous la cathédrale. Les nains auraient même mis en place un système supplémentaire d'accès secret dont ils n'ont jamais révélé l'existence au culte.
 
 ### FAIRE DE VIEUX OS
 

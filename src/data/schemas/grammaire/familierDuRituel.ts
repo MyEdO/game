@@ -1,6 +1,6 @@
 /**
  * LE FAMILIER QUE CRÉE UN RITUEL (#7465) : ses choix et leurs modificateurs du NI (`spells.json › ritual.familier`), dans
- * l'ordre où ils s'appliquent. VDM 12 l.139-175
+ * l'ordre où ils s'appliquent. VDM 12 l.137-173
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
@@ -9,7 +9,7 @@ import { ref } from './ref';
 import { traitInstanceSchema } from './reference';
 import { castingNumberModSchema } from './valeurs/incantation';
 
-/** Le tarif d'un familier supplémentaire. VDM 12 l.155 */
+/** Le tarif d'un familier supplémentaire. VDM 12 l.153 */
 const supplementaireSchema = nommerChamps(z.strictObject({
   ni: castingNumberModSchema,
   sacrifices: z.number().int().min(1),
@@ -18,7 +18,7 @@ const supplementaireSchema = nommerChamps(z.strictObject({
   sacrifices: { label: 'Nombre de sacrifices' },
 });
 
-/** Une ligne des Traits de familier. VDM 12 l.162-175 */
+/** Une ligne des Traits de familier. VDM 12 l.160-173 */
 const traitOffertSchema = nommerChamps(z.strictObject({
   trait: traitInstanceSchema,
   ni: castingNumberModSchema,
@@ -31,11 +31,11 @@ const traitOffertSchema = nommerChamps(z.strictObject({
 export const familierDuRituelSchema = nommerChamps(z.strictObject({
   /** VDM 82 l.23-30 */
   domaineDuChaos: ref('domain'),
-  /** VDM 12 l.155 */
+  /** VDM 12 l.153 */
   supplementaire: supplementaireSchema,
-  /** VDM 12 l.162-175 */
+  /** VDM 12 l.160-173 */
   traits: listeSansCle(z.array(traitOffertSchema)),
-  /** VDM 12 l.143 */
+  /** VDM 12 l.141 */
   idee: castingNumberModSchema,
 }), {
   domaineDuChaos: { label: 'Domaine d’un lanceur de Magie du Chaos', hint: 'Son Domaine de création, quand son seul Talent de lanceur est la Magie du Chaos' },

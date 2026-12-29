@@ -243,7 +243,7 @@ describe('Codex registry — statbloc bestiaire compact', () => {
     expect(withTraits.statblock!.traits.every((r) => r.t === 'ref' && r.category === 'traits')).toBe(true);
   });
 
-  // LDB 10 l.943 ; LDB 85 l.393-398
+  // LDB 10 l.939 ; LDB 85 l.393-398
   const talent = 'talent-petite-taille-de-fixture';
   const source = { book: 'livre-de-base', page: 1 } as const;
   const catalogueDeTaille = catalogueDeTest({

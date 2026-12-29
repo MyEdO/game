@@ -3,7 +3,7 @@
  * dissipation, la Focalisation, l'ouvrage, le Test de scène, l'évasion du tourbillon, l'Extermination, le
  * dégagement, le bilan de carte et l'ouvrage d'un Critique de navire disent leur cumul, leur achèvement ou leur rupture par l'entrée
  * `etendu`, à la place de la ligne qu'elle remplace. LDB 12 l.174 ; CRB 076 l.111-113 ; LDB 62 l.333 ;
- * LDB 21 l.25 ; LDB 10 l.184 ; CRB 038 l.142, l.192 ; LDB 46 l.131-139, l.163 ; VDM 10 l.145 ; LDB 23 l.76, l.100 ;
+ * LDB 21 l.25 ; LDB 10 l.182 ; CRB 038 l.142, l.192 ; LDB 46 l.131-139, l.163 ; VDM 10 l.145 ; LDB 23 l.76, l.100 ;
  * MDG 80 l.11-23 ; MDG 67 l.27, l.69, l.74-78, MDG 70 l.66 ; MDG 73 l.45 ; EDOC 053 l.35
  */
 import { imposerAuSoin, lancerLeSoin, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
@@ -124,7 +124,7 @@ describe('C1-d — chaque Round de la Peur qui tient dit son cumul, celui qui la
   });
 });
 
-describe('C1-e — la passe de soin dit son cumul, et sa rupture ferme l’opération sans redire (LDB 10 l.184 ; CRB 076 l.113)', () => {
+describe('C1-e — la passe de soin dit son cumul, et sa rupture ferme l’opération sans redire (LDB 10 l.182 ; CRB 076 l.113)', () => {
   const soignant = (): Combatant => combattantDeTest({
     kind: 'heros', id: 'doc', label: 'Doc', characteristics: { intelligence: 40 },
     skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ talentId: 'chirurgie', times: 1 }],

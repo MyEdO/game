@@ -1,7 +1,7 @@
 /**
  * L'issue d'une maladie portée, un fait (#4574, #6952) : sur le chemin réel de l'horloge (`avancerLeTemps`), et pour un
  * Test, par l'étape que la porte ouvre et le d100 posé par le geste « Dés fixés », chaque issue est EXACTEMENT le fait
- * `maladie` de son porteur, à la place de sa ligne. LDB 20 l.13, l.176, l.200 ; EDOC 052 l.75
+ * `maladie` de son porteur, à la place de sa ligne. LDB 20 l.13, l.170, l.194 ; EDOC 052 l.75
  */
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -121,7 +121,7 @@ function jourAuDe(banc: Banc, kind: string, d100: number): EntreeDuJournal[] {
   return journal;
 }
 
-describe('Test de fin d’un Persistant raté : l’aggravation, puis la contraction (LDB 20 l.200)', () => {
+describe('Test de fin d’un Persistant raté : l’aggravation, puis la contraction (LDB 20 l.194)', () => {
   it.each([
     ['échec Stupéfiant', 100, septicemie],
     ['échec', 60, purulence],
@@ -146,7 +146,7 @@ describe('Test de fin d’un Persistant raté : l’aggravation, puis la contrac
   });
 });
 
-describe('Perte d’une Localisation : chaque Test raté compte ses échecs, perdue au-delà du BE (LDB 20 l.176 ; Lustria 79 l.105)', () => {
+describe('Perte d’une Localisation : chaque Test raté compte ses échecs, perdue au-delà du BE (LDB 20 l.170 ; Lustria 79 l.105)', () => {
   it('BE 2, jambe imposée : trois Tests ratés à la jambe droite, le troisième la perd', () => {
     const banc = bancDuMalade([{ id: 'pourriture-du-banc', jours: 10 }]);
     const perteLocalisee = (echecs: number, perdue?: true): EntreeDuJournal =>
@@ -159,7 +159,7 @@ describe('Perte d’une Localisation : chaque Test raté compte ses échecs, per
   });
 });
 
-describe('la Localisation d’une maladie se tire à la porte, sur la table de la forme du porteur (MSRC 55 l.76 ; LDB 20 l.176)', () => {
+describe('la Localisation d’une maladie se tire à la porte, sur la table de la forme du porteur (MSRC 55 l.74 ; LDB 20 l.170)', () => {
   it.each([
     [95, 'jambeD', ['maladie-perte-localisee']],
     [50, 'corps', []],

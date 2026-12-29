@@ -43,7 +43,7 @@ export const OPS_DES_MALADIES = {
     absorber(muerLaMaladie(target, o.disease.id, o.into.id, cat));
   },
   reduceDiseaseDays: (o, { target, ctx, absorber, lecteurDe }, rang) => {
-    // LDB 41 l.84 ; MSRC 10 l.91, l.145
+    // LDB 41 l.84 ; MSRC 10 l.91, l.141
     const declares = desDeclaresDe(o, target, ctx);
     const days = (declares.length ? lecteurDe(rang, declares)('jours') : (o.jours ?? 1)) + slBonus(ctx, o.joursParDR);
     absorber(blessDiseaseDuration(target, maladieABenir(target, { disease: o.disease?.id, once: o.oncePerDisease })!, days, o.oncePerDisease));
@@ -108,7 +108,7 @@ export const OPS_DES_MALADIES = {
     if (aggravateDiseaseSymptom(target, o, sourceDuLot(ctx), sortie) === 'deja' && o.sinon?.length) absorber(applyOps(target, o.sinon, imbrique()));
   },
   attenuateSymptom: (o, { target, ctx, appliquer, absorber, imbrique, applyOps }) => {
-    // LDB 20 l.159
+    // LDB 20 l.153
     const duree = durationFromCtx(ctx);
     const issue = attenuateDiseaseSymptom(target, o.disease.id, o.symptom.id, duree, nomDeSource(ctx));
     const { sinon: _echelonSuivant, ...attenuation } = o;

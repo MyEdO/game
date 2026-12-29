@@ -1,7 +1,7 @@
 /**
  * Le composant essentiel d'un ouvrage (MyEdO/game#738) : les pièces de la créature que nomme sa fiche, prises au sac de
  * qui l'engage ou le commande ; les DR des objets magiques et les Métiers des préparations du Zoo impérial.
- * ZI 47 l.7-37, ZI 48 l.11, ZI 49 l.5-25
+ * ZI 47 l.5-35, ZI 48 l.9, ZI 49 l.5-23
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -79,7 +79,7 @@ const manque = (objet: string, creatures: readonly string[], n: number) =>
 beforeEach(() => setDesFixes(true));
 afterEach(() => setDesFixes(false));
 
-describe('fabriquer un objet magique du Zoo impérial (ZI 49 l.5-25)', () => {
+describe('fabriquer un objet magique du Zoo impérial (ZI 49 l.5-23)', () => {
   it.each([
     ['vision-de-vie', 'chevalier-mort-vivant-revenant', 2, 14, 'forgeron'],
     ['silence', 'sirene', 1, 15, 'forgeron'],
@@ -129,7 +129,7 @@ describe('fabriquer un objet magique du Zoo impérial (ZI 49 l.5-25)', () => {
   });
 });
 
-describe('le composant exigé (ZI 48 l.11)', () => {
+describe('le composant exigé (ZI 48 l.9)', () => {
   it.each<[string, readonly (readonly [string, string])[]]>([
     ['sans pièce', []],
     ['aux pièces d’une autre créature', [['griffon', 'A']]],
@@ -163,7 +163,7 @@ describe('le composant exigé (ZI 48 l.11)', () => {
   });
 });
 
-describe('fabriquer un lot de munitions (ZI 48 l.11)', () => {
+describe('fabriquer un lot de munitions (ZI 48 l.9)', () => {
   it.each([['empennage-de-griffon', 'griffon', 12], ['pointes-barbelees', 'dragon-barbele', 12], ['seve-de-tregara', 'tregara', 6]])(
     '%s : une unité de %s pour %i munitions', (ouvrage, creature, lot) => {
       const banc = interludeApres([artisan('A', ['fabricant-de-fleches'])], [[creature, 'A']]);
@@ -179,7 +179,7 @@ describe('fabriquer un lot de munitions (ZI 48 l.11)', () => {
     });
 });
 
-describe('le Métier d’une préparation (ZI 47 l.17, l.27, l.37)', () => {
+describe('le Métier d’une préparation (ZI 47 l.15, l.25, l.35)', () => {
   /** Le Métier et le modificateur du Test d'`ouvrage`, engagé par qui tient `metiers`. */
   const jet = (metiers: readonly string[], ouvrage: string, creature: string) => {
     const banc = interludeApres([artisan('A', metiers, 60)], [[creature, 'A']]);
@@ -201,7 +201,7 @@ describe('le Métier d’une préparation (ZI 47 l.17, l.27, l.37)', () => {
   ])('%s', (_cas, metiers, ouvrage, creature, attendu) => expect(jet(metiers, ouvrage, creature)).toEqual(attendu));
 });
 
-describe('commander un ouvrage à composant (ZI 48 l.11)', () => {
+describe('commander un ouvrage à composant (ZI 48 l.9)', () => {
   const offerts = (banc: Banc) => reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'ouvrage', 'A').valeurs!.map((v) => v.valeur);
 
   it('la lame à poignée en bois de cerf se commande contre une pièce de grand cerf et son prix, et se reçoit', () => {

@@ -60,7 +60,7 @@ interface Fixture {
   onVictory?: Effect[];
   /** Un PNJ allié à fiche de personnage (`kind:'heros'`), hors `party`, au seuil. */
   allieHorsGroupe?: boolean;
-  /** Une Zone `noCorruption` couvre la case du premier héros. LDB 48 l.393 */
+  /** Une Zone `noCorruption` couvre la case du premier héros. LDB 48 l.391 */
   zoneSansCorruption?: boolean;
   /** La bête que possède le premier héros. */
   bete?: (maitre: Combatant) => Bete;

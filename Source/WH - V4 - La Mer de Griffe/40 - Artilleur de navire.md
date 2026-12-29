@@ -38,9 +38,7 @@ Rechargement rapide **Possessions :** hamac, seau
 
 Résistance à l'alcool, Voile
 
-**Talents :** Artilleur, Savoir-vivre (Équipage), Tireur de
-
-précision, Tireur embusqué
+**Talents :** Artilleur, Savoir-vivre (Équipage), Tireur de précision, Tireur embusqué
 
 **Possessions :** chapeau, coffre de marin, outils
 

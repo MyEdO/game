@@ -303,7 +303,7 @@ export interface BattleState {
   actionsDePlus?: number;
   /** La file des Actions jouées hors du tour, par rang d'Initiative : une entrée, une Action, sans Mouvement ni déclencheur de
    *  tour. `reprise` : celui après qui le tour reprend, posé tant que la première entrée se joue, `null` quand nul ne le précède ;
-   *  `mort` : celle qui se constate une fois l'Action jouée. VDM 27 l.100 ; VDM 57 l.264 */
+   *  `mort` : celle qui se constate une fois l'Action jouée. VDM 27 l.98 ; VDM 57 l.264 */
   actionsImmediates?: { file: { id: string; mort?: { cause: import('../engine/types').CauseDuDeces; auteur: string | null } }[]; reprise?: string | null };
   /** Le set d'armes a-t-il déjà été changé ce Tour ? Plafond MAISON 1×/tour (dégainer = Action gratuite,
    *  cadence laissée au MJ, LDB 13 l.106). Reset au tour. */
@@ -359,7 +359,7 @@ export interface BattleState {
   /** L'occasion unique des poursuivants lancés sans les leurs : ceux dont le Tour est encore à venir (`chasseurs`) contre
    *  leur `proie`, qui s'échappe après le dernier ; `aVenir`, posée au cours d'un Tour qui n'en est pas un. CRB 032 l.126 */
   occasion?: { proie: string; chasseurs: string[]; aVenir?: true };
-  /** La rupture du combat de l'actif à ce tour, dont sa poursuite tire son avance. AA 83 l.115-125 */
+  /** La rupture du combat de l'actif à ce tour, dont sa poursuite tire son avance. AA 83 l.113-123 */
   rupture?: import('../engine/pursuit').RuptureDeCombat;
   /** La morale de la rencontre (`EncounterDef.deroute`), copiée au démarrage du combat. MSRC 43 l.72-74 */
   deroute?: import('./monde/scene').EncounterDef['deroute'];
@@ -599,7 +599,7 @@ export interface CampaignVessel {
    *  à l'eau suit la règle `penurie-d-eau` (`entretien/faits.ts`, `eauDuPays`). */
   waterLitres?: number;
   /** Les tonneaux d'eau du bord, pleins et vides, notés quand on y boit (`boireLEauDuBord`) ; absent : ceux que `waterLitres` remplit.
-   *  MDG 76 l.9 ; MDG 11 l.41 */
+   *  MDG 76 l.9 ; MDG 11 l.39 */
   tonneauxDEau?: number;
   /** VIVRES de bord embarqués, en lots datés de la cale (`LotDeVivres`), mangés en mer par l'équipage PNJ
    *  (`consumeCrewProvisions`, `voyageEnMer/coque.ts`) et par les héros (`runDailyUpkeep`), le périssable pourri purgé
@@ -610,7 +610,7 @@ export interface CampaignVessel {
    *  parcouru plus de 100 milles » (MDG 81 l.59). Absent = navire à quai depuis sa mise à l'eau. */
   lastVoyageMilles?: number;
   /** L'équipage PNJ, un porteur de maladies collectif lu et écrit par `porteursABord`.
-   *  LDB 20 l.127-129 ; MDG 74 l.42, MDG 75 l.7-8, l.29-31 */
+   *  LDB 20 l.123 ; MDG 74 l.42, MDG 75 l.7-8, l.29-31 */
   porteurDeLEquipage?: import('../engine/disease').MaladiesDuPorteur;
   /** #216 — Équipage SALARIÉ embauché (barème `crew-roles.json`). Absent/vide = aucun équipage salarié
    *  = aucune paie prélevée à l'entretien hebdomadaire. */
@@ -826,7 +826,7 @@ export interface Compagnie {
    *  `avecLaPosition`. DSLF 104 l.7 ; MyEdO/game#7467 */
   readonly cachee?: true;
   /** Absent : la compagnie n'assiège pas la place de sa position. La minute où elle a mis le siège : posée à son entrée ou à la clôture du tour
-   *  (`noyau/siege.ts`), retirée par `avecLaPosition` ou à la clôture qui ne la trouve plus devant une garde à combattre. AA 21 l.261 ; MyEdO/game#7708 */
+   *  (`noyau/siege.ts`), retirée par `avecLaPosition` ou à la clôture qui ne la trouve plus devant une garde à combattre. AA 21 l.255 ; MyEdO/game#7708 */
   readonly assiege?: number;
   /** Absent : aucune place approchée. La minute de sa dernière tentative de repérer ou d'infiltrer chaque lieu (`noyau/approches.ts`). ADE II 28 l.11 ;
    *  MyEdO/game#7710 */
@@ -878,7 +878,7 @@ export interface Compagnie {
   readonly epargne?: number;
   /** Absent : aucun trajet fini. Les routes que la compagnie a finies et dont l'entretien n'avait pas jugé le jour à la
    *  dernière arrivée : le jour de leur dernière minute, et, au tour de campagne, ses heures à pied de ce jour
-   *  (`heuresDuJour`) ; hors tour, celles du groupe sont à `EtatDeJeu.travelDayHours`. Posées à l'arrivée par `avecLaRouteFinie`, lues par `nourrisDuJour`. LDB 10 l.864 */
+   *  (`heuresDuJour`) ; hors tour, celles du groupe sont à `EtatDeJeu.travelDayHours`. Posées à l'arrivée par `avecLaRouteFinie`, lues par `nourrisDuJour`. LDB 10 l.860 */
   readonly routesFinies?: readonly { readonly route: string; readonly jour: number; readonly heures?: number }[];
   /** Absente : celle d'une partie neuve, et toujours sur la compagnie du groupe, dont la mémoire est celle de la partie. Reprise
    *  à sa sortie du groupe comme ses drapeaux (`flags`). MyEdO/game#5325 */
@@ -1410,7 +1410,7 @@ export interface EtatDeJeu {
   /** Les villes gouvernées telles que la partie les a changées, par id de lieu (`noyau/villes.ts`). MyEdO/game#7769 */
   villes: Record<import('../lib/idDeLieu').IdDeLieu, EtatDeVille>;
   /** L'état posé aux lieux de la carte, par id de lieu : la minute de jeu où finit chacun des siens, posé par l'op
-   *  `poserLEtatDuLieu`, lu par la récolte, l'eau et les auberges du lieu (`noyau/etatsPosesDesLieux.ts`). RM 48 l.67 ; LDB 48 l.710 ; LDB 49 l.20 ; ADE3 64 l.21 */
+   *  `poserLEtatDuLieu`, lu par la récolte, l'eau et les auberges du lieu (`noyau/etatsPosesDesLieux.ts`). RM 48 l.67 ; LDB 48 l.708 ; LDB 49 l.20 ; ADE3 64 l.21 */
   etatsPosesDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, Partial<Record<import('../data/schemas/grammaire/valeurs/enums').EtatPoseAuLieu, number>>>;
   /** Le dernier jour de campagne (`dayIndex`) où le groupe a cherché la contrebande, par id de lieu
    *  (`chercherLaContrebande`). MyEdO/game#7473 */
@@ -1448,7 +1448,7 @@ export interface EtatDeJeu {
   lastUpkeepDay: number;
   /** Jour de la dernière aube traitée pour la réserve et les bêtes hors du groupe. */
   derniereAubeDeLaReserve: number;
-  /** Fenêtres d'exposition ouvertes. LDB 20 l.206 */
+  /** Fenêtres d'exposition ouvertes. LDB 20 l.200 */
   etatDeContagion: EtatDeContagion;
   /** Budget d'heures de voyage CONSOMMÉ le jour calendaire courant (#340) — SOURCE UNIQUE keyée sur
    *  `dayIndex(gameTime)`, remise à zéro au franchissement de jour. `foot`/`mount`/`roule` = heures à pied, en

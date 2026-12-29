@@ -95,7 +95,7 @@ const betesPossedees = memoParIdentite((possessions: readonly Possession[]) => {
 });
 
 /** Hors combat, les bêtes et serviteurs possédés parmi les acteurs, chacun par sa projection : les bêtes nées en Personnage
- *  qui accompagnent le groupe (`betesHorsRencontre`), et ceux que vise un lancement (`ciblesDesLancements`). ADE3 70 l.11-17 ; VDM 12 l.151 */
+ *  qui accompagnent le groupe (`betesHorsRencontre`), et ceux que vise un lancement (`ciblesDesLancements`). ADE3 70 l.11-17 ; VDM 12 l.149 */
 export function betesActrices(s: Parameters<typeof acteursEnJeu>[0]): Combatant[] {
   const { party, possessions, compagnies, compagnieDuGroupe, detenus = [], catalogue } = s;
   if (!possessions?.length) return [];
@@ -210,12 +210,12 @@ export function corpsDuCouple(battle: Pick<BattleState, 'combatants'> | null, c:
   return partenaire ? [c, partenaire] : [c];
 }
 
-/** Est-il tenu au-dessus d'un autre (`ActiveEffect.suspendu`), qu'il suit ? VDM 27 l.67 */
+/** Est-il tenu au-dessus d'un autre (`ActiveEffect.suspendu`), qu'il suit ? VDM 27 l.65 */
 export const estSuspendu = (c: Combatant, parId?: string): boolean =>
   !!c.activeEffects?.some(({ suspendu }) => suspendu?.attire && (parId === undefined || suspendu.parId === parId));
 
 /** Les corps que `c` emmène où il va, `c` en tête : son couple (`corpsDuCouple`) et ceux que l'un d'eux tient au-dessus de lui
- *  (`estSuspendu`). LDB 14 l.177 ; VDM 27 l.67 */
+ *  (`estSuspendu`). LDB 14 l.177 ; VDM 27 l.65 */
 export function corpsEntraines(battle: Pick<BattleState, 'combatants'> | null, c: Combatant): Combatant[] {
   const couple = corpsDuCouple(battle, c);
   return [...couple, ...(battle?.combatants ?? []).filter((x) => !couple.includes(x) && couple.some((k) => estSuspendu(x, k.id)))];

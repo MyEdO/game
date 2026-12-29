@@ -56,9 +56,7 @@ Borgio avait étudié les tactiques myrmidéennes et appliquait de nombreuses te
 
 #### **Valancourt de Nuln (2455 à ce jour)**
 
-Les grands stratèges myrmidéens ont tendance à se consacrer à la compréhension de la guerre à l'échelle globale, c'est-à-dire la meilleure manière de déployer une armée, de positionner un bataillon ou d'utiliser un régiment. L'entraînement des soldats pris individuellement est certes considéré comme important, mais Valancourt de Nuln est excentrique car il consacre sa vie à la quête de l'expertise dans la stratégie et la maîtrise du combat singulier. Il est
-
-l'un des maîtres d'escrime les plus recherchés du Vieux Monde et ses étudiants incluent Johann von Mecklenburg, feu le comte Leos von Liebwitz et, selon les rumeurs, le maître assassin Vespero « la Guêpe » de Luccini.
+Les grands stratèges myrmidéens ont tendance à se consacrer à la compréhension de la guerre à l'échelle globale, c'est-à-dire la meilleure manière de déployer une armée, de positionner un bataillon ou d'utiliser un régiment. L'entraînement des soldats pris individuellement est certes considéré comme important, mais Valancourt de Nuln est excentrique car il consacre sa vie à la quête de l'expertise dans la stratégie et la maîtrise du combat singulier. Il est l'un des maîtres d'escrime les plus recherchés du Vieux Monde et ses étudiants incluent Johann von Mecklenburg, feu le comte Leos von Liebwitz et, selon les rumeurs, le maître assassin Vespero « la Guêpe » de Luccini.
 
 Valancourt est une figure controversée au sein du culte de Myrmidia. Ses prix sont exorbitants, et c'est l'une des raisons pour lesquelles les détracteurs de la religion affirment que les myrmidéens sont un culte élitiste qui n'a presque rien à offrir aux gens du peuple. Valancourt se défend en faisant remarquer qu'il mène une vie assez simple et fait don de la majeure partie de ses gains au temple de Myrmidia de Nuln.
 

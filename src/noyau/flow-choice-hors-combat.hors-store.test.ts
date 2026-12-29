@@ -69,7 +69,7 @@ describe('choix à coût d’Avantage hors combat (LDB 14 l.217)', () => {
   });
 });
 
-describe('choix dû : une branche se paie, sans renoncer (VDM 12 l.254, l.147)', () => {
+describe('choix dû : une branche se paie, sans renoncer (VDM 12 l.252, l.145)', () => {
   const perdre = (resource: 'fortune' | 'determination' | 'fate', on: 'caster' | 'heros'): Flow => ({ kind: 'effet', effet: { type: 'ops', on, ops: [{ op: 'gainResource', resource, amount: -1 }] } });
   const du = (on: 'caster' | 'heros'): Flow => ({ kind: 'choix', invite: 'Sacrifice', options: (['fortune', 'determination', 'fate'] as const).map((id) => ({ id, label: id, flow: perdre(id, on) })) });
   const ouvrir = (reserves: { fortune: number; resolve: number; fate: number }, scene: boolean) => {
@@ -176,7 +176,7 @@ describe('le choix qu’un Sort impose n’offre pas « Renoncer »', () => {
   it.each([
     ['malediction-de-douleur-paralysante', 6], // LDB 49 l.43-48
     ['menace-rampante', 3], // LDB 49 l.85
-    ['chut', 3], // VDM 51 l.63
+    ['chut', 3], // VDM 51 l.61
   ] as const)('%s : ses %i voies dans une seule fenêtre, chacune nommée', (sort, n) => {
     const vues = fenetres(sort);
     expect(vues.map((o) => o.length)).toEqual([n]);

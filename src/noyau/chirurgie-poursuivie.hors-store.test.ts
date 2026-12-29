@@ -27,7 +27,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { file as fichierDesSorts } from '../data/schemas/defs/magie/spells';
 import type { EntreeVivante } from '../data/schemas/datasets';
 
-/** #5173 — la Chirurgie poursuivie à 0 Blessures : LDB 10 l.184 ; LDB 12 l.172 ; LDB 18 l.17, l.34, l.53 ; LDB 17 l.29-32 ;
+/** #5173 — la Chirurgie poursuivie à 0 Blessures : LDB 10 l.182 ; LDB 12 l.172 ; LDB 18 l.17, l.34, l.53 ; LDB 17 l.29-32 ;
  *  #5173 c.7261759180 Q1, Q2. */
 
 const CHARS = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
@@ -111,7 +111,7 @@ it('une extraction : sa propre cible de DR, ses minutes par passe, ni Blessure, 
   expect([s().medic?.surgery, s().pendingCascade, ...etat()]).toEqual([undefined, null, 12, false, 60, 0, 1, 2]);
 });
 
-describe('#5470 — entre deux passes, les actes immédiats sans perdre le cumul (LDB 09 l.258-259 ; LDB 10 l.184 ; LDB 12 l.172)', () => {
+describe('#5470 — entre deux passes, les actes immédiats sans perdre le cumul (LDB 09 l.258-259 ; LDB 10 l.182 ; LDB 12 l.172)', () => {
   it('l’Hémorragie arrêtée puis des Blessures rendues entre deux passes : le cumul gardé, l’opération réussie à sa reprise', () => {
     opererUnePasse(patient(12), 30);
     draineCascade(s);
@@ -167,7 +167,7 @@ describe('#5173 — une passe de Chirurgie poursuivie à 0 Blessures', () => {
     const plaie = 'plaie-1';
     expect(lePatient().traumas!.map((x) => x.uid)).toContain(plaie);
     expect(lePatient().criticalWounds).toBe(1);
-    expect(draineCascade(s), 'le Test de la Critique, puis celui d’infection (LDB 10 l.184)').toContain('maladieDeFinDeCombat');
+    expect(draineCascade(s), 'le Test de la Critique, puis celui d’infection (LDB 10 l.182)').toContain('maladieDeFinDeCombat');
     expect(s().gameTime).toBe(TIME_COST.combatRound);
     expect(lePatient().traumas!.map((x) => x.uid), 'la Blessure opérée est réparée').not.toContain(plaie);
     expect(s().medic?.surgery).toBeUndefined();

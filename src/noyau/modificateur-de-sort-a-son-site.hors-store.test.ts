@@ -1,7 +1,7 @@
 /**
  * Un modificateur de Test posé par un Sort, à chaque site du noyau : le contexte que le site pose, la partie adverse, la
- * cible du Sort, et le modificateur que le premier jet de sa portée éteint. LDB 46 l.182-192 ; LDB 21 l.31 ; VDM 27 l.177 ;
- * VDM 45 l.206 ; VDM 51 l.312 ; VDM 69 l.237, l.251
+ * cible du Sort, et le modificateur que le premier jet de sa portée éteint. LDB 46 l.182-192 ; LDB 21 l.31 ; VDM 27 l.175 ;
+ * VDM 45 l.204 ; VDM 51 l.310 ; VDM 69 l.237, l.251
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { attackModifiers } from '../engine/combat';
@@ -59,7 +59,7 @@ const ecart = (lire: () => number, poseur: () => void): number => { const nu = l
 describe('le contexte que pose chaque site', () => {
   const contre = (contexte: string, amount = 10) => ({ op: 'testMod', amount, contexte });
 
-  it('Intimider : le Test de l’adversaire résiste à une influence (VDM 27 l.177)', () => {
+  it('Intimider : le Test de l’adversaire résiste à une influence (VDM 27 l.175)', () => {
     const calme = () => {
       s().tenterDIntimider('intimider', e1);
       return s().pendingCascade!.participants.find((p) => p.kind === 'intimider')!.meta!.opposed!.aT.target;
@@ -96,7 +96,7 @@ describe('le contexte que pose chaque site', () => {
   });
 });
 
-describe('le bonus contre la cible du Sort (VDM 51 l.312)', () => {
+describe('le bonus contre la cible du Sort (VDM 51 l.310)', () => {
   const OP = { op: 'testMod', amount: 20, characteristic: 'capacite-de-combat', when: { kind: 'interlocuteur', cibleDuSort: true } };
   const e2 = () => s().battle!.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.id)[1];
   const contre = (id: string) => attackModifiers(lu('h1'), lu(id), MELEE, { kind: 'melee' }, s().catalogue).mods.reduce((n, l) => n + l.value, 0);
@@ -112,7 +112,7 @@ describe('le bonus contre la cible du Sort (VDM 51 l.312)', () => {
   });
 });
 
-describe('le modificateur du seul prochain jet (VDM 45 l.206)', () => {
+describe('le modificateur du seul prochain jet (VDM 45 l.204)', () => {
   const PROCHAIN = { op: 'testMod', amount: 20, skills: [{ id: 'escalade' }], usage: 'prochain' };
   /** Le Test de scène de `skill` que jette `h1`, au d100 `de`, resté ouvert. */
   const tester = (skill: string, ...des: number[]) => {

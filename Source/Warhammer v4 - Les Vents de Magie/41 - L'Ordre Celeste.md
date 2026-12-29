@@ -4,9 +4,7 @@
 
 <span id="page-94-0" data-folio="91"></span>**Symboles :** comète, croissant de lune, étoile
 
-**Thèmes de prédilection :** inspiration, imagination,
-
-exploration
+**Thèmes de prédilection :** inspiration, imagination, exploration
 
 **Champ d'étude :** thaumaturgie astrométéorologique
 

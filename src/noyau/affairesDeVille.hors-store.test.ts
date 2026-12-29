@@ -414,7 +414,7 @@ describe('un héros au conseil (EERC 100 l.63)', () => {
     expect(ligne('marchand', 'mensonge') - ligne('mendiant', 'mensonge')).toBe(10);
   });
 
-  it('un mensonge gagne la voix ; démasqué, la rend hostile ; le Menteur n’a personne contre lui (CRB 028 l.38 ; LDB 10 l.796)', () => {
+  it('un mensonge gagne la voix ; démasqué, la rend hostile ; le Menteur n’a personne contre lui (CRB 028 l.38 ; LDB 10 l.792)', () => {
     const essai = (de: number, talents: { talentId: string; times: number }[] = [], adverse = 96) => {
       const o = beauParleur({ affaires }, { talents });
       return fermer(o, () => {

@@ -31,9 +31,7 @@ Doktor Helga Langstrasse est une femme petite et trapue aux cheveux noirs boucl�
 
 **Traits :** Arme (Scie à os) +7, Préjugé (Gueux)
 
-**Possessions :** apprenti (Fanna Geshenkle), bandages, livre (Médecine), licence de Guilde, potion de guérison, outils
-
-professionnels (Médecine), salle d'opération
+**Possessions :** apprenti (Fanna Geshenkle), bandages, livre (Médecine), licence de Guilde, potion de guérison, outils professionnels (Médecine), salle d'opération
 
 #### **L'argent des PNJ**
 

@@ -1,6 +1,6 @@
 /**
  * LA VALEUR DE LA 2ᵉ FRAPPE DU MANIEMENT DE DEUX ARMES, jouée par le noyau (validation de l'attaque → `jouerLaSuiteDuCoup`).
- * LDB 10 l.773 ; LDB 18 l.53 ; LDB 13 l.183 ; LDB 41 l.170 ; MDG 70 l.5, l.72 ; AA 77 l.22 ; #1595 c.6229354257, c.6229550544.
+ * LDB 10 l.769 ; LDB 18 l.53 ; LDB 13 l.183 ; LDB 41 l.170 ; MDG 70 l.5, l.72 ; AA 77 l.22 ; #1595 c.6229354257, c.6229550544.
  */
 import { critiqueLu } from '../engine/shipCritical.testkit';
 import { elanFixe } from '../engine/elan.testkit';
@@ -65,10 +65,10 @@ interface Frappe {
 
 /** La 1ʳᵉ frappe d'un Maniement de deux armes, confirmée. */
 function premiereFrappe({ roll, cible: over = {}, pieces = [], arme = epee, retenu = false, tenu = false, resoudre, opsDuHeros = [] }: Frappe) {
-  const heros = mk('heros', 'bretteur', { weapons: [arme, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never); // LDB 10 l.767-773
+  const heros = mk('heros', 'bretteur', { weapons: [arme, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never); // LDB 10 l.763-769
   applyOps(heros, opsDuHeros, { auteurId: null, idNeuf: idsDeTest });
   const cible = mk('ennemi', 'cible', { pos: { x: 1, y: 0 }, conditions: [{ id: 'surpris' }], ...over } as never); // LDB 16 l.135
-  const voisin = mk('ennemi', 'voisin', { pos: { x: 0, y: 1 } } as never); // LDB 10 l.773
+  const voisin = mk('ennemi', 'voisin', { pos: { x: 0, y: 1 } } as never); // LDB 10 l.769
   if (pieces.length) { cible.items = structuredClone(pieces); recomputeLoadout(cible); }
   const battle = {
     combatants: [heros, cible, voisin], order: ['bretteur', 'cible', 'voisin'], baseOrder: ['bretteur', 'cible', 'voisin'],
@@ -113,7 +113,7 @@ const jetAuBesoin = (): number | null | undefined => {
 };
 beforeEach(() => banc.setState({ gameTime: 0 }));
 
-describe('la 2ᵉ frappe après un Coup Critique prend un d100 du tableau, jamais le jet inversé (LDB 10 l.773 ; LDB 18 l.53)', () => {
+describe('la 2ᵉ frappe après un Coup Critique prend un d100 du tableau, jamais le jet inversé (LDB 10 l.769 ; LDB 18 l.53)', () => {
   it('automate qui dévie (PA 2), double 33 : aucune table lancée, le d100 tombe à la porte', () => {
     const res = premiereFrappe({ roll: 33, cible: { armour: ARM(2) } });
     expect(res.critical).toBe(true);

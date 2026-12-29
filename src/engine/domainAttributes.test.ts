@@ -179,7 +179,7 @@ describe('hasArcaneTalent', () => {
   });
 });
 
-describe('Métal / Cieux / Ombres — mitigation des Projectiles (LDB 48 l.399/106/588)', () => {
+describe('Métal / Cieux / Ombres — mitigation des Projectiles (LDB 48 l.397/106/586)', () => {
   it('Métal : ignore les PA métalliques ET les ajoute en Dégâts', () => {
     const t = mk({ items: [mail(3), leather(1)], armour: { tete: 0, brasG: 0, brasD: 0, corps: 4, jambeG: 0, jambeD: 0 } as Combatant['armour'] });
     expect(metalAPAt(t, 'corps', CATALOGUE)).toBe(3);
@@ -396,7 +396,7 @@ describe('Bete — Peur 1 pour 1d10 Rounds apres un Sort de la Bete reussi (LDB 
   });
 });
 
-describe('Rubrique de VENT du Domaine (VDM 23 l.27-35, folio 55) — windModifiers (DomainData)', () => {
+describe('Rubrique de VENT du Domaine (VDM 23 l.25-33, folio 55) — windModifiers (DomainData)', () => {
   const hyshSpell = { label: 'Test Lumière', ecole: 'Magie des Arcanes', subType: 'Lumière', domain: { id: 'lumiere' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
   const metalSpell = { label: 'Test Métal', ecole: 'Magie des Arcanes', subType: 'Métal', domain: { id: 'metal' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
 
@@ -422,7 +422,7 @@ describe('Rubrique de VENT du Domaine (VDM 23 l.27-35, folio 55) — windModifie
     expect(domainWindDR(metalSpell, 'focalisation', undefined, CATALOGUE)).toBe(0);
   });
 
-  it("l'assistant qui chante annule les DEUX pénalités (VDM 23 l.31) — circonstance signalée par l'appelant", () => {
+  it("l'assistant qui chante annule les DEUX pénalités (VDM 23 l.29) — circonstance signalée par l'appelant", () => {
     const chante = { circumstances: ['assistance-chantee'] };
     expect(domainWindDR(hyshSpell, 'incantation', chante, CATALOGUE)).toBe(0);
     expect(domainWindDR(hyshSpell, 'focalisation', chante, CATALOGUE)).toBe(0);

@@ -35,9 +35,7 @@ Tout changea lorsque celui-ci fut assassiné par un Pyromancien corrompu du Coll
 
 **Traits :** Arme (épée) +7, Armure 1, Haine (Lanceurs de sorts et ceux qui conspirent avec eux)
 
-**Possessions :** 2 pistoles, 9 sous, des vêtements de cuir
-
-sales, une épée
+**Possessions :** 2 pistoles, 9 sous, des vêtements de cuir sales, une épée
 
 Hannah utilise l'étroitesse de la chambre et du couloir pour maintenir les Personnages à distance, les maudissant pour la protection de « *ces deux ensorceleurs !*  » Si elle est gravement blessée, elle tente de s'échapper par la fenêtre ouverte au fond de la pièce (à moins que l'un des Personnages ne s'avère être un lanceur de sorts, auquel cas elle reste et concentre ses attaques sur lui).
 

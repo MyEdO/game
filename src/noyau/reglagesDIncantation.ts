@@ -163,7 +163,7 @@ export function optionsDeSurincantationEnAttente(s: Jeu & Partial<CatalogueDeLaP
   return pc && sort && sort.inscription === undefined && lanceur && !surincantationFermee(pc, cat) ? optionsDuLancement(lanceur, sort, cat, pc.formeChoisie, actorIn(s, pc.targetId)) : [];
 }
 
-/** Les formes que le sort en attente laisse au choix de son lanceur (`formesAuChoix`). LDB 47 l.321 ; LDB 48 l.23 */
+/** Les formes que le sort en attente laisse au choix de son lanceur (`formesAuChoix`). LDB 47 l.319 ; LDB 48 l.23 */
 export function formesEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): FormeAuChoix[] {
   const cat = catalogueDu(s);
   const pc = incantationCourante(s);

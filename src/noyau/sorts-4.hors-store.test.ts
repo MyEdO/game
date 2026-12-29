@@ -233,7 +233,7 @@ describe('la Magie des Arcanes', () => {
     expect(castTargetBlock(b.getState, lu(b, 'mage'), spell as never, lu(b, 'e'))?.refus.motif).toBe('sansObjetVise');
   });
 
-  it.each([[5, 12], [90, 8]] as const)('Déplacement d’objet : l’adversaire au contact de l’objet le retient d’un Test opposé ; à %i en Force, il finit en %i (LDB 47 l.400)', (force, x) => {
+  it.each([[5, 12], [90, 8]] as const)('Déplacement d’objet : l’adversaire au contact de l’objet le retient d’un Test opposé ; à %i en Force, il finit en %i (LDB 47 l.398)', (force, x) => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 8, { pos: { x: 8, y: 4 }, characteristics: { force } } as never), pion('loin', 'ennemi', 25)], { entities: [prop('caisse', 'caisse', 8, 3)] });
     lesDesA(50, 50, () => lancer(b, 'deplacement-d-objet', { decor: 'caisse', cap: 'E', dr: 2 }));
     expect(b.getState().scene!.entities[0].pos).toMatchObject({ x, y: 3 });

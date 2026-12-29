@@ -95,7 +95,7 @@ export interface MedicState {
   acte?: HealMode;
   /** La Blessure Critique choisie pour l'opération à venir (choix `infirmerie.plaie`, `plaiesDeLOperation`). */
   plaie?: IdDePlaieDeLOperation;
-  /** L'opération étendue en cours, armée à sa première passe. LDB 10 l.184 ; LDB 18 l.120/179 */
+  /** L'opération étendue en cours, armée à sa première passe. LDB 10 l.182 ; LDB 18 l.120/179 */
   surgery?: {
     kind: ActeOperatoire;
     difficulty: Difficulty;
@@ -116,7 +116,7 @@ export interface MedicState {
   };
 }
 
-/** L'acte exige-t-il le Talent Chirurgie ? LDB 10 l.184 ; CRB 039 l.153 */
+/** L'acte exige-t-il le Talent Chirurgie ? LDB 10 l.182 ; CRB 039 l.153 */
 export const exigeUnChirurgien = (act: HealMode): boolean => act === 'chirurgie' || act === 'incision';
 
 /** Le soigneur `c`, héros ou PNJ, pratique-t-il l'acte `act` ? Opérer et inciser exigent le Talent Chirurgie
@@ -412,7 +412,7 @@ export function soinDeLActe(s: EtatDesPatients & Pick<Jeu, 'medic'>, act: HealMo
   };
 }
 
-/** LDB 10 l.184 ; LDB 18 l.120/179 ; RM 31 l.33 */
+/** LDB 10 l.182 ; LDB 18 l.120/179 ; RM 31 l.33 */
 export function cibleDeLOperation(
   s: EtatDesPatients, p: Pick<SoinDeclare, 'targetId' | 'plaie'>, kind: ActeOperatoire, cat: Catalogue,
 ): number | undefined {

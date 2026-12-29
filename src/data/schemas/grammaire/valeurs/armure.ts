@@ -15,7 +15,7 @@ const LIBELLES_DES_MATIERES = { metal: 'métal', leather: 'cuir', chaos: 'armure
 export const matiereDArmureSchema = enumNomme(LIBELLES_DES_MATIERES);
 export type MatiereDArmure = z.infer<typeof matiereDArmureSchema>;
 const LIBELLES_DES_MATIERES_D_OBJET = { ...LIBELLES_DES_MATIERES, verre: 'verre', organique: 'matière organique' } as const;
-/** Matière d'un objet (`trappings.matiere`). LDB 47 l.238 ; VDM 44 l.15 */
+/** Matière d'un objet (`trappings.matiere`). LDB 47 l.236 ; VDM 44 l.15 */
 export const matiereDObjetSchema = enumNomme(LIBELLES_DES_MATIERES_D_OBJET);
 export type MatiereDObjet = z.infer<typeof matiereDObjetSchema>;
 /** Le métal ou la gemme que cherche une rune, que nomment un objet ou un décor (`metauxEtGemmes`) et l'alliage d'une Qualité
@@ -26,7 +26,7 @@ export const metalOuGemmeSchema = enumNomme({
 });
 export type MetalOuGemme = z.infer<typeof metalOuGemmeSchema>;
 /** Matière d'un objet que vise un sort (`cibleObjet`) ; `nonMetal` : toute autre que le métal ; `organique` : le cuir et la peau
- *  compris (`deLaMatiereVisee`). VDM 33 l.179 ; LDB 47 l.238 */
+ *  compris (`deLaMatiereVisee`). VDM 33 l.177 ; LDB 47 l.236 */
 export const matiereViseeSchema = enumNomme({ ...LIBELLES_DES_MATIERES_D_OBJET, nonMetal: 'autre que le métal' });
 
 /** Catégorie d'armure ignorée d'un `ArmourBypass` (`engine/armourBypass.bypassedAP`) ; `nonMetal` : LDB 62 l.268 ;
@@ -64,7 +64,7 @@ export const magieDeLArmeSchema = enumNomme({ requise: 'arme déjà magique', ab
  *  matière de l'arme adverse. LRCC 23 l.245 ; LDB 62 l.28 */
 export const armeAdverseSchema = enumNomme({ corps: 'contact du corps', ...LIBELLES_DES_MATIERES });
 
-/** Indice par Localisation : les six Localisations, chacune son Indice. AA 70 l.48 ; MCLB 08 l.101. */
+/** Indice par Localisation : les six Localisations, chacune son Indice. AA 70 l.46 ; MCLB 08 l.99. */
 export const parLocalisationSchema = nommerChamps(
   z.strictObject(tableTotale(LOCALISATIONS_DE_COUP, () => z.number().int().nonnegative())),
   tableTotale(LOCALISATIONS_DE_COUP, (loc) => ({ label: HIT_LOCATION_LABELS[loc] })),

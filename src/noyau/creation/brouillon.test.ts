@@ -805,7 +805,7 @@ describe('Possessions — emplacement `{wildcard:\'arme\'}` (LDB 06 l.226-267, c
   });
 });
 
-describe('Magie mineure à la création (LDB 10 l.715) — BFM sorts inclus au Talent', () => {
+describe('Magie mineure à la création (LDB 10 l.711) — BFM sorts inclus au Talent', () => {
   /** Brouillon Sorcier valide (Niveau 1 : talent « Magie mineure » choisissable). */
   function sorcererDraft() {
     const base = withCareer(readyDraft(), 'sorcier');
@@ -835,7 +835,7 @@ describe('Magie mineure à la création (LDB 10 l.715) — BFM sorts inclus au T
     expect(hero.xp).toBe(xpTotal(d, cat)); // rien payé
   });
 
-  it('quota du brouillon = quota du héros bâti, sous chaque signe astral (ADE II 18 l.11 ; LDB 10 l.715)', () => {
+  it('quota du brouillon = quota du héros bâti, sous chaque signe astral (ADE II 18 l.11 ; LDB 10 l.711)', () => {
     for (const { id } of stars) for (let fm = 0; fm < 10; fm++) {
       const d = { ...withStar(sorcererDraft(), id), charAdvancesAlloc: { 'force-mentale': fm } };
       const hero = buildHero({ ...d, sortsChoisis: [...choixDeSortsDuBrouillon(d, cat)[0].offerts] }, idsDeTest, 'h-petty', cat);

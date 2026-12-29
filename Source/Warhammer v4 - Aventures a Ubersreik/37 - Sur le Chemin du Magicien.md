@@ -23,9 +23,7 @@ Les deux chasseurs de primes guettent Hannah Baumann, mais leurs compétences m�
 
 #### **Jannik, rôdeur morose**
 
-Homme grand et barbu faisant plus que ses 26 ans, Jannik est maussade dans ses bons jours. Et ce n'est pas un bon jour. Il a voyagé avec Ingrid depuis Altdorf pour
-
-capturer Hannah Baumann. Mais sa jeune collègue chasseur de primes commence à l'agacer. Il ne lui fait pas confiance pour surveiller l'apothicaire seule, non pas qu'il craigne qu'elle cherche à le doubler pour toucher la prime, mais parce qu'il pense qu'elle est immature et incompétente. En vérité, Jannik n'est pas le grand chasseur de primes qu'il prétend être, et s'inquiète à l'idée qu'Ingrid s'en aperçoive.
+Homme grand et barbu faisant plus que ses 26 ans, Jannik est maussade dans ses bons jours. Et ce n'est pas un bon jour. Il a voyagé avec Ingrid depuis Altdorf pour capturer Hannah Baumann. Mais sa jeune collègue chasseur de primes commence à l'agacer. Il ne lui fait pas confiance pour surveiller l'apothicaire seule, non pas qu'il craigne qu'elle cherche à le doubler pour toucher la prime, mais parce qu'il pense qu'elle est immature et incompétente. En vérité, Jannik n'est pas le grand chasseur de primes qu'il prétend être, et s'inquiète à l'idée qu'Ingrid s'en aperçoive.
 
 JANNIK FANGER - CHASSEUR DE PRIMES (ARGENT 3)
 
@@ -54,9 +52,7 @@ JANNIK FANGER - CHASSEUR DE PRIMES (ARGENT 3)
 
 Intuition 43, Perception 42, Ragot 51 **Traits :** Armure 1, Arme (épée) +7
 
-**Équipement :** 4 pistoles, 7 sous, une armure de cuir, une corde, une épée, un mandat d'arrestation au nom
-
-d'Hannah Baumann
+**Équipement :** 4 pistoles, 7 sous, une armure de cuir, une corde, une épée, un mandat d'arrestation au nom d'Hannah Baumann
 
 #### **Les gamins**
 

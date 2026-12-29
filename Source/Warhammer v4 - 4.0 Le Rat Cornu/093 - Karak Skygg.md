@@ -89,6 +89,4 @@ Il a pour mission de voler les recherches de Maliss et d'empêcher le canon bris
 
 Morsure +5, Venin (Complexe)
 
-**Possessions :** divers outils, solvants et dispositifs
-
-convenant à un maître espion
+**Possessions :** divers outils, solvants et dispositifs convenant à un maître espion

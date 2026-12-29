@@ -1,8 +1,8 @@
 /** Les clauses qu'un seul Sort porte, jouées au point que lit chaque règle : mutation tirée selon l'espèce, Détermination qui
  *  paie un choix, fuite sans riposte, aura des Engagés, Vision nocturne doublée, soin doublé, Talent ouvert à la Carrière,
  *  Caractéristiques copiées face à la cible, direction révélée.
- *  LDB 19 l.76-83 ; EDOC 104 l.39 ; AA 40 l.45 ; LDB 48 l.530 ; MSRC 61 l.27 ; VDM 11 l.27 ; LDB 42 l.86 ;
- *  DSLF 022 l.37 ; LDB 47 l.241-247 ; RM 48 l.315 */
+ *  LDB 19 l.76-83 ; EDOC 104 l.39 ; AA 40 l.45 ; LDB 48 l.528 ; MSRC 61 l.27 ; VDM 11 l.27 ; LDB 42 l.86 ;
+ *  DSLF 022 l.37 ; LDB 47 l.239-245 ; RM 48 l.315 */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { imposerLesD100 } from './battleRng.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -141,7 +141,7 @@ describe('`fuiteSansRiposte` (AA 40 l.45)', () => {
   });
 });
 
-describe('`aura` aux `engages` (LDB 48 l.530)', () => {
+describe('`aura` aux `engages` (LDB 48 l.528)', () => {
   it('ne touche que l’adversaire Engagé du porteur', () => {
     const banc = ouvrirLeBanc();
     const a = (id: string, kind: 'heros' | 'ennemi', x: number, engagedWith: string[] = []) => combattantDeTest({ id, kind, pos: { x, y: 5 }, engagedWith });
@@ -221,7 +221,7 @@ describe('`copierCaracteristique.contre` (DSLF 022 l.37)', () => {
   });
 });
 
-describe('`reveler` une direction (LDB 47 l.241-247 ; RM 48 l.315)', () => {
+describe('`reveler` une direction (LDB 47 l.239-245 ; RM 48 l.315)', () => {
   const dites = (scene: object, vers: 'nord' | 'cible', posDeLaCible?: { x: number; y: number }) => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());

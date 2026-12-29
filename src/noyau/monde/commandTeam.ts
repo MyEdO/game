@@ -64,7 +64,7 @@ export function servesTeamWeapon(c: Combatant): boolean {
 export function alliesAPorteeDeVoix(scene: Scene | null, chef: Combatant, combatants: readonly Combatant[]): Combatant[] {
   if (!chef.pos) return [];
   const { voit, oeil } = scene && effetActif(chef, 'ordre-a-vue') ? { voit: makeLosMemo(scene).clear, oeil: pointDeVueDe(chef, chef.pos) } : {};
-  if (!voit && sansVoix(chef, catalogueDuProcessus())) return []; // ZI 49 l.45
+  if (!voit && sansVoix(chef, catalogueDuProcessus())) return []; // ZI 49 l.43
   const atteint = (c: Combatant): boolean => (scene && voit && oeil ? !!c.pos && cibleDegagee(scene, oeil, c, voit) : withinVoice(scene, chef, c));
   return combatants.filter((c) => c.id !== chef.id && campOf(c) === campOf(chef) && !isInanimate(c) && !isOutOfAction(c) && atteint(c));
 }
@@ -105,7 +105,7 @@ const COMMANDANT_D_EQUIPE: CapaciteDeChef = {
 
 type ChefDeGuerre = NonNullable<EntreeDuDataset<'talents'>['chefDeGuerre']>;
 
-/** Le Chef de guerre de la forme `forme` que porte un Talent de `c`, ce Talent et son Niveau. CRB 021 l.720 ; LDB 10 l.1085 */
+/** Le Chef de guerre de la forme `forme` que porte un Talent de `c`, ce Talent et son Niveau. CRB 021 l.720 ; LDB 10 l.1081 */
 export function chefDeGuerreDe<K extends 'resiste' | 'niveauAuDR'>(c: Combatant, cat: Catalogue, forme: K) {
   for (const t of effectiveTalents(c, cat)) {
     const talent = entreeDe('talents', t.talentId, cat);
@@ -126,7 +126,7 @@ const CHEF_DE_GUERRE: CapaciteDeChef = {
 
 /** Le DR que prête à `allie` le plus haut Chef de guerre de son camp qu'il voit, en action, au Test de la seule
  *  Caractéristique `niveauAuDR` de sa forme : son Niveau, au nom de son Talent, tant que `allie` ne l'a pas pris ce Round
- *  (`chefDeGuerreRound`) ; `undefined` sinon. LDB 10 l.1085 ; maison de Seigneur de guerre. PURE. */
+ *  (`chefDeGuerreRound`) ; `undefined` sinon. LDB 10 l.1081 ; maison de Seigneur de guerre. PURE. */
 export function drDuChefDeGuerreEnVue(battle: BattleState, scene: Scene | null, voile: VoileDeVue, allie: Combatant, test: SujetContextualise, cat: Catalogue): LigneDeDR | undefined {
   if (!scene || test.skill || !test.characteristic || allie.chefDeGuerreRound === battle.round) return undefined;
   const prets = [...sourcesEnVue(battle, scene, voile, allie, (s) => campOf(s) === campOf(allie) && !isOutOfAction(s, cat), cat)]

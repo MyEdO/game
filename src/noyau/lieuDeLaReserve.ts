@@ -241,7 +241,7 @@ export function membresALaSceneDuGroupe(s: Jeu & CatalogueDeLaPartie): MembreLog
 }
 
 /** Les membres de la réserve suivie, et les bêtes et serviteurs hors du groupe, qui partagent un lieu à la minute courante, par lieu : la
- *  scène de leur établissement, sinon leur nœud, et, non logés, la compagnie au monde qu'ils suivent. LDB 20 l.205-206 ;
+ *  scène de leur établissement, sinon leur nœud, et, non logés, la compagnie au monde qu'ils suivent. LDB 20 l.199-200 ;
  *  MyEdO/game#5315 ; #7726 */
 export function membresAuMemeLieu(s: Jeu & CatalogueDeLaPartie): Combatant[][] {
   const reserve = reserveSoumiseALEntretien(s);

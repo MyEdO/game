@@ -152,9 +152,9 @@ Si les Personnages interrogent le cavalier sur l'identité de l'agent de Gausser
 |-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|
 | 4   | 50  | 40  | 45  | 30  | 30  | 45  | 30  | 30  | 30  | 30  | 13  |
 
-**Compétences :** Calme 40, Chevaucher (Cheval) 60, Corps à corps (Base) 65, Emprise sur les animaux 40, Langue (Bataille) 40, Perception 45, Projectiles (Poudre noire) 45, Résistance 45, Soin aux animaux 40, Survie en
+**Compétences :** Calme 40, Chevaucher (Cheval) 60, Corps à corps (Base) 65, Emprise sur les animaux 40, Langue (Bataille) 40, Perception 45, Projectiles (Poudre noire) 45, Résistance 45, Soin aux animaux 40, Survie en extérieur 40
 
-extérieur 40 **Talents :** Cavalier émérite, Guerrier né
+**Talents :** Cavalier émérite, Guerrier né
 
 **Traits :** À distance (Pistolet) +8 (20), Arme (Arme simple)
 

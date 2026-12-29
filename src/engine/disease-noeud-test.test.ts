@@ -1,5 +1,5 @@
 import { enJours, auxDes, tickDisease } from './maladie.testkit';
-/** LDB 20 l.145, l.212-215 ; EDOC 052 l.57-61 ; #1657 B2b */
+/** LDB 20 l.139, l.206-209 ; EDOC 052 l.57-61 ; #1657 B2b */
 import { describe, it, expect } from 'vitest';
 import type { z } from 'zod';
 import type { Difficulty } from './types';
@@ -119,7 +119,7 @@ describe('schéma des nœuds de cycle de maladie', () => {
       parserSousCatalogue(passifsDe(mecaniqueDe({ 'charMod.min': 'admis' }).gameOp), [suspension], avecTalent).success,
     ]).toEqual([true, false, false]);
   });
-  it('le Test à la fin d’un symptôme admet un `si` dans son échec, refuse la réussite peuplée et tout Test ou choix imbriqué (LDB 20 l.163)', () => {
+  it('le Test à la fin d’un symptôme admet un `si` dans son échec, refuse la réussite peuplée et tout Test ou choix imbriqué (LDB 20 l.157)', () => {
     const branche = effet({ op: 'kill' });
     const aLaTete = { kind: 'si', condition: { kind: 'location', is: 'tete' }, alors: branche };
     const fin = (n: object) => parserSousCatalogue(schemaDesSymptomes, [{ ...symptome, aLaFin: { ...symptome.onTick.test, ...n } }], cat);
@@ -136,7 +136,7 @@ describe('schéma des nœuds de cycle de maladie', () => {
   });
 });
 
-describe('la perte localisée d’un symptôme (LDB 20 l.176)', () => {
+describe('la perte localisée d’un symptôme (LDB 20 l.170)', () => {
   it.each(['aLaLocalisation', 'aLaPerte'])('%s admet l’op sans maladie, refuse un Test', (champ) => {
     const issues = (flow: object) => parserSousCatalogue(schemaDesSymptomes, [{ ...symptome, perteLocalisee: { test: noeud('difficile'), aLaPerte: effet(), [champ]: flow } }], cat).error?.issues;
     expect(issues(effet({ op: 'contractDisease', contraction: false }))).toBeUndefined();
@@ -144,7 +144,7 @@ describe('la perte localisée d’un symptôme (LDB 20 l.176)', () => {
   });
 });
 
-describe('la persistance d’un symptôme (LDB 20 l.200)', () => {
+describe('la persistance d’un symptôme (LDB 20 l.194)', () => {
   const persistance = (flow: object) => parserSousCatalogue(schemaDesSymptomes, [{ ...symptome, persistance: flow }], cat).error?.issues;
   it('admet un `si`, refuse un Test et une maladie hors du catalogue', () => {
     const auDR = { kind: 'si', condition: { kind: 'slThreshold', op: '<=', value: -2 }, alors: effet({ op: 'kill' }) };

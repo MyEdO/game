@@ -73,7 +73,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 39,
-      "note": "EDOC 056 l.9 ; LDB 08 l.1806"
+      "note": "EDOC 056 l.9 ; LDB 08 l.1766"
     },
     "relations": [
       {
@@ -107,7 +107,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 100,
-      "note": "LDB 08 l.2886 ; MSRC 43 l.5, l.7"
+      "note": "LDB 08 l.2816 ; MSRC 43 l.5, l.7"
     },
     "relations": [
       {
@@ -135,7 +135,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 134,
-      "note": "EDO 75 l.407, EDO 76 l.38, l.40 ; EDO 71 l.299, l.307 ; AU2 53 l.94 ; MSRC 43 l.7"
+      "note": "EDO 75 l.407, EDO 76 l.38, l.40 ; EDO 71 l.297, l.305 ; AU2 53 l.94 ; MSRC 43 l.7"
     },
     "relations": [
       {
@@ -182,7 +182,7 @@
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 101,
-      "note": "ACE 38 l.179 ; EDOC 091 l.5 ; ACE 86 l.5 ; MSRC 57 l.9"
+      "note": "ACE 38 l.177 ; EDOC 091 l.5 ; ACE 86 l.5 ; MSRC 57 l.9"
     },
     "relations": [
       {
@@ -213,7 +213,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 331,
-      "note": "LDB 83 l.11 ; LDB 08 l.1806 ; EDO 76 l.38 ; EDO 71 l.307 ; MSRC 59 l.5"
+      "note": "LDB 83 l.11 ; LDB 08 l.1766 ; EDO 76 l.38 ; EDO 71 l.305 ; MSRC 59 l.5"
     },
     "relations": [
       {
@@ -276,7 +276,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 103,
-      "note": "LDB 08 l.3073, l.1806 ; LDB 77 l.89"
+      "note": "LDB 08 l.2991, l.1766 ; LDB 77 l.87"
     },
     "relations": [
       {
@@ -333,7 +333,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 14,
-      "note": "ZI 07 l.55 ; LDB 08 l.1806, l.2886 ; EDO 76 l.38 ; EDO 71 l.299"
+      "note": "ZI 07 l.55 ; LDB 08 l.1766, l.2816 ; EDO 76 l.38 ; EDO 71 l.297"
     },
     "relations": [
       {

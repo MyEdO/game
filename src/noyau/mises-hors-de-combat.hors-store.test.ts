@@ -187,7 +187,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
     expectHorsDeCombatPar(E, H);
   });
 
-  it('le dé de la zone d’un sort tombe à sa porte à la fin du Round, l’auteur reste son lanceur. LDB 48 l.252', () => {
+  it('le dé de la zone d’un sort tombe à sa porte à la fin du Round, l’auteur reste son lanceur. LDB 48 l.250', () => {
     const { H, E } = duel('ennemi');
     E.wounds = blessuresDeBase(8, 8, E);
     g().battle!.zones = [{ label: 'Zone', tiles: [E.pos!], duration: { scale: 'rounds', left: 3 }, casterId: H.id, perRound: surLOccupant(

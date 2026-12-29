@@ -37,9 +37,7 @@ Les guerriers des clans à la solde de Claque-dents sont des vétérans aguerris
 
 **Compétences :** Calme 35, Corps à corps (Arme d'hast) 45, Esquive 45
 
-**Talents :** Combat instinctif, Coude-à-coude 2, Déterminé **Traits :** Arme (Lance) +7, Armure 4, Infecté, Vision
-
-nocturne
+**Talents :** Combat instinctif, Coude-à-coude 2, Déterminé **Traits :** Arme (Lance) +7, Armure 4, Infecté, Vision nocturne
 
 **Possessions :** armure de cuir, lance\*, bouclier
 

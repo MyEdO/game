@@ -54,13 +54,9 @@ Trappeur
 
 Projectiles (Arbalète), Ragot
 
-**Talents :** Combat déloyal, Marinier, Menaçant, Savoir-
+**Talents :** Combat déloyal, Marinier, Menaçant, Savoir-vivre (Criminels)
 
-vivre (Criminels)
-
-**Possessions :** arbalète et dix carreaux, bateau de transport,
-
-corde avec grappin
+**Possessions :** arbalète et dix carreaux, bateau de transport, corde avec grappin
 
 #### ④ **Capitaine pirate – Argent 2**
 

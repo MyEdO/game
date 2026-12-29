@@ -88,7 +88,7 @@ const duree = { ...haine, durationHours: 2 };
 const resistance = { skill: { id: 'calme' }, difficulty: 'accessible' };
 const effetDeSort = (op: unknown) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } });
 
-describe('champs RÉSERVÉS aux Sorts — `grantPsychTrait` envers, résistance, durée (VDM 63 l.77-80 ; #1463)', () => {
+describe('champs RÉSERVÉS aux Sorts — `grantPsychTrait` envers, résistance, durée (VDM 63 l.75-78 ; #1463)', () => {
   it('contrat positif : ADMIS dans les `effects` d’un Sort', () => {
     expect(parserSousCatalogue(noeud('spells.json', 'effects'), effetDeSort({ ...envers, resistanceSiAmis: resistance, durationHours: 2 }), catalogueDuProcessus()).success).toBe(true);
   });

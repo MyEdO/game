@@ -239,7 +239,7 @@ describe('l’achat de cargaison au port — Marchandage d’achat SURFACÉ par 
 /** Le Marchandage de cargaison courant joué au dé `d100` du marchandeur, la vente conclue ; rend la variation du prix. */
 const marchandeEtLit = (d100: number): number | null => marchanderEtLire(get, () => banc.reprendreLesEnAttente(), d100);
 
-describe('Marchandage portuaire et Négociateur (MDG 81 l.29/78 → LDB 59 l.43, LDB 10 l.818 ; arbitrage #2547)', () => {
+describe('Marchandage portuaire et Négociateur (MDG 81 l.29/78 → LDB 59 l.43, LDB 10 l.814 ; arbitrage #2547)', () => {
   beforeEach(() => setRule('test-bandes-auto', 'off'));
 
   it('achat : PJ Négociateur gagnant de 6 DR ou plus → remise de 30 %', () => {

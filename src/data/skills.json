@@ -1338,13 +1338,13 @@
         "source": {
           "book": "mort-sur-le-reik-compagnon",
           "page": 98,
-          "note": "MSRC 61 l.45"
+          "note": "MSRC 61 l.43"
         },
         "alsoIn": [
           {
             "book": "ennemi-dans-l-ombre-compagnon",
             "page": 77,
-            "note": "EDOC 098 l.37",
+            "note": "EDOC 098 l.35",
             "quote": "Langue (Langue obscure)"
           }
         ]
@@ -1686,7 +1686,7 @@
         "source": {
           "book": "aux-armes",
           "page": 10,
-          "note": "AA 10 l.64"
+          "note": "AA 10 l.62"
         }
       },
       {
@@ -1804,7 +1804,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre-compagnon",
           "page": 122,
-          "note": "EDOC 145 l.1042"
+          "note": "EDOC 145 l.1040"
         },
         "pool": false
       }
@@ -2205,7 +2205,7 @@
         "source": {
           "book": "aux-armes",
           "page": 18,
-          "note": "AA 10 l.358"
+          "note": "AA 10 l.352"
         }
       },
       {
@@ -2605,7 +2605,7 @@
         "source": {
           "book": "zoo-imperial",
           "page": 70,
-          "note": "ZI 33 l.55"
+          "note": "ZI 33 l.51"
         },
         "pool": false
       },
@@ -2691,7 +2691,7 @@
         "source": {
           "book": "livre-de-base",
           "page": 135,
-          "note": "LDB 10 l.239"
+          "note": "LDB 10 l.237"
         }
       },
       {
@@ -3101,7 +3101,7 @@
           {
             "book": "archives-de-l-empire-1",
             "page": 91,
-            "note": "ADE I 40 l.194",
+            "note": "ADE I 40 l.192",
             "quote": "Signes secrets (Ranger)"
           }
         ]
@@ -3148,7 +3148,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre",
           "page": 143,
-          "note": "EDO 77 l.58"
+          "note": "EDO 77 l.56"
         }
       },
       {

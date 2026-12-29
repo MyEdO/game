@@ -128,7 +128,7 @@ export const MODAL_DEFS = [
   //  l.25). Rencontre : `openEncounterPsych` à l'entrée de scène.)
   { key: 'cibleDeMonture', when: (s) => !!s.pendingMountTarget, owner: (s) => (s.battle ? s.battle.order[s.battle.turn] : undefined), auto: { mode: 'choice' }, covers: ['pendingMountTarget'], sortie: 'proprietaire' }, // l'attaquant actif qui a cliqué le couple
   // L'infirmerie cède le devant à une CASCADE en cours : le soin qu'elle ouvre s'y joue (`etapeDuSoin.ts`), comme le Test
-  // d'infection post-opératoire (LDB 10 l.184), et elle réapparaît à sa clôture.
+  // d'infection post-opératoire (LDB 10 l.182), et elle réapparaît à sa clôture.
   { key: 'infirmerie', when: (s) => !!s.medic && !s.pendingCascade, owner: () => '*', auto: { mode: 'never' }, covers: [], validation: 'proprietaire', sortie: 'proprietaire', sortieFermee: (s) => (soinEnCours(s) ? 'soinEnCours' : null) },
   // Repos (nuit) : chacun règle SES héros et se dit prêt, le siège du monde dort au quorum — modale chez tous.
   { key: 'repos', when: (s) => !!s.pendingRest, owner: () => '*', auto: { mode: 'never' }, covers: ['pendingRest'], validation: 'mondeAuQuorum', sortie: 'monde', sortieFermee: (s) => (s.pendingRest?.travelHalt ? 'halteDeVoyage' : null) },
@@ -155,7 +155,7 @@ export const MODAL_DEFS = [
     // `sieges.seatOwns` ; sinon le héros de l'étape.
     const cur = s.pendingCascade?.participants[s.pendingCascade.cursor];
     if (cur?.groupOwner && !cur.decideur) return '*';
-    // Le lanceur qui peut faire relancer ce jet le voit : à sa fenêtre si nul siège ne tient l'acteur, sinon à celle des deux. LDB 48 l.197
+    // Le lanceur qui peut faire relancer ce jet le voit : à sa fenêtre si nul siège ne tient l'acteur, sinon à celle des deux. LDB 48 l.195
     const partie = s as Jeu;
     const payeur = cur && payeurDeLEtape(partie, cur);
     if (payeur) return !tenuParUnHumain(partie, cur.actorId) ? payeur : siegeDe(partie, payeur) === siegeDe(partie, cur.actorId) ? cur.actorId : '*';

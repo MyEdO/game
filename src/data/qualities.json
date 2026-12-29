@@ -7922,7 +7922,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 113,
-      "note": "ZI 48 l.57-67, l.103"
+      "note": "ZI 48 l.55-65, l.101"
     },
     "confere": [
       {
@@ -7942,7 +7942,7 @@
         "brass": 0
       }
     },
-    "maison": "ZI 48 l.61, l.103 : une arme sans Encombrement se trempe dans un point de sang de dragon, à son prix."
+    "maison": "ZI 48 l.59, l.101 : une arme sans Encombrement se trempe dans un point de sang de dragon, à son prix."
   },
   {
     "id": "ecailles-de-leviathan",
@@ -7967,7 +7967,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 112,
-      "note": "ZI 48 l.13-23"
+      "note": "ZI 48 l.11-21"
     },
     "capabilities": {
       "encDelta": -1
@@ -7984,7 +7984,7 @@
         "crabe-prometheen"
       ]
     },
-    "maison": "ZI 48 l.23 : chaque pièce de plates pèse un point d’Encombrement de moins, sans descendre sous 0, et demande un point d’écailles au moins ; le livre n’imprime ni prix ni Disponibilité : ceux de la pièce ordinaire."
+    "maison": "ZI 48 l.21 : chaque pièce de plates pèse un point d’Encombrement de moins, sans descendre sous 0, et demande un point d’écailles au moins ; le livre n’imprime ni prix ni Disponibilité : ceux de la pièce ordinaire."
   },
   {
     "id": "meche-prise-de-force",
@@ -8009,7 +8009,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 116,
-      "note": "ZI 49 l.47"
+      "note": "ZI 49 l.45"
     },
     "passive": [
       {
@@ -8022,7 +8022,7 @@
       }
     ],
     "agit": "fourreau",
-    "maison": "ZI 49 l.47 : une mèche récoltée sur la dépouille d’une sirène est prise de force ; toute autre a été donnée."
+    "maison": "ZI 49 l.45 : une mèche récoltée sur la dépouille d’une sirène est prise de force ; toute autre a été donnée."
   },
   {
     "id": "ramure-prise-de-force",
@@ -8047,7 +8047,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 113,
-      "note": "ZI 48 l.49-53"
+      "note": "ZI 48 l.47-51"
     },
     "effects": [
       {
@@ -8090,7 +8090,7 @@
         }
       }
     ],
-    "maison": "ZI 48 l.53 : une ramure récoltée sur la dépouille d’un grand cerf est obtenue par la violence ; toute autre est une mue."
+    "maison": "ZI 48 l.51 : une ramure récoltée sur la dépouille d’un grand cerf est obtenue par la violence ; toute autre est une mue."
   },
   {
     "id": "brise-tibias",

@@ -1,7 +1,7 @@
 /**
  * Tout coup reçu passe par les défenses de sa victime : la manœuvre, la touche sans jet propre, l'aire d'un tir, le coup
- * qui atteint l'équipage d'une coque. LDB 85 l.98, l.170, l.278, l.318-320 ; LDB 47 l.24, l.410, l.509 ; LDB 62 l.252 ;
- * LDB 48 l.302 ; LDB 14 l.157 ; LDB 62 l.76 ; AA 49 l.17 ; ADE II 21 l.477 ; CRB 025 l.25 ; CRB 070 l.71 ;
+ * qui atteint l'équipage d'une coque. LDB 85 l.98, l.170, l.278, l.318-320 ; LDB 47 l.24, l.408, l.505 ; LDB 62 l.252 ;
+ * LDB 48 l.300 ; LDB 14 l.157 ; LDB 62 l.76 ; AA 49 l.17 ; ADE II 21 l.477 ; CRB 025 l.25 ; CRB 070 l.71 ;
  * CRB 086 l.212 ; MDG 68 l.20 ; #3263
  */
 import { issueDeMarge } from '../engine/issueDeTest';
@@ -153,7 +153,7 @@ describe('la manœuvre : la victime sauve avant tout effet (LDB 85 l.98, l.278, 
     return v;
   };
 
-  it('l’attribut de Domaine d’un Sort Souffle atteint chaque cible touchée, jamais celle qui esquive (LDB 48 l.302 ; CRB 070 l.71)', () => {
+  it('l’attribut de Domaine d’un Sort Souffle atteint chaque cible touchée, jamais celle qui esquive (LDB 48 l.300 ; CRB 070 l.71)', () => {
     const b = souffleLumineux(corps('v', 8));
     expect(aveugles(b), 'rien à l’Incantation').toEqual([false, false]);
     soufflerJusquAuBout(b, 99);
@@ -179,7 +179,7 @@ describe('la manœuvre : la victime sauve avant tout effet (LDB 85 l.98, l.278, 
     expect(aveugles(b)[0]).toBe(atteint);
   });
 
-  it.each([['sauve', 30, 0], ['rate', 31, 1]] as const)('Souffle d’un Sort contre la pierre d’obsidienne : %s au dé %i (LDB 47 l.509 ; ADE II 21 l.477)', (_nom, de, blesse) => {
+  it.each([['sauve', 30, 0], ['rate', 31, 1]] as const)('Souffle d’un Sort contre la pierre d’obsidienne : %s au dé %i (LDB 47 l.505 ; ADE II 21 l.477)', (_nom, de, blesse) => {
     const v = corps('v', 8, { items: [{ ...itemFromTrappingById('obsidienne-de-test', idsDeTest, undefined, undefined, CAT)!, uid: 'pierre', equipped: true }] });
     recomputeLoadout(v, CAT);
     const b = monter([corps('l', 5, { kind: 'ennemi', characteristics: { endurance: 60, 'capacite-de-tir': 100 } }), v]);
@@ -198,7 +198,7 @@ describe('la manœuvre : la victime sauve avant tout effet (LDB 85 l.98, l.278, 
     expect(etats(b, 'v').includes('assourdi')).toBe(!jetees.length);
   });
 
-  it.each([['magique', true, ['v:protection']], ['d’acier', false, []]] as const)('le Dôme contre une mêlée %s, venue du dehors (LDB 47 l.410)', (_nom, magic, jetees) => {
+  it.each([['magique', true, ['v:protection']], ['d’acier', false, []]] as const)('le Dôme contre une mêlée %s, venue du dehors (LDB 47 l.408)', (_nom, magic, jetees) => {
     const dome = [{ label: 'Dôme', bonus: 0, duration: { scale: 'permanent' }, domeWard: { radiusM: 2, ward: { id: 'protection', value: 6 } } }] as unknown as Combatant['activeEffects'];
     const b = monter([corps('l', 7, { kind: 'ennemi' }), corps('v', 8), corps('mage', 9, { activeEffects: dome })]);
     const { magic: _, ...def } = entreeDe('maneuvers', 'etreinte-glaciale', CAT)!;
@@ -341,7 +341,7 @@ describe('la bombe d’acide : ses Dégâts tirés sont ceux du coup déjà jug�
   });
 });
 
-describe('le rebond d’« Attaques en chaîne » est un autre coup (LDB 47 l.340 ; LDB 85 l.98 ; CRB 025 l.25)', () => {
+describe('le rebond d’« Attaques en chaîne » est un autre coup (LDB 47 l.338 ; LDB 85 l.98 ; CRB 025 l.25)', () => {
   const CHAINE = sortDeTest('chaine-de-fixture', { missile: true, damage: 8, effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [
     { op: 'chain', when: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 0 }, dansLaPortee: true, maxBounces: 3, hopM: 6 },
   ] } }] } } as Partial<SpellData>) as SpellData;

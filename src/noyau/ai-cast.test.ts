@@ -200,7 +200,7 @@ describe('chooseEnemyAction — sorts (énumération op-driven)', () => {
   });
 
   // La préparation d'une zone se pèse comme son lancer : ce qu'elle fait aux adversaires, moins ce qu'elle fait aux siens. #4996
-  describe('Explosion, seule au grimoire d’un lanceur au contact (LDB 47 l.443)', () => {
+  describe('Explosion, seule au grimoire d’un lanceur au contact (LDB 47 l.441)', () => {
     const explosion = (champs: Partial<CastableSpell>) => castable({ id: 'explosion', data: findSpellById('explosion')!, shape: { area: { kind: 'disque', rayon: 1 } }, range: 20, ...champs });
     const choix = (siens: Combatant[], champs: Partial<CastableSpell>) => {
       const e = mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [], characteristics: { 'force-mentale': 60 } as never });

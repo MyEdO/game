@@ -83,9 +83,9 @@ L’allure d’un Round est la distance parcourue, 1 M valant 2 yards par Tour (
 
 - En mêlée, un char à l’arrêt est touché d’office ; en mouvement, ou pour un point précis, l’attaque est une attaque ciblée à −20 (l.49).
 - Le conducteur d’un char en mouvement attaqué en mêlée peut opposer sa **Conduite d’attelage** (l.49), comme à EDOC 047 l.5 et AA 77 l.5 ; à l’arrêt, non.
-- À distance, l’attaque suit la règle ordinaire ; un char est en général de Taille *Grande* (+20). Les traits abîment peu bois et toile ; une attaque ciblée sur une pièce fragile peut en déclencher l’effet, au MJ (AA 76 l.44).
-- Un véhicule n’a pas de Blessure critique : une attaque ciblée sur un lieu, qui y obtient un Critique, en produit l’effet ; en mouvement, le conducteur passe aussi un Test de manœuvre **Difficile (−20)** (AA 76 l.48).
-- **Plate-forme** : un trou, et la moitié des Dégâts à un passager au hasard (AA 76 l.52). **Harnais** : −4 DR à la Conduite d’attelage (l.56). **Roues** : plus d’avance avant réparation ; en mouvement, c’est un renversement (l.60).
+- À distance, l’attaque suit la règle ordinaire ; un char est en général de Taille *Grande* (+20). Les traits abîment peu bois et toile ; une attaque ciblée sur une pièce fragile peut en déclencher l’effet, au MJ (AA 76 l.42).
+- Un véhicule n’a pas de Blessure critique : une attaque ciblée sur un lieu, qui y obtient un Critique, en produit l’effet ; en mouvement, le conducteur passe aussi un Test de manœuvre **Difficile (−20)** (AA 76 l.46).
+- **Plate-forme** : un trou, et la moitié des Dégâts à un passager au hasard (AA 76 l.50). **Harnais** : −4 DR à la Conduite d’attelage (l.56). **Roues** : plus d’avance avant réparation ; en mouvement, c’est un renversement (l.60).
 
 > **Verbatim** (`SWC 05 l.49`) : « melee attacks made against a stationary chariot automatically hit. If the chariot is moving, or a creature wishes to attack a specific, difficult-to-hit spot, count the attack as a Called Shot at –20. »
 > **Verbatim** (`SWC 05 l.55`) : « if the vehicle is in motion when a Critical Hit is suffered, the driver must make a **Hard (–20) Manoeuvre** Test to retain control. »

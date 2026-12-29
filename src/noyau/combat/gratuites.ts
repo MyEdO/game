@@ -213,7 +213,7 @@ export function jouerLesAttaquesDuDebutDeRound(get: Get, set: SetFn): void {
  * Engagés (`adversairesEngages`), sauf d'un fuyard qui part sans riposte (`fuitSansRiposte`), puis, sous `fuiteDuCRB`, la poursuite : chaque adversaire Engagé
  * qui a le Momentum joue son créneau (`creneauDeFuite`), le joueur choisit pour le sien, l'IA frappe, puis le fuyard gagne
  * ses États Brisés et part (`completeFlee`) ; le fuyard tombé, tout s'arrête. Rend
- * `false` hors de la Fuite du CRB. LDB 15 l.63 ; CRB 035 l.57 ; ZI 44 l.57 ; AA 40 l.45
+ * `false` hors de la Fuite du CRB. LDB 15 l.63 ; CRB 035 l.57 ; ZI 44 l.55 ; AA 40 l.45
  */
 export function fuirDevant(get: Get, set: SetFn, mover: Combatant, foe: Combatant): boolean {
   const cat = get().catalogue;
@@ -263,13 +263,13 @@ export function faireAttaquerLaMonture(get: Get, actor: Combatant): boolean {
 //    `onCharged`) : op `grantFreeAttack{when:'immediate'}` portée en DONNÉE par le talent. Résolution
 //    INSTANTANÉE (motif aiAvailableFreeAttack — pas de modale), arme désignée par `op.weapon`, Action PRÉSERVÉE. La frappe est
 //    OUVERTE par `accorderLAttaqueGratuite` que `runCombatFlow` appelle sur le `effet`/`grantFreeAttack` — un
-//    éventuel jet préalable (Frappe réactive : Test d'Initiative LDB 10 l.496-500) est un nœud Flow
+//    éventuel jet préalable (Frappe réactive : Test d'Initiative LDB 10 l.494-498) est un nœud Flow
 //    `test` EN AMONT (cadence-aware : héros manuel = jet influençable ; ennemi/auto = inline). ──
 
 /** `actor` peut-il se voir offrir l'attaque gratuite `op` contre `fa.targetId` : plafond /Round (`fa.cap` = niveau, via
  *  `freeAttacksThisRound[fa.key]`), 1× par chargeur, l'attaque que rien n'interdit (`refusDAttaquer`, `armeDeLAutreMain`), sur qui il n'est pas détourné (`refusDuDetourne`), et payable à son prix (`attaquePayable`).
  *  Prédicat unique de l'offre (`resolveFreeAttacks`, la Fuite) et de la frappe (`applyTalentFreeAttack`).
- *  CRB 021 l.294 ; LDB 10 l.78 ; LDB 10 l.500 ; CRB 037 l.21 ; CRB 036 l.209 ; DPG 21 l.99 */
+ *  CRB 021 l.294 ; LDB 10 l.78 ; LDB 10 l.498 ; CRB 037 l.21 ; CRB 036 l.209 ; DPG 21 l.99 */
 export function attaqueGratuiteOffrable(get: Get, actor: Combatant, op: Extract<GameOp, { op: 'grantFreeAttack' }>, fa: FreeAttackFreeze): boolean {
   const uses = actor.freeAttacksThisRound ?? {};
   if (!fa.auGain && (uses[fa.key] ?? 0) >= fa.cap) return false;
@@ -291,7 +291,7 @@ const flowOffreUneAttaqueGratuite = (get: Get, actor: Combatant, flow: Flow, fa:
 /** L'arme employée par `actor` contre `target` dans l'attaque gratuite `op`, sous son contexte (`weaponContextOf`) : celle que
  *  `op.weapon` désigne, `uid` d'abord, ou celle du catalogue qu'il nomme, tenue ou non ; la frappe `enCharge` la porte
  *  comme en Charge, son supplément s'y ajoute (`supplementDeLaFrappe`) ; `choc`, celle du véhicule `actor` (`armeDeChoc`) ; la frappe `nue` se teste sur
- *  la Caractéristique seule. LDB 10 l.500 ; SWC 05 ; TOS 28 l.73 ; TOS 29 ; HEPG 30 */
+ *  la Caractéristique seule. LDB 10 l.498 ; SWC 05 ; TOS 28 l.73 ; TOS 29 ; HEPG 30 */
 export function armeDeLaFrappeAccordee(get: Get, actor: Combatant, target: Combatant, op: Extract<GameOp, { op: 'grantFreeAttack' }>, uid?: string): Weapon | undefined {
   const { battle, scene, campaignNarratif, catalogue: cat } = get();
   if (op.weapon === 'choc') return armeDeChoc(get(), actor, target, cat);
@@ -331,7 +331,7 @@ export function direLeGeste(get: Get, set: SetFn, acteur: Combatant, entite: Eff
 
 /** Les attaques gratuites que `trigger` offre à `actor` contre `victim`, une à une : chacune se lit sur l'état que la précédente a
  *  laissé, et la file s'arrête au premier coup ouvert (#1858). L'IA n'en a aucune contre qui le dieu d'`actor` protège (`enfreint`).
- *  LDB 10 l.500 ; LDB 40 l.25-31 */
+ *  LDB 10 l.498 ; LDB 40 l.25-31 */
 function* attaquesGratuitesOffertes(
   get: Get, actor: Combatant, trigger: DeclencheurDAttaqueGratuite, victim: Combatant | undefined,
   ctx: Pick<TriggerCtx, 'weapon' | 'attackType' | 'conditionName' | 'origine'> = {},
@@ -361,7 +361,7 @@ function* attaquesGratuitesOffertes(
  *  (`applyTriggeredEffects`). Chaque Flow est JOUÉ ENTIER par `runCombatFlow` (nœud `choix`/`test`
  *  cadence-aware, `effet`/`grantFreeAttack` qui ouvre la frappe), aux cibles de la MÊME enveloppe que le bus
  *  (`ciblesDeLEffet`). `ctx` = le contexte de l'événement (arme de la touche, type d'attaque). Vaut héros
- *  ET IA. Rend le nombre de Flows joués. LDB 10 l.500 */
+ *  ET IA. Rend le nombre de Flows joués. LDB 10 l.498 */
 export function resolveFreeAttacks(
   get: Get, set: SetFn, actor: Combatant, trigger: DeclencheurDAttaqueGratuite, victim: Combatant | undefined,
   ctx: Pick<TriggerCtx, 'weapon' | 'attackType' | 'conditionName' | 'origine'> = {},
@@ -570,7 +570,7 @@ export function servirLeTir(get: Get, set: SetFn, tireur: Combatant, weapon: Wea
   return { firedAmmo, ...(ciblesPayees !== undefined ? { ciblesPayees } : {}) };
 }
 
-/** Achève l'`offre` de manœuvre que `attaquant` vient de jouer, et joue sur lui le Flow qui la suit. ZI 47 l.185 */
+/** Achève l'`offre` de manœuvre que `attaquant` vient de jouer, et joue sur lui le Flow qui la suit. ZI 47 l.183 */
 export function suivreLaManoeuvreOfferte(get: Get, set: SetFn, attaquant: Combatant, offre: ActiveEffect): void {
   const lignes: Applique = [];
   removeActiveEffects(attaquant, (e) => e === offre, lignes, get().catalogue);
@@ -643,7 +643,7 @@ export function declarerLaCharge(get: Get, set: SetFn, chargeur: Combatant, cibl
 }
 
 /** `charge` est Chargé par `chargeur` (LDB 15 l.35) : l'événement `onCharged` part UNE fois — le bus
- *  pour ses effets, `resolveFreeAttacks` pour ses attaques gratuites, AVANT l'attaque du chargeur (LDB 10 l.500), et après
+ *  pour ses effets, `resolveFreeAttacks` pour ses attaques gratuites, AVANT l'attaque du chargeur (LDB 10 l.498), et après
  *  les Tests de ceux qu'il approche (LDB 21 l.27).
  *  Rend `true` si au moins un effet ou une attaque gratuite a été exercé. */
 export function subirLaCharge(get: Get, set: SetFn, charge: Combatant, chargeur: Combatant): boolean {

@@ -721,7 +721,7 @@ describe('findCritEntrySuffered — UNE boucle sur les documents (id subi → en
   });
 });
 
-describe('CriticalResolved.naturel : le dé du tableau, avant le modificateur de sévérité (LDB 10 l.773 ; #1595 c.6227274650 Q3)', () => {
+describe('CriticalResolved.naturel : le dé du tableau, avant le modificateur de sévérité (LDB 10 l.769 ; #1595 c.6227274650 Q3)', () => {
   it('le naturel se tire au dé que porte le tableau de la localisation (LDB 18 l.53 ; AA 45 l.11 ; #1667)', () => {
     setEnTete('aaCriticalsCorps', [{ ancetre: '[criticals-aa-corps]', champ: 'die', valeur: { n: 1, sides: 10 } }]);
     try {

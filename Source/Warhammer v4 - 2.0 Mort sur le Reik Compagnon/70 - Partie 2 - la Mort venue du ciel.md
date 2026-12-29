@@ -1,4 +1,4 @@
-*Pages PDF 117-119*
+*Pages PDF 117-118*
 
 ### <span id="page-116-0" data-folio="117"></span>**PARTIE 2 : LA MORT VENUE DU CIEL**
 
@@ -38,7 +38,7 @@ Les deux frères sont bouleversés par la mort de leur mentor et père spirituel
 
 #### **Une déclaration**
 
-Environ une heure après la mort du père Marcus, les trois charognards refont leur apparition. Rasant la cime des arbres, ils survolent le bateau à pleine vitesse, manquant de peu le sommet du mât. L'un d'entre eux fait tomber sur le pont un objet de la taille d'une pomme de terre, auquel est attaché un ruban rouge. Il s'agit d'un gros galet (il faut réussir un Test de **Dextérité Accessible (+20)** pour attraper la pierre au vol, ou
+Environ une heure après la mort du père Marcus, les trois charognards refont leur apparition. Rasant la cime des arbres, ils survolent le bateau à pleine vitesse, manquant de peu le sommet du mât. L'un d'entre eux fait tomber sur le pont un objet de la taille d'une pomme de terre, auquel est attaché un ruban rouge. Il s'agit d'un gros galet (il faut réussir un Test de **Dextérité Accessible (+20)** pour attraper la pierre au vol, ou subir, en cas d'échec, 1 Blessure par Degré d'échec) et sur le ruban qui y est attaché, un message est rédigé en grosses lettres noires : AINSI PÉRISSENT CEUX QUI CONTRARIENT LE SEIGNEUR DES TOMBES. Ni les Personnages, ni les moines survivants ne savent ce que tout cela signifie.
 
 ### QUE S'EST-IL PASSÉ ?
 
@@ -51,5 +51,3 @@ Il lui fallut plusieurs semaines pour parvenir à maîtriser les charognards, ma
 Alors qu'il faisait du repérage à l'extérieur du monastère sous couvert d'un déguisement, tandis que ses charognards étaient bien cachés dans la forêt, Gräber reçut un nouveau signe de la faveur que les puissances des ténèbres lui avaient sans doute accordée : le père Marcus, son ennemi juré, partait en voyage, seul et sans protection, à l'exception de deux moines novices. Bien que Gräber eût préféré attaquer le monastère avec une armée de morts, comme Kemmler l'avait fait à La Maisontaal, il savait qu'il n'était pas encore assez puissant ; mais l'opportunité de tuer le père Marcus était un cadeau qu'il ne pouvait refuser. Il suivit alors les trois moines, tout en restant à distance, et il les vit monter à bord d'une barge à destination d'Altdorf : il se mit alors à filer le bateau depuis la berge, prenant soin de rester caché, et attendit le bon moment. Quand le père Marcus monta sur le pont, à découvert, il ordonna à ses charognards d'attaquer.
 
 AINSI PÉRISSENT CEUX QUI CONTRARIENT LE SEIGNEUR DES TOMBES
-
-<span id="page-118-0" data-folio="119"></span>subir, en cas d'échec, 1 Blessure par Degré d'échec) et sur le ruban qui y est attaché, un message est rédigé en grosses lettres noires : AINSI PÉRISSENT CEUX QUI CONTRARIENT LE SEIGNEUR DES TOMBES. Ni les Personnages, ni les moines survivants ne savent ce que tout cela signifie.

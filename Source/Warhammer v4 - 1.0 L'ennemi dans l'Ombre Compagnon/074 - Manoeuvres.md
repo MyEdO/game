@@ -8,9 +8,7 @@ De nombreux ouvriers travaillent en « clique » de 4 à 12 personnes, dirigées
 
 ### **Albert Pförtner**
 
-L'ami de beaucoup de personnes, l'associé de beaucoup d'autres, mais l'ennemi d'aucune... de celles qui respirent encore, bien sûr. Pförtner est une véritable montagne de muscles, un ogre en miniature, avec un sourire facile et un visage couturé de cicatrices témoignant d'une longue histoire de violentes bagarres. Considéré sur les quais comme quelqu'un à ne pas
-
-croiser et réputé être un homme « qui fera ce qu'il faut si vous payez ce qu'il faut », Pförtner a un « accord » avec le Guet : ils ne voient rien, tant qu'il s'assure qu'il n'y a rien à regarder de trop près. Que ce soit de la contrebande, des coups ou autre chose, Pförtner touche à tout, moyennant finance.
+L'ami de beaucoup de personnes, l'associé de beaucoup d'autres, mais l'ennemi d'aucune... de celles qui respirent encore, bien sûr. Pförtner est une véritable montagne de muscles, un ogre en miniature, avec un sourire facile et un visage couturé de cicatrices témoignant d'une longue histoire de violentes bagarres. Considéré sur les quais comme quelqu'un à ne pas croiser et réputé être un homme « qui fera ce qu'il faut si vous payez ce qu'il faut », Pförtner a un « accord » avec le Guet : ils ne voient rien, tant qu'il s'assure qu'il n'y a rien à regarder de trop près. Que ce soit de la contrebande, des coups ou autre chose, Pförtner touche à tout, moyennant finance.
 
 | ALBERT PFÖRTNER - DÉBARDEUR HUMAIN (ARGENT 1) |
 |-----------------------------------------------|

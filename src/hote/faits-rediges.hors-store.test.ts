@@ -100,7 +100,7 @@ const PHRASES: [FaitApplique, string, string?][] = [
   // LDB 14 l.177 ; AA 69 l.19
   [{ genre: 'monture', ...sur, monture: { id: 'cheval', nom: fixtureText('Destrier') }, valeur: 1 }, 'Cobaye enfourche Destrier.'],
   [{ genre: 'monture', ...sur, monture: { id: 'cheval', nom: fixtureText('Destrier') }, valeur: -1 }, 'Cobaye quitte sa monture (Destrier).'],
-  // EDOC 052 l.75 ; LDB 20 l.200
+  // EDOC 052 l.75 ; LDB 20 l.194
   [{ genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: 4 }, 'Cobaye : Rhume commun persiste (+4 jours).'],
   // MSRC 10 l.91
   [{ genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: -2 }, 'Cobaye : la durée de « Rhume commun » est réduite de 2 jours.'],
@@ -155,7 +155,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
     expect(redigerLEntree(fait({ genre: 'localisation', ...sur, valeur: 'tete' }))).toBeNull();
   });
 
-  // LDB 63 l.19, l.21 ; LDB 62 l.278 ; LDB 60 l.30 ; ADE II 21 l.45-52 ; ACE 93 l.29-42 ; LDB 10 l.336 ; LDB 59 l.41
+  // LDB 63 l.19, l.21 ; LDB 62 l.278 ; LDB 60 l.30 ; ADE II 21 l.45-52 ; ACE 93 l.29-42 ; LDB 10 l.334 ; LDB 59 l.41
   it('un fait d’objet se rédige par son changement, la pièce par sa Localisation, l’objet tenu par son nom de naissance ; intact ou imperdable, il le dit ; sauvé par son dé, aucune ligne ; ce que le héros apprend de l’objet, il le dit', () => {
     const banc = ouvrirLeBanc();
     const source = { book: 'livre-de-base', page: 1 } as const;
@@ -368,7 +368,7 @@ describe('la puce de ce qu’un héros apprend d’un objet (#6859)', () => {
   });
 });
 
-/** La fin et la prolongation d'un effet actif (#6926). LDB 47 l.311 */
+/** La fin et la prolongation d'un effet actif (#6926). LDB 47 l.309 */
 describe('l’hôte rédige la fin et la prolongation d’un effet actif (#6926)', () => {
   const effetActif = { entite: { kind: 'sort', id: 'sort-de-la-fixture-6926' }, libelle: fixtureText('Bénédiction (fixture)') } as const;
   it('C11 : chaque fait, sa phrase et son ton', () => {

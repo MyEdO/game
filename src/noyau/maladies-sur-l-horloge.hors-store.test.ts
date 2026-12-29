@@ -1,5 +1,5 @@
 /** Une maladie portée vit chaque minute de l'horloge une fois, et son cycle chaque minuit une fois, quel que soit le découpage du
- *  pas, en bataille comme hors d'elle. LDB 20 l.10-14, l.200, l.212 ; MSRC 55 l.76 ; MDG 75 l.19 ; EDOC 055 l.13 ; #7270 */
+ *  pas, en bataille comme hors d'elle. LDB 20 l.10-14, l.194, l.206 ; MSRC 55 l.74 ; MDG 75 l.19 ; EDOC 055 l.13 ; #7270 */
 import { describe, expect, it } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Coeur } from '../engine/modeleDeProgression';
@@ -190,7 +190,7 @@ describe.each(['4e', '5e'] as const)('hors de la compagnie du groupe, les Tests 
   }
 
   it.each((['réserviste', 'détenu'] as const).flatMap((ou) => [30, 360].flatMap((reste) => [1, 100].map((de) => ({ ou, reste, de })))))(
-    '$ou, Durée finie dans $reste min, dé à $de : l’issue du Test de fin reste écrite (LDB 20 l.200)', ({ ou, reste, de }) => {
+    '$ou, Durée finie dans $reste min, dé à $de : l’issue du Test de fin reste écrite (LDB 20 l.194)', ({ ou, reste, de }) => {
       const { b, lire } = ailleurs(ou, [active(cat, TENACE, reste)]);
       for (const vecues of [480, 490]) {
         lesDesA(200, de, () => b.getState().avancerLeTemps(vecues - (b.getState().gameTime - 23 * 60)));
@@ -203,14 +203,14 @@ describe.each(['4e', '5e'] as const)('hors de la compagnie du groupe, les Tests 
     },
   );
 
-  it.each(['réserviste', 'détenu'] as const)('%s, Blessé raté à minuit : la Blessure Purulente contractée reste portée (LDB 20 l.110)', (ou) => {
+  it.each(['réserviste', 'détenu'] as const)('%s, Blessé raté à minuit : la Blessure Purulente contractée reste portée (LDB 20 l.106)', (ou) => {
     const { b, lire } = ailleurs(ou, [active(cat, BLESSANTE, 30 * J)]);
     lesDesA(5, 100, () => b.getState().avancerLeTemps(120));
     expect(lire().diseases!.map((d) => d.id)).toEqual([BLESSANTE, 'blessure-purulente']);
   });
 });
 
-it('le Test de fin d’un symptôme s’ouvre au pas qui suit la fin de sa maladie, même la dernière (LDB 20 l.163)', () => {
+it('le Test de fin d’un symptôme s’ouvre au pas qui suit la fin de sa maladie, même la dernière (LDB 20 l.157)', () => {
   const cat = catalogueDe('4e');
   const { getState: get } = monter(cat, 600, heros('h', { diseases: [active(cat, PRURIGINEUSE, 30 * J)] }));
   cureDiseases(get().party[0], 1, undefined, undefined, cat);

@@ -27,7 +27,7 @@ import { adjacentAuMeneur } from './environnement';
  *  hors combat, le `groupe` du Test, par défaut le groupe engagé (`groupeEnJeu`), les bêtes nées en Personnage de ses
  *  membres qui agissent avec lui (`acteursEnJeu`), et celles qui l'assistent (`assistantsDe`), les employés de son
  *  Entreprise n'étant aucun acteur (`employesQuiAssistent`). LDB 12 l.187-196 ;
- *  ADE3 68 l.5 ; ADE3 71 l.11 ; VDM 12 l.153 ; PUR. */
+ *  ADE3 68 l.5 ; ADE3 71 l.11 ; VDM 12 l.151 ; PUR. */
 export function soutiensPossibles(s: EtatDeJeu, a: Combatant, sujet: SujetDuJet, groupe: readonly Combatant[] = groupeEnJeu(s)): readonly Combatant[] {
   if (s.battle && !s.battle.over) return acteursEnJeu(s).filter((c) => campOf(c) === campOf(a) && !c.dead);
   const nees = acteursEnJeu(s).filter((c) => {

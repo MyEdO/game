@@ -174,7 +174,7 @@ describe('Valeur de Calme : la valeur de Test, États compris (LDB 16 l.125)', (
   });
 });
 
-describe('Talent qui confère un Trait psy : même chemin que le Trait (LDB 10 l.548 ; LDB 21 l.39)', () => {
+describe('Talent qui confère un Trait psy : même chemin que le Trait (LDB 10 l.546 ; LDB 21 l.39)', () => {
   const porteur = (talents: Combatant['talents']): Combatant => combattantDeTest({ label: 'Porteur', talents });
   const orque = combattantDeTest({ id: 'orque', label: 'Orque', groups: ['peau-verte'] });
 

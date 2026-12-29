@@ -1,6 +1,6 @@
 /**
- * Sort Souffle et Vomi bileux : LDB 47 l.509 ; LDB 51 l.17 ; LDB 46 l.104 ; LDB 85 l.302, l.320-329, l.445 ;
- * LDB 10 l.1026 ; TT 10 l.169 ; EERC 024 l.33-37. La Maleflamme est l'entrée du registre ; les autres Types, sorts, manœuvres et Traits du livre sont des fixtures de même forme,
+ * Sort Souffle et Vomi bileux : LDB 47 l.505 ; LDB 51 l.17 ; LDB 46 l.104 ; LDB 85 l.302, l.320-329, l.445 ;
+ * LDB 10 l.1022 ; TT 10 l.169 ; EERC 024 l.33-37. La Maleflamme est l'entrée du registre ; les autres Types, sorts, manœuvres et Traits du livre sont des fixtures de même forme,
  * posées au catalogue du banc.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -141,7 +141,7 @@ const sousLeNi = (): EntreeDuJournal[] => [...entrees, ...get().battle!.log.map(
   .filter((e) => e.sorte === 'sansObjet' && 'motif' in e.raison && e.raison.motif === 'sortSousLeNi');
 const infecte = (id: string) => (relu(id).diseases ?? []).some((d) => d.id === 'infection-du-sang');
 
-describe('Sort Souffle — Projectile magique délivré par l’attaque de Souffle (LDB 47 l.509 ; LDB 51 l.17 ; LDB 46 l.104)', () => {
+describe('Sort Souffle — Projectile magique délivré par l’attaque de Souffle (LDB 47 l.505 ; LDB 51 l.17 ; LDB 46 l.104)', () => {
   beforeEach(() => setCadence('rapide'));
 
   it('chaque victime subit BE + DR tel qu’elle le subit + BFM, PA ignorés, Empoisonné (LDB 85 l.302)', () => {
@@ -189,7 +189,7 @@ describe('Sort Souffle — Projectile magique délivré par l’attaque de Souff
   });
 });
 
-describe('Flot de corruption — Infection du Sang (LDB 51 l.17 ; LDB 20 l.78-80)', () => {
+describe('Flot de corruption — Infection du Sang (LDB 51 l.17 ; LDB 20 l.74-76)', () => {
   beforeEach(() => setCadence('rapide'));
 
   it('le Sort du catalogue : Souffle opposé au Bonus d’Endurance et au DR, PA ignorés, Poison (LDB 51 l.17)', () => {

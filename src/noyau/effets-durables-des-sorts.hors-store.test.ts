@@ -1,7 +1,7 @@
 /**
  * Ce qu'un Sort laisse derrière lui : ses effets de déplacement, sa durée au calendrier, sa cadence sur qui n'est pas du
  * groupe, les malus restreints et durables qu'il pose, et qui peut le relancer ou le lever. LDB 46 l.122, l.163 ;
- * LDB 48 l.647 ; LDB 43 l.70 ; LDB 47 l.311 ; EDO 84 l.51-229 ; CRB 065 l.17 ; VDM 12 l.33
+ * LDB 48 l.645 ; LDB 43 l.70 ; LDB 47 l.309 ; EDO 84 l.51-229 ; CRB 065 l.17 ; VDM 12 l.33
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { findSpellById, type SpellData } from '../data';
@@ -71,7 +71,7 @@ const ctx = (plus: Partial<OpsCtx> = {}): OpsCtx => ({
 const poser = (c: Combatant, op: GameOp, plus?: Partial<OpsCtx>) => applyOps(c, [op], ctx(plus));
 const perdu = (id: string) => 1000 - lu(id).wounds.current;
 
-describe('`onDeplacement` : le porteur vient de se déplacer de lui-même (LDB 48 l.647)', () => {
+describe('`onDeplacement` : le porteur vient de se déplacer de lui-même (LDB 48 l.645)', () => {
   const EPINE = declenche('onDeplacement', effet('target', perte(7)));
   const loinDe = (c: Combatant) => { c.pos = { x: 10, y: 14 }; };
 
@@ -168,7 +168,7 @@ describe('la durée d’un Sort au calendrier (EDO 84 l.51-229)', () => {
   });
 });
 
-describe('l’horloge parcourt tout porteur d’un effet daté (LDB 47 l.311)', () => {
+describe('l’horloge parcourt tout porteur d’un effet daté (LDB 47 l.309)', () => {
   it('un ennemi hors du groupe perd ses Blessures chaque heure, son lanceur aucune', () => {
     poser(E, declenche('onHorloge', effet('target', perte(3)), { tousLes: { minutes: 60 } }), { defaultDurationRounds: undefined, defaultUntilTime: banc.getState().gameTime + 600 });
     banc.getState().avancerLHorloge(180);

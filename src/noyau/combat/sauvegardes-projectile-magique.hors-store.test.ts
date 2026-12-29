@@ -85,7 +85,7 @@ describe('LDB 85 l.98 — « après chaque coup reçu » : le Projectile magique
   });
 });
 
-describe('LDB 47 l.410 — le Dôme couvre contre les attaques MAGIQUES, et son Indice vient de la DONNÉE', () => {
+describe('LDB 47 l.408 — le Dôme couvre contre les attaques MAGIQUES, et son Indice vient de la DONNÉE', () => {
   it('Dôme d’Indice 1, lanceur DEHORS : le Projectile est dévié', () => {
     const warden = mk('heros', 'gardien', { pos: { x: 5, y: 5 }, activeEffects: dome(1) });
     const cible = mk('heros', 'couvert', { pos: { x: 6, y: 5 } });

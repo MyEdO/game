@@ -64,9 +64,9 @@ Taille (Minuscule), Vol 100 **Facultatif :** Taille (Très Petit)
 | M                                     | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 | 4                                     | 35 | 33 | 35 | 35 | 30 | 35 | 29  | 31  | 30 | 30  | 12 |
 
-**Compétences :** Athlétisme 40, Conduite d'attelage 40, Corps à corps (Base 40, Bagarre 40), Divertissement (Narration) 35, Marchandage 35, Ragot 35, Résistance 45, Résistance à l'alcool 45, Savoir (Région) 40, Soin aux
+**Compétences :** Athlétisme 40, Conduite d'attelage 40, Corps à corps (Base 40, Bagarre 40), Divertissement (Narration) 35, Marchandage 35, Ragot 35, Résistance 45, Résistance à l'alcool 45, Savoir (Région) 40, Soin aux animaux 35, Survie en extérieur 35
 
-animaux 35, Survie en extérieur 35 **Talents** : Brouet, Infatigable **Traits :** Arme (Fourche) +7 **Possessions :** fourche, pelle
+**Talents** : Brouet, Infatigable **Traits :** Arme (Fourche) +7 **Possessions :** fourche, pelle
 
 #### **Le fantôme de Brunhilde Gratten**
 

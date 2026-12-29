@@ -139,7 +139,7 @@ export function lirePlage(texte: string): Plage | undefined {
 }
 
 /** Indice par Localisation d'une parenthèse qui nomme des zones ou des pièces d'armure : chaque groupe
- *  prend l'Indice qui le suit (AA 70 l.48 ; MCLB 13 l.132), le dernier groupe sans Indice prend
+ *  prend l'Indice qui le suit (AA 70 l.46 ; MCLB 13 l.132), le dernier groupe sans Indice prend
  *  l'Indice imprimé hors de la parenthèse (PDT 51 l.61), et une Localisation que la parenthèse ne nomme
  *  pas n'a aucun PA. Un nom ni zone ni pièce, une Localisation qui reçoit deux Indices différents ou un
  *  groupe sans Indice rendent `undefined`. */
@@ -173,7 +173,7 @@ export function lireAspectIndice(texte: string): { aspect: string; indice: numbe
   return m ? { aspect: m[1], indice: Number(m[2]) } : undefined;
 }
 
-/** Indice relatif imprimé (« BF +4 », Middenheim 39 l.18 ; « BF +3 », VDM 12 l.121) : « B » suivi du sigle
+/** Indice relatif imprimé (« BF +4 », Middenheim 39 l.18 ; « BF +3 », VDM 12 l.119) : « B » suivi du sigle
  *  d'une Caractéristique, puis un nombre signé facultatif ; `undefined` sinon. */
 export function lireIndiceRelatif(texte: string, caracs: CaracDuSigle): IndiceRelatif | undefined {
   const m = /^B(\S+?)\s*(?:([+\-–−])\s*(\d+))?$/.exec(texte.trim());

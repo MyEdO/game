@@ -81,7 +81,7 @@
     "type": "tables",
     "kind": "tiree",
     "label": "Bête négligée — les suites",
-    "maison": "AA 66 l.9 annonce qu'une bête dont les soins sont négligés, après un premier Échec qui la laisse Exténuée, « va connaître des problèmes plus importants » — tomber malade, perdre un fer, attraper des parasites, les premier et dernier transmissibles au cavalier, ou s'enfuir — sans les chiffrer. Valeur maison (arbitrage du 2026-12-06 sur #6146, proposition jugée sur #6281), révisable : une bête négligée qui rate son Test de Résistance alors qu'elle est déjà Exténuée (EDOC 043 l.11) tire 1d10 ; 1-3 rien de plus ; 4-5 elle contracte la Vérole du Tanneur (LDB 20 l.108) et son propriétaire s'y expose (l.110) ; 6-7 elle perd un fer (EDOC 043 l.32) ; 8-9 elle attrape des Poux (MSR 53 l.17-25) et son propriétaire s'y expose ; 10 elle s'enfuit, son propriétaire la rattrape sur un Test de Dressage Accessible (+20) (LDB 22 l.24). Incubation de la bête instantanée, une exposition du propriétaire par tirage. Règle `entretien-des-animaux-suites`.",
+    "maison": "AA 66 l.9 annonce qu'une bête dont les soins sont négligés, après un premier Échec qui la laisse Exténuée, « va connaître des problèmes plus importants » — tomber malade, perdre un fer, attraper des parasites, les premier et dernier transmissibles au cavalier, ou s'enfuir — sans les chiffrer. Valeur maison (arbitrage du 2026-12-06 sur #6146, proposition jugée sur #6281), révisable : une bête négligée qui rate son Test de Résistance alors qu'elle est déjà Exténuée (EDOC 043 l.11) tire 1d10 ; 1-3 rien de plus ; 4-5 elle contracte la Vérole du Tanneur (LDB 20 l.104) et son propriétaire s'y expose (l.106) ; 6-7 elle perd un fer (EDOC 043 l.32) ; 8-9 elle attrape des Poux (MSR 53 l.17-25) et son propriétaire s'y expose ; 10 elle s'enfuit, son propriétaire la rattrape sur un Test de Dressage Accessible (+20) (LDB 22 l.24). Incubation de la bête instantanée, une exposition du propriétaire par tirage. Règle `entretien-des-animaux-suites`.",
     "source": {
       "book": "aux-armes",
       "page": 105,
@@ -1543,7 +1543,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 214,
-      "note": "VDM 96 l.77"
+      "note": "VDM 96 l.75"
     },
     "entries": [
       {
@@ -1749,7 +1749,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 214,
-      "note": "VDM 96 l.101"
+      "note": "VDM 96 l.99"
     },
     "entries": [
       {
@@ -3118,7 +3118,7 @@
     "type": "tables",
     "kind": "tiree",
     "label": "Maladie des coups-de-poing maudits (VDM)",
-    "maison": "VDM 78 l.143 : les maladies de cette malédiction « se résorbent dans les 24 heures, après que le Personnage ait eu au moins une interaction sociale gênante ». Valeur maison, révisable : cette interaction est tenue pour acquise dans la journée, la maladie finit 24 heures après son apparition, sans Test de fin.",
+    "maison": "VDM 78 l.131 : les maladies de cette malédiction « se résorbent dans les 24 heures, après que le Personnage ait eu au moins une interaction sociale gênante ». Valeur maison, révisable : cette interaction est tenue pour acquise dans la journée, la maladie finit 24 heures après son apparition, sans Test de fin.",
     "die": {
       "n": 1,
       "sides": 10
@@ -3126,7 +3126,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 172,
-      "note": "VDM 78 l.145"
+      "note": "VDM 78 l.133"
     },
     "entries": [
       {
@@ -4406,7 +4406,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 21,
-      "note": "VDM 10 l.84-98 ; VDM 45 l.258"
+      "note": "VDM 10 l.84-98 ; VDM 45 l.256"
     },
     "stake": {
       "key": {

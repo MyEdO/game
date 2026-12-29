@@ -83,9 +83,7 @@ Si vous lancez ce Sort avec +3 DR ou plus, elle peut récupérer le double de so
 
 **Cible :** ZdE (Bonus de Force Mentale) mètres **Durée :** (Bonus de Force Mentale) minutes
 
-Vous créez une zone autour de vous au travers de laquelle aucun bruit ne peut passer. On ne peut entendre aucun son dans celle-ci et les personnes situées en dehors n'en perçoivent rien. Ceci perturbe l'incantation qui subit une
-
-pénalité de −3 DR.
+Vous créez une zone autour de vous au travers de laquelle aucun bruit ne peut passer. On ne peut entendre aucun son dans celle-ci et les personnes situées en dehors n'en perçoivent rien. Ceci perturbe l'incantation qui subit une pénalité de −3 DR.
 
 #### **Varech avarié**
 

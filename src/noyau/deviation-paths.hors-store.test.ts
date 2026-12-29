@@ -89,7 +89,7 @@ function castMissile(caster: Combatant, target: Combatant, spell: never, opts: {
 }
 
 // ── Projectile : la Déviation se lit sur la pièce, comme en mêlée ─────────────
-// LDB 63 l.13, l.30, l.32 ; LDB 48 l.399 ; #1595 c.6232294713.
+// LDB 63 l.13, l.30, l.32 ; LDB 48 l.397 ; #1595 c.6232294713.
 describe('Projectile magique — Déviation lue sur la pièce (LDB 63 l.13, l.30, l.32 ; #1595 c.6232294713)', () => {
   beforeEach(() => seedBattleRng(99));
   const cr: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(2), isCritical: true, isFumble: false };
@@ -122,7 +122,7 @@ describe('Projectile magique — Déviation lue sur la pièce (LDB 63 l.13, l.30
     expect(voies(mk('heros', 'T', { armour: uniformArmour(4) }), missileSpell({ domain: { id: 'ombres' } }))).toEqual(['devier', 'subir']);
   });
 
-  it('un dormeur réveillé par le Projectile : l’incident survit à la fenêtre de Déviation jusqu’à la ligne appliquée (LDB 47 l.277)', () => {
+  it('un dormeur réveillé par le Projectile : l’incident survit à la fenêtre de Déviation jusqu’à la ligne appliquée (LDB 47 l.275)', () => {
     const t = mk('heros', 'T', { armour: uniformArmour(4), conditions: [{ id: COND.inconscient, value: 1, roundsLeft: 6 }] as never,
       activeEffects: [{ label: 'Sommeil', bonus: 0, duration: { scale: 'rounds', left: 6 }, effects: [{ trigger: 'onStartled', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'removeCondition', id: { id: COND.inconscient }, value: 1 }] } } }] }] as never });
     setBattle([mage('ennemi', 'e-mage'), t]);
@@ -146,7 +146,7 @@ describe('Projectile magique — Déviation lue sur la pièce (LDB 63 l.13, l.30
     expect(cible.criticalWounds ?? 0).toBe(0);
   });
 
-  it("F5' Métal contre mailles, dévié : les Blessures du coup restent celles de la frappe (LDB 48 l.399)", () => {
+  it("F5' Métal contre mailles, dévié : les Blessures du coup restent celles de la frappe (LDB 48 l.397)", () => {
     const caster = mage('ennemi', 'e-mage');
     const sansDomaine = evaluateMissile(caster, mk('heros', 'T', mailles()), missileSpell(), cr).woundsLost ?? 0;
     const { aPleinesPA, cible } = devie(mk('heros', 'T', mailles()), missileSpell({ domain: { id: 'metal' } }));

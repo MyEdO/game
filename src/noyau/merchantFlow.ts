@@ -512,7 +512,7 @@ export const refusDeLaBourseDAchat = ({ payeur, porteurs }: ContexteDAchat, mont
   payeur ? refusDuPayeur(payeur, montant) : refusDesPorteurs(porteurs, montant);
 
 /** Remise MAXIMALE qu'un Marchandage d'achat peut obtenir au négociateur du groupe le mieux doté, en % :
- *  Succès Stupéfiant et Négociateur compris (LDB 59 l.43 ; LDB 10 l.818). 0 sans
+ *  Succès Stupéfiant et Négociateur compris (LDB 59 l.43 ; LDB 10 l.814). 0 sans
  *  négociateur ; `termes` : ceux du négoce, à défaut ceux du commerce (`variationDuNegoce`). Plancher des devis de cargaison avant le jet (MSRC 40 l.124 ; MDG 81 l.29). */
 export function remiseMaximaleDeMarchandage(party: Combatant[], cat: Catalogue = catalogueDuProcessus(), termes?: TermesDuNegoce): number {
   const gagne = { winner: 'attaquant', netSL: getTestPolicy(cat).paliers.stupefiant } as const;
@@ -831,7 +831,7 @@ export function vendDesVivres(archetype: string, cat: Catalogue): boolean {
 }
 
 /** Refus de la réplique `item` par le marchand de la visite `m`, dont l'archétype vend ce genre d'objet ; `null` sinon.
- *  VDM 33 l.272-278 */
+ *  VDM 33 l.270-276 */
 function refusDeLaReplique(item: ItemInstance | undefined, t: TrappingData, m: Pick<MerchantState, 'archetype'>, cat: Catalogue): RaisonDuRefus | null {
   const arch = item?.replique && entreeDe('merchants', m.archetype, cat);
   return arch && vendLeTrapping(arch, {}, t) ? { motif: 'repliqueReconnue', objet: dataLabel(t.label) } : null;
@@ -2055,31 +2055,31 @@ function acquitterLeMarchandage(get: Get, set: Set, step: CascadeStep): Applique
   return applique.filter((e) => 'sorte' in e && e.sorte === 'mefiance');
 }
 
-/** Talent « Détection d'artefact », id stable — LDB 10 l.336. */
+/** Talent « Détection d'artefact », id stable — LDB 10 l.334. */
 const DETECT_TALENT = 'detection-d-artefact';
 
 /** Compétence testée par CHAQUE mode de l'étape Évaluation/Détection, par id STABLE — SOURCE UNIQUE de ses refus et
- *  de son étape (`openAppraise`). Détection : Talent « Détection d'artefact » (`LDB 10 l.336`). Les Caractéristiques
+ *  de son étape (`openAppraise`). Détection : Talent « Détection d'artefact » (`LDB 10 l.334`). Les Caractéristiques
  *  associées sont celles de `skills.json`. */
 export const APPRAISE_SKILL = {
   evaluation: { skill: { id: 'evaluation' }, characteristic: 'intelligence' },
   detection: { skill: { id: 'intuition' }, characteristic: 'initiative' },
 } as const satisfies Record<string, TestIds>;
 
-/** Un mode de l'évaluation (`APPRAISE_SKILL`) : l'Évaluation (LDB 59 l.41) ou la Détection d'artefact (LDB 10 l.336). */
+/** Un mode de l'évaluation (`APPRAISE_SKILL`) : l'Évaluation (LDB 59 l.41) ou la Détection d'artefact (LDB 10 l.334). */
 export type ModeDEvaluation = keyof typeof APPRAISE_SKILL;
 /** Le mode d'`evaluerLObjet` appelé sans mode. */
 export const MODE_D_EVALUATION_PAR_DEFAUT = 'evaluation' satisfies ModeDEvaluation;
 
 /** Les porteurs du Talent dans `party` sans tentative de la Détection de `cible`, qui seuls touchent l'objet.
- *  LDB 10 l.336 */
+ *  LDB 10 l.334 */
 const sansDetection = (party: readonly Combatant[], cible: CibleDeDetection, cat: Catalogue): Combatant[] =>
   party.filter((h) => hasTalent(h, DETECT_TALENT, cat) && !cible.detectTriedBy?.includes(h.id));
 
 /** Ce que la Détection lit de sa cible (objet porté ou ligne de butin) : qui l'a déjà tentée. */
 interface CibleDeDetection { label?: string; detectTriedBy?: readonly string[] }
 
-/** Détection : le refus nomme le Talent, pas la Compétence — LDB 10 l.336. */
+/** Détection : le refus nomme le Talent, pas la Compétence — LDB 10 l.334. */
 const appraiseNobody = (mode: ModeDEvaluation, cat: Catalogue): RaisonDuRefus => refusPersonneNePeutTenter(
   mode === 'detection' ? { action: refLabel('talents', { id: DETECT_TALENT }, undefined, cat) } : { skill: APPRAISE_SKILL[mode].skill });
 
@@ -2089,7 +2089,7 @@ export function appraiseRefus(party: Combatant[], cat: Catalogue = catalogueDuPr
 }
 
 /** Refus de la Détection d'artefact de `cible` : personne n'a le Talent, ou chacun de ses porteurs l'a déjà tentée
- *  sur elle ; `null` sinon. LDB 10 l.336 */
+ *  sur elle ; `null` sinon. LDB 10 l.334 */
 export function refusDeDetection(
   party: Combatant[], cible: CibleDeDetection & { label: string }, cat: Catalogue = catalogueDuProcessus(),
 ): RaisonDuRefus | null {
@@ -2100,7 +2100,7 @@ export function refusDeDetection(
 
 /** Ouvre l'Évaluation ou la Détection d'artefact de `aEvaluer` (`cibleAEvaluer`), objet d'inventaire ou ligne de butin
  *  encore en fenêtre : une étape de groupe, que le groupe tente à l'Évaluation, et les porteurs du Talent qui ne l'ont
- *  pas tentée à la Détection. LDB 59 l.41 ; LDB 10 l.336 ; LDB 12 l.187-200 */
+ *  pas tentée à la Détection. LDB 59 l.41 ; LDB 10 l.334 ; LDB 12 l.187-200 */
 function openAppraise(get: Get, set: Set, aEvaluer: IdDObjet | IdDeLigneDeButin, mode: ModeDEvaluation, cible: CibleDEvaluation): void {
   const { party, catalogue: cat } = get();
   const step = monoStep({
@@ -2149,7 +2149,7 @@ const joursAvantDeRetenter = (cible: Pick<CibleDEvaluation, 'appraiseTriedDay'>,
 
 /** Refus de l'Évaluation (`evaluation`) ou de la Détection d'artefact (`detection`) de `cible` au jour `jour` : manquée trop
  *  récemment (règle maison `marche-evaluation-delai-jours`), personne ne peut la tenter (LDB 09 l.30), ou chaque
- *  détecteur l'a déjà tentée (LDB 10 l.336) ; `null` sinon. Le verbe et la fenêtre du butin le lisent. */
+ *  détecteur l'a déjà tentée (LDB 10 l.334) ; `null` sinon. Le verbe et la fenêtre du butin le lisent. */
 export function refusDEvaluation(
   party: Combatant[], cible: CibleDEvaluation, mode: ModeDEvaluation, jour: number, cat: Catalogue = catalogueDuProcessus(),
 ): RaisonDuRefus | null {
@@ -2158,7 +2158,7 @@ export function refusDEvaluation(
   return jours > 0 ? { motif: 'evaluationARetenter', objet: dataLabel(cible.label), jours } : appraiseRefus(party, cat);
 }
 
-/** Évaluation (LDB 59 l.41) ou Détection d'artefact (LDB 10 l.336) d'un objet porté par un héros, ou d'une ligne de
+/** Évaluation (LDB 59 l.41) ou Détection d'artefact (LDB 10 l.334) d'un objet porté par un héros, ou d'une ligne de
  *  butin ENCORE en fenêtre, révélée avant de choisir qui l'emporte. Chaque refus est dit. */
 export function evaluerLObjet(get: Get, set: Set, aEvaluer: IdDObjet | IdDeLigneDeButin, mode: ModeDEvaluation = MODE_D_EVALUATION_PAR_DEFAUT): void {
   if (porteurDeLObjet(get(), aEvaluer) && (refuseSi(get, set, (s) => refusDInventaire(s)) || refuseSi(get, set, (s) => refusDuHerosPorteur(s, aEvaluer)))) return;
@@ -2175,7 +2175,7 @@ const ligneDuButin = (s: Jeu, scope: 'butin' | 'victoire', uid: string) => (scop
 /** Patch la cible de l'Évaluation/Détection — objet porté par un héros (`objetDUnMembre`) ou ligne de butin en fenêtre. */
 function patchAppraiseTarget(get: Get, set: Set, pa: { itemUid?: string; gear?: { scope: 'butin' | 'victoire'; uid: IdDeLigneDeButin } },
   { detecteur, revele, ...patch }: { revele?: true; magicKnown?: boolean; detecteur?: readonly string[]; appraiseTriedDay?: number }): void {
-  /** La Détection tentée par chaque participant de `detecteur` s'ajoute à la liste de sa cible. LDB 10 l.336 */
+  /** La Détection tentée par chaque participant de `detecteur` s'ajoute à la liste de sa cible. LDB 10 l.334 */
   const avecDetecteur = (cible: { detectTriedBy?: string[] }) => (detecteur ? { detectTriedBy: [...(cible.detectTriedBy ?? []), ...detecteur] } : {});
   if (pa.gear) {
     const key = pa.gear.scope === 'butin' ? 'pendingLoot' : 'pendingVictory';
@@ -2214,10 +2214,10 @@ function patchAppraiseTarget(get: Get, set: Set, pa: { itemUid?: string; gear?: 
 }
 
 /** L'objet `item` porte-t-il une aura que la Détection d'artefact sent : non identifié, ou magie déjà connue.
- *  LDB 10 l.336 */
+ *  LDB 10 l.334 */
 export const porteUneAura = (item: Pick<ItemInstance, 'identified' | 'magicKnown'>): boolean => item.identified === false || !!item.magicKnown;
 
-/** L'application de l'Évaluation jetée `step` (LDB 59 l.41) ou de la Détection d'artefact (LDB 10 l.336) sur sa cible
+/** L'application de l'Évaluation jetée `step` (LDB 59 l.41) ou de la Détection d'artefact (LDB 10 l.334) sur sa cible
  *  `evaluee` : ce qu'elle écrit, et ce que le jeteur en apprend. */
 function acquitterLEvaluation(get: Get, set: Set, step: CascadeStep & { result: CascadeRoll }, evaluee: NonNullable<ReturnType<typeof cibleAEvaluer>>): Applique {
   const { target, cible, fiche, objet } = evaluee;
@@ -2238,7 +2238,7 @@ function acquitterLEvaluation(get: Get, set: Set, step: CascadeStep & { result: 
       patchAppraiseTarget(get, set, target, { detecteur });
       return success ? apprend({ issue: 'sansAura', valeur: 0 }) : etrangere;
     }
-    // LDB 10 l.336
+    // LDB 10 l.334
     const allKnown = sl >= Math.max(1, rules);
     patchAppraiseTarget(get, set, target, { detecteur, magicKnown: true, ...(allKnown ? { revele: true } : {}) });
     return apprend(allKnown ? { issue: 'identifiee', valeur: 1, magie: true } : { issue: 'magique', valeur: 1 });

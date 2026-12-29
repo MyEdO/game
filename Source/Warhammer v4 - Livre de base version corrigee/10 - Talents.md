@@ -126,9 +126,7 @@ Vous avez des jambes solides capables de vous porter sur de grandes distances qu
 
 **Maxi :** Bonus de Dextérité
 
-**Tests :** Tests de Métier pour réparer des objets cassés Vous êtes une sorte de touche-à-tout, capable de réparer presque n'importe quoi. Vous considérez toutes les Compétences Métier non magiques comme étant de Base lorsque vous
-
-réparez des objets cassés.
+**Tests :** Tests de Métier pour réparer des objets cassés Vous êtes une sorte de touche-à-tout, capable de réparer presque n'importe quoi. Vous considérez toutes les Compétences Métier non magiques comme étant de Base lorsque vous réparez des objets cassés.
 
 # **Brouet**
 
@@ -696,9 +694,7 @@ Vous connaissez l'un des huit Domaines de Magie – Bêtes, Cieux, Mort, Feu, M�
 
 Donc, si votre Bonus d'Intelligence est de 4, les 4 premiers Sorts vous coûteront 100 PX chacun, puis 200 PX pour les 4 suivants, et ainsi de suite. Les règles complètes sur l'apprentissage de nouveaux Sorts se trouvent dans le Chapitre 8 : Magie. Dans des conditions normales, vous ne pouvez pas apprendre plus d'un Talent Magie des Arcanes (Domaine). De plus, vous ne pouvez pas apprendre les Talents Béni ou
 
-Invocation quand vous possédez le Talent Magie des Arcanes. Vous pouvez désapprendre ce Talent pour 100 PX, mais si vous
-
-le faites, vous perdez immédiatement tous vos Sorts.
+Invocation quand vous possédez le Talent Magie des Arcanes. Vous pouvez désapprendre ce Talent pour 100 PX, mais si vous le faites, vous perdez immédiatement tous vos Sorts.
 
 # **Magie du Chaos (Domaine)**
 

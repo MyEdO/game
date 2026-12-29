@@ -121,7 +121,7 @@ describe('chaque soin `medicalAid` offert : le refus de l’offre est celui que 
   });
 });
 
-describe('le Talent Chirurgie d’un PNJ (LDB 10 l.184)', () => {
+describe('le Talent Chirurgie d’un PNJ (LDB 10 l.182)', () => {
   it('sans le Talent, la sœur ne propose pas l’acte `chirurgie`, à l’offre comme aux `refs`', () => {
     const flow = effet({ type: 'medicalAid', entityId: { id: SOEUR }, acts: [{ act: 'chirurgie' }] });
     poser(flow, [PATIENTS.chirurgie()], soeur(false));

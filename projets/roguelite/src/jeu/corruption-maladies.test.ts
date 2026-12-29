@@ -120,7 +120,7 @@ describe('la fiche montre la Corruption et les maladies', () => {
     expect(surLaFiche()).toContain(`${m.label} · déclarée · jusqu’au traitement`);
   });
 
-  it('guérie, la maladie qui garde un symptôme jusqu’à la perte de sa Localisation se dit guérie, sans jours (LDB 20 l.176)', () => {
+  it('guérie, la maladie qui garde un symptôme jusqu’à la perte de sa Localisation se dit guérie, sans jours (LDB 20 l.170)', () => {
     const e = nouvellePartie(8);
     const h = e.roster[0];
     contracter(h.c, 'fievre-du-rongeur', 4, 20);

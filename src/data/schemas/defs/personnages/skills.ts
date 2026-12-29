@@ -45,7 +45,7 @@ const doc = document(
     specsSoeursDeBase: z.boolean().optional(),
     /** LDB 09 l.310 */
     specsDeBase: z.array(z.string()).optional(),
-    /** CRB 038 l.218-302 ; VDM 27 l.179. Sollicitation particulière, en plus de movement et senses. */
+    /** CRB 038 l.218-302 ; VDM 27 l.177. Sollicitation particulière, en plus de movement et senses. */
     sollicitation: enumNomme({
       appuis: 'Appuis au sol', appuisIndispensables: 'Évitement sur les deux appuis', priseDouble: 'Prise des deux mains',
       parole: 'Parole', menace: 'Inspiration de la peur', attrait: 'Attrait personnel',

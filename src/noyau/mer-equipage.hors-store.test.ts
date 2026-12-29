@@ -727,7 +727,7 @@ describe('Tests d’équipage — enjeu d’EFFET, règle en fiche, choix de Pro
 /**
  * #1153 L2bis (sonde du juge B2) — la rangée d'un contributeur de Test d'équipage se lit comme un jet
  * mono : base NUE (`LDB 09 l.17`) et TOUT le reste NOMMÉ. Le modificateur de chanson de marin
- * (`MDG 41 l.75` : « un modificateur de +10 sur les Tests individuels de chaque membre d'équipage
+ * (`MDG 41 l.73` : « un modificateur de +10 sur les Tests individuels de chaque membre d'équipage
  * impliqué dans un Test d'équipage », donnée `sea-shanties.json`) est FONDU par `crewRoleValue` : il
  * doit ressortir en chip portant le NOM de la chanson, sinon la rangée ment de +10.
  */

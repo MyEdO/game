@@ -1,6 +1,6 @@
 /**
  * Résistance à la Magie (#1007) au chemin de résolution (`applyCast`) : « tous les Sorts l'affectant »
- * (`LDB 85 l.302` / `LDB 10 l.1026`) — pas seulement le Projectile.
+ * (`LDB 85 l.302` / `LDB 10 l.1022`) — pas seulement le Projectile.
  *  - Projectile : les Dégâts suivent le DR réduit, et le Martyr (`LDB 43 l.107`) encaisse ces Dégâts-là ;
  *  - Sort à État/durée : `ctx.issue` réduit → magnitude moindre ;
  *  - ZONE : le plus haut score du TALENT parmi les CIBLES du lancement vaut pour tout le lancement —
@@ -149,7 +149,7 @@ describe('#1007 DIVERGENCE 3 (périmètre) — Sort NON-Projectile : `ctx.issue`
     expect(pions(t, 'aveugle')).toBe(3);
   });
 
-  it('ZONE (LDB 10 l.1026) : le plus haut score du TALENT vaut pour la cible qui ne le porte PAS', () => {
+  it('ZONE (LDB 10 l.1022) : le plus haut score du TALENT vaut pour la cible qui ne le porte PAS', () => {
     const sansTalent = mk('ennemi', 'orc');
     const porteur = mk('ennemi', 'gobelin', { talents: rmTalent(2) }); // −4 DR
     cast(sansTalent, 6, [porteur]);

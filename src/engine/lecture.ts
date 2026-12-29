@@ -59,7 +59,7 @@ export const parcheminsDe = (c: Pick<Combatant, 'items'>, resoudre: TrappingReso
   });
 
 /** La lecture par `c` du Sort `sort` sur `item` à l'heure `maintenant`, ou ce qui la refuse, `tient` jugeant la condition de
- *  l'usage. ADE II 21 l.418, l.463-465 ; VDM 74 l.11-13 ; LDB 10 l.651 ; SHP 06 l.23 */
+ *  l'usage. ADE II 21 l.418, l.463-465 ; VDM 74 l.11-13 ; LDB 10 l.649 ; SHP 06 l.23 */
 export function lectureDe(
   c: Combatant, item: ItemInstance, sort: string, maintenant: number, tient: (condition: Condition) => boolean, resoudre: TrappingResolver, cat: Catalogue,
 ): { lecture: LectureDeSort } | { refus: RaisonDuRefus } {

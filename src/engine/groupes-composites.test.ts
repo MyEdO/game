@@ -1,8 +1,8 @@
 /**
  * Groupes composites et Groupes de Sans Peur (Ennemi) (#1463, #3045) : un composite (`GroupData.inclut`) vise tout
- * membre de l'un des Groupes qu'il inclut (Q13 A) ; Cavalerie se dérive de la monture (AA 21 l.150), la Taille
+ * membre de l'un des Groupes qu'il inclut (Q13 A) ; Cavalerie se dérive de la monture (AA 21 l.148), la Taille
  * supérieure à Grande de la Taille courante (VDM 82 l.76, VDM 83 l.71) ; Sans Peur
- * prend son Ennemi dans `groups.json` hors des Groupes relatifs (LDB 10 l.1051).
+ * prend son Ennemi dans `groups.json` hors des Groupes relatifs (LDB 10 l.1047).
  */
 import { describe, it, expect } from 'vitest';
 import { groupMatch, groupesDe } from './groups';
@@ -72,7 +72,7 @@ describe('Groupe composite (`inclut`)', () => {
   });
 });
 
-describe('Cavalerie, dérivée de la monture (AA 21 l.150 ; Q13 A)', () => {
+describe('Cavalerie, dérivée de la monture (AA 21 l.148 ; Q13 A)', () => {
   it('un combattant monté la porte, un combattant à pied non', () => {
     expect(groupesDe(mk({ mountId: 'cheval' }), cat)).toContain('cavalerie');
     expect(groupesDe(mk(), cat)).not.toContain('cavalerie');
@@ -103,7 +103,7 @@ describe('Taille supérieure à Grande, dérivée de la Taille courante (VDM 82 
   });
 });
 
-describe('Sans Peur (Ennemi) : l’Ennemi est un Groupe de `groups.json` hors des Groupes relatifs (LDB 10 l.1051)', () => {
+describe('Sans Peur (Ennemi) : l’Ennemi est un Groupe de `groups.json` hors des Groupes relatifs (LDB 10 l.1047)', () => {
   it('le pool de sa source porte chaque composite et aucun Groupe relatif', () => {
     const pool = poolDeSpecs({ specsSource: 'groupesDAppartenance' }, cat);
     for (const c of composites) expect(pool, c.id).toContain(c.id);

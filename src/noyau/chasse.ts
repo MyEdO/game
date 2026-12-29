@@ -174,7 +174,7 @@ export function avancerLaPiste(get: Get, set: SetFn, heroId: string): void {
   if (!chasse) return;
   const sienne = compagnieParId(s, chasse.vise.compagnie)!;
   if (!sienne.cachee || !sienne.position) return;
-  if (effectifDeLaCompagnie(s, sienne.id).some((h) => effetAgit(h, 'sans-trace'))) return journaliser(get, chasse, chasseur, { issue: 'sansTrace' }); // VDM 39 l.277
+  if (effectifDeLaCompagnie(s, sienne.id).some((h) => effetAgit(h, 'sans-trace'))) return journaliser(get, chasse, chasseur, { issue: 'sansTrace' }); // VDM 39 l.275
   const { objectif } = chasse;
   if (objectif.mandat.piste) {
     set({ compagnies: avecLaCompagnie(s.compagnies, sienne.id, ({ cachee: _cachee, ...c }) => c) });

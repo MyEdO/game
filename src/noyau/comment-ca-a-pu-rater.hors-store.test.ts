@@ -168,7 +168,7 @@ describe('« Comment ça a pu rater ? » en bataille : les liens du héros réta
   for (const [cas, poser] of [
     ['attaquant sans Renversement', () => {}],
     ['attaquant à Renversement (LDB 10)', (_h: Combatant, e: Combatant) => { e.talents = [...e.talents, { talentId: 'renversement', times: 1 }]; }],
-    ['héros Porte-Bouclier paré au Bouclier (LDB 10 l.972)', (h: Combatant) => {
+    ['héros Porte-Bouclier paré au Bouclier (LDB 10 l.968)', (h: Combatant) => {
       h.talents = [...h.talents, { talentId: 'porte-bouclier', times: 1 }];
       h.weapons = [weaponFromItem(itemFromTrappingById('bouclier', idsDeTest, findTrappingById)!)];
     }],

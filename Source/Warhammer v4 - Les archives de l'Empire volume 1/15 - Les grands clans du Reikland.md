@@ -55,9 +55,7 @@ Au cours de ses soixante ans de vie, Tina Basseronce a voyagé sur le Reik, des 
 
 **Traits :** Arme (Gaffe) +7, Armure 1
 
-**Possessions :** arme simple (gaffe), veste de cuir, perche, bourse avec 12 pistoles d'argent, corde, uniforme
-
-(commerçant Auftrager)
+**Possessions :** arme simple (gaffe), veste de cuir, perche, bourse avec 12 pistoles d'argent, corde, uniforme (commerçant Auftrager)
 
 
 ## <span id="page-25-0" data-folio="25"></span>**Tuilecaramel**
@@ -66,15 +64,11 @@ La lignée des Tuilecaramel remonte à la plus ancienne famille fermière du Moo
 
 La plupart des Piedfoin sont des marchands, même si beaucoup d'entre eux poursuivent des Carrières secondaires, par exemple en tant que plaideurs ou employés. Les plus aventureux se lancent dans l'espionnage industriel en tant qu'enquêteurs et espions pour dénicher les secrets de leurs concurrents. Les plus jeunes travaillent parfois comme serviteurs pour les membres plus âgés de leur famille, conduisent des chariots tirés par des poneys afin de se faire une place dans l'entreprise familiale. Les Piedfoin sont rarement mêlés à des activités illégales. Ils ont conscience que le succès dans les affaires dépend autant de la réputation que de la perspicacité, et les marchands Piedfoin ont par conséquent peu de chances de se comporter peu scrupuleusement, sous peine de ternir leur nom.
 
-Les Tuilecaramel qui vivent dans les villages, les hameaux et dans la campagne du Reikland travaillent comme fermiers, brasseurs ou artisans, et fabriquent des œuvres raffinées de leurs doigts délicats et habiles. Certains sont des serviteurs pour des marchands prospères ou des nobles, et s'occupent de leurs terres et de leurs jardins, ou travaillent dans les cuisines. Leur capacité à faire pousser des choses en fait d'excellents herboristes et apothicaires, même
-
-s'ils cultivent des herbes à des fins récréatives aussi souvent qu'à des fins médicales. Ces Tuilecaramel qui vivent dans des environnements urbains plus denses acceptent n'importe quel type de travail, de préférence des tâches qui demandent peu d'effort et rapportent une belle récompense. Par conséquent, bon nombre des voleurs et pickpockets halflings du Reikland sont des Tuilecaramel.
+Les Tuilecaramel qui vivent dans les villages, les hameaux et dans la campagne du Reikland travaillent comme fermiers, brasseurs ou artisans, et fabriquent des œuvres raffinées de leurs doigts délicats et habiles. Certains sont des serviteurs pour des marchands prospères ou des nobles, et s'occupent de leurs terres et de leurs jardins, ou travaillent dans les cuisines. Leur capacité à faire pousser des choses en fait d'excellents herboristes et apothicaires, même s'ils cultivent des herbes à des fins récréatives aussi souvent qu'à des fins médicales. Ces Tuilecaramel qui vivent dans des environnements urbains plus denses acceptent n'importe quel type de travail, de préférence des tâches qui demandent peu d'effort et rapportent une belle récompense. Par conséquent, bon nombre des voleurs et pickpockets halflings du Reikland sont des Tuilecaramel.
 
 ## **Piedfoin**
 
-Les Piedfoin (ou « Piedsfoin », les deux graphies sont utilisées par le clan) sont un clan essentiellement mercantile d'halflings. Ils sont installés aux lieux de commerce principaux du Reikland : les villages au bord de cours d'eau, les villes aux carrefours importants et, bien sûr, Altdorf, le joyau débordant d'activité et le trésor de la couronne du Reikland. Avec un bon œil pour les affaires et le chic pour nouer des relations, les halflings Piedfoin sont mus par le profit et prêts à voyager loin à la recherche d'une bonne affaire, souvent accompagnés d'une suite de Basseronce aventureux. En théorie, le clan Piedfoin est la famille de commerçants la plus
-
-importante du Reikland, mais même s i elles partagent leur nom, les entreprises du clan sont loin d'être unies. Des Piedfoin individuels, ou de petits consortiums, passent leurs propres accords commerciaux, et vont parfois jusqu'à faire concurrence à leurs proches ou à les discréditer.
+Les Piedfoin (ou « Piedsfoin », les deux graphies sont utilisées par le clan) sont un clan essentiellement mercantile d'halflings. Ils sont installés aux lieux de commerce principaux du Reikland : les villages au bord de cours d'eau, les villes aux carrefours importants et, bien sûr, Altdorf, le joyau débordant d'activité et le trésor de la couronne du Reikland. Avec un bon œil pour les affaires et le chic pour nouer des relations, les halflings Piedfoin sont mus par le profit et prêts à voyager loin à la recherche d'une bonne affaire, souvent accompagnés d'une suite de Basseronce aventureux. En théorie, le clan Piedfoin est la famille de commerçants la plus importante du Reikland, mais même s i elles partagent leur nom, les entreprises du clan sont loin d'être unies. Des Piedfoin individuels, ou de petits consortiums, passent leurs propres accords commerciaux, et vont parfois jusqu'à faire concurrence à leurs proches ou à les discréditer.
 
 
 ## <span id="page-26-0" data-folio="26"></span>**Piedpaille**
@@ -191,9 +185,7 @@ Pousse n'a jamais eu l'intention de tomber dans l'illégalité en travaillant da
 
 **Traits :** Arme (Arme simple) +7
 
-**Possessions :** sac à dos, escabeau pliant, pied-de-biche, charrette à bras, arme simple, cape à capuche, corde, pelle,
-
-lampe tempête et huile, bâche
+**Possessions :** sac à dos, escabeau pliant, pied-de-biche, charrette à bras, arme simple, cape à capuche, corde, pelle, lampe tempête et huile, bâche
 
 
 ## <span id="page-31-0" data-folio="31"></span>**Pavéderonces**

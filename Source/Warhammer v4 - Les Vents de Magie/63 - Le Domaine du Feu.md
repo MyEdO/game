@@ -2,9 +2,7 @@
 
 # <span id="page-136-0" data-folio="133"></span>**LE DOMAINE DU FEU**
 
-<span id="page-137-0" data-folio="134"></span>Le Domaine du Feu, et le Vent Flamboyant d'*Aqshy*, sont tout sauf subtils. Leurs Sorts sont hurlés avec ferveur et se manifestent de façon grandiloquente, avec des flammes vives
-
-et une chaleur intense. Vous pouvez infliger +1 État *En flammes* à quiconque ciblé par des Sorts du Domaine du Feu, à moins qu'il ne possède également le Talent *Magie des Arcanes (Feu)*. Chaque État *En flammes* situé à une distance en mètres égale à votre Bonus de Force Mentale ajoute +10 aux tentatives de Focalisation ou d'Incantation avec *Aqshy*.
+<span id="page-137-0" data-folio="134"></span>Le Domaine du Feu, et le Vent Flamboyant d'*Aqshy*, sont tout sauf subtils. Leurs Sorts sont hurlés avec ferveur et se manifestent de façon grandiloquente, avec des flammes vives et une chaleur intense. Vous pouvez infliger +1 État *En flammes* à quiconque ciblé par des Sorts du Domaine du Feu, à moins qu'il ne possède également le Talent *Magie des Arcanes (Feu)*. Chaque État *En flammes* situé à une distance en mètres égale à votre Bonus de Force Mentale ajoute +10 aux tentatives de Focalisation ou d'Incantation avec *Aqshy*.
 
 **Composants :** les Pyromanciens utilisent une large sélection de composants inflammables, souvent immolés au moment où le Sort est lancé, comme le charbon, les huiles, les graisses et les bois rouges. Les Possessions immunisées au feu sont aussi courantes, telles que les clefs en fer, les parties sculptées des grilles de foyers et de petits fours de pierre.
 
@@ -175,9 +173,7 @@ Si vous obtenez +2 DR lors de votre Test d'Incantation, vous pouvez ensorceler u
 
 **Cible :** 1 feu
 
-**Durée :** (Bonus de Force Mentale) heures, jours, semaines
-
-ou mois
+**Durée :** (Bonus de Force Mentale) heures, jours, semaines ou mois
 
 Vous rendez inextinguible un feu normal. La cible peut avoir au maximum la taille d'un feu de camp et continuer à brûler pendant (Bonus de Force Mentale) heures. Lors de votre Test d'Incantation, la durée peut être prolongée en jours avec +2 DR, en semaines avec +4 DR et en mois avec +6 DR.
 
@@ -302,8 +298,6 @@ Ce Sort emploie les règles de *Vortex aléatoires* (page 20). Pour chaque +2 DR
 
 **Cible :** Spécial **Durée :** Instantané
 
-Vous lancez violemment une boule de feu en forme de tête enflammée d'environ soixante centimètres de diamètre. Elle vole en ligne droite en riant frénétiquement, frappant toutes les cibles sur son chemin, jusqu'à ce qu'elle atteigne
-
-la limite de la Portée du Sort.
+Vous lancez violemment une boule de feu en forme de tête enflammée d'environ soixante centimètres de diamètre. Elle vole en ligne droite en riant frénétiquement, frappant toutes les cibles sur son chemin, jusqu'à ce qu'elle atteigne la limite de la Portée du Sort.
 
 Les frappes sont des *Projectiles magiques* de Dégâts +4 (ou +0, si la cible réussit un Test d'**Esquive Intermédiaire (+0)**). Tous ceux que la tête enflammée touche reçoivent 1 État *En flammes*. Les cibles qui ont perdu au moins 1 Blessure considèrent que vous possédez le Trait de créature *Peur 1*.

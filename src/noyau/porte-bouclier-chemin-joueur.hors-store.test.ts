@@ -1,5 +1,5 @@
 /**
- * Porte-bouclier au chemin JOUEUR (AA 86 l.83 ; LDB 13 l.151) : popin de Défense, parade au Bouclier
+ * Porte-bouclier au chemin JOUEUR (AA 86 l.79 ; LDB 13 l.151) : popin de Défense, parade au Bouclier
  * déclarée, « Dégâts » déclarés, Défense gagnée par le jet nu, le dé fixé ou le forçage. #1093.
  */
 import { elanFixe } from '../engine/elan.testkit';
@@ -72,7 +72,7 @@ function confirme(): string[] {
   return tirages;
 }
 
-/** Frappe du bouclier : BF 4 + Dégâts 2 + DR opposé − BE 4 (PA 0), AA 86 l.83 ; LDB 13 l.151. */
+/** Frappe du bouclier : BF 4 + Dégâts 2 + DR opposé − BE 4 (PA 0), AA 86 l.79 ; LDB 13 l.151. */
 function attendFrappe(): void {
   const res = defenseEnCours(G())!.result!;
   expect(res.advantageTo).toBe('defenseur');

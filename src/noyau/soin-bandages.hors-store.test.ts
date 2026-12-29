@@ -1,7 +1,7 @@
 /**
  * Les Bandages dans le soin (#3059 I3) : le Test déclaré (Guérison / Dextérité), les Bandages engagés, et l'issue que
  * sa validation applique. LDB 74 l.41 ; LDB 09 l.260-261 ; LDB 16 l.107 ; LDB 18 l.306-309 ;
- * LDB 10 l.19, l.897-899 ; LDB 23 l.207. Valeurs de lacune (orchestrateur, 2026-11-03) : une unité s'use, la Dextérité
+ * LDB 10 l.19, l.893-895 ; LDB 23 l.207. Valeurs de lacune (orchestrateur, 2026-11-03) : une unité s'use, la Dextérité
  * retire 1 État, Intermédiaire (+0).
  */
 import { etapeDuSoinDe, forcerLeSoin, imposerAuSoin, lancerLeSoin, poserLIssue, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
@@ -323,7 +323,7 @@ describe('Blessures et Aide Médicale sous Bandages (LDB 09 l.260 ; LDB 18 l.309
   });
 });
 
-describe('+DR des Talents « Tests : » et inversion sur le soin (LDB 10 l.19, l.897-899 ; LDB 23 l.207)', () => {
+describe('+DR des Talents « Tests : » et inversion sur le soin (LDB 10 l.19, l.893-895 ; LDB 23 l.207)', () => {
   it('Pansement de fortune en Round de combat : la Guérison réussie gagne +1 DR au jet', () => {
     const doc = hero({ id: 'doc', skills: GUERISON, talents: [{ talentId: 'pansement-de-fortune', times: 1 }] as never });
     for (let seed = 1; seed < 40; seed++) {
@@ -360,7 +360,7 @@ describe('+DR des Talents « Tests : » et inversion sur le soin (LDB 10 l.19, l
     expect([apres.roll, apres.success, apres.sl]).toEqual([28, true, evaluateTest(28, cibleDuTest(apres.target!)).sl + 1]);
   });
 
-  it('hors Round de combat : Chirurgie donne +1 DR, Pansement de fortune rien (LDB 10 l.182, l.897)', () => {
+  it('hors Round de combat : Chirurgie donne +1 DR, Pansement de fortune rien (LDB 10 l.180, l.893)', () => {
     for (const [talentId, sl] of [['chirurgie', 6], ['pansement-de-fortune', 5]] as const) {
       const doc = hero({ id: 'doc', skills: GUERISON, talents: [{ talentId, times: 1 }] as never });
       applyOps(doc, [{ op: 'grantReverseToken', skill: { id: 'guerison' } }], { auteurId: null, idNeuf: idsDeTest, label: 'Pratiquer' });

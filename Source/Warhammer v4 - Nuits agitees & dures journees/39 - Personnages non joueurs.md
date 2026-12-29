@@ -86,9 +86,7 @@ Ces jeunes nobles insensés se perdent dans leur poursuite incessante des plaisi
 
 **Talents :** *Affable*, Nanti, Noblesse
 
-**Traits :** Arme (Dague) +5, Corruption (Mineure), Lanceur
-
-de sort (Manifestation de Démon mineur)\*
+**Traits :** Arme (Dague) +5, Corruption (Mineure), Lanceur de sort (Manifestation de Démon mineur)\*
 
 **\*Note :** les cultistes ne peuvent utiliser Manifestation d'un démon mineur que lorsqu'ils sont réunis. Chacun peut alors invoquer une fois une démonette.
 

@@ -1,7 +1,7 @@
 /**
  * LE TOURBILLON EN COMBAT NAVAL : une zone de la mer (`BattleZone.tourbillon`). Elle entraîne tout
  * navire vers son centre, l'y retient et l'y endommage, et prend qui y nage ; son M tombe à 0 sous l'op `perilDeMer` (`apaise`).
- * MDG 67 l.55-78 ; MDG 11 l.43-60 ; MDG 50 l.9-13
+ * MDG 67 l.55-78 ; MDG 11 l.41-58 ; MDG 50 l.9-13
  */
 import { type Combatant, type LigneDeDR } from '../../engine/types';
 import { isOutOfAction } from '../../engine/conditions';

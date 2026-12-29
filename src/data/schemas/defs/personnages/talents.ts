@@ -34,7 +34,7 @@ const DECLENCHEURS_DE_L_ELAN_EN_JEU: readonly string[] = ['onGainCondition', 'on
 export const file = 'talents.json';
 export const famille = 'entite';
 
-/** Ce que la ligne « Tests » d'un Talent donne au Test qu'elle vise. CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530 ; LDB 10 l.796 ; MDG 39 l.54 */
+/** Ce que la ligne « Tests » d'un Talent donne au Test qu'elle vise. CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530 ; LDB 10 l.792 ; MDG 39 l.54 */
 export const donneDuTalentSchema = enumNomme({
   avantage: 'l’Avantage',
   unites: 'le DR ou le dé des unités, au mieux',
@@ -46,7 +46,7 @@ export const donneDuTalentSchema = enumNomme({
 /** Les contextes dont le flux lit la dispense (`talentQuiDispense`). CRB 021 l.93, l.530, l.562 */
 const CONTEXTES_DISPENSABLES = ['perilDesEaux', 'premierJourEnMer', 'potDeVin'] as const satisfies readonly ContexteDeTest[];
 
-/** LDB 10 l.637-645 */
+/** LDB 10 l.635-643 */
 const testMatchSchema = nommerChamps(z.strictObject({
   ...champsDuTestVise,
   specFromInstance: z.boolean().optional(),
@@ -125,11 +125,11 @@ const doc = document(
     /** LDB 46 l.180 ; VDM 10 l.190-192 */
     grantsArcaneDomain: z.literal(true).optional(),
     specsOpen: z.boolean().optional(),
-    /** LDB 10 l.80, l.311 ; HEPG 29 l.9-11 ; LDB 43 l.129 ; LDB 48 l.229 */
+    /** LDB 10 l.80, l.309 ; HEPG 29 l.9-11 ; LDB 43 l.129 ; LDB 48 l.227 */
     sansSpecialisation: z.literal(true).optional(),
-    /** LDB 10 l.506, l.548 */
+    /** LDB 10 l.504, l.546 */
     confereTrait: ref('trait').optional(),
-    /** LDB 10 l.570 ; CRB 021 l.574-576 */
+    /** LDB 10 l.568 ; CRB 021 l.574-576 */
     identite: enumNomme({ testsSociaux: 'aux Tests sociaux', interlude: 'aux Tests sociaux, à la banque et aux Revenus' }).optional(),
     /** CRB 021 l.35, l.81, l.171, l.350, l.470, l.746 */
     rachat: z.number().int().min(1).optional(),
@@ -148,7 +148,7 @@ const doc = document(
     combat: combatFeatureSchema.optional(),
     /** CRB 021 l.720 */
     chefDeGuerre: chefDeGuerreSchema.optional(),
-    /** LDB 10 l.315 ; CRB 021 l.203 */
+    /** LDB 10 l.313 ; CRB 021 l.203 */
     destinee: destineeDuTalentSchema.optional(),
     surincantation: surincantationDuDomaineSchema.optional(),
     /** CRB 021 l.81, l.350, l.394 */
@@ -219,7 +219,7 @@ const doc = document(
       type ALanceur = { combat?: { castingKind?: string; apprentissage?: unknown } };
       for (const { combat } of [v as ALanceur, ...((v as { variants?: ALanceur[] }).variants ?? [])]) {
         if ((combat?.castingKind === 'mineure' || combat?.castingKind === 'arcane') && !combat.apprentissage) {
-          ctx.addIssue({ code: 'custom', path: ['combat', 'apprentissage'], message: 'Un Talent de Magie mineure ou des Arcanes donne le prix de ses Sorts (LDB 10 l.681-687, l.715).' });
+          ctx.addIssue({ code: 'custom', path: ['combat', 'apprentissage'], message: 'Un Talent de Magie mineure ou des Arcanes donne le prix de ses Sorts (LDB 10 l.679-685, l.711).' });
         }
       }
       exigerLeRenduDuGeste(v as EntreeAGeste, ctx);

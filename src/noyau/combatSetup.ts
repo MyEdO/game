@@ -17,7 +17,7 @@ import { sansTourPropre } from './mount';
 export type InitiativeDue = { par: 'de'; mod: number } | { par: 'test'; ajout: number } | { par: 'valeur'; valeur: number };
 
 /** L'Initiative de combat de `c` parmi `tous`, selon le cœur et `combat-methode-initiative`, Combat instinctif
- *  (`talentInitiativeBonus`) et arme (`bonusDInitiativeDeLArme`) compris. LDB 13 l.29, l.37-41 ; LDB 10 l.216 ;
+ *  (`talentInitiativeBonus`) et arme (`bonusDInitiativeDeLArme`) compris. LDB 13 l.29, l.37-41 ; LDB 10 l.214 ;
  *  CRB 033 l.29 ; CRB 086 l.224 */
 export function initiativeDue(c: Combatant, tous: readonly Combatant[], cat: Catalogue): InitiativeDue {
   const enCombat = initiativeEnCombat(c, tous, cat);

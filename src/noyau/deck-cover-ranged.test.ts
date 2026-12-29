@@ -62,7 +62,7 @@ describe('#248 — couvert de pont raccordé au calcul de touche', () => {
 
 /**
  * #1680 ligne 15 — le couvert d'une STRUCTURE D'ARÊTE arrive au JET par le même chemin (rangée de
- * `cible-sous-couverture`). `AA 76 l.17` : la Pénalité de Couvert d'une Structure EST la Difficulté par
+ * `cible-sous-couverture`). `AA 76 l.15` : la Pénalité de Couvert d'une Structure EST la Difficulté par
  * défaut d'un assaillant qui tire sur qui s'y abrite. Les deux structures ci-dessous sont celles que la
  * Diligence porte réellement : `mur-a-ossature-en-bois` (Complexe −10, 516 arêtes) et
  * `cloture-en-clayonnage` (Intermédiaire +0, 19 arêtes — le canon ne lui accorde aucune protection).

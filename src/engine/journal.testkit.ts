@@ -25,7 +25,7 @@ export const opPoseeDe = (e: EntreeDuJournal): OpAppliquee | undefined => (e.sor
 export const FIN = (c: Pick<Combatant, 'id' | 'label' | 'kind'>, libelle: string, entite?: EffectSource): EntreeDuJournal =>
   ({ sorte: 'fait', nom: nomDe(c), fait: { genre: 'effet', cible: c.id, camp: campOf(c), effetActif: { ...(entite ? { entite } : {}), libelle: dataLabel(libelle) }, valeur: -1 } });
 
-/** L'entrée de la prolongation d'un Round de l'effet de libellé `libelle` que porte `c`, posé par `entite`. LDB 47 l.311 */
+/** L'entrée de la prolongation d'un Round de l'effet de libellé `libelle` que porte `c`, posé par `entite`. LDB 47 l.309 */
 export const PROL = (c: Pick<Combatant, 'id' | 'label' | 'kind'>, libelle: string, entite?: EffectSource): EntreeDuJournal =>
   ({ sorte: 'fait', nom: nomDe(c), fait: { genre: 'effet', cible: c.id, camp: campOf(c), effetActif: { ...(entite ? { entite } : {}), libelle: dataLabel(libelle) }, valeur: 0, duree: { rounds: 1 } } });
 

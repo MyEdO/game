@@ -22,7 +22,7 @@ export interface ContagionSpec {
   pourcent?: number;
 }
 
-/** LDB 20 l.206 ; MDG 75 l.7 */
+/** LDB 20 l.200 ; MDG 75 l.7 */
 function bandeDeContagion(
   get: Get,
   porteurs: readonly PorteurABord[],

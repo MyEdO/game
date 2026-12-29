@@ -29,7 +29,7 @@
       "page": 184
     },
     "sousLaTenue": true,
-    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.284)."
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278)."
   },
   {
     "id": "corpulent",
@@ -194,7 +194,7 @@
       "page": 184
     },
     "sousLaTenue": true,
-    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.284)."
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278)."
   },
   {
     "id": "bouche-supplementaire",
@@ -438,7 +438,7 @@
       "page": 184
     },
     "sousLaTenue": true,
-    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.284)."
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278)."
   },
   {
     "id": "court-sur-pattes",
@@ -1325,7 +1325,7 @@
       "page": 147
     },
     "sousLaTenue": true,
-    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.284)."
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278)."
   },
   {
     "id": "cretin",
@@ -1395,7 +1395,7 @@
       "page": 147
     },
     "sousLaTenue": true,
-    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.284)."
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278)."
   },
   {
     "id": "tete-bestiale-chien",
@@ -2269,7 +2269,7 @@
       "page": 66
     },
     "sousLaTenue": true,
-    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.284)."
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278)."
   },
   {
     "id": "visage-sans-traits",
@@ -3152,7 +3152,7 @@
       "page": 67
     },
     "sousLaTenue": true,
-    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.284)."
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278)."
   },
   {
     "id": "peau-transparente",
@@ -3309,7 +3309,7 @@
       "page": 68
     },
     "sousLaTenue": true,
-    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.284)."
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278)."
   },
   {
     "id": "ailes",

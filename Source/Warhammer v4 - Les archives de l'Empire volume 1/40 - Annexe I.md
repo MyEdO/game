@@ -41,17 +41,15 @@ Les rares érudits qui ont appris l'existence des Chevaucheurs de blaireau grâc
 
 **Compétences :** *Chevaucher (Blaireau)*, Dressage (Blaireau), Emprise sur les animaux, Esquive, Métier (au choix), Perception, Projectiles (Fronde), Ragot
 
-**Talents :** Cavalier émérite, Fuite !, Tir rapide, Tireur de
+**Talents :** Cavalier émérite, Fuite !, Tir rapide, Tireur de précision
 
-précision **Possessions :** sac à dos, veste de cuir, fronde, blaireau apprivoisé avec selle et harnais
+**Possessions :** sac à dos, veste de cuir, fronde, blaireau apprivoisé avec selle et harnais
 
 #### ② **Chevaucheur de blaireau - Argent 3**
 
 **Compétences :** Charme, Corps à corps (Base), Orientation,
 
-Projectiles (Entraves), Résistance, Soin aux animaux **Talents :** Cœur vaillant, Nomade, Tir précis, Voyageur aguerri **Possessions :** fontes de selle, plastron de cuir, arme de lancer
-
-ou d'entraves
+Projectiles (Entraves), Résistance, Soin aux animaux **Talents :** Cœur vaillant, Nomade, Tir précis, Voyageur aguerri **Possessions :** fontes de selle, plastron de cuir, arme de lancer ou d'entraves
 
 #### ③ **Sergent blaireau - Argent 5**
 
@@ -164,9 +162,9 @@ Les Patrouilleurs des karak passent souvent plusieurs mois d'affilée sur le ter
 
 **Compétences :** Calme, Langue (au choix)
 
-**Talents :** Bricoleur, Persévérant, Robuste, Savant (Forteresses
+**Talents :** Bricoleur, Persévérant, Robuste, Savant (Forteresses et routes naines)
 
-et routes naines) **Possessions :** 4 apprentis Coureurs des forts, cartes, souvenirs de nombreux voyages
+**Possessions :** 4 apprentis Coureurs des forts, cartes, souvenirs de nombreux voyages
 
 
 
@@ -191,9 +189,7 @@ et routes naines) **Possessions :** 4 apprentis Coureurs des forts, cartes, souv
 
 #### ② **Rôdeur fantôme – Bronze 5**
 
-**Compétences :** Athlétisme, Corps à corps (Base), Emprise sur les animaux, Piégeage, Pistage, Signes secrets (Ranger) **Talents :** Affinité avec les animaux, Grimpeur, Sens de
-
-l'orientation, Tir rapide
+**Compétences :** Athlétisme, Corps à corps (Base), Emprise sur les animaux, Piégeage, Pistage, Signes secrets (Ranger) **Talents :** Affinité avec les animaux, Grimpeur, Sens de l'orientation, Tir rapide
 
 **Possessions :** arc elfique et 10 flèches fabriquées par le Personnage, assortiment de pièges, veste de cuir
 

@@ -11,7 +11,7 @@ import { entreeDe, type Catalogue } from './catalogue';
 export type SkillRef = RefASpecialisation & { value: number };
 export interface TalentRef extends RefDesignee {
   times?: number;
-  /** La mort que prédit un Talent de Destinée. LDB 10 l.315 */
+  /** La mort que prédit un Talent de Destinée. LDB 10 l.313 */
   prediction?: string;
 }
 /** Le Talent d'un profil du Bestiaire, sa Spécialisation désignée ou au choix (`talentDeProfilSchema`). */
@@ -100,7 +100,7 @@ export function parseTraitInstance(text: string, lectures: LecturesDeTrait, cat:
   const trait: TraitPose = { id: lectures.id(p.name, cat) };
   const def = entreeDe('traits', trait.id, cat);
   const value = p.bonus ?? p.indice;
-  // ZI 15 l.19, l.21
+  // ZI 15 l.19
   const groupes = [p.arg, ...(p.suites ?? [])].filter((g): g is string => g != null);
   const conferes = traitAdmet(trait.id, 'confere', cat) ? groupes.filter((g) => nommeUnTrait(g, lectures, cat)) : [];
   const pieces = traitAdmet(trait.id, 'parLocalisation', cat) ? lectures.emplacementsDesPieces(cat) : undefined;

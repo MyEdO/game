@@ -2,9 +2,7 @@
 
 ### <span id="page-94-0" data-folio="92"></span>**Le dernier incident Moindres maux**
 
-Notre assistance lors du combat contre le dragon barbelé n'était pas passée inaperçue dans Vedenza. Pas plus, comme nous en vînmes rapidement à
-
-l'apprendre, qu'elle n'avait échappé au Conseil des Larmes. Les Tobaronais nous accueillirent en héros et, tout comme à Wheburg après la chimère, nous n'eûmes plus à payer nos boissons où que ce fût dans la cité. Nous fûmes invités à plusieurs réceptions à Scogliera, le quartier de luxe construit dans la paroi de la falaise, avec ses rues taillées à même la corniche et ses maisons entassées le long de la roche. J'eus une discussion particulièrement mémorable sur les créatures marines avec les héritiers de plusieurs maisons de navigateurs, dont Dacia Ferazzo, le chef de sa famille.
+Notre assistance lors du combat contre le dragon barbelé n'était pas passée inaperçue dans Vedenza. Pas plus, comme nous en vînmes rapidement à l'apprendre, qu'elle n'avait échappé au Conseil des Larmes. Les Tobaronais nous accueillirent en héros et, tout comme à Wheburg après la chimère, nous n'eûmes plus à payer nos boissons où que ce fût dans la cité. Nous fûmes invités à plusieurs réceptions à Scogliera, le quartier de luxe construit dans la paroi de la falaise, avec ses rues taillées à même la corniche et ses maisons entassées le long de la roche. J'eus une discussion particulièrement mémorable sur les créatures marines avec les héritiers de plusieurs maisons de navigateurs, dont Dacia Ferazzo, le chef de sa famille.
 
 Nous aurions dû partir sur-le-champ, comme nous l'avions prévu.
 

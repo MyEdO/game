@@ -22,9 +22,7 @@ Le Grand Georges a la cinquantaine, mesure environ 1,85 m, et porte une barbe bl
 | M | CC                                   | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B |
 | 6 | 45                                   | -  | 35 | 30 | 45 | 45 | -   | 15  | 35 | 5   | 9 |
 
-**Traits :** Arme +6, Armure (Peau) 1, Bestial, Dressé (Dompté, Garder), Foulée, Morsure +6, Nerveux, Pisteur, Taille (Petit), Vision nocturne **Possessions :** colliers à pointes,
-
-mauvais caractère
+**Traits :** Arme +6, Armure (Peau) 1, Bestial, Dressé (Dompté, Garder), Foulée, Morsure +6, Nerveux, Pisteur, Taille (Petit), Vision nocturne **Possessions :** colliers à pointes, mauvais caractère
 
 #### **Le Guet**
 

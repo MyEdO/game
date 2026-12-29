@@ -3,7 +3,7 @@
  *
  * Trois contrats :
  *  1. la CLÉ de bande est (kind, ENTRÉE DE RÈGLE) — l'Infection Mineure d'après Blessure critique
- *     (LDB 20 l.90, « sur un échec d'un Test de Résistance Très Facile (+60) après un combat où vous
+ *     (LDB 20 l.86, « sur un échec d'un Test de Résistance Très Facile (+60) après un combat où vous
  *     avez subi une Blessure critique ») et la Contagion d'une créature Infectée (LDB 20 l.25/l.51)
  *     sont DEUX entrées, et peuvent viser la MÊME maladie chez le MÊME personnage : deux étapes, deux ids ;
  *  2. la POSSESSION d'une bande à plusieurs porteurs est PARTAGÉE (`groupOwner`) — chaque siège tient
@@ -92,11 +92,11 @@ function poserLaBande(success: boolean): void {
 
 beforeEach(() => { seedBattleRng(4); });
 
-describe('#1117 L4 — une bande par ENTRÉE DE RÈGLE (LDB 20 l.90 ≠ l.25/l.51)', () => {
+describe('#1117 L4 — une bande par ENTRÉE DE RÈGLE (LDB 20 l.86 ≠ l.25/l.51)', () => {
   it('un héros à la fois blessé grièvement ET exposé à la même maladie reçoit DEUX bandes d’ids DISTINCTS', () => {
     const { H } = setupCoop({ heros: 1, invites: [0] });
     const c = g().battle!.combatants.find((x) => x.id === H[0].id)!;
-    c.tookCriticalThisFight = true; // → Infection Mineure (LDB 20 l.90)
+    c.tookCriticalThisFight = true; // → Infection Mineure (LDB 20 l.86)
     c.diseaseExposure = [{ disease: 'infection-mineure' }] as Combatant['diseaseExposure']; // → Contagion (l.25/l.51)
 
     openCombatEndCascade(g, banc.setState, 'victoire');
@@ -138,7 +138,7 @@ describe('#1117 L4 — une bande par ENTRÉE DE RÈGLE (LDB 20 l.90 ≠ l.25/l.5
   it('deux porteurs, MÊME maladie, entrées DIFFÉRENTES → deux bandes (la clé, pas le filet d’id)', () => {
     const { H } = setupCoop({ heros: 2 });
     const [a, b] = H.map((h) => g().battle!.combatants.find((x) => x.id === h.id)!);
-    a.tookCriticalThisFight = true; // Infection Mineure (LDB 20 l.90)
+    a.tookCriticalThisFight = true; // Infection Mineure (LDB 20 l.86)
     b.diseaseExposure = [{ disease: 'infection-mineure' }] as Combatant['diseaseExposure']; // Contagion (l.25/l.51)
 
     openCombatEndCascade(g, banc.setState, 'victoire');

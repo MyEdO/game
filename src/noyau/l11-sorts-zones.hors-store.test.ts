@@ -65,7 +65,7 @@ describe('L11 — zones persistantes posées par les sorts', () => {
     expect(wall.casterId).toBe(caster.id);
   });
 
-  it('Forêt d’épines : onCross Empêtré porte escapeStrength = FM du lanceur (LDB 48 l.747)', () => {
+  it('Forêt d’épines : onCross Empêtré porte escapeStrength = FM du lanceur (LDB 48 l.745)', () => {
     const { caster } = setup();
     castZoneSpell(banc.getState, banc.setState, caster, 'foret-d-epines', null);
     jeterLIncantation(banc.getState());
@@ -84,7 +84,7 @@ describe('L11 — zones persistantes posées par les sorts', () => {
     applyCast(banc.getState, banc.setState, PASSE, caster, [caster], findSpellById('bouclier-anti-fleches')!, ok, false);
     applyCast(banc.getState, banc.setState, PASSE, caster, [caster], findSpellById('dome')!, ok, false);
     const effects = caster.activeEffects ?? [];
-    // Les DEUX auras déclarent leur zone par la ligne « Cible » de leur sort (`LDB 47 l.356` pour le
+    // Les DEUX auras déclarent leur zone par la ligne « Cible » de leur sort (`LDB 47 l.354` pour le
     // Bouclier anti-flèches, `l.408` pour le Dôme). Une ZdE est un DIAMÈTRE (`LDB 47 l.28`) : à BFM 4,
     // c'est 4 m de diamètre, donc 2 m de RAYON — jamais 4 m de rayon, une zone DEUX fois trop large.
     expect(effects.some((e) => e.arrowWard?.radiusM === 2)).toBe(true);

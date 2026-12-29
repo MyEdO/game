@@ -68,7 +68,7 @@ describe('engine/fortune.restoreFortune — helper PUR partagé (LDB 17 l.41)', 
 
   // Le plafond de Chance n'est PAS l'Indice de Destin nu : « Votre maximum de Points de Chance est à
   // présent égal à votre nombre actuel de Points de Destin, plus le nombre de fois que vous avez pris
-  // Chanceux. » (LDB 10 l.160). La restauration de séance vise donc `fortuneMax`, jamais `fate`.
+  // Chanceux. » (LDB 10 l.158). La restauration de séance vise donc `fortuneMax`, jamais `fate`.
   it('restaure au plafond RÉEL : Destin 2 + Chanceux ×2 → 4 (fortuneMax), et Destin nu → fate', () => {
     const chanceux = hero({ id: 'c', fate: 2, fortune: 0, talents: [{ talentId: talent, times: 2 }] });
     const nu = hero({ id: 'n', fate: 2, fortune: 0 });

@@ -61,9 +61,7 @@ Le MJ doit ensuite décider quels Tests doivent être effectués pour négocier 
 
 ### **Créer des obstacles**
 
-Pendant son tour, un membre du groupe de la Cible peut tenter de créer un obstacle. Dans ce cas, il peut soit effectuer un Test de **Perception** pour repérer quelque chose de pratique dans l'environnement, soit lâcher là une Possession appropriée, par exemple quelque chose de pointu ou de glissant. La Difficulté du Test de Perception
-
-dépend de la nature de l'environnement. Dans un désert, le MJ peut décider qu'il est impossible de trouver un obstacle adapté tandis que sur un marché bondé, le Personnage devrait avoir l'embarras du choix.
+Pendant son tour, un membre du groupe de la Cible peut tenter de créer un obstacle. Dans ce cas, il peut soit effectuer un Test de **Perception** pour repérer quelque chose de pratique dans l'environnement, soit lâcher là une Possession appropriée, par exemple quelque chose de pointu ou de glissant. La Difficulté du Test de Perception dépend de la nature de l'environnement. Dans un désert, le MJ peut décider qu'il est impossible de trouver un obstacle adapté tandis que sur un marché bondé, le Personnage devrait avoir l'embarras du choix.
 
 S'il parvient à trouver un obstacle, le membre du groupe de la Cible doit effectuer un Test d'**Athlétisme Intermédiaire (+0)** pour le déployer. En cas de Succès, la Cible traîne ou dépose l'obstacle sur la trajectoire des Poursuivants sans perdre de vitesse. En cas d'Échec, la Cible peut perdre du Mouvement ou même s'empêtrer dans son propre obstacle.
 

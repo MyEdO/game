@@ -26,9 +26,7 @@ Ricolma a un gros problème : elle s'est fiancée à un jeune célibataire noble
 
 **Talents :** Affable, Attirant, Baratiner, Noctambule
 
-**Possessions :** flacon d'alcool, narcotiques, dagues dissimulées dans les bottes, vêtements de qualité, 6d10
-
-sous de cuivre.
+**Possessions :** flacon d'alcool, narcotiques, dagues dissimulées dans les bottes, vêtements de qualité, 6d10 sous de cuivre.
 
 
 ## LES PNJ DE L'OMBRE PAR ICI !

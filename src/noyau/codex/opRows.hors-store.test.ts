@@ -284,7 +284,7 @@ describe('opRows — renderer JOUEUR de GameOp[] (#495)', () => {
   });
 });
 
-describe('opRow — grantTrait à Portée (LDB 85 l.209 ; LDB 79 l.145)', () => {
+describe('opRow — grantTrait à Portée (LDB 85 l.209 ; LDB 79 l.143)', () => {
   it('la rangée montre la Portée de l’op', () => {
     const row = opRow({ op: 'grantTrait', trait: { id: 'langue-prehensile', value: 5, range: 12 } }, undefined, CAT);
     expect(row.t).toBe('ref');
@@ -322,7 +322,7 @@ describe('pastille `charMod` — plancher et durée propre dits au producteur (E
     expect(badge({ ...CRETIN, durationRounds: 2 })).toBe('−40 · 2 Rounds');
   });
 
-  it('`contractDisease` dit ses temps propres, ou ce dont elle prolonge la maladie (LDB 20 l.27, l.200)', () => {
+  it('`contractDisease` dit ses temps propres, ou ce dont elle prolonge la maladie (LDB 20 l.27, l.194)', () => {
     const jours = (n: number, sides: number) => ({ dice: { n, sides }, unite: 'days' as const });
     const op = { op: 'contractDisease' as const, disease: { id: maladies[0].id } };
     const nom = maladies[0].label;

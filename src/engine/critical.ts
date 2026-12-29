@@ -116,8 +116,8 @@ export interface CriticalResolved {
   traumas: SequelleNeuve[];
   /** Jet effectif au dé du tableau (après modificateur de sévérité). */
   roll: number;
-  /** Dé du tableau lancé (`critiqueDie`), avant modificateur de sévérité : « le lancer du tableau des Critiques », LDB 10 l.773 ;
-   *  #1595 c.6227274650 Q3. Absent d'une rangée désignée sans dé. CRB 021 l.191 ; AA 83 l.91 */
+  /** Dé du tableau lancé (`critiqueDie`), avant modificateur de sévérité : « le lancer du tableau des Critiques », LDB 10 l.769 ;
+   *  #1595 c.6227274650 Q3. Absent d'une rangée désignée sans dé. CRB 021 l.191 ; AA 83 l.89 */
   naturel?: number;
 }
 
@@ -330,7 +330,7 @@ function compteNe(critiques: readonly CritiqueDuCoup[], mortSubite: boolean, rel
 /**
  * Les Blessures critiques d'UN coup, dans leur ordre d'application — SOURCE UNIQUE du compte, pour l'arme
  * et la magie. `coup.relance` est le verdict de `relanceLaLocalisation`, jamais recalculé ici.
- * Prise : ADE II 29 l.187, l.191 ; MDG 68 l.41, l.49 ; LDB 85 l.98, l.278 ; LDB 47 l.358.
+ * Prise : ADE II 29 l.187, l.191 ; MDG 68 l.41, l.49 ; LDB 85 l.98, l.278 ; LDB 47 l.356.
  * Coque à `surBlessures` : une attaque seule ouvre, au `seuil` ou au Critique d'au moins `minimum` Blessures ; plus rien une fois
  * son État à 0 Blessure tenu. EW 19 l.122-124.
  * Mort subite : LDB 18 l.44, l.46 ; AA 45 l.43, l.45 ; CRB 038 l.96-98 ; #1595 c.6219992594.
@@ -399,7 +399,7 @@ export type TirageDuCritique = {
   /** Le mode de touche dont la rangée s'applique sans dé (`CritEntry.modeDeTouche`). CRB 021 l.191 */
   modeDeTouche: ModeDeTouche; forcedRoll?: undefined; entree?: undefined;
 } | {
-  /** La rangée que la règle nomme, appliquée sans dé. AA 83 l.91 */
+  /** La rangée que la règle nomme, appliquée sans dé. AA 83 l.89 */
   entree: string; forcedRoll?: undefined; modeDeTouche?: undefined;
 };
 

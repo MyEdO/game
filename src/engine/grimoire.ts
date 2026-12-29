@@ -1,6 +1,6 @@
 /**
  * Grimoire : apprentissage et mémorisation des sorts. Le prix de chaque Sort est la donnée du Talent qui l'ouvre
- * (`combat.apprentissage`). LDB 10 l.105-109, l.625, l.681-723 ; LDB 46 l.16-20 ; LDB 47 l.19-21 ; CRB 021 ; ADE3 53 l.13-15
+ * (`combat.apprentissage`). LDB 10 l.105-109, l.623, l.679-719 ; LDB 46 l.16-20 ; LDB 47 l.19-21 ; CRB 021 ; ADE3 53 l.13-15
  *
  * Objet grimoire (LDB 46 l.98-100, 47 l.19-21) : ÉLIGIBILITÉ (`canCastFromGrimoire`) et mains qu'elle prend
  * (`refusDeLireAuGrimoire`) ; son NI de lecture est le champ `niDuGrimoire` de la règle « Test d'Incantation ».
@@ -42,7 +42,7 @@ type SpellData = EntreeDuDataset<'spells'>;
 
 type Apprentissage = NonNullable<NonNullable<EntreeDuDataset<'talents'>['combat']>['apprentissage']>;
 
-/** Un nombre, ou le Bonus d'une Caractéristique du lanceur, au moins 1. LDB 10 l.681-687, l.715 */
+/** Un nombre, ou le Bonus d'une Caractéristique du lanceur, au moins 1. LDB 10 l.679-685, l.711 */
 export type NombreOuBonus = Apprentissage['offerts'];
 
 export interface CasterTalent {
@@ -176,7 +176,7 @@ export function knownCount(connus: readonly string[], famille: CasterTalent['kin
 
 /** Nombre de Sorts connus d'un Domaine PRÉCIS : de son `domainId`, que le Domaine liste (`extraSpells`), ou retenu
  *  sous lui (`domainesRetenus`), sous le premier Domaine où il se lance sans inscription ; hors de ceux que compte un des
- *  Domaines `anterieurs`. LDB 46 l.180 ; VDM 10 l.190 ; LRCC 23 l.105 ; LDB 47 l.309 ; HEPG 35 l.25-27 */
+ *  Domaines `anterieurs`. LDB 46 l.180 ; VDM 10 l.190 ; LRCC 23 l.105 ; LDB 47 l.307 ; HEPG 35 l.25-27 */
 export function domainSpellsKnown(c: Combatant, domainId: string, cat: Catalogue = catalogueDuProcessus(), anterieurs: readonly string[] = []): number {
   const sous = (id: string, domaine: string): boolean => {
     if (entreeDe('domains', domaine, cat)?.extraSpells?.some((x) => x === id)) return true;
@@ -193,7 +193,7 @@ export function domainSpellsKnown(c: Combatant, domainId: string, cat: Catalogue
  * rubrique **Type** (`VDM 12 l.23` : « Un lanceur de sorts qui ne pratique pas l'un des Domaines
  * listés ne peut pas y prendre part »), qui admet de UN à HUIT Domaines ; un Sort ordinaire admet son
  * `domainId` et les Domaines qui le listent (`extraSpells`, LRCC 23 l.105, VDM 98 l.39). `null` = aucune
- * restriction : Sort d'Arcane commun (`commun`, LDB 47 l.309), ou Rituel ouvert à tout Domaine (liste vide).
+ * restriction : Sort d'Arcane commun (`commun`, LDB 47 l.307), ou Rituel ouvert à tout Domaine (liste vide).
  * Liste vide = aucun Domaine ne l'ouvre. Un Sort à plusieurs Vents admet chacun des siens (`vents`), qu'il exige
  * ensemble (`canaliseSesVents`). MyEdO/game#5868 ; HEPG 37 l.5
  */
@@ -217,7 +217,7 @@ function prieresAuChoixDe(t: Pick<CasterTalent, 'kind' | 'spec'>, cat: Catalogue
   return (t.kind === 'beni' || t.kind === 'invocation') && t.spec ? entreeDe('gods', t.spec, cat)?.prieresAuChoix : undefined;
 }
 
-/** LDB 10 ; LDB 46 l.12-14 ; EDOC 102 l.5 ; VDM 12 l.23, l.141 ; CRB 021 l.744 ; CRB 070 l.397 ; CRB 071 l.289 ; ADE3 53 l.13-15 */
+/** LDB 10 ; LDB 46 l.12-14 ; EDOC 102 l.5 ; VDM 12 l.23, l.139 ; CRB 021 l.744 ; CRB 070 l.397 ; CRB 071 l.289 ; ADE3 53 l.13-15 */
 export function talentOuvre(t: Pick<CasterTalent, 'kind' | 'spec' | 'seulDomaine' | 'apprentissage' | 'sortsAdmis'>, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (t.sortsAdmis && !t.sortsAdmis.includes(spell.id)) return false;
   const fam = familyOf(spell);
@@ -295,7 +295,7 @@ export function canaliseSesVents(c: Combatant, spell: SpellData, cat: Catalogue 
 /**
  * Les Domaines où `c` peut lancer `spell`, parmi ceux qu'il pratique : un Sort qu'un Domaine liste (`arcaneDomainsOf`) est
  * un sort de CE Domaine à tous égards (LRCC 23 l.105, VDM 98 l.39), son `domainId` d'abord ; un Sort d'Arcane commun se
- * lance dans ceux où il est retenu, dans tous sans inscription (LDB 47 l.309, HEPG 35 l.27-29) ; un Sort à plusieurs
+ * lance dans ceux où il est retenu, dans tous sans inscription (LDB 47 l.307, HEPG 35 l.27-29) ; un Sort à plusieurs
  * Vents, dans l'un des siens (HEPG 37 l.11). Aucun pour un Rituel, qui garde le sien. MyEdO/game#5888
  */
 export function domainesDuLancement(c: Combatant, spell: Pick<SortAuDomaine, 'id'>, cat: Catalogue = catalogueDuProcessus()): string[] {
@@ -339,10 +339,10 @@ export function auDomaineDuLancement<S extends SortAuDomaine>(c: Combatant, spel
 }
 
 /** Un Sort payé est-il une prise de plus du Talent `t` (`unePrise`) ? Un Rituel ne coûte que ses PX imprimés.
- *  LDB 10 l.707-709 ; VDM 12 l.23-25 */
+ *  LDB 10 l.703-705 ; VDM 12 l.23-25 */
 export const vautUnePrise = (t: Pick<CasterTalent, 'apprentissage'>, spell: SpellData): boolean => t.apprentissage?.unePrise === true && !spell.ritual;
 
-/** Les Points de Corruption que vaut l'apprentissage de `spell` par le Talent `t`. LDB 10 l.707-709 ; CRB 021 l.119 */
+/** Les Points de Corruption que vaut l'apprentissage de `spell` par le Talent `t`. LDB 10 l.703-705 ; CRB 021 l.119 */
 export const corruptionDuSort = (t: Pick<CasterTalent, 'apprentissage'>, spell: SpellData): number => spell.ritual ? 0 : t.apprentissage?.corruption ?? 0;
 
 /**
@@ -387,7 +387,7 @@ function talentDuSort(c: Combatant, talents: readonly CasterTalent[], spell: Spe
 }
 
 /** Les sorts connus de `c`, hors Rituels, que le Talent `talent` lui ouvre ; la Magie du Chaos ne compte que ceux qu'aucun
- *  autre Talent n'ouvre ; un sort retenu sous des Domaines (`domainesRetenus`) est du Talent de chacun. LDB 10 l.707-709 ;
+ *  autre Talent n'ouvre ; un sort retenu sous des Domaines (`domainesRetenus`) est du Talent de chacun. LDB 10 l.703-705 ;
  *  VDM 12 l.23-25 ; CRB 021 l.35 ; HEPG 35 l.27 */
 export function sortsDuTalent(c: Combatant, talent: Pick<CasterTalent, 'talentId' | 'spec'>, cat: Catalogue = catalogueDuProcessus()): string[] {
   const talents = casterTalents(c, cat);
@@ -459,13 +459,13 @@ export function verdictApprentissage(c: Combatant, spell: SpellData, cat: Catalo
   return 'eligible';
 }
 
-/** Un nombre du barème d'un Talent pour `c` : le sien, ou le Bonus de la Caractéristique de son profil. LDB 10 l.681-687, l.715 */
+/** Un nombre du barème d'un Talent pour `c` : le sien, ou le Bonus de la Caractéristique de son profil. LDB 10 l.679-685, l.711 */
 const nombreDuBareme = (c: Combatant, n: NombreOuBonus, cat: Catalogue): number =>
   (typeof n === 'number' ? n : bonus(caracDeProfil(c, n.bonusOf, cat)));
 
 /** Le nombre de sorts que le Talent `t` donne à `c` au choix : celui de son culte (`prieresAuChoixDe`), sinon celui de son
  *  barème (`apprentissage.offerts`), à chaque prise s'ils en valent une ; `undefined` s'il n'en offre aucun. ADE3 53 l.13-15 ;
- *  LDB 10 l.625, l.705-709, l.715 ; CRB 021 l.31, l.117, l.348, l.466-468, l.744 */
+ *  LDB 10 l.623, l.701-705, l.711 ; CRB 021 l.31, l.117, l.348, l.466-468, l.744 */
 export function offertsDuTalent(c: Combatant, t: CasterTalent, cat: Catalogue = catalogueDuProcessus()): number | undefined {
   const auChoix = prieresAuChoixDe(t, cat);
   if (auChoix) return t.kind === 'beni' ? auChoix.beni : auChoix.invocation;
@@ -490,7 +490,7 @@ export function spellCost(c: Combatant, spell: SpellData, cat: Catalogue = catal
 /** Le prix en PX de `spell` pour `c`, sous `domaine` s'il s'y retient, quand il connaît déjà les sorts `connus` (`sortsRetenus`),
  *  dans l'ordre d'achat : celui qu'un Rituel imprime, rien sous ce que le Talent offre (`offertsDuTalent`), sinon le
  *  barème du Talent (`combat.apprentissage`) ; rien sans barème ; `null` sans Talent (`eligibleTalent`). VDM 12 l.25 ;
- *  LDB 10 l.625, l.681-687, l.705-709, l.715 ; CRB 021 l.31-35, l.115-121, l.346, l.466, l.744 ; HEPG 35 l.27 ; ADE3 53 l.13-15 */
+ *  LDB 10 l.623, l.679-685, l.701-705, l.711 ; CRB 021 l.31-35, l.115-121, l.346, l.466, l.744 ; HEPG 35 l.27 ; ADE3 53 l.13-15 */
 export function prixDuSort(c: Combatant, spell: SpellData, connus: readonly string[], cat: Catalogue = catalogueDuProcessus(), domaine?: string): number | null {
   const avecLesConnus: Combatant = { ...c, spells: [...new Set(connus)] };
   const talent = eligibleTalent(avecLesConnus, spell, cat, domaine);

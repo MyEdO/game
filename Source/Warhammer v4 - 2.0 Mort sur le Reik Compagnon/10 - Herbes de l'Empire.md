@@ -104,9 +104,7 @@ Cette herbe est un léger stimulant, et une tasse d'herbuste permet d'augmenter 
 
 #### <span id="page-13-0" data-folio="14"></span>MA PETITE CHOUCHOUTE
 
-Aussi connu sous le nom de sautille, plante gigote, et *folia vitae*, cette plante pousse dans les grandes plaines ensoleillées, surtout celles qui ont été laissées en jachère après avoir servi l'année précédente. On sèche la racine, on la râpe, puis on la laisse infuser dans du vinaigre dilué pendant dix jours. Ensuite, on fait bouillir la mixture, on la filtre, avant de la laisser reposer quatre jours dans un endroit sombre et frais. Sucrée avec du miel ou ajoutée à du thé ou du vin chaud, cette préparation apporte un soulagement temporaire aux patients qui souffrent de maux
-
-de tête, de somnolence ou de léthargie. Utilisez-la avec parcimonie : ses effets ne durent pas sur le long terme, et quand ils s'estompent, l'état du patient est souvent pire qu'au départ.
+Aussi connu sous le nom de sautille, plante gigote, et *folia vitae*, cette plante pousse dans les grandes plaines ensoleillées, surtout celles qui ont été laissées en jachère après avoir servi l'année précédente. On sèche la racine, on la râpe, puis on la laisse infuser dans du vinaigre dilué pendant dix jours. Ensuite, on fait bouillir la mixture, on la filtre, avant de la laisser reposer quatre jours dans un endroit sombre et frais. Sucrée avec du miel ou ajoutée à du thé ou du vin chaud, cette préparation apporte un soulagement temporaire aux patients qui souffrent de maux de tête, de somnolence ou de léthargie. Utilisez-la avec parcimonie : ses effets ne durent pas sur le long terme, et quand ils s'estompent, l'état du patient est souvent pire qu'au départ.
 
 ### **Juck**
 
@@ -118,9 +116,7 @@ Une utilisation plus utile (mais moins connue) de cette plante est le traitement
 
 #### JUCK CE QUI FAUT
 
-Aussi appelée sève d'ortie, *klosaft*, plante à gratter, et autres noms ayant la même signification, cette plante est très connue des enfants des campagnes, qui l'utilisent pour leurs farces. Elle pousse dans les forêts et fleurit avant que les arbres n'aient assez de feuilles pour obstruer la lumière du jour. La sève de cette plante peut aussi être utilisée pour ramener les sensations dans la peau en cas d'engourdissements causés par le froid ou une blessure. Une fois, j'ai utilisé sa forme concentrée : je l'ai faite bouillir jusqu'à atteindre une consistance de crème chaude, et je l'ai appliquée sur une engelure. J'ai réussi à ramener des sensations dans le pied d'un patient qu'il aurait fallu sinon amputer. En raison des démangeaisons qu'elle cause, il est parfois nécessaire de l'administrer avec en complément un léger sédatif, surtout si vous en utilisez à plusieurs reprises, ou sur
-
-une large zone comme une jambe entière.
+Aussi appelée sève d'ortie, *klosaft*, plante à gratter, et autres noms ayant la même signification, cette plante est très connue des enfants des campagnes, qui l'utilisent pour leurs farces. Elle pousse dans les forêts et fleurit avant que les arbres n'aient assez de feuilles pour obstruer la lumière du jour. La sève de cette plante peut aussi être utilisée pour ramener les sensations dans la peau en cas d'engourdissements causés par le froid ou une blessure. Une fois, j'ai utilisé sa forme concentrée : je l'ai faite bouillir jusqu'à atteindre une consistance de crème chaude, et je l'ai appliquée sur une engelure. J'ai réussi à ramener des sensations dans le pied d'un patient qu'il aurait fallu sinon amputer. En raison des démangeaisons qu'elle cause, il est parfois nécessaire de l'administrer avec en complément un léger sédatif, surtout si vous en utilisez à plusieurs reprises, ou sur une large zone comme une jambe entière.
 
 #### **Racine des tombes**
 

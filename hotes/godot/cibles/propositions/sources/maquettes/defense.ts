@@ -1,6 +1,6 @@
 /**
  * La Défense (#4411) : la réaction de Berta avant son dé quand l'Orc l'attaque (LDB 13 l.166-167), parade au bouclier
- * et Porte-bouclier (AA 86 l.83), parade à la rapière et Riposte (LDB 10 l.1037), réaction sociale, puis le jet de
+ * et Porte-bouclier (AA 86 l.79), parade à la rapière et Riposte (LDB 10 l.1033), réaction sociale, puis le jet de
  * Défense d'Ilyanwe tombé, sur la cour (`../../combat.md`, sections `defense-avant-le-de`, `jet-de-defense`).
  */
 import { apresLeDe, avantLeDe, boutonsDuJet, COMBATTANTS, consequence, DIT, jetTombe, regler, RESERVES, reservesDuJet, TOUR_DE_L_ORC } from './dome.ts';

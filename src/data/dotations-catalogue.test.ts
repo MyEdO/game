@@ -129,8 +129,8 @@ describe('dotations : ce que le catalogue NOMME est une référence (#1463 L-ref
   /**
    * ARBITRAGE ÉPINGLÉ : deux entrées du catalogue portent le MÊME libellé « Carreau » — `carreau`
    * (munition d'arbalète) et `carreau-de-baliste` (munition de siège). Les dotations que le livre
-   * écrit « arbalète (de poing) et dix carreaux » (`LDB 08 l.1431, l.1539, l.2822, l.3235, l.3392 ;
-   * `MDG 43 l.61 ; `MDG 77 l.57) visent l'arbalète — distinction que `MDG 57 l.13 pose explicitement. L'index
+   * écrit « arbalète (de poing) et dix carreaux » (`LDB 08 l.1409, l.1515, l.2752, l.3145, l.3300 ;
+   * `MDG 43 l.59 ; `MDG 77 l.57) visent l'arbalète — distinction que `MDG 57 l.13 pose explicitement. L'index
    * libellé → ids n'est donc PAS injectif : sans cet arbitrage, un appariement par libellé peut poser
    * la mauvaise munition en silence.
    */
@@ -178,7 +178,7 @@ describe('dotations : ce que le catalogue NOMME est une référence (#1463 L-ref
 describe('choix de dotation dans le corpus', () => {
   const cat = catalogueDuProcessus();
 
-  it('le Maître artilleur choisit sa pièce d’artillerie parmi les douze engins d’AA, résolue en engin possédé (AA 10 l.230 ; AA 78 l.41-59 ; #4053)', () => {
+  it('le Maître artilleur choisit sa pièce d’artillerie parmi les douze engins d’AA, résolue en engin possédé (AA 10 l.224 ; AA 78 l.41-59 ; #4053)', () => {
     const dotations = dotationsDuPnj('artilleur', 4, cat);
     const piece = emplacementsDeDotation(dotations, cat).find((e) => e.sorte === 'branches' && e.ref.of.every((b) => 'type' in b && b.type === 'engin'))!;
     expect(valeursDeLEmplacement(piece, { size: 'moyenne' }, cat).map((v) => libelleDeLaValeur(piece, v, cat))).toEqual([

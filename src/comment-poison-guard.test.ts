@@ -587,7 +587,7 @@ describe('garde-fou commentaires — excuses non tracées (#136, AGENTS.md règl
     expect(untaggedExcuseMatch('// B explicite réputé final, ses Traits compris (lecture révisable, #1463)')).not.toBeNull();
     expect(untaggedExcuseMatch('// valeurs à réviser au prochain lot')).not.toBeNull();
     // Contrôles négatifs : la référence nue, et un mot qui ne fait que contenir la racine.
-    expect(untaggedExcuseMatch('// B explicite réputé final, ses Traits compris (LDB 77 l.91-95 ; #1463)')).toBeNull();
+    expect(untaggedExcuseMatch('// B explicite réputé final, ses Traits compris (LDB 77 l.89-93 ; #1463)')).toBeNull();
     expect(untaggedExcuseMatch('// la révision du profil suit le tirage.')).toBeNull();
     expect(untaggedExcuseMatch('// irrévisables par construction')).toBeNull();
   });

@@ -238,7 +238,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     expect(st().left).toBe(2);
   });
 
-  it('Recherche universitaire d’un sort du Chaos : le coût remisé débité, une prise de plus et 1 seul Point de Corruption (ACE 93 l.55 ; LDB 10 l.705-709)', () => {
+  it('Recherche universitaire d’un sort du Chaos : le coût remisé débité, une prise de plus et 1 seul Point de Corruption (ACE 93 l.55 ; LDB 10 l.701-705)', () => {
     const h = hero();
     h.talents.push({ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 });
     const tzeentch = chaosSpellsOf('tzeentch');

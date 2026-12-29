@@ -44,9 +44,7 @@ N'importe quel marin digne de ce nom fait mieux son travail au son d'un Chansonn
 
 **Compétences :** Orientation, Savoir (Océans)
 
-**Talents :** Lire/Écrire, Magnum Opus, Persévérant, Sens
-
-de l'orientation
+**Talents :** Lire/Écrire, Magnum Opus, Persévérant, Sens de l'orientation
 
 **Possessions :** chapeau de qualité
 

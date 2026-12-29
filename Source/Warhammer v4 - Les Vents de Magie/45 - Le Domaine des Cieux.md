@@ -2,9 +2,7 @@
 
 # <span id="page-100-0" data-folio="97"></span>**LE DOMAINE DES CIEUX**
 
-<span id="page-101-0" data-folio="98"></span>Les Sorts issus du Domaine des Cieux s'accompagnent du craquement de la foudre et d'une odeur d'ozone. Les Sorts qui infligent des Dégâts ignorent les Points d'Armure des
-
-armures en métal et se dirigent vers toutes les autres cibles dans les 2 mètres, à l'exception de celles qui possèdent le Talent *Magie des Arcanes (Cieux)*, à qui ils infligent un nombre de Dégâts égal à votre Bonus de Force Mentale et sont traités comme un *Projectile magique*.
+<span id="page-101-0" data-folio="98"></span>Les Sorts issus du Domaine des Cieux s'accompagnent du craquement de la foudre et d'une odeur d'ozone. Les Sorts qui infligent des Dégâts ignorent les Points d'Armure des armures en métal et se dirigent vers toutes les autres cibles dans les 2 mètres, à l'exception de celles qui possèdent le Talent *Magie des Arcanes (Cieux)*, à qui ils infligent un nombre de Dégâts égal à votre Bonus de Force Mentale et sont traités comme un *Projectile magique*.
 
 **Composants :** les cartes, instruments, lentilles et symboles astronomiques prédominent dans la magie des Cieux, de même que les composants associés à l'augure, tels que les miroirs, les boules de cristal, les viscères des animaux et les langues d'oiseau. Certains Sorts basés sur le vent utilisent des ailes et des plumes, et ceux impliquant l'électricité préfèrent des éclats de métal sculpté.
 

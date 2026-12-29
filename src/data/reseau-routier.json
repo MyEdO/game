@@ -127,7 +127,7 @@
           "sec": "les-lignes-rochet",
           "secOcc": 1,
           "b0": 0,
-          "b1": 3,
+          "b1": 2,
           "sum": "ea87747f74635e6e"
         }
       ]
@@ -174,7 +174,7 @@
           "sec": "les-diligences-de-la-tour-du-roc",
           "secOcc": 1,
           "b0": 0,
-          "b1": 2,
+          "b1": 1,
           "sum": "38fa3f2370ebbb74"
         }
       ]
@@ -243,7 +243,7 @@
           "sec": "les-diligences-des-quatre-saisons",
           "secOcc": 1,
           "b0": 0,
-          "b1": 1,
+          "b1": 0,
           "sum": "2125d8aba5fa4cc2"
         }
       ]

@@ -1,7 +1,7 @@
 /**
  * Les suites de la négligence d'une bête (#6281) : une bête négligée qui rate son Test de Résistance alors qu'elle est
  * déjà Exténuée tire la table de ses suites, portée par son propriétaire, la bête liée. AA 66 l.9 ; EDOC 043 l.11 ;
- * LDB 20 l.110 ; LDB 22 l.24
+ * LDB 20 l.106 ; LDB 22 l.24
  */
 import { describe, it, expect } from 'vitest';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -184,7 +184,7 @@ describe('les bandes de la table des suites (AA 66 l.9)', () => {
   it.each([
     ['maladie', MALADIE, VEROLE],
     ['parasites', PARASITE, PARASITES],
-  ] as const)('%s : la bête la contracte au corps, et le Test de Contraction du propriétaire s’ouvre puis se clôt, la nuit va à son terme (LDB 20 l.110)', (_cas, de, id) => {
+  ] as const)('%s : la bête la contracte au corps, et le Test de Contraction du propriétaire s’ouvre puis se clôt, la nuit va à son terme (LDB 20 l.106)', (_cas, de, id) => {
     const b = banc([monture('mule', 'h1')]);
     const vues = etapesVues(['maladieDeFinDeCombat']);
     nuit(b);

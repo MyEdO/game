@@ -62,7 +62,7 @@ describe('entitySize — Taille d’une entité posée (rendu éditeur/explorati
   });
 });
 
-describe('creatureToCombatant — le B imprimé est celui du profil sans facultatif ; un facultatif le déplace (LDB 77 l.91-95, LDB 06 l.682)', () => {
+describe('creatureToCombatant — le B imprimé est celui du profil sans facultatif ; un facultatif le déplace (LDB 77 l.89-93, LDB 06 l.682)', () => {
   // Destrier (cheval de guerre lourd) : F 50, E 50, FM 10, Taille (Grande), B 32 = (5 + 2×5 + 1) × 2 (LDB 85 l.393-401).
   const destrier = (optionals: { id: string }[] = []) =>
     creatureToCombatant(entreeDe('creatures', 'destrier-cheval-de-guerre-lourd', cat)!, 'd', sourceDeLaGraine, { x: 0, y: 0 }, { optionals }, cat);

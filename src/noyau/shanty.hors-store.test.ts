@@ -34,7 +34,7 @@ const catalogue = () => banc.getState().catalogue;
 const navigation = () => propulsionsDuNavire('cogue', undefined, 'maritime', catalogue())[0].competence;
 
 /**
- * #34 — CHANSONS DE MARIN (MDG 39 l.32-40 Talent + MDG 41 l.69-99 liste) : vocabulaire GÉNÉRIQUE
+ * #34 — CHANSONS DE MARIN (MDG 39 l.32-40 Talent + MDG 41 l.67-97 liste) : vocabulaire GÉNÉRIQUE
  * (crewTestMod / skillDRBonus & charDRBonus temporisés / ignoreStatePenalties{count}), flux
  * d'activation (choix de chanson + Test de Divertissement (Chant), 1 chanson par quart), fin de
  * chant sur Dégâts (MDG 39 l.38), et « Commandant émérite » (l.50-54) sur les Tests d'équipage.
@@ -47,7 +47,7 @@ const mk = (id: string, over: Partial<Combatant> = {}): Combatant =>
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 }, ...over })) as unknown as Combatant;
 
 describe('Vocabulaire des chansons (ops génériques → ActiveEffect)', () => {
-  it('crewTestMod +10 (« Naviguons tous ensemble », MDG 41 l.75) → crewRoleValue du marin +10', () => {
+  it('crewTestMod +10 (« Naviguons tous ensemble », MDG 41 l.73) → crewRoleValue du marin +10', () => {
     const c = mk('m1', { skills: [{ id: 'voile', spec: 'cogue', characteristic: 'agilite', advances: 20 } as SkillInstance] });
     const base = crewRoleValue(c, entreeDe('crewRoles', 'timonier', catalogue())!, navigation(), undefined, catalogue()).value!;
     applyOps(c, [{ op: 'crewTestMod', mod: 10 }], { auteurId: null, idNeuf: idsDeTest, label: 'Chanson', defaultUntilTime: 100 });
@@ -55,7 +55,7 @@ describe('Vocabulaire des chansons (ops génériques → ActiveEffect)', () => {
     expect(crewRoleValue(c, entreeDe('crewRoles', 'timonier', catalogue())!, navigation(), undefined, catalogue()).value).toBe(base + 10);
   });
 
-  it('skillDRBonus appliqué (« Jacques Bret », MDG 41 l.79) → lu par le lecteur skillDRBonus (effets actifs)', () => {
+  it('skillDRBonus appliqué (« Jacques Bret », MDG 41 l.77) → lu par le lecteur skillDRBonus (effets actifs)', () => {
     const c = mk('m2');
     expect(skillDRBonus(c, { id: 'corps-a-corps' })).toBe(0);
     applyOps(c, [{ op: 'skillDRBonus', skill: { id: 'corps-a-corps' }, bonus: 1 }], { auteurId: null, idNeuf: idsDeTest, label: 'Chanson', defaultUntilTime: 100 });
@@ -63,14 +63,14 @@ describe('Vocabulaire des chansons (ops génériques → ActiveEffect)', () => {
     expect(skillDRBonus(c, { id: 'calme' })).toBe(0); // pas de fuite vers une autre Compétence
   });
 
-  it('charDRBonus Soc (« Camarades d’équipage », MDG 41 l.87) → charDRBonusOf', () => {
+  it('charDRBonus Soc (« Camarades d’équipage », MDG 41 l.85) → charDRBonusOf', () => {
     const c = mk('m3');
     applyOps(c, [{ op: 'charDRBonus', characteristic: 'sociabilite', bonus: 1 }], { auteurId: null, idNeuf: idsDeTest, label: 'Chanson', defaultUntilTime: 100 });
     expect(sommeDesModificateursDR(charDRBonusOf(c, 'sociabilite', catalogueDuProcessus()))).toBe(1);
     expect(sommeDesModificateursDR(charDRBonusOf(c, 'force-mentale', catalogueDuProcessus()))).toBe(0);
   });
 
-  it('ignoreStatePenalties{count:1} (« Les dames de L’Anguille », MDG 41 l.95) : ignore le PIRE État, pas les autres', () => {
+  it('ignoreStatePenalties{count:1} (« Les dames de L’Anguille », MDG 41 l.93) : ignore le PIRE État, pas les autres', () => {
     const c = mk('m4');
     poserLEtat(c, 'empoisonne', 1, catalogueDuProcessus(), { auteur: null }); // −10
     expect(testStatePenalty(c, { id: 'calme' })).toBe(-10);
@@ -201,7 +201,7 @@ describe('Flux « Chanson de marin » (Talent, MDG 39 l.32-40)', () => {
   });
 });
 
-describe('« Suivez le capitaine » : captainOps sur le SEUL titulaire du rôle Capitaine (MDG 41 l.97-99)', () => {
+describe('« Suivez le capitaine » : captainOps sur le SEUL titulaire du rôle Capitaine (MDG 41 l.95-97)', () => {
   it('applyShantyToCrew pose le +20 Soc sur le capitaine, pas sur les autres', () => {
     seedBattleRng(3);
     const capitaine = mk('cap', { skills: [{ id: 'commandement', characteristic: 'sociabilite', advances: 20 } as SkillInstance] });
@@ -234,7 +234,7 @@ describe('« Suivez le capitaine » : captainOps sur le SEUL titulaire du rôle 
   });
 });
 
-describe('un bonus de chanson ne joue que dans sa circonstance (MDG 41 l.91-103)', () => {
+describe('un bonus de chanson ne joue que dans sa circonstance (MDG 41 l.89-101)', () => {
   const COMMANDEMENT = { skill: { id: 'commandement' } } as const;
   const chanter = (c: Combatant, ops: object[]): Combatant => { applyOps(c, ops as never, { auteurId: null, idNeuf: idsDeTest, label: 'Chanson', defaultUntilTime: 100 }); return c; };
   const officier = () => mk('cap', { skills: [{ id: 'commandement', characteristic: 'sociabilite', advances: 20 } as SkillInstance] });
@@ -270,7 +270,7 @@ describe('Commandant émérite (MDG 39 l.50-54) — +niveau DR aux Tests d’éq
     talents: [{ talentId: 'commandant-emerite', times }],
   });
 
-  it('le contexte `equipage` ouvre le Talent au Test, les DR d’effet de sa Compétence et de sa Caractéristique avec lui (MDG 39 l.54, MDG 41 l.83, l.87)', () => {
+  it('le contexte `equipage` ouvre le Talent au Test, les DR d’effet de sa Compétence et de sa Caractéristique avec lui (MDG 39 l.54, MDG 41 l.81, l.85)', () => {
     const porteur = Object.assign(cap(2), { activeEffects: [{ label: 'Chansons', bonus: 0, duration: { scale: 'adventure' }, drBonus: [{ skill: { id: 'commandement' }, bonus: 1 }, { characteristic: 'sociabilite', bonus: 3 }] }] });
     banc.setState({ party: [porteur as never] });
     const jet = (contexte?: 'equipage') => rollBatchParticipant({ id: 'cap', teste: { skill: { id: 'commandement' } }, difficulty: 'intermediaire', base: 80, target: 80, result: null, ...(contexte ? { contexte } : {}) }, deFixe(30)).sl;

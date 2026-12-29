@@ -201,7 +201,7 @@ export function plaiesNommees(s: Jeu): { uid: IdDePlaieDeLOperation; libelle: st
  *  (`opererEnUnTest`). Le DR se cumule (LDB 12 l.170-185) dans `medic.surgery` avant toute conséquence, puis le Round de la
  *  passe et sa suite se jouent (`poursuivreLOperation`, LDB 12 l.172).
  *  - `chirurgie` : chaque passe inflige 1 Hémorragie et 1d10 PB par `perdreDesBlessures`, à la Localisation de la
- *    plaie opérée, le Corps pour une opération interne (LDB 10 l.184 ; #5173 c.7261759180 Q2, valeur maison).
+ *    plaie opérée, le Corps pour une opération interne (LDB 10 l.182 ; #5173 c.7261759180 Q2, valeur maison).
  *  - `reeducation` (LDB 18 l.120/179), ou une extraction (`extractionDe`, RM 31 l.33) : la seule suite d'un échec
  *    (`resolveSoinDEtat`, LDB 09 l.263).
  *  Une Blessure critique létale ouvre le Destin du patient (`finalizeHeroDeath`) : la passe s'arrête là, et sa suite se
@@ -228,7 +228,7 @@ function appliquerLaPasse(get: Get, set: Set, ps: SoinJoue, de?: number): void {
       const { catalogue, gameTime } = get();
       log.push(...avecLesDus(get, set, (ouvrir) => resolveSoinDEtat(patient, 'reeducation', sl, false, { test: ps.test, bandages: false, roll }, catalogue, ps.intBonus, ouvrir, dayIndex(gameTime), de, crochetsDeBlessure(get, set).onPerteHorsCoup))); // LDB 09 l.263
     }
-  } else { // LDB 10 l.184
+  } else { // LDB 10 l.182
     const avantLaPasse = instantaneAvantLeCoup(patient);
     const { catalogue } = get();
     log.push(...poserLEtat(patient, COND.hemorragique, 1, catalogue, { auteur: null }));
@@ -256,7 +256,7 @@ function opererEnUnTest(get: Get, set: Set, ps: SoinJoue, de?: number): void {
 }
 
 /** La passe de l'opération étendue `sg` sur `patient` lui inflige-t-elle Hémorragie et Blessures ? Ni la rééducation, ni
- *  l'extraction. LDB 10 l.184 ; LDB 18 l.120, l.179 ; RM 31 l.33 */
+ *  l'extraction. LDB 10 l.182 ; LDB 18 l.120, l.179 ; RM 31 l.33 */
 const passeQuiBlesse = (patient: Combatant, sg: NonNullable<MedicState['surgery']>, cat: Catalogue): boolean =>
   sg.kind !== 'reeducation' && !extractionDe(patient, sg.traumaUid, cat);
 
@@ -284,9 +284,9 @@ function retirerLOperation(get: Get, set: Set): NonNullable<MedicState['surgery'
 /** L'opération après le Round de sa passe : fermée quand le patient est mort ou absent, ou le chirurgien d'une fiche
  *  mort, Inconscient ou absent ; réussie à la cible atteinte ; sinon, sa reprise s'offre parmi les actes immédiats
  *  (`acteDeLInfirmerie`). Un patient Inconscient
- *  ne ferme rien (LDB 10 l.184).
+ *  ne ferme rien (LDB 10 l.182).
  *  - Chirurgie réussie : Blessure Critique réparée, verrous d'État « par Chirurgie » levés, Test d'infection du PATIENT
- *    (LDB 10 l.184) en ÉTAPE de cascade INFLUENÇABLE (`openContractionCascade`).
+ *    (LDB 10 l.182) en ÉTAPE de cascade INFLUENÇABLE (`openContractionCascade`).
  *  - Rééducation réussie (cible DR 6) : usage du membre rendu + `recoveryPenalty` d'une durée d'horloge PARTAGÉE de
  *    1d10 jours (LDB 18 l.120/179). */
 function poursuivreLOperation(get: Get, set: Set): void {
@@ -346,7 +346,7 @@ export function fermerLOperationDuMourant(get: Get, set: Set, heroId: string): v
   if (m?.surgery && m.patientId === heroId) fermerLOperation(get, set);
 }
 
-/** L'opération étendue que la passe jetée `p` commence, son cumul à zéro. LDB 10 l.184 */
+/** L'opération étendue que la passe jetée `p` commence, son cumul à zéro. LDB 10 l.182 */
 const operationCommencee = (p: SoinDeclare & Pick<JetPose, 'roll' | 'sl'>, kind: ActeOperatoire, drCible: number): NonNullable<MedicState['surgery']> => ({
   kind, difficulty: p.difficulty, healerId: p.healerId, healerName: p.healerName, skillValue: p.skillValue, support: p.support, intBonus: p.intBonus,
   ...(p.plaie ? { traumaUid: p.plaie } : {}), drCible, test: p.test, cumDR: 0, last: { roll: p.roll, sl: p.sl },
@@ -425,7 +425,7 @@ export function sortiesDuMedecin(get: Get, set: Set) {
 }
 
 /** Ouvre le d10 `kind` que le soin ou la passe `soin` inflige à son patient, qui le porte, derrière l'étape qui l'a joué :
- *  l'acte validé attend sa chute, et la suite avec lui. CRB 038 l.19, l.27 ; LDB 10 l.184 ; MyEdO/game#7770 */
+ *  l'acte validé attend sa chute, et la suite avec lui. CRB 038 l.19, l.27 ; LDB 10 l.182 ; MyEdO/game#7770 */
 function ouvrirLeDeDuSoin(set: Set, kind: 'maladresseDeSoin' | 'blessuresDeChirurgie', label: PlayerText, soin: SoinJoue): void {
   pushDie(set, { id: `${kind}-${soin.targetId}`, kind, actorId: soin.targetId, label, spec: { n: 1, sides: 10 }, meta: { soinEnAttente: soin, differeLaSuite: true } }, purposeDeLaCascadeEnCours);
 }
@@ -622,7 +622,7 @@ function jouerLActeDOffice(get: Get, set: Set, patient: Combatant, acte: HealMod
   return { soigneur: soin.healerId, sansTest };
 }
 
-/** APPLIER d'un d10 de soin (`ouvrirLeDeDuSoin`) : l'acte en attente s'applique avec le dé tombé. CRB 038 l.19 ; LDB 10 l.184 */
+/** APPLIER d'un d10 de soin (`ouvrirLeDeDuSoin`) : l'acte en attente s'applique avec le dé tombé. CRB 038 l.19 ; LDB 10 l.182 */
 const reprendreLeSoin: CascadeApplier = (get, set, step) => {
   const soin = step.meta?.soinEnAttente;
   const de = step.de?.result?.total;

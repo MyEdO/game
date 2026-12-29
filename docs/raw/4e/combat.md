@@ -639,7 +639,7 @@ Points-clés :
 - S'applique en **attaque** (Corps à corps ou Projectiles) **comme en défense** : un défenseur qui obtient un double réussi lors d'un Test opposé (p. ex. en parant) inflige lui aussi un Critique à son adversaire.
 - Le Critique est **indépendant** de l'autre source de Blessure critique (perdre plus de PB qu'on en possède) — voir *Blessures critiques* (LDB 18). Un double permet d'infliger une Blessure critique **même si la cible a encore des Points de Blessure**.
 - L'**Atout d'arme *Empaleuse*** ajoute une seconde voie de déclenchement (touche sur un nombre divisible par 10, `LDB 62 l.246`) ; l'arme à État *En flammes* et la règle « Retenir vos coups » (déclarée **avant le jet**) annulent à l'inverse le Critique (LDB 18 l.30). Ces interactions sont détaillées dans leurs entrées respectives.
-- **Bénédiction de Sauvagerie** (fiche `catalogue-divin.md`) : « Quand votre cible inflige par la suite des Blessures Critiques, effectuez deux lancers et choisissez le meilleur résultat. » — `LDB 41 l.170`. **Silence du texte** : il ne dit pas lequel des deux lancers sert de « lancer du tableau des Critiques » à la seconde frappe du *Maniement de deux armes* (`LDB 10 l.773`, voir [Talent *Maniement de deux armes*](#talent-maniement-de-deux-armes--ldb-10-l773)).
+- **Bénédiction de Sauvagerie** (fiche `catalogue-divin.md`) : « Quand votre cible inflige par la suite des Blessures Critiques, effectuez deux lancers et choisissez le meilleur résultat. » — `LDB 41 l.170`. **Silence du texte** : il ne dit pas lequel des deux lancers sert de « lancer du tableau des Critiques » à la seconde frappe du *Maniement de deux armes* (`LDB 10 l.769`, voir [Talent *Maniement de deux armes*](#talent-maniement-de-deux-armes--ldb-10-l769)).
 
 ### 2. Effet immédiat (LDB 14)
 
@@ -804,7 +804,7 @@ Une Blessure critique frappant une localisation **protégée par une armure** pe
 - **Sort qui ignore les PA, ou dont un Domaine contourne les PA** (Cieux, Métal, Ombres) : **Lecture du silence, décision d'orchestrateur révisable, non entérinée** (#1595 c.6232294713, 2026-10-17). Aucun texte ne dit si sa Blessure critique se dévie. Lecture retenue : la Déviation se lit sur la pièce, « **Emplacement :** la Localisation que l'Armure protège. » (`LDB 63 l.13`), « une attaque visant un emplacement protégé par une armure » (`LDB 63 l.30`), et une pièce qui n'absorbe rien s'endommage encore : « Si cela réduit les PA de l'emplacement en dessous de 0, l'Armure devient inutilisable. » (`LDB 63 l.21`). La lecture contraire est citable : « car le coup est absorbé par votre armure à présent endommagée » (`LDB 63 l.32`) ; « L'armure magique protège également des attaques qui ignorent les protections des armures non magiques. » (`ADE II 21 l.347`). Le livre écrit ses exclusions ailleurs : « Ce PA ne peut pas être utilisé pour la Déviation Critique. » (`EDO 82 l.27`) ; Impénétrable, « Toutes les Blessures Critiques causées par un nombre impair pour vous toucher, tel que 11 ou 33, sont ignorées. » (`LDB 63 l.76`). Blessure supplémentaire : 0, les PA ne comptant pas dans le coup ; Métal : [magie.md § Domaine du Métal](magie.md#domaine-du-métal-chamon--vent-doré).
 - **Plusieurs Déviations sur le même coup** : une Déviation par Blessure critique, une à la fois, chacune retirant 1 PA (« Chaque fois qu'une pièce d'armure est endommagée, les PA de l'emplacement endommagé sont réduits de 1. » — `LDB 63 l.19`) ; les Blessures normales se relisent à PA−n (#1595 c.6231943159). Sans objet avec les tables d'*Aux Armes* (« chaque coup ne peut infliger qu'une seule Blessure Critique » — `AA 45 l.21`).
 
-- **Ce que la Déviation efface** : la Blessure critique et ses effets (« dans le but d'ignorer la Blessure Critique » — `LDB 63 l.30` ; « mais vous évitez les effets de la Blessure Critique, car le coup est absorbé par votre armure à présent endommagée » — `LDB 63 l.32`). Le texte n'efface ni le Critique **obtenu** par l'attaquant (son double réussi, `LDB 13 l.183`) ni le lancer fait : la seconde frappe du *Maniement de deux armes* garde « le lancer du tableau des Critiques » (`LDB 10 l.773`, voir [Talent *Maniement de deux armes*](#talent-maniement-de-deux-armes--ldb-10-l773)).
+- **Ce que la Déviation efface** : la Blessure critique et ses effets (« dans le but d'ignorer la Blessure Critique » — `LDB 63 l.30` ; « mais vous évitez les effets de la Blessure Critique, car le coup est absorbé par votre armure à présent endommagée » — `LDB 63 l.32`). Le texte n'efface ni le Critique **obtenu** par l'attaquant (son double réussi, `LDB 13 l.183`) ni le lancer fait : la seconde frappe du *Maniement de deux armes* garde « le lancer du tableau des Critiques » (`LDB 10 l.769`, voir [Talent *Maniement de deux armes*](#talent-maniement-de-deux-armes--ldb-10-l769)).
 - **Silence du texte** : `LDB 63 l.30` ne place pas le moment du choix par rapport au d100 du Tableau des Critiques (avant ou après ce jet). Il suppose la Localisation connue (« une attaque visant un emplacement protégé par une armure » — `LDB 63 l.30`), donc la procédure du Coup Critique entamée (`LDB 18 l.53`), dont le second d100 est le lancer du tableau.
 
 ### 6. Système alternatif d'*Aux Armes* (remplace les tables LDB)
@@ -813,7 +813,7 @@ Une Blessure critique frappant une localisation **protégée par une armure** pe
 
 - **Coup Critique avec Blessures restantes** : un double réussi en CC/Projectiles inflige une Blessure critique même si la cible a encore des PB. Localisation par 1ᵉʳ d100, effet par 2ᵉ d100, **comme en LDB** (`AA 45 l.9-11`). En prime : une fois tous les États *Hémorragique* retirés, on gagne un État *Exténué* (`AA 45 l.11`).
 - **Critique en faisant tomber à 0 Blessure** : si l'attaque amène la cible à 0 PB, elle subit automatiquement une Blessure critique. On **ajoute +10 par Blessure infligée au-delà** de celles nécessaires pour atteindre 0 (ou +10 par Blessure si la cible était déjà à 0) au jet 1d100 sur la table de la localisation (`AA 45 l.15`). C'est ce **+10 escaladant** qui pousse le résultat vers les lignes hautes (mort), au lieu du −20 d'overkill du LDB.
-- **Le jet reste le d100 nu** : le +10 s'ajoute « au résultat d'un jet de 1D100 » (`AA 45 l.15`), et l'exemple sépare les deux nombres : « Il obtient 48. 48 + 80 = 128. » (`AA 45 l.33`). Le lancer est 48, la ligne lue est 128. C'est ce lancer nu que reprend la seconde frappe du *Maniement de deux armes* (« utilisez le lancer du tableau des Critiques » — `LDB 10 l.773`, voir [Talent *Maniement de deux armes*](#talent-maniement-de-deux-armes--ldb-10-l773)).
+- **Le jet reste le d100 nu** : le +10 s'ajoute « au résultat d'un jet de 1D100 » (`AA 45 l.15`), et l'exemple sépare les deux nombres : « Il obtient 48. 48 + 80 = 128. » (`AA 45 l.33`). Le lancer est 48, la ligne lue est 128. C'est ce lancer nu que reprend la seconde frappe du *Maniement de deux armes* (« utilisez le lancer du tableau des Critiques » — `LDB 10 l.769`, voir [Talent *Maniement de deux armes*](#talent-maniement-de-deux-armes--ldb-10-l769)).
 - **Silence du texte** : *Aux Armes* ne dit pas si un double réussi (`AA 45 l.9`) qui fait **aussi** tomber la cible à 0 Blessure prend le +10 par Blessure de `AA 45 l.15`. Il dit seulement qu'un coup n'inflige qu'une Blessure critique (« chaque coup ne peut infliger qu'une seule Blessure Critique » — `AA 45 l.21`). Pour la seconde frappe, le silence est sans effet : la valeur est le d100 nu dans les deux lectures.
 - **Contradiction du texte, et choix (B)** : `AA 45 l.5` oppose les deux voies (« L'une consiste à infliger un Coup Critique sans nécessiter de faire tomber votre opposant à 0 Blessure. L'autre consiste à infliger plus de Blessures qu'il ne lui en reste (ou de frapper un opposant déjà à 0 Blessure). »), quand les titres `AA 45 l.13` (« Infliger un Coup Critique en ayant fait tomber son adversaire à 0 Blessure ») et `l.17` et l'exemple `l.31` font de la seconde un Coup Critique. **Choix (B), délégué à l'orchestrateur, non entériné** (#1595 c.6226467544 ; fiche `user-doctrine-orchestrateur-tranche-la-lecture-et-tient`) : en `aa`, pour un **Personnage** seul, la Blessure critique du passage à 0 est un **Coup Critique** (`estUnCoupCritique`). Cible **déjà à 0** : la Localisation est relancée avant les Dégâts, comme pour un double (`AA 45 l.11`, `l.31` ; `LDB 18 l.55`) ; passage à 0 depuis des PB restants : la Localisation de touche est gardée (`AA 45 l.15`, « après avoir résolu votre attaque »). Déclencheur unique : `CompteDesCritiques.relance` (`critiquesDuCoup`, `src/engine/critical.ts`). Structure, navire et véhicule gardent leur régime (#1595 c.6227274650 Q4) ; en `ldb`, le dépassement n'est pas un Coup Critique (`LDB 18 l.23`).
 - **Chaque coup ne peut infliger qu'une seule Blessure critique** : les Blessures supplémentaires d'une ligne de table ne redéclenchent jamais de second jet (`AA 45 l.19-21`). `AA 45 l.21` : « chaque coup ne peut infliger qu'une seule Blessure Critique ».
@@ -1033,7 +1033,7 @@ La Portée écrite sur l'arme est sa portée Moyenne, sans bonus ni malus. (LDB 
 - **Arme avec Recharge** : un Test étendu de Projectiles. L'arme est prête quand tes DR atteignent l'Indice de Recharge. (LDB 62 l.333)
 - **Interrompu** : tu recommences à zéro. (LDB 62 l.333)
 - **À répétition** : l'arme tire autant de coups que son Indice, puis se recharge entièrement. (LDB 62 l.229)
-- **Talent *Rechargement rapide*** : ajoute son niveau en DR à ces Tests. (LDB 10 l.998)
+- **Talent *Rechargement rapide*** : ajoute son niveau en DR à ces Tests. (LDB 10 l.994)
 
 #### À distance › Sans la bonne Compétence
 
@@ -1337,14 +1337,14 @@ Règle optionnelle pour le tir sur une cible déjà _Engagée_ avec un (ou des) 
 
 #### Deux armes › Attaquer des deux
 
-**Il te faut** le Talent *Maniement de deux armes*. C'est une seule Action. (LDB 14 l.138, LDB 10 l.773)
+**Il te faut** le Talent *Maniement de deux armes*. C'est une seule Action. (LDB 14 l.138, LDB 10 l.769)
 
-1. **Attaque avec ta main principale** et garde ton jet. (LDB 10 l.773)
-2. **Si tu touches, attaque avec l'autre main** un adversaire de ton choix. Prends ton premier jet inversé, avec le malus de main secondaire : 34 devient 43. Il lance une nouvelle défense. (LDB 10 l.773)
+1. **Attaque avec ta main principale** et garde ton jet. (LDB 10 l.769)
+2. **Si tu touches, attaque avec l'autre main** un adversaire de ton choix. Prends ton premier jet inversé, avec le malus de main secondaire : 34 devient 43. Il lance une nouvelle défense. (LDB 10 l.769)
 
-- **Premier coup critique** : le jet de la Blessure critique sert de second jet. (LDB 10 l.773)
-- **Jusqu'à ton prochain Tour** : −10 à toutes tes défenses. (LDB 10 l.773)
-- **Avantages** : tu n'en gagnes que si les deux attaques touchent. (LDB 10 l.773)
+- **Premier coup critique** : le jet de la Blessure critique sert de second jet. (LDB 10 l.769)
+- **Jusqu'à ton prochain Tour** : −10 à toutes tes défenses. (LDB 10 l.769)
+- **Avantages** : tu n'en gagnes que si les deux attaques touchent. (LDB 10 l.769)
 
 #### Mains nues › Frapper
 
@@ -1370,19 +1370,19 @@ Certains guerriers combattent avec une arme dans chaque main (par exemple une é
 
 À noter : la table *Difficulté de Combat* (`LDB 14 l.100-101`) range « Esquiver alors que vous êtes À Terre ou sur une monture » **et** « Attaquer avec votre main secondaire » dans la même bande **Difficile −20** — c'est la source du −20 de main secondaire.
 
-#### Talent *Maniement de deux armes* — `LDB 10 l.773`
+#### Talent *Maniement de deux armes* — `LDB 10 l.769`
 
-> « Effectuez un lancer pour toucher avec l'arme tenue par votre main principale. Si vous touchez, déterminez les Dégâts normalement, mais rappelez-vous de conserver votre lancer de dés, car vous l'utiliserez de nouveau. Si la première frappe est réussie, une fois résolue, l'arme dans votre main secondaire peut ensuite viser un adversaire disponible de votre choix en utilisant le même lancer de dés que celui de la première frappe, mais inversé. Donc, si vous avez obtenu 34 pour toucher avec la première arme, vous obtenez 43 pour toucher avec la seconde. Rappelez-vous de modifier ce second lancer avec la pénalité de votre mauvaise main (-20 à moins que vous ne possédiez le Talent Ambidextre). Cette seconde attaque est opposée à un nouveau lancer de défense et les Dégâts pour cette seconde frappe sont calculés normalement. » — `LDB 10 l.773`
+> « Effectuez un lancer pour toucher avec l'arme tenue par votre main principale. Si vous touchez, déterminez les Dégâts normalement, mais rappelez-vous de conserver votre lancer de dés, car vous l'utiliserez de nouveau. Si la première frappe est réussie, une fois résolue, l'arme dans votre main secondaire peut ensuite viser un adversaire disponible de votre choix en utilisant le même lancer de dés que celui de la première frappe, mais inversé. Donc, si vous avez obtenu 34 pour toucher avec la première arme, vous obtenez 43 pour toucher avec la seconde. Rappelez-vous de modifier ce second lancer avec la pénalité de votre mauvaise main (-20 à moins que vous ne possédiez le Talent Ambidextre). Cette seconde attaque est opposée à un nouveau lancer de défense et les Dégâts pour cette seconde frappe sont calculés normalement. » — `LDB 10 l.769`
 
-- **Seconde frappe** : seulement si la première est réussie, une fois résolue ; elle prend le **lancer inversé** de la première, modifié par la main secondaire (−20, sauf *Ambidextre*), contre un nouveau lancer de défense, sur « un adversaire disponible de votre choix » (`LDB 10 l.773`).
+- **Seconde frappe** : seulement si la première est réussie, une fois résolue ; elle prend le **lancer inversé** de la première, modifié par la main secondaire (−20, sauf *Ambidextre*), contre un nouveau lancer de défense, sur « un adversaire disponible de votre choix » (`LDB 10 l.769`).
 - **Exception du Critique** :
 
-> « Une exception à cela : si vous obtenez un Critique pour votre première frappe. Si cela se produit, utilisez le lancer du tableau des Critiques pour servir de lancer à la seconde attaque. Donc, si vous infligez un Critique à la tête et lancez un 56 sur le tableau des Critiques et obtenez une Blessure majeure à l'œil, votre seconde attaque aurait donc une valeur de 56. » — `LDB 10 l.773`
+> « Une exception à cela : si vous obtenez un Critique pour votre première frappe. Si cela se produit, utilisez le lancer du tableau des Critiques pour servir de lancer à la seconde attaque. Donc, si vous infligez un Critique à la tête et lancez un 56 sur le tableau des Critiques et obtenez une Blessure majeure à l'œil, votre seconde attaque aurait donc une valeur de 56. » — `LDB 10 l.769`
 
   - **Déclencheur** : *obtenir un Critique*, c'est le double réussi de l'attaquant (« Tout succès lors d'un Test de Corps à Corps ou de Projectiles dont le résultat est un double génère un Critique. » — `LDB 13 l.183`) ; même verbe en `LDB 14 l.3` (« Si vous obtenez un Critique, votre adversaire reçoit immédiatement une Blessure critique »). Un fait du jet de l'attaquant, pas de ce que subit la cible.
   - **Valeur** : le lancer du tableau des Critiques, soit le second d100 du Coup Critique (« puis lancez de nouveau 1d100 et référez-vous au Tableau des Critiques correspondant » — `LDB 18 l.53`). En *Aux Armes*, c'est le d100 nu, pas le résultat décalé de +10 par Blessure : voir [§ 6](#6-système-alternatif-daux-armes-remplace-les-tables-ldb). Critique dévié : voir [§ 5](#5-déviation-critique-par-larmure-ldb-63).
-- **Autres effets du talent** : « Si vous choisissez d'attaquer avec les deux armes, tous vos lancers défensifs subissent une pénalité de -10 jusqu'au début de votre prochain Tour. Vous ne gagnez pas d'Avantage quand vous réussissez à frapper ou à infliger une Blessure à un adversaire avec le Maniement de deux armes sauf si les deux attaques touchent. » — `LDB 10 l.773`
-- **Silences du texte** : `LDB 10 l.773` ne dit pas si un adversaire tué par la première frappe compte comme *disponible* ; il ne dit pas quel lancer prend la seconde frappe quand *Retenir vos coups*, déclaré avant le lancer, fait ignorer le Coup Critique (`LDB 18 l.30`), où aucun d100 de table n'est tiré.
+- **Autres effets du talent** : « Si vous choisissez d'attaquer avec les deux armes, tous vos lancers défensifs subissent une pénalité de -10 jusqu'au début de votre prochain Tour. Vous ne gagnez pas d'Avantage quand vous réussissez à frapper ou à infliger une Blessure à un adversaire avec le Maniement de deux armes sauf si les deux attaques touchent. » — `LDB 10 l.769`
+- **Silences du texte** : `LDB 10 l.769` ne dit pas si un adversaire tué par la première frappe compte comme *disponible* ; il ne dit pas quel lancer prend la seconde frappe quand *Retenir vos coups*, déclaré avant le lancer, fait ignorer le Coup Critique (`LDB 18 l.30`), où aucun d100 de table n'est tiré.
 - **Décision d'orchestrateur, ingénierie révisable, non entérinée** (#1595 c.6229354257, 2026-10-17) : le choix (B) du [§ 6](#6-système-alternatif-daux-armes-remplace-les-tables-ldb) n'est pas étendu au talent ; en `aa` sans double, la seconde frappe prend le lancer inversé ; sous *Retenir vos coups*, le lancer inversé.
 
 ### Dispersion (armes de Lancer ratées) — `LDB 14 l.140-149`
@@ -1462,7 +1462,7 @@ Notes mécaniques par arme (`AA 55 l.7-36, AA 56 l.3`) :
 - `LDB 14 l.151-167` — Combat à Mains Nues : Corps à corps (Bagarre) comme un Test de combat normal + option **Empoignade** (déclarée avant le jet ; Test opposé → Empêtré mutuel ; tour suivant : briser si Avantage supérieur, sinon Test opposé de Force → BF+DR PA-ignorés OU gestion d'Empêtré ; échec → +1 Avantage à l'adversaire ; tiers : +20/+10 pour toucher l'Empoigné).
 - `LDB 14 l.169-171` — Option : Empoignade Grâce aux Compétences (substitut au Test de Force selon le MJ).
 - `AA 55 l.3-36, AA 56 l.3` — Table des Armes de Bagarre (Coup-de-poing, Gaffe, Gantelet à pointes, Gantelet verrouillé, Lacet étrangleur, Mains nues, Matraque) + règle spéciale du **Gantelet verrouillé** (conserve l'objet, −20 transitoire) + coûts de fabrication par Métier.
-- `LDB 10 l.773` — Talent **Maniement de deux armes** : seconde frappe au lancer inversé de la première, ou au lancer du tableau des Critiques si la première obtient un Critique ; −10 aux lancers défensifs ; Avantage seulement si les deux attaques touchent.
+- `LDB 10 l.769` — Talent **Maniement de deux armes** : seconde frappe au lancer inversé de la première, ou au lancer du tableau des Critiques si la première obtient un Critique ; −10 aux lancers défensifs ; Avantage seulement si les deux attaques touchent.
 - `LDB 13 l.183` — déclencheur du Critique (double réussi), qui ouvre l'exception du talent.
 
 > « Un Personnage équipé d'un gantelet verrouillé ne lâche pas l'objet tenu dans cette main, même lorsque les circonstances l'y obligeraient normalement. Au lieu de cela, il subit une pénalité de -20 sur tous les Tests qu'il effectue avec cet objet, y compris les Tests de Corps à Corps, tant que les circonstances qui auraient dû lui faire lâcher l'objet persistent (et pendant un Round minimum). » — `AA 55 l.15`
@@ -1603,7 +1603,7 @@ L'Empoignade fonctionne entièrement via l'État _Empêtré_ infligé. Sa défin
 
 **Elle quitte le combat.** Elle n'a pas à se Désengager d'ennemis plus petits qu'elle. (LDB 85 l.374)
 
-**Tu lui commandes une Action.** Test de Chevaucher. Sans Test avec le Talent Cavalier émérite. (LDB 10 l.154) <!-- id: ordre-4e -->
+**Tu lui commandes une Action.** Test de Chevaucher. Sans Test avec le Talent Cavalier émérite. (LDB 10 l.152) <!-- id: ordre-4e -->
 
 #### Quand on attaque › Se défendre en selle
 
@@ -1695,7 +1695,7 @@ Aptitudes d'entraînement des animaux (LDB 85 l.110) qui neutralisent ce Trait :
 - `LDB 14 l.182` — Esquive à cheval : -20 sauf Talent Acrobaties équestres.
 - `LDB 14 l.116-129` — table des sept catégories de Taille (référence des ajouts 2/3 et de la charge).
 - `LDB 10 l.24-30` — Talent Acrobaties équestres (Esquive non modifiée à cheval + Mouvement en début de Round).
-- `LDB 10 l.152-154` — Talent Cavalier émérite (faire agir la monture sans Test de Chevaucher).
+- `LDB 10 l.150-152` — Talent Cavalier émérite (faire agir la monture sans Test de Chevaucher).
 - `LDB 85 l.248-249` — Trait Nerveux (+3 États Brisé sur magie/bruits forts).
 - `LDB 85 l.110` — aptitudes Guerre/Magie qui font ignorer le Trait Nerveux.
 - `LDB 85 l.357-362` — Modificateurs de Taille en combat (Dévastatrice/Percutante, multiplicateur de Dégâts ×N, Frappe Mortelle) = la « règle de Taille » de la charge montée.
@@ -2295,7 +2295,7 @@ Un participant dont la **Caractéristique de Mouvement (M)** est supérieure gag
 
 ### Au sortir d'un combat
 
-Arbitrages maison (#511) : quand le dernier combattant d'un camp a fui par une issue du plateau, ou que sa bande est en déroute, ses adversaires debout, libres de courir et non Brisés, peuvent le poursuivre. L'adversaire poursuit toujours ; le camp des personnages choisit de poursuivre ou de laisser partir ; entre deux camps qu'aucun joueur ne tient, il n'y a pas de poursuite. La Distance de départ est l'écart du plateau en Marches du poursuivant le mieux placé, de 1 à 8 (`LDB 15 l.90`), sauf l'avance que donne une rupture du combat (`AA 83 l.115-125`) ; l'adversaire que tient un joueur, et devant qui fuit le dernier de l'autre camp vers une issue, choisit de frapper ou de renoncer à son coup pour courir de plus près (`AA 83 l.125`). Hors d'un combat, un coureur est en selle quand sa monture est avec lui (`LDB 15 l.92`). Une poursuite qui atteint la limite de manches du jeu est tenue pour réussie par la proie. Rejoints, les fuyards rentrent dans le même combat, près de leur sortie, et leur bande ne teste plus sa déroute ; semant leurs poursuivants, ils ont quitté le combat.
+Arbitrages maison (#511) : quand le dernier combattant d'un camp a fui par une issue du plateau, ou que sa bande est en déroute, ses adversaires debout, libres de courir et non Brisés, peuvent le poursuivre. L'adversaire poursuit toujours ; le camp des personnages choisit de poursuivre ou de laisser partir ; entre deux camps qu'aucun joueur ne tient, il n'y a pas de poursuite. La Distance de départ est l'écart du plateau en Marches du poursuivant le mieux placé, de 1 à 8 (`LDB 15 l.90`), sauf l'avance que donne une rupture du combat (`AA 83 l.113-123`) ; l'adversaire que tient un joueur, et devant qui fuit le dernier de l'autre camp vers une issue, choisit de frapper ou de renoncer à son coup pour courir de plus près (`AA 83 l.123`). Hors d'un combat, un coureur est en selle quand sa monture est avec lui (`LDB 15 l.92`). Une poursuite qui atteint la limite de manches du jeu est tenue pour réussie par la proie. Rejoints, les fuyards rentrent dans le même combat, près de leur sortie, et leur bande ne teste plus sa déroute ; semant leurs poursuivants, ils ont quitté le combat.
 
 ### Exemples canon
 
@@ -2953,7 +2953,7 @@ Chaque arme peut porter un ou plusieurs **Atouts** (avantages) et **Défauts** (
 | **Défensive** | « Si vous utilisez une telle arme, vous gagnez un bonus de **+1 DR** à n'importe quel Test de Corps à corps quand vous opposez une attaque. » |
 | **Perturbante** | « Au lieu de causer des Dégâts, une attaque réussie avec une arme Perturbante peut forcer un adversaire à reculer d'**un mètre par DR** obtenu au Test opposé. » |
 | **Dévastatrice** | « Une arme Dévastatrice peut utiliser le résultat le plus haut entre le **dé des unités** ou le **DR** pour déterminer les Dégâts causés par une touche réussie. » (ex. jet 34 / cible 52 → DR = 2 ou dé des unités = 4, au choix). *Une arme Inoffensive ne peut jamais être Dévastatrice (Inoffensive prend le dessus).* |
-| **Empaleuse** | « causent un **Coup Critique sur n'importe quel nombre divisible par 10** (10, 20, 30…), ainsi que sur un **double** (11, 22, 33) obtenu **inférieur ou égal** au Test approprié au combat. » Le Coup Critique naît du jet de l'attaquant, comme le double de `LDB 13 l.183` : c'est un Critique obtenu pour la seconde frappe du *Maniement de deux armes* (`LDB 10 l.773`, voir [Talent *Maniement de deux armes*](#talent-maniement-de-deux-armes--ldb-10-l773)). Voir la règle de **retrait de projectile** ci-dessous. |
+| **Empaleuse** | « causent un **Coup Critique sur n'importe quel nombre divisible par 10** (10, 20, 30…), ainsi que sur un **double** (11, 22, 33) obtenu **inférieur ou égal** au Test approprié au combat. » Le Coup Critique naît du jet de l'attaquant, comme le double de `LDB 13 l.183` : c'est un Critique obtenu pour la seconde frappe du *Maniement de deux armes* (`LDB 10 l.769`, voir [Talent *Maniement de deux armes*](#talent-maniement-de-deux-armes--ldb-10-l769)). Voir la règle de **retrait de projectile** ci-dessous. |
 | **Explosion (Indice)** | « Tous les Personnages situés à *Indice* mètres du point cible frappé subissent **DR + Dégâts d'arme** et gagnent tous les États infligés par l'arme. » |
 | **Immobilisante** | « N'importe quel adversaire touché avec succès gagne un État *Empêtré* avec une **Force égale à votre Caractéristique de Force**. Quand vous Entravez un adversaire, vous ne pouvez par ailleurs pas utiliser l'arme pour toucher. Vous pouvez y mettre un terme quand vous le souhaitez. » |
 | **Piège-Lame** | « Si vous obtenez un **Critique quand vous vous défendez** contre une attaque provenant d'une arme possédant une lame, vous pouvez choisir de la piéger plutôt que de causer un Coup Critique. » → **Test opposé de Force** (+ votre DR du précédent Test de Corps à corps). Réussite = l'adversaire **lâche la lame** ; **Succès Stupéfiant** = la lame est **brisée** (sauf Atout *Incassable*) ; échec = l'adversaire libère sa lame et combat normalement. |
@@ -2971,7 +2971,7 @@ Chaque arme peut porter un ou plusieurs **Atouts** (avantages) et **Défauts** (
 
 > « Si l'empalement vient d'une arme à distance, la munition utilisée s'est fermement logée dans le corps de la cible. Les flèches et les carreaux nécessitent un Test de Guérison Intermédiaire pour être retirés – les balles nécessitent un chirurgien (voir le Talent Chirurgie au Chapitre 4 : Compétences et Talents). Chaque flèche ou balle non retirée vous empêche de guérir 1 de vos Blessures. » — `LDB 62 l.248`
 
-Le chirurgien est le porteur du Talent Chirurgie ([talents.md § Chirurgie](talents.md#chirurgie), LDB 10 l.182-184) : la balle logée porte le verrou de la Chirurgie, levé par l'acte Opérer. Une arme de jet (Javelot, LDB 62 l.88) ne loge rien : le passage ne nomme que flèches, carreaux et balles (valeur `maison` de l'État Munition logée).
+Le chirurgien est le porteur du Talent Chirurgie ([talents.md § Chirurgie](talents.md#chirurgie), LDB 10 l.180-182) : la balle logée porte le verrou de la Chirurgie, levé par l'acte Opérer. Une arme de jet (Javelot, LDB 62 l.88) ne loge rien : le passage ne nomme que flèches, carreaux et balles (valeur `maison` de l'État Munition logée).
 
 ### Défauts d'arme (LDB 63)
 
@@ -3092,7 +3092,7 @@ La fabrication de munitions magiques est encore plus rare que celle des armes ma
 - `ADE II 21 l.216-251` — **tableau d100 complet des Atouts d'armes magiques** (28 entrées) : 01-19 sans particularité, 20-23 Dissimulée dans l'ombre, 24-27 Embrasée, 28-31 Funeste, 32-35 D'argent vif, 36-39 Taillée dans la rage, 40-43 Robuste, 44-47 Liée au destin, 48-51 De colère implacable, 52-54 De sorcellerie inflexible, 55-57 Déroutante, 58-60 D'aplomb, 61-63 De l'immense gueule du loup, 64-66 D'habileté et de ruse, 67-69 De sel et de saumure, 70-72 De plaies atroces, 73-75 De crocs et de griffes, 76-78 Du bannissement le plus profond, 79-81 De matière excessive, 82-84 De mort languissante, 85-87 Du bord le plus tranchant, 88-90 De féau, 91-92 De coupure infinie, 93-94 D'or vif, 95-96 De blessure grave, 97-98 D'apparence évolutive, 99 Lame du givre, 00 Arme légendaire.
 - `ADE II 21 l.276` — récupération des munitions magiques (90 % terrain propice, 50 % rocheux/marécageux ; détruite si elle touche).
 - `ADE II 21 l.278-285` — **tableau d100 des Munitions magiques** : 01-54 Flèche magique (+1 Dégât, blesse l'immunisé), 55-74 Flèche de puissance (+1d10 ignorant Armure/Endurance), 75-91 Flèche de vol infaillible (+30 CT), 92-00 Flèches de grêle funeste (1d10 flèches, cibles secondaires à ≤1,50 m en LdV).
-- `ZI 48 l.9-92` — Dague funeste, Lame à poignée bois de cerf, Trempe au sang de dragon (Atout Solide), Sève de trégara (Perforante), Empennage de griffon, Pointes barbelées (Hémorragique).
+- `ZI 48 l.7-90` — Dague funeste, Lame à poignée bois de cerf, Trempe au sang de dragon (Atout Solide), Sève de trégara (Perforante), Empennage de griffon, Pointes barbelées (Hémorragique).
 - `NADJ 29 l.122-123` — Pétard improvisé (Explosion 1, Dangereuse, 5 % En flammes).
 - `ADE II 21 l.237` — effet magique « De plaies atroces » (70-72 du tableau d100) = Dévastatrice.
 
@@ -3889,7 +3889,7 @@ La ligne de profil emploie l'ordre canonique des 12 colonnes + Blessures :
 | Elfe (Haut et Sylvain) | 5 | 40 | 40 | 30 | 30 | 50 | 40 | 40 | 40 | 40 | 30 | — | Animosité (une catégorie au choix), Arme +7, Préjugé (un au choix), Vision nocturne | À distance +9 (150), Arboricole, Furtif, Lanceur de Sorts (un au choix), Magique, Pisteur, Résistance à la Magie |
 | Ogre | 6 | 30 | 20 | 45 | 45 | 10 | 25 | 20 | 20 | 30 | 20 | 30 | Affamé, Arme +8, Armure (Peau 1), Préjugé (Maigrichons), Taille (Grande), Vision nocturne | Belliqueux, Infecté, Pisteur |
 
-— `LDB 77 l.10-68` (les B vides — Nain/Halfling/Elfe — ne sont pas chiffrés dans le profil rapide : se calculent par la formule de Taille, cf. §6)
+— `LDB 77 l.10-66` (les B vides — Nain/Halfling/Elfe — ne sont pas chiffrés dans le profil rapide : se calculent par la formule de Taille, cf. §6)
 
 ### 2. Localisations pour les créatures non humaines (`LDB 76`)
 
@@ -4136,8 +4136,8 @@ Profils du Tome 1 qui montrent le gabarit §1 en pratique (caractéristiques abs
 
 - **Amibe** (`EDO 54 l.16-22`) — M4 CC30 CT– F40 E40 I– Ag20 Dex10 Int– FM– Soc– B16. **Traits :** 2 Tentacules +6, Absorption, Amorphe, Amphibie, Arme +6, Décérébré, Insensible à la douleur, Limicole. **Facultatif :** Pisteur, Taille (Grande-Énorme), 3+ Tentacules, Venin (Accessible-Difficile).
 - **Héraut de Tzeentch / Démon Gardien** (`EDO 54 l.23-43`) — M4 CC39 CT49 F49 E39 I39 Ag59 Dex39 Int49 FM99 Soc19 B19. **Traits :** Arme +9, Cornes +8, Corruption (Modérée), Démoniaque 8+, Insensible à la douleur, **Instable (Hors du temple secret)**, Peur 2, **Territorial (Temple secret)** — illustre Territorial à condition géographique et Instable conditionnel.
-- **Sheru-Tar Gee'taru** (Gideon) (`EDO 71 l.98-113`) — M4 CC45 CT47 F42 E40 I58 Ag47 Dex39 Int59 FM60 Soc51 B22. **Traits :** Arme +9, Contagieux (Fièvre cérébrale pourpre), Corruption (Modérée), Démoniaque 8+, Dur à cuire, Instable, Lanceur de sorts, Peur 2, Vision nocturne, Voleur de chair.
-- **Horreur Rose** (`EDO 71 l.139-153`) — M4 CC49 CT39 F49 E39 I69 Ag59 B17. **Traits :** Arme (Griffes) +8, Corruption (Modérée), **Dédoublement**, Démoniaque 8+, Peur 2. **Horreur Bleue** — M4 CC29 CT39 F39 E29 I29 B9 — Arme (Griffes) +6, Corruption (Modérée), Démoniaque 9+, Peur 1 (issue du Dédoublement de l'Horreur Rose).
+- **Sheru-Tar Gee'taru** (Gideon) (`EDO 71 l.96-111`) — M4 CC45 CT47 F42 E40 I58 Ag47 Dex39 Int59 FM60 Soc51 B22. **Traits :** Arme +9, Contagieux (Fièvre cérébrale pourpre), Corruption (Modérée), Démoniaque 8+, Dur à cuire, Instable, Lanceur de sorts, Peur 2, Vision nocturne, Voleur de chair.
+- **Horreur Rose** (`EDO 71 l.137-151`) — M4 CC49 CT39 F49 E39 I69 Ag59 B17. **Traits :** Arme (Griffes) +8, Corruption (Modérée), **Dédoublement**, Démoniaque 8+, Peur 2. **Horreur Bleue** — M4 CC29 CT39 F39 E29 I29 B9 — Arme (Griffes) +6, Corruption (Modérée), Démoniaque 9+, Peur 1 (issue du Dédoublement de l'Horreur Rose).
 - **Fhluger'Dagh** (Démon Mineur) (`EDO 10 l.27-46`) — M4 CC35 CT35 F35 E45 I45 Ag50 B13. **Traits :** Arme (Griffes) +7, Armure 1, Corruption (Modérée), Démoniaque 9+, Peur 2.
 
 **Sources RAW** :
@@ -4145,7 +4145,7 @@ Profils du Tome 1 qui montrent le gabarit §1 en pratique (caractéristiques abs
 - `LDB 76 l.16-28` — Localisations pour créatures non humaines (remap des membres) + table **Localisations Alternatives** (Serpents, Araignées) verbatim.
 - `LDB 76 l.31-37` — **Traits Standard de Créature** : liste de 15 ajoutés à la liste Facultative de toutes les créatures + Remarque Arme/Armure.
 - `LDB 76 l.38-45` — **Schéma des Profils du Bestiaire** : Nom / Description / Attributs / Traits / Facultatif ; règles de localisation (créature 2 cat. plus grande, Localisation sans table de Critiques).
-- `LDB 77 l.7-68` — profils PNJ standard (Humain, Nain, Halfling, Elfe, Ogre) : ligne M…B + Traits + Facultatif ; « Traits standard = meilleurs choix de départ ».
+- `LDB 77 l.7-66` — profils PNJ standard (Humain, Nain, Halfling, Elfe, Ogre) : ligne M…B + Traits + Facultatif ; « Traits standard = meilleurs choix de départ ».
 - `LDB 85 l.9-447` — catalogue complet des Traits de créature (effet mécanique de chacun), Tableau Taille, modificateurs de Taille en combat, table Blessures-par-Taille.
 - `LDB 85 l.340-406` — modifier la Taille (+10 F/E, −5 Ag par catégorie), modificateurs en combat (Dévastatrice/Percutante, Dégâts ×catégories, Frappe Mortelle), défense −2 DR/cat., Force opposée, Peur/Terreur par différence de catégories, Piétinement, table Blessures-par-Taille.
 - `ZI 53 l.3-25` — présentation ZI : Armure affiche (Indice + BE), catégorie « Traits d'attaque », Trait **Redoutable**, Trait **Fouissement**, conseils d'emploi de Redoutable selon la taille du groupe.
@@ -4155,7 +4155,7 @@ Profils du Tome 1 qui montrent le gabarit §1 en pratique (caractéristiques abs
 - `MSRC 52 l.8-33` — 8 nouveaux Traits du Compagnon T2 : Aquatique, S'accrocher Pour Se Nourrir, Hallucinogène, Rampant, Salive Analgésique, Salive Anticoagulante, Capricieux, Engloutir (effet mécanique verbatim).
 - `MSRC 52 l.23-30` — tableau d10 du Trait **Capricieux** (DR ±0–2 selon le jet).
 - `MSRC 51 l.8-19` — profil du **Troll des rivières** (exemple mêlant Traits standard + fluviaux).
-- `EDO 54 l.16-43`, `EDO 71 l.98-153`, `EDO 10 l.27-46` — profils-exemples montrant le schéma Traits/Facultatif et l'usage des nouveaux Traits.
+- `EDO 54 l.16-43`, `EDO 71 l.96-151`, `EDO 10 l.27-46` — profils-exemples montrant le schéma Traits/Facultatif et l'usage des nouveaux Traits.
 
 > *« Les Traits standard de créature sont ajoutés à la liste Facultative de toutes les créatures. »* — `LDB 76 l.33`
 > *« L'arme inflige Indice Dégâts qui incluent déjà son bonus de Force. En général, le nombre de Dégâts est égal à 4 + son bonus de Force. »* — `LDB 85 l.35`
@@ -4183,7 +4183,7 @@ Une Attaque gratuite **ne consomme pas l'Action** du tour ; elle est en plus de 
 
 Le **Trait Arme (Indice)** est l'attaque de mêlée par défaut (dents, griffes, gourdin) : **Action normale**, jet de CC, Indice ≈ 4 + BF. C'est la référence pour tous les autres : chaque Indice de Trait inclut déjà BF.
 
-**Indice et Talents de Dégâts** (lecture retenue, révisable, #7793) : « Vous infligez votre niveau de Coup puissant en Dégâts supplémentaires avec des armes de Corps à corps. » — `LDB 10 l.285` ; de même Tir précis, à distance — `LDB 11 l.95`. `LDB 85 l.35` ne dit compris que le Bonus de Force, et `LDB 85 l.9` ne dit rien d'une arme à distance (« L'arme cause *Indice* Dégâts »), mais des Indices imprimés comptent aussi le Talent (Triton, `MDG 91 l.28`, `l.48` : 7 + 6 + 3 = 16) et d'autres l'oublient (Marie Schultz, `EDO 12 l.121`). Le bonus sans condition d'un Talent du profil compte donc **une fois**, jugé attaque par attaque :
+**Indice et Talents de Dégâts** (lecture retenue, révisable, #7793) : « Vous infligez votre niveau de Coup puissant en Dégâts supplémentaires avec des armes de Corps à corps. » — `LDB 10 l.283` ; de même Tir précis, à distance — `LDB 11 l.95`. `LDB 85 l.35` ne dit compris que le Bonus de Force, et `LDB 85 l.9` ne dit rien d'une arme à distance (« L'arme cause *Indice* Dégâts »), mais des Indices imprimés comptent aussi le Talent (Triton, `MDG 91 l.28`, `l.48` : 7 + 6 + 3 = 16) et d'autres l'oublient (Marie Schultz, `EDO 12 l.121`). Le bonus sans condition d'un Talent du profil compte donc **une fois**, jugé attaque par attaque :
 - l'Indice dépasse Bonus de Force imprimé + Dégâts de l'arme : l'excédent, jusqu'au bonus, est déjà compris ; le reste du bonus s'ajoute ;
 - arme sans Dégâts au catalogue (naturelle, unique) : bonus présumé compris, valeur maison ;
 - niveau de Talent acquis après le profil (`LDB 76 l.9`) ou bonus conditionnel (Charge, visée, Avantage) : il s'ajoute.
@@ -4337,7 +4337,7 @@ Seuls les six Types ci-dessus ajoutent une règle : « si le trait indique l'un 
 |---|---|---|
 | Dragon (`LDB 79 l.57`) | « Souffle +15 (divers) » | le livre laisse le Type ouvert (« Les effets de leur célèbre souffle sont aussi variés que leur apparence », `ZI 14 l.7`) : **Feu** |
 | Géant (`LDB 79 l.87`) | « Souffle (Vomi d'ivrogne) » | Type sans règle propre (aucune dans les livres) : le Souffle seul, par `LDB 85 l.322` |
-| Squig des cavernes (`LDB 79 l.209-211`) | « Souffle (acide ou gaz) » | deux Traits facultatifs au choix : **Corrosif** (« acidité corrosive », `LDB 85 l.447`) ou **Poison** (gaz toxique) |
+| Squig des cavernes (`LDB 79 l.207`) | « Souffle (acide ou gaz) » | deux Traits facultatifs au choix : **Corrosif** (« acidité corrosive », `LDB 85 l.447`) ou **Poison** (gaz toxique) |
 
 Les trois Types du *Zoo impérial* qui impriment leur propre règle (Bave gluante, Soporifique, Cauchemars) ont leur topic : [Règles propres des Types de Souffle du Zoo impérial](#règles-propres-des-types-de-souffle-du-zoo-impérial).
 
@@ -4445,17 +4445,17 @@ Ces Traits de créature (LDB chap. 85, *Traits de créature*) régissent **comme
 
 **Parenthèse de l'Armure dans les profils.** Les profils imprimés précisent souvent l'Armure entre parenthèses, et la parenthèse y désigne des Localisations, des pièces d'armure ou une matière :
 - des Localisations sous un seul Indice : « Arme (Épée +7, Lance +7), Armure (Poitrine) 3 » — `ACE 45 l.140` ; « Armure (Corps, Bras, Tête) 2 » — `PDT 51 l.61` ;
-- un Indice par zone : « Armure (Corps 2, Bras 4, Tête 2) » — `PDT 46 l.42` ; « Armure (Pattes arrières 1, Tête, Corps et Pattes avant 3) » — `AA 70 l.48` ;
+- un Indice par zone : « Armure (Corps 2, Bras 4, Tête 2) » — `PDT 46 l.42` ; « Armure (Pattes arrières 1, Tête, Corps et Pattes avant 3) » — `AA 70 l.46` ;
 - un Indice par pièce : « Armure (Heaume) 2, (Plates) 3 » — `MCLB 13 l.132` ;
-- des pièces de la table des armures : « Armure (Plastron et Heaume) 2 » — `MCLB 08 l.101` ; « Armure (Calotte et veste de cuir) 1 » — `EDO 28 l.22` ; « Armure (veste en cuir) 1 » — `EDOC 065 l.24` ; « Armure (Veste et jambières de cuir) 1 » — `ADE II 24 l.108` ; « Armure (Casque, Chemise de mailles, Chausses de mailles) 2 » — `MSR 74 l.22` ;
-- une nature du corps ou une matière : « Arme +8, Armure (Peau 1), Bestial, Foulée » — `LDB 78 l.58` ; « Arme +8, Armure (Légère 2), Brutal, Endurant » — `LDB 77 l.95`.
+- des pièces de la table des armures : « Armure (Plastron et Heaume) 2, Préjugé (Étrangers) » — `MCLB 08 l.99` ; « Armure (Calotte et veste de cuir) 1 » — `EDO 28 l.22` ; « Armure (veste en cuir) 1 » — `EDOC 065 l.24` ; « Armure (Veste et jambières de cuir) 1 » — `ADE II 24 l.108` ; « Armure (Casque, Chemise de mailles, Chausses de mailles) 2 » — `MSR 74 l.22` ;
+- une nature du corps ou une matière : « Arme +8, Armure (Peau 1), Bestial, Foulée » — `LDB 78 l.58` ; « Arme +8, Armure (Légère 2), Brutal, Endurant » — `LDB 77 l.93`.
 
 Lecture du livre (arbitrage du 2026-10-27, #1463) : la parenthèse restreint l'Armure aux Localisations qu'elle désigne, sinon l'Indice vaut à toutes ses Localisations (`LDB 85 l.39`).
 - Localisations nommées ou Indice par zone : tels qu'imprimés ; « Poitrine » est le Corps ; les pattes sont les Localisations du quadrupède (`AA 68 l.31-41`).
 - Pièces de la table, une ou plusieurs : l'union de leurs Emplacements, « la Localisation que l'Armure protège » (`LDB 63 l.13`), lus à la table (`LDB 63 l.37-56`) ; « Casque » est un Heaume.
 - Aspect à toutes les Localisations : une catégorie des règles rapides, Légère, Moyenne ou Lourde, dont les Emplacements sont Tous (`LDB 63 l.95-101`) ; une nature du corps (peau, écailles, fourrure, chitine) ; un ensemble ou une matière hors table (Cuir, Demi-plate, Plate complète, Divers) (`LDB 85 l.39`).
 
-Matière de l'Armure du Trait, lue par Perforante (« Les PA ne provenant pas de métal sont ignorés » — `LDB 62 l.268`), les Domaines des Cieux et du Métal (`LDB 48 l.106`, `l.399`) et la Magie des Arcanes (`LDB 46 l.153-155`) :
+Matière de l'Armure du Trait, lue par Perforante (« Les PA ne provenant pas de métal sont ignorés » — `LDB 62 l.268`), les Domaines des Cieux et du Métal (`LDB 48 l.106`, `l.397`) et la Magie des Arcanes (`LDB 46 l.153-155`) :
 - Pièces de la table : la matière de leur Groupe, cuir souple ou cuir bouilli, mailles ou plate (`LDB 63 l.39-56`) ; « Casque » est un Heaume, de plate — lecture recommandée, révisable (#1463).
 - Pièces de deux matières sous un seul Indice (« Armure (Veste de cuir et cotte de mailles) 2 » — `EDOC 059 l.107`) : de métal quand les PA des pièces de métal atteignent l'Indice à chaque Localisation protégée, sinon inconnue ; une matière par Localisation n'est lue d'aucun profil de la donnée — lecture recommandée, révisable (#1463).
 - Règles rapides : Légère en cuir, Moyenne en mailles, Lourde en plate (« Les Légères sont principalement en cuir, les Moyennes en maille et les Lourdes en plate » — `LDB 63 l.95`) ; Cuir en cuir ; Plate (Demi-plate, Plate complète) en métal — lecture recommandée, révisable (#1463).
@@ -4466,15 +4466,15 @@ Matière de l'Armure du Trait, lue par Perforante (« Les PA ne provenant pas de
 - Le chef de guerre du Chaos (`HCVM p.265`) porte l'armure du Chaos, qu'un guerrier s'oblige à ne jamais ôter (`LDB 84 l.7`). Le Trait joue son Indice 6 à toutes les Localisations (13 novembre 2026, #4053) avec la matière Chaos (`VDM 10 l.169`). Les références de pièces en Possessions décrivent cette armure unique.
 - « Tout Lanceur de Sorts portant une armure » (`LDB 46 l.153`) : le Trait Armure de métal ou de cuir est une armure portée et compte ; celui de matière Chaos aussi, que seuls les Sorciers du Chaos portent sans pénalité (`VDM 10 l.169`) ; la peau et la matière inconnue ne comptent pas — lecture recommandée, révisable (#1463).
 
-**Usure de l’Armure du Trait.** Lorsqu’un PA est sacrifié pour une Déviation Critique, l’usure réduit de 1 les PA à cette Localisation (`LDB 63 l.19, l.30`). La Putréfaction fait perdre 1 PA à une Localisation de l’Armure quand le Trait représente du cuir (`LDB 47 l.238`). La pénalité d’Incantation et de Focalisation se calcule sur les PA encore portés (`LDB 46 l.153-155`). La Forme hybride d’un Enfant d’Ulric octroie Armure (Peau) 2 pendant la forme (`MCLB 39 l.18, l.22`).
+**Usure de l’Armure du Trait.** Lorsqu’un PA est sacrifié pour une Déviation Critique, l’usure réduit de 1 les PA à cette Localisation (`LDB 63 l.19, l.30`). La Putréfaction fait perdre 1 PA à une Localisation de l’Armure quand le Trait représente du cuir (`LDB 47 l.236`). La pénalité d’Incantation et de Focalisation se calcule sur les PA encore portés (`LDB 46 l.153-155`). La Forme hybride d’un Enfant d’Ulric octroie Armure (Peau) 2 pendant la forme (`MCLB 39 l.18, l.22`).
 
 **Protection (Indice).** « Parce qu'elles sont magiques, bénéficient d'un talisman particulier ou sont simplement chanceuses, certaines créatures semblent éviter les coups. Lancer **1d10 après chaque coup reçu**. En cas de résultat **supérieur ou égal à *Indice***, le coup est ignoré **même s'il s'agit d'un Critique**. » C'est une **sauvegarde** (ward save) post-touche : un seul jet par coup ; sur réussite, l'intégralité du coup (Dégâts ET Critique) est annulée. Le seuil s'écrit « N+ » (ex. *Protection 7+* = réussit sur 7, 8, 9, 10). — `LDB 85 l.277-278`
 
 **Démoniaque (Indice).** « L'essence de la créature est constituée de magie brute […]. Ces créatures n'ont besoin ni d'eau, ni de nourriture, ni d'air. Toutes ses attaques sont Magiques. Lancez **1d10 après chaque coup reçu**, si la créature obtient le nombre de l'*Indice* **ou plus**, le coup est ignoré, **même s'il s'agit d'un critique**. Si la créature **tombe à 0 Point de Blessure**, son âme **retourne immédiatement dans les Royaumes du Chaos**, ce qui la retire du jeu. » Démoniaque combine donc trois effets : (1) ses attaques sont des Attaques magiques ; (2) une **sauvegarde identique à Protection** (1d10 ≥ Indice ignore le coup, Critique inclus) ; (3) à 0 PB, la créature est **bannie** (retirée du jeu, pas de cadavre). — `LDB 85 l.95-98`
 
-La sauvegarde agit sur le coup reçu, pas sur le jet de l'attaquant, et le texte suppose le Critique obtenu (« le coup est ignoré, même s'il s'agit d'un critique » — `LDB 85 l.98`) : la seconde frappe du *Maniement de deux armes* garde « le lancer du tableau des Critiques » (`LDB 10 l.773`, voir [Talent *Maniement de deux armes*](#talent-maniement-de-deux-armes--ldb-10-l773)). **Silence du texte** : `LDB 85 l.98` ne place pas le d10 de sauvegarde avant ou après le d100 du Tableau des Critiques.
+La sauvegarde agit sur le coup reçu, pas sur le jet de l'attaquant, et le texte suppose le Critique obtenu (« le coup est ignoré, même s'il s'agit d'un critique » — `LDB 85 l.98`) : la seconde frappe du *Maniement de deux armes* garde « le lancer du tableau des Critiques » (`LDB 10 l.769`, voir [Talent *Maniement de deux armes*](#talent-maniement-de-deux-armes--ldb-10-l769)). **Silence du texte** : `LDB 85 l.98` ne place pas le d10 de sauvegarde avant ou après le d100 du Tableau des Critiques.
 
-**Éthéré.** « La créature est immatérielle, ce qui lui permet de **passer à travers les objets solides**. Elle ne peut être blessée que par les **Attaques magiques**. » — `LDB 85 l.134`. Une attaque non magique ne la blesse pas ; seules les Attaques magiques (sorts, arme magique, créature *Magique*/*Démoniaque*) la blessent. Le texte dit *blessée*, pas *touchée* : un double réussi d'une arme non magique reste un Critique obtenu au jet de l'attaquant (`LDB 13 l.183`), que la cible ne subit pas ; la seconde frappe du *Maniement de deux armes* garde « le lancer du tableau des Critiques » (`LDB 10 l.773`, voir [Talent *Maniement de deux armes*](#talent-maniement-de-deux-armes--ldb-10-l773)).
+**Éthéré.** « La créature est immatérielle, ce qui lui permet de **passer à travers les objets solides**. Elle ne peut être blessée que par les **Attaques magiques**. » — `LDB 85 l.134`. Une attaque non magique ne la blesse pas ; seules les Attaques magiques (sorts, arme magique, créature *Magique*/*Démoniaque*) la blessent. Le texte dit *blessée*, pas *touchée* : un double réussi d'une arme non magique reste un Critique obtenu au jet de l'attaquant (`LDB 13 l.183`), que la cible ne subit pas ; la seconde frappe du *Maniement de deux armes* garde « le lancer du tableau des Critiques » (`LDB 10 l.769`, voir [Talent *Maniement de deux armes*](#talent-maniement-de-deux-armes--ldb-10-l769)).
 
 **Immunité (Type).** « La créature est totalement immunisée à un certain *Type* de Dégâts, comme ceux du poison, magiques ou électriques. **Tous les Dégâts de ce *Type*, y compris les Dégâts Critiques, sont ignorés.** » Annulation totale (Dégâts + Critiques) du type indiqué entre parenthèses (ex. *Immunité (Poison)*, *Immunité (Feu)*). — `LDB 85 l.172-174`
 
@@ -4597,11 +4597,11 @@ La créature ne possède **ni pensée, ni langage rationnel**. Comportement codi
 
 - **Défense par Esquive, explicite** (`LDB 85 l.71` ; `LDB 13 l.167`, `l.183` ; `LDB 85 l.59`) : la frappe part, sans Critique sur ce Test. « Le choix le plus évident est l'Esquive, qui vous permet d'éviter les coups […] et que vous êtes disposé à ne pas porter de Coups Critiques contre votre adversaire » (`LDB 13 l.167`) ; « Tout succès lors d'un Test de Corps à Corps ou de Projectiles dont le résultat est un double génère un Critique. […] cela peut également se produire lorsque vous êtes le défenseur au cours d'un Test opposé. » (`LDB 13 l.183`) ; Bestial : « En défense, elle peut seulement utiliser la Compétence Esquive. » (`LDB 85 l.59`).
 - **Arme, en Parade, déduit** (`LDB 13 l.151` ; `LDB 62 l.149`) : l'arme qui a paré. « Prenez le DR de votre Test opposé et additionnez-le aux Dégâts d'Arme de l'arme que vous utilisez. » (`LDB 13 l.151`) ; « Quand vous utilisez Corps à corps (Parade), une arme peut être utilisée pour opposer une attaque » (`LDB 62 l.149`).
-- **Arme, en Esquive, silence du texte, décision d'orchestrateur révisable, non entérinée (#1595 c.6237601266, 2026-10-17)** (`LDB 10 l.500`, règle voisine ; `LDB 14 l.137`) : l'arme tenue en main principale ; Mains nues (Bagarre) si elle n'en tient aucune. La lecture contraire, l'arme d'attaque habituelle, revient au même. « Cette attaque est résolue avec n'importe quelle arme que vous tenez dans votre main principale. » (`LDB 10 l.500`) ; « Les attaques effectuées avec votre main secondaire subissent une pénalité de -20 sur tous les Tests applicables » (`LDB 14 l.137`).
+- **Arme, en Esquive, silence du texte, décision d'orchestrateur révisable, non entérinée (#1595 c.6237601266, 2026-10-17)** (`LDB 10 l.498`, règle voisine ; `LDB 14 l.137`) : l'arme tenue en main principale ; Mains nues (Bagarre) si elle n'en tient aucune. La lecture contraire, l'arme d'attaque habituelle, revient au même. « Cette attaque est résolue avec n'importe quelle arme que vous tenez dans votre main principale. » (`LDB 10 l.498`) ; « Les attaques effectuées avec votre main secondaire subissent une pénalité de -20 sur tous les Tests applicables » (`LDB 14 l.137`).
 - **Trait Arme +N, déduit ; plusieurs traits Arme, silence du texte, décision d'orchestrateur révisable, non entérinée (#1595 c.6237601266, 2026-10-17)** (`LDB 85 l.33-35`, `l.47`) : un seul trait Arme, son Indice ; plusieurs, en Parade celle qui a paré, en Esquive l'Arme principale (la plus forte non Défensive). Attaque caudale n'est jamais l'arme de Champion. « La créature porte une arme de Corps à corps, ou utilise ses dents, griffes ou similaires en combat. » (`LDB 85 l.33`) ; « L'arme inflige *Indice* Dégâts qui incluent déjà son bonus de Force. » (`LDB 85 l.35`) ; « À son tour, elle peut effectuer une Attaque gratuite en dépensant 1 Avantage. » (`LDB 85 l.47`).
-- **Choix, explicite** (`LDB 85 l.71` ; comparer `LDB 10 l.1037`) : la frappe est obligatoire, « elle cause autant de Dégâts » (`LDB 85 l.71`) ; la Riposte, elle, est facultative : « vous pouvez infliger des Dégâts quand vous êtes attaqué, comme si c'était votre Action » (`LDB 10 l.1037`).
-- **Plafond par Round, explicite par absence** (`LDB 85 l.71`) : aucun ; le trait ne porte aucune limite, là où la Riposte en porte une : « Vous pouvez Riposter à un nombre d'attaques par Round égal à votre Niveau de Riposte. » (`LDB 10 l.1037`).
-- **Champion et Riposte sur le même porteur, silence du texte, décision d'orchestrateur révisable, non entérinée (#1595 c.6237601266, 2026-10-17)** (`LDB 13 l.151` ; `LDB 85 l.71` ; `LDB 10 l.1037`) : une seule frappe par Test gagné, il n'y a qu'un jet et qu'un DR opposé (« Prenez le DR de votre Test opposé », `LDB 13 l.151`). Champion couvre le cas, la Riposte ne décompte rien. La lecture contraire, deux applications, est citable.
+- **Choix, explicite** (`LDB 85 l.71` ; comparer `LDB 10 l.1033`) : la frappe est obligatoire, « elle cause autant de Dégâts » (`LDB 85 l.71`) ; la Riposte, elle, est facultative : « vous pouvez infliger des Dégâts quand vous êtes attaqué, comme si c'était votre Action » (`LDB 10 l.1033`).
+- **Plafond par Round, explicite par absence** (`LDB 85 l.71`) : aucun ; le trait ne porte aucune limite, là où la Riposte en porte une : « Vous pouvez Riposter à un nombre d'attaques par Round égal à votre Niveau de Riposte. » (`LDB 10 l.1033`).
+- **Champion et Riposte sur le même porteur, silence du texte, décision d'orchestrateur révisable, non entérinée (#1595 c.6237601266, 2026-10-17)** (`LDB 13 l.151` ; `LDB 85 l.71` ; `LDB 10 l.1033`) : une seule frappe par Test gagné, il n'y a qu'un jet et qu'un DR opposé (« Prenez le DR de votre Test opposé », `LDB 13 l.151`). Champion couvre le cas, la Riposte ne décompte rien. La lecture contraire, deux applications, est citable.
 - **Défense gagnée alors que les deux Tests sont ratés, explicite** (`LDB 12 l.160` ; `LDB 13 l.123`, `l.183`) : la frappe part, sans Critique, y compris sur une victoire à DR égal départagée par la Compétence (DR net 0, Dégâts = Dégâts d'Arme). « C'est le groupe avec le DR le plus élevé qui remporte le Test. Si les deux participants obtiennent le même DR, c'est le groupe avec la Compétence ou la Caractéristique la plus élevée qui l'emporte. » (`LDB 12 l.160`) ; « Celui qui obtient le DR le plus élevé l'emporte. » (`LDB 13 l.123`) ; « Tout succès lors d'un Test de Corps à Corps ou de Projectiles dont le résultat est un double génère un Critique. » (`LDB 13 l.183`).
 - **DR de la frappe, explicite** (`LDB 13 l.151` ; `LDB 12 l.164`) : le DR opposé net. « calculez le DR final en faisant la différence entre les deux résultats. » (`LDB 12 l.164`).
 - **Défense contre un tir, explicite** (`LDB 85 l.71` ; `LDB 13 l.125` ; `LDB 62 l.294`) : exclue, y compris l'opposition au bouclier Protectrice. « se défendant dans un Combat au Corps à corps » (`LDB 85 l.71`) ; « **Distance :** effectuez un Test de **Projectiles** pour l'arme que vous utilisez. » (`LDB 13 l.125`) ; « vous pouvez aussi opposer des projectiles tirés dans votre Ligne de Vue. » (`LDB 62 l.294`).
@@ -5894,7 +5894,7 @@ Il faut au moins une Augmentation en Soin aux animaux pour la nourrir, l'étrill
 
 **Adulte et dressé.** Il a aussi Dressé (Monture, Guerre, Magie et Cavalerie de choc). (AA 70 l.21)
 
-**L'entretenir.** Il mange pour 2 CO de viande fraîche par semaine et doit pouvoir chasser au moins une fois par mois. Sa selle et son harnais se font sur mesure, au double du prix de ceux d'un cheval. (AA 70 l.27, AA 70 l.29, AA 70 l.31)
+**L'entretenir.** Il mange pour 2 CO de viande fraîche par semaine et doit pouvoir chasser au moins une fois par mois. Sa selle et son harnais se font sur mesure, au double du prix de ceux d'un cheval. (AA 70 l.27)
 
 ### Preuves
 
@@ -6095,15 +6095,15 @@ Le demigriffon décrit dans le Livre de base (p.318) est un **jeune** spécimen 
 **Traits de combat :** Arme (Serres) +9, Morsure +9.
 **Possessions :** barde.
 
-*Réf : `AA 70 l.40-52`.*
+*Réf : `AA 70 l.38-50`.*
 
-> Note RAW (acquisition, contexte) : un demigriffon sauvage doit être affronté et dompté ; si le cavalier monte sur son dos et **y reste un jour et une nuit** malgré les efforts de la bête, l'animal cède et gagne le Trait **Dressé (Dompté)**, mais n'autorise que la personne qui l'a dompté à le monter. Entretien : **viande fraîche valant 2 Couronnes d'or par semaine** ; selle/harnais sur mesure au **double du prix** d'un cheval (`AA 70 l.21`, `AA 70 l.31`).
+> Note RAW (acquisition, contexte) : un demigriffon sauvage doit être affronté et dompté ; si le cavalier monte sur son dos et **y reste un jour et une nuit** malgré les efforts de la bête, l'animal cède et gagne le Trait **Dressé (Dompté)**, mais n'autorise que la personne qui l'a dompté à le monter. Entretien : **viande fraîche valant 2 Couronnes d'or par semaine** ; selle/harnais sur mesure au **double du prix** d'un cheval (`AA 70 l.21`, `AA 70 l.29`).
 
-> Valeurs maison (#6388) : le livre ne chiffre pas ce que coûtent le jour et la nuit passés sur le dos de la bête (`AA 70 l.21`) ; le domptage se joue par l'Activité **Dressage**, qui apprend Dressé (Dompté) à la bête possédée. La chasse « au moins une fois par mois » (`AA 70 l.29`) n'a pas de conséquence écrite et n'en a pas en jeu.
+> Valeurs maison (#6388) : le livre ne chiffre pas ce que coûtent le jour et la nuit passés sur le dos de la bête (`AA 70 l.21`) ; le domptage se joue par l'Activité **Dressage**, qui apprend Dressé (Dompté) à la bête possédée. La chasse « au moins une fois par mois » (`AA 70 l.27`) n'a pas de conséquence écrite et n'en a pas en jeu.
 
 **Sources RAW** :
-- `AA 70 l.21+31` — Acquisition/entretien du demigriffon : dompté en restant 1 jour + 1 nuit → Dressé (Dompté), monté seulement par le dompteur ; 2 CO de viande/semaine ; selle au double du prix.
-- `AA 70 l.40-52` — Profil Monture Demigriffon adulte dressé (statbloc verbatim ci-dessus).
+- `AA 70 l.21+29` — Acquisition/entretien du demigriffon : dompté en restant 1 jour + 1 nuit → Dressé (Dompté), monté seulement par le dompteur ; 2 CO de viande/semaine ; selle au double du prix.
+- `AA 70 l.38-50` — Profil Monture Demigriffon adulte dressé (statbloc verbatim ci-dessus).
 
 **Voir aussi** : LDB — Combat monté (règles de base WFJDR p.163) ; LDB 85 — Trait Piétinement / Foulée ; LDB 15 — Mouvement, Course, Chute ; LDB 16 — États (Brisé, Surpris, Sonné, À Terre, Empêtré, Exténué) ; LDB 21 — Peur, Terreur, Calme ; Trait Nerveux ; Talents Cavalier émérite / Acrobaties équestres ; Compétences Chevaucher, Soin aux animaux, Dressage.
 
@@ -6143,11 +6143,11 @@ Le demigriffon décrit dans le Livre de base (p.318) est un **jeune** spécimen 
 | Solide porte en bois | 50 | = | – | 5 / – |
 | Terrassement† | 50 | 30 | −10 | –/60 |
 
-(AA 76 l.21-44)
+(AA 76 l.19-42)
 
-- **†** : le profil vaut pour 5 mètres de mur. Le détruire laisse le reste debout. (AA 76 l.46, AA 77 l.11)
-- **Couvert** : le modificateur pour tirer sur quelqu'un qui s'abrite derrière, sauf s'il est *Surpris* ou ne se cache pas. (AA 76 l.17)
-- **Limite** : l'Encombrement que la Structure supporte, artillerie comprise. Le MJ juge si l'artillerie peut tirer de là. (AA 76 l.13)
+- **†** : le profil vaut pour 5 mètres de mur. Le détruire laisse le reste debout. (AA 76 l.44, AA 77 l.11)
+- **Couvert** : le modificateur pour tirer sur quelqu'un qui s'abrite derrière, sauf s'il est *Surpris* ou ne se cache pas. (AA 76 l.15)
+- **Limite** : l'Encombrement que la Structure supporte, artillerie comprise. Le MJ juge si l'artillerie peut tirer de là. (AA 76 l.11)
 
 #### Attaquer un mur › Toucher et blesser
 
@@ -6319,13 +6319,13 @@ Règles d'*Aux Armes* pour attaquer/défendre des **Structures** (véhicules, em
 Une « Structure » est tout élément **trop grand et trop résistant** pour être détruit par les Tests étendus de Force du Livre de Règles (les Tests de Force conviennent pour enfoncer une porte ou réduire une chaise en miettes, pas pour une herse en fer renforcée ou une muraille de château). `AA 76 l.3-5`
 
 Profil d'une Structure (colonnes du tableau) :
-- **ENC** — points d'Encombrement qui s'appliquent quand la Structure est transportée. `AA 76 l.13`
-- **Limite d'Encombrement** — combien de points d'Encombrement la Structure peut elle-même *supporter* avant de manquer d'espace ou de plier sous le poids ; restreint la quantité d'artillerie qu'on peut y placer (le MJ juge le raisonnable : une barge transporte beaucoup d'artillerie en théorie, mais surtout stockée en cale et donc inutilisable en combat). `AA 76 l.13`
+- **ENC** — points d'Encombrement qui s'appliquent quand la Structure est transportée. `AA 76 l.11`
+- **Limite d'Encombrement** — combien de points d'Encombrement la Structure peut elle-même *supporter* avant de manquer d'espace ou de plier sous le poids ; restreint la quantité d'artillerie qu'on peut y placer (le MJ juge le raisonnable : une barge transporte beaucoup d'artillerie en théorie, mais surtout stockée en cale et donc inutilisable en combat). `AA 76 l.11`
 - **Endurance** — modifie les Dégâts subis (comme l'Endurance d'un Personnage). `AA 77 l.10-11`
-- **Blessures** — quantité de Dégâts encaissable. Pour les murs, le profil ne représente qu'une **bande de 5 mètres** de la Structure : sa destruction laisse la majorité du reste intact. `AA 76 l.46` `AA 77 l.11`
-- **Pénalité de Couvert** — Difficulté par défaut du tir d'un assaillant contre un Personnage à couvert dans/derrière la Structure (on présume qu'il s'en sert *activement* comme couvert : accroupi derrière les plats-bords, plongé derrière les créneaux). Ne s'applique pas si la cible subit l'État *Surpris* ou se comporte d'une manière ne lui fournissant pas de couvert ; d'autres modificateurs (portée, taille de cible) peuvent s'ajouter au gré du MJ. `AA 76 l.16-17`
+- **Blessures** — quantité de Dégâts encaissable. Pour les murs, le profil ne représente qu'une **bande de 5 mètres** de la Structure : sa destruction laisse la majorité du reste intact. `AA 76 l.44` `AA 77 l.11`
+- **Pénalité de Couvert** — Difficulté par défaut du tir d'un assaillant contre un Personnage à couvert dans/derrière la Structure (on présume qu'il s'en sert *activement* comme couvert : accroupi derrière les plats-bords, plongé derrière les créneaux). Ne s'applique pas si la cible subit l'État *Surpris* ou se comporte d'une manière ne lui fournissant pas de couvert ; d'autres modificateurs (portée, taille de cible) peuvent s'ajouter au gré du MJ. `AA 76 l.14-15`
 
-> Note RAW : les règles de Dégâts aux Structures pourraient servir pour les véhicules, mais le supplément recommande d'employer plutôt celles de *L'Ennemi dans l'Ombre – Compagnon* (véhicules) et de *Mort sur le Reik – Compagnon* (navires) pour leurs Dégâts dédiés. `AA 76 l.7-9`
+> Note RAW : les règles de Dégâts aux Structures pourraient servir pour les véhicules, mais le supplément recommande d'employer plutôt celles de *L'Ennemi dans l'Ombre – Compagnon* (véhicules) et de *Mort sur le Reik – Compagnon* (navires) pour leurs Dégâts dédiés. `AA 76 l.7`
 
 #### Tableau des Structures Courantes
 
@@ -6354,9 +6354,9 @@ Profil d'une Structure (colonnes du tableau) :
 | Solide porte en bois | 5 | N/A | 50 | 10 | N/A |
 | Terrassement* | N/A | 60 | 50 | 30 | Complexe (−10) |
 
-\* Le profil indiqué représente une **bande de 5 mètres** de la Structure concernée. `AA 76 l.21-46`
+\* Le profil indiqué représente une **bande de 5 mètres** de la Structure concernée. `AA 76 l.19-44`
 
-Notes narratives de quelques Structures : la **barge moyenne** mesure ~20 m (voile + rames, grosse cargaison) ; le **bateau de patrouille** ~25 m (rames pour les poursuites, voiles pour la patrouille, conçu pour encaisser) ; la **chaloupe** ≤10 m (bateau de pêche du Reikland, chaland de Marienburg) ; certains **chariots** de guerre peuvent, au gré du MJ, accorder une meilleure pénalité de Couvert ; la **clôture en clayonnage** est tressée de branches de saule (mieux pour les enclos que pour fortifier) ; la **diligence** est un véhicule fermé à 4 roues tiré par 2 à 6 chevaux ; la **herse** est une grille de fer abaissable ; le **mantelet** est une défense mobile sur supports/chariot ; le **mur de forteresse naine** est en pierre massive (plus résistant que le mur de château humain). `AA 76 l.48-84`
+Notes narratives de quelques Structures : la **barge moyenne** mesure ~20 m (voile + rames, grosse cargaison) ; le **bateau de patrouille** ~25 m (rames pour les poursuites, voiles pour la patrouille, conçu pour encaisser) ; la **chaloupe** ≤10 m (bateau de pêche du Reikland, chaland de Marienburg) ; certains **chariots** de guerre peuvent, au gré du MJ, accorder une meilleure pénalité de Couvert ; la **clôture en clayonnage** est tressée de branches de saule (mieux pour les enclos que pour fortifier) ; la **diligence** est un véhicule fermé à 4 roues tiré par 2 à 6 chevaux ; la **herse** est une grille de fer abaissable ; le **mantelet** est une défense mobile sur supports/chariot ; le **mur de forteresse naine** est en pierre massive (plus résistant que le mur de château humain). `AA 76 l.46-82`
 
 #### Attaquer une Structure
 
@@ -6517,9 +6517,9 @@ Si l'arme subit un **Incident de tir** à n'importe quel moment, en résoudre le
 `AA 79 l.44-50`
 
 **Sources RAW** :
-- `AA 75 l.3-7, AA 76 l.3-19` — Cadre des règles (renvoi au combat de masse d'ADE II) ; définitions ENC / Limite d'Encombrement / Pénalité de Couvert ; renvoi aux Compagnons T1 (véhicules) et T2 (navires) pour leurs Dégâts dédiés.
-- `AA 76 l.21-46` — Tableau des Structures Courantes (véhicules, navires fluviaux, fortifications) ; note « bande de 5 m » pour les Structures marquées \*.
-- `AA 76 l.48-84` — Descriptions narratives de chaque Structure (barge, patrouilleur, chaloupe, chariots, charrettes, clayonnage, diligence, herse, mantelet, murs, palissade, porte renforcée, terrassement).
+- `AA 75 l.3-7, AA 76 l.3-17` — Cadre des règles (renvoi au combat de masse d'ADE II) ; définitions ENC / Limite d'Encombrement / Pénalité de Couvert ; renvoi aux Compagnons T1 (véhicules) et T2 (navires) pour leurs Dégâts dédiés.
+- `AA 76 l.19-44` — Tableau des Structures Courantes (véhicules, navires fluviaux, fortifications) ; note « bande de 5 m » pour les Structures marquées \*.
+- `AA 76 l.46-82` — Descriptions narratives de chaque Structure (barge, patrouilleur, chaloupe, chariots, charrettes, clayonnage, diligence, herse, mantelet, murs, palissade, porte renforcée, terrassement).
 - `AA 77 l.3-7` — Attaques contre les Structures : auto-touche en mêlée, véhicule en mouvement = Tir ciblé −20, conducteur = Test opposé CC/Conduite d'attelage, pénalité de Taille (BE ×N), exception des armes de siège.
 - `AA 77 l.10-19` — Dégâts aux Structures (Endurance/Blessures, bandes de mur de 5 m), absence de Localisations, table « tir raté » Degrés d'échec 0 à −2 / −3 ou moins.
 - `AA 77 l.21-35` — Critiques sur Structure (double + ≥25 % Blessures retirées ; tout coup à 0 Blessure ; Effondrement au seul « 96 ou plus », lectures S1/S2 de #1595 c.6219992594) + Tableau des Blessures Critiques sur une Structure (Ébréchée → Effondrement).
@@ -6552,7 +6552,7 @@ Si l'arme subit un **Incident de tir** à n'importe quel moment, en résoudre le
 
 #### La poursuite › Après un combat
 
-**Tu quittes le corps à corps et l'autre te suit** : la poursuite commence, avec cette avance : (AA 83 l.117) <!-- 4e -->
+**Tu quittes le corps à corps et l'autre te suit** : la poursuite commence, avec cette avance : (AA 83 l.115) <!-- 4e -->
 
 | Comment tu pars | Poursuite | Poursuite complexe |
 |---|---|---|
@@ -6560,9 +6560,9 @@ Si l'arme subit un **Incident de tir** à n'importe quel moment, en résoudre le
 | Par l'Esquive | 1 | 1 |
 | En fuyant | 3, ou 1 si l'autre renonce à son attaque gratuite | Ton premier Test donne l'avance, à +2 DR s'il a pris son attaque gratuite |
 
-(AA 83 l.121-125) <!-- 4e -->
+(AA 83 l.119-123) <!-- 4e -->
 
-**Tu quittes le corps à corps et l'autre te suit** : une poursuite complexe peut commencer. En te désengageant, tu as 1 d'avance. En fuyant, ton premier Test donne l'avance, à +2 DR si l'autre a pris son attaque gratuite. (AA 83 l.117, AA 83 l.123, AA 83 l.124, AA 83 l.125) <!-- 5e -->
+**Tu quittes le corps à corps et l'autre te suit** : une poursuite complexe peut commencer. En te désengageant, tu as 1 d'avance. En fuyant, ton premier Test donne l'avance, à +2 DR si l'autre a pris son attaque gratuite. (AA 83 l.115, AA 83 l.121, AA 83 l.122, AA 83 l.123) <!-- 5e -->
 
 #### La poursuite complexe › Chacun à son allure
 
@@ -6608,7 +6608,7 @@ Si l'arme subit un **Incident de tir** à n'importe quel moment, en résoudre le
 - **Le MJ en pose un** à une certaine Distance du premier fuyard. Il compte comme un participant immobile. (AA 83 l.54, AA 83 l.56)
 - **Tu le vois** : contourne-le si le terrain le permet, ou passe-le. (AA 83 l.54)
 - **Quand tu arrives à 0 de lui**, arrête-toi ou fais son Test. (AA 83 l.58)
-- **En créer un**, pour un fuyard : trouve de quoi par un Test de Perception, ou lâche une possession pointue ou glissante. Fais ensuite un Test d'Athlétisme Intermédiaire (+0). Raté, tu peux perdre du Mouvement ou t'empêtrer. (AA 83 l.64, AA 83 l.68)
+- **En créer un**, pour un fuyard : trouve de quoi par un Test de Perception, ou lâche une possession pointue ou glissante. Fais ensuite un Test d'Athlétisme Intermédiaire (+0). Raté, tu peux perdre du Mouvement ou t'empêtrer. (AA 83 l.64, AA 83 l.66)
 
 | Obstacle | Test pour passer | Raté |
 |---|---|---|
@@ -6624,9 +6624,9 @@ Si l'arme subit un **Incident de tir** à n'importe quel moment, en résoudre le
 | Charrette de choux | Escalade (+0) | Initiative (+20), ou *Surpris*. Les choux font un obstacle de plus |
 | Choux éparpillés | Athlétisme (−20) | Chute de 1 mètre, et *À Terre* |
 
-(AA 83 l.82-98)
+(AA 83 l.80-96)
 
-**Sale** : −2 DR aux Tests de Sociabilité, jusqu'à te laver. (AA 83 l.86)
+**Sale** : −2 DR aux Tests de Sociabilité, jusqu'à te laver. (AA 83 l.84)
 
 #### La poursuite complexe › Des obstacles cachés
 
@@ -6639,18 +6639,18 @@ Si l'arme subit un **Incident de tir** à n'importe quel moment, en résoudre le
 | Sables mouvants | (+0) | (+40) | (−20) |
 | Plancher pourri | (−20) | (+20) | (−30) |
 
-(AA 83 l.86-94)
+(AA 83 l.84-92)
 
-**Le Test pour passer est un Test d'Athlétisme.** Raté : (AA 83 l.86)
+**Le Test pour passer est un Test d'Athlétisme.** Raté : (AA 83 l.84)
 
-- **Flaque d'eau sale** : −2 DR aux Tests de Sociabilité, jusqu'à te laver. (AA 83 l.86)
-- **Nid-de-poule** : la Blessure Critique *Cheville tordue*. (AA 83 l.89)
-- **Sables mouvants** : *Empêtré*, Force 1d10 + 20. Cette Force gagne 1d10 par Round, pendant 6 Rounds. Ensuite, Test de Calme Intermédiaire (+0), ou tu risques de te noyer. (AA 83 l.90)
-- **Plancher pourri** : chute de 3 mètres. (AA 83 l.94)
+- **Flaque d'eau sale** : −2 DR aux Tests de Sociabilité, jusqu'à te laver. (AA 83 l.84)
+- **Nid-de-poule** : la Blessure Critique *Cheville tordue*. (AA 83 l.87)
+- **Sables mouvants** : *Empêtré*, Force 1d10 + 20. Cette Force gagne 1d10 par Round, pendant 6 Rounds. Ensuite, Test de Calme Intermédiaire (+0), ou tu risques de te noyer. (AA 83 l.88)
+- **Plancher pourri** : chute de 3 mètres. (AA 83 l.92)
 
 #### La poursuite complexe › L'épuisement
 
-**Au bout d'autant de Rounds d'affilée**, fais un Test de Résistance, ou prends 1 État *Exténué*. En selle ou en véhicule, ce sont les bêtes qui le font. (AA 83 l.74, AA 83 l.78)
+**Au bout d'autant de Rounds d'affilée**, fais un Test de Résistance, ou prends 1 État *Exténué*. En selle ou en véhicule, ce sont les bêtes qui le font. (AA 83 l.72, AA 83 l.76)
 
 | Round | À pied | Monture | Attelage |
 |---|---|---|---|
@@ -6665,10 +6665,10 @@ Si l'arme subit un **Incident de tir** à n'importe quel moment, en résoudre le
 | 25 | (−50) | – | (+20) |
 | 26 | (−60) | (−10) | – |
 
-(AA 83 l.102-113)
+(AA 83 l.100-111)
 
-- **Le MJ adapte** à la charge, aux blessures et aux maladies. (AA 83 l.76)
-- **Une bête *Exténuée* repasse au pas.** Pour la relancer : Emprise sur les animaux Intermédiaire (+0), Chevaucher Complexe (−10) ou Conduite d'attelage Difficile (−20). (AA 83 l.78)
+- **Le MJ adapte** à la charge, aux blessures et aux maladies. (AA 83 l.74)
+- **Une bête *Exténuée* repasse au pas.** Pour la relancer : Emprise sur les animaux Intermédiaire (+0), Chevaucher Complexe (−10) ou Conduite d'attelage Difficile (−20). (AA 83 l.76)
 
 ### Preuves
 
@@ -6765,7 +6765,7 @@ Le MJ peut placer des **obstacles** sur le chemin (caisses de laine, flaques de 
 | Charrette laissée sans surveillance remplie de choux | Automatiquement | Test d'**Escalade Intermédiaire (+0)** | Le participant glisse vers l'arrière en escaladant, faisant tomber un torrent de choux. **Test d'Initiative Accessible (+20)** sous peine de subir l'État **_Surpris_**. L'obstacle devient **deux obstacles** : une charrette laissée sans surveillance et une pile de choux éparpillés. |
 | Pile de choux éparpillés | Automatiquement | Test d'**Athlétisme Difficile (–20)** | Le participant trébuche sur les choux : **chute d'1 mètre** et État **_À Terre_**. |
 
-*— `AA 83 l.80-98` (Table des Obstacles de Poursuite)*
+*— `AA 83 l.78-96` (Table des Obstacles de Poursuite)*
 
 ### Épuisement
 
@@ -6786,7 +6786,7 @@ Un participant (ou sa monture / animal de trait) qui **rate** son Test de Résis
 | 25 | Test de **Résistance Impossible (–50)** | – | Test de **Résistance Accessible (+20)** pour les animaux de trait |
 | 26 | Test de **Résistance Plus qu'Impossible (–60)** | Test de **Résistance Complexe (–10)** pour la monture | – |
 
-*— `AA 83 l.101-114` (Table d'Épuisement en Poursuite)*
+*— `AA 83 l.99-112` (Table d'Épuisement en Poursuite)*
 
 ### Conversion Combat → Poursuite
 
@@ -6798,7 +6798,7 @@ Si un guerrier rompt le combat mais que son opposant veut **toujours l'engager**
 | **Utiliser Esquive** | La Cible commence avec une avance de **1 Distance**. | La Cible commence avec une avance de **1 Distance**. |
 | **Fuir** | Si l'adversaire **porte** l'attaque gratuite, la Cible commence avec une avance de **3**. S'il **renonce** à son attaque gratuite pour poursuivre tout de suite, la Cible commence avec une avance de **1**. | La Cible effectue un **Test d'Athlétisme** (comme à l'étape « Effectuer un Test et actualiser la Distance » de la Poursuite complexe) ; son **résultat détermine la Distance initiale**. Si l'adversaire **a saisi** l'attaque gratuite, la Cible ajoute **+2 DR** à ce Test d'Athlétisme. |
 
-*— `AA 83 l.120-125` (Table de Distance Initiale selon mode de désengagement)*
+*— `AA 83 l.118-123` (Table de Distance Initiale selon mode de désengagement)*
 
 **Sources RAW** :
 - `AA 81 l.3-11` — **Rompre le Combat** : résumé AA des 3 méthodes du LDB p. 165 (Avantage → 0 sans pénalité ; Esquive opposée → +1 Avantage + Mouvement libre / échec → adversaires +1 Avantage + cloué ; Fuir → adversaire +1 Avantage + attaque gratuite Corps à corps non opposée **+20**, si touché +1 Avantage + Calme Intermédiaire (+0) sinon **Brisé +1 par DR négatif**, puis Mouvement de Course à l'opposé).
@@ -6807,12 +6807,12 @@ Si un guerrier rompt le combat mais que son opposant veut **toujours l'engager**
 - `AA 83 l.11-17` — **Table de Seuil de Fuite selon l'Environnement** (3 / 5 / 7 / 10 / 13).
 - `AA 83 l.29-39` — **Table de Progression d'un Personnage en Poursuite Complexe** (par bande de DR).
 - `AA 83 l.46-48` — **Mouvement gêné** : _À Terre_ / _Empêtré_ → perte de la prochaine occasion de Test, temps passé à se libérer.
-- `AA 83 l.50-67` — **Obstacles** : obstacle = participant fixe, Test de négociation à Distance 0, perception facile ou non, changement de trajectoire ; **Créer des Obstacles** (Test de Perception + Athlétisme Intermédiaire (+0)).
-- `AA 83 l.80-98` — **Table des Obstacles de Poursuite** (rondin, tas de foin, flaque d'eau sale, caisses, grille, nid-de-poule, sables mouvants, troupeau de chèvres, seau/flaque d'entrailles, lattes pourries, ouvrier sur échelle, charrettes, pile de choux).
-- `AA 83 l.70-78` — **Épuisement** : Test de Résistance tous les N Rounds (fréquence/difficulté MJ), État _Exténué_ à l'échec, animaux veulent passer au pas (relançables par Emprise +0 / Chevaucher –10 / Conduite –20).
-- `AA 83 l.101-114` — **Table d'Épuisement en Poursuite** (Rounds × à pied / monté / véhicule).
-- `AA 83 l.115-117` — **Conversion Combat → Poursuite** : l'opposant veut toujours engager → la cible devient Cible d'une Poursuite, avance selon la méthode de rupture.
-- `AA 83 l.120-125` — **Table de Distance Initiale selon mode de désengagement** (Avantage / Esquive / Fuir × Poursuite simple / complexe).
+- `AA 83 l.50-65` — **Obstacles** : obstacle = participant fixe, Test de négociation à Distance 0, perception facile ou non, changement de trajectoire ; **Créer des Obstacles** (Test de Perception + Athlétisme Intermédiaire (+0)).
+- `AA 83 l.78-96` — **Table des Obstacles de Poursuite** (rondin, tas de foin, flaque d'eau sale, caisses, grille, nid-de-poule, sables mouvants, troupeau de chèvres, seau/flaque d'entrailles, lattes pourries, ouvrier sur échelle, charrettes, pile de choux).
+- `AA 83 l.68-76` — **Épuisement** : Test de Résistance tous les N Rounds (fréquence/difficulté MJ), État _Exténué_ à l'échec, animaux veulent passer au pas (relançables par Emprise +0 / Chevaucher –10 / Conduite –20).
+- `AA 83 l.99-112` — **Table d'Épuisement en Poursuite** (Rounds × à pied / monté / véhicule).
+- `AA 83 l.113-115` — **Conversion Combat → Poursuite** : l'opposant veut toujours engager → la cible devient Cible d'une Poursuite, avance selon la méthode de rupture.
+- `AA 83 l.118-123` — **Table de Distance Initiale selon mode de désengagement** (Avantage / Esquive / Fuir × Poursuite simple / complexe).
 
 > « Si vous êtes touché, votre opposant gagne +1 Avantage et vous devez réussir un Test de **Calme Intermédiaire (+0)** sous peine de recevoir un État _Brisé_ +1 État _Brisé_ supplémentaire par DR en dessous de 0. » — `AA 81 l.11`
 
@@ -7060,9 +7060,9 @@ Quand votre esprit est rivé sur une cible, personne ne peut vous empêcher de l
 
 ### Porte-Bouclier
 **Maxi :** Bonus de Force. **Tests :** n'importe quel Test pour vous défendre avec un bouclier.
-> « Quand vous utilisez un bouclier pour vous défendre, une fois par Round, vous pouvez dépenser 2 Avantages soit pour causer des Dégâts quand vous êtes attaqué comme s'il s'agissait de votre Action, soit pour pousser votre adversaire sur 2 mètres dans la direction directement opposée à vous et ne plus être considéré comme Engagé. » — `AA 86 l.83`
+> « Quand vous utilisez un bouclier pour vous défendre, une fois par Round, vous pouvez dépenser 2 Avantages soit pour causer des Dégâts quand vous êtes attaqué comme s'il s'agissait de votre Action, soit pour pousser votre adversaire sur 2 mètres dans la direction directement opposée à vous et ne plus être considéré comme Engagé. » — `AA 86 l.79`
 
-> Divergence LDB : « Quand vous utilisez un Bouclier pour vous défendre, vous gagnez un nombre d'Avantages égal au nombre de Niveaux que vous possédez en Porte-bouclier si vous perdez le Test opposé. » — `LDB 10 l.972`
+> Divergence LDB : « Quand vous utilisez un Bouclier pour vous défendre, vous gagnez un nombre d'Avantages égal au nombre de Niveaux que vous possédez en Porte-bouclier si vous perdez le Test opposé. » — `LDB 10 l.968`
 
 ### Rechargement Rapide
 **Maxi :** Bonus de Dextérité.
@@ -7094,7 +7094,7 @@ Capable de retourner les situations les plus désastreuses à votre avantage. Si
 | Rechargement Rapide | Bonus de Dextérité | — | Comme Artilleur, mais pour toute arme à distance (+DR=niveau, Action Évaluer, +1 Avantage) |
 | Renversement | Bonus de Capacité de Combat | Corps à Corps en défense | Test opposé CàC gagné → prendre 1 Avantage adverse au lieu de +1 Avantage ; aucun Dégât infligé ce Tour |
 
-*Réf. table : `AA 86 l.7-96`.*
+*Réf. table : `AA 86 l.7-92`.*
 
 **Sources RAW** :
 - `AA 86 l.7-9` — Annexe III, en-tête « Nouveaux Talents et Talents Mis À Jour » + **Artilleur** (Maxi Bonus de Dextérité ; +DR=niveau au Test étendu de rechargement Poudre noire ; rechargement = Action Évaluer ; +1 Avantage).
@@ -7104,19 +7104,19 @@ Capable de retourner les situations les plus désastreuses à votre avantage. Si
 - `AA 86 l.37-43` — **Coude-à-Coude** (Maxi Bonus de CC ; compte comme deux combattants pour perdre un Avantage).
 - `AA 86 l.46-51` — **Distraire** (Maxi Bonus d'Agilité ; utilise le Mouvement ; Test opposé Athlétisme/Calme ; Succès → adversaire sans gain d'Avantage jusqu'à fin du prochain Round).
 - `AA 86 l.54-59` — **Frappe Blessante** (Maxi 1 ; lancer 2× sur la table de Blessures Critiques, choisir) + exemple de Peur par Taille.
-- `AA 86 l.63-67` — **Fuite !** (Maxi Bonus d'Agilité ; Mouvement +1 quand on Fuit ou Cible d'une Poursuite).
-- `AA 86 l.69-73` — **Impitoyable** (Maxi 1 ; dépense d'Avantages pour une Retraite stratégique tombe à 1).
-- `AA 86 l.77-83` — **Porte-Bouclier** (Maxi Bonus de Force ; 1×/Round, 2 Avantages : Dégâts comme une Action OU poussée 2 m + fin d'Engagement).
-- `AA 86 l.85-89` — **Rechargement Rapide** (Maxi Bonus de Dextérité ; identique à Artilleur mais toute arme à distance).
-- `AA 86 l.93-96` — **Renversement** (Maxi Bonus de CC ; Test opposé CàC gagné → prendre 1 Avantage adverse au lieu de +1 ; aucun Dégât ce Tour).
+- `AA 86 l.63-65` — **Fuite !** (Maxi Bonus d'Agilité ; Mouvement +1 quand on Fuit ou Cible d'une Poursuite).
+- `AA 86 l.67-71` — **Impitoyable** (Maxi 1 ; dépense d'Avantages pour une Retraite stratégique tombe à 1).
+- `AA 86 l.75-79` — **Porte-Bouclier** (Maxi Bonus de Force ; 1×/Round, 2 Avantages : Dégâts comme une Action OU poussée 2 m + fin d'Engagement).
+- `AA 86 l.81-85` — **Rechargement Rapide** (Maxi Bonus de Dextérité ; identique à Artilleur mais toute arme à distance).
+- `AA 86 l.89-92` — **Renversement** (Maxi Bonus de CC ; Test opposé CàC gagné → prendre 1 Avantage adverse au lieu de +1 ; aucun Dégât ce Tour).
 
 > « Recharger une arme à Poudre noire pendant un combat est également considéré comme une Action Évaluer pour vous. Vous gagnez +1 Avantage supplémentaire quand vous effectuez ce Test d'Évaluer. » — `AA 86 l.9`
 
 > « sur un Succès, la réserve d'Avantages du camp adverse perd -1 Avantage et -1 de plus si vous avez obtenu 6 DR. Ce Test n'est pas opposé. Ce Talent est inutile si votre adversaire ne porte pas d'arme, ou est d'une Taille supérieure à la vôtre. » — `AA 86 l.17`
 
-> « vous pouvez dépenser 2 Avantages soit pour causer des Dégâts quand vous êtes attaqué comme s'il s'agissait de votre Action, soit pour pousser votre adversaire sur 2 mètres dans la direction directement opposée à vous et ne plus être considéré comme Engagé. » — `AA 86 l.83`
+> « vous pouvez dépenser 2 Avantages soit pour causer des Dégâts quand vous êtes attaqué comme s'il s'agissait de votre Action, soit pour pousser votre adversaire sur 2 mètres dans la direction directement opposée à vous et ne plus être considéré comme Engagé. » — `AA 86 l.79`
 
-> « au lieu de gagner +1 Avantage, vous pouvez prendre 1 Avantage dans la réserve d'Avantages du camp opposé et l'ajouter à la vôtre. Dans ce cas, vous ne pouvez infliger aucun Dégât, même si c'était votre Tour dans le Round. » — `AA 86 l.97`
+> « au lieu de gagner +1 Avantage, vous pouvez prendre 1 Avantage dans la réserve d'Avantages du camp opposé et l'ajouter à la vôtre. Dans ce cas, vous ne pouvez infliger aucun Dégât, même si c'était votre Tour dans le Round. » — `AA 86 l.93`
 
 **Voir aussi** : Avantage (réserve, gain/perte, surnombre) ; Manœuvres de combat (Battement, Désengagement, Retraite stratégique) ; Peur / Terreur (Taille) ; Rechargement & Tests étendus ; Armes d'équipe & artillerie (Défaut *Arme d'équipe*) ; Boucliers (défense).
 
@@ -7336,7 +7336,7 @@ Ces 9 Miracles forment trois familles : **buffs de groupe** (Dévotion de la Vie
 | Prouesses Martiales | Vous | Alliés dans la ZdE ([FM] m) | 4 Rounds | **+10 CC et +10 CT** à tous les alliés à portée |
 | Terrifier l'Ennemi | Vous | Vous | 1 Round | Vous gagnez le **Trait de créature Terreur 1** |
 
-*— `AA 40 l.7-89`*
+*— `AA 40 l.7-87`*
 
 ### Détail mécanique de chaque Miracle
 
@@ -7356,7 +7356,7 @@ Ces 9 Miracles forment trois familles : **buffs de groupe** (Dévotion de la Vie
 
 **Prouesses Martiales** — *Portée : Vous ; Cible : les alliés dans la ZdE ([Force Mentale] mètres) ; Durée : 4 Rounds.* Tant que le Miracle est actif, **tous les alliés à portée bénéficient d'un bonus de +10 à leur CC et à leur CT** (Capacité de Combat et Capacité de Tir). — `AA 40 l.71-78`
 
-**Terrifier l'Ennemi** — *Portée : Vous ; Cible : Vous ; Durée : 1 Round.* « Vous incarnez Myrmidia sous son aspect le plus furieux. » Vous gagnez le **Trait de créature Terreur 1**. — `AA 40 l.80-89`
+**Terrifier l'Ennemi** — *Portée : Vous ; Cible : Vous ; Durée : 1 Round.* « Vous incarnez Myrmidia sous son aspect le plus furieux. » Vous gagnez le **Trait de créature Terreur 1**. — `AA 40 l.79-87`
 
 **Sources RAW** :
 - `AA 40 l.3-6` — En-tête « Miracles de Myrmidia » : ces Miracles s'ajoutent à ceux du chapitre 7 du livre de base (Test de Prière standard, non re-décrit dans *Aux Armes*).
@@ -7368,7 +7368,7 @@ Ces 9 Miracles forment trois familles : **buffs de groupe** (Dévotion de la Vie
 - `AA 40 l.59-63` — **Frappe Rapide** : Portée/Cible Vous, 3 Rounds ; Test d'Initiative Intermédiaire (+0) chaque début de Round → attaque gratuite immédiate hors-tour (arme de main principale).
 - `AA 40 l.65-69` — **Fureur Vengeresse** : Portée/Cible Vous, 6 Rounds ; Charge obligatoire de l'ennemi impénitent le plus proche + relance de tous les jets de Corps à Corps.
 - `AA 40 l.71-78` — **Prouesses Martiales** : Portée Vous, alliés ZdE ([FM] m), 4 Rounds ; **+10 CC et +10 CT** aux alliés.
-- `AA 40 l.80-89` — **Terrifier l'Ennemi** : Portée/Cible Vous, 1 Round ; gagne le Trait de créature **Terreur 1**.
+- `AA 40 l.79-87` — **Terrifier l'Ennemi** : Portée/Cible Vous, 1 Round ; gagne le Trait de créature **Terreur 1**.
 
 > « Au début de chaque Round, vous pouvez tenter un Test d'**Initiative Intermédiaire (+0)** pour gagner une attaque gratuite immédiate en dehors de l'ordre normal du Tour. Cette attaque est résolue avec l'arme que vous tenez dans votre main principale. » — `AA 40 l.63`
 
@@ -7733,10 +7733,10 @@ Le siège de Diesdorf (*L'Empire en Ruine — Compagnon*) fait décider un conse
 
 Aucun livre ne chiffre la durée d'un blocus. Ils disent ce que l'assiégeant risque à attendre, ce que l'assaut lui coûte, comment une ville vit sur ses réserves, et qu'elle peut traiter.
 
-**Attendre ou donner l'assaut** [AA 21 l.261-263] :
+**Attendre ou donner l'assaut** [AA 21 l.255-257] :
 
-- Camper dehors jusqu'à ce que les défenseurs meurent de faim ou se rendent expose à une force de secours, en terrain découvert, et aux épidémies [AA 21 l.261].
-- L'assaut « implique presque toujours de lourdes pertes parmi les assiégeants » [AA 21 l.263].
+- Camper dehors jusqu'à ce que les défenseurs meurent de faim ou se rendent expose à une force de secours, en terrain découvert, et aux épidémies [AA 21 l.255].
+- L'assaut « implique presque toujours de lourdes pertes parmi les assiégeants » [AA 21 l.257].
 - Une armée de secours peut surprendre l'assiégeante pendant qu'elle creuse ses tranchées [EER 071 l.13-19].
 
 **Les réserves d'une ville** se comptent en jours, et se prolongent :
@@ -7752,12 +7752,12 @@ Aucun livre ne chiffre la durée d'un blocus. Ils disent ce que l'assiégeant ri
 
 **L'armée qu'on ne nourrit plus** : le Coût de la Guerre d'ADE II, combat de masse [ADE II 27 l.42].
 
-> « Si les attaquants se contentaient de camper à l'extérieur jusqu'à ce que les défenseurs meurent de faim ou se rendent, ils risquaient d'être surpris en terrain découvert par une force de secours ou de voir leur armée décimée par les épidémies. » — `AA 21 l.261`
+> « Si les attaquants se contentaient de camper à l'extérieur jusqu'à ce que les défenseurs meurent de faim ou se rendent, ils risquaient d'être surpris en terrain découvert par une force de secours ou de voir leur armée décimée par les épidémies. » — `AA 21 l.255`
 
 > « Sans réapprovisionnement, les stocks ne vont durer que deux jours. » — `EERC 103 l.29`
 
 **Sources RAW** :
-- `AA 21 l.261-263` — le blocus, ses risques, le coût de l'assaut.
+- `AA 21 l.255-257` — le blocus, ses risques, le coût de l'assaut.
 - `EER 071 l.13-19, l.33` — l'armée de secours devant Streissen ; la ville que la famine fait céder.
 - `EERC 102 l.45` — le héraut et ses conditions.
 - `EERC 103 l.7, l.29` — la demande de capitulation, les silos.

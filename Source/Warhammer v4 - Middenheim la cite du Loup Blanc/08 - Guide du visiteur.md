@@ -82,9 +82,7 @@ Wereburga fait l'objet de plaintes fréquentes, ceux qui subissent ses contrôle
 
 **Compétences :** Corps à corps (Arme d'hast) 59, Corps à corps (Base) 64, Évaluation 51, Intuition 43, Perception 44, Ragot 48, Résistance 46
 
-**Talents :** Coup puissant, Destinée (*La faux récoltera ta chair*), Frappe assommante, Impitoyable, Persévérant **Traits :** Arme (Épée +8, Hallebarde +8), Armure (plastron
-
-et heaume) 2
+**Talents :** Coup puissant, Destinée (*La faux récoltera ta chair*), Frappe assommante, Impitoyable, Persévérant **Traits :** Arme (Épée +8, Hallebarde +8), Armure (plastron et heaume) 2
 
 **Possessions :** épée, hallebarde, plastron poli, remarques acerbes, uniforme bien repassé, unité de gardes
 

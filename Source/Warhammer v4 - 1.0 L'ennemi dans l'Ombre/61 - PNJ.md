@@ -46,9 +46,7 @@ Ulthar occupe une masure abandonnée dans *La Fosse* (voir page 132), où il sur
 
 4, Lire/Écrire
 
-**Traits :** Arme (Bâton) +7, Parasité (Plusieurs) **Possessions :** animal de compagnie (Karl le cafard), bâton (brut), couverture (à moitié pourrie), livre (un exemplaire fortement annoté du *Deus Sigmar*), puces et insectes de toutes sortes, sébile
-
-de mendiant, tasse (ébréchée)
+**Traits :** Arme (Bâton) +7, Parasité (Plusieurs) **Possessions :** animal de compagnie (Karl le cafard), bâton (brut), couverture (à moitié pourrie), livre (un exemplaire fortement annoté du *Deus Sigmar*), puces et insectes de toutes sortes, sébile de mendiant, tasse (ébréchée)
 
 ## **La maison Steinhäger**
 
@@ -72,9 +70,7 @@ Teugen et Gideon suspectent tous les deux ce que Steinhäger a derrière la têt
 
 **Traits :** Arme (Gourdin) +9, Préjugé (les pauvres)
 
-**Possession :** la propriété Steinhäger, des tenues de
-
-marchand (Haute Qualité)
+**Possession :** la propriété Steinhäger, des tenues de marchand (Haute Qualité)
 
 ## **Le gardien**
 

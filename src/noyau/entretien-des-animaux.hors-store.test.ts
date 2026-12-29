@@ -398,7 +398,7 @@ describe('entretien laborieux des animaux (règle maison, AA 66 l.7)', () => {
   });
 });
 
-describe('la pitance du demigriffon (AA 70 l.31)', () => {
+describe('la pitance du demigriffon (AA 70 l.29)', () => {
   const SEMAINE = 2 * 240;
   const demigriffon = (uid: string, ownerId: string, id = 'demigriffon-adulte'): Bete => ({ ...bete(uid, ownerId), ref: { id } });
   function auBanc(sous: number, betes: Bete[], ids: string[] = ['h1']): Banc {

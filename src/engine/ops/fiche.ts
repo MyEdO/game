@@ -45,7 +45,7 @@ export const OPS_DE_LA_FICHE = {
     absorber(pertes);
   },
   gainResource: (o, { target, ctx, cat, emettre, dureeDuFait }) => {
-    // `amount` négatif = RETRAIT (VDM 78 l.58). Seul le COMPTEUR porte un plancher (0) ; l'argument
+    // `amount` négatif = RETRAIT (VDM 78 l.56). Seul le COMPTEUR porte un plancher (0) ; l'argument
     // de l'op n'en porte pas — le neutraliser rendrait un retrait indistinguable d'un no-op.
     const n = o.amount + slBonus(ctx, o.parDR);
     if ((o.jusquAuDebutDuProchainTour || o.finDeRencontre) && ctx.round === undefined) return;
@@ -217,7 +217,7 @@ export const OPS_DE_LA_FICHE = {
     appliquer(o);
   },
   competenceALaPlace: (o, { target, ctx, cat, appliquer }) => {
-    const tantQueEtat = o.characteristic && o.tests[0].etat?.id; // LDB 48 l.353
+    const tantQueEtat = o.characteristic && o.tests[0].etat?.id; // LDB 48 l.351
     if (tantQueEtat && !hasCondition(target, tantQueEtat, cat)) return;
     const duree = tantQueEtat ? { scale: 'permanent' as const } : durationFromCtx(ctx);
     poserUnPorteur(target, { passive: [o], ...(tantQueEtat ? { tantQueEtat } : {}) }, ctx, duree);
@@ -234,7 +234,7 @@ export const OPS_DE_LA_FICHE = {
     });
     appliquer(pose, duree);
   },
-  // +DR temporisé à une Compétence / une Caractéristique (chansons de marin, MDG 41 l.79/87) :
+  // +DR temporisé à une Compétence / une Caractéristique (chansons de marin, MDG 41 l.77/85) :
   // porté par `ActiveEffect.drBonus`, lu par `skillDRBonusLines`/`charDRBonusOf`.
   skillDRBonus: (o, { target, ctx, sujets, appliquer }) => {
     const duree: Duration = 'pourLaProchaineAventure' in o && o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets);
@@ -291,7 +291,7 @@ export const OPS_DE_LA_FICHE = {
     target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [o] });
     appliquer(o, duree);
   },
-  // Modificateur aux Tests INDIVIDUELS d'un Test d'équipage (« Naviguons tous ensemble », MDG 41 l.75).
+  // Modificateur aux Tests INDIVIDUELS d'un Test d'équipage (« Naviguons tous ensemble », MDG 41 l.73).
   crewTestMod: (o, { target, ctx, appliquer }) => {
     const duree = durationFromCtx(ctx);
     target.activeEffects = target.activeEffects ?? [];

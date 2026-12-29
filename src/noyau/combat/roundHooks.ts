@@ -103,7 +103,7 @@ import { tempsSuspendu } from '../../engine/suspension';
 
 /** Test de prolongation de l'offre, celui que la Durée de son Sort nomme (`duration.plus`) ou celui de Force Mentale : SOURCE
  *  UNIQUE du jet PNJ inline, de l'étape héros (`sortProlongeTest`) et du libellé de son choix (`opt.tenterProlonger`).
- *  LDB 47 l.311 ; ADE3 56 l.21 */
+ *  LDB 47 l.309 ; ADE3 56 l.21 */
 function testDeProlongation({ sourceSpellId }: ProlongationEnAttente, cat: Catalogue): { test: TestDesigne; difficulty: Difficulty } {
   const duree = entreeDe('spells', sourceSpellId, cat)?.duration;
   const plus = duree?.kind === 'rounds' || duree?.kind === 'clock' ? duree.plus : undefined;
@@ -310,7 +310,7 @@ function etapeDeFatigue(get: Get, c: Combatant): BuiltCascadeStep | undefined {
   }, catalogue);
 }
 
-/** Le Test qui prolonge le Sort de `offre` sur `c`. LDB 47 l.311 */
+/** Le Test qui prolonge le Sort de `offre` sur `c`. LDB 47 l.309 */
 function etapeDuTestDeProlongation(c: Combatant, offre: ProlongationEnAttente, rang: number, catalogue: Catalogue): BuiltCascadeStep | undefined {
   const { test, difficulty } = testDeProlongation(offre, catalogue);
   const { sourceSpellId, casterId } = offre;
@@ -322,7 +322,7 @@ function etapeDuTestDeProlongation(c: Combatant, offre: ProlongationEnAttente, r
   }, catalogue);
 }
 
-/** `c` garde (`tenue`) ou perd le Sort de `offre` ; rend le journal et les fins d'effet. LDB 47 l.311 */
+/** `c` garde (`tenue`) ou perd le Sort de `offre` ; rend le journal et les fins d'effet. LDB 47 l.309 */
 function trancherLaProlongation(get: Get, set: SetFn, c: Combatant, offre: ProlongationEnAttente, tenue: boolean): EntreeDuJournal[] {
   const { journal, echus } = resolvePlusExtension(c, offre, tenue, get().catalogue);
   const fins = jouerLesFinsDEffet(get, set, c, echus);
@@ -337,7 +337,7 @@ function aSonPilote(get: Get, c: Combatant): boolean {
 }
 
 /** Les étapes de CHOIX « Durée + », une par Sort (sort, lanceur) de `offres` ; « Oui » pousse le Test de Force Mentale
- *  (`sortProlongeChoix`). LDB 47 l.311 */
+ *  (`sortProlongeChoix`). LDB 47 l.309 */
 function etapesDeProlongation(get: Get, c: Combatant, offres: readonly ProlongationEnAttente[]): BuiltCascadeStep[] {
   const { catalogue } = get();
   const steps: BuiltCascadeStep[] = [];
@@ -354,7 +354,7 @@ function etapesDeProlongation(get: Get, c: Combatant, offres: readonly Prolongat
   return steps;
 }
 
-/** Les offres de `c` tranchées sans pilote : refusées s'il est hors d'action, sinon tentées. Rend les refus. LDB 47 l.311 ; LDB 16 l.113 */
+/** Les offres de `c` tranchées sans pilote : refusées s'il est hors d'action, sinon tentées. Rend les refus. LDB 47 l.309 ; LDB 16 l.113 */
 function prolongerSansPilote(get: Get, set: SetFn, c: Combatant, offres: readonly ProlongationEnAttente[]): EntreeDuJournal[] {
   const { catalogue } = get();
   if (isOutOfAction(c, catalogue)) return offres.flatMap((offre) => trancherLaProlongation(get, set, c, offre, false));
@@ -364,7 +364,7 @@ function prolongerSansPilote(get: Get, set: SetFn, c: Combatant, offres: readonl
 }
 
 /** Les offres de prolongation dues de `c` hors combat : poussées en étapes à son siège s'il a son pilote (`aSonPilote`),
- *  tranchées sans lui sinon ; rend le journal de ce qui s'est tranché. LDB 47 l.311 ; LRCC 23 l.107 */
+ *  tranchées sans lui sinon ; rend le journal de ce qui s'est tranché. LDB 47 l.309 ; LRCC 23 l.107 */
 export function offrirLesProlongations(get: Get, set: SetFn, c: Combatant, offres: readonly ProlongationEnAttente[]): EntreeDuJournal[] {
   if (!aSonPilote(get, c)) return prolongerSansPilote(get, set, c, offres);
   for (const etape of etapesDeProlongation(get, c, offres)) pushStep(set, (i) => ({ ...etape, id: `${etape.id}-${i}` }), ancreDuDeclencheur);
@@ -439,7 +439,7 @@ export const TABLES = {
       set(touchActors(get()));
       return { applique };
     },
-    /** Étape de CHOIX « Durée + » (LDB 47 l.311, #543) — « vous POUVEZ effectuer un Test de Force Mentale » :
+    /** Étape de CHOIX « Durée + » (LDB 47 l.309, #543) — « vous POUVEZ effectuer un Test de Force Mentale » :
      *  sur Oui, pousse le Test dans la MÊME cascade (`sortProlongeTest`, réappendu = `liveMerge`) ; sur Renoncer
      *  (défaut), les effets du sort expirent NORMALEMENT (`resolvePlusExtension(…, false)` — mêmes réversions que
      *  `removeActiveEffects`). L'offre est retrouvée par l'id STABLE du sort (`sourceSpellId`, #142) parmi les
@@ -454,7 +454,7 @@ export const TABLES = {
       }
       return { applique: trancherLaProlongation(get, set, hero, offre, false) };
     },
-    /** Étape-JET « Durée + » (LDB 47 l.311, #543) — Test de Force Mentale poussé par `sortProlongeChoix` sur
+    /** Étape-JET « Durée + » (LDB 47 l.309, #543) — Test de Force Mentale poussé par `sortProlongeChoix` sur
      *  « Oui », ou joué sans lui par qui n'a pas de pilote : succès → +1 Round (dégelé) ; échec → expiration NORMALE. */
     sortProlongeTest: (get, set, step, hero) => {
       if (!hero || !step.result) return;
@@ -480,7 +480,7 @@ export const TABLES = {
           [...fin.journal, ...jouerLesFinsDEffet(get, set, c, fin.echus)].forEach((e) => sink(e, c));
           effetsDuPorteurEnFinDeRound(get, set, c).forEach((e) => sink(e, c));
           for (const e of drainPendingLog(get, set)) sink(e.entree, inBattleId(battle, e.actorId ?? '') ?? c);
-          // LDB 47 l.311 : le porteur qui a son pilote tranche à la cascade de fin de Round (`collectHeroRoundEndUpkeep`).
+          // LDB 47 l.309 : le porteur qui a son pilote tranche à la cascade de fin de Round (`collectHeroRoundEndUpkeep`).
           if (!aSonPilote(get, c)) prolongerSansPilote(get, set, c, pendingPlusExtensions(c)).forEach((l) => sink(l, c));
         }
         // Après les fins d'effet et les effets de ce Round, avant ceux du Round qui s'ouvre (`fire-round-start-triggers`).
@@ -572,7 +572,7 @@ export const TABLES = {
       run: ouvrirLesTestsDuRound,
     },
     {
-      id: 'zones-round-tick', // VDM 63 l.31, l.234 ; VDM 97 l.124 ; LDB 48 l.100 ; EDOC 103 l.60-64
+      id: 'zones-round-tick', // VDM 63 l.29, l.230 ; VDM 97 l.124 ; LDB 48 l.100 ; EDOC 103 l.60-64
       phase: 'onRoundEnd',
       order: 77, // la Suffocation qu'une zone pose joue ce Round (`suffoquerDesLaPose`). VDM 57 l.64
       run: ({ get, set, battle, sink }) => {

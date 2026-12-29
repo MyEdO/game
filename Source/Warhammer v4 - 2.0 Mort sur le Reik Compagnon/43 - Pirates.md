@@ -28,9 +28,9 @@ Boris a nettoyé des porcheries pendant douze ans. Un jour, alors qu'il transpor
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 4 | 36 | 30 | 38 | 44 | 24 | 37 | 37  | 29  | 28 | 32  | 13 |
 
-**Compétences :** Corps à corps (Bagarre 46, Base 41), Esquive 42, Natation 43, Projectiles (Lancer) 40, Ragot 37, Ramer 43, Résistance 49, Résistance à l'alcool 54, Voile 42 **Talents :** Combat déloyal, Destinée (*Ce qui te mange est ce* 
+**Compétences :** Corps à corps (Bagarre 46, Base 41), Esquive 42, Natation 43, Projectiles (Lancer) 40, Ragot 37, Ramer 43, Résistance 49, Résistance à l'alcool 54, Voile 42 **Talents :** Combat déloyal, Destinée (*Ce qui te mange est ce que tu manges*)
 
-*que tu manges*) **Traits :** Arme (Gaffe) +7, Armure (Veste de cuir) 1, Préjugé (Marins d'eau douce)
+**Traits :** Arme (Gaffe) +7, Armure (Veste de cuir) 1, Préjugé (Marins d'eau douce)
 
 **Possessions :** gaffe, perche, veste de cuir
 

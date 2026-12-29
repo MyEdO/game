@@ -148,7 +148,7 @@ export function confierLaSuiteDeLEtape(set: SetFn, step: CascadeStep, signal: Si
   return { suite: [] };
 }
 
-/** La 2ᵉ frappe du Maniement de deux armes sur `targetId`. LDB 10 l.767-773 */
+/** La 2ᵉ frappe du Maniement de deux armes sur `targetId`. LDB 10 l.763-769 */
 export function frapperDeLaSeconde(get: Get, set: SetFn, targetId: string): void {
   const { battle, pendingDualStrike: ds } = get();
   if (!battle || !ds) return;
@@ -161,7 +161,7 @@ export function frapperDeLaSeconde(get: Get, set: SetFn, targetId: string): void
   const frappe: AttaqueDue = { attackerId: attacker.id, targetId, location: null, result: null, weaponUid: off.uid, dualSecond: true };
   const passe = franchirLaPorte(get, set, attacker, atteintsDeLAttaque(get, frappe).map(agressionDe), { verbe: 'frapperDeLaSecondeArme', args: [targetId] }, { enchaine: true });
   if (!passe) return;
-  // 2ᵉ frappe : jet IMPOSÉ + pénalité main 2nde + nouveau jet de défense (LDB 10 l.767-773).
+  // 2ᵉ frappe : jet IMPOSÉ + pénalité main 2nde + nouveau jet de défense (LDB 10 l.763-769).
   const { res, defenseEnv } = resolveDualSecond(get, attacker, target, off, ds.jet);
   // Elle se déclare avec les lignes de défense que son jet a lues.
   declarerSurLOffre(get, set, { attackerId: attacker.id, targetId, location: res.location ?? null, result: res, defenseEnv, passe, dualSecond: true, weaponUid: off.uid });
@@ -202,7 +202,7 @@ export interface CoupAPorter {
   feinte?: RefDesignee;
   /** Le tir dont le Mouvement est déjà payé. LDB 14 l.70 */
   tirImmobile?: boolean;
-  /** Le jet d'attaquant déjà tombé. LDB 10 l.773 */
+  /** Le jet d'attaquant déjà tombé. LDB 10 l.769 */
   resolu?: ReturnType<typeof resolveDualSecond>;
 }
 
@@ -252,7 +252,7 @@ export function ouvrirLaSerieSubie(get: Get, set: SetFn, cible: CibleDeLaSerie, 
  *  bataille (`combatEndBoundary`). Hôte groupe : la décision porte sur le héros et l'assaillant ; hôte série, sur
  *  l'assaillant seul. Un Test ou un choix poussé par le dernier coup est déjà résolu : il portait l'après-coup qui ferme la
  *  série (`applyAttackResult`, #4011). Rend `MAIN_RENDUE` quand la sortie attend.
- *  LDB 18 l.53, l.171 ; LDB 20 l.25, l.90 ; MDG 79 l.65 ; #4984 */
+ *  LDB 18 l.53, l.171 ; LDB 20 l.25, l.86 ; MDG 79 l.65 ; #4984 */
 export function fermerLaSerieSubie(get: Get, set: SetFn): SignalDeSuite {
   constaterLesMisesHorsDeCombat(get, set);
   const serie = garanti(get().serieSubie, 'serieSubie', 'série d’attaques subies');

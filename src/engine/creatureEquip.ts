@@ -44,7 +44,7 @@ function catalogItem(
     ? (gabaritDObjet(entree.id, resolveTrapping, { taille }, cat) ?? undefined) : undefined;
 }
 
-/** LDB 85 l.9, l.31 ; ZI 44 l.87, l.103, l.105 */
+/** LDB 85 l.9, l.31 ; ZI 44 l.85, l.101, l.103 */
 export function profilDArmeDuTrait(t: TraitInstance, cat: Catalogue = catalogueDuProcessus()): ProfilDArmePorte {
   // LDB 85 l.31
   const passif = t.value == null ? passifDeLArmeNaturelleDuTrait(t, undefined, cat) : undefined;
@@ -258,7 +258,7 @@ export function uidDeLArmeDuTrait(t: TraitInstance): string | undefined {
 }
 
 /** L'Indice que le corps porte par l'instance `t` : sa valeur ; lecture maison (#6552) : le plus haut de ses PA par
- *  Localisation, et 0 pour l'arme qu'un objet concrétise (`uidDeLArmeDuTrait`). LDB 85 l.35, l.39 ; AA 70 l.48 */
+ *  Localisation, et 0 pour l'arme qu'un objet concrétise (`uidDeLArmeDuTrait`). LDB 85 l.35, l.39 ; AA 70 l.46 */
 export const indiceDuTrait = (t: TraitInstance): number =>
   uidDeLArmeDuTrait(t) !== undefined ? 0 : t.parLocalisation ? Math.max(...Object.values(t.parLocalisation)) : t.value ?? 0;
 

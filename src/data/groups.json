@@ -83,7 +83,7 @@
       "faveur-du-rat-cornu",
       "marque-du-rat-cornu"
     ],
-    "sansRecolte": "Personne n’a le courage de s’intéresser à ses organes (ZI 46 l.32)."
+    "sansRecolte": "Personne n’a le courage de s’intéresser à ses organes (ZI 46 l.30)."
   },
   {
     "id": "clan-eshin",
@@ -383,7 +383,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 322,
-      "note": "LDB 79 l.163"
+      "note": "LDB 79 l.161"
     },
     "maison": "Porté par les bêtes carnivores du bestiaire et leurs genres (#3045). Lecture révisable."
   },
@@ -679,7 +679,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 110,
-      "note": "LDB 08 l.3512"
+      "note": "LDB 08 l.3414"
     },
     "maison": "Groupe composite (Q13 A, #3045) : il vise les bêtes, animaux sauvages compris, et les animaux domestiques. Lecture révisable."
   },
@@ -749,7 +749,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 82,
-      "note": "LDB 08 l.1850"
+      "note": "LDB 08 l.1810"
     }
   },
   {
@@ -762,7 +762,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 80,
-      "note": "LDB 08 l.1728"
+      "note": "LDB 08 l.1696"
     },
     "maison": "Groupe composite (#3045) : l'Hérétique que hait le Flagellant est l'adorateur des Puissances de la Ruine, il vise donc les cultistes. Lecture révisable."
   },
@@ -773,7 +773,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 71,
-      "note": "LDB 08 l.1199"
+      "note": "LDB 08 l.1179"
     }
   },
   {
@@ -783,7 +783,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 58,
-      "note": "LDB 08 l.484"
+      "note": "LDB 08 l.472"
     }
   },
   {
@@ -793,7 +793,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 100,
-      "note": "LDB 08 l.2926"
+      "note": "LDB 08 l.2852"
     }
   },
   {
@@ -803,7 +803,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 94,
-      "note": "LDB 08 l.2580"
+      "note": "LDB 08 l.2522"
     }
   },
   {
@@ -813,7 +813,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 103,
-      "note": "LDB 08 l.3123"
+      "note": "LDB 08 l.3039"
     }
   },
   {
@@ -823,7 +823,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 77,
-      "note": "LDB 08 l.1515"
+      "note": "LDB 08 l.1491"
     }
   },
   {
@@ -833,7 +833,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 60,
-      "note": "LDB 08 l.594"
+      "note": "LDB 08 l.582"
     }
   },
   {
@@ -843,7 +843,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 145,
-      "note": "LDB 10 l.1051"
+      "note": "LDB 10 l.1047"
     }
   },
   {
@@ -853,7 +853,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 83,
-      "note": "LDB 08 l.1905"
+      "note": "LDB 08 l.1863"
     },
     "maison": "Porté par les lanceurs de sorts sans licence : Sorcier dissident, Sorcier de village (#3045). Lecture révisable."
   },
@@ -864,7 +864,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 145,
-      "note": "LDB 10 l.1051"
+      "note": "LDB 10 l.1047"
     }
   },
   {
@@ -890,7 +890,7 @@
     "source": {
       "book": "aux-armes",
       "page": 46,
-      "note": "AA 21 l.150"
+      "note": "AA 21 l.148"
     },
     "maison": "Groupe dérivé (Q13 A, #3045) : tout combattant monté le porte. Lecture révisable."
   },
@@ -936,7 +936,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 312,
-      "note": "LDB 77 l.66"
+      "note": "LDB 77 l.64"
     }
   },
   {
@@ -1026,7 +1026,7 @@
     "source": {
       "book": "middenheim",
       "page": 100,
-      "note": "MCLB 28 l.161"
+      "note": "MCLB 28 l.159"
     }
   },
   {
@@ -1046,7 +1046,7 @@
     "source": {
       "book": "middenheim",
       "page": 114,
-      "note": "MCLB 37 l.57"
+      "note": "MCLB 37 l.55"
     }
   },
   {
@@ -1583,7 +1583,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 224,
-      "note": "LDB 42 l.163"
+      "note": "LDB 42 l.161"
     }
   },
   {
@@ -1820,7 +1820,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 63,
-      "note": "VDM 27 l.90"
+      "note": "VDM 27 l.88"
     },
     "maison": "Porté par les créatures que leur nom ou leur dossier dit cheval ; ni l’âne, ni la mule, ni le pégase. Lecture révisable."
   }

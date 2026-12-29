@@ -45,7 +45,7 @@ export type MotifRedige = Exclude<keyof RefusParMotif, MotifEnClair>;
 /** Les motifs `M` laissés sans `case`, tous les motifs en clair et eux seuls. */
 type SansCase<M extends MotifEnClair> = [MotifEnClair] extends [M] ? M : 'un motif en clair a un case';
 
-/** La clé du Talent de Prière que nomme un refus. LDB 10 l.109, l.625 */
+/** La clé du Talent de Prière que nomme un refus. LDB 10 l.109, l.623 */
 const CLE_DU_TALENT_DE_PRIERE = {
   beni: 'cf.talentBeni',
   invocation: 'cf.talentInvocation',

@@ -478,11 +478,11 @@ Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en re
 
 Soigner un poison, c'est l'identifier puis administrer son antidote. L'identification est un Test de Heal Difficult (-1 SL) ou de Trade (Poisoner) Average (+2 SL). La nature de l'antidote est laissée ouverte **[au MJ]**.
 
-**Arbitrage révisable.** L'antidote est le solvant à bézoard (`ZI 47 l.115`), le seul que les livres décrivent : une dose du poison versée dedans en fait l'antidote de ce poison. Le Test d'identification se joue quand un soigneur l'administre, à autrui ou à lui-même, sur la voie retenue parmi les deux, chacune à sa Difficulté ; son échec gâche l'antidote.
+**Arbitrage révisable.** L'antidote est le solvant à bézoard (`ZI 47 l.113`), le seul que les livres décrivent : une dose du poison versée dedans en fait l'antidote de ce poison. Le Test d'identification se joue quand un soigneur l'administre, à autrui ou à lui-même, sur la voie retenue parmi les deux, chacune à sa Difficulté ; son échec gâche l'antidote.
 
 **Portée.** L'antidote lève tout ce que ce poison a posé : les États, au premier rang desquels *Poisoned* (`CRB 040 l.7`), les Symptômes et les modificateurs. Le *Fatigued* dû au poison reste : il « requires a night's sleep » (`CRB 042 l.95`). Les États d'un autre poison ou d'une autre cause restent.
 
-**Plusieurs préparations.** Une plante peut être un poison sous une préparation et un remède sous une autre (la racine des tombes, `MSRC 10 l.127-129`). Arbitrage révisable : l'antidote ne lève que ce que ses préparations toxiques ont posé.
+**Plusieurs préparations.** Une plante peut être un poison sous une préparation et un remède sous une autre (la racine des tombes, `MSRC 10 l.123-125`). Arbitrage révisable : l'antidote ne lève que ce que ses préparations toxiques ont posé.
 
 **Poison qui n'a pas encore agi [lacune].** Ni `CRB 040` ni `ZI 47` n'en parlent. Arbitrage révisable : l'antidote n'annule pas un poison différé qui n'a pas agi.
 
@@ -569,7 +569,7 @@ Chaque dose au-delà de la première durcit le Test d'un cran. Les crans de Tail
 
 > « **Note:** Creatures with the following Creature Traits are usually immune to poison: *Construct*, *Daemonic*, *Ethereal*, and *Undead*. » — `CRB 040 l.23`
 
-« Usually » est laissé **[au MJ]**. Arbitrage révisable : sous le cœur 5e, ces quatre Traits sont toujours immunisés au poison, sauf contre un poison qui vise expressément l'un d'eux (la racine des tombes vise les Morts-vivants, `MSRC 10 l.129`). Les Traits : `CRB 115 l.70` (*Construct*), `l.86-88` (*Daemonic*), `l.100` (*Ethereal*), `l.358` (*Undead*). L'immunité suit celle du Trait Immunity (Type) :
+« Usually » est laissé **[au MJ]**. Arbitrage révisable : sous le cœur 5e, ces quatre Traits sont toujours immunisés au poison, sauf contre un poison qui vise expressément l'un d'eux (la racine des tombes vise les Morts-vivants, `MSRC 10 l.125`). Les Traits : `CRB 115 l.70` (*Construct*), `l.86-88` (*Daemonic*), `l.100` (*Ethereal*), `l.358` (*Undead*). L'immunité suit celle du Trait Immunity (Type) :
 
 > « The creature is completely immune to a certain type of harm, such as poison, magic, or electricity. All harm of that type, including from a Critical Wound, is ignored. » — `CRB 115 l.142`
 

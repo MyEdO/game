@@ -21,12 +21,12 @@ import { porteurParId } from '../monde/combatants';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { soinRompu } from './marche';
 
-/** Prédicat de l'effet dont l'échéance finit la Peur de la source `id`. VDM 51 l.136-138 */
+/** Prédicat de l'effet dont l'échéance finit la Peur de la source `id`. VDM 51 l.134-136 */
 export const estLaFinDeLaPeur = (id: string) => (e: ActiveEffect): boolean =>
   !!e.flowAtExpiry && flowPorteUneOp(e.flowAtExpiry, (o) => o.op === 'endPsych' && o.sourceId === id);
 
 /** Remplace les zones en jeu par `zones` ; en combat, la Peur d'un Sort dont aucune ne demeure finit sur tous ses porteurs, et rend
- *  ses lignes. LDB 21 l.25-27 ; VDM 51 l.138 ; VDM 57 l.62-66 */
+ *  ses lignes. LDB 21 l.25-27 ; VDM 51 l.136 ; VDM 57 l.62-66 */
 export function changerLesZones(get: Get, set: SetFn, zones: BattleZone[]): EntreeDuJournal[] {
   const { battle, catalogue: cat, forgerUnId: idNeuf } = get();
   const demeurent = new Set(zones.map(etiquetteDeLaZone));

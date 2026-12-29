@@ -101,7 +101,7 @@ Au moindre doute, **lire le \`.md\` et citer**
 - **${abbr('ennemi-dans-l-ombre')}** (L'Ennemi dans l'Ombre, T1) = \`${dir('ennemi-dans-l-ombre')}\` — périmètre
   RE-VÉRIFIÉ au \`Source/\` (2026-09-13) : le livre ne porte **aucun bloc de Sort** (zéro \`**NI :**\` sur
   l'ensemble de ses chapitres) **ni de Talent** ; ses seuls blocs de créature sont **Horreur rose / Horreur bleue de
-  Tzeentch** (\`EDO 71 l.139-153\`, folio 114) — les **Furies du Chaos**, les 3 Talents de culte et les Sorts du
+  Tzeentch** (\`EDO 71 l.137-151\`, folio 114) — les **Furies du Chaos**, les 3 Talents de culte et les Sorts du
   Chaos que l'on croisait attribués « EDO folios 7X-8X » sont en réalité **EDOC 085-106** (Chapitre 9) (voir l'entrée suivante).
   Nouvelles règles propres à EDO = **Appendice 2** (folios 145-149) : PNJ, portes & serrures, fièvre cérébrale
   pourpre + symptômes, 6 Traits de créature et 5 Mutations (folios 147-148), Anneau d'Opsianon.
@@ -254,7 +254,7 @@ Au moindre doute, **lire le \`.md\` et citer**
   aides de création de l'Atelier des PNJ, qui en tire une fiche ordinaire (L10 de #4903).
 - **${abbr('peuples-du-bestiaire')}** (${book('peuples-du-bestiaire').label}) — **livre fan de l'application**, sans
   extraction dans \`Source/\` ni folio : les **espèces jouables** dérivées des profils du bestiaire
-  (LDB 77 l.111 ; CRB 102 l.19), leurs races, natures de mutation, colonnes de carrières et Tableaux des Races aléatoires (\`species.json\`,
+  (LDB 77 l.109 ; CRB 102 l.19), leurs races, natures de mutation, colonnes de carrières et Tableaux des Races aléatoires (\`species.json\`,
   \`especesCrb.json\`, \`races.json\`, \`mutation-nature.json\`, \`carrieres-aleatoires.json\`,
   \`especes-aleatoires.json\`), chacune gatée par la règle optionnelle \`creation-peuples-du-bestiaire\` (défaut
   désactivée) qu'un jeu pose dans sa composition, #5216, #5998, fiche \`user-arbitrage-peuples-du-bestiaire\`.

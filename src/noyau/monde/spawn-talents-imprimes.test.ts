@@ -100,7 +100,7 @@ describe.each(COEURS)('un profil imprimé compte déjà ses Talents, au cœur %s
       expect(joue(c, cat).profil).toEqual({ ...LU, 'capacite-de-combat': 51, force: 62 });
     });
 
-    it('la mort que prédit un Talent imprimé est la Destinée du porteur, que l’auteur remplace (LDB 10 l.315)', () => {
+    it('la mort que prédit un Talent imprimé est la Destinée du porteur, que l’auteur remplace (LDB 10 l.313)', () => {
       const promis = profil({ talents: [{ id: PRESAGE, prediction: 'Un pont brisé' }] });
       expect(naitre(promis).destinee).toEqual({ nature: 'convenue', texte: 'Un pont brisé' });
       expect(naitre(promis, { talents: [{ id: PRESAGE, prediction: 'Une cloche' }] }).destinee).toEqual({ nature: 'convenue', texte: 'Une cloche' });
@@ -116,13 +116,13 @@ describe.each(COEURS)('un profil imprimé compte déjà ses Talents, au cœur %s
       expect(joue(naitre(profil(), { optionals: [{ id: 'nuee' }] as never }), cat).profil).toEqual({ ...LU, 'capacite-de-combat': 56 });
     });
 
-    it('un profil tiré joue son tirage, sans que ses Talents s’y ajoutent (LDB 77 l.109)', () => {
+    it('un profil tiré joue son tirage, sans que ses Talents s’y ajoutent (LDB 77 l.107)', () => {
       for (const id of ['tire-0', 'tire-1', 'tire-2']) {
         expect(joue(naitre(profil(), { randomChars: true }, id), cat).profil).toEqual(randomizeChars(LU as Characteristics, id, sourceDeLaGraine, cat));
       }
     });
 
-    it('un individu nommé joue l’imprimé même tiré au sort (LDB 77 l.85)', () => {
+    it('un individu nommé joue l’imprimé même tiré au sort (LDB 77 l.83)', () => {
       expect(joue(naitre(profil({ named: true }), { randomChars: true }, 'tire-0'), cat)).toEqual(joue(naitre(profil()), cat));
     });
 

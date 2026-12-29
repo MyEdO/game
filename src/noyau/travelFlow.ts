@@ -581,7 +581,7 @@ const passagersDuTrajet = (s: Jeu, voyageurs: VoyageursDuTrajet): Combatant[] =>
 /** Les jours que les vivres des voyageurs les tiennent à leur table (`joursALaTable`), au trajet de `jours` jours sur `route` en
  *  `mode` à `heures` par jour, les jours assurés s'y ajoutant (`joursANourrir`) ; `null` : la route a ses auberges ou le tour paie les repas (`repasPayes`), tous ses jours sont
  *  assurés, un Talent nourrit les siens sur toute la route (`nourrisAuSite`), ou personne n'a faim. LDB 18 l.336 ; LDB 51 l.195 ;
- *  Lustria 88 l.68 ; LDB 10 l.864, l.915 */
+ *  Lustria 88 l.68 ; LDB 10 l.860, l.911 */
 export function vivresDuTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, { route, jours, etapes }: Troncon, mode: TravelMode, heures: number): number | null {
   const s = enPartance(etat, voyageurs);
   const map = garanti(s.worldMap, route.id, 'carte du monde du trajet');
@@ -1511,7 +1511,7 @@ type Trajet = (typeof TRAJETS)[number];
  *  en fin de jour : les Tests du jour se jouent avant le reliquat de trajet, dont l’étape de reprise reste dans la
  *  séquence du voyage, y compris si la table est sauvée à minuit. Une réserve que l'horloge épuise coupe le trajet à sa minute, et
  *  un choix rend la main avant le reste ; épuisée, chaque Round se joue à la sienne (`pasDeLaReserve`). LDB 16 l.76, l.105 ;
- *  LDB 20 l.206 ; EDOC 055 l.13 ; CRB 038 l.13+31 ; DPG 30 l.117 ; #4855 */
+ *  LDB 20 l.200 ; EDOC 055 l.13 ; CRB 038 l.13+31 ; DPG 30 l.117 ; #4855 */
 export function avancerLeTrajet(get: Get, minutes: number, trajet: Trajet = 'terrestre'): BuiltCascadeStep[] {
   const { catalogue, gameTime } = get();
   const finDuJour = momentDeLaRecuperation(catalogue) === 'finDuJour';

@@ -89,7 +89,7 @@ const doc = document(
     /** #3771 */
     rendu: ref('rendu').optional(),
 
-    /** LDB 47 l.509 */
+    /** LDB 47 l.505 */
     arcane: ref('breathType').optional(),
     /** ADE II 13 l.20. */
     onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }).optional(),
@@ -114,14 +114,14 @@ const doc = document(
     /** Ops appliquées AU LANCEUR après une incantation réussie. */
     casterOps: executeesDe().optional(),
 
-    /** LDB 48 l.203 ; TT 11 l.21-22 */
+    /** LDB 48 l.201 ; TT 11 l.21-22 */
     castBonus: foulePorteeSchema.optional(),
     /** TT 11 l.17 */
     sortsSansDomaine: z.literal(true).optional(),
     /** TT 11 l.124 */
     surincantation: surincantationHorsDuSortSchema.optional(),
 
-    /** LDB 48 l.688 ; CRB 070 l.71, l.95-109 */
+    /** LDB 48 l.686 ; CRB 070 l.71, l.95-109 */
     environmentBonus: nommerChamps(z.strictObject({
       environments: z.array(environnementDeSceneSchema),
       mod: z.number().optional(),
@@ -162,7 +162,7 @@ const doc = document(
       incantationCalmDR: { label: 'DR d’Incantation par temps calme' },
       critFumbleOnTens: { label: 'critiques et maladresses sur les dizaines' },
     }).optional(),
-    /** VDM 23 l.27-35 ; VDM 29 l.21-27 ; VDM 35 l.19-23 ; VDM 41 l.27-33 ; VDM 47 l.21-25 ; VDM 53 l.19-23 ; VDM 59 l.23-27 ; VDM 65 l.21-27. */
+    /** VDM 23 l.25-33 ; VDM 29 l.21-27 ; VDM 35 l.19-23 ; VDM 41 l.25-31 ; VDM 47 l.19-23 ; VDM 53 l.19-23 ; VDM 59 l.23-27 ; VDM 65 l.19-25. */
     windModifiers: z.array(nommerChamps(proseAdressable(z.strictObject({
       /** Tests portés par le modificateur. */
       tests: z.array(enumNomme({ incantation: 'Incantation', focalisation: 'Focalisation', 'seconde-vue': 'Seconde Vue' })).min(1),
@@ -207,7 +207,7 @@ const doc = document(
     foundry: { label: 'Clé Foundry', hint: 'Clé que lui donne le système « wfrp4e » de Foundry VTT ; vide : il ne le connaît pas' },
     couleur: { label: 'Teinte des effets', hint: 'Teinte `#rrggbb` des effets visuels d’un Sort du Domaine, à la place de celle de son rendu' },
     rendu: { label: 'Rendu des Sorts', hint: 'Rendu visuel et sonore d’un Sort du Domaine (`rendus.json`), à défaut celui des Sorts des Vents' },
-    arcane: { label: 'Magie des Arcanes : Type de Souffle', hint: 'Domaine ouvert via le Talent Magie des Arcanes ; Type du sort Souffle (LDB 47 l.509)' },
+    arcane: { label: 'Magie des Arcanes : Type de Souffle', hint: 'Domaine ouvert via le Talent Magie des Arcanes ; Type du sort Souffle (LDB 47 l.505)' },
     onlyGroups: { label: 'Groupes autorisés' },
     dark: { label: 'Domaine sombre', hint: 'Nécromancie/Démonologie' },
     famille: { label: 'Famille d’incantation', hint: 'Famille dont les Sorts, sans Domaine propre, relèvent de ce Domaine pour les bâtons, les parchemins et la Focalisation' },

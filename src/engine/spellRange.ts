@@ -33,18 +33,18 @@ export function vortexDuSort(effects: unknown): VortexAleatoire | undefined {
 }
 
 /** La répartition des effets `effects` d'un Sort qui désigne les cibles de ses Zones d'Effet : celle sans effets propres.
- *  VDM 45 l.232 */
+ *  VDM 45 l.230 */
 export function groupesDuSort(effects: unknown): NoeudDeRepartition | undefined {
   for (const n of opsRetenues(effects, (o) => o.kind === 'repartition' && o.effects === undefined)) return n as NoeudDeRepartition;
   return undefined;
 }
 
 /** Les effets `effects` d'un Sort touchent-ils ce que couvrent des zones posées une fois le Sort lancé : ses vortex ou
- *  ses groupes ? VDM 10 l.78 ; VDM 45 l.232 */
+ *  ses groupes ? VDM 10 l.78 ; VDM 45 l.230 */
 export const toucheApresSaPose = (effects: unknown): boolean => !!(vortexDuSort(effects) ?? groupesDuSort(effects));
 
 /** Le `choix` que le lanceur tranche une fois, au lancement : la racine de ses effets, ou l'étape de cette racine dont une
- *  option pose les zones du Sort, celui que tranche la cible (`par`) mis à part ; `sous` : les effets du Sort sous l'option de Flow `flow`. VDM 57 l.74 ; VDM 45 l.232 */
+ *  option pose les zones du Sort, celui que tranche la cible (`par`) mis à part ; `sous` : les effets du Sort sous l'option de Flow `flow`. VDM 57 l.74 ; VDM 45 l.230 */
 export function choixDuLancement<E>(effects: Flow<E> | null | undefined): { noeud: Extract<Flow<E>, { kind: 'choix' }>; sous: (flow: Flow<E> | undefined) => Flow<E> | undefined } | undefined {
   if (effects?.kind === 'choix') return effects.par ? undefined : { noeud: effects, sous: (flow) => flow };
   if (effects?.kind !== 'sequence') return undefined;
@@ -54,12 +54,12 @@ export function choixDuLancement<E>(effects: Flow<E> | null | undefined): { noeu
   return undefined;
 }
 
-/** Le mur que pose un Sort, dont la longueur est sa Zone d'Effet ; `undefined` : il n'en pose aucun. LDB 48 l.276-288 ; CRB 071 l.177 */
+/** Le mur que pose un Sort, dont la longueur est sa Zone d'Effet ; `undefined` : il n'en pose aucun. LDB 48 l.274-286 ; CRB 071 l.177 */
 export const murDuSort = ({ effects }: { effects?: SpellData['effects'] }): Extract<GameOp, { op: 'zone' }> | undefined =>
   spellOps(effects, 'caster').find((o): o is Extract<GameOp, { op: 'zone' }> => o.op === 'zone' && o.shape === 'wall');
 
 /** L'ancrage de la Zone d'Effet d'un Sort ; `undefined` : ni sa Cible ni un mur n'en est une. Un vortex naît au contact du
- *  lanceur, sauf `auPoint`, et des groupes se désignent une fois le Sort lancé. VDM 10 l.78 ; VDM 45 l.232 ; HEPG 42 l.225 */
+ *  lanceur, sauf `auPoint`, et des groupes se désignent une fois le Sort lancé. VDM 10 l.78 ; VDM 45 l.230 ; HEPG 42 l.225 */
 export function ancreDeLaZdE({ range, target, effects }: { range?: SpellRange | null | undefined; target?: SpellTarget | null | undefined; effects?: SpellData['effects'] }): 'point' | 'caster' | 'target' | undefined {
   if (murDuSort({ effects })) return 'point';
   if (target?.kind !== 'area') return undefined;

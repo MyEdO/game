@@ -140,7 +140,7 @@ export type Cloture =
    *  MDG 79 l.81-84, l.96-98 ; #7589 */
   | { verbe: 'commencerLaSerieSubie'; cible: { heros: string } | { poste: MembreDuBord['poste']; id: string }; assaillant: string;
     op: Extract<GameOp, { op: 'attaquesSubies' }>; restantes: number; apresSuite?: Suite; faces: FacesDeNaissance }
-  /** Les invoqués `ids` de `invocateur` posés en rencontre, nés aux faces `faces` (`summonFlow.ts`). ZI 47 l.161 ; #7589 */
+  /** Les invoqués `ids` de `invocateur` posés en rencontre, nés aux faces `faces` (`summonFlow.ts`). ZI 47 l.159 ; #7589 */
   | { verbe: 'poserLesInvoques'; invocateur: string; invocation: Extract<GameOp, { op: 'summon' }> | Omit<Extract<GameOp, { op: 'summon' }>, 'op'>; opts: import('../summonFlow').SummonOpts; ids: readonly string[]; dejaDit?: true; faces: FacesDeNaissance }
   /** Le Test opposé du nœud `noeud`, son rival `rival` né aux faces `faces` (`effets/`). LDB 12 l.160-166 ; #7589 */
   | { verbe: 'opposerLeRival'; noeud: Extract<Flow, { kind: 'test' }>; label: string; porteur?: PorteurDuFlow; rival: string; faces: FacesDeNaissance }
@@ -179,7 +179,7 @@ export type Cloture =
   /** Le dénouement de la poursuite d'un trajet dont la route `route` a son embuscade : elle s'ouvre aux poursuivis
    *  rejoints, et leurs poursuivants (`bande`) y tiennent la place de l'adversaire. LSS 35 l.77 */
   | { verbe: 'rejoindreLEmbuscade'; route: string; bande: Bande; verdict: VerdictDePoursuite }
-  /** Le dénouement de la poursuite d'un camp qui a fui le combat (`poursuiteDuCombat.ts`). LDB 15 l.94 ; AA 83 l.115-125 */
+  /** Le dénouement de la poursuite d'un camp qui a fui le combat (`poursuiteDuCombat.ts`). LDB 15 l.94 ; AA 83 l.113-123 */
   | { verbe: 'reprendreLeCombat'; verdict: VerdictDePoursuite }
   /** Le dénouement de la poursuite d'un recherché sommé en vain (`chasse.jugerLaTraque`). DSLF 104 l.17 */
   | { verbe: 'jugerLaTraque'; chasseur: IdDeCompagnie; objectif: string; verdict: VerdictDePoursuite }
@@ -188,7 +188,7 @@ export type Cloture =
   | { verbe: 'acheverLaTraction'; attackerId: string; cibleId: string; def: ManeuverDef }
   /** La poursuite des adversaires en fuite, que le groupe a choisie (`poursuiteDuCombat.ts`). LDB 15 l.88 */
   | { verbe: 'poursuivreLesFuyards' }
-  /** La Fuite de `moverId` devant `foeId`, qui a choisi de le frapper ou d'y renoncer (`poursuiteDuCombat.ts`). AA 83 l.125 */
+  /** La Fuite de `moverId` devant `foeId`, qui a choisi de le frapper ou d'y renoncer (`poursuiteDuCombat.ts`). AA 83 l.123 */
   | { verbe: 'jouerLaFuite'; moverId: string; foeId: string; issue: IssueDuCoupDeFuite }
   | {
     verbe: 'reprendreLaNuit'; p: import('../restFlow').PendingRest; nightsLeft: number;
@@ -339,7 +339,7 @@ export type ChuteDispersee =
   | { genre: 'impact'; zoneId: string }
   /** Le combattant sous qui une téléportation surgit. CRB 071 l.319 */
   | { genre: 'eruption'; occupantId: string; teleportation: Teleportation }
-  /** Le combattant qu'un effet fait errer (op `tourImpose`). VDM 51 l.109 */
+  /** Le combattant qu'un effet fait errer (op `tourImpose`). VDM 51 l.107 */
   | { genre: 'errance'; marcheurId: string }
   | { genre: 'explosion' } & SouffleAuPoint;
 
@@ -349,7 +349,7 @@ export interface SouffleAuPoint { passe: LaissezPasser; attaquantId: string; dis
 
 /** La Dispersion en attente de ses dés : le lanceur et la cible, les dés de distance et leur unité, le plafond de la
  *  distance en mètres, la direction déjà tombée ou choisie, la distance choisie en `unite`, et ce qui tombe à l'arrivée.
- *  LDB 14 l.140-149 ; CRB 036 l.257-259 ; LDB 10 l.306 */
+ *  LDB 14 l.140-149 ; CRB 036 l.257-259 ; LDB 10 l.304 */
 export interface DispersionDifferee {
   depuis: Pt;
   vers: Pt;
@@ -363,7 +363,7 @@ export interface DispersionDifferee {
 
 /** Le désarmement dont l'attaquant décide l'issue : la saisie en l'air (étape `saisieEnLAir`), ou, au Désarmer, la marge
  *  du Test opposé gagné et la distance déjà choisie (étapes `issueDuDesarmer`, `directionDuDesarmer`). CRB 021 l.195 ;
- *  LDB 10 l.306 */
+ *  LDB 10 l.304 */
 export interface DesarmementEnSuspens {
   attaquantId: string;
   porteurId: string;

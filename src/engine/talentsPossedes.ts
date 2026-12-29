@@ -91,7 +91,7 @@ const AUCUN_TALENT: ReadonlySet<string> = new Set();
 
 /** Talents qu'un symptôme déclaré suspend tant qu'il dure (`diseasePassiveOps`), ou qu'un des passifs `desObjets` portés ou
  *  tenus suspend, par `suppressTalents` passif : lecture ciblée d'un passif STRUCTUREL, comme
- *  `talentsOctroyes`. CRB 039 l.187 ; ZI 49 l.47 */
+ *  `talentsOctroyes`. CRB 039 l.187 ; ZI 49 l.45 */
 function talentsSuspendusParUnPassif(c: Pick<PorteurDeTalents, 'diseases' | 'activeEffects'>, desObjets: readonly PassifsDObjet[], cat: Catalogue): ReadonlySet<string> {
   if (!desObjets.length && !c.diseases?.length && !c.activeEffects?.length) return AUCUN_TALENT;
   const suspendus = new Set<string>();
@@ -144,7 +144,7 @@ function effectGrantedTalents(c: Pick<PorteurDeTalents, 'activeEffects'>): Octro
  *  octroyés par un effet ACTIF (`effectGrantedTalents`) + ceux d'une aura reçue ou tenus sous Condition (`passifsProjetes`, ADE3 71 l.15) + ceux qu'un
  *  Talent acquis octroie (`octroisDesTalents`), MOINS ceux qu'un effet actif SUSPEND (op
  *  `suppressTalents`, source `talents` suspendue : `sourceSuspended`, LDB 40 l.77, l.79) ou qu'un symptôme déclaré ou
- *  un objet porté suspend (`suppressTalents` passif, CRB 039 l.187 ; ZI 49 l.47) —
+ *  un objet porté suspend (`suppressTalents` passif, CRB 039 l.187 ; ZI 49 l.45) —
  *  PORTE UNIQUE de la POSSESSION effective : tout lecteur qui demande « le porteur a-t-il ce Talent, à
  *  quel niveau ? » (capacités de combat, +DR, passifs, Groupes, Conditions `has`, fiche) passe par elle.
  *  `c.talents` brut reste la source d'ACQUISITION (achat PX, Maxi, avancement, création) : une
@@ -270,12 +270,12 @@ export function talentQuiDispense(
     && matchApplies(m, c, t, q, whenHolds, cat)))?.talentId;
 }
 
-/** Un Talent de `c` ôte-t-il à qui l'écoute de s'opposer à son Test `q` (`donne: 'sansOpposition'`) ? LDB 10 l.796 */
+/** Un Talent de `c` ôte-t-il à qui l'écoute de s'opposer à son Test `q` (`donne: 'sansOpposition'`) ? LDB 10 l.792 */
 export const testSansOpposition = (c: Combatant, q: SujetDeLaLigneTests, whenHolds: JugeDesConditions, cat: Catalogue): boolean =>
   effectiveTalents(c, cat).some((t) => entreeDe('talents', t.talentId, cat)?.test?.matches.some((m) => m.donne === 'sansOpposition' && matchApplies(m, c, t, q, whenHolds, cat)));
 
 /** Traits de créature que confèrent les Talents possédés de `c` (`TalentData.confereTrait`), la
- *  spécialisation de l'instance en argument : dérivés à la lecture, jamais posés. LDB 10 l.506, l.548 */
+ *  spécialisation de l'instance en argument : dérivés à la lecture, jamais posés. LDB 10 l.504, l.546 */
 function traitsConferes(c: Combatant, cat: Catalogue = catalogueDuProcessus()): TraitInstance[] {
   return effectiveTalents(c, cat).flatMap((t) => {
     const id = entreeDe('talents', t.talentId, cat)?.confereTrait?.id;
@@ -286,7 +286,7 @@ function traitsConferes(c: Combatant, cat: Catalogue = catalogueDuProcessus()): 
 
 /** Traits de créature que `c` porte : les siens, dont ceux de ses objets (`synchroniserLesTraitsDesObjets`), puis ceux que
  *  confèrent ses Talents (`traitsConferes`), dérivés à la lecture ; un Trait dérivé que `c` porte déjà n'est pas répété.
- *  LDB 10 l.506, l.548 */
+ *  LDB 10 l.504, l.546 */
 export function traitsPortes(c: Combatant, cat: Catalogue = catalogueDuProcessus()): TraitInstance[] {
   return traitsConferes(c, cat).reduce<TraitInstance[]>((portes, t) => (
     portes.some((p) => p.id === t.id && memeSpecialisation(p.arg, t.arg) && p.value === t.value) ? portes : [...portes, t]), [...(c.traits ?? [])]);

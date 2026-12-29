@@ -1,7 +1,7 @@
 /**
  * Les champs qui règlent la touche d'un Projectile magique, chacun joué sur un Sort de fixture par le flux du banc : rebonds,
  * cibles frappées, autres cibles de la Zone, Localisation au choix, objet visé, impact différé, contact, et réserve créditée.
- * LDB 46 l.106-108 ; LDB 48 l.252 ; CRB 067 l.11-13 ; CRB 070 l.35-37, l.467 ; CRB 071 l.65, l.87, l.127, l.195, l.207, l.237-239, l.444 ; LDB 47 l.340 ; LDB 48 l.147-149, l.582
+ * LDB 46 l.106-108 ; LDB 48 l.250 ; CRB 067 l.11-13 ; CRB 070 l.35-37, l.467 ; CRB 071 l.65, l.87, l.127, l.195, l.207, l.237-239, l.444 ; LDB 47 l.338 ; LDB 48 l.147-149, l.580
  */
 import { describe, expect, it } from 'vitest';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -123,7 +123,7 @@ describe.each(COEURS)('rebonds (`chain`), cœur %s', (coeur) => {
     appliquer(banc, ['a'], CHAINE, 2);
     expect(perdues(banc, 'd')).toBe(perdues(banc, 'a') - 3);
   });
-  it('un saut de plus tous les 2 DR versés à l’option : LDB 47 l.17, l.340', () => {
+  it('un saut de plus tous les 2 DR versés à l’option : LDB 47 l.17, l.338', () => {
     const sauts = (dr: number): number => {
       const banc = combat(coeur, trois());
       appliquer(banc, ['a'], CHAINE_PAR_DR, dr, { sl: drFixe(dr) });
@@ -131,7 +131,7 @@ describe.each(COEURS)('rebonds (`chain`), cœur %s', (coeur) => {
     };
     expect([sauts(1), sauts(2), sauts(4)]).toEqual([1, 2, 3]);
   });
-  it('la plus proche autre cible, de tout camp, jamais le lanceur : LDB 47 l.340 ; CRB 070 l.467', () => {
+  it('la plus proche autre cible, de tout camp, jamais le lanceur : LDB 47 l.338 ; CRB 070 l.467', () => {
     const banc = combat(coeur, [pion('mage', 'heros', 3), pion('a', 'ennemi', 4), pion('ami', 'heros', 6), pion('b', 'ennemi', 7)]);
     appliquer(banc, ['a'], CHAINE);
     expect([perdues(banc, 'mage'), perdues(banc, 'ami') > perdues(banc, 'b'), perdues(banc, 'b') > 0]).toEqual([0, true, true]);
@@ -155,7 +155,7 @@ describe.each(COEURS)('rebonds (`chain`), cœur %s', (coeur) => {
     expect(perdues(banc, 'a')).toBeLessThanOrEqual(3);
     expect(perdues(banc, 'b')).toBe(0);
   });
-  it('la condition « à 0 Blessure » ne rebondit que d’une cible abattue : LDB 47 l.340', () => {
+  it('la condition « à 0 Blessure » ne rebondit que d’une cible abattue : LDB 47 l.338', () => {
     const debout = combat(coeur, trois());
     appliquer(debout, ['a'], CHAINE_A_ZERO);
     expect(perdues(debout, 'b')).toBe(0);
@@ -168,7 +168,7 @@ describe.each(COEURS)('rebonds (`chain`), cœur %s', (coeur) => {
 });
 
 describe.each(COEURS)('`missileContre`, cœur %s', (coeur) => {
-  it('la touche frappe les seules cibles de la Condition, les effets toutes : LDB 48 l.582 ; CRB 071 l.127', () => {
+  it('la touche frappe les seules cibles de la Condition, les effets toutes : LDB 48 l.580 ; CRB 071 l.127', () => {
     const banc = combat(coeur, [pion('mage', 'heros', 0), pion('vif', 'ennemi', 4), pion('spectre', 'ennemi', 5, { traits: [{ id: 'mort-vivant' }] })]);
     appliquer(banc, ['vif', 'spectre'], VORTEX);
     expect([perdues(banc, 'vif'), perdues(banc, 'spectre') > 0]).toEqual([0, true]);
@@ -176,8 +176,8 @@ describe.each(COEURS)('`missileContre`, cœur %s', (coeur) => {
   });
 });
 
-describe('`voisins` : LDB 48 l.252 ; CRB 071 l.207', () => {
-  it.each(COEURS)('chacun subit les effets des voisins, jamais la cible : LDB 48 l.252, cœur %s', (coeur) => {
+describe('`voisins` : LDB 48 l.250 ; CRB 071 l.207', () => {
+  it.each(COEURS)('chacun subit les effets des voisins, jamais la cible : LDB 48 l.250, cœur %s', (coeur) => {
     const agile = (agilite: number) => ({ characteristics: { agilite }, skills: [] }) as unknown as Partial<Combatant>;
     const banc = combat(coeur, [pion('mage', 'heros', 0), pion('a', 'ennemi', 10, agile(1)), pion('lent', 'ennemi', 12, agile(1)), pion('vif', 'ennemi', 9, agile(99))]);
     appliquer(banc, ['a'], BRASIER_ESQUIVE);
@@ -244,7 +244,7 @@ describe('`localisationAuChoix` : CRB 071 l.65', () => {
   });
 });
 
-describe('`cibleObjet` : LDB 48 l.423 ; CRB 071 l.444', () => {
+describe('`cibleObjet` : LDB 48 l.421 ; CRB 071 l.444', () => {
   const equipe = (banc: Banc, id: string, ...objets: string[]): void => {
     const c = relu(banc, id);
     c.items = objets.map((o) => ({ ...itemFromTrappingById(o, idsDeTest)!, equipped: true }));

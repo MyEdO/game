@@ -72,7 +72,7 @@ describe.each(['4e', '5e'] as const)('les Traits Armure cumulés, au cœur %s', 
     expect(armourPhysiqueAt(c, 'tete', cat)).toBe(2);
   });
 
-  it('un Dégât au cuir use le cuir sous le casque, jamais le casque (LDB 47 l.238)', () => {
+  it('un Dégât au cuir use le cuir sous le casque, jamais le casque (LDB 47 l.236)', () => {
     const c = etre(CUIR, CASQUE);
     expect(userLArmure(c, { op: 'damageArmour', matiere: 'cuir' }, cat)).toMatchObject({ objet: { armure: 'tete' } });
     expect(sourcesDuTraitA(c, 'tete', cat)).toEqual([{ pa: 2, matiere: 'metal', portee: true }, { pa: 0, matiere: 'leather', portee: true }]);

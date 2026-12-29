@@ -117,7 +117,7 @@ beforeEach(() => {
   setBattle([mage, cible]);
 });
 
-describe('Transmutation de Chamon — 3 États PORTÉS par l’effet actif du Sort (LDB 48 l.495)', () => {
+describe('Transmutation de Chamon — 3 États PORTÉS par l’effet actif du Sort (LDB 48 l.493)', () => {
   it('pose 3 pions DÉRIVÉS du Sort, sans aucune durée propre sur le pion', () => {
     lancerChamon(mage, cible);
     const c = vue(cible.id);

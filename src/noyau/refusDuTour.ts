@@ -75,7 +75,7 @@ export function refusHorsDEtatDAgir(c: Combatant, cat: Catalogue = catalogueDuPr
 }
 
 /** Un statut ou un effet interdit à `c` l'attaque à la `portee`, toutes deux pour `all` (`conditionGating`), et le refus le
- *  nomme. CRB 042 l.61 ; VDM 51 l.312 */
+ *  nomme. CRB 042 l.61 ; VDM 51 l.310 */
 export function refusDAttaquer(c: Combatant, portee: PorteeDAssaut, cat: Catalogue): Extract<RaisonDuRefus, { motif: 'attaqueInterdite' }> | null {
   const { interdit } = conditionGating(c, cat);
   const source = portee === 'all' ? interdit.get('melee') && interdit.get('distance') : interdit.get(portee);
@@ -85,7 +85,7 @@ export function refusDAttaquer(c: Combatant, portee: PorteeDAssaut, cat: Catalog
 /** La cible que son tour impose à `c` (`attaqueImposee`) : celle que son invocateur désigne, ou la plus proche en Ligne de Vue, à distance égale celle que son dieu ne
  *  protège pas (`enfreint`), puis la plus blessée,
  *  parmi ses adversaires, ses alliés, ou toutes les créatures hors de son couple ; `null` sans contrainte, ou sans personne en vue. Un
- *  État qui impose la fuite (`doitFuir`) passe avant l'effet ; celle dont il est détourné (`detourneDe`) ne l'est jamais. LDB 09 l.219 ; LDB 21 l.33 ; LDB 40 l.25-31 ; LDB 16 l.52 ; AA 40 l.69 ; VDM 51 l.110 ; CRB 074 l.91 */
+ *  État qui impose la fuite (`doitFuir`) passe avant l'effet ; celle dont il est détourné (`detourneDe`) ne l'est jamais. LDB 09 l.219 ; LDB 21 l.33 ; LDB 40 l.25-31 ; LDB 16 l.52 ; AA 40 l.69 ; VDM 51 l.108 ; CRB 074 l.91 */
 export function cibleImposee({ scene, battle, gameTime }: Pick<Jeu, 'scene' | 'battle' | 'gameTime'>, voile: () => VoileDeVue, c: Combatant, cat: Catalogue): Combatant | null {
   const imposee = attaqueImposee(c, cat, battle?.combatants);
   if (!battle || !scene || !imposee || !c.pos || (!isFrenzied(c) && doitFuir(battle, c, cat))) return null;
@@ -104,7 +104,7 @@ export function refusHorsDeLaCibleImposee(c: Combatant, cible: Combatant, sousLa
 }
 
 /** Le déplacement que son tour impose à `c` : `errer`, ou `rejoindre` (`toursImposes`) ; aucun sous un État qui impose la
- *  fuite (`doitFuir`). LDB 16 l.52 ; VDM 51 l.109 ; PDTC 27 l.192 */
+ *  fuite (`doitFuir`). LDB 16 l.52 ; VDM 51 l.107 ; PDTC 27 l.192 */
 export const mouvementImpose = (battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue): ReturnType<typeof toursImposes>[number] | undefined =>
   (doitFuir(battle, c, cat) ? undefined : toursImposes(c, cat).find(({ op }) => op.geste !== 'attaquer'));
 
@@ -248,7 +248,7 @@ export function refusSansCourse(roster: readonly Combatant[], c: Combatant, cat:
 }
 
 /** Le porteur est en binôme au bouclier (`bouclierDuBinome`) : ni Course ni Fuite volontaires, sauf fuite forcée par un
- *  État (`isActionLocked`, LDB 16 l.52). ZI 44 l.57 ; #4202 */
+ *  État (`isActionLocked`, LDB 16 l.52). ZI 44 l.55 ; #4202 */
 export function refusDuBinome(scene: Scene | null, battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const bouclier = bouclierDuBinome(scene, battle.combatants, c, cat);
   if (!bouclier || isActionLocked(c, cat)) return null;

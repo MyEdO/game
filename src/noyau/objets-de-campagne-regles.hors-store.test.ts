@@ -166,7 +166,7 @@ describe('règles intrinsèques des objets d’une campagne jouée', () => {
     expect(porteur(banc).weapons.some(isUnarmed)).toBe(true);
   });
 
-  /** LDB 10 l.972 */
+  /** LDB 10 l.968 */
   it.each([
     { parade: 'bouclier', perdue: true, avantage: 2 },
     { parade: 'bouclier', perdue: false, avantage: 1 },

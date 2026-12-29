@@ -1,4 +1,4 @@
-/** Ce qu'un corps aperçoit d'un autre (`apercoit`, `reperagesOuverts`). LDB 48 l.625-637 ; VDM 27 l.185 ; VDM 51 l.23-36 ; VDM 75 l.447 */
+/** Ce qu'un corps aperçoit d'un autre (`apercoit`, `reperagesOuverts`). LDB 48 l.623-635 ; VDM 27 l.183 ; VDM 51 l.21-34 ; VDM 75 l.447 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { combattantDeTest } from './combattantDeTest.testkit';

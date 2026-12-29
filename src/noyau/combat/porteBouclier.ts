@@ -1,7 +1,7 @@
 /**
  * La réaction de Porte-Bouclier : une fois par Round, bouclier en main, le porteur perd son Avantage ou son Momentum
  * (`shieldReactionCost`) pour repousser un adversaire, ou, au cœur 5e, pour prêter les PA de son bouclier à un allié
- * adjacent qui n'en tient pas. AA 86 l.83 ; CRB 021 l.592
+ * adjacent qui n'en tient pas. AA 86 l.79 ; CRB 021 l.592
  */
 import type { Combatant, Weapon } from '../../engine/types';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -17,16 +17,16 @@ import { enUnites } from '../../engine/grid';
 import { alliesAuContactParmi } from './surnombre';
 import { avantageDuCoup, campSpend, etatDAvantage } from './advantagePool';
 
-/** La poussée de la réaction, en mètres. AA 86 l.83 ; CRB 021 l.592 */
+/** La poussée de la réaction, en mètres. AA 86 l.79 ; CRB 021 l.592 */
 const METRES_DE_LA_POUSSEE = 2;
 
-/** La poussée de la réaction à l'échelle de `scene`, une case au moins sur une grille. AA 86 l.83 ; CRB 021 l.592 */
+/** La poussée de la réaction à l'échelle de `scene`, une case au moins sur une grille. AA 86 l.79 ; CRB 021 l.592 */
 export const casesDeLaPoussee = (scene: Scene | null): number => enUnites(METRES_DE_LA_POUSSEE, echelleDe(scene), (n) => Math.max(1, Math.round(n)));
 
 
 /** Le bouclier de la réaction en défense de `defenseur`, `parade` l'arme de sa Parade quand il pare : sous
  *  `porteBouclierApresOpposeGagne`, celui qu'il porte (`bouclierPorte`), quel que soit son Test opposé ; sinon l'arme de
- *  sa Parade. AA 86 l.83 ; CRB 021 l.592 ; CRB 036 l.9 */
+ *  sa Parade. AA 86 l.79 ; CRB 021 l.592 ; CRB 036 l.9 */
 export const bouclierDeLaDefense = (defenseur: Combatant, parade: Weapon | undefined, cat: Catalogue): Weapon | undefined =>
   (regleDElanJoue('porteBouclierApresOpposeGagne', cat) ? bouclierPorte(defenseur, cat) : parade);
 
@@ -58,7 +58,7 @@ export function pousseeAuBouclierPayable(
   return prixDeLaReaction(apres.attaquant, attaquant, bouclierPorte(attaquant, cat), 'porteBouclierApresOpposeGagne', cat) !== null;
 }
 
-/** `c` paie sa réaction `cout` : il le perd, et la réaction de ce Round est employée. AA 86 l.83 ; CRB 021 l.592 */
+/** `c` paie sa réaction `cout` : il le perd, et la réaction de ce Round est employée. AA 86 l.79 ; CRB 021 l.592 */
 export function payerLaReaction(get: Get, c: Combatant, cout: number): void {
   campSpend(get, c, cout);
   c.usedShieldReactionRound = true;
@@ -68,12 +68,12 @@ export function payerLaReaction(get: Get, c: Combatant, cout: number): void {
 export const alliesSansBouclier = (scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue): Combatant[] =>
   alliesAuContactParmi(scene, battle.combatants, c, cat).filter((a) => !bouclierPorte(a, cat));
 
-/** Les réactions qu'offre la défense au bouclier : les Dégâts sous `porteBouclierDegats`, la poussée. AA 86 l.83 ;
+/** Les réactions qu'offre la défense au bouclier : les Dégâts sous `porteBouclierDegats`, la poussée. AA 86 l.79 ;
  *  CRB 021 l.592 */
 export const reactionsDuBouclier = (cat: Catalogue): ReactionDeBouclier[] =>
   (regleDElanJoue('porteBouclierDegats', cat) ? ['degats', 'repousser'] : ['repousser']);
 
 /** La réaction `kind` ne part que sur une défense gagnée : les Dégâts, et la poussée sous `porteBouclierApresOpposeGagne`.
- *  AA 86 l.83 ; CRB 021 l.592 */
+ *  AA 86 l.79 ; CRB 021 l.592 */
 export const reactionSurDefenseGagnee = (kind: ReactionDeBouclier, cat: Catalogue): boolean =>
   kind === 'degats' || regleDElanJoue('porteBouclierApresOpposeGagne', cat);

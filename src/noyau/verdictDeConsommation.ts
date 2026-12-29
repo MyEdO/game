@@ -81,7 +81,7 @@ export function opsDeLUsage(s: EtatDeConsommation, patient: Combatant, flow: Flo
 export type EtatDeConsommation = EtatDuLieu & Pick<Jeu, 'campaignNarratif'>;
 
 /** L'objet et la préparation dont `item` donne l'usage `vise` : les siens, ou ceux qu'une pièce récoltée donne telle quelle
- *  (`usageBrutDe`) ; `undefined` hors catalogue. MSRC 09 l.7-23 ; ZI 47 l.29-32 */
+ *  (`usageBrutDe`) ; `undefined` hors catalogue. MSRC 09 l.7-23 ; ZI 47 l.27-30 */
 function objetDeLUsage(item: ItemInstance, vise: UsageVise | undefined, cat: Catalogue): { trappingId: string; spec?: string; preparation?: PreparationId } | undefined {
   const brut = usageBrutDe(item, cat, vise);
   if (brut) return { trappingId: brut.produit, preparation: brut.preparation };
@@ -140,7 +140,7 @@ export function refusDUsageSur(s: EtatDeConsommation, patient: Combatant, item: 
 
 /** Refus de prendre `item` dans son usage `vise`, sinon la première forme de sa fiche : une forme que l'état de son
  *  composant ne donne pas, ou qui s'est gardée trop longtemps ; de `item` qu'aucun composant ne date, celle qu'aucun Métier
- *  ne prépare. ZI 47 l.17-35 */
+ *  ne prépare. ZI 47 l.15-33 */
 function refusDeLaForme(s: EtatDeConsommation, item: ItemInstance, vise: UsageVise | undefined): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const fiche = ficheDObjetPorte(item, objetDuNarratif(s.campaignNarratif, cat));

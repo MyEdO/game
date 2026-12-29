@@ -65,7 +65,7 @@ export const SIZE_LABEL: Record<SizeCategory, string> = {
 export const effectiveSize = (size?: SizeCategory): SizeCategory => size ?? 'moyenne';
 
 /** Une possession taillée pour `sizeFor` (absent : objet ordinaire du catalogue) est-elle à la Taille de son porteur
- *  `porteur` ? ADE II 12 l.7 ; ADE II 12 l.108 ; LDB 10 l.939-943 */
+ *  `porteur` ? ADE II 12 l.7 ; ADE II 12 l.108 ; LDB 10 l.935-939 */
 export const possessionASaTaille = (sizeFor: SizeCategory | undefined, porteur: SizeCategory | undefined): boolean =>
   sizeFor === undefined ? SIZE_ORDER[effectiveSize(porteur)] <= SIZE_ORDER.moyenne : sizeFor === effectiveSize(porteur);
 
@@ -278,7 +278,7 @@ export function woundsForSize(bonusDe: (k: CharKey) => number, size: SizeCategor
 }
 
 /**
- * Taille conférée par une liste de talents (LDB 10 l.943, ADE II 08 l.156, #572) : la catégorie du
+ * Taille conférée par une liste de talents (LDB 10 l.939, ADE II 08 l.156, #572) : la catégorie du
  * PREMIER talent qui en porte une (`sizeOf`, lecture de `TalentData.size` injectée par l'appelant : cette
  * feuille n'importe pas le catalogue), sinon null. Générique — aucun id de talent nommé ici.
  */
@@ -312,7 +312,7 @@ export function tailleCourante(c: { readonly size?: SizeCategory; readonly activ
 }
 
 /** Catégorie de Taille d'un PROFIL (créature, statbloc) : son Trait Taille (`sizeFromTraits`), sinon celle
- *  d'un Talent (`sizeFromTalents`, lecture du catalogue injectée), sinon null (LDB 10 l.943). */
+ *  d'un Talent (`sizeFromTalents`, lecture du catalogue injectée), sinon null (LDB 10 l.939). */
 export function sizeFromProfile(
   traits: TraitsDesignes | undefined,
   talents: readonly { readonly id: string }[] | undefined,

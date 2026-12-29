@@ -557,7 +557,7 @@ describe('Le reste', () => {
 });
 
 describe('Ce que chaque Sort demande à sa cible', () => {
-  it.each([[[], true], [[{ id: 'magique' }], false]] as const)('Arme enchantée sur une dague de qualités %j : enchantée %s (LDB 48 l.411)', (qualities, enchantee) => {
+  it.each([[[], true], [[{ id: 'magique' }], false]] as const)('Arme enchantée sur une dague de qualités %j : enchantée %s (LDB 48 l.409)', (qualities, enchantee) => {
     const b = ouvrir('4e', [mage(), pion('h', 'heros', 6, { items: [{ ...objet('dague'), equipped: true, qualities }] as never }), loin()]);
     lancer(b, 'arme-enchantee', { sur: ['h'] });
     expect(lu(b, 'h').weapons.some((w) => resolveQualities(w, cat(b)).some((q) => q.id === 'incassable'))).toBe(enchantee);

@@ -400,7 +400,7 @@ export function applyTriggeredTestBranch(
     return lignes;
   }
   const branch = issue.reussi ? branches.onSuccess : branches.onFail;
-  // Référent des Formules (« votre Force Mentale » — Forêt d'épines LDB 48 l.747) : le LANCEUR d'origine
+  // Référent des Formules (« votre Force Mentale » — Forêt d'épines LDB 48 l.745) : le LANCEUR d'origine
   // (`exec.opsCtx.caster`) quand il est connu (zone de Sort posée par un tiers), sinon `c` lui-même
   // (Mâchoires/Contrôle de la Frénésie : effet auto-porté).
   const caster = exec.opsCtx?.caster ?? c;
@@ -705,7 +705,7 @@ export function frozenOpposedBatchStep(
   const opp = ft.opposed;
   if (!opp) throw new Error('frozenOpposedBatchStep : le FlowTest doit déclarer son opposition (`opposed`).');
   // Test tagué `menace` : la rangée batch porte le tag ELLE-MÊME (comme l'étape mono), donc le verbe
-  // `deciderLIssue` (LDB 10 l.1016-1020) s'y joue PAR RANGÉE — `FLOWS.cascadeEnBande.caps`.
+  // `deciderLIssue` (LDB 10 l.1012-1016) s'y joue PAR RANGÉE — `FLOWS.cascadeEnBande.caps`.
   const skillLabel = testSkillLabel(ft, cat) ?? 'Test';
   const participants: BatchParticipant[] = [];
   let declaree: Difficulty | undefined;
@@ -912,7 +912,7 @@ export function payerLaRelance(get: Get, set: SetFn, id: string, e: ActiveEffect
 }
 
 /** Achève chaque effet dont le porteur a perdu l'État qui le tenait (`ActiveEffect.tantQueEtat`), et joue sa fin
- *  (`jouerLesFinsDEffet`). L'invité n'a pas l'autorité du jeu. VDM 27 l.67 */
+ *  (`jouerLesFinsDEffet`). L'invité n'a pas l'autorité du jeu. VDM 27 l.65 */
 export function acheverLesEffetsSansEtat(get: Get, set: SetFn): void {
   if (get().net.mode === 'invite') return;
   for (const c of acteursEnJeu(get())) {
@@ -1036,7 +1036,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
       }
       const unit = heroId !== undefined ? porteurParId(ctx.get(), heroId) : on === 'caster' ? vivant.caster : vivant.target;
       if (!unit) return undefined;
-      // Trait psy envers une personne CHOISIE (VDM 63 l.80) : la personne est désignée AVANT `applyOps`.
+      // Trait psy envers une personne CHOISIE (VDM 63 l.78) : la personne est désignée AVANT `applyOps`.
       if (node.effet.ops.some(visePersonneChoisie)) return designerLaPersonne(ctx, unit, node.effet, oc, reste);
       // Ops IMPURES `grantFreeAttack` : résolues par `accorderLAttaqueGratuite` (combat/suiteDuCoup) — la frappe
       // vise le TIERS de `ctx.freeAttack` (chargeur/victime), pas `unit` (le porteur). `applyOps` les
@@ -1179,7 +1179,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
   }, catalogue));
 }
 
-/** Les acteurs en jeu à `metres` au plus de la cible du Flow, elle exceptée, ou du `lanceur` (`repartition.autour`). VDM 63 l.117 ; VDM 45 l.248 */
+/** Les acteurs en jeu à `metres` au plus de la cible du Flow, elle exceptée, ou du `lanceur` (`repartition.autour`). VDM 63 l.115 ; VDM 45 l.246 */
 function idsAutour(ctx: ExecCtx, { de, metres }: NonNullable<NoeudDeRepartition<Effect>['autour']>, lanceur: Combatant, cat: Catalogue): string[] {
   const s = ctx.get(), pivot = de === 'cible' ? ctx.target : lanceur;
   if (!s.scene || !pivot?.pos) return [];
@@ -1625,7 +1625,7 @@ function resolveFlowQuantity(ctx: ExecCtx, node: Extract<Flow, { kind: 'quantite
 }
 
 /**
- * DÉSIGNE la personne d'une feuille portant un Trait psy `envers` (VDM 63 l.80, « nommer ou désigner ») :
+ * DÉSIGNE la personne d'une feuille portant un Trait psy `envers` (VDM 63 l.78, « nommer ou désigner ») :
  * le décideur (le lanceur) SURFACÉ la choisit à une étape `personneChoisie` — rend l'arrêt, le reste de
  * la pile part avec elle ; sinon elle est désignée d'office (`personneDuDecideurAuto`, #3045) et rend la
  * feuille résolue (`fluxDEnvers`), jouée en tête de pile.
@@ -1852,7 +1852,7 @@ export function bandeTriggeredTest(
 }
 
 /** Joue ce qu'une zone fait à qui elle prend, au nom de l'entité qui l'a posée (#1262 V2 L6d). Rend les entrées écrites, que
- *  l'appelant journalise. LDB 48 l.747 ; #500 */
+ *  l'appelant journalise. LDB 48 l.745 ; #500 */
 export function jouerLaPriseDeZone(get: Get, set: SetFn, { zone, cible, caster, flow, ctx, sansEffet }: PriseDeZone): CombatEvent[] {
   if (sansEffet) return [ev('information', entreeDeSansObjet(nomDe(cible), sansEffet), cible.id)];
   routeTriggeredTest(get, set, cible, caster ?? cible, flow, { idNeuf: get().forgerUnId, auteurId: zone.casterId ?? null, ...ctx });
@@ -1991,7 +1991,7 @@ export const TABLES = {
       const fa = step.meta?.freeAttack;
       const bt = step.meta?.piegeALame;
       // Contexte d'ops PORTÉ (`porterOpsCtx` au mint) : le référent des Formules (le lanceur — Forêt
-      // d'épines LDB 48 l.747 : « qui utilise VOTRE Force Mentale »), retrouvé combat OU groupe
+      // d'épines LDB 48 l.745 : « qui utilise VOTRE Force Mentale »), retrouvé combat OU groupe
       // (`actorIn`), l'entité porteuse (#1262 V2 L6d), l'horloge et les durées du Flow d'origine.
       const repris = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
       if (!repris) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
@@ -2080,7 +2080,7 @@ export const TABLES = {
       return { applique: drainPendingLog(get, set).map((e) => e.entree) };
     },
     /**
-     * Étape `personneChoisie` (VDM 63 l.80, « nommer ou désigner la personne ») : le décideur a désigné la
+     * Étape `personneChoisie` (VDM 63 l.78, « nommer ou désigner la personne ») : le décideur a désigné la
      * personne (`chosen`) ; la feuille suspendue (`feuilleEnvers`) se joue sur sa cible, Traits envers cette
      * personne (`fluxDEnvers`), puis la continuation `after`, dans le contexte d'ops PORTÉ. Une personne qui
      * n'est plus désignable laisse les Traits sans effet, et le journal le dit.

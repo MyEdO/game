@@ -80,9 +80,7 @@ Alrik était forgeron dans le village de Bellewald quand il découvrit que son f
 
 **Traits :** Arme (Hache) +8
 
-**Possessions :** livre (cryptographie), arme simple (hache), cercle d'espions et d'indicateurs, pigeonnier avec pigeons
-
-voyageurs, plume et encre
+**Possessions :** livre (cryptographie), arme simple (hache), cercle d'espions et d'indicateurs, pigeonnier avec pigeons voyageurs, plume et encre
 
 #### ALRIK SKAGSSON – INQUISITEUR (ARGENT 5)
 
@@ -115,9 +113,7 @@ Autrefois professeur d'histoire impériale ancienne au *Collegium Historica* d'A
 
 **Traits :** Arme (Hache) +7, Armure (Veste de cuir) 1
 
-**Possessions :** livres, vêtements raffinés, arme simple
-
-(hache), veste de cuir, tenue de voyage
+**Possessions :** livres, vêtements raffinés, arme simple (hache), veste de cuir, tenue de voyage
 
 #### AVENTURES COURTES
 

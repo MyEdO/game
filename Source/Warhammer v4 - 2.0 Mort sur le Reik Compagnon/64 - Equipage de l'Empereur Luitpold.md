@@ -58,13 +58,11 @@ Ella est chargée de la navigation quotidienne de l'*Empereur Luitpold*. Ayant g
 
 Reiner prend le relais lorsqu'Ella se repose ou sert de paire d'yeux supplémentaire sur les tronçons traîtres de la rivière. Il apprend encore le métier de nautonier. Mais un second pilote sur un bateau de croisière de classe impériale équivaut à un pilote en chef presque partout ailleurs.
 
-**Apparence :** taille : 1,70 m, mince, cheveux bruns flottants,
+**Apparence :** taille : 1,70 m, mince, cheveux bruns flottants, yeux noisette.
 
-yeux noisette. **Personnalité :** calme, studieux, sérieux.
+**Personnalité :** calme, studieux, sérieux.
 
-**Motivations :** éviter les dangers de la rivière, apprendre le
-
-métier.
+**Motivations :** éviter les dangers de la rivière, apprendre le métier.
 
 **Exemple de dialogue :** *« Étrange... Vous voyez cette forme à la surface ? Deux cents mètres, à l'avant bâbord. Il y a quelque chose là-bas qui ne se trouve pas sur les cartes, un morceau de bois, probablement. Pourrez-vous jeter un coup d'œil d'en haut quand nous passerons à côté ? J'aimerais savoir si j'ai vu juste ».*
 
@@ -180,13 +178,11 @@ Le fait que chaque repas soit servi à l'heure et selon les normes de qualité l
 
 **Compétences :** Athlétisme 35, Conduite d'attelage 35, Discrétion (Urbaine) 35, Escalade 40, Esquive 35, Intuition 37, Métier (Cuisinier) 42, Perception 37, Ragot 30, Résistance 35, Résistance à l'alcool 30
 
-**Talents :** Lire/Écrire, Infatigable, Insignifiant, Savoir-
+**Talents :** Lire/Écrire, Infatigable, Insignifiant, Savoir-vivre (Serviteurs)
 
-vivre (Serviteurs) **Traits :** Arme (Dague) +5
+**Traits :** Arme (Dague) +5
 
-**Possessions :** 1d10 chiffons de nettoyage, dague, uniforme,
-
-ustensiles de cuisine
+**Possessions :** 1d10 chiffons de nettoyage, dague, uniforme, ustensiles de cuisine
 
 #### **Serveurs (12)**
 
@@ -210,9 +206,7 @@ Le rôle du commissaire de bord est d'être à la disposition des passagers lors
 
 **Personnalité :** correct, digne, amical.
 
-**Motivations :** rendre les passagers heureux et garder l'argent
-
-en sécurité, superviser l'équipe de régisseurs.
+**Motivations :** rendre les passagers heureux et garder l'argent en sécurité, superviser l'équipe de régisseurs.
 
 **Exemple de dialogue :** *« Merci d'avoir porté cela à mon attention.* 
 
@@ -228,6 +222,4 @@ en sécurité, superviser l'équipe de régisseurs.
 
 Savoir-vivre (Serviteurs), Résistance (Poison) **Traits :** Préjugé (Négligés), Arme (Dague) +5
 
-**Possessions :** beaux vêtements, dague, livrée de qualité,
-
-livres de compte, 1d10 Couronnes d'or
+**Possessions :** beaux vêtements, dague, livrée de qualité, livres de compte, 1d10 Couronnes d'or

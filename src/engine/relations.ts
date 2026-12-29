@@ -54,7 +54,7 @@ export const tireSesMunitions = (c: Pick<Combatant, 'kind' | 'activeEffects' | '
 /** Ce combattant suit-il les règles de PERSONNAGE (#143) ? — prédicat UNIQUE, DISTINCT du camp
  *  (`campOf`, ci-dessus) et du contrôle (`pilotedByHuman`/`controlsCombatant`, netOwnership.ts).
  *  Un héros l'est TOUJOURS ; tout autre combattant seulement si explicitement flagué en donnée
- *  (cf. `Combatant.followsCharacterRules`). LDB 19 ; LDB 46 l.110-114 ; LDB 18 l.5 ; LDB 20 l.14, l.206 ;
+ *  (cf. `Combatant.followsCharacterRules`). LDB 19 ; LDB 46 l.110-114 ; LDB 18 l.5 ; LDB 20 l.14, l.200 ;
  *  #6306 (`ouvrirLaFinDeRencontre`) */
 export const followsCharacterRules = (c: Pick<Combatant, 'porteurDeFiche' | 'bodyShape' | 'inert' | 'followsCharacterRules'>): boolean =>
   estUnHeros(c) || c.followsCharacterRules === true;

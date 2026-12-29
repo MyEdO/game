@@ -83,7 +83,7 @@ describe('Option du Sort — chaque canal lit les DR alloués', () => {
     expect(c.activeEffects?.[0].castWard).toEqual({ radiusM: 4 + 4 * crans, mod: -20 });
   });
 
-  it.each([[0, 'intermediaire'], [2, 'complexe'], [3, 'complexe'], [4, 'difficile']])('slThreshold d’un difficultyBy : %i DR, %s (LDB 47 l.390)', (dr, difficulte) => {
+  it.each([[0, 'intermediaire'], [2, 'complexe'], [3, 'complexe'], [4, 'difficile']])('slThreshold d’un difficultyBy : %i DR, %s (LDB 47 l.388)', (dr, difficulte) => {
     const palier = (value: number, difficulty: string) => ({ when: { kind: 'slThreshold', op: '>=', value, de: 'option' }, difficulty });
     const test = { characteristic: 'dexterite', difficulty: 'intermediaire', difficultyBy: [palier(4, 'difficile'), palier(2, 'complexe')] } as FlowTest;
     const c = porteur();
@@ -142,7 +142,7 @@ describe('Une seule clause d’option par Sort (LDB 47 l.17)', () => {
     expect(lire(tireEtSoigne, {}, sous(2))).toEqual([]);
     expect(lire(tireEtSoigne, {}, sous(3))).toEqual([expect.stringContaining('une seule clause d’option')]);
   });
-  it('admet le palier du premier cran autour de son échelle, refuse tout autre à côté d’elle (VDM 27 l.67)', () => {
+  it('admet le palier du premier cran autour de son échelle, refuse tout autre à côté d’elle (VDM 27 l.65)', () => {
     const autour = (value: number, every: number) => ({ ...palier(value), alors: effet([echelle(every, 'option')]) });
     expect(lire(autour(1, 1))).toEqual([]);
     expect(cransDOption({ effects: autour(2, 2) as unknown as OvercastSpell['effects'] }, 5, cat)).toEqual([2, 4]);

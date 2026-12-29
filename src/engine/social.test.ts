@@ -216,7 +216,7 @@ describe('decalerLeStatut — le Standing qui atteint 0 fait descendre l’Éche
   });
 });
 
-describe('une identité d’emprunt au Test social : la ligne la plus favorable (LDB 10 l.570)', () => {
+describe('une identité d’emprunt au Test social : la ligne la plus favorable (LDB 10 l.568)', () => {
   const crb = catalogueDeTest({ ...documents, coeur: '5e' });
   const sous = (competence: string, sien: Status, emprunts: Status[], face: Status, cat = sansOption) => {
     const { mods, modsDR, sources } = modificateursDeStatut(auStatut(sien, cat), { skill: { id: competence as 'charme' }, vsStatus: face, roundDeCombat: false, reaction: undefined }, cat, emprunts);

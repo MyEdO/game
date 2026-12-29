@@ -164,7 +164,7 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
 - Verbes : le destinataire d'une ligne, `fenetreChoisir('victoire', 'ligne', …)`, reprenable jusqu'à la fermeture, qui
   livre chaque ligne à son destinataire, à défaut au premier héros (`destinerLaLigne`, `livrerLeButin`) ; « Dépecer », `fenetreChoisir('victoire', 'depecer',
   creatureId)` ; « Reprendre », `fenetreFermer('victoire')`.
-- Réfs : dépeçage ZI 46 l.54-66, offert aux seules créatures à profil de récolte (`creaturesDeLaRecolte`,
+- Réfs : dépeçage ZI 46 l.52-64, offert aux seules créatures à profil de récolte (`creaturesDeLaRecolte`,
   `src/noyau/effets/butin.ts`) : ni l'Orc ni le Gobelin n'en ont, d'où le Grand Loup de l'exemple.
 - Valeurs d'exemple (donnée de scène) : 20 PX, 14/6, les pertes, les trois objets et leurs destinataires ; « Reprendre »
   (charte), le libellé du jeu (`verbe.victoire.fermer`).
@@ -213,8 +213,8 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   « Porte-bouclier (2 Av.) » (Aucun, Dégâts, Repousser) ou « Riposte » (Oui, Non).
 - Verbes : `jetRegler('cascade', 'reaction' | 'armeDeParade' | 'porteBouclier' | 'riposte', valeur, étape)`, puis
   `jetLancer('cascade', étape)` ; « Résilience », `jetForcerLaReussite('cascade', étape)`. Pas d'« Annuler ».
-- Réfs : LDB 13 l.167 (réaction), LDB 13 l.123, AA 86 l.75-83 (Porte-bouclier : bouclier, 2 Avantages, une fois par
-  Round), LDB 10 l.1028-1037 (Riposte : arme Rapide) ; ce que le noyau offre : `src/noyau/fenetreDeDefense.ts:118-140` ;
+- Réfs : LDB 13 l.167 (réaction), LDB 13 l.123, AA 86 l.73-79 (Porte-bouclier : bouclier, 2 Avantages, une fois par
+  Round), LDB 10 l.1024-1033 (Riposte : arme Rapide) ; ce que le noyau offre : `src/noyau/fenetreDeDefense.ts:118-140` ;
   libellés `reglage.cascade.*`, `defense.porteBouclier`, `defense.secondaire` (`src/i18n/messages/fr/`).
 - À valider : deux images parce que le noyau n'offre jamais Porte-bouclier et Riposte ensemble (l'un veut un bouclier
   qui pare, l'autre une arme Rapide) ; la Rapière de `defense-riposte` est un exemple hors de la fiche de Berta ;
@@ -237,7 +237,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   `prendreLaVisee`, `rechargerLArme`, `approvisionnerLArme`, `aiderLEquipe`, `quitterLePoste`, `monterEnSelle`,
   `servirLePoste`, `pousserLEngin` ; pastilles `gagnerLAvantage`, `utiliserLObjet`, `poserLObjet`,
   `prendreLaPanoplie` ; médaillon et État, `depenserLaDetermination`.
-- Réfs : LDB 15 l.45-49, LDB 16 l.35, LDB 10 l.103, l.364, LDB 21 l.31, LDB 14 (Viser), LDB 13 l.106 et l'arbitrage
+- Réfs : LDB 15 l.45-49, LDB 16 l.35, LDB 10 l.103, l.362, LDB 21 l.31, LDB 14 (Viser), LDB 13 l.106 et l'arbitrage
   #3595 (`docs/raw/4e/combat.md:262`) pour la pièce, MDG 39 l.44-46 (Commandant d'équipe) ; monter en selle au
   Mouvement : valeur maison (`actions.json`, `mise-en-selle`).
 - À valider : pastilles réduites, libellé en ligne et non dessous, dans ces trois états seulement ; le médaillon de
@@ -282,7 +282,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   cible qui ne teste pas).
 - Verbes : `jetRegler('cascade', 'arme' | 'localisation' | 'deuxArmes' | 'retenirSesCoups' | 'empoigner', valeur)`,
   `jetLancer('cascade')`, `jetForcerLaReussite('cascade')`, `jetAnnuler('cascade')`.
-- Réfs : LDB 10 l.767-773, LDB 14 l.78 (main secondaire, −20), LDB 14 l.157, AA 45 l.37-39 ; conditions de chaque
+- Réfs : LDB 10 l.763-769, LDB 14 l.78 (main secondaire, −20), LDB 14 l.157, AA 45 l.37-39 ; conditions de chaque
   réglage : `src/noyau/fenetreDAttaque.ts:166-253` ; libellés `reglage.attaque.*`, `attaque.armeSecondaire`,
   `attaque.empoigner.note` (`src/i18n/messages/fr/`).
 - À valider : deux images, le noyau n'offrant « Empoigner » qu'à mains nues, sans choix d'arme ; « Des deux armes »
@@ -295,7 +295,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   main secondaire (41 − 20). Enchaînement : son rang sur le Bonus de Capacité de Combat (1 sur 4).
 - Verbes : la cible, `cliquerLaCase` ; « Renoncer au second coup », `fenetreFermer('secondeFrappe')` ; « Arrêter »,
   `fenetreFermer('frappeMortelle')`.
-- Réfs : LDB 10 l.767-773 ; LDB 14 l.5-9 (option Frappe mortelle) ; `fenetre.secondeFrappe`, `fenetre.frappeMortelle`,
+- Réfs : LDB 10 l.763-769 ; LDB 14 l.5-9 (option Frappe mortelle) ; `fenetre.secondeFrappe`, `fenetre.frappeMortelle`,
   `consigne.deuxArmes`, `consigne.frappeMortelle` (`src/i18n/messages/fr/`).
 - À valider : aucune plaque de laiton plein (le clic du champ commet) ; les dés
   vides de l'enchaînement annoncent le jet à venir ; la cible montée et la visée de siège : `cible-montee` et

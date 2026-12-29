@@ -190,7 +190,7 @@ describe('Psychologie de combat héros — cascade de Round (Peur/Terreur)', () 
     expect(r.success).toBe(true); // binaire : le dé change le DR affiché, jamais l'issue
   });
 
-  it('Sans Peur (Ennemi, LDB 10 l.1051) : allègement PAR RANGÉE (Calme Accessible +20) ; réussite → Peur ignorée', () => {
+  it('Sans Peur (Ennemi, LDB 10 l.1047) : allègement PAR RANGÉE (Calme Accessible +20) ; réussite → Peur ignorée', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup('grande'); // source de Peur 1 (Taille)
     E.groups = ['ogre'];
@@ -210,7 +210,7 @@ describe('Psychologie de combat héros — cascade de Round (Peur/Terreur)', () 
     expect(peur.surmontee).toBe(true); // ignorée en un seul Test
   });
 
-  it('Sans Peur RATÉ face à une Peur 0 : surmontée par le Test étendu (LDB 10 l.1051 ; LDB 85 l.122)', () => {
+  it('Sans Peur RATÉ face à une Peur 0 : surmontée par le Test étendu (LDB 10 l.1047 ; LDB 85 l.122)', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup('moyenne');
     E.groups = ['ogre'];
@@ -442,7 +442,7 @@ describe('Psychologie de combat — regroupement en BANDES', () => {
 
   /**
    * SONDE B (juge) — une bande peut porter DEUX Difficultés : la clé est l'entrée de RÈGLE, pas le
-   * Test de chacun. Sans Peur (LDB 10 l.1051) allège la SEULE rangée de son porteur.
+   * Test de chacun. Sans Peur (LDB 10 l.1047) allège la SEULE rangée de son porteur.
    */
   it('DEUX difficultés dans UNE bande : le porteur de Sans Peur teste en Accessible, l’autre en Intermédiaire', () => {
     banc.getState().ensemencerLeTirage(3);

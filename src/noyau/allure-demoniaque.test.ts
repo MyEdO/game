@@ -72,7 +72,7 @@ describe('Condition casterChaosDomain — 4 branches', () => {
 });
 
 describe('Allure démoniaque — Flow end-to-end (dés posés)', () => {
-  it('durée = (Bonus de Sociabilité) Rounds + (donnée du sort, marqueur « + » LDB 47 l.311/#543)', () => {
+  it('durée = (Bonus de Sociabilité) Rounds + (donnée du sort, marqueur « + » LDB 47 l.309/#543)', () => {
     expect(findSpellById('allure-demoniaque')!.duration).toEqual({ kind: 'rounds', value: { bonusOf: 'sociabilite' }, plus: true });
   });
 

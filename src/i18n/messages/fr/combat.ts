@@ -49,7 +49,7 @@ export const combat = {
   // Action de la modale d'attaque quand la Défense s'interpose : elle passe la main, n'applique rien (#1765).
   'defense.passerLaMain': 'Passer à la Défense',
   'defense.secondaire': '{arme} (2nde)',
-  // Les choix de la Défense (`fenetreDeDefense`) et la raison qui ferme chacun. AA 86 l.83 ; LDB 10 l.1037 ; LDB 13 l.123.
+  // Les choix de la Défense (`fenetreDeDefense`) et la raison qui ferme chacun. AA 86 l.79 ; LDB 10 l.1033 ; LDB 13 l.123.
   'defense.porteBouclier': 'Porte-bouclier ({cout})',
   'elan.reglage.depense.momentum': 'Élan dépensé',
   // Fenêtre d'attaque — libellés lus par `fenetreDAttaque` (`noyau/fenetreDAttaque.ts`), le web et tout hôte.

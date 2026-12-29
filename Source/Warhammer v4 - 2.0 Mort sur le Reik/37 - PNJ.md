@@ -98,9 +98,9 @@ Gorim est bien bâti avec une longue chevelure et d'une barbe assortie, chef des
 
 **Compétences :** Corps à corps (Base 53, Deux mains 55), Langue (Khazalid) 33, Métier (Charpentier) 45, Métier (Explosifs) 46, Projectiles (Arbalète) 35, Savoir (Nains 33, Géologie 35, Région 37, Métallurgie 35)
 
-**Talents** : Bon marcheur (Rochers), Costaud, Déterminé, Lire/Écrire, Résistance à la Magie, Robuste, Très
+**Talents** : Bon marcheur (Rochers), Costaud, Déterminé, Lire/Écrire, Résistance à la Magie, Robuste, Très fort,Vision nocturne
 
-fort,Vision nocturne **Traits :** Arme (Pioche) +9, Préjugé (Elfes) **Possessions :** arbalète, hache, pioche, pelle
+**Traits :** Arme (Pioche) +9, Préjugé (Elfes) **Possessions :** arbalète, hache, pioche, pelle
 
 #### **Boulette Piedfoin, cuisinière d'Etelka**
 
@@ -122,6 +122,4 @@ Boulette est très heureuse de répondre aux questions des aventuriers, car selo
 
 **Compétences :** Charme 54, Esquive 44, Langue (halfling) 36, Métier (Cuisinier) 53, Ragot 56, Résistance 40, Résistance à l'alcool 40, Savoir (Herbes) 38, Soin aux animaux 36
 
-**Talents** : Insignifiant, Résistance (Corruption), Savoir-vivre (Serviteurs), Sens aiguisé (Goût), Vision nocturne **Traits :** Arme (Attendrisseur de viande) +3, Taille (Petite) **Possessions :** attendrisseur de viande (arme improvisée),
-
-uniforme
+**Talents** : Insignifiant, Résistance (Corruption), Savoir-vivre (Serviteurs), Sens aiguisé (Goût), Vision nocturne **Traits :** Arme (Attendrisseur de viande) +3, Taille (Petite) **Possessions :** attendrisseur de viande (arme improvisée), uniforme

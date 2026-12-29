@@ -247,7 +247,7 @@ export const penaliteDePortSchema = nommerChamps(
   },
 );
 
-/** ADE II 12 l.108 ; ZI 44 l.87, l.103, l.105 ; Guide de Frenchy, chap. 26, ligne 882 */
+/** ADE II 12 l.108 ; ZI 44 l.85, l.101, l.103 ; Guide de Frenchy, chap. 26, ligne 882 */
 const ajustementsDArmeSchema = nommerChamps(z.strictObject({
   qualities: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
   removeQualities: refs('quality', { min: 1 }).optional(),
@@ -268,7 +268,7 @@ const ajustementsDArmeSchema = nommerChamps(z.strictObject({
   value: { label: 'Valeur du Test d’attaque', hint: 'Celle que la fiche imprime pour cette attaque, à la place de sa Compétence de combat' },
 });
 
-/** Les clés qui disent la valeur d'un Trait posé : une seule par pose. AA 70 l.48 ; ZI 41 l.31 */
+/** Les clés qui disent la valeur d'un Trait posé : une seule par pose. AA 70 l.46 ; ZI 41 l.31 */
 export const CLES_DE_VALEUR_DU_TRAIT = ['value', 'plage', 'parLocalisation'] as const;
 
 /** Les libellés des champs du Trait posé. */
@@ -335,7 +335,7 @@ const champsDuTraitPose = {
   /** Fourchette imprimée à la place de l'Indice (« Peur 1-2 », ZI 41 l.31), tirée pour son porteur
    *  (`traitsDuPorteur`) ; admise si la def déclare un Indice. */
   plage: plageSchema.optional(),
-  /** Indice par Localisation (AA 70 l.48), à la place de l'Indice unique ; admis si la def le déclare. */
+  /** Indice par Localisation (AA 70 l.46), à la place de l'Indice unique ; admis si la def le déclare. */
   parLocalisation: parLocalisationSchema.optional(),
   /** Matière de l'armure, à toutes ses Localisations ; admise si la def déclare l'Indice par Localisation.
    *  LDB 62 l.268 ; LDB 63 l.95 ; LDB 85 l.39 ; #1463. Matière de l'arme générique d'un Trait d'arme, lue par
@@ -373,12 +373,12 @@ export type TraitPose = z.infer<z.ZodObject<typeof champsDuTraitPose>> & { confe
 
 /**
  * Le Trait posé. Son Indice (`value`) est une formule sans tirage, lue sur le profil du porteur au statbloc
- * (« Arme (BF +4) », Middenheim 39 l.18) ou sur le lanceur à l'octroi (LDB 47 l.441).
+ * (« Arme (BF +4) », Middenheim 39 l.18) ou sur le lanceur à l'octroi (LDB 47 l.439).
  */
 const poseDeTrait = (regime: RegimeDeCible): z.ZodType<TraitPose> => {
   const pose: z.ZodType<TraitPose> = marquerProduit(nommerChamps(z.strictObject({
     ...champsDuTraitPose,
-    /** Traits conférés aux touches de ce Trait d'attaque (ZI 15 l.19, l.21 ; ZI 31 l.31) ; admis si la def
+    /** Traits conférés aux touches de ce Trait d'attaque (ZI 15 l.19 ; ZI 31 l.31) ; admis si la def
      *  déclare `attaque`. */
     confere: listeSansCle(z.array(z.lazy(() => pose))).optional(),
   }).check(raffinementDeCatalogue((lire) => refusDuTraitPose(lire, regime))), CHAMPS_DU_TRAIT_POSE), 'traitPose', 'pose', { value: formuleSansTirageSchema });
@@ -388,7 +388,7 @@ const poseDeTrait = (regime: RegimeDeCible): z.ZodType<TraitPose> => {
 /** Le Trait posé d'un document du CATALOGUE : la Cible d'un Trait psy y est un Groupe. */
 export const traitInstanceSchema = nommerNoeud(poseDeTrait('catalogue'), { label: 'Trait' });
 
-/** Un Trait ajouté à une créature invoquée, son Indice accru au DR du jet. VDM 51 l.138 */
+/** Un Trait ajouté à une créature invoquée, son Indice accru au DR du jet. VDM 51 l.136 */
 export const traitInvoqueSchema = nommerNoeud(nommerChamps((traitInstanceSchema as unknown as z.ZodObject).safeExtend({ indiceParDR: perSLSchema.optional() }), {
   ...metaDesChamps(traitInstanceSchema as unknown as z.ZodObject, { exigees: true }), indiceParDR: { label: 'Indice par DR' },
 }), { label: 'Trait' }) as unknown as z.ZodType<TraitPose & { indiceParDR?: z.output<typeof perSLSchema> }>;
@@ -411,11 +411,11 @@ const swapGrantSchema = z.union([
  *  TT 03 l.485-487 ; MyEdO/game#6005 */
 export const traitsRetiresSchema = z.array(idDe('trait', undefined, { nue: true }));
 
-/** Le rang d'un Talent. LDB 10 l.315 */
+/** Le rang d'un Talent. LDB 10 l.313 */
 export const rangDeTalentSchema = z.number().int().min(1);
 
 /** Ce qu'une référence de Talent ajoute à sa désignation : son rang (« Maîtrise du combat 2 »), et le texte que prédit un
- *  Talent de Destinée. LDB 10 l.315 ; #1621 */
+ *  Talent de Destinée. LDB 10 l.313 ; #1621 */
 const chargeDuTalent = {
   times: nommerNoeud(rangDeTalentSchema.optional(), { nom: 'rang' }),
   prediction: nommerNoeud(z.string().min(1).optional(), { nom: 'prédiction', texte: { regime: 'designation' } }),
@@ -480,7 +480,7 @@ export type QualiteDObjetRef = (QualityRef & { majoration?: never }) | (z.infer<
 /** `ConsequenceDeManiement` (`schemas/trappings.types.ts`) : ce que subit une arme maniée par une autre Spécialisation
  *  (`manieAussi`), sans Augmentation dans son Groupe (`GroupeDArme.sansAugmentation`) ou tirée sans équipe
  *  (`perteSansEquipe`). LDB 62 l.137 ; LDB 62 l.145 ; LDB 62 l.182-186 ; CRB 086 l.19 ; CRB 086 l.98 ; CRB 086 l.114-118 ;
- *  AA 78 l.15 ; ZI 44 l.57 */
+ *  AA 78 l.15 ; ZI 44 l.55 */
 export const consequenceDeManiementSchema = nommerChamps(z.strictObject({
   qualities: listeSansCle(z.array(qualityRefSchema)).optional(),
   removeQualities: refs('quality').optional(),
@@ -679,7 +679,7 @@ export const objetDAuteurSchema = z.union([
 const LIBELLES_DE_POSSESSION = { creature: 'Créature', vehicle: 'Véhicule' } as const;
 export const typeDePossessionSchema = enumNomme(LIBELLES_DE_POSSESSION);
 /** Ce qu'une dotation POSSÈDE hors du sac : une possession, ou un engin de siège servi en poste
- *  (AA 10 l.226-230). */
+ *  (AA 10 l.220-224). */
 export const typeDeDotationDePossessionSchema = enumNomme({ ...LIBELLES_DE_POSSESSION, engin: 'Engin de siège' });
 /** Dotation d'une POSSESSION : la référence typée, sa quantité et son libellé imprimé. */
 export const dotationDePossessionSchema = nommerNoeud(refTypee(typeDeDotationDePossessionSchema, undefined, {
@@ -711,7 +711,7 @@ const jokerDeDotationSchema = nommerNoeud(nommerChamps(z.strictObject({
 }), { wildcard: { label: "choix libre" }, groupe: { label: "Groupe d’armes" }, qualityChoice: { label: 'qualité au choix' } }), { label: 'arme au choix' });
 type JokerDeDotation = z.infer<typeof jokerDeDotationSchema>;
 
-/** Un objet magique au choix, ou une arme magique (`objetsMagiquesChoisissables`). LDB 08 l.2466 ; ADE II 21 l.21 ; HEPG 26 l.17 */
+/** Un objet magique au choix, ou une arme magique (`objetsMagiquesChoisissables`). LDB 08 l.2408 ; ADE II 21 l.21 ; HEPG 26 l.17 */
 const jokerDObjetMagiqueSchema = nommerNoeud(nommerChamps(z.strictObject({ wildcard: enumNomme({ objetMagique: 'un objet magique', armeMagique: 'une arme magique' }) }), { wildcard: { label: 'choix libre' } }), { label: 'objet magique au choix' });
 type JokerDObjetMagique = z.infer<typeof jokerDObjetMagiqueSchema>;
 

@@ -30,7 +30,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
 
 /** #4911 — tout État posé à 0 Blessure a son fait, une fois, après la perte ;
  *  l'État que la prose de son producteur dit déjà (l'Hémorragie d'une passe de Chirurgie) n'a pas de ligne de plus.
- *  LDB 18 l.15 ; LDB 16 l.105 ; LDB 14 l.217 ; LDB 10 l.184. */
+ *  LDB 18 l.15 ; LDB 16 l.105 ; LDB 14 l.217 ; LDB 10 l.182. */
 
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const GRIFFES = { label: 'Griffes', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as unknown as Weapon;
@@ -154,7 +154,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
   });
 });
 
-describe('#4911 — la passe de Chirurgie dit son Hémorragique une fois, par son fait (LDB 10 l.184)', () => {
+describe('#4911 — la passe de Chirurgie dit son Hémorragique une fois, par son fait (LDB 10 l.182)', () => {
   afterEach(() => seedBattleRng(1));
   it('patient à 1 PB porteur d’1 Hémorragique : la passe manquée le met à 0, Hémorragique nommé une fois, À Terre et Inconscient une fois chacun, puis la Blessure critique de l’excédent', () => {
     poserBattleRng(deDeLaPartie(deSelonLaPlage((min, max) => (max === 10 ? 6 : max === 100 ? 50 : min))));

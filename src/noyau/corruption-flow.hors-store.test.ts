@@ -268,7 +268,7 @@ describe('gainCorruption rend son fait de Corruption (#4574)', () => {
       .toEqual([{ genre: 'corruption', cible: a.id, camp: 'groupe', valeur: 1, total: 1 }]);
   });
 
-  // LDB 48 l.393
+  // LDB 48 l.391
   it('dans la Protection de Phâ : le gain est écarté, son fait le dit et rien n’est appliqué', () => {
     const { a, party } = party2();
     a.pos = { x: 5, y: 5 };

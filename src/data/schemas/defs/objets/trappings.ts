@@ -277,13 +277,13 @@ const doc = document(
      *  ≠ `ItemInstance.kind` : le pont est `kindOf()` (`src/engine/items/gabarit.ts`), une TRADUCTION. */
     categorie: trappingCategorieSchema,
     subType: ref('weaponGroup').nullable(),
-    /** ZI 44 l.57 */
+    /** ZI 44 l.55 */
     bouclierDEquipe: ref('trapping').optional(),
     /** LDB 62 l.28 */
     unarmed: z.literal(true).optional(),
     /** LDB 62 l.31 ; LDB 62 l.133 */
     improvised: z.literal(true).optional(),
-    /** LDB 62 l.33-35 ; AA 52 l.3 ; ZI 49 l.51 ; AA 57 l.23 ; ADE II 12 l.16 */
+    /** LDB 62 l.33-35 ; AA 52 l.3 ; ZI 49 l.49 ; AA 57 l.23 ; ADE II 12 l.16 */
     shield: z.literal(true).optional(),
     ...CHAMPS_DE_LA_FACTURE,
     /** LDB 62 l.125, l.276 */
@@ -296,7 +296,7 @@ const doc = document(
     enMetal: ref('trapping').optional(),
     /** LRCC 21 l.51 ; LRCC 21 l.97-105 ; #4202 */
     effects: effetsDObjetPorte.optional(),
-    /** ZI 44 l.63 */
+    /** ZI 44 l.61 */
     passifDArme: passifsDe(undefined, OBJETS_DU_PROJET).optional(),
     ...apparenceDObjetSchema.shape,
     /** #3086 D6(c), #3116 */
@@ -319,7 +319,7 @@ const doc = document(
     reserveeA: ref('groupe', undefined, DECLARABLE_PAR_UN_PORTEUR).optional(),
     /** #3045 Q4 ; EDOC 084 l.119-141 */
     groupes: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
-    /** LDB 62 l.28 ; LDB 68 l.11 ; LDB 69 l.9 ; LDB 59 l.15 ; LDB 62 l.31 ; LDB 45 l.113-119 ; MDG 48 l.109 */
+    /** LDB 62 l.28 ; LDB 68 l.11 ; LDB 69 l.9 ; LDB 59 l.15 ; LDB 62 l.31 ; LDB 45 l.99-105 ; MDG 48 l.109 */
     availability: z.union([availabilitySchema, z.literal('ND')]).nullable(),
     ammoRangeMod: ammoRangeModSchema.nullable().optional(),
     /** DPG 30 l.151 */
@@ -339,7 +339,7 @@ const doc = document(
     reutilisable: z.literal(true).optional(),
     /** HEPG 09 l.152 */
     doses: z.number().int().min(2).optional(),
-    /** ZI 47 l.153 */
+    /** ZI 47 l.151 */
     dosesParUsage: z.number().int().min(2).optional(),
     /** TOS 21 l.23 */
     permanentAuNiemeUsage: z.number().int().min(1).optional(),
@@ -356,7 +356,7 @@ const doc = document(
     niPerGram: z.number().optional(),
     /** VDM 10 l.163-165 */
     niConsumedPerDR: z.number().optional(),
-    /** LDB 62 l.28 ; LDB 68 l.11 ; LDB 45 l.113-119 ; MDG 48 l.109 ; MDG 80 l.27 */
+    /** LDB 62 l.28 ; LDB 68 l.11 ; LDB 45 l.99-105 ; MDG 48 l.109 ; MDG 80 l.27 */
     price: z.union([moneySchema, nommerNoeud(z.literal('ND'), { label: 'non disponible' })]).nullable(),
     derivedWeapon: weaponSchema.optional(),
     capabilities: itemCapabilitiesSchema.optional(),
@@ -365,7 +365,7 @@ const doc = document(
     service: z.boolean().optional(),
     /** CRB 046 l.57, l.89 ; LDB 22 l.56, l.64 */
     aliment: z.literal(true).optional(),
-    /** LDB 47 l.230 ; CRB 070 l.335 */
+    /** LDB 47 l.228 ; CRB 070 l.335 */
     liquide: z.literal(true).optional(),
     /** SYL 16 l.72 */
     lassitude: lassitudeDuVivreSchema.optional(),

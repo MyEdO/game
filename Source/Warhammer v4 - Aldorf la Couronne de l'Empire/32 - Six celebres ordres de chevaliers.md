@@ -14,9 +14,7 @@ L'armée personnelle et les gardes du corps de l'Empereur lui-même. Leurs rangs
 
 **Affiliation religieuse :** laïques, bien que les Sigmarites prédominent
 
-**Controverses :** que la Reiksguard commandite son propre réseau d'espionnage est un
-
-secret de polichinelle
+**Controverses :** que la Reiksguard commandite son propre réseau d'espionnage est un secret de polichinelle
 
 # **Les Chevaliers de la Lumière éternelle**
 
@@ -64,9 +62,7 @@ Fondé en 1457 CI, cet ordre était autrefois laïc, mais s'est consacré à Myr
 
 **Affiliation religieuse :** Myrmidiens
 
-**Controverses :** les préceptes de Myrmidia sont considérés comme plutôt déshonorants
-
-par les chevaliers plus traditionnels
+**Controverses :** les préceptes de Myrmidia sont considérés comme plutôt déshonorants par les chevaliers plus traditionnels
 
 # **Les Chevaliers Panthères**
 
@@ -80,9 +76,7 @@ Chevaliers Panthères sont dévoués au bien de l'Empire. **Base opérationnelle
 
 **Affiliation religieuse :** laïques
 
-**Controverses :** la section de Middenheim et la famille Todbringer ont coopéré par
-
-le passé
+**Controverses :** la section de Middenheim et la famille Todbringer ont coopéré par le passé
 
 # **Les Chevaliers du Cœur Ardent**
 
@@ -98,7 +92,5 @@ L'armée personnelle et les gardes du corps du Grand Théogoniste. Pour rejoindr
 
 **Affiliation religieuse :** Sigmarites
 
-**Controverses :** on raconte qu'ils suivent les enseignements de textes prophétiques
-
-apocryphes
+**Controverses :** on raconte qu'ils suivent les enseignements de textes prophétiques apocryphes
 

@@ -701,7 +701,7 @@ export function avecLaSecondeInversee(t: TestResult, avant: JetPose): TestResult
 }
 
 /** Le jet d'une étape ou d'une rangée `p` à l'issue décidée d'office, sans ré-opposition : la réussite prend le DR de
- *  l'étape (`drDuJetDeCascade`) ; un Test combiné suit la décision à ses deux lectures. LDB 10 l.1016-1020 ; CRB 021 l.514 ; HEPG 17 l.21 */
+ *  l'étape (`drDuJetDeCascade`) ; un Test combiné suit la décision à ses deux lectures. LDB 10 l.1012-1016 ; CRB 021 l.514 ; HEPG 17 l.21 */
 export function deciderLEtape(jet: JetDeTest, p: Parameters<typeof drDuJetDeCascade>[0] & CibleMesuree & { second?: CascadeSecondRead }, decidee: IssueDecidee): CascadeRoll {
   const t = deciderLeTest(jet, cibleDe(p), decidee);
   if (p.second) deciderLeTest(jetDuSecond(jet, p.second), cibleDe(p.second), decidee);
@@ -1645,7 +1645,7 @@ interface PiloteDuCommit {
 }
 
 /** Marque le Round où `jeteurId`, au combat, a réussi le Test `test` au DR d'un Chef de guerre en vue
- *  (`drDuChefDeGuerreEnVue`). LDB 10 l.1085 */
+ *  (`drDuChefDeGuerreEnVue`). LDB 10 l.1081 */
 export function marquerLeChefDeGuerre(get: Get, set: Set, jeteurId: string, test: SujetDuJet): void {
   const { battle, scene, catalogue } = get();
   const jeteur = battle ? inBattleId(battle, jeteurId) : undefined;

@@ -190,7 +190,7 @@ describe('la Condition de lancement ferme le sort avant son jet (LDB 43 l.115)',
   });
 });
 
-describe('ce que les Conditions lisent (VDM 45 l.133 ; LDB 43 l.91 ; VDM 11 l.63)', () => {
+describe('ce que les Conditions lisent (VDM 45 l.131 ; LDB 43 l.91 ; VDM 11 l.63)', () => {
   const tient = (c: Combatant, condition: Condition) => evalCondition(condition, combatConditionCtx(c, { caster: c, now: s().gameTime, catalogue: CAT }), CAT);
   const compare = (field: string, op: string, value: number) => ({ kind: 'compare', subject: { who: 'target', field }, op, value }) as Condition;
 

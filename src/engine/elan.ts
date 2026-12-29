@@ -64,7 +64,7 @@ const inscrireAuCouple = (c: Combatant, n: number): void => {
 };
 
 /** Ce que `c` garde de l'élan que `auteur` lui fait perdre : le noyau le lit de ses voisins (`poserLeLecteurDElanGarde`) ;
- *  sans lui, rien. LDB 10 l.279 */
+ *  sans lui, rien. LDB 10 l.277 */
 let elanGarde: (c: Combatant, auteur: string) => number = () => 0;
 export function poserLeLecteurDElanGarde(lire: ((c: Combatant, auteur: string) => number) | undefined): void {
   elanGarde = lire ?? (() => 0);
@@ -115,7 +115,7 @@ const REGLES_DE_L_ELAN = {
   commandementDuLDB: ['4e'], // LDB 09 l.124-128, l.273, l.287
   empriseDuLDB: ['4e'], // LDB 09 l.219
   commandementDuCRB: ['5e'], // CRB 037 l.23-37
-  porteBouclierDegats: ['4e'], // AA 86 l.83
+  porteBouclierDegats: ['4e'], // AA 86 l.79
   porteBouclierApresOpposeGagne: ['5e'], // CRB 021 l.592
   porteBouclierPreteSesPa: ['5e'], // CRB 021 l.592
 } as const satisfies Record<string, readonly Coeur[]>;
@@ -186,7 +186,7 @@ export function plafondDElan(c: Combatant | undefined, cat: Catalogue = catalogu
 }
 
 /** `porteur` peut-il gagner de l'élan : ni privé de tout gain par un Trait, ni distrait, ni sous une Psychologie active qui le lui refuse ; un camp sans
- *  fiche (`undefined`) le peut. AA 67 l.42 ; LDB 10 l.364 ; CRB 021 l.199 ; CRB 041 l.25 ; VDM 57 l.197 */
+ *  fiche (`undefined`) le peut. AA 67 l.42 ; LDB 10 l.362 ; CRB 021 l.199 ; CRB 041 l.25 ; VDM 57 l.197 */
 export function peutGagnerLElan(porteur: Combatant | undefined, cat: Catalogue): boolean {
   return !porteur || (!priveDElan(porteur) && !estDistrait(porteur) && !traitCapability(porteur.traits, 'pasDeGainDElan', cat)
     && !afflictionsDe(porteur, cat).some((p) => isPsychAfflictionActive(p, cat) && entreeDe('psychologies', p.type, cat)?.pasDeGainDElan));
@@ -201,7 +201,7 @@ export function elanApresGain<T extends Elan | number>(avant: T, n: number, plaf
 
 /** L'élan `avant` de `porteur` après une perte de `n`, ou de tout, par la règle `regle`, plancher 0 ; `avant` si la règle ne
  *  joue pas ; un camp sans fiche est `undefined`. `auteur` : qui la lui cause, dont le porteur garde sa part (`elanGarde`). La réserve partagée en selle garde sa moitié à l'évènement néfaste,
- *  arrondie à l'inférieur : `maison`, lacune (le livre ne dit pas l'arrondi), #6388. LDB 14 l.217 ; AA 67 l.44 ; LDB 10 l.279 */
+ *  arrondie à l'inférieur : `maison`, lacune (le livre ne dit pas l'arrondi), #6388. LDB 14 l.217 ; AA 67 l.44 ; LDB 10 l.277 */
 export function elanApresPerte<T extends Elan | number>(avant: T, n: number | 'tout', regle: RegleDElan, porteur: Combatant | undefined, cat: Catalogue = catalogueDuProcessus(), auteur: string | null = null): T {
   const de = valeur(avant);
   if (!regleDElanJoue(regle, cat)) return avant;

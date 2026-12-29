@@ -600,7 +600,7 @@ C'est souvent un Test étendu. Le total de DR et le temps suivent l'ampleur de l
 
 #### Fabriquer soi-même › Sans atelier, sans matières premières
 
-**Concocter** : une Activité *Artisanat* gratuite, sans atelier, pour une potion ou un remède d'apothicaire. (LDB 10 l.241) <!-- id: concocter -->
+**Concocter** : une Activité *Artisanat* gratuite, sans atelier, pour une potion ou un remède d'apothicaire. (LDB 10 l.239) <!-- id: concocter -->
 
 **Concocter** : une Activité *Artisanat* ou *Brasser une potion* gratuite, sans atelier ni laboratoire, avec Métier (Apothicaire) ou Métier (Alchimiste). (VDM 75 l.312) <!-- 4e --> <!-- remplace: concocter -->
 

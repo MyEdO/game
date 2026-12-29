@@ -103,7 +103,7 @@ describe('priseDeLaTraversee — « Quiconque traverse le mur de feu » (LDB 47)
       { sorte: 'fait', fait: { genre: 'etat', cible: 'm', camp: 'hostile', id: 'en-flammes', valeur: 1 }, nom: 'Brigand', source },
     ]);
   });
-  // LDB 48 l.286 ; #1595 c.6240485441 Q2.
+  // LDB 48 l.284 ; #1595 c.6240485441 Q2.
   it('BE + PA ≥ BFM : la traversée ne coûte aucune Blessure, En flammes reste', () => {
     const m = mk({ id: 'm3', label: 'Blindé', armour: { tete: 1, brasG: 1, brasD: 1, corps: 1, jambeG: 1, jambeD: 1 } as Combatant['armour'] }); // BE 3 + PA 1 = BFM 4
     traverserLesZones([wall], m, [{ x: 3, y: 5 }, { x: 4, y: 5 }, { x: 5, y: 5 }], () => caster, rng, CAT);

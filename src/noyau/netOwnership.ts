@@ -306,7 +306,7 @@ const cadenceDuSiege = (s: Jeu, siege: number): Cadence =>
   (siege !== 0 && batailleEntreJoueurs(s) ? 'manuel' : cadenceDeTable(s));
 
 /** Qui mène le tour de `c` : le conducteur de son allégeance (`ActiveEffect.allegeance`), sinon lui-même ; `undefined` quand cette
- *  allégeance n'a pas de conducteur en action. ZI 44 l.57 */
+ *  allégeance n'a pas de conducteur en action. ZI 44 l.55 */
 function meneurDuTour(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): Combatant | undefined {
   const allegeance = effetAgissant(c, 'allegeance')?.allegeance;
   if (!allegeance) return c;

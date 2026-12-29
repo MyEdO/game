@@ -74,7 +74,7 @@ const FOURRAGE = {
 const OUTILS = { id: 'fourrage-outils', type: 'reglesOptionnelles', label: 'Outils de fixture', citation: 'CRB 030 l.27', maison: 'Témoin.', group: 'Voyage', kind: 'flag', default: true, coeur: '5e' } as const;
 
 const TRAQUEUR = 'traqueur-de-fixture';
-/** Le Talent de fixture dont la ligne « Tests » compte la chasse, hors du cerf. LDB 10 l.19, l.864 */
+/** Le Talent de fixture dont la ligne « Tests » compte la chasse, hors du cerf. LDB 10 l.19, l.860 */
 const TALENT = {
   id: TRAQUEUR, type: 'talents', label: 'Traqueur', source: SOURCE, max: 5, specs: [],
   test: { raw: 'La chasse, sauf au cerf', matches: [{ skill: { id: 'survie-en-exterieur' }, when: { kind: 'all', of: [
@@ -206,7 +206,7 @@ describe('l’Étape joue la méthode de l’Activité tenue', () => {
   });
 });
 
-describe('le Talent dont la ligne « Tests » nomme la chasse ajoute son niveau en DR au Test réussi (LDB 10 l.19, l.864)', () => {
+describe('le Talent dont la ligne « Tests » nomme la chasse ajoute son niveau en DR au Test réussi (LDB 10 l.19, l.860)', () => {
   // Survie 50 au dé de 30 : 2 DR, 4 au Traqueur de niveau 2.
   for (const { poste, attendu } of [
     { poste: { activityId: 'chasse' }, attendu: 2 + 2 * 4 },

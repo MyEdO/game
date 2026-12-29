@@ -516,7 +516,7 @@ describe('Désengagement et contact au banc (LDB 15 l.35-68)', () => {
     });
   });
 
-  it('Désengagement A, Impitoyable qui garde tout son Avantage : le geste seul au journal (LDB 10 l.591)', () => {
+  it('Désengagement A, Impitoyable qui garde tout son Avantage : le geste seul au journal (LDB 10 l.589)', () => {
     const { H, E, lu, b } = heroEngage(1, { hero: { talents: [{ talentId: 'impitoyable', times: 1 }] } });
     poserLElan(H, 1);
     poserLElan(E, 0);

@@ -289,7 +289,7 @@ const CONTAGION = (maladie: string): FluxDEpreuve['echec'] => ({ kind: 'effet', 
 const DECLENCHE = 'Une pierre bascule et une lame jaillit du mur : le piège se déclenche, la bourse reste hors d’atteinte.';
 /** Valeurs d'adaptation : la cache piégée de la salle `tresor` ; les rencontres (`RENCONTRES`) : les voyageurs de la
  *  salle `rencontre`, l'autel profané, le puits souillé (Courante galopante, LDB 20 l.37-43) et le blessé contagieux
- *  (Vérole urticante, LDB 20 l.116-121). MyEdO/game#4961. */
+ *  (Vérole urticante, LDB 20 l.112-117). MyEdO/game#4961. */
 export const EPREUVES = {
   tresor: {
     titre: 'Une cache piégée',

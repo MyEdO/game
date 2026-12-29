@@ -2,9 +2,7 @@
 
 ### <span id="page-117-0" data-folio="115"></span>**Objets magiques**
 
-La conception d'un objet magique se rapproche de la fabrication d'un objet commun, mais elle nécessite différentes compétences. Les règles qui régissent
-
-la création d'armes, armures ou autres objets magiques sont détaillées dans **Archives de l'Empire Volume II**. Vous trouverez cependant quelques exemples d'objets dans ce chapitre, ainsi que les règles de base pour en créer de nouveaux dans l'encart *Artisan sorcier* ci-contre.
+La conception d'un objet magique se rapproche de la fabrication d'un objet commun, mais elle nécessite différentes compétences. Les règles qui régissent la création d'armes, armures ou autres objets magiques sont détaillées dans **Archives de l'Empire Volume II**. Vous trouverez cependant quelques exemples d'objets dans ce chapitre, ainsi que les règles de base pour en créer de nouveaux dans l'encart *Artisan sorcier* ci-contre.
 
 La Difficulté du Test de **Savoir (Magick)** peut être diminuée en cherchant des composants particulièrement méconnus et exotiques, comme la bile d'un géant ou la peau d'un razorgor. Une fois l'Activité *Artisanat* terminée, vous pouvez passer à l'étape suivante.
 

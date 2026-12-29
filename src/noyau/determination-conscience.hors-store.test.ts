@@ -1,6 +1,6 @@
 import { enJours, auxDes, maladieAuxDes, vivreUnJour } from '../engine/maladie.testkit';
 /**
- * Fenêtre de CONSCIENCE par Détermination — LDB 20 l.170, verbatim :
+ * Fenêtre de CONSCIENCE par Détermination — LDB 20 l.164, verbatim :
  * « Si la fièvre dont vous souffrez est indiquée comme (Grave), vous vous retrouvez dans un état de
  * faiblesse totale vous obligeant à rester alité. Gagnez l'État *Inconscient*, même si la dépense de
  * Points de Détermination peut vous ramener à la conscience pendant quelques minutes. »
@@ -15,8 +15,8 @@ import { enJours, auxDes, maladieAuxDes, vivreUnJour } from '../engine/maladie.t
  * PORTÉE : l'ÉTAT NOMMÉ chez le symptôme source — ni le canal « maladie », ni même le symptôme entier.
  * LDB 17 l.61 : « Retirez un État : si vous retirez l'État à Terre, regagnez 1 Point de Blessure
  * lorsque vous vous mettez debout. » — UN État, et rien d'autre. La fièvre et son −10 aux Tests
- * Physiques et de Sociabilité (LDB 20 l.170, même ligne) tiennent pendant toute la fenêtre. L'Exténué du
- * Malaise (LDB 20 l.188, « dont vous ne pourrez vous défaire qu'une fois votre maladie guérie ») en est le
+ * Physiques et de Sociabilité (LDB 20 l.164, même ligne) tiennent pendant toute la fenêtre. L'Exténué du
+ * Malaise (LDB 20 l.182, « dont vous ne pourrez vous défaire qu'une fois votre maladie guérie ») en est le
  * second témoin — il survit à toutes les dépenses.
  *
  * Le chemin est le VRAI : le noyau (`depenserLaDetermination`), sur un héros dont la Fièvre est passée
@@ -75,7 +75,7 @@ const mkBattle = (h: Combatant): BattleState => ({
   reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
 } as unknown as BattleState);
 
-describe('Détermination et État porté par un passif (LDB 20 l.170)', () => {
+describe('Détermination et État porté par un passif (LDB 20 l.164)', () => {
   beforeEach(() => {
     banc.setState({ battle: null, party: [], mode: 'menu', gameTime: 10_000 } as never);
   });
@@ -96,13 +96,13 @@ describe('Détermination et État porté par un passif (LDB 20 l.170)', () => {
     const fenetre = c0.activeEffects!.find((e) => e.effectId === determinationWindowId('inconscient'))!;
     expect(fenetre, 'aucune fenêtre de conscience posée').toBeTruthy();
     expect(fenetre.duration).toEqual({ scale: 'clock', until: 10_000 + (rule('maladie-conscience-determination-minutes') as number) });
-    // La fenêtre nomme le SYMPTÔME source ET le seul ÉTAT qu'elle écarte : LDB 20 l.170 rend la
+    // La fenêtre nomme le SYMPTÔME source ET le seul ÉTAT qu'elle écarte : LDB 20 l.164 rend la
     // CONSCIENCE, pas la santé — « Gagnez l'État *Inconscient*, même si la dépense de Points de
     // Détermination peut vous ramener à la conscience pendant quelques minutes. » La fièvre reste, et
     // son −10 aux Tests Physiques et de Sociabilité (même ligne) avec elle.
     expect(fenetre.suppressedSource, 'la fenêtre ne suspend pas la Fièvre').toEqual({ category: 'symptoms', id: 'fievre' });
     expect(fenetre.suppressedCondition, 'la fenêtre n’écarte pas QUE l’Inconscient').toBe('inconscient');
-    expect(symptomSuppressed(c0, 'fievre'), 'la Fièvre entière a été suspendue — LDB 20 l.170 ne lève que l’État').toBe(false);
+    expect(symptomSuppressed(c0, 'fievre'), 'la Fièvre entière a été suspendue — LDB 20 l.164 ne lève que l’État').toBe(false);
     // Le −10 de la Fièvre est porté par 7 `testMod` (`symptoms.json › fievre.passive`) : ils restent.
     expect(diseasePassiveOps(c0).filter((m) => m.src?.id === 'fievre' && m.op.op === 'testMod').length, 'le −10 de la Fièvre a sauté avec la conscience').toBe(7);
     // Seul l'État tombe, au collecteur unique : plus aucune op `condition` de la Fièvre n'est émise.
@@ -177,11 +177,11 @@ describe('Détermination et État porté par un passif (LDB 20 l.170)', () => {
 });
 
 /**
- * LDB 20 l.188, verbatim : « Gagnez un État *Exténué* dont vous ne pourrez vous défaire qu'une fois
+ * LDB 20 l.182, verbatim : « Gagnez un État *Exténué* dont vous ne pourrez vous défaire qu'une fois
  * votre maladie guérie. » — le Malaise n'est pas le symptôme dépensé : aucune dépense de Détermination
  * ne l'atteint. C'est ce qu'une fenêtre posée sur le CANAL « maladie » violerait en silence.
  */
-describe('la fenêtre ne déborde jamais du symptôme dépensé (LDB 20 l.188)', () => {
+describe('la fenêtre ne déborde jamais du symptôme dépensé (LDB 20 l.182)', () => {
   /** La Pneumonie porte DEUX symptômes à État : Fièvre (Grave) → Inconscient (l.170, cède à la
    *  Détermination) et Malaise → Exténué (l.188, ne cède à rien avant la guérison). */
   const doubleMalade = (): Combatant => {
@@ -208,7 +208,7 @@ describe('la fenêtre ne déborde jamais du symptôme dépensé (LDB 20 l.188)',
     const c0 = banc.getState().battle!.combatants[0];
     expect(stacks(c0, 'extenue'), 'l’Exténué est parti sans que la maladie soit guérie').toBe(1);
     // Le Malaise ne CÈDE pas à la Détermination : son op porteuse déclare `resolveWindow: 'none'`
-    // (LDB 20 l.170) — la dépense est refusée, aucune fenêtre, et la Fièvre n'est pas touchée non plus.
+    // (LDB 20 l.164) — la dépense est refusée, aucune fenêtre, et la Fièvre n'est pas touchée non plus.
     expect(c0.resolve, 'le point a été consommé pour rien').toBe(2);
     expect(symptomSuppressed(c0, 'malaise')).toBe(false);
     expect(symptomSuppressed(c0, 'fievre'), 'la Fièvre a été suspendue par une dépense sur l’Exténué').toBe(false);
@@ -267,13 +267,13 @@ describe('KO à 0 PB + Fièvre (Grave) : un seul pion, et la dépense réveille 
 
 /**
  * La FENÊTRE de suspension a DEUX régimes, et aucun n'est un refus.
- *  - LDB 20 l.170 (Fièvre) : « la dépense de Points de Détermination peut vous ramener à la conscience
+ *  - LDB 20 l.164 (Fièvre) : « la dépense de Points de Détermination peut vous ramener à la conscience
  *    pendant quelques minutes » → horloge, durée maison `maladie-conscience-determination-minutes`.
  *  - DÉFAUT, LDB 16 l.117 : « Si vous dépensez un Point de Détermination pour vous débarrasser d'un État
  *    *Inconscient*, mais que vous êtes toujours sujet aux causes de cette inconscience, vous gagnez un
  *    nouvel État *Inconscient* à la fin du Round. » → un Round.
  */
-describe('la fenêtre de Détermination est celle que l’op PORTEUSE déclare (LDB 20 l.170 / LDB 16 l.117)', () => {
+describe('la fenêtre de Détermination est celle que l’op PORTEUSE déclare (LDB 20 l.164 / LDB 16 l.117)', () => {
   it('Fièvre (Grave) : fenêtre d’HORLOGE, minutes prises à la règle maison', () => {
     const h = malade();
     expect(fenetreDetermination(h, 'inconscient', 10_000)).toEqual({
@@ -282,7 +282,7 @@ describe('la fenêtre de Détermination est celle que l’op PORTEUSE déclare (
   });
 
   /** La fenêtre est un terme `{rule}` d'une `Formula` : changer la règle change la fenêtre, sans
-   *  toucher au code — c'est le sens du champ éditable (LDB 20 l.170 ne chiffre pas les minutes). */
+   *  toucher au code — c'est le sens du champ éditable (LDB 20 l.164 ne chiffre pas les minutes). */
   it('la règle maison PARAMÈTRE la fenêtre : à 7, la fenêtre dure 7 minutes', () => {
     const h = malade();
     reglerLaPartie('maladie-conscience-determination-minutes', 7);
@@ -297,7 +297,7 @@ describe('la fenêtre de Détermination est celle que l’op PORTEUSE déclare (
     expect(fenetreDetermination(c, 'sonne', 10_000)).toEqual({ scale: 'rounds', left: 1 });
   });
 
-  /** LDB 20 l.188 : le Malaise déclare `resolveWindow: 'none'` → aucune fenêtre, la dépense est refusée. */
+  /** LDB 20 l.182 : le Malaise déclare `resolveWindow: 'none'` → aucune fenêtre, la dépense est refusée. */
   it('Malaise : AUCUNE fenêtre, et la raison NOMME sa source (le refus est en donnée)', () => {
     const c = { id: 'm', label: 'Malade', conditions: [], activeEffects: [], resolve: 2,
       diseases: [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(5) })!] } as unknown as Combatant;

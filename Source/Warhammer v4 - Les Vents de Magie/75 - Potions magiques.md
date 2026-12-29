@@ -438,9 +438,9 @@ Enfin, n'importe quelle maladie est soignée avec un Test de **Résistance Acces
 
 **Coût des ingrédients :** 20 CO
 
-**Emplacement des ingrédients :** Zones de Saturation
+**Emplacement des ingrédients :** Zones de Saturation environnementale Élevée ou Extrême
 
-environnementale Élevée ou Extrême **Difficulté des ingrédients :** −20 **Difficulté de création :** −2 DR **Temps de création :** 2 mois
+**Difficulté des ingrédients :** −20 **Difficulté de création :** −2 DR **Temps de création :** 2 mois
 
 La potion rend le buveur invisible et il ne peut pas être perçu avec les sens ordinaires. Ceux dotés du Talent *Seconde vue* peuvent tenter de le voir, mais ils subissent une pénalité de −2 DR à leur Test de Perception. Le buveur peut quand même être repéré si des gens l'entendent.
 
@@ -468,9 +468,9 @@ Le buveur peut faire un Test d'**Augure Facile (+40)** (voir page 44), en utilis
 
 **Coût des ingrédients :** 20 CO
 
-**Emplacement des ingrédients :** Zones de Saturation
+**Emplacement des ingrédients :** Zones de Saturation environnementale Élevée ou Extrême
 
-environnementale Élevée ou Extrême **Difficulté des ingrédients :** −10 **Difficulté de création :** −2 DR **Temps de création :** 2 mois
+**Difficulté des ingrédients :** −10 **Difficulté de création :** −2 DR **Temps de création :** 2 mois
 
 Le buveur gagne un bonus de +2 DR à tous ses Tests de Focalisation. L'effet s'estompe après 1d10 minutes.
 

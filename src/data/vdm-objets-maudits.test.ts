@@ -3,7 +3,7 @@ import { trappings, type TrappingData } from './index';
 import type { DescRef } from './schemas/source/decoupe';
 
 /**
- * Objets maudits (VDM 78 l.15-151) — chacun porte un Bienfait, un Méfait et un Déclencheur.
+ * Objets maudits (VDM 78 l.15-139) — chacun porte un Bienfait, un Méfait et un Déclencheur.
  * Un objet dont SEUL le Bienfait est câblé est une donnée ACTIVEMENT fausse en faveur du joueur :
  * pire qu'un objet inerte, puisqu'il paraît correct. Ce fichier tient le CLIQUET : tant qu'un Méfait
  * n'est pas exprimable dans le vocabulaire (`GameOp`/`TriggeredEffect`), son Bienfait ne se pose pas.
@@ -91,7 +91,7 @@ describe('armures — le PA annoncé dans la desc concorde avec le champ `pa` d�
 });
 
 describe('objets maudits — Méfaits exprimés', () => {
-  it('Dague voleuse de chance : −1 Point de Chance sur une frappe à +2 DR ou moins (VDM 78 l.58)', () => {
+  it('Dague voleuse de chance : −1 Point de Chance sur une frappe à +2 DR ou moins (VDM 78 l.56)', () => {
     const flat = JSON.stringify(byId('dague-voleuse-de-chance').onHitEffects);
     expect(flat).toContain('"op":"gainResource"');
     expect(flat).toContain('"resource":"fortune"');
@@ -99,7 +99,7 @@ describe('objets maudits — Méfaits exprimés', () => {
     expect(flat).toContain('"value":2');
   });
 
-  it('Déchireur de sociabilité : la Blessure ignore Endurance ET Armure, et le porteur subit aussi le Test d’Assourdi (VDM 78 l.64)', () => {
+  it('Déchireur de sociabilité : la Blessure ignore Endurance ET Armure, et le porteur subit aussi le Test d’Assourdi (VDM 78 l.62)', () => {
     const effects = byId('dechireur-de-sociabilite').onHitEffects ?? [];
     const wounds: Op[] = [];
     const walk = (n: unknown): void => {

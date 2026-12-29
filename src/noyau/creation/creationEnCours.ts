@@ -228,7 +228,7 @@ export function sortiesDeLaCreation(get: Get, set: Set) {
  *  astral sur le Tableau des Signes astrologiques et le sous-tirage de sa rangée à variantes, l'ascendant et chaque
  *  demeure céleste sur le même Tableau ; chaque Talent d'espèce tiré sur sa table, et la spécialisation d'un Talent que
  *  personne ne choisit (1dN parmi les libres) ; chaque d10 de la bourse de départ, et les dés de chaque dotation ; chaque
- *  réservoir du nom (1dN), chaque jet du physique, et la prédiction de sa mort sur la table de son Talent. LDB 04 l.91 ; LDB 10 l.315 ; CRB 006 l.5-17 ; CRB 021 l.203 ; LDB 76 l.45 ; LDB 85 l.245 ;
+ *  réservoir du nom (1dN), chaque jet du physique, et la prédiction de sa mort sur la table de son Talent. LDB 04 l.91 ; LDB 10 l.313 ; CRB 006 l.5-17 ; CRB 021 l.203 ; LDB 76 l.45 ; LDB 85 l.245 ;
  *  LDB 05 l.208-212, LDB 06 l.21, l.168, l.236, l.258-264, l.305-317, l.385-452 ; LDB 10 l.17 ; CRB 006 l.29 ; AA 10 l.5-9 ; ADE II 18 l.9-36, ADE II 20 l.90, l.108 ; HEPG 19 l.13, l.27 ; HEPG 20 l.9 ; #6048 */
 export const GENRES_D_ETAPE = [
   'tirageDEspece',
@@ -409,7 +409,7 @@ function etapeDeLAstrologie(porteur: string, cat: Catalogue, demeure?: { id: str
   });
 }
 
-/** L'étape du jet de la prédiction qui manque au brouillon `d` (`destineeDuBrouillon`), sur la table de son Talent. LDB 10 l.315 ; CRB 021 l.203 */
+/** L'étape du jet de la prédiction qui manque au brouillon `d` (`destineeDuBrouillon`), sur la table de son Talent. LDB 10 l.313 ; CRB 021 l.203 */
 function etapeDeLaDestinee(d: CreatorDraft, porteur: string, cat: Catalogue): BuiltCascadeStep | undefined {
   const destinee = d.jetDeLaDestinee === undefined ? destineeDuBrouillon(d, cat) : undefined;
   return destinee && tableStep({
@@ -795,7 +795,7 @@ export const TABLES = {
       const appelees = etapesDuPhysique(apres, porteur, cat).filter((e): e is BuiltCascadeStep => !!e && !connues.has(e.id));
       return appelees.length ? { insert: appelees } : undefined;
     },
-    /** La prédiction de la rangée que le jet tombé atteint (`jetDeLaDestinee`). LDB 10 l.315 ; CRB 021 l.203 */
+    /** La prédiction de la rangée que le jet tombé atteint (`jetDeLaDestinee`). LDB 10 l.313 ; CRB 021 l.203 */
     tirageDeLaDestinee: (get, set, step) => {
       const ou = ouMene(get, step.actorId);
       const { brouillon, porteur } = menee(get, ou);

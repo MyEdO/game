@@ -458,7 +458,7 @@ const figerLeGroupeAdverse = (n: Noeud): Noeud => ({ ...n, node: reecrireFlow(n.
     return { ...op, target: { id: 'humain' } };
   }) } })) as Noeud['node'] });
 
-/** L'auteur que l'échéance d'un Sort porte jusqu'à sa suite (`sorts-de-la-parole.hors-store.test.ts`), nommé avant de passer à la porte. LDB 48 l.669 */
+/** L'auteur que l'échéance d'un Sort porte jusqu'à sa suite (`sorts-de-la-parole.hors-store.test.ts`), nommé avant de passer à la porte. LDB 48 l.667 */
 const nommerLAuteurOublie = (n: Noeud): Noeud => ({ ...n, node: reecrireFlow(n.node, (f) => (f.kind !== 'effet' || f.effet.type !== 'ops' ? f
   : { ...f, effet: { ...f.effet, ops: f.effet.ops.map((o): GameOp => (o.op === 'detourneDeLAuteur' && o.connu === undefined ? { ...o, connu: 'h1' } : o)) } })) as Noeud['node'] });
 

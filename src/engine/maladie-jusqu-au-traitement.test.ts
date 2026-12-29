@@ -90,7 +90,7 @@ describe('Durée « jusqu’au traitement » (MSR 53 l.23)', () => {
   });
 });
 
-describe('contractée avec une Durée propre, elle finit à son terme (VDM 78 l.143)', () => {
+describe('contractée avec une Durée propre, elle finit à son terme (VDM 78 l.131)', () => {
   it('se bénit, puis guérit au bout de son jour', () => {
     const c = heros();
     applyOps(c, [{ op: 'contractDisease', disease: { id: poux }, incubation: 'instant', duration: enJours(1) }], { ...contexte, onTempsDeMaladie: auxDes(desDuTest, catalogue) });

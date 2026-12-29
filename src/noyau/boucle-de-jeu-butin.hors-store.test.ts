@@ -434,7 +434,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
     expect(it2.qualities.some((q) => q.id === 'de-plaies-atroces')).toBe(true); // id de qualité runtime
   });
 
-  it('Détection d’artefact (LDB 10 l.336) : un échec consomme la tentative de CE détecteur, le refus se dit', () => {
+  it('Détection d’artefact (LDB 10 l.334) : un échec consomme la tentative de CE détecteur, le refus se dit', () => {
     lootScene();
     banc.setState({ party: [looter({ talents: [{ talentId: 'detection-d-artefact', times: 1 }] } as Partial<Combatant>)] });
     banc.getState().interagirAvecLEntite('coffre');
@@ -449,7 +449,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
     expect(banc.getState().refus?.raison).toEqual({ motif: 'detectionDejaTentee', objet: line.label });
   });
 
-  it('Détection d’artefact (LDB 10 l.336) : un second détecteur tente le même artefact ; DR≥1 → identifié', () => {
+  it('Détection d’artefact (LDB 10 l.334) : un second détecteur tente le même artefact ; DR≥1 → identifié', () => {
     lootScene();
     const talent = { talents: [{ talentId: 'detection-d-artefact', times: 1 }] } as Partial<Combatant>;
     banc.setState({ party: [looter(talent), looter({ ...talent, id: 'b', label: 'B' } as Partial<Combatant>)] });

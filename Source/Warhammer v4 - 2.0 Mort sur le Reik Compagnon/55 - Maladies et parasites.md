@@ -45,13 +45,11 @@ Le patient est saisi par les douleurs abdominales aiguës qui donnent son nom à
 
 Presque tous les herboristes et les vieilles mégères des campagnes de l'Empire prétendent avoir un remède infaillible ; ils prennent tous la forme d'un bouillon ou d'un thé, et bien que les ingrédients varient, aucun ne semble être plus efficace que l'autre. Le seul véritable traitement de cette maladie consiste à s'hydrater, pour compenser la perte de liquides, et à s'armer de patience.
 
-**Contraction :** exposition à de l'eau sale ; effectuez les Tests
+**Contraction :** exposition à de l'eau sale ; effectuez les Tests comme indiqué page 91.
 
-comme indiqué page 91. **Incubation :** 2 heures. **Durée :** 2d10 jours.
+**Incubation :** 2 heures. **Durée :** 2d10 jours.
 
-**Symptômes :** Crampes abdominales, Fièvre, Intoxication
-
-alimentaire (Modérée), Nausée.
+**Symptômes :** Crampes abdominales, Fièvre, Intoxication alimentaire (Modérée), Nausée.
 
 ### **Vers du Reik**
 
@@ -61,9 +59,9 @@ Lorsque la minuscule larve du ver du Reik pénètre dans le corps, elle s'enfonc
 
 Au bout de trois mois, le ver atteint une longueur d'un mètre et est prêt à entamer la phase suivante de son cycle de vie. Le premier signe visible du parasite est une cloque énorme qui se forme à la surface de la peau. Après une semaine, cette cloque éclate, provoquant une douleur intense semblable à une brûlure. En général, les personnes malades plongent leurs plaies enflammées dans de l'eau froide pour les soulager. Dans ce cas, le ver du Reik, qui a atteint sa maturité, émerge et crache une nouvelle portée de vers sous la forme d'un liquide jaunâtre et écœurant qui se disperse rapidement dans l'eau, prêt à infecter de nouveaux hôtes. Ensuite, le ver meurt.
 
-**Contraction :** exposition à de l'eau sale ; effectuez les Tests
+**Contraction :** exposition à de l'eau sale ; effectuez les Tests comme indiqué page 91.
 
-comme indiqué page 91. **Incubation :** 85 + 1d10 jours.
+**Incubation :** 85 + 1d10 jours.
 
 **Durée :** 1 semaine.
 

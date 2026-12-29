@@ -57,7 +57,7 @@
 
 - **La Mer des Griffes (MDG)** <!-- MDG-INTEGRATION -->
 - Magie des mers — modificateurs des Vents en mer (Bête/Feu/Cieux/Vie) — `MDG 11 l.7-15`
-- Sorts de magie des mers (collège du baron Henryk) — 6 sorts Vie/Cieux — `MDG 11 l.17-90`
+- Sorts de magie des mers (collège du baron Henryk) — 6 sorts Vie/Cieux — `MDG 11 l.17-86`
 
 - **Les Vents de Magie (VDM)** <!-- VDM-INTEGRATION -->
   - [Seconde vue (révision VDM)](#seconde-vue-révision-vdm) — `VDM 10 l.11`
@@ -89,12 +89,12 @@
   - [Surincantation révisée + Tableau de Surincantation (VDM)](#surincantation-révisée--tableau-de-surincantation-vdm) — `VDM 10 l.194-215`
   - [Tableau des Incantations Imparfaites Mineures — révision VDM (d100 verbatim)](#tableau-des-incantations-imparfaites-mineures--révision-vdm-d100-verbatim) — `VDM 10 l.222-241`
   - [Tableau des Incantations Imparfaites Majeures — révision VDM (d100 verbatim)](#tableau-des-incantations-imparfaites-majeures--révision-vdm-d100-verbatim) — `VDM 10 l.248-267`
-  - [Nouveaux Sorts d'Arcane (VDM)](#nouveaux-sorts-darcane-vdm) — `VDM 11 l.3-96`
+  - [Nouveaux Sorts d'Arcane (VDM)](#nouveaux-sorts-darcane-vdm) — `VDM 11 l.3-94`
   - [La Magie Rituelle (nouveau — VDM)](#la-magie-rituelle-nouveau--vdm) — `VDM 12 l.3-35`
-  - [Rituels — liste (VDM)](#rituels--liste-vdm) — `VDM 12 l.38-406`
-  - [Créer un Fabriqué — profil & Traits de Fabriqué (VDM)](#créer-un-fabriqué--profil--traits-de-fabriqué-vdm) — `VDM 12 l.86-135`
-  - [Élémentaires mineurs (VDM)](#élémentaires-mineurs-vdm) — `VDM 12 l.88-102`
-  - [Créer un familier — Traits de familier (VDM)](#créer-un-familier--traits-de-familier-vdm) — `VDM 12 l.137-175`
+  - [Rituels — liste (VDM)](#rituels--liste-vdm) — `VDM 12 l.38-394`
+  - [Créer un Fabriqué — profil & Traits de Fabriqué (VDM)](#créer-un-fabriqué--profil--traits-de-fabriqué-vdm) — `VDM 12 l.84-133`
+  - [Élémentaires mineurs (VDM)](#élémentaires-mineurs-vdm) — `VDM 12 l.86-100`
+  - [Créer un familier — Traits de familier (VDM)](#créer-un-familier--traits-de-familier-vdm) — `VDM 12 l.135-173`
   - [Nouvelles Activités magiques (VDM)](#nouvelles-activités-magiques-vdm) — `VDM 13 l.3-36`
   - [Saturation environnementale (niveaux d'intensité)](#saturation-environnementale-niveaux-dintensité) — `VDM 85 l.3-24`
   - [Corruption environnementale](#corruption-environnementale) — `VDM 85 l.27-65`
@@ -174,9 +174,9 @@ Le Talent **Seconde vue** (LDB 10) permet de percevoir les Vents de Magie et leu
 | **Sorts d'Arcane** | Tout Domaine. Ils comptent comme des sorts du tien, avec son effet |
 | **Sorts du Chaos** | Qui a *Magie du Chaos* |
 
-(LDB 46 l.14, LDB 47 l.309)
+(LDB 46 l.14, LDB 47 l.307)
 
-**On n'apprend un sort de Domaine ou d'Arcane que de quelqu'un qui a le même Talent.** (LDB 47 l.309)
+**On n'apprend un sort de Domaine ou d'Arcane que de quelqu'un qui a le même Talent.** (LDB 47 l.307)
 
 ### Preuves
 
@@ -210,15 +210,15 @@ Quatre types de sorts :
 | 4 fois | 200 PX | 400 PX |
 | et ainsi de suite | 50 PX de plus | 100 PX de plus |
 
-(LDB 10 l.691-695, LDB 10 l.719-723)
+(LDB 10 l.689-693, LDB 10 l.715-719)
 
-Avec un Bonus d'Intelligence de 4, les 4 premiers sorts coûtent 100 PX chacun, les 4 suivants 200 PX. (LDB 10 l.697)
+Avec un Bonus d'Intelligence de 4, les 4 premiers sorts coûtent 100 PX chacun, les 4 suivants 200 PX. (LDB 10 l.695)
 
 #### Apprendre › Les Talents de lanceur de sorts
 
-- ***Magie mineure*** : tu connais tout de suite autant de sorts mineurs que ton Bonus de Force Mentale. (LDB 10 l.715)
-- ***Magie des Arcanes*** : un seul Domaine, d'habitude. Pas avec *Béni* ni *Invocation*. Tu peux l'oublier pour 100 PX, et tu perds alors tous tes sorts. (LDB 10 l.697, LDB 10 l.699, LDB 10 l.701)
-- ***Magie du Chaos*** : chaque fois que tu le prends, pour 100 PX, un sort du Domaine et 1 point de Corruption. Un seul Domaine du Chaos, d'habitude. (LDB 10 l.707, LDB 10 l.709)
+- ***Magie mineure*** : tu connais tout de suite autant de sorts mineurs que ton Bonus de Force Mentale. (LDB 10 l.711)
+- ***Magie des Arcanes*** : un seul Domaine, d'habitude. Pas avec *Béni* ni *Invocation*. Tu peux l'oublier pour 100 PX, et tu perds alors tous tes sorts. (LDB 10 l.695, LDB 10 l.697)
+- ***Magie du Chaos*** : chaque fois que tu le prends, pour 100 PX, un sort du Domaine et 1 point de Corruption. Un seul Domaine du Chaos, d'habitude. (LDB 10 l.703, LDB 10 l.705)
 
 ### Preuves
 
@@ -703,7 +703,7 @@ Pour dissiper un sort à **effet durable** déjà en place :
 
 ## Durée des sorts
 
-**Sources RAW :** `LDB 46 l.94-96`, `LDB 47 l.311`
+**Sources RAW :** `LDB 46 l.94-96`, `LDB 47 l.309`
 
 ### Règle
 
@@ -720,9 +720,9 @@ Les durées se lisent :
 - **N Rounds** (littéral ou formule `(Bonus de X) Rounds`).
 - **N minutes / heures / jours** (horloge de campagne).
 - **Jusqu'au lever du soleil** : durée jusqu'à la prochaine aube.
-- **Marqueur « + »** en fin de Durée, en Rounds comme d'horloge (`LDB 47 l.311`) : quand le sort doit prendre fin, un Test de Force Mentale peut prolonger la Durée de +1 Round.
+- **Marqueur « + »** en fin de Durée, en Rounds comme d'horloge (`LDB 47 l.309`) : quand le sort doit prendre fin, un Test de Force Mentale peut prolonger la Durée de +1 Round.
 
-> **Verbatim** (`LDB 47 l.311`) : « **Remarque :** tous les Sorts marqués d'un « + » à la fin de leur Durée gagnent le texte supplémentaire suivant : lorsque le Sort doit prendre fin, vous pouvez effectuer un Test de Force Mentale pour prolonger la Durée pour +1 Round. »
+> **Verbatim** (`LDB 47 l.309`) : « **Remarque :** tous les Sorts marqués d'un « + » à la fin de leur Durée gagnent le texte supplémentaire suivant : lorsque le Sort doit prendre fin, vous pouvez effectuer un Test de Force Mentale pour prolonger la Durée pour +1 Round. »
 
 > **Verbatim** (l.96) : « Si un Sort est lancé avec succès, il reste actif pour sa Durée à moins d'être dissipé. Vous ne pouvez pas simplement mettre fin à vos Sorts déjà en jeu, mais vous pouvez tenter de les Dissiper. »
 
@@ -770,9 +770,9 @@ Les sorts indiqués *Projectile magique* suivent des règles de résolution spé
 2. **Dégâts totaux** = Dégâts du sort + DR du Test de Langue (Magick) + Bonus de Force Mentale du lanceur.
 3. Ces Dégâts sont **réduits normalement** par le Bonus d'Endurance et les PA de la cible.
 
-- **Déviation d'un Critique de Projectile, RAW déduit, évaluation d'arbitre révisable, non entérinée** (#1595 c.6231943159, feuille 5) : la Blessure critique d'une Incantation Critique (« si le Sort inflige des Dégâts, il inflige également une Blessure Critique » — `LDB 46 l.30`) portée par un *Projectile magique* se dévie. La Déviation exige « une Blessure Critique issue d'une attaque visant un emplacement protégé par une armure » (`LDB 63 l.30`) ; le livre range les sorts parmi les attaques (« contre les Attaques magiques ou à distance » — `LDB 47 l.410`), le Projectile touche une Localisation et ses Dégâts « sont réduits normalement par l'Endurance et les PA de la cible » (`LDB 46 l.104`). La Blessure supplémentaire suit le recompte des Dégâts du sort à PA−n (voir `combat.md` [§ 5 Déviation Critique par l'armure](combat.md#5-déviation-critique-par-larmure-ldb-63)).
+- **Déviation d'un Critique de Projectile, RAW déduit, évaluation d'arbitre révisable, non entérinée** (#1595 c.6231943159, feuille 5) : la Blessure critique d'une Incantation Critique (« si le Sort inflige des Dégâts, il inflige également une Blessure Critique » — `LDB 46 l.30`) portée par un *Projectile magique* se dévie. La Déviation exige « une Blessure Critique issue d'une attaque visant un emplacement protégé par une armure » (`LDB 63 l.30`) ; le livre range les sorts parmi les attaques (« contre les Attaques magiques ou à distance » — `LDB 47 l.408`), le Projectile touche une Localisation et ses Dégâts « sont réduits normalement par l'Endurance et les PA de la cible » (`LDB 46 l.104`). La Blessure supplémentaire suit le recompte des Dégâts du sort à PA−n (voir `combat.md` [§ 5 Déviation Critique par l'armure](combat.md#5-déviation-critique-par-larmure-ldb-63)).
 - **Sort qui ignore les PA, ou dont un Domaine contourne les PA** : **Lecture du silence, décision d'orchestrateur révisable, non entérinée** (#1595 c.6232294713, 2026-10-17) : sa Blessure critique se dévie, la Déviation se lisant sur la pièce (`LDB 63 l.13`, `l.30`, `l.21`) ; la lecture contraire est citable (`LDB 63 l.32`, `ADE II 21 l.347`) ; le livre écrit ses exclusions ailleurs (`EDO 82 l.27`, Impénétrable `LDB 63 l.76`). Blessure supplémentaire 0 ; Métal : [§ Domaine du Métal](#domaine-du-métal-chamon--vent-doré). Verbatims : `combat.md` [§ 5](combat.md#5-déviation-critique-par-larmure-ldb-63).
-- **Sort Souffle, Projectile délivré par l'attaque de Souffle, lecture d'orchestrateur révisable, non entérinée** (#6109) : « Souffle est un *Projectile magique* dont les Dégâts sont égaux à votre Bonus d'Endurance » (`LDB 47 l.509`) ; *Flot de Corruption* « compte comme un *Projectile magique* avec des Dégâts équivalents à votre Bonus d'Endurance, et il ignore les PA » et porte les Traits Corrosif et Poison (`LDB 51 l.17`). Le Test opposé CT/Esquive du Souffle (`LDB 85 l.320`) décide qui est touché ; chaque cible touchée subit le total du Projectile (l.101), sur le DR tel qu'elle le subit (`LDB 85 l.302`, `LDB 10 l.1026`). La clause « Pour chaque tranche de +2 DR, vous pouvez augmenter les Dégâts de +2 » (`LDB 51 l.17`) est un bénéfice de Surincantation (`LDB 47 l.17`) : l'option du Sort (`damagePerSL`), payée sur le surplus au-delà du NI (#6288). Le Vomissement du Troll de bile joue ce sort (`TT 10 l.169`) : une Attaque gratuite à 3 Avantages (`LDB 85 l.445`), sans Test de Langue, dont les Dégâts sont le Bonus d'Endurance plus le Bonus de Force Mentale de la créature (l.101).
+- **Sort Souffle, Projectile délivré par l'attaque de Souffle, lecture d'orchestrateur révisable, non entérinée** (#6109) : « Souffle est un *Projectile magique* dont les Dégâts sont égaux à votre Bonus d'Endurance » (`LDB 47 l.505`) ; *Flot de Corruption* « compte comme un *Projectile magique* avec des Dégâts équivalents à votre Bonus d'Endurance, et il ignore les PA » et porte les Traits Corrosif et Poison (`LDB 51 l.17`). Le Test opposé CT/Esquive du Souffle (`LDB 85 l.320`) décide qui est touché ; chaque cible touchée subit le total du Projectile (l.101), sur le DR tel qu'elle le subit (`LDB 85 l.302`, `LDB 10 l.1022`). La clause « Pour chaque tranche de +2 DR, vous pouvez augmenter les Dégâts de +2 » (`LDB 51 l.17`) est un bénéfice de Surincantation (`LDB 47 l.17`) : l'option du Sort (`damagePerSL`), payée sur le surplus au-delà du NI (#6288). Le Vomissement du Troll de bile joue ce sort (`TT 10 l.169`) : une Attaque gratuite à 3 Avantages (`LDB 85 l.445`), sans Test de Langue, dont les Dégâts sont le Bonus d'Endurance plus le Bonus de Force Mentale de la créature (l.101).
 
 > **Verbatim** (l.104) : « Quand un Projectile magique est lancé avec succès et qu'il cible un autre Personnage, la Localisation atteinte est déterminée en inversant les dés lancés pour le Test de Langue (Magick). […] Le DR du Test de Langue (Magick) est ajouté aux Dégâts du Sort et à votre Bonus de Force Mentale pour déterminer le total de Dégâts infligés. Ces Dégâts sont réduits normalement par l'Endurance et les PA de la cible. »
 
@@ -886,7 +886,7 @@ Le livre ne dit pas ce que devient l'allié consentant, la cible sans défense n
 
 #### Les huit Couleurs › Ce que chaque sort ajoute
 
-**À chaque sort réussi de ton Domaine**, en plus de l'effet du sort : (LDB 47 l.309)
+**À chaque sort réussi de ton Domaine**, en plus de l'effet du sort : (LDB 47 l.307)
 
 | Domaine | Effet |
 |---|---|
@@ -899,9 +899,9 @@ Le livre ne dit pas ce que devient l'allié consentant, la cible sans défense n
 | **Ombres** (Ulgu) | Les Dégâts ignorent toute armure non magique |
 | **Vie** (Ghyran) | +10 pour focaliser et incanter à la campagne ou dans la nature. Après l'effet du sort, les vivants perdent leurs États *Exténué* et *Hémorragique*. Les morts-vivants prennent en plus ton Bonus de Force Mentale en Dégâts, sans compter Endurance ni armure |
 
-(LDB 48 l.9-11, LDB 48 l.104-106, LDB 48 l.201-203, LDB 48 l.302-304, LDB 48 l.399, LDB 48 l.499-501, LDB 48 l.588, LDB 48 l.688)
+(LDB 48 l.9-11, LDB 48 l.104-106, LDB 48 l.199-201, LDB 48 l.300-302, LDB 48 l.397, LDB 48 l.497-499, LDB 48 l.586, LDB 48 l.686)
 
-- **Ombres** : +20 en Discrétion tant que dure un sort de protection du Domaine. (VDM 51 l.5-7) <!-- 4e -->
+- **Ombres** : +20 en Discrétion tant que dure un sort de protection du Domaine. (VDM 51 l.5) <!-- 4e -->
 - **Vie** : un *Fabriqué* ne compte pas comme un vivant. (VDM 39 l.7) <!-- 4e -->
 
 **Le Mystique** peut prendre *Magie des Arcanes (Cieux)* au niveau Prophète, mais n'apprend que *Ironie du Destin*, *Maudit* et les trois *Signes d'Amul*. Pour le reste, il lui faut la Carrière de Sorcier. (LDB 48 l.112)
@@ -922,7 +922,7 @@ Le livre ne dit pas ce que devient l'allié consentant, la cible sans défense n
 
 > Ces Attributs s'appliquent **automatiquement** (ou de façon optionnelle selon le libellé « vous pouvez ») chaque fois qu'un sort **du Domaine concerné** est lancé avec succès. Ils complètent les règles d'incantation générales décrites ci-dessus (Test d'incantation, Focalisation, etc.). Les sorts d'Arcane communs (LDB 47) ou les Prières n'ont **pas** de Domaine assigné et ne bénéficient donc d'aucun Attribut.
 
-**Sources RAW :** `LDB 48 l.9 / l.106 / l.203 / l.302 / l.399 / l.501 / l.588 / l.688` (Bête/Cieux/Feu/Lumière/Métal/Mort/Ombres/Vie)
+**Sources RAW :** `LDB 48 l.9 / l.106 / l.201 / l.300 / l.397 / l.499 / l.586 / l.686` (Bête/Cieux/Feu/Lumière/Métal/Mort/Ombres/Vie)
 
 **Implémente :** [État calculé](../implemente.generated.md#4emagieattributs-des-domaines-de-la-magie-des-couleurs-ldb-48)
 
@@ -952,7 +952,7 @@ Effet post-incantation appliqué **au lanceur** : acquisition optionnelle de `Pe
 
 ### Domaine du Feu (Aqshy — Vent Rouge)
 
-**Sources RAW :** `LDB 48 l.203`
+**Sources RAW :** `LDB 48 l.201`
 
 > « Vous pouvez infliger +1 État Enflammé à quiconque ciblé par des Sorts du Domaine du Feu, à moins qu'il ne possède également le Talent Magie des Arcanes (Feu). Chaque État Enflammé situé à une distance en mètres égale à votre Bonus de Force Mentale ajoute +10 aux tentatives de Focalisation ou d'Incantation avec Aqshy. »
 
@@ -964,7 +964,7 @@ Double effet : (1) rider optionnel `+1 État Enflammé` sur chaque cible (sauf p
 
 ### Domaine de la Lumière (Hysh — Vent Blanc)
 
-**Sources RAW :** `LDB 48 l.302-304`
+**Sources RAW :** `LDB 48 l.300-302`
 
 > « Vous pouvez infliger un État Aveuglé aux cibles des Sorts du Domaine de la Lumière, à moins qu'ils ne possèdent le Talent Magie des Arcanes (Lumière).
 > Si une cible possède les Traits de créature Démoniaque ou Mort-vivant, les Sorts infligent une frappe supplémentaire avec un nombre de Dégâts égal à votre Bonus d'Intelligence qui ignore le Bonus d'Endurance et les PA. »
@@ -977,11 +977,11 @@ Double effet : (1) rider optionnel `+1 État Aveuglé` sur chaque cible (sauf po
 
 ### Domaine du Métal (Chamon — Vent Doré)
 
-**Sources RAW :** `LDB 48 l.399`
+**Sources RAW :** `LDB 48 l.397`
 
 > « Les Sorts infligeant des Dégâts ignorent les PA des armures métalliques, et infligent un bonus de Dégâts égal au nombre de PA de l'armure métallique portée à n'importe quelle Localisation frappée. Donc, si votre Sort frappe un Bras protégé par 2 PA d'une armure métallique, il inflige +2 Dégâts supplémentaires et ignore les PA. »
 
-- **Lecture du silence, décision d'orchestrateur révisable, non entérinée** (#1595 c.6232294713, 2026-10-17) : Déviation d'une Blessure critique de sort du Métal à un emplacement protégé par une armure métallique. Le bonus se fige à la frappe (« si votre Sort frappe un Bras protégé par 2 PA d'une armure métallique, il inflige +2 Dégâts supplémentaires et ignore les PA » — `LDB 48 l.399`), la Blessure Critique étant « issue d'une attaque » (`LDB 63 l.30`) : la Déviation n'ôte aucune Blessure, Blessure supplémentaire 0. Le texte ne dit pas si ce bonus se relit quand « vos PA sont à présent réduits de 1 Point » (`LDB 63 l.32`). Déviabilité même du cas : [§ Projectiles Magiques](#projectiles-magiques).
+- **Lecture du silence, décision d'orchestrateur révisable, non entérinée** (#1595 c.6232294713, 2026-10-17) : Déviation d'une Blessure critique de sort du Métal à un emplacement protégé par une armure métallique. Le bonus se fige à la frappe (« si votre Sort frappe un Bras protégé par 2 PA d'une armure métallique, il inflige +2 Dégâts supplémentaires et ignore les PA » — `LDB 48 l.397`), la Blessure Critique étant « issue d'une attaque » (`LDB 63 l.30`) : la Déviation n'ôte aucune Blessure, Blessure supplémentaire 0. Le texte ne dit pas si ce bonus se relit quand « vos PA sont à présent réduits de 1 Point » (`LDB 63 l.32`). Déviabilité même du cas : [§ Projectiles Magiques](#projectiles-magiques).
 
 **Implémente :** [État calculé](../implemente.generated.md#4emagiedomaine-du-metal-chamon-vent-dore)
 
@@ -989,7 +989,7 @@ Double effet : (1) rider optionnel `+1 État Aveuglé` sur chaque cible (sauf po
 
 ### Domaine de la Mort (Shyish — Vent Améthyste)
 
-**Sources RAW :** `LDB 48 l.497`
+**Sources RAW :** `LDB 48 l.495`
 
 > « Vous pouvez assigner +1 État Exténué à chaque cible vivante affectée par un Sort de ce Domaine. Une cible peut n'avoir qu'un seul État Exténué gagné de cette façon à la fois. »
 
@@ -1001,11 +1001,11 @@ Rider optionnel `+1 État Exténué` sur chaque cible vivante (sans limite par s
 
 ### Domaine des Ombres (Ulgu — Vent Gris)
 
-**Sources RAW :** `LDB 48 l.584-588`, `VDM 51 l.7`, `ADE II 21 l.347`
+**Sources RAW :** `LDB 48 l.582-586`, `VDM 51 l.5`, `ADE II 21 l.347`
 
-> « De plus, les Sorts lancés depuis le Domaine des Ombres ignorent tous les PA non magiques. » — `LDB 48 l.588`
+> « De plus, les Sorts lancés depuis le Domaine des Ombres ignorent tous les PA non magiques. » — `LDB 48 l.586`
 
-> « De plus, les Sorts lancés depuis le Domaine des Ombres qui infligent des Dégâts ignorent tous les Points d'Armure non magiques. » — `VDM 51 l.7`
+> « De plus, les Sorts lancés depuis le Domaine des Ombres qui infligent des Dégâts ignorent tous les Points d'Armure non magiques. » — `VDM 51 l.5`
 
 > « L'armure magique protège également des attaques qui ignorent les protections des armures non magiques. » — `ADE II 21 l.347`
 
@@ -1015,7 +1015,7 @@ Rider optionnel `+1 État Exténué` sur chaque cible vivante (sans limite par s
 
 ### Domaine de la Vie (Ghyran — Vent de Jade)
 
-**Sources RAW :** `LDB 48 l.679-687`
+**Sources RAW :** `LDB 48 l.677-685`
 
 > « Recevez un bonus de +10 aux lancers pour Incanter ou Focaliser dans un environnement rural ou sauvage. Les créatures vivantes – par exemple, les créatures ne possédant pas les Traits Démoniaque ou Mort-vivant – ciblées par des Sorts d'Arcane issus du Domaine de la Vie se voient retirer tous les États Exténué et Hémorragique, après que tous les autres effets ont été appliqués, alors que des flots magiques de vie les traversent. Les créatures avec le Trait de créature Mort-vivant, à l'inverse, subissent un nombre de Dégâts supplémentaires égal à votre Bonus de Force Mentale, ignorant le Bonus d'Endurance et les PA, si elles sont affectées par un Sort issu du Domaine de la Vie. »
 
@@ -1040,7 +1040,7 @@ Triple effet : (1) `+10` à Incanter/Focaliser en environnement rural/sauvage (b
 - **Portée « Vous »** : toi seul. « Contact » : touche la cible. (LDB 47 l.27)
 - **ZdE** : tous ceux qui sont dans ce diamètre, amis compris. (LDB 47 l.28)
 - **Cible « Spécial »** : la description l'explique. Tu ne peux pas en ajouter avec tes DR. (LDB 47 l.28)
-- **Durée « + »** : quand le sort doit finir, un Test de Force Mentale le prolonge d'un Round. (LDB 47 l.311)
+- **Durée « + »** : quand le sort doit finir, un Test de Force Mentale le prolonge d'un Round. (LDB 47 l.309)
 
 ### Preuves
 
@@ -1054,11 +1054,11 @@ Les sorts marqués **ZdE** affectent tous les individus à l'intérieur de ce **
 
 ## Magie Elfique (Qhaysh)
 
-**Sources RAW :** `LDB 45 l.101-105`
+**Sources RAW :** `LDB 45 l.87-91`
 
 *Qhaysh* est le mélange de plusieurs Vents de Magie réunis en une énergie étincelante — la **Haute Magie** des elfes. Les hauts elfes expérimentent plusieurs Vents dans leur apprentissage avant que les plus prometteurs n'étudient Qhaysh. Les elfes sylvains se concentrent sur les Vents jade (Ghyran) et ambre (Ghur) ; les plus puissants étudient soit la Haute Magie, soit la Magie noire.
 
-> **Verbatim** (LDB 45 l.103) : « C'est le mélange de plusieurs Vents de Magie réunis en une énergie étincelante et aveuglante. Cette magie est impressionnante et difficile, et les elfes affirment qu'elle dépasse les capacités du genre humain. »
+> **Verbatim** (LDB 45 l.89) : « C'est le mélange de plusieurs Vents de Magie réunis en une énergie étincelante et aveuglante. Cette magie est impressionnante et difficile, et les elfes affirment qu'elle dépasse les capacités du genre humain. »
 
 **Implémente :** [État calculé](../implemente.generated.md#4emagiemagie-elfique-qhaysh)
 
@@ -1066,13 +1066,13 @@ Les sorts marqués **ZdE** affectent tous les individus à l'intérieur de ce **
 
 ## Magie Noire (Dhar)
 
-**Sources RAW :** `LDB 45 l.107-111`, `LDB 50 l.5-9`, `LDB 50 l.61`, `EDOC 098 l.46-55, EDOC 099 l.3-5, EDOC 100 l.3-7`, `EDOC 101 l.5-13`, `EDOC 103 l.32-34`
+**Sources RAW :** `LDB 45 l.93-97`, `LDB 50 l.5-9`, `LDB 50 l.61`, `EDOC 098 l.44-53, EDOC 099 l.3-5, EDOC 100 l.3-7`, `EDOC 101 l.5-13`, `EDOC 103 l.32-34`
 
 *Dhar* (Magie noire) est la méthode **plus dangereuse** de lancer des sorts en utilisant plusieurs Vents simultanément (contrairement à Qhaysh). Pratiquée principalement par les enchanteurs maléfiques, nécromanciens et sorcières puissantes. Source de puissance brute mais souillée d'effets secondaires terribles — corruption, déformation physique et mentale surnaturelle.
 
 *Dhar* se perçoit comme un bourbier stagnant pour ceux ayant la Seconde vue. Il se rassemble dans les endroits saturés de mal ou de corruption. Si dense, il peut se cristalliser en **malepierre**.
 
-**Sources de *Dhar*** (`EDOC 098 l.48-55`) : malepierre, Sort de Magie noire, skaven ou du Chaos, site sacré du Chaos, pierre gardienne brisée, créature ou artefact imprégné, repaire de skavens, de nécromancien ou de vampire. Chacune donne de +1 à +3 DR aux Tests de **Focalisation (*Dhar*)** à proximité, selon sa puissance (« déterminé par le MJ »).
+**Sources de *Dhar*** (`EDOC 098 l.46-53`) : malepierre, Sort de Magie noire, skaven ou du Chaos, site sacré du Chaos, pierre gardienne brisée, créature ou artefact imprégné, repaire de skavens, de nécromancien ou de vampire. Chacune donne de +1 à +3 DR aux Tests de **Focalisation (*Dhar*)** à proximité, selon sa puissance (« déterminé par le MJ »).
 
 **Lancer avec *Dhar*** (`EDOC 100 l.3-7`) :
 
@@ -1104,7 +1104,7 @@ Les sorts marqués **ZdE** affectent tous les individus à l'intérieur de ce **
 
 ## Malepierre
 
-**Sources RAW :** `LDB 45 l.113-119` · `LDB 19 l.40` (Exposition à la Corruption au contact/usage) · `LDB 19 l.51-53` (contact/usage prolongés, exposition modérée) · `LDB 46 l.167-176` (mécanique d'usage en Incantation/Focalisation).
+**Sources RAW :** `LDB 45 l.99-105` · `LDB 19 l.40` (Exposition à la Corruption au contact/usage) · `LDB 19 l.51-53` (contact/usage prolongés, exposition modérée) · `LDB 46 l.167-176` (mécanique d'usage en Incantation/Focalisation).
 
 ### Règle
 
@@ -1131,16 +1131,16 @@ La **malepierre** est un éclat de magie pure dans le plan matériel — manifes
 
 ## Magie Naturelle
 
-**Sources RAW :** `LDB 45 l.125-127`, `LDB 48 l.790-796`
+**Sources RAW :** `LDB 45 l.111-113`, `LDB 48 l.788-794`
 
 ### Règle
 
 #### Hors des Collèges › Magie naturelle
 
-**Aucun sort sans composant.** Il se trouve près des villages : (LDB 48 l.792)
+**Aucun sort sans composant.** Il se trouve près des villages : (LDB 48 l.790)
 
-- **En cherchant de la nourriture** avec Savoir (Herboristerie) : 1 + DR composants. (LDB 48 l.794)
-- **En l'achetant** : 5 sous l'un. (LDB 48 l.794)
+- **En cherchant de la nourriture** avec Savoir (Herboristerie) : 1 + DR composants. (LDB 48 l.792)
+- **En l'achetant** : 5 sous l'un. (LDB 48 l.792)
 
 ### Preuves
 
@@ -1157,7 +1157,7 @@ Pratiquée en marge de l'Empire, en dehors des Collèges. Concerne l'espace entr
 
 ## Sorcellerie (domaine hors-Collège)
 
-**Sources RAW :** `LDB 45 l.129-131`, `LDB 49 l.5-7`
+**Sources RAW :** `LDB 45 l.115-117`, `LDB 49 l.5-7`
 
 ### Règle
 
@@ -1213,10 +1213,10 @@ La Sorcellerie n'est pas réellement malveillante mais a une réputation mérit�
 
 ### Preuves
 
-- **Listes propres** (`LRCC 23 l.15`) : les lanceurs skavens ont « leur propre liste » de sorts mineurs et d'Arcane ; l'accès aux Sorts d'Arcane communs (`LDB 47 l.305`) est laissé au MJ. Les Domaines de la Peste, de la Ruse et de la Ruine sont interdits aux non-skavens.
+- **Listes propres** (`LRCC 23 l.15`) : les lanceurs skavens ont « leur propre liste » de sorts mineurs et d'Arcane ; l'accès aux Sorts d'Arcane communs (`LDB 47 l.303`) est laissé au MJ. Les Domaines de la Peste, de la Ruse et de la Ruine sont interdits aux non-skavens.
 - **Magie mineure skaven** (`LRCC 23 l.37`) : choisie comme la Magie mineure ordinaire ; l'accès d'un skaven à la Magie mineure ordinaire (`LDB 47 l.39`) est laissé au MJ ; seuls les skavens apprennent la Magie mineure skaven. Six sorts : `LRCC 23 l.39`, `l.51`, `l.59`, `l.71`, `l.85`, `l.93`.
 - **Magie des Arcanes skaven** (`LRCC 23 l.105`) : options supplémentaires de chaque Domaine skaven, sorts de Domaine « à tous les égards ».
-- **Durée « + »** (`LRCC 23 l.107`) : même règle que `LDB 47 l.311` — « lorsque le sort doit prendre fin, vous pouvez effectuer un Test de Force Mentale pour en prolonger la durée de +1 Round ». Elle porte aussi sur une Durée d'horloge (`LRCC 23 l.311`, « (Bonus de Force Mentale) minutes+ »).
+- **Durée « + »** (`LRCC 23 l.107`) : même règle que `LDB 47 l.309` — « lorsque le sort doit prendre fin, vous pouvez effectuer un Test de Force Mentale pour en prolonger la durée de +1 Round ». Elle porte aussi sur une Durée d'horloge (`LRCC 23 l.311`, « (Bonus de Force Mentale) minutes+ »).
 - **Effets de Domaine**, à chaque lancement réussi, pour 1d10 Rounds : Ruine, +1 DR aux Tests basés sur l'Initiative ou l'Agilité (`LRCC 23 l.183`) ; Peste, Trait Perturbant (`LRCC 23 l.285`) ; Ruse, Trait Furtif (`LRCC 23 l.417`).
 
 **Arbitrage (règle 7)** : `magie-skaven-sorts-ordinaires` (`src/data/reglesOptionnelles.json`, maison), désactivée par défaut.
@@ -1289,7 +1289,7 @@ Le « Département des arts magiques maritimes » du collège du baron Henryk (M
 
 ## Sorts de magie des mers (collège du baron Henryk)
 
-**Sources RAW :** `MDG 11 l.17-90`
+**Sources RAW :** `MDG 11 l.17-86`
 
 Le collège du baron Henryk enseigne des Sorts particulièrement adaptés à la vie en mer, peu connus hors de Marienburg, rattachés aux Domaines de la **Vie** (*Ghyran*) et des **Cieux** (*Azyr*). Six sorts sont décrits (NI, portée, cible, durée, effet mécanique → transcrits dans [`catalogue-sorts.md`](catalogue-sorts.md)) :
 
@@ -1298,9 +1298,9 @@ Le collège du baron Henryk enseigne des Sorts particulièrement adaptés à la 
 
 Ces sorts manipulent des objets de jeu « navals » (navire, Manœuvre, tourbillon, Effet du vent, canon) propres aux règles maritimes de MDG ; seul *Bienfait de Bel Shanaar* (bonus d'Orientation) relève d'une mécanique générique RAW déjà supportée.
 
-> **Verbatim** (MDG 11 l.33, *Bourbier vivant*) : « Tant qu'il est pris dans le bourbier, le bateau subit -2 à sa Caractéristique de Mouvement et ajuste sa Caractéristique de Manœuvre de -3 DR. »
+> **Verbatim** (MDG 11 l.31, *Bourbier vivant*) : « Tant qu'il est pris dans le bourbier, le bateau subit -2 à sa Caractéristique de Mouvement et ajuste sa Caractéristique de Manœuvre de -3 DR. »
 
-> **Verbatim** (MDG 11 l.90, *Solution de tir optimal de Niezlib*) : « Pendant toute la durée du Sort, les Tests effectués pour tirer avec un canon bénéficient de +1 DR. »
+> **Verbatim** (MDG 11 l.86, *Solution de tir optimal de Niezlib*) : « Pendant toute la durée du Sort, les Tests effectués pour tirer avec un canon bénéficient de +1 DR. »
 
 **Voir aussi :** [Magie des mers — modificateurs des Vents en mer](#magie-des-mers--modificateurs-des-vents-en-mer), [Surincantation](#surincantation), [Zone d'Effet (ZdE)](#zone-deffet-zde)
 
@@ -2170,7 +2170,7 @@ Table d100 **révisée par VDM** (imprimée à la suite des Mineures, sans en-t�
 
 ## Nouveaux Sorts d'Arcane (VDM)
 
-**Sources RAW :** `VDM 11 l.5`, `l.7`, `l.13-15`, `l.21-23`, `l.29-31`, `l.41-43`, `l.53-55`, `l.63`, `l.65-67`, `l.78-80`, `l.86`, `l.88`, `l.90-92`
+**Sources RAW :** `VDM 11 l.5`, `l.7`, `l.13-15`, `l.21-23`, `l.29-31`, `l.41-43`, `l.53-55`, `l.63`, `l.65-67`, `l.78-80`, `l.86`, `l.86`, `l.88-90`
 
 VDM ajoute des Sorts d'Arcane, apprenables par un lanceur de **n'importe quel Domaine**. Cadre : ils sont considérés **en tous points comme des Sorts de Domaine** et ne s'apprennent/enseignent qu'entre porteurs du même Talent `Magie des Arcanes`. Plusieurs sont conçus pour renforcer les **Fabriqués** (ex. la bête des marais). *Le détail mécanique de ces sorts relève du catalogue de sorts (`src/data/spells.json`) ; on ne consigne ici que le cadre et la liste des NI.*
 
@@ -2189,7 +2189,7 @@ VDM ajoute des Sorts d'Arcane, apprenables par un lanceur de **n'importe quel Do
 | Varech avarié | 4 | Octroie le Trait *Perturbant* à une bête des marais. |
 
 > **Verbatim** *Perturber la Magie* (VDM 11 l.63) : « Vous disposez d'une forme plus agressive de Dissipation qui cible un sorcier en train de focaliser de la magie pour un Sort ou un Rituel. »
-> **Verbatim** *Silence* (VDM 11 l.86 → l.88) : « Ceci perturbe l'incantation qui subit une » … « pénalité de −3 DR. »
+> **Verbatim** *Silence* (VDM 11 l.86) : « Ceci perturbe l'incantation qui subit une pénalité de −3 DR. »
 
 **Voir aussi :** [Types de sorts](#types-de-sorts), [Dissipation (ajouts VDM)](#dissipation-ajouts-vdm), [La Magie Rituelle (VDM)](#la-magie-rituelle-nouveau--vdm)
 
@@ -2237,7 +2237,7 @@ Nouveauté VDM : les **Rituels** sont des sorts puissants et complexes dont l'in
 
 ## Rituels — liste (VDM)
 
-**Sources RAW :** `VDM 12 l.40`, `l.56`, `l.72`, `l.139`, `l.179`, `l.191`, `l.209`, `l.230`, `l.246`, `l.262`, `l.282`, `l.305`, `l.323`, `l.342`, `l.360`, `l.378`, `l.394`
+**Sources RAW :** `VDM 12 l.40`, `l.56`, `l.72`, `l.137`, `l.177`, `l.189`, `l.207`, `l.228`, `l.244`, `l.260`, `l.280`, `l.303`, `l.317`, `l.334`, `l.350`, `l.368`, `l.382`
 
 ### Règle
 
@@ -2263,7 +2263,7 @@ Nouveauté VDM : les **Rituels** sont des sorts puissants et complexes dont l'in
 | Lier un esprit à une pierre de pouvoir | = | = | Les huit Vents |
 | Matérialiser le marais-vivant | = | = | Mort, Vie, Ombres, Magie naturelle, Sorcellerie |
 
-(VDM 12 l.40-42, VDM 12 l.56-58, VDM 12 l.72-74, VDM 12 l.139-141, VDM 12 l.179-181, VDM 12 l.191-193, VDM 12 l.209, VDM 12 l.230-232, VDM 12 l.246-248, VDM 12 l.262-264, VDM 12 l.282-284, VDM 12 l.305, VDM 12 l.323-325, VDM 12 l.342-344, VDM 12 l.360-362, VDM 12 l.378-380, VDM 12 l.394-396)
+(VDM 12 l.40-42, VDM 12 l.56-58, VDM 12 l.72-74, VDM 12 l.137-139, VDM 12 l.177-179, VDM 12 l.189-191, VDM 12 l.207, VDM 12 l.228-230, VDM 12 l.244-246, VDM 12 l.260-262, VDM 12 l.280-282, VDM 12 l.303, VDM 12 l.317-319, VDM 12 l.334-336, VDM 12 l.350-352, VDM 12 l.368-370, VDM 12 l.382-384)
 
 #### Les Rituels › Maudire un objet, lever une malédiction
 
@@ -2273,76 +2273,76 @@ Nouveauté VDM : les **Rituels** sont des sorts puissants et complexes dont l'in
 - **Sacrifice** : 1 Point de Blessure, perdu pour toujours, et une Exposition Modérée à la Corruption. (VDM 12 l.48)
 - **Raté** : l'objet est détruit. (VDM 12 l.50)
 
-**Lever une malédiction** retire à l'objet son pouvoir et son revers. Une arme reste *Magique*. (VDM 12 l.356)
+**Lever une malédiction** retire à l'objet son pouvoir et son revers. Une arme reste *Magique*. (VDM 12 l.346)
 
-- **Il faut** l'objet, et avoir réussi sur lui le sort *Décrypter une malédiction*. (VDM 12 l.346-350)
-- **Sacrifice** : à chaque Round de Focalisation, Test de Calme Accessible (+20), ou Exposition Modérée à la Corruption. (VDM 12 l.352)
-- **Raté** : rien de plus. (VDM 12 l.354)
+- **Il faut** l'objet, et avoir réussi sur lui le sort *Décrypter une malédiction*. (VDM 12 l.338-340)
+- **Sacrifice** : à chaque Round de Focalisation, Test de Calme Accessible (+20), ou Exposition Modérée à la Corruption. (VDM 12 l.342)
+- **Raté** : rien de plus. (VDM 12 l.344)
 
 #### Les Rituels › Bâton et pierre de pouvoir
 
-**Imprégner un bâton** en fait un bâton enchanté. (VDM 12 l.258)
+**Imprégner un bâton** en fait un bâton enchanté. (VDM 12 l.256)
 
-- **Il faut** un bâton de combat ou une tige de métal aussi longue, et des ornements de ton Domaine. (VDM 12 l.250)
-- **Sacrifice** : 1 point de Chance ou de Détermination, qui revient comme d'habitude. (VDM 12 l.254)
-- **Raté** : tout est détruit. (VDM 12 l.256)
+- **Il faut** un bâton de combat ou une tige de métal aussi longue, et des ornements de ton Domaine. (VDM 12 l.248)
+- **Sacrifice** : 1 point de Chance ou de Détermination, qui revient comme d'habitude. (VDM 12 l.252)
+- **Raté** : tout est détruit. (VDM 12 l.254)
 
-**Créer une pierre de pouvoir** en fait une de ton Domaine. (VDM 12 l.187)
+**Créer une pierre de pouvoir** en fait une de ton Domaine. (VDM 12 l.185)
 
-- **Il faut** deux apprentis au moins. Sur une Jonction tellurique ou un Appui arcanique, le NI est divisé par deux. (VDM 12 l.183)
-- **Sacrifice** : 1d10 heures de préparation, pour toi et tes apprentis. (VDM 12 l.185)
+- **Il faut** deux apprentis au moins. Sur une Jonction tellurique ou un Appui arcanique, le NI est divisé par deux. (VDM 12 l.181)
+- **Sacrifice** : 1d10 heures de préparation, pour toi et tes apprentis. (VDM 12 l.183)
 
-**Lier un esprit à une pierre de pouvoir** y enferme un élémentaire mineur. (VDM 12 l.388)
+**Lier un esprit à une pierre de pouvoir** y enferme un élémentaire mineur. (VDM 12 l.376)
 
-- **Il faut** la pierre et l'élémentaire. Sur une Jonction tellurique ou un Appui arcanique, le NI est divisé par deux. (VDM 12 l.380-382)
-- **Aucun sacrifice**, ni conséquence si tu rates. (VDM 12 l.384, VDM 12 l.386)
-- **Tout autre esprit** relève du MJ, et gardera rancune. (VDM 12 l.390)
+- **Il faut** la pierre et l'élémentaire. Sur une Jonction tellurique ou un Appui arcanique, le NI est divisé par deux. (VDM 12 l.370)
+- **Aucun sacrifice**, ni conséquence si tu rates. (VDM 12 l.372, VDM 12 l.374)
+- **Tout autre esprit** relève du MJ, et gardera rancune. (VDM 12 l.378)
 
 #### Les Rituels › Pierres gardiennes et oghams
 
-**Créer une propriété de pierre gardienne** ajoute à la pierre Amplification, Isolation, Atténuation ou Réfraction. (VDM 12 l.203)
+**Créer une propriété de pierre gardienne** ajoute à la pierre Amplification, Isolation, Atténuation ou Réfraction. (VDM 12 l.201)
 
-- **Il faut** une pierre active, sur une ligne de force artificielle. (VDM 12 l.195)
-- **Gêner le Grand Vortex** peut t'attirer la colère des Hauts Elfes. (VDM 12 l.205)
+- **Il faut** une pierre active, sur une ligne de force artificielle. (VDM 12 l.193)
+- **Gêner le Grand Vortex** peut t'attirer la colère des Hauts Elfes. (VDM 12 l.203)
 
 **Corrompre une pierre gardienne** la change en source de *Dhar*, et coupe la ligne de force. Les Hauts Elfes traqueront les coupables. (VDM 12 l.66, VDM 12 l.68)
 
-**Graver une pierre d'ogham** en crée une neuve, avec Attraction, Isolation ou Atténuation. (VDM 12 l.242)
+**Graver une pierre d'ogham** en crée une neuve, avec Attraction, Isolation ou Atténuation. (VDM 12 l.240)
 
-- **Il faut** un bloc de granite veiné de quartz, d'environ 1,80 mètre sur 30 centimètres. (VDM 12 l.234)
-- **Et avant de commencer** : *Lire/Écrire*, un Test de Langue (Magick) Complexe (−10) et un Test d'Art (Gravure) Accessible (+20). (VDM 12 l.236)
+- **Il faut** un bloc de granite veiné de quartz, d'environ 1,80 mètre sur 30 centimètres. (VDM 12 l.232)
+- **Et avant de commencer** : *Lire/Écrire*, un Test de Langue (Magick) Complexe (−10) et un Test d'Art (Gravure) Accessible (+20). (VDM 12 l.234)
 
-**Pour les trois** : à chaque Round de Focalisation, Test de Résistance Accessible (+20), ou 1 État *Exténué*. (VDM 12 l.60-62, VDM 12 l.197-199, VDM 12 l.238)
+**Pour les trois** : à chaque Round de Focalisation, Test de Résistance Accessible (+20), ou 1 État *Exténué*. (VDM 12 l.60-62, VDM 12 l.195-197, VDM 12 l.236)
 
 #### Les Rituels › Les Faux croisées
 
-**Une gravure qu'un mort-vivant a du mal à franchir**, au-dessus de l'entrée d'une tombe ou d'une grotte. (VDM 12 l.213)
+**Une gravure qu'un mort-vivant a du mal à franchir**, au-dessus de l'entrée d'une tombe ou d'une grotte. (VDM 12 l.211)
 
-1. **Grave le symbole**, un mort-vivant étant au-delà du passage : Test étendu d'Art (Gravure) Intermédiaire (+0), 20 DR. (VDM 12 l.213)
-2. **À chaque Round de Focalisation** : Test de Calme Accessible (+20), ou 1 Blessure sans compter Endurance ni armure. (VDM 12 l.215)
-3. **Raté** : l'entité sait que tu veux l'enfermer. (VDM 12 l.217)
+1. **Grave le symbole**, un mort-vivant étant au-delà du passage : Test étendu d'Art (Gravure) Intermédiaire (+0), 20 DR. (VDM 12 l.211)
+2. **À chaque Round de Focalisation** : Test de Calme Accessible (+20), ou 1 Blessure sans compter Endurance ni armure. (VDM 12 l.213)
+3. **Raté** : l'entité sait que tu veux l'enfermer. (VDM 12 l.215)
 
 | Pour passer | Test | Raté |
 |---|---|---|
 | Mort-vivant | Calme Très Difficile (−30) | 1 État *Exténué* par DR d'échec |
 | Mort-vivant *Fabriqué* | Résistance Très Difficile (−30) | 1 Blessure par DR d'échec |
 
-(VDM 12 l.221, VDM 12 l.225)
+(VDM 12 l.219, VDM 12 l.223)
 
-**Il peut réessayer à chaque Tour.** Ces États *Exténué* ne partent qu'après une nuit complète. (VDM 12 l.223)
+**Il peut réessayer à chaque Tour.** Ces États *Exténué* ne partent qu'après une nuit complète. (VDM 12 l.221)
 
 #### Les Rituels › Invoquer un démon
 
-**Le démon apparaît dans ton *Octogramme***, et y reste ton Bonus d'Intelligence en jours. Tu peux lui parler, mais rien ne l'oblige à répondre ou à obéir : il faudra pactiser. (VDM 12 l.274, VDM 12 l.276)
+**Le démon apparaît dans ton *Octogramme***, et y reste ton Bonus d'Intelligence en jours. Tu peux lui parler, mais rien ne l'oblige à répondre ou à obéir : il faudra pactiser. (VDM 12 l.272, VDM 12 l.274)
 
-- **Il faut** un de ses noms, un carnage pendant le Rituel, et le sort *Octogramme* lancé juste avant. (VDM 12 l.266, VDM 12 l.268)
-- **Bien le connaître** donne jusqu'à +3 DR. (VDM 12 l.278)
-- **Sacrifice** : à chaque Round de Focalisation, Test de Résistance Accessible (+20), ou 1 point de Force ou d'Endurance perdu pour toujours, au hasard. (VDM 12 l.270)
-- **Raté** : il sait qui l'a dérangé, et le prend mal. (VDM 12 l.272)
+- **Il faut** un de ses noms, un carnage pendant le Rituel, et le sort *Octogramme* lancé juste avant. (VDM 12 l.264, VDM 12 l.266)
+- **Bien le connaître** donne jusqu'à +3 DR. (VDM 12 l.276)
+- **Sacrifice** : à chaque Round de Focalisation, Test de Résistance Accessible (+20), ou 1 point de Force ou d'Endurance perdu pour toujours, au hasard. (VDM 12 l.268)
+- **Raté** : il sait qui l'a dérangé, et le prend mal. (VDM 12 l.270)
 
 #### Les Rituels › Invoquer un élémentaire
 
-**Il faut pour les trois** une Saturation Extrême, un Appui arcanique ou une Tempête de Magie. (VDM 12 l.286, VDM 12 l.311-313, VDM 12 l.329)
+**Il faut pour les trois** une Saturation Extrême, un Appui arcanique ou une Tempête de Magie. (VDM 12 l.284, VDM 12 l.307, VDM 12 l.323)
 
 | Élémentaire | Composant | Raté, à ton Bonus de Force Mentale en mètres, toi compris |
 |---|---|---|
@@ -2350,28 +2350,28 @@ Nouveauté VDM : les **Rituels** sont des sorts puissants et complexes dont l'in
 | **Feu**, Jack des Cendres | Un énorme bûcher, alimenté tout du long | 4 États *En Flammes* |
 | **Bête**, le Prédateur sanglant | Un totem d'os et de peaux de huit gros animaux frais | 12 Dégâts, sans compter le cuir ni la fourrure |
 
-(VDM 12 l.286, VDM 12 l.290, VDM 12 l.307-309, VDM 12 l.317, VDM 12 l.327, VDM 12 l.333-335)
+(VDM 12 l.284, VDM 12 l.288, VDM 12 l.305, VDM 12 l.311, VDM 12 l.321, VDM 12 l.327)
 
-- **Sacrifice** : à chaque Round de Focalisation, Test de Résistance, ou 1 État *Exténué*. Intermédiaire (+0) pour la Mort, Accessible (+20) pour les deux autres. (VDM 12 l.288, VDM 12 l.315, VDM 12 l.331)
-- **Pour le contrôler** : Test opposé, ta Force Mentale contre sa Force. Raté, il attaque la créature la plus proche jusqu'à sa destruction. (VDM 12 l.297)
-- **Il vit** ton Bonus de Force Mentale en jours, le double dans une Saturation Extrême. Tu peux le renvoyer quand tu veux. (VDM 12 l.299, VDM 12 l.301)
+- **Sacrifice** : à chaque Round de Focalisation, Test de Résistance, ou 1 État *Exténué*. Intermédiaire (+0) pour la Mort, Accessible (+20) pour les deux autres. (VDM 12 l.286, VDM 12 l.309, VDM 12 l.325)
+- **Pour le contrôler** : Test opposé, ta Force Mentale contre sa Force. Raté, il attaque la créature la plus proche jusqu'à sa destruction. (VDM 12 l.295)
+- **Il vit** ton Bonus de Force Mentale en jours, le double dans une Saturation Extrême. Tu peux le renvoyer quand tu veux. (VDM 12 l.297, VDM 12 l.299)
 
 #### Les Rituels › Lier une bête monstrueuse
 
-**Elle te sert ton Bonus de Force Mentale en jours**, puis redevient elle-même, pleine de rancune. (VDM 12 l.374)
+**Elle te sert ton Bonus de Force Mentale en jours**, puis redevient elle-même, pleine de rancune. (VDM 12 l.364)
 
-- **Il faut** le crâne ou la peau d'une bête de son espèce, et son antre à moins de ta Force Mentale en mètres. (VDM 12 l.364, VDM 12 l.366)
-- **Pour la contrôler** : Test opposé de Force Mentale. Raté, elle t'attaque presque toujours. (VDM 12 l.372)
-- **Sacrifice** : à chaque Round de Focalisation, Test de Résistance Accessible (+20), ou 1 État *Exténué*. (VDM 12 l.368)
-- **Raté** : elle sent qu'on a voulu l'asservir, et se sent menacée. (VDM 12 l.370)
+- **Il faut** le crâne ou la peau d'une bête de son espèce, et son antre à moins de ta Force Mentale en mètres. (VDM 12 l.354, VDM 12 l.356)
+- **Pour la contrôler** : Test opposé de Force Mentale. Raté, elle t'attaque presque toujours. (VDM 12 l.362)
+- **Sacrifice** : à chaque Round de Focalisation, Test de Résistance Accessible (+20), ou 1 État *Exténué*. (VDM 12 l.358)
+- **Raté** : elle sent qu'on a voulu l'asservir, et se sent menacée. (VDM 12 l.360)
 
 #### Les Rituels › Matérialiser le marais-vivant
 
-**Une bête des marais se lève et t'obéit**, ton Bonus de Force Mentale en jours, le double dans une Saturation Extrême. Tu peux la renvoyer quand tu veux. (VDM 12 l.406)
+**Une bête des marais se lève et t'obéit**, ton Bonus de Force Mentale en jours, le double dans une Saturation Extrême. Tu peux la renvoyer quand tu veux. (VDM 12 l.394)
 
-- **Il faut** un cœur-de-pierre et de la matière organique, dans une Saturation Élevée, Extrême ou Corrompue, sur un Appui arcanique ou par une Tempête de Magie. (VDM 12 l.398, VDM 12 l.400)
-- **Sacrifice** : à chaque Round de Focalisation, Test de Résistance Accessible (+20), ou 1 point de Force ou d'Endurance perdu pour toujours, au hasard. (VDM 12 l.402)
-- **Raté** : tu gardes le cœur-de-pierre. (VDM 12 l.404)
+- **Il faut** un cœur-de-pierre et de la matière organique, dans une Saturation Élevée, Extrême ou Corrompue, sur un Appui arcanique ou par une Tempête de Magie. (VDM 12 l.386, VDM 12 l.388)
+- **Sacrifice** : à chaque Round de Focalisation, Test de Résistance Accessible (+20), ou 1 point de Force ou d'Endurance perdu pour toujours, au hasard. (VDM 12 l.390)
+- **Raté** : tu gardes le cœur-de-pierre. (VDM 12 l.392)
 
 ### Preuves
 
@@ -2397,8 +2397,8 @@ Liste des Rituels VDM (NI / Type / PX d'apprentissage lus dans chaque bloc de r�
 | Lier un esprit à une pierre de pouvoir | 32 | N'importe quel Domaine des Huit Vents | 600 | Lie un élémentaire mineur/esprit à une pierre de pouvoir. Jonction/Appui → NI ÷ 2. |
 | Matérialiser le marais-vivant | 40 | Mort, Vie, Ombres, Magie naturelle, Sorcellerie | 400 | Assemble une bête des marais (Fabriqué), vit BFM jours. |
 
-> **Verbatim NI variable** (VDM 12 l.360) : « **NI :** égal aux Points de Blessure de la Bête **Type :** Domaine de la Bête »
-> **Verbatim NI variable** (VDM 12 l.209) : « **NI :** Force Mentale de l'entité **Type :** Domaine de la Mort **PX d'apprentissage :** 400 »
+> **Verbatim NI variable** (VDM 12 l.350) : « **NI :** égal aux Points de Blessure de la Bête **Type :** Domaine de la Bête »
+> **Verbatim NI variable** (VDM 12 l.207) : « **NI :** Force Mentale de l'entité **Type :** Domaine de la Mort **PX d'apprentissage :** 400 »
 
 **Implémente :** [État calculé](../implemente.generated.md#4emagierituels-liste-vdm)
 
@@ -2408,31 +2408,31 @@ Liste des Rituels VDM (NI / Type / PX d'apprentissage lus dans chaque bloc de r�
 
 ## Créer un Fabriqué — profil & Traits de Fabriqué (VDM)
 
-**Sources RAW :** `VDM 12 l.86`, `l.105-108` (profil), `l.110`, `l.112`, `l.114` (titre), `l.116-135` (table)
+**Sources RAW :** `VDM 12 l.84`, `l.103-106` (profil), `l.108`, `l.110`, `l.112` (titre), `l.114-133` (table)
 
 ### Règle
 
 #### Fabriqués et élémentaires mineurs › Créer un Fabriqué
 
-**Donne vie à un corps que tu as construit** : automate, marionnette, armure vide, amas de chair. (VDM 12 l.86)
+**Donne vie à un corps que tu as construit** : automate, marionnette, armure vide, amas de chair. (VDM 12 l.84)
 
-- **Sacrifice** : à chaque Round de Focalisation, Test de Résistance Accessible (+20), ou 1 point de Force ou d'Endurance perdu pour toujours. (VDM 12 l.82)
+- **Sacrifice** : à chaque Round de Focalisation, Test de Résistance Accessible (+20), ou 1 point de Force ou d'Endurance perdu pour toujours. (VDM 12 l.80)
 
 | M | CC | CT | F | E | B |
 |---|---|---|---|---|---|
 | 4 | 25 | – | 45 | 45 | 32 |
 
-(VDM 12 l.107-108)
+(VDM 12 l.105-106)
 
 | I | Ag | Dex | Int | FM | Soc |
 |---|---|---|---|---|---|
 | 10 | 20 | 10 | – | – | – |
 
-(VDM 12 l.107-108)
+(VDM 12 l.105-106)
 
-**Traits** : *Arme* +8, *Fabriqué*, *Insensible à la douleur*, *Instable*, *Taille (Grande)*. (VDM 12 l.110)
+**Traits** : *Arme* +8, *Fabriqué*, *Insensible à la douleur*, *Instable*, *Taille (Grande)*. (VDM 12 l.108)
 
-**Ajoute des Traits** en montant le NI du Rituel : (VDM 12 l.112)
+**Ajoute des Traits** en montant le NI du Rituel : (VDM 12 l.110)
 
 | Trait | NI |
 |---|---|
@@ -2447,13 +2447,13 @@ Liste des Rituels VDM (NI / Type / PX d'apprentissage lus dans chaque bloc de r�
 | Taille Énorme | +60 |
 | Taille Monstrueuse | +120 |
 
-(VDM 12 l.118-135)
+(VDM 12 l.116-133)
 
 ### Preuves
 
 Le Rituel *Créer un Fabriqué* (NI 60, cf. liste) façonne un corps de matériaux bruts (automate de métal, marionnette, amas organique, armure vide…). Profil par défaut d'un Fabriqué :
 
-> **Verbatim** (VDM 12 l.86) : « Par défaut, un Fabriqué a le profil suivant : »
+> **Verbatim** (VDM 12 l.84) : « Par défaut, un Fabriqué a le profil suivant : »
 
 | M | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc | B |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
@@ -2463,7 +2463,7 @@ Le Rituel *Créer un Fabriqué* (NI 60, cf. liste) façonne un corps de matéria
 
 Ajouter des Traits de créature augmente le NI du Rituel (force/résistance plus faciles, manœuvrabilité plus difficile) :
 
-**Traits de Fabriqué (modificateur de NI, recopié verbatim VDM 12 l.116-135) :**
+**Traits de Fabriqué (modificateur de NI, recopié verbatim VDM 12 l.114-133) :**
 
 | Trait | NI |
 |---|---|
@@ -2486,7 +2486,7 @@ Ajouter des Traits de créature augmente le NI du Rituel (force/résistance plus
 | Taille (Monstrueuse) | +120 |
 | Vol (20) | +30 |
 
-> **Verbatim** (VDM 12 l.110) : « **Traits :** Arme +8, Fabriqué, Insensible à la douleur, Instable, Taille (Grande) »
+> **Verbatim** (VDM 12 l.108) : « **Traits :** Arme +8, Fabriqué, Insensible à la douleur, Instable, Taille (Grande) »
 
 **Voir aussi :** [Rituels — liste (VDM)](#rituels--liste-vdm), [Élémentaires mineurs (VDM)](#élémentaires-mineurs-vdm)
 
@@ -2494,19 +2494,19 @@ Ajouter des Traits de créature augmente le NI du Rituel (force/résistance plus
 
 ## Élémentaires mineurs (VDM)
 
-**Sources RAW :** `VDM 12 l.92`, `l.94`, `l.96`, `l.98`, `l.100`
+**Sources RAW :** `VDM 12 l.90`, `l.92`, `l.94`, `l.96`, `l.98`
 
 ### Règle
 
 #### Fabriqués et élémentaires mineurs › Invoquer un élémentaire mineur
 
-**Le même Rituel que pour un Fabriqué**, avec ces changements : (VDM 12 l.90)
+**Le même Rituel que pour un Fabriqué**, avec ces changements : (VDM 12 l.88)
 
-- **Le NI total est doublé**, mais il ne faut pas de corps. (VDM 12 l.92)
-- **Traits** : *Magique* et *Taille (Petite)*, avec *Empreint de Magie* pour le Vent qui l'a appelé. (VDM 12 l.94, VDM 12 l.96)
-- **Pour le contrôler** : Test opposé, ta Force Mentale contre sa Force. Raté, le MJ décide : il disparaît, attaque ou obéit au premier qui lui donne un ordre. (VDM 12 l.98)
-- **Il vit** ton Bonus de Force Mentale en jours, le double dans une Saturation Élevée ou Extrême. (VDM 12 l.100)
-- **Dans une pierre de pouvoir**, il ne vieillit plus. Libéré, il recommence. (VDM 12 l.102)
+- **Le NI total est doublé**, mais il ne faut pas de corps. (VDM 12 l.90)
+- **Traits** : *Magique* et *Taille (Petite)*, avec *Empreint de Magie* pour le Vent qui l'a appelé. (VDM 12 l.92, VDM 12 l.94)
+- **Pour le contrôler** : Test opposé, ta Force Mentale contre sa Force. Raté, le MJ décide : il disparaît, attaque ou obéit au premier qui lui donne un ordre. (VDM 12 l.96)
+- **Il vit** ton Bonus de Force Mentale en jours, le double dans une Saturation Élevée ou Extrême. (VDM 12 l.98)
+- **Dans une pierre de pouvoir**, il ne vieillit plus. Libéré, il recommence. (VDM 12 l.100)
 
 ### Preuves
 
@@ -2516,8 +2516,8 @@ Les élémentaires mineurs et esprits de la nature stupides sont considérés co
 - À la manifestation, l'invocateur fait un **Test opposé de Force Mentale/Force** pour le contrôler ; incontrôlés, ils réagissent au gré du MJ.
 - Ils vivent **(Bonus de Force Mentale) jours** ; en Saturation Élevée/Extrême, durée de vie **doublée**. Un élémentaire mineur peut être **lié à une pierre de pouvoir** (Rituel dédié) pour rester sur le plan matériel.
 
-> **Verbatim** (VDM 12 l.92) : « Si les élémentaires mineurs n'ont pas besoin d'occuper une enveloppe, les matérialiser demande plus de Magie. Le NI total est alors doublé. »
-> **Verbatim** (VDM 12 l.100) : « La créature vit un nombre de jours égal au Bonus de Force Mentale de l'invocateur. Tant que l'élémentaire mineur se trouve dans une zone de Saturation environnementale Élevée ou Extrême, sa durée de vie est doublée. »
+> **Verbatim** (VDM 12 l.90) : « Si les élémentaires mineurs n'ont pas besoin d'occuper une enveloppe, les matérialiser demande plus de Magie. Le NI total est alors doublé. »
+> **Verbatim** (VDM 12 l.98) : « La créature vit un nombre de jours égal au Bonus de Force Mentale de l'invocateur. Tant que l'élémentaire mineur se trouve dans une zone de Saturation environnementale Élevée ou Extrême, sa durée de vie est doublée. »
 
 **Voir aussi :** [Créer un Fabriqué (VDM)](#créer-un-fabriqué--profil--traits-de-fabriqué-vdm), [Rituels — liste (VDM)](#rituels--liste-vdm)
 
@@ -2525,21 +2525,21 @@ Les élémentaires mineurs et esprits de la nature stupides sont considérés co
 
 ## Créer un familier — Traits de familier (VDM)
 
-**Sources RAW :** `VDM 12 l.143`, `l.147`, `l.155`, `l.157`, `l.162` (titre), `l.164-175` (table) · `VDM 82 l.9`, `VDM 82 l.21`, `VDM 82 l.23-30` (table), `VDM 82 l.112-179` (apparences)
+**Sources RAW :** `VDM 12 l.141`, `l.145`, `l.153`, `l.155`, `l.160` (titre), `l.162-173` (table) · `VDM 82 l.9`, `VDM 82 l.21`, `VDM 82 l.23-30` (table), `VDM 82 l.112-179` (apparences)
 
 ### Règle
 
 #### En avoir un › Créer un familier
 
-1. **Prépare un réceptacle** : marionnette, chat, petit squelette, grimoire. Une simple idée peut servir, mais le NI double. (VDM 12 l.143)
-2. **Accomplis le Rituel** : NI 45, tout Domaine, 250 PX pour l'apprendre. (VDM 12 l.139, VDM 12 l.141)
-3. **Sacrifie pour toujours** 1 Point de Blessure, de Destin ou de Résilience, au choix. (VDM 12 l.147) <!-- 4e -->
-3. **Sacrifie pour toujours** 1 Point de Blessure ou de Destin, ou 1 point de ton maximum de Chance, au choix. (VDM 12 l.147) <!-- 5e -->
-4. **Raté** : le réceptacle est détruit. (VDM 12 l.149)
+1. **Prépare un réceptacle** : marionnette, chat, petit squelette, grimoire. Une simple idée peut servir, mais le NI double. (VDM 12 l.141)
+2. **Accomplis le Rituel** : NI 45, tout Domaine, 250 PX pour l'apprendre. (VDM 12 l.137, VDM 12 l.139)
+3. **Sacrifie pour toujours** 1 Point de Blessure, de Destin ou de Résilience, au choix. (VDM 12 l.145) <!-- 4e -->
+3. **Sacrifie pour toujours** 1 Point de Blessure ou de Destin, ou 1 point de ton maximum de Chance, au choix. (VDM 12 l.145) <!-- 5e -->
+4. **Raté** : le réceptacle est détruit. (VDM 12 l.147)
 
-**Un second familier** : NI 80, et 2 Points à sacrifier. (VDM 12 l.155)
+**Un second familier** : NI 80, et 2 Points à sacrifier. (VDM 12 l.153)
 
-**Sa forme change le NI.** Sans précision, il est humanoïde. (VDM 12 l.157, VDM 12 l.159)
+**Sa forme change le NI.** Sans précision, il est humanoïde. (VDM 12 l.155, VDM 12 l.157)
 
 | Il est, ou il a | NI |
 |---|---|
@@ -2554,18 +2554,18 @@ Les élémentaires mineurs et esprits de la nature stupides sont considérés co
 | Sans parole | −10 |
 | Taille (Minuscule) | −10 |
 
-(VDM 12 l.164-175)
+(VDM 12 l.162-173)
 
 ### Preuves
 
 Le Rituel *Créer un familier* (NI 45) imprègne un **réceptacle** (marionnette, chat, petit squelette, grimoire… ou une idée/concept — dans ce cas **NI doublé**) d'une part de l'essence du sorcier. On obtient un familier de **pouvoir**, de **sorts** ou de **combat** — ce sont des Personnages à part entière, obligés de protéger et obéir. **Sacrifice définitif** : au choix 1 Point de Blessure, de Destin ou de Résilience. Un **second familier** porte le NI à **80** et exige **2** de ces points.
 
-> **Verbatim** (VDM 12 l.147) : « Durant le Rituel, le lanceur de sorts doit définitivement abandonner au choix 1 Point de Blessure, de Destin ou de Résilience. »
-> **Verbatim** (VDM 12 l.155) : « Le NI passe à 80 et les Sacrifices exigent 2 Points de Blessure, de Destin ou de Résilience. »
+> **Verbatim** (VDM 12 l.145) : « Durant le Rituel, le lanceur de sorts doit définitivement abandonner au choix 1 Point de Blessure, de Destin ou de Résilience. »
+> **Verbatim** (VDM 12 l.153) : « Le NI passe à 80 et les Sacrifices exigent 2 Points de Blessure, de Destin ou de Résilience. »
 
 Changer la forme du familier modifie le NI :
 
-**Traits de familier (modificateur de NI, recopié verbatim VDM 12 l.164-175) :**
+**Traits de familier (modificateur de NI, recopié verbatim VDM 12 l.162-173) :**
 
 | Trait | NI |
 |---|---|
@@ -2593,7 +2593,7 @@ Changer la forme du familier modifie le NI :
 | Domaine de la Démonologie ou du Chaos | Entité démoniaque toute petite | Combat, pouvoir ou sorts |
 
 > **Verbatim** (`VDM 82 l.21`) : « Partez du principe qu'ils sont rarement plus grands qu'un chat domestique replet. Les familiers de combat sont un peu plus grands, approchant la taille d'un halfling. »
-> **Verbatim** (`VDM 12 l.157`) : « Par défaut, on suppose que les familiers ont une apparence humanoïde. »
+> **Verbatim** (`VDM 12 l.155`) : « Par défaut, on suppose que les familiers ont une apparence humanoïde. »
 
 **Apparences par Vent.** Ce défaut humanoïde est précisé par `VDM 82 l.112-179` (« Apparences des familiers ») : une forme décrite pour chacune des 24 cases 8 Vents (*Hysh*, *Chamon*, *Ghyran*, *Azyr*, *Ulgu*, *Shyish*, *Aqshy*, *Ghur*) × 3 catégories (combat, pouvoir, sorts) — ex. `VDM 82 l.159` (*Shyish*, combat) : « Un corbeau étrangement grand et puissant avec des yeux améthyste. » Les 24 descriptions vivent verbatim dans [`catalogue-creatures.md`](catalogue-creatures.md) (§ `[VDM 79] Créatures magiques`).
 
@@ -3248,18 +3248,18 @@ Table de synthèse des modificateurs (Incantation / Focalisation / Saturation) e
 | Sort de Contact en combat (Corps à corps Bagarre, Localisation du Projectile, bâton enchanté) | LDB 46 l.106-108 ; VDM 10 l.99-103 | OK — `engine/sortDeContact.ts`, `noyau/contactDuSort.ts` |
 | Attributs de Domaine — Bête (Peur 1 post-incantation) | LDB 48 l.7 | OK — `domainAfterCast` |
 | Attributs de Domaine — Cieux (bypass PA métal + AoE 2 m) | LDB 48 l.104-106 | OK — `domainMissileMods` / `effetsDesAttributs` |
-| Attributs de Domaine — Lumière (Aveuglé + frappe BInt vs Démons/Mort-vivants) | LDB 48 l.302 | OK — `effetsDesAttributs` |
-| Attributs de Domaine — Métal (bypass PA métal + bonus = PA ignorés) | LDB 48 l.399 | OK — `domainMissileMods` (bonusFromBypass) |
-| Attributs de Domaine — Mort (Exténué sur vivants, cap 1) | LDB 48 l.497 | OK — `effetsDesAttributs` |
-| Attributs de Domaine — Ombres (bypass tous PA non magiques) | LDB 48 l.584-588 | OK — `domainMissileMods` |
+| Attributs de Domaine — Lumière (Aveuglé + frappe BInt vs Démons/Mort-vivants) | LDB 48 l.300 | OK — `effetsDesAttributs` |
+| Attributs de Domaine — Métal (bypass PA métal + bonus = PA ignorés) | LDB 48 l.397 | OK — `domainMissileMods` (bonusFromBypass) |
+| Attributs de Domaine — Mort (Exténué sur vivants, cap 1) | LDB 48 l.495 | OK — `effetsDesAttributs` |
+| Attributs de Domaine — Ombres (bypass tous PA non magiques) | LDB 48 l.582-586 | OK — `domainMissileMods` |
 | ZdE = diamètre | LDB 47 l.28 | OK |
 | Surincantation — Sort (×initial Portée/ZdE/Durée/Cible, +2 DR/pas) | LDB 47 l.13-17 | OK — `engine/overcast.ts` |
 | Surincantation — Bénédiction (+6 m / +1 Cible / +6 Rounds FIXE, pas de ZdE) | LDB 41 l.21-27 | OK — `engine/overcast.ts` |
 | Surincantation — Miracle (×initial Portée/Durée/Cible, pas de ZdE, « Vous » non augmentable) | LDB 42 l.7-13 | OK — `engine/overcast.ts` |
-| Magie Noire / Dhar | LDB 45 l.107-111 | OK |
-| Malepierre | LDB 45 l.113-119 | OK |
+| Magie Noire / Dhar | LDB 45 l.93-97 | OK |
+| Malepierre | LDB 45 l.99-105 | OK |
 | Sorcellerie (corruption + Hémorragique + Imparfaite systématique) | LDB 49 l.5-7 | OK |
-| Magie Naturelle (composants obligatoires) | LDB 48 l.790-796 | OK |
+| Magie Naturelle (composants obligatoires) | LDB 48 l.788-794 | OK |
 | Magie de la Waaagh — foule, isolement, tableau d'Imparfaites | TT 11 l.21-23, l.61-84 | OK — `noyau/fouleDuDomaine.ts` |
 | Magie de la Waaagh — Domaines par peuple, objets des Chamans, champichaman, idoles | TT 11 l.25-57, l.86-120, l.272-294, l.440-444 | OK — `engine/relanceTenue.ts`, `engine/energieEtrangere.ts`, `noyau/magieDuLieu.ts` |
 | Magie de la Waaagh — les Sorts des deux Domaines | TT 11 l.126-268, l.300-438 | OK — `src/data/spells.json` |
@@ -4199,20 +4199,20 @@ Duration: Willpower Bonus Rounds : `TT 09 l.276`.
 
 ## Focaliser du Dhar et lieux du Chaos — EDOC 085-106
 
-**Source :** EDOC 098 l.48-55, EDOC 099 l.5, EDOC 100 l.5, EDOC 100 l.7, EDOC 101 l.5, EDOC 101 l.9-13
+**Source :** EDOC 098 l.46-53, EDOC 099 l.5, EDOC 100 l.5, EDOC 100 l.7, EDOC 101 l.5, EDOC 101 l.9-13
 
 ### Règle
 
 #### Focaliser du Dhar › Où le trouver
 
-**À côté d'une source, +1 à +3 DR** à tous les Tests de Focalisation (Dhar). Le MJ choisit selon sa puissance. (EDOC 098 l.48)
+**À côté d'une source, +1 à +3 DR** à tous les Tests de Focalisation (Dhar). Le MJ choisit selon sa puissance. (EDOC 098 l.46)
 
-- **De la malepierre.** (EDOC 098 l.50)
-- **Un sort** de Magie noire, des Skavens ou du Chaos. (EDOC 098 l.51)
-- **Un lieu sacré du Chaos** : temple, monolithe ou autre. (EDOC 098 l.52)
-- **Une pierre gardienne brisée**, ou la pierre d'une harde d'hommes-bêtes. (EDOC 098 l.53)
-- **Une créature ou un artefact** imprégné de *Dhar*. (EDOC 098 l.54)
-- **Un repaire** de Skavens, de nécromancien ou de vampire. (EDOC 098 l.55)
+- **De la malepierre.** (EDOC 098 l.48)
+- **Un sort** de Magie noire, des Skavens ou du Chaos. (EDOC 098 l.49)
+- **Un lieu sacré du Chaos** : temple, monolithe ou autre. (EDOC 098 l.50)
+- **Une pierre gardienne brisée**, ou la pierre d'une harde d'hommes-bêtes. (EDOC 098 l.51)
+- **Une créature ou un artefact** imprégné de *Dhar*. (EDOC 098 l.52)
+- **Un repaire** de Skavens, de nécromancien ou de vampire. (EDOC 098 l.53)
 
 #### Focaliser du Dhar › Lancer un sort avec
 
@@ -4237,19 +4237,19 @@ Duration: Willpower Bonus Rounds : `TT 09 l.276`.
 
 ### Preuves
 
-> « Voici une brève liste d'exemples de sources de *Dhar*, qui offrent généralement un Bonus de +1 à +3 DR (déterminé par le MJ) à tous les Tests de **Focalisation (***Dhar***)** à proximité, selon la puissance de la source. » — EDOC 098 l.48
+> « Voici une brève liste d'exemples de sources de *Dhar*, qui offrent généralement un Bonus de +1 à +3 DR (déterminé par le MJ) à tous les Tests de **Focalisation (***Dhar***)** à proximité, selon la puissance de la source. » — EDOC 098 l.46
 
-Malepierre : `EDOC 098 l.50`.
+Malepierre : `EDOC 098 l.48`.
 
-> « Sort de Magie noire, skaven ou Chaos » — EDOC 098 l.51
+> « Sort de Magie noire, skaven ou Chaos » — EDOC 098 l.49
 
-> « Temple, monolithe ou site sacré du Chaos » — EDOC 098 l.52
+> « Temple, monolithe ou site sacré du Chaos » — EDOC 098 l.50
 
-> « Pierre gardienne brisée (ou pierre des hardes des hommes bêtes) » — EDOC 098 l.53
+> « Pierre gardienne brisée (ou pierre des hardes des hommes bêtes) » — EDOC 098 l.51
 
-> « Créatures ou artefacts imprégnés de *Dhar* » — EDOC 098 l.54
+> « Créatures ou artefacts imprégnés de *Dhar* » — EDOC 098 l.52
 
-> « Repaire de skavens, de nécromancien ou de vampire » — EDOC 098 l.55
+> « Repaire de skavens, de nécromancien ou de vampire » — EDOC 098 l.53
 
 > « Certains sorciers méprisent les enseignements limités des Collèges de Magie. Au lieu d'utiliser un seul des Vents de Magie pour alimenter leurs Sorts, ils canalisent sauvagement tous les Vents de Magie disponibles en même temps, les fusionnant en des flux d'énergie corrosive extrêmement puissants et dangereux connus sous le nom de *Dhar*, également appelé Magie noire ou Vent noir de la Magie. Canaliser *Dhar* confère un pouvoir brut extraordinaire, mais si incroyablement dangereux, qu'utiliser son pouvoir est considéré comme hérétique, comme si cela revenait à traiter avec les Puissances de la Ruine. Les personnes reconnues coupables de cet usage sont systématiquement condamnées à la mort par le feu. » — EDOC 099 l.5
 

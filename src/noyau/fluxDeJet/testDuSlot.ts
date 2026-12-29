@@ -41,7 +41,7 @@ import { payeurHumain } from '../relanceImposee';
 // personne ne garantissait la cohérence avec le jet réellement posé.
 //
 // `spec.rolled` SEUL ne suffit pas — MESURÉ : la Résilience (LDB 17 l.68) et la décision de l'issue
-// (LDB 10 l.1016-1020) se jouent APRÈS un échec, et les trois verbes de renversement EXIGENT un jet
+// (LDB 10 l.1012-1016) se jouent APRÈS un échec, et les trois verbes de renversement EXIGENT un jet
 // posé (`spec.rolled`, ci-dessous). Un `passive = rolled` fermerait le cas nominal et tuerait le
 // renversement entier. C'est la POSSESSION qui tranche, pas la seule présence du dé.
 export const passive = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, slot: Slot, s: Jeu, get: Get<Jeu>, p: P) =>
@@ -68,7 +68,7 @@ export const sousLesPrises = <P extends PendingBase, Slot extends PendingBase, T
   return slot.avantageAchete ? avecLaSourceDuPorteur(porteur.id, sourceDeLAvantageAchete(cat), modificateur) : modificateur();
 };
 /** Joue `fn`, un jet du slot de `actor`, et rend son patch : le jet qu'il remplace rend le DR du Chef de guerre en vue qu'il
- *  avait pris, le neuf le prend à son tour s'il réussit (`chefDeGuerrePris`). LDB 10 l.1085 */
+ *  avait pris, le neuf le prend à son tour s'il réussit (`chefDeGuerrePris`). LDB 10 l.1081 */
 export const auChefDeGuerre = <Slot extends PendingBase>(get: Get, slot: Slot, actor: Combatant | undefined, fn: () => Partial<Slot> | null): Partial<Slot> | null => {
   const porteur = actor && porteurParId(get(), actor.id);
   if (!porteur) return fn();
@@ -157,7 +157,7 @@ export const verdictImpose = <P extends PendingBase, Slot extends PendingBase>(s
 /** Le jet du slot est imposé par le flux (`jetImpose`), ou son verdict (`verdictImpose`). */
 export const impose = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, slot: Slot, s: Jeu): boolean => verdictImpose(spec, slot, s) || !!spec.jetImpose?.(slot);
 /** Le slot est-il le jet d'un porteur qu'aucun siège humain ne tient, montré au lanceur du Sort qui peut le faire relancer ? Ses
- *  propres dépenses restent fermées. LDB 48 l.197 */
+ *  propres dépenses restent fermées. LDB 48 l.195 */
 export const jetDUnTiers = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, s: JeuLu, slot: Slot, p: P): boolean => {
   const id = spec.actor(s, slot, p)?.id;
   return id !== undefined && !tenuParUnHumain(s, id) && (!!slot.relanceImposee || !!payeurHumain(s, id));

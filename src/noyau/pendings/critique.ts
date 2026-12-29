@@ -32,7 +32,7 @@ export interface RevealEntry {
   actorId?: string;
   /** Arme employée (Coup Critique). */
   weapon?: string;
-  /** D'où naît la Blessure critique révélée (`estUnCoupCritique`) : titre, Seconde main (LDB 10 l.767-773). */
+  /** D'où naît la Blessure critique révélée (`estUnCoupCritique`) : titre, Seconde main (LDB 10 l.763-769). */
   origine?: OrigineCritique;
 }
 /** Ce qu'un porteur lié (`liesParLaCorruption`) doit à la source `origine` à l'instant `moment` : les Expositions qu'il en a
@@ -56,7 +56,7 @@ export interface CorruptionDue extends SuiteDeCorruption {
 /** L'illusion d'une Blessure critique, son Sort compris. RM 48 l.403-405 */
 export type IllusionDeCritique = NonNullable<Extract<GameOp, { op: 'blessureCritique' }>['illusoire']> & { sort: SortDeLIllusion };
 
-/** Ce que la règle qui impose une Blessure critique en dit. AA 85 l.56 ; AA 83 l.91 ; RM 48 l.403-405 */
+/** Ce que la règle qui impose une Blessure critique en dit. AA 85 l.56 ; AA 83 l.89 ; RM 48 l.403-405 */
 export type CritiqueVoulu = Pick<DeviationCtx, 'severite' | 'entree' | 'sansFracture'> & { illusion?: IllusionDeCritique };
 
 /** Une sévérité tirée deux fois : au choix, au choix entre le jet et ses chiffres inversés, ou imposée au plus bas.
@@ -80,13 +80,13 @@ export interface DeviationCtx {
   /** Ce que la règle qui impose la Blessure, ou l'arme qui l'inflige, ajoute au jet du Tableau des Critiques.
    *  AA 85 l.56 ; ADE II 21 l.147 */
   severite?: number;
-  /** La Blessure que la règle nomme, sans jet. AA 83 l.91 */
+  /** La Blessure que la règle nomme, sans jet. AA 83 l.89 */
   entree?: string;
   /** La Blessure ne brise aucun os. PDTC 27 l.113 */
   sansFracture?: true;
   /** Le coup qui porte le Critique, pour le marin d'un Critique de coque à l'Équipage (MDG 68 l.20). */
   coup?: CoupDeTouche;
-  /** Le sort lancé qui frappe, cause de la mort que la Blessure donne. VDM 63 l.271 */
+  /** Le sort lancé qui frappe, cause de la mort que la Blessure donne. VDM 63 l.267 */
   source?: EffectSource;
   /** Les Blessures du coup, que lit l'après d'un Critique. #316 */
   woundsDealt?: number;
@@ -177,7 +177,7 @@ export interface CritiqueSansTouche {
   attackerId?: string;
   weapon?: string;
   weaponObj?: Weapon;
-  /** Le sort lancé qui frappe. VDM 63 l.271 */
+  /** Le sort lancé qui frappe. VDM 63 l.267 */
   source?: EffectSource;
   /** Le jet qui cause le Critique. LDB 63 l.76 */
   roll: number;
@@ -233,7 +233,7 @@ export type PendingCritSeverity = {
   | { mode: 'self'; illusion?: IllusionDeCritique }
 );
 /**
- * LE REBOND d'un Projectile « Attaques en chaîne » (op `chain`, `LDB 47 l.340`) en DONNÉE (#1508) : ce
+ * LE REBOND d'un Projectile « Attaques en chaîne » (op `chain`, `LDB 47 l.338`) en DONNÉE (#1508) : ce
  * que l'appelant fera APRÈS la touche, porté PAR la touche. Une fenêtre ouverte sur la cible (sauvegarde
  * `LDB 85 l.98`, Déviation Critique `LDB 63 l.30`) l'emporte dans sa charge, et c'est la reprise qui le
  * JOUE — sur les PB que cette fenêtre vient de fixer, jamais sur ceux d'avant elle.
@@ -254,7 +254,7 @@ export interface RebondDeChaine {
   initialRange: number | null;
   /** La ligne droite du lanceur à la première cible, que suit un Projectile qui traverse (`chain.enLigne`). LDB 48 l.43 */
   ligne?: PartDeZone[];
-  /** Ce que la cible touchée doit vérifier pour que le Projectile la quitte. LDB 47 l.340 ; CRB 070 l.467 */
+  /** Ce que la cible touchée doit vérifier pour que le Projectile la quitte. LDB 47 l.338 ; CRB 070 l.467 */
   when: Condition;
   /** Ce que chaque saut ajoute aux Dégâts du précédent. CRB 070 l.467 */
   degatsParSaut?: number;
