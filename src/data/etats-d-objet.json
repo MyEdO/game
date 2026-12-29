@@ -125,6 +125,19 @@
     }
   },
   {
+    "id": "eteint",
+    "type": "etats-d-objet",
+    "label": "Éteint",
+    "passager": true,
+    "sansFlamme": true,
+    "source": {
+      "book": "guide-des-nains",
+      "page": 95,
+      "note": "DPG 25 l.83"
+    },
+    "maison": "Ce qui brûle sur une pièce d’armure s’éteint sans qu’on la quitte ; son porteur la rallume en une minute, que le livre ne chiffre pas. Valeur maison révisable (#6255)."
+  },
+  {
     "id": "degrade",
     "type": "etats-d-objet",
     "label": "Dégradé",
@@ -132,6 +145,85 @@
       "book": "indispensables-sorts-de-sullasara",
       "page": 7,
       "note": "ISS 10 l.35"
+    }
+  },
+  {
+    "id": "receptacle",
+    "type": "etats-d-objet",
+    "label": "Réceptacle",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 81,
+      "note": "HEPG 37 l.13"
+    }
+  },
+  {
+    "id": "habite",
+    "type": "etats-d-objet",
+    "label": "Habité",
+    "empeche": [
+      "gate",
+      "sain",
+      "conserve",
+      "epice"
+    ],
+    "maison": "Le livre ne dit pas ce que devient l’esprit d’une plante qui s’altère : habitée, elle garde son esprit et ne prend plus d’autre état. Valeur maison révisable (#6255).",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 81,
+      "note": "HEPG 37 l.13"
+    },
+    "alsoIn": [
+      {
+        "book": "vents-de-la-magie",
+        "page": 33,
+        "note": "VDM 02 l.746"
+      }
+    ]
+  },
+  {
+    "id": "nourrissant",
+    "type": "etats-d-objet",
+    "label": "Nourrissant",
+    "repas": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "delayed",
+            "afterDays": 1,
+            "ops": [
+              {
+                "op": "nourrir"
+              }
+            ]
+          },
+          {
+            "op": "delayed",
+            "afterDays": 2,
+            "ops": [
+              {
+                "op": "nourrir"
+              }
+            ]
+          },
+          {
+            "op": "delayed",
+            "afterDays": 3,
+            "ops": [
+              {
+                "op": "nourrir"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 88,
+      "note": "DSLF 079 l.25"
     }
   }
 ]

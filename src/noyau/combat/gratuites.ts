@@ -1,3 +1,4 @@
+import { echelleDesDeplacementsSubis } from '../../engine/trauma';
 import { traitsPortes } from '../../engine/talentsPossedes';
 import { nomDe } from '../../engine/nom';
 import { maxBy } from '../../engine/pick';
@@ -190,6 +191,20 @@ export function poursuivreLesFrappes(get: Get, set: SetFn, file: FileDeFrappes):
     if (coupEnCours(get()) || comptePorteursDeSuite(get()) > avant) { confier(file.frappes.slice(i + 1)); return; }
   }
   jouerLesClotures(get, set, file.fin);
+}
+
+/** Joue l'attaque gratuite du début du Round (`onRoundStart`) de chaque combattant debout qu'un effet en dote, hors de l'ordre du
+ *  Tour : ses cibles sont les adversaires que son arme atteint. AA 06 l.525 */
+export function jouerLesAttaquesDuDebutDeRound(get: Get, set: SetFn): void {
+  const { battle, campaignNarratif, catalogue: cat } = get();
+  const debout = (battle?.combatants ?? []).filter((c) => !isOutOfAction(c, cat));
+  const frappes = debout.flatMap((c) => freeAttackSourcesOf(c, objetDuNarratif(campaignNarratif, cat), undefined, cat).flatMap((src) => src.effects.flatMap((eff): FileDeFrappes['frappes'] => {
+    if (eff.trigger !== 'onRoundStart' || !flowHasFreeAttack(eff.flow)) return [];
+    const frappe = { frappeurId: c.id, cle: src.key, label: src.label, flow: eff.flow, ...(eff.source ? { source: eff.source } : {}) };
+    const cibles = corpsAPortee(get, c, { ...frappe, cibles: [] }, debout.filter((x) => campOf(x) !== campOf(c) && !isInanimate(x)));
+    return cibles.length ? [{ ...frappe, cibles: cibles.map((x) => x.id) }] : [];
+  })));
+  if (frappes.length) poursuivreLesFrappes(get, set, { frappes, fin: [] });
 }
 
 /**
@@ -449,8 +464,9 @@ function entrainerLaProie(get: Get, set: SetFn, attacker: Combatant, tgt: Combat
   const b = get().battle!;
   const cat = get().catalogue;
   const proie = corpsQuiRecule(b.combatants, tgt);
-  if (!proie?.pos || !attacker.pos || sizeGap(attacker.size, tgt.size, cat) <= 0) return { lignes: [], attend: false };
-  const r = pullToward(get().scene!, attacker.pos, proie.pos, distanceEntre(echelleDe(get().scene), attacker.pos, proie.pos), moveEnv(get().scene, b, proie, cat), cat);
+  const subi = proie ? echelleDesDeplacementsSubis(proie, cat) : 0;
+  if (!subi || !proie?.pos || !attacker.pos || sizeGap(attacker.size, tgt.size, cat) <= 0) return { lignes: [], attend: false };
+  const r = pullToward(get().scene!, attacker.pos, proie.pos, Math.floor(distanceEntre(echelleDe(get().scene), attacker.pos, proie.pos) * subi), moveEnv(get().scene, b, proie, cat), cat);
   if (r.pulled <= 0) return { lignes: [], attend: false };
   const { bouge, attend } = poserLeRecul(get, set, tgt, r);
   if (!bouge) return { lignes: [], attend };
@@ -611,7 +627,7 @@ export function declarerLaCharge(get: Get, set: SetFn, chargeur: Combatant, cibl
     chargeur.chargeAvecAvantage = true;
   }
   chargeur.chargedThisTurn = true;
-  const geste = evDuGeste('charge', { id: chargeur.id, nom: nomDe(chargeur) }, { verbe: 'joue', entite: { kind: 'action', id: 'charge' }, cible: { id: cible.id, nom: nomDe(cible) } });
+  const geste = evDuGeste('charge', { id: chargeur.id, nom: nomDe(chargeur) }, { verbe: 'charger', cible: { id: cible.id, nom: nomDe(cible) } }, { kind: 'action', id: 'charge' });
   journaliser(get, set, [], 'information', { extra: [geste, ...(gain ? [ev('detail', entreeDeFait(chargeur, gain), chargeur.id)] : [])] });
   const trebuche = courirDansLeNoir(get, set, chargeur);
   return subirLaCharge(get, set, cible, chargeur) || trebuche;

@@ -27,7 +27,7 @@ import { hommesDeMain, pretsAuCombat } from './semaineDeScene';
 export interface VueDuBilan { bilan: BilanDeLaSemaine; route?: BilanDeLaRoute; mots?: Partial<Record<'titre' | 'lundi' | 'ailleurs', string>>; journal: OutilDeScene; suite: OutilDeScene; refus: string | null }
 
 const MOTS = {
-  titre: 'La semaine a passé', route: 'En chemin', lieutenants: 'Vos lieutenants', bande: 'Votre bande', voyageurs: 'Comment vous arrivez', hommes: 'Vos hommes de main', betes: 'Vos bêtes', calme: 'Rien à signaler.', quartiers: 'Vos quartiers', comptes: 'Vos comptes', lundi: 'En bourse lundi', reste: 'Il vous reste', ailleurs: 'Ailleurs dans la cité', blessures: 'Blessures', depenser: 'Dépenser', px: 'PX',
+  titre: 'La semaine a passé', route: 'En chemin', lieutenants: 'Vos lieutenants', bande: 'Votre bande', voyageurs: 'Comment vous arrivez', hommes: 'Vos hommes de main', betes: 'Vos bêtes', calme: 'Rien à signaler.', quartiers: 'Vos quartiers', comptes: 'Vos comptes', lundi: 'En bourse lundi', reste: 'Il vous reste', ailleurs: 'Ailleurs dans la cité', auLoin: 'Pendant ce temps', blessures: 'Blessures', depenser: 'Dépenser', px: 'PX',
 };
 /** Au-delà, une carte compte ses hommes au lieu de les nommer. */
 const NOMMES = 3;
@@ -56,7 +56,7 @@ export function bilanDeScene({ bilan, route, mots, journal, suite, refus }: VueD
       { nom: MOTS.reste, montant: comptes.reste, ton: 'reste' },
     ])}${
       quartiers.length ? `<h3>${MOTS.quartiers}</h3>${quartiers.map((q) => ligneDeScene({ nom: q.nom, precision: q.lignes.join(' · ') })).join('')}` : ''}${
-      ailleurs.length ? `<h3>${dits.ailleurs}</h3>${ailleurs.map((x) => ligneDeScene({ nom: x })).join('')}` : ''}` }, d)}
+      ailleurs.length ? `<h3>${route ? MOTS.auLoin : dits.ailleurs}</h3>${ailleurs.map((x) => ligneDeScene({ nom: x })).join('')}` : ''}` }, d)}
       <div class="gs-pret">${pretsAuCombat(prets, membres) ? `<p>${esc(pretsAuCombat(prets, membres))}</p>` : ''}${appelDeScene(suite)}</div></div>`,
   });
 }

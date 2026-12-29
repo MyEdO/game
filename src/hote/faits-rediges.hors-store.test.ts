@@ -114,7 +114,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
   });
 
   it.each<[string, Catalogue, string[]]>([
-    ['au cœur 5e, l’Élan', catalogueDuJeu5e(), ['Cobaye gagne 1 Élan.', 'Cobaye perd tout son Élan.']],
+    ['au cœur 5e, l’Élan', catalogueDuJeu5e(), ['Cobaye gagne l’Élan.', 'Cobaye perd l’Élan.']],
     ['au cœur 4e, l’Avantage', catalogueDuBanc(), ['Cobaye gagne 1 Avantage.', 'Cobaye perd tous ses Avantages.']],
   ])('le fait d’élan se rédige dans l’unité que le noyau lui pose, %s (CRB 037 l.11)', (_nom, cat, phrases) => {
     const c = combattantDeTest({ id: 'h', label: 'Cobaye' });

@@ -173,7 +173,7 @@ export const mer = {
   'tp.campPass': 'Renoncer aux DR restants',
   'tp.roleAuMieux': 'Choix automatique : {activite}',
   'tp.roleAuMieuxAJeun': 'Choix automatique : {activite}, ou {fourrage} si les vivres manquent',
-  'tp.roleSans': 'Aucun rôle',
+  'tp.roleSans': 'Se contente de marcher',
   'tp.supplementChoix': 'Temps libre · {name} · Activité de voyage supplémentaire',
   'tp.postePrecise': '{activite} : {precision}',
   'tp.enjeuDePrise': '{gibier} : une prise au moins, une par {jours} j de nourriture que vaut le Test. Rien au pot commun.',

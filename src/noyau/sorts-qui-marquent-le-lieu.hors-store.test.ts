@@ -4,17 +4,24 @@
  */
 import { describe, expect, it } from 'vitest';
 import { draineCascade } from './cascade.testkit';
+import { openCombatEndCascade } from './combat/finDeCombat';
+import { fireTurnStartTriggers } from './combat/turnHooks';
 import { lesDesA } from './battleRng.testkit';
 import { transmettreLObjet } from './partyFlow';
 import { butinDesVaincus, livrerLeButin } from './effets/butin';
 import { marqueDuDeclencheur } from './monde/decouvertePorteSecrete';
-import { tileAt, type Scene } from './monde/scene';
+import { leFeuBrule, poserLesFeux, tileAt, type Scene } from './monde/scene';
 import { auCombat, CAT, poserUnDecor } from './optionsDeSurincantation.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import { E, lancer, passerLeRound, RATE, REUSSIT, scene, type Combat } from './sortJoue.testkit';
+import { E, jouerLeGeste, lancer, passerLeRound, RATE, REUSSIT, scene, zones, type Combat } from './sortJoue.testkit';
 import { franchirLeRound } from './ouvertureDuTour.testkit';
 import { echecsDExpositionPoses } from '../engine/exposure';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { COND, stacks } from '../engine/conditions';
+import { accorderLesSols } from './combat/coup';
+import { structureCombatant } from '../engine/structures';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { cat, finDuRound, lancer as lancerEn, loin, lu, mage, mener, ouvrir, pion } from './sortsJoues.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { Combatant, ItemInstance } from '../engine/types';
 
@@ -62,6 +69,72 @@ describe('Purification (LDB 48 l.296)', () => {
     expect(dure()).toBe(true);
     lesDesA(de, de, () => { franchirLeRound(c.banc, c.banc.getState().battle!.order); draineCascade(c.banc.getState, 40, undefined, (e) => (e.kind === 'sortProlongeChoix' ? 'oui' : undefined)); });
     expect(dure()).toBe(tenue);
+  });
+});
+
+describe('Purge, au cœur 5e (CRB 071 l.209-213)', () => {
+  it('consume l’Influence corruptrice, et sa demi-heure tenue épuise le lanceur qui rate son Test, puis cesse', () => {
+    const b = ouvrir('5e', [mage({ characteristics: { 'force-mentale': 80 } as never }), pion('e', 'ennemi', 12, { items: [objet('corde', 'mineure', { qualities: [{ id: 'malepierre' }] })] }), loin()]);
+    lancerEn(b, 'purification', { sur: ['e'], centre: { x: 12, y: 5 } });
+    for (let i = 0; i < 2; i++) finDuRound(b, { de: 99 });
+    expect(lu(b, 'e').items![0].destroyed).toBe(true);
+    const tenue = () => lu(b, 'mage').activeEffects?.find((e) => e.sourceSpellId === 'purification');
+    const extenue = () => stacks(lu(b, 'mage'), COND.extenue, b.getState().catalogue);
+    tenue()!.duration = { scale: 'permanent' };
+    for (let i = 2; i < 29; i++) finDuRound(b, { de: 99 });
+    expect([extenue(), !!tenue()]).toEqual([0, true]);
+    finDuRound(b, { de: 99 });
+    expect([extenue(), !!tenue()]).toEqual([1, false]);
+  });
+});
+
+describe('Forteresse de Hotek (HEPG 45 l.217)', () => {
+  const porte = (id: string, x: number): Combatant => ({ ...structureCombatant(entreeDe('structures', id, CAT)!, `p${x}`, CAT), pos: { x, y: 5 }, structureEdge: { x, y: 5, side: 'E', z: 0 } });
+  const murs = [[8, 'porte'], [9, 'porte-blindee'], [15, 'porte']].map(([x, structure]) => ({ x, y: 5, side: 'E', door: true, structure })) as unknown as Scene['walls'];
+  const forge = (choix: string, ...autres: Combatant[]) => {
+    const deux = choix.includes('-et-');
+    const b = ouvrir('5e', [mage(deux ? { jauges: { yenlui: { score: 1 } }, sequelles: [{ id: 'cecite' }] } as never : {}), ...autres, loin()], true, { walls: choix === 'portes-renforcees' ? murs : [] });
+    lancerEn(b, 'forteresse-de-hotek', { sur: [], centre: { x: 9, y: 5 }, ...(deux ? { prises: [choix] } : { choix }) });
+    return b;
+  };
+
+  it('la barrière de flammes brûle qui en passe le bord, pour entrer comme pour sortir', () => {
+    const b = forge('barriere-de-flammes', pion('e', 'ennemi', 9));
+    const brule = () => lu(b, 'e').wounds.max - lu(b, 'e').wounds.current;
+    expect(brule()).toBe(0);
+    mener(b, 'e', 14, 99);
+    const sortie = brule();
+    expect([sortie > 0, stacks(lu(b, 'e'), COND.enFlammes, cat(b))]).toEqual([true, 1]);
+    mener(b, 'e', 10, 99);
+    expect(brule()).toBeGreaterThan(sortie);
+  });
+
+  it('la garde métallique fond un objet de métal de qui passe, sans toucher l’allié', () => {
+    const armure = () => ({ items: [objet('plastron', 'fer', { equipped: true })] });
+    const b = forge('garde-metallique', pion('e', 'ennemi', 14, armure()), pion('ami', 'heros', 15, armure()));
+    mener(b, 'ami', 10, 99);
+    mener(b, 'e', 9, 99);
+    const plastron = (id: string) => lu(b, id).items?.some((i) => i.trappingId === 'plastron' && !i.destroyed);
+    expect([plastron('e'), plastron('ami')]).toEqual([false, true]);
+  });
+
+  it('à +2 DR, la barrière brûle l’allié comme l’ennemi, la garde métallique ne fond que l’armure de l’ennemi', () => {
+    const armure = () => ({ items: [objet('plastron', 'fer', { equipped: true })] });
+    const b = forge('barriere-de-flammes-et-garde-metallique', pion('e', 'ennemi', 14, armure()), pion('ami', 'heros', 15, armure()));
+    mener(b, 'ami', 10, 99);
+    mener(b, 'e', 9, 99);
+    const subi = (id: string) => [stacks(lu(b, id), COND.enFlammes, cat(b)) > 0, !!lu(b, id).items?.some((i) => i.trappingId === 'plastron' && !i.destroyed)];
+    expect([subi('e'), subi('ami')]).toEqual([[true, false], [true, true]]);
+  });
+
+  it('la porte devient blindée, la blindée porte de ville, celle du dehors reste ; les Blessures perdues demeurent', () => {
+    const abimee = porte('porte', 8);
+    abimee.wounds.current -= 3;
+    const b = forge('portes-renforcees', abimee, porte('porte-blindee', 9), porte('porte', 15));
+    expect(['p8', 'p9', 'p15'].map((id) => [lu(b, id).creatureId, lu(b, id).wounds.current])).toEqual([['porte-blindee', 12], ['porte-de-ville', 30], ['porte', 8]]);
+    b.setState((s) => ({ battle: { ...s.battle!, zones: [] } }));
+    accorderLesSols(b.getState, b.setState);
+    expect(['p8', 'p9'].map((id) => [lu(b, id).creatureId, lu(b, id).wounds.current])).toEqual([['porte', 5], ['porte-blindee', 15]]);
   });
 });
 
@@ -113,6 +186,18 @@ describe('Orbe de Hysh (VDM 04 l.507)', () => {
     return c;
   };
   const porter = (c: Combat) => { const { x } = ou(c); donnerUnTourNeuf(c.banc, 'l'); c.banc.getState().jouerLeGesteOffert('l', 'spells/orbe-de-hysh', 'objet'); draineCascade(c.banc.getState, 20, undefined, () => 'est'); return ou(c).x - x; };
+  it.each([[true, 'accessible'], [false, 'intermediaire']] as const)('l’orbe (%s) contient la malepierre : le Test qu’elle impose est %s (VDM 04 l.511)', (tenue, difficulte) => {
+    const c = auBonus(4, E('e', 15));
+    poserUnDecor(c.banc, 'objet', 'bloc-de-malepierre');
+    c.banc.setState({ objetsAuSol: { objet: [objet('corde', 'x', { enc: 3 })] } });
+    if (tenue) lancer(c, 'orbe-de-hysh', { cible: 'objet', sl: 2 });
+    const x = c.qui('l');
+    c.banc.setState((s) => ({ scene: { ...s.scene!, entities: s.scene!.entities.map((d) => ({ ...d, pos: { ...x.pos! } })) } }));
+    fireTurnStartTriggers(c.banc.getState, c.banc.setState, x);
+    openCombatEndCascade(c.banc.getState, c.banc.setState, 'victoire');
+    const tests = (c.banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'expositionALaCorruption');
+    expect(tests.map((s) => s.difficulty ?? s.participants?.map((p) => p.difficulty))).toEqual([[difficulte]]);
+  });
   it('porte l’objet du Bonus de Force Mentale en mètres, chaque Round où on le demande', () => {
     const c = lever('caisse');
     const premier = porter(c);
@@ -151,5 +236,27 @@ describe('Membre flétri, la malédiction du pilleur de tombe (VDM 09 l.416)', (
     setState({ battle: null, mode: 'exploration' });
     lesDesA(1, 1, () => { transmettreLObjet(getState, setState, 'a', 'l'); draineCascade(getState, 20); });
     expect([getState().party.find((x) => x.id === 'l')!].map((h) => [h.items?.some((i) => i.uid === 'a'), maudits(h)])).toEqual([[true, 1]]);
+  });
+});
+
+describe('Haute Magie (HEPG 45 l.125-137 ; HEPG 47 l.87)', () => {
+  it('Rage de Vaul allume ce qui brûle dans son rayon, pas au-delà, et épargne son lanceur', () => {
+    const c = auBonus(8, E('e', 5), E('loin', 25));
+    for (const [id, x] of [['pres', 5], ['hors', 20]] as const) {
+      poserUnDecor(c.banc, id, 'brasero');
+      c.banc.setState((s) => ({ scene: { ...s.scene!, entities: s.scene!.entities.map((d) => (d.id === id ? { ...d, pos: { x, y: 4 } } : d)) } }));
+    }
+    c.banc.setState((s) => ({ scene: poserLesFeux(s.scene!, ['pres', 'hors'], false) }));
+    lancer(c, 'rage-de-vaul', { en: { x: 5, y: 4 } });
+    const brule = (id: string) => leFeuBrule(c.banc.getState().scene!, id);
+    expect([brule('pres'), brule('hors'), stacks(c.qui('l'), COND.enFlammes, CAT)]).toEqual([true, false, 0]);
+  });
+
+  it('Stylet divin : les caractères tracés brillent comme une chandelle, Bonus de Force Mentale heures', () => {
+    const c = auBonus(4, E('loin', 25));
+    lancer(c, 'stylet-divin');
+    jouerLeGeste(c, 'stylet-divin');
+    expect(zones(c)).toEqual([expect.objectContaining({ lumiere: expect.objectContaining({ radiusM: 10, tone: 'chandelle' }) })]);
+    expect(zones(c)[0].duration).toMatchObject({ scale: 'rounds', left: 4 * 60 });
   });
 });

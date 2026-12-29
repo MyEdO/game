@@ -268,12 +268,13 @@ function jouerLaFuite(get: Get, set: Set, { moverId, foeId, issue }: Extract<Clo
 function frapperDansLeDos(get: Get, set: Set, passe: LaissezPasser, mover: Combatant, foe: Combatant): void {
   const { catalogue: cat } = get();
   const weapon = backstabWeapon(foe, cat);
-  const { mods, modsDR, sources } = compositionDuCoupDansLeDos(foe, cat);
+  const composition = compositionDuCoupDansLeDos(foe, mover, weapon, cat);
+  const { mods, modsDR, sources } = composition;
   const etape = monoStep({
     id: idDansLaSequence(get, 'coup-dans-le-dos', 'combat'), kind: 'coupDansLeDos', icon: 'melee/fuir', label: t('step.fuite'), actor: foe, difficulty: 'intermediaire',
     teste: designeGaranti(attackTestOf(foe, weapon, 'melee', { cat }), foe.id),
     ligne: { combat: { kind: 'melee', weapon }, surLaCible: mods, surLeDR: modsDR, sources, plafond: 'difficultes' },
-    stake: stakeRef('flux', 'desengagement-fuir', undefined, cat), meta: { passe, choiceTargetId: mover.id, jetAuCoup: true },
+    stake: stakeRef('flux', 'desengagement-fuir', undefined, cat), meta: { passe, choiceTargetId: mover.id, jetAuCoup: true, compoDuCoup: composeAttack(composition, cat) },
   }, cat);
   if (etape) openSequence(get, set, { title: t('step.seDesengager'), icon: ICONE, purpose: 'combat', steps: [etape] });
 }
@@ -286,7 +287,7 @@ function porterLeCoupDansLeDos(get: Get, set: Set, step: CascadeStep, jet: TestR
   const acted = garanti(get().battle, step.id, 'combat de la Fuite').acted;
   journaliser(get, set, [], 'information', { extra: [evDeRupture(mover, foe, { voie: 'fuite' })] });
   const weapon = backstabWeapon(foe, cat);
-  const coup = rederivePassiveAttack(foe, mover, weapon, jet, 'melee', { catalogue: cat }, undefined, false, composeAttack(compositionDuCoupDansLeDos(foe, cat), cat), { gratuite: true });
+  const coup = rederivePassiveAttack(foe, mover, weapon, jet, 'melee', { catalogue: cat }, undefined, false, garanti(step.meta?.compoDuCoup, step.id, 'composition du coup dans le dos'), { gratuite: true });
   const suspendu = applyAttackResult(get, set, foe, mover, weapon, coup, {
     suite: { passe: garanti(step.meta?.passe, step.id, 'laissez-passer du coup dans le dos'), restitution: { prevActed: acted }, manoeuvre: { id: 'dos' }, enchainement: { mode: 'balayage', wasChain: false } },
   });

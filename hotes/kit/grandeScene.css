@@ -223,7 +223,7 @@
 .gs-creation .gs-formulaire label { font-size: var(--mot); }
 .gs-creation .gs-formulaire input { min-height: 44px; font-size: var(--texte); }
 /* derrière une fenêtre, le lieu assombri ; la page de la compagnie, ses membres debout */
-.grande-scene.sous-fenetre > .gs-ombre { background: rgba(var(--gs-fond), .55); }
+.grande-scene.sous-fenetre > .gs-ombre { background: rgba(var(--gs-fond), .8); }
 .grande-scene.en-fond > .gs-champ { cursor: default; pointer-events: none; }
 .grande-scene:is(.en-fond, .sous-fenetre) :is(.gs-sorties, .gs-noms) { display: none; }
 .grande-scene.en-fond > .gs-ombre { background: linear-gradient(90deg, rgba(var(--gs-fond), .8), rgba(var(--gs-fond), .7) 40%, rgba(var(--gs-fond), .86)); }

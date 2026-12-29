@@ -19,7 +19,7 @@ import { HAUTEUR_D_ARETE, TH, TW } from '../geometry/iso';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { listeEt, t } from '../i18n';
-import { texteDeLaRevelation } from './journal';
+import { texteDeLaRevelation } from './journalDesRevelations';
 import { versionDeLaBibliotheque } from '../data/versionDataset';
 import type { PlayerText } from '../i18n/playerText';
 import { avecSigne } from '../lib/avecSigne';
@@ -106,6 +106,8 @@ import {
   marcheEnVue,
   siteEnVue,
   catalogueDu,
+  chancesDeLaLigne,
+  ligneDeLApercu,
   estDetention,
   libreAuTerme,
   fromBrass,
@@ -1344,7 +1346,7 @@ export function motsDuCombattant(etat: EtatPourLaProjection, id: string, vise: b
   return [
     nom,
     ...(c.wounds.max > 0 ? [`${t('ecran.jauge.blessures')} ${t('ecran.jauge', { courant: Math.max(0, c.wounds.current), max: c.wounds.max })}`] : []),
-    ...(attaque?.inRange && !attaque.blocked ? [t('ecran.combat.toucher', { cible: attaque.target }), `${t('ecran.degats')} ${avecSigne(attaque.dmg)}`] : []),
+    ...(attaque?.inRange && !attaque.blocked ? [t('ecran.combat.toucher', { chances: chancesDeLaLigne(ligneDeLApercu(attaque, catalogueDu(etat)), catalogueDu(etat))! }), `${t('ecran.degats')} ${avecSigne(attaque.dmg)}`] : []),
   ].join(t('ecran.separateur'));
 }
 

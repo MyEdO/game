@@ -34,6 +34,7 @@ import { alliesSansBouclier, payerLaReaction, prixDeLaReaction } from '../porteB
 import { bouclierUtilisable } from '../../../engine/items/lots';
 import type { EntreeDuJournal } from '../../../engine/journal';
 import { emitCombatEvent } from '../../combatEvents';
+import { refusDeTransmettreLElan } from '../../refusDuTour';
 
 /** Les gestes portés sur le moral et l'entraide : Momentum, encouragement, intimidation, protection. */
 export function gestesDuMeneur(get: Get, set: Set) {
@@ -46,7 +47,7 @@ export function gestesDuMeneur(get: Get, set: Set) {
       if (!battle || battle.over) return;
       const active = activeCombatant(battle);
       const cat = get().catalogue;
-      if (!active || spendableAdvantage(battle, active) <= 0) return;
+      if (!active || refusDeTransmettreLElan(battle, active, get().catalogue)) return;
       const duLDB = regleDElanJoue('commandementDuLDB', cat);
       if (duLDB && (battle.acted || !canTakeAction(active, cat))) return;
       const allie = alliesAPorteeDeVoix(get().scene, active, battle.combatants).find((c) => c.id === allieId);
@@ -119,7 +120,7 @@ export function gestesDuMeneur(get: Get, set: Set) {
       const battle = get().battle;
       if (!battle || battle.over) return;
       const active = activeCombatant(battle);
-      if (!active || spendableAdvantage(battle, active) <= 0) return;
+      if (!active || refusDeTransmettreLElan(battle, active, get().catalogue)) return;
       const allies = alliesDuRang(get().scene, battle, active, get().catalogue);
       if (!allies.length) return;
       const don = cederLeMomentum(get, active, allies);

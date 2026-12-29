@@ -21,7 +21,7 @@ import { mostArmedSide } from '../monde/shipBattery';
 import { gaterLaPoudreAuDebutDuCombat, piecesQuiTirent, stampEnvWeatherAtCombatStart, startleOnStormAtCombatStart } from './meteo';
 import { headingToBear } from '../monde/fireArc';
 import { ev, evDuGeste, evLines, prolonger } from '../combatLog';
-import { nomDe } from '../../engine/nom';
+import { distinguerLesHomonymes, nomDe } from '../../engine/nom';
 import type { PendingCascade } from '../pendings/cascade';
 import { idDeLaStructure, isInanimate, structureCombatant } from '../../engine/structures';
 import { combatOrder } from '../combatSetup';
@@ -32,7 +32,7 @@ import { jaugesTenues } from '../../engine/jauges';
 import { emitCombatEvent } from '../combatEvents';
 import { isOutOfAction } from '../../engine/conditions';
 import { type Catalogue, entreeDe, regleActive } from '../../data/schemas/catalogue/catalogue';
-import { fireRoundStartTriggers, tirerLesVents } from './roundHooks';
+import { fireRoundStartTriggers, tirerLesVents, tirerLeFlux } from './roundHooks';
 import { applySurprise } from './protection';
 import { bornerLaSequenceOuverte, suspendActiveCascade } from '../cascade';
 import { enterRoundStartPause } from './passageDuTour';
@@ -67,8 +67,7 @@ import { poserLesGrappins } from '../grappins';
 import { type AdversaireDuCombat, effectifDeLaCompagnie, possessionLaOuEstLeGroupe, rixeEnCours } from '../compagnies';
 import { machinesDe } from '../monde/machinesDeSiege';
 import { siegeEmplacementEntity } from '../monde/siegeEmplacement';
-import { ficheDEntite, ficheDuPnjDeScene, ficheExigeeDuPnjDeScene, individuDeRace } from '../monde/sceneNpc';
-import { nomLibre } from '../../lib/numerote';
+import { ficheDEntite, ficheDuPnjDeScene, ficheExigeeDuPnjDeScene } from '../monde/sceneNpc';
 import { sourceSansDe } from '../rollSeam';
 import { accueilDuGroupe } from '../accueil';
 import { estLeNavireDeCampagne, lierLaCoqueDeCampagne, prendreLesPieces } from '../monde/coqueDeCampagne';
@@ -155,6 +154,7 @@ function poursuivreLOuverture(get: Get, set: Set, { surprise }: NonNullable<Pend
   stampEnvWeatherAtCombatStart(get, set);
   gaterLaPoudreAuDebutDuCombat(get, set);
   if ((regleActive('vents-tourbillonnants', get().catalogue) ?? 'off') !== 'off') tirerLesVents(get, set);
+  tirerLeFlux(get, set);
   startleOnStormAtCombatStart(get, set);
   if (surprise) { if (isMerScene(get().scene)) applyNavalSurprisePosition(get, set, surprise); else applySurprise(get, set, surprise); }
   fireRoundStartTriggers(get, set, auJournal);
@@ -255,6 +255,7 @@ function enrolerLesCombattants(o: OuvertureDuCombat): Pick<BattleState, 'combata
   const vehiculeDuTrajet = opts?.camps ? undefined : vehiculeEnRencontre(get(), heros, cat);
   if (vehiculeDuTrajet) machines.push(vehiculeDuTrajet);
   const rencontre = enrolerLaRencontre(o);
+  distinguerLesHomonymes(heros, [...adverses, ...rencontre]);
   const poses = [...heros, ...adverses, ...rencontre];
   autoFormCrews(poses, scene, capALaPose(o, poses), cat);
   const zones = [...sceneZonesToBattle(scene.effectZones, scene.dimensions), ...structuredClone(zonesEnJeu({ scene })), ...bandeDeLAlea(get(), scene, poses)];
@@ -268,7 +269,7 @@ function enrolerLesCombattants(o: OuvertureDuCombat): Pick<BattleState, 'combata
   enPlace.push(...attelageDuNavire(o, enPlace, rencontre));
   // MSRC 14 l.159-161
   const { cordes, amarrages } = poserLesGrappins(enc.grappins, scene, enPlace, cat);
-  const combatants = structuresDesZones([...enPlace, ...cordes], zones, cat);
+  const combatants = structuresDesZones([...enPlace, ...cordes], zones, scene, cat);
   if (isMerScene(scene)) embarquerLeGroupe(o, combatants, [...heros, ...compagnons]);
   installerLesCorps(o, combatants, batteries);
   return { combatants, zones, amarrages, sortieDePoursuite };
@@ -305,16 +306,6 @@ function machinesEnBatterie({ get, cat, resolveTrapping }: OuvertureDuCombat, ba
   });
 }
 
-/** Numérote le nom tiré (`individuDeRace`) qu'un membre de la rencontre partage avec un autre. MyEdO/game#7945 */
-function distinguerLesNomsTires(roster: readonly MembreEnrole[], corps: readonly Combatant[], cat: Catalogue): void {
-  const noms = new Set<string>();
-  roster.forEach(({ ent }, i) => {
-    const c = corps[i];
-    if (!ent.label && individuDeRace(ent, cat)) c.label = nomLibre(c.label, noms);
-    noms.add(c.label);
-  });
-}
-
 /** Les membres de la rencontre, chacun sous l'id de son entité (`Combatant.id === SceneEntity.id`), que `finalizeBattle` réconcilie, et les
  *  invocations posées dans la scène, au camp que leur Sort leur donne. #2333 ; LDB 46 l.93 ; MSRC 07 l.48-58 ; MDG 13 l.571-582 */
 function enrolerLaRencontre(o: OuvertureDuCombat): Combatant[] {
@@ -326,7 +317,6 @@ function enrolerLaRencontre(o: OuvertureDuCombat): Combatant[] {
   });
   const accueil = accueilDuGroupe(get());
   const corps = roster.map(({ ent }) => entreeEnRencontre(ficheExigeeDuPnjDeScene(get(), ent, accueil), sortie, get().catalogue));
-  distinguerLesNomsTires(roster, corps, cat);
   const voie = get().travelPlan?.vehicle?.voie;
   if (voie) for (const coque of corps.filter(isVehicle)) Object.assign(coque, { voie });
   roster.forEach(({ m }, i) => {

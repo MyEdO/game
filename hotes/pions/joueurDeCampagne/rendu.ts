@@ -250,7 +250,7 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, duJet, vue, ic
     }
     const route = seance.routeDepuis ? bilanDeLaRoute(s, seance.routeDepuis, seance.vecue.entrees) : undefined;
     const mots = aLaSemaine(seance) ? undefined : { ailleurs: t('ecran.bilan.ailleurs'), ...(seance.semainePassee ? {} : { titre: t('ecran.bilan.journee'), lundi: t('ecran.bilan.ceMatin') }) };
-    seance.grandeScene.enFond({ bilan: { mots, bilan: bilanDeLaSemaine(s, seance.vecue, route !== undefined), route, refus: seance.refus, journal: carnet, suite: { touche: 'Entrée', nom: route || !aLaSemaine(seance) ? t('ecran.moment.suite') : 'Semaine suivante', attrs: 'data-bilan-lu' } } });
+    seance.grandeScene.enFond({ bilan: { mots, bilan: bilanDeLaSemaine(s, seance.vecue, route !== undefined), route, refus: seance.refus, journal: carnet, suite: { touche: 'Entrée', nom: route || !aLaSemaine(seance) ? t('ecran.moment.suite') : 'Semaine suivante', attrs: 'data-bilan-lu' } } }, route && s.scene ? { decor: s.scene, catalogue: s.catalogue } : null);
     return true;
   }
   // En ligne, sa fin lue, le joueur tient encore la table.

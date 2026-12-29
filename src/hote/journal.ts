@@ -1,4 +1,5 @@
 /** Le rédacteur commun du journal du noyau : la phrase qu'un hôte affiche pour une entrée (#4574). */
+import { texteDeLaCause, texteDeLaRevelation } from './journalDesRevelations';
 import {
   compteEnLettres,
   contracter,
@@ -24,7 +25,6 @@ import {
   exposureFirstFailChars,
   findFallTable,
   SECOND_FAIL,
-  libelleDeDifficulte,
   argentEnMots,
   formatMoney,
   fromBrass,
@@ -46,20 +46,11 @@ import {
   SIZE_LABEL,
   libelleDeSequelle,
   traumaFicheById,
-  stepDetail,
-  stepPrecision,
-  strandingPenalty,
   testSkillLabel,
   toDate,
   tonDuFait,
   ventDuDomaine,
-  type ContexteDuJet,
   type Designe,
-  type FaitRevele,
-  type IntentionRevelee,
-  type LieuRevele,
-  type MaleficeRevele,
-  type MortRevelee,
   type DureeDuFait,
   type EntreeDuCoup,
   type EntreeDuJournal,
@@ -99,18 +90,14 @@ import {
   type EffetDeBataille,
   type GesteJoue,
   type EtapeDuSort,
-  type CampDuJet,
   type RecapTone,
-  type SujetDuCamp,
   type TirageDeFiasco,
-  type VerdictDuJet,
   type EffectSource,
   type MarqueDEtat,
   type SourceDuFait,
   libelleDeLUnite,
   libelleDuTeste,
   catalogueDu,
-  coeurDeLaPartie,
   entreeDe,
   texteDeLIssueDuPot,
   uniteDeScore,
@@ -128,11 +115,11 @@ import {
   ownsLocal,
   humanizeSommeil,
 } from '../noyau/index';
+import { libelleDeLaSource, nomDuSujet, libelleDuSujet, texteDuJet, texteDeLOpposition } from './desAuJournal';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { graviteSchema } from '../data/schemas/grammaire/justice';
 import { relationDuContactSchema, serviceDuContactSchema } from '../data/schemas/grammaire/contacts';
 import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
-import { effectTriggerSchema } from '../data/schemas/grammaire/mecanique/declencheurs';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { signalDuPortSchema } from '../data/schemas/defs/mer/naval-ports';
 import type { RiverWindDirId } from '../data/schemas/defs/voyage/river-navigation';
@@ -157,9 +144,6 @@ export const texteDeLEtat = (id: string, valeur: number): PlayerText => nomALaVa
  *  perte, la perte et sa cause (« Tour perdu (Stupide) »). */
 export const texteDeLaMarque = (m: MarqueDEtat): PlayerText =>
   m.perte ? t('fx.perteDue', { perte: t(LIBELLE_DE_LA_PERTE[m.perte]), cause: libelleDeLEntite(m.id) }) : nomALaValeur(m.id, m.valeur);
-
-/** Le nom de ce qui applique un lot (`SourceDuFait`) : son libellé quand la donnée en porte un, à défaut celui de son entité. */
-export const libelleDeLaSource = (s: SourceDuFait): PlayerText => (s.entite ? s.libelle ?? libelleDeLEntite(s.entite) : s.libelle);
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
@@ -303,86 +287,6 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
   }
 }
 
-/** Ce que dit l'intention `i` de `nom`. */
-function texteDeLIntention(nom: string, i: IntentionRevelee): string {
-  if (i.nature === 'camp') return t(i.hostile ? 'journal.revelation.intention.hostile' : 'journal.revelation.intention.sansHostilite', { nom });
-  if (i.nature === 'but') return t('journal.revelation.intention.but', { nom, but: t(`lieu.but.${i.but}`), lieu: i.lieu });
-  return t(i.nature === 'attaque' ? 'journal.revelation.intention.attaque' : 'journal.revelation.intention.rien', { nom });
-}
-
-/** La cause d'une mort. */
-function texteDeLaCause({ genre, auteur, source }: NonNullable<MortRevelee['cause']>): string {
-  const nom = source && refLabel(source.category, { id: source.id });
-  if (genre === 'coup' && auteur) return t('instructionDestinee.coupAuteur', { auteur });
-  if (genre === 'maladie') return t('instructionDestinee.maladie', { nom: nom ?? '' });
-  return genre === 'effet' && nom ? t('instructionDestinee.effetSource', { nom }) : t(`instructionDestinee.${genre}`);
-}
-
-/** Ce qui se dit d'une mort : l'espèce du mort, la cause et la date. ADE II 02 l.829 ; VDM 09 l.465 */
-const texteDeLaMort = ({ espece, cause, a }: MortRevelee): string => [
-  espece && refLabel(espece.category, { id: espece.id }), cause && t('journal.revelation.mort.cause', { cause: texteDeLaCause(cause) }), a !== undefined && t('journal.revelation.mort.date', { date: jourImperial(toDate(a)) }),
-].filter(Boolean).join(', ') || t('journal.revelation.mort.muette');
-
-/** Les noms des entrées `ids` de la catégorie `category`. */
-const libellesDe = (category: string, ids: readonly string[]): string => ids.map((id) => refLabel(category, { id })).join(', ');
-
-/** Un maléfice : son nom, ce qu'il lui reste à courir et ce qui le lève. RM 48 l.51 */
-const texteDuMalefice = ({ sort, reste, levee }: MaleficeRevele): string => `${refLabel('spells', { id: sort })} (${[
-  !reste ? t('journal.revelation.malefice.sansTerme') : 'rounds' in reste ? t('journal.revelation.malefice.rounds', { n: reste.rounds, s: pluriel(reste.rounds) }) : t('journal.revelation.malefice.jusqua', { date: jourImperial(toDate(reste.jusquA)) }),
-  ...(levee.length ? [t('journal.revelation.malefice.levee', { quand: levee.map((d) => libelleDeValeur(effectTriggerSchema, d)).join(', ') })] : []),
-].join(' ; ')})`;
-
-/** Un lieu révélé : ce qu'il est, et d'où il est proche. LDB 48 l.702 ; VDM 06 l.506 ; DSLF 018 l.33 */
-function texteDuLieuRevele({ milieu, phenomene, etablissement, pres }: LieuRevele): string {
-  const nom = milieu !== undefined ? refLabel('milieux', { id: milieu }) : phenomene !== undefined ? refLabel('arcanePhenomena', { id: phenomene }) : etablissement;
-  return nom !== undefined && pres !== undefined ? t('journal.revelation.lieu.pres', { nom, pres }) : nom ?? pres ?? '';
-}
-
-/** La phrase de ce que l'op `reveler` dit. */
-export function texteDeLaRevelation(r: FaitRevele): string {
-  switch (r.quoi) {
-    case 'corruption': return r.trait && !r.points ? t('journal.revelation.corruption.trait', { nom: r.nom }) : t('journal.revelation.corruption', { nom: r.nom, points: r.points, s: pluriel(r.points) });
-    case 'ambitions': return r.ambitions.length ? t('journal.revelation.ambitions', { nom: r.nom, ambitions: r.ambitions.map((a) => t('journal.revelation.ambition', { titre: a.titre, sorte: refLabel('sortesDAmbition', { id: a.sorte }) })).join(' ; ') })
-      : t('journal.revelation.ambitions.aucune', { nom: r.nom });
-    case 'sante': return t('journal.revelation.sante', { nom: r.nom, maux: [
-      t('journal.revelation.sante.blessures', { n: r.blessures, max: r.max }), ...(r.critiques ? [t('journal.revelation.sante.critiques', { n: r.critiques })] : []),
-      ...r.etats.map((id) => refLabel('etats', { id })), ...r.maladies.map((id) => refLabel('maladies', { id })),
-    ].join(', ') });
-    case 'attributPhysique': return t('journal.revelation.attributPhysique', { nom: r.nom, attribut: CHAR_LABELS[r.attribut] });
-    case 'traits': return r.ids.length ? t('journal.revelation.traits', { nom: r.nom, ids: libellesDe('traits', r.ids) }) : t('journal.revelation.traits.aucun', { nom: r.nom });
-    case 'mutations': return r.ids.length ? t('journal.revelation.mutations', { nom: r.nom, ids: libellesDe('mutations', r.ids) }) : t('journal.revelation.mutations.aucune', { nom: r.nom });
-    case 'sorts': return r.ids.length ? t('journal.revelation.sorts', { nom: r.nom, ids: libellesDe('spells', r.ids) }) : t('journal.revelation.sorts.aucun', { nom: r.nom });
-    case 'malefices': return r.malefices.length ? t('journal.revelation.malefices', { nom: r.nom, malefices: r.malefices.map(texteDuMalefice).join(' ; ') }) : t('journal.revelation.malefices.aucun', { nom: r.nom });
-    case 'sorcier': return t(r.oui ? 'journal.revelation.sorcier' : 'journal.revelation.sorcier.non', { nom: r.nom });
-    case 'specialisation': return r.domaine ? t('journal.revelation.specialisation', { nom: r.nom, domaine: libellesDe('domains', [r.domaine]) }) : t('journal.revelation.specialisation.aucune', { nom: r.nom });
-    case 'magie': return r.vents.length ? t('journal.revelation.magie', { nom: r.nom, vents: libellesDe('domains', r.vents) }) : r.sort ? t('journal.revelation.magie.sort', { nom: r.nom }) : t('journal.revelation.magie.aucune', { nom: r.nom });
-    case 'metal': {
-      const objets = [...r.objets, ...(r.pistoles ? [t('journal.revelation.metal.pistoles', { n: r.pistoles, s: pluriel(r.pistoles) })] : [])];
-      return objets.length ? t('journal.revelation.metal', { nom: r.nom, objets: objets.join(', ') }) : t('journal.revelation.metal.aucun', { nom: r.nom });
-    }
-    case 'auteur': return r.auteur === undefined ? t('journal.revelation.auteur.inconnu', { nom: r.nom }) : t('journal.revelation.auteur', { nom: r.nom, auteur: r.auteur });
-    case 'danger': return r.dangers.length ? t('journal.revelation.danger', { objet: r.objet, dangers: listeEt(r.dangers.map((d) => t(`journal.revelation.danger.${d}`))) }) : t('journal.revelation.danger.aucun', { objet: r.objet });
-    case 'objets': return r.objets.length ? t('journal.revelation.objets', { n: r.metres, objets: r.objets.map((o) => (o.chez === undefined ? t('journal.revelation.objet.auSol', { objet: o.nom }) : t('journal.revelation.objet.chez', { objet: o.nom, chez: o.chez }))).join(', ') })
-      : t('journal.revelation.objets.aucun', { n: r.metres });
-    case 'lieux': return t(r.lieux.length ? `journal.revelation.lieux.${r.nature}` : `journal.revelation.lieux.${r.nature}.aucun`, { km: r.km, lieux: r.lieux.map(texteDuLieuRevele).join(', ') });
-    case 'parole': return t(r.muette ? 'journal.revelation.parole.muette' : 'journal.revelation.parole', { nom: r.nom });
-    case 'passages': return t(r.nombre ? 'journal.revelation.passages' : 'journal.revelation.passages.aucun', { n: r.nombre, metres: r.metres });
-    case 'motivation': return r.motivation === undefined ? t('journal.revelation.motivation.aucune', { nom: r.nom }) : t('journal.revelation.motivation', { nom: r.nom, motivation: refLabel('motivations', { id: r.motivation }) });
-    case 'destinee': return r.prediction === undefined ? t('journal.revelation.destinee.aucune', { nom: r.nom }) : t('journal.revelation.destinee', { nom: r.nom, prediction: r.prediction });
-    case 'intention': return texteDeLIntention(r.nom, r.intention);
-    case 'presences': return r.noms.length ? t('journal.revelation.presences', { n: r.metres, noms: r.noms.join(', ') }) : t('journal.revelation.presences.aucune', { n: r.metres });
-    case 'direction': return r.cap === undefined ? t('journal.revelation.direction.aucune', { nom: r.nom ?? '' })
-      : r.nom === undefined ? t('journal.revelation.direction.nord', { cap: libelleDeValeur(dir8Schema, r.cap) })
-        : t('journal.revelation.direction', { nom: r.nom, cap: libelleDeValeur(dir8Schema, r.cap) });
-    case 'mort': return r.mort ? t('journal.revelation.mort', { nom: r.nom, dits: texteDeLaMort(r.mort) }) : t('journal.revelation.mort.vivant', { nom: r.nom });
-    case 'morts': return r.morts.length ? t('journal.revelation.morts', { n: r.morts.length, metres: r.metres, morts: r.morts.map(texteDeLaMort).join(' ; ') }) : t('journal.revelation.morts.aucun', { metres: r.metres });
-    case 'meteo': return t('journal.revelation.meteo', { n: r.etape, temps: refLabel('weatherConditions', { id: r.temps }) });
-    case 'aucuneMeteo': return t('journal.revelation.aucuneMeteo');
-    case 'objetSansSecret': return t('journal.revelation.objetSansSecret');
-    case 'aucunIndice': return t('journal.revelation.aucunIndice');
-  }
-}
-
 /** La phrase du geste `g` que joue `acteur`, le groupe quand il est `null`. */
 function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
   const name = acteur?.nom ?? t('journal.geste.leGroupe');
@@ -406,7 +310,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
       if (g.voie === 'fuite') return t('journal.geste.seDesengager.fuite', { name, cible: g.cible.nom });
       return t(`journal.geste.seDesengager.${g.voie}`, { name });
     case 'subirLeMouvement': return t('journal.geste.subirLeMouvement', { name, source: g.source });
-    case 'repousserAuBouclier': case 'entrainer': case 'surgir': case 'briserLEmpoignade': case 'empoigner': case 'lacherPrise': case 'poursuivre': case 'insulter': case 'toiser': return t(`journal.geste.${g.verbe}`, { name, cible: g.cible.nom });
+    case 'repousserAuBouclier': case 'entrainer': case 'surgir': case 'briserLEmpoignade': case 'empoigner': case 'lacherPrise': case 'charger': case 'poursuivre': case 'insulter': case 'toiser': return t(`journal.geste.${g.verbe}`, { name, cible: g.cible.nom });
     case 'percuter': return t(g.deFront ? 'journal.geste.percuter.deFront' : 'journal.geste.percuter', { name, cible: g.cible.nom });
     case 'placerUnCritique': return g.piege
       ? t('journal.geste.placerUnCritique.piege', { name, cible: g.cible.nom, parade: g.piege.parade.nom, lame: g.piege.lame.nom })
@@ -945,117 +849,6 @@ function texteDuTour(f: FaitDuTour): string {
       return f.membres.length ? dire('tour.journal.oubliDesMembres', { oubli, membres: listeEt(f.membres.map((m) => m.nom)) }) : oubli;
     }
   }
-}
-
-const STUPEFIANT = { reussite: 'jet.succesStupefiant', echec: 'jet.echecStupefiant' } as const satisfies Record<VerdictDuJet, MsgKey>;
-
-/** Le palier Stupéfiant d'un Test tombé, à son verdict. LDB 12 l.104-114, l.127 */
-export const libelleDuStupefiant = (verdict: VerdictDuJet): string => t(STUPEFIANT[verdict]);
-
-/** Le DR `dr` d'un camp : signé, suivi du DR accordé quand il y en a un, puis de son palier Stupéfiant et de sa
- *  réussite d'office. */
-function drDuCamp(c: CampDuJet, dr: number): string {
-  const signe = `${avecSigne(dr)}${c.drAccorde ? `+${c.drAccorde}` : ''}`;
-  const palier = c.stupefiant ? t('casc.drStupefiant', { dr: signe, palier: libelleDuStupefiant(c.stupefiant) }) : signe;
-  return c.sansDe ? t('casc.drDOffice', { dr: palier }) : palier;
-}
-
-/** Ce que nomme un Test : sa Compétence ou sa Caractéristique, ou la Puissance d'une armée (ADE II 08 l.120). */
-const nomDuTeste = (teste: Extract<SujetDuCamp, { teste: unknown }>['teste']): PlayerText => ('puissance' in teste ? t('ecran.bataille.puissance') : testSkillLabel(teste));
-
-/** Ce que nomme un sujet : son Test (`nomDuTeste`), ou le libellé de sa donnée. */
-const nomDuSujet = (s: SujetDuCamp): PlayerText => ('libelle' in s ? s.libelle : nomDuTeste(s.teste));
-
-/** La Difficulté d'un sujet de Test ; rien pour un dé qui n'en est pas un. */
-const difficulteDuSujet = (s: SujetDuCamp): string => ('teste' in s ? libelleDeDifficulte(s.difficulte, coeurDeLaPartie(catalogueDu({}))) : '');
-
-/** Le libellé d'un Test résolu sans fenêtre : la Compétence ou la Caractéristique, sa précision, sa Difficulté. */
-function libelleDuSujet(s: SujetDuCamp): string {
-  if ('libelle' in s) return s.libelle;
-  const sujet = s.precision ? stepPrecision(nomDuTeste(s.teste), libelleDeLaSource(s.precision)) : nomDuTeste(s.teste);
-  return t('casc.traceTestLabel', { sujet: deElide(sujet), diff: libelleDeDifficulte(s.difficulte, coeurDeLaPartie(catalogueDu({}))) });
-}
-
-/** Ce que la ligne d'un jet dit : son libellé, son issue, si elle nomme le porteur et si elle montre le DR. */
-interface GabaritDuJet { label: string; issue: string; nomme: boolean; dr: boolean }
-
-type Jet = Extract<EntreeDuJournal, { sorte: 'jet' }>;
-type GabaritDuContexte<C extends ContexteDuJet> = (c: C, e: Jet) => GabaritDuJet;
-
-const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<ContexteDuJet & { id: Id }> } = {
-  calfatage: (_c, e) => ({
-    label: t('fleuve.calfatageLabel', { skill: nomDuSujet(e.camp.sujet), diff: difficulteDuSujet(e.camp.sujet) }),
-    issue: t(e.reussi ? 'fleuve.voieDEauColmatee' : 'fleuve.calfatageRate'),
-    nomme: false, dr: true,
-  }),
-  renflouage: (c, e) => ({
-    label: t('fleuve.renflouageLabel', {
-      skill: nomDuSujet(e.camp.sujet),
-      diff: difficulteDuSujet(e.camp.sujet),
-      enc: c.encombrement ? t('fleuve.malusDEncombrement', { total: -strandingPenalty(c.encombrement.bateau, c.encombrement.cargaison), boat: c.encombrement.bateau, cargo: c.encombrement.cargaison }) : '',
-    }),
-    issue: t(e.reussi ? 'fleuve.renflouageReussi' : 'fleuve.renflouageRate'),
-    nomme: false, dr: true,
-  }),
-  detection: (_c, e) => {
-    const s = e.camp.sujet;
-    return {
-      label: 'teste' in s
-        ? t('fleuve.detectionLabel', { peril: s.precision ? libelleDeLaSource(s.precision) : '', skill: nomDuTeste(s.teste), diff: difficulteDuSujet(s) })
-        : s.libelle,
-      issue: t(e.reussi ? 'fleuve.detectionReussie' : 'fleuve.detectionRatee'),
-      nomme: false, dr: true,
-    };
-  },
-  contreSort: (c, e) => ({
-    label: t('contreSort.trace', { name: e.camp.nom ?? '' }),
-    issue: e.reussi ? t('contreSort.dissipe') : t('contreSort.insuffisant', { dr: avecSigne(c.net) }),
-    nomme: false, dr: true,
-  }),
-  disponibilite: (c, e) => ({
-    label: stepDetail(nomDuSujet(e.camp.sujet), t('mf.traceDeDisponibilite')),
-    issue: t('mf.quantiteDisponible', { qty: c.quantite }),
-    nomme: false, dr: false,
-  }),
-  seuil: (c, e) => ({ label: libelleDuSujet(e.camp.sujet), issue: c.verdict, nomme: true, dr: false }),
-};
-
-function gabaritDuJet(e: Jet): GabaritDuJet {
-  if (!e.contexte) return { label: libelleDuSujet(e.camp.sujet), issue: t(e.reussi ? 'casc.autoRowHit' : 'casc.autoRowMiss'), nomme: true, dr: true };
-  const gabarit = GABARIT_DU_CONTEXTE[e.contexte.id] as GabaritDuContexte<ContexteDuJet>;
-  return gabarit(e.contexte, e);
-}
-
-/** La ligne d'un jet : porteur — libellé : dé/cible, issue (DR). */
-function texteDuJet(e: Jet): string {
-  const g = gabaritDuJet(e);
-  const nom = g.nomme ? e.camp.nom : null;
-  const dr = g.dr && e.camp.dr != null ? drDuCamp(e.camp, e.camp.dr) : null;
-  const key = nom
-    ? (dr != null ? 'casc.autoRowTrace' : 'casc.rowTraceNoDr')
-    : (dr != null ? 'casc.rowTraceAnon' : 'casc.rowTraceAnonNoDr');
-  return t(key, {
-    ...(nom != null ? { who: nom } : {}),
-    label: g.label,
-    roll: e.camp.roll,
-    target: e.camp.cible,
-    issue: g.issue,
-    ...(dr != null ? { dr } : {}),
-  });
-}
-
-/** Le libellé d'un camp d'opposition : son sujet, précisé de la donnée qui le déclenche. */
-const libelleDuCampOppose = (s: SujetDuCamp): string =>
-  ('teste' in s && s.precision ? stepDetail(nomDuTeste(s.teste), libelleDeLaSource(s.precision)) : nomDuSujet(s));
-
-/** Les deux jets d'une opposition sur une ligne. */
-function texteDeLOpposition(e: Extract<EntreeDuJournal, { sorte: 'opposition' }>): string {
-  const { attaquant: a, defenseur: d } = e;
-  return t('casc.opposedTrace', {
-    who: a.nom, label: libelleDuCampOppose(a.sujet), roll: a.roll, target: a.cible, dr: drDuCamp(a, a.dr),
-    who2: d.nom, label2: libelleDuCampOppose(d.sujet), roll2: d.roll, target2: d.cible, dr2: drDuCamp(d, d.dr),
-    issue: e.vainqueur === 'egalite' ? t('casc.opposedTie') : t('casc.opposedPrevails', { nom: e[e.vainqueur].nom }), // LDB 12 l.160
-  });
 }
 
 /** La ligne d'un coup : ce qu'il a fait, puis ses incidents. */
@@ -1755,7 +1548,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     case 'designation': return texteDeDesignation(f.designe, name, source);
     case 'acquis': return texteDAcquis(f, name);
     case 'activites': return t('if.activitesDeLaPeriode', { name, n: avecSigne(f.valeur), event: nomDeSource({ label: source }) });
-    case 'px': return t('op.px', { name, sens: f.valeur > 0 ? t('op.argent.gagne') : t('op.argent.perd'), n: Math.abs(f.valeur), src: nomDeSource({ label: source }) });
+    case 'px': return t(f.valeur > 0 ? 'op.px' : 'op.pxDepenses', { name, n: Math.abs(f.valeur), src: nomDeSource({ label: source }) });
     case 'ouvrage': {
       const label = 'ouvrage' in f ? nomDeLObjetOuvre(f.ouvrage) : refLabel('activities', f.activite);
       if (f.etape === 'abandonne') return t('journal.ouvrage.abandonne', { name, label });

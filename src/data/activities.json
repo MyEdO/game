@@ -9525,99 +9525,14 @@
         "difficulty": "intermediaire"
       },
       "reussite": {
-        "kind": "si",
-        "condition": {
-          "kind": "slThreshold",
-          "op": ">=",
-          "value": 6
-        },
-        "alors": {
-          "kind": "sequence",
-          "etapes": [
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "journal",
-                "desc": "Ta vision est d’une clarté rare : deux symboles se révèlent à toi.",
-                "adapteDe": {
-                  "book": "vents-de-la-magie",
-                  "page": 44
-                }
-              }
-            },
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "rollTable",
-                    "table": {
-                      "id": "vdm-symboles-augure"
-                    }
-                  },
-                  {
-                    "op": "rollTable",
-                    "table": {
-                      "id": "vdm-symboles-augure"
-                    }
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        "sinon": {
-          "kind": "si",
-          "condition": {
-            "kind": "slThreshold",
-            "op": ">=",
-            "value": 4
-          },
-          "alors": {
-            "kind": "sequence",
-            "etapes": [
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "journal",
-                  "desc": "Ta vision est nette : deux symboles se révèlent à toi.",
-                  "adapteDe": {
-                    "book": "vents-de-la-magie",
-                    "page": 44
-                  }
-                }
-              },
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "heros",
-                  "ops": [
-                    {
-                      "op": "rollTable",
-                      "table": {
-                        "id": "vdm-symboles-augure"
-                      }
-                    },
-                    {
-                      "op": "rollTable",
-                      "table": {
-                        "id": "vdm-symboles-augure"
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "sinon": {
+        "kind": "sequence",
+        "etapes": [
+          {
             "kind": "si",
             "condition": {
               "kind": "slThreshold",
               "op": ">=",
-              "value": 2
+              "value": 6
             },
             "alors": {
               "kind": "sequence",
@@ -9626,7 +9541,7 @@
                   "kind": "effet",
                   "effet": {
                     "type": "journal",
-                    "desc": "Un symbole se révèle clairement à toi.",
+                    "desc": "Ta vision est d’une clarté rare : deux symboles se révèlent à toi.",
                     "adapteDe": {
                       "book": "vents-de-la-magie",
                       "page": 44
@@ -9634,37 +9549,220 @@
                   }
                 },
                 {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "heros",
-                    "ops": [
-                      {
-                        "op": "rollTable",
+                  "kind": "choix",
+                  "invite": "Quel symbole choisis-tu ?",
+                  "options": [
+                    {
+                      "id": "symbole",
+                      "label": "Symbole",
+                      "parmi": {
+                        "de": "rangees",
                         "table": {
                           "id": "vdm-symboles-augure"
                         }
+                      },
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "heros",
+                          "ops": [
+                            {
+                              "op": "rollTable",
+                              "table": {
+                                "id": "vdm-symboles-augure"
+                              },
+                              "rangee": "$arg"
+                            }
+                          ]
+                        }
                       }
-                    ]
-                  }
+                    }
+                  ]
+                },
+                {
+                  "kind": "choix",
+                  "invite": "Quel symbole choisis-tu ?",
+                  "options": [
+                    {
+                      "id": "symbole",
+                      "label": "Symbole",
+                      "parmi": {
+                        "de": "rangees",
+                        "table": {
+                          "id": "vdm-symboles-augure"
+                        }
+                      },
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "heros",
+                          "ops": [
+                            {
+                              "op": "rollTable",
+                              "table": {
+                                "id": "vdm-symboles-augure"
+                              },
+                              "rangee": "$arg"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             },
             "sinon": {
-              "kind": "sequence",
-              "etapes": [
-                {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "journal",
-                    "desc": "Un symbole se révèle à toi, à peine esquissé.",
-                    "adapteDe": {
-                      "book": "vents-de-la-magie",
-                      "page": 44
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 4
+              },
+              "alors": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "journal",
+                      "desc": "Ta vision est nette : deux symboles se révèlent à toi.",
+                      "adapteDe": {
+                        "book": "vents-de-la-magie",
+                        "page": 44
+                      }
+                    }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "rollTable",
+                          "table": {
+                            "id": "vdm-symboles-augure"
+                          }
+                        },
+                        {
+                          "op": "rollTable",
+                          "table": {
+                            "id": "vdm-symboles-augure"
+                          }
+                        }
+                      ]
                     }
                   }
+                ]
+              },
+              "sinon": {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": 2
                 },
-                {
+                "alors": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "journal",
+                        "desc": "Un symbole se révèle clairement à toi.",
+                        "adapteDe": {
+                          "book": "vents-de-la-magie",
+                          "page": 44
+                        }
+                      }
+                    },
+                    {
+                      "kind": "choix",
+                      "invite": "Quel symbole choisis-tu ?",
+                      "options": [
+                        {
+                          "id": "symbole",
+                          "label": "Symbole",
+                          "parmi": {
+                            "de": "rangees",
+                            "table": {
+                              "id": "vdm-symboles-augure"
+                            }
+                          },
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "heros",
+                              "ops": [
+                                {
+                                  "op": "rollTable",
+                                  "table": {
+                                    "id": "vdm-symboles-augure"
+                                  },
+                                  "rangee": "$arg"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "sinon": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "journal",
+                        "desc": "Un symbole se révèle à toi, à peine esquissé.",
+                        "adapteDe": {
+                          "book": "vents-de-la-magie",
+                          "page": 44
+                        }
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "rollTable",
+                            "table": {
+                              "id": "vdm-symboles-augure"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "kind": "choix",
+            "invite": "Que vaut ton présage au premier Test ?",
+            "auJoueur": true,
+            "options": [
+              {
+                "id": "contraire",
+                "label": "−1 DR",
+                "parmi": {
+                  "de": "rangees",
+                  "table": {
+                    "id": "vdm-symboles-augure"
+                  },
+                  "portees": true
+                },
+                "flow": {
                   "kind": "effet",
                   "effet": {
                     "type": "ops",
@@ -9674,15 +9772,68 @@
                         "op": "rollTable",
                         "table": {
                           "id": "vdm-symboles-augure"
-                        }
+                        },
+                        "rangee": "$arg",
+                        "inverse": true
                       }
                     ]
                   }
                 }
+              },
+              {
+                "id": "garder",
+                "label": "+1 DR"
+              }
+            ]
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": ">=",
+              "value": 4
+            },
+            "alors": {
+              "kind": "choix",
+              "invite": "Que vaut ton présage au premier Test ?",
+              "auJoueur": true,
+              "options": [
+                {
+                  "id": "contraire",
+                  "label": "−1 DR",
+                  "parmi": {
+                    "de": "rangees",
+                    "table": {
+                      "id": "vdm-symboles-augure"
+                    },
+                    "portees": true
+                  },
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "rollTable",
+                          "table": {
+                            "id": "vdm-symboles-augure"
+                          },
+                          "rangee": "$arg",
+                          "inverse": true
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "garder",
+                  "label": "+1 DR"
+                }
               ]
             }
           }
-        }
+        ]
       },
       "echec": {
         "kind": "si",
@@ -9714,19 +9865,19 @@
                   {
                     "op": "rollTable",
                     "table": {
-                      "id": "vdm-symboles-augure"
+                      "id": "vdm-symboles-augure-inverses"
                     }
                   },
                   {
                     "op": "rollTable",
                     "table": {
-                      "id": "vdm-symboles-augure"
+                      "id": "vdm-symboles-augure-inverses"
                     }
                   },
                   {
                     "op": "rollTable",
                     "table": {
-                      "id": "vdm-symboles-augure"
+                      "id": "vdm-symboles-augure-inverses"
                     }
                   }
                 ]
@@ -9764,13 +9915,13 @@
                     {
                       "op": "rollTable",
                       "table": {
-                        "id": "vdm-symboles-augure"
+                        "id": "vdm-symboles-augure-inverses"
                       }
                     },
                     {
                       "op": "rollTable",
                       "table": {
-                        "id": "vdm-symboles-augure"
+                        "id": "vdm-symboles-augure-inverses"
                       }
                     }
                   ]
@@ -9808,7 +9959,7 @@
                       {
                         "op": "rollTable",
                         "table": {
-                          "id": "vdm-symboles-augure"
+                          "id": "vdm-symboles-augure-inverses"
                         }
                       }
                     ]
@@ -9848,17 +9999,27 @@
         }
       ]
     },
-    "maison": "Tableau d'Augure (VDM 03 l.487-497, regles.json id `tableau-augure`) : les DR « Succès Stupéfiant »/« Succès » laissent au joueur le CHOIX d'un ou deux symboles — aucune primitive de pick manuel en table, modélisé par un jet supplémentaire (comme les DR à lancer). Le bonus/malus DR différé « au premier Test dans la Compétence listée » n'est pas appliqué mécaniquement (le symbole tiré reste narratif) — #914.",
+    "maison": "Tableau d'Augure (VDM 03 l.487-497, regles.json id `tableau-augure`) : le signe du présage, +1 DR ou −1 DR, se choisit dès que le symbole est reçu, un symbole à la fois, et non au Test. Valeur maison révisable.",
     "stake": [
       {
         "genre": "palier",
-        "titre": "+4 DR ou plus",
+        "titre": "+6 DR ou plus",
+        "effet": "deux symboles au choix."
+      },
+      {
+        "genre": "palier",
+        "titre": "+4/+5",
         "effet": "deux tirages sur le Tableau des Symboles."
       },
       {
         "genre": "palier",
-        "titre": "0 à +3",
-        "effet": "un."
+        "titre": "+2/+3",
+        "effet": "un symbole au choix."
+      },
+      {
+        "genre": "palier",
+        "titre": "0/+1",
+        "effet": "un tirage."
       },
       {
         "genre": "palier",
@@ -16773,7 +16934,7 @@
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "le héros reçoit un état Exténué en couvrant la retraite."
+        "effet": "la compagnie s’échappe aussi, mais le héros qui couvre la retraite reçoit un état Exténué."
       }
     ],
     "stakeForm": "descripteur",
@@ -16831,7 +16992,7 @@
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "le héros reçoit un état Exténué en couvrant la retraite."
+        "effet": "la compagnie s’échappe aussi, mais le héros qui couvre la retraite reçoit un état Exténué."
       }
     ],
     "stakeForm": "descripteur",
@@ -16881,7 +17042,7 @@
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "le héros reçoit un état Exténué en couvrant la retraite."
+        "effet": "la compagnie s’échappe aussi, mais le héros qui couvre la retraite reçoit un état Exténué."
       }
     ],
     "stakeForm": "descripteur",
@@ -16936,7 +17097,7 @@
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "le héros reçoit un état Exténué en couvrant la retraite."
+        "effet": "la compagnie s’échappe aussi, mais le héros qui couvre la retraite reçoit un état Exténué."
       }
     ],
     "stakeForm": "descripteur",
@@ -16984,7 +17145,7 @@
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "le héros reçoit un état Exténué en couvrant la retraite."
+        "effet": "la compagnie s’échappe aussi, mais le héros qui couvre la retraite reçoit un état Exténué."
       }
     ],
     "stakeForm": "descripteur",

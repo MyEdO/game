@@ -5370,6 +5370,51 @@
                   "id": "le-lac",
                   "titre": "Partir pour Pahuax",
                   "desc": "On en parle dans toute la ville : une cité abandonnée, de l’autre côté du lac, où l’on trouve encore de l’or. Des hommes-lézards la gardent, alors mieux vaut y aller à trois ou quatre. Hilda Trois-Cordes, au quartier des Explorateurs, vend de quoi s’équiper.",
+                  "when": {
+                   "kind": "position",
+                   "lieu": {
+                    "lieu": {
+                     "id": "pahuax"
+                    }
+                   }
+                  },
+                  "auSolde": {
+                   "kind": "effet",
+                   "effet": {
+                    "type": "setObjective",
+                    "id": "la-cite",
+                    "titre": "Pahuax",
+                    "desc": "Traverser le lac, quatre nuits de barque. Sur place, demander à Gisella par où passer sans être vu. Puis trouver de l’or, et revenir.",
+                    "when": {
+                     "kind": "grief",
+                     "lese": {
+                      "id": "reseau-skink-d-hexoatl"
+                     },
+                     "detenu": true
+                    },
+                    "auSolde": {
+                     "kind": "effet",
+                     "effet": {
+                      "type": "setObjective",
+                      "id": "le-retour",
+                      "titre": "Rentrer à Skeggi",
+                      "desc": "Vous avez de l’or de Pahuax. Le montrer à Hilda Trois-Cordes, au quartier des Explorateurs : elle avait parié sur votre retour.",
+                      "vers": {
+                       "lieu": {
+                        "id": "quartier-des-explorateurs"
+                       },
+                       "who": "hilda"
+                      }
+                     }
+                    },
+                    "vers": {
+                     "lieu": {
+                      "id": "pahuax"
+                     },
+                     "who": "gisella"
+                    }
+                   }
+                  },
                   "vers": {
                    "lieu": {
                     "id": "quartier-des-explorateurs"
@@ -5811,6 +5856,51 @@
                   "id": "le-lac",
                   "titre": "Partir pour Pahuax",
                   "desc": "On en parle dans toute la ville : une cité abandonnée, de l’autre côté du lac, où l’on trouve encore de l’or. Des hommes-lézards la gardent, alors mieux vaut y aller à trois ou quatre. Hilda Trois-Cordes, au quartier des Explorateurs, vend de quoi s’équiper.",
+                  "when": {
+                   "kind": "position",
+                   "lieu": {
+                    "lieu": {
+                     "id": "pahuax"
+                    }
+                   }
+                  },
+                  "auSolde": {
+                   "kind": "effet",
+                   "effet": {
+                    "type": "setObjective",
+                    "id": "la-cite",
+                    "titre": "Pahuax",
+                    "desc": "Traverser le lac, quatre nuits de barque. Sur place, demander à Gisella par où passer sans être vu. Puis trouver de l’or, et revenir.",
+                    "when": {
+                     "kind": "grief",
+                     "lese": {
+                      "id": "reseau-skink-d-hexoatl"
+                     },
+                     "detenu": true
+                    },
+                    "auSolde": {
+                     "kind": "effet",
+                     "effet": {
+                      "type": "setObjective",
+                      "id": "le-retour",
+                      "titre": "Rentrer à Skeggi",
+                      "desc": "Vous avez de l’or de Pahuax. Le montrer à Hilda Trois-Cordes, au quartier des Explorateurs : elle avait parié sur votre retour.",
+                      "vers": {
+                       "lieu": {
+                        "id": "quartier-des-explorateurs"
+                       },
+                       "who": "hilda"
+                      }
+                     }
+                    },
+                    "vers": {
+                     "lieu": {
+                      "id": "pahuax"
+                     },
+                     "who": "gisella"
+                    }
+                   }
+                  },
                   "vers": {
                    "lieu": {
                     "id": "quartier-des-explorateurs"
@@ -8351,6 +8441,51 @@
                   "id": "le-lac",
                   "titre": "Partir pour Pahuax",
                   "desc": "On en parle dans toute la ville : une cité abandonnée, de l’autre côté du lac, où l’on trouve encore de l’or. Des hommes-lézards la gardent, alors mieux vaut y aller à trois ou quatre. Hilda Trois-Cordes, au quartier des Explorateurs, vend de quoi s’équiper.",
+                  "when": {
+                   "kind": "position",
+                   "lieu": {
+                    "lieu": {
+                     "id": "pahuax"
+                    }
+                   }
+                  },
+                  "auSolde": {
+                   "kind": "effet",
+                   "effet": {
+                    "type": "setObjective",
+                    "id": "la-cite",
+                    "titre": "Pahuax",
+                    "desc": "Traverser le lac, quatre nuits de barque. Sur place, demander à Gisella par où passer sans être vu. Puis trouver de l’or, et revenir.",
+                    "when": {
+                     "kind": "grief",
+                     "lese": {
+                      "id": "reseau-skink-d-hexoatl"
+                     },
+                     "detenu": true
+                    },
+                    "auSolde": {
+                     "kind": "effet",
+                     "effet": {
+                      "type": "setObjective",
+                      "id": "le-retour",
+                      "titre": "Rentrer à Skeggi",
+                      "desc": "Vous avez de l’or de Pahuax. Le montrer à Hilda Trois-Cordes, au quartier des Explorateurs : elle avait parié sur votre retour.",
+                      "vers": {
+                       "lieu": {
+                        "id": "quartier-des-explorateurs"
+                       },
+                       "who": "hilda"
+                      }
+                     }
+                    },
+                    "vers": {
+                     "lieu": {
+                      "id": "pahuax"
+                     },
+                     "who": "gisella"
+                    }
+                   }
+                  },
                   "vers": {
                    "lieu": {
                     "id": "quartier-des-explorateurs"
@@ -13449,6 +13584,51 @@
                   "id": "le-lac",
                   "titre": "Partir pour Pahuax",
                   "desc": "On en parle dans toute la ville : une cité abandonnée, de l’autre côté du lac, où l’on trouve encore de l’or. Des hommes-lézards la gardent, alors mieux vaut y aller à trois ou quatre. Hilda Trois-Cordes, au quartier des Explorateurs, vend de quoi s’équiper.",
+                  "when": {
+                   "kind": "position",
+                   "lieu": {
+                    "lieu": {
+                     "id": "pahuax"
+                    }
+                   }
+                  },
+                  "auSolde": {
+                   "kind": "effet",
+                   "effet": {
+                    "type": "setObjective",
+                    "id": "la-cite",
+                    "titre": "Pahuax",
+                    "desc": "Traverser le lac, quatre nuits de barque. Sur place, demander à Gisella par où passer sans être vu. Puis trouver de l’or, et revenir.",
+                    "when": {
+                     "kind": "grief",
+                     "lese": {
+                      "id": "reseau-skink-d-hexoatl"
+                     },
+                     "detenu": true
+                    },
+                    "auSolde": {
+                     "kind": "effet",
+                     "effet": {
+                      "type": "setObjective",
+                      "id": "le-retour",
+                      "titre": "Rentrer à Skeggi",
+                      "desc": "Vous avez de l’or de Pahuax. Le montrer à Hilda Trois-Cordes, au quartier des Explorateurs : elle avait parié sur votre retour.",
+                      "vers": {
+                       "lieu": {
+                        "id": "quartier-des-explorateurs"
+                       },
+                       "who": "hilda"
+                      }
+                     }
+                    },
+                    "vers": {
+                     "lieu": {
+                      "id": "pahuax"
+                     },
+                     "who": "gisella"
+                    }
+                   }
+                  },
                   "vers": {
                    "lieu": {
                     "id": "quartier-des-explorateurs"
@@ -13904,6 +14084,51 @@
                   "id": "le-lac",
                   "titre": "Partir pour Pahuax",
                   "desc": "On en parle dans toute la ville : une cité abandonnée, de l’autre côté du lac, où l’on trouve encore de l’or. Des hommes-lézards la gardent, alors mieux vaut y aller à trois ou quatre. Hilda Trois-Cordes, au quartier des Explorateurs, vend de quoi s’équiper.",
+                  "when": {
+                   "kind": "position",
+                   "lieu": {
+                    "lieu": {
+                     "id": "pahuax"
+                    }
+                   }
+                  },
+                  "auSolde": {
+                   "kind": "effet",
+                   "effet": {
+                    "type": "setObjective",
+                    "id": "la-cite",
+                    "titre": "Pahuax",
+                    "desc": "Traverser le lac, quatre nuits de barque. Sur place, demander à Gisella par où passer sans être vu. Puis trouver de l’or, et revenir.",
+                    "when": {
+                     "kind": "grief",
+                     "lese": {
+                      "id": "reseau-skink-d-hexoatl"
+                     },
+                     "detenu": true
+                    },
+                    "auSolde": {
+                     "kind": "effet",
+                     "effet": {
+                      "type": "setObjective",
+                      "id": "le-retour",
+                      "titre": "Rentrer à Skeggi",
+                      "desc": "Vous avez de l’or de Pahuax. Le montrer à Hilda Trois-Cordes, au quartier des Explorateurs : elle avait parié sur votre retour.",
+                      "vers": {
+                       "lieu": {
+                        "id": "quartier-des-explorateurs"
+                       },
+                       "who": "hilda"
+                      }
+                     }
+                    },
+                    "vers": {
+                     "lieu": {
+                      "id": "pahuax"
+                     },
+                     "who": "gisella"
+                    }
+                   }
+                  },
                   "vers": {
                    "lieu": {
                     "id": "quartier-des-explorateurs"
@@ -14338,6 +14563,51 @@
                   "id": "le-lac",
                   "titre": "Partir pour Pahuax",
                   "desc": "On en parle dans toute la ville : une cité abandonnée, de l’autre côté du lac, où l’on trouve encore de l’or. Des hommes-lézards la gardent, alors mieux vaut y aller à trois ou quatre. Hilda Trois-Cordes, au quartier des Explorateurs, vend de quoi s’équiper.",
+                  "when": {
+                   "kind": "position",
+                   "lieu": {
+                    "lieu": {
+                     "id": "pahuax"
+                    }
+                   }
+                  },
+                  "auSolde": {
+                   "kind": "effet",
+                   "effet": {
+                    "type": "setObjective",
+                    "id": "la-cite",
+                    "titre": "Pahuax",
+                    "desc": "Traverser le lac, quatre nuits de barque. Sur place, demander à Gisella par où passer sans être vu. Puis trouver de l’or, et revenir.",
+                    "when": {
+                     "kind": "grief",
+                     "lese": {
+                      "id": "reseau-skink-d-hexoatl"
+                     },
+                     "detenu": true
+                    },
+                    "auSolde": {
+                     "kind": "effet",
+                     "effet": {
+                      "type": "setObjective",
+                      "id": "le-retour",
+                      "titre": "Rentrer à Skeggi",
+                      "desc": "Vous avez de l’or de Pahuax. Le montrer à Hilda Trois-Cordes, au quartier des Explorateurs : elle avait parié sur votre retour.",
+                      "vers": {
+                       "lieu": {
+                        "id": "quartier-des-explorateurs"
+                       },
+                       "who": "hilda"
+                      }
+                     }
+                    },
+                    "vers": {
+                     "lieu": {
+                      "id": "pahuax"
+                     },
+                     "who": "gisella"
+                    }
+                   }
+                  },
                   "vers": {
                    "lieu": {
                     "id": "quartier-des-explorateurs"
@@ -19903,6 +20173,7 @@
       {
        "id": "un",
        "desc": "*Un grand blond tapote le manche de sa hache.*\n\n« Moi, j’ai déjà tué un homme-lézard. À mains nues. »\n\n*Ses mains n’ont pas une cicatrice, et la hache porte encore l’étiquette du marchand.*",
+       "mensonge": true,
        "choix": [
         {
          "id": "r1",
@@ -20833,13 +21104,58 @@
                 "id": "le-lac",
                 "titre": "Partir pour Pahuax",
                 "desc": "On en parle dans toute la ville : une cité abandonnée, de l’autre côté du lac, où l’on trouve encore de l’or. Des hommes-lézards la gardent, alors mieux vaut y aller à trois ou quatre. Hilda Trois-Cordes, au quartier des Explorateurs, vend de quoi s’équiper.",
+                "enRetrait": true,
+                "when": {
+                 "kind": "position",
+                 "lieu": {
+                  "lieu": {
+                   "id": "pahuax"
+                  }
+                 }
+                },
+                "auSolde": {
+                 "kind": "effet",
+                 "effet": {
+                  "type": "setObjective",
+                  "id": "la-cite",
+                  "titre": "Pahuax",
+                  "desc": "Traverser le lac, quatre nuits de barque. Sur place, demander à Gisella par où passer sans être vu. Puis trouver de l’or, et revenir.",
+                  "when": {
+                   "kind": "grief",
+                   "lese": {
+                    "id": "reseau-skink-d-hexoatl"
+                   },
+                   "detenu": true
+                  },
+                  "auSolde": {
+                   "kind": "effet",
+                   "effet": {
+                    "type": "setObjective",
+                    "id": "le-retour",
+                    "titre": "Rentrer à Skeggi",
+                    "desc": "Vous avez de l’or de Pahuax. Le montrer à Hilda Trois-Cordes, au quartier des Explorateurs : elle avait parié sur votre retour.",
+                    "vers": {
+                     "lieu": {
+                      "id": "quartier-des-explorateurs"
+                     },
+                     "who": "hilda"
+                    }
+                   }
+                  },
+                  "vers": {
+                   "lieu": {
+                    "id": "pahuax"
+                   },
+                   "who": "gisella"
+                  }
+                 }
+                },
                 "vers": {
                  "lieu": {
                   "id": "quartier-des-explorateurs"
                  },
                  "who": "hilda"
-                },
-                "enRetrait": true
+                }
                }
               },
               {
@@ -21730,6 +22046,51 @@
                   "id": "le-lac",
                   "titre": "Partir pour Pahuax",
                   "desc": "On en parle dans toute la ville : une cité abandonnée, de l’autre côté du lac, où l’on trouve encore de l’or. Des hommes-lézards la gardent, alors mieux vaut y aller à trois ou quatre. Hilda Trois-Cordes, au quartier des Explorateurs, vend de quoi s’équiper.",
+                  "when": {
+                   "kind": "position",
+                   "lieu": {
+                    "lieu": {
+                     "id": "pahuax"
+                    }
+                   }
+                  },
+                  "auSolde": {
+                   "kind": "effet",
+                   "effet": {
+                    "type": "setObjective",
+                    "id": "la-cite",
+                    "titre": "Pahuax",
+                    "desc": "Traverser le lac, quatre nuits de barque. Sur place, demander à Gisella par où passer sans être vu. Puis trouver de l’or, et revenir.",
+                    "when": {
+                     "kind": "grief",
+                     "lese": {
+                      "id": "reseau-skink-d-hexoatl"
+                     },
+                     "detenu": true
+                    },
+                    "auSolde": {
+                     "kind": "effet",
+                     "effet": {
+                      "type": "setObjective",
+                      "id": "le-retour",
+                      "titre": "Rentrer à Skeggi",
+                      "desc": "Vous avez de l’or de Pahuax. Le montrer à Hilda Trois-Cordes, au quartier des Explorateurs : elle avait parié sur votre retour.",
+                      "vers": {
+                       "lieu": {
+                        "id": "quartier-des-explorateurs"
+                       },
+                       "who": "hilda"
+                      }
+                     }
+                    },
+                    "vers": {
+                     "lieu": {
+                      "id": "pahuax"
+                     },
+                     "who": "gisella"
+                    }
+                   }
+                  },
                   "vers": {
                    "lieu": {
                     "id": "quartier-des-explorateurs"
@@ -22199,6 +22560,51 @@
                   "id": "le-lac",
                   "titre": "Partir pour Pahuax",
                   "desc": "On en parle dans toute la ville : une cité abandonnée, de l’autre côté du lac, où l’on trouve encore de l’or. Des hommes-lézards la gardent, alors mieux vaut y aller à trois ou quatre. Hilda Trois-Cordes, au quartier des Explorateurs, vend de quoi s’équiper.",
+                  "when": {
+                   "kind": "position",
+                   "lieu": {
+                    "lieu": {
+                     "id": "pahuax"
+                    }
+                   }
+                  },
+                  "auSolde": {
+                   "kind": "effet",
+                   "effet": {
+                    "type": "setObjective",
+                    "id": "la-cite",
+                    "titre": "Pahuax",
+                    "desc": "Traverser le lac, quatre nuits de barque. Sur place, demander à Gisella par où passer sans être vu. Puis trouver de l’or, et revenir.",
+                    "when": {
+                     "kind": "grief",
+                     "lese": {
+                      "id": "reseau-skink-d-hexoatl"
+                     },
+                     "detenu": true
+                    },
+                    "auSolde": {
+                     "kind": "effet",
+                     "effet": {
+                      "type": "setObjective",
+                      "id": "le-retour",
+                      "titre": "Rentrer à Skeggi",
+                      "desc": "Vous avez de l’or de Pahuax. Le montrer à Hilda Trois-Cordes, au quartier des Explorateurs : elle avait parié sur votre retour.",
+                      "vers": {
+                       "lieu": {
+                        "id": "quartier-des-explorateurs"
+                       },
+                       "who": "hilda"
+                      }
+                     }
+                    },
+                    "vers": {
+                     "lieu": {
+                      "id": "pahuax"
+                     },
+                     "who": "gisella"
+                    }
+                   }
+                  },
                   "vers": {
                    "lieu": {
                     "id": "quartier-des-explorateurs"
@@ -23179,6 +23585,51 @@
                   "id": "le-lac",
                   "titre": "Partir pour Pahuax",
                   "desc": "On en parle dans toute la ville : une cité abandonnée, de l’autre côté du lac, où l’on trouve encore de l’or. Des hommes-lézards la gardent, alors mieux vaut y aller à trois ou quatre. Hilda Trois-Cordes, au quartier des Explorateurs, vend de quoi s’équiper.",
+                  "when": {
+                   "kind": "position",
+                   "lieu": {
+                    "lieu": {
+                     "id": "pahuax"
+                    }
+                   }
+                  },
+                  "auSolde": {
+                   "kind": "effet",
+                   "effet": {
+                    "type": "setObjective",
+                    "id": "la-cite",
+                    "titre": "Pahuax",
+                    "desc": "Traverser le lac, quatre nuits de barque. Sur place, demander à Gisella par où passer sans être vu. Puis trouver de l’or, et revenir.",
+                    "when": {
+                     "kind": "grief",
+                     "lese": {
+                      "id": "reseau-skink-d-hexoatl"
+                     },
+                     "detenu": true
+                    },
+                    "auSolde": {
+                     "kind": "effet",
+                     "effet": {
+                      "type": "setObjective",
+                      "id": "le-retour",
+                      "titre": "Rentrer à Skeggi",
+                      "desc": "Vous avez de l’or de Pahuax. Le montrer à Hilda Trois-Cordes, au quartier des Explorateurs : elle avait parié sur votre retour.",
+                      "vers": {
+                       "lieu": {
+                        "id": "quartier-des-explorateurs"
+                       },
+                       "who": "hilda"
+                      }
+                     }
+                    },
+                    "vers": {
+                     "lieu": {
+                      "id": "pahuax"
+                     },
+                     "who": "gisella"
+                    }
+                   }
+                  },
                   "vers": {
                    "lieu": {
                     "id": "quartier-des-explorateurs"
@@ -25639,6 +26090,13 @@
             "effet": {
              "type": "setFlag",
              "flag": "berta_engagee"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "le-lac"
             }
            },
            {
@@ -61508,6 +61966,51 @@
              "id": "le-lac",
              "titre": "Partir pour Pahuax",
              "desc": "Une journée de marche jusqu’au Naufragé, puis quatre nuits de barque. Là-bas, demander Willsen : c’est lui qui loue la barque.",
+             "when": {
+              "kind": "position",
+              "lieu": {
+               "lieu": {
+                "id": "pahuax"
+               }
+              }
+             },
+             "auSolde": {
+              "kind": "effet",
+              "effet": {
+               "type": "setObjective",
+               "id": "la-cite",
+               "titre": "Pahuax",
+               "desc": "Traverser le lac, quatre nuits de barque. Sur place, demander à Gisella par où passer sans être vu. Puis trouver de l’or, et revenir.",
+               "when": {
+                "kind": "grief",
+                "lese": {
+                 "id": "reseau-skink-d-hexoatl"
+                },
+                "detenu": true
+               },
+               "auSolde": {
+                "kind": "effet",
+                "effet": {
+                 "type": "setObjective",
+                 "id": "le-retour",
+                 "titre": "Rentrer à Skeggi",
+                 "desc": "Vous avez de l’or de Pahuax. Le montrer à Hilda Trois-Cordes, au quartier des Explorateurs : elle avait parié sur votre retour.",
+                 "vers": {
+                  "lieu": {
+                   "id": "quartier-des-explorateurs"
+                  },
+                  "who": "hilda"
+                 }
+                }
+               },
+               "vers": {
+                "lieu": {
+                 "id": "pahuax"
+                },
+                "who": "gisella"
+               }
+              }
+             },
              "vers": {
               "lieu": {
                "id": "cast-away"
@@ -61619,6 +62122,51 @@
              "id": "le-lac",
              "titre": "Partir pour Pahuax",
              "desc": "Une journée de marche jusqu’au Naufragé, puis quatre nuits de barque. Là-bas, demander Willsen : c’est lui qui loue la barque.",
+             "when": {
+              "kind": "position",
+              "lieu": {
+               "lieu": {
+                "id": "pahuax"
+               }
+              }
+             },
+             "auSolde": {
+              "kind": "effet",
+              "effet": {
+               "type": "setObjective",
+               "id": "la-cite",
+               "titre": "Pahuax",
+               "desc": "Traverser le lac, quatre nuits de barque. Sur place, demander à Gisella par où passer sans être vu. Puis trouver de l’or, et revenir.",
+               "when": {
+                "kind": "grief",
+                "lese": {
+                 "id": "reseau-skink-d-hexoatl"
+                },
+                "detenu": true
+               },
+               "auSolde": {
+                "kind": "effet",
+                "effet": {
+                 "type": "setObjective",
+                 "id": "le-retour",
+                 "titre": "Rentrer à Skeggi",
+                 "desc": "Vous avez de l’or de Pahuax. Le montrer à Hilda Trois-Cordes, au quartier des Explorateurs : elle avait parié sur votre retour.",
+                 "vers": {
+                  "lieu": {
+                   "id": "quartier-des-explorateurs"
+                  },
+                  "who": "hilda"
+                 }
+                }
+               },
+               "vers": {
+                "lieu": {
+                 "id": "pahuax"
+                },
+                "who": "gisella"
+               }
+              }
+             },
              "vers": {
               "lieu": {
                "id": "cast-away"
@@ -65259,6 +65807,51 @@
                   "id": "le-lac",
                   "titre": "Partir pour Pahuax",
                   "desc": "On en parle dans toute la ville : une cité abandonnée, de l’autre côté du lac, où l’on trouve encore de l’or. Des hommes-lézards la gardent, alors mieux vaut y aller à trois ou quatre. Hilda Trois-Cordes, au quartier des Explorateurs, vend de quoi s’équiper.",
+                  "when": {
+                   "kind": "position",
+                   "lieu": {
+                    "lieu": {
+                     "id": "pahuax"
+                    }
+                   }
+                  },
+                  "auSolde": {
+                   "kind": "effet",
+                   "effet": {
+                    "type": "setObjective",
+                    "id": "la-cite",
+                    "titre": "Pahuax",
+                    "desc": "Traverser le lac, quatre nuits de barque. Sur place, demander à Gisella par où passer sans être vu. Puis trouver de l’or, et revenir.",
+                    "when": {
+                     "kind": "grief",
+                     "lese": {
+                      "id": "reseau-skink-d-hexoatl"
+                     },
+                     "detenu": true
+                    },
+                    "auSolde": {
+                     "kind": "effet",
+                     "effet": {
+                      "type": "setObjective",
+                      "id": "le-retour",
+                      "titre": "Rentrer à Skeggi",
+                      "desc": "Vous avez de l’or de Pahuax. Le montrer à Hilda Trois-Cordes, au quartier des Explorateurs : elle avait parié sur votre retour.",
+                      "vers": {
+                       "lieu": {
+                        "id": "quartier-des-explorateurs"
+                       },
+                       "who": "hilda"
+                      }
+                     }
+                    },
+                    "vers": {
+                     "lieu": {
+                      "id": "pahuax"
+                     },
+                     "who": "gisella"
+                    }
+                   }
+                  },
                   "vers": {
                    "lieu": {
                     "id": "quartier-des-explorateurs"

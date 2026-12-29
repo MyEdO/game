@@ -53,6 +53,7 @@ import { garanti } from '../../lib/garanti';
 import { combattantDeLEcran, texteDeLaGeole } from '../projection';
 import type { Projection } from '../projection';
 import type { FenetreADessiner } from '../gestes';
+import { deEnBref } from '../desAuJournal';
 import { detailDeLEntree, texteAuJournal, redigerSansRattache } from '../journal';
 import { repliqueDite } from '../nouvelles';
 import { bord } from '../bord';
@@ -265,7 +266,7 @@ function deQuiNeSeLitPas(etat: Jeu, l: LigneDuJournal): boolean {
 
 /** Les lignes que le journal ajoute, numérotées à la suite des `avant` lignes déjà écrites : une par événement, son
  *  ton dit ce qu'il pèse ; les sous-lignes d'un événement (`detail`) vont au détail de la ligne qui les précède dans
- *  l'appel, montré à la demande, comme les tirages d'une entrée (`detailDeLEntree`) ; le début d'un round, à son rang
+ *  l'appel, montré à la demande, comme les tirages d'une entrée (`detailDeLEntree`) et les chiffres d'un dé dit en bref (`deEnBref`) ; le début d'un round, à son rang
  *  sous `journal/round/`. Un événement sans texte (`texteAuJournal`), ou le seul dé de qui le groupe ne voit pas ou d'un objet (`deQuiNeSeLitPas`), n'en écrit aucune. Chaque jour de jeu s'ouvre sur sa date, en
  *  alerte, dès qu'une ligne s'écrit un autre jour que `veille` (le jour de la dernière ligne déjà écrite, `null` avant
  *  la première) ; `jour` est celui de la dernière ligne de l'appel. */
@@ -283,9 +284,10 @@ export function lignesDuJournal(etat: Jeu & { readonly catalogue?: Catalogue }, 
     const ce = dayIndex(l.heure);
     const date = ce === jour ? [] : [{ ...ligne(`journal/jour/${ce}`, formatJourImperial(l.heure), 'alerte'), ...sensDeLaDate(toDate(l.heure), catalogueDu(etat), { semaine: true }) }];
     jour = ce;
+    const bref = deEnBref(entree);
     const id = l.de === 'combat' && l.evenement.kind === 'round' ? `journal/round/${avant + i}` : `journal/${avant + i}`;
     return [...lignes, ...date, {
-      ...ligne(id, texte, l.de === 'journal' ? 'neutre' : tonDeLEvenement(etat, l.evenement), proseDeLaRangee(entree) ?? detailDeLEntree(entree)),
+      ...ligne(id, bref ?? texte, l.de === 'journal' ? 'neutre' : tonDeLEvenement(etat, l.evenement), bref === null ? proseDeLaRangee(entree) ?? detailDeLEntree(entree) : texte),
       ...(horsDuRecit(etat, entree) ? { horsRecit: true as const } : {}),
     }];
   }, []);

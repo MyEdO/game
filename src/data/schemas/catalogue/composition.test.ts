@@ -8,6 +8,7 @@ import { composer, entreeDuCoeurDe, entreeDe, offertASonEdition, type Catalogue 
 import { composerLaComposition, texteDuRefus, type CompositionDeclaree, type Livre, type ModificationDe, type Modifications } from './composition';
 import { bibliothequeDe } from './catalogue';
 import { catalogueDeTest, documentDeRaceDeTest, livreDe, type LivreDeTest } from './catalogueDeTest.testkit';
+import { remplacerLesChamps, sousLaVariante } from '../../../engine/variantes';
 import { gabaritDObjet } from '../../../engine/items/gabarit';
 import { idDeFixture } from '../../idDeFixture.testkit';
 import type { SourceRef } from '../grammaire/valeurs/source';
@@ -90,6 +91,18 @@ const BIB_A_LECTEUR = { ...BIB, ...bibliothequeDe(catalogueDeTest({
       dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
   }],
 })) };
+
+describe('remplacerLesChamps — un texte demandé à la lecture ne se lit pas à la composition (#7810)', () => {
+  it('l’accesseur passe à la copie, la variante et la modification comprises ; un champ nul de la variante se retire', () => {
+    const lus: string[] = [];
+    const aLaDemande = (cle: string) => ({ enumerable: true, configurable: true, get: () => { lus.push(cle); return cle; } });
+    const base = Object.defineProperties({ id: 'a', note: 'n', variants: [] }, { desc: aLaDemande('base'), maison: aLaDemande('maison') });
+    const variante = Object.defineProperties({ when: { coeur: '5e' as const }, note: null }, { desc: aLaDemande('variante') });
+    const effective = remplacerLesChamps<object>(sousLaVariante(base, variante), { id: 'b' });
+    expect(lus).toEqual([]);
+    expect(effective).toEqual({ id: 'b', desc: 'variante', maison: 'maison', variants: [] });
+  });
+});
 
 describe('composerLaComposition — une composition incohérente est refusée, la chaîne cassée nommée', () => {
   it('une modification sans entrée est `modification-orpheline`', () => {

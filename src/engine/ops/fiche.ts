@@ -23,6 +23,7 @@ import { garanti } from '../../lib/garanti';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { effectiveMovement } from '../encumbrance';
 import type { JoueursDOps } from './application';
+import { ciblePsyLue, enversDeLaCible, individuDe } from '../psych/ciblage';
 
 /** Les Caractéristiques, Compétences, Talents, Traits et réserves de la fiche. */
 export const OPS_DE_LA_FICHE = {
@@ -129,6 +130,7 @@ export const OPS_DE_LA_FICHE = {
     const enPlus = o.enPlus === undefined && !parDR ? undefined : formuleDuCtx(o.enPlus ?? 0, sujets, ctx) + quantiteDuCtx(parDR, sujets, ctx);
     if (enPlus !== undefined && enPlus <= 0) return;
     const accordee = enPlus === undefined ? octroi : { ...octroi, enPlus };
+    const cible = o.talent.spec === undefined ? undefined : ciblePsyLue(o.talent.spec, cat);
     if (dur.scale === 'permanent' && !enPlus) {
       const acquis = acquerirTalent(target, o.talent, cat);
       if (acquis) appliquer(sansDuree(accordee));
@@ -148,7 +150,9 @@ export const OPS_DE_LA_FICHE = {
       grantedTalent: accorde,
     });
     if (talentAltereLesArmes(accorde.talentId, cat)) recomputeLoadout(target, cat);
-    appliquer(sansDuree(accordee), dur.scale === 'permanent' ? undefined : dur);
+    const envers = enversDeLaCible(cible, ctx.nomDIndividu).envers;
+    const dite = cible !== undefined && individuDe(cible) !== undefined ? { ...accordee, talent: { id: o.talent.id } } : accordee;
+    appliquer(sansDuree(dite), dur.scale === 'permanent' ? undefined : dur, undefined, envers);
   },
   suppressTalents: (o, { target, ctx, cat, sujets, appliquer }) => {
     const duree: Duration = o.sansEcheance ? { scale: 'permanent' } : durationFromOp(o, ctx, sujets);
@@ -240,7 +244,7 @@ export const OPS_DE_LA_FICHE = {
     if ('crewTestType' in o && o.crewTestType) target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [{ op: 'skillDRBonus', crewTestType: o.crewTestType, bonus }] });
     else target.activeEffects.push({
       label: nomDeSource(ctx), bonus: 0, duration: duree,
-      drBonus: [{ skill: o.skill ? structuredClone(o.skill) : undefined, ...('domain' in o && o.domain ? { domaine: o.domain.id } : {}), ...('milieux' in o && o.milieux ? { milieux: [...o.milieux] } : {}), ...('contexte' in o && o.contexte ? { contexte: o.contexte } : {}), ...('surReussite' in o && o.surReussite ? { surReussite: true } : {}), bonus }],
+      drBonus: [{ skill: o.skill ? structuredClone(o.skill) : undefined, ...('domain' in o && o.domain ? { domaine: o.domain.id } : {}), ...('chaosMagic' in o && o.chaosMagic ? { chaosMagic: true } : {}), ...('milieux' in o && o.milieux ? { milieux: [...o.milieux] } : {}), ...('contexte' in o && o.contexte ? { contexte: o.contexte } : {}), ...('surReussite' in o && o.surReussite ? { surReussite: true } : {}), bonus }],
     });
     appliquer({ ...sansDuree(o), bonus }, duree);
   },

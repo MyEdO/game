@@ -129,10 +129,12 @@ export const demandeDeScene = ({ question, oui, non }: { question: string; oui: 
   `<div class="gs-demande" role="alertdialog" aria-label="${esc(question)}"><p>${esc(question)}</p>${outilsDeScene([non])}${appelDeScene(oui)}</div>`;
 
 type Argent = Readonly<Record<'gold' | 'silver' | 'brass', number>>;
-/** L'argent `argent` : ses couronnes, puis ses pistoles et ses sous. */
+/** `n` pièces de `nom`, vide sans elles. */
+const pieces = (n: number, nom: string, pluriel = nom): string => (n ? `${n} ${n > 1 ? pluriel : nom}` : '');
+/** L'argent `argent` : ses couronnes, puis ses pistoles et ses sous, que nomme leur bulle. */
 export function montantDeScene({ gold, silver, brass }: Argent): string {
   const monnaie = silver || brass ? `${silver}/${brass || '–'}` : '';
-  return `${gold || !monnaie ? `${gold} CO ` : ''}<em>${monnaie}</em>`;
+  return `${gold || !monnaie ? `${gold} CO ` : ''}<em${bulle([pieces(silver, 'pistole', 'pistoles'), pieces(brass, 'sou', 'sous')].filter(Boolean).join(' et '))}>${monnaie}</em>`;
 }
 /** Des comptes, une ligne par montant : son nom, son signe, et son ton. */
 export const comptesDeScene = (lignes: readonly { nom: string; montant: Argent; signe?: string; ton?: 'depense' | 'recette' | 'reste' }[]): string => (lignes.length

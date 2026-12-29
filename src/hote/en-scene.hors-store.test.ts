@@ -32,6 +32,10 @@ import { composerLeJeu } from './catalogue';
 import { mondeEnVue } from '../noyau/carteEnVue';
 import { carteEnScene, lieuxVoisins } from './carteEnScene';
 import { enScene, groupeEnScene } from './enScene';
+import { preparatifsEnScene } from './preparatifsEnScene';
+import { departEnVue } from '../noyau/preparerLeDepart';
+import { gagesAVenir } from '../noyau/gages';
+import { semaineCourante } from '../engine/gages';
 import type { Ambition, Origine } from '../data/schemas/defs-scenes/narratif';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { WorldMap } from '../noyau/worldMap';
@@ -195,6 +199,28 @@ describe('où mène l’objectif', () => {
     expect(depart.geste.verbe).toBe('ouvrirLesPreparatifs');
     expect(enScene(partie(banc))!.but!.depart).toMatchObject({ lieu: RUINE, geste: t('ecran.enScene.partir', { lieu: 'La Ruine' }), jours: depart.jours, vivres: 0, surLeChamp: false });
     expect([departVers(partie(banc), PORT), departVers(partie(banc), VILLE_HAUTE)]).toEqual([null, null]);
+  });
+
+  it.each([['avec', 2400, null, 'ecran.depart.gages.oui'], ['sans', 0, 'ecran.depart.manque.gages', 'ecran.depart.gages.non']] as const)('le départ dit les gages dus d’ici au retour, %s de quoi les payer (MyEdO/game#7976)', (_cas, sous, manque, dit) => {
+    const banc = auPort(['h1', 'h2']);
+    banc.setState((s) => ecrireActeur(s, ['h2'], (h) => ({ ...h, gages: { payeeJusqua: semaineCourante(s) - 1 } })));
+    banc.setState((s) => ecrireActeur(s, ['h1', 'h2'], (h) => withBourseMoney(h, fromBrass(sous), idsDeTest, s.catalogue)));
+    const { args } = departVers(partie(banc), RUINE)!.geste;
+    banc.getState().ouvrirLesPreparatifs(...args as Parameters<ReturnType<typeof banc.getState>['ouvrirLesPreparatifs']>);
+    const s = banc.getState(), { besoins } = preparatifsEnScene(s)!;
+    const { noms, semaine, total } = gagesAVenir(s, departEnVue(s)!.jours);
+    expect(noms).toEqual([s.party[1].label]);
+    expect(toBrass(total)).toBeGreaterThanOrEqual(toBrass(semaine));
+    expect(besoins.find((b) => b.id === 'gages')).toMatchObject({
+      couvert: manque === null, manque: t('ecran.depart.manque.gages'), dit: t(dit, { qui: noms[0], semaine: argentEnMots(semaine), total: argentEnMots(total) }),
+    });
+  });
+
+  it('sans personne à gages, le départ n’en dit rien', () => {
+    const banc = auPort(['h1', 'h2']);
+    const { args } = departVers(partie(banc), RUINE)!.geste;
+    banc.getState().ouvrirLesPreparatifs(...args as Parameters<ReturnType<typeof banc.getState>['ouvrirLesPreparatifs']>);
+    expect(preparatifsEnScene(banc.getState())!.besoins.filter((b) => b.id === 'gages')).toEqual([]);
   });
 
   it('quand le tour paie les repas, nul chemin ne se compte en vivres et la bourse dit ce que coûte la semaine, repas et gages. LDB 57 l.36 (MyEdO/game#7875)', () => {

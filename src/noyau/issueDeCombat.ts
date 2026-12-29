@@ -8,6 +8,7 @@ import { resumeSuspendedCascade } from './cascade';
 import { applyLandCargoRaid, faitsDeCargaison } from './carriers';
 import { t } from '../i18n';
 import { avecLaPosition } from './compagnies';
+import { semerAuCombat } from './sites';
 import { lieuDuGroupe, placeById } from './worldMap';
 import type { Get, Set } from './flowTypes';
 import { releverDesMorts } from '../engine/fortune';
@@ -53,6 +54,7 @@ export function choixDuButin(get: Get, set: Set) {
  *  hors de celle du combat (MyEdO/game#7442), ou le repli de l'auteur du site, quitté sans poursuivant (MyEdO/game#6505). */
 function quitterLeTerrain(get: Get, set: Set, issue: Exclude<IssueDuGroupe, 'victoire'>): void {
   get().denouerLeVol(issue); // le convoi est pillé (vol-terrestre-defaite-pct, vol-terrestre-fuite-pct)
+  if (issue === 'fuite') semerAuCombat(get, set);
   if (get().scene) set({ mode: 'exploration', battle: null });
   const { site, worldMap } = get();
   const lieu = lieuDuGroupe(get());

@@ -440,10 +440,11 @@ function siteEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
   const sortie = site && siteDuLieuEnVue(s);
   const fouilles = poursuites.length ? poursuites : site!.fouilles.filter((f) => !f.close);
   const { rangee } = site ?? {};
+  const aSesTrousses = poursuites.flatMap((f) => f.combat?.adversaires.map(({ nom, nombre }) => `${nombre} ${nom}`) ?? []);
   const etat = fouilles.some((f) => f.combat) ? t('ecran.enScene.garde') : fouilles.length && !rangee?.dit ? t('ecran.enScene.voieLibre') : null;
   return {
     orateur: null, ...(poursuites.length || !rangee ? {} : { site: rangee.nom }),
-    replique: poursuites.length ? t('ecran.enScene.poursuite') : [fouilles.length ? lieuDuGroupe(s)?.prose : undefined, rangee?.dit !== rangee?.nom ? rangee?.dit : undefined, etat].filter(Boolean).join('\n\n'),
+    replique: poursuites.length ? t(aSesTrousses.length ? 'ecran.enScene.poursuite' : 'ecran.enScene.poursuiteSansNombre', { adversaires: listeEt(aSesTrousses) }) : [fouilles.length ? lieuDuGroupe(s)?.prose : undefined, rangee?.dit !== rangee?.nom ? rangee?.dit : undefined, etat].filter(Boolean).join('\n\n'),
     reponses: [
       ...fouilles.flatMap((f) => gestesDeLaFouille(s, f, cat)),
       ...(sortie && !poursuites.length ? [{ id: sortie.geste.verbe, texte: sortie.nom, marques: [], note: null, refus: humanizeRefus(sortie.refus, cat), jeu: { type: sortie.geste.verbe, args: sortie.geste.args } }] : []),

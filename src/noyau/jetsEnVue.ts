@@ -62,7 +62,6 @@ import {
   auDRRequis,
   type OrigineDuJet,
   palierDuJet,
-  probabiliteDeReussite,
   seuilDeReussite,
   seuilModule,
   type TestResult,
@@ -108,7 +107,7 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { SupportDetail } from '../engine/skills';
 import { FLOWS } from './rollFlowSpecs';
 import { defenseDeLEtape, parryWeaponOf } from './combat/oppositionDuCoup';
-import { JET_FIGE, jetFigeRevele } from './netOwnership';
+import { JET_FIGE, jetFigeRevele, ownsLocal } from './netOwnership';
 import { estLeMJ } from './sieges';
 import { tonDuFait } from './recapLine';
 import type { Designe, RecapTone, SourceDuFait } from '../engine/journal';
@@ -865,7 +864,7 @@ function ligne(qui: string | null | undefined, test: string, r: JetLu, annonce: 
   };
 }
 
-type TestEnVue = { teste?: CeQueTeste; contexte?: ContexteDeTest; psych?: string; domaine?: string; menace?: MenaceId; combat?: true; cadreDuTest?: CadreDuTest; composeSonDR?: true };
+type TestEnVue = { teste?: CeQueTeste; contexte?: ContexteDeTest; psych?: string; domaine?: string; chaosMagic?: true; menace?: MenaceId; combat?: true; cadreDuTest?: CadreDuTest; composeSonDR?: true };
 
 /** Les DR que la fiche de `qui` ajoute à son Test `x` (`drDuPorteur`). */
 function partsDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, qui: string | null | undefined, x: TestEnVue, cat: Catalogue): ReturnType<typeof drDuPorteur> {
@@ -1149,7 +1148,7 @@ function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cou
   }
   if (step.refus != null) return [];
   if (step.target != null) {
-    const r = jete(step.result);
+    const r = step.meta?.opposed?.auMJ && !estLeMJ(s) && !ownsLocal(s, garanti(step.actorId, step.id, 'jeteur du Test opposé')) ? null : jete(step.result);
     const reussi = r && { ...r, success: auDRRequis(r, step.requireSL ?? 0) };
     const annoncee = etapeAnnoncee(s, step, cat);
     const poste = step.actorId && porteurEnVue(s, step.actorId) ? posteDeLEtape(step.stake, cat) : undefined;
@@ -1229,14 +1228,6 @@ export function jetsEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): JetEnVue[] {
       };
     }),
   }));
-}
-
-/** Les chances, en pour cent, du Test en attente de la ligne `l`, ses sources d'Avantage et de Désavantage comptées ;
- *  `null` sans cible, ou le dé tombé. CRB 024 l.50-54 */
-export function chancesDeLaLigne(l: Pick<Extract<LigneDeJet, { genre: 'test' }>, 'cible' | 'jet' | 'sources'>, cat: Catalogue): number | null {
-  if (l.cible === null || l.jet) return null;
-  const policy = getTestPolicy(cat);
-  return Math.round(100 * probabiliteDeReussite((l.sources ?? []).reduce(avecSource, cibleDuTest(l.cible, 'intermediaire', 0, policy)), policy, cat));
 }
 
 /** Les lignes du jet `j`, celle où son porteur a pris une source avant le dé montrée telle que ce dé la comptera

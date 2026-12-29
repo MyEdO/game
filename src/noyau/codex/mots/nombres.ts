@@ -69,7 +69,7 @@ function formuleEnMots(f: Formula, regles: string[] | null, cat: Catalogue): str
   if ('sinPoints' in f) return t('codex.miscast.sinPoints');
   if ('bonusOf' in f) return t('codex.f.bonusOf', { car: deElide(CHAR_LABELS[f.bonusOf]) });
   if ('charOf' in f) return t('codex.f.charOf', { car: CHAR_LABELS[f.charOf] });
-  if ('dice' in f) return estAuDR(f.dice) ? t('codex.f.desAuDR', { faces: f.dice.sides }) : formatDice(f.dice);
+  if ('dice' in f) return estAuDR(f.dice) ? t('codex.f.desAuDR', { faces: f.dice.sides }) : f.dice.relanceAuMax ? t('codex.f.deRelance', { de: formatDice(f.dice), max: f.dice.sides }) : formatDice(f.dice);
   if ('rolled' in f) return t('codex.f.rolled');
   if ('indiceOf' in f) return t('codex.f.indiceOf');
   if ('stacks' in f) return t('codex.f.stacks');

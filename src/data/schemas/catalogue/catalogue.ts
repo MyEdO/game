@@ -315,7 +315,8 @@ export function composer(bibliotheque: Readonly<Record<string, unknown>>, compos
     const origine = aDesVariantes(entree) ? entreeEffective(entree, () => undefined, coeur, blessures) : entree;
     const patch = estObjet(entree) ? modifications?.get(entree.id as string) : undefined;
     if (patch) {
-      const { variants: _variants, ...modifiee } = remplacerLesChamps(effective as Champs, patch);
+      const modifiee: { variants?: unknown } = remplacerLesChamps(effective as Champs, patch);
+      delete modifiee.variants;
       if (aDesVariantes(entree)) origineParEntreeEffective.set(modifiee, remplacerLesChamps(origine as Champs, patch));
       return modifiee;
     }

@@ -113,8 +113,8 @@ describe('pénalités de port au cœur 5e (CRB 087 l.15, l.79, l.85)', () => {
   it('la pénalité en DR pèse sur le Test de sa Compétence, au nom de la pièce, et laisse sa valeur intacte', () => {
     const c = mkWearer(piece([portDR('perception', -2)]));
     expect(qualityWearMods(c, cat5e).map((m) => m.op)).toEqual([{ op: 'testMod', amount: -2, unite: 'dr', skills: [{ id: 'perception' }] }]);
-    expect(drPassifs(c, { skill: 'perception' }, cat5e)).toEqual([{ label: 'Heaume', dr: -2, famille: 'jet', ref: undefined }]);
-    expect(drPassifs(c, { skill: 'discretion' }, cat5e)).toEqual([]);
+    expect(drPassifs(c, { skill: { id: 'perception' } }, cat5e)).toEqual([{ label: 'Heaume', dr: -2, famille: 'jet', ref: undefined }]);
+    expect(drPassifs(c, { skill: { id: 'discretion' } }, cat5e)).toEqual([]);
     expect(testValue(c, { skill: { id: 'perception' } }, undefined, cat5e)).toBe(40);
   });
 });
@@ -149,7 +149,7 @@ describe('Laid (Sociabilité)', () => {
   it('au cœur 5e, Laid retire un DR aux Tests de Sociabilité et laisse leur valeur intacte (CRB 084 l.47)', () => {
     const c = mkWearer(piece([], [q('laid')]));
     expect(deLaid(c, cat5e)).toEqual([{ op: 'testMod', amount: -1, characteristic: 'sociabilite', unite: 'dr' }]);
-    expect(drPassifs(c, { skill: 'charme' }, cat5e).map((l) => l.dr)).toEqual([-1]);
+    expect(drPassifs(c, { skill: { id: 'charme' } }, cat5e).map((l) => l.dr)).toEqual([-1]);
     expect(testValue(c, { skill: { id: 'charme' } }, undefined, cat5e)).toBe(40);
   });
   it('règle « Objets Laids » désactivée : aucune pénalité, aux deux cœurs (LDB 60 l.54 ; CRB 084 l.47)', () => {

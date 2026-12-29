@@ -100,11 +100,11 @@ export function mutationById(id: string, cat: Catalogue): Mutation | null {
   return m ? { ...m, roll: 0 } : null;
 }
 
-/** Le tableau « corps ou esprit » de l'espèce : celui de sa race, ou de la race qu'elle nomme (`mutationsDeLaRace`).
+/** Le tableau « corps ou esprit » de l'espèce : celui de sa race, ou de la race qu'elle nomme (`mutationsDeLaRace`) ; sans espèce, celui qui se dit tel (`sansEspece`).
  *  LDB 19 l.76-81 ; ADE3 70 l.47 */
 export function natureDeMutationDe(speciesId: string | undefined, cat: Catalogue): EntreeDuDataset<'mutationNature'> {
   const espece = entreeDe('species', speciesId, cat);
   const race = espece?.mutationsDeLaRace?.id ?? espece?.refChar.id ?? speciesId;
-  const nature = collectionDuCatalogue('mutationNature', cat).find((d) => d.race.id === race);
-  return garanti(nature, race, 'document de la nature de la mutation pour la race');
+  const nature = collectionDuCatalogue('mutationNature', cat).find((d) => (race === undefined ? d.sansEspece : d.race.id === race));
+  return garanti(nature, race ?? 'sansEspece', 'document de la nature de la mutation pour la race');
 }
