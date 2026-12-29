@@ -1176,7 +1176,7 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'focalisation'; lanceur: PlayerText; sort: { id: string }; issue: IssueDeLaFocalisation }
   | { sorte: 'fiasco'; tirage: TirageDeFiasco }
   | { sorte: 'revelation'; revele: FaitRevele }
-  | { sorte: 'plaie'; issue: 'infectee' | 'pansee' | 'traitee' | 'persiste'; nom: PlayerText }
+  | { sorte: 'plaie'; issue: 'infectee' | 'pansee' | 'traitee' | 'persiste' | 'nonSoignee'; nom: PlayerText }
   | { sorte: 'critique'; critique: CritiqueDuCombattant }
   | { sorte: 'critiqueDeNavire'; critique: CritiqueDuNavire }
   | { sorte: 'critiqueDeStructure'; critique: CritiqueDeStructure }

@@ -81,10 +81,11 @@ function opposition(j: JetEnVue | undefined, rang: number, reussi: boolean): Ele
   if (!j?.oppose) return [];
   const { gagnante, drNet } = j.oppose;
   const ecart = Math.abs(drNet);
+  const mots = j.flux === 'cascadeEnBande' ? ['ecran.jet.gagne', 'ecran.jet.perdu'] as const : ['ecran.jet.reussite', 'ecran.jet.echec'] as const;
   const net = ligne('drNet', t('ecran.drNet', { dr: avecSigne(gagnante === null || gagnante === rang ? ecart : -ecart) }));
   if (gagnante === null) return [net, ligne('verdict', t('ecran.jet.nul'))];
   const gagne = gagnante === rang;
-  return [net, ...(gagne === reussi ? [] : [ligne('verdict', capitale(t(gagne ? 'ecran.jet.reussite' : 'ecran.jet.echec')), gagne ? 'reussite' : 'echec')])];
+  return [net, ...(gagne === reussi ? [] : [ligne('verdict', capitale(t(mots[gagne ? 0 : 1])), gagne ? 'reussite' : 'echec')])];
 }
 
 /** Le jet `e` sous l'id `id`, son verdict en capitale ; masqué, son dé tu se dit à la suite de son Test. */
@@ -261,7 +262,7 @@ function jets(etat: Partie, p: Projection, corps: readonly Element[], titre: str
     ...(enjeux.length ? [entite('enjeu', premier.poste!.nom, enjeux.map(({ genre, titre, effet }, k) => puce(`enjeu/${k}`, titre || t(`ecran.jet.${genre === 'reussite' ? 'reussite' : 'echec'}`), effet)))] : []),
     ...corps.filter((e) => e.type === 'entite' && sous('enjeu')(e)),
     ...consequences(etat, p),
-    ...opposition(p.jets[0], premier === fige ? 0 : 1, premier.ton === 'reussite'),
+    ...opposition(p.jets[0], duel ? (premier === fige ? 0 : 1) : p.jets[0]?.lignes.findIndex((l) => l.qui === premier.combattant) ?? 0, premier.ton === 'reussite'),
     ...(tombe ? issues.map((e) => ({ ...e, id: 'issue' })) : []),
     ...annonces.filter(() => !tombe).map((e) => ({ ...e, id: 'phrase' })),
   ];

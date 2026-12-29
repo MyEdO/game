@@ -1,0 +1,82 @@
+/** Parler aux gens de Skeggi : une question posée laisse les autres ouvertes, une présentation ne se fait qu'une fois, la partie de dés se
+ *  joue face à la patronne. MyEdO/game#7967 */
+import { describe, expect, it } from 'vitest';
+import { enScene } from '../../../src/hote/enScene';
+import { jouerLesGestesAttendus } from '../../../src/hote/rencontre';
+import { bourseDeLaCompagnie, toBrass } from '../../../src/noyau';
+import { partie } from '../skeggi';
+import { avec, conteur, PAQUET } from './conteur.testkit';
+
+const dansLaPeauDe = (raconter: (r: ReturnType<typeof conteur>, s: Parameters<typeof conteur>[1], j: Parameters<typeof conteur>[0]) => void) =>
+  avec(partie.prets[0].id, (j, s) => raconter(conteur(j, s, PAQUET.narratif!.ambitions[0].id), s, j));
+
+describe('les gens de Skeggi', () => {
+  it('qui s’est présenté une fois vous reconnaît la suivante', () => {
+    const accueils = PAQUET.scenes.flatMap((scene) => (scene.dialogues ?? []).flatMap((d) => {
+      const accueil = d.nodes.find((n) => n.id === d.start.id);
+      return accueil?.relu ? [{ scene: scene.id, dialogue: d.id, accueil }] : [];
+    }));
+    expect(accueils.length).toBeGreaterThan(0);
+    const [{ scene, dialogue, accueil }] = accueils;
+    dansLaPeauDe(({ parler }, s) => {
+      parler(scene, dialogue);
+      expect(enScene(s())!.conversation!.replique).toBe(accueil.desc);
+      const partir = enScene(s())!.conversation!.reponses.filter((r) => !r.refus).pop()!;
+      parler(scene, dialogue, partir.id);
+      parler(scene, dialogue);
+      expect(enScene(s())!.conversation!.replique).toBe(accueil.relu);
+    });
+  });
+
+  it('les dés de la Dent d’Or se jouent dans la conversation : la mise se choisit, le gain ou la perte se dit, on se lève quand on veut', () => dansLaPeauDe(({ flow }, s, j) => {
+    const lieu = PAQUET.worldMap!.places.find((p) => p.services?.some((x) => x.scene?.id === 'la-dent-d-or'))!;
+    flow({ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: lieu.id } } }] });
+    j.o.partie.entrer({ scene: PAQUET.scenes.find((x) => x.id === 'la-dent-d-or')! });
+    flow({ type: 'startDialogue', dialogue: { id: 'solveig' }, speakerId: { id: 'solveig' } });
+    j.o.partie.envoyer(enScene(s())!.conversation!.reponses.find((r) => r.id === 'r1')!.jeu as Parameters<typeof j.o.partie.envoyer>[0]);
+    const table = () => enScene(s())!.conversation;
+    const bourse = () => toBrass(bourseDeLaCompagnie(s(), s().compagnieDuGroupe));
+    const avant = bourse(), [petite] = table()!.reponses;
+    expect(table()!.orateur?.id).toBe('solveig');
+    j.o.partie.envoyer(petite.jeu as Parameters<typeof j.o.partie.envoyer>[0]);
+    jouerLesGestesAttendus(j.o, [], {}, (e) => (e.pendingCascade ? null : true));
+    const { winner } = s().tavernGames!.result!.resultat;
+    expect(bourse() - avant).toBe(winner === 'joueur' ? 12 : winner === 'adversaire' ? -12 : 0);
+    j.o.partie.envoyer(table()!.reponses.find((r) => r.id === 'laisser')!.jeu as Parameters<typeof j.o.partie.envoyer>[0]);
+    expect(s().tavernGames).toBeFalsy();
+  }));
+
+  it('qui l’objectif demande se rejoint d’un geste, même hors de vue', () => dansLaPeauDe(({ flow }, s, j) => {
+    const place = PAQUET.worldMap!.places.find((p) => p.scene.id === 'skeggi-tour-d-eriksson')!;
+    const envoyer = (type: string, ...args: unknown[]) => j.o.partie.envoyer({ type, args } as Parameters<typeof j.o.partie.envoyer>[0]);
+    flow({ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: place.id } } }] });
+    j.o.partie.entrer({ scene: PAQUET.scenes.find((x) => x.id === place.scene.id)! });
+    flow({ type: 'setObjective', id: 'voir', titre: 'Voir', desc: 'Le voir.', vers: { lieu: { id: place.id }, who: 'hallvard' } });
+    envoyer('epinglerLObjectif', 'voir', true);
+    const cache = () => !enScene(s())!.porteurs.some((x) => x.id === 'hallvard');
+    for (let k = 0; k < 40 && !cache(); k++) envoyer('cliquerLaCase', { x: 1 + (k % 5) * 2, y: 2 + Math.floor(k / 5) * 2, z: 0 });
+    expect(cache()).toBe(true);
+    const { aborder } = enScene(s())!.but!;
+    envoyer(...([(aborder!.jeu as { type: string }).type, ...(aborder!.jeu as { args: unknown[] }).args] as [string, ...unknown[]]));
+    expect(enScene(s())!.conversation?.orateur?.id).toBe('hallvard');
+  }));
+
+  it('un blessé se fait soigner dans la conversation : les seuls soins dont il a besoin, à leur prix, puis ce que le soin a donné', () => dansLaPeauDe(({ flow }, s, j) => {
+    const lieu = PAQUET.worldMap!.places.find((p) => p.services?.some((x) => x.scene?.id === 'la-cahute-d-asa'))!;
+    flow({ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: lieu.id } } }, { op: 'wounds', amount: 5 }] });
+    j.o.partie.entrer({ scene: PAQUET.scenes.find((x) => x.id === 'la-cahute-d-asa')! });
+    flow({ type: 'startDialogue', dialogue: { id: 'asa' }, speakerId: { id: 'asa' } });
+    const jouer = (jeu: unknown) => ('suite' in (jeu as object) ? (jeu as { suite: unknown[] }).suite : [jeu]).forEach((a) => j.o.partie.envoyer(a as Parameters<typeof j.o.partie.envoyer>[0]));
+    const conversation = () => enScene(s())!.conversation!;
+    for (const texte of [/Tu soignes/, /Soigne-moi/]) jouer(conversation().reponses.find((r) => texte.test(r.texte))!.jeu);
+    expect(conversation().orateur?.id).toBe('asa');
+    expect(conversation().reponses.map((r) => r.id)).toEqual(['acte/blessures', 'laisser']);
+    const n = s().journal.length;
+    jouer(conversation().reponses[0].jeu);
+    jouerLesGestesAttendus(j.o, [], {}, (e) => (e.pendingCascade ? null : true));
+    expect(s().journal.slice(n)).toHaveLength(1);
+    expect(conversation().reponses.map((r) => r.id)).toEqual(['laisser']);
+    jouer(conversation().reponses.find((r) => r.id === 'laisser')!.jeu);
+    expect(s().medic).toBeFalsy();
+  }));
+});

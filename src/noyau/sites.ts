@@ -732,10 +732,11 @@ export function creerActionsDesSites(get: Get, set: Set) {
     franchirLaGarde: (fouille) => {
       const def = garanti(activityById(fouille, get().catalogue), fouille, 'garde franchie');
       if (def.poursuite) return repondreALaPoursuite(get, set, def);
+      const avecElle = (site: EtatDuSite): EtatDuSite => ({ ...site, vaincues: [...new Set([...site.vaincues ?? [], def.id])] });
       const enCours = rangeeEnCours(get());
-      if (!def.defense || !enCours) return;
-      const site = apresLeJour(enCours.etat, enCours.rangee, def, true, true, false, get().catalogue);
-      set({ site: { ...site, vaincues: [...new Set([...site.vaincues ?? [], def.id])] } });
+      if (def.defense && enCours) return void set({ site: avecElle(apresLeJour(enCours.etat, enCours.rangee, def, true, true, false, get().catalogue)) });
+      const ici = siteIci(get());
+      if (def.defense && ici?.rangee) set({ sitesVisites: { ...get().sitesVisites, [ici.lieu.id]: avecElle(entreDeuxVisites({ ...ici, lieu: ici.lieu.id, rangee: ici.rangee }, ici.lieu.id)) } });
     },
   } satisfies FabriqueDuNoyau;
 }

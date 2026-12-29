@@ -13,6 +13,7 @@ import type { Get, Set } from './flowTypes';
 import { releverDesMorts } from '../engine/fortune';
 import type { Applique } from '../engine/faits';
 import { quitterLaPartie } from './bandesDeJoueurs';
+import { checkPartyWiped } from './partyWipe';
 import { termeDUneBande } from './chapitreRecap';
 import type { IssueDuGroupe } from '../engine/combat';
 import { garanti } from '../lib/garanti';
@@ -63,6 +64,7 @@ function quitterLeTerrain(get: Get, set: Set, issue: Exclude<IssueDuGroupe, 'vic
     if (get().scene?.id !== refuge.scene.id) get().quitterLaScene(refuge.scene.id, refuge.entry);
   }
   resumeSuspendedCascade(get, set); // teardown de combat (couture universelle), comme la victoire
+  if (get().tourDeCampagne && get().party.every((h) => h.dead)) checkPartyWiped(get, set);
 }
 
 /** Les sorties des fenêtres de fin de combat : la victoire, la défaite, la fuite, le butin. */

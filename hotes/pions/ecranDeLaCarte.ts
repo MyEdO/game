@@ -74,6 +74,8 @@ export interface EcranDeLaCarte {
   /** les autres vues que la page offre de ce que la carte montre, à côté du zoom. */
   vues?: readonly GesteEnRond[];
   avertissement: string | null;
+  /** Ce que veulent dire les signes du plan ; absent : rien n'en est dit. */
+  legende?: string;
   /** Le geste du groupe vers le lieu montré, en tête de son panneau ; absent : aucun. MyEdO/game#7827 */
   partir?: (lieu: string) => string;
   socle?: string[];
@@ -343,6 +345,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
         + cadreA(PLACES_SUR_LA_SURFACE.miniCarte, miniCarte(m, vue, t), { fond: 'bois', classe: 'mini-carte' })
         + zoom()
         + vues()
+        + (m.legende ? `<p class="legende-de-la-carte">${esc(m.legende)}</p>` : '')
         + (m.appel ? `<div class="appel-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.appel)}>${plaque(esc(m.appel.libelle), m.appel.attrs, { icone: m.appel.icone, armee: !m.appel.fermee, fermee: m.appel.fermee, taille: 'appel' })}</div>` : ''),
       socle: { cartes, vide: 'Aucune compagnie sur la carte.' },
     });

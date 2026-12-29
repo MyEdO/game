@@ -1147,6 +1147,7 @@ function texteDeLaPlaie(e: Extract<EntreeDuJournal, { sorte: 'plaie' }>): string
     case 'pansee': return t('plaie.pansee', { name: e.nom });
     case 'traitee': return t('plaie.traitee', { name: e.nom });
     case 'persiste': return t('heal.infectionPersiste');
+    case 'nonSoignee': return t('plaie.nonSoignee', { name: e.nom });
   }
 }
 

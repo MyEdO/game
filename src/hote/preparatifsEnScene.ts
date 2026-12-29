@@ -1,0 +1,102 @@
+/**
+ * LES PRÉPARATIFS EN SCÈNE (MyEdO/game#7967) : ce que la route demande au groupe, un besoin par ligne, s'il l'a ou ce qui lui
+ * arrivera sans, et le geste qui y répond ; puis ce qui s'achète encore, sa bourse et ce qui lui manque au moment de partir.
+ */
+import {
+  argentEnMots,
+  catalogueDu,
+  departEnVue,
+  humanizeRefus,
+  toBrass,
+  type Catalogue,
+  type DepartEnVue,
+  type IconId,
+  type Money,
+  type PreparatifEnVue,
+} from '../noyau/index';
+import { enPhrase, listeEt, t } from '../i18n';
+import { nomDuPreparatif } from './ecran/depart';
+import { boutonDeGeste, type Bouton } from './elements';
+import type { PartieDeLHote } from './jouerLeJeu';
+
+/** Un besoin de la route : ce qu'il est, s'il est `couvert`, ce qui s'en dit, comment se nomme ce qui manque, et les gestes qui y répondent. */
+export interface BesoinDeLaRoute { id: string; nom: string; icone: IconId; couvert: boolean; dit: string; manque: string; gestes: Bouton[] }
+
+export interface PreparatifsEnScene {
+  titre: string;
+  sous: string[];
+  besoins: BesoinDeLaRoute[];
+  /** Ce qui sert sans être nécessaire, et s'achète ici. */
+  utiles: Bouton[];
+  bourse: Money;
+  /** Ce que la route coûte : son nom, son montant. */
+  frais: { nom: string; montant: Money }[];
+  tout: Bouton | null;
+  /** Ce qui manque au groupe au moment de partir, en une phrase ; `null` : rien. */
+  manque: string | null;
+}
+
+/** L'achat du préparatif `p` au comptoir du lieu. */
+const achats = (ps: readonly PreparatifEnVue[]): Bouton[] => ps.flatMap((p) => (p.achat
+  ? [boutonDeGeste(`acheter/${p.id}`, t(p.achat.unites > 1 ? 'ecran.depart.acheterPlusieurs' : 'ecran.depart.acheter', { n: p.achat.unites, nom: nomDuPreparatif(p), prix: argentEnMots(p.achat.prix) }), p.achat.geste, null)] : []));
+
+const manquants = (ps: readonly PreparatifEnVue[]): PreparatifEnVue[] => ps.filter((p) => p.present < p.requis);
+
+/** Ce que tiennent les vivres du départ `d`. */
+function ditDesVivres({ vivres, aller }: DepartEnVue): string {
+  if (!vivres) return t('ecran.depart.manger.oui');
+  if (vivres.jours === 0) return t('ecran.depart.manger.rien');
+  if (vivres.jours >= aller) return t('ecran.depart.manger.aller', vivres);
+  return t(vivres.jours === 1 ? 'ecran.depart.manger.unJour' : 'ecran.depart.manger.non', vivres);
+}
+
+/** Les besoins du départ `d`, dans l'ordre où ils tuent. */
+function besoinsDe(d: DepartEnVue, cat: Catalogue): BesoinDeLaRoute[] {
+  const de = (...sortes: PreparatifEnVue['sorte'][]) => d.preparatifs.filter((p) => sortes.includes(p.sorte));
+  const ou = (p: PreparatifEnVue): string | null => (p.refus && humanizeRefus(p.refus, cat)) || null;
+  const besoin = (id: 'manger' | 'soigner' | 'dormir', ps: readonly PreparatifEnVue[], dit: string): BesoinDeLaRoute[] => {
+    const absents = manquants(ps), refus = id !== 'dormir' && absents.length === 1 && !absents[0].achat ? ou(absents[0]) : null;
+    return ps.length ? [{
+      id, nom: t(`ecran.depart.${id}`), icone: ps[0].icone, couvert: !absents.length, dit: refus ? `${dit} ${refus}.` : dit, manque: t(`ecran.depart.manque.${id}`), gestes: achats(absents),
+    }] : [];
+  };
+  const [vivres, camp, soin, guides] = [de('vivres'), de('abri', 'couchage', 'vetement'), de('pansement'), de('carte', 'orientation')];
+  const absents = manquants(camp).map((p) => [enPhrase(nomDuPreparatif(p)), ou(p)].flatMap((x, i) => (x ? [i ? `(${enPhrase(x)})` : x] : [])).join(' '));
+  const route = d.postes.filter((p) => p.activite === null);
+  const guide = [...new Set(route.flatMap((p) => p.qui))];
+  return [
+    ...besoin('manger', vivres, ditDesVivres(d)),
+    ...besoin('soigner', soin, manquants(soin).length ? t('ecran.depart.soigner.non', { present: soin[0].present, requis: soin[0].requis }) : t('ecran.depart.soigner.oui')),
+    ...besoin('dormir', camp, absents.length ? t('ecran.depart.dormir.non', { liste: listeEt(absents) }) : t('ecran.depart.dormir.oui')),
+    ...(route.length ? [{
+      id: 'route', nom: t('ecran.depart.route'), icone: 'voyage/boussole', couvert: guide.length > 0,
+      dit: guide.length ? t('ecran.depart.route.oui', { qui: listeEt(guide) }) : t('ecran.depart.route.non'), manque: t('ecran.depart.manque.route'), gestes: achats(manquants(guides)),
+    } satisfies BesoinDeLaRoute] : []),
+    ...d.postes.flatMap((p): BesoinDeLaRoute[] => (p.activite && p.requis !== undefined ? [{
+      id: `poste/${p.activite.id}`, nom: p.activite.nom, icone: 'nautique/equipage', couvert: p.qui.length >= p.requis, dit: p.qui.length >= p.requis ? listeEt(p.qui) : t('ecran.depart.poste.non', { present: p.qui.length, requis: p.requis }), manque: enPhrase(p.activite.nom),
+      gestes: p.recruter ? [boutonDeGeste(`recruter/${p.activite.id}`, t('ecran.preparatifs.recruter'), p.recruter, null)] : [],
+    }] : [])),
+    { id: 'compagnie', nom: t('ecran.depart.compagnie'), icone: 'nautique/equipage', couvert: d.bouches > 1, dit: d.bouches > 1 ? t('ecran.depart.compagnie.oui', { n: d.bouches }) : t('ecran.depart.compagnie.non'), manque: t('ecran.depart.manque.compagnie'), gestes: [] },
+  ];
+}
+
+/** Les sortes de préparatif qu'un besoin dit déjà. */
+const DITES: ReadonlySet<PreparatifEnVue['sorte']> = new Set(['vivres', 'abri', 'couchage', 'vetement', 'pansement', 'carte', 'orientation'] as const);
+
+/** Le départ que le groupe de `s` prépare ; `null` sans lui. PUR. */
+export function preparatifsEnScene(s: ReturnType<PartieDeLHote['partie']['etat']>): PreparatifsEnScene | null {
+  const cat = catalogueDu(s);
+  const d = departEnVue({ ...s, catalogue: cat });
+  if (!d) return null;
+  const besoins = besoinsDe(d, cat);
+  const manque = besoins.filter((b) => !b.couvert).map((b) => b.manque);
+  return {
+    titre: t('ecran.depart.titre', { lieu: d.vers }),
+    sous: [t(d.aller > 1 ? 'ecran.depart.sous' : 'ecran.depart.sousPourUn', { aller: d.aller }), ...(d.allerRetour ? [t('ecran.depart.retour', { jours: d.jours })] : [])],
+    besoins, manque: manque.length ? t('ecran.depart.risque', { liste: listeEt(manque) }) : null,
+    utiles: achats(manquants(d.preparatifs.filter((p) => !DITES.has(p.sorte)))),
+    bourse: d.argent.bourse,
+    frais: (['passages', 'peages', 'auberges'] as const).flatMap((f) => (toBrass(d.argent[f]) > 0 ? [{ nom: t(`ecran.preparatifs.${f}`), montant: d.argent[f] }] : [])),
+    tout: d.tout && boutonDeGeste('tout', t('ecran.preparatifs.toutAcheter', { prix: argentEnMots(d.tout.prix) }), d.tout.geste, null),
+  };
+}

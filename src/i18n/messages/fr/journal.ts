@@ -192,7 +192,7 @@ export const journal = {
   'journal.acquis.sort': '{name} apprend {spell}{remise}.',
   'journal.acquis.maitrise': '{name} a maîtrisé {item}.',
   'journal.acquis.main': '{name} entraîne sa main secondaire et réduit son malus de mêlée de 1 DR.',
-  'journal.acquis.carriere': '{name} : carrière → {career} (niv. {level}).',
+  'journal.acquis.carriere': '{name} change de métier : {career}, niveau {level}.',
   'journal.acquis.passage': 'On reconnaît ce que {name} a fait : {career} (niv. {level}), à prendre sur sa fiche.',
   'journal.acquis.palier': "{name} s'entraîne à {item} — {tier}.",
   'journal.acquis.horsCarriere': ', hors carrière',

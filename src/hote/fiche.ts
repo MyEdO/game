@@ -430,7 +430,7 @@ const GENRE_DE_L_APPORT: Readonly<Record<string, string>> = { characteristics: '
 
 /** Ce qu'un niveau de carrière (`id`, son entrée au Compendium) ouvre et donne : une entité par section de sa fiche
  *  (Caractéristiques, Compétences, Talents, Possessions), chaque chose en puce, son aperçu au survol. */
-function apportsDuNiveau(id: string, cat: Catalogue): Entite[] {
+export function apportsDuNiveau(id: string, cat: Catalogue): Entite[] {
   const enPuce = (r: CodexRow, cle: string): Puce[] => {
     switch (r.t) {
       case 'ref': return [terme(puce(`${GENRE_DE_L_APPORT[r.category] ?? 'objet'}/${cle}`, r.show, r.badge ?? null), renvoyable(r.category, r.id, r.show, cat), cat)];

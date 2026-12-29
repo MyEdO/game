@@ -648,6 +648,7 @@ const REGLES_DU_MONDE: Partial<Record<ActionDeClasse<'monde'>, Route['rule']>> =
 const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   ouvrirLaCarte: null,
   ouvrirLesPreparatifs: null,
+  releverLeGroupe: null,
   changerDeCadre: null,
   ouvrirLeLieu: null,
   prendreLOffre: (_s, args) => [idArg(args[2])],

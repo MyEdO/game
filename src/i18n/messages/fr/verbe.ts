@@ -7,7 +7,7 @@ export const verbe = {
   // d'attaque et tout hôte.
   'verbe.lancer': 'Lancer',
   'verbe.lancerAll': 'Tout lancer',
-  'verbe.gagnerUnAvantage': 'Chance : Avantage',
+  'verbe.gagnerUnAvantage': 'Chance : inverser un mauvais dé',
   'verbe.jouerSansMalus': 'Talent : sans malus',
   'verbe.jouerLeModificateur': 'Jouer le bonus',
   'verbe.imposerLaRelance': 'Forcer la relance',
@@ -192,6 +192,7 @@ export const verbe = {
   'verbe.document.fermer': 'Refermer',
   'verbe.carteDuMonde.fermer': 'Fermer la carte',
   'verbe.ouvrirLesPreparatifs': 'Préparer le départ',
+  'verbe.releverLeGroupe': 'Relever le groupe',
   'verbe.preparatifs.acheter': 'Acheter',
   'verbe.preparatifs.epargne': 'Garder au cas où',
   'verbe.preparatifs.poste': 'Recruter',

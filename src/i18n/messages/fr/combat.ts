@@ -71,7 +71,7 @@ export const combat = {
   'attaque.immobile.nonArme': 'Tir immobile — non armé',
   'attaque.immobile.noteArme': 'Immobile : pas de -10, mais Mouvement du Tour consommé.',
   'attaque.immobile.noteSansObjet': 'Posture armée à la console : {raison}. Ce tir n’en bénéficie pas.',
-  'attaque.immobile.noteNonArme': 'Tir mobile : -10 « Tir en bougeant » (tu gardes ton Mouvement).',
+  'attaque.immobile.noteNonArme': 'Tir mobile : -10 « Tir en bougeant » (vous gardez votre Mouvement).',
   'attaque.sansLaCorde.noteCoupee': 'Corde séparée : Portée 60, mais la cible n\'est plus Immobilisée.',
   'attaque.sansLaCorde.noteTenue': 'Corde tenue : Immobilisante, Portée 20.',
   'attaque.sansEffet': 'Sans effet : Immunité ({type}).',

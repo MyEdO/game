@@ -180,7 +180,7 @@ export const op = {
   'op.frag.jours': '{n} jour{s}',
   'op.frag.pendant': ' pendant {dureeTxt}',
   'op.frag.jusquALEcheance': ' {echeance}',
-  'op.frag.sansAttenuation': ' (ignorant BE et PA)',
+  'op.frag.sansAttenuation': ', sans que l’armure ni l’Endurance n’y changent rien',
   'op.frag.source': ' ({src})',
   'op.frag.paTouches': 'PA',
   'op.frag.paIgnores': 'PA ignorés',

@@ -250,7 +250,7 @@ describe('le journal rédige l’Exposition et la privation d’air (LDB 18 l.33
   it('la perte de la suffocation se dit sous sa source', () => {
     const h = heros();
     expect(redigerLEntree(entreeDeFait(h, { genre: 'blessures', cible: h.id, camp: 'groupe', valeur: -1, mitigation: 'sans' }, { libelle: t('suff.libelle') })))
-      .toBe('Cobaye subit 1 Blessure (ignorant BE et PA) (Suffocation).');
+      .toBe('Cobaye subit 1 Blessure, sans que l’armure ni l’Endurance n’y changent rien (Suffocation).');
   });
 });
 
@@ -979,7 +979,7 @@ describe('le journal rédige une progression acquise, chose par chose, et la dé
     ['le Sort inclus au Talent', acquis({ quoi: 'sort', sort: { id: 'sort-du-banc' }, inclus: true }), 'Cobaye reçoit sort-du-banc (inclus au Talent).'],
     ['la main secondaire', acquis({ quoi: 'main' }), 'Cobaye entraîne sa main secondaire et réduit son malus de mêlée de 1 DR.'],
     ['la maîtrise d’une arme', acquis({ quoi: 'maitrise', objet: { id: 'arme-du-banc', nom: fixtureText('Arme du banc') } }), 'Cobaye a maîtrisé Arme du banc.'],
-    ['la carrière', acquis({ quoi: 'carriere', carriere: { id: 'carriere-du-banc', nom: 'Carrière du banc' }, niveau: 2 }), 'Cobaye : carrière → Carrière du banc (niv. 2).'],
+    ['la carrière', acquis({ quoi: 'carriere', carriere: { id: 'carriere-du-banc', nom: 'Carrière du banc' }, niveau: 2 }), 'Cobaye change de métier : Carrière du banc, niveau 2.'],
     ['le passage reconnu', acquis({ quoi: 'passage', carriere: { id: 'carriere-du-banc', nom: 'Carrière du banc' }, niveau: 2 }), 'On reconnaît ce que Cobaye a fait : Carrière du banc (niv. 2), à prendre sur sa fiche.'],
     ['le palier de prothèse', acquis({ quoi: 'palier', objet: { id: 'prothese-du-banc', nom: fixtureText('Crochet du banc') }, palier: fixtureText('Palier du banc') }),
       "Cobaye s'entraîne à Crochet du banc — Palier du banc."],

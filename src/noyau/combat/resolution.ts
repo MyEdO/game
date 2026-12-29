@@ -96,7 +96,7 @@ import type { AttackPreview } from './apercu';
 import { previewAttack } from './apercu';
 import { atteintsDuCoup } from './critique';
 import type { AttackPlan } from './deplacement';
-import { budgetDeCharge, bestAdjacentReachable, displayedReach } from './deplacement';
+import { budgetDeCharge, bestAdjacentReachable, casesDuMouvement, displayedReach } from './deplacement';
 import { attaqueEnCours } from './attaqueEnCours';
 
 /** Ce que dit au joueur la cause `blocked` d'`attackEnv` qui empêche le coup de `arme` sur `cible`. */
@@ -463,7 +463,7 @@ export function armeDeLAutreMain(get: Get, attacker: Combatant, cible: Combatant
 
 /** Ce qu'un clic sur CET ennemi ferait : attaque directe (Allonge / tir), Charge implicite
  *  (non Engagé + Mouvement intact + mêlée, portée de Course — LDB 15 l.35-37), ou
- *  rejoindre-et-attaquer dans la Marche restante (pas une Charge → pas de bonus). Pure-store. */
+ *  rejoindre-et-attaquer dans la Marche restante, Engagé avec elle seule compris (pas une Charge → pas de bonus). Pure-store. */
 export function attackPlan(get: Get<JeuAvecCatalogue>, active: Combatant, target: Combatant, opts?: { reach?: number; forceMelee?: boolean; weaponUid?: string }): AttackPlan {
   const battle = get().battle!, cat = catalogueDu(get());
   const scene = get().scene!;
@@ -506,9 +506,10 @@ export function attackPlan(get: Get<JeuAvecCatalogue>, active: Combatant, target
   // frapper est une ACTION délibérée, sans +1 Avantage ni `fromCharge` qui bloquerait « Renoncer »).
   // On refuse → le joueur s'approche par un clic-sol normal (undoable), puis frappe une fois au contact.
   if (isInanimate(target)) return { kind: 'bloque', reason: { motif: 'approcheToiPourFrapper' } };
-  if (adversairesEngages({ active, battle }, cat).length) return { kind: 'bloque', reason: { motif: 'desengageAvantDeRejoindre' } };
+  const engages = adversairesEngages({ active, battle }, cat);
+  if (engages.some((a) => a.id !== target.id)) return { kind: 'bloque', reason: { motif: 'desengageAvantDeRejoindre' } };
   const enMarche = moveEnv(scene, battle, geom, cat);
-  if (!refusMouvementEntame(battle) && !refusRampe(active, cat)) {
+  if (!engages.length && !refusMouvementEntame(battle) && !refusRampe(active, cat)) {
     // Charge (LDB 15 l.35-37) : manœuvre PLEINE, portée `budgetDeCharge`, arrivée adjacente la moins chère.
     const echelle = echelleDe(scene);
     const env = enCourant(enMarche);
@@ -518,8 +519,8 @@ export function attackPlan(get: Get<JeuAvecCatalogue>, active: Combatant, target
     if (!dest) return { kind: 'bloque', reason: { motif: 'chargeHorsPortee' } };
     return { kind: 'charge', dest, path: pathTo(scene, active.pos!, dest, env, cat) ?? [], adv: chargeAdvantage(mouvementDeMarche(battle, active, get().catalogue), distanceAuSol(scene, { ...geom, pos: active.pos! }, { ...target, pos: target.pos! }, cat), budget, echelle) };
   }
-  // Mouvement entamé (ou À Terre) : rejoindre dans la Marche restante.
-  const reach = displayedReach(get);
+  // Mouvement entamé, À Terre, ou Engagé avec la cible (LDB 15 l.43-49 ; CRB 035 l.41, l.45) : rejoindre dans la Marche restante.
+  const reach = engages.length ? casesDuMouvement(scene, battle, active, cat) : displayedReach(get);
   const dest = bestAdjacentReachable(reach, scene, geom, tgtGeom, cat);
   if (!dest) return { kind: 'bloque', reason: { motif: 'meleeOutOfRange' } };
   return { kind: 'deplacementEtAttaque', dest, path: pathTo(scene, active.pos!, dest, enMarche, cat) ?? [], cost: reach.get(tileKey(dest.x, dest.y, dest.z))! };

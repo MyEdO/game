@@ -24,6 +24,7 @@ import { poserLesInsecables } from '../kit/survols';
 import type { VueDuBilan } from '../kit/bilanDeScene';
 import type { VueDuMoment } from '../kit/momentDeScene';
 import type { VueDuComptoirDeScene } from '../kit/comptoirDeScene';
+import type { VueDuDepart } from '../kit/departDeScene';
 import type { VueDuRecrutement } from '../kit/recrutementDeScene';
 import type { VueDeLaSemaine } from '../kit/semaineDeScene';
 import { hauteurDeLaFigurine } from './figures';
@@ -410,14 +411,14 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
       fondDeLaCite.montrer(plan, { cite: vue.cite, chef: (vue.equipe.find((m) => m.rang === 'chef') ?? vue.equipe[0])?.id });
       fondDeLaCite.mesurer();
     },
-    /** Assombrit la scène montrée derrière la page du groupe, celle de son recrutement ou de sa semaine, un moment de celle-ci, son bilan, le comptoir d'une
+    /** Assombrit la scène montrée derrière la page du groupe, celle de son recrutement, de son départ ou de sa semaine, un moment de celle-ci, son bilan, le comptoir d'une
      *  échoppe, la fiche d'un membre, la création de son personnage, ou une fenêtre (`null`), qui n'attend pas que la scène soit montrée : une partie reprise s'ouvre sur sa page. */
-    enFond(ecran: { fiche: VueDeLaFiche } | { compagnie: VueDeLaCompagnie } | { recrutement: VueDuRecrutement } | { fondation: VueDeLaFondation } | { semaine: VueDeLaSemaine } | { moment: VueDuMoment } | { bilan: VueDuBilan } | { comptoir: VueDuComptoirDeScene } | { creation: VueDeLaCreation } | null): void {
+    enFond(ecran: { fiche: VueDeLaFiche } | { compagnie: VueDeLaCompagnie } | { recrutement: VueDuRecrutement } | { depart: VueDuDepart } | { fondation: VueDeLaFondation } | { semaine: VueDeLaSemaine } | { moment: VueDuMoment } | { bilan: VueDuBilan } | { comptoir: VueDuComptoirDeScene } | { creation: VueDeLaCreation } | null): void {
       if (!sol && !ecran) return;
       const page = !ecran ? monterLeGabarit('fondDeScene', null, dessins) : 'fiche' in ecran ? monterLeGabarit('ficheDeScene', ecran.fiche, dessins)
         : 'compagnie' in ecran ? monterLeGabarit('compagnieDeScene', ecran.compagnie, dessins) : 'semaine' in ecran ? monterLeGabarit('semaineDeScene', ecran.semaine, dessins)
         : 'moment' in ecran ? monterLeGabarit('momentDeScene', ecran.moment, dessins) : 'bilan' in ecran ? monterLeGabarit('bilanDeScene', ecran.bilan, dessins) : 'comptoir' in ecran ? monterLeGabarit('comptoirDeScene', ecran.comptoir, dessins)
-          : 'fondation' in ecran ? monterLeGabarit('fondationDeScene', ecran.fondation, dessins) : 'creation' in ecran ? monterLeGabarit('creationDeScene', ecran.creation, dessins) : monterLeGabarit('recrutementDeScene', ecran.recrutement, dessins);
+          : 'fondation' in ecran ? monterLeGabarit('fondationDeScene', ecran.fondation, dessins) : 'creation' in ecran ? monterLeGabarit('creationDeScene', ecran.creation, dessins) : 'depart' in ecran ? monterLeGabarit('departDeScene', ecran.depart, dessins) : monterLeGabarit('recrutementDeScene', ecran.recrutement, dessins);
       montrer(page, { moment: racine.dataset.moment ?? 'jour', au: 'fond' });
     },
     /** Joue `suite` quand la marche en cours arrive, sur-le-champ sans elle ; jamais si un autre geste l'interrompt. */
