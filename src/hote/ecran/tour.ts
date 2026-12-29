@@ -141,8 +141,9 @@ export function actifDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, ac
   const b = garanti(etat.battle, actif.id, 'combat de l’actif');
   const porteur = garanti(porteurParId(etat, actif.id), actif.id, 'actif du combat');
   const arme = armesDuCombattant(porteur, cat).tenues.map(({ arme: w, hand }): Puce => ({ ...puce(hand, t(`ecran.objet.${hand}`), w.label), icone: iconeDeLObjet(w, cat) }));
-  const recharge = rechargeDuTour(porteur, b, undefined, cat);
-  const vers = recharge && armeDeLaRecharge(objetDuNarratif(etat.campaignNarratif, cat), recharge.porteur, recharge.arme, b.combatants, cat);
+  const resolveTrapping = objetDuNarratif(etat.campaignNarratif, cat);
+  const recharge = rechargeDuTour(resolveTrapping, porteur, b, undefined, cat);
+  const vers = recharge && armeDeLaRecharge(resolveTrapping, recharge.porteur, recharge.arme, b.combatants, cat);
   return {
     type: 'entite', id: actif.id, ton: 'neutre', nom: actif.nom,
     elements: [

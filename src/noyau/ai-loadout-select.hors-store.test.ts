@@ -98,7 +98,7 @@ describe('IA — sélection de loadout tir/mêlée (Chasseur fronde)', () => {
     const decharge = setup();
     const porteur = banc.getState().battle!.combatants.find((c) => c.id === decharge)!;
     const arbalete = itemFromTrappingById('arbalete', idsDeTest, undefined, undefined, CAT)!;
-    porteur.items = [...(porteur.items ?? []), arbalete];
+    porteur.items = [...(porteur.items ?? []), arbalete, itemFromTrappingById('carreau', idsDeTest, undefined, undefined, CAT)!];
     porteur.skills = [...porteur.skills, { id: 'projectiles', spec: 'arbalete', characteristic: 'capacite-de-tir', advances: 10 }];
     loadoutSetSlot(porteur, porteur.loadouts!.find((lo) => lo.id !== porteur.activeLoadoutId)!.id, 'main', arbalete.uid, CAT);
     runEnemyAI(banc.getState, banc.setState, decharge);

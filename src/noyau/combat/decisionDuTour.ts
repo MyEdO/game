@@ -4,6 +4,7 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { Combatant } from '../../engine/types';
 import { type BattleState, type GesteDeSuite, tourEnCoursDe } from '../etat';
 import { type AiCandTrace, consumeAiRanking } from '../monde/ai/candidats';
+import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { type DecisionDeLIA, type EnemyAction, type EnemyTurnInput, nouveauMemoDeLaDecision } from '../monde/ai/contrat';
 import { decisionNotee } from '../monde/ai';
 import { sortDeLAction } from '../monde/ai/frappe';
@@ -320,8 +321,8 @@ const ACTIONS_DU_TOUR: { readonly [K in GenreDAction]: (d: DecisionDuTour, actio
   // LDB 62 l.335 ; CRB 086 l.296
   rechargement: siLAction((d) => {
     const { get, set, acteur, battle } = d;
-    const arme = acteur.weapons.find((w) => w.type === 'distance');
-    const recharge = arme && rechargeDuTour(acteur, battle, arme.uid, get().catalogue);
+    const { campaignNarratif, catalogue } = get();
+    const recharge = rechargeDuTour(objetDuNarratif(campaignNarratif, catalogue), acteur, battle, undefined, catalogue);
     const issue = recharge && ouvrirLaRecharge(get, set, recharge.porteur, recharge.arme);
     if (!issue) return passer(d);
     if (issue === 'resolue') armerLaSuite(get, set, acteur, { kind: 'poursuivre' }, beatHold(get, 'afterMove'));

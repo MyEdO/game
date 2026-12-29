@@ -39,7 +39,7 @@ import { effectiveMovement } from '../engine/encumbrance';
 import { sizeGap } from '../engine/size';
 import { actesDeSoinOfferts, cappedHealAmount, healWoundsDelta, pionsRetiresParSoins, soinSansTest } from '../engine/healing';
 import { bouclierUtilisable } from '../engine/items/lots';
-import { choisirLaMunition, loadWeapon } from '../engine/items/munitions';
+import { choisirLaMunition, loadWeapon, munitionQuiManque } from '../engine/items/munitions';
 import { recevoirEnMainLibre } from '../engine/items/reception';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { opSansObjet } from '../engine/ops/sansObjet';
@@ -635,9 +635,10 @@ const attaquerDuTrait: ValeurDuGeste = (x, { args: { attackId } }) => {
 /** Le coup visé, la cible retenue. LDB 14 l.61 ; CRB 036 l.175 */
 const viser: ValeurDuGeste = (x) => {
   const { s, battle, moi, cat, input } = x;
-  const arme = moi.weapons.find((w) => w.type === 'distance');
+  const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
+  const arme = moi.weapons.find((w) => w.type === 'distance' && munitionQuiManque(resolveTrapping, moi, w, cat) === undefined);
   if (!arme || !s.scene) return [];
-  const frappe = (c: Combatant, tireur: Combatant): number => degatsDeLaFrappe({ combattants: battle.combatants, scene: s.scene, resolveTrapping: objetDuNarratif(s.campaignNarratif, cat) }, tireur, c, arme, { dist: distanceDeContact(s.scene, tireur, c, cat) });
+  const frappe = (c: Combatant, tireur: Combatant): number => degatsDeLaFrappe({ combattants: battle.combatants, scene: s.scene, resolveTrapping }, tireur, c, arme, { dist: distanceDeContact(s.scene, tireur, c, cat) });
   const retenues = ciblesDeLaVisee(battle, s.scene, voileDuLieu(s, moi), moi, cat);
   return (retenues ?? adversairesDe(input).slice(0, 1)).map((c) => ({
     cible: c, ...(retenues ? { choix: c.id } : {}), valeur: frappe(c, { ...moi, aiming: retenues ? { cible: c.id } : true }) - frappe(c, moi),
