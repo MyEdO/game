@@ -452,6 +452,8 @@ const NOMMES = [
   'attaque|coup|combat',
   // `statutSchema.tier` (#4056) : l'Échelon d'un Statut (`ECHELONS_DE_STATUT`), LDB 08 l.9.
   'bronze|argent|or',
+  // `factureSchema` (`raceAppearance.ts`) : la facture des armes d'une race, #6425.
+  'brutale|rongee',
   // `issueDeReactionSchema` (`reaction-au-statut.ts`) : l'issue d'une rangée de Réaction au Statut, LDB 08 l.43-45.
   'braver-le-statut|reactions-classiques|opinions-extremes',
   // `teneurSchema` (#1825 lot E) : ce que contiennent les chapitres d'un livre non couverts par une

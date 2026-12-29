@@ -133,11 +133,6 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
       'peau-de-loup-d-hiver': 'horsCombat',
       'percevoir-l-echeveau': 'horsCombat',
       'perspicacite-arcanique': 'horsCombat',
-      'pieu-funeste': 'horsCombat',
-      'pieu-funeste-fimirs': 'horsCombat',
-      'pieu-funeste-ogres': 'horsCombat',
-      'pieu-funeste-peaux-vertes': 'horsCombat',
-      'pieu-funeste-trolls': 'horsCombat',
       'pique-moi-ca': 'horsCombat',
       'poches-profondes': 'horsCombat',
       preservation: 'horsCombat',
@@ -203,6 +198,7 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
       'justice-aveugle': 'horsCombat',
       'langue-bestiale': 'horsCombat',
       'longue-allonge': 'horsCombat',
+      'magie-du-chaos': 'horsCombat',
       'main-de-morr': 'horsCombat',
       'malediction-d-anraheir': 'situationAbsente',
       'menace-rampante': 'horsCombat',
@@ -376,11 +372,6 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
       'peau-d-ecorce-et-d-os': 'situationAbsente',
       'peau-de-loup-d-hiver': 'horsCombat',
       'perspicacite-arcanique': 'horsCombat',
-      'pieu-funeste': 'horsCombat',
-      'pieu-funeste-fimirs': 'horsCombat',
-      'pieu-funeste-ogres': 'horsCombat',
-      'pieu-funeste-peaux-vertes': 'horsCombat',
-      'pieu-funeste-trolls': 'horsCombat',
       'pique-moi-ca': 'horsCombat',
       'poches-profondes': 'horsCombat',
       preservation: 'horsCombat',
@@ -450,6 +441,7 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
       'justice-aveugle': 'horsCombat',
       'langue-bestiale': 'horsCombat',
       'longue-allonge': 'horsCombat',
+      'magie-du-chaos': 'horsCombat',
       'main-de-morr': 'horsCombat',
       'malediction-d-anraheir': 'situationAbsente',
       'mots-primordiaux': 'horsCombat',
@@ -461,12 +453,15 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
     },
     gestes: {
       'abandon-poste-a-bord': 'situationAbsente',
+      'action-supplementaire': 'autreCoeur',
       'annulation-bordee': 'interface',
       'annulation-deplacement': 'interface',
       atterrissage: 'situationAbsente',
       avantage: 'autreCoeur',
       battement: 'autreCoeur',
+      battre: 'autreCoeur',
       charmer: 'autreCoeur',
+      'coup-tordu': 'autreCoeur',
       'debut-de-round': 'interface',
       decollage: 'situationAbsente',
       'degagement-de-l-etrier': 'situationAbsente',
@@ -505,4 +500,10 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
       'validation-surincantation': 'interface',
     },
   },
+};
+
+/** Le stock du `coeur` dit-il que l'effet du sort `id` n'intéresse pas l'IA, plutôt que jamais offert ? */
+export const sansInteret = (coeur: Coeur, id: string): boolean => {
+  const raison = STOCK[coeur].sorts[id];
+  return raison !== undefined && !RAISONS_D_ABSENCE.includes(raison);
 };

@@ -1699,6 +1699,91 @@
     }
   },
   {
+    "id": "etape-rencontre-greement-arrache",
+    "type": "stakes",
+    "label": "Gréement arraché — éviter les cordages",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage se baisse à temps. Échec : une corde le frappe, à un endroit tiré au hasard.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 206,
+      "note": "Lustria 83 l.139"
+    }
+  },
+  {
+    "id": "etape-rencontre-hauts-fonds-traitres",
+    "type": "stakes",
+    "label": "Hauts-fonds traîtres — garder la barque à flot",
+    "cascade": "voyage",
+    "template": "Réussi : la barque passe. Échec : elle s’échoue, et chacun doit descendre la pousser.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 206,
+      "note": "Lustria 83 l.142"
+    }
+  },
+  {
+    "id": "etape-rencontre-barque-echouee",
+    "type": "stakes",
+    "label": "Barque échouée — la remettre à l’eau",
+    "cascade": "voyage",
+    "template": "Réussi : la barque repart. Échec : le Personnage reçoit un État Exténué.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 206,
+      "note": "Lustria 83 l.142"
+    }
+  },
+  {
+    "id": "etape-rencontre-bome-folle",
+    "type": "stakes",
+    "label": "Bôme folle — se baisser à temps",
+    "cascade": "voyage",
+    "template": "Réussi : la bôme passe au-dessus du Personnage. Échec : elle le frappe, à un endroit tiré au hasard.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 206,
+      "note": "Lustria 83 l.144"
+    }
+  },
+  {
+    "id": "etape-rencontre-vent-contraire",
+    "type": "stakes",
+    "label": "Vent contraire — ramer plus longtemps",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage tient le rythme. Échec : il reçoit un État Exténué.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 206,
+      "note": "Lustria 83 l.146"
+    }
+  },
+  {
     "id": "route-peripetie-survie",
     "type": "stakes",
     "label": "Voyage éreintant — itinéraire de substitution",
@@ -2916,6 +3001,40 @@
     }
   },
   {
+    "id": "battre-test",
+    "type": "stakes",
+    "label": "Battre",
+    "cascade": "flux",
+    "template": "Test opposé de Force — gagné : l’adversaire est À Terre et son camp perd 1 Avantage ; perdu : son camp en gagne 1.",
+    "form": "descripteur",
+    "rule": {
+      "id": "depenses-d-avantage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 134,
+      "note": "AA 11 l.34"
+    }
+  },
+  {
+    "id": "coup-tordu-test",
+    "type": "stakes",
+    "label": "Coup tordu",
+    "cascade": "flux",
+    "template": "Test opposé d’Agilité — gagné : ton camp gagne 1 Avantage et l’adversaire peut subir un État ; perdu : son camp en gagne 1.",
+    "form": "descripteur",
+    "rule": {
+      "id": "depenses-d-avantage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 134,
+      "note": "AA 11 l.35"
+    }
+  },
+  {
     "id": "chirurgie-simple",
     "type": "stakes",
     "label": "Chirurgie",
@@ -3867,7 +3986,7 @@
     "type": "stakes",
     "label": "Franchir son Obstacle",
     "cascade": "combat",
-    "template": "Franchis : {franchis}. À franchir pour l’emporter : {requis} sur {coureurs}.",
+    "template": "Franchis : {franchis}. Il en faut {requis} sur {coureurs}. {sinon}",
     "form": "descripteur",
     "rule": {
       "id": "poursuite",
@@ -4964,7 +5083,21 @@
       "book": "livre-de-base",
       "page": 124,
       "note": "LDB 09 l.308 — le moteur octroie +1 par Test réussi et plafonne au Bonus de Caractéristique ; il ne modélise PAS la condition d'interruption (« à condition que vous soyez capable d'observer vos cibles et que vous ne soyez pas interrompu ») : écart ouvert en #1141"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "combat-aa-avantage-groupe"
+        },
+        "template": "Réussite : +2 Avantages à la réserve de votre camp, +3 avec 6 DR ou plus. Échec : aucun. L’Action est dépensée dans les deux cas.",
+        "form": "descripteur",
+        "source": {
+          "book": "aux-armes",
+          "page": 133,
+          "note": "AA 11 l.22, l.94"
+        }
+      }
+    ]
   },
   {
     "id": "marche-rumeur",

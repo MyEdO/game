@@ -82,7 +82,7 @@ describe('GOLDEN — cycle de tour ennemi (runEnemyAI)', () => {
         "fearLines": [],
         "rageLines": [
           "attaque:Dider Rudlos : Frénésie de test.",
-          "attaque:Dider Rudlos tombe sous Frénésie.",
+          "attaque:Dider Rudlos — Frénésie.",
         ],
         "rngProbe": 13,
       }

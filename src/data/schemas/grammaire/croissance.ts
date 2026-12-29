@@ -9,7 +9,8 @@ import { conditionCondCtxSchema } from './campagne';
 import { sourceRefSchema } from './valeurs/source';
 import { listeCle } from './collection-cle';
 import { structureDuDomaine } from './interne/domaine';
-import { richesseDuLieuSchema, tailleDuLieuSchema } from '../defs-scenes/worldmap';
+import { richesseDuLieuSchema } from '../defs-scenes/worldmap';
+import { tailleDuLieuSchema } from './lieu';
 
 /** L'admission du palier : `croissances.json` seul le compose. */
 const ADMISSION = { raison: 'les paliers d’une croissance : seul le catalogue des croissances (`croissances.json`) les déclare', ticket: 5480 };

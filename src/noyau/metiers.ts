@@ -28,15 +28,16 @@ export function etablissementTenu(s: Jeu & Partial<CatalogueDeLaPartie>, id: str
   return (tenu !== undefined && servicesDuLieu(s).find((x) => x.id === tenu && !fermeALaFaction(x.acces ?? {}, conditionCtxDe(s)))) || null;
 }
 
-/** Le métier du personnage `id` de la scène, au genre qu'il a ; `null` : rien ne le dit. */
+/** Le métier du personnage `id` de la scène, au genre qu'il a ; `null` : rien ne le dit, sa tenue (`appearance.tenue`) n'étant qu'un habit. */
 export function metierEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): string | null {
   const pnj = pnjDeSceneEnVue(s, id);
   const entite = s.scene?.entities.find((e) => e.id === id);
   if (!pnj || !entite || !s.scene) return null;
   const cat = catalogueDu(s), sexe = sexeDuPorteur(pnj, cat), tenu = etablissementTenu(s, id);
+  const habit = entite.carrieres ? undefined : entite.appearance?.tenue;
   if (tenu && recruteAuService(tenu)) return displayLabelForSex(sexe, t('metier.recruteur'), t('metier.recruteuse'));
   const paroles = entite.dialogueId && dialoguesDeLaScene(s.scene).get(entite.dialogueId.id);
   if (racinesDeFlow({ entities: [entite], dialogues: paroles ? [paroles] : [] }).some(({ flow }) => porteLEffet(flow as Flow, 'medicalAid'))) return displayLabelForSex(sexe, t('metier.guerisseur'), t('metier.guerisseuse'));
   const service = tenu && entreeDeLaCollection(cat['lieux-services.json'] ?? [], tenu.kind, cat);
-  return service?.metier ? displayLabelForSex(sexe, service.metier, service.metierF) : careerLabelFor(pnj, cat) || null;
+  return service?.metier ? displayLabelForSex(sexe, service.metier, service.metierF) : (pnj.career !== habit && careerLabelFor(pnj, cat)) || null;
 }

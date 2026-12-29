@@ -35,16 +35,16 @@ describe('sceneEntitySchema — un personnage NOMME sa fiche (#1882)', () => {
   });
 });
 
-describe('sceneEntitySchema — le PNJ important (#7426)', () => {
+describe('sceneEntitySchema — le PNJ important (#7426), la némésis (#7974)', () => {
   const pose = { id: 'p', pos: { x: 0, y: 0 } };
 
-  it('le champ se dit d’un personnage, à `true` seulement ; un départ des héros ou un décor le refusent', () => {
+  it.each(['important', 'nemesis'])('`%s` se dit d’un personnage, à `true` seulement ; un départ des héros ou un décor le refusent', (champ) => {
     const personnage = { ...pose, kind: 'personnage', statblock: FICHE };
-    expect(fautes({ ...personnage, important: true })).toEqual([]);
-    expect(fautes({ ...personnage, important: false }).map(([chemin]) => chemin)).toEqual(['important']);
+    expect(fautes({ ...personnage, [champ]: true })).toEqual([]);
+    expect(fautes({ ...personnage, [champ]: false }).map(([chemin]) => chemin)).toEqual([champ]);
     for (const autre of [{ ...pose, kind: 'heroStart' }, { ...pose, kind: 'prop', decor: { id: 'brasero' } }]) {
       expect(fautes(autre), autre.kind).toEqual([]);
-      expect(fautes({ ...autre, important: true }), autre.kind).toHaveLength(1);
+      expect(fautes({ ...autre, [champ]: true }), autre.kind).toHaveLength(1);
     }
   });
 });

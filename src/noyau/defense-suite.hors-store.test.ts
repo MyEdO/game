@@ -235,6 +235,20 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
     expect(apres.suite, 'aucun balayage ne s’est accroché à la fenêtre d’autrui').toEqual(suiteAvant);
   });
 
+  it('K8 un après-coup repris pendant qu’une gratuite tient la main : le maillon suivant attend sa fermeture (LDB 85 l.41-43)', () => {
+    const { enemy, heros } = setup(false, 3);
+    poserLElan(enemy, 1);
+    banc.getState().battle!.balayagesDuTour = [enemy.id]; // la chaîne de ce Tour est ouverte
+    accorderLAttaqueGratuite(banc.getState, banc.setState, enemy,
+      { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', avantageOuMouvement: true }, { targetId: heros[0].id, cap: 1, key: 'assaut-feroce' }, {});
+    expect(defenseEnCours(banc.getState())!.defenderId, 'la gratuite attend la défense de sa cible').toBe(heros[0].id);
+    const chaine = { mode: 'chaine', hitIds: [heros[0].id, heros[1].id], n: 1, bcc: 9, fm: false } as const;
+    expect(jouerLApresCoup(banc.getState, banc.setState, { attackerId: enemy.id, targetId: heros[1].id, weapon: sword, res: toucheQuiBalaie(), suite: { passe: PASSE, enchainement: { ...chaine, hitIds: [...chaine.hitIds] } }, depuis: 'suite' })).toBe(true);
+    expect(defenseEnCours(banc.getState())!.defenderId, 'la gratuite tient toujours la main').toBe(heros[0].id);
+    jouerLaDefense(banc.getState);
+    expect(defenseEnCours(banc.getState())?.defenderId, 'le balayage reprend sur sa cible suivante').toBe(heros[2].id);
+  });
+
   // K6 — PILOTÉE : la fermeture rend l'attaque à son chemin d'application, UNE fois ; et un pd piloté dont
   // l'attaquant a quitté le combat garde sa retombée (la fenêtre se ferme, le tour reprend).
   it('K6 pilotée : l’attaque est rendue au chemin d’application unique', () => {

@@ -1,4 +1,4 @@
-/** La tranche jouée par un joueur, à l'hôte texte : un pilleur de tombes débarqué à la Playa choisit son Ambition, part du
+/** La tranche jouée par un joueur, à l'hôte texte : un pilleur de tombes débarqué à la Playa dit son Ambition à Sigrun, part du
  *  Naufragé avec Berta et Otto Klug, fouille Pahuax avec eux, rentre, prend à la Palissade le contrat né de l'expédition, et
  *  lit à son carnet l'étape franchie. Le fichier de la partie, un geste par ligne, se rejoue au même monde. La graine est la
  *  première où l'expédition revient avec lui : tout lot qui ajoute un jet au monde décale les dés d'une graine fixe
@@ -37,18 +37,21 @@ import { cheminVers } from '../../../src/noyau/tourDeCampagne/conduite';
 import { engagementDuPersonnage } from '../../../src/noyau/creation/engagement';
 import { griefsDuMonde } from '../../../src/noyau/griefs';
 import { catalogueDeLaPartie } from '../../../src/hote/contenu';
+import { enScene } from '../../../src/hote/enScene';
 import { RATION } from '../colons';
 import { contenu, partie } from '../skeggi';
 
 const [campagne] = contenu.campagnes;
 const PAQUET = paquetDuJeu(campagne);
 const CATALOGUE = catalogueDeLaPartie(contenu.scenarios);
-const [PLAYA, STOCKADE, NAUFRAGE, PAHUAX] = ['playa', 'stockade', 'cast-away', 'pahuax'];
+const [PLAYA, TOUR, STOCKADE, NAUFRAGE, PAHUAX] = ['playa', 'tour-d-eriksson', 'stockade', 'cast-away', 'pahuax'];
 /** Qui part avec lui, au Naufragé. */
 const EXPEDITION = PAQUET.scenes.find((x) => x.id === 'skeggi-cast-away')!.entities.filter((e) => ['otto', 'berta'].includes(e.id));
 /** Le contrat que la prise faite à la cité-temple ouvre à la Palissade. */
 const CONTRAT = 'garde';
-const AMBITION = { id: 'percer-le-secret', etape: 'percer-le-secret-site-atteint' };
+const AMBITION = { id: 'percer-le-secret', etape: 'percer-le-secret-site-atteint', reponse: 'r3' };
+/** À qui il la dit. */
+const SIGRUN = 'sigrun';
 /** Ce qu'il emporte : de quoi manger, s'abriter et se faire panser jusqu'au retour. */
 const PAQUETAGE = [[RATION, 72], ['tente', 1], [BANDAGES, 6], ['cataplasme-de-guerison', 3]].map(([id, n]) => ({ ref: { id }, n }));
 /** Ses règles : le voyage sans Étapes, dont les hasards ont leurs suites et tuent un voyageur seul à presque toute graine. */
@@ -111,13 +114,20 @@ function jouerLaTranche(graine: number, brouillon: ReturnType<typeof brouillonDu
     }
     expect(lieu()).toBe(vers);
   };
+  /** Il aborde Sigrun au pied de la tour et lui dit ce qu'il est venu faire. */
+  const direSonAmbition = () => {
+    const { jeu } = enScene(etat())!.porteurs.find((p) => p.id === SIGRUN)! as { jeu: { type: string; args: unknown[] } };
+    jouer(jeu.type, ...jeu.args);
+    jouer('fenetreChoisir', 'dialogue', 'reponse', AMBITION.reponse);
+  };
   const contrat = () => contratsOuverts(etat(), idDeLieuSchema.parse(STOCKADE)).find(({ offre }) => offre.id === CONTRAT);
   try {
     jouer('recruterLeHeros', { brouillon, initialisation: { designations: [], dotations: PAQUETAGE } });
     const h = etat().party[0].id;
     pilleur = h;
     expect(lieu(), 'débarqué à la Playa').toBe(PLAYA);
-    jouer('fixerLAmbition', AMBITION.id, h);
+    allerA(TOUR);
+    direSonAmbition();
     allerA(NAUFRAGE);
     for (const personne of EXPEDITION) jouer('recruterLeHeros', engagementDuPersonnage(personne, etat().catalogue));
     allerA(PAHUAX);

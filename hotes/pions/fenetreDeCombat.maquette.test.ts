@@ -10,6 +10,8 @@ import jetAvantLeDe from '../godot/cibles/propositions/sources/maquettes/jet-ava
 import jetDAttaque from '../godot/cibles/propositions/sources/maquettes/jet-d-attaque';
 import maladresse from '../godot/cibles/propositions/sources/maquettes/maladresse';
 import destin from '../godot/cibles/propositions/sources/maquettes/sauvetage-par-le-destin';
+import { recomputeLoadout } from '../../src/engine/items/armesDuPorteur';
+import { loadoutSetSlot } from '../../src/engine/items/lots';
 import type { DessinsDeLHote } from '../kit/elements';
 import { fenetreDeCombat } from '../kit/tour';
 import { activeCombatant, combattantEnVue, type Jeu } from '../../src/noyau/index';
@@ -57,11 +59,22 @@ poserLEcranDeJsdom();
 beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); });
 
+/** Chaque héros de la bataille qui a une Dague la prend en main secondaire : son attaque lui fait choisir son arme. */
+function tenirSaDague({ battle }: Jeu): void {
+  for (const c of battle!.combatants) {
+    const dague = c.kind === 'heros' && c.items?.find((i) => i.trappingId === 'dague');
+    if (!dague) continue;
+    loadoutSetSlot(c, c.activeLoadoutId!, 'secondaire', dague.uid);
+    recomputeLoadout(c);
+  }
+}
+
 /** Ce que chaque fenêtre de la rencontre à la graine `graine` a de plus ou de moins que l'état le plus proche de sa
  *  maquette, jusqu'à ce que tous les états attendus soient atteints ; `vues`, les états atteints, `adverses`, les adversaires
  *  qui remplacent les siens. */
 function ecartsDeLaRencontre(graine: number, vues: Set<string>, adverses: readonly string[]): string[] {
   const ouverte = partieDuScenario('salle-et-reduit', graine, 'manuel', { adverses });
+  tenirSaDague(ouverte.partie.etat());
   const ecran = document.createElement('div');
   document.body.replaceChildren(ecran);
   const ecarts = new Set<string>();

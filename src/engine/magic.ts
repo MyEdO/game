@@ -591,7 +591,7 @@ export function armourCastDRPenalty(
 }
 
 /** Les Spécialisations de Focalisation qui canalisent chacun des Domaines de ce sort lancé par `c` (`domains.focalisation`),
- *  que nomme le refus de le focaliser (`refusSansFocalisation`, `noyau/actionRegistry.ts`). Aucune sans Domaine de
+ *  que nomme le refus de le focaliser (`refusSansFocalisation`, `noyau/refusDeFocalisation.ts`). Aucune sans Domaine de
  *  lancement. */
 export function canauxDuSort(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): string[] {
   return domainesCanalises(c, spell, cat).flatMap((d) => canauxDuDomaine(d, cat));
@@ -1018,15 +1018,16 @@ export function uniteDeLaColere(roll: number, sinPoints: number): number | null 
 
 type PorteurDePrieres = Pick<Combatant, 'prieresDeRencontre'>;
 
-/** Les cibles de `cibleIds` que la Prière `spellId` réussie de `c` a déjà visées cette rencontre. LDB 41 l.17 ; #5056 */
-export function ciblesDejaPriees(c: PorteurDePrieres, spellId: string, cibleIds: readonly string[]): string[] {
-  const deja = c.prieresDeRencontre?.[spellId] ?? [];
-  return cibleIds.filter((id) => deja.includes(id));
+/** Les Péchés que vaut à `c` sa Prière `spellId` réussie sur `cibleIds`, un par cible qu'elle a déjà visée cette rencontre ; aucun
+ *  pour un sort d'arcane. LDB 41 l.17 ; #5056 */
+export function pechesDeLaPriereRepetee(c: PorteurDePrieres, spellId: string, cibleIds: readonly string[], cat: Catalogue = catalogueDuProcessus()): GameOp[] {
+  const amount = regle('priere-repetee-peche', cat), deja = c.prieresDeRencontre?.[spellId] ?? [];
+  return amount > 0 ? cibleIds.filter((id) => deja.includes(id)).map(() => ({ op: 'sinMod', amount })) : [];
 }
 
 /** La Prière `spellId` de `c` sur `cibleId` lui vaudrait-elle du Péché ? Faux pour un sort d'arcane. LDB 41 l.17 ; #5056 */
 export function priereFeraitPecher(c: PorteurDePrieres, spellId: string, cibleId: string, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return regle('priere-repetee-peche', cat) > 0 && ciblesDejaPriees(c, spellId, [cibleId]).length > 0;
+  return pechesDeLaPriereRepetee(c, spellId, [cibleId], cat).length > 0;
 }
 
 /** Le dieu dont `c` a juré les commandements : la spécialisation de son Talent de Prière POSSÉDÉ, fût-il suspendu ; qui

@@ -131,7 +131,7 @@ function enCombat({ zones, scene, objet, porteur, section, page, ouvrir }: Lue):
   const dits = [...scene.dits.armes, ...(enArmure(page('possessions')) ? scene.dits.armure : [])];
   const qualites = [...acquisEtOfferts(section('talents'))[0], ...acquisEtOfferts(section('traits'))[0].filter((p) => !dits.includes(p.id)), ...puces(section('mutations'))];
   const seules = qualites.filter((p, i) => qualites.findIndex((q) => q.libelle === p.libelle) === i);
-  const moment = puces(porteur.elements).filter((p) => /^(etat|garde|aventure|jauge|effet)\//.test(p.id));
+  const moment = puces(porteur.elements).filter((p) => /^(etat|sequelle|maladie|garde|aventure|jauge|effet)\//.test(p.id));
   const partie = (titre: string, dedans: string) => (dedans ? `<section>${h3(titre)}${dedans}</section>` : '');
   return {
     tete: tuiles(armes),
@@ -161,7 +161,7 @@ function auSac({ scene, section, page, deroule }: Lue, d: DessinsDeLHote): Page 
       if (!enArmure(parts)) return '';
       return h3(e.nom) + `<div class="gs-tuiles gs-armure">${entites(e.elements).map((l) => {
         const pa = elementDe(l.elements, 'puce', 'pa');
-        return `<div class="gs-rangee"><b>${esc(l.nom)}</b>${pa ? `<em>${esc(`${pa.valeur} ${pa.libelle}`)}</em>` : ''}${pucesDeScene(puces(l.elements).filter((p) => p !== pa)
+        return `<div class="gs-rangee"><b>${esc(l.nom)}</b>${pa ? `<em>${esc(`${pa.libelle} ${pa.valeur}`)}</em>` : ''}${pucesDeScene(puces(l.elements).filter((p) => p !== pa)
           .map((p) => ({ nom: p.valeur ?? p.libelle, pale: p.valeur === null, tenue: p.ton === 'reussite', attrs: gesteDeLaPuce(p) })))}</div>`;
       }).join('')}</div>`;
     }

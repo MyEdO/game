@@ -76,7 +76,7 @@ export const REPORT_DE_COMBATTANT = {
   mountId: rencontre(REGLE), // LDB 14 l.175-187
   riderId: rencontre(REGLE), // LDB 14 l.175-187
   rangDeCombat: PERSISTE, travelRole: PERSISTE, shipRole: PERSISTE, station: PERSISTE,
-  pendingFreeAttacks: rencontre(TOUR), chargedThisTurn: rencontre(TOUR), aCouru: rencontre(TOUR), chargeAvecAvantage: rencontre(TOUR),
+  pendingFreeAttacks: rencontre(TOUR), chargedThisTurn: rencontre(TOUR), aCouru: rencontre(TOUR), chargeAvecAvantage: rencontre(TOUR), elanDeCharge: rencontre(TOUR),
   approachMoves: rencontre(REGLE), approcheEprouvee: rencontre(TOUR), // LDB 21 l.27
   freeAttacksThisTurn: rencontre(TOUR),
   freeAttacksThisRound: rencontre(TOUR),
@@ -137,7 +137,7 @@ export const REPORT_DE_COMBATTANT = {
   marquesDeDose: PERSISTE, // LDB 72 l.22, l.28
   usagesComptes: PERSISTE, // TOS 21 l.23
   dosesDuJour: PERSISTE, // MSRC 04 l.148, l.171, l.241
-  dead: PERSISTE, deces: PERSISTE, slainNotified: { sort: true, raison: SUIT_LA_BASCULE }, important: PERSISTE,
+  dead: PERSISTE, deces: PERSISTE, slainNotified: { sort: true, raison: SUIT_LA_BASCULE }, important: PERSISTE, nemesis: PERSISTE,
   mortNotifiee: { sort: true, raison: SUIT_LA_BASCULE },
   zeroNotifie: { sort: true, raison: SUIT_LA_BASCULE },
   blessuresRegagnees: { sort: true, raison: SUIT_LA_BASCULE },
@@ -159,7 +159,7 @@ export const REPORT_DE_COMBATTANT = {
   xp: PERSISTE, xpGagnes: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE, choixDeDotation: PERSISTE,
   progression: PERSISTE, casesDeCarriere: PERSISTE, batailles: PERSISTE, suitSonPlan: PERSISTE,
   pos: rencontre(POSITION), altitude: rencontre(POSITION), initiative: rencontre('Initiative de la rencontre'),
-  gainedAdvThisRound: rencontre(TOUR), perteDeFinDeRound: rencontre(TOUR), usedShieldReactionRound: rencontre(TOUR), partDeSort: rencontre(TOUR), chefDeGuerreRound: rencontre(TOUR), ripostesThisRound: rencontre(TOUR),
+  gainedAdvThisRound: rencontre(TOUR), sansGainDElan: rencontre(TOUR), perteDeFinDeRound: rencontre(TOUR), usedShieldReactionRound: rencontre(TOUR), partDeSort: rencontre(TOUR), chefDeGuerreRound: rencontre(TOUR), ripostesThisRound: rencontre(TOUR),
   influencesDeRencontre: rencontre(REGLE, {}), // LDB 09 l.108, l.219
   defensiveStance: rencontre(TOUR), dualStrikeDefensePenalty: rencontre(TOUR), bouclierAFrappe: rencontre(TOUR), aiming: rencontre(TOUR), pointage: rencontre(TOUR),
   tache: rencontre(REGLE), // MDG 13 l.674
