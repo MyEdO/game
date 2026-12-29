@@ -31,7 +31,7 @@ import { reglesIgnorees } from '../../../engine/combatFeatures/dispatch';
 import type { PoseDeZone } from '../zones';
 import { determinationDe, reserveALIA } from '../../../engine/talentEffects';
 import type { Tour, Situation, Arsenal, Marche } from './etapes';
-import { targetThreat, degatsDeLaFrappe, cleCase, routeAvecFranchissements, autourDesPortes } from './frappe';
+import { targetThreat, degatsDeLaFrappe, cleCase, routeAvecFranchissements, autourDesPortes, autourDesZones } from './frappe';
 import type { EnemyAction, DecisionDeLIA, CauseDeLaDecision, CastableSpell, Approche } from './contrat';
 import { tracerLeClassement } from './candidats';
 
@@ -161,9 +161,7 @@ const sansLesSiens = (ia: Marche): MoveEnv => {
   const autresCorps = (corps?: readonly CorpsEnPlace[]) => corps?.filter(({ p }) => !ia.placesDesSiens.has(p));
   return { ...ia.envDeMarche, blocked: autres(ia.envDeMarche.blocked), noStop: autres(ia.envDeMarche.noStop), corps: autresCorps(ia.envDeMarche.corps), corpsTraverses: autresCorps(ia.envDeMarche.corpsTraverses) };
 };
-export const approcheVers = (ia: Marche, target: Combatant): Approche | null => {
-  const vue = ia.memo.approches.get(target.id);
-  if (vue !== undefined) return vue;
+const routeVers = (ia: Marche, target: Combatant): Approche | null => {
   const t = target.pos!;
   let contacts: Pt[] | undefined;
   const places = (): Pt[] => contacts ??= placesAPortee(ia.scene, ia.corps, corpsDe(target)!, ia.mr, ia.cat).filter((a) => withinMelee(ia, a, target));
@@ -180,6 +178,14 @@ export const approcheVers = (ia: Marche, target: Combatant): Approche | null => 
   } else if (ia.isShooterOrCaster) {
     approche = (auxPortes !== ia.scene && !aPied(ia, ia.scene, places()) ? parLesPortes() : null) ?? distancesDeTirVers(ia.scene, t, places, autourDesPortes(ia.scene, ia.envDeMarche, ia.portesOuvertes), ia.input.catalogue);
   } else approche = aPied(ia, ia.scene, places()) ?? parLesPortes() ?? (ia.squad.length ? aPied(ia, ia.scene, places(), sansLesSiens(ia)) : null);
+  return approche;
+};
+/** La route jusqu'à `target` : celle qui contourne les zones où passer blesse (`perils`), sinon celle qui les traverse. */
+export const approcheVers = (ia: Marche, target: Combatant): Approche | null => {
+  const vue = ia.memo.approches.get(target.id);
+  if (vue !== undefined) return vue;
+  const detour = ia.perils.length && !ia.flying ? routeVers({ ...ia, envDeMarche: autourDesZones(ia.scene, ia.envDeMarche, ia.perils) }, target) : null;
+  const approche = detour ? { ...detour, contourne: true as const } : routeVers(ia, target);
   ia.memo.approches.set(target.id, approche);
   return approche;
 };
@@ -206,12 +212,13 @@ const grimpable = (ia: Tour, f: Franchissement): boolean => {
  *  son pas (`approcheUtile`), chaque porte magique, d'où il va au contact si son Mouvement y suffit, et chaque geste d'arête (`franchissementsDeLaScene`) qui la raccourcit, Mouvement couvert, et
  *  chaque saut ouvert qui la raccourcit plus que toute case où il marche. Un combattant de mêlée ne retient jamais une case
  *  d'où sa route s'allonge ; un tireur ou un lanceur, si (portée préférée). */
-export const pasVers = (ia: Marche, target: Combatant, { vers: mesure, auSortir = ({ arrivee }) => mesure(cleCase(arrivee)) }: Approche): { action: EnemyAction; arrivee: Pt; reste: number; mouvement: number }[] => {
+export const pasVers = (ia: Marche, target: Combatant, { vers: mesure, contourne, auSortir = ({ arrivee }) => mesure(cleCase(arrivee)) }: Approche): { action: EnemyAction; arrivee: Pt; reste: number; mouvement: number }[] => {
   const ici = mesure(ia.hereKey);
   const pas: { action: EnemyAction; arrivee: Pt; reste: number; mouvement: number }[] = [];
   for (const [k, mouvement] of ia.reach) {
     const reste = mesure(k);
     if (k === ia.hereKey || reste === undefined || !approcheUtile(echelleDe(ia.scene), ici, reste) || (!ia.isShooterOrCaster && ici !== undefined && reste > ici)) continue;
+    if (contourne && ia.malVers(k).traversee > 0) continue;
     const to = tileFromKey(k);
     pas.push({ action: { kind: 'deplacement', to, thenTargetId: target.id }, arrivee: to, reste, mouvement });
   }

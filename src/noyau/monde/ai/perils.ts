@@ -1,0 +1,33 @@
+/** Les zones en vue qui font du mal à l'acteur : ce que lui coûte de les traverser et d'y finir son Round. LDB 48 l.286, l.749 */
+import { opIsDamage } from '../../../engine/polariteDesOps';
+import { spellOpsVisees } from '../../../engine/flowCore';
+import type { Pt } from '../path';
+import { harmOfOps } from '../aiSpellValue';
+import { priseDeLaTraversee, prisesDuRound, type BattleZone, type PriseDeZone } from '../zones';
+import type { Tour } from './etapes';
+
+/** Le mal d'un trajet : ce qu'il pèse à la traversée et au Round de l'arrivée, et les seules Blessures qu'il ôte. */
+export interface Mal { traversee: number; round: number; blessures: number }
+
+/** Celles qui se voient (`rendu`, `source`). */
+export const zonesEnVue = (ia: Tour): BattleZone[] => (ia.input.zones ?? []).filter((z) => (z.onCross || z.perRound) && (z.rendu || z.source));
+
+/** Le mal que `zones` font à l'acteur qui suit `chemin`, sa case d'abord, et s'arrête en `to` (`priseDeLaTraversee`, `prisesDuRound`). */
+export function malDuTrajet(ia: Tour, zones: readonly BattleZone[], chemin: readonly Pt[], to: Pt): Mal {
+  const mal = (prises: readonly (PriseDeZone | null)[]): Omit<Mal, 'round'> => prises.reduce((somme, prise) => {
+    if (!prise || prise.sansEffet) return somme;
+    const ops = spellOpsVisees(prise.flow, 'target');
+    const de = (retenues: typeof ops): number => harmOfOps(prise.caster ?? ia.enemy, ia.enemy, retenues, ia.cat, ia.input.lieu);
+    return { traversee: somme.traversee + de(ops), blessures: somme.blessures + de(ops.filter((op) => opIsDamage(op))) };
+  }, { traversee: 0, blessures: 0 });
+  const [depart, ...pas] = chemin;
+  const poseur = (id: string) => ia.combattants.find((c) => c.id === id);
+  const passage = mal(pas.length ? zones.map((z) => priseDeLaTraversee(z, ia.enemy, pas, poseur, ia.scene, ia.cat, ia.corps, depart)) : []);
+  const arrivee = [...ia.combattants.filter((c) => c.id !== ia.enemy.id && zones.some((z) => z.casterId === c.id)), { ...ia.enemy, pos: to }];
+  const sejour = mal(zones.flatMap((z) => prisesDuRound(z, arrivee, ia.scene, ia.cat).filter(({ cible, flow }) => cible.id === ia.enemy.id && flow === z.perRound)));
+  return { traversee: passage.traversee, round: sejour.traversee, blessures: passage.blessures + sejour.blessures };
+}
+/** Le mal de la zone `z` à qui la traverse. */
+export const malDuPassage = (ia: Tour, z: BattleZone): number => (z.tiles.length ? malDuTrajet(ia, [z], [ia.enemy.pos!, z.tiles[0]], ia.enemy.pos!).traversee : 0);
+/** Ce mal met-il l'acteur hors de combat ? */
+export const mortelPour = (ia: Tour, { blessures }: Mal): boolean => blessures > 0 && blessures >= ia.enemy.wounds.current;

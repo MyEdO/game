@@ -62,12 +62,14 @@ export const couvertureDeLaZdE = (scene: Scene, forme: FormeDeZdE, origine: Pt, 
 };
 /** La clé de case du point `p`. */
 export const cleCase = (p: Pt): string => tileKey(p.x, p.y, p.z ?? 0);
-/** La marche `env` qui contourne `portes` : qui en traverse une n'est plus là où il allait. TOS 28 l.31 */
-export const autourDesPortes = (scene: Scene, env: MoveEnv, portes: readonly PorteMagique[]): MoveEnv => (!portes.length ? env : {
+/** La marche `env` qui contourne `zones`. */
+export const autourDesZones = (scene: Scene, env: MoveEnv, zones: readonly BattleZone[]): MoveEnv => (!zones.length ? env : {
   ...env,
-  blocked: new Set([...env.blocked, ...portes.flatMap(({ entree }) => entree.tiles.map(cleCase))]),
-  corps: [...env.corps ?? [], ...portes.flatMap(({ entree }) => entree.tiles.flatMap((p) => (p.forme?.kind === 'disque' ? [{ p, rayonM: p.forme.rayon * sceneMetresPerTile(scene) }] : [])))],
+  blocked: new Set([...env.blocked, ...zones.flatMap(({ tiles }) => tiles.map(cleCase))]),
+  corps: [...env.corps ?? [], ...zones.flatMap(({ tiles }) => tiles.flatMap((p) => (p.forme?.kind === 'disque' ? [{ p, rayonM: p.forme.rayon * sceneMetresPerTile(scene) }] : [])))],
 });
+/** Celle qui contourne `portes` : qui en traverse une n'est plus là où il allait. TOS 28 l.31 */
+export const autourDesPortes = (scene: Scene, env: MoveEnv, portes: readonly PorteMagique[]): MoveEnv => autourDesZones(scene, env, portes.map(({ entree }) => entree));
 /** Distances de marche aux `buts` (`distancesDeMarcheVers`) d'un combattant qui franchit aussi une arête par son geste
  *  (`franchissementsDeLaScene`) ou un gouffre d'un saut (`sauts`), au plus un, compté du Mouvement qu'il coûte, et autant de
  *  `portes` magiques que sa route en demande ; `auSortir` : ce qui lui reste, une porte traversée. */

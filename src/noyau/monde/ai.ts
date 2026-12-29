@@ -29,7 +29,7 @@ import { effectiveMovement } from '../../engine/encumbrance';
 import { hasAutoClimb } from '../../engine/traits/dispatch';
 import { isFrenzied } from '../../engine/psychology';
 import type { EnemyTurnInput, EnemyAction, DecisionDeLIA } from './ai/contrat';
-import { combattantsDeLaDecision, permisSousPriereImposee, coqueQuiSePerd } from './ai/frappe';
+import { cleCase, combattantsDeLaDecision, permisSousPriereImposee, coqueQuiSePerd } from './ai/frappe';
 import type { Choix } from './ai/etapes';
 import { type Candidate, argmax, SANS_L_ACTION, tracerLeClassement, DU_MOUVEMENT } from './ai/candidats';
 import { threatOf, noter, forced, imposer } from './ai/lecture';
@@ -71,6 +71,12 @@ function compterLesAppuis(ia: Choix, permis: readonly Candidate[]): void {
   if (attaque) ia.menaceEnJeu = ia.Weff.threat * threatOf(ia, attaque);
   for (const c of ia.candidates) c.utility += (c.appui ?? 0) * ia.menaceEnJeu;
 }
+/** Retire à chaque candidat ce que lui coûtent les zones de son chemin et de la case où il finit (`malVers`). */
+function compterLesPerils(ia: Choix): void {
+  if (!ia.input.zones?.length || ia.frenzied) return;
+  const cout = (k: string): number => { const { traversee, round } = ia.malVers(k); return traversee + round; };
+  for (const c of ia.candidates) c.utility -= ia.Weff.damageDealt * cout(c.action.kind === 'deplacement' ? cleCase(c.action.to) : ia.hereKey);
+}
 /** Le meilleur candidat que les refus du tour laissent jouable (utilité pondérée + départage déterministe) ; faute d'aucun,
  *  l'effet qu'il porte, sinon la défensive. */
 function choisir(ia: Choix): DecisionDeLIA {
@@ -80,6 +86,7 @@ function choisir(ia: Choix): DecisionDeLIA {
     && (!input.sansAction || SANS_L_ACTION.has(c.kind)) && (!input.incantationSeule || c.kind === 'incantation' || c.kind === 'incantationDeZone'));
   const permis = priereImposee ? jouables.filter((c) => permisSousPriereImposee(c.action, ia.spells, hasAutoClimb(enemy.traits, input.catalogue))) : jouables;
   compterLesAppuis(ia, permis);
+  compterLesPerils(ia);
   tracerLeClassement(ia.candidates);
   const meilleur = argmax(permis);
   // Un geste offert gratuit, ou d'un Mouvement que l'action retenue ne prend pas, ne remplace rien : il se joue avant elle.
