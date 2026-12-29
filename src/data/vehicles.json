@@ -2062,12 +2062,23 @@
       "book": "mer-des-griffes",
       "page": 93
     },
+    "maison": "LDB 51 tarife la barque et la barge, aucun livre le passage en mer : une place à bord d’un knarr marchand coûte 2 sous par mille, un peu plus que la barque au kilomètre. Valeur révisable, MyEdO/game#7983.",
     "purchase": {
       "price": {
         "gold": 60,
         "silver": 0,
         "brass": 0
       }
+    },
+    "travel": {
+      "movement": 4,
+      "classes": [
+        {
+          "id": "a-bord",
+          "label": "À bord",
+          "brassPerKm": 2
+        }
+      ]
     },
     "voies": [
       {

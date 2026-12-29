@@ -14,6 +14,8 @@ import type { DureeEnJours } from '../data/schemas/grammaire/valeurs/durees';
 import { nomDe } from '../engine/nom';
 import { tenantDe } from '../engine/factions';
 import { t } from '../i18n';
+import { bourseOf } from '../engine/bourse';
+import { toBrass } from '../engine/money';
 import type { Combatant } from '../engine/types';
 import type { WorldMap } from './worldMap';
 import type { Scene } from './monde/scene';
@@ -286,6 +288,21 @@ describe('le repli, le recrutement au lieu de la faction et la dissolution (MyEd
         resoudreAuSiege(r);
         expect(r.partie.etat().compagnies.some((c) => c.faction === LIGUE), `${cas} : la ligue dissoute`).toBe(false);
         expect([tenantDe(r.partie.etat(), { lieu: E }), tenantDe(r.partie.etat(), comptoir)], cas).toEqual([tenantDuLieu, { faction: { id: LIGUE } }]);
+      } finally {
+        r.partie.fermer();
+      }
+    }
+  });
+
+  it('à un lieu, la compagnie de l’IA laisse ses morts, leur bourse prise ; un recherché mort reste (MyEdO/game#7825)', () => {
+    const mandat = { lieu: N, vivant: 240, poseur: GUILDE };
+    for (const [casier, restent] of [[undefined, ['debout']], [{ mandats: [mandat] }, ['debout', 'tombe']]] as const) {
+      const { r, ligue } = ligueAuxVivres(N, (h) => ({ ...h, dead: true, ...(casier && { casier: casier as never }) }), 500);
+      try {
+        resoudreAuSiege(r);
+        const membres = effectifDeLaCompagnie(r.partie.etat(), ligue as never);
+        expect(membres.map((h) => h.id).sort()).toEqual(restent);
+        expect(toBrass(bourseOf(membres.find((h) => h.id === 'debout')!)), 'la bourse du mort avec la sienne').toBeGreaterThan(500);
       } finally {
         r.partie.fermer();
       }

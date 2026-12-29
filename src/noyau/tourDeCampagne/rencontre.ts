@@ -19,7 +19,7 @@ import { dureeEnJours } from '../../engine/clock';
 import { participantDeLaCompagnie, compagnieParId, effectifDeLaCompagnie, membresDebout } from '../compagnies';
 import type { EtatDesCompagnies } from '../compagnies';
 import { estTenueParUnSiege, joueursDeLaRencontre, nomDuSiege, siegesDeLaRencontre, tenuParUnHumain } from '../sieges';
-import { placeById } from '../worldMap';
+import { placeById, routeEnMer } from '../worldMap';
 import { bandeRendue } from '../partDesCles';
 import type { BandeRendue } from '../partDesCles';
 import type { MarquePosee } from '../../engine/croissances';
@@ -55,7 +55,7 @@ import { refusSansTour } from './ordres';
 
 /** Ce qui refuse le réglage `r` sur la carte, les profils de compagnie et le catalogue de `s` et les scènes de la partie
  *  (`sceneDe`) : une durée non entière ou nulle, la scène d'un lieu qui manque aux scènes de la partie ou ne porte pas la
- *  rencontre du réglage à ancre `adversaire`, une route sans combat (`MapRoute.ambush`) ou dont la scène manque ou ne
+ *  rencontre du réglage à ancre `adversaire`, une route hors mer (`routeEnMer`) sans combat (`MapRoute.ambush`) ou dont la scène manque ou ne
  *  porte pas la rencontre de son combat à ancre `adversaire` (MyEdO/game#6082) ou qui porte un billet d'auteur à
  *  `suite` non vide, qu'une compagnie, partie route par route, ne tient pas (MyEdO/game#5894), une levée d'une
  *  faction absente du catalogue, d'un profil que le jeu ne déclare pas ou dont elle n'engage pas une recrue
@@ -107,7 +107,7 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' |
     if (!Object.keys(s.profilsDeCompagnie).includes(profil)) return { motif: 'leveeProfilInconnu', faction, profil };
   }
   const porte = (doc: Scene, rencontre: string) => doc.encounters?.some((e) => e.id === rencontre && e.adversaire !== undefined);
-  for (const route of s.worldMap?.routes ?? []) {
+  for (const route of (s.worldMap?.routes ?? []).filter((x) => !routeEnMer(x, catalogueDu(s)))) {
     if (!route.ambush) return { motif: 'routeSansPlateau', route: route.id };
     const { scene: { id: scene }, encounter: rencontre } = route.ambush;
     const doc = sceneDe(scene);

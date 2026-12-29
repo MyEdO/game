@@ -235,6 +235,9 @@ export type MapRoute = MapRouteTrace & Acces;
 export const modeDesservi = (route: Pick<MapRoute, 'modes'>, mode: TravelMode): boolean =>
   route.modes.includes(mode) || (mode === 'monture' && route.modes.includes('pied'));
 
+/** La route `route` se fait-elle par la mer (`procedureDeLaVoie`), sa distance en milles (`distanceDeRoute`) ? */
+export const routeEnMer = (route: Pick<MapRoute, 'voie'>, cat: Catalogue): boolean => procedureDeLaVoie(route.voie?.id, cat) === 'mer';
+
 /** Billet d'auteur d'un passage payant (EDO 01 l.142) : un forfait par place, payé une fois, d'avance,
  *  au départ de la route qui le porte, valable pour elle et pour sa `suite`. */
 export type RouteBillet = z.output<typeof routeBilletSchema>;
