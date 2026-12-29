@@ -55,6 +55,9 @@ export interface ProprietaireDuJeu {
   recomposer: (catalogue: Catalogue) => void;
   /** Branche ce propriétaire, s'il ne l'est pas : suspend le branché, puis repose ce que celui-ci avait gardé. */
   brancher: () => void;
+  /** Suspend ce propriétaire, s'il est branché, et rend au joueur les préférences d'avant son ouverture, jusqu'à ce qu'il se
+   *  rebranche. MyEdO/game#7945 */
+  suspendre: () => void;
   /** Pose les écoutes que `poser` ouvre tant que ce propriétaire est branché ; `poser` rend leur coupure. */
   ecouterBranche: (poser: () => () => void) => void;
   fermer: () => void;
@@ -234,6 +237,11 @@ export function ouvrirLeProprietaire(
       reposerLesPreferences(g.preferences);
       poserLeRegistre(g.scenes);
       poser();
+    },
+    suspendre: () => {
+      if (jeuBranche() !== branchement) return;
+      suspendreLeJeuBranche();
+      reposerLesPreferences(avant);
     },
     ecouterBranche: (poserLEcoute) => {
       ecoutes.push(poserLEcoute);

@@ -2,6 +2,7 @@
 import { t, type MsgKey } from '../i18n';
 import {
   codexLookupById,
+  faitsDeLancement,
   formatMoney,
   weaponStatParts,
   type Catalogue,
@@ -11,7 +12,7 @@ import {
   renvoyable,
   type Renvoyable,
 } from '../noyau';
-import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { avecSigne } from '../lib/avecSigne';
 import type { Apercu } from './elements';
 import { tableDuLivre, type TableDuLivre } from './texteDuLivre';
@@ -39,6 +40,12 @@ export function termeDuCodex(r: Renvoi | null, cat: Catalogue): Terme | undefine
   const faits = x && faitsDe(x);
   const valeurs = r?.categorie === 'regles' ? (x?.sections ?? []).flatMap((s) => s.rows.flatMap((l) => (l.t === 'kv' ? [{ nom: l.k, valeur: l.v }] : []))) : [];
   return x && { ...(valeurs.length ? { valeurs } : {}), ...(x.sub ? { nature: x.sub } : {}), ...(faits ? { faits } : {}), ...(x.desc ? { texte: x.desc } : {}), ...(x.source ? { source: `${x.source.book}${folioDe(x.source)}` } : {}) };
+}
+
+/** Les faits de lancement (`faitsDeLancement`) du Sort que désigne `r` sous le catalogue `cat` : libellé, valeur ; rien d'une autre chose. MyEdO/game#7945 */
+export function faitsDuSort(r: Renvoi | null, cat: Catalogue): [string, string][] {
+  const s = r?.categorie === 'spells' ? entreeDe('spells', r.id, cat) : undefined;
+  return s ? Object.values(faitsDeLancement(s, cat)).flatMap((f): [string, string][] => (f ? [[f.label, f.value]] : [])) : [];
 }
 
 /** Les cases d'une ligne de tableau Markdown. */
@@ -100,21 +107,22 @@ export const DESCRIPTIONS_D_OFFICE: Descriptions = { sortes: ['talents', 'traits
 export interface PieceDArmure { libelle: string; renvoi: Renvoi; pa: string; emplacement: string; qualites: { libelle: string; renvoi: Renvoi }[] }
 
 /** Ce que l'encadré lit hors de la fiche du noyau : chaque terme au catalogue (`lire`), le Bonus d'Endurance, la valeur du
- *  PNJ, les pièces d'armure portées, les listes de sorts du PNJ et leurs sorts. */
+ *  PNJ, les pièces d'armure portées, les listes de sorts du PNJ et leurs sorts, les faits d'un Sort (`faitsDuSort`). */
 export interface Complements {
   lire: (r: Renvoi) => Terme | undefined;
+  faitsDuSort: (r: Renvoi) => [string, string][];
   bonusDEndurance?: number;
   valeur?: number;
   armures: readonly PieceDArmure[];
   listesDeSorts: readonly { libelle: string; ids: readonly string[] }[];
 }
 /** Sans complément : aucun terme lu, aucune pièce, aucune liste. */
-export const SANS_COMPLEMENT: Complements = { lire: () => undefined, armures: [], listesDeSorts: [] };
+export const SANS_COMPLEMENT: Complements = { lire: () => undefined, faitsDuSort: () => [], armures: [], listesDeSorts: [] };
 
-/** Une entrée d'une section de la fiche : son nom et son renvoi, sa valeur en chiffres, sa précision sous le nom, la sorte de sa description, le groupe qui la range. */
+/** Une entrée d'une section de la fiche : son nom et son renvoi, sa valeur en chiffres, sa précision sous le nom, la sorte de sa description, le groupe qui la range, ses faits (libellé, valeur). */
 export interface Entree {
   nom: string; renvoi?: Renvoi | null; valeur?: string | number; precision?: ReturnType<typeof precisionDe>;
-  sorteDeDescription?: SorteDeDescription; groupe?: string;
+  sorteDeDescription?: SorteDeDescription; groupe?: string; faits?: readonly [string, string][];
 }
 
 /** Le nombre d'exemplaires, dit quand il y en a plusieurs. */
@@ -152,7 +160,7 @@ const precisionDe = (avant: readonly string[], q: readonly { libelle: string; re
  *  groupe. */
 const rangesSousLeurListe = (liste: FicheDuPorteur['sorts'], c: Complements): Entree[] => liste.map((x) => ({
   nom: x.libelle, renvoi: x.renvoi, sorteDeDescription: 'sorts' as const,
-  groupe: c.listesDeSorts.find((l) => x.renvoi && l.ids.includes(x.renvoi.id))?.libelle ?? '',
+  groupe: c.listesDeSorts.find((l) => x.renvoi && l.ids.includes(x.renvoi.id))?.libelle ?? '', faits: x.renvoi ? c.faitsDuSort(x.renvoi) : [],
 })).sort((a, b) => c.listesDeSorts.findIndex((l) => l.libelle === a.groupe) - c.listesDeSorts.findIndex((l) => l.libelle === b.groupe));
 
 /** Les Atouts et défauts des armes et des armures portées de `f`, chacun une fois, avec ce qui les porte. */
@@ -229,7 +237,7 @@ export interface Habillage { sousTitre?: string; apparence?: string; description
 /** Une entrée de section en une ligne de texte, sa description après elle. */
 const enLigne = (e: Entree, c: Complements, d: Descriptions): string => {
   const desc = descriptionDe(e, c, d);
-  const precision = e.precision?.termes.map((x) => x.libelle).join(e.precision.sep);
+  const precision = [...(e.precision?.termes.map((x) => x.libelle) ?? []), ...(e.faits ?? []).map(([k, v]) => `${k} ${v}`)].join(e.precision?.sep ?? ', ');
   return [e.nom, e.valeur === undefined ? '' : ` ${e.valeur}`, precision ? ` (${precision})` : '', desc ? ` : ${enClair(desc)}` : ''].join('');
 };
 /** Les entrées `liste` d'une section en texte : chaque groupe « Groupe : a, b », les autres à la suite. */
@@ -287,6 +295,14 @@ function blocsDe(liste: readonly Entree[]) {
   return blocs;
 }
 
+/** Le groupe `liste` d'une rubrique : ses entrées à la suite, ou, si elles portent des faits, une rangée de tableau chacune. */
+function groupeImprime(liste: readonly Entree[]): LigneImprimee {
+  const [{ groupe }] = liste;
+  const colonnes = [...new Set(liste.flatMap((e) => (e.faits ?? []).map(([k]) => k)))];
+  if (!colonnes.length) return { libelle: groupe, texte: liste.map((e) => e.nom).join(', ') };
+  return { table: { headers: [groupe || 'Nom', ...colonnes], rows: liste.map((e) => [e.nom, ...colonnes.map((k) => new Map(e.faits).get(k) ?? '–')]) } };
+}
+
 /** Les lignes imprimées de `nom` : ses `faits`, le texte de sa description à leur suite, ses tables à part. */
 function lignesImprimees(nom: string, faits: readonly string[], desc = '', retrait = false): LigneImprimee[] {
   const [premier, ...suite] = desc ? blocsDeLaDescription(desc) : [];
@@ -300,7 +316,7 @@ function lignesImprimees(nom: string, faits: readonly string[], desc = '', retra
 export function contenuSurPapier(f: FicheDuPorteur, h: Habillage = {}, c: Complements = SANS_COMPLEMENT): EncadreImprime {
   const d = h.descriptions ?? DESCRIPTIONS_D_OFFICE;
   const rubriques: EncadreImprime['rubriques'] = [];
-  if (c.valeur !== undefined) rubriques.push({ titre: 'Valeur', lignes: [{ texte: String(Math.round(c.valeur)) }] });
+  if (c.valeur !== undefined) rubriques.push({ titre: 'Force au combat', lignes: [{ texte: `${Math.round(c.valeur)} PX` }] });
   if (h.bourse) rubriques.push({ titre: t('ecran.bourse'), lignes: [{ texte: formatMoney(f.bourse) }] });
   for (const { cle, bandeau, liste } of sections(f, c, d)) {
     const lignes: EncadreImprime['rubriques'][number]['lignes'] = [];
@@ -311,7 +327,7 @@ export function contenuSurPapier(f: FicheDuPorteur, h: Habillage = {}, c: Comple
     }
     for (const b of blocsDe(liste)) {
       if (Array.isArray(b)) {
-        lignes.push({ libelle: b[0].groupe, texte: b.map((e) => e.nom).join(', ') });
+        lignes.push(groupeImprime(b));
         for (const e of b) {
           const desc = descriptionDe(e, c, d);
           if (desc) lignes.push(...lignesImprimees(e.nom, [], desc, true));

@@ -31,10 +31,10 @@ describe('les personnages en scène (MyEdO/game#7945)', () => {
 
   it('un seul, aux fautes qui empêchent sa fiche ; ses réglages à la place de la fiche ; un seul geste principal', () => {
     const appel = { nom: 'Garder', attrs: 'data-a="garder"' };
-    const fautif = lire({ sorte: 'fiche', outils: [{ nom: 'Modifier', attrs: 'data-a="modifier"' }], nom: 'Karl', sous: 'Garde', fiche: { fautes: '<p>Sans carrière</p>' }, appel });
-    const reglages = lire({ sorte: 'reglages', outils: [], id: 'garde', nom: 'Karl', sous: 'Garde', onglets: [{ nom: 'Identité', attrs: 'data-a="onglet"', tenue: true }], cle: 'garde identite', html: '<input data-a="nom">', appel: { nom: 'Terminé', attrs: 'data-a="terminer"' } });
-    expect([fautif, reglages].map((p) => [p.querySelector('h1')!.textContent, p.querySelector('header p')!.textContent, p.querySelectorAll('.gs-appel').length])).toEqual([['Karl', 'Garde', 1], ['Karl', 'Garde', 1]]);
-    expect([fautif.querySelector('.gs-page')!.textContent, gestes(fautif, '.gs-fiche'), gestes(reglages, '.gs-saisie')]).toEqual(['Sans carrière', ['modifier', 'garder'], ['onglet', 'nom', 'terminer']]);
+    const fautif = lire({ sorte: 'fiche', outils: [{ nom: 'Modifier', attrs: 'data-a="modifier"' }], nom: 'Karl', sous: 'Garde', aide: 'Estimée', fiche: { fautes: '<p>Sans carrière</p>' }, appel });
+    const reglages = lire({ sorte: 'reglages', outils: [], id: 'garde', nom: 'Karl', sous: 'Garde', aide: '', onglets: [{ nom: 'Identité', attrs: 'data-a="onglet"', tenue: true }], cle: 'garde identite', html: '<input data-a="nom">', appel: { nom: 'Voir la fiche', attrs: 'data-a="terminer"' } });
+    expect([fautif, reglages].map((p) => [p.querySelector('h1')!.textContent, p.querySelector('header p')!.textContent, p.querySelector<HTMLElement>('header p')!.dataset.bulle, p.querySelectorAll('.gs-appel').length])).toEqual([['Karl', 'Garde', 'Estimée', 1], ['Karl', 'Garde', undefined, 1]]);
+    expect([fautif.querySelector('.gs-page')!.textContent, gestes(fautif, '.gs-fiche'), gestes(reglages, '.en-reglage')]).toEqual(['Sans carrière', ['modifier', 'garder'], ['onglet', 'nom', 'terminer']]);
     expect([reglages.querySelector<HTMLElement>('[data-qui]')!.dataset.qui, reglages.querySelector<HTMLElement>('.gs-saisie .gs-corps')!.dataset.cle, reglages.querySelector('.gs-page')]).toEqual(['garde', 'garde identite', null]);
   });
 });

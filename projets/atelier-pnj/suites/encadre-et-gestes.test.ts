@@ -6,7 +6,7 @@ import { texteDe } from '../../../src/lib/insecables.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../../../src/noyau';
 import { auProfil, ficheDuPersonnage, nomTire, personnageDuProfil } from '../atelier';
-import { contenuSurPapier, coupe, ficheEnTexte, LONGUEURS, SANS_COMPLEMENT, termeDuCodex } from '../../../src/hote/ficheDePnj';
+import { contenuSurPapier, coupe, ficheEnTexte, LONGUEURS, SANS_COMPLEMENT, termeDuCodex, faitsDuSort } from '../../../src/hote/ficheDePnj';
 import { tableDuLivre } from '../../../src/hote/texteDuLivre';
 import {
   cat,
@@ -83,6 +83,23 @@ describe('l’encadré', () => {
     const c = { ...SANS_COMPLEMENT, lire: (r: { categorie: string; id: string }) => termeDuCodex(r, cat) };
     expect(contenuSurPapier(f, h, c).rubriques.flatMap((r) => r.lignes)).toContainEqual({ table: lue });
     expect(ficheEnTexte(f, h, c)).toContain(`${lue.headers[0]} ${lue.rows[0][0]}, ${lue.headers[1]} ${lue.rows[0][1]} ; `);
+  });
+
+  it('un sort dit son NI, sa portée, sa cible et sa durée : au volet de la fiche, en tableau sur le papier, à la suite en texte (MyEdO/game#7945)', () => {
+    const racine = page();
+    choisir(racine, 'domaine', 'feu');
+    choisir(racine, 'ajouterSort', 'carreau');
+    const faits = faitsDuSort({ categorie: 'spells', id: 'carreau' }, cat);
+    expect(faits.map(([k]) => k)).toEqual(['NI', 'Portée', 'Cible', 'Durée']);
+    const f = ficheDuNoyau(ecrite(racine));
+    const c = { ...SANS_COMPLEMENT, faitsDuSort: (r: { categorie: string; id: string }) => faitsDuSort(r, cat) };
+    expect(contenuSurPapier(f, {}, c).rubriques.flatMap((r) => r.lignes)).toContainEqual({ table: { headers: ['Nom', 'NI', 'Portée', 'Cible', 'Durée'], rows: [['Carreau', ...faits.map(([, v]) => v)]] } });
+    expect(ficheEnTexte(f, {}, c)).toContain(`Carreau (${faits.map(([k, v]) => `${k} ${v}`).join(', ')})`);
+    presser(racine, 'terminer');
+    for (const o of racine.querySelectorAll<HTMLElement>('[data-onglet-de-fiche]')) if (!racine.querySelector('[data-id="sort/0"]')) racine.querySelector<HTMLElement>(`[data-onglet-de-fiche="${o.dataset.ongletDeFiche}"]`)!.click();
+    racine.querySelector<HTMLElement>('[data-id="sort/0"]')!.click();
+    const volet = texteDe(racine.querySelector('.gs-panneau')!)!;
+    for (const [k, v] of faits) expect(volet).toContain(`${k}${v}`);
   });
 
   it('un Atout ou un défaut nomme les armes et les pièces d’armure qui le portent', () => {

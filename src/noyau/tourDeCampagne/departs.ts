@@ -9,7 +9,7 @@ import type { ProfilsDeCompagnie } from '../profilsDeCompagnie';
 import { especesAdmises, newDraft } from '../creation/brouillon';
 import type { Livre } from '../../data/schemas/catalogue/composition';
 import type { CompagnieDeDepart, MapPlace, WorldMap } from '../worldMap';
-import { numerote } from '../../lib/numerote';
+import { nomLibre } from '../../lib/numerote';
 import { jouerLesOpsDuMonde } from '../opsDuMonde';
 import { creerLaCompagnie, sorteDe } from '../partyFlow';
 import type { OptionsDeCreationDeCompagnie } from '../partyFlow';
@@ -61,10 +61,10 @@ export const jouerAuMonde = (get: Get, set: Set, ops: readonly GameOp[]): void =
   void jouerLesOpsDuMonde(get, set, ops, { referent: () => undefined, heros: () => [] });
 
 /** Crée la compagnie `label` sous le profil `profil` et selon `o` (`creerLaCompagnie`), numérotée quand une autre porte
- *  son nom (`numerote`, MyEdO/game#7576), et rend son id. */
+ *  son nom (`nomLibre`, MyEdO/game#7576), et rend son id. */
 export function creerUneCompagnie(get: Get, set: Set, label: string, profil?: IdDeProfil, o?: OptionsDeCreationDeCompagnie): IdDeCompagnie {
   const noms = new Set(get().compagnies.map((c) => c.label));
-  creerLaCompagnie(get, set, noms.has(label) ? numerote(label, noms, 2) : label, profil, o);
+  creerLaCompagnie(get, set, nomLibre(label, noms), profil, o);
   const { compagnies } = get();
   return compagnies[compagnies.length - 1].id;
 }

@@ -24,7 +24,7 @@ const MEMBRES = {
   reprendreLaCadence: 'geste', envoyer: 'geste', lancer: 'geste', entrer: 'geste', poserLeGroupe: 'geste', jouerLeFlowDeScene: 'geste', installerLeReserviste: 'geste',
   transfererLeReservisteSurPlace: 'geste', renvoyerLesHeros: 'geste', remettreLesDotations: 'geste', rendreLaRencontre: 'geste', reprendre: 'geste', relever: 'geste',
   recevoir: 'depart', recomposer: 'depart', envoyerLaBande: 'depart', rendreLaBande: 'depart',
-  etat: null, abonner: null, fermer: null,
+  etat: null, abonner: null, suspendre: null, fermer: null,
 } as const satisfies Record<keyof Partie, 'geste' | 'depart' | null>;
 type Membre<S> = { [K in keyof Partie]: (typeof MEMBRES)[K] extends S ? K : never }[keyof Partie];
 const membres = <S extends 'geste' | 'depart'>(sorte: S) => (Object.keys(MEMBRES) as (keyof Partie)[]).filter((k): k is Membre<S> => MEMBRES[k] === sorte);

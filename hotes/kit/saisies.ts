@@ -93,8 +93,8 @@ export const listeAChoisir = (arbre: Branche, la: string, attrs: string, { libel
 
 /** Une ligne de la liste déroulée : un groupe, ou une entrée sous le chemin de ses groupes. */
 type LigneDeLaListe = { groupe: Groupe } | { entree: Entree; chemin: string };
-/** La liste déroulée : sa liste, son arbre, les rangs des groupes ouverts, la colonne et la ligne tenues, le filtre. */
-interface Deroulee { liste: HTMLElement; arbre: Branche; ouverts: number[]; colonne: number; rang: number; filtre: string }
+/** La liste déroulée : sa liste, son arbre, si une de ses entrées a une fiche, les rangs des groupes ouverts, la colonne et la ligne tenues, le filtre. */
+interface Deroulee { liste: HTMLElement; arbre: Branche; aDesFiches: boolean; ouverts: number[]; colonne: number; rang: number; filtre: string }
 /** Les résultats d'un filtre montrés au plus. */
 const RESULTATS = 600;
 /** La largeur sous laquelle la liste montre une colonne à la fois, sans fiche. */
@@ -108,8 +108,15 @@ const FICHE = { etroite: 220, pleine: 380 };
 
 let deroulee: Deroulee | undefined;
 let ficheDe: ((liste: HTMLElement, cle: string) => string) | undefined;
+/** Le dernier pointeur de la page est un doigt : il ne survole rien. */
+let auDoigt = false;
+/** La souris n'a pas bougé depuis la dernière frappe : la ligne venue sous elle n'est pas survolée. */
+let sourisImmobile = false;
 
 const etroit = () => !!window.matchMedia?.(ETROIT).matches;
+/** Une entrée de `b`, une branche de la liste `liste`, a-t-elle une fiche à lire ? */
+const aDesFiches = (liste: HTMLElement, b: Branche): boolean =>
+  !!ficheDe && ((b.entrees ?? []).some((e) => ficheDe!(liste, e.cle)) || (b.groupes ?? []).some((g) => aDesFiches(liste, g)));
 const champDe = (liste: HTMLElement) => liste.querySelector<HTMLInputElement>('[data-filtre]')!;
 /** Les branches des colonnes : la racine, puis chaque groupe ouvert. */
 function branches(d: Deroulee): Branche[] {
@@ -119,24 +126,43 @@ function branches(d: Deroulee): Branche[] {
 }
 /** Les colonnes qu'ouvre le plus long chemin de `b`, la sienne comprise. */
 const profondeur = (b: Branche): number => 1 + Math.max(0, ...(b.groupes ?? []).map(profondeur));
+type Resultat = { entree: Entree; chemin: string; rang: number };
 /** Les entrées de `b` dont le texte, chemin compris, contient chaque mot du filtre, chacune à son `rang` : 0 si son nom
- *  commence par la saisie, 1 s'il en contient chaque mot, 2 sinon. Chaque groupe les range par rang, et ses groupes par
+ *  est la saisie, 1 s'il commence par elle en mots entiers, 2 s'il commence par elle, 3 s'il en contient chaque mot, 4 sinon. Chaque groupe les range par rang, et ses groupes par
  *  leur meilleure entrée, l'ordre de l'arbre départageant ; les entrées de la racine, sans en-tête, restent en tête.
  *  MyEdO/game#6554 */
-function aPlat(b: Branche, mots: string[], chemin: string[] = []): { entree: Entree; chemin: string; rang: number }[] {
+function aPlat(b: Branche, mots: string[], chemin: string[] = []): Resultat[] {
+  const saisie = mots.join(' ');
   const ici = (b.entrees ?? []).flatMap((entree) => {
     const nom = pourLeFiltre(entree.nom);
     const texte = pourLeFiltre([...chemin, entree.nom, entree.precision ?? ''].join(' '));
     if (!mots.every((m) => texte.includes(m))) return [];
-    return [{ entree, chemin: chemin.join(' › '), rang: nom.startsWith(mots.join(' ')) ? 0 : mots.every((m) => nom.includes(m)) ? 1 : 2 }];
+    const rang = [nom === saisie, nom.startsWith(`${saisie} `), nom.startsWith(saisie), mots.every((m) => nom.includes(m)), true].indexOf(true);
+    return [{ entree, chemin: chemin.join(' › '), rang }];
   }).sort((x, y) => x.rang - y.rang);
   const groupes = (b.groupes ?? []).map((g) => aPlat(g, mots, [...chemin, g.nom]));
   const parRang = (blocs: (typeof ici)[]) => blocs.filter((x) => x.length).sort((x, y) => x[0].rang - y[0].rang).flat();
   return chemin.length ? parRang([ici, ...groupes]) : [...ici, ...parRang(groupes)];
 }
+/** Le début du mot `m` que son féminin et son pluriel gardent, de quatre lettres au moins. */
+const racineDuMot = (m: string): string => {
+  const racine = m.replace(/(?:esse|euse|ere|ienne|rice|e)?s?$/, '');
+  return racine.length < 4 ? m.slice(0, 4) : racine;
+};
+/** Ce que la saisie `saisie` trouve dans `arbre` : ses mots, sinon leurs racines (`racineDuMot`) ; à défaut, sous `proche`,
+ *  ce qui en contient un, le mot le plus long d'abord. */
+function resultats(arbre: Branche, saisie: string): { trouves: Resultat[]; proche: boolean } {
+  const mots = motsDuFiltre(saisie), racines = mots.map(racineDuMot);
+  for (const cherches of [mots, racines]) {
+    const trouves = aPlat(arbre, cherches);
+    if (trouves.length) return { trouves: trouves.slice(0, RESULTATS), proche: false };
+  }
+  const parMot = racines.length > 1 ? racines.filter((m) => m.length >= 4).sort((a, b) => b.length - a.length).map((m) => aPlat(arbre, [m])) : [];
+  return { trouves: (parMot.find((r) => r.length) ?? []).slice(0, RESULTATS), proche: true };
+}
 /** Les lignes de la colonne `col` : les groupes puis les entrées de sa branche, ou les résultats du filtre. */
 function lignes(d: Deroulee, col: number): LigneDeLaListe[] {
-  if (d.filtre) return aPlat(d.arbre, motsDuFiltre(d.filtre)).slice(0, RESULTATS);
+  if (d.filtre) return resultats(d.arbre, d.filtre).trouves;
   const b = branches(d)[col];
   return [...(b.groupes ?? []).map((groupe) => ({ groupe })), ...(b.entrees ?? []).map((entree) => ({ entree, chemin: '' }))];
 }
@@ -160,11 +186,10 @@ function dessiner(d: Deroulee, montrer = false): void {
   };
   let colonnes: string;
   if (d.filtre) {
-    const resultats = lignes(d, 0);
-    colonnes = `<div class="colonne">${resultats.map((l, rang) => {
-      const chemin = 'chemin' in l ? l.chemin : '';
-      const avant = resultats[rang - 1];
-      return `${chemin && (!avant || !('chemin' in avant) || avant.chemin !== chemin) ? `<div class="en-tete">${esc(chemin)}</div>` : ''}${ligne(l, 0, rang)}`;
+    const { trouves, proche } = resultats(d.arbre, d.filtre);
+    colonnes = `<div class="colonne">${proche && trouves.length ? '<p class="aucun">Rien de tel. Au plus près :</p>' : ''}${trouves.map((l, rang) => {
+      const { chemin } = l;
+      return `${chemin && trouves[rang - 1]?.chemin !== chemin ? `<div class="en-tete">${esc(chemin)}</div>` : ''}${ligne(l, 0, rang)}`;
     }).join('') || '<p class="aucun">Aucun résultat</p>'}</div>`;
   } else {
     const colonne = (col: number) => lignes(d, col).map((l, rang) => ligne(l, col, rang)).join('');
@@ -174,7 +199,8 @@ function dessiner(d: Deroulee, montrer = false): void {
       : branches(d).map((_, col) => `<div class="colonne">${colonne(col)}</div>`).join('');
   }
   const entree = tenue(d);
-  const fiche = ficheDe && !etroit() ? `<div class="fiche-de-liste">${(entree && ficheDe(liste, entree.cle)) || '<p class="glose">Survolez une entrée pour lire sa fiche.</p>'}</div>` : '';
+  const prendre = auDoigt && entree ? `<button type="button" class="prendre" ${attrs}${entree.attrs ? ` ${entree.attrs}` : ''} data-k="${esc(entree.cle)}">Choisir</button>` : '';
+  const fiche = d.aDesFiches && !etroit() ? `<div class="fiche-de-liste">${(entree && ficheDe!(liste, entree.cle)) || `<p class="glose">${auDoigt ? 'Touchez' : 'Survolez'} une entrée pour lire sa fiche.</p>`}${prendre}</div>` : '';
   const panneau = liste.querySelector<HTMLElement>('.deroulant')!;
   const defilements = [...panneau.querySelectorAll('.colonne')].map((c) => c.scrollTop);
   panneau.innerHTML = `<div class="colonnes">${colonnes}</div>${fiche}`;
@@ -189,7 +215,7 @@ function dessiner(d: Deroulee, montrer = false): void {
  *  le repère de ce qui le contient (une scène mise à l'échelle comprise) ; au-dessus de la tête si la place y est plus
  *  grande et qu'il ne tient pas dessous, et rentré à 8 px des bords de la vue. Sa place et la largeur de ses colonnes se
  *  prennent pour l'arbre entier, sa fiche au bord droit : une colonne ou une fiche qui s'ouvre ne déplace aucune ligne sous le pointeur. */
-function poserLePanneau({ liste, arbre, filtre }: Deroulee, panneau: HTMLElement): void {
+function poserLePanneau({ liste, arbre, aDesFiches: lisible, filtre }: Deroulee, panneau: HTMLElement): void {
   panneau.style.left = panneau.style.top = '0px';
   panneau.style.height = panneau.style.minWidth = '';
   const origine = panneau.getBoundingClientRect();
@@ -198,7 +224,7 @@ function poserLePanneau({ liste, arbre, filtre }: Deroulee, panneau: HTMLElement
   const colonnes = filtre || etroit() ? 1 : profondeur(arbre);
   const pleine = filtre ? COLONNE.aPlat : COLONNE.pleine;
   const aDroite = (innerWidth - 8 - tete.left) / echelle;
-  const fiche = ficheDe && !etroit() ? Math.max(FICHE.etroite, Math.min(FICHE.pleine, aDroite - colonnes * pleine)) : 0;
+  const fiche = lisible && !etroit() ? Math.max(FICHE.etroite, Math.min(FICHE.pleine, aDroite - colonnes * pleine)) : 0;
   const colonne = Math.min(pleine, Math.max(COLONNE.etroite, (aDroite - fiche) / colonnes), ((innerWidth - 16) / echelle - fiche) / colonnes);
   panneau.style.setProperty('--colonne', `${colonne}px`);
   panneau.style.setProperty('--fiche', `${fiche}px`);
@@ -231,7 +257,7 @@ function derouler(liste: HTMLElement, filtre = ''): void {
   if (deroulee && deroulee.liste !== liste) replier(true);
   const arbre = JSON.parse(liste.dataset.arbre!) as Branche;
   const la = filtre ? undefined : chercher(arbre, liste.dataset.la!);
-  const d: Deroulee = { liste, arbre, ouverts: la?.chemin ?? [], colonne: la?.chemin.length ?? 0, rang: -1, filtre };
+  const d: Deroulee = { liste, arbre, aDesFiches: aDesFiches(liste, arbre), ouverts: la?.chemin ?? [], colonne: la?.chemin.length ?? 0, rang: -1, filtre };
   if (la) d.rang = lignes(d, d.colonne).findIndex((l) => 'entree' in l && l.entree.cle === la.entree.cle);
   deroulee = d;
   dessiner(d, true);
@@ -320,7 +346,8 @@ function clavier(ev: KeyboardEvent, liste: HTMLElement): void {
  *  d'un groupe ouvre sa colonne, la frappe la filtre à plat, multi-mots et sans accents, sous les en-têtes des groupes,
  *  les plus proches de la saisie d'abord (`aPlat`) ;
  *  la colonne de `fiche` montre la fiche de l'entrée survolée ou tenue au clavier, en HTML rendu par l'hôte ; le clic sur
- *  une entrée la choisit et poursuit vers la page ; ce qui défile hors d'elle l'emmène avec son champ (`suivre`), la vue qui change la replie. Le doigt ne survole rien. Sous 700 px,
+ *  une entrée la choisit et poursuit vers la page ; ce qui défile hors d'elle l'emmène avec son champ (`suivre`), la vue qui change la replie. Au doigt, qui ne survole rien, le premier toucher montre la
+ *  fiche, le second ou son bouton choisit. Sous 700 px,
  *  une colonne à la fois, sans fiche. Installée de nouveau
  *  sans `fiche` (un écran de la page qui en montre), elle garde celle que la page a donnée. */
 export function installerLesListesAChoisir({ fiche }: { fiche?: (liste: HTMLElement, cle: string) => string } = {}): void {
@@ -354,12 +381,17 @@ export function installerLesListesAChoisir({ fiche }: { fiche?: (liste: HTMLElem
       return entrer(deroulee);
     }
     const bouton = cible.closest<HTMLElement>('.deroulant button[data-k]');
-    if (bouton) choisirLe(liste, bouton);
+    if (!bouton) return;
+    const [col, rang] = [Number(bouton.dataset.col), Number(bouton.dataset.ligne)];
+    const lire = auDoigt && deroulee.aDesFiches && !etroit() && bouton.hasAttribute('data-ligne') && (col !== deroulee.colonne || rang !== deroulee.rang);
+    if (!lire) return choisirLe(liste, bouton);
+    ev.stopPropagation();
+    tenir(deroulee, col, rang, false, false);
   }, true);
-  let auDoigt = false;
   document.addEventListener('pointerover', (ev) => { auDoigt = ev.pointerType === 'touch'; }, true);
+  document.addEventListener('mousemove', () => { sourisImmobile = false; }, true);
   document.addEventListener('mouseover', (ev) => {
-    if (auDoigt) return;
+    if (auDoigt || sourisImmobile) return;
     const l = (ev.target as Element).closest?.<HTMLElement>('.deroulant [data-ligne]');
     if (!deroulee || !l || listeDe(l) !== deroulee.liste) return;
     const col = Number(l.dataset.col);
@@ -368,7 +400,9 @@ export function installerLesListesAChoisir({ fiche }: { fiche?: (liste: HTMLElem
   });
   document.addEventListener('input', (ev) => {
     const liste = listeDe(ev.target);
-    if (liste && (ev.target as Element).matches('[data-filtre]')) derouler(liste, (ev.target as HTMLInputElement).value.trim());
+    if (!liste || !(ev.target as Element).matches('[data-filtre]')) return;
+    sourisImmobile = true;
+    derouler(liste, (ev.target as HTMLInputElement).value.trim());
   });
   document.addEventListener('keydown', (ev) => {
     const liste = listeDe(ev.target);
@@ -388,17 +422,9 @@ export function installerLesListesAChoisir({ fiche }: { fiche?: (liste: HTMLElem
 export const caseACocher = (libelle: string, attrs: string, { cochee = false, coche }: { cochee?: boolean; coche: DessinDIcone }) =>
   `<label class="case-a-cocher" data-primitive="caseACocher"><input type="checkbox" ${attrs}${cochee ? ' checked' : ''}><i class="trou">${picto(coche, 13, '', 2.8)}</i><span>${libelle}</span></label>`;
 
-/** Un tableau où l'on saisit : ses `tetes` (HTML, leur `titre` au survol), ses rangs, chacun de ses cellules (HTML : un
- *  texte, un `champ`, une plaque), nommé par sa `tete` s'il en a une ; `centre` : des colonnes égales, leurs valeurs
- *  centrées ; sans lui, chaque cellule porte le texte de sa tête (`data-tete`), qu'un écran étroit lui met devant. */
-export interface TableauDeSaisie {
-  tetes: readonly { texte: string; titre?: string }[]; rangs: readonly { cellules: readonly string[]; tete?: string; attrs?: string }[];
-  centre?: boolean; classe?: string; attrs?: string;
-}
-export const tableauDeSaisie = ({ tetes, rangs, centre = false, classe = '', attrs = '' }: TableauDeSaisie) =>
-  `<table class="tableau-de-saisie${centre ? ' centre' : ''}${classe ? ` ${classe}` : ''}"${attrs ? ` ${attrs}` : ''} data-primitive="tableauDeSaisie"><tr>${
-    tetes.map(({ texte, titre }) => `<th${titre ? ` data-bulle="${esc(titre)}"` : ''}>${texte}</th>`).join('')}</tr>${
-    rangs.map((r) => `<tr${r.attrs ? ` ${r.attrs}` : ''}>${r.tete ? `<th scope="row">${r.tete}</th>` : ''}${r.cellules.map((c, k) => `<td${centre || !tetes[k].texte ? '' : ` data-tete="${tetes[k].texte}"`}>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+/** Le tableau d'un profil : ses `tetes`, dessous leurs `valeurs` (HTML), en colonnes égales. */
+export const tableauDeProfil = (tetes: readonly string[], valeurs: readonly string[]): string =>
+  `<table class="tableau-de-profil" data-primitive="tableauDeProfil"><tr>${tetes.map((x) => `<th>${x}</th>`).join('')}</tr><tr>${valeurs.map((x) => `<td>${x}</td>`).join('')}</tr></table>`;
 
 /** Le cadenas d'une valeur que le hasard peut changer : `fige`, il la garde ; `nom`, ce qu'il garde ; `bulle`, son effet
  *  au survol ; `dessin` : `interface/verrou`. */
