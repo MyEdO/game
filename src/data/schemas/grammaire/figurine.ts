@@ -15,6 +15,13 @@ const DE_LA_GARDE_ROBE = { raison: 'la coupe d’une pièce, les flancs d’un c
 /** Les parties du tronc que couvre le dessin d'une pièce, celles qu'une coupe d'allure redessine. */
 export const LIBELLES_DU_TRONC = { dos: 'Dos', torse: 'Torse', jambes: 'Jambes', epaules: 'Épaules' } as const;
 
+/** La coupe des manches qu'une pièce dessine sur les bras : ajustées sans elle. */
+export const coupeDesManchesSchema = enumNomme({ bouffantes: 'Bouffantes', crevees: 'Bouffantes à crevés', amples: 'Amples, évasées au poignet', retroussees: 'Retroussées au coude' });
+
+/** Comment le bras libre présente ce que la pièce lui met en main : levé devant lui, bas le long du corps, ou sur une hampe
+ *  posée au sol. */
+export const gesteEnMainSchema = enumNomme({ leve: 'Levé', bas: 'Bas', hampe: 'Hampe au sol' });
+
 /** Une partie du tronc que redessine une coupe d'allure. */
 const partieDuTroncSchema = enumNomme(LIBELLES_DU_TRONC);
 

@@ -205,6 +205,15 @@ function formesDeTeteDuCombattant(c: Combatant, cat: Catalogue): Pick<PorteeDeCo
   return Object.keys(formes).length ? { formesDeTete: formes } : {};
 }
 
+/** Les formes candidates de l'arme `w` sous la tenue `tenue` : l'arme du métier (`arme`) pour une arme dont personne n'a choisi
+ *  la forme, si c'est une arme simple, une arme de statbloc à la forme commune, ou une arme de même racine ; sinon les
+ *  siennes (`apparencesCandidates`). */
+function candidatsDeLArme(w: Weapon, tenue: LigneDeGardeRobe<'tenue'> | undefined, cat: Catalogue): readonly string[] {
+  const forme = w.apparence === undefined ? entreeDe('apparences', tenue?.arme?.id, cat) : undefined, racine = forme?.shape?.id ?? forme?.id;
+  const simple = w.shape?.id === entreeDe('trappings', 'arme-simple', cat)?.shape?.id && (w.trappingId === undefined || w.trappingId === 'arme-simple');
+  return forme && racine && (simple || w.shape?.id === racine) ? [...new Set([forme.id, racine])] : apparencesCandidates(w, cat);
+}
+
 /** Ce que porte `c`, ses armes au poing (`auPoing`) ou toutes rangées, `null` si son espèce n'a aucune race de rendu (#2993) : sa tête, ses armes tenues puis rangées,
  *  ses objets équipés qui revêtent des pièces (`piecesDeLObjet`), son armure (`armuresDuCombattant`), puis la tenue
  *  que son engagement a fixée (`Appearance.tenue`), sinon son `habit` d'auteur, sinon celle de sa faction pour sa carrière (`tenues`), sinon celle de
@@ -218,18 +227,18 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   const { tenues, rangees } = auPoing ? lues : { tenues: [], rangees: [...lues.tenues.map((t) => t.arme), ...lues.rangees] };
   const armes = new Set([...tenues.map((t) => t.arme), ...rangees].flatMap((w) => (w.uid ? [w.uid] : [])));
   const armures = armuresDuCombattant(c, armes, cat);
+  const tenuesDeLaFaction: Readonly<Partial<Record<string, { id: string }>>> = entreeDe('factions', factionDe(c), cat)?.tenues ?? {};
+  const dAuteur = apparenceDAuteur(c, cat), carriere = c.career ?? dAuteur.tenue;
+  const tenue = ligneDeGardeRobe('tenue', c.appearance?.tenue ?? dAuteur.habit?.id ?? tenuesDeLaFaction[carriere ?? '']?.id, cat)
+    ?? tenueDeLaCarriere(carriere, priestCult(c, cat), cat);
   const objets: ObjetPorte[] = [
-    ...tenues.filter(({ arme }) => estUneVraieArme(arme)).map(({ arme, hand, mains }) => ({ nom: arme.trappingId ?? arme.label, trappingId: arme.trappingId, candidats: apparencesCandidates(arme, cat), prise: hand, mains, ...saTeinte(arme, cat) })),
-    ...rangees.filter(estUneVraieArme).map((w) => ({ nom: w.trappingId ?? w.label, trappingId: w.trappingId, candidats: apparencesCandidates(w, cat), mains: weaponHands(w, undefined, cat), ...rangementDerive(w, cat), ...saTeinte(w, cat) })),
+    ...tenues.filter(({ arme }) => estUneVraieArme(arme)).map(({ arme, hand, mains }) => ({ nom: arme.trappingId ?? arme.label, trappingId: arme.trappingId, candidats: candidatsDeLArme(arme, tenue, cat), prise: hand, mains, ...saTeinte(arme, cat) })),
+    ...rangees.filter(estUneVraieArme).map((w) => ({ nom: w.trappingId ?? w.label, trappingId: w.trappingId, candidats: candidatsDeLArme(w, tenue, cat), mains: weaponHands(w, undefined, cat), ...rangementDerive(w, cat), ...saTeinte(w, cat) })),
     ...(c.items ?? [])
       .filter((i) => i.equipped && i.kind !== 'armor' && !armes.has(i.uid) && i.trappingId !== undefined && piecesDeLObjet(i.trappingId, undefined, cat).length > 0)
       .map((i) => ({ nom: i.trappingId!, trappingId: i.trappingId, candidats: [], ...saTeinte(i, cat) })),
     ...armures,
   ];
-  const tenuesDeLaFaction: Readonly<Partial<Record<string, { id: string }>>> = entreeDe('factions', factionDe(c), cat)?.tenues ?? {};
-  const dAuteur = apparenceDAuteur(c, cat), carriere = c.career ?? dAuteur.tenue;
-  const tenue = ligneDeGardeRobe('tenue', c.appearance?.tenue ?? dAuteur.habit?.id ?? tenuesDeLaFaction[carriere ?? '']?.id, cat)
-    ?? tenueDeLaCarriere(carriere, priestCult(c, cat), cat);
   const variantes = tenue?.variantesPieces;
   const { portees: apportees, rapport } = porteesDesObjets(objets, variantes, cat);
   const portees = sansLesPiecesMasquees(apportees, tenue);

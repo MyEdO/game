@@ -55,7 +55,7 @@ import { couleursSchema, slotSchema } from '../../grammaire/valeurs/apparence';
 import { enumNomme } from '../../grammaire/valeurs/enums';
 import { hitLocationSchema } from '../../grammaire/valeurs/armure';
 import { pointDuPlanSchema } from '../../grammaire/valeurs/plan';
-import { coupeSchema, flancsSchema, LIBELLES_DU_TRONC, nomDePointSchema, pointsSchema, surLEcuSchema } from '../../grammaire/figurine';
+import { coupeDesManchesSchema, coupeSchema, flancsSchema, gesteEnMainSchema, LIBELLES_DU_TRONC, nomDePointSchema, pointsSchema, surLEcuSchema } from '../../grammaire/figurine';
 import { autreAllureSchema } from './raceAppearance';
 import type { IdsParEspace } from '../../_ids.generated';
 import { estObjet } from '../../../../lib/objet.mjs';
@@ -96,10 +96,10 @@ export type CategorieDePiece = keyof typeof LIBELLES_DE_CATEGORIE;
 const chargeParDiscriminant = {
   tete: ['svg', 'visages', 'svgFeminin', 'visagesFeminins', 'visagesDeFace', 'sommet'],
   coiffure: ['svg', 'rase', 'sommet'],
-  tenue: ['carrieres', 'dieux', 'couleurs', 'coiffure', 'variantesPieces', 'masque', 'parDefaut'],
+  tenue: ['carrieres', 'dieux', 'couleurs', 'coiffure', 'variantesPieces', 'masque', 'arme', 'parDefaut'],
   emplacement: ['couvreChef'],
-  piece: ['categorie', 'emplacement', 'localisations', 'rang', 'dessins', 'allures', 'sommet', 'couvreLeTorse', 'chausse', 'facultative', 'manches', 'mains', 'points', 'tailleDeLEmbleme', 'pose'],
-  variante: ['piece', 'dessins', 'allures', 'sommet', 'manches', 'points', 'tailleDeLEmbleme'],
+  piece: ['categorie', 'emplacement', 'localisations', 'rang', 'dessins', 'allures', 'sommet', 'couvreLeTorse', 'chausse', 'facultative', 'manches', 'coupeDesManches', 'mains', 'points', 'tailleDeLEmbleme', 'pose', 'geste'],
+  variante: ['piece', 'dessins', 'allures', 'sommet', 'manches', 'coupeDesManches', 'points', 'tailleDeLEmbleme'],
   ensemble: ['habille', 'pieces'],
   embleme: ['svg', 'surLEcu'],
   corps: ['svg', 'pointDeTete', 'sommet'],
@@ -139,7 +139,7 @@ const REPERE_DE_LA_NATURE: Readonly<Record<NatureDessinee, Repere>> = { embleme:
 
 /** Les parties du corps que couvre le dessin d'une pièce, et le repère de chacune : la tête à celui de la coiffure, les
  *  autres à celui de la figurine, sur le corps debout étalon (#6455). */
-export const REPERE_DE_LA_PARTIE = { dos: 'figurine', torse: 'figurine', jambes: 'figurine', epaules: 'figurine', tete: 'coiffure' } as const satisfies Record<string, Repere>;
+export const REPERE_DE_LA_PARTIE = { dos: 'figurine', torse: 'figurine', jambes: 'figurine', epaules: 'figurine', tete: 'coiffure', main: 'figurine' } as const satisfies Record<string, Repere>;
 
 /** Une partie du corps que couvre le dessin d'une pièce. */
 export type PartieDuCorps = keyof typeof REPERE_DE_LA_PARTIE;
@@ -148,7 +148,7 @@ export type PartieDuCorps = keyof typeof REPERE_DE_LA_PARTIE;
 const NOM_DU_SOMMET = { tete: 'la tête', coiffure: 'la coiffure', piece: 'la pièce', variante: 'la variante' } as const;
 
 /** Une partie du corps que couvre le dessin d'une pièce. */
-const partieDuCorpsSchema = enumNomme({ ...LIBELLES_DU_TRONC, tete: 'Tête' } satisfies Record<PartieDuCorps, string>);
+const partieDuCorpsSchema = enumNomme({ ...LIBELLES_DU_TRONC, tete: 'Tête', main: 'Main libre' } satisfies Record<PartieDuCorps, string>);
 
 /** Le nom d'une nature dessinée dans un message de refus. */
 const NOM_DE_LA_NATURE: Readonly<Record<NatureDessinee, string>> = { embleme: 'l’emblème', corps: 'le corps', tete: 'la tête', coiffure: 'la coiffure' };
@@ -199,6 +199,7 @@ const doc = document(
     pieces: refs('gardeRobe', { min: 1, sousListe: 'piece' }).optional(),
     variantesPieces: variantesPiecesSchema.optional(),
     masque: refs('gardeRobe', { min: 1, sousListe: 'piece' }).optional(),
+    arme: ref('apparence').optional(),
     svg: z.string().optional(),
     visages: z.array(z.string()).min(1).optional(),
     svgFeminin: z.string().optional(),
@@ -216,10 +217,12 @@ const doc = document(
     chausse: z.literal(true).optional(),
     facultative: z.literal(true).optional(),
     manches: z.union([slotSchema, ref('material', undefined, 'couleur')]).optional(),
+    coupeDesManches: coupeDesManchesSchema.optional(),
     mains: slotSchema.optional(),
     points: pointsSchema.optional(),
     tailleDeLEmbleme: z.number().positive().optional(),
     pose: nomDePointSchema.optional(),
+    geste: gesteEnMainSchema.optional(),
     griffes: z.literal(true).optional(),
     piedsNus: z.literal(true).optional(),
     parDefaut: z.literal(true).optional(),
@@ -238,6 +241,7 @@ const doc = document(
     habille: { label: 'Habille', hint: 'L’objet ou la tenue que l’ensemble revêt' },
     pieces: { label: 'Pièces', hint: 'Pièces de l’ensemble, dans l’ordre' },
     variantesPieces: { label: 'Variantes des pièces', hint: 'Apparence d’une pièce portée, de l’ensemble de la tenue ou d’une armure ; absente, la pièce elle-même' },
+    arme: { label: 'Arme du métier', hint: 'La forme que prend l’arme simple du porteur, ou son arme de statbloc, quand rien d’autre ne la choisit' },
     masque: { label: 'Pièces masquées', hint: 'Pièces que ne porte pas qui a cette tenue, qu’elles viennent de la tenue ou d’un objet porté' },
     svg: {
       label: 'Dessin',
@@ -265,10 +269,12 @@ const doc = document(
     chausse: { label: 'Chausse les pieds', hint: 'La pièce couvre les pieds : un peuple qui va pieds nus ne la porte pas' },
     facultative: { label: 'Facultative', hint: 'Des pièces facultatives d’une même tenue, chaque porteur en montre une au plus, toujours la même' },
     manches: { label: 'Manches', hint: 'L’emplacement de palette, ou la couleur du nuancier, dont se peignent les bras de qui porte la pièce ou la variante, ou les bras nus du corps de race' },
+    coupeDesManches: { label: 'Coupe des manches', hint: 'La coupe des manches de la pièce ou de la variante ; absente, des manches ajustées' },
     mains: { label: 'Mains', hint: 'L’emplacement de palette dont se peignent les mains de qui porte la pièce ou le corps de race' },
     points: { label: 'Points', hint: 'Les points que la pièce ou la variante offre dans le cadre de sa partie : le cimier où se pose un plumet, l’emblème du porteur' },
     tailleDeLEmbleme: { label: 'Taille de l’emblème', hint: 'Le côté de l’emblème du porteur dessiné au point emblème de la pièce ou de la variante' },
     pose: { label: 'Se pose', hint: 'Le point qu’offre une autre pièce où celle-ci se dessine ; sans pièce qui l’offre, elle ne se dessine pas' },
+    geste: { label: 'Geste', hint: 'Comment la main libre présente la pièce qui s’y dessine' },
     griffes: { label: 'Griffes', hint: 'Les mains du corps de race sont griffues' },
     piedsNus: { label: 'Pieds nus', hint: 'Ce peuple va pieds nus : aucune pièce qui chausse ne se dessine sur son corps' },
     parDefaut: { label: 'Par défaut', hint: 'La tenue du pion d’un humanoïde qui n’en porte aucune ; une seule tenue l’est' },
@@ -303,6 +309,10 @@ const doc = document(
           .refine((e) => (e.kind !== 'piece' && e.kind !== 'variante') || [e, ...Object.values(e.allures ?? {})].every((c) => (c?.points?.embleme === undefined) === (c?.tailleDeLEmbleme === undefined)), {
             path: ['tailleDeLEmbleme'],
             error: (iss) => `garde-robe : « ${idLu(iss.input)} » porte la taille de l’emblème avec son point emblème, et l’un sans l’autre jamais.`,
+          })
+          .refine((e) => e.kind !== 'piece' || ((e.dessins as { main?: string } | undefined)?.main === undefined) === (e.geste === undefined), {
+            path: ['geste'],
+            error: (iss) => `garde-robe : « ${idLu(iss.input)} » porte son geste avec son dessin en main, et l’un sans l’autre jamais.`,
           })
           .refine((e) => e.kind !== 'variante' || e.allures === undefined || e.dessins !== undefined, {
             path: ['allures'],
