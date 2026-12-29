@@ -1273,6 +1273,9 @@ export interface EtatDeJeu {
    *  `openCombatEndCascade` (fin de combat) — jamais roulés en silence. La garde `lastUpkeepDay` reste la
    *  référence anti-double-résolution (l'entretien lui-même n'est appliqué qu'une fois). */
   deferredUpkeepQueue: import('./stepBrand').BuiltCascadeStep[];
+  /** Les lignes que la couture du temps (`avancerLHorloge`) a produites et qu'aucun bilan d'entretien n'a reprises
+   *  (`runDailyUpkeep`) : dissipations, maladies, jauges. #5159 */
+  dissipationsDHorloge: import('./entretien/lignes').LigneDEntretien[];
   /** SÉQUENCE EN COURS (socle `noyau/sequenceCore`, #1279) : la situation qui se joue en MANCHES
    *  jusqu'à une issue — poursuite terrestre (LDB 15), jeu de taverne opposé (NADJ 16), demain les
    *  crises de mer. État GÉNÉRIQUE (id de définition, rang de manche, cumuls par camp, paramètres

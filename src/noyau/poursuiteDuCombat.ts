@@ -65,11 +65,11 @@ function metresDesCoureurs(scene: Scene, proies: Combatant[], poursuivants: Comb
 
 /** Les coureurs de la poursuite du camp `camp` qui a fui le combat : ses fuyards, et les adversaires qui tiennent le
  *  leur, ont un Mouvement et nul État qui verrouille leur Action ; `null` quand il n'en reste aucun, que chaque fuyard a semé les siens
- *  (`BattleState.semes`), qu'aucun siège ne tient un coureur (`tenuParUnSiege`, valeur maison, #511), ou que le plateau n'a
- *  pas d'issue ou est une Scène de bataille de masse. AA 10 l.422-434 */
+ *  (`BattleState.semes`), qu'aucun siège ne tient un coureur (`tenuParUnSiege`, valeur maison, #511), que le plateau n'a
+ *  pas d'issue ou est une Scène de bataille de masse, ou qu'une situation en manches (`Jeu.sequence`) attend déjà. AA 10 l.422-434 */
 function coureursDuCombat(s: ReturnType<Get>, camp: 'groupe' | 'hostile'): { battle: BattleState; scene: Scene; proies: Combatant[]; poursuivants: Combatant[] } | null {
   const { battle, scene, catalogue: cat } = s;
-  if (!battle || s.massBattle || !plateauAQuitter(scene)) return null;
+  if (!battle || s.massBattle || s.sequence || !plateauAQuitter(scene)) return null;
   const proies = battle.combatants.filter((c) => campOf(c) === camp && c.exitReason === 'fuite' && !c.dead && !isMount(c) && !battle.semes?.includes(c.id));
   const poursuivants = battle.combatants.filter((c) => tientSonCamp(s, c, camp === 'groupe' ? 'hostile' : 'groupe', cat)
     && !isMount(c) && mouvementDeMarche(battle, c) > 0 && !isActionLocked(c, cat));
@@ -125,7 +125,7 @@ export function offrirLaPoursuite(get: Get, set: Set): boolean {
  *  de plus près s'il renonce à son coup ? AA 10 l.434 */
 export function peutQuitterLePlateau(s: ReturnType<Get>, mover: Combatant, foe: Combatant): boolean {
   const { battle, scene, catalogue: cat } = s;
-  if (!battle || s.massBattle || !plateauAQuitter(scene) || tableDesObstacles(cat)
+  if (!battle || s.massBattle || s.sequence || !plateauAQuitter(scene) || tableDesObstacles(cat)
     || battle.combatants.some((c) => c.id !== mover.id && tientSonCamp(s, c, campOf(mover), cat))) return false;
   const corps = mountOf(battle, mover) ?? mover;
   const reste = movementRemaining(battle, mover, echelleDe(scene));

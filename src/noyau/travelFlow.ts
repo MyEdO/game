@@ -121,6 +121,8 @@ import type { Applique } from '../engine/faits';
 import { fromBrass, toBrass, type Money } from '../engine/money';
 import { condCtx, faitsDuMouvement, payFromGroup, refusDuMontant, bourseDeLaCotisation } from './bourseFlow';
 import { refuseSi } from './verrousDeFiche';
+import { surfaceTientLaMain } from './modalArbiter';
+import { refuserGeste } from './refusVisible';
 import { tableOuverte, type BandeOuverte } from '../engine/tables';
 import { cloreLEtapeDeRepos } from '../engine/rest';
 import { isTravelDaylight, dawnMinute, minutesUntilNext, dayIndex, dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
@@ -862,10 +864,12 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   runTravelDays(get, set);
 }
 
-/** Reprend un voyage interrompu (après une embuscade, par exemple). */
+/** Reprend un voyage interrompu (après une embuscade, par exemple). Une fenêtre autre que la carte et le récit qui tient la
+ *  main (`surfaceTientLaMain`) le refuse. #4123 */
 export function reprendreLeVoyage(get: Get, set: Set): void {
   const plan = get().travelPlan;
   if (!plan || get().battle) return;
+  if (surfaceTientLaMain(get(), 'carteDuMonde', 'recitDeVoyage')) return void refuserGeste(get, set, { motif: 'mainTenue' });
   if (get().travelRecap?.then) return; // une embuscade ATTEND son acquittement — pas d'esquive
   // #296 — RECHARGE la coque de trajet depuis `vessel.wounds` (SOURCE UNIQUE) avant de reprendre : un
   // combat naval interrompant le voyage écrit sa fin sur `vessel` (`finalizeBattle`), jamais sur cette

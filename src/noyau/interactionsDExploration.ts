@@ -537,7 +537,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
   return {
     cliquerLaCase: (pt, entite, opts) => {
       if (get().battle) return void (entite ? get().cliquerLeCombattant(entite, opts) : get().cliquerLaCaseDuCombat(pt, opts));
-      const refus = refusDeDecisionDeGroupe(get());
+      const refus = refusDeDecisionDeGroupe(get()) ?? (surfaceTientLaMain(get()) ? { motif: 'mainTenue' } : null);
       if (refus) return void refuserGeste(get, set, refus);
       const intention = intentionDuClicDExploration(get(), pt, entite ?? null);
       if (!intention) return;

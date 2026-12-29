@@ -17,7 +17,7 @@ import {
 } from './clockHooks';
 import { persistHullWounds } from './voyageEnMer/coque';
 import { touchActors } from './combatOrParty';
-import { dissipationsEnAttente, purgerLHorlogeAuRound, purgeSurAvanceDHorloge, vieillirAuNouvelAn, vivreLesMaladiesDuPas } from './entretien/horloge';
+import { garderPourLeBilan, purgerLHorlogeAuRound, purgeSurAvanceDHorloge, vieillirAuNouvelAn, vivreLesMaladiesDuPas } from './entretien/horloge';
 import { enfilerLEntretien, type DeferredUpkeepTest } from './entretien/tests';
 import { prochaineAubeDuCamp } from './entretien/journee';
 import { runDailyUpkeep } from './upkeep';
@@ -101,7 +101,7 @@ function jouerLesEcheances(get: Get, set: Set, echeances: EcheanceDHorloge[], mi
   const ecrire = (): void => {
     if (!enCours) return;
     get().ecrireAuJournal([enCours.entree]);
-    dissipationsEnAttente(get).push(enCours);
+    garderPourLeBilan(set, [enCours]);
     enCours = undefined;
   };
   // Une échéance qui ne dit rien se montre avec la suivante qui parle.

@@ -15,7 +15,7 @@ import { finitHorsDeSaRegion } from '../maladiesDeRegion';
 import { ecrireLesLignes, lignesDEntretien } from './lignes';
 import { cureDiseases } from '../../engine/rest';
 import { touchActors } from '../combatOrParty';
-import { dissipationsEnAttente } from './horloge';
+import { garderPourLeBilan } from './horloge';
 import { dayIndex } from '../../engine/clock';
 import { estMembreHorsGroupe } from '../monde/combatants';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -112,7 +112,7 @@ export function differe(get: Get, set: Set, h: Combatant, d: number, onDeferTest
       const lignes = lignesDEntretien(cureDiseases(h, 1, String(spec.meta?.diseaseName), undefined, cat), h.id);
       set(touchActors(get()));
       ecrireLesLignes(get, lignes);
-      dissipationsEnAttente(get).push(...lignes);
+      garderPourLeBilan(set, lignes);
       return;
     }
     const test = testDEntretien(h, minute === undefined ? d : dayIndex(minute), spec, tempsDuVoyageur(get(), h.id), cat);
