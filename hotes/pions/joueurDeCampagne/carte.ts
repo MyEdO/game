@@ -15,7 +15,8 @@ import { carteEnScene } from '../../../src/hote/carteEnScene';
 import { campEnScene, citeEnScene } from '../../../src/hote/citeEnScene';
 import { alleger, auPied, bourseDeLaBande } from './compagnie';
 import { COMMANDES } from '../../kit/commandes';
-import { OUVRIR_LE_MENU } from '../../kit/ouverture';
+import { affairesDuGroupe } from '../../kit/grandeScene';
+import { barreDuProjet } from './barre';
 import { semaineQuiPasse } from '../../../src/hote/bilanDeLaSemaine';
 
 /** Les lignes `lignes`, une ligne redite d'affilée dite une fois, avec son compte. */
@@ -76,13 +77,14 @@ export const rendreLaCite = (seance: Seance, s: ReturnType<typeof etat>, monde: 
   seance.afficher({ type: 'repos', refus: null });
   seance.grandeScene.montrerLaCite(monde, {
     cite: lue ? { ...cite, revenir: null, choisi: { ...cite.choisi, gestes: [] } } : cite, fil: { ambition, but }, semaine: cite.semaine, bourse: bourseDeLaBande(s), equipe: auPied(bandeEnScene(s)),
-    outils: seance.lecture ? [{ ...COMMANDES.menu, nom: seance.sortie.libelle, attrs: 'data-observer' }] : seance.calculDu ? [] : [
-      { ...COMMANDES.carte, nom: cite.revenir ? 'Fermer' : seance.motDuRetour, attrs: 'data-geste="scene"' },
-      { ...COMMANDES.journal, attrs: 'data-ouvrir="carnet"' },
-      { ...COMMANDES.compagnie, ...seance.commandes.compagnie, attrs: 'data-ouvrir="compagnie"' },
-      { ...COMMANDES.menu, attrs: `data-geste="${OUVRIR_LE_MENU}"` },
+    pied: seance.lecture ? [{ ...COMMANDES.menu, icone: 'interface/sortir', nom: seance.sortie.libelle, attrs: 'data-observer' }] : seance.calculDu ? [] : [
+      { ...COMMANDES.carte, icone: 'interface/revenir', nom: cite.revenir ? 'Fermer' : seance.motDuRetour, attrs: 'data-geste="scene"' },
+      ...(cite.revenir ? [] : [{ ...COMMANDES.interlude, ...(campEnScene(s) ? {} : { nom: t('ecran.voyage.rester') }), attrs: 'data-interlude' }]),
+      ...barreDuProjet([], [
+        ['journal', { ...COMMANDES.journal, attrs: 'data-ouvrir="carnet"' }],
+        ['compagnie', { ...COMMANDES.compagnie, ...seance.commandes.compagnie, attrs: 'data-ouvrir="compagnie"' }],
+      ], affairesDuGroupe({ ambition, but }, null, seance.dessins)),
     ],
-    rester: lue || cite.revenir ? null : { ...COMMANDES.interlude, ...(campEnScene(s) ? {} : { nom: t('ecran.voyage.rester') }), attrs: 'data-interlude' },
     remede: !lue && cite.choisi.aAlleger ? alleger(cite.choisi.aAlleger) : null, attente: seance.calculDu ? semaineQuiPasse(s) : null, refus: seance.refus,
   });
   return true;

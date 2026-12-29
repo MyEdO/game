@@ -11,7 +11,7 @@ export type Decor = Parameters<typeof terrainDeLaScene>[0];
 export type Porteur = VueDeLaGrandeScene['scene']['porteurs'][number];
 
 /** Ce qui se lit de l'histoire, du groupe et du lieu, par-dessus la scène. */
-export const DEVANT_LA_SCENE = '.gs-but, .gs-pourquoi, .gs-appel, .gs-bourse, .gs-outils, .gs-equipe > *, .gs-lieu, .gs-nouvelles';
+export const DEVANT_LA_SCENE = '.gs-but, .gs-ambition, .gs-bourse, .gs-equipe > *, .gs-lieu, .gs-nouvelles';
 
 /** Un rectangle de l'écran. */
 export interface Cadre { x: number; y: number; l: number; h: number }
@@ -76,7 +76,7 @@ export interface SceneMontee {
 
 /** Monte l'écran vide et caché dans `racine`. */
 export function ouvrirLaScene(racine: HTMLElement, dessins: DessinsDeLHote, cliquer: ClicDeScene): SceneMontee {
-  racine.className = 'grande-scene noms';
+  racine.className = 'grande-scene';
   racine.hidden = true;
   const [champ, plateau, pose, noms, sorties] = ['gs-champ', 'plateau', 'gs-pose', 'gs-noms', 'gs-sorties'].map(boite);
   champ.append(plateau);

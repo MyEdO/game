@@ -114,28 +114,6 @@ function camp(): string {
     ${caisse(1010, 780, 110)}${poussieres(800, 460, 260, 260, 60, 'gravure-flamme', 167)}`;
 }
 
-/** La route qui quitte la ville à l'aube et monte vers un château, sa borne au bord. */
-function route(): string {
-  const id = 'moment-route';
-  const colline = (y: number, creux: number, couleur: string) => plein(`M0 900V${y}Q400 ${y - creux} 820 ${y - creux * .4}T1600 ${y - creux * .8}V900Z`, couleur);
-  return `${embrase(id, 'gravure-ciel', 'gravure-laiton', 'gravure-or-clair', 1040, 420, .2, 171)}${plein(rond(1040, 430, 96), 'gravure-or-clair', .9)}${colline(520, 110, 'gravure-bois-ombre')}
-    ${cerne('M1190 440V330H1216V350H1240V330H1266V270H1290V290H1316V270H1342V350H1366V330H1392V440Z', 'gravure-nuit', 5)}${plein('M1296 330H1312V356H1296Z', 'gravure-flamme')}${colline(600, 90, 'gravure-pierre-ombre')}${colline(690, 60, 'gravure-nuit')}
-    ${cerne('M420 900C640 800 1010 770 900 690S690 610 1010 560C1100 540 1200 500 1270 440L1290 440C1230 520 1130 560 1060 580C880 630 1130 660 1120 730S980 830 960 900Z', 'gravure-laiton', 5)}${trait('M600 900C780 820 1060 790 1010 710S820 620 1040 570', 'gravure-bois-ombre', 7, .6)}
-    ${cerne('M300 800V620Q300 566 350 566T400 620V800Z', 'gravure-pierre', 6)}${trait('M326 640H374M326 676H374M326 712H360', 'gravure-encre', 8, .75)}${gravats(180, 520, () => 800, 34, 173)}
-    ${corbeau(350, 556, 74, 1)}${corbeau(690, 250, 52, 1)}${corbeau(780, 210, 40, 1)}${poussieres(900, 480, 640, 240, 50, 'gravure-or-clair', 175)}`;
-}
-
-/** La salle d'une auberge : l'âtre, la table et ce qu'on y a laissé. */
-function auberge(): string {
-  const id = 'moment-auberge';
-  return `${mur(-10, -10, 1620, 700, 62, 181, 'gravure-bois-ombre')}${[0, 1, 2, 3].map((k) => poutre(-20 + k * 547, 720, -20 + k * 547, -20, 34)).join('')}${poutre(-20, 90, 1620, 90, 40)}
-    ${cerne('M520 720V250L600 110H1000L1080 250V720Z', 'gravure-pierre-ombre', 7)}${mur(530, 256, 540, 460, 44, 183, 'gravure-pierre')}${cerne(rect(490, 300, 620, 44), 'gravure-bois', 6)}${plein('M620 720V500Q620 400 800 400T980 500V720Z', 'gravure-encre')}
-    ${halo(`${id}-feu`, 800, 640, 780, 'gravure-flamme', .8, 440)}${[710, 770, 830, 890].map((x, k) => flamme(x, 716, 130 + (k % 2) * 60)).join('')}${poutre(680, 724, 920, 700, 26)}${poutre(920, 728, 680, 704, 26)}
-    ${[570, 1030].map((x, k) => chandelle(`${id}-${k}`, x, 300, 46)).join('')}${plein(rect(0, 720, 1600, 180), 'gravure-nuit')}${paves(720, 800, 'gravure-bois-ombre', 'gravure-encre', .7)}
-    ${cerne(rect(60, 640, 470, 34), 'gravure-bois', 6)}${poutre(110, 830, 130, 676, 24)}${poutre(480, 830, 460, 676, 24)}${cerne('M190 640V574H252V640Z', 'gravure-laiton', 5)}${trait('M252 590H276V624H252', 'gravure-laiton', 9)}${chandelle(`${id}-t`, 380, 640, 62)}
-    ${caisse(1210, 800, 150)}${caisse(1370, 800, 120)}${poussieres(800, 440, 520, 260, 60, 'gravure-flamme', 187)}`;
-}
-
 /** Les moments d'une partie qui se montrent en plein écran : la rencontre, l'issue d'une bataille, un mort, une mutation, une prise, et ce que la bande fait de sa semaine. MyEdO/game#7875 */
 export const couches: FamilleDeCouches = [
   {
@@ -147,16 +125,6 @@ export const couches: FamilleDeCouches = [
     id: 'moment-camp',
     label: 'Le feu du camp',
     svg: gravure('moment-camp', camp()),
-  },
-  {
-    id: 'moment-route',
-    label: 'La route au sortir de la ville',
-    svg: gravure('moment-route', route()),
-  },
-  {
-    id: 'moment-auberge',
-    label: 'L’âtre d’une auberge',
-    svg: gravure('moment-auberge', auberge()),
   },
   {
     id: 'moment-rencontre',

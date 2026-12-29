@@ -72,7 +72,6 @@ describe('La fouille du vainqueur à la partie joueur', () => {
       const refus = () => $('.refus')?.textContent ?? null;
       joueurDeCampagne(campagne, PROJET, stockage, () => {}, () => 1, [], VIE_DE_LA_PAGE).depuisLaCarte(section, RUINES, 'Ruines', () => {});
       clic('[data-reprendre]');
-      clic('[data-ouvrir="carte"]');
       clic('[data-tour]');
       expect([refus(), combatOuvert()], 'la bataille ouverte').toEqual([null, true]);
       jouerAuClic(section.querySelector<HTMLElement>('.combat-ecran')!.parentElement!, () => !combatOuvert());
@@ -100,7 +99,6 @@ describe('La fouille du vainqueur à la partie joueur', () => {
       vi.runAllTimers();
       expect($('[data-fouille-lue]')).toBeNull();
       clic('[data-bilan-lu]');
-      clic('[data-ouvrir="carte"]');
       clic('[data-tour]');
       expect([refus(), etat().tourDeCampagne!.numero]).toEqual([null, numero + 1]);
     });

@@ -58,7 +58,7 @@ function aLEcran(montre = true) {
     const de = banc.getState().partyPos.x;
     banc.setState({ partyPos: { x, y: 5 } });
     const chemin = Array.from({ length: Math.abs(x - de) + 1 }, (_, i) => ({ x: de + i * Math.sign(x - de), y: 5, z: 0 }));
-    ecran.montrer(etat(), { scene: { ...enScene(etat())!, ...scene }, bourse: { argent: { gold: 2, silver: 0, brass: 0 }, precision: null }, outils: [], equipe: enScene(etat())!.equipe.map((m) => ({ ...m, attrs: '' })), pied: [], mener: null, fenetre, nouvelles: [], trouvaille: null, fouille: null, refus: null, chapitre: null, metier: null, choix: null, changer: null }, chemin);
+    ecran.montrer(etat(), { scene: { ...enScene(etat())!, ...scene }, equipe: enScene(etat())!.equipe.map((m) => ({ ...m, attrs: '' })), pied: [], mener: null, fenetre, nouvelles: [], trouvaille: null, fouille: null, refus: null, chapitre: null, metier: null, choix: null, }, chemin);
   };
   if (montre) montrer(2);
   const meneur = () => { const el = racine.querySelector<HTMLElement>('.pion.camp-heros')!; return [parseFloat(el.style.left), el.classList.contains('marche')] as const; };
@@ -201,8 +201,7 @@ it('une porte se presse à son nom, sans marcher jusqu’à elle ; une fenêtre 
 
 it('un doigt lit d’abord le nom de ce qu’il touche, puis agit ; ce qui est tout près, l’objectif et l’outil « Noms » le disent d’emblée', () => {
   const { racine, montrer, clics } = aLEcran();
-  expect(racine.classList.contains('noms'), 'les noms se lisent dès l’ouverture').toBe(true);
-  racine.classList.remove('noms');
+  expect(racine.classList.contains('noms'), 'à l’ouverture, la scène seule').toBe(false);
   const porte = (id: string, x: number, cle = false): Porteur => ({ id, nom: id, role: 'Entrer', personne: false, cle, pos: { x, y: 5, z: 0 }, jeu: { type: 'fenetreFermer', args: ['carte'] } });
   montrer(2, { porteurs: [porte('loin', 11), porte('pres', 3), porte('but', 12, true)] });
   const bouton = (id: string) => racine.querySelector<HTMLElement>(`.gs-sortie[data-id="${id}"]`)!;

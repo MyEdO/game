@@ -64,7 +64,7 @@ function pageDuHeros(id: string) {
 function prochaineTouche(page: HTMLElement): string | null {
   const reponses = [...page.querySelectorAll<HTMLElement>('[data-reponse]:not([aria-disabled])')];
   const reponse = reponses.find((r) => !r.querySelector('.gs-marque-combat, .gs-marque-prix')) ?? reponses[0];
-  return reponse?.dataset.touche ?? page.querySelector<HTMLElement>('.gs-fil .gs-appel:not([aria-disabled]), [data-piste]')?.dataset.touche ?? null;
+  return reponse?.dataset.touche ?? page.querySelector<HTMLElement>('.gs-lieu > .gs-appel:not([aria-disabled]), [data-piste]')?.dataset.touche ?? null;
 }
 
 describe('la première heure à Skeggi', () => {

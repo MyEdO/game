@@ -126,7 +126,7 @@ export interface EtatDeSeance {
   parole: { id: string; nom: string; dit: string } | null;
   /** `domaine` : une page du domaine du groupe (`domaine`) ; `roles` : ceux de la route qui se prépare ; `pistes` : l'affaire à suivre ;
    *  `visite` : les établissements d'un lieu qui offre plus que son pied n'a de touches. */
-  ouvert: 'carte' | 'carnet' | 'compagnie' | 'roles' | 'domaine' | 'pistes' | 'visite' | null;
+  ouvert: 'carte' | 'carnet' | 'compagnie' | 'roles' | 'domaine' | 'pistes' | null;
   /** La page du domaine ouverte, et ce que le joueur y prépare. */
   domaine: { page: PageDuDomaine; tenue: TenueAuCommerce } | null;
   /** Le membre du groupe que montre la page de sa compagnie. */
