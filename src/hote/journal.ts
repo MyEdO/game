@@ -1474,18 +1474,20 @@ function texteDObjet(f: FaitDObjet, name: string): string | null {
   if (surUnePieceDArmure(f)) return t(`journal.objet.armure.${f.issue}`, { name, lieu: locationLabel(f.objet.armure, f.forme) });
   const objet = f.objet.nom;
   switch (f.issue) {
-    case 'identifiee': return t(f.magie ? 'journal.objet.identifiee.magie' : 'journal.objet.identifiee', { name, objet });
-    case 'evaluee': return f.estimation
+    case 'identifiee': return f.magie ? t('journal.objet.identifiee.magie', { name, objet })
+      : f.apprises ? t('journal.objet.identifiee.apprises', { name, objet, apprises: texteDesQualites(f.apprises) }) : t('journal.objet.identifiee', { name, objet });
+    case 'reconnues': return t('journal.objet.reconnues', { name, objet, apprises: texteDesQualites(f.apprises) });
+    case 'evaluee': return f.inconnu ? t('journal.objet.evaluee.inconnu', { name, objet }) : f.estimation
       ? t('journal.objet.evaluee', { name, objet, estimation: texteDeLEstimation(f.estimation) })
       : t('journal.objet.evaluee.sansPrix', { name, objet });
     case 'menacee': return t('journal.objet.menacee', { name, objet, lieu: locationLabel(f.lieu) });
-    case 'magique': return t('journal.objet.magique', { name, objet });
+    case 'magique': return f.apprises ? t('journal.objet.magique.apprises', { name, objet, apprises: texteDesQualites(f.apprises) }) : t('journal.objet.magique', { name, objet });
     case 'sansAura': return t('journal.objet.sansAura', { name, objet });
     case 'dressageJuge': return f.dressages.length
       ? t('journal.objet.dressageJuge', { name, objet, dressages: f.dressages.map((d) => refLabel('traits', d)).join(', ') })
       : t('journal.objet.dressageJuge.aucun', { name, objet });
     case 'meprise': return f.soupcons
-      ? t('journal.objet.meprise.soupcons', { name, objet, soupcons: texteDesSoupcons(f.soupcons) })
+      ? t('journal.objet.meprise.soupcons', { name, objet, soupcons: texteDesQualites(f.soupcons) })
       : t('journal.objet.meprise', { name, objet });
     case 'bien': return t('journal.objet.bien', { name, objet });
     case 'mal': return t('journal.objet.mal', { name, objet });
@@ -1506,9 +1508,9 @@ function texteDObjet(f: FaitDObjet, name: string): string | null {
 export const texteDeLEstimation = ({ min, max }: { min: number; max: number }): string =>
   (min === max ? argent(min) : t('mf.fourchetteDEstimation', { min: argent(min), max: argent(max) }));
 
-/** Les Particularités soupçonnées `soupcons`, citées et énumérées. */
-export const texteDesSoupcons = (soupcons: readonly { id: string }[]): string =>
-  listeEt(soupcons.map((q) => t('codex.guillemets', { nom: refLabel('qualities', q) })));
+/** Les Qualités `qualites`, citées et énumérées. */
+export const texteDesQualites = (qualites: readonly { id: string; arg?: string }[]): string =>
+  listeEt(qualites.map((q) => t('codex.guillemets', { nom: qualityRefLabel(q, catalogueDu({})) })));
 
 /** La phrase d'une désignation : l'option d'un emplacement de carrière, le Sort d'un composant lié, la personne désignée
  *  par ce qui applique son lot. LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.327 */

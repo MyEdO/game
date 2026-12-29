@@ -2,7 +2,8 @@ import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { Jeu } from '../etat';
 import type { Get } from '../flowTypes';
 import type { Combatant, Weapon, CoverClass, LigneDeDR, LigneDeModificateur } from '../../engine/types';
-import { CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
+import { effectRef } from '../../engine/types';
+import { libelleDeLEntite } from '../codex/mots/noms';
 import { visibilityTestDRMods } from '../../engine/seaWeather';
 import { assertAttackWeapon, rangeBandName, belowMinRangeBand, crowdMod } from '../../engine/combat';
 import type { LignesDeDefense } from '../../engine/combat';
@@ -15,7 +16,6 @@ import { ancreDeLaScene, corpsDe, distanceDeContact, directionDesCorps } from '.
 import { resolveQualities, lignesDuTestALObjet } from '../../engine/qualities/dispatch';
 import { reglesIgnorees, couvertSelonLesCapacites, surprisesDEnDessous } from '../../engine/combatFeatures/dispatch';
 import { incomingAttackLines } from '../../engine/ops/passifs';
-import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { isInanimate } from '../../engine/structures';
 import { inBattleId, tientLeTour } from '../monde/combatants';
@@ -170,8 +170,7 @@ export function attackEnv(
   // L'attaque d'en dessous qui surprend : DPG 21 l.195.
   if (denivele > STEP_MAX_M) for (const { etat, mod, source } of surprisesDEnDessous(attacker, cat)) {
     if (!hasCondition(target, etat.id, cat)) continue;
-    const ref = { category: CATEGORY_BY_SOURCE_KIND[source.kind], id: source.id };
-    poser({ label: refLabel(ref.category, ref, undefined, cat), value: mod, famille: 'circonstance', ref });
+    poser({ label: libelleDeLEntite(source, cat), value: mod, famille: 'circonstance', ref: effectRef({ source }) });
   }
   env.push(...lignesDuTestALObjet(weapon, () => groupesDesPresents(s, attacker), cat)); // ADE II 04 l.168
   // L'éclairage de la case de la cible pour l'attaquant, chaque rangée de son état sur son canal : LDB 14 l.75, l.79,

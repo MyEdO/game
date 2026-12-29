@@ -17,7 +17,15 @@ import type { RenvoiCodex, RenvoiCodexSansEspace } from '../data/schemas/grammai
 export interface CodexTarget {
   category: string;
   id: string;
+  /** Le groupe ignore que c'est elle qui joue : l'affichage la tait (`cibleEnVue`, `libelleDeLaCible`). ADE II 04 l.41-52 */
+  tue?: true;
 }
+
+/** La cible que montre l'affichage (`cibleEnVue`), dont rien n'est tu. */
+export type CibleEnVue = Omit<CodexTarget, 'tue'>;
+
+/** La source ou la cible `ref`, que l'affichage tait quand `tu`. */
+export const tuSi = <R extends object>(tu: boolean, ref: R): R & { tue?: true } => (tu ? { ...ref, tue: true } : ref);
 
 /**
  * Provenance STRUCTURÉE d'un modificateur : QUI l'octroie, en identité stable.
@@ -103,6 +111,7 @@ export type RuleId =
   | 'navigation-chavirage'
   | 'apprentissage-particulier'
   | 'plan-de-l-invention'
+  | 'propriete-inconnue'
   /** Modificateurs d'exposition aux maladies transmises par l'eau (`MSRC 16`). */
   | 'exposition-hydrique'
   /** Précipitations de la Mer des Griffes, qui modulent les Tests en mer (`MDG 13`). */
@@ -295,6 +304,7 @@ export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CodexTarget> = gel
   'navigation-chavirage': { category: 'regles', id: 'navigation-chavirage' },
   'apprentissage-particulier': { category: 'activities', id: 'learn' },
   'plan-de-l-invention': { category: 'activities', id: 'invention-5e' },
+  'propriete-inconnue': { category: 'activities', id: 'identify' },
   'exposition-hydrique': { category: 'regles', id: 'exposition-hydrique' },
   'meteo-maritime': { category: 'seaWeather', id: 'seaWeather' },
   'navigation-maritime': { category: 'seaNavigation', id: 'seaNavigation' },

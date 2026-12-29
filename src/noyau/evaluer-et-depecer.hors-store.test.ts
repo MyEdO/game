@@ -49,7 +49,7 @@ function heros(id: string, p: Partial<Combatant> = {}): Combatant {
 
 const DETECTEUR = { talents: [{ talentId: 'detection-d-artefact', times: 1 }] } as Partial<Combatant>;
 /** Une ligne de butin non identifiée, et ce que ses tentatives ont déjà posé. */
-const ligne = (uid: string, effet: Record<string, unknown> = {}) => ({ uid, label: 'Épée', magic: true, effect: { type: 'giveTrapping', objet: { id: 'epee' }, identified: false, ...effet } });
+const ligne = (uid: string, effet: Record<string, unknown> = {}) => ({ uid, label: 'Épée', effect: { type: 'giveTrapping', objet: { id: 'epee' }, identified: false, ...effet } });
 const victoire = (over: Record<string, unknown> = {}) => ({ xp: 0, gold: { gold: 0, silver: 0, brass: 0 }, gear: [], defeated: [], harvested: [], ...over });
 
 describe('evaluerLObjet : un verbe pour l’objet porté et la ligne de butin en fenêtre', () => {
@@ -119,7 +119,7 @@ describe.each(['inventaire', 'butin', 'victoire'] as const)('relance d’une Év
 
   function manquer(graine: number, roll: number, dr: number, delai?: number) {
     const objet: ItemInstance = { uid, label, kind: 'misc', qualities: [], enc: 0, equipped: false, identified: false };
-    const butin: LootGear = { uid, label, magic: false, effect: { type: 'giveTrapping', custom: label, identified: false } };
+    const butin: LootGear = { uid, label, effect: { type: 'giveTrapping', custom: label, identified: false } };
     banc.setState({
       gameTime: 3 * MINUTES_PER_DAY - 1,
       party: [heros('a', { items: porteur === 'inventaire' ? [objet] : [] })],

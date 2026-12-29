@@ -1486,7 +1486,7 @@ export function lignesDuTestDeMagie(
     ...(spell && kind !== 'dissipation' ? sansSaMalepierre(caster, spell, cat) : []),
     ...(kind === 'incantation' ? ctx.env.resistance ?? [] : []),
     ...(kind !== 'dissipation' && ctx.env.foule ? ctx.env.foule : []),
-    ...(objet ? [{ label: itemLabel(objet.objet, cat), dr: objet.dr, famille: 'jet' as const, ref: { category: 'qualities', id: objet.qualite } }] : []),
+    ...(objet ? [{ label: itemLabel(objet.objet, cat), dr: objet.dr, famille: 'jet' as const, ref: objet.qualite.ref }] : []),
     ...(ctx.vise ? drContreLeSortQuiVise(caster, cat) : []),
     ...circonstances,
   ];

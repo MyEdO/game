@@ -67,7 +67,7 @@ import {
   coeurDeLaPartie,
 } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
+import { cibleEnVue, libelleDeLaCible, refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import type { MenaceId } from './menace';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { NomDeDonnee } from '../i18n/playerText';
@@ -1230,6 +1230,7 @@ function reconcilierEtatsDerives(c: Combatant, cat: Catalogue, maintenant: numbe
       // reste nommé par le fait tant qu'il dure, et redevient anonyme quand le fait cesse.
       if (voulu && inst && cibleN === 0 && !porte) inst.derivedFrom = { stacks: 0, ...(voulu.src ? { src: voulu.src } : {}) };
       else if (!voulu && inst?.derivedFrom) inst.derivedFrom = undefined;
+      else if (porte?.src?.tue && !voulu?.src?.tue && inst) inst.derivedFrom = { ...porte, src: voulu?.src };
       continue;
     }
     // Le porteur du NOM à l'écran : l'émetteur courant s'il y en a un (pose), sinon celui MÉMORISÉ par
@@ -1440,7 +1441,7 @@ export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds:
         return donne ? [{ ref: { category: 'talents' as const, id: t.talentId }, sens: donne }] : [];
       }),
   ];
-  return sources.map(({ ref, sens }) => ({ label: srcLabel(ref, '', cat), famille: 'jet', ref, sens, cause: `${ref.category}/${ref.id}` }));
+  return sources.map(({ ref, sens }) => ({ label: srcLabel(ref, '', cat), famille: 'jet', ref: cibleEnVue(ref), sens, cause: `${ref.category}/${ref.id}` }));
 }
 
 /** L'op `op` vaut-elle parmi les `milieux` présents : sans terrain qui la borne, partout ; bornée, dans un de ceux de son
@@ -1473,7 +1474,7 @@ const estAuraDeTrait = (m: PassiveMod): boolean => m.src?.category === 'traits';
 function lignesDAura(c: Combatant, unite: 'dr' | undefined, ctx: EtatTestCtx, cat: Catalogue): Extract<ModLine, { value: number }>[] {
   return retenirParPool((c.passifsProjetes ?? []).flatMap((m) =>
     (!m.kind && m.op.op === 'testMod' && m.op.unite === unite && m.op.characteristic == null && (!unite || estAuraDeTrait(m)) && etatScopeApplies(c, m.op, ctx, cat)
-      ? [{ label: srcLabel(m.src, t('cond.natureAura'), cat), value: m.op.amount, famille: 'jet' as const, ref: m.src, pool: 'aura' }] : [])))
+      ? [{ label: srcLabel(m.src, t('cond.natureAura'), cat), value: m.op.amount, famille: 'jet' as const, ref: m.src && cibleEnVue(m.src), pool: 'aura' }] : [])))
     .map(({ pool: _pool, ...ligne }) => ligne);
 }
 
@@ -1528,7 +1529,7 @@ export function cibleDuTesteur(
  *  propage pas toujours le trait émetteur) — « Aura » y est un nom de famille assumé, verrouillé par
  *  `etat-test-penalty.test.ts`. Ajouter une famille ici = un ARBITRAGE, pas un défaut technique. */
 export function srcLabel(src: CodexTarget | undefined, nature: string, cat: Catalogue): string {
-  return src ? libelleDeRef(src.category, { id: src.id }, undefined, cat) : nature;
+  return src ? libelleDeLaCible(src, cat) : nature;
 }
 
 // Le convertisseur UNIQUE `PassiveMod` → composante nommée (`passivePartLine`) vit dans `trauma.ts`,

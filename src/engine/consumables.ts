@@ -145,7 +145,7 @@ function pouvoirDeLaQualite(id: string, qualites: readonly ResolvedQuality[]): P
 function qualiteDUsage(item: ObjetAUsage, resolveTrapping: TrappingResolver, cat: Catalogue): PouvoirRechargeable | null {
   if (!item.qualities || ficheDObjetPorte(item, resolveTrapping)?.consumable) return null;
   const qualites = resolveQualities({ ...item, qualities: item.qualities }, cat);
-  const qualite = qualites.find(({ data }) => data?.recharge && data.effects?.some((e) => e.trigger === 'onObjetUtilise'));
+  const qualite = qualites.find(({ data, instance }) => !instance.tue && data?.recharge && data.effects?.some((e) => e.trigger === 'onObjetUtilise'));
   return qualite ? pouvoirDeLaQualite(qualite.id, qualites) : null;
 }
 

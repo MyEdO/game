@@ -46,6 +46,7 @@ import {
   type ObjetAuComptoir,
   type PieceEnVue,
   type SensDuPrix,
+  qualitesSues,
 } from '../noyau/index';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { accorder, listeEt, nomEtNombre, t, type MsgKey } from '../i18n';
@@ -130,7 +131,7 @@ const partiesDe = ({ locs = [] }: Objet): string => listeEt((['tete', 'corps', '
 /** Les Dégâts de `it` ; aucun pour ce qui n'en fait pas. */
 const degatsDe = (it: Objet): string | null => (it.damage && !('aucun' in it.damage) ? damageString(it.damage).replace(/^\+(?=BF)/, '') : null);
 const auLivre = (collection: 'qualities' | 'spells', id: string, nom: string, cat: Catalogue): QualiteAuComptoir => ({ nom, apercu: apercuDuRenvoyable(renvoyable(collection, id, nom, cat), cat) });
-const qualitesDe = (it: Objet, cat: Catalogue): QualiteAuComptoir[] => (it.qualities ?? []).map((q) => auLivre('qualities', q.id, refLabelSousCatalogue('qualities', q, undefined, cat), cat));
+const qualitesDe = (it: Objet, cat: Catalogue): QualiteAuComptoir[] => qualitesSues(it).map((q) => auLivre('qualities', q.id, refLabelSousCatalogue('qualities', q, undefined, cat), cat));
 
 /** Ce qu'une chose dit d'elle sous son nom, au rayon. */
 function enBref({ objet: it, sorte }: ObjetAuComptoir): string {
@@ -362,7 +363,7 @@ function vendre(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogue
     vide: cotes.length ? null : t('ecran.comptoir.rienAVendre'),
     choisi: choisi ? {
       cle: choisi.p.uid, nom: choisi.p.nom,
-      faits: [t('ecran.comptoir.encombrement', { n: choisi.objet.enc }), t(abime ? 'ecran.comptoir.abime' : 'ecran.comptoir.enBonEtat'), ...(cours ? [t('ecran.echoppe.cours', { objet: cours.objet, part: cours.part })] : [])].join('. '), qualites: choisi.objet.identified === false ? [] : qualitesDe(choisi.objet, cat),
+      faits: [t('ecran.comptoir.encombrement', { n: choisi.objet.enc }), t(abime ? 'ecran.comptoir.abime' : 'ecran.comptoir.enBonEtat'), ...(cours ? [t('ecran.echoppe.cours', { objet: cours.objet, part: cours.part })] : [])].join('. '), qualites: qualitesDe(choisi.objet, cat),
       membres: essais.length ? { titre: t('ecran.comptoir.quelquUn'), liste: essais.map((e) => ({ ...membre(e, { sorte: 'autre', groupe: groupeDeLObjet(choisi.objet, cat) }, cat), porte: e.porte && t(`ecran.comptoir.porte.${e.porte.accord}`, { nom: minuscule(e.porte.nom) }), tenu: false, combien: 0, jeu: null, refus: null })) } : null,
       gestes: [
         ...(choisi.p.refus ? [] : [{ nom: t(choisi.p.auLot ? 'ecran.comptoir.sortirDuLot' : 'ecran.comptoir.mettreAuLot'), precision: null, jeu: choix(choisi.p.auLot ? 'retirerDeLaVente' : 'ajouterALaVente', choisi.p.uid), refus: null }]),

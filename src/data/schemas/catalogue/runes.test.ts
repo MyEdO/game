@@ -11,7 +11,7 @@ import { parserSousCatalogue } from './references';
 import { schema as schemaDesGenres } from '../defs/magie/artefacts';
 
 const source = { book: 'livre-de-fixture', page: 1 } as const;
-const genre = (id: string, champs: object) => ({ id, type: 'artefacts', label: id, source, ...champs });
+const genre = (id: string, champs: object) => ({ id, type: 'artefacts', label: id, accord: 'masculin', source, ...champs });
 const objet = (id: string, categorie: string, subType: string, champs: object = {}) => ({
   id, type: 'trappings', label: id, categorie, subType: { id: subType }, qualities: [], source, ...champs,
 });
@@ -23,7 +23,7 @@ const enMetal = { matiere: 'metal' };
 const cat = catalogueDeTest({
   'books.json': [{ id: source.book, type: 'books', label: 'Livre de fixture', abbr: 'LF', langue: 'VF', folder: null }],
   'artefacts.json': [
-    genre('arme', { cout: { base: 'prix', facteur: 50 }, semaines: 8, categories: ['melee', 'distance'] }),
+    genre('arme', { nomInconnu: 'arme', cout: { base: 'prix', facteur: 50 }, semaines: 8, categories: ['melee', 'distance'] }),
     genre('rune-de-lame', {
       runique: { supports: { groupes: ['base'], ...enMetal, objets: ['hache-longue'] }, voisins: { groupes: ['armes-d-hast'], ...enMetal }, malusDesVoisins: -20, dotes: ['massue'] },
     }),

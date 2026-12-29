@@ -35,6 +35,7 @@ import {
   nomEnVue,
   porteurEnVue,
   renvoyable,
+  renvoyableDeLObjet,
   distanceEnMots,
   echelleDe,
   estContinue,
@@ -319,7 +320,7 @@ export function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c
     if (k.ctx.spellId && barre.forme === 'ouverte') return ficheDuSort(etat, barre.active, k.ctx.spellId, action(o).coutAction, cat);
     const munition = k.ctx.ammoUid && items.find((i) => i.uid === k.ctx.ammoUid);
     if (!munition) return { detail: null };
-    const r = renvoyable('trappings', munition.trappingId, munition.label, cat);
+    const r = renvoyableDeLObjet(munition, munition.label, cat);
     const stock = nombre(unitesDeLObjet(munition));
     return { page: voletDuTerme(`munition/${munition.uid}`, r, iconeDeLObjet(munition, cat), cat, { parts: stock === null ? [] : [puce('nombre', stock, null)] }).page, detail: null };
   };

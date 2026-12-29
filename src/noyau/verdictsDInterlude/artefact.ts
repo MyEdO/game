@@ -1,3 +1,4 @@
+import { resteAApprendre } from '../../engine/items/connaissance';
 import { objetsAuMonde } from '../../engine/capabilities';
 import { placeDuHeros, herosPlaces } from '../compagnies';
 import { findTrappingEnVente } from '../../data/schemas/catalogue/objets';
@@ -182,7 +183,7 @@ export function ciblesDActivite(s: EtatDInterlude, h: Combatant, def: ActivityDe
     armes: def.armeAuChoix ? armes : def.resolver === 'masterWeapon'
       ? armes.filter((i) => i.requiresMastery && i.trappingId && !(h.masteredWeapons ?? []).includes(i.trappingId))
       : [],
-    artefacts: def.resolver === 'identify' || def.resolver === 'identifyByResearch' ? objetsAuMonde(placeDuHeros(s, possessionEnJeu(s, h.id)?.ownerId ?? h.id)?.heros).filter((i) => i.identified === false) : [],
+    artefacts: def.resolver === 'identify' || def.resolver === 'identifyByResearch' ? objetsAuMonde(placeDuHeros(s, possessionEnJeu(s, h.id)?.ownerId ?? h.id)?.heros).filter(resteAApprendre) : [],
     armures: def.resolver === 'reparationDArmure'
       ? items.filter((i) => i.kind === 'armor').flatMap((item) => [{ cle: cleDuTravail(item.uid, false), item }, { cle: cleDuTravail(item.uid, true), item, pour: h }].filter((x) => reparationParUnHeros(item, cat, x.pour) !== undefined))
       : [],

@@ -1,0 +1,155 @@
+/**
+ * CE QUE LE GROUPE SAIT D'UN OBJET (MyEdO/game#7305) : seul écrivain d'`identified`, de `particularitesTues`, de `nomTu`, de
+ * `suspectedQualities` et de `QualityInstance.tue`. ADE II 04 l.41-52 ; ACE 12 l.27-42 ; LDB 10 l.336 ; LDB 59 l.41
+ */
+import type { Combatant, ItemInstance, QualityInstance } from '../types';
+import type { CodexTarget } from '../ruleRefs';
+import type { ConnaissanceDObjet } from '../faits';
+import type { TrappingData } from '../../data/schemas/trappings.types';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { qualitesImprimees } from '../../data/schemas/catalogue/objets';
+import { garanti } from '../../lib/garanti';
+import { niveauDuTalent } from '../talentsPossedes';
+
+/** L'objet dont ce module écrit le savoir. */
+type Connu = Pick<ItemInstance, 'identified' | 'particularitesTues' | 'nomTu' | 'label' | 'suspectedQualities' | 'qualities' | 'artefact'>;
+
+/** Reste-t-il à apprendre de l'objet `o`, autant que le groupe le sache ? */
+export const resteAApprendre = (o: Pick<ItemInstance, 'identified' | 'particularitesTues'>): boolean => o.identified === false || !!o.particularitesTues;
+
+/** Les Qualités de `o` que le groupe connaît. */
+export const qualitesSues = (o: { qualities: readonly QualityInstance[] }): QualityInstance[] => o.qualities.filter((q) => !q.tue);
+
+/** L'objet `it` tel que le groupe le connaît : sans les Qualités qu'il ignore. */
+export const telQueSu = <T extends { qualities: QualityInstance[] }>(it: T): T => (it.qualities.some((q) => q.tue) ? { ...it, qualities: qualitesSues(it) } : it);
+
+type FicheDeQualite = ReturnType<typeof ficheDe>;
+const ficheDe = (q: Pick<QualityInstance, 'id'>, cat: Catalogue) => entreeDe('qualities', q.id, cat);
+
+const estParticularite = (fiche: FicheDeQualite): boolean => fiche?.subType === 'particularite';
+
+/** La Qualité est-elle de la magie, une rune ou une Particularité d'artefact ? */
+const estDArtefact = (fiche: FicheDeQualite): boolean => estParticularite(fiche) || !!fiche?.rune || !!fiche?.capabilities?.objetMagique;
+
+/** La Qualité `q` posée sur un objet non identifié : tue, sauf d'un aspect que la magie ne donne pas. ADE II 04 l.41, l.165 */
+export function poseeSurLInconnu(q: QualityInstance, cat: Catalogue): QualityInstance {
+  const fiche = ficheDe(q, cat);
+  return fiche?.aspect && !estDArtefact(fiche) ? q : { ...q, tue: true };
+}
+
+/** Le nom que porte un objet de fiche `fiche` tant qu'il n'est pas identifié, quand il tait le sien : celui de son genre d'artefact. ADE II 04 l.25-36, l.41 */
+export const nomDeLInconnu = (fiche: Pick<TrappingData, 'artefact'> | undefined, cat: Catalogue): string | undefined =>
+  fiche?.artefact && garanti(entreeDe('artefacts', fiche.artefact.id, cat)?.nomInconnu, fiche.artefact.id, 'nom avant identification d’un genre d’artefact');
+
+/** L'objet `it`, de fiche `fiche`, n'est pas identifié : ses Qualités sont tues, hors celles qui se voient et celles qu'imprime la fiche
+ *  d'un objet ordinaire ; le nom d'un artefact du catalogue se tait (`nomDeLInconnu`). ADE II 04 l.41 */
+export function rendreInconnu(it: Connu, fiche: TrappingData | undefined, cat: Catalogue): void {
+  it.identified = false;
+  const imprimees = fiche && !fiche.artefact ? qualitesImprimees(fiche) : new Set<string>();
+  it.qualities = it.qualities.map((q) => (imprimees.has(q.id) && !estDArtefact(ficheDe(q, cat)) ? q : poseeSurLInconnu(q, cat)));
+  const nom = nomDeLInconnu(fiche, cat);
+  if (nom === undefined) return;
+  it.nomTu = it.label;
+  it.label = nom;
+}
+
+/** L'instance `q`, connue. */
+const sansSecret = (q: QualityInstance): QualityInstance => {
+  const sue = { ...q };
+  delete sue.tue;
+  return sue;
+};
+
+/** Le groupe apprend chaque Qualité de `it` que `retenue` garde ; rend celles qu'il ignorait. */
+export function apprendreLesQualites(it: Pick<ItemInstance, 'qualities'>, retenue: (q: QualityInstance) => boolean): QualityInstance[] {
+  const apprises = it.qualities.filter((q) => q.tue && retenue(q));
+  if (apprises.length) it.qualities = it.qualities.map((q) => (apprises.includes(q) ? sansSecret(q) : q));
+  return apprises.map(sansSecret);
+}
+
+/** Le groupe apprend le nom de `it`. */
+function nommer(it: Connu): void {
+  if (it.nomTu !== undefined) it.label = it.nomTu;
+  delete it.nomTu;
+}
+
+/** L'objet `it` révélé : le groupe en sait tout, ses soupçons tombent. #4880 */
+export function revelerLObjet(it: Connu): void {
+  delete it.identified;
+  delete it.particularitesTues;
+  delete it.suspectedQualities;
+  nommer(it);
+  apprendreLesQualites(it, () => true);
+}
+
+/** Le groupe apprend tout de `it`, sa magie comprise s'il en porte : ce qu'il en dit. ADE II 04 l.45-46 ; ACE 12 l.35-36 */
+export function toutApprendre(it: ItemInstance, cat: Catalogue): Extract<ConnaissanceDObjet, { issue: 'identifiee' }> {
+  revelerLObjet(it);
+  if (!porteUneAura(it, cat)) return { issue: 'identifiee', valeur: 1 };
+  it.magicKnown = true;
+  return { issue: 'identifiee', valeur: 1, magie: true };
+}
+
+/** La Particularité `id` est-elle évidente pour `c` : elle se voit de tous (`aspect`), ou de qui a le Talent qui la voit
+ *  (`vuParLeTalent`). ADE II 04 l.47-52, l.159-160, l.171 */
+export function estEvidente(id: string, c: Combatant, cat: Catalogue): boolean {
+  const q = entreeDe('qualities', id, cat);
+  return !!q?.aspect || (!!q?.capabilities?.vuParLeTalent && niveauDuTalent(c, q.capabilities.vuParLeTalent.id, cat) > 0);
+}
+
+/** La Qualité `q` de `it` est-elle une Particularité cachée à `c` : une Particularité, ou la Fabrication d'un artefact, qui n'est pas
+ *  évidente. ADE II 04 l.47-48, l.170, l.256 */
+const estCachee = (it: Connu, q: QualityInstance, c: Combatant, cat: Catalogue): boolean => {
+  const fiche = ficheDe(q, cat);
+  return (estParticularite(fiche) || (it.artefact !== undefined && fiche?.subType === 'objet' && !estDArtefact(fiche))) && !estEvidente(q.id, c, cat);
+};
+
+/** Le groupe soupçonne à tort `it` des Particularités `ids`. ADE II 04 l.51-52 */
+export function soupconner(it: Connu, ids: readonly string[]): void {
+  if (ids.length) it.suspectedQualities = [...new Set([...(it.suspectedQualities ?? []), ...ids])];
+}
+
+/** `c` reconnaît les Particularités évidentes de `it`, et les rend. ADE II 04 l.49-52 */
+export const reconnaitreLesEvidentes = (it: Connu, c: Combatant, cat: Catalogue): QualityInstance[] =>
+  apprendreLesQualites(it, (q) => estParticularite(ficheDe(q, cat)) && estEvidente(q.id, c, cat));
+
+/** `c` identifie `it` : son nom et ses Qualités, hors les Particularités cachées que `percee` ne garde pas ; rend les Particularités
+ *  apprises. ADE II 04 l.47-48 ; ACE 12 l.37-38 */
+export function identifierLObjet(it: Connu, c: Combatant, cat: Catalogue, percee: (q: QualityInstance, rang: number) => boolean = () => false): QualityInstance[] {
+  const cachees = it.qualities.filter((q) => q.tue && estCachee(it, q, c, cat));
+  delete it.identified;
+  it.particularitesTues = true;
+  nommer(it);
+  return apprendreLesQualites(it, (q) => !cachees.includes(q) || percee(q, cachees.indexOf(q))).filter((q) => estParticularite(ficheDe(q, cat)) || it.artefact !== undefined && ficheDe(q, cat)?.subType === 'objet');
+}
+
+/** Les Particularités qu'éveille un geste ou une circonstance (`magieSi`, `entretien`) : comment activer l'objet. ACE 12 l.37-38 ;
+ *  ADE II 04 l.159-172 */
+export function estDActivation(q: Pick<QualityInstance, 'id'>, cat: Catalogue): boolean {
+  const fiche = ficheDe(q, cat);
+  return !!(fiche?.magieSi || fiche?.entretien);
+}
+
+/** Une magie réside-t-elle dans l'objet `it` : un artefact, une capacité, une rune ou une Particularité. LDB 10 l.336 */
+export const porteUneAura = (it: Pick<ItemInstance, 'artefact' | 'qualities'>, cat: Catalogue): boolean =>
+  it.artefact !== undefined || it.qualities.some((q) => estDArtefact(ficheDe(q, cat)));
+
+/** L'Évaluation réussie apprend la Fabrication de `it`, ni sa magie ni ses Particularités ; l'objet ordinaire n'a plus rien à taire.
+ *  LDB 59 l.41 ; LDB 60 l.5 ; ADE II 04 l.43 */
+export function jaugerLObjet(it: Connu, cat: Catalogue): void {
+  apprendreLesQualites(it, (q) => !estDArtefact(ficheDe(q, cat)));
+  if (it.identified === false && it.nomTu === undefined && !it.qualities.some((q) => q.tue)) revelerLObjet(it);
+}
+
+/** Une Détection d'artefact réussie de `dr` DR dit la magie de `it`, puis une règle spéciale par DR, celle de la fiche d'un artefact
+ *  en dernier ; toutes dites, l'objet est révélé. LDB 10 l.336 */
+export function detecterLObjet(it: Connu, dr: number, cat: Catalogue): void {
+  apprendreLesQualites(it, (q) => { const fiche = ficheDe(q, cat); return !!fiche?.artefacts && Object.keys(fiche.capabilities ?? {}).join() === 'objetMagique'; });
+  const tues = it.qualities.filter((q) => q.tue);
+  if (dr >= Math.max(1, tues.length + (it.nomTu === undefined ? 0 : 1))) revelerLObjet(it);
+  else apprendreLesQualites(it, (q) => tues.indexOf(q) < dr);
+}
+
+/** La fiche du Compendium qu'ouvre l'objet `it` ; `undefined` hors du catalogue, ou tant que son nom est tu. */
+export const renvoiDeLObjet = (it: Pick<ItemInstance, 'trappingId' | 'nomTu'>): CodexTarget | undefined =>
+  (it.nomTu !== undefined || it.trappingId === undefined ? undefined : { category: 'trappings', id: it.trappingId });

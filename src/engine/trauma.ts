@@ -51,7 +51,7 @@ import { isPainless, traitPassiveMods } from './traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { entreeDuCodex, refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
+import { cibleEnVue, entreeDuCodex, libelleDeLaCible } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { CodexTarget } from './ruleRefs';
 import { refDeRegle } from './reglesChiffrees';
@@ -1241,7 +1241,7 @@ export const porteLOp = (c: Readonly<Combatant>, op: 'noHunger' | 'noBreath', ca
 /** Les ops de PORTEUR des Qualités des objets portés ou tenus (`passifsDesQualitesPortees`). LDB 60 l.54 ;
  *  CRB 084 l.47 ; ADE II 04 l.216 */
 function qualitesPorteesMods(c: Combatant, cat: Catalogue): PassiveMod[] {
-  return passifsDesQualitesPortees(c, cat).flatMap(({ src, ops }) => ops.map((op): PassiveMod => ({ op, kind: 'intrinseque', src: { category: 'qualities', id: src.id } })));
+  return passifsDesQualitesPortees(c, cat).flatMap(({ src, ops }) => ops.map((op): PassiveMod => ({ op, kind: 'intrinseque', src: effectRef({ source: src }) })));
 }
 
 /**
@@ -1322,7 +1322,7 @@ function collecterLesPassifs(c: Combatant, cat: Catalogue, domaine: string | und
     const instance = argumentDeLObjet(objet, entreeDe('trappings', src.id, cat), cat, c, domaine);
     for (const gabarit of ops) {
       const op = opAvecLArgument(gabarit, instance);
-      if (op) out.push({ op, kind: 'intrinseque', src: { category: 'trappings', id: src.id }, label: objet.label });
+      if (op) out.push({ op, kind: 'intrinseque', src: effectRef({ source: src }), label: objet.label });
     }
   }
   // Traits à modificateur de PROFIL appliqués en DIRECT (LDB 85 : Élite/Coriace/Brutal/Rapide… facultatifs,
@@ -1515,7 +1515,7 @@ export function passivePartLine(m: PassiveMod, amount: number, cat: Catalogue = 
   const { src } = m;
   const entree = src && entreeDuCodex(src.category, src.id, cat);
   const ref = entree ? src : undefined;
-  return { label: m.label ?? (src ? libelleDeRef(src.category, { id: src.id }, undefined, cat) : ''), value: amount, famille: 'jet', ref };
+  return { label: m.label ?? (src ? libelleDeLaCible(src, cat) : ''), value: amount, famille: 'jet', ref: ref && cibleEnVue(ref) };
 }
 
 /** Variante ÉTIQUETÉE de `traumaCharPenalties` : mêmes valeurs, NOMMÉES par leur octroyeur via le

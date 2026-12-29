@@ -1,9 +1,9 @@
 /** Les noms du Codex : ce qu'une op ou une condition désigne. */
-import { CATEGORY_BY_SOURCE_KIND, type EffectSource, type SommeilDeRune } from '../../../engine/types';
+import { effectRef, type EffectSource, type SommeilDeRune } from '../../../engine/types';
 import { type Catalogue, type EntreeDuDataset, entreeDe } from '../../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import type { PlayerText } from '../../../i18n/playerText';
-import { refLabel } from '../../../data/schemas/catalogue/libelles';
+import { libelleDeLaCible, refLabel } from '../../../data/schemas/catalogue/libelles';
 import { t } from '../../../i18n';
 import type { ActorRef } from '../../../engine/flowCore';
 import type { GameOp } from '../../../data/schemas/grammaire/mecanique/typesDesOps';
@@ -23,7 +23,7 @@ import { rangeesNommees } from '../../../data/schemas/catalogue/effectTables';
 import type { CodexTarget } from '../../../engine/ruleRefs';
 
 /** Le nom de l'entité `e`, le libellé de sa donnée (`CATEGORY_BY_SOURCE_KIND`). */
-export const libelleDeLEntite = (e: EffectSource, cat: Catalogue = catalogueDuProcessus()): PlayerText => refLabel(CATEGORY_BY_SOURCE_KIND[e.kind], { id: e.id }, undefined, cat);
+export const libelleDeLEntite = (e: EffectSource, cat: Catalogue = catalogueDuProcessus()): PlayerText => libelleDeLaCible(effectRef({ source: e })!, cat);
 
 /** Pourquoi une rune dort : la règle, et l'objet qui l'éteint avec son porteur, ou son défaut. DPG 33 l.37, l.43, l.60 */
 export const humanizeSommeil = (s: SommeilDeRune): PlayerText => (s.motif === 'capricieuse' ? t(s.aUsage ? 'rune.sommeil.capricieuse.usage' : 'rune.sommeil.capricieuse')

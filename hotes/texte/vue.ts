@@ -63,6 +63,7 @@ import {
   etatsPosesDuLieu,
   formatImperial,
   ficheDuPorteur,
+  type PossessionDeLaFiche,
   libelleDeTalent,
   nomDIndividu,
   type Catalogue,
@@ -575,6 +576,16 @@ const lignesDeLaFoi = (foi: Parameters<typeof elementsDeLaFoi>[0]): string[] =>
     return rubrique !== undefined && !e.id.startsWith('foi/semaine') ? [...lignes.slice(0, -1), `${rubrique}${rubrique.endsWith(' : ') ? '' : ' · '}${dite}`] : [...lignes, dite];
   }, []);
 
+/** La possession `o` de la fiche : son uid, son nom, son nombre, `*` tenue ou portée, ses runes et leur défaut révélé, ses autres Qualités
+ *  connues, ce qui reste à en apprendre, le sommeil de sa magie. */
+function possessionEcrite(o: PossessionDeLaFiche): string {
+  const runes = o.runes.map((q) => `${q.libelle}${q.defaut ? `, défaut : ${t(`rune.defaut.${q.defaut}`)}` : ''}`);
+  const savoir = o.aApprendre && [o.aApprendre.identifie ? 'peut cacher des Particularités' : 'non identifié', ...(o.aApprendre.magie ? ['magique'] : []),
+    ...o.aApprendre.soupcons.map((q) => t('ecran.objet.savoir.soupcon', { particularite: q.libelle }))].join(' · ');
+  return `${o.uid} ${o.libelle}${o.nombre > 1 ? ` ×${o.nombre}` : ''}${o.etat ? '*' : ''}${runes.length ? ` [${runes.join(' ; ')}]` : ''}${
+    o.qualites.length ? ` [${o.qualites.map((q) => q.libelle).join(' ; ')}]` : ''}${savoir ? ` (${savoir})` : ''}${o.dort ? ` (dort${o.dort.cause ? ` · ${o.dort.cause}` : ''})` : ''}`;
+}
+
 /** La fiche d'un combattant (ou d'un héros hors combat) : ses champs de l'état, ses Caractéristiques et son
  *  Mouvement effectifs (`effectiveChar`, `effectiveMovement`), l'armure en PA par localisation (`effectiveArmourAt`). */
 export function rendreLaFiche(etat: EtatPourLaProjection, id: string): string[] | null {
@@ -594,8 +605,7 @@ export function rendreLaFiche(etat: EtatPourLaProjection, id: string): string[] 
     `compétences : ${c.skills.map((s) => s.id).join(', ') || 'aucune'}`,
     ...replier(`talents : ${effectiveTalents(c, cat).map((x) => libelleDeTalent({ id: x.talentId, spec: x.spec }, nomDIndividu(etat), cat)).join(', ') || 'aucun'}`),
     ...(foi ? lignesDeLaFoi(foi).flatMap(replier) : []),
-    ...replier(`objets : ${(ficheDuPorteur(etat, id)?.possessions ?? []).map((o) => `${o.uid} ${o.libelle}${o.nombre > 1 ? ` ×${o.nombre}` : ''}${o.etat ? '*' : ''}${
-      o.runes.length ? ` [${o.runes.map((q) => `${q.libelle}${q.defaut ? `, défaut : ${t(`rune.defaut.${q.defaut}`)}` : ''}`).join(' ; ')}]` : ''}${o.dort ? ` (dort${o.dort.cause ? ` · ${o.dort.cause}` : ''})` : ''}`).join(' · ') || 'aucun'}`),
+    ...replier(`objets : ${(ficheDuPorteur(etat, id)?.possessions ?? []).map(possessionEcrite).join(' · ') || 'aucun'}`),
   ], 'fiche');
 }
 

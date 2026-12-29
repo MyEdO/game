@@ -360,7 +360,7 @@ export interface MagieEnLecture {
   arg?: string;
   /** Le porteur est hors de tout intérieur. */
   pleinAir: boolean;
-  /** L'objet est identifié et son porteur peut parler. */
+  /** Le groupe connaît le mot de l'objet et son porteur peut parler. */
   motPrononce: boolean;
   /** Les jours pleins de respect des exigences du dieu `dieu`. */
   joursDeRespect: (dieu: string) => number;

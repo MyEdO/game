@@ -27,6 +27,7 @@ import { isOutOfAction } from '../engine/conditions';
 import { campOf } from '../engine/relations';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById, objetTenu } from '../engine/items/gabarit';
+import { trappingDuCatalogue } from '../engine/items/naissance';
 import { laisserTomber } from '../engine/items/lacher';
 import { recevoirEnMainLibre } from '../engine/items/reception';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -229,10 +230,10 @@ describe('#5204 — le butin des vaincus', () => {
     expect(deLaCompagnie() - avant).toBe(40);
   });
 
-  it('une ligne de don dit l’aura par le prédicat de l’objet porté (`porteUneAura`) : magie connue, non identifié', () => {
-    const don = (over: { magicKnown?: boolean; identified?: false }) => ({ type: 'giveTrapping', objet: { id: 'dague' }, ...over }) as const;
-    const { gear } = gearFromEffects([don({}), don({ magicKnown: true }), don({ identified: false })], () => undefined, idsDeTest);
-    expect(gear.map((g) => g.magic)).toEqual([false, true, true]);
+  it('la ligne d’un artefact non identifié ne dit que son genre, celle d’un objet ordinaire son nom', () => {
+    const don = (id: string, over: { identified?: false } = {}) => ({ type: 'giveTrapping', objet: { id }, ...over }) as const;
+    const { gear } = gearFromEffects([don('dague', { identified: false }), don('silence', { identified: false }), don('silence')], trappingDuCatalogue(catalogueDuBanc()), idsDeTest);
+    expect(gear.map((g) => g.label)).toEqual(['Dague', 'Arme magique', 'Silence']);
   });
 });
 
@@ -329,7 +330,7 @@ describe('#5204 — la Détection d’artefact d’une ligne de butin des vaincu
   }
 
   it('un objet à la magie connue : la ligne du vaincu dit le même savoir que l’objet porté, identifié et magique (LDB 10 l.336)', () => {
-    const dague: ItemInstance = { ...itemFromTrappingById(DAGUE, idsDeTest, undefined, undefined, catalogue)!, magicKnown: true };
+    const dague: ItemInstance = { ...itemFromTrappingById(DAGUE, idsDeTest, undefined, undefined, catalogue)!, qualities: [{ id: 'magique' }], magicKnown: true };
     const { banc, detecteur } = victoire(dague);
     const ligne = banc.getState().pendingVictory!.gear!.find((g) => g.transfert?.lot[0].uid === dague.uid)!;
     const surLaLigne = detecter(banc, ligne.uid);

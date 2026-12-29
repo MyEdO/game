@@ -55,6 +55,7 @@ function armureDeLaFonte(id: string, fondues: readonly [ItemInstance, ...ItemIns
     ...(reprise.mesures ? { mesures: reprise.mesures } : {}),
     ...(usure ? { usure } : {}),
     ...(inconnue ? { identified: false } : {}),
+    ...(fondues.some((p) => p.particularitesTues) ? { particularitesTues: true } : {}),
     ...(inconnue?.magicKnown ? { magicKnown: true } : {}),
     ...(inconnue?.detectTriedBy ? { detectTriedBy: [...inconnue.detectTriedBy] } : {}),
     ...(inconnue?.appraiseTriedDay != null ? { appraiseTriedDay: inconnue.appraiseTriedDay } : {}),

@@ -19,7 +19,7 @@ const LIVRE = { book: 'livre-de-base', page: 1 } as const;
 const [PARCHEMIN, BAGUETTE, BATON] = ['parchemin-de-test', 'baguette-de-test', 'baton-de-test'];
 const [AU_SORT_CONNU, AU_SORT_INCONNU, CONTRE_UN_GROUPE] = ['anneau-au-sort-connu', 'anneau-au-sort-inconnu', 'anneau-contre-un-groupe'];
 const [CONNU, INCONNU, RITUEL] = ['sort-connu-de-test', 'sort-inconnu-de-test', 'rituel-de-test'];
-const genre = (id: string, autre: object) => ({ id, type: 'artefacts', label: id, source: LIVRE, availability: 'commune', ...autre }) as never;
+const genre = (id: string, autre: object) => ({ id, type: 'artefacts', label: id, accord: 'masculin', nomInconnu: id, source: LIVRE, availability: 'commune', ...autre }) as never;
 const objet = (id: string, autre: object) => ({
   id, type: 'trappings', label: id, accord: 'masculin', categorie: 'trapping', subType: null, qualities: [], enc: 0, availability: null, price: null, source: LIVRE, ...autre,
 }) as never;

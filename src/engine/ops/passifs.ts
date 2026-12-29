@@ -32,7 +32,7 @@ import { trouveDans } from '../milieux';
 import { valeurSansTirage } from '../formule';
 import type { EnvironnementDeScene } from '../../data/schemas/grammaire/valeurs/enums';
 import { type EtatTestCtx, hasCondition } from '../conditions';
-import type { CodexTarget } from '../ruleRefs';
+import { tuSi, type CodexTarget } from '../ruleRefs';
 import { etatsSansEffetSurLAttaque } from '../combatFeatures/dispatch';
 import { campOf } from '../relations';
 import type { ConditionDuTest } from '../../data/schemas/grammaire/mecanique/tests';
@@ -94,7 +94,7 @@ function passifsDesObjets(c: Combatant, domaine: string | undefined, cat: Catalo
     const cle = it.trappingId === undefined ? undefined : refKey(it.trappingId, it.spec);
     if (cle !== undefined && comptes.has(cle)) return [];
     if (cle !== undefined) comptes.add(cle);
-    return passifs.map((op): PassiveMod => ({ op, label: it.label, ...(it.trappingId ? { src: { category: 'trappings', id: it.trappingId } } : {}) }));
+    return passifs.map((op): PassiveMod => ({ op, label: it.label, ...(it.trappingId ? { src: tuSi(it.nomTu !== undefined, { category: 'trappings', id: it.trappingId }) } : {}) }));
   });
 }
 
