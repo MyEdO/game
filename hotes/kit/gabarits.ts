@@ -95,6 +95,7 @@ import { CREATION } from './creation';
 import { parcoursParEtapes } from './parcours';
 import { FACTION, factionAChoisir } from './faction';
 import { creationDeScene, type VueDeLaCreation } from './creationDeScene';
+import { domaineDeScene, type VueDuDomaine } from './domaineDeScene';
 import { fondationDeScene, type VueDeLaFondation } from './fondationDeScene';
 import { TABLE, tableEnLigne } from './tableEnLigne';
 import { FICHE, ficheDuHeros } from './fiche';
@@ -231,7 +232,7 @@ const GABARITS_PAR_ZONES = {
  *  données propres (`VuesDuVoyage`, `VuesPropres`). */
 export const GABARITS = {
   ...GABARITS_PAR_ZONES, hameau: HAMEAU, voyage: VOYAGE, comptoir: COMPTOIR, enTeteDuComptoir: EN_TETE_DU_COMPTOIR, enTeteDuGroupe: EN_TETE_DU_GROUPE,
-  visite: VISITE, annonce: ANNONCE, signalement: SIGNALEMENT, enRoute: EN_ROUTE, grandeScene: GRANDE_SCENE, origines: ORIGINES, personnages: ORIGINES, composition: ORIGINES, fondationDeScene: COMPAGNIE_DE_SCENE, creationDeScene: COMPAGNIE_DE_SCENE,
+  visite: VISITE, annonce: ANNONCE, signalement: SIGNALEMENT, enRoute: EN_ROUTE, grandeScene: GRANDE_SCENE, origines: ORIGINES, personnages: ORIGINES, composition: ORIGINES, fondationDeScene: COMPAGNIE_DE_SCENE, domaineDeScene: COMPAGNIE_DE_SCENE, creationDeScene: COMPAGNIE_DE_SCENE,
   compagnieDeScene: COMPAGNIE_DE_SCENE, recrutementDeScene: COMPAGNIE_DE_SCENE, departDeScene: COMPAGNIE_DE_SCENE, semaineDeScene: COMPAGNIE_DE_SCENE, bilanDeScene: COMPAGNIE_DE_SCENE, momentDeScene: FENETRE_DE_SCENE, comptoirDeScene: COMPAGNIE_DE_SCENE, fondDeScene: COMPAGNIE_DE_SCENE, ficheDeScene: FICHE_DE_SCENE, rencontreDeScene: RENCONTRE_DE_SCENE, personnageDeScene: PERSONNAGE_DE_SCENE, recitDeScene: RECIT_DE_SCENE, fenetreDeScene: FENETRE_DE_SCENE, citeDeScene: CITE_DE_SCENE, lieuxDeLaCite: CITE_DE_SCENE, solDeLaCite: CITE_DE_SCENE, menuDeScene: MENU_DE_SCENE, optionsDeScene: OPTIONS_DE_SCENE,
 };
 interface VuesPropres {
@@ -243,6 +244,7 @@ interface VuesPropres {
   personnages: VueDesPersonnages;
   composition: VueDeLaComposition;
   fondationDeScene: VueDeLaFondation;
+  domaineDeScene: VueDuDomaine;
   creationDeScene: VueDeLaCreation;
   compagnieDeScene: VueDeLaCompagnie;
   recrutementDeScene: VueDuRecrutement;
@@ -399,6 +401,7 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (montage[0] === 'origines') return origines(montage[1], montage[2]);
   if (montage[0] === 'personnages') return personnages(montage[1], montage[2]);
   if (montage[0] === 'composition') return composition(montage[1], montage[2]);
+  if (montage[0] === 'domaineDeScene') return domaineDeScene(montage[1], montage[2]);
   if (montage[0] === 'fondationDeScene') return fondationDeScene(montage[1], montage[2]);
   if (montage[0] === 'creationDeScene') return creationDeScene(montage[1], montage[2]);
   if (montage[0] === 'compagnieDeScene') return compagnieDeScene(montage[1], montage[2]);

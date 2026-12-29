@@ -2,11 +2,11 @@
  *  à une seule compagnie lui fournit. MyEdO/game#5236, #5742 */
 import { zonesDeLArrivee } from '../../src/hote/arrivee';
 import { zonesDuCommerce, type TenueAuCommerce } from '../../src/hote/commerce';
-import { zonesDuLieuTenu } from '../../src/hote/lieuTenu';
-import { zonesDesPrisonniers } from '../../src/hote/prisonniers';
-import { zonesDeLaVille } from '../../src/hote/villeGouvernee';
+import type { DomaineEnScene } from '../../src/hote/domaineEnScene';
+import { tenirEnScene } from '../../src/hote/lieuTenu';
+import { garderEnScene } from '../../src/hote/prisonniers';
+import { gouvernerEnScene } from '../../src/hote/villeGouvernee';
 import { refaireLesZones, zonesDeLEcran } from '../../src/hote/ecran/ensemble';
-import { type ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Element, Jeu, PanneauDeLHote } from '../../src/hote/elements';
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { graineDEntropie } from '../../src/hote/entropie';
@@ -35,10 +35,13 @@ export interface GestionDeCompagnie {
   refusDuJeu: (etat: Etat, jeu: Jeu) => string | null;
 }
 
+/** Les pages du domaine d'un groupe : le lieu qu'il tient, la ville qu'il gouverne, ses prisonniers. */
+const DOMAINE = { tenir: tenirEnScene, gouverner: gouvernerEnScene, garder: garderEnScene } as const;
+export type PageDuDomaine = keyof typeof DOMAINE;
+
 /** L'interlude garde seulement les liens vers les fiches. Ses panneaux, dont l'échoppe, couvrent le lieu. `commerce` : les
  *  zones de la halle, du port et du jet qui s'y joue, sur ce que la page en tient ; `null` ailleurs. `duJet` : la fenêtre
- *  d'un jet, aux places du kit (`fenetreDuCombat`) ; `null` sans dé. `tenir` : les zones du lieu dont le groupe voit les hommes, sur ce
- *  que la page en tient ; `null` où il n'en compte pas. */
+ *  d'un jet, aux places du kit (`fenetreDuCombat`) ; `null` sans dé. */
 export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: GestionDeCompagnie['refusDuJeu'], montrerGroupe = false) {
   const etat = o.partie.etat();
   const fenetre = etat.interlude && panneau ? null : fenetreADessiner(etat);
@@ -53,7 +56,7 @@ export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: Ges
       ? zones['groupe.heros'].map((h) => ({ ...h, elements: h.elements.filter(dansLaCarte) }))
       : [];
   }
-  const fermer = <Z extends Partial<ZonesDeLEcran>>(z: Z) => refaireLesZones(z as Z & { [K in keyof Z]: Element[] }, (e) => (e.type === 'bouton' ? { ...e, refus: refusDuJeu(etat, e.jeu) ?? e.refus } : e));
+  const fermer = <Z extends { [K in keyof Z]: Element[] }>(z: Z) => refaireLesZones(z, (e) => (e.type === 'bouton' ? { ...e, refus: refusDuJeu(etat, e.jeu) ?? e.refus } : e));
   return {
     duJet: fenetre && zones['fenetre.corps'].some((e) => e.type === 'jet') ? fermer(fenetreDuCombat(etat, projection, fenetre, zones)) : null,
     lieu, disposition, monde: projection.monde, zones: fermer({ ...zones, ...(panneau ? null : zonesDeLArrivee(etat, projection)) }),
@@ -61,19 +64,12 @@ export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: Ges
       const duCommerce = panneau ? null : zonesDuCommerce(etat, projection, fenetre, zones, tenue);
       return duCommerce && fermer(duCommerce);
     },
-    pagesDuLieu: {
-      tenir: (tenue: TenueAuCommerce) => {
-        const tenu = panneau ? null : zonesDuLieuTenu(etat, tenue);
-        return tenu && fermer(tenu);
-      },
-      gouverner: (tenue: TenueAuCommerce) => {
-        const ville = panneau ? null : zonesDeLaVille(etat, tenue);
-        return ville && fermer(ville);
-      },
-      garder: (tenue: TenueAuCommerce) => {
-        const captifs = panneau ? null : zonesDesPrisonniers(etat, tenue);
-        return captifs && fermer(captifs);
-      },
+    /** La page `page` du domaine du groupe là où il se tient ; `null` : il n'y en a pas. */
+    domaine: (page: PageDuDomaine, tenue: TenueAuCommerce): DomaineEnScene | null => {
+      const domaine = DOMAINE[page](etat, tenue);
+      if (!domaine) return null;
+      const { feuille } = domaine;
+      return { ...domaine, feuille: { ...feuille, ...fermer({ blocs: [...feuille.blocs], gestes: [...feuille.gestes ?? []], aCote: [...feuille.aCote ?? []] }) } };
     },
   };
 }

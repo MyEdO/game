@@ -8,6 +8,9 @@ import { calculer, commencerLaSemaine, ordonner, ouvrirLaSemaine, poserLeCoup, p
 import { musique } from '../musique';
 import { choisirUnFichier, enregistrerLeFichier, FICHIER_REFUSE } from '../../kit/fichier';
 import { fichierDuHeros, importerAuRoster } from '../../../src/hote/roster';
+import { preparerAQuai } from '../../../src/hote/commerce';
+import { tenueAuClic } from '../pageDeGestion/commerce';
+import type { PageDuDomaine } from '../partieDeGestion';
 import { depuisBase64 } from '../../../src/lib/base64';
 import { garanti } from '../../../src/lib/garanti';
 import { jouerLeJeu, jouerLeReglage } from '../../../src/hote/jouerLeJeu';
@@ -34,8 +37,16 @@ const exporter = (seance: Seance, id: string) => {
   const { nom, texte } = garanti(fichierDuHeros(seance.o.roster!.de, etat(seance).catalogue, id), id, 'héros du roster');
   void enregistrerLeFichier(nom, new Blob([texte], { type: 'application/json' })).then((fait) => { if (!fait) tenter(seance, () => { throw new Error(FICHIER_REFUSE); }); });
 };
+/** Retient à la page du domaine le réglage `jeu` ; faux : il se joue, et solde ce qu'elle préparait. */
+function preparerAuDomaine(seance: Seance, jeu: Jeu): boolean {
+  if (seance.ouvert !== 'domaine' || !seance.domaine) return false;
+  const { page, tenue } = seance.domaine, preparee = preparerAQuai(tenue, jeu), { service, choisi, voie, sujet } = tenue;
+  seance.domaine = { page, tenue: preparee ?? { service, choisi, voie, sujet } };
+  if (preparee) rendre(seance);
+  return preparee !== null;
+}
 /** Joue le geste `jeu` d'un élément de la page. */
-const jouerLeGeste = (seance: Seance, jeu: Jeu) => ('quitter' in jeu ? laisser(seance)
+const jouerLeGeste = (seance: Seance, jeu: Jeu) => (preparerAuDomaine(seance, jeu) ? undefined : 'quitter' in jeu ? laisser(seance)
   : 'roster' in jeu && 'importer' in jeu.roster ? importer(seance) : 'roster' in jeu && 'exporter' in jeu.roster ? exporter(seance, jeu.roster.exporter) : seance.semaine && !seance.panneau && !seance.semaine.page.lancee() && seance.semaine.page.prendre(jeu, seance.semaine.choisis) ? rendre(seance) : 'type' in jeu && jeu.type === NOM_DE_VERBE.cliquerLaCase ? marcher(seance, ...(jeu.args as [Parameters<typeof marcher>[1], string?]))
   : auJourLeJour(seance) && 'type' in jeu && jeu.type === NOM_DE_VERBE.fenetreValider && etat(seance).preparation ? prendreLaRoute(seance, () => poserLeCoup(seance, jouerLeJeu(table(seance), jeu, seance.panneau)))
   : seJoueEnScene(seance) && !auJourLeJour(seance) && 'type' in jeu && jeu.type === NOM_DE_VERBE.ordonner ? ordonnerLeGroupe(seance, () => poserLeCoup(seance, jouerLeJeu(seance.o, jeu, seance.panneau))) : tenter(seance, () => {
@@ -237,7 +248,10 @@ const cliquerLeLieu = (seance: Seance, cible: Element): boolean => {
     seance.membre = charge;
     seance.renvoyer = false;
   }); return true; }
-  if (cible.closest('[data-page-du-lieu]')) { tenter(seance, () => { seance.ouvert = 'lieuTenu'; }); return true; }
+  const page = cible.closest<HTMLElement>('[data-domaine]')?.dataset.domaine as PageDuDomaine | undefined;
+  if (page) { tenter(seance, () => { seance.ouvert = 'domaine'; seance.domaine = { page, tenue: {} }; }); return true; }
+  const regle = seance.ouvert === 'domaine' && seance.domaine && cible.closest<HTMLElement>('[data-commerce-service], [data-commerce-choisi], [data-commerce-voie]');
+  if (regle) { tenter(seance, () => { seance.domaine = { ...seance.domaine!, tenue: tenueAuClic(seance.domaine!.tenue, regle.dataset) }; }); return true; }
   if (aOuvrir) { tenter(seance, () => {
     seance.ouvert = aOuvrir as typeof seance.ouvert;
     seance.aborde = null;

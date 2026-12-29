@@ -9,6 +9,7 @@ import type { IssueDeRencontre, RencontreClose } from '../../../src/hote/rencont
 import type { SemaineAPreparer } from '../../../src/hote/semaine';
 import { type JeuQuiRelitSesSauvegardes, avisDesRetraits } from '../../../src/hote/sauvegardes';
 import type { Stockage, avecLaMemoire } from '../../../src/lib/stockage';
+import type { TenueAuCommerce } from '../../../src/hote/commerce';
 import type { RosterDuJeu } from '../../../src/hote/roster';
 import { musique } from '../musique';
 import type { dessinsDeLaPage, installerLaPage } from '../page';
@@ -22,6 +23,7 @@ import { semaineAuJournal } from '../../../src/hote/bilanDeLaSemaine';
 import type { Jeu, Ligne, PanneauDeLHote } from '../../../src/hote/elements';
 import type { EcranDeLaCarte, EcranDeLaCarteOuvert } from '../ecranDeLaCarte';
 import type { monterLaGestion } from '../pageDeGestion';
+import type { PageDuDomaine } from '../partieDeGestion';
 import type { monterLeVoile } from '../voile';
 import type { monterLEcranDeScene } from '../ecranDeScene';
 import { fouilleDuTourJoue } from '../../../src/hote/gainsEnScene';
@@ -123,8 +125,10 @@ export interface EtatDeSeance {
   metiersVus?: readonly string[];
   /** Qui a parlé en dernier au groupe, et ce qu'il disait en dernier. */
   parole: { id: string; nom: string; dit: string } | null;
-  /** `lieuTenu` : une page du lieu où le groupe commande (`PLAQUES_DU_LIEU`) ; `roles` : ceux de la route qui se prépare ; `pistes` : l'affaire à suivre. */
-  ouvert: 'carte' | 'carnet' | 'compagnie' | 'roles' | 'lieuTenu' | 'pistes' | null;
+  /** `domaine` : une page du domaine du groupe (`domaine`) ; `roles` : ceux de la route qui se prépare ; `pistes` : l'affaire à suivre. */
+  ouvert: 'carte' | 'carnet' | 'compagnie' | 'roles' | 'domaine' | 'pistes' | null;
+  /** La page du domaine ouverte, et ce que le joueur y prépare. */
+  domaine: { page: PageDuDomaine; tenue: TenueAuCommerce } | null;
   /** Le membre du groupe que montre la page de sa compagnie. */
   membre: string | null;
   /** La troupe que le joueur y a choisie à sa place, et s'il a demandé de renvoyer ce membre. */
@@ -215,7 +219,7 @@ export function etatDeDepart({ campagne, projet, stockage, roster }: Campagne, l
   const bilanDu = !!reprise && tableEnLigne?.sorte === 'semaine' && etat.tourDeCampagne!.numero > 1;
   return {
     depart, reprise, retour, sortie, tableEnLigne, joueur, o, visite: null, bandeDeLaSemaine: new Map(), chemin: [], aborde: null, parole: null, sujet: null,
-    ouvert: null, membre: null, troupe: null, renvoyer: false, onglet: 'combat', deroule: '', regard: REGARD_NEUF,
+    ouvert: null, domaine: null, membre: null, troupe: null, renvoyer: false, onglet: 'combat', deroule: '', regard: REGARD_NEUF,
     enPlace: reprise && etat.scene ? joueur.lieu() : undefined, origine: null, origineDite: false, pret: null, enComposition: null,
     semaine: null, semainePassee: null, bilanDu, vecue: semaineAuJournal(etat, bilanDu), tourVecu: null, momentsLus: 0, depuis: 0, voyageDepuis: 0, routeDepuis: null,
     quartier: null, panneau: null, refus: null, journal: reprise ? journalRelu(o) : [], enVisite: [],

@@ -399,6 +399,28 @@ h3 + .gs-entrees { flex: none; max-height: none; }
 .gs-papier b { font: 500 max(16px, calc(28 * var(--u)))/1.1 "Grenze Gotisch", serif; }
 .gs-papier p { margin: calc(6 * var(--u)) 0 0; font: max(16px, calc(20 * var(--u)))/1.3 Alegreya, serif; }
 .gs-affiche > .gs-outils { justify-content: center; }
+/* le domaine du groupe : ses services, ceux qu'ils concernent debout, ce que le lieu en compte */
+.gs-domaine > header > .gs-services { grid-area: 3 / 1 / 4 / 3; margin-top: calc(14 * var(--u)); }
+.gs-ecran.gs-domaine > header > .gs-refus { grid-area: 4 / 1 / 5 / 3; }
+.gs-tenue { min-width: 0; min-height: 0; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: calc(20 * var(--u)); }
+.gs-tenue .gs-foule > .gs-pied > svg.figurine { width: min(250cqw / var(--ampleur), 62cqh / var(--stature)); }
+.gs-tenue .gs-foule > .gs-pied:nth-child(3n) { transform: translateY(-6%) scale(.94); }
+.gs-tenue .gs-foule > .gs-pied:nth-child(3n + 2) { scale: -1 1; }
+.gs-domaine .gs-note { padding: 0 calc(32 * var(--u)) calc(20 * var(--u)); color: var(--gs-os-2); }
+.gs-comptes-du-lieu { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: calc(16 * var(--u)); }
+.gs-comptes-du-lieu > div { padding: calc(14 * var(--u)) calc(18 * var(--u)); background: rgba(var(--gs-fond), .82); border-top: calc(3 * var(--u)) solid var(--gs-os-2); }
+.gs-comptes-du-lieu > :first-child { border-color: var(--gs-or); }
+.gs-comptes-du-lieu > div > b { font: 500 max(16px, calc(27 * var(--u)))/1.1 "Grenze Gotisch", serif; }
+.gs-comptes-du-lieu > div > em { float: right; margin-left: calc(10 * var(--u)); font: 700 max(16px, calc(24 * var(--u)))/1.15 "Alegreya Sans", sans-serif; color: var(--gs-or); }
+.gs-comptes-du-lieu small { display: block; }
+.gs-comptes-du-lieu .gs-mesure { margin-top: calc(6 * var(--u)); font-size: max(14px, calc(18 * var(--u))); }
+.gs-domaine .gs-modes { flex-wrap: wrap; }
+.gs-combien { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 calc(14 * var(--u)); padding: calc(10 * var(--u)) calc(32 * var(--u)) 0; }
+.gs-combien > .gs-curseur { display: contents; }
+.gs-combien > .gs-curseur > output { grid-area: 1 / 2; color: var(--gs-or); }
+.gs-combien > .gs-curseur > .reglette { grid-area: 2 / 1 / 3 / 3; width: auto; }
+.gs-combien > b { font: 500 max(16px, calc(24 * var(--u)))/1.2 Alegreya, serif; }
+.gs-corps > .mal { color: var(--gs-perte); }
 /* un écran étroit : la conversation prend toute sa largeur */
 @media (max-aspect-ratio: 13/9) {
   .gs-conversation { left: calc(270 * var(--u)); right: calc(40 * var(--u)); }
@@ -503,6 +525,20 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-vecu > .gs-suivi > div { columns: auto; }
   .grande-scene .gs-troupe { padding: calc(8 * var(--u)) calc(12 * var(--u)); }
   .gs-bande > .gs-rang { grid-template-rows: minmax(0, 1fr); grid-auto-rows: auto; }
+  /* du domaine, ceux qu'il concerne tiennent un bandeau qui défile, et ce que l'on y règle prend le reste */
+  .gs-ecran.gs-domaine { grid-template: auto calc(370 * var(--u)) minmax(0, 1fr) / minmax(0, 1fr); padding-bottom: 0; }
+  .gs-domaine > header > h1 { max-width: none; white-space: nowrap; }
+  .gs-domaine > header > .gs-services { grid-area: 4 / 1 / 5 / 3; overflow: auto hidden; scrollbar-width: none; }
+  .gs-ecran.gs-domaine > header > .gs-refus { grid-area: 5 / 1 / 6 / 3; }
+  .gs-domaine > header > p:not(.gs-refus) { max-width: none !important; }
+  .gs-services > .gs-modes { flex-wrap: nowrap; width: max-content; }
+  .gs-tenue { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  .gs-comptes-du-lieu { display: none; }
+  .gs-tenue > .gs-rang { display: flex; gap: calc(8 * var(--u)); justify-self: stretch; padding: 0; overflow: auto hidden; }
+  .grande-scene .gs-tenue .gs-compagnon { flex: 0 0 31%; }
+  .gs-tenue > .gs-troupes { display: flex; }
+  .gs-tenue :is(.gs-compagnon, .gs-troupe) > :is(b, small, span:not(.gs-pied, .gs-foule, .gs-mesure)) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gs-tenue .gs-foule > .gs-pied:nth-child(n + 4) { display: none; }
   .gs-libre > .gs-pied { display: none; }
   .gs-foule { margin-bottom: calc(4 * var(--u)); }
   .gs-fiche { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); }

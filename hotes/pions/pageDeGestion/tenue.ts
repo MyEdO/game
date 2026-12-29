@@ -14,7 +14,7 @@ import type { installerLaPage } from '../page';
 import { poserLeMenu, repriseDuMenu, type Menu, type OptionsTenues } from '../pause';
 import { ouvrirLaPauseDeScene, type PageDeLaPause } from '../pauseDeScene';
 import type { NouvelleDuCarnet } from './nouvelles';
-import type { PageDuLieu, Panneau, Vue, ZonesDuPanneau } from './vue';
+import type { Panneau, Vue, ZonesDuPanneau } from './vue';
 
 /** Le commerce montré. */
 export interface Negoce {
@@ -49,7 +49,6 @@ export interface Gestion {
   regler: (reglage: Appel) => void;
   negoce?: Negoce;
   /** La page du lieu ouverte, et ce qu'on y tient : elle se retrouve telle quelle après un jet. MyEdO/game#7672 */
-  pageDuLieu?: { nom: PageDuLieu; tenue: TenueAuCommerce };
   escale?: Panneau;
   bord: { postes: boolean; membre: string; station: boolean };
   /** La disposition du dernier trajet, bord, nuit ou bataille dessiné, dont l'écran garde son défilement. */

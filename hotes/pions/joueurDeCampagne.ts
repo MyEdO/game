@@ -14,7 +14,9 @@ import {
 } from './joueurDeCampagne/seance';
 import type { LancementDePartie } from '../../src/hote/joueurDeCampagne';
 import { dessinsDeLaPage, type installerLaPage } from './page';
+import { figurantDId } from '../../src/hote/figurants';
 import { combattantDeLEcran } from '../../src/hote/projection';
+import { catalogueDu } from '../../src/noyau';
 import { monterLaGestion } from './pageDeGestion';
 import { monterLeVoile } from './voile';
 import { monterLEcranDeScene } from './ecranDeScene';
@@ -42,7 +44,12 @@ function ouvrirLaSeance(jeu: Campagne, section: HTMLElement, lancement: Lancemen
   const controle = new AbortController();
   const vie = AbortSignal.any([jeu.page, controle.signal]);
   const tenue: Campagne & EtatDeSeance = { ...jeu, ...etatDeDepart(jeu, lancement, retour, sortie, tableEnLigne) };
-  const dessins = dessinsDeLaPage(() => etat(tenue), (id) => tenue.joueur.chef(id) ?? (combattantDeLEcran(etat(tenue), id) ? undefined : tenue.bandeDeLaSemaine.get(id)));
+  const figurants = new Map<string, ReturnType<typeof figurantDId>>();
+  const figurantDe = (id: string) => {
+    if (!figurants.has(id)) figurants.set(id, figurantDId(id, catalogueDu(etat(tenue))));
+    return figurants.get(id);
+  };
+  const dessins = dessinsDeLaPage(() => etat(tenue), (id) => tenue.joueur.chef(id) ?? figurantDe(id) ?? (combattantDeLEcran(etat(tenue), id) ? undefined : tenue.bandeDeLaSemaine.get(id)));
   const { afficher, brancher, combat } = monterLaGestion(section, dessins, vie, jeu.poser);
   const barre = document.createElement('header');
   section.prepend(barre);

@@ -18,6 +18,9 @@ export const COMMANDES = {
   quartiers: { touche: 'L', nom: 'Vos quartiers', usage: 'dans une campagne à la semaine, passer dans un quartier que vous tenez, sans y perdre la semaine' },
   interlude: { touche: 'R', nom: 'Rester au camp cette semaine', usage: 'dans une campagne à la semaine, passer la semaine au camp, chacun à ses affaires' },
   journee: { touche: 'N', nom: 'Passer la journée', usage: 'dans une campagne au jour, laisser passer un jour sur place' },
+  tenir: { touche: 'U', nom: 'Tenir le lieu', usage: 'commander les hommes, les travaux et les chefs du lieu où vous êtes' },
+  gouverner: { touche: 'Y', nom: 'Gouverner', usage: 'siéger au conseil de la ville où vous êtes' },
+  garder: { touche: 'O', nom: 'Prisonniers', usage: 'décider du sort de ceux que vous gardez, et reprendre les vôtres' },
   table: { touche: 'T', nom: 'Retour à la table', usage: 'en ligne, voir où en est chaque joueur' },
   menu: { touche: 'Échap', nom: 'Menu', usage: 'fermer ce qui est ouvert, puis ouvrir le menu' },
 } as const satisfies Readonly<Record<string, { touche: string; nom: string; usage: string }>>;
