@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { paquetDuJeu } from '../../../src/noyau';
 import { jouerUnAssaut } from '../../../src/hote/assaut.testkit';
+import { hydratePoste } from '../../../src/engine/items/postes';
 import { abriDuRempart } from '../../../src/noyau/monde/rempart.testkit';
 import { contenu, partie } from '../skeggi';
 
@@ -14,15 +15,17 @@ describe('la Fortification de la Dodvakt en combat', () => {
       .toEqual({ hauteurM: 2, auRempart: { blocked: false, cover: 'totale' }, dehors: { blocked: false, cover: 'none' }, seMonte: true });
   });
 
-  it('la bande du sterk l’assaille : la porte à forcer, la garnison derrière ses pieux', () => {
+  it('la bande du sterk l’assaille au bélier : la porte forcée, la garnison derrière ses pieux', () => {
     const assaut = jouerUnAssaut(partie, {
       lieu: lieuDeTest('stockade'),
       graine: 11,
       camps: ({ data }) => {
         const de = (faction: string) => data.compagnies!.filter((c) => c.faction === faction);
+        const [bande] = de('bande-du-sterk');
+        data.possessions = [...data.possessions ?? [], { nature: 'engin', uid: 'belier', ownerId: bande.reserve[0].heros.id, location: { kind: 'avec-son-proprietaire' }, items: [], exemplaire: hydratePoste({ engin: { id: 'belier-ade2' } }, 'belier-piece').item }];
         return [[...de('bande-du-sterk'), ...de('defricheurs-de-la-baie')], de('dodvakt').slice(0, 1)];
       },
     });
-    expect(assaut).toMatchObject({ scene: 'skeggi-enceinte', issue: expect.stringMatching(/^(porteForcee|victoire|defaite)$/) });
+    expect(assaut).toMatchObject({ scene: 'skeggi-enceinte', effectifs: [15, 4], issue: 'porteForcee' });
   }, 90_000);
 });

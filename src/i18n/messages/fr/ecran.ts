@@ -1981,7 +1981,7 @@ export const ecran = {
   'ecran.lieuTenu.noteDesConstructions': 'Le prix se paie d’avance ; un siège arrête le chantier.',
   'ecran.lieuTenu.aBatir': 'À bâtir',
   'ecran.lieuTenu.batir': 'Bâtir : {nom}',
-  'ecran.lieuTenu.sert.argent': 'Le commerce',
+  'ecran.lieuTenu.sert.bourse': 'Le commerce',
   'ecran.lieuTenu.sert.defense': 'La défense',
   'ecran.lieuTenu.sert.habitants': 'Les habitants',
   'ecran.lieuTenu.nABatir': '{n} à bâtir',

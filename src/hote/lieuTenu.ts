@@ -175,12 +175,12 @@ function lesConstructions(lieu: Lieu, { chantier, debout, offres }: Construction
     avecIcone(entite('chantier', t('ecran.lieuTenu.leChantier'), [ligne('sous', chantier?.nom ?? t('ecran.lieuTenu.sansChantier')),
       ...(chantier ? [jauge('avancement', t('ecran.lieuTenu.avancement'), [chantier.faits, chantier.jours]), puce('fin', t('ecran.lieuTenu.finiDans'), compte('jours', chantier.jours - chantier.faits))] : [])]), SERVICES.constructions),
     avecIcone(entite('debout', t('ecran.lieuTenu.debout'), [ligne('sous', compte('nBaties', debout.length)),
-      ...(revenu ? [puce('revenu', t('ecran.lieuTenu.revenuDesConstructions'), `${revenu > 0 ? '+' : '−'}${argent(revenu)}`)] : []), ...(vivres ? [puce('vivres', t('ecran.lieuTenu.vivresAuSiege'), compte('jours', vivres))] : []),
+      ...(revenu ? [puce('revenu', t('ecran.lieuTenu.revenuDesConstructions'), avecSigne(revenu, argent))] : []), ...(vivres ? [puce('vivres', t('ecran.lieuTenu.vivresAuSiege'), compte('jours', vivres))] : []),
       ...(puissance ? [puce('puissance', t('ecran.lieuTenu.puissance'), avecSigne(puissance))] : [])]), SERVICES.habitants),
   ];
   const pages = (sous: string, elements: Element[], note?: string) => ({ elements: scene, page: page(lieu.nom, t('ecran.lieuTenu.service.constructions'), sous, elements, note) });
   if (!offres) return pages(compte('nBaties', debout.length), debout.map((c) => avecIcone(entite(`bati/${c.id}`, c.nom, [ligne('sous', faitAuLieu(c))]), c.icone)));
-  const familles = (['argent', 'defense', 'habitants'] as const).map((sert) => ({ sert, siennes: offres.filter((o) => o.sert === sert) })).filter((f) => f.siennes.length > 0);
+  const familles = (['bourse', 'defense', 'habitants'] as const).map((sert) => ({ sert, siennes: offres.filter((o) => o.sert === sert) })).filter((f) => f.siennes.length > 0);
   const vue = familles.find((f) => choisi === `sert/${f.sert}`) ?? familles[0];
   return pages(t('ecran.lieuTenu.unChantier'), [
     ...familles.map(({ sert, siennes }) => entite(`sert/${sert}`, t(`ecran.lieuTenu.sert.${sert}`), [ligne('sous', t('ecran.lieuTenu.nABatir', { n: siennes.filter((o) => !debout.some((c) => c.id === o.id)).length }))])),
