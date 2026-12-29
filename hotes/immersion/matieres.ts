@@ -127,7 +127,7 @@ type Patine = 'bois' | 'pierre' | 'enduit' | 'toile';
 const PATINES: Readonly<Record<string, { profondeur: number; patine: Patine; images?: string; fond?: number; filDebout?: true }>> = {
   stone: { profondeur: 0.19, patine: 'pierre' }, brick: { profondeur: 0.16, patine: 'pierre' }, roof: { profondeur: 0.18, patine: 'pierre' },
   lime: { profondeur: 0.08, patine: 'pierre' }, fieldstone: { profondeur: 1.04, patine: 'pierre' }, clay: { profondeur: 0.88, patine: 'pierre' }, mortar: { profondeur: 0.9, patine: 'pierre' },
-  moellon: { profondeur: 1, patine: 'pierre', images: 'prop--pierre-atre' },
+  moellon: { profondeur: 0.6, patine: 'pierre', images: 'prop--pierre-atre' },
   ashlar: { profondeur: 0.4, patine: 'pierre', images: 'structure--mur-de-chateau' },
   platre: { profondeur: 0.12, patine: 'pierre', images: 'prop--albatre' }, torchis: { profondeur: 0.8, patine: 'enduit', images: 'prop--terre-battue', fond: 0xe8d3b6 }, planche: { profondeur: 0.6, patine: 'bois', images: 'terrain--plancher' },
   oak: { profondeur: 0.09, patine: 'bois', filDebout: true }, door: { profondeur: 0.11, patine: 'bois', filDebout: true }, ash: { profondeur: 0.84, patine: 'bois', filDebout: true }, worn: { profondeur: 0.8, patine: 'bois' },
@@ -162,7 +162,7 @@ async function matiereDuPrototype(nom: string, lire: ReturnType<typeof texturesS
     case 'glow':
       return new MeshBasicMaterial({ name: nom, vertexColors: true, side: DoubleSide });
     case 'iron':
-      return new MeshStandardMaterial({ name: nom, vertexColors: true, metalness: 0.67, roughness: 0.36, side: DoubleSide });
+      return Object.assign(fer(), { name: nom });
     case 'ivy':
       return Object.assign(lierre(), { name: nom });
     case 'lattice':
@@ -248,7 +248,7 @@ const SOUS_L_ENDUIT = `vec2 maille=vec2(mur.x/.27,mur.y/.05);
          terre=mix(osier,brique,smoothstep(.5,.54,grain(mur*.55+soil.y*.1+11.)+.3*(1.-smoothstep(.3,2.2,surLeSol))));`;
 const murEnRuine = (dessous = '') => `if(vUsure.z>.01) {
          float ruine=vUsure.z,plaques=grain(soil*.9+site.y*.7)*.6+grain(soil*3.7+site.y*2.9)*.4;
-         float couleM=dot(site,wallAxis),coule=grain(vec2(couleM*5.1,site.y*.42))*.6+grainNet(vec2(couleM*17.,site.y*.9),17.*pas)*.4;
+         float couleM=filDuMur,coule=grain(vec2(couleM*5.1,site.y*.42))*.6+grainNet(vec2(couleM*17.,site.y*.9),17.*pas)*.4;
          diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.52,.48,.42),ruine*.85*smoothstep(.42,.72,coule));
          diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.72,.69,.63),ruine*smoothstep(.5,.62,plaques)*.8);
          vec2 mur=vec2(couleM,site.y);
@@ -269,7 +269,7 @@ const DELABREMENT: Readonly<Record<Patine, string>> = {
          float serre=fwidth(fil.y),net=1.-smoothstep(.12,.5,serre);
          float veine=mix(.5,grain(fil),1.-smoothstep(.3,1.1,serre))*.55+mix(.5,grain(fil*vec2(2.3,2.7)+9.),net)*.45,plaques=grain(soil*1.1+site.y*.83)*.6+grain(soil*4.3+site.y*3.1)*.4;
          veine=smoothstep(.15,.85,veine);
-         float piece=grain(vec2(dot(site,wallAxis)*.11+site.y*.07,fibre.y*7.3));
+         float piece=grain(vec2(filDuMur*.11+site.y*.07,fibre.y*7.3));
          vec3 gris=mix(vec3(.165,.095,.048),vec3(.3,.205,.12),plaques)*(.1+2.5*lum)*(.12+1.6*veine)*(.5+.9*piece);
          diffuseColor.rgb=mix(diffuseColor.rgb,gris,ruine*(.86+.14*plaques));
          float fente=smoothstep(.3,.16,grain(vec2(fibre.x*1.7,fil.y*1.9)+3.))*smoothstep(.3,.55,grain(fibre*vec2(2.1,9.)))*(.25+.75*net);
@@ -281,7 +281,7 @@ const DELABREMENT: Readonly<Record<Patine, string>> = {
        }`,
   pierre: `diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.55,.15))*vec3(1.12,.86,.68),.62*vUsure.z);
        ${murEnRuine()}`,
-  enduit: `vec2 pan=vec2(dot(site,wallAxis),site.y);
+  enduit: `vec2 pan=vec2(filDuMur,site.y);
        float crasse=grain(pan*vec2(2.4,.8))*.46+grain(pan*vec2(8.,3.1))*.34+grainNet(pan*31.,31.*pas)*.2;
        diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.55,.15))*vec3(2.05,1.5,.93),.82*vUsure.z);
        float file=pan.x+.05*grain(pan*vec2(2.7,1.9))+.018*grain(pan*9.),ruissele=grain(vec2(file*3.1,pan.y*.21+7.))*.5+grain(vec2(file*11.,pan.y*.34))*.32+grainNet(vec2(file*31.,pan.y*.5),31.*pas)*.18;
@@ -378,6 +378,9 @@ function patina(m: MeshStandardMaterial, patine: Patine, { surface: arm, filDebo
         '#include <map_fragment>',
         `#include <map_fragment>
        vec2 soil=site.xz;
+       // Une normale lissée tourne d'un pixel à l'autre : le fil du mur suit alors l'axe de la ville le plus proche.
+       bool courbe=length(fwidth(wallAxis))*length(soil)>.5*length(fwidth(site));
+       float filDuMur=!courbe?dot(site,wallAxis):abs(wallAxis.x)>abs(wallAxis.z)?site.x:site.z;
        float surLeSol=site.y-altitudeDuSol(soil);
        float age=grain(soil*.52+site.y*.33)*.57+grain(soil*2.7+site.y*1.67)*.28+grain(soil*14.+site.y*7.)*.15;
        float lowWall=1.-smoothstep(-.4,.75+age*1.8,surLeSol);
@@ -392,12 +395,12 @@ function patina(m: MeshStandardMaterial, patine: Patine, { surface: arm, filDebo
        float plaque=grain(soil*.8+site.y*.9)*.5+grain(soil*2.9+site.y*2.3)*.32+grain(soil*13.)*.18;
        float mousse=vUsure.y*smoothstep(.7-.22*vUsure.y,.96-.22*vUsure.y,plaque);
        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.112,.058)*(.35+.7*age+3.*dot(diffuseColor.rgb,vec3(.33))),mousse*.72);
-       float leLong=${patine === 'toile' ? 'soil.x+soil.y' : 'dot(site,wallAxis)'};
+       float leLong=${patine === 'toile' ? 'soil.x+soil.y' : 'filDuMur'};
        float coulure=grain(vec2(leLong*2.7,site.y*.31))*.52+grain(vec2(leLong*9.,site.y*.9))*.2+age*.28;
        float suie=vUsure.x*(1.-.62*vUsure.z),noir=smoothstep(0.,.1,suie)*smoothstep(.87-.85*suie,1.17-.7*suie,coulure+.12);
        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.15,.143,.138)+vec3(.005),noir*.94);
        float creuse=0.;
-       float pas=length(fwidth(vec2(dot(site,wallAxis),site.y)));
+       float pas=length(fwidth(vec2(filDuMur,site.y)));
        vec2 fibre=vMapUv${filDebout ? '.yx' : ''};
        ${DELABREMENT[patine]}
        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.06,.041,.025)*(.6+.8*grain(soil*7.+site.y*5.)),.9*vUsure.z*(1.-smoothstep(.12,.75,surLeSol+.5*(plaque-.4))));`,
@@ -437,6 +440,18 @@ function patina(m: MeshStandardMaterial, patine: Patine, { surface: arm, filDebo
         );
     }
   };
+}
+
+/** Le fer : poli où sa teinte est claire, noirci et mat où elle est sombre. */
+function fer(): MeshStandardMaterial {
+  const m = new MeshStandardMaterial({ vertexColors: true, metalness: 0.67, roughness: 0.36, side: DoubleSide });
+  m.customProgramCacheKey = () => 'fer';
+  m.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n float poli=smoothstep(.035,.2,dot(vColor.rgb,vec3(.3,.59,.11)));roughnessFactor=mix(.88,roughnessFactor,poli);')
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor*=mix(.4,1.,poli);');
+  };
+  return m;
 }
 
 /** Le verre peint d'un vitrail, tracé dans ses UV en largeurs de baie : une lancette au-dessus de zéro, ses médaillons dorés sous une

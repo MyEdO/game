@@ -12,7 +12,7 @@ import { battantDePorte } from '../bati/charniere';
 import { CHENE, MAIN_COURANTE, NOYAU } from '../bati/escalierEnBois';
 import { escaliersEnRuine } from '../bati/escaliersEnRuine';
 import type { Delabrement } from '../bati/fenetresEnRuine';
-import { panEnRuine, plancherEnRuine } from '../bati/plafondsEnRuine';
+import { panEnRuine, plancherEnRuine, soliver } from '../bati/plafondsEnRuine';
 import type { PorteDuBati } from '../bati/portesDuBati';
 import { RAYON_DE_L_OEIL_M } from '../relief';
 import { vantailDerobe } from './porteDerobee';
@@ -44,8 +44,8 @@ interface Revetement { mat: string; teinte: number; pas: readonly [number, numbe
 const PLANCHER_DE_BOIS: Revetement = { mat: 'worn', teinte: 0xb28b62, pas: [2.8, 2.8] };
 /** Des pierres d’appareil posées à plat, en larges dalles. */
 export const SOL_DE_PIERRE: Revetement = { mat: 'ashlar', teinte: 0xddd4c2, pas: [3.2, 3.2] };
-/** Les dalles d'une cave, brutes et noircies d'humidité. */
-const SOL_DE_CAVE: Revetement = { mat: 'stone', teinte: 0x857c70, pas: [2.4, 2.4] };
+/** Les dalles d'une cave, noircies d'humidité. */
+const SOL_DE_CAVE: Revetement = { ...SOL_DE_PIERRE, teinte: 0x857c70 };
 const ECART_DES_BALUSTRES_M = 0.24;
 /** Le jour (m) entre la tête d'une cloison et le plancher qui la couvre. */
 const JOUR_DE_TETE_M = 0.02;
@@ -311,7 +311,11 @@ export function batirLeDedans(a: AtelierDeBati, plan: PlanDuBatiment, emprise: s
       plancherPerce(a, contour, sol, [], SOL_DE_CAVE);
       if (voutee) voute(a, { contour, sol, plafond }, autour, percent, PAREMENTS.stone.teinte);
       else {
-        plancherPerce(a, contour, plafond - 0.14, percent);
+        if (delabrement) plancherEnRuine(a, contour, plafond - 0.14 + SOUS_FACE_M, SOUS_FACE_M, percent, [], graineDe(contour[0], sol), true);
+        else {
+          plancherPerce(a, contour, plafond - 0.14, percent);
+          soliver(a, contour, plafond - 0.14, percent);
+        }
         revetirLaCave(a, { contour, sol, plafond }, autour, plafond - 0.14, PAREMENTS.stone.teinte);
       }
     }

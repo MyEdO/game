@@ -744546,11 +744546,11 @@
       },
       {
        "type": "lanterne",
+       "modele": "cage",
        "cote": 2,
        "x": 0.49,
        "y": 2.5,
-       "z": 0.1,
-       "modele": "cage"
+       "z": 0.1
       }
      ]
     },
@@ -744917,27 +744917,27 @@
       },
       {
        "type": "lanterne",
+       "modele": "cage",
        "cote": 2,
        "x": -6.65,
        "y": 2.6,
-       "z": 0.1,
-       "modele": "cage"
+       "z": 0.1
       },
       {
        "type": "lanterne",
+       "modele": "cage",
        "cote": 2,
        "x": 0.53,
        "y": 2.6,
-       "z": 0.1,
-       "modele": "cage"
+       "z": 0.1
       },
       {
        "type": "lanterne",
+       "modele": "cage",
        "cote": 2,
        "x": 7.71,
        "y": 2.7,
-       "z": 0.1,
-       "modele": "cage"
+       "z": 0.1
       }
      ]
     },
@@ -745168,11 +745168,11 @@
       },
       {
        "type": "lanterne",
+       "modele": "cage",
        "cote": 1,
        "x": 1.07,
        "y": 2.5,
-       "z": 0.1,
-       "modele": "cage"
+       "z": 0.1
       }
      ]
     },
@@ -745492,11 +745492,11 @@
       },
       {
        "type": "lanterne",
+       "modele": "cage",
        "cote": 4,
        "x": 0.17,
        "y": 2.5,
-       "z": 0.1,
-       "modele": "cage"
+       "z": 0.1
       }
      ]
     },
@@ -745938,11 +745938,11 @@
       },
       {
        "type": "lanterne",
+       "modele": "cage",
        "cote": 0,
        "x": 1.04,
        "y": 2.5,
-       "z": 0.1,
-       "modele": "cage"
+       "z": 0.1
       }
      ]
     },
@@ -760052,21 +760052,6 @@
       "id": "couchettes-de-paille"
      },
      "biaisDeg": -20.97
-    },
-    {
-     "id": "remouleurs-t-pile-de-sacs-4",
-     "pos": {
-      "x": -56.536,
-      "y": -270.568
-     },
-     "z": 2,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "pile-de-sacs"
-     },
-     "biaisDeg": -20.97,
-     "sur": "remouleurs-t-lit-de-camp-1"
     },
     {
      "id": "remouleurs-t-caisse-2",

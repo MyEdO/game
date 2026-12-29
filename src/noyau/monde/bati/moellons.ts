@@ -11,8 +11,8 @@ const MOTIF_M = 1;
 
 /** Le flanc `c` d'une pierre de la teinte `ton`, entre les coins de son `fond` et ceux de son `nez`. */
 function flanc(a: AtelierDeBati, fond: readonly PointDeBati[], nez: readonly PointDeBati[], c: number, ton: number, [du, dv]: UvDeBati) {
-  const d = (c + 1) % 4, epais = Math.hypot(...nez[c].map((v, k) => v - fond[c][k]));
-  a.face('moellon', patine(ton, 0.86), [fond[c], fond[d], nez[d], nez[c]], 0.08, epais / MOTIF_M / 2, du, dv);
+  const d = (c + 1) % 4, motifs = (p: PointDeBati, q: PointDeBati) => Math.hypot(...p.map((v, k) => v - q[k])) / MOTIF_M;
+  a.face('moellon', patine(ton, 0.86), [fond[c], fond[d], nez[d], nez[c]], motifs(fond[c], fond[d]), motifs(fond[c], nez[c]), du, dv);
 }
 
 /** Pose une pierre seule, du `fond` au `nez`, quatre coins chacun, à la teinte `ton` ; `[du, dv]` décale son motif. */

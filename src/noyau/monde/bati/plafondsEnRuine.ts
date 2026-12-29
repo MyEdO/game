@@ -61,6 +61,8 @@ export function panEnRuine(atelier: AtelierDeBati, degre: Degre, graine: number,
 
 /** La largeur (m) d'une lame et le jour qu'elle laisse à sa voisine, la longueur d'un bout de lame et ce dont il gauchit au plus, l'écart (m) de deux solives et leurs côtés : ce qu'on y ajoute au hasard en second. */
 const LAME_M = [0.15, 0.13], JOUR_M = [0.006, 0.022], LONGUEUR_M = [0.9, 1.7], GAUCHI_M = 0.045, ENTRE_SOLIVES_M = [0.62, 0.3], SOLIVE_M = { haut: 0.15, large: 0.1 };
+/** L'écart (m) des solives d'une maison saine et leur teinte. */
+const ENTRE_SOLIVES_SAINES_M = 0.8, CHENE_DE_SOLIVE = 0x6b4a30;
 const tirer = ([m, d]: readonly number[], de: () => number) => m + d * de();
 /** Ce que le tour convexe `tour` garde entre `bas` et `haut` de sa coordonnée `rang`. */
 const bande = (tour: number[][], rang: 0 | 1, bas: number, haut: number) => {
@@ -69,14 +71,36 @@ const bande = (tour: number[][], rang: 0 | 1, bas: number, haut: number) => {
 };
 /** La part de sa teinte que garde une lame, dessus puis dessous, et une solive. */
 const TEINTES = { dessus: [0.3, 0.5], dessous: [0.16, 0.34], solive: [0.2, 0.2] };
+/** Une solive de `p` à `q`, à la cote `axe` au fil de sa longueur, dans le `mur` et hors des `cages` (repère courant). */
+function poserUneSolive(atelier: AtelierDeBati, mur: readonly Point[], cages: readonly (readonly Point[])[], p: Point, q: Point, axe: (t: number) => number, large: number, teinte: number, mat: string) {
+  let bouts = cordesDuContour(mur, p, q).map(([t0, t1]) => [t0, t1]);
+  for (const cage of cages) for (const [c0, c1] of cordesDuContour(cage, p, q)) bouts = bouts.flatMap(([t0, t1]) => [[t0, min(t1, c0)], [max(t0, c1), t1]]).filter(([t0, t1]) => t1 - t0 > 0.01);
+  const au = (t: number): PointDeBati => [p.x + t * (q.x - p.x), axe(t), p.y + t * (q.y - p.y)];
+  for (const [t0, t1] of bouts) atelier.rod(au(t0), au(t1), SOLIVE_M.haut, large, teinte, mat);
+}
+
+/** Les solives d'une maison saine, en travers du plus long côté du plancher `contour`, sous sa face basse de cote `y`, hors de ses `tremies`. */
+export function soliver(atelier: AtelierDeBati, contour: readonly Point[], y: number, tremies: readonly (readonly Point[])[]) {
+  const cotes = contour.map((a, i) => { const b = contour[(i + 1) % contour.length]; return { a, x: b.x - a.x, y: b.y - a.y, l: hypot(b.x - a.x, b.y - a.y) }; });
+  const { a, x, y: z, l } = cotes.reduce((m, c) => (c.l > m.l ? c : m)), [ux, uy] = [x / l, z / l];
+  const enPoints = (c: readonly Point[]) => c.map((p) => ({ x: (p.x - a.x) * ux + (p.y - a.y) * uy, y: (p.y - a.y) * ux - (p.x - a.x) * uy }));
+  const mur = enPoints(contour), cages = tremies.map(enPoints), [us, vs] = [mur.map((p) => p.x), mur.map((p) => p.y)], [u0, u1, v0, v1] = [min(...us), max(...us), min(...vs), max(...vs)];
+  const n = max(1, round((u1 - u0) / ENTRE_SOLIVES_SAINES_M));
+  atelier.base(a.x, a.y, Math.atan2(uy, ux));
+  for (let i = 0; i < n; i++) {
+    const u = u0 + ((i + 0.5) * (u1 - u0)) / n;
+    poserUneSolive(atelier, mur, cages, { x: u, y: v0 }, { x: u, y: v1 }, () => y - SOLIVE_M.haut * 0.4, SOLIVE_M.large, CHENE_DE_SOLIVE, 'oak');
+  }
+}
+
 /** Le plancher `contour` d'une maison délabrée à la cote `y`, moins ses `tremies` et ses `trous` : des bouts de lames dépareillés et gauchis dessus et, s'il est épais, d'autres
- *  dessous, sur des solives tordues qui passent devant les trous et s'arrêtent aux trémies. */
-export function plancherEnRuine(atelier: AtelierDeBati, contour: readonly Point[], y: number, epaisseur: number, tremies: readonly Point[][], trous: readonly Point[][], graine: number) {
+ *  dessous, sur des solives tordues qui passent devant les trous et s'arrêtent aux trémies ; d'un `plafond`, le dessous seul. */
+export function plancherEnRuine(atelier: AtelierDeBati, contour: readonly Point[], y: number, epaisseur: number, tremies: readonly Point[][], trous: readonly Point[][], graine: number, plafond = false) {
   const de = seedStream(hash32('lames', graine)), tire = (t: readonly number[]) => tirer(t, de), [a, b] = contour, l = hypot(b.x - a.x, b.y - a.y), [ux, uy] = [(b.x - a.x) / l, (b.y - a.y) / l];
   const local = (p: Point): [number, number] => [(p.x - a.x) * ux + (p.y - a.y) * uy, (p.y - a.y) * ux - (p.x - a.x) * uy], enPoints = (c: readonly Point[]) => c.map(local).map(([x, z]) => ({ x, y: z }));
   const tour = contour.map(local), [us, vs] = [tour.map(([u]) => u), tour.map(([, v]) => v)], perces = [...tremies, ...trous].map(enPoints), rangs = earcut(tour.flat());
   atelier.base(a.x, a.y, Math.atan2(uy, ux));
-  const faces = [{ cote: y, teintes: TEINTES.dessus, creux: 0.006, dessus: true }, ...(epaisseur ? [{ cote: y - epaisseur, teintes: TEINTES.dessous, creux: 0.024, dessus: false }] : [])];
+  const faces = [...(plafond ? [] : [{ cote: y, teintes: TEINTES.dessus, creux: 0.006, dessus: true }]), ...(epaisseur ? [{ cote: y - epaisseur, teintes: TEINTES.dessous, creux: 0.024, dessus: false }] : [])];
   for (const { cote, teintes, creux, dessus } of faces) for (let v = min(...vs); v < max(...vs);) {
     const large = tire(LAME_M);
     for (let u = min(...us), bout = 0; u < max(...us); u += bout) {
@@ -96,10 +120,7 @@ export function plancherEnRuine(atelier: AtelierDeBati, contour: readonly Point[
   const mur = enPoints(contour), cages = tremies.map(enPoints);
   for (let u = min(...us) + 0.3 * de(); u < max(...us); u += tire(ENTRE_SOLIVES_M)) {
     const [p, q] = [{ x: u, y: min(...vs) }, { x: u + 0.12 * (de() - 0.5), y: max(...vs) }], bas = y - epaisseur - SOLIVE_M.haut * (0.32 + 0.2 * de()), penche = 0.05 * (de() - 0.5), teinte = patine(PLANCHE, tire(TEINTES.solive));
-    let bouts = cordesDuContour(mur, p, q).map(([t0, t1]) => [t0, t1]);
-    for (const cage of cages) for (const [c0, c1] of cordesDuContour(cage, p, q)) bouts = bouts.flatMap(([t0, t1]) => [[t0, min(t1, c0)], [max(t0, c1), t1]]).filter(([t0, t1]) => t1 - t0 > 0.01);
-    const au = (t: number): PointDeBati => [p.x + t * (q.x - p.x), bas + penche * (t - 0.5), p.y + t * (q.y - p.y)];
-    for (const [t0, t1] of bouts) atelier.rod(au(t0), au(t1), SOLIVE_M.haut, SOLIVE_M.large * (0.8 + 0.5 * de()), teinte, 'worn');
+    poserUneSolive(atelier, mur, cages, p, q, (t) => bas + penche * (t - 0.5), SOLIVE_M.large * (0.8 + 0.5 * de()), teinte, 'worn');
   }
 }
 

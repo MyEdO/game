@@ -10,7 +10,7 @@ import { atelierDeBati, BRIS, estUneVitre, FENTE, PERCEE, PLAIE, type AtelierDeB
 import { NB_PANS_CINTRE } from './charniere';
 import { escalierEnBois, moitiesDeLaTremie, tremie } from './escalierEnBois';
 import { coteDuPalier, type EscalierDeTour, type EscalierDuBati } from './escaliersDuBati';
-import { plancherEnRuine, sousPenteEnRuine, trousDuPlancher } from './plafondsEnRuine';
+import { plancherEnRuine, soliver, sousPenteEnRuine, trousDuPlancher } from './plafondsEnRuine';
 import { couleur, type NiveauDeFacade, type Plan } from './lot';
 import { enTerrasse, type MaisonMarchande } from './comble';
 import { panDeBois } from './maison';
@@ -315,6 +315,7 @@ function interieur(a: AtelierDeBati, e: Emprise3, maison: MaisonMarchande, escal
       if (ruine) plancherEnRuine(a, contour, y, etage ? SOUS_FACE_M : 0, trous, ruine.trous?.contours ?? [], hash32(e.id, etage));
       else for (const cote of etage ? [y, y - SOUS_FACE_M] : [y])
         plancherPerce(a, contour, cote, trous, pierre ? SOL_DE_PIERRE : undefined);
+      if (etage && !pierre && !ruine) soliver(a, contour, y - SOUS_FACE_M, trous);
       ruine?.trous?.habiller(a, y, SOUS_FACE_M);
       if (tranche && etage > 0) raccord(a, planAuNiveau(e, etage - 1), planAuNiveau(e, etage), y, couverture(etage - 1), trous);
       continue;
