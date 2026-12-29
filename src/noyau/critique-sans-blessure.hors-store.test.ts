@@ -24,7 +24,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * Le Critique ne dépend pas de la perte de Blessures : LDB 13 l.183, LDB 13 l.161 (dépassement) ; AA 07 l.25, MDG 13 l.656,
+ * Le Critique ne dépend pas de la perte de Blessures : LDB 13 l.183, LDB 13 l.161 (dépassement) ; AA 07 l.25, MDG 13 l.654,
  * MDG 12 l.234, AA 10 l.114. Un aiguillage par type de cible (Structure, coque, personnage), comme
  * `applyCriticalToTarget`.
  */
@@ -57,7 +57,7 @@ function bordeeSur(cible: Combatant, graine: number) {
 
 describe('Critique d’une coque, à 0 Blessure comme blindée', () => {
 
-  it('RICOCHE : double réussi sur une coque BE 20, 0 Blessure → le Critique de navire est subi (MDG 13 l.656)', () => {
+  it('RICOCHE : double réussi sur une coque BE 20, 0 Blessure → le Critique de navire est subi (MDG 13 l.654)', () => {
     const { apres } = bordeeSur(coque(200), 7);
     expect(apres.wounds.current).toBe(90);
     expect(apres.criticalWounds).toBe(1);

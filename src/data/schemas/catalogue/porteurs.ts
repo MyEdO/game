@@ -70,7 +70,7 @@ export function genresDeLaCreature(creature: Pick<EntreeDuDataset<'creatures'>, 
   return genres;
 }
 
-/** La fiche `id` est-elle une des `creatures`, ou une créature de leur genre ? ZI 13 l.762 */
+/** La fiche `id` est-elle une des `creatures`, ou une créature de leur genre ? ZI 13 l.760 */
 export function estUneDesCreatures(id: string | undefined, creatures: readonly string[], cat: Catalogue): boolean {
   const creature = entreeDe('creatures', id, cat);
   return !!creature && [creature, ...genresDeLaCreature(creature, cat)].some((e) => creatures.includes(e.id));
@@ -139,7 +139,7 @@ type ProfilARecolter = Pick<EntreeDuDataset<'creatures'>, 'genre' | 'named' | 'h
 
 /** La rareté de récolte de `creature` : la sienne, sinon celle du plus proche de ses genres qui en dit une, « Unique » pour
  *  un individu nommé ; `null` quand elle, ou ce genre, ne se récolte pas ; `undefined` quand rien ne le dit.
- *  ZI 13 l.286, l.319-385 ; MyEdO/game#738 */
+ *  ZI 13 l.286, l.317-383 ; MyEdO/game#738 */
 export function rareteDeLaCreature(creature: ProfilARecolter, cat: Catalogue): z.infer<typeof harvestRaritySchema> | null | undefined {
   if (creature.harvest) return creature.harvest.rarity;
   for (const e of [creature, ...genresDeLaCreature(creature, cat)]) {

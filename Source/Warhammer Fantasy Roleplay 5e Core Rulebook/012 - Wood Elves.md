@@ -12,7 +12,7 @@ The elves of the Laurelorn are more consistent than the wild Asrai and even hono
 
 Marrisith's envoys reveal little of their purpose, and strike the Reikland's human inhabitants as uncanny, though they tend to be more approachable than the Asrai.
 
-# **Opinions**
+## **Opinions**
 
 #### **On Reiklander Humans…**
 
@@ -56,11 +56,11 @@ Elves use their forename and an epithet translated into Reikspiel when travellin
 
 **Hair colour:** Birch Silver, Ash Blond, Rose Gold, Honey Blond, Brown, Mahogany Brown, Dark Brown, Sienna, Ebony, Blue-Black
 
-#### **Fluent Languages**
+### **Fluent Languages**
 
 Take six Advances (+30) in both the Language (Elthárin) and Language (Reikspiel) Skills.
 
-#### **Starting Skills**
+### **Starting Skills**
 
 Add one Advance (+5) to any five of the following Skills:
 
@@ -70,15 +70,15 @@ Athletics, Climb, Endurance, Entertain (Sing), Intimidate, Melee (Basic), Outdoo
 
 *Acute Sense (Sight)*, *Hardy* or *Second Sight*, *Night Vision*, *Read/Write* or *Very Resilient*, *Rover*
 
-#### **Fate**
+### **Fate**
 
 Wood elf Characters rarely draw the eye of destiny, starting with 1 Fate.
 
-#### **Fortune**
+### **Fortune**
 
 Wood elves rely on their own faculties more than luck, starting with 2 Fortune.
 
-#### **Movement**
+### **Movement**
 
 Wood elf Characters are especially fast, with a Movement rating of 5.
 

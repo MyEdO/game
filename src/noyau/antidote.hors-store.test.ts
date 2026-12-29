@@ -2,7 +2,7 @@
  * L'ANTIDOTE D'UN POISON : une dose versée dans un solvant en fait l'antidote de ce poison (`verserLaDose`), que l'acte de
  * soin `remede` administre : il lève tout effet que ce poison a posé, différé compris, sur la voie retenue de son Test, en
  * combat comme hors combat.
- * Poisons et solvant de fixture. ZI 13 l.520, l.549-551 ; CRB 040 l.5
+ * Poisons et solvant de fixture. ZI 13 l.518, l.547-549 ; CRB 040 l.5
  */
 import { imposerAuSoin, lancerLeSoin, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { describe, expect, it } from 'vitest';
@@ -118,7 +118,7 @@ describe('estUnPoison : un Test à menace de poison, au boire, sur la lame ou di
   });
 });
 
-describe('verserLaDose (ZI 13 l.549)', () => {
+describe('verserLaDose (ZI 13 l.547)', () => {
   it('offre chaque dose portée ; la dose et le solvant partent, l’antidote de ce poison naît', () => {
     const banc = bancDe(heros(porte(SOLVANT, 's'), porte(POISON, 'p'), porte(EAU, 'e'), porte(ENDUIT, 'l')));
     const verser = gestesDeLObjet(banc.getState(), 'h', 's')!.verser!;

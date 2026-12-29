@@ -19,10 +19,10 @@ Le profil du personnage de Matthias, toujours vigilant, se trouve à la page 34.
 
 La Garde et différents gardiens circulent dans tout le théâtre, et patrouillent aussi à l'extérieur. La Comtesse est sur place, et tous sont désireux de l'impressionner.
 
-|   | GARDE DE NULN (ARGENT 1) |    |    |    |    |    |     |     |    |     |    |  |  |  |
-|---|--------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| M | CC                       | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-| 4 | 31                       | 31 | 33 | 41 | 36 | 30 | 34  | 38  | 28 | 30  | 17 |  |  |  |
+|   | GARDE DE NULN (ARGENT 1) |    |    |    |    |    |     |     |    |     |    |
+|---|--------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                       | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 31                       | 31 | 33 | 41 | 36 | 30 | 34  | 38  | 28 | 30  | 17 |
 
 **Talents :** Coude-à-Coude
 
@@ -56,9 +56,9 @@ Ajoutez les Traits, Compétences ou Talents appropriés si vous pensez que des p
 
 #### SPECTATEURS (ARGENT 3)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|
-| 4 | 28 | 25 | 28 | 31 | 33 | 32 | 37  | 43  | 30 | 39  | 11 |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 28 | 25 | 28 | 31 | 33 | 32 | 37  | 43  | 30 | 39  | 11 |
 
 **Traits :** Arme (Poings) +2
 

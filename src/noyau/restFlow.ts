@@ -17,7 +17,7 @@
  *  - Récupération (LDB 18 l.296) : Résistance +20 après « une bonne nuit de sommeil » → DR+BE PB,
  *    + BE/jour inconditionnel — le canon ne module PAS la récupération par la qualité du lit ;
  *  - Prix et chambres : LDB 66 l.12-16, l.28 (`CHAMBRES`, `prixDuCouchage`) ; qualité : `QUALITE_DU_REPOS` (LDB 66 l.5) ;
- *  - Couchages d'un établissement : ACE 04 l.247 (`PendingRest.couchages`) ;
+ *  - Couchages d'un établissement : ACE 04 l.246 (`PendingRest.couchages`) ;
  *  - Dehors : le Test du camp de chaque campeur (LDB 09 l.554, `etapesDuCampDuGroupe`), puis l'Exposition (LDB 18 l.326-334 —
  *    engine/exposure) selon `expositionDeLaNuit` (combat/meteo) ;
  *  - Faim (LDB 18 l.337-343) : un héros sans pitance ne récupère pas (engine/provisions).
@@ -263,7 +263,7 @@ import { type FragmentDeTables, type PartDeTable } from './tablesPosees';
 /** Libellé de la Compétence lancée, lu à la DONNÉE par id STABLE — jamais un littéral au call-site (#1341). */
 const SKILL_RESISTANCE = (cat: Catalogue): string => refLabel('skills', { id: 'resistance' }, undefined, cat);
 
-/** LDB 18 l.296 ; MSRC 16 l.101 ; CRB 021 l.203 */
+/** LDB 18 l.296 ; MSRC 16 l.95 ; CRB 021 l.203 */
 interface PasDeNuit { debut: number; fin: number; minuit: boolean }
 
 /** CRB 038 l.13. Récupération en fin de jour : résoudre la journée avant les heures qui restent jusqu’à l’aube. */
@@ -311,7 +311,7 @@ export function sleepParty(
 }
 
 /** Le repos s'arrête à la minute où la réserve de la coque s'épuise (`reposSansReserve`).
- *  LDB 18 l.296 ; MSRC 16 l.101 ; CRB 021 l.203 ; LDB 16 l.76, l.105 ; DPG 30 l.117 ; #4855 */
+ *  LDB 18 l.296 ; MSRC 16 l.95 ; CRB 021 l.203 ; LDB 16 l.76, l.105 ; DPG 30 l.117 ; #4855 */
 function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): void {
   if (get().battle || get().partyWiped) return;
   const n = reprise.nuits;
@@ -715,7 +715,7 @@ export function deferredUpkeepSteps(
       steps.push(etapeDuRisque(id, h.id, t, cat));
       continue;
     }
-    // MSRC 16 l.140 ; LDB 20 l.176
+    // MSRC 16 l.134 ; LDB 20 l.176
     if (t.tirage) {
       pousseSi(steps, tableStep({ id, kind: t.kind, label: dataLabel(t.label), icon: UPKEEP_STEP_ICON[t.kind],
         actorId: h.id, table: { tableId: tableDeLocalisation(t.tirage.forme, cat) }, stake: stakeRef('nuit', t.kind, undefined, cat), meta: { ...t.meta, day: t.day } as CascadeStepMeta }));
@@ -1195,7 +1195,7 @@ export function noteDAubergeCouverte(s: Pick<Jeu, 'pendingRest'> & EtatDesRangs,
 }
 
 /** Les risques d'exposition des couchages que prend un dormeur réglé `cfg` : le `risque` de chaque couchage pris
- *  (ACE 04 l.247), le repas sans risque propre exposant à la Courante galopante de la qualité (LDB 66 l.5). PUR. */
+ *  (ACE 04 l.246), le repas sans risque propre exposant à la Courante galopante de la qualité (LDB 66 l.5). PUR. */
 export function risquesDesCouchages(p: Pick<PendingRest, 'couchages' | 'quality'>, cfg: PendingRest['perHero'][string]): { maladie: string; pourcent: number }[] {
   const couchage = cfg.lodging === 'commune' ? 'commune' : lireLaChambre(cfg.lodging)?.couchage;
   // Le repas est résolu en premier pour conserver l'ordre des tirages.
@@ -1222,7 +1222,7 @@ export function offresDeLaNuit(p: Pick<PendingRest, 'couchages' | 'quality'>, ca
 }
 
 /** Les Contractions qu'une pitance et un couchage réglés `cfg` font devoir au héros `h` le jour `jour` : chaque risque de
- *  ses couchages (`risquesDesCouchages`) dont la maladie lui est due. LDB 66 l.5 ; ACE 04 l.247 */
+ *  ses couchages (`risquesDesCouchages`) dont la maladie lui est due. LDB 66 l.5 ; ACE 04 l.246 */
 export function contagionsDesCouchages(
   p: Pick<PendingRest, 'couchages' | 'quality'>, cfg: PendingRest['perHero'][string], h: Combatant, jour: number,
   cat: Catalogue = catalogueDuProcessus(),
@@ -1255,7 +1255,7 @@ function dormir(get: Get, set: Set): void {
   if (toBrass(cost) > 0) payFromGroup(get, set, cost, { motif: 'trainDeVie', beneficiaires: partsDuRepos(p, s.party, s.catalogue) });
 
   // 2. Pitance AVANT la nuit (un héros nourri n'est plus affamé). Chaque couchage pris expose au risque de son
-  //    établissement (`risquesDesCouchages`, ACE 04 l.247), le repas sans risque propre à celui de sa qualité
+  //    établissement (`risquesDesCouchages`, ACE 04 l.246), le repas sans risque propre à celui de sa qualité
   //    (`QUALITE_DU_REPOS`, LDB 66 l.5) — Test DIFFÉRÉ en étape de cascade.
   //    `party` est relu APRÈS le débit : `payFromGroup` remplace les objets héros des bourses ponctionnées,
   //    et `feedFromMeal` mute EN PLACE — nourrir un objet héros périmé laisserait le dormeur affamé.
@@ -1605,7 +1605,7 @@ export const TABLES = {
       if (row.result!.success) return {};
       const opsEchec = row.meta?.opsEchec ?? [];
       // L'issue du Test (DR négatif de l'échec) → alimente `rollTable{drAjoute}` (Vers de carie : « ajoutez le
-      // nombre de DR négatifs », MSRC 16 l.90) et les échelles `parDR` de ces ops.
+      // nombre de DR négatifs », MSRC 16 l.84) et les échelles `parDR` de ces ops.
       // L'ORIGINE du symptôme (sa maladie, ou l'objet qui l'octroie) est l'entité SOURCE de ce qu'il inflige : tout effet
       // actif posé par ces ops (Trait octroyé, État durable) porte son ancrage de règle, donc sa fiche à l'écran.
       return { applique: opsDeLaSource(get, set, hero, opsEchec, row.meta?.source, { issue: issueDeTest(row.result!, { requis: 0 }, get().catalogue) }) };
@@ -1617,7 +1617,7 @@ export const TABLES = {
       const { applique, perte } = compterLaPerteLocalisee(hero, source.id, issue, Number(row.meta?.be ?? 0), get().catalogue);
       return { applique: perte ? [...applique, ...opsDeLaSource(get, set, hero, perte.ops, source, { location: perte.localisation, issue })] : applique };
     }),
-    // MSRC 16 l.140 ; LDB 20 l.176 ; CRB 039 l.179
+    // MSRC 16 l.134 ; LDB 20 l.176 ; CRB 039 l.179
     'localisation-de-maladie': (get, set, step, hero) => {
       const rangee = step.table?.result?.id;
       if (!hero || !rangee) return;

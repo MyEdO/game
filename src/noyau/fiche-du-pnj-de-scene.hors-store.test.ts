@@ -218,7 +218,7 @@ describe('la prêtresse que sa Colère laisse Inconsciente', () => {
     expect(journal()).toContain(COLERE.chatiment);
   }
 
-  it('Inconsciente à 0 Blessure, elle reste en scène et au registre ; une nuit plus tard, ses Blessures la réveillent (LDB 40 l.75 ; LDB 18 l.15)', () => {
+  it('Inconsciente à 0 Blessure, elle reste en scène et au registre ; une nuit plus tard, ses Blessures la réveillent (LDB 40 l.72 ; LDB 18 l.15)', () => {
     chatiee();
     expect(s().scene!.entities.map((e) => e.id)).toEqual(['start', 'soeur', 'brute']);
     expect(soeur().wounds.current).toBe(0);

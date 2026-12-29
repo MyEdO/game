@@ -41,15 +41,15 @@ export const statutDesGainsSchema = structureDuDomaine(nommerChamps(
 /** ZI 13 l.286 */
 export const harvestRaritySchema = enumNomme({ ...LIBELLES_DE_DISPONIBILITE, unique: 'Unique' });
 
-/** ZI 13 l.298 */
+/** ZI 13 l.297 */
 export const harvestDangerSchema = enumNomme({ inoffensive: 'Inoffensive', inquietante: 'Inquiétante', menacante: 'Menaçante', mortelle: 'Mortelle' });
 
-/** ZI 13 l.304-310 : dans l'ordre croissant des quantités. */
+/** ZI 13 l.302-308 : dans l'ordre croissant des quantités. */
 export const harvestSizeSchema = enumNomme({ 'inf-moyenne': 'Inférieure à Moyenne', moyenne: 'Moyenne', grande: 'Grande', enorme: 'Énorme', monstrueuse: 'Monstrueuse' });
 
-/** ZI 13 l.403-406 */
+/** ZI 13 l.401-404 */
 const CONSERVATIONS = { frais: 'Frais', conserve: 'Conservé', faisande: 'Faisandé', pourri: 'Pourri' } as const;
 export const conservationSchema = enumNomme(CONSERVATIONS);
 
-/** L'état d'une pièce récoltée, jusqu'à celle qui n'a plus aucune valeur. ZI 13 l.389-401 */
+/** L'état d'une pièce récoltée, jusqu'à celle qui n'a plus aucune valeur. ZI 13 l.387-399 */
 export const etatDeRecolteSchema = enumNomme({ ...CONSERVATIONS, perdu: 'Perdu' });

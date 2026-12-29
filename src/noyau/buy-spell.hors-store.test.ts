@@ -231,7 +231,7 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
     expect(doubled!.cn).toBe((base!.cn ?? 0) * 2);
   });
 
-  it('un Rituel au NI réduit quadruple le NI que ce lanceur lit (VDM 02 l.398 ; VDM 12 l.647)', () => {
+  it('un Rituel au NI réduit quadruple le NI que ce lanceur lit (VDM 02 l.398 ; VDM 12 l.645)', () => {
     const cat = avecDesRituels();
     const rituel = entreeDe('spells', RITUEL_REDUIT.id, cat)!;
     const w = herosDeScenario(idsDeTest, 'sorcier');

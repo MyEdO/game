@@ -349,7 +349,7 @@ function equipementAttendu(plan: PlanDeCarriere, n: number, cat: Catalogue): Obj
  *  des PA au moins égaux à ceux de la plus petite bande de l'objet (`bandesDe`, l'objet lui-même s'il est une armure d'une pièce).
  *  MyEdO/game#5601 */
 function couvreAuPlan(ref: ObjetDuPlan['ref'], id: string, cat: Catalogue): boolean {
-  if (couvre(ref, id, cat)) return true;
+  if (couvre(ref, { id }, cat)) return true;
   const armure = entreeDe('trappings', id, cat);
   const [bande] = bandesDe(ref.id, cat);
   return !!armure?.remplace && !!bande && (bande.pa ?? 0) <= (armure.pa ?? 0);

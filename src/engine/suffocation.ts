@@ -58,7 +58,7 @@ function perdreConnaissance(c: Combatant, a: Applique, be: number, cat: Catalogu
 }
 
 /** `c` manque-t-il d'air : un effet ou la zone où il est l'asphyxie, ou il est hors de son terrain sans arrosage, et il a besoin de respirer (`porteLOp`).
- *  LDB 18 l.344-346 ; LDB 85 l.329 ; MDG 16 l.19 ; LDB 46 l.117 ; VDM 09 l.301 */
+ *  LDB 18 l.344-346 ; LDB 85 l.329 ; MDG 16 l.19 ; LDB 46 l.117 ; VDM 09 l.300 */
 export function manqueDAir(c: Readonly<Combatant>, cat: Catalogue = catalogueDuProcessus()): boolean {
   return (hasActiveFlag(c, 'suffocates') || passifsRecus(c).some(({ op }) => op.op === 'suffocate') || (offTerrainSuffocates(c, cat) && !c.wateredThisRound)) && !porteLOp(c, 'noBreath', cat);
 }

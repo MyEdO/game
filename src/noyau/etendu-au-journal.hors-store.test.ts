@@ -4,7 +4,7 @@
  * dégagement, le bilan de carte et l'ouvrage d'un Critique de navire disent leur cumul, leur achèvement ou leur rupture par l'entrée
  * `etendu`, à la place de la ligne qu'elle remplace. LDB 12 l.174 ; CRB 076 l.111-113 ; LDB 62 l.335 ;
  * LDB 21 l.25 ; LDB 10 l.184 ; CRB 038 l.142, l.192 ; LDB 46 l.128-136, l.160 ; VDM 02 l.145 ; LDB 23 l.78, l.102 ;
- * MDG 15 l.274-286 ; MDG 13 l.491, l.528, l.533-537, l.718 ; MDG 14 l.100 ; EDOC 08 l.161
+ * MDG 15 l.273-285 ; MDG 13 l.489, l.526, l.531-535, l.716 ; MDG 14 l.100 ; EDOC 08 l.161
  */
 import { imposerAuSoin, lancerLeSoin, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
@@ -335,7 +335,7 @@ describe('C2-a — l’ouvrage dit son cumul, sa remise par son seul fait, sa ru
   });
 });
 
-describe('C2-c — le Test de scène dit chaque Round, puis son atteint ou sa rupture avant son issue (LDB 12 l.174 ; MDG 15 l.274-286)', () => {
+describe('C2-c — le Test de scène dit chaque Round, puis son atteint ou sa rupture avant son issue (LDB 12 l.174 ; MDG 15 l.273-285)', () => {
   it('`tentativesMax` 2, cible 6, Rounds à DR 3 puis DR 2 : le cumul, la rupture, puis la moitié de la mise rendue à son payeur', () => {
     banc = ouvrirLeBanc();
     const h = combattantDeTest({ kind: 'heros', id: 'brawn', label: 'Brawn', characteristics: { force: 40 } });
@@ -354,7 +354,7 @@ describe('C2-c — le Test de scène dit chaque Round, puis son atteint ou sa ru
 });
 
 /** Les périls de fixture du Livre de test, au patron de `src/engine/seaPerils.test.ts` : le Remous de test, Évasion à 10 DR
- *  sans DR de Manœuvre, et les Débris de test. MDG 13 l.491, l.514-537 */
+ *  sans DR de Manœuvre, et les Débris de test. MDG 13 l.489, l.512-535 */
 const SOURCE_MDG = { book: 'mer-des-griffes', page: 1 } as const;
 const TOURBILLON = {
   id: 'tourbillon-de-test', label: 'Remous de test', m: 3, zoneRadiusM: 12, zoneSpiralM: 21, manDR: 0, ic: 9,
@@ -392,7 +392,7 @@ function appliquer(kind: string, dr: number, cible?: number, meta?: CascadeStepM
 /** Ce qu'applique l'étape `kind` de Test d'équipage vers `cible`, jetée à `dr` DR. */
 const manche = (kind: string, dr: number, cible?: number, meta?: CascadeStepMeta): EntreeDuJournal[] => appliquer(kind, dr, cible, meta)?.applique ?? [];
 
-describe('C3-a — chaque manche d’évasion dit son cumul avant ses Dégâts, sans plancher (LDB 12 l.174 ; MDG 13 l.528, l.533-537)', () => {
+describe('C3-a — chaque manche d’évasion dit son cumul avant ses Dégâts, sans plancher (LDB 12 l.174 ; MDG 13 l.526, l.531-535)', () => {
   const crise = (progress: number) => ({ crisis: { kind: 'tourbillon', whirlpoolId: TOURBILLON.id, need: 10, progress, label: TOURBILLON.label } });
   const evasion = { sorte: 'etendu', test: 'evasion', objet: TOURBILLON.label, cible: 10 } as const;
   const blessures = expect.objectContaining({ sorte: 'fait', fait: expect.objectContaining({ genre: 'blessures' }) });
@@ -442,7 +442,7 @@ describe('C3-b — chaque Round d’Extermination dit son cumul ou sa rupture (M
   });
 });
 
-describe('C3-c — le dégagement dit son cumul et sa rupture, son achèvement par le seul fait de l’État levé (MDG 13 l.491)', () => {
+describe('C3-c — le dégagement dit son cumul et sa rupture, son achèvement par le seul fait de l’État levé (MDG 13 l.489)', () => {
   const degagement = { sorte: 'etendu', test: 'degagement', objet: garanti(entreeDe('etats', 'empetre-navire', catalogueDuBanc()), 'empetre-navire', 'État').label, cible: 6 } as const;
   const coque = () => g().travelPlan!.vehicle!;
   /** La coque empêtrée dans les Débris de test, le dégagement entamé à `cumul`. */
@@ -519,7 +519,7 @@ describe('C3-d — le bilan de carte dit son cumul, son achèvement sauf quand u
   });
 });
 
-describe('C3-e — chaque Round de l’ouvrage d’un Critique de navire dit son cumul, son achèvement, sa rupture (MDG 13 l.692)', () => {
+describe('C3-e — chaque Round de l’ouvrage d’un Critique de navire dit son cumul, son achèvement, sa rupture (MDG 13 l.690)', () => {
   const MAT = 'mat-de-la-fixture-6921';
   const ouvrage = { sorte: 'etendu', test: 'reparation', objet: 'Mât de test', cible: 80 } as const;
   /** Un banc sous `coeur`, son navire au mât de fixture brisé (une voile improvisée à 80 DR), l'ouvrage à `dr0` DR ; rend l'étape de

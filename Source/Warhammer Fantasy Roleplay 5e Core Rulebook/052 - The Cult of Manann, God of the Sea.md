@@ -16,19 +16,19 @@
 
 The sea god Manann is Lord of the Oceans. Like his element, he is volatile, powerful, and fierce, but capable of beneficence, tenderness, and even playfulness. During his dark moods his rages can be terrible, but when calm he provides sustenance for his worshippers and brings them safely to port. Priests of the Cult of Manann admire his strength and revere him to placate his moods.
 
-#### **Worshippers**
+### **Worshippers**
 
 There is no formal hierarchy of the cult, although the matriarch of the sea at Marienburg's Cathedral of Manann is nominally regarded as supreme priestess. There is no central authority or dogma — just a core of common belief amongst his priests and worshippers. Mutual respect and alliance is more important to the cult than formal relationships between temples. People ask priests to intercede with Manann on their behalf when they want smooth passage on a journey, safety for loved ones, trade and food from the sea, and protection from seaborne threats. Manann's clerics usually wear robes of dark greenish-blue or blue-grey, trimmed with a white wave-pattern.
 
-# **Holy Sites**
+### **Holy Sites**
 
 The cult is prevalent in coastal regions and communities relying on the sea. It is most influential in Marienburg, where it is related to trade, diplomacy, and survival. The Cathedral of Manann, a huge, lavishly decorated complex, is found there. The cult has a prominent role in Nordland, but is less significant in landlocked provinces of the Empire.
 
-#### **Penances**
+### **Penances**
 
 Penances from Manann often involve hazardous, maritime pilgrimages, tests of sailing skills, or expeditions against the sea god's enemies, especially followers of the heretical Cult of Stromfels, god of predators.
 
-#### **Strictures**
+### **Strictures**
 
 - No whistling or swearing when at sea or on holy ground.
 - Never harm an albatross.

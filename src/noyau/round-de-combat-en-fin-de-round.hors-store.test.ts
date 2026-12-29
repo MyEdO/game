@@ -69,7 +69,7 @@ describe('#6156 — `roundDeCombat` dans l’effet de fin de Round d’un État'
   });
 });
 
-describe.each(['4e', '5e'] as const)('en combat au cœur %s, l’État que seule la Prière lève (LDB 40 l.59, l.72 ; CRB 065 l.46, l.56)', (coeur) => {
+describe.each(['4e', '5e'] as const)('en combat au cœur %s, l’État que seule la Prière lève (LDB 40 l.59, l.69 ; CRB 065 l.46, l.56)', (coeur) => {
   it.each([[16, 0, 'a-terre', 'devotion-a-prouver'], [46, 2, 'aveugle', 'cecite-divine']] as const)('au dé %i, %i Péché : son Test s’ouvre tant que l’État %s est porté, puis l’effet cesse sans Test', (de, peche, id, effet) => {
     const catalogue = coeur === '5e' ? catalogueDuJeu5e() : catalogueDuBanc();
     banc = ouvrirLeBanc({ catalogue });

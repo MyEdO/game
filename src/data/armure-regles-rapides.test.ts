@@ -258,7 +258,7 @@ describe('fonte des possessions (`armuresSousLesRegles`)', () => {
 
 describe('dotations de carrière couvertes (CRB 018 l.25 ; #4208)', () => {
   it('au cœur 5e, l’armure d’une pièce couvre les pièces de tous les types qu’elle remplace ; au cœur 4e, de son type', () => {
-    const couvertes = (cat: Catalogue, id: string) => [CALOTTE, COIFFE, PLASTRON].filter((p) => couvre({ id: p }, id, cat));
+    const couvertes = (cat: Catalogue, id: string) => [CALOTTE, COIFFE, PLASTRON].filter((p) => couvre({ id: p }, { id }, cat));
     expect(couvertes(C5, MOYENNE)).toEqual([CALOTTE, COIFFE]);
     expect(couvertes(C4, MOYENNE)).toEqual([COIFFE]);
     expect(couvertes(sous('5e', false), MOYENNE)).toEqual([]);

@@ -157,11 +157,6 @@ Ce sont les objets que transporte votre Personnage et toutes les règles qu'ils 
 |-------|-------|--------|--------|------------------|
 | Nom   | Comp. | Portée | Dégâts | Atouts / Défauts |
 | Faux  | 47    | Aucun  | +6     | Dévastatrice     |
-|       |       |        |        |                  |
-|       |       |        |        |                  |
-|       |       |        |        |                  |
-|       |       |        |        |                  |
-|       |       |        |        |                  |
 
 ## NOTES
 
@@ -233,4 +228,3 @@ Vous débutez le jeu avec 6d10 sous de cuivre. En plus, vous gagnez +6d10 sous d
 | BOURSE |        |        |
 |--------|--------|--------|
 | Or     | Argent | Cuivre |
-|        |        |        |

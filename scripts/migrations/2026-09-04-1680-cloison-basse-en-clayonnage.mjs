@@ -23,7 +23,7 @@
  *      PERD son couvert (`couvertDArete` rend `imparfaite` avant, `none` après). Une cloison de box à
  *      hauteur de taille n'abritait pas un homme : elle ne le protège plus.
  *   2. `occulte` absent → `false` : l'arête cesse de couper la Ligne de Vue. L'opacité n'est PAS au
- *      folio : c'est la décision MAISON portée par `cloture-en-clayonnage.maison` (`structures.json`),
+ *      folio : c'est la valeur maison portée par `cloture-en-clayonnage.maison` (`structures.json`),
  *      déduite de la nature de la clôture que décrit AA 10 l.65.
  *   3. `char` BE 4 / B 20 → BE 2 / B 10 : au siège, ces six arêtes sont deux fois plus fragiles
  *      (la capacité `structure` de `src/noyau/aretes.ts` les cible) — une clôture tressée n'encaisse

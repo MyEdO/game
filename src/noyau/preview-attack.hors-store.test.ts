@@ -836,7 +836,7 @@ describe('ATTAQUE NATURELLE : le gel du jet ne la transforme pas en arme tenue (
 });
 
 
-describe('Visibilité maritime du tir joué (MDG 13 l.234-243)', () => {
+describe('Visibilité maritime du tir joué (MDG 13 l.233-242)', () => {
   const arc = { label: 'Arc', type: 'distance', subType: 'arc', damage: { plusBF: false, flat: 6 }, range: 20, qualities: [], uid: 'arc-mer' } as const;
   const plan = (visibilite: string) => ({ sea: { weather: { precipitations: 'aucune', visibilite } } }) as TravelPlan;
   const ouvrir = (distance: number, travelPlan: TravelPlan | null, geste: 'tir' | 'melee' | 'pilonnage' = 'tir', metresParCase = 1) => {

@@ -20,15 +20,15 @@ Un Joueur peut toujours décider de rester dans sa Carrière d'origine. Par exem
 
 De plus, ces Carrières sont toujours communes à l'Empire et les Joueurs peuvent s'acheminer vers n'importe laquelle, si l'expérience et la situation le permettent.
 
-| Carrière existante | Second lancer                                                                                                                                                                                                                                                              |  |  |  |  |  |  |  |
-|--------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--|--|--|--|--|--|--|
-| LETTRÉS            |                                                                                                                                                                                                                                                                            |  |  |  |  |  |  |  |
-| Apothicaire        | 01-15 : Alchimiste ordinaire<br>16-00 : Apothicaire                                                                                                                                                                                                                        |  |  |  |  |  |  |  |
-| Sorcier            | 01–95 : Choisissez la Carrière de<br>Sorcier dans le Livre de Règles<br>de WFJDR ou bien l'une de<br>celles spécifiques à un Collège<br>(Hiérophante, Alchimiste, Druide,<br>Astromancien, Umbramancien,<br>Spirite, Pyromancien ou Chamane).<br>96–00 : Magister Vigilant |  |  |  |  |  |  |  |
-|                    | GUERRIERS                                                                                                                                                                                                                                                                  |  |  |  |  |  |  |  |
-| Garde              | 01–15 : Bedeau<br>16–00 : Garde                                                                                                                                                                                                                                            |  |  |  |  |  |  |  |
-| RURAUX             |                                                                                                                                                                                                                                                                            |  |  |  |  |  |  |  |
-| Mystique           | 01–10 : Devin<br>11–00 : Mystique                                                                                                                                                                                                                                          |  |  |  |  |  |  |  |
+| Carrière existante | Second lancer                                                                                                                                                                                                                                                              |
+|--------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| LETTRÉS            |                                                                                                                                                                                                                                                                            |
+| Apothicaire        | 01-15 : Alchimiste ordinaire<br>16-00 : Apothicaire                                                                                                                                                                                                                        |
+| Sorcier            | 01–95 : Choisissez la Carrière de<br>Sorcier dans le Livre de Règles<br>de WFJDR ou bien l'une de<br>celles spécifiques à un Collège<br>(Hiérophante, Alchimiste, Druide,<br>Astromancien, Umbramancien,<br>Spirite, Pyromancien ou Chamane).<br>96–00 : Magister Vigilant |
+|                    | GUERRIERS                                                                                                                                                                                                                                                                  |
+| Garde              | 01–15 : Bedeau<br>16–00 : Garde                                                                                                                                                                                                                                            |
+| RURAUX             |                                                                                                                                                                                                                                                                            |
+| Mystique           | 01–10 : Devin<br>11–00 : Mystique                                                                                                                                                                                                                                          |
 
 # 10 COMPÉTENCES DE DÉPART ?
 
@@ -484,34 +484,33 @@ Consultez le **Tableau d'Augure** pour connaître l'effet de la prédiction, pui
 
 Le MJ prend en note toute inversion qui résulte des Tests d'Augure échoués. Une pénalité de −1 DR est imposée au premier Test en lien avec celles-ci, puisque le Personnage est induit en erreur à cause de sa compréhension erronée du futur. Si plusieurs Compétences sont listées, le Personnage n'en obtient (ou subit) les effets qu'une seule fois pour chacune.
 
-| TABLEAU D'AUGURE |                       |                                                                                  |  |  |
-|------------------|-----------------------|----------------------------------------------------------------------------------|--|--|
-| DR               | Résultat              | Effet                                                                            |  |  |
-| +6 ou plus       | Succès Stupéfiant     | Choisissez deux symboles sur le Tableau des Symboles.                            |  |  |
-| +4 à +5          | Succès Impressionnant | Effectuez deux lancers sur le Tableau des Symboles.                              |  |  |
-| +2 à +3          | Succès                | Choisissez un symbole sur le Tableau des Symboles.                               |  |  |
-| +0 à +1          | Succès Minime         | Effectuez un lancer sur le Tableau des Symboles.                                 |  |  |
-| −0 à −1          | Échec Minime          | Aucune information n'est reçue.                                                  |  |  |
-| −2 à −3<br>Échec |                       | Effectuez un lancer sur le Tableau des Symboles. Le symbole est inversé.         |  |  |
-| −4 à −5          | Échec Impressionnant  | Effectuez deux lancers sur le Tableau des Symboles. Les symboles sont inversés.  |  |  |
-| −6 ou moins      | Échec Stupéfiant      | Effectuez trois lancers sur le Tableau des Symboles. Les symboles sont inversés. |  |  |
+| TABLEAU D'AUGURE |                       |                                                                                  |
+|------------------|-----------------------|----------------------------------------------------------------------------------|
+| DR               | Résultat              | Effet                                                                            |
+| +6 ou plus       | Succès Stupéfiant     | Choisissez deux symboles sur le Tableau des Symboles.                            |
+| +4 à +5          | Succès Impressionnant | Effectuez deux lancers sur le Tableau des Symboles.                              |
+| +2 à +3          | Succès                | Choisissez un symbole sur le Tableau des Symboles.                               |
+| +0 à +1          | Succès Minime         | Effectuez un lancer sur le Tableau des Symboles.                                 |
+| −0 à −1          | Échec Minime          | Aucune information n'est reçue.                                                  |
+| −2 à −3<br>Échec |                       | Effectuez un lancer sur le Tableau des Symboles. Le symbole est inversé.         |
+| −4 à −5          | Échec Impressionnant  | Effectuez deux lancers sur le Tableau des Symboles. Les symboles sont inversés.  |
+| −6 ou moins      | Échec Stupéfiant      | Effectuez trois lancers sur le Tableau des Symboles. Les symboles sont inversés. |
 
-|  | TABLEAU DES SYMBOLES |
-|--|----------------------|
-|  |                      |
+| TABLEAU DES SYMBOLES |
+|----------------------|
 
-| Lancer | Symbole                  | Significations courantes | Tests associés                                                                                                                                                       |  |  |
-|--------|--------------------------|--------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|--|--|
-| 1      | Morrslieb                | Malheur, Chaos           | Tests de Perception. Inversé : Tests pour résister à la<br>Corruption.                                                                                               |  |  |
-| 2      | Morr                     | Mort, Rêves              | Tests d'Intuition. Inversé : Intuition.                                                                                                                              |  |  |
-| 3      | Ulric                    | Bataille, Loups, Hiver   | Tests d'Emprise sur les animaux, Résistance, Survie en<br>extérieur. Inversé : Tests de Projectiles (Poudre noire). Tests<br>pour résister à Préjugé ou à Animosité. |  |  |
-| 4      | La Tour                  | Orgueil, Menace cachée   | Subornation, Discrétion Inversé : Perception.                                                                                                                        |  |  |
-| 5      | Sigmar                   | Victoire, Unité, Espoir  | Test de Commandement. Inversé : Focalisation                                                                                                                         |  |  |
-| 6      | Le Marteau<br>Légendaire | Défier le Mal            | Tests de Corps à corps (au choix). Tests pour résister à la<br>Corruption. Inversé : Projectiles (au choix), Charme.                                                 |  |  |
-| 7      | Verena                   | Justice, Sagesse         | Tests de Charme pour convaincre une personne de la<br>vérité. Savoir (au choix). Inversé : Crochetage, Escamotage,<br>Focalisation (Ulgu).                           |  |  |
-| 8      | Blitzbeil                | Force, Férocité          | Tests pour entrer en Frénésie. Corps à corps (Base).<br>Inversé : Ragot, Marchandage.                                                                                |  |  |
-| 9      | Le Donjon                | Courage, Sécurité        | Tests de Corps à corps (Base) pour s'opposer à des attaques.<br>Inversé : Athlétisme, Escalade.                                                                      |  |  |
-| 10     | Le Démon                 | Manipulation, Danger     | Tests de Focalisation, Charme, Langue (Magick).<br>Inversé : Commandement.                                                                                           |  |  |
+| Lancer | Symbole                  | Significations courantes | Tests associés                                                                                                                                                       |
+|--------|--------------------------|--------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 1      | Morrslieb                | Malheur, Chaos           | Tests de Perception. Inversé : Tests pour résister à la<br>Corruption.                                                                                               |
+| 2      | Morr                     | Mort, Rêves              | Tests d'Intuition. Inversé : Intuition.                                                                                                                              |
+| 3      | Ulric                    | Bataille, Loups, Hiver   | Tests d'Emprise sur les animaux, Résistance, Survie en<br>extérieur. Inversé : Tests de Projectiles (Poudre noire). Tests<br>pour résister à Préjugé ou à Animosité. |
+| 4      | La Tour                  | Orgueil, Menace cachée   | Subornation, Discrétion Inversé : Perception.                                                                                                                        |
+| 5      | Sigmar                   | Victoire, Unité, Espoir  | Test de Commandement. Inversé : Focalisation                                                                                                                         |
+| 6      | Le Marteau<br>Légendaire | Défier le Mal            | Tests de Corps à corps (au choix). Tests pour résister à la<br>Corruption. Inversé : Projectiles (au choix), Charme.                                                 |
+| 7      | Verena                   | Justice, Sagesse         | Tests de Charme pour convaincre une personne de la<br>vérité. Savoir (au choix). Inversé : Crochetage, Escamotage,<br>Focalisation (Ulgu).                           |
+| 8      | Blitzbeil                | Force, Férocité          | Tests pour entrer en Frénésie. Corps à corps (Base).<br>Inversé : Ragot, Marchandage.                                                                                |
+| 9      | Le Donjon                | Courage, Sécurité        | Tests de Corps à corps (Base) pour s'opposer à des attaques.<br>Inversé : Athlétisme, Escalade.                                                                      |
+| 10     | Le Démon                 | Manipulation, Danger     | Tests de Focalisation, Charme, Langue (Magick).<br>Inversé : Commandement.                                                                                           |
 
 
 <span id="page-49-0" data-folio="46"></span># **L'Augure et les Carrières existantes**
@@ -540,16 +539,15 @@ Utiliser des Sorts prophétiques présente un inconvénient. Si une Incantation 
 
 #### TABLE DE SURINCANTATION DES SORTS D'AUGURE
 
-| DR         | Effet                                                    |  |
-|------------|----------------------------------------------------------|--|
-| 1          | Effectuez un lancer sur<br>le Tableau des Symboles.      |  |
-| 2          | Effectuez un lancer sur<br>le Tableau des Symboles.      |  |
-| 3          | Choisissez un symbole sur<br>le Tableau des Symboles.    |  |
-| 5          | Choisissez un symbole sur<br>le Tableau des Symboles.    |  |
-| 8          | Effectuez deux lancers sur<br>le Tableau des Symboles.   |  |
-| 13         | Effectuez deux lancers sur<br>le Tableau des Symboles.   |  |
-| 21 ou plus | Choisissez deux symboles sur<br>le Tableau des Symboles. |  |
-|            |                                                          |  |
+| DR         | Effet                                                    |
+|------------|----------------------------------------------------------|
+| 1          | Effectuez un lancer sur<br>le Tableau des Symboles.      |
+| 2          | Effectuez un lancer sur<br>le Tableau des Symboles.      |
+| 3          | Choisissez un symbole sur<br>le Tableau des Symboles.    |
+| 5          | Choisissez un symbole sur<br>le Tableau des Symboles.    |
+| 8          | Effectuez deux lancers sur<br>le Tableau des Symboles.   |
+| 13         | Effectuez deux lancers sur<br>le Tableau des Symboles.   |
+| 21 ou plus | Choisissez deux symboles sur<br>le Tableau des Symboles. |
 
 # **L'Augure et les stupéfiants**
 
@@ -610,17 +608,17 @@ Pour représenter cette difficulté, un Personnage peut prendre la Compétence P
 
 Ces limites ne s'appliquent pas aux Personnages dont la Carrière de départ est Devin. Seuls les Personnages humains peuvent choisir cette Compétence.
 
-|                | TABLEAU DU RÉSULTAT DE PSYCHOMÉTRIE |                                                                                             |                                                                                                                                               |  |  |
-|----------------|-------------------------------------|---------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|--|--|
-| DR<br>Résultat |                                     | Général                                                                                     | Exemple de cambriolage                                                                                                                        |  |  |
-| +6 ou<br>plus  | Succès Stupéfiant                   | Au moins trois informations<br>sont reçues, dont l'une est<br>extrêmement pertinente.       | Le devin ressent un profond sentiment de peur.<br>Il voit un groupe de rustres casser une fenêtre.<br>Une voix dit : « T'as rien vu, pigé ? » |  |  |
-| +4 à +5        | Succès Impressionnant               | Deux informations sont reçues.                                                              | Le devin voit l'un des rançonneurs s'approcher<br>d'une fenêtre avec un caillou dans la main et se<br>sent incapable de parler.               |  |  |
-| +2 à +3        | Succès                              | Une information est reçue.                                                                  | Le devin entend du verre se briser.                                                                                                           |  |  |
-| +0 à +1        | Succès Minime                       | Vague impression de l'évènement.<br>Une information est révélée de<br>manière métaphorique. | Le devin voit un poisson dans l'eau. La bande<br>de rançonneurs appartient à une organisation<br>connue sous le nom du « Poisson ».           |  |  |
-| −0 à −1        | Échec Minime                        | Aucune information n'est reçue.                                                             | Le devin ne parvient pas à lire quoi que ce soit<br>d'utile.                                                                                  |  |  |
-| −2 à −3        | Échec                               | Une information légèrement<br>trompeuse est reçue.                                          | Le devin comprend que la victime avait peur<br>de quelqu'un qui n'a aucun lien avec le crime.                                                 |  |  |
-| −4 à −5        | Échec Impressionnant                | Le Devin reçoit des impressions<br>dérangeantes et trompeuses.                              | Le devin est envahi par des émotions et des<br>images, mais rien de pertinent.                                                                |  |  |
-| −6 ou<br>moins | Échec Stupéfiant                    | Submergé par des impressions<br>cauchemardesques. Plus un point<br>de Corruption.           | Le devin est submergé par un sentiment de<br>peur, d'impuissance et de honte. Il reçoit un<br>point de Corruption.                            |  |  |
+|                | TABLEAU DU RÉSULTAT DE PSYCHOMÉTRIE |                                                                                             |                                                                                                                                               |
+|----------------|-------------------------------------|---------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
+| DR<br>Résultat |                                     | Général                                                                                     | Exemple de cambriolage                                                                                                                        |
+| +6 ou<br>plus  | Succès Stupéfiant                   | Au moins trois informations<br>sont reçues, dont l'une est<br>extrêmement pertinente.       | Le devin ressent un profond sentiment de peur.<br>Il voit un groupe de rustres casser une fenêtre.<br>Une voix dit : « T'as rien vu, pigé ? » |
+| +4 à +5        | Succès Impressionnant               | Deux informations sont reçues.                                                              | Le devin voit l'un des rançonneurs s'approcher<br>d'une fenêtre avec un caillou dans la main et se<br>sent incapable de parler.               |
+| +2 à +3        | Succès                              | Une information est reçue.                                                                  | Le devin entend du verre se briser.                                                                                                           |
+| +0 à +1        | Succès Minime                       | Vague impression de l'évènement.<br>Une information est révélée de<br>manière métaphorique. | Le devin voit un poisson dans l'eau. La bande<br>de rançonneurs appartient à une organisation<br>connue sous le nom du « Poisson ».           |
+| −0 à −1        | Échec Minime                        | Aucune information n'est reçue.                                                             | Le devin ne parvient pas à lire quoi que ce soit<br>d'utile.                                                                                  |
+| −2 à −3        | Échec                               | Une information légèrement<br>trompeuse est reçue.                                          | Le devin comprend que la victime avait peur<br>de quelqu'un qui n'a aucun lien avec le crime.                                                 |
+| −4 à −5        | Échec Impressionnant                | Le Devin reçoit des impressions<br>dérangeantes et trompeuses.                              | Le devin est envahi par des émotions et des<br>images, mais rien de pertinent.                                                                |
+| −6 ou<br>moins | Échec Stupéfiant                    | Submergé par des impressions<br>cauchemardesques. Plus un point<br>de Corruption.           | Le devin est submergé par un sentiment de<br>peur, d'impuissance et de honte. Il reçoit un<br>point de Corruption.                            |
 
 
 # **ALCHIMIE**

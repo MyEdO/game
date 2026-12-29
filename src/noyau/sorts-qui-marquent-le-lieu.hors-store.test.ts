@@ -1,6 +1,6 @@
 /**
  * Ce qu'un Sort laisse au monde quand sa durée s'écoule : l'Influence corruptrice consumée, l'eau prise en glace, l'objet porté par une orbe,
- * la dépouille qui maudit qui la pille. LDB 48 l.296 ; VDM 04 l.507 ; VDM 07 l.402-404 ; VDM 09 l.416
+ * la dépouille qui maudit qui la pille. LDB 48 l.296 ; VDM 04 l.507 ; VDM 07 l.402-404 ; VDM 09 l.415
  */
 import { describe, expect, it } from 'vitest';
 import { draineCascade } from './cascade.testkit';
@@ -210,7 +210,7 @@ describe('Orbe de Hysh (VDM 04 l.507)', () => {
   });
 });
 
-describe('Membre flétri, la malédiction du pilleur de tombe (VDM 09 l.416)', () => {
+describe('Membre flétri, la malédiction du pilleur de tombe (VDM 09 l.415)', () => {
   const maudits = (h: Combatant) => (h.traumas ?? []).filter((t) => t.passagere).length;
   const enterrer = () => {
     const c = auBonus(4, E('h', 3, {}, 'heros'), E('mort', 4, { dead: true, items: [objet('corde', 'a'), objet('corde', 'b')] } as Partial<Combatant>), E('vif', 15));

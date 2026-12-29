@@ -66,7 +66,7 @@ export const etapeDuRisque = (id: string, porteurId: string, risque: Pick<Extrac
  *  avant que son dé ne tombe. `ouvrir` reçoit un temps à tirer ; `defer`, ce que doit la fiche d'un porteur que l'horloge suit,
  *  celle d'un PNJ gardée sous `sceneId` comprise : ses étapes sont celles de l'entretien, en file jusqu'à la fin d'une bataille
  *  (#253), d'office pour un membre hors du groupe (`differe`). La suite de l'appelant attend les étapes ouvertes. LDB 20 l.10-14,
- *  l.200 ; MSRC 16 l.140 */
+ *  l.200 ; MSRC 16 l.134 */
 export function avecLesDus<T>(
   get: Get, set: Set, geste: (ouvrir: OuvreurDeTemps, defer: (porteur: Combatant, sceneId?: string) => UpkeepDeferTest) => T,
 ): T {

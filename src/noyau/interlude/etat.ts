@@ -120,7 +120,7 @@ export interface BankDeposit {
   brass: number;
   /** Indice d'intérêts (1-10) — taux % ET risque de faillite (invest seulement). */
   rate: number;
-  /** Planque liée à une Carte marine (MDG 15 l.292) : sûre tant que le dépositaire GARDE la carte
+  /** Planque liée à une Carte marine (MDG 15 l.291) : sûre tant que le dépositaire GARDE la carte
    *  (sinon découverte sur un jet ≤ `rate`). Absent = planque ordinaire (LDB 23 l.170). */
   chartSecured?: boolean;
 }

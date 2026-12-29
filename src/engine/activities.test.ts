@@ -167,7 +167,7 @@ describe('bankWithdrawOutcome — Opérations bancaires (LDB 23 l.157-159)', () 
     expect(bankWithdrawOutcome('planque', 0, 10)).toBe('perdu');
     expect(bankWithdrawOutcome('planque', 0, 11)).toBe('recu');
   });
-  it('planque liée à une Carte marine (MDG 15 l.292) : seuil de découverte 50 au lieu de 10', () => {
+  it('planque liée à une Carte marine (MDG 15 l.291) : seuil de découverte 50 au lieu de 10', () => {
     expect(bankWithdrawOutcome('planque', 50, 50)).toBe('perdu');
     expect(bankWithdrawOutcome('planque', 50, 51)).toBe('recu');
   });

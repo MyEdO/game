@@ -16,7 +16,7 @@ export const combat = {
   'touche.nouvelleLocalisation': 'nouvelle Localisation : {lieu}',
   'touche.nouvelleLocalisationATirer': 'nouvelle Localisation à tirer',
   'touche.nouvelleLocalisationAuChoix': 'au choix (Je ne faillirai pas !)',
-  // La ligne de touche (`phraseDeTouche`, `hote/journal.ts`), les noms par `nomDe` (#4017). LDB 18 l.53 ; MDG 13 l.605 ; AA 10 l.98 ; ADE II 08 l.292.
+  // La ligne de touche (`phraseDeTouche`, `hote/journal.ts`), les noms par `nomDe` (#4017). LDB 18 l.53 ; MDG 13 l.603 ; AA 10 l.98 ; ADE II 08 l.292.
   'touche.teteSurSoi': '{attaquant} se touche',
   'touche.tete': '{attaquant} touche {cible}',
   'touche.teteDuSort': '{attaquant} lance {sort} sur {cible}',

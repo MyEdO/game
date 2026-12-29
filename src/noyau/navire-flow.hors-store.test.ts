@@ -169,7 +169,7 @@ describe('runFlow — nœud `choice` (#1652 G1)', () => {
   });
 });
 
-describe('cible `navire` d’un EffectOp (#1652 G2 — MDG 15 l.83-125, l.143)', () => {
+describe('cible `navire` d’un EffectOp (#1652 G2 — MDG 15 l.83-124, l.142)', () => {
   beforeEach(etatFrais);
 
   const surLeNavire = (ops: unknown[]): Effect => ({ type: 'ops', on: 'navire', ops } as never);
@@ -224,7 +224,7 @@ describe('cible `navire` d’un EffectOp (#1652 G2 — MDG 15 l.83-125, l.143)',
   });
 });
 
-describe('Présages divins : seul un Prêtre ou une Nonne de Manann prie (MDG 15 l.157, l.173)', () => {
+describe('Présages divins : seul un Prêtre ou une Nonne de Manann prie (MDG 15 l.156, l.172)', () => {
   beforeEach(etatFrais);
 
   function jour(evenement: string): void {
@@ -272,7 +272,7 @@ describe('Présages divins : seul un Prêtre ou une Nonne de Manann prie (MDG 15
   });
 });
 
-describe('Escale : l’événement de port se tire à l’accostage et survient à son heure (MDG 15 l.129, #7080)', () => {
+describe('Escale : l’événement de port se tire à l’accostage et survient à son heure (MDG 15 l.128, #7080)', () => {
   beforeEach(etatFrais);
 
   /** Chaque rangée de port ouvre le même choix. */
@@ -619,7 +619,7 @@ describe('Ressources de bord en grammaire (#1652 lot 3 — MDG 15)', () => {
     expect(faitsDe(get().journal.slice(debut))).toEqual([expect.objectContaining({ genre: 'possession', cible: get().vessel!.uid, objet: expect.objectContaining({ trapping: FRAIS }), valeur: -9, total: 3 })]);
   });
 
-  it('setVessel au lieu portuaire du groupe pose le navire à quai : l’embauche y est acceptée (MDG 15 l.129)', () => {
+  it('setVessel au lieu portuaire du groupe pose le navire à quai : l’embauche y est acceptée (MDG 15 l.128)', () => {
     set({ vessel: null, ...avecLaPosition(get(), { lieu: lieuDeTest('B') }) });
     applyEffects(get, set, [{ type: 'setVessel', navire: { id: 'cogue' } } as never]);
     expect(get().vessel!.escale).toBe('B');
@@ -628,13 +628,13 @@ describe('Ressources de bord en grammaire (#1652 lot 3 — MDG 15)', () => {
     expect(get().vessel!.crew).toEqual([{ role: role, count: 1 }]);
   });
 
-  it('setVessel hors d’un lieu portuaire pose le navire hors de tout quai (MDG 15 l.129)', () => {
+  it('setVessel hors d’un lieu portuaire pose le navire hors de tout quai (MDG 15 l.128)', () => {
     set({ vessel: null, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }) });
     applyEffects(get, set, [{ type: 'setVessel', navire: { id: 'cogue' } } as never]);
     expect(get().vessel).not.toHaveProperty('escale');
   });
 
-  it('la pénurie gâte chaque vivre du lot le plus vieux au plus jeune (MDG 15 l.147)', () => {
+  it('la pénurie gâte chaque vivre du lot le plus vieux au plus jeune (MDG 15 l.146)', () => {
     const now = get().gameTime;
     set({ vessel: { ...get().vessel!, provisions: [{ vivre: FRAIS, entre: now, rations: 10 }, { vivre: FRAIS, entre: now - 2 * MINUTES_PER_DAY, rations: 10 }] } });
     applyEffects(get, set, [surLeNavire([{ op: 'provisions', gateesPct: 50 }])]);
@@ -732,7 +732,7 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
     expect(inscrits()).toBe(13);
   });
 
-  it('une perte tirée entre deux postes : le dé du nombre, puis celui des postes, l’op suivante après eux (MDG 15 l.161, l.245 ; #7587)', () => {
+  it('une perte tirée entre deux postes : le dé du nombre, puis celui des postes, l’op suivante après eux (MDG 15 l.160, l.244 ; #7587)', () => {
     set({ vessel: { ...get().vessel!, crew: [{ role: 'mousse', count: 3 }, { role: 'navigateur', count: 3 }] } });
     applyEffects(get, set, [surLeNavire([{ op: 'equipage', delta: { times: { of: { dice: { n: 1, sides: 4 } }, facteur: -1 } } }, { op: 'equipage', delta: -1 }])]);
     expect(inscrits()).toBe(6);
@@ -750,7 +750,7 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
     expect(weeklyCrewWageBrass(get().vessel!.crew)).toBe(0);
   });
 
-  it('un recueilli sans solde au rôle par défaut sert sans paie : la solde hebdomadaire ne bouge pas (MDG 15 l.165)', () => {
+  it('un recueilli sans solde au rôle par défaut sert sans paie : la solde hebdomadaire ne bouge pas (MDG 15 l.164)', () => {
     perdus(5);
     const solde = weeklyCrewWageBrass(get().vessel!.crew);
     applyEffects(get, set, [surLeNavire([{ op: 'equipage', delta: 2, sansSolde: 'jusquAuPort' }])]);
@@ -777,7 +777,7 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
     expect(weeklyCrewWageBrass(get().vessel!.crew)).toBeGreaterThan(0);
   });
 
-  it('un recueilli à terme coexiste au même rôle avec un recueilli jusqu’au port : chacun garde son terme, l’accostage n’engage que le second (MDG 15 l.161, l.165)', () => {
+  it('un recueilli à terme coexiste au même rôle avec un recueilli jusqu’au port : chacun garde son terme, l’accostage n’engage que le second (MDG 15 l.160, l.164)', () => {
     perdus(15);
     const jusqua = get().gameTime + daysPerYear(get().catalogue) * MINUTES_PER_DAY;
     applyEffects(get, set, [surLeNavire([{ op: 'equipage', delta: 1, role: { id: 'vigie' }, sansSolde: { ans: 1 } }])]);
@@ -787,7 +787,7 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
     expect(get().vessel).toMatchObject({ crew: [{ role: 'vigie', count: 1 }], recueillisSansSolde: [{ role: 'vigie', count: 1, jusqua }] });
   });
 
-  it('au terme de son service sans solde, le recueilli rejoint l’équipage payé, et le journal le dit (MDG 15 l.161, l.165)', () => {
+  it('au terme de son service sans solde, le recueilli rejoint l’équipage payé, et le journal le dit (MDG 15 l.160, l.164)', () => {
     perdus(15);
     applyEffects(get, set, [surLeNavire([{ op: 'equipage', delta: 2, role: { id: 'vigie' }, sansSolde: 3 }])]);
     get().avancerLHorloge(3 * MINUTES_PER_DAY - 1);
@@ -799,7 +799,7 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
     expect(faitsDe(get().journal)).toContainEqual(expect.objectContaining({ genre: 'equipage', raison: 'engage', valeur: 2 }));
   });
 
-  it('la mort d’un recueilli à terme retire sa ligne, pas celle du recueilli jusqu’au port au même rôle (MDG 15 l.161, l.165)', () => {
+  it('la mort d’un recueilli à terme retire sa ligne, pas celle du recueilli jusqu’au port au même rôle (MDG 15 l.160, l.164)', () => {
     perdus(15);
     set({ vessel: { ...get().vessel!, recueillisSansSolde: [{ role: 'vigie', count: 1, jusqua: 9 * MINUTES_PER_DAY }, { role: 'vigie', count: 2 }] } });
     const poste = posteDuMembre(get(), 0);
@@ -808,7 +808,7 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
     expect(get().vessel!.recueillisSansSolde).toEqual([{ role: 'vigie', count: 2 }]);
   });
 
-  it('un recueilli à terme enlevé revient pour les jours qui lui restent (MDG 15 l.161, l.245)', () => {
+  it('un recueilli à terme enlevé revient pour les jours qui lui restent (MDG 15 l.160, l.244)', () => {
     const avant = { recueillisSansSolde: [{ role: 'vigie', count: 1, jusqua: 10 * MINUTES_PER_DAY }, { role: 'vigie', count: 1 }] };
     expect(opsDeRetourDEquipage(avant, { recueillisSansSolde: [] }, 2, 4 * MINUTES_PER_DAY, get().catalogue)).toEqual([
       { op: 'equipage', delta: 1, role: { id: 'vigie' }, sansSolde: 6 },
@@ -816,13 +816,13 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
     ]);
   });
 
-  it('le codex dit le terme d’un service sans solde (MDG 15 l.161, l.165)', () => {
+  it('le codex dit le terme d’un service sans solde (MDG 15 l.160, l.164)', () => {
     const terme = (sansSolde: unknown) => humanizeFlow({ kind: 'effet', effet: surLeNavire([{ op: 'equipage', delta: 1, sansSolde }]) }, []);
     expect(terme('jusquAuPort')).toContain(t('codex.op.equipage.sansSolde', { terme: t('codex.op.equipage.jusquAuPort') }));
     expect(terme({ ans: 1 })).toContain(t('codex.op.equipage.sansSolde', { terme: t('codex.op.pendantJours', { n: daysPerYear(), s: 's' }) }));
   });
 
-  it('un recueilli racheté à 399 jours et 1 heure de son terme se lit pour 400 jours entiers (MDG 15 l.161, l.245)', () => {
+  it('un recueilli racheté à 399 jours et 1 heure de son terme se lit pour 400 jours entiers (MDG 15 l.160, l.244)', () => {
     const avant = { recueillisSansSolde: [{ role: 'vigie', count: 1, jusqua: 399 * MINUTES_PER_DAY + 60 }] };
     const retour = opsDeRetourDEquipage(avant, { recueillisSansSolde: [] }, 1, 0, get().catalogue);
     expect(humanizeFlow({ kind: 'effet', effet: surLeNavire(retour) }, []))
@@ -940,7 +940,7 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 15, vale
       && e.source?.libelle === findSeaHazard('iceberg', get().catalogue)!.label)).toBe(true);
   });
 
-  it.each([['maelstrom', 'maelstrom'], ['puissant-vortex', 'puissant-vortex']])('%s : la crise d’évasion du tourbillon s’ouvre (MDG 13 l.514-537)', (evenement, tourbillon) => {
+  it.each([['maelstrom', 'maelstrom'], ['puissant-vortex', 'puissant-vortex']])('%s : la crise d’évasion du tourbillon s’ouvre (MDG 13 l.512-535)', (evenement, tourbillon) => {
     jour(evenement);
     expect(get().travelPlan!.sea!.crisis).toMatchObject({ kind: 'tourbillon', whirlpoolId: tourbillon, progress: 0 });
   });
@@ -1089,7 +1089,7 @@ describe('Voyage rapide en grammaire (#1652 lot 5 — MDG 15 l.33-37, l.49-51)',
   });
 });
 
-describe('Bourse du groupe et valeurs liées (#1652 lot 6, MyEdO/game#5489 — MDG 15 l.245-247)', () => {
+describe('Bourse du groupe et valeurs liées (#1652 lot 6, MyEdO/game#5489 — MDG 15 l.244-246)', () => {
   beforeEach(etatFrais);
 
   const enSous = () => toBrass(partyMoneyTotal(get));
@@ -1281,7 +1281,7 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6, MyEdO/game#5489 — M
     expect(get().pendingCascade).toBeNull();
   });
 
-  it('un prix sans tirage sur la valeur de la cargaison : 10 % de la cale, sans dé (MDG 15 l.247, l.436)', () => {
+  it('un prix sans tirage sur la valeur de la cargaison : 10 % de la cale, sans dé (MDG 15 l.246, l.435)', () => {
     finance(50);
     cale(10, 10); // 10 Enc à 10 CO l’Enc : 100 CO
     escale(CONTROLE);
@@ -1342,7 +1342,7 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6, MyEdO/game#5489 — M
   });
 });
 
-describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.145, l.149, l.155-157, l.173)', () => {
+describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.144, l.148, l.154-156, l.172)', () => {
   beforeEach(etatFrais);
   afterEach(() => { vi.restoreAllMocks(); });
 
@@ -1396,16 +1396,16 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.145, l.149, l.155-157, l.
     jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'membreAuHasard', ops } as never }, 'Rats', undefined, sl === undefined ? undefined : issueDeMarge(sl)));
     tomberLesDes(get, dernierPuis(face));
   };
-  /** La table de l'Infestation de rats géants : 30 % d'exposition à la fièvre du rongeur. MDG 15 l.145 */
+  /** La table de l'Infestation de rats géants : 30 % d'exposition à la fièvre du rongeur. MDG 15 l.144 */
   const fievreA30: GameOp = { op: 'rollTable', die: { n: 1, sides: 100 }, entries: [
     { min: 1, max: 30, ops: [{ op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' } }] }, { min: 31, max: 100, ops: [] },
   ] };
-  /** Le dé 1d10 + |DR négatif| (`drAjoute`) : 6 et plus expose. MSRC 16 l.90 */
+  /** Le dé 1d10 + |DR négatif| (`drAjoute`) : 6 et plus expose. MSRC 16 l.84 */
   const parLeDRNegatif: GameOp = { op: 'rollTable', die: { n: 1, sides: 10 }, drAjoute: 'negatif', entries: [
     { min: 1, max: 5, ops: [] }, { min: 6, max: 99, ops: [{ op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' } }] },
   ] };
 
-  it('un marin tiré, dé 1-30 : la bande de l’équipage seul ; son échec lui donne la fièvre du rongeur (MDG 15 l.145)', () => {
+  it('un marin tiré, dé 1-30 : la bande de l’équipage seul ; son échec lui donne la fièvre du rongeur (MDG 15 l.144)', () => {
     feuilleAuHasard([fievreA30], 30);
     const bande = bandeDeLEquipage();
     expect(bande?.meta).toEqual({ disease: 'fievre-du-rongeur' });
@@ -1415,14 +1415,14 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.145, l.149, l.155-157, l.
     expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([]);
   });
 
-  it('un marin tiré, dé 1-30 : sa réussite le laisse sain (MDG 15 l.145)', () => {
+  it('un marin tiré, dé 1-30 : sa réussite le laisse sain (MDG 15 l.144)', () => {
     feuilleAuHasard([fievreA30], 30);
     expect(bandeDeLEquipage()?.participants?.map((p) => p.id)).toEqual([WORLD_STEP_OWNER]);
     draineCascade(get, 20, (_e, rangee) => (rangee ? 1 : undefined));
     expect(maladiesDeLEquipage()).toEqual([]);
   });
 
-  it('un marin tiré, dé 31-100 : ni bande ni ligne « marin » (MDG 15 l.145)', () => {
+  it('un marin tiré, dé 31-100 : ni bande ni ligne « marin » (MDG 15 l.144)', () => {
     const avant = get().journal.length;
     feuilleAuHasard([fievreA30], 31);
     expect(get().pendingCascade).toBeNull();
@@ -1438,7 +1438,7 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.145, l.149, l.155-157, l.
     expect(get().journal.map((e) => texteRedige(e)).slice(avant)).toEqual([]);
   });
 
-  it('une table à `drAjoute` se lit pareil sur un héros et sur l’équipage (MSRC 16 l.90)', () => {
+  it('une table à `drAjoute` se lit pareil sur un héros et sur l’équipage (MSRC 16 l.84)', () => {
     set({ party: get().party.slice(0, 1) });
     sansMarins();
     feuilleAuHasard([parLeDRNegatif], 10, -5);
@@ -1562,7 +1562,7 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.145, l.149, l.155-157, l.
   });
 });
 
-describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136, l.138, l.146)', () => {
+describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.135, l.137, l.145)', () => {
   beforeEach(etatFrais);
 
   const consequence = (id: string) => seaEvents.boardEvents.entries.find((e) => e.id === id)?.consequence;
@@ -1815,7 +1815,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
   });
 
   /** MUTATION : livrer la commission sans son port (`accosterLeNavire`, voyageEnMer/escale.ts). I-L6.1 (#6869) */
-  it('C10-d — la commission livrée se lève sur la coque avec son port, puis l’argent de chaque héros crédité par tête (MDG 15 l.260)', () => {
+  it('C10-d — la commission livrée se lève sur la coque avec son port, puis l’argent de chaque héros crédité par tête (MDG 15 l.259)', () => {
     escale('offre-de-mission');
     avanceEtapeCascade(get, undefined, () => 'oui');
     const [{ label }] = get().vessel!.commissions!;
@@ -1849,7 +1849,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
   const travaux = (entrees: Jeu['journal']) => entrees.flatMap((e) => (e.sorte === 'compte' ? [e.compte] : []));
   const [TEST, BLESSURES, DUREE] = ['mer-reparation-au-port', 'mer-reparation-au-port-blessures', 'mer-reparation-au-port-duree'];
 
-  it('Réparation au port : le constructeur local teste à `constructeurLocal` jusqu’à la coque pleine, un Test raté ne restaure rien ; les heures de tous ses Tests se tirent à la fin (MDG 13 l.643)', () => {
+  it('Réparation au port : le constructeur local teste à `constructeurLocal` jusqu’à la coque pleine, un Test raté ne restaure rien ; les heures de tous ses Tests se tirent à la fin (MDG 13 l.641)', () => {
     escale(null);
     const jets = [99, 1, 1];
     const { etapes, paye, duree, entrees } = reparer(12, (st) => (st.kind === TEST ? jets.shift() : st.kind === BLESSURES ? 6 : 17));
@@ -2041,7 +2041,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     expect(cale()).toEqual(avant);
   });
 
-  it('Bonne pêche : le frais s’achète à 3 sous de cuivre la ration-jour à l’escale, plus après l’appareillage ; la préservée garde son prix (MDG 15 l.261)', () => {
+  it('Bonne pêche : le frais s’achète à 3 sous de cuivre la ration-jour à l’escale, plus après l’appareillage ; la préservée garde son prix (MDG 15 l.260)', () => {
     aQuai('bonne-peche');
     let avant = cale();
     get().avitaillerLeNavire(commande({ [FRAIS]: 4, [PRESERVEE]: 1 }), 0);

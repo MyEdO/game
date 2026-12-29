@@ -65,7 +65,7 @@ const tableDeLAxe = (axe: keyof SeaWeather) => `${METEO_EN_MER}-${axe}`;
 
 /** Les étapes de l'aube : un dé par axe qu'aucune météo imposée ne fixe, la mise à jour de la force du vent dès le deuxième
  *  jour, le dé de chaque météo qui peut empirer, puis la direction du vent, qui ouvre la journée.
- *  MDG 13 l.164-182, l.250-272 ; MDG 15 l.153, l.156, l.158, l.166, l.170, l.248, l.256 */
+ *  MDG 13 l.164-182, l.249-271 ; MDG 15 l.152, l.155, l.157, l.165, l.169, l.247, l.255 */
 export function etapesDeLaMeteo(get: Get): BuiltCascadeStep[] {
   const { travelPlan, gameTime, catalogue, worldMap } = get();
   const plan = garanti(travelPlan, METEO_EN_MER, 'traversée en cours');
@@ -173,7 +173,7 @@ export function zoneDuTrajet(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, depar
   return zoneDeLaTraversee(port(depart), port(arrivee), milles, catalogueDu(get()));
 }
 
-/** Les tables du voyage en mer. MDG 13 l.324-331 ; MDG 15 l.30-37, l.89, l.129, l.132-262 */
+/** Les tables du voyage en mer. MDG 13 l.323-330 ; MDG 15 l.30-37, l.89, l.128, l.131-261 */
 export const tablesDuVoyageEnMer = memoParIdentite((cat: Catalogue) => {
   const tables = new Map<string, TableStepDef>();
   if (cat['sea-events.json']) {

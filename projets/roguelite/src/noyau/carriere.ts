@@ -259,7 +259,7 @@ export function dotationsDeCarriere(c: Combatant, niveaux: readonly number[], gr
   const dotations = ligneDuHeros(c, c.career ?? '', cat).filter((l) => niveaux.includes(l.niveau)).flatMap((l) => l.trappings);
   const rng = makeRNG(graine);
   const choix: ChoixDeDotation = {};
-  for (const e of emplacementsDeDotation(dotations)) {
+  for (const e of emplacementsDeDotation(dotations, cat)) {
     const valeurs = e.sorte === 'branches' ? valeursDeLEmplacement(e, c, cat) : [];
     if (valeurs.length) choix[e.adresse] = valeurs[rng.int(0, valeurs.length - 1)];
   }

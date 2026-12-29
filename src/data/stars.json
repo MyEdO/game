@@ -421,7 +421,8 @@
       "desc": "Mummit le Fou sourit au monde depuis les cieux étoilés et annonce une période de renouveau. Les personnes nées sous le signe de Mummit le Fou sont sensibles, intuitives et surtout, incroyablement chanceuses. Tout leur réussit, ou du moins est- ce l'impression qu'elles donnent. Ainsi, les natifs de ce signe sont connus pour être impulsifs et avoir la bougeotte : ils ont souvent le désir de tout laisser derrière eux et de fuir leurs responsabilités aussi longtemps que possible.",
       "source": {
         "book": "archives-de-l-empire-2",
-        "page": 43
+        "page": 43,
+        "note": "ADE II 03 l.209"
       }
     },
     {
@@ -913,7 +914,8 @@
       },
       "source": {
         "book": "archives-de-l-empire-2",
-        "page": 47
+        "page": 47,
+        "note": "ADE II 03 l.403"
       }
     },
     {
@@ -940,7 +942,8 @@
       },
       "source": {
         "book": "archives-de-l-empire-2",
-        "page": 47
+        "page": 47,
+        "note": "ADE II 03 l.403"
       }
     },
     {
@@ -967,7 +970,8 @@
       },
       "source": {
         "book": "archives-de-l-empire-2",
-        "page": 47
+        "page": 47,
+        "note": "ADE II 03 l.403"
       }
     },
     {
@@ -994,7 +998,8 @@
       },
       "source": {
         "book": "archives-de-l-empire-2",
-        "page": 47
+        "page": 47,
+        "note": "ADE II 03 l.403"
       }
     }
   ]

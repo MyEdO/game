@@ -39,7 +39,7 @@ export interface TestEtendu {
   total: number;
   /** Le rang de ce Round, depuis 1. */
   round: number;
-  /** Le nombre de Rounds au plus ; absent : jusqu'à la réussite ou au renoncement. MDG 15 l.274-286 */
+  /** Le nombre de Rounds au plus ; absent : jusqu'à la réussite ou au renoncement. MDG 15 l.273-285 */
   tentativesMax?: number;
   /** Drapeau de scène posé à la réussite. */
   flag?: string;

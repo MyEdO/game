@@ -113,56 +113,56 @@ Bien évidemment, si vous n'acceptez pas la suggestion du MJ afin de ne pas acco
 
 Utilisez les descriptions ci-dessous afin d'inventer votre version de la mutation. Prenez le temps de décrire la façon dont elle se manifeste, en ne lésinant pas sur les détails perturbants. Dans tous les cas, si votre mutation est visible à l'œil, non seulement vous subirez des pénalités à vos Tests de Sociabilité en fonction des circonstances, mais il est probable que les gens prennent la fuite en vous voyant, que la Garde soit appelée, ou que les Répurgateurs interviennent, rendant votre vie de plus en plus difficile.
 
-| D100  | Description                              | Effet                                                                                                                          |  |  |
-|-------|------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|--|--|
-| 01–05 | Pattes d'animaux                         | +1 Mouvement                                                                                                                   |  |  |
-| 06–10 | Corpulent                                | -1 Mouvement, +5 Force, +5 Endurance                                                                                           |  |  |
-| 11–15 | Doigts distendus                         | +10 Dextérité                                                                                                                  |  |  |
-| 16–20 | Émacié                                   | -10 Force, +5 Agilité                                                                                                          |  |  |
-| 21–25 | Œil énorme                               | +10 aux Tests de Perception impliquant la vue                                                                                  |  |  |
-| 26–30 | Articulation supp. aux jambes | +5 Agilité |  |  |
-| 31–35 | Bouche supplémentaire                    | Effectuer un lancer sur le Tableau des Localisations afin de déterminer où cette bouche apparaît.                              |  |  |
-| 36–40 | Tentacule épais                          | Vous gagnez le Trait de Créature Tentacule. Voir page 343                                                                      |  |  |
-| 41–45 | Peau brillante                           | Produit une lumière équivalente à celle d'une bougie.                                                                          |  |  |
-| 46–50 | Beauté surnaturelle                      | +10 Sociabilité. Vous ne gardez jamais de cicatrice.                                                                           |  |  |
-| 51–55 | Visage inversé                           | -20 aux Tests de Sociabilité                                                                                                   |  |  |
-| 56–60 | Peau d'acier                             | +2 PA à toutes les Localisations, -10 Agilité                                                                                  |  |  |
-| 61–65 | Langue pendante                          | -10 à tous les Tests de Langue lorsque vous parlez.                                                                            |  |  |
-| 66–70 | Plumes éparses                           | Effectuez deux lancers sur le Tableau des Localisations pour déterminer où ces plumes<br>apparaissent.                         |  |  |
-| 71–75 | Court sur pattes                         | -1 Mouvement                                                                                                                   |  |  |
-| 76–80 | Écailles épineuses                       | +1 PA à toutes les Localisations                                                                                               |  |  |
-| 81–85 | Cornes asymétriques                      | +1 PA à la Tête. Compte comme une Arme de Créature dont le nombre de Dégâts est égal à<br>votre Bonus de Force (voir page 338) |  |  |
-| 86–90 | Suintement de pus                        | Effectuez un lancer sur le Tableau des Localisations pour déterminer l'origine du suintement                                   |  |  |
-| 91–95 | Groin poilu                              | +10 Pistage                                                                                                                    |  |  |
-| 96–00 | Choix du MJ                              | Le MJ choisit une mutation ou un Trait de Créature. Voir page 340.                                                             |  |  |
+| D100  | Description                              | Effet                                                                                                                          |
+|-------|------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
+| 01–05 | Pattes d'animaux                         | +1 Mouvement                                                                                                                   |
+| 06–10 | Corpulent                                | -1 Mouvement, +5 Force, +5 Endurance                                                                                           |
+| 11–15 | Doigts distendus                         | +10 Dextérité                                                                                                                  |
+| 16–20 | Émacié                                   | -10 Force, +5 Agilité                                                                                                          |
+| 21–25 | Œil énorme                               | +10 aux Tests de Perception impliquant la vue                                                                                  |
+| 26–30 | Articulation supp. aux jambes | +5 Agilité |
+| 31–35 | Bouche supplémentaire                    | Effectuer un lancer sur le Tableau des Localisations afin de déterminer où cette bouche apparaît.                              |
+| 36–40 | Tentacule épais                          | Vous gagnez le Trait de Créature Tentacule. Voir page 343                                                                      |
+| 41–45 | Peau brillante                           | Produit une lumière équivalente à celle d'une bougie.                                                                          |
+| 46–50 | Beauté surnaturelle                      | +10 Sociabilité. Vous ne gardez jamais de cicatrice.                                                                           |
+| 51–55 | Visage inversé                           | -20 aux Tests de Sociabilité                                                                                                   |
+| 56–60 | Peau d'acier                             | +2 PA à toutes les Localisations, -10 Agilité                                                                                  |
+| 61–65 | Langue pendante                          | -10 à tous les Tests de Langue lorsque vous parlez.                                                                            |
+| 66–70 | Plumes éparses                           | Effectuez deux lancers sur le Tableau des Localisations pour déterminer où ces plumes<br>apparaissent.                         |
+| 71–75 | Court sur pattes                         | -1 Mouvement                                                                                                                   |
+| 76–80 | Écailles épineuses                       | +1 PA à toutes les Localisations                                                                                               |
+| 81–85 | Cornes asymétriques                      | +1 PA à la Tête. Compte comme une Arme de Créature dont le nombre de Dégâts est égal à<br>votre Bonus de Force (voir page 338) |
+| 86–90 | Suintement de pus                        | Effectuez un lancer sur le Tableau des Localisations pour déterminer l'origine du suintement                                   |
+| 91–95 | Groin poilu                              | +10 Pistage                                                                                                                    |
+| 96–00 | Choix du MJ                              | Le MJ choisit une mutation ou un Trait de Créature. Voir page 340.                                                             |
 
 
 # TABLEAU DE CORRUPTION MENTALE
 
 <span id="page-186-0" data-folio="185"></span>Un esprit corrompu est peut-être moins facilement repérable que des tentacules protubérants, mais les conséquences sur votre vie peuvent être tout aussi désastreuses. Servez-vous de la description que vous aurez obtenue suite à votre lancer pour créer une mutation mentale unique qui correspondra à votre Personnage, prenant un peu de temps pour inventer un tout nouvel état d'esprit. C'est une opportunité qui vous permet d'incarner votre Personnage d'une façon toute différente, sans doute plus horrible, et vous pouvez de ce fait percevoir votre mutation mentale comme une opportunité vous permettant de changer de Motivation.
 
-| D100  | Description              | Effet                                                                                                              |  |
-|-------|--------------------------|--------------------------------------------------------------------------------------------------------------------|--|
-| 01–05 | Atroces désirs           | -5 Sociabilité, -5 Force Mentale                                                                                   |  |
-| 06–10 | Bête intérieure          | +10 Force Mentale, -5 Sociabilité, –5 Intelligence                                                                 |  |
-| 11–15 | Rêves chaotiques         | Gagnez l'État Exténué pendant les deux premières heures de chaque journée.                                         |  |
-| 16–20 | Formication              | -5 Initiative, -5 Dextérité                                                                                        |  |
-| 21–25 | Imprévisible fantaisiste | -5 Intelligence, -5 Force Mentale                                                                                  |  |
-| 26–30 | Terrible inquiétude      | -10 Force Mentale                                                                                                  |  |
-| 31–35 | Pulsions de haine        | Sujet à l'Hostilité (voir Psychologie) envers tous ceux qui ne sont pas de votre race.                             |  |
-| 36–40 | Cœur desséché            | +10 Force Mentale, -10 Sociabilité                                                                                 |  |
-| 41–45 | Pensées envieuses        | -10 Sociabilité                                                                                                    |  |
-| 46–50 | Esprit solitaire         | -10 aux Tests lorsque vous êtes seul                                                                               |  |
-| 51–55 | Blocage mental           | -10 Intelligence                                                                                                   |  |
-| 56–60 | Urgence profanatoire     | -10 Force Mentale, +10 Agilité                                                                                     |  |
-| 61–65 | Morale douteuse          | Gagnez 1 État Brisé si vous échouez à un Test dérivé de la Force Mentale.                                          |  |
-| 66–70 | Esprit suspicieux        | -5 Initiative, -5 Intelligence                                                                                     |  |
-| 71–75 | Accro à l'adrénaline     | +10 Force Mentale, -10 Initiative                                                                                  |  |
-| 76–80 | Visions torturées        | -10 Initiative                                                                                                     |  |
-| 81–85 | Totalement déséquilibré  | -20 Sociabilité, +10 Force Mentale                                                                                 |  |
-| 86–90 | Infinie malveillance     | -10 à tous les Tests qui ne sont pas destinés à blesser autrui. +10 à tous les Tests destinés à<br>blesser autrui. |  |
-| 91–95 | Colère impie             | Sujet à Frénésie (voir Psychologie), +10 à la Capacité de Combat                                                   |  |
-| 96–00 | Affreusement nerveux     | +5 Agilité, -5 Sociabilité                                                                                         |  |
+| D100  | Description              | Effet                                                                                                              |
+|-------|--------------------------|--------------------------------------------------------------------------------------------------------------------|
+| 01–05 | Atroces désirs           | -5 Sociabilité, -5 Force Mentale                                                                                   |
+| 06–10 | Bête intérieure          | +10 Force Mentale, -5 Sociabilité, –5 Intelligence                                                                 |
+| 11–15 | Rêves chaotiques         | Gagnez l'État Exténué pendant les deux premières heures de chaque journée.                                         |
+| 16–20 | Formication              | -5 Initiative, -5 Dextérité                                                                                        |
+| 21–25 | Imprévisible fantaisiste | -5 Intelligence, -5 Force Mentale                                                                                  |
+| 26–30 | Terrible inquiétude      | -10 Force Mentale                                                                                                  |
+| 31–35 | Pulsions de haine        | Sujet à l'Hostilité (voir Psychologie) envers tous ceux qui ne sont pas de votre race.                             |
+| 36–40 | Cœur desséché            | +10 Force Mentale, -10 Sociabilité                                                                                 |
+| 41–45 | Pensées envieuses        | -10 Sociabilité                                                                                                    |
+| 46–50 | Esprit solitaire         | -10 aux Tests lorsque vous êtes seul                                                                               |
+| 51–55 | Blocage mental           | -10 Intelligence                                                                                                   |
+| 56–60 | Urgence profanatoire     | -10 Force Mentale, +10 Agilité                                                                                     |
+| 61–65 | Morale douteuse          | Gagnez 1 État Brisé si vous échouez à un Test dérivé de la Force Mentale.                                          |
+| 66–70 | Esprit suspicieux        | -5 Initiative, -5 Intelligence                                                                                     |
+| 71–75 | Accro à l'adrénaline     | +10 Force Mentale, -10 Initiative                                                                                  |
+| 76–80 | Visions torturées        | -10 Initiative                                                                                                     |
+| 81–85 | Totalement déséquilibré  | -20 Sociabilité, +10 Force Mentale                                                                                 |
+| 86–90 | Infinie malveillance     | -10 à tous les Tests qui ne sont pas destinés à blesser autrui. +10 à tous les Tests destinés à<br>blesser autrui. |
+| 91–95 | Colère impie             | Sujet à Frénésie (voir Psychologie), +10 à la Capacité de Combat                                                   |
+| 96–00 | Affreusement nerveux     | +5 Agilité, -5 Sociabilité                                                                                         |
 
 # **Absolution**
 

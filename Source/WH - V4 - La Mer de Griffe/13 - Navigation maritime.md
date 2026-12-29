@@ -27,13 +27,13 @@ Quand elles indiquent qu'un Test de Navigation est nécessaire, les présentes r
 
 **La Mer des Griffes** parle surtout des bateaux manœuvrés par les marins de l'Empire ou les maraudeurs des tribus norses. Ces matelots comptent généralement sur des avirons ou sur des voiles pour faire avancer leur vaisseau. Mais le monde compte d'autres navigateurs qui utilisent d'autres formes de propulsion.
 
-| Forme de propulsion | Les Tests de Navigation<br>font appel à…                              |  |  |
-|---------------------|---------------------------------------------------------------------------------|--|--|
-| Propulsion à vapeur | Métier (Ingénieur)                                                              |  |  |
-| Bête captive        | Dressage                                                                        |  |  |
-| Roue à aubes        | Commandement si ceux qui font avancer<br>la roue à aubes en courant dedans sont |  |  |
-|                     | consentants, Intimidation s'ils ne le sont pas.                                 |  |  |
-| Magie               | Langue (Magick)                                                                 |  |  |
+| Forme de propulsion | Les Tests de Navigation<br>font appel à…                              |
+|---------------------|---------------------------------------------------------------------------------|
+| Propulsion à vapeur | Métier (Ingénieur)                                                              |
+| Bête captive        | Dressage                                                                        |
+| Roue à aubes        | Commandement si ceux qui font avancer<br>la roue à aubes en courant dedans sont |
+|                     | consentants, Intimidation s'ils ne le sont pas.                                 |
+| Magie               | Langue (Magick)                                                                 |
 
 <span id="page-107-0" data-folio="104"></span>
 # **PROGRESSION**
@@ -44,20 +44,20 @@ Comme les Personnages, les bateaux possèdent un Attribut Mouvement qui détermi
 
 Nous avons arrondi les nombres au 0,5 le plus proche pour plus de simplicité. Ce qui signifie effectivement que certaines périodes de voyage plus courtes semblent plus rapides que des périodes plus longues. Nous pensons que cette manière de procéder est la meilleure, mais modifiez-la selon vos goûts.
 
-| VITESSES DE MOUVEMENT DES BATEAUX |                  |                               |                      |                                              |                                              |  |
-|-----------------------------------|------------------|-------------------------------|----------------------|----------------------------------------------|----------------------------------------------|--|
-| Mouvement                         | Mètres par Round | Milles par heure<br>(approx.) | Nœuds (très approx.) | Milles par Période de<br>travail de 2 heures | Milles par Période de<br>travail de 8 heures |  |
-| 0                                 | 0                | 0                             | 0                    | 0                                            | 0                                            |  |
-| 1                                 | 2                | 1                             | 0,5                  | 2                                            | 8                                            |  |
-| 2                                 | 4                | 1,5                           | 1                    | 3                                            | 12                                           |  |
-| 3                                 | 6                | 2,5                           | 2                    | 5                                            | 20                                           |  |
-| 4                                 | 8                | 3                             | 3                    | 6                                            | 24                                           |  |
-| 5                                 | 10               | 4                             | 3,5                  | 8                                            | 32                                           |  |
-| 6                                 | 12               | 4,5                           | 4                    | 9                                            | 36                                           |  |
-| 7                                 | 14               | 5,5                           | 4,5                  | 11                                           | 44                                           |  |
-| 8                                 | 16               | 6                             | 5                    | 12                                           | 48                                           |  |
-| 9                                 | 18               | 7                             | 6                    | 14                                           | 56                                           |  |
-| 10                                | 20               | 7,5                           | 6,5                  | 15                                           | 60                                           |  |
+| VITESSES DE MOUVEMENT DES BATEAUX |                  |                               |                      |                                              |                                              |
+|-----------------------------------|------------------|-------------------------------|----------------------|----------------------------------------------|----------------------------------------------|
+| Mouvement                         | Mètres par Round | Milles par heure<br>(approx.) | Nœuds (très approx.) | Milles par Période de<br>travail de 2 heures | Milles par Période de<br>travail de 8 heures |
+| 0                                 | 0                | 0                             | 0                    | 0                                            | 0                                            |
+| 1                                 | 2                | 1                             | 0,5                  | 2                                            | 8                                            |
+| 2                                 | 4                | 1,5                           | 1                    | 3                                            | 12                                           |
+| 3                                 | 6                | 2,5                           | 2                    | 5                                            | 20                                           |
+| 4                                 | 8                | 3                             | 3                    | 6                                            | 24                                           |
+| 5                                 | 10               | 4                             | 3,5                  | 8                                            | 32                                           |
+| 6                                 | 12               | 4,5                           | 4                    | 9                                            | 36                                           |
+| 7                                 | 14               | 5,5                           | 4,5                  | 11                                           | 44                                           |
+| 8                                 | 16               | 6                             | 5                    | 12                                           | 48                                           |
+| 9                                 | 18               | 7                             | 6                    | 14                                           | 56                                           |
+| 10                                | 20               | 7,5                           | 6,5                  | 15                                           | 60                                           |
 
 Les Périodes de travail sont des laps de temps approximatifs liés à la fatigue accumulée en travaillant avec des voiles ou des avirons. La durée d'une de ces périodes est différente selon le vaisseau, mais généralement, les rameurs travaillent 2 heures avant de devoir effectuer un Test contre l'épuisement tandis que ceux qui ajustent les voiles et dirigent la barre peuvent travailler 8 heures. Voir aussi *Épuisement* plus loin.
 
@@ -96,13 +96,13 @@ Les résultats du Test de Navigation peuvent ensuite être comparés au tableau 
 
 Un équipage peut tenter d'augmenter la vitesse de son vaisseau, soit en s'efforçant de prendre le vent de la meilleure manière possible, soit en ramant plus vigoureusement. Mais la vitesse que peut gagner un bateau par ce biais est limitée, et pour bénéficier du bonus de Mouvement, un Test de **Voile** ou de **Ramer** doit être réussi comme expliqué dans le tableau qui suit. **Note :** ce Test n'est pas un Test de Navigation et Savoir (Océans) ne donne donc pas de bonus dessus.
 
-| FORCER LE RYTHME               |                    |                         |  |
-|--------------------------------|--------------------|-------------------------|--|
-| Bonus de M<br>Voile<br>Avirons |                    |                         |  |
-| +1                             | Test de Voile Très | Test de Ramer Difficile |  |
-|                                | Difficile (–30)    | (–20)                   |  |
-|                                |                    | Test de Ramer Très      |  |
-| +2                             | n/a                | Difficile (–30)         |  |
+| FORCER LE RYTHME               |                    |                         |
+|--------------------------------|--------------------|-------------------------|
+| Bonus de M<br>Voile<br>Avirons |                    |                         |
+| +1                             | Test de Voile Très | Test de Ramer Difficile |
+|                                | Difficile (–30)    | (–20)                   |
+|                                |                    | Test de Ramer Très      |
+| +2                             | n/a                | Difficile (–30)         |
 
 Le bonus de Mouvement dure jusqu'à la prochaine Période de travail (8 heures pour les voiles et 2 pour les avirons) ou jusqu'à ce que les circonstances exigent un Test de Navigation.
 
@@ -149,14 +149,14 @@ Pour chaque semaine qu'un navire passe en mer sans l'entretien approprié, effec
 
 Les Salissures peuvent être retirées des petits navires en utilisant les Compétences, les Sorts ou les Miracles de manière créative ou même en échouant le bateau et en le nettoyant à la main. Mais pour récurer un bateau de Taille Moyenne ou plus, il doit être emmené dans une cale sèche prévue à cet effet afin de gratter sa coque.
 
-| SALISSURES |                                                                                |                                                                          |                      |  |
-|------------|--------------------------------------------------------------------------------|--------------------------------------------------------------------------|----------------------|--|
-| Niveau     | Description                                                                    | Effets                                                               | Réparation           |  |
-| 1          | Des algues et des coquillages commencent à s'accrocher à la coque du bateau.   | –1 DR sur les Manœuvres                                                  | 5 % du coût de base  |  |
-| 2          | Des tarets se mettent à faire des trous dans la coque.                         | –1 DR sur les Manœuvres, –1 M                                            | 10 % du coût de base |  |
-| 3          | De gros amas d'algues et de faune marine ralentissent le vaisseau.             | –2 DR sur les Manœuvres, –1 M                                            | 15 % du coût de base |  |
-| 4          | Le ventre de la coque est totalement recouvert de varech.                      | –2 DR sur les Manœuvres, –2 M                                            | 20 % du coût de base |  |
-| 5          | Sous la ligne de flottaison, le navire ressemble à un récif de corail inversé. | –3 DR sur les Manœuvres, –2 M,<br>–1 DR sur tous les Tests de Navigation | 25 % du coût de base |  |
+| SALISSURES |                                                                                |                                                                          |                      |
+|------------|--------------------------------------------------------------------------------|--------------------------------------------------------------------------|----------------------|
+| Niveau     | Description                                                                    | Effets                                                               | Réparation           |
+| 1          | Des algues et des coquillages commencent à s'accrocher à la coque du bateau.   | –1 DR sur les Manœuvres                                                  | 5 % du coût de base  |
+| 2          | Des tarets se mettent à faire des trous dans la coque.                         | –1 DR sur les Manœuvres, –1 M                                            | 10 % du coût de base |
+| 3          | De gros amas d'algues et de faune marine ralentissent le vaisseau.             | –2 DR sur les Manœuvres, –1 M                                            | 15 % du coût de base |
+| 4          | Le ventre de la coque est totalement recouvert de varech.                      | –2 DR sur les Manœuvres, –2 M                                            | 20 % du coût de base |
+| 5          | Sous la ligne de flottaison, le navire ressemble à un récif de corail inversé. | –3 DR sur les Manœuvres, –2 M,<br>–1 DR sur tous les Tests de Navigation | 25 % du coût de base |
 
 <span id="page-109-0" data-folio="106"></span>
 # **MÉTÉO**
@@ -186,19 +186,18 @@ La présence de pluie et de neige a les effets suivants pour les Personnages sur
 
 # EFFETS DES PRÉCIPITATIONS
 
-| Précipitations  | Effets                                           |  |  |
-|-----------------|--------------------------------------------------|--|--|
-| Légères         | –10 sur les Tests d'Athlétisme, d'Escalade et de |  |  |
-|                 | Projectiles (Poudre noire)                       |  |  |
-| Abondantes      | –20 sur les Tests d'Athlétisme, d'Escalade et de |  |  |
-|                 | Projectiles (Poudre noire), –10 sur les Tests de |  |  |
-|                 | Commandement, d'Orientation, de Perception, de   |  |  |
-|                 | Ramer et de Voile                                |  |  |
-|                 | –30 sur les Tests d'Athlétisme, d'Escalade et de |  |  |
-| Très abondantes | Projectiles (Poudre noire), –20 sur les Tests de |  |  |
-|                 | Commandement, d'Orientation, de Perception, de   |  |  |
-|                 | Ramer et de Voile, –10 sur tous les autres Tests |  |  |
-|                 |                                                  |  |  |
+| Précipitations  | Effets                                           |
+|-----------------|--------------------------------------------------|
+| Légères         | –10 sur les Tests d'Athlétisme, d'Escalade et de |
+|                 | Projectiles (Poudre noire)                       |
+| Abondantes      | –20 sur les Tests d'Athlétisme, d'Escalade et de |
+|                 | Projectiles (Poudre noire), –10 sur les Tests de |
+|                 | Commandement, d'Orientation, de Perception, de   |
+|                 | Ramer et de Voile                                |
+|                 | –30 sur les Tests d'Athlétisme, d'Escalade et de |
+| Très abondantes | Projectiles (Poudre noire), –20 sur les Tests de |
+|                 | Commandement, d'Orientation, de Perception, de   |
+|                 | Ramer et de Voile, –10 sur tous les autres Tests |
 
 # **Température**
 
@@ -247,17 +246,17 @@ La Mer des Griffes est souvent enveloppée de brouillard, ce qui rend les Tests 
 
 Le vent est l'aspect de la météo qui affecte le plus sérieusement la navigation à la voile, mais il a un impact bien plus grand sur le voyage en mer que sur les vaisseaux fluviaux. Lancez le dé sur le tableau qui suit pour déterminer aléatoirement la direction du vent.
 
-|     | ROSE DES VENTS                                     |  |
-|-----|----------------------------------------------------|--|
-| d10 | Direction du vent                                  |  |
-|     | Dominant (sur la Mer des Griffes, les vents        |  |
-|     | dominants sont ceux d'ouest. Le MJ peut déterminer |  |
-| 1-6 | lui-même la direction des vents dominants sur les  |  |
-|     | autres océans.)                                    |  |
-| 7   | Du nord                                            |  |
-| 8   | Du sud                                             |  |
-| 9   | D'ouest                                            |  |
-| 10  | D'est                                              |  |
+|     | ROSE DES VENTS                                     |
+|-----|----------------------------------------------------|
+| d10 | Direction du vent                                  |
+|     | Dominant (sur la Mer des Griffes, les vents        |
+|     | dominants sont ceux d'ouest. Le MJ peut déterminer |
+| 1-6 | lui-même la direction des vents dominants sur les  |
+|     | autres océans.)                                    |
+| 7   | Du nord                                            |
+| 8   | Du sud                                             |
+| 9   | D'ouest                                            |
+| 10  | D'est                                              |
 
 Pour savoir quel impact a le vent sur le bateau, vous devez déterminer dans quelle direction il souffle et la comparer à la direction dans laquelle le navire tente de voyager. Pour plus de clarté, un vent du nord souffle depuis le nord, le côté bâbord est à la gauche du bateau (du point de vue du navire) et le côté tribord est à droite.
 
@@ -275,15 +274,15 @@ Les nombres indiqués influencent la vitesse du vaisseau. Ces nombres doivent ê
 
 # EFFET DU VENT
 
-|                      | Direction             |                                |                             |  |
-|----------------------|-----------------------|--------------------------------|-----------------------------|--|
-| d10                  | Vent arrière          | Vent latéral                   | Vent de face                |  |
-| 1 Calme plat         | Encalminé             | Encalminé                      | Encalminé                   |  |
-| 2-3 Légère<br>brise  | +0 %/+0 %             | +0 %/+0 %                      | –10 %/+0 %                  |  |
-| 4-5 Brise<br>fraîche | +10 %/+0 %            | Virement de bord<br>+10 %/+0 % | –25 %/+0 %                  |  |
-| 6-7 Vent<br>modéré   | +25 %/+0 %            | Virement de bord<br>+25 %/+0 % | –50 %/–10 %                 |  |
-| 8-9 Vent<br>violent  | +25 %/+10 %           | Affaler les<br>voiles/–5 %     | Affaler les<br>voiles/–25 % |  |
-| 0 Tempête            | Affaler les<br>voiles | Affaler les<br>voiles          | Affaler les<br>voiles       |  |
+|                      | Direction             |                                |                             |
+|----------------------|-----------------------|--------------------------------|-----------------------------|
+| d10                  | Vent arrière          | Vent latéral                   | Vent de face                |
+| 1 Calme plat         | Encalminé             | Encalminé                      | Encalminé                   |
+| 2-3 Légère<br>brise  | +0 %/+0 %             | +0 %/+0 %                      | –10 %/+0 %                  |
+| 4-5 Brise<br>fraîche | +10 %/+0 %            | Virement de bord<br>+10 %/+0 % | –25 %/+0 %                  |
+| 6-7 Vent<br>modéré   | +25 %/+0 %            | Virement de bord<br>+25 %/+0 % | –50 %/–10 %                 |
+| 8-9 Vent<br>violent  | +25 %/+10 %           | Affaler les<br>voiles/–5 %     | Affaler les<br>voiles/–25 % |
+| 0 Tempête            | Affaler les<br>voiles | Affaler les<br>voiles          | Affaler les<br>voiles       |
 
 #### **Affaler les voiles**
 
@@ -310,14 +309,14 @@ Trouver et garder ses repères est vital en haute mer, où les horizons sans auc
 
 Comme pour les Tests de **Navigation**, le MJ doit déterminer à quelle fréquence un Test d'**Orientation** est nécessaire, mais la règle de base est d'un Test par jour de voyage. Les résultats du Test d'**Orientation** peuvent ensuite être comparés au tableau Repères.
 
-| REPÈRES     |                                                                                                                                                                                                                        |  |  |
-|-------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--|--|
-| DR          | Effets                                                                                                                                                                                                                 |  |  |
-| 4 ou plus   | Le Navigateur sait dans quelle direction vogue le navire et s'il a accès aux cartes appropriées, il peut désigner l'emplacement du bateau sur une carte.                                                               |  |  |
-| 0 à 3       | Le bateau avance dans la direction supposée par le Navigateur.                                                                                                                                                         |  |  |
-| –2 à –0     | Le vaisseau a légèrement dévié de sa trajectoire. L'écart est mineur, c'est pourquoi ce résultat n'a aucun effet la première fois, mais s'il se reproduit, lancez le dé dans le tableau Changement de cap.             |  |  |
-| –3 à –4     | Le bateau a dévié de sa trajectoire. Lancez le dé dans le tableau Changement de cap.                                                                                                                                   |  |  |
-| –5 ou moins | Le bateau a énormément dévié de sa trajectoire. Lancez le dé dans le tableau Changement de cap et ajoutez 2 au résultat.                                                                                               |  |  |
+| REPÈRES     |                                                                                                                                                                                                                        |
+|-------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| DR          | Effets                                                                                                                                                                                                                 |
+| 4 ou plus   | Le Navigateur sait dans quelle direction vogue le navire et s'il a accès aux cartes appropriées, il peut désigner l'emplacement du bateau sur une carte.                                                               |
+| 0 à 3       | Le bateau avance dans la direction supposée par le Navigateur.                                                                                                                                                         |
+| –2 à –0     | Le vaisseau a légèrement dévié de sa trajectoire. L'écart est mineur, c'est pourquoi ce résultat n'a aucun effet la première fois, mais s'il se reproduit, lancez le dé dans le tableau Changement de cap.             |
+| –3 à –4     | Le bateau a dévié de sa trajectoire. Lancez le dé dans le tableau Changement de cap.                                                                                                                                   |
+| –5 ou moins | Le bateau a énormément dévié de sa trajectoire. Lancez le dé dans le tableau Changement de cap et ajoutez 2 au résultat.                                                                                               |
 
 Vous devez consulter le tableau Changement de cap lors de chaque événement qui fait douter le Navigateur de la direction dans laquelle se dirige le bateau. Si le navire s'écarte de sa trajectoire, le MJ doit lancer 1d10 pour savoir dans quelle direction : 1-5 tribord, 6-10 bâbord.
 
@@ -336,13 +335,13 @@ Les phares avertissent des périls maritimes et aident à l'orientation. S'ils p
 
 Pour percevoir la lumière d'un phare, le Navigateur doit réussir un Test de **Perception** modifié en fonction du tableau suivant (à noter que le brouillard et la brume peuvent compliquer les choses, comme expliqué dans la rubrique Visibilité en page 106).
 
-| VOIR LA LUMIÈRE                         |                            |  |  |
-|-----------------------------------------|----------------------------|--|--|
-|                                         | Test de<br>Perception  |  |  |
-| Distance<br>par<br>rapport au phare | pour<br>voir<br>sa lumière |  |  |
-| 5 milles ou moins                       | Facile (+40)               |  |  |
-| 5 - 10 milles                           | Intermédiaire (+0)         |  |  |
-| 10 - 15 milles                          | Difficile (–20)            |  |  |
+| VOIR LA LUMIÈRE                         |                            |
+|-----------------------------------------|----------------------------|
+|                                         | Test de<br>Perception  |
+| Distance<br>par<br>rapport au phare | pour<br>voir<br>sa lumière |
+| 5 milles ou moins                       | Facile (+40)               |
+| 5 - 10 milles                           | Intermédiaire (+0)         |
+| 10 - 15 milles                          | Difficile (–20)            |
 
 Si le phare se trouve près d'un danger, tous les Tests de Perception entrepris pour repérer ce danger bénéficient d'un bonus de +20. Pour plus de détails concernant les Périls environnementaux en mer, reportez-vous à la page 112.
 
@@ -426,14 +425,13 @@ La plupart du temps les marins veillent soigneusement à éviter les collisions,
 
 Le ou les Personnages les mieux placés pour servir de vigie ont trois chances de repérer qu'un autre objet suit une trajectoire qui va déclencher une collision avec leur navire. Une fois le péril aperçu, le Personnage à la barre doit effectuer un Test de Manœuvre pour l'éviter. Le tableau suivant devrait en donner la Difficulté approximative, mais le MJ doit garder à l'esprit que les périls comme les rochers sous la ligne de flottaison sont plus compliqués à voir, tandis que les périls volumineux sont plus durs à éviter.
 
-| GESTION DES PÉRILS |                    |                  |  |  |  |
-|--------------------|--------------------|------------------|--|--|--|
-| Distance par       | Test de Perception | Test de Manœuvre |  |  |  |
-| rapport au péril   | pour le repérer    | pour l'éviter    |  |  |  |
-| 100 mètres         | Difficile (–20)    | Facile (+40)     |  |  |  |
-| 50 mètres          | Intermédiaire (+0) | Accessible (+20) |  |  |  |
-| 10 mètres          | Accessible (+20)   | Complexe (–10)   |  |  |  |
-|                    |                    |                  |  |  |  |
+| GESTION DES PÉRILS |                    |                  |
+|--------------------|--------------------|------------------|
+| Distance par       | Test de Perception | Test de Manœuvre |
+| rapport au péril   | pour le repérer    | pour l'éviter    |
+| 100 mètres         | Difficile (–20)    | Facile (+40)     |
+| 50 mètres          | Intermédiaire (+0) | Accessible (+20) |
+| 10 mètres          | Accessible (+20)   | Complexe (–10)   |
 
 Une fois qu'il a évité le péril ou est rentré dedans, le bateau aura dévié de sa trajectoire. Un Test d'Orientation est toujours nécessaire après avoir croisé un péril.
 
@@ -449,17 +447,17 @@ Quand un vaisseau rentre dans un autre, chacun des deux reçoit un nombre de Dé
 
 Il existe plusieurs facteurs qui peuvent rendre une collision plus ou moins destructrice.
 
-| FACTEURS ATTÉNUANTS OU AGGRAVANTS                                                                                    |                                                                                                                                                                          |  |  |  |
-|----------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--|--|--|
-| Facteur                                                                                                              | Effet                                                                                                                                                                |  |  |  |
-| Le bateau qui reçoit la collision se déplace dans une direction qui<br>l'éloigne directement du bateau qui la cause. | Réduisez tous les Dégâts infligés d'un nombre égal au score de M du<br>navire recevant la collision (minimum de 0).                                                      |  |  |  |
-| L'un ou l'autre vaisseau (ou les deux) est frappé à la poupe.                                                        | Un vaisseau touché à la poupe bénéficie de 2 PA.                                                                                                                         |  |  |  |
-| L'un ou l'autre vaisseau (ou les deux) est frappé au milieu de la coque.                                             | Les Dégâts infligés à un bateau touché au milieu de la coque sont<br>doublés.                                                                                            |  |  |  |
-| Le navire qui cause la collision essaie de manœuvrer de façon à<br>limiter les Dégâts.                               | Le Personnage à la barre du bateau qui frappe peut effectuer un Test<br>de Manœuvre. Le nombre de DR générés est soustrait de l'Indice de<br>Collision des deux navires. |  |  |  |
-| Le navire qui cause la collision essaie de manœuvrer de façon à<br>aggraver les Dégâts.                              | Le Personnage à la barre du bateau qui frappe peut effectuer un Test<br>de Manœuvre. Le nombre de DR générés est ajouté à l'Indice de<br>Collision des deux navires.     |  |  |  |
-| Le navire qui reçoit la collision essaie de manœuvrer de façon à<br>limiter les Dégâts.                              | Le Personnage à la barre du bateau frappé peut effectuer un Test de<br>Manœuvre. Le nombre de DR générés est soustrait de l'Indice de<br>Collision des deux navires.     |  |  |  |
-| Le navire qui reçoit la collision essaie de manœuvrer de façon à<br>aggraver les Dégâts.                             | Le Personnage à la barre du bateau frappé peut effectuer un Test<br>de Manœuvre. Le nombre de DR générés est ajouté à l'Indice de<br>Collision des deux navires.         |  |  |  |
-| Collision frontale.                                                                                                  | Chaque bateau est touché pour un nombre de Dégâts égal à l'Indice de<br>Collision de l'autre vaisseau plus le M total des deux navires impliqués.                        |  |  |  |
+| FACTEURS ATTÉNUANTS OU AGGRAVANTS                                                                                    |                                                                                                                                                                          |
+|----------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Facteur                                                                                                              | Effet                                                                                                                                                                |
+| Le bateau qui reçoit la collision se déplace dans une direction qui<br>l'éloigne directement du bateau qui la cause. | Réduisez tous les Dégâts infligés d'un nombre égal au score de M du<br>navire recevant la collision (minimum de 0).                                                      |
+| L'un ou l'autre vaisseau (ou les deux) est frappé à la poupe.                                                        | Un vaisseau touché à la poupe bénéficie de 2 PA.                                                                                                                         |
+| L'un ou l'autre vaisseau (ou les deux) est frappé au milieu de la coque.                                             | Les Dégâts infligés à un bateau touché au milieu de la coque sont<br>doublés.                                                                                            |
+| Le navire qui cause la collision essaie de manœuvrer de façon à<br>limiter les Dégâts.                               | Le Personnage à la barre du bateau qui frappe peut effectuer un Test<br>de Manœuvre. Le nombre de DR générés est soustrait de l'Indice de<br>Collision des deux navires. |
+| Le navire qui cause la collision essaie de manœuvrer de façon à<br>aggraver les Dégâts.                              | Le Personnage à la barre du bateau qui frappe peut effectuer un Test<br>de Manœuvre. Le nombre de DR générés est ajouté à l'Indice de<br>Collision des deux navires.     |
+| Le navire qui reçoit la collision essaie de manœuvrer de façon à<br>limiter les Dégâts.                              | Le Personnage à la barre du bateau frappé peut effectuer un Test de<br>Manœuvre. Le nombre de DR générés est soustrait de l'Indice de<br>Collision des deux navires.     |
+| Le navire qui reçoit la collision essaie de manœuvrer de façon à<br>aggraver les Dégâts.                             | Le Personnage à la barre du bateau frappé peut effectuer un Test<br>de Manœuvre. Le nombre de DR générés est ajouté à l'Indice de<br>Collision des deux navires.         |
+| Collision frontale.                                                                                                  | Chaque bateau est touché pour un nombre de Dégâts égal à l'Indice de<br>Collision de l'autre vaisseau plus le M total des deux navires impliqués.                        |
 
 Sauf précision contraire, les coups résultant d'une collision touchent toujours les bateaux sur la Localisation de la Coque.
 
@@ -593,12 +591,12 @@ Si un incendie éclate dans la cale abritant la cargaison, il peut vite gâter l
 
 # INTENSITÉ DU FEU
 
-| d10  | Effet                                                                                                                                                                                     | Notes                                                                                                                                                                                                                                                                                                                                                                                           |  |
-|------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--|
-| 1    | Mourant                                                                                                                                                                                   | Lancez 1d10 et soustrayez le résultat de<br>l'intensité de l'incendie. La nouvelle intensité<br>est le nombre d'États En flammes à prendre en<br>compte à partir du prochain Tour.                                                                                                                                                                                                              |  |
-| 2-4  | Stable<br>L'intensité de l'incendie ne change pas.                                                                                                                                        |                                                                                                                                                                                                                                                                                                                                                                                                 |  |
-| 5-8  | Lancez 1d10 et ajoutez le résultat à l'intensité de<br>l'incendie. La nouvelle intensité est le nombre<br>Intense<br>d'États En flammes à prendre en compte à<br>partir du prochain Tour. |                                                                                                                                                                                                                                                                                                                                                                                                 |  |
-| 9-10 | Grandissant                                                                                                                                                                               | L'intensité de l'incendie ne change pas, mais il<br>se répand sur une deuxième Localisation et y<br>prend avec 1d10 États En flammes. Faites un jet<br>sur le tableau Localisation des Dégâts pour un<br>bateau pour déterminer la nouvelle Localisation.<br>Si le résultat est une Localisation déjà en feu<br>ou tombe sur l'Équipage, appliquez le résultat<br>Intense ci-dessus à la place. |  |
+| d10  | Effet                                                                                                                                                                                     | Notes                                                                                                                                                                                                                                                                                                                                                                                           |
+|------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 1    | Mourant                                                                                                                                                                                   | Lancez 1d10 et soustrayez le résultat de<br>l'intensité de l'incendie. La nouvelle intensité<br>est le nombre d'États En flammes à prendre en<br>compte à partir du prochain Tour.                                                                                                                                                                                                              |
+| 2-4  | Stable<br>L'intensité de l'incendie ne change pas.                                                                                                                                        |                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 5-8  | Lancez 1d10 et ajoutez le résultat à l'intensité de<br>l'incendie. La nouvelle intensité est le nombre<br>Intense<br>d'États En flammes à prendre en compte à<br>partir du prochain Tour. |                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 9-10 | Grandissant                                                                                                                                                                               | L'intensité de l'incendie ne change pas, mais il<br>se répand sur une deuxième Localisation et y<br>prend avec 1d10 États En flammes. Faites un jet<br>sur le tableau Localisation des Dégâts pour un<br>bateau pour déterminer la nouvelle Localisation.<br>Si le résultat est une Localisation déjà en feu<br>ou tombe sur l'Équipage, appliquez le résultat<br>Intense ci-dessus à la place. |
 
 # **Tirs de petites armes contre un navire**
 
@@ -681,11 +679,11 @@ Plusieurs Critiques peuvent faire tomber un Personnage du gréement. Consultez l
 
 # TOMBER DU GRÉEMENT
 
-| Taille du bateau     | Chute depuis<br>le gréement | Chute depuis<br>le nid-de-pie |  |
-|----------------------|-----------------------------|-------------------------------|--|
-| Minuscule à Petite   | 1d10 mètres                 | 12 mètres                     |  |
-| Moyenne à Grande     | 2d10 mètres                 | 25 mètres                     |  |
-| Énorme à Monstrueuse | 3d10 mètres                 | 40 mètres                     |  |
+| Taille du bateau     | Chute depuis<br>le gréement | Chute depuis<br>le nid-de-pie |
+|----------------------|-----------------------------|-------------------------------|
+| Minuscule à Petite   | 1d10 mètres                 | 12 mètres                     |
+| Moyenne à Grande     | 2d10 mètres                 | 25 mètres                     |
+| Énorme à Monstrueuse | 3d10 mètres                 | 40 mètres                     |
 
 # **Réparation**
 
@@ -693,29 +691,29 @@ Certains effets des Blessures Critiques sur un vaisseau peuvent être retirés e
 
 #### BLESSURES CRITIQUES SUR LA CARGAISON
 
-| Résultat du d10 | Conséquences                       | Effets                                                                                                                                                                                                                                                                                                                                                                                                 |  |
-|-----------------|------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--|
-| 1-2             | Ballots à la mer                   | 1d100 points d'Enc de cargaison passent par-dessus bord. Éclats 2.                                                                                                                                                                                                                                                                                                                                     |  |
-| 3-4             | Au feu dans la cale !              | La Localisation Cargaison subit un État En flammes.                                                                                                                                                                                                                                                                                                                                                    |  |
-| 5-6             | Cargaison endommagée               | 1d100 points d'Enc de cargaison sont détruits. Éclats 4.                                                                                                                                                                                                                                                                                                                                               |  |
-| 7-8             | Cargaison détruite                 | 2d100 points d'Enc de cargaison sont détruits. Éclats 6.                                                                                                                                                                                                                                                                                                                                               |  |
-| 9-10            | Explosion du dépôt de<br>munitions | Un incendie éclate dans la réserve de poudre noire et de munitions du navire. La<br>Localisation Cargaison subit trois États En flammes et le bateau subit 1d10 Critiques sur<br>la Coque.<br>Si le vaisseau n'a pas besoin de dépôt de munitions et ne transporte pas de réserve de<br>poudre noire, un énorme incendie éclate à la place. La Localisation Cargaison subit trois<br>États En flammes. |  |
+| Résultat du d10 | Conséquences                       | Effets                                                                                                                                                                                                                                                                                                                                                                                                 |
+|-----------------|------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 1-2             | Ballots à la mer                   | 1d100 points d'Enc de cargaison passent par-dessus bord. Éclats 2.                                                                                                                                                                                                                                                                                                                                     |
+| 3-4             | Au feu dans la cale !              | La Localisation Cargaison subit un État En flammes.                                                                                                                                                                                                                                                                                                                                                    |
+| 5-6             | Cargaison endommagée               | 1d100 points d'Enc de cargaison sont détruits. Éclats 4.                                                                                                                                                                                                                                                                                                                                               |
+| 7-8             | Cargaison détruite                 | 2d100 points d'Enc de cargaison sont détruits. Éclats 6.                                                                                                                                                                                                                                                                                                                                               |
+| 9-10            | Explosion du dépôt de<br>munitions | Un incendie éclate dans la réserve de poudre noire et de munitions du navire. La<br>Localisation Cargaison subit trois États En flammes et le bateau subit 1d10 Critiques sur<br>la Coque.<br>Si le vaisseau n'a pas besoin de dépôt de munitions et ne transporte pas de réserve de<br>poudre noire, un énorme incendie éclate à la place. La Localisation Cargaison subit trois<br>États En flammes. |
 
 <span id="page-121-0" data-folio="118"></span>
 # BLESSURES CRITIQUES SUR LE GRÉEMENT
 
-| Résultat<br>Conséquences<br>du d10 |                  | Effets                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |  |
-|------------------------------------|------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--|
-| 1                                  | Cordages rompus  | Une partie du gréement est endommagée et risque de céder. Si un membre d'équipage grimpe au gréement<br>avant que des réparations soient effectuées, il a 25 % de chances de s'appuyer sur les cordages fragilisés. Dans<br>ce cas, il doit réussir un Test d'Athlétisme Complexe (–10) sous peine de tomber du gréement.<br>Réparation : Test de Perception Difficile (–20) pour repérer les dégâts. Test étendu de Voile Facile (+40)<br>pour un total de 10 DR pour le réparer.                                                                                                                                                  |  |
-| 2                                  | Voiles trouées   | Les voiles du bateau sont criblées de trous ; le M de Voile du navire est réduit de 1 et les Tests de Voile<br>subissent –1 DR.<br>Réparation : Test étendu de Métier (Tailleur) Facile (+40) pour un total de 20 DR.                                                                                                                                                                                                                                                                                                                                                                                                               |  |
-| 3                                  | Vergue détachée  | L'une des vergues s'est détachée de son mât et pend mollement, retenue par les cordages. Le Mouvement<br>du navire grâce à sa Voile est divisé par deux et les Tests de Voile subissent –1 DR. Si un Personnage se<br>trouve dans le gréement, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de tomber.<br>Réparation : Test étendu de Voile Accessible (+20) pour un total de 30 DR.                                                                                                                                                                                                                            |  |
-| 4                                  | Voiles déchirées | Les voiles ont subi des déchirures importantes ; le M de Voile du bateau est réduit de 2 et les Tests de<br>Voile subissent –1 DR.<br>Réparation : Test étendu de Métier (Tailleur) Accessible (+20) pour un total de 30 DR                                                                                                                                                                                                                                                                                                                                                                                                         |  |
-| 5                                  | Beaupré brisé    | Le vaisseau ne peut plus utiliser son Clinfoc s'il en a un. Éclats 2.<br>Réparation : Test étendu de Métier (Constructeur de navires) Intermédiaire (+0) pour un total de 40 DR.                                                                                                                                                                                                                                                                                                                                                                                                                                                    |  |
-| 6                                  | Gréement dégradé | Le gréement s'est rompu, s'est coincé ou a été abîmé, les cordes sont toutes emmêlées et doivent être<br>tranchées et remplacées. Les Tests d'Escalade et de Voile subissent –2 DR. Si un Personnage se trouve<br>dans le gréement, il doit réussir un Test d'Athlétisme Intermédiaire (+0) sous peine de tomber.<br>Réparation : Test étendu de Voile Intermédiaire (+0) pour un total de 40 DR.                                                                                                                                                                                                                                   |  |
-| 7                                  | Voiles détruites | Les voiles sont en lambeaux. Le vaisseau ne peut plus se déplacer en étant propulsé par ses voiles. Si un Personnage<br>se trouve dans le gréement, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de tomber.<br>Réparation : Test étendu de Métier (Tailleur) Complexe (–10) pour un total de 40 DR.                                                                                                                                                                                                                                                                                                             |  |
-| 8                                  | Mât fissuré      | Le mât est fêlé et émet des craquements inquiétants. Éclats 6. Jusqu'à ce que le mât soit réparé, effectuez<br>un Test de Résistance Facile (+40) pour le navire à chaque Tour. En cas d'échec, il subit la Blessure<br>Critique Mât brisé.<br>Réparation : Test étendu de Métier (Charpentier) Complexe (–10) pour un total de 40 DR.                                                                                                                                                                                                                                                                                              |  |
-| 9                                  | Vergue brisée    | L'une des vergues s'est brisée. Le vaisseau ne peut plus se déplacer en étant propulsé par ses voiles. Éclats<br>8. Si un Personnage se trouve dans le gréement, il doit réussir un Test d'Athlétisme Intermédiaire (+0) sous<br>peine de tomber.<br>Réparation : Test étendu de Métier (Charpentier) Complexe (–10) pour un total de 50 DR.                                                                                                                                                                                                                                                                                        |  |
-| 10                                 | Mât brisé        | Le vaisseau ne peut plus se déplacer en étant propulsé par ses voiles. Éclats 10. Si un Personnage se<br>trouve dans le gréement, il doit réussir un Test d'Athlétisme Complexe (–10) sous peine de tomber.<br>Réparation : Test d'équipage étendu d'Entretien Difficile (–20) pour un total de 80 DR afin d'installer une<br>voile improvisée pouvant propulser le bateau à 25 % de sa vitesse normale. Une réparation totale ne peut<br>être effectuée qu'en atteignant la terre ferme et en remettant totalement en état le vaisseau.                                                                                            |  |
+| Résultat<br>Conséquences<br>du d10 |                  | Effets                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|------------------------------------|------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 1                                  | Cordages rompus  | Une partie du gréement est endommagée et risque de céder. Si un membre d'équipage grimpe au gréement<br>avant que des réparations soient effectuées, il a 25 % de chances de s'appuyer sur les cordages fragilisés. Dans<br>ce cas, il doit réussir un Test d'Athlétisme Complexe (–10) sous peine de tomber du gréement.<br>Réparation : Test de Perception Difficile (–20) pour repérer les dégâts. Test étendu de Voile Facile (+40)<br>pour un total de 10 DR pour le réparer.                                                                                                                                                  |
+| 2                                  | Voiles trouées   | Les voiles du bateau sont criblées de trous ; le M de Voile du navire est réduit de 1 et les Tests de Voile<br>subissent –1 DR.<br>Réparation : Test étendu de Métier (Tailleur) Facile (+40) pour un total de 20 DR.                                                                                                                                                                                                                                                                                                                                                                                                               |
+| 3                                  | Vergue détachée  | L'une des vergues s'est détachée de son mât et pend mollement, retenue par les cordages. Le Mouvement<br>du navire grâce à sa Voile est divisé par deux et les Tests de Voile subissent –1 DR. Si un Personnage se<br>trouve dans le gréement, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de tomber.<br>Réparation : Test étendu de Voile Accessible (+20) pour un total de 30 DR.                                                                                                                                                                                                                            |
+| 4                                  | Voiles déchirées | Les voiles ont subi des déchirures importantes ; le M de Voile du bateau est réduit de 2 et les Tests de<br>Voile subissent –1 DR.<br>Réparation : Test étendu de Métier (Tailleur) Accessible (+20) pour un total de 30 DR                                                                                                                                                                                                                                                                                                                                                                                                         |
+| 5                                  | Beaupré brisé    | Le vaisseau ne peut plus utiliser son Clinfoc s'il en a un. Éclats 2.<br>Réparation : Test étendu de Métier (Constructeur de navires) Intermédiaire (+0) pour un total de 40 DR.                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| 6                                  | Gréement dégradé | Le gréement s'est rompu, s'est coincé ou a été abîmé, les cordes sont toutes emmêlées et doivent être<br>tranchées et remplacées. Les Tests d'Escalade et de Voile subissent –2 DR. Si un Personnage se trouve<br>dans le gréement, il doit réussir un Test d'Athlétisme Intermédiaire (+0) sous peine de tomber.<br>Réparation : Test étendu de Voile Intermédiaire (+0) pour un total de 40 DR.                                                                                                                                                                                                                                   |
+| 7                                  | Voiles détruites | Les voiles sont en lambeaux. Le vaisseau ne peut plus se déplacer en étant propulsé par ses voiles. Si un Personnage<br>se trouve dans le gréement, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de tomber.<br>Réparation : Test étendu de Métier (Tailleur) Complexe (–10) pour un total de 40 DR.                                                                                                                                                                                                                                                                                                             |
+| 8                                  | Mât fissuré      | Le mât est fêlé et émet des craquements inquiétants. Éclats 6. Jusqu'à ce que le mât soit réparé, effectuez<br>un Test de Résistance Facile (+40) pour le navire à chaque Tour. En cas d'échec, il subit la Blessure<br>Critique Mât brisé.<br>Réparation : Test étendu de Métier (Charpentier) Complexe (–10) pour un total de 40 DR.                                                                                                                                                                                                                                                                                              |
+| 9                                  | Vergue brisée    | L'une des vergues s'est brisée. Le vaisseau ne peut plus se déplacer en étant propulsé par ses voiles. Éclats<br>8. Si un Personnage se trouve dans le gréement, il doit réussir un Test d'Athlétisme Intermédiaire (+0) sous<br>peine de tomber.<br>Réparation : Test étendu de Métier (Charpentier) Complexe (–10) pour un total de 50 DR.                                                                                                                                                                                                                                                                                        |
+| 10                                 | Mât brisé        | Le vaisseau ne peut plus se déplacer en étant propulsé par ses voiles. Éclats 10. Si un Personnage se<br>trouve dans le gréement, il doit réussir un Test d'Athlétisme Complexe (–10) sous peine de tomber.<br>Réparation : Test d'équipage étendu d'Entretien Difficile (–20) pour un total de 80 DR afin d'installer une<br>voile improvisée pouvant propulser le bateau à 25 % de sa vitesse normale. Une réparation totale ne peut<br>être effectuée qu'en atteignant la terre ferme et en remettant totalement en état le vaisseau.                                                                                            |
 
 <span id="page-122-0" data-folio="119"></span>
 ## BLESSURES CRITIQUES SUR LA COQUE

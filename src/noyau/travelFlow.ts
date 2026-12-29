@@ -340,7 +340,7 @@ export interface TravelPlan {
    *  Route MARITIME : la coque du NAVIRE DE CAMPAGNE (Blessures persistées sur `vessel.wounds`, #30). */
   vehicle?: import('./monde/coqueDeCampagne').CombattantDeRencontreOuTrajet;
   /** L'arrêt du navire ce jour, sous ses États passagers : ses `minutes`, celles dont la route est `perdues` pour l'étape, et
-   *  les Tests (`essais`) déjà tentés contre eux ; vidé au jour suivant. MDG 12 l.315-354 ; MSRC 12 l.255-265 */
+   *  les Tests (`essais`) déjà tentés contre eux ; vidé au jour suivant. MDG 12 l.313-354 ; MSRC 12 l.255-265 */
   arretDuJour?: { minutes: number; perdues: number; essais: number };
   /** État NAVAL du trajet (voie de procédure `mer` — MDG 13/15) : météo/vent, événements, crises, étape du jour.
    *  Présent = la résolution du jour est déléguée à `voyageEnMer/journee.runSeaDay` (cascade-jour). */
@@ -764,14 +764,14 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     const seaOpts = { pace: opts.rythme, cadence: opts.cadence };
     const billetEnMain = billetApresDepart(get().billetEnMain, routeId, mode);
     // Le navire appareille : il n'est plus à quai (`escale`, posé à l'accostage), le constructeur de navires, les
-    // rations et les altérations du marché de l'escale sont levés. MDG 15 l.252, l.254, l.255, l.261, l.262
+    // rations et les altérations du marché de l'escale sont levés. MDG 15 l.251, l.253, l.254, l.260, l.261
     const vessel = get().vessel;
     if (vessel?.escale !== undefined) {
       const { escale: _quai, constructeurDEscale: _c, rationsDEscale: _r, ...enMer } = vessel;
       set({ vessel: enMer, alterationsDuMarche: get().alterationsDuMarche.filter((a) => a.jusqua !== 'escale') });
     }
     // Traversée RAPIDE (MDG 15 l.21-37) : un seul Test de Rude épreuve résout tout le trajet, hors d'une zone de mer au
-    // Test quotidien (SWC 02 l.49) et d'un Détroit que le navire ne remonte pas (MDG 13 l.507).
+    // Test quotidien (SWC 02 l.49) et d'un Détroit que le navire ne remonte pas (MDG 13 l.505).
     if (opts.fast && !zoneDuTrajet(get, from.id, to.id, route.km) && startFastVoyage(get, set, routeId, from.id, to.id, route, seaOpts)) {
       set({ billetEnMain });
       return;
@@ -1118,7 +1118,7 @@ export function continueTravelAfterNight(get: Get, set: Set): void {
  * décalage de la région de la route quand ce profil l'admet (`decalageMeteoDeLaRoute`, EDOC 08 l.62-66) et celui d'un
  * événement (`TravelPlan.prochaineMeteo`, EDOC 08 l.230), borné à la table (`clamp: 'plage'`, MyEdO/game#5490) ; la
  * dernière rangée de chaque saison, ouverte en haut, lit le résultat au-delà de la dernière face (EDOC 08 l.230 ;
- * LDB 40 l.89 ; MDG 15 l.175).
+ * LDB 40 l.86 ; MDG 15 l.174).
  */
 const STAGE_WEATHER_KIND = 'etape-meteo';
 

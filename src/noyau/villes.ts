@@ -64,7 +64,7 @@ export const recettes = (s: VilleEnJeu, g: Gouvernement, impot: NiveauDImpot = '
 export const impotLeve = (s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, impot: NiveauDImpot = 'ordinaire', jours?: number): number =>
   Math.round((recettes(s, g, impot, jours) * paysDuLieu(s, lieu).habitants) / 100);
 
-/** Les ouvriers qu'emploie aux rues la ville de `habitants` âmes : aucun, si elle les a laissées (`rues`). PUR. MCLB 02 l.2304 */
+/** Les ouvriers qu'emploie aux rues la ville de `habitants` âmes : aucun, si elle les a laissées (`rues`). PUR. MCLB 02 l.2303 */
 export const ouvriersDe = (s: VilleEnJeu, { habitants }: Pick<Gouvernement, 'habitants'>, rues: SoinDesRues = 'tenues'): number =>
   (rues === 'laissees' ? 0 : ouvriersDesRues(habitants, regle('habitants-par-ouvrier-des-rues', catalogueDu(s))));
 

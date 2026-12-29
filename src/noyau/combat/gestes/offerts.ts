@@ -38,7 +38,7 @@ function refusDeLEntree(s: Jeu & Partial<CatalogueDeLaPartie> & { battle: Battle
 
 /** Refus de `porteur` de se remettre de `affliction` (`seRemettre`), hors de l'entrée du registre qui la traite, l'une de ses deux voies
  *  (`autrement`). `coqueId` : le véhicule qui la porte, au tour de `porteur` ou à celui du véhicule quand il n'en a pas. LDB 16 l.66,
- *  l.84 ; MDG 13 l.491, l.588, l.676 */
+ *  l.84 ; MDG 13 l.489, l.586, l.674 */
 export function refusDeSeRemettre(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, affliction: string, coqueId?: string, autrement = false): RaisonDuRefus | null {
   const { battle } = s;
   if (!battle) return { motif: 'personneNAgit' };
@@ -85,7 +85,7 @@ export function ouvrirLaRecuperation(get: Get, set: Set, active: Combatant, etat
 }
 
 /** `marin` avance l'ouvrage d'un Critique du véhicule `coque` (`etapeDeLOuvrage`), ou combat son État `etat` : une Action de plus au compte des Rounds que l'État demande (`tache`), le
- *  dernier ouvrant son Test (`etapeDeRecuperation`). MDG 13 l.491, l.588, l.676, l.692 */
+ *  dernier ouvrant son Test (`etapeDeRecuperation`). MDG 13 l.489, l.586, l.674, l.690 */
 export function secourirLaCoque(get: Get, set: Set, marin: Combatant, etat: string, coque: Combatant): void {
   const { catalogue } = get();
   const entite = garanti(entiteDAction(collectionDuCatalogue('actions', catalogue).find((a) => a.candidates === 'etats-de-la-coque')?.id), etat, 'action de secours');

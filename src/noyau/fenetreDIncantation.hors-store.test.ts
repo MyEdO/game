@@ -32,7 +32,7 @@ describe('le NI opposé, dans la fenêtre comme dans les jets en vue', () => {
   const SORT = epreuve('sort-focalise-de-test', { cn: 7 });
 
   it.each([
-    ['un Rituel réduit lu au grimoire (VDM 02 l.398 ; VDM 12 l.647)', RITUEL, { support: { uid: 'g1', grimoire: true } }, { talents: NECROMANT }, 100],
+    ['un Rituel réduit lu au grimoire (VDM 02 l.398 ; VDM 12 l.645)', RITUEL, { support: { uid: 'g1', grimoire: true } }, { talents: NECROMANT }, 100],
     ['un Sort à réserve aboutie (LDB 46 l.132)', SORT, {}, { focus: { spell: SORT.id, dr: 7 } }, 0],
   ] as const)('%s', (_, sort, lecture, champs, ni) => {
     const catalogue = catalogueDeTest({

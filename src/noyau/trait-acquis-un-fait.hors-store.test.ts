@@ -2,7 +2,7 @@
  * Le Trait psychologique acquis, un fait (#4574, #6840) : sur le flux réel, chaque producteur dit EXACTEMENT le fait
  * `effet` de l'op `grantPsychTrait` qu'il pose, l'individu visé nommé par `envers`, à la place de sa ligne ; une Cible
  * hors des options reste sans objet ; le trauma des cauchemars est le fait `psychologie`. ADE II 09 l.9, l.11, l.15 ;
- * VDM 10 l.327 ; LDB 21 l.95
+ * VDM 10 l.326 ; LDB 21 l.95
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -164,7 +164,7 @@ describe('Phobie du noir (ADE II 09 l.9-11) : le fait de l’octroi clôt la ran
   });
 });
 
-describe('Trait envers la personne choisie (VDM 10 l.327) : l’individu nommé à la naissance du fait', () => {
+describe('Trait envers la personne choisie (VDM 10 l.326) : l’individu nommé à la naissance du fait', () => {
   const SOURCE = { kind: 'sort', id: 'sort-du-banc' } as const;
   const LIBELLE = 'Sort du banc';
   const effet: Effect = { type: 'ops', ops: [{ op: 'grantPsychTrait', psychType: { id: 'prejuge' }, envers: 'personneChoisie' }] };

@@ -34,7 +34,7 @@ export const chasseAuNautilus = (id: string, label: string, desc: string, startM
   const cote = (e: string): Camp => (e.startsWith('nautilus') ? camp : autre);
   const bord = (navire: string): string[] => equipages.flatMap((e) => (e.id.startsWith(navire) ? [e.id] : []));
   return buildScene({
-    id, label, desc, size: [26, 16], terrain: 'eau', metresPerTile: 10, // MDG 13 l.362
+    id, label, desc, size: [26, 16], terrain: 'eau', metresPerTile: 10, // MDG 13 l.361
     heroStart: camp === 'allie' ? [4, 8] : [19, 8], startMessage: { texte: startMessage },
     entities: [
       { id: 'nautilus', kind: 'personnage', vehicule: { id: 'nautilus' }, pos: nautilus, facing: 'E', label: 'Le Nautilus', crewIds: bord('nautilus'), postes: [

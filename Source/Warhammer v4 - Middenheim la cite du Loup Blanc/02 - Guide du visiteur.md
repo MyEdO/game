@@ -668,9 +668,8 @@ Plutôt que de fréquenter les acheteurs et les clients, Wulfric a pris l'habitu
 
 Désireux de suivre les traces de son idole, Wulric a récemment secrètement approché des recruteurs pour les régiments. Il est particulièrement mal adapté à la vie dans l'armée, et son père le renierait s'il découvrait qu'il avait manqué plusieurs réunions d'affaires en faveur d'un verre avec le capitaine de bataillon.
 
-| WULFRIC TORE - MARCHAND HUMAIN (ARGENT 5) |  |  |  |  |  |  |  |  |
-|-------------------------------------------|--|--|--|--|--|--|--|--|
-|                                           |  |  |  |  |  |  |  |  |
+| WULFRIC TORE - MARCHAND HUMAIN (ARGENT 5) |
+|-------------------------------------------|
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B |
 |---|----|----|----|----|----|----|-----|-----|----|-----|---|
@@ -1118,10 +1117,10 @@ Yanni fait partie des chamanes urbains de l'Ordre d'Ambre. Bien qu'elle vive, é
 
 Yanni peut paraître étrange à ceux qui ont l'habitude des chamanes typiques de l'Ordre d'Ambre. Ses cheveux noirs sont toujours bien coiffés, et sa tenue est celle d'une citoyenne ordinaire. Mais elle porte aussi quelques-uns des insignes de son ordre : un crâne de rat orne le revers de son manteau, et plusieurs plumes sont accrochées au ruban de son chapeau. Elle s'interroge depuis peu sur les étranges tourbillons magiques qui enveloppent les menhirs. Cependant, malgré sa rigueur scientifique, elle n'a encore rien découvert d'inhabituel.
 
-|   | YANNI WEBER - MAÎTRE SORCIER HUMAIN (OR 1) |    |    |    |    |    |     |     |    |     |    |  |
-|---|--------------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|
-| M | CC                                         | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-| 4 | 52                                         | 33 | 38 | 35 | 38 | 45 | 35  | 58  | 59 | 28  | 14 |  |
+|   | YANNI WEBER - MAÎTRE SORCIER HUMAIN (OR 1) |    |    |    |    |    |     |     |    |     |    |
+|---|--------------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                                         | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 52                                         | 33 | 38 | 35 | 38 | 45 | 35  | 58  | 59 | 28  | 14 |
 
 **Compétences :** Calme 63, Corps à corps (Armes d'hast) 58, Corps à corps (Base) 55, Esquive 51, Focalisation (*Ghur*) 65, Intuition 62, Langue (Magick) 66, Perception 63, Savoir (Magie) 66, Soin aux animaux 64 **Talents :** Destinée (*L'amour sera ton dernier cri*), Diction instinctive, Harmonisation aethyrique, Lire/Écrire, Magie des Arcanes (Bête), Magie mineure, Menaçant, Perception de la magie, Seconde vue
 
@@ -1295,9 +1294,9 @@ Stefan est arrivé à Middenheim il y a 20 ans alors qu'il n'était qu'un adoles
 
 D'abord rebuté, Stefan a surmonté son préjugé et a éliminé la source de la corruption. Suite à cette expérience, il est devenu compatissant envers les individus affectés par une mutation. Il possède un petit cabinet de chirurgie dans le secteur Neumarkt, et on raconte qu'il peut supprimer les mutations à bas prix et en toute discrétion. Stefan est un membre estimé de la Guilde des Médecins, mais s'ils découvraient son attitude clémente envers les mutants, il serait rayé de leurs répertoires et persécuté.
 
-| STEFAN HOCHEN - DOKTOR HUMAIN (ARGENT 5) |  |  |  |  |  |
-|------------------------------------------|--|--|--|--|--|
-|------------------------------------------|--|--|--|--|--|
+| STEFAN HOCHEN - DOKTOR HUMAIN (ARGENT 5) |
+|------------------------------------------|
+|------------------------------------------|
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
@@ -2165,9 +2164,9 @@ Le culte officiel ne soutient pas la cause de Walpurga, mais il ne la dénonce p
 
 #### WALPURGA WURKLICH - AGITATEUR HUMAIN (BRONZE 2)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|
-| 4 | 23 | 25 | 25 | 36 | 40 | 40 | 37  | 44  | 46 | 38  | 12 |  |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 23 | 25 | 25 | 36 | 40 | 40 | 37  | 44  | 46 | 38  | 12 |
 
 **Compétences :** Marchandage 43, Ragot 48, Savoir (Théologie) 54
 

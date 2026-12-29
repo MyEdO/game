@@ -4,7 +4,7 @@
  * Un Rituel est un Sort ; il ne s'en distingue que par un TAG (`SpellData.isRitual`), lu pour
  * composer le `CastingNumberSubject.kind` que les portées `kinds:['sort'|'rituel']` départagent.
  * Deux modificateurs curés en dépendent :
- *  - grimoire — `niDuGrimoire` de la règle `incantation`, `VDM 12 l.646-647` ;
+ *  - grimoire — `niDuGrimoire` de la règle `incantation`, `VDM 12 l.644-645` ;
  *  - complexe Cairnapan — `arcane-phenomena.json`, `VDM 14 l.489`.
  *
  * Le piège que ce test ferme : le tag vivait dans l'interface TS SANS exister au `strictObject` du
@@ -47,7 +47,7 @@ describe('schéma — `isRitual` est un champ ADMIS de `spells.json`', () => {
 describe('NI — une portée `kinds:[\'rituel\']` MORD sur une entrée taguée', () => {
   const sort = () => ({ ...asRituel(), isRitual: false });
 
-  it('grimoire (`VDM 12 l.646-647`) : ×2 pour un Sort, ×4 pour un Rituel', () => {
+  it('grimoire (`VDM 12 l.644-645`) : ×2 pour un Sort, ×4 pour un Rituel', () => {
     const base = asRituel().cn as number;
     const auGrimoire = politiqueDIncantation('niDuGrimoire', catalogueDuProcessus());
     expect(castingNumberOf(sort(), {}, auGrimoire)).toBe(base * 2);

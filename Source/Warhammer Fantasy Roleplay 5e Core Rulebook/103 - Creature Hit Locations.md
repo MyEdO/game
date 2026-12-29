@@ -6,7 +6,7 @@ To determine a Hit Location for quadrupeds, arm results are foreleg hits, and le
 
 If an animal has a Hit Location without a Critical Table, such as a tentacle, tail, or wing, roll on the Arm table and describe the results in an appropriate way.
 
-# **Creatures and Equipment**
+## **Creatures and Equipment**
 
 Melee weapons are listed in a creature's attacks showing the weapon's name, its Skill with that weapon and the total Damage it inflicts (the creature's Strength Bonus is included) in parentheses, followed by any Qualities or Flaws in italics. For example, a spear-armed creature would have: **Spear**  (30/+7) *Impale*.
 

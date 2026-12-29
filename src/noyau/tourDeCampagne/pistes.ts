@@ -39,7 +39,7 @@ export function prochainePisteuse({ compagnies, tourDeCampagne }: Jeu): { compag
 }
 
 /** La compagnie `compagnie` a joué son ordre de pister (`OCCUPER_LE_TOUR`) et jette son Test : à l'étape de son siège (`ouvrirLaPiste`), sinon à l'insu
- *  de tous, et, sa piste tenue, part (`suivreLaPiste`). DSLF 118 l.66 ; MyEdO/game#7875 */
+ *  de tous, et, sa piste tenue, part (`suivreLaPiste`). DSLF 118 l.65 ; MyEdO/game#7875 */
 export function prendreLaPiste(get: Get, set: Set, { compagnie, proie }: { compagnie: IdDeCompagnie; proie: IdDeCompagnie }): void {
   avecLeTour(set, (tour) => ({ ...tour, ordres: { ...tour.ordres, [compagnie]: OCCUPER_LE_TOUR } }));
   if (!compagnieParId(get(), proie)) return;
