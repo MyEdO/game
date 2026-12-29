@@ -23,7 +23,7 @@ import { revenusOuverts } from './verdictsDInterlude/accueil';
 import { testDeGain } from './verdictsDInterlude/voiesDuTest';
 import { contexteDuJet } from '../engine/tests';
 import { catalogueDu } from '../engine/catalogueDu';
-import { composeRollLabel, idDansLaSequence, monoStep, openSequence } from './rollSeam';
+import { composeRollLabel, groupeDUnSeul, idDansLaSequence, monoStep, openSequence } from './rollSeam';
 import { cloturer, comptePorteursDeSuite } from './effets/suites';
 import { MAIN_RENDUE } from './effets/marche';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -112,9 +112,9 @@ function payerLaSemaineDue(get: Get, set: Set, id: IdDeCompagnie): void {
     const gain = testDeGain(get(), h, source);
     if (gain && source) prises.push(source.id);
     const step = gain && monoStep({
-      id: `${idDansLaSequence(get, REVENUS_DU_TRAVAIL, 'test')}-${h.id}`, kind: REVENUS_DU_TRAVAIL, actor: h, label: composeRollLabel(h, gain.revenus.label, gain.test, cat), difficulty: gain.difficulty,
+      id: `${idDansLaSequence(get, REVENUS_DU_TRAVAIL, 'test')}-${h.id}`, kind: REVENUS_DU_TRAVAIL, groupe: groupeDUnSeul(h), test: gain.voies, label: composeRollLabel(h, gain.revenus.label, {}, cat), difficulty: gain.difficulty,
       stake: stakeRef('activite', gain.revenus.id, undefined, cat),
-      ligne: { test: gain.test, surLaCible: gain.mods }, ...contexteDuJet(gain),
+      ligne: { surLaCible: gain.mods }, ...contexteDuJet(gain),
       meta: source ? { activite: gain.revenus.id, sourceDeRevenu: source.id } : { activite: gain.revenus.id },
     }, cat);
     return step ? [{ step, titre: gain.revenus.label }] : [];
