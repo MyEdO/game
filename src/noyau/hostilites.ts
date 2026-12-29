@@ -29,7 +29,7 @@ export function seBattent(s: Jeu & Partial<CatalogueDeLaPartie>): (a: Partie, b:
   const union = unionDesVilles(s, (c) => enLice(s, c));
   const enMer = new Set((s.worldMap?.routes ?? []).filter((r) => routeEnMer(r, cat)).map((r) => r.id));
   return (a, b, ou) => {
-    if ('route' in ou && enMer.has(ou.route)) return false;
+    if (!('lieu' in ou) && enMer.has(ou.route)) return false;
     if (reclameA(a, b) || reclameA(b, a) || chasse(a, b) || chasse(b, a)) return true;
     if ('lieu' in ou && enTreve(s, ou.lieu)) return false;
     const rang = 'lieu' in ou && enVille(s.worldMap, ou, cat) ? union(ou.lieu) : null;
