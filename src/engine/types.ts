@@ -510,8 +510,7 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   source?: EffectSource;
   // ── ÉTAT DE CHARGE (par ARME) ─────────────────────────────────────────────────────────────────────
   // Chaque arme choisit sa munition à son propre chargement ; chaque arme à distance possédée gère
-  // son propre rechargement et sa propre munition (arbitrage utilisateur 2026-08-16 : « si j ai 2 armes
-  // à distance elles gèrent chacune leur propre rechargement et munition »).
+  // son propre rechargement et sa propre munition (`docs/plans/2026-08-16-hud-combat.md`, §1).
   // L'état vit donc sur l'INSTANCE d'arme (`Combatant.weapons[i]`), jamais sur le combattant ; une pièce
   // d'artillerie SERVIE porte le sien sur `ShipPoste`. Source unique de lecture/écriture :
   // `loadRegister`/`loadWeapon`/`unloadWeapon` (engine/items/munitions.ts). Préservé au re-dérivage du set
@@ -1532,8 +1531,7 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   /** L'Entreprise dont cet objet est le bien. ADE3 06 l.42 */
   bien?: import('./possession').BienDEntreprise;
   // ── ÉTAT DE CHARGE de CET objet-arme : chaque arme à distance possédée gère son propre
-  // rechargement et sa propre munition (arbitrage utilisateur 2026-08-16 : « si j ai 2 armes à distance
-  // elles gèrent chacune leur propre rechargement et munition ») —
+  // rechargement et sa propre munition (`docs/plans/2026-08-16-hud-combat.md`, §1) —
   // l'OBJET possédé est le porteur qui SURVIT au re-dérivage du set actif (`recomputeLoadout`
   // reconstruit les `Weapon`, jamais les items) — changer de set ne téléporte donc aucun coup
   // chargé. Registre résolu par `loadRegister` (engine/weaponLoad) ; seuls
@@ -1772,7 +1770,7 @@ export interface ShipPoste extends Omit<AuthoredShipPoste, 'engin' | 'munitions'
   ammoUid?: string;
   /** Munition CAPTURÉE dans le coup chargé de la pièce (uid dans `ammo`) : posée à l'achèvement du Test étendu de
    *  recharge, consommée au tir. La munition se fixe AU CHARGEMENT : changer la sélection d'une pièce chargée la
-   *  DÉCHARGE (arbitrage utilisateur 2026-08-16, AskUserQuestion). */
+   *  DÉCHARGE (`docs/plans/2026-08-16-hud-combat.md`, §1). */
   loadedAmmoUid?: string;
   /** La pièce ne tire plus (`refusDeLaPiece`). EW 17 l.32 */
   horsService?: true;
@@ -2502,8 +2500,7 @@ export interface Combatant {
   summon?: { byId: string; expiresAtRound?: number; expiresAtTime?: number; laisse?: { metres: number; centre?: { x: number; y: number }; sursis?: number; retour?: true }; ciblesDistinctes?: true; despawnIfSummonerDown?: boolean; label?: string; spellId?: string; poste?: { bien: RefDeLieu; id: string }; empoigne?: string };
   // L'ÉTAT DE CHARGE (munition choisie/capturée, `loaded`, progression, chargeur) vit sur l'INSTANCE
   // D'ARME (`Weapon`) : chaque arme à distance possédée gère son propre rechargement et sa propre
-  // munition (arbitrage utilisateur 2026-08-16 : « si j ai 2 armes à distance elles gèrent chacune leur
-  // propre rechargement et munition »). Aucun de ces champs ne vit sur le COMBATTANT.
+  // munition (`docs/plans/2026-08-16-hud-combat.md`, §1). Aucun de ces champs ne vit sur le COMBATTANT.
   /** Salve (Aux Armes p.126) : nombre de tirs DÉJÀ effectués ce tour (réinit. au changement de tour) ;
    *  chaque tir suivant d'une arme à Salve subit −10 cumulatif (lu par `attackModifiers`). */
   shotsThisTurn?: number;

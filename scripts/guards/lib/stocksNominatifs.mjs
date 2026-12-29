@@ -134,8 +134,7 @@ import { PORTEURS_SOUS_LA_PORTE } from './porteursDesComptes.mjs'
 
 /** Fichiers susceptibles de porter un stock nominatif. Une BASELINE de COMPTE
  *  (`scripts/raw/*-baseline.json`, `scripts/guards/*.json`) n'y entre que pour ses CLÉS — limite
- *  écrite en tête de ce module ; les deux motifs restent, une baseline de compte pouvant renaître.
- *  Les JSON de `scripts/guards/lib/` (`decisions-baseline.json`) sont, eux, NOMINATIFS de bout en bout. */
+ *  écrite en tête de ce module ; les deux motifs restent, une baseline de compte pouvant renaître. */
 const PORTEURS = [
   // Les SUITES des deux racines : une racine COMPOSÉE avec le suffixe de suite du prédicat partagé
   // (`fichierVitest.mjs`). Un BANC en est absent à dessein : son index FIGÉ est le témoin qu'il

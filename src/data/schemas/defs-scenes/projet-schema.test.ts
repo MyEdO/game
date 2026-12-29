@@ -996,8 +996,7 @@ describe('projetSchema — les quatre sémantiques du seam, chacune NOMMÉE', ()
   });
 
   it('(d bis) identité REQUISE : chaque champ du trio AMPUTÉ est rouge, NOMMÉ', () => {
-    // #1552 — arbitrage utilisateur 2026-08-31 (AskUser, verbatim choisi) : « Un projet se NOMME
-    // avant d'être enregistré (Recommandé) ». `id` et `label` viennent de l'enveloppe,
+    // #1552 : `id` et `label` viennent de l'enveloppe,
     // `versionContenu` du document : les trois se mesurent PAR AMPUTATION, jamais par un refine.
     for (const cle of ['id', 'label', 'versionContenu']) {
       expect(fautes(sans(cle)), `« ${cle} » amputé doit être rouge et NOMMÉ`).toEqual([

@@ -16,8 +16,7 @@
  * contre les `worldMap.places` du MÊME projet (#5473).
  *
  * L'ENVELOPPE est PLATE (#1467 L1b) : les champs d'identité vivent à la RACINE, sans poche `meta`.
- * L'identité est REQUISE (arbitrage utilisateur 2026-08-31, AskUser verbatim : « Un projet
- * se NOMME avant d'être enregistré (Recommandé) ») : `id` et `label` sont posés REQUIS par
+ * L'identité est REQUISE (#1552) : `id` et `label` sont posés REQUIS par
  * l'enveloppe, `versionContenu` l'est ici — le trio d'identité (#766) est toujours présent, sans
  * `superRefine`.
  * Aucun numéro de forme : ce schéma EST le contrôle de format du document (#2404).

@@ -1738,8 +1738,7 @@ export function sousLaResistance<R extends Pick<CastResult, 'niRequired' | 'resi
 
 /** Modificateur de DR d'un Sort CONTRE `target` : le TRAIT de la cible, l'OBJET qui la sert et le TALENT de la zone
  *  (`zoneTalentMod`, défaut = celui de la cible seule).
- *  Cumul TRAIT↔TALENT : le plus FORT seul (arbitrage utilisateur 2026-08-03, verbatim au ticket
- *  #1040 ; lecture littérale du Talent — `LDB 10 l.1026` ; divergence d'origine #1007) ;
+ *  Cumul TRAIT↔TALENT : le plus FORT seul (#1040 ; lecture littérale du Talent — `LDB 10 l.1026` ; divergence d'origine #1007) ;
  *  entre talents : le plus haut seul (même passage). PUR. */
 export function spellDRModFor(target: Combatant, zoneTalentMod: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), sort?: SortSubi): number {
   return Math.min(traitSpellDRMod(target, cat, sort), objetSpellDRMod(target, cat, sort), zoneTalentMod ?? talentSpellDRMod(target, cat, sort));

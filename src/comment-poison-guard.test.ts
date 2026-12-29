@@ -1,7 +1,4 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import {
   EXCUSE_GUARD_ACTIVE,
   PERIMETRE_DES_GARDES,
@@ -20,15 +17,8 @@ import {
   extractComments,
   matchLine,
   excerptAt,
-  loadDecisionsBaseline,
-  partitionBaseline,
-  formatBaselineReport,
-  DECISIONS_BASELINE_PATH,
-  type BaselineEntry,
 } from '../scripts/guards/lib/commentPoison.mjs';
 import { EXTENSIONS_DE_SCRIPT } from '../scripts/guards/lib/dialecte.mjs';
-import { estSuiteVitest } from '../scripts/guards/lib/fichierVitest.mjs';
-import { detenteur } from './lib/detenteur.testkit';
 
 /**
  * EN-TÊTE STRUCTURÉ de la garde (#1475).
@@ -38,23 +28,20 @@ const GARDE = {
     'A — quel COMMENTAIRE du dépôt porte du poison (AGENTS.md règle 6, credo règle 1) : excuse sans tag, ' +
     'pierre tombale, revendication d’autorité, affirmation RAW non ancrée, vocabulaire de l’ANCIEN ÉTAT, JSDoc orpheline, ' +
     'renvoi de ligne vers du code ? ' +
-    'B — excuse, tombale, ancien état, JSDoc orpheline et renvoi de ligne se jugent sur le corpus ENTIER, sans stock, à ' +
-    'tolérance ZÉRO. La revendication d’autorité n’est REFUSÉE que dans les tests de `src/**`, hors de la liste nominative ' +
-    '`TEST_DECISION_SITES` ; l’affirmation RAW non ancrée n’est refusée NULLE PART. Ces deux familles sont un canal ALERTE : ' +
-    'le pre-commit et le hook au stylo les impriment, rangées en NOUVEAU / BASELINE par la baseline nominative ' +
-    '`scripts/guards/lib/decisions-baseline.json` (fichier + ancre), dont la suite refuse les seules entrées périmées. ' +
-    'C — un site trouvé se corrige dans le geste qui le porte (le renvoi de ligne passe au SYMBOLE, la JSDoc ' +
+    'B — excuse, tombale, revendication d’autorité, ancien état, JSDoc orpheline et renvoi de ligne se jugent sur le corpus ' +
+    'ENTIER, sans stock, à tolérance ZÉRO. L’affirmation RAW non ancrée n’est refusée NULLE PART : le pre-commit et le hook ' +
+    'au stylo l’impriment. ' +
+    'C — un site trouvé se corrige dans le geste qui le porte (le renvoi de ligne passe au SYMBOLE, la revendication à la réf ' +
+    'nue du ticket ou de la fiche qui porte le verbatim, la JSDoc ' +
     'orpheline rejoint son symbole ou meurt) ; seul le tag `[entériné AAAA-MM-JJ]` de l’utilisateur soustrait un commentaire.',
   primitive:
     '`extractComments` + `scanTombstones`/`scanExcuses`/`scanLegacyVocab`/`scanJsdocOrphelines`/`scanRenvoisDeLigne`/' +
-    '`scanDecisionClaims`/`scanRawClaims` + `partitionBaseline` ' +
+    '`scanDecisionClaims`/`scanRawClaims` ' +
     '(`scripts/guards/lib/commentPoison.mjs`), sur `corpusDesGardes()`, le corpus de `readCorpus` ' +
     '(`scripts/guards/lib/sourceCorpus.mjs`, #1462) sur `PERIMETRE_DES_GARDES`.',
   perimetre:
-    '`PERIMETRE_DES_GARDES` (`scripts/guards/lib/commentPoison.mjs`). Familles excuse, tombale, (e), JSDoc orpheline ' +
-    'et renvoi de ligne : TESTS ' +
-    'INCLUS (le poison écrit dans un test est du poison). ' +
-    'Cliquet des revendications d’autorité : les tests de `src/**`. Baseline du canal ALERTE : les fichiers qu’elle nomme.',
+    '`PERIMETRE_DES_GARDES` (`scripts/guards/lib/commentPoison.mjs`). TESTS INCLUS ' +
+    '(le poison écrit dans un test est du poison).',
   angleMort: [
     'Les commentaires HTML (`<!-- … -->`), les `.css` et les `.md` ne sont pas scannés (#593).',
     'Un renvoi au SYMBOLE dont le symbole est renommé n’est vu par rien : ni le typecheck ni `docs:check` ne lisent ' +
@@ -72,8 +59,6 @@ const GARDE = {
     'Une occurrence en CHAÎNE est invisible par construction (`extractComments` ne lit que les commentaires) — dont les DONNÉES d’une garde.',
     'Le lexeur d’`extractComments` perd les commentaires qui suivent un gabarit IMBRIQUÉ (`` `…${`…`}…` ``) : mesuré le ' +
       '2026-12-06 contre oxc-parser, 538 commentaires perdus dans 81 fichiers, qu’aucune famille ne lit (#6274).',
-    'Le cliquet des revendications d’autorité ne couvre que les tests de `src/**` : un test de `scripts/**` y échappe — ' +
-      '12 sites mesurés le 2026-08-23 dans `scripts/**` (dont `structures-lexique.mts`, `registryIdBranch.mjs`, les ateliers `*.dessin.mts`) ne sont vus par AUCUN canal.',
     'Motifs NON couverts par la famille (e), mesurés le 2026-08-23 : « obsolescence », « hérité », « transitoire », ' +
       '« provisoire », « compatibilité ascendante » — aucun n’est détecté.',
     'Les motifs « fin du/de la <nom> » et « était <participe> » restent HORS des familles : mesurés le 2026-08-23 à ' +
@@ -100,36 +85,27 @@ const GARDE = {
       'emporté ») : 4 sites, tous du vocabulaire de JEU.',
   ],
   baseline: {
-    fichier: 'scripts/guards/lib/decisions-baseline.json',
-    decroissant: false,
+    fichier: null,
+    decroissant: true,
     raison:
-      'Excuse, tombale, ancien état, JSDoc orpheline et renvoi de ligne n’ont AUCUN stock : tolérance ZÉRO sur le corpus ' +
-      'entier. Les deux listes nominatives du dépôt servent le canal ALERTE et le cliquet des tests : ' +
-      '`decisions-baseline.json` (familles affirmation RAW et revendication d’autorité) range les signaux déjà tranchés ' +
-      'pour que le NOUVEAU saute aux yeux, et `TEST_DECISION_SITES` admet les revendications d’autorité validées dans les ' +
-      'tests. Aucune n’est DÉCROISSANTE : rien ne refuse une entrée neuve, la suite ne refuse qu’une entrée PÉRIMÉE ' +
-      '(sans site propre). Les sites de #1486 portés par du CODE (identifiants, chaînes) sont invisibles à ' +
-      '`extractComments` par construction : ils meurent avec leurs lots, au ticket, jamais par cette garde.',
+      'Aucun stock : tolérance ZÉRO sur le corpus entier. Les sites de #1486 portés par du CODE (identifiants, chaînes) ' +
+      'sont invisibles à `extractComments` par construction : ils meurent avec leurs lots, au ticket, jamais par cette garde.',
   },
   ticket: '#2962 #5177 #2874 #1486',
 } as const;
 
-const ROOT = fileURLToPath(new URL('..', import.meta.url)); // racine du projet (src/ → ..)
 // #828 : les gardes sont soumises à la règle qu'elles font respecter — la mécanique de détection est
 // scannée par elle-même. Un détecteur qui doit citer un motif le plante en LITTÉRAL DE CHAÎNE ici
 // (jamais lu par `extractComments`), il ne l'écrit pas dans sa prose.
 const CORPUS = corpusDesGardes();
-/** Fichiers de test de `src/**` : périmètre du cliquet famille 4. */
-const TESTS_SRC = detenteur(() => CORPUS.filter((f) => estSuiteVitest(f.rel) && f.rel.startsWith('src/')));
 
 describe('garde-fou commentaires — en-tête structuré (#1475)', () => {
-  it('la garde se déclare : question A→B→C, primitive, périmètre, angles morts, baseline nominative, ticket', () => {
+  it('la garde se déclare : question A→B→C, primitive, périmètre, angles morts, baseline, ticket', () => {
     expect(GARDE.question).toMatch(/A —.*B —.*C —/s);
     expect(GARDE.primitive).toContain('sourceCorpus.mjs');
     expect(GARDE.perimetre, 'le périmètre doit NOMMER sa déclaration.').toContain('PERIMETRE_DES_GARDES');
     expect(GARDE.angleMort.length).toBeGreaterThanOrEqual(4);
-    expect(GARDE.baseline).toMatchObject({ fichier: 'scripts/guards/lib/decisions-baseline.json', decroissant: false });
-    expect(DECISIONS_BASELINE_PATH.replace(/\\/g, '/')).toContain(GARDE.baseline.fichier);
+    expect(GARDE.baseline).toMatchObject({ fichier: null, decroissant: true });
     expect(GARDE.ticket).toContain('#2962');
   });
 
@@ -143,7 +119,6 @@ describe('garde-fou commentaires — en-tête structuré (#1475)', () => {
       expect(extractComments(source).map((c) => c.line), rel).toEqual([2]);
     }
     for (const racine of PERIMETRE_DES_GARDES.racines) expect(CORPUS.some((f) => f.rel.startsWith(`${racine}/`)), racine).toBe(true);
-    expect(TESTS_SRC().length).toBeGreaterThan(0);
     expect(CORPUS.filter((f) => !estFichierScanne(f.rel)).map((f) => f.rel)).toEqual([]);
     expect(estFichierScanne('src/temoin.d.ts')).toBe(false);
   });
@@ -1070,153 +1045,12 @@ describe('garde-fou commentaires — renvoi de ligne vers du code (#2962)', () =
   });
 });
 
-// ---------------------------------------------------------------------------------------------
-// BASELINE NOMINATIVE du canal non bloquant (familles 3 et 4). Les sites déjà tranchés se déclarent
-// par FICHIER + ANCRE de texte dans `scripts/guards/lib/decisions-baseline.json` ; le détecteur les
-// range à part pour que la ligne NOUVELLE saute aux yeux, et signale toute entrée qui ne matche plus
-// rien dans les fichiers scannés.
-// ---------------------------------------------------------------------------------------------
-
-describe('baseline nominative des signaux de commentaires (#136, 2026-08-03)', () => {
-  const ENTREE = {
-    fichier: 'src/fixture.ts',
-    motif: 'citation justifiée',
-    ancre: '// Cumul le plus fort seul',
-    raison: 'citation du titre du passage',
-    date: '2026-08-03',
-  };
-  const AUTRE_LIGNE = '// notre arbitrage : double le DR';
-  const SCANNE = new Map([[ENTREE.fichier, `${ENTREE.ancre}\n${AUTRE_LIGNE}`]]);
-  const SIGNAL_CONNU = { file: ENTREE.fichier, line: 1, detail: `[arbitrage X] ${ENTREE.ancre}` };
-  const SIGNAL_NEUF = { file: ENTREE.fichier, line: 2, detail: `[arbitrage X] ${AUTRE_LIGNE}` };
-
-  it('range le signal qui porte l’ancre et conserve le diagnostic du signal voisin', () => {
-    const v = partitionBaseline([SIGNAL_CONNU, SIGNAL_NEUF], [ENTREE], SCANNE);
-    expect(v.nouveaux).toEqual([SIGNAL_NEUF]);
-    expect(v.connus).toEqual([{ finding: SIGNAL_CONNU, entry: ENTREE }]);
-    expect(v.perimees).toEqual([]);
-    expect(formatBaselineReport(v)).toEqual([
-      'NOUVEAU : 1 signal(aux) hors baseline — traiter ou justifier :',
-      `  ${SIGNAL_NEUF.file}:${SIGNAL_NEUF.line} ${SIGNAL_NEUF.detail}`,
-      'BASELINE (intentionnel) : 1 site(s)',
-      `  ${ENTREE.fichier} — ${ENTREE.motif} (${ENTREE.date}) : ${ENTREE.raison}`,
-    ]);
-  });
-
-  it('refuse les admissions qui se recouvrent et maintient le hardcode hors baseline', () => {
-    const hardcode = { ...SIGNAL_CONNU, detail: '[hardcode réactif par-nom]', horsBaseline: true } as const;
-    const v = partitionBaseline([hardcode, SIGNAL_CONNU], [ENTREE], SCANNE);
-    expect(v.nouveaux).toEqual([hardcode]);
-    expect(v.connus).toEqual([{ finding: SIGNAL_CONNU, entry: ENTREE }]);
-    const recouvrement = { ...ENTREE, motif: 'recouvrement' };
-    const ambigu = partitionBaseline([SIGNAL_CONNU], [ENTREE, recouvrement], SCANNE);
-    expect(ambigu).toEqual({ nouveaux: [SIGNAL_CONNU], connus: [], perimees: [ENTREE, recouvrement] });
-  });
-
-  it('la péremption ne se conclut que sur les fichiers scannés', () => {
-    const v = partitionBaseline([], [ENTREE], new Map([['src/noyau/partie.ts', '']]));
-    expect(v.perimees).toEqual([]);
-    expect(formatBaselineReport(v)).toEqual([]);
-  });
-
-  it('les sept signaux réels ont chacun leur ancre et le rappel conserve ses groupes', () => {
-    const entrees = loadDecisionsBaseline();
-    const textes = new Map(entrees.map(({ fichier }) => [fichier, readFileSync(join(ROOT, fichier), 'utf8')]));
-    const signaler = (fichier: string, texte: string) => [...scanRawClaims(fichier, texte), ...scanDecisionClaims(fichier, texte)]
-      .map((f) => ({ ...f, file: fichier }));
-    const signaux = [...textes].flatMap(([fichier, texte]) => signaler(fichier, texte));
-    const verdict = partitionBaseline(signaux, entrees, textes);
-    expect(verdict.nouveaux).toEqual([]);
-    expect(verdict.perimees).toEqual([]);
-    expect(verdict.connus).toHaveLength(7);
-    expect(formatBaselineReport(verdict)).toHaveLength(1 + 5);
-
-    const fichier = 'src/engine/magic.ts';
-    const texte = textes.get(fichier)!;
-    const entree = entrees.find((e) => e.fichier === fichier)!;
-    const porte = verdict.connus.find(({ entry }) => entry === entree)!.finding;
-    const lignes = texte.split('\n');
-    const juger = (source: string) => partitionBaseline(signaler(fichier, source), entrees, new Map([[fichier, source]]));
-    const insere = juger(`\n${texte}`);
-    expect(insere).toEqual({ nouveaux: [], connus: [{ finding: { ...porte, line: porte.line + 1 }, entry: entree }], perimees: [] });
-
-    const index = porte.line - 1;
-    const double = [...lignes.slice(0, porte.line), lignes[index], ...lignes.slice(porte.line)].join('\n');
-    expect(signaler(fichier, double)).toEqual([porte]);
-    expect(juger(double)).toEqual({ nouveaux: [porte], connus: [], perimees: [entree] });
-
-    const reecrit = lignes.map((ligne, i) => i === index ? `${ligne} éditée` : ligne).join('\n');
-    const perime = juger(reecrit);
-    expect(perime.nouveaux).toHaveLength(1);
-    expect(perime.connus).toEqual([]);
-    expect(perime.perimees).toEqual([entree]);
-    expect(formatBaselineReport(perime)).toContain(
-      `baseline périmée — purger l'entrée : ${fichier} — ${entree.motif} (${entree.date}) — ancre « ${entree.ancre} »`,
-    );
-
-    expect(juger(lignes.filter((_, i) => i !== index).join('\n'))).toEqual({ nouveaux: [], connus: [], perimees: [entree] });
-  });
-
-  it('nomme chaque ancre périmée lorsque le fichier et le motif sont communs', () => {
-    const fichier = 'scripts/docs/lib/structures-lexique.mts';
-    const entrees = loadDecisionsBaseline().filter((e) => e.fichier === fichier);
-    const verdict = partitionBaseline([], entrees, new Map([[fichier, '']]));
-    const rapport = formatBaselineReport(verdict);
-    expect(new Set(rapport).size).toBe(3);
-    for (const e of entrees) expect(rapport.some((ligne) => ligne.endsWith(`« ${e.ancre} »`))).toBe(true);
-  });
-
-  it('la baseline LIVRÉE est bien formée : 5 champs, date ISO, fichier existant', () => {
-    const sites = loadDecisionsBaseline();
-    expect(DECISIONS_BASELINE_PATH.replace(/\\/g, '/')).toContain('scripts/guards/lib/decisions-baseline.json');
-    expect(sites.length).toBeGreaterThan(0);
-    for (const e of sites) {
-      expect(typeof e.fichier, JSON.stringify(e)).toBe('string');
-      expect(e.motif, JSON.stringify(e)).toBeTruthy();
-      expect(e.ancre, JSON.stringify(e)).toBeTruthy();
-      expect(e.raison, JSON.stringify(e)).toBeTruthy();
-      expect(e.date, JSON.stringify(e)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(statSync(join(ROOT, e.fichier)).isFile(), `${e.fichier} introuvable`).toBe(true);
-    }
-  });
-});
-
-// ---------------------------------------------------------------------------------------------
-// CLIQUET famille 4 dans les FICHIERS DE TEST. La suite refuse les signaux hors des sites
-// déclarés ci-dessous et les entrées sans signal propre (`partitionBaseline`).
-// ---------------------------------------------------------------------------------------------
-
-/** Sites de test tolérés, PAR FICHIER + ANCRE : tout autre signal famille 4 dans un test bloque, et
- *  une entrée dont le site ne matche plus se purge (liste NON décroissante : une entrée neuve s'y
- *  admet). Chaque entrée cite la SOURCE du verbatim — sans elle, la revendication n'est qu'une
- *  évaluation d'ingénierie. */
-const TEST_DECISION_SITES: BaselineEntry[] = [
-  {
-    fichier: 'src/data/schemas/defs-scenes/projet-schema.test.ts',
-    motif: 'identité requise d’un projet (#1552)',
-    ancre: "// #1552 — arbitrage utilisateur 2026-08-31 (AskUser, verbatim choisi) : « Un projet se NOMME",
-    raison:
-      'verbatim utilisateur du 2026-08-31 (AskUserQuestion, option choisie) cité en toutes lettres dans le MÊME commentaire (« Un projet se NOMME avant d’être enregistré (Recommandé) »), consigné au ticket #1552 : c’est lui qui rend `id`/`label`/`versionContenu` REQUIS. Site UNIQUE de cette citation dans les tests — les autres sites du lot (migration, bibliothèque, éditeur) y RENVOIENT au lieu de la recopier.',
-    date: '2026-08-31',
-  },
-];
-
-describe('cliquet : revendications d’autorité dans les fichiers de test (#136, famille 4)', () => {
-  it('aucun site famille 4 dans src/**/*.test.ts(x) hors liste nominative, et aucune entrée périmée', () => {
-    const findings: { file: string; line: number; detail: string }[] = [];
-    const textesScannes = new Map<string, string>();
-    for (const { rel, text } of TESTS_SRC()) {
-      textesScannes.set(rel, text);
-      for (const x of scanDecisionClaims(rel, text)) findings.push({ file: rel, line: x.line, detail: x.detail });
-    }
-    const v = partitionBaseline(findings, TEST_DECISION_SITES, textesScannes);
+describe('garde-fou commentaires — revendications d’autorité', () => {
+  it('aucun commentaire de src/** ni de scripts/** (tests compris) ne revendique une autorité (tolérance ZÉRO)', () => {
+    const offenders = CORPUS.flatMap(({ rel, text }) => scanDecisionClaims(rel, text).map((x) => `${rel}:${x.line} ${x.detail}`));
     expect(
-      v.nouveaux.map((f) => `${f.file}:${f.line} ${f.detail}`),
-      'Revendication(s) d’autorité dans un test, hors liste nominative : reformuler en constat d’ingénierie (comportement + réf nue), ou faire valider le verbatim par l’utilisateur.',
-    ).toEqual([]);
-    expect(
-      v.perimees.map((e) => `${e.fichier} — ${e.motif}`),
-      'Entrée(s) de la liste nominative sans site correspondant : purger.',
+      offenders,
+      `Revendication(s) d’autorité — citer le ticket ou la fiche qui porte le verbatim (#N), ou reformuler en constat d’ingénierie :\n${offenders.join('\n')}`,
     ).toEqual([]);
   });
 });
