@@ -182,8 +182,8 @@ export function abscisseSurLeSegment(p: Sommet, a: Sommet, b: Sommet): number {
 
 /** Le carré de la distance du point `p` au segment fermé [`a`, `b`] (au point `a` si le segment est nul). PUR. */
 export function carreDeLaDistanceAuSegment(p: Sommet, a: Sommet, b: Sommet): number {
-  const dx = b.x - a.x, dy = b.y - a.y;
-  const t = abscisseSurLeSegment(p, a, b), ex = p.x - a.x - t * dx, ey = p.y - a.y - t * dy;
+  const { x: ax, y: ay } = a, px = p.x - ax, py = p.y - ay, dx = b.x - ax, dy = b.y - ay;
+  const l = (px * dx + py * dy) / (dx * dx + dy * dy || 1), t = l < 0 ? 0 : l > 1 ? 1 : l, ex = px - t * dx, ey = py - t * dy;
   return ex * ex + ey * ey;
 }
 

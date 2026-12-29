@@ -28,9 +28,10 @@ const { push } = Array.prototype;
 
 /** Ce que `juger` fait, où étaler plus de `ARGUMENTS_AU_PLUS` éléments dans un seul `push` échoue. */
 function sansEtalement(juger: () => void) {
-  Array.prototype.push = function (...ajouts: unknown[]) {
-    if (ajouts.length > ARGUMENTS_AU_PLUS) throw new RangeError(`${ajouts.length} éléments étalés dans un seul push`);
-    return Reflect.apply(push, this, ajouts);
+  Array.prototype.push = function (ajout?: unknown) {
+    if (arguments.length === 1) { this[this.length] = ajout; return this.length; }
+    if (arguments.length > ARGUMENTS_AU_PLUS) throw new RangeError(`${arguments.length} éléments étalés dans un seul push`);
+    return Reflect.apply(push, this, arguments);
   };
   try { juger(); } finally { Array.prototype.push = push; }
 }
