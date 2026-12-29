@@ -558,7 +558,7 @@ const lesVilles = (s: JeuDesDesignations) => (s.worldMap?.places ?? []).flatMap(
   const g = gouvernementEnPlace(s, place);
   return g ? [{ lieu: place.id, g }] : [];
 });
-const lesDeliberations = (s: JeuDesDesignations) => lesVilles(s).flatMap(({ lieu, g }) => deliberationsOuvertes(villeDe(s, lieu, g)).map((id) => ({ ...garanti(deliberationDe(s, lieu, g, id), id, 'délibération ouverte'), id })));
+const lesDeliberations = (s: JeuDesDesignations) => lesVilles(s).flatMap(({ lieu, g }) => deliberationsOuvertes(villeDe(s, lieu)).map((id) => ({ ...garanti(deliberationDe(s, lieu, g, id), id, 'délibération ouverte'), id })));
 const lesIssues = (s: JeuDesDesignations) => [...collectionDuCatalogue('affairesDeVille', catalogueDu(s)), ...lesDeliberations(s)].flatMap((d): readonly { id: string; label: string }[] => d.issues);
 const lesCaptifs = (s: JeuDesDesignations) => [...s.detenus.map((d) => d.heros), ...captifsEnJeu(s).flatMap((c) => (c.lot ? [{ id: c.id, label: c.nom ?? t('tour.journal.prisonniers.hommes', { n: c.nombre }) }] : []))];
 const lesChefsEnJeu = (s: JeuDesDesignations) => lesChefs(s).map((ref) => ({ id: 'poste' in ref ? ref.poste : ref.compagnie, label: leChef(s, ref)!.nom }));

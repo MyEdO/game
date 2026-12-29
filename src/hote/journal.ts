@@ -691,7 +691,7 @@ const chefDit = (f: Extract<FaitDuTour, { genre: 'loyaute-d-un-chef' | 'defectio
   ('compagnie' in f ? dire('tour.journal.chef.deCompagnie', { chef: f.chef, compagnie: f.compagnie.nom }) : dire('tour.journal.chef.aLieu', { chef: f.chef, lieu: f.lieu.nom, poste: t(`tour.poste.${f.poste}`) }));
 
 /** Un mouvement de garnison, chiffré si le groupe en a vu les hommes. MyEdO/game#7710 */
-const phraseDesHommes = (cle: 'tour.journal.equipeRentree' | 'tour.journal.garnisonRepliee' | 'tour.journal.garnisonRejointe' | 'tour.journal.garnisonDispersee' | 'tour.journal.releve', qui: Record<string, string>, n: number | undefined): string =>
+const phraseDesHommes = (cle: 'tour.journal.equipeRentree' | 'tour.journal.garnisonRepliee' | 'tour.journal.garnisonRejointe' | 'tour.journal.garnisonDispersee' | 'tour.journal.releve' | 'tour.journal.soldeDuLieu.partie', qui: Record<string, string>, n: number | undefined): string =>
   (n === undefined ? dire(`${cle}.sansCompte`, qui) : dire(cle, { ...qui, n }));
 
 /** Les paliers d'une entente que le journal dit d'un verbe ; un autre se nomme. MyEdO/game#7875 */
@@ -788,6 +788,10 @@ function texteDuTour(f: FaitDuTour): string {
     case 'aguerris': return dire('tour.journal.aguerris', { compagnie: f.compagnie.nom, n: f.hommes });
     case 'recrues-formees': return dire('tour.journal.recruesFormees', { lieu: f.lieu.nom, poste: t(`tour.poste.${f.poste}`) });
     case 'travail-fini': return dire('tour.journal.travailFini', { lieu: f.lieu.nom, travail: f.travail.nom });
+    case 'construction': return dire(`tour.journal.construction.${f.suite}`, { lieu: f.lieu.nom, construction: f.construction.nom });
+    case 'solde-du-lieu':
+      return f.etat === 'partie' ? phraseDesHommes('tour.journal.soldeDuLieu.partie', { lieu: f.lieu.nom }, f.hommes)
+        : dire(`tour.journal.soldeDuLieu.${f.etat}`, { lieu: f.lieu.nom, ...('jours' in f ? { n: f.jours } : {}) });
     case 'affaire-tranchee': return dire(`tour.journal.affaireTranchee.${f.par}`, { lieu: f.lieu.nom, affaire: f.affaire.nom, issue: f.issue.nom });
     case 'siege-de-ville': return dire(f.elu ? 'tour.journal.siegeGagne' : 'tour.journal.siegePerdu', { lieu: f.lieu.nom, heros: f.heros.nom, siege: f.siege.nom });
     case 'pays-du-lieu': return dire('tour.journal.paysDuLieu', { lieu: f.lieu.nom, palier: f.palier.nom });

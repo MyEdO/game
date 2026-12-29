@@ -1,9 +1,10 @@
 /**
- * LES TRAVAUX DE DÉFENSE D'UN LIEU (MyEdO/game#7672) : les hommes d'un lieu clos (`MapPlace.assaut`) que `affecterDesHommes` met à un travail
+ * LES TRAVAUX DE DÉFENSE D'UN LIEU (MyEdO/game#7672) : les hommes d'un lieu clos (`enceinteDuLieu`) que `affecterDesHommes` met à un travail
  * du catalogue (`mass-battle.json`) y font chacun une journée par jour, et fini, il ajoute sa Puissance à qui y soutient un
  * siège, quel que soit son tenant. Une faction menacée y met sa milice. EERC 102 l.9-15 ; EERC 103 l.11-41 ; EERC 104 l.25
  */
 import type { Compagnie, Jeu } from './etat';
+import { effetsDesConstructions, enceinteDuLieu } from './constructionsDuLieu';
 import type { Get, Set } from './flowTypes';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -16,6 +17,7 @@ import { tenantDe } from '../engine/factions';
 import { jaugeDuCatalogue, jaugesDuPorteur, palierDeLaJauge } from '../engine/jauges';
 import { currentSeason } from '../engine/travelStages';
 import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 import { ecrireAuLieu } from './etatsDesLieux';
 import { chefDuPoste, ecrireLEffectif, ecrireLEquipe, gardeDuLieu, postesRefuses, rappelerLesEquipes } from './garde';
 import { constaterAuLieu, noterAuLieu } from './humeurDesLieux';
@@ -31,6 +33,10 @@ const journeesFaites = (s: Pick<Jeu, 'postesDesLieux'>, lieu: IdDeLieu, travail:
 /** Ce que ses travaux finis ajoutent à la Puissance de qui défend le lieu `lieu` à un siège. PUR. EERC 109 l.41-45 */
 export const puissanceDesTravaux = (s: Pick<Jeu, 'postesDesLieux'> & Partial<CatalogueDeLaPartie>, lieu: IdDeLieu): number =>
   collectionDuCatalogue('massBattleTravaux', catalogueDu(s)).reduce((n, travail) => (journeesFaites(s, lieu, travail) >= travail.journees ? n + travail.puissance : n), 0);
+
+/** Ce qu'ajoute à la Puissance de qui le défend le lieu `lieu` à un siège : ses travaux finis (`puissanceDesTravaux`) et ses constructions debout (`effetsDesConstructions`). PUR. MyEdO/game#6075 */
+export const puissanceDuLieu = (s: Pick<Jeu, 'postesDesLieux' | 'worldMap'> & Partial<CatalogueDeLaPartie>, lieu: IdDeLieu): number =>
+  puissanceDesTravaux(s, lieu) + effetsDesConstructions(s, garanti(placeById(s.worldMap!, lieu), lieu, 'lieu du siège'), 'puissance');
 
 /** Les travaux des lieux avancent des jours franchis depuis la minute `debut`, à la clôture d'un tour : chaque homme en armes de
  *  l'équipe y fait sa journée par jour, au plus `parJour` ; la milice au travail est une corvée des habitants (`constaterAuLieu`), et des soldats, un affront à leur chef (`constater`). Fini, le travail
@@ -58,7 +64,7 @@ export function avancerLesTravaux(get: Get, set: Set, debut: number): void {
 }
 
 /** Les habitants du lieu `lieu` sont-ils agités : une de ses jauges a quitté le palier de sa base. PUR. EERC 108 l.9 */
-const agite = (s: Jeu & Partial<CatalogueDeLaPartie>, lieu: IdDeLieu): boolean => jaugesDuPorteur('lieu', catalogueDu(s)).some((jauge) => {
+export const agite = (s: Jeu & Partial<CatalogueDeLaPartie>, lieu: IdDeLieu): boolean => jaugesDuPorteur('lieu', catalogueDu(s)).some((jauge) => {
   const etat = s.postesDesLieux[lieu]?.jauges?.[jauge.id];
   return etat !== undefined && palierDeLaJauge(jauge, etat.score)?.id !== palierDeLaJauge(jauge, jauge.base)?.id;
 });
@@ -80,9 +86,10 @@ function mettreAuTravail(get: Get, set: Set, lieu: IdDeLieu, travail: Travail): 
 }
 
 /** Le lieu clos `place` est-il à l'ordre d'une faction, qui y dispose de sa milice : nul héros ne la commande. PUR. */
-const auxOrdresDUneFaction = (s: Jeu, { id: lieu, assaut, effectif }: MapPlace): boolean => {
+const auxOrdresDUneFaction = (s: Jeu, place: MapPlace): boolean => {
+  const { id: lieu, effectif } = place;
   const tenant = tenantDe(s, { lieu });
-  return assaut !== undefined && effectif?.milice !== undefined && tenant !== null && 'faction' in tenant && !chefDuPoste(s, lieu, 'milice')?.heros;
+  return enceinteDuLieu(s, place) !== undefined && effectif?.milice !== undefined && tenant !== null && 'faction' in tenant && !chefDuPoste(s, lieu, 'milice')?.heros;
 };
 
 /** Les travaux que chaque faction ordonne à ses lieux clos, à la clôture du tour : menacé (`menacee`, sur sa garde), le lieu met sa milice aux
