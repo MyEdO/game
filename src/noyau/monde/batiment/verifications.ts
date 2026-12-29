@@ -45,14 +45,31 @@ function passagesReculables(plan: PlanDuBatiment, libre: ReturnType<typeof espac
   return { passages, etroits };
 }
 
+/** Où se range une place, à sa cote : deux places à moins de 2 cm n'en font qu'une. */
+const cle = (p: Point, y: number) => ((Math.round(p.x * 50) + 2 ** 20) * 2 ** 21 + Math.round(p.y * 50) + 2 ** 20) * 2 ** 8 + Math.round(y / 1.2) + 2 ** 7;
+
+/** L'espace `libre`, où rien ne bouge le temps d'un parcours : une place où nul corps ne tient ne se retente d'aucun côté. */
+function sansRetenter(libre: ReturnType<typeof espaceLibre>) {
+  const pleines = new Map<number, { p: Point; y: number }>();
+  return {
+    ...libre,
+    aller: (de: Point, vers: Point, y: number) => {
+      const k = cle(vers, y), pleine = pleines.get(k);
+      if (pleine && pleine.y === y && pleine.p.x === vers.x && pleine.p.y === vers.y) return null;
+      const h = libre.aller(de, vers, y);
+      if (h === null && libre.aller(vers, vers, y) === null) pleines.set(k, { p: vers, y });
+      return h;
+    },
+  };
+}
+
 /** L'espace d'un corps dans le plan, tous battants ouverts, entre les `pleins` : `pres` en borne les abords, et chaque passage
  *  y est une chaîne de nœuds à leurs cotes. */
 function parcoursDe(plan: PlanDuBatiment, pleins?: Pleins) {
   const points = plan.planchers.flatMap((c) => c.contour).concat(plan.volees.flatMap((v) => v.troncons.flatMap((t) => t.contour)));
   const xs = points.map((p) => p.x), ys = points.map((p) => p.y), x0 = Math.min(...xs) - 1.5, x1 = Math.max(...xs) + 1.5, y0 = Math.min(...ys) - 1.5, y1 = Math.max(...ys) + 1.5;
   const pres = ({ x, y }: Point) => x > x0 && x < x1 && y > y0 && y < y1;
-  const libre = espaceLibre([plan], { ouverte: () => true, obstacles: pleins?.filter((o) => o.contour.some(pres)), dehors: (p, y) => (Math.abs(y) < 1 && pres(p) ? 0 : null) });
-
+  const libre = sansRetenter(espaceLibre([plan], { ouverte: () => true, obstacles: pleins?.filter((o) => o.contour.some(pres)), dehors: (p, y) => (Math.abs(y) < 1 && pres(p) ? 0 : null) }));
   const { passages: reculables, etroits } = passagesReculables(plan, libre);
   /** `pieds` : la cote où un corps se tient à chaque nœud, une marche peut-être au-dessus de son plancher ; `null` s'il n'y tient pas. */
   const passages = reculables.map((p) => ({ ...p, pieds: p.chaine.map((q, n) => libre.aller(q, q, p.cotes[n])) }));
@@ -71,25 +88,24 @@ function parcoursDe(plan: PlanDuBatiment, pleins?: Pleins) {
  *  ou, sans elles, à toute pièce et tout passage. */
 export function atteindre(plan: PlanDuBatiment, { interdite = () => false, pleins, cherchees }: { interdite?: (piece: string) => boolean; pleins?: Pleins; cherchees?: readonly string[] } = {}) {
   const parcours = parcoursDe(plan, pleins), but = cherchees ?? plan.planchers.flatMap((c) => c.pieces.map((p) => p.id));
-  const { passages, etroits } = parcours, serres = new Set(etroits);
+  const { passages } = parcours, { foulees, serrer } = fouler(parcours, interdite, but, !cherchees);
   const bouts = passages.slice(0, plan.volees.length).flatMap(({ chaine }) => [chaine[0], chaine[chaine.length - 1]]);
-  let foulees = fouler(parcours, interdite, but, !cherchees);
   // Un passage hors d'atteinte se cherche à la maille fine, devant lui puis au sortir de chaque volée, avant de se dire gêné ;
   // un nœud où nul corps ne tient n'a pas de quoi être foulé.
   for (const repris of [[], bouts]) {
-    const manques = passages.flatMap(({ chaine, pieds }, i) => chaine.filter((_, n) => !foulees.passages[i].foules[n] && pieds[n] !== null));
-    if (cherchees ? cherchees.every((id) => foulees.pieces.has(id)) : !manques.length) break;
-    for (const p of [...manques, ...repris]) serres.add(p);
-    foulees = fouler({ ...parcours, etroits: [...serres] }, interdite, but, !cherchees);
+    const vues = foulees(), manques = passages.flatMap(({ chaine, pieds }, i) => chaine.filter((_, n) => !vues.passages[i].foules[n] && pieds[n] !== null));
+    if (cherchees ? cherchees.every((id) => vues.pieces.has(id)) : !manques.length) break;
+    serrer([...manques, ...repris]);
   }
-  return foulees;
+  return foulees();
 }
 
-function fouler({ libre, passages, etroits, departs }: ReturnType<typeof parcoursDe>, interdite: (piece: string) => boolean, but: readonly string[], noeuds: boolean) {
+/** Le parcours depuis ses départs : `foulees`, ce qu'il a foulé ; `serrer`, sa suite, de nouveaux nœuds cherchés de près. */
+function fouler({ libre, passages, etroits: serres, departs }: ReturnType<typeof parcoursDe>, interdite: (piece: string) => boolean, but: readonly string[], noeuds: boolean) {
   const unNoeud = indexDeBoites(passages.flatMap(({ chaine }) => chaine.map((p, j) => [boiteDe([p], PORTEE_D_UN_NOEUD_M), { chaine, j }] as const)), 1);
+  const etroits = [...serres];
   /** `maille` : le nœud serré dont le point suit la maille fine. */
   const pieces = new Set<string>(), file: { p: Point; y: number; maille?: Point }[] = [...departs];
-  const cle = (p: Point, y: number) => ((Math.round(p.x * 50) + 2 ** 20) * 2 ** 21 + Math.round(p.y * 50) + 2 ** 20) * 2 ** 8 + Math.round(y / 1.2) + 2 ** 7;
   const clesDe = (p: Point, y: number) => [-ECART_D_UN_NOEUD_M, ECART_D_UN_NOEUD_M].map((e) => cle(p, y + e));
   const vus = new Set(file.map(({ p, y }) => cle(p, y)));
   const aVoir = new Set(but), aFouler = noeuds ? passages.flatMap(({ chaine, pieds }) => chaine.flatMap((p, i) => (pieds[i] === null ? [] : [clesDe(p, pieds[i])]))) : [];
@@ -132,8 +148,17 @@ function fouler({ libre, passages, etroits, departs }: ReturnType<typeof parcour
       if (Math.hypot(dx, dy) <= RANGS_DROITS) visiter(ici, { x: ici.p.x + dx * PAS_DE_PLACE_M, y: ici.p.y + dy * PAS_DE_PLACE_M }, true, ici.p);
   };
   // Les pas fins attendent que les grands n'aillent plus nulle part.
-  for (let i = 0, j = 0; j < file.length && !fini();) if (i < file.length) parGrandsPas(file[i++]); else parPasFins(file[j++]);
-  return { pieces, passages: passages.map(({ id, chaine, cotes, pieds }) => ({ id, foules: chaine.map((p, i) => clesDe(p, pieds[i] ?? cotes[i]).some((c) => vus.has(c))) })) };
+  let i = 0, j = 0;
+  const suivre = () => { while (j < file.length && !fini()) if (i < file.length) parGrandsPas(file[i++]); else parPasFins(file[j++]); };
+  suivre();
+  const serrer = (points: readonly Point[]) => {
+    const neufs = [...new Set(points)].filter((p) => !etroits.includes(p));
+    etroits.push(...neufs);
+    file.push(...file.filter(({ p, maille }) => !maille && neufs.some((q) => Math.hypot(p.x - q.x, p.y - q.y) < Math.max(PORTEE_DROITE_M, ABORD_ETROIT_M))));
+    suivre();
+  };
+  const foulees = () => ({ pieces, passages: passages.map(({ id, chaine, cotes, pieds }) => ({ id, foules: chaine.map((p, i) => clesDe(p, pieds[i] ?? cotes[i]).some((c) => vus.has(c))) })) });
+  return { foulees, serrer };
 }
 
 /** Les passages qui n'ouvrent qu'un recoin d'une pièce, coupée par un meuble, un vantail ouvert ou un mur : la maille large

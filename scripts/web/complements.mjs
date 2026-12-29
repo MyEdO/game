@@ -8,9 +8,9 @@ const COMPLETER = fileURLToPath(new URL('complement/completer.ts', import.meta.u
 /** Au-delà de ce nombre de caractères, un texte part au complément. */
 const LONG = 40;
 /** Ce que la donnée dit d'elle-même, de toute longueur, part au complément : l'adresse au livre, la justification. */
-const JUSTIFICATIONS = new Set(['descRef', 'maison', 'note']);
-/** Ce que la page ne lit qu'en dessinant un décor ou en nommant un personnage, de toute longueur, part au complément. */
-const A_LA_DEMANDE = new Set(['primitives', 'maleFirstNames', 'femaleFirstNames', 'lastNames']);
+const JUSTIFICATIONS = new Set(['alsoIn', 'descRef', 'maison', 'note', 'provenanceDesMilieux']);
+/** Ce que la page ne lit qu'en dessinant un décor, en nommant un personnage ou en jouant une issue, de toute longueur, part au complément. */
+const A_LA_DEMANDE = new Set(['consequence', 'primitives', 'maleFirstNames', 'femaleFirstNames', 'lastNames']);
 /** Ce qui nomme une entrée reste, de toute longueur : l'ouverture de la page le lit. */
 const NOMS = new Set(['id', 'label']);
 /** Sous ce nombre de caractères sortis, un dataset reste entier : une demande de plus coûterait davantage. */
@@ -27,11 +27,11 @@ const CORPS_DU_PAQUET = new Set(['scenes', 'worldMap', 'narratif']);
 /** Vide `donnee` de ses longs textes, de ses `JUSTIFICATIONS` et de ce qui se lit `A_LA_DEMANDE`, une `MARQUE` à leur place ; rend leurs
  *  valeurs, dans l'ordre où `completer` relit les marques : celles d'un objet, puis celles de ses enfants. Ce que la composition d'un
  *  catalogue recopie (`composer`) reste entier : un objet hors de toute liste, le premier niveau d'une entrée à variantes et de chacune
- *  (`remplacerLesChamps`). */
+ *  (`remplacerLesChamps`), le dedans de ses `JUSTIFICATIONS` sorti. */
 export function sortir(donnee) {
   const valeurs = [];
   const visiter = (o, nom, enListe, recopie = Object.hasOwn(o, 'variants')) => {
-    const cles = enListe && !recopie && !Array.isArray(o) ? Object.keys(o).filter((k) => JUSTIFICATIONS.has(k) || A_LA_DEMANDE.has(k) || (typeof o[k] === 'string' && !NOMS.has(k) && o[k].length > LONG)) : [];
+    const cles = JUSTIFICATIONS.has(nom) ? Object.keys(o) : enListe && !recopie && !Array.isArray(o) ? Object.keys(o).filter((k) => JUSTIFICATIONS.has(k) || A_LA_DEMANDE.has(k) || (typeof o[k] === 'string' && !NOMS.has(k) && o[k].length > LONG)) : [];
     for (const cle of cles) {
       valeurs.push(o[cle]);
       o[cle] = MARQUE;

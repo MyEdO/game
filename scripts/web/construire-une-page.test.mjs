@@ -121,6 +121,12 @@ test('une entrée à variantes garde ses propres textes et ses variantes ; ses d
   assert.deepEqual(donnee, attendue)
 })
 
+test('une entrée à variantes garde la place de ses justifications, et leur dedans sort (#7810)', () => {
+  const donnee = [{ id: 'baliste', descRef: { book: 'ldb', parts: ['a'] }, variants: [{ when: { coeur: '5e' }, alsoIn: ['crb'] }] }]
+  assert.deepEqual(sortir(donnee), ['ldb', ['a'], 'crb'])
+  assert.deepEqual(donnee[0], { id: 'baliste', descRef: { book: MARQUE, parts: MARQUE }, variants: [{ when: { coeur: '5e' }, alsoIn: [MARQUE] }] })
+})
+
 test('le volume d’un décor et les listes de noms d’une race sortent, si courts soient-ils (#7810)', () => {
   assert.deepEqual(sortir([{ id: 'banc', volume: { primitives: [{ kind: 'box' }], capIdentite: 'S' } }, { id: 'humain', lastNames: ['Voss'] }]),
     [[{ kind: 'box' }], ['Voss']])
