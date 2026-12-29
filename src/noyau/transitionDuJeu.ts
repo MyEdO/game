@@ -40,13 +40,14 @@ import { passifsDeLAlea } from './aleaDeBataille';
 import {
   avecLaCompagnie,
   effectifDeLaCompagnie,
+  estDUnJoueur,
   herosPlaces,
   hommesDeMainDe,
   membresDeLaCompagnieDuGroupe,
   placeDuHeros,
   possessionLaOuEstLeGroupe,
 } from './compagnies';
-import { lieutenantsDe, sansCommandement } from './lieutenants';
+import { chefDeBande, lieutenantsDe, sansCommandement } from './lieutenants';
 import { maxBy } from '../engine/pick';
 import { sansSesGages } from '../engine/gages';
 import { testValue } from '../engine/skills';
@@ -85,14 +86,14 @@ import { distanceDeCombat, type CibleVisee } from './monde/lineOfSight';
 import type { Pt } from './monde/path';
 
 /**
- * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null` ; ce qu'elle dit au journal va dans `dits`. Elle compose neuf
+ * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null` ; ce qu'elle dit au journal va dans `dits`. Elle compose dix
  * observations de la même écriture : l'état des objets portés (`objetsSuivis`), le sommeil des runes voisines
  * (`runesSuivies`), les Blessures des combattants touchés
  * (`blessuresSuivies`),
  * l'occupation des sièges (`chaisesLevees`), les zones d'un combat fini (`zonesDuCombatRendues`) et les sols qu'elles tiennent (`solsRendus`), le meneur désigné qui a quitté le groupe (`meneurParti`), le payeur désigné
  * du panier qui l'a quitté (`payeurParti`), le patron qui a quitté sa place ou qui est mort (`patronsTombes`, sur les
- * Blessures réconciliées), les Ambitions prises par un héros sorti (`prisesSansPorteur`), les passifs projetés (`passifsProjetesSuivis`) sur le combat et les héros que ces écritures rendent, puis les objets que ces passifs endorment (`objetsSuivis`, ADE3 47 l.67),
- * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les huit premières rendent : la vision qu'elles changent est celle que le
+ * Blessures réconciliées), le Destin des gradés (`destinDesGrades`), les Ambitions prises par un héros sorti (`prisesSansPorteur`), les passifs projetés (`passifsProjetesSuivis`) sur le combat et les héros que ces écritures rendent, puis les objets que ces passifs endorment (`objetsSuivis`, ADE3 47 l.67),
+ * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les neuf premières rendent : la vision qu'elles changent est celle que le
  * propriétaire va poser.
  */
 export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>, dits: EntreeDuJournal[] = []): Partial<EtatDeJeu> | null {
@@ -101,6 +102,7 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogu
   const scene = solsRendus({ ...s, scene: zonesDuCombatRendues(prev, chaisesLevees(prev, s), s) ?? s.scene });
   const ecriture = { ...objets, ...blessuresSuivies(prev, { ...s, ...objets }), ...(scene !== s.scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s), ...prisesSansPorteur(prev, s) };
   Object.assign(ecriture, patronsTombes(prev, { ...s, ...ecriture }));
+  Object.assign(ecriture, destinDesGrades(prev, { ...s, ...ecriture }));
   const projetes = passifsProjetesSuivis(prev, { ...s, ...ecriture });
   Object.assign(ecriture, projetes);
   if (Object.keys(projetes).length) Object.assign(ecriture, objetsSuivis(prev, { ...s, ...ecriture }));
@@ -383,6 +385,17 @@ function prisesSansPorteur(prev: EtatDeJeu, s: EtatDeJeu): Partial<Pick<EtatDeJe
     ...(s.ambitionsPrises.every(tenue) ? {} : { ambitionsPrises: s.ambitionsPrises.filter(tenue) }),
     ...(s.placesDAmbition.every(tenue) ? {} : { placesDAmbition: s.placesDAmbition.filter(tenue) }),
   };
+}
+
+/** Le Destin que le jeu garde au chef et aux lieutenants vivants des bandes de joueurs (`ReglageDesLieutenants.destin`), rendu à chaque copie qui
+ *  en a moins. MyEdO/game#5215 */
+function destinDesGrades(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null {
+  const garde = s.reglageDuTour?.lieutenants?.destin;
+  if (!garde || (s.party === prev.party && s.compagnies === prev.compagnies && s.battle === prev.battle)) return null;
+  const grades = new Set(s.compagnies.filter(estDUnJoueur).flatMap(({ id }) => [chefDeBande(s, id), ...lieutenantsDe(s, id)].flatMap((h) => h?.id ?? [])));
+  const manque = (h: Combatant): boolean => grades.has(h.id) && !h.dead && (h.fate ?? 0) < garde;
+  const ids = [...herosPlaces(s), ...s.battle?.combatants ?? []].filter(manque).map((h) => h.id);
+  return ids.length ? ecrireActeur(s, ids, (h) => (manque(h) ? { ...h, fate: garde } : h)) : null;
 }
 
 /** LES HOMMES DE MAIN D'UN PATRON TOMBÉ, par la même observation que `meneurParti`, sur les héros placés

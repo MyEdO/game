@@ -118,7 +118,7 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
   it('sans chef, l’offre des recrues se refuse et ne lève personne', () => {
     const { joueur, etat } = fonder('bande-de-mordheim');
     const { compagnies } = etat();
-    const { etablissement, offre } = OUVERTURE.recrues;
+    const { etablissement, offre } = OUVERTURE.recrues!;
     expect(() => jouerLeJeu(joueur.o, { type: NOM_DE_VERBE.prendreLOffre, args: [etablissement, offre] }, null)).toThrow(t('refus.groupeVide'));
     expect(candidatsOfferts(etat())).toEqual([]);
     expect(etat().compagnies).toEqual(compagnies);

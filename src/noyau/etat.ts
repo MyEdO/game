@@ -1026,6 +1026,9 @@ export interface EtatDeJeu {
   /** Le réglage du tour de campagne que le jeu déclare, posé par l'hôte à chaque ouverture de la partie
    *  (`ouvrirAuGroupe`) ; `null` : un jeu sans tour. MyEdO/game#5753 */
   reglageDuTour: ReglageDuTour | null;
+  /** Le niveau de difficulté de la partie, parmi ceux que le jeu déclare (`JeuOuvert.niveaux`) ; `null` : ce que le jeu déclare, tel quel.
+   *  MyEdO/game#5215 */
+  niveau: string | null;
   /** Le tour de campagne en cours (`noyau/tourDeCampagne/etat.ts`), posé au tour 1 par l'ouverture d'une partie neuve d'un jeu
    *  qui déclare un réglage ; `null` : aucun tour. MyEdO/game#5753 */
   tourDeCampagne: TourDeCampagne | null;
@@ -1564,6 +1567,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     richesseDeDepartDeCompagnie: null,
     profilsDeCompagnie: {},
     reglageDuTour: null,
+    niveau: null,
     tourDeCampagne: null,
     site: null,
     sitesVisites: {},

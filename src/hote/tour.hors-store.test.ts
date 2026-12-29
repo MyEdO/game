@@ -21,8 +21,17 @@ import { afterAll, beforeAll, describe, expect, it, onTestFinished } from 'vites
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type EntreesDeLEntete, type JeuOuvert, type PartieAuGroupe, type PartieOuverte } from './partie';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from './catalogue';
 import { CARRIERE_DE_LA_RECRUE, ESPECE_DE_LA_RECRUE, LIVRE_D_UNE_RECRUE } from './catalogue.testkit';
-import { affaireEnAttente, jouerLeTourDeCampagne, ouvrirLaRencontre, rendreLaRencontreJouee, rendreLeRapport, type RencontreJouee } from './tour';
+import {
+  affaireEnAttente,
+  jouerLeTourDeCampagne,
+  ouvrirLaRencontre,
+  rendreLaRencontreJouee,
+  rendreLeRapport,
+  type BatailleAuLoin,
+  type RencontreJouee,
+} from './tour';
 import { jouerLeCombat } from './combat';
+import { bataillesEnFond, repondreEnFond, type BataillesEnFond, type DemandeEnFond, type FilDeFond } from './bataillesEnFond';
 import { ouvrirLaPartieJoueur } from './joueurDeCampagne';
 import type { PartieDeCampagne } from './partieDeCampagne';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -444,6 +453,106 @@ describe('les fenêtres que personne ne tient, à la partie joueur (MyEdO/game#7
     } finally {
       joueur.o.partie.fermer();
     }
+  });
+});
+
+describe('les batailles que personne ne voit, jouées en fond (MyEdO/game#7989)', () => {
+  const DATE = '2026-12-29T00:00:00.000Z';
+  const campagne = { contenu: JEU, recharger: (s) => rouvrirLaSauvegarde(s, JEU, () => {}) } satisfies Partial<PartieDeCampagne> as Partial<PartieDeCampagne> as PartieDeCampagne;
+  /** Le monde de la graine `graine` à son second tour, où la guilde et la ligue se rencontrent en D, et où une ligue neuve attend en C l'autre guilde. */
+  const deuxBatailles = (graine: number) => {
+    const { o } = partieDuTour(graine);
+    jouerLeTourDeCampagne(o, JEU);
+    poser(o, 'Ligue 2', 'm', LIEUX[2], LIGUE);
+    const save = snapshotSave(o.partie.etat(), DATE);
+    o.partie.fermer();
+    return save;
+  };
+  /** Un fil qui répond dans celui du test, ses demandes et ses réponses passées par clonage comme entre deux fils ; `demandes` les garde. */
+  const filDuTest = (demandes: DemandeEnFond[]): FilDeFond => ({
+    demander: async (demande) => {
+      demandes.push(demande);
+      return structuredClone(repondreEnFond(campagne, structuredClone(demande)));
+    },
+    couper: () => {},
+  });
+
+  it.each([1, 2])('jouées d’avance, elles laissent au monde l’état qu’il aurait eu en les jouant lui-même (graine %i)', async (graine) => {
+    const save = deuxBatailles(graine);
+    const tourDe = async (fond?: BataillesEnFond) => {
+      const joueur = ouvrirLaPartieJoueur(campagne, { reprise: structuredClone(save) }, undefined, fond);
+      const etat = joueur.o.partie.etat;
+      joueur.ouvrirLeLieu(null);
+      joueur.tenirLesAutres(null);
+      jusquAuBout(joueur.tourSuivant(null));
+      joueur.sansJoueur(null);
+      const file = etat().tourDeCampagne!.rencontres.length;
+      for (let r = joueur.affaire(null); r; r = joueur.affaire(null)) {
+        if (!('sansJoueur' in r)) throw new Error('chaque rencontre est aux dés du monde');
+        for (let pas = r.sansJoueur.next(); !pas.done; pas = r.sansJoueur.next()) await pas.value;
+        joueur.sansJoueur(null);
+      }
+      const fin = snapshotSave(etat(), DATE);
+      joueur.o.partie.fermer();
+      return { file, fin };
+    };
+    const seule = await tourDe();
+    expect(seule.file, 'prémisse : deux rencontres au même tour').toBe(2);
+    const demandes: DemandeEnFond[] = [];
+    const fond = bataillesEnFond(() => filDuTest(demandes), 2);
+    fond.devancer(structuredClone(save));
+    const enFond = await tourDe(fond);
+    expect(enFond.fin).toEqual(seule.fin);
+    expect(demandes.map((d) => ('bataille' in d ? d.bataille.partie.sceneLabel : 'devancer')), 'la première, annoncée, sert ; elle change l’entente des deux factions, et la seconde se rejoue').toEqual(['devancer', 'Lieu 2', 'Lieu 3', 'Lieu 3']);
+  });
+
+  /** Des fils que le test mène : chaque demande reste ouverte jusqu'à `finir` ou `rompre`. */
+  const filsTenus = () => {
+    const ouverts: { cle: string; finir(): void; rompre(): void; coupe: boolean }[] = [];
+    return {
+      ouverts,
+      ouvrir: (): FilDeFond => {
+        const fil = { cle: '', finir: () => {}, rompre: () => {}, coupe: false };
+        ouverts.push(fil);
+        return {
+          demander: (demande) => new Promise((rendre, casser) => {
+            const cle = 'bataille' in demande ? demande.bataille.partie.sceneLabel : 'devancer';
+            Object.assign(fil, { cle, finir: () => rendre({ rapport: cle } as never), rompre: () => casser(new Error('rompu')) });
+          }),
+          couper: () => { fil.coupe = true; },
+        };
+      },
+    };
+  };
+  const bataille = (nom: string, combattants: number) => ({ partie: { sceneLabel: nom, data: { compagnies: [{ reserve: Array.from({ length: combattants }) }] } }, net: {} }) as unknown as BatailleAuLoin;
+
+  it('la plus grande part la première ; celle que le tour ne révèle pas s’arrête', async () => {
+    const { ouverts, ouvrir } = filsTenus();
+    const fond = bataillesEnFond(ouvrir, 1);
+    const [petite, grande, autre] = [bataille('petite', 2), bataille('grande', 9), bataille('autre', 4)];
+    fond.jouer([petite, grande]);
+    expect(ouverts.map((f) => f.cle)).toEqual(['grande']);
+    ouverts[0].finir();
+    expect(await fond.rapportDe(grande)).toBe('grande');
+    expect(ouverts.map((f) => f.cle), 'le même fil prend la suivante').toEqual(['petite']);
+    fond.jouer([autre]);
+    expect(ouverts.map((f) => [f.cle, f.coupe])).toEqual([['petite', true], ['autre', false]]);
+    expect(await fond.rapportDe(petite), 'plus demandée : à la page de la jouer').toBeNull();
+  });
+
+  it('un fil qui casse rend chaque bataille à la page, sans en laisser une en attente', async () => {
+    const { ouverts, ouvrir } = filsTenus();
+    const fond = bataillesEnFond(ouvrir, 1);
+    const [une, deux] = [bataille('une', 2), bataille('deux', 1)];
+    fond.jouer([une, deux]);
+    const rapports = [fond.rapportDe(une), fond.rapportDe(deux)];
+    ouverts[0].rompre();
+    expect(await Promise.all(rapports)).toEqual([null, null]);
+    fond.jouer([une]);
+    expect([await fond.rapportDe(une), ouverts.length], 'aucun fil ne se rouvre').toEqual([null, 1]);
+    const refuse = bataillesEnFond(() => { throw new Error('SecurityError'); }, 1);
+    refuse.jouer([une]);
+    expect(await refuse.rapportDe(une), 'un hôte qui refuse les fils').toBeNull();
   });
 });
 

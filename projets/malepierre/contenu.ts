@@ -6,6 +6,7 @@ import {
   type BuiltinCampaign, type FlowDeScene, type ProfilsDeCompagnie, type ReglageDuTour, type Scene,
 } from '../../src/noyau';
 import { composerLeJeu } from '../../src/hote/catalogue';
+import type { JeuOuvert } from '../../src/hote/partie';
 import type { OuvertureDuJeu } from '../../src/hote/partieDeCampagne';
 import { COMPOSITION, IDS_DES_BANDES, type Bande, type LIVRE } from './livre';
 import { tableTotale } from '../../src/lib/tableTotale';
@@ -103,7 +104,7 @@ const PARCOURS = {
 const francs = (...refs: (keyof typeof PARCOURS)[]): Recrue[] => refs.map((ref) => ({ fiche: { ref, parcours: PARCOURS[ref] } }));
 
 /** Les jours de la semaine du calendrier. EDO 12 l.19-30 */
-const JOURS_PAR_SEMAINE = 8;
+export const JOURS_PAR_SEMAINE = 8;
 
 /** Un profil sans ordres, de toutes ses recrues `liste` : la survie d'une séance à chaque semaine (CRB 076 l.129). Une
  *  menace y garde son lieu, même vaincue (`ordreDeLIA`) ; des candidats n'en reçoivent aucun (`Compagnie.candidats`).
@@ -147,16 +148,35 @@ const TROUPES: Readonly<Record<Bande, { buts: Parameters<typeof profil>[0]; list
     ...unites(1, 'costaud-orc'), ...unites(3, 'guerrier-orc'), ...unites(2, 'archer-orc'), ...unites(3, 'gobelin'), ...unites(2, 'squig'), ...unites(1, 'troll')] },
 };
 
-/** Les premiers rangs de sa liste (`TROUPES`) qu'une bande de l'IA engage. Valeur d'adaptation MyEdO/game#5215 */
-const RANGS_DE_L_IA = 7;
+/** Ceux qui prient ou lancent des sorts, que la semaine 0 ne prête pas : son combat n'apprend que les coups. */
+const LANCEURS: ReadonlySet<string> = new Set(['pretre-guerrier', 'sorcier-eshin', 'necromancien', 'chamane-orc-sauvage']);
+const metierDe = (r: Recrue): string => ('fiche' in r ? r.fiche.ref : r.carriere);
+
+/** Les trois hommes que la semaine 0 prête à la bande `id` : les premiers de sa liste derrière son chef. Valeur d'adaptation MyEdO/game#5215 */
+export const troupePretee = (id: Bande): readonly Recrue[] => TROUPES[id].liste.slice(1).filter((r) => !LANCEURS.has(metierDe(r))).slice(0, 3);
+
+/** Les premiers rangs de sa liste (`TROUPES`) qu'une bande de l'IA engage, à chaque niveau. Valeurs d'adaptation MyEdO/game#5215 */
+const RANGS_DE_L_IA = { decouverte: 5, aventure: 7, 'cite-maudite': 9 };
+
+/** Les troupiers de chaque bande, ses autres recrues son élite : à la Découverte, l'IA n'engage qu'eux derrière son chef. Valeurs
+ *  d'adaptation MyEdO/game#5215 */
+const TROUPIERS: ReadonlySet<string> = new Set(['soldat', 'spadassin', 'voleur', 'nonne', 'flagellant', 'chien-de-chasse', 'cultiste-du-chaos', 'ame-damnee', 'mutant',
+  'skaven', 'jeune-skaven', 'rat-geant', 'rebut', 'zombie', 'loup-funeste', 'gobelin', 'guerrier-orc', 'archer-orc']);
+const estTroupier = (r: Recrue): boolean => TROUPIERS.has(metierDe(r));
+
+/** Les profils des bandes que mène l'IA au niveau `niveau`. MyEdO/game#5215 */
+const profilsDeLIA = (niveau: keyof typeof RANGS_DE_L_IA): Record<Bande, Profil> => tableTotale(IDS_DES_BANDES, (id) => {
+  const { buts, liste, francs: enPlus } = TROUPES[id], [chef, ...rangs] = liste;
+  const engages = niveau === 'decouverte' ? [chef, ...rangs.filter(estTroupier)] : liste;
+  return profil(buts, engages.slice(0, RANGS_DE_L_IA[niveau]), niveau === 'decouverte' ? [] : enPlus);
+});
 
 /** Les profils : par bande, celui de l'IA qui la mène et celui des recrues qu'elle s'offre chez elle (`recrues-<bande>`) ;
  *  les menaces, les candidats qu'un lieu offre au groupe (l'Effet `offrirDesRecrues`). Effectifs, métiers et buts, valeurs
  *  d'adaptation MyEdO/game#5215 */
 export const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
-  ...Object.fromEntries(IDS_DES_BANDES.flatMap((id) => [
-    [id, profil(TROUPES[id].buts, TROUPES[id].liste.slice(0, RANGS_DE_L_IA), TROUPES[id].francs)], [`recrues-${id}`, sansOrdres(TROUPES[id].liste)],
-  ])),
+  ...profilsDeLIA('aventure'),
+  ...Object.fromEntries(IDS_DES_BANDES.map((id) => [`recrues-${id}`, sansOrdres(TROUPES[id].liste)])),
   'choses-du-bois-mort': sansOrdres(nommees('choses-du-bois-mort', 'Celle qui Craque', 'Racine-Grise', 'Œil d’Écorce')),
   'morts-sans-repos': sansOrdres([...nommees('squelette', 'Cliquetis', 'Vieil-Os'), ...creatures(4, 'zombie')]),
   'courtisans-mutes': sansOrdres(creatures(6, 'mutant')),
@@ -164,6 +184,8 @@ export const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
   'gladiateurs-mutes': sansOrdres([...recrues(2, 'gladiateur'), ...creatures(2, 'mutant')]),
   'la-bete': sansOrdres(creatures(1, 'troll')),
   'recrues-d-essen': sansOrdres((['soldat', 'chasseur', 'medecin', 'voleur', 'duelliste', 'eclaireur'] as const).flatMap((c) => recrues(1, c, HUMAINE))),
+  // Les deux que rencontre la semaine 0.
+  rodeurs: sansOrdres(recrues(2, 'hors-la-loi', HUMAINE)),
   'recrues-hors-la-loi': sansOrdres(recrues(4, 'hors-la-loi', HUMAINE)),
   'recrues-des-geoles': sansOrdres([...recrues(4, 'hors-la-loi', HUMAINE), ...francs('geolier-a-louer')]),
   'recrues-du-quartier-nain': sansOrdres(francs('tueur-de-trolls-a-louer')),
@@ -257,11 +279,14 @@ const TEMPERAMENTS: NonNullable<ReglageDuTour['croisement']> = {
   orgueil: { rapport: 0.5 }, ambition: { rapport: 1, lieuAPrendre: true }, interet: { rapport: 1.5, allie: true }, devoir: { guerre: true },
 };
 
+/** Les lieutenants d'une bande : cinq au plus, deux dès sa fondation, les autres après trois batailles. Valeurs maison, d'adaptation MyEdO/game#7875 */
+const LIEUTENANTS: NonNullable<ReglageDuTour['lieutenants']> = { max: 5, fondation: 2, batailles: 3 };
+
 /** Le tour d'une semaine, ses rencontres jouées, l'objectif principal au vainqueur, plus haut contre plus fort que lui
  *  (CRB 076 l.137), l'antagoniste aux deux bandes (CRB 076 l.132 ; MyEdO/game#5201 § 7), la survie à chaque semaine, le lieu pris et la fouille fructueuse comme objectifs mineurs (CRB 076 l.129, l.133), et la fouille des deux camps, celle du vainqueur à +10 au dé de la table, ce que vaut un Avantage (LDB 14 l.215 ; MyEdO/game#5274) ; les bandes d'un même lieu y choisissent de se battre (`TEMPERAMENTS`), et ne voient que leur lieu et ses voisins ; elles y envoient un éclaireur, s'y pistent, nomment cinq lieutenants au plus, dont deux dès la fondation, ensuite après trois batailles, et leurs Hommes de main suivent leur plan ; chacune vit à un camp qui l'accueille (`MapPlace.heberge`), en sort chaque semaine et y rentre (MyEdO/game#7875). Valeur d'adaptation MyEdO/game#5215 */
 export const REGLAGE_DU_TOUR: ReglageDuTour = {
   duree: { semaines: 1 }, rencontre: RENCONTRE_DE_LA_BATAILLE, rencontres: 'jouees', fouille: { vainqueur: 10, trouvaille: { bareme: 'objectifMineur', value: 10 } }, scenarios: SCENARIOS, giteEtCouvert: 'payes', trajets: 'locaux',
-  croisement: TEMPERAMENTS, vue: 'voisins', eclaireurs: true, pistage: true, lieutenants: { max: 5, fondation: 2, batailles: 3 }, planDOffice: true,
+  croisement: TEMPERAMENTS, vue: 'voisins', eclaireurs: true, pistage: true, lieutenants: LIEUTENANTS, planDOffice: true,
   sansLouage: true, sansEvenements: true, entretienDOffice: true, desDuMondeDOffice: true, depuisLeCamp: true,
   // Lues au premier tour : la page s'ouvre sans la carte ni les scènes du paquet (`complements.mjs`).
   get levees() { return levees ??= leveesDuPaquet(); },
@@ -272,6 +297,19 @@ export const REGLAGE_DU_TOUR: ReglageDuTour = {
     { rapport: 1.5, px: { bareme: 'objectifPrincipal', value: 100 } },
   ],
 };
+
+/** Les niveaux de difficulté : à la Découverte, des rivaux sans leur élite, trois semaines de répit, un chef et des lieutenants que le Destin garde ;
+ *  à l'Aventure, le jeu tel quel ; à la Cité maudite, des rivaux plus nombreux et une bourse réduite. Les dés sont les mêmes à tous. Valeurs
+ *  d'adaptation MyEdO/game#5215 */
+export const NIVEAUX = {
+  decouverte: {
+    profilsDeCompagnie: { ...PROFILS, ...profilsDeLIA('decouverte') },
+    // Lu à l'ouverture d'une partie, comme ses levées.
+    get reglageDuTour(): ReglageDuTour { return { ...REGLAGE_DU_TOUR, repit: { tours: 3 }, lieutenants: { ...LIEUTENANTS, destin: 1 } }; },
+  },
+  aventure: {},
+  'cite-maudite': { profilsDeCompagnie: { ...PROFILS, ...profilsDeLIA('cite-maudite') }, richesseDeDepartDeCompagnie: { gold: 35, silver: 0, brass: 0 } },
+} satisfies JeuOuvert<typeof LIVRE>['niveaux'];
 
 /** Les semaines entières du 6 Pflugzeit à Mittherbst. EDO 12 l.154 */
 const SEMAINES_DE_LA_CAMPAGNE = 24;

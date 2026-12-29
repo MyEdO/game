@@ -10,6 +10,7 @@ import type { SemaineAPreparer } from '../../../src/hote/semaine';
 import { type JeuQuiRelitSesSauvegardes, avisDesRetraits } from '../../../src/hote/sauvegardes';
 import type { Stockage, avecLaMemoire } from '../../../src/lib/stockage';
 import type { TenueAuCommerce } from '../../../src/hote/commerce';
+import type { BataillesEnFond } from '../../../src/hote/bataillesEnFond';
 import type { RosterDuJeu } from '../../../src/hote/roster';
 import { musique } from '../musique';
 import type { dessinsDeLaPage, installerLaPage } from '../page';
@@ -93,6 +94,8 @@ export interface Campagne {
   promenade?: Promenade;
   /** Où le jeu garde les personnages du joueur, d'une partie à l'autre. */
   roster?: RosterDuJeu;
+  /** Les batailles que personne ne voit, jouées hors du fil de la page. MyEdO/game#7989 */
+  fond?: BataillesEnFond;
   /** Un jeu qui se joue en scène y met ses combats, leur pause réglant ces règles. */
   motDuRetour: string;
 }
@@ -214,10 +217,14 @@ interface Page extends Pick<ReturnType<typeof monterLaGestion>, 'afficher' | 'br
 }
 export type Seance = Campagne & EtatDeSeance & Page;
 
+/** La partie joueur que la séance ouvre au `lancement`, son roster et ses batailles en fond compris. */
+export const joueurDe = ({ campagne, roster, fond }: Pick<Campagne, 'campagne' | 'roster' | 'fond'>, lancement: LancementDePartie) => ouvrirLaPartieJoueur(campagne, lancement, roster, fond);
+
 /** L'état d'une séance à l'ouverture de `lancement`. */
-export function etatDeDepart({ campagne, projet, stockage, roster }: Campagne, lancement: LancementDePartie, retour: Retour, sortie: Sortie, tableEnLigne?: TableDeLaSession): EtatDeSeance {
+export function etatDeDepart(jeu: Campagne, lancement: LancementDePartie, retour: Retour, sortie: Sortie, tableEnLigne?: TableDeLaSession): EtatDeSeance {
+  const { projet, stockage } = jeu;
   const { depart, reprise } = lancement;
-  const joueur = ouvrirLaPartieJoueur(campagne, lancement, roster);
+  const joueur = joueurDe(jeu, lancement);
   const { o } = joueur;
   const etat = o.partie.etat();
   const bilanDu = !!reprise && tableEnLigne?.sorte === 'semaine' && etat.tourDeCampagne!.numero > 1;

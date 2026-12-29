@@ -37,8 +37,9 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 
-/** Les règles des lieutenants d'un jeu : combien au plus, combien dès la fondation, et les batailles à avoir survécu pour l'être ensuite. */
-export interface ReglageDesLieutenants { readonly max: number; readonly fondation: number; readonly batailles: number }
+/** Les règles des lieutenants d'un jeu : combien au plus, combien dès la fondation, et les batailles à avoir survécu pour l'être ensuite ;
+ *  `destin` : les Points de Destin que le chef et les lieutenants d'une bande de joueur gardent toujours (`destinDesGrades`). */
+export interface ReglageDesLieutenants { readonly max: number; readonly fondation: number; readonly batailles: number; readonly destin?: number }
 
 /** Les lieutenants vivants de la compagnie `id`, dans l'ordre où elle les a nommés ; lié à un patron, un nommé n'en est plus un. PUR. */
 export function lieutenantsDe(s: EtatDesCompagnies, id: IdDeCompagnie): Combatant[] {
