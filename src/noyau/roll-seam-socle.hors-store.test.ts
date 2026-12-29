@@ -7,7 +7,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { surfaceRow, bandStep, bandStepId, surfaceOf } from './rollSeam';
+import { campSansSiege, surfaceRow, bandStep, bandStepId, surfaceOf, testeurDOffice } from './rollSeam';
 import { startCascade } from './cascade';
 import { modalOwnerOf } from './modalArbiter';
 import { ownsLocal } from './netOwnership';
@@ -135,5 +135,22 @@ describe('#1262 — une bande est TOUJOURS visible chez le siège de son porteur
   it('bande MULTI : owner de GROUPE (chaque siège voit la fenêtre où se tient SA rangée)', () => {
     ouvreBandeChezLHote([rang('H1'), rang('H2')]);
     expect(modalOwnerOf(banc.getState())).toBe('*');
+  });
+});
+
+describe('testeurDOffice ne désigne que dans un camp qu’aucun humain ne tient (#6651)', () => {
+  const RESISTANCE = { skill: { id: 'resistance' } };
+
+  it('le membre qu’un siège tient est hors du camp, quelle que soit sa valeur', () => {
+    const [joue, conduit] = [hero('H1', { characteristics: { ...hero('H1').characteristics, endurance: 90 } }), hero('H2')];
+    banc.setState({ battle: null, party: [joue], pendingCascade: null } as never);
+    expect(testeurDOffice({ membres: campSansSiege(banc.getState(), [joue, conduit]) }, RESISTANCE)?.id).toBe('H2');
+    expect(testeurDOffice({ membres: campSansSiege(banc.getState(), [joue]) }, RESISTANCE)).toBeUndefined();
+  });
+
+  it('un groupe que `campSansSiege` n’a pas trié ne compile pas', () => {
+    const membres = [hero('H1')];
+    // @ts-expect-error -- #6651 : le camp se trie par `campSansSiege`
+    expect(testeurDOffice({ membres }, RESISTANCE)?.id).toBe('H1');
   });
 });

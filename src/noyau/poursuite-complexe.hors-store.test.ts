@@ -410,7 +410,8 @@ describe('en selle (AA 10 l.328, l.383 ; EDOC 07 l.176-182, l.253)', () => {
 });
 
 describe('à l’attelage (AA 10 l.328 ; EDOC 07 l.253-286)', () => {
-  const cocher = (vehicule = true) => {
+  /** La diligence du groupe en course, aux rênes de « a » sauf `auChoix`. */
+  const cocher = ({ vehicule = true, auChoix = false } = {}) => {
     const diligence = garanti(entreeDe('vehicles', 'diligence', catalogue), 'diligence', 'véhicule');
     banc.setState({ travelPlan: { routeId: 'r1', fromPlaceId: 'pa', toPlaceId: 'pb', mode: 'diligence', hoursPerDay: 6, km: 12, kmDone: 0, interrupted: false, attelage: naitreLAttelageLoue('diligence', catalogue), ...(vehicule ? { vehicle: { ...vehicleCombatant(diligence)!, kind: 'heros' } } : {}) } } as never);
     const party = [heros('a', { skills: [{ id: 'conduite-d-attelage', advances: 1 }] as never }), heros('b')];
@@ -418,6 +419,8 @@ describe('à l’attelage (AA 10 l.328 ; EDOC 07 l.253-286)', () => {
     ouvrirLaPoursuite(banc.getState, banc.setState, {
       fuyards: party.map(({ id }) => ({ id })), poursuivants: [{ id: 'x' }], fiches: [adversaireDeCourse('x', 'x')], distance: 5, skill: 'conduite-d-attelage', suite: { verbe: 'ouvrirLaRencontre', encounter: 'enc' },
     });
+    if (auChoix) return;
+    avanceEtapeCascade(banc.getState, undefined, () => 'a');
     tirerLaRoute();
     ecrire({ obstacles: [] });
   };
@@ -429,6 +432,14 @@ describe('à l’attelage (AA 10 l.328 ; EDOC 07 l.253-286)', () => {
     round({ dr: () => -3, adverse: () => 0 });
     expect(verdicts).toMatchObject([{ rejoints: true, fuyards: ['a', 'b'] }]);
     expect(verdicts[0].fiches?.map((f) => f.id)).toEqual(['x']);
+  });
+
+  it('deux savent mener l’attelage : le groupe choisit qui prend les rênes, le meilleur proposé (LDB 12 l.189)', () => {
+    cocher({ auChoix: true });
+    const e = etape()!;
+    expect([e.kind, e.defaultChoice, e.options?.map((o) => o.key).sort()]).toEqual(['courseAttelage', 'a', ['a', 'b']]);
+    avanceEtapeCascade(banc.getState, undefined, () => 'b');
+    expect(course().attelage).toMatchObject({ cocher: 'b', passagers: ['a'] });
   });
 
   it('un Échec Stupéfiant tire un Problème de véhicule ; hors d’usage, il laisse ses occupants à pied', () => {

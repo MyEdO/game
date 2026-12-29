@@ -18,6 +18,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { CARTE_DE_FIXTURE, LIVRE_DE_LA_CARTE } from '../engine/profilsDeVoyageDeTest.testkit';
+import { libelleDuTeste } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -48,8 +49,8 @@ describe('Voyage — poste Cartographie (Établir des cartes, test étendu)', ()
     return batch.participants!.find((p) => p.id === 'h')!;
   };
 
-  it('label de rangée = compétence RÉSOLUE avec spec (« Métier (Cartographe) »), jamais l’id', () => {
-    expect(cartoPart().label).toBe('Métier (Cartographe)');
+  it('la rangée teste sa Compétence avec sa spécialisation', () => {
+    expect(libelleDuTeste(cartoPart().teste, banc.getState().catalogue)).toBe('Métier (Cartographe)');
   });
 
   it('la RANGÉE porte le contexte de test étendu (extendedDrDone/extendedDrTarget) pour la barre de DR', () => {

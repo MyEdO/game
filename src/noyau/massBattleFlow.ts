@@ -38,14 +38,14 @@ import type { Jeu } from './etat';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type ModLine } from '../engine/types';
 import { ecrireActeur } from './monde/combatants';
 import { isOutOfAction } from '../engine/conditions';
-import { maxBy } from '../engine/pick';
 import { compteursDeRencontreRemis } from '../engine/persistence';
-import { meilleurTestDe, peutTenter, testValue, type TestDesigne } from '../engine/skills';
+import { meilleurTestDe, peutTenter, type TestDesigne } from '../engine/skills';
 import { isStructure } from '../engine/structures';
 import {
   choiceStep,
   coutureStep,
   dieStep,
+  groupeDUnSeul,
   idDansLaSequence,
   libelleDuTeste,
   monoStep,
@@ -55,6 +55,7 @@ import {
   rollStep,
   stepDetail,
   tableStep,
+  type GroupeDuTest,
 } from './rollSeam';
 import {
   oppositionDeLEtape,
@@ -63,6 +64,7 @@ import {
 import { issueDeLEtape } from './combat/triggeredTest';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { CascadeRoll, CascadeSecondRead, CascadeStep } from './pendings/cascade';
+import { secondeLecture } from './testCombine';
 import type { CascadeStepMeta } from './pendings/etape';
 import type { OpposedFreeze } from './pendings/gels';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -83,11 +85,10 @@ import {
   hydrateTR,
   isAstoundingSuccess,
   estJete,
-  cibleMesuree,
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import {
-  activityById, activitiesFor, activityModLines, testsDeLActivite, voiesCombinees, matchBattleOutcomes, battleOutcomeAmount, campDeLIssue,
+  activityById, activitiesFor, activityModLines, difficulteDeclaree, testsDeLActivite, voiesCombinees, matchBattleOutcomes, battleOutcomeAmount, campDeLIssue,
   type ActivityDef, type BattleResolution, type BattleOutcome,
   type BattleMeasure, type BattleTestModPool,
 } from '../engine/activities';
@@ -459,28 +460,18 @@ function etapeDePuissance(
 }
 
 /** L'étape du Test de bataille de genre `kind` que pose l'Activité ou la Scène `def`, sous le modificateur de situation
- *  `surLaCible`, avec sa conséquence `meta` : tentée par le groupe `membres`, dont chaque membre prend l'option de `def`
- *  qu'il réussit le mieux, à sa Difficulté, le plus fort jetant et les autres soutenant ; ou par `actor` seul, sur
- *  `test`, `second` étant la seconde lecture du même dé d'un Test combiné. LDB 12 l.187-206 ; ADE II 08 l.75, l.81,
+ *  `surLaCible`, avec sa conséquence `meta` : tentée par le `groupe`, sur l'une des `tests` de `def` au choix, chacun à sa
+ *  Difficulté ; `second`, la seconde lecture du même dé d'un Test combiné. LDB 12 l.187-206 ; ADE II 08 l.75, l.81,
  *  l.102, l.116-118, l.122 */
 function etapeDeBataille(
   get: Get, mb: MassBattleState, kind: typeof BATTLE_PREP_KIND | typeof BATTLE_SCENE_KIND | typeof BATTLE_HOLD_KIND | typeof BATTLE_RALLY_KIND, def: ActivityDef, surLaCible: ModLine[], meta: CascadeStepMeta,
-  jeteur: { membres: readonly Combatant[] } | { actor: Combatant; test: TestDesigne; difficulty: Difficulty } & { second?: CascadeSecondRead },
+  groupe: GroupeDuTest, tests: readonly TestDesigne[] = testsDeLActivite(def), second?: CascadeSecondRead,
 ): BuiltCascadeStep {
   const cat = get().catalogue;
-  const tests = testsDeLActivite(def);
-  const base = {
+  const step = monoStep({
     id: idDansLaSequence(get, kind, 'test'), kind, label: dataLabel(def.label), stake: combatStakeRef(kind, { entryId: def.id }, cat), meta: { activite: def.id, ...meta },
-  };
-  const step = 'membres' in jeteur
-    ? monoStep({
-      ...base, groupe: { membres: jeteur.membres }, test: tests.map((test) => ({ test })), ligne: { surLaCible },
-      difficulty: (actor) => battleActivityDifficulty(def, mb, tests, meilleurTestDe(actor, tests, undefined, cat)?.test ?? tests[0]),
-    }, cat)
-    : monoStep({
-      ...base, actor: jeteur.actor, ligne: { test: jeteur.test, surLaCible }, difficulty: jeteur.difficulty,
-      ...(jeteur.second ? { second: jeteur.second } : {}),
-    }, cat);
+    groupe, test: tests.map((test) => ({ test, difficulty: battleActivityDifficulty(def, mb, test) })), difficulty: DIFFICULTE_PAR_DEFAUT, ligne: { surLaCible }, ...(second ? { second } : {}),
+  }, cat);
   return garanti(step, def.id, 'étape de la bataille');
 }
 
@@ -499,17 +490,12 @@ function battleMeasureGap(mb: MassBattleState, measure: BattleMeasure): number {
   }
 }
 
-/** Difficulté fixe du Test retenu `test`, élément de `tests` (`testsDeLActivite(def)`) : celle de son option. PUR. */
-function difficulteDeLOption(def: ActivityDef, tests: readonly TestDesigne[], test: TestDesigne): Difficulty {
-  return def.tests?.[tests.indexOf(test)]?.difficulty ?? DIFFICULTE_PAR_DEFAUT;
-}
-
-/** Difficulté du Test retenu `test` (élément de `tests`) d'une Activité/Scène de bataille : DÉRIVÉE de
+/** Difficulté du Test `test` d'une Activité/Scène de bataille : DÉRIVÉE de
  *  l'écart d'armées quand l'entrée le DÉCLARE (`difficultyFrom` — Discours inspirant, ADE II 8 l.71),
- *  sinon celle de son option. PUR. */
-export function battleActivityDifficulty(def: ActivityDef, mb: MassBattleState, tests: readonly TestDesigne[], test: TestDesigne): Difficulty {
+ *  sinon la sienne (`difficulteDeclaree`). PUR. */
+export function battleActivityDifficulty(def: ActivityDef, mb: MassBattleState, test: TestDesigne): Difficulty {
   const d = def.difficultyFrom;
-  return d ? gapDifficulty(battleMeasureGap(mb, d.gap), d.roundTo ?? 1) : difficulteDeLOption(def, tests, test);
+  return d ? gapDifficulty(battleMeasureGap(mb, d.gap), d.roundTo ?? 1) : difficulteDeclaree(def, test) ?? DIFFICULTE_PAR_DEFAUT;
 }
 
 /** Valeur COURANTE d'un réservoir de modificateur de Test d'armée, lu par l'Activité qui le DÉCLARE
@@ -621,20 +607,17 @@ function preJetDePreparation(get: Get, mb: MassBattleState, hero: Combatant, def
   const mod = def.testModFrom ? battleTestModPool(mb, def.testModFrom) : 0;
   const surLaCible = activityModLines(mod, mod ? t('mbf.modPrep') : undefined);
   const tests = testsDeLActivite(def);
-  const difficulte = (test: TestDesigne) => battleActivityDifficulty(def, mb, tests, test);
-  const etape = (jeteur: Parameters<typeof etapeDeBataille>[6]) => etapeDeBataille(get, mb, BATTLE_PREP_KIND, def, surLaCible, { heroId: hero.id }, jeteur);
+  const etape = (groupe: GroupeDuTest, ...voies: [tests?: TestDesigne[], second?: CascadeSecondRead]) => etapeDeBataille(get, mb, BATTLE_PREP_KIND, def, surLaCible, { heroId: hero.id }, groupe, ...voies);
   if (def.combined) {
-    const voie = maxBy(voiesCombinees(tests).filter((v) => v.every((test) => peutTenter(hero, test, cat))), ([t1]) => testValue(hero, t1, undefined, cat))?.item;
-    if (!voie) return null;
-    const [t1, t2] = voie;
-    const ligne2 = rollStep({ actor: hero, test: t2, difficulty: difficulte(t2), surLaCible }, cat);
-    const second = { label: libelleDuTeste(t2, cat), teste: structuredClone(t2), base: ligne2.base, difficulty: difficulte(t2), ...cibleMesuree(ligne2) };
-    return etape({ actor: hero, test: t1, difficulty: difficulte(t1), second });
+    const voies = voiesCombinees(tests).filter((v) => v.every((test) => peutTenter(hero, test, cat)));
+    if (!voies.length) return null;
+    const [[, commun]] = voies;
+    const difficulty = battleActivityDifficulty(def, mb, commun);
+    return etape(groupeDUnSeul(hero), voies.map(([test]) => test), secondeLecture({ actor: hero, teste: commun, difficulty, surLaCible }, cat));
   }
   if (def.assisted) return etape({ membres: [hero, ...assignedHeroesFor(mb, budgetedParty(s), def.id).filter((h) => h.id !== hero.id)] });
   // ADE II 08 l.75, l.102, l.106
-  const picked = meilleurTestDe(hero, tests, undefined, cat);
-  return picked ? etape({ actor: hero, test: picked.test, difficulty: difficulte(picked.test) }) : null;
+  return tests.some((test) => peutTenter(hero, test, cat)) ? etape(groupeDUnSeul(hero)) : null;
 }
 
 /** Ouvre le Test d'une Activité de bataille pré-combat MENÉE par `heroId` (`preJetDePreparation`). Le meneur sans
@@ -660,7 +643,7 @@ export const herosLibres = (mb: MassBattleState, party: readonly Combatant[]): C
 export function testDuPoste(mb: MassBattleState, hero: Combatant, def: ActivityDef, cat: Catalogue): { test: string; cible: number } | null {
   const tests = testsDeLActivite(def), choisi = meilleurTestDe(hero, tests, undefined, cat);
   if (!choisi) return null;
-  const ligne = rollStep({ actor: hero, test: choisi.test, difficulty: battleActivityDifficulty(def, mb, tests, choisi.test), surLaCible: activityModLines(massBattleThreatPenalty(mb, cat), t('mbf.modThreat')) }, cat);
+  const ligne = rollStep({ actor: hero, test: choisi.test, difficulty: battleActivityDifficulty(def, mb, choisi.test), surLaCible: activityModLines(massBattleThreatPenalty(mb, cat), t('mbf.modThreat')) }, cat);
   return { test: libelleDuTeste(choisi.test, cat), cible: ligne.target };
 }
 
@@ -714,8 +697,7 @@ function openMassBattleRally(get: Get, set: Set): void {
   const def = activityById('rassemblement', get().catalogue);
   if (!def) return;
   const hero = heroDuRassemblement(mb, get().party)!;
-  const tests = testsDeLActivite(def);
-  ouvrirLEtape(get, set, etapeDeBataille(get, mb, BATTLE_RALLY_KIND, def, [], {}, { actor: hero, test: tests[0], difficulty: difficulteDeLOption(def, tests, tests[0]) }), def.label);
+  ouvrirLEtape(get, set, etapeDeBataille(get, mb, BATTLE_RALLY_KIND, def, [], {}, groupeDUnSeul(hero)), def.label);
 }
 
 // ── Application des issues (les appliers des genres d'étape de la bataille, `TABLES`) ──────────────────

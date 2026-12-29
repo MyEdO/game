@@ -29,7 +29,7 @@ import { inBattleId, meneurDuMonde } from './monde/combatants';
 import { CAMPS } from './objectifDeBataille';
 import { pontsAuContact, provenanceDesNavires } from './planDeNavire';
 import { contexteDeBord } from './monde/shipPostes';
-import { pushMono, testeurDOffice, type RollRequest } from './rollSeam';
+import { pushMono, testeurPrevu, type RollRequest } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { conditionsTenues } from './soldeDuJet';
 
@@ -85,7 +85,8 @@ export function chefDe(s: Jeu & Partial<CatalogueDeLaPartie>, camp: Camp, aptes:
   const meneur = camp === 'groupe' ? meneurDuMonde(s) : undefined;
   const siens = aptes.filter((c) => !francTireur(c, catalogueDu(s)));
   const membres = siens.length ? siens : aptes;
-  return membres.find((c) => c.id === meneur?.id) ?? testeurDOffice({ membres, sansSoutien: true }, COMMANDEMENT, 'chef')?.actor;
+  const enTete = meneur && membres.some((c) => c.id === meneur.id) ? meneur.id : testeurPrevu({ membres, sansSoutien: true }, COMMANDEMENT)?.id;
+  return membres.find((c) => c.id === enTete);
 }
 
 /** Chaque membre encore debout et de son camp la quitte en fuyant, sauf l'immunisé à la Psychologie ; rend les faits du journal.
