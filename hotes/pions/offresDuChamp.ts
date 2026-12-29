@@ -1,0 +1,43 @@
+/**
+ * LES OFFRES DU CHAMP DE BATAILLE (MyEdO/game#7930) : ce que l'actif peut faire d'une porte ou d'une entité, posé dans le calque des pions, là où elle se tient.
+ */
+import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { portesDuTour, type CombattantProjete } from '../../src/hote/projection';
+import { hauteurDeLaFigurine } from './figures';
+import { ECHELLE_DES_FIGURINES, placeDuPion, type SolDuCombat } from './plateau';
+
+/** Ce qu'une porte offerte couvre de part et d'autre de son mur (m). */
+const EPAISSEUR_DE_PORTE_M = 0.9;
+
+/** Offre au clic, dans le calque `calque` du plateau `sol`, chaque porte du bâti que le mobile du tour touche (`portesDuTour`). */
+export function offrirLesPortes(calque: HTMLElement, sol: SolDuCombat, etat: Parameters<typeof portesDuTour>[0]): void {
+  for (const { libelle, geste: { verbe, args }, x, y, largeurM, angle } of portesDuTour(etat)) {
+    const [px, py] = sol.centre(x, y, 1, 0);
+    const auMetre = (sol.centre(x + 1, y, 1, 0)[0] - px) / sol.terrain.metresParCase;
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'porte-du-tour';
+    el.dataset.jeu = JSON.stringify({ type: verbe, args });
+    el.title = libelle;
+    el.setAttribute('aria-label', libelle);
+    Object.assign(el.style, { left: `${px}px`, top: `${py}px`, width: `${largeurM * auMetre}px`, height: `${EPAISSEUR_DE_PORTE_M * auMetre}px`, rotate: `${angle}rad` });
+    calque.append(el);
+  }
+}
+
+/** Ce dont les offres d'une entité du champ se posent au-dessus d'elle, dans le repère d'une figure : de la tête de sa figure et de sa jauge, ou de sa case
+ *  quand elle n'a pas de pion. */
+const AU_DESSUS = { figure: 16, sansPion: 40 };
+
+/** Porte de la zone `main` au calque `calque` du plateau `sol` les offres de chaque entité de la scène (`tourDeCombat`, `data-sur`), au-dessus de sa figure parmi les
+ *  `pions`, sinon de sa case : elles la suivent quand le champ défile ou se rapproche, à la taille du tour de l'actif (`.pastilles-entite`, `pions.css`). */
+export function porterLesOffresDuChamp(main: HTMLElement, calque: HTMLElement, sol: SolDuCombat, { scene }: Pick<ReturnType<PartieDeLHote['partie']['etat']>, 'scene'>, pions: readonly CombattantProjete[]): void {
+  for (const el of main.querySelectorAll<HTMLElement>('.pastilles-entite')) {
+    const id = el.dataset.sur!, pion = pions.find((c) => c.id === id);
+    const [x, y, z] = pion?.pos ?? (({ pos, z: etage }) => [pos.x, pos.y, etage ?? 0] as const)(scene!.entities.find((e) => e.id === id)!);
+    const { px, py, echelle } = placeDuPion(sol, x, y, pion?.empreinte ?? 1, z, pion?.rayonM);
+    const haut = pion ? hauteurDeLaFigurine(pion) + AU_DESSUS.figure : AU_DESSUS.sansPion;
+    Object.assign(el.style, { left: `${px}px`, top: `${py - haut * (pion?.vue ? ECHELLE_DES_FIGURINES : echelle)}px` });
+    calque.append(el);
+  }
+}
