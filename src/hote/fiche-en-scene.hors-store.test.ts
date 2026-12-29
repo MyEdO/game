@@ -15,6 +15,7 @@ import { testScenarios } from '../scenes/test-scenarios/index';
 import { COND } from '../engine/conditions';
 import { t } from '../i18n';
 import { bandeEnScene, groupeEnScene } from './enScene';
+import { zonesDeLaFiche } from './fiche';
 import { termeDuCodex } from './ficheDePnj';
 import { enCommun, ficheEnScene, ficheSansPartie } from './ficheEnScene';
 
@@ -39,6 +40,14 @@ describe('la bande autour de celui qu’on lit', () => {
   it('sans rangs, le groupe dans son ordre, sans troupe', () => {
     expect(bandeEnScene(groupe(REGLAGE).getState()).map((m) => [m.id, m.troupe])).toEqual([...'abcdefgh'].map((id) => [id, null]));
   });
+});
+
+it('la fiche d’un héros dit ses séquelles, hors des seules marques, et ses maladies (MyEdO/game#7967)', () => {
+  const banc = groupe(REGLAGE);
+  const perte = { uid: 's1', label: 'Œil perdu', location: 'tete' }, marque = { uid: 's2', label: 'Cicatrice', location: 'tete', cosmetic: true };
+  banc.setState((s) => ecrireActeur(s, ['a'], (h) => ({ ...h, traumas: [perte, marque], diseases: [{ id: 'blessure-purulente', phase: 'active', symptoms: [] }, { id: 'galopante', phase: 'incubation', symptoms: [] }] }) as never));
+  const [porteur] = zonesDeLaFiche(banc.getState(), { porteur: 'a' })['fiche.porteur'];
+  expect(porteur.elements.map((e) => e.id).filter((id) => /^(sequelle|maladie)\//.test(id))).toEqual(['sequelle/s1', 'maladie/blessure-purulente']);
 });
 
 describe('l’arme ouverte à la fiche en scène', () => {
@@ -98,6 +107,12 @@ describe('ce qu’une troupe a en commun', () => {
     banc.setState((s) => ecrireActeur(s, ['h'], (h) => ({ ...h, conditions: [{ id: COND.inconscient, value: 1 }] })));
     const { prets, membres } = groupeEnScene(banc.getState());
     expect([prets, membres.length, membres[0].renvoi]).toEqual([7, 8, { jeu: { type: 'renvoyerLeHeros', args: ['a'] }, refus: null }]);
+  });
+
+  it('le dernier membre du groupe ne se renvoie pas (MyEdO/game#7967)', () => {
+    const banc = groupe(RANGS);
+    banc.setState((s) => ecrireActeur(s, [...'bcdefgh'], (h) => ({ ...h, dead: true })));
+    expect(groupeEnScene(banc.getState()).membres.map((m) => m.renvoi.refus)).toEqual([t('ecran.groupe.renvoyer.dernier')]);
   });
 });
 

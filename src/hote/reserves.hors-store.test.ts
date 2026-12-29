@@ -51,7 +51,7 @@ describe('les réserves que le testeur dépense sur son Test, et celles de sa fi
     const etat = banc.getState();
     const z = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
     const couts = z['fenetre.gestes'].flatMap((e) => ('apercu' in e && e.apercu?.lignes ? [e.apercu.lignes.map((l) => l.valeur).join()] : []));
-    expect(couts).toContain(t('ecran.jet.cout.chance'));
+    expect(couts).toContain(t('ecran.jet.cout.point', { reserve: t('ecran.fiche.chance') }));
   });
 
   it('en 5e, la Chance et le Destin, que le modèle lit pour la Résilience, sur le Test comme sur la fiche', () => {

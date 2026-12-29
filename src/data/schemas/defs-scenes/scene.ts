@@ -678,12 +678,14 @@ export const dialogueNodeSchema = proseNommee(nommerChamps(z.strictObject({
    *  Permet d'alterner les interlocuteurs dans une même conversation. À défaut, l'interlocuteur de
    *  SESSION (`state.dialogue.speakerId`, posé par `interagirAvecLEntite` ou `startDialogue.speakerId`). */
   speakerId: ref(PERSONNAGES_DE_LA_SCENE).optional(),
+  /** Ce qui se dit à la place de la réplique, une fois qu'on l'a entendue et qu'on y a répondu. MyEdO/game#7967 */
+  relu: z.string().min(1, 'réplique vide.').optional(),
   /** L'interlocuteur raconte, après sa réplique, ce que le monde vient de faire sur ces sujets (`nouvellesDuMonde`). MyEdO/game#7917 */
   nouvelles: listeSansCle(z.array(sujetDeNouvelleSchema).min(1)).optional(),
   /** L'interlocuteur sait que cette réplique est fausse. LDB 43 l.289 */
   mensonge: z.literal(true).optional(),
   choix: listeCle(dialogueChoiceSchema, 'id'),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, speakerId: { label: "locuteur" , texte: { regime: "technique"} }, nouvelles: { label: 'nouvelles racontées' }, mensonge: { label: 'mensonge', hint: 'L’interlocuteur sait que sa réplique est fausse' }, choix: { label: "réponses" } }), 'dialogues[].nodes[].desc');
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, speakerId: { label: "locuteur" , texte: { regime: "technique"} }, relu: { label: 'réplique déjà entendue', texte: { regime: 'designation' } }, nouvelles: { label: 'nouvelles racontées' }, mensonge: { label: 'mensonge', hint: 'L’interlocuteur sait que sa réplique est fausse' }, choix: { label: "réponses" } }), 'dialogues[].nodes[].desc');
 /** `Dialogue` — arbre de nœuds, `start` le nœud d'entrée, que la première reprise vraie (`reprises`) remplace. */
 export const dialogueSchema = nommerChamps(ouvrirPortees(z.strictObject({
   id: z.string(),

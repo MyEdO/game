@@ -636,7 +636,7 @@ export function declarerLaCharge(get: Get, set: SetFn, chargeur: Combatant, cibl
     chargeur.chargeAvecAvantage = true;
   }
   chargeur.chargedThisTurn = true;
-  const geste = evDuGeste('charge', { id: chargeur.id, nom: nomDe(chargeur) }, { verbe: 'joue', entite: { kind: 'action', id: 'charge' }, cible: { id: cible.id, nom: nomDe(cible) } });
+  const geste = evDuGeste('charge', { id: chargeur.id, nom: nomDe(chargeur) }, { verbe: 'charger', cible: { id: cible.id, nom: nomDe(cible) } }, { kind: 'action', id: 'charge' });
   journaliser(get, set, [], 'information', { extra: [geste, ...(gain ? [ev('detail', entreeDeFait(chargeur, gain), chargeur.id)] : [])] });
   const trebuche = courirDansLeNoir(get, set, chargeur);
   return subirLaCharge(get, set, cible, chargeur) || trebuche;

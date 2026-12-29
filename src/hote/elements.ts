@@ -17,6 +17,8 @@ import {
   fenetreDuJeu,
   formatMoney,
   spellMoney,
+  libelleDuStatut,
+  type Status,
   gardeRobe,
   heureImperiale,
   jourImperial,
@@ -27,6 +29,7 @@ import {
   type Catalogue,
   type Coeur,
   entreeDe,
+  libelleDeLUnite,
 } from '../noyau/index';
 import type {
   CoutDeLaValeur,
@@ -44,6 +47,7 @@ import type {
   PlanMisEnPage,
   RouteDuPlan,
   SessionDuCompendium,
+  UniteDElan,
 } from '../noyau/index';
 import { sensDeLaDate } from './ficheDePnj';
 import type { ArgumentDuGeste, GesteDeLaFenetre } from './gestes';
@@ -601,6 +605,16 @@ export function instantDeJeu(id: string, lieu: string, minutes: number, cat: Cat
 
 /** Une puce : son libellé, sa valeur, ce qu'elle tait. */
 export const puce = (id: string, libelle: string, valeur: string | null, detail: string | null = null, ton: Ton = 'neutre'): Puce => ({ type: 'puce', id, ton, libelle, valeur, detail, jeu: null });
+
+/** L'élan dans son unité `unite` : ce qu'il vaut, et au survol ce qu'il change. */
+export function puceDElan(id: string, unite: UniteDElan, valeur: string, ton: Ton = 'neutre'): Puce {
+  const nom = libelleDeLUnite('nom', undefined, unite);
+  return { ...puce(id, nom, valeur, null, ton), apercu: { nom, texte: libelleDeLUnite('aide', undefined, unite) } };
+}
+
+/** Le Statut `statut`, sous le nom `libelle`, et au survol ce qu'il dit d'une personne. LDB 08 l.9-22 */
+export const puceDeStatut = (id: string, statut: Status, libelle = t('codex.fiche.statut'), ton: Ton = 'neutre'): Puce =>
+  ({ ...puce(id, libelle, libelleDuStatut(statut), null, ton), apercu: { nom: libelle, texte: t('ecran.statut.aide') } });
 
 /** La bourse `libelle` qui contient `montant`, épelé au survol (`spellMoney`). LDB 57 l.25-33 */
 export const puceDeBourse = (montant: Money, libelle = t('ecran.bourse')): Puce => ({ ...puce('bourse', libelle, formatMoney(montant)), apercu: { nom: libelle, faits: spellMoney(montant) } });

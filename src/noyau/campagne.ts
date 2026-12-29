@@ -10,7 +10,7 @@ import { solderLesObjectifs } from './effets/effets';
 import { fenetreDuJeu, type FenetreDuJeu } from './combatAuto';
 import type { Get, Set } from './flowTypes';
 import { memeCleDObjectif, objectifEnTete, objectifsDeLaPartie, type Jeu, type Objective, type PorteurDObjectif } from './etat';
-import { ambitionsDuPorteur, duPorteur, placeDe, placesExclusives, sorteDe, sorteOuverte } from './partyFlow';
+import { ambitionsDuPorteur, duPorteur, placeDe, placesExclusives, recoitEnPropre, sorteDe, sorteOuverte } from './partyFlow';
 import { recompensesDeLAmbition } from './paieDesAmbitions';
 import { compagnieTenante, designeLaCompagnie, membresDeLaCompagnieDuGroupe, placeDuHeros } from './compagnies';
 import { refusDuBackground, refuseSi } from './verrousDeFiche';
@@ -85,7 +85,8 @@ function coutDeLaProchaine(places: PlacesDAmbition, auDepart: boolean, prises: J
 
 /** Les emplacements d'Ambition de la compagnie du groupe, un par place des sortes de sa portée que le cœur de la partie
  *  connaît et que son `when`, et celui de sa place, lui ouvrent (`placeDe`) : ceux de chaque héros vivant, réserve comprise, hors Homme de main et
- *  hors membre que tient l'IA (`compagnieTenante`), et, si le siège mène la compagnie, ceux du groupe. Chacun offre les
+ *  hors membre que tient l'IA (`compagnieTenante`), et, si le siège mène la compagnie, ceux du groupe : d'un héros seul,
+ *  ceux qui tiennent déjà une Ambition. Chacun offre les
  *  Ambitions de sa place qu'il n'a ni portées, ni accomplies, ni perdues (une étape archivée `echoue`), qu'un indice révélé fait connaître si un indice les révèle
  *  (`indiceSchema.ambitionId`), et dont aucune étape à franchir n'est déjà vraie à son porteur (`contexteDuPorteur`) ;
  *  aucune d'une sorte que lui ferme un effet (`conditionGating`) ;
@@ -152,10 +153,10 @@ export function emplacementsDAmbition(s: Jeu & Partial<CatalogueDeLaPartie>): Em
       return [...tenues.map((tenue) => emplacement([tenue])), ...(reste && tenues.some(({ enPile }) => enPile.length > 0) ? [emplacement([], reste)] : [])];
     });
   };
+  const heros = membresDeLaCompagnieDuGroupe(s).filter((h) => h.kind === 'heros' && recoitEnPropre(h));
   return [
-    ...membresDeLaCompagnieDuGroupe(s).filter((h) => h.kind === 'heros' && !h.dead && h.patron === undefined && !compagnieTenante(s, h.id))
-      .flatMap((h) => emplacements('heros', { heros: h.id }, h)),
-    ...(compagnieTenante(s, s.compagnieDuGroupe) ? [] : emplacements('groupe', undefined)),
+    ...heros.filter((h) => !compagnieTenante(s, h.id)).flatMap((h) => emplacements('heros', { heros: h.id }, h)),
+    ...(compagnieTenante(s, s.compagnieDuGroupe) ? [] : emplacements('groupe', undefined).filter((e) => heros.length > 1 || e.tenues.length > 0)),
   ];
 }
 

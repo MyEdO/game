@@ -31,6 +31,7 @@ import { choixDInterlude, validationsDInterlude } from './interlude/choix';
 import { choixDeLaBataille, creerActionsDeBatailleDeMasse, sortiesDeBatailleDeMasse, validationsDeBatailleDeMasse } from './massBattleFlow';
 import { choixDesMarches } from './cargaison';
 import { choixDuLieu, creerActionsDuLieu, sortiesDuLieu } from './lieuFlow';
+import { creerActionsDesSecours } from './secours';
 import { choixDesPreparatifs, creerActionsDesPreparatifs, sortiesDesPreparatifs, validationsDesPreparatifs } from './preparerLeDepart';
 import { type SortiesDeFenetre, creerSortieDeFenetre } from './sortieDeFenetre';
 import { sortiesDuChapitre, validationsDuChapitre } from './chapitreRecap';
@@ -234,6 +235,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDesSites(get, set),
     ...creerActionsDuVoyage(get, set),
     ...creerActionsDesPreparatifs(get, set),
+    ...creerActionsDesSecours(get, set),
     ...creerActionsDuLieu(get, set),
     ...creerActionsDesPostesDeVoyage(get, set),
     ...creerActionsDuBillet(get, set),

@@ -30,6 +30,7 @@ import {
   acteursEnJeu,
   chanceDisponible,
   porteurParId,
+  modeleDe,
   agressionDe,
   atteintsDuCoup,
   nomEnVue,
@@ -42,7 +43,7 @@ import {
   aAgiCeRound,
   humanizeRefus,
   libelleDElan,
-  libelleDeLUnite,
+  ligneDeLApercu,
   depenseOfferteDe,
   faitsDeLancement,
   verbeDeJetDe,
@@ -60,10 +61,11 @@ import type { Projection } from '../projection';
 import type { GesteDeLaFenetre } from '../gestes';
 import { cibleCodex } from '../../data/schemas/catalogue/references';
 import { apercuDuRenvoyable } from '../ficheDePnj';
+import { RESERVES } from '../journal';
 import { boutonDeFiche, etatsEnPuces, ICONE_DE_SORT, nombre, reservesDuPorteur, trahison, voletDuTerme } from '../fiche';
 import { listesDeGarnitures, nomDePastille, viderLeRapide } from '../rapides';
 import { ligneDeLObjectif } from '../objectif';
-import { CHOIX_EN_BOUTONS, jauge, ligne, puce, TOUCHES_RAPIDES } from '../elements';
+import { CHOIX_EN_BOUTONS, jauge, ligne, puce, puceDElan, TOUCHES_RAPIDES } from '../elements';
 import type { Bouton, Choix, Element, Entite, FicheOuverte, Formulaire, Ligne, Puce, Ton, Touche } from '../elements';
 import type { Combat } from './fenetreDeJet';
 import { jetDuDuel, estDuGroupe } from './fenetreDeJet';
@@ -149,7 +151,7 @@ export function actifDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, ac
       { type: 'portrait', id: 'portrait', combattant: actif.id },
       ...(avecRapides ? [] : [jauge('blessures', t('ecran.jauge.blessures'), actif.pb)]),
       mouvementEnJetons(actif.mouvement, echelleDe(etat.scene)),
-      puce('avantage', libelleDeLUnite('nom', undefined, actif.uniteDElan), String(actif.avantage)),
+      puceDElan('avantage', actif.uniteDElan, String(actif.avantage)),
       puce('action', t('ecran.action'), t(`ecran.action.${actif.action}`), null, actif.action === 'libre' ? 'reussite' : 'neutre'),
         ...reserveDeLActif(b.combatants, porteur, cat),
         ...minuteriesDeLActif(b.combatants, porteur),
@@ -201,7 +203,7 @@ export function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Comb
   const sujet = attaque && actif && attackTestOf(actif, attaque.weapon, attaque.kind, { cat: catalogueDu(etat) });
   const page = attaque && actif && sujet && jetDuDuel(etat, 'jet', {
     genre: 'test', id: 'jet', etat: 'aJouer', reference: referenceDuSujet(sujet), qui: actif.id, test: testSkillLabel(sujet) ?? attaque.weapon.label,
-    cible: attaque.target, jet: null, mods: attaque.mods, modsDR: attaque.modsDR, sources: attaque.sources, composition: attaque,
+    cible: ligneDeLApercu(attaque, catalogueDu(etat)).cible, jet: null, mods: attaque.mods, modsDR: attaque.modsDR, sources: attaque.sources, composition: attaque,
   });
   const visee = a.cible !== null && porteurEnVue(etat, a.cible) ? porteurParId(etat, a.cible) : null;
   const victime = a.cible === null ? undefined : porteurParId(etat, a.cible);
@@ -222,8 +224,9 @@ export function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Comb
   };
 }
 
-/** Les refus qui ferment un candidat sans le retirer de la barre : il y reste, sa raison dite. EW 16 l.29-31 ; EW 19 l.5-7 */
-const REFUS_DITS: ReadonlySet<RaisonDuRefus['motif']> = new Set(['pieceDejaTiree', 'pieceHorsService', 'pieceCoincee', 'vehiculeEpave', 'reserveDuVehicule', 'stationDejaServie', 'vehiculeArrete', 'vehiculeDejaAvance', 'tropGrandPourLaPlace', 'allieRetenu', 'embarquementCapacite']);
+/** Les refus qui ferment une offre ou son candidat sans les retirer de la barre : ils y restent, leur raison dite. EW 16 l.29-31 ;
+ *  EW 19 l.5-7 ; MyEdO/game#7967 */
+const REFUS_DITS: ReadonlySet<RaisonDuRefus['motif']> = new Set(['horsDIssue', 'pieceDejaTiree', 'pieceHorsService', 'pieceCoincee', 'vehiculeEpave', 'reserveDuVehicule', 'stationDejaServie', 'vehiculeArrete', 'vehiculeDejaAvance', 'tropGrandPourLaPlace', 'allieRetenu', 'embarquementCapacite']);
 
 /** Les parts de l'économie du tour montrées en emplacements fixes : les plaques de l'Action et le coin du tour. */
 const EMPLACEMENTS_FIXES: ReadonlySet<string> = new Set(['action', 'aucun']);
@@ -283,8 +286,8 @@ function tourTenu(raison: string, sorties: Bouton[]): Choix {
  *  elle est armée ; rangées par la part de l'économie du tour qu'elles prennent, chaque part un choix qui la nomme une
  *  fois, au dessin de sa part (`DESSINS_DES_PARTS`), en `alerte` quand l'une de ses offres est armée, celles qui n'en
  *  prennent aucune (la fin du tour) sous le tour. Les parts aux emplacements fixes (`EMPLACEMENTS_FIXES`) gardent leurs
- *  offres fermées, refusées avec leur raison ; une autre part ne porte que ses offres ouvertes et n'est pas projetée sans
- *  elles. Une offre qui s'offre par candidat (le sort, l'arme, l'attaque de trait) est un choix à elle, au dessin de son
+ *  offres fermées, refusées avec leur raison ; une autre part ne porte que ses offres ouvertes ou fermées d'un refus dit (`REFUS_DITS`), et n'est pas projetée
+ *  sans elles. Une offre qui s'offre par candidat (le sort, l'arme, l'attaque de trait) est un choix à elle, au dessin de son
  *  action, de son nom court (`nomDePastille`), ouvert sur une page au nom de son action (ce que la liste demande), en `alerte` quand l'un de ses candidats est armé, sous sa part, en liste au-delà de `CHOIX_EN_BOUTONS`
  *  candidats ouverts : chaque candidat ouvert un bouton qui le nomme et joue son geste, ouvert sur la page de son sort
  *  (`ficheDuSort`) ou de sa munition, son stock (`unitesDeLObjet`) en exemplaires comme un objet du héros (`nombre`) ; sans candidat ouvert, ni fermé d'un refus dit (`REFUS_DITS`), elle n'est
@@ -337,7 +340,7 @@ export function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c
   };
   return [...new Set(offres.map((o) => o.economie))].flatMap((e): Choix[] => {
     const part = offres.filter((o) => o.economie === e);
-    const uniques = part.filter((o) => !o.candidats.length && o.geste && (EMPLACEMENTS_FIXES.has(e) || o.refus === null));
+    const uniques = part.filter((o) => !o.candidats.length && o.geste && (EMPLACEMENTS_FIXES.has(e) || o.refus === null || REFUS_DITS.has(o.refus.motif)));
     return [
       ...(uniques.length ? [partDuTour(e, uniques.map(bouton))] : []),
       ...part.filter((o) => o.candidats.length).flatMap(parCandidat),
@@ -451,22 +454,23 @@ export function gestesDesCartes(etat: Jeu, p: Projection, gestes: (Bouton | Choi
   return { restants, parHeros };
 }
 
-/** La dépense de réserve (`characteristics.options`) que joue chaque influence d'un jet. LDB 17 l.23-24, l.68 ; CRB 025 l.9-10, l.32 */
-const DEPENSE_DE_L_INFLUENCE: Readonly<Partial<Record<RollVerb, readonly ['chance' | 'resilience', string]>>> = {
-  relancer: ['chance', 'relancer'], ajouterUnDR: ['chance', 'ajouterUnDR'], gagnerUnAvantage: ['chance', 'gagnerUnAvantage'], forcerLaReussite: ['resilience', 'je-ne-faillirai-pas'],
+/** La dépense de réserve (`characteristics.options`) que joue chaque influence d'un jet, et le champ que paie le modèle du testeur. LDB 17 l.23-24, l.68 ; CRB 025 l.9-10, l.32 */
+const DEPENSE_DE_L_INFLUENCE: Readonly<Partial<Record<RollVerb, readonly ['chance' | 'resilience', string, (c: Combatant) => keyof typeof RESERVES]>>> = {
+  relancer: ['chance', 'relancer', () => 'fortune'], ajouterUnDR: ['chance', 'ajouterUnDR', () => 'fortune'], gagnerUnAvantage: ['chance', 'gagnerUnAvantage', () => 'fortune'],
+  forcerLaReussite: ['resilience', 'je-ne-faillirai-pas', (c) => modeleDe(c).reserves.resilience],
 };
 
 /** Ce qu'une influence du jet fait et ce qu'elle coûte, au survol de son bouton : la dépense de réserve qu'elle joue
  *  (`DEPENSE_DE_L_INFLUENCE`), sans son prix quand la relance est `gratuite`, ou le Sombre Pacte. LDB 19 l.17 ; MyEdO/game#6888 */
-export function influenceExpliquee<E extends Element>(e: E, g: GesteDeLaFenetre | undefined, gratuite: (rangee: string | undefined) => boolean, cat: Catalogue): E {
+export function influenceExpliquee<E extends Element>(e: E, g: GesteDeLaFenetre | undefined, gratuite: (rangee: string | undefined) => boolean, testeur: Combatant | undefined, cat: Catalogue): E {
   const verbe = g && e.type === 'bouton' ? verbeDeJetDe(g.verbe) : null;
   if (!g || !verbe) return e;
   if (verbe === 'pactiser') {
     const pacte = apercuDuRenvoyable(renvoyable('regles', 'sombre-pacte', t('verbe.pactiser'), cat), cat);
     return pacte ? { ...e, apercu: { ...pacte, lignes: [{ nom: t('ecran.jet.cout'), valeur: t('ecran.jet.cout.corruption') }] } } : e;
   }
-  const [reserve, id] = DEPENSE_DE_L_INFLUENCE[verbe] ?? [];
+  const [reserve, id, champ] = DEPENSE_DE_L_INFLUENCE[verbe] ?? [];
   const depense = reserve && id ? depenseOfferteDe(reserve, id, cat) : undefined;
-  if (!reserve || !depense) return e;
-  return { ...e, apercu: { nom: depense.label, ...(verbe === 'relancer' && gratuite(g.rangee) ? {} : { lignes: [{ nom: t('ecran.jet.cout'), valeur: t(`ecran.jet.cout.${reserve}`) }] }), ...(depense.desc ? { texte: depense.desc } : {}) } };
+  if (!champ || !depense || !testeur) return e;
+  return { ...e, apercu: { nom: depense.label, ...(verbe === 'relancer' && gratuite(g.rangee) ? {} : { lignes: [{ nom: t('ecran.jet.cout'), valeur: t(reserve === 'resilience' ? 'ecran.jet.cout.pointDefinitif' : 'ecran.jet.cout.point', { reserve: t(RESERVES[champ(testeur)].libelle) }) }] }), ...(depense.desc ? { texte: depense.desc } : {}) } };
 }

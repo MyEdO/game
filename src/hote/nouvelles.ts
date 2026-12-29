@@ -32,4 +32,4 @@ export function raconter(f: Nouvelle): string {
 
 /** La réplique de la conversation `c`, en Markdown : celle du nœud, puis chaque nouvelle qu'il raconte (`raconter`), ou qu'il n'y en a pas. */
 export const repliqueDite = ({ replique, nouvelles }: Pick<ConversationEnVue, 'replique' | 'nouvelles'>): string =>
-  [replique, ...(nouvelles?.length === 0 ? [t('nouvelle.aucune')] : nouvelles?.map((f) => t('nouvelle.dite', { nouvelle: raconter(f) })) ?? [])].filter(Boolean).join('\n\n');
+  [replique, ...(nouvelles?.faits.length === 0 ? [t(`nouvelle.aucune.${nouvelles.sujet}`)] : nouvelles?.faits.map((f) => t('nouvelle.dite', { nouvelle: raconter(f) })) ?? [])].filter(Boolean).join('\n\n');

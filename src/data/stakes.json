@@ -1699,6 +1699,91 @@
     }
   },
   {
+    "id": "etape-rencontre-greement-arrache",
+    "type": "stakes",
+    "label": "Gréement arraché — éviter les cordages",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage se baisse à temps. Échec : une corde le frappe, à un endroit tiré au hasard.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 206,
+      "note": "Lustria 83 l.139"
+    }
+  },
+  {
+    "id": "etape-rencontre-hauts-fonds-traitres",
+    "type": "stakes",
+    "label": "Hauts-fonds traîtres — garder la barque à flot",
+    "cascade": "voyage",
+    "template": "Réussi : la barque passe. Échec : elle s’échoue, et chacun doit descendre la pousser.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 206,
+      "note": "Lustria 83 l.142"
+    }
+  },
+  {
+    "id": "etape-rencontre-barque-echouee",
+    "type": "stakes",
+    "label": "Barque échouée — la remettre à l’eau",
+    "cascade": "voyage",
+    "template": "Réussi : la barque repart. Échec : le Personnage reçoit un État Exténué.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 206,
+      "note": "Lustria 83 l.142"
+    }
+  },
+  {
+    "id": "etape-rencontre-bome-folle",
+    "type": "stakes",
+    "label": "Bôme folle — se baisser à temps",
+    "cascade": "voyage",
+    "template": "Réussi : la bôme passe au-dessus du Personnage. Échec : elle le frappe, à un endroit tiré au hasard.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 206,
+      "note": "Lustria 83 l.144"
+    }
+  },
+  {
+    "id": "etape-rencontre-vent-contraire",
+    "type": "stakes",
+    "label": "Vent contraire — ramer plus longtemps",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage tient le rythme. Échec : il reçoit un État Exténué.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 206,
+      "note": "Lustria 83 l.146"
+    }
+  },
+  {
     "id": "route-peripetie-survie",
     "type": "stakes",
     "label": "Voyage éreintant — itinéraire de substitution",
@@ -3867,7 +3952,7 @@
     "type": "stakes",
     "label": "Franchir son Obstacle",
     "cascade": "combat",
-    "template": "Franchis : {franchis}. À franchir pour l’emporter : {requis} sur {coureurs}.",
+    "template": "Franchis : {franchis}. Il en faut {requis} sur {coureurs}. {sinon}",
     "form": "descripteur",
     "rule": {
       "id": "poursuite",
