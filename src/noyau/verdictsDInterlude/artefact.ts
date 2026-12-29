@@ -39,6 +39,7 @@ import {
   refusDuGroupeAViser,
   argumentsDeLaRune,
   refusDeCibleDuResolveur,
+  valeurDeLaVoie,
 } from './ouvrages';
 import { refusDuMetier, metierDeLOuvrage, materiauxOfferts } from './metier';
 import { savoirDeLaMagie } from './specialisations';
@@ -61,7 +62,7 @@ export function rolesDeLArtefact(s: EtatDInterlude, h: Combatant, associe: Comba
   const refusDe = ({ savant, artisan }: RolesDArtefact) => refusDuSavoir(savant, cat) ?? refusDuMetier(s, artisan, def, ouvrage);
   const valeurDuMetier = (artisan: Combatant) => {
     const lu = metierDeLOuvrage(s, artisan, def, ouvrage);
-    return 'refus' in lu ? 0 : lu.mods.reduce((n, m) => n + m.value, testValue(artisan, { skill: lu.metier }, undefined, cat));
+    return 'refus' in lu ? 0 : Math.max(...lu.voies.map((v) => valeurDeLaVoie(artisan, v, cat)));
   };
   const tenus = maxBy(partages.filter((p) => refusDe(p) === null), ({ savant, artisan }) =>
     Math.min(testValue(savant, { skill: garanti(savoirDeLaMagie(savant, cat), savant.id, 'Savoir du créateur') }, undefined, cat), valeurDuMetier(artisan)))?.item;

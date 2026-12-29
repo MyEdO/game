@@ -71,7 +71,7 @@ import { creditBourse } from './bourseFlow';
 import { modificateurDeDifficulte, montantDe, type Combatant, type ItemInstance } from '../engine/types';
 import type { Possession } from '../engine/possession';
 import { applierDe, jouerLaJournee, rollTableStep, startCascade } from './cascade';
-import { bandStep, monoStep, rollStep, testeurDOffice } from './rollSeam';
+import { bandStep, monoStep, rollStep, testeurPrevu } from './rollSeam';
 import {
   inexplique,
   soutienDe,
@@ -791,7 +791,7 @@ describe('#341 — breakdown de mods sur les rangées BATCH d’activité (sourc
     const batch = steps.find((s) => s.kind === 'etapePosteEnBande')!;
     const outPart = batch.participants!.find((p) => p.id === 'hOut')!;
     const cartoPart = batch.participants!.find((p) => p.id === 'hCarto')!;
-    expect(cartoPart.label).toBe(refLabel('skills', { id: 'metier', spec: 'cartographe' }, undefined, get().catalogue));
+    expect(cartoPart.teste).toEqual({ skill: { id: 'metier', spec: 'cartographe' } });
     expect(outPart.mods?.filter((m) => m.ref?.category === 'weatherConditions').map((m) => m.value)).toEqual([-20]); // Plein air -20 (l.106)
     expect(lignesDe(cartoPart.mods, { category: 'weatherConditions', id: 'pluie-diluvienne' }).map((m) => m.value)).toEqual([-10]); // EDOC 8 l.82, carac Dex
   });
@@ -845,7 +845,7 @@ describe('Péripétie terrestre — base NUE + Soutien NOMMÉ, cible invariante 
     const nue = skillBaseValue(lead, { skill: { id: 'survie-en-exterieur' } });
     const jetee = testValue(lead, { skill: { id: 'survie-en-exterieur' } });
     expect(jetee, 'l’État mord le jet, pas le Niveau de Compétence').toBeLessThan(nue);
-    const soutien = testeurDOffice({ membres: get().party, impose: lead }, { skill: { id: 'survie-en-exterieur' } }, 'sansSiege')!.support;
+    const soutien = testeurPrevu({ membres: get().party, impose: lead }, { skill: { id: 'survie-en-exterieur' } })!.support;
     expect(soutien.bonus, 'le camarade éligible soutient (l.195)').toBeGreaterThan(0);
 
     const st = peripetieTestee('peripetie-ereintante');
@@ -893,8 +893,8 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
   it('1ᵉʳ km : base NUE, Soutien NOMMÉ, aucune chip anonyme', () => {
     ouvreJournee();
     const st = get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
-    const picked = testeurDOffice({ membres: get().party }, { skill: { id: 'conduite-d-attelage' } }, 'sansSiege')!;
-    expect(st.base).toBe(skillBaseValue(picked.actor, { skill: { id: 'conduite-d-attelage' } }));
+    const picked = testeurPrevu({ membres: get().party }, { skill: { id: 'conduite-d-attelage' } })!;
+    expect(st.base).toBe(skillBaseValue(get().party.find((h) => h.id === picked.id)!, { skill: { id: 'conduite-d-attelage' } }));
     expect(soutienDe(st)).toBe(picked.support.bonus);
     expect(st.target).toBe(picked.value + modificateurDeDifficulte('intermediaire', '4e'));
     expect(inexplique(st)).toBe(0);
@@ -918,13 +918,13 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
   it('2ᵉ km : le −10/km est NOMMÉ une seule fois et la cible ne le compte pas deux fois (B1)', () => {
     ouvreJournee();
     const st = get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
-    const picked = testeurDOffice({ membres: get().party }, { skill: { id: 'conduite-d-attelage' } }, 'sansSiege')!;
+    const picked = testeurPrevu({ membres: get().party }, { skill: { id: 'conduite-d-attelage' } })!;
     // Le km courant RÉUSSIT → l'applier insère le km suivant (`galloped = 1`, pénalité −10).
     const reussi = { ...st, result: { roll: 5, target: st.target!, sl: 3, success: true } } as typeof st;
     const out = applierDe('rythmeForceATerre')!(get, set, reussi, get().party[0], { steps: [reussi], index: 0 });
     const km2 = (out?.insert ?? []).find((s) => s.kind === 'rythmeForceATerre')!;
     expect(km2, 'le kilomètre suivant s’insère').toBeTruthy();
-    expect(km2.base, 'base NUE : ni le Soutien ni la pénalité ne s’y cachent').toBe(skillBaseValue(picked.actor, { skill: { id: 'conduite-d-attelage' } }));
+    expect(km2.base, 'base NUE : ni le Soutien ni la pénalité ne s’y cachent').toBe(skillBaseValue(get().party.find((h) => h.id === picked.id)!, { skill: { id: 'conduite-d-attelage' } }));
     expect(lignesDe(km2.mods, refDeRegle('allure-forcee-attelage'))).toEqual([ligneAllureForcee(1)]);
     expect(soutienDe(km2)).toBe(picked.support.bonus);
     expect(km2.target).toBe(picked.value + montantDe(ligneAllureForcee(1)!) + modificateurDeDifficulte('intermediaire', '4e'));
@@ -1077,14 +1077,14 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
   it('reprise de contrôle : MÊME conducteur soutenu que le km, sur les DEUX surfaces (B4)', () => {
     ouvreJournee();
     const st = get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
-    const picked = testeurDOffice({ membres: get().party }, { skill: { id: 'conduite-d-attelage' } }, 'sansSiege')!;
+    const picked = testeurPrevu({ membres: get().party }, { skill: { id: 'conduite-d-attelage' } })!;
     // Échec STUPÉFIANT (−6 DR), « Incontrôlable » tiré : l'étape du tirage insère la reprise de contrôle.
     const out = jouerLeProbleme('incontrolable');
     expect(out?.applique).toEqual([probleme('incontrolable')]);
     const control = (out?.insert ?? []).find((s) => s.kind === 'rythmeForceATerreControle') as typeof st | undefined;
     expect(control, 'la reprise de contrôle se joue').toBeTruthy();
-    expect(control!.actorId).toBe(picked.actor.id);
-    expect(control!.base).toBe(skillBaseValue(picked.actor, { skill: { id: 'conduite-d-attelage' } }));
+    expect(control!.actorId).toBe(picked.id);
+    expect(control!.base).toBe(skillBaseValue(get().party.find((h) => h.id === picked.id)!, { skill: { id: 'conduite-d-attelage' } }));
     expect(soutienDe(control!), 'le Soutien s’applique aussi à la reprise (LDB 12 l.189)').toBe(picked.support.bonus);
     expect(control!.target, 'la cible NE dépend PAS de la surface : même valeur soutenue').toBe(picked.value + modificateurDeDifficulte('intermediaire', '4e'));
     expect(inexplique(control!)).toBe(0);

@@ -885,7 +885,10 @@ export const DESIGNATIONS = {
   },
   IdDeVoie: {
     mot: 'id de voie de Test',
-    lire: (s) => Object.keys(s.pendingCascade?.participants[s.pendingCascade.cursor]?.voies ?? {}),
+    lire: (s) => {
+      const etape = s.pendingCascade?.participants[s.pendingCascade.cursor];
+      return sansDoublon([etape, ...(etape?.participants ?? [])].flatMap((porteur) => Object.keys(porteur?.voies ?? {})));
+    },
     nom: (s) => {
       const cat = catalogueDu(s);
       return (cle) => libelleDuTeste(testeDeLaCle(cle), cat);

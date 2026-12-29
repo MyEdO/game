@@ -31,7 +31,6 @@ import { fromBrass } from '../../engine/money';
 import type { Money } from '../../engine/money';
 import { payWithAllocation, soloPayer, faitsDuMouvement } from '../bourseFlow';
 import { lieuDuHeros } from '../worldMap';
-import { modDeLAtelier } from '../entreprises';
 import { reecrireFlow } from '../../engine/flowCore';
 import { recevoirLObjet } from '../../engine/items/reception';
 import { isolerDuLot, retirerLesUnites, unitesDeLObjet } from '../../engine/items/inventaire';
@@ -47,6 +46,7 @@ import {
   sortDeLOuvrage,
   groupeDeLOuvrage,
   demandeUnePhrase,
+  voieALAtelier,
 } from '../verdictsDInterlude/ouvrages';
 import { modsDeLaPeriode, periodeDuFlow } from '../verdictsDInterlude/periode';
 import { rolesDeLArtefact } from '../verdictsDInterlude/artefact';
@@ -67,7 +67,7 @@ import {
   activityById,
   matchOutcomes,
 } from '../../engine/activities';
-import type { ComposantEssentiel, ActivityDef } from '../../engine/activities';
+import type { ComposantEssentiel, ActivityDef, VoieDActivite } from '../../engine/activities';
 import {
   drDeLaGamme,
   coteDeLOuvrage,
@@ -99,7 +99,7 @@ import { exemplairesDuHeros } from '../monde/carrier';
 import type { Get, Set } from '../flowTypes';
 import type { PlayerText } from '../../i18n/playerText';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { bandRowOfStep, monoStep, openSequence, stepDetail } from '../rollSeam';
+import { bandRowOfStep, groupeDUnSeul, monoStep, openSequence, stepDetail } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { Id, RefDesignee } from '../../data/schemas/grammaire/ref';
 import { refCouvre } from '../../data/schemas/grammaire/ref';
@@ -398,23 +398,23 @@ export function ouvrirLaSeance(get: Get, set: Set, h: Combatant, def: ActivityDe
   if ('refus' in roles || 'refus' in lu) throw new Error(`Séance d’artefact de ${h.id} ouverte sans rôles`);
   const activiteDe = (x: Combatant) => (x.id === h.id ? def : activiteDeLAssocie(x, def, cat));
   const titre = (label: string) => stepDetail(dataLabel(label), dataLabel(nomDeLOuvrage(ouvrage, cat)));
-  const etape = (role: keyof RolesDArtefact, label: string, test: TestDesigne, difficulte: Difficulty, mods: readonly ModLine[]) => {
+  const etape = (role: keyof RolesDArtefact, label: string, voies: readonly VoieDActivite[], difficulte: Difficulty) => {
     const actor = roles[role];
     const { id } = activiteDe(actor);
     const { dr } = periodeDuFlow(get(), actor.id, id);
     return monoStep({
-      id: `seance-d-artefact-${h.id}-${role}`, kind: 'seanceDArtefact', label: titre(label), icon: def.icon, actor, difficulty: difficulte,
-      ligne: { test, surLaCible: [...modsDeLaPeriode(get(), actor.id, id), ...mods, ...soutienDInterlude(get(), actor, test)] },
+      id: `seance-d-artefact-${h.id}-${role}`, kind: 'seanceDArtefact', label: titre(label), icon: def.icon, difficulty: difficulte,
+      groupe: groupeDUnSeul(actor), test: voies.map(({ test, surLaCible = [] }) => ({ test, surLaCible: [...surLaCible, ...soutienDInterlude(get(), actor, test)] })),
+      ligne: { surLaCible: modsDeLaPeriode(get(), actor.id, id) },
       stake: combatStakeRef('seance-d-artefact', undefined, cat),
       meta: { source: { kind: 'activite', id }, ouvrageDe: h.id, chantier: ouvrage.uid, ...(dr ? { modificateurDR: dr } : {}) },
     }, cat);
   };
   const enchanter = testDeRegle('creation-d-artefact', 'enchanter', cat);
   const savoir = competenceTenue(garanti(savoirDeLaMagie(roles.savant, cat), roles.savant.id, 'Savoir du créateur'));
-  const atelierDuSavant = modDeLAtelier(get(), roles.savant.id, savoir);
   const steps = [
-    etape('savant', enchanter.label, savoir, difficulteDuSavoir(h, c.ingredient, cat), atelierDuSavant ? [atelierDuSavant] : []),
-    etape('artisan', def.label, { skill: lu.metier }, difficulty, lu.mods),
+    etape('savant', enchanter.label, [voieALAtelier(get(), roles.savant, savoir)], difficulteDuSavoir(h, c.ingredient, cat)),
+    etape('artisan', def.label, lu.voies, difficulty),
   ].flatMap((x) => (x ? [x] : []));
   for (const x of c.associe === undefined || c.associe === h.id ? [h] : [h, roles.savant.id === h.id ? roles.artisan : roles.savant]) depenserDesActivites(get, set, x.id, activiteDe(x));
   if (c.ingredient !== undefined) verserLIngredient(get, set, h, c, c.ingredient, def);

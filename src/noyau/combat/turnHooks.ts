@@ -9,7 +9,7 @@ import { type Applique, entreeDeFait } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
 import { hasSecondeVue } from '../../engine/windsOfMagic';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { idDansLaSequence, jouerLaSequence, choiceStep, monoStep } from '../rollSeam';
+import { groupeDUnSeul, idDansLaSequence, jouerLaSequence, choiceStep, monoStep } from '../rollSeam';
 import type { CombatHookCtx } from '../combatHooks';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { designeGaranti } from '../ligneDeJet';
@@ -256,7 +256,7 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): void {
     ...(auChoix ? [choiceStep(choixDAgir(c.id))] : []),
     ...[...gates.values()].map(({ label, src, tests, echec }, rang) => monoStep({
       id: `testDAgir-${c.id}-${rang}`, kind: 'testDAgir', icon: 'objet/consommable', label: t('turn.testDAgir', { label }),
-      groupe: { membres: [c], impose: c, sansSoutien: true }, test: tests.map(({ difficulty, ...test }) => ({ test, difficulty: () => difficulty })),
+      groupe: groupeDUnSeul(c), test: tests.map(({ difficulty, ...test }) => ({ test, difficulty })),
       difficulty: tests[0].difficulty, ligne: { combat: { kind: 'test' } },
       // #1117
       stake: enjeuDeCombatSousCatalogue('agir-malgre-effet', src ? { entryId: src.id, entryCategory: CATEGORY_BY_SOURCE_KIND[src.kind] } : undefined, cat),

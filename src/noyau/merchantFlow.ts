@@ -128,7 +128,7 @@ import {
   ouvrirLEtape,
   participantsDuJet,
   stepDetail,
-  testeurDOffice,
+  testeurPrevu,
   worldStep,
 } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -676,7 +676,7 @@ function ligneDAchat(m: MerchantState, contexte: ContexteDAchat, totalDuPanier: 
 function lignesDeGuilde(s: Jeu, m: MerchantState, contexte: ContexteDAchat, totalDuPanier: Money, cat: Catalogue): LigneDAchat[] {
   const persiste = s.merchantStocks[m.entityId];
   if (!persiste?.echecs?.length || s.pendingCascade) return [];
-  const hero = testeurDOffice({ membres: titulairesPourLeMarche(s, m, cat), sansSoutien: true }, RAGOT_AU_MARCHE, 'decideur', cat)?.actor;
+  const hero = testeurPrevu({ membres: titulairesPourLeMarche(s, m, cat), sansSoutien: true }, RAGOT_AU_MARCHE, cat);
   if (!hero) return [];
   const dejaEnStock = new Set(m.stock.map(({ id }) => id));
   return persiste.echecs.filter((echec) => !dejaEnStock.has(echec.id) && catalogEntryOf(echec.id, cat))
@@ -1979,7 +1979,7 @@ function genererLeMarchandage(s: EtatDeLEtal, { contrepartie, opposant, negociat
   const membresDe = (etat: Jeu) => negociateurs.map((id) => garanti(porteurParId(etat, id), id, 'négociateur'));
   const membres = membresDe(s);
   const pnj = c.kind === 'marchand' && s.merchant ? ficheDuMarchand(s, s.merchant) : undefined;
-  const marchandeur = pnj && marchandeurDuGroupe(membres, cat)?.actor;
+  const marchandeur = pnj && marchandeurDuGroupe(membres, cat);
   const envers = (de: Combatant, h: Combatant) => modificateursSociauxPsy(de, sourceCombattant(h), cat);
   const jet = jetDeLOpposant(opposant, tirer, cat, pnj && marchandeur && envers(pnj, marchandeur));
   const selonLeJeteur = pnj && Object.fromEntries(membres.map((h) => [h.id, h === marchandeur ? jet : oppositionEnvers(jet, opposant.valeur, envers(pnj, h), cat)]));

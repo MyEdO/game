@@ -83,16 +83,13 @@ const dire = (get: Get, id: IdDeCompagnie, proie: IdDeCompagnie, issue: Extract<
 export function ouvrirLaPiste(get: Get, set: SetFn, id: IdDeCompagnie, proie: IdDeCompagnie): boolean {
   const s: EnJeu = get();
   const cat = catalogueDu(s);
-  const pisteur = jeteur(s, id, 'pister', 'meilleur');
-  if (!pisteur) return false;
   const { skill, difficulty } = testDeRegle(REGLE, 'pister', cat);
-  openSequence(get, set, {
-    title: garanti(entreeDe('regles', REGLE, cat), REGLE, 'règle du pistage').label, purpose: 'test',
-    steps: [garanti(monoStep({
-      id: `pistage-${id}-${proie}`, kind: 'pistage', label: dataLabel(designeLaCompagnie(s, proie).nom), difficulty, stake: derivedStake({ kind: 'regle', id: REGLE }, cat),
-      test: { skill }, groupe: { membres: [pisteur], sansSoutien: true }, meta: { pistage: { compagnie: id, proie }, differeLaSuite: true },
-    }, cat), id, 'Test de pistage')],
-  });
+  const etape = monoStep({
+    id: `pistage-${id}-${proie}`, kind: 'pistage', label: dataLabel(designeLaCompagnie(s, proie).nom), difficulty, stake: derivedStake({ kind: 'regle', id: REGLE }, cat),
+    test: { skill }, groupe: { membres: membresDebout(s, id) }, meta: { pistage: { compagnie: id, proie }, differeLaSuite: true },
+  }, cat);
+  if (!etape) return false;
+  openSequence(get, set, { title: garanti(entreeDe('regles', REGLE, cat), REGLE, 'règle du pistage').label, purpose: 'test', steps: [etape] });
   return true;
 }
 

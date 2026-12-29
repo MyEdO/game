@@ -33,7 +33,7 @@ import { jouerLaBranche, runFlow } from '../effets/effets';
 import { applyContraction } from '../../engine/disease';
 import type { CampaignVessel } from '../etat';
 import { refusDeGesteAQuai } from '../portFlow';
-import { coutureStep, tableStep, choiceStep, testeurDOffice, idDansLaSequence, dieStep } from '../rollSeam';
+import { coutureStep, tableStep, choiceStep, idDansLaSequence, dieStep } from '../rollSeam';
 import { progresDeLEtape } from '../progresEtendu';
 import { accueilDuMonde, issueEntiere, pushStep } from '../cascade';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -452,13 +452,15 @@ export const TABLES = {
       if (!step.result) return;
       const sea = get().travelPlan?.sea;
       if (!sea) return;
-      const total = step.result.sl;
-      const dr = total + (sea.lighthouseDR ?? 0);
       const cat = get().catalogue;
+      const signal = sea.signalPercu ? signalDuPortDArrivee(get) : undefined;
+      // MDG 13 l.334, l.350
+      const navigateur = step.participants?.find((r) => r.essential);
+      const drDuSignal = signal ? lighthouseOrientationDR(navigateur && porteurParId(get(), navigateur.id), signal === 'clocher', cat) : 0;
+      const dr = step.result.sl + drDuSignal;
       const out = orientationOutcome(dr, !!sea.minorDrift, cat);
-      const signal = signalDuPortDArrivee(get);
       const navigation = { category: 'seaNavigation', id: 'seaNavigation' } as const;
-      const j = [entreeDeDonnee(navigation, { nature: 'reperes', dr, ...(sea.lighthouseDR && signal ? { phare: { signal, dr: sea.lighthouseDR } } : {}), repere: dataLabel(out.desc) })];
+      const j = [entreeDeDonnee(navigation, { nature: 'reperes', dr, ...(drDuSignal && signal ? { phare: { signal, dr: drDuSignal } } : {}), repere: dataLabel(out.desc) })];
       if (out.outcome === 'derive-mineure') patchSea(get, set, { minorDrift: true });
       noteSeaLine(get, set, j);
       if (!out.changeDeCap) return { applique: j };
@@ -559,14 +561,10 @@ export const TABLES = {
       noteSeaLine(get, set, j);
       return { applique: j };
     },
-    /** Signal du port d'arrivée (ch.13 l.337, l.351) : réussite → bonus d'Orientation. */
+    /** MDG 13 l.336, l.350 */
     'equipage-phare': (get, set, step) => {
       if (!step.result) return;
-      const clocher = signalDuPortDArrivee(get) === 'clocher';
-      const { party, catalogue } = get();
-      const best = testeurDOffice({ membres: party, sansSoutien: true }, { skill: { id: 'orientation' } }, 'role', catalogue);
-      // MDG 13 l.334, l.350
-      patchSea(get, set, { lighthouseDR: step.result.success && best ? lighthouseOrientationDR(best.actor, clocher, catalogue) : 0 });
+      patchSea(get, set, { signalPercu: step.result.success });
     },
     /** Embuscade authorée à ancrage déterministe (#212) : réussite = préparés (pas de Surprise) ; une étape
      *  sans issue (aucune vigie, `etapeDEquipageOuDuMonde`) se lit comme un échec. */

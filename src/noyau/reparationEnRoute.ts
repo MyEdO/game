@@ -19,9 +19,9 @@ import { tableDeLaCoque } from '../engine/shipBuild';
 import {
   apresLaReparation, critiquesEnVigueur, defaireLeRafistolage, entreeDuCritiqueDeNavire, estRafistole, rafistoler, reparationDuCritique, type EssaiDeReparation,
 } from '../engine/critiquesAuRegistre';
-import { crewRoleValue } from '../engine/crewMorale';
+import { competencesDuRole } from '../engine/crewMorale';
 import { dayIndex } from '../engine/clock';
-import { peutTenter, refusPersonneNePeutTenter, testValue, type TestDesigne } from '../engine/skills';
+import { peutTenter, refusPersonneNePeutTenter, testValue, type VoieDuTest } from '../engine/skills';
 import { estJete } from '../engine/tests';
 import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte, type Combatant, type LigneDeDR, type OuvrageDeCoque } from '../engine/types';
 import type { PlayerText } from '../i18n/playerText';
@@ -50,12 +50,13 @@ import {
   buildBand,
   choiceStep,
   dieStep,
+  groupeDUnSeul,
   idDansLaSequence,
   monoStep,
   openSequence,
   participantsDuJet,
   sourceDeLaGraine,
-  testeurDOffice,
+  testeurPrevu,
 } from './rollSeam';
 import { activeSeaPrecipitation, noteSeaLine } from './voyageEnMer/journal';
 import { fixerLesCritiquesDeLaCoque, fixerLesCritiquesDuNavire, setVesselHull } from './voyageEnMer/coque';
@@ -213,7 +214,7 @@ export function etapeDuChoixDeReparation(get: Get, { terminer = t('reparation.te
     return voie === 'critique' ? t('reparation.detailCritique', { ...base, n: restants ?? 0 })
       : critique === undefined ? t('reparation.detailBlessures', { ...base, degats }) : t('reparation.detailFortune', base);
   };
-  const auteur = ouverte.test ? testeurDOffice({ membres: reparateurs(s, ouverte.test) }, ouverte.test, 'role', catalogue)?.actor : equipageApte(s.party)[0];
+  const auteur = ouverte.test ? testeurPrevu({ membres: reparateurs(s, ouverte.test) }, ouverte.test, catalogue) : equipageApte(s.party)[0];
   return choiceStep({
     id: idDansLaSequence(get, 'choix-de-reparation'), kind: 'choixDeReparation', label: t(coqueAReparer(s) ? 'step.reparation' : 'step.reparationDuNavire'), icon: 'voyage/reparer',
     actorId: auteur?.id ?? WORLD_STEP_OWNER, meta,
@@ -288,18 +289,17 @@ function noterLOuvrage(get: Get, set: Set, coque: Combatant, cle: string, ouvrag
 
 /** Le Test par lequel `membre` avance l'ouvrage de l'un des `essais` : celui qu'il sait, ses outils sur lui, sinon son rôle au Test
  *  d'équipage d'Entretien, à perte quand il remplace un Métier ; `undefined` : il n'y peut rien. MDG 14 l.116-120 */
-function ligneDuReparateur(get: Parameters<typeof navigationDuNavire>[0], coque: Combatant, membre: Combatant, essais: readonly EssaiDeReparation[]): { essai: EssaiDeReparation; expert?: true; ligne: { test: TestDesigne; surLeDR?: LigneDeDR[] } } | undefined {
+function ligneDuReparateur(get: Parameters<typeof navigationDuNavire>[0], coque: Combatant, membre: Combatant, essais: readonly EssaiDeReparation[]): { essai: EssaiDeReparation; expert?: true; voies: VoieDuTest[]; surLeDR?: LigneDeDR[] } | undefined {
   const { catalogue } = get();
-  const sien = essais.find(({ test }) => !test.crewTestType && repare(membre, test, catalogue));
-  if (sien) return { essai: sien, expert: true, ligne: { test: designeGaranti(sien.test, coque.id) } };
+  const siens = essais.filter(({ test }) => !test.crewTestType && repare(membre, test, catalogue));
+  if (siens.length) return { essai: siens[0], expert: true, voies: siens.filter(({ dr }) => dr === siens[0].dr).map(({ test }) => ({ test: designeGaranti(test, coque.id), difficulty: test.difficulty })) };
   const essai = essais.find(({ test }) => test.crewTestType) ?? essais[0];
   const type = essai.test.crewTestType?.id ?? ENTRETIEN;
   const navigation = navigationDuNavire(get, coque);
   const poste = shipCrewAssignments({ ...coque, crewIds: [membre.id] }, [membre], type, navigation, catalogue)[0];
   const role = entreeDe('crewRoles', poste?.roleId, catalogue);
-  const tenu = role && crewRoleValue(membre, role, navigation, undefined, catalogue);
-  if (!tenu?.used || tenu.refus) return undefined;
-  return { essai, ligne: { test: { skill: tenu.used }, surLeDR: ligneDeSubstitution(essai, catalogue) } };
+  const voies = role ? competencesDuRole(role, navigation, catalogue).map((skill): VoieDuTest => ({ test: { skill: structuredClone(skill) } })).filter(({ test }) => peutTenter(membre, test, catalogue)) : [];
+  return voies.length ? { essai, voies, surLeDR: ligneDeSubstitution(essai, catalogue) } : undefined;
 }
 
 /** La perte de l'équipage qui remplace un Métier. MDG 14 l.120 */
@@ -326,8 +326,9 @@ export function etapeDeLOuvrage(
     stake: essai.dr ? stakeRef('voyage', 'ouvrage-de-critique', { values: { dr: essai.dr } }, catalogue) : stakeRef('voyage', 'ouvrage-simple-de-critique', undefined, catalogue),
     meta: { ...carte.meta, hullId: coque.id, reparation: { voie: 'heures' as const, critique: cle } },
   };
-  if (lignes.length === 1) return monoStep({ ...commun, actor: lignes[0].actor, ligne: lignes[0].ligne }, catalogue);
-  const bande = buildBand(get, { ...commun, porteurs: lignes.map(({ actor, ligne }) => ({ actor, ligne })) });
+  const enLigne = (surLeDR: readonly LigneDeDR[] = []) => ({ surLeDR: () => surLeDR });
+  if (lignes.length === 1) return monoStep({ ...commun, groupe: groupeDUnSeul(lignes[0].actor), test: lignes[0].voies, ligne: enLigne(lignes[0].surLeDR) }, catalogue);
+  const bande = buildBand(get, { ...commun, porteurs: lignes.map(({ actor, voies, surLeDR }) => ({ actor, voies, ligne: enLigne(surLeDR) })) });
   return bande && { ...bande, aggregate: 'summed-dr' };
 }
 

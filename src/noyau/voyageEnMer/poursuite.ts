@@ -21,7 +21,7 @@ import { UNDERCREW_DR, capToSuccesMinime } from '../../engine/crewMorale';
 import type { Combatant } from '../../engine/types';
 import type { CascadeStep } from '../pendings/cascade';
 import type { Get, Set } from '../flowTypes';
-import { composeRollLabel, monoStep, choiceStep, openChoice, testeurDOffice, idDansLaSequence } from '../rollSeam';
+import { composeRollLabel, monoStep, choiceStep, openChoice, testeurPrevu, idDansLaSequence } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { ouvrirLesCritiques, rompreAuTestManque } from '../critiqueDeNavire';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -183,12 +183,12 @@ export function startSeaPursuit(get: Get, set: Set, b: SeaBoarding): void {
 }
 
 /** PORTEUR d'une décision de BORD (interpellation pirate, tribut) : celui qui mènerait la manœuvre —
- *  le testeur d'office de la barre (`helmSkill`), à défaut le premier vivant. La porte de choix exige un
+ *  celui que l'équipage propose à la barre (`helmSkill`), à défaut le premier vivant. La porte de choix exige un
  *  porteur : sans lui, aucun siège ne la tient et elle se résout sur place à son `defaultChoice` (`openChoice`). */
 export function seaDecider(get: Get): string {
   const party = get().party;
   const helm = helmSkill(get);
-  return testeurDOffice({ membres: party, sansSoutien: true }, { skill: helm }, 'decideur', get().catalogue)?.actor.id ?? party.find((h) => !h.dead)?.id ?? '';
+  return testeurPrevu({ membres: party, sansSoutien: true }, { skill: helm }, get().catalogue)?.id ?? party.find((h) => !h.dead)?.id ?? '';
 }
 
 /** NAVIRE HOSTILE en vue (op `navireHostile`) : il n'approche que s'il juge le navire de campagne vulnérable —

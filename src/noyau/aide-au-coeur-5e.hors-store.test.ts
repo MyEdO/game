@@ -6,7 +6,8 @@
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { testeurDOffice } from './rollSeam';
+import { testeurPrevu } from './rollSeam';
+import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc, catalogueDuBanc, catalogueDuJeu5e, JEU_DE_TEST_5E } from './banc.testkit';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -54,9 +55,9 @@ const heros = (id: string, force: number, skills: Combatant['skills'] = []): Com
 function jetDuMeneur(groupe: Combatant[], de: number, cat: Catalogue = CAT_5E) {
   const banc = ouvrirLeBanc({ catalogue: cat });
   banc.setState({ battle: null, party: groupe });
-  const best = testeurDOffice({ membres: groupe }, FORCE, 'sansSiege', cat)!;
-  const ligne = rollLine({ actor: best.actor, test: FORCE, difficulty: 'intermediaire', valeur: best.value, soutien: best.support }, cat);
-  return { best, ligne, tr: jeterLeDe({ porteur: best.actor.id, teste: FORCE }, de, cibleDe(ligne), undefined, getTestPolicy(cat)) };
+  const best = testeurPrevu({ membres: groupe }, FORCE, cat)!;
+  const ligne = rollLine({ actor: garanti(groupe.find((h) => h.id === best.id), best.id, 'proposé'), test: FORCE, difficulty: 'intermediaire', valeur: best.value, soutien: best.support }, cat);
+  return { best, ligne, tr: jeterLeDe({ porteur: best.id, teste: FORCE }, de, cibleDe(ligne), undefined, getTestPolicy(cat)) };
 }
 
 afterEach(() => { vi.restoreAllMocks(); });
@@ -75,7 +76,7 @@ const lu = ({ avantage, ...s }: SupportDetail) => ({ ...s, ...(avantage ? { avan
 describe('se faire aider au 5e (CRB 024 l.144-148)', () => {
   it('Brokk (Strength 53), aidé par Salundra, inverse 61 en 16 : réussite +4 (l.148)', () => {
     const { best, ligne, tr } = jetDuMeneur([heros('brokk', 53), heros('salundra', 40)], 61);
-    expect(best.actor.id).toBe('brokk');
+    expect(best.id).toBe('brokk');
     expect(best.value, 'l’aide ne touche pas la valeur').toBe(53);
     expect(ligne.sources?.map((s) => [s.cause, s.sens])).toEqual([[CAUSE_DE_L_AIDE, 'avantage']]);
     expect(issue(tr)).toEqual({ roll: 16, success: true, sl: 4 });

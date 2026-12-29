@@ -4,7 +4,7 @@
  * déclare (`ActivityDef.reussite`, `issues`, `failExtenue`, `stageOutcome`) et rien d'autre : une Activité en mer
  * qui ne déclare pas `failExtenue` n'épuise personne, sans branche de contexte.
  */
-import { applyTravelActivityResult, type ActivityDef, type TravelActivityResult, type TravelActivitySpec } from '../engine/activities';
+import { applyTravelActivityResult, type SpecAuTest, type ActivityDef, type TravelActivityResult, type TravelActivitySpec } from '../engine/activities';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
 import { dayIndex } from '../engine/clock';
@@ -12,10 +12,16 @@ import { type Applique } from '../engine/faits';
 import { entreeDeRefus } from '../engine/journal';
 import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import type { EchecSansJet, JetPose } from '../engine/tests';
-import type { Combatant } from '../engine/types';
+import type { VoieDuTest } from '../engine/skills';
+import type { Combatant, Difficulty } from '../engine/types';
 import { jouerDesOps } from './effets/ops';
 import type { Get, Set } from './flowTypes';
 import { trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
+
+/** Les voies au choix du Test d'une Activité, une par spec (`travelActivitySpecs`), chacune à sa Difficulté `difficulty` (la sienne
+ *  par défaut), sous ses modificateurs et la valeur qu'elle pose. LDB 12 l.195 */
+export const voiesDeLActivite = (specs: readonly SpecAuTest[], difficulty?: Difficulty): VoieDuTest[] =>
+  specs.map((spec) => ({ test: spec.test, ...(spec.valeurPosee ? { valeur: spec.value } : {}), difficulty: difficulty ?? spec.difficulty, surLaCible: spec.mods }));
 
 /** Applique à `hero` l'issue de l'Activité `def` dont la spec et le jet (déjà résolu, sans jet, ou `null`
  *  pour une Activité sans Test) sont donnés. Rend l'issue PURE (`TravelActivityResult`, que l'agrégation

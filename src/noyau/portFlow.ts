@@ -405,9 +405,9 @@ function genererLAchatAuPort(s: EtatDeLEtal, { cargoId, want, basePrice }: Achat
   return { poser: (get, set) => {
     const best = garanti(marchandeurDuGroupe(get().party, get().catalogue), cargoId, 'marchandeur de l’achat');
     const meta = { ...achat, merchantNegotiator: negociateur, drDuVendeur, opposed: oppositionDuMarchand(bumpSL(jet, drDuVendeur), label) };
-    const plein = decisionDAchatAuPort(get(), achat, sansMarchander(best.actor));
+    const plein = decisionDAchatAuPort(get(), achat, sansMarchander(best));
     if (plein.refus) ouvrirLEtape(get, set, marchandageDAchatAuPort(get(), meta), t('port.actionBuy'));
-    else ouvrirLeChoixDeNegoce(get, set, etapeDAchat(PORT_BUY_CHOICE_KIND, best.actor, meta, plein), t('port.actionBuy'));
+    else ouvrirLeChoixDeNegoce(get, set, etapeDAchat(PORT_BUY_CHOICE_KIND, best, meta, plein), t('port.actionBuy'));
   } };
 }
 
@@ -518,7 +518,7 @@ function genererLaVenteAuPort(s: EtatDeLEtal, { lotId, sellEnc }: ContextesDeLot
   return { poser: (get, set) => {
     const best = garanti(marchandeurDuGroupe(get().party, get().catalogue), lotId, 'marchandeur de la vente');
     const opposition = { merchantNegotiator: negociateur, drDuVendeur, opposed: oppositionDuMarchand(jet, label, drDuVendeur) };
-    ouvrirLeChoixDeNegoce(get, set, conclusionDeVenteAuPort(get(), vente, sansMarchander(best.actor), opposition), t('cargo.conclusionDeVente'));
+    ouvrirLeChoixDeNegoce(get, set, conclusionDeVenteAuPort(get(), vente, sansMarchander(best), opposition), t('cargo.conclusionDeVente'));
   } };
 }
 

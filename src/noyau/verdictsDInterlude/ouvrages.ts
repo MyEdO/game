@@ -16,7 +16,6 @@ import type { EtatDeLAtelier } from '../entreprises';
 import { memeVille } from '../../engine/factions';
 import { testValue } from '../../engine/skills';
 import type { TestDesigne } from '../../engine/skills';
-import { maxBy } from '../../engine/pick';
 import { sertLeMetier } from '../../engine/items/gabarit';
 import { easeDifficulty } from '../../engine/tests';
 import { testDeRegle } from '../../engine/reglesChiffrees';
@@ -186,12 +185,14 @@ export function refusDuSavoir(h: Combatant, cat: Catalogue): RaisonDuRefus | nul
   return h.talents.some((x) => x.talentId === talent.id) ? null : { motif: 'talentManquant', qui: nomDe(h), talent };
 }
 
-/** Des voies de Test `voies`, la première au plus haut `testValue` de `h`, ses modificateurs et celui de l'atelier de son
- *  Entreprise comptés (`modDeLAtelier`), et ces modificateurs ; `undefined` sans voie. ADE3 11 l.19 ; ZI 13 l.446, l.456 */
-export function meilleureVoie<V extends TestDesigne & { mods?: readonly ModLine[] }>(s: EtatDeLAtelier, h: Combatant, voies: readonly V[]): { test: V; mods: ModLine[] } | undefined {
-  const lues = voies.map((test) => { const mod = modDeLAtelier(s, h.id, test); return { test, mods: [...(test.mods ?? []), ...(mod ? [mod] : [])] }; });
-  return maxBy(lues, ({ test, mods }) => mods.reduce((n, m) => n + m.value, testValue(h, test, undefined, catalogueDu(s))))?.item;
-}
+/** La voie d'un Test `test` de `h`, sous les modificateurs `mods` et celui de l'atelier de son Entreprise (`modDeLAtelier`).
+ *  ADE3 11 l.19 */
+export const voieALAtelier = <T extends TestDesigne>(s: EtatDeLAtelier, h: Combatant, test: T, mods: readonly ModLine[] = []): { test: T; surLaCible: ModLine[] } =>
+  ({ test, surLaCible: [...mods, modDeLAtelier(s, h.id, test) ?? []].flat() });
+
+/** La valeur de `h` sur la voie `voie`, ses modificateurs comptés. ZI 13 l.446, l.456 */
+export const valeurDeLaVoie = (h: Combatant, { test, surLaCible }: { test: TestDesigne; surLaCible: readonly ModLine[] }, cat: Catalogue): number =>
+  surLaCible.reduce((n, m) => n + m.value, testValue(h, test, undefined, cat));
 
 /** L'atelier du Métier `metier` où le héros `h` fait l'Activité `activiteId` : `libre`, le sien, où qu'il soit, ou celui du maître
  *  qui l'accueille (`atelierOffert`) ; `dAutrui`, dans la ville où il se tient, celui d'un établissement bâti en fonction (`ateliers` de sa sorte), ou d'un lieu de la Taille que fixe la règle

@@ -1,6 +1,6 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { rollStep, testeurDOffice } from './rollSeam';
+import { rollStep, testeurPrevu } from './rollSeam';
 import { rollLine, withDifficulty, type RollLineSpec } from './ligneDeJet';
 import { testValue, skillBaseValue, soutienMod, testValueSplit } from '../engine/skills';
 import { modificateurDeDifficulte, type Combatant, type Difficulty } from '../engine/types';
@@ -153,20 +153,22 @@ describe('rollLine — GRILLE D’INVARIANCE : la cible ne bouge pas d’un poin
     });
   }
 
+  const fiche = (membres: readonly Combatant[], { id }: { id: string }): Combatant => membres.find((c) => c.id === id)!;
+
   it('Test de GROUPE soutenu : base nue, Soutien nommé, cible SOUTENUE inchangée', () => {
     const party = [solo, aide1, aide2];
-    const picked = testeurDOffice({ membres: party }, { skill: { id: 'ragot' } }, 'sansSiege')!;
+    const picked = testeurPrevu({ membres: party }, { skill: { id: 'ragot' } })!;
     expect(picked.support.bonus).toBeGreaterThan(0);
-    const p = rollLine({ actor: picked.actor, test: { skill: { id: 'ragot' } }, valeur: picked.value, soutien: picked.support, difficulty: 'intermediaire' });
-    expect(p.base).toBe(skillBaseValue(picked.actor, { skill: { id: 'ragot' } }));
+    const p = rollLine({ actor: fiche(party, picked), test: { skill: { id: 'ragot' } }, valeur: picked.value, soutien: picked.support, difficulty: 'intermediaire' });
+    expect(p.base).toBe(skillBaseValue(fiche(party, picked), { skill: { id: 'ragot' } }));
     expect(p.mods).toContainEqual(soutienMod(picked.support));
     expect(p.target).toBe(cibleLegacy(picked.value, 'intermediaire'));
   });
 
   it('base SOUTENUE qui franchit le plafond : la cible est écrêtée et l’écart est NOMMABLE', () => {
     const party = [colosse, aide1, aide2];
-    const picked = testeurDOffice({ membres: party }, { skill: { id: 'ragot' } }, 'sansSiege')!;
-    const p = rollLine({ actor: picked.actor, test: { skill: { id: 'ragot' } }, valeur: picked.value, soutien: picked.support, difficulty: 'tresFacile' });
+    const picked = testeurPrevu({ membres: party }, { skill: { id: 'ragot' } })!;
+    const p = rollLine({ actor: fiche(party, picked), test: { skill: { id: 'ragot' } }, valeur: picked.value, soutien: picked.support, difficulty: 'tresFacile' });
     expect(p.target).toBe(99);
     expect(p.clamped).toBe(cibleLegacy(picked.value, 'tresFacile') - (picked.value + modificateurDeDifficulte('tresFacile', '4e')));
   });
@@ -177,8 +179,8 @@ describe('rollLine — GRILLE D’INVARIANCE : la cible ne bouge pas d’un poin
   });
 
   it('`withDifficulty` conserve la déclaration (le Soutien reste lié à sa valeur)', () => {
-    const picked = testeurDOffice({ membres: [solo, aide1] }, { skill: { id: 'ragot' } }, 'sansSiege')!;
-    const decl = { actor: picked.actor, test: { skill: { id: 'ragot' } }, valeur: picked.value, soutien: picked.support };
+    const picked = testeurPrevu({ membres: [solo, aide1] }, { skill: { id: 'ragot' } })!;
+    const decl = { actor: fiche([solo, aide1], picked), test: { skill: { id: 'ragot' } }, valeur: picked.value, soutien: picked.support };
     const p = rollLine(withDifficulty(decl, 'complexe'));
     expect(p.target).toBe(cibleLegacy(picked.value, 'complexe'));
     expect(p.mods).toContainEqual(soutienMod(picked.support));

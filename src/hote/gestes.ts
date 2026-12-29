@@ -30,6 +30,7 @@ import {
   fenetreDeLaChanson,
   fenetreDeManoeuvre,
   fenetreDesParticipants,
+  fenetreDesRangees,
   fenetreDuButin,
   fenetreDeDetermination,
   fenetreDuJeu,
@@ -164,8 +165,6 @@ const duFlux = (flux: FlowKey, reglages?: readonly string[]) => (g: GesteDuJeu):
 const parmi = (verbes: readonly string[]) => (g: GesteDuJeu): boolean => verbes.includes(g.verbe);
 /** Les choix de la fenêtre ouverte (`fenetreChoisir`). */
 const sesChoix = (g: GesteDuJeu): boolean => g.verbe === VERBE_DE_CHOIX;
-/** Les réglages `participants` et `voie` du Test de groupe de tout flux qui les déclare. */
-const duTestDeGroupe = (g: GesteDuJeu): boolean => g.verbe === VERBE_DE_REGLAGE && (g.reglage === 'participants' || g.reglage === 'voie');
 
 /** Les réglages des flux de jet dont la lecture `lecture` nomme un réglage : elle règle le flux entier, et un réglage
  *  qu'elle ne nomme pas maintenant ne s'offre pas. */
@@ -187,7 +186,8 @@ const LECTEURS: readonly { lire: (s: Jeu) => object | null; regle?: (g: GesteDuJ
   { lire: fenetreDeManoeuvre, regle: duFlux('cascade', ['virage', 'distance']) },
   // Les participants d'un Test de groupe se retiennent parmi les membres qui peuvent y participer (#6561), sur la voie
   // retenue parmi celles du Test (LDB 12 l.195).
-  { lire: fenetreDesParticipants, regle: duTestDeGroupe },
+  { lire: fenetreDesParticipants, regle: duFlux('cascade', ['participants', 'voie']) },
+  { lire: fenetreDesRangees, regle: duFlux('cascadeEnBande', ['voie', 'arme']) },
   { lire: fenetreDuButin, regle: parmi(REGLAGES_DU_BUTIN) },
   { lire: fenetreDeDetermination, regle: parmi(VERBES_DE_LA_DETERMINATION) },
   { lire: fenetreDesSoinsDuRound, regle: parmi(REGLAGES_DES_SOINS_DU_ROUND) },
@@ -275,8 +275,9 @@ function gesteAttendu(drive: readonly GesteDuJeu[] | undefined, fermetures: Read
 }
 
 /** Le geste `g` influence-t-il le jet d'une rangée, sans changer la rangée due : tout verbe de jet qui en vise une, hors
- *  son lancer et le résultat imposé ? */
+ *  son lancer et le résultat imposé, et tout réglage de rangée d'une bande ? */
 const influenceUneRangee = (g: GesteDuJeu): boolean => {
+  if (g.flux === 'cascadeEnBande' && g.reglage) return declarationDuReglageNomme(g.flux, g.reglage)?.portee === 'rangee';
   const verbe = verbeDeJetDe(g.verbe);
   return !!verbe && !!g.flux && !g.toutes && viseUneRangee(verbe) && verbe !== 'lancer' && verbe !== 'imposerLeResultat';
 };
@@ -317,7 +318,7 @@ export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner |
       const { verbe } = g;
       const cle = cleDuGeste(g);
       const poses: Readonly<Record<string, string | undefined>> = argumentsPosesDuGeste(f, g);
-      const duVerbe = reglages.get(cle) ?? [];
+      const duVerbe = (reglages.get(cle) ?? []).filter((r) => r.rangee === undefined || r.rangee === f.pid);
       const lu = duVerbe.find((r) => r.parametre === undefined);
       // L'argument libre d'un réglage de jet est sa valeur, nommée par le réglage.
       const valeurRegle = g.flux && g.reglage ? { libelle: libelleDuReglage(g.flux, g.reglage, catalogueDu(etat)), nom: g.reglage } : undefined;
@@ -332,7 +333,7 @@ export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner |
       });
       const fermeture = fermetures.get(cle) ?? null;
       const sansValeur = args.some((a) => !a.optionnel && (a.saisie === 'choix' || a.saisie === 'selection') && !a.valeurs?.some((v) => !v.refus));
-      const ouvert = (!regle(g) || reglages.has(cle)) && (!fermeture || FERMETURES_DITES.has(fermeture)) && !sansValeur;
+      const ouvert = (!regle(g) || duVerbe.length > 0) && (!fermeture || FERMETURES_DITES.has(fermeture)) && !sansValeur;
       return { cle, verbe, libelle: garanti((valeurRegle && regle(g) ? lu?.libelle : null) ?? libelleDuGeste(g, catalogueDu(etat), etat, deCompteParLeGeste(etat, g, f.pid)), cle, 'libellé du geste'), arguments: args, ...renduDe(args), attendu: cle === attendu, ...(f.autres && f.pid && influenceUneRangee(g) ? { rangee: f.pid } : {}), ouvert, raison: fermeture && libelleDeLaFermeture(fermeture), reglage: effetDuGeste(g) ? effetDuGeste(g) !== 'clot' : regle(g) };
     });
   };

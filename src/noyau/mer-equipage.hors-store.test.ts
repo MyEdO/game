@@ -282,16 +282,16 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
     expect(get().vessel!.criticals?.length ?? 0).toBe(0);
   });
 
-  it('phare : réussite → bonus d’Orientation posé (Savoir Océans/manuel, ch.13 l.335)', () => {
+  it('phare : réussite → le signal est perçu (MDG 13 l.334)', () => {
     planWithSea();
     apply('equipage-phare', 1, true);
-    expect(get().travelPlan!.sea!.lighthouseDR).toBeGreaterThanOrEqual(0);
+    expect(get().travelPlan!.sea!.signalPercu).toBe(true);
   });
 
-  it('phare : échec → aucun bonus posé', () => {
+  it('phare : échec → le signal échappe à la vigie', () => {
     planWithSea();
     apply('equipage-phare', -1, false);
-    expect(get().travelPlan!.sea!.lighthouseDR).toBe(0);
+    expect(get().travelPlan!.sea!.signalPercu).toBe(false);
   });
 
   it('extermination : progression cumulée jusqu’à extermination complète (MDG 14 l.98-104)', () => {

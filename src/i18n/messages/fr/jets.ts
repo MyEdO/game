@@ -529,6 +529,7 @@ export const jets = {
   'opt.course.contourner': 'Le contourner',
   'opt.course.contournerDetail': 'Le détour coûte le reste du Round.',
   'opt.course.arreter': 'S’arrêter devant',
+  'opt.course.renesDetail': 'Conduite d’attelage {valeur}',
   'opt.course.arreterDetail': 'Repartir au Round suivant.',
   'opt.course.charger': 'Charger {nom}',
   'opt.course.chargerDetail': 'Les deux quittent la course.',

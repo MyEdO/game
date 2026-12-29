@@ -1,6 +1,6 @@
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
-import type { EtatDeJeu, Jeu } from '../etat';
+import type { EtatDeJeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { PorteurDuFlow } from '../pendings/dialogue';
@@ -13,7 +13,7 @@ import { incomingTestLines } from '../../engine/ops/passifs';
 import { valeurSansTirage } from '../../engine/formule';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { ficheDuPnjDeScene } from '../monde/sceneNpc';
-import { peutTenter, isSocialTest, modificateursSociauxPsy } from '../../engine/skills';
+import { isSocialTest, modificateursSociauxPsy } from '../../engine/skills';
 import type { TestDesigne } from '../../engine/skills';
 import { cibleDe, cibleMesuree, contexteDuJet } from '../../engine/tests';
 import type { IssueDeTest } from '../../engine/issueDeTest';
@@ -68,7 +68,7 @@ import {
   DE_DU_TEST_SOCIAL,
   voiesDuTestDeFlux,
 } from './testDuFlux';
-import type { DesDuTestSocial, VoieDeFlux } from './testDuFlux';
+import type { DesDuTestSocial } from './testDuFlux';
 import { demanderLesVolontaires } from './flux';
 import { makeEffectEnv } from './environnement';
 
@@ -235,7 +235,7 @@ export function ouvrirLeChoixDuFlow(get: Get, set: SetFn, choix: Extract<Flow, {
 /**
  * Ouvre le Test d'un nœud `test` que chaque héros fait (`chacun`) : une bande (`openBand`) d'une rangée par héros du
  * `groupe` du Flow qu'admet le `when`, sous le contexte `cc` du Flow, chacune à la Difficulté que sa décision lui donne,
- * sur sa meilleure voie (`voieDuHeros`) ; son applier `testDeChacun` joue la branche du verdict commun (`tous`,
+ * sur la voie que son joueur retient (`PorteurAVoies`) ; son applier `testDeChacun` joue la branche du verdict commun (`tous`,
  * `unSuffit`, ou `compter`, au DR du nombre de réussites) sous le `porteur` du Flow, ou celle de chacun sous lui (`pourSoi`), porteuse de la suite (`differeLaSuite`).
  * `subis` : ce que l'autre camp leur impose. `false` : personne ne peut tenter. EDOC 08 l.227 ;
  * Lustria 83 l.114-127 ; MyEdO/game#7105
@@ -252,10 +252,18 @@ export function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, {
   const porteurs = groupe.filter((h) => !parmi || parmi.includes(h.id)).flatMap((actor) => {
     const decision = resoudreFlowTest(node.test, { cc: ccDuTesteur(cc, actor, cat), sujet: actor, catalogue: cat });
     if (!decision.joue) return [];
-    const { difficulty = decision.difficulty, ...voie } = voieDuHeros(s, actor, voies, decision.difficulty, node.test, cat) ?? {};
-    const sujet = { ...decision.sujet, ...voie };
     const apports = lignesDuJeteur(node.test, actor, cc, cat, s.battle);
-    return [{ actor, difficulty, ...(porteur?.activiteDuTest ? { cadreDuTest: { activite: porteur.activiteDuTest } } : {}), ligne: { test: testEnSituation(node.test, sujet, cc, enFace && enFace.id !== actor.id ? enFace : undefined), whenHolds, pont, temps: tempsSubiPar(s, actor.id), surLaCible: [...subis.mods, ...apports.surLaCible], sources: subis.sources, surLeDR: [...subis.modsDR, ...apports.surLeDR] } }];
+    const { skill, characteristic, value, ...situation } = testEnSituation(node.test, decision.sujet, cc, enFace && enFace.id !== actor.id ? enFace : undefined);
+    const temps = tempsSubiPar(s, actor.id);
+    const surLeDR = [...subis.modsDR, ...apports.surLeDR];
+    const commun = { whenHolds, pont, surLaCible: [...subis.mods, ...apports.surLaCible] };
+    return [{
+      actor, difficulty: decision.difficulty, ...(porteur?.activiteDuTest ? { cadreDuTest: { activite: porteur.activiteDuTest } } : {}),
+      ...(voies.length > 1 ? {
+        voies: voies.map(({ difficulty, ...test }) => ({ test, ...(difficulty ? { difficulty } : {}) })),
+        ligne: { ...situation, ...commun, temps: () => temps, sources: () => subis.sources, surLeDR: () => surLeDR },
+      } : { ligne: { ...commun, test: { ...situation, skill, characteristic, value }, temps, sources: subis.sources, surLeDR } }),
+    }];
   });
   if (!porteurs.length) return false;
   openBand(get, set, {
@@ -268,16 +276,6 @@ export function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, {
     title: label, purpose: 'test',
   });
   return true;
-}
-
-/** La voie du Test au choix `test` la plus sûre pour `heros` (`chancesDuJet`) parmi celles qu'il peut tenter, sa Difficulté propre
- *  ou `difficulty` comprise ; `undefined` sans choix, ou s'il n'en tente aucune. LDB 12 l.195 ; Lustria 83 l.117 */
-export function voieDuHeros(s: Jeu, heros: Combatant, voies: readonly VoieDeFlux[], difficulty: Difficulty, test: FlowTest, cat: Catalogue): VoieDeFlux | undefined {
-  const chance = ({ difficulty: propre = difficulty, ...sujet }: VoieDeFlux) => chancesDuJet(
-    s, { porteur: heros.id, teste: designeGaranti(sujet, 'voie du Test de chacun'), ...contexteDuJet(test) },
-    cibleDe(rollStep({ actor: heros, test: { ...sujet, sense: test.sense }, difficulty: propre }, cat)),
-  );
-  return voies.length > 1 ? maxBy(voies.filter((v) => peutTenter(heros, v, cat)), chance)?.item : undefined;
 }
 
 /** Le Test que lit la ligne de son jeteur : son sujet `sujet`, et ce que le nœud `test` dit de sa situation (sens, modificateurs,
