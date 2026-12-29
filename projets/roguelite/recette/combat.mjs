@@ -1,6 +1,6 @@
 // Une mêlée nombreuse (peaux-vertes, Animosité, un chamane) jouée en entier dans l'écran vivant à ×4, en cadence `auto` :
 // aucune erreur de page, la rencontre close rend la main à la page, que la salle soldée
-// raconte au carton ; « Échap » pendant le combat ne quitte pas la rencontre ouverte. Captures en cours de combat, un
+// raconte au carton ; « Échap » pendant le combat ouvre son menu, sans quitter la rencontre ouverte. Captures en cours de combat, un
 // héros à terre si possible, à 1280 × 720 et 1920 × 1080 ; à 390 × 844, rien ne déborde en largeur ; chaque combat s'ouvre
 // sur le groupe entier, et une défaite montre au téléphone son ruban et le geste qui en sort (MyEdO/game#7160).
 // Usage : node projets/roguelite/recette/combat.mjs <dossier-des-captures> <partie-fixe.json>
@@ -55,7 +55,7 @@ await recette('combat', async (b, constater) => {
     await constater(await p.isVisible('.carton [data-a="fermer"]'), `${l} : la salle soldée se raconte au carton`);
     await p.context().close();
   }
-  // Échap pendant le combat : la rencontre reste ouverte, jouée ensuite jusqu'à son issue.
+  // Échap pendant le combat ouvre son menu ou le referme : la rencontre reste ouverte, jouée ensuite jusqu'à son issue.
   const p = await page(b, [1366, 768], fixe);
   for (const a of ['ouvrir-depart', 'preparer', 'partir', 'avancer']) await p.evaluate((x) => document.querySelector(`[data-a="${x}"]`).click(), a);
   if (await p.isVisible('#combat')) {
@@ -64,7 +64,8 @@ await recette('combat', async (b, constater) => {
     await p.keyboard.press('Escape');
     await constater(await p.isHidden('#combat .pause') && await p.isVisible('#combat'), 'Échap referme le menu du combat');
     await p.keyboard.press('Escape');
-    await constater(await p.isVisible('#combat'), 'Échap pendant le combat ne quitte pas la rencontre ouverte');
+    await constater(await p.isVisible('#combat .pause [data-piece="entrees"]'), 'Échap pendant le combat ouvre son menu, sans quitter la rencontre ouverte');
+    await p.keyboard.press('Escape');
     await constater(await jouerLeCombat(p), 'la rencontre jouée ensuite rend la main à la page');
   }
   // À 390 × 844 (#7166) : le chrome du combat et le tour de l'actif passent dans le flux de leur scène (la règle des scènes fixes du
@@ -126,6 +127,8 @@ await recette('combat', async (b, constater) => {
     const issue = await sortie?.boundingBox();
     await m.screenshot({ path: `${CAPTURES}/combat-issue-${l}x${h}.png` });
     await constater(issue && issue.x >= 0 && issue.x + issue.width <= l && issue.y >= 0 && issue.y + issue.height <= h, `${l} × ${h} : l'issue du combat posée${await m.$('#combat .ecran-plein #jet') ? ', son butin' : ''}, le geste qui en sort est en vue`);
+    // Un toucher parti avant qu'on ait pu voir l'issue ne la joue pas (`TEMPS_DE_VOIR_MS`, `ecranDeCombat.ts`).
+    await m.waitForTimeout(400);
     await sortie?.click({ timeout: 5000 }).catch(() => {});
     await constater(await m.waitForSelector('#combat', { state: 'hidden', timeout: 10_000 }).then(() => true, () => false), `${l} × ${h} : l'issue pressée rend la main à la page`);
     await m.context().close();

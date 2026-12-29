@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const COMPLETER = fileURLToPath(new URL('complement/completer.ts', import.meta.url));
 
 /** Au-delà de ce nombre de caractères, un texte part au complément. */
-const LONG = 50;
+const LONG = 40;
 /** Ce que la donnée dit d'elle-même, de toute longueur, part au complément : l'adresse au livre, la justification. */
 const JUSTIFICATIONS = new Set(['descRef', 'maison', 'note']);
 /** Ce que la page ne lit qu'en dessinant un décor ou en nommant un personnage, de toute longueur, part au complément. */
