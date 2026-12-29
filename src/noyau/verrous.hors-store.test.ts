@@ -1,4 +1,4 @@
-/** Les verrous d'une porte et d'un contenant : leur document, ce qui les ouvre, et l'état qu'ils gardent. LDB 09 l.166-176 ; EDO 11 l.89-95 ; CRB 027 l.144-170 */
+/** Les verrous d'une porte et d'un contenant : leur document, ce qui les ouvre, et l'état qu'ils gardent. LDB 09 l.166-176 ; EDO 11 l.89-95 ; CRB 027 l.144-170 ; DPG 34 l.301 */
 import { describe, expect, it } from 'vitest';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -144,6 +144,28 @@ describe('la porte verrouillée', () => {
     frapperLaPorte(banc, 20);
     const scene = g().scene!;
     expect([structureIsDown(scene, scene.walls![0]), wallIsOpen(scene, scene.walls![0]), mis(g)]).toEqual([true, true, 0]);
+  });
+  /** Le groupe devant la porte à `n` runes de Verrouillage gravées par `h-graveur` sur une relique posée à `x`. */
+  const sousLaRune = (n: number, party: Combatant[], { coeur, qualite = 'securisee', x = 1 }: { coeur?: '5e'; qualite?: 'securisee' | 'classique'; x?: number } = {}) => {
+    const scene = piece([{ ...SERRURE, qualite }]);
+    scene.entities = [...scene.entities, { id: 'socle', kind: 'prop', pos: { x, y: 1 } } as unknown as SceneEntity];
+    const jeu = devant(scene, party, coeur);
+    jeu.banc.setState({ objetsAuSol: { socle: [{ ...objet('relique'), qualities: Array.from({ length: n }, () => ({ id: 'rune-de-verrouillage', rune: { par: 'h-graveur' } })) }] } });
+    return jeu;
+  };
+  const GRAVEUR = () => ({ ...heros(), id: 'h-graveur' });
+  it.each([[undefined], ['5e' as const]])('Rune de Verrouillage, cœur %s : à trois runes la clé n’ouvre plus, son graveur ouvre à volonté ; la force reste (DPG 34 l.301)', (coeur) => {
+    const offerts = (n: number, ...party: Combatant[]) => moyens(sousLaRune(n, party, { coeur }).g);
+    expect([offerts(2, heros(['clef'])), offerts(3, heros(['clef'])), offerts(3, heros(), GRAVEUR()), offerts(2, heros(), GRAVEUR())]).toEqual([['cle', 'force'], ['force'], ['graveur', 'force'], ['force']]);
+    const ouvrir = (moyen: 'cle' | 'graveur', ...party: Combatant[]) => {
+      const { g } = sousLaRune(3, party, { coeur });
+      return [g().actionnerLaPorte(porteDe(g).id, moyen), mis(g)];
+    };
+    expect([ouvrir('cle', heros(['clef'])), ouvrir('graveur', heros()), ouvrir('graveur', GRAVEUR())]).toEqual([[false, 1], [false, 1], [true, 0]]);
+  });
+  it('Rune de Verrouillage : dès la première, ni crochetage ni essai de Dextérité (DPG 34 l.301)', () => {
+    const essai = (n: number, crocheteur: boolean) => moyens(sousLaRune(n, [heros([], crocheteur)], { qualite: 'classique' }).g);
+    expect([essai(0, true), essai(1, true), essai(0, false), essai(1, false)]).toEqual([['crochetage', 'force'], ['force'], ['dexterite', 'force'], ['force']]);
   });
   /** `party`, le premier actif, en combat devant la porte. */
   const auCombat = (...party: Combatant[]) => {

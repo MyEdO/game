@@ -434,7 +434,7 @@ export function augmentationsDe(c: Combatant, ref: RefDesignee, cat: Catalogue):
 }
 
 /** Une op `testInterdit` portée par `c` lui ferme-t-elle les Tests de `skill` ? DPG 34 l.301 */
-const testInterdit = (c: Combatant, skill: NonNullable<SujetDuJet['skill']>, cat: Catalogue): boolean =>
+export const testInterdit = (c: Combatant, skill: NonNullable<SujetDuJet['skill']>, cat: Catalogue): boolean =>
   passiveMods(c, cat).some(({ op }) => op.op === 'testInterdit' && refCouvre(op.skill, skill));
 
 /** Qui peut TENTER un Test ACTIF — le mener, le soutenir, s'y porter candidat. LDB 09 l.30, LDB 16 l.113.

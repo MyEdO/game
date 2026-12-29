@@ -11,6 +11,8 @@ import { deckCoverSchema } from '../../grammaire/valeurs/combat';
 import { dir8Schema, exposureLevelSchema } from '../../grammaire/valeurs/enums';
 import { affinerAvecCatalogues, idDe, ref } from '../../grammaire/ref';
 import { lumiereDuModeleSchema } from '../../grammaire/entiteDeScene';
+import { listeSansCle } from '../../grammaire/liste-sans-cle';
+import { metalOuGemmeSchema } from '../../grammaire/valeurs/armure';
 import { document } from '../../grammaire/document';
 import { entreeDe } from '../../catalogue/catalogue';
 import { REPERES, refusDeSvg, type Repere } from '../../grammaire/svg';
@@ -123,6 +125,8 @@ const doc = document(
     profondeurM: z.number().positive().optional(),
     /** DPG 26 l.41-47 */
     objet: ref('trapping').optional(),
+    /** DPG 34 l.289 */
+    metauxEtGemmes: listeSansCle(z.array(metalOuGemmeSchema).min(1)).optional(),
     volume: propVolumeRecipeSchema,
     seatSlots: z.array(propSeatSlotSchema).optional(),
     svg: z.string().optional(),
@@ -138,6 +142,7 @@ const doc = document(
     mat: { label: 'Mât', hint: 'Dressé au plan d’un navire, il compte parmi ses mâts' },
     corruptionExposure: { label: 'Influence corruptrice', hint: 'Degré d’Exposition à la Corruption de qui commence son tour sur ce décor ou à son contact' },
     profondeurM: { label: 'Profondeur sous le sol', hint: 'Jusqu’où le décor plonge sous le sol de sa case, en mètres : pieu battu, épave ou tour dans l’eau' },
+    metauxEtGemmes: { label: 'Métaux et gemmes', hint: 'Ceux qu’il contient, que cherche une rune naine' },
     objet: { label: 'Objet montré', hint: 'L’objet que ce décor est, posé dans la scène : son aura et ses runes s’y jouent' },
     volume: { label: 'Recette volumique', hint: 'Primitives (caisse/cylindre/prisme) composant le rendu volumique du décor — cotes en mètres' },
     seatSlots: { label: 'Places assises', hint: 'Ancres, orientation et case d’abord des places offertes par le décor' },

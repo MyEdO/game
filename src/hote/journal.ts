@@ -143,6 +143,7 @@ import { phraseDesRescapes } from './document';
 import { raconter } from './nouvelles';
 import { dir8Schema, exposureLevelSchema } from '../data/schemas/grammaire/valeurs/enums';
 import { effetDurableSchema } from '../data/schemas/grammaire/valeurs/enums';
+import { metalOuGemmeSchema } from '../data/schemas/grammaire/valeurs/armure';
 
 /** Le libellé d'une perte du prochain tour (`MarqueDEtat.perte`). */
 const LIBELLE_DE_LA_PERTE = { tour: 'fx.perte.tour', action: 'fx.perte.action', mouvement: 'fx.perte.mouvement' } as const satisfies Record<NonNullable<MarqueDEtat['perte']>, MsgKey>;
@@ -367,7 +368,7 @@ export function texteDeLaRevelation(r: FaitRevele): string {
     case 'specialisation': return r.domaine ? t('journal.revelation.specialisation', { nom: r.nom, domaine: libellesDe('domains', [r.domaine]) }) : t('journal.revelation.specialisation.aucune', { nom: r.nom });
     case 'magie': return r.vents.length ? t('journal.revelation.magie', { nom: r.nom, vents: libellesDe('domains', r.vents) }) : r.sort ? t('journal.revelation.magie.sort', { nom: r.nom }) : t('journal.revelation.magie.aucune', { nom: r.nom });
     case 'metal': {
-      const objets = [...r.objets.map((o) => t('journal.revelation.metal.objet', { objet: o.nom, alliage: o.alliage === undefined ? t('journal.revelation.metal.acier') : refLabel('qualities', { id: o.alliage }) })), ...(r.pistoles ? [t('journal.revelation.metal.pistoles', { n: r.pistoles, s: pluriel(r.pistoles) })] : [])];
+      const objets = [...r.objets.map((o) => t('journal.revelation.metal.objet', { objet: o.nom, matieres: o.matieres.map((m) => libelleDeValeur(metalOuGemmeSchema, m).toLocaleLowerCase('fr')).join(', ') })), ...(r.pistoles ? [t('journal.revelation.metal.pistoles', { n: r.pistoles, s: pluriel(r.pistoles) })] : [])];
       return objets.length ? t('journal.revelation.metal', { nom: r.nom, objets: objets.join(', ') }) : t('journal.revelation.metal.aucun', { nom: r.nom });
     }
     case 'auteur': return r.auteur === undefined ? t('journal.revelation.auteur.inconnu', { nom: r.nom }) : t('journal.revelation.auteur', { nom: r.nom, auteur: r.auteur });

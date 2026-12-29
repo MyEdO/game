@@ -286,6 +286,7 @@ export const fiche = {
   'specSrc.creature': 'Créature',
   'specSrc.rune': 'Rune',
   'specSrc.runeMajeure': 'Rune maîtresse',
+  'specSrc.metalOuGemme': 'Métal ou gemme',
   'traitArg.range': 'Portée',
   'traitArg.paren': '({what})',
   // ── #1318 V8c₅ — EMPLACEMENTS DE CARRIÈRE et Domaines d'Arcane (`engine/careerSlots.ts`, `slot.*`,

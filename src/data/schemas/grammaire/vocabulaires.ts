@@ -12,6 +12,7 @@
  */
 import { DIFFICULTY_NAMES } from '../../../engine/types';
 import { SIZE_LABEL } from '../../../engine/size';
+import { metalOuGemmeSchema } from './valeurs/armure';
 import { exposureLevelSchema } from './valeurs/enums';
 import { valeursDe } from './meta';
 import { lireCleDEspace, vocabulaireDuFichier } from './cle-d-espace';
@@ -25,11 +26,12 @@ function tableDe(noeud: unknown, nom: string): Readonly<Record<string, string>> 
 }
 
 /** Chaque vocabulaire, par son nom d'espace. Difficultés : `LDB 12 l.143-151` ; Expositions :
- *  `LDB 19 l.33-56` ; Tailles : `LDB 85 l.348-354`. */
+ *  `LDB 19 l.33-56` ; Tailles : `LDB 85 l.348-354` ; Métaux et gemmes : `DPG 34 l.289`. */
 export const VOCABULAIRES = {
   difficulties: DIFFICULTY_NAMES,
   expositions: tableDe(exposureLevelSchema, 'expositions'),
   tailles: SIZE_LABEL,
+  metauxEtGemmes: tableDe(metalOuGemmeSchema, 'metauxEtGemmes'),
   ...VOCABULAIRES_D_ART,
 } as const satisfies Record<string, Readonly<Record<string, string>>>;
 

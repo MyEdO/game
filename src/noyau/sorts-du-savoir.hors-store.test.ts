@@ -418,13 +418,13 @@ describe('prévoir, faire pousser, déceler', () => {
     expect(castTargetBlock(b.getState, lu(b, 'mage'), sort, lu(b, 'spectre'))?.refus.motif).toBe(motif);
   });
 
-  it('Sentir le métal : le Test de Perception nomme l’alliage de chaque pièce (ISS 10 l.55)', () => {
-    const b = ouvrir('4e', [mage(), pion('ferre', 'ennemi', 8, { items: [{ ...objet('jambieres-d-acier'), equipped: true }, { ...objet('plastron'), equipped: true, qualities: [{ id: 'armure-en-ithilmar' }] as never }] }), loin()]);
+  it('Sentir le métal : le Test de Perception nomme la matière de chaque pièce (ISS 10 l.55)', () => {
+    const b = ouvrir('4e', [mage(), pion('ferre', 'ennemi', 8, { items: [{ ...objet('jambieres-d-acier'), equipped: true }, { ...objet('plastron'), equipped: true, qualities: [{ id: 'armure-en-ithilmar' }] as never }, objet('ornements-d-or')] }), loin()]);
     lancer(b, 'sentir-le-metal');
     b.setState((s) => ({ battle: { ...s.battle!, ...etatDeTourNeuf(), turn: 0 } }));
     const [offre] = offresDesGestesOfferts(b.getState(), 'mage').filter((o) => o.refus === null);
     lesDesA(1, 1, () => { b.getState().jouerLeGesteOffert(...(offre.geste.args as Parameters<ReturnType<Banc['getState']>['jouerLeGesteOffert']>)); draineCascade(b.getState, 20); });
-    expect(reveles(b).flatMap((f) => (f.quoi === 'metal' ? f.objets.map((o) => o.alliage) : []))).toEqual(['armure-en-ithilmar', undefined]);
+    expect(reveles(b).flatMap((f) => (f.quoi === 'metal' ? f.objets.map((o) => o.matieres) : []))).toEqual([['ithilmar'], ['acier'], ['or']]);
   });
 
   it.each([[[], false], [['minerai-d-ithilmar'], false], [['minerai-d-ithilmar', 'mineraux-rares'], true]])('Sagesse de l’acier céleste, les minerais %j au sac : l’ouvrage commence : %s (HEPG 45 l.209)', (minerais, ouvre) => {

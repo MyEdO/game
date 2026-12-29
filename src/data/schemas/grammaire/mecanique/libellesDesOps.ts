@@ -77,6 +77,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   invisibleJusquAuTir: 'Invisible jusqu’à son tir',
   testInterdit: 'Test interdit',
   demasquerLeFaux: 'Reconnaître le faux',
+  serrureDuGraveur: 'Serrure au seul graveur de la rune',
   chatieLesProfanateurs: 'Châtier qui profane les morts',
   etatTenace: 'État que le repos ne retire pas',
   marcheSousEtat: 'Marche sous un État pris de plein gré',

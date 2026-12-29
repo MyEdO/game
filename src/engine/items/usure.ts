@@ -9,7 +9,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { matiereDuGroupe, stratesDeLaBande } from '../../data/schemas/catalogue/objets';
-import type { MatiereDArmure, MatiereDObjet } from '../../data/schemas/grammaire/valeurs/armure';
+import type { MatiereDArmure, MatiereDObjet, MetalOuGemme } from '../../data/schemas/grammaire/valeurs/armure';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import type { NomDeDonnee } from '../../i18n/playerText';
 import { LOCALISATIONS_DE_COUP } from '../localisations';
@@ -387,6 +387,17 @@ export const deLaNatureVisee = (it: Pick<ItemInstance, 'trappingId' | 'sauvage'>
 export function deLaMatiereVisee(it: { matiere?: MatiereDObjet; subType?: ItemInstance['subType'] }, visee: FiltreDObjet['matiere'], cat: Catalogue): boolean {
   const m = it.matiere ?? matiereDuGroupe(it.subType, cat);
   return visee === undefined || (visee === 'nonMetal' ? m !== 'metal' : m === visee || (visee === 'organique' && (m === 'leather' || m === 'peau')));
+}
+
+/** Les métaux et les gemmes de l'objet `it` : ceux que nomment sa fiche (`metauxEtGemmes`) et ses Qualités (`capabilities.alliage`), ceux des pièces d'une
+ *  bourse, à défaut l'acier d'un objet de métal. LDB 65 l.12 ; ISS 10 l.55 ; DPG 34 l.289 */
+export function metauxEtGemmesDe(it: Pick<ItemInstance, 'trappingId' | 'matiere' | 'subType' | 'money'> & { qualities: readonly { id: string }[] }, cat: Catalogue): MetalOuGemme[] {
+  const nommes = [
+    ...(entreeDe('trappings', it.trappingId, cat)?.metauxEtGemmes ?? []),
+    ...it.qualities.flatMap((q) => entreeDe('qualities', q.id, cat)?.capabilities?.alliage ?? []),
+    ...(it.money ? [...(it.money.gold ? ['or' as const] : []), ...(it.money.silver ? ['argent' as const] : []), ...(it.money.brass ? ['laiton' as const] : [])] : []),
+  ];
+  return nommes.length || it.money || !deLaMatiereVisee(it, 'metal', cat) ? [...new Set(nommes)] : ['acier'];
 }
 
 /** Ce qu'un objet tient de sa matière, que change sa version métallique (`enVersionMetallique`). ISS 10 l.31-33 */

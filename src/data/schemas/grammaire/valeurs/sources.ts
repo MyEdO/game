@@ -35,6 +35,7 @@ export const specsSourceSchema = enumNomme({
   astres: 'Astres (soleil et lunes)',
   runes: 'Runes naines',
   runesMajeures: 'Runes naines maîtresses',
+  metauxEtGemmes: 'Métaux et gemmes',
   ...LIBELLES_DES_SOURCES_D_OBJET,
 });
 /** Les sources de spécialisations d'un objet (`trappings.specsSource`) : un objet de `trappings.json`, que lisent l'axe

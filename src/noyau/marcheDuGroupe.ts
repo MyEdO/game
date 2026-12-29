@@ -185,12 +185,12 @@ const ouvreursDuGroupe = (s: Jeu): readonly Combatant[] => {
 };
 
 /** Les moyens offerts sur la porte tenue fermée `portail` (`moyensDOuverture`), vides sans verrou mis : en combat, l'Action de l'actif
- *  prise ne laisse que la clé. LDB 09 l.168 ; LDB 13 l.106 */
+ *  prise ne laisse que la clé et la rune de son graveur. LDB 09 l.168 ; LDB 13 l.106 ; DPG 34 l.301 */
 export function moyensDeLaPorte(s: Jeu & Partial<CatalogueDeLaPartie>, portail: RoomPortal | PorteBatie): MoyenDOuverture[] {
   if (!s.scene || !portail.verrous) return [];
   const { battle } = s, ouvreurs = ouvreursDuGroupe(s);
   const moyens = moyensDOuverture(s.scene, portail.verrous, ouvreurs, !!battle, catalogueDu(s));
-  return battle && (battle.acted || !ouvreurs.every((c) => aUneActionADonner(battle, c))) ? moyens.filter((m) => m === 'cle') : moyens;
+  return battle && (battle.acted || !ouvreurs.every((c) => aUneActionADonner(battle, c))) ? moyens.filter((m) => m === 'cle' || m === 'graveur') : moyens;
 }
 
 /** Le geste qu'ouvre l'activation d'un accès : l'actionner s'il s'actionne (`porteActionnable`), sinon, la marche

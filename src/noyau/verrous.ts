@@ -13,7 +13,7 @@ import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { fermetureDe, type Fermeture } from './monde/decorVise';
 import { defaireLesVerrous, ouvrirLesPortesBaties, setStructureDown, verrouKey, verrousMis, verrouTenteKey, type Scene } from './monde/scene';
-import { aCrocheter, rangsDesCles, serrureDe, type MoyenDOuverture } from './monde/moyensDOuverture';
+import { aCrocheter, rangsDesCles, rangsDuGraveur, serrureDe, type MoyenDOuverture } from './monde/moyensDOuverture';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
 const poser = (set: Set, scene: Scene): void => { set({ scene }); bus.emit(EVT.SCENE_DIRTY); };
@@ -41,6 +41,7 @@ export function ouvrirParMoyen(get: Get, set: Set, cle: string, moyen: MoyenDOuv
   const scene = garanti(s.scene, cle, 'scène du verrou');
   const tenu = garanti(fermetureDe(scene, cle, cat), cle, 'porteur de verrous');
   if (moyen === 'cle') return poser(set, defaireLesVerrous(scene, tenu.p, rangsDesCles(scene, tenu.p, porteurs)));
+  if (moyen === 'graveur') return poser(set, defaireLesVerrous(scene, tenu.p, rangsDuGraveur(scene, tenu.p, porteurs)));
   if (moyen === 'force') {
     const { BE, B } = solidite(scene, tenu, cat);
     return get().enfoncerLaPorte({ label: t('contenant' in tenu ? 'verrou.leContenant' : 'verrou.laPorte'), doorBE: BE, doorB: B, heroIds: porteurs.filter((h) => !h.dead).map((h) => h.id), verrou: cle });

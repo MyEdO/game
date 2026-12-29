@@ -6,6 +6,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import type { EntreeDuJournal } from '../engine/journal';
 import { attackModifiers } from '../engine/combat';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
@@ -22,6 +23,7 @@ import { applySurprise } from './combat/protection';
 import { firedWeapon } from './combat/arme';
 import { applyZoneCrossings } from './combatPlacement';
 import type { BattleState } from './etat';
+import { poserLeGroupe } from './marcheDuGroupe';
 import { emptyScene, type Scene } from './monde/scene';
 
 const cat = catalogueDuProcessus();
@@ -200,6 +202,59 @@ describe.each(['4e', '5e'] as const)('l’entrée dans l’aura d’une relique,
       return !!banc.getState().pendingCascade || hasCondition(lus(banc)[0], COND.surpris);
     };
     expect([surpris(2), surpris(9)]).toEqual([false, true]);
+  });
+  describe('Découverte (DPG 34 l.289)', () => {
+    const DECOUVERTE = 'rune-de-decouverte';
+    const objet = (id: string, reste: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, ...reste });
+    const signes = (entrees: readonly EntreeDuJournal[]) => entrees.flatMap((e) => (e.sorte === 'sansObjet' && 'motif' in e.raison && e.raison.motif === 'intrusSignale' ? [[e.nom, e.raison.objet]] : []));
+    const DE = (...noms: string[]) => noms.map((nom) => [nom, 'Rune de Découverte']);
+    /** Ce que la rune dit quand l'ennemi, porteur de `items`, va de 16 m à la case `x`. */
+    const combat = (matieres: string[], items: ItemInstance[], x = 1, qui = 'e') => {
+      const banc = scene(relique(DECOUVERTE, ...matieres), adverse('e', 8, 'humain', { items }), corps('ami', 9, 'nain', { items: [objet('or-plat-decoratif')] }));
+      marche(banc, qui, x);
+      return signes(banc.getState().battle!.log.map((l) => l.entree));
+    };
+    it('luit quand le métal ou la gemme de l’artisan entre dans l’aura, un choix par rune ; ni une autre matière, ni en deçà', () => {
+      expect([combat(['or'], [objet('or-plat-decoratif')]), combat(['or'], [objet('chope-en-etain')]), combat(['or'], [objet('or-plat-decoratif')], 5)]).toEqual([DE('Or'), [], []]);
+      expect(combat(['etain', 'jade', 'or'], [objet('chope-en-etain'), objet('amulette-de-jade')])).toEqual(DE('Étain', 'Jade'));
+    });
+    it('l’objet de métal sans autre matière est d’acier ; l’alliage d’une Qualité et les pièces d’une bourse nomment la leur', () => {
+      const forge = objet('epee'), harnois = objet('plastron', { qualities: [{ id: 'armure-en-gromril' }] }), bourse = objet('bourse', { money: { gold: 1, silver: 0, brass: 2 } });
+      expect([combat(['acier', 'gromril'], [forge]), combat(['acier', 'gromril'], [harnois]), combat(['or', 'argent', 'laiton'], [bourse])]).toEqual([DE('Acier'), DE('Gromril'), DE('Or', 'Laiton')]);
+    });
+    it('ce que porte son propre camp ne la fait pas luire', () => {
+      expect([combat(['or'], [], 1, 'ami'), combat(['or'], [objet('or-plat-decoratif')], 7, 'porteur')]).toEqual([[], DE('Or')]);
+    });
+    it('n’alerte pas d’une embuscade : elle signale la matière, non qui la porte', () => {
+      const banc = scene(relique(DECOUVERTE, 'or'), adverse('e', 2, 'skaven', { items: [objet('or-plat-decoratif')], characteristics: { agilite: 90 } as Combatant['characteristics'] }));
+      applySurprise(banc.getState, banc.setState, 'groupe');
+      expect(!!banc.getState().pendingCascade || hasCondition(lus(banc)[0], COND.surpris)).toBe(true);
+    });
+    /** Le groupe entre dans une scène où gît `chose` à 16 m, puis marche jusqu'à elle, repart, et y revient. */
+    const exploration = (matiere: string, chose: Partial<Scene['entities'][number]>, auSol: ItemInstance[] = []) => {
+      const banc = ouvrirLeBanc({ catalogue: sous, etat: { party: [corps('porteur', 0, 'nain', { items: [relique(DECOUVERTE, matiere)] })] } });
+      const lieu = emptyScene('mine', 20, 4);
+      banc.actions.lancerLaScene({ ...lieu, entities: [{ id: 'chose', kind: 'prop', pos: { x: 8, y: 0 }, ...chose } as unknown as Scene['entities'][number]] });
+      banc.setState({ partyPos: { x: 0, y: 0 }, objetsAuSol: auSol.length ? { chose: auSol } : {} });
+      return [4, 6, 7, 0, 6].map((x) => {
+        const n = banc.getState().journal.length;
+        poserLeGroupe(banc.getState, banc.setState, { x, y: 0 });
+        return signes(banc.getState().journal.slice(n)).map(([nom]) => nom);
+      });
+    };
+    it('en exploration, luit à l’approche d’un décor ou d’un objet au sol, à chaque entrée', () => {
+      const [decor, sol, autre] = [exploration('malepierre', { decor: { id: 'bloc-de-malepierre' } } as never), exploration('or', { decor: { id: 'butin-recele' } } as never, [objet('or-plat-decoratif')]), exploration('or', { decor: { id: 'bloc-de-malepierre' } } as never)];
+      expect([decor, sol, autre]).toEqual([[[], ['Malepierre'], [], [], ['Malepierre']], [[], ['Or'], [], [], ['Or']], [[], [], [], [], []]]);
+    });
+    it('à l’arrivée dans une scène, dit ce qui est déjà à portée', () => {
+      const arrivee = (x: number) => {
+        const banc = ouvrirLeBanc({ catalogue: sous, etat: { party: [corps('porteur', 0, 'nain', { items: [relique(DECOUVERTE, 'malepierre')] })] } });
+        const lieu = emptyScene('mine', 20, 4);
+        banc.actions.lancerLaScene({ ...lieu, entities: [{ id: 'depart', kind: 'heroStart', pos: { x: 0, y: 0 } }, { id: 'chose', kind: 'prop', pos: { x, y: 0 }, decor: { id: 'bloc-de-malepierre' } }] as unknown as Scene['entities'] });
+        return signes(banc.getState().journal);
+      };
+      expect([arrivee(2), arrivee(9)]).toEqual([DE('Malepierre'), []]);
+    });
   });
   it('Tuevermine : 2 Blessures par rune au skaven qui entre, ou que l’aura rejoint, une fois par déplacement (DPG 34 l.331)', () => {
     const perdues = (n: number, id: string, x: number, group = 'skaven') => {
