@@ -39,7 +39,18 @@ import { dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { WORLD_STEP_OWNER, type CascadeStep } from './pendings/cascade';
 import { setCadence } from '../engine/cadence';
-import { avanceEtapeCascade, cascadeDeTest, draineCascade, draineEtapes, type PoseDe, exposesAuRisque, TESTE_DE_TEST } from './cascade.testkit';
+import {
+  avanceEtapeCascade,
+  cascadeDeTest,
+  draineCascade,
+  draineEtapes,
+  type PoseDe,
+  exposesAuRisque,
+  TESTE_DE_TEST,
+  jeteursDe,
+  jeteursAuChoix,
+  retenirLesParticipants,
+} from './cascade.testkit';
 import type { WorldMap } from './worldMap';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -127,7 +138,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
     expect(banc.getState().pendingRest).toBeNull();
     const cas = banc.getState().pendingCascade!;
     // UNE fenêtre « Récupération » (#1117 L3), une RANGÉE par héros à soigner (8/12 PB).
-    expect(cas.participants.map((s) => [s.kind, s.participants!.map((r) => r.id)])).toEqual([['recuperation', ['h1', 'h2']], ['campement', ['h2']]]);
+    expect(cas.participants.map((s) => [s.kind, jeteursDe(s)])).toEqual([['recuperation', ['h1', 'h2']], ['campement', ['h2']]]);
     walkCascade();
     expect(banc.getState().pendingCascade).toBeNull(); // cascade terminée
   });
@@ -159,7 +170,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
     banc.getState().fenetreValider('repos');
     const cas = banc.getState().pendingCascade!;
     expect(cas.participants.map((s) => s.kind), 'le camp vient après la récupération de la nuit (LDB 16 l.92)').toEqual(['recuperation', 'campement']);
-    expect(cas.participants[1].participants!.map((r) => [r.id, r.difficulty]), 'LDB 09 l.554').toEqual([['h1', 'intermediaire']]);
+    expect([cas.participants[1].actorId, cas.participants[1].difficulty], 'LDB 09 l.554').toEqual(['h1', 'intermediaire']);
     // L'Exposition n'est insérée qu'au dernier Test du camp (dépendance) — absente avant.
     expect(cas.participants.some((s) => s.kind === 'exposition-nocturne')).toBe(false);
     const seen = walkCascadeAbriFails(); // camps ratés → campement exposé
@@ -176,10 +187,20 @@ describe('ouvrirLeRepos / choix par héros', () => {
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });
     for (const id of ['h1', 'h2']) banc.getState().fenetreChoisir('repos', 'pitance', 'rien', id);
     banc.getState().fenetreValider('repos');
-    return draineEtapes(banc.getState, 60, (e, rangee) => (e.kind === 'campement' && rangee ? camp[rangee.id] : 1))
+    return draineEtapes(banc.getState, 60, (e) => (e.kind === 'campement' ? camp[e.actorId!] : 1))
       .filter((e) => e.kind.startsWith('campement') || e.kind === 'exposition-nocturne')
-      .map((e) => [e.kind, e.participants!.map((r) => r.id).join('+'), e.participants![0].difficulty]);
+      .map((e) => [e.kind, jeteursDe(e).join('+'), (e.participants?.[0] ?? e).difficulty]);
   };
+
+  it('le camp : les campeurs désignent qui cherche, l’un d’eux étant proposé (LDB 12 l.189)', () => {
+    banc.setState({ scene: { ...emptyScene('scene-test', 10, 10), weather: { id: 'beau' } } });
+    banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });
+    banc.getState().fenetreValider('repos');
+    avanceEtapeCascade(banc.getState);
+    expect(jeteursAuChoix(banc.getState)).toEqual({ retenu: 'h1', candidats: ['h1', 'h2'] });
+    retenirLesParticipants(banc.getState, ['h2']);
+    expect(jeteursAuChoix(banc.getState).retenu).toBe('h2');
+  });
 
   it('camp par beau temps : le Test se fait à chaque camp, un succès nourrit son testeur et un campeur de plus par DR (LDB 09 l.554)', () => {
     expect(nuitAuCamp('beau', { h1: 40 }), 'cible 50 : DR 1').toEqual([['campement', 'h1', 'accessible']]);

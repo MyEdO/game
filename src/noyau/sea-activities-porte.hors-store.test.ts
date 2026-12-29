@@ -8,12 +8,14 @@ import { withBourseMoney } from '../engine/bourse';
 import { activityById, travelActivitySpec } from '../engine/activities';
 import { activiteMer } from '../engine/activiteMer.testkit';
 import { buildSeaGenericStep } from './seaActivities';
-import { composeRollLabel, effectiveTarget, type RollRequest } from './rollSeam';
+import { composeRollLabel, effectiveTarget, libelleDuTeste, stepDetail, type RollRequest } from './rollSeam';
 import { testValue } from '../engine/skills';
 import { DIFFICULTE_PAR_DEFAUT, modificateurDeDifficulte } from '../engine/types';
 import type { Combatant } from '../engine/types';
 import type { ModLine } from '../engine/combat';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { nomDe } from '../engine/nom';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -167,7 +169,7 @@ describe('#1262 V2 L5 — les Activités en mer passent par la PORTE', () => {
     expect(step.actorId).toBe(hero.id);
     expect(step.kind).toBe('merActiviteGenerique');
     expect(step.id).toBe(`merActiviteGenerique-${hero.id}`);
-    expect(step.rollLabel).toBe(def.label);
+    expect([step.label, step.rollLabel]).toEqual([stepDetail(nomDe(hero), dataLabel(def.label)), libelleDuTeste(step.teste!, get().catalogue)]);
     expect(step.meta).toEqual({ activityId: def.id });
     expect(step.target).toBe(spec.target);
     expect(step.base! + sommeMods(step.mods)).toBe(spec.value);

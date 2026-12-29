@@ -241,9 +241,12 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     expect(equipes.every((f) => f.hommes > 0 && f.depense > 0)).toBe(true);
   }, 120_000);
 
-  it('une bataille rendue au monde paie les vivants des deux bandes : l’antagoniste à qui a mis le chef adverse hors de combat, l’objectif au vainqueur, la fouille fructueuse à chacune, le quartier à qui le prend (MyEdO/game#5204)', () => {
-    // La première graine, mesurée de 1 à 40, où une bande met le chef de l'autre hors de combat, des morts de chaque côté ; elle y perd la bataille.
-    const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, {}, { graine: 30 });
+  // Les premières graines, mesurées de 1 à 40, où chaque bande compte un mort ; aucune n'y montre un vaincu qui ait abattu le chef adverse.
+  it.each([
+    ['à la plus forte, qui a abattu le chef adverse', 3, [75 + 10 + 25 + 15, 10]],
+    ['à la plus faible, l’autre au moins une fois et demie plus forte (`ReglageDuTour.victoire`)', 16, [10, 100 + 10 + 25]],
+  ] as const)('une bataille rendue au monde paie les vivants des deux bandes : la fouille fructueuse à chacune, l’objectif et le quartier %s (MyEdO/game#5204)', (_, graine, dusAuxVivants) => {
+    const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, {}, { graine });
     const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
     for (const f of [BANDE, 'clan-eshin']) ecrireLaVie(get, set, { compagnie: compagnie(o, f).id }, (vie) => ({ ...vie, caractere: 'orgueil' }));
     resoudreAuSiege(o);
@@ -256,11 +259,10 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     const avant = px();
     jouerLaPremiereRencontre(o, JEU, camps, { choisir: choisirSansJoueur }, []);
     const gains = px().map((membres, i) => [...membres.values()].map((h) => [h.dead ?? false, (h.xp ?? 0) - (avant[i].get(h.id)!.xp ?? 0), h.patron !== undefined] as const));
-    const dus = (vivant: number) => gains.map((bande) => bande.map(([mort, , hommeDeMain]) => [mort, mort ? 0 : hommeDeMain ? Math.floor(vivant / 2) : vivant, hommeDeMain]));
+    const dus = gains.map((bande, i) => bande.map(([mort, , hommeDeMain]) => [mort, mort ? 0 : hommeDeMain ? Math.floor(dusAuxVivants[i] / 2) : dusAuxVivants[i], hommeDeMain]));
     expect(gains[1].some(([mort, , hommeDeMain]) => !mort && hommeDeMain), 'prémisse : un Homme de main vivant, à demi-PX (LDB 75 l.11 ; CRB 101 l.17)').toBe(true);
     expect(gains.map((bande) => bande.some(([mort]) => mort)), 'prémisse : un mort de chaque côté').toEqual([true, true]);
-    expect(gains[0], 'le vaincu, qui a abattu le chef adverse, ses morts impayés').toEqual(dus(15 + 10)[0]);
-    expect(gains[1], 'le vainqueur d’une bande au moins une fois et demie plus forte (`ReglageDuTour.victoire`), ses morts impayés').toEqual(dus(100 + 10 + 25)[1]);
+    expect(gains, 'les morts impayés').toEqual(dus);
   }, 120_000);
 
   it('sans bataille, aucun site ne se fouille', () => {

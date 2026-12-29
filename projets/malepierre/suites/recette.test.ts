@@ -249,8 +249,8 @@ describe('recette du projet malepierre', () => {
     };
     try {
       const o = ouvertes[0]!;
-      leverLaBande(o, 5);
-      expect(o.partie.etat().party.map((h) => h.progression), 'cinq membres créés en 5e').toEqual(Array(5).fill('5e'));
+      leverLaBande(o, 3);
+      expect(o.partie.etat().party.map((h) => h.progression), 'trois membres créés en 5e').toEqual(Array(3).fill('5e'));
 
       livrerEtRenvoyer(o);
       const repos = gesteDuRepos(o.partie.etat());

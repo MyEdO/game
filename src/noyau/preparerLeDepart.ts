@@ -56,7 +56,7 @@ import {
   type CandidatEnVue,
 } from './recrutement';
 import { refuserGeste } from './refusVisible';
-import { testeurDOffice } from './rollSeam';
+import { testeurPrevu } from './rollSeam';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import { cheminVers, routesDepuis } from './tourDeCampagne/conduite';
 import { joursDuTour } from './tourDeCampagne/reglage';
@@ -261,7 +261,7 @@ function postesEnVue(s: EtatDuDepart, voyageurs: VoyageursDuTrajet, route: MapRo
   const profil = profilDeVoyageDeLaRoute(s.worldMap, route.id, cat);
   const nomDe = (id: string) => garanti(membres.find((h) => h.id === id), id, 'voyageur du poste').label;
   const { savoirs } = trajetEnLecture(s.worldMap, route.id);
-  const guides = testsAuDepart(profil).map((test) => testeurDOffice({ membres }, voiesDuTestDeFlux(test, savoirs).map((voie) => ({ test: voie })), 'sansSiege', cat));
+  const guides = testsAuDepart(profil).map((test) => testeurPrevu({ membres }, voiesDuTestDeFlux(test, savoirs).map((voie) => ({ test: voie })), cat));
   const avecVivres = postesDeLaRoute(s, voyageurs, route.id, 0) ?? {};
   const postes = postesDeLaRoute(s, voyageurs, route.id, aNourrir) ?? {};
   const poste = (def: ActivityDef): PosteEnVue[] => {
@@ -274,7 +274,7 @@ function postesEnVue(s: EtatDuDepart, voyageurs: VoyageursDuTrajet, route: MapRo
     }];
   };
   return [
-    ...guides.map((g) => ({ activite: null, qui: g ? [g.actor.label] : [], fauteDeVivres: false, recruter: null })),
+    ...guides.map((g) => ({ activite: null, qui: g ? [nomDe(g.id)] : [], fauteDeVivres: false, recruter: null })),
     ...activitesDeVoyage([profil], cat).flatMap(poste),
     ...besoinsDuConvoi(s, s.compagnieDuGroupe, aFlot).map(({ def, requis, qui }) => ({
       activite: { id: def.id, nom: def.label }, qui: qui.map((h) => h.label), requis, fauteDeVivres: false, recruter: qui.length < requis && seRecrute(s, def.id) ? choix('poste', def.id) : null,

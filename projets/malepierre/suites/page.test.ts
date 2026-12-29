@@ -246,7 +246,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     p.clic('.gs-cite [data-id="passer/porte-sud"]');
     expect([lieuEnScene(p), p.gardee()!.scene!.id, p.gardee()!.tourDeCampagne!.numero], 'elle passe chez elle sans y perdre la semaine').toEqual(['La porte Sud', 'quartier-porte-sud', 2]);
     p.clic('.gs-nom[data-id="ulla"]');
-    p.clic(reponse('sujet/recrues'));
+    p.clic(reponse('recruter'));
     expect(p.$('.gs-fondation [data-id^="engager/"]'), 'ce que le quartier ouvre à qui le tient').not.toBeNull();
     p.clic('[data-geste="recrues-vues"]');
     p.clic(reponse('laisser'));

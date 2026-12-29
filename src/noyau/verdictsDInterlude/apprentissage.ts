@@ -160,5 +160,5 @@ export function refusDOuvertureDActivite(s: EtatDInterlude, heroId: string, def:
   const cible = refusDeCibleDActivite(s, h, def, opts, choisie);
   if (cible || def.flow) return cible ?? refusDeReussiteSansObjet(h, def, opts);
   const preJet = preJetDActivite(s, heroId, def, opts);
-  return preJet || !activityRolls(def) ? (preJet?.refus ? preJet.refus : refusDeReussiteSansObjet(h, def, opts)) : { motif: 'activiteSansVoie', activite: dataLabel(def.label) };
+  return preJet || !activityRolls(def) ? (preJet && 'refus' in preJet ? preJet.refus : refusDeReussiteSansObjet(h, def, opts)) : { motif: 'activiteSansVoie', activite: dataLabel(def.label) };
 }

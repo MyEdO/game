@@ -130,6 +130,9 @@ export interface BatchParticipant extends RollParticipant {
   /** SECONDE LECTURE du MÊME dé pour CETTE rangée (Test combiné, `LDB 12 l.202-208`) — cf.
    *  `CascadeSecondRead` : la rangée dit ses deux cibles, un seul jet les tranche. */
   second?: CascadeSecondRead;
+  /** La voie retenue du Test à plusieurs voies de CETTE rangée, et celles que son porteur peut tenter (`CascadeStep.voies`). LDB 12 l.195 */
+  voie?: CascadeStep['voie'];
+  voies?: CascadeStep['voies'];
 }
 
 /**
