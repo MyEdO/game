@@ -30,6 +30,6 @@ describe('acquisition de Talent sous le catalogue passé', () => {
 it.each([
   ['psychometrie', 'humains-reiklander', 'nains'],
   ['forgeage-de-runes', 'nains', 'humains-reiklander'],
-])('%s s’ouvre à %s, jamais à %s (VDM 03 l.611 ; DPG 21 l.19)', (id, ouverte, fermee) => {
+])('%s s’ouvre à %s, jamais à %s (VDM 03 l.609 ; DPG 21 l.19)', (id, ouverte, fermee) => {
   expect([ouverte, fermee].map((species) => interditALEspece({ species }, 'skill', { id }))).toEqual([false, true]);
 });

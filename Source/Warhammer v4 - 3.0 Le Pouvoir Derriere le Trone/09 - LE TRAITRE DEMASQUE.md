@@ -539,9 +539,9 @@ Faucon est un homme assez fin et de taille moyenne. Sa famille s'est retrouvée 
 
 Il comporte deux mâchoires en demi-cercle qui se referment lorsque la plaque au centre du piège est actionnée. Elles infligent des dégâts importants au mollet de leur victime, et ne peuvent être ouvertes qu'avec un Test de **Force Complexe (–10)**. Le piège est enchaîné à un poteau : en plus d'être blessée, la victime ne peut pas s'échapper. Lors de l'activation du piège, le MJ devrait noter le résultat du Test de **Piégeage**, et l'utiliser pour le Test opposé de **Perception** de ses éventuelles victimes.
 
-| Arme         | Prix | Enc<br>Disponibilité |         | Allonge      | Dégâts     | Qualités et Défauts                |  |  |
-|--------------|------|----------------------|---------|--------------|------------|------------------------------------|--|--|
-| Piège à ours | 18/– | 2                    | Commune | Personnelle* | BF+4 (10)† | Rapide, Perforante, Immobilisante‡ |  |  |
+| Arme         | Prix | Enc<br>Disponibilité |         | Allonge      | Dégâts     | Qualités et Défauts                |
+|--------------|------|----------------------|---------|--------------|------------|------------------------------------|
+| Piège à ours | 18/– | 2                    | Commune | Personnelle* | BF+4 (10)† | Rapide, Perforante, Immobilisante‡ |
 
 - \* Le piège ne se déclenche que si quelqu'un marche dessus. Pas besoin de faire un jet d'attaque, on utilise le résultat du Test de Piégeage.
 - † Seule la jambe est touchée. Sauf circonstance particulière, il y a autant de chances de toucher la droite que la gauche.

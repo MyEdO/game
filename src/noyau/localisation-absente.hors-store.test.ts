@@ -223,7 +223,7 @@ describe.each(COEURS)('la carcasse de porc, %s (EERC 030 l.39)', (coeur) => {
     expect(touche(vivant('orc'))).toMatchObject({ hit: true, location: 'tete' });
   });
 
-  it('le marin que frappe le Critique d’Équipage suit la même règle, et le journal le dit (MDG 13 l.584)', () => {
+  it('le marin que frappe le Critique d’Équipage suit la même règle, et le journal le dit (MDG 13 l.582)', () => {
     const d = ouvrirSur(coeur, 'orc', COUPEE);
     const porte = rederivePassiveAttack(d.H, combattantDeTest({ id: 'coque' }), d.epee, jet(50), 'melee', { catalogue: d.cat });
     const dites = frapperLeMarin(banc.getState, banc.setState, { attackerId: d.H.id, coup: { mode: 'melee', weapon: d.epee, res: porte } }, d.v);
@@ -335,7 +335,7 @@ describe.each(COEURS)('le Projectile magique, %s (EERC 030 l.39 ; LDB 46 l.30)',
     expect(effetDuCoup(() => { lancer(d, 50); })).toMatchObject({ quoi: 'coup', issue: 'manque', flottants: [{ genre: 'rate' }] });
   });
 
-  it('le marin que frappe le Critique d’Équipage du Projectile suit la même règle (MDG 13 l.584)', () => {
+  it('le marin que frappe le Critique d’Équipage du Projectile suit la même règle (MDG 13 l.582)', () => {
     const perdues = [50, 5].map((roll) => {
       const d = ouvrirSur(coeur, 'orc', COUPEE);
       const touche = {

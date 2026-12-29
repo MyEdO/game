@@ -49,6 +49,7 @@ const doc = document(
   },
   {
     rangee,
+    maisonSeule: true,
     deDeTirage: true,
     // Lustria 84 l.11.
     affinerEntree: (entree) => refuserLaProseRecopiee(couverture(entree)),

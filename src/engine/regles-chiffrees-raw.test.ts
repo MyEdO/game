@@ -29,8 +29,8 @@ const LIVRE: Required<TableDuCoeur> = {
   },
   'objet-d-un-autre-domaine': { 'domaine-non-pratique': { mod: -1, echelle: 'dr', ref: 'VDM 12 l.23' } },
   'lieu-de-l-entretien-du-navire': {
-    'en-mer': { mod: -20, ref: 'MDG 15 l.302-306' },
-    'chantier-specialise': { mod: 20, ref: 'MDG 15 l.302-306' },
+    'en-mer': { mod: -20, ref: 'MDG 15 l.301-305' },
+    'chantier-specialise': { mod: 20, ref: 'MDG 15 l.301-305' },
   },
   'cout-de-la-guerre': {
     'demi-solde': { mod: -10, ref: 'ADE II 08 l.56' },
@@ -95,15 +95,15 @@ const LIVRE: Required<TableDuCoeur> = {
   },
   'esquive-montee': { 'esquive-montee': { mod: -20, ref: 'LDB 14 l.184' } },
   'plate-forme-de-combat': { 'cible-plus-petite': { mod: 2, echelle: 'dr', ref: 'SWC 05 l.157' } },
-  'possession-pas-a-sa-taille': { 'possession-pas-a-sa-taille': { mod: -20, ref: 'ADE II 2 l.753' } },
+  'possession-pas-a-sa-taille': { 'possession-pas-a-sa-taille': { mod: -20, ref: 'ADE II 2 l.750' } },
   'cible-dissimulee': {
     penombre: { mod: -20, ref: 'LDB 14 l.75' },
     noir: { mod: -30, ref: 'LDB 14 l.85' },
     'combat-rapproche-dans-le-noir': { mod: -20, ref: 'LDB 14 l.79' },
     'regard-dans-le-noir': { mod: -30, ref: 'LSS 38 l.43' },
-    invisible: { mod: -3, echelle: 'dr', ref: 'VDM 12 l.556' },
+    invisible: { mod: -3, echelle: 'dr', ref: 'VDM 12 l.554' },
   },
-  'adversaire-invisible': { reperer: { mod: -10, ref: 'VDM 12 l.556' } },
+  'adversaire-invisible': { reperer: { mod: -10, ref: 'VDM 12 l.554' } },
   'climat-extreme': { 'climat-extreme': { mod: -20, ref: 'LDB 14 l.76' } },
   'neige-eau-terrain-difficile': {
     profond: { mod: -30, ref: 'LDB 14 l.82' },
@@ -207,7 +207,7 @@ const CRB: TableDuCoeur = {
     penombre: { mod: -1, echelle: 'dr', ref: 'CRB 036 l.160' },
     noir: { mod: -3, echelle: 'dr', ref: 'CRB 036 l.160' },
     obscurite: { mod: 0, echelle: 'source', sens: 'desavantage', ref: 'CRB 024 l.31' },
-    invisible: { mod: -3, echelle: 'dr', ref: 'VDM 12 l.556' },
+    invisible: { mod: -3, echelle: 'dr', ref: 'VDM 12 l.554' },
   },
   'tir-dans-un-combat-au-corps-a-corps': { 'tir-dans-la-melee': { mod: 0, echelle: 'source', sens: 'desavantage', ref: 'CRB 036 l.203' } },
   'tirer-dans-le-tas': { groupe: { mod: 0, echelle: 'source', sens: 'avantage', seuil: 6, ref: 'CRB 036 l.199' } },
@@ -379,8 +379,8 @@ const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'des
     observer: { skill: 'perception', difficulty: 'intermediaire', ref: 'ADE II 08 l.102' },
   },
   'suivre-une-bande': {
-    pister: { skill: 'pistage', difficulty: 'accessible', ref: 'DSLF 118 l.66' },
-    'se-cacher': { skill: 'discretion', difficulty: 'intermediaire', ref: 'DSLF 118 l.66 ; LDB 12 l.166 (maison)' },
+    pister: { skill: 'pistage', difficulty: 'accessible', ref: 'DSLF 118 l.65' },
+    'se-cacher': { skill: 'discretion', difficulty: 'intermediaire', ref: 'DSLF 118 l.65 ; LDB 12 l.166 (maison)' },
   },
   detroussement: {
     menacer: { skill: 'intimidation', difficulty: 'intermediaire', ref: 'DSLF 099 l.19 ; LDB 12 l.166 (maison)' },

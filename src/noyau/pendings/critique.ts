@@ -84,9 +84,9 @@ export interface DeviationCtx {
   entree?: string;
   /** La Blessure ne brise aucun os. PDTC 27 l.113 */
   sansFracture?: true;
-  /** Le coup qui porte le Critique, pour le marin d'un Critique de coque à l'Équipage (MDG 13 l.584). */
+  /** Le coup qui porte le Critique, pour le marin d'un Critique de coque à l'Équipage (MDG 13 l.582). */
   coup?: CoupDeTouche;
-  /** Le sort lancé qui frappe, cause de la mort que la Blessure donne. VDM 10 l.518 */
+  /** Le sort lancé qui frappe, cause de la mort que la Blessure donne. VDM 10 l.517 */
   source?: EffectSource;
   /** Les Blessures du coup, que lit l'après d'un Critique. #316 */
   woundsDealt?: number;
@@ -113,7 +113,7 @@ export interface DecisionDeCritique {
  *    « tail » décision-indépendant — riposte/triggers/ammo… — tourne ainsi une seule fois) ;
  *  - `projectile` : une touche de Projectile magique → la reprise rejoue son application ;
  *  - `sansJet` : une touche sans jet propre (`ToucheSansJet`) → la reprise ré-entre son seul pipeline
- *    (MDG 13 l.584 ; LDB 63 l.30). */
+ *    (MDG 13 l.582 ; LDB 63 l.30). */
 export type CoupSuspendu =
   | CoupDeTouche
   | {
@@ -157,7 +157,7 @@ export type CoupDeTouche =
  *  sans auteur. `source` : l'entité que le journal nomme. `onHit` : le jet et l'issue que lisent les effets de touche de
  *  son arme, dus à son application. Donnée SÉRIALISABLE, que sa reprise ré-entre. `critiqueSansTouche` : le seul Critique qu'elle
  *  inflige, celui d'un échange perdu ; `avantLeCoup` : l'instantané de sa cible avant l'échange, par sa clé dans
- *  `critiquesSuspendus` ; sans elle, il se prend à l'application. MDG 13 l.584 ; LDB 85 l.360-361 ; LDB 62 l.254 ;
+ *  `critiquesSuspendus` ; sans elle, il se prend à l'application. MDG 13 l.582 ; LDB 85 l.360-361 ; LDB 62 l.254 ;
  *  AA 08 l.93 ; LDB 14 l.3, l.30, l.34, l.163 ; LDB 17 l.32 ; MDG 12 l.351-354 */
 export type ToucheSansJet = CoupDeTouche & {
   attackerId: string | null;
@@ -177,7 +177,7 @@ export interface CritiqueSansTouche {
   attackerId?: string;
   weapon?: string;
   weaponObj?: Weapon;
-  /** Le sort lancé qui frappe. VDM 10 l.518 */
+  /** Le sort lancé qui frappe. VDM 10 l.517 */
   source?: EffectSource;
   /** Le jet qui cause le Critique. LDB 63 l.78 */
   roll: number;

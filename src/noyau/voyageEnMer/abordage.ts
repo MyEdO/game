@@ -143,7 +143,7 @@ function openGenericBoarding(get: Get, set: Set, b: SeaBoarding): void {
   const marins = Math.max(0, b.nombre - (b.chefRef ? 1 : 0));
   const vague = Math.min(taille, marins);
   combattreSurLePont(get, set, buildBoardingScene(coque, b, vague, cat), 'enc-abordage');
-  // MDG 15 l.142, l.148
+  // MDG 15 l.141, l.147
   const battle = get().battle;
   const coqueHostile = inBattleId(battle, idDAbordage(0));
   if (battle && coqueHostile && marins > vague) {
@@ -155,7 +155,7 @@ function openGenericBoarding(get: Get, set: Set, b: SeaBoarding): void {
 /** COMBAT EN MER (op `combatEnMer`) : `adversaire.nombre` créatures attaquent sur le pont du navire de
  *  campagne (`combattreSurLePont`) ; chacune est repoussée à `repousseAPct` % de ses Blessures de départ ou
  *  moins (objectif `woundsThreshold` sans cible), `victoire` se joue sur la victoire. Rend les lignes.
- *  MDG 15 l.136, l.138, l.146 */
+ *  MDG 15 l.135, l.137, l.145 */
 export function combattreEnMer(get: Get, set: Set, o: Extract<GameOp, { op: 'combatEnMer' }>, label: string): EntreeDuJournal[] {
   const coque = coqueDuPont(get);
   if (!coque) return [entreeDeConsequencePerdue({ libelle: dataLabel(label) }, 'navire')];
@@ -173,7 +173,7 @@ export function combattreEnMer(get: Get, set: Set, o: Extract<GameOp, { op: 'com
   return [];
 }
 
-/** Rattrapé par un navire hostile → ABORDAGE (MDG 13 l.420). Priorité : embuscade AUTHORÉE de la route
+/** Rattrapé par un navire hostile → ABORDAGE (MDG 13 l.419). Priorité : embuscade AUTHORÉE de la route
  *  (SURCHARGE d'auteur, jamais une condition d'existence) ; à défaut, l'abordage se DÉRIVE de l'événement
  *  lui-même (le navire hostile `sea.boarding` engendre la rencontre GÉNÉRIQUE bord à bord). */
 export function startChaseBoarding(get: Get, set: Set): void {

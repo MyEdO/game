@@ -119,7 +119,7 @@ describe('Poste de voyage : la meilleure compétence TENTABLE, sinon un échec s
 describe('Activités en mer non tentables', () => {
   beforeEach(() => banc.setState({ party: [heros()], journal: [] }));
 
-  it('seaActivityRefus : Métier (Cartographe), compétence avancée, ferme la Cartographie au seul héros qui ne l’a pas (MDG 15 l.290)', () => {
+  it('seaActivityRefus : Métier (Cartographe), compétence avancée, ferme la Cartographie au seul héros qui ne l’a pas (MDG 15 l.289)', () => {
     const sans = heros();
     const avec = heros({ id: 'c', skills: [{ id: 'metier', spec: 'cartographe', advances: 10 }] as Combatant['skills'] });
     const carto = activityById('cartographie')!;
@@ -130,14 +130,14 @@ describe('Activités en mer non tentables', () => {
   // Porte de `CodexEdit.save` : la racine sérialisée du dataset, validée contre le schéma de son fichier.
   const enregistrement = () => validateDataset(datasetFile('activities'), datasetSerializeRoot('activities'), catalogueDuProcessus());
 
-  it('Compendium : l’enregistrement refuse une Activité de contexte mer à Compétence libre — `SeaActivityPick` ne porte aucune Compétence choisie (MDG 15 l.266-300)', () => {
+  it('Compendium : l’enregistrement refuse une Activité de contexte mer à Compétence libre — `SeaActivityPick` ne porte aucune Compétence choisie (MDG 15 l.265-299)', () => {
     const { tests: _tests, difficulty: _difficulty, ...sansCompetence } = activiteMer();
     expect(avecActivite(activiteMer(), enregistrement)).toBeNull();
     expect(avecActivite({ ...sansCompetence, freeSkill: [{ id: 'orientation' }] }, enregistrement))
       .toMatch(/veille-en-mer : une Activité de contexte mer ne déclare pas de Compétence libre/);
   });
 
-  it('Compendium : l’enregistrement refuse une Activité de contexte mer qui déclare « Échec inflige Exténué » (EDOC 8 l.133 ; MDG 15 l.266-300)', () => {
+  it('Compendium : l’enregistrement refuse une Activité de contexte mer qui déclare « Échec inflige Exténué » (EDOC 8 l.133 ; MDG 15 l.265-299)', () => {
     expect(avecActivite(activiteMer(), enregistrement)).toBeNull();
     expect(avecActivite(activiteMer({ failExtenue: true }), enregistrement))
       .toMatch(/veille-en-mer : une Activité de contexte mer ne déclare pas « Échec inflige Exténué »/);
@@ -158,7 +158,7 @@ describe('Ragot non tentable : la journée de recherche est perdue (LDB 59 l.50)
     expect(out).toEqual({});
   });
 
-  it('port-vente-ragot : aucun acheteur, aucune recherche d’acheteur enchaînée (MDG 15 l.366-372)', () => {
+  it('port-vente-ragot : aucun acheteur, aucune recherche d’acheteur enchaînée (MDG 15 l.365-371)', () => {
     const PORT = { taille: 4, richesse: 4, production: [] } as unknown as PortProfile;
     banc.setState({
       vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 40, basePriceGold: 10 }], lastVoyageMilles: 0 },
@@ -198,7 +198,7 @@ describe('Psychologie non tentable : la source garde son emprise (LDB 21)', () =
   });
 });
 
-describe('SEAM `onOwnTestFailed` : un échec sans jet est un Test raté de son porteur (LDB 09 l.30 ; MSRC 16 l.152)', () => {
+describe('SEAM `onOwnTestFailed` : un échec sans jet est un Test raté de son porteur (LDB 09 l.30 ; MSRC 16 l.146)', () => {
   /** Symptôme de fixture : sur un Test raté, Sonné à DR 0 exactement, À Terre à DR négatif — l'échec
    *  SANS JET est un échec de DR 0 (`ECHEC_SANS_JET`). */
   const SONDE = 'sonde-echec-sans-jet';

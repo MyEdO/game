@@ -38,7 +38,7 @@ const catalogue = catalogueAvec({
   'groups.json': [{ id: 'grenouilles-742', type: 'groups', label: 'Grenouilles' }],
   'trappings.json': [
     objet('opale', { passive: [{ op: 'mitigateIncoming', mode: 'blessures', dice: { n: 1, sides: 10 } }], recharge: { heures: 24 } }),
-    objet('bague', { specsSource: 'groupesDAppartenance', passive: [{ op: 'mitigateIncoming', mode: 'diviser', par: 2, groupe: { id: '$arg' } }] }),
+    objet('bague', { specsSource: 'creaturesVisees', passive: [{ op: 'mitigateIncoming', mode: 'diviser', par: 2, groupe: { id: '$arg' } }] }),
     objet('obsidienne', { passive: [{ op: 'echecDuSortHostile', chance: 30 }] }),
   ],
 });

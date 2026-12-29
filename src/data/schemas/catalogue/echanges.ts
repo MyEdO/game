@@ -27,7 +27,7 @@ const possedeLObjet = (r: BrancheDeDotation | ObjetDeCatalogue | DotationDePosse
 
 /** Le Groupe de l'arme que donne `r`, `undefined` hors d'une arme. */
 function groupeDonne(r: BrancheDeDotation | ObjetDeCatalogue | DotationDePossession, cat: Catalogue): string | undefined {
-  if ('wildcard' in r) return r.groupe?.id;
+  if ('wildcard' in r) return r.wildcard === 'arme' ? r.groupe?.id : undefined;
   const objet = possedeLObjet(r) ? entreeDe('trappings', r.id, cat) : undefined;
   return objet && (objet.categorie === 'melee' || objet.categorie === 'distance') ? groupeDeLArme(objet, cat) : undefined;
 }

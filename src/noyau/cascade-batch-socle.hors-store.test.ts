@@ -180,7 +180,7 @@ describe('bande d’un Test tagué MENACE — la construction n’est plus refus
 
 /**
  * SEAM `onOwnTestFailed` d'une BANDE (#1117 L1, réparation au SOCLE) — `commitStep` l'émet PAR RANGÉE
- * PERDANTE. Le RAW ne scope pas : MSRC 16 l.152-158 (Crampes abdominales) dit « Lorsqu'un Test se solde
+ * PERDANTE. Le RAW ne scope pas : MSRC 16 l.146-152 (Crampes abdominales) dit « Lorsqu'un Test se solde
  * par un échec normal ou pire, il se plie en deux de douleur, incapable de bouger ou d'agir pendant le
  * prochain Round, et gagne l'État *Sonné*. » — TOUT Test. Les bandes préexistantes (voyage) étaient donc
  * en DETTE depuis leur naissance ; la réparation au socle les guérit du même geste.

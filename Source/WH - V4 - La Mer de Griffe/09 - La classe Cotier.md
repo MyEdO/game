@@ -14,9 +14,9 @@ Les Carrières de Riverain possédant la Compétence Savoir (Voies fluviales) pe
 
 Côtiers : besace contenant 10 mètres de corde et une flasque d'alcool, bourse, cape, dague, vêtements
 
-| CLASSE CÔTIER |  |
-|---------------|--|
-|---------------|--|
+| CLASSE CÔTIER |
+|---------------|
+|---------------|
 
 | Carrière                  | Humain | Nain  | Halfling | Haut elfe | Elfe<br>sylvain |
 |---------------------------|--------|-------|----------|-----------|-----------------|

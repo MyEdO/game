@@ -1,8 +1,8 @@
 /**
  * LE CONTEXTE UNIQUE DU JET DE MAGIE : l'aperçu (`previewCast`), le jet (`lancerLIncantation`) et l'estimation de l'IA
  * (`buildAiInput`) lisent `jetNaturelDIncantation` ; la valeur testée est celle de tout Test (`testValue`).
- * LDB 43 l.145 ; LDB 40 l.13, l.42 ; LDB 46 l.24, l.125, l.128-132, l.179-190 ; LDB 47 l.28 ; LDB 18 l.200-202 ;
- * MDG 02 l.180-186 ; VDM 02 l.163-165 ; CRB 028 l.220
+ * LDB 43 l.145 ; LDB 40 l.13, l.42 ; LDB 46 l.24, l.125, l.128-132, l.179-189 ; LDB 47 l.28 ; LDB 18 l.200-202 ;
+ * MDG 02 l.179-185 ; VDM 02 l.163-165 ; CRB 028 l.220
  */
 import type { Camp } from '../engine/relations';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -49,7 +49,7 @@ const SANS_NI = { ...SORT_COMMUN, id: 'sans-ni-du-contexte', label: 'Rituel sans
 const PRIERE_SANS_NI = { ...PRIERE, id: 'priere-sans-ni-du-contexte', label: 'Prière sans NI de test', cn: null };
 /** Un Sort du Domaine A à longue Focalisation. */
 const GRAND = { ...SORT_A, id: 'grand-sort-du-contexte', label: 'Grand sort de test', cn: 24 };
-/** Les fixtures, le Domaine A modifié par la mer, les flammes et le lieu (LDB 48 l.203, l.690), les Prières murmurées à Difficulté accrue. MDG 02 l.180-186 ; LDB 40 l.42 */
+/** Les fixtures, le Domaine A modifié par la mer, les flammes et le lieu (LDB 48 l.203, l.690), les Prières murmurées à Difficulté accrue. MDG 02 l.179-185 ; LDB 40 l.42 */
 const catalogueDuContexte = (fond: Catalogue, regles: Catalogue['composition']['regles'] = {}): Catalogue => {
   const livre = livreDe(catalogueDesVents(fond, { 'priere-conviction': true, ...regles }, PRIERE, PROJECTILE, GRAND, SANS_NI, PRIERE_SANS_NI));
   return catalogueDeTest({ ...livre, coeur: fond.composition.coeur, 'domains.json': (livre['domains.json'] ?? []).map((d) => d.id === DOMAINE_A.id ? { ...d, seaModifier: { incantationStormDR: -1, focalisationDR: -1, critFumbleOnTens: true }, castBonus: { compte: { etat: 'en-flammes' }, radiusM: { bonusOf: 'force-mentale' as const }, mod: 10 }, environmentBonus: { environments: ['rural'], mod: 5 } } : d) });
@@ -146,7 +146,7 @@ describe('l’aperçu annonce la cible du jet (#6825)', () => {
     expect(avant.target).toBe(jet);
   });
 
-  it('Vents Tourbillonnants tus : annoncés une fois le dé tombé seulement (LDB 46 l.179-190)', () => {
+  it('Vents Tourbillonnants tus : annoncés une fois le dé tombé seulement (LDB 46 l.179-189)', () => {
     const { w } = auCombat(lanceur(), { vents: { connusDe: [] } });
     const { avant, apres, jet } = apercuEtJet(w, SORT_A, {});
     expect(avant.target).toBe(nue + WARD);
@@ -198,7 +198,7 @@ describe('la Focalisation lit le Domaine et le lieu, comme l’Incantation (LDB 
 
   /** L'étape de Focalisation de `w`, lue à l'écran avant le dé puis une fois le dé tombé. MUTATION : `etapeAnnoncee` rend
    *  `step` (`jetsEnVue.ts`) — rouge. */
-  it('les Vents se disent avant le dé au seul lanceur dont le camp les connaît, et comptent au jet de tous (LDB 46 l.179-190)', () => {
+  it('les Vents se disent avant le dé au seul lanceur dont le camp les connaît, et comptent au jet de tous (LDB 46 l.179-189)', () => {
     const lue = (connusDe: Camp[]) => {
       const { w, sort } = auFeu({ connusDe });
       const etape = etapeDeFocalisation(g, w, sort)!;
@@ -272,7 +272,7 @@ describe('l’estimation est la fréquence des cent dés du jet (#6820)', () => 
     expect(sort.landProb(null), 'Zone d’Effet : aucune aura').toBe(frequence(w, 0, TEMPETE));
   });
 
-  it('`buildAiInput` : les Vents tus restent inconnus, les Vents révélés comptent (LDB 46 l.179-190)', () => {
+  it('`buildAiInput` : les Vents tus restent inconnus, les Vents révélés comptent (LDB 46 l.179-189)', () => {
     const w = lanceur();
     const tus = auTour(w, { vents: { connusDe: [] } });
     expect(tus.sort.landProb(tus.loin)).toBe(frequence(w, 0));
@@ -388,7 +388,7 @@ describe('le DR d’un effet du lanceur entre une fois à chaque jet de magie (C
   });
 });
 
-describe('une incantation réécrite se juge en mer comme son premier jet (MDG 02 l.180)', () => {
+describe('une incantation réécrite se juge en mer comme son premier jet (MDG 02 l.179)', () => {
   /** L'issue au dé `de` du Sort du Domaine A en mer, puis réécrite par `reecrire`. */
   function reecrite(de: number, reecrire: () => void) {
     const { w } = auCombat(lanceur({ kind: 'heros', fortune: 1, resolve: 1, resilience: 1, talents: [{ talentId: 'magie-des-arcanes', spec: DOMAINE_A.id as never, times: 1 }] }), { enMer: true });

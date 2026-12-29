@@ -213,7 +213,7 @@ describe('porteeDuCombattant', () => {
     const { portees } = porteeDuCombattant(c, cat)!;
     expect(portees.filter((p) => p.cle.champ === 'apparence').map((p) => [p.cle.id, p.label, p.point, p.mains])).toEqual([
       [FORME, 'Forme de test', 'main', 2],
-      [FORME, 'Forme de test', RANGEMENT, undefined],
+      [FORME, 'Forme de test', RANGEMENT, 1],
     ]);
     expect(porteeDuCombattant({ ...c, mountId: 'monture-de-test' }, cat)!.portees.find((p) => p.point === 'main')?.mains).toBe(1);
   });

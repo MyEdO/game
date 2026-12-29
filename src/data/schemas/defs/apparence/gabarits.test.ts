@@ -3,20 +3,21 @@ import type { z } from 'zod';
 import { schema } from './gabarits';
 import { schema as schemaRaces } from './raceAppearance';
 import { entreeDe } from '../../catalogue/catalogue';
-import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../../catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, LIVRE_DE_TEST, SOURCE_DE_TEST, type LivreDeTest } from '../../catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../../catalogue/references';
 
 const GABARIT = {
-  id: 'gabarit-de-test', type: 'gabarits', label: 'Carrure de test', maison: 'Figure synthétique.',
+  id: 'gabarit-de-test', type: 'gabarits', label: 'Carrure de test', maison: 'Figure synthétique.', source: SOURCE_DE_TEST,
   sl: 1.13, st: 0.93, legs: 1.09,
 } as const;
 const GABARIT_DE_BASE = {
   ...GABARIT, id: idDeFixtureSousCatalogue('gabarit', 'gabarit-de-base-de-test', undefined, catalogueDeTest({})),
 };
 const LIVRE = {
+  ...LIVRE_DE_TEST,
   'gabarits.json': [GABARIT, GABARIT_DE_BASE],
   'raceAppearance.json': [{
-    id: GABARIT.id, type: 'raceAppearance', label: 'Race de contrôle', maison: 'Figure synthétique.',
+    id: GABARIT.id, type: 'raceAppearance', label: 'Race de contrôle', maison: 'Figure synthétique.', source: SOURCE_DE_TEST,
     gabarit: { id: GABARIT_DE_BASE.id },
   }],
   'garde-robe.json': [
@@ -30,7 +31,7 @@ const SANS_GABARIT = catalogueDeTest({
 });
 
 const avecRace = (champs: Record<string, unknown> = {}) => [{
-  id: 'race-de-test', type: 'raceAppearance', label: 'Race de test', maison: 'Figure synthétique.',
+  id: 'race-de-test', type: 'raceAppearance', label: 'Race de test', maison: 'Figure synthétique.', source: SOURCE_DE_TEST,
   gabarit: { id: GABARIT.id },
   ...champs,
 }];

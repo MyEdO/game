@@ -681,7 +681,7 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 5,
-          "sum": "37df1a9cb0147e1d"
+          "sum": "522afddc1f7b0fa5"
         }
       ]
     },
@@ -1222,7 +1222,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 163,
-      "note": "VDM 12 l.556"
+      "note": "VDM 12 l.554"
     },
     "rangees": [
       {
@@ -1683,7 +1683,7 @@
           "secOcc": 1,
           "b0": 5,
           "b1": 7,
-          "sum": "efe85f140db8b85f"
+          "sum": "cd9f56440dcafcb7"
         }
       ]
     },
@@ -1707,7 +1707,7 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 0,
-          "sum": "274ba0789190a9a7"
+          "sum": "05751e638b1c8334"
         }
       ]
     },
@@ -1731,7 +1731,7 @@
           "secOcc": 1,
           "b0": 4,
           "b1": 4,
-          "sum": "7074b027bf700e6c"
+          "sum": "851ad9b7444d7acc"
         }
       ]
     },
@@ -2147,7 +2147,7 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 3,
-          "sum": "e71471fa83a2bba1"
+          "sum": "4846a819ef66dad2"
         }
       ]
     },
@@ -2691,7 +2691,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 161,
-      "note": "LDB 14 l.75 ; LDB 14 l.79 ; LDB 14 l.85 ; LSS 38 l.43 ; VDM 12 l.556"
+      "note": "LDB 14 l.75 ; LDB 14 l.79 ; LDB 14 l.85 ; LSS 38 l.43 ; VDM 12 l.554"
     },
     "rangees": [
       {
@@ -2750,7 +2750,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 130,
-          "note": "CRB 024 l.31 ; CRB 036 l.160 ; VDM 12 l.556"
+          "note": "CRB 024 l.31 ; CRB 036 l.160 ; VDM 12 l.554"
         },
         "rangees": [
           {
@@ -4794,7 +4794,7 @@
           "finSec": "tableau-des-vents",
           "finSecOcc": 1,
           "b1": 0,
-          "sum": "ac11352b5f25ff6e"
+          "sum": "d924b43e57c4dfcf"
         }
       ]
     },
@@ -4940,7 +4940,7 @@
           "finSec": "ecluses-et-tableau-des-echecs",
           "finSecOcc": 1,
           "b1": 0,
-          "sum": "939405d539728eda"
+          "sum": "9cc25a2e3704a89b"
         }
       ]
     },
@@ -5252,7 +5252,7 @@
           "secOcc": 1,
           "b0": 1,
           "b1": 3,
-          "sum": "960dfbffdd7fbb08"
+          "sum": "7dcaf7fa9edc2497"
         }
       ]
     },
@@ -5283,7 +5283,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 116,
-      "note": "MDG 13 l.641-643"
+      "note": "MDG 13 l.639-641"
     }
   },
   {
@@ -5307,7 +5307,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 134,
-      "note": "MDG 15 l.302-306"
+      "note": "MDG 15 l.301-305"
     },
     "rangees": [
       {
@@ -5345,7 +5345,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 116,
-      "note": "MDG 13 l.651"
+      "note": "MDG 13 l.649"
     }
   },
   {
@@ -6817,7 +6817,7 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 1,
-          "sum": "87d5e25ec45ed57b"
+          "sum": "96d1185fe7b6968e"
         }
       ]
     },
@@ -7503,7 +7503,7 @@
               "secOcc": 1,
               "b0": 0,
               "b1": 12,
-              "sum": "f723ee7d9ae4cfb4"
+              "sum": "80c2011d65c29186"
             },
             {
               "kind": "blocs",
@@ -8356,7 +8356,7 @@
     },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 92,
+      "page": 91,
       "note": "MSRC 16 l.13 (Exposition) et l.49 (conséquence de l’échec)"
     }
   },
@@ -8811,7 +8811,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 99,
-      "note": "ZI 13 l.314-316"
+      "note": "ZI 13 l.312-314"
     }
   },
   {
@@ -8890,7 +8890,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 154,
+      "page": 153,
       "note": "LDB 12 l.155-160"
     }
   },
@@ -9468,7 +9468,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 130,
-      "note": "MDG 15 l.129"
+      "note": "MDG 15 l.128"
     }
   },
   {
@@ -10637,7 +10637,7 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 2,
-          "sum": "cb9b86a067398f95"
+          "sum": "04f3a960a5dd51e5"
         }
       ]
     },
@@ -12903,7 +12903,7 @@
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 126,
-      "note": "DSLF 118 l.66"
+      "note": "DSLF 118 l.65"
     },
     "maison": "Au tour de campagne d’un jeu qui le demande, une bande suit une proie qu’elle voit, ou dont elle foule le dernier lieu connu, là où celle-ci va cette semaine, et y arrive après elle. Le meilleur pisteur jette ; la proie ne s’y oppose, par son membre le moins discret, que si elle voyait la bande au départ. Piste perdue, la bande reste où elle est (MyEdO/game#7875).",
     "tests": [
@@ -12913,7 +12913,7 @@
         "source": {
           "book": "deft-steps-light-fingers",
           "page": 126,
-          "note": "DSLF 118 l.66"
+          "note": "DSLF 118 l.65"
         },
         "test": {
           "skill": {
@@ -12928,7 +12928,7 @@
         "source": {
           "book": "deft-steps-light-fingers",
           "page": 126,
-          "note": "DSLF 118 l.66"
+          "note": "DSLF 118 l.65"
         },
         "maison": "Le livre oppose la Discrétion (Rurale) ; la spécialité est celle des rues dans un jeu de ville. Valeur d’adaptation MyEdO/game#7875.",
         "test": {
@@ -13493,7 +13493,7 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 0,
-          "sum": "e4deb0244e57515d"
+          "sum": "c8899998f20a6073"
         }
       ]
     },
@@ -13524,7 +13524,7 @@
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 120,
-      "note": "DSLF 114 l.38"
+      "note": "DSLF 114 l.37"
     }
   },
   {
@@ -13548,7 +13548,7 @@
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 120,
-      "note": "DSLF 114 l.54"
+      "note": "DSLF 114 l.53"
     }
   },
   {
@@ -13572,7 +13572,7 @@
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 120,
-      "note": "DSLF 114 l.46"
+      "note": "DSLF 114 l.45"
     }
   },
   {
@@ -13596,7 +13596,7 @@
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 121,
-      "note": "DSLF 114 l.64"
+      "note": "DSLF 114 l.63"
     }
   },
   {
@@ -13620,7 +13620,7 @@
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 125,
-      "note": "DSLF 118 l.47"
+      "note": "DSLF 118 l.46"
     }
   },
   {
@@ -13911,7 +13911,7 @@
       {
         "book": "zoo-imperial",
         "page": 115,
-        "note": "ZI 13 l.879",
+        "note": "ZI 13 l.877",
         "quote": "Pour créer un objet magique, un Personnage doit posséder la Compétence Savoir (Magick) et le Talent Magie des Arcanes (Domaine)."
       }
     ],
@@ -14022,7 +14022,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 103,
-      "note": "ZI 13 l.448-469"
+      "note": "ZI 13 l.446-467"
     },
     "maison": "Le Métier (Poisons) du Maître Herboriste (LDB 08 l.3610) est celui que le Zoo impérial nomme Métier (Empoisonneur). Une préparation à plusieurs formes se fait par la meilleure voie de son préparateur. Les durées se comptent au calendrier impérial : une année de 400 jours, un mois de 33, une semaine de 8. Une préparation crue se garde deux jours, le plus long que donne le livre. Un objet acheté tout fait ne porte pas de date.",
     "preparations": {
@@ -14216,7 +14216,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 220,
-      "note": "LDB 40 l.100, l.29, l.50"
+      "note": "LDB 40 l.97, l.29, l.50"
     },
     "actesDeFoi": {
       "commandement": {
@@ -14239,7 +14239,7 @@
         "jours": 1
       }
     },
-    "maison": "Le livre laisse au MJ la cadence des actes d’un culte (LDB 40 l.29, l.100). Valeurs maison : un même commandement enfreint ne pèse qu’une fois par jour ; les actes de pénitence d’un culte ne valent, tous ensemble, qu’une Pénitence par semaine ; la donation importante à son culte (LDB 40 l.50) en est un pour tout dieu ; et une Pénitence fait avancer tous les châtiments dus à la fois (LDB 40 l.85-86). Hors combat, le geste qu’un Test de Conscience raté refuse reste fermé un jour (LDB 41 l.76)."
+    "maison": "Le livre laisse au MJ la cadence des actes d’un culte (LDB 40 l.29, l.97). Valeurs maison : un même commandement enfreint ne pèse qu’une fois par jour ; les actes de pénitence d’un culte ne valent, tous ensemble, qu’une Pénitence par semaine ; la donation importante à son culte (LDB 40 l.50) en est un pour tout dieu ; et une Pénitence fait avancer tous les châtiments dus à la fois (LDB 40 l.82-83). Hors combat, le geste qu’un Test de Conscience raté refuse reste fermé un jour (LDB 41 l.76)."
   },
   {
     "id": "legitime-defense",
@@ -16013,7 +16013,7 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 2,
-          "sum": "3fb89c8c58179da7"
+          "sum": "0c3f5a912a54e17a"
         }
       ]
     },
@@ -16102,7 +16102,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 112,
-      "note": "MDG 13 l.473, l.483-491"
+      "note": "MDG 13 l.471, l.481-489"
     }
   },
   {

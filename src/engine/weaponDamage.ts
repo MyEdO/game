@@ -155,7 +155,7 @@ export interface WeaponContext {
   auContact?: boolean;
   /** ADE II 08 l.249 */
   improvised?: boolean;
-  /** ADE II 02 l.720 ; #476 */
+  /** ADE II 02 l.717 ; #476 */
   harpoonRopeCut?: boolean;
   /** AA 08 l.190, l.314, l.343 */
   maniement?: ManiementRetenu;
@@ -226,7 +226,7 @@ function sEmploieImprovisee(w: Weapon, ctx: WeaponContext | undefined, cat: Cata
 }
 
 /** L'arme employée `arme` dans le contexte `ctx`, et ce que son porteur en change. LDB 62 l.58/135/139/147/176/184/188 ;
- *  AA 08 l.190 ; AA 08 l.212 ; AA 08 l.314 ; AA 08 l.343 ; ADE II 02 l.720 ; AA 10 l.148 ; ZI 13 l.193 ; CRB 086 l.19 ; CRB 086 l.23 ; CRB 086 l.27 ; CRB 086 l.31 ;
+ *  AA 08 l.190 ; AA 08 l.212 ; AA 08 l.314 ; AA 08 l.343 ; ADE II 02 l.717 ; AA 10 l.148 ; ZI 13 l.193 ; CRB 086 l.19 ; CRB 086 l.23 ; CRB 086 l.27 ; CRB 086 l.31 ;
  *  CRB 021 l.302, l.640 ; EER 010 l.539 ; EER 010 l.579 ; EER 093 l.33 ; DPG 21 l.179 */
 export function effectiveWeapon(arme: Weapon, ctx: WeaponContext | undefined, cat: Catalogue = catalogueDuProcessus()): Weapon {
   const employee = armeEmployee(arme, ctx, cat);
@@ -250,7 +250,7 @@ function armeEmployee(arme: Weapon, ctx: WeaponContext | undefined, cat: Catalog
     : servie;
   if (sEmploieImprovisee(w, ctx, cat)) return { arme: improvisedProfile(w, undefined, cat), improvisee: true };
   const enMain = (a: Weapon) => ({ arme: a, improvisee: false });
-  // ADE II 02 l.720
+  // ADE II 02 l.717
   if (ctx?.harpoonRopeCut) return enMain({ ...w, range: 60, qualities: w.qualities.filter((q) => q.id !== 'immobilisante') });
   // AA 08 l.190 ; AA 08 l.314 ; AA 08 l.343
   const manie = armeSousLaConsequence(w, ctx?.maniement);

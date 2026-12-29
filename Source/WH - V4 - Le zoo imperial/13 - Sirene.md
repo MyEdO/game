@@ -281,11 +281,10 @@ Le coût de base des pièces de monstres brutes est déterminé par la rareté e
 
 L'unité de mesure de base est 1 point d'Encombrement. On considère que les parties de créature plus légères comptent tout de même pour 1 Enc, car elles doivent sûrement être manipulées avec précaution.
 
-| COÛT DE BASE POUR 1<br>ENC<br>DE PIÈCES DE CRÉATURE BRUTES |         |      |          |        |  |
-|------------------------------------------------------------|---------|------|----------|--------|--|
-| Commune                                                    | Limitée | Rare | Exotique | Unique |  |
-| 80 sc                                                      | 10 /-   | 1 CO | 3 CO     | 5+ CO  |  |
-|                                                            |         |      |          |        |  |
+| COÛT DE BASE POUR 1<br>ENC<br>DE PIÈCES DE CRÉATURE BRUTES |         |      |          |        |
+|------------------------------------------------------------|---------|------|----------|--------|
+| Commune                                                    | Limitée | Rare | Exotique | Unique |
+| 80 sc                                                      | 10 /-   | 1 CO | 3 CO     | 5+ CO  |
 
 #### **Dangerosité**
 
@@ -293,11 +292,10 @@ Certains monstres sont si redoutables que les chasseurs sont en droit d'exiger u
 
 Multipliez le coût de base par point d'Encombrement par le nombre donné ci-dessous pour déterminer le prix final pour chaque morceau de créature.
 
-| MULTIPLICATEUR DE DANGEROSITÉ<br>DE CRÉATURE |             |           |          |  |
-|----------------------------------------------|-------------|-----------|----------|--|
-| Inoffensive                                  | Inquiétante | Menaçante | Mortelle |  |
-| x 0,5                                        | x 1         | X 2       | X 3      |  |
-|                                              |             |           |          |  |
+| MULTIPLICATEUR DE DANGEROSITÉ<br>DE CRÉATURE |             |           |          |
+|----------------------------------------------|-------------|-----------|----------|
+| Inoffensive                                  | Inquiétante | Menaçante | Mortelle |
+| x 0,5                                        | x 1         | X 2       | X 3      |
 
 ### **Quantité exploitable**
 
@@ -400,10 +398,10 @@ Il est bien plus difficile de conserver les organes réputés pour leur venin ou
 
 **Pourri** : les pièces sont rances et viciées. Seules les parties Exotiques et Uniques ont encore de la valeur lorsqu'elles sont pourries. Les parties non conservées deviennent Pourries en 5 jours. Après 7 jours, les parties Pourries n'ont plus aucune valeur et se transforment en un amas de viande impure et infestée de larves.
 
-| MODIFICATEUR DE PRIX |          |          |                             |  |
-|----------------------|----------|----------|-----------------------------|--|
-| Frais                | Conservé | Faisandé | Pourri                      |  |
-| X 2                  | Standard | Moitié   | 1/8 (Exotique<br>seulement) |  |
+| MODIFICATEUR DE PRIX |          |          |                             |
+|----------------------|----------|----------|-----------------------------|
+| Frais                | Conservé | Faisandé | Pourri                      |
+| X 2                  | Standard | Moitié   | 1/8 (Exotique<br>seulement) |
 
 **Remarque** : les sorciers peuvent utiliser le sort *Conservation* pour maintenir indéfiniment 1 à 2 points d'Encombrement de parties à l'État *Conservé*. Si un sorcier mal avisé tentait de préserver ainsi davantage de pièces, cela provoquerait des perturbations dans les Vents de Magie et la probable disparition des propriétés ésotériques qui font l'intérêt de ces produits pour la plupart des acheteurs.
 
@@ -721,34 +719,34 @@ Le sang de la mer est un des « remèdes » les plus tristement célèbres du Vi
 
 #### **Poisons, antidotes et concoctions**
 
-| Article                              | Coût       | Disponibilité | Formes             |  |  |
-|--------------------------------------|------------|---------------|--------------------|--|--|
-| POISONS                              |            |               |                    |  |  |
-| Baiser de la<br>vouivre              | 12 CO      | Exotique      | Onguent            |  |  |
-| Boursoufleur                         | 3 CO       | Rare          | Potion,<br>onguent |  |  |
-| Long sommeil                         | 3 CO       | Rare          | Potion             |  |  |
-| Sibilance                            | 1 CO 10 /- | Rare          | Potion             |  |  |
-|                                      |            | ANTIDOTES     |                    |  |  |
-| Potion à deux<br>têtes               | 4 CO 10 /- | Exotique      | Potion,<br>onguent |  |  |
-| Remède de<br>Lurek                   | 1 CO       | Limitée       | Potion             |  |  |
-| Solvant à<br>bézoard                 | 10 /-      | Limitée       | Potion             |  |  |
-|                                      |            | CONCOCTIONS   |                    |  |  |
-| Acide de troll                       | 3 CO       | Rare          | Potion             |  |  |
-| Bouclier de la<br>forge              | 18 CO      | Rare          | Onguent            |  |  |
-| Camouflarbre                         | 3 CO       | Rare          | Onguent            |  |  |
-| Dernier<br>souffle                   | 15 CO      | Exotique      | Potion             |  |  |
-| Esprit clair                         | 3 CO       | Rare          | Potion             |  |  |
-| Feu de<br>Carroburg                  | 1 CO 10 /- | Rare          | Potion             |  |  |
-| Feu liquide                          | 6 CO       | Rare          | Potion             |  |  |
-| Fléau de la<br>sorcière              | 36 CO      | Rare          | Potion             |  |  |
-| Furie du<br>preyton                  | 9 CO       | Rare          | Potion,<br>onguent |  |  |
-| Liqueur de<br>serpent du<br>prophète | 4 CO 10 /- | Rare          | Potion,<br>onguent |  |  |
-| Malveillance                         | 27 CO      | Rare          | Potion             |  |  |
-| Poudre de<br>veine                   | 1 CO       | Rare          | Potion,<br>onguent |  |  |
-| Protection du<br>cerf                | 3 CO       | Rare          | Potion             |  |  |
-| Razorflamme                          | 1 CO 10 /- | Rare          | Potion,<br>onguent |  |  |
-| Sang-douleur                         | 1 CO       | Rare          | Potion             |  |  |
-| Sang de la mer                       | 18 CO      | Rare          | Potion             |  |  |
+| Article                              | Coût       | Disponibilité | Formes             |
+|--------------------------------------|------------|---------------|--------------------|
+| POISONS                              |            |               |                    |
+| Baiser de la<br>vouivre              | 12 CO      | Exotique      | Onguent            |
+| Boursoufleur                         | 3 CO       | Rare          | Potion,<br>onguent |
+| Long sommeil                         | 3 CO       | Rare          | Potion             |
+| Sibilance                            | 1 CO 10 /- | Rare          | Potion             |
+|                                      |            | ANTIDOTES     |                    |
+| Potion à deux<br>têtes               | 4 CO 10 /- | Exotique      | Potion,<br>onguent |
+| Remède de<br>Lurek                   | 1 CO       | Limitée       | Potion             |
+| Solvant à<br>bézoard                 | 10 /-      | Limitée       | Potion             |
+|                                      |            | CONCOCTIONS   |                    |
+| Acide de troll                       | 3 CO       | Rare          | Potion             |
+| Bouclier de la<br>forge              | 18 CO      | Rare          | Onguent            |
+| Camouflarbre                         | 3 CO       | Rare          | Onguent            |
+| Dernier<br>souffle                   | 15 CO      | Exotique      | Potion             |
+| Esprit clair                         | 3 CO       | Rare          | Potion             |
+| Feu de<br>Carroburg                  | 1 CO 10 /- | Rare          | Potion             |
+| Feu liquide                          | 6 CO       | Rare          | Potion             |
+| Fléau de la<br>sorcière              | 36 CO      | Rare          | Potion             |
+| Furie du<br>preyton                  | 9 CO       | Rare          | Potion,<br>onguent |
+| Liqueur de<br>serpent du<br>prophète | 4 CO 10 /- | Rare          | Potion,<br>onguent |
+| Malveillance                         | 27 CO      | Rare          | Potion             |
+| Poudre de<br>veine                   | 1 CO       | Rare          | Potion,<br>onguent |
+| Protection du<br>cerf                | 3 CO       | Rare          | Potion             |
+| Razorflamme                          | 1 CO 10 /- | Rare          | Potion,<br>onguent |
+| Sang-douleur                         | 1 CO       | Rare          | Potion             |
+| Sang de la mer                       | 18 CO      | Rare          | Potion             |
 
 <span id="page-114-0" data-folio="112"></span>
 ### **Armes et armures**
@@ -847,17 +845,17 @@ La substance utilisée par les trégaras pour réparer leur coquille est conserv
 
 #### PRIX DES ARMES ET MUNITIONS
 
-| Objet                             | Coût          | Type                 | Disponibilité |  |  |  |
-|-----------------------------------|---------------|----------------------|---------------|--|--|--|
-| ARMES                             |               |                      |               |  |  |  |
-| Dague funeste                     | 8 CO          | Dague                | Exotique      |  |  |  |
-| Lame à poignée<br>en bois de cerf | 6 CO          | Arme<br>simple       | Rare          |  |  |  |
-| Surin de l'aigle                  | 8 CO          | Dague                | Rare          |  |  |  |
-| Trempe au sang de<br>dragon       | 20 CO/<br>Enc | Spécial              | Exotique      |  |  |  |
-| MUNITIONS                         |               |                      |               |  |  |  |
-| Empennage de<br>griffon (12)      | 1 CO          | Flèches/<br>carreaux | Rare          |  |  |  |
-| Pointes barbelées<br>(12)         | 3 CO          | Flèches/<br>carreaux | Rare          |  |  |  |
-| Sève de trégara (6)               | 4 CO          | Flèches/<br>carreaux | Rare          |  |  |  |
+| Objet                             | Coût          | Type                 | Disponibilité |
+|-----------------------------------|---------------|----------------------|---------------|
+| ARMES                             |               |                      |               |
+| Dague funeste                     | 8 CO          | Dague                | Exotique      |
+| Lame à poignée<br>en bois de cerf | 6 CO          | Arme<br>simple       | Rare          |
+| Surin de l'aigle                  | 8 CO          | Dague                | Rare          |
+| Trempe au sang de<br>dragon       | 20 CO/<br>Enc | Spécial              | Exotique      |
+| MUNITIONS                         |               |                      |               |
+| Empennage de<br>griffon (12)      | 1 CO          | Flèches/<br>carreaux | Rare          |
+| Pointes barbelées<br>(12)         | 3 CO          | Flèches/<br>carreaux | Rare          |
+| Sève de trégara (6)               | 4 CO          | Flèches/<br>carreaux | Rare          |
 
 <span id="page-117-0" data-folio="115"></span>
 ### **Objets magiques**

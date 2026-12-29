@@ -290,7 +290,7 @@ export const nullifieUnType = (m: Mesurage): number => PART_DUNE_GARDE * m.round
 export const voirDansLeNoir = (m: Mesurage): number => (m.dansLeNoir() ? PART_DUNE_GARDE * m.rounds * m.coup(m.sujet, m.adverse) : 0);
 
 /** Le Trait psychologique que l'op donne envers la personne choisie : un ami du sujet quand l'auteur lui est hostile, qui prend
- *  sa part de ses coups s'il n'y résiste pas ; sinon l'adverse. VDM 10 l.326-327 */
+ *  sa part de ses coups s'il n'y résiste pas ; sinon l'adverse. VDM 10 l.325-326 */
 function enversLaPersonneChoisie(op: OpDe<'grantPsychTrait'>, m: Mesurage): number | GameOp {
   const { envers: _envers, resistanceSiAmis: resistance, ...trait } = op;
   if (!effectivelyHostile(m.auteur, m.sujet)) return { ...trait, target: refDeCible(ciblePsy.individu(m.adverse.id)) };

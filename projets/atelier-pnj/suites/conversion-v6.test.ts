@@ -45,3 +45,17 @@ it('un personnage gardé par la version 5 se lit aux noms du jour, et ce que la 
   expect([lu.pnj.length, lu.rencontres.length, lu.refus]).toEqual([2, 1, []]);
   expect(lireLeDocument(ecrireLeDocument(lu.pnj, lu.rencontres))).toEqual(lu);
 });
+
+it('la mort prédite que les versions 6 et 7 ont écrite en spécialisation se lit au Talent, et la version du jour la garde (MyEdO/game#1621)', () => {
+  const lire = (brut: unknown) => {
+    const lu = lireLeBrut(brut);
+    if ('erreur' in lu) throw new Error(lu.erreur);
+    return lu;
+  };
+  const [garde] = lire(v6).pnj;
+  const heros = { ...garde.entite.heros!, talents: garde.entite.heros!.talents.map((t) => (t.id === 'destinee' ? { ...t, spec: 'Un pont brisé' } : t)) };
+  const lu = lire({ format: v6.format, version: 7, pnj: [{ ...garde, entite: { ...garde.entite, heros } }], rencontres: [] });
+  expect(lu.refus).toEqual([]);
+  expect(lu.pnj[0].entite.heros?.talents.find((t) => t.id === 'destinee')).toEqual({ id: 'destinee', times: 1, prediction: 'Un pont brisé' });
+  expect(lireLeDocument(ecrireLeDocument(lu.pnj, []))).toEqual(lu);
+});

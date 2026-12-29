@@ -424,20 +424,19 @@ Quoi qu'ils décident de faire, ils connaissent désormais l'**Ennemi dans l'Omb
 
 Le Grand Georges a la cinquantaine, mesure environ 1,85 m, et porte une barbe blanche comme la neige. Il vit seul avec ses deux chiens, et au cours de ces trois dernières années, il n'a pas prononcé grand-chose que « *Eh* ! » quand un idiot est venu fourrer son nez dans son entrepôt alors qu'il n'aurait pas dû.
 
-| GEORGES HANDELSSON - GARDE HUMAIN (ARGENT 2) |    |    |    |    |    |    |     |     |    |     |    |  |  |  |
-|----------------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| M                                            | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-| 4                                            | 55 | 35 | 58 | 48 | 59 | 55 | 30  | 34  | 50 | 40  | 18 |  |  |  |
+| GEORGES HANDELSSON - GARDE HUMAIN (ARGENT 2) |    |    |    |    |    |    |     |     |    |     |    |
+|----------------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| M                                            | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4                                            | 55 | 35 | 58 | 48 | 59 | 55 | 30  | 34  | 50 | 40  | 18 |
 
 **Compétences :** Dressage (Chien), 75Soins aux animaux 54
 
 **Traits :** Arme (Épée) +9, Armure 1, Préjugé (Quiconque se trouve dans son bon sang d'entrepôt !)
 
-|   | KADEN & WRENCH - BERGERS D'ULZHAMMER |    |    |    |    |    |     |     |    |     |   |  |  |  |  |
-|---|--------------------------------------|----|----|----|----|----|-----|-----|----|-----|---|--|--|--|--|
-| M | CC                                   | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B |  |  |  |  |
-| 6 | 45                                   | -  | 35 | 30 | 45 | 45 | -   | 15  | 35 | 5   | 9 |  |  |  |  |
-|   |                                      |    |    |    |    |    |     |     |    |     |   |  |  |  |  |
+|   | KADEN & WRENCH - BERGERS D'ULZHAMMER |    |    |    |    |    |     |     |    |     |   |
+|---|--------------------------------------|----|----|----|----|----|-----|-----|----|-----|---|
+| M | CC                                   | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B |
+| 6 | 45                                   | -  | 35 | 30 | 45 | 45 | -   | 15  | 35 | 5   | 9 |
 
 **Traits :** Arme +6, Armure (Peau) 1, Bestial, Dressé (Dompté, Garder), Foulée, Morsure +6, Nerveux, Pisteur, Taille (Petit), Vision nocturne **Possessions :** colliers à pointes,
 
@@ -448,24 +447,24 @@ mauvais caractère
 Bien qu'il s'agisse du premier chapitre où les Personnages sont confrontés au Guet, il est possible qu'ils aient rencontrés la fine fleur de Bögenhafen plus tôt. Les patrouilles en ville se composent en général d'un sergent, accompagné de trois gardes et d'une recrue. En comparaison, pendant la Schaffenfest, les patrouilles sont généralement composées d'un garde accompagné de trois recrues fraîchement engagées pour prêter main forte sur le champ de foire.
 
 <span id="page-111-0" data-folio="112"></span>
-| RECRUES DU GUET                                                    |    |    |    |    |    |    |    |    |    |    |    |  |  |  |
-|--------------------------------------------------------------------|----|----|----|----|----|----|----|----|----|----|----|--|--|--|
-| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc<br>B |    |    |    |    |    |    |    |    |    |    |    |  |  |  |
-| 4                                                                  | 40 | 30 | 35 | 30 | 30 | 30 | 30 | 30 | 30 | 35 | 12 |  |  |  |
+| RECRUES DU GUET                                                    |    |    |    |    |    |    |    |    |    |    |    |
+|--------------------------------------------------------------------|----|----|----|----|----|----|----|----|----|----|----|
+| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc<br>B |    |    |    |    |    |    |    |    |    |    |    |
+| 4                                                                  | 40 | 30 | 35 | 30 | 30 | 30 | 30 | 30 | 30 | 35 | 12 |
 
 **Traits :** Arme +7, Armure 1
 
-|                                                               | SOLDAT DU GUET - MILICIEN HUMAIN |    |    |    |    |    |    |    |    |    |    |  |  |  |
-|---------------------------------------------------------------|----------------------------------|----|----|----|----|----|----|----|----|----|----|--|--|--|
-| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc |                                  |    |    |    |    |    |    |    |    |    | B  |  |  |  |
-| 4                                                             | 50                               | 40 | 40 | 30 | 30 | 30 | 30 | 30 | 35 | 45 | 16 |  |  |  |
+|                                                               | SOLDAT DU GUET - MILICIEN HUMAIN |    |    |    |    |    |    |    |    |    |    |
+|---------------------------------------------------------------|----------------------------------|----|----|----|----|----|----|----|----|----|----|
+| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc |                                  |    |    |    |    |    |    |    |    |    | B  |
+| 4                                                             | 50                               | 40 | 40 | 30 | 30 | 30 | 30 | 30 | 35 | 45 | 16 |
 
 **Traits :** Arme +8, Armure 2, Dur à cuire, Préjugé (les criminels)
 
-|   | SERGENTS DU GUET |    |    |    |    |    |     |     |    |     |    |  |  |  |
-|---|------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| M | CC               | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-| 4 | 60               | 30 | 45 | 35 | 40 | 30 | 30  | 35  | 45 | 55  | 20 |  |  |  |
+|   | SERGENTS DU GUET |    |    |    |    |    |     |     |    |     |    |
+|---|------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC               | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 60               | 30 | 45 | 35 | 40 | 30 | 30  | 35  | 45 | 55  | 20 |
 
 **Traits :** Arme +8, Armure 3, Dur à cuire 2, Préjugé (Ceux qui désobéissent)
 
@@ -483,9 +482,9 @@ Son implication dans la pratique de l'art sombre de la démonologie a eu un prof
 
 #### JOHANNES TEUGEN - DÉMONISTE ET PRINCE MARCHAND HUMAIN (OR 3)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| 4 | 45 | 47 | 42 | 40 | 58 | 47 | 39  | 59  | 60 | 51  | 18 |  |  |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 45 | 47 | 42 | 40 | 58 | 47 | 39  | 59  | 60 | 51  | 18 |
 
 **Compétences :** Art (Dramaturgie) 64, Charme 66, Conduite d'attelage 52, Corps à corps (Base) 55, Divertissement (Comédie) 61, Évaluation 79, Focalisation (*Dhar*) 80, Intuition 73, Langue (Arabien 64, Classique 69, Guilde 79, Magick 74), Marchandage 71, Métier (Brasseur) 44, Pari 64, Ragot 56, Résistance à l'alcool 55, Savoir (Astronomie 69, Chimie 64, Démonologie 74, Herbes 64, Histoire 69, Magie 74, Métallurgie 64, Nécromancie 64, Philosophie 69, Runes 64), Signes secrets (Culte) 64, Soins aux animaux 64
 
@@ -514,9 +513,8 @@ En dehors de chez lui, Teugen est toujours accompagné d'au moins deux gardes du
 
 Teugen a rencontré Gideon pour la première fois il y a huit ans, à Nuln. Gideon a reçu pour instruction de la part de son maître, un démon majeur de Tzeentch ayant des plans à long terme pour l'Empire, de faire un pacte avec Teugen. En échange de son âme, Gideon devait lui accorder richesse et prospérité pendant sept ans.
 
-|  |  |  |  | SHERU-TAR GEE'TARU - HÉRAUT DE TZEENTCH |  |
-|--|--|--|--|-----------------------------------------|--|
-|  |  |  |  |                                         |  |
+| SHERU-TAR GEE'TARU - HÉRAUT DE TZEENTCH |
+|-----------------------------------------|
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
@@ -559,17 +557,17 @@ De plus, si vous avez à votre disposition le Compagnon pour l'Ennemi dans l'Omb
 
 #### HORREUR ROSE DE TZEENTCH
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| 4 | 49 | 39 | 49 | 39 | 69 | 59 | 49  | 49  | 69 | 19  | 17 |  |  |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 49 | 39 | 49 | 39 | 69 | 59 | 49  | 49  | 69 | 19  | 17 |
 
 **Traits :** Arme (Griffes) +8, Corruption (Modérée), Dédoublement , Démoniaque 8+, Peur 2
 
 #### HORREUR BLEUE DE TZEENTCH
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|---|--|
-| 4 | 29 | 39 | 39 | 29 | 29 | 29 | 29  | 29  | 29 | 9   | 9 |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B |
+|---|----|----|----|----|----|----|-----|-----|----|-----|---|
+| 4 | 29 | 39 | 39 | 29 | 29 | 29 | 29  | 29  | 29 | 9   | 9 |
 
 **Traits :** Arme (Griffes) +6, Corruption (Modérée), Démoniaque 9+, Peur 1
 

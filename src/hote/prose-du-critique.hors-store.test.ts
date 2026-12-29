@@ -74,7 +74,7 @@ describe('la prose d’une rangée de Critique : l’hôte la lit dans la donné
     expect(log.map(redigerSansRattache).filter((texte) => texte === prose), 'le journal ne recopie pas la prose').toEqual([]);
   });
 
-  // MDG 13 l.664
+  // MDG 13 l.662
   it('navire : la rangée tirée dit sa prose dans la fenêtre de son étape ; le journal ne la recopie pas', () => {
     const { H } = enPlace();
     const coque = { ...garanti(vehicleCombatant(findVehicleById('cogue')!), 'cogue', 'coque'), crewIds: [H.id], pos: H.pos };

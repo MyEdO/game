@@ -22,7 +22,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 115,
-      "note": "EDOC 16 l.549"
+      "note": "EDOC 16 l.540"
     },
     "species": {
       "id": "halflings"
@@ -224,7 +224,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 117,
-      "note": "EDOC 16 l.704"
+      "note": "EDOC 16 l.683"
     },
     "species": {
       "id": "humains-reiklander"
@@ -425,7 +425,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 119,
-      "note": "EDOC 16 l.855"
+      "note": "EDOC 16 l.824"
     },
     "species": {
       "id": "humains-reiklander"
@@ -588,7 +588,7 @@
         }
       }
     },
-    "maison": "Un composant pour la « Besace contenant des ingrédients de sorts » (EDOC 16 l.794) : Wanda ne connaît que de la Magie mineure, sans composant (arbitrage du 2026-11-16) ; le composant attend le premier Sort d'Arcane qu'elle apprend. Valeur d'adaptation du ticket #4132 (https://github.com/MyEdO/game/issues/4132)."
+    "maison": "Un composant pour la « Besace contenant des ingrédients de sorts » (EDOC 16 l.769) : Wanda ne connaît que de la Magie mineure, sans composant (arbitrage du 2026-11-16) ; le composant attend le premier Sort d'Arcane qu'elle apprend. Valeur d'adaptation du ticket #4132 (https://github.com/MyEdO/game/issues/4132)."
   },
   {
     "id": "johann-dassbut",
@@ -613,7 +613,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 121,
-      "note": "EDOC 16 l.1012"
+      "note": "EDOC 16 l.971"
     },
     "species": {
       "id": "humains-reiklander"
@@ -785,7 +785,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 123,
-      "note": "EDOC 16 l.1167"
+      "note": "EDOC 16 l.1119"
     },
     "species": {
       "id": "elfes-sylvains"
@@ -982,7 +982,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 125,
-      "note": "EDOC 16 l.1315"
+      "note": "EDOC 16 l.1263"
     },
     "species": {
       "id": "humains-reiklander"
@@ -1176,7 +1176,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 127,
-      "note": "MSRC 19 l.635"
+      "note": "MSRC 19 l.610"
     },
     "species": {
       "id": "humains-reiklander"
@@ -1805,7 +1805,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 123,
-      "note": "ZI 14 l.180"
+      "note": "ZI 14 l.174"
     },
     "species": {
       "id": "humains-reiklander"
@@ -2019,7 +2019,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 125,
-      "note": "ZI 14 l.359"
+      "note": "ZI 14 l.345"
     },
     "species": {
       "id": "nains"
@@ -2243,7 +2243,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 127,
-      "note": "ZI 14 l.490"
+      "note": "ZI 14 l.474"
     },
     "species": {
       "id": "elfes-sylvains"
@@ -2452,7 +2452,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 129,
-      "note": "ZI 14 l.666"
+      "note": "ZI 14 l.644"
     },
     "species": {
       "id": "humains-reiklander"
@@ -2663,7 +2663,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 131,
-      "note": "ZI 14 l.817"
+      "note": "ZI 14 l.788"
     },
     "species": {
       "id": "humains-reiklander"
@@ -2849,7 +2849,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 133,
-      "note": "ZI 14 l.974"
+      "note": "ZI 14 l.936"
     },
     "species": {
       "id": "humains-reiklander"

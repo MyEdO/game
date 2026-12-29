@@ -14,8 +14,10 @@ export interface PoseDeFigure { x: number; pied: number; hauteur: number; loin?:
 export const figureEnScene = (combattant: string, { x, pied, hauteur, loin, versLaGauche = false, rang }: PoseDeFigure, d: Pick<DessinsDeLHote, 'figurine'>): string =>
   `<div class="fig${loin ? ' loin' : ''}" style="left:${x}px;bottom:${pied}px;height:${hauteur}px${rang === undefined ? '' : `;z-index:${rang}`}" data-primitive="figureEnScene">${d.figurine?.(combattant, versLaGauche) ?? ''}</div>`;
 
+/** Les portraits que porte l'entité `e`. */
+export const portraitsDe = (e: Entite): Portrait[] => e.elements.filter((x): x is Portrait => x.type === 'portrait');
 /** Les combattants que montre l'entité `e`. */
-export const figuresDe = (e: Entite): string[] => e.elements.filter((x): x is Portrait => x.type === 'portrait').map((p) => p.combattant);
+export const figuresDe = (e: Entite): string[] => portraitsDe(e).map((p) => p.combattant);
 
 /** Le texte de la ligne `id` de l'entité `e`, vide sans elle. */
 export const texteDeLaLigne = (e: Entite, id: string): string => esc(e.elements.find((x): x is Ligne => x.type === 'ligne' && x.id === id)?.texte ?? '');

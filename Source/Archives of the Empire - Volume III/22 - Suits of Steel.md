@@ -10,13 +10,13 @@ During the course of their adventures Characters are more likely to come across 
 
 Whenever a piece of armour is acquired by a Character for whom it was not made, the GM may decide that any given piece of armour will or will not fit (if it was made for a different Species, or a person with a much larger or smaller frame, for example). If it is uncertain whether or not a particular piece might suit a Character, roll on the following table:
 
-| D10 Roll | Leather & Soft Kit | Brigandine and Chainmail | Plate        |  |  |
-|----------|--------------------------|--------------------------------|--------------|--|--|
-| 1-2      | Suitable Fit          | Suitable Fit                   | Suitable Fit |  |  |
-| 3-4      | Suitable Fit          | Suitable Fit                   | Poor Fit     |  |  |
-| 5-6      | Suitable Fit          | Poor Fit                       | Poor Fit     |  |  |
-| 7-8      | Poor Fit                 | Poor Fit                       | Won't Fit    |  |  |
-| 9-10     | Won't Fit             | Won't Fit                      | Won't Fit    |  |  |
+| D10 Roll | Leather & Soft Kit | Brigandine and Chainmail | Plate        |
+|----------|--------------------------|--------------------------------|--------------|
+| 1-2      | Suitable Fit          | Suitable Fit                   | Suitable Fit |
+| 3-4      | Suitable Fit          | Suitable Fit                   | Poor Fit     |
+| 5-6      | Suitable Fit          | Poor Fit                       | Poor Fit     |
+| 7-8      | Poor Fit                 | Poor Fit                       | Won't Fit    |
+| 9-10     | Won't Fit             | Won't Fit                      | Won't Fit    |
 
 ### **Suitable Fit**
 

@@ -27,7 +27,7 @@ import { EVENEMENT_DE_PORT } from './tirages';
 
 // ── Événements de PORT (ch.15 l.127-129 + l.239-263) ─────────────────────────────────────────────
 
-/** Permission de faire RELÂCHE À TERRE en attente de CHOIX joueur (MDG 15 l.245), posée à l'accostage
+/** Permission de faire RELÂCHE À TERRE en attente de CHOIX joueur (MDG 15 l.244), posée à l'accostage
  *  AVANT le tirage de l'événement de port — `trancherLaRelache` tranche puis enchaîne l'accostage
  *  (`finalizePortArrivalTo`) au lieu `to`. */
 export interface PendingShoreLeave {
@@ -36,7 +36,7 @@ export interface PendingShoreLeave {
 
 /** ÉVÉNEMENT DE PORT de l'escale, à son heure : sans objet si le navire a quitté le port. `relache` = permission de
  *  faire relâche à terre accordée par le capitaine (`fenetreChoisir('relacheATerre', 'accorder', …)`) : elle gate les
- *  rangées `relache`, Embrigadement (l.245) et Fête de Manann (l.260). MDG 15 l.129, l.239-262 */
+ *  rangées `relache`, Embrigadement (l.245) et Fête de Manann (l.260). MDG 15 l.128, l.238-261 */
 export function jouerLEvenementDePort(get: Get, set: Set, { id, placeId, relache }: EvenementDePort): void {
   const { vessel, worldMap, catalogue } = get();
   const lieu = worldMap ? placeById(worldMap, placeId) : undefined;
@@ -45,7 +45,7 @@ export function jouerLEvenementDePort(get: Get, set: Set, { id, placeId, relache
   const event = garanti(entreeDe('seaPortEvents', id, catalogue), id, 'événement de port');
   log(get, set, [entreeDeDonnee({ category: 'seaPortEvents', id: event.id }, { nature: 'prose' })]);
   if (event.relache && !relache) { log(get, set, [entreeDeSansObjet(dataLabel(event.label), { motif: 'evenementDePortEcarte', cause: 'relacheRefusee' })]); return; }
-  // MDG 15 l.249
+  // MDG 15 l.248
   if (event.taillePortMax !== undefined && port.taille > event.taillePortMax) { log(get, set, [entreeDeSansObjet(dataLabel(event.label), { motif: 'evenementDePortEcarte', cause: 'portTropGrand', tailleMax: event.taillePortMax })]); return; }
   const cle = event.liaisonEquipage;
   if (!cle) { if (event.consequence) jouerFlowEntier(runFlow(get, set, event.consequence, event.label)); return; }
@@ -55,7 +55,7 @@ export function jouerLEvenementDePort(get: Get, set: Set, { id, placeId, relache
   cloturer(get, set, runFlow(get, set, retrait, event.label), [{ verbe: 'ramenerLesMarins', cle, suite, avant, label: event.label }]);
 }
 
-/** Le tirage de l'événement de port : l'Humeur de Manann décale ses dés. MDG 15 l.129 */
+/** Le tirage de l'événement de port : l'Humeur de Manann décale ses dés. MDG 15 l.128 */
 export function tirageDeLEvenementDePort(get: Get, relache: boolean): BuiltCascadeStep {
   const { vessel, catalogue } = get();
   return garanti(tableStep({
@@ -67,7 +67,7 @@ export function tirageDeLEvenementDePort(get: Get, relache: boolean): BuiltCasca
 
 /** À l'ACCOSTAGE au lieu `placeId` : le navire y est à quai (`escale`), les recueillis sans solde jusqu'au prochain port
  *  rejoignent l'équipage pour une paie normale (`engagerLesRecueillis`), la perte au déchargement est levée.
- *  MDG 15 l.129, l.165, l.250 */
+ *  MDG 15 l.128, l.164, l.249 */
 export function accosterLeNavire(get: Get, set: Set, placeId: IdDeLieu): EntreeDuJournal[] {
   const vessel = get().vessel;
   if (!vessel) return [];

@@ -2336,7 +2336,8 @@
     "desc": "*Vous incarnez les valeurs de Myrmidia et vous chevauchez à l'avant-garde de ses chevaliers templiers.*\n\nLes Chevaliers du Soleil flamboyant sont les templiers de Myrmidia et l'ordre le plus vaste de cette déesse dans l'Empire. Ils ont bonne réputation, mais une certaine méfiance plane souvent autour des chevaliers servant une déesse de la guerre souvent considérée comme étrangère à l'Empire. L'ordre privilégie les nobles prêts à déclarer ouvertement leur foi en Myrmidia et à s'élever au-dessus des rivalités internes mesquines du culte. C'est un ordre riche car un flux d'or constant venant de Tilée, d'Estalie ou d'expéditions dans des terres plus lointaines alimente ses coffres.\n\nLes Soleils flamboyants sont connus pour leur étude de la stratégie et des tactiques, à la fois à la guerre et en combat singulier. Myrmidia apprécie les esprits curieux, l'inventivité et le fait de cultiver des connaissances diverses, c'est pourquoi ses chevaliers perfectionnent leur jugement, leur ingéniosité et leurs talents diplomatiques. Les commandeurs laissent souvent chaque chevalier choisir de manière indépendante comment aborder un ennemi ou une situation.\n\n« Ma déesse est la patronne des stratèges. Si un seul chevalier a été affecté à la garde de son temple, c'est parce qu'un seul chevalier suffisait à cette tâche. Même si je me tiens seul devant vous, Myrmidia elle-même se tient derrière moi. Bien, lequel d'entre vous sera le premier à mourir ? »\n\n– Cristobál Cardana, Chevalier du Soleil flamboyant",
     "source": {
       "book": "aux-armes",
-      "page": 34
+      "page": 34,
+      "note": "AA 03 l.301"
     }
   },
   {
@@ -2676,7 +2677,8 @@
     "desc": "*Votre travail consiste à abattre les murailles des châteaux et à empêcher les autres d'en faire autant. Que d'autres pauvres idiots prennent d'assaut physiquement les murs ; vous les couvrirez, ou leur fournirez une voie d'accès plus subtile.*\n\n« En les voyant approcher, nos cœurs se sont serrés. Les hommes de Braganza n'avaient jamais été vaincus, ni n'avaient battu en retraite et on savait qu'on était condamné. Notre capitaine a commencé à nous expliquer qu'on était bien en sécurité derrière les murailles, jusqu'à ce qu'un carreau d'arbalète lui traverse la gorge. Personne ne voulait être le suivant. »\n\n– Gunther Friesheim, sur la prise de Schloss Adlerberg\n\nAssiéger des lieux fortifiés est une activité très courante un peu partout dans le Vieux Monde, mais cet art que les humains ont appris auprès des nains a pris sa forme la plus perfectionnée en Tilée. Même les nains admettent à contrecœur que les spécialistes de siège de ce pays sont « passables ».\n\n« Les flèches ne servent à rien contre un château. Vous ne pouvez gagner qu'en utilisant du matériel lourd pour enfoncer les murailles. C'est pour cela que les nains sont bien plus doués pour la guerre de siège. Si vous êtes l'assiégeant, vous ne pouvez rien toucher d'utile avec des flèches. Si vous êtes à l'intérieur du château, vous pourriez penser que des tirs de flèches depuis les tours seraient efficaces, mais par quoi préférez-vous être touché : un bâton pointu ou un rocher de quinze kilos ? »\n\n– Berndt Lance-de-lave, -1778 CI",
     "source": {
       "book": "aux-armes",
-      "page": 48
+      "page": 48,
+      "note": "AA 04 l.256"
     }
   },
   {
@@ -2697,7 +2699,8 @@
     "desc": "*Vous accompagnez les armées en campagne, à la recherche d'aventure, de protection ou simplement d'un angle d'attaque.*\n\n« Vous voulez acheter cette bague en or arrachée au doigt d'un Bretonnien mort ? Eh bien, non, elle n'est pas trop en or, et non, il n'était pas si bretonnien que ça... et non, il n'était pas si mort que ça non plus ».\n\n– Felix Ramml, suiveur de camp\n\nLa logistique des manœuvres militaires peut être presque incompréhensible. Telles des villes mobiles, les armées du Vieux Monde dépendent de chaînes d'approvisionnement complexes et d'une organisation stricte pour demeurer approvisionnées. Une grande partie de ces tâches relève directement de la compétence de l'armée. Mais l'entreprise privée est toujours à la recherche du profit, de sorte qu'une grande partie d'une armée sera composée d'une bande éclectique de pique-assiettes, de colporteurs, d'entremetteurs, de commerçants, d'artisans et de charlatans. Beaucoup d'entre eux peuvent être décrits dans d'autres Carrières, mais ceux qui se consacrent à suivre les troupes, sans métier ou vocation spécifique, relèvent des suiveurs de camp.\n\n« Ne soulignez pas son manque d'éducation et ses manières grossières. Ne rougissez pas de son bavardage peu sophistiqué. Après tout, elle a épousé un capitaine, et elle ne vaut pas mieux. Sans compter qu'elle vous étripera avec le couteau qu'elle dissimule dans son corsage ».\n\n– Bavardage durant le bal des officiers",
     "source": {
       "book": "aux-armes",
-      "page": 22
+      "page": 22,
+      "note": "AA 02 l.599"
     }
   },
   {
@@ -2799,7 +2802,8 @@
     "desc": "*Vous entretenez et opérez l'artillerie à bord d'un bateau, et êtes passé maître dans cet art.*\n\nL'Artilleur de navire fait partie de l'équipage, et comme tous ses autres membres, il doit aider à manœuvrer le vaisseau et participer à toutes les tâches nécessaires pour le gérer. De plus, il est expert en armes à poudre noire et sait les utiliser en mer.\n\n*« Nous ne sommes plus à terre maintenant, tu vois ? Tu sens ça ? On bouge de haut en bas, de gauche à droite et en suivant une trajectoire sur la mer. Tu vois le bateau là-bas ? Il bouge de haut en bas, de gauche à droite et en suivant une trajectoire sur la mer, mais dans une direction différente. Ce n'est pas parce que tu arrives à toucher une cible sur terre, là où personne ne bouge, que tu pourras toucher quelque chose ici, sauf peut-être la mer si tu as de la chance. »*\n\n– Uwe Eenkhoorn, Artilleur de navire\n\n*« N'apporte jamais d'allumette dans les réserves de poudre. »*\n\n– Première chose appris aux Mousses artilleurs\n\nCe poste est très qualifié et très respecté, et au fur et à mesure que l'Artilleur monte dans la hiérarchie il se retrouve au-dessus de l'équipage principal et traité davantage comme un officier. Comme la taille et la puissance de feu des navires de la Marine impériale semblent en augmentation constante, les Artilleurs sont de plus en plus recherchés. Et avec la piraterie omniprésente sur la Mer des Griffes, les vaisseaux marchands ont de plus en plus tendance à s'équiper de canons pour repousser les flibustiers.\n\nPendant la navigation, l'Artilleur de navire en début de carrière est souvent traité comme un membre ordinaire de l'équipage et va probablement briquer le pont ou grimper au gréement comme n'importe quel autre mousse. Mais quand une bataille éclate, il déploie tout son potentiel dans son travail de niche essentiel.\n\n### ARTILLEURS HAUTS ELFES\n\nLes bateaux des hauts elfes sont très souvent équipés de batteries de balistes Rapace à répétition. Même si les hauts elfes ne daignent pas utiliser d'armes à poudre noire, ils ont malgré tout des arbalétriers à bord de leurs vaisseaux qui accomplissent une tâche équivalente à celle des Artilleurs. Les hauts elfes qui choisissent cette Carrière ont accès à la Compétence Projectiles (Arbalète) à la place de la Compétence Projectiles (Poudre noire).",
     "source": {
       "book": "mer-des-griffes",
-      "page": 64
+      "page": 64,
+      "note": "MDG 09 l.57"
     }
   },
   {
@@ -3105,7 +3109,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 36,
-      "note": "VDM 03 l.40"
+      "note": "VDM 03 l.42"
     }
   },
   {
@@ -3175,7 +3179,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 40,
-      "note": "VDM 03 l.236 ; races : Winds of Magic 07 l.301 (VO, ligne d'espèce absente de la VF)"
+      "note": "VDM 03 l.241"
     }
   },
   {

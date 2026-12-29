@@ -1,5 +1,5 @@
 /**
- * Tables d'Imparfaites/Colère pleinement mécaniques (LDB 46 l.34-80, 40 l.52-89) :
+ * Tables d'Imparfaites/Colère pleinement mécaniques (LDB 46 l.34-80, 40 l.52-86) :
  * ops émises par les tables, pénalités/blocages d'incantation temporisés, plafond
  * de DR de Prière, Tests imbriqués à palier (« Purifier la chair »).
  */
@@ -284,7 +284,7 @@ describe('mitigation déclarée des Blessures — donnée → lierLesOps → app
     expect(w.ignoreAP).toBe(true);
   });
 
-  it('« Ressentez ma colère » (LDB 40 l.68) : « vous subissez 1d10 + (Points de Péché) Blessures. » — aucune exception énoncée', () => {
+  it('« Ressentez ma colère » (LDB 40 l.66) : « vous subissez 1d10 + (Points de Péché) Blessures. » — aucune exception énoncée', () => {
     const w = woundsOf('colere', 'colere-ressentez-ma-colere');
     expect(w.ignoreTB).toBe(false);
     expect(w.ignoreAP).toBe(false);
@@ -301,7 +301,7 @@ describe('mitigation déclarée des Blessures — donnée → lierLesOps → app
   });
 });
 
-describe('81-87 Purifier la chair — Inconscient pour 1d10 Rounds, porté par sa Colère (LDB 40 l.75 + LDB 16 l.117)', () => {
+describe('81-87 Purifier la chair — Inconscient pour 1d10 Rounds, porté par sa Colère (LDB 40 l.72 + LDB 16 l.117)', () => {
   /** Les ops du palier `onFailHard` (« −4 DR ou moins ») de la rangée, telles que la donnée les déplie. */
   function opsDuPalier(): MiscastResult['ops'] {
     for (let de = 1; de <= 100; de++) {

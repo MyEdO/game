@@ -17,26 +17,15 @@
 //  · la puce INTERNE à une ligne (colonnes de la page effondrées par l'extraction sur une seule
 //    ligne, `- *Ablaze* 0 *Besmirched*`) : le jeton n'y ouvre pas la ligne.
 //
-// STOCK NOMINATIF (`scripts/raw/source-puces-stock.json`, régime #1711) : une ENTRÉE par SITE, clé
-// `fichier :: ref :: occurrence` (`guards/lib/stock.mjs`, `cleDeSite`). La réf porte du CONTENU — le
-// jeton et l'ouverture normalisée du premier item —, jamais une position : un paragraphe inséré
-// au-dessus ne périme rien. Les deux sens sont rouges : un site MESURÉ hors du stock, une entrée
-// SANS site mesuré (extraction réparée : la retirer).
+// AUCUN STOCK : tout site mesuré est refusé. Le jeton PART du `Source/` si la page n'imprime qu'une
+// puce (il devient `- ` là où l'extraction l'a perdu) — docs/ajouter-un-livre-source.md.
 //
-// Re-run    : node scripts/raw/check-source-puces.mjs
-// Régénérer : npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-source-puces.mjs [--lot <#N …>] — le
-// lot est REQUIS dès qu'une entrée NEUVE naît (politique `SOUS_LOT`, scripts/guards/lib/stockDeSites.mjs)
-import { join, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
+// Re-run : node scripts/raw/check-source-puces.mjs
 import { BOOKS, livreDuDossier } from './_lib.mjs'
 import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
 import { estNomDExtraction } from '../../src/data/schemas/source/decoupe.ts'
-import { ecartDuVolet } from '../guards/lib/stock.mjs'
-import { SOUS_LOT, lireEntreesDeSite } from '../guards/lib/stockDeSites.mjs'
 import { normText } from '../../src/data/schemas/source/decoupe.ts'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
-
-export const STOCK_PATH = join(dirname(fileURLToPath(import.meta.url)), 'source-puces-stock.json')
 
 /** Longueur de l'ouverture citée dans la réf : assez pour nommer l'item, assez court pour survivre à
  *  une réparation de césure plus loin dans la ligne. */
@@ -61,10 +50,15 @@ const OUVRE_UN_ITEM = /^(?:\*|\+?\d|\p{Pi}|\p{Ps}|\p{Lu})/u
 // CONTENU (un intitulé entre crochets), APRÈS le jeton.
 const PONCTUATION_OUVRANTE = /^[\p{Pi}\p{Ps}]$/u
 
+// Deux jetons d'un caractère sont des MOTS de la phrase, et la page les imprime : l'article anglais
+// devant un nom (`A Dwarf may…`) et le nombre devant l'abréviation de son unité (`5 PX pour…`). Une
+// puce dont le glyphe se lirait `A` devant une majuscule reste donc invisible.
+const DANS_LA_PHRASE = /^(?:A \p{Lu}\p{Ll}|\d \p{Lu}{2,3}(?!\p{L}))/u
+
 /** Le jeton d'ouverture d'une ligne et son contenu, ou `null` (PUR). */
 export function jetonDeLigne(ligne) {
   const m = ITEM.exec(String(ligne).replace(/\r$/, ''))
-  if (!m || PONCTUATION_OUVRANTE.test(m[1]) || !OUVRE_UN_ITEM.test(m[2])) return null
+  if (!m || PONCTUATION_OUVRANTE.test(m[1]) || !OUVRE_UN_ITEM.test(m[2]) || DANS_LA_PHRASE.test(`${m[1]} ${m[2]}`)) return null
   return { jeton: m[1], contenu: m[2] }
 }
 
@@ -120,54 +114,11 @@ export function scanAllBooks(books = BOOKS, lecteur = LECTEUR_DU_DISQUE) {
   return out
 }
 
-/** Compte des sites par LIVRE (`dir` du registre), dans l'ordre du registre. */
-export function comptesParLivre(sites, books = BOOKS) {
-  const parDir = new Map(books.map(([abbr, dir]) => [`${String(dir).split('\\').join('/').replace(/\/$/, '')}/`, abbr]))
-  const out = new Map(books.map(([abbr]) => [abbr, 0]))
-  for (const s of sites) {
-    for (const [prefixe, abbr] of parDir) if (s.fichier.startsWith(prefixe)) { out.set(abbr, out.get(abbr) + 1); break }
-  }
-  return out
-}
-
-const QUOI =
-  'Listes du `Source/` dont au moins DEUX items consécutifs s’ouvrent par le MÊME jeton d’un seul ' +
-  'caractère (#1820) : la PUCE imprimée que l’extraction Marker a rendue par le CODE de son glyphe ' +
-  'd’ornement, un caractère que la page n’imprime nulle part. Une ENTRÉE par SITE, clé ' +
-  '`fichier :: ref :: occurrence` (régime #1711) ; la réf porte le jeton et l’ouverture normalisée ' +
-  'du premier item, jamais une position. Le geste de solde est celui de ' +
-  '`docs/ajouter-un-livre-source.md` : le jeton PART si la page n’imprime qu’une puce (et devient le ' +
-  'marqueur `- ` là où l’extraction l’a perdu), il RESTE si la page l’imprime. Ce fichier ne décroît ' +
-  'que quand un site disparaît du `Source/` ; il ne porte AUCUN livre en code, seulement les ' +
-  'chapitres mesurés.'
-
-/** La RÉGÉNÉRATION du stock (`RegenerationDeStock`, `stockDeSites.mjs`), sur des sites (par défaut, la
- *  mesure de tous les livres). L'ordre du BALAYAGE n'entre pas dans le fichier : réordonner
- *  `src/data/books.json` ne le réécrit pas (#1825).
- * @returns {import('../guards/lib/stockDeSites.mjs').RegenerationDeStock[]}
- */
-export const regenerations = (sites = scanAllBooks()) => [{
-  chemin: STOCK_PATH,
-  politique: SOUS_LOT,
-  horsCollections: QUOI,
-  collections: [{ nom: 'entrees', sites }],
-}]
-
 function main() {
   const sites = scanAllBooks()
-  const stock = lireEntreesDeSite(STOCK_PATH)
-
-  const parLivre = [...comptesParLivre(sites)].filter(([, n]) => n > 0).map(([a, n]) => `${a} ${n}`)
-  console.log(
-    `puces lues comme un jeton : ${sites.length} site(s) sur ${new Set(sites.map((s) => s.fichier)).size} chapitre(s)` +
-      ` — ${parLivre.join(', ') || 'aucun livre porteur'}`,
-  )
-  const { neuves, perimees } = ecartDuVolet({ sites, stock, ou: 'source-puces-stock.json' })
-  for (const l of [...neuves, ...perimees]) console.error(l)
-  if (neuves.length || perimees.length) {
-    console.error(`\nstock : ${stock.length} entrée(s), ${neuves.length} neuve(s), ${perimees.length} soldée(s).`)
-    process.exitCode = 1
-  }
+  for (const s of sites) console.error(`${s.fichier} — ${s.ref}`)
+  console.log(`puces lues comme un jeton : ${sites.length} site(s)`)
+  if (sites.length) process.exitCode = 1
 }
 
 if (import.meta.main) {

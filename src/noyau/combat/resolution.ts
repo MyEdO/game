@@ -178,7 +178,7 @@ export function resolveAttack(
   // convergence UNIQUE joueur ET IA (tout tir passe par `resolveAttack`) : refus AVANT le jet, même
   // chemin de refus silencieux que la LdV bloquée ci-dessous (`blocked`). Défaut effectif : `banRangedActive`.
   if (banRangedActive(battle) && weapon.type === 'distance') return null;
-  // La série d'attaques subies déclare le contact de mêlée, sans case (MDG 15 l.145).
+  // La série d'attaques subies déclare le contact de mêlée, sans case (MDG 15 l.144).
   if (weapon.type === 'melee' && !auContactDeLaSerie(s, attacker, target)) {
     const grille = garanti(battle, attacker.id, 'combat de la mêlée');
     if (distanceDeLAttaque({ scene: s.scene, battle: grille }, attacker, target, weapon, cat) > reachTiles(weapon, echelleDe(s.scene))) return null;
@@ -531,7 +531,7 @@ export function attackPlan(get: Get<JeuAvecCatalogue>, active: Combatant, target
  *  choisi, Résilience) re-dérive AVEC elle, sans repasser par le choix d'arme (`pickAttackWeaponList`), qui reprend la
  *  mêlée dès qu'elle est à portée. `weaponUid` n'est JAMAIS réécrit : il porte le choix du JOUEUR, et son absence
  *  discrimine l'attaque naturelle. Les issues données à la seule Empoignade (`issuesDuTest`) n'y valent que déclarée.
- *  LDB 14 l.159, l.183 ; LDB 18 l.30 ; AA 07 l.59 ; CRB 021 l.262 ; VDM 09 l.362 */
+ *  LDB 14 l.159, l.183 ; LDB 18 l.30 ; AA 07 l.59 ; CRB 021 l.262 ; VDM 09 l.361 */
 export function jeterLAttaqueEnAttente(get: Get, pa: AttaqueDue, attacker: Combatant, target: Combatant, weapon: Weapon, jeter: Jeteur): Pick<AttaqueJetee, 'result' | 'defenseEnv' | 'localisationAuPalier' | 'lieuDuCritique'> & { weapon: Weapon } | null {
   const s = get();
   const resoudre = () => resolveAttack(get, attacker, target, weapon, jeter, pa.location ?? undefined, pa.fromCharge, pa.dansLeTas, pa.tirImmobile, pa.withhold, pa.siege, pa.feinte ? feinteDuCoupEnAttente(s) : undefined, pa.sansOpposition, attaqueGratuite(s, attacker, pa), pa.emplacement);

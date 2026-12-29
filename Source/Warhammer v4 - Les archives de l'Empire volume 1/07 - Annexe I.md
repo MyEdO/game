@@ -82,9 +82,8 @@ Les Chevaucheurs de blaireau sont trop peu nombreux pour former une unité de ca
 
 <span id="page-89-0" data-folio="89"></span>Aux yeux de ceux qui ne connaissent pas leurs coutumes, les halflings n'ont qu'une puissance militaire limitée : ils préfèrent en effet les milices aux armées régulières. Ainsi, malgré sa frontière commune avec la Sylvanie, le pays où les morts ne connaissent jamais le repos, le Moot n'entretient pas d'armée à proprement parler. Ceci n'empêche pas ses villages d'être aussi paisibles et idylliques que possible, ce qui ne manque jamais d'abasourdir les voyageurs de passage. Cette paisibilité est en grande partie due au travail des Gardechamps. Ces halflings courageux patrouillent le long des frontières du Moot, et se servent de leur connaissance poussée du terrain et de leurs tactiques rusées de guérilla pour mettre en déroute les visiteurs clandestins. Les Gardechamps sont avant tout des halflings du peuple, des visages amicaux qui rassurent les citoyens en répétant que tout va bien. Ils connaissent toutes les familles qui vivent près de leurs itinéraires (et quelles pâtisseries elles sont susceptibles d'offrir à un Gardechamps qui patrouillerait complètement par hasard devant leur porte à l'heure du thé).
 
-|  |  | Schéma de progression du Gardechamps |
-|--|--|--------------------------------------|
-|  |  |                                      |
+| Schéma de progression du Gardechamps |
+|--------------------------------------|
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|

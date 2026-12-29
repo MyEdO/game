@@ -228,13 +228,13 @@ describe('lecture au grimoire (LDB 47 l.21)', () => {
   });
 });
 
-describe('le contenu d’un grimoire (VDM 12 l.645-653 ; VDM 02 l.23, l.367-369)', () => {
+describe('le contenu d’un grimoire (VDM 12 l.643-651 ; VDM 02 l.23, l.367-369)', () => {
   const RITUEL = { ...sp('cauteriser'), id: 'rituel-du-feu-de-test', cn: 40, isRitual: true as const, ritual: { type: 'Feu', domains: ['feu'], xp: 0, components: '', conditions: '', sacrifices: '', consequences: '' } };
   const avec = (pourcent: number) => {
     const livre = livreDe(CAT);
     return catalogueDeTest({
       ...livre, regles: { ...CAT.composition.regles, 'grimoire-rituel-pourcent': pourcent },
-      'reglesOptionnelles.json': [...livre['reglesOptionnelles.json']!, { type: 'reglesOptionnelles', id: 'grimoire-rituel-pourcent', label: 'Rituels', ref: 'VDM 12 l.645-653', group: 'Magie', kind: 'param', default: 10, min: 0, max: 100 }],
+      'reglesOptionnelles.json': [...livre['reglesOptionnelles.json']!, { type: 'reglesOptionnelles', id: 'grimoire-rituel-pourcent', label: 'Rituels', ref: 'VDM 12 l.643-651', group: 'Magie', kind: 'param', default: 10, min: 0, max: 100 }],
       'domains.json': livre['domains.json']!.map((d) => (d.id === 'feu' ? { ...d, ventDeMagie: 'Aqshy' } : d)),
       'spells.json': [...livre['spells.json']!, RITUEL],
       'trappings.json': [...(livre['trappings.json'] ?? []), MAINS_NUES_DE_TEST],

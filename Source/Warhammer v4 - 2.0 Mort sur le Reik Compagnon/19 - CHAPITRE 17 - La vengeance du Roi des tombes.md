@@ -233,146 +233,143 @@ Les Personnages seront certainement frustrés par la situation, mais encore une 
 - 10 points chacun pour avoir aidé à porter le corps jusqu'au temple.
 
 <span id="page-120-0" data-folio="121"></span>
-| A                                                              | Commissaire de bord Eberhardt Kleingeld 108      |  |
-|----------------------------------------------------------------|--------------------------------------------------|--|
-| Accident 26                                                    | Comte Otto Boorman 18                            |  |
-| Accidents 31                                                   | Connaissance 18                                  |  |
-| Adalia Eisen 36                                                | Contenu bonus 102                                |  |
-| Agrin « Le sang du flagellant est celui de Sigmar » Losburg 59 | Contrebande 84                                   |  |
-| Agurk 10                                                       | Coque 29                                         |  |
-| Alfunas 11                                                     | Coque de course 64                               |  |
-| Altgräfin Emelia Luneburg 54                                   | Coups Critiques au bateau 29                     |  |
-| Amie du répurgateur (L') 14                                    | Courtier expérimenté 109                         |  |
-| Aquatique (Trait) 90                                           | Colique 93                                       |  |
-| Armes cachées 67                                               | Crime de l'Empereur Luitpold (Le) 111            |  |
-| Armes montées sur bateau (Tableau) 68                          | Cuillères 67                                     |  |
-| Aromage 14                                                     | Culpabilité par association 84                   |  |
-| Arrivée(L') 17                                                 | Cultistes inférieurs 96                          |  |
-|                                                                | Cultistes supérieurs 96                          |  |
-| Assiégés ! 63                                                  |                                                  |  |
-| Attribution des Points d'Expérience 120                        | D                                                |  |
-| Au voleur ! 112                                                | Dague la plus brillante (La) 43                  |  |
-| Aubaine de Tzeentch (Sort) 98                                  | Dames de nage fermées 67                         |  |
-| Aubaine du sorcier (L') 12                                     | Dangers artificiels 80                           |  |
-| August Hauser 36                                               | Dans les coulisses 23                            |  |
-| Avaloi Chantevin 47                                            | De la poudre aux yeux 120                        |  |
-| Aventures à bord de l'Empereur Luitpold 111                    |                                                  |  |
-| Avirons 29                                                     | De vieilles rancunes 55                          |  |
-|                                                                | Débris 30                                        |  |
-| B                                                              | Déchirée entre deux mondes 48                    |  |
-| Balisage trompeur 79                                           | Déclaration (Une) 118                            |  |
-| Balistes 67                                                    | Dederick Ritter 81                               |  |
-| Bandes de naufrageurs 80                                       | Défaillance de moteur à vapeur (Tableau) 69      |  |
-| Baron Sigismund 42                                             | Délice du rebouteux (Le) 11                      |  |
-| Bateau (Le) 19                                                 | Demande 73                                       |  |
-| Bateau à la dérive 60                                          | Déroulement de l'aventure 115                    |  |
-| Bateau de pêche 52                                             | Des événements étranges 19                       |  |
-| Bateau le plus rapide du Reik (Le) 64                          | Des moines pour compagnons 115                   |  |
-| Bateau-pilote 60                                               | Deux sur trois, c'est pas si mal 14              |  |
-| Bateau-théâtre 55                                              | Deuxième cercueil (Le) 20                        |  |
-| Bateaux pirates 83                                             | Disponibilité des biens 71                       |  |
-| Bathilda Fischer 80                                            | Don de la bête (Sort) 99                         |  |
-| Baume elfique (Le) 10                                          | Du lard ou du cochon 82                          |  |
-| Bélier 68                                                      | Duchesse âgée 109                                |  |
-| Bella Siffletdecorne 58                                        |                                                  |  |
-| Bernhardt Dampfer 20                                           | E                                                |  |
-| Blessures et États                                             | Eaux peu profondes 31                            |  |
-| Blindage 64                                                    | Écluses 25                                       |  |
-| Boris Landsmaan 82                                             | Écluses et Tableau des échecs 26                 |  |
-| Bouteur 65                                                     | Éclusiers (Les) 25                               |  |
-|                                                                | Edgar « La Pique » Ebrecht 44                    |  |
-|                                                                | Elias Answell 51                                 |  |
-| C                                                              | En route vers Middenheim 18                      |  |
-| Cabines de luxe 66                                             | Engeance du Chaos 97                             |  |
-| Cadeau de la déesse (Le) 16                                    | Engloutir (Trait) 90                             |  |
-| Canons 67                                                      | Ennemi avec Nous, Édition Couronne Rouge (L') 96 |  |
-| Capitaine Regina Willendorf 104                                |                                                  |  |
-| Capricieux 90                                                  | Enragement bestial (Sort) 99                     |  |
-| Cargaison (La) 20                                              | Équipage 106                                     |  |
-| Cargaison (Tableau) 72                                         | Équipage de l'Empereur Luitpold 104              |  |
-| Carrières de pirates 82                                        | Escalade (Sort) 98                               |  |
-| Cataplasmes 10                                                 | Esclave du Chaos (Sort) 99                       |  |
-| Catapultes 68                                                  | Eusapia Balacañon 48                             |  |
-| Ce n'est qu'une suggestion 29                                  | Exemple 74                                       |  |
-| Centres de commerce 71                                         | Expédition 58                                    |  |
-| Cervolent 13                                                   | Expédition (L') 41                               |  |
-| Chef cuisinier Maximillian 107                                 |                                                  |  |
-| Chose dans le vestiaire (La) 112                               | F                                                |  |
-| Clinfoc 66                                                     | Faites-nous une faveur 84                        |  |
-| Crampes abdominales (Symptôme) 93                              | Fanal (Le) 62                                    |  |
-| Commandant frontalier 111                                      | Faux pilote 79                                   |  |
-|                                                                |                                                  |  |
+| A                                                              | Commissaire de bord Eberhardt Kleingeld 108      |
+|----------------------------------------------------------------|--------------------------------------------------|
+| Accident 26                                                    | Comte Otto Boorman 18                            |
+| Accidents 31                                                   | Connaissance 18                                  |
+| Adalia Eisen 36                                                | Contenu bonus 102                                |
+| Agrin « Le sang du flagellant est celui de Sigmar » Losburg 59 | Contrebande 84                                   |
+| Agurk 10                                                       | Coque 29                                         |
+| Alfunas 11                                                     | Coque de course 64                               |
+| Altgräfin Emelia Luneburg 54                                   | Coups Critiques au bateau 29                     |
+| Amie du répurgateur (L') 14                                    | Courtier expérimenté 109                         |
+| Aquatique (Trait) 90                                           | Colique 93                                       |
+| Armes cachées 67                                               | Crime de l'Empereur Luitpold (Le) 111            |
+| Armes montées sur bateau (Tableau) 68                          | Cuillères 67                                     |
+| Aromage 14                                                     | Culpabilité par association 84                   |
+| Arrivée(L') 17                                                 | Cultistes inférieurs 96                          |
+|                                                                | Cultistes supérieurs 96                          |
+| Assiégés ! 63                                                  |                                                  |
+| Attribution des Points d'Expérience 120                        | D                                                |
+| Au voleur ! 112                                                | Dague la plus brillante (La) 43                  |
+| Aubaine de Tzeentch (Sort) 98                                  | Dames de nage fermées 67                         |
+| Aubaine du sorcier (L') 12                                     | Dangers artificiels 80                           |
+| August Hauser 36                                               | Dans les coulisses 23                            |
+| Avaloi Chantevin 47                                            | De la poudre aux yeux 120                        |
+| Aventures à bord de l'Empereur Luitpold 111                    |                                                  |
+| Avirons 29                                                     | De vieilles rancunes 55                          |
+|                                                                | Débris 30                                        |
+| B                                                              | Déchirée entre deux mondes 48                    |
+| Balisage trompeur 79                                           | Déclaration (Une) 118                            |
+| Balistes 67                                                    | Dederick Ritter 81                               |
+| Bandes de naufrageurs 80                                       | Défaillance de moteur à vapeur (Tableau) 69      |
+| Baron Sigismund 42                                             | Délice du rebouteux (Le) 11                      |
+| Bateau (Le) 19                                                 | Demande 73                                       |
+| Bateau à la dérive 60                                          | Déroulement de l'aventure 115                    |
+| Bateau de pêche 52                                             | Des événements étranges 19                       |
+| Bateau le plus rapide du Reik (Le) 64                          | Des moines pour compagnons 115                   |
+| Bateau-pilote 60                                               | Deux sur trois, c'est pas si mal 14              |
+| Bateau-théâtre 55                                              | Deuxième cercueil (Le) 20                        |
+| Bateaux pirates 83                                             | Disponibilité des biens 71                       |
+| Bathilda Fischer 80                                            | Don de la bête (Sort) 99                         |
+| Baume elfique (Le) 10                                          | Du lard ou du cochon 82                          |
+| Bélier 68                                                      | Duchesse âgée 109                                |
+| Bella Siffletdecorne 58                                        |                                                  |
+| Bernhardt Dampfer 20                                           | E                                                |
+| Blessures et États                                             | Eaux peu profondes 31                            |
+| Blindage 64                                                    | Écluses 25                                       |
+| Boris Landsmaan 82                                             | Écluses et Tableau des échecs 26                 |
+| Bouteur 65                                                     | Éclusiers (Les) 25                               |
+|                                                                | Edgar « La Pique » Ebrecht 44                    |
+|                                                                | Elias Answell 51                                 |
+| C                                                              | En route vers Middenheim 18                      |
+| Cabines de luxe 66                                             | Engeance du Chaos 97                             |
+| Cadeau de la déesse (Le) 16                                    | Engloutir (Trait) 90                             |
+| Canons 67                                                      | Ennemi avec Nous, Édition Couronne Rouge (L') 96 |
+| Capitaine Regina Willendorf 104                                |                                                  |
+| Capricieux 90                                                  | Enragement bestial (Sort) 99                     |
+| Cargaison (La) 20                                              | Équipage 106                                     |
+| Cargaison (Tableau) 72                                         | Équipage de l'Empereur Luitpold 104              |
+| Carrières de pirates 82                                        | Escalade (Sort) 98                               |
+| Cataplasmes 10                                                 | Esclave du Chaos (Sort) 99                       |
+| Catapultes 68                                                  | Eusapia Balacañon 48                             |
+| Ce n'est qu'une suggestion 29                                  | Exemple 74                                       |
+| Centres de commerce 71                                         | Expédition 58                                    |
+| Cervolent 13                                                   | Expédition (L') 41                               |
+| Chef cuisinier Maximillian 107                                 |                                                  |
+| Chose dans le vestiaire (La) 112                               | F                                                |
+| Clinfoc 66                                                     | Faites-nous une faveur 84                        |
+| Crampes abdominales (Symptôme) 93                              | Fanal (Le) 62                                    |
+| Commandant frontalier 111                                      | Faux pilote 79                                   |
 
 <span id="page-121-0" data-folio="122"></span>
-| Feuille d'araignée 15                                         | Liber Mutandis (Le) 95                                   |  |
-|---------------------------------------------------------------|----------------------------------------------------------|--|
-| Feuille de mage 12                                            | Lieberung est perdu ? 39                                 |  |
-| Flottes de pirates 82                                         | Lissage 64                                               |  |
-| Force viciée (Sort) 99                                        | Localisations des coups au bateau (Tableau) 29           |  |
-| Forme de guerrière naïade 88                                  | Lorlay (La) 87                                           |  |
-| Fourquines 68                                                 |                                                          |  |
-| Frère Martin 116                                              | M                                                        |  |
-| Frère Rolf 116                                                | Ma petite chouchoute 16                                  |  |
-| Fureur bestiale (Sort) 98                                     | Magie 69                                                 |  |
-| Fusils à salves 68                                            | Maître d'équipage Hans Sauber 106                        |  |
-|                                                               | Maladies transmises par l'eau (Tableau) 91               |  |
-| G                                                             | Marchand autodidacte et odieux 108                       |  |
-| Général en pantoufles 111                                     | Marchandage 73                                           |  |
-| Gertrud Schützenberger 35                                     | Marchands 108                                            |  |
-| Gesundheit 11                                                 | Mia Answell 51                                           |  |
-| Gouvernail29, 31                                              | Mise à nue 66                                            |  |
-| Graf Orlok 21                                                 | Moines (Les) 116                                         |  |
-| Gréement 29                                                   | Mort du Père Marcus (La) 118                             |  |
-| Gréement brisé 31                                             | Mortiers 68                                              |  |
-| Gréement de course 66                                         | Murs blindés 65                                          |  |
-|                                                               |                                                          |  |
-| Grugor Lustig 38                                              | Mutants 97                                               |  |
-| Guerrier de Tzeentch 101                                      |                                                          |  |
-|                                                               | N                                                        |  |
-| H                                                             | Nain joueur 110                                          |  |
-| Habit ne fait pas le moine (L') 117                           | Navire marchand 50                                       |  |
-| Hallucinogène (Trait) 90                                      | Navires à passagers 53                                   |  |
-| Hans et Hannes 40                                             | Négociateur vif d'esprit 109                             |  |
-| Hans Gräber 115                                               | Négocier les écluses 25                                  |  |
-| Hans Vollrat 21                                               | Nobles 109                                               |  |
-| Herbes de l'Empire (Tableau) 9                                | Nouvelle activité : Récolter 9                           |  |
-| Herbuste 16                                                   | Nouvelle direction 26                                    |  |
-| Hilma Bootschlecht 45                                         |                                                          |  |
-| Hommes-bêtes 97                                               | O                                                        |  |
-|                                                               | Œil de la bête 98                                        |  |
-| I                                                             | Officiers de l'armée 111                                 |  |
-| Il était une tombe 11                                         | On ne quitte jamais l'arène 44                           |  |
-| Il y a un trou 30                                             | Où sont mon or et argent ? 71                            |  |
-| Imposteur (L') 26                                             |                                                          |  |
-| Index géographique de la Freistadt d'Auerswald (Tableau) 77   | P                                                        |  |
-| Index géographique de la Freistadt de Bögenhafen (Tableau) 77 | Partout sauf ici 47                                      |  |
-| Index géographique de la Grande Principauté du Reikland 75    | Pas de fin heureuse 21                                   |  |
-| Infusions 10                                                  | Pasteurs des monstres (Les) 94                           |  |
-| Ingrédients crus 10                                           | Pavois 66                                                |  |
-| Insaisissable 115                                             |                                                          |  |
-|                                                               | Péages (Les) 24                                          |  |
-|                                                               | Pèlerins 59                                              |  |
-| J                                                             | Père Marcus 116                                          |  |
-| Jeune noble 110                                               | Personnages non-joueurs 7                                |  |
-| Johanna Schnee 49                                             | Personnel 35                                             |  |
-| Joueurs 110                                                   | Personnel de cuisine 107                                 |  |
-| Journée classique 103                                         | Pierriers 68                                             |  |
-| Juck ce qu'il faut 12                                         | Pirates célèbres 81                                      |  |
-|                                                               | PNJ de l'Ombre : Évidemment, j'ai pris ma retraite 42    |  |
-| K                                                             | PNJ de l'Ombre : Je ne vous veux aucun mal 49            |  |
-| Karl Dampfer 21                                               | PNJ de l'Ombre : Prendre des commandes et les honorer 40 |  |
-| Klaus Jager 41                                                | PNJ de l'Ombre : Se battre à armes égales 43             |  |
-| Krazold Poignefer 60                                          | PNJ de l'Ombre : Tout le monde sur le pont 45            |  |
-|                                                               | PNJ de l'Ombre : Un point faible 35                      |  |
-| L                                                             | Potions 10                                               |  |
-| La fugueuse 55                                                | Premier pilote Ella Vertvallon 105                       |  |
-| La lutte de pouvoir 80                                        | Prix de base (Tableau) 72                                |  |
-| La relique 58                                                 | Promesse d'un remède (La) 40                             |  |
-| Langue bestiale (Sort) 98                                     | Prototype de la Guilde des ingénieurs 57                 |  |
-| Langue sombre 98                                              | Pylône (Le) 62                                           |  |
-| Le médecin imaginaire 56                                      |                                                          |  |
-|                                                               |                                                          |  |
-| Le monstre à trois yeux 88                                    |                                                          |  |
+| Feuille d'araignée 15                                         | Liber Mutandis (Le) 95                                   |
+|---------------------------------------------------------------|----------------------------------------------------------|
+| Feuille de mage 12                                            | Lieberung est perdu ? 39                                 |
+| Flottes de pirates 82                                         | Lissage 64                                               |
+| Force viciée (Sort) 99                                        | Localisations des coups au bateau (Tableau) 29           |
+| Forme de guerrière naïade 88                                  | Lorlay (La) 87                                           |
+| Fourquines 68                                                 |                                                          |
+| Frère Martin 116                                              | M                                                        |
+| Frère Rolf 116                                                | Ma petite chouchoute 16                                  |
+| Fureur bestiale (Sort) 98                                     | Magie 69                                                 |
+| Fusils à salves 68                                            | Maître d'équipage Hans Sauber 106                        |
+|                                                               | Maladies transmises par l'eau (Tableau) 91               |
+| G                                                             | Marchand autodidacte et odieux 108                       |
+| Général en pantoufles 111                                     | Marchandage 73                                           |
+| Gertrud Schützenberger 35                                     | Marchands 108                                            |
+| Gesundheit 11                                                 | Mia Answell 51                                           |
+| Gouvernail29, 31                                              | Mise à nue 66                                            |
+| Graf Orlok 21                                                 | Moines (Les) 116                                         |
+| Gréement 29                                                   | Mort du Père Marcus (La) 118                             |
+| Gréement brisé 31                                             | Mortiers 68                                              |
+| Gréement de course 66                                         | Murs blindés 65                                          |
+| Grugor Lustig 38                                              | Mutants 97                                               |
+| Guerrier de Tzeentch 101                                      |                                                          |
+|                                                               | N                                                        |
+| H                                                             | Nain joueur 110                                          |
+| Habit ne fait pas le moine (L') 117                           | Navire marchand 50                                       |
+| Hallucinogène (Trait) 90                                      | Navires à passagers 53                                   |
+| Hans et Hannes 40                                             | Négociateur vif d'esprit 109                             |
+| Hans Gräber 115                                               | Négocier les écluses 25                                  |
+| Hans Vollrat 21                                               | Nobles 109                                               |
+| Herbes de l'Empire (Tableau) 9                                | Nouvelle activité : Récolter 9                           |
+| Herbuste 16                                                   | Nouvelle direction 26                                    |
+| Hilma Bootschlecht 45                                         |                                                          |
+| Hommes-bêtes 97                                               | O                                                        |
+|                                                               | Œil de la bête 98                                        |
+| I                                                             | Officiers de l'armée 111                                 |
+| Il était une tombe 11                                         | On ne quitte jamais l'arène 44                           |
+| Il y a un trou 30                                             | Où sont mon or et argent ? 71                            |
+| Imposteur (L') 26                                             |                                                          |
+| Index géographique de la Freistadt d'Auerswald (Tableau) 77   | P                                                        |
+| Index géographique de la Freistadt de Bögenhafen (Tableau) 77 | Partout sauf ici 47                                      |
+| Index géographique de la Grande Principauté du Reikland 75    | Pas de fin heureuse 21                                   |
+| Infusions 10                                                  | Pasteurs des monstres (Les) 94                           |
+| Ingrédients crus 10                                           | Pavois 66                                                |
+| Insaisissable 115                                             |                                                          |
+|                                                               | Péages (Les) 24                                          |
+|                                                               | Pèlerins 59                                              |
+| J                                                             | Père Marcus 116                                          |
+| Jeune noble 110                                               | Personnages non-joueurs 7                                |
+| Johanna Schnee 49                                             | Personnel 35                                             |
+| Joueurs 110                                                   | Personnel de cuisine 107                                 |
+| Journée classique 103                                         | Pierriers 68                                             |
+| Juck ce qu'il faut 12                                         | Pirates célèbres 81                                      |
+|                                                               | PNJ de l'Ombre : Évidemment, j'ai pris ma retraite 42    |
+| K                                                             | PNJ de l'Ombre : Je ne vous veux aucun mal 49            |
+| Karl Dampfer 21                                               | PNJ de l'Ombre : Prendre des commandes et les honorer 40 |
+| Klaus Jager 41                                                | PNJ de l'Ombre : Se battre à armes égales 43             |
+| Krazold Poignefer 60                                          | PNJ de l'Ombre : Tout le monde sur le pont 45            |
+|                                                               | PNJ de l'Ombre : Un point faible 35                      |
+| L                                                             | Potions 10                                               |
+| La fugueuse 55                                                | Premier pilote Ella Vertvallon 105                       |
+| La lutte de pouvoir 80                                        | Prix de base (Tableau) 72                                |
+| La relique 58                                                 | Promesse d'un remède (La) 40                             |
+| Langue bestiale (Sort) 98                                     | Prototype de la Guilde des ingénieurs 57                 |
+| Langue sombre 98                                              | Pylône (Le) 62                                           |
+| Le médecin imaginaire 56                                      |                                                          |
+| Le monstre à trois yeux 88                                    |                                                          |
 
 <span id="page-122-0" data-folio="123"></span>
 | Q                                                     |
@@ -382,7 +379,6 @@ Les Personnages seront certainement frustrés par la situation, mais encore une 
 | Quartiers 62                                          |
 | Que de calculs ! 74                                   |
 | Que s'est-il passé ? 118                              |
-|                                                       |
 | R                                                     |
 | Racine des tombes 11                                  |
 | Ralentisseurs latéraux 65                             |
@@ -401,9 +397,7 @@ Les Personnages seront certainement frustrés par la situation, mais encore une 
 | Roi de la montagne (Le) 63                            |
 | Roland « Le Cheval » Bruckesel 43                     |
 | Rouille mouchetée 14                                  |
-|                                                       |
 | S                                                     |
-|                                                       |
 | S'accrocher pour se nourrir (Trait) 90                |
 | S'échouer 30                                          |
 | Sabord 66                                             |
@@ -430,11 +424,9 @@ Les Personnages seront certainement frustrés par la situation, mais encore une 
 | Spectaculaire 115                                     |
 | Suivez ce bateau ! 37                                 |
 | Superstructure 29                                     |
-|                                                       |
 | Sur la piste du Seigneur des tombes 120               |
 | Sven Barbedrue 57                                     |
 | Symbole 95                                            |
-|                                                       |
 | T                                                     |
 | Tableau des rumeurs commerciales (Tableau) 78         |
 | Taille de la communauté (Tableau) 71                  |
@@ -444,51 +436,47 @@ Les Personnages seront certainement frustrés par la situation, mais encore une 
 | Tarrabeth 15                                          |
 | Temple (Le) 120                                       |
 
-| Transformation de la Bête (Sort) 100 |  |
-|--------------------------------------|--|
-| Tremblement (Sort) 100               |  |
-| Triage sur le Reik 13                |  |
-| Type de cargaison 71                 |  |
-| Types de cargaisons (Tableau) 73     |  |
-|                                      |  |
-| U                                    |  |
-| Un contrôle 27                       |  |
-| Un étrange philanthrope 22           |  |
-| Un invité surprise 22                |  |
-| Un petit supplément 27               |  |
-| Un peu de bidouillage 119            |  |
-| Un pirate honnête 83                 |  |
-| Un talent importun 98                |  |
-| Un traitement purulent 11            |  |
-| Une affaire bestiale 48              |  |
-| Une attaque 27                       |  |
-| Une attaque pirate 83                |  |
-| Une belle prise 52                   |  |
-| Une bonne gâchette 46                |  |
-| Une concoction reposante 13          |  |
-| Une fête sur l'eau 53                |  |
-| Une personne d'importance 54         |  |
-| Une question d'importance 54         |  |
-| Une réception privée 42              |  |
-| Uwe Wasserhund 53                    |  |
-|                                      |  |
-| V                                    |  |
-| Valériane 16                         |  |
-| Vampires dans l'Empire 22            |  |
-| Varena 16                            |  |
-| Vapeur 69                            |  |
-| Vents (Tableau) 28                   |  |
-| Véritable expert (Un) 38             |  |
-| Vérolé 14                            |  |
-| Vers de carie 92                     |  |
-| Vers du Reik 93                      |  |
-| Villes 7                             |  |
-| Vin et eau-de-vie 72                 |  |
-| von der Bahr 42                      |  |
-| Voyage (Le) 117                      |  |
-|                                      |  |
-| W                                    |  |
-|                                      |  |
+| Transformation de la Bête (Sort) 100 |
+|--------------------------------------|
+| Tremblement (Sort) 100               |
+| Triage sur le Reik 13                |
+| Type de cargaison 71                 |
+| Types de cargaisons (Tableau) 73     |
+| U                                    |
+| Un contrôle 27                       |
+| Un étrange philanthrope 22           |
+| Un invité surprise 22                |
+| Un petit supplément 27               |
+| Un peu de bidouillage 119            |
+| Un pirate honnête 83                 |
+| Un talent importun 98                |
+| Un traitement purulent 11            |
+| Une affaire bestiale 48              |
+| Une attaque 27                       |
+| Une attaque pirate 83                |
+| Une belle prise 52                   |
+| Une bonne gâchette 46                |
+| Une concoction reposante 13          |
+| Une fête sur l'eau 53                |
+| Une personne d'importance 54         |
+| Une question d'importance 54         |
+| Une réception privée 42              |
+| Uwe Wasserhund 53                    |
+| V                                    |
+| Valériane 16                         |
+| Vampires dans l'Empire 22            |
+| Varena 16                            |
+| Vapeur 69                            |
+| Vents (Tableau) 28                   |
+| Véritable expert (Un) 38             |
+| Vérolé 14                            |
+| Vers de carie 92                     |
+| Vers du Reik 93                      |
+| Villes 7                             |
+| Vin et eau-de-vie 72                 |
+| von der Bahr 42                      |
+| Voyage (Le) 117                      |
+| W                                    |
 
 <span id="page-123-0" data-folio="124"></span>
 <span id="page-124-0" data-folio="125"></span>
@@ -523,28 +511,17 @@ CHEF DE BANDE
 | Corps à corps (base) | CC     | 43 | 10 | 53         |
 | Discrétion           | Ag     | 37 |    |            |
 | Divertissement       | Soc    | 41 |    |            |
-|                      |        |    |    |            |
 
-| COMP. GROUPÉES ET AVANCÉES |     |        |    |            |  |
-|----------------------------|-----|--------|----|------------|--|
-| Nom                        |     | Carac. |    | Aug. Comp. |  |
-| Discrétion (Rural)         | Ag  | 37     | 12 | 49         |  |
-| Prière                     | Soc | 41     | 5  | 46         |  |
-| Projectiles (Arc)          | CT  | 50     | 10 | 60         |  |
-| Savoir (Région)            | Int | 37     | 13 | 50         |  |
-| Savoir (Reikland)          | Int | 37     | 3  | 40         |  |
-| Savoir (Théologie)         | Int | 37     | 8  | 45         |  |
-| Soin aux animaux           | Soc | 41     | 3  | 44         |  |
-|                            |     |        |    |            |  |
-|                            |     |        |    |            |  |
-|                            |     |        |    |            |  |
-|                            |     |        |    |            |  |
-|                            |     |        |    |            |  |
-|                            |     |        |    |            |  |
-|                            |     |        |    |            |  |
-|                            |     |        |    |            |  |
-|                            |     |        |    |            |  |
-|                            |     |        |    |            |  |
+| COMP. GROUPÉES ET AVANCÉES |     |        |    |            |
+|----------------------------|-----|--------|----|------------|
+| Nom                        |     | Carac. |    | Aug. Comp. |
+| Discrétion (Rural)         | Ag  | 37     | 12 | 49         |
+| Prière                     | Soc | 41     | 5  | 46         |
+| Projectiles (Arc)          | CT  | 50     | 10 | 60         |
+| Savoir (Région)            | Int | 37     | 13 | 50         |
+| Savoir (Reikland)          | Int | 37     | 3  | 40         |
+| Savoir (Théologie)         | Int | 37     | 8  | 45         |
+| Soin aux animaux           | Soc | 41     | 3  | 44         |
 
 |                     |              | TALENTS                                                   |
 |---------------------|--------------|-----------------------------------------------------------|
@@ -555,7 +532,6 @@ CHEF DE BANDE
 | Lire/Écrire         | 1            | Vous pouvez lire et écrire                                |
 | Nomade              | 1            | Vous vous déplacez discrètement en<br>environnement rural |
 | Tireur de précision | 1            | +5 CT, déjà inclus                                        |
-|                     |              |                                                           |
 
 POSSESSIONS
 
@@ -621,15 +597,14 @@ de cuivre (sc)
 | /-        | 1 | Possessions  | 2 |
 | CO        |   | Enc Max.     | 7 |
 |           |   | Total        | 7 |
-|           |   |              |   |
 
-| BLESSURES   |    |  |  |
-|-------------|----|--|--|
-| BF          | 4  |  |  |
-| BEx2        | 6  |  |  |
-| BFM         | 3  |  |  |
-| Dur à cuire | 0  |  |  |
-| Blessures   | 13 |  |  |
+| BLESSURES   |    |
+|-------------|----|
+| BF          | 4  |
+| BEx2        | 6  |
+| BFM         | 3  |
+| Dur à cuire | 0  |
+| Blessures   | 13 |
 
 <span id="page-126-0" data-folio="127"></span>
 #### APPARENCE ET PERSONNALITÉ

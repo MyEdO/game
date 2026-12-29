@@ -191,7 +191,7 @@ export function menerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Comb
 function manoeuvrerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combatant): ArretDeLaCoque | null {
   const battle = get().battle!;
   const scene = get().scene!;
-  // 0) Chaque État qui presse occupe un marin, engagé pour le Round (`crewActed`). MDG 13 l.588, l.672-676 ; MDG 14 l.53
+  // 0) Chaque État qui presse occupe un marin, engagé pour le Round (`crewActed`). MDG 13 l.586, l.670-674 ; MDG 14 l.53
   for (let s = secoursVoulu(get, ship), n = 0; s && n < ship.conditions.length; s = secoursVoulu(get, ship), n++) {
     const { marin, etat, coque } = s;
     jouerSousLePiloteIA(get, ship, (a) => a.seRemettre(marin, etat, coque));

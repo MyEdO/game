@@ -324,13 +324,13 @@ exemple.
 
 ## course-poursuite-en-mer
 - La traversée continue, sur l'écran du voyage en mer : la Cogue pirate dans le sillage, la Distance en frise de 0
-  « Rattrapés » à 100 « Semés » (MDG 13 l.354-403, `src/noyau/voyageEnMer/`), le panneau « La poursuite », le
+  « Rattrapés » à 100 « Semés » (MDG 13 l.353-402, `src/noyau/voyageEnMer/`), le panneau « La poursuite », le
   billet du Test d'équipage où le Mousse compte double (MDG 14 l.67-71, `src/data/crew-test-types.json`), les rôles
   sur les cartes des héros. Le noyau joue une manche par jour de traversée (`src/noyau/voyageEnMer/`) et ne
   publie qu'un gain net (`:1861-1864`) : « Manche du jour · +1 ».
 - À valider : la frise de Distance à la place de la frise du trajet ; le repère « Départ · 50 » ; Bjorn en Mousse ;
   le billet montre le Test tombé, son lancer est `course-poursuite-en-mer-test` ; la décision qui ouvre la poursuite est
-  `course-poursuite-en-mer-sommation` ; l'abordage à Distance 0 (MDG 13 l.420) renvoie au combat naval
+  `course-poursuite-en-mer-sommation` ; l'abordage à Distance 0 (MDG 13 l.419) renvoie au combat naval
   (écran `combat-naval`) ; la pastille « Postes de bord » suit celle de l'écran `voyage-en-mer`.
 - À valider (#4585) : le panneau de la poursuite ne répète pas la Distance quand la frise la montre ; sinon, la Distance
   et sa jauge sur une ligne ; les issues en une rangée (« semés à 100 · collision et abordage à 0 »), la condition de
@@ -361,13 +361,13 @@ exemple.
 - À valider : « Continuer » clôt toute l'étape, pas la seule rangée ; cinq plaques au pied d'un billet élargi.
 
 ## course-poursuite-en-mer-sommation
-- La sommation du navire hostile (MDG 15 l.148, `src/noyau/voyageEnMer/`) : la Cogue pirate bord
+- La sommation du navire hostile (MDG 15 l.147, `src/noyau/voyageEnMer/`) : la Cogue pirate bord
   à bord, le panneau « La sommation » (équipage, cargaison en cale, part pillée), et dans le bandeau celui qui décide
   pour le bord puis trois cartes : « Prendre la fuite », « Combattre », « Se soumettre », chacune avec ce qu'elle
   engage ; la plaque porte le nom de la carte choisie.
 - Verbes : `jetRegler('cascade', 'choix', clé, pid)` au clic sur une carte, `jetValider('cascade')` sur la plaque.
 - À valider : la part pillée, « 100 % · valeur maison » : `pirate-pillage-pct` (`src/data/reglesOptionnelles.json:1434`)
-  est une règle optionnelle, MDG 15 l.148 ne chiffrant pas l'extorsion ; Bjorn décide pour le bord, le noyau
+  est une règle optionnelle, MDG 15 l.147 ne chiffrant pas l'extorsion ; Bjorn décide pour le bord, le noyau
   prenant le meilleur à la barre (`seaDecider`) ; les décisions tiennent dans le bandeau du jet et ses cartes, le
   contenant d'événement du voyage vivant dans une page et non au socle.
 
@@ -376,7 +376,7 @@ exemple.
   bandeau « Un prisonnier à sacrifier à Stromfels » offre deux cartes, « Livrer un membre d'équipage » (Moral −2d10)
   et « Refuser » (les forbans passent à l'abordage).
 - Verbes : `jetRegler('cascade', 'choix', clé, pid)`, `jetValider('cascade')`.
-- À valider : le tribut est une mise en jeu du noyau, non chiffrée par le livre (MDG 15 l.148) ; « Livrer » en
+- À valider : le tribut est une mise en jeu du noyau, non chiffrée par le livre (MDG 15 l.147) ; « Livrer » en
   carte d'armée et non en cire, bien qu'elle coûte un marin.
 
 ## poursuite-terrestre

@@ -1,4 +1,4 @@
-/** ZI 13 l.275-316, l.389-406 */
+/** ZI 13 l.275-314, l.387-404 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { ref } from '../../grammaire/ref';
@@ -17,20 +17,20 @@ const doc = document(
     piece: ref('trapping'),
     /** ZI 13 l.280-287 */
     valeurParRarete: z.record(harvestRaritySchema, moneySchema),
-    /** ZI 13 l.294-299 */
+    /** ZI 13 l.293-298 */
     facteurParDangerosite: z.record(harvestDangerSchema, z.number().positive()),
     /** La dangerosité d'une créature dont le livre n'imprime pas la sienne, par sa valeur en PX (`valeurDuCombattant`,
      *  `noyau/valeurDuCombattant.ts`). MyEdO/game#738 */
     seuilParDangerosite: z.record(harvestDangerSchema, z.number().int().nonnegative())
       .refine((seuils) => Object.values(seuils).includes(0), { message: 'seuils de dangerosité : l’un d’eux commence à 0.' }),
     provenanceDesSeuils: provenanceDeValeurSchema,
-    /** ZI 13 l.304-310 */
+    /** ZI 13 l.302-308 */
     quantiteParTaille: z.record(harvestSizeSchema, z.number().int().positive()),
-    /** ZI 13 l.403-406 */
+    /** ZI 13 l.401-404 */
     facteurParConservation: z.record(conservationSchema, z.number().positive()),
-    /** ZI 13 l.401 */
+    /** ZI 13 l.399 */
     raretesVendables: z.partialRecord(conservationSchema, z.array(harvestRaritySchema).min(1)),
-    /** ZI 13 l.316 */
+    /** ZI 13 l.314 */
     tests: z.array(testDeRecolteSchema).min(1),
     evolution: evolutionSchema,
     conservation: gesteDeConservationSchema,

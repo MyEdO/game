@@ -156,7 +156,7 @@ function naissanceDe(bete: Bete, cat: Catalogue, creation: CreationDuFamilier | 
 /** Les armes, par id, qu'offre à une bête de fiche `fiche` un choix parmi les Groupes `groupes` : non magiques, à sa Taille
  *  (`valeursDeLEmplacement`), et qu'un marché peut avoir en stock (maison). VDM 13 l.497 ; LDB 59 l.25-30 */
 const armesOffertes = (fiche: EntreeDuDataset<'creatures'>, groupes: NonNullable<Espece['armesDeNaissance']>[number], cat: Catalogue): string[] =>
-  emplacementsDeDotation(groupes.map((id) => ({ wildcard: 'arme', groupe: { id } })))
+  emplacementsDeDotation(groupes.map((id) => ({ wildcard: 'arme', groupe: { id } })), cat)
     .flatMap((e) => valeursDeLEmplacement(e, porteurDuProfil(fiche, cat), cat).map(String))
     .filter((id) => {
       const disponibilite = entreeDe('trappings', id, cat)?.availability;

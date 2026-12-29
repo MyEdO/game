@@ -38,7 +38,7 @@ describe('Cultes (dataset gods.json, façade data, éditable au Codex)', () => {
       expect(SPEC_SOURCES.cultBlessings.pool(), g.id).toContain(g.id);
     }
   });
-  it('un dieu sans Compétences associées se refuse à la donnée (LDB 40 l.61, l.70)', () => {
+  it('un dieu sans Compétences associées se refuse à la donnée (LDB 40 l.61, l.67)', () => {
     const sans = { id: 'dieu-de-test', type: 'gods', label: 'Dieu de test', blessings: [], miracles: [], source: { book: 'livre-de-base', page: 202 } };
     const juge = (dieu: object) => validateDataset('gods.json', [dieu], catalogueDuProcessus());
     expect(juge({ ...sans, associatedSkills: ['savoir'] })).toBeNull();

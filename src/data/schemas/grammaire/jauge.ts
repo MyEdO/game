@@ -99,7 +99,7 @@ export const facteurDuneJaugeDeLieuSchema = nommerChamps(z.strictObject({
   return ({ jauge, facteur }, ctx) => refuserLeFacteurInconnu(jauge.id, facteur.id, cat(), ctx, ['facteur', 'id']);
 })), { jauge: { label: 'Jauge du lieu' }, facteur: { label: 'Facteur', texte: { regime: 'technique' } } });
 
-/** MDG 15 l.28, l.89, l.129 */
+/** MDG 15 l.28, l.89, l.128 */
 export const humeurLueSchema = structureDuDomaine(nommerChamps(z.strictObject({
   jauge: ref('jauge', undefined, 'navire'),
   modDePort: z.number(),

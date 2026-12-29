@@ -94,7 +94,7 @@ describe('les runes que chaque Niveau enseigne (DPG 20 l.395-514)', () => {
 
 describe('les objets gravés des dotations (DPG 20 l.275, l.413, l.476, l.514, l.608)', () => {
   /** Les runes de l'emplacement de la dotation de `niveau` qui grave l'objet `objet`. */
-  const emplacement = (niveau: string, objet: string) => emplacementsDeDotation(entreeDe('careerLevels', niveau, cat)!.trappings)
+  const emplacement = (niveau: string, objet: string) => emplacementsDeDotation(entreeDe('careerLevels', niveau, cat)!.trappings, cat)
     .find((e) => e.sorte === 'atout' && ('id' in e.ref ? e.ref.id === objet : 'lot' in e.ref && e.ref.lot.some((x) => x.id === objet)))!;
   const porteur = porteurDeLEspece(entreeDe('species', 'nains', cat)!, cat);
   const proposees = (niveau: string, objet: string) => valeursDeLEmplacement(emplacement(niveau, objet), porteur, cat);

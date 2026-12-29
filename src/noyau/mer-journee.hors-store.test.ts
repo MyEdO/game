@@ -179,7 +179,7 @@ describe('journée en mer — la journée est UNE cascade `purpose:travelDay` (#
       stepCascade();
     }
     expect(kinds).toContain('equipage-progression'); // Test quotidien de Progression (MDG 14 l.61, ch.15 l.78)
-    expect(kinds).toContain('equipage-orientation'); // « un Test par jour de voyage » (MDG 13 l.311)
+    expect(kinds).toContain('equipage-orientation'); // « un Test par jour de voyage » (MDG 13 l.310)
     expect(get().pendingRest).toBeTruthy(); // halte de nuit — machinerie de repos EXISTANTE
     expect(get().travelPlan!.sea!.daysAtSea).toBe(1);
     // La journée de mer s'arrête au CRÉPUSCULE (18:00) : la nuit de sommeil (halte) enjambe minuit —
@@ -212,7 +212,7 @@ describe('progression — cause « encalminé »/« affalé » pilotée par la S
   });
 });
 
-describe('voiles affalées sans ancre : la dérive est créditée le long du trajet (MDG 13 l.294, l.262-270)', () => {
+describe('voiles affalées sans ancre : la dérive est créditée le long du trajet (MDG 13 l.293, l.261-269)', () => {
   function derive(windFrom: 'ouest' | 'est' | 'nord', upgrades?: { id: string }[]): { miles: number; cause: SeaVoyageState['causeDuJour'] } {
     freshState();
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
@@ -240,7 +240,7 @@ describe('voiles affalées sans ancre : la dérive est créditée le long du tra
   });
 });
 
-// MDG 13 l.294, l.298 ; sea-weather.json `encalmine.maison` (#6869)
+// MDG 13 l.293, l.297 ; sea-weather.json `encalmine.maison` (#6869)
 describe('le jour de mer clos porte la cause de sa Progression dans son chrome, la distance dans kmFrom/kmTo', () => {
   beforeEach(freshState);
 
@@ -300,8 +300,8 @@ describe('#5168 — la chronique du trajet en mer porte chaque journée, celle d
 
   it('jour par jour : une journée par jour de mer, la dernière au récit de l’arrivée, jusqu’au port', () => {
     // Départ la veille de l'hiver du calendrier de fixture, l'entretien et le Moral à jour à cette date. Le climat
-    // imposé au navire (MDG 15 l.153) tient la mer et la cale pleine nourrit le bord : ni Exposition, ni tempête, ni
-    // faim qui retienne la traversée. Navigateur aguerri : #5168, MDG 13 l.331.
+    // imposé au navire (MDG 15 l.152) tient la mer et la cale pleine nourrit le bord : ni Exposition, ni tempête, ni
+    // faim qui retienne la traversée. Navigateur aguerri : #5168, MDG 13 l.330.
     const { debut } = CALENDRIER_DE_FIXTURE.hiver;
     const t = fromDate({ annee: EPOCH_YEAR, mois: debut.mois, jour: debut.jour, heure: 8, minute: 0 }, get().catalogue) - MINUTES_PER_DAY;
     const merTenue: MeteoImposee = { precipitations: { id: 'aucune' }, temperature: { id: 'mediane' }, visibilite: { id: 'degage' }, vent: { id: 'vent-modere' } };

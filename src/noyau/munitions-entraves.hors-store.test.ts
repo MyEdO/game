@@ -92,7 +92,7 @@ function ouvrirLeCombat(armeId: string, munitionId?: string, { ancienneSauvegard
   return { banc, arme, cible, tireur, munition, cliquerLaCible, resoudreLAttaque };
 }
 
-describe('Entraves sans projectile (LDB 62 l.74-76, l.101 ; ADE II 02 l.730 ; ZI 02 l.176)', () => {
+describe('Entraves sans projectile (LDB 62 l.74-76, l.101 ; ADE II 02 l.727 ; ZI 02 l.176)', () => {
   it('attaque sans munition', () => {
     const { cliquerLaCible, resoudreLAttaque } = ouvrirLeCombat(LIEN);
     cliquerLaCible();
@@ -110,7 +110,7 @@ describe('Entraves sans projectile (LDB 62 l.74-76, l.101 ; ADE II 02 l.730 ; ZI
   });
 });
 
-describe('Arme qui nomme un projectile (ADE II 02 l.686-687, l.720)', () => {
+describe('Arme qui nomme un projectile (ADE II 02 l.683-684, l.717)', () => {
   it('PNJ allié dont la fiche ne note aucune munition : il tire (LDB 85 l.9 ; MyEdO/game#7417)', () => {
     const { banc, arme, cible, tireur } = ouvrirLeCombat(PROPULSEUR, undefined, { ancienneSauvegarde: false });
     tireur().porteurDeFiche = FICHE_DE_TEST;

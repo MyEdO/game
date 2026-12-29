@@ -40,6 +40,7 @@ import { estDotationDArgent, estDotationDObjet, estMention } from '../../data/sc
 import { isNamed, tailleDuProfil } from '../../data/schemas/catalogue/porteurs';
 import type { CreatureData } from '../../data/schemas/creatures.types';
 import type { SkillRef, TalentRef } from '../../data/schemas/catalogue/refFormatLivre';
+import type { SkillRefDesignee } from '../../data/schemas/defs-scenes/communs';
 import { postesDeLaCoque, vehicleCombatant } from '../../engine/vehicle';
 import {
   idsDesTraitsGagnes,
@@ -56,7 +57,7 @@ import { inanimateCombatant } from '../../engine/inanimate';
 import { hullArmourBonus, hullNavalTraits } from '../../engine/navalTraits';
 import { requiredTerrains } from '../../engine/ops/passifs';
 import { type Scene, hauteurDe, layerTiles, tileAt } from './scene';
-import { competencesDesignees, skillsFromBook, specialisees } from './competencesDuProfil';
+import { competencesDesignees, skillsFromBook, specialisees, talentsDesignes } from './designationsDuProfil';
 import { espaceDeLaScene } from './espaceDeLaScene';
 import { porteParLaScene } from './footprint';
 import { corpsEntraines } from './combatants';
@@ -65,7 +66,7 @@ import type { InventaireDAuteur, ObjetsLibres } from '../../data/schemas/defs-sc
 import { terrainAbsent } from './terrain';
 import { profilDuPorteur, randomizeChars, type PorteurDeFiche, CustomStatblock } from '../../engine/statblock';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
-import { apparencesObjetsDe, deciderApparencesDesArmes } from '../../engine/items/apparence';
+import { apparencesObjetsDe, choisirApparenceDObjet, deciderApparencesDesArmes } from '../../engine/items/apparence';
 import {
   armuresSousLesRegles,
   equipConflicts,
@@ -97,7 +98,7 @@ import { sortsDuPnj } from '../../engine/sortsDuPnj';
 import { bonus, blessuresReconciliees, blessuresPosees, blessuresDUneCreatureType } from '../../engine/characteristics';
 import { indiceSurLeProfil } from '../../engine/formule';
 import { resizeBySteps, SIZE_ORDER, SizeCategory, sizeFromTraits } from '../../engine/size';
-import { acquerirTalent } from '../../engine/acquisitionTalents';
+import { acquerirTalent, predictionEcrite } from '../../engine/acquisitionTalents';
 import { appliquerAcquisitions } from '../../engine/talentEffects';
 import { apportsDesTalents } from '../../engine/talentsPossedes';
 import { parsePsychTraits } from '../../engine/psychology';
@@ -281,9 +282,17 @@ const parDessus = <T>(livre: readonly T[], auteur: readonly T[], meme: (a: T, b:
 /** L'entrée d'auteur `a` désigne l'entrée du profil `b` : même id, et même Spécialisation (`memeSpecialisation`) ou
  *  celle que `a` précise à `b`, imprimée sans elle (LDB 10 l.17). MyEdO/game#5817 */
 const memeEntree = (a: { id: string; spec?: string }, b: { id: string; spec?: string }) => a.id === b.id && (memeSpecialisation(a.spec, b.spec) || b.spec === undefined);
-/** Les Talents d'un profil `livre`, ceux de l'auteur (`SpawnExtras.talents`) posés par-dessus (`parDessus`). */
+/** Les Talents que l'auteur `extras` écrit : les siens (`SpawnExtras.talents`) et ceux de ses notes « swap ». */
+const talentsEcrits = (extras: SpawnExtras | undefined): TalentRef[] => [...(extras?.talents ?? []), ...swapsDe(extras).flatMap((s) => s.ajouteTalents ?? [])];
+/** Les Talents d'un profil `livre`, ceux de l'auteur (`talentsEcrits`) posés par-dessus (`parDessus`). */
 const talentsDAuteur = (livre: readonly TalentRef[] | undefined, extras: SpawnExtras | undefined): TalentRef[] =>
-  parDessus(livre ?? [], [...(extras?.talents ?? []), ...swapsDe(extras).flatMap((s) => s.ajouteTalents ?? [])], memeEntree);
+  parDessus(livre ?? [], talentsEcrits(extras), memeEntree);
+/** Les Compétences et les Talents imprimés de la créature `c`, désignés pour le porteur `id` (`competencesDesignees`,
+ *  `talentsDesignes`) : un choix du livre que l'auteur `extras` tranche (`specialisees`) l'est par lui. LDB 09 l.40 */
+function imprimesDesignes(c: CreatureData, id: string, extras: SpawnExtras | undefined, des: SourceDeDes, cat: Catalogue): { skills: SkillRefDesignee[]; talents: TalentRef[] } {
+  const skills = competencesDesignees(specialisees(c.skills, extras?.specialisations), `spec:${id}`, des, cat);
+  return { skills, talents: talentsDesignes(specialisees(c.talents, talentsEcrits(extras)) ?? [], skills, `spec:${id}`, des, cat) };
+}
 /** Le profil `profil` sans `mods`. */
 const ote = (profil: Characteristics, mods: Partial<Record<CharKey, number>>): Characteristics => {
   const out = { ...profil };
@@ -565,16 +574,17 @@ const augmentationsGardees = (augmentations: Partial<Record<CharKey, number>>): 
 export function creatureToCombatant(creature: CreatureData, id: string, des: SourceDeDes, pos?: { x: number; y: number; z?: number }, extras?: SpawnExtras, cat: Catalogue = catalogueDuProcessus()): Combatant {
   // « – » imprimé (`null`) → 0 : #2304. Int/FM nulles d'un Fabriqué : LDB 85 l.142. Individu nommé jamais varié : LDB 77 l.85, MyEdO/game#5883.
   const base = charsFrom(creature.char, 0);
-  const avecGabarits = auteurAvecLesGabarits(extras, creature.skills, creature.talents, base, {}, id, des, cat);
+  const livreDesigne = imprimesDesignes(creature, id, extras, des, cat);
+  const avecGabarits = auteurAvecLesGabarits(extras, livreDesigne.skills, livreDesigne.talents, base, {}, id, des, cat);
   const deLAuteur = isNamed(creature) ? { ...avecGabarits, randomChars: undefined } : avecGabarits;
-  const sousLesGabarits = traitsSousLesGabarits(posesAuxTalentsInclus(creature.traits, creature.talents, base, id, des, cat), avecGabarits, cat);
-  const talentsPortes = talentsDAuteur(creature.talents, avecGabarits);
+  const sousLesGabarits = traitsSousLesGabarits(posesAuxTalentsInclus(creature.traits, livreDesigne.talents, base, id, des, cat), avecGabarits, cat);
+  const talentsPortes = talentsDAuteur(livreDesigne.talents, avecGabarits);
   const auteur = profilDAuteur(base, {}, tailleDuProfil({ ...creature, traits: sousLesGabarits.poses, talents: talentsPortes }, cat), id, deLAuteur, des, cat);
   const { optPoses, size } = auteur;
   const posees = [...sousLesGabarits.poses, ...optPoses];
   const gagnes = posesGagnees(posees, avecGabarits, auteur.retires, cat);
   // Le profil imprimé compte déjà ses Talents, que `effectiveChar` et `effectiveMovement` ajoutent. EDO 11 l.15
-  const talentsImprimes = talentsFromBook(creature.talents, cat);
+  const talentsImprimes = talentsFromBook(livreDesigne.talents, cat);
   const apports = apportsDesTalents(talentsImprimes, cat);
   const dejaComptes = extras?.charsRolled ? {} : apports.caracteristiques;
   const fixe = aLaValeurFixee(auteur, avecGabarits?.caracteristiquesFixees, [...posees.slice(sousLesGabarits.gardes.length), ...gagnes], talentsPortes, dejaComptes, cat);
@@ -593,7 +603,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, des: Sou
   const ajoutes = new Set(individu.slice(sousLesGabarits.gardes.length));
   const liveTraits = traits.filter((t) => ajoutes.has(t));
   const livre = auteur.blessuresImposees ?? (typeof creature.char.B === 'number' && !auteur.profilChange ? creature.char.B : undefined);
-  const skills = parDessus(skillsFromBook(specialisees(creature.skills, extras?.specialisations), auteur.avantTirage, `spec:${id}`, des, cat), auteur.competences, memeEntree);
+  const skills = parDessus(skillsFromBook(livreDesigne.skills, auteur.avantTirage, `spec:${id}`, des, cat), auteur.competences, memeEntree);
   const swarm = isSwarm(traits, cat);
   if (swarm && !isSwarm(creature.traits, cat)) chars = applySwarmBuild(chars);
   chars = ote(chars, dejaComptes);
@@ -622,11 +632,12 @@ export function creatureToCombatant(creature: CreatureData, id: string, des: Sou
     traits, // conservés (facultatifs inclus) → attaques gratuites de créature en combat
     skills,
     talents,
+    ...predictionEcrite(talentsPortes),
     movement,
     ...(pos ? { pos } : {}),
   };
   // Écart du livre posé sur le profil imprimé, sans les facultatifs ni les Talents et Augmentations d'auteur, qui
-  // déplacent ensuite le maximum : LDB 77 l.91-95, LDB 05 l.1001.
+  // déplacent ensuite le maximum : LDB 77 l.91-95, LDB 05 l.1000.
   const imprime: Omit<Combatant, 'wounds'> = {
     ...sansBlessures, traits: traitsDeLIndividu(creature.traits, porteur, des, {}, cat), liveTraits: [], characteristics: ote(chars, augmentations),
     talents: talentsImprimes, size: auteur.optSize ?? tailleDuProfil(creature, cat),
@@ -641,21 +652,21 @@ export function creatureToCombatant(creature: CreatureData, id: string, des: Sou
 /** Statbloc personnalisé COPIÉ de la créature `c` du Bestiaire pour le porteur `id`, que `statblockToCombatant` rend comme
  *  `creatureToCombatant` rend `c` sous cet `id` (#5762, #5766) : son profil imprimé (« – » → 0, #2304) ramené au profil de
  *  base, ôté de ce que le spawn du statbloc réapplique (`traitPassiveMods`, `apportsDesTalents`, `CONSTRUCTION_DE_NUEE`), les
- *  Blessures d'une Nuée à celles d'une créature type (`blessuresDUneCreatureType`), ses Compétences désignées pour `id`
- *  (`competencesDesignees`) à leur valeur sur ce profil ; ses Traits, Talents, sorts et sa dotation, par id. */
+ *  Blessures d'une Nuée à celles d'une créature type (`blessuresDUneCreatureType`), ses Compétences et Talents
+ *  désignés pour `id` (`imprimesDesignes`), les premières à leur valeur sur ce profil ; ses Traits, sorts et sa dotation, par id. */
 export function statblockDeLaCreature(c: CreatureData, id: string, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus()): CustomStatblock {
-  const retire = modsDuProfilImprime(c.traits, c.talents, cat);
+  const { skills, talents } = imprimesDesignes(c, id, undefined, des, cat);
+  const retire = modsDuProfilImprime(c.traits, talents, cat);
   const nuee = isSwarm(c.traits, cat);
   const char: CustomStatblock['char'] = {};
   for (const k of CHAR_KEYS) char[k] = (c.char[k] ?? 0) - (retire[k] ?? 0);
-  const mouvement = traitPassiveMods(c.traits, cat).reduce((n, m) => (m.op.op === 'moveMod' ? n + m.op.mod : n), apportsDesTalents(talentsFromBook(c.talents, cat), cat).mouvement);
+  const mouvement = traitPassiveMods(c.traits, cat).reduce((n, m) => (m.op.op === 'moveMod' ? n + m.op.mod : n), apportsDesTalents(talentsFromBook(talents, cat), cat).mouvement);
   if (typeof c.char.M === 'number') char.M = c.char.M - mouvement;
   if (typeof c.char.B === 'number') char.B = nuee ? blessuresDUneCreatureType(creatureToCombatant(c, id, des, undefined, undefined, cat), cat) : c.char.B;
-  const skills = competencesDesignees(c.skills, `spec:${id}`, des, cat);
   return {
     type: 'statblock', label: c.label, char, traits: c.traits,
     ...(skills.length ? { skills: skills.map((s) => ({ ...s, value: s.value - (retire[skillCharacteristicById(s.id, cat)] ?? 0) })) } : {}),
-    ...(c.talents.length ? { talents: c.talents } : {}),
+    ...(talents.length ? { talents } : {}),
     ...(c.spells.length ? { spells: c.spells } : {}),
     ...(c.trappings.length ? { trappings: c.trappings } : {}),
     ...(c.followsCharacterRules ? { followsCharacterRules: true } : {}),
@@ -718,6 +729,7 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, des: Sourc
     traits, // structurés → attaques gratuites + lecture sans re-parsing
     skills,
     talents,
+    ...predictionEcrite(talentsPortes),
     movement,
     ...(pos ? { pos } : {}),
   };
@@ -786,9 +798,14 @@ function equiperDeLInventaire(
   let n = 0;
   const flux = des(`dotations-de-fiche:${c.id}`);
   const fiche = doterLePorteur(resoudreLesDotations(refs, (de, ref) => totalDuDe(de, flux(de, nomAuDeDeLaDotation(ref, cat)))), () => `${c.id}-fiche-${n++}`, contexte, resolveTrapping, cat);
-  for (const o of fiche.items) o.possessionDeDepart = c.id;
+  const choisies = apparencesObjetsDe(c.appearanceOverride, c.creatureId, cat);
+  for (const o of fiche.items) {
+    o.possessionDeDepart = c.id;
+    const apparence = choisies[o.trappingId ?? '']?.id;
+    if (apparence !== undefined) choisirApparenceDObjet(o, apparence, resolveTrapping, cat);
+  }
   if (fiche.mentions) c.mentions = [...c.mentions ?? [], ...fiche.mentions];
-  const auteur = objetsDeLInventaire(inventaire, (t) => `${c.id}-objet-${t}`, apparencesObjetsDe(c.appearanceOverride, c.creatureId, cat), resolveTrapping, contexte, cat)
+  const auteur = objetsDeLInventaire(inventaire, (t) => `${c.id}-objet-${t}`, choisies, resolveTrapping, contexte, cat)
     .filter((o) => !armureDecriteParLeTrait.has(o.trappingId ?? ''));
   if (!c.items?.length && !fiche.items.length && !auteur.length) return;
 

@@ -894,10 +894,10 @@ function choixDesGabarits(ent: SceneEntity, chemin: readonly Segment[], cat: Cat
   if (sorte !== 'dotations' || sous !== undefined) return undefined;
   const dotations = entreeDe('creatureTemplates', actuel.id, cat)?.dotations ?? [];
   if (cle === undefined) {
-    const ouverts = emplacementsOuverts(dotations, actuel.choix?.dotations ?? {});
+    const ouverts = emplacementsOuverts(dotations, actuel.choix?.dotations ?? {}, cat);
     return ouverts.length ? ouverts.map((e) => ({ valeur: e.adresse, libelle: libelleDeLEmplacement(e, cat), refus: null })) : undefined;
   }
-  const e = typeof cle === 'string' ? emplacementsDeDotation(dotations).find((x) => x.adresse === cle) : undefined;
+  const e = typeof cle === 'string' ? emplacementsDeDotation(dotations, cat).find((x) => x.adresse === cle) : undefined;
   return e && valeursDeLEmplacement(e, porteur, cat).map((v) => ({
     valeur: v, libelle: libelleDeLaValeur(e, v, cat), refus: refus({ ...actuel, choix: { ...actuel.choix, dotations: { ...actuel.choix?.dotations, [cle]: v } } }),
   }));

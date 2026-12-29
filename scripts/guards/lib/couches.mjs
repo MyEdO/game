@@ -108,7 +108,6 @@ export const COUCHES = Object.freeze({
   data: {
     importe: ['engine', 'schemas', ...FEUILLES],
     survit: true,
-    outillage: { 'src/data/specsNommees.testkit.ts': ['scripts/guards/lib/stock.mjs', 'scripts/data/lib/skillSpecWalk.mjs'] },
   },
   noyau: {
     importe: ['engine', 'data', 'schemas', ...FEUILLES],

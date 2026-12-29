@@ -248,7 +248,7 @@ describe('la cause de la mort (ADE3 70 l.49)', () => {
     expect(possession()).toMatchObject({ destroyed: true, corps: { dead: true, deces: { genre: 'noyade' } } });
   };
 
-  it('au naufrage, la bête se noie : le maître rescapé est éprouvé et traumatisé, une fois, sa nage jouée (MDG 13 l.674)', () => {
+  it('au naufrage, la bête se noie : le maître rescapé est éprouvé et traumatisé, une fois, sa nage jouée (MDG 13 l.672)', () => {
     const maitre = heros('Maître', 1);
     poser(maitre, familier(maitre.id));
     naufrager(maitre, 1);

@@ -220,7 +220,7 @@ describe('le NI sous un bâton (VDM 12 l.48 ; CRB 099 l.9, l.20)', () => {
     expect(niSansFocalisation(SORTS_A_NI.associe, auBaton([A], A), {}, CAT)).toBe(2);
   });
 
-  it('le grimoire, lu des deux mains, exclut le bâton (LDB 47 l.21 ; VDM 12 l.650)', () => {
+  it('le grimoire, lu des deux mains, exclut le bâton (LDB 47 l.21 ; VDM 12 l.648)', () => {
     const livre = { uid: 'g', label: 'Livre', kind: 'misc', capabilities: { isGrimoire: true }, qualities: [], enc: 0, equipped: false, sortsEcrits: [SORTS_A_NI.associe.id] } as unknown as ItemInstance;
     const c = auBaton([A], A, true, CAT, [livre]);
     expect(niSansFocalisation(SORTS_A_NI.associe, c, {}, CAT)).toBe(6);

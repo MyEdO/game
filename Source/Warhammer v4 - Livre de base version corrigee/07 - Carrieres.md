@@ -50,24 +50,24 @@ Le **Chapitre 5 : Règles** explique la façon dont les Caractéristiques sont u
 
 ### COÛT DES AUGMENTATIONS DE CARACTÉRISTIQUE ET COMPÉTENCE
 
-|               | Coût en PX par Augmentation |             |  |  |  |
-|---------------|-----------------------------|-------------|--|--|--|
-| Augmentations | Caractéristiques            | Compétences |  |  |  |
-| 0 à 5         | 25                          | 10          |  |  |  |
-| 6 à 10        | 30                          | 15          |  |  |  |
-| 11 à 15       | 40                          | 20          |  |  |  |
-| 16 à 20       | 50                          | 30          |  |  |  |
-| 21 à 25       | 70                          | 40          |  |  |  |
-| 26 à 30       | 90                          | 60          |  |  |  |
-| 31 à 35       | 120                         | 80          |  |  |  |
-| 36 à 40       | 150                         | 110         |  |  |  |
-| 41 à 45       | 190                         | 140         |  |  |  |
-| 46 à 50       | 230                         | 180         |  |  |  |
-| 51 à 55       | 280                         | 220         |  |  |  |
-| 56 à 60       | 330                         | 270         |  |  |  |
-| 61 à 65       | 390                         | 320         |  |  |  |
-| 66 à 70       | 450                         | 380         |  |  |  |
-| 71 et +       | 520                         | 440         |  |  |  |
+|               | Coût en PX par Augmentation |             |
+|---------------|-----------------------------|-------------|
+| Augmentations | Caractéristiques            | Compétences |
+| 0 à 5         | 25                          | 10          |
+| 6 à 10        | 30                          | 15          |
+| 11 à 15       | 40                          | 20          |
+| 16 à 20       | 50                          | 30          |
+| 21 à 25       | 70                          | 40          |
+| 26 à 30       | 90                          | 60          |
+| 31 à 35       | 120                         | 80          |
+| 36 à 40       | 150                         | 110         |
+| 41 à 45       | 190                         | 140         |
+| 46 à 50       | 230                         | 180         |
+| 51 à 55       | 280                         | 220         |
+| 56 à 60       | 330                         | 270         |
+| 61 à 65       | 390                         | 320         |
+| 66 à 70       | 450                         | 380         |
+| 71 et +       | 520                         | 440         |
 
 **Note :** même si le Tir (CT) et le Combat (CC) portent le nom de Capacités pour des raisons « historiques » dans Warhammer Fantasy, ce sont bien des Caractéristiques et donc Augmentées.
 
@@ -123,12 +123,12 @@ Compléter une Carrière signifie que vous maîtrisez votre vocation actuelle et
 
 Pour compléter une Carrière, vous devez avoir acquis le nombre d'Augmentations indiqué ci-dessous, et ce, dans toutes les Caractéristiques et dans huit des Compétences disponibles à votre Niveau de Carrière. Vous devez également posséder au moins un Talent de votre Niveau de Carrière actuel.
 
-| Niveau | Augmentations |  |  |
-|--------|---------------|--|--|
-| 1      | 5             |  |  |
-| 2      | 10            |  |  |
-| 3      | 15            |  |  |
-| 4      | 20            |  |  |
+| Niveau | Augmentations |
+|--------|---------------|
+| 1      | 5             |
+| 2      | 10            |
+| 3      | 15            |
+| 4      | 20            |
 
 **Remarque :** le fait que vous ayez achevé un niveau de Carrière n'implique pas que vous devez en changer. Le changement de Carrière est soumis à votre bon vouloir. Si vous souhaitez rester *ad vitam aeternam* au premier niveau de Mendiant, il n'y a aucun problème.
 
@@ -151,12 +151,12 @@ Enfin, entre deux aventures, vous pouvez aussi changer de Carrière en utilisant
 
 # COÛT DES CHANGEMENTS DE CARRIÈRE ET DE TALENT
 
-| Progression                       | Coût en PX                                              |  |  |
-|-----------------------------------|---------------------------------------------------------|--|--|
-| +1 Augmentation de Talent         | 100 PX +100 PX par fois où<br>le Talent a déjà été pris |  |  |
-| Quitter une Carrière<br>Achevée   | 100 PX                                                  |  |  |
-| Quitter une Carrière<br>Inachevée | 200 PX                                                  |  |  |
-| Embrasser une nouvelle<br>Classe  | +100 PX                                                 |  |  |
+| Progression                       | Coût en PX                                              |
+|-----------------------------------|---------------------------------------------------------|
+| +1 Augmentation de Talent         | 100 PX +100 PX par fois où<br>le Talent a déjà été pris |
+| Quitter une Carrière<br>Achevée   | 100 PX                                                  |
+| Quitter une Carrière<br>Inachevée | 200 PX                                                  |
+| Embrasser une nouvelle<br>Classe  | +100 PX                                                 |
 
 ### CHANGEMENTS ALTERNATIFS DE CARRIÈRE
 

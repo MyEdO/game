@@ -124,7 +124,7 @@ export type RuleId =
   /** DSLF 060 l.49-51 */
   | 'bras-de-fer-en-ville'
   | 'statut'
-  /** Métier (Charpentier) au lieu de Métier (Constructeur de navires) pour réparer un navire (`MDG 13 l.641`). */
+  /** Métier (Charpentier) au lieu de Métier (Constructeur de navires) pour réparer un navire (`MDG 13 l.639`). */
   | 'reparer-les-navires'
   /** MSRC 7 l.109-111 */
   | 'reparer-des-bateaux'

@@ -375,14 +375,14 @@ resetIds();
 scenes.push(scene({
   id: 'ls-abordage-cogue',
   label: 'La Dent de Manann — voile noire sous le vent (J4)',
-  // MDG 15 l.148
+  // MDG 15 l.147
   desc:
     "La cogue pirate intercepte le Grimm en haute mer. Sommation complète : fouille " +
     "de cale et pillage, PUIS un prisonnier à sacrifier à Stromfels. Frère Aldo nomme l'ennemi à voix haute.",
   visibilite: { id: 'brouillard' },
   base: 'eau',
   legend: { '=': 'planches' },
-  // COUCHE MER (10 m/case, MDG 13 l.362 : 1 point de Distance = 10 m → 1 case ; portées 50/75/150 m = 5/7,5/15
+  // COUCHE MER (10 m/case, MDG 13 l.361 : 1 point de Distance = 10 m → 1 case ; portées 50/75/150 m = 5/7,5/15
   // cases). Le combat se joue en NAVIRE-UNITÉ (équipage passager, tour de coque, Bordée) : l'IA de coque
   // (`runShipAI`) manœuvre la Dent de Manann pour aligner sa bordée puis fait feu ; le joueur joue le tour du Grimm.
   // Les coques s'ouvrent à ~150 m (15 cases) : l'approche se JOUE sur plusieurs Rounds.
@@ -452,7 +452,7 @@ resetIds();
 scenes.push(scene({
   id: 'ls-quai-erengrad',
   label: 'Erengrad — le port kislevite',
-  // MDG 15 l.441-506
+  // MDG 15 l.440-505
   desc:
     "Erengrad (Taille 4, Richesse 4, surplus Laine +1). Négoce, rumeurs, et une nuit où " +
     "le chat du bord tombe malade.",
@@ -537,7 +537,7 @@ scenes.push(scene({
           {
             id: 'superviser-reparation',
             label: 'Superviser la réparation',
-            // MDG 13 l.649
+            // MDG 13 l.647
             flow: flowOf([{ type: 'extendedTest', skill: { id: 'metier', spec: 'charpentier' }, difficulty: 'complexe', label: 'Réparation temporaire du Grimm', drCible: 5, flag: 'ls_coque_reparee' }]),
             next: { id: 'rp1' },
           },
@@ -681,7 +681,7 @@ scenes.push(scene({
 const worldMap = {
   id: 'carte-loup-et-saumure',
   label: 'La Mer des Griffes — Salzenmund ⇄ Erengrad',
-  // MDG 15 l.452, l.461 ; EDOC 08 l.27 ; ADE I 01 l.87
+  // MDG 15 l.451, l.460 ; EDOC 08 l.27 ; ADE I 01 l.87
   regions: [
     { id: 'nordland', label: 'Nordland', savoir: 'nordland', provenanceDuSavoir: { source: { book: 'ennemi-dans-l-ombre-compagnon', page: 31 } },
       milieux: ['foret', 'regions-cotieres', 'marais-tempere'], provenanceDesMilieux: { source: { book: 'archives-de-l-empire-1', page: 8 } }, etendue: 'grande-province', provenanceDeLEtendue: { maison: 'le Nordland, grande province de l’Empire' } },
@@ -692,7 +692,7 @@ const worldMap = {
       id: 'salzenmund', region: { id: 'nordland' }, label: 'Salzenmund', pos: { x: 25, y: 60 }, scene: { id: 'ls-quai-salzenmund' }, motif: 'lieu/port',
       backdrop: { id: 'port' }, // #371
       port: { ref: 'salzenmund' }, // #217 — Taille/Richesse/Production/Surplus/Demande RAW coulent du catalogue
-      // `temple` : `naval-ports.json#salzenmund.desc` (MDG 15 l.452) — Frère Aldo (NPC de la scène) l'incarne (bénédiction du départ, #360).
+      // `temple` : `naval-ports.json#salzenmund.desc` (MDG 15 l.451) — Frère Aldo (NPC de la scène) l'incarne (bénédiction du départ, #360).
       services: [
         { id: 'auberge', kind: { id: 'auberge' }, label: 'Auberge du Port' },
         { id: 'forgeron', kind: { id: 'forgeron' }, label: 'Arsenal du Port' },
@@ -712,7 +712,7 @@ const worldMap = {
       backdrop: { id: 'port' },
       port: { ref: 'erengrad' }, // #217
       // `guilde` : la guilde marchande d'Erengrad (dlg-rumeur-olg, prime sur Olg Blóðsalt) ; `chantier` :
-      // `naval-ports.json#erengrad.surplus` (MDG 15 l.461) — le Charpentier de bord (NPC de la scène, réparation du Grimm) l'incarne (#360).
+      // `naval-ports.json#erengrad.surplus` (MDG 15 l.460) — le Charpentier de bord (NPC de la scène, réparation du Grimm) l'incarne (#360).
       services: [
         { id: 'auberge', kind: { id: 'auberge' }, label: 'Auberge du Quai' },
         { id: 'guilde', kind: { id: 'guilde' }, label: 'Guilde marchande' },

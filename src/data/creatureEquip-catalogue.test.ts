@@ -38,7 +38,7 @@ describe('PA du Trait Armure identifié par id stable', () => {
   const paDuProfil = (traits: TraitInstance[]) =>
     tableTotale(LOCALISATIONS_DE_COUP, (loc) => armourPhysiqueAt({ armour: emptyArmour(), traits }, loc, catalogueDuProcessus()));
 
-  it('Moritz (MCLB 02 l.699) : le Heaume à la Tête, le groupe PLATE ailleurs (LDB 63 l.53-58)', () => {
+  it('Moritz (MCLB 02 l.698) : le Heaume à la Tête, le groupe PLATE ailleurs (LDB 63 l.53-58)', () => {
     const moritz = findCreatureById('moritz-valgeir')!;
     expect(paDuProfil(traitsDuPorteur(moritz.traits, porteurDuProfil(moritz.id, moritz.char), tirerLaFourchette))).toEqual({ tete: 2, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 });
   });
@@ -161,7 +161,7 @@ describe('armement — la projection catalogue → arme est UNE, quel que soit l
     expect(weaponFromTrait(t({ id: 'a-distance', arg: 'lasso', value: 4 }), undefined, undefined, catalogueDuProcessus())!.damage).toEqual({ plusBF: false, flat: 4 });
   });
 
-  it('Taille PRÉVUE d’une arme ogre (`sizeFor`, ADE II 02 l.749-753) : héritée par le canal TRAIT — un statbloc à massue ogre porte la même arme que la possession', () => {
+  it('Taille PRÉVUE d’une arme ogre (`sizeFor`, ADE II 02 l.746-750) : héritée par le canal TRAIT — un statbloc à massue ogre porte la même arme que la possession', () => {
     expect(weaponFromTrait(t({ id: 'arme', arg: 'massue-ogre', value: 7 }), undefined, undefined, catalogueDuProcessus())!.sizeFor).toBe('grande');
     expect(parPossession('massue-ogre')!.sizeFor).toBe('grande');
   });

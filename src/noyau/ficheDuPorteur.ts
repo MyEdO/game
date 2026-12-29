@@ -20,7 +20,7 @@ import { CONSCIENCE_PROFESSIONNELLE } from '../engine/gages';
 import { bibliothequeDe, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { mentionsParNature } from '../data/schemas/catalogue/objets';
 import { etatDeLaJauge, jaugesTenues, palierDeLaJauge, passifsDuPalier } from '../engine/jauges';
-import { destineeDe, talentDeDestinee } from '../engine/acquisitionTalents';
+import { predictionDuTalent, talentDeDestinee } from '../engine/acquisitionTalents';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { porteurParId, possessionEnJeu } from './monde/combatants';
@@ -153,7 +153,7 @@ export interface PossessionDeLaFiche extends Renvoyable {
   /** Tenue par le set actif (`enMain`, `isWeaponActive`), portée (`portee`, `equipped` de ce qui n'est pas une arme
    *  à tenir), dans un autre de ses sets (`autrePanoplie`) ; sinon un composant d'incantation (`isSpellComponent`) et
    *  le Sort qu'il favorise (`lie`, `null` : à lier), ou un grimoire (`isGrimoire`) et les Sorts qu'il contient
-   *  (`sorts`) ; `null` : en vrac ou rangée. LDB 46 l.113 ; VDM 12 l.645-653 */
+   *  (`sorts`) ; `null` : en vrac ou rangée. LDB 46 l.113 ; VDM 12 l.643-651 */
   etat: { sorte: 'enMain' | 'portee' | 'autrePanoplie' } | { sorte: 'composant'; lie: string | null } | { sorte: 'grimoire'; sorts: Renvoyable[] } | null;
   nombre: number;
   /** Ses exemplaires, chacun l'uid de son instance et les unités qu'elle compte ; le premier est `uid`. */
@@ -238,7 +238,7 @@ export interface FicheDuPorteur {
   prieres: EntreeDeLaFiche[];
   /** Son dieu (`culteDe`), ses Points de Péché, les commandements que le jeu lui reconnaît, chacun à son prix, ses actes de
    *  pénitence, si l'un d'eux a déjà valu cette semaine, et ce que lèveront les Pénitences qu'il doit, chacun au nombre
-   *  qu'il en reste ; `null` sans dieu. LDB 40 l.25-31, l.78-88, l.100 */
+   *  qu'il en reste ; `null` sans dieu. LDB 40 l.25-31, l.75-85, l.97 */
   foi: {
     culte: Renvoyable; peche: number; commandements: { id: string; libelle: string; peche: number }[];
     penitences: { id: string; libelle: string }[]; penitenceRouverteLe: number | null; dues: { leve: string; reste: number }[];
@@ -351,7 +351,7 @@ export function ficheDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string
   const fiche = c && ficheDuCombattant(c, nomDIndividu(s), cat, s.gameTime);
   if (!c || !fiche) return null;
   const gestes = gestesDeLaDestinee(s, id);
-  const prediction = gestes ? destineeDe(c, cat) : c.destinee;
+  const prediction = c.destinee;
   const conscience = conscienceDuPorteur(s, c);
   const tire = navireTire(s, c);
   const enfants = enfantsEnVue(s, c);
@@ -536,7 +536,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
       caracteristique: effectiveSkillCharKey(c, { skill: sk }, undefined, cat), avances: sk.advances,
     })),
     talents: effectiveTalents(c, cat).map((tt) => ({
-      ...instance('talents', tt.talentId, libelleDeTalent({ id: tt.talentId, spec: tt.spec }, nom, cat), cat),
+      ...instance('talents', tt.talentId, libelleDeTalent({ id: tt.talentId, spec: tt.spec ?? predictionDuTalent(c, tt.talentId, cat) }, nom, cat), cat),
       id: tt.talentId, ...(tt.spec === undefined ? {} : { spec: tt.spec }), fois: tt.times, desc: entreeDe('talents', tt.talentId, cat)?.desc ?? null,
     })),
     sorts: sortsConnus(c, false, cat),

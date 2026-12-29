@@ -127,10 +127,10 @@ Si les Personnages parviennent à sauver l'expédition, ils gagneront la gratitu
 
 Comme tant de chasseurs avant lui, Klaus a commencé sa vie en tant que braconnier, chassant le gibier partout où il pouvait en trouver, y compris dans la réserve privée des von Bildhofen. Il a finalement été capturé après une longue poursuite à travers les landes, mais le Graf fut si impressionné par les rapports de son garde-chasse sur ce chasseur rusé qu'il fit une proposition très simple à Klaus : un travail ou un nœud coulant. Inutile de préciser que Klaus a choisi la première option et a gagné la confiance de la famille.
 
-|   | KLAUS JAGER - CHASSEUR HUMAIN (BRONZE 4) |    |    |    |    |    |     |     |    |     |    |  |  |  |
-|---|------------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| M | CC                                       | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-| 4 | 39                                       | 43 | 37 | 41 | 50 | 34 | 33  | 31  | 41 | 33  | 19 |  |  |  |
+|   | KLAUS JAGER - CHASSEUR HUMAIN (BRONZE 4) |    |    |    |    |    |     |     |    |     |    |
+|---|------------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                                       | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 39                                       | 43 | 37 | 41 | 50 | 34 | 33  | 31  | 41 | 33  | 19 |
 
 **Compétences :** Discrétion (Rurale) 45, Emprise sur les animaux 46, Escalade 41, Perception 60, Piégeage 41, Projectiles (Arc) 53, Résistance 50, Savoir (Bêtes) 45, Survie en extérieur 53
 
@@ -167,9 +167,9 @@ Le bon baron a vécu une tout autre vie autrefois, mais peu de choses durent ét
 
 #### BARON SIGISMUND VON DER BAHR - NOBLE HUMAIN (OR 3)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| 4 | 27 | 29 | 31 | 35 | 56 | 28 | 43  | 55  | 55 | 44  | 14 |  |  |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 27 | 29 | 31 | 35 | 56 | 28 | 43  | 55  | 55 | 44  | 14 |
 
 **Compétences :** Calme 75, Chevaucher (Cheval) 38, Commandement 66, Corps à corps (Escrime) 55, Corps à corps (Parade) 50, Intimidation 50, Langue (bretonnien) 60, Musicien (Cornemuse) 95, Pari 65, Ragot 60, Résistance à l'alcool 40, Savoir (Héraldique) 65, Savoir (Vampires) 75, Subornation 70
 
@@ -198,9 +198,9 @@ Bruckesel n'est sûr que de deux choses : la quantité minimale d'impact nécess
 
 #### ROLAND « LE CHEVAL » BRUCKESEL - GARDE HUMAIN (ARGENT 2)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|--|
-| 4 | 45 | 35 | 53 | 47 | 33 | 31 | 33  | 32  | 36 | 22  | 16 |  |  |  |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 45 | 35 | 53 | 47 | 33 | 31 | 33  | 32  | 36 | 22  | 16 |
 
 **Compétences :** Corps à corps (Base) 48, Corps à corps (Bagarre) 62, Corps à corps (Deux mains) 55, Intuition 35, Pari 41, Perception 35, Ragot 23, Résistance à l'alcool 60, Résistance 60,
 
@@ -367,9 +367,9 @@ La grâce et la sophistication de l'aristocratie estalienne associées à la pr�
 
 #### EUSAPIA BALACAÑON - MAÎTRE SORCIER HUMAIN (OR 1)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| 4 | 47 | 33 | 35 | 39 | 42 | 43 | 29  | 48  | 53 | 37  | 14 |  |  |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 47 | 33 | 35 | 39 | 42 | 43 | 29  | 48  | 53 | 37  | 14 |
 
 **Compétences :** Chevaucher (Cheval) 58, Commandement 47, Corps à corps (Arme d'hast) 62, Corps à corps (Base) 52, Esquive 48, Focalisation (Ghur) 68, Intimidation 50, Intuition 47, Langue (Estalien) 63, Langue (Magick) 63, Perception 47, Ragot 52, Savoir (Magie) 53, Soin aux animaux 63,
 

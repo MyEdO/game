@@ -151,16 +151,17 @@ describe('ensureDefaultLoadout', () => {
   const hero = (items: ItemInstance[]): Combatant =>
     ({ id: 'h', label: 'H', kind: 'heros', items } as unknown as Combatant);
 
-  it('le 2nd set tient une 2e arme à distance éligible en secondaire sous une principale éligible à 1 main (LDB 14 l.138)', () => {
+  it('le 2nd set tient une 2e arme à distance éligible en secondaire sous une principale éligible à 1 main, au porteur du Maniement de deux armes (LDB 14 l.138)', () => {
     const pistolet = (uid: string) => ({ ...itemFromTrappingById('pistolet', idsDeTest, undefined, undefined, catalogueDuProcessus())!, uid, equipped: true });
     const arc = w('arc', 'Arc', { kind: 'distance', subType: 'Arc', hands: 2, equipped: true, damage: { plusBF: false, flat: 9 } });
-    const deux = hero([pistolet('p1'), pistolet('p2')]);
+    const deuxArmes = (items: ItemInstance[]) => ({ ...hero(items), talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] }) as Combatant;
+    const deux = deuxArmes([pistolet('p1'), pistolet('p2')]);
     ensureDefaultLoadout(deux, catalogueDuProcessus());
     expect(deux.loadouts![1]).toMatchObject({ main: 'p1', secondaire: 'p2' });
-    const sousLArc = hero([arc, pistolet('p2')]);
+    const sousLArc = deuxArmes([arc, pistolet('p2')]);
     ensureDefaultLoadout(sousLArc, catalogueDuProcessus());
     expect([sousLArc.loadouts![1].main, sousLArc.loadouts![1].secondaire], 'l’arc tient les deux mains').toEqual(['arc', undefined]);
-    const sousLaFronde = hero([{ ...itemFromTrappingById('fronde', idsDeTest, undefined, undefined, catalogueDuProcessus())!, uid: 'f1', equipped: true }, pistolet('p2')]);
+    const sousLaFronde = deuxArmes([{ ...itemFromTrappingById('fronde', idsDeTest, undefined, undefined, catalogueDuProcessus())!, uid: 'f1', equipped: true }, pistolet('p2')]);
     ensureDefaultLoadout(sousLaFronde, catalogueDuProcessus());
     expect(sousLaFronde.loadouts![1].secondaire, 'la fronde n’est pas de la paire').toBeUndefined();
   });
@@ -180,8 +181,8 @@ describe('ensureDefaultLoadout', () => {
     expect(set1DeCarriere('sorcier')).toEqual({ main: 'baton-de-combat', secondaire: undefined });
   });
 
-  it('Soldat (arme à 1 main + dague, sans bouclier) : la dague en secondaire', () => {
-    expect(set1DeCarriere('soldat')).toEqual({ main: 'arme-simple', secondaire: 'dague' });
+  it('Soldat (arme à 1 main + dague, ni bouclier ni Maniement de deux armes) : aucun secondaire (LDB 10 l.767-773)', () => {
+    expect(set1DeCarriere('soldat')).toEqual({ main: 'arme-simple', secondaire: undefined });
   });
 });
 
@@ -467,7 +468,7 @@ describe('Munitions & rechargement', () => {
     const munitions = trappings.filter((t) => t.categorie === 'ammunition');
     const charge = (armeId: string, munitionId: string) => chargeLArme(findTrappingById, objet(munitionId), objet(armeId), catalogueDuProcessus());
     const armesQuiChargent = (munitionId: string) => distances.filter((a) => charge(a.id, munitionId)).map((a) => a.id).sort();
-    it('Pistolet : balle et poudre seule parmi les munitions à poudre que le livre réserve (LDB 62 l.131 ; AA 08 l.517, l.521, l.534 ; ADE II 02 l.712)', () => {
+    it('Pistolet : balle et poudre seule parmi les munitions à poudre que le livre réserve (LDB 62 l.131 ; AA 08 l.517, l.521, l.534 ; ADE II 02 l.709)', () => {
       expect(charge('pistolet', 'balle-et-poudre')).toBe(true);
       for (const m of ['petites-munitions-et-poudre', 'munitions-improvisees-et-poudre', 'ferraille-et-poudre', 'balle-crache-plomb', 'boulet-crache-plomb', 'grappin-munition', 'bombe-explosive'])
         expect(charge('pistolet', m), m).toBe(false);
@@ -479,15 +480,15 @@ describe('Munitions & rechargement', () => {
       ['grappin-munition', ['mortier-a-main']], // AA 08 l.534
       ['bombe-explosive', ['mortier-a-main']], // AA 08 l.521-523
       ['balle-de-gros-calibre-et-poudre', ['haquebute', 'mortier-a-main']], // AA 08 l.517
-      ['balle-crache-plomb', ['canon-crache-plomb']], // ADE II 02 l.712
-      ['boulet-crache-plomb', ['canon-crache-plomb']], // ADE II 02 l.712
+      ['balle-crache-plomb', ['canon-crache-plomb']], // ADE II 02 l.709
+      ['boulet-crache-plomb', ['canon-crache-plomb']], // ADE II 02 l.709
     ])('les armes à distance qui chargent %s : exactement %j', (munitionId, attendues) => {
       expect(armesQuiChargent(munitionId)).toEqual(attendues);
     });
     it.each([
       ['tromblon', 'petites-munitions-et-poudre'], // AA 08 l.482
       ['mortier-a-main', 'bombe-explosive'], // AA 08 l.509
-      ['canon-crache-plomb', 'balle-crache-plomb'], // ADE II 02 l.712
+      ['canon-crache-plomb', 'balle-crache-plomb'], // ADE II 02 l.709
     ])('%s : sa munition représentative est %s', (armeId, munitionId) => {
       expect(objet(armeId).defaultAmmo).toBe(munitionId);
     });

@@ -79,6 +79,7 @@ const doc = document(
   },
   {
     exiges: ['maison'],
+    provenanceExclusive: true,
   },
 );
 

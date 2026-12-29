@@ -172,7 +172,7 @@
           "fichiers": [
             "vents-tourbillonnants.json"
           ],
-          "desc": "Table d10 de force des Vents (option `vents-tourbillonnants`, LDB 46 l.179-190)"
+          "desc": "Table d10 de force des Vents (option `vents-tourbillonnants`, LDB 46 l.179-189)"
         },
         {
           "fichiers": [
@@ -623,7 +623,7 @@
           "fichiers": [
             "naval-ports.json"
           ],
-          "desc": "Index des ports de la Mer des Griffes (MDG 15 l.441-506) — catalogue par id, consommé PAR RÉFÉRENCE (`MapPlace.port.ref`) depuis la carte du monde"
+          "desc": "Index des ports de la Mer des Griffes (MDG 15 l.440-505) — catalogue par id, consommé PAR RÉFÉRENCE (`MapPlace.port.ref`) depuis la carte du monde"
         },
         {
           "fichiers": [
