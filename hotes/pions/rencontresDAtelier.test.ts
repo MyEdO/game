@@ -21,8 +21,8 @@ const OUVERTE: RencontreOuverte = {
   nom: 'Embuscade <du> pont', terrain: 'Pont en forêt', offre: { entrees: [{ cle: 'profil|gobelin', nom: 'Gobelin' }] }, essais: 20, journaux: 0, tiree: false,
   cadence: { tenue: 'manuel', offres: [['manuel', 'Manuel'], ['rapide', 'Rapide'], ['auto', 'Auto']], aide: 'Chaque jet attend.' },
   camps: [
-    { camp: 'allie', titre: 'Alliés', valeur: '4 380', main: 'joueur', lignes: [{ id: 'a1', ids: ['a1'], nom: 'Greta Holz', sousTitre: 'Agitatrice', nombre: 1 }] },
-    { camp: 'ennemi', titre: 'Adversaires', valeur: '5 890', main: 'ordinateur', lignes: [{ id: 'e1', ids: ['e1'], nom: 'Otto le Borgne', sousTitre: 'Hors-la-loi', nombre: 1 }, { id: 'e2', ids: ['e2', 'e3', 'e4', 'e5', 'e6'], nom: 'Gobelin', sousTitre: 'Bestiaire', nombre: 5 }] },
+    { camp: 'allie', titre: 'Alliés', main: 'joueur', lignes: [{ id: 'a1', ids: ['a1'], nom: 'Greta Holz', sousTitre: 'Agitatrice', nombre: 1 }] },
+    { camp: 'ennemi', titre: 'Adversaires', main: 'ordinateur', lignes: [{ id: 'e1', ids: ['e1'], nom: 'Otto le Borgne', sousTitre: 'Hors-la-loi', nombre: 1 }, { id: 'e2', ids: ['e2', 'e3', 'e4', 'e5', 'e6'], nom: 'Gobelin', sousTitre: 'Bestiaire', nombre: 5 }] },
   ],
 };
 const FIGURE = { ...apparenceDuCombattant(combattantDeTest()), camp: 'ennemi' as const };
@@ -71,9 +71,9 @@ describe('la rencontre ouverte', () => {
     expect([...$('.gs-rencontre')!.children].map((x) => x.getAttribute('data-camp') ?? (x.className || x.localName))).toEqual(['header', 'allie', 'gs-terrain', 'ennemi', 'footer']);
     expect([$('.gs-du-terrain > p')!.textContent, ...gestes($('.gs-terrain')!)]).toEqual(['Pont en forêt', 'changerDeTerrain']);
     const adversaires = camp('ennemi');
-    expect([adversaires.querySelector('h2')!.textContent, adversaires.querySelector('.gs-sous-titre')!.textContent]).toEqual(['Adversaires', 'Valeur 5 890']);
-    expect([...adversaires.querySelectorAll('.gs-effectif')].map((l) => [l.querySelector('.gs-elu')!.textContent, l.querySelector('.chiffres')!.textContent, ...[...l.querySelectorAll<HTMLElement>('[data-a]')].map((b) => `${b.dataset.a} ${b.dataset.id}`)])).toEqual([
-      ['Otto le BorgneHors-la-loi', '1', 'ficheDeLaRencontre e1', 'moinsDUn e1', 'plusDUn e1'], ['GobelinBestiaire', '5', 'ficheDeLaRencontre e2', 'moinsDUn e2', 'plusDUn e2'],
+    expect(adversaires.querySelector('h2')!.textContent).toBe('Adversaires');
+    expect([...adversaires.querySelectorAll('.gs-effectif')].map((l) => [l.querySelector('.gs-elu')!.textContent, l.querySelector('input')!.value, ...[...l.querySelectorAll<HTMLElement>('[data-a]')].map((b) => `${b.dataset.a} ${b.dataset.id}`)])).toEqual([
+      ['Otto le BorgneHors-la-loi', '1', 'ficheDeLaRencontre e1', 'moinsDUn e1', 'combienDansLeCamp e1', 'plusDUn e1'], ['GobelinBestiaire', '5', 'ficheDeLaRencontre e2', 'moinsDUn e2', 'combienDansLeCamp e2', 'plusDUn e2'],
     ]);
     expect((['ennemi', 'allie'] as const).map((c) => [/data-sorte="(\w+)"/.exec(camp(c).querySelector<HTMLElement>('.liste-a-choisir')!.dataset.attrs!)![1], gestes(camp(c)).includes('tirerUneBande')])).toEqual([['ennemi', true], ['allie', false]]);
   });
@@ -106,6 +106,7 @@ describe('la rencontre ouverte', () => {
     expect([ferme('Jouer le combat'), $('.gs-appel')!.textContent!.includes(refus), $('[data-a="mesurerLaRencontre"]'), $('.gs-du-terrain > small')!.textContent]).toEqual([[true], true, null, 'Glissez un pion pour le déplacer.']);
     ouvrir({ refus, camps: OUVERTE.camps.map((c) => ({ ...c, lignes: [] })) });
     expect($('.gs-du-terrain > small')).toBeNull();
+    expect((['allie', 'ennemi'] as const).map((c) => gestes(camp(c)).includes('groupeDebutant')), 'sans allié, un groupe prêt à jouer s’offre').toEqual([true, false]);
   });
 
   it('un tirage encore là offre de tirer à nouveau, à côté', () => {

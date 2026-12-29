@@ -4,14 +4,14 @@ import { vi } from 'vitest';
 import * as figures from '../kit/figures';
 import { esc, type Apercu } from '../kit/kit';
 import { installerLesSurvols } from '../kit/survols';
-import { texteDuLivre } from './bulles';
+import { tableDuLivre } from '../../src/hote/texteDuLivre';
 
 export function texteDeLApercu(el: HTMLElement): string {
   const a = JSON.parse(el.dataset.apercu!) as Apercu;
   return [a.nom, a.nature, a.texte, a.pied, a.planche?.replace(/<[^>]*>/g, ' ')].join('\n');
 }
 
-export function installerLesBulles(): void { installerLesSurvols(texteDuLivre); }
+export function installerLesBulles(): void { installerLesSurvols({ table: tableDuLivre }); }
 export const gesteDeTalent = (apercu: ApercuDAventure) => ({ id: 'mira', offre: { geste: { action: 'talent' as const, indice: 0 }, apercu } });
 export const refusEnBulle = (raison: string) => `data-bulle="${esc(raison)}"`;
 

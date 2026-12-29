@@ -56,9 +56,13 @@
 .liste-a-choisir .ligne-groupe.remontee { position: sticky; top: -4px; z-index: 1; color: var(--rouille); background: var(--parchemin); }
 .liste-a-choisir .en-tete { position: sticky; top: -4px; z-index: 1; padding: 6px 12px 3px; font: 12px "Fell SC", serif; letter-spacing: .8px; color: var(--rouille); background: var(--parchemin); }
 .liste-a-choisir .entree { display: block; width: 100%; padding: 0 8px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.liste-a-choisir .ligne-de-liste { height: auto; min-height: 28px; padding-block: 2px; }
+.liste-a-choisir .ligne-de-liste > .n, .liste-a-choisir .ligne-de-liste > .n > .precision { white-space: normal; text-wrap: pretty; }
 .liste-a-choisir :is(.entree, .ligne-groupe).tenue { background: var(--voile-fort); box-shadow: inset 3px 0 0 var(--laiton); }
 .liste-a-choisir .aucun { margin: 10px 12px; font-style: italic; color: var(--encre-2); }
 .liste-a-choisir .fiche-de-liste { flex: none; width: var(--fiche); max-height: inherit; margin-left: auto; overflow-y: auto; padding: 12px 14px; border-left: 1px solid var(--filet-encre); }
+.liste-a-choisir .prendre { position: sticky; bottom: -12px; display: block; width: calc(100% + 28px); min-height: 44px; margin: 10px -14px -12px; border: 0; border-top: 1px solid var(--filet-encre);
+  background: var(--parchemin); font: 600 17px "Fell", serif; color: var(--rouille); cursor: pointer; }
 @media (max-width: 700px) {
   .liste-a-choisir > .deroulant { width: calc(100vw - 16px); }
   .liste-a-choisir .colonnes { flex: 1; }
@@ -73,34 +77,15 @@
 .champ>.cases b{flex:1;height:58px;display:grid;place-items:center;font-size:30px;line-height:58px;color:var(--sepia);background:rgba(255,248,222,.55);border-radius:2px;box-shadow:inset 0 1px 3px rgba(60,35,5,.55),0 0 0 1px rgba(60,40,20,.7)}
 .champ>.cases>input{position:absolute;inset:0;z-index:-1;margin:0;padding:0;border:0;opacity:0}
 .champ>.cases:has(>input:focus-visible)>b{box-shadow:inset 0 1px 3px rgba(60,35,5,.55),0 0 0 2px var(--laiton)}
-/* le champ à l'étroit, au bout d'une ligne de liste ou dans un tableau : sa valeur centrée, un nombre en chiffres et sans ses flèches */
-:is(.ligne-de-liste,.tableau-de-saisie td)>.champ>input{height:30px;padding:2px;text-indent:0;text-align:center}
-:is(.ligne-de-liste,.tableau-de-saisie td)>.champ>input[type=number]{appearance:textfield;font-family:"Chiffres",sans-serif;font-weight:600;font-size:14px}
-:is(.ligne-de-liste,.tableau-de-saisie td)>.champ>input::-webkit-inner-spin-button{appearance:none;margin:0}
-/* le tableau de saisie (`tableauDeSaisie`) : ses têtes à la rouille, un filet entre ses rangs ; `centre` :
-   des rangs et des colonnes égaux aux valeurs centrées, le nom du rang à gauche */
-.tableau-de-saisie{width:100%;border-collapse:collapse;font-size:14px;line-height:18px;text-align:left}
-.tableau-de-saisie th{padding:2px 4px;font-family:"Fell SC",serif;font-weight:400;font-size:13px;color:var(--rouille)}
-.tableau-de-saisie th[title]{cursor:help}
-.tableau-de-saisie td{padding:1px 4px;border-top:1px solid var(--filet-encre);vertical-align:middle}
-.tableau-de-saisie.centre{table-layout:fixed;text-align:center}
-.tableau-de-saisie.centre tr{height:28px}
-.tableau-de-saisie.centre :is(th,td){padding-inline:1px;line-height:20px}
-.tableau-de-saisie.centre th[scope="row"]{width:52px;text-align:left}
-/* sur un écran étroit, un rang sans `centre` se lit sur deux lignes : son nom, sa quantité et son retrait, puis ce qui le décrit, chaque cellule derrière sa tête */
-@media (max-width:560px){
-  .tableau-de-saisie:not(.centre),.tableau-de-saisie:not(.centre)>tbody{display:block}
-  .tableau-de-saisie:not(.centre) tr{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:5px 2px}
-  .tableau-de-saisie:not(.centre) tr+tr{border-top:1px solid var(--filet-encre)}
-  .tableau-de-saisie:not(.centre) th:not(:first-child){display:none}
-  .tableau-de-saisie:not(.centre) :is(th,td){width:auto;padding:0;border:0}
-  .tableau-de-saisie:not(.centre) td:first-child{flex:1 1 40%;font-family:"Fell",serif;font-size:15px}
-  .tableau-de-saisie:not(.centre) td:not(:first-child){display:flex;align-items:center;gap:6px;min-width:0}
-  .tableau-de-saisie:not(.centre) tr::after{content:"";order:1;flex:0 0 100%}
-  .tableau-de-saisie:not(.centre) td[data-tete]:not(:first-child,:has(>.champ)){order:2}
-  .tableau-de-saisie:not(.centre) td[data-tete]:not(:first-child,:empty)::before{content:attr(data-tete);flex:none;font-family:"Fell SC",serif;font-size:13px;color:var(--rouille)}
-  .tableau-de-saisie:not(.centre) td>.champ{width:48px}
-}
+/* le champ à l'étroit, au bout d'une ligne de liste : sa valeur centrée, un nombre en chiffres et sans ses flèches */
+.ligne-de-liste>.champ>input{height:30px;padding:2px;text-indent:0;text-align:center}
+.ligne-de-liste>.champ>input[type=number]{appearance:textfield;font-family:"Chiffres",sans-serif;font-weight:600;font-size:14px}
+.ligne-de-liste>.champ>input::-webkit-inner-spin-button{appearance:none;margin:0}
+/* le tableau d'un profil (`tableauDeProfil`) : ses têtes à la rouille, un filet au-dessus de ses valeurs centrées */
+.tableau-de-profil{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px;line-height:20px;text-align:center}
+.tableau-de-profil tr{height:28px}
+.tableau-de-profil th{padding:2px 1px;font-family:"Fell SC",serif;font-weight:400;font-size:13px;color:var(--rouille)}
+.tableau-de-profil td{padding:1px;border-top:1px solid var(--filet-encre)}
 /* le cadenas (`cadenas`), à la hauteur du champ qu'il garde ; figé, doré comme la valeur tenue d'un choix */
 .cadenas{display:inline-grid;place-items:center;flex:none;width:30px;height:38px;padding:0;border:0;border-radius:2px;color:var(--encre-2);background:var(--voile);box-shadow:0 0 0 1px var(--filet-encre)}
 .cadenas:hover{color:var(--encre);background:var(--voile-fort)}

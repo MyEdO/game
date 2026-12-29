@@ -107,20 +107,20 @@ export function refusDeReveillerLaRune(s: Jeu & Partial<CatalogueDeLaPartie>, po
 /** Les gestes d'équipement et de soin. */
 export function gestesDEquipement(get: Get, set: Set) {
   return {
-    /** Prend le set d'armes `loadoutId` de `heroId`, Action gratuite (LDB 13 l.106) : en combat, l'actif, au plafond
+    /** Prend le set d'armes `loadoutId` de `combattantId`, Action gratuite (LDB 13 l.106) : en combat, l'actif, au plafond
      *  MAISON de 1×/tour, AUTORISÉ même Engagé (`panoplie`, `actions.json`) ; hors combat, depuis la fiche. */
-    prendreLaPanoplie: (heroId: string, loadoutId: string) => {
+    prendreLaPanoplie: (combattantId: string, loadoutId: string) => {
       const s = get();
-      const hero = actorIn(s, heroId);
-      if (!hero) return;
-      const refus = refusDePrendreLaPanoplie(s, hero, loadoutId);
+      const porteur = actorIn(s, combattantId);
+      if (!porteur) return;
+      const refus = refusDePrendreLaPanoplie(s, porteur, loadoutId);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
-      if (hero.activeLoadoutId === loadoutId) return;
-      const pris = objetsPrisEnMain(hero, loadoutId, new Set(hero.weapons.map((w) => w.uid)));
-      const passe = franchirLaPorte(get, set, hero, [portDe(pris)], { verbe: 'prendreLaPanoplie', args: [heroId, loadoutId] });
+      if (porteur.activeLoadoutId === loadoutId) return;
+      const pris = objetsPrisEnMain(porteur, loadoutId, new Set(porteur.weapons.map((w) => w.uid)));
+      const passe = franchirLaPorte(get, set, porteur, [portDe(pris)], { verbe: 'prendreLaPanoplie', args: [combattantId, loadoutId] });
       if (!passe) return;
-      gacherLaVisee(s.battle, hero, 'autre', s.catalogue);
-      tenirLaPanoplie(get, set, passe, hero, loadoutId);
+      gacherLaVisee(s.battle, porteur, 'autre', s.catalogue);
+      tenirLaPanoplie(get, set, passe, porteur, loadoutId);
       bus.emit(EVT.SCENE_DIRTY);
     },
     /** Range `garniture` dans l'emplacement rapide `rang` de `heroId`, l'actif du combat ou, hors combat, un héros placé

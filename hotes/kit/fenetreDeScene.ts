@@ -53,7 +53,7 @@ function validation([question, ...autres]: readonly Question[], gestes: readonly
 const mene = ({ valeurs }: Question): Bouton | undefined => valeurs.find((b) => b.presse) ?? valeurs.find((b) => b.refus === null);
 
 /** Ce qu'entraîne la valeur `b` : son détail, sinon ce que dit sa page. */
-const precisionDe = (b: Bouton): string | null => b.detail ?? (b.page?.elements.flatMap((e) => (e.type === 'ligne' ? [e.texte] : e.type === 'puce' && e.id === 'marque' ? [e.libelle] : [])).join(' · ') || null);
+const precisionDe = (b: Bouton): string | null => b.detail ?? (b.page?.elements.flatMap((e) => (e.type === 'ligne' ? [e.texte] : e.type === 'puce' && e.id === 'marque' ? [[e.valeur, e.libelle].filter(Boolean).join(' ')] : [])).join(' · ') || null);
 
 /** Ce que joue le clic d'une valeur : elle, puis `valider` s'il la suit. */
 function jeuDuChoix(b: Bouton, valider: Appel | null): Jeu {
@@ -105,7 +105,7 @@ export function fenetreDeScene({ zones: z, rencontre, gravure = rencontre && RUE
   // Une seule réponse ouverte n'est pas un choix : elle s'offre comme tout geste qui passe à la suite.
   const reponse = seule && valider && questions[0].valeurs.length === 1 && questions[0].valeurs[0].refus === null ? questions[0].valeurs[0] : undefined;
   let rang = 0;
-  const lignes = reponse ? '' : questions.map(({ nom, valeurs }) => ((questions.length > 1 || lance) && nom ? `<h3>${esc(nom)}</h3>` : '')
+  const lignes = reponse ? '' : questions.map(({ nom, valeurs }) => ((questions.length > 1 || !seule) && nom ? `<h3>${esc(nom)}</h3>` : '')
     + ((lance && enPuces(valeurs)) || valeurs.map((b) => ligneDuChoix(b, rang++, valider, seule ? b === mene(questions[0]) : b.presse)).join(''))).join('');
   const premier = valider ? undefined : boutons.find((b) => b.focus) ?? boutons[0], autres = valider ? [] : boutons.filter((b) => b !== premier && (!lance || b.refus === null));
   const enLignes = !questions.length && !placee && boutons.length > 1;

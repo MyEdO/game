@@ -162,6 +162,8 @@ export interface SceneEntity {
   dotationsDeCarriere?: ParcoursDeCarriere['dotationsDeCarriere'];
   /** PERSONNAGE : le tirage du générateur dont il est né (`avecLePnj`, `noyau/generateur.ts`). MyEdO/game#7489 */
   tirage?: TirageDuGenerateur;
+  /** PERSONNAGE : l'identité sous laquelle sa fiche tire ses dés, son id sans elle. MyEdO/game#7945 */
+  individu?: string;
   /** Source de lumière (brouillard de guerre) : rayon d'éclairage en MÈTRES, la même unité qu'au
    *  catalogue (`PropData.light`, #1507) — c'est `rayonEnCases` (`noyau/monde/vision.ts`) qui le ramène aux
    *  cases de la scène. Override de l'instance ; sinon le rayon vient du TYPE de prop

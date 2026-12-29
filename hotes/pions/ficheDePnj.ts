@@ -3,7 +3,7 @@ import { encadreImprime } from '../kit/encadreImprime';
 import { monnaie } from '../kit/figures';
 import { esc } from '../kit/kit';
 import { prose } from '../kit/pages';
-import { tableauDeSaisie } from '../kit/saisies';
+import { tableauDeProfil } from '../kit/saisies';
 import { ligne, nom, sousTitre } from '../kit/textes';
 import { tableDuLivre } from '../../src/hote/texteDuLivre';
 import { contenuSurPapier, SORTES_DE_PIECES, type Complements, type Habillage } from '../../src/hote/ficheDePnj';
@@ -25,7 +25,7 @@ export const ficheSurPapier = (f: Fiche, h?: Habillage, c?: Complements) => enca
 
 type Profil = readonly [string, string | number][];
 const tableauDuProfil = (cols: Profil) =>
-  tableauDeSaisie({ centre: true, classe: 'profil', tetes: cols.map(([a]) => ({ texte: esc(a) })), rangs: [{ cellules: cols.map(([, v]) => esc(v)) }] });
+  tableauDeProfil(cols.map(([a]) => esc(a)), cols.map(([, v]) => esc(v)));
 
 export type FaitDuCatalogue = [string, string | Parameters<typeof pieces>[0]];
 export type SectionsDuCatalogue = readonly ({ titre: string; texte: string } | { titre: string; lignes: [string, string][] })[];
