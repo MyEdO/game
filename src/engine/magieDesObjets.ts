@@ -107,6 +107,12 @@ const parAnciennete = (a: Rang, b: Rang): number => (a.le === b.le ? (a.uid < b.
 const runesDuCatalogue = memoParIdentite((cat: Catalogue): ReadonlyMap<string, NonNullable<Qualite['data']['rune']>> =>
   new Map(collectionDuCatalogue('qualities', cat).flatMap(({ id, rune }) => (rune ? [[id, rune]] : []))));
 
+/** Le jugement « l'objet porte-t-il une rune ? » sous `cat`. */
+export function porteUneRuneSous(cat: Catalogue): (it: Pick<ItemInstance, 'qualities'>) => boolean {
+  const desRunes = runesDuCatalogue(cat);
+  return ({ qualities }) => qualities.some(({ id }) => desRunes.has(id));
+}
+
 /** Juge les runes des objets `presents`, à `ecartMeters` l'un de l'autre, et écrit en place celles qui dorment. Orgueil : de deux
  *  objets voisins à la même combinaison de runes, seul le plus ancien agit, hors l'objet aux seules runes exemptes ; Jalousie,
  *  ensuite : d'une même rune maîtresse sur deux objets voisins, seule la plus ancienne agit. Un objet qu'une règle éteint n'en
@@ -116,8 +122,9 @@ const runesDuCatalogue = memoParIdentite((cat: Catalogue): ReadonlyMap<string, N
 export function jugerLesRunesVoisines<L>(presents: readonly ObjetPresent<L>[], reveillees: readonly RuneReveillee[], ecartMeters: (a: L, b: L) => number, cat: Catalogue): { touches: Set<ItemInstance>; dits: EntreeDuJournal[] } {
   const objets = new Map<string, ObjetPresent<L> & Rang & { exemplaires: ItemInstance[]; runes: { q: QualityInstance; i: number; data: NonNullable<Qualite['data']['rune']> }[] }>();
   const desRunes = runesDuCatalogue(cat);
+  const estRunique = porteUneRuneSous(cat);
   for (const p of presents) {
-    if (!p.objet.qualities.some(({ id }) => desRunes.has(id))) continue;
+    if (!estRunique(p.objet)) continue;
     const vu = objets.get(p.objet.uid);
     if (vu) { vu.exemplaires.push(p.objet); vu.chance ??= p.chance; continue; }
     if (p.objet.destroyed) continue;

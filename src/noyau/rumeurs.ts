@@ -12,7 +12,7 @@ import { regleActive } from '../data/schemas/catalogue/catalogue';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { compagnieParId } from './compagnies';
 import type { IdDeCompagnie } from './designations';
-import type { Jeu } from './etat';
+import type { Jeu, EtatObserve } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 
 /** Ce que portent les rumeurs qui voyagent : la compagnie qui l'a entendue, le lieu où la rumeur est née (absent : en
@@ -33,7 +33,7 @@ export interface RumeurDeGarnison extends Voyageuse { genre: 'garnison'; lieu: I
 export type RumeurQuiVoyage = RumeurDeSite | RumeurDeDetenteur | RumeurDeGarnison;
 export type Rumeur = RumeurDePrix | RumeurQuiVoyage;
 
-export type EtatDesRumeurs = Pick<Jeu, 'rumeurs' | 'gameTime' | 'compagnies' | 'compagnieDuGroupe'> & Partial<Pick<Jeu, 'travelPlan' | 'tourDeCampagne' | 'worldMap'>> & Partial<CatalogueDeLaPartie>;
+export type EtatDesRumeurs = Pick<Jeu, 'rumeurs' | 'gameTime' | 'compagnies' | 'compagnieDuGroupe'> & Partial<Pick<EtatObserve, 'travelPlan' | 'tourDeCampagne' | 'worldMap'>> & Partial<CatalogueDeLaPartie>;
 
 /** La règle optionnelle qui dit combien de jours une rumeur de chaque genre a cours. Valeurs maison MyEdO/game#7128 ; MyEdO/game#7710 */
 const DUREES = { site: 'rumeur-de-site-duree', detenteur: 'rumeur-de-detenteur-duree', garnison: 'rumeur-de-garnison-duree' } as const satisfies Record<RumeurQuiVoyage['genre'], string>;

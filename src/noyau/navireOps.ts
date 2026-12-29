@@ -62,7 +62,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { applyVesselCrewLoss, deDesPostesPerdus, nombreDInscrits, postesPerdus, resolveShipUnits, roleParDefaut, shipboardSouls } from './shipCrew';
-import { REGISTRES_DU_BORD, type CampaignVessel, type EtatDeJeu, type Jeu, type RegistreDuBord } from './etat';
+import { REGISTRES_DU_BORD, type CampaignVessel, type EtatObserve, type Jeu, type RegistreDuBord } from './etat';
 import { combattreEnMer } from './voyageEnMer/abordage';
 import { coqueDuNavireDeCampagne, ecrireLesEffetsDuNavire, peserLaCoque, persistHullWounds, voyageShip } from './voyageEnMer/coque';
 import { apaiserLeCourant, entrerDansLeTourbillon, heurterLePeril } from './voyageEnMer/perils';
@@ -84,7 +84,7 @@ import type { Get, Set } from './flowTypes';
 
 /** La coque que visent les ops du navire : celle du voyage en cours (`enVoyage`), sinon celle du navire de campagne
  *  bâtie (`voyageShip`) ; `null` sans navire. PUR. */
-export function navireVise(s: EtatDeJeu): { coque: Combatant; enVoyage: boolean } | null {
+export function navireVise(s: EtatObserve): { coque: Combatant; enVoyage: boolean } | null {
   const enVoyage = coqueDuNavireDeCampagne(s.travelPlan, s.vessel);
   if (s.travelPlan && enVoyage) return { coque: enVoyage, enVoyage: true };
   const bati = voyageShip(() => s);

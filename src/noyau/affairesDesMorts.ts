@@ -5,6 +5,7 @@
  * `garnirLaPanoplie`).
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { surFichesFigees } from '../engine/fichesFigees';
 import { armeDeMainPrincipale } from '../engine/combat';
 import { palierAtteint } from '../engine/encumbrance';
 import { armesDuSet, recomputeLoadout } from '../engine/items/armesDuPorteur';
@@ -78,7 +79,8 @@ function essaiDArme(h: Combatant, it: ItemInstance, cat: Catalogue): Essai | nul
   if (slot === 'main' && bouclier && bouclier !== it.uid && !lo.secondaire) return null;
   recomputeLoadout(apres, cat);
   const sorte = it.kind === 'distance' ? 'distance' : 'melee';
-  return { apres, gain: slot === 'secondaire' ? 1 : coupDuSet(apres, lo.id, sorte, cat) - coupDuSet(h, lo.id, sorte, cat), main: { set: lo.id, slot } };
+  const gain = slot === 'secondaire' ? 1 : surFichesFigees([h, apres], () => coupDuSet(apres, lo.id, sorte, cat) - coupDuSet(h, lo.id, sorte, cat));
+  return { apres, gain, main: { set: lo.id, slot } };
 }
 
 /** L'essai de `it` pour `h` sous `cat`, une fois par référence, par sa sorte ; `null` pour ce qui ne se porte ni ne se tient au combat. */
@@ -91,7 +93,10 @@ const repond = (it: ItemInstance, o: ObjetDuPreparatif): boolean => it.trappingI
 /** Ce que les `preneurs` prennent des objets `offerts`, sans qu'aucun passe un palier d'Encombrement (`palierAtteint`) :
  *  chaque armure, arme et bouclier à qui il apporte le plus, puis les munitions à qui en porte le moins de ceux qui les
  *  tirent, puis ce qui manque des `preparatifs`, la première voie que les offerts couvrent entière. PUR. MyEdO/game#7616 */
-function prisesUtiles(s: Pick<Jeu, 'campaignNarratif'> & CatalogueDeLaPartie, preneurs: readonly Combatant[], offerts: readonly ItemInstance[], preparatifs: () => readonly Preparatif[]): PriseSurUnMort[] {
+const prisesUtiles = (s: Pick<Jeu, 'campaignNarratif'> & CatalogueDeLaPartie, preneurs: readonly Combatant[], offerts: readonly ItemInstance[], preparatifs: () => readonly Preparatif[]): PriseSurUnMort[] =>
+  surFichesFigees(preneurs, () => choisirLesPrises(s, preneurs, offerts, preparatifs));
+
+function choisirLesPrises(s: Pick<Jeu, 'campaignNarratif'> & CatalogueDeLaPartie, preneurs: readonly Combatant[], offerts: readonly ItemInstance[], preparatifs: () => readonly Preparatif[]): PriseSurUnMort[] {
   const cat = s.catalogue;
   const vivants = new Map(preneurs.map((h) => [h.id, h]));
   let restes = [...offerts];
