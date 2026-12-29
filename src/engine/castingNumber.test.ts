@@ -18,7 +18,7 @@ describe('NI effectif — les porteurs du RAW', () => {
     expect(effectiveCastingNumber(45, { kind: 'rituel' }, [m])).toBe(23);
   });
 
-  it('grimoire : Sort ×2, Rituel ×4 (VDM 12 l.646-647)', () => {
+  it('grimoire : Sort ×2, Rituel ×4 (VDM 12 l.644-645)', () => {
     const sort = mod({ multiply: 2, scope: { kinds: ['sort'] } });
     const rituel = mod({ multiply: 4, scope: { kinds: ['rituel'] } });
     expect(effectiveCastingNumber(8, { kind: 'sort' }, [sort, rituel])).toBe(16);

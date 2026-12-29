@@ -24,15 +24,15 @@ Outside Ostermark, where Morr has special importance, few wish to attract the go
 
 The Order of the Shroud dominates the cult, directly controlling all other orders and the Mourners Guild, those responsible for overseeing burials and burial grounds. Supporting them, the Black Guard are the cult's largest templar order, tasked to guard temples and hunt down the Undead. The Order of Augurs may be small, but it guides the leadership with its foretellings, and organises the Order of Doomsayers — wandering priests of Morr who tour the land performing Doomings for all Human children on their tenth year. Bringing them all together, every decade a grand convocation of the priesthood of Morr is held at Luccini in Tilea, where the future for the cult is discussed around city-wide festivities. Morr's clerics wear black, hooded robes and the bones of the departed, and often adorn themselves with skull masks, skull-pattern face paint, candles, black roses, and raven feathers.
 
-#### **Holy Sites**
+### **Holy Sites**
 
 Temples of Morr are within gardens of Morr: great graveyards wrapped with black roses that bloom all year, and are rarely used for anything other than funeral services. Most are plain structures of dark stone, distinguished by a broad doorway with a heavy lintel stone, representing Morr's Portal. The doors are always open, like the doors to the Kingdom of Death. Inside, the temples are bare. Any necessary furniture and other equipment is kept in storage until it is needed for a funeral service. Shrines to Morr also take the form of a gateway, usually consisting of two plain pillars and a lintel. In some cases, one pillar is white marble and the other black basalt.
 
-#### **Penances**
+### **Penances**
 
 Morr's penances typically involve hunting necromancers and destroying undead, or finding and restoring burial places and holy sites fallen to disuse and disrepair. He also occasionally requires servants of Khaine be stopped from fulfilling their dark deeds.
 
-#### **Strictures**
+### **Strictures**
 
 - Respect and protect the dead.
 - Hunt down necromancers and the undead wherever they may gather.

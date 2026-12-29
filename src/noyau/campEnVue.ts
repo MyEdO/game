@@ -30,7 +30,7 @@ import { perilDeLaFouille, type PerilDeLaFouille } from './sites';
 import { gesteDeTenir, gestesDuCamp, type GesteDuCamp } from './tourDeCampagne/gestes';
 import { refusDEnvoyerUnEclaireur, refusDePasserChezSoi } from './tourDeCampagne/cloture';
 import { lieuxAEclairer } from './vueDesBandes';
-import { otherEnd, placeById, placeServices, routesConnues, type MapPlace } from './worldMap';
+import { otherEnd, placeServices, routesConnues, type MapPlace } from './worldMap';
 
 /** Une chose que rapporte un lieu à qui le tient : de l'argent, en sous ; `n` unités d'un objet ; l'un des objets d'une table ; une Exposition à la
  *  Corruption ; l'hostilité d'une faction ; ou l'avantage `nom` que ses `ops` valent à toute la bande. */
@@ -97,7 +97,7 @@ function ouverturesDuLieu(lieu: MapPlace, ctx: ConditionCtx, cat: Catalogue): Ou
 
 /** Les établissements que le lieu `lieu` ouvre au groupe. PUR. */
 export function ouverturesAuGroupe(s: Jeu & CatalogueDeLaPartie, lieu: string): OuvertureDuLieu[] {
-  const place = placeById(s.worldMap!, lieu);
+  const place = s.worldMap!.places.find((p) => p.id === lieu);
   return place ? ouverturesDuLieu(place, conditionCtxDe(s, s.compagnieDuGroupe), catalogueDu(s)) : [];
 }
 

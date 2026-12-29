@@ -9,9 +9,27 @@
         "id": "commandement"
       }
     ],
-    "desc": "Le Capitaine évalue la situation, obtient des informations auprès de certains membres de l'équipage, décide des actions à entreprendre et transmet ses ordres à l'équipage.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "roles-essentiels",
+          "secOcc": 1,
+          "row": "Capitaine",
+          "col": "Tâches",
+          "sum": "1280358f88ccc412"
+        }
+      ]
+    },
     "profil": {
       "id": "officier-mer-des-griffes"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 121,
+      "note": "MDG 14 l.24"
     },
     "maison": "Correspondance maison : le Capitaine prend le profil « Officier » (MDG 14 l.342), charge de commandement du bord. #216"
   },
@@ -25,9 +43,27 @@
         "id": "voile"
       }
     ],
-    "desc": "Le Timonier met à profit toute son expérience et sa connaissance des éléments pour piloter le navire.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "roles-essentiels",
+          "secOcc": 1,
+          "row": "Timonier",
+          "col": "Tâches",
+          "sum": "ea3c155544a57bb0"
+        }
+      ]
+    },
     "profil": {
       "id": "marin"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 121,
+      "note": "MDG 14 l.25"
     },
     "maison": "Correspondance maison → profil « Marin » (MDG 14 l.316) : le Timonier est un marin expérimenté à la barre. #216"
   },
@@ -41,9 +77,27 @@
         "id": "perception"
       }
     ],
-    "desc": "Le rôle de la Vigie peut être crucial quand le danger est proche. Elle peut parcourir le pont ou rester à la proue, ou, sur les grands navires, grimper jusqu'à la position précaire du nid-de-pie.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "roles-essentiels",
+          "secOcc": 1,
+          "row": "Vigie",
+          "col": "Tâches",
+          "sum": "2f965c4cf55223c1"
+        }
+      ]
+    },
     "profil": {
       "id": "marin"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 121,
+      "note": "MDG 14 l.26"
     },
     "maison": "Correspondance maison → profil « Marin » (MDG 14 l.316) : la Vigie est un marin de quart posté en observation. #216"
   },
@@ -80,7 +134,8 @@
     "parDefaut": true,
     "source": {
       "book": "mer-des-griffes",
-      "page": 121
+      "page": 121,
+      "note": "MDG 14 l.27"
     }
   },
   {
@@ -93,9 +148,27 @@
         "id": "orientation"
       }
     ],
-    "desc": "Tous les Tests d'équipage impliquant de trouver un itinéraire nécessitent un Navigateur.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "roles-essentiels",
+          "secOcc": 1,
+          "row": "Navigateur",
+          "col": "Tâches",
+          "sum": "2f067fa15b3811d6"
+        }
+      ]
+    },
     "profil": {
       "id": "officier-mer-des-griffes"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 121,
+      "note": "MDG 14 l.28"
     },
     "maison": "Correspondance maison → profil « Officier » (MDG 14 l.342) : la navigation d'un grand vaisseau est une charge d'officier. #216"
   },
@@ -110,9 +183,27 @@
         "spec": "poudre-noire"
       }
     ],
-    "desc": "L'Artilleur supervise les armes du navire et intervient dans tous les Tests de combat.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "roles-essentiels",
+          "secOcc": 1,
+          "row": "Artilleur",
+          "col": "Tâches",
+          "sum": "c4261f778b0f09ac"
+        }
+      ]
+    },
     "profil": {
       "id": "mercenaire-experimente"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 121,
+      "note": "MDG 14 l.29"
     },
     "maison": "Correspondance maison → profil « Mercenaire expérimenté » (MDG 14 l.329) : l'Artilleur est un combattant spécialiste des pièces. #216"
   },
@@ -127,9 +218,27 @@
         "spec": "cuisinier"
       }
     ],
-    "desc": "Un rôle trop souvent sous-estimé, car rien ne sape le moral de l'équipage plus rapidement qu'une mauvaise nourriture.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "roles-essentiels",
+          "secOcc": 1,
+          "row": "Cuisinier",
+          "col": "Tâches",
+          "sum": "eb83fb14ecf7d021"
+        }
+      ]
+    },
     "profil": {
       "id": "nautonier-mer-des-griffes"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 121,
+      "note": "MDG 14 l.30"
     },
     "maison": "Correspondance maison → profil « Nautonier » (MDG 14 l.355) : non-combattant de bord sans part de prise. #216"
   },
@@ -162,7 +271,8 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 121
+      "page": 121,
+      "note": "MDG 14 l.31"
     },
     "maison": "Correspondance maison : le Chirurgien prend le profil « Médecin de bord » (MDG 14 l.368), seul soignant des mercenaires de bord. #216"
   },
@@ -177,9 +287,27 @@
         "spec": "chant"
       }
     ],
-    "desc": "En plus d'utiliser la Compétence Divertissement (Chant) pour contribuer à un Test d'équipage d'une manière similaire à celle du reste de l'équipage, le Chansonnier peut employer la chanson de marin « Naviguons tous ensemble, ho hisse, ho hisse… » pour donner des bonus aux Tests du reste de l'équipage.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "roles-essentiels",
+          "secOcc": 1,
+          "row": "Chansonnier",
+          "col": "Tâches",
+          "sum": "5b8fc6f09bc1c043"
+        }
+      ]
+    },
     "profil": {
       "id": "marin"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 121,
+      "note": "MDG 14 l.32"
     },
     "maison": "Correspondance maison → profil « Marin » (MDG 14 l.316) : le Chansonnier est un marin qui mène le chant. #216"
   }

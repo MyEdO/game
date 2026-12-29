@@ -13,23 +13,23 @@ Even the doughtiest Dwarf cannot carry a limitless number of Trappings. To help 
 | 2   | Bastard sword, tent, backpack |
 | 3   | Halberd, cask, large sack     |
 
-# **Small Items**
+## **Small Items**
 
 Common sense usually dictates the number of smaller items someone can carry before becoming Encumbered. To provide a rough guide, money weighs 1 Encumbrance Point per 200 coins.
 
-# **Oversized Items**
+## **Oversized Items**
 
 Certain large items weigh 4 or more Encumbrance Points, such as barrels or saddlebags. You may normally only carry one oversized object, and it likely requires both hands.
 
-# **Beasts of Burden**
+## **Beasts of Burden**
 
 Encumbrance Points for draft animals and vehicles like mules, horses, carts, and wagons are listed in their descriptions. Each human-sized passenger is assumed to weigh around 10 Encumbrance Points, modified by the GM as necessary.
 
-# **Worn Items**
+## **Worn Items**
 
 Worn items like armour and clothing have their Encumbrance reduced by 1, often counting as Encumbrance 0 when worn.
 
-# **Overburdened**
+## **Overburdened**
 
 Characters who exceed their Encumbrance capacity are slowed and prone to fatigue. *Movement* reduction and Travel Fatigue incurred from Encumbrance stacks with any Armour penalties. Endurance Tests to resist the *Fatigued* Condition incur Disadvantage while Overburdened.
 
@@ -42,7 +42,7 @@ Characters who exceed their Encumbrance capacity are slowed and prone to fatigue
 | Up to triple limit | –2 Movement (min. 2), –20 Agility (min. 10), +2 Travel Fatigue |
 | More than 3×       | You are unable to move                                            |
 
-#### **Encumbrance and Attributes**
+### **Encumbrance and Attributes**
 
 *Movement* and *Agility* penalties for Encumbrance are applied immediately and can only be removed by dropping equipment.
 

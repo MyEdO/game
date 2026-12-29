@@ -143,7 +143,7 @@ Les prix et délais sont ceux du tableau de génération (`ADE II 04 l.25-36`).
 
 #### Créer un objet magique › Ce qu'il faut
 
-- **Savoir (Magie)**, le Talent *Magie des Arcanes (Domaine)* et le Métier de l'objet. (ZI 13 l.879, ZI 13 l.881)
+- **Savoir (Magie)**, le Talent *Magie des Arcanes (Domaine)* et le Métier de l'objet. (ZI 13 l.877, ZI 13 l.879)
 - **À deux** : un sorcier et un artisan font chacun leur part. Les deux y passent une Activité *Artisanat*. (ADE II 04 l.96)
 - **Des matières brutes.** On n'enchante pas pour toujours une arme ou une armure déjà faite. (ADE II 04 l.100)
 - **Souvent un ingrédient rare**, à aller chercher. (ADE II 04 l.92)
@@ -155,7 +155,7 @@ Les prix et délais sont ceux du tableau de génération (`ADE II 04 l.25-36`).
 3. **Ajoute au total le plus faible des deux DR.** (ADE II 04 l.98)
 4. **À 20 DR, l'objet est fait.** Il reste à voir le produit fini. (ADE II 04 l.98)
 
-**Un composant rare et bien choisi** rend le Test de Savoir (Magie) plus facile, ou baisse le total de DR à réunir. (ZI 13 l.869, ZI 13 l.885)
+**Un composant rare et bien choisi** rend le Test de Savoir (Magie) plus facile, ou baisse le total de DR à réunir. (ZI 13 l.867, ZI 13 l.883)
 
 ### Preuves
 
@@ -849,30 +849,30 @@ Table : effectTables/objets-insolites-magiques
 | Cristal de brume | Ulgu | Gris |
 | Vitaellum | Ghyran | Jade |
 
-(VDM 12 l.729-738)
+(VDM 12 l.727-736)
 
-**La reconnaître** : avec la Seconde vue, on voit sa lueur. Elle s'éteint avec son énergie, au bout d'un an ou deux. (VDM 12 l.742)
+**La reconnaître** : avec la Seconde vue, on voit sa lueur. Elle s'éteint avec son énergie, au bout d'un an ou deux. (VDM 12 l.740)
 
 #### Les pierres de pouvoir › Puiser dans une pierre
 
-- **Pour lancer un sort de sa couleur** : +3 DR au Test d'Incantation. Tiens-la en main. Elle se désintègre ensuite. Un Composant dans l'autre main compte aussi. (VDM 12 l.744)
-- **Pour lier un élémentaire mineur**, par un rituel. Son Talent *Empreint de (Vent)* passe à la pierre. (VDM 12 l.745)
-- **Pour garder un sort**, avec un élémentaire lié : la pierre absorbe un sort de sa couleur. Dis son mot de pouvoir, pierre en main, et il part sans Test, avec +0 DR. La pierre reste. (VDM 12 l.746)
-- **Brisée**, elle libère l'élémentaire. Il obéit à qui l'a lié, s'il est tout près. (VDM 12 l.747)
+- **Pour lancer un sort de sa couleur** : +3 DR au Test d'Incantation. Tiens-la en main. Elle se désintègre ensuite. Un Composant dans l'autre main compte aussi. (VDM 12 l.742)
+- **Pour lier un élémentaire mineur**, par un rituel. Son Talent *Empreint de (Vent)* passe à la pierre. (VDM 12 l.743)
+- **Pour garder un sort**, avec un élémentaire lié : la pierre absorbe un sort de sa couleur. Dis son mot de pouvoir, pierre en main, et il part sans Test, avec +0 DR. La pierre reste. (VDM 12 l.744)
+- **Brisée**, elle libère l'élémentaire. Il obéit à qui l'a lié, s'il est tout près. (VDM 12 l.745)
 
 ### Preuves
 
-> « Les pierres de pouvoir peuvent tenir dans la main. Leurs formes et couleurs varient, mais quiconque possède la Seconde Vue peut les identifier grâce à leur lueur intérieure. Celle-ci disparaît lorsque son énergie s'estompe – généralement au bout d'une année ou deux. » — `VDM 12 l.742`
+> « Les pierres de pouvoir peuvent tenir dans la main. Leurs formes et couleurs varient, mais quiconque possède la Seconde Vue peut les identifier grâce à leur lueur intérieure. Celle-ci disparaît lorsque son énergie s'estompe – généralement au bout d'une année ou deux. » — `VDM 12 l.740`
 
-> « **Lancer des Sorts :** Les pierres de pouvoir peuvent être utilisées pour améliorer de +3 DR le Test d'Incantation d'un Sort d'une couleur associée. La pierre doit être tenue dans la main du lanceur de Sorts et elle se désintègre après usage. Elle peut également être utilisée en même temps que des Composants, si le lanceur les tient dans l'autre main. » — `VDM 12 l.744`
+> « **Lancer des Sorts :** Les pierres de pouvoir peuvent être utilisées pour améliorer de +3 DR le Test d'Incantation d'un Sort d'une couleur associée. La pierre doit être tenue dans la main du lanceur de Sorts et elle se désintègre après usage. Elle peut également être utilisée en même temps que des Composants, si le lanceur les tient dans l'autre main. » — `VDM 12 l.742`
 
-> « **Lier des esprits :** Des élémentaires mineurs peuvent être liés à des pierres de pouvoir à l'aide du rituel page 33. Les élémentaires liés de cette manière conservent leur Talent *Empreint de (Vent)* (voir page 186), qui s'applique à présent aussi à la pierre. » — `VDM 12 l.745`
+> « **Lier des esprits :** Des élémentaires mineurs peuvent être liés à des pierres de pouvoir à l'aide du rituel page 33. Les élémentaires liés de cette manière conservent leur Talent *Empreint de (Vent)* (voir page 186), qui s'applique à présent aussi à la pierre. » — `VDM 12 l.743`
 
-> « **Dispositifs magiques :** Une pierre de pouvoir, renfermant un élémentaire mineur lié (page 28), peut contenir un Sort de la même couleur que le vent magique utilisé pour la créer. Elle absorbe le Sort et il est gravé dans la mémoire de l'élémentaire. Pour libérer ce Sort, le lanceur doit tenir la pierre et énoncer le mot de pouvoir choisi par celui qui l'a inscrit. Ceci ne demande pas de Test d'Incantation. Le Sort fait effet comme s'il était lancé avec +0 DR et la pierre ne se désintègre pas après l'avoir libéré. Une fois lancé, l'élémentaire l'oublie. » — `VDM 12 l.746`
+> « **Dispositifs magiques :** Une pierre de pouvoir, renfermant un élémentaire mineur lié (page 28), peut contenir un Sort de la même couleur que le vent magique utilisé pour la créer. Elle absorbe le Sort et il est gravé dans la mémoire de l'élémentaire. Pour libérer ce Sort, le lanceur doit tenir la pierre et énoncer le mot de pouvoir choisi par celui qui l'a inscrit. Ceci ne demande pas de Test d'Incantation. Le Sort fait effet comme s'il était lancé avec +0 DR et la pierre ne se désintègre pas après l'avoir libéré. Une fois lancé, l'élémentaire l'oublie. » — `VDM 12 l.744`
 
-> « **Libérer des esprits liés :** Un élémentaire mineur lié à une pierre de pouvoir peut être libéré si elle est brisée. Il obéira au lanceur de Sorts qui l'a lié s'il se trouve à proximité, autrement il réagira comme l'entend le MJ. Les élémentaires mineurs ne vivent pas longtemps (voir page 28). » — `VDM 12 l.747`
+> « **Libérer des esprits liés :** Un élémentaire mineur lié à une pierre de pouvoir peut être libéré si elle est brisée. Il obéira au lanceur de Sorts qui l'a lié s'il se trouve à proximité, autrement il réagira comme l'entend le MJ. Les élémentaires mineurs ne vivent pas longtemps (voir page 28). » — `VDM 12 l.745`
 
-Tables et profils : `VDM 12 l.729-738`.
+Tables et profils : `VDM 12 l.727-736`.
 
 ---
 
@@ -882,8 +882,8 @@ Tables et profils : `VDM 12 l.729-738`.
 
 #### Préparer une potion magique › Ce qu'il faut
 
-- **La recette.** Elle se négocie avec qui la possède. (VDM 12 l.358)
-- **Le lieu et la Compétence**, selon ta manière : (VDM 12 l.345)
+- **La recette.** Elle se négocie avec qui la possède. (VDM 12 l.356)
+- **Le lieu et la Compétence**, selon ta manière : (VDM 12 l.343)
 
 | Manière | Compétence | Lieu |
 |---|---|---|
@@ -892,7 +892,7 @@ Tables et profils : `VDM 12 l.729-738`.
 | Apothicaire | Métier (Apothicaire) | Laboratoire |
 | Herboristerie | Métier (Herboriste) | Mortier, pilon et chaudron |
 
-(VDM 12 l.349-354)
+(VDM 12 l.347-352)
 
 | Laboratoire | Prix | Tests de brassage |
 |---|---|---|
@@ -900,19 +900,19 @@ Tables et profils : `VDM 12 l.729-738`.
 | Ordinaire | 100 CO | Normal |
 | Bon | 200 CO | +1 DR |
 
-(VDM 12 l.356)
+(VDM 12 l.354)
 
 #### Préparer une potion magique › Les ingrédients
 
-- **Les acheter** : dans une grande ville, de Taille et de Richesse 3 ou 4. Les autres manières que la magie paient le double. (VDM 12 l.145, VDM 12 l.362)
-- **Les cueillir** : une semaine sur place, et un Test de Savoir (Herbes), à la Difficulté des ingrédients. Raté, compte une semaine de plus. (VDM 12 l.364)
+- **Les acheter** : dans une grande ville, de Taille et de Richesse 3 ou 4. Les autres manières que la magie paient le double. (VDM 12 l.145, VDM 12 l.360)
+- **Les cueillir** : une semaine sur place, et un Test de Savoir (Herbes), à la Difficulté des ingrédients. Raté, compte une semaine de plus. (VDM 12 l.362)
 - **Un alchimiste** les achète, sauf s'il a aussi Métier (Herboriste). (VDM 12 l.147)
-- **Ils se gardent un mois**, ou un an pour les minéraux d'un alchimiste. (VDM 12 l.368)
+- **Ils se gardent un mois**, ou un an pour les minéraux d'un alchimiste. (VDM 12 l.366)
 
 #### Préparer une potion magique › Le brassage
 
-1. **Passe trois heures par jour** au laboratoire, pendant tout le temps de création. (VDM 12 l.370)
-2. **Fais le Test de brassage**, selon ta Compétence et l'Instabilité de la potion : (VDM 12 l.372)
+1. **Passe trois heures par jour** au laboratoire, pendant tout le temps de création. (VDM 12 l.368)
+2. **Fais le Test de brassage**, selon ta Compétence et l'Instabilité de la potion : (VDM 12 l.370)
 
 | Avec | Mineure | Modérée | Majeure | Extrême |
 |---|---|---|---|---|
@@ -921,12 +921,12 @@ Tables et profils : `VDM 12 l.729-738`.
 | Alchimiste | +0 | +0 | −10 | −10 |
 | Herboriste | +0 | −10 | −20 | −30 |
 
-(VDM 12 l.380-386)
+(VDM 12 l.378-384)
 
-3. **Ajoute les DR de création** de la potion, et +1 DR si tu as la Seconde vue. (VDM 12 l.151, VDM 12 l.372, VDM 12 l.376)
-4. **Réussi** : 1d10 doses, le double sur un Critique. (VDM 12 l.389)
-5. **Raté** : la cuvée est perdue, et tu le sais. (VDM 12 l.389)
-6. **Maladresse** : lance 1d10, plus tes DR d'échec : (VDM 12 l.389)
+3. **Ajoute les DR de création** de la potion, et +1 DR si tu as la Seconde vue. (VDM 12 l.151, VDM 12 l.370, VDM 12 l.374)
+4. **Réussi** : 1d10 doses, le double sur un Critique. (VDM 12 l.387)
+5. **Raté** : la cuvée est perdue, et tu le sais. (VDM 12 l.387)
+6. **Maladresse** : lance 1d10, plus tes DR d'échec : (VDM 12 l.387)
 
 | Résultat | Catastrophe |
 |---|---|
@@ -940,10 +940,10 @@ Tables et profils : `VDM 12 l.729-738`.
 | 10 | Feu : 30 % du laboratoire |
 | 11 ou plus | Grosse explosion : 1d10 + 6 Dégâts, laboratoire détruit |
 
-(VDM 12 l.425-435)
+(VDM 12 l.423-433)
 
-- **Un herboriste** n'a pas de laboratoire à perdre, seulement son chaudron. Il prend moitié des Dégâts d'une explosion. (VDM 12 l.391)
-- **Un laboratoire rafistolé au rabais** : −1 DR aux Tests de brassage. (VDM 12 l.393)
+- **Un herboriste** n'a pas de laboratoire à perdre, seulement son chaudron. Il prend moitié des Dégâts d'une explosion. (VDM 12 l.389)
+- **Un laboratoire rafistolé au rabais** : −1 DR aux Tests de brassage. (VDM 12 l.391)
 
 ### Preuves
 
@@ -953,31 +953,31 @@ Tables et profils : `VDM 12 l.729-738`.
 
 > « **Difficulté de création :** difficulté des Tests pour préparer une cuvée. » — `VDM 12 l.151`
 
-> « Pour essayer de préparer une potion, vous devez remplir les conditions listées dans le tableau ci-dessous : » — `VDM 12 l.345`
+> « Pour essayer de préparer une potion, vous devez remplir les conditions listées dans le tableau ci-dessous : » — `VDM 12 l.343`
 
-> « L'acquisition des locaux et de l'équipement requis pour un laboratoire alchimique coûte 100 CO. Un laboratoire de piètre qualité coûte 50 CO, mais impose −1 DR aux Tests de brassage. Un laboratoire de bonne qualité coûte 200 CO et donne +1 DR aux Tests de brassage. » — `VDM 12 l.356`
+> « L'acquisition des locaux et de l'équipement requis pour un laboratoire alchimique coûte 100 CO. Un laboratoire de piètre qualité coûte 50 CO, mais impose −1 DR aux Tests de brassage. Un laboratoire de bonne qualité coûte 200 CO et donne +1 DR aux Tests de brassage. » — `VDM 12 l.354`
 
-> « Un préparateur doit se procurer la recette de la potion qu'il souhaite créer. En obtenir une n'est pas facile – ceux qui en disposent les gardent jalousement. Son prix n'est pas fixe et il doit être négocié avec son propriétaire. Sa réputation est l'unique garantie de l'efficacité de la recette. » — `VDM 12 l.358`
+> « Un préparateur doit se procurer la recette de la potion qu'il souhaite créer. En obtenir une n'est pas facile – ceux qui en disposent les gardent jalousement. Son prix n'est pas fixe et il doit être négocié avec son propriétaire. Sa réputation est l'unique garantie de l'efficacité de la recette. » — `VDM 12 l.356`
 
-> « L'étape suivante consiste à réunir les ingrédients. Ils peuvent être achetés au prix indiqué pour ceux qui se servent de l'approche magique et ceux qui utilisent les autres approches paient le double. Les ingrédients ne sont disponibles que dans de grandes communautés (de Taille et de Richesse 3 ou 4 répertoriées dans les index géographiques). » — `VDM 12 l.362`
+> « L'étape suivante consiste à réunir les ingrédients. Ils peuvent être achetés au prix indiqué pour ceux qui se servent de l'approche magique et ceux qui utilisent les autres approches paient le double. Les ingrédients ne sont disponibles que dans de grandes communautés (de Taille et de Richesse 3 ou 4 répertoriées dans les index géographiques). » — `VDM 12 l.360`
 
-> « L'autre solution consiste à trouver l'endroit où ils poussent naturellement, de passer une semaine à les chercher et à les récolter, et de faire un Test de Savoir (Herbes) modifié par la Difficulté des ingrédients. Si le Personnage réussit, il trouve tous les ingrédients dont il a besoin. S'il échoue, il peut essayer à nouveau en consacrant une autre semaine à leur recherche. » — `VDM 12 l.364`
+> « L'autre solution consiste à trouver l'endroit où ils poussent naturellement, de passer une semaine à les chercher et à les récolter, et de faire un Test de Savoir (Herbes) modifié par la Difficulté des ingrédients. Si le Personnage réussit, il trouve tous les ingrédients dont il a besoin. S'il échoue, il peut essayer à nouveau en consacrant une autre semaine à leur recherche. » — `VDM 12 l.362`
 
-> « Une fois que le préparateur a rassemblé les ingrédients nécessaires, il doit créer sa potion avant qu'ils ne se gâtent. Les alchimistes qui utilisent des minéraux disposent d'une année pour créer des potions, mais les autres préparateurs n'ont qu'un mois avant que leurs ingrédients ne se détériorent. » — `VDM 12 l.368`
+> « Une fois que le préparateur a rassemblé les ingrédients nécessaires, il doit créer sa potion avant qu'ils ne se gâtent. Les alchimistes qui utilisent des minéraux disposent d'une année pour créer des potions, mais les autres préparateurs n'ont qu'un mois avant que leurs ingrédients ne se détériorent. » — `VDM 12 l.366`
 
-> « Le brassage dure le Temps de création de la potion. Le préparateur doit passer chaque jour au moins trois heures à s'en occuper. » — `VDM 12 l.370`
+> « Le brassage dure le Temps de création de la potion. Le préparateur doit passer chaque jour au moins trois heures à s'en occuper. » — `VDM 12 l.368`
 
-> « À la fin du Temps de création, il doit faire un Test de brassage. Il s'agit d'un Test de Compétence, caractérisé par trois facteurs : l'approche du préparateur, l'Instabilité de la potion et sa Difficulté de création. » — `VDM 12 l.372`
+> « À la fin du Temps de création, il doit faire un Test de brassage. Il s'agit d'un Test de Compétence, caractérisé par trois facteurs : l'approche du préparateur, l'Instabilité de la potion et sa Difficulté de création. » — `VDM 12 l.370`
 
-> « Être capable de voir la magie pendant la préparation d'une potion est une aide précieuse. Ceux qui disposent du Talent Seconde vue bénéficient de +1 DR pour les Tests de brassage. » — `VDM 12 l.376`
+> « Être capable de voir la magie pendant la préparation d'une potion est une aide précieuse. Ceux qui disposent du Talent Seconde vue bénéficient de +1 DR pour les Tests de brassage. » — `VDM 12 l.374`
 
-> « <span id="page-164-0" data-folio="161"></span>Si le Test de brassage est réussi, lancez 1d10 pour déterminer le nombre de doses que le Personnage est capable de créer. S'il obtient un Critique au Test de brassage, il en crée le double. S'il échoue, il sait que le procédé n'a pas fonctionné, mais s'il commet une Maladresse, cela tourne à la catastrophe. Lancez 1d10, ajoutez le nombre de degrés d'échec, puis consultez le Tableau des Catastrophes de brassage. » — `VDM 12 l.389`
+> « <span id="page-164-0" data-folio="161"></span>Si le Test de brassage est réussi, lancez 1d10 pour déterminer le nombre de doses que le Personnage est capable de créer. S'il obtient un Critique au Test de brassage, il en crée le double. S'il échoue, il sait que le procédé n'a pas fonctionné, mais s'il commet une Maladresse, cela tourne à la catastrophe. Lancez 1d10, ajoutez le nombre de degrés d'échec, puis consultez le Tableau des Catastrophes de brassage. » — `VDM 12 l.387`
 
-> « Les herboristes ne tiennent pas compte des résultats impliquant la destruction de leur laboratoire puisqu'ils ne s'en servent pas, subissant seulement celle de leur chaudron s'il y a un feu. Dans le cas d'une explosion, ils ne subissent que la moitié des Dégâts indiqués. » — `VDM 12 l.391`
+> « Les herboristes ne tiennent pas compte des résultats impliquant la destruction de leur laboratoire puisqu'ils ne s'en servent pas, subissant seulement celle de leur chaudron s'il y a un feu. Dans le cas d'une explosion, ils ne subissent que la moitié des Dégâts indiqués. » — `VDM 12 l.389`
 
-> « Les Personnages qui, par avarice, cherchent à économiser de l'argent en rafistolant un laboratoire partiellement détruit avec du matériel de piètre qualité ont une pénalité de −1 DR aux Tests de brassage. » — `VDM 12 l.393`
+> « Les Personnages qui, par avarice, cherchent à économiser de l'argent en rafistolant un laboratoire partiellement détruit avec du matériel de piètre qualité ont une pénalité de −1 DR aux Tests de brassage. » — `VDM 12 l.391`
 
-Tables et profils : `VDM 12 l.349-354`, `VDM 12 l.380-386`, `VDM 12 l.425-435`.
+Tables et profils : `VDM 12 l.347-352`, `VDM 12 l.378-384`, `VDM 12 l.423-433`.
 
 ---
 
@@ -1006,40 +1006,40 @@ Tables et profils : `VDM 12 l.349-354`, `VDM 12 l.380-386`, `VDM 12 l.425-435`.
 | Potion de vol | 20 CO, montagnes (−20) | −1 DR, 2 mois | Extrême |
 | Tonifiant de lucidité | 10 CO, prairies (−10) | −1 DR, 1 mois | Majeure |
 
-(VDM 12 l.399-622)
+(VDM 12 l.397-620)
 
-**Une zone saturée** : de magie, à un niveau Élevé ou Extrême. (VDM 12 l.550, VDM 12 l.552)
+**Une zone saturée** : de magie, à un niveau Élevé ou Extrême. (VDM 12 l.548, VDM 12 l.550)
 
 #### Les potions › Ce qu'elles font
 
-- **Ami débauché** : au bout de 1d10 minutes, tu réussis d'office tout Test de Résistance à l'alcool, pendant 1d10 heures. (VDM 12 l.401, VDM 12 l.409)
-- **Concentré de pouvoir** : au bout d'un Round, le NI de tes sorts et rituels est réduit de moitié, arrondi au supérieur, pendant 2d10 Rounds. (VDM 12 l.440, VDM 12 l.448)
-- **Lotion capillaire** : fait repousser les cheveux en 15 minutes. Une dose couvre un crâne. Bue, elle les fait pousser dans la bouche : −2 DR aux Tests de Sociabilité. (VDM 12 l.452, VDM 12 l.462)
-- **Musc de sanglier** : au bout de 2 heures, −2 DR aux Tests de Sociabilité et de Dextérité, et le Trait *Perturbant* pour tous, pendant 1d10 heures. (VDM 12 l.466, VDM 12 l.476)
-- **Nectar de beauté** : au bout d'une heure, +1 DR aux Tests de Sociabilité avec qui peut être attiré par toi, pendant 3d10 heures. (VDM 12 l.480, VDM 12 l.488)
-- **Nectar de véracité** : au bout d'une heure, un Test de Calme Difficile (−20) pour mentir, pendant 3d10 heures. (VDM 12 l.492, VDM 12 l.500)
-- **Nectar de vitalité** : au bout d'un Round, le Trait *Régénération* pendant 1d10 minutes. (VDM 12 l.504, VDM 12 l.514)
-- **Potion de divination** : au bout d'un Round, un Test d'Augure Facile (+40). Sans cette Compétence, prends ton Intelligence. (VDM 12 l.562, VDM 12 l.572)
-- **Potion de focalisation** : aussitôt, +2 DR aux Tests de Focalisation pendant 1d10 minutes. (VDM 12 l.576, VDM 12 l.584)
-- **Potion de puissance** : au bout de 1d10 Rounds, +2 aux Bonus de Force et d'Endurance, et +2 DR aux Tests de Force et d'Endurance, pendant 1d10 heures. (VDM 12 l.588, VDM 12 l.596)
-- **Potion de vol** : au bout de 1d10 Rounds, le Trait *Vol (20)* pendant 1d10 minutes. (VDM 12 l.600, VDM 12 l.610)
-- **Tonifiant de lucidité** : au bout d'une heure, +1 DR aux Tests d'Intelligence et de Force Mentale, et aucun État *Exténué*, pendant 3d10 heures. Ensuite, 3 États *Exténué*. (VDM 12 l.614, VDM 12 l.624)
+- **Ami débauché** : au bout de 1d10 minutes, tu réussis d'office tout Test de Résistance à l'alcool, pendant 1d10 heures. (VDM 12 l.399, VDM 12 l.407)
+- **Concentré de pouvoir** : au bout d'un Round, le NI de tes sorts et rituels est réduit de moitié, arrondi au supérieur, pendant 2d10 Rounds. (VDM 12 l.438, VDM 12 l.446)
+- **Lotion capillaire** : fait repousser les cheveux en 15 minutes. Une dose couvre un crâne. Bue, elle les fait pousser dans la bouche : −2 DR aux Tests de Sociabilité. (VDM 12 l.450, VDM 12 l.460)
+- **Musc de sanglier** : au bout de 2 heures, −2 DR aux Tests de Sociabilité et de Dextérité, et le Trait *Perturbant* pour tous, pendant 1d10 heures. (VDM 12 l.464, VDM 12 l.474)
+- **Nectar de beauté** : au bout d'une heure, +1 DR aux Tests de Sociabilité avec qui peut être attiré par toi, pendant 3d10 heures. (VDM 12 l.478, VDM 12 l.486)
+- **Nectar de véracité** : au bout d'une heure, un Test de Calme Difficile (−20) pour mentir, pendant 3d10 heures. (VDM 12 l.490, VDM 12 l.498)
+- **Nectar de vitalité** : au bout d'un Round, le Trait *Régénération* pendant 1d10 minutes. (VDM 12 l.502, VDM 12 l.512)
+- **Potion de divination** : au bout d'un Round, un Test d'Augure Facile (+40). Sans cette Compétence, prends ton Intelligence. (VDM 12 l.560, VDM 12 l.570)
+- **Potion de focalisation** : aussitôt, +2 DR aux Tests de Focalisation pendant 1d10 minutes. (VDM 12 l.574, VDM 12 l.582)
+- **Potion de puissance** : au bout de 1d10 Rounds, +2 aux Bonus de Force et d'Endurance, et +2 DR aux Tests de Force et d'Endurance, pendant 1d10 heures. (VDM 12 l.586, VDM 12 l.594)
+- **Potion de vol** : au bout de 1d10 Rounds, le Trait *Vol (20)* pendant 1d10 minutes. (VDM 12 l.598, VDM 12 l.608)
+- **Tonifiant de lucidité** : au bout d'une heure, +1 DR aux Tests d'Intelligence et de Force Mentale, et aucun État *Exténué*, pendant 3d10 heures. Ensuite, 3 États *Exténué*. (VDM 12 l.612, VDM 12 l.622)
 
 #### Les potions › L'invisibilité
 
-**Au bout de 1d10 Rounds, pour 1d10 minutes**, on ne te voit plus. On peut encore t'entendre. (VDM 12 l.544, VDM 12 l.554, VDM 12 l.558)
+**Au bout de 1d10 Rounds, pour 1d10 minutes**, on ne te voit plus. On peut encore t'entendre. (VDM 12 l.542, VDM 12 l.552, VDM 12 l.556)
 
-- **Avec la Seconde vue**, un Test de Perception à −2 DR permet de te voir. (VDM 12 l.554)
-- **Tu attaques** : la cible prend 1 État *Surpris*. Au début de chaque Round suivant, elle fait un Test d'Intelligence Complexe (−10), ou en prend un autre. (VDM 12 l.556)
-- **Une fois ce Test réussi**, elle se bat normalement, à −3 DR aux Tests de Capacité de Combat et de Capacité de Tir. (VDM 12 l.556)
+- **Avec la Seconde vue**, un Test de Perception à −2 DR permet de te voir. (VDM 12 l.552)
+- **Tu attaques** : la cible prend 1 État *Surpris*. Au début de chaque Round suivant, elle fait un Test d'Intelligence Complexe (−10), ou en prend un autre. (VDM 12 l.554)
+- **Une fois ce Test réussi**, elle se bat normalement, à −3 DR aux Tests de Capacité de Combat et de Capacité de Tir. (VDM 12 l.554)
 
 #### Les potions › La Panacea Universalis
 
-**Au bout de 1d10 Rounds** : (VDM 12 l.518, VDM 12 l.526)
+**Au bout de 1d10 Rounds** : (VDM 12 l.516, VDM 12 l.524)
 
-1. **Récupère trois fois ton Bonus d'Endurance** en Blessures. (VDM 12 l.526)
-2. **Perds tes États *Hémorragique* et *Exténué*.** (VDM 12 l.526)
-3. **Fais un Test de Résistance par Blessure Critique**, pour la guérir. Aucune amputation ne se guérit ainsi. (VDM 12 l.526, VDM 12 l.538)
+1. **Récupère trois fois ton Bonus d'Endurance** en Blessures. (VDM 12 l.524)
+2. **Perds tes États *Hémorragique* et *Exténué*.** (VDM 12 l.524)
+3. **Fais un Test de Résistance par Blessure Critique**, pour la guérir. Aucune amputation ne se guérit ainsi. (VDM 12 l.524, VDM 12 l.536)
 
 | Blessure Critique | Test |
 |---|---|
@@ -1048,59 +1048,59 @@ Tables et profils : `VDM 12 l.349-354`, `VDM 12 l.380-386`, `VDM 12 l.425-435`.
 | Déchirure mineure | Facile (+40) |
 | Déchirure majeure | Accessible (+20) |
 
-(VDM 12 l.530-535)
+(VDM 12 l.528-533)
 
-4. **Fais un Test de Résistance Accessible (+20) par maladie**, pour en guérir. (VDM 12 l.540)
+4. **Fais un Test de Résistance Accessible (+20) par maladie**, pour en guérir. (VDM 12 l.538)
 
 ### Preuves
 
 > « **Difficulté des ingrédients :** difficulté des Tests pour trouver assez d'ingrédients à l'emplacement adéquat pour une cuvée. » — `VDM 12 l.149`
 
-> « **Temps de réaction :** 1d10 minutes » — `VDM 12 l.401`
+> « **Temps de réaction :** 1d10 minutes » — `VDM 12 l.399`
 
-> « Le buveur réussit automatiquement n'importe quel Test de Résistance à l'alcool. L'effet disparaît après 1d10 heures. » — `VDM 12 l.409`
+> « Le buveur réussit automatiquement n'importe quel Test de Résistance à l'alcool. L'effet disparaît après 1d10 heures. » — `VDM 12 l.407`
 
-> « Le buveur réduit de moitié, arrondi au supérieur, le NI des Sorts et des Rituels. L'effet se dissipe après 2d10 Rounds. » — `VDM 12 l.448`
+> « Le buveur réduit de moitié, arrondi au supérieur, le NI des Sorts et des Rituels. L'effet se dissipe après 2d10 Rounds. » — `VDM 12 l.446`
 
-> « **Temps de réaction :** 15 minutes » — `VDM 12 l.452`
+> « **Temps de réaction :** 15 minutes » — `VDM 12 l.450`
 
-> « Quand elle est appliquée sur une zone, la lotion capillaire entraîne la repousse des cheveux en abondance. Une dose suffit à couvrir un crâne humain. Si la potion est accidentellement ingérée (ou glissée dans le verre d'un buveur qui ne se doute de rien), les cheveux poussent dans la bouche, infligeant une pénalité de −2 DR aux Tests basés sur la Sociabilité. Ces nouveaux cheveux poussent jusqu'à ce qu'ils tombent naturellement ou soient rasés – une entreprise risquée pour celui qui a bu la lotion. » — `VDM 12 l.462`
+> « Quand elle est appliquée sur une zone, la lotion capillaire entraîne la repousse des cheveux en abondance. Une dose suffit à couvrir un crâne humain. Si la potion est accidentellement ingérée (ou glissée dans le verre d'un buveur qui ne se doute de rien), les cheveux poussent dans la bouche, infligeant une pénalité de −2 DR aux Tests basés sur la Sociabilité. Ces nouveaux cheveux poussent jusqu'à ce qu'ils tombent naturellement ou soient rasés – une entreprise risquée pour celui qui a bu la lotion. » — `VDM 12 l.460`
 
-> « **Temps de réaction :** 2 heures » — `VDM 12 l.466`
+> « **Temps de réaction :** 2 heures » — `VDM 12 l.464`
 
-> « Quand cette potion est consommée, elle provoque l'apparition de perles d'huile nauséabonde sur la peau du buveur. Ceci impose une pénalité de −2 DR à tous les Tests basés sur la Sociabilité et la Dextérité. Le buveur gagne également le Trait de créature *Perturbant* (**WFJDR**, page 341), qui cible à la fois ses alliés et ses ennemis à portée. L'effet disparaît après 1d10 heures. » — `VDM 12 l.476`
+> « Quand cette potion est consommée, elle provoque l'apparition de perles d'huile nauséabonde sur la peau du buveur. Ceci impose une pénalité de −2 DR à tous les Tests basés sur la Sociabilité et la Dextérité. Le buveur gagne également le Trait de créature *Perturbant* (**WFJDR**, page 341), qui cible à la fois ses alliés et ses ennemis à portée. L'effet disparaît après 1d10 heures. » — `VDM 12 l.474`
 
-> « La structure du corps et du visage du buveur devient plus symétrique. Ses verrues, poireaux et cicatrices disparaissent. Le buveur gagne un bonus de +1 DR à n'importe quel Test basé sur la Sociabilité envers des Personnages qui seraient d'ordinaire attirés par sa race et son genre. L'effet se maintient pendant 3d10 heures. » — `VDM 12 l.488`
+> « La structure du corps et du visage du buveur devient plus symétrique. Ses verrues, poireaux et cicatrices disparaissent. Le buveur gagne un bonus de +1 DR à n'importe quel Test basé sur la Sociabilité envers des Personnages qui seraient d'ordinaire attirés par sa race et son genre. L'effet se maintient pendant 3d10 heures. » — `VDM 12 l.486`
 
-> « Le buveur ressent un besoin irrépressible de dire la vérité. S'il veut mentir, il doit d'abord réussir un Test de **Calme Difficile (−20)**. L'effet persiste pendant 3d10 heures. » — `VDM 12 l.500`
+> « Le buveur ressent un besoin irrépressible de dire la vérité. S'il veut mentir, il doit d'abord réussir un Test de **Calme Difficile (−20)**. L'effet persiste pendant 3d10 heures. » — `VDM 12 l.498`
 
-> « Le buveur bénéficie du Trait de créature *Régénération* (**WFJDR**, page 341). Cet effet dure 1d10 minutes. » — `VDM 12 l.514`
+> « Le buveur bénéficie du Trait de créature *Régénération* (**WFJDR**, page 341). Cet effet dure 1d10 minutes. » — `VDM 12 l.512`
 
-> « La Panacea Universalis est un remède de soin d'une remarquable efficacité. Une fois que la potion fait effet, le buveur récupère immédiatement trois fois son Bonus d'Endurance en Points de Blessure. Il se remet également de tout État *Hémorragique* ou *Exténué*. Les Blessures critiques peuvent également être soignées ; reportez-vous au tableau ci-dessous : » — `VDM 12 l.526`
+> « La Panacea Universalis est un remède de soin d'une remarquable efficacité. Une fois que la potion fait effet, le buveur récupère immédiatement trois fois son Bonus d'Endurance en Points de Blessure. Il se remet également de tout État *Hémorragique* ou *Exténué*. Les Blessures critiques peuvent également être soignées ; reportez-vous au tableau ci-dessous : » — `VDM 12 l.524`
 
-> « <span id="page-166-0" data-folio="163"></span>La Panacea Universalis peut soigner beaucoup de Blessures critiques, mais, malheureusement, les Amputations sortent de son champ de compétences. » — `VDM 12 l.538`
+> « <span id="page-166-0" data-folio="163"></span>La Panacea Universalis peut soigner beaucoup de Blessures critiques, mais, malheureusement, les Amputations sortent de son champ de compétences. » — `VDM 12 l.536`
 
-> « Enfin, n'importe quelle maladie est soignée avec un Test de **Résistance Accessible (+20)**. Si le buveur en a plus d'une, effectuez un lancer par maladie. » — `VDM 12 l.540`
+> « Enfin, n'importe quelle maladie est soignée avec un Test de **Résistance Accessible (+20)**. Si le buveur en a plus d'une, effectuez un lancer par maladie. » — `VDM 12 l.538`
 
-> « environnementale Élevée ou Extrême **Difficulté des ingrédients :** −20 **Difficulté de création :** −2 DR **Temps de création :** 2 mois » — `VDM 12 l.552`
+> « environnementale Élevée ou Extrême **Difficulté des ingrédients :** −20 **Difficulté de création :** −2 DR **Temps de création :** 2 mois » — `VDM 12 l.550`
 
-> « La potion rend le buveur invisible et il ne peut pas être perçu avec les sens ordinaires. Ceux dotés du Talent *Seconde vue* peuvent tenter de le voir, mais ils subissent une pénalité de −2 DR à leur Test de Perception. Le buveur peut quand même être repéré si des gens l'entendent. » — `VDM 12 l.554`
+> « La potion rend le buveur invisible et il ne peut pas être perçu avec les sens ordinaires. Ceux dotés du Talent *Seconde vue* peuvent tenter de le voir, mais ils subissent une pénalité de −2 DR à leur Test de Perception. Le buveur peut quand même être repéré si des gens l'entendent. » — `VDM 12 l.552`
 
-> « Si le buveur attaque quelqu'un, la cible reçoit l'État *Surpris*. Au début de chaque Round suivant, elle peut faire un Test d'**Intelligence Complexe (−10)**. Si elle réussit, elle comprend qu'elle est attaquée par un adversaire invisible. Elle peut alors attaquer et se défendre normalement, mais subit un malus de −3 DR aux Tests de Capacité de Combat et de Capacité de Tir. Si elle échoue, elle reçoit un autre État *Surpris*. » — `VDM 12 l.556`
+> « Si le buveur attaque quelqu'un, la cible reçoit l'État *Surpris*. Au début de chaque Round suivant, elle peut faire un Test d'**Intelligence Complexe (−10)**. Si elle réussit, elle comprend qu'elle est attaquée par un adversaire invisible. Elle peut alors attaquer et se défendre normalement, mais subit un malus de −3 DR aux Tests de Capacité de Combat et de Capacité de Tir. Si elle échoue, elle reçoit un autre État *Surpris*. » — `VDM 12 l.554`
 
-> « Le buveur peut faire un Test d'**Augure Facile (+40)** (voir page 44), en utilisant son Intelligence s'il ne possède pas cette Compétence. » — `VDM 12 l.572`
+> « Le buveur peut faire un Test d'**Augure Facile (+40)** (voir page 44), en utilisant son Intelligence s'il ne possède pas cette Compétence. » — `VDM 12 l.570`
 
-> « **Temps de réaction :** Aucun **Instabilité :** Majeure » — `VDM 12 l.576`
+> « **Temps de réaction :** Aucun **Instabilité :** Majeure » — `VDM 12 l.574`
 
-> « Le buveur gagne un bonus de +2 DR à tous ses Tests de Focalisation. L'effet s'estompe après 1d10 minutes. » — `VDM 12 l.584`
+> « Le buveur gagne un bonus de +2 DR à tous ses Tests de Focalisation. L'effet s'estompe après 1d10 minutes. » — `VDM 12 l.582`
 
-> « Le buveur est imprégné de force et de vigueur. Ses Bonus de Force et d'Endurance augmentent de 2 et il gagne +2 DR à n'importe quel Test basé sur la Force ou l'Endurance qu'il effectue. L'effet dure 1d10 heures. » — `VDM 12 l.596`
+> « Le buveur est imprégné de force et de vigueur. Ses Bonus de Force et d'Endurance augmentent de 2 et il gagne +2 DR à n'importe quel Test basé sur la Force ou l'Endurance qu'il effectue. L'effet dure 1d10 heures. » — `VDM 12 l.594`
 
-> « Le buveur bénéficie du Trait de créature *Vol (20)* (**WFJDR**, page 343). L'effet agit pendant 1d10 minutes. La plupart des buveurs retournent vers la terre ferme dès qu'ils le peuvent. » — `VDM 12 l.610`
+> « Le buveur bénéficie du Trait de créature *Vol (20)* (**WFJDR**, page 343). L'effet agit pendant 1d10 minutes. La plupart des buveurs retournent vers la terre ferme dès qu'ils le peuvent. » — `VDM 12 l.608`
 
-> « Le buveur reçoit +1 DR à tous les Tests basés sur l'Intelligence et la Force Mentale, et ne peut subir d'État *Exténué*. L'effet perdure pendant 3d10 heures, après quoi il reçoit 3 États *Exténué*. » — `VDM 12 l.624`
+> « Le buveur reçoit +1 DR à tous les Tests basés sur l'Intelligence et la Force Mentale, et ne peut subir d'État *Exténué*. L'effet perdure pendant 3d10 heures, après quoi il reçoit 3 États *Exténué*. » — `VDM 12 l.622`
 
-Tables et profils : `VDM 12 l.399-622`, `VDM 12 l.550`, `VDM 12 l.440`, `VDM 12 l.480`, `VDM 12 l.492`, `VDM 12 l.504`, `VDM 12 l.562`, `VDM 12 l.588`, `VDM 12 l.600`, `VDM 12 l.614`, `VDM 12 l.544`, `VDM 12 l.558`, `VDM 12 l.518`, `VDM 12 l.530-535`.
+Tables et profils : `VDM 12 l.397-620`, `VDM 12 l.548`, `VDM 12 l.438`, `VDM 12 l.478`, `VDM 12 l.490`, `VDM 12 l.502`, `VDM 12 l.560`, `VDM 12 l.586`, `VDM 12 l.598`, `VDM 12 l.612`, `VDM 12 l.542`, `VDM 12 l.556`, `VDM 12 l.516`, `VDM 12 l.528-533`.
 
 ---
 
@@ -1175,7 +1175,7 @@ Tables et profils : `VDM 12 l.170-181`.
 | 97–98 | Lance sur l'Instabilité Modérée |
 | 99–00 | Lance deux fois |
 
-(VDM 12 l.220-273)
+(VDM 12 l.220-271)
 
 #### Boire une potion avariée › Instabilité Modérée
 
@@ -1227,7 +1227,7 @@ Tables et profils : `VDM 12 l.170-181`.
 | 95–98 | Lance deux fois |
 | 99–00 | Lance trois fois |
 
-(VDM 12 l.220-273)
+(VDM 12 l.220-271)
 
 #### Boire une potion avariée › Instabilité Majeure
 
@@ -1264,7 +1264,7 @@ Tables et profils : `VDM 12 l.170-181`.
 | 97–98 | Lance trois fois |
 | 99–00 | Mortel ! |
 
-(VDM 12 l.220-273)
+(VDM 12 l.220-271)
 
 #### Boire une potion avariée › Instabilité Extrême
 
@@ -1308,7 +1308,7 @@ Tables et profils : `VDM 12 l.170-181`.
 | 95–96 | Lance trois fois |
 | 97–00 | Mortel ! |
 
-(VDM 12 l.220-273)
+(VDM 12 l.220-271)
 
 #### Boire une potion avariée › Les effets, de A à E
 
@@ -1328,42 +1328,42 @@ Tables et profils : `VDM 12 l.170-181`.
 #### Boire une potion avariée › Les effets, de F à M
 
 - **Fermentation puissante** : Test de Résistance à l'alcool Difficile (−20), ou un lancer sur la table d'ivresse. (VDM 12 l.215)
-- **Fourmillements** : +1 DR aux Tests d'Endurance, −1 DR à ceux d'Agilité et de Dextérité. Mineure : 1 heure. Modérée : 2d10 heures. Majeure : 1d10 jours. Extrême : 1d10 semaines. (VDM 12 l.275)
-- **Gale** : −1 DR aux Tests de Capacité de Combat, de Capacité de Tir, d'Agilité et de Dextérité. Modérée : 2d10 heures. Majeure : 1d10 jours. Extrême : −2 DR pendant 2d10 jours. (VDM 12 l.277)
-- **Goitre** : on peut te croire mutant. Mineure : une semaine, sans malus. Modérée : −1 DR à tous les Tests pendant huit jours. (VDM 12 l.279)
+- **Fourmillements** : +1 DR aux Tests d'Endurance, −1 DR à ceux d'Agilité et de Dextérité. Mineure : 1 heure. Modérée : 2d10 heures. Majeure : 1d10 jours. Extrême : 1d10 semaines. (VDM 12 l.273)
+- **Gale** : −1 DR aux Tests de Capacité de Combat, de Capacité de Tir, d'Agilité et de Dextérité. Modérée : 2d10 heures. Majeure : 1d10 jours. Extrême : −2 DR pendant 2d10 jours. (VDM 12 l.275)
+- **Goitre** : on peut te croire mutant. Mineure : une semaine, sans malus. Modérée : −1 DR à tous les Tests pendant huit jours. (VDM 12 l.277)
 - **Grosses gouttes** : tu sues abondamment. Mineure : 1d10 heures. Modérée : 1d10 jours. (VDM 12 l.189)
-- **Hallucinations** : au bout d'une heure. Mineure : rien de plus, pendant 1 heure. Sinon, un Test d'Intelligence au début de chaque Round, ou 1 État *Sonné*. (VDM 12 l.281)
-- **Ce Test contre les hallucinations** est Facile (+40) pendant 1 heure en Modérée, Accessible (+20) pendant 1d10 heures en Majeure, et Intermédiaire (+0) pendant 1 jour en Extrême. (VDM 12 l.281)
-- **Haut-le-cœur** : au bout de 1d10 heures, 1 État *Sonné* à chaque Test physique raté. Modérée : 1 jour. Majeure : 1d10 jours. (VDM 12 l.283)
-- **Hémodilution** : pendant 1d10 jours, ton Bonus d'Endurance compte pour moitié contre les Dégâts, arrondi au supérieur. (VDM 12 l.285)
-- **Hurlements** : tu cries malgré toi. Modérée : 1 Round. Majeure : 1d10 minutes. Extrême : 1d10 heures, puis tu ne peux que murmurer pendant 1d10 jours. (VDM 12 l.287)
-- **Hydropisie** : au bout de 1d10 heures, −1 DR aux Tests de Capacité de Combat, de Capacité de Tir et de Dextérité, pendant 1d10 heures. Extrême : −2 DR, Agilité comprise, pendant 1d10 jours. (VDM 12 l.289)
-- **Ivresse** : Test de Résistance à l'alcool Intermédiaire (+0), ou un lancer sur la table d'ivresse. À refaire 1d10 jours plus tard, Accessible (+20), puis tous les 1d10 jours, Facile (+40), jusqu'à cinq réussites de suite. (VDM 12 l.291)
-- **Kystes** : 1d10 jours, à un endroit au hasard. Touché là en combat : Test de Résistance Difficile (−20), ou une Blessure Purulente. (VDM 12 l.293)
-- **Lésions suppurantes** : sans compter l'armure, 4 Dégâts en Modérée, 6 en Majeure, 8 en Extrême, avec 1 Blessure perdue pour toujours. (VDM 12 l.295)
-- **Mauvaise haleine** : −1 DR aux Tests de Sociabilité. Mineure : 1 heure. Modérée : 1 jour. (VDM 12 l.297)
-- **Mort apparente** : 1d10 jours. Un Test de Perception Très difficile (−30) montre que tu vis. (VDM 12 l.299)
-- **Mortel !** : Test de Résistance Impossible (−50), et 2 États *Empoisonné* par DR négatif. (VDM 12 l.301)
-- **Mycose** : au bout de 1d10 jours, pendant 1d10 jours, elle démange. Majeure : −2 DR aux Tests d'Agilité et de Dextérité. Extrême : −4 DR. (VDM 12 l.303)
+- **Hallucinations** : au bout d'une heure. Mineure : rien de plus, pendant 1 heure. Sinon, un Test d'Intelligence au début de chaque Round, ou 1 État *Sonné*. (VDM 12 l.279)
+- **Ce Test contre les hallucinations** est Facile (+40) pendant 1 heure en Modérée, Accessible (+20) pendant 1d10 heures en Majeure, et Intermédiaire (+0) pendant 1 jour en Extrême. (VDM 12 l.279)
+- **Haut-le-cœur** : au bout de 1d10 heures, 1 État *Sonné* à chaque Test physique raté. Modérée : 1 jour. Majeure : 1d10 jours. (VDM 12 l.281)
+- **Hémodilution** : pendant 1d10 jours, ton Bonus d'Endurance compte pour moitié contre les Dégâts, arrondi au supérieur. (VDM 12 l.283)
+- **Hurlements** : tu cries malgré toi. Modérée : 1 Round. Majeure : 1d10 minutes. Extrême : 1d10 heures, puis tu ne peux que murmurer pendant 1d10 jours. (VDM 12 l.285)
+- **Hydropisie** : au bout de 1d10 heures, −1 DR aux Tests de Capacité de Combat, de Capacité de Tir et de Dextérité, pendant 1d10 heures. Extrême : −2 DR, Agilité comprise, pendant 1d10 jours. (VDM 12 l.287)
+- **Ivresse** : Test de Résistance à l'alcool Intermédiaire (+0), ou un lancer sur la table d'ivresse. À refaire 1d10 jours plus tard, Accessible (+20), puis tous les 1d10 jours, Facile (+40), jusqu'à cinq réussites de suite. (VDM 12 l.289)
+- **Kystes** : 1d10 jours, à un endroit au hasard. Touché là en combat : Test de Résistance Difficile (−20), ou une Blessure Purulente. (VDM 12 l.291)
+- **Lésions suppurantes** : sans compter l'armure, 4 Dégâts en Modérée, 6 en Majeure, 8 en Extrême, avec 1 Blessure perdue pour toujours. (VDM 12 l.293)
+- **Mauvaise haleine** : −1 DR aux Tests de Sociabilité. Mineure : 1 heure. Modérée : 1 jour. (VDM 12 l.295)
+- **Mort apparente** : 1d10 jours. Un Test de Perception Très difficile (−30) montre que tu vis. (VDM 12 l.297)
+- **Mortel !** : Test de Résistance Impossible (−50), et 2 États *Empoisonné* par DR négatif. (VDM 12 l.299)
+- **Mycose** : au bout de 1d10 jours, pendant 1d10 jours, elle démange. Majeure : −2 DR aux Tests d'Agilité et de Dextérité. Extrême : −4 DR. (VDM 12 l.301)
 
 #### Boire une potion avariée › Les effets, de O à V
 
-- **Orbites suintantes** : 1d10 heures. Mineure : −1 DR aux Tests de Perception et de Capacité de Tir. Modérée : −2 DR. (VDM 12 l.306)
-- **Os pourris** : à un endroit au hasard, chaque coup reçu fait 1 Blessure de plus. (VDM 12 l.308)
-- **Perte de contrôle** : lance sur la table de Corruption mentale. Modérée : 1 jour. Majeure : 1 semaine. Extrême : 1 mois. (VDM 12 l.310)
-- **Perte sensorielle** : lance 1d10. 1–3 la vue, 4–6 l'ouïe, 7–8 l'odorat, 9 le toucher, 10 le goût. (VDM 12 l.322-330)
-- **Combien de sens tu perds** : un pendant 1d10 minutes en Modérée, deux pendant 1d10 heures en Majeure, trois pendant 1d10 jours en Extrême. (VDM 12 l.312)
-- **Poison, Modérée** : Test de Résistance Difficile (−20), ou 1 État *Empoisonné*. (VDM 12 l.314)
-- **Poison, Majeure** : Test de Résistance Très difficile (−30), ou 2 États *Empoisonné*. (VDM 12 l.314)
-- **Poison, Extrême** : Test de Résistance Presque impossible (−40), ou 3 États *Empoisonné*. (VDM 12 l.314)
-- **Puanteur persistante** : le Trait *Perturbant*, amis compris. Mineure : 1 heure. Modérée : 1d10 heures. Majeure : 1 jour. Extrême : 1d10 jours. (VDM 12 l.316)
+- **Orbites suintantes** : 1d10 heures. Mineure : −1 DR aux Tests de Perception et de Capacité de Tir. Modérée : −2 DR. (VDM 12 l.304)
+- **Os pourris** : à un endroit au hasard, chaque coup reçu fait 1 Blessure de plus. (VDM 12 l.306)
+- **Perte de contrôle** : lance sur la table de Corruption mentale. Modérée : 1 jour. Majeure : 1 semaine. Extrême : 1 mois. (VDM 12 l.308)
+- **Perte sensorielle** : lance 1d10. 1–3 la vue, 4–6 l'ouïe, 7–8 l'odorat, 9 le toucher, 10 le goût. (VDM 12 l.320-328)
+- **Combien de sens tu perds** : un pendant 1d10 minutes en Modérée, deux pendant 1d10 heures en Majeure, trois pendant 1d10 jours en Extrême. (VDM 12 l.310)
+- **Poison, Modérée** : Test de Résistance Difficile (−20), ou 1 État *Empoisonné*. (VDM 12 l.312)
+- **Poison, Majeure** : Test de Résistance Très difficile (−30), ou 2 États *Empoisonné*. (VDM 12 l.312)
+- **Poison, Extrême** : Test de Résistance Presque impossible (−40), ou 3 États *Empoisonné*. (VDM 12 l.312)
+- **Puanteur persistante** : le Trait *Perturbant*, amis compris. Mineure : 1 heure. Modérée : 1d10 heures. Majeure : 1 jour. Extrême : 1d10 jours. (VDM 12 l.314)
 - **Retardement** : l'effet vient dans 1d10 jours. Relance sur l'Instabilité Extrême pour savoir lequel. (VDM 12 l.191)
-- **Taches** : au bout de 1d10 minutes, −2 DR aux Tests de Perception à la vue. Mineure : 1d10 minutes. Modérée : 1 heure. (VDM 12 l.318)
-- **Vapeurs** : un Test de Calme Accessible (+20) avant tout autre Test, sauf pour te défendre. Mineure : 1 heure. Modérée : 1 jour. (VDM 12 l.320)
-- **Vents impétueux** : tu bouges ou tu agis, pas les deux. À chaque Round, Test d'Endurance Complexe (−10), ou le Trait *Perturbant*, amis compris. (VDM 12 l.332)
-- **Durée des vents** : Mineure, 1 minute. Modérée, 1 heure. Majeure, 1 jour. Extrême, 1d10 jours. (VDM 12 l.332)
-- **Verrues** : −1 DR aux Tests de Dextérité. Mineure : 1 jour. Modérée : 1 semaine. (VDM 12 l.334)
-- **Voracité** : pendant 1d10 Rounds, à chaque Round, Test de Calme Accessible (+20), ou tu manges la matière organique la plus proche, ami ou fumier compris. Modérée : Test Intermédiaire (+0). (VDM 12 l.336)
+- **Taches** : au bout de 1d10 minutes, −2 DR aux Tests de Perception à la vue. Mineure : 1d10 minutes. Modérée : 1 heure. (VDM 12 l.316)
+- **Vapeurs** : un Test de Calme Accessible (+20) avant tout autre Test, sauf pour te défendre. Mineure : 1 heure. Modérée : 1 jour. (VDM 12 l.318)
+- **Vents impétueux** : tu bouges ou tu agis, pas les deux. À chaque Round, Test d'Endurance Complexe (−10), ou le Trait *Perturbant*, amis compris. (VDM 12 l.330)
+- **Durée des vents** : Mineure, 1 minute. Modérée, 1 heure. Majeure, 1 jour. Extrême, 1d10 jours. (VDM 12 l.330)
+- **Verrues** : −1 DR aux Tests de Dextérité. Mineure : 1 jour. Modérée : 1 semaine. (VDM 12 l.332)
+- **Voracité** : pendant 1d10 Rounds, à chaque Round, Test de Calme Accessible (+20), ou tu manges la matière organique la plus proche, ami ou fumier compris. Modérée : Test Intermédiaire (+0). (VDM 12 l.334)
 
 ### Preuves
 
@@ -1397,59 +1397,59 @@ Tables et profils : `VDM 12 l.170-181`.
 
 > « **Fermentation puissante :** La potion rend le buveur ivre. Lorsqu'il la boit, il doit effectuer un Test de **Résistance à l'alcool Difficile (−20)**. S'il échoue, il doit faire un lancer sur le Tableau d'ivresse (**WFJDR**, page 129). » — `VDM 12 l.215`
 
-> « <span id="page-161-0" data-folio="158"></span>**Fourmillements :** Le buveur s'engourdit. Il bénéficie de +1 DR aux Tests basés sur l'Endurance, mais subit −1 DR aux Tests basés sur l'Agilité ou la Dextérité. L'effet Mineur dure 1 heure, l'effet Modéré se poursuit pendant 2d10 heures, l'effet Majeur continue pendant 1d10 jours et 1d10 semaines pour l'effet Extrême. » — `VDM 12 l.275`
+> « <span id="page-161-0" data-folio="158"></span>**Fourmillements :** Le buveur s'engourdit. Il bénéficie de +1 DR aux Tests basés sur l'Endurance, mais subit −1 DR aux Tests basés sur l'Agilité ou la Dextérité. L'effet Mineur dure 1 heure, l'effet Modéré se poursuit pendant 2d10 heures, l'effet Majeur continue pendant 1d10 jours et 1d10 semaines pour l'effet Extrême. » — `VDM 12 l.273`
 
-> « **Gale :** La potion engendre de minuscules vermines qui se déplacent sous la peau et creusent la chair. Un effet Modéré est douloureux et inflige une pénalité de −1 DR aux Tests basés sur la Capacité de Combat, la Capacité de Tir, l'Agilité et la Dextérité pendant 2d10 heures. Un effet Majeur inflige la même pénalité, mais pendant 1d10 jours. Un effet Extrême inflige une pénalité de −2 DR aux mêmes Tests pendant 2d10 jours. » — `VDM 12 l.277`
+> « **Gale :** La potion engendre de minuscules vermines qui se déplacent sous la peau et creusent la chair. Un effet Modéré est douloureux et inflige une pénalité de −1 DR aux Tests basés sur la Capacité de Combat, la Capacité de Tir, l'Agilité et la Dextérité pendant 2d10 heures. Un effet Majeur inflige la même pénalité, mais pendant 1d10 jours. Un effet Extrême inflige une pénalité de −2 DR aux mêmes Tests pendant 2d10 jours. » — `VDM 12 l.275`
 
-> « **Goitre :** En quelques heures, une masse de chair et de liquide se développe sur le cou du buveur. Un effet Mineur est douloureux, mais disparaît au bout d'une semaine. Un effet Modéré inflige une pénalité de −1 DR à tous les Tests pendant huit jours. Ceux qui souffrent d'un goitre peuvent être pris à tort pour des mutants. » — `VDM 12 l.279`
+> « **Goitre :** En quelques heures, une masse de chair et de liquide se développe sur le cou du buveur. Un effet Mineur est douloureux, mais disparaît au bout d'une semaine. Un effet Modéré inflige une pénalité de −1 DR à tous les Tests pendant huit jours. Ceux qui souffrent d'un goitre peuvent être pris à tort pour des mutants. » — `VDM 12 l.277`
 
-> « **Hallucinations :** Une heure après avoir bu la potion, le buveur commence à avoir des hallucinations auditives et visuelles. Un effet Mineur n'inflige pas de pénalité et elles s'arrêtent au bout d'1 heure. Un buveur qui subit un effet Modéré doit réussir un Test d'**Intelligence Facile (+40)** au début de chaque Round de l'heure suivante. Si l'effet est Majeur, il doit réussir un Test d'**Intelligence Accessible (+20)** au début de chaque Round durant les 1d10 prochaines heures. Dans le cas d'un effet Extrême, il doit réussir un Test d'**Intelligence Intermédiaire (+0)** au début de chaque Round de la journée suivante. Les Personnages qui échouent reçoivent un État *Sonné*. » — `VDM 12 l.281`
+> « **Hallucinations :** Une heure après avoir bu la potion, le buveur commence à avoir des hallucinations auditives et visuelles. Un effet Mineur n'inflige pas de pénalité et elles s'arrêtent au bout d'1 heure. Un buveur qui subit un effet Modéré doit réussir un Test d'**Intelligence Facile (+40)** au début de chaque Round de l'heure suivante. Si l'effet est Majeur, il doit réussir un Test d'**Intelligence Accessible (+20)** au début de chaque Round durant les 1d10 prochaines heures. Dans le cas d'un effet Extrême, il doit réussir un Test d'**Intelligence Intermédiaire (+0)** au début de chaque Round de la journée suivante. Les Personnages qui échouent reçoivent un État *Sonné*. » — `VDM 12 l.279`
 
-> « **Haut-le-cœur :** Après 1d10 heures, le buveur tombe violemment malade. À chaque fois qu'il échoue à un Test impliquant un mouvement physique, la nausée prend le dessus et il reçoit un État *Sonné* alors qu'il a des haut-le-cœur et vomit. L'effet Modéré dure 1 journée, et l'effet Majeur se poursuit pendant 1d10 jours. » — `VDM 12 l.283`
+> « **Haut-le-cœur :** Après 1d10 heures, le buveur tombe violemment malade. À chaque fois qu'il échoue à un Test impliquant un mouvement physique, la nausée prend le dessus et il reçoit un État *Sonné* alors qu'il a des haut-le-cœur et vomit. L'effet Modéré dure 1 journée, et l'effet Majeur se poursuit pendant 1d10 jours. » — `VDM 12 l.281`
 
-> « **Hémodilution :** La potion n'a aucun effet apparent, mais elle se mêle au sang du buveur. Durant les prochains 1d10 jours, son Bonus d'Endurance est réduit de moitié (arrondi à l'entier supérieur) pour résister aux Dégâts. » — `VDM 12 l.285`
+> « **Hémodilution :** La potion n'a aucun effet apparent, mais elle se mêle au sang du buveur. Durant les prochains 1d10 jours, son Bonus d'Endurance est réduit de moitié (arrondi à l'entier supérieur) pour résister aux Dégâts. » — `VDM 12 l.283`
 
-> « **Hurlements :** La potion force le buveur à crier involontairement. Un effet Modéré dure 1 Round. Un effet Majeur perdure pendant 1d10 minutes. Un effet Extrême se maintient pendant 1d10 heures, après quoi le buveur ne peut que murmurer d'une voix rauque durant 1d10 jours suite à cette crise de hurlements. » — `VDM 12 l.287`
+> « **Hurlements :** La potion force le buveur à crier involontairement. Un effet Modéré dure 1 Round. Un effet Majeur perdure pendant 1d10 minutes. Un effet Extrême se maintient pendant 1d10 heures, après quoi le buveur ne peut que murmurer d'une voix rauque durant 1d10 jours suite à cette crise de hurlements. » — `VDM 12 l.285`
 
-> « **Hydropisie :** La potion fait effet normalement, mais après 1d10 heures la peau du buveur se tend et gonfle à mesure que son corps se remplit de liquide. Un effet Modéré ou Majeur inflige −1 DR aux Tests basés sur la Capacité de Combat, la Capacité de Tir et la Dextérité pendant 1d10 heures. Un effet Extrême inflige −2 DR aux Tests basés sur la Capacité de Combat, la Capacité de Tir, l'Agilité et la Dextérité pendant 1d10 jours. » — `VDM 12 l.289`
+> « **Hydropisie :** La potion fait effet normalement, mais après 1d10 heures la peau du buveur se tend et gonfle à mesure que son corps se remplit de liquide. Un effet Modéré ou Majeur inflige −1 DR aux Tests basés sur la Capacité de Combat, la Capacité de Tir et la Dextérité pendant 1d10 heures. Un effet Extrême inflige −2 DR aux Tests basés sur la Capacité de Combat, la Capacité de Tir, l'Agilité et la Dextérité pendant 1d10 jours. » — `VDM 12 l.287`
 
-> « **Ivresse :** La potion enivre le buveur longtemps après qu'il l'a bue. Lorsqu'il la boit, il doit effectuer un Test de **Résistance à l'alcool Intermédiaire (+0)**. S'il échoue, il doit faire un lancer sur le Tableau d'Ivresse (**WFJDR**, page 129). La potion peut à nouveau agir après 1d10 jours, le buveur doit alors effectuer un Test de **Résistance à l'alcool Accessible (+20)**. Il doit ensuite, faire un Test de **Résistance à l'alcool Facile (+40)** tous les 1d10 jours. Une fois qu'il a réussi 5 Tests de Résistance à l'alcool à la suite, la potion est éliminée. » — `VDM 12 l.291`
+> « **Ivresse :** La potion enivre le buveur longtemps après qu'il l'a bue. Lorsqu'il la boit, il doit effectuer un Test de **Résistance à l'alcool Intermédiaire (+0)**. S'il échoue, il doit faire un lancer sur le Tableau d'Ivresse (**WFJDR**, page 129). La potion peut à nouveau agir après 1d10 jours, le buveur doit alors effectuer un Test de **Résistance à l'alcool Accessible (+20)**. Il doit ensuite, faire un Test de **Résistance à l'alcool Facile (+40)** tous les 1d10 jours. Une fois qu'il a réussi 5 Tests de Résistance à l'alcool à la suite, la potion est éliminée. » — `VDM 12 l.289`
 
-> « **Kystes :** La potion entraîne la formation de kystes sur une partie du corps du buveur. Faites un lancer de Localisation pour savoir où ils se forment. Ils subsistent pendant 1d10 jours. Si la Localisation est touchée en combat, le buveur doit effectuer un Test de **Résistance Difficile (−20)**. S'il échoue, il contracte une *Blessure Purulente* (**WFJDR**, page 187). » — `VDM 12 l.293`
+> « **Kystes :** La potion entraîne la formation de kystes sur une partie du corps du buveur. Faites un lancer de Localisation pour savoir où ils se forment. Ils subsistent pendant 1d10 jours. Si la Localisation est touchée en combat, le buveur doit effectuer un Test de **Résistance Difficile (−20)**. S'il échoue, il contracte une *Blessure Purulente* (**WFJDR**, page 187). » — `VDM 12 l.291`
 
-> « **Lésions suppurantes :** La potion provoque l'éclatement de la peau du buveur d'où coule du pus jaunâtre. Avec un effet Modéré, le buveur reçoit 4 Dégâts. Un effet Majeur inflige 6 Dégâts L'effet Extrême entraîne la perte permanente d'un Point de Blessure et inflige 8 Dégât. Ces Dégâts ignorent l'Armure. » — `VDM 12 l.295`
+> « **Lésions suppurantes :** La potion provoque l'éclatement de la peau du buveur d'où coule du pus jaunâtre. Avec un effet Modéré, le buveur reçoit 4 Dégâts. Un effet Majeur inflige 6 Dégâts L'effet Extrême entraîne la perte permanente d'un Point de Blessure et inflige 8 Dégât. Ces Dégâts ignorent l'Armure. » — `VDM 12 l.293`
 
-> « **Mauvaise haleine :** Quand le buveur expire, il exhale une horrible puanteur d'œufs pourris ou de fumier. L'effet Mineur dure 1 heure et l'effet Modéré, 1 journée. Pendant ce laps de temps, n'importe quel Test basé sur la Sociabilité subit −1 DR. » — `VDM 12 l.297`
+> « **Mauvaise haleine :** Quand le buveur expire, il exhale une horrible puanteur d'œufs pourris ou de fumier. L'effet Mineur dure 1 heure et l'effet Modéré, 1 journée. Pendant ce laps de temps, n'importe quel Test basé sur la Sociabilité subit −1 DR. » — `VDM 12 l.295`
 
-> « **Mort apparente :** Le buveur tombe dans un état catatonique. Ceux qui examinent de près le corps et réussissent un Test de **Perception Très Difficile (−30)**  peuvent remarquer des signes de vie. Le buveur émerge de cet état après 1d10 jours, ce qui, il faut l'espérer, n'est pas trop tard pour lui éviter de se réveiller dans un Jardin de Morr. » — `VDM 12 l.299`
+> « **Mort apparente :** Le buveur tombe dans un état catatonique. Ceux qui examinent de près le corps et réussissent un Test de **Perception Très Difficile (−30)**  peuvent remarquer des signes de vie. Le buveur émerge de cet état après 1d10 jours, ce qui, il faut l'espérer, n'est pas trop tard pour lui éviter de se réveiller dans un Jardin de Morr. » — `VDM 12 l.297`
 
-> « **Mortel ! :** Le mélange est mortellement toxique. Le Personnage doit effectuer un Test de **Résistance Impossible (−50)** et recevoir 2 États *Empoisonné* pour chaque −1 DR. » — `VDM 12 l.301`
+> « **Mortel ! :** Le mélange est mortellement toxique. Le Personnage doit effectuer un Test de **Résistance Impossible (−50)** et recevoir 2 États *Empoisonné* pour chaque −1 DR. » — `VDM 12 l.299`
 
-> « **Mycose :** Après 1d10 jours, la potion provoque une mycose sous-cutanée. La région impactée brûle et démange. Cette éruption dure 1d10 jours. Un effet Majeur inflige −2 DR à tous les Tests basés sur l'Agilité et la Dextérité. Un effet Extrême inflige −4 DR à tous les Tests basés sur l'Agilité et la Dextérité. » — `VDM 12 l.303`
+> « **Mycose :** Après 1d10 jours, la potion provoque une mycose sous-cutanée. La région impactée brûle et démange. Cette éruption dure 1d10 jours. Un effet Majeur inflige −2 DR à tous les Tests basés sur l'Agilité et la Dextérité. Un effet Extrême inflige −4 DR à tous les Tests basés sur l'Agilité et la Dextérité. » — `VDM 12 l.301`
 
-> « <span id="page-162-0" data-folio="159"></span>**Orbites suintantes :** Après avoir ingéré la potion, les yeux du buveur commencent à piquer et pleurent des larmes de couleur jaune paille pendant 1d10 heures. L'effet Mineur inflige une pénalité de −1 DR aux Tests de Perception et de Capacité de Tir, et l'effet Modéré −2 DR. » — `VDM 12 l.306`
+> « <span id="page-162-0" data-folio="159"></span>**Orbites suintantes :** Après avoir ingéré la potion, les yeux du buveur commencent à piquer et pleurent des larmes de couleur jaune paille pendant 1d10 heures. L'effet Mineur inflige une pénalité de −1 DR aux Tests de Perception et de Capacité de Tir, et l'effet Modéré −2 DR. » — `VDM 12 l.304`
 
-> « **Os pourris :** La potion ramollit les os d'une partie du corps du buveur. Effectuez un lancer pour déterminer la Localisation de la zone concernée. À chaque fois que celle-ci est touchée par une attaque ou reçoit des Dégâts d'une autre source, le buveur subit une Blessure supplémentaire. » — `VDM 12 l.308`
+> « **Os pourris :** La potion ramollit les os d'une partie du corps du buveur. Effectuez un lancer pour déterminer la Localisation de la zone concernée. À chaque fois que celle-ci est touchée par une attaque ou reçoit des Dégâts d'une autre source, le buveur subit une Blessure supplémentaire. » — `VDM 12 l.306`
 
-> « **Perte de contrôle :** La potion fait des ravages dans l'esprit du buveur. Effectuez un lancer sur le Tableau de Corruption mentale (**WFJDR**, page 185). Le buveur subit un effet Modéré pendant 1 journée, et un effet Majeur dure 1 semaine. Un effet Extrême dure un mois. » — `VDM 12 l.310`
+> « **Perte de contrôle :** La potion fait des ravages dans l'esprit du buveur. Effectuez un lancer sur le Tableau de Corruption mentale (**WFJDR**, page 185). Le buveur subit un effet Modéré pendant 1 journée, et un effet Majeur dure 1 semaine. Un effet Extrême dure un mois. » — `VDM 12 l.308`
 
-> « **Perte sensorielle :** La potion annihile les sens du buveur. Effectuez un lancer sur le Tableau de Perte sensorielle. Un effet Modéré en engourdit un pendant 1d10 minutes, un effet Majeur en impacte deux et se prolonge pendant 1d10 heures, et un effet Extrême en affecte trois et dure 1d10 jours. » — `VDM 12 l.312`
+> « **Perte sensorielle :** La potion annihile les sens du buveur. Effectuez un lancer sur le Tableau de Perte sensorielle. Un effet Modéré en engourdit un pendant 1d10 minutes, un effet Majeur en impacte deux et se prolonge pendant 1d10 heures, et un effet Extrême en affecte trois et dure 1d10 jours. » — `VDM 12 l.310`
 
-> « **Poison :** La potion est empoisonnée. Dans le cas d'un effet Modéré, le buveur doit réussir un Test de **Résistance Difficile (−20)** ou bien subir un État *Empoisonné*. Dans celui d'un effet Majeur, le Test de **Résistance** est **Très Difficile (−30)** et s'il échoue, le buveur subit 2 États *Empoisonné*. Enfin, pour un effet Extrême, le buveur doit réussir un Test de **Résistance Presque Impossible (−40)**, sans quoi il subit 3 États *Empoisonné*. » — `VDM 12 l.314`
+> « **Poison :** La potion est empoisonnée. Dans le cas d'un effet Modéré, le buveur doit réussir un Test de **Résistance Difficile (−20)** ou bien subir un État *Empoisonné*. Dans celui d'un effet Majeur, le Test de **Résistance** est **Très Difficile (−30)** et s'il échoue, le buveur subit 2 États *Empoisonné*. Enfin, pour un effet Extrême, le buveur doit réussir un Test de **Résistance Presque Impossible (−40)**, sans quoi il subit 3 États *Empoisonné*. » — `VDM 12 l.312`
 
-> « **Puanteur persistante :** Le buveur dégage une odeur étrange et dérangeante. Elle lui donne le Trait de créature *Perturbant* (**WFJDR**, page 341) qui cible à la fois ses alliés et ses ennemis. L'effet Mineur dure 1 heure, l'effet Modéré se poursuit pendant 1d10 heures, l'effet Majeur perdure pendant 1 journée et l'effet Extrême durant 1d10 jours. » — `VDM 12 l.316`
+> « **Puanteur persistante :** Le buveur dégage une odeur étrange et dérangeante. Elle lui donne le Trait de créature *Perturbant* (**WFJDR**, page 341) qui cible à la fois ses alliés et ses ennemis. L'effet Mineur dure 1 heure, l'effet Modéré se poursuit pendant 1d10 heures, l'effet Majeur perdure pendant 1 journée et l'effet Extrême durant 1d10 jours. » — `VDM 12 l.314`
 
-> « **Taches :** Le buveur commence à voir des taches 1d10 minutes après avoir bu la potion, entraînant −2 DR aux Tests de Perception impliquant la vue. L'effet Mineur dure 1d10 minutes, l'effet Modéré continue pendant 1 heure. » — `VDM 12 l.318`
+> « **Taches :** Le buveur commence à voir des taches 1d10 minutes après avoir bu la potion, entraînant −2 DR aux Tests de Perception impliquant la vue. L'effet Mineur dure 1d10 minutes, l'effet Modéré continue pendant 1 heure. » — `VDM 12 l.316`
 
-> « **Vapeurs :** Le buveur ressent une profonde mélancolie. Indépendamment des Tests de Calme et des Tests effectués pour se défendre contre le danger, le buveur doit réussir un Test de **Calme Accessible (+20)** avant d'entreprendre n'importe quel Test de Compétence. L'effet Mineur dure 1 heure, l'effet Modéré 1 journée. » — `VDM 12 l.320`
+> « **Vapeurs :** Le buveur ressent une profonde mélancolie. Indépendamment des Tests de Calme et des Tests effectués pour se défendre contre le danger, le buveur doit réussir un Test de **Calme Accessible (+20)** avant d'entreprendre n'importe quel Test de Compétence. L'effet Mineur dure 1 heure, l'effet Modéré 1 journée. » — `VDM 12 l.318`
 
-> « **Vents impétueux :** Le buveur souffre de flatulences puissantes et embarrassantes. Au début de chaque Round, il doit faire un Test d'**Endurance Complexe (−10)**. S'il échoue, il reçoit le Trait de créature *Perturbant* (**WFJDR**, voir page 341), qui touche à la fois ses alliés et ses ennemis. Il doit également choisir entre se déplacer ou faire une Action par Round, il ne peut pas effectuer les deux. Un effet Mineur dure 1 minute, un effet Modéré se prolonge pendant 1 heure, un effet Majeur se poursuit durant 1 journée et un effet Extrême pendant 1d10 jours. » — `VDM 12 l.332`
+> « **Vents impétueux :** Le buveur souffre de flatulences puissantes et embarrassantes. Au début de chaque Round, il doit faire un Test d'**Endurance Complexe (−10)**. S'il échoue, il reçoit le Trait de créature *Perturbant* (**WFJDR**, voir page 341), qui touche à la fois ses alliés et ses ennemis. Il doit également choisir entre se déplacer ou faire une Action par Round, il ne peut pas effectuer les deux. Un effet Mineur dure 1 minute, un effet Modéré se prolonge pendant 1 heure, un effet Majeur se poursuit durant 1 journée et un effet Extrême pendant 1d10 jours. » — `VDM 12 l.330`
 
-> « **Verrues :** Des petites protubérances gênantes de chair épaisse apparaissent sur les mains, le visage et le corps du buveur. Elles infligent une pénalité de −1 DR aux Tests basés sur la Dextérité. Un effet Mineur dure 1 journée, un effet Modéré se prolonge pendant 1 semaine. » — `VDM 12 l.334`
+> « **Verrues :** Des petites protubérances gênantes de chair épaisse apparaissent sur les mains, le visage et le corps du buveur. Elles infligent une pénalité de −1 DR aux Tests basés sur la Dextérité. Un effet Mineur dure 1 journée, un effet Modéré se prolonge pendant 1 semaine. » — `VDM 12 l.332`
 
-> « **Voracité :** La potion submerge le buveur d'un besoin irrésistible de manger. Avec un effet Mineur, il doit réussir un Test de **Calme Accessible (+20)** à chaque Round durant les prochains 1d10 Rounds. S'il échoue, il doit essayer de manger la matière organique la plus proche, qu'il s'agisse d'une assiette de nourriture, d'un ami, d'un ennemi ou de fumier. Avec un effet Modéré, le buveur doit réussir un Test de **Calme Intermédiaire (+0)**. » — `VDM 12 l.336`
+> « **Voracité :** La potion submerge le buveur d'un besoin irrésistible de manger. Avec un effet Mineur, il doit réussir un Test de **Calme Accessible (+20)** à chaque Round durant les prochains 1d10 Rounds. S'il échoue, il doit essayer de manger la matière organique la plus proche, qu'il s'agisse d'une assiette de nourriture, d'un ami, d'un ennemi ou de fumier. Avec un effet Modéré, le buveur doit réussir un Test de **Calme Intermédiaire (+0)**. » — `VDM 12 l.334`
 
-Tables et profils : `VDM 12 l.220-273`, `VDM 12 l.322-330`.
+Tables et profils : `VDM 12 l.220-271`, `VDM 12 l.320-328`.
 
 ---
 
@@ -1459,13 +1459,13 @@ Tables et profils : `VDM 12 l.220-273`, `VDM 12 l.322-330`.
 
 #### Les grimoires › Lancer un sort du livre
 
-- **Pour un rituel** : le NI est quadruplé. (VDM 12 l.647)
-- **Les Composants** marchent comme d'habitude, et l'Incantation Imparfaite aussi. (VDM 12 l.650, VDM 12 l.651)
-- **Un grimoire contient** en général quatre sorts ou un rituel. (VDM 12 l.645)
+- **Pour un rituel** : le NI est quadruplé. (VDM 12 l.645)
+- **Les Composants** marchent comme d'habitude, et l'Incantation Imparfaite aussi. (VDM 12 l.648, VDM 12 l.649)
+- **Un grimoire contient** en général quatre sorts ou un rituel. (VDM 12 l.643)
 
 #### Les grimoires › En cas de Maladresse
 
-En plus de l'Incantation Imparfaite, lance 1d100 : (VDM 12 l.660)
+En plus de l'Incantation Imparfaite, lance 1d100 : (VDM 12 l.658)
 
 | 1d100 | Le livre |
 |---|---|
@@ -1475,21 +1475,21 @@ En plus de l'Incantation Imparfaite, lance 1d100 : (VDM 12 l.660)
 | 91–95 | Le sort brûle et disparaît du livre |
 | 96–00 | Le grimoire est détruit |
 
-(VDM 12 l.662-667)
+(VDM 12 l.660-665)
 
 #### Les grimoires › Copier un sort
 
-- **Sorcier**, avec le Talent *Lire/Écrire* : 1 heure, plus 1 heure par NI. Un Test de Savoir (Magie) Intermédiaire (+0) retire 1 heure par DR. Raté, tout est à refaire. (VDM 12 l.654)
-- **Non-sorcier**, avec le même Talent : même durée, et un Test étendu de Savoir (Magie) Complexe (−10), jusqu'à 5 DR par NI. (VDM 12 l.655)
+- **Sorcier**, avec le Talent *Lire/Écrire* : 1 heure, plus 1 heure par NI. Un Test de Savoir (Magie) Intermédiaire (+0) retire 1 heure par DR. Raté, tout est à refaire. (VDM 12 l.652)
+- **Non-sorcier**, avec le même Talent : même durée, et un Test étendu de Savoir (Magie) Complexe (−10), jusqu'à 5 DR par NI. (VDM 12 l.653)
 
 #### Les grimoires › La loi
 
-- **En avoir un sur soi** est une hérésie, sauf pour un magister diplômé, ses accompagnants, ou un apprenti dans son Collège. (VDM 12 l.639)
-- **Un livre qui mêle plusieurs Domaines** est interdit par les Collèges. Sorts mineurs, d'Arcane et d'un seul Domaine vont ensemble. (VDM 12 l.653)
+- **En avoir un sur soi** est une hérésie, sauf pour un magister diplômé, ses accompagnants, ou un apprenti dans son Collège. (VDM 12 l.637)
+- **Un livre qui mêle plusieurs Domaines** est interdit par les Collèges. Sorts mineurs, d'Arcane et d'un seul Domaine vont ensemble. (VDM 12 l.651)
 
 #### Les grimoires › En tirer un au sort
 
-**Lance 1d100 par colonne.** (VDM 12 l.704)
+**Lance 1d100 par colonne.** (VDM 12 l.702)
 
 | 1d100 | Forme | Sorts | NI maximum | Domaine |
 |---|---|---|---|---|
@@ -1505,9 +1505,9 @@ En plus de l'Incantation Imparfaite, lance 1d100 : (VDM 12 l.660)
 | 91–95 | Rouleau en largeur | 5 | 10 | Bête |
 | 96–00 | Boîte à parchemins, un par sort | 6 | 12 | Magie noire ou Chaos |
 
-(VDM 12 l.706-718)
+(VDM 12 l.704-716)
 
-**Ce qu'il contient :** (VDM 12 l.704)
+**Ce qu'il contient :** (VDM 12 l.702)
 
 | 1d100 | Contenu |
 |---|---|
@@ -1522,9 +1522,9 @@ En plus de l'Incantation Imparfaite, lance 1d100 : (VDM 12 l.660)
 | 91–95 | Incomplet : Test étendu de Recherche, 20 DR par sort, un par heure |
 | 96–00 | Abîmé : seuls les sorts se lisent |
 
-(VDM 12 l.706-718)
+(VDM 12 l.704-716)
 
-**À quoi il ressemble :** (VDM 12 l.704)
+**À quoi il ressemble :** (VDM 12 l.702)
 
 | 1d100 | Aspect |
 |---|---|
@@ -1540,31 +1540,31 @@ En plus de l'Incantation Imparfaite, lance 1d100 : (VDM 12 l.660)
 | 91–95 | Piégé, au poison par exemple : Test de Perception Très difficile (−30) pour le voir |
 | 96–00 | Relance deux fois |
 
-(VDM 12 l.706-718)
+(VDM 12 l.704-716)
 
 ### Preuves
 
-> « Un grimoire se présente sous différentes formes : du simple feuillet à l'épais tome en passant par le livret. Il est parfois bien plus cher à un sorcier que ce que son apparence ne peut le suggérer, même si certains sont minutieusement décorés avec des illustrations et des reliures dorées. Il s'agit vraisemblablement de son bien le plus précieux, propre à son rédacteur, et offre un aperçu sur la façon dont il pense et travaille. Les sorciers craignent que d'autres lanceurs de sorts puissent l'utiliser contre eux et n'en autorisent l'accès qu'à ceux en qui ils ont pleinement confiance. Avoir sur soi un grimoire est jugé hérétique, à moins que son possesseur ne soit un magister diplômé, l'un de ses accompagnants, ou bien un apprenti dans l'enceinte d'un Collège. » — `VDM 12 l.639`
+> « Un grimoire se présente sous différentes formes : du simple feuillet à l'épais tome en passant par le livret. Il est parfois bien plus cher à un sorcier que ce que son apparence ne peut le suggérer, même si certains sont minutieusement décorés avec des illustrations et des reliures dorées. Il s'agit vraisemblablement de son bien le plus précieux, propre à son rédacteur, et offre un aperçu sur la façon dont il pense et travaille. Les sorciers craignent que d'autres lanceurs de sorts puissent l'utiliser contre eux et n'en autorisent l'accès qu'à ceux en qui ils ont pleinement confiance. Avoir sur soi un grimoire est jugé hérétique, à moins que son possesseur ne soit un magister diplômé, l'un de ses accompagnants, ou bien un apprenti dans l'enceinte d'un Collège. » — `VDM 12 l.637`
 
-> « Un grimoire contient généralement quatre Sorts ou un Rituel. » — `VDM 12 l.645`
+> « Un grimoire contient généralement quatre Sorts ou un Rituel. » — `VDM 12 l.643`
 
-> « Dans le cas d'un Rituel, son NI est quadruplé. » — `VDM 12 l.647`
+> « Dans le cas d'un Rituel, son NI est quadruplé. » — `VDM 12 l.645`
 
-> « Les Composants peuvent être utilisés normalement. » — `VDM 12 l.650`
+> « Les Composants peuvent être utilisés normalement. » — `VDM 12 l.648`
 
-> « Un sorcier peut toujours obtenir une Incantation Imparfaite. » — `VDM 12 l.651`
+> « Un sorcier peut toujours obtenir une Incantation Imparfaite. » — `VDM 12 l.649`
 
-> « Les Collèges proscrivent les grimoires qui contiennent des sorts de différents Domaines, mais autorisent ceux mélangeant des Sorts mineurs, d'Arcane et d'un unique Domaine. » — `VDM 12 l.653`
+> « Les Collèges proscrivent les grimoires qui contiennent des sorts de différents Domaines, mais autorisent ceux mélangeant des Sorts mineurs, d'Arcane et d'un unique Domaine. » — `VDM 12 l.651`
 
-> « Si un sorcier a le Talent *Lire/Écrire*, retranscrire un Sort ou un Rituel prend 1 heure plus 1 heure par NI. Un Test de **Savoir (Magie) Intermédiaire (+0)** réussi peut réduire le temps 1 heure par DR, mais un échec implique que le sorcier doit recommencer tout depuis le début. » — `VDM 12 l.654`
+> « Si un sorcier a le Talent *Lire/Écrire*, retranscrire un Sort ou un Rituel prend 1 heure plus 1 heure par NI. Un Test de **Savoir (Magie) Intermédiaire (+0)** réussi peut réduire le temps 1 heure par DR, mais un échec implique que le sorcier doit recommencer tout depuis le début. » — `VDM 12 l.652`
 
-> « Un Personnage non-sorcier avec le Talent *Lire/Écrire* peut copier un Sort ou un Rituel en réussissant un Test étendu de **Savoir (Magie) Complexe (−10)**, totalisant 5 DR par NI. Ce procédé prend également 1 heure plus 1 heure par NI. » — `VDM 12 l.655`
+> « Un Personnage non-sorcier avec le Talent *Lire/Écrire* peut copier un Sort ou un Rituel en réussissant un Test étendu de **Savoir (Magie) Complexe (−10)**, totalisant 5 DR par NI. Ce procédé prend également 1 heure plus 1 heure par NI. » — `VDM 12 l.653`
 
-> « <span id="page-168-0" data-folio="165"></span>Si un sorcier commet une Maladresse lorsqu'il lance un Sort à l'aide d'un grimoire, il effectue un lancer sur le Tableau d'Incantation Imparfaite ci-dessous. Celle-ci s'ajoute à l'Incantation Imparfaite normale. » — `VDM 12 l.660`
+> « <span id="page-168-0" data-folio="165"></span>Si un sorcier commet une Maladresse lorsqu'il lance un Sort à l'aide d'un grimoire, il effectue un lancer sur le Tableau d'Incantation Imparfaite ci-dessous. Celle-ci s'ajoute à l'Incantation Imparfaite normale. » — `VDM 12 l.658`
 
-> « Pour créer un grimoire aléatoire, faites un lancer pour chacune des six colonnes de ce tableau. » — `VDM 12 l.704`
+> « Pour créer un grimoire aléatoire, faites un lancer pour chacune des six colonnes de ce tableau. » — `VDM 12 l.702`
 
-Tables et profils : `VDM 12 l.662-667`, `VDM 12 l.706-718`.
+Tables et profils : `VDM 12 l.660-665`, `VDM 12 l.704-716`.
 
 ---
 
@@ -1574,17 +1574,17 @@ Tables et profils : `VDM 12 l.662-667`, `VDM 12 l.706-718`.
 
 #### Les grimoires › Quelques livres connus
 
-- **Les Écrits de Sedelmann** : une douzaine de sorts de la Vie. Exposition mineure à la Corruption à chaque usage. (VDM 12 l.677)
-- **Les Livres cachés de Chamon** : illisibles sauf quand Chamon souffle fort. (VDM 12 l.689)
-- **Le Tome de pouvoir de Krampi** : treize sorts puissants, dont un ou plusieurs piégés. Test de Savoir (Magie) Intermédiaire (+0) pour s'en rendre compte, ou 1d10 Dégâts plus le NI du sort, à la tête, sans compter les PA. (VDM 12 l.699)
+- **Les Écrits de Sedelmann** : une douzaine de sorts de la Vie. Exposition mineure à la Corruption à chaque usage. (VDM 12 l.675)
+- **Les Livres cachés de Chamon** : illisibles sauf quand Chamon souffle fort. (VDM 12 l.687)
+- **Le Tome de pouvoir de Krampi** : treize sorts puissants, dont un ou plusieurs piégés. Test de Savoir (Magie) Intermédiaire (+0) pour s'en rendre compte, ou 1d10 Dégâts plus le NI du sort, à la tête, sans compter les PA. (VDM 12 l.697)
 
 ### Preuves
 
-> « Dans l'ouvrage, Sedelmann a transcrit une douzaine de Sorts du Domaine de la Vie, mais ils s'accompagnent de descriptions enfiévrées du Royaume du Chaos. Ainsi, chaque fois qu'un lanceur de Sorts utilise le grimoire, il subit une Exposition Mineure à la Corruption. » — `VDM 12 l.677`
+> « Dans l'ouvrage, Sedelmann a transcrit une douzaine de Sorts du Domaine de la Vie, mais ils s'accompagnent de descriptions enfiévrées du Royaume du Chaos. Ainsi, chaque fois qu'un lanceur de Sorts utilise le grimoire, il subit une Exposition Mineure à la Corruption. » — `VDM 12 l.675`
 
-> « Les *Livres cachés de Chamon*, également connus, à tort, sous le nom de *Livres de la Saturation*, ont une reliure en chêne doré finement coupé et le symbole de l'Ordre Doré est gravé sur la couverture. Fait exceptionnel pour des grimoires, ce sont des objets magiques de plein droit : le texte ne peut être lu que lorsque *Chamon* souffle fortement dans les alentours. » — `VDM 12 l.689`
+> « Les *Livres cachés de Chamon*, également connus, à tort, sous le nom de *Livres de la Saturation*, ont une reliure en chêne doré finement coupé et le symbole de l'Ordre Doré est gravé sur la couverture. Fait exceptionnel pour des grimoires, ce sont des objets magiques de plein droit : le texte ne peut être lu que lorsque *Chamon* souffle fortement dans les alentours. » — `VDM 12 l.687`
 
-> « Treize des Sorts les plus puissants sont écrits à l'intérieur du grimoire. Cependant, un ou plusieurs d'entre eux sont des pièges. Un sorcier qui essaye de lancer un Sort à partir du grimoire peut effectuer un Test de **Savoir (Magie) Intermédiaire (+0)** pour comprendre cette difficulté. Sur un échec, il subit des Dégâts égaux à 1d10 + le NI du Sort à la tête, en ignorant les PA. » — `VDM 12 l.699`
+> « Treize des Sorts les plus puissants sont écrits à l'intérieur du grimoire. Cependant, un ou plusieurs d'entre eux sont des pièges. Un sorcier qui essaye de lancer un Sort à partir du grimoire peut effectuer un Test de **Savoir (Magie) Intermédiaire (+0)** pour comprendre cette difficulté. Sur un échec, il subit des Dégâts égaux à 1d10 + le NI du Sort à la tête, en ignorant les PA. » — `VDM 12 l.697`
 
 ---
 
@@ -1594,89 +1594,89 @@ Tables et profils : `VDM 12 l.662-667`, `VDM 12 l.706-718`.
 
 #### Les objets maudits › Comment ils marchent
 
-- **Un Bienfait** : ce que l'objet offre d'ordinaire. **Un Méfait** : ce que la malédiction inflige. **Un Déclencheur** : ce qui la réveille. (VDM 12 l.790)
-- **L'Atout *Maudit*** le rend aussi *Magique*. (VDM 12 l.788)
-- **La Seconde vue** le montre imprégné de *Dhar*. (VDM 12 l.788)
-- **Rien n'oblige à le garder.** (VDM 12 l.782)
+- **Un Bienfait** : ce que l'objet offre d'ordinaire. **Un Méfait** : ce que la malédiction inflige. **Un Déclencheur** : ce qui la réveille. (VDM 12 l.788)
+- **L'Atout *Maudit*** le rend aussi *Magique*. (VDM 12 l.786)
+- **La Seconde vue** le montre imprégné de *Dhar*. (VDM 12 l.786)
+- **Rien n'oblige à le garder.** (VDM 12 l.780)
 
 #### Les objets maudits › Les armes
 
-- **Arc d'empathie sanglante** : +20 aux Tests de Projectiles (Arc). Si tu touches avec +2 DR ou moins, 1 État *Hémorragique* pour toi. (VDM 12 l.798, VDM 12 l.802)
-- **Dague voleuse de chance** : +20 aux Tests de Corps à corps (Base). Si tu touches avec +2 DR ou moins, tu perds 1 point de Chance. (VDM 12 l.829, VDM 12 l.833)
-- **Déchireur de sociabilité**, marteau : +30 aux Tests de Corps à corps (Base). Si tu touches avec +3 DR ou moins, un fracas fait 1 Blessure à tous à 6 mètres, toi compris, sans rien retrancher. (VDM 12 l.837, VDM 12 l.839)
-- **Son fracas**, la première fois : Test de Résistance Complexe (−10), ou 1 État *Assourdi*. Un casque ou un tissu sur les oreilles en protège. La deuxième fois du combat, 1 État *Hémorragique* aux blessés. (VDM 12 l.841)
-- **Épée de retenue** : +20 aux Tests de Corps à corps (Base), et retire 1 PA à l'endroit touché. Avec +2 DR ou moins, ou au premier Critique sur une cible sans armure, elle s'y coince : une Action et un Test de Force Difficile (−20) pour la reprendre. (VDM 12 l.851, VDM 12 l.853, VDM 12 l.855)
-- **Fléau d'attention non sollicitée** : +10 aux Tests de Corps à corps (Fléau). Deux ennemis ou plus s'en prennent d'abord à toi, et tu perds *Maîtrise du combat*. (VDM 12 l.876, VDM 12 l.878)
-- **Pistolet de solitude involontaire** : +20 aux Tests de Projectiles (Poudre noire). Si tu touches avec +2 DR ou moins, tu empestes 24 heures : −30 de Sociabilité. Un nez fin à 6 mètres fait un Test de Résistance Difficile (−20), ou vomit. (VDM 12 l.902)
+- **Arc d'empathie sanglante** : +20 aux Tests de Projectiles (Arc). Si tu touches avec +2 DR ou moins, 1 État *Hémorragique* pour toi. (VDM 12 l.796, VDM 12 l.800)
+- **Dague voleuse de chance** : +20 aux Tests de Corps à corps (Base). Si tu touches avec +2 DR ou moins, tu perds 1 point de Chance. (VDM 12 l.827, VDM 12 l.831)
+- **Déchireur de sociabilité**, marteau : +30 aux Tests de Corps à corps (Base). Si tu touches avec +3 DR ou moins, un fracas fait 1 Blessure à tous à 6 mètres, toi compris, sans rien retrancher. (VDM 12 l.835, VDM 12 l.837)
+- **Son fracas**, la première fois : Test de Résistance Complexe (−10), ou 1 État *Assourdi*. Un casque ou un tissu sur les oreilles en protège. La deuxième fois du combat, 1 État *Hémorragique* aux blessés. (VDM 12 l.839)
+- **Épée de retenue** : +20 aux Tests de Corps à corps (Base), et retire 1 PA à l'endroit touché. Avec +2 DR ou moins, ou au premier Critique sur une cible sans armure, elle s'y coince : une Action et un Test de Force Difficile (−20) pour la reprendre. (VDM 12 l.849, VDM 12 l.851, VDM 12 l.853)
+- **Fléau d'attention non sollicitée** : +10 aux Tests de Corps à corps (Fléau). Deux ennemis ou plus s'en prennent d'abord à toi, et tu perds *Maîtrise du combat*. (VDM 12 l.874, VDM 12 l.876)
+- **Pistolet de solitude involontaire** : +20 aux Tests de Projectiles (Poudre noire). Si tu touches avec +2 DR ou moins, tu empestes 24 heures : −30 de Sociabilité. Un nez fin à 6 mètres fait un Test de Résistance Difficile (−20), ou vomit. (VDM 12 l.900)
 
 #### Les objets maudits › Hache de fureur incessante
 
-1. **À chaque fois qu'elle blesse**, fais un Test de Force Mentale Intermédiaire (+0), à −10 par essai du même combat. (VDM 12 l.894)
-2. **Raté** : *Frénésie*. Sans ennemi, tu attaques l'être conscient le plus proche. (VDM 12 l.894)
-3. **Elle ne cesse** que si l'on te désarme, t'assomme ou te rend *Inconscient*. (VDM 12 l.894)
+1. **À chaque fois qu'elle blesse**, fais un Test de Force Mentale Intermédiaire (+0), à −10 par essai du même combat. (VDM 12 l.892)
+2. **Raté** : *Frénésie*. Sans ennemi, tu attaques l'être conscient le plus proche. (VDM 12 l.892)
+3. **Elle ne cesse** que si l'on te désarme, t'assomme ou te rend *Inconscient*. (VDM 12 l.892)
 
 #### Les objets maudits › Poings d'ignominie
 
-**Atout *Empaleuse*.** Sur un Coup critique, tu attrapes une maladie, sans Test pour l'éviter : (VDM 12 l.916)
+**Atout *Empaleuse*.** Sur un Coup critique, tu attrapes une maladie, sans Test pour l'éviter : (VDM 12 l.914)
 
 Table : effectTables/vdm-maladie-coups-de-poing-maudits
 
-**Elle vient en 1 ou 2 jours**, au pire moment en public, et passe dans les 24 heures qui suivent. (VDM 12 l.918)
+**Elle vient en 1 ou 2 jours**, au pire moment en public, et passe dans les 24 heures qui suivent. (VDM 12 l.916)
 
 #### Les objets maudits › Vêtements et bijoux
 
-- **Bottes du remords soudain** : aucune trace, presque aucun bruit. Mais tout Test de Discrétion devient un Échec Stupéfiant, même bottes au sac. (VDM 12 l.810)
-- **Cotte de mailles de bravoure usurpée** : 3 PA au corps et aux bras. À chaque coup encaissé, un Test de Calme : Très facile (+60) au premier, puis un cran plus dur à chaque fois. (VDM 12 l.819, VDM 12 l.821, VDM 12 l.823)
-- **Si ce Test de Calme rate**, tu fuis, sans PA, jusqu'à réussir un Test de Force Mentale Intermédiaire (+0). (VDM 12 l.825)
-- **Fibule d'attraction non souhaitée** : quand un coup te rate, lance 1d10. Sur 7 ou plus, il touche, avec +1 DR à 7 et 1 de plus par point au-delà. (VDM 12 l.863)
+- **Bottes du remords soudain** : aucune trace, presque aucun bruit. Mais tout Test de Discrétion devient un Échec Stupéfiant, même bottes au sac. (VDM 12 l.808)
+- **Cotte de mailles de bravoure usurpée** : 3 PA au corps et aux bras. À chaque coup encaissé, un Test de Calme : Très facile (+60) au premier, puis un cran plus dur à chaque fois. (VDM 12 l.817, VDM 12 l.819, VDM 12 l.821)
+- **Si ce Test de Calme rate**, tu fuis, sans PA, jusqu'à réussir un Test de Force Mentale Intermédiaire (+0). (VDM 12 l.823)
+- **Fibule d'attraction non souhaitée** : quand un coup te rate, lance 1d10. Sur 7 ou plus, il touche, avec +1 DR à 7 et 1 de plus par point au-delà. (VDM 12 l.861)
 
 ### Preuves
 
-> « Étonnement, la plupart des malédictions dans le Vieux Monde ne causent pas uniquement que des effets néfastes, mais comportent des méfaits tout comme des bienfaits. La raison est d'ordre pratique : le porteur de l'objet maudit doit constamment l'utiliser pour que la malédiction puisse fonctionner sur lui, et il n'y a aucun moyen connu, magique ou autre, pour le forcer à le garder en sa possession. » — `VDM 12 l.782`
+> « Étonnement, la plupart des malédictions dans le Vieux Monde ne causent pas uniquement que des effets néfastes, mais comportent des méfaits tout comme des bienfaits. La raison est d'ordre pratique : le porteur de l'objet maudit doit constamment l'utiliser pour que la malédiction puisse fonctionner sur lui, et il n'y a aucun moyen connu, magique ou autre, pour le forcer à le garder en sa possession. » — `VDM 12 l.780`
 
-> « Chaque objet maudit a l'Atout *Maudit*, ce qui le rend également *Magique*. Les armes maudites qui peuvent blesser des êtres sensibles aux Attaques magiques, comme ceux qui possèdent le Trait *Éthéré*, en sont l'expression la plus fréquente. Quand il est soigneusement examiné par ceux dotés de la Seconde Vue, l'autre effet indésirable d'un objet maudit est manifeste : il semble attirer et être imprégné de *Dhar*, fournissant un indice sur sa véritable nature. » — `VDM 12 l.788`
+> « Chaque objet maudit a l'Atout *Maudit*, ce qui le rend également *Magique*. Les armes maudites qui peuvent blesser des êtres sensibles aux Attaques magiques, comme ceux qui possèdent le Trait *Éthéré*, en sont l'expression la plus fréquente. Quand il est soigneusement examiné par ceux dotés de la Seconde Vue, l'autre effet indésirable d'un objet maudit est manifeste : il semble attirer et être imprégné de *Dhar*, fournissant un indice sur sa véritable nature. » — `VDM 12 l.786`
 
-> « Chaque objet maudit a un Bienfait, capacité qu'il possède en temps normal, un Méfait, malédiction qui frappe l'objet, et un Déclencheur, conditions qui révèlent cette dernière. » — `VDM 12 l.790`
+> « Chaque objet maudit a un Bienfait, capacité qu'il possède en temps normal, un Méfait, malédiction qui frappe l'objet, et un Déclencheur, conditions qui révèlent cette dernière. » — `VDM 12 l.788`
 
-> « **Déclencheur :** une attaque réussie avec +2 DR ou moins **Description :** Cet arc est fabriqué à partir d'un beau bois souple et semble avoir un équilibre et un poids parfaits. Pour les humains, les nains et les halflings, il semble être de facture elfique, mais tout elfe expérimenté dans la fabrication ou le maniement des Arcs elfiques s'apercevra immédiatement du contraire. En combat, l'arc confère +20 à la Compétence Projectiles (Arc). Cependant, lorsqu'une attaque est réussie avec un DR de +2 ou moins – c'est-à-dire, si la cible n'est atteinte que grâce au Bienfait – l'arc se dérègle : il tressaille de manière irrégulière et l'une de ses extrémités frappe l'archer de manière invraisemblable, ou bien la corde se casse net dans sa main, au niveau de son oreille ou de son visage, lui tranche un doigt, etc. L'archer reçoit alors 1 État *Hémorragique*. » — `VDM 12 l.802`
+> « **Déclencheur :** une attaque réussie avec +2 DR ou moins **Description :** Cet arc est fabriqué à partir d'un beau bois souple et semble avoir un équilibre et un poids parfaits. Pour les humains, les nains et les halflings, il semble être de facture elfique, mais tout elfe expérimenté dans la fabrication ou le maniement des Arcs elfiques s'apercevra immédiatement du contraire. En combat, l'arc confère +20 à la Compétence Projectiles (Arc). Cependant, lorsqu'une attaque est réussie avec un DR de +2 ou moins – c'est-à-dire, si la cible n'est atteinte que grâce au Bienfait – l'arc se dérègle : il tressaille de manière irrégulière et l'une de ses extrémités frappe l'archer de manière invraisemblable, ou bien la corde se casse net dans sa main, au niveau de son oreille ou de son visage, lui tranche un doigt, etc. L'archer reçoit alors 1 État *Hémorragique*. » — `VDM 12 l.800`
 
-> « **Description :** En marchant normalement, ces somptueuses bottes en cuir finement travaillées ne laissent pas de traces de pas et ont un son presque imperceptible. Elles ne peuvent donc pas être pistées. Cependant, dès que l'on essaye d'être silencieux (à chaque fois que le Personnage qui porte les bottes effectue un Test de Discrétion), elles émettent un grincement sonore qui équivaut à un Échec Stupéfiant, indépendamment du résultat du Test. Curieusement, même si le Personnage enlève les bottes ou les range dans un sac, le bruit se reproduit pour n'importe quel Test de Discrétion : elles émettent un couinement tant que le porteur qui essaye d'être discret les transporte. » — `VDM 12 l.810`
+> « **Description :** En marchant normalement, ces somptueuses bottes en cuir finement travaillées ne laissent pas de traces de pas et ont un son presque imperceptible. Elles ne peuvent donc pas être pistées. Cependant, dès que l'on essaye d'être silencieux (à chaque fois que le Personnage qui porte les bottes effectue un Test de Discrétion), elles émettent un grincement sonore qui équivaut à un Échec Stupéfiant, indépendamment du résultat du Test. Curieusement, même si le Personnage enlève les bottes ou les range dans un sac, le bruit se reproduit pour n'importe quel Test de Discrétion : elles émettent un couinement tant que le porteur qui essaye d'être discret les transporte. » — `VDM 12 l.808`
 
-> « **Description :** Cette cotte de mailles semble lustrée jusqu'à un éclat brillant presque irréel. Elle donne 3 PA » — `VDM 12 l.819`
+> « **Description :** Cette cotte de mailles semble lustrée jusqu'à un éclat brillant presque irréel. Elle donne 3 PA » — `VDM 12 l.817`
 
-> « de protection au corps et aux bras. » — `VDM 12 l.821`
+> « de protection au corps et aux bras. » — `VDM 12 l.819`
 
-> « Chaque fois que cette cotte de mailles maudite encaisse les dégâts d'un coup, le porteur doit effectuer un Test de Calme. Au premier coup, il s'agit d'un Test de **Calme Très Facile (+60)**. La difficulté augmente d'un cran à chaque coup suivant : un Test de **Calme Facile (+40)** pour le deuxième, un Test de **Calme Accessible (+20)** pour le troisième et ainsi de suite… » — `VDM 12 l.823`
+> « Chaque fois que cette cotte de mailles maudite encaisse les dégâts d'un coup, le porteur doit effectuer un Test de Calme. Au premier coup, il s'agit d'un Test de **Calme Très Facile (+60)**. La difficulté augmente d'un cran à chaque coup suivant : un Test de **Calme Facile (+40)** pour le deuxième, un Test de **Calme Accessible (+20)** pour le troisième et ainsi de suite… » — `VDM 12 l.821`
 
-> « Si le porteur échoue à un Test de Calme, il doit mettre fin au combat et fuir jusqu'à ce qu'il réussisse un Test de **Force Mentale Intermédiaire (+0)**. Tant que ce lâche est en fuite, la cotte de mailles ne donne pas de Points d'Armure contre les dégâts, ce qui peut le conduire à sa perte. » — `VDM 12 l.825`
+> « Si le porteur échoue à un Test de Calme, il doit mettre fin au combat et fuir jusqu'à ce qu'il réussisse un Test de **Force Mentale Intermédiaire (+0)**. Tant que ce lâche est en fuite, la cotte de mailles ne donne pas de Points d'Armure contre les dégâts, ce qui peut le conduire à sa perte. » — `VDM 12 l.823`
 
-> « **Déclencheur :** une frappe réussie avec +2 DR ou moins **Description :** Cette dague possède une lame brillante et lustrée en métal poli, et une poignée faite d'un ivoire blanc éclatant. Elle donne +20 en Corps à corps (Base), mais enlève 1 Point de Chance à chaque fois que le bonus fait la différence entre une réussite et un échec, c'est-à-dire lorsqu'une frappe est réussie avec +2 DR ou moins. » — `VDM 12 l.833`
+> « **Déclencheur :** une frappe réussie avec +2 DR ou moins **Description :** Cette dague possède une lame brillante et lustrée en métal poli, et une poignée faite d'un ivoire blanc éclatant. Elle donne +20 en Corps à corps (Base), mais enlève 1 Point de Chance à chaque fois que le bonus fait la différence entre une réussite et un échec, c'est-à-dire lorsqu'une frappe est réussie avec +2 DR ou moins. » — `VDM 12 l.831`
 
-> « **Déclencheur :** une attaque réussie avec +3 DR ou moins **Description :** Ce marteau comporte une étrange rune inscrite et donne +30 en Corps à corps (Base). La rune n'apparaît dans aucune langue connue ou reconnaissable et les nains nient en avoir une quelconque connaissance. Avec une attaque réussie de +3 DR ou moins, le marteau maudit émet à chaque fois un bruit retentissant qui sonne comme des métaux s'entrechoquant, et ce quelle que soit la matière que le marteau frappe. Ce bruit sonore perce les tympans de tous ceux qui se trouvent dans un rayon 6 mètres du porteur, lui y compris, et entraîne 1 Blessure indépendamment de l'Endurance ou de l'Armure portée. » — `VDM 12 l.839`
+> « **Déclencheur :** une attaque réussie avec +3 DR ou moins **Description :** Ce marteau comporte une étrange rune inscrite et donne +30 en Corps à corps (Base). La rune n'apparaît dans aucune langue connue ou reconnaissable et les nains nient en avoir une quelconque connaissance. Avec une attaque réussie de +3 DR ou moins, le marteau maudit émet à chaque fois un bruit retentissant qui sonne comme des métaux s'entrechoquant, et ce quelle que soit la matière que le marteau frappe. Ce bruit sonore perce les tympans de tous ceux qui se trouvent dans un rayon 6 mètres du porteur, lui y compris, et entraîne 1 Blessure indépendamment de l'Endurance ou de l'Armure portée. » — `VDM 12 l.837`
 
-> « La première fois que cela arrive, tous ceux qui prennent 1 Dégât doivent effectuer un Test de **Résistance Complexe (−10)** ou recevoir l'État *Assourdi*. Porter un casque ou mettre une étoffe quelconque sur les oreilles protège de l'État *Assourdi*, mais pas des Blessures infligées par le bruit. Si ceci se produit deux fois au cours du même combat, tous les personnages qui subissent des Blessures reçoivent également l'État *Hémorragique*. » — `VDM 12 l.841`
+> « La première fois que cela arrive, tous ceux qui prennent 1 Dégât doivent effectuer un Test de **Résistance Complexe (−10)** ou recevoir l'État *Assourdi*. Porter un casque ou mettre une étoffe quelconque sur les oreilles protège de l'État *Assourdi*, mais pas des Blessures infligées par le bruit. Si ceci se produit deux fois au cours du même combat, tous les personnages qui subissent des Blessures reçoivent également l'État *Hémorragique*. » — `VDM 12 l.839`
 
-> « **Déclencheur :** une attaque réussie avec +2 DR ou moins **Description :** Cette épée dentelée à une main est un objet manifestement antique, à la beauté gâchée par des filets noircis d'ichor au niveau de la base de la lame et de la garde. Ses possesseurs se sont servis de l'arme jusqu'à ce que l'un d'eux frappe et tue un sanguinaire, en la coinçant dans ce corps en lambeaux. Incapable de retirer la lame, le porteur mourut d'une façon horrible aux mains des cohortes du démon. La lame est condamnée à se remémorer encore et encore ces évènements tragiques. Elle possède l'Atout *Taille*, ce qui lui accorde la capacité unique de détruire des armures, du jamais vu pour une épée de cette taille. Elle semble également avoir été forgée avec un grand savoir-faire et accorde au porteur un bonus de +20 en Corps à corps (Base). » — `VDM 12 l.851`
+> « **Déclencheur :** une attaque réussie avec +2 DR ou moins **Description :** Cette épée dentelée à une main est un objet manifestement antique, à la beauté gâchée par des filets noircis d'ichor au niveau de la base de la lame et de la garde. Ses possesseurs se sont servis de l'arme jusqu'à ce que l'un d'eux frappe et tue un sanguinaire, en la coinçant dans ce corps en lambeaux. Incapable de retirer la lame, le porteur mourut d'une façon horrible aux mains des cohortes du démon. La lame est condamnée à se remémorer encore et encore ces évènements tragiques. Elle possède l'Atout *Taille*, ce qui lui accorde la capacité unique de détruire des armures, du jamais vu pour une épée de cette taille. Elle semble également avoir été forgée avec un grand savoir-faire et accorde au porteur un bonus de +20 en Corps à corps (Base). » — `VDM 12 l.849`
 
-> « À chaque frappe réussie avec cette épée maudite, 1 PA est retiré de l'armure de la victime à la Localisation obtenue, à l'instar de l'Atout *Taille*. Néanmoins, si l'attaque a +2 DR ou moins, alors l'épée se coince également au même endroit. Il faut une Action pour la retirer et un Test de **Force Difficile (−20)** au cours duquel la victime de la malédiction est extrêmement vulnérable aux attaques. » — `VDM 12 l.853`
+> « À chaque frappe réussie avec cette épée maudite, 1 PA est retiré de l'armure de la victime à la Localisation obtenue, à l'instar de l'Atout *Taille*. Néanmoins, si l'attaque a +2 DR ou moins, alors l'épée se coince également au même endroit. Il faut une Action pour la retirer et un Test de **Force Difficile (−20)** au cours duquel la victime de la malédiction est extrêmement vulnérable aux attaques. » — `VDM 12 l.851`
 
-> « Si l'adversaire ne porte pas d'armure, la lame maudite continue d'accorder +20 en Corps à corps (Base), mais, au premier Coup Critique qu'elle inflige, elle s'enfonce alors dans la chair et les os de l'opposant avec les mêmes effets que ceux listés plus haut. » — `VDM 12 l.855`
+> « Si l'adversaire ne porte pas d'armure, la lame maudite continue d'accorder +20 en Corps à corps (Base), mais, au premier Coup Critique qu'elle inflige, elle s'enfonce alors dans la chair et les os de l'opposant avec les mêmes effets que ceux listés plus haut. » — `VDM 12 l.853`
 
-> « **Description :** Cette malédiction, l'une des rares sans avantage significatif, est apposée sur une fibule antique simple, mais assez élégante. Cette broche est suffisamment petite pour être glissée dans le bagage, sac à dos ou poche de quelqu'un. La malédiction qui y est rattachée est l'inverse du Trait de créature *Protection* (**WFJDR**, page 341). Si un coup rate le possesseur de cet objet maudit, lancez 1d10. Sur un résultat de 7, le coup s'abat avec +1 DR ; ajoutez +1 DR à chaque nombre supérieur à 7. Beaucoup de gens meurent avant de s'apercevoir que cet objet est maudit. » — `VDM 12 l.863`
+> « **Description :** Cette malédiction, l'une des rares sans avantage significatif, est apposée sur une fibule antique simple, mais assez élégante. Cette broche est suffisamment petite pour être glissée dans le bagage, sac à dos ou poche de quelqu'un. La malédiction qui y est rattachée est l'inverse du Trait de créature *Protection* (**WFJDR**, page 341). Si un coup rate le possesseur de cet objet maudit, lancez 1d10. Sur un résultat de 7, le coup s'abat avec +1 DR ; ajoutez +1 DR à chaque nombre supérieur à 7. Beaucoup de gens meurent avant de s'apercevoir que cet objet est maudit. » — `VDM 12 l.861`
 
-> « **Description :** Ce fléau sans ornement augmente la Compétence de Corps à corps (Fléau) de 10, mais pour une curieuse raison, les ennemis du porteur se liguent tous contre lui. Deux opposants ou plus l'attaquent en priorité, même si cela suppose que d'autres Personnages se retrouvent sans adversaire. La supériorité numérique accorde aux attaquants un bonus pour toucher. » — `VDM 12 l.876`
+> « **Description :** Ce fléau sans ornement augmente la Compétence de Corps à corps (Fléau) de 10, mais pour une curieuse raison, les ennemis du porteur se liguent tous contre lui. Deux opposants ou plus l'attaquent en priorité, même si cela suppose que d'autres Personnages se retrouvent sans adversaire. La supériorité numérique accorde aux attaquants un bonus pour toucher. » — `VDM 12 l.874`
 
-> « Le porteur perd tous ses niveaux du Talent *Maîtrise du combat* quand il manie ce fléau. » — `VDM 12 l.878`
+> « Le porteur perd tous ses niveaux du Talent *Maîtrise du combat* quand il manie ce fléau. » — `VDM 12 l.876`
 
-> « À chaque fois que cette hache provoque des Blessures, le Personnage doit effectuer un Test de **Force Mentale Intermédiaire (+0)** modifié de −10 par essai réalisé lors d'un seul Combat. Si le Personnage échoue au Test, il entre en Frénésie spéciale avec tous les effets habituels du Trait, listés à la page 190 de **WFJDR**. Cependant, cet état détestable ne s'arrête pas lorsque tous les ennemis ont été tués. Si ceux-ci viennent à manquer et que le Personnage soumis à cette *Frénésie* est toujours conscient, il doit attaquer l'être conscient le plus proche, quel qu'il soit. Il n'y a que trois moyens de libérer le Personnage de cette abominable *Frénésie* : le désarmer, le sonner ou le rendre inconscient. » — `VDM 12 l.894`
+> « À chaque fois que cette hache provoque des Blessures, le Personnage doit effectuer un Test de **Force Mentale Intermédiaire (+0)** modifié de −10 par essai réalisé lors d'un seul Combat. Si le Personnage échoue au Test, il entre en Frénésie spéciale avec tous les effets habituels du Trait, listés à la page 190 de **WFJDR**. Cependant, cet état détestable ne s'arrête pas lorsque tous les ennemis ont été tués. Si ceux-ci viennent à manquer et que le Personnage soumis à cette *Frénésie* est toujours conscient, il doit attaquer l'être conscient le plus proche, quel qu'il soit. Il n'y a que trois moyens de libérer le Personnage de cette abominable *Frénésie* : le désarmer, le sonner ou le rendre inconscient. » — `VDM 12 l.892`
 
-> « **Déclencheur :** une attaque réussie avec +2 DR ou moins **Description :** Le pistolet accorde +20 à la Compétence Projectiles (Poudre noire). À chaque fois qu'une attaque est réussie de +2 DR ou moins avec cette arme, elle émet un nuage nauséabond de poudre noire qui colle au porteur pendant 24 heures. Pendant ce laps de temps, le Personnage a −30 en Sociabilité. Les PNJ chercheront à tout prix à l'éviter et quiconque a un sens de l'odorat développé et se trouve à 6 mètres ou moins de lui doit réussir un Test de **Résistance Difficile (−20)** ou bien vomir. » — `VDM 12 l.902`
+> « **Déclencheur :** une attaque réussie avec +2 DR ou moins **Description :** Le pistolet accorde +20 à la Compétence Projectiles (Poudre noire). À chaque fois qu'une attaque est réussie de +2 DR ou moins avec cette arme, elle émet un nuage nauséabond de poudre noire qui colle au porteur pendant 24 heures. Pendant ce laps de temps, le Personnage a −30 en Sociabilité. Les PNJ chercheront à tout prix à l'éviter et quiconque a un sens de l'odorat développé et se trouve à 6 mètres ou moins de lui doit réussir un Test de **Résistance Difficile (−20)** ou bien vomir. » — `VDM 12 l.900`
 
-> « Toute attaque effectuée avec ces coups-de-poing bénéficie de l'Atout *Empaleuse*. En revanche, lorsqu'ils infligent un Coup critique, leur porteur contracte automatiquement une maladie qu'aucun Test ne peut éviter (voir tableau ci-dessous) – telle est la nature de cette malédiction. » — `VDM 12 l.916`
+> « Toute attaque effectuée avec ces coups-de-poing bénéficie de l'Atout *Empaleuse*. En revanche, lorsqu'ils infligent un Coup critique, leur porteur contracte automatiquement une maladie qu'aucun Test ne peut éviter (voir tableau ci-dessous) – telle est la nature de cette malédiction. » — `VDM 12 l.914`
 
-> « L'apparition est soudaine, en 1 ou 2 jours, et le plus souvent dans un cadre public ou social où sa fulgurance est source d'embarras ou d'humiliation. Contrairement aux maladies d'origine naturelle, celles engendrées par cette malédiction se résorbent dans les 24 heures, après que le Personnage ait eu au moins une interaction sociale gênante. À chaque utilisation de l'Atout *Empaleuse* des coups-de-poing au cours d'un combat, faites un lancer dans le tableau suivant : » — `VDM 12 l.918`
+> « L'apparition est soudaine, en 1 ou 2 jours, et le plus souvent dans un cadre public ou social où sa fulgurance est source d'embarras ou d'humiliation. Contrairement aux maladies d'origine naturelle, celles engendrées par cette malédiction se résorbent dans les 24 heures, après que le Personnage ait eu au moins une interaction sociale gênante. À chaque utilisation de l'Atout *Empaleuse* des coups-de-poing au cours d'un combat, faites un lancer dans le tableau suivant : » — `VDM 12 l.916`
 
-Tables et profils : `VDM 12 l.798`, `VDM 12 l.829`, `VDM 12 l.837`, `VDM 12 l.920-926`.
+Tables et profils : `VDM 12 l.796`, `VDM 12 l.827`, `VDM 12 l.835`, `VDM 12 l.918-924`.
 
 ---
 
@@ -1704,7 +1704,7 @@ Tables et profils : `VDM 12 l.798`, `VDM 12 l.829`, `VDM 12 l.837`, `VDM 12 l.92
 
 #### Créer un objet magique › Quelques recettes de monstre
 
-Les DR de la table remplacent les 20 DR d'un objet magique ordinaire. (ZI 13 l.885)
+Les DR de la table remplacent les 20 DR d'un objet magique ordinaire. (ZI 13 l.883)
 
 | Objet | DR | Composant |
 |---|---|---|
@@ -1715,36 +1715,36 @@ Les DR de la table remplacent les 20 DR d'un objet magique ordinaire. (ZI 13 l.8
 | Gants de l'étrangleur | 19 | Ligaments de géant (1 Enc) |
 | Dernière gorgée, tasse | 18 | Crâne d'une chose du Bois mort (1 Enc) |
 
-(ZI 13 l.889, ZI 13 l.891, ZI 13 l.900, ZI 13 l.902, ZI 13 l.912, ZI 13 l.914, ZI 13 l.928, ZI 13 l.930, ZI 13 l.940, ZI 13 l.942, ZI 13 l.955, ZI 13 l.957)
+(ZI 13 l.887, ZI 13 l.889, ZI 13 l.898, ZI 13 l.900, ZI 13 l.910, ZI 13 l.912, ZI 13 l.926, ZI 13 l.928, ZI 13 l.938, ZI 13 l.940, ZI 13 l.953, ZI 13 l.955)
 
-- **Broyeur d'os** : quand il tue, tout vivant à 10 mètres, sauf toi, fait un Test de Résistance Intermédiaire (+0). Raté : 1 État *Assourdi* et 1d10 Blessures. L'armure n'y fait rien, le Bonus d'Endurance oui. (ZI 13 l.893)
-- **Silence** : Atout *Dévastatrice*. Ni toi ni ceux qu'elle blesse ne pouvez dire un mot. Si la mèche a été prise de force, ton Talent *Chanceux* ne marche plus. (ZI 13 l.906, ZI 13 l.908)
-- **Vision de vie** : tu vois les morts-vivants tels qu'ils étaient vivants. Ils ne te font plus *Peur*, sauf s'ils faisaient déjà peur de leur vivant. Difficile alors de reconnaître l'ennemi. (ZI 13 l.916, ZI 13 l.918)
-- **Cape du Loup** : *Peur (2)* aux loups, lions, chèvres et chimères, ou aux bêtes dont la chimère était faite. (ZI 13 l.934)
-- **Gants de l'étrangleur** : une Taille de plus pour tes Tests opposés de Force. (ZI 13 l.944)
-- **Dernière gorgée** : à chaque gorgée, pendant une minute, tu vois les fantômes, tu les entends et tu leur parles. Le culte de Morr veut la détruire. (ZI 13 l.961)
+- **Broyeur d'os** : quand il tue, tout vivant à 10 mètres, sauf toi, fait un Test de Résistance Intermédiaire (+0). Raté : 1 État *Assourdi* et 1d10 Blessures. L'armure n'y fait rien, le Bonus d'Endurance oui. (ZI 13 l.891)
+- **Silence** : Atout *Dévastatrice*. Ni toi ni ceux qu'elle blesse ne pouvez dire un mot. Si la mèche a été prise de force, ton Talent *Chanceux* ne marche plus. (ZI 13 l.904, ZI 13 l.906)
+- **Vision de vie** : tu vois les morts-vivants tels qu'ils étaient vivants. Ils ne te font plus *Peur*, sauf s'ils faisaient déjà peur de leur vivant. Difficile alors de reconnaître l'ennemi. (ZI 13 l.914, ZI 13 l.916)
+- **Cape du Loup** : *Peur (2)* aux loups, lions, chèvres et chimères, ou aux bêtes dont la chimère était faite. (ZI 13 l.932)
+- **Gants de l'étrangleur** : une Taille de plus pour tes Tests opposés de Force. (ZI 13 l.942)
+- **Dernière gorgée** : à chaque gorgée, pendant une minute, tu vois les fantômes, tu les entends et tu leur parles. Le culte de Morr veut la détruire. (ZI 13 l.959)
 
 ### Preuves
 
-> « Quand le Personnage a effectué les deux Tests, ajoutez le plus faible DR obtenu sur les deux Tests pour le cumul du Test étendu. Quand vous avez atteint le nombre de DR requis, l'objet est terminé. Le DR requis pour créer un objet magique est généralement de 20, mais vous pouvez vous faciliter la tâche en rassemblant les bons composants. C'est ce que reflète le DR indiqué pour chaque objet. » — `ZI 13 l.885`
+> « Quand le Personnage a effectué les deux Tests, ajoutez le plus faible DR obtenu sur les deux Tests pour le cumul du Test étendu. Quand vous avez atteint le nombre de DR requis, l'objet est terminé. Le DR requis pour créer un objet magique est généralement de 20, mais vous pouvez vous faciliter la tâche en rassemblant les bons composants. C'est ce que reflète le DR indiqué pour chaque objet. » — `ZI 13 l.883`
 
-> « La tête de ce marteau a été forgée avec les os réduits en poudre d'une grande créature, dont le cri se fait entendre à chaque coup porté. Si le marteau est utilisé pour tuer un ennemi, ce son devient assourdissant. Les créatures vivantes dans un rayon de 10 mètres, à l'exception de l'utilisateur du marteau, doivent effectuer un Test de **Résistance Intermédiaire (+0)** ou subir un État *Assourdi* et 1d10 Blessures qui ignorent l'armure, mais pas le Bonus d'Endurance. » — `ZI 13 l.893`
+> « La tête de ce marteau a été forgée avec les os réduits en poudre d'une grande créature, dont le cri se fait entendre à chaque coup porté. Si le marteau est utilisé pour tuer un ennemi, ce son devient assourdissant. Les créatures vivantes dans un rayon de 10 mètres, à l'exception de l'utilisateur du marteau, doivent effectuer un Test de **Résistance Intermédiaire (+0)** ou subir un État *Assourdi* et 1d10 Blessures qui ignorent l'armure, mais pas le Bonus d'Endurance. » — `ZI 13 l.891`
 
-> « Une fois forgée, la lame se distingue par son tranchant redoutable et obtient l'Atout Dévastatrice. Cependant, l'utilisateur est dans l'incapacité de parler ou de produire le moindre son tant qu'il manie cette arme. Les bruits de pas et autres sons indirects peuvent être entendus, mais aucune tentative de parler ou crier ne sera audible. Cela s'applique également aux personnes blessées par cette arme, quelle que soit la gravité de la plaie. » — `ZI 13 l.906`
+> « Une fois forgée, la lame se distingue par son tranchant redoutable et obtient l'Atout Dévastatrice. Cependant, l'utilisateur est dans l'incapacité de parler ou de produire le moindre son tant qu'il manie cette arme. Les bruits de pas et autres sons indirects peuvent être entendus, mais aucune tentative de parler ou crier ne sera audible. Cela s'applique également aux personnes blessées par cette arme, quelle que soit la gravité de la plaie. » — `ZI 13 l.904`
 
-> « Si la mèche de cheveux utilisée pour fabriquer cette arme a été donnée de plein gré, il n'y a aucun autre effet. Toutefois, si elle a été prise par la force, l'utilisateur ne pourra pas utiliser le Talent Chanceux tant qu'il tient ou porte Silence. » — `ZI 13 l.908`
+> « Si la mèche de cheveux utilisée pour fabriquer cette arme a été donnée de plein gré, il n'y a aucun autre effet. Toutefois, si elle a été prise par la force, l'utilisateur ne pourra pas utiliser le Talent Chanceux tant qu'il tient ou porte Silence. » — `ZI 13 l.906`
 
-> « Ce bouclier est créé à partir de la poudre de cadavres de revenant. Il confère à son porteur la capacité de voir les créatures mort-vivantes telles qu'elles étaient avant leur trépas. Cela neutralise le Trait Peur du mort-vivant, sauf si cette créature le possédait également de son vivant. Le bouclier ne permet pas de communiquer ou de contrôler les morts-vivants, seulement d'observer leur apparence juste avant de mourir. » — `ZI 13 l.916`
+> « Ce bouclier est créé à partir de la poudre de cadavres de revenant. Il confère à son porteur la capacité de voir les créatures mort-vivantes telles qu'elles étaient avant leur trépas. Cela neutralise le Trait Peur du mort-vivant, sauf si cette créature le possédait également de son vivant. Le bouclier ne permet pas de communiquer ou de contrôler les morts-vivants, seulement d'observer leur apparence juste avant de mourir. » — `ZI 13 l.914`
 
-> « Cependant, cette capacité a aussi l'inconvénient de compliquer l'identification des ennemis dans le feu de l'action. De nombreux contes parlent de guerriers équipés de ce bouclier qui se sont ensuite retournés contre leurs compagnons et criaient des encouragements à leurs propres victimes. » — `ZI 13 l.918`
+> « Cependant, cette capacité a aussi l'inconvénient de compliquer l'identification des ennemis dans le feu de l'action. De nombreux contes parlent de guerriers équipés de ce bouclier qui se sont ensuite retournés contre leurs compagnons et criaient des encouragements à leurs propres victimes. » — `ZI 13 l.916`
 
-> « La Cape du Loup a l'apparence d'une peau de loup classique, mais en y regardant de plus près, on constate la présence d'écailles nacrées sous la fourrure. Le porteur de cette cape provoque *Peur 2* chez les loups, les lions, les chèvres et les chimères. En toute logique, si d'autres exemplaires de cet objet venaient à être créés, l'effet porterait sur les animaux composant la chimère en question. » — `ZI 13 l.934`
+> « La Cape du Loup a l'apparence d'une peau de loup classique, mais en y regardant de plus près, on constate la présence d'écailles nacrées sous la fourrure. Le porteur de cette cape provoque *Peur 2* chez les loups, les lions, les chèvres et les chimères. En toute logique, si d'autres exemplaires de cet objet venaient à être créés, l'effet porterait sur les animaux composant la chimère en question. » — `ZI 13 l.932`
 
-> « Ces gants sont dotés de la puissance brute du géant dont les ligaments ont été cousus pour former ces sinistres accessoires. Porter une paire de gants de l'étrangleur confère la force d'une créature plus grande. Dans le cadre de Tests opposés de **Force** et de jets similaires uniquement, la Taille du porteur est supérieure d'une catégorie à sa Taille réelle. Cela lui permettra généralement de l'emporter sur des adversaires de Taille similaire. Reportez-vous à **WFJDR**, p. 342, pour plus d'informations sur les effets de la Taille sur ces Tests. » — `ZI 13 l.944`
+> « Ces gants sont dotés de la puissance brute du géant dont les ligaments ont été cousus pour former ces sinistres accessoires. Porter une paire de gants de l'étrangleur confère la force d'une créature plus grande. Dans le cadre de Tests opposés de **Force** et de jets similaires uniquement, la Taille du porteur est supérieure d'une catégorie à sa Taille réelle. Cela lui permettra généralement de l'emporter sur des adversaires de Taille similaire. Reportez-vous à **WFJDR**, p. 342, pour plus d'informations sur les effets de la Taille sur ces Tests. » — `ZI 13 l.942`
 
-> « Ces objets sont créés en liant *Shyish* au crâne de certains types de morts-vivants. Si le culte de Morr avait vent de leur existence, il mettrait certainement tout en œuvre pour localiser et détruire chaque exemplaire. Lorsqu'il boit dans cette tasse (n'importe quel liquide convient), l'utilisateur peut percevoir les esprits, les fantômes et autres entités éthérées normalement invisibles qui n'ont pas encore franchi la porte de Morr. Il peut aussi entendre et communiquer avec ces créatures, qui le considèrent comme un autre esprit. Cet effet ne dure qu'une minute, mais il peut être prolongé en prenant d'autres gorgées dans le crâne. » — `ZI 13 l.961`
+> « Ces objets sont créés en liant *Shyish* au crâne de certains types de morts-vivants. Si le culte de Morr avait vent de leur existence, il mettrait certainement tout en œuvre pour localiser et détruire chaque exemplaire. Lorsqu'il boit dans cette tasse (n'importe quel liquide convient), l'utilisateur peut percevoir les esprits, les fantômes et autres entités éthérées normalement invisibles qui n'ont pas encore franchi la porte de Morr. Il peut aussi entendre et communiquer avec ces créatures, qui le considèrent comme un autre esprit. Cet effet ne dure qu'une minute, mais il peut être prolongé en prenant d'autres gorgées dans le crâne. » — `ZI 13 l.959`
 
-Tables et profils : `ZI 13 l.889`, `ZI 13 l.891`, `ZI 13 l.900`, `ZI 13 l.902`, `ZI 13 l.912`, `ZI 13 l.914`, `ZI 13 l.928`, `ZI 13 l.930`, `ZI 13 l.940`, `ZI 13 l.942`, `ZI 13 l.955`, `ZI 13 l.957`.
+Tables et profils : `ZI 13 l.887`, `ZI 13 l.889`, `ZI 13 l.898`, `ZI 13 l.900`, `ZI 13 l.910`, `ZI 13 l.912`, `ZI 13 l.926`, `ZI 13 l.928`, `ZI 13 l.938`, `ZI 13 l.940`, `ZI 13 l.953`, `ZI 13 l.955`.
 
 ---
 
@@ -1754,7 +1754,7 @@ Tables et profils : `ZI 13 l.889`, `ZI 13 l.891`, `ZI 13 l.900`, `ZI 13 l.902`, 
 
 #### Les armes de monstre › Prix et composants
 
-**Elles se commandent à un artisan.** Il faut en général lui apporter le composant. (ZI 13 l.762)
+**Elles se commandent à un artisan.** Il faut en général lui apporter le composant. (ZI 13 l.760)
 
 | Objet | Prix | Disponibilité | Composant |
 |---|---|---|---|
@@ -1767,45 +1767,45 @@ Tables et profils : `ZI 13 l.889`, `ZI 13 l.891`, `ZI 13 l.900`, `ZI 13 l.902`, 
 | 12 pointes barbelées | 3 CO | Rare | Écailles de dragon barbelé (1 Enc) |
 | 6 traits à la sève de trégara | 4 CO | Rare | Sève de trégara (1 Enc) |
 
-(ZI 13 l.770, ZI 13 l.780, ZI 13 l.793, ZI 13 l.805, ZI 13 l.813, ZI 13 l.828, ZI 13 l.836, ZI 13 l.844, ZI 13 l.850-860)
+(ZI 13 l.768, ZI 13 l.778, ZI 13 l.791, ZI 13 l.803, ZI 13 l.811, ZI 13 l.826, ZI 13 l.834, ZI 13 l.842, ZI 13 l.848-858)
 
 #### Les armes de monstre › Ce qu'elles font
 
-- **Dague funeste** : dès 1 Blessure, 1 État *Empoisonné*, sauf Test de Résistance Complexe (−10) réussi. À chaque usage, le MJ lance 1d10 en secret. Sur 1, le poison est épuisé, et la dague casse la fois suivante. Elle est interdite dans tout l'Empire. (ZI 13 l.784)
-- **Lame en bois de cerf, ramure trouvée** : elle ne se brise jamais au combat. (ZI 13 l.797)
-- **Lame en bois de cerf, ramure prise de force** : à chaque Blessure Critique, 1 État *Hémorragique* pour la victime et pour toi. (ZI 13 l.799)
-- **Surin de l'aigle** : une dague exceptionnelle, surtout faite pour fâcher les elfes sylvains. (ZI 13 l.807)
-- **Trempe au sang de dragon** : Atout *Solide*, sans DR de plus à la fabrication. (ZI 13 l.815)
-- **Armure du léviathan**, de plates : 1 Encombrement de moins. (ZI 13 l.774)
-- **Empennage de griffon** : comme une flèche elfique. (ZI 13 l.830)
-- **Pointes barbelées** : dès 1 Blessure, 1 État *Hémorragique*. (ZI 13 l.838)
-- **Sève de trégara** : Atout *Perforante*, à tirer dans la journée. (ZI 13 l.846)
+- **Dague funeste** : dès 1 Blessure, 1 État *Empoisonné*, sauf Test de Résistance Complexe (−10) réussi. À chaque usage, le MJ lance 1d10 en secret. Sur 1, le poison est épuisé, et la dague casse la fois suivante. Elle est interdite dans tout l'Empire. (ZI 13 l.782)
+- **Lame en bois de cerf, ramure trouvée** : elle ne se brise jamais au combat. (ZI 13 l.795)
+- **Lame en bois de cerf, ramure prise de force** : à chaque Blessure Critique, 1 État *Hémorragique* pour la victime et pour toi. (ZI 13 l.797)
+- **Surin de l'aigle** : une dague exceptionnelle, surtout faite pour fâcher les elfes sylvains. (ZI 13 l.805)
+- **Trempe au sang de dragon** : Atout *Solide*, sans DR de plus à la fabrication. (ZI 13 l.813)
+- **Armure du léviathan**, de plates : 1 Encombrement de moins. (ZI 13 l.772)
+- **Empennage de griffon** : comme une flèche elfique. (ZI 13 l.828)
+- **Pointes barbelées** : dès 1 Blessure, 1 État *Hémorragique*. (ZI 13 l.836)
+- **Sève de trégara** : Atout *Perforante*, à tirer dans la journée. (ZI 13 l.844)
 
 ### Preuves
 
-- `ZI 13 l.438-469` : Métiers et modificateurs des potions, des onguents et des poisons ; durée de chaque préparation selon l'état de son composant (potion : un an, six mois, un mois ; onguent : un mois, un mois, une semaine ; crue : composant Frais, un jour ou deux).
-- `ZI 13 l.387-406` : degrés de conservation d'une pièce, le Test et le matériel qui la conservent, ce qu'elle devient avec les jours et ce que vaut chaque état (`recolte.json`).
-- `ZI 13 l.408` : le sort *Conservation* garde 1 à 2 points d'Encombrement de pièces à l'état Conservé sans limite de temps (`spells.json`, op `piecesMaintenues`).
-- `ZI 13 l.460-463` : une préparation crue ne demande aucune Compétence ; une pièce Fraîche se prend telle quelle (`usageBrutDe`).
-- `ZI 13 l.764-774`, `ZI 13 l.809-819`, `ZI 13 l.856` : les matières d'ouvrage, écailles de léviathan pour des plates et trempe au sang de dragon (`qualities.json`, `matiere`).
-- `ZI 13 l.278-385` : rareté et dangerosité des pièces de créature. Valeurs maison pour ce que le tableau n'imprime pas : une variante prend la rareté de son espèce, un monstre nommé est Unique, une autre espèce reçoit une rareté par comparaison (`creatures.json`), et la dangerosité se lit sur la valeur du profil (1 200, 8 000 et 16 000 PX, `recolte.json`). Ne se récoltent pas : les gens, peaux-vertes, skavens, hommes-bêtes, hommes-lézards, animaux domestiques et familiers, démons, morts-vivants éthérés et êtres sans chair.
-- `ZI 13 l.762` : composants que fournissent les Personnages.
-- `ZI 13 l.865-885` : DR et composants des objets magiques, Difficulté du Savoir (Magie).
+- `ZI 13 l.436-467` : Métiers et modificateurs des potions, des onguents et des poisons ; durée de chaque préparation selon l'état de son composant (potion : un an, six mois, un mois ; onguent : un mois, un mois, une semaine ; crue : composant Frais, un jour ou deux).
+- `ZI 13 l.385-404` : degrés de conservation d'une pièce, le Test et le matériel qui la conservent, ce qu'elle devient avec les jours et ce que vaut chaque état (`recolte.json`).
+- `ZI 13 l.406` : le sort *Conservation* garde 1 à 2 points d'Encombrement de pièces à l'état Conservé sans limite de temps (`spells.json`, op `piecesMaintenues`).
+- `ZI 13 l.458-461` : une préparation crue ne demande aucune Compétence ; une pièce Fraîche se prend telle quelle (`usageBrutDe`).
+- `ZI 13 l.762-772`, `ZI 13 l.807-817`, `ZI 13 l.854` : les matières d'ouvrage, écailles de léviathan pour des plates et trempe au sang de dragon (`qualities.json`, `matiere`).
+- `ZI 13 l.278-383` : rareté et dangerosité des pièces de créature. Valeurs maison pour ce que le tableau n'imprime pas : une variante prend la rareté de son espèce, un monstre nommé est Unique, une autre espèce reçoit une rareté par comparaison (`creatures.json`), et la dangerosité se lit sur la valeur du profil (1 200, 8 000 et 16 000 PX, `recolte.json`). Ne se récoltent pas : les gens, peaux-vertes, skavens, hommes-bêtes, hommes-lézards, animaux domestiques et familiers, démons, morts-vivants éthérés et êtres sans chair.
+- `ZI 13 l.760` : composants que fournissent les Personnages.
+- `ZI 13 l.863-883` : DR et composants des objets magiques, Difficulté du Savoir (Magie).
 
-> « Les victimes qui subissent au moins 1 Blessure à cause d'une dague funeste reçoivent immédiatement un État *Empoisonné* auquel il est possible de résister avec un Test de **Résistance Complexe (-10)**. Chaque fois que la lame est utilisée, le MJ doit lancer un d10 en secret. Sur un 1, le poison s'est épuisé et la dague se brisera à sa prochaine utilisation. Les dagues funestes sont illégales dans toutes les provinces de l'Empire. » — `ZI 13 l.784`
+> « Les victimes qui subissent au moins 1 Blessure à cause d'une dague funeste reçoivent immédiatement un État *Empoisonné* auquel il est possible de résister avec un Test de **Résistance Complexe (-10)**. Chaque fois que la lame est utilisée, le MJ doit lancer un d10 en secret. Sur un 1, le poison s'est épuisé et la dague se brisera à sa prochaine utilisation. Les dagues funestes sont illégales dans toutes les provinces de l'Empire. » — `ZI 13 l.782`
 
-> « Les cerfs, même les grands cerfs, perdent leur ramure chaque année. Malgré tout, il est extrêmement rare d'en trouver. Une épée dotée d'une telle poignée ne se brisera jamais pendant la bataille. Elle pourra rouiller, se fissurer, plier ou même se casser en mille morceaux suite à une chute en dehors d'un affrontement, mais elle restera toujours intacte tant que son utilisateur la manie. Certains pensent que cela reflète les combats brutaux qui opposent les mâles à l'automne. » — `ZI 13 l.797`
+> « Les cerfs, même les grands cerfs, perdent leur ramure chaque année. Malgré tout, il est extrêmement rare d'en trouver. Une épée dotée d'une telle poignée ne se brisera jamais pendant la bataille. Elle pourra rouiller, se fissurer, plier ou même se casser en mille morceaux suite à une chute en dehors d'un affrontement, mais elle restera toujours intacte tant que son utilisateur la manie. Certains pensent que cela reflète les combats brutaux qui opposent les mâles à l'automne. » — `ZI 13 l.795`
 
-> « Si la ramure a été obtenue par la violence, une épée montée sur cette poignée infligera toujours un État *Hémorragique* à la fois à son utilisateur et à sa victime, chaque fois qu'elle inflige une Blessure Critique. Cette lame porte en elle l'écho de la violence infligée l'une des créatures élues de Taal, et elle se comporte en conséquence. » — `ZI 13 l.799`
+> « Si la ramure a été obtenue par la violence, une épée montée sur cette poignée infligera toujours un État *Hémorragique* à la fois à son utilisateur et à sa victime, chaque fois qu'elle inflige une Blessure Critique. Cette lame porte en elle l'écho de la violence infligée l'une des créatures élues de Taal, et elle se comporte en conséquence. » — `ZI 13 l.797`
 
-> « Les nains des Montagnes Grises prélèvent de temps à autre la serre d'un grand aigle particulièrement majestueux qu'ils ont abattu, pour en faire une arme. Les « lames » façonnées par les forgerons nains à partir de ces serres sont exceptionnelles, mais leur principal intérêt est de contrarier les elfes sylvains d'Athel Loren. » — `ZI 13 l.807`
+> « Les nains des Montagnes Grises prélèvent de temps à autre la serre d'un grand aigle particulièrement majestueux qu'ils ont abattu, pour en faire une arme. Les « lames » façonnées par les forgerons nains à partir de ces serres sont exceptionnelles, mais leur principal intérêt est de contrarier les elfes sylvains d'Athel Loren. » — `ZI 13 l.805`
 
-> « Souvent créés par les maîtres-fléchiers d'Ostermark et utilisés par les chasseurs les plus compétents, ces projectiles très prisés agissent comme des flèches elfiques. » — `ZI 13 l.830`
+> « Souvent créés par les maîtres-fléchiers d'Ostermark et utilisés par les chasseurs les plus compétents, ces projectiles très prisés agissent comme des flèches elfiques. » — `ZI 13 l.828`
 
-> « Les écailles acérées recouvrant les dragons barbelés sauvages qui rôdent dans les tunnels les plus profonds du Vieux Monde permettent de créer des pointes redoutables pour des carreaux ou des flèches. Elles sont incroyablement aiguisées et lorsqu'elles sont endommagées, le tranchant disparaît pour révéler une nouvelle pointe tout aussi affûtée. Les attaques effectuées avec ces munitions et qui infligent au moins une Blessure appliquent également un État *Hémorragique*. » — `ZI 13 l.838`
+> « Les écailles acérées recouvrant les dragons barbelés sauvages qui rôdent dans les tunnels les plus profonds du Vieux Monde permettent de créer des pointes redoutables pour des carreaux ou des flèches. Elles sont incroyablement aiguisées et lorsqu'elles sont endommagées, le tranchant disparaît pour révéler une nouvelle pointe tout aussi affûtée. Les attaques effectuées avec ces munitions et qui infligent au moins une Blessure appliquent également un État *Hémorragique*. » — `ZI 13 l.836`
 
-> « La substance utilisée par les trégaras pour réparer leur coquille est conservée dans des jarres hermétiques en terre, car elle durcit au contact de l'air. Une jarre contient assez de « sève » pour couvrir jusqu'à 6 carreaux d'arbalète. Ces derniers doivent ensuite être tirés dans la journée, avant de se fissurer sous l'effet de la sève et de devenir inutilisables. Les carreaux d'arbalète et les flèches traités ainsi gagnent l'Atout Perforante. » — `ZI 13 l.846`
+> « La substance utilisée par les trégaras pour réparer leur coquille est conservée dans des jarres hermétiques en terre, car elle durcit au contact de l'air. Une jarre contient assez de « sève » pour couvrir jusqu'à 6 carreaux d'arbalète. Ces derniers doivent ensuite être tirés dans la journée, avant de se fissurer sous l'effet de la sève et de devenir inutilisables. Les carreaux d'arbalète et les flèches traités ainsi gagnent l'Atout Perforante. » — `ZI 13 l.844`
 
-Tables et profils : `ZI 13 l.770`, `ZI 13 l.780`, `ZI 13 l.793`, `ZI 13 l.805`, `ZI 13 l.813`, `ZI 13 l.828`, `ZI 13 l.836`, `ZI 13 l.844`, `ZI 13 l.850-860`.
+Tables et profils : `ZI 13 l.768`, `ZI 13 l.778`, `ZI 13 l.791`, `ZI 13 l.803`, `ZI 13 l.811`, `ZI 13 l.826`, `ZI 13 l.834`, `ZI 13 l.842`, `ZI 13 l.848-858`.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eobjets-magiquesarmes-et-munitions-tirees-d-un-monstre-zi-13)

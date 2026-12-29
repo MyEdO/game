@@ -6,7 +6,6 @@ paths:
   - "src/i18n/**"
   - "scripts/docs/lib/structures-*.mts"
   - "scripts/guards/lib/structuresStock.mjs"
-  - "scripts/guards/lib/integriteStock.mjs"
   - "scripts/docs/build-field-consumers.mts"
 ---
 

@@ -12,7 +12,8 @@ import { audioEnregistre } from '../kit/audioEnregistre.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import type { DessinsDeLHote } from '../kit/elements';
 import { installerLesListesAChoisir } from '../kit/saisies';
-import { combatOuvert, ouvrirLeCombat } from './ecranDeCombat';
+import { combatOuvert } from './combatALEcran';
+import { ouvrirLeCombat } from './ecranDeCombat';
 import { RANGS_A_JOUER } from './mainDuJoueur';
 import {
   ouvrirLesOptions,

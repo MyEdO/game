@@ -1,5 +1,5 @@
 /**
- * Une coque routière n'est pas un navire (EDOC 07 l.334, MDG 13 l.656).
+ * Une coque routière n'est pas un navire (EDOC 07 l.334, MDG 13 l.654).
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -34,7 +34,7 @@ import { ligneDe } from '../engine/modLine.testkit';
 import { fearSourceFor, sourceCombattant } from '../engine/psychology';
 import { avecLesCapsDuGeste } from './orientation';
 
-/** Une coque qui n'est PAS un navire (`profilNavalDe` : pas de facette `ship`) — EDOC 07 l.334, MDG 13 l.656. */
+/** Une coque qui n'est PAS un navire (`profilNavalDe` : pas de facette `ship`) — EDOC 07 l.334, MDG 13 l.654. */
 const diligence = (id = 'dil', pos = { x: 7, y: 5 }): Combatant => spawnEnemy({ vehicule: 'diligence' }, id, pos, sourceDeLaGraine);
 const cogue = (id = 'nav', pos = { x: 5, y: 5 }): Combatant => spawnEnemy({ vehicule: 'cogue' }, id, pos, sourceDeLaGraine);
 
@@ -232,7 +232,7 @@ describe('le groupe ne voit une coque terrestre que là où il la voit (#4471)',
   });
 });
 
-describe('une bataille née d’un trajet : ses coques sont sur sa voie (MSRC 07 l.48-58 ; MDG 13 l.571-582)', () => {
+describe('une bataille née d’un trajet : ses coques sont sur sa voie (MSRC 07 l.48-58 ; MDG 13 l.569-580)', () => {
   /** La table de coque du véhicule `id`, membre d'une rencontre lancée pendant un trajet sur `voie`, ou hors trajet. */
   const tableEnBataille = (id: string, voie?: string) => {
     banc = ouvrirLeBanc();

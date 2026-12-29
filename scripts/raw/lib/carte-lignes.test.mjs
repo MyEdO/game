@@ -78,6 +78,11 @@ test('deux candidats à égalité : l’appariement n’est pas UNIQUE → tout 
   assert.deepEqual([4, 5, 6].map(carte), Array(3).fill({ ambigue: true, candidates: [4] }))
 })
 
+test('colonne vide ôtée de deux tables et rangée vide de l’une : chaque rangée suit la sienne, séparateurs répétés compris', () => {
+  const carte = carteDe('@@ -4,9 +4,8 @@\n-| A |  |\n-|---|--|\n-|  |  |\n-| 1 |  |\n-\n-| B |  | C |\n-|---|--|---|\n-| 1 |  | 2 |\n-| 3 |  | 4 |\n+| A |\n+|---|\n+| 1 |\n+\n+| B | C |\n+|---|---|\n+| 1 | 2 |\n+| 3 | 4 |\n')
+  assert.deepEqual([4, 5, 6, 7, 8, 9, 10, 11, 12].map(carte), [{ ligne: 4 }, { ligne: 5 }, { supprimee: true }, ...[6, 7, 8, 9, 10, 11].map((ligne) => ({ ligne }))])
+})
+
 test('compte ÉGAL sans correspondance de rang (scission 1 → 2 + ligne vide voisine ôtée, diff git réel) → AMBIGU, jamais apparié 1:1', () => {
   const carte = carteDe('@@ -3,2 +3,2 @@\n-#### **Bounce** XII **Cold-blooded**\n-\n+#### **Bounce**\n+#### **Cold-blooded**\n')
   assert.deepEqual([3, 4].map((n) => carte(n)), Array(2).fill({ ambigue: true, candidates: [3, 4] }))

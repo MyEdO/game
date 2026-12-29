@@ -75,14 +75,14 @@ export function ventExige(spell: SpellDomainRef, env: MagicEnvironment, caster: 
     phenomene.seulsSesVents && occ.ventsDeMagie?.length && !occ.ventsDeMagie.some((v) => v === domaine) ? [occ.ventsDeMagie[0]] : [])[0] ?? null;
 }
 
-/** Le Sort `spell` au Domaine dont le prisme du lieu lui donne les conditions, le sien sans prisme. VDM 03 l.777-789 */
+/** Le Sort `spell` au Domaine dont le prisme du lieu lui donne les conditions, le sien sans prisme. VDM 03 l.775-787 */
 export function sousLePrisme<S extends SpellDomainRef>(spell: S, { refraction: r }: MagicEnvironment): S {
   if (!r) return spell;
   const recu = (id: string): string => (id === r.vers.id ? r.de.id : r.echange && id === r.de.id ? r.vers.id : id);
   return { ...spell, ...(spell.domain && { domain: { id: recu(spell.domain.id) } }), ...(spell.ventsDeMagie && { ventsDeMagie: spell.ventsDeMagie.map(recu) }) };
 }
 
-/** Les Vents dominants du lieu, son prisme compris. VDM 03 l.777-789 */
+/** Les Vents dominants du lieu, son prisme compris. VDM 03 l.775-787 */
 export const ventsDominants = ({ dominantWinds, refraction: r }: MagicEnvironment): readonly string[] | undefined =>
   dominantWinds?.flatMap((v) => (r && v === r.de.id ? (r.echange ? [r.vers.id] : [v, r.vers.id]) : r?.echange && v === r.vers.id ? [r.de.id] : [v]));
 

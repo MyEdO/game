@@ -2,7 +2,7 @@
 import { PAYSAGE_DU_SOIR } from '../../kit/decision';
 import { monterLeGabarit } from '../../kit/gabarits';
 import { esc } from '../../kit/kit';
-import { combatOuvert } from '../ecranDeCombat';
+import { combatOuvert } from '../combatALEcran';
 import { poserLesOptions } from '../pause';
 import { cadreDe, texteDeLaConsigne, type Cadre } from './cadre';
 import { dessinerLeCommerce } from './commerce';

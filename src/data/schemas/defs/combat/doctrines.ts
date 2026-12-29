@@ -63,8 +63,8 @@ const doc = document(
     codex: { keys: ['doctrines'] },
     edit: { dataset: 'doctrines' },
   },
-  // Une doctrine porte une seule provenance : la référence au livre ou la raison maison.
   {
+    exiges: ['maison'],
     provenanceExclusive: true,
     affinerDataset: (dataset) => dataset.superRefine((v, ctx) => {
       const ids = new Set((v as { id: string }[]).map((d) => d.id));

@@ -36,7 +36,7 @@ recopiée ni traduite (`user-doctrine-vo-fournit-la-donnee-mecanique-absente-de-
    (règle ci-dessous). Un sort qui n'existe qu'en VO ou sans GameOp reste hors du profil et va au ticket.
 6. **Récolte** : chaque profil dit si ses pièces se vendent et à quelle rareté (`rareteDeLaCreature`,
    `src/data/schemas/catalogue/porteurs.ts`), sinon le bestiaire est refusé au chargement.
-   - Ligne imprimée (ZI 13 l.319-385) : copie rareté, dangerosité et usages dans `harvest`.
+   - Ligne imprimée (ZI 13 l.317-383) : copie rareté, dangerosité et usages dans `harvest`.
    - Variante d'une espèce : pose son `genre` ; elle en prend la rareté et les Groupes.
    - Monstre nommé (`named`) : rien à saisir s'il a un `genre` qui se récolte, il est Unique ; sinon `harvest`
      à la rareté Unique.

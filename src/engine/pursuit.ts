@@ -25,7 +25,7 @@ import type { Combatant } from './types';
 /** Seuil d'évasion terrestre RAW : « Si la Distance atteint 10+, les poursuivants ont perdu leur proie » (l.94). */
 export const PURSUIT_ESCAPE_DISTANCE = 10;
 
-/** LDB 15 l.94 ; MDG 13 l.362, l.420 */
+/** LDB 15 l.94 ; MDG 13 l.361, l.419 */
 export type IssueDePoursuite = 'caught' | 'escaped' | 'abandon';
 
 /** Comment un combattant a rompu le combat : l'Avantage qu'il y a dépensé, son Esquive, ou sa Fuite, `sansCoup` quand son

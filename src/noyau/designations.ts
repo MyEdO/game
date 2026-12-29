@@ -183,7 +183,7 @@ export type IdDeChanson = string;
 export type IdDeFormeConjuree = string;
 /** Un choix de cibles déclaré par le sort en attente. */
 export type IdDeChoixDeCibles = string;
-/** Une option de l'effet racine `choix` du sort en attente (`optionsDuSortEnAttente`). VDM 09 l.311 */
+/** Une option de l'effet racine `choix` du sort en attente (`optionsDuSortEnAttente`). VDM 09 l.310 */
 export type IdDOptionDuSort = string;
 /** Un Domaine offert au sort en attente (`domainesEnAttente`). HEPG 35 l.29 */
 export type IdDeDomaineDuLancement = string;
@@ -197,7 +197,7 @@ export type IdDeChoixDePaie = string;
 export type IdDeCreatureADepecer = string;
 /** Le cavalier ou la monture que le choix `cibleDeMonture.cible` accepte (`idsDuCoupleMonte`, `targetingModes.ts`). */
 export type IdDuCoupleMonte = string;
-/** Une Activité en mer du catalogue (`seaActivitiesCatalog`, MDG 15 l.268). */
+/** Une Activité en mer du catalogue (`seaActivitiesCatalog`, MDG 15 l.267). */
 export type IdDActiviteEnMer = string;
 /** Une réponse VISIBLE du nœud de dialogue courant, par son `id` (`reponsesDuNoeud`, `dialogue.ts`). */
 export type IdDeReponseDeDialogue = string;
@@ -259,7 +259,7 @@ export type IdDeGesteOffert = string;
 /** Une rune capricieuse qui dort sur ce que porte ou sert un combattant (`runesDormantesDe`), par sa Qualité. DPG 33 l.60 */
 export type IdDeRuneDormante = string;
 /** Ce dont un combattant se remet (`seRemettre`) : un État du catalogue, ou un Critique de
- *  son véhicule, par sa clé (`Combatant.critEntriesSuffered`). MDG 13 l.692 */
+ *  son véhicule, par sa clé (`Combatant.critEntriesSuffered`). MDG 13 l.690 */
 export type IdDAffliction = string;
 /** Un acte de soin de l'infirmerie : un acte du corps, ou l'État que l'acte retire (`actesDeSoin`). */
 export type IdDActeDeSoin = HealMode;

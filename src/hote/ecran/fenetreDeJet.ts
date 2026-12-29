@@ -415,7 +415,7 @@ function ecartsDesPoursuivis(etat: Jeu, course: CourseEnPoints): Element[] {
   }));
 }
 
-/** Les étapes d'une manche de Poursuite en mer. MDG 13 l.376 */
+/** Les étapes d'une manche de Poursuite en mer. MDG 13 l.375 */
 const MANCHE_EN_MER: ReadonlySet<string> = new Set(['equipage-poursuite', 'mer-voile-du-poursuivant']);
 
 // Seule la distance publique est projetée. Les tests adverses restent ceux de la cascade.

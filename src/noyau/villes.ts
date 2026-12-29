@@ -69,7 +69,7 @@ export const recettes = (s: VilleEnJeu, lieu: IdDeLieu, impot: NiveauDImpot = 'o
 export const impotLeve = (s: VilleEnJeu, lieu: IdDeLieu, impot: NiveauDImpot = 'ordinaire', jours?: number): number =>
   Math.round((recettes(s, lieu, impot, jours) * paysDuLieu(s, lieu).habitants) / 100);
 
-/** Les ouvriers qu'emploie aux rues la ville `lieu` : aucun, si elle les a laissées (`rues`). PUR. MCLB 02 l.2304 */
+/** Les ouvriers qu'emploie aux rues la ville `lieu` : aucun, si elle les a laissées (`rues`). PUR. MCLB 02 l.2303 */
 export const ouvriersDe = (s: VilleEnJeu, lieu: IdDeLieu, rues: SoinDesRues = 'tenues'): number =>
   (rues === 'laissees' ? 0 : ouvriersDesRues(habitantsDe(s, lieu), regle('habitants-par-ouvrier-des-rues', catalogueDu(s))));
 

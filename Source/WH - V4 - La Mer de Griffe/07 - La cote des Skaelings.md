@@ -268,39 +268,39 @@ Quand ils créent des Personnages, les Joueurs et le MJ doivent prendre en compt
 
 #### TABLEAU DES CLASSES ET DES CARRIÈRES NORSES
 
-| Classe     | Carrière            | Résultat du d100 |  |
-|------------|---------------------|------------------|--|
-|            | Agitateur           | 01-02            |  |
-|            | Artisan             | 03-06            |  |
-| CITADINS   | Marchand            | 07-08            |  |
-|            | Mendiant            | 09-10            |  |
-|            | Ratier              | 11               |  |
-|            | Marin               | 12-19            |  |
-|            | Naufrageur          | 20-24            |  |
-| CÔTIERS    | Nautonier           | 25-27            |  |
-|            | Ratisseur de plages | 28-29            |  |
-|            | Artiste             | 30               |  |
-|            | Conseiller          | 31-33            |  |
-| COURTISANS | Noble               | 34               |  |
-|            | Serviteur           | 35-41            |  |
-|            | Cavalier            | 42-44            |  |
-|            | Gladiateur          | 45-48            |  |
-| GUERRIERS  | Soldat              | 49-56            |  |
-|            | Spadassin           | 57-59            |  |
-|            | Colporteur          | 60-62            |  |
-| ITINÉRANTS | Messager            | 63               |  |
-|            | Saltimbanque        | 64-65            |  |
-|            | Érudit              | 66-67            |  |
-| LETTRÉS    | Nonne               | 68-69            |  |
-|            | Charlatan           | 70-71            |  |
-|            | Hors-la-loi         | 72-74            |  |
-| ROUBLARDS  | Sorcier dissident   | 75-77            |  |
-|            | Voleur              | 78-81            |  |
-|            | Chasseur            | 82-85            |  |
-|            | Éclaireur           | 86-88            |  |
-| RURAUX     | Herboriste          | 89-91            |  |
-|            | Mystique            | 92-94            |  |
-|            | Villageois          | 95-00            |  |
+| Classe     | Carrière            | Résultat du d100 |
+|------------|---------------------|------------------|
+|            | Agitateur           | 01-02            |
+|            | Artisan             | 03-06            |
+| CITADINS   | Marchand            | 07-08            |
+|            | Mendiant            | 09-10            |
+|            | Ratier              | 11               |
+|            | Marin               | 12-19            |
+|            | Naufrageur          | 20-24            |
+| CÔTIERS    | Nautonier           | 25-27            |
+|            | Ratisseur de plages | 28-29            |
+|            | Artiste             | 30               |
+|            | Conseiller          | 31-33            |
+| COURTISANS | Noble               | 34               |
+|            | Serviteur           | 35-41            |
+|            | Cavalier            | 42-44            |
+|            | Gladiateur          | 45-48            |
+| GUERRIERS  | Soldat              | 49-56            |
+|            | Spadassin           | 57-59            |
+|            | Colporteur          | 60-62            |
+| ITINÉRANTS | Messager            | 63               |
+|            | Saltimbanque        | 64-65            |
+|            | Érudit              | 66-67            |
+| LETTRÉS    | Nonne               | 68-69            |
+|            | Charlatan           | 70-71            |
+|            | Hors-la-loi         | 72-74            |
+| ROUBLARDS  | Sorcier dissident   | 75-77            |
+|            | Voleur              | 78-81            |
+|            | Chasseur            | 82-85            |
+|            | Éclaireur           | 86-88            |
+| RURAUX     | Herboriste          | 89-91            |
+|            | Mystique            | 92-94            |
+|            | Villageois          | 95-00            |
 
 #### CONSEILS SUR LES COMPÉTENCES, LES TALENTS ET LES POSSESSIONS DES NORSES
 

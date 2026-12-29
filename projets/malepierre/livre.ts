@@ -1,7 +1,7 @@
 /** LA COMPOSITION DU PROJET MALEPIERRE (MyEdO/game#5215) : ce que la campagne ajoute à la base (`livre`) et ce qu'elle en change
  *  (`modifications`), tout en donnée (`composition.json`) : la table des ruines et ses fouilles, les factions et leurs relations,
  *  les francs-tireurs, les plans des recrues, la garde-robe et le cours de la malepierre.
- *  LDB 10 l.109 ; LDB 19 l.51 ; LDB 59 l.54 ; LDB 75 l.5 ; CRB 018 l.1605 ; CRB 043 l.35 ; CRB 101 l.13 ; ACE 05 l.1712, l.1714 ;
+ *  LDB 10 l.109 ; LDB 19 l.51 ; LDB 59 l.54 ; LDB 75 l.5 ; CRB 018 l.1605 ; CRB 043 l.35 ; CRB 101 l.13 ; ACE 05 l.1710, l.1712 ;
  *  LRCC 14 l.5 ; HOW 05 l.7 ; DSLF 027 l.58 ; Lustria 84 l.44 ; Lustria 85 l.31 ; valeurs d'adaptation MyEdO/game#5215 */
 import type { JeuOuvert } from '../../src/hote/partie';
 import composition from './composition.json';

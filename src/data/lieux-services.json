@@ -15,28 +15,32 @@
         "id": "commune",
         "source": {
           "book": "livre-de-base",
-          "page": 302
+          "page": 302,
+          "note": "LDB 66 l.26"
         }
       },
       {
         "id": "chambre",
         "source": {
           "book": "livre-de-base",
-          "page": 302
+          "page": 302,
+          "note": "LDB 66 l.28"
         }
       },
       {
         "id": "grande",
         "source": {
           "book": "livre-de-base",
-          "page": 302
+          "page": 302,
+          "note": "LDB 66 l.28"
         }
       },
       {
         "id": "repas",
         "source": {
           "book": "livre-de-base",
-          "page": 302
+          "page": 302,
+          "note": "LDB 66 l.16"
         }
       }
     ],
@@ -1056,6 +1060,11 @@
     "label": "Caserne",
     "icon": "objet/bouclier",
     "nourritLesSiens": true,
+    "source": {
+      "book": "livre-de-base",
+      "page": 289,
+      "note": "LDB 57 l.36"
+    },
     "maison": "MyEdO/game#7616 : le livre ne dit pas qui nourrit une garnison. Son seigneur : ses soldats y ont le gîte et le couvert sans payer.",
     "construction": {
       "price": {
@@ -1152,7 +1161,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre",
         "page": 133,
-        "note": "EDO 10 l.458 ; MCLB 02 l.1683"
+        "note": "EDO 10 l.458 ; MCLB 02 l.1682"
       },
       "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
     }
@@ -1550,6 +1559,11 @@
     "label": "Camp de l’armée",
     "icon": "repos/campement",
     "nourritLesSiens": true,
+    "source": {
+      "book": "livre-de-base",
+      "page": 289,
+      "note": "LDB 57 l.36"
+    },
     "maison": "MyEdO/game#7616 : le livre ne dit pas qui nourrit une garnison. Son seigneur : ses soldats y ont le gîte et le couvert sans payer."
   },
   {
@@ -1558,6 +1572,11 @@
     "label": "Campement",
     "icon": "repos/campement",
     "nourritLesSiens": true,
+    "source": {
+      "book": "livre-de-base",
+      "page": 289,
+      "note": "LDB 57 l.36"
+    },
     "maison": "MyEdO/game#7616 : le gîte d’une tribu, d’une harde ou d’une bande hors des lieux habités, qui loge et nourrit les siens de ce qu’elle chasse et pille alentour."
   },
   {
@@ -11435,7 +11454,7 @@
     "source": {
       "book": "middenheim",
       "page": 77,
-      "note": "MCLB 02 l.1457"
+      "note": "MCLB 02 l.1456"
     },
     "construction": {
       "price": {
@@ -11460,7 +11479,7 @@
       "source": {
         "book": "middenheim",
         "page": 77,
-        "note": "MCLB 02 l.1457"
+        "note": "MCLB 02 l.1456"
       },
       "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
     }
@@ -11473,7 +11492,7 @@
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 119,
-      "note": "ACE 05 l.1836"
+      "note": "ACE 05 l.1834"
     },
     "construction": {
       "price": {
@@ -11499,7 +11518,7 @@
       "source": {
         "book": "altdorf-couronne-de-l-empire",
         "page": 119,
-        "note": "ACE 05 l.1836"
+        "note": "ACE 05 l.1834"
       },
       "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
     }
@@ -11512,7 +11531,7 @@
     "source": {
       "book": "middenheim",
       "page": 107,
-      "note": "MCLB 02 l.2445"
+      "note": "MCLB 02 l.2444"
     },
     "construction": {
       "price": {
@@ -11537,7 +11556,7 @@
       "source": {
         "book": "middenheim",
         "page": 107,
-        "note": "MCLB 02 l.2445"
+        "note": "MCLB 02 l.2444"
       },
       "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
     }
@@ -11550,7 +11569,7 @@
     "source": {
       "book": "middenheim",
       "page": 93,
-      "note": "MCLB 02 l.1937"
+      "note": "MCLB 02 l.1936"
     },
     "construction": {
       "price": {
@@ -11574,7 +11593,7 @@
       "source": {
         "book": "middenheim",
         "page": 93,
-        "note": "MCLB 02 l.1937"
+        "note": "MCLB 02 l.1936"
       },
       "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
     }
@@ -11663,7 +11682,7 @@
     "source": {
       "book": "middenheim",
       "page": 88,
-      "note": "MCLB 02 l.1806"
+      "note": "MCLB 02 l.1805"
     },
     "construction": {
       "price": {
@@ -11681,7 +11700,7 @@
       "source": {
         "book": "middenheim",
         "page": 88,
-        "note": "MCLB 02 l.1806"
+        "note": "MCLB 02 l.1805"
       },
       "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
     }
@@ -11724,7 +11743,7 @@
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 52,
-      "note": "ACE 04 l.301"
+      "note": "ACE 04 l.300"
     },
     "construction": {
       "price": {
@@ -11743,7 +11762,7 @@
       "source": {
         "book": "altdorf-couronne-de-l-empire",
         "page": 52,
-        "note": "ACE 04 l.301"
+        "note": "ACE 04 l.300"
       },
       "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
     }
@@ -11787,7 +11806,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 137,
-      "note": "EDO 10 l.562 ; ACE 04 l.249"
+      "note": "EDO 10 l.562 ; ACE 04 l.248"
     },
     "construction": {
       "price": {
@@ -11804,7 +11823,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre",
         "page": 137,
-        "note": "EDO 10 l.562 ; ACE 04 l.249"
+        "note": "EDO 10 l.562 ; ACE 04 l.248"
       },
       "maison": "Le livre n’en donne ni le prix ni l’effet à un siège : valeurs d’adaptation."
     }
@@ -11817,7 +11836,7 @@
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 51,
-      "note": "ACE 04 l.256"
+      "note": "ACE 04 l.255"
     },
     "construction": {
       "price": {
@@ -11834,7 +11853,7 @@
       "source": {
         "book": "altdorf-couronne-de-l-empire",
         "page": 51,
-        "note": "ACE 04 l.256"
+        "note": "ACE 04 l.255"
       },
       "maison": "Le livre n’en donne ni le prix ni l’effet à un siège : valeurs d’adaptation."
     }

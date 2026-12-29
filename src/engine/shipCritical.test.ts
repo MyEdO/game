@@ -76,7 +76,7 @@ describe('lireCritiqueDeNavire (MDG 13) — code générique sur critiques-de-co
     expect(boom.critique.rangee.id).toBe('explosion-du-depot-de-munitions');
     expect(boom.ops).toEqual([{ op: 'condition', id: { id: 'en-flammes-navire' }, value: 3, emplacement: { id: 'cargaison' } }]);
     const demandes = (engin?: string) => demandesDuCritique(boom, { ...ship(), postes: engin ? [hydratePoste({ engin: { id: engin } }, 'piece', catalogueDuProcessus())] : [] }, undefined, { idNeuf: idsDeTest, auteurId: null }).map((d) => d.spec);
-    expect([demandes('canon-petit'), demandes('baliste'), demandes()], 'MDG 13 l.702 : 1d10 Critiques de Coque quand le navire a des canons').toEqual([[{ n: 1, sides: 10 }], [], []]);
+    expect([demandes('canon-petit'), demandes('baliste'), demandes()], 'MDG 13 l.700 : 1d10 Critiques de Coque quand le navire a des canons').toEqual([[{ n: 1, sides: 10 }], [], []]);
   });
 
   it('Gréement 10 → Mât brisé, Éclats 10 (rendu pour l’équipage, pas appliqué au navire)', () => {
@@ -90,14 +90,14 @@ describe('lireCritiqueDeNavire (MDG 13) — code générique sur critiques-de-co
   it.each([
     [2, -1, 1, -1], [3, 0, 0.5, -1], [4, -2, 1, -1],
     [7, 0, 0, 0], [9, 0, 0, 0], [10, 0, 0, 0],
-  ])('gréement %i : Mouvement et DR des Tests de Voile (MDG 13 l.710-718)', (jet, mMod, facteur, dr) => {
+  ])('gréement %i : Mouvement et DR des Tests de Voile (MDG 13 l.708-716)', (jet, mMod, facteur, dr) => {
     const cle = critiqueLu('navire', 'greement', jet).critique.rangee.id;
     expect(avarieDesVoiles([cle])).toMatchObject({ mMod, facteur, bloque: facteur === 0 });
     expect(drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, { id: 'voile' })).toBe(dr);
     expect(drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, { id: 'ramer' })).toBe(0);
   });
 
-  it('la Quille déchiquetée retire 1 DR à tous les Tests de Navigation, à la voile comme aux rames (MDG 13 l.736)', () => {
+  it('la Quille déchiquetée retire 1 DR à tous les Tests de Navigation, à la voile comme aux rames (MDG 13 l.734)', () => {
     const cle = critiqueLu('navire', 'coque', 6).critique.rangee.id;
     expect(cle).toBe('quille-dechiquetee');
     expect([drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, { id: 'voile' }), drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, { id: 'ramer' })]).toEqual([-1, -1]);
@@ -140,7 +140,7 @@ describe('lireCritiqueDeNavire (MDG 13) — code générique sur critiques-de-co
     expect(avarieDesVoiles(coque.critEntriesSuffered)).toMatchObject({ bloque: false, facteur: 0.25 });
   });
 
-  it('la Voie d’eau d’un Critique de coque a pour source l’attaquant : MDG 13 l.664 ; #5347', () => {
+  it('la Voie d’eau d’un Critique de coque a pour source l’attaquant : MDG 13 l.662 ; #5347', () => {
     const coque = ship();
     const critique: ShipCriticalResolved = {
       critique: { localisation: 'coque', rangee: { category: 'rangeesDeCritiqueDeCoque', id: 'coque-abimee' } },

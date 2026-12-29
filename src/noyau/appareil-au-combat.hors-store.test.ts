@@ -514,7 +514,7 @@ describe('la mêlée contre un appareil', () => {
     expect(frapper(heros().id, 94)).toMatchObject({ hit: true, attackerDetail: { success: false } });
   });
 
-  it.each(['charrette', 'cogue'])('%s garde sa règle : aucune ligne, l’attaque ratée touche d’office, à 0 DR (EDOC 07 l.314 ; MDG 13 l.612)', (vehicule) => {
+  it.each(['charrette', 'cogue'])('%s garde sa règle : aucune ligne, l’attaque ratée touche d’office, à 0 DR (EDOC 07 l.314 ; MDG 13 l.610)', (vehicule) => {
     auPied(vehicule);
     expect(frapper(heros().id, 11)!.attackerDetail!.modsDR ?? []).not.toContainEqual(immobile);
     auPied(vehicule);

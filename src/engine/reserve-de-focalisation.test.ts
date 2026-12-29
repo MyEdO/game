@@ -149,7 +149,7 @@ describe('Maladresse de Focalisation : LDB 46 l.140 ; VDM 02 l.149 sous option',
     expect(tableDeMaladresseDeFocalisation(VDM)).toBe('mineure');
   });
 
-  it('Domaine à dizaines en mer : la Maladresse s’élargit aussi aux résultats finissant par 0, sous l’option (MDG 02 l.180)', () => {
+  it('Domaine à dizaines en mer : la Maladresse s’élargit aussi aux résultats finissant par 0, sous l’option (MDG 02 l.179)', () => {
     const domaine = { ...DOMAINE_A, id: 'domaine-de-mer-de-test', seaModifier: { critFumbleOnTens: true as const } };
     const livre = livreDe(VDM);
     const enMer = catalogueDeTest({ ...livre, 'domains.json': [...(livre['domains.json'] ?? []), domaine] });

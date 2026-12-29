@@ -273,7 +273,7 @@ export const REGLAGE_DU_TOUR: ReglageDuTour = {
   ],
 };
 
-/** Les semaines entières du 6 Pflugzeit à Mittherbst. EDO 12 l.155 */
+/** Les semaines entières du 6 Pflugzeit à Mittherbst. EDO 12 l.154 */
 const SEMAINES_DE_LA_CAMPAGNE = 24;
 
 /** L'ouverture de la campagne, celle du paquet : au plateau du bourg, le drapeau de Mittherbst daté ; à celui de la Fosse,
@@ -287,7 +287,7 @@ function ouverture(): FlowDeScene {
     { type: 'delayedEffect' as const, afterDays: (i + 1) * JOURS_PAR_SEMAINE, flow: attitude })))] };
 }
 
-/** Les jours du début du calendrier de campagne (`campaignStart`) au 6 Pflugzeit 2512. EDO 12 l.60-203 */
+/** Les jours du début du calendrier de campagne (`campaignStart`) au 6 Pflugzeit 2512. EDO 12 l.60-202 */
 const JOURS_AVANT_L_OUVERTURE = 7;
 
 /** Le début de la campagne : le 6 Pflugzeit 2512, son ouverture (`ouverture`), et l'offre où une bande recrute les siens

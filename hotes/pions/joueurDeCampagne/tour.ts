@@ -25,7 +25,8 @@ import { AUTO_SLOT, HALTE_SLOT, ecrireLaSauvegarde, lireLaSauvegarde } from '../
 import { jouerSansLeJoueur, preparerLaSemaine } from '../../../src/hote/semaine';
 import { estUnVoyage } from '../../../src/hote/bilanDeLaRoute';
 import { semaineNeuve } from '../../../src/hote/bilanDeLaSemaine';
-import { combatOuvert, ouvrirLeCombat } from '../ecranDeCombat';
+import { combatOuvert } from '../combatALEcran';
+import { ouvrirLeCombat } from '../ecranDeCombat';
 import { musiqueDeLaTable } from '../../../src/hote/musique';
 import { musique } from '../musique';
 import { apresLaPeinture, dessinsDeLaPage } from '../page';

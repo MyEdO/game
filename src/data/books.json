@@ -233,6 +233,17 @@
     "folder": "Cadre de campagne"
   },
   {
+    "id": "blood-and-bramble",
+    "type": "books",
+    "label": "Blood and Bramble",
+    "abbr": "BAB",
+    "langue": "VO",
+    "folder": "Livre de Règle",
+    "titresCites": [
+      "Blood and Bramble"
+    ]
+  },
+  {
     "id": "tribes-and-tribulations",
     "type": "books",
     "label": "Tribes and Tribulations",

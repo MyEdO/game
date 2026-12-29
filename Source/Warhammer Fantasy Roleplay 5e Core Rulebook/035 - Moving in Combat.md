@@ -24,7 +24,7 @@ The **Movement Table** shows how many yards you can normally move in a single Tu
 | 9        | 18           | 36          |
 | 10       | 20           | 40          |
 
-# **ENGAGED**
+### **ENGAGED**
 
 When you make or are the target of a Melee Attack, you become Engaged with your opponent. This represents two combatants locked in close combat.
 
@@ -32,15 +32,15 @@ If neither of you attacks the other for a full Round, you are no longer Engaged.
 
 If an Engaged opponent uses their Move and Action to flee, attempting to catch them may trigger a Pursuit (page 158).
 
-#### **Sprinting**
+### **Sprinting**
 
 On your Turn, you can use your Action to sprint. This requires an **Average (+2 SL) Athletics** Test, and the distance covered is in addition to your Move this round. You sprint your Run movement + SL in yards (see the **Movement Table** for your Run movement). So, a character with Move 4 who rolled -2 SL would sprint an additional 14 yards (16-2=14).
 
-#### **Charging**
+### **Charging**
 
 If you are not already Engaged, you may use your Movement to Charge. If you do, your Action must be a Melee Test. If your target was at least your Movement in yards away before you Charged, but within your Run range (see the **Movement Table**), you also gain Momentum as you barrel into your opponent.
 
-## **Disengaging**
+### **Disengaging**
 
 If you are Engaged and wish to leave combat, you have two options.
 
@@ -50,7 +50,7 @@ If you do not have Momentum, you must use your Action to make a Dodge or Perform
 
 If you succeed, you are no longer Engaged and may move normally. Should you fail, your opponents gain Momentum and you remain Engaged.
 
-# **Fleeing**
+### **Fleeing**
 
 If you cannot escape otherwise, you may Flee as your Move. Fleeing is often involuntary, caused by *Terror* (page 184) or magic, or may be your only option if you cannot Disengage. You may Flee even if you are Surrounded, throwing yourself into your enemies' blades for the merest chance at escape.
 

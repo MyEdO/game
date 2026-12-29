@@ -82,7 +82,7 @@ const etat = (o: PartieAuGroupe) => o.partie.etat();
 const tranchees = (o: PartieAuGroupe) => faits(o, 'affaire-tranchee').map((f) => `${f.affaire.id}:${f.issue.id}:${f.par}`);
 
 describe('une ville sans joueur se gouverne', () => {
-  it('les rues entretenues se paient ; laissées, elles ne coûtent rien et fâchent les habitants (MCLB 02 l.2304)', () => {
+  it('les rues entretenues se paient ; laissées, elles ne coûtent rien et fâchent les habitants (MCLB 02 l.2303)', () => {
     const tenues = ville(CONSEIL, { caisse: 1e5 }), laissees = ville(CONSEIL, { caisse: 1e5, rues: 'laissees' });
     fermer(tenues, () => fermer(laissees, () => {
       tour(tenues);

@@ -2,8 +2,7 @@
  * UNE porte pour la validité d'une spécialisation (#3081) — `refusDeSpec` (`grammaire/ref.ts`). Un même
  * couple (entrée, spécialisation) reçoit le même verdict partout où une donnée le porte : la Compétence
  * au statbloc de `creatures.json`, au statbloc de scène, au profil de PNJ embarqué et à la fiche de héros ; le Talent aux
- * mêmes trois sites (`talentRefSchema`) et à la grammaire (`refOuSpec('talent')`). Le statbloc de
- * Talent admet aussi le texte d'instance d'un Talent sans catalogue (#1621).
+ * mêmes trois sites (`talentRefSchema`) et à la grammaire (`refOuSpec('talent')`).
  * `LDB 09 l.40` ; `LDB 08 l.140`.
  */
 import { describe, it, expect } from 'vitest';
@@ -56,12 +55,11 @@ describe('#3081 — une seule porte juge la spécialisation, ouverte, fermée ou
       expect(fautesSous(parse(ficheDeHerosSchema, { skills: [{ id: entree, spec, advances: 5 }] }), ['skills', 0]), 'fiche de héros').toHaveLength(attendu);
     });
 
-    it(`Talent « ${entree} » (${spec}) : le verdict de \`refusDeSpec\` à la grammaire, et aux statblocs avec le texte d’instance`, () => {
-      const refus = refusDeSpec('talent', entree, spec);
+    it(`Talent « ${entree} » (${spec}) : le verdict de \`refusDeSpec\` à la grammaire et aux statblocs`, () => {
+      const attendu = refusDeSpec('talent', entree, spec) === null ? 0 : 1;
       const ref = { id: entree, spec };
-      expect(fautesSous(parse(refOuSpec('talent'), ref), []), 'grammaire').toHaveLength(refus === null ? 0 : 1);
-      const auStatbloc = refus === null || refus === 'nonSpecialisable' ? 0 : 1;
-      for (const [site, fautes] of Object.entries(SITES)) expect(fautes('talents', ref), site).toHaveLength(auStatbloc);
+      expect(fautesSous(parse(refOuSpec('talent'), ref), []), 'grammaire').toHaveLength(attendu);
+      for (const [site, fautes] of Object.entries(SITES)) expect(fautes('talents', ref), site).toHaveLength(attendu);
     });
   }
 
@@ -70,10 +68,17 @@ describe('#3081 — une seule porte juge la spécialisation, ouverte, fermée ou
     expect([...new Set(verdicts)].sort()).toEqual(['horsCatalogue', 'libelle', 'nonSpecialisable', 'null', 'sentinelle']);
   });
 
-  it.each([
-    { id: 'magie-des-arcanes', spec: 'feu' },
-    { id: 'destinee', spec: 'Un pont brisé' },
-  ])('chaque statbloc refuse « Au choix » dans la référence de Talent $id', ({ id, spec }) => {
+  it('chaque statbloc et la fiche de héros prennent la prédiction du seul Talent qui prédit une mort (LDB 10 l.315)', () => {
+    const fiche = (ref: object) => fautesSous(parse(ficheDeHerosSchema, { talents: [ref] }), ['talents', 0]);
+    for (const [site, fautes] of [...Object.entries(SITES), ['fiche de héros', (_: 'talents', ref: object) => fiche(ref)] as const]) {
+      expect(fautes('talents', { id: 'destinee', prediction: 'Un pont brisé' }), site).toHaveLength(0);
+      expect(fautes('talents', { id: 'destinee', spec: 'Un pont brisé' }), site).toHaveLength(1);
+      expect(fautes('talents', { id: 'magie-des-arcanes', spec: 'feu', prediction: 'Un pont brisé' }).map((i) => i.path[i.path.length - 1]), site).toEqual(['prediction']);
+    }
+  });
+
+  it('chaque statbloc refuse « Au choix » dans la référence d’un Talent à spécialisation', () => {
+    const [id, spec] = ['magie-des-arcanes', 'feu'];
     for (const [site, fautes] of Object.entries(SITES)) {
       expect(fautes('talents', { id, spec }), site).toHaveLength(0);
       const issues = fautes('talents', { id, spec: SENTINELLE });
@@ -84,7 +89,7 @@ describe('#3081 — une seule porte juge la spécialisation, ouverte, fermée ou
     }
   });
 
-  it('un Talent inconnu porteur d’une spécialisation est refusé à chaque statbloc', () => {
-    for (const [site, fautes] of Object.entries(SITES)) expect(fautes('talents', { id: 'fixture-3081-inconnu', spec: CREEE }), site).toHaveLength(1);
+  it('un Talent inconnu porteur d’une spécialisation est refusé à chaque statbloc, à son identifiant', () => {
+    for (const [site, fautes] of Object.entries(SITES)) expect(fautes('talents', { id: 'fixture-3081-inconnu', spec: CREEE }).map((i) => i.path.join('.')), site).toContainEqual(expect.stringMatching(/\.id$/));
   });
 });

@@ -5,7 +5,7 @@
   "source": {
     "book": "zoo-imperial",
     "page": 99,
-    "note": "ZI 13 l.275-316, l.389-406"
+    "note": "ZI 13 l.275-314, l.387-404"
   },
   "piece": {
     "id": "pieces-de-creature"
@@ -93,7 +93,7 @@
     "mortelle": 16000
   },
   "provenanceDesSeuils": {
-    "maison": "Seuils calés sur les créatures dont le livre imprime la dangerosité (ZI 13 l.319-385)."
+    "maison": "Seuils calés sur les créatures dont le livre imprime la dangerosité (ZI 13 l.317-383)."
   },
   "evolution": {
     "nonConservees": [
@@ -163,6 +163,6 @@
     ]
   },
   "provenanceDeLaConservation": {
-    "maison": "ZI 13 l.393-395 : le livre cite le sel, la saumure ou l’alcool sans quantité ; une pinte de spiritueux conserve un point d’Encombrement de pièces. Les deux Tests sans Difficulté imprimée sont Intermédiaires."
+    "maison": "ZI 13 l.391-393 : le livre cite le sel, la saumure ou l’alcool sans quantité ; une pinte de spiritueux conserve un point d’Encombrement de pièces. Les deux Tests sans Difficulté imprimée sont Intermédiaires."
   }
 }

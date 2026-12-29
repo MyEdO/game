@@ -439,10 +439,10 @@ En plus des points que vous pouvez donner pour un bon jeu de rôle et des idées
 
 **Compétences :** Corps à corps (Bagarre) 65, Esquive 55 **Traits :** Amphibie, Armure 1, Corruption (Mineure), Mutation (Œil Gigantesque), 2 Tentacules +7, Vision nocturne
 
-|   | LES MUTANTS (BRONZE 0) |    |    |    |    |    |     |     |    |     |    |  |
-|---|------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|
-| M | CC                     | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-| 4 | 45                     | 35 | 41 | 31 | 44 | 31 | 32  | 33  | 40 | 27  | 14 |  |
+|   | LES MUTANTS (BRONZE 0) |    |    |    |    |    |     |     |    |     |    |
+|---|------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                     | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 45                     | 35 | 41 | 31 | 44 | 31 | 32  | 33  | 40 | 27  | 14 |
 
 **Compétences :** Corps à corps (Base) 55, Esquive 41, Natation 53
 
@@ -496,10 +496,10 @@ Liza porte une simple blouse et se déplace pieds nus. Elle aime beaucoup Elvyra
 
 ### **Les ravisseurs de la Grange rouge**
 
-|   | RAVISSEURS (3) - COUPE-JARRET HUMAIN (BRONZE 3)          |    |    |    |    |    |    |    |    |    |    |  |  |
-|---|----------------------------------------------------------|----|----|----|----|----|----|----|----|----|----|--|--|
-| M | CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc |    |    |    |    |    |    |    |    | B  |    |  |  |
-| 4 | 40                                                       | 30 | 40 | 35 | 35 | 35 | 30 | 25 | 30 | 25 | 13 |  |  |
+|   | RAVISSEURS (3) - COUPE-JARRET HUMAIN (BRONZE 3)          |    |    |    |    |    |    |    |    |    |    |
+|---|----------------------------------------------------------|----|----|----|----|----|----|----|----|----|----|
+| M | CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc |    |    |    |    |    |    |    |    | B  |    |
+| 4 | 40                                                       | 30 | 40 | 35 | 35 | 35 | 30 | 25 | 30 | 25 | 13 |
 
 **Compétences :** Calme 35, Corps à corps (Base 45, Bagarre 45), Discrétion (Urbaine) 40, Esquive 40, Évaluation 30, Intimidation 45, Résistance à l'alcool 40
 
@@ -536,10 +536,10 @@ Elvyra habite à Weissbruck depuis deux ans. Originaire d'Altdorf, elle a démé
 
 Tous les adeptes de la Main Pourpre portent un vêtement de cette couleur : tunique, cape, ceinture ou autre. Après trois ou quatre rencontres avec des adeptes, commencez à effectuer des Tests d'**Intelligence Intermédiaire (+0)** secrets pour que les aventuriers repèrent ces éléments de couleur pourpre. De plus, tous les adeptes ont un petit tatouage violet représentant une main ouverte quelque part sur le corps. Bien qu'ils disposent d'une variété de professions leur fournissant une couverture plausible, ils ont tous un certain nombre de Compétences en commun énumérées ci-dessous. Ils disposent également de toutes les Compétences hors combat cohérentes avec leur couverture et la situation dans laquelle ils se trouvent.
 
-|                                                               | ADEPTE DE LA MAIN POURPRE |    |    |    |    |    |    |    |    |    |    |  |  |  |
-|---------------------------------------------------------------|---------------------------|----|----|----|----|----|----|----|----|----|----|--|--|--|
-| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc |                           |    |    |    |    |    |    |    |    | B  |    |  |  |  |
-| 4                                                             | 30                        | 30 | 30 | 30 | 30 | 30 | 30 | 30 | 30 | 25 | 12 |  |  |  |
+|                                                               | ADEPTE DE LA MAIN POURPRE |    |    |    |    |    |    |    |    |    |    |
+|---------------------------------------------------------------|---------------------------|----|----|----|----|----|----|----|----|----|----|
+| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc |                           |    |    |    |    |    |    |    |    | B  |    |
+| 4                                                             | 30                        | 30 | 30 | 30 | 30 | 30 | 30 | 30 | 30 | 25 | 12 |
 
 **Compétences :** Signes secrets (Main Pourpre) 40, autres Compétences à la discrétion du MJ, selon la couverture.
 
@@ -553,9 +553,9 @@ Le bateau de patrouille fluviale a un équipage de d10+2 patrouilleurs fluviaux,
 
 #### CAPITAINE DE LA PATROUILLE FLUVIALE - ABORDEUR HUMAIN (ARGENT 4)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| 4 | 45 | 43 | 51 | 30 | 40 | 28 | 27  | 30  | 31 | 43  | 14 |  |  |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 45 | 43 | 51 | 30 | 40 | 28 | 27  | 30  | 31 | 43  | 14 |
 
 **Compétences :** Athlétisme 35, Calme 40, Charme 46, Commandement 55, Corps à corps (Base) 57, Esquive 39, Intimidation 61, Intuition 48, Marchandage 48, Natation 64, Perception 48, Projectiles (Poudre noire) 55, Ramer 61, Résistance 35, Savoir (Reikland 35, Voies Fluviales 41), Voile 42
 

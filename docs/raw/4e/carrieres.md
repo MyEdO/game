@@ -998,9 +998,9 @@ Le Devin lit le passé au contact d'une personne, d'un objet ou d'un lieu (capac
 **Interaction avec la Compétence Psychométrie** : les restrictions d'apprentissage de Psychométrie (nécessité d'entamer d'abord une Carrière donnée) ne s'appliquent PAS au Personnage dont la Carrière de départ est Devin :
 
 > « Ces limites ne s'appliquent pas aux Personnages dont la Carrière de départ est Devin. »
-> — VDM 03 l.611
+> — VDM 03 l.609
 
-**Sources RAW** : `VDM 03 l.236`, `l.238`, `l.259`, `l.267`, `l.277`, `l.287`, `l.569`
+**Sources RAW** : `VDM 03 l.236`, `l.238`, `l.259`, `l.267`, `l.277`, `l.287`, `l.567`
 **Voir aussi** : [Structure d'une Carrière](#structure-dune-carrière) · [Obtenir aléatoirement les nouvelles Carrières (VDM)](#obtenir-aléatoirement-les-nouvelles-carrières-vdm) · [`competences.md`](competences.md) (Psychométrie)
 
 ---

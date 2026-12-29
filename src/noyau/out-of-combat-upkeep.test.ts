@@ -471,7 +471,7 @@ describe.each([
   });
 });
 
-describe.each(['4e', '5e'] as const)('l’État que seule la Prière lève, au cœur %s (LDB 40 l.59, l.72 ; CRB 065 l.46, l.56)', (coeur) => {
+describe.each(['4e', '5e'] as const)('l’État que seule la Prière lève, au cœur %s (LDB 40 l.59, l.69 ; CRB 065 l.46, l.56)', (coeur) => {
   /** Un prêtre sous la rangée de Colère atteinte au dé naturel `de` et à `peche` Points de Péché, ses ops posées comme au tirage. */
   function frappe(de: number, peche = 0) {
     const c = mk();

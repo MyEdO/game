@@ -17,7 +17,7 @@ const D_UNE_AFFAIRE = { raison: 'une forme des affaires d’une ville : seul leu
 /** L'impôt par tête d'un lieu. EDOC 05 l.238-240 */
 export const niveauDImpotSchema = nommerNoeud(enumNomme({ bas: 'bas', ordinaire: 'ordinaire', haut: 'haut' }), { nom: 'impôt' });
 
-/** Ce que la ville fait de ses rues. MCLB 02 l.2304 */
+/** Ce que la ville fait de ses rues. MCLB 02 l.2303 */
 export const soinDesRuesSchema = nommerNoeud(enumNomme({ tenues: 'tenues', laissees: 'laissées à l’abandon' }), { nom: 'soin des rues' });
 
 /** Ce que la ville fait des cargaisons à ses portes : les fouiller à une table (`MapPlace.controle`), ou les laisser passer. EDOC 05 l.240 */

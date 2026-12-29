@@ -34,7 +34,7 @@ type TestDeNuit = Extract<Parameters<UpkeepDeferTest>[0], { difficulty: Difficul
 type DeDEntretien<S = Exclude<Parameters<UpkeepDeferTest>[0], TestDeNuit>> = S extends { kind: unknown } ? Pick<S, Extract<keyof S, 'kind' | 'tirage' | 'de' | 'pourcent'>> : never;
 
 /** Un Test de Résistance d'entretien DIFFÉRÉ, prêt à devenir une étape de cascade de nuit, ou un tirage de Localisation
- *  (`tirage`, MSRC 16 l.140 ; LDB 20 l.176). */
+ *  (`tirage`, MSRC 16 l.134 ; LDB 20 l.176). */
 export type DeferredUpkeepTest = {
   heroId: string;
   label: string;
@@ -70,7 +70,7 @@ export function testDEntretien(h: Combatant, d: number, spec: Parameters<UpkeepD
   if (spec.kind === 'echeance-de-jauge') return { ...commun, kind: spec.kind, de: spec.de };
   if (spec.kind === 'epreuve-de-maladie') return { ...commun, kind: spec.kind, tirage: spec.tirage };
   if (spec.kind === 'risque-de-maladie') return { ...commun, kind: spec.kind, pourcent: spec.pourcent };
-  // MSRC 16 l.140 ; LDB 20 l.176
+  // MSRC 16 l.134 ; LDB 20 l.176
   if (spec.tirage) return { ...commun, kind: spec.kind, tirage: spec.tirage };
   // Les modificateurs du producteur passent TELS QUELS : ce site ne re-classe rien (famille) et ne perd rien
   // (renvoi Codex) — il transporte.

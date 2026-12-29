@@ -14,7 +14,7 @@ import { entreeDeJalon } from '../../engine/journal';
 import { patchSea, tell, meteoDuJour } from './journal';
 import { mDeCroisiere } from './croisiere';
 
-/** Le Détroit de la route de `trajet`, à défaut celui en cours, que nul n'a apaisé aujourd'hui, et le sens de son courant le long du trajet. MDG 13 l.501-511 */
+/** Le Détroit de la route de `trajet`, à défaut celui en cours, que nul n'a apaisé aujourd'hui, et le sens de son courant le long du trajet. MDG 13 l.499-509 */
 export function detroitTraverse(get: Get, trajet?: TravelPlan): { def: StraitDef; sens: -1 | 0 | 1 } | undefined {
   const { travelPlan, worldMap, catalogue } = get();
   const plan = trajet ?? travelPlan;
@@ -23,13 +23,13 @@ export function detroitTraverse(get: Get, trajet?: TravelPlan): { def: StraitDef
   return { def: garanti(findStrait(detroit.id, catalogue), detroit.id, 'Détroit'), sens: DRIFT_ALONG_ROUTE[windAspect(plan.sea.heading, directionOpposee(courantDuDetroit))] };
 }
 
-/** Les milles qu'un jour de courant du Détroit donne (> 0) ou prend au trajet. MDG 13 l.507 */
+/** Les milles qu'un jour de courant du Détroit donne (> 0) ou prend au trajet. MDG 13 l.505 */
 export const millesDuCourant = (get: Get, trajet?: TravelPlan): number => {
   const detroit = detroitTraverse(get, trajet);
   return detroit ? detroit.sens * Math.round(seaMilesPerDay(detroit.def.m, true, 0, get().catalogue)) : 0;
 };
 
-/** Le courant du Détroit entraîne le navire au M du Détroit, une fois par jour, avant sa Progression. MDG 13 l.507 */
+/** Le courant du Détroit entraîne le navire au M du Détroit, une fois par jour, avant sa Progression. MDG 13 l.505 */
 export function entrainerDansLeDetroit(get: Get, set: Set): void {
   const { travelPlan: plan } = get();
   const detroit = detroitTraverse(get);
@@ -41,17 +41,17 @@ export function entrainerDansLeDetroit(get: Get, set: Set): void {
   tell(get, set, [entreeDeJalon({ flux: 'detroit', moment: 'courant', detroit: { id: def.id, nom: def.label }, milles: Math.round(kmDone - plan.kmDone) })]);
 }
 
-/** Ce que le Détroit traversé retire à un Test de Navigation. MDG 13 l.509-511 */
+/** Ce que le Détroit traversé retire à un Test de Navigation. MDG 13 l.507-509 */
 export const drDuDetroit = (get: Get): LigneDeDR[] => {
   const def = detroitTraverse(get)?.def;
   return def ? [{ label: dataLabel(def.label), famille: 'jet', dr: def.navDR, ref: RULE_REF['echouer-en-mer'] }] : [];
 };
 
-/** Sens de la dérive sous le vent le long du trajet, par vent relatif (MDG 13 l.262-270, l.294). */
+/** Sens de la dérive sous le vent le long du trajet, par vent relatif (MDG 13 l.261-269, l.293). */
 const DRIFT_ALONG_ROUTE: Record<WindAspect, -1 | 0 | 1> = { arriere: 1, lateral: 0, face: -1 };
 
 /** Pose aussi la cause `affale` du jour, qui l'emporte sur `avaries` quand les deux tombent le même jour : la dérive fait
- *  les milles du jour. MDG 13 l.262-270, l.294 */
+ *  les milles du jour. MDG 13 l.261-269, l.293 */
 export function poserLaDeriveSousLeVent(get: Get, set: Set): void {
   const plan = get().travelPlan!;
   const sea = plan.sea!;

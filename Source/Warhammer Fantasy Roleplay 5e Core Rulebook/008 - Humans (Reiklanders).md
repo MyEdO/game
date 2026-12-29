@@ -8,7 +8,7 @@ Like all humans, Reiklanders live shorter lives than the elder species, but make
 
 Human civilisations have existed in distant lands for thousands of years, but the Empire's people trace their ancestry to tribes that migrated to the Old World after the disastrous war between the elves and dwarfs. The Unberogen tribe settled the Reikland, and their greatest son, Sigmar, united the tribes to found the Empire. His coronation marks year one of the Imperial Calendar, and he is said to have ascended to godhood 50 years later. Today, temples and shrines to Sigmar stand in every settlement, and most Reiklanders are devout believers in his message of unity.
 
-# **Opinions**
+## **Opinions**
 
 **On Dwarfs…**
 
@@ -34,13 +34,13 @@ Human civilisations have existed in distant lands for thousands of years, but th
 
 — Jacob Stackeldorf, Professor of Altdorf University
 
-#### <span id="page-26-0" data-folio="27"></span>**Names**
+### <span id="page-26-0" data-folio="27"></span>**Names**
 
 **Forenames:** Adhemar, Anders, Artur, Beatrijs, Clementia, Detlev, Erika, Frauke, Frederich, Gerner, Gertraud, Haletha, Heinrich, Helga, Henryk, Irmina, Jehanne, Karl, Kruger, Lorelay, Marieke, Sebastien, Sigfreda, Talther, Talunda, Ulrich, Ulrika, Viola, Walther, Werther, Willelma, Wilryn, Xaver
 
 **Surnames:** Augenlos (One Eye), Bauer (Farmer), Dunn (Very Thin), Fleischer (Butcher), Lang (Tall), Laut (Loud Voice), Meyer (Steward), Müller (Miller), Schmidt (Smith), Schuster (Cobbler), Stark (Strong)
 
-#### **Human Physical Characteristics**
+### **Human Physical Characteristics**
 
 **Age:** 14+2d10
 
@@ -50,15 +50,15 @@ Human civilisations have existed in distant lands for thousands of years, but th
 
 **Hair colour:** White Blond, Golden Blond, Red Blond, Golden Brown, Light Brown, Dark Brown, Black, Auburn, Red, Grey
 
-#### **Fluent Languages**
+### **Fluent Languages**
 
 Take six Advances (+30) in the Language (Reikspiel) Skill.
 
-#### **Starting Skills**
+### **Starting Skills**
 
 Add one Advance (+5) to any five of the following Skills: Animal Care, Charm, Cool, Evaluate, Gossip, Haggle, Language (Bretonnian), Language (Wastelander), Leadership, Lore (Reikland), Melee (Basic), Ranged (Bow)
 
-#### **Starting Talents**
+### **Starting Talents**
 
 *Doomed* and 4 Random Talents
 
@@ -66,10 +66,10 @@ Add one Advance (+5) to any five of the following Skills: Animal Care, Charm, Co
 
 Humans are destined to play a role in shaping events, and start with 4 Fate.
 
-#### **Fortune**
+### **Fortune**
 
 Humans are smiled upon by Ranald. They start with 3 Fortune.
 
-#### **Movement**
+### **Movement**
 
 Humans are neither fast nor slow, and have a Movement rating of 4.

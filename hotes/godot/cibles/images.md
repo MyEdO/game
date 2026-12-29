@@ -208,7 +208,7 @@ bandeau du jet de combat, douze sur les socles du voyage et de l'interlude. Ce q
 ## Commerce (2026-11-17)
 
 Cible écrite suivie : `ecrites/lieu.md` (halle, port, Marchandage dans le bandeau de jet du combat), sous les règles
-de design du 2026-11-16. Ce qui se joue vient des livres : MSRC 13, MDG 15 l.321-436, LDB 59 l.43.
+de design du 2026-11-16. Ce qui se joue vient des livres : MSRC 13, MDG 15 l.320-435, LDB 59 l.43.
 
 | État | Intention | Choix à valider |
 |---|---|---|

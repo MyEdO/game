@@ -190,7 +190,7 @@ describe('compendium', () => {
     const mutations = [
       { id: 'mutation-3915-originale', label: 'Mutation originale' },
       { id: 'mutation-3915-choisie', label: 'Mutation choisie' },
-    ].map((m) => ({ ...m, type: 'mutations' as const, maison: 'Mutation de test', desc: 'Mutation de test.', kind: 'physique' as const }));
+    ].map((m) => ({ ...m, type: 'mutations' as const, source: { book: 'livre-de-base', page: 184 }, desc: 'Mutation de test.', kind: 'physique' as const }));
     setDataset('mutations', [...datasetArray('mutations'), ...mutations]);
     const bornes = { min: 1, max: 6 };
     const originale = { id: mutations[0].id, ...bornes };
@@ -198,7 +198,7 @@ describe('compendium', () => {
       id: 'table-de-corruption-3915',
       type: 'mutationTables' as const,
       label: 'Table de test',
-      maison: 'Table de test',
+      source: { book: 'livre-de-base', page: 183 },
       die: { n: 1, sides: 6 },
       entries: [jugerSousCatalogue(catalogueDuProcessus(), () => rangee.parse(originale))],
     };
@@ -314,7 +314,7 @@ describe('compendium', () => {
       expect(entreeDe('groups', GROUPE, servi()), 'rien ne se sert avant l’issue').toBeUndefined();
       compendium({ compendium: { geste: 'enregistrement', reussi: true } });
       const dieu = creer(compendium, 'gods', DIEU, 'Dieu du Compendium', (z) => {
-        compendium({ type: 'valeur', args: ['gods', ['maison'], 'Dieu de fixture.'] });
+        compendium({ type: 'valeur', args: ['gods', ['source', 'page'], 216] });
         compendium(boutonDe(z, `valeur/associatedSkills/ajouter/${JSON.stringify('savoir')}`).jeu);
         return compendium(boutonDe(z, `valeur/grantGroups/ajouter/${JSON.stringify(GROUPE)}`).jeu).zones;
       });

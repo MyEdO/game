@@ -8,11 +8,11 @@ Depuis sa création, le Grand Hospice a accueilli d'innombrables patients de tou
 
 Erzbet est un personnage inquiétant : décharnée, les cheveux emmêlés et les vêtements sales, elle passe son temps recroquevillée au pied d'un mur ou sur un banc de la cour, les yeux dans le vague. Elle semble à peine remarquer le monde qui l'entoure et ignore toute tentative de communication. Toutefois, si on la traite avec douceur, on peut la conduire d'un endroit à un autre ou lui donner un peu à manger et à boire.
 
-| ERZBET WEGENER — PATIENT (BRONZE 0) |    |    |    |    |    |    |     |     |    |     |    |  |
-|-------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|--|
-| M                                   | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-| 4                                   | 10 | 10 | 43 | 46 | 10 | 10 | 10  | 10  | 10 | 10  | 13 |  |
-| 4                                   | 65 | 67 | 43 | 46 | 63 | 66 | 64  | 52  | 50 | 55  | 17 |  |
+| ERZBET WEGENER — PATIENT (BRONZE 0) |    |    |    |    |    |    |     |     |    |     |    |
+|-------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| M                                   | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4                                   | 10 | 10 | 43 | 46 | 10 | 10 | 10  | 10  | 10 | 10  | 13 |
+| 4                                   | 65 | 67 | 43 | 46 | 63 | 66 | 64  | 52  | 50 | 55  | 17 |
 
 La première ligne de statistiques reflète l'état actuel d'Erzbet. Si elle venait à être guérie, il faudrait utiliser les statistiques de la seconde ligne.
 
@@ -49,9 +49,9 @@ Il rappelle aux patients catatoniques qu'ils ne lui ont toujours pas donné le r
 
 #### ADALMANN VON HOPFBERG — NOBLE SEIGNEUR (OR 7)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|
-| 4 | 49 | 32 | 28 | 32 | 39 | 43 | 52  | 55  | 54 | 62  | 13 |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 49 | 32 | 28 | 32 | 39 | 43 | 52  | 55  | 54 | 62  | 13 |
 
 **Compétences :** Calme 59, Charme 77, Commandement 82, Corps à corps (Base 54, Escrime 69), Divertissement (Chant) 67, Langue (Estalien 65, Norse 70), Natation 33\*, Orientation 44, Pari 75, Perception 49, Ragot 77\*, Résistance 37, Résistance à l'alcool 52, Savoir (Politique) 65\*, Voile 48
 
@@ -81,9 +81,9 @@ Plus étranges encore qu'Isabella sont les mystérieux visiteurs qui viennent de
 
 En apparence, Isabella est une femme excentrique et peut-être bien délirante ; mais elle n'en est pas moins polie et gracieuse à l'égard de tous. Elle ne parle guère de ses visions, qu'elle réserve aux visiteurs distingués venant de la cour de son frère. Son attitude change cependant radicalement lorsqu'elle perd son sang-froid. Si un Personnage doute qu'elle dise la vérité, se moque de ses talents ou ne lui témoigne pas le respect dû à une princesse impériale, elle entre dans une violente colère et acquiert les Traits énumérés ci-dessous.
 
-|  | ISABELLA — PROPHÈTE (BRONZE 4) |  |  |
-|--|--------------------------------|--|--|
-|--|--------------------------------|--|--|
+| ISABELLA — PROPHÈTE (BRONZE 4) |
+|--------------------------------|
+|--------------------------------|
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
@@ -127,9 +127,9 @@ De telles crises se produisent aussi spontanément de temps en temps : lorsque l
 
 Son dossier est conservé dans le coffre-fort pour documents sensibles dans la trésorerie de l'hospice, et est cacheté par le sceau du Grand Théogoniste lui-même. Personne dans l'hospice à l'exception de la Grande Prêtresse (et presque personne de l'extérieur) ne sait qui est Kless ou ce qu'il a fait, ni qu'il a été envoyé ici par le culte de Sigmar, dont les membres les plus anciens seront bien soulagés lorsqu'ils apprendront sa mort.
 
-| RICHTER KLESS — PROFESSEUR (OR 1) |  |  |  |  |  |
-|-----------------------------------|--|--|--|--|--|
-|-----------------------------------|--|--|--|--|--|
+| RICHTER KLESS — PROFESSEUR (OR 1) |
+|-----------------------------------|
+|-----------------------------------|
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|

@@ -48,7 +48,7 @@ import { signalDuPortSchema } from '../defs/mer/naval-ports';
 import { idDeLieuSchema, idDEtablissementSchema, tailleDuLieuSchema } from '../grammaire/lieu';
 import type { IdDEtablissement } from '../../../lib/idDeLieu';
 
-/** `WindDirection` (`engine/seaWeather.ts`) — cap dominant d'une route maritime (`MDG 13 l.262-270`). */
+/** `WindDirection` (`engine/seaWeather.ts`) — cap dominant d'une route maritime (`MDG 13 l.261-269`). */
 export const windDirectionSchema = enumNomme({ nord: 'Nord', sud: 'Sud', est: 'Est', ouest: 'Ouest' });
 
 /** Libellé de chaque indice de Taille d'un lieu. MSRC 13 l.44-50 */
@@ -57,7 +57,7 @@ export const LIBELLES_DE_TAILLE: Readonly<Record<number, string>> = { 1: 'Hameau
 /** Indice de Richesse d'un lieu, `MSRC 13 l.52-60` : la colonne n'imprime QUE 1 à 5 — « Misérable » y porte « - », donc
  *  aucun indice, et n'est pas authorable. Un nœud pour ses deux porteurs, le port (`portProfileSchema`) et le lieu sans
  *  port (`mapPlaceSchema`). Domaine FERMÉ aux deux bouts : c'est la colonne d'entrée du tableau de la Mise à prix
- *  (`MSRC 13 l.150-156`) et un terme du Prix d'offre (`MDG 15 l.378-383`), dont la première bande commence à 1 ; mesuré
+ *  (`MSRC 13 l.150-156`) et un terme du Prix d'offre (`MDG 15 l.377-382`), dont la première bande commence à 1 ; mesuré
  *  2026-09-01, 39/39 ports de `naval-ports.json` dans 1..5. */
 export const richesseDuLieuSchema = z.number().int().min(1).max(5);
 
@@ -73,7 +73,7 @@ export const portProfileSchema = nommerChamps(z
     /** Colonne Surplus : id de cargaison → indice. */
     surplus: recordDIds('cargo', z.number(), 'mer').optional(),
     demande: recordDIds('cargo', z.number(), 'mer').optional(),
-    /** Grand port cosmopolite (`MDG 15 l.343-349`). */
+    /** Grand port cosmopolite (`MDG 15 l.342-348`). */
     cosmopolite: z.boolean().optional(),
     signal: signalDuPortSchema.optional(),
   })
@@ -404,7 +404,7 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
   /** La voie de la route ; sans elle, la route se voyage à la procédure `route`. MSRC 07 l.11-17 ; MDG 13 l.9 */
   voie: ref('voieDeDeplacement').optional(),
   seaHeading: windDirectionSchema.optional(),
-  /** Le Détroit que traverse la route de mer, et où va son courant. MDG 13 l.501-511 */
+  /** Le Détroit que traverse la route de mer, et où va son courant. MDG 13 l.499-509 */
   detroit: ref('detroit').optional(),
   courantDuDetroit: windDirectionSchema.optional(),
   /** La sorte de ses postes de péage (`reseau-routier.json`), que lit `peagesDuTrajet` ; absente : elle est libre. EDOC 10 l.30 ; MSRC 06 l.48 */

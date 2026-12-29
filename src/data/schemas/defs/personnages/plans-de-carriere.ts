@@ -60,6 +60,7 @@ const doc = document(
     edit: { dataset: 'plansDeCarriere' },
   },
   {
+    exiges: ['maison'],
     provenanceExclusive: true,
     affinerEntree: (entree) =>
       affinerAvecCatalogues(entree, (lire) => {

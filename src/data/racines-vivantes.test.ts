@@ -55,7 +55,7 @@ describe('`niche.categories` — chaque suite mène à une collection marquée d
     const lues = SCHEMA_DEFS.flatMap((d) => {
       const edit = d.exposition?.edit;
       if (!edit || !('niche' in edit)) return [];
-      const racine = JSON.parse(readFileSync(join(d.root, d.file), 'utf8')) as unknown;
+      const racine = JSON.parse(readFileSync(join('src/data', d.file), 'utf8')) as unknown;
       return Object.entries(edit.niche.categories).map(([categorie, suite]) => {
         try {
           const { marque, valeur } = collectionALaCle(d.schema, racine, suite);

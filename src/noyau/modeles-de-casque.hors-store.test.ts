@@ -129,7 +129,7 @@ describe('le bassinet contre un tir de face (ADE3 27 l.15)', () => {
     expect(absorbe(touche(EPEE, 'N')) - absorbe(touche(EPEE, 'S'))).toBe(0);
   });
 
-  it('le marin d’un Critique de coque à l’Équipage perd une Blessure de moins de face que de dos (MDG 13 l.584)', () => {
+  it('le marin d’un Critique de coque à l’Équipage perd une Blessure de moins de face que de dos (MDG 13 l.582)', () => {
     const perdues = (cap: Dir8) => {
       const f = bataille([porte('bassinet')], { cap });
       const { battle } = f.s();

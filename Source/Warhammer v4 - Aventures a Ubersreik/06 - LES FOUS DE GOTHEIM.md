@@ -45,10 +45,10 @@ Les villageois forcenés attaquent avec des outils et des bâtons ramassés çà
 
 Les Personnages devront probablement se battre pour se défendre. Cependant, s'ils parviennent à imaginer un plan réalisable pour piéger la bande ou la désorienter, elle sera alors assez facile à berner. Les villageois ne portent leur attention que sur la menace la plus proche, et feront tout pour l'attaquer, sans la moindre considération pour les conséquences. Ils sont on ne peut plus perturbés. Leur seul espoir de guérison consiste à passer de nombreux mois avec les meilleurs soins pouvant être offerts par une institution du culte de Shallya.
 
-|   | VILLAGEOIS |    |    |    |    |    |     |     |    |     |    |  |
-|---|------------|----|----|----|----|----|-----|-----|----|-----|----|--|
-| M | CC         | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-| 4 | 30         | 30 | 30 | 30 | 30 | 30 | 30  | 30  | 30 | 30  | 12 |  |
+|   | VILLAGEOIS |    |    |    |    |    |     |     |    |     |    |
+|---|------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC         | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 30         | 30 | 30 | 30 | 30 | 30 | 30  | 30  | 30 | 30  | 12 |
 
 **Traits :** Arme +4, Frénésie, Territorial (Gotheim et ses environs)
 
@@ -71,17 +71,17 @@ Reste également la question du jabberslythe. Il a battu en retraite pour se rep
 *Hémorragique* et 1 État *Sonné*), d'un Nez cassé (2 États *Hémorragique*) et de Côtes cassées (−10 aux Tests basés sur l'**Agilité**). À mesure que le temps s'écoulera, le jabberslythe récupérera graduellement de ses blessures.
 
 
-<span id="page-35-0"></span>|                     | CHRONOLOGIE                                                                                                                                                              |                                                   |  |  |  |
-|---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------|--|--|--|
-| Temps de jeu écoulé | Évènements se produisant dans le village                                                                                                                                 | Blessures du jabberslythe                         |  |  |  |
-| 15 min              |                                                                                                                                                                          | 18                                                |  |  |  |
-| 30 min              | Wilhelm, le bourgmestre, meurt en exécutant une cascade<br>particulièrement risquée                                                                                      | 25. Le jabberslythe guérit sa Mâchoire fracturée. |  |  |  |
-| 45 min              |                                                                                                                                                                          | 31                                                |  |  |  |
-| 1 heure             | Un incendie se déclare dans la forge ; toutes les<br>personnes qui s'y trouvent sont tuées.                                                                              | 39. Le jabberslythe guérit ses Côtes cassées.     |  |  |  |
-| 1 h 15 min          |                                                                                                                                                                          | 44                                                |  |  |  |
-| 1 h 30 min          | Martha, barbier-chirurgien de Gotheim, mène les enfants<br>du village dans la forêt ; on ne les reverra plus jamais. Si<br>la forge est sauvée, Hugo termine son armure. | 49. Le jabberslythe guérit son Nez cassé.         |  |  |  |
-| 1 h 45 min          | Au bord du lac, les villageois réussissent à briser la<br>levée ; l'inondation qui en résulte détruit une grande<br>partie de ce qui reste de Gotheim.                   | 60. Le jabberslythe guérit son Œil crevé.         |  |  |  |
-| 2 heures            |                                                                                                                                                                          | 68. Entièrement guéri.                            |  |  |  |
+<span id="page-35-0"></span>|                     | CHRONOLOGIE                                                                                                                                                              |                                                   |
+|---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------|
+| Temps de jeu écoulé | Évènements se produisant dans le village                                                                                                                                 | Blessures du jabberslythe                         |
+| 15 min              |                                                                                                                                                                          | 18                                                |
+| 30 min              | Wilhelm, le bourgmestre, meurt en exécutant une cascade<br>particulièrement risquée                                                                                      | 25. Le jabberslythe guérit sa Mâchoire fracturée. |
+| 45 min              |                                                                                                                                                                          | 31                                                |
+| 1 heure             | Un incendie se déclare dans la forge ; toutes les<br>personnes qui s'y trouvent sont tuées.                                                                              | 39. Le jabberslythe guérit ses Côtes cassées.     |
+| 1 h 15 min          |                                                                                                                                                                          | 44                                                |
+| 1 h 30 min          | Martha, barbier-chirurgien de Gotheim, mène les enfants<br>du village dans la forêt ; on ne les reverra plus jamais. Si<br>la forge est sauvée, Hugo termine son armure. | 49. Le jabberslythe guérit son Nez cassé.         |
+| 1 h 45 min          | Au bord du lac, les villageois réussissent à briser la<br>levée ; l'inondation qui en résulte détruit une grande<br>partie de ce qui reste de Gotheim.                   | 60. Le jabberslythe guérit son Œil crevé.         |
+| 2 heures            |                                                                                                                                                                          | 68. Entièrement guéri.                            |
 
 #### **Ramener les villageois à la raison**
 

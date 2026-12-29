@@ -10,11 +10,11 @@ Characters aren't constantly embroiled in plots, intrigues and quests. This chap
 
 Activities such as spending XP, changing or advancing your Career, and going on extended shopping trips should ideally be done between sessions so that you can maximise the time spent roleplaying at the table.
 
-#### **ROLEPLAYING DOWNTIME**
+### **ROLEPLAYING DOWNTIME**
 
 The Between Adventures part of a game should be quickly resolved at the end of an adventure, or between the GM and each player individually, before the next adventure begins. Events or Endeavours shouldn't ordinarily turn into small RPG sessions, as this risks over-focusing on the instigating player or derailing the ongoing campaign. If your group loves roleplaying all their Characters' interactions, focus on the key relationships and spend a minute or two on each. Adding more detail to the NPC who fences stolen goods for them, for example, makes the world come alive more vividly, and makes it feel much more personal for the player if something threatens that NPC as part of a subsequent adventure.
 
-# **DURING DOWNTIME**
+### **DURING DOWNTIME**
 
 - Characters recover all Wounds.
 - Players may spend XP to purchase Characteristics, Skills, and Talents.
