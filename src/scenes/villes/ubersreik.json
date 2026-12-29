@@ -114263,8 +114263,8 @@
     {
      "id": "lieu-57-caisses-de-parchemins-2",
      "pos": {
-      "x": 103.462,
-      "y": 19.677
+      "x": 103.412,
+      "y": 19.777
      },
      "z": 2,
      "facing": "S",
@@ -114277,8 +114277,8 @@
     {
      "id": "lieu-57-caisse-a-claire-voie-3",
      "pos": {
-      "x": 104.487,
-      "y": 19.5
+      "x": 104.287,
+      "y": 19.3
      },
      "z": 2,
      "facing": "S",
@@ -114347,15 +114347,15 @@
     {
      "id": "lieu-57-malles-et-draps-2",
      "pos": {
-      "x": 107.912,
-      "y": 19.318
+      "x": 107.862,
+      "y": 19.268
      },
-     "z": 2,
      "facing": "N",
      "kind": "prop",
      "decor": {
       "id": "malles-et-draps"
      },
+     "z": 2,
      "biaisDeg": -45
     },
     {
@@ -114431,8 +114431,8 @@
     {
      "id": "lieu-57-ballots-de-hardes-1",
      "pos": {
-      "x": 106.785,
-      "y": 17.061
+      "x": 106.685,
+      "y": 17.111
      },
      "z": 2,
      "facing": "E",
@@ -270209,7 +270209,6 @@
       "sansFenetres": false,
       "ossatureBois": "worn",
       "soubassementM": 0.56,
-      "lucarnes": "rampantes",
       "rives": "coyau",
       "affaissement": "legere",
       "toit": {
@@ -272606,8 +272605,8 @@
     {
      "id": "ecuries-hocheim-halle-couchettes-de-paille-1",
      "pos": {
-      "x": -100.988,
-      "y": -170.945
+      "x": -100.338,
+      "y": -170.345
      },
      "facing": "S",
      "kind": "prop",
@@ -596488,7 +596487,7 @@
        "niveau": 5,
        "x": 675.4,
        "z": 575.8,
-       "largeurM": 0.95,
+       "largeurM": 0.85,
        "hauteurM": 2.1,
        "battant": "ferme"
       },
@@ -597345,15 +597344,15 @@
     {
      "id": "spittlefeld-eventaire-de-curiosites-1",
      "pos": {
-      "x": -187.8,
-      "y": -142.7
+      "x": -188.375,
+      "y": -143.9
      },
-     "z": 5,
      "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "eventaire-de-curiosites"
      },
+     "z": 5,
      "biaisDeg": -26
     },
     {
@@ -637479,13 +637478,13 @@
       {
        "type": "porteDeFacade",
        "modele": "linteau",
+       "cote": 0,
        "x": 0,
        "z": 0.1,
        "largeurM": 0.95,
        "hauteurM": 2,
        "couleur": "#999183",
-       "teinte": "#5a4632",
-       "cote": 0
+       "teinte": "#5a4632"
       }
      ]
     },
@@ -640661,28 +640660,30 @@
     {
      "id": "lieu-12-chandelle-au-clou-7",
      "pos": {
-      "x": 89.75,
-      "y": -183.2
+      "x": 89.399,
+      "y": -183.798
      },
-     "z": 3,
-     "facing": "S",
+     "facing": "O",
      "kind": "prop",
      "decor": {
       "id": "chandelle-au-clou"
-     }
+     },
+     "z": 3,
+     "biaisDeg": 6
     },
     {
      "id": "lieu-12-rayonnage-de-globes-1",
      "pos": {
-      "x": 86.1,
-      "y": -184.9
+      "x": 86.323,
+      "y": -183.87
      },
-     "z": 3,
-     "facing": "S",
+     "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "rayonnage-de-globes"
-     }
+     },
+     "z": 3,
+     "biaisDeg": 3.2
     },
     {
      "id": "lieu-12-tabouret-de-velours-1",
@@ -640700,28 +640701,30 @@
     {
      "id": "lieu-12-casier-a-plis-1",
      "pos": {
-      "x": 87.5,
-      "y": -180.7
+      "x": 87.194,
+      "y": -180.956
      },
-     "z": 3,
-     "facing": "S",
+     "facing": "N",
      "kind": "prop",
      "decor": {
       "id": "casier-a-plis"
-     }
+     },
+     "z": 3,
+     "biaisDeg": -9.1
     },
     {
      "id": "lieu-12-chandelle-au-clou-8",
      "pos": {
-      "x": 85.95,
-      "y": -182.05
+      "x": 86.026,
+      "y": -181.806
      },
-     "z": 3,
      "facing": "S",
      "kind": "prop",
      "decor": {
       "id": "chandelle-au-clou"
-     }
+     },
+     "z": 3,
+     "biaisDeg": -40.9
     },
     {
      "id": "lieu-12-coffre-sculpte-3",
@@ -702719,13 +702722,13 @@
       {
        "type": "porteDeFacade",
        "modele": "linteau",
+       "cote": 0,
        "x": 0,
        "z": 0.1,
        "largeurM": 0.95,
        "hauteurM": 2,
        "couleur": "#999183",
-       "teinte": "#46402f",
-       "cote": 0
+       "teinte": "#46402f"
       }
      ]
     }
@@ -703483,41 +703486,41 @@
     {
      "id": "lieu-7-sechoir-a-simples-2",
      "pos": {
-      "x": 102.1,
+      "x": 102,
       "y": -219.85
      },
-     "z": 2,
-     "facing": "E",
+     "facing": "N",
      "kind": "prop",
      "decor": {
       "id": "sechoir-a-simples"
-     }
+     },
+     "z": 2
     },
     {
      "id": "lieu-7-sechoir-a-simples-3",
      "pos": {
-      "x": 102.7,
+      "x": 103.075,
       "y": -219.85
      },
-     "z": 2,
-     "facing": "E",
+     "facing": "N",
      "kind": "prop",
      "decor": {
       "id": "sechoir-a-simples"
-     }
+     },
+     "z": 2
     },
     {
      "id": "lieu-7-sechoir-a-simples-4",
      "pos": {
-      "x": 104.3,
+      "x": 104.15,
       "y": -219.85
      },
-     "z": 2,
-     "facing": "E",
+     "facing": "N",
      "kind": "prop",
      "decor": {
       "id": "sechoir-a-simples"
-     }
+     },
+     "z": 2
     },
     {
      "id": "lieu-7-claies-a-simples-1",
@@ -761649,29 +761652,29 @@
     {
      "id": "remouleurs-t-etai-traversant-2",
      "pos": {
-      "x": -56.87,
-      "y": -269.126
+      "x": -56.27,
+      "y": -269.476
      },
-     "z": 3,
      "facing": "N",
      "kind": "prop",
      "decor": {
       "id": "etai-traversant"
      },
+     "z": 3,
      "biaisDeg": 13
     },
     {
      "id": "remouleurs-t-couchettes-de-paille-6",
      "pos": {
-      "x": -54.442,
+      "x": -54.742,
       "y": -269.112
      },
-     "z": 3,
      "facing": "O",
      "kind": "prop",
      "decor": {
       "id": "couchettes-de-paille"
      },
+     "z": 3,
      "biaisDeg": 13
     },
     {
@@ -761868,8 +761871,8 @@
     {
      "id": "remouleurs-t-n2-escabeau-de-rebut-3",
      "pos": {
-      "x": -76.865,
-      "y": -286.825
+      "x": -76.61,
+      "y": -286.98
      },
      "facing": "O",
      "kind": "prop",
@@ -761881,8 +761884,8 @@
     {
      "id": "remouleurs-t-n2-escabeau-de-rebut-4",
      "pos": {
-      "x": -77.299,
-      "y": -287.579
+      "x": -77.025,
+      "y": -287.765
      },
      "facing": "O",
      "kind": "prop",
@@ -764510,8 +764513,8 @@
     {
      "id": "remouleurs-t-n3-escabeau-de-rebut-29",
      "pos": {
-      "x": -76.227,
-      "y": -285.745
+      "x": -75.925,
+      "y": -285.65
      },
      "z": 2,
      "facing": "N",
@@ -800682,11 +800685,11 @@
       },
       {
        "type": "lanterne",
+       "modele": "cage",
        "cote": 3,
        "x": -1.03,
        "y": 2.5,
-       "z": 0.1,
-       "modele": "cage"
+       "z": 0.1
       }
      ]
     },
@@ -800886,11 +800889,11 @@
       },
       {
        "type": "lanterne",
+       "modele": "cage",
        "cote": 0,
        "x": 0.33,
        "y": 2.7,
-       "z": 0.1,
-       "modele": "cage"
+       "z": 0.1
       }
      ]
     },
@@ -801055,11 +801058,11 @@
       },
       {
        "type": "lanterne",
+       "modele": "cage",
        "cote": 1,
        "x": 1.07,
        "y": 2.7,
-       "z": 0.1,
-       "modele": "cage"
+       "z": 0.1
       }
      ]
     },
@@ -801858,11 +801861,11 @@
       },
       {
        "type": "lanterne",
+       "modele": "cage",
        "cote": 2,
        "x": 3.18,
        "y": 2.7,
-       "z": 0.1,
-       "modele": "cage"
+       "z": 0.1
       }
      ]
     },
@@ -802491,11 +802494,11 @@
       },
       {
        "type": "lanterne",
+       "modele": "cage",
        "cote": 0,
        "x": 0.21,
        "y": 2.7,
-       "z": 0.1,
-       "modele": "cage"
+       "z": 0.1
       }
      ]
     },
@@ -802658,11 +802661,11 @@
       },
       {
        "type": "lanterne",
+       "modele": "cage",
        "cote": 3,
        "x": 0.32,
        "y": 2.6,
-       "z": 0.1,
-       "modele": "cage"
+       "z": 0.1
       }
      ]
     },
@@ -803605,11 +803608,11 @@
      "ajouts": [
       {
        "type": "lanterne",
+       "modele": "cage",
        "cote": 1,
        "x": -1.03,
        "y": 2.6,
-       "z": 0.1,
-       "modele": "cage"
+       "z": 0.1
       }
      ]
     },
@@ -804146,19 +804149,19 @@
       },
       {
        "type": "lanterne",
+       "modele": "cage",
        "cote": 1,
        "x": 3.35,
        "y": 2.5,
-       "z": 0.1,
-       "modele": "cage"
+       "z": 0.1
       },
       {
        "type": "lanterne",
+       "modele": "cage",
        "cote": 2,
        "x": 0.24,
        "y": 2.7,
-       "z": 0.1,
-       "modele": "cage"
+       "z": 0.1
       }
      ]
     },
@@ -821637,8 +821640,8 @@
     {
      "id": "chandeliers-a-escabeau-de-rebut-3",
      "pos": {
-      "x": -50.703,
-      "y": -273.666
+      "x": -49.925,
+      "y": -273.85
      },
      "facing": "S",
      "kind": "prop",
@@ -821672,18 +821675,6 @@
       "id": "caisse-a-claire-voie"
      },
      "biaisDeg": -11.86
-    },
-    {
-     "id": "chandeliers-a-escabeau-de-rebut-4",
-     "pos": {
-      "x": -51.18,
-      "y": -274.103
-     },
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "escabeau-de-rebut"
-     }
     },
     {
      "id": "chandeliers-a-escabeau-de-rebut-5",
@@ -832537,10 +832528,10 @@
    "emprises": [
     {
      "id": "charbonniers-a",
+     "label": "Meublé du fondeur Vinzenz",
      "style": {
       "id": "maison"
      },
-     "graine": 243762178,
      "contour": [
       {
        "x": -42.90180782079696,
@@ -832575,6 +832566,7 @@
        "y": -171.1160722732544
       }
      ],
+     "graine": 243762178,
      "repere": {
       "x": 957.8452884661689,
       "z": 526.6566809224198,
@@ -832594,6 +832586,14 @@
       "pierre": "#a08a6a",
       "style": 1,
       "cheminee": true,
+      "fenetres": "abritee",
+      "faitage": "piques",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "consoles",
+      "toitRapiece": "legere",
+      "suie": "forte",
+      "mousse": "forte",
       "toit": {
        "pans": [
         {
@@ -832665,17 +832665,17 @@
          ]
         }
        ]
-      },
-      "faitage": "piques",
-      "fenetres": "abritee",
-      "mousse": "forte",
-      "suie": "forte",
-      "affaissement": "legere",
-      "cheminees": "coudees",
-      "appuis": "consoles",
-      "toitRapiece": "legere"
+      }
      },
-     "label": "Meublé du fondeur Vinzenz",
+     "devantsLibres": {
+      "etroite": [
+       2
+      ],
+      "baie": [
+       0,
+       5
+      ]
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -832732,23 +832732,14 @@
        "h": 2.1,
        "graine": 4
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       2
-      ],
-      "baie": [
-       0,
-       5
-      ]
-     }
+     ]
     },
     {
      "id": "charbonniers-a-o",
+     "label": "Meublé de l’ébéniste Jobst",
      "style": {
       "id": "maison"
      },
-     "graine": 569439446,
      "contour": [
       {
        "x": -46.9194406747818,
@@ -832767,6 +832758,7 @@
        "y": -168.07963557243346
       }
      ],
+     "graine": 569439446,
      "repere": {
       "x": 952.1312912103269,
       "z": 531.0270708767132,
@@ -832786,6 +832778,16 @@
       "pierre": "#99876c",
       "style": 3,
       "cheminee": true,
+      "ossatureBois": "mortar",
+      "motifDOssature": "croixDeSaintAndre",
+      "soubassementM": 3,
+      "faitage": "piques",
+      "rives": "coyau",
+      "affaissement": "legere",
+      "appuis": "solives",
+      "toitRapiece": "forte",
+      "suie": "forte",
+      "mousse": "legere",
       "toit": {
        "pans": [
         {
@@ -832837,19 +832839,15 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "mortar",
-      "soubassementM": 3,
-      "motifDOssature": "croixDeSaintAndre",
-      "faitage": "piques",
-      "mousse": "legere",
-      "suie": "forte",
-      "rives": "coyau",
-      "affaissement": "legere",
-      "appuis": "solives",
-      "toitRapiece": "forte"
+      }
      },
-     "label": "Meublé de l’ébéniste Jobst",
+     "devantsLibres": {
+      "etroite": [],
+      "baie": [
+       0,
+       1
+      ]
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -832862,21 +832860,14 @@
        "h": 1.523,
        "graine": 752486
       }
-     ],
-     "devantsLibres": {
-      "etroite": [],
-      "baie": [
-       0,
-       1
-      ]
-     }
+     ]
     },
     {
      "id": "charbonniers-a-e",
+     "label": "Ouvroir du menuisier Hugo",
      "style": {
       "id": "maison"
      },
-     "graine": 670105160,
      "contour": [
       {
        "x": -45.09910176992416,
@@ -832915,6 +832906,7 @@
        "y": -167.97890625
       }
      ],
+     "graine": 670105160,
      "repere": {
       "x": 963.8899401662538,
       "z": 521.2880600235816,
@@ -832934,6 +832926,12 @@
       "pierre": "#85705e",
       "style": 2,
       "cheminee": true,
+      "ossatureBois": "mortar",
+      "motifDOssature": "croixDeSaintAndre",
+      "soubassementM": 2.8,
+      "lucarnes": "hautesPointues",
+      "suie": "forte",
+      "mousse": "legere",
       "toit": {
        "pans": [
         {
@@ -833010,15 +833008,14 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "mortar",
-      "soubassementM": 2.8,
-      "motifDOssature": "croixDeSaintAndre",
-      "lucarnes": "hautesPointues",
-      "mousse": "legere",
-      "suie": "forte"
+      }
      },
-     "label": "Ouvroir du menuisier Hugo",
+     "devantsLibres": {
+      "etroite": [],
+      "baie": [
+       5
+      ]
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -833042,20 +833039,14 @@
        "h": 2.094,
        "graine": 471628
       }
-     ],
-     "devantsLibres": {
-      "etroite": [],
-      "baie": [
-       5
-      ]
-     }
+     ]
     },
     {
      "id": "charbonniers-b",
+     "label": "Bicoque du corroyeur Markolf",
      "style": {
       "id": "maison"
      },
-     "graine": 226984559,
      "contour": [
       {
        "x": 83.81695442199708,
@@ -833074,6 +833065,7 @@
        "y": -120.65117540359496
       }
      ],
+     "graine": 226984559,
      "repere": {
       "x": 1220.7308317713255,
       "z": 621.7752216824507,
@@ -833089,10 +833081,17 @@
       "h": 3.12,
       "rise": 1.92,
       "couleurDuToit": "#565c5a",
+      "couverture": "planchesARecouvrement",
       "enduit": "#cfc1a5",
       "pierre": "#99876c",
       "style": 3,
       "cheminee": true,
+      "ossatureBois": "worn",
+      "soubassementM": 0.7,
+      "faitage": "moulinet",
+      "rives": "coyau",
+      "affaissement": "forte",
+      "cheminees": "coudees",
       "toit": {
        "pans": [
         {
@@ -833144,16 +833143,8 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "worn",
-      "soubassementM": 0.7,
-      "couverture": "planchesARecouvrement",
-      "rives": "coyau",
-      "affaissement": "forte",
-      "cheminees": "coudees",
-      "faitage": "moulinet"
+      }
      },
-     "label": "Bicoque du corroyeur Markolf",
      "devantsLibres": {
       "etroite": [],
       "baie": [
@@ -833163,10 +833154,10 @@
     },
     {
      "id": "charbonniers-c",
+     "label": "Meublé du fourbisseur Dagobert",
      "style": {
       "id": "maison"
      },
-     "graine": 210206940,
      "contour": [
       {
        "x": 95.71093807220458,
@@ -833185,6 +833176,7 @@
        "y": -120.77869148254393
       }
      ],
+     "graine": 210206940,
      "repere": {
       "x": 1245.9080690437306,
       "z": 621.3529962341402,
@@ -833200,10 +833192,17 @@
       "h": 3.52,
       "rise": 1.92,
       "couleurDuToit": "#5c6458",
+      "couverture": "planchesARecouvrement",
       "enduit": "#c3b08c",
       "pierre": "#8c7a68",
       "style": 1,
       "cheminee": true,
+      "ossatureBois": "worn",
+      "soubassementM": 0.7,
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "suie": "legere",
+      "mousse": "legere",
       "toit": {
        "pans": [
         {
@@ -833255,16 +833254,17 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "worn",
-      "soubassementM": 0.7,
-      "couverture": "planchesARecouvrement",
-      "mousse": "legere",
-      "suie": "legere",
-      "affaissement": "legere",
-      "cheminees": "coudees"
+      }
      },
-     "label": "Meublé du fourbisseur Dagobert",
+     "devantsLibres": {
+      "etroite": [
+       3
+      ],
+      "baie": [
+       0,
+       2
+      ]
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -833277,23 +833277,14 @@
        "h": 0.81,
        "graine": 403373
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       3
-      ],
-      "baie": [
-       0,
-       2
-      ]
-     }
+     ]
     },
     {
      "id": "charbonniers-d",
+     "label": "Bicoque du gantier Odo",
      "style": {
       "id": "maison"
      },
-     "graine": 193429321,
      "contour": [
       {
        "x": 101.47089138031006,
@@ -833312,6 +833303,7 @@
        "y": -116.047794342041
       }
      ],
+     "graine": 193429321,
      "repere": {
       "x": 1253.1382838752093,
       "z": 627.3469966447907,
@@ -833327,10 +833319,19 @@
       "h": 5.92,
       "rise": 2.04,
       "couleurDuToit": "#666e5e",
+      "couverture": "planchesARecouvrement",
       "enduit": "#a99474",
       "pierre": "#85705e",
       "style": 2,
       "cheminee": true,
+      "ossatureBois": "mortar",
+      "motifDOssature": "croixDeSaintAndre",
+      "soubassementM": 2.8,
+      "lucarnes": "hautesPointues",
+      "fenetres": "abritee",
+      "appuis": "consoles",
+      "suie": "forte",
+      "mousse": "legere",
       "toit": {
        "pans": [
         {
@@ -833382,18 +833383,14 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "mortar",
-      "soubassementM": 2.8,
-      "motifDOssature": "croixDeSaintAndre",
-      "couverture": "planchesARecouvrement",
-      "lucarnes": "hautesPointues",
-      "fenetres": "abritee",
-      "mousse": "legere",
-      "suie": "forte",
-      "appuis": "consoles"
+      }
      },
-     "label": "Bicoque du gantier Odo",
+     "devantsLibres": {
+      "etroite": [
+       0
+      ],
+      "baie": []
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -833450,20 +833447,14 @@
        "h": 0.95,
        "graine": 0
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       0
-      ],
-      "baie": []
-     }
+     ]
     },
     {
      "id": "charbonniers-e",
+     "label": "Remise du parcheminier Hugo",
      "style": {
       "id": "maison"
      },
-     "graine": 176651702,
      "contour": [
       {
        "x": 104.14994869232177,
@@ -833482,6 +833473,7 @@
        "y": -114.90945053100585
       }
      ],
+     "graine": 176651702,
      "repere": {
       "x": 1258.3008432388306,
       "z": 629.7147009849549,
@@ -833501,6 +833493,14 @@
       "pierre": "#b89f78",
       "style": 2,
       "cheminee": true,
+      "ossatureBois": "mortar",
+      "motifDOssature": "croixDeSaintAndre",
+      "soubassementM": 2.9,
+      "faitage": "piques",
+      "cheminees": "coudees",
+      "appuis": "consoles",
+      "toitRapiece": "legere",
+      "suie": "legere",
       "toit": {
        "pans": [
         {
@@ -833552,17 +833552,14 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "mortar",
-      "soubassementM": 2.9,
-      "motifDOssature": "croixDeSaintAndre",
-      "faitage": "piques",
-      "suie": "legere",
-      "cheminees": "coudees",
-      "appuis": "consoles",
-      "toitRapiece": "legere"
+      }
      },
-     "label": "Remise du parcheminier Hugo",
+     "devantsLibres": {
+      "etroite": [
+       0
+      ],
+      "baie": []
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -833597,20 +833594,14 @@
        "h": 1.598,
        "graine": 407428
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       0
-      ],
-      "baie": []
-     }
+     ]
     },
     {
      "id": "charbonniers-f",
+     "label": "Remise du ramoneur Wolfram",
      "style": {
       "id": "maison"
      },
-     "graine": 159874083,
      "contour": [
       {
        "x": 106.69509296417236,
@@ -833629,6 +833620,7 @@
        "y": -113.92294950485228
       }
      ],
+     "graine": 159874083,
      "repere": {
       "x": 1263.8587860519428,
       "z": 632.1719552811896,
@@ -833648,6 +833640,10 @@
       "pierre": "#8c7a68",
       "style": 1,
       "cheminee": true,
+      "ossatureBois": "clay",
+      "soubassementM": 3,
+      "lucarnes": "hautesPointues",
+      "fenetres": "pignon",
       "toit": {
        "pans": [
         {
@@ -833699,13 +833695,14 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "clay",
-      "soubassementM": 3,
-      "lucarnes": "hautesPointues",
-      "fenetres": "pignon"
+      }
      },
-     "label": "Remise du ramoneur Wolfram",
+     "devantsLibres": {
+      "etroite": [
+       0
+      ],
+      "baie": []
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -833762,20 +833759,14 @@
        "h": 0.95,
        "graine": 4
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       0
-      ],
-      "baie": []
-     }
+     ]
     },
     {
      "id": "charbonniers-g",
+     "label": "Réserve du tailleur Meinrad",
      "style": {
       "id": "maison"
      },
-     "graine": 143096464,
      "contour": [
       {
        "x": 68.85730800628662,
@@ -833806,6 +833797,7 @@
        "y": -179.80356459617613
       }
      ],
+     "graine": 143096464,
      "repere": {
       "x": 1190.9033232803802,
       "z": 499.7158117946113,
@@ -833825,6 +833817,14 @@
       "pierre": "#85705e",
       "style": 0,
       "cheminee": true,
+      "ossatureBois": "mortar",
+      "motifDOssature": "croixDeSaintAndre",
+      "soubassementM": 2.9,
+      "faitage": "epis",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "legere",
+      "suie": "legere",
       "toit": {
        "pans": [
         {
@@ -833891,17 +833891,16 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "mortar",
-      "soubassementM": 2.9,
-      "motifDOssature": "croixDeSaintAndre",
-      "suie": "legere",
-      "cheminees": "coudees",
-      "appuis": "solives",
-      "toitRapiece": "legere",
-      "faitage": "epis"
+      }
      },
-     "label": "Réserve du tailleur Meinrad",
+     "devantsLibres": {
+      "etroite": [],
+      "baie": [
+       0,
+       1,
+       2
+      ]
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -833925,22 +833924,14 @@
        "h": 2.284,
        "graine": 464456
       }
-     ],
-     "devantsLibres": {
-      "etroite": [],
-      "baie": [
-       0,
-       1,
-       2
-      ]
-     }
+     ]
     },
     {
      "id": "charbonniers-g-s",
+     "label": "Maison du teinturier Oswin",
      "style": {
       "id": "maison"
      },
-     "graine": 2156533020,
      "contour": [
       {
        "x": 71.99229192733765,
@@ -833971,6 +833962,7 @@
        "y": -176.5648561477661
       }
      ],
+     "graine": 2156533020,
      "repere": {
       "x": 1190.262075138092,
       "z": 515.208555984497,
@@ -833990,6 +833982,17 @@
       "pierre": "#a08a6a",
       "style": 1,
       "cheminee": true,
+      "ossatureBois": "mortar",
+      "motifDOssature": "croixDeSaintAndre",
+      "soubassementM": 2.8,
+      "fenetres": "pignon",
+      "faitage": "piques",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "consoles",
+      "toitRapiece": "legere",
+      "suie": "forte",
+      "mousse": "forte",
       "toit": {
        "pans": [
         {
@@ -834056,30 +834059,8 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "mortar",
-      "soubassementM": 2.8,
-      "motifDOssature": "croixDeSaintAndre",
-      "faitage": "piques",
-      "fenetres": "pignon",
-      "mousse": "forte",
-      "suie": "forte",
-      "affaissement": "legere",
-      "cheminees": "coudees",
-      "appuis": "consoles",
-      "toitRapiece": "legere"
-     },
-     "label": "Maison du teinturier Oswin",
-     "ajouts": [
-      {
-       "type": "etai",
-       "cote": 4,
-       "x": -1.251,
-       "z": 0,
-       "hauteurM": 3.251,
-       "portee": 1.276
       }
-     ],
+     },
      "devantsLibres": {
       "etroite": [
        4
@@ -834089,14 +834070,24 @@
        1,
        2
       ]
-     }
+     },
+     "ajouts": [
+      {
+       "type": "etai",
+       "cote": 4,
+       "x": -1.251,
+       "z": 0,
+       "hauteurM": 3.251,
+       "portee": 1.276
+      }
+     ]
     },
     {
      "id": "charbonniers-g-m",
+     "label": "Bicoque du coutelier Udo",
      "style": {
       "id": "maison"
      },
-     "graine": 1988756830,
      "contour": [
       {
        "x": 71.40232782363891,
@@ -834119,6 +834110,7 @@
        "y": -180.3599591732025
       }
      ],
+     "graine": 1988756830,
      "repere": {
       "x": 1190.4161903127276,
       "z": 506.2091153880713,
@@ -834138,6 +834130,14 @@
       "pierre": "#b89f78",
       "style": 3,
       "cheminee": true,
+      "ossatureBois": "worn",
+      "soubassementM": 1.14,
+      "lucarnes": "rampantes",
+      "faitage": "epis",
+      "appuis": "solives",
+      "toitRapiece": "legere",
+      "suie": "legere",
+      "mousse": "forte",
       "toit": {
        "pans": [
         {
@@ -834194,17 +834194,8 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "worn",
-      "soubassementM": 1.14,
-      "mousse": "forte",
-      "suie": "legere",
-      "appuis": "solives",
-      "toitRapiece": "legere",
-      "faitage": "epis",
-      "lucarnes": "rampantes"
+      }
      },
-     "label": "Bicoque du coutelier Udo",
      "devantsLibres": {
       "etroite": [],
       "baie": [
@@ -834212,6 +834203,48 @@
        2
       ]
      }
+    }
+   ],
+   "batiments": [
+    {
+     "id": "charbonniers-a-o",
+     "emprises": [
+      "charbonniers-a-o"
+     ],
+     "passages": [
+      {
+       "type": "volee",
+       "id": "escalier-1",
+       "niveau": 0,
+       "trajet": [
+        {
+         "x": 954.563,
+         "z": 531.944
+        },
+        {
+         "x": 952.81,
+         "z": 529.148
+        }
+       ],
+       "largeurM": 0.85
+      },
+      {
+       "type": "volee",
+       "id": "escalier-2",
+       "niveau": 1,
+       "trajet": [
+        {
+         "x": 951.8,
+         "z": 529.5
+        },
+        {
+         "x": 951.8,
+         "z": 532.4
+        }
+       ],
+       "largeurM": 0.8
+      }
+     ]
     }
    ],
    "decors": []
@@ -871099,8 +871132,8 @@
     {
      "id": "gaufriers-a-c1-ballots-de-hardes-1",
      "pos": {
-      "x": -57.478,
-      "y": -286.748
+      "x": -57.55,
+      "y": -285.7
      },
      "facing": "E",
      "kind": "prop",
@@ -1003841,14 +1003874,13 @@
   },
   {
    "id": "negociants-des-quais",
-   "decors": [],
    "emprises": [
     {
      "id": "negociants-des-quais-v",
+     "label": "Remise du radoubeur Bodo",
      "style": {
       "id": "maison"
      },
-     "graine": 3047324887,
      "contour": [
       {
        "x": -127.28459069252013,
@@ -1003875,6 +1003907,7 @@
        "y": -165.16378979206084
       }
      ],
+     "graine": 3047324887,
      "repere": {
       "x": 793.5865434009509,
       "z": 530.6204690613713,
@@ -1003894,6 +1003927,15 @@
       "pierre": "#85705e",
       "style": 0,
       "cheminee": true,
+      "ossatureBois": "worn",
+      "soubassementM": 1.8,
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "consoles",
+      "toitRapiece": "forte",
+      "suie": "forte",
+      "mousse": "forte",
       "toit": {
        "pans": [
         {
@@ -1003955,18 +1003997,16 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "worn",
-      "soubassementM": 1.8,
-      "mousse": "forte",
-      "suie": "forte",
-      "affaissement": "legere",
-      "rives": "coyau",
-      "cheminees": "coudees",
-      "appuis": "consoles",
-      "toitRapiece": "forte"
+      }
      },
-     "label": "Remise du radoubeur Bodo",
+     "devantsLibres": {
+      "etroite": [
+       4
+      ],
+      "baie": [
+       3
+      ]
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -1004012,22 +1004052,14 @@
        "h": 0.95,
        "graine": 4
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       4
-      ],
-      "baie": [
-       3
-      ]
-     }
+     ]
     },
     {
      "id": "negociants-des-quais-v-o",
+     "label": "Remise de la ravaudeuse Marthe",
      "style": {
       "id": "maison"
      },
-     "graine": 1479076147,
      "contour": [
       {
        "x": -137.04422875083213,
@@ -1004042,6 +1004074,7 @@
        "y": -165.21281201578427
       }
      ],
+     "graine": 1479076147,
      "repere": {
       "x": 772.5547259579317,
       "z": 532.7956986316275,
@@ -1004057,10 +1004090,18 @@
       "h": 5.92,
       "rise": 4.3,
       "couleurDuToit": "#525968",
+      "couverture": "planchesARecouvrement",
       "enduit": "#c3a684",
       "pierre": "#85705e",
       "style": 1,
       "cheminee": true,
+      "fenetres": "abritee",
+      "faitage": "moulinet",
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "legere",
       "toit": {
        "pans": [
         {
@@ -1004107,17 +1004148,8 @@
          ]
         }
        ]
-      },
-      "couverture": "planchesARecouvrement",
-      "fenetres": "abritee",
-      "cheminees": "coudees",
-      "appuis": "solives",
-      "toitRapiece": "legere",
-      "rives": "coyau",
-      "affaissement": "legere",
-      "faitage": "moulinet"
+      }
      },
-     "label": "Remise de la ravaudeuse Marthe",
      "ajouts": [
       {
        "type": "applique",
@@ -1004165,10 +1004197,10 @@
     },
     {
      "id": "negociants-des-quais-v-1",
+     "label": "Maison du batelier Ansgar",
      "style": {
       "id": "maison"
      },
-     "graine": 908637101,
      "contour": [
       {
        "x": -135.48300189140528,
@@ -1004191,6 +1004223,7 @@
        "y": -167.75828245475938
       }
      ],
+     "graine": 908637101,
      "repere": {
       "x": 777.5325323333819,
       "z": 529.6209945690828,
@@ -1004210,6 +1004243,16 @@
       "pierre": "#b9a898",
       "style": 3,
       "cheminee": true,
+      "ossatureBois": "clay",
+      "soubassementM": 1,
+      "lucarnes": "rampantes",
+      "fenetres": "abritee",
+      "faitage": "piques",
+      "rives": "coyau",
+      "affaissement": "forte",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "forte",
       "toit": {
        "pans": [
         {
@@ -1004266,19 +1004309,15 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "clay",
-      "soubassementM": 1,
-      "faitage": "piques",
-      "fenetres": "abritee",
-      "rives": "coyau",
-      "appuis": "solives",
-      "toitRapiece": "forte",
-      "lucarnes": "rampantes",
-      "affaissement": "forte",
-      "cheminees": "coudees"
+      }
      },
-     "label": "Maison du batelier Ansgar",
+     "devantsLibres": {
+      "etroite": [
+       0,
+       3
+      ],
+      "baie": []
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -1004311,21 +1004350,14 @@
        "portee": 4.252,
        "graine": 16940
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       0,
-       3
-      ],
-      "baie": []
-     }
+     ]
     },
     {
      "id": "negociants-des-quais-v-2",
+     "label": "Bicoque du poissier Norbert",
      "style": {
       "id": "maison"
      },
-     "graine": 858304244,
      "contour": [
       {
        "x": -133.20897534118183,
@@ -1004352,6 +1004384,7 @@
        "y": -168.17385939067375
       }
      ],
+     "graine": 858304244,
      "repere": {
       "x": 780.7845905097488,
       "z": 531.3394116291294,
@@ -1004371,6 +1004404,14 @@
       "pierre": "#85705e",
       "style": 0,
       "cheminee": true,
+      "ossatureBois": "worn",
+      "soubassementM": 2.6,
+      "lucarnes": "hautesPointues",
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "forte",
       "toit": {
        "pans": [
         {
@@ -1004432,17 +1004473,14 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "worn",
-      "soubassementM": 2.6,
-      "lucarnes": "hautesPointues",
-      "rives": "coyau",
-      "affaissement": "legere",
-      "cheminees": "coudees",
-      "toitRapiece": "forte",
-      "appuis": "solives"
+      }
      },
-     "label": "Bicoque du poissier Norbert",
+     "devantsLibres": {
+      "etroite": [
+       3
+      ],
+      "baie": []
+     },
      "ajouts": [
       {
        "type": "traverse",
@@ -1004454,20 +1004492,14 @@
        "portee": 3.018,
        "graine": 140654
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       3
-      ],
-      "baie": []
-     }
+     ]
     },
     {
      "id": "negociants-des-quais-v-3",
+     "label": "Remise du marin Volker",
      "style": {
       "id": "maison"
      },
-     "graine": 875081863,
      "contour": [
       {
        "x": -130.92811400943222,
@@ -1004494,6 +1004526,7 @@
        "y": -169.17313584319564
       }
      ],
+     "graine": 875081863,
      "repere": {
       "x": 784.3698852143348,
       "z": 530.8390156022117,
@@ -1004513,6 +1004546,14 @@
       "pierre": "#85705e",
       "style": 1,
       "cheminee": true,
+      "ossatureBois": "mortar",
+      "soubassementM": 3.2,
+      "lucarnes": "rampantes",
+      "fenetres": "breteche",
+      "faitage": "moulinet",
+      "affaissement": "legere",
+      "appuis": "consoles",
+      "toitRapiece": "forte",
       "toit": {
        "pans": [
         {
@@ -1004574,17 +1004615,14 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "mortar",
-      "soubassementM": 3.2,
-      "fenetres": "breteche",
-      "affaissement": "legere",
-      "toitRapiece": "forte",
-      "faitage": "moulinet",
-      "lucarnes": "rampantes",
-      "appuis": "consoles"
+      }
      },
-     "label": "Remise du marin Volker",
+     "devantsLibres": {
+      "etroite": [
+       0
+      ],
+      "baie": []
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -1004608,20 +1004646,14 @@
        "h": 0.95,
        "graine": 1
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       0
-      ],
-      "baie": []
-     }
+     ]
     },
     {
      "id": "negociants-des-quais-v-4",
+     "label": "Magasin du haleur Gero",
      "style": {
       "id": "maison"
      },
-     "graine": 824749006,
      "contour": [
       {
        "x": -128.65060497358195,
@@ -1004644,6 +1004676,7 @@
        "y": -168.098329410553
       }
      ],
+     "graine": 824749006,
      "repere": {
       "x": 788.6778711644137,
       "z": 530.4507547811005,
@@ -1004663,6 +1004696,12 @@
       "pierre": "#85705e",
       "style": 0,
       "cheminee": true,
+      "ossatureBois": "worn",
+      "soubassementM": 1.2,
+      "affaissement": "forte",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "forte",
       "toit": {
        "pans": [
         {
@@ -1004719,15 +1004758,14 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "worn",
-      "soubassementM": 1.2,
-      "appuis": "solives",
-      "affaissement": "forte",
-      "cheminees": "coudees",
-      "toitRapiece": "forte"
+      }
      },
-     "label": "Magasin du haleur Gero",
+     "devantsLibres": {
+      "etroite": [
+       3
+      ],
+      "baie": []
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -1004740,20 +1004778,14 @@
        "h": 0.46,
        "graine": 1
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       3
-      ],
-      "baie": []
-     }
+     ]
     },
     {
      "id": "negociants-des-quais-v-e",
+     "label": "Logis du poissier Manfred",
      "style": {
       "id": "maison"
      },
-     "graine": 1646852337,
      "contour": [
       {
        "x": -126.6956336736679,
@@ -1004776,6 +1004808,7 @@
        "y": -163.3420890569687
       }
      ],
+     "graine": 1646852337,
      "repere": {
       "x": 797.9778361334993,
       "z": 534.7773785740067,
@@ -1004795,6 +1004828,16 @@
       "pierre": "#85705e",
       "style": 0,
       "cheminee": true,
+      "ossatureBois": "worn",
+      "soubassementM": 1.6,
+      "lucarnes": "rampantes",
+      "faitage": "piques",
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "consoles",
+      "toitRapiece": "forte",
+      "suie": "legere",
       "toit": {
        "pans": [
         {
@@ -1004851,19 +1004894,14 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "worn",
-      "soubassementM": 1.6,
-      "faitage": "piques",
-      "suie": "legere",
-      "rives": "coyau",
-      "affaissement": "legere",
-      "cheminees": "coudees",
-      "appuis": "consoles",
-      "toitRapiece": "forte",
-      "lucarnes": "rampantes"
+      }
      },
-     "label": "Logis du poissier Manfred",
+     "devantsLibres": {
+      "etroite": [
+       3
+      ],
+      "baie": []
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -1004920,20 +1004958,14 @@
        "h": 0.808,
        "graine": 39715
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       3
-      ],
-      "baie": []
-     }
+     ]
     },
     {
      "id": "negociants-des-quais-v-o1",
+     "label": "Maison du rameur Pieter",
      "style": {
       "id": "maison"
      },
-     "graine": 3395735078,
      "contour": [
       {
        "x": -141.24183509758112,
@@ -1004976,6 +1005008,7 @@
        "y": -166.9840514673592
       }
      ],
+     "graine": 3395735078,
      "repere": {
       "x": 769.3967974636447,
       "z": 528.4651657747911,
@@ -1004991,10 +1005024,20 @@
       "h": 8.72,
       "rise": 2.6,
       "couleurDuToit": "#474c58",
+      "couverture": "planchesARecouvrement",
       "enduit": "#b99d7c",
       "pierre": "#85705e",
       "style": 1,
       "cheminee": true,
+      "ossatureBois": "clay",
+      "soubassementM": 1.8,
+      "lucarnes": "rampantes",
+      "auvents": "bardeaux",
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "consoles",
+      "toitRapiece": "legere",
       "toit": {
        "pans": [
         {
@@ -1005076,19 +1005119,15 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "clay",
-      "soubassementM": 1.8,
-      "couverture": "planchesARecouvrement",
-      "auvents": "bardeaux",
-      "cheminees": "coudees",
-      "appuis": "consoles",
-      "toitRapiece": "legere",
-      "rives": "coyau",
-      "affaissement": "legere",
-      "lucarnes": "rampantes"
+      }
      },
-     "label": "Maison du rameur Pieter",
+     "devantsLibres": {
+      "etroite": [
+       1,
+       6
+      ],
+      "baie": []
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -1005177,21 +1005216,14 @@
        "h": 0.95,
        "graine": 2
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       1,
-       6
-      ],
-      "baie": []
-     }
+     ]
     },
     {
      "id": "negociants-des-quais-wa",
+     "label": "Taudis du portefaix Caspar",
      "style": {
       "id": "maison"
      },
-     "graine": 2160581439,
      "contour": [
       {
        "x": -131.43825501680374,
@@ -1005214,6 +1005246,7 @@
        "y": -169.3887518787384
       }
      ],
+     "graine": 2160581439,
      "repere": {
       "x": 789.6180578999771,
       "z": 522.2089270072372,
@@ -1005229,10 +1005262,19 @@
       "h": 6.52,
       "rise": 2.9,
       "couleurDuToit": "#7a4a38",
+      "couverture": "planchesARecouvrement",
       "enduit": "#c3a684",
       "pierre": "#9b8a76",
       "style": 3,
       "cheminee": true,
+      "ossatureBois": "clay",
+      "soubassementM": 0.8,
+      "fenetres": "breteche",
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "consoles",
+      "toitRapiece": "legere",
       "toit": {
        "pans": [
         {
@@ -1005289,18 +1005331,17 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "clay",
-      "soubassementM": 0.8,
-      "couverture": "planchesARecouvrement",
-      "fenetres": "breteche",
-      "rives": "coyau",
-      "affaissement": "legere",
-      "toitRapiece": "legere",
-      "cheminees": "coudees",
-      "appuis": "consoles"
+      }
      },
-     "label": "Taudis du portefaix Caspar",
+     "devantsLibres": {
+      "etroite": [
+       0,
+       4
+      ],
+      "baie": [
+       2
+      ]
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -1005346,23 +1005387,14 @@
        "h": 2.1,
        "graine": 0
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       0,
-       4
-      ],
-      "baie": [
-       2
-      ]
-     }
+     ]
     },
     {
      "id": "negociants-des-quais-wb",
+     "label": "Meublé de la ravaudeuse Nele",
      "style": {
       "id": "maison"
      },
-     "graine": 2177359058,
      "contour": [
       {
        "x": -127.98284743785857,
@@ -1005381,6 +1005413,7 @@
        "y": -171.53953058242797
       }
      ],
+     "graine": 2177359058,
      "repere": {
       "x": 795.2927015998662,
       "z": 519.0068251407199,
@@ -1005400,6 +1005433,12 @@
       "pierre": "#85705e",
       "style": 0,
       "cheminee": true,
+      "ossatureBois": "worn",
+      "soubassementM": 0.7,
+      "affaissement": "forte",
+      "cheminees": "coudees",
+      "toitRapiece": "forte",
+      "suie": "forte",
       "toit": {
        "pans": [
         {
@@ -1005451,22 +1005490,15 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "worn",
-      "soubassementM": 0.7,
-      "suie": "forte",
-      "affaissement": "forte",
-      "cheminees": "coudees",
-      "toitRapiece": "forte"
-     },
-     "label": "Meublé de la ravaudeuse Nele"
+      }
+     }
     },
     {
      "id": "negociants-des-quais-wc",
+     "label": "Logis du chiffonnier Jorg",
      "style": {
       "id": "maison"
      },
-     "graine": 2194136677,
      "contour": [
       {
        "x": -124.90250958442687,
@@ -1005485,6 +1005517,7 @@
        "y": -171.91931446552277
       }
      ],
+     "graine": 2194136677,
      "repere": {
       "x": 805.5333829735131,
       "z": 516.7647099918398,
@@ -1005504,6 +1005537,16 @@
       "pierre": "#b09c82",
       "style": 2,
       "cheminee": true,
+      "ossatureBois": "worn",
+      "soubassementM": 1.5,
+      "lucarnes": "rampantes",
+      "rives": "coyau",
+      "affaissement": "forte",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "legere",
+      "suie": "legere",
+      "mousse": "legere",
       "toit": {
        "pans": [
         {
@@ -1005555,19 +1005598,14 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "worn",
-      "soubassementM": 1.5,
-      "mousse": "legere",
-      "suie": "legere",
-      "rives": "coyau",
-      "appuis": "solives",
-      "toitRapiece": "legere",
-      "lucarnes": "rampantes",
-      "affaissement": "forte",
-      "cheminees": "coudees"
+      }
      },
-     "label": "Logis du chiffonnier Jorg",
+     "devantsLibres": {
+      "etroite": [
+       3
+      ],
+      "baie": []
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -1005632,20 +1005670,14 @@
        "hauteurM": 4.011,
        "portee": 1.185
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       3
-      ],
-      "baie": []
-     }
+     ]
     },
     {
      "id": "negociants-des-quais-wd",
+     "label": "Magasin de la lavandière Frida",
      "style": {
       "id": "maison"
      },
-     "graine": 2076693344,
      "contour": [
       {
        "x": -121.794610042572,
@@ -1005664,6 +1005696,7 @@
        "y": -170.98337287187576
       }
      ],
+     "graine": 2076693344,
      "repere": {
       "x": 807.991260433197,
       "z": 519.540369758606,
@@ -1005679,10 +1005712,18 @@
       "h": 3.42,
       "rise": 1.6,
       "couleurDuToit": "#55576a",
+      "couverture": "planchesARecouvrement",
       "enduit": "#e0cda8",
       "pierre": "#b9a898",
       "style": 2,
       "cheminee": true,
+      "ossatureBois": "worn",
+      "soubassementM": 0.7,
+      "lucarnes": "rampantes",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "toitRapiece": "legere",
+      "suie": "legere",
       "toit": {
        "pans": [
         {
@@ -1005734,17 +1005775,14 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "worn",
-      "soubassementM": 0.7,
-      "couverture": "planchesARecouvrement",
-      "suie": "legere",
-      "affaissement": "legere",
-      "cheminees": "coudees",
-      "lucarnes": "rampantes",
-      "toitRapiece": "legere"
+      }
      },
-     "label": "Magasin de la lavandière Frida",
+     "devantsLibres": {
+      "etroite": [
+       2
+      ],
+      "baie": []
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -1005757,20 +1005795,14 @@
        "h": 0.62,
        "graine": 0
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       2
-      ],
-      "baie": []
-     }
+     ]
     },
     {
      "id": "negociants-des-quais-we",
+     "label": "Atelier de la veuve Ursel",
      "style": {
       "id": "maison"
      },
-     "graine": 2093470963,
      "contour": [
       {
        "x": -114.48188173294066,
@@ -1005789,6 +1005821,7 @@
        "y": -175.84167838335037
       }
      ],
+     "graine": 2093470963,
      "repere": {
       "x": 817.5460475589153,
       "z": 513.8965875892687,
@@ -1005808,6 +1005841,15 @@
       "pierre": "#b09c82",
       "style": 0,
       "cheminee": true,
+      "ossatureBois": "clay",
+      "soubassementM": 1,
+      "fenetres": "pignon",
+      "auvents": "bardeaux",
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "legere",
       "toit": {
        "pans": [
         {
@@ -1005859,18 +1005901,14 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "clay",
-      "soubassementM": 1,
-      "auvents": "bardeaux",
-      "fenetres": "pignon",
-      "rives": "coyau",
-      "affaissement": "legere",
-      "cheminees": "coudees",
-      "toitRapiece": "legere",
-      "appuis": "solives"
+      }
      },
-     "label": "Atelier de la veuve Ursel",
+     "devantsLibres": {
+      "etroite": [],
+      "baie": [
+       2
+      ]
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -1005915,20 +1005953,14 @@
        "h": 2.1,
        "graine": 0
       }
-     ],
-     "devantsLibres": {
-      "etroite": [],
-      "baie": [
-       2
-      ]
-     }
+     ]
     },
     {
      "id": "negociants-des-quais-we-1",
+     "label": "Remise du batelier Brecht",
      "style": {
       "id": "maison"
      },
-     "graine": 3626225937,
      "contour": [
       {
        "x": -116.86586089134215,
@@ -1005947,6 +1005979,7 @@
        "y": -175.55561232558927
       }
      ],
+     "graine": 3626225937,
      "repere": {
       "x": 813.5890023899078,
       "z": 514.277368953228,
@@ -1005966,6 +1005999,11 @@
       "pierre": "#b09c82",
       "style": 2,
       "cheminee": true,
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "legere",
+      "mousse": "forte",
       "toit": {
        "pans": [
         {
@@ -1006017,14 +1006055,8 @@
          ]
         }
        ]
-      },
-      "mousse": "forte",
-      "affaissement": "legere",
-      "cheminees": "coudees",
-      "appuis": "solives",
-      "toitRapiece": "legere"
+      }
      },
-     "label": "Remise du batelier Brecht",
      "ajouts": [
       {
        "type": "applique",
@@ -1006118,10 +1006150,10 @@
     },
     {
      "id": "negociants-des-quais-we-2",
+     "label": "Remise du cordier Otmar",
      "style": {
       "id": "maison"
      },
-     "graine": 3575893080,
      "contour": [
       {
        "x": -115.07152604579925,
@@ -1006140,6 +1006172,7 @@
        "y": -174.298383667469
       }
      ],
+     "graine": 3575893080,
      "repere": {
       "x": 822.0199628179975,
       "z": 512.975617349238,
@@ -1006158,7 +1006191,12 @@
       "enduit": "#c3a684",
       "pierre": "#85705e",
       "style": 1,
-      "cheminee": true,
+      "cheminee": false,
+      "rives": "coyau",
+      "affaissement": "forte",
+      "cheminees": "coudees",
+      "appuis": "consoles",
+      "toitRapiece": "forte",
       "toit": {
        "pans": [
         {
@@ -1006210,14 +1006248,8 @@
          ]
         }
        ]
-      },
-      "rives": "coyau",
-      "affaissement": "forte",
-      "appuis": "consoles",
-      "cheminees": "coudees",
-      "toitRapiece": "forte"
+      }
      },
-     "label": "Remise du cordier Otmar",
      "ajouts": [
       {
        "type": "applique",
@@ -1006267,10 +1006299,10 @@
     },
     {
      "id": "negociants-des-quais-wf",
+     "label": "Magasin de la veuve Verena",
      "style": {
       "id": "maison"
      },
-     "graine": 2110248582,
      "contour": [
       {
        "x": -109.23194251060485,
@@ -1006289,6 +1006321,7 @@
        "y": -176.44939213514328
       }
      ],
+     "graine": 2110248582,
      "repere": {
       "x": 834.6619176557258,
       "z": 509.04275346713376,
@@ -1006304,10 +1006337,18 @@
       "h": 3.22,
       "rise": 1.6,
       "couleurDuToit": "#5c5f66",
+      "couverture": "planchesARecouvrement",
       "enduit": "#cdb48c",
       "pierre": "#a08c74",
       "style": 2,
       "cheminee": true,
+      "ossatureBois": "worn",
+      "soubassementM": 0.7,
+      "rives": "coyau",
+      "affaissement": "forte",
+      "cheminees": "coudees",
+      "toitRapiece": "legere",
+      "suie": "forte",
       "toit": {
        "pans": [
         {
@@ -1006359,17 +1006400,14 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "worn",
-      "soubassementM": 0.7,
-      "couverture": "planchesARecouvrement",
-      "suie": "forte",
-      "rives": "coyau",
-      "affaissement": "forte",
-      "cheminees": "coudees",
-      "toitRapiece": "legere"
+      }
      },
-     "label": "Magasin de la veuve Verena",
+     "devantsLibres": {
+      "etroite": [],
+      "baie": [
+       0
+      ]
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -1006382,13 +1006420,34 @@
        "h": 0.62,
        "graine": 0
       }
+     ]
+    }
+   ],
+   "decors": [],
+   "batiments": [
+    {
+     "id": "negociants-des-quais-we-2",
+     "emprises": [
+      "negociants-des-quais-we-2"
      ],
-     "devantsLibres": {
-      "etroite": [],
-      "baie": [
-       0
-      ]
-     }
+     "passages": [
+      {
+       "type": "volee",
+       "id": "escalier-1",
+       "niveau": 0,
+       "trajet": [
+        {
+         "x": 822.607,
+         "z": 513.117
+        },
+        {
+         "x": 820.875,
+         "z": 512.117
+        }
+       ],
+       "largeurM": 0.75
+      }
+     ]
     }
    ]
   },

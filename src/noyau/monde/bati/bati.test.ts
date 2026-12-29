@@ -341,6 +341,12 @@ describe('les signalements des décors', () => {
     expect(signaler(30, [e], [livres])).toContain('livres');
     expect(signaler(30, [{ ...e, batisseur: { ...e.batisseur as Maison, sansFenetres: true } }], [livres])).not.toContain('livres');
   });
+
+  it('disent le meuble du comble qui passe la couverture, non celui qui tient sous le faîte', () => {
+    const nue = maison('logis', rectangle(10, 10, 20, 18)), e = { ...nue, batisseur: { ...nue.batisseur as Maison, rise: 5 } };
+    const auComble = (id: string, y: number) => ({ ...decor(id, 'grande-bibliotheque', 15, y), z: 2 });
+    expect(signaler(30, [e], [auComble('sous-le-faite', 14), auComble('a-l-egout', 11)])).toEqual(['a-l-egout']);
+  });
 });
 
 describe('les entrées d’un bâtiment', () => {
