@@ -120,7 +120,7 @@ export function fenetreDesRangees(s: Jeu & Partial<CatalogueDeLaPartie>): { voie
   const armes = porte ? (etape.participants ?? []).filter((r) => r.interactive && !r.result).map(({ id }) => {
     const actor = garanti(porteurParId(s, id), id, 'héros qui frappe la porte');
     return nommer('arme', id, porte.armes[id] ?? null, [
-      ...armesDEnfoncement(actor, cat).map((w) => ({ valeur: garanti(w.uid, w.label, 'id de l’arme'), libelle: w.label })),
+      ...armesDEnfoncement(actor, cat).map((w) => ({ valeur: garanti(w.uid, id, 'id de l’arme'), libelle: w.label })),
       { valeur: null, libelle: mainsNuesDe(actor, cat).label },
     ]);
   }) : [];

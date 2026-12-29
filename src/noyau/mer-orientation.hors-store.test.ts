@@ -36,6 +36,7 @@ import { RULE_REF } from '../engine/ruleRefs';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { planEnMer } from './aubeDeVoyage.testkit';
+import { rangeeDuRole } from './equipageEnCombat.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { freshState, get, set, banc, stepCascade, reperesDe, poserLeBancDeMer } from '../voyageEnMer.testkit';
 
@@ -459,7 +460,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     const etape = (kind: GenreDeCascade, sl: number, participants?: CascadeStep['participants']): CascadeStep =>
       ({ id: kind, kind, label: fixtureText(kind), result: { roll: 0, target: 0, sl: drFixe(sl), success: verdictFixe(sl >= 1) }, ...(participants ? { participants } : {}) });
     applierDe('equipage-phare')!(get, set, etape('equipage-phare', 1), undefined, { steps: [], index: 0 });
-    const rangees = [{ id: vigie.id, roleId: 'vigie' }, { id: navigateur.id, roleId: 'navigateur', essential: true }] as CascadeStep['participants'];
+    const rangees = [rangeeDuRole(get, vigie, 'vigie'), { ...rangeeDuRole(get, navigateur, 'navigateur'), essential: true }];
     const sortie = applierDe('equipage-orientation')!(get, set, etape('equipage-orientation', 0, rangees), undefined, { steps: [], index: 0 });
     return { savoirDe: (h: Combatant) => savoirOceansBonus(h, get().catalogue), vigie, navigateur, orientation: reperesDe(sortie?.applique ?? []) };
   }

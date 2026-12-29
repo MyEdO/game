@@ -36,7 +36,7 @@ import { engage } from '../noyau/creation/engagement.testkit';
 import { garanti } from '../lib/garanti';
 import { jeuBranche } from '../noyau/branchement';
 import { runFlow, relireLesConditionsDEtat } from '../noyau/effets/effets';
-import { avanceEtapeCascade, draineCascade } from '../noyau/cascade.testkit';
+import { avanceEtapeCascade, draineCascade, jeteursDe } from '../noyau/cascade.testkit';
 import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { imposerLesD100, lesDesA } from '../noyau/battleRng.testkit';
@@ -739,7 +739,7 @@ describe('les minuteries d’une session', () => {
           expect(geste(o, 'affecterLeParticipantAuSiege', 1, 1)).toBeNull();
         }
         const { participants, cursor } = o.partie.etat().pendingCascade!;
-        etapes.push([participants[cursor]?.kind, participants[cursor]?.participants?.map((r) => r.id)]);
+        etapes.push([participants[cursor]?.kind, jeteursDe(participants[cursor])]);
         avanceEtapeCascade(() => o.partie.etat());
         avecSesReprises(o, o.partie.reprendreLaCadence());
       }
@@ -751,7 +751,7 @@ describe('les minuteries d’une session', () => {
     const [camps, tests] = [true, false].map((camp) => dUnTrait.etapes.map((e) => String(e)).filter((e) => e.startsWith('campement') === camp));
     expect(camps, 'le camp de chaque bande').toEqual(expect.arrayContaining(['campement,anna', 'campement,meneur']));
     expect(new Set(tests), 'chaque Test du tour, aux deux bandes').toEqual(new Set([
-      'testDeScene,', ...['anna', 'garde', 'meneur'].flatMap((id) => [`cauchemar,${id}`, `dessoulage,${id}`]),
+      'testDeScene,meneur', ...['anna', 'garde', 'meneur'].flatMap((id) => [`cauchemar,${id}`, `dessoulage,${id}`]),
     ]));
     expect(jouer(true)).toEqual(dUnTrait);
   });
