@@ -28,6 +28,7 @@ import { cleCase, centreSur, couvertureDeLaZdE } from './frappe';
 import {
   coupSubi,
   couvertDuTireur,
+  distanceDe,
   withinMelee,
   aPorteeDeTir,
   approcheVers,
@@ -77,7 +78,7 @@ const dangerBrut = (ia: Marche, to: Pt, nue?: true): number => {
   for (const menace of ia.heroThreatWeapons) {
     const { h, melee, ranged } = menace;
     if (!h.pos) continue;
-    const dist = distanceEntre(echelleDe(ia.scene), to, h.pos);
+    const dist = distanceDe(ia, to, h);
     const dm = melee ? coupSubi(ia, menace, melee, to, dist, nue) : 0;
     const dr = ranged ? coupSubi(ia, menace, ranged, to, dist, nue) : 0;
     total += Math.max(dm, dr); // le héros joue SON meilleur coup contre nous depuis cette case
@@ -105,7 +106,7 @@ export const positionValue = (ia: Choix, to: Pt, target: Combatant): number => {
   if (coverDelta > 0) v += ia.Weff.coverGain * coverDelta;
   // Portée préférée : un tireur/lanceur valorise une case d'où il TIRE (cible visible + à portée) sans
   // être au contact ; un combattant de mêlée valorise le contact. Réutilise les gates de portée/LdV.
-  const d = distanceEntre(echelleDe(ia.scene), to, target.pos!);
+  const d = distanceDe(ia, to, target);
   const seesFrom = cibleDegagee(ia.scene, pointDeVueDe(ia.enemy, to), target, ia.los.clear, ia.cat);
   if (ia.isShooterOrCaster) {
     const inShootRange = ia.canCast

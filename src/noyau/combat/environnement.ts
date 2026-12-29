@@ -4,10 +4,10 @@ import type { Get } from '../flowTypes';
 import type { Combatant, Weapon, CoverClass, LigneDeDR, LigneDeModificateur } from '../../engine/types';
 import { CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import { visibilityTestDRMods } from '../../engine/seaWeather';
-import { assertAttackWeapon, rangeBandName, belowMinRangeBand, crowdMod } from '../../engine/combat';
+import { rangeBandName, belowMinRangeBand, crowdMod } from '../../engine/combat';
 import type { LignesDeDefense } from '../../engine/combat';
 import { ligneDeRegle, ligneParSeuil } from '../../engine/reglesChiffrees';
-import { isEngaged, meleeReachTiles, meleeReachRank } from '../../engine/engagement';
+import { isEngaged, meleeReachRank } from '../../engine/engagement';
 import { grappleEnvMod } from '../../engine/grapple';
 import { sizeGap } from '../../engine/size';
 import { assiseFerme, surnombreDeLAttaque } from './surnombre';
@@ -88,9 +88,7 @@ export function firedAttackBlock(get: Get, active: Combatant, target: Combatant,
   // Arme effectivement testée + distance PAR CETTE ARME (#BUG-A, poule-et-œuf) : choix EXPLICITE (poste
   // servi → `weaponUid`) sinon chaque candidate de mêlée évaluée avec SA PROPRE géométrie (`pickAttackWeapon`,
   // MÊME arbitrage que `firedWeapon`) — le gate ne doit pas mentir sur une AUTRE arme que celle qui tirera.
-  const w = b
-    ? pickAttackWeaponList(get().scene, b.combatants, active, target, weaponUid)
-    : (weaponUid ? active.weapons.find((x) => x.uid === weaponUid) : undefined) ?? assertAttackWeapon(active.weapons, distanceDeContact(get().scene, active, target, get().catalogue) <= meleeReachTiles(active.weapons, echelleDe(get().scene)), get().catalogue);
+  const w = pickAttackWeaponList(get().scene, b?.combatants, active, target, weaponUid);
   const separation = b && motifDeSeparation(b.combatants, active, target, get().catalogue, w.uid);
   if (separation) return { motif: separation };
   const refus = refusDeLArmeSansCible(get, active, w);

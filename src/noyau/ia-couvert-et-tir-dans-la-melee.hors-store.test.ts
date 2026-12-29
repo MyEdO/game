@@ -149,10 +149,13 @@ describe('le tir dans la mêlée (#4906)', () => {
     expect(choix(archer)).toEqual({ kind: 'rechargement' });
   });
 
-  it('la porte refuse l’arme prête de sa main secondaire, l’autre vide : il recharge', () => {
-    const archer = combattantDeTest({ ...VIVANT, id: 'archer', kind: 'heros', pos: { x: 1, y: 5 }, weapons: [{ ...ARC, uid: 'droite', hand: 'main', reload: 1, loaded: false }, { ...ARC, uid: 'gauche', hand: 'secondaire', reload: 1 }] });
+  it.each([
+    ['prête et tirable, elle tire', undefined, { kind: 'tir', targetId: 'ennemi', weaponUid: 'gauche' }],
+    ['prête, d’un Groupe dont il n’a pas la Spécialisation, il recharge l’autre', 'arc', { kind: 'rechargement' }],
+  ])('l’arme de la main principale vide, celle de l’autre main %s', (_, subType, attendu) => {
+    const archer = combattantDeTest({ ...VIVANT, id: 'archer', kind: 'heros', pos: { x: 1, y: 5 }, weapons: [{ ...ARC, uid: 'droite', hand: 'main', reload: 1, loaded: false }, { ...ARC, uid: 'gauche', hand: 'secondaire', reload: 1, subType }] });
     poser(banc, [archer, combattantDeTest({ ...VIVANT, id: 'ennemi', kind: 'ennemi', pos: { x: 6, y: 5 }, weapons: [EPEE] })], 'archer');
-    expect(choix(archer)).toEqual({ kind: 'rechargement' });
+    expect(choix(archer)).toEqual(attendu);
   });
 
   it('il vise l’ennemi que nul des siens ne tient plutôt que celui de la mêlée', () => {
