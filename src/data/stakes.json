@@ -749,6 +749,10 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 30,
       "note": "MSRC 7 l.123-125"
+    },
+    "rule": {
+      "id": "navigation-debris",
+      "type": "regle"
     }
   },
   {
@@ -760,8 +764,12 @@
     "form": "descripteur",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 30,
+      "page": 31,
       "note": "MSRC 7 l.136"
+    },
+    "rule": {
+      "id": "navigation-rochers",
+      "type": "regle"
     }
   },
   {
@@ -843,6 +851,10 @@
       "book": "mer-des-griffes",
       "page": 105,
       "note": "MDG 13 l.121-142"
+    },
+    "rule": {
+      "id": "vitesses-maximum",
+      "type": "regle"
     }
   },
   {
@@ -990,8 +1002,12 @@
     "form": "descripteur",
     "source": {
       "book": "mer-des-griffes",
-      "page": 132,
+      "page": 105,
       "note": "MDG 13 l.95-111"
+    },
+    "rule": {
+      "id": "forcer-le-rythme",
+      "type": "regle"
     }
   },
   {
@@ -1005,6 +1021,10 @@
       "book": "mer-des-griffes",
       "page": 105,
       "note": "MDG 13 l.109-111"
+    },
+    "rule": {
+      "id": "epuisement-de-l-equipage",
+      "type": "regle"
     }
   },
   {
@@ -1018,7 +1038,8 @@
       "book": "mer-des-griffes",
       "page": 125,
       "note": "MDG 14 l.230"
-    }
+    },
+    "entryCategory": "maladies"
   },
   {
     "id": "mer-mal-de-mer",
@@ -1031,7 +1052,8 @@
       "book": "mer-des-griffes",
       "page": 125,
       "note": "MDG 14 l.211-222"
-    }
+    },
+    "entryCategory": "maladies"
   },
   {
     "id": "mer-tonneau-expose",
@@ -1044,6 +1066,10 @@
       "book": "mer-des-griffes",
       "page": 125,
       "note": "MDG 14 l.209"
+    },
+    "rule": {
+      "id": "maladies-a-bord",
+      "type": "regle"
     }
   },
   {
@@ -1057,6 +1083,10 @@
       "book": "mer-des-griffes",
       "page": 125,
       "note": "MDG 14 l.209"
+    },
+    "rule": {
+      "id": "maladies-a-bord",
+      "type": "regle"
     }
   },
   {
@@ -1101,6 +1131,10 @@
       "book": "mer-des-griffes",
       "page": 112,
       "note": "MDG 13 l.471-499"
+    },
+    "rule": {
+      "id": "degager-un-navire",
+      "type": "regle"
     }
   },
   {
@@ -6034,6 +6068,57 @@
       "book": "sylvania",
       "page": 23,
       "note": "SYL 09 l.145"
+    }
+  },
+  {
+    "id": "contre-sort",
+    "type": "stakes",
+    "label": "Contre-sort",
+    "cascade": "flux",
+    "template": "Test opposé de Langue (Magick) contre l’Incantation — gagné : le Sort est dissipé ; perdu : l’Incantation garde le DR du Test opposé pour réussir ou non.",
+    "form": "descripteur",
+    "source": {
+      "book": "livre-de-base",
+      "page": 237,
+      "note": "LDB 46 l.156"
+    },
+    "rule": {
+      "id": "dissipation",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "enfoncer-une-porte",
+    "type": "stakes",
+    "label": "Enfoncer une porte",
+    "cascade": "flux",
+    "template": "Le DR s’ajoute au Bonus de Force, et à la moitié des Dégâts d’une arme appropriée : ce qui dépasse le Bonus d’Endurance de la porte lui retire des Blessures.",
+    "form": "descripteur",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 145,
+      "note": "EDO 11 l.93"
+    },
+    "rule": {
+      "id": "enfoncer-une-porte",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "etape-activites",
+    "type": "stakes",
+    "label": "Activités de l’Étape",
+    "cascade": "voyage",
+    "template": "Réussi : l’Activité porte ses fruits. Échec : le Personnage reçoit un État Exténué.",
+    "form": "descripteur",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 34,
+      "note": "EDOC 8 l.133"
+    },
+    "rule": {
+      "id": "activites-de-voyage",
+      "type": "regle"
     }
   }
 ]

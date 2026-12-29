@@ -1816,7 +1816,7 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
     return garanti(cles[etape.actorId], etape.actorId, 'clé choisie');
   };
   /** Les Activités de voyage que l'Exténué de l'Étape ferme, lues sur leur donnée. EDOC 08 l.176 */
-  const fermeesParLExtenue = () => activitiesFor('voyage', get().catalogue).filter((d) => d.unavailableIfExtenue).map((d) => d.id);
+  const fermeesParLExtenue = () => activitiesFor('voyage', get().catalogue).filter((d) => d.fermeeParLEtat?.id === 'extenue').map((d) => d.id);
   const jouer = (fin: () => boolean, choix?: ChoisitCle, pose?: PoseDe) => {
     for (let i = 0; i < 300 && !fin(); i++) {
       if (get().pendingCascade) avanceEtapeCascade(get, pose, choix);
@@ -2107,7 +2107,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
       const a = hero({ id: 'a', label: 'Anna', skills: [{ id: 'survie-en-exterieur', characteristic: 'intelligence', advances: 5 } as any] });
       const b = hero({ id: 'b', label: 'Bert', skills: [{ id: 'survie-en-exterieur', characteristic: 'intelligence', advances: 5 } as any] });
       banc.setState({ party: [a, b], pendingCascade: null, journal: [] });
-      const bande = bandStep({ id: 'stage-postes', kind: 'etapePosteEnBande', label: t('step.stagePostes') }, [a, b].map((h) => ({
+      const bande = bandStep({ stake: { authored: 'Le Test.' }, id: 'stage-postes', kind: 'etapePosteEnBande', label: t('step.stagePostes') }, [a, b].map((h) => ({
         id: h.id, teste: { skill: { id: 'survie-en-exterieur' } }, label: testSkillLabel({ skill: { id: 'survie-en-exterieur' } }, get().catalogue), interactive: true, result: null, difficulty: 'intermediaire' as const,
         ...rollStep({ actor: h, test: { skill: { id: 'survie-en-exterieur' } }, difficulty: 'intermediaire' }),
       })))!;

@@ -365,6 +365,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'renoncer': return t('journal.geste.renoncer', { name, dr: g.dr });
     case 'entonner': return t('journal.geste.entonner', { name, chanson: refLabel(g.chanson.category, { id: g.chanson.id }) });
     case 'deblayer': return t('journal.geste.deblayer', { name, obstacle: refLabel(g.obstacle.category, { id: g.obstacle.id }) });
+    case 'formerLEquipage': return t('journal.geste.formerLEquipage', { name, competence: g.competence, n: g.n });
     case 'reparerLeCritique': return t('journal.geste.reparerLeCritique', { critique: g.critique, pieces: g.pieces, bois: g.bois });
     case 'remettreEnEtat': return g.materiel
       ? t('journal.geste.remettreEnEtat', { name, critique: g.critique, objet: refLabel('trappings', g.materiel.objet), n: g.materiel.restants })
@@ -979,9 +980,9 @@ function texteDuCoup(e: EntreeDuCoup): string {
 }
 
 function teteDuCoup(e: EntreeDuCoup): string {
-  if ('chiffres' in e) return phraseDeTouche(e.issue, e.chiffres, e.sansPrise, !!e.incidents?.some((i) => i.id === 'martyr'));
+  if ('chiffres' in e) return phraseDeTouche(e.issue, e.chiffres, e.sansPrise, !!e.incidents?.some((i) => i.genre === 'martyr'));
   const i = e.issue;
-  switch (i.id) {
+  switch (i.genre) {
     // CRB 025 l.25
     case 'manque': return i.sort ? t('touche.sortDejoue', { attaquant: i.attaquant, sort: refLabel('spells', i.sort), cible: i.cible }) : t('touche.manque', { attaquant: i.attaquant, cible: i.cible });
     // EERC 030 l.39 ; EDOC 12 l.102
@@ -1008,7 +1009,7 @@ function teteDuCoup(e: EntreeDuCoup): string {
 function texteDeLIncantation(e: Extract<EntreeDuJournal, { sorte: 'incantation' }>): string {
   const i = e.issue;
   const nom = { name: e.lanceur, sort: refLabel('spells', e.sort) };
-  switch (i.id) {
+  switch (i.genre) {
     case 'echec': return t('incantation.echec', nom);
     case 'sousLeNi': return t('incantation.sousLeNi', { ...nom, dr: i.dr, ni: i.ni });
     case 'lance': return t(i.garanti ? 'incantation.garanti' : i.critique ? `incantation.critique.${i.critique}` : 'incantation.lance', { ...nom, dr: i.dr });
@@ -1033,7 +1034,7 @@ function texteDeLEtapeDuSort(e: EtapeDuSort): string {
 function texteDeLaFocalisation(e: Extract<EntreeDuJournal, { sorte: 'focalisation' }>): string {
   const i = e.issue;
   const nom = { name: e.lanceur, sort: refLabel('spells', e.sort) };
-  switch (i.id) {
+  switch (i.genre) {
     case 'reussie': return t(i.critique ? `focalisation.critique.${i.critique}` : 'focalisation.reussie', { ...nom, dr: i.dr });
     case 'echec': return t('focalisation.echec', nom);
     case 'perdue': return t('focalisation.perdue', { ...nom, dr: i.dr });
@@ -1118,8 +1119,8 @@ function phraseDeTouche(touche: ToucheDuCoup, chiffres: Extract<EntreeDuCoup, { 
 
 /** La phrase d'un incident du coup, sur les noms du coup. LDB 14 l.106, l.116 ; LDB 43 l.107 ; LDB 47 l.277 */
 function texteDeLIncident(i: IncidentDuCoup, attaquant: PlayerText, cible: PlayerText | null): string {
-  const visee = (): PlayerText => garanti(cible, i.id, 'cible du coup');
-  switch (i.id) {
+  const visee = (): PlayerText => garanti(cible, i.genre, 'cible du coup');
+  switch (i.genre) {
     case 'tirDansLeTas': return t('cf.touchePerdue', { name: visee(), rescued: i.reussiteDueAuBonus ? t('cf.reussiteDueAuBonus') : '' });
     case 'tirDevieDansLaMelee': return t('cf.touchePerdueEnMelee', { name: visee() });
     case 'renvoi': return i.sur ? t('cf.coupRenvoye', { name: i.sur }) : t('cf.coupRenvoyePerdu');

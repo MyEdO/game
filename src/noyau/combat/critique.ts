@@ -43,7 +43,7 @@ import { setGrapple } from '../../engine/grapple';
 import { avantageDuCoup, avantagesAuJet, appliquerLAvantage, campGain, etatDAvantage } from './advantagePool';
 import type { AvantageDuCoup } from './advantagePool';
 import type { ModeDeTouche } from '../../data/schemas/grammaire/valeurs/combat';
-import { hasQuality, resolveQualities, severiteDesCritiquesDe } from '../../engine/qualities/dispatch';
+import { qualiteACapacite, resolveQualities, severiteDesCritiquesDe } from '../../engine/qualities/dispatch';
 import type { ResolvedQuality } from '../../engine/qualities/dispatch';
 import { faitsDeLArmeAdverse } from '../triggeredEffects';
 import type { TriggerCtx } from '../triggeredEffects';
@@ -1205,7 +1205,7 @@ function deroulerLesCritiques(s: Jeu, p: PlanDesCritiques, cat: Catalogue): { pl
  *  (`degatsDArmureEnPlus`) : le fait de la dernière pièce entamée. LDB 62 l.307 ; DPG 21 l.71 */
 export function entamerLArmure(res: AttackResult, arme: Weapon, auteur: Combatant, cible: Combatant, lieu: HitLocation, cat: Catalogue): FaitDObjet | null {
   const profil = res.retenu ? profilDuCoup(arme, true, cat) : arme;
-  if (!toucheAvecPrise(res) || !hasQuality(profil, 'taille', cat)) return null;
+  if (!toucheAvecPrise(res) || !qualiteACapacite(profil, 'damagesArmour', cat)) return null;
   let fait: FaitDObjet | null = null;
   for (let i = 0; i <= degatsDArmureEnPlus(auteur, profil, cat); i++) fait = damageArmour(cible, lieu, cat) ?? fait;
   return fait;

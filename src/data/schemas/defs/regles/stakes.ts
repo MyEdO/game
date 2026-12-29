@@ -51,10 +51,6 @@ const requisesParDiscriminant = {
   combat: [],
 } as const satisfies { readonly [C in StakeCascade]: readonly (typeof chargeParDiscriminant)[C][number][] };
 
-/** Par cascade : l'entrée porte-t-elle une PORTE vers sa règle (`rule`, `entryCategory` ou `entryFromSource`). Le
- *  voyage n'en exige pas : `stake-rule-ratchet.test.ts` énumère son stock sans foyer. */
-const PORTE_PAR_CASCADE = { nuit: true, voyage: false, flux: true, combat: true } as const satisfies Record<StakeCascade, boolean>;
-
 /** Champs qu'une variante de `stakes.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`texteDeLEnjeu`). #1816 */
 export const VARIANT_RESOLVED_FIELDS = ['label', 'template', 'form', 'source', 'rule'] as const;
@@ -115,10 +111,13 @@ const doc = document(
         if (!!e.template !== !!e.form) {
           ctx.addIssue({ code: 'custom', path: ['form'], message: `${e.id} : la forme qualifie le gabarit — les deux ensemble, ou aucun` });
         }
+        if (/×\s*0[.,]\d/.test(e.template ?? '')) {
+          ctx.addIssue({ code: 'custom', path: ['template'], message: `${e.id} : une réduction se dit en pour cent ou en division, comme au livre, jamais en facteur` });
+        }
         if (!e.template && !e.rule) {
           ctx.addIssue({ code: 'custom', path: ['rule'], message: `${e.id} : entrée sans gabarit ET sans foyer — elle ne dirait plus rien` });
         }
-        if (PORTE_PAR_CASCADE[e.cascade] && !e.rule && !e.entryCategory && !e.entryFromSource) {
+        if (!e.rule && !e.entryCategory && !e.entryFromSource) {
           ctx.addIssue({ code: 'custom', path: ['rule'], message: `${e.id} : ni foyer (rule) ni catégorie d’entrée` });
         }
         if (e.entryCategory !== undefined && !categorieAPool(e.entryCategory)) {

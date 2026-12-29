@@ -10,6 +10,8 @@
  * sièges de `roll-seam-socle.hors-store.test.ts` (#1262 B7) : sans lui la régression est invisible.
  */
 import { elanFixe } from '../engine/elan.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet, type BattleState } from './etat';
@@ -118,9 +120,15 @@ describe('#1262 — sonde B : le gate d’Action d’un héros d’INVITÉ ne se
 });
 
 describe('#1262 — l’étape de CHOIX insérée par l’applier naît du mint (`choiceStep`)', () => {
+  /** Le Test du gate, tombé sur `roll`. */
+  const testDuGate = (roll: number, sl: number): CascadeStep => ({
+    id: 'testDAgir-H1-force-mentale', kind: 'testDAgir', label: fixtureText('Garder ses moyens'), rollLabel: 'Force Mentale',
+    teste: { characteristic: 'force-mentale' }, difficulty: 'intermediaire', target: 20,
+    result: { roll, target: 20, sl: drFixe(sl), success: verdictFixe(sl > 0) },
+  });
   it('échec du gate → choix `choixDAgir` PORTÉ par le héros, jamais partagé', () => {
     const hero = setup(mk('H1'), COOP);
-    const step = { id: 'testDAgir-H1-force-mentale', kind: 'testDAgir', label: 'Garder ses moyens', result: { roll: 90, target: 20, sl: -7, success: false } } as unknown as CascadeStep;
+    const step = testDuGate(90, -7);
     const res = applierDe('testDAgir')!(banc.getState, banc.setState, step, hero, { steps: [step], index: 0 });
     const [choix] = res!.insert!;
     expect(choix.kind).toBe('choixDAgir');
@@ -132,7 +140,7 @@ describe('#1262 — l’étape de CHOIX insérée par l’applier naît du mint 
 
   it('succès du gate → aucune insertion (rien à restreindre)', () => {
     const hero = setup(mk('H1'), COOP);
-    const step = { id: 'testDAgir-H1-force-mentale', kind: 'testDAgir', label: 'Garder ses moyens', result: { roll: 5, target: 20, sl: 1, success: true } } as unknown as CascadeStep;
+    const step = testDuGate(5, 1);
     const res = applierDe('testDAgir')!(banc.getState, banc.setState, step, hero, { steps: [step], index: 0 });
     expect(res!.insert).toBeUndefined();
   });

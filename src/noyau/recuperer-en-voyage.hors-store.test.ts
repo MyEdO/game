@@ -145,7 +145,7 @@ describe('Récupérer rend le Bonus d’Endurance d’une journée de repos (EDO
     poserLEtat(h, 'extenue', 1, cat);
     const { get, hero } = enRoute([h], 'recuperer');
     expect(hero().etapeDeRepos).toBeUndefined();
-    expect(get().journal).toContainEqual(entreeDeSansObjet(nomDe(h), { motif: 'extenuePendantLEtape', activite: 'Récupérer' }));
+    expect(get().journal).toContainEqual(entreeDeSansObjet(nomDe(h), { motif: 'etatPendantLEtape', etat: { id: 'extenue' }, activite: 'Récupérer' }));
   });
 });
 

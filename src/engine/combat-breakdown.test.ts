@@ -404,7 +404,7 @@ describe('Bandes de portée : cible en vol, tireur au sol (LDB 85 l.437)', () =>
   it('le modificateur du jet et le tir hors de portée suivent le cran', () => {
     const lignes = (altitude?: number) => attackModifiers(mk(), mk({ altitude }), { ...bow, range: 60 }, { kind: 'distance', distanceTiles: 28, metresPerTile: 2, env: [], resolveTrapping: () => undefined }, cat).mods;
     expect(lignes(90)).not.toEqual(lignes());
-    const tir = (altitude?: number) => resolveRanged(() => undefined, mk(), mk({ altitude }), { ...bow, range: 60 }, desDe(makeRNG(1)), 80, undefined, undefined, undefined, 2, false, undefined, { deFace: false }, cat).issue?.id;
+    const tir = (altitude?: number) => resolveRanged(() => undefined, mk(), mk({ altitude }), { ...bow, range: 60 }, desDe(makeRNG(1)), 80, undefined, undefined, undefined, 2, false, undefined, { deFace: false }, cat).issue?.genre;
     expect([tir(90), tir() === 'horsDePortee']).toEqual(['horsDePortee', false]);
   });
 });

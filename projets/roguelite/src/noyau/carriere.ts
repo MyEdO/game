@@ -21,7 +21,7 @@ import {
   type TestDesigne,
   testValue,
   weaponSkillId,
-  CHAR_KEYS,
+  refCouvre,
   type Combatant,
   type CharKey,
   entreeDe,
@@ -141,7 +141,7 @@ export type AchatDeCarriere = CibleDuPas | { genre: 'talent'; ref: { id: string;
 export interface EcartDeTest extends AvantApres { label: string; attaque: boolean; chances: AvantApres }
 
 /** La Compétence `id` est-elle celle d'un Test d'attaque ? */
-const estTestDAttaque = (id: string | undefined): boolean => id === weaponSkillId('melee') || id === weaponSkillId('distance');
+export const estTestDAttaque = (id: string | undefined): boolean => id === weaponSkillId('melee') || id === weaponSkillId('distance');
 
 /** Les Compétences de combat (`COMPETENCES_DU_COMBAT`) hors Test d'attaque que `c` peut tenter (`peutTenter`) : les
  *  siennes, spécialisation comprise, ou la Compétence de base qu'il n'a pas apprise. */
@@ -184,11 +184,13 @@ export function effetEnCombat(
   const competences = [...achetee, ...competencesDeCombat(copie, cat).filter((r) => !achetee.some((a) => a.id === r.id && memeSpecialisation(a.spec, r.spec)))];
   return {
     tests: [...attaques, ...competences.map((ref) => ecart(nomDeCompetence(ref, cat), false, { teste: { skill: ref }, valeur: testValue(c, { skill: ref }, undefined, cat) }, { teste: { skill: ref }, valeur: testValue(copie, { skill: ref }, undefined, cat) }))],
-    bonus: CHAR_KEYS.map((id) => ({ id, avant: bonusDe(c, id, undefined, cat), apres: bonusDe(copie, id, undefined, cat) })),
+    bonus: BONUS_DU_COMBAT.map((id) => ({ id, avant: bonusDe(c, id, undefined, cat), apres: bonusDe(copie, id, undefined, cat) })),
     blessures: { avant: effectiveMaxWounds(c, cat), apres: effectiveMaxWounds(copie, cat) },
   };
 }
 
+/** Les Caractéristiques dont le Bonus compte en combat : Dégâts, Blessures. */
+const BONUS_DU_COMBAT: readonly CharKey[] = ['force', 'endurance', 'force-mentale'];
 /** Les Compétences qu'un combat automatique teste. */
 export const COMPETENCES_DU_COMBAT = new Set(['corps-a-corps', 'projectiles', 'esquive', 'calme', 'resistance', 'focalisation', 'priere', 'athletisme', 'intimidation']);
 type CapacitesDUnTalent = NonNullable<EntreeDuDataset<'talents'>['combat']>;
@@ -206,7 +208,7 @@ export function talentDeCombat(id: string, cat: Catalogue): boolean {
   const t = entreeDe('talents', id, cat);
   if (!t) return false;
   if ((t.combat && agitEnCombat(t.combat)) || t.passive || t.effects || t.confereTrait || t.grantsArcaneDomain) return true;
-  return (t.test?.matches ?? []).some((m) => !('manual' in m && m.manual) && 'skill' in m && !!m.skill && COMPETENCES_DU_COMBAT.has(m.skill.id));
+  return (t.test?.matches ?? []).some((m) => !('manual' in m && m.manual) && 'skill' in m && !!m.skill && [...COMPETENCES_DU_COMBAT].some((id) => refCouvre({ id }, m.skill!)));
 }
 
 /** Les Talents que porte le héros : id, libellé, nombre de fois, et s'il agit en combat automatique (`talentDeCombat`). */

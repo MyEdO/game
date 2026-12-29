@@ -619,6 +619,7 @@
       }
     ],
     "capabilities": {
+      "empale": true,
       "withheldOnRestraint": true
     },
     "effects": [
@@ -2499,6 +2500,9 @@
       "book": "livre-de-base",
       "page": 299
     },
+    "capabilities": {
+      "aRecharger": true
+    },
     "variants": [
       {
         "when": {
@@ -3027,6 +3031,7 @@
       "page": 292
     },
     "capabilities": {
+      "encaisse": true,
       "repetable": true
     },
     "variants": [
@@ -3066,6 +3071,9 @@
     "source": {
       "book": "livre-de-base",
       "page": 292
+    },
+    "capabilities": {
+      "casseSurMaladresse": true
     },
     "variants": [
       {
@@ -5049,6 +5057,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 88
+    },
+    "capabilities": {
+      "posteServi": true
     }
   },
   {

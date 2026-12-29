@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { formatDice, totalDuDe, type DiceSpec } from './dice';
 
@@ -66,7 +67,7 @@ export function fourchette(min: number | null, max: number | null, dieMax = 0): 
   if (basOuvert) return `≤${borne(haut)}`;
   if (hautOuvert) return `${borne(bas)}+`;
   if (bas === haut) return borne(bas);
-  return bas < 0 || haut < 0 ? `${borne(bas)} à ${borne(haut)}` : `${borne(bas)}–${borne(haut)}`;
+  return bas < 0 || haut < 0 ? t('nombre.bandeSignee', { bas: borne(bas), haut: borne(haut) }) : `${borne(bas)}–${borne(haut)}`;
 }
 
 declare const DE_DE_TABLE: unique symbol;

@@ -508,6 +508,9 @@ export function qualiteACapacite(
   return qualite && { qualite, indice: qualite.indice ?? 1 };
 }
 
+/** Le total de DR du Test étendu qui recharge `w` (`aRecharger`), 0 pour une arme sans recharge. LDB 62 l.335 ; CRB 086 l.294-296 */
+export const indiceDeRecharge = (w: QualityCarrier | undefined, cat: Catalogue): number => qualiteACapacite(w, 'aRecharger', cat)?.indice ?? 0;
+
 /** Ce que l'arme `w`, ses Qualités et ses altérations, ajoute au jet du Tableau des Critiques de la Blessure critique
  *  qu'elle inflige à `lieu` (`severiteDesCritiques`). ADE II 04 l.147 ; HEPG 30 l.45 */
 export const severiteDesCritiquesDe = (w: (QualityCarrier & Pick<Weapon, 'severiteDesCritiques'>) | undefined, lieu: HitLocation, cat: Catalogue): number =>

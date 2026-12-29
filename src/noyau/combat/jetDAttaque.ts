@@ -28,12 +28,11 @@ import type { TestDesigne } from '../../engine/skills';
 import { effetAgissant } from '../../engine/suspension';
 import { TestOutcome } from '../../engine/testOutcome';
 import { getTestPolicy } from '../../engine/testPolicy';
-import { bestForcedRoll, bumpSL, cibleDe, forcedTR, jeterLeTest, type TestResult } from '../../engine/tests';
+import { bestForcedRoll, bumpSL, cibleDe, forcedTR, jeterLeDe, type TestResult } from '../../engine/tests';
 import { sommeDesModificateursDR, type Combatant, type Weapon } from '../../engine/types';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { garanti } from '../../lib/garanti';
 import { defenseDuPilote } from '../airVoyageFlow';
-import { battleRng } from '../battleRng';
 import { bus, EVT } from '../bus';
 import { annulerLEtapeCourante } from '../cascade';
 import { ev, prolonger } from '../combatLog';
@@ -129,7 +128,9 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
     const { attackerDetail } = p.result ?? {};
     if (!attackerDetail) return jeterLAttaqueEnAttente(get, p, actor, target, attackWeaponOf(resolveTrapping, s.scene, s.battle, actor, target, p, cat), jeterAuDe(cat));
     const pose = hydrateAttackTR(attackerDetail, cat);
-    const atk2 = jeterLeTest({ porteur: actor.id, teste: testeDeLAttaque(s, p, actor, target) }, cibleDe(pose), battleRng(), pose.base, undefined, cat);
+    const jet = { porteur: actor.id, teste: testeDeLAttaque(s, p, actor, target) };
+    const cible = cibleDe(pose);
+    const atk2 = jeterLeDe(jet, jeterAuDe(cat)(jet, cible), cible, pose.base, undefined, cat);
     return { result: rederiveAttack(resolveTrapping, s, actor, target, { ...p, localisationAuPalier: undefined }, atk2, cat), localisationAuPalier: undefined, lieuDuCritique: undefined };
   },
   // 2ᵉ frappe du Maniement de deux armes : un jet IMPOSÉ (d100 inversé), engagé dès que la cible est choisie.

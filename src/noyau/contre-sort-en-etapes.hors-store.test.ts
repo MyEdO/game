@@ -319,7 +319,7 @@ describe('#6586 — Contre-sort en étapes : les témoins', () => {
     const meta = { opposed: { aT: evaluateTest(1, cibleDuTest(100), 100), attackerName: fixtureText('Adversaire') } };
     const rangee: Omit<BatchParticipant, 'interactive'> = { id: 'e1', teste: TESTE_DE_TEST, difficulty: 'intermediaire', base: 50, target: 50, result: null };
     seedBattleRng(9);
-    passerDevant(g, banc.setState, () => pushBand(g, banc.setState, { id: 'bande', kind: cleDeFixture('sonde-6586-bande'), meta, rows: [rangee] }));
+    passerDevant(g, banc.setState, () => pushBand(g, banc.setState, { stake: { authored: 'Le Test.' }, id: 'bande', kind: cleDeFixture('sonde-6586-bande'), meta, rows: [rangee] }));
     const roulee = courante().participants![0];
     seedBattleRng(9);
     expect(roulee.result).toEqual(rollBatchParticipant({ ...rangee, interactive: true }, battleRng(), stepOpposedFreeze({ meta })));

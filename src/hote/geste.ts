@@ -7,7 +7,7 @@
  */
 import {
   catalogueDu, humanizeRefus, type Catalogue,
-  DESIGNATIONS, VERBE_DE_CHOIX, VERBE_DE_REGLAGE, cleDuGeste, argsAvecIntentionLocale, etatDeLaBarre, fenetreDuJeu, nomEnVue, porteurParId,
+  DESIGNATIONS, VERBE_DE_CHOIX, VERBE_DE_REGLAGE, cleDuGeste, argsAvecIntentionLocale, estATousLesSieges, etatDeLaBarre, fenetreDuJeu, nomEnVue, porteurParId,
   quiTientLaMain, siegeDe, type Intention, type Jeu, type Offre, type Partie, type ResultatDeLAppel,
 } from '../noyau/index';
 import { garanti } from '../lib/garanti';
@@ -139,7 +139,7 @@ export function intentionDuGeste(etat: Jeu, geste: Geste): Intention {
 /** Qui tient la main (`quiTientLaMain`) et le siège qui le joue (`siegeDe`) : ce qui rendrait le geste permis. */
 function laMain(etat: Jeu): string {
   const main = quiTientLaMain(etat);
-  if (main === '*') return 'la fenêtre est à tous les sièges';
+  if (estATousLesSieges(main)) return 'la fenêtre est à tous les sièges';
   const nom = main && porteurParId(etat, main) ? nomEnVue(etat, main) : undefined;
   const qui = nom ?? main;
   return `la main est ${qui ? `à ${qui}` : 'au siège du monde'}, siège ${siegeDe(etat, main)}`;

@@ -17,7 +17,6 @@ import { POSTES_DU_LIEU, type PosteDuLieu } from '../engine/effectifs';
 import { palierAtteint } from '../engine/jauges';
 import { nomDe } from '../engine/nom';
 import { avecLAvis, avecLeFait, estimeAFaire, loyauteDuChef, vieComptee, type VieDeChef } from '../engine/vieDeChef';
-import { battleRng } from './battleRng';
 import { changerLaCompagnie, compagnieParId, designeLaCompagnie } from './compagnies';
 import { meneurParmi } from './lieutenants';
 import { chefDuPoste, factionDuTenant, nommerLeChef } from './garde';
@@ -79,7 +78,7 @@ export function ecrireLaVie(get: Get, set: Set, ref: RefDeChef, f: (vie: VieDeCh
   const chef = leChef(get(), ref);
   if (!chef || !chefsLoyaux(get())) return;
   const { options } = caractereDeChefSchema;
-  const vie = f(chef.vie ?? { caractere: options[deSansFenetre({ n: 1, sides: options.length }, battleRng()) - 1] });
+  const vie = f(chef.vie ?? { caractere: options[deSansFenetre({ n: 1, sides: options.length }) - 1] });
   if ('poste' in ref) return nommerLeChef(get, set, ref.lieu, ref.poste, { ...chefDuPoste(get(), ref.lieu, ref.poste)!, vie });
   changerLaCompagnie(set, ref.compagnie, (c) => ({ ...c, chef: { membre: chefDeLaCompagnie(c)!.id, vie } }));
 }
@@ -128,7 +127,7 @@ export function compterLesChefs(get: Get, set: Set): void {
   for (const ref of lesChefs(get())) {
     const s = get(), cat = catalogueDu(s);
     const avant = loyauteDuChef(leChef(s, ref)?.vie, cat).score;
-    ecrireLaVie(get, set, ref, (vie) => vieComptee(vie, s.gameTime, (de) => deSansFenetre(de, battleRng()), (id) => compagnieParId(s, id) !== undefined, cat));
+    ecrireLaVie(get, set, ref, (vie) => vieComptee(vie, s.gameTime, deSansFenetre, (id) => compagnieParId(s, id) !== undefined, cat));
     const { nom, vie } = leChef(get(), ref)!;
     const { jauge, score } = loyauteDuChef(vie, cat);
     const palier = palierAtteint(jauge, avant, score);

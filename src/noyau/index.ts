@@ -256,7 +256,8 @@ export { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas
 export { champsDeChoix, parAdresse } from '../data/schemas/grammaire/choixDeCreation';
 export { quantiteImprimee } from '../data/schemas/grammaire/ficheDeHeros';
 export { parserSousCatalogue } from '../data/schemas/catalogue/references';
-export { fluxDeCreation } from '../engine/character';
+export { fluxDeCreation, skillCharacteristicById } from '../engine/character';
+export { ETATS_HORS_DE_COMBAT } from '../engine/etatsHorsDeCombat';
 export { libelleDeCouleur, tableDeTalents } from '../data/schemas/catalogue/creation';
 export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 export { HORS_DE_LA_FICHE_DE_HEROS } from '../data/schemas/defs-scenes/scene';
@@ -1048,7 +1049,7 @@ export {
   relanceGratuiteDeLaFenetre,
   deCompteParLeGeste,
 } from './verbesOuverts';
-export { cleDuGeste, surfaceTientLaMain, type GesteDuJeu } from './modalArbiter';
+export { cleDuGeste, estATousLesSieges, surfaceTientLaMain, type GesteDuJeu } from './modalArbiter';
 export { verbeDeJetDe, viseUneRangee, type FlowKey, type RollVerb } from './flowVerbs';
 export { FERMETURES_DITES } from './fluxDeJet/fermetures';
 export { effetDuGeste, reglagesDesElements, type Reglage, type ValeurDuReglage } from './reglages';

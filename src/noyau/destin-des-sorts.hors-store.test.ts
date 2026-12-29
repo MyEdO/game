@@ -105,7 +105,7 @@ describe('cœur 5e : sort non Projectile, une fenêtre par cible, dans l’ordre
     expect(etat(banc, 'h1')).toEqual({ blessures: 12, destin: 0, aveugle: false });
     expect(etat(banc, 'h2')).toEqual({ blessures: 8, destin: 1, aveugle: true });
     const coups = g().battle!.log.map((e) => e.entree).filter((e) => e.sorte === 'coup');
-    expect(coups, 'la négation se dit au journal').toMatchObject([{ issue: { id: 'manque', cible: 'h1', sort: { id: SORT.id } } }]);
+    expect(coups, 'la négation se dit au journal').toMatchObject([{ issue: { genre: 'manque', cible: 'h1', sort: { id: SORT.id } } }]);
   });
 
   it('Test opposé perdu par H1, puis nié ; la cible qui a résisté n’a pas de fenêtre : LDB 46 l.103', () => {

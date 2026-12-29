@@ -186,7 +186,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     for (const catalogue of [catA, catB, catA]) {
       freshAmbush(abordageMap, scene);
       set({ vessel: {
-        ...get().vessel!,
+        ...get().vessel!, crew: [],
         meteosImposees: [{ label: 'Brouillard du banc', jusqua: get().gameTime + MINUTES_PER_DAY, meteo: { visibilite: { id: 'brouillard' } } }],
       } });
       const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), abordageMap.routes[0], { cadence: 'jourParJour' })!;

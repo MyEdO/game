@@ -362,7 +362,7 @@ function sousLaFenetre<T>(f: Fenetre, juger: () => T): T {
 }
 
 /** Le catalogue que juge un raffinement : celui de la fenêtre ; la fenêtre de forme n'en porte aucun. */
-const catalogueDeLaFenetre = (): Catalogue => {
+export const catalogueDeLaFenetre = (): Catalogue => {
   const { cat } = fenetreCourante();
   if (!cat) throw new Error('La fenêtre de forme ne porte aucun catalogue.');
   return cat;

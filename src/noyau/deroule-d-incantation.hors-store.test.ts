@@ -186,7 +186,7 @@ describe('effet d’Incantation Critique et Diction instinctive (LDB 46 l.28-32 
     combat([H, A, pion('e', 'ennemi', 8)]);
     const t = lancer(H, A, S, jet({ roll: 33, sl: 4, isCritical: true }), { critChoice: 'ineluctable' });
     expect(t).toEqual([
-      INC(H, S, { id: 'lance', dr: 4, critique: 'ineluctable' }),
+      INC(H, S, { genre: 'lance', dr: 4, critique: 'ineluctable' }),
       SO_(H, { motif: 'imparfaiteAbsorbee', par: { kind: 'talent', id: DICTION } }),
       EFF(relu(A.id), H, 4),
     ]);
@@ -198,7 +198,7 @@ describe('effet d’Incantation Critique et Diction instinctive (LDB 46 l.28-32 
     combat([H, A, pion('e', 'ennemi', 8)]);
     const t = lancer(H, A, S, jet({ cast: false, roll: 22, sl: 0, isCritical: true, niRequired: 2 }), { critChoice: 'puissance' });
     expect(t).toEqual([
-      INC(H, S, { id: 'puissanceTotale' }),
+      INC(H, S, { genre: 'puissanceTotale' }),
       SO_(H, { motif: 'imparfaiteAbsorbee', par: { kind: 'talent', id: DICTION } }),
       EFF(relu(A.id), H, 0),
     ]);
@@ -212,7 +212,7 @@ describe('Résistance à la Magie et Sort sous son NI (LDB 85 l.302 ; LDB 46 l.2
     combat([H, X]);
     const t = lancer(H, X, S, jet({ sl: 4, niRequired: 2 }));
     expect(t).toEqual([
-      INC(H, S, { id: 'lance', dr: 4 }),
+      INC(H, S, { genre: 'lance', dr: 4 }),
       E({ etape: 'resistanceALaMagie', cible: D(X), reduction: 2 }),
       EFF(relu(X.id), H, 2),
     ]);
@@ -224,7 +224,7 @@ describe('Résistance à la Magie et Sort sous son NI (LDB 85 l.302 ; LDB 46 l.2
     combat([H, X]);
     const t = lancer(H, X, S4, jet({ sl: 5, niRequired: 4 }));
     expect(t).toEqual([
-      INC(H, S4, { id: 'lance', dr: 5 }),
+      INC(H, S4, { genre: 'lance', dr: 5 }),
       E({ etape: 'resistanceALaMagie', cible: D(X), reduction: 2 }),
       SO_(X, { motif: 'sortSousLeNi', sort: S4, dr: 3, ni: 4 }),
     ]);
@@ -238,7 +238,7 @@ describe('Résistance à la Magie et Sort sous son NI (LDB 85 l.302 ; LDB 46 l.2
       return lancer(H, X, SP, jet({ cast: false, roll: 87, sl: -2, niRequired: 4 }), { missile: true });
     });
     const H = relu('h');
-    expect(tranches).toEqual([[INC(H, SP, { id: 'echec' })], [INC(H, SP, { id: 'echec' })]]);
+    expect(tranches).toEqual([[INC(H, SP, { genre: 'echec' })], [INC(H, SP, { genre: 'echec' })]]);
   });
 });
 
@@ -248,7 +248,7 @@ describe('Sort résisté (LDB 12 l.160)', () => {
     const X = pion('e', 'ennemi', 1);
     combat([H, X]);
     const t = lancer(H, X, SO, jet({ sl: 4, niRequired: 2 }), { opposedOutcome: { [X.id]: issueDeMarge(0) } });
-    expect(t).toEqual([INC(H, SO, { id: 'lance', dr: 4 }), SO_(X, { motif: 'sortResiste', sort: SO })]);
+    expect(t).toEqual([INC(H, SO, { genre: 'lance', dr: 4 }), SO_(X, { motif: 'sortResiste', sort: SO })]);
   });
 });
 
@@ -282,7 +282,7 @@ describe('Colère des dieux (LDB 40 l.36, l.46)', () => {
     combat([H, A, pion('e', 'ennemi', 8)]);
     const t = lancer(H, A, P, jet({ roll: 22, sl: 2 }));
     expect({ tranche: t, table: get().pendingCascade?.participants.find((e) => e.table)?.table?.tableId }).toEqual({
-      tranche: [INC(H, P, { id: 'lance', dr: 2 }), EFF(relu(A.id), H, 2, P, { rounds: 3 }, 'priere'), E({ etape: 'colere', lanceur: D(H), unites: 2, peche: 3 })],
+      tranche: [INC(H, P, { genre: 'lance', dr: 2 }), EFF(relu(A.id), H, 2, P, { rounds: 3 }, 'priere'), E({ etape: 'colere', lanceur: D(H), unites: 2, peche: 3 })],
       table: 'miscast-colere',
     });
   });
@@ -313,7 +313,7 @@ describe('Vents convergents (LDB 46 l.123-125 ; LDB 14 l.219)', () => {
     const { tranche: t, A, X } = secondLancer();
     expect({ tranche: t, drapeau: !!A.gainedAdvThisRound }).toEqual({
       tranche: [
-        INC(A, SF, { id: 'lance', dr: 4 }),
+        INC(A, SF, { genre: 'lance', dr: 4 }),
         entreeDeFait(A, { genre: 'avantage', cible: A.id, camp: 'groupe', unite: 'avantage', valeur: 1, total: 1 }, { entite: { kind: 'domaine', id: FEU } }),
         EFF(X, A, 4, SF),
       ],
@@ -323,7 +323,7 @@ describe('Vents convergents (LDB 46 l.123-125 ; LDB 14 l.219)', () => {
 
   it('C8b : sans gain, ni fait ni Avantage gagné ce Round', () => {
     const { tranche: t, A, X } = secondLancer({ activeEffects: [distraitDeTest()] });
-    expect({ tranche: t, drapeau: !!A.gainedAdvThisRound }).toEqual({ tranche: [INC(A, SF, { id: 'lance', dr: 4 }), EFF(X, A, 4, SF)], drapeau: false });
+    expect({ tranche: t, drapeau: !!A.gainedAdvThisRound }).toEqual({ tranche: [INC(A, SF, { genre: 'lance', dr: 4 }), EFF(X, A, 4, SF)], drapeau: false });
   });
 });
 
@@ -366,7 +366,7 @@ describe('Focalisation : composant et Harmonisation aethyrique (LDB 46 l.111, l.
     const apres = relu(H.id);
     expect({ entrees, tables }).toEqual({
       entrees: [
-        { sorte: 'focalisation', lanceur: nomDe(H), sort: { id: S }, issue: { id: 'reussie', dr: 1, critique: 'lancable' } },
+        { sorte: 'focalisation', lanceur: nomDe(H), sort: { id: S }, issue: { genre: 'reussie', dr: 1, critique: 'lancable' } },
         SO_(H, { motif: 'imparfaiteAbsorbee', par: { kind: 'talent', id: HARMONIE } }),
         { sorte: 'etendu', test: 'focalisation', porteur: nomDe(H), objet: dataLabel(sortDe(S).label), cumul: apres.focus!.dr, cible: 2 },
       ],
@@ -382,7 +382,7 @@ describe('lancer garanti d’un Effet d’auteur (#98)', () => {
     horsCombat([H, A]);
     const entrees = capterLesEntrees(banc);
     applyEffects(get, banc.setState, [{ type: 'castSpell', casterId: H.id, spell: { id: S }, targetId: A.id, mode: 'forcerLaReussite' }]);
-    expect(entrees).toEqual([EFF(relu(A.id), H, 2), INC(H, S, { id: 'lance', dr: 2, garanti: true })]);
+    expect(entrees).toEqual([EFF(relu(A.id), H, 2), INC(H, S, { genre: 'lance', dr: 2, garanti: true })]);
   });
 });
 
@@ -392,7 +392,7 @@ describe('Surincantation en Durée (LDB 47 l.28-31)', () => {
     const A = pion('a', 'heros', 1);
     combat([H, A, pion('e', 'ennemi', 8)]);
     const t = lancer(H, A, S, jet({ sl: 4, niRequired: 2 }), { overcast: { range: 0, zone: 0, duration: 1, targets: 0, damage: 0, option: 0 } } as Partial<IncantationEnCours>);
-    expect(t).toEqual([INC(H, S, { id: 'lance', dr: 4 }), EFF(relu(A.id), H, 4, S, { rounds: 6 })]);
+    expect(t).toEqual([INC(H, S, { genre: 'lance', dr: 4 }), EFF(relu(A.id), H, 4, S, { rounds: 6 })]);
   });
 });
 
@@ -403,14 +403,14 @@ describe('Sort Souffle (LDB 47 l.509 ; LDB 51 l.17)', () => {
     horsCombat([H, A]);
     const entrees = capterLesEntrees(banc);
     valider(H, A, SB, jet({ sl: 4, niRequired: 2 }));
-    expect(entrees).toEqual([INC(H, SB, { id: 'lance', dr: 4 }), { sorte: 'sansObjet', nom: dataLabel(sortDe(SB).label), raison: { motif: 'zoneSansPlace' } }]);
+    expect(entrees).toEqual([INC(H, SB, { genre: 'lance', dr: 4 }), { sorte: 'sansObjet', nom: dataLabel(sortDe(SB).label), raison: { motif: 'zoneSansPlace' } }]);
   });
 
   it('C14 : l\'incantation se dit, et l\'absence de Type de Souffle, puis le Test de CT du lanceur s\'ouvre à l\'étape', () => {
     const H = pion('h', 'heros', 0, [LANCEUR]);
     const X = pion('e', 'ennemi', 3);
     combat([H, X, pion('f', 'ennemi', 11)]);
-    expect(lancer(H, X, SB, jet({ sl: 4, niRequired: 2 }))).toEqual([INC(H, SB, { id: 'lance', dr: 4 }), SO_(H, { motif: 'souffleSansType' })]);
+    expect(lancer(H, X, SB, jet({ sl: 4, niRequired: 2 }))).toEqual([INC(H, SB, { genre: 'lance', dr: 4 }), SO_(H, { motif: 'souffleSansType' })]);
     const [, etape] = get().pendingCascade!.participants;
     expect(etape).toMatchObject({ kind: 'souffleDeSort', actorId: H.id, meta: { souffleDeSort: { cible: X.id, projectile: { sort: { id: SB } } } } });
     expect(etape.result ?? null, 'le dé reste à jeter').toBeNull();

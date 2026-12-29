@@ -2,7 +2,12 @@ import { describe, it, expect } from 'vitest';
 import { repairCostBrass, repairWeaponCostBrass, isRepairable, itemRepairCostBrass } from './repair';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
-const cat = catalogueDeTest({});
+const cat = catalogueDeTest({
+  'qualities.json': [{
+    id: 'solide', type: 'qualities', label: 'Solide', polarite: 'atout', subType: 'objet', desc: 'Qualité de la fixture.',
+    source: { book: 'livre-de-base', page: 292 }, capabilities: { repetable: true, encaisse: true }, indice: { label: 'Indice' },
+  }],
+});
 
 describe('repair — réparation armure (LDB 63 l.64)', () => {
   it('10 % du prix de base par PA perdu', () => {

@@ -225,7 +225,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     expect(res.hit).toBe(false);
     expect(s.party[0].wounds.current).toBe(avant);
     const coup = coupApplique(res);
-    expect(s.journal, 'le défenseur vainqueur gagne l’Avantage, que la ligne dit').toContainEqual({ ...coup, deFixe: true, issue: { ...coup.issue, id: 'rateEtAvantage', unite: 'avantage', n: 1 } });
+    expect(s.journal, 'le défenseur vainqueur gagne l’Avantage, que la ligne dit').toContainEqual({ ...coup, deFixe: true, issue: { ...coup.issue, genre: 'rateEtAvantage', unite: 'avantage', n: 1 } });
     expect(s.serieSubie).toMatchObject({ cibleId: H.id, restantes: 6 });
     expect(defenseEnCours(s)).toMatchObject({ attackerId: s.serieSubie!.assaillant.id, defenderId: H.id });
   });
@@ -907,7 +907,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const assaillant = s.serieSubie!.assaillant;
     expect(defenseEnCours(s)).toBeNull();
     expect(s.party[0].wounds.current).toBe(0);
-    expect(s.journal.filter((e) => e.sorte === 'coup')).toMatchObject([{ issue: { id: 'sansDefense', attaquant: nomDe(assaillant), cible: nomDe(H) } }]);
+    expect(s.journal.filter((e) => e.sorte === 'coup')).toMatchObject([{ issue: { genre: 'sansDefense', attaquant: nomDe(assaillant), cible: nomDe(H) } }]);
     expect(s.pendingFateSave).toMatchObject({ heroId: H.id, cause: { genre: 'coup', assaillantId: assaillant.id } });
     expect(s.serieSubie).toMatchObject({ cibleId: H.id, restantes: 7 });
   });
@@ -918,6 +918,8 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     op: 'attaquesSubies', count: { dice: { n: 1, sides: 10 } },
     assaillant: { statblock: { ...rats, traits: [...rats.traits, { id: 'maladie', arg: 'fievre-du-rongeur' }] } },
   }));
+  /** Une coque sans voile : la Navigation d'un marin y reste au choix de son profil. */
+  const SANS_VOILE = 'barque-fluviale';
   const voiles = (c: Combatant) => c.skills.filter((x) => x.id === 'voile').map((x) => x.spec);
   const auHasard = (o: typeof op): Effect => ({ type: 'ops', on: 'membreAuHasard', ops: [o] });
   /** L'attaque qui touche (5) contre la Défense d'office perdue (99), autant de fois que la série en joue. */
@@ -965,8 +967,8 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
   });
 
   it('dés fixés éteints : les dés du membre tombent sans fenêtre, et le font naître comme sa graine (#7589)', () => {
-    const { banc, membre } = serieSurLeMembre({ crew: [{ role: 'timonier', count: 15 }] }, touches, 1);
-    expect(voiles(membre())).toEqual(voiles(membreDuBord({ role: 'timonier', registre: 'crew' }, membre().id, sourceDeLaGraine, banc.getState().catalogue)));
+    const { banc, membre } = serieSurLeMembre({ vehicleId: SANS_VOILE, crew: [{ role: 'timonier', count: 15 }] }, touches, 1);
+    expect(voiles(membre())).toEqual(voiles(membreDuBord(banc.getState(), { role: 'timonier', registre: 'crew' }, membre().id, sourceDeLaGraine)));
     expect(banc.getState().journal.flatMap((e) => (e.sorte === 'tirages' ? [[e.ailleurs, e.entrees.length]] : [])).slice(-1)).toEqual([[true, 1]]);
   });
 
@@ -975,7 +977,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     const avant = desFixes();
     setDesFixes(true);
     try {
-      banc.setState({ vessel: { vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ role: 'timonier', count: 15 }], uid: 'navire-1' } });
+      banc.setState({ vessel: { vehicleId: SANS_VOILE, jauges: moralDeTest(), crew: [{ role: 'timonier', count: 15 }], uid: 'navire-1' } });
       applyEffects(banc.getState, banc.setState, [auHasard(op)]);
       avanceEtapeCascade(banc.getState, poseLeMaximum);
       let membre: Combatant | undefined;
@@ -986,7 +988,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
       const face = de.de!.forcedRoll === 1 ? 2 : 1;
       avanceEtapeCascade(banc.getState, () => face);
       const ne = garanti(membre, 'membre', 'membre de la série');
-      expect(voiles(ne)).not.toEqual(voiles(membreDuBord({ role: 'timonier', registre: 'crew' }, ne.id, sourceDeLaGraine, banc.getState().catalogue)));
+      expect(voiles(ne)).not.toEqual(voiles(membreDuBord(banc.getState(), { role: 'timonier', registre: 'crew' }, ne.id, sourceDeLaGraine)));
       expect(banc.getState().party[0].id).toBe(H.id);
     } finally { setDesFixes(avant); }
   });
@@ -1072,7 +1074,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ role: 'navigateur', count: 15 }] } });
     const cat = banc.getState().catalogue;
     const poste = { role: 'navigateur', registre: 'crew' } as const;
-    const membre = membreDuBord(poste, 'membre-du-banc', sourceDeLaGraine, cat);
+    const membre = membreDuBord({ vessel: null, catalogue: cat }, poste, 'membre-du-banc', sourceDeLaGraine);
     applyOps(membre, [{ op: 'wounds', amount: membre.wounds.max, ignoreTB: true, ignoreAP: true }], { auteurId: null, idNeuf: banc.getState().forgerUnId });
     applyZeroWounds(membre, null, [], cat);
     poserLEtat(membre, COND.inconscient, 1, cat, { auteur: null });

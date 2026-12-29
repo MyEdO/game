@@ -100,7 +100,7 @@ import { tirageDEtablissementSchema, tirageDuGenerateurSchema } from '../../data
 import { champsDeLEtatDIntrigue, controleDeLaMethode } from '../../data/schemas/grammaire/intrigue';
 import { sceneFlowSchema } from '../../data/schemas/defs-scenes/effets';
 import { EVT } from '../bus';
-import { battleRng } from '../battleRng';
+import { graineDuTirage } from '../battleRng';
 import { SORTIES_DEFINITIVES } from '../succession';
 import type { Evenement } from '../partie/appels';
 
@@ -174,7 +174,7 @@ export function snapshotSave(etat: EtatDeJeu & CatalogueDeLaPartie, savedAt: str
     data: { ...copie, ...sansAuras },
     rules: { ...etat.catalogue.composition.regles },
     coeur: coeurDeLaPartie(etat.catalogue),
-    tirage: battleRng().graine(),
+    tirage: graineDuTirage(),
   };
 }
 

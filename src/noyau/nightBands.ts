@@ -50,6 +50,7 @@ import { entreeDeSansObjet } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 import type { StakeRef } from '../data';
+import { garanti } from '../lib/garanti';
 import { ouvertParSaRegle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { type Applique } from '../engine/faits';
 
@@ -118,7 +119,7 @@ const grouperLesJetsDeNuit = makeBandFactory<BuiltCascadeStep>({
     kind: step.kind,
     ...(step.label !== undefined ? { label: step.label } : {}),
     ...(step.icon ? { icon: step.icon } : {}),
-    ...(step.stake ? { stake: step.stake } : {}),
+    stake: garanti(step.stake, step.id, 'enjeu du jet'),
     ...(step.menace ? { menace: step.menace } : {}),
     ...(step.contexte ? { contexte: step.contexte } : {}),
   }),
@@ -199,7 +200,7 @@ function bandSpecOf(band: CascadeStep): BandSpec {
     ...(band.label !== undefined ? { label: band.label } : {}),
     ...(band.icon ? { icon: band.icon } : {}),
     ...(band.aggregate ? { aggregate: band.aggregate } : {}),
-    ...(band.stake ? { stake: band.stake } : {}),
+    stake: garanti(band.stake, band.id, 'enjeu de la bande'),
     ...(band.menace ? { menace: band.menace } : {}),
     ...(band.psychologieDeCombat ? { psychologieDeCombat: band.psychologieDeCombat } : {}),
     ...(band.meta ? { meta: band.meta } : {}),

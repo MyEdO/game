@@ -493,10 +493,10 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
 /** L'issue d'une incantation telle que sa fenêtre la montre : le Sort lancé, critique ou non, la touche d'un Projectile
  *  (son entrée de coup), la Maladresse, la réussite sous le NI, l'échec, le refus sans la Compétence. LDB 46 l.22-32 */
 export type IssueDuLancer =
-  | { id: 'lance' | 'lanceCritique' | 'maladresse' | 'echec' }
-  | { id: 'tropFaible'; dr: number; ni: number }
-  | { id: 'nonMaitrisee'; competence: TestDesigne }
-  | { id: 'touche'; coup: EntreeDuCoup };
+  | { genre: 'lance' | 'lanceCritique' | 'maladresse' | 'echec' }
+  | { genre: 'tropFaible'; dr: number; ni: number }
+  | { genre: 'nonMaitrisee'; competence: TestDesigne }
+  | { genre: 'touche'; coup: EntreeDuCoup };
 
 /** Issue de l'incantation ; `null` avant le jet, et pour un Sort qu'un Contre-sort peut encore annuler
  *  (`contreSortAttendu`) ou a annulé (#1004). LDB 46 l.22-32, l.156 */
@@ -506,10 +506,10 @@ function issueDeLIncantation(s: EtatDIncantation, sort: SpellLike): IssueDuLance
   if (!pc || !res) return null;
   if (res.dispelled || (res.cast && contreSortAttendu(s, pc).length > 0)) return null;
   const jet = issueDuJetDIncantation(sort, res);
-  switch (jet.id) {
-    case 'lance': return pc.missile && res.issue ? { id: 'touche', coup: coupDuProjectile({ ...res, issue: res.issue }) } : { id: incantationCritique(res, sort, s.catalogue) ? 'lanceCritique' : 'lance' };
+  switch (jet.genre) {
+    case 'lance': return pc.missile && res.issue ? { genre: 'touche', coup: coupDuProjectile({ ...res, issue: res.issue }) } : { genre: incantationCritique(res, sort, s.catalogue) ? 'lanceCritique' : 'lance' };
     case 'nonMaitrisee': return jet;
-    case 'sousLeNi': return res.isFumble ? { id: 'maladresse' } : { id: 'tropFaible', dr: jet.dr, ni: jet.ni };
-    case 'echec': return res.isFumble ? { id: 'maladresse' } : { id: 'echec' };
+    case 'sousLeNi': return res.isFumble ? { genre: 'maladresse' } : { genre: 'tropFaible', dr: jet.dr, ni: jet.ni };
+    case 'echec': return res.isFumble ? { genre: 'maladresse' } : { genre: 'echec' };
   }
 }

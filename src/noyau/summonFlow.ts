@@ -17,6 +17,7 @@ import type { PorteurDeFiche } from '../engine/statblock';
 import type { BattleState, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Cloture } from './pendings/cloture';
+import type { ScheduledRespawn } from './pendings/echeances';
 import { pointDeCase, type Pt, tileKey } from './monde/path';
 import type { Scene, SceneEntity } from './monde/scene';
 import { corpsEnPlace, occupied, placesEnCercles, tientDebout } from './monde/combatGeometry';
@@ -26,7 +27,7 @@ import { membreParId } from './compagnies';
 import { surfaceTientLaMain } from './modalArbiter';
 import { detientLAutoriteDuJeu } from './netOwnership';
 import { buildEncounter, idDeLEnnemi } from './monde/encounterAuthoring';
-import { ficheDuPnjDeScene, registreAvecLesFiches } from './monde/sceneNpc';
+import { corpsDuPorteur, ficheDuPnjDeScene, registreAvecLesFiches } from './monde/sceneNpc';
 import { sceneZonesToBattle } from './monde/zones';
 import { idDeLEtapeEnValidation } from './cascade';
 import { cloturer, gesteOuvert, sequenceEnAttente } from './effets/suites';
@@ -335,7 +336,7 @@ const poserLInvocation = (get: Get, set: SetFn, caster: Combatant, summon: Invoc
 function poserPresDuGroupe(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts, dejaNes?: Nes): EntreeDuJournal[] {
   const { scene, partyPos } = get();
   const centre = opts.centre ?? partyPos;
-  if (!scene || !centre || 'porteur' in summon) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationHorsRencontre' })];
+  if (!scene || !centre) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationHorsRencontre' })];
   const nes = dejaNes ?? naitreDAbord(get, set, caster, summon, opts, () => get().forgerUnId('invocation'), false);
   if (!nes) return [];
   const { venus, entrees } = convoquer(get, set, caster, summon, opts, { scene, centre, vise: !!opts.centre, presents: pnjsEnPlace(get()) }, nes);
@@ -420,14 +421,37 @@ function jouerLAppel(get: Get, set: SetFn, casterId: string, appel: Appel, dejaD
   dire([...(appel.sansPlace === undefined ? lignes : []), ...(dejaDit ? [] : [entreeDeLAttente(casterId, appel, s.catalogue)])]);
 }
 
+/** Rien ne tient-il la main du groupe, hors de toute rencontre ? */
+const sansRienEnCours = (s: Jeu): boolean => detientLAutoriteDuJeu(s) && !s.battle && !sequenceEnAttente(s) && !surfaceTientLaMain(s);
+
+/** La reconstitution de `respawn` échue attend-elle le groupe, faute d'une rencontre disputée dans sa scène ? Middenheim 04 p.115 */
+export const attendLeGroupe = ({ battle, scene }: Pick<Jeu, 'battle' | 'scene'>, { sceneId }: ScheduledRespawn): boolean => !battle || !!battle.over || scene?.id !== sceneId;
+
+/** Joue les reconstitutions échues de la scène où le groupe se tient, à la place du défunt : l'hostile ouvre son combat, tout autre
+ *  se pose dans la scène ; celle que son `cancelFlag` désamorce s'éteint. Middenheim 04 p.115 */
+function jouerLesRetours(get: Get, set: SetFn): void {
+  const s = get();
+  const du = s.scheduledEffects.find(({ respawn, executeAt }) => respawn && executeAt <= s.gameTime && sceneDuLieu(s)?.id === respawn.sceneId);
+  if (!du?.respawn || !sansRienEnCours(s)) return;
+  set({ scheduledEffects: s.scheduledEffects.filter((e) => e !== du) });
+  if (!du.cancelFlag || !s.flags[du.cancelFlag]) {
+    const { caster, summon } = du.respawn;
+    const defunt = caster as Combatant;
+    const jouer = kindDeLInvoque(defunt, summon.camp) === 'ennemi' ? ouvrirLeCombatDesInvoques : poserPresDuGroupe;
+    journaliser(get, set, jouer(get, set, defunt, summon, { centre: caster.pos }) ?? [], 'information', {});
+  }
+  jouerLesRetours(get, set);
+}
+
 /** Joue les appels qu'attendent les héros du groupe dès qu'il se tient dans une scène et que rien ne tient la main, à la fin de
  *  chaque appel de la partie (`partie.ts`), sauf ceux que cette scène a déjà laissés sans place. LDB 40 l.76, l.87 */
 export function jouerLesAppelsEnAttente(get: Get, set: SetFn): void {
+  jouerLesRetours(get, set);
   const s = get();
   const scene = sceneDuLieu(s);
   const jouable = (a: Appel): boolean => a.sansPlace !== scene?.id;
   const appeles = s.party.filter((h) => h.appelsEnAttente?.some(jouable));
-  if (!appeles.length || !scene || !detientLAutoriteDuJeu(s) || s.battle || sequenceEnAttente(s) || surfaceTientLaMain(s)) return;
+  if (!appeles.length || !scene || !sansRienEnCours(s)) return;
   set(ecrireActeur(s, appeles.map((h) => h.id), ({ appelsEnAttente = [], ...h }) => {
     const restent = appelsEnAttente.filter((a) => !jouable(a));
     return { ...h, ...(restent.length ? { appelsEnAttente: restent } : {}) };
@@ -436,23 +460,23 @@ export function jouerLesAppelsEnAttente(get: Get, set: SetFn): void {
 }
 
 /** Ouvre, dans la scène du groupe, le combat des créatures hostiles que `summon` appelle autour de lui : leur rencontre
- *  entre dans la scène avec leurs fiches (`fichesDesPnj`), se lance (`lancerLeCombat`), puis en sort : les invoqués
+ *  entre dans la scène, à la case que `opts` nomme ou près de lui, avec leurs fiches (`fichesDesPnj`), se lance (`lancerLeCombat`), puis en sort : les invoqués
  *  vivent dans la seule bataille, comme ceux qu'on y appelle ; `null` quand leurs dés tombent d'abord (`naitreDAbord`).
  *  LDB 40 l.76, l.87 ; ZI 13 l.596 */
-function ouvrirLeCombatDesInvoques(get: Get, set: SetFn, caster: Combatant, summon: Summon, opts: SummonOpts, dejaDit: boolean, dejaNes?: Nes): EntreeDuJournal[] | null {
-  const { partyPos } = get();
+function ouvrirLeCombatDesInvoques(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts, dejaDit = false, dejaNes?: Nes): EntreeDuJournal[] | null {
+  const { partyPos, party } = get();
   const scene = garanti(sceneDuLieu(get()), caster.id, 'scène du groupe');
   const rencontre = `invocation-${caster.id}`;
   const nes = dejaNes?.ids.every((id, i) => id === idDeLEnnemi(rencontre, i)) ? dejaNes : naitreDAbord(get, set, caster, summon, opts, (i) => idDeLEnnemi(rencontre, i), dejaDit);
   if (!nes) return null;
   const { venus, entrees } = convoquer(get, set, caster, summon, opts, {
-    scene, centre: partyPos, presents: { combatants: [{ ...caster, pos: partyPos }], zones: sceneZonesToBattle(scene.effectZones, scene.dimensions) },
+    scene, centre: opts.centre ?? partyPos, vise: !!opts.centre, presents: { combatants: [{ ...('porteur' in summon ? party[0] : caster), pos: partyPos }], zones: sceneZonesToBattle(scene.effectZones, scene.dimensions) },
     round: 1,
   }, nes);
   if (!venus.length) return entrees;
   const { entities, encounter } = buildEncounter({
     id: rencontre,
-    enemies: venus.map((c) => ({ creature: { id: garanti(c.creatureId, c.id, 'profil de l’invoqué') }, pos: garanti(c.pos, c.id, 'case de l’invoqué'), z: c.pos?.z })),
+    enemies: venus.map((c) => ({ ...corpsDuPorteur(garanti(c.porteurDeFiche, c.id, 'fiche de l’invoqué')), pos: garanti(c.pos, c.id, 'case de l’invoqué'), z: c.pos?.z })),
   });
   set({
     scene: { ...scene, entities: [...scene.entities, ...entities], encounters: [...scene.encounters, encounter] },
@@ -542,7 +566,7 @@ export function emmenerLesInvocations(get: Get, set: SetFn): () => void {
 export function poserEnScene(get: Get, set: SetFn, c: Combatant): void {
   const { scene, catalogue } = get();
   const { x, y, z } = c.pos!;
-  set({ scene: addEntity(scene!, { id: c.id, kind: 'personnage', creature: { id: c.creatureId! }, pos: { x, y } } as SceneEntity, z, catalogue) });
+  set({ scene: addEntity(scene!, { id: c.id, kind: 'personnage', ...corpsDuPorteur(garanti(c.porteurDeFiche, c.id, 'fiche de l’invoqué')), pos: { x, y } } as SceneEntity, z, catalogue) });
   garderLesFichesDesPnj(get, set, [c]);
   bus.emit(EVT.SCENE_DIRTY);
 }

@@ -10,7 +10,6 @@ import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import type { EntreeDuJournal } from '../engine/journal';
 import {
   d100,
-  type RNG,
   rollDice,
   type DiceSpec,
 } from '../engine/dice';
@@ -78,8 +77,8 @@ export const deDuJeteur = (get: Get, id: string): Jeteur => (jet, cible) => {
 };
 
 /** Le jet d'un Test sans porteur, l'entrave ou l'objet qui veille : personne n'en joue l'issue. */
-export const jetSansPorteur = (get: Get, teste: CeQueTeste, value: number, difficulty: Difficulty, rng: RNG): TestResult =>
-  rollTest({ porteur: null, teste }, value, difficulty, rng, 0, undefined, catalogueDu(get()));
+export const jetSansPorteur = (get: Get, teste: CeQueTeste, value: number, difficulty: Difficulty): TestResult =>
+  rollTest({ porteur: null, teste }, value, difficulty, battleRng(), 0, undefined, catalogueDu(get()));
 
 /** Un Test tiré en secret : ce qui se jette, contre quoi, et la valeur nue de son jeteur. */
 export interface TestSecret { jet: JetDeTest; cible: Cible; base: number }
@@ -110,4 +109,4 @@ export function lEmporteEnSecret(a: TestSecret, b: TestSecret, cat: Catalogue): 
 }
 
 /** Le tirage d'un dé du monde que nul ne regarde tomber : le compte d'une jauge à la clôture du tour. */
-export const deSansFenetre = (de: DiceSpec, rng: RNG): number => rollDice(de, rng);
+export const deSansFenetre = (de: DiceSpec): number => rollDice(de, battleRng());

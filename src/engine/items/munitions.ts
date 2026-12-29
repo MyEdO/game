@@ -11,7 +11,7 @@ import { t } from '../../i18n';
 import type { MsgKey } from '../../i18n';
 import type { NomDeDonnee } from '../../i18n/playerText';
 import { SANS_ATOUT } from '../atoutsOptionnels';
-import { qualityIndice, sansMagieEndormie, magazineSize, qualiteACapacite } from '../qualities/dispatch';
+import { indiceDeRecharge, sansMagieEndormie, magazineSize, qualiteACapacite } from '../qualities/dispatch';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { loadRegister, chambrePleine, weaponLoaded } from '../weaponLoad';
 import type { WeaponLoadState } from '../weaponLoad';
@@ -316,5 +316,5 @@ export function weaponWithAmmo(weapon: Weapon, munition: ItemInstance, cat: Cata
     ...(ammo.onHitEffects ? { onHitEffects: [...(weapon.onHitEffects ?? []), ...ammo.onHitEffects] } : {}),
     ...(payants.length ? { atoutsPayants: payants, atoutOptionnel: retenu?.id ?? SANS_ATOUT } : {}),
   };
-  return { ...fusionnee, reload: qualityIndice(fusionnee, 'recharge', cat) ?? 0 };
+  return { ...fusionnee, reload: indiceDeRecharge(fusionnee, cat) };
 }

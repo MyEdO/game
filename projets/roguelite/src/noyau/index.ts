@@ -51,6 +51,7 @@ export {
   previsualiserLeTest,
   leDieuReprouveLePort,
   priestCult,
+  skillCharacteristicById,
   testSkillLabel,
   tirerLaBourse,
   formatMoney,

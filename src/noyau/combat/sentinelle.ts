@@ -15,7 +15,6 @@ import { effectiveTalents } from '../../engine/talentEffects';
 import { opposedBranchSuccess, type TestResult } from '../../engine/tests';
 import { passiveMods, passivePartLine } from '../../engine/trauma';
 import type { Combatant, Difficulty } from '../../engine/types';
-import { battleRng } from '../battleRng';
 import { resoudreOppositionDeCascade } from '../cascade';
 import type { Get } from '../flowTypes';
 import { entreeDOppositionFigee } from '../rollSeam';
@@ -43,7 +42,7 @@ export function sentinelleQuiAlerte(
     const { op } = m;
     if (op.op !== 'sentinelle' || !op.skill || op.value === undefined || SIZE_ORDER[effectiveSize(rodeur.size)] < SIZE_ORDER[op.tailleMin]) continue;
     const teste = { skill: { id: op.skill.id } };
-    const jet = jetSansPorteur(get, teste, op.value, difficulty, battleRng());
+    const jet = jetSansPorteur(get, teste, op.value, difficulty);
     const o = resoudreOppositionDeCascade(jet, { aT: discretion.aT }, op.value);
     const objet = dataLabel(passivePartLine(m, op.value, cat).label);
     entrees.push(entreeDOppositionFigee({ aT: discretion.aT, attackerName: nomDe(rodeur), test: discretion.test }, campDuJet(objet, { teste, difficulte: difficulty }, jet), o.winner, cat));

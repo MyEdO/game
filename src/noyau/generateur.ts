@@ -7,7 +7,7 @@ import { lireLaTable, roulerDe, type TableStepDef } from './cascade';
 import type { CascadeTableDecl } from './pendings/cascade';
 import type { SceneEntity } from './monde/scene';
 import type { PlaceService, ReposDAuberge } from './worldMap';
-import { makeRNG, plageNaturelle, type RNG } from '../engine/dice';
+import { fluxDerive, hashSeed, makeRNG, plageNaturelle, type RNG } from '../engine/dice';
 import { montantAuPct } from '../engine/money';
 import { garanti } from '../lib/garanti';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -18,7 +18,7 @@ import { CLES_DU_CORPS, PROFILS_D_AUTEUR, refusDeLEntite, type FauteDEntite } fr
 import type { TirageDuGenerateur } from '../data/schemas/grammaire/generateur';
 import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';
 import { walkFlow } from '../engine/flowCore';
-import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
+import { jsonCanonique, memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import type { PersonneAEngager } from './creation/engagement';
 
 type Generateur = EntreeDuDataset<'generateurs'>;
@@ -73,6 +73,9 @@ export function tirer(gen: Generateur, rng: RNG, cat: Catalogue, des: Des = {}):
   return { des: tires, rangees };
 }
 
+/** Le tirage de `gen` lu aux dés `des`, chaque étape sans le sien à un dé fixe. */
+export const auxDes = (gen: Generateur, des: Des, cat: Catalogue): ReturnType<typeof tirer> => tirer(gen, makeRNG(0), cat, des);
+
 /** Les dés `des` sans ceux des étapes `etapes`, qui se rejettent. */
 export const desGardes = (des: Des, etapes: readonly string[]): Des =>
   Object.fromEntries(Object.entries(des).filter(([id]) => !etapes.includes(id)));
@@ -81,10 +84,34 @@ export const desGardes = (des: Des, etapes: readonly string[]): Des =>
 export const relancer = (gen: Generateur, des: Des, etape: string, rng: RNG, cat: Catalogue): ReturnType<typeof tirer> =>
   tirer(gen, rng, cat, desGardes(des, [etape]));
 
+/** Le geste d'auteur qui tire le générateur `generateur`, les dés `des` de ses étapes imposés, ou relance l'étape `etape`. */
+export type GesteDeTirage =
+  | { geste: 'tirer'; generateur: string; etablissement?: string; des?: Des }
+  | { geste: 'relancer'; etape: string; etablissement?: string };
+
+/** Le nombre de tirages où « Tirer » et « Relancer » cherchent le leur. */
+const TIRAGES_CHERCHES = 100;
+
+/** Les tirages que le geste `g` propose à la cible de clé `cle`, dans l'ordre, semés d'elle, du générateur `gen` et des dés
+ *  en place `des` (`fluxDerive`) : « Tirer », tous les dés hors de ceux qu'il impose ; « Relancer », le dé de son étape
+ *  seul, ses faces dans un ordre que tirent les autres dés, à partir de celle qui suit la sienne. */
+export function tiragesProposes(cle: string, des: Des, gen: Generateur, g: GesteDeTirage, cat: Catalogue): ReturnType<typeof tirer>[] {
+  const essais = Array.from({ length: TIRAGES_CHERCHES });
+  if (g.geste === 'tirer') {
+    const flux = fluxDerive(hashSeed(cle), gen.id, jsonCanonique(des));
+    return essais.map(() => tirer(gen, flux, cat, g.des));
+  }
+  const { [g.etape]: pose, ...autres } = des;
+  const flux = fluxDerive(hashSeed(cle), gen.id, g.etape, jsonCanonique(autres));
+  const parFace = [...new Map(essais.map(() => relancer(gen, des, g.etape, flux, cat)).map((t) => [t.des[g.etape], t])).values()];
+  const suivante = parFace.findIndex((t) => t.des[g.etape] === pose) + 1;
+  return [...parFace.slice(suivante), ...parFace.slice(0, suivante)];
+}
+
 /** Les étapes de `gen` que les dés `des` font tirer sans porter leur dé, dans l'ordre ; seule la première est sûre, les
  *  suivantes pouvant dépendre de sa rangée. */
 export function etapesSansDe(gen: Generateur, des: Des, cat: Catalogue): Etape[] {
-  const lu = tirer(gen, makeRNG(0), cat, des);
+  const lu = auxDes(gen, des, cat);
   return gen.etapes.filter((e) => lu.des[e.id] !== undefined && des[e.id] === undefined);
 }
 
@@ -100,7 +127,7 @@ export function rangeesImposables(etape: Etape, cat: Catalogue): { id: string; d
 /** Le tirage durable `tirage` de `gen` relu à ses dés seuls, ou ses fautes : chaque étape tirée qui n'y a pas son dé. */
 export function relire(gen: Generateur, tirage: TirageDuGenerateur, cat: Catalogue): ReturnType<typeof tirer> | { fautes: FauteDEntite[] } {
   const sansDe = etapesSansDe(gen, tirage.des, cat);
-  return sansDe.length ? { fautes: sansDe.map((e) => ({ chemin: ['tirage', 'des', e.id], message: `étape « ${e.label} » sans dé` })) } : tirer(gen, makeRNG(0), cat, tirage.des);
+  return sansDe.length ? { fautes: sansDe.map((e) => ({ chemin: ['tirage', 'des', e.id], message: `étape « ${e.label} » sans dé` })) } : auxDes(gen, tirage.des, cat);
 }
 
 /** Ce qu'un PNJ tiré ne garde pas de l'entité : ses profils d'auteur et ses corps, et les choix de son ancien parcours. */
@@ -192,7 +219,7 @@ export function avecLeDepart(service: PlaceService, personne: PersonneAEngager, 
   const { tirage } = service;
   const gen = tirage && entreeDe('generateurs', tirage.generateur.id, cat);
   if (gen?.sortie.genre === 'etablissement') {
-    const { rangees } = tirer(gen, makeRNG(0), cat, tirage!.des);
+    const { rangees } = auxDes(gen, tirage!.des, cat);
     const { apports, offres } = gen.sortie;
     const engageantes = new Set(offres.filter((o) => engageLaPersonne(o, personne)).map((o) => o.id));
     const parties = tirage!.parties ?? [];

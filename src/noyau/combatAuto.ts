@@ -43,6 +43,7 @@ import {
   type ModalDef,
   type SurfaceHorsPendingDef,
   type VerbesDeFenetre,
+  estATousLesSieges,
 } from './modalArbiter';
 import { stepReady } from './cascade';
 import { stepInteraction } from './interactionDEtape';
@@ -336,7 +337,7 @@ function siegeDeLaCadence(s: Jeu): number | null {
   const ia = destinDeLIA(s) || mainReprise(s);
   if (!detientLAutoriteDuJeu(s) || !(cadenceAuto() || ia) || enAttenteDUnRetour(s)) return null;
   const owner = mainReprise(s) ? porteurDeLaMain(s) ?? rangeeReprise(s)?.pid : modalOwnerOf(s);
-  if (owner == null || owner === '*') return s.net.mySeat;
+  if (owner == null || estATousLesSieges(owner)) return s.net.mySeat;
   const siege = siegeDe(s, owner);
   const porteur = porteurParId(s, owner);
   return siege === s.net.mySeat || ia || (cadenceAutoCombat() && porteur && aiDriven(s, porteur)) ? siege : null;

@@ -38,6 +38,7 @@ import {
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
+import { defautInterne } from '../lib/defautInterne';
 import { garanti } from '../lib/garanti';
 import type { RefusNonTentable } from '../engine/journal';
 import {
@@ -297,10 +298,8 @@ export function assertSeparabilite(surLaCible: ModLine[], combine: number, circC
   SEPARABILITE.vus += 1;
   const horsTable = surLaCible.filter((m) => m.famille !== 'circonstance').reduce((s, m) => s + m.value, 0);
   if (combine === circCombined + horsTable) return;
-  const msg = `[seam] rollLine : la combinaison plafonnée (${combine}) n'est pas séparable — circonstances ${circCombined} `
-    + `+ hors table ${horsTable} ≠ ${combine} (arbitrage de familles #1218). La Difficulté composée serait FAUSSE.`;
-  console.error(msg);
-  if (import.meta.env?.DEV) throw new Error(msg);
+  defautInterne(`[seam] rollLine : la combinaison plafonnée (${combine}) n'est pas séparable — circonstances ${circCombined} `
+    + `+ hors table ${horsTable} ≠ ${combine} (arbitrage de familles #1218). La Difficulté composée serait FAUSSE.`);
 }
 
 /**
@@ -351,11 +350,9 @@ export function rollLine(declaree: RollLineSpec, cat: Catalogue = catalogueDuPro
     }, cat);
   if (!split.exact && !spec.valeurEtrangere) {
     const formule = spec.combat ? (spec.combat.kind === 'test' ? 'la valeur de Test de combat brute' : 'la valeur de combat NUE') : 'le Niveau de Compétence';
-    const msg = `[seam] rollLine : la valeur (${value}) ne se reconstruit pas depuis ${formule} `
+    defautInterne(`[seam] rollLine : la valeur (${value}) ne se reconstruit pas depuis ${formule} `
       + `(${t.skill?.id ?? t.characteristic ?? spec.combat?.kind ?? '?'} ${spec.actor ? `de « ${spec.actor.label} »` : 'sans acteur'}) + ses composantes + ${fusedSum} déclaré(s) `
-      + '— une poche est mal remplie (modificateur non fondu, ou fondu ET redéclaré). La base affichée serait FAUSSE.';
-    console.error(msg);
-    if (import.meta.env?.DEV) throw new Error(msg);
+      + '— une poche est mal remplie (modificateur non fondu, ou fondu ET redéclaré). La base affichée serait FAUSSE.');
   }
   // Canal COMBAT : la valeur dérive du moteur, qui lit déjà `Combatant.envPrecipitation` (`engine/combat.ts`).
   if (spec.combat && spec.temps) throw new Error('rollLine : `temps` sur un canal de combat — le moteur de combat lit `Combatant.envWeather`, la ligne serait comptée deux fois.');

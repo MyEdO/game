@@ -128,7 +128,7 @@ function litDesZones(zones) {
 const lectureDesZones = (zones, autres) => ({ zones, lit: [...litDesZones(zones), ...autres] })
 
 /** Ce que LISENT les gates d'audit du dépôt réel (`GATES_D_AUDIT`, scripts/gates/testsParGate.mjs). */
-const LIT_DES_AUDITS = [...DOSSIERS_DES_ZONES, 'scripts/', 'server/', 'docs/', 'Source/', '.claude/', '.codex/', '.github/', 'AGENTS.md', 'package.json', 'package-lock.json', 'tsconfig.json', 'oxlint.config.mjs', 'knip.json', 'knip-exports-baseline.json', '.npmrc']
+const LIT_DES_AUDITS = [...DOSSIERS_DES_ZONES, 'scripts/', 'server/', 'docs/', 'Source/', '.claude/', '.codex/', '.github/', 'AGENTS.md', 'package.json', 'package-lock.json', 'tsconfig.json', 'oxlint.config.mjs', 'knip.json', '.npmrc']
 
 export const ECRIT_LU = {
   'agents:check': {
@@ -165,7 +165,7 @@ export const ECRIT_LU = {
     lit: [
       '.claude/', '.codex/', '.github/workflows/', 'docs/', 'patches/', 'public/', 'scripts/', 'server/', ...DOSSIERS_DES_ZONES, 'Source/',
       'CLAUDE.md', 'AGENTS.md', 'oxlint.config.mjs', 'oxlint.noms-par-ligne.config.mjs', 'knip.json', 'package.json', 'package-lock.json', 'tsconfig.json',
-      'knip-exports-baseline.json', 'vitest.config.ts', '.mcp.json',
+      'vitest.config.ts', '.mcp.json',
     ],
     raison: RETRAIT_WORKTREE_FERME + ERE_HORS_ARBRE +
       'session-start.mjs importe compat-cli.mjs : chargerRegistres ne fait que charger les registres de hooks ; runCompat et atomicWrite ne sont pas appelés, et la porte import.meta.main reste fermée ; ' +
@@ -219,7 +219,7 @@ export const ECRIT_LU = {
       '--porcelain` avant/après identique, et aucun résidu `migr-` dans os.tmpdir() ; +1 lecture le 2026-09-23 (#1739) : la garde du dépôt ' +
       '`guards/lib/pdfHorsCouture.test.mjs` LIT tout fichier de code et tout JSON de configuration, suivi ou ' +
       'non indexé — son banc exige que chaque racine de `racinesBalayees` soit couverte par ce `lit` ' +
-      '(knip-exports-baseline.json, vitest.config.ts) ; +1 écrivain le 2026-09-27 (#1806) : ' +
+      '(vitest.config.ts) ; +1 écrivain le 2026-09-27 (#1806) : ' +
       '`git-hooks/docs-rebuild.test.mjs` pose une cale `git` (`mkdtempSync` + `writeFileSync` sous ' +
       'os.tmpdir(), `rmSync` en finally) sur le dépôt jetable de `instanceDeDepot` — sonde ' +
       '`git status --porcelain` avant/après identique, et aucun résidu dans os.tmpdir() ; +1 écrivain le ' +
@@ -302,7 +302,7 @@ export const ECRIT_LU = {
   },
   'test:ops': {
     ecrit: [],
-    lit: [...DOSSIERS_DES_ZONES, 'scripts/', 'oxlint.config.mjs', '.claude/workflows/', '.claude/agents/', '.claude/skills/harnais/', '.claude/settings.json', '.claude/credo.md', '.codex/hooks.json', '.github/workflows/', 'knip.json', 'knip-exports-baseline.json'],
+    lit: [...DOSSIERS_DES_ZONES, 'scripts/', 'oxlint.config.mjs', '.claude/workflows/', '.claude/agents/', '.claude/skills/harnais/', '.claude/settings.json', '.claude/credo.md', '.codex/hooks.json', '.github/workflows/', 'knip.json'],
     raison: RETRAIT_WORKTREE_FERME +
       'chevauchements.test.mjs (#6602) prend un dépôt instanceDeDepot sous os.tmpdir() et y écrit ses objets git (ecrireBlob, poserDansIndex sur un index jetable d’un mkdtempSync d’os.tmpdir(), ecrireArbre, commitSansRef), les deux retirés en finally ; ' +
       'session-start.test.mjs copie les configurations réelles .claude/settings.json et .codex/hooks.json, le credo .claude/credo.md et les scripts des hooks dans ses fixtures mkdtempSync sous os.tmpdir(), retirées par t.after ; ses mutations de configuration, hooks, credo et reçus restent dans ces fixtures ; ' +
@@ -323,8 +323,8 @@ export const ECRIT_LU = {
       '`ecrivainsAtteints.test.mjs`, pas ici) : les bancs écrivent sous os.tmpdir() — leurs dossiers de ' +
       '`mkdtempSync`, ou les dépôts jetables de `depotGabarit.mjs`, dont toutes les écritures visent ' +
       'os.tmpdir() —, et un module dont l’écriture réelle vise un autre lieu la tient derrière sa porte ' +
-      '`import.meta.main`. Les cas qui demandent une explication : `knip-exports-ratchet.mjs` (seul ' +
-      '`--sync`, sous la porte de `main()`, écrirait la baseline ; scripts/ops/knip-exports-ratchet.test.mjs écrit et retire uniquement ses fixtures de configuration et de bibliothèque sous os.tmpdir()), `ruleset-main.mjs` (le corps du ruleset ' +
+      '`import.meta.main`. Les cas qui demandent une explication : `scripts/ops/exports-morts.test.mjs` (écrit et retire uniquement ' +
+      'ses fixtures de configuration et de bibliothèque sous os.tmpdir()), `ruleset-main.mjs` (le corps du ruleset ' +
       'part par un fichier de os.tmpdir(), depuis `executer`, que les tests n’appellent jamais), ' +
       '`projet.mjs` (#5233 : `poserLeProjet` écrit `projets/<nom>/`, `COUCHES` et `docs/architecture.md` dans le dépôt réel sous la porte `import.meta.main` seule ; ' +
       'projet.test.mjs lui passe une copie de travail sous un mkdtempSync d’os.tmpdir(), où `src/` et `node_modules/` sont des liens symboliques en lecture, y écrit la config Vitest, chargée en natif sans temporaire (`--configLoader native`), et y lance Vitest sur la recette du projet posé, le cache de Vite sous cette copie, retirée par t.after), ' +
@@ -447,7 +447,7 @@ export const ECRIT_LU = {
   'deps:unused': {
     ecrit: [],
     lit: [
-      ...DOSSIERS_DES_ZONES, 'scripts/', 'server/', 'docs/', 'Source/', 'package.json', 'knip.json', 'knip-exports-baseline.json',
+      ...DOSSIERS_DES_ZONES, 'scripts/', 'server/', 'docs/', 'Source/', 'package.json', 'knip.json',
       'tsconfig.json', 'vitest.config.ts', 'oxlint.config.mjs', '.gitignore', 'CLAUDE.md',
     ],
     raison:
@@ -705,7 +705,7 @@ export const ECRIT_LU = {
       'docs/lib, data/lib, qc/lib, raw, migrations, campagne, arene, gen-registry.mjs) ; ' +
       'LIT docs/ ET docs/raw/ (sonde `fs` du 2026-09-16, #1738) : la famille des ' +
       'CLIQUETS ET CONTRATS qui confrontent le code à un doc DÉRIVÉ (data-atlas-complete, ' +
-      'index-moteur-ratchet, slots-contrat, structures-contrat, roll-seam-exclusivity-guard, ' +
+      'index-moteur-ratchet, slots-contrat, structures-contrat, ' +
       'scene-field-editability-guard) — d’où la lane ' +
       'SÉPARÉE des trois écrivains de docs/raw ; LIT les racines citantes (`LIT_DES_CITANTS`) : ' +
       'src/raw-ref-integrity.test.ts balaie leurs réfs (`sitesCites`, scripts/guards/lib/rawRefIntegrity.mjs), ' +

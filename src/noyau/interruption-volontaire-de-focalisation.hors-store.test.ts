@@ -91,7 +91,7 @@ const finDuTour = () => advanceTurn(g, banc.setState);
 const testsDInterruption = (id: string) => (g().pendingCascade?.participants ?? []).filter((p) => p.kind === 'testDeclenche' && p.actorId === id);
 
 const auJournal = (pred: (e: EntreeDuJournal) => boolean) => g().battle!.log.some((e) => pred(e.entree));
-const perdue = (e: EntreeDuJournal) => e.sorte === 'focalisation' && e.issue.id === 'perdue';
+const perdue = (e: EntreeDuJournal) => e.sorte === 'focalisation' && e.issue.genre === 'perdue';
 
 describe('autre chose de son Action avec une réserve : Interruption (VDM 02 l.139, l.153)', () => {
   function defensiveAuTourSuivant(): Combatant {
@@ -237,7 +237,7 @@ describe('Évacuer l’énergie (VDM 02 l.141)', () => {
     banc.jouerLaCase('evacuation-de-l-energie');
     expect(vivant(H.id).focus).toBeUndefined();
     expect(g().battle!.acted).toBe(true);
-    expect(auJournal((e) => e.sorte === 'focalisation' && e.issue.id === 'evacuee' && e.issue.dr === 2)).toBe(true);
+    expect(auJournal((e) => e.sorte === 'focalisation' && e.issue.genre === 'evacuee' && e.issue.dr === 2)).toBe(true);
     expect(g().pendingCascade).toBeNull();
     finDuTour();
     expect(testsDInterruption(H.id)).toEqual([]);

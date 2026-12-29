@@ -26,7 +26,7 @@ import { engagerLEffectifDeDepart } from '../piloteDesCompagnies';
 import { jouerLesOpsDuTour } from '../opsDuTour';
 import { remettreALaCompagnie, tableauLePlusProche } from '../justiceFlow';
 import { equipesAEnvoyer, partirEnEquipe } from '../equipes';
-import { battleRng } from '../battleRng';
+import { graineDuTirage } from '../battleRng';
 import type { Cloture, Suite } from '../pendings/cloture';
 import { t } from '../../i18n';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -132,7 +132,7 @@ function tirerLaCachette(get: Get, set: Set, levee: Extract<Cloture, { verbe: 'l
   const spec = { n: 1, sides: lieux.length };
   const etape = garanti(dieStep({
     id: idDansLaSequence(get, `${CACHETTE}-${levee.faction}-${rang}`), kind: CACHETTE, label, icon: 'navigation/des', worldOwner: true,
-    spec, forcedRoll: sourceDeLaGraine([battleRng().graine(), 'cachette', rang].join(':'))(spec, label),
+    spec, forcedRoll: sourceDeLaGraine([graineDuTirage(), 'cachette', rang].join(':'))(spec, label),
     meta: { leveeCachee: [levee], differeLaSuite: true },
   }), levee.faction, 'dé de la cachette');
   runCascadeImmediate(get, set, [etape], { title: label, purpose: 'sequence', rowSurface: 'tirages', arret: 'vraisChoix' });

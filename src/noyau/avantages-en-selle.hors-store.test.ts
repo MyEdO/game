@@ -64,7 +64,7 @@ describe.each(COEURS)('L’Avantage en selle, au cœur %s (AA 09 l.56-59)', (coe
   }
   const subit = (cible: Combatant) => applyAttackResult(banc.getState, banc.setState, ennemi, cible, EPEE, {
     hit: true, attackerRoll: 21, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, woundsLost: 2, damage: 2 + bonus(effectiveChar(cible, 'endurance', cat)), location: 'corps',
-    issue: { id: 'touche' }, attackerDetail: { roll: 21, target: 50, success: true, sl: 2 },
+    issue: { genre: 'touche' }, attackerDetail: { roll: 21, target: 50, success: true, sl: 2 },
   } as unknown as AttackResult, { suite: { passe: PASSE } });
 
   beforeEach(() => {

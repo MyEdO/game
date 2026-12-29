@@ -14,7 +14,7 @@ import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import type { NomDeDonnee } from '../../i18n/playerText';
 import { LOCALISATIONS_DE_COUP } from '../localisations';
 import { critTableKeyFor } from '../../data/schemas/catalogue/criticals';
-import { encDeLObjet, hasQuality, estMagique, estUnObjetMagique, isUnbreakable, resolveQualities } from '../qualities/dispatch';
+import { encDeLObjet, qualiteACapacite, estMagique, estUnObjetMagique, isUnbreakable, resolveQualities } from '../qualities/dispatch';
 import type { QualityCarrier } from '../qualities/dispatch';
 import { armureUtilisableA, paDeLaPiece, paNette, pieceEtendue, piecesPorteesA } from '../pieceDArmure';
 import { toBrass } from '../money';
@@ -217,7 +217,7 @@ export function detruireLesPieces(c: Combatant, loc: HitLocation, sorte: 'metal'
 
 /** Rend le fait de la pièce Bâclée brisée à `loc`. LDB 60 l.50 ; LDB 63 l.21. */
 export function casserLaPieceBaclee(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): FaitDObjet | null {
-  const piece = piecesUsablesA(c, loc, cat).find((i) => hasQuality(i, 'bacle', cat));
+  const piece = piecesUsablesA(c, loc, cat).find((i) => qualiteACapacite(i, 'casseSurMaladresse', cat));
   if (!piece) return null;
   const fait = subirLeDommage(c, piece, () => { briserLaPiece(c.items, piece, cat); return faitDObjet(c, { armure: loc }, 'brisee'); }, cat);
   recomputeLoadout(c, cat);

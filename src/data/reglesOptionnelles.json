@@ -2887,6 +2887,19 @@
     "hint": "« se contenter d'acheter n'importe quelle nourriture disponible sur le marché revient à risquer un désastre lors d'une longue expédition, car elle va vite pourrir » : le canon ne chiffre pas la durée. Défaut : 7 jours après l'embarquement, le lot de vivres frais est jeté ; les biscuits de mer et la nourriture préservée ne périment pas."
   },
   {
+    "id": "mer-inscrits-aux-roles-libres",
+    "type": "reglesOptionnelles",
+    "label": "Marins aux rôles que les héros laissent libres",
+    "ref": "MDG 14 l.39-43",
+    "maison": "MDG 14 l.39-43 laisse au MJ de dire si un marin contribue au Test d’équipage à un rôle qu’aucun héros ne tient, et MDG 14 l.15 garde de gêner les autres qui n’a pas « un niveau de compétence convenable ». Seuil maison : le marin s’y joint dès que sa Compétence lui donne une chance sur deux de réussir.",
+    "group": "Voyage",
+    "kind": "param",
+    "default": 50,
+    "min": 0,
+    "max": 100,
+    "hint": "Valeur de Compétence à partir de laquelle un marin embauché se joint au Test d’équipage, à un rôle que les héros laissent libre. À 0, chaque marin s’y joint ; à 100, presque aucun. Aux profils du livre, le Capitaine, le Timonier et le Chirurgien s’y joignent ; les autres rôles attendent un marin formé. Par défaut : 50."
+  },
+  {
     "id": "mer-resistance-de-l-equipage",
     "type": "reglesOptionnelles",
     "label": "Résistance de l'équipage aux maladies",

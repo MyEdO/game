@@ -43,6 +43,7 @@ import type { DispellableSpell } from '../../engine/dispel';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Scene } from '../monde/scene';
 import { echelleDe } from '../../geometry/grid';
@@ -314,7 +315,7 @@ function pousserLaBandeDuContreSort(get: Get, set: SetFn, candidats: readonly De
   }
   set(touchActors(get()));
   pushBand(get, set, (index) => ({
-    id: `${CONTRE_SORT_KIND}-${caster.id}-${index}`, kind: CONTRE_SORT_KIND, contexte: 'dissipation',
+    id: `${CONTRE_SORT_KIND}-${caster.id}-${index}`, kind: CONTRE_SORT_KIND, contexte: 'dissipation', stake: stakeRef('flux', 'contre-sort', undefined, cat),
     meta: { opposed: { aT: castTestOf(res, cat), attackerId: caster.id, attackerName: nomDe(caster), test: { skill: castInfo(spell).skill } } },
     rows: jets.map(({ jet, charge, inversion }) => ({
       id: jet.id, result: null, base: jet.base, ...(jet.mods ? { mods: jet.mods } : {}), ...(jet.modsDR ? { modsDR: jet.modsDR } : {}), ...cibleMesuree(jet), difficulty: jet.difficulty, ...(domaine ? { domaine } : {}),

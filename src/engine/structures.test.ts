@@ -205,13 +205,13 @@ describe('La touche chiffrée porte ses termes (ADE II 08 l.292 ; AA 10 l.98)', 
   it('Atout Siège sur une Structure : les Dégâts doublés, rien de négatif encaissé', () => {
     const porte = struct('porte-de-ville');
     const res = coup(porte, marteauDeSiege);
-    expect(res.issue).toMatchObject({ id: 'touche', siege: 2 });
+    expect(res.issue).toMatchObject({ genre: 'touche', siege: 2 });
     expect(res.woundsLost).toBe(2 * res.damage! - bonus(porte.characteristics.endurance));
   });
 
   it('Sans Siège sur une Structure : le BE multiplié, sans doublement', () => {
     const res = coup(struct('mur-de-chateau'), epee);
-    expect(res.issue).toMatchObject({ id: 'touche', structure: { be: 6, mult: 3 } });
+    expect(res.issue).toMatchObject({ genre: 'touche', structure: { be: 6, mult: 3 } });
     expect(res.issue).not.toHaveProperty('siege');
   });
 
@@ -223,7 +223,7 @@ describe('La touche chiffrée porte ses termes (ADE II 08 l.292 ; AA 10 l.98)', 
     const arme = { ...epee, damage: { plusBF: true, flat: 4 } };
     const nue = coup(cible, arme);
     const protegee = coup({ ...cible, armour: { ...cible.armour, corps: 2 } }, arme);
-    expect(protegee.issue).toMatchObject({ id: 'touche', mitigation: { pa: 'touches', be: 'deduit' } });
+    expect(protegee.issue).toMatchObject({ genre: 'touche', mitigation: { pa: 'touches', be: 'deduit' } });
     expect(protegee.issue).not.toHaveProperty('structure');
     expect(protegee.location).toBe('corps');
     const be = bonus(cible.characteristics.endurance);

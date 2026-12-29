@@ -1,35 +1,27 @@
-// REGISTRE des chemins de jet — GÉNÉRÉ depuis les modules de gardes `scripts/guards/lib/rollSeam*.mjs` et
-// `scripts/guards/lib/routeursDeTest.mjs` (jamais une recopie à la main). Sortie : docs/registre-jets.md. Re-run :
+// REGISTRE des chemins de jet, généré : les familles qui ouvrent un jet, les nœuds `test` de la donnée et leurs
+// routeurs (`scripts/guards/lib/routeursDeTest.mjs`). Sortie : docs/registre-jets.md. Re-run :
 // node scripts/docs/build-registre-jets.mjs (npm run docs:registre-jets).
-// Le lanceur des dérivés applique le mode `--check` en CLI et depuis `build-all.mjs`.
-//
-// SOURCE UNIQUE : les listes (familles canoniques, stocks + justifications) vivent dans
-// `rollSeamWhitelist.mjs` et sont VÉRIFIÉES par `src/noyau/roll-seam-exclusivity-guard.test.ts` ;
-// les comptes affichés ici sont RE-MESURÉS par les mêmes scanners (`rollSeamExclusivity.mjs`) — un
-// compte de la doc ne peut pas diverger du compte du garde, il n'y a qu'un seul comptage.
-//
-// Pourquoi ce fichier (#1066) : l'inventaire du 2026-08-04 a mesuré des Tests résolus HORS de tout
-// registre — un pending de jet monté à la main au call-site, et un helper de `src/engine` qui roule
-// pour le compte d'un flux. Ce registre FIGE la
-// population avant que les lots de re-routage la fassent bouger.
+// Le lanceur des dérivés applique le mode `--check` en CLI et depuis `build-all.mjs`. #1066, #1474
 import { readFileSync } from 'node:fs'
 import { listerArbre } from '../guards/lib/lister.mjs'
 import { estModule } from '../guards/lib/importGraph.mjs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
-import {
-  scanPendingJetFabrication, engineRollerExports, scanEngineDelegatedRoll,
-  engineDiceRollers, scanDesHorsPorte, AMORCE_DES,
-} from '../guards/lib/rollSeamExclusivity.mjs'
-import { tableDesExports } from '../guards/lib/canonUnique.mjs'
 import { scanFlowTestEngineRoll } from '../guards/lib/flowTestEngineRoll.mjs'
 import { scanRouteursDeTest } from '../guards/lib/routeursDeTest.mjs'
 import { estFichierVitest, estKitDeTest } from '../guards/lib/fichierVitest.mjs'
-import {
-  ROLL_SEAM_CORE, ROLL_SEAM_PHASE2_STOCK,
-  PENDING_JET_FABRICATION_STOCK, ENGINE_DELEGATED_ROLL_STOCK, DES_HORS_PORTE_STOCK, SEAM_CALLERS,
-} from '../guards/lib/rollSeamWhitelist.mjs'
+
+/** Les familles CANONIQUES d'ouverture de jet : la génération vérifie que chacune est exportée par son fichier. */
+const SEAM_CALLERS = [
+  { name: 'openRoll', file: 'src/noyau/rollSeam.ts', role: 'LA porte déclarative : le call-site DÉCRIT un `RollRequest`, la porte résout la policy de surfaçage M/V/I.' },
+  { name: 'openPartyTest', file: 'src/noyau/rollSeam.ts', role: 'Porte du jet de groupe à désignation d’office (meilleur ou assisté, sans candidats) — même policy ; un Test dont le groupe désigne le testeur passe par `openSkillTest` (#6561).' },
+  { name: 'openWorldTest', file: 'src/noyau/rollSeam.ts', role: 'Porte du jet de MONDE (aucun acteur porteur) — propriétaire = le siège MJ via `worldOwner`.' },
+  { name: 'makeRollFlow', file: 'src/noyau/rollFlowFactory.ts', role: 'La FABRIQUE de flux de jet : une spec (`resolve`/`reresolve`/`rollActor`…) devient un flux à modale.' },
+  { name: 'FLOWS', file: 'src/noyau/rollFlowSpecs.ts', role: 'Le CATALOGUE des specs de flux montées par `makeRollFlow` — leur `resolve` scelle l’issue (`murs/issue-scellee`).' },
+  { name: 'openSkillTest', file: 'src/noyau/effets/testDuFlux.ts', role: 'Ouvre l\'étape `testDeScene` d\'un nœud `test` de Flow AUTHORÉ (donnée : sorts, effets déclenchés, consommables).' },
+  { name: 'rollTableStep', file: 'src/noyau/cascade.ts', role: 'Étape de cascade « à table » : le dé est lu en table (d100 → fourchette), surfacé comme une étape.' },
+]
 
 /** Le corps rendu et les messages du lanceur, sans rien écrire. */
 function rendu() {
@@ -45,35 +37,11 @@ function rendu() {
     )
   }
 
-  // --- (F) fabrication d'un pending de jet -----------------------------------------------------
-  const fabrication = new Map()
-  for (const { rel, text } of prodFiles('src')) {
-    if (ROLL_SEAM_CORE.has(rel)) continue
-    const sites = scanPendingJetFabrication(rel, text)
-    if (sites.length) fabrication.set(rel, sites)
-  }
-
-  // --- (D) roulage délégué à un export de src/engine -------------------------------------------
-  const rollers = engineRollerExports(prodFiles('src/engine'))
-  const tableDesRollers = tableDesExports(prodFiles('src/engine'), rollers.keys())
-  const delegue = new Map()
-  for (const { rel, text } of prodFiles('src/noyau')) {
-    if (ROLL_SEAM_CORE.has(rel)) continue
-    const sites = scanEngineDelegatedRoll(rel, text, tableDesRollers)
-    if (sites.length) delegue.set(rel, sites)
-  }
-
-  // --- (X) TOUT DÉ TIRÉ HORS PORTE (#1508) ------------------------------------------------------
-  // Population de la garde SŒUR : le SITE OÙ LE DÉ TOMBE, hors moteur et hors noyau du seam. Périmètre
-  // plus large que (D) — `src/data` et `src/scenes` en font partie (une donnée authorée qui tire son
-  // `rng.int` tire un dé comme un flux).
-  const desRollers = engineDiceRollers(prodFiles('src/engine'))
-  const exportsQuiTirent = new Set(Object.values(desRollers).flat().filter((n) => !AMORCE_DES.includes(n)))
-  const desHorsPorte = new Map()
-  for (const { rel, text } of prodFiles('src')) {
-    if (rel.startsWith('src/engine/') || ROLL_SEAM_CORE.has(rel)) continue
-    const sites = scanDesHorsPorte(rel, text, desRollers)
-    if (sites.length) desHorsPorte.set(rel, sites)
+  const introuvables = SEAM_CALLERS.filter(({ name, file }) =>
+    !new RegExp(`^export (async )?(function|const|class) ${name}\\b`, 'm').test(readFileSync(join(ROOT, file), 'utf8')))
+  if (introuvables.length) {
+    console.error(`${TOOL} — familles d'ouverture de jet introuvables (SEAM_CALLERS) : ${introuvables.map((c) => `${c.name} (${c.file})`).join(', ')}`)
+    process.exit(1)
   }
 
   // --- population AUTHORÉE (donnée, pas code) ---------------------------------------------------
@@ -202,149 +170,33 @@ function rendu() {
     process.exit(1)
   }
 
-  // --- garde de génération : les stocks déclarés doivent COUVRIR la mesure --------------------------
-  const couverture = []
-  for (const [label, stock, mesure] of [
-    ['(F) fabrication', PENDING_JET_FABRICATION_STOCK, fabrication],
-    ['(D) délégué moteur', ENGINE_DELEGATED_ROLL_STOCK, delegue],
-    ['(X) dés hors porte', DES_HORS_PORTE_STOCK, desHorsPorte],
-  ]) {
-    for (const [rel, sites] of mesure) {
-      const dec = stock.get(rel)
-      if (!dec) couverture.push(`${label} — ${rel} : ${sites.length} site(s) HORS registre`)
-      else if (dec.n !== sites.length) couverture.push(`${label} — ${rel} : ${sites.length} mesuré(s), ${dec.n} déclaré(s)`)
-    }
-    for (const [rel, dec] of stock) {
-      if (!mesure.has(rel)) couverture.push(`${label} — ${rel} : entrée PÉRIMÉE (0 site mesuré, ${dec.n} déclaré)`)
-      if (dec.kind !== 'dette' && !dec.why?.trim()) couverture.push(`${label} — ${rel} : entrée SANS justification`)
-      if (dec.kind !== 'canonique' && !dec.porteurs) couverture.push(`${label} — ${rel} : dette SANS porteur`)
-      if (!['dette', 'canonique', 'mixte'].includes(dec.kind)) couverture.push(`${label} — ${rel} : kind « ${dec.kind} » inconnu`)
-    }
-  }
-  if (couverture.length) {
-    console.error(`${TOOL} — registre désynchronisé (scripts/guards/lib/rollSeamWhitelist.mjs) :`)
-    for (const l of couverture) console.error(`  ${l}`)
-    process.exit(1)
-  }
-
   // --- rendu -------------------------------------------------------------------------------------
   const esc = (s) => (s ?? '—').split('|').join('\\|')
-  /** Ce qui justifie une entrée : le ticket de chaque nom en dette, puis la raison du canonique. */
-  const raison = (dec) => esc([
-    ...Object.entries(dec.porteurs ?? {}).map(([ticket, noms]) => `${noms.map((n) => `\`${n}\``).join(', ')} -> ${ticket}`),
-    ...(dec.why ? [dec.why] : []),
-  ].join(' ; '))
-  const total = (m) => [...m.values()].reduce((n, v) => n + v.length, 0)
-
-  /** Répartition des SITES par nature d'entrée — c'est elle qui dit ce qui doit tomber à zéro. */
-  function parNature(stock) {
-    const par = new Map()
-    for (const [, dec] of stock) par.set(dec.kind, (par.get(dec.kind) ?? 0) + dec.n)
-    return [...par].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${k}`).join(', ')
-  }
-
   let out = `# Registre des chemins de jet — GÉNÉRÉ\n\n`
   out += `> ⚠️ Fichier GÉNÉRÉ par \`node scripts/docs/build-registre-jets.mjs\` (\`npm run docs:registre-jets\`) — NE PAS ÉDITER À LA MAIN.\n`
-  out += `> Source : le module de gardes \`scripts/guards/lib/rollSeamWhitelist.mjs\` (listes + justifications) et\n`
-  out += `> \`scripts/guards/lib/rollSeamExclusivity.mjs\` (scanners AST). Les comptes ci-dessous sont ceux du garde\n`
-  out += `> \`src/noyau/roll-seam-exclusivity-guard.test.ts\` — un seul comptage, jamais deux.\n\n`
+  out += `> Source : le code des routeurs (\`scripts/guards/lib/routeursDeTest.mjs\`) et la donnée (\`src/data\`, \`src/scenes\`).\n\n`
 
   out += `## À quoi ça sert\n\n`
-  out += `Répondre à « **par où passe ce jet ?** » sans relire les flux. Trois populations coexistent :\n`
-  out += `les familles CANONIQUES d'ouverture (un jet décrit à une porte), et deux populations de DETTE que\n`
-  out += `les gardes d'exclusivité laissaient passer par construction — un pending de jet monté à la main au\n`
-  out += `call-site, et un roulage délégué à un export de \`src/engine\`. Ce registre les FIGE : un site de plus,\n`
-  out += `une entrée devenue vide ou une entrée sans justification échouent la garde.\n\n`
-
-  out += `## Périmètre mesuré et angles morts (à dire pour ne pas se lire comme exhaustif)\n\n`
-  out += `- **(F)** ne voit qu'un **littéral d'objet** : un pending assemblé par spread depuis un helper, ou monté champ\n`
-  out += `  par champ, échappe. La conjonction \`skillValue\` + (\`target\` \\| \`roll: null\`) est un resserrement DÉLIBÉRÉ —\n`
-  out += `  \`skillValue:\` seul remonte 200+ faux positifs (types, paramètres de résolveur, patches de champ).\n`
-  out += `- **(D)** reconnaît un appel par sa liaison d'import (\`estAppelDeclare\`) : un import renommé ou un appel\n`
-  out += `  \`ns.f\` compte ; une référence passée en callback, qui n'est pas un appel, échappe.\n`
-  out += `- **(D)** indexe les fonctions de \`src/engine\` par nom **à plat** : deux homonymes dans deux modules se\n`
-  out += `  confondent, et un homonyme local d'un rouleur peut faire entrer un export au titre de la transitivité.\n`
-  out += `- **(D)** scanne \`src/noyau\` (les consommateurs de flux) ; **(F)** scanne tout \`src\`.\n`
-  out += `- **Un tirage qui n'appelle ni \`rollTest\` ni \`d100\` n'est vu par AUCUN des trois scanners** (\`rollDice\`) : le scanner des dés\n`
-  out += `  hors porte (\`scanDesHorsPorte\`) le voit, et son stock (\`DES_HORS_PORTE_STOCK\`) en nomme le ticket.\n`
-  out += `- Les formes **(S)** « position de spec » et **(M)** « dé de monde » restent des exclusions par FORME du garde\n`
-  out += `  d'exclusivité (critères et angles morts : en-tête de \`scripts/guards/lib/rollSeamExclusivity.mjs\`).\n`
-  out += `- La population authorée couvre les DEUX racines de donnée (\`src/data\`, \`src/scenes\`) et ne compte que le\n`
-  out += `  NŒUD canonique (\`kind:'test'\`). Une conséquence de jet exprimée dans une forme PROPRIÉTAIRE (hors nœud)\n`
-  out += `  n'y figure donc pas : c'est la population que #1657 fait converger, et son cardinal se lit ici.\n`
+  out += `Répondre à « **par où passe ce jet ?** » sans relire les flux. Un flux DÉCLARE son jet à une famille d'ouverture ;\n`
+  out += `un nœud \`test\` de la donnée prend un routeur. Il n'y a pas d'autre chemin, et c'est la structure qui le tient :\n\n`
+  out += `- un dé ne se tire, et une cible ne se compose, que dans les fichiers de \`PORTE_DU_JET\` (\`murs/porte-du-jet\`, \`oxlint.config.mjs\`) ;\n`
+  out += `- une issue ne se scelle que dans la spec d'un flux de jet (\`murs/issue-scellee\`) ;\n`
+  out += `- une étape, une bande, un tirage et une ouverture EXIGENT leur enjeu (\`StakeRef\`) et leur Difficulté : les types de \`src/noyau/rollSeam.ts\` ;\n`
+  out += `- un enjeu du moteur se nomme dans son dataset ou se dérive, une ligne sort du monteur (\`murs/jet-declare\`) ;\n`
+  out += `- le moteur ne roule pas le nœud \`test\` qu'il lit (\`scripts/guards/lib/flowTestEngineRoll.mjs\`).\n\n`
   if (nonRoutesTotal) {
-    out += `- **Porter le nœud canonique n'est pas passer par la porte** : ${nonRoutesTotal} nœuds authorés sont résolus DANS le moteur,\n`
-    out += `  avant tout routeur. Le rattachement document → résolveur est DÉCLARÉ dans le générateur (aucun scan ne relie un\n`
-    out += `  \`.json\` à la fonction qui le lit) et vérifié contre le stock mesuré du garde \`flowTestEngineRoll\`.\n`
+    out += `**Porter le nœud canonique n'est pas passer par la porte** : ${nonRoutesTotal} nœuds authorés sont résolus DANS le moteur,\n`
+    out += `avant tout routeur. Le rattachement document → résolveur est DÉCLARÉ dans le générateur (aucun scan ne relie un\n`
+    out += `\`.json\` à la fonction qui le lit) et vérifié contre le stock mesuré du garde \`flowTestEngineRoll\`.\n\n`
   }
-  out += `- Les **justifications** sont écrites à la main : ce sont des engagements, pas des mesures. Le registre garantit\n`
-  out += `  qu'elles EXISTENT et que les comptes sont exacts, pas qu'elles disent vrai.\n\n`
 
   // --- familles canoniques ---
   out += `## Familles CANONIQUES d'ouverture de jet\n\n`
-  out += `| Famille | Site | Exportée | Rôle |\n|---|---|---|---|\n`
+  out += `| Famille | Site | Rôle |\n|---|---|---|\n`
   for (const c of SEAM_CALLERS) {
-    out += `| \`${c.name}\` | \`${c.file}\` | ${c.exported ? 'oui' : '**non** (module-locale)'} | ${esc(c.role)} |\n`
+    out += `| \`${c.name}\` | \`${c.file}\` | ${esc(c.role)} |\n`
   }
-  out += `\n_${SEAM_CALLERS.length} familles énumérées — chacune VÉRIFIÉE (le symbole existe, à ce fichier, avec ce statut d'export)._\n\n`
-
-  // --- (F) ---
-  out += `## (F) Fabrication d'un pending de jet au call-site\n\n`
-  out += `Signature AST discriminante : un littéral d'objet portant \`skillValue:\` **et** (\`target:\` **ou** \`roll: null\`)\n`
-  out += `— l'objet décrit DÉJÀ la cible du jet ou son emplacement de dé vide, donc un jet décrit hors de la porte.\n`
-  out += `Le roulage, lui, arrive plus tard et passe par le seam : rien ne le signalait. Les fichiers du noyau du\n`
-  out += `seam (\`ROLL_SEAM_CORE\`) sont hors périmètre — leur pending EST le foyer.\n\n`
-  out += `| Fichier | Sites | Nature | Lignes | Justification |\n|---|---|---|---|---|\n`
-  for (const [rel, dec] of PENDING_JET_FABRICATION_STOCK) {
-    // Ancrage par NUMÉROS DE LIGNE dans le contenu comparé : churn à chaque édition au-dessus d'un site
-    out += `| \`${rel}\` | ${dec.n} | ${dec.kind} | ${fabrication.get(rel).map((s) => s.line).join(', ')} | ${raison(dec)} |\n`
-  }
-  out += `\n_${total(fabrication)} sites mesurés dans ${fabrication.size} fichiers — par nature : ${parNature(PENDING_JET_FABRICATION_STOCK)}._\n\n`
-
-  // --- (D) ---
-  out += `## (D) Roulage délégué à un export de \`src/engine\`\n\n`
-  out += `\`rollSeamExcluded\` exempte \`src/engine/**\` de principe (le moteur reçoit un rng, il ne décide pas du\n`
-  out += `surfaçage) — ce qui suppose que l'APPELANT passe par le seam. Un export d'engine qui roule, appelé par un\n`
-  out += `flux, rend donc le call-site invisible aux deux gardes. **Cette supposition est désormais TENUE des deux\n`
-  out += `côtés** (#1657) : la section (X) ferme la moitié APPELANT (un dé qui tombe derrière un export du\n`
-  out += `moteur), \`flowTestEngineRoll\` ferme la moitié DONNÉE et n'admet plus aucun site (garde BLOQUANTE,\n`
-  out += `population attendue VIDE) : un moteur qui LIT un nœud \`test\` le REND ou le DIFFÈRE. La table ci-dessous\n`
-  out += `inventorie ce qui reste : des résolveurs qui roulent LEURS PROPRES dés, sans lire de nœud authoré.\n`
-  out += `La liste des rouleurs est **dérivée** (corps appelant\n`
-  out += `\`rollTest\`/\`d100\`, puis clôture TRANSITIVE — sans elle, un export qui ne roule qu'à travers\n`
-  out += `un autre reste invisible), \`rollTest\`/\`d100\` eux-mêmes exclus (population du garde d'exclusivité).\n`
-  out += `La forme (S) « position de spec » garde son exclusion structurelle.\n\n`
-  out += `| Fichier | Sites | Nature | Rouleurs appelés | Justification |\n|---|---|---|---|---|\n`
-  for (const [rel, dec] of ENGINE_DELEGATED_ROLL_STOCK) {
-    // Idem (F) : les justifications de cette section citent des `:ligne` -> #1110.
-    const noms = [...new Set(delegue.get(rel).map((s) => s.name))].sort()
-    out += `| \`${rel}\` | ${dec.n} | ${dec.kind} | ${noms.map((n) => `\`${n}\``).join(', ')} | ${raison(dec)} |\n`
-  }
-  out += `\n_${total(delegue)} call-sites mesurés dans ${delegue.size} fichiers, pour ${rollers.size} exports rouleurs dérivés de \`src/engine\` — par nature : ${parNature(ENGINE_DELEGATED_ROLL_STOCK)}._\n\n`
-  out += `> **Nature** (\`kind\`) : \`dette\` = tous les sites doivent disparaître · \`canonique\` = aucun site ne bouge ·\n`
-  out += `> \`mixte\` = l'entrée porte les deux natures. Sans ce discriminant, « cette liste décroît » ne veut rien dire.\n`
-  out += `> Le tri de population est SOLDÉ (#1070) : \`tri\` n'est plus une valeur acceptée — chaque entrée est qualifiée site par site.\n\n`
-
-  // --- (X) dés hors porte ---
-  out += `## (X) Tout dé tiré HORS PORTE\n\n`
-  out += `Les trois familles ci-dessus ne voient que le **forgeage d'un Test** (\`rollTest\`/\`d100\`/\`TestOutcome.seal\`).\n`
-  out += `Une magnitude (\`rollDice\`), une dispersion (\`d10\`), un tirage authoré (\`tirer\`, \`tirerSigne\`)\n`
-  out += `et une désignation (\`rng.int\`) leur sont invisibles PAR CONSTRUCTION.\n`
-  out += `La doctrine ne laisse aucune classe de dé dehors : tout dé passe par le point d’entrée unique des jets\n`
-  out += `(\`user-arbitrage-de-de-monde-affiche-comme-un-critique\`, #1508). Ce qui suit est donc une\n`
-  out += `**dette à cible zéro**, pas un registre d'équilibre.\n\n`
-  out += `Un SITE = un appel **où le dé tombe** : une primitive de \`engine/dice\` IMPORTÉE dans ce fichier, un\n`
-  out += `\`.int(\` de RNG, ou un export de \`src/engine\` derrière lequel le dé tombe (\`engineDiceRollers\` : corps\n`
-  out += `de l'export, helper module-local ou autre export du moteur qu'il appelle —\n`
-  out += `\`resolveCritique\` → \`lancerDuTableau\` → \`rollDice\`). Le moteur n'est pas scanné : l'appel consommateur\n`
-  out += `de l'export qui compose est le seul site où ce dé se voit (#3725).\n`
-  out += `Périmètre : hors \`src/engine/**\` et hors \`ROLL_SEAM_CORE\`.\n\n`
-  out += `| Fichier | Sites | Nature | Primitives / rouleurs appelés | Justification |\n|---|---|---|---|---|\n`
-  for (const [rel, dec] of DES_HORS_PORTE_STOCK) {
-    const noms = [...new Set(desHorsPorte.get(rel).map((s) => s.name))].sort()
-    out += `| \`${rel}\` | ${dec.n} | ${dec.kind} | ${noms.map((n) => `\`${n}\``).join(', ')} | ${raison(dec)} |\n`
-  }
-  out += `\n_${total(desHorsPorte)} dés mesurés dans ${desHorsPorte.size} fichiers, pour ${exportsQuiTirent.size} exports de \`src/engine\` derrière lesquels un dé tombe — par nature : ${parNature(DES_HORS_PORTE_STOCK)}._\n\n`
+  out += `\n_${SEAM_CALLERS.length} familles énumérées — chacune vérifiée à la génération._\n\n`
 
   // --- population authorée ---
   out += `## Population AUTHORÉE (donnée, pas code)\n\n`
@@ -400,20 +252,17 @@ function rendu() {
     out += `\n_${authoredTests} nœuds authorés dans ${authoredByFile.length} documents, tous routés._\n\n`
   }
 
-  // --- rappel du stock historique ---
-  out += `## Rappel — stock du garde d'exclusivité (\`rollTest\`/\`d100\`/\`TestOutcome.seal\` bruts)\n\n`
-  out += `Population historique (#918 phase 2), listée ici pour que le registre soit la vue COMPLÈTE ; sa source\n`
-  out += `reste \`ROLL_SEAM_PHASE2_STOCK\`. ${[...ROLL_SEAM_PHASE2_STOCK.values()].reduce((a, b) => a + b, 0)} sites dans ${ROLL_SEAM_PHASE2_STOCK.size} fichiers.\n\n`
-  out += `| Fichier | Sites |\n|---|---|\n`
-  for (const [rel, n] of ROLL_SEAM_PHASE2_STOCK) out += `| \`${rel}\` | ${n} |\n`
-  out += `\n`
+  out += `## Périmètre mesuré et angles morts\n\n`
+  out += `- Mesuré : les familles nommées par le générateur, chacune cherchée à son site, et les nœuds \`test\` de \`src/data\` et \`src/scenes\`.\n`
+  out += `- Angles morts : les call-sites du code ne sont pas énumérés (les murs et les types les tiennent) ; un nœud \`test\` construit par le code ne se compte pas.\n`
+
   return {
     out,
     path: OUT,
-    staleMsg: `${TOOL} — docs/registre-jets.md est PÉRIMÉ (le registre ou la population ont bougé).`,
+    staleMsg: `${TOOL} — docs/registre-jets.md est PÉRIMÉ (la population ou ses routeurs ont bougé).`,
     rerunMsg: 'Régénérer : npm run docs:registre-jets',
     okMsg: `${TOOL} — docs/registre-jets.md à jour`,
-    writeMsg: `${TOOL} — docs/registre-jets.md écrit (${total(fabrication)} sites (F), ${total(delegue)} call-sites (D), ${SEAM_CALLERS.length} familles, ${authoredTests} nœuds authorés dont ${nonRoutesTotal} NON routés)`,
+    writeMsg: `${TOOL} — docs/registre-jets.md écrit (${SEAM_CALLERS.length} familles, ${authoredTests} nœuds authorés dont ${nonRoutesTotal} NON routés)`,
   }
 }
 

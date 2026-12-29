@@ -27,7 +27,7 @@ import { isOutOfAction, COND } from '../../engine/conditions';
 import { idsDuNoeud } from '../../engine/disease';
 import { combatStakeRef, stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { pushCombatStep, drainPendingLog, enfilerAuJournal } from '../effets/journal';
-import { runCombatFlow, rollFrozenOpposedAttacker, sujetDeLOpposition, frozenOpposedBatchStep } from './triggeredTest';
+import { runCombatFlow, rollFrozenOpposedAttacker, sujetDeLOpposition, frozenOpposedBatchStep, type TestAEnjeu } from './triggeredTest';
 import { gardesQuiVoient, sentinelleQuiAlerte } from './sentinelle';
 import { prevenirLesGraveurs, signalDUnRodeur, sonnerLAlerte } from './entreeDansLAura';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
@@ -145,7 +145,7 @@ export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'e
   // Embusqueur (Discrétion, FIGÉE comme attaquant opposé) vs guetteurs (Perception, les défenseurs qui jettent).
   const difficulty: Difficulty = 'intermediaire';
   const opposition: NonNullable<FlowTest['opposed']> = { attacker: 'agilite', attackerSkill: { id: 'discretion' } };
-  const test: FlowTest = {
+  const test: TestAEnjeu = {
     skill: { id: 'perception' }, difficulty, label: 'Surprise', stake: combatStakeRef('embuscade-reperer', undefined, cat), opposed: opposition,
   };
   const branches = { onSuccess: EMPTY_FLOW, onFail: onLose }; // le guetteur résiste → pas de Surprise

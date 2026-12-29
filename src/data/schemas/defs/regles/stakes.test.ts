@@ -64,13 +64,11 @@ describe('stakes.json — une collection, quatre cascades, leurs invariants gard
     }));
   });
 
-  it('une cascade à PORTE refuse une entrée sans foyer ni catégorie d’entrée ; le voyage l’admet', () => {
-    const { rule: _foyerDeNuit, ...nuitSansFoyer } = nuit;
-    expect(refus([nuitSansFoyer])).toContainEqual(expect.objectContaining({
+  it.each([nuit, voyage])('la cascade $cascade refuse une entrée sans foyer ni catégorie d’entrée', (entree) => {
+    const { rule: _foyer, ...sansFoyer } = entree;
+    expect(refus([sansFoyer])).toContainEqual(expect.objectContaining({
       path: [0, 'rule'], message: expect.stringContaining('ni foyer (rule) ni catégorie d’entrée'),
     }));
-    const { rule: _foyerDeVoyage, ...voyageSansFoyer } = voyage;
-    expect(parserSousCatalogue(schema, [voyageSansFoyer], catalogue).success).toBe(true);
   });
 
   it('une clé de CHARGE d’une autre cascade est refusée, en nommant la cascade', () => {
