@@ -1417,7 +1417,8 @@
     "icon": "voyage/navire-a-voile",
     "source": {
       "book": "mer-des-griffes",
-      "page": 93
+      "page": 93,
+      "note": "MDG 12 l.90"
     },
     "alsoIn": [
       {
@@ -1568,7 +1569,8 @@
     "icon": "voyage/navire-a-voile",
     "source": {
       "book": "mer-des-griffes",
-      "page": 93
+      "page": 93,
+      "note": "MDG 12 l.92"
     },
     "alsoIn": [
       {
@@ -1748,7 +1750,8 @@
     "icon": "voyage/navire-a-voile",
     "source": {
       "book": "mer-des-griffes",
-      "page": 93
+      "page": 93,
+      "note": "MDG 12 l.93"
     },
     "alsoIn": [
       {
@@ -2060,7 +2063,8 @@
     "icon": "voyage/navire-a-voile",
     "source": {
       "book": "mer-des-griffes",
-      "page": 93
+      "page": 93,
+      "note": "MDG 12 l.94"
     },
     "purchase": {
       "price": {
@@ -2228,7 +2232,8 @@
     "icon": "voyage/navire-a-voile",
     "source": {
       "book": "mer-des-griffes",
-      "page": 93
+      "page": 93,
+      "note": "MDG 12 l.95"
     },
     "purchase": {
       "price": {
@@ -2392,7 +2397,8 @@
     "icon": "voyage/navire-a-voile",
     "source": {
       "book": "mer-des-griffes",
-      "page": 93
+      "page": 93,
+      "note": "MDG 12 l.96"
     },
     "purchase": {
       "price": {
@@ -2534,7 +2540,8 @@
     "icon": "voyage/navire-a-voile",
     "source": {
       "book": "mer-des-griffes",
-      "page": 93
+      "page": 93,
+      "note": "MDG 12 l.97"
     },
     "purchase": {
       "price": {
@@ -3604,7 +3611,8 @@
     "icon": "voyage/navire-a-voile",
     "source": {
       "book": "mer-des-griffes",
-      "page": 93
+      "page": 93,
+      "note": "MDG 12 l.98"
     },
     "purchase": {
       "price": {
@@ -3825,7 +3833,8 @@
     "icon": "voyage/navire-a-voile",
     "source": {
       "book": "mer-des-griffes",
-      "page": 93
+      "page": 93,
+      "note": "MDG 12 l.99"
     },
     "purchase": {
       "price": {
@@ -4010,7 +4019,8 @@
     "icon": "voyage/navire-a-voile",
     "source": {
       "book": "mer-des-griffes",
-      "page": 93
+      "page": 93,
+      "note": "MDG 12 l.100"
     },
     "purchase": {
       "price": {
@@ -4180,7 +4190,8 @@
     "icon": "voyage/navire-a-voile",
     "source": {
       "book": "mer-des-griffes",
-      "page": 93
+      "page": 93,
+      "note": "MDG 12 l.101"
     },
     "purchase": {
       "price": {
@@ -4365,7 +4376,8 @@
     "icon": "voyage/navire-a-voile",
     "source": {
       "book": "mer-des-griffes",
-      "page": 93
+      "page": 93,
+      "note": "MDG 12 l.102"
     },
     "purchase": {
       "price": {
@@ -4532,7 +4544,8 @@
     "icon": "voyage/navire-a-voile",
     "source": {
       "book": "mer-des-griffes",
-      "page": 93
+      "page": 93,
+      "note": "MDG 12 l.103"
     },
     "purchase": {
       "price": {
@@ -4827,7 +4840,8 @@
     "icon": "voyage/navire-a-voile",
     "source": {
       "book": "mer-des-griffes",
-      "page": 93
+      "page": 93,
+      "note": "MDG 12 l.104"
     },
     "purchase": {
       "price": {
@@ -4948,7 +4962,8 @@
     "icon": "voyage/navire-a-voile",
     "source": {
       "book": "mer-des-griffes",
-      "page": 93
+      "page": 93,
+      "note": "MDG 12 l.105"
     },
     "purchase": {
       "price": {

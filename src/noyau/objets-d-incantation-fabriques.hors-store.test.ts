@@ -30,7 +30,7 @@ const CAT = catalogueAvec({
     objet(BATON, { artefact: { id: 'genre-au-prix' }, price: { gold: 8, silver: 0, brass: 0 } }),
     objet(AU_SORT_CONNU, { artefact: { id: 'genre-sans-sort' }, lecture: { sansTest: true, spell: { id: CONNU } } }),
     objet(AU_SORT_INCONNU, { artefact: { id: 'genre-sans-sort' }, lecture: { sansTest: true, spell: { id: INCONNU } } }),
-    objet(CONTRE_UN_GROUPE, { artefact: { id: 'genre-sans-sort' }, specsSource: 'groupesDAppartenance' }),
+    objet(CONTRE_UN_GROUPE, { artefact: { id: 'genre-sans-sort' }, specsSource: 'creaturesVisees' }),
   ],
   'spells.json': [{ ...SORT_COMMUN, id: CONNU, label: CONNU, cn: 6 }, { ...SORT_COMMUN, id: INCONNU, label: INCONNU, cn: 2 }, { ...SORT_COMMUN, id: RITUEL, label: RITUEL, cn: 4, isRitual: true }],
 });

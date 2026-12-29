@@ -107,6 +107,7 @@ const SPEC_SOURCE_KEY: Record<SpecsSource, MsgKey> = {
   careers: 'specSrc.career',
   ciblesPsy: 'specSrc.target',
   groupesDAppartenance: 'specSrc.group',
+  creaturesVisees: 'specSrc.group',
   diseases: 'specSrc.disease',
   sizes: 'specSrc.size',
   mutations: 'specSrc.mutation',

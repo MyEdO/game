@@ -90,7 +90,7 @@ export function qualityWearMods(c: PorteurDePieces, cat: Catalogue = catalogueDu
   });
 }
 
-/** `c` porte-t-il une pièce qui n'est pas faite pour sa Taille ? ADE II 02 l.753 */
+/** `c` porte-t-il une pièce qui n'est pas faite pour sa Taille ? ADE II 02 l.750 */
 export const porteHorsDeSaTaille = (c: Pick<Combatant, 'items' | 'size'>, cat: Catalogue = catalogueDuProcessus()): boolean =>
   (c.items ?? []).some((i) => i.equipped && !i.inside && isWearable(i, cat) && !possessionASaTaille(i.sizeFor, c.size));
 
@@ -108,7 +108,7 @@ function testsDesOutilsHorsDeSaTaille(c: Pick<Combatant, 'items' | 'size' | 'wea
 
 /** La pénalité de qui utilise des possessions hors de sa Taille, dans l'unité de sa rangée en vigueur : à tous les Tests,
  *  une seule quel que soit le nombre de pièces, quand il en porte une ; sinon aux Tests que servent les outils qu'il
- *  tient ainsi. ADE II 02 l.753 */
+ *  tient ainsi. ADE II 02 l.750 */
 export function horsDeSaTailleMods(c: Pick<Combatant, 'items' | 'size' | 'weapons'>, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   const tests = porteHorsDeSaTaille(c, cat) ? [{}] : testsDesOutilsHorsDeSaTaille(c, cat);
   const ligne = tests.length ? ligneDeRegle('possession-pas-a-sa-taille', 'possession-pas-a-sa-taille', undefined, cat) : null;

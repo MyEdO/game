@@ -1,7 +1,7 @@
 /**
  * Schéma de `artefacts.json` — les genres d'artefact magique et ce que coûte leur création (MyEdO/game#738).
  * Désignés par `ref('artefact')` depuis les capacités magiques (`qualities.json`, `artefacts`) ; le genre d'un objet du
- * catalogue se lit par `genreDArtefactDe` (`src/engine/qualities/craftEconomy.ts`). ADE II 04 l.25-36
+ * catalogue se lit par `genreDArtefactDe` (`src/data/schemas/catalogue/objets.ts`). ADE II 04 l.25-36
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';

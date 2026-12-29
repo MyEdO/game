@@ -42,11 +42,11 @@ describe('Structures AA (AA 10 l.26-92)', () => {
     expect(aa.char).toEqual({ BE: 6, B: 50 });
     expect(aa.couvertPenalty).toBe('difficile');
     expect(aa.kind).toBe('mur');
-    expect(aa.source).toEqual({ book: 'aux-armes', page: 120 });
+    expect(aa.source).toMatchObject({ book: 'aux-armes', page: 120 });
 
     const adeII = findStructureById('mur-en-pierre')!;
     expect(adeII.char).toEqual({ BE: 12, B: 40 });
-    expect(adeII.source).toEqual({ book: 'archives-de-l-empire-2', page: 89 });
+    expect(adeII.source).toMatchObject({ book: 'archives-de-l-empire-2', page: 89 });
   });
 
   it("Solide porte en bois : SEULE nouvelle entrée AA de kind 'porte' (Bélier applicable)", () => {

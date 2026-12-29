@@ -119,7 +119,7 @@ export function freeTilesNear(scene: Scene, battle: Pick<BattleState, 'combatant
 }
 
 /** Le point où tenir debout, à l'étage de `centre` et à pied depuis lui, dont la distance approche le plus `metres` : le
- *  plus loin où la scène s'arrête avant. LDB 40 l.76, l.87 */
+ *  plus loin où la scène s'arrête avant. LDB 40 l.73, l.84 */
 function pointADistance(scene: Scene, battle: Pick<BattleState, 'combatants' | 'zones'>, centre: Pt, metres: number, cat: Catalogue): Pt {
   const echelle = echelleDe(scene), voulue = porteeEnCases(metres, echelle), z = centre.z ?? 0;
   const debout = tientDebout(scene, centre, occupied(scene, battle, '__summon-placement__', cat), cat);
@@ -225,7 +225,7 @@ function effectifAppele(get: Get, caster: Combatant, summon: Invocation, opts: S
 }
 
 /** Les ids que `idDe` donne aux créatures de `summon`, nées sans dé ; `null` quand leur fiche du bestiaire en demande : ils tombent
- *  d'abord, puis la clôture `poserLesInvoques` les pose, l'attente de l'appel `dejaDit` déjà. ZI 13 l.596 ; #7589 */
+ *  d'abord, puis la clôture `poserLesInvoques` les pose, l'attente de l'appel `dejaDit` déjà. ZI 13 l.594 ; #7589 */
 function naitreDAbord(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts, idDe: (rang: number) => string, dejaDit: boolean): Nes | null {
   const { porteur } = appele(get, caster, summon, opts);
   const ids = porteur ? Array.from({ length: effectifAppele(get, caster, summon, opts) }, (_, i) => idDe(i)) : [];
@@ -312,7 +312,7 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
  * Invoque la/les créature(s) de `summon` (`convoquer`) : mute la bataille (combattants et ordre) et rend l'entrée en
  * rencontre de chacune. Un héros hors de la rencontre voit venir la créature hostile une fois le geste en cours résolu
  * (`ouvrirLInvocation`), un héros engagé sans place pour elle garde l'appel sur lui ; toute autre se pose hors rencontre dans la
- * scène, près du groupe (`poserPresDuGroupe`). LDB 40 l.76, l.87 ; LDB 46 l.93
+ * scène, près du groupe (`poserPresDuGroupe`). LDB 40 l.73, l.84 ; LDB 46 l.93
  */
 export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts): EntreeDuJournal[] {
   const appel = appelDe(get, caster, summon, opts);
@@ -323,7 +323,7 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
 }
 
 /** L'appel qu'un héros garde sur lui tant que la créature hostile de `summon` n'a pas de place ; `null` de toute autre invocation,
- *  dont celle qui surgit à une case de la rencontre (`centre`). LDB 40 l.76, l.87 ; ZI 13 l.596 */
+ *  dont celle qui surgit à une case de la rencontre (`centre`). LDB 40 l.73, l.84 ; ZI 13 l.594 */
 const appelDe = (get: Get, caster: Combatant, summon: Invocation, { centre, cibleId: _cible, ...opts }: SummonOpts): Appel | null =>
   ('porteur' in summon || summon.camp !== 'adverse' || caster.kind !== 'heros' || (centre && estEnRencontre(get().battle, caster.id)) ? null : { op: summon, opts });
 
@@ -404,7 +404,7 @@ export function ouvrirLInvocation(get: Get, set: SetFn, { casterId, op, opts }: 
 /** Joue l'appel `appel` de `casterId` : il rejoint la rencontre où il se bat, sinon ouvre son combat dans la scène où le
  *  groupe se tient avec lui ; sans l'une ni l'autre, ou sans place pour la créature, l'appel reste sur lui
  *  (`appelsEnAttente`), ce que le journal dit une fois (`dejaDit`). Il ne se perd qu'avec lui, mort ou sorti de la
- *  partie. LDB 40 l.76, l.87 */
+ *  partie. LDB 40 l.73, l.84 */
 function jouerLAppel(get: Get, set: SetFn, casterId: string, appel: Appel, dejaDit: boolean, nes?: Nes): void {
   const s = get();
   const { op, opts } = appel;
@@ -444,7 +444,7 @@ function jouerLesRetours(get: Get, set: SetFn): void {
 }
 
 /** Joue les appels qu'attendent les héros du groupe dès qu'il se tient dans une scène et que rien ne tient la main, à la fin de
- *  chaque appel de la partie (`partie.ts`), sauf ceux que cette scène a déjà laissés sans place. LDB 40 l.76, l.87 */
+ *  chaque appel de la partie (`partie.ts`), sauf ceux que cette scène a déjà laissés sans place. LDB 40 l.73, l.84 */
 export function jouerLesAppelsEnAttente(get: Get, set: SetFn): void {
   jouerLesRetours(get, set);
   const s = get();
@@ -462,7 +462,7 @@ export function jouerLesAppelsEnAttente(get: Get, set: SetFn): void {
 /** Ouvre, dans la scène du groupe, le combat des créatures hostiles que `summon` appelle autour de lui : leur rencontre
  *  entre dans la scène, à la case que `opts` nomme ou près de lui, avec leurs fiches (`fichesDesPnj`), se lance (`lancerLeCombat`), puis en sort : les invoqués
  *  vivent dans la seule bataille, comme ceux qu'on y appelle ; `null` quand leurs dés tombent d'abord (`naitreDAbord`).
- *  LDB 40 l.76, l.87 ; ZI 13 l.596 */
+ *  LDB 40 l.73, l.84 ; ZI 13 l.594 */
 function ouvrirLeCombatDesInvoques(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts, dejaDit = false, dejaNes?: Nes): EntreeDuJournal[] | null {
   const { partyPos, party } = get();
   const scene = garanti(sceneDuLieu(get()), caster.id, 'scène du groupe');
@@ -519,7 +519,7 @@ export function purgeExpiredSummons(get: Get, set: SetFn, battle: BattleState, r
   });
 }
 
-/** À la fin de son Tour, l'invocation `c` que sa laisse ramène (`retour`) revient à la case libre la plus proche de son lanceur. VDM 10 l.400 */
+/** À la fin de son Tour, l'invocation `c` que sa laisse ramène (`retour`) revient à la case libre la plus proche de son lanceur. VDM 10 l.399 */
 export function ramenerAuLanceur(get: Get, set: SetFn, c: Combatant): void {
   const { battle, scene, catalogue: cat } = get();
   const lanceur = c.summon?.laisse?.retour && inBattleId(battle, c.summon.byId);

@@ -1,4 +1,4 @@
-/** MDG 13 l.125, l.140, l.316, l.320, l.326, l.343, l.345, l.380, l.394. */
+/** MDG 13 l.125, l.140, l.315, l.319, l.325, l.342, l.344, l.379, l.393. */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../../catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../../catalogue/references';
@@ -112,7 +112,7 @@ describe('sea-navigation.json — chaque table couvre son domaine d’un seul te
     ]);
   });
 
-  it('« 5 milles ou moins » (MDG 13 l.343) : la première bande de Voir la lumière reste ouverte en bas', () => {
+  it('« 5 milles ou moins » (MDG 13 l.342) : la première bande de Voir la lumière reste ouverte en bas', () => {
     const refermee = clone();
     refermee.phares.voirLaLumiere[0].min = 0;
     expect(parserSousCatalogue(schema, refermee, cat).error?.issues).toEqual([
@@ -123,7 +123,7 @@ describe('sea-navigation.json — chaque table couvre son domaine d’un seul te
     ]);
   });
 
-  it('refuse un trou dans Voir la lumière, bornée à 15 milles (MDG 13 l.345)', () => {
+  it('refuse un trou dans Voir la lumière, bornée à 15 milles (MDG 13 l.344)', () => {
     const trouee = clone();
     trouee.phares.voirLaLumiere[1].min = 7;
     expect(parserSousCatalogue(schema, trouee, cat).error?.issues).toEqual([
@@ -142,7 +142,7 @@ describe('sea-navigation.json — chaque table couvre son domaine d’un seul te
     ]);
   });
 
-  it('refuse un Changement de cap qui ne couvre pas son dé + 2 (MDG 13 l.320, l.326)', () => {
+  it('refuse un Changement de cap qui ne couvre pas son dé + 2 (MDG 13 l.319, l.325)', () => {
     const courte = clone();
     const cap = courte.orientation.changementDeCap.entries;
     cap[cap.length - 1].max = 11;
@@ -154,7 +154,7 @@ describe('sea-navigation.json — chaque table couvre son domaine d’un seul te
     ]);
   });
 
-  it('la couverture du Changement de cap suit le dé de sa table (MDG 13 l.326)', () => {
+  it('la couverture du Changement de cap suit le dé de sa table (MDG 13 l.325)', () => {
     const autre = clone();
     autre.orientation.changementDeCap.die = { n: 1, sides: 8 };
     expect(parserSousCatalogue(schema, autre, cat).error?.issues).toEqual([

@@ -25,7 +25,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
  * Naufrageuse du Trident de Triton par la chaîne d'attaque réelle (`applyAttackResult`) : MDG 16 l.329 ;
- * arbitrage du 2026-11-15, #4202 ; MDG 13 l.584.
+ * arbitrage du 2026-11-15, #4202 ; MDG 13 l.582.
  */
 const triton = (): Combatant => {
   const t = spawnEnemy({ ref: 'triton' }, 'tri', { x: 5, y: 5 }, sourceDeLaGraine);
@@ -55,7 +55,7 @@ const poser = (combatants: Combatant[]): void => {
 const jet = (roll: number) => ({ label: 'CC', base: 60, modifier: 0, target: 60, roll, success: verdictFixe(true), sl: drFixe(2), difficulty: 'intermediaire' as const });
 /** Les Tests d'Endurance de la cogue y échouent tous. */
 const SEED = 5;
-/** Les d100 de Localisation du Critique de navire. MDG 13 l.573-582 */
+/** Les d100 de Localisation du Critique de navire. MDG 13 l.571-580 */
 const COQUE = 50;
 const EQUIPAGE = 5;
 
@@ -93,7 +93,7 @@ describe('Naufrageuse (MDG 16 l.329) — coque ennemie, jets résolus', () => {
     expect(stacks(nav, 'voie-d-eau')).toBe(4);
   });
 
-  it('Critique encaissé par un marin (MDG 13 l.584) : le seul Test Complexe', () => {
+  it('Critique encaissé par un marin (MDG 13 l.582) : le seul Test Complexe', () => {
     const marin = humain('mar', 'Marin');
     const coque = cogue();
     coque.crewIds = [marin.id];

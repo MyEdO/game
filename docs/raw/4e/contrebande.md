@@ -59,7 +59,7 @@ Trois mobiles, qui se cumulent : l'appât du gain, la foi ou la cause, la couver
 
 Le livre ne donne ni la probabilité d'un contrôle, ni le Test qui cache une cargaison, ni le taux d'une taxe (Salzenmund 69 l.17, l.31, l.62).
 
-**Le contrôle, chez les livres voisins.** La présence du Guet au D10 et ses Tests opposés de Perception contre Discrétion (DSLF 084 l.13-33) : [Présence du Guet](justice.md#présence-du-guet--modificateurs-et-table-d10-determining-watch-presence). Le contrôle à quai de MDG évalue les droits de douane à 10 % de la cargaison qui n'est pas cachée (MDG 15 l.247).
+**Le contrôle, chez les livres voisins.** La présence du Guet au D10 et ses Tests opposés de Perception contre Discrétion (DSLF 084 l.13-33) : [Présence du Guet](justice.md#présence-du-guet--modificateurs-et-table-d10-determining-watch-presence). Le contrôle à quai de MDG évalue les droits de douane à 10 % de la cargaison qui n'est pas cachée (MDG 15 l.246).
 
 **Règles du commerce adaptées** (Salzenmund 71 l.9) : la contrebande suit celles de MSRC 13, voir [Commerce de cargaison](economie.md#commerce-de-cargaison-msrc-compagnon-ch11), et vaut hors du Nordland.
 
@@ -179,7 +179,7 @@ Dans l'embarras, la Subornation sauve (Salzenmund 69 l.33). La table en donne la
 **Lecture du jeu.**
 
 - Le Test se fait à la Difficulté de la nature transportée (Salzenmund 69 l.37-42).
-- L'amende vaut 10 % de la valeur de la cargaison, le taux du droit de douane de MDG 15 l.247. Les papiers couvrent leur nature et les moindres. Qui ne paie pas est saisi et condamné.
+- L'amende vaut 10 % de la valeur de la cargaison, le taux du droit de douane de MDG 15 l.246. Les papiers couvrent leur nature et les moindres. Qui ne paie pas est saisi et condamné.
 - La marchandise interdite, non subversive, se plaide comme la taxée, à sa Difficulté : les *swords for revolting peasants* (Salzenmund 69 l.48) tiennent à l'acheteur, que le jeu ne connaît pas.
 - Récidiviste ou subversif : aucune amende n'est offerte, la cargaison est saisie même si le Test réussit ; raté, il y a arrestation.
 - La marque et la pendaison (Salzenmund 69 l.46) n'ont pas de tirage propre : qui est arrêté passe en procès, où valent les peines de DSLF.

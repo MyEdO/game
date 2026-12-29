@@ -1,6 +1,6 @@
 /**
  * LA VALEUR DE LA 2ᵉ FRAPPE DU MANIEMENT DE DEUX ARMES, jouée par le noyau (validation de l'attaque → `jouerLaSuiteDuCoup`).
- * LDB 10 l.773 ; LDB 18 l.53 ; LDB 13 l.183 ; LDB 41 l.170 ; MDG 13 l.656, l.724 ; AA 10 l.114 ; #1595 c.6229354257, c.6229550544.
+ * LDB 10 l.773 ; LDB 18 l.53 ; LDB 13 l.183 ; LDB 41 l.170 ; MDG 13 l.654, l.722 ; AA 10 l.114 ; #1595 c.6229354257, c.6229550544.
  */
 import { critiqueLu } from '../engine/shipCritical.testkit';
 import { elanFixe } from '../engine/elan.testkit';
@@ -191,7 +191,7 @@ const D10_DE_COQUE = 6;
 const D100_SAUVAGERIE_RETENU = 61;
 
 describe('la valeur de la 2ᵉ frappe hors table de Personnage et sous Sauvagerie (#1595 c.6229550544)', () => {
-  it('Navire, double 33 : un d100 nu pour la 2ᵉ frappe, jamais le d10 de la table de coque (MDG 13 l.656, l.724)', () => {
+  it('Navire, double 33 : un d100 nu pour la 2ᵉ frappe, jamais le d10 de la table de coque (MDG 13 l.654, l.722)', () => {
     const res = premiereFrappe({ roll: 33, cible: { bodyShape: 'vehicule', creatureId: 'coracle', wounds: { current: 60, max: 60 } } as never });
     jusquALaSeconde();
     expect(res.critical).toBe(true);

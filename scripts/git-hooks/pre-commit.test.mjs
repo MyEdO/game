@@ -157,30 +157,6 @@ test('INTÉGRITÉ — un chemin stagé sous un arbre git IMBRIQUÉ est REFUSÉ, 
   }
 })
 
-test('la baseline nominative se lit dans l’INDEX : stagée, elle juge ; posée sur le disque seul, elle ne compte pas', () => {
-  const baseline = 'scripts/guards/lib/decisions-baseline.json'
-  const texte = `${JSON.stringify({ sites: [{ fichier: 'scripts/a.mjs', motif: 'motif-de-banc', ancre: 'zzz', raison: 'r', date: '2026-01-01' }] })}\n`
-  const perimee = "baseline périmée — purger l'entrée : scripts/a.mjs — motif-de-banc"
-  const stagee = depotDuHook({ 'scripts/a.mjs': 'export const a = 1\n', [baseline]: texte })
-  try {
-    const r = stagee.jouer()
-    assert.equal(r.status, 0, r.stderr)
-    assert.ok(lignes(r).some((l) => l.startsWith(perimee)), r.stderr)
-  } finally {
-    rmSync(stagee.racine, { recursive: true, force: true })
-  }
-  const surDisque = depotDuHook({ 'scripts/a.mjs': 'export const a = 1\n' })
-  try {
-    mkdirSync(join(surDisque.racine, 'scripts', 'guards', 'lib'), { recursive: true })
-    writeFileSync(join(surDisque.racine, baseline), texte)
-    const r = surDisque.jouer()
-    assert.equal(r.status, 0, r.stderr)
-    assert.ok(!r.stderr.includes(perimee), r.stderr)
-  } finally {
-    rmSync(surDisque.racine, { recursive: true, force: true })
-  }
-})
-
 /** Un `package-lock.json` qui référence `@napi-rs/wasm-runtime`, avec ou sans ses entrées hoistées. */
 const lock = (complet) => `${JSON.stringify({
   lockfileVersion: 3,

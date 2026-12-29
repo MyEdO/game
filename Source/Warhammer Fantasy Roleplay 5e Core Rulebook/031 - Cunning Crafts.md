@@ -10,25 +10,25 @@ During an adventure, characters may wish to quickly create something they desper
 
 Some other common situations are covered below.
 
-#### **Repairing Weapons**
+### **Repairing Weapons**
 
 Weapons can be repaired with an **Average (+2 SL) Extended Trade (Smith)** Test, so long as the character has access to Trade Tools and, if the weapon has suffered more than a single point of damage, a Workshop. Success requires 5 SL per point of Damage, and each Test takes 1 hour.
 
 Weapons can be fixed by appropriate artisans for 10% of the weapon's cost per Damage point sustained. Weapons reduced to Improvised Weapons cannot be repaired.
 
-#### **Repairing Armour**
+### **Repairing Armour**
 
 Armour can be repaired with an **Average (+2 SL) Extended Trade (Smith)** Test, so long as the character has access to Trade Tools and, for Plate Armour, a Workshop. Success requires 5 SL per point of Damage, and each Test takes 1 hour.
 
 Paying to have armour repaired costs 10% of the armour's base price per AP lost to repair it. If a section of your armour is completely broken, it will cost you 30% of the armour's base cost to fix just that area, and you will likely be waiting some time before it is completed.
 
-# **Making Medicine**
+## **Making Medicine**
 
 Advisable or not, characters may attempt to create their own medicines. If they are skilled enough, these cures may be far more effective than the cures and ointments available from apothecaries and travelling charlatans that plague the Empire.
 
 There are two broad categories of medicines: herbal remedies that are common among the poorer rural folk, and the alchemical treatments sold by apothecaries which are more frequently found in towns and cities.
 
-#### **Locating Ingredients**
+### **Locating Ingredients**
 
 You can find appropriate herbs out in the wild if you pass an **Extended Average (+2 SL) Lore (Herbs)** Test. Each Test represents an hour of searching and the required SL on the Test depends on the time of year.
 
@@ -45,17 +45,17 @@ Unlike creating a herbal remedy, the ingredients for alchemical preparations are
 | Summer (18th Sigmarzeit to 16th Nachgeheim) | 5           |
 | Autumn (17th Nachgeheim to 17th Kaldzeit)   | 10          |
 
-#### <span id="page-153-0" data-folio="154"></span>**Herbal Remedies**
+### <span id="page-153-0" data-folio="154"></span>**Herbal Remedies**
 
 Make a Trade (Herbalist) Test to create 1 dose of a herbal remedy. The difficulty depends on the symptoms of the disease to be treated. This takes around 15 minutes. Each dose remains effective for a month.
 
-#### **Alchemical Remedies**
+### **Alchemical Remedies**
 
 Make a Trade (Apothecary) Test, with the difficulty determined by the symptoms to be treated. A successful Test produces one dose per SL, to a minimum of one. Doses remain effective for a year.
 
 Selling any such cures without the proper guild license can carry stiff penalties, varying from fines to beatings, depending on the disposition of local guilds and practitioners.
 
-#### **REMEDY CREATION DIFFICULTY**
+### **REMEDY CREATION DIFFICULTY**
 
 | Symptom                                     | Alchemical Ingredient Price | Trade (Apothecary)  | Trade (Herbalist) |
 |---------------------------------------------|-----------------------------------|------------------------|----------------------|
@@ -63,7 +63,7 @@ Selling any such cures without the proper guild license can carry stiff penaltie
 | Coughs and Sneezes, Fever, Flux       | 10/-                              | Challenging (+0 SL) | Difficult (-1 SL) |
 | Blight, Buboes, Convulsions, Gangrene | 1 GC                              | Difficult (-1 SL)   | Hard (-2 SL)      |
 
-# **Concocting Poison**
+## **Concocting Poison**
 
 There is a massive variety of venoms, toxins, sedatives, irritants, and other poisons that can be concocted from chemicals, derived from plants, or extracted from animals. The **Selection of Poisons** presents some of the more common varieties.
 

@@ -1,7 +1,7 @@
 /**
  * LE RETRAIT DU JEU (op `retirerDuJeu`) : un combattant quitte la rencontre, ou un héros les siens, pour un temps, et y revient
  * quand l'effet qui l'en tient s'achève, par son terme, sa dissipation, l'incantation suivante du même Sort ou la mort de son lanceur.
- * VDM 06 l.403-405 ; VDM 07 l.260 ; VDM 09 l.385-391
+ * VDM 06 l.403-405 ; VDM 07 l.260 ; VDM 09 l.384-390
  */
 import { absentDuMonde, removeActiveEffects, rentrerDansLaRencontre, sortirDeLaRencontre } from '../engine/conditions';
 import { isFromSpell, lancerDe } from '../engine/dispel';
@@ -48,13 +48,13 @@ const jusquALIncantation = (e: ActiveEffect): boolean => !!e.retireDuJeu?.procha
 /** Les héros hors du jeu de l'état `s`. */
 const absents = (s: Pick<Jeu, 'detenus'>): Jeu['detenus'] => s.detenus.filter((d) => !estDetention(d));
 
-/** Hors de la rencontre, l'absence qui courait jusqu'à la fin d'un tour dure un Round. VDM 09 l.385-391 */
+/** Hors de la rencontre, l'absence qui courait jusqu'à la fin d'un tour dure un Round. VDM 09 l.384-390 */
 function enRounds(c: Combatant): void {
   c.activeEffects = c.activeEffects?.map((e) => (retire(e) && e.duration.scale === 'tours' ? { ...e, duration: { scale: 'rounds', left: 1 } } : e));
 }
 
 /** Le héros `heros` quitte sa place pour le temps de l'effet qui le retire du jeu ; `false` quand il n'est ni au groupe ni en réserve.
- *  VDM 06 l.405 ; VDM 09 l.390 */
+ *  VDM 06 l.405 ; VDM 09 l.389 */
 function partirHorsDuMonde(get: Get, set: Set, heros: Combatant): boolean {
   const s = get();
   const place = placeDuHeros(s, heros.id);
@@ -66,7 +66,7 @@ function partirHorsDuMonde(get: Get, set: Set, heros: Combatant): boolean {
   return true;
 }
 
-/** Les héros de `battle` que sa fin trouve hors du jeu le restent, retenus loin des leurs jusqu'à leur retour. VDM 09 l.390 */
+/** Les héros de `battle` que sa fin trouve hors du jeu le restent, retenus loin des leurs jusqu'à leur retour. VDM 09 l.389 */
 export function garderLesAbsents(get: Get, set: Set, battle: BattleState): void {
   for (const c of battle.combatants.filter(absentDuMonde)) {
     const heros = placeDuHeros(get(), c.id)?.heros;
@@ -75,7 +75,7 @@ export function garderLesAbsents(get: Get, set: Set, battle: BattleState): void 
 }
 
 /** Rend `c` à la rencontre, à sa case ou à la plus proche libre, ou aux siens, quand un effet de `echus` l'en tenait et qu'aucun autre
- *  ne l'en tient plus. VDM 07 l.260 ; VDM 09 l.390 */
+ *  ne l'en tient plus. VDM 07 l.260 ; VDM 09 l.389 */
 export function revenirEnJeu(get: Get, set: Set, c: Combatant, echus: readonly ActiveEffect[]): EntreeDuJournal[] {
   if (!echus.some(retire) || c.activeEffects?.some(retire)) return [];
   const { battle, scene, catalogue } = get();
@@ -115,12 +115,12 @@ export const rappelerLesOrphelins = (get: Get, set: Set): void =>
 export const rappelerSansLanceur = (get: Get, set: Set): void =>
   rappeler(get, set, (e) => jusquALIncantation(e) && !placeDuHeros(get(), lancerDe(e)?.casterId ?? ''));
 
-/** Au terme de la rencontre, qui devait revenir à la fin de son tour revient et subit son retour. VDM 09 l.385-391 */
+/** Au terme de la rencontre, qui devait revenir à la fin de son tour revient et subit son retour. VDM 09 l.384-390 */
 export const rappelerLesFinsDeTour = (get: Get, set: Set): void =>
   rappeler(get, set, (e) => e.duration.scale === 'tours');
 
 /** Personne du groupe n'étant plus debout, un de ses héros reviendra-t-il au jeu à son terme ? Hors du tour de campagne et de toute
- *  séquence, le temps avance alors jusqu'au premier retour. VDM 06 l.405 ; VDM 09 l.390 */
+ *  séquence, le temps avance alors jusqu'au premier retour. VDM 06 l.405 ; VDM 09 l.389 */
 export function attendreUnAbsent(get: Get): boolean {
   const s = get();
   const termes = absents(s).flatMap((d) => (d.compagnie === s.compagnieDuGroupe && d.terme !== undefined ? [d.terme] : []));

@@ -3,7 +3,7 @@
  * (`specsSource`) ; la composition choisit la potion visée (`ouvrage`), son Test est modifié par la Difficulté des
  * ingrédients de la potion, et sa réussite donne l'objet spécialisé par la potion. Sous la règle maison
  * `ingredients-a-proximite`, seule une potion dont un milieu se trouve là où se tient le groupe est admise.
- * VDM 12 l.147, l.149, l.364 ; VDM 02 l.800
+ * VDM 12 l.147, l.149, l.362 ; VDM 02 l.800
  *
  * Activité, objets, potions, milieux, carte et herboriste DÉCLARÉS par la suite.
  */
@@ -91,7 +91,7 @@ const recus = (banc: Banc, h: Combatant) => (banc.getState().party.find((x) => x
   .filter((it) => it.trappingId === INGREDIENTS || it.trappingId === CORDE)
   .map((it) => ({ objet: it.trappingId, spec: it.spec, nom: itemLabel(it, banc.getState().catalogue) }));
 
-describe('Réunir des ingrédients (VDM 12 l.364)', () => {
+describe('Réunir des ingrédients (VDM 12 l.362)', () => {
   it('règle active : seule la potion dont un milieu se trouve là où se tient le groupe est admise ; sans milieu, refusée (VDM 02 l.800)', () => {
     const { banc, h } = cueillette(true);
     expect(potionsOffertes(banc, h)).toEqual([

@@ -162,7 +162,7 @@ const sailor = (id: string): Combatant =>
 /** Coque cible AVEC équipage exposé. */
 const crewedHull = (crewIds: string[]): Combatant => ({ ...enemyHull(), crewIds } as Combatant);
 
-describe('Visibilité maritime de la bordée jouée (MDG 13 l.234-243 ; MDG 14 l.128)', () => {
+describe('Visibilité maritime de la bordée jouée (MDG 13 l.233-242 ; MDG 14 l.128)', () => {
   const jouer = (distance: number, visibilite: string, mode: 'joueur' | 'ia') => {
     banc.abandonner();
     seedBattleRng(7);

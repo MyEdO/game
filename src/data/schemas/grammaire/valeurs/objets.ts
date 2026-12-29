@@ -41,7 +41,7 @@ export const OBJETS_DU_PROJET = {
 const idDObjetDonne = idDe('trapping', INSTANCIABLE_PAR_ID, { portee: OBJETS_DU_PROJET, nue: true });
 export const objetDonneSchema = ref(idDObjetDonne);
 /** L'objet que donne un `giveTrapping`, et la spécialisation qu'il reçoit (`ItemInstance.spec`), désignée dans le pool
- *  que son trapping déclare (`specsSource`). VDM 12 l.364 */
+ *  que son trapping déclare (`specsSource`). VDM 12 l.362 */
 export const objetDonneSpecialisableSchema = refOuSpec('trapping', undefined, 'specSeule', idDObjetDonne);
 
 export const familleDuSortTireSchema = enumNomme({ mineure: 'Magie Mineure', arcane: 'Arcane', chaos: 'Chaos' });

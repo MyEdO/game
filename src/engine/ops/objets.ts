@@ -299,12 +299,12 @@ export const OPS_DES_OBJETS = {
     const bourse = bourseBrass(target);
     if (bourse > 0) { setBourseBrass(target, 0, ctx.idNeuf, cat); emettre(target, faitDArgent(target, -bourse)); }
     retirerLesUnites(target, prisesEntieres(target, objets), sortie, sourceDuLot(ctx), cat);
-    // LDB 40 l.81
+    // LDB 40 l.78
     if (retenus.length) {
       applyActiveEffect(target, { label: nomDeSource(ctx), bonus: 0, duration: { scale: 'penitences', left: retenus.length }, objetsRetenus: retenus, ...(source ? { source } : {}) }, sortie, cat);
     }
   },
-  // LDB 40 l.88
+  // LDB 40 l.85
   augmentationsPerdues: (o, { target, appliquer }) => {
     for (const s of target.skills) if (s.id === o.skill.id) s.advances = 0;
     appliquer(o);
@@ -377,7 +377,7 @@ export const OPS_DES_OBJETS = {
     appliquer(posee, duree, objetTenu(item));
   },
   removeShipPoste: (o, { target, ctx, cat, emettre, lecteurDe }, rang) => {
-    // MDG 13 l.765 ; la coque (`target`) porte les postes, l'équipage vient de `ctx.crew`.
+    // MDG 13 l.763 ; la coque (`target`) porte les postes, l'équipage vient de `ctx.crew`.
     const candidats = postesDeLaFamille(target, o.familles, cat);
     if (candidats.length) {
       const lost = candidats[candidats.length > 1 ? lecteurDe(rang, desDeclaresDe(o, target, ctx))('poste') - 1 : 0];
@@ -492,7 +492,7 @@ export const OPS_DES_OBJETS = {
       appliquer(appliquee, ...tenir(weaponItem(specDArmeInvoquee(resoudreTrapping, o, flat, appliquee.range, source, forme, uid, cat))));
     }
   },
-  // ZI 13 l.408
+  // ZI 13 l.406
   piecesMaintenues: (o, { target, ctx, cat, appliquer }) => {
     const enc = maintenirLesPieces(target, o.enc, ctx.idNeuf, cat);
     if (enc) appliquer({ ...o, enc });
@@ -549,7 +549,7 @@ export const OPS_DES_OBJETS = {
       ? (target.weapons ?? []).find((w) => estUneVraieArme(w) && w.derivedFromItem == null && w.uid === visee.uid)
       : armeDeLaMain(target, mainDuBras(o.localisation ?? ctx.location) ?? (declares.length ? MAINS[lecteurDe(rang, declares)('main') - 1] : 'main'));
     if (tenue && fixeeALaMain(target, tenue, resoudreTrapping)) {
-      // ADE II 02 l.738.
+      // ADE II 02 l.735.
       sortie.push(entreeSansObjet(target, { op: 'disarm', fixee: objetTenu(tenue) }));
     } else if (!tenue) {
       sortie.push(entreeSansObjet(target, { op: 'disarm' }));

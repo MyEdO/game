@@ -16,10 +16,10 @@ Ce qu'Emmaretta dit de son voyage est vrai, mais elle omet de mentionner un dét
 
 Emmaretta voyage en compagnie de deux grands félins sauvages du Vieux Monde. Ils la suivent depuis la forêt et attaqueront si elle est menacée de quelque façon que ce soit. Soucieuse d'éviter tout problème, elle les rapellera presque immédiatement, prévenant les Personnages qu'il vaut mieux la laisser tranquille et poursuivre leur route. Si la situation l'exige, elle endossera sa forme de félin et s'enfuira dans la forêt avec ses deux compagnons de voyage. Elle ne se battra que si l'argent qu'elle transporte est volé. Il est nécessaire pour la caution de Klaus, et Emmaretta utilisera tous les moyens à sa disposition pour le récupérer.
 
-|   | EMMARETTA - CHASSEUR HUMAIN (BRONZE 4) |    |    |    |    |    |     |     |    |     |    |  |  |  |
-|---|----------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| M | CC                                     | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-| 4 | 31                                     | 42 | 40 | 42 | 33 | 35 | 41  | 29  | 27 | 32  | 14 |  |  |  |
+|   | EMMARETTA - CHASSEUR HUMAIN (BRONZE 4) |    |    |    |    |    |     |     |    |     |    |
+|---|----------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                                     | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 31                                     | 42 | 40 | 42 | 33 | 35 | 41  | 29  | 27 | 32  | 14 |
 
 **Compétences :** Calme 34, Corps à corps (Base) 36, Discrétion (Rurale) 47, Emprise sur les animaux 37, Escalade 45, Résistance 47, Intuition 43, Perception 38, Piégeage 46, Projectiles (Arc) 52, Projectiles (Fronde) 47, Savoir (Bêtes) 39, Survie en extérieur 34
 
@@ -83,10 +83,10 @@ Que les Personnages décident ou non de s'abriter dans le sanctuaire, un événe
 
 À ce stade, les Personnages devraient être soumis au Trait Peur 2 du fantôme.
 
-|   | JOHANN LE FANTÔME |    |    |    |    |    |     |     |    |     |    |  |  |  |
-|---|-------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| M | CC                | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-| 6 | 30                | -  | 30 | 30 | 10 | 30 | 20  | 15  | 15 | 20* | 10 |  |  |  |
+|   | JOHANN LE FANTÔME |    |    |    |    |    |     |     |    |     |    |
+|---|-------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 6 | 30                | -  | 30 | 30 | 10 | 30 | 20  | 15  | 15 | 20* | 10 |
 
 \* Johann n'est pas maléfique par nature, ni contrôlé par un nécromancien, il a donc un score en Sociabilité.
 

@@ -30,7 +30,7 @@ export function activityAsPoste(def: ActivityDef): Poste {
   return { id: def.id, label: def.label, icon: def.icon };
 }
 
-/** Station à bord (`stations` — `MDG 13 l.680/l.714/l.730/l.751`, `MSRC 07 l.78/l.82/l.94`) →
+/** Station à bord (`stations` — `MDG 13 l.678/l.712/l.728/l.749`, `MSRC 07 l.78/l.82/l.94`) →
  *  Poste. */
 export function stationAsPoste(s: StationData): Poste {
   return { id: s.id, label: s.label };

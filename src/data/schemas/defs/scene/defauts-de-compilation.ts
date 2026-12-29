@@ -35,7 +35,7 @@ const doc = document(
     enversDEmprise: { label: 'Envers d’une emprise', hint: 'Matière (`materials.json`, domaine décor) de la paroi intérieure d’un bâtiment tracé par son emprise' },
   },
   { codex: { keys: ['defautsDeCompilation'] }, edit: { object: 'unique' } },
-  { exiges: ['maison'] },
+  { exiges: ['maison'], provenanceExclusive: true },
 );
 
 export const schema = doc.schema;

@@ -61,11 +61,19 @@ import { catalogueAVariantes, ESPECE, ORDINAIRE } from '../../hote/varianteDEspe
 import { CARRIERE_DE_LA_RECRUE } from '../../hote/catalogue.testkit';
 import { cleDuTrait } from '../../engine/statEntry';
 import { caracteristiquesDeLEspece, variationDEspece } from '../../engine/character';
-import { advancementLabel, careerLabelFor, displayLabelForSex, refLabel, trappingRefLabel, type AdvancementRef } from '../../data/schemas/catalogue/libelles';
+import {
+  advancementLabel,
+  careerLabelFor,
+  displayLabelForSex,
+  qualityRefLabel,
+  refLabel,
+  trappingRefLabel,
+  type AdvancementRef,
+} from '../../data/schemas/catalogue/libelles';
 import { offreDuJet, tableDeCarrieres, varianteDe } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, offertASonEdition, ouvertParSaRegle } from '../../data/schemas/catalogue/catalogue';
 import { deDAge, deDeTaille, deDuTableauDeCouleur, documentDeRace, libelleDeCouleur, starDie } from '../../data/schemas/catalogue/creation';
-import { fabricationAtouts } from '../../data/schemas/catalogue/objets';
+import { fabricationAtouts, qualitesALaNaissance } from '../../data/schemas/catalogue/objets';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../banc.testkit';
 import { catalogueAvecDotations, CARRIERE_FIXTURE, DOTATIONS_FIXTURE } from '../../data/schemas/catalogue/dotationsDeTest.testkit';
@@ -91,7 +99,6 @@ const especesAleatoires = collectionDuCatalogue('especesAleatoires', cat);
 const names = collectionDuCatalogue('races', cat);
 const species = collectionDuCatalogue('species', cat).filter((s) => !s.horsDeLaCreation);
 const talentsAleatoires = collectionDuCatalogue('talentsAleatoires', cat);
-const findQualityById = (id: string) => entreeDe('qualities', id, cat);
 const findSpellById = (id: string) => entreeDe('spells', id, cat);
 const findTrappingById = (id: string) => entreeDe('trappings', id, cat);
 /** Un emplacement d'avancement en vue : son libellé, renvoyé à son entrée quand il en désigne une seule. */
@@ -428,7 +435,7 @@ describe('les possessions : l’Atout au choix d’une arme au choix suit son ar
     expect(armes.length).toBeGreaterThan(0);
     expect(armes.map(nomDe), 'chaque arme se dit par son nom').toEqual(armes.map((o) => (o.geste.geste === 'dotation' ? dataLabel(findTrappingById(String(o.geste.args[1]))!.label) : null)));
     const atout = rubrique(page, dot([7, 0]));
-    expect(options(atout).map(atoutsDe)).toEqual(fabricationAtouts(cat).map((id) => [{ id, nom: dataLabel(findQualityById(id)!.label) }]));
+    expect(options(atout).map(atoutsDe)).toEqual(fabricationAtouts(cat).map((id) => [{ id, nom: qualityRefLabel(qualitesALaNaissance([id], cat)[0], cat) }]));
     const solide = options(atout).find((o) => atoutsDe(o)?.[0].id === 'solide')!;
     const pose = apresLeGeste(d, solide.geste, cat);
     expect(pose.trappingChoices?.[dot([7, 0])]).toBe('solide');

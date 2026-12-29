@@ -1002,7 +1002,9 @@ const QUOI =
   '`colonne` (en-tête de colonne, jamais un écart). Une ENTRÉE par SITE, clé `fichier :: ref :: occurrence` ' +
   '(régime #1711) ; `fichier` = le 1er `.md` de la page du titre, `ref` = forme, page et titre imprimé : ' +
   'l’IDENTITÉ du site, jamais une ligne du `.md`. Mesuré au PDF, qu’aucun dépôt ne suit : le test ne le ' +
-  'confronte que là où le PDF est présent. Ce fichier ne décroît que quand un site disparaît.'
+  'confronte que là où le PDF est présent. Une entrée lue au PDF et conforme au livre reçoit sa `preuve` ' +
+  '(« PDF p.N : … ») et sa `date` ; la dette est le compte des entrées sans `preuve`. Ce fichier ne décroît ' +
+  'que quand un site disparaît.'
 
 /** Les sites d'une sonde en sites NOMINAUX `{ fichier, ref }`, dans l'ordre d'émission (`colonne` exclue).
  * @returns {import('../guards/lib/stock.mjs').Site[]}

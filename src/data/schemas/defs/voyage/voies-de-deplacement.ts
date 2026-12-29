@@ -1,5 +1,5 @@
 /** Schéma de `voies-de-deplacement.json` — ce qui porte un trajet et une coque : LDB 51 l.178-189 ; MSRC 07 l.11-17,
- *  l.48-94 ; MDG 13 l.9-24, l.568-582, l.656-756 ; DPG 30 l.107-119. */
+ *  l.48-94 ; MDG 13 l.9-24, l.566-580, l.654-754 ; DPG 30 l.107-119. */
 import { document } from '../../grammaire/document';
 import { decorDeVoieSchema, pressionDeVoieSchema } from '../../grammaire/deplacement';
 import { z } from 'zod';
@@ -19,7 +19,7 @@ const doc = document(
     procedure: procedureDeVoieSchema,
     /** MDG 13 l.49 ; DPG 28 l.19 */
     metresParPoint: z.number().positive(),
-    /** MDG 13 l.568-582, l.656-756 ; MSRC 07 l.48-94 */
+    /** MDG 13 l.566-580, l.654-754 ; MSRC 07 l.48-94 */
     tableDeCoque: ref('tableDeCoque').optional(),
     decor: decorDeVoieSchema,
     /** DPG 30 l.107 */

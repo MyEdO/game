@@ -54,7 +54,7 @@ export function sortARegler(pc: Pick<IncantationEnCours, 'spellId' | 'support' |
   return sort && pc?.support && 'inscription' in pc.support ? sortInscrit(sort, pc.support.uid) : sort;
 }
 
-/** VDM 09 l.346-354 */
+/** VDM 09 l.345-353 */
 const CAMPS_AU_CHOIX = [
   { id: 'allies', affects: { kind: 'relation', who: 'target', is: 'allie' } },
   {
@@ -102,7 +102,7 @@ export function filtreDeCiblesDuSort(cible: SpellData['target'], choix?: string)
 }
 
 /** Les options du `choix` de lancement (`choixDuLancement`) du sort en attente, jugées sur le lanceur et sa cible, vides quand il n'en a pas.
- *  VDM 09 l.311 */
+ *  VDM 09 l.310 */
 export function optionsDuSortEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const pc = incantationCourante(s);
   const cat = catalogueDu(s);
@@ -199,7 +199,7 @@ export function offreDeLIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, regla
     // LDB 47
     formeConjuree: () => formesEnAttente(s).length > 0,
     choixDeCibles: () => choixDeCiblesEnAttente(s).length > 0,
-    // VDM 09 l.311
+    // VDM 09 l.310
     effetAuChoix: () => optionsDuSortEnAttente(s).length > 1,
     // VDM 06 l.427
     directionDePoussee: () => capsDePousseeEnAttente(s).length > 0,

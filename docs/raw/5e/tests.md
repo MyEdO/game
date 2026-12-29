@@ -431,7 +431,7 @@ ailleurs **aucune table** pour la bande automatique.
 
 **La seule règle du livre qui nomme une bande.** Aucune règle ne suspend la bande automatique, mais le
 Spell **Curse of Ill Fortune** la nomme pour en priver sa cible : `If they have no Fortune, they reroll
-all Test rolls of 01–05` (`CRB 072 l.130`). Le jet favorable n'est pas requalifié — il est **relancé**,
+all Test rolls of 01–05` (`CRB 072 l.128`). Le jet favorable n'est pas requalifié — il est **relancé**,
 et le nouveau jet est à son tour soumis aux deux bandes.
 
 **Bande automatique et Opposed Test.** Un *Opposed Test* se gagne au SL le plus haut, sans avoir à
@@ -489,7 +489,7 @@ donné**, et un relancer produit un nouveau jet, lui-même soumis à la bande.
   résultat **au lieu de lancer**, donc hors bande ; règle portée par le topic **Achieving the Impossible**.
 - `CRB 025 l.9-10` — dépenses de Fortune : Advantage avant le jet, ou relancer le Test en gardant le
   nouveau résultat — le nouveau jet est à son tour soumis à la bande.
-- `CRB 072 l.130` — Spell **Curse of Ill Fortune** : la seule règle du livre qui nomme une bande —
+- `CRB 072 l.128` — Spell **Curse of Ill Fortune** : la seule règle du livre qui nomme une bande —
   `they reroll all Test rolls of 01–05` quand la cible n'a plus de Fortune.
 - `CRB 036 l.183` — **Helpless Targets** : on choisit le résultat du jet d'attaque au lieu de le lancer.
 - `CRB 021 l.514` — Talent **Resistant (Threat)** : réussite choisie avant le jet, une fois par session.
@@ -1696,7 +1696,7 @@ Le chapitre GM n'ajoute aucune restriction mécanique, seulement un cadrage de d
 - `CRB 021 l.388-390`, `CRB 021 l.738-740` — aire `talents`
 - `CRB 066 l.95-101`, `CRB 067 l.169-175`, `CRB 065 l.67` — aire `religion`
 - `CRB 047 l.25`, `CRB 047 l.37-39`, `CRB 047 l.71-77` — aire `activites`
-- `CRB 070 l.203-206`, `CRB 071 l.219`, `CRB 071 l.247-277`, `CRB 072 l.120-130`, `CRB 074 l.69` — aire `magie`
+- `CRB 070 l.203-206`, `CRB 071 l.219`, `CRB 071 l.247-277`, `CRB 072 l.120-128`, `CRB 074 l.69` — aire `magie`
 - `CRB 116 l.35` — aire `conversion`
 
 > « Gain Advantage on a Test before rolling. » — `CRB 025 l.9`

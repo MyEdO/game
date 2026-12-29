@@ -2,7 +2,7 @@
  * LE FEU D'UNE COQUE, foyer par foyer : le coup qui l'allume, ce qu'il gâte dans la cale, le dé qui dit s'il faiblit, tient,
  * forcit ou gagne une autre partie, et les gestes qui l'éteignent, chaque dé à la porte. Hors du Round de bataille (la
  * bataille finie, un Critique du voyage), le feu enchaîne ses Rounds (`brulerHorsDuRound`).
- * MDG 13 l.586-601 ; EER 014 l.68-79, l.95, l.99, l.105 ; #7421
+ * MDG 13 l.584-599 ; EER 014 l.68-79, l.95, l.99, l.105 ; #7421
  */
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { coeurDeLaPartie, entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -69,7 +69,7 @@ const nomDuLieu = (get: Get, lieu: string) => refLabel('localisationsDeCoque', {
 const rangeeDuFeu = (get: Get, id: string) => garanti(findEffectTableById(INTENSITE, get().catalogue).entries.find((r) => r.id === id), id, 'rangée de l’intensité du feu');
 
 /** LE COUP QUI ENFLAMME met le feu à la partie touchée de `coque`, `n` États ou autant que de Blessures infligées selon sa
- *  table (`feu.intensiteDuCoup`) ; rien sur ce qui ne brûle pas. MDG 13 l.588 ; EER 014 l.68, l.95, l.99, l.105 */
+ *  table (`feu.intensiteDuCoup`) ; rien sur ce qui ne brûle pas. MDG 13 l.586 ; EER 014 l.68, l.95, l.99, l.105 */
 export function prendreFeu(get: Get, coque: Combatant, n: number, ctx: Pick<OpsCtx, 'emplacement' | 'woundsDealt'>): Applique {
   const { catalogue } = get();
   const table = tableDeLaCoque(coque, catalogue);
@@ -91,7 +91,7 @@ function peutPrendre(get: Get, coque: Combatant, table: string, lieu: string): b
   return true;
 }
 
-/** Le Round du feu à bord de `coque` : la cale, puis le dé de chaque foyer. MDG 13 l.590-601 ; EER 014 l.68-77 */
+/** Le Round du feu à bord de `coque` : la cale, puis le dé de chaque foyer. MDG 13 l.588-599 ; EER 014 l.68-77 */
 function jouerLeFeu(get: Get, set: Set, coque: Combatant, horsBataille?: true): Applique {
   const incendie: Incendie = { coqueId: coque.id, foyers: foyersDeLaCoque(coque), ...(horsBataille ? { horsBataille } : {}) };
   return incendie.foyers.length ? jouerLeFoyer(get, set, incendie) : [];
@@ -136,7 +136,7 @@ function ecrire(get: Get, set: Set, coque: Combatant): void {
 }
 
 /** Le Round hors bataille : le prochain héros qui a un geste contre le feu en décide, puis la coque brûle.
- *  EER 014 l.79, l.105 ; MDG 13 l.588 */
+ *  EER 014 l.79, l.105 ; MDG 13 l.586 */
 function solliciter(get: Get, set: Set, i: Incendie, coque: Combatant): Applique {
   const [id, ...bras] = i.bras ?? [];
   if (id === undefined) return foyersDeLaCoque(coque).length ? [...brulures(get, set, coque), ...jouerLeFeu(get, set, coque, true)] : [];
@@ -149,7 +149,7 @@ function solliciter(get: Get, set: Set, i: Incendie, coque: Combatant): Applique
 }
 
 /** LE CHOIX D'ÉTEINDRE de `acteur` à bord de `coque` (`gestesDExtinction`) : le foyer et le moyen ; hors du Round de bataille
- *  (`hors`), il peut laisser brûler. `undefined` sans geste. EER 014 l.79, l.105 ; MDG 13 l.588 */
+ *  (`hors`), il peut laisser brûler. `undefined` sans geste. EER 014 l.79, l.105 ; MDG 13 l.586 */
 export function etapeDExtinction(get: Get, acteur: Combatant, coque: Combatant, source: CascadeStepMeta['source'], hors?: Incendie): BuiltCascadeStep | undefined {
   const { catalogue } = get();
   const coeur = coeurDeLaPartie(catalogue);
@@ -209,7 +209,7 @@ function eteindre(get: Get, set: Set, step: CascadeStep, i: Incendie & { geste: 
   return [];
 }
 
-/** L'`usure` du matériel de bord, des pièces ou de la coque, écrite au navire de campagne. EER 014 l.79 ; MDG 12 l.412-426 ; MDG 13 l.692 */
+/** L'`usure` du matériel de bord, des pièces ou de la coque, écrite au navire de campagne. EER 014 l.79 ; MDG 12 l.412-426 ; MDG 13 l.690 */
 export function fixerLUsureDuMateriel(get: Get, set: Set, usure: Pick<CampaignVessel, 'materielUse' | 'pieces' | 'criticals' | 'reparationsEnCours'>): void {
   const { vessel } = get();
   if (vessel) set({ vessel: { ...vessel, ...usure } });
@@ -218,12 +218,12 @@ export function fixerLUsureDuMateriel(get: Get, set: Set, usure: Pick<CampaignVe
 /** Plus rien ne brûle à bord de `coque`. */
 export const eteindreLeFeu = (get: Get, coque: Combatant): Applique => retirerLEtat(coque, FEU, 'tous', get().catalogue);
 
-/** Les Blessures d'un Round de feu, hors du Round de bataille. MDG 13 l.588 */
+/** Les Blessures d'un Round de feu, hors du Round de bataille. MDG 13 l.586 */
 const brulures = (get: Get, set: Set, coque: Combatant): Applique =>
   sourcesDEtats(coque, get().catalogue).filter(({ key }) => key === `cond:${FEU}`)
     .flatMap(({ effects, stacks }) => applyTriggeredEffects(get, coque, effects, 'onRoundEnd', { set, stacks }));
 
-/** Le foyer en tête : ce qu'il gâte dans la cale du groupe, puis son dé. MDG 13 l.592 ; EER 014 l.68 */
+/** Le foyer en tête : ce qu'il gâte dans la cale du groupe, puis son dé. MDG 13 l.590 ; EER 014 l.68 */
 function jouerLeFoyer(get: Get, set: Set, i: Incendie): Applique {
   const { vessel, catalogue } = get();
   const [lieu] = i.foyers;
@@ -246,7 +246,7 @@ function jouerLeFoyer(get: Get, set: Set, i: Incendie): Applique {
 const gaterLaCale = (get: Get, set: Set, coque: Combatant, perdueEnc: number): Applique =>
   appliquerOpDuNavire(get, set, coque, { op: 'cargaison', perdueEnc, auFeu: true }, contexte(get), undefined, undefined);
 
-/** Le dé d'intensité du foyer en tête. MDG 13 l.594-601 ; EER 014 l.70-77, l.95, l.105 */
+/** Le dé d'intensité du foyer en tête. MDG 13 l.592-599 ; EER 014 l.70-77, l.95, l.105 */
 function eprouver(get: Get, set: Set, i: Incendie, coque: Combatant): Applique {
   const [lieu] = i.foyers;
   const mod = foyerDe(get, coque, lieu)?.auDe;
@@ -259,7 +259,7 @@ function eprouver(get: Get, set: Set, i: Incendie, coque: Combatant): Applique {
   return [];
 }
 
-/** Le dé tombé sur la rangée `id` : rien, l'intensité qui varie, ou le feu qui gagne une autre partie. MDG 13 l.594-601 */
+/** Le dé tombé sur la rangée `id` : rien, l'intensité qui varie, ou le feu qui gagne une autre partie. MDG 13 l.592-599 */
 function evoluer(get: Get, set: Set, i: Incendie, coque: Combatant, id: string): Applique {
   const [lieu] = i.foyers;
   if (!rangeeDuFeu(get, id).gagne) return varier(get, set, i, coque, lieu, id);
@@ -278,13 +278,13 @@ function evoluer(get: Get, set: Set, i: Incendie, coque: Combatant, id: string):
   return [];
 }
 
-/** Le feu gagne `lieu`, ou s'attise où il est quand `lieu` brûle déjà ou ne brûle pas. MDG 13 l.601 */
+/** Le feu gagne `lieu`, ou s'attise où il est quand `lieu` brûle déjà ou ne brûle pas. MDG 13 l.599 */
 function prendre(get: Get, set: Set, i: Incendie, coque: Combatant, lieu: string): Applique {
   const refuse = intensiteDuFoyer(coque, lieu) > 0 || feuDeLaCoque(coque, get().catalogue)?.ignifuges.some((l) => l.id === lieu);
   return refuse ? varier(get, set, i, coque, i.foyers[0], 'intense') : varier(get, set, i, coque, lieu, 'grandissant');
 }
 
-/** Le dé que la rangée `id` fait jeter à `lieu`, ou le foyer suivant. MDG 13 l.594-601 */
+/** Le dé que la rangée `id` fait jeter à `lieu`, ou le foyer suivant. MDG 13 l.592-599 */
 function varier(get: Get, set: Set, i: Incendie, coque: Combatant, lieu: string, id: string): Applique {
   const { ops } = rangeeDuFeu(get, id);
   const [de] = demandesDeDes(ops, coque, contexte(get));
@@ -354,7 +354,7 @@ export const TABLES = {
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [(cat) => tablesTirees(entreeDe('effectTables', INTENSITE, cat) ? [INTENSITE] : [], cat)],
   crochetsDeCombat: [{
-    /** MDG 13 l.590 ; EER 014 l.68 */
+    /** MDG 13 l.588 ; EER 014 l.68 */
     id: 'feu-a-bord',
     phase: 'onRoundEnd',
     order: 23,

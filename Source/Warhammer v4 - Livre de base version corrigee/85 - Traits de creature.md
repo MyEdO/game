@@ -363,7 +363,7 @@ Si la créature est plus grande :
 
 Si la créature est plus petite :
 
-• Elle gagne un bonus de +10 pour toucher.
+- Elle gagne un bonus de +10 pour toucher.
 
 #### **Défense contre les grosses créatures**
 
@@ -390,15 +390,15 @@ Les créatures plus grandes que leurs adversaires peuvent effectuer une Attaque 
 
 Les créatures plus grandes encaissent plus de Blessures.
 
-| Taille      | Blessures                                                                  |  |  |  |  |  |  |
-|-------------|----------------------------------------------------------------------------|--|--|--|--|--|--|
-| Minuscule   | 1                                                                          |  |  |  |  |  |  |
-| Très petite | Bonus d'Endurance                                                          |  |  |  |  |  |  |
-| Petite      | (2 x Bonus d'Endurance) + Bonus de Force<br>Mentale                        |  |  |  |  |  |  |
-| Moyenne     | Bonus de Force + (2 x Bonus d'Endurance) +<br>Bonus de Force Mentale       |  |  |  |  |  |  |
-| Grande      | (Bonus de Force + (2 x Bonus d'Endurance) +<br>Bonus de Force Mentale) x 2 |  |  |  |  |  |  |
-| Énorme      | (Bonus de Force + (2 x Bonus d'Endurance) +<br>Bonus de Force Mentale) x 4 |  |  |  |  |  |  |
-| Monstrueuse | (Bonus de Force + (2 x Bonus d'Endurance) +<br>Bonus de Force Mentale) x 8 |  |  |  |  |  |  |
+| Taille      | Blessures                                                                  |
+|-------------|----------------------------------------------------------------------------|
+| Minuscule   | 1                                                                          |
+| Très petite | Bonus d'Endurance                                                          |
+| Petite      | (2 x Bonus d'Endurance) + Bonus de Force<br>Mentale                        |
+| Moyenne     | Bonus de Force + (2 x Bonus d'Endurance) +<br>Bonus de Force Mentale       |
+| Grande      | (Bonus de Force + (2 x Bonus d'Endurance) +<br>Bonus de Force Mentale) x 2 |
+| Énorme      | (Bonus de Force + (2 x Bonus d'Endurance) +<br>Bonus de Force Mentale) x 4 |
+| Monstrueuse | (Bonus de Force + (2 x Bonus d'Endurance) +<br>Bonus de Force Mentale) x 8 |
 
 # **# Tentacules (Indice)**
 
@@ -450,49 +450,31 @@ Toutes les Armures et les Armes portées par les cibles affectées subissent 1 D
 <span id="page-345-0" data-folio="344"></span>#### EXPÉRIENCE Actuelle Dépensée Totale AMBITIONS **À court terme À long terme** Nom Race Classe Carrière Niveau de Carrière Schéma de Carrière Statut Âge Taille Cheveux Yeux CARACTÉRISTIQUES CC CT F E I Ag Dex Int FM Soc Initiales Augmentation Courantes MOUVEMENT Mouvement Marche Course COMPÉTENCES DE BASE **Nom Caractéristique Aug Comp** Art Dex Athlétisme Ag Calme FM Charme Soc Chevaucher Ag Commandement Soc Conduite d'attelage Ag Corps à corps (base) CC Corps à corps CC Discrétion Ag Divertissement Soc Emprise animaux FM Escalade F COMPÉTENCES DE BASE **Nom Caractéristique Aug Comp** Esquive Ag Intimidation F Intuition I Marchandage Soc Orientation I Pari Int Perception I Ragot Soc Ramer F Résistance E Résistance à l'alcool E Subornation Soc Survie en extérieur Int TALENTS **Nom Nbre pris Description** DESTIN Destin Chance COMP. GROUPÉES ET AVANCÉES **Nom Caractéristique Aug Comp** GROUPE **Nom du groupe À court terme À long terme Membres** RÉSILIENCE Résilience Détermination Motivation
 
 
-| ARMURE      |              |        |             |           |                  |                        |  |                      | POINTS D'ARMURE (PA) |  |
-|-------------|--------------|--------|-------------|-----------|------------------|------------------------|--|----------------------|----------------------|--|
-| Nom         | Localisation | Enc    | PA          |           | Atouts / Défauts |                        |  | 01-09                |                      |  |
-|             |              |        |             |           |                  |                        |  |                      | 10-24                |  |
-|             |              |        |             |           |                  |                        |  | Tête                 |                      |  |
-|             |              |        |             |           |                  |                        |  | 25-44                | Bras gauche          |  |
-|             |              |        |             |           |                  |                        |  |                      | (ou arme seconaire)  |  |
-|             |              |        |             |           |                  |                        |  | Bras droit           | 45-79                |  |
-| POSSESSIONS |              |        | PSYCHOLOGIE |           |                  |                        |  | (ou arme principale) |                      |  |
-| Nom         |              | Enc    |             |           |                  |                        |  | 90-00                | Corps                |  |
-|             |              |        |             |           |                  |                        |  |                      |                      |  |
-|             |              |        |             |           |                  |                        |  | Jambe droite         | 80-89                |  |
-|             |              |        |             |           |                  |                        |  |                      |                      |  |
-|             |              |        |             |           |                  | CORRUPTION ET MUTATION |  |                      | Jambe gauche         |  |
-|             |              |        |             |           |                  |                        |  |                      |                      |  |
-|             |              |        |             |           |                  |                        |  | Bouclier             |                      |  |
-|             |              |        |             |           |                  |                        |  |                      |                      |  |
-|             |              |        |             | RICHESSES |                  | ENCOMBREMENT           |  |                      | BLESSURES            |  |
-|             |              |        | sc          |           | Armes            |                        |  | BF                   |                      |  |
-|             |              |        |             |           | Armure           |                        |  | BE×2                 |                      |  |
-|             |              |        | /-          |           |                  | Possessions            |  | BFM                  |                      |  |
-|             |              |        |             |           |                  | Enc. Max               |  | Dur à cuire          |                      |  |
-|             |              |        | CO          |           |                  |                        |  |                      |                      |  |
-|             |              |        |             |           | Total            |                        |  | Blessures            |                      |  |
-|             |              |        |             |           | ARMES            |                        |  |                      |                      |  |
-<span id="page-346-0" data-folio="345"></span>| Nom         |              | Groupe | Enc         |           | Portée/Allonge   | Dégâts                 |  | Atouts/Défauts       |                      |  |
-|             |              |        |             |           |                  |                        |  |                      |                      |  |
-|             |              |        |             |           |                  |                        |  |                      |                      |  |
-|             |              |        |             |           |                  |                        |  |                      |                      |  |
-|             |              |        |             |           |                  |                        |  |                      |                      |  |
-|             |              |        |             |           |                  |                        |  |                      |                      |  |
-|             |              |        |             |           |                  |                        |  |                      |                      |  |
-|             |              |        |             |           |                  |                        |  |                      |                      |  |
-|             |              |        |             |           | SORTS ET PRIÈRES |                        |  |                      |                      |  |
-| Nom         | NI           | Portée |             | Cible     | Durée            | Effets                 |  |                      |                      |  |
-|             |              |        |             |           |                  |                        |  |                      |                      |  |
-|             |              |        |             |           |                  |                        |  |                      |                      |  |
-|             |              |        |             |           |                  |                        |  |                      |                      |  |
-|             |              |        |             |           |                  |                        |  |                      |                      |  |
-|             |              |        |             |           |                  |                        |  |                      |                      |  |
-|             |              |        |             |           |                  |                        |  |                      |                      |  |
-|             |              |        |             |           |                  |                        |  |                      | Péché                |  |
-|             |              |        |             |           |                  |                        |  |                      |                      |  |
+| ARMURE      |              |        |             |           |                  |                        |                      | POINTS D'ARMURE (PA) |
+|-------------|--------------|--------|-------------|-----------|------------------|------------------------|----------------------|----------------------|
+| Nom         | Localisation | Enc    | PA          |           | Atouts / Défauts |                        | 01-09                |                      |
+|             |              |        |             |           |                  |                        |                      | 10-24                |
+|             |              |        |             |           |                  |                        | Tête                 |                      |
+|             |              |        |             |           |                  |                        | 25-44                | Bras gauche          |
+|             |              |        |             |           |                  |                        |                      | (ou arme seconaire)  |
+|             |              |        |             |           |                  |                        | Bras droit           | 45-79                |
+| POSSESSIONS |              |        | PSYCHOLOGIE |           |                  |                        | (ou arme principale) |                      |
+| Nom         |              | Enc    |             |           |                  |                        | 90-00                | Corps                |
+|             |              |        |             |           |                  |                        | Jambe droite         | 80-89                |
+|             |              |        |             |           |                  | CORRUPTION ET MUTATION |                      | Jambe gauche         |
+|             |              |        |             |           |                  |                        | Bouclier             |                      |
+|             |              |        |             | RICHESSES |                  | ENCOMBREMENT           |                      | BLESSURES            |
+|             |              |        | sc          |           | Armes            |                        | BF                   |                      |
+|             |              |        |             |           | Armure           |                        | BE×2                 |                      |
+|             |              |        | /-          |           |                  | Possessions            | BFM                  |                      |
+|             |              |        |             |           |                  | Enc. Max               | Dur à cuire          |                      |
+|             |              |        | CO          |           |                  |                        |                      |                      |
+|             |              |        |             |           | Total            |                        | Blessures            |                      |
+|             |              |        |             |           | ARMES            |                        |                      |                      |
+<span id="page-346-0" data-folio="345"></span>| Nom         |              | Groupe | Enc         |           | Portée/Allonge   | Dégâts                 | Atouts/Défauts       |                      |
+|             |              |        |             |           | SORTS ET PRIÈRES |                        |                      |                      |
+| Nom         | NI           | Portée |             | Cible     | Durée            | Effets                 |                      |                      |
+|             |              |        |             |           |                  |                        |                      | Péché                |
 
 
 <span id="page-347-0" data-folio="346"></span>| A                                      | Armes 293                              | Bastions et forteresses 283        | Brouet 133                            |
@@ -678,67 +660,66 @@ Toutes les Armures et les Armes portées par les cibles affectées subissent 1 D
 
 
 
-<span id="page-350-0" data-folio="349"></span>| J                                   | M                                      | Mendier 119                       | N                                 |  |
-|-------------------------------------|----------------------------------------|-----------------------------------|-----------------------------------|--|
-| J'ai vu le signe 130                | Mâchoires d'acier 140                  | Meneur 340                        | N'écoutez point la sorcière 226   |  |
-| Jabberslythe 322                    | Mage de guerre 140                     | Meneur de jeu 258                 | Nageur endurant 142               |  |
-| Jambe 180                           | Magick (Le) 230                        | Menteur 142                       | Nain 311                          |  |
-| Jouer en solo 196                   | Magie 229                              | Mercenaires 309                   | Nains 25                          |  |
-| Jugement du roi de la neige (Le)227 | Magie des Arcanes 133                  | Mercenaires (Exemples) 309        | Nanti 142                         |  |
-| Jumeau maléfique 252                | Magie des Couleurs 245                 | Messager 81                       | Natation 126                      |  |
-| Juriste 88                          | Magie du Chaos140, 257                 | Mesure du temps 156               | Naufrageur 98                     |  |
-| Justice aveugle 228                 | Magie elfique 233                      | Métal changeant 250               | Nausée 189                        |  |
-|                                     | Magie mineure 140                      | Métier 126                        | Nautonier 99                      |  |
-|                                     | Magie noire233, 256                    | Miasme mystifiant 252             | Népenthès 254                     |  |
-| K                                   | Magique 340                            | Milicien 59                       | Négociateur 142                   |  |
-| Kemperbad 281                       | Magnum Opus 141                        | Mineur 113                        | Nerveux 340                       |  |
-|                                     | Main de Morr 223                       | Minotaures 332                    | Nez 180                           |  |
-|                                     | Mains 180                              | Miracles 222                      | Niveau de Carrière 47             |  |
-| L                                   | Mains agiles 141                       | Miracles d'Ulric 227              | Niveau de Compétence              |  |
-| L'attirail majeur à probabilités    | Mains guérisseuses 179                 | Miracles de Manann 222            | (Déterminer votre) 117            |  |
-| de von Meinkopt 150                 | Maître artisan 141                     | Miracles de Morr 223              | Noble 67                          |  |
-| La monnaie 288                      | Maître de la bête 245                  | Miracles de Myrmidia 223          | Noblesse 142                      |  |
-| Laid 292                            |                                        | Miracles de Ranald 224            |                                   |  |
-| Lance d'Ambre 245                   | Maître en déguisement 141              | Miracles de Rhya 225              | Noctambule 142                    |  |
-| Lance de Myrmidia 224               | Maîtrise des dés 141                   | Miracles de Shallya 225           | Nom (Clan) 38                     |  |
-| Lancer pour Toucher 159             | Maladie 340                            | Miracles de Sigmar 226            | Nomade 142                        |  |
-| Lanceur de sorts 340                | Maladies (Utiliser les) 186            | Miracles de Taal 227              | Noms 37                           |  |
-| Langue 180                          | Maladies et infections 186             | Miracles de Verena 228            | Noms (elfes) 38                   |  |
-| Langue (Bataille) (Option) 124      | Maladresse 237                         | Modificateurs de Mouvement 166    | Noms (halfling) 39                |  |
-| Langue bestiale 245                 | Maladresses 160                        | Monastère de la Parole sacrée 285 | Noms (humain Reiklander) 37       |  |
-| Langue préhensile 340               | Malaise 189                            | Monnaie (Et en argot) 289         | Noms (nains) 38                   |  |
-| Larmes de Shallya 226               | Malédiction de douleur paralysante 255 | Montagnes Grises (Les) 267        | Noms de clans halflings 39        |  |
-| Lecture rapide 139                  | Malédiction de malchance 255           | Montagnes, les collines           | Noms humains et leurs origines 38 |  |
-| Léger 292                           | Malepierre 233                         | et le Vorbergland (Les) 267       | Nonne 90                          |  |
-|                                     | Malepierre, Utilisation 237            |                                   | Nourriture, boisson               |  |
-| Lettrés31, 85                       | Maniement de deux armes 141            | Morsure 340                       | et hébergement 302                |  |
-| Limicole 340                        | Manifestation de Démon Mineur256       | Morsure de l'hiver 227            | Nous sommes maudits ! 136         |  |
-| Linceul d'invisibilité 252          | Manifestation lentes (Options) 185     | Mort 173                          | Noyade et suffocation 181         |  |
-| Linguistique 140                    | Manifestations divines 221             | Morts tourmentés 331              | Nuée 340                          |  |
-| Lire sur les lèvres 140             | Manoir Steirlich 284                   | Mort rapide 251                   | Numismate 142                     |  |
-| Lire/Écrire 140                     | Manticore 322                          | Mort subite (Option) 173          |                                   |  |
-| Liste complète des Compétences118   | Marais Grootscher 271                  | Morts sans repos (Les) 327        |                                   |  |
-| Liste complète des États 167        | Marais maudits et fétides (Les) 271    | Mort-vivant 340                   | O                                 |  |
-| Liste complète des Talents 132      | Marais Reiker 271                      | Motivation (Choisir) 34           | Objets surdimensionnés 293        |  |
-| Listes des Sorts 238                | Marchand 57                            | Mouvement 158                     | Objets, Portés 293                |  |
-| Litanie de la Pestilence 186        | Marchandage126, 291                    | Mouvement (M) 35                  | Observer une cible 200            |  |
-| Livres et documents 304             | Marchander 291                         | Mouvement au cours                | Obstiné 142                       |  |
-| Lent 299                            | Marcher sur les eaux 222               | d'un Combat 165                   | Octogramme 256                    |  |
-| Localisation pour les créatures 310 | Marin 97                               | Mur de feu 248                    | Œil 180                           |  |
-| Longues séances de jeu 171          | Marteau ardent de Sigmar 226           | Murmures 241                      | Œil de l'aigle 224                |  |
-| Lorlay (La) 287                     | Martyr 226                             | Musicien 126                      | Œil du chasseur 142               |  |
-| Loup de mer 140                     | Masque mortuaire 223                   | Mutant 333                        | Ogre 312                          |  |
-| Loup funeste 328                    | Maudit 247                             | Mutation 340                      | Ombres étrangleuses 252           |  |
-| Loup 315                            | Mauvais oeil 255                       | Mystique 114                      | Opérations bancaires 199          |  |
-| Lumière 241                         | Médecin 89                             |                                   | Opposition à une Attaque          |  |
-| Lumière aveuglante 249              | Membres amputés 180                    |                                   | au Corps à corps 159              |  |
-| Lumière de guérison 249             | Membres de Guildes (Option) 305        |                                   | Or des Fous (L') 250              |  |
-|                                     | Mémoriser des sorts 234                |                                   | Orateur 142                       |  |
-|                                     | Menaçant 141                           |                                   | Orc 325                           |  |
-|                                     | Menace rampante 256                    |                                   | Ordre d'Initiative 156            |  |
-|                                     | Mendiant 58                            |                                   | Ordres (Les) 203                  |  |
-|                                     | Mendicité et Statut (Option) 51        |                                   | Oreille 180                       |  |
-|                                     |                                        |                                   |                                   |  |
+<span id="page-350-0" data-folio="349"></span>| J                                   | M                                      | Mendier 119                       | N                                 |
+|-------------------------------------|----------------------------------------|-----------------------------------|-----------------------------------|
+| J'ai vu le signe 130                | Mâchoires d'acier 140                  | Meneur 340                        | N'écoutez point la sorcière 226   |
+| Jabberslythe 322                    | Mage de guerre 140                     | Meneur de jeu 258                 | Nageur endurant 142               |
+| Jambe 180                           | Magick (Le) 230                        | Menteur 142                       | Nain 311                          |
+| Jouer en solo 196                   | Magie 229                              | Mercenaires 309                   | Nains 25                          |
+| Jugement du roi de la neige (Le)227 | Magie des Arcanes 133                  | Mercenaires (Exemples) 309        | Nanti 142                         |
+| Jumeau maléfique 252                | Magie des Couleurs 245                 | Messager 81                       | Natation 126                      |
+| Juriste 88                          | Magie du Chaos140, 257                 | Mesure du temps 156               | Naufrageur 98                     |
+| Justice aveugle 228                 | Magie elfique 233                      | Métal changeant 250               | Nausée 189                        |
+|                                     | Magie mineure 140                      | Métier 126                        | Nautonier 99                      |
+|                                     | Magie noire233, 256                    | Miasme mystifiant 252             | Népenthès 254                     |
+| K                                   | Magique 340                            | Milicien 59                       | Négociateur 142                   |
+| Kemperbad 281                       | Magnum Opus 141                        | Mineur 113                        | Nerveux 340                       |
+|                                     | Main de Morr 223                       | Minotaures 332                    | Nez 180                           |
+|                                     | Mains 180                              | Miracles 222                      | Niveau de Carrière 47             |
+| L                                   | Mains agiles 141                       | Miracles d'Ulric 227              | Niveau de Compétence              |
+| L'attirail majeur à probabilités    | Mains guérisseuses 179                 | Miracles de Manann 222            | (Déterminer votre) 117            |
+| de von Meinkopt 150                 | Maître artisan 141                     | Miracles de Morr 223              | Noble 67                          |
+| La monnaie 288                      | Maître de la bête 245                  | Miracles de Myrmidia 223          | Noblesse 142                      |
+| Laid 292                            |                                        | Miracles de Ranald 224            |                                   |
+| Lance d'Ambre 245                   | Maître en déguisement 141              | Miracles de Rhya 225              | Noctambule 142                    |
+| Lance de Myrmidia 224               | Maîtrise des dés 141                   | Miracles de Shallya 225           | Nom (Clan) 38                     |
+| Lancer pour Toucher 159             | Maladie 340                            | Miracles de Sigmar 226            | Nomade 142                        |
+| Lanceur de sorts 340                | Maladies (Utiliser les) 186            | Miracles de Taal 227              | Noms 37                           |
+| Langue 180                          | Maladies et infections 186             | Miracles de Verena 228            | Noms (elfes) 38                   |
+| Langue (Bataille) (Option) 124      | Maladresse 237                         | Modificateurs de Mouvement 166    | Noms (halfling) 39                |
+| Langue bestiale 245                 | Maladresses 160                        | Monastère de la Parole sacrée 285 | Noms (humain Reiklander) 37       |
+| Langue préhensile 340               | Malaise 189                            | Monnaie (Et en argot) 289         | Noms (nains) 38                   |
+| Larmes de Shallya 226               | Malédiction de douleur paralysante 255 | Montagnes Grises (Les) 267        | Noms de clans halflings 39        |
+| Lecture rapide 139                  | Malédiction de malchance 255           | Montagnes, les collines           | Noms humains et leurs origines 38 |
+| Léger 292                           | Malepierre 233                         | et le Vorbergland (Les) 267       | Nonne 90                          |
+|                                     | Malepierre, Utilisation 237            |                                   | Nourriture, boisson               |
+| Lettrés31, 85                       | Maniement de deux armes 141            | Morsure 340                       | et hébergement 302                |
+| Limicole 340                        | Manifestation de Démon Mineur256       | Morsure de l'hiver 227            | Nous sommes maudits ! 136         |
+| Linceul d'invisibilité 252          | Manifestation lentes (Options) 185     | Mort 173                          | Noyade et suffocation 181         |
+| Linguistique 140                    | Manifestations divines 221             | Morts tourmentés 331              | Nuée 340                          |
+| Lire sur les lèvres 140             | Manoir Steirlich 284                   | Mort rapide 251                   | Numismate 142                     |
+| Lire/Écrire 140                     | Manticore 322                          | Mort subite (Option) 173          |                                   |
+| Liste complète des Compétences118   | Marais Grootscher 271                  | Morts sans repos (Les) 327        |                                   |
+| Liste complète des États 167        | Marais maudits et fétides (Les) 271    | Mort-vivant 340                   | O                                 |
+| Liste complète des Talents 132      | Marais Reiker 271                      | Motivation (Choisir) 34           | Objets surdimensionnés 293        |
+| Listes des Sorts 238                | Marchand 57                            | Mouvement 158                     | Objets, Portés 293                |
+| Litanie de la Pestilence 186        | Marchandage126, 291                    | Mouvement (M) 35                  | Observer une cible 200            |
+| Livres et documents 304             | Marchander 291                         | Mouvement au cours                | Obstiné 142                       |
+| Lent 299                            | Marcher sur les eaux 222               | d'un Combat 165                   | Octogramme 256                    |
+| Localisation pour les créatures 310 | Marin 97                               | Mur de feu 248                    | Œil 180                           |
+| Longues séances de jeu 171          | Marteau ardent de Sigmar 226           | Murmures 241                      | Œil de l'aigle 224                |
+| Lorlay (La) 287                     | Martyr 226                             | Musicien 126                      | Œil du chasseur 142               |
+| Loup de mer 140                     | Masque mortuaire 223                   | Mutant 333                        | Ogre 312                          |
+| Loup funeste 328                    | Maudit 247                             | Mutation 340                      | Ombres étrangleuses 252           |
+| Loup 315                            | Mauvais oeil 255                       | Mystique 114                      | Opérations bancaires 199          |
+| Lumière 241                         | Médecin 89                             |                                   | Opposition à une Attaque          |
+| Lumière aveuglante 249              | Membres amputés 180                    |                                   | au Corps à corps 159              |
+| Lumière de guérison 249             | Membres de Guildes (Option) 305        |                                   | Or des Fous (L') 250              |
+|                                     | Mémoriser des sorts 234                |                                   | Orateur 142                       |
+|                                     | Menaçant 141                           |                                   | Orc 325                           |
+|                                     | Menace rampante 256                    |                                   | Ordre d'Initiative 156            |
+|                                     | Mendiant 58                            |                                   | Ordres (Les) 203                  |
+|                                     | Mendicité et Statut (Option) 51        |                                   | Oreille 180                       |
 
 
 <span id="page-351-0" data-folio="350"></span>| Oreille absolue 143                   | Pilote 144                          | Q                                     | Richesse initiale 37                     |
@@ -835,7 +816,6 @@ Toutes les Armures et les Armes portées par les cibles affectées subissent 1 D
 | Sprinter 146                                                              | Tableau des Races aléatoires 24      | Troll 324                           | Weissbruck 283                           |
 | Squelette 329                                                             | Tableau des Résultats 152            | Trouver de la nourriture :          | Wheburg 283                              |
 | Squig de caverne 323                                                      | Tableau des Talents (aléatoires) 36  | et des herbes (Options) 131         |                                          |
-|                                                                           |                                      |                                     |                                          |
 | Standard Nuln (Le) 289                                                    | Tableau du coût                      | Tueur 76                            | Wörlin 286                               |
 | Statut 49                                                                 | des Augmentations43, 47              | Tueur (Talent) 147                  |                                          |
 | Statut (Changement) 50                                                    | Tableaux de Critiques174, 178        |                                     |                                          |

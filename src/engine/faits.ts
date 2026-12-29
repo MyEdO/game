@@ -206,7 +206,7 @@ export interface FaitDePeche extends FaitSurUneCible {
 }
 
 /** Un score du navire qui varie : une de ses jauges, son niveau de Salissures, le DR que des
- *  saboteurs retirent à ses Tests d'équipage. MDG 14 l.141-143 ; MDG 15 l.83-125 ; MDG 13 l.148 ; MDG 14 l.45-47 */
+ *  saboteurs retirent à ses Tests d'équipage. MDG 14 l.141-143 ; MDG 15 l.83-124 ; MDG 13 l.148 ; MDG 14 l.45-47 */
 export interface FaitDeJauge extends FaitSurUneCible {
   genre: 'jauge';
   /** Une jauge du catalogue (`jauges`), ou les Salissures, le sabotage, l'altitude (en pieds) et l'autonomie (en minutes) par leur clé. */
@@ -221,7 +221,7 @@ export interface FaitDeJauge extends FaitSurUneCible {
   bande?: Designe;
 }
 
-/** L'eau ou la cargaison d'un porteur qui varie. MDG 14 l.242 ; MDG 15 l.33-36, l.250 ; #327 */
+/** L'eau ou la cargaison d'un porteur qui varie. MDG 14 l.242 ; MDG 15 l.33-36, l.249 ; #327 */
 export interface FaitDeChargement extends FaitSurUneCible {
   genre: 'chargement';
   contenu: 'eauDouce' | 'cargaison';
@@ -252,7 +252,7 @@ export interface FaitDEquipage extends FaitSurUneCible {
   role?: Designe;
   /** Solde hebdomadaire de l'équipage après le fait, sous de cuivre (embauche, congé). */
   solde?: number;
-  /** Minute de `gameTime` où des recueillis sans solde rejoignent l'équipage payé ; absente, le prochain port. MDG 15 l.161 */
+  /** Minute de `gameTime` où des recueillis sans solde rejoignent l'équipage payé ; absente, le prochain port. MDG 15 l.160 */
   jusqua?: number;
 }
 
@@ -266,7 +266,7 @@ export interface FaitDAmelioration extends FaitSurUneCible {
 }
 
 /** Ce que la cible désigne, sans rien acquérir : l'option d'un emplacement de carrière au choix, le Sort qu'un composant à
- *  lier sert, le Domaine d'un objet de sorcier, la personne envers qui un effet est tenu, ou le nom que prend un navire. LDB 09 l.34-44 ; CRB 045 l.25 ; LDB 46 l.113 ; VDM 12 l.23 ; VDM 10 l.327 */
+ *  lier sert, le Domaine d'un objet de sorcier, la personne envers qui un effet est tenu, ou le nom que prend un navire. LDB 09 l.34-44 ; CRB 045 l.25 ; LDB 46 l.113 ; VDM 12 l.23 ; VDM 10 l.326 */
 export interface FaitDeDesignation extends FaitSurUneCible {
   genre: 'designation';
   valeur: 0;
@@ -316,7 +316,7 @@ export interface FaitDePx extends FaitSurUneCible {
 type Resolue<O> = { [K in keyof O]: number extends O[K] ? (Exclude<O[K], number | string | undefined> extends never ? O[K] : number) : O[K] };
 /** Les champs qu'une pose consomme : sa durée et ses échelles de DR. */
 type ChampsConsommes<O> = Extract<keyof O, `duration${string}` | 'parDR' | `${string}ParDR`>;
-/** Le constructeur d'escale garde la formule de sa durée, tirée à chaque travail (MDG 15 l.254), l'état posé à un lieu la sienne en unités de calendrier, l'atténuation celle de son montant,
+/** Le constructeur d'escale garde la formule de sa durée, tirée à chaque travail (MDG 15 l.253), l'état posé à un lieu la sienne en unités de calendrier, l'atténuation celle de son montant,
  *  lue à l'issue du Test que chaque coup appelle (VDM 11 l.288), la foule comptée celle du nombre de chaque exemplaire (TT 11 l.88). */
 type Appliquee<O> = O extends { op: 'constructeurDEscale' | 'poserLEtatDuLieu' | 'mitigateIncoming' | 'fouleComptee' } ? O : Resolue<Omit<O, ChampsConsommes<O>>> & { [K in ChampsConsommes<O>]?: never };
 
@@ -335,9 +335,9 @@ export type FaitDEffet = FaitSurUneCible & {
   duree?: DureeDuFait;
   /** Ce que l'op vise chez son porteur : l'arme qu'elle enchante ou invoque, ou le Sort qu'elle lui ôte. */
   arme?: ObjetTenu;
-  /** Le lieu que l'op vise : le port d'une commission. MDG 15 l.260 */
+  /** Le lieu que l'op vise : le port d'une commission. MDG 15 l.259 */
   lieu?: Designe;
-  /** L'individu envers qui le Trait psychologique accordé est tenu (`enversDeLaCible`). ADE II 09 l.9, l.15 ; VDM 10 l.327 */
+  /** L'individu envers qui le Trait psychologique accordé est tenu (`enversDeLaCible`). ADE II 09 l.9, l.15 ; VDM 10 l.326 */
   envers?: Designe;
 } & (
   | { op: OpAppliquee; valeur: 1 }
@@ -605,7 +605,7 @@ export type FaitDIvresse = FaitSurUneCible & { genre: 'ivresse' } & (
   }
   | { valeur: -1; duree: { minutes: number } });
 
-/** Une chute de `valeur` mètres, lue sur la table de hauteur `table` quand elle en vient. LDB 15 l.80 ; MDG 13 l.684 */
+/** Une chute de `valeur` mètres, lue sur la table de hauteur `table` quand elle en vient. LDB 15 l.80 ; MDG 13 l.682 */
 export interface FaitDeChute extends FaitSurUneCible {
   genre: 'chute';
   /** Mètres. */
@@ -625,7 +625,7 @@ export type FaitDOuvrage = FaitSurUneCible & { genre: 'ouvrage' } & (
 
 /** Un dépôt de `montant` sous de cuivre posé (`valeur` 1), retiré (0) ou perdu (−1) ; un placement porte son `indice`
  *  d'intérêts, une planque dessinée sur une carte sa `decouverte`, le seuil où elle est trouvée. LDB 23 l.164-172 ;
- *  CRB 048 l.59, l.64 ; ACE 12 l.45-65 ; MDG 15 l.292 */
+ *  CRB 048 l.59, l.64 ; ACE 12 l.45-65 ; MDG 15 l.291 */
 export type FaitDeDepot = FaitSurUneCible & { genre: 'depot'; montant: number; valeur: 1 | 0 | -1 }
   & ({ depot: 'investir'; indice: number } | { depot: 'planque'; decouverte?: number } | { depot: Exclude<GenreDeDepot, 'investir' | 'planque'> });
 

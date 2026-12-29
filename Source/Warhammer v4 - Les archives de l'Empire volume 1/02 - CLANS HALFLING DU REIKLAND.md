@@ -260,17 +260,17 @@ Lorsque vous créez un Personnage halfling, vous pouvez choisir de modifier les 
 
 **Talents de la race halfling** : Taille (Petit), Résistance (Corruption), Sens aiguisé (Goût), Vision nocturne, 1 Talent de clan, 1 Talent aléatoire
 
-| Clan                | Compétences supplémentaires                                           | Talent supplémentaire                            |  |  |  |  |
-|---------------------|-----------------------------------------------------------------------|--------------------------------------------------|--|--|--|--|
-| Cendreplaine        | Calme, Intuition, Langue (Halfling), Projectiles (au<br>choix)        | Savoir-vivre (Soldat) ou Sens aiguisé (Vue)      |  |  |  |  |
-| Basseronce          | Langue (Halfling), Natation, Orientation, Survie en<br>extérieur      | Sociable ou Voyageur aguerri                     |  |  |  |  |
-| Tuilecaramel        | Langue (Halfling), Pari, Savoir (Herbes), Soin aux<br>animaux         | Maître artisan (Fermiers) ou Costaud             |  |  |  |  |
-| Piedfoin            | Évaluation, Langue (Halfling), Marchandage, Pari                      | Négociateur ou Savoir-vivre (Guilde)             |  |  |  |  |
-| Piedpaille          | Évaluation, Langue (Halfling), Marchandage, Métier (au<br>choix)      | Maître artisan (au choix) ou Doigts de fée       |  |  |  |  |
-| Piedfoin-Piedpaille | Langue (Halfling), Marchandage, Ragot, Subornation                    | Ergoteur ou Numismate                            |  |  |  |  |
-| Pochégarée          | Intuition, Pari, Ragot, Résistance                                    | Brouet ou Endurant                               |  |  |  |  |
-| Havrebas            | Langue<br>(Halfling),<br>Intimidation,<br>Marchandage,<br>Subornation | Criminel ou Savoir-vivre (Criminel ou Guilde)    |  |  |  |  |
-| Rumster             | Langue (Halfling), Marchandage, Ragot, Résistance                     | Maître artisan (Cuisinier) ou Négociateur        |  |  |  |  |
-| Bordécharde         | Langue (Halfling), Pari, Ragot, Résistance                            | Insignifiant ou Savoir-vivre (Serviteurs)        |  |  |  |  |
-| Pavéderonces        | Commandement, Langue (Halfling), Ragot, Savoir<br>(Héraldique)        | Lire/Écrire ou Savoir-vivre (Érudits ou Nobles)  |  |  |  |  |
-| Fraisedébois        | Langue (Halfling), Marchandage, Ragot, Savoir (au<br>choix)           | Lire/Écrire ou Savoir-vivre (Citadins ou Guilde) |  |  |  |  |
+| Clan                | Compétences supplémentaires                                           | Talent supplémentaire                            |
+|---------------------|-----------------------------------------------------------------------|--------------------------------------------------|
+| Cendreplaine        | Calme, Intuition, Langue (Halfling), Projectiles (au<br>choix)        | Savoir-vivre (Soldat) ou Sens aiguisé (Vue)      |
+| Basseronce          | Langue (Halfling), Natation, Orientation, Survie en<br>extérieur      | Sociable ou Voyageur aguerri                     |
+| Tuilecaramel        | Langue (Halfling), Pari, Savoir (Herbes), Soin aux<br>animaux         | Maître artisan (Fermiers) ou Costaud             |
+| Piedfoin            | Évaluation, Langue (Halfling), Marchandage, Pari                      | Négociateur ou Savoir-vivre (Guilde)             |
+| Piedpaille          | Évaluation, Langue (Halfling), Marchandage, Métier (au<br>choix)      | Maître artisan (au choix) ou Doigts de fée       |
+| Piedfoin-Piedpaille | Langue (Halfling), Marchandage, Ragot, Subornation                    | Ergoteur ou Numismate                            |
+| Pochégarée          | Intuition, Pari, Ragot, Résistance                                    | Brouet ou Endurant                               |
+| Havrebas            | Langue<br>(Halfling),<br>Intimidation,<br>Marchandage,<br>Subornation | Criminel ou Savoir-vivre (Criminel ou Guilde)    |
+| Rumster             | Langue (Halfling), Marchandage, Ragot, Résistance                     | Maître artisan (Cuisinier) ou Négociateur        |
+| Bordécharde         | Langue (Halfling), Pari, Ragot, Résistance                            | Insignifiant ou Savoir-vivre (Serviteurs)        |
+| Pavéderonces        | Commandement, Langue (Halfling), Ragot, Savoir<br>(Héraldique)        | Lire/Écrire ou Savoir-vivre (Érudits ou Nobles)  |
+| Fraisedébois        | Langue (Halfling), Marchandage, Ragot, Savoir (au<br>choix)           | Lire/Écrire ou Savoir-vivre (Citadins ou Guilde) |

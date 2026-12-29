@@ -190,7 +190,7 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
   });
 
   it('CARGAISONS — `tradeHub` : le marqueur « Commerce » de CHAQUE voie, et les deux commerces le lisent', () => {
-    // MSRC 13 l.24-28, MDG 15 l.321
+    // MSRC 13 l.24-28, MDG 15 l.320
     const cat = catalogueDuProcessus();
     const marqueurs = (voie: string, hub: boolean) =>
       collectionDuCatalogue('cargoes', cat).filter((e) => e.voie === voie && !isEchangeable(e) && isTradeHubEntry(e) === hub).map((e) => e.id);

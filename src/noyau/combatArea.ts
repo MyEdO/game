@@ -12,7 +12,7 @@
  *  - cible qui n'est pas un navire : le disque de l'aire (`blastRadiusTiles`) autour du centre, à l'échelle de la scène.
  *    EDOC 07 l.332 ;
  *  - cible = navire (`estNavire`) : son ÉQUIPAGE EXPOSÉ (`exposedCrew`, même précédent que les Éclats d'un Critique de
- *    coque), car à l'échelle Mer (10 m/case) le disque n'attraperait personne. MDG 13 l.584 ; MDG 12 l.468-474.
+ *    coque), car à l'échelle Mer (10 m/case) le disque n'attraperait personne. MDG 13 l.582 ; MDG 12 l.468-474.
  *
  * La coque dont la table dit le souffle (`tables-de-coque.json › souffle`) y expose une station, qui Teste pour l'éviter :
  * une bande à la porte transporte la touche. EER 014 l.85-93
@@ -147,7 +147,7 @@ export function blastRadiusTiles(qualite: ResolvedQuality, echelle: Echelle): nu
  */
 export function areaTargets(scene: Scene | null, combatants: Combatant[], echelle: Echelle, crewOf: (ship: Combatant) => Combatant[] = () => []): (qualite: ResolvedQuality) => AreaTargets {
   return (qualite) => (hit, cat) => {
-    if (hit.primaryTarget && estNavire(hit.primaryTarget)) return occupantsExposes(crewOf(hit.primaryTarget), cat); // MDG 13 l.584
+    if (hit.primaryTarget && estNavire(hit.primaryTarget)) return occupantsExposes(crewOf(hit.primaryTarget), cat); // MDG 13 l.582
     // Centre : le point d'impact CHOISI (pilonnage indirect) sinon la position de la primaire (tir direct/bordée).
     const center = hit.center ?? hit.primaryTarget?.pos;
     if (!center) return [];
@@ -250,7 +250,7 @@ function hitSecondary(
 ): EntreeDuJournal[] {
   const { attacker, weapon, location, jet, issue } = hit;
   const cat = get().catalogue;
-  const blessures = blessuresDeLaTouche(hit, victim, damage, 'aucun' in weapon.damage || estNavire(victim, cat) ? 0 : 1, cat); // LDB 13 l.159 ; LDB 62 l.76 ; MDG 13 l.605
+  const blessures = blessuresDeLaTouche(hit, victim, damage, 'aucun' in weapon.damage || estNavire(victim, cat) ? 0 : 1, cat); // LDB 13 l.159 ; LDB 62 l.76 ; MDG 13 l.603
   const lines: EntreeDuJournal[] = immuniteAuCoup(victim, weapon, cat) // LDB 85 l.174 ; CRB 115 l.142
     ? [coupSansJet(weapon, attacker, victim, location, damage, jet, cat).entree] : [];
   crochetsDeBlessure(get, set).onPerteHorsCoup(victim, {

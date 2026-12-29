@@ -123,7 +123,7 @@ describe('trois remèdes au choix en dotation (CRB 018 l.1385)', () => {
   const inventaire = (refs: TrappingRef[]) => inventaireTire(refs, desDuTest, () => 'remede-dote', cat5e);
 
   it('chaque remède au choix est un emplacement de spécialisation, valué des symptômes groupés', () => {
-    const emplacements = emplacementsDeDotation(dotations);
+    const emplacements = emplacementsDeDotation(dotations, cat5e);
     expect(emplacements.map((e) => e.sorte)).toEqual(['specialisation', 'specialisation']);
     expect(valeursDeLEmplacement(emplacements[0], { size: 'moyenne' }, cat5e)).toEqual([MALAISE, FIEVRE]);
   });

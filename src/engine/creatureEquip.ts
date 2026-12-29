@@ -55,7 +55,7 @@ export function profilDArmeDuTrait(t: TraitInstance, cat: Catalogue = catalogueD
   return { damage, range: t.range, traitsConferes: t.confere, ajustements: t.profilDArme };
 }
 
-/** L'arme du Trait `t` d'un porteur de Taille `taille`, faite à sa Taille. LDB 85 l.9, l.31-35 ; ADE II 02 l.751 ; #4091 */
+/** L'arme du Trait `t` d'un porteur de Taille `taille`, faite à sa Taille. LDB 85 l.9, l.31-35 ; ADE II 02 l.748 ; #4091 */
 export function weaponFromTrait(
   t: TraitInstance, taille: SizeCategory | undefined, resolveTrapping: TrappingResolver | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): Weapon | null {

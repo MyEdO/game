@@ -155,7 +155,7 @@ export const TABLES = {
      *  LDB 13 l.123 ; AA 13 l.84 ; CRB 021 l.592 */
     jetDeDefense: (get, set, step) => {
       const d = defenseDeLEtape(get(), step);
-      // Hors bataille, l'assaillant est celui de la série d'attaques subies (`porteurParId`). MDG 15 l.145
+      // Hors bataille, l'assaillant est celui de la série d'attaques subies (`porteurParId`). MDG 15 l.144
       const attacker = porteurParId(get(), d.attackerId);
       const defender = porteurParId(get(), d.cibleId ?? d.defenderId);
       const lance = d.renonce && attacker && defender ? coupSansOpposition(get(), attacker, defender, d) : d.result;

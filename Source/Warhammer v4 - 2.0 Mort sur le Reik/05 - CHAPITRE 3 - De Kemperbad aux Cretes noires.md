@@ -211,7 +211,6 @@ En journée, les gobelins dorment à ces emplacements :
 | A    | 4        | 5                  |
 | B    | 3        | 6                  |
 | C    | 3        | 4                  |
-|      |          |                    |
 |      | LA TOUR  |                    |
 | Zone |          | Nombre de gobelins |
 | 1    |          | 1                  |
@@ -219,7 +218,6 @@ En journée, les gobelins dorment à ces emplacements :
 | 5    |          | 4                  |
 | 11   |          | 5                  |
 | 12   |          | Gutbag             |
-|      |          |                    |
 
 Un garde est censé surveiller le chemin tortueux qui va de la mine à la tour, mais il est souvent endormi. Si les aventuriers sont suffisamment prudents, ils ont la possibilité de surprendre la plupart des gobelins pendant leur sieste. Cependant, il serait bien plus palpitant que Gutbag soit prêt à en découdre quand les aventuriers arriveront chez lui. Les aventuriers bruyants ou imprudents se feront probablement repérer par les gobelins : ceux-ci préviendront leurs camarades en hurlant, qui les rejoindront en 2d10 Rounds. Les gobelins les plus proches seront les premiers à arriver, suivis par ceux de la tour, puis ceux de la mine.
 
@@ -472,9 +470,9 @@ Durak est un personnage austère et obstiné qui est resté fidèle à son clan 
 
 #### DURAK DIMHOLT - PROSPECTEUR NAIN BLESSÉ (BRONZE 2)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| 3 | 44 | 29 | 40 | 47 | 29 | 20 | 36  | 32  | 56 | 22  | 17 |  |  |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 3 | 44 | 29 | 40 | 47 | 29 | 20 | 36  | 32  | 56 | 22  | 17 |
 
 **Compétences :** Corps à corps (Deux mains) 49, Intuition 34, Langue (khazalid) 35, Métier (Charpentier) 41, Perception 34, Résistance à l'alcool 50, Résistance 52, Savoir (Nains 35, Géologie 37, Région 37, Métallurgie 37) **Talents** : Bon marcheur (Rochers), Costaud, Déterminé,
 

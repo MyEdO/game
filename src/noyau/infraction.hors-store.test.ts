@@ -184,7 +184,7 @@ describe('s’en prendre à qui ne se défend pas', () => {
     expect(porte()?.kind).not.toBe('infraction');
   });
 
-  it('le prêtre excommunié, son Talent suspendu, reste averti (LDB 40 l.86)', () => {
+  it('le prêtre excommunié, son Talent suspendu, reste averti (LDB 40 l.83)', () => {
     const h = pretre('ranald', { sinPoints: 9, suspendedTalents: ['beni'] } as never);
     expect(culteDe(h, CAT)).toBe('ranald');
     bataille(h, ennemi({ conditions: INCONSCIENT }));
