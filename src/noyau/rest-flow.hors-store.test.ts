@@ -39,7 +39,18 @@ import { dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { WORLD_STEP_OWNER, type CascadeStep } from './pendings/cascade';
 import { setCadence } from '../engine/cadence';
-import { avanceEtapeCascade, cascadeDeTest, draineCascade, draineEtapes, type PoseDe, exposesAuRisque, TESTE_DE_TEST, jeteursDe, jeteursAuChoix, retenirLesParticipants } from './cascade.testkit';
+import {
+  avanceEtapeCascade,
+  cascadeDeTest,
+  draineCascade,
+  draineEtapes,
+  type PoseDe,
+  exposesAuRisque,
+  TESTE_DE_TEST,
+  jeteursDe,
+  jeteursAuChoix,
+  retenirLesParticipants,
+} from './cascade.testkit';
 import type { WorldMap } from './worldMap';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
