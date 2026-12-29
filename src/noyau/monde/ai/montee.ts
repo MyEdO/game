@@ -10,7 +10,7 @@ import { distanceEntre } from '../../../engine/grid';
 import { attackGeomOfList, combatGeomOfList, meleeWeaponInRangeList, sourcesDeMonture } from '../../mount';
 import { cibleDegagee, makeLosMemo, pointDeVueDe, trajetDroit } from '../lineOfSight';
 import { canFireWhileEngaged } from '../../../engine/combat';
-import { porteeDeTir } from '../../../engine/items/munitions';
+import { munitionQuiManque, porteeDeTir } from '../../../engine/items/munitions';
 import { weaponLoaded } from '../../../engine/weaponLoad';
 import { seLargue } from '../../../engine/weaponGroup';
 import { structureImmune } from '../../../engine/structures';
@@ -59,8 +59,9 @@ export function arsenalDe(ia: Situation): Arsenal {
   // oui, il LANCE plutôt que de tirer (parité avec l'ancien `offensiveSpell == null` du gate de tir).
   const hasAnyOffensiveSpell = aUnSortOffensif(ia.spells, input.catalogue);
   // #537 : `banRanged` (duel judiciaire, NADJ 06 l.181) ne vise QUE les armes, jamais les sorts offensifs.
-  const hasRanged = !hasAnyOffensiveSpell && !input.banRanged && enemy.weapons.some((w) => w.type === 'distance');
-  const armesDeTir = hasRanged ? enemy.weapons.filter((w) => w.type === 'distance' && !seLargue(w, cat)) : [];
+  const armesPourvues = enemy.weapons.filter((w) => w.type === 'distance' && munitionQuiManque(ia.resolveTrapping, enemy, w, cat) === undefined);
+  const hasRanged = !hasAnyOffensiveSpell && !input.banRanged && armesPourvues.length > 0;
+  const armesDeTir = hasRanged ? armesPourvues.filter((w) => !seLargue(w, cat)) : [];
   const armesPretes = armesDeTir.filter((w) => weaponLoaded(enemy, w));
   return {
     ...ia, pos, hasRanged, armesDeTir, armesPretes,
@@ -71,7 +72,7 @@ export function arsenalDe(ia: Situation): Arsenal {
     regard: pointDeVueDe(enemy, pos),
     hasMeleeWeapon: enemy.weapons.some((w) => w.type === 'melee'),
     reloadNeeded: armesDeTir.length > 0 && armesPretes.length === 0,
-    armesAPortee: enemy.weapons.filter((w) => w.type === 'distance' && (porteeDeTir(ia.resolveTrapping, enemy, w, cat) ?? 0) > 0),
+    armesAPortee: armesPourvues.filter((w) => (porteeDeTir(ia.resolveTrapping, enemy, w, cat) ?? 0) > 0),
   };
 }
 /** La plus longue portée des sorts offensifs que l'acteur lance sur autrui ; `null` : l'un d'eux n'a pas de portée chiffrée. */

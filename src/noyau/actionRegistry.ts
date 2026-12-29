@@ -71,7 +71,9 @@ import { pionsSansLigne, tireLaCoque } from '../engine/shipCritical';
 import { critiquesReparables } from '../engine/critiquesAuRegistre';
 import { nomDuCritique, peutAvancerLOuvrage } from './reparationEnRoute';
 import { gestesDExtinction } from '../engine/feuDeCoque';
-import { compatibleAmmo } from '../engine/items/munitions';
+import { compatibleAmmo, munitionQuiManque } from '../engine/items/munitions';
+import { aRecharger } from '../engine/weaponLoad';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { activeLoadout, bouclierUtilisable, loadoutLabel } from '../engine/items/lots';
 import { casqueAVisiere } from '../engine/items/mecanisme';
 import { itemLabel } from '../engine/items/don';
@@ -560,9 +562,18 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'navire-action': ({ battle }) => (battle.acted ? no({ motif: 'actionSpent' }) : ok),
   // ── PRÉALABLES DE VERBE : le prédicat même que lit le verbe, pour que l'offre refuse ce qu'il refuse.
   /** L'arme de la case (`args.weaponUid`), ou à défaut une arme du Tour, est à recharger par un porteur à l'Action
-   *  libre (`rechargeDuTour`, lu par `rechargerLArme`). */
-  'arme-a-recharger': (ctx) =>
-    (rechargeDuTour(ctx.active, ctx.battle, ctx.args?.weaponUid, catalogueDu(ctx)) ? ok : no({ motif: 'nothingToReload' })),
+   *  libre (`rechargeDuTour`, lu par `rechargerLArme`) ; sinon, la munition qui manque à la sienne (`munitionQuiManque`). */
+  'arme-a-recharger': (ctx) => {
+    const cat = catalogueDu(ctx);
+    const objetDe = objetDuNarratif(ctx.campaignNarratif, cat);
+    const uid = ctx.args?.weaponUid;
+    if (rechargeDuTour(objetDe, ctx.active, ctx.battle, uid, cat)) return ok;
+    for (const arme of ctx.active.weapons.filter((w) => (uid == null || w.uid === uid) && aRecharger(ctx.active, w))) {
+      const munition = munitionQuiManque(objetDe, ctx.active, arme, cat);
+      if (munition !== undefined) return no({ motif: 'sansMunition', arme: dataLabel(arme.label), munition });
+    }
+    return no({ motif: 'nothingToReload' });
+  },
   /** Un servant du Tour a un coup coincé à désamorcer, dans la pièce de la case ou une autre (`pieceADesamorcer`). DPG 30 l.167 */
   'piece-a-desamorcer': (ctx) =>
     (pieceADesamorcer(ctx.active, ctx.battle, ctx.args?.posteUid, catalogueDu(ctx)) ? ok : no({ motif: 'offreAbsente', action: ctx.def ? { id: ctx.def.id } : null })),
@@ -1296,7 +1307,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   armerLAttaque: { args: [{ cle: 'attackId', defaut: () => 'arme' }] },
   lancerLAttaqueDeZone: { args: [{ cle: 'attackId' }], requis: ['attackId'] },
   prendreLaVisee: {},
-  rechargerLArme: { args: [{ cle: 'weaponUid', defaut: (ctx) => rechargeDuTour(ctx.active, ctx.battle, undefined, catalogueDuSelecteur(ctx))?.arme.uid, omissible: true }] },
+  rechargerLArme: { args: [{ cle: 'weaponUid', defaut: (ctx) => rechargeDuTour(objetDuNarratif(ctx.state?.campaignNarratif, catalogueDuSelecteur(ctx)), ctx.active, ctx.battle, undefined, catalogueDuSelecteur(ctx))?.arme.uid, omissible: true }] },
   mettreFinALEntrave: { args: [{ cle: 'weaponUid' }], requis: ['weaponUid'] },
   approvisionnerLArme: {
     args: [{ cle: 'ammoUid' }, { cle: 'weaponUid', defaut: ({ active }) => armeADistanceParDefaut(active)?.uid, omissible: true }],

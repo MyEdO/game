@@ -18,6 +18,7 @@ import { donnerUnTourNeuf, ouvrirLeCombat } from './combatDeTest.testkit';
 import { draineCascade } from './cascade.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { applyShipPostes, rechargeDuTour } from './monde/shipPostes';
+import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Combatant, Weapon } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { COND, poserLEtat, retirerLEtat, stacks } from '../engine/conditions';
@@ -481,7 +482,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     unloadWeapon(vif('cogue-gun'), vif('cogue-gun').weapons.find((w) => w.uid === piece.item.uid), piece);
     const { order } = banc.getState().battle!;
     banc.setState((s) => ({ battle: { ...s.battle!, turn: order.indexOf('cogue-duel') }, facing: { ...s.facing, 'cogue-duel': 'E' } })); // la cible à la poupe : aucun bord ne porte
-    expect(rechargeDuTour(vif('cogue-duel'), banc.getState().battle!, undefined, cat), 'prémisse : une pièce est vide').toBeDefined();
+    expect(rechargeDuTour(objetDuNarratif(null, cat), vif('cogue-duel'), banc.getState().battle!, undefined, cat), 'prémisse : une pièce est vide').toBeDefined();
     const depuis = { ...vif('cogue-duel').pos! };
     deDeCombat(5);
     jouer('cogue-duel');

@@ -34,7 +34,7 @@ import { garanti } from '../../lib/garanti';
 import { apercoit, demasquer } from '../../engine/perception';
 import { campOf, relationBetween } from '../../engine/relations';
 import { loadRegister, weaponLoaded, objetSourceDeLArme } from '../../engine/weaponLoad';
-import { weaponWithAmmo, loadedAmmo, porteeDeTir, libelleMunitionRequise, compteSesMunitions } from '../../engine/items/munitions';
+import { weaponWithAmmo, loadedAmmo, porteeDeTir, libelleMunitionRequise, munitionQuiManque } from '../../engine/items/munitions';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { itemCapability } from '../../engine/capabilities';
 import { isOutOfAction, incomingAdvantage, COND, armeTientUnPion } from '../../engine/conditions';
@@ -361,12 +361,9 @@ export function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combat
   if (banRangedActive(b)) return { motif: 'armesADistanceBannies', arme: tir.arme };
   const piece = refusDeLaPiece(b?.combatants ?? [], w.uid, catalogueDu(get()));
   if (piece) return piece;
+  const munition = munitionQuiManque(objetDuNarratif(get().campaignNarratif, catalogueDu(get())), active, w, catalogueDu(get()));
+  if (munition !== undefined) return { motif: 'sansMunition', arme: tir.arme, munition };
   if (!weaponLoaded(active, w)) return { motif: 'armeARecharger', ...tir };
-  const resolveTrapping = objetDuNarratif(get().campaignNarratif, catalogueDu(get()));
-  const munition = libelleMunitionRequise(resolveTrapping, w, catalogueDu(get()));
-  if (compteSesMunitions(resolveTrapping, active, w, catalogueDu(get())) && munition !== undefined && !loadedAmmo(resolveTrapping, active, w, catalogueDu(get()))) {
-    return { motif: 'sansMunition', arme: tir.arme, munition };
-  }
   return null;
 }
 

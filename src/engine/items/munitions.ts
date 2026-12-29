@@ -174,6 +174,12 @@ export function loadedAmmo(
   return capture ?? selectedAmmo(resolveTrapping, c, weapon, cat);
 }
 
+/** La munition que `w` réclame et que `c`, qui compte les siennes (`compteSesMunitions`), n'a plus ; `undefined` : rien ne lui manque.
+ *  Lue par le refus de tirer, la recharge du Tour et la décision de l'IA. LDB 62 l.99, l.335 */
+export function munitionQuiManque(resolveTrapping: TrappingResolver, c: Combatant, w: Weapon, cat: Catalogue): NomDeDonnee | undefined {
+  return compteSesMunitions(resolveTrapping, c, w, cat) && !loadedAmmo(resolveTrapping, c, w, cat) ? libelleMunitionRequise(resolveTrapping, w, cat) : undefined;
+}
+
 /** Portée de TIR de l'arme `w` aux mains de `c` (mètres) : sa munition chargée (`loadedAmmo`) et le BF
  *  courant du tireur (paresseux). SOURCE UNIQUE des sites de combat (bandes, gates, IA, rendu). LDB 62. */
 export function porteeDeTir(resolveTrapping: TrappingResolver, c: Combatant, w: Weapon, cat: Catalogue = catalogueDuProcessus()): number | null {
