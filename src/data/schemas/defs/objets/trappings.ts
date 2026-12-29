@@ -30,7 +30,7 @@ import {
   flowHasTest,
   litLArgumentDeLInstance,
 } from '../../../../engine/flowCore';
-import { hasQuality } from '../../../../engine/qualities/dispatch';
+import { qualiteACapacite } from '../../../../engine/qualities/dispatch';
 import { estObjet } from '../../../../lib/objet.mjs';
 import { effetsDArmeDe } from '../../grammaire/mecanique/familles';
 import {
@@ -55,6 +55,7 @@ import {
 } from '../../grammaire/reference';
 import {
   affinerAvecCatalogues,
+  catalogueDeLaFenetre,
   idDe,
   ref,
   refs,
@@ -104,7 +105,7 @@ const effetsAToucheDeCampagne = effetsDArmeDe(triggeredEffectSchema, (objet) => 
   const qualities = Array.isArray(objet.qualities)
     ? objet.qualities.flatMap((q: unknown) => estObjet(q) && typeof q.id === 'string' ? [{ id: q.id }] : [])
     : [];
-  if ((genre !== 'melee' && genre !== 'distance') || !dansLaSousListe(INSTANCIABLE_PAR_ID, objet) || hasQuality({ subType, qualities }, 'equipe'))
+  if ((genre !== 'melee' && genre !== 'distance') || !dansLaSousListe(INSTANCIABLE_PAR_ID, objet) || qualiteACapacite({ subType, qualities }, 'posteServi', catalogueDeLaFenetre()))
     return { refus: 'Une référence locale à la touche exige une arme de campagne maniable sans poste.' };
   return { genre };
 });

@@ -8,8 +8,7 @@
 //      (`isolate: false`, `vitest.config.ts`) ne peut être licite qu'à cette condition.
 //  (d) NORMALISÉE : la clé porte le dossier en chemin POSIX depuis la racine — absolu, relatif et
 //      séparateur final désignent le MÊME corpus, là où les appelants mélangent les formes
-//      (`src/noyau/cascade-step-stake-guard.test.ts` passe des absolus, `src/engine/grid.test.ts`
-//      un relatif).
+//      (absolus, relatifs comme `src/engine/grid.test.ts`).
 //  (e) PORTE     : `viderCorpus()` est la sortie de la condition de licéité — après elle, un fichier
 //      AJOUTÉ entre deux lectures est vu, et le tableau rendu est NEUF.
 //  (f) PÉRIMÈTRE : sur l'arbre RÉEL de `src/**`, l'ensemble rendu est EXACTEMENT celui d'une marche

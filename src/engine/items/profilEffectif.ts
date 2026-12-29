@@ -4,7 +4,7 @@ import { entreeDuCoeurDe, entreeDe } from '../../data/schemas/catalogue/catalogu
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { qualityInstance } from '../../data/schemas/catalogue/objets';
 import type { TrappingData } from '../../data/schemas/trappings.types';
-import { qualityIndice, qualitesDeLArmeEtDeSonObjet } from '../qualities/dispatch';
+import { indiceDeRecharge, qualitesDeLArmeEtDeSonObjet } from '../qualities/dispatch';
 import type { QualityCarrier } from '../qualities/dispatch';
 import { tableTotale } from '../../lib/tableTotale';
 import type { TraitInstance } from '../statEntry';
@@ -96,6 +96,6 @@ export function appliquerProfilDuTrait(arme: Weapon, profil: ProfilDArmePorte | 
     ...[...ajoutees.values()].filter((q) => !retirees.has(q.id)),
   ];
   if (retirees.size) w.removedQualities = [...new Set([...(w.removedQualities ?? []), ...retirees])];
-  w.reload = qualityIndice(w, 'recharge', cat) ?? 0;
+  w.reload = indiceDeRecharge(w, cat);
   return w;
 }

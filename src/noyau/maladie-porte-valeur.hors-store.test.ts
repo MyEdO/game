@@ -248,7 +248,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
         ? { ...s, participants: s.participants.map((r) => ({ ...r, result: ok })) }
         : { ...s, result: ok });
       banc.setState({ pendingCascade: { ...p, participants: p.participants.map(injecte) } });
-      for (let g = 0; g < steps.length + 4 && banc.getState().pendingCascade; g++) banc.getState().jetValider('cascade');
+      for (let g = 0; g < steps.length + 4 && banc.getState().pendingCascade; g++) avanceEtapeCascade(banc.getState);
       const h2 = banc.getState().party[0];
       return { extenue: stacks(h2, 'extenue'), maladies: (h2.diseases ?? []).length };
     })();

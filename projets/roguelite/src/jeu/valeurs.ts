@@ -34,8 +34,10 @@ import { profil } from './outils';
 export interface Apport { icone: IconId; chiffre?: string; texte: string }
 /** Un établissement du hameau tel que le hameau le présente : son nom et son pictogramme, ceux de sa sorte au livre du
  *  roguelite (`SORTES_DU_HAMEAU`), son rôle, et ce qu'apporte chacun de ses paliers, du niveau 0 au dernier niveau de sa
- *  sorte ; coût et trophées de chaque palier se lisent au catalogue (`paliersDe`). */
-export interface Etablissement { id: IdEtablissement; nom: string; icone: IconId; role: string; apports: readonly (readonly Apport[])[] }
+ *  sorte ; coût et trophées de chaque palier se lisent au catalogue (`paliersDe`). `sert` : il sert dès le premier jour,
+ *  un autre est en ruine tant qu'on ne l'a pas relevé ; `recrute`, `soigne` : son affaire. */
+export interface Etablissement extends Affaire { id: IdEtablissement; nom: string; icone: IconId; role: string; apports: readonly (readonly Apport[])[] }
+type Affaire = Partial<Record<'sert' | 'recrute' | 'soigne', true>>;
 /** Ce qu'apporte un palier, en une phrase : ses apports joints. */
 export const phraseDuPalier = (apports: readonly Apport[]): string => apports.map((a) => a.texte).join(' ; ');
 const apport = (icone: IconId, texte: string, chiffre?: string): Apport => (chiffre ? { icone, chiffre, texte } : { icone, texte });
@@ -62,21 +64,21 @@ export const MIRACLE_DE_L_HOSPICE = 'larmes-de-shallya';
 const soinsDuPalier = (palier: number): string => `Soins à ${TARIFS_DE_L_HOSPICE.blessures[palier]} CO l’acte`;
 
 /** L'établissement `id` du hameau, son nom et son pictogramme ceux de sa sorte. */
-const etablissement = (id: IdEtablissement, role: string, apports: Etablissement['apports']): Etablissement =>
-  ({ id, nom: SORTES_DU_HAMEAU[id].label, icone: SORTES_DU_HAMEAU[id].icon, role, apports });
+const etablissement = (id: IdEtablissement, role: string, apports: Etablissement['apports'], affaire: Affaire = {}): Etablissement =>
+  ({ ...affaire, id, nom: SORTES_DU_HAMEAU[id].label, icone: SORTES_DU_HAMEAU[id].icon, role, apports });
 
 export const ETABLISSEMENTS: readonly Etablissement[] = [
   etablissement('relais', 'Recrues', [
     [candidatsDuPalier(0), apport('repos/lit', 'repos en chambre piètre')],
     [candidatsDuPalier(1, 'carrières d’aventure'), apport('repos/lit', 'repos en chambre normale')],
     [candidatsDuPalier(2, 'carrières d’élite'), apport('repos/lit', 'repos en chambre de grande qualité')],
-  ]),
+  ], { sert: true, recrute: true }),
   etablissement('hospice', 'Soins, chirurgie et remèdes', [
     [apport('repos/lit', 'Fermée : on ne se repose qu’en chambre à l’auberge')],
     [apport('journal/soin', soinsDuPalier(1), `${TARIFS_DE_L_HOSPICE.blessures[1]} CO`), apport('medical/dechirure', 'les sœurs soignent les déchirures à l’hospice'), apport('objet/consommable', 'potions et remèdes communs et limités')],
     [apport('journal/soin', soinsDuPalier(2), `${TARIFS_DE_L_HOSPICE.blessures[2]} CO`), apport('journal/soin', 'un chirurgien opère, les sœurs prient les Larmes de Shallya'), apport('objet/consommable', 'remèdes rares')],
     [apport('journal/soin', 'Soins gratuits ; déchirures, opérations et Larmes à moitié prix', 'gratuits'), apport('objet/consommable', 'remèdes exotiques')],
-  ]),
+  ], { soigne: true }),
   etablissement('salle', 'Carrières', [
     [apport('objet/arme', 'Fermée : les PX attendent')],
     [apport('objet/arme', 'Avancements, jusqu’au niveau 2 de carrière', 'niveau 2')],
@@ -88,13 +90,13 @@ export const ETABLISSEMENTS: readonly Etablissement[] = [
     [apport('objet/hache', 'Armes limitées : épée bâtarde, arc long ; armure de mailles')],
     [apport('objet/hache', 'Armes rares : pistolet, armes d’ingénierie ; harnois de plates')],
     [apport('objet/hache', 'Armes exotiques : arc elfique, long fusil d’Hochland')],
-  ]),
+  ], { sert: true }),
   etablissement('cartographe', 'Destinations', [
     [apport('expedition/cartographie', 'La lisière du Reikwald')],
     [apport('expedition/cartographie', 'Ouvre les Tertres de Grisefosse')],
     [apport('expedition/cartographie', 'Ouvre la Clairière des hardes')],
     [apport('expedition/cartographie', 'Ouvre l’Autel du Chaos')],
-  ]),
+  ], { sert: true }),
 ];
 
 /** Les Sorts mineurs qu'un lanceur de Collège connaît à la recrue. */

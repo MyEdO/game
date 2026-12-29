@@ -13,12 +13,11 @@ import { installerLesResidents } from './sejours';
 import { heros, noter } from './outils';
 import { etapesQueSoldeLePalier, flowDuSolde, jouerLeFait } from './quete';
 
-/** Les établissements qui servent dès le premier jour ; les autres sont en ruine tant qu'on ne les a pas relevés. */
-const SERVENT_DES_LE_DEBUT: ReadonlySet<IdEtablissement> = new Set(['relais', 'forge', 'cartographe']);
-export const enRuine = (niveaux: PartieDuRoguelite['niveaux'], id: IdEtablissement): boolean => niveaux[id] === 0 && !SERVENT_DES_LE_DEBUT.has(id);
-
 /** La présentation de l'établissement `id` (`ETABLISSEMENTS`). */
 const etablissementDe = (id: IdEtablissement): Etablissement => ETABLISSEMENTS.find((b) => b.id === id)!;
+
+/** L'établissement `id` est-il en ruine : jamais relevé, sans servir dès le premier jour (`Etablissement.sert`) ? */
+export const enRuine = (niveaux: PartieDuRoguelite['niveaux'], id: IdEtablissement): boolean => niveaux[id] === 0 && !etablissementDe(id).sert;
 
 /** Un palier d'un établissement tel que le hameau le montre : son coût en CO et en trophées, le prix du niveau de sa sorte
  *  au catalogue de la partie (rien au niveau 0), et ce qu'il apporte. */
@@ -56,7 +55,7 @@ export function ameliorer(e: PartieDuRoguelite, id: IdEtablissement): string | n
   const refus = jouerLeFait(e, offre.flow, offre.label, offre.price) ?? jouerLeFait(e, flowDuSolde(etapesQueSoldeLePalier(e, id, atteint)));
   if (refus) return refus;
   noter(e, `${b.nom} : ${phraseDuPalier(b.apports[atteint])}.`);
-  if (id === 'relais') renouvelerLesCandidats(e);
+  if (b.recrute) renouvelerLesCandidats(e);
   return null;
 }
 

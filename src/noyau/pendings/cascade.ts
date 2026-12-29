@@ -29,6 +29,12 @@ export interface CascadeRoll extends JetPose {
  *  (`worldSeat`). Vit ICI (neutre) pour que `modalArbiter.ts` et `sieges.ts` le lisent sans cycle. */
 export const WORLD_STEP_OWNER = '__world-step__';
 
+/** Le porteur sans fiche en jeu qui tient pour l'équipage le rôle `roleId` : l'un des inscrits du bord. MDG 14 l.39-41 */
+export const inscritAuRole = (roleId: string, rang = 0): string => `${WORLD_STEP_OWNER}${roleId}${rang ? `/${rang}` : ''}`;
+
+/** Le porteur `id` est-il au monde : sa sentinelle, ou un inscrit à son rôle (`inscritAuRole`) ? */
+export const estAuMonde = (id: string | undefined): boolean => !!id?.startsWith(WORLD_STEP_OWNER);
+
 /** Agrégation d'une étape À PARTICIPANTS (batch multi — Test d'équipage, seam de jet #275 Décision 4
  *  cran 1). Canonique ICI (neutre, comme `WORLD_STEP_OWNER` ci-dessus) : `rollSeam.ts` importe déjà
  *  `CascadeStep` depuis ce module — la définir là-bas et l'importer ICI créerait un cycle.

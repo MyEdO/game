@@ -32,7 +32,7 @@ describe('la touche dit son coup magique', () => {
   const sauvegarde: HitModifier = TABLES.modificateursDeTouche.find((m) => m.id === 'ward-saves')!;
   const seuils = (l: Pick<LectureDeTouche, 'attaque' | 'weapon'>, traits: { id: string }[] = []) => sauvegarde.toucher({
     ...l, attacker: combattantDeTest({ id: 'a', traits }), target: cible, differe: false, etat: { battle: null, scene: null, catalogue: jeu } as unknown as LectureDeTouche['etat'],
-    res: { hit: true, attackerRoll: 11, netSL: 1, critical: false, advantageTo: null, defenderDefeated: false, woundsLost: 3, issue: { id: 'manque' } } as unknown as LectureDeTouche['res'],
+    res: { hit: true, attackerRoll: 11, netSL: 1, critical: false, advantageTo: null, defenderDefeated: false, woundsLost: 3, issue: { genre: 'manque' } } as unknown as LectureDeTouche['res'],
   }).seuils?.length ?? 0;
 
   it('l’arme, l’auteur ou le Projectile magique perce la sauvegarde du Démoniaque ; un coup ordinaire, non', () => {

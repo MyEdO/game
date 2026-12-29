@@ -636,7 +636,7 @@ describe("'aa' : l'Incantation critique d'un Projectile sur une cible debout (LD
 
   it("cible sans Chanceux : la touche sans Blessure critique, l'issue dit l'Incantation Critique, une seule fois (LDB 46 l.30 ; AA 07 l.36, l.67)", () => {
     const { mage, res } = lancerSurLaCibleDebout(false, 'critique');
-    expect(voixDuCritique()).toEqual([entreeDIncantation(mage, findSpellById('carreau')!, { id: 'lance', dr: res.sl, critique: 'critique' }), { coupCritique: false }]);
+    expect(voixDuCritique()).toEqual([entreeDIncantation(mage, findSpellById('carreau')!, { genre: 'lance', dr: res.sl, critique: 'critique' }), { coupCritique: false }]);
     expect(journal().filter((l) => /blessure critique/i.test(l))).toEqual([]);
   });
 
@@ -647,12 +647,12 @@ describe("'aa' : l'Incantation critique d'un Projectile sur une cible debout (LD
 
   it('Force inéluctable : l’issue la dit avant la touche (LDB 46 l.32)', () => {
     const { mage, res } = lancerSurLaCibleDebout(false, 'ineluctable');
-    expect(voixDuCritique()).toEqual([entreeDIncantation(mage, findSpellById('carreau')!, { id: 'lance', dr: res.sl, critique: 'ineluctable' }), { coupCritique: false }]);
+    expect(voixDuCritique()).toEqual([entreeDIncantation(mage, findSpellById('carreau')!, { genre: 'lance', dr: res.sl, critique: 'ineluctable' }), { coupCritique: false }]);
   });
 
   it('Puissance totale sur le Sort déjà lancé : l’issue la dit avant la touche, au DR du jet (LDB 46 l.31)', () => {
     const { mage, res } = lancerSurLaCibleDebout(false, 'puissance');
-    expect(voixDuCritique()).toEqual([entreeDIncantation(mage, findSpellById('carreau')!, { id: 'lance', dr: res.sl, critique: 'puissance' }), { coupCritique: false }]);
+    expect(voixDuCritique()).toEqual([entreeDIncantation(mage, findSpellById('carreau')!, { genre: 'lance', dr: res.sl, critique: 'puissance' }), { coupCritique: false }]);
   });
 });
 

@@ -126,7 +126,7 @@ function inscritQuiRepare(s: EtatAReparer, tests: readonly Pick<TestDeReparation
     const { ref } = porteurDuPoste(poste, cat);
     if (vus.has(ref)) continue;
     vus.add(ref);
-    const membre = membreDuBord(poste, WORLD_STEP_OWNER, sourceDeLaGraine, cat);
+    const membre = membreDuBord(s, poste, WORLD_STEP_OWNER, sourceDeLaGraine);
     if (tests.some((test) => repare(membre, test, cat))) return membre;
   }
   return undefined;
@@ -347,7 +347,7 @@ function collectifDuBord(s: EtatAReparer, coque: Combatant): CollectifDuBord | u
   const parFiche = new Map<string | undefined, PosteDuBord[]>();
   for (const poste of postes) { const { ref } = porteurDuPoste(poste, cat); parFiche.set(ref, [...(parFiche.get(ref) ?? []), poste]); }
   const [nombreux] = [...parFiche.values()].sort((a, b) => b.length - a.length);
-  return nombreux && { hommes: postes.length, valeurDe: (test) => testValue(membreDuBord(nombreux[0], WORLD_STEP_OWNER, sourceDeLaGraine, cat), test, undefined, cat) };
+  return nombreux && { hommes: postes.length, valeurDe: (test) => testValue(membreDuBord(s, nombreux[0], WORLD_STEP_OWNER, sourceDeLaGraine), test, undefined, cat) };
 }
 
 /** Ce que l'équipage du navire `coque` fait d'un Round hors bataille : l'ouvrage du Critique dont un État s'aggrave, pendant que ceux qui n'y

@@ -14,6 +14,7 @@
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
@@ -48,12 +49,7 @@ const bande = (): CascadeStep | undefined => get().pendingCascade?.participants.
 
 /** Tranche tous les CHOIX d'option ouverts (la bande du tour est appendée par le dernier). */
 function choisir(option: number): void {
-  for (let i = 0; i < 8; i++) {
-    const cur = get().pendingCascade?.participants[get().pendingCascade!.cursor];
-    if (!cur || cur.kind !== 'taverneOption') return;
-    get().jetRegler('cascade', 'choix', String(option), cur.id);
-    get().jetValider('cascade');
-  }
+  for (let i = 0; i < 8 && get().pendingCascade && etape()?.kind === 'taverneOption'; i++) avanceEtapeCascade(get, undefined, () => String(option));
 }
 
 /** Pose le DR de CHAQUE rangée de la bande du tour, puis la clôt. */
@@ -70,7 +66,7 @@ function poseTour(drHeros: number, drFigurantMien: number, drFigurantSien: numbe
   const participants = [...pc.participants];
   participants[idx] = { ...band, participants: rows };
   banc.setState({ pendingCascade: { ...pc, participants, cursor: idx } });
-  get().jetValider('cascade');
+  avanceEtapeCascade(get);
 }
 
 beforeEach(() => {
@@ -327,14 +323,7 @@ describe('Middenball — les camps, le tour, la somme (NADJ 16 l.117-119)', () =
     seedBattleRng(11);
     const party = equipe(3);
     get().jouerALaTaverne(party[0].id, { gameId: 'middenball', opponent: { kind: 'profil', id: 'humain' }, allyProfil: 'humain' });
-    for (let i = 0; i < 40 && get().pendingCascade; i++) {
-      const cur = etape();
-      if (cur.kind === 'taverneOption') get().jetRegler('cascade', 'choix', '0', cur.id);
-      else if (cur.participants) {
-        for (const row of cur.participants) if (row.interactive !== false && !row.result) get().jetLancer('cascadeEnBande', row.id);
-      }
-      get().jetValider('cascade');
-    }
+    draineCascade(get, 40, undefined, () => '0');
     expect(get().sequence).toBeNull();
     const res = get().tavernGames!.result!;
     expect(res.resultat.rounds).toBe(6);

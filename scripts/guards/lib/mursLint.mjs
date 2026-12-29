@@ -10,11 +10,11 @@ export const MURS_EXEMPTABLES_AU_SITE = Object.freeze(['marques', 'conteneur', '
 export default {
   meta: { name: 'murs' },
   rules: Object.fromEntries([
-    ...['balisage-projet', 'marques', 'conteneur', 'dialecte', 'ordre-total', 'ordre-total-locale', 'mod-sans-regle', 'minuteries-appel', 'console-sans-title', 'sujet-char', 'sujet-spec', 'refus-en-phrase', 'clavier-global', 'echap', 'clavier-positions', 'datalist', 'roles-composites', 'sans-hote-syntaxe', 'resolveur-par-libelle']
+    ...['balisage-projet', 'marques', 'conteneur', 'dialecte', 'ordre-total', 'ordre-total-locale', 'mod-sans-regle', 'minuteries-appel', 'console-sans-title', 'sujet-char', 'sujet-spec', 'refus-en-phrase', 'clavier-global', 'echap', 'clavier-positions', 'datalist', 'roles-composites', 'sans-hote-syntaxe', 'resolveur-par-libelle', 'jet-declare']
       .map((nom) => [nom, builtinRules.get('no-restricted-syntax')]),
-    ...['ordre-total-imports', 'atelier', 'minuteries-import', 'echap-import', 'porte-du-groupe']
+    ...['ordre-total-imports', 'atelier', 'minuteries-import', 'echap-import', 'porte-du-groupe', 'porte-du-jet']
       .map((nom) => [nom, builtinRules.get('no-restricted-imports')]),
-    ...['dom-projet', 'stockage-web', 'minuteries-hote', 'alea-serveur', 'entropie', 'sans-hote', 'base64-hote']
+    ...['dom-projet', 'stockage-web', 'minuteries-hote', 'alea-serveur', 'entropie', 'sans-hote', 'base64-hote', 'issue-scellee']
       .map((nom) => [nom, builtinRules.get('no-restricted-properties')]),
     ...['navigateur-projet', 'stockage-web-global', 'minuteries', 'sans-hote-globale', 'base64']
       .map((nom) => [nom, builtinRules.get('no-restricted-globals')]),

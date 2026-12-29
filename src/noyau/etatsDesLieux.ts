@@ -13,8 +13,7 @@ import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import { cargoTotalEnc, removeCargo, type CargoLot } from '../engine/cargo';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { cargoTotalEnc, nomDeLaCargaison, removeCargo, type CargoLot } from '../engine/cargo';
 import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDeDonnee, type EntreeDuJournal, type EtatDuLieuJournalise, type RaisonDuRefus } from '../engine/journal';
 import { positionDuGroupe } from './compagnies';
@@ -38,7 +37,7 @@ export const fretDuLieu = (s: Pick<Jeu, 'fretDesLieux'>, lieu: IdDeLieu, cargo: 
 /** Le lieu dont le groupe lit et écrit le fret et la terre : celui de sa position ; `undefined` en route ou hors carte. */
 export const lieuDuFret = (s: EtatDuFret): IdDeLieu | undefined => positionDuGroupe(s)?.lieu;
 
-export const nomDeLaMarchandise = (s: EtatDuFret, cargo: string): string => entreeDe('cargoes', cargo, catalogueDu(s))?.label ?? cargo;
+export const nomDeLaMarchandise = (s: EtatDuFret, cargo: string): string => nomDeLaCargaison(cargo, catalogueDu(s));
 
 /** Pourquoi le fret du lieu du groupe ne fournit pas les lignes `lignes`, chaque marchandise sommée : sans position, ou la
  *  première marchandise qu'il ne tient pas en assez d'Encombrement ; `null` s'il les fournit. */

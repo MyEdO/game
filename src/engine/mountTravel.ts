@@ -21,8 +21,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 
 export type Allure = 'pas' | 'trot' | 'galop';
 const ALLURE_KEY: Record<Allure, MsgKey> = { pas: 'mt.allurePas', trot: 'mt.allureTrot', galop: 'mt.allureGalop' };
-/** Libellé JOUEUR d'une allure — fonction, jamais carte de phrases figée à l'évaluation du module
- *  (elle ne suivrait pas `setLocale`, dette nommée de `src/i18n/index.ts`). */
+/** Libellé JOUEUR d'une allure. */
 export const allureLabel = (a: Allure): string => t(ALLURE_KEY[a]);
 /** EDOC 07 l.140 : km/h par point de Mouvement, selon l'allure. */
 export const ALLURE_KMH_PER_M: Record<Allure, number> = { pas: 1.5, trot: 2.5, galop: 3 };

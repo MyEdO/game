@@ -266,7 +266,7 @@ describe('Momentum au cœur 5e, à la taverne (Middenball, NADJ 16 l.119)', () =
     const defense = { label: 'Défense', difficulty: 'intermediaire', base: 60, target: 60, roll: 12, success: verdictFixe(true), sl: drFixe(3), mods: [], mode: parade ? 'parade' : 'esquive' };
     const res = {
       hit: false, attackerRoll: 64, defenderRoll: 12, netSL: -3, critical: false, advantageTo: 'defenseur', defenderDefeated: false,
-      issue: { id: 'manque', attaquant: nomDe(E), cible: nomDe(H) }, ...(parade ? { parryWeapon: MELEE } : {}),
+      issue: { genre: 'manque', attaquant: nomDe(E), cible: nomDe(H) }, ...(parade ? { parryWeapon: MELEE } : {}),
       attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 64, success: verdictFixe(false), sl: drFixe(-1), mods: [] }, defenderDetail: defense,
     } as unknown as AttackResult;
     const charges: EntreeDuCoup[] = [];

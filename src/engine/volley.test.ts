@@ -19,10 +19,11 @@ describe('resolveVolley — la bordée RÉUTILISE le pipeline de tir (MDG 14 l.1
       source: { book: 'mer-des-griffes', page: 1 },
     } as const;
     const equipe = { ...base, id: 'arme-d-equipe', label: 'Arme d’équipe' };
+    const recharge = { ...base, id: 'recharge', label: 'Recharge', capabilities: { aRecharger: true } };
     const a = catalogueDeTest({
-      'qualities.json': [{ ...equipe, capabilities: { crewedTeam: -10 } }],
+      'qualities.json': [{ ...equipe, capabilities: { crewedTeam: -10 } }, recharge],
     });
-    const b = catalogueDeTest({ 'qualities.json': [equipe] });
+    const b = catalogueDeTest({ 'qualities.json': [equipe, recharge] });
     const piece = poste(['a'], 14, [
       { id: 'arme-d-equipe', value: 3 }, { id: 'recharge', value: 2 }, { id: 'imprecise' },
     ]);

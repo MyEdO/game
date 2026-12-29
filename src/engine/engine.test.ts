@@ -711,7 +711,7 @@ describe('Magie — compétences Avancées (gating)', () => {
     const c = caster({ intelligence: 95 }); // aucune compétence Langue
     const res = resolveCasting(c, FLECHETTE, d100(makeRNG(1)), undefined, undefined, undefined, undefined, {});
     expect(res.cast).toBe(false);
-    expect(issueDuJetDIncantation(FLECHETTE, res)).toEqual({ id: 'nonMaitrisee', competence: { skill: { id: 'langue', spec: 'magick' } } });
+    expect(issueDuJetDIncantation(FLECHETTE, res)).toEqual({ genre: 'nonMaitrisee', competence: { skill: { id: 'langue', spec: 'magick' } } });
   });
   it('Talents liés au Test (LDB 10 l.19) : +1 DR par acquisition sur Test d’incantation RÉUSSI (Diction instinctive)', () => {
     const skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence' as const, advances: 10 }];
@@ -766,7 +766,7 @@ describe('Magie — compétences Avancées (gating)', () => {
     c.traits = [{ id: 'lanceur-de-sorts', arg: 'Sorcellerie' }];
     expect(knowsCastingSkill(c, { id: 'langue', spec: 'magick' })).toBe(true);
     const res = resolveCasting(c, FLECHETTE, d100(makeRNG(1)), undefined, undefined, undefined, undefined, {});
-    expect(['echec', 'sousLeNi', 'lance']).toContain(issueDuJetDIncantation(FLECHETTE, res).id); // le Test se fait sur Int seule
+    expect(['echec', 'sousLeNi', 'lance']).toContain(issueDuJetDIncantation(FLECHETTE, res).genre); // le Test se fait sur Int seule
   });
 });
 

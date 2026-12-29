@@ -74,7 +74,7 @@ const heros = (b: Banc) => b.getState().party[0]!;
 const objets = (b: Banc, id: string) => heros(b).items!.filter((i) => i.trappingId === id);
 const etape = (b: Banc): CascadeStep | undefined => { const p = b.getState().pendingCascade; return p?.participants[p.cursor]; };
 const activites = (b: Banc) => b.getState().interlude!.perHero[heros(b).id]!.left;
-const rituelAuJournal = (b: Banc) => b.getState().journal.filter((e) => e.sorte === 'incantation' && e.issue.id === 'rituelEchoue').length;
+const rituelAuJournal = (b: Banc) => b.getState().journal.filter((e) => e.sorte === 'incantation' && e.issue.genre === 'rituelEchoue').length;
 
 /** Joue l'étape courante : `choix` si elle est à choix, le d100 `de` si elle est un jet. */
 const jouer = (b: Banc, choix?: string, de = REUSSI) => avanceEtapeCascade(b.getState, (e) => (e.target != null ? de : undefined), () => choix);

@@ -383,7 +383,7 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
     const tiers = mk('tiers', 10, { kind: 'pnj', engagedWith: ['c'] });
     const { eligibles, touche } = hasard(etat(CAT_5E, [t, c, tiers]), t, c, 19);
     expect(eligibles).toEqual(['tiers']);
-    expect([touche?.incidents, touche?.echangeVise?.cibleId]).toEqual([[{ id: 'tirDevieDansLaMelee' }], 'c']);
+    expect([touche?.incidents, touche?.echangeVise?.cibleId]).toEqual([[{ genre: 'tirDevieDansLaMelee' }], 'c']);
     expect([touche?.attackerDetail?.roll, touche?.attackerDetail?.success, touche?.attackerDetail?.sources], 'le jet sans la source').toEqual([19, true, undefined]);
     expect(hasard(etat(CAT_5E, [t, c, tiers]), t, c, 60).eligibles, 'raté sans le Désavantage aussi : aucun dévié').toEqual([]);
   });

@@ -253,7 +253,7 @@ describe('Alaric (ACE 05 l.708)', () => {
       const res = resolveMelee(a, blinde, a.weapons[0], desDe(desEnSuite([12], { ensuite: 50 })), { defense: 'aucune', location: 'corps' }, catalogueDuBanc());
       const { entree } = coupSansJet(a.weapons[0], a, blinde, 'corps', 8, jetPourToucherDe(res), catalogueDuBanc());
       const appliquee = coupApplique(res);
-      return [redigerLEntree(appliquee)?.match(/\((rien|Endurance[^)]*)\)/)?.[1], ...[appliquee, entree].map((e) => (e.issue.id === 'touche' ? e.issue.mitigation : null))];
+      return [redigerLEntree(appliquee)?.match(/\((rien|Endurance[^)]*)\)/)?.[1], ...[appliquee, entree].map((e) => (e.issue.genre === 'touche' ? e.issue.mitigation : null))];
     };
     const deduits = { pa: 'touches', be: 'deduit' }, ignores = { pa: 'ignores', be: 'ignore' };
     expect([dits([]), dits(['rune-maitresse-d-alaric-le-fou'])]).toEqual([['Endurance et armure', deduits, deduits], ['rien', ignores, ignores]]);

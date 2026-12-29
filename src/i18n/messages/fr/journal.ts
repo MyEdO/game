@@ -284,6 +284,7 @@ export const journal = {
   'journal.geste.entonner': '{name} entonne « {chanson} ».',
   'journal.geste.deblayer': '{name} déblaie à la main : {obstacle}.',
   'journal.geste.reparerLeCritique': 'Blessure Critique « {critique} » réparée. Pièces détachées consommées : {pieces} Enc. Bois consommé : {bois} Enc.',
+  'journal.geste.formerLEquipage': '{name} forme l’équipage : {competence} +{n}.',
   'journal.geste.remettreEnEtat': '{name} répare le Critique « {critique} ». {objet} : il en reste {n}.',
   'journal.geste.rafistoler': '{name} rafistole le Critique « {critique} », jusqu’à la fin de l’aventure.',
   'journal.geste.renoncer': '{name} renonce aux {dr} DR du camp qui restent.',

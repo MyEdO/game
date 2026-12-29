@@ -257,7 +257,7 @@ function ouvrirLeLancement(
   // LDB 46 l.28-32
   const entree = res.dispelled || (res.issue && (!effetCritique || effetCritique === 'critique'))
     ? null
-    : entreeDIncantation(caster, spell, puissanceTotale ? { id: 'puissanceTotale' } : issueDuJetDIncantation(spell, res, effetCritique, cat));
+    : entreeDIncantation(caster, spell, puissanceTotale ? { genre: 'puissanceTotale' } : issueDuJetDIncantation(spell, res, effetCritique, cat));
   const lignes: EntreeDuJournal[] = [...resistance.lignes, ...(entree ? [entree] : [])];
   const aire = aireDuSort(get, caster, spell, pose?.centre ?? centreDirect, zoneSteps);
   const sourceSpell = sourceDuSort(get(), spell, caster, zoneSteps, cat);

@@ -632,13 +632,8 @@ describe('Soutien — il entre dans la CIBLE de toute étape soutenue (#1117)', 
     set({ travelPlan: plan });
     runSeaDay(get, set);
     // Répond « Navigation » au choix de Progression (MDG 14 l.63).
-    for (let i = 0; i < 30; i++) {
-      const p = get().pendingCascade;
-      if (!p) break;
-      const cur = p.participants[p.cursor];
-      if (cur?.kind === 'merProgressionChoix') { get().jetRegler('cascade', 'choix', 'nav', cur.id); get().jetValider('cascade'); break; }
-      stepCascade();
-    }
+    avanceJusquAuGenre(get, 'merProgressionChoix');
+    avanceEtapeCascade(get, undefined, () => 'nav');
     const nav = get().pendingCascade!.participants.find((x) => x.kind === 'merProgressionNavigation');
     expect(nav, 'la voie Navigation est posée').toBeTruthy();
     expect(nav!.base!, 'la base soutenue franchit bien le plafond (sinon le cas ne prouve rien)').toBeGreaterThan(99);
@@ -686,13 +681,8 @@ describe('Tests d’équipage — enjeu d’EFFET, règle en fiche, choix de Pro
 
   it('« Navigation » retenue → un Test MONO de Voile/Ramer, et la journée continue pareil', () => {
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
-    for (let i = 0; i < 30; i++) {
-      const p = get().pendingCascade;
-      if (!p) break;
-      const cur = p.participants[p.cursor];
-      if (cur?.kind === 'merProgressionChoix') { get().jetRegler('cascade', 'choix', 'nav', cur.id); get().jetValider('cascade'); break; }
-      stepCascade();
-    }
+    avanceJusquAuGenre(get, 'merProgressionChoix');
+    avanceEtapeCascade(get, undefined, () => 'nav');
     const nav = get().pendingCascade!.participants.find((s) => s.kind === 'merProgressionNavigation');
     expect(nav, 'la voie Navigation est insérée').toBeTruthy();
     expect(nav!.participants, 'voie MONO : un barreur, pas un batch d’équipage').toBeUndefined();
@@ -757,16 +747,12 @@ describe('Test d’équipage — la chanson de marin est NOMMÉE sur la rangée 
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { pace: 1, cadence: 'jourParJour' })!;
     set({ travelPlan: plan });
     runSeaDay(get, set);
-    // La journée s'ouvre sur le CHOIX de Progression (MDG 14 l.63) : on répond comme le joueur par
-    // défaut (Test d'équipage) jusqu'à trouver le pas à contributeurs.
     let batch: CascadeStep | undefined;
-    for (let i = 0; i < 20 && !batch; i++) {
-      const p = get().pendingCascade;
-      if (!p) break;
+    for (let i = 0; i < 20 && !batch && get().pendingCascade; i++) {
+      const p = get().pendingCascade!;
       const cur = p.participants[p.cursor];
-      if (cur?.participants?.length) { batch = cur; break; }
-      if (cur?.options && !cur.chosen) { get().jetRegler('cascade', 'choix', cur.defaultChoice ?? cur.options[0].key, cur.id); get().jetValider('cascade'); continue; }
-      stepCascade();
+      if (cur?.participants?.length) batch = cur;
+      else avanceEtapeCascade(get);
     }
     expect(batch, 'la journée pose bien un Test d’équipage').toBeTruthy();
     for (const part of batch!.participants!) {

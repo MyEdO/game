@@ -246,14 +246,14 @@ export function tirAuHasard(
   if (dansLeTas) {
     const foule = crowdEligible(s.scene, battle, attacker, target, cat);
     const { atk, reussiteDueAuBonus } = jetDansLeTas(detail, foule.length, cat);
-    return rendre(foule, atk, { id: 'tirDansLeTas', reussiteDueAuBonus });
+    return rendre(foule, atk, { genre: 'tirDansLeTas', reussiteDueAuBonus });
   }
   const l = ligneDeRegle('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee', { canal: 'distance' }, cat);
   const penalite = l && 'sens' in l ? (l.sens === 'desavantage' ? { ...l, sens: l.sens } : null) : l;
   if (!penalite) return null;
   const engages = engagesDuTirDansLaMelee(battle, attacker, target, cat).filter((c) => c.id !== attacker.id);
   const atk = engages.length ? toucheSansLaLigne(attacker, target, weapon, res, penalite, bouclierDuBinomeEnJeu(s, target, cat), cat) : null;
-  return atk && rendre(engages, atk, { id: 'tirDevieDansLaMelee' });
+  return atk && rendre(engages, atk, { genre: 'tirDevieDansLaMelee' });
 }
 
 /** Le jet `detail` d'un tir réussi dans une foule de `nombre`, tel qu'il touche : à 0 DR, les seuls DR ajoutés au jet posé en
