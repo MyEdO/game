@@ -10,7 +10,7 @@ import { drDuCritiqueDeNavire } from '../engine/shipCritical';
 import type { Combatant, Difficulty } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import type { Get } from './flowTypes';
-import type { BatchParticipant } from './pendings/cascade';
+import { estAuMonde, type BatchParticipant } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
 import { rollStep } from './rollSeam';
 import { drPlatsDEquipage, navigationDuNavire, shipUndercrew } from './shipCrew';
@@ -52,7 +52,7 @@ export function rangeesDEquipage(get: Get, ship: Combatant, test: TestDEquipage)
     const modificateurDR = drDuCritiqueDeNavire(test.avaries, skill, catalogue);
     const chanson = crewTestModParts(crew); // MDG 09 l.224
     return {
-      id: crew.id, label: role.label, roleId, teste: { skill },
+      id: crew.id, label: role.label, roleId, teste: { skill }, ...(estAuMonde(crew.id) ? { porteurDuMonde: role.label } : {}),
       essential: roleId === essentiel, difficulty, contexte: 'equipage',
       ...(modificateurDR ? { meta: { modificateurDR } } : {}),
       result: null,

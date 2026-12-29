@@ -1240,17 +1240,16 @@ export type BandOpenSpec = BandRowsSpec & { title: string; purpose: PendingCasca
  * garde `interactive:true`. Le jour où un appelant voudrait ROUVRIR une bande en vol, ce n'est pas
  * cette règle qu'il faut assouplir : c'est une entrée à part.
  *
- * Rangée ORPHELINE (un `id` qu'aucun combattant ne porte) : refusée. Surfacée, elle nommerait un
+ * Rangée ORPHELINE (un `id` qu'aucun combattant ne porte, sans `porteurDuMonde`) : refusée. Surfacée, elle nommerait un
  * propriétaire fantôme ; en témoin, elle roulerait un dé pour personne.
  */
 function rowSurfacee(get: Get, r: Omit<BatchParticipant, 'interactive'>, cle: string, bande: Pick<BandSpec, 'meta' | 'aLaMain'>): BatchParticipant | undefined {
-  const actor = porteurParId(get(), r.id);
-  if (!actor) {
+  if (!porteurParId(get(), r.id) && r.porteurDuMonde === undefined) {
     refusePorte(`bande « ${cle} » : rangée « ${r.id} » sans combattant — ni jet, ni propriétaire à lui donner. Rangée écartée.`);
     return undefined;
   }
   if (r.result) return { ...r, interactive: false };
-  return surfaceRow(get, actor.id, { ...r, interactive: true }, bande);
+  return surfaceRow(get, r.id, { ...r, interactive: true }, bande);
 }
 
 /**

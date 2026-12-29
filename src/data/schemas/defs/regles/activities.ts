@@ -106,6 +106,8 @@ const doc = document(
       .refine((e) => (e.drPerStage === undefined) !== (e.reussiteParEtape === undefined), { error: 'Un Test étendu d’Étape compte ses DR ou une réussite par Étape, l’un des deux.' }),
     { drPerStage: { label: "DR par étape" }, reussiteParEtape: { label: 'une réussite à chaque Étape' }, acheve: { label: "à l’achèvement" } }).optional(),
     ouvrage: ouvrageDActiviteSchema.optional(),
+    /** MDG 15 l.296 */
+    prixParMarin: moneyPartialSchema.optional(),
     camp: campDEtapeSchema.optional(),
     failExtenue: z.boolean().optional(),
     weatherMod: recordDIds('weatherCondition', z.number()).optional(),
@@ -228,6 +230,7 @@ const doc = document(
       hint: 'Compétences parmi lesquelles le joueur choisit celle pratiquée ; une Compétence sans Spécialisation les couvre toutes',
     },
     extended: { label: 'Test étendu', hint: 'DR requis = un montant par Étape, ou une réussite à chaque Étape' },
+    prixParMarin: { label: 'Prix par marin formé' },
     ouvrage: { label: 'Ouvrage', hint: 'Son Test étendu se poursuit d’un interlude à l’autre' },
     camp: { label: 'Camp', hint: 'Les DR que le camp réussi offre en plus des siens, et la Compétence dont le succès soigne ; absent, chaque DR retire un Exténué ou soigne' },
     failExtenue: { label: 'Échec inflige Exténué' },
@@ -327,7 +330,7 @@ const doc = document(
     variantes: ['tests', 'stake', 'flow', 'descRef', 'source'],
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const a = v as { id: string; convoi?: unknown; resolver?: string; fourrage?: string; contexts: string[]; sceneKind?: string; tests?: TestFixe[]; variants?: { tests?: TestFixe[]; stake?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string | readonly unknown[]; stakeForm?: string; issues?: { ops?: GameOp[] }[] };
+        const a = v as { id: string; convoi?: unknown; resolver?: string; fourrage?: string; contexts: string[]; prixParMarin?: object; sceneKind?: string; tests?: TestFixe[]; variants?: { tests?: TestFixe[]; stake?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string | readonly unknown[]; stakeForm?: string; issues?: { ops?: GameOp[] }[] };
         if (a.contexts.includes('bataille-round') !== (a.sceneKind !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['sceneKind'], message: `${a.id} : une nature de scène est requise pour le contexte bataille-round et lui est réservée.` });
         }
@@ -344,6 +347,15 @@ const doc = document(
           }
           if (!a.stake) ctx.addIssue({ code: 'custom', path: ['stake'], message: `${a.id} : l’Entretien du navire exige un enjeu de Test` });
         }
+        if ((a.resolver === 'crewTraining') !== (a.prixParMarin !== undefined)) {
+          ctx.addIssue({ code: 'custom', path: ['prixParMarin'], message: `${a.id} : le prix par marin est requis par le résolveur « crewTraining » et lui est réservé.` });
+        }
+        if (a.resolver === 'crewTraining' && !a.difficulty) {
+          ctx.addIssue({ code: 'custom', path: ['difficulty'], message: `${a.id} : le Test de la Compétence enseignée exige sa Difficulté.` });
+        }
+        if (a.resolver === 'crewTraining' && !a.tests?.[0]?.skill) {
+          ctx.addIssue({ code: 'custom', path: ['tests'], message: `${a.id} : l’instructeur de l’équipage passe le Test d’une Compétence.` });
+        }
         if ((v as { ouvrage?: object }).ouvrage) {
           if (!a.tests?.length) ctx.addIssue({ code: 'custom', path: ['tests'], message: `${a.id} : un ouvrage se mène par les Tests de l’Activité.` });
           if (a.resolver) ctx.addIssue({ code: 'custom', path: ['resolver'], message: `${a.id} : un ouvrage n’a pas de résolveur.` });
@@ -353,7 +365,7 @@ const doc = document(
           ctx.addIssue({ code: 'custom', path: ['designe'], message: `${a.id} : les natures de cible (« designe ») sont requises par un effet « à désigner » ou par la dissension, et leur sont réservées.` });
         }
         const variantes = a.variants ?? [];
-        if ((a.tests || variantes.some((x) => x.tests)) && a.difficulty) {
+        if (a.resolver !== 'crewTraining' && (a.tests || variantes.some((x) => x.tests)) && a.difficulty) {
           ctx.addIssue({ code: 'custom', path: ['difficulty'], message: `${a.id} : la Difficulté d’un Test au choix vit dans chacun de ses Tests (\`tests[].difficulty\`), pas à l’Activité` });
         }
         [{ tests: a.tests, chemin: [] as (string | number)[] }, ...variantes.map((x, k) => ({ tests: x.tests, chemin: ['variants', k] }))].forEach(({ tests, chemin }) => (tests ?? []).forEach((o, i) => {

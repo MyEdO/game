@@ -32,7 +32,7 @@ import type { CascadeStep } from '../pendings/cascade';
 import type { CascadeStepMeta } from '../pendings/etape';
 import { gesteDuReglage, type ChoixNomme, type QuantiteNommee } from '../reglages';
 import { buildBand, displayStep, idDansLaSequence, monoStep, openSequence } from '../rollSeam';
-import { crewTestContributors, navigationDuNavire, propulsionEnJeu, ventSurLaCoque, withCrewActed } from '../shipCrew';
+import { navigationDuNavire, titulairesDuTestDEquipage, propulsionEnJeu, ventSurLaCoque, withCrewActed } from '../shipCrew';
 import {
   applyShipManeuver,
   deriveManeuver,
@@ -58,9 +58,9 @@ const MANOEUVRE_KIND = 'manoeuvreDuNavire';
 /** L'étape du Test d'équipage qui manœuvre le bateau `ship` ; `undefined` sans rôle tenu. Sans titulaire tenu par un humain,
  *  elle reste à `actif`, qui choisit le virage. MDG 14 l.13, l.39-55 */
 function etapeDuBateau(get: Get, ship: Combatant, actif: Combatant): BuiltCascadeStep | undefined {
-  const { battle, party, catalogue } = get();
+  const { battle, catalogue } = get();
   const { combatants, crewActed } = garanti(battle, ship.id, 'combat de la manœuvre');
-  const titulaires = crewTestContributors(ship, combatants, 'manoeuvre', new Set(party.map((h) => h.id)), navigationDuNavire(get, ship), undefined, catalogue);
+  const titulaires = titulairesDuTestDEquipage(get, ship, combatants, 'manoeuvre');
   const { rows, meta } = rangeesDEquipage(get, ship, {
     type: 'manoeuvre', titulaires, aBord: combatants, avaries: ship, pont: (marin) => marin.envPrecipitation,
     difficulte: (marin) => difficulteDuRole(!!crewActed?.[ship.id]?.includes(marin.id)),

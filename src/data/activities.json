@@ -3304,6 +3304,10 @@
       }
     ],
     "resolver": "crewTraining",
+    "difficulty": "difficile",
+    "prixParMarin": {
+      "silver": 2
+    },
     "descRef": {
       "book": "mer-des-griffes",
       "ch": "15",

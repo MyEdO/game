@@ -574,6 +574,8 @@ export interface CampaignVessel {
   /** Celles de ses Blessures que rend une réparation de fortune, perdues de nouveau à la fin de l'aventure
    *  (`purgeAdventureEffects`). DPG 28 l.25 */
   blessuresRafistolees?: number;
+  /** Ce que ses inscrits ont appris, en Augmentations par Compétence (`entrainementDEquipage.ts`). MDG 15 l.296-300 */
+  formation?: { id: string; spec?: string; advances: number }[];
   /** Cargaison en cale (commerce maritime, MDG 15) — perdue avec le navire (abandon/capture). */
   cargo?: import('../engine/cargo').CargoLot[];
   /** MDG 13 l.692, l.710-718 */

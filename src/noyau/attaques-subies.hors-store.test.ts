@@ -966,7 +966,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
 
   it('dés fixés éteints : les dés du membre tombent sans fenêtre, et le font naître comme sa graine (#7589)', () => {
     const { banc, membre } = serieSurLeMembre({ crew: [{ role: 'timonier', count: 15 }] }, touches, 1);
-    expect(voiles(membre())).toEqual(voiles(membreDuBord({ role: 'timonier', registre: 'crew' }, membre().id, sourceDeLaGraine, banc.getState().catalogue)));
+    expect(voiles(membre())).toEqual(voiles(membreDuBord(banc.getState(), { role: 'timonier', registre: 'crew' }, membre().id, sourceDeLaGraine)));
     expect(banc.getState().journal.flatMap((e) => (e.sorte === 'tirages' ? [[e.ailleurs, e.entrees.length]] : [])).slice(-1)).toEqual([[true, 1]]);
   });
 
@@ -986,7 +986,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
       const face = de.de!.forcedRoll === 1 ? 2 : 1;
       avanceEtapeCascade(banc.getState, () => face);
       const ne = garanti(membre, 'membre', 'membre de la série');
-      expect(voiles(ne)).not.toEqual(voiles(membreDuBord({ role: 'timonier', registre: 'crew' }, ne.id, sourceDeLaGraine, banc.getState().catalogue)));
+      expect(voiles(ne)).not.toEqual(voiles(membreDuBord(banc.getState(), { role: 'timonier', registre: 'crew' }, ne.id, sourceDeLaGraine)));
       expect(banc.getState().party[0].id).toBe(H.id);
     } finally { setDesFixes(avant); }
   });
@@ -1072,7 +1072,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ role: 'navigateur', count: 15 }] } });
     const cat = banc.getState().catalogue;
     const poste = { role: 'navigateur', registre: 'crew' } as const;
-    const membre = membreDuBord(poste, 'membre-du-banc', sourceDeLaGraine, cat);
+    const membre = membreDuBord({ vessel: null, catalogue: cat }, poste, 'membre-du-banc', sourceDeLaGraine);
     applyOps(membre, [{ op: 'wounds', amount: membre.wounds.max, ignoreTB: true, ignoreAP: true }], { auteurId: null, idNeuf: banc.getState().forgerUnId });
     applyZeroWounds(membre, null, [], cat);
     poserLEtat(membre, COND.inconscient, 1, cat, { auteur: null });

@@ -123,8 +123,8 @@ describe('Activités en mer non tentables', () => {
     const sans = heros();
     const avec = heros({ id: 'c', skills: [{ id: 'metier', spec: 'cartographe', advances: 10 }] as Combatant['skills'] });
     const carto = activityById('cartographie')!;
-    expect(seaActivityRefus(sans, carto)).toEqual(refusNePeutTenter(sans, { skill: { id: 'metier', spec: 'cartographe' } }));
-    expect(seaActivityRefus(avec, carto)).toBeUndefined();
+    expect(seaActivityRefus({ vessel: null }, sans, carto)).toEqual(refusNePeutTenter(sans, { skill: { id: 'metier', spec: 'cartographe' } }));
+    expect(seaActivityRefus({ vessel: null }, avec, carto)).toBeUndefined();
   });
 
   // Porte de `CodexEdit.save` : la racine sérialisée du dataset, validée contre le schéma de son fichier.

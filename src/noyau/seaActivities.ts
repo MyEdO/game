@@ -9,7 +9,9 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { toBrass, fromBrass, PA_PER_CO } from '../engine/money';
-import { faitsDuMouvement, payFromGroup, payWithAllocation, soloPayer, distributeCredit, bourseDeLaCotisation } from './bourseFlow';
+import { faitsDuMouvement, payFromGroup, payWithAllocation, refusDuMontant, soloPayer, distributeCredit, bourseDeLaCotisation } from './bourseFlow';
+import { competencesAEnseigner, coutDeLaFormation, ouvrirLaFormation } from './entrainementDEquipage';
+import { nombreDInscrits } from './shipCrew';
 import { currentPort, refusAQuai } from './portFlow';
 import { refuserGeste } from './refusVisible';
 import { cargoTotalEnc, removeCargo } from '../engine/cargo';
@@ -19,7 +21,6 @@ import { ligneDeRegle } from '../engine/reglesChiffrees';
 import { shipHasNavalTrait, vesselNavalTraits } from '../engine/navalTraits';
 import { bourseOf } from '../engine/bourse';
 import { commerceDOpportunite, opportunityTradePct } from '../engine/seaVoyage';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -105,7 +106,7 @@ export function plafondDePlanque(s: CarrierStateSlice & Pick<Jeu, 'pendingSeaAct
 export function seaActivityBlocked(s: CarrierStateSlice & Partial<CatalogueDeLaPartie>, def: ActivityDef): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   if (def.resolver === 'shipMaintenance' && !entreeDe('vehicles', s.vessel?.vehicleId, cat)?.ship) return { motif: 'entretienSansNavire' };
-  if (def.resolver === 'crewTraining') return { motif: 'aucunMarinAEntrainer' }; // MDG 14
+  if (def.resolver === 'crewTraining') return !s.vessel || !nombreDInscrits(s.vessel) ? { motif: 'aucunMarinAEntrainer' } : refusDuMontant(s, coutDeLaFormation(s.vessel, def)); // MDG 15 l.296
   if (def.resolver === 'opportunityTrade' && encLibreNominale(s, cat) <= 0) return { motif: 'navireSansEncLibre' };
   return null;
 }
@@ -118,10 +119,13 @@ function seaActivityTest(def: ActivityDef, cat: Catalogue): { skill: RefDesignee
   return undefined;
 }
 
-/** Refus NOMMÉ de CE héros pour une Activité en mer dont il ne peut pas tenter le Test (`peutTenter`) :
- *  l'Activité est un choix (MDG 15 l.268), offerte FERMÉE avec sa raison. LDB 09 l.30 ; #2588. PUR. */
-export function seaActivityRefus(hero: Combatant, def: ActivityDef, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | undefined {
-  if (def.resolver === 'crewTraining' || def.resolver === 'shipMaintenance') return undefined;
+/** Refus NOMMÉ de CE héros pour une Activité en mer dont il ne peut pas tenter le Test (`peutTenter`), ou qui n'a rien à
+ *  enseigner à l'équipage (`competencesAEnseigner`) : l'Activité est un choix (MDG 15 l.268), offerte FERMÉE avec sa raison.
+ *  LDB 09 l.30 ; MDG 15 l.296 ; #2588. PUR. */
+export function seaActivityRefus(s: Pick<Jeu, 'vessel'> & Partial<CatalogueDeLaPartie>, hero: Combatant, def: ActivityDef): RaisonDuRefus | undefined {
+  const cat = catalogueDu(s);
+  if (def.resolver === 'shipMaintenance') return undefined;
+  if (def.resolver === 'crewTraining' && s.vessel && !competencesAEnseigner(s.vessel, hero, cat).length) return { motif: 'rienAEnseigner', qui: nomDe(hero) };
   const test = seaActivityTest(def, cat);
   const refus = test ? (peutTenter(hero, test, cat) ? undefined : refusNePeutTenter(hero, test)) : travelActivitySpec(hero, def, {}, cat)!.refus;
   return refus;
@@ -188,7 +192,7 @@ function buildSeaActivitiesCascade(get: Get, set: Set, picks: Record<string, Sea
   const steps: BuiltCascadeStep[] = [];
   const file: string[] = [];
   for (const { hero, pick, def } of eligibleSeaActivityPicks(get, picks)) {
-    if (def.resolver === 'opportunityTrade' || def.resolver === 'shipMaintenance') {
+    if (def.resolver === 'opportunityTrade' || def.resolver === 'shipMaintenance' || def.resolver === 'crewTraining') {
       file.push(hero.id);
       continue;
     }
@@ -241,6 +245,10 @@ export function continueSeaActivitiesAfterCascade(get: Get, set: Set): void {
     if (hero && pick && def) {
       if (def.resolver === 'opportunityTrade') { openNextOpportunityTrade(get, set, hero, pick, def); return; }
       if (def.resolver === 'shipMaintenance') { ouvrirChoixEntretien(get, set, hero, def); return; }
+      if (def.resolver === 'crewTraining') {
+        if (ouvrirLaFormation(get, set, hero, def)) continueSeaActivitiesAfterCascade(get, set);
+        return;
+      }
     }
     continueSeaActivitiesAfterCascade(get, set);
     return;
