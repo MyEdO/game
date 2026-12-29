@@ -21,7 +21,6 @@ import type { ActivityDef } from '../../engine/activities';
 import { nomDeLOuvrage, objetDeLOuvrageEnCours, seJoueDUnTest } from '../../engine/ouvrages';
 import { offertASonEdition } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { idDObjet } from '../../data/schemas/catalogue/objets';
 import type { Combatant, OuvrageEnCours } from '../../engine/types';
 import { cleDeProgression } from '../../engine/modeleDeProgression';
@@ -64,19 +63,19 @@ export function ouverteSansCible(def: ActivityDef): never {
 
 /** Ouvre le Test d'une Activité du catalogue que le verdict `refusDOuvertureDActivite` ouvre : le choix `pratiquer` et le
  *  retrait de Mécénat le jugent. Une étape de l'interlude, jetée par `heroId` au pré-jet de l'Activité (`preJetDActivite`),
- *  celui qu'affiche son volet, et qui porte ce que son application lit (`ActiviteEnCours`) : l'ouvrage poursuivi, le Talent et
+ *  et qui porte ce que son application lit (`ActiviteEnCours`) : l'ouvrage poursuivi, le Talent et
  *  le prix lié du tuteur `tuteur`, le coût, les cibles `opts`. LDB 23 l.5 */
 export function openCatalogActivity(get: Get, set: Set, heroId: string, def: ActivityDef, opts: CiblesChoisies, tuteur?: PrixResolu): void {
   const cat = get().catalogue;
   const h = porteurParId(get(), heroId);
   if (!heroState(get(), heroId) || !h) return ouverteSansCible(def);
-  const preJet = preJetDActivite(get(), heroId, def, opts) ?? ouverteSansCible(def);
+  const preJet = preJetDActivite(get(), heroId, def, opts);
+  if (!preJet || 'refus' in preJet) return ouverteSansCible(def);
   const { label, cumul, ...portee } = porteeDeLActivite(get(), h, def, opts, tuteur);
   const { itemUid, spellId, depotId, sourceId, identite, parTalent } = opts;
   const etape = monoStep({
     id: idDansLaSequence(get, ACTIVITE_KIND, INTERLUDE_PURPOSE), kind: ACTIVITE_KIND, label, ...(def.icon ? { icon: def.icon } : {}),
-    actor: h, montee: preJet.ligne, teste: structuredClone(preJet.test), difficulty: preJet.difficulty,
-    rollLabel: testSkillLabel(preJet.test, cat), ...(preJet.contexte ? { contexte: preJet.contexte } : {}),
+    ...preJet,
     ...(cumul ? { extendedDrDone: cumul.fait, extendedDrTarget: cumul.cible } : {}),
     stake: def.stake ? stakeRef('activite', def.id, undefined, cat) : derivedStake({ kind: 'activite', id: def.id }, cat),
     meta: {

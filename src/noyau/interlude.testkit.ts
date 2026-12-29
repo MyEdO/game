@@ -11,6 +11,7 @@ import { lesDesA } from './battleRng.testkit';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { avecLaPosition } from './compagnies';
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { ArgumentsDuChoix } from './choixDesFenetres';
 import type {
@@ -27,6 +28,9 @@ import type {
 } from './designations';
 import { refusDuChoix } from './choixDeFenetre';
 import type { CiblesChoisies } from './verdictsDInterlude/cibles';
+import { preJetDActivite } from './verdictsDInterlude/voiesDuTest';
+import { candidatsDuTest } from './rollSeam';
+import { cleDuTeste, type TestDesigne } from '../engine/skills';
 import type { SensDuStatut } from '../engine/social';
 import type { InterludeState } from './interlude/etat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -297,3 +301,14 @@ export function issueDActivite(s: Pick<Jeu, 'pendingCascade'>, issue: Pick<Casca
 
 /** L'étape du Test d'Activité ouvert de la partie `s`, que nomment ses verbes de jet. */
 export const idDeLActivite = (s: Pick<Jeu, 'pendingCascade'>): string => garanti(etapeDActivite(s), 'pendingCascade', 'Test d’Activité ouvert').etape.id;
+
+/** Le Test que la porte propose au pré-jet de l'Activité `def` du héros `heroId` (`preJetDActivite`) : sa voie, sa valeur, sa Difficulté, sa cible et les
+ *  modificateurs que sa voie pose ; `undefined` sans pré-jet ou refusé. */
+export function preJetPropose(s: Jeu & CatalogueDeLaPartie, heroId: string, def: ActivityDef, cibles?: CiblesChoisies) {
+  const pre = preJetDActivite(s, heroId, def, cibles);
+  if (!pre || 'refus' in pre) return undefined;
+  const { propose: { teste, difficulty, target }, candidats: [{ valeur: value }] } = garanti(candidatsDuTest(pre.groupe, pre.test, { ...pre.ligne, difficulty: pre.difficulty, contexte: pre.contexte }, s.catalogue), def.id, 'pré-jet tentable');
+  const test = garanti(teste, def.id, 'sujet du pré-jet');
+  const voie = garanti(pre.test.find((v) => cleDuTeste(v.test as TestDesigne) === cleDuTeste(test)), def.id, 'voie du pré-jet');
+  return { test, value, difficulty, target, mods: [...(voie.surLaCible ?? [])] };
+}

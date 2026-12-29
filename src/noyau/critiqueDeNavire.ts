@@ -59,7 +59,7 @@ import type { CascadeStepMeta } from './pendings/etape';
 import type { DeviationCtx } from './pendings/critique';
 import { jouerLesVictimes, subirUnProbleme } from './problemeDeVehicule';
 import { anonymesDuNavire, membreDuBord, membresExposes, rangsTires } from './shipCrew';
-import { dieStep, sourceDeLaGraine, stepPrecision, tableStep, testeurDOffice } from './rollSeam';
+import { dieStep, sourceDeLaGraine, stepPrecision, tableStep, testeurPrevu } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { stationsDOffice } from './stationABord';
 import { holeBoat } from './riverVoyageFlow';
@@ -366,7 +366,8 @@ export function risquerLaMontee(get: Get, set: Set, coque: Combatant, marin: Com
 function mecanicienDOffice(coque: Combatant, equipage: Combatant[], localisation: string, cat: Catalogue): Combatant | undefined {
   const moteur = moteursDuNavire(coque, cat).find((m) => m.id === localisation);
   const aptes = equipageApte(equipage);
-  return moteur && (testeurDOffice({ membres: aptes, sansSoutien: true }, { skill: moteur.skill }, 'role', cat)?.actor ?? aptes[0]);
+  const prevu = moteur && testeurPrevu({ membres: aptes, sansSoutien: true }, { skill: moteur.skill }, cat);
+  return moteur && (aptes.find((c) => c.id === prevu?.id) ?? aptes[0]);
 }
 
 /** Le Test de la Compétence `teste` sur la coque `coqueId`, manqué sur un double ou un Échec Stupéfiant, tire un Critique à

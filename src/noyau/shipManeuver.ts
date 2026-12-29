@@ -12,7 +12,7 @@ import { entreeDeRefus } from '../engine/journal';
 import {
   ECHEC_SANS_JET,
 } from '../engine/tests';
-import { refusPersonneNePeutTenter } from '../engine/skills';
+import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { controlsCombatant } from './netOwnership';
 import { resolveShipManeuver, type ShipManeuverOutcome } from '../engine/shipNavigation';
 import { contenanceDuNavire, navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR, navalNavTestDR, hullNavalTraits } from '../engine/navalTraits';
@@ -57,7 +57,8 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Combatant } from '../engine/types';
 import { isOutOfAction } from '../engine/conditions';
 import type { Get, Set } from './flowTypes';
-import type { BattleState } from './etat';
+import type { BattleState, Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 
 import { rotateDir8, DIR8_DELTA, DIR8_ORDER, type Dir8 } from '../geometry/dir8';
 import { bus, EVT } from './bus';
@@ -84,7 +85,7 @@ import {
   type RefusDePose,
 } from './planDeNavire';
 import { nomDe } from '../engine/nom';
-import { openRoll, testeurDOffice } from './rollSeam';
+import { openPartyTest, type GroupeDuTest } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau'; // défini côté pendings (neutre) — cf. quarantaine #328
 
@@ -97,11 +98,9 @@ export function deriveManeuverFromCrew(ship: Combatant, crewTotal: number, voie:
   return { ...out, success: crewTestSuccess(out.dr, cat) && !auGreDuCourant(params.propulsionBloquee, voie, cat) };
 }
 
-/** Le barreur : le testeur d'office de `competence` (Voile/Ramer) parmi l'équipage présent (`occupantsExposes`).
- *  LDB 16 l.113 */
-export function bestHelmsman(crew: Combatant[], competence: RefDesignee, cat: Catalogue): Combatant | undefined {
-  return testeurDOffice({ membres: occupantsExposes(crew, cat), sansSoutien: true }, { skill: competence }, 'role', cat)?.actor;
-}
+/** Le groupe qui tient la barre de `ship` en bataille : l'équipage présent (`occupantsExposes`), un seul barreur. LDB 16 l.113 */
+export const aLaBarre = ({ battle, catalogue }: Pick<Jeu, 'battle'> & CatalogueDeLaPartie, ship: Combatant): GroupeDuTest =>
+  ({ membres: occupantsExposes((ship.crewIds ?? []).flatMap((id) => inBattleId(battle, id) ?? []), catalogue), sansSoutien: true });
 
 export interface ManeuverResult extends ShipManeuverOutcome {
   /** Issue du virage = issue du Test qui le porte : Test individuel (LDB 12 l.11), Test d'équipage
@@ -278,16 +277,15 @@ export function applyShipManeuver(get: Get, set: Set, shipId: string, result: Ma
   reparationTemporaireApresLaManoeuvre(get, set, ship);
 }
 
-/** La manœuvre du navire `shipId` par son meilleur barreur (`bestHelmsman`), au Test qu'elle demande (`testDeManoeuvreDu`), pour
+/** La manœuvre du navire `shipId` par qui tient sa barre (`aLaBarre`), au Test qu'elle demande (`testDeManoeuvreDu`), pour
  *  virer de `turnSteps` crans et, d'un aéronef, avancer de `distance` mètres ; sans barreur, le refus est dit, un bateau échoue sans
  *  jet et un aéronef ne manœuvre pas. MDG 13 l.115-119 ; LDB 09 l.30 ; DPG 28 l.19-21 ; EER 014 l.7 */
 export function manoeuvrerParLeBarreur(get: Get, set: Set, shipId: string, turnSteps: number, distance?: number): void {
   const { battle, catalogue, travelPlan } = get();
   const ship = garanti(inBattleId(battle, shipId), shipId, 'manoeuvrerParLeBarreur');
   const test = { skill: navigationDuNavire(get, ship) };
-  const equipage = (ship.crewIds ?? []).flatMap((id) => inBattleId(battle, id) ?? []);
-  const barreur = bestHelmsman(equipage, test.skill, catalogue);
-  if (!barreur) {
+  const groupe = aLaBarre(get(), ship);
+  if (!groupe.membres.some((c) => peutTenter(c, test, catalogue))) {
     journaliser(get, set, [entreeDeRefus(refusPersonneNePeutTenter(test))], 'deplacement', { actorId: shipId });
     if (distance === undefined) applyShipManeuver(get, set, shipId, maneuverSansJet(ship, voieEnVigueur(ship, travelPlan, catalogue), catalogue, propulsionEnJeu(get, ship).propulsion.id, ventSurLaCoque(get(), ship)), turnSteps);
     return;
@@ -295,8 +293,8 @@ export function manoeuvrerParLeBarreur(get: Get, set: Set, shipId: string, turnS
   if (!testDeManoeuvreDu(get, ship, distance)) return applyShipManeuver(get, set, shipId, null, turnSteps, distance);
   const pointe = distance !== undefined;
   const modificateurDR = drDuCritiqueDeNavire(ship, test.skill, catalogue);
-  openRoll(get, set, {
-    side: { actorId: barreur.id }, test: { ...test, ...(pointe ? { contexte: 'pointeDeVitesse' } : {}) }, difficulty: 'intermediaire', actionLabel: refLabel('actions', { id: entreeDeManoeuvre(ship, catalogue) }, undefined, catalogue),
+  openPartyTest(get, set, {
+    ...groupe, ...test, ...(pointe ? { contexte: 'pointeDeVitesse' } : {}), difficulty: 'intermediaire', actionLabel: refLabel('actions', { id: entreeDeManoeuvre(ship, catalogue) }, undefined, catalogue),
     stake: stakeRef('combat', pointe ? POINTE_DE_VITESSE : MANOEUVRE_DU_BARREUR, undefined, catalogue),
   }, MANOEUVRE_DU_BARREUR, { hullId: shipId, turnSteps, ...(distance === undefined ? {} : { distance }), ...(modificateurDR ? { modificateurDR } : {}) });
 }

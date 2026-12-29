@@ -18,11 +18,12 @@ import type { SansMarqueNonAffichable } from '../i18n/playerText';
 export interface ValeurDuReglage { valeur: string | number | boolean | readonly string[] | null; libelle: SansMarqueNonAffichable; refus: RaisonDuRefus | null; detail?: string; exige?: string; recommandee?: boolean }
 
 /** Un choix d'une fenêtre : le geste qui le règle (`GesteDuJeu`), le paramètre qu'il règle (absent : le premier argument
- *  libre du verbe), son libellé, la valeur retenue et les valeurs offertes, chacune avec la raison qui la ferme
- *  (absente ou `null` : ouverte). */
+ *  libre du verbe), la rangée qu'il règle quand la fenêtre en joue plusieurs, son libellé, la valeur retenue et les valeurs
+ *  offertes, chacune avec la raison qui la ferme (absente ou `null` : ouverte). */
 export interface ChoixNomme<V extends string | number | boolean = string> {
   geste: GesteDuJeu;
   parametre?: string;
+  rangee?: string;
   libelle: string;
   choisie: V | null;
   options: { valeur: V | null; libelle: SansMarqueNonAffichable; detail?: string; refus?: RaisonDuRefus | null }[];
@@ -52,6 +53,8 @@ export interface Reglage {
   texteLibre?: true;
   geste: GesteDuJeu;
   parametre?: string;
+  /** La rangée qu'il règle ; absente : le geste, quelle que soit sa rangée. */
+  rangee?: string;
   libelle: string | null;
   courant: string | number | boolean | readonly string[] | null;
   valeurs: ValeurDuReglage[] | null;
@@ -76,7 +79,7 @@ export function reglagesDesElements(fenetre: object | null): Reglage[] {
     if ('choisies' in e) return { geste: e.geste, libelle: e.libelle, courant: e.choisies, valeurs: e.options.map((o) => ({ valeur: o.valeur, libelle: o.libelle, refus: o.refus })), bornes: null, note: null };
     if ('bornes' in e) return { geste: e.geste, libelle: e.libelle, courant: e.courante, valeurs: null, bornes: e.bornes, note: null };
     return 'options' in e
-      ? { geste: e.geste, ...(e.parametre ? { parametre: e.parametre } : {}), libelle: e.libelle, courant: e.choisie, valeurs: e.options.map((o) => ({ valeur: o.valeur, libelle: o.libelle, refus: o.refus ?? null, ...(o.detail ? { detail: o.detail } : {}) })), bornes: null, note: null }
+      ? { geste: e.geste, ...(e.parametre ? { parametre: e.parametre } : {}), ...(e.rangee === undefined ? {} : { rangee: e.rangee }), libelle: e.libelle, courant: e.choisie, valeurs: e.options.map((o) => ({ valeur: o.valeur, libelle: o.libelle, refus: o.refus ?? null, ...(o.detail ? { detail: o.detail } : {}) })), bornes: null, note: null }
       : { geste: e.geste, libelle: e.libelle, courant: e.active, valeurs: null, bornes: null, note: e.note };
   });
 }

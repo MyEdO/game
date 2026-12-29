@@ -101,6 +101,7 @@ const OUTILS = new Set([
   'dessinerALApproche',
   'dessinerLesElements',
   'ditDuHeros',
+  'domaineDeScene',
   'dossier',
   'ecarterLesNoms',
   'echelleDeLaScene',

@@ -19,7 +19,7 @@ import { maxBy } from '../engine/pick';
 import { entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { peutTenter, testValue, type SupportDetail } from '../engine/skills';
 import { catalogueDu } from '../engine/catalogueDu';
-import { testeurDOffice } from './rollSeam';
+import { testeurPrevu } from './rollSeam';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import {
   acteDuBandage,
@@ -129,7 +129,7 @@ export const TESTS_DE_L_INFIRMERIE = ['guerison', 'soin-aux-animaux'] as const s
 
 /** Le soigneur du groupe pour l'acte `act` sur `patient`, soutenu par les autres (LDB 12 l.187-200), et le Test qu'il
  *  jette : le premier des `TESTS_DE_L_INFIRMERIE` qu'un héros qui pratique l'acte (`pratiqueLActe`) ouvre sur le patient
- *  (`refusDuTestDeSoin`) ; le héros `soigneurId` s'il le jette, sinon le testeur d'office (`testeurDOffice`). Sous le remède
+ *  (`refusDuTestDeSoin`) ; le héros `soigneurId` s'il le jette, sinon celui que le groupe propose (`testeurPrevu`). Sous le remède
  *  engagé `remede`, le Test est la plus sûre de ses voies (`voiesDuRemede`, `probabiliteDeReussite`). */
 function bestHealerFor(s: EtatDesPatients, party: Combatant[], act: HealMode, patient: Combatant, soigneurId?: IdDeHerosPlace, remede?: Flow): { actor: Combatant; value: number; support?: SupportDetail; test: TestDeSoin } | null {
   const cat = catalogueDu(s);
@@ -139,8 +139,8 @@ function bestHealerFor(s: EtatDesPatients, party: Combatant[], act: HealMode, pa
   const voies = remede ? voiesDuRemede(remede, patient, cat).map((v) => v.test) : premier ? [premier] : [];
   const soigneurs = voies.flatMap((test) => {
     const pool = party.filter((h) => ouvre(h, test));
-    const best = testeurDOffice({ membres: pool.filter(choisi), soutiens: () => pool }, IDS_DU_TEST_DE_SOIN[test], 'role', cat);
-    return best ? [{ actor: best.actor, value: best.value, support: best.support, test }] : [];
+    const best = testeurPrevu({ membres: pool.filter(choisi), soutiens: () => pool }, IDS_DU_TEST_DE_SOIN[test], cat);
+    return best ? pool.filter((h) => h.id === best.id).map((actor) => ({ actor, value: best.value, support: best.support, test })) : [];
   });
   const chance = (x: (typeof soigneurs)[number]) =>
     probabiliteDeReussite(cibleDe(ligneDuSoigneur({ ...x, skill: x.value }, difficulteDuSoin(x.test, act, cat, patient, remede), s)), undefined, cat);

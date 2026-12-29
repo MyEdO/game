@@ -97,6 +97,11 @@ export function peursDe(battle: BattleState, c: Combatant, cat: Catalogue): Psyc
   });
 }
 
+/** Les Peurs de `c` (`peursDe`) qui demandent un Test quand il s'approche de leur source ou qu'elle s'approche de lui
+ *  (`calmeDApproche`) : aucune au cœur 5e. LDB 21 l.27 ; CRB 041 l.23-25 */
+export const peursDApproche = (battle: BattleState, c: Combatant, cat: Catalogue): PsychAffliction[] =>
+  (entreeDe('psychologies', PSY.peur, cat)?.calmeDApproche ? peursDe(battle, c, cat) : []);
+
 /** Ce qu'une passe de Psychologie de combat lit de `c` : ses sources en vue (combattants en Ligne de Vue,
  *  étiquette de la scène) et ses sources neuves ; immunisé (Belliqueux compris), celles qui forcent son immunité (`forceLImmunite`), `null` sans
  *  elles. Pur de lecture. CRB 067 l.69 */
