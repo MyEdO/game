@@ -26,6 +26,7 @@ import { statutTenu } from '../engine/social';
 import { refusDuPrix } from './bourseFlow';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { gagesDeLaVille, humeurNotee } from './affairesDeVille';
+import { revenuDesConstructions } from './bourseDuLieu';
 import { seatOwns } from './sieges';
 import {
   dispenseAuConseil,
@@ -179,7 +180,7 @@ function laVille(conseil: AuConseil, compose: CompositionAuConseil) {
   const deliberation = vue && deliberationDe(s, place.id, g, vue.id, { echeance: s.gameTime });
   const qui = electeurs.find((h) => refusDeProposer(s, s.compagnieDuGroupe, h.id, vue?.id ?? '', vue ? deliberation!.sinon : '') === null) ?? electeurs[0] ?? miens[0];
   return {
-    caisse, impot, corvee: corvee === true, fouille: place.controle !== undefined, recettes: impotLeve(s, place.id, impot), gages: gagesDeLaVille(s, place) * joursParSemaine(cat), rues: { soin: rues, ouvriers: ouvriersDe(s, place.id, rues) },
+    caisse, impot, corvee: corvee === true, fouille: place.controle !== undefined, recettes: impotLeve(s, place.id, impot), gages: gagesDeLaVille(s, place) * joursParSemaine(cat), constructions: revenuDesConstructions(s, place) * joursParSemaine(cat), rues: { soin: rues, ouvriers: ouvriersDe(s, place.id, rues) },
     chantier: chantierEnVue(s, place.id), guet: { hommes: nombreDHommes(place.effectif, 'guet'), complet: place.guet?.complet ?? null },
     humeurs: jaugesDuPorteur('lieu', cat).map((j) => {
       const { score } = etatDeLaJauge(s.postesDesLieux[place.id]?.jauges, j);

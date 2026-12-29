@@ -84,7 +84,7 @@
       "source": {
         "book": "archives-de-l-empire-3",
         "page": 21,
-        "note": "ADE3 15 l.15"
+        "note": "ADE3 15 l.9 ; ADE3 15 l.21"
       },
       "maison": "Le prix est celui de l’Entreprise de même nature (ADE III, premier au troisième niveau d’une taverne) ; la durée du chantier, la Taille et l’effet sur la ville sont des valeurs d’adaptation."
     }
@@ -203,7 +203,7 @@
       "source": {
         "book": "archives-de-l-empire-3",
         "page": 17,
-        "note": "ADE3 13 l.15"
+        "note": "ADE3 13 l.9 ; ADE3 13 l.21"
       },
       "maison": "Le prix est celui de l’Entreprise de même nature (ADE III, premier au troisième niveau d’un temple) ; la durée du chantier, la Taille et l’effet sur la ville sont des valeurs d’adaptation."
     }
@@ -259,7 +259,7 @@
       "source": {
         "book": "archives-de-l-empire-3",
         "page": 13,
-        "note": "ADE3 11 l.15"
+        "note": "ADE3 11 l.9 ; ADE3 11 l.21"
       },
       "maison": "Le prix est celui de l’Entreprise de même nature (ADE III, premier et deuxième niveaux d’un atelier) ; la durée du chantier, la Taille et l’effet sur la ville sont des valeurs d’adaptation."
     }
@@ -616,7 +616,7 @@
       "source": {
         "book": "archives-de-l-empire-3",
         "page": 21,
-        "note": "ADE3 15 l.15"
+        "note": "ADE3 15 l.9 ; ADE3 15 l.21"
       },
       "maison": "Le prix est celui de l’Entreprise de même nature (ADE III, premier et deuxième niveaux d’une taverne) ; la durée du chantier, la Taille et l’effet sur la ville sont des valeurs d’adaptation."
     }
@@ -1070,7 +1070,7 @@
       },
       "hommes": {
         "poste": "garnison",
-        "nombre": 25
+        "count": 25
       },
       "source": {
         "book": "ennemi-dans-l-ombre",
@@ -1099,7 +1099,7 @@
       },
       "hommes": {
         "poste": "guet",
-        "nombre": 5
+        "count": 5
       },
       "source": {
         "book": "ennemi-dans-l-ombre",
@@ -11549,8 +11549,8 @@
     "icon": "scenario/puits",
     "source": {
       "book": "middenheim",
-      "page": 68,
-      "note": "MCLB 02 l.1155"
+      "page": 93,
+      "note": "MCLB 02 l.1937"
     },
     "construction": {
       "price": {
@@ -11573,8 +11573,8 @@
       },
       "source": {
         "book": "middenheim",
-        "page": 68,
-        "note": "MCLB 02 l.1155"
+        "page": 93,
+        "note": "MCLB 02 l.1937"
       },
       "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
     }
@@ -11756,7 +11756,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 19,
-      "note": "EDOC 06 l.21 ; ADE3 15 l.15"
+      "note": "EDOC 06 l.21 ; ADE3 15 l.25"
     },
     "construction": {
       "price": {
@@ -11774,7 +11774,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 19,
-        "note": "EDOC 06 l.21 ; ADE3 15 l.15"
+        "note": "EDOC 06 l.21 ; ADE3 15 l.25"
       },
       "maison": "Le prix est celui de l’Entreprise de même nature (ADE III, quatrième niveau d’une taverne) ; la durée du chantier, la Taille et l’effet sur la ville sont des valeurs d’adaptation."
     }

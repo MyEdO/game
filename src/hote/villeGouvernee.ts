@@ -164,8 +164,8 @@ function laVille({ ville: x }: Ville, geste: Geste): ServiceDuDomaine {
       ...(x.chantier ? [chantierDebout(x.chantier)] : []),
     ],
     comptes: [
-      { id: 'caisse', nom: t('ecran.gouverner.laCaisse'), valeur: argent(x.caisse) }, { id: 'entrees', nom: t('ecran.gouverner.impots'), valeur: `+${argent(x.recettes)}`, sous: t('ecran.lieuTenu.cetteSemaine') },
-      { id: 'sorties', nom: t('ecran.gouverner.gages'), valeur: `−${argent(x.gages)}`, sous: t('ecran.lieuTenu.cetteSemaine') },
+      { id: 'caisse', nom: t('ecran.gouverner.laCaisse'), valeur: argent(x.caisse) }, { id: 'entrees', nom: t('ecran.gouverner.impots'), valeur: `+${argent(x.recettes + Math.max(0, x.constructions))}`, sous: t('ecran.lieuTenu.cetteSemaine') },
+      { id: 'sorties', nom: t('ecran.gouverner.gages'), valeur: `−${argent(x.gages + Math.max(0, -x.constructions))}`, sous: t('ecran.lieuTenu.cetteSemaine') },
     ],
     feuille: {
       titre: regle?.nom ?? t('ecran.gouverner.service.ville'), sous: regle?.ouverte ? t('ecran.gouverner.auConseil') : enSuite([valeur, detail]),

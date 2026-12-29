@@ -58,7 +58,7 @@ import { compterLaBataille, meneurParmi } from '../lieutenants';
 import { connaitLesPrisonniers } from '../captifs';
 import { capturerLesVaincus, epargneAuxPertes, preneurDuCamp } from '../prisonniers';
 import { lignesDeLaSolde } from '../soldeDesTroupes';
-import { puissanceDesTravaux } from '../travauxDuLieu';
+import { puissanceDuLieu } from '../travauxDuLieu';
 import { battleOutcome, puissancesDeDepart } from '../../engine/massBattle';
 import type { IssueDeLaBataille } from '../../engine/massBattle';
 import type { SuiteDeBataille } from '../massBattleFlow';
@@ -338,7 +338,7 @@ const desordreDuComplice = (cat: Catalogue): number =>
 
 /** La Puissance de départ des deux camps de la rencontre `r` (`puissancesDeDepart`), le camp 0 en allié : la vue de leurs
  *  membres debout et de leurs hommes en nombre, et l'apport de leurs machines de guerre (`puissanceDesMachines`). À un
- *  siège (`campDuSiege`), les défenseurs comptent à leur poids derrière leurs murs (`poidsDerriereLesMurs`), arrondi à l'homme et pris dans leur ordre ; à un siège, le défenseur a l'apport des travaux du lieu (`puissanceDesTravaux`). Un complice de l'assaillant (`campAuComplice`) lui ouvre l'enceinte, ou désorganise une garde sans enceinte (`desordreDuComplice`). PUR. ADE II 08 l.24-34, l.304 ; MyEdO/game#7672 */
+ *  siège (`campDuSiege`), les défenseurs comptent à leur poids derrière leurs murs (`poidsDerriereLesMurs`), arrondi à l'homme et pris dans leur ordre ; à un siège, le défenseur a l'apport des travaux et des constructions du lieu (`puissanceDuLieu`). Un complice de l'assaillant (`campAuComplice`) lui ouvre l'enceinte, ou désorganise une garde sans enceinte (`desordreDuComplice`). PUR. ADE II 08 l.24-34, l.304 ; MyEdO/game#7672 */
 function puissancesDeLaRencontre(s: Jeu & Partial<CatalogueDeLaPartie>, r: Extract<RencontreDuTour, { camps: unknown }>): ReturnType<typeof puissancesDeDepart> {
   const cat = catalogueDu(s);
   const siege = campDuSiege(s, r);
@@ -352,9 +352,9 @@ function puissancesDeLaRencontre(s: Jeu & Partial<CatalogueDeLaPartie>, r: Extra
     ];
     return i === siege ? siennes : Array.from({ length: Math.round(siennes.length * poids) }, (_, n) => siennes[n % siennes.length]);
   });
-  const travaux = siege !== undefined && 'lieu' in r ? puissanceDesTravaux(s, r.lieu.lieu) : 0;
+  const defenses = siege !== undefined && 'lieu' in r ? puissanceDuLieu(s, r.lieu.lieu) : 0;
   const desordre = complice !== undefined && siege === undefined ? desordreDuComplice(cat) : 0;
-  const [allie, ennemi] = r.camps.map((camp, i) => puissanceDesMachines(machinesDesCompagnies(s, camp), hommes[i], siege === i, cat) + (siege === i ? 0 : travaux) + (complice === 1 - i ? desordre : 0));
+  const [allie, ennemi] = r.camps.map((camp, i) => puissanceDesMachines(machinesDesCompagnies(s, camp), hommes[i], siege === i, cat) + (siege === i ? 0 : defenses) + (complice === 1 - i ? desordre : 0));
   return puissancesDeDepart(vues[0], vues[1], cat, { allie, ennemi });
 }
 

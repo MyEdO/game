@@ -16,9 +16,9 @@ import { maisonSchema, sourceRefSchema } from './valeurs/source';
 const D_UNE_CONSTRUCTION = { raison: 'une forme de ce qu’un lieu bâtit : seules les sortes d’établissement (`lieux-services.json`) la composent', ticket: 6075 } as const;
 
 /** Les hommes que lève une construction, à pourvoir au poste. */
-const hommesLevesSchema = structureDuDomaine(nommerChamps(z.strictObject({ poste: posteDuLieuSchema, nombre: z.number().int().min(1) }), {
+const hommesLevesSchema = structureDuDomaine(nommerChamps(z.strictObject({ poste: posteDuLieuSchema, count: z.number().int().min(1) }), {
   poste: { label: 'Poste' },
-  nombre: { label: 'Hommes' },
+  count: { label: 'Hommes' },
 }), D_UNE_CONSTRUCTION);
 
 export const constructionSchema = structureDuDomaine(nommerChamps(z.strictObject({

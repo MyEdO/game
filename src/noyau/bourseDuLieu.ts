@@ -1,7 +1,7 @@
 /**
  * LA BOURSE D'UN LIEU (MyEdO/game#6075) : SEULE réponse à « qui paie, qui touche ici ». Une compagnie de la sienne, une ville gouvernée de sa caisse, et, sous la
  * règle optionnelle `regie-des-lieux`, une faction de son trésor (`EtatDeJeu.tresors`), que remplit ce que ses lieux rapportent. Sans cette règle, une faction est hors de la
- * partie : rien ne lui coûte, rien ne lui vient. EDOC 05 l.236-242 ; EERC 109 l.5-9 ; ADE II 08 l.56
+ * partie : rien ne lui coûte, rien ne lui vient. EDOC 05 l.236-242 ; ADE II 08 l.56
  */
 import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -19,7 +19,6 @@ import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import { conditionCtxDe, payerLesGages, refusDuMontant, toucherPourLaCompagnie } from './bourseFlow';
 import { effetsDesConstructions, laRegie } from './constructionsDuLieu';
-import { estEnferme } from './etatsDesLieux';
 import { compteLesSiens, factionDuTenant, tenantEnPersonne } from './garde';
 import { paysDuLieu } from './paysDuLieu';
 import { ecrireLaVille, gouvernementEnPlace, impotLeve, SEMAINES_D_AVANCE, villeDe } from './villes';
@@ -35,9 +34,9 @@ export const revenuDesConstructions = (s: EnJeu, place: MapPlace): number =>
   Math.round((effetsDesConstructions(s, place, 'revenu') * paysDuLieu(s, place.id).habitants) / 100);
 
 /** Ce que le lieu habité `place` rapporte par jour à qui le tient, en sous de cuivre, sous la règle : ses loyers, ses marchés et sa justice, à sa Taille et à sa Richesse en jeu
- *  (`revenu-du-lieu-sous`) ; et, où nul conseil ne les garde en caisse, son impôt et ce que font ses constructions. Rien tant qu'un siège l'enferme. PUR. Valeur maison. EDOC 05 l.236-242 */
+ *  (`revenu-du-lieu-sous`) ; et, où nul conseil ne les garde en caisse, son impôt et ce que font ses constructions. PUR. Valeur maison. EDOC 05 l.236-242 */
 export function revenuDuLieu(s: EnJeu, place: MapPlace, ctx: ConditionCtx = conditionCtxDe(s)): number {
-  if (!laRegie(s) || !place.habitants || estEnferme(s, place.id)) return 0;
+  if (!laRegie(s) || !place.habitants) return 0;
   const rentes = regle('revenu-du-lieu-sous', catalogueDu(s)) * (tailleDuLieu(place, ctx) ?? 0) * (richesseDuLieu(place, ctx) ?? 0);
   return Math.max(0, rentes + (gouvernementEnPlace(s, place) ? 0 : impotLeve(s, place.id, 'ordinaire', 1) + revenuDesConstructions(s, place)));
 }
@@ -46,7 +45,7 @@ export function revenuDuLieu(s: EnJeu, place: MapPlace, ctx: ConditionCtx = cond
 export const lieuxDeLaFaction = (s: EnJeu, faction: Id<'faction'>): MapPlace[] =>
   (s.worldMap?.places ?? []).filter((p) => factionDuTenant(s, p.id) === faction);
 
-/** Ce que tient au plus le trésor de la faction `faction` : `SEMAINES_D_AVANCE` semaines de ce que ses lieux rapportent, le reste allant à sa cour et à ses armées. PUR. EDOC 05 l.238 */
+/** Ce que tient au plus le trésor de la faction `faction` : `SEMAINES_D_AVANCE` semaines de ce que ses lieux rapportent en paix, le reste allant à sa cour et à ses armées. PUR. EDOC 05 l.238 */
 export function plafondDuTresor(s: EnJeu, faction: Id<'faction'>): number {
   const ctx = conditionCtxDe(s);
   return lieuxDeLaFaction(s, faction).reduce((n, p) => n + revenuDuLieu(s, p, ctx), 0) * joursParSemaine(catalogueDu(s)) * SEMAINES_D_AVANCE;

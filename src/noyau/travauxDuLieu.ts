@@ -4,7 +4,7 @@
  * siège, quel que soit son tenant. Une faction menacée y met sa milice. EERC 102 l.9-15 ; EERC 103 l.11-41 ; EERC 104 l.25
  */
 import type { Compagnie, Jeu } from './etat';
-import { enceinteDuLieu } from './constructionsDuLieu';
+import { effetsDesConstructions, enceinteDuLieu } from './constructionsDuLieu';
 import type { Get, Set } from './flowTypes';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -17,6 +17,7 @@ import { tenantDe } from '../engine/factions';
 import { jaugeDuCatalogue, jaugesDuPorteur, palierDeLaJauge } from '../engine/jauges';
 import { currentSeason } from '../engine/travelStages';
 import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 import { ecrireAuLieu } from './etatsDesLieux';
 import { chefDuPoste, ecrireLEffectif, ecrireLEquipe, gardeDuLieu, postesRefuses, rappelerLesEquipes } from './garde';
 import { constaterAuLieu, noterAuLieu } from './humeurDesLieux';
@@ -32,6 +33,10 @@ const journeesFaites = (s: Pick<Jeu, 'postesDesLieux'>, lieu: IdDeLieu, travail:
 /** Ce que ses travaux finis ajoutent à la Puissance de qui défend le lieu `lieu` à un siège. PUR. EERC 109 l.41-45 */
 export const puissanceDesTravaux = (s: Pick<Jeu, 'postesDesLieux'> & Partial<CatalogueDeLaPartie>, lieu: IdDeLieu): number =>
   collectionDuCatalogue('massBattleTravaux', catalogueDu(s)).reduce((n, travail) => (journeesFaites(s, lieu, travail) >= travail.journees ? n + travail.puissance : n), 0);
+
+/** Ce qu'ajoute à la Puissance de qui le défend le lieu `lieu` à un siège : ses travaux finis (`puissanceDesTravaux`) et ses constructions debout (`effetsDesConstructions`). PUR. MyEdO/game#6075 */
+export const puissanceDuLieu = (s: Pick<Jeu, 'postesDesLieux' | 'worldMap'> & Partial<CatalogueDeLaPartie>, lieu: IdDeLieu): number =>
+  puissanceDesTravaux(s, lieu) + effetsDesConstructions(s, garanti(placeById(s.worldMap!, lieu), lieu, 'lieu du siège'), 'puissance');
 
 /** Les travaux des lieux avancent des jours franchis depuis la minute `debut`, à la clôture d'un tour : chaque homme en armes de
  *  l'équipe y fait sa journée par jour, au plus `parJour` ; la milice au travail est une corvée des habitants (`constaterAuLieu`), et des soldats, un affront à leur chef (`constater`). Fini, le travail

@@ -64,11 +64,11 @@ function acheverLeChantier(get: Get, set: Set, lieu: IdDeLieu, sorte: SorteABati
   batirAuLieu(get, set, lieu, sorte.id);
   if (humeur) noterAuLieu(get, set, lieu, jaugeDuCatalogue(humeur.jauge.id, catalogueDu(get())), humeur.facteur.id);
   if (hommes) {
-    const { poste, nombre } = hommes;
+    const { poste, count } = hommes;
     const { effectif } = garanti(placeById(get().worldMap!, lieu), lieu, 'lieu du chantier');
     const profil = effectif?.[poste]?.[0] ?? get().postesDesLieux[lieu]?.manquants?.[poste]?.[0];
-    if (profil) ecrireLesManquants(get, set, lieu, (morts) => avecLesHommes(morts, { poste, id: profil.id }, nombre));
-    if (poste === 'guet') ecrireLaCarte(get, set, (carte) => ({ ...carte, places: carte.places.map((p) => (p.id === lieu && p.guet ? { ...p, guet: { ...p.guet, complet: p.guet.complet + nombre } } : p)) }));
+    if (profil) ecrireLesManquants(get, set, lieu, (morts) => avecLesHommes(morts, { poste, id: profil.id }, count));
+    if (poste === 'guet') ecrireLaCarte(get, set, (carte) => ({ ...carte, places: carte.places.map((p) => (p.id === lieu && p.guet ? { ...p, guet: { ...p.guet, complet: p.guet.complet + count } } : p)) }));
   }
   dire(get, lieu, sorte, 'finie');
 }

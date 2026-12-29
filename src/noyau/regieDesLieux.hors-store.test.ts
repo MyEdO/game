@@ -24,8 +24,9 @@ import { lireSave, snapshotSave } from './persistance/save';
 import { deliberationDe, gouvernementEnPlace } from './villes';
 import { marcheDuLieu, placeById, type MapPlace } from './worldMap';
 import type { Jeu } from './etat';
-import { A, B, jouerLesOps } from './tourDeCampagne.testkit';
+import { A, B, D, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
 import {
+  RESUMEES,
   auLieu,
   deJours,
   faits,
@@ -34,7 +35,9 @@ import {
   groupeDe,
   guet,
   milice,
+  noms,
   partie,
+  puissancesDeLAssaut,
   rouverte,
   rouverteAuLieu,
   sousLesFactionsDeTest,
@@ -65,7 +68,7 @@ describe('la garde d’un lieu se paie', () => {
     fermerApres(village(100_000, { champs: {} }), (o) => {
       tour(o);
       expect(chargeDuLieu(etat(o), lieu(o, A))).toBe(10 * PAR_HOMME);
-      expect(tresorDe(etat(o), GUILDE), 'plafonné à ce que rapportent des lieux qui ne rapportent rien').toBe(0);
+      expect(tresorDe(etat(o), GUILDE)).toBe(100_000 - 10 * PAR_HOMME);
     });
     fermerApres(village(50_000), (o) => {
       const plein = Math.min(50_000, plafondDuTresor(etat(o), GUILDE));
@@ -75,6 +78,15 @@ describe('la garde d’un lieu se paie', () => {
       expect(tresorDe(etat(o), GUILDE)).toBe(plein + parJour - 10 * PAR_HOMME - prixDeLaConstruction(sorte(bati.construction.id)));
       expect(etat(o).postesDesLieux[A]?.solde).toBeUndefined();
     });
+  });
+
+  it('un trésor plein ne grossit plus ; le lieu assiégé ne rapporte rien, et le trésor de sa faction reste entier', () => {
+    const plein = fermer1(village(0), (o) => plafondDuTresor(etat(o), GUILDE));
+    const apres = (tresor: number, enfermee: boolean) => fermer1(rouverte(village(tresor, { regles: { 'regie-des-lieux': true } }), () => (enfermee ? { postesDesLieux: { [A]: { vivres: { rations: 900, enfermee: true } } } as Jeu['postesDesLieux'] } : {}), JOUR), (o) => {
+      tour(o);
+      return tresorDe(etat(o), GUILDE) + faits(o, 'construction').reduce((n, f) => n + prixDeLaConstruction(sorte(f.construction.id)), 0);
+    });
+    expect([apres(2 * plein, false), apres(plein, false), apres(plein, true)]).toEqual([2 * plein, plein + plein / 64, plein]);
   });
 
   it('un trésor qui ne la couvre qu’à demi la paie à demi', () => {
@@ -159,6 +171,23 @@ describe('un lieu se bâtit', () => {
     });
   });
 
+  it('derrière une palissade bâtie, un mur ajoute sa Puissance ; des ailes ou un bélier ôtent leur poids aux murs. AA 10 l.98 ; ADE II 08 l.304', () => {
+    const debout = (...ids: string[]): Partial<MapPlace> => ({ services: ids.map((id) => ({ id, kind: { id }, ...(id === 'fortification' ? { niveau: 1 } : {}) })) as never });
+    const puissances = (batis: string[], assaillants: 'pied' | 'ailes' | 'belier' = 'pied') => {
+      const o = partie({ [D]: garnison(20) }, { sous: RESUMEES, regles: { 'regie-des-lieux': true }, lieux: { [D]: debout(...batis) } });
+      const ligue = poserSous(o, 'Ligue', noms(15, 'l'), D, LIGUE, undefined);
+      if (assaillants === 'belier') etat(o).ajouterLaPossession({ nature: 'engin', trappingId: 'belier-ade2', ownerId: 'l0', location: { kind: 'avec-son-proprietaire' }, items: [] });
+      const aile = (c: Jeu['compagnies'][number]) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: { ...m.heros, traits: [...m.heros.traits ?? [], { id: 'vol' as never }] } })) });
+      return puissancesDeLAssaut(assaillants === 'ailes' ? rouverte(o, (s) => ({ compagnies: s.compagnies.map((c) => (c.id === ligue ? aile(c) : c)) }), RESUMEES) : o, ligue);
+    };
+    const [palissade, mur, ailes, belier] = [puissances(['fortification']), puissances(['fortification', 'mur-d-enceinte']), puissances(['fortification'], 'ailes'), puissances(['fortification'], 'belier')];
+    expect(mur).toEqual([palissade[0], palissade[1] + 10]);
+    for (const [assaut, garde] of [ailes, belier]) {
+      expect(assaut).toBeGreaterThan(palissade[0]);
+      expect(garde).toBeLessThan(palissade[1]);
+    }
+  });
+
   it('chaque refus se dit : la règle éteinte, le lieu d’un autre, la bourse ; l’écran tait ce que le lieu ne peut porter', () => {
     fermerApres(seigneur(300, VILLAGE, {}), (o) => {
       expect(refusDeFaireBatir(etat(o), groupeDe(o), 'taverne')).toEqual({ motif: 'regleEteinte', regle: { id: 'regie-des-lieux' } });
@@ -223,6 +252,8 @@ describe('la partie sauvée', () => {
     });
   });
 });
+
+const fermer1 = <V>(o: PartieAuGroupe, f: (o: PartieAuGroupe) => V): V => fermer(o, () => f(o));
 
 function fermerApres(o: PartieAuGroupe, f: (o: PartieAuGroupe) => void): void {
   fermer(o, () => f(o));

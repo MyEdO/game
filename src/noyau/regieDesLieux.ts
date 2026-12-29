@@ -1,6 +1,6 @@
 /**
  * LA RÉGIE DES LIEUX (MyEdO/game#6075) : à la clôture d'un tour, sous la règle optionnelle `regie-des-lieux`, ce que chaque lieu rapporte à qui le tient, puis, sous `cout-de-la-guerre`,
- * la solde de sa garnison : entière, à demi, ou due à des hommes qui partent. ADE II 08 l.55-56 ; EDOC 05 l.236-242 ; EERC 109 l.5-9
+ * la solde de sa garnison : entière, à demi, ou due à des hommes qui partent. ADE II 08 l.55-56 ; EDOC 05 l.236-242
  */
 import type { Get, Set } from './flowTypes';
 import type { EtatDesPostes, Jeu } from './etat';
@@ -162,19 +162,22 @@ function solderLaGarnison(get: Get, set: Set, place: MapPlace, jours: number): B
   return undefined;
 }
 
-/** Ce que les lieux rapportent en `jours` jours à qui les tient : une faction le met à son trésor, réduit d'abord à ce qu'il garde (`plafondDuTresor`), une compagnie à sa bourse. */
+/** Ce que les lieux rapportent en `jours` jours à qui les tient, rien de ceux qu'un siège enferme : une faction le met à son trésor, qui n'y gagne rien au-delà de son plein (`plafondDuTresor`), une compagnie à sa bourse. */
 function toucherLesRevenus(get: Get, set: Set, jours: number): void {
   const s = get();
   const ctx = conditionCtxDe(s);
   const gains = new Map<Id<'faction'>, number>();
   for (const place of s.worldMap?.places ?? []) {
     const bourse = bourseDuSeigneur(s, place.id);
-    if (bourse === null) continue;
+    if (bourse === null || estEnferme(s, place.id)) continue;
     const gain = revenuDuLieu(s, place, ctx) * jours;
     if ('faction' in bourse) gains.set(bourse.faction, (gains.get(bourse.faction) ?? 0) + gain);
     else verser(get, set, bourse, gain, t('bourse.source.revenuDuLieu', { lieu: place.label }));
   }
-  for (const [faction, gain] of gains) ecrireLeTresor(set, faction, Math.min(tresorDe(s, faction), plafondDuTresor(s, faction)) + gain);
+  for (const [faction, gain] of gains) {
+    const tresor = tresorDe(s, faction);
+    ecrireLeTresor(set, faction, Math.max(tresor, Math.min(tresor, plafondDuTresor(s, faction)) + gain));
+  }
 }
 
 /** La régie des lieux à la clôture d'un tour parti à la minute `debut` : leurs revenus, puis la solde de leurs garnisons. Rend les Tests des héros qui retiennent la leur. */

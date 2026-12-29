@@ -11,6 +11,7 @@ import type { Combatant } from './engine/types';
 import { regionDeTest } from './engine/lieuDeTest.testkit';
 import { tenantDe } from './engine/factions';
 import { nombreDHommes, type PosteDuLieu } from './engine/effectifs';
+import { poserLObservateurDesJets } from './engine/tests';
 import { currentSeason, type Season } from './engine/travelStages';
 import { MINUTES_PER_DAY } from './engine/clock';
 import { fromBrass } from './engine/money';
@@ -157,6 +158,22 @@ export function tour(o: PartieAuGroupe, ...tiennent: string[]): void {
 export function donnerLAssaut(o: PartieAuGroupe, id: string): void {
   expect(ordonnerAuSiege(o, id, { verbe: 'assaillir' }).issue).toBe('appliquee');
   tour(o);
+}
+
+/** Les cibles des deux Tests de Puissance du premier Round de l'assaut que donne la compagnie `id` (`donnerLAssaut`), sans l'ordre de leurs camps ; `o` se ferme. ADE II 08 l.124 */
+export function puissancesDeLAssaut(o: PartieAuGroupe, id: string): number[] {
+  const cibles: number[] = [];
+  const precedent = poserLObservateurDesJets((jet, resultat, origine) => {
+    if ('puissance' in jet.teste) cibles.push(resultat.target);
+    precedent?.(jet, resultat, origine);
+  });
+  try {
+    donnerLAssaut(o, id);
+    return cibles.slice(0, 2);
+  } finally {
+    poserLObservateurDesJets(precedent);
+    o.partie.fermer();
+  }
 }
 
 export const noms = (n: number, prefixe: string) => Array.from({ length: n }, (_, i) => `${prefixe}${i}`);
