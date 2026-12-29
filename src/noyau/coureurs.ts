@@ -3,7 +3,6 @@
  * dénouement que joue la règle de l'édition, par sa Distance (`pursuitFlow.ts`) ou par ses Obstacles
  * (`poursuiteParObstacles.ts`) ou par la position de chacun (`poursuiteComplexe.ts`). LDB 15 l.88-108 ; CRB 032 l.79-126 ; MyEdO/game#7389
  */
-import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs/poursuite';
 import { catalogueDu } from '../engine/catalogueDu';
 import { cadenceAuto } from '../engine/cadence';
@@ -35,7 +34,7 @@ import { laBeteHorsRencontre } from './monde/spawn';
 import { mountOf } from './mount';
 import type { BatchParticipant } from './pendings/cascade';
 import type { Cloture } from './pendings/cloture';
-import { rollStep } from './rollSeam';
+import { rangeeDuPorteur } from './rollSeam';
 import type { SequenceDef } from './sequenceContract';
 import { jetSurfaced } from './sieges';
 
@@ -129,21 +128,20 @@ export const drDePoursuite = (s: JeuLu, h: Combatant, role: RoleDansLaPoursuite,
 export const mouvementDeCourse = (s: JeuLu, h: Combatant, role: RoleDansLaPoursuite, skill: string): number =>
   (mouvementDuVehicule(s, h, skill) ?? effectiveMovement(monture(s, h, skill) ?? h, catalogueDu(s))) + apportsDe(s, h, role, skill).mouvement;
 
-/** La rangée du Test de Mouvement de `h`, celui de `propre` sinon de sa Compétence de Mouvement, ses Talents comptés au
+/** `h` dans la course : la mêlée qu'il a quittée ne l'empêche pas d'y tenter ses Tests. LDB 15 l.88 */
+export const alaCourse = (h: Combatant): Combatant => ({ ...h, outOfRencontre: false });
+
+/** La rangée du Test de Mouvement de `h`, au choix parmi `voies`, sinon de sa Compétence de Mouvement, ses Talents comptés au
  *  DR, avec ce que la manche y ajoute (`enPlus`). Le coureur qu'un siège tient (`jetSurfaced`) la joue ; tout autre, et chacun en cadence automatique, naît avec son
  *  résultat. LDB 15 l.92 ; CRB 032 l.81 */
 export function rangeeDeCourse(s: JeuLu, h: Combatant, role: RoleDansLaPoursuite, skill: string,
-  { propre, difficulty = DIFFICULTE_DE_LA_COURSE, enPlus = [] }: { propre?: TestDesigne; difficulty?: Difficulty; enPlus?: LigneDeDR[] } = {},
+  { voies = [{ skill: { id: mouvementPar(s, h, skill) } }], difficulty = DIFFICULTE_DE_LA_COURSE, enPlus = [] }: { voies?: readonly TestDesigne[]; difficulty?: Difficulty; enPlus?: LigneDeDR[] } = {},
 ): BatchParticipant {
   const cat = catalogueDu(s);
-  const teste: TestDesigne = propre ?? { skill: { id: mouvementPar(s, h, skill) } };
   const surLeDR = [...drDePoursuite(s, h, role, skill), ...enPlus];
-  const row: BatchParticipant = {
-    id: h.id, label: testSkillLabel(teste, cat), teste, difficulty, result: null, interactive: true,
-    ...rollStep({ actor: h, test: teste, difficulty, ...(surLeDR.length ? { surLeDR } : {}) }, cat),
-  };
+  const row = garanti(rangeeDuPorteur({ actor: alaCourse(h), voies: voies.map((test) => ({ test })), ligne: { surLeDR: () => surLeDR } }, difficulty, cat), h.id, 'rangée du coureur');
   if (!cadenceAuto() && jetSurfaced(s, h)) return row;
-  return { ...row, interactive: false, result: rangeeJetee(row, undefined, cat) };
+  return { ...row, interactive: false, result: row.result ?? rangeeJetee(row, undefined, cat) };
 }
 
 /** Un coureur dans la course : qui il est, son porteur s'il en a un, et son Mouvement. */

@@ -128,7 +128,7 @@
 /* une bande de Tests au large (`bande`, `tour.ts`) : ses lanceurs et ses lignes défilent sous sa tête */
 #verdict.tests{text-align:left;padding:0 6px}
 #verdict.tests .tete{display:flex;align-items:baseline;gap:12px}
-#verdict.tests table{margin-top:4px}
+#verdict.tests :is(table,div.libelle-valeur){margin-top:4px}
 #verdict.tests .lanceurs{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px;margin-top:6px}
 #verdict.tests .lanceurs.divers{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
 #verdict.tests .lanceur{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 6px;border:1px solid rgba(60,40,20,.35);border-radius:3px;background:none;color:var(--encre);font:inherit;text-align:left}

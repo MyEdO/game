@@ -90,9 +90,10 @@ export function fenetreDeScene({ zones: z, rencontre, gravure = rencontre && RUE
   const [titres, etape, corps, reglages, gestes] = [z['fenetre.titre'] ?? [], z['fenetre.etape'] ?? [], z['fenetre.corps'] ?? [], z['fenetre.reglages'] ?? [], z['fenetre.gestes'] ?? []];
   const intitule = titres.map((l) => l.texte).join(' '), question = estUneQuestion(titres);
   const heros = z['groupe.heros'] ?? [];
-  const questions = [...heros.flatMap((h) => questionsDe(h.elements, h.nom)), ...questionsDe([...corps, ...reglages, ...gestes])];
-  // En bande, chacun met sa Chance à sa ligne, et un seul bouton lance tous les dés.
-  const bande = rangeesDeLaBande(z), tousLesDes = bande.length > 0 && gestes.some((e) => e.id === `${LANCER_LE_JET}@cascadeEnBande*`);
+  // En bande, chacun met sa Chance et choisit son Test à sa ligne, et un seul bouton lance tous les dés.
+  const bande = rangeesDeLaBande(z);
+  const questions = [...heros.flatMap((h) => questionsDe(h.elements, h.nom)), ...questionsDe([...corps, ...reglages.filter((e) => !deLaRangee(e, bande)), ...gestes])];
+  const tousLesDes = bande.length > 0 && gestes.some((e) => e.id === `${LANCER_LE_JET}@cascadeEnBande*`);
   const boutons = [...heros.flatMap((h) => h.elements), ...gestes].filter((e): e is Bouton => e.type === 'bouton' && !('fiche' in e.jeu)
     && !deLaRangee(e, bande) && !(tousLesDes && e.id === `${LANCER_LE_JET}@cascadeEnBande`));
   const lance = auJet(z), placee = lance || corps.some(estPlace), dansLeCorps = placee ? [] : corps;

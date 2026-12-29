@@ -47,9 +47,9 @@ export function candidatsDuGroupe<V extends VoieDuTest = VoieDuTest>(
     const v = typeof voies === 'function' ? voies(actor) : voies;
     return sontDesVoies(v) ? v : [{ test: v } as V];
   };
-  const valeurSeule = (c: Combatant, test: SujetDuJet): number => (c === opts.impose ? opts.valeurEtrangere : undefined) ?? testValue(c, { ...test, contexte: opts.contexte, menace: opts.menace }, opts.sense, cat) + (opts.extraMod?.(c) ?? 0);
+  const valeurSeule = (c: Combatant, { test, valeur }: V): number => (c === opts.impose ? valeur : undefined) ?? testValue(c, { ...test, contexte: opts.contexte, menace: opts.menace }, opts.sense, cat) + (opts.extraMod?.(c) ?? 0);
   const chance = (c: Combatant, v: V): number => {
-    const valeur = valeurSeule(c, v.test) + (v.surLaCible ?? []).reduce((n, l) => n + l.value, 0);
+    const valeur = valeurSeule(c, v) + (v.surLaCible ?? []).reduce((n, l) => n + l.value, 0);
     return valeur + gainDuSolde(c, v, valeur, opts, cat);
   };
   const candidats = (opts.impose ? [opts.impose] : membres).flatMap((actor): CandidatDuGroupe<V>[] => {
@@ -57,7 +57,7 @@ export function candidatsDuGroupe<V extends VoieDuTest = VoieDuTest>(
     const voie = maxBy(liste.filter((v) => actor === opts.impose || (opts.tenter ? !isOutOfAction(actor, cat) && opts.tenter(actor) : peutTenter(actor, { ...v.test, contexte: opts.contexte }, cat))), (v) => chance(actor, v))?.item;
     if (!voie) return [];
     const rang = liste.indexOf(voie);
-    const valeur = valeurSeule(actor, voie.test);
+    const valeur = valeurSeule(actor, voie);
     const eligible = opts.eligible;
     const { test } = voie;
     // ADE3 71 l.11 ; ADE3 11 l.21
@@ -65,7 +65,7 @@ export function candidatsDuGroupe<V extends VoieDuTest = VoieDuTest>(
     const eligibles = opts.sansSoutien ? [] : [
       ...(opts.dresses ?? []).map((id) => ({ id, valeur: 0 })),
       ...aidantsEligibles(opts.soutiens?.(actor, test) ?? membres, actor, test, eligible && ((c) => eligible(c, actor, test)), cat)
-        .map((c) => ({ id: c.id, valeur: assiste(actor, c, test) ? valeur : valeurSeule(c, listeDe(c)[rang].test) })),
+        .map((c) => ({ id: c.id, valeur: assiste(actor, c, test) ? valeur : valeurSeule(c, listeDe(c)[rang]) })),
       ...horsDesMembres.map((id) => ({ id, valeur })),
     ];
     // LDB 12 l.189

@@ -35,13 +35,14 @@ export const testeursDe = (z: Zones): Testeur[] => [
 export const courantDe = (ts: readonly Testeur[]): Testeur | undefined => ts.find((t) => t.gestes.some((e) => e.type === 'bouton' && e.focus)) ?? ts.find((t) => t.gestes.some((e) => e.type !== 'bouton' || e.refus === null)) ?? ts.find((t) => t.jet.resultat === null) ?? ts[ts.length - 1];
 
 /** La bande des Tests de `ts` au large de la fenêtre, celui de `t` en lumière : le Test qu'ils passent, une case par
- *  testeur, ce qu'il joue et ce qu'il décide. */
-function bandeDesTests(t: Testeur, ts: readonly Testeur[], corps: Corps, phrase: string): Entite {
+ *  testeur, les Tests entre lesquels on y choisit (`choix`), ce qu'il joue et ce qu'il décide. */
+function bandeDesTests(t: Testeur, ts: readonly Testeur[], corps: Corps, phrase: string, choix: readonly Choix[]): Entite {
   const libelles = [...new Set(ts.map((x) => x.jet.libelle))], enjeux = t.jet.poste?.enjeux ?? [];
   const sous = ts.some((x) => x.jet.poste) ? MOTS.posteApresPoste : libelles.length === 1 ? libelles[0] : '';
   return { type: 'entite', id: 'bande', ton: 'neutre', nom: texteDe(corps, 'sorte') || MOTS.chacun, elements: [
     ...(sous ? [ligneDit('sous', sous)] : []),
     ...ts.map((x, k): Entite => ({ type: 'entite', id: `testeur/${k}`, ton: x === t ? 'alerte' : 'neutre', nom: x.jet.qui, elements: [x.jet, ...(x.h?.elements ?? []).filter((e) => e.type === 'bouton' && 'fiche' in e.jeu)] })),
+    ...choix,
     ...(enjeux.length ? enjeuxDuTest(enjeux) : phrase ? [ligneDit('phrase', phrase)] : []),
     ...corps.filter((e) => e.id.startsWith('consequence/')),
   ] };
@@ -68,18 +69,20 @@ export function fenetreDuTest(t: Testeur, ts: readonly Testeur[], z: Zones, arre
   const { titre, question } = nommerLeTest([arret?.nomme ? '' : textesDe(z['fenetre.etape']), enBande ? textesDe(z['fenetre.titre']) : '', jet.libelle]);
   const phrase = [question, arret?.nomme ? '' : ['voyage/enjeu', 'cascade/enjeu', 'phrase'].map((id) => texteDe(corps, id)).find(Boolean) ?? '', enBande ? '' : jet.chances?.dit ?? ''].filter(Boolean).join(' · ');
   const sur = arret ? [arret.titre, arret.jour].filter(Boolean).join(' · ') : '';
+  const reglages = z['fenetre.reglages'] ?? [], gestes = t.gestes.filter((e) => e.type !== 'choix');
+  const choix = [...choixDe(t.gestes), ...ts.flatMap((x) => choixDe(reglages).filter((c) => x.jet.combattant && c.id.endsWith(`/${x.jet.combattant}`)).map((c) => ({ ...c, libelle: `${x.jet.qui} · ${c.libelle}` })))];
   const suivants = (z['fenetre.gestes'] ?? []).map((g) => (enBande && g.type === 'bouton' && g.id === 'jetLancer@cascade*' ? { ...g, libelle: MOTS.suite, detail: MOTS.suiteDetail } : g));
   return fenetreDeCombat({
     'fenetre.titre': [ligneDit('titre', titre)],
-    'fenetre.corps': enBande ? [{ ...jet, id: 'jet' }, bandeDesTests(t, ts, corps, phrase)] : [
+    'fenetre.corps': enBande ? [{ ...jet, id: 'jet' }, bandeDesTests(t, ts, corps, phrase, choix)] : [
       { ...jet, id: 'jet' },
       ...(sur ? [ligneDit('sujet', sur)] : []),
       ...(phrase && !enjeux.length ? [ligneDit(jet.verdict === null ? 'phrase' : 'issue', phrase)] : []),
       ...(enjeux.length ? [{ type: 'entite' as const, id: 'enjeu', ton: 'neutre' as const, nom: '', elements: enjeuxDuTest(enjeux) }] : []),
       ...corps.filter((e) => e.id === 'sorte' || e.id.startsWith('consequence/')),
     ],
-    'fenetre.reglages': z['fenetre.reglages'] ?? [],
-    'fenetre.gestes': [...t.gestes, ...suivants],
+    'fenetre.reglages': enBande ? reglages.filter((e) => !choix.some((c) => c.id === e.id)) : [...reglages, ...choixDe(t.gestes)],
+    'fenetre.gestes': [...gestes, ...suivants],
   }, d);
 }
 

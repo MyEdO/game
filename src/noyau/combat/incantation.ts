@@ -1,5 +1,6 @@
 import { nomDe } from '../../engine/nom';
 import { maxBy } from '../../engine/pick';
+import type { OptionsDuGroupe } from '../../engine/skills';
 import type { Jeu, BattleState } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { IncantationEnCours, DeclarationDeContreSort, RituelEnCours, IncantationDue } from '../pendings/incantation';
@@ -193,6 +194,8 @@ import {
   openSequence,
   tableStep,
   testeurDOffice,
+  testeurPrevu,
+  type CampSansSiege,
   candidatsDuTest,
   composerLeJet,
   avecLaLigneDe,
@@ -380,8 +383,8 @@ function groupeDeLIncantation(s: Jeu, lanceur: Combatant, sort: SpellLike, cat: 
   const assistants = !info.sansTest && knowsCastingSkill(lanceur, info.skill, cat) ? assistantsLibres(s, lanceur, test) : [];
   if (!assistants.length) return null;
   return candidatsDuTest({
-    membres: [lanceur], impose: lanceur, soutiens: () => assistants, valeurEtrangere: castingValue(lanceur, info, cat),
-  }, test, { difficulty: info.difficulty ?? DIFFICULTE_PAR_DEFAUT }, cat);
+    membres: [lanceur], impose: lanceur, soutiens: () => assistants,
+  }, [{ test, valeur: castingValue(lanceur, info, cat) }], { difficulty: info.difficulty ?? DIFFICULTE_PAR_DEFAUT }, cat);
 }
 
 /** Le Soutien de l'Incantation de `sort` par `lanceur` : celui du lancement en attente, sinon celui qui lui serait proposé
@@ -673,16 +676,24 @@ export type LigneDuContreSort = Pick<LigneDuGroupe, 'domaine' | 'surLeDR'>;
 /** Ce que chaque contre-lanceur teste (`voieDuContreSort`, ou `RESISTANCE_A_LA_MAGIE` seule). */
 export type VoieDeDissipation = (c: Combatant) => SujetContextualise;
 
-/** Le contre-lanceur qui contre seul parmi `membres`, qu'aucun siège ne tient : le proposé de la porte du Test de groupe.
- *  LDB 12 l.189 */
-export function contreLanceurDOffice(membres: readonly Combatant[], cat: Catalogue): Combatant | undefined {
+/** Le Test que jette qui contre seul : sa voie, ce que sa valeur fond et qui le peut. LDB 46 l.125, l.156 */
+function testDuContreSort(cat: Catalogue): [OptionsDuGroupe, VoieDeDissipation] {
   const voie: VoieDeDissipation = (c) => voieDuContreSort(c, cat);
   const lignes = lignesDuContreSort(cat, voie);
-  return testeurDOffice({
-    membres,
-    extraMod: (c) => lignes(c).reduce((n, l) => n + l.value, 0),
-    tenter: (c) => peutDissiper(c, cat),
-  }, voie, 'sansSiege', cat)?.actor;
+  return [{ extraMod: (c) => lignes(c).reduce((n, l) => n + l.value, 0), tenter: (c) => peutDissiper(c, cat) }, voie];
+}
+
+/** Celui des `membres` qui contrerait seul, tel que l'IA l'attend. LDB 12 l.189 */
+export function contreLanceurPrevu(membres: readonly Combatant[], cat: Catalogue): Combatant | undefined {
+  const [options, voie] = testDuContreSort(cat);
+  const prevu = testeurPrevu({ membres, ...options }, voie, cat);
+  return membres.find((c) => c.id === prevu?.id);
+}
+
+/** Celui du camp sans siège `membres` qui contre seul. LDB 12 l.189 */
+export function contreLanceurDOffice(membres: CampSansSiege, cat: Catalogue): Combatant | undefined {
+  const [options, voie] = testDuContreSort(cat);
+  return testeurDOffice({ membres, ...options }, voie, cat);
 }
 
 /** La chance que `contreur`, contre seul, laisse aboutir une incantation réussie de `spell` (`CastTestModsContext.passeLeContreSort`),
@@ -1561,10 +1572,9 @@ export function etapeDeFocalisation(get: Get, lanceur: Combatant, sort: SpellDat
   const contrecoups = castPenaltyLine(lanceur, 'focalisation', undefined, cat, skill.spec);
   return monoStep({
     id, kind: FOCALISATION_KIND, label: dataLabel(spell.label), difficulty: 'intermediaire',
-    test: { skill, characteristic: castingCharKey(lanceur, { skill }, cat) },
+    test: [{ test: { skill, characteristic: castingCharKey(lanceur, { skill }, cat) }, valeur: focalisationValue(lanceur, skill, cat) }],
     groupe: {
-      membres: [lanceur], impose: lanceur,
-      valeurEtrangere: focalisationValue(lanceur, skill, cat), dansLaValeur: () => (contrecoups ? [contrecoups] : []),
+      membres: [lanceur], impose: lanceur, dansLaValeur: () => (contrecoups ? [contrecoups] : []),
       soutiens: (jeteur, sujet) => assistantsLibres(s, jeteur, sujet),
     },
     ligne: { ...(sources.length ? { sources: () => sources } : {}), surLaCible: mods, surLeDR: () => lignesDuTestDeMagie(lanceur, 'focalisation', 'toujours', ctx, cat) },

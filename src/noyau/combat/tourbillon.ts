@@ -33,7 +33,7 @@ import { terrainsElectifs } from '../monde/terrain';
 import { shipOfCrew } from '../monde/shipPostes';
 import { zoneCovers, type BattleZone } from '../monde/zones';
 import { drPlatsDEquipage, navigationDuNavire } from '../shipCrew';
-import { bestHelmsman, shipManeuverParams } from '../shipManeuver';
+import { aLaBarre, shipManeuverParams } from '../shipManeuver';
 import { idDansLaSequence, jouerLaSequence, monoStep } from '../rollSeam';
 import { inBattleId } from '../monde/combatants';
 import { changerLaZone } from './vortex';
@@ -94,16 +94,10 @@ function subirLeTourbillon(get: Get, set: SetFn, zone: ZoneTourbillon, hull: Com
     journaliser(get, set, damageHull(hull, w.ic, { label: w.label, idNeuf: get().forgerUnId }), 'degats', { actorId: hull.id });
     retenir(get, set, zone.id, hull.id, zone.retenus?.[hull.id] ?? 0);
   }
-  const { catalogue: cat, battle, travelPlan } = get();
+  const { catalogue: cat, travelPlan } = get();
   const skill = navigationDuNavire(get, hull);
-  const barreur = bestHelmsman((hull.crewIds ?? []).flatMap((id) => inBattleId(battle, id) ?? []), skill, cat);
   const kind = centre ? EVASION : MANOEUVRE;
   const meta = { hullId: hull.id, zoneId: zone.id };
-  if (!barreur) {
-    journaliser(get, set, [entreeDeRefus(refusPersonneNePeutTenter({ skill }))], 'deplacement', { actorId: hull.id });
-    denouer(get, set, kind, meta, { ...ECHEC_SANS_JET, isDouble: false });
-    return;
-  }
   const difficulty = centre ? w.evasion.difficulty : 'intermediaire';
   const p = shipManeuverParams(hull, voieEnVigueur(hull, travelPlan, cat), cat);
   const surLeDR: LigneDeDR[] = [
@@ -113,9 +107,11 @@ function subirLeTourbillon(get: Get, set: SetFn, zone: ZoneTourbillon, hull: Com
   const icon = 'voyage/navire-a-voile', label = t(centre ? 'step.tourbillon.evasion' : 'step.tourbillon.manoeuvre', { navire: nomDe(hull) });
   const etape = monoStep({
     id: idDansLaSequence(get, `${kind}-${hull.id}`, 'combat'), kind, icon, label,
-    actor: barreur, ligne: { test: { skill }, surLeDR }, difficulty, contexte: 'perilDesEaux', stake: stakeRef('combat', kind, undefined, cat), ...(centre ? { extendedDrTarget: w.evasion.drCible } : {}), meta,
+    groupe: aLaBarre(get(), hull), test: { skill }, ligne: { surLeDR: () => surLeDR }, difficulty, contexte: 'perilDesEaux', stake: stakeRef('combat', kind, undefined, cat), ...(centre ? { extendedDrTarget: w.evasion.drCible } : {}), meta,
   }, cat);
-  if (etape) jouerLaSequence(get, set, { title: label, icon, purpose: 'combat', steps: [etape] });
+  if (etape) return void jouerLaSequence(get, set, { title: label, icon, purpose: 'combat', steps: [etape] });
+  journaliser(get, set, [entreeDeRefus(refusPersonneNePeutTenter({ skill }))], 'deplacement', { actorId: hull.id });
+  denouer(get, set, kind, meta, { ...ECHEC_SANS_JET, isDouble: false });
 }
 
 /** Le tourbillon `zoneId` retient `hullId` à `cumul` DR de son Évasion ; `undefined` : il le lâche. */

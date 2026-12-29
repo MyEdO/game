@@ -285,7 +285,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
       const p = get().pendingCascade!;
       const orientation = p.participants[p.cursor];
       expect(orientation.kind).toBe('equipage-orientation');
-      expect(orientation.participants!.map((part) => [part.roleId, part.essential])).toEqual([['vigie', false], ['navigateur', true]]);
+      expect(orientation.participants!.map((part) => [part.roleId, !!part.essential])).toEqual([['vigie', false], ['navigateur', true]]);
       avanceEtapeCascade(get, () => 29);
       const [compteRendu] = reperesDe(get().journal);
       expect(compteRendu).toBeDefined();
@@ -448,37 +448,39 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     expect(membresHorsDifficulte(jour.signal!, difficulte)).toEqual([]); // MDG 14 l.13
   });
 
-  /** Signal repéré (applier de l'étape) puis Orientation du jour, sur le voyage en cours vers le port B. */
-  function signalRepereEtOrientation(signal: SignalDuPort, savoirOceans = true) {
+  /** Signal repéré (applier de l'étape) puis Orientation du jour, sur le voyage en cours vers le port B : le
+   *  navigateur, au `savoirDuNavigateur`, sait moins des Océans que la vigie. */
+  function signalRepereEtOrientation(signal: SignalDuPort, savoirDuNavigateur = 5) {
     premierJourDeMer(1, signal);
-    const [vigie, timonier] = get().party;
-    const navigateur = { ...vigie, skills: [{ id: 'orientation', characteristic: 'intelligence', advances: 20 }, ...(savoirOceans ? [{ id: 'savoir', spec: 'oceans', characteristic: 'intelligence', advances: 40 }] : [])] } as Combatant;
-    set({ party: [navigateur, timonier] });
-    const etape = (kind: GenreDeCascade, sl: number): CascadeStep => ({ id: kind, kind, label: fixtureText(kind), result: { roll: 0, target: 0, sl: drFixe(sl), success: verdictFixe(sl >= 1) } });
+    const [a, b] = get().party;
+    const savant = (h: Combatant, advances: number): Combatant => ({ ...h, skills: [{ id: 'orientation', characteristic: 'intelligence', advances }, ...(advances ? [{ id: 'savoir', spec: 'oceans', characteristic: 'intelligence', advances }] : [])] } as Combatant);
+    const vigie = savant(a, 40), navigateur = savant(b, savoirDuNavigateur);
+    set({ party: [vigie, navigateur] });
+    const etape = (kind: GenreDeCascade, sl: number, participants?: CascadeStep['participants']): CascadeStep =>
+      ({ id: kind, kind, label: fixtureText(kind), result: { roll: 0, target: 0, sl: drFixe(sl), success: verdictFixe(sl >= 1) }, ...(participants ? { participants } : {}) });
     applierDe('equipage-phare')!(get, set, etape('equipage-phare', 1), undefined, { steps: [], index: 0 });
-    const lighthouseDR = get().travelPlan!.sea!.lighthouseDR;
-    const sortie = applierDe('equipage-orientation')!(get, set, etape('equipage-orientation', 0), undefined, { steps: [], index: 0 });
-    return { lighthouseDR, savoir: savoirOceansBonus(navigateur, get().catalogue), orientation: reperesDe(sortie?.applique ?? []) };
+    const rangees = [{ id: vigie.id, roleId: 'vigie' }, { id: navigateur.id, roleId: 'navigateur', essential: true }] as CascadeStep['participants'];
+    const sortie = applierDe('equipage-orientation')!(get, set, etape('equipage-orientation', 0, rangees), undefined, { steps: [], index: 0 });
+    return { savoirDe: (h: Combatant) => savoirOceansBonus(h, get().catalogue), vigie, navigateur, orientation: reperesDe(sortie?.applique ?? []) };
   }
 
   it('clocher repéré : Orientation à +2 DR forfaitaires, quel que soit Savoir (Océans) (MDG 13 l.351)', () => {
-    const { lighthouseDR, savoir, orientation } = signalRepereEtOrientation('clocher');
-    expect(savoir).toBeGreaterThan(2);
-    expect(lighthouseDR).toBe(2);
+    const { savoirDe, navigateur, orientation } = signalRepereEtOrientation('clocher');
+    expect(savoirDe(navigateur)).toBeGreaterThan(2);
     expect(orientation).toEqual([{ nature: 'reperes', dr: 2, phare: { signal: 'clocher', dr: 2 }, repere: expect.any(String) }]);
   });
 
-  it('phare repéré : Orientation au premier chiffre de Savoir (Océans) (MDG 13 l.335)', () => {
-    const { lighthouseDR, savoir, orientation } = signalRepereEtOrientation('phare');
-    expect(savoir).toBeGreaterThan(2);
-    expect(lighthouseDR).toBe(savoir);
-    expect(orientation).toEqual([{ nature: 'reperes', dr: savoir, phare: { signal: 'phare', dr: savoir }, repere: expect.any(String) }]);
+  it('phare repéré : Orientation au premier chiffre du Savoir (Océans) du navigateur, pas du plus savant du bord (MDG 13 l.335)', () => {
+    const { savoirDe, vigie, navigateur, orientation } = signalRepereEtOrientation('phare');
+    const dr = savoirDe(navigateur);
+    expect(dr).toBeGreaterThan(2);
+    expect(savoirDe(vigie)).toBeGreaterThan(dr);
+    expect(orientation).toEqual([{ nature: 'reperes', dr, phare: { signal: 'phare', dr }, repere: expect.any(String) }]);
   });
 
   it('phare repéré par un navigateur SANS Savoir (Océans) : aucun bonus d’Orientation (MDG 13 l.335)', () => {
-    const { lighthouseDR, savoir, orientation } = signalRepereEtOrientation('phare', false);
-    expect(savoir).toBe(0);
-    expect(lighthouseDR).toBe(0);
+    const { savoirDe, navigateur, orientation } = signalRepereEtOrientation('phare', 0);
+    expect(savoirDe(navigateur)).toBe(0);
     expect(orientation, 'sans bonus, aucun signal n’est dit').toEqual([{ nature: 'reperes', dr: 0, repere: expect.any(String) }]);
   });
 

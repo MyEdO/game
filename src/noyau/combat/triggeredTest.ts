@@ -195,6 +195,7 @@ import {
   quantityStep,
   pushChoice,
   pousseSi,
+  groupeDUnSeul,
   type BandLigne,
 } from '../rollSeam';
 import { choixDeploye, choixDu, coutChiffre, offreDesOptions, optionPrise, optionsOuvertes, ouiOuNon, type NoeudDeChoix } from '../noeudDeChoix';
@@ -531,7 +532,7 @@ type WhenHolds = NonNullable<RollLineSpec['whenHolds']>;
  *  que la porte du Test de groupe compose (`candidatsDuTest`). CRB 040 l.5 ; VDM 06 l.403 */
 function jetAuxVoies(c: Combatant, ft: FlowTest, cc: ConditionCtx, whenHolds: WhenHolds, battle: BattleState | null, cat: Catalogue, monture?: Combatant) {
   return {
-    groupe: monture ? { membres: [c, monture], sansSoutien: true as const } : { membres: [c], impose: c, sansSoutien: true as const },
+    groupe: monture ? { membres: [c, monture], sansSoutien: true as const } : groupeDUnSeul(c),
     test: voiesDuTestDeFlux(ft, []).map((voie) => {
       const test = { ...ft, ...voie };
       return { test, difficulty: () => resoudreFlowTest(test, { cc, sujet: c, catalogue: cat }).difficulty, surLaCible: elanDuTestDeCombat(c, test, cat) };

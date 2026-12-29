@@ -154,7 +154,7 @@ export function pousserLEpreuve(set: SetFn, caster: Combatant, option: OptionDuL
   const { sujet: test, difficulty } = decisionDuLanceur(caster, garanti(option.epreuve, option.cle, 'Test de l’option').test, cat);
   pushMono(set, {
     id: `epreuveDOption-${caster.id}`, kind: 'epreuveDOption', label: dataLabel(option.label), groupe: { membres: [caster] },
-    test: [{ test, difficulty: () => difficulty }], difficulty, stake: stakeRef('flux', 'epreuve-d-option-test', undefined, cat),
+    test: [{ test, difficulty }], difficulty, stake: stakeRef('flux', 'epreuve-d-option-test', undefined, cat),
     meta: { source: { kind: 'sort', id: sort.id }, optionDuSort: option.cle },
   }, cat);
 }

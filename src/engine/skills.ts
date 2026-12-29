@@ -797,8 +797,6 @@ export interface OptionsDuGroupe {
   eligible?: (aidant: Combatant, jeteur: Combatant, sujet: SujetDuJet) => boolean;
   sansSoutien?: boolean;
   extraMod?: (c: Combatant) => number;
-  /** La valeur seule de l'imposé, d'une autre formule que `testValue` (`focalisationValue`) ; `extraMod` n'y entre pas. */
-  valeurEtrangere?: number;
   sense?: PairedSense;
   /** Le seul jeteur, que le geste ou la donnée impose (Test subi, LDB 16 l.74) : il n'a pas à pouvoir tenter. */
   impose?: Combatant;
@@ -818,12 +816,14 @@ export interface OptionsDuGroupe {
   sources?: (c: Combatant) => readonly LigneDeSource[];
 }
 
-/** Une voie d'un Test au choix : le Test, la Difficulté qui lui est propre pour chaque jeteur (sans elle, celle de tout le
+/** Une voie d'un Test au choix : le Test, la valeur qu'y a l'imposé d'une autre formule que `testValue` (`focalisationValue`,
+ *  l'arme visée), où `extraMod` n'entre pas, la Difficulté qui lui est propre pour chaque jeteur (sans elle, celle de tout le
  *  Test), les modificateurs qu'il pose sur la cible, ses lignes de DR pour chaque jeteur, et ses propres sources
  *  d'Avantage. CRB 040 l.5 ; CRB 032 l.114 ; HEPG 51 l.97-168 */
 export interface VoieDuTest {
   test: SujetDuJet;
-  difficulty?: (actor: Combatant) => Difficulty;
+  valeur?: number;
+  difficulty?: Difficulty | ((actor: Combatant) => Difficulty);
   surLaCible?: readonly ModLine[];
   surLeDR?: (actor: Combatant) => readonly LigneDeDR[];
   sources?: readonly LigneDeSource[];

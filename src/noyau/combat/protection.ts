@@ -30,7 +30,7 @@ import { runCombatFlow, rollFrozenOpposedAttacker, sujetDeLOpposition, frozenOpp
 import { gardesQuiVoient, sentinelleQuiAlerte } from './sentinelle';
 import { prevenirLesGraveurs, signalDUnRodeur, sonnerLAlerte } from './entreeDansLAura';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
-import { surfaceDuJet, monoStep, idDansLaSequence } from '../rollSeam';
+import { groupeDUnSeul, surfaceDuJet, monoStep, idDansLaSequence } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { entreeDeSansObjet } from '../../engine/journal';
 import { conditionsTenues } from '../soldeDuJet';
@@ -58,7 +58,7 @@ const testDeLaGarde = ({ skill, difficulty }: NonNullable<ReturnType<typeof gard
 const etapeDeGarde = (get: Get, auteur: Combatant, { label, tests, stake }: { label: PlayerText; tests: readonly (TestIds & { difficulty: Difficulty })[] | TestDAgir['tests']; stake: ReturnType<typeof stakeRef> }, meta: CascadeStepMeta): BuiltCascadeStep | undefined =>
   monoStep({
     id: idDansLaSequence(get, 'protection'), kind: 'protection', label, stake, meta,
-    groupe: { membres: [auteur], impose: auteur, sansSoutien: true }, test: tests.map(({ difficulty, ...test }) => ({ test, difficulty: () => difficulty })), difficulty: tests[0].difficulty,
+    groupe: groupeDUnSeul(auteur), test: tests.map(({ difficulty, ...test }) => ({ test, difficulty })), difficulty: tests[0].difficulty,
     ...(meta.coupRetenu || meta.sortRetenu?.enZone ? {} : { annulable: {} }),
   }, get().catalogue);
 
