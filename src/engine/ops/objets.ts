@@ -36,6 +36,7 @@ import {
   retirerLesUnites,
   unitesDeLObjet,
   valeurDeLObjet,
+  enMetal,
 } from '../items/inventaire';
 import { mainLibrePour, prendreEnMain, recevoirEnMainLibre, recevoirLObjet } from '../items/reception';
 import { type ChoixDOp, estOpAChoix, resoudreLeChoixDOp } from '../opAChoix';
@@ -165,7 +166,10 @@ export const OPS_DES_OBJETS = {
       if (o.cibleObjet) for (const objet of viderLesContenants(target, uids, !!ctx.onLacher && !!target.pos, cat)) ctx.onLacher?.(target, objet);
       return;
     }
-    const perdus = objetsPerdus(target, o, () => lecteurDe(rang, desDeclaresDe(o, target, ctx))('objet'), cat);
+    const tires = objetsPerdus(target, o, () => lecteurDe(rang, desDeclaresDe(o, target, ctx))('objet'), cat);
+    const abimes = o.enMetal ? tires.filter((i) => enMetal(i, cat)) : [];
+    for (const { uid } of abimes) sortie.push(...applyOps(target, [{ op: 'poserDesQualites', qualities: [garanti(o.enMetal, o.op, 'Défaut de l’objet en métal')] }], { ...ctx, objet: [isolerDuLot(target, uid, ctx.idNeuf, cat).uid] }));
+    const perdus = tires.filter((i) => !abimes.includes(i));
     if (perdus.length) retirerLesUnites(target, prisesEntieres(target, perdus), sortie, sourceDuLot(ctx), cat);
     else if (o.magiques) sortie.push(entreeSansObjet(target, { op: 'objetPerdu' }));
   },

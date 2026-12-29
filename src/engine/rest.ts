@@ -338,6 +338,7 @@ export function applyRecoveryDay(
   // CRB 038 l.13. La clôture ne joue aucun des effets du sommeil (CRB 042 l.93-95).
   if (jour.blessuresARecuperer !== undefined) return rendreLesBlessures(c, recoveryRoll, be, a, cat, jour);
   a.push(...regagnerLesCaracteristiques(c, (regain) => (regain.parJourDeRepos ?? 0) * jour.journeesDeRepos));
+  if (jour.journeesDeRepos > 0) c.activeEffects = c.activeEffects?.filter((e) => !e.passive?.some((op) => op.op === 'etatTenace' && op.jusquAuJourDeRepos)); // DSLF 113 l.45
   a.push(...seDelasser(c, cat, 'parLeRepos'));
   // LDB 18 l.296 ; LDB 62 l.250 ; LDB 20 l.145 ; LDB 18 l.28 ; CRB 042 l.135
   if (momentDeLaRecuperation(cat) === 'finDuJour') reprendreConnaissance(c, a, undefined, cat);

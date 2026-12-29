@@ -18,13 +18,14 @@ import { spawnEnemy } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';
 import { freeTilesNear } from './summonFlow';
 import { valeurDuCombattant } from './valeurDuCombattant';
+import type { GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
 import { trouveDans } from '../engine/milieux';
 import { profilDeVoyageDeLaRoute, regionDe, valeurDesRencontresDe, type MapRoute, type WorldMap } from './worldMap';
 
 /** Un profil à tirer : son id au bestiaire, sa valeur (`valeurDuCombattant`), son peuple. */
 export interface Candidat { profil: string; valeur: number; peuple: string }
-/** Une bande : chaque profil et son effectif, le premier tiré en tête. */
-export type Bande = readonly { profil: string; effectif: number }[];
+/** Une bande : chaque profil, son effectif et les gabarits que prennent ses hommes, le premier tiré en tête. */
+export type Bande = readonly { profil: string; effectif: number; gabarits?: GabaritApplique[] }[];
 
 /** L'effectif d'une bande tirée, au plus : valeur d'adaptation. */
 export const EFFECTIF_MAX = 12;
@@ -115,8 +116,8 @@ export const placeDeLAdversaire = (scene: Scene, rencontre: Pick<EncounterDef, '
 /** La scène `scene` d'un combat, sans les gens qui y tiennent un établissement (`SceneEntity.etablissement`). PUR. MyEdO/game#5215 */
 export const sansSesTenanciers = (scene: Scene): Scene => ({ ...scene, entities: scene.entities.filter((e) => e.kind !== 'personnage' || !e.etablissement) });
 
-/** Une rencontre et ses adversaires, par profil et par nombre. */
-export type RencontreAuxAdversaires = Pick<AuthoredEncounter, 'id' | 'surprise'> & { adversaires: readonly { readonly id: string; readonly count: number }[] };
+/** Une rencontre et ses adversaires, par profil et par nombre, sous leurs gabarits. */
+export type RencontreAuxAdversaires = Pick<AuthoredEncounter, 'id' | 'surprise'> & { adversaires: readonly { readonly id: string; readonly count: number; readonly gabarits?: GabaritApplique[] }[] };
 
 /** La scène `scene` où les adversaires des `rencontres` tiennent la place `place`, chacun sur sa case libre
  *  (`freeTilesNear`) ; ceux que la scène ne peut pas tenir n'y sont pas. MyEdO/game#7442 ; MyEdO/game#7502 */
@@ -124,11 +125,11 @@ export function sceneAuxAdversaires(scene: Scene, place: Pt, rencontres: readonl
   const postes: Combatant[] = [];
   return avecRencontres(scene, rencontres.map(({ adversaires, ...rencontre }) => ({
     ...rencontre,
-    enemies: adversaires.flatMap(({ id, count }) => {
-      const modele = spawnEnemy({ ref: id }, id, undefined, sourceDeLaGraine, undefined, cat);
+    enemies: adversaires.flatMap(({ id, count, gabarits }) => {
+      const modele = spawnEnemy({ ref: id, gabarits }, id, undefined, sourceDeLaGraine, undefined, cat);
       const cases = freeTilesNear(scene, { combatants: postes, zones: [] }, place, count, modele, cat);
       postes.push(...cases.map((pos) => ({ ...modele, id: `${id}-${postes.length}`, pos })));
-      return cases.map((pos) => ({ creature: { id: modele.creatureId ?? id }, pos }));
+      return cases.map((pos) => ({ creature: { id: modele.creatureId ?? id }, pos, ...(gabarits && { gabarits: structuredClone(gabarits) }) })); // #2097
     }),
   })));
 }

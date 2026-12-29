@@ -77,6 +77,7 @@ export const refus = {
   'refus.horsDeLaDescente': 'Pas de descente fluviale en cours.',
   'refus.etapeDejaOuverte': 'Une Étape du trajet est déjà ouverte.',
   'refus.sansBeteEnSelle': 'Aucun héros n’a de bête en selle.',
+  'refus.sansBeteEnRoute': 'Aucune bête n’accompagne les voyageurs.',
   'refus.sansBeteEnFuite': 'Aucune bête ne s’est enfuie.',
   'refus.tenantIndesigne': 'Le tenant désigné n’existe pas encore : aucun héros posé à cet état de campagne, ou aucune compagnie du groupe.',
   'refus.sansMarche': 'Ce lieu n’a pas de marché.',

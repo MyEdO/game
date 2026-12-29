@@ -279,7 +279,7 @@ export function ouvrirDesDOps(get: Get, set: SetFn, cible: Combatant, ops: GameO
 }
 
 /**
- * OUVRE à la porte UN dé de MONDE (#1508) : étape à DÉ NU sans acteur (`worldOwner`), appendue à la séquence en vol
+ * OUVRE à la porte UN dé de MONDE (#1508) : étape à DÉ NU, ou à TABLE quand la demande en porte une (`DemandeDe.table`), sans acteur (`worldOwner`), appendue à la séquence en vol
  * (`accueilDuMonde`, MyEdO/game#7138), posable sous « Dés fixés », qui fait attendre la suite de l'appelant (`differeLaSuite`), avec les
  * voyageurs du héros porteur `porteurId` (`voyageursDuHeros`), dont le dé suit la tenue (`cascade.porteurDe`). La grappe se reconnaît par
  * `opsDeCle`/`opsDeGroupe` (`desDeLaGrappe`) ; l'applier du `kind` ouvre le dé suivant ou joue le demandeur.
@@ -291,6 +291,11 @@ export function pousserUnDeDuMonde(get: Get, set: SetFn, kind: 'operationsDuMond
     ouvrirAuSlotLibre(get, set, () => pushStep(set, (i) => choiceStep({
       id: `${kind}-${demande.cle}-${i}`, kind, label: demande.libelle, actorId: garanti(porteurId, kind, 'porteur de la décision'), meta: porte, ...choixDeRelance(decision),
     }), accueilDuMonde));
+    return;
+  }
+  if (demande.table) {
+    const { enjeu, ...table } = demande.table;
+    ouvrirAuSlotLibre(get, set, () => pushStep(set, (i) => tableStep({ id: `${kind}-${demande.cle}-${i}`, kind, label: demande.libelle, icon: 'navigation/des', worldOwner: true, table, stake: enjeu, meta: porte }), accueilDuMonde));
     return;
   }
   pousserLeDe(get, set, {

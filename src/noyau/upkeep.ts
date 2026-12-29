@@ -124,7 +124,7 @@ const camper = (ent: Entretien, d: number, aube: number): void => {
       if (campeurs.length && !ent.aBord) ent.opts.onCamp(campeurs, d);
     } else if (campeurs.length) {
       openSequence(ent.get, ent.set, { title: t('step.campement'), icon: 'repos/campement', purpose: 'upkeep',
-        steps: nightBands(etapesDuCamp(campeurs, { day: d, difficulte: regle('campement-difficulte', ent.cat) }, ent.cat)) });
+        steps: nightBands(etapesDuCamp(campeurs, { day: d, difficulte: regle('campement-difficulte', ent.cat) }, ent.get(), ent.cat)) });
     }
   }
 };
