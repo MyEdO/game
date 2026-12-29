@@ -8,7 +8,7 @@ import { jouerLesGestesAttendus } from '../../../src/hote/rencontre';
 import { enScene } from '../../../src/hote/enScene';
 import type { Jeu } from '../../../src/hote/elements';
 import { entreeDe, flowFromEffects, idDeLieuSchema, intentionDuClicDExploration, paquetDuJeu, porteursEnVue } from '../../../src/noyau';
-import { echoppesDuLieu, servicesDuLieu } from '../../../src/noyau/lieuFlow';
+import { echoppesAchetables, servicesDuLieu } from '../../../src/noyau/lieuFlow';
 import { cheminVers } from '../../../src/noyau/tourDeCampagne/conduite';
 import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
 import { bourseOf } from '../../../src/engine/bourse';
@@ -233,8 +233,8 @@ describe('la première heure à Skeggi', () => {
       for (const lieu of PAQUET.worldMap!.places) {
         const scene = aller(j, lieu);
         visiter(lieu.id);
-        for (const { id } of echoppesDuLieu(s())) {
-          j.o.partie.envoyer({ type: 'prendreLOffre', args: [id, 'entrer'] } as never);
+        for (const { echoppe: { id }, offre } of echoppesAchetables(s())) {
+          j.o.partie.envoyer({ type: 'prendreLOffre', args: [id, offre.id] } as never);
           expect(s().merchant, `${lieu.id} / ${id} : son échoppe s’ouvre`).toBeTruthy();
           j.o.partie.envoyer({ type: 'fenetreFermer', args: ['marchand'] } as never);
           echoppes++;

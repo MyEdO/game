@@ -188,6 +188,8 @@ it('part, fouille, passe au marché et ne rouvre la semaine qu’après le réci
     choisir('swamp-town');
     passer();
     expect(cycle(o).objectif).toBe('Faire commerce');
+    const boutiques = cycle(o).commandes.filter((c) => c.id.startsWith('boutique/')).map((c) => c.titre);
+    expect(boutiques).toEqual(['Port · Acheter un navire', 'Vendre le butin · Boutique']);
     choisir('ouvrirLeMarche');
     passer(() => fenetreDuJeu(etat())?.cle === 'marcheDeTerre');
     expect(fenetreDuJeu(etat())?.cle).toBe('marcheDeTerre');

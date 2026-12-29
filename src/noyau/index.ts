@@ -978,6 +978,7 @@ export {
 export { bordEnVue } from './bordEnVue';
 export { libreAuTerme } from './justiceFlow';
 export {
+  echoppesAchetables,
   echoppesDuLieu,
   objectifsDeLOffre,
   refusDePrendreLOffre,
