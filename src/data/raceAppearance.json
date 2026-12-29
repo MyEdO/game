@@ -12,7 +12,10 @@
         "id": "peau-ecorce-blafarde"
       }
     },
-    "nu": true
+    "nu": true,
+    "corps": {
+      "id": "choses-du-bois-mort-corps"
+    }
   },
   {
     "id": "demon",
@@ -452,6 +455,9 @@
       "peau": {
         "id": "ecailles-vertes"
       }
+    },
+    "corps": {
+      "id": "ostrix-corps"
     }
   },
   {

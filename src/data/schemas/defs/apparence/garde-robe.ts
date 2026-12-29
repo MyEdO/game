@@ -26,6 +26,7 @@
  *   leur `tailleDeLEmbleme` (#6485) ; le `sommet` de son dessin de la tête, son
  *   `rang` de dessous à dessus dans chaque partie, qu'elle couvre le torse, la couleur de ses manches (un emplacement de
  *   palette ou une couleur du nuancier) et de ses mains,
+ *   qu'elle est `facultative` (chaque porteur montre une au plus des pièces facultatives de sa tenue),
  *   les `points` qu'elle offre, la `tailleDeLEmbleme` dessiné à son point emblème, et le point où elle se `pose`.
  * - `variante` (#3446) : une autre apparence de la `piece` qu'elle nomme, sans en recopier la catégorie ni
  *   l'emplacement ; un élément 3D de variante porte la clé `{ piece: <id de variante> }` ; ses `dessins` et leur `sommet`
@@ -34,7 +35,7 @@
  * - `corps-de-race` (#6464) : la peau d'une race de rendu, que nomme `raceAppearance.corps` ; ses `dessins` du dos, du torse
  *   et des jambes, chacun au repère de sa partie (`REPERE_DE_LA_PARTIE`), dessiné au squelette de l'allure de la race, ses
  *   `flancs`, l'arrière et l'avant de son tronc au torse et aux jambes (#6485), la couleur de ses bras et de ses mains, et
- *   `griffes`, que ses mains en portent.
+ *   `griffes`, que ses mains en portent ; `piedsNus`, qu'aucune pièce qui `chausse` ne s'y dessine.
  * - `ensemble` : ce qu'`habille` (référence typée `{ id, type }` : un objet ou une tenue de cette garde-robe) revêt, la liste ordonnée de ses `pieces` ; un même `habille` ne figure qu'une fois.
  * - `embleme` (#3111) : un dessin posé au montage sur les surfaces `blason` d'un élément
  *   et sur l'étoffe d'une bannière murale (`bannieres.ts`), dans un carré de `tailleDeLEmbleme` ; `svg` est
@@ -97,12 +98,12 @@ const chargeParDiscriminant = {
   coiffure: ['svg', 'rase', 'sommet'],
   tenue: ['carrieres', 'dieux', 'couleurs', 'coiffure', 'variantesPieces', 'masque', 'parDefaut'],
   emplacement: ['couvreChef'],
-  piece: ['categorie', 'emplacement', 'localisations', 'rang', 'dessins', 'allures', 'sommet', 'couvreLeTorse', 'manches', 'mains', 'points', 'tailleDeLEmbleme', 'pose'],
+  piece: ['categorie', 'emplacement', 'localisations', 'rang', 'dessins', 'allures', 'sommet', 'couvreLeTorse', 'chausse', 'facultative', 'manches', 'mains', 'points', 'tailleDeLEmbleme', 'pose'],
   variante: ['piece', 'dessins', 'allures', 'sommet', 'manches', 'points', 'tailleDeLEmbleme'],
   ensemble: ['habille', 'pieces'],
   embleme: ['svg', 'surLEcu'],
   corps: ['svg', 'pointDeTete', 'sommet'],
-  'corps-de-race': ['dessins', 'flancs', 'manches', 'mains', 'griffes'],
+  'corps-de-race': ['dessins', 'flancs', 'manches', 'mains', 'griffes', 'piedsNus'],
 } as const satisfies Record<Kind, readonly string[]>;
 
 /** Clés EXIGÉES d'un `kind` qui n'exige pas toute sa charge (`espace.requisesParDiscriminant`) ; le reste de sa charge
@@ -212,12 +213,15 @@ const doc = document(
     allures: z.partialRecord(autreAllureSchema, coupeSchema).optional(),
     flancs: flancsSchema.optional(),
     couvreLeTorse: z.literal(true).optional(),
+    chausse: z.literal(true).optional(),
+    facultative: z.literal(true).optional(),
     manches: z.union([slotSchema, ref('material', undefined, 'couleur')]).optional(),
     mains: slotSchema.optional(),
     points: pointsSchema.optional(),
     tailleDeLEmbleme: z.number().positive().optional(),
     pose: nomDePointSchema.optional(),
     griffes: z.literal(true).optional(),
+    piedsNus: z.literal(true).optional(),
     parDefaut: z.literal(true).optional(),
   },
   {
@@ -258,12 +262,15 @@ const doc = document(
     allures: { label: 'Coupes par allure', hint: 'Par allure autre que debout, la coupe de la pièce sur le corps de cette allure, que porte qui a cette allure ; sans elle, la coupe debout ajustée à son corps. Une variante n’en porte qu’avec ses dessins' },
     flancs: { label: 'Flancs', hint: 'L’arrière puis l’avant du tronc du corps de race, au torse et aux jambes, dans le cadre de la figurine, l’arrière à gauche en négatif' },
     couvreLeTorse: { label: 'Couvre le torse', hint: 'La pièce couvre le torse : qui la porte ne va pas torse nu' },
+    chausse: { label: 'Chausse les pieds', hint: 'La pièce couvre les pieds : un peuple qui va pieds nus ne la porte pas' },
+    facultative: { label: 'Facultative', hint: 'Des pièces facultatives d’une même tenue, chaque porteur en montre une au plus, toujours la même' },
     manches: { label: 'Manches', hint: 'L’emplacement de palette, ou la couleur du nuancier, dont se peignent les bras de qui porte la pièce ou la variante, ou les bras nus du corps de race' },
     mains: { label: 'Mains', hint: 'L’emplacement de palette dont se peignent les mains de qui porte la pièce ou le corps de race' },
     points: { label: 'Points', hint: 'Les points que la pièce ou la variante offre dans le cadre de sa partie : le cimier où se pose un plumet, l’emblème du porteur' },
     tailleDeLEmbleme: { label: 'Taille de l’emblème', hint: 'Le côté de l’emblème du porteur dessiné au point emblème de la pièce ou de la variante' },
     pose: { label: 'Se pose', hint: 'Le point qu’offre une autre pièce où celle-ci se dessine ; sans pièce qui l’offre, elle ne se dessine pas' },
     griffes: { label: 'Griffes', hint: 'Les mains du corps de race sont griffues' },
+    piedsNus: { label: 'Pieds nus', hint: 'Ce peuple va pieds nus : aucune pièce qui chausse ne se dessine sur son corps' },
     parDefaut: { label: 'Par défaut', hint: 'La tenue du pion d’un humanoïde qui n’en porte aucune ; une seule tenue l’est' },
   },
   {

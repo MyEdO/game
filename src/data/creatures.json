@@ -7930,11 +7930,8 @@
       "page": 328
     },
     "appearance": {
-      "species": "loup",
+      "species": "loup-funeste",
       "couleurs": {
-        "yeux": {
-          "id": "yeux-rouges"
-        },
         "fourrure": {
           "id": "fourrure-grise"
         }
@@ -8907,7 +8904,7 @@
     },
     "appearance": {
       "species": "zombie",
-      "tenue": "mendiant"
+      "tenue": "nu"
     },
     "grantGroups": [
       "mort-vivant",
@@ -9165,7 +9162,7 @@
         "id": "arme",
         "value": 7,
         "shape": {
-          "id": "hache"
+          "id": "grande_hache"
         },
         "matiere": "metal",
         "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
@@ -9298,7 +9295,7 @@
             "id": "arme",
             "value": 7,
             "shape": {
-              "id": "hache"
+              "id": "grande_hache"
             },
             "matiere": "metal",
             "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."

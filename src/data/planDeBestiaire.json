@@ -906,6 +906,21 @@
     }
   },
   {
+    "id": "loup-funeste",
+    "type": "planDeBestiaire",
+    "label": "Loup funeste",
+    "corps": {
+      "id": "loup-funeste"
+    },
+    "echelle": 0.82,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
     "id": "macareux-a-bec-tranchant",
     "type": "planDeBestiaire",
     "label": "Macareux à Bec Tranchant",
