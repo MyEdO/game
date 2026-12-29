@@ -97714,6 +97714,21 @@
     "assaut": {
      "id": "plateau-enceinte-de-chateau"
     },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      },
+      "label": "L’Étoile Filante"
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     }
+    ],
     "tenant": {
      "faction": {
       "id": "maison-wittgenstein"
