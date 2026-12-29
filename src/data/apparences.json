@@ -488,6 +488,14 @@
     }
   },
   {
+    "id": "marteau_de_forge",
+    "type": "apparences",
+    "label": "Marteau de forge",
+    "shape": {
+      "id": "marteau_guerre"
+    }
+  },
+  {
     "id": "masse",
     "type": "apparences",
     "label": "Masse",
@@ -958,6 +966,62 @@
     "id": "baton_au_serpent",
     "type": "apparences",
     "label": "Bâton au serpent",
+    "shape": {
+      "id": "baton"
+    }
+  },
+  {
+    "id": "lame_rouge",
+    "type": "apparences",
+    "label": "Lame rouge",
+    "shape": {
+      "id": "epee"
+    }
+  },
+  {
+    "id": "massue_au_boulet",
+    "type": "apparences",
+    "label": "Massue à tête de boulet",
+    "shape": {
+      "id": "massue"
+    }
+  },
+  {
+    "id": "encensoir_de_la_peste",
+    "type": "apparences",
+    "label": "Encensoir de la peste",
+    "shape": {
+      "id": "fleau"
+    }
+  },
+  {
+    "id": "boulet_et_chaine",
+    "type": "apparences",
+    "label": "Boulet et chaîne",
+    "shape": {
+      "id": "fleau"
+    }
+  },
+  {
+    "id": "baton_du_rat",
+    "type": "apparences",
+    "label": "Bâton du Rat Cornu",
+    "shape": {
+      "id": "baton"
+    }
+  },
+  {
+    "id": "baton_aux_champignons",
+    "type": "apparences",
+    "label": "Bâton aux champignons",
+    "shape": {
+      "id": "baton"
+    }
+  },
+  {
+    "id": "baton_a_la_lune",
+    "type": "apparences",
+    "label": "Bâton à la lune",
     "shape": {
       "id": "baton"
     }

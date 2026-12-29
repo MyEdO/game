@@ -63,11 +63,13 @@ function mainsDesArmes(weapons: readonly Weapon[], maniement: ContexteDeManiemen
   const libres = new Set<Main>(MAINS);
   const tenues: (ArmeTenue & { position: number })[] = [];
   const surplus: { position: number; arme: Weapon }[] = [];
+  /** Seul de son set, un bouclier est à la main principale ; il la cède à l'arme que son porteur a sans l'y ranger. */
+  const cedeLaMain = (w: Weapon) => isShieldItem(w) && w.hand === 'main' && weapons.some((a) => a.hand === undefined && !isShieldItem(a) && estUneVraieArme(a));
   const priorites = weapons.map((w, position) => ({ w, position })).sort((a, b) => Number(a.w.hand === undefined) - Number(b.w.hand === undefined));
   for (const { w, position } of priorites) {
     const mains = tenueParSaForme(w, cat) ? 2 : weaponHands(w, maniement, cat);
     const vraie = estUneVraieArme(w);
-    const hand = w.hand ?? (isShieldItem(w) ? 'secondaire' : !vraie || libres.has('main') ? 'main' : 'secondaire');
+    const hand = (cedeLaMain(w) ? undefined : w.hand) ?? (isShieldItem(w) ? 'secondaire' : !vraie || libres.has('main') ? 'main' : 'secondaire');
     if (!vraie) { tenues.push({ position, arme: w, hand, mains }); continue; }
     const seconde = hand === 'secondaire' && w.hand === undefined && !isShieldItem(w) && !estDefensive(w, cat);
     if (!libres.has(hand) || (mains === 2 && libres.size !== 2) || (seconde && !deuxArmes)) { surplus.push({ position, arme: w }); continue; }

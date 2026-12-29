@@ -416,7 +416,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     const fig = (d: string) => doc('-50 -130 100 150', d), tete = (d: string) => doc('-20 -30 40 60', d);
     const T = {
       dessous: 'M1,-40L2,-41', dessus: 'M3,-40L4,-41', jambes: 'M5,-10L6,-11', dos: 'M7,-50L8,-51', propre: 'M9,-40L10,-41',
-      cimier: 'M0,-5L1,-6', plumet: 'M0,-10L1,-12', insigne: 'M-4,-46L-5,-47', visage: 'M0,0L1,1', meche: 'M0,-8L2,-9',
+      cape: 'M7,0L8,0', botte: 'M5,-3L6,-3', cimier: 'M0,-5L1,-6', plumet: 'M0,-10L1,-12', insigne: 'M-4,-46L-5,-47', visage: 'M0,0L1,1', meche: 'M0,-8L2,-9',
     };
     const id = (nom: string) => `piece-${nom}-des-figures` as Id<'gardeRobe', 'piece'>;
     const ligne = (nom: string, champs: Omit<LigneDeGardeRobe<'piece'>, 'type' | 'id' | 'kind' | 'label' | 'categorie'>) =>
@@ -426,6 +426,8 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       ligne('dessus', { rang: 60, dessins: { torse: fig(T.dessus) } }),
       ligne('jambes', { rang: 5, dessins: { jambes: fig(T.jambes) } }),
       ligne('dos', { rang: 10, dessins: { dos: fig(T.dos) } }),
+      ligne('cape', { rang: 10, dessins: { dos: fig(T.cape) } }),
+      ligne('soleret', { rang: 10, dessins: { jambes: fig(T.botte) } }),
       ligne('cimier', { rang: 20, dessins: { tete: tete(T.cimier) }, sommet: -6, points: { cimier: { x: 2, y: -3 } } }),
       ligne('plumet', { rang: 30, pose: 'cimier' as const, dessins: { tete: tete(T.plumet) }, sommet: -20 }),
       ligne('manches', { rang: 40, couvreLeTorse: true, manches: 'vet2' }),
@@ -434,6 +436,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       { type: 'garde-robe', id: 'tete-des-figures' as Id<'gardeRobe', 'tete'>, kind: 'tete', label: 'Tête de test', sommet: -20, svg: doc('-20 -30 40 40', T.visage) },
       { type: 'garde-robe', id: 'coiffure-des-figures' as Id<'gardeRobe', 'coiffure'>, kind: 'coiffure', label: 'Coiffure de test', sommet: -10, svg: tete(T.meche) },
       { type: 'garde-robe', id: 'variante-nue-des-figures' as Id<'gardeRobe', 'variante'>, kind: 'variante', label: 'Variante nue', piece: { id: id('dessus') } } as LigneDeGardeRobe<'variante'>,
+      { type: 'garde-robe', id: 'variante-ferree-des-figures' as Id<'gardeRobe', 'variante'>, kind: 'variante', label: 'Variante ferrée', piece: { id: id('soleret') }, dessins: { jambes: fig(T.botte) }, cacheLesPieds: true } as LigneDeGardeRobe<'variante'>,
       { type: 'garde-robe', id: 'variante-dessinee-des-figures' as Id<'gardeRobe', 'variante'>, kind: 'variante', label: 'Variante dessinée', piece: { id: id('dessus') }, dessins: { torse: fig(T.propre) } } as LigneDeGardeRobe<'variante'>,
     ]);
     poserLeDataset('raceAppearance', (livre) => [...livre, { type: 'raceAppearance', id: 'tete-des-figures', label: 'Race de test', gabarit: { id: 'moyen' } }]);
@@ -452,6 +455,25 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       const dessinee = figurine(humain([variante('dessinee')]), 'heros');
       expect(dessinee).toContain(T.propre);
       expect(dessinee).not.toContain(T.dessus);
+    });
+
+    it('une cape s’arrête à la même hauteur du sol sur des jambes courtes ou longues', () => {
+      const bas = [0.5, 1, 1.4].map((legs) => {
+        const porteur = { ...humain([piece('cape')], { facteurs: { sl: 1, st: 1, legs, arms: 1, head: 1 } }), deFace: true };
+        const [, y] = poseDuTemoin(figurine(porteur, 'heros'), T.cape)!.match(/-?[\d.]+/g)!.map(Number);
+        return y! + teteDeLaFigurine(porteur, 'heros')[1];
+      });
+      bas.forEach((y) => expect(Math.abs(y - bas[1]!), 'à une demi-unité près').toBeLessThan(0.5));
+    });
+
+    it('une chaussure de métal cache les pieds du corps, et elle seule', () => {
+      const ferree: Element = { cle: { champ: 'piece', id: 'variante-ferree-des-figures', racine: id('soleret') }, label: 'ferrée' };
+      expect([[ferree], [piece('soleret')]].map((p) => figurine(humain(p), 'heros').includes('url(#f-sans-pieds)'))).toEqual([true, false]);
+    });
+
+    it('le socle grandit avec un porteur plus grand qu’un homme, et ne rétrécit pas sous un petit', () => {
+      const socle = (sl: number) => /<g( transform="scale\([\d.]+\)")?><ellipse cx="7" cy="7"/.exec(figurine(humain([], { facteurs: { sl, st: 1, legs: 1, arms: 1, head: 1 } }), 'heros'))?.[1];
+      expect([socle(0.7), socle(1), socle(1.5)]).toEqual([undefined, undefined, ' transform="scale(1.5)"']);
     });
 
     it('dessine les pièces de la tête par-dessus la tête et ses coiffures', () => {

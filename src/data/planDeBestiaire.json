@@ -3849,5 +3849,751 @@
       "page": 310,
       "note": "LDB 76 l.15-29"
     }
+  },
+  {
+    "id": "sanguinaire-de-khorne",
+    "type": "planDeBestiaire",
+    "label": "Sanguinaire de Khorne",
+    "corps": {
+      "id": "sanguinaire-de-khorne"
+    },
+    "echelle": 1.05,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "heraut-de-khorne",
+    "type": "planDeBestiaire",
+    "label": "Héraut de Khorne",
+    "corps": {
+      "id": "heraut-de-khorne"
+    },
+    "echelle": 1.15,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "buveur-de-sang-de-khorne",
+    "type": "planDeBestiaire",
+    "label": "Buveur de sang de Khorne",
+    "corps": {
+      "id": "buveur-de-sang-de-khorne"
+    },
+    "echelle": 1.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "gardien-des-secrets-de-slaanesh",
+    "type": "planDeBestiaire",
+    "label": "Gardien des secrets de Slaanesh",
+    "corps": {
+      "id": "gardien-des-secrets-de-slaanesh"
+    },
+    "echelle": 1.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "nurglings",
+    "type": "planDeBestiaire",
+    "label": "Nurglings",
+    "corps": {
+      "id": "nurglings"
+    },
+    "echelle": 0.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "porte-peste-de-nurgle",
+    "type": "planDeBestiaire",
+    "label": "Porte-peste de Nurgle",
+    "corps": {
+      "id": "porte-peste-de-nurgle"
+    },
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "heraut-de-nurgle",
+    "type": "planDeBestiaire",
+    "label": "Héraut de Nurgle",
+    "corps": {
+      "id": "heraut-de-nurgle"
+    },
+    "echelle": 1.15,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "grand-immonde-de-nurgle",
+    "type": "planDeBestiaire",
+    "label": "Grand Immonde de Nurgle",
+    "corps": {
+      "id": "grand-immonde-de-nurgle"
+    },
+    "echelle": 1.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "heraut-de-tzeentch",
+    "type": "planDeBestiaire",
+    "label": "Héraut de Tzeentch",
+    "corps": {
+      "id": "heraut-de-tzeentch"
+    },
+    "echelle": 1.1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "changelin-de-tzeentch",
+    "type": "planDeBestiaire",
+    "label": "Changelin de Tzeentch",
+    "corps": {
+      "id": "changelin-de-tzeentch"
+    },
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "seigneur-du-changement-de-tzeentch",
+    "type": "planDeBestiaire",
+    "label": "Seigneur du changement de Tzeentch",
+    "corps": {
+      "id": "seigneur-du-changement-de-tzeentch"
+    },
+    "echelle": 1.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "diablotins",
+    "type": "planDeBestiaire",
+    "label": "Diablotins",
+    "corps": {
+      "id": "diablotins"
+    },
+    "echelle": 0.7,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "baalrukh",
+    "type": "planDeBestiaire",
+    "label": "Baalrukh",
+    "corps": {
+      "id": "baalrukh"
+    },
+    "echelle": 1.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "mabrothrax",
+    "type": "planDeBestiaire",
+    "label": "Mabrothrax",
+    "corps": {
+      "id": "mabrothrax"
+    },
+    "echelle": 1.5,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "mardagg",
+    "type": "planDeBestiaire",
+    "label": "Mardagg",
+    "corps": {
+      "id": "mardagg"
+    },
+    "echelle": 1.5,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "viydagg",
+    "type": "planDeBestiaire",
+    "label": "Viydagg",
+    "corps": {
+      "id": "viydagg"
+    },
+    "echelle": 1.5,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "uthl-kritchnaak",
+    "type": "planDeBestiaire",
+    "label": "Uthl’kritchnaak",
+    "corps": {
+      "id": "uthl-kritchnaak"
+    },
+    "echelle": 1.35,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "tzaangor",
+    "type": "planDeBestiaire",
+    "label": "Tzaangor",
+    "corps": {
+      "id": "tzaangor"
+    },
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "homme-bete-a-tete-de-renard",
+    "type": "planDeBestiaire",
+    "label": "Homme-bête à tête de renard",
+    "corps": {
+      "id": "homme-bete-a-tete-de-renard"
+    },
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "momie",
+    "type": "planDeBestiaire",
+    "label": "Momie",
+    "corps": {
+      "id": "momie"
+    },
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "momie-des-tourbieres",
+    "type": "planDeBestiaire",
+    "label": "Momie des tourbières",
+    "corps": {
+      "id": "momie-des-tourbieres"
+    },
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "liche-des-tourbieres",
+    "type": "planDeBestiaire",
+    "label": "Liche des tourbières",
+    "corps": {
+      "id": "liche-des-tourbieres"
+    },
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "mourngul",
+    "type": "planDeBestiaire",
+    "label": "Mourngul",
+    "corps": {
+      "id": "mourngul"
+    },
+    "echelle": 1.35,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "horreur-des-cryptes",
+    "type": "planDeBestiaire",
+    "label": "Horreur des cryptes",
+    "corps": {
+      "id": "horreur-des-cryptes"
+    },
+    "echelle": 1.35,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "ettin-maudit",
+    "type": "planDeBestiaire",
+    "label": "Ettin maudit",
+    "corps": {
+      "id": "ettin-maudit"
+    },
+    "echelle": 1.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "engloutisseur",
+    "type": "planDeBestiaire",
+    "label": "Engloutisseur",
+    "corps": {
+      "id": "engloutisseur"
+    },
+    "echelle": 1.4,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "zombie-fongique",
+    "type": "planDeBestiaire",
+    "label": "Zombie fongique",
+    "corps": {
+      "id": "zombie-fongique"
+    },
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "dryade",
+    "type": "planDeBestiaire",
+    "label": "Dryade",
+    "corps": {
+      "id": "dryade"
+    },
+    "echelle": 1.05,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "kraken",
+    "type": "planDeBestiaire",
+    "label": "Kraken",
+    "corps": {
+      "id": "kraken"
+    },
+    "echelle": 1.4,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "dragon-de-la-foret",
+    "type": "planDeBestiaire",
+    "label": "Dragon de la forêt",
+    "corps": {
+      "id": "dragon-de-la-foret"
+    },
+    "echelle": 1.25,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "caledair",
+    "type": "planDeBestiaire",
+    "label": "Caledair, la Faux de Feu",
+    "corps": {
+      "id": "caledair"
+    },
+    "echelle": 1.25,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "le-fantasma",
+    "type": "planDeBestiaire",
+    "label": "Le Fantasma",
+    "corps": {
+      "id": "le-fantasma"
+    },
+    "echelle": 1.3,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "troglodon",
+    "type": "planDeBestiaire",
+    "label": "Troglodon",
+    "corps": {
+      "id": "troglodon"
+    },
+    "echelle": 1.2,
+    "localisations": "quadrupede",
+    "maison": "théropode : ses membres antérieurs et postérieurs sur les Bras et les Jambes, comme un quadrupède (LDB 76 l.17)"
+  },
+  {
+    "id": "crapaud-tache",
+    "type": "planDeBestiaire",
+    "label": "Crapaud tacheté",
+    "corps": {
+      "id": "crapaud-tache"
+    },
+    "echelle": 0.7,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "rainette-lustrienne",
+    "type": "planDeBestiaire",
+    "label": "Rainette lustrienne",
+    "corps": {
+      "id": "rainette-lustrienne"
+    },
+    "echelle": 0.5,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "elementaire-de-terre",
+    "type": "planDeBestiaire",
+    "label": "Élémentaire de terre",
+    "corps": {
+      "id": "elementaire-de-terre"
+    },
+    "echelle": 1.3,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "grand-geant",
+    "type": "planDeBestiaire",
+    "label": "Géant",
+    "corps": {
+      "id": "grand-geant"
+    },
+    "echelle": 1.7,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "l-abominable-halagrundsor",
+    "type": "planDeBestiaire",
+    "label": "« L’abominable » Halagrundsor",
+    "corps": {
+      "id": "l-abominable-halagrundsor"
+    },
+    "echelle": 1.7,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "horde-de-zombies",
+    "type": "planDeBestiaire",
+    "label": "Horde de zombies",
+    "corps": {
+      "id": "horde-de-zombies"
+    },
+    "echelle": 0.8,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "porteurs-de-pavois",
+    "type": "planDeBestiaire",
+    "label": "Porteurs de pavois",
+    "corps": {
+      "id": "porteurs-de-pavois"
+    },
+    "echelle": 1.1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "nuee-de-snotlings",
+    "type": "planDeBestiaire",
+    "label": "Nuée de snotlings",
+    "corps": {
+      "id": "nuee-de-snotlings"
+    },
+    "echelle": 0.8,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "heraut-exalte-de-khorne",
+    "type": "planDeBestiaire",
+    "label": "Héraut Exalté de Khorne",
+    "corps": {
+      "id": "heraut-exalte-de-khorne"
+    },
+    "echelle": 1.15,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "buveur-de-sang-exalte-de-khorne",
+    "type": "planDeBestiaire",
+    "label": "Buveur de Sang Exalté de Khorne",
+    "corps": {
+      "id": "buveur-de-sang-exalte-de-khorne"
+    },
+    "echelle": 1.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "fiddlespasm-axehacker-khorne",
+    "type": "planDeBestiaire",
+    "label": "Fiddlespasm Axehacker (Khorne)",
+    "corps": {
+      "id": "fiddlespasm-axehacker-khorne"
+    },
+    "echelle": 1.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "gardien-des-secrets-exalte-de-slaanesh",
+    "type": "planDeBestiaire",
+    "label": "Gardien des Secrets Exalté de Slaanesh",
+    "corps": {
+      "id": "gardien-des-secrets-exalte-de-slaanesh"
+    },
+    "echelle": 1.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "heraut-exalte-de-nurgle",
+    "type": "planDeBestiaire",
+    "label": "Héraut Exalté de Nurgle",
+    "corps": {
+      "id": "heraut-exalte-de-nurgle"
+    },
+    "echelle": 1.15,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "grand-immonde-exalte-de-nurgle",
+    "type": "planDeBestiaire",
+    "label": "Grand Immonde Exalté de Nurgle",
+    "corps": {
+      "id": "grand-immonde-exalte-de-nurgle"
+    },
+    "echelle": 1.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "heraut-exalte-de-tzeentch",
+    "type": "planDeBestiaire",
+    "label": "Héraut Exalté de Tzeentch",
+    "corps": {
+      "id": "heraut-exalte-de-tzeentch"
+    },
+    "echelle": 1.1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "seigneur-du-changement-exalte-de-tzeentch",
+    "type": "planDeBestiaire",
+    "label": "Seigneur du Changement Exalté de Tzeentch",
+    "corps": {
+      "id": "seigneur-du-changement-exalte-de-tzeentch"
+    },
+    "echelle": 1.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "fleexgore-glutwarp-tzeentch",
+    "type": "planDeBestiaire",
+    "label": "Fleexgore Glutwarp (Tzeentch)",
+    "corps": {
+      "id": "fleexgore-glutwarp-tzeentch"
+    },
+    "echelle": 1.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   }
 ]

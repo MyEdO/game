@@ -20,7 +20,7 @@ export const coupeDesManchesSchema = enumNomme({ bouffantes: 'Bouffantes', creve
 
 /** Comment le bras libre présente ce que la pièce lui met en main : levé devant lui, bas le long du corps, ou sur une hampe
  *  posée au sol. */
-export const gesteEnMainSchema = enumNomme({ leve: 'Levé', bas: 'Bas', hampe: 'Hampe au sol' });
+export const gesteEnMainSchema = enumNomme({ leve: 'Levé', bas: 'Bas', hampe: 'Hampe au sol', appui: 'Appui sous le bras' });
 
 /** Comment la main libre se ferme sur ce qu'elle présente, l'origine du dessin en main au creux de sa prise : le poing autour d'un manche,
  *  les doigts repliés sur une anse, la paume sous un fond, ou le pouce devant un bord. */

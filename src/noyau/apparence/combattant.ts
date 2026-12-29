@@ -13,6 +13,7 @@ import { factionDe } from '../../engine/groups';
 import { priestCult } from '../../engine/magic';
 import { apparencesCandidates, formeResolue } from '../../engine/items/apparence';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
+import { isShieldItem } from '../../engine/items/arme';
 import { estUneVraieArme } from '../../engine/items/armesDuPorteur';
 import { weaponHands } from '../../engine/items/maniement';
 import { armourPhysiqueAt, sommeDesPA, sourcesDuTraitA } from '../../engine/armourBypass';
@@ -232,25 +233,29 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
     ?? tenueDeLaCarriere(carriere, priestCult(c, cat), cat);
   const duMetier = new Set<Weapon>();
   const lues = armesDuCombattant({ ...c, weapons: c.weapons?.map((w) => { const arme = armeDuMetier(w, tenue, cat); if (arme !== w) duMetier.add(arme); return arme; }) }, cat);
-  const { tenues, rangees } = auPoing ? lues : { tenues: [], rangees: [...lues.tenues.map((t) => t.arme), ...lues.rangees] };
+  const variantes = tenue?.variantesPieces, piecesDeTenue = tenue ? porteesDeLaTenue(tenue.id, variantes, cat) : [];
+  /** Ce que l'habit de son auteur lui met en main gauche l'emporte sur la seconde arme de son jeu d'armes. */
+  const cedee = (t: (typeof lues.tenues)[number]) => dAuteur.habit?.id === tenue?.id && t.hand === 'secondaire' && !isShieldItem(t.arme) && piecesDeTenue.some(({ point }) => point === 'main_libre');
+  const quittees = auPoing ? lues.tenues.filter(cedee) : lues.tenues;
+  const { tenues, rangees } = { tenues: lues.tenues.filter((t) => !quittees.includes(t)), rangees: [...quittees.map((t) => t.arme), ...lues.rangees] };
   const armes = new Set([...tenues.map((t) => t.arme), ...rangees].flatMap((w) => (w.uid ? [w.uid] : [])));
   const armures = armuresDuCombattant(c, armes, cat);
-  /** Les formes des armes tenues que son métier a choisies : la même arme ne se range pas en plus sur lui. */
-  const formesDuMetier: ReadonlySet<string | undefined> = new Set(tenues.flatMap(({ arme }) => (duMetier.has(arme) ? [arme.shape?.id] : [])));
+  /** Les formes des armes tenues que son métier a choisies, et celles qu'il tient des deux mains : la même arme ne se range pas en plus sur lui. */
+  const formesTenues: ReadonlySet<string | undefined> = new Set(tenues.flatMap(({ arme, mains }) => (mains === 2 || duMetier.has(arme) ? [arme.shape?.id] : [])));
+  /** Une arme rangée que son métier changerait en celle qu'il tient garde sa forme. */
+  const rangee = (w: Weapon): Weapon => { const arme = armeDuMetier(w, tenue, cat); return formesTenues.has(arme.shape?.id) ? w : arme; };
   const objets: ObjetPorte[] = [
     ...tenues.filter(({ arme }) => estUneVraieArme(arme)).map(({ arme, hand, mains }) => ({ nom: arme.trappingId ?? arme.label, trappingId: arme.trappingId, candidats: apparencesCandidates(arme, cat), prise: hand, mains, ...saTeinte(arme, cat) })),
-    ...rangees.filter((w) => estUneVraieArme(w) && !formesDuMetier.has(w.shape?.id)).map((x) => armeDuMetier(x, tenue, cat)).map((w) => ({ nom: w.trappingId ?? w.label, trappingId: w.trappingId, candidats: apparencesCandidates(w, cat), mains: weaponHands(w, undefined, cat), ...rangementDerive(w, cat), ...saTeinte(w, cat) })),
+    ...rangees.filter((w) => estUneVraieArme(w) && !formesTenues.has(w.shape?.id)).map(rangee).map((w) => ({ nom: w.trappingId ?? w.label, trappingId: w.trappingId, candidats: apparencesCandidates(w, cat), mains: weaponHands(w, undefined, cat), ...rangementDerive(w, cat), ...saTeinte(w, cat) })),
     ...(c.items ?? [])
       .filter((i) => i.equipped && i.kind !== 'armor' && !armes.has(i.uid) && i.trappingId !== undefined && piecesDeLObjet(i.trappingId, undefined, cat).length > 0)
       .map((i) => ({ nom: i.trappingId!, trappingId: i.trappingId, candidats: [], ...saTeinte(i, cat) })),
     ...armures,
   ];
-  const variantes = tenue?.variantesPieces;
   const { portees: apportees, rapport } = porteesDesObjets(objets, variantes, cat);
   const portees = sansLesPiecesMasquees(apportees, tenue);
   const sex = c.appearance?.sex ?? c.appearanceOverride?.sex ?? entreeDe('creatures', c.creatureId, cat)?.appearance?.sex ?? 'M'; // #3253
   const { build } = apparenceDAuteur(c, cat);
-  const piecesDeTenue = tenue ? porteesDeLaTenue(tenue.id, variantes, cat) : [];
   const teteOccupee = portees.some((p) => occupeLaTete(p, cat));
   const offreUnCimier = portees.some(({ cle }) => cle.champ === 'piece' && dessinDeLaPiece(cle, cat).points?.cimier !== undefined);
   const embleme = emblemeDe(c, cat) ?? emblemeDuPorteur(tenue?.embleme, cat);

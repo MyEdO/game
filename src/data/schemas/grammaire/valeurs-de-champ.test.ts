@@ -253,7 +253,7 @@ const NOMMES = [
   'dos|torse|jambes|epaules|tete|main',
   // `coupeDesManchesSchema`, `gesteEnMainSchema`, `priseEnMainSchema` (#6425) : la coupe des manches d'une pièce, le geste du bras et la prise de la main qui en tient une.
   'bouffantes|crevees|amples|retroussees',
-  'leve|bas|hampe',
+  'leve|bas|hampe|appui',
   'poing|anse|paume|pouce',
   'heroStart|personnage|prop',
   'hip|gable|shed|flat',

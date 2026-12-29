@@ -76,6 +76,13 @@ describe('armes dessinées — mains et candidats (#2948)', () => {
     expect(armes).toEqual(avant);
   });
 
+  it('un bouclier seul de son set cède la main principale à une arme sans main', () => {
+    const bouclier = buildWeapon({ label: 'Bouclier', uid: 'bouclier', damage: { aucun: true }, shield: true, hand: 'main' });
+    const mains = (...weapons: Weapon[]) => armesDuCombattant(combattantDeTest({ weapons }), a).tenues.map((t) => [t.arme.uid, t.hand]);
+    expect(mains(bouclier, buildWeapon({ label: 'Arme', uid: 'lame', damage: { aucun: true }, shape: { id: lame } }))).toEqual([['bouclier', 'secondaire'], ['lame', 'main']]);
+    expect(mains(bouclier)).toEqual([['bouclier', 'main']]);
+  });
+
   it('l’arme de statbloc qui frappe et se lance n’est dessinée qu’une fois', () => {
     const generique = (uid: string, type: 'melee' | 'distance') => buildWeapon({ label: 'Arme', uid, type, damage: { aucun: true }, shape: { id: lame } });
     const armes = (...weapons: Weapon[]) => {
