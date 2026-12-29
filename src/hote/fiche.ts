@@ -1296,6 +1296,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
     if (b.vivres !== undefined) etatDuBien.push({ ...puce('vivres', t('ecran.bien.vivres'), String(b.vivres)), couple: { rubrique: t('ecran.bord.vivres'), valeur: t('ecran.bord.rations', { n: b.vivres.toLocaleString('fr') }) } });
     etatDuBien.push(compte('salissures', b.salissures), compte('avaries', b.avaries));
   }
+  if (b.choc) etatDuBien.push(puce('choc', t('arme.choc'), b.choc, t('ecran.bien.choc')));
   if (b.enRoute) {
     const { refus, vitesses, betes } = b.enRoute;
     if (refus) etatDuBien.push(ligne('arrete', humanizeRefus(refus, cat)!, 'alerte'));

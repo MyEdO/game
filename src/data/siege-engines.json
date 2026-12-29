@@ -2079,6 +2079,7 @@
       "id": "canon-a-flammes"
     },
     "availability": "exotique",
+    "surSonVehicule": true,
     "enc": 10,
     "reach": null,
     "range": 20,
@@ -2144,6 +2145,7 @@
     "munitions": [
       "boulet-de-tank-et-poudre"
     ],
+    "surSonVehicule": true,
     "enc": 75,
     "availability": "exotique",
     "reach": null,
@@ -2208,6 +2210,7 @@
       "boulet-de-tank-et-poudre",
       "mitraille-et-poudre"
     ],
+    "surSonVehicule": true,
     "enc": 45,
     "availability": "exotique",
     "reach": null,
@@ -2272,6 +2275,7 @@
       "bombe-de-mortier",
       "bombe-incendiaire-mortier"
     ],
+    "surSonVehicule": true,
     "enc": 45,
     "availability": "exotique",
     "reach": null,
@@ -2333,6 +2337,7 @@
       "balles-et-poudre-pierrier",
       "petites-munitions-et-poudre-pierrier"
     ],
+    "surSonVehicule": true,
     "enc": 5,
     "availability": "rare",
     "reach": null,
@@ -2390,6 +2395,7 @@
       "id": "canon-a-repetition"
     },
     "munitions": [],
+    "surSonVehicule": true,
     "enc": 48,
     "availability": "exotique",
     "reach": null,

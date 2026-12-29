@@ -22,9 +22,8 @@ export function profilDuVehicule(b: Bien, traction: TractionEcrite | undefined):
     ...casier('Man', t('ecran.bien.manoeuvre'), v.manoeuvre, avecSigne),
     ...casier('Éq', t('ecran.bien.equipage'), b.navire?.crew),
     ...casier('Enc', t('ecran.bien.encombrement'), v.enc ?? undefined),
-    ...soutes.map((x) => puce('profil/Ch/' + x.id, t('ecran.bien.chargementDuBord', { bord: t(x.closed ? 'ecran.bord.ferme' : 'ecran.bord.ouvert').toLowerCase() }), String(x.chargement))),
+    ...soutes.map((x) => puce('profil/Ch/' + x.id, t(x.closed ? 'ecran.bien.chargementDuBord.ferme.ab' : 'ecran.bien.chargementDuBord.ouvert.ab'), String(x.chargement), t('ecran.bien.chargementDuBord', { bord: t(x.closed ? 'ecran.bord.ferme' : 'ecran.bord.ouvert').toLowerCase() }))),
     ...(b.nature !== 'vehicule' ? casier('Cap', t('ecran.bien.capacite'), b.capacite) : soutes.length ? [] : casier('Ch', t('ecran.bien.chargement'), b.capacite)),
-    ...(b.choc ? [puce('profil/Choc', t('arme.choc'), b.choc, t('ecran.bien.choc'))] : []),
     ...(traction ? [puce('profil/Att', t(`ecran.bien.traction.${traction.par}.ab`), traction.n, t(`ecran.bien.traction.${traction.par}.dit`, traction))] : []),
   ];
 }

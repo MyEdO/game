@@ -2056,7 +2056,7 @@
               "tank-von-zeppel",
               "tank-miragliano"
             ],
-            "maison": "Le prix de la pièce (EW 19 l.26-32) ; le livre ne donne pas celui de la pose."
+            "maison": "Le prix de la pièce (EW 19 l.26-32) ; le livre ne donne pas celui de la pose, et l’accord de l’École d’Altdorf (EW 19 l.143) s’y compte."
           }
         ]
       },
@@ -2082,7 +2082,8 @@
         "difficulty": "intermediaire",
         "dr": 8,
         "prix": 100,
-        "maison": "Le livre ne donne ni Test, ni DR, ni coût : un DR par jour d’artisan, un jour par Test, la pièce à son prix."
+        "partout": true,
+        "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la pièce à son prix, où que l’on soit."
       }
     },
     "remplace": [
@@ -2156,7 +2157,7 @@
               "tank-von-zeppel",
               "tank-miragliano"
             ],
-            "maison": "Le prix de la pièce (EW 19 l.26-32) ; le livre ne donne pas celui de la pose."
+            "maison": "Le prix de la pièce (EW 19 l.26-32) ; le livre ne donne pas celui de la pose, et l’accord de l’École d’Altdorf (EW 19 l.143) s’y compte."
           }
         ]
       },
@@ -2184,7 +2185,8 @@
         "difficulty": "intermediaire",
         "dr": 8,
         "prix": 50,
-        "maison": "Le livre ne donne ni Test, ni DR, ni coût : un DR par jour d’artisan, un jour par Test, la pièce à son prix."
+        "partout": true,
+        "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la pièce à son prix, où que l’on soit."
       }
     },
     "remplace": [
@@ -2244,7 +2246,7 @@
               "tank-von-zeppel",
               "tank-miragliano"
             ],
-            "maison": "Le livre ne donne aucun prix."
+            "maison": "Le livre ne donne aucun prix ; celui-ci achète aussi l’accord de l’École d’Altdorf (EW 19 l.143)."
           }
         ]
       },
@@ -2272,7 +2274,8 @@
         "difficulty": "intermediaire",
         "dr": 8,
         "prix": 40,
-        "maison": "Le livre ne donne ni Test, ni DR, ni coût : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux."
+        "partout": true,
+        "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux, où que l’on soit."
       }
     },
     "remplace": [
@@ -2347,7 +2350,7 @@
               "tank-von-zeppel",
               "tank-miragliano"
             ],
-            "maison": "Le prix de la pièce (EW 19 l.26-32) ; le livre ne donne pas celui de la pose."
+            "maison": "Le prix de la pièce (EW 19 l.26-32) ; le livre ne donne pas celui de la pose, et l’accord de l’École d’Altdorf (EW 19 l.143) s’y compte."
           }
         ]
       },
@@ -2375,7 +2378,8 @@
         "difficulty": "intermediaire",
         "dr": 2,
         "prix": 40,
-        "maison": "Le livre ne donne ni Test, ni DR, ni coût : un DR par jour d’artisan, un jour par Test, la pièce à son prix."
+        "partout": true,
+        "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la pièce à son prix, où que l’on soit."
       }
     },
     "source": {
@@ -2438,7 +2442,7 @@
               "tank-von-zeppel",
               "tank-miragliano"
             ],
-            "maison": "Le prix de la pièce (EW 19 l.26-32) ; le livre ne donne pas celui de la pose."
+            "maison": "Le prix de la pièce (EW 19 l.26-32) ; le livre ne donne pas celui de la pose, et l’accord de l’École d’Altdorf (EW 19 l.143) s’y compte."
           }
         ]
       },
@@ -2466,7 +2470,8 @@
         "difficulty": "intermediaire",
         "dr": 8,
         "prix": 100,
-        "maison": "Le livre ne donne ni Test, ni DR, ni coût : un DR par jour d’artisan, un jour par Test, la pièce à son prix."
+        "partout": true,
+        "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la pièce à son prix, où que l’on soit."
       }
     },
     "remplace": [
@@ -2536,7 +2541,7 @@
               "tank-von-zeppel",
               "tank-miragliano"
             ],
-            "maison": "Le livre ne donne aucun prix."
+            "maison": "Le livre ne donne aucun prix ; celui-ci achète aussi l’accord de l’École d’Altdorf (EW 19 l.143)."
           }
         ]
       },
@@ -2564,7 +2569,8 @@
         "difficulty": "intermediaire",
         "dr": 2,
         "prix": 10,
-        "maison": "Le livre ne donne ni Test, ni DR, ni coût : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux."
+        "partout": true,
+        "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux, où que l’on soit."
       }
     },
     "remplace": [
@@ -2644,7 +2650,7 @@
               "tank-von-zeppel",
               "tank-miragliano"
             ],
-            "maison": "Le livre ne donne aucun prix."
+            "maison": "Le livre ne donne aucun prix ; celui-ci achète aussi l’accord de l’École d’Altdorf (EW 19 l.143)."
           }
         ]
       },
@@ -2672,7 +2678,8 @@
         "difficulty": "intermediaire",
         "dr": 8,
         "prix": 25,
-        "maison": "Le livre ne donne ni Test, ni DR, ni coût : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux."
+        "partout": true,
+        "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux, où que l’on soit."
       }
     },
     "remplace": [
@@ -2751,7 +2758,7 @@
               "tank-von-zeppel",
               "tank-miragliano"
             ],
-            "maison": "Le livre ne donne aucun prix."
+            "maison": "Le livre ne donne aucun prix ; celui-ci achète aussi l’accord de l’École d’Altdorf (EW 19 l.143)."
           }
         ]
       },
@@ -2779,7 +2786,8 @@
         "difficulty": "intermediaire",
         "dr": 8,
         "prix": 15,
-        "maison": "Le livre ne donne ni Test, ni DR, ni coût : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux."
+        "partout": true,
+        "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux, où que l’on soit."
       }
     },
     "remplace": [
@@ -2835,7 +2843,7 @@
               "tank-von-zeppel",
               "tank-miragliano"
             ],
-            "maison": "Le livre ne donne aucun prix."
+            "maison": "Le livre ne donne aucun prix ; celui-ci achète aussi l’accord de l’École d’Altdorf (EW 19 l.143)."
           }
         ]
       },
@@ -2863,7 +2871,8 @@
         "difficulty": "intermediaire",
         "dr": 4,
         "prix": 15,
-        "maison": "Le livre ne donne ni Test, ni DR, ni coût : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux."
+        "partout": true,
+        "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux, où que l’on soit."
       }
     },
     "source": {
@@ -2921,7 +2930,7 @@
               "tank-von-zeppel",
               "tank-miragliano"
             ],
-            "maison": "Le livre ne donne aucun prix."
+            "maison": "Le livre ne donne aucun prix ; celui-ci achète aussi l’accord de l’École d’Altdorf (EW 19 l.143)."
           }
         ]
       },
@@ -2948,7 +2957,8 @@
         "difficulty": "intermediaire",
         "dr": 16,
         "prix": 75,
-        "maison": "Le livre ne donne ni Test, ni DR, ni coût : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux."
+        "partout": true,
+        "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux, où que l’on soit."
       }
     },
     "source": {
@@ -3003,7 +3013,7 @@
               "tank-von-zeppel",
               "tank-miragliano"
             ],
-            "maison": "Le livre ne donne aucun prix."
+            "maison": "Le livre ne donne aucun prix ; celui-ci achète aussi l’accord de l’École d’Altdorf (EW 19 l.143)."
           }
         ]
       },
@@ -3031,7 +3041,8 @@
         "difficulty": "intermediaire",
         "dr": 4,
         "prix": 30,
-        "maison": "Le livre ne donne ni Test, ni DR, ni coût : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux."
+        "partout": true,
+        "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux, où que l’on soit."
       }
     },
     "source": {

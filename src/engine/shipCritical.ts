@@ -556,21 +556,21 @@ export const poserLesEtatsDesCritiques = (coque: Combatant, cles: readonly strin
 /** Ce qu'est une avarie de coque : un Critique de son registre, un pion d'un de ses États, ou un point de sa réserve. */
 export type SujetDAvarie = { critique: string; etat?: never; jauge?: never } | { etat: string; critique?: never; jauge?: never } | { jauge: string; critique?: never; etat?: never };
 
-/** Ce qui se répare par des heures de travail sur une coque. */
-export type AvarieDeCoque = { ligne: ReparationDeCritique; minutes: number } & SujetDAvarie;
+/** Ce qui se répare par des heures de travail sur une coque, et combien de fois elle l'a. */
+export type AvarieDeCoque = { ligne: ReparationDeCritique; minutes: number; nombre: number } & SujetDAvarie;
 
 /** Les avaries de `coque` : ses Critiques, rafistolés compris, dont la ligne dit ses minutes, puis ses États dont la fiche dit les
  *  siennes et qu'aucun Critique ne pose ni aucun État tenu n'emporte (`retireAvec`), enfin sa réserve sous sa base. EDOC 07 l.253-286, l.336-355 ; EW 17 l.24-36 ; EW 19 l.139 ; MDG 04 l.150. PUR. */
 export function avariesDeLaCoque(coque: Combatant, cat: Catalogue): AvarieDeCoque[] {
   const enMinutes = (ligne: ReparationDeCritique | 'remplacer' | undefined) => (typeof ligne === 'object' && ligne.minutes !== undefined ? [{ ligne, minutes: ligne.minutes }] : []);
   return [
-    ...[...new Set(coque.critEntriesSuffered)].flatMap((critique) => enMinutes(reparationDuCritique(defaireLeRafistolage(critique), cat)).map((x) => ({ ...x, critique }))),
+    ...[...new Set(coque.critEntriesSuffered)].flatMap((critique) => enMinutes(reparationDuCritique(defaireLeRafistolage(critique), cat)).map((x) => ({ ...x, critique, nombre: coque.critEntriesSuffered!.filter((c) => c === critique).length }))),
     ...[...new Set(coque.conditions.map(({ id }) => id))].flatMap((etat) => {
-      const fiche = entreeDe('etats', etat, cat);
-      if (fiche?.retireAvec?.some((id) => hasCondition(coque, id, cat)) || pionsSansLigne(coque, etat, cat) <= 0) return [];
-      return enMinutes(fiche?.reparation).map((x) => ({ ...x, etat }));
+      const fiche = entreeDe('etats', etat, cat), nombre = pionsSansLigne(coque, etat, cat);
+      if (fiche?.retireAvec?.some((id) => hasCondition(coque, id, cat)) || nombre <= 0) return [];
+      return enMinutes(fiche?.reparation).map((x) => ({ ...x, etat, nombre }));
     }),
-    ...jaugesTenues(coque, cat).filter((j) => etatDeLaJauge(coque.jauges, j).score < j.base).flatMap((j) => enMinutes(j.reparation).map((x) => ({ ...x, jauge: j.id }))),
+    ...jaugesTenues(coque, cat).filter((j) => etatDeLaJauge(coque.jauges, j).score < j.base).flatMap((j) => enMinutes(j.reparation).map((x) => ({ ...x, jauge: j.id, nombre: j.base - etatDeLaJauge(coque.jauges, j).score }))),
   ];
 }
 

@@ -9,8 +9,10 @@ import { fromBrass, priceToMoney, toBrass, toMoney, type Money } from '../engine
 import { shipHasNavalTrait, vesselNavalTraits } from '../engine/navalTraits';
 import { estLieeAuMaitre, idDuCatalogue, possessionLabel, type Possession } from '../engine/possession';
 import { possessionNeuve } from '../engine/possessionGrants';
-import { reparationDuCritique } from '../engine/critiquesAuRegistre';
 import { prixDeLaReparation, reparationsDeLaCoque } from '../engine/shipBuild';
+import { avariesDeLaCoque } from '../engine/shipCritical';
+import { navigationFluviale } from '../engine/riverNavigation';
+import { prixDuCarenage } from '../engine/seaNavigation';
 import type { Combatant } from '../engine/types';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
@@ -25,7 +27,9 @@ import { armerLeNavire, desarme, refusDArmer, refusDeDesarmer, rendreAuRegistre 
 import { ajouterLaPossession, detruireLaPossession, ownedPossessions, refusDAcces } from './possessionsFlow';
 import { blessuresDeCoqueARestaurer } from './voyageEnMer/croisiere';
 import { conditionCtxDe } from './bourseFlow';
-import { recoitLaCoque } from './worldMap';
+import { coqueDuVehicule } from './attelage';
+import { piecesDeSerie } from './monde/coqueDeCampagne';
+import { estBateauFluvial, recoitLaCoque } from './worldMap';
 
 type Partie = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -64,15 +68,23 @@ function articleDeLaPossession(p: Possession, cat: Catalogue): (CatalogEntry & R
 /** Une unité du panier de vente ou à y mettre, chez son propriétaire, avec son gain et son refus. */
 export interface UniteAVendre { hero: Combatant; bien: Possession; gain: Money; refus: RaisonDuRefus | null }
 
-/** Ce que coûterait la réparation du navire `p`, ou, chez l'artisan d'une ville, celle du véhicule `p` et de ses Critiques. MDG 13 l.639-651 ; EDOC 07 l.351-355 */
+/** Ce que coûterait la remise en état de la coque `p` à son chantier : ses Blessures, rafistolées comprises, les heures de ses avaries chez
+ *  l'artisan d'une ville, son carénage, et ce que valent de moins les pièces de ses postes que celles de sa fiche. MDG 13 l.150-159, l.639-651 ;
+ *  MSRC 7 l.109-111 ; EDOC 07 l.351-355 ; DPG 28 l.25 */
 function coutDeLaCoque(p: Possession, cat: Catalogue): number {
-  if (p.nature === 'vehicule') {
-    const tarif = reparationsDeLaCoque({ creatureId: p.vehicleId, voie: undefined }, cat)?.chantier.tarif ?? 0;
-    const heures = (p.criticals ?? []).reduce((n, cle) => n + (reparationDuCritique(cle, cat)?.minutes ?? 0) / 60, 0);
-    return toBrass(toMoney({ gold: Math.ceil(tarif * (blessuresDeCoqueARestaurer(p, cat).missing + (p.blessuresRafistolees ?? 0) + heures)) }));
-  }
-  if (p.nature !== 'navire') return 0;
-  return toBrass(toMoney({ gold: Math.ceil(prixDeLaReparation(blessuresDeCoqueARestaurer(p, cat).missing, shipHasNavalTrait(vesselNavalTraits(p, cat), 'lissage'), cat)) }));
+  if (p.nature !== 'navire' && p.nature !== 'vehicule') return 0;
+  const { missing, current } = blessuresDeCoqueARestaurer(p, cat);
+  const blessures = missing + Math.min(p.blessuresRafistolees ?? 0, current);
+  const tarif = reparationsDeLaCoque({ creatureId: p.vehicleId, voie: undefined }, cat)?.chantier.tarif;
+  const coque = p.nature === 'vehicule' ? coqueDuVehicule(p, cat) : undefined;
+  const heures = coque ? avariesDeLaCoque(coque, cat).reduce((n, { minutes, nombre }) => n + (minutes / 60) * nombre, 0) : 0;
+  const travaux = tarif !== undefined ? tarif * (blessures + heures)
+    : estBateauFluvial(p, cat) ? navigationFluviale(cat).permanentRepairGoldPerDamage * blessures
+    : p.nature === 'navire' ? prixDeLaReparation(blessures, shipHasNavalTrait(vesselNavalTraits(p, cat), 'lissage'), cat) : 0;
+  const carenage = p.nature === 'navire' ? prixDuCarenage(p.vehicleId, p.fouling?.niveau ?? 0, cat) : 0;
+  const prixDeLaPiece = (id: string | undefined) => toBrass(priceToMoney(entreeDe('siegeEngines', id, cat)?.price ?? null));
+  const pieces = piecesDeSerie(p, cat).reduce((n, { piece: { item }, serie }) => n + Math.max(0, prixDeLaPiece(serie) - (item.destroyed ? 0 : prixDeLaPiece(item.trappingId))), 0);
+  return toBrass(toMoney({ gold: Math.ceil(travaux) + carenage })) + pieces;
 }
 
 /** Ce qui empêche de vendre l'unité `p` : hors du commerce, bien d'une Entreprise, liée à son maître, loin du groupe, ou chargée. */

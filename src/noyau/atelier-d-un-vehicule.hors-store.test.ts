@@ -3,11 +3,13 @@
  * pose change au véhicule, sur la route comme à la relecture. Joué par les gestes du noyau et lu sur la fiche. EW 20 ; SWC 05 l.81-83 ; #7491
  */
 import { beforeEach, describe, expect, it } from 'vitest';
+import type { Combatant } from '../engine/types';
 import { totalDesBourses } from './bourseFlow';
 import { withBourseMoney } from '../engine/bourse';
 import { createHero } from '../engine/character';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { fromBrass, toBrass, toMoney } from '../engine/money';
 import { possessionCapacity, type Possession } from '../engine/possession';
@@ -89,12 +91,15 @@ describe('la pose', () => {
 
 describe('la pose par le groupe', () => {
   const metier = { id: 'metier', spec: 'ingenieur', characteristic: 'dexterite' as const, advances: 20 };
-  const parLeGroupe = () => {
+  const parLeGroupe = (id = 'toit-ouvert') => {
     banc.setState({ refus: null });
-    const { verbe, args } = offres().find((x) => x.id === 'toit-ouvert')!.parLeGroupe!.geste;
+    const { verbe, args } = offres().find((x) => x.id === id)!.parLeGroupe!.geste;
     (g()[verbe] as (...a: unknown[]) => void)(...args);
   };
-  const ingenieur = () => g().fixerLeGroupe(g().party.map((h) => ({ ...h, skills: [...h.skills, metier] })));
+  const ingenieur = (outils: string[] = [], sien = metier) => g().fixerLeGroupe(g().party.map((h): Combatant => {
+    const items: Combatant['items'] = [...(h.items ?? []), ...outils.map((id) => itemFromTrappingById(id, idsDeTest)!)];
+    return { ...h, skills: [...h.skills, sien], items };
+  }));
 
   it('un jour par Test, et les pièces se paient quand le DR est atteint', () => {
     ingenieur();
@@ -112,6 +117,28 @@ describe('la pose par le groupe', () => {
   it('sans le Métier, le geste est refusé', () => {
     parLeGroupe();
     expect([g().refus?.raison?.motif, testEtendu(g())]).toEqual(['nonTentable', null]);
+  });
+  it('loin d’une ville, un tank se modifie avec ses outils et ses pièces payées, jamais par l’artisan (EW 19 l.143)', () => {
+    poser({ ou: HAMEAU });
+    ingenieur();
+    parLeGroupe();
+    expect([g().refus?.raison?.motif, testEtendu(g())]).toEqual(['sansOutils', null]);
+    poser({ ou: HAMEAU });
+    ingenieur(['outils-professionnels-ingenieur']);
+    const offre = offres().find((x) => x.id === 'toit-ouvert')!;
+    expect(offre.refus?.motif).toBe('sansAtelierDAppareil');
+    expect(offre.parLeGroupe!.refus).toBeNull();
+    const avant = toBrass(totalDesBourses(g().party));
+    parLeGroupe();
+    jouerLeRound(banc, 9);
+    draineCascade(banc.getState);
+    expect([portees(), avant - toBrass(totalDesBourses(g().party))]).toEqual([['toit-ouvert'], toBrass(offre.parLeGroupe!.prix)]);
+  });
+  it('les faux de roues d’un char ne se posent qu’à la ville', () => {
+    poser({ ou: HAMEAU, vehicleId: 'char-moyen' });
+    ingenieur(['outils-professionnels-forgeron'], { ...metier, spec: 'forgeron' });
+    parLeGroupe('faux-de-roues');
+    expect([g().refus?.raison?.motif, testEtendu(g())]).toEqual(['sansAtelierDAppareil', null]);
   });
 });
 

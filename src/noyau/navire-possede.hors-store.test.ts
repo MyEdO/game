@@ -8,7 +8,7 @@ import { withBourseMoney } from '../engine/bourse';
 import { lignesDuService } from '../engine/combat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { toBrass } from '../engine/money';
+import { toBrass, toMoney } from '../engine/money';
 import type { Possession, PossessionInput } from '../engine/possession';
 import { mannedPosteWeapon } from '../engine/items/postes';
 import { armeServie, serviceDeLaPiece } from '../engine/warMachineCrew';
@@ -20,6 +20,11 @@ import { encEmbarquable } from './carriers';
 import { avecLaPosition } from './compagnies';
 import { ouvrirLInterlude } from './interlude/ouverture';
 import { orderCatalog } from '../engine/activities';
+import { catalogEntryOf, unitIdsOfKind } from '../engine/articles';
+import { rafistoler } from '../engine/critiquesAuRegistre';
+import { prixDuCarenage } from '../engine/seaNavigation';
+import { reparationsDeLaCoque } from '../engine/shipBuild';
+import { refusDeLUniteAuLieu } from './commerceDesUnites';
 import { postesAArmer, refusDeMonterLaPiece } from './echangeDePiece';
 import { etatInitialDuJeu, type EtatDeJeu } from './index';
 import { devisDeVente, unitesDeLEtal } from './merchantFlow';
@@ -27,7 +32,7 @@ import { marchandEnVue } from './marchandEnVue';
 import { acheterAuPanier } from './marchand.testkit';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { emptyScene } from './monde/scene';
-import { prendreLesPieces } from './monde/coqueDeCampagne';
+import { piecesDeSerie, prendreLesPieces } from './monde/coqueDeCampagne';
 import { postesDeLaCoque } from '../engine/vehicle';
 import { refusDArmer, refusDeDesarmer } from './navireDeCampagne';
 import { devisDAvitaillement } from './portFlow';
@@ -121,6 +126,13 @@ describe('acheter un navire au port', () => {
     for (const id of vus) expect(entreeDe('vehicles', id, CAT)!.voies!.some((v) => ['maritime', 'aerien'].includes(v.voie.id)), id).toBe(true);
     expect([...vus].some((id) => entreeDe('vehicles', id, CAT)!.purchase!.horsCommerce)).toBe(false);
   });
+
+  it('un lieu sans Port, au bout d’une route de mer, ne vend aucun navire de mer : nul n’y embarquerait', () => {
+    auPort({}, false);
+    banc.setState((s) => ({ worldMap: { ...s.worldMap!, routes: s.worldMap!.routes.map((r) => ({ ...r, modes: ['mer'] })) } }) as never);
+    expect(refusDeLUniteAuLieu(get(), 'cogue')).toMatchObject({ motif: 'coqueSansEaux' });
+    expect(refusDeLUniteAuLieu(get(), 'dirigeable-petit')).toBeNull();
+  });
 });
 
 describe('prendre la mer et laisser le navire à quai', () => {
@@ -177,6 +189,26 @@ describe('revendre ses unités', () => {
     get().fenetreChoisir('marchand', 'vendre', true);
     expect(bourse() - avant).toBe(abimee);
     expect(get().possessions.filter((p) => !p.destroyed)).toEqual([]);
+  });
+
+  it('un navire se reprend moins ses Blessures rafistolées, son carénage et ce que ses pièces ont perdu', () => {
+    auPort();
+    const uid = donnerLeNavire('dirigeable-petit');
+    ouvrirLeChantier();
+    get().fenetreChoisir('marchand', 'ajouterALaVente', uid);
+    const taux = 4, brasse = (gold: number) => toBrass({ gold, silver: 0, brass: 0 }), prixDuCanon = (id: string) => toBrass(toMoney(entreeDe('siegeEngines', id, CAT)!.price));
+    const entier = toBrass(vente().total);
+    const perte = (etat: object): number => {
+      banc.setState((s) => ({ possessions: s.possessions.map((p) => ({ ...p, blessuresRafistolees: undefined, pieces: undefined, fouling: undefined, ...etat }) as Possession) }));
+      return (entier - toBrass(vente().total)) * taux;
+    };
+    const { piece, serie } = piecesDeSerie(possession(uid) as never, CAT)[0];
+    const tarif = reparationsDeLaCoque({ creatureId: 'dirigeable-petit', voie: undefined }, CAT)!.chantier.tarif;
+    expect(perte({})).toBe(0);
+    expect(perte({ blessuresRafistolees: 4 })).toBe(brasse(4 * tarif));
+    expect(perte({ fouling: { niveau: 2 } })).toBe(brasse(prixDuCarenage('dirigeable-petit', 2, CAT)));
+    expect(perte({ pieces: [{ item: { ...piece.item, destroyed: true } }] })).toBe(prixDuCanon(serie));
+    expect(perte({ pieces: [{ item: { ...piece.item, trappingId: 'canon-petit' } }] })).toBe(prixDuCanon(serie) - prixDuCanon('canon-petit'));
   });
 
   it('le navire que le groupe mène se revend depuis son quai, sans l’y laisser d’abord', () => {
@@ -248,6 +280,9 @@ describe('revendre une bête, un véhicule ou un engin', () => {
     expect(perte({ wounds: { current: max - 2, max } })).toBe(2 * couronne);
     expect(perte({ blessuresRafistolees: 3 })).toBe(3 * couronne);
     expect(perte({ criticals: ['roue-cassee'] })).toBe(couronne);
+    expect(perte({ criticals: ['roue-cassee', 'roue-cassee'] })).toBe(2 * couronne);
+    expect(perte({ criticals: [rafistoler('roue-cassee')] }), 'rafistolé, il reste à réparer').toBe(couronne);
+    expect(perte({ conditions: [{ id: 'vehicule-hors-d-usage', value: 1 }] }), 'un État sans Critique').toBe(((entreeDe('etats', 'vehicule-hors-d-usage', CAT)!.reparation as { minutes: number }).minutes / 60) * couronne);
   });
 });
 
@@ -309,6 +344,12 @@ describe('échanger la pièce d’un poste', () => {
     const [belier, canon] = [donnerLEngin('belier-ade2'), donnerLEngin('canon-tempete')];
     const uid = poste().piece.item.uid;
     expect(refus(belier)).toMatchObject({ motif: 'pieceSansAffut' });
+    const duTank = CAT['siege-engines.json'].filter((e) => e.surSonVehicule).map((e) => e.id);
+    expect(duTank).toHaveLength(6);
+    for (const id of duTank) {
+      expect(refus(donnerLEngin(id)), id).toMatchObject({ motif: 'pieceSansAffut' });
+      expect([unitIdsOfKind('engin', CAT).includes(id), catalogEntryOf(id, CAT)], id).toEqual([false, undefined]);
+    }
     banc.setState({ vessel: { ...get().vessel!, pieces: [{ item: poste().piece.item, horsService: true }] } });
     expect(refus(canon)).toMatchObject({ motif: 'pieceHorsService' });
     banc.setState({ vessel: { ...get().vessel!, pieces: undefined, escale: undefined } });

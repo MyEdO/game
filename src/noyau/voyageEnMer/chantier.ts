@@ -10,7 +10,7 @@ import { installAmount, installCost, prixDeLaReparation, piecesDeLaReparation } 
 import { estUnAeronef } from '../../engine/airNavigation';
 import type { TestDesigne } from '../../engine/skills';
 import type { Formula } from '../../engine/ops/formules';
-import { foulingEffects, reparationMaritime } from '../../engine/seaNavigation';
+import { foulingEffects, prixDuCarenage, reparationMaritime } from '../../engine/seaNavigation';
 import { modificateursAuCarenage } from '../../engine/seaVoyage';
 import { ameliorationsPosees, navalTraitsDe, shipHasNavalTrait, vesselNavalTraits, contenanceDuNavire } from '../../engine/navalTraits';
 import { toMoney, toBrass } from '../../engine/money';
@@ -32,7 +32,7 @@ import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
 import { entreeDeFait, faitDAmelioration, faitDeJauge } from '../../engine/faits';
 import { blessuresDeCoqueARestaurer } from './croisiere';
 import { reparationTemporaireTient } from './reparationTemporaire';
-import { reparateurDuGroupe, plafondDeLaReparationDuGroupe } from './reparationDuGroupe';
+import { reparateurDuGroupe, reparateurs, refusDuReparateur, plafondDeLaReparationDuGroupe } from './reparationDuGroupe';
 import { reparerPourDeBon, ouvrirUneReparation } from './reparationPermanente';
 import { fixerLesCritiquesDuNavire } from './coque';
 import { ouvrirLesTravaux } from './perils';
@@ -56,13 +56,12 @@ export interface DevisDeChantier {
 export function devisDeChantier(
   vessel: CampaignVessel, refusDuQuai: RaisonDuRefus | null, party: readonly Combatant[], porteurs: readonly Combatant[], cat: Catalogue = catalogueDuProcessus(),
 ): DevisDeChantier {
-  const v = entreeDe('vehicles', vessel.vehicleId, cat);
   const { max, current, missing } = blessuresDeCoqueARestaurer(vessel, cat);
   const lissage = shipHasNavalTrait(vesselNavalTraits(vessel, cat), 'lissage');
   const reparationGold = Math.ceil(prixDeLaReparation(missing, lissage, cat));
   const foulLevel = vessel.fouling?.niveau ?? 0;
   const carenagePct = foulingEffects(foulLevel, cat).repairPctOfBase;
-  const carenageGold = Math.ceil((v?.purchase?.price?.gold ?? 0) * (carenagePct / 100));
+  const carenageGold = prixDuCarenage(vessel.vehicleId, foulLevel, cat);
   return {
     max, current, missing, lissage, reparationGold, foulLevel, carenagePct, carenageGold,
     refusReparation: refusDuQuai ?? (missing <= 0 && !vessel.criticals?.length && !reparationTemporaireTient(vessel) ? { motif: 'hullIntact' }
@@ -202,8 +201,9 @@ const unePoseDePlus = (upgrades: CampaignVessel['upgrades'], traitId: string, un
   return [...(upgrades ?? []).filter(({ id }) => !otees.some((x) => x === id)), { id: traitId, ...(units > 1 ? { value: units } : {}) }];
 };
 
-/** Le Test étendu par lequel le groupe pose lui-même l'Amélioration `traitId` au véhicule possédé `p`, un jour par Test, ce que la donnée en dit (`pose`), et
- *  son refus ; `undefined` : seul un artisan la pose. SOURCE UNIQUE d'`equiperAuLieu` et de la fiche. PUR. LDB 12 l.170-185 ; EW 20 */
+/** Le Test étendu par lequel le groupe pose lui-même l'Amélioration `traitId` au véhicule possédé `p`, un jour par Test, ce que la donnée en dit (`pose`), ceux
+ *  qui le mènent (`parmi`), et son refus ; `undefined` : seul un artisan la pose. Hors d'une ville, où la donnée le permet (`partout`), ils ont leurs outils.
+ *  SOURCE UNIQUE d'`equiperAuLieu` et de la fiche. PUR. LDB 12 l.170-185 ; EW 19 l.143 ; EW 20 */
 export function poseParLeGroupe(s: Jeu, p: VehiculePossede, traitId: string, cat: Catalogue) {
   const entree = entreeDe('navalTraits', traitId, cat);
   const pose = entree?.install?.parLeGroupe;
@@ -213,10 +213,12 @@ export function poseParLeGroupe(s: Jeu, p: VehiculePossede, traitId: string, cat
     type: 'extendedTest', skill: pose.metier, difficulty: pose.difficulty, label: t('ecran.escale.poser', { nom: label }), drCible: pose.dr,
     stake: stakeRef('flux', 'pose-d-une-amelioration', { entryId: traitId }, cat),
   };
-  const groupe = candidatsDuTestEtendu(s, test);
-  const refus = refusDeLAtelier(s, cat) ?? refusDeLaCombinaison(p, traitId, cat) ?? refusDesPorteurs(porteursDeLaCotisation(s), toMoney({ gold: pose.prix }))
+  const loinDeLAtelier = refusDeLAtelier(s, cat), surLeTerrain = loinDeLAtelier !== null && pose.partout === true;
+  const parmi = surLeTerrain ? reparateurs(s.party, { skill: pose.metier }, cat).map(({ id }) => id) : undefined;
+  const groupe = candidatsDuTestEtendu(s, test, { parmi });
+  const refus = (surLeTerrain ? refusDuReparateur(s.party, { skill: pose.metier }, cat) : loinDeLAtelier) ?? refusDeLaCombinaison(p, traitId, cat) ?? refusDesPorteurs(porteursDeLaCotisation(s), toMoney({ gold: pose.prix }))
     ?? refusDeLaisserPasserLeTemps(s, MINUTES_PER_DAY) ?? ('refus' in groupe ? groupe.refus : null);
-  return { label, test, pose, refus };
+  return { label, test, pose, parmi, refus };
 }
 
 /** L'Amélioration `traitId` posée au véhicule possédé `p` pour `gold` CO : le prix payé, la réf rejoint `upgrades` ; ce que le journal en dit. EW 20 */
@@ -240,7 +242,7 @@ function equiperAuLieu(get: Get, set: Set, uid: string, traitId: string, parLeGr
   const travail = parLeGroupe ? poseParLeGroupe(s, p, traitId, cat) : undefined;
   if (travail) {
     if (travail.refus) return void refuserGeste(get, set, travail.refus);
-    ouvrirLeTestEtenduDuGroupe(get, travail.test, { minutesParRound: MINUTES_PER_DAY, outcome: { kind: 'poseDAmelioration', meta: { vehicule: uid, amelioration: traitId } } });
+    ouvrirLeTestEtenduDuGroupe(get, travail.test, { parmi: travail.parmi, minutesParRound: MINUTES_PER_DAY, outcome: { kind: 'poseDAmelioration', meta: { vehicule: uid, amelioration: traitId } } });
     return;
   }
   if (devis.refus !== null) { refuserGeste(get, set, devis.refus); return; }

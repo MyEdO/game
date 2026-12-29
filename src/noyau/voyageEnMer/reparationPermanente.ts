@@ -58,6 +58,7 @@ type VoieDeReparation = 'constructeur' | 'groupe';
 interface BaremeDeReparation {
   nom: PlayerText;
   confier: PlayerText;
+  parLeGroupe: PlayerText;
   nomDeLArtisan: PlayerText;
   installations: InstallationsDuLieu;
   artisan: TestDesigne;
@@ -101,7 +102,7 @@ function baremeDeReparation(s: Jeu, porteur: PorteurDeCoque, lieu: MapPlace | un
     if (!enVille && !(partout && !etatAZeroTenu(coque, cat))) return undefined;
     const aPart = avariesAPart(table.id, cat);
     return {
-      nom: t(aPart ? 'step.reparationDuVehicule' : 'sv.reparationDuGroupe'), confier: t('chantier.confierALArtisan'), nomDeLArtisan: t('chantier.artisan'),
+      nom: t(aPart ? 'step.reparationDuVehicule' : 'sv.reparationDuGroupe'), confier: t(aPart ? 'chantier.confierLesBlessures' : 'chantier.confierALArtisan'), parLeGroupe: t(aPart ? 'chantier.reparerLesBlessures' : 'chantier.reparerParLeGroupe'), nomDeLArtisan: t('chantier.artisan'),
       installations: { ...(enVille ? { constructeur: artisan } : {}), materiauxPourLeGroupe: true }, artisan: test, voiesDuGroupe: [{ test }],
       membres: enVille ? s.party : reparateurs(s.party, test, cat), personneDuGroupe: (enVille ? undefined : refusDuReparateur(s.party, test, cat)) ?? refusPersonneNePeutTenter(test),
       tarif, degats: blessures, plusLesDR: true, duree: { minutes }, repareLesCritiques: !aPart,
@@ -114,7 +115,7 @@ function baremeDeReparation(s: Jeu, porteur: PorteurDeCoque, lieu: MapPlace | un
   if (!installations || !estBateauFluvial(porteur, cat)) return undefined;
   const { permanentRepairGoldPerDamage, permanentRepairWounds, permanentRepairHours } = navigationFluviale(cat);
   return {
-    nom: t('fleuve.caleSeche'), confier: t('fleuve.reparerParLeConstructeur'), nomDeLArtisan: t('ecran.commerce.constructeur'), installations,
+    nom: t('fleuve.caleSeche'), confier: t('fleuve.reparerParLeConstructeur'), parLeGroupe: t('chantier.reparerParLeGroupe'), nomDeLArtisan: t('ecran.commerce.constructeur'), installations,
     artisan: { skill: { id: 'metier', spec: CONSTRUCTION_DE_BATEAUX } }, voiesDuGroupe: voiesDuConstructeur(true, cat), membres: s.party, personneDuGroupe: { motif: 'sansReparateur' },
     tarif: permanentRepairGoldPerDamage, degats: permanentRepairWounds, plusLesDR: false, duree: permanentRepairHours, repareLesCritiques: false,
     enjeux: { constructeur: 'fleuve-reparation-par-le-constructeur', groupe: 'fleuve-reparation-par-le-groupe', permanente: 'fleuve-reparation-permanente' },
@@ -161,11 +162,11 @@ function devisDeReparationPermanente(
 export function chantierEnVue(s: Jeu, cat: Catalogue, uid?: string): { nom: PlayerText; offres: { voie: VoieDeReparation; libelle: PlayerText; detail: PlayerText; refus: RaisonDuRefus | null }[] } | null {
   const chantier = chantierDuLieu(s, cat, uid);
   if (!chantier) return null;
-  const { nom, confier, installations, duree, degats, tarif } = chantier.bareme;
+  const { nom, confier, parLeGroupe, installations, duree, degats, tarif } = chantier.bareme;
   const base = { degats: formatDice(degats.dice), heures: 'minutes' in duree ? String(duree.minutes / 60) : formatDice(duree.dice) };
   const voies: { voie: VoieDeReparation; libelle: PlayerText }[] = [
     ...(installations.constructeur !== undefined ? [{ voie: 'constructeur' as const, libelle: confier }] : []),
-    ...(installations.materiauxPourLeGroupe ? [{ voie: 'groupe' as const, libelle: t('chantier.reparerParLeGroupe') }] : []),
+    ...(installations.materiauxPourLeGroupe ? [{ voie: 'groupe' as const, libelle: parLeGroupe }] : []),
   ];
   return { nom, offres: voies.map((v) => ({ ...v, detail: v.voie === 'constructeur' ? t('chantier.detailDeLArtisan', { ...base, tarif }) : t('chantier.detail', base), refus: devisDeReparationPermanente(s, chantier, v.voie, undefined, cat).refus })) };
 }

@@ -181,7 +181,7 @@ function offresDAvaries(s: EtatAReparer, uid: string | undefined): OffreDAvarie[
   if (!tenue) return [];
   const { artisan, tarif, skill } = reparationsDeLaCoque(tenue.coque, cat)?.chantier ?? {};
   const enVille = atelierDuGroupe(s, skill, cat);
-  return avariesDeLaCoque(tenue.coque, cat).flatMap(({ ligne: { essais, lieu }, minutes, ...sujet }): OffreDAvarie[] => {
+  return avariesDeLaCoque(tenue.coque, cat).flatMap(({ ligne: { essais, lieu }, minutes, nombre: _nombre, ...sujet }): OffreDAvarie[] => {
     const quoi = { voie: 'avarie' as const, ...sujet };
     const duGroupe = essais.map(({ test, materiel }, essai): OffreDAvarie => {
       const membres = enVille || materiel ? equipageApte(s.party).filter((h) => peutTenter(h, test, cat)) : reparateurs(s.party, test, cat);

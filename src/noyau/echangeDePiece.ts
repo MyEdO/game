@@ -59,7 +59,7 @@ export function refusDeMonterLaPiece(s: Partie, uid: string, poste: PosteAArmer 
   if (p?.nature !== 'engin' || !poste) return { motif: 'aucunPosteAArmer' };
   if (p.items.length) return { motif: 'possessionChargee', chose: dataLabel(possessionLabel(p, cat)) };
   const fiche = entreeDe('siegeEngines', p.exemplaire.trappingId, cat);
-  if (p.exemplaire.trappingId !== poste.serie && (fiche?.categorie !== 'distance' || typeof fiche.enc !== 'number')) return { motif: 'pieceSansAffut', piece: dataLabel(possessionLabel(p, cat)) };
+  if (p.exemplaire.trappingId !== poste.serie && (fiche?.categorie !== 'distance' || fiche.surSonVehicule || typeof fiche.enc !== 'number')) return { motif: 'pieceSansAffut', piece: dataLabel(possessionLabel(p, cat)) };
   if (poste.piece.horsService) return { motif: 'pieceHorsService', arme: dataLabel(poste.piece.item.label) };
   if (poste.navire.uid === s.vessel?.uid) return refusAQuai(s);
   const hote = garanti(s.possessions.find((x) => x.uid === poste.navire.uid), poste.navire.uid, 'navire du poste');

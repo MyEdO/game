@@ -114,6 +114,8 @@ export const objets = {
   'gravure.supportVoisin': 'Support voisin',
   'chantier.artisan': 'L’artisan du chantier',
   'chantier.confierALArtisan': 'Confier la réparation à un artisan',
+  'chantier.confierLesBlessures': 'Confier les Blessures à un artisan',
+  'chantier.reparerLesBlessures': 'Réparer les Blessures avec le groupe',
   'chantier.reparerParLeGroupe': 'Réparer avec le groupe',
   'chantier.detail': '{heures} h de travail, rend {degats} Blessures plus les DR',
   'chantier.detailDeLArtisan': '{heures} h de travail, rend {degats} Blessures plus les DR, {tarif} CO par Blessure',

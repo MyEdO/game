@@ -484,6 +484,8 @@ export const ecran = {
   'ecran.bien.poseParLeGroupe': 'Test étendu de {competence} {difficulte}, {dr} DR à atteindre, un jour par Test',
   'ecran.bien.poserSoiMeme': 'Poser soi-même {nom}',
   'ecran.bien.chargementDuBord': 'Charge, {bord}',
+  'ecran.bien.chargementDuBord.ferme.ab': 'Ch int',
+  'ecran.bien.chargementDuBord.ouvert.ab': 'Ch ext',
   'ecran.bien.retour': 'Retour à la fiche',
   'ecran.bien.modele': 'Modèle',
   'ecran.bien.proprietaire': 'Propriétaire',

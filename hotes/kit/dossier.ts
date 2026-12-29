@@ -90,10 +90,10 @@ const enSaisie = (f: Formulaire) => {
   return `<form ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}" data-a="ecrit">${f.champs.map((c) => (c === s ? saisieALaPlace(s, champ('', '', { valeur: s.valeur, enSaisie: true })) : saisie(c))).join('')}</form>`;
 };
 
-/** Le modèle du bien nommé `nom`, vide quand un porteur (`porteurDe`) y répéterait son nom. */
+/** Le modèle du bien nommé `nom`, vide quand il répéterait son nom. */
 const modeleDuBien = (els: readonly Element[], nom: string) => {
   const modele = puceDe(els, 'modele')?.valeur ?? '';
-  return porteurDe(els) && modele === nom ? '' : modele;
+  return modele === nom ? '' : modele;
 };
 
 /** L'identité du bien : son dessin (`busteDe`), son nom (en saisie quand son formulaire
