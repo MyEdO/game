@@ -13,7 +13,7 @@ import { porteLesDetails } from '../../data/schemas/catalogue/creation';
 import type { Combatant } from '../../engine/types';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
-import { idDuCorps, type Scene, type SceneEntity } from './scene';
+import { idDuCorps, type AuMoinsUnPorteurDeFiche, type Scene, type SceneEntity } from './scene';
 import { spawnEnemy } from './spawn';
 import { profilDuPorteur, type PorteurDeFiche } from '../../engine/statblock';
 import { parcoursDe } from '../../engine/pnjDeCarriere';
@@ -53,6 +53,15 @@ function porteurDeFiche(ent: SceneEntity, presetDe: ResolveurDePreset, cat: Cata
   if (ent.vehicule) return entreeDe('vehicles', ent.vehicule.id, cat)?.hull ? { porteur: { vehicule: ent.vehicule.id }, appearance: ent.appearance } : undefined;
   if (ent.engin) return entreeDe('siegeEngines', ent.engin.id, cat) ? { porteur: { engin: ent.engin.id }, appearance: ent.appearance } : undefined;
   return undefined;
+}
+
+/** Les champs d'entité qui portent la fiche `p`, à l'inverse de `porteurDeFiche`. */
+export function corpsDuPorteur(p: PorteurDeFiche): AuMoinsUnPorteurDeFiche {
+  if (p.presetId !== undefined) return { presetId: p.presetId };
+  if (p.statblock) return { statblock: p.statblock };
+  if (p.heros) return { heros: p.heros };
+  if (p.vehicule !== undefined) return { vehicule: { id: p.vehicule } };
+  return p.engin !== undefined ? { engin: { id: p.engin } } : { creature: { id: p.ref } };
 }
 
 /** La fiche de l'entité `ent` est-elle celle d'un individu nommé (`isNamed`) : son statbloc, sa créature

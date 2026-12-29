@@ -35,6 +35,7 @@ import { catalogueDu } from '../../engine/catalogueDu';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { effetDurableSchema } from '../../data/schemas/grammaire/valeurs/enums';
+import { enjeuDuTestDeScene } from '../effets/testDuFlux';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { effectTableDie } from '../../data/schemas/catalogue/effectTables';
 import type { Combatant } from '../../engine/types';
@@ -173,7 +174,7 @@ export function jeterLActiviteConfiee(get: Get, set: Set, { id, effet: { activit
   const etape = monoStep({
     id, kind: 'activiteConfiee', label: stepDetail(dataLabel(def.label), dataLabel(actor.label)), icon: def.icon, actor, difficulty: decision.difficulty,
     ligne,
-    stake: test.stake, ...(test.drRequis ? { requireSL: test.drRequis } : {}),
+    stake: enjeuDuTestDeScene(test, { activite: def.id }, cat), ...(test.drRequis ? { requireSL: test.drRequis } : {}),
     meta: {
       differeLaSuite: true, source: { kind: 'activite', id: def.id }, onSuccess: suite(flow.reussite), onFail: suite(flow.echec), flowLabel: label, flowPorteur: { heroId },
     },

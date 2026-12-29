@@ -25,7 +25,7 @@ import {
   participantDeLaCompagnie,
   placeDuPorteur,
 } from './compagnies';
-import { WORLD_STEP_OWNER } from './pendings/cascade';
+import { estAuMonde } from './pendings/cascade';
 import {
   inscrireLeNouveauParticipant,
   PARTICIPANT_LOCAL,
@@ -446,7 +446,7 @@ export const estLeMJ = ({ net }: Pick<Jeu, 'net'>): boolean => net.gmSeat !== un
  */
 export function conduitParLeSiegeDuMonde(s: TenueDesCombattants, combatantId: string | undefined): boolean {
   if (!combatantId) return false;
-  if (combatantId === WORLD_STEP_OWNER || compagnieParId(s, combatantId)) return true;
+  if (estAuMonde(combatantId) || compagnieParId(s, combatantId)) return true;
   const c = inBattleId(s.battle, combatantId);
   return !!c && campDeNature(c) === 'hostile' && s.net.gmSeat != null && !bandeDuCombattant(s, c);
 }
@@ -589,7 +589,7 @@ export function jetSurfaced(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant)
  */
 export function tenuParUnHumain(s: Jeu, porteurId: string | undefined): boolean {
   if (!porteurId) return false;
-  if (porteurId === WORLD_STEP_OWNER) return seatOwns(s, worldSeat(s), porteurId);
+  if (estAuMonde(porteurId)) return seatOwns(s, worldSeat(s), porteurId);
   const c = porteurParId(s, porteurId);
   if (c) return jetSurfaced(s, c);
   if (!compagnieParId(s, porteurId)) return porteurDeLaCreation(s, porteurId);

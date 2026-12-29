@@ -7,7 +7,6 @@
  */
 import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { makeRNG } from '../engine/dice';
 import { brancherLeCatalogue } from '../engine/policy';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -89,7 +88,7 @@ describe('Fuite ! — Cible d’une Poursuite (variante AA 13 l.68)', () => {
         banc.getState().ensemencerLeTirage(35);
         const jet = TABLES.sequences.pursuit.manche(get, seq)?.steps[0]?.participants?.find((r) => r.id === 'foe-1')?.result;
         const mancheClose = mancheCourue({ [h.id]: 0, 'foe-1': jet?.sl ?? NaN }, COURSE_DE_TEST);
-        const verdict = TABLES.sequences.pursuit.clore({ get, seq, mancheClose, rng: makeRNG(35) });
+        const verdict = TABLES.sequences.pursuit.clore({ get, seq, mancheClose });
         return [verdict.chargeUtile?.distance, jet?.success, jet?.roll];
       })).toEqual([[3, true, 1], [9, false, 1], [3, true, 1]]);
     } finally {

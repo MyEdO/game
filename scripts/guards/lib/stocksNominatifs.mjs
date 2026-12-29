@@ -10,8 +10,7 @@
 //
 // PÉRIMÈTRE : les fichiers où un stock vit dans ce dépôt — tests de `src/**`, libs de garde
 // `scripts/guards/lib/**`, tests de `scripts/**`, tables JSON de `scripts/hooks/`, de
-// `scripts/guards/` et de `scripts/guards/lib/`, le gel d'exports `knip-exports-baseline.json` de la
-// RACINE, les stocks NOMMÉS de l'Atlas RAW (`scripts/raw/*-stock.json`, #1709) et les BASELINES
+// `scripts/guards/` et de `scripts/guards/lib/`, les stocks NOMMÉS de l'Atlas RAW (`scripts/raw/*-stock.json`, #1709) et les BASELINES
 // de compte qui les voisinent (`scripts/raw/*-baseline.json` — #1711 T1). Ces motifs nomment
 // des FAMILLES, pas des dossiers, et le test de périmètre les CONFRONTE à une dérivation : tout JSON
 // suivi dont la racine est un objet à CLÉS-CHEMINS, ou qui porte une liste d'entrées à champ
@@ -136,8 +135,7 @@ import { PORTEURS_SOUS_LA_PORTE } from './porteursDesComptes.mjs'
 /** Fichiers susceptibles de porter un stock nominatif. Une BASELINE de COMPTE
  *  (`scripts/raw/*-baseline.json`, `scripts/guards/*.json`) n'y entre que pour ses CLÉS — limite
  *  écrite en tête de ce module ; les deux motifs restent, une baseline de compte pouvant renaître.
- *  Les JSON de `scripts/guards/lib/` (`decisions-baseline.json`) et le gel d'exports de la racine
- *  (`knip-exports-baseline.json`) sont, eux, NOMINATIFS de bout en bout. */
+ *  Les JSON de `scripts/guards/lib/` (`decisions-baseline.json`) sont, eux, NOMINATIFS de bout en bout. */
 const PORTEURS = [
   // Les SUITES des deux racines : une racine COMPOSÉE avec le suffixe de suite du prédicat partagé
   // (`fichierVitest.mjs`). Un BANC en est absent à dessein : son index FIGÉ est le témoin qu'il
@@ -150,7 +148,6 @@ const PORTEURS = [
   /^scripts\/raw\/[^/]+-baseline\.json$/,
   /^scripts\/guards\/[^/]+\.json$/,
   /^scripts\/guards\/lib\/[^/]+\.json$/,
-  /^knip-exports-baseline\.json$/,
 ];
 
 /** Chemin de dépôt : une racine suivie, puis tout sauf des espaces. */

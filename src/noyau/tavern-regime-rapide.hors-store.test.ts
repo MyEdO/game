@@ -13,6 +13,7 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
+import { draineCascade } from './cascade.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
@@ -37,23 +38,6 @@ function seul(): Combatant {
   const a = tousLesHerosDeScenario(idsDeTest)[0] as Combatant;
   banc.setState({ battle: null, party: [a], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
   return get().party[0];
-}
-
-/** Joue la partie ouverte jusqu'à son dénouement, en résolvant tout ce qui se présente. */
-function drain(): void {
-  for (let i = 0; i < 200 && get().pendingCascade; i++) {
-    const p = get().pendingCascade!;
-    const cur = p.participants[p.cursor];
-    if (cur) {
-      if (cur.table && !cur.table.result) get().jetLancer('cascadeTirage', cur.id);
-      else if (cur.options && cur.chosen == null) get().jetRegler('cascade', 'choix', cur.defaultChoice ?? cur.options[0].key, cur.id);
-      else if (cur.target != null && !cur.result) get().jetLancer('cascade', cur.id);
-      else if (cur.participants?.some((r) => r.interactive !== false && !r.result)) {
-        for (const r of cur.participants) if (r.interactive !== false && !r.result) get().jetLancer('cascadeEnBande', r.id);
-      }
-    }
-    get().jetValider('cascade');
-  }
 }
 
 beforeEach(() => {
@@ -102,7 +86,7 @@ describe('Régime RAPIDE — la règle optionnelle, DISTINCTE de l’ouverture d
       const ouverture = get().pendingCascade!;
       expect(ouverture.participants.map((s) => s.kind), `${entree.id} : la manche opposée ordinaire, rien d’autre`).toEqual(['taverneRound']);
       expect(ouverture.participants[0].participants!.map((r) => r.difficulty), `${entree.id} : « Test opposé de Compétence Intermédiaire (+0) »`).toEqual(['intermediaire', 'intermediaire']);
-      drain();
+      draineCascade(get);
       const res = get().tavernGames!.result!;
       expect(res.resultat.rounds, `${entree.id} : « Celui qui obtient le nombre le plus élevé de DR remporte la partie »`).toBe(1);
       expect(res.partie, `${entree.id} : aucun pot au régime rapide`).toEqual({ forme: 'oppose' });
@@ -150,7 +134,7 @@ describe('Régime RAPIDE — la règle optionnelle, DISTINCTE de l’ouverture d
     // Le régime complet REFUSERAIT cette partie (« sans mise, aucune table ne s'ouvre ») : ici elle
     // s'ouvre, parce que le jeu rapide n'a pas de pot.
     expect(get().sequence, 'la séquence est ouverte').toBeTruthy();
-    drain();
+    draineCascade(get);
     const res = get().tavernGames!.result!;
     expect(res.resultat.rounds, 'une seule manche : le plus de DR l’emporte').toBe(1);
     expect(res.partie, 'le jeu rapide ne connaît pas de pot').toEqual({ forme: 'oppose' });
@@ -166,7 +150,7 @@ describe('Régime RAPIDE — la règle optionnelle, DISTINCTE de l’ouverture d
     // Aucune étape de volée : c'est la manche opposée ordinaire qui s'ouvre.
     const kinds = get().pendingCascade!.participants.map((s) => s.kind);
     expect(kinds).toEqual(['taverneRound']);
-    drain();
+    draineCascade(get);
     expect(get().tavernGames!.result!.resultat.rounds).toBe(1);
   });
 

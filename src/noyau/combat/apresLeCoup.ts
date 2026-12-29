@@ -97,9 +97,9 @@ export function jouerLApresCoup(get: Get, set: SetFn, queue: QueueDuCoup): boole
         const passe = frappePassiveChoisie(get, attacker, target, q)
           ? franchirLaPorte(get, set, target, [agressionDe(attacker)], coup) : sansChoix('frappePassive');
         if (passe === 'attend' || passe === 'perdu') return coupNonParti(get, set, target, coup, passe) === MAIN_RENDUE;
-        if (riposteDeclaree(get, attacker, target, q)) return jouerLaFrappePassive(get, set, passe, attacker, target, q, suivant, { id: 'riposte' });
+        if (riposteDeclaree(get, attacker, target, q)) return jouerLaFrappePassive(get, set, passe, attacker, target, q, suivant, { genre: 'riposte' });
         switch (reactionDuDefenseurAuBouclier(get, set, attacker, target, q)) {
-          case 'degats': return jouerLaFrappePassive(get, set, passe, attacker, target, q, suivant, { id: 'reactionDeBouclier' });
+          case 'degats': return jouerLaFrappePassive(get, set, passe, attacker, target, q, suivant, { genre: 'reactionDeBouclier' });
           case MAIN_RENDUE:
             confierLaSuite(set, [{ verbe: 'apresCoup', queue: { ...q, depuis: 'reaction' } }]);
             return true;

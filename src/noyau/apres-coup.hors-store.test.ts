@@ -269,7 +269,7 @@ describe('mise hors de combat automatique (`autoKill`, LDB 16 l.113) : l’aprè
     applyAttackResult(g, banc.setState, e, h, e.weapons[0], res, { suite: { passe: PASSE } });
     const sur = { cible: 'h', camp: 'groupe' } as const;
     expect(g().battle!.log.slice(0, fate ? 2 : 3).map((l) => l.entree)).toEqual([
-      { sorte: 'coup', issue: { id: 'sansDefense', ...noms } },
+      { sorte: 'coup', issue: { genre: 'sansDefense', ...noms } },
       { sorte: 'fait', fait: { genre: 'blessures', ...sur, valeur: -pb }, nom: noms.cible },
       ...(fate ? [] : [{ sorte: 'fait', fait: expect.objectContaining({ genre: 'mort', ...sur }), nom: noms.cible }]),
     ]);

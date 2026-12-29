@@ -4,7 +4,7 @@ import { entreeDuCoeurDe, entreeDe } from '../../data/schemas/catalogue/catalogu
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { qualitesImprimees } from '../../data/schemas/catalogue/objets';
 import type { CoucheDArmure } from '../../data/schemas/grammaire/valeurs/armure';
-import { hasQuality, resolveQualities } from '../qualities/dispatch';
+import { qualiteACapacite, resolveQualities } from '../qualities/dispatch';
 import { armureUtilisableA, paDeLaPiece, paNette, pieceEtendue, qualitesEnVigueur } from '../pieceDArmure';
 import { reverseRoll } from '../tests';
 import { garanti } from '../../lib/garanti';
@@ -71,7 +71,7 @@ export interface JetPourToucher {
 
 /** Les PA de `c` à `loc` qu'ignore une touche de `arme` au jet `jet` (`ignoredArmourAP`). */
 export const paIgnoresParLaTouche = (c: Combatant, loc: HitLocation, arme: Weapon | undefined, jet: JetPourToucher, cat: Catalogue): number =>
-  ignoredArmourAP(c, loc, { ...jet, empaleuse: !!arme && hasQuality(arme, 'empaleuse', cat) }, cat);
+  ignoredArmourAP(c, loc, { ...jet, empaleuse: !!arme && !!qualiteACapacite(arme, 'empale', cat) }, cat);
 
 /**
  * PA portés à `loc` IGNORÉS par cette touche, selon les capacités des qualités de chaque pièce ; une pièce utilisable à

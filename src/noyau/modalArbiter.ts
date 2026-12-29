@@ -182,6 +182,9 @@ export function pickActiveModalKey(s: ArbiterState): ModalKey | null {
   return (modaleActive(s)?.key as ModalKey | undefined) ?? null;
 }
 
+/** Le propriétaire `proprietaire` d'une modale est-il chaque siège ? */
+export const estATousLesSieges = (proprietaire: string | null | undefined): proprietaire is '*' => proprietaire === '*';
+
 /** Combattant concerné par la MODALE ACTIVE (ou '*' / undefined). null = aucune modale. */
 export function modalOwnerOf(s: ArbiterState): string | undefined | '*' | null {
   const def = modaleActive(s);

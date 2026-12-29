@@ -369,17 +369,17 @@ type Incidents = { incidents?: readonly IncidentDuCoup[] };
  *  sans la Compétence d'incantation ; `rituelEchoue` : le Rituel n'aboutit pas, VDM 02 l.391. LDB 46 l.22-24, l.31 ; VDM 02 l.55 ; `critique` : LDB 46 l.28-32, CRB 070 l.13-17 ;
  *  `garanti` : #98 */
 export type IssueDeLIncantation =
-  | { id: 'echec' } | { id: 'sousLeNi'; dr: number; ni: number }
-  | { id: 'lance'; dr: number; critique?: CritChoice; garanti?: true }
-  | { id: 'puissanceTotale' }
-  | { id: 'rituelEchoue' }
-  | { id: 'nonMaitrisee'; competence: TestDesigne };
+  | { genre: 'echec' } | { genre: 'sousLeNi'; dr: number; ni: number }
+  | { genre: 'lance'; dr: number; critique?: CritChoice; garanti?: true }
+  | { genre: 'puissanceTotale' }
+  | { genre: 'rituelEchoue' }
+  | { genre: 'nonMaitrisee'; competence: TestDesigne };
 
 /** L'issue d'un Round de Focalisation : réussi à son DR ou raté ; ou la perte des DR de la réserve. LDB 46 l.128-132 ;
  *  `critique` : LDB 46 l.136 (`lancable`), VDM 02 l.145 (`bonus`) ; `perdue` : LDB 46 l.130, l.144 ; `evacuee` : VDM 02 l.141 */
 export type IssueDeLaFocalisation =
-  | { id: 'reussie'; dr: number; critique?: 'lancable' | 'bonus' } | { id: 'echec' }
-  | { id: 'perdue'; dr: number } | { id: 'evacuee'; dr: number };
+  | { genre: 'reussie'; dr: number; critique?: 'lancable' | 'bonus' } | { genre: 'echec' }
+  | { genre: 'perdue'; dr: number } | { genre: 'evacuee'; dr: number };
 
 /** Un coup : son issue, et pour une touche ses chiffres et ce qui lui ôte prise sur sa cible. */
 type Coup =
@@ -702,7 +702,7 @@ export type RaisonDuRefus =
   | { motif: 'sansMise' | 'priantBeni' | 'sansCompetenceDeSoin' | 'sansActeDeSoin' | 'indiceSansNouveau' | 'testFerme'
       | 'compagnieAilleurs' | 'compagnieEnnemie' | 'compagnieSansBesoin' | 'compagnieSansPlace' | 'meceneDejaPose' | 'faveurDejaDue' | 'rumeurConnue' | 'siteFouille' | 'etablissementVacant' | 'tenantAbsent' | 'sansPlace' | 'echoppeFermee' | 'sansCommerce'
       | 'etablissementAcheve' | 'compagnieEnDouble' | 'compagnieSansMembre' | 'membreEnDouble'
-      | 'membreMort' | 'rienASoigner' | 'soigneurSansActe' | 'acteNonPropose' | 'poserHorsDuTour' | 'mainsGantelees' | 'armureHorsDeSaTaille'; qui: NomDeDonnee }
+      | 'rienAEnseigner' | 'membreMort' | 'rienASoigner' | 'soigneurSansActe' | 'acteNonPropose' | 'poserHorsDuTour' | 'mainsGantelees' | 'armureHorsDeSaTaille'; qui: NomDeDonnee }
   | { motif: 'factionDejaPrise'; faction: { id: string } }
   | { motif: 'especeRefusee'; faction: { id: string }; espece: { id: string } }
   | { motif: 'francTireurRefuse'; faction: { id: string }; creature: { id: string } }
@@ -1467,6 +1467,8 @@ export type GesteJoue =
   | { verbe: 'deblayer'; obstacle: CodexTarget }
   /** `critique` : la note du Critique de navire réparé ; `pieces` et `bois`, l'Enc consommé. MDG 15 l.306 */
   | { verbe: 'reparerLeCritique'; critique: PlayerText; pieces: number; bois: number }
+  /** `n` : les Augmentations que l'équipage gagne dans la `competence`. MDG 15 l.296 */
+  | { verbe: 'formerLEquipage'; competence: PlayerText; n: number }
   /** `materiel` : la pièce du matériel de bord usée et ce qu'il en reste ; absent, la réparation est de fortune. EER 014 l.115 ; DPG 28 l.25 */
   | { verbe: 'remettreEnEtat'; critique: PlayerText; materiel?: { objet: { id: string }; restants: number } }
   | { verbe: 'poursuite'; choix: 'faireFace' | 'abandonner' | 'ignorer' | 'affronter'; camp: 'groupe' | 'adversaires'; retardataire: Designe }

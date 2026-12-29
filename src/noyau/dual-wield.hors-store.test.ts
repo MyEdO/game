@@ -576,7 +576,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.138
 
   const deuxPistolets = () => [objet('pistolet', 'p1'), objet('pistolet', 'p2')] as const;
   const coupsPortes = (id: string) => g().battle!.log.filter((l) => l.actorId === id && l.entree.sorte === 'coup');
-  const aTouche = (l: { entree: EntreeDuJournal }) => l.entree.sorte === 'coup' && l.entree.issue.id === 'touche';
+  const aTouche = (l: { entree: EntreeDuJournal }) => l.entree.sorte === 'coup' && l.entree.issue.genre === 'touche';
 
   it('ennemi à deux pistolets contre des héros non surfacés : deux tirs, les deux pistolets déchargés, −10 aux défenses, +1 Avantage quand les deux touchent', () => {
     arene(ennemiAuTalent(), ...deuxPistolets(), [herosAuto('h1', { x: 5, y: 8 }), herosAuto('h2', { x: 6, y: 8 })], 1);

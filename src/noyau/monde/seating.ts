@@ -36,6 +36,8 @@
  */
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { t } from '../../i18n';
+import type { PlayerText } from '../../i18n/playerText';
 import { caseDe, cransDuDecor, placesLocalesDuProp } from '../../data/schemas/props.types';
 import { chebyshev } from '../../engine/grid';
 import { DIR8_DELTA, DIR8_ORDER, rotateDir8, type Dir8 } from '../../geometry/dir8';
@@ -64,7 +66,7 @@ export const RANG_MENEUR = 1;
 
 /** Libellé d'AFFICHAGE d'un emplacement du groupe — un seul, partagé par le champ d'authoring et
  *  par les messages du validateur : l'auteur lit le même mot des deux côtés. */
-export const labelEmplacement = (rang: number): string => `Héros ${rang}`;
+export const labelEmplacement = (rang: number): PlayerText => t('compo.emplacementDuGroupe', { rang });
 
 /** Occupation persistée d'une Scène : `propId → slotId → occupant`. */
 export type SeatAssignments = Record<string, Record<string, SeatOccupant>>;

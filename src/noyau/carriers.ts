@@ -31,7 +31,7 @@ import {
   carrierFreeEnc,
   carrierUsedEnc,
   carriersColocated,
-  findCargoById,
+  nomDeLaCargaison,
   spoilCargoByPct,
   cargoRaidLossPct,
   type CargoRaidOutcome,
@@ -449,7 +449,7 @@ export function faitsDeCargaison(
   return variations.map(({ cargoId, enc }) => {
     stock += enc;
     return entreeDeFait(cible, faitDeChargement(cible, 'cargaison', enc, stock, {
-      objet: { id: cargoId, nom: garanti(findCargoById(cargoId, cat), cargoId, 'cargaison au catalogue').label }, ...porteur,
+      objet: { id: cargoId, nom: nomDeLaCargaison(cargoId, cat) }, ...porteur,
     }), source);
   });
 }

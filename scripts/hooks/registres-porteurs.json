@@ -1,5 +1,4 @@
 [
   { "chemin": "src/data/raw.manifest.json", "apres": "npm run raw:implemente" },
-  { "chemin": "scripts/raw/domaines.json" },
-  { "chemin": "scripts/guards/lib/rollSeamWhitelist.mjs" }
+  { "chemin": "scripts/raw/domaines.json" }
 ]

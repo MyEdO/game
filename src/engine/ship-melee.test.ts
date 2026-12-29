@@ -158,13 +158,13 @@ describe('applyHit contre une coque (résolution complète)', () => {
     expect(res.woundsLost).toBe(0);
     expect(res.critical).toBe(true);
     expect(res.sansPrise).toBe('coque-bloquee');
-    expect(res.issue).toMatchObject({ id: 'touche', coque: 'petites-armes' });
+    expect(res.issue).toMatchObject({ genre: 'touche', coque: 'petites-armes' });
   });
   it('mêlée d’un humain sur une coque Énorme → touche sans AUCUN Dégât (case « – »)', () => {
     const res = rederivePassiveAttack(bruiser(), hull('galion-temoin'), hache, { roll: 21, target: 60, success: verdictFixe(true), sl: drFixe(3), isDouble: false }, 'melee', { catalogue: cat });
     expect(res.hit).toBe(true);
     expect(res.woundsLost).toBe(0);
-    expect(res.issue).toMatchObject({ id: 'touche', coque: 'taille' });
+    expect(res.issue).toMatchObject({ genre: 'touche', coque: 'taille' });
   });
   it('mêlée sur une barque (Minuscule) : BE doublé, plancher 0 (le coup peut ricocher)', () => {
     const h = hull('barque-temoin', 40); // BE 4 → mitigation 8
@@ -180,7 +180,7 @@ describe('applyHit contre une coque (résolution complète)', () => {
     const faible = rederivePassiveAttack(bruiser(), h, { ...hache, damage: { flat: 2, plusBF: false } } as Weapon, { roll: 21, target: 60, success: verdictFixe(true), sl: drFixe(0), isDouble: false }, 'melee', { catalogue: cat });
     expect(faible.damage).toBe(2); // Dégâts de l'arme + DR 0, jamais 2 − 4
     expect(faible.woundsLost).toBe(0); // 2 − (8 + 0) → plancher 0
-    expect(faible.issue).toMatchObject({ id: 'touche', mitigation: { pa: 'touches', be: 'deduit' } });
+    expect(faible.issue).toMatchObject({ genre: 'touche', mitigation: { pa: 'touches', be: 'deduit' } });
   });
 });
 

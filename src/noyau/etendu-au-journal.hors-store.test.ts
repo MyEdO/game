@@ -253,7 +253,7 @@ describe('C1-g, C1-j — la Focalisation dit son cumul, et son critique par son 
     const w = ilyanwe({});
     const entrees = focaliser(w, (c) => [c - 31]);
     expect(entrees.slice(0, 2)).toEqual([
-      { sorte: 'focalisation', lanceur: 'Ilyanwe la Voilée', sort: { id: DOME.id }, issue: { id: 'reussie', dr: 4 } },
+      { sorte: 'focalisation', lanceur: 'Ilyanwe la Voilée', sort: { id: DOME.id }, issue: { genre: 'reussie', dr: 4 } },
       { sorte: 'etendu', test: 'focalisation', porteur: 'Ilyanwe la Voilée', objet: 'Dôme', cumul: 4, cible: 7 },
     ]);
   });
@@ -262,7 +262,7 @@ describe('C1-g, C1-j — la Focalisation dit son cumul, et son critique par son 
     const w = ilyanwe({});
     const entrees = focaliser(w, () => [11]);
     const issue = entrees[0];
-    expect(issue).toMatchObject({ sorte: 'focalisation', issue: { id: 'reussie', critique: 'lancable' } });
+    expect(issue).toMatchObject({ sorte: 'focalisation', issue: { genre: 'reussie', critique: 'lancable' } });
     expect(redigerLEntree(issue)).toBe('Ilyanwe la Voilée — Focalisation CRITIQUE : Dôme est lançable au prochain Round (NI 0) !');
     expect(etendus(entrees)).toEqual([{ sorte: 'etendu', test: 'focalisation', porteur: 'Ilyanwe la Voilée', objet: 'Dôme', cumul: 7, cible: 7 }]);
     expect(entrees.map((e) => e.sorte), 'le contrecoup se dit à son étape, après le cumul').toEqual(['focalisation', 'etendu', 'fiasco']);
@@ -272,8 +272,8 @@ describe('C1-g, C1-j — la Focalisation dit son cumul, et son critique par son 
     const w = ilyanwe({ 'magie-vdm-incantation': true });
     const entrees = focaliser(w, () => [11]);
     const issue = garanti(entrees.find((e) => e.sorte === 'focalisation'), w.id, 'issue de la Focalisation');
-    expect(issue).toMatchObject({ issue: { id: 'reussie', critique: 'bonus' } });
-    const dr = issue.sorte === 'focalisation' && issue.issue.id === 'reussie' ? issue.issue.dr : NaN;
+    expect(issue).toMatchObject({ issue: { genre: 'reussie', critique: 'bonus' } });
+    const dr = issue.sorte === 'focalisation' && issue.issue.genre === 'reussie' ? issue.issue.dr : NaN;
     expect(etendus(entrees)).toEqual([{ sorte: 'etendu', test: 'focalisation', porteur: 'Ilyanwe la Voilée', objet: 'Dôme', cumul: dr + 3, cible: 7 }]);
     expect(dr + 3).toBeLessThan(7);
   });

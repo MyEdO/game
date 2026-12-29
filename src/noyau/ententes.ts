@@ -17,7 +17,6 @@ import { attitudeDuScore, ententeComptee, ententeNotee, ententePosee, estNote, p
 import { attitudeDeclaree, cranEntre, noeudsDuLieu, relationsDe, tenantDe, type Partie } from '../engine/factions';
 import { jaugeDuCatalogue, palierDeLaJauge, type EtatDeJauge } from '../engine/jauges';
 import { garanti } from '../lib/garanti';
-import { battleRng } from './battleRng';
 import { compagnieParId, designeLaCompagnie, estDUnJoueur } from './compagnies';
 import { deSansFenetre } from './testSansFenetre';
 import { villeDuLieu } from './worldMap';
@@ -168,7 +167,7 @@ export function compterLesEntentes(get: Get, set: Ecrire): void {
     const naturel = naturelDe(get(), de, p);
     const chezElle = villesDe(s, { faction: de });
     const plancher = [...villesDe(s, p)].some((v) => chezElle.has(v)) ? pireEntente('hostile', cat) : 0;
-    const apres = ententeComptee(avant, { naturel, plancher }, s.gameTime, (d) => deSansFenetre(d, battleRng()), cat);
+    const apres = ententeComptee(avant, { naturel, plancher }, s.gameTime, deSansFenetre, cat);
     ecrireLEntente(set, de, p, apres.score === naturel && !apres.notes ? undefined : apres);
     if (attitudeDuScore(apres.score, cat) === attitudeDuScore(avant.score, cat)) continue;
     const palier = garanti(palierDeLaJauge(jaugeDuCatalogue('entente', cat), apres.score), String(apres.score), 'palier d’une entente');

@@ -162,7 +162,7 @@ describe('Focalisation CRITIQUE (l.185-186)', () => {
     const after = banc.getState().party.find((h) => h.id === w.id)!;
     expect(after.focus?.dr).toBe(1 + (Math.floor(cible / 10) - 3) + 3); // 1 (DR déjà accumulé) + DR du dé 33 + 3 (BFM), sous le NI 8
     expect(after.focus!.dr).toBeLessThan(GRAND.cn);
-    expect(banc.getState().journal.find((e) => e.sorte === 'focalisation'), 'VDM 02 l.145').toMatchObject({ issue: { id: 'reussie', critique: 'bonus' } });
+    expect(banc.getState().journal.find((e) => e.sorte === 'focalisation'), 'VDM 02 l.145').toMatchObject({ issue: { genre: 'reussie', critique: 'bonus' } });
   });
 
   // VDM 02 l.145, l.238

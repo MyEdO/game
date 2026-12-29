@@ -2267,7 +2267,7 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
   if (!suspendu && c.focus?.roundsLeft != null) {
     if (c.focus.roundsLeft > 1) c.focus.roundsLeft -= 1;
     else {
-      log.push({ sorte: 'focalisation', lanceur: nomDe(c), sort: { id: c.focus.spell }, issue: { id: 'perdue', dr: c.focus.dr } });
+      log.push({ sorte: 'focalisation', lanceur: nomDe(c), sort: { id: c.focus.spell }, issue: { genre: 'perdue', dr: c.focus.dr } });
       c.focus = undefined;
     }
   }

@@ -23,7 +23,7 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { conditionCtxDe } from './bourseFlow';
 import { pushStep, purposeDeLaCascadeEnCours, type TableStepDef } from './cascade';
-import { findCargoById } from '../engine/cargo';
+import { nomDeLaCargaison } from '../engine/cargo';
 import { pushDie, tableStep } from './rollSeam';
 import { rumeursDePrix } from './rumeurs';
 import { visiblePlaces } from './worldMap';
@@ -92,7 +92,7 @@ const tablesDesRumeurs = memoParIdentite((cat: Catalogue) => new Map<string, Tab
   const rumeurs = cat[table]?.rumeurs;
   if (!rumeurs) return [];
   const biens = (id: string) => [...new Set(SENS_DE_RUMEUR.flatMap((sens) => biensDeLaRumeur(garanti(rangeeDeRumeur(id, table, cat), id, 'rangée de rumeur'), sens) ?? []))]
-    .map((c) => garanti(findCargoById(c, cat), c, 'cargaison de la rumeur').label).join(', ');
+    .map((c) => nomDeLaCargaison(c, cat)).join(', ');
   return [[TIRAGE[table].tableId, {
     label: t('lm.rumeurEntendue'),
     die: deDeLaTableTiree(rumeurs),

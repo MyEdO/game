@@ -73,7 +73,7 @@ describe('Attaque contre un Inconscient (LDB 16 l.113)', () => {
   });
 
   it('distance : au-delà de la Portée extrême, le tir reste hors de portée', () => {
-    expect(tirer(inconscient(), bow, 100).issue?.id).toBe('horsDePortee');
+    expect(tirer(inconscient(), bow, 100).issue?.genre).toBe('horsDePortee');
   });
 
   it('distance : le Tir de zone y ajoute son Indice aux Dégâts, à toute portée (AA 08 l.91)', () => {

@@ -69,7 +69,7 @@ describe('Contre-sort (Dissipation, LDB 46 l.156)', () => {
     const journal = banc.getState().battle!.log.map((e) => e.entree);
     expect(journal.filter((e) => e.sorte === 'fait'), 'aucun effet appliqué').toEqual([]);
     expect(journal.filter((e) => e.sorte === 'incantation')).toEqual([
-      expect.objectContaining({ issue: { id: 'nonMaitrisee', competence: { skill: { id: 'langue', spec: 'magick' } } } }),
+      expect.objectContaining({ issue: { genre: 'nonMaitrisee', competence: { skill: { id: 'langue', spec: 'magick' } } } }),
     ]);
   });
 

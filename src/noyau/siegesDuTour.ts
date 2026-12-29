@@ -35,7 +35,6 @@ import { cibleDuTesteur } from '../engine/conditions';
 import { cibleDuTest, drDesCentDes, estJete } from '../engine/tests';
 import { currentSeason } from '../engine/travelStages';
 import { garanti } from '../lib/garanti';
-import { battleRng } from './battleRng';
 import { connaitLesPrisonniers, puiserALaVille, toucherLaRancon } from './captifs';
 import { oppositionDeLEtape } from './cascade';
 import { confierLaSuite, sequenceEnAttente } from './effets/suites';
@@ -253,7 +252,7 @@ function traiterOuTenir(get: Get, set: Set, lieu: IdDeLieu): Combatant | undefin
   const { heros, joue } = capitaine(s, p);
   if (joue) return heros;
   const { skill, difficulty } = testDeRegle(REGLE_DU_SIEGE.id, 'retenir', catalogueDu(s));
-  jugerLaFaim(get, set, lieu, jetSansPorteur(get, { skill }, testValue(heros, { skill }, undefined, catalogueDu(s)), difficulty, battleRng()));
+  jugerLaFaim(get, set, lieu, jetSansPorteur(get, { skill }, testValue(heros, { skill }, undefined, catalogueDu(s)), difficulty));
   return undefined;
 }
 
@@ -384,7 +383,7 @@ export function creerActionsDuSiege(get: Get, set: Set) {
       ecrireLesVivres(get, set, p.lieu, { ...garanti(s.postesDesLieux[p.lieu]?.vivres, p.lieu, 'vivres de la place'), sommee: s.gameTime });
       openSequence(get, set, { title: titre(s), purpose: 'test', steps: [{
         ...etape, meta: { ...etape.meta, opposed: {
-          test: { skill: tenirBon.skill }, aT: { ...jetSansPorteur(get, { skill: tenirBon.skill }, base, tenirBon.difficulty, battleRng()), base }, attackerName: garanti(etape.label, etape.id, 'nom de la place'), difficulty: DIFFICULTE_PAR_DEFAUT,
+          test: { skill: tenirBon.skill }, aT: { ...jetSansPorteur(get, { skill: tenirBon.skill }, base, tenirBon.difficulty), base }, attackerName: garanti(etape.label, etape.id, 'nom de la place'), difficulty: DIFFICULTE_PAR_DEFAUT,
         } },
       }] });
     },

@@ -51,7 +51,7 @@ const KINDS_DE_MER = ['mer-tonneau-expose', 'mer-tonneau-contamine', 'mer-mal-de
 const ligne = { test: { skill: { id: 'resistance' }, characteristic: 'endurance' } } as const;
 
 function bandeDe(kind: GenreDeCascade, porteurs: Combatant[]): BuiltCascadeStep {
-  return buildBand(get, { id: kind, kind, label: fixtureText(kind), difficulty: 'intermediaire', porteurs: porteurs.map((actor) => ({ actor, ligne })) })!;
+  return buildBand(get, { stake: { authored: 'Le Test.' }, id: kind, kind, label: fixtureText(kind), difficulty: 'intermediaire', porteurs: porteurs.map((actor) => ({ actor, ligne })) })!;
 }
 
 function traversee(cadence: VoyageCadence, mode: 'sea' | 'river' = 'sea'): void {
@@ -214,7 +214,7 @@ describe('#1479 — une bande que PERSONNE ne tient se résout d’office (jamai
   });
 
   it('rangée d’id FANTÔME (aucun combattant derrière) → I : un id inconnu n’est tenu par personne', () => {
-    const bande = bandStep({ id: 'fantome', kind: 'mer-scorbut', label: fixtureText('Fantôme') }, [
+    const bande = bandStep({ stake: { authored: 'Le Test.' }, id: 'fantome', kind: 'mer-scorbut', label: fixtureText('Fantôme') }, [
       { teste: TESTE_DE_TEST, id: 'FANTOME-1', interactive: true, result: null, base: 30, target: 30, difficulty: 'intermediaire' },
       { teste: TESTE_DE_TEST, id: 'FANTOME-2', interactive: true, result: null, base: 30, target: 30, difficulty: 'intermediaire' },
     ])!;

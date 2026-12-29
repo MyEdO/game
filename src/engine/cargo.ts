@@ -54,6 +54,8 @@ export function findCargoById(id: string, cat: Catalogue = catalogueDuProcessus(
   return entree && isEchangeable(entree) ? entree : undefined;
 }
 
+export const nomDeLaCargaison = (id: string, cat: Catalogue): string => garanti(findCargoEntryById(id, cat), id, 'cargaison au catalogue').label;
+
 /** L'entrée désigne-t-elle une PLAQUE TOURNANTE du commerce ? Lit le CHAMP `tradeHub` du marqueur
  *  (MSRC 13 l.24-28, MDG 15 l.321) — SOURCE UNIQUE du concept pour les deux commerces : aucun site ne
  *  teste l'id d'une entrée de la colonne Production/Produits. Une entrée absente du catalogue (id

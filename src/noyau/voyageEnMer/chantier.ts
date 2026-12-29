@@ -2,6 +2,7 @@ import { lieuDuGroupe, portDuLieu, accosteEnToutLieu } from '../worldMap';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
+import { libelleOuAbsence } from '../../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { SHIP_SIZE_ORDER, shipSizeOfLength } from '../../engine/coque';
 import { cargoTotalEnc } from '../../engine/cargo';
@@ -22,6 +23,7 @@ import { refuserGeste } from '../refusVisible';
 import { refusAQuai, refusDeGesteAQuai } from '../portFlow';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { t } from '../../i18n';
+import type { PlayerText } from '../../i18n/playerText';
 import { garanti } from '../../lib/garanti';
 import { navireVise } from '../navireOps';
 import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
@@ -112,12 +114,12 @@ export function portCareenVessel(get: Get, set: Set): EntreeDuJournal[] {
  *  (`installCost`), durée en jours (`duree`, tirée à la porte), et refus (`null` : la pose passe) contre les bourses
  *  de `porteurs` (`refusDesPorteurs`) et le port `portRef` (`MapPlace.port.ref`, `naval-ports.json`). SOURCE UNIQUE de
  *  `installerLAmelioration` et de l'écran du port. PUR. MDG 15 l.254 ; MDG 12 l.232 */
-export type DevisDAmelioration = { traitId: string; label: string; enc: number | null; modele?: string } & ({ refus: null; gold: number; duree: Formula } | { refus: RaisonDuRefus; gold: number | null; duree: Formula | null });
+export type DevisDAmelioration = { traitId: string; label: PlayerText; enc: number | null; modele?: string } & ({ refus: null; gold: number; duree: Formula } | { refus: RaisonDuRefus; gold: number | null; duree: Formula | null });
 
 export function devisDAmelioration(vessel: CampaignVessel | null, traitId: string, units: number, porteurs: readonly Combatant[], refusDuQuai: RaisonDuRefus | null, portRef: string | undefined, cat: Catalogue = catalogueDuProcessus(), modele?: string): DevisDAmelioration {
   const v = vessel ? entreeDe('vehicles', vessel.vehicleId, cat) : undefined;
   const entry = entreeDe('navalTraits', traitId, cat);
-  const label = entry?.label ?? traitId;
+  const label = libelleOuAbsence(entry, 'amelioration', traitId);
   if (!vessel || !v?.ship || !entry) return { traitId, label, gold: null, enc: null, duree: null, refus: { motif: 'upgradeNotFound' } };
   if (entry.kind !== 'amelioration') return { traitId, label, gold: null, enc: null, duree: null, refus: { motif: 'upgradeIsTrait', amelioration: { id: traitId } } };
   if (!entry.install) return { traitId, label, gold: null, enc: null, duree: null, refus: { motif: 'upgradeNoPrice', amelioration: { id: traitId } } };
@@ -130,7 +132,7 @@ export function devisDAmelioration(vessel: CampaignVessel | null, traitId: strin
     const embarquee = embarcationsDuBord(vessel, cat).find(({ id }) => id === modele);
     if (!embarquee) return { traitId, label, gold, enc, duree, refus: { motif: 'upgradeEmbedded', amelioration: { id: traitId } } };
     const { prix } = embarquee;
-    const commun = { traitId, modele, label: t('sv.embarcationDuModele', { amelioration: dataLabel(label), modele: dataLabel(embarquee.label) }), gold: toBrass(prix) / toBrass(toMoney({ gold: 1 })), enc: embarquee.enc, duree };
+    const commun = { traitId, modele, label: t('sv.embarcationDuModele', { amelioration: label, modele: dataLabel(embarquee.label) }), gold: toBrass(prix) / toBrass(toMoney({ gold: 1 })), enc: embarquee.enc, duree };
     const refus = refusDuQuai ?? refusDesPorteurs(porteurs, prix);
     return refus ? { ...commun, refus } : { ...commun, refus: null };
   }
@@ -186,7 +188,7 @@ export function installerLAmelioration(get: Get, set: Set, traitId: string, unit
   get().ecrireAuJournal([
     ...leves,
     entreeDeFait(coque, faitDAmelioration(coque, { id: traitId, nom: label }, units)),
-    ...faitsDuMouvement(get(), debits, -1, { libelle: dataLabel(label) }),
+    ...faitsDuMouvement(get(), debits, -1, { libelle: label }),
   ]);
-  ouvrirLesTravaux(get, set, devis.duree, dataLabel(label));
+  ouvrirLesTravaux(get, set, devis.duree, label);
 }

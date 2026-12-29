@@ -20,6 +20,7 @@ import { choixAverti, enfreint } from '../infraction';
 import { cibleMesuree, type TestResult } from '../../engine/tests';
 import { isInanimate } from '../../engine/structures';
 import { auContactDeLaSerie, inBattleId, porteurParId } from '../monde/combatants';
+import { defautInterne } from '../../lib/defautInterne';
 import { garanti } from '../../lib/garanti';
 import type { QualityCapabilities } from '../../data/schemas/defs/objets/qualities';
 import { choisitSaPostureDeTir } from '../../engine/relations';
@@ -136,10 +137,8 @@ export function modesDeDefenseDus(s: JeuAvecCatalogue, attacker: Combatant, targ
  *  l'appelant de retomber sur la résolution instantanée. CE QUI NE L'EST PAS : cette frappe-là est
  *  ABANDONNÉE — aucun producteur ne la remet en file ; la file de frappes du tour est #1858. */
 export function refuserLeCoup(attacker: Combatant, target: Combatant): boolean {
-  const refus = new Error(`[combat] coup déjà en cours : ${attacker.label} déclare une frappe sur ${target.label} `
+  defautInterne(`[combat] coup déjà en cours : ${attacker.label} déclare une frappe sur ${target.label} `
     + 'avant que la précédente soit résolue — la frappe est refusée.');
-  console.error(refus.message);
-  if (import.meta.env?.DEV) throw refus;
   return true;
 }
 
