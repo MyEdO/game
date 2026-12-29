@@ -5,7 +5,7 @@
  * cadence Rapide laisse le choix au joueur et joue le Test choisi, l'Auto tranche au défaut (MyEdO/game#7103). MSRC 13 l.127, l.146, l.158 ; MDG 15 l.335, l.362, l.385
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { testeurDOffice } from './rollSeam';
+import { marchandeurDuGroupe } from './negoceDeCargaison';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import {
@@ -95,7 +95,7 @@ const auBilan = (): boolean => { const p = get().pendingCascade; return !p || p.
 /** Le groupe entier, son meneur choisi distinct du marchandeur du groupe ; rend les deux. */
 function meneurDistinct(lieu: Lieu): { best: Combatant; meneur: Combatant } {
   lieu.poser(tousLesHerosDeScenario(idsDeTest));
-  const best = garanti(testeurDOffice({ membres: get().party }, { skill: { id: 'marchandage' } }, 'decideur'), lieu.nom, 'marchandeur du groupe').actor;
+  const best = garanti(marchandeurDuGroupe(get().party, get().catalogue), lieu.nom, 'marchandeur du groupe');
   const meneur = garanti(get().party.find((x) => x.id !== best.id), lieu.nom, 'meneur autre que le marchandeur');
   set({ meneurChoisi: meneur.id });
   return { best, meneur };

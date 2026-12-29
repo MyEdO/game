@@ -60,7 +60,7 @@ import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { enfilerAuJournal } from '../effets/journal';
 import { tenuParUnHumain } from '../sieges';
 import { sourceDuPassif } from '../../engine/reverseToken';
-import { idDansLaSequence, pushChoice, choiceStep, pushBand, participantsDuJet } from '../rollSeam';
+import { campSansSiege, idDansLaSequence, pushChoice, choiceStep, pushBand, participantsDuJet } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { zoneNonPosee } from '../targetingHolder';
 import { inversionsDeLIncantation } from '../soldeDuJet';
@@ -168,7 +168,7 @@ export const CONTRE_SORT_KIND = 'contre-sort';
  *  déclarations précèdent les jets. LDB 46 l.156, l.162 ; LDB 12 l.189 */
 export function pousserLeContreSort(get: Get, set: SetFn, candidats: readonly Combatant[]): void {
   const s = get();
-  const office = contreLanceurDOffice(candidats.filter((c) => !tenuParUnHumain(s, c.id)), s.catalogue);
+  const office = contreLanceurDOffice(campSansSiege(s, candidats), s.catalogue);
   pousserLaSuiteDuContreSort(get, set, candidats.map((c): DeclarationDeContreSort =>
     (tenuParUnHumain(s, c.id) ? { id: c.id } : { id: c.id, choix: c.id === office?.id ? 'solo' : 'passer' })));
 }

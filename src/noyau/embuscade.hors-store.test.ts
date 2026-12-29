@@ -24,7 +24,7 @@ import { skillCharacteristicById } from '../engine/character';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import { catalogueDu } from '../engine/catalogueDu';
-import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, jeteursAuChoix, retenirLesParticipants } from './cascade.testkit';
 import { compagnieParId, placeDuHeros } from './compagnies';
 import { heros } from './herosDeRencontre.testkit';
 import { lancementDuProjet } from './lancementDeScenario';
@@ -267,6 +267,20 @@ describe('une compagnie tenue par un siège', () => {
     };
     expect(arretee('ceder')).toEqual([2, ['detroussement'], 0, []]);
     expect(arretee('refuser')).toEqual([4, ['combat'], 100, [[1, 0]]]);
+  });
+
+  it('en voiture au barrage, désigne qui tient les rênes, le meilleur proposé (LDB 12 l.189)', () => {
+    const attele = (h: Combatant) => sachant('conduite-d-attelage')(avecLaBourse(10_000)(h));
+    const proie = { ...PROIE, ...SIEGE, membres: ['p1', 'p2'] };
+    sur(ouvrir([{ ...BANDE, membres: ['b1', 'b2'] }, proie], { b1: sachant('piegeage'), p1: avecLaBourse(10_000), p2: attele }, carte({ modes: ['pied', 'diligence'], km: 32 }), JOUEES, 'manuel'), (b) => {
+      resoudre(b, { [b.ids[0]]: guet, [b.ids[1]]: versX('diligence') }, { ...NON_REPEREE, piegeage: 50 });
+      const etat = () => b.r.partie.etat();
+      const teste = () => { const p = etat().pendingCascade; const e = p?.participants[p.cursor]?.teste; return e && 'skill' in e ? e.skill?.id : undefined; };
+      for (let i = 0; i < 6 && teste() !== 'conduite-d-attelage'; i++) avanceEtapeCascade(etat);
+      expect(jeteursAuChoix(etat)).toEqual({ retenu: 'p2', candidats: ['p1', 'p2'] });
+      retenirLesParticipants(etat, ['p1']);
+      expect(jeteursAuChoix(etat).retenu).toBe('p1');
+    });
   });
 
   it('menacée avec succès, se bat sous la Peur du meneur, ce combat-là seul, sauf immunité ; battue, elle garde sa bourse', () => {

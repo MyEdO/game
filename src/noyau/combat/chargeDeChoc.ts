@@ -29,7 +29,7 @@ import { maybeRunEnemyTurn } from './passageDuTour';
 import { attackPlan } from './resolution';
 import { budgetDeCharge } from './deplacement';
 import { declarerLaCharge } from './gratuites';
-import { markActed, noteApproachMove, porteursDuDeplacement } from './tourPilote';
+import { markActed, noteApproachMove, porteursDuDeplacement, scellerLeDeplacement } from './tourPilote';
 import type { AttackOption } from '../combatManeuvers';
 import { tourEnCoursDe, type BattleState } from '../etat';
 import type { Get, Set } from '../flowTypes';
@@ -81,6 +81,8 @@ export function ouvrirLaChargeDeChoc(
     offre: { ...(freeManeuverId ? { freeManeuverId } : {}), ...(weaponUid ? { weaponUid } : {}), ...(reach != null ? { reach } : {}), ...(forceMelee ? { forceMelee } : {}), ...(coutPaye ? { coutPaye } : {}) },
   };
   set({ battle: { ...battle, ...prendreToutLeMouvement(battle, chargeur, echelleDe(scene), cat), action: null, preview: null } });
+  noteApproachMove(chargeur, charge.depart, pas[pas.length - 1]);
+  set({ battle: scellerLeDeplacement(get, set) }); // LDB 21 l.27
   if (!tenuParUnHumain(get(), chargeur.id)) reprendreLaChargeDeChoc(get, set, chargeur, charge, true);
   else pushChoice(set, (index) => ({
     id: `chargeDeChoc-${chargeur.id}-${index}`, kind: 'chargeDeChoc', actorId: chargeur.id, icon: 'journal/charge',
@@ -241,7 +243,6 @@ function conclure(get: Get, set: Set, c: ChargeDeChoc, chargeur: Combatant): voi
 function frapper(get: Get, set: Set, c: ChargeDeChoc, chargeur: Combatant, cible: Combatant | undefined): void {
   const { battle, scene, catalogue: cat } = get();
   if (!battle || !scene) return;
-  noteApproachMove(chargeur, c.depart); // LDB 21 l.27
   if (!cible?.pos) {
     chargeur.chargedThisTurn = true;
     set({ battle: { ...markActed(get, set), action: null } });

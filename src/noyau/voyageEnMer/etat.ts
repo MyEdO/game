@@ -76,8 +76,8 @@ export interface SeaVoyageState {
   zone?: { id: string; de: number; a: number; jour?: { heures: number; milles: number; prealables: Record<string, boolean> } };
   /** Retard de cap déjà compté dans la distance de la traversée, en %. MDG 13 l.328-329 */
   retardDeCap?: number;
-  /** Phare aperçu aujourd'hui → bonus d'Orientation (ch.13 l.335/351). */
-  lighthouseDR?: number;
+  /** Le signal du port d'arrivée, phare ou clocher, est perçu aujourd'hui. MDG 13 l.335, l.351 */
+  signalPercu?: boolean;
   /** Voiles affalées aujourd'hui (vents trop forts) : ancre jetée ou dérive à 25 % (ch.13 l.294). */
   sailsDown?: boolean;
   /** Ce que le Détroit de la route a fait aujourd'hui : le navire déjà entraîné, ou son courant apaisé. MDG 13 l.501-511 ;
