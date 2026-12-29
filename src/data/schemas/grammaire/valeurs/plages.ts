@@ -15,6 +15,9 @@ import { deDeTirageSchema, diceSpecSchema } from './des';
 import { difficultySchema } from './difficulte';
 import { formuleAuDRSchema } from './formules';
 
+/** Une étendue mesurée, aux bornes décimales : `plageSchema` en resserre les bornes aux entiers. */
+export const etendueMesureeSchema = nommerChamps(z.strictObject({ min: z.number(), max: z.number() }), { min: { label: 'Minimum' }, max: { label: 'Maximum' } });
+
 /**
  * FOURCHETTE d'une rangée de table de tirage — forme CANONIQUE du concept `plage`
  * (`scripts/docs/lib/structures-lexique.mts`) : deux bornes INCLUSIVES, PLATES, portées par la rangée
@@ -34,17 +37,16 @@ import { formuleAuDRSchema } from './formules';
  * se vérifie, elle, par `ecartsDeCouverture` ci-dessous.
  */
 export const plageSchema = nommerChamps(z.strictObject({
-  min: nommerNoeud(z.number(), { nom: 'Minimum' }),
-  max: nommerNoeud(z.number(), { nom: 'Maximum' }),
+  min: nommerNoeud(etendueMesureeSchema.shape.min.int(), { nom: 'Minimum' }),
+  max: nommerNoeud(etendueMesureeSchema.shape.max.int(), { nom: 'Maximum' }),
 }), { min: { label: "Minimum" }, max: { label: "Maximum" } });
 
-/** Juge une plage que ne couvre aucun dé : son minimum au plus égal à son maximum, ses bornes entières (`entier`) et dans le
- *  domaine `min`-`max` du porteur. */
-export const bornesDuDomaine = ({ entier, min, max }: { entier?: true; min?: number; max?: number }) => (plage: { min: number; max: number }, ctx: z.RefinementCtx): void => {
+/** Juge une plage que ne couvre aucun dé : son minimum au plus égal à son maximum, ses bornes dans le domaine `min`-`max` du
+ *  porteur. */
+export const bornesDuDomaine = ({ min, max }: { min?: number; max?: number }) => (plage: { min: number; max: number }, ctx: z.RefinementCtx): void => {
   for (const borne of ['min', 'max'] as const) {
     const v = plage[borne];
-    if (entier && !Number.isInteger(v)) ctx.addIssue({ code: 'custom', path: [borne], message: `${v} n'est pas un nombre entier.` });
-    else if ((min !== undefined && v < min) || (max !== undefined && v > max)) ctx.addIssue({ code: 'custom', path: [borne], message: `${v} sort du domaine ${min ?? '…'} à ${max ?? '…'}.` });
+    if ((min !== undefined && v < min) || (max !== undefined && v > max)) ctx.addIssue({ code: 'custom', path: [borne], message: `${v} sort du domaine ${min ?? '…'} à ${max ?? '…'}.` });
   }
   if (plage.min > plage.max) ctx.addIssue({ code: 'custom', path: ['max'], message: 'le maximum est sous le minimum.' });
 };

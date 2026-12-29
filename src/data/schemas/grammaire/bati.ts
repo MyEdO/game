@@ -10,7 +10,7 @@ import { couleurHexSchema } from './valeurs/apparence';
 import { emblemeSchema } from './valeurs/objets';
 import { enumNomme } from './valeurs/enums';
 import { axesDuSol } from './valeurs/plan';
-import { bornesDuDomaine, plageSchema } from './valeurs/plages';
+import { bornesDuDomaine, etendueMesureeSchema, plageSchema } from './valeurs/plages';
 import { sourceRefSchema } from './valeurs/source';
 import { ref } from './ref';
 import { contourSimpleSchema } from './decor';
@@ -28,12 +28,12 @@ import { planDuPan, tDuPlan } from '../../../geometry/planDePan';
 export const PENTE_TOIT_DEG = { min: 5, max: 75 } as const;
 
 /** Les étages qu'une emprise d'un type de bâtiment tire de sa graine, rez compris. */
-export const etagesDEmpriseSchema = nommerChamps(z.strictObject(plageSchema.shape).superRefine(bornesDuDomaine({ entier: true, min: 1 })), { min: { label: 'Minimum', neuve: 1 }, max: { label: 'Maximum', neuve: 1 } });
+export const etagesDEmpriseSchema = nommerChamps(z.strictObject(plageSchema.shape).superRefine(bornesDuDomaine({ min: 1 })), { min: { label: 'Minimum', neuve: 1 }, max: { label: 'Maximum', neuve: 1 } });
 
 /** Une pente de toit, en degrés. */
 export const penteDeToitSchema = z.number().min(PENTE_TOIT_DEG.min).max(PENTE_TOIT_DEG.max);
 /** La pente de toit qu'une emprise d'un type de bâtiment tire de sa graine, en degrés. */
-export const penteDEmpriseSchema = nommerChamps(z.strictObject(plageSchema.shape).superRefine(bornesDuDomaine(PENTE_TOIT_DEG)), { min: { label: 'Minimum', neuve: PENTE_TOIT_DEG.min }, max: { label: 'Maximum', neuve: PENTE_TOIT_DEG.max } });
+export const penteDEmpriseSchema = nommerChamps(z.strictObject(etendueMesureeSchema.shape).superRefine(bornesDuDomaine(PENTE_TOIT_DEG)), { min: { label: 'Minimum', neuve: PENTE_TOIT_DEG.min }, max: { label: 'Maximum', neuve: PENTE_TOIT_DEG.max } });
 
 /** TYPE de bâtiment d'un corps architectural ou d'une emprise : `ref('building')`, sortie élargie comme `couvertureSchema`
  *  (`defs-scenes/scene.ts`) : l'éditeur et l'authoring TS des scénarios la lisent. */

@@ -18,7 +18,7 @@ export const bandeDeLaLisiereSchema = nommerChamps(z.strictObject({
   ...plageSchema.shape,
   densite: z.number().min(0).max(1),
   decors: z.array(decorDeLaBandeSchema).min(1),
-}).superRefine(bornesDuDomaine({ entier: true, min: 1 })), {
+}).superRefine(bornesDuDomaine({ min: 1 })), {
   min: { label: 'De la profondeur', hint: 'En cases au-delà de la zone jouable, 1 la plus proche', neuve: 1 },
   max: { label: 'À la profondeur', neuve: 1 },
   densite: { label: 'Densité', hint: 'La part des cases de la bande qui porte un décor' },

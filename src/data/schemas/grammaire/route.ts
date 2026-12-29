@@ -29,7 +29,7 @@ export const travelModeSchema = ouReserve(idDe('vehicle', undefined, { nue: true
 /** Mode d'un véhicule terrestre : ce qui le tire ou le porte, de combien à combien, et la part de son Encombrement et de sa
  *  charge qui pèse à ses porteurs ou à ses bêtes. EDOC 044 l.50-68 ; SWC 05 l.13 */
 export const tractionSchema = nommerChamps(
-  z.strictObject({ ...plageSchema.shape, par: enumNomme({ animaux: 'Animaux', porteurs: 'Porteurs' }), part: z.number().positive().max(1) }).superRefine(bornesDuDomaine({ entier: true, min: 1 })),
+  z.strictObject({ ...plageSchema.shape, par: enumNomme({ animaux: 'Animaux', porteurs: 'Porteurs' }), part: z.number().positive().max(1) }).superRefine(bornesDuDomaine({ min: 1 })),
   { ...metaDesChamps(plageSchema, { exigees: true }), par: { label: 'tiré ou porté par' }, part: { label: 'part du poids portée ou tirée' } },
 );
 

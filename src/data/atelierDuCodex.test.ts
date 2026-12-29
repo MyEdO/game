@@ -485,7 +485,7 @@ describe('mutationTables — références et couverture dans la transaction de l
     ['une borne basse hors du dé', [{ ...rangs[0], min: 0 }, rangs[1]], /commence à 0 au lieu de 1/],
     ['un trou entre deux rangées', [rangs[0], { ...rangs[1], min: 12 }], /commence à 12 au lieu de 11/],
     ['un chevauchement entre deux rangées', [rangs[0], { ...rangs[1], min: 10 }], /commence à 10 au lieu de 11/],
-    ['deux bornes fractionnaires consécutives', [{ ...rangs[0], max: 9.5 }, { ...rangs[1], min: 10.5 }], /n'est pas un entier/],
+    ['deux bornes fractionnaires consécutives', [{ ...rangs[0], max: 9.5 }, { ...rangs[1], min: 10.5 }], /entier attendu/],
   ] as const)('refuse %s au schéma et restaure l’entrée', (_cas, entries, erreur) => {
     const index = datasetArray('mutationTables').length - 1;
     const avant = datasetArray('mutationTables')[index];

@@ -419,7 +419,7 @@ describe('createHero — applique compétences et talents raciaux', () => {
     const cree = (careerTalent: { id: string; spec?: string }) =>
       () => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'pretre', label: 'T', careerTalent, seed: 5 }, cat);
     expect(cree({ id: 'beni' })).toThrow(/Talent de carrière « beni ».*pretre.*exige une spécialisation \(LDB 10 l\.17\)/);
-    expect(cree({ id: 'acrobate' })).toThrow(/Talent de carrière « acrobate ».*absent du Niveau 1 de « pretre » \(LDB 05 l\.535\)/);
+    expect(cree({ id: 'acrobate' })).toThrow(/Talent de carrière « acrobate ».*absent du Niveau 1 de « pretre » \(LDB 06 l\.219\)/);
     const hero = cree({ id: 'beni', spec: 'sigmar' })();
     expect(Object.values(hero.careerSlotChoices?.pretre ?? {})).toContain('beni|sigmar');
   });

@@ -14,12 +14,12 @@ const DECES = 'combat-mort-subite-deces';
 const MORT = 'combat-mort-subite';
 const reglesDuTemoin: typeof REGLES_DES_FLUX = REGLES_DES_FLUX.map((r) => {
   if (r.id === BLESSURES) return { ...r, variants: [{
-    when: { coeur: '5e' }, label: 'Blessures du témoin', ref: 'Référence des blessures', hint: 'Choix du livre',
+    when: { coeur: '5e' }, label: 'Blessures du témoin', citation: 'Référence des blessures', hint: 'Choix du livre',
     libelles: { ldb: 'Cœur du témoin', aa: 'Supplément du témoin' },
   }] };
-  if (r.id === MORT) return { ...r, ref: 'Référence 4e', hint: 'Aide 4e', variants: [
-    { when: { coeur: '5e', blessures: 'coeur' }, ref: 'Référence 5e', hint: 'Aide 5e' },
-    { when: { coeur: '5e', blessures: 'aa' }, ref: 'Référence du supplément', hint: 'Aide du supplément' },
+  if (r.id === MORT) return { ...r, citation: 'Référence 4e', hint: 'Aide 4e', variants: [
+    { when: { coeur: '5e', blessures: 'coeur' }, citation: 'Référence 5e', hint: 'Aide 5e' },
+    { when: { coeur: '5e', blessures: 'aa' }, citation: 'Référence du supplément', hint: 'Aide du supplément' },
   ] };
   return r;
 });

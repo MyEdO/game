@@ -1573,7 +1573,7 @@ export const DECLARATIONS_D_OPS = {
     op: z.literal('financerUneExpedition'),
     table: ref('table', undefined, 'tiree'),
     mise: z.number().int().min(1).optional(),
-    bornes: nommerChamps(z.strictObject(plageSchema.shape).superRefine(bornesDuDomaine({ entier: true, min: 1 })), { min: { label: "mise minimale (CO)", neuve: 1 }, max: { label: "mise maximale (CO)", neuve: 1 } }).optional(),
+    bornes: nommerChamps(z.strictObject(plageSchema.shape).superRefine(bornesDuDomaine({ min: 1 })), { min: { label: "mise minimale (CO)", neuve: 1 }, max: { label: "mise maximale (CO)", neuve: 1 } }).optional(),
   }).refine((o) => (o.mise === undefined) !== (o.bornes === undefined), { message: 'financerUneExpedition : exactement l’une de `mise` (posée par la composition) ou `bornes` (en donnée).' }),
   { op: { label: "opération" }, table: { label: "table", texte: { regime: "technique" } }, mise: { label: "mise (CO)" }, bornes: { label: "bornes de la mise" } }),
   /** L'objet en jeu (`PorteurDuFlow.objet`) est repris au héros visé et attend (`EtatDeJeu.pendingOrders`) `pct` pour cent

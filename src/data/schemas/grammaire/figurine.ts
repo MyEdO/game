@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { enumNomme } from './valeurs/enums';
-import { plageSchema } from './valeurs/plages';
+import { etendueMesureeSchema } from './valeurs/plages';
 import { pointDuPlanSchema } from './valeurs/plan';
 
 /** Les parties du tronc que couvre le dessin d'une pièce, celles qu'une coupe d'allure redessine. */
@@ -31,7 +31,7 @@ export const coupeSchema = nommerChamps(
 );
 
 /** L'arrière (`min`) puis l'avant (`max`) d'une partie du tronc. */
-const flancSchema = nommerChamps(z.strictObject(plageSchema.shape), {
+const flancSchema = nommerChamps(z.strictObject(etendueMesureeSchema.shape), {
   min: { label: 'Arrière', hint: 'Le bord arrière de la partie du tronc, en négatif', neuve: -1 },
   max: { label: 'Avant', hint: 'Le bord avant de la partie du tronc', neuve: 1 },
 }).refine(({ min, max }) => min < 0 && min < max, { error: 'l’arrière est négatif et précède l’avant' });
