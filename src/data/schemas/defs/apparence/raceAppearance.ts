@@ -46,7 +46,7 @@ const doc = document(
     couleurs: { label: 'Couleurs', hint: 'Couleur du nuancier par emplacement de palette, que porte tout membre de la race sauf couleur propre ; absente, la matière du modèle' },
     allure: { label: 'Allure', hint: 'La silhouette du corps : debout, voûtée, brute ou en os ; absente, debout' },
     nu: { label: 'Nu', hint: 'Sans tenue de race, le membre de la race ne porte aucune tenue, pas même la tenue par défaut' },
-    coiffures: { label: 'Coiffures', hint: 'Par sexe, la coiffure que tout membre de la race porte en plus de celle de sa tenue, la barbe par exemple' },
+    coiffures: { label: 'Coiffures', hint: 'Par sexe, la coiffure que porte tout membre de la race à qui sa tenue n’en donne pas une de même nature, la barbe par exemple' },
     tenue: { label: 'Tenue', hint: 'La tenue que porte tout membre de la race sans tenue de carrière' },
     corps: { label: 'Corps', hint: 'La peau dessinée de la race, partie par partie ; absente, la peau unie de son allure' },
     facture: { label: 'Facture des armes', hint: 'Le métal et la taille des armes de la race : grossières ou rongées ; absente, l’ouvrage ordinaire' },

@@ -40,7 +40,7 @@ import {
   type Portee,
   type PorteeDeComposition,
 } from './composition';
-import { ligneDeGardeRobe, paletteDesCouleurs, pieceRacine, type EmblemeResolu, type LigneDeGardeRobe } from './gardeRobe';
+import { dessinDeLaPiece, emblemeDuPorteur, ligneDeGardeRobe, paletteDesCouleurs, pieceRacine, type EmblemeResolu, type LigneDeGardeRobe } from './gardeRobe';
 import { footprintN } from '../monde/footprint';
 import { profilDuPorteur } from '../../engine/statblock';
 import { hullNavalTraits } from '../../engine/navalTraits';
@@ -221,7 +221,7 @@ function armeDuMetier(w: Weapon, tenue: LigneDeGardeRobe<'tenue'> | undefined, c
  *  ses objets équipés qui revêtent des pièces (`piecesDeLObjet`), son armure (`armuresDuCombattant`), puis la tenue
  *  que son engagement a fixée (`Appearance.tenue`), sinon son `habit` d'auteur, sinon celle de sa faction pour sa carrière (`tenues`), sinon celle de
  *  sa carrière, à défaut celle que nomme son auteur, et de son culte, chaque pièce sous la variante qu'en porte cette tenue (`variantesPieces`, #6434), hors les pièces qu'elle masque (`sansLesPiecesMasquees`). Une pièce n'est portée qu'une fois, par le premier qui la revêt, et le couvre-chef de
- *  la tenue cède devant une pièce portée, masque appliqué, qui occupe la tête (`occupeLaTete`). Les formes de la tête viennent des Mutations. */
+ *  la tenue cède devant une pièce portée, masque appliqué, qui occupe la tête (`occupeLaTete`), sauf son ornement si cette pièce offre un cimier. Son emblème est celui du porteur (`emblemeDe`), sinon celui de sa tenue. Les formes de la tête viennent des Mutations. */
 export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus(), auPoing = true): PorteeDeComposition | null {
   const race = raceDeRendu(c, cat);
   if (!race) return null;
@@ -248,19 +248,22 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   const variantes = tenue?.variantesPieces;
   const { portees: apportees, rapport } = porteesDesObjets(objets, variantes, cat);
   const portees = sansLesPiecesMasquees(apportees, tenue);
-  const coiffure = porteeDeLaCoiffure(tenue?.coiffure, cat);
+  const coiffures = [tenue?.coiffure, tenue?.barbe].flatMap((x) => porteeDeLaCoiffure(x, cat) ?? []);
+  const { build } = apparenceDAuteur(c, cat);
   const piecesDeTenue = tenue ? porteesDeLaTenue(tenue.id, variantes, cat) : [];
   const teteOccupee = portees.some((p) => occupeLaTete(p, cat));
-  const embleme = emblemeDe(c, cat);
+  const offreUnCimier = portees.some(({ cle }) => cle.champ === 'piece' && dessinDeLaPiece(cle, cat).points?.cimier !== undefined);
+  const embleme = emblemeDe(c, cat) ?? emblemeDuPorteur(tenue?.embleme, cat);
   return {
     portees: sansLesPiecesMasquees(uneFoisParPiece([
       ...(tete ? [{ cle: { champ: 'tete', id: tete.id }, label: tete.label } satisfies Portee] : []),
-      ...(coiffure ? [coiffure] : []),
+      ...coiffures,
       ...portees,
-      ...piecesDeTenue.filter((p) => !teteOccupee || couvreChefDeLaPiece(p, cat) === undefined),
+      ...piecesDeTenue.filter((p) => { const role = couvreChefDeLaPiece(p, cat); return !teteOccupee || role === undefined || (role === 'ornement' && offreUnCimier); }),
     ]), tenue),
     rapport,
     ...(embleme ? { embleme } : {}),
+    ...(build === undefined ? {} : { build }),
     ...paletteDuCombattant(c, race, tenue, cat),
     ...formesDeTeteDuCombattant(c, cat),
     facteurs: facteursDeComposition(undefined, race, undefined, cat),

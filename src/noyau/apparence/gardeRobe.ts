@@ -82,13 +82,13 @@ export function dessinDeLaTete({ id }: { id: string }, cat: Catalogue = catalogu
 }
 
 /** Le dessin d'une coiffure : son document SVG au repère de la coiffure et le haut de son dessin, absents pour une
- *  coiffure qui ne trace rien, et qu'elle rase les cheveux de la tête. */
-export type DessinDeLaCoiffure = Pick<LigneDeGardeRobe<'coiffure'>, 'svg' | 'sommet'> & { rase: boolean };
+ *  coiffure qui ne trace rien, qu'elle rase les cheveux de la tête et qu'elle pousse au visage. */
+export type DessinDeLaCoiffure = Pick<LigneDeGardeRobe<'coiffure'>, 'svg' | 'sommet'> & { rase: boolean; auVisage: boolean };
 
 /** Le dessin de la coiffure `coiffure` de la garde-robe. MyEdO/game#6432 */
 export function dessinDeLaCoiffure({ id }: { id: string }, cat: Catalogue = catalogueDuProcessus()): DessinDeLaCoiffure {
-  const { svg, sommet, rase } = garanti(ligneDeGardeRobe('coiffure', id, cat), id, 'coiffure de la garde-robe');
-  return { ...(svg === undefined ? {} : { svg, sommet }), rase: rase ?? false };
+  const { svg, sommet, rase, auVisage } = garanti(ligneDeGardeRobe('coiffure', id, cat), id, 'coiffure de la garde-robe');
+  return { ...(svg === undefined ? {} : { svg, sommet }), rase: rase ?? false, auVisage: auVisage ?? false };
 }
 
 /** La couleur des bras : un emplacement de palette, ou une couleur `#rrggbb` du nuancier. MyEdO/game#6485 */
@@ -103,14 +103,14 @@ const couleurDesManches = (manches: LigneDeGardeRobe<'piece'>['manches'], cat: C
  *  sa pièce sous une variante sans dessin ; la couleur de ses manches (`couleurDesManches`), celle de la variante qui en
  *  déclare, sinon celle de sa pièce, comme leur coupe ; son rang, qu'elle couvre le torse, la couleur de ses mains et le point où elle se
  *  pose, ceux de sa pièce. */
-export type DessinDeLaPiece = Pick<LigneDeGardeRobe<'piece'>, 'rang' | 'dessins' | 'allures' | 'sommet' | 'couvreLeTorse' | 'chausse' | 'facultative' | 'coupeDesManches' | 'mains' | 'points' | 'tailleDeLEmbleme' | 'pose' | 'geste'> & { manches?: CouleurDesManches };
+export type DessinDeLaPiece = Pick<LigneDeGardeRobe<'piece'>, 'rang' | 'dessins' | 'allures' | 'sommet' | 'couvreLeTorse' | 'chausse' | 'facultative' | 'coupeDesManches' | 'mains' | 'points' | 'tailleDeLEmbleme' | 'pose' | 'geste' | 'prise'> & { manches?: CouleurDesManches };
 
 /** Le dessin de la pièce ou de la variante `id` de la garde-robe (`pieceRacine`). MyEdO/game#6455 */
 export function dessinDeLaPiece({ id }: { id: string }, cat: Catalogue = catalogueDuProcessus()): DessinDeLaPiece {
-  const { rang, dessins, allures, sommet, couvreLeTorse, chausse, facultative, manches, coupeDesManches, mains, points, tailleDeLEmbleme, pose, geste } = garanti(pieceRacine(id, cat), id, 'pièce de la garde-robe');
+  const { rang, dessins, allures, sommet, couvreLeTorse, chausse, facultative, manches, coupeDesManches, mains, points, tailleDeLEmbleme, pose, geste, prise } = garanti(pieceRacine(id, cat), id, 'pièce de la garde-robe');
   const variante = varianteDePiece(id, cat);
   const dessin = variante?.dessins ? { dessins: variante.dessins, allures: variante.allures, sommet: variante.sommet } : { dessins, allures, sommet, points, tailleDeLEmbleme };
-  return Object.fromEntries(Object.entries({ rang, ...dessin, ...(variante?.points && { points: variante.points, tailleDeLEmbleme: variante.tailleDeLEmbleme }), couvreLeTorse, chausse, facultative, manches: couleurDesManches(variante?.manches ?? manches, cat), coupeDesManches: variante?.coupeDesManches ?? coupeDesManches, mains, pose, geste }).filter(([, v]) => v !== undefined)) as DessinDeLaPiece;
+  return Object.fromEntries(Object.entries({ rang, ...dessin, ...(variante?.points && { points: variante.points, tailleDeLEmbleme: variante.tailleDeLEmbleme }), couvreLeTorse, chausse, facultative, manches: couleurDesManches(variante?.manches ?? manches, cat), coupeDesManches: variante?.coupeDesManches ?? coupeDesManches, mains, pose, geste, prise }).filter(([, v]) => v !== undefined)) as DessinDeLaPiece;
 }
 
 /** Le dessin d'un corps de race : ses dessins par partie, ses flancs, la couleur de ses bras (`couleurDesManches`) et de

@@ -51,7 +51,7 @@
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { affinerAvecCatalogues, recordDIds, ref, refMorte, refs, refTypee } from '../../grammaire/ref';
-import { couleursSchema, slotSchema } from '../../grammaire/valeurs/apparence';
+import { couleursSchema, porteurSchema, slotSchema } from '../../grammaire/valeurs/apparence';
 import { enumNomme } from '../../grammaire/valeurs/enums';
 import { hitLocationSchema } from '../../grammaire/valeurs/armure';
 import { pointDuPlanSchema } from '../../grammaire/valeurs/plan';
@@ -63,6 +63,7 @@ import {
   LIBELLES_DU_TRONC,
   nomDePointSchema,
   pointsSchema,
+  priseEnMainSchema,
   surLEcuSchema,
 } from '../../grammaire/figurine';
 import { autreAllureSchema } from './raceAppearance';
@@ -104,10 +105,10 @@ export type CategorieDePiece = keyof typeof LIBELLES_DE_CATEGORIE;
  */
 const chargeParDiscriminant = {
   tete: ['svg', 'visages', 'svgFeminin', 'visagesFeminins', 'visagesDeFace', 'sommet'],
-  coiffure: ['svg', 'rase', 'sommet'],
-  tenue: ['carrieres', 'dieux', 'couleurs', 'coiffure', 'variantesPieces', 'masque', 'arme', 'parDefaut'],
+  coiffure: ['svg', 'rase', 'auVisage', 'sommet'],
+  tenue: ['carrieres', 'dieux', 'couleurs', 'coiffure', 'barbe', 'variantesPieces', 'masque', 'arme', 'embleme', 'porteur', 'parDefaut'],
   emplacement: ['couvreChef'],
-  piece: ['categorie', 'emplacement', 'localisations', 'rang', 'dessins', 'allures', 'sommet', 'couvreLeTorse', 'chausse', 'facultative', 'manches', 'coupeDesManches', 'mains', 'points', 'tailleDeLEmbleme', 'pose', 'geste'],
+  piece: ['categorie', 'emplacement', 'localisations', 'rang', 'dessins', 'allures', 'sommet', 'couvreLeTorse', 'chausse', 'facultative', 'manches', 'coupeDesManches', 'mains', 'points', 'tailleDeLEmbleme', 'pose', 'geste', 'prise'],
   variante: ['piece', 'dessins', 'allures', 'sommet', 'manches', 'coupeDesManches', 'points', 'tailleDeLEmbleme'],
   ensemble: ['habille', 'pieces'],
   embleme: ['svg', 'surLEcu'],
@@ -204,11 +205,14 @@ const doc = document(
     dieux: refs('god', { min: 1 }).optional(),
     couleurs: couleursSchema.optional(),
     coiffure: ref('gardeRobe', undefined, 'coiffure').optional(),
+    barbe: ref('gardeRobe', undefined, 'coiffure').optional(),
     habille: habilleSchema.optional(),
     pieces: refs('gardeRobe', { min: 1, sousListe: 'piece' }).optional(),
     variantesPieces: variantesPiecesSchema.optional(),
     masque: refs('gardeRobe', { min: 1, sousListe: 'piece' }).optional(),
     arme: ref('apparence').optional(),
+    embleme: ref('gardeRobe', undefined, 'embleme').optional(),
+    porteur: porteurSchema.optional(),
     svg: z.string().optional(),
     visages: z.array(z.string()).min(1).optional(),
     svgFeminin: z.string().optional(),
@@ -216,6 +220,7 @@ const doc = document(
     visagesDeFace: z.array(z.string()).min(1).optional(),
     surLEcu: surLEcuSchema.optional(),
     rase: z.boolean().optional(),
+    auVisage: z.literal(true).optional(),
     pointDeTete: pointDuPlanSchema.optional(),
     sommet: z.number().optional(),
     rang: z.number().optional(),
@@ -232,6 +237,7 @@ const doc = document(
     tailleDeLEmbleme: z.number().positive().optional(),
     pose: nomDePointSchema.optional(),
     geste: gesteEnMainSchema.optional(),
+    prise: priseEnMainSchema.optional(),
     griffes: z.literal(true).optional(),
     piedsNus: z.literal(true).optional(),
     parDefaut: z.literal(true).optional(),
@@ -247,10 +253,13 @@ const doc = document(
     dieux: { label: 'Dieux', hint: 'Cultes qui portent cette tenue de carrière' },
     couleurs: { label: 'Couleurs', hint: 'Couleurs de la tenue par emplacement de palette' },
     coiffure: { label: 'Coiffure', hint: 'Coiffure portée avec la tenue' },
+    barbe: { label: 'Barbe portée', hint: 'Barbe ou moustache portée avec la tenue, en plus de la coiffure' },
     habille: { label: 'Habille', hint: 'L’objet ou la tenue que l’ensemble revêt' },
     pieces: { label: 'Pièces', hint: 'Pièces de l’ensemble, dans l’ordre' },
     variantesPieces: { label: 'Variantes des pièces', hint: 'Apparence d’une pièce portée, de l’ensemble de la tenue ou d’une armure ; absente, la pièce elle-même' },
     arme: { label: 'Arme du métier', hint: 'La forme que prend l’arme simple du porteur, ou son arme de statbloc, quand rien d’autre ne la choisit' },
+    embleme: { label: 'Emblème de la tenue', hint: 'L’emblème de l’ordre, sur le bouclier et sur les pièces qui en offrent la place, quand le porteur n’en tient un ni de sa créature, ni de sa faction, ni de son culte' },
+    porteur: { label: 'Porteur de l’illustration', hint: 'Qui porte la tenue à la galerie et parmi les passants : le peuple, le sexe et les couleurs de l’illustration du livre' },
     masque: { label: 'Pièces masquées', hint: 'Pièces que ne porte pas qui a cette tenue, qu’elles viennent de la tenue ou d’un objet porté' },
     svg: {
       label: 'Dessin',
@@ -262,6 +271,7 @@ const doc = document(
     visagesDeFace: { label: 'Visages de face', hint: 'Les dessins d’une tête à museau vue de face, quand son dessin commun la montre de profil, dont chaque porteur prend toujours le même ; absents, le dessin commun' },
     surLEcu: { label: 'Sur l’écu', hint: 'Le carré de l’emblème sur un écu de 100 de large sur 116 de haut ; absent, sa place commune' },
     rase: { label: 'Rasée', hint: 'La coiffure rase les cheveux de la tête : ils ne prennent pas la couleur de cheveux du porteur' },
+    auVisage: { label: 'Au visage', hint: 'La coiffure est une barbe ou une moustache : elle pousse au visage et laisse les cheveux de la tête' },
     pointDeTete: { label: 'Point de tête', hint: 'Où se tient la tête du corps dans le cadre de son dessin : à droite du centre en positif, au-dessus de la ligne du sol en négatif' },
     sommet: {
       label: 'Sommet',
@@ -284,6 +294,7 @@ const doc = document(
     tailleDeLEmbleme: { label: 'Taille de l’emblème', hint: 'Le côté de l’emblème du porteur dessiné au point emblème de la pièce ou de la variante' },
     pose: { label: 'Se pose', hint: 'Le point qu’offre une autre pièce où celle-ci se dessine ; sans pièce qui l’offre, elle ne se dessine pas' },
     geste: { label: 'Geste', hint: 'Comment la main libre présente la pièce qui s’y dessine' },
+    prise: { label: 'Prise', hint: 'Comment la main libre se ferme sur la pièce qui s’y dessine' },
     griffes: { label: 'Griffes', hint: 'Les mains du corps de race sont griffues' },
     piedsNus: { label: 'Pieds nus', hint: 'Ce peuple va pieds nus : aucune pièce qui chausse ne se dessine sur son corps' },
     parDefaut: { label: 'Par défaut', hint: 'La tenue du pion d’un humanoïde qui n’en porte aucune ; une seule tenue l’est' },
@@ -319,9 +330,9 @@ const doc = document(
             path: ['tailleDeLEmbleme'],
             error: (iss) => `garde-robe : « ${idLu(iss.input)} » porte la taille de l’emblème avec son point emblème, et l’un sans l’autre jamais.`,
           })
-          .refine((e) => e.kind !== 'piece' || ((e.dessins as { main?: string } | undefined)?.main === undefined) === (e.geste === undefined), {
+          .refine((e) => e.kind !== 'piece' || new Set([(e.dessins as { main?: string } | undefined)?.main, e.geste, e.prise].map((v) => v === undefined)).size === 1, {
             path: ['geste'],
-            error: (iss) => `garde-robe : « ${idLu(iss.input)} » porte son geste avec son dessin en main, et l’un sans l’autre jamais.`,
+            error: (iss) => `garde-robe : « ${idLu(iss.input)} » porte son geste et sa prise avec son dessin en main, et l’un sans les autres jamais.`,
           })
           .refine((e) => e.kind !== 'variante' || e.allures === undefined || e.dessins !== undefined, {
             path: ['allures'],

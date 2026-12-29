@@ -12767,7 +12767,7 @@
       "page": 10
     },
     "appearance": {
-      "species": "cheval"
+      "species": "grand-cerf"
     },
     "harvest": {
       "rarity": "unique",
@@ -12884,7 +12884,7 @@
       "page": 12
     },
     "appearance": {
-      "species": "araignee-geante"
+      "species": "arachnarok"
     },
     "harvest": {
       "rarity": "limitee",
@@ -13035,7 +13035,7 @@
       "page": 13
     },
     "appearance": {
-      "species": "araignee-geante"
+      "species": "araignee-de-la-drakwald"
     },
     "harvest": {
       "rarity": "limitee",
@@ -13602,7 +13602,7 @@
       "page": 18
     },
     "appearance": {
-      "species": "sanglier"
+      "species": "razorgor"
     },
     "harvest": {
       "rarity": "limitee",
@@ -13723,7 +13723,15 @@
       "page": 19
     },
     "appearance": {
-      "species": "sanglier"
+      "species": "sanglier",
+      "couleurs": {
+        "fourrure": {
+          "id": "peau-olive-terne"
+        },
+        "corps": {
+          "id": "peau-vert-de-gris"
+        }
+      }
     },
     "harvest": {
       "rarity": "unique",
@@ -13855,7 +13863,7 @@
       "page": 22
     },
     "appearance": {
-      "species": "serpent"
+      "species": "gueule-d-effroi"
     },
     "harvest": {
       "rarity": "exotique",
@@ -13966,7 +13974,7 @@
       "page": 24
     },
     "appearance": {
-      "species": "ours"
+      "species": "rhinox"
     },
     "harvest": {
       "rarity": "limitee",
@@ -14094,7 +14102,7 @@
       "page": 25
     },
     "appearance": {
-      "species": "ours"
+      "species": "rhinox"
     },
     "harvest": {
       "rarity": "unique",
@@ -14461,7 +14469,18 @@
       "page": 30
     },
     "appearance": {
-      "species": "dragon"
+      "species": "dragon",
+      "couleurs": {
+        "corps": {
+          "id": "ecailles-vertes"
+        },
+        "fourrure": {
+          "id": "tissu-brun"
+        },
+        "plume": {
+          "id": "vert-feuille"
+        }
+      }
     },
     "harvest": {
       "rarity": "exotique",
@@ -14618,7 +14637,21 @@
       "page": 31
     },
     "appearance": {
-      "species": "dragon"
+      "species": "dragon",
+      "couleurs": {
+        "corps": {
+          "id": "tissu-orange"
+        },
+        "fourrure": {
+          "id": "tissu-cramoisi"
+        },
+        "corne": {
+          "id": "acier-poli"
+        },
+        "plume": {
+          "id": "tissu-rouille"
+        }
+      }
     },
     "harvest": {
       "rarity": "unique",
@@ -16160,7 +16193,7 @@
       "page": 46
     },
     "appearance": {
-      "species": "serpent"
+      "species": "amphisbaena"
     },
     "harvest": {
       "rarity": "exotique",
@@ -16827,7 +16860,7 @@
       "page": 56
     },
     "appearance": {
-      "species": "pegase"
+      "species": "pegase-noir"
     },
     "harvest": {
       "rarity": "exotique",
@@ -17936,7 +17969,7 @@
     "named": true,
     "folder": "Zoo Impérial",
     "appearance": {
-      "species": "chimere"
+      "species": "bete-de-l-oblast"
     },
     "char": {
       "M": 6,
@@ -18862,7 +18895,7 @@
       "page": 52
     },
     "appearance": {
-      "species": "serpent"
+      "species": "ver-des-marais"
     },
     "harvest": {
       "rarity": "rare",
@@ -20524,7 +20557,7 @@
       "page": 88
     },
     "appearance": {
-      "species": "serpent"
+      "species": "wyrm-des-mers"
     },
     "harvest": {
       "rarity": "exotique",
@@ -20663,7 +20696,7 @@
       "page": 90
     },
     "appearance": {
-      "species": "dragon"
+      "species": "dragon-barbele"
     },
     "harvest": {
       "rarity": "exotique",
@@ -20804,7 +20837,15 @@
       "page": 91
     },
     "appearance": {
-      "species": "dragon"
+      "species": "dragon-barbele",
+      "couleurs": {
+        "corps": {
+          "id": "tissu-anthracite"
+        },
+        "plume": {
+          "id": "tissu-pourpre"
+        }
+      }
     },
     "harvest": {
       "rarity": "unique",
@@ -21417,8 +21458,7 @@
       "page": 116
     },
     "appearance": {
-      "species": "humain",
-      "armurePortee": true
+      "species": "enfant-d-ulric"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -27697,7 +27737,7 @@
       "page": 140
     },
     "appearance": {
-      "species": "brochet-du-stir"
+      "species": "baudroye"
     },
     "grantGroups": [
       "bete",
@@ -27917,7 +27957,7 @@
       "page": 141
     },
     "appearance": {
-      "species": "serpent"
+      "species": "anguille-macheprise"
     },
     "grantGroups": [
       "bete",
@@ -28028,7 +28068,7 @@
       "page": 141
     },
     "appearance": {
-      "species": "brochet-du-stir"
+      "species": "stylet"
     },
     "grantGroups": [
       "bete"
@@ -28149,7 +28189,7 @@
       "page": 142
     },
     "appearance": {
-      "species": "amibe"
+      "species": "elementaire"
     },
     "milieux": [
       "mer"
@@ -28257,7 +28297,7 @@
       "page": 143
     },
     "appearance": {
-      "species": "serpent"
+      "species": "gargantuan"
     },
     "grantGroups": [
       "bete",
@@ -28393,7 +28433,7 @@
       "page": 144
     },
     "appearance": {
-      "species": "amibe"
+      "species": "kharibde"
     },
     "grantGroups": [
       "bete",
@@ -28621,7 +28661,7 @@
       "page": 145
     },
     "appearance": {
-      "species": "banshee"
+      "species": "syrene-bleue"
     },
     "milieux": [
       "mer"
@@ -28737,7 +28777,7 @@
       "page": 146
     },
     "appearance": {
-      "species": "hydre"
+      "species": "hydre-d-os"
     },
     "grantGroups": [
       "bete",
@@ -28963,7 +29003,7 @@
       "page": 147
     },
     "appearance": {
-      "species": "brochet-du-stir"
+      "species": "leviathan-phare"
     },
     "grantGroups": [
       "bete",
@@ -29077,7 +29117,7 @@
       "page": 147
     },
     "appearance": {
-      "species": "brochet-du-stir"
+      "species": "leviathan-noir"
     },
     "grantGroups": [
       "bete",
@@ -32281,7 +32321,7 @@
       "page": 85
     },
     "appearance": {
-      "species": "serpent"
+      "species": "anguille-du-reik"
     },
     "grantGroups": [
       "bete"
@@ -33381,7 +33421,7 @@
       "availability": "commune"
     },
     "appearance": {
-      "species": "cheval"
+      "species": "mule"
     },
     "grantGroups": [
       "bete",
@@ -33485,7 +33525,7 @@
       "availability": "commune"
     },
     "appearance": {
-      "species": "cheval"
+      "species": "ane"
     },
     "grantGroups": [
       "bete"
@@ -33563,7 +33603,7 @@
       "availability": "commune"
     },
     "appearance": {
-      "species": "cheval"
+      "species": "poney"
     },
     "grantGroups": [
       "bete",
@@ -34808,7 +34848,7 @@
       "page": 212
     },
     "appearance": {
-      "species": "horreur-bleue",
+      "species": "xirat-p",
       "tenue": "nu"
     },
     "grantGroups": [
@@ -34890,7 +34930,7 @@
       "page": 213
     },
     "appearance": {
-      "species": "horreur-bleue",
+      "species": "xirat-p",
       "tenue": "nu"
     },
     "grantGroups": [
@@ -57727,7 +57767,7 @@
       "page": 205
     },
     "appearance": {
-      "species": "ours"
+      "species": "terreur-des-cavernes"
     },
     "milieux": [
       "foret",
@@ -59860,7 +59900,7 @@
       "page": 226
     },
     "appearance": {
-      "species": "araignee-geante"
+      "species": "chasseresse-des-ombres"
     },
     "milieux": [
       "foret",
@@ -86175,7 +86215,7 @@
       "page": 555
     },
     "appearance": {
-      "species": "cheval"
+      "species": "cheval-squelette"
     },
     "grantGroups": [
       "mort-vivant"
@@ -86360,7 +86400,7 @@
       "page": 557
     },
     "appearance": {
-      "species": "cheval"
+      "species": "cheval-squelette"
     },
     "provenanceDesMilieux": {
       "maison": "Monture morte-vivante menée par son cavalier : jamais rencontrée au hasard."
@@ -87927,7 +87967,7 @@
       "page": 12
     },
     "appearance": {
-      "species": "serpent"
+      "species": "coatl"
     },
     "grantGroups": [
       "bete",
@@ -88389,7 +88429,7 @@
       "page": 13
     },
     "appearance": {
-      "species": "chat-sauvage"
+      "species": "jaguar"
     },
     "grantGroups": [
       "bete",
@@ -88553,7 +88593,7 @@
       "page": 13
     },
     "appearance": {
-      "species": "chat-sauvage"
+      "species": "tigre-a-dents-de-sabre"
     },
     "grantGroups": [
       "bete",
@@ -89645,7 +89685,7 @@
       "page": 17
     },
     "appearance": {
-      "species": "rat-ogre"
+      "species": "demon-de-choc"
     },
     "grantGroups": [
       "skaven",
@@ -90103,7 +90143,7 @@
       "page": 20
     },
     "appearance": {
-      "species": "brochet-du-stir"
+      "species": "vivaneau-carnivore"
     },
     "grantGroups": [
       "bete",
@@ -91114,7 +91154,7 @@
       "page": 23
     },
     "appearance": {
-      "species": "boeuf"
+      "species": "bison"
     },
     "grantGroups": [
       "bete"
@@ -91174,7 +91214,7 @@
       "page": 24
     },
     "appearance": {
-      "species": "vers"
+      "species": "vers-vegetaux"
     },
     "grantGroups": [
       "monstres"
@@ -92710,7 +92750,7 @@
       "page": 27
     },
     "appearance": {
-      "species": "cheval"
+      "species": "licorne"
     },
     "grantGroups": [
       "bete",
@@ -92947,7 +92987,7 @@
       "page": 29
     },
     "appearance": {
-      "species": "chien"
+      "species": "chien-du-chaos"
     },
     "grantGroups": [
       "demon"
@@ -93037,7 +93077,7 @@
       "page": 29
     },
     "appearance": {
-      "species": "cheval"
+      "species": "coursier-demoniaque"
     },
     "grantGroups": [
       "demon",
@@ -93516,7 +93556,7 @@
       "page": 31
     },
     "appearance": {
-      "species": "chien"
+      "species": "chien-de-khorne"
     },
     "grantGroups": [
       "demon",
@@ -93975,7 +94015,7 @@
       "page": 33
     },
     "appearance": {
-      "species": "horreur-bleue"
+      "species": "horreurs-du-soufre"
     },
     "grantGroups": [
       "demon",
@@ -94404,7 +94444,7 @@
       "page": 35
     },
     "appearance": {
-      "species": "rat-ogre"
+      "species": "verminarque"
     },
     "grantGroups": [
       "demon",
@@ -95265,7 +95305,7 @@
       "page": 38
     },
     "appearance": {
-      "species": "singe"
+      "species": "gorille"
     },
     "grantGroups": [
       "bete"
@@ -96446,7 +96486,7 @@
       "page": 41
     },
     "appearance": {
-      "species": "vers"
+      "species": "vers-lanternes"
     },
     "grantGroups": [
       "bete",
@@ -96651,7 +96691,7 @@
       "page": 42
     },
     "appearance": {
-      "species": "cheval"
+      "species": "cauchemar"
     },
     "grantGroups": [
       "mort-vivant"
@@ -97481,7 +97521,7 @@
       "page": 45
     },
     "appearance": {
-      "species": "homme-arbre"
+      "species": "treekin"
     },
     "grantGroups": [
       "monstres"
@@ -97564,7 +97604,7 @@
       "page": 45
     },
     "appearance": {
-      "species": "charognard"
+      "species": "vautour"
     },
     "grantGroups": [
       "bete"
@@ -97681,7 +97721,7 @@
       "page": 45
     },
     "appearance": {
-      "species": "dragon"
+      "species": "dragon-zombie"
     },
     "grantGroups": [
       "mort-vivant",
@@ -97758,7 +97798,7 @@
       ]
     },
     "appearance": {
-      "species": "ronce-de-sang"
+      "species": "nuage-de-spores"
     },
     "grantGroups": [
       "monstres"
@@ -97854,7 +97894,7 @@
       ]
     },
     "appearance": {
-      "species": "ronce-de-sang"
+      "species": "liane-vipere"
     },
     "grantGroups": [
       "monstres",
@@ -97962,7 +98002,7 @@
       ]
     },
     "appearance": {
-      "species": "ronce-de-sang"
+      "species": "liane-etrangleuse"
     },
     "grantGroups": [
       "monstres",
@@ -98066,7 +98106,7 @@
       ]
     },
     "appearance": {
-      "species": "ronce-de-sang"
+      "species": "epineuse-empaleuse"
     },
     "grantGroups": [
       "monstres"
@@ -98163,7 +98203,7 @@
       ]
     },
     "appearance": {
-      "species": "vers"
+      "species": "larve-d-itxi"
     },
     "grantGroups": [
       "bete"
@@ -98261,7 +98301,7 @@
       ]
     },
     "appearance": {
-      "species": "vers"
+      "species": "douve-cerebrale"
     },
     "grantGroups": [
       "bete"
@@ -98365,7 +98405,7 @@
       ]
     },
     "appearance": {
-      "species": "sangsue-geante"
+      "species": "sangsue-de-feu"
     },
     "grantGroups": [
       "bete"
@@ -98465,7 +98505,7 @@
       ]
     },
     "appearance": {
-      "species": "vers"
+      "species": "asticot-sanguin"
     },
     "grantGroups": [
       "bete"
@@ -98559,7 +98599,7 @@
       ]
     },
     "appearance": {
-      "species": "vers"
+      "species": "ver-aveugle-blafard"
     },
     "grantGroups": [
       "bete"
@@ -98662,7 +98702,7 @@
       ]
     },
     "appearance": {
-      "species": "scarabee-geant"
+      "species": "fourmi-necrophage"
     },
     "grantGroups": [
       "bete"
@@ -98774,7 +98814,7 @@
       ]
     },
     "appearance": {
-      "species": "scarabee-geant"
+      "species": "guepe-sanguine"
     },
     "grantGroups": [
       "bete"
@@ -98882,7 +98922,7 @@
       ]
     },
     "appearance": {
-      "species": "scorpion-geant"
+      "species": "mille-pattes-chasseur"
     },
     "grantGroups": [
       "bete"
@@ -98988,7 +99028,18 @@
       ]
     },
     "appearance": {
-      "species": "grenouille"
+      "species": "grenouille",
+      "couleurs": {
+        "corps": {
+          "id": "tissu-olive"
+        },
+        "fourrure": {
+          "id": "tissu-brun"
+        },
+        "accent": {
+          "id": "tissu-jaune"
+        }
+      }
     },
     "grantGroups": [
       "bete"
@@ -99087,7 +99138,18 @@
       ]
     },
     "appearance": {
-      "species": "grenouille"
+      "species": "grenouille",
+      "couleurs": {
+        "corps": {
+          "id": "vert-fiole"
+        },
+        "fourrure": {
+          "id": "vert-feuille"
+        },
+        "accent": {
+          "id": "tissu-orange"
+        }
+      }
     },
     "grantGroups": [
       "bete"
@@ -99193,7 +99255,7 @@
       ]
     },
     "appearance": {
-      "species": "crocodile"
+      "species": "lezard-piranha"
     },
     "grantGroups": [
       "bete"
@@ -99306,7 +99368,7 @@
       ]
     },
     "appearance": {
-      "species": "geckomandre"
+      "species": "reptilion-a-criniere-d-ecailles"
     },
     "grantGroups": [
       "bete"
@@ -99410,7 +99472,7 @@
       ]
     },
     "appearance": {
-      "species": "geckomandre"
+      "species": "hyenadon"
     },
     "grantGroups": [
       "bete"
@@ -99517,7 +99579,7 @@
       ]
     },
     "appearance": {
-      "species": "geckomandre"
+      "species": "tiguana"
     },
     "grantGroups": [
       "bete"
@@ -99635,7 +99697,7 @@
       ]
     },
     "appearance": {
-      "species": "serpent"
+      "species": "python-des-marais"
     },
     "grantGroups": [
       "bete",
@@ -99743,7 +99805,7 @@
       ]
     },
     "appearance": {
-      "species": "serpent"
+      "species": "aspic-a-anneaux-bleus"
     },
     "grantGroups": [
       "bete",
@@ -99854,7 +99916,7 @@
       ]
     },
     "appearance": {
-      "species": "serpent"
+      "species": "serpent-foreur"
     },
     "grantGroups": [
       "bete",
@@ -100090,7 +100152,7 @@
       ]
     },
     "appearance": {
-      "species": "salamandre"
+      "species": "razordon"
     },
     "grantGroups": [
       "bete",
@@ -100201,7 +100263,7 @@
       ]
     },
     "appearance": {
-      "species": "terradon"
+      "species": "ripperdactyle"
     },
     "grantGroups": [
       "bete",
@@ -100320,7 +100382,7 @@
       ]
     },
     "appearance": {
-      "species": "stegadon"
+      "species": "arcanadon"
     },
     "grantGroups": [
       "bete",
@@ -100441,7 +100503,7 @@
       ]
     },
     "appearance": {
-      "species": "stegadon"
+      "species": "bastiladon"
     },
     "grantGroups": [
       "bete",
@@ -100572,7 +100634,7 @@
       ]
     },
     "appearance": {
-      "species": "crocodile"
+      "species": "pliodon"
     },
     "grantGroups": [
       "bete",
@@ -100847,7 +100909,7 @@
       ]
     },
     "appearance": {
-      "species": "carnosaure"
+      "species": "saurien-de-l-effroi"
     },
     "grantGroups": [
       "bete",
@@ -101372,7 +101434,7 @@
       ]
     },
     "appearance": {
-      "species": "serpent"
+      "species": "serpents-de-sotek"
     },
     "grantGroups": [
       "bete",
@@ -108262,7 +108324,7 @@
       ]
     },
     "appearance": {
-      "species": "serpent"
+      "species": "serpents-de-sotek"
     },
     "grantGroups": [
       "bete",
@@ -110595,7 +110657,7 @@
       ]
     },
     "appearance": {
-      "species": "serpent"
+      "species": "tlat-l"
     },
     "grantGroups": [
       "monstres",
@@ -111055,7 +111117,7 @@
       "note": "TT 03 l.607-613"
     },
     "appearance": {
-      "species": "sanglier"
+      "species": "mournfang"
     },
     "grantGroups": [
       "bete"
@@ -111795,7 +111857,7 @@
       }
     ],
     "appearance": {
-      "species": "squelette"
+      "species": "crane-volant"
     },
     "grantGroups": [
       "mort-vivant"
@@ -111955,7 +112017,7 @@
       "note": "EERC 125 l.7"
     },
     "appearance": {
-      "species": "charognard"
+      "species": "terreur-abyssale"
     },
     "grantGroups": [
       "mort-vivant"
@@ -112138,7 +112200,7 @@
       "note": "EERC 028 l.9"
     },
     "appearance": {
-      "species": "fabrique-par-magie"
+      "species": "diligence-animee"
     },
     "provenanceDesMilieux": {
       "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
@@ -112200,7 +112262,7 @@
       "note": "EERC 029 l.11"
     },
     "appearance": {
-      "species": "fabrique-par-magie"
+      "species": "grand-meuble"
     },
     "provenanceDesMilieux": {
       "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
@@ -112261,7 +112323,7 @@
       "note": "EERC 029 l.23"
     },
     "appearance": {
-      "species": "fabrique-par-magie"
+      "species": "meuble-moyen"
     },
     "provenanceDesMilieux": {
       "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
@@ -112326,7 +112388,7 @@
       "note": "EERC 029 l.35"
     },
     "appearance": {
-      "species": "fabrique-par-magie"
+      "species": "petit-meuble"
     },
     "provenanceDesMilieux": {
       "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
@@ -112417,7 +112479,7 @@
       "note": "EERC 030 l.7"
     },
     "appearance": {
-      "species": "boeuf"
+      "species": "carcasse-de-vache"
     },
     "provenanceDesMilieux": {
       "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
@@ -112512,7 +112574,7 @@
       "note": "EERC 030 l.21"
     },
     "appearance": {
-      "species": "mouton"
+      "species": "carcasse-de-mouton"
     },
     "provenanceDesMilieux": {
       "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
@@ -112610,7 +112672,7 @@
       "note": "EERC 030 l.35"
     },
     "appearance": {
-      "species": "cochon"
+      "species": "carcasse-de-porc"
     },
     "provenanceDesMilieux": {
       "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
@@ -112863,7 +112925,7 @@
       "note": "EER 084 l.17"
     },
     "appearance": {
-      "species": "chien"
+      "species": "molosse-a-trois-tetes"
     },
     "grantGroups": [
       "bete",
@@ -112939,7 +113001,7 @@
       "note": "EER 084 l.212"
     },
     "appearance": {
-      "species": "serpent"
+      "species": "serpents-de-sotek"
     },
     "provenanceDesMilieux": {
       "maison": "Serpents d’une caverne du Chaos, propres à leur lieu : jamais rencontrés au hasard."
@@ -119314,7 +119376,7 @@
       ]
     },
     "appearance": {
-      "species": "dragon"
+      "species": "dragon-de-magma"
     },
     "grantGroups": [
       "bete",
@@ -119430,7 +119492,7 @@
       ]
     },
     "appearance": {
-      "species": "elementaire"
+      "species": "idole-sauvage"
     },
     "grantGroups": [
       "monstres"
@@ -120183,7 +120245,7 @@
     },
     "maison": "Aucun livre n’imprime le profil des poissons volants qui tirent les chars des Asurs (SWC 05 l.145) : le squale du bestiaire, plus vif et moins féroce, à la Taille d’une bête de trait.",
     "appearance": {
-      "species": "requin"
+      "species": "poisson-volant-geant"
     },
     "grantGroups": [
       "bete"
@@ -120291,7 +120353,15 @@
       "maison": "Monstre du grand large, comme le Léviathan (ZI 13 l.354)."
     },
     "appearance": {
-      "species": "pieuvre-des-tourbieres"
+      "species": "pieuvre-des-tourbieres",
+      "couleurs": {
+        "corps": {
+          "id": "tissu-canard"
+        },
+        "fourrure": {
+          "id": "tissu-vert-sombre"
+        }
+      }
     },
     "grantGroups": [
       "bete",
@@ -120335,7 +120405,7 @@
       "maison": "Oiseau géant des cimes, comme le Grand aigle."
     },
     "appearance": {
-      "species": "grand-aigle"
+      "species": "phenix-de-flamme"
     },
     "grantGroups": [
       "bete",
@@ -120452,7 +120522,7 @@
       "maison": "Oiseau géant des cimes, comme le Grand aigle."
     },
     "appearance": {
-      "species": "grand-aigle"
+      "species": "phenix-de-givre"
     },
     "grantGroups": [
       "bete",
@@ -120639,7 +120709,7 @@
       ]
     },
     "appearance": {
-      "species": "cheval"
+      "species": "coursier-noir"
     },
     "grantGroups": [
       "bete",
@@ -120743,7 +120813,7 @@
       "maison": "Monstre à écailles redouté, comme la Vouivre (ZI 13 l.385)."
     },
     "appearance": {
-      "species": "carnosaure"
+      "species": "sang-froid"
     },
     "grantGroups": [
       "bete",
@@ -120863,7 +120933,7 @@
       "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 13 l.342)."
     },
     "appearance": {
-      "species": "dragon"
+      "species": "drake-infernal"
     },
     "grantGroups": [
       "bete",
@@ -120970,7 +121040,7 @@
       }
     ],
     "appearance": {
-      "species": "dragon"
+      "species": "drake-infernal"
     },
     "grantGroups": [
       "bete",
@@ -121078,7 +121148,7 @@
       "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 13 l.342)."
     },
     "appearance": {
-      "species": "dragon"
+      "species": "dragon-des-mers"
     },
     "grantGroups": [
       "bete",
@@ -121878,7 +121948,7 @@
       "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 13 l.372)."
     },
     "appearance": {
-      "species": "fabrique-par-magie"
+      "species": "charrette-a-cadavres"
     }
   },
   {
@@ -121955,7 +122025,7 @@
       "note": "WBM 07 l.7-15, Chaos Steed"
     },
     "appearance": {
-      "species": "cheval"
+      "species": "destrier-du-chaos"
     },
     "grantGroups": [
       "mutants",
@@ -124088,7 +124158,7 @@
       "note": "RM 32 l.45-51"
     },
     "appearance": {
-      "species": "cheval"
+      "species": "cheval-squelette"
     },
     "provenanceDesMilieux": {
       "maison": "Bête d’attelage morte-vivante, menée par son maître : jamais rencontrée au hasard."
@@ -124443,7 +124513,7 @@
       "note": "FOB 15 l.7-19"
     },
     "appearance": {
-      "species": "fabrique-par-magie"
+      "species": "epouvantail"
     },
     "provenanceDesMilieux": {
       "maison": "Objet que la magie anime, présent là où son maître l’a posé : jamais rencontré au hasard."
@@ -125664,7 +125734,7 @@
       "note": "SYL 19 l.29-39"
     },
     "appearance": {
-      "species": "chien"
+      "species": "drakenhund"
     },
     "grantGroups": [
       "bete",
@@ -126173,7 +126243,7 @@
       "note": "VDM 04 l.483"
     },
     "appearance": {
-      "species": "fabrique-par-magie"
+      "species": "mains-de-karkora"
     },
     "provenanceDesMilieux": {
       "maison": "Mains surgies d’un Sort : jamais rencontrées au hasard."
@@ -126230,7 +126300,7 @@
       "note": "VDM 06 l.484"
     },
     "appearance": {
-      "species": "homme-arbre"
+      "species": "chene"
     },
     "grantGroups": [
       "vegetal"
@@ -126290,7 +126360,7 @@
       "note": "VDM 07 l.453"
     },
     "appearance": {
-      "species": "fabrique-par-magie"
+      "species": "esprit-astral"
     },
     "provenanceDesMilieux": {
       "maison": "Esprit d’un lanceur : jamais rencontré au hasard."
@@ -126339,7 +126409,7 @@
       "note": "HEPG 42 l.171"
     },
     "appearance": {
-      "species": "fabrique-par-magie"
+      "species": "oeil-invisible"
     },
     "provenanceDesMilieux": {
       "maison": "Œil d’un lanceur : jamais rencontré au hasard."
@@ -126400,7 +126470,7 @@
       "note": "VDM 08 l.447"
     },
     "appearance": {
-      "species": "fabrique-par-magie"
+      "species": "ombre-errante"
     },
     "provenanceDesMilieux": {
       "maison": "Ombre d’un lanceur : jamais rencontrée au hasard."
@@ -126462,7 +126532,7 @@
     },
     "maison": "Capacité de Combat et Morsure du livre ; le reste du profil est celui du chien (`chien`). Valeurs maison révisables (#6255).",
     "appearance": {
-      "species": "chien"
+      "species": "chien-d-ombre"
     },
     "grantGroups": [
       "bete"
@@ -126528,7 +126598,7 @@
     },
     "maison": "Mouvement, Dégâts et Peur du livre ; le reste du profil est celui du Petit élémentaire (`elementaire-petite`). Valeurs maison révisables (#6255).",
     "appearance": {
-      "species": "elementaire"
+      "species": "elementaire-de-l-atre"
     },
     "provenanceDesMilieux": {
       "maison": "Élémentaire né d’un Sort : jamais rencontré au hasard."
@@ -126588,7 +126658,7 @@
     },
     "maison": "Vol, Capacité de Combat et Dégâts du livre ; Mouvement 4, Force, Endurance, Initiative et Agilité 30, Blessures 1 posés. Valeurs maison révisables (#6255).",
     "appearance": {
-      "species": "fabrique-par-magie"
+      "species": "epee-sanguine"
     },
     "provenanceDesMilieux": {
       "maison": "Objet né d’un Sort : jamais rencontré au hasard."
@@ -126639,7 +126709,7 @@
     },
     "maison": "Force du livre ; Mouvement, Initiative et Agilité du Ver des marais (`ver-des-marais`), le reste posé. Valeurs maison révisables (#6255).",
     "appearance": {
-      "species": "vers"
+      "species": "ver-d-ambre"
     },
     "grantGroups": [
       "bete"
@@ -126701,7 +126771,7 @@
       "note": "MDG 10 l.250"
     },
     "appearance": {
-      "species": "pigeon"
+      "species": "albatros"
     },
     "grantGroups": [
       "bete"
@@ -126788,7 +126858,7 @@
       ]
     },
     "appearance": {
-      "species": "araignee-geante"
+      "species": "araignee-crane-pourpre"
     },
     "grantGroups": [
       "bete",

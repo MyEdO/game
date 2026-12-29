@@ -69,6 +69,13 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     expect(figurine(humain([{ cle: { champ: 'tete', id: 'orc' }, label: 'Tête' }, epee]), 'heros')).toContain(dessinDArme('epee', { forme: 'epee', modele: 'epee', facture }));
   });
 
+  it('dessine le marteau de Sigmar de son propre dessin, tenu comme un marteau d’une main', () => {
+    const marteau: Element = { cle: { champ: 'apparence', id: 'marteau_de_sigmar', racine: 'marteau_guerre' }, label: 'Marteau de Sigmar', point: 'main', mains: 1 };
+    const [sien, ordinaire] = ['marteau_de_sigmar', 'marteau_guerre'].map((modele) => dessinDArme('marteau', { forme: 'marteau_guerre', modele, mains: 1 }));
+    expect(sien).not.toBe(ordinaire);
+    expect(figurine(humain([marteau]), 'heros')).toContain(sien);
+  });
+
   it('dessine chaque corps du plan de bestiaire de sa propre ligne de garde-robe, sans en nommer aucun (#6433)', () => {
     const corps = collectionDuCatalogue('planDeBestiaire', catalogueDuProcessus()).flatMap((e) => (e.corps ? [e.corps.id] : []));
     expect(corps.length, 'le plan porte des corps').toBeGreaterThan(0);
@@ -89,7 +96,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
 
     it('se peint de son dessin dans le repère de la figurine, sous les couleurs de sa palette', () => {
       const pion = figurine(creature, 'ennemi');
-      expect(pion).toContain(`<svg x="-50" y="-130" width="100" height="150" xmlns="http://www.w3.org/2000/svg" viewBox="-50 -130 100 150"><path d="${trace}"`);
+      expect(pion).toContain(`<svg x="-50" y="-130" width="100" height="150" overflow="visible" xmlns="http://www.w3.org/2000/svg" viewBox="-50 -130 100 150"><path d="${trace}"`);
       expect(pion).toContain('--fourrure:#446655;--fourrure-ombre:#30473c');
       expect(pion).toContain('scale(-1,1) scale(1.2)');
     });
@@ -116,13 +123,15 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       for (const { id } of tetes) expect(figurine(humain([tete(id)]), 'heros'), id).toContain(deTroisQuarts(dessinDeLaTete({ id }).svg));
     });
 
-    it('coiffe chaque sexe de la coiffure de sa race, et de celle de sa tenue', () => {
-      const barbe = dessinDe('barbe-longue');
-      const nain = figurine(humain([tete('nain'), coiffure('crete')]), 'heros');
-      expect(nain).toContain(barbe);
-      expect(nain).toContain(dessinDe('crete'));
-      expect(figurine(humain([tete('nain'), coiffure('crete')], { sex: 'F' }), 'heros')).not.toContain(barbe);
-      expect(figurine(humain([tete('humain')]), 'heros')).not.toContain(barbe);
+    it('donne une barbe au nain qui n’en porte pas, garde celle de sa tenue, et coiffe la naine sans barbe', () => {
+      const barbes = ['barbe-tressee', 'barbe-fourchue', 'barbe-en-cascade'].map(dessinDe), portees = (svg: string) => barbes.filter((d) => svg.includes(d));
+      const nain = (...plus: Element[]) => figurine({ ...humain([tete('nain'), ...plus]), id: 'grim' }, 'heros');
+      expect(nain(coiffure('crete'))).toContain(dessinDe('crete'));
+      expect(portees(nain(coiffure('crete'))), 'une barbe avec sa crête').toHaveLength(1);
+      expect(nain(coiffure('barbe-longue'))).toContain(dessinDe('barbe-longue'));
+      expect(portees(nain(coiffure('barbe-longue'))), 'la barbe de sa tenue, seule').toEqual([]);
+      expect(portees(figurine({ ...humain([tete('nain')], { sex: 'F' }), id: 'grim' }, 'heros'))).toEqual([]);
+      expect(portees(figurine({ ...humain([tete('humain')]), id: 'grim' }, 'heros'))).toEqual([]);
     });
 
     it('une coiffure rase ôte la couleur des cheveux de la tête, et d’elle seule', () => {

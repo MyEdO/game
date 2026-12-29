@@ -6,6 +6,7 @@
  * sur sa case par la planche avant/après (`hotes/pions/avantApres.ts`, #6428).
  */
 import { arena, catalogueDu, ficheDEntite, niveauxProlonges, premierNiveau, sourceDeLaGraine, type Catalogue, type SceneEntity } from '../noyau';
+import { tenueDeLaCarriere } from '../data/schemas/catalogue/garde-robe';
 import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { carriereOuverteA } from '../data/schemas/catalogue/carrieresAleatoires';
 import { apparenceDuCombattant, terrainDeLaScene, type TerrainEnVue } from './projection';
@@ -34,8 +35,8 @@ export interface SectionDeLaGalerie {
 const SEXES = [['M', 'homme'], ['F', 'femme']] as const;
 
 /** Le pion de l'entité de scène `ent`, un personnage sans case. */
-const pion = (id: string, libelle: string, ent: Omit<SceneEntity, 'id' | 'kind' | 'pos'>, cat: Catalogue): PionDeLaGalerie =>
-  ({ id, libelle, apparence: apparenceDuCombattant(ficheDEntite({ id: `galerie-${id}`, kind: 'personnage', pos: { x: 0, y: 0 }, ...ent }, () => undefined, sourceDeLaGraine, undefined, cat), cat) });
+const pion = (id: string, libelle: string, ent: Omit<SceneEntity, 'id' | 'kind' | 'pos'>, cat: Catalogue, auPoing = true): PionDeLaGalerie =>
+  ({ id, libelle, apparence: apparenceDuCombattant(ficheDEntite({ id: `galerie-${id}`, kind: 'personnage', pos: { x: 0, y: 0 }, ...ent }, () => undefined, sourceDeLaGraine, undefined, cat), cat, auPoing) });
 
 /** `entrees` groupées par la clé que `cle` leur donne, dans l'ordre de leur première apparition. */
 function grouper<T>(entrees: readonly T[], cle: (e: T) => string): [string, T[]][] {
@@ -48,6 +49,9 @@ function grouper<T>(entrees: readonly T[], cle: (e: T) => string): [string, T[]]
  *  sa dotation, puis le second set (`ensureDefaultLoadout`), rangé : le `pistolet-ogre` à son rangement `dos` et le
  *  `pistolet` à son rangement `ceinture_d`. */
 const ARMES_DU_SOLDAT = { 'arme-simple': true, 'pistolet-ogre': true, pistolet: true } as const;
+
+/** L'arme simple que l'arme du métier d'une tenue (`arme`) habille. */
+const ARME_DU_METIER = { 'arme-simple': true } as const;
 
 /** Chaque race de rendu, en homme et en femme : un statbloc nu sous l'espèce de la race ; puis en homme, en `soldat` au
  *  Niveau 1 sur la créature `humain`, sa dotation comprise, avec les armes de `ARMES_DU_SOLDAT` et le Talent qui les
@@ -63,19 +67,26 @@ function races(cat: Catalogue): SectionDeLaGalerie {
   return { id: 'races', titre: 'Races de rendu', camp: 'heros', groupes: [{ titre: 'Sans carrière', pions: sansCarriere }, { titre: 'En soldat', pions: enSoldat }] };
 }
 
-/** Le peuple qui joue la carrière `id` au pion de la galerie : la première espèce qui la prend (`carriereOuverteA`), l'humain
+/** Le peuple qui seul prend la carrière `id` : une de ses `races` ou l'espèce à qui elle est ouverte (`carriereOuverteA`), l'humain
  *  avant toutes, et l'humain sans aucune. */
 function peupleDe(id: string, cat: Catalogue): string {
   const carriere = entreeDe('careers', id, cat);
-  const races = carriere ? collectionDuCatalogue('species', cat).filter((sp) => carriereOuverteA(carriere, sp, cat)).map((sp) => sp.refChar.id) : [];
-  return races.find((race) => race !== 'humain' && !races.includes('humain') && entreeDe('planDeBestiaire', race, cat)) ?? 'humain';
+  if (!carriere) return 'humain';
+  const ouvertes = collectionDuCatalogue('species', cat).filter((sp) => carriereOuverteA(carriere, sp, cat)).map((sp) => sp.refChar.id);
+  const races: readonly string[] = ouvertes.length ? ouvertes : carriere.races ?? [];
+  return races.includes('humain') ? 'humain' : races.find((race) => entreeDe('planDeBestiaire', race, cat)) ?? 'humain';
 }
 
 /** Même modèle de carrière pour la galerie et les figurants anonymes des décors : son premier Niveau, après chaque carrière
- *  qu'elle prolonge (`niveauxProlonges`), sous son peuple (`peupleDe`). */
+ *  qu'elle prolonge (`niveauxProlonges`), sous le peuple, le sexe et les couleurs du `porteur` de sa tenue, sinon sous son peuple
+ *  (`peupleDe`) ; l'arme de son métier au poing, ou ses armes rangées sans elle. */
 export function pionDeCarriere(id: string, cat: Catalogue = catalogueDu({})) {
   const carrieres = { ...Object.fromEntries(niveauxProlonges({}, id, cat).map((l) => [l.carriere.id, l.niveau])), [id]: premierNiveau(id, cat)?.niveau ?? 1 };
-  return pion(id, entreeDe('careers', id, cat)?.label ?? id, { creature: { id: 'humain' }, appearance: { species: peupleDe(id, cat) }, carrieres }, cat);
+  const tenue = tenueDeLaCarriere(id, undefined, cat);
+  return pion(id, entreeDe('careers', id, cat)?.label ?? id, {
+    creature: { id: 'humain' }, appearance: { species: peupleDe(id, cat), ...tenue?.porteur }, carrieres,
+    ...(tenue?.arme ? { inventaire: ARME_DU_METIER } : {}),
+  }, cat, tenue?.arme !== undefined);
 }
 
 /** Chaque carrière, à son premier Niveau, groupée par classe. */

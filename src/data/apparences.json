@@ -470,6 +470,14 @@
     "maniement": "parade"
   },
   {
+    "id": "marteau_de_sigmar",
+    "type": "apparences",
+    "label": "Marteau de Sigmar",
+    "shape": {
+      "id": "marteau_guerre"
+    }
+  },
+  {
     "id": "marteau_guerre",
     "type": "apparences",
     "label": "Marteau de guerre",
@@ -910,6 +918,46 @@
     "id": "baton_a_la_faux",
     "type": "apparences",
     "label": "Bâton à la faux",
+    "shape": {
+      "id": "baton"
+    }
+  },
+  {
+    "id": "ecouvillon",
+    "type": "apparences",
+    "label": "Écouvillon",
+    "shape": {
+      "id": "lance"
+    }
+  },
+  {
+    "id": "boutefeu",
+    "type": "apparences",
+    "label": "Boutefeu",
+    "shape": {
+      "id": "lance"
+    }
+  },
+  {
+    "id": "baton_au_corbeau",
+    "type": "apparences",
+    "label": "Bâton au corbeau",
+    "shape": {
+      "id": "baton"
+    }
+  },
+  {
+    "id": "baton_au_bucrane",
+    "type": "apparences",
+    "label": "Bâton au bucrane",
+    "shape": {
+      "id": "baton"
+    }
+  },
+  {
+    "id": "baton_au_serpent",
+    "type": "apparences",
+    "label": "Bâton au serpent",
     "shape": {
       "id": "baton"
     }

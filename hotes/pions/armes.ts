@@ -92,7 +92,14 @@ function ferDeHache(d: Dessin, y: number): string {
     : p('M-2,-3.4L-4.8,-3V2.8L-2,3.2Z', sombre) + trait('M4.6,-2.4Q7.4,-3 8.6,-4.6M4.6,2Q7,2.4 8.2,4', clair, 0.6)}</g>`;
 }
 
+/** Le marteau du culte de Sigmar : une masse évasée cerclée d'or, la comète à deux queues en son milieu. LDB 53 l.71 */
+const marteauDeSigmar = (): string => hampe(12, -33) + liens(1.6, CUIR, 9.4, 6.4, 3.4) + p('M-2.8,-17.6H2.8L2.2,-14.8H-2.2Z', BRONZE)
+  + p('M-11.4,-31.2L-4.6,-29.8H4.6L11.4,-31.2V-18.2L4.6,-19.6H-4.6L-11.4,-18.2Z', METAUX.ordinaire.clair) + dedans('M-11,-22.4L-4.6,-22.8H4.6L11,-22.4V-18.8L4.6,-20.2H-4.6L-11,-18.8Z', METAUX.ordinaire.sombre)
+  + [-1, 1].map((k) => p(`M${k * 12.2},-31.6L${k * 9.8},-31.1V-18.3L${k * 12.2},-17.8Z`, BRONZE)).join('')
+  + p('M-3.8,-30.8H3.8V-18.6H-3.8Z', BRONZE) + trait('M0,-24.4L-2.2,-19.8M0,-24.4L2.2,-19.8', '#fff0b8', 1) + p('M0,-29.4L2.4,-25.8L0,-22.2L-2.4,-25.8Z', '#fff0b8', `stroke="${ENCRE}" stroke-width=".6"`);
+
 function marteau(d: Dessin): string {
+  if (d.modele === 'marteau_de_sigmar') return marteauDeSigmar();
   const { clair, sombre } = METAUX[d.facture ?? 'ordinaire'];
   if (d.mains === 1) {
     const tete = 'M-7.4,-31L-6.4,-32H4.6L5.6,-31V-23.6L4.6,-22.6H-6.4L-7.4,-23.6Z';
@@ -130,6 +137,9 @@ const OUTILS_A_HAMPE: Readonly<Partial<Record<string, (d: Dessin) => string>>> =
   fourche: () => hampe(40, -40, 1.8) + ['M0,-38V-61', 'M0,-40C-5,-40 -6.4,-43 -6.4,-47V-60', 'M0,-40C5,-40 6.4,-43 6.4,-47V-60'].map((x) => cerne(x, FER, 1.4)).join('') + liens(1.5, FER, -38, -35.6),
   trident: () => hampe(40, -40) + cerne('M0,-39V-55M0,-42C-6.4,-42 -7,-46 -7,-52M0,-42C6.4,-42 7,-46 7,-52', BRONZE, 1.7) + [-7, 0, 7].map((x) => p(`M${x - 2.2},${x ? -51 : -54}L${x},${x ? -59 : -64}L${x + 2.2},${x ? -51 : -54}Z`, METAUX.ordinaire.clair)).join('') + liens(1.6, BRONZE, -39, -36.6),
   pelle: () => hampe(40, -38) + p('M-6,-40Q0,-37 6,-40L6.6,-54Q4,-61 0,-63Q-4,-61 -6.6,-54Z', METAUX.ordinaire.sombre) + dedans('M-6,-40Q-3.4,-38.6 -1.6,-38.6L-1.6,-61.8Q-4.6,-60 -6.6,-54Z', METAUX.ordinaire.clair) + trait('M0,-39V-52', ENCRE, 1) + trait('M2,-58l2,-2M3.4,-46l1.4,3', '#7d5a36', 1.3) + cerne('M0,-36V-42', FER, 2.4),
+  gaffe: (d) => hampe(40, -46) + cerne('M0,-44V-52', FER, 1.8) + lame(d, 'M-1.4,-50L0,-65L1.8,-50Z', 'M0,-50V-65L1.8,-50Z') + trait('M1,-51C8,-51 10,-57 6,-61.4', ENCRE, 3) + trait('M1,-51C8,-51 10,-57 6,-61.4', METAUX.ordinaire.clair, 1.6) + liens(1.8, FER, -45, -42.6),
+  boutefeu: () => hampe(40, -44) + cerne('M0,-43V-62', FER, 1.4) + p('M-1.7,-58L0,-68L1.7,-58Z', METAUX.ordinaire.clair) + cerne('M0,-50C-9,-50 -9,-56 -5,-60M0,-50C9,-50 9,-56 5,-60', FER, 1.4) + trait('M5,-60C7,-63 4,-65 6,-68', CORDE, 1.3) + rond(5.8, -68.4, 1.4, '#ff8a3a', C) + trait('M7,-71C9,-74 5,-76 7,-80', '#e8e4da', 0.8) + liens(1.6, BRONZE, -42, -39.6),
+  ecouvillon: () => hampe(40, -34, 2) + [-38, -46, -54].map((y) => p(`M-3,${y + 5}L-6.6,${y + 3.4}L-5,${y + 1.4}L-7.6,${y - 0.6}L-4.6,${y - 1.6}L-4.6,${y - 4}L-1,${y - 3}L1,${y - 4.6}L3,${y - 2.8}L6.4,${y - 3.2}L5.2,${y - 0.4}L7.8,${y + 1.4}L5,${y + 2.6}L5.4,${y + 5}L1.6,${y + 4}Z`, '#b08a4e')).join('') + trait('M-2.6,-39L1,-37M-1,-48L3,-46M-2,-56L1.4,-54.6', '#6e4f2a', 0.8) + liens(1.8, FER, -31, -28.4),
   harpon: (d) => hampe(40, -40) + cerne('M0,-39V-54', FER, 1.4) + lame(d, 'M0,-66L4.6,-55L1.4,-56.4L1.4,-53H-1.4L-1.4,-56.4L-4.6,-55Z', 'M0,-66L4.6,-55L1.4,-56.4L0,-53Z') + liens(1.8, CORDE, -38, -35.6, -33.2) + trait('M1.6,-34C8,-28 2,-18 6,-10', ENCRE, 2) + trait('M1.6,-34C8,-28 2,-18 6,-10', CORDE, 1.1),
 };
 
@@ -155,7 +165,8 @@ const lueur = (y: number, r: number, c: string) => rond(0, y, r, c, 'opacity=".1
 /** Les bâtons des Vents de magie et des cultes. */
 const BATONS: Readonly<Partial<Record<string, string>>> = {
   baton_a_l_aigle: cerne('M0,40V-42', '#c39a35', 2.4) + trait('M-.7,38V-40', '#f1d67c', 0.7) + rond(0, -36, 4.4, '#6fa544', C) + rond(-1.4, -37.4, 1.3, '#cfe9a0') + liens(2.2, '#8a6a26', -41, -31, 6, -8)
-    + p('M-2,-44C-10,-46 -16,-52 -18,-60C-12,-57 -8,-56 -3,-56C-2.6,-60 0,-62.4 3.4,-61.4L7,-58.8L3.6,-57.6C3.8,-54 3,-48 2,-44Z', '#e0bb4c') + trait('M-15,-56.4L-4,-50M-12,-52L-3.4,-47', '#8a6a26', 0.8) + rond(2, -59.2, 0.7, ENCRE),
+    + p('M-1.6,-46C-8,-46 -14,-52 -17,-66L-12.6,-62L-12.4,-68L-8.6,-62.6L-7,-67L-4.4,-58L-1.6,-54Z', '#e0bb4c') + p('M1.6,-46C8,-46 14,-52 17,-66L12.6,-62L12.4,-68L8.6,-62.6L7,-67L4.4,-58L1.6,-54Z', '#b98f30') + trait('M-14,-60L-6,-50M-10,-61L-4,-52M14,-60L6,-50M10,-61L4,-52', '#7a5a1e', 0.7)
+    + p('M-3,-42L-4,-50Q-3.4,-57 -1.6,-59.4Q0,-62.4 2.6,-61L5.6,-58.4L2.6,-57.6Q4,-53 3,-42L0,-39.6Z', '#e0bb4c') + p('M2.6,-61L5.6,-58.4L2.6,-57.6Z', '#8a6a26', '') + rond(1.2, -59.4, 0.7, ENCRE) + trait('M-1.6,-50L0,-48.6L1.6,-50M-1.4,-46L0,-44.6L1.4,-46', '#8a6a26', 0.6),
   baton_a_l_astre: cerne('M0,40V-44', '#cfd6dc', 2.2) + trait('M-.7,38V-42', '#ffffff', 0.6) + liens(2, '#c9a14a', -42, -30, 4, -6) + cerne('M-6,-36Q-7,-44 0,-44Q7,-44 6,-36', '#c9a14a', 1.4) + lueur(-54, 12, '#7fd0ff')
     + p([0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = i * Math.PI / 4, b = a + Math.PI / 8, r = i % 2 ? 9 : 11.4; return `${i ? 'L' : 'M'}${(r * Math.sin(a)).toFixed(1)},${(-54 - r * Math.cos(a)).toFixed(1)}L${(5.4 * Math.sin(b)).toFixed(1)},${(-54 - 5.4 * Math.cos(b)).toFixed(1)}`; }).join('') + 'Z', '#e0bb4c') + rond(0, -54, 3.8, '#4a9ee0', C) + rond(-1.2, -55.2, 1.1, '#e4f5ff'),
   baton_de_flammes: cerne('M0,40V-44', '#4a2320', 2.4) + liens(2, '#c9a14a', -42, -38, 4, -6) + p('M-6,-45H6L4.4,-39.6H-4.4Z', '#c9a14a') + lueur(-54, 13, '#ff8a3a') + p('M-5.6,-45C-10,-52 -5.6,-55 -5.4,-62C-1.6,-58.6 -.8,-60 0,-68C5.4,-61 4.6,-58.6 5.6,-57.6C6.6,-58.8 6.8,-60 6.6,-61.4C10.6,-55 9,-49 5.6,-45Z', '#ee7a22') + dedans('M-3.4,-45.6C-6,-51 -2,-54 -1,-58.6C3,-54 5.4,-50 3,-45.6Z', '#ffdc6a'),
@@ -165,8 +176,16 @@ const BATONS: Readonly<Partial<Record<string, string>>> = {
   baton_aux_bois: cerne('M0,40L.6,18L-.4,-6L.4,-40', '#5b3d24', 2.6) + cerne('M0,-40C-9,-42 -12,-50 -10,-60M-9.6,-49L-15,-54M-10.6,-55L-6,-60M0,-40C9,-42 12,-50 10,-60M9.6,-49L15,-54M10.6,-55L6,-60', OS, 1.5) + p('M-4,-46Q0,-50 4,-46L2.4,-37.4L0,-34.6L-2.4,-37.4Z', OS) + rond(-1.6, -43.6, 1, ENCRE) + rond(1.6, -43.6, 1, ENCRE)
     + cerne('M1.6,-33C6,-30 4,-24 6.4,-20', CUIR, 0.7) + p('M4.8,-20L7.4,-20.6L9,-12L6,-14Z', '#a7473a') + liens(1.7, CUIR, 3, 0, -3, -30, -27),
   baton_ombreux: cerne('M0,40V-46', '#3c424c', 2.2) + trait('M-.7,38V-44', '#7a8494', 0.6) + lueur(-54, 12, '#9aa7bd') + cerne('M0,-45C-9,-46 -10,-60 1,-63C-3,-58 -2.6,-51.6 5,-50.4C3.4,-47.4 1.8,-46 0,-45Z', '#aeb8c6', 0.6) + rond(1.6, -56, 1.7, '#dfe7f2', C) + liens(1.7, CUIR, 3, 0, -3),
+  baton_au_serpent: cerne('M0,40V-44', '#5a8fa8', 2.2) + trait('M-2.6,34Q3.6,30 2.6,24Q-3.6,20 -2.6,14Q3.6,10 2.6,4M-2.4,-14Q3.6,-18 2.6,-24Q-3.6,-28 -2.6,-34Q3.6,-38 2.4,-44', ENCRE, 3.4) + trait('M-2.6,34Q3.6,30 2.6,24Q-3.6,20 -2.6,14Q3.6,10 2.6,4M-2.4,-14Q3.6,-18 2.6,-24Q-3.6,-28 -2.6,-34Q3.6,-38 2.4,-44', '#d9b64e', 2)
+    + cerne('M2.4,-43C-4,-48 -6,-56 0,-60', '#d9b64e', 2.6) + p('M-3,-58C-3,-64 5,-66 11,-61.6L9.6,-59.6L4,-59L9,-57.6L6.4,-55.4Q0,-54.4 -3,-58Z', '#d9b64e') + rond(3.2, -61.2, 0.9, '#a02c26', C) + trait('M10.4,-60.4L14,-60.8M14,-60.8L15.6,-62M14,-60.8L15.6,-59.6', '#a02c26', 0.6),
+  baton_au_bucrane: cerne('M0,40L.6,18L-.6,-4L.4,-40', '#4a3524', 2.5) + cerne('M-4,-55C-12,-54 -17,-59 -16,-68M4,-55C12,-54 17,-59 16,-68', OS, 2.4) + p('M-5.4,-57Q0,-60.4 5.4,-57L4,-50L2.6,-40.6Q0,-38.6 -2.6,-40.6L-4,-50Z', OS) + dedans('M1.6,-58.8L5.4,-57L4,-50L2.6,-40.6L1,-39.8Z', '#b7ab8b') + rond(-2.4, -53, 1.4, ENCRE) + rond(2.4, -53, 1.4, ENCRE) + trait('M-.9,-43.4V-45M.9,-43.4V-45', ENCRE, 0.8)
+    + p('M2,-37C6,-34 6.4,-28 5,-21C2.6,-26 1.6,-31 2,-37ZM-1.6,-36C-5,-32 -5.4,-27 -4,-20C-2,-25 -1.2,-30 -1.6,-36Z', '#3c424c') + liens(1.9, CUIR, -38, -35.4),
+  baton_au_corbeau: cerne('M0,40V-48', '#4a4038', 2.3) + p('M-3,-47C-7,-49 -8,-55 -4,-58.6C-1,-61.6 4,-60.6 5.4,-57.4L14,-53.6L5.4,-53.4C4.6,-50 2,-47.4 -.6,-47Z', '#2f343c') + trait('M5.4,-55.4L12,-53.8', '#8d95a2', 0.6) + rond(1.8, -56.4, 0.9, '#d9b64e', C) + p('M-3.4,-49C-10,-49 -15,-54 -19,-63C-12,-60 -6,-60 -3.4,-56Z', '#2f343c') + trait('M-15,-58.6L-5,-51.4M-10.6,-58L-4,-53', '#6a7280', 0.7) + liens(2, '#8d95a2', -46, -43.4),
   baton_a_la_faux: cerne('M0,40L.6,20L-.6,0L.4,-24L0,-54', '#3b2f2a', 2.4) + LAME_DE_FAUX({}) + trait('M-3,-46H3M-2.6,-42.6H2.6', ENCRE, 2.4) + trait('M-3,-46H3M-2.6,-42.6H2.6', OS, 1.2) + liens(1.7, '#6a3f8a', -50, 4, 1, -2),
 };
+
+/** Un bâton de sorcier : il se tient d'une main, dressé à son côté. */
+export const estUnBatonDArcane = (modele: string | undefined): boolean => modele !== undefined && (modele in BATONS || modele === 'baton_au_crane' || modele === 'baton_du_chaos');
 
 /** Le bâton : noueux, sa pierre au creux de la crosse ; au crâne d'un nécromancien ; à l'étoile du Chaos. */
 function baton({ modele, accent = '#ffc861' }: Dessin): string {
