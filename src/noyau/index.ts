@@ -8,15 +8,8 @@ export type { InitialisationDuRecrute } from './creation/engagement';
  * (`murs/reexportation`, `scripts/guards/lib/couchesLint.mjs`).
  */
 export * from './vocabulaireDesModeles';
-export {
-  creerPartie,
-  type Partie,
-  type Intention,
-  type EntreesDeLaPartie,
-  type ResultatDeLAppel,
-  type Evenement,
-  type LigneDuJournal,
-} from './partie';
+export { creerPartie, type Partie, type Intention, type EntreesDeLaPartie } from './partie';
+export type { ResultatDeLAppel, Evenement, LigneDuJournal } from './partie/appels';
 export { EVT, type ChargeDAttaque, type TestJete } from './bus';
 export { lancementDuProjet, type EntreeEnScene, type LancementDeScenario } from './lancementDeScenario';
 export { campagneDuJeu, campagneDuPaquet, campagneEnPartie, paquetDisqueDuJeu, paquetDuJeu, type BuiltinCampaign } from './campagneLivree';

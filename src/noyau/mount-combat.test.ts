@@ -6,7 +6,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { chargeDmgProxy, mountedAttackMods, mountedDodgeMods, mountMovement, mountUp, sourcesDeMonture } from './mount';
-import { optionsDeLaFrappe } from './monde/ai';
+import { optionsDeLaFrappe } from './monde/ai/frappe';
 import { expectedDamage } from './monde/aiSpellValue';
 import { combatOrder } from './combatSetup';
 import type { BattleState } from './etat';

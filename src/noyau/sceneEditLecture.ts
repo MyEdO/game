@@ -160,7 +160,7 @@ import {
   type Region,
   type WorldMap,
 } from './worldMap';
-import type { Warning } from './validateScene';
+import type { Warning } from './validateScene/avis';
 import { emptyStatblock, ficheDeHerosDuPretire } from '../data/schemas/catalogue/valeursNeuves';
 import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { partDeLaFiche, type FicheDeHerosEcrite } from '../data/schemas/grammaire/ficheDeHeros';

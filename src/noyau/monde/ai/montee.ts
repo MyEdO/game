@@ -1,0 +1,200 @@
+/** Les étapes de la décision, chacune bâtie sur la précédente. */
+import { apercoit } from '../../../engine/perception';
+import { campOf, effectivelyHostile } from '../../../engine/relations';
+import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
+import { Combatant, Weapon } from '../../../engine/types';
+import { echelleDe, sceneMetresPerTile } from '../../../geometry/grid';
+import { bordQuiSepare } from '../shipPostes';
+import { porteeFiltree, reachable, flyReachable, cheminsDepuis, tileKey, tileFromKey } from '../path';
+import { distanceEntre } from '../../../engine/grid';
+import { attackGeomOfList, combatGeomOfList, meleeWeaponInRangeList, sourcesDeMonture } from '../../mount';
+import { cibleDegagee, makeLosMemo, pointDeVueDe, trajetDroit } from '../lineOfSight';
+import { canFireWhileEngaged } from '../../../engine/combat';
+import { porteeDeTir } from '../../../engine/items/munitions';
+import { weaponLoaded } from '../../../engine/weaponLoad';
+import { seLargue } from '../../../engine/weaponGroup';
+import { structureImmune } from '../../../engine/structures';
+import { doctrineDe, pickDoctrine } from '../aiDoctrine';
+import { spellIsOffensive } from '../../../engine/polariteDesOps';
+import { findTrappingById } from '../../../data';
+import { isActionLocked, isOutOfAction } from '../../../engine/conditions';
+import { isEngagedWith, meleeReachTiles } from '../../../engine/engagement';
+import { traitCapability } from '../../../engine/traits/dispatch';
+import { ciblesAPulsion, isFrenzied } from '../../../engine/psychology';
+import { prayerForActionBy } from '../../../engine/magic';
+import { zoneTraversee } from '../zones';
+import { type EnemyTurnInput, nouveauMemoDeLaDecision, aUnSortOffensif, gardeSaDistance } from './contrat';
+import type { Situation, Tour, Arsenal, AssautDeStructure, Viviers, Marche, Moyens, Choix } from './etapes';
+import { adversairesDe, combattantsDeLaDecision, pousseeVersStructure } from './frappe';
+import { percu, threatOf, inMelee, visible, aPorteeDeTir, fpDist, engage, valeurDuBut, permise, evaluationDe } from './lecture';
+import type { Candidate } from './candidats';
+import { frenzyPick } from './valeurs';
+
+/** Le tour de l'entrée `input`, et ceux qu'il y perçoit. */
+export function situationDe(input: EnemyTurnInput): Situation {
+  const cat = input.catalogue ?? catalogueDuProcessus();
+  const { enemy, scene, voile, flying, facing, env: envDeMarche, meleeDeStructure } = input;
+  const squad = input.squad ?? [];
+  const adversaires = adversairesDe(input);
+  const combattants = combattantsDeLaDecision(input);
+  const { poids: Weff, retreatBelow } = doctrineDe(pickDoctrine(enemy, squad, input.heroes, cat), cat);
+  const tour: Tour = {
+    input, cat, enemy, scene, voile, flying, facing, envDeMarche, squad, adversaires, combattants, Weff, retreatBelow, meleeDeStructure,
+    resolveTrapping: input.resolveTrapping ?? findTrappingById,
+    movement: input.holdsFormation ? 0 : input.movement,
+    spells: input.spells ?? [], // absent (tests purs / fixtures sans sort) → aucun candidat de sort
+    corps: attackGeomOfList([...combattants], enemy, null),
+    los: input.losMemo ?? makeLosMemo(scene, voile, cat),
+    memo: input.memoDeLaDecision ?? nouveauMemoDeLaDecision(),
+    structuresDeMelee: meleeDeStructure?.cibles ?? input.structures ?? [],
+  };
+  const heroes = input.perceived ? adversaires.filter((h) => h.pos && (percu(tour, h) || h.id === input.cibleImposee?.id || isEngagedWith(enemy, h, input.catalogue))) : adversaires;
+  return { ...tour, heroes, menaceEnJeu: Weff.threat * Math.max(0, ...heroes.map((h) => threatOf(tour, h))) };
+}
+export function arsenalDe(ia: Situation): Arsenal {
+  const { input, enemy, scene, cat } = ia;
+  const pos = enemy.pos!;
+  // Possède-t-il un sort OFFENSIF jouable (data-driven : Projectile ou op de dégât/contrôle hostile) ? Si
+  // oui, il LANCE plutôt que de tirer (parité avec l'ancien `offensiveSpell == null` du gate de tir).
+  const hasAnyOffensiveSpell = aUnSortOffensif(ia.spells, input.catalogue);
+  // #537 : `banRanged` (duel judiciaire, NADJ 06 l.181) ne vise QUE les armes, jamais les sorts offensifs.
+  const hasRanged = !hasAnyOffensiveSpell && !input.banRanged && enemy.weapons.some((w) => w.type === 'distance');
+  const armesDeTir = hasRanged ? enemy.weapons.filter((w) => w.type === 'distance' && !seLargue(w, cat)) : [];
+  const armesPretes = armesDeTir.filter((w) => weaponLoaded(enemy, w));
+  return {
+    ...ia, pos, hasRanged, armesDeTir, armesPretes,
+    priereImposee: prayerForActionBy(enemy) !== null,
+    frenzied: isFrenzied(enemy) || !!input.cibleImposee,
+    mpt: sceneMetresPerTile(scene),
+    mr: meleeReachTiles(enemy.weapons, echelleDe(scene)),
+    regard: pointDeVueDe(enemy, pos),
+    hasMeleeWeapon: enemy.weapons.some((w) => w.type === 'melee'),
+    reloadNeeded: armesDeTir.length > 0 && armesPretes.length === 0,
+    armesAPortee: enemy.weapons.filter((w) => w.type === 'distance' && (porteeDeTir(ia.resolveTrapping, enemy, w, cat) ?? 0) > 0),
+  };
+}
+/** La plus longue portée des sorts offensifs que l'acteur lance sur autrui ; `null` : l'un d'eux n'a pas de portée chiffrée. */
+function porteeDesSortsOffensifs(ia: Tour): number | null {
+  let portee = 0;
+  for (const sp of ia.spells) {
+    if (sp.pose || sp.shape === 'self' || sp.landProb(null) <= 0 || !spellIsOffensive(sp.data, ia.input.catalogue)) continue;
+    if (sp.range == null) return null;
+    portee = Math.max(portee, sp.range);
+  }
+  return portee;
+}
+/** Les structures que l'acteur attaque, pousse à bout ou rejoint. Au contact d'une structure qu'il abîme, l'assaillant la
+ *  frappe, son Action prise il l'attend : il n'en gagne pas une autre. */
+function assautsDesStructures(ia: Arsenal): AssautDeStructure[] {
+  if (ia.frenzied) return [];
+  const { input, enemy, scene, cat, meleeDeStructure } = ia;
+  const posteUid = enemy.mannedPoste?.item.uid;
+  const combattants = meleeDeStructure?.combattants ?? [];
+  const mesures = ia.structuresDeMelee.filter((cible) => cible.pos).map((cible) => {
+    const armes = (meleeDeStructure?.profils(cible) ?? enemy.weapons)
+      .filter((arme) => arme.type === 'melee' && !structureImmune(arme, cible, cat));
+    const armeServie = posteUid ? armes.find((arme) => arme.uid === posteUid) : undefined;
+    const auContact = (liste: Weapon[]) => meleeWeaponInRangeList(scene, combattants, enemy, cible, liste, cat);
+    const enPortee = (liste: Weapon[]) => (!ia.priereImposee && !input.sansAction ? auContact(liste) : undefined);
+    const parLaPiece = armeServie && enPortee([armeServie]);
+    const poussee = meleeDeStructure?.poussee;
+    const vers = !parLaPiece && armeServie && poussee && input.movement > 0
+      ? pousseeVersStructure(scene, enemy, combatGeomOfList(combattants, cible), armeServie, poussee, cat) : null;
+    // Sa pièce avant son arme : au contact, le chef frappe avec elle ; hors de portée, il la pousse d'abord. MyEdO/game#7632
+    const attaque = parLaPiece ?? (vers ? undefined : enPortee(armes));
+    return {
+      tenue: !vers && !!auContact(armes),
+      assaut: {
+        cible, attaque,
+        approche: meleeDeStructure?.laisseLaPlace ? undefined : armes.find((arme) => !posteUid || arme.uid !== posteUid),
+        poussee: vers && armeServie ? { to: vers.to, arme: armeServie } : null,
+      },
+    };
+  });
+  const auContactDeLUne = mesures.some(({ tenue }) => tenue);
+  return mesures.map(({ assaut }) => (auContactDeLUne ? { ...assaut, approche: undefined } : assaut));
+}
+function viviersDe(ia: Arsenal): Viviers {
+  const { input, enemy, scene, cat, heroes, frenzied, armesDeTir } = ia;
+  const adjacentFoes = heroes.filter((h) => inMelee(ia, h) && !bordQuiSepare(input.combatants ?? heroes, enemy, h, cat)); // EW 19 l.11-15
+  const shootableHeroes = heroes.filter((h) => visible(ia, h));
+  const shootPool = shootableHeroes.filter((h) => aPorteeDeTir(ia, fpDist(ia, h), h));
+  const armesTirables = engage(ia) ? ia.armesPretes.filter((w) => canFireWhileEngaged(w, cat)) : ia.armesPretes;
+  const tirPossible = armesTirables.length > 0 && !(adjacentFoes.length > 0 && ia.hasMeleeWeapon);
+  const shootableStructures = !frenzied && armesDeTir.length > 0
+    ? (input.structures ?? []).filter((st) => st.pos
+      && cibleDegagee(scene, ia.regard, st, ia.los.clear, cat)
+      && armesDeTir.some((w) => !structureImmune(w, st, cat))
+      && aPorteeDeTir(ia, fpDist(ia, st), st))
+    : [];
+  return {
+    ...ia, adjacentFoes, shootableHeroes, shootPool, armesTirables, tirPossible, shootableStructures,
+    castRange: porteeDesSortsOffensifs(ia),
+    canShoot: !frenzied && tirPossible && shootPool.length > 0,
+    attaquesDeStructure: assautsDesStructures(ia),
+  };
+}
+/** Le chemin de l'acteur jusqu'à une case traverse-t-il l'une des `portes` magiques ? */
+function cheminEmporte(ia: Viviers, portes: Marche['portesOuvertes']): (k: string) => boolean {
+  const chemins = ia.flying ? null : cheminsDepuis(ia.scene, ia.pos, ia.envDeMarche, ia.cat);
+  return (k) => {
+    const chemin = chemins ? chemins.vers(tileFromKey(k)) ?? [] : trajetDroit(ia.scene, ia.pos, tileFromKey(k));
+    return portes.some(({ entree }) => zoneTraversee(entree, ia.enemy, chemin, ia.scene, ia.cat));
+  };
+}
+function marcheDe(ia: Viviers): Marche {
+  const { input, enemy, pos, movement } = ia;
+  const portee = movement > 0 && input.zonePosee ? input.zonePosee : (ia.flying ? flyReachable : reachable)(ia.scene, pos, movement, ia.envDeMarche, input.catalogue);
+  const hereKey = tileKey(pos.x, pos.y, pos.z ?? 0);
+  const { deplacementRetenu, portes = [] } = input;
+  const portesOuvertes = portes.filter(({ dedans }) => !dedans);
+  const emporte = portesOuvertes.length ? cheminEmporte(ia, portesOuvertes) : null;
+  return {
+    ...ia, hereKey, portee, portes, portesOuvertes,
+    reach: deplacementRetenu || emporte ? porteeFiltree(portee, (k) => k === hereKey || (!deplacementRetenu?.(tileFromKey(k)) && !emporte?.(k))) : portee,
+    isShooterOrCaster: gardeSaDistance(enemy, ia.spells, input.banRanged, input.catalogue),
+    bestial: traitCapability(enemy.traits, 'bestial', ia.cat),
+    placesDesSiens: new Set<unknown>(ia.squad.flatMap((c) => c.pos ?? [])),
+    heroThreatWeapons: ia.heroes.map((h) => ({
+      h, monture: sourcesDeMonture(ia.combattants, h), melee: h.weapons?.find((w) => w.type === 'melee'), ranged: h.weapons?.find((w) => w.type === 'distance'),
+    })),
+  };
+}
+/** Les cases atteignables qui rapprochent du but, chacune suivie de l'adversaire le plus proche. */
+const marchesVersLeBut = (ia: Marche): Candidate[] => [...ia.reach.keys()].flatMap((k) => {
+  const utility = k === ia.hereKey ? null : valeurDuBut(ia, k);
+  if (utility === null) return [];
+  const to = tileFromKey(k);
+  const ecart = (c: Combatant): number => distanceEntre(echelleDe(ia.scene), to, c.pos!);
+  const proche = ia.adversaires.filter((c) => c.pos).reduce((a, b) => (ecart(b) < ecart(a) ? b : a));
+  return [{ action: { kind: 'deplacement', to, thenTargetId: proche.id, versLeBut: true }, kind: 'deplacement', utility, targetId: proche.id, coord: to }];
+});
+export function moyensDe(arsenal: Arsenal): Moyens {
+  const ia = marcheDe(viviersDe(arsenal));
+  const { input, enemy, cat } = ia;
+  const vaAuBut = !!input.but && ia.adversaires.length > 0 && !ia.frenzied && !isActionLocked(enemy, cat);
+  return {
+    ...ia,
+    tenirLeBut: vaAuBut ? valeurDuBut(ia, ia.hereKey) : null,
+    auBut: input.but?.ramasser && !input.sansAction ? { kind: 'ramassage', ...input.but.ramasser } : { kind: 'fin' },
+    versLeBut: vaAuBut && !engage(ia) ? marchesVersLeBut(ia) : [],
+    hatedCibles: ciblesAPulsion(enemy, cat),
+  };
+}
+export function choixDe(ia: Moyens): Choix {
+  const { input, enemy, cat } = ia;
+  const refEnemy = ia.shootableHeroes.filter((h) => permise(ia, h)).sort((a, b) => threatOf(ia, b) - threatOf(ia, a))[0]
+    ?? ia.heroes.find((h) => permise(ia, h)) ?? null;
+  const reserveAboutie = ia.spells.some((sp) => sp.focusState === 'ready');
+  return {
+    ...ia, refEnemy,
+    candidates: [], fpick: frenzyPick(ia), evaluationDuGeste: evaluationDe(ia, refEnemy),
+    invocations: (input.combatants ?? []).filter((c) => c.summon?.byId === enemy.id && !isOutOfAction(c, cat)),
+    focaliseEnPaix: !reserveAboutie && !(ia.adjacentFoes.length > 0 && (ia.hasMeleeWeapon || ia.canShoot)),
+    auCamp: [enemy, ...ia.squad],
+    tombes: ia.combattants.filter((c) => c.pos && c.id !== enemy.id && !c.outOfRencontre && campOf(c) === campOf(enemy) && isOutOfAction(c, cat)),
+    caches: ia.combattants.filter((c) => enemy.engagedWith?.includes(c.id) && effectivelyHostile(enemy, c) && !isOutOfAction(c, cat) && !apercoit(enemy, c, cat, 'adversaire')),
+    meleeWeapon: enemy.weapons.find((w) => w.type === 'melee') ?? enemy.weapons[0],
+    committingPrep: false, canCast: false, ciblesDUnSort: new Set(),
+  };
+}
