@@ -278,7 +278,7 @@ export function refusDAnnulerLAttaque(s: Jeu, pa: AttaqueDue): RaisonDuRefus | n
   if (pa.dualSecond) return { motif: 'secondCoupImpose' };
   if (pa.suite) return { motif: 'coupEngage' };
   const attaquant = inBattleId(s.battle, pa.attackerId);
-  if (pa.fromCharge && !(pa.chargeUndo && attaquant?.approachMoves)) return { motif: 'chargeEngagee' };
   if (attaquant && campDeNature(attaquant) === 'groupe' && effetAgissant(attaquant, 'allegeance')) return { motif: 'pasLaMain', qui: nomDe(attaquant) };
+  if (pa.fromCharge && !(pa.chargeUndo && attaquant?.approachMoves)) return { motif: 'chargeEngagee' };
   return null;
 }
