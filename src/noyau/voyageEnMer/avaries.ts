@@ -13,7 +13,7 @@ import type { BuiltCascadeStep } from '../stepBrand';
 import { t } from '../../i18n';
 import { activeSeaPrecipitation } from './journal';
 
-/** Pénalité du Test de Force de dégagement d'un ÉCHOUAGE (MDG 13 l.473), dérivée au jet de
+/** Pénalité du Test de Force de dégagement d'un ÉCHOUAGE (MDG 13 l.471), dérivée au jet de
  *  `strandingPenalty` : Encombrement du navire + de sa cargaison. */
 function seaStrandingPenalty(get: Get): ModLine[] {
   const { vessel, catalogue } = get();
@@ -24,7 +24,7 @@ function seaStrandingPenalty(get: Get): ModLine[] {
 }
 
 /** Étape MONO « Dégagement » (Test de Force, #444) d'un Échouage, aux malus `seaStrandingPenalty`. `undefined` = aucun PJ
- *  éligible à la Force. MDG 13 l.471-473 */
+ *  éligible à la Force. MDG 13 l.469-471 */
 export function etapeDeDegagement(get: Get): BuiltCascadeStep | undefined {
   const test = { characteristic: 'force' as const };
   return monoStep({

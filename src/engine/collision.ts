@@ -12,7 +12,7 @@ import { bonus, effectiveChar } from './characteristics';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
-/** Indice de Collision (MDG 13 l.444) = Bonus d'Endurance + Bonus de Blessures restantes. PUR. */
+/** Indice de Collision (MDG 13 l.442) = Bonus d'Endurance + Bonus de Blessures restantes. PUR. */
 export function collisionIndex(hull: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return bonus(effectiveChar(hull, 'endurance', cat)) + bonus(hull.wounds.current);
 }
@@ -58,7 +58,7 @@ function partyDamage(taker: CollisionShip, otherEffIC: number, mTerm: number, ex
 }
 
 /**
- * Résout une collision/éperonnage (MDG 13 l.446-464) entre le `causer` (qui percute) et la `victim`.
+ * Résout une collision/éperonnage (MDG 13 l.444-462) entre le `causer` (qui percute) et la `victim`.
  * La manœuvre des DEUX (DR signé) ajuste l'IC des deux avant le calcul. **Bélier** (MDG 12 l.223, valeurs en
  * DONNÉE) : si le causeur frappe de sa PROUE (`ramProue`, ou collision `frontal`), son Bélier ajoute `ic` à son
  * Indice de Collision (la victime encaisse d'autant) et lui octroie `ap` PA frontaux contre le choc qu'il porte ;

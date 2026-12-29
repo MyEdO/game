@@ -1,7 +1,7 @@
 /**
  * Frapper un véhicule au corps à corps, s'y défendre par les rênes, sauter à bord, le quitter en marche : joué par les
  * gestes du noyau sur les véhicules livrés et sur un second de fixture. EDOC 07 l.284, l.314, l.326-330 ; SWC 05 l.49 ;
- * AA 10 l.96 ; MDG 13 l.612 ; #7491
+ * AA 10 l.96 ; MDG 13 l.610 ; #7491
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';

@@ -689,8 +689,8 @@ describe('applyOps — opérations unitaires', () => {
       expect(c.loadouts![0].main).toBeUndefined();
     });
 
-    // #476 — Poing de fer ogre (ADE II 02 l.738) : capacité `disarmImmune` (`ItemCapabilities`).
-    it("capacité disarmImmune (ADE II 02 l.738) → refuse le désarmement, l'arme reste tenue", () => {
+    // #476 — Poing de fer ogre (ADE II 02 l.735) : capacité `disarmImmune` (`ItemCapabilities`).
+    it("capacité disarmImmune (ADE II 02 l.735) → refuse le désarmement, l'arme reste tenue", () => {
       const c = hero({ items: [{ ...itemFromTrappingById(armeFixee, idsDeTest, undefined, undefined, cat)!, uid: 'w1', equipped: true }] });
       c.loadouts = [{ id: 'l1', main: 'w1' }];
       c.activeLoadoutId = 'l1';
@@ -802,7 +802,7 @@ describe('applyOps — opérations unitaires', () => {
     expect(defauts()).toEqual([]);
   });
 
-  it('reduceToZero : la perte de tous les PB, l’Avantage perdu, À Terre ; aucune ligne (LDB 40 l.79 ; LDB 18 l.15 ; LDB 14 l.219)', () => {
+  it('reduceToZero : la perte de tous les PB, l’Avantage perdu, À Terre ; aucune ligne (LDB 40 l.76 ; LDB 18 l.15 ; LDB 14 l.219)', () => {
     const c = hero({ advantage: elanFixe(3)});
     const journal = applyOps(c, [{ op: 'reduceToZero' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
     expect(journal.map((e) => e.sorte === 'fait' && e.fait)).toEqual([
@@ -824,14 +824,14 @@ describe('applyOps — opérations unitaires', () => {
     ]);
   });
 
-  it('reduceToZero + condition inconscient : Châtiment, un seul Inconscient (LDB 40 l.79)', () => {
+  it('reduceToZero + condition inconscient : Châtiment, un seul Inconscient (LDB 40 l.76)', () => {
     const c = hero({ conditions: [{ id: 'hemorragique', value: 1 }] });
     applyOps(c, [{ op: 'reduceToZero' }, { op: 'condition', id: { id: 'inconscient' } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
     expect(c.wounds.current).toBe(0);
     expect(c.conditions.find((x) => x.id === 'inconscient')?.value).toBe(1);
   });
 
-  it('reduceToZero + condition en-flammes : Tonnerre et foudre (LDB 40 l.84)', () => {
+  it('reduceToZero + condition en-flammes : Tonnerre et foudre (LDB 40 l.81)', () => {
     const c = hero();
     applyOps(c, [{ op: 'reduceToZero' }, { op: 'condition', id: { id: 'en-flammes' }, value: 1 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
     expect(c.wounds.current).toBe(0);
@@ -898,7 +898,7 @@ describe('applyActiveEffect — pose réelle (applyOps charMod) puis effectiveCh
     expect(c.activeEffects!.filter((e) => e.characteristic === 'force').map((e) => e.bonus)).toEqual([20]);
   });
 
-  it('buff de F/E/FM recale les Blessures max (LDB 05 l.1001)', () => {
+  it('buff de F/E/FM recale les Blessures max (LDB 05 l.1000)', () => {
     const c = hero();
     c.wounds = blessuresPosees(c, undefined, undefined, cat);
     expect(c.wounds.max).toBe(14); // 3 + 2×4 + 3
@@ -1031,7 +1031,7 @@ describe("op:'rollTable' — tirage sur table par fourchette (findTableEntry, so
     expect((c.traits ?? []).some((tr) => tr.id === 'nerveux')).toBe(true);
   });
 
-  it('mod : modificateur CONSTANT ajouté au jet (Haute Alchimie « 1d10 + 3 », VDM 03 l.698)', () => {
+  it('mod : modificateur CONSTANT ajouté au jet (Haute Alchimie « 1d10 + 3 », VDM 03 l.696)', () => {
     const c = hero();
     // d10=5, mod=3 → 5+3=8 → rangée 3-8 (condition sonné), PAS la rangée 9 (nerveux).
     const rng: RNG = deFixe(5);
@@ -1084,7 +1084,7 @@ describe("op:'charDamage' — perte PERMANENTE de Caractéristique (jamais sous 
   });
 });
 
-describe('op `gainResource` — EXACTEMENT le fait `reserve` de la variation réelle ; un `amount` négatif retire (VDM 12 l.833)', () => {
+describe('op `gainResource` — EXACTEMENT le fait `reserve` de la variation réelle ; un `amount` négatif retire (VDM 12 l.831)', () => {
   const reserve = (c: Combatant, champ: 'fate' | 'fortune', valeur: number, total: number, duree?: object) =>
     ({ genre: 'reserve', cible: c.id, camp: 'groupe', champ, valeur, total, ...(duree ? { duree } : {}) });
   it('±n, au plancher du compteur, à 0 : la variation réelle, rien quand rien ne bouge', () => {

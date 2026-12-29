@@ -469,7 +469,7 @@ describe('#1426 Q1 — `stopSequence` TRONQUE la séquence au goulot partagé (p
 /**
  * Un pourcentage RAW n'est pas un Test. Le RAW écrit « Lancez un d100 : si le résultat est inférieur
  * ou égal au chiffre final, un acheteur est trouvé » (MSRC 13 l.146) et « Lancez 1d100 et si le
- * résultat est inférieur ou égal au nombre visé » (MDG 15 l.362) — quand il veut un Test, il écrit
+ * résultat est inférieur ou égal au nombre visé » (MDG 15 l.361) — quand il veut un Test, il écrit
  * « Test de Ragot Complexe (–10) » trois lignes plus haut, sur la même page.
  *
  * Lu comme un Test, ce dé recevait deux règles que le RAW ne lui donne pas : les bandes automatiques

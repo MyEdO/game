@@ -26,7 +26,7 @@ import { carteDeMer } from './noyau/carteDeMer.testkit';
 import { avecLaPosition } from './noyau/compagnies';
 import { moralDeTest } from './engine/moralDeTest.testkit';
 
-/** L'entrée d'une manche de Poursuite en mer (MDG 13 l.354-370). */
+/** L'entrée d'une manche de Poursuite en mer (MDG 13 l.353-369). */
 export const estMancheEnMer = (e: EntreeDuJournal): boolean => e.sorte === 'compte' && e.compte.flux === 'poursuite' && 'enMer' in e.compte;
 
 /** Le réseau où le siège 1, assis à la table (`siegesDeLaTable`), tient le rôle MJ. */
@@ -35,7 +35,7 @@ export const mjAuSiege1 = (net: NetState): NetState => poserLeSiegeMJ({ ...net, 
 /** La Météo du jour en mer, au journal (MDG 13 l.164). */
 export const estLaMeteo = (e: EntreeDuJournal): boolean => e.sorte === 'donnee' && e.detail?.nature === 'meteoEnMer';
 
-/** Les repères d'Orientation que disent `entrees` (MDG 13 l.307-331). */
+/** Les repères d'Orientation que disent `entrees` (MDG 13 l.306-330). */
 export const reperesDe = (entrees: readonly EntreeDuJournal[]) => entrees.flatMap((e) => (e.sorte === 'donnee' && e.detail?.nature === 'reperes' ? [e.detail] : []));
 
 export let banc: Banc;
@@ -55,7 +55,7 @@ export const permettreLeSuccesDEquipageAZero = (): void => poserLaRegle('equipag
 
 export const set: Banc['setState'] = (e) => banc.setState(e);
 
-/** Pose sur la coque de trajet l'État `id` du péril `perilId`. MDG 13 l.473, l.485 */
+/** Pose sur la coque de trajet l'État `id` du péril `perilId`. MDG 13 l.471, l.483 */
 export const etatDuPeril = (id: 'echoue' | 'empetre-navire', perilId: string) => poserSurLaCoqueDuTrajet(banc, id, perilId);
 
 export function enjeuDe(etape: CascadeStep['stake']) {

@@ -1,5 +1,5 @@
 /** Les Vents Tourbillonnants qu'attire un objet : le Test d'Incantation d'un lanceur proche de son porteur en tire la force.
- *  ADE II 04 l.181 ; LDB 46 l.179-190 ; MyEdO/game#738 */
+ *  ADE II 04 l.181 ; LDB 46 l.179-189 ; MyEdO/game#738 */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';

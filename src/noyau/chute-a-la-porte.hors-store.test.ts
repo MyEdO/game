@@ -54,7 +54,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 // #1508 T2 — LA CHUTE PASSE PAR LA PORTE. Les deux dés d'une chute du gréement (hauteur `2d10 m`,
-// MDG 13 l.684-688 ; Dégâts `1d10`, LDB 15 l.80) ne tombent pas SOUS `applyOps` : le moteur les
+// MDG 13 l.682-686 ; Dégâts `1d10`, LDB 15 l.80) ne tombent pas SOUS `applyOps` : le moteur les
 // DEMANDE (`demandesDeDes`), le noyau les OUVRE en étapes à dé nu appendues à la séquence en
 // cours (`operationsDe`/`chuteDe`), et ce qui est tombé revient à l'op par `OpsCtx.des`.
 //
@@ -92,7 +92,7 @@ describe('(i) le moteur DEMANDE ses dés — `demandesDeDes` sur les ops RÉELLE
   it('un gabier sur une coque MOYENNE : DEUX dés — la hauteur (2d10 m) puis les Dégâts (1d10)', () => {
     const d = demandesDeDes(ops, marin('gabier', { station: 'greement' } as Partial<Combatant>), { auteurId: null, idNeuf: idsDeTest, hull: coque() });
     expect(d.map((x) => x.cle)).toEqual([cleDeDe(0, 'hauteur'), cleDeDe(0, 'degats')]);
-    expect(d[0].spec, 'MDG 13 l.687 : Moyenne à Grande → 2d10 mètres').toEqual({ n: 2, sides: 10 });
+    expect(d[0].spec, 'MDG 13 l.685 : Moyenne à Grande → 2d10 mètres').toEqual({ n: 2, sides: 10 });
     expect(d[0].unite).toBe('m');
     expect(d[1].spec, 'LDB 15 l.80 : +1d10 Dégâts').toEqual({ n: 1, sides: 10 });
     expect(d[1].unite, 'des Blessures se lisent nues').toBeUndefined();
@@ -213,7 +213,7 @@ describe('(iii) l’applier OUVRE : deux étapes à dé nu, possédées par la v
     banc.getState().jetImposerLeResultat('cascadeTirage', 9, st.id);
     const pose = banc.getState().pendingCascade!.participants[0];
     expect(pose.de!.result).toEqual({ roll: 9, total: 9 });
-    expect(pose.de!.unite, 'la hauteur se lit en mètres (MDG 13 l.684)').toBe('m');
+    expect(pose.de!.unite, 'la hauteur se lit en mètres (MDG 13 l.682)').toBe('m');
     expect(pose.fixed, 'dé SAISI : la rangée le marque').toBe(true);
   });
 
@@ -1071,7 +1071,7 @@ describe('(xii) ROUTE RÉELLE : la chute d’un Test RATÉ passe par la porte, d
     raterLeTest();
     // LE POINT : la conséquence du Test raté n'est pas une ligne, c'est un DÉ.
     expect(etape().kind).toBe('operationsDe');
-    expect(etape().de!.spec, 'gréement d’une coque MOYENNE : 2d10 m (MDG 13 l.684)').toEqual({ n: 2, sides: 10 });
+    expect(etape().de!.spec, 'gréement d’une coque MOYENNE : 2d10 m (MDG 13 l.682)').toEqual({ n: 2, sides: 10 });
     const parId = () => banc.getState().party.find((c) => c.id === 'ott')!;
     expect(parId().wounds.current, 'RIEN encaissé tant que les dés n’ont pas parlé').toBe(200);
     poser(11); // hauteur
@@ -1226,7 +1226,7 @@ describe('(xv) WALKER PUR : une op à DÉ y LÈVE — aucune magnitude tirée en
 });
 
 describe('(xvi) #2689 — la suite d’une pile de COMBAT repart avec SA cible et SON contexte', () => {
-  // Nid-de-pie : hauteur entière (25 m), un seul dé, celui des Dégâts (MDG 13 l.684-688, LDB 15 l.80).
+  // Nid-de-pie : hauteur entière (25 m), un seul dé, celui des Dégâts (MDG 13 l.682-686, LDB 15 l.80).
   const vigie = (id: string, pv: number): Combatant =>
     ({ ...marin(id, { kind: 'heros', wounds: { current: pv, max: 200 } } as Partial<Combatant>), station: 'nid-de-pie' }) as Combatant;
   const chuteSur = (on: 'caster' | 'target'): Flow => ({ kind: 'effet', effet: { type: 'ops', on, ops: opsDeChute() } } as unknown as Flow);

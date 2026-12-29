@@ -249,7 +249,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     ]);
   });
 
-  // VDM 12 l.920.
+  // VDM 12 l.918.
   it('`rollTable` à `table` ne porte pas de `die`, au type comme au schéma', () => {
     // @ts-expect-error -- `die?: never` sur la variante `table`.
     const op: GameOp = { op: 'rollTable', die: { n: 1, sides: 10 }, table: { id: 'vdm-maladie-coups-de-poing-maudits' } };

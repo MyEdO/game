@@ -1,4 +1,4 @@
-/** Les événements de bord : leur jour, leur carte et l'infestation de rats. MDG 15 l.15-262 */
+/** Les événements de bord : leur jour, leur carte et l'infestation de rats. MDG 15 l.15-261 */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -58,7 +58,7 @@ function abriteDesIntemperies(h: Combatant): Combatant {
   return h;
 }
 
-describe('Infestation de rats géants — Extermination des nuisibles Complexe (MDG 15 l.145)', () => {
+describe('Infestation de rats géants — Extermination des nuisibles Complexe (MDG 15 l.144)', () => {
   beforeEach(freshState);
 
   function driveDayCaptureExtermination(): CascadeStep | undefined {
@@ -127,7 +127,7 @@ describe('Infestation de rats géants — Extermination des nuisibles Complexe (
   });
 });
 
-describe('Infestation — les rats attaquent sur une étape d’Extermination à DR négatif (MDG 15 l.145, l.149)', () => {
+describe('Infestation — les rats attaquent sur une étape d’Extermination à DR négatif (MDG 15 l.144, l.148)', () => {
   beforeEach(freshState);
 
   /** La journée de mer RÉELLE sous l'Infestation `ligne` de la donnée (son op appliquée par son Flow) : le d100 de
@@ -228,7 +228,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
     expect(etapesDAttaques(s)).toEqual([]);
   });
 
-  it('rats géants : une touche qui blesse expose à la fièvre du rongeur (MDG 15 l.145)', () => {
+  it('rats géants : une touche qui blesse expose à la fièvre du rongeur (MDG 15 l.144)', () => {
     journeeInfestee('infestation-de-rats-geants', (cible) => cible + 10);
     const coup = uneAttaquePerdue([20, 23]);
     expect(coup.hit && (coup.woundsLost ?? 0) > 0).toBe(true);
@@ -238,7 +238,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
       .toEqual([['fievre-du-rongeur', ['soldat-de-test']]]);
   });
 
-  it('rats : une touche qui blesse n’expose à aucune maladie (MDG 15 l.149)', () => {
+  it('rats : une touche qui blesse n’expose à aucune maladie (MDG 15 l.148)', () => {
     journeeInfestee('infestation-de-rats', (cible) => cible + 10);
     const coup = uneAttaquePerdue([20, 23]);
     expect(coup.hit && (coup.woundsLost ?? 0) > 0).toBe(true);
@@ -257,7 +257,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
     expect(ligneDe(pd.atkCompo!.difficultyParts, refDeRegle('taille-modificateurs-en-combat'))?.value).toBe(10);
   });
 
-  it('un membre de l’équipage tiré au sort sous l’attaque des rats : le dé `nombre` est porté par le monde, la série vise un Mousse (MDG 15 l.145 ; MDG 14 l.15)', () => {
+  it('un membre de l’équipage tiré au sort sous l’attaque des rats : le dé `nombre` est porté par le monde, la série vise un Mousse (MDG 15 l.144 ; MDG 14 l.15)', () => {
     const s = journeeInfestee('infestation-de-rats-geants', (cible) => cible + 10, 9);
     const [etape, ...autres] = etapesDAttaques(s);
     expect(autres).toEqual([]);
@@ -270,7 +270,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
     expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([]);
   });
 
-  it('le marqueur `assaillie` et `surDRNegatif` traversent une sauvegarde puis un chargement (MDG 15 l.145, l.149)', () => {
+  it('le marqueur `assaillie` et `surDRNegatif` traversent une sauvegarde puis un chargement (MDG 15 l.144, l.148)', () => {
     const ev = seaBoardEventById('infestation-de-rats-geants', get().catalogue)!;
     jouerFlowEntier(runFlow(get, set, ev.consequence!, ev.label));
     const { vessel } = get();
@@ -340,7 +340,7 @@ describe('Événement de bord RACONTÉ → carte-parchemin (#371 LOT 4, non couv
     expect(get().vessel!.daysToEvent).toBeUndefined();
   });
 
-  it('l’étape d’événement de bord tire au `die` de la table en donnée, jamais à un dé recopié (MDG 15 l.134 ; #1667)', () => {
+  it('l’étape d’événement de bord tire au `die` de la table en donnée, jamais à un dé recopié (MDG 15 l.133 ; #1667)', () => {
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
     const { catalogue } = get();
     const document = catalogue['sea-events.json'];
@@ -367,7 +367,7 @@ describe('Événement de bord RACONTÉ → carte-parchemin (#371 LOT 4, non couv
   });
 
   /** La FOURCHETTE 48-80 de la table (`sea-events.json`) rend « Navigation ordinaire », rangée narrative
-   *  (MDG 15 l.160) — mesurée par la table du jour. */
+   *  (MDG 15 l.159) — mesurée par la table du jour. */
   it('dé posé à 60 (Humeur neutre) → l’entrée « Navigation ordinaire », et la journée ne raconte aucun incident', () => {
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
     set({ vessel: { ...get().vessel!, daysToEvent: 1 }, travelPlan: plan });
@@ -380,7 +380,7 @@ describe('Événement de bord RACONTÉ → carte-parchemin (#371 LOT 4, non couv
     expect(rangee.consequence).toBeUndefined();
   });
 
-  /** UNE voix par événement, avant sa conséquence (MDG 15 l.134) : l'événement se désigne au journal par sa prose de
+  /** UNE voix par événement, avant sa conséquence (MDG 15 l.133) : l'événement se désigne au journal par sa prose de
    *  donnée, écrit avant ce que sa conséquence écrit, et la rangée validée le GARDE en `outcome`.
    *  MUTATION : l'entrée écrite après `resolveBoardEvent`, ou `dejaDites` omis (`noyau/voyageEnMer/perils.ts`) — rouge. */
   it('l’événement de bord ne s’écrit QU’UNE fois au journal, AVANT sa conséquence, et la rangée validée le GARDE', () => {
@@ -403,7 +403,7 @@ describe('Événement de bord RACONTÉ → carte-parchemin (#371 LOT 4, non couv
   });
 });
 
-describe('#1652 — chaque événement lit SES paramètres en donnée (MDG 15 l.132-262)', () => {
+describe('#1652 — chaque événement lit SES paramètres en donnée (MDG 15 l.131-261)', () => {
   beforeEach(freshState);
 
   function jourForce(id: string): void {
@@ -412,7 +412,7 @@ describe('#1652 — chaque événement lit SES paramètres en donnée (MDG 15 l.
     runSeaDay(get, set);
   }
 
-  it('Bonne humeur : sa `consequence` fait bouger le Moral (MDG 15 l.167 « Gagnez 2d10 Moral »)', () => {
+  it('Bonne humeur : sa `consequence` fait bouger le Moral (MDG 15 l.166 « Gagnez 2d10 Moral »)', () => {
     const moral = (delta: object) => ({ kind: 'effet', effet: { type: 'ops', on: 'navire', ops: [{ op: 'jauge', jauge: { id: 'moral-d-equipage' }, delta }] } });
     expect(seaBoardEventById('bonne-humeur', get().catalogue)?.consequence).toEqual(moral({ sign: 1, dice: { n: 2, sides: 10 } }));
     poserLesEvenementsDeBord(get().catalogue['sea-events.json'].boardEvents.entries.map((e) => (e.id === 'bonne-humeur' ? { ...e, consequence: moral({ sign: 1, dice: { n: 0, sides: 10, plus: 4 } }) } : e)));

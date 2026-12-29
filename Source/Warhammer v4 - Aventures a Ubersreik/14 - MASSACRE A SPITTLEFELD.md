@@ -182,9 +182,9 @@ Passerine est d'âge moyen, 1m75, extraordinairement musclée et large d'épaule
 
 ANNIKA PASSERINE - BOXEUSE À LA RETRAITE (BRONZE 4)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|
-| 4 | 58 | 24 | 60 | 56 | 49 | 48 | 31  | 32  | 29 | 40  | 18 |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 58 | 24 | 60 | 56 | 49 | 48 | 31  | 32  | 29 | 40  | 18 |
 
 **Compétences :** Corps à corps (Bagarre) 78, Esquive 58,
 

@@ -1,5 +1,5 @@
 /**
- * Schéma de `naval-ports.json` — Index des ports de la Mer des Griffes (#217, MDG 15 l.441-506) :
+ * Schéma de `naval-ports.json` — Index des ports de la Mer des Griffes (#217, MDG 15 l.440-505) :
  * catalogue par id STABLE, consommé par référence (`MapPlace.port.ref`) depuis la carte du monde
  * (`src/noyau/worldMap.ts`). `production`/`surplus`/`demande` sont keyés par id de la voie
  * `mer` de `cargoes.json` (marqueurs compris, cf. `PortProfile`, `src/engine/seaVoyage.ts`).
@@ -10,7 +10,7 @@ import { recordDIds, refs } from '../../grammaire/ref';
 import { enumNomme } from '../../grammaire/valeurs/enums';
 import { sourceRefSchema } from '../../grammaire/valeurs/source';
 
-/** Genre du signal qui guide les navires vers le port ; absent, aucun. MDG 13 l.333-351 */
+/** Genre du signal qui guide les navires vers le port ; absent, aucun. MDG 13 l.332-350 */
 export const signalDuPortSchema = enumNomme({ phare: 'Phare', clocher: 'Clocher' });
 export type SignalDuPort = z.infer<typeof signalDuPortSchema>;
 
@@ -28,7 +28,7 @@ const doc = document(
     production: refs('cargo', { sousListe: 'mer' }).optional(),
     surplus: recordDIds('cargo', z.number(), 'mer').optional(),
     demande: recordDIds('cargo', z.number(), 'mer').optional(),
-    /** Grand port cosmopolite (Marienburg/Lothern, MDG 15 l.343-349). */
+    /** Grand port cosmopolite (Marienburg/Lothern, MDG 15 l.342-348). */
     cosmopolite: z.boolean().optional(),
     signal: signalDuPortSchema.optional(),
     /** Colonne Dirigeant, verbatim. */
@@ -58,7 +58,7 @@ const doc = document(
     },
     signal: {
       label: 'Signal du port',
-      hint: 'Phare ou clocher guidant les navires : repérage à l’atterrage et bonus d’Orientation (MDG 13 l.333-351)',
+      hint: 'Phare ou clocher guidant les navires : repérage à l’atterrage et bonus d’Orientation (MDG 13 l.332-350)',
     },
     dirigeant: { label: 'Dirigeant', hint: 'Colonne Dirigeant de l’Index, verbatim' },
     chantierNavalSpecialise: {

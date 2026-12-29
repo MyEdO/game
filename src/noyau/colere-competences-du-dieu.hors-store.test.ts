@@ -1,5 +1,5 @@
 /**
- * Colère des dieux, rangées 26-30 et 56-60 (LDB 40 l.61, l.70) : « vous subissez une pénalité de -10 à toutes
+ * Colère des dieux, rangées 26-30 et 56-60 (LDB 40 l.61, l.67) : « vous subissez une pénalité de -10 à toutes
  * les Compétences [à une Compétence] associées à votre divinité (déterminées par le MJ) pour les 1d10 + (Points
  * de Péché) prochaines heures [prochains jours] ».
  *
@@ -65,7 +65,7 @@ function subirLaColere(p: Combatant, peche: number, de: number, rng: RNG, cat: C
 const valeurs = (p: Combatant, skills: readonly string[]) => skills.map((s) => testValue(p, { skill: { id: s } }));
 const echeances = (p: Combatant) => (p.activeEffects ?? []).map((e) => (e.duration.scale === 'clock' ? e.duration.until : null));
 
-describe('Colère des dieux — malus aux Compétences associées à la divinité (LDB 40 l.61, l.70)', () => {
+describe('Colère des dieux — malus aux Compétences associées à la divinité (LDB 40 l.61, l.67)', () => {
   it('26-30 « Vous ne comprenez pas ma volonté » : −10 à TOUTES les Compétences du dieu pour 1d10 + (Points de Péché) heures', () => {
     const p = pretre();
     const skills = associees(p);

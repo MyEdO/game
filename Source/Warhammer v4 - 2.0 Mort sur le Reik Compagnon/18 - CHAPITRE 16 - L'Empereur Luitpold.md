@@ -16,11 +16,11 @@ L'*Empereur Luitpold* dispose de deux ponts réservés aux passagers : le pont s
 
 #### TARIFS
 
-| Type de cabine | Traversée<br>complète | De Talabheim à<br>Altdorf | Autre (par tranche<br>de 16 km) |  |  |
-|----------------|-----------------------|---------------------------|---------------------------------|--|--|
-| Luxe           | 50 CO                 | 20 CO                     | 1 CO*                           |  |  |
-| Passagers      | 5 CO                  | 3 CO                      | 6/–                             |  |  |
-| Domestiques    | 3 CO                  | 2 CO                      | 1/–                             |  |  |
+| Type de cabine | Traversée<br>complète | De Talabheim à<br>Altdorf | Autre (par tranche<br>de 16 km) |
+|----------------|-----------------------|---------------------------|---------------------------------|
+| Luxe           | 50 CO                 | 20 CO                     | 1 CO*                           |
+| Passagers      | 5 CO                  | 3 CO                      | 6/–                             |
+| Domestiques    | 3 CO                  | 2 CO                      | 1/–                             |
 
 \*Une cabine doit être réservée pour un minimum d'une semaine de voyage, calculée à 30 CO vers l'aval et 24 CO en amont.
 

@@ -11,24 +11,24 @@ Animal Familiars are generated as Characters after spiritbonding has been comple
 
 Spellcaster Characters can give a portion of any XP they earn to their Animal Familiars. At GM discretion, Animal Familiars may also receive XP for game sessions in which they played a significant role. The maximum familiar XP award is generally 25–50% of the amount earned by a Character.
 
-| ANIMAL FAMILIAR CHARACTERISTICS                         |           |           |           |           |           |           |  |  |  |  |
-|---------------------------------------------------------|-----------|-----------|-----------|-----------|-----------|-----------|--|--|--|--|
-|                                                         | Badger    | Cat       | Crow      | Fox       | Owl       | Stoat     |  |  |  |  |
-| Weapon Skill                                            | 2D10 + 25 | 2D10 + 25 | 2D10 + 20 | 2D10 + 25 | 2D10 + 25 | 2D10 + 30 |  |  |  |  |
-| Ballistic Skill                                         | -         | -         | -         | -         | -         | -         |  |  |  |  |
-| Strength                                                | D10 + 10  | D10 + 10  | D10 + 5   | D10 + 10  | D10 + 5   | D10 + 5   |  |  |  |  |
-| Toughness                                               | D10 + 15  | D10 + 10  | D10 + 5   | D10 + 10  | D10 + 10  | D10 + 5   |  |  |  |  |
-| Initiative                                              | 2D10 + 25 | 2D10 + 30 | 2D10 + 25 | 2D10 + 30 | 2D10 + 20 | 2D10 + 35 |  |  |  |  |
-| Agility                                                 | 2D10 + 25 | 2D10 + 35 | 2D10 + 20 | 2D10 + 30 | 2D10 + 20 | 2D10 + 30 |  |  |  |  |
-| Dexterity                                               | -         | -         | -         | -         | -         | -         |  |  |  |  |
-| Intelligence                                            | D10 + 5   | D10 + 5   | D10 + 10  | D10 + 10  | D10 + 5   | D10 + 5   |  |  |  |  |
-| Willpower                                               | D10 + 5   | D10 + 10  | D10 + 15  | D10 + 10  | D10 + 15  | D10 + 5   |  |  |  |  |
-| Fellowship                                              | D10 + 5   | D10 + 10  | D10 + 5   | D10 + 10  | D10 + 5   | D10 + 5   |  |  |  |  |
-| Wounds                                                  | TB + WPB  | TB + WPB  | TB + WPB  | TB + WPB  | TB + WPB  | TB + WPB  |  |  |  |  |
-| Fate                                                    | 1         | 2         | 1         | 2         | 2         | 2         |  |  |  |  |
-| Resilience                                              | 2         | 1         | 2         | 1         | 1         | 1         |  |  |  |  |
-| Extra Points                                            | -         | -         | -         | -         | -         | -         |  |  |  |  |
-| Movement                                                | 4         | 5         | 2         | 5         | 2         | 6         |  |  |  |  |
+| ANIMAL FAMILIAR CHARACTERISTICS                         |           |           |           |           |           |           |
+|---------------------------------------------------------|-----------|-----------|-----------|-----------|-----------|-----------|
+|                                                         | Badger    | Cat       | Crow      | Fox       | Owl       | Stoat     |
+| Weapon Skill                                            | 2D10 + 25 | 2D10 + 25 | 2D10 + 20 | 2D10 + 25 | 2D10 + 25 | 2D10 + 30 |
+| Ballistic Skill                                         | -         | -         | -         | -         | -         | -         |
+| Strength                                                | D10 + 10  | D10 + 10  | D10 + 5   | D10 + 10  | D10 + 5   | D10 + 5   |
+| Toughness                                               | D10 + 15  | D10 + 10  | D10 + 5   | D10 + 10  | D10 + 10  | D10 + 5   |
+| Initiative                                              | 2D10 + 25 | 2D10 + 30 | 2D10 + 25 | 2D10 + 30 | 2D10 + 20 | 2D10 + 35 |
+| Agility                                                 | 2D10 + 25 | 2D10 + 35 | 2D10 + 20 | 2D10 + 30 | 2D10 + 20 | 2D10 + 30 |
+| Dexterity                                               | -         | -         | -         | -         | -         | -         |
+| Intelligence                                            | D10 + 5   | D10 + 5   | D10 + 10  | D10 + 10  | D10 + 5   | D10 + 5   |
+| Willpower                                               | D10 + 5   | D10 + 10  | D10 + 15  | D10 + 10  | D10 + 15  | D10 + 5   |
+| Fellowship                                              | D10 + 5   | D10 + 10  | D10 + 5   | D10 + 10  | D10 + 5   | D10 + 5   |
+| Wounds                                                  | TB + WPB  | TB + WPB  | TB + WPB  | TB + WPB  | TB + WPB  | TB + WPB  |
+| Fate                                                    | 1         | 2         | 1         | 2         | 2         | 2         |
+| Resilience                                              | 2         | 1         | 2         | 1         | 1         | 1         |
+| Extra Points                                            | -         | -         | -         | -         | -         | -         |
+| Movement                                                | 4         | 5         | 2         | 5         | 2         | 6         |
 
 #### <span id="page-78-0" data-folio="79"></span>OPTION: ANIMAL FAMILIAR SIZE VARIATIONS
 

@@ -127,19 +127,19 @@ const champs = {
   ventsDeMagie: refs('domain', { min: 2 }).optional(),
   /** Lustria 53 l.136 */
   onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }).optional(),
-  /** VDM 02 l.363 ; VDM 12 l.646-647 ; VDM 14 l.489 */
+  /** VDM 02 l.363 ; VDM 12 l.644-645 ; VDM 14 l.489 */
   isRitual: z.boolean().optional(),
   /** VDM 02 l.377-393 */
   ritual: ritualSchema.optional(),
   /** `runique` : DPG 34 l.441-443 */
   famille: castingKindSchema,
   cn: z.number().nullable(),
-  /** VDM 15 l.407 */
+  /** VDM 15 l.406 */
   parts: z.array(partDeSortSchema).length(2).optional(),
   range: spellRangeSchema.nullable(),
   target: spellTargetSchema.nullable(),
   duration: spellDurationSchema.nullable(),
-  /** CRB 072 l.124-130 */
+  /** CRB 072 l.124-128 */
   avecUnBienDeLaCible: avecUnBienDeLaCibleSchema.optional(),
   missile: z.boolean().optional(),
   /** LDB 48 l.423 ; LDB 50 l.71 */
@@ -188,7 +188,7 @@ const champs = {
   /** LDB 42 l.86 ; EDOC 13 l.370 */
   once: enumNomme({ parCible: 'Une fois par cible', parDomaine: 'Une fois par cible et par Domaine' }).optional(),
   /** Joués quand l'événement est causé par ce sort, ou vécu par qui porte un État dû à lui, Instantané compris, le lanceur pour
-   *  référent (`declenchesDesSorts`). EDOC 13 l.443 ; VDM 10 l.518 */
+   *  référent (`declenchesDesSorts`). EDOC 13 l.443 ; VDM 10 l.517 */
   declenches: z.array(triggeredEffectSchema).min(1).optional(),
   /** LDB 47 l.17 */
   surincantation: surincantationSchema.optional(),

@@ -1,6 +1,6 @@
 /**
- * CONTRAT POSITIF (L2 #1548, commit 4bis) — l'emplacement NON DÉSIGNÉ d'un statbloc
- * (`SkillRef.choix`) est DÉSIGNÉ AU SPAWN : l'instance persistée est CONCRÈTE. Chemin RÉEL, pas un
+ * CONTRAT POSITIF (L2 #1548, commit 4bis ; #1621) — l'emplacement NON DÉSIGNÉ d'un statbloc
+ * (`SkillRef.choix`, `TalentDeProfil.choix`) est DÉSIGNÉ AU SPAWN : l'instance persistée est CONCRÈTE. Chemin RÉEL, pas un
  * ctx forgé : `creatures.json` → `creatureToCombatant` → `skillsFromBook` → `testValue`.
  *
  * AGENTS.md règle 7 (le RAW confie ce choix au MJ, et il n'y a pas de MJ) : tirage SEEDÉ sur l'uid
@@ -9,8 +9,8 @@
  * (« chaque Spécialisation étant traitée comme une Compétence unique »).
  */
 import { describe, it, expect } from 'vitest';
-import { creatureToCombatant, spawnEnemy } from './spawn';
-import { skillsFromBook } from './competencesDuProfil';
+import { creatureToCombatant, spawnEnemy, type SpawnExtras } from './spawn';
+import { skillsFromBook } from './designationsDuProfil';
 import { poolDeSpecs } from '../../data/schemas/catalogue/ids';
 import { skillInstanceLabel } from '../../data/schemas/catalogue/libelles';
 import { testValue, actorHasSkill } from '../../engine/skills';
@@ -105,6 +105,44 @@ describe('désignation au spawn d’un `choix` de spécialisation (L2 #1548)', (
       }
     }
     expect(restes, restes.join(' | ')).toEqual([]);
+  });
+});
+
+describe('désignation au spawn du Talent au choix (#1621)', () => {
+  const humain = entreeDe('creatures', 'humain', cat)!;
+  const talentDe = (fiche: typeof humain, uid: string, extras?: SpawnExtras) =>
+    creatureToCombatant(fiche, uid, sourceDeLaGraine, undefined, extras, cat).talents.filter((x) => x.talentId === fiche.talents[0].id);
+  const uids = Array.from({ length: 40 }, (_, i) => `t-${i}`);
+
+  it('un choix borné reste dans ses ids, au rang imprimé, et la même apparition le relit', () => {
+    const fiche = { ...humain, skills: [], talents: [{ id: 'haine', choix: ['skaven', 'mort-vivant'], times: 2 }] };
+    const vus = uids.map((u) => talentDe(fiche, u));
+    expect(vus.every((l) => l.length === 1 && l[0].times === 2)).toBe(true);
+    expect([...new Set(vus.map(([x]) => x.spec))].sort()).toEqual(['mort-vivant', 'skaven']);
+    expect(uids.map((u) => talentDe(fiche, u))).toEqual(vus);
+  });
+
+  it('un Talent que vise une Compétence se désigne au métier que son porteur exerce', () => {
+    const fiche = { ...humain, skills: [{ id: 'metier', choix: true as const, value: 60 }], talents: [{ id: 'maitre-artisan', choix: true as const }] };
+    const metiers = uids.map((u) => creatureToCombatant(fiche, u, sourceDeLaGraine, undefined, undefined, cat))
+      .map((c) => [c.skills.find((s) => s.id === 'metier')!.spec, c.talents.find((x) => x.talentId === 'maitre-artisan')!.spec]);
+    const offerts = poolDeSpecs(entreeDe('talents', 'maitre-artisan', cat)!, cat);
+    expect(metiers.filter(([metier, artisan]) => offerts.includes(metier!) && metier !== artisan)).toEqual([]);
+    expect(new Set(metiers.map(([m]) => m)).size).toBeGreaterThan(1);
+  });
+
+  it('le Talent que l’auteur écrit tranche le choix du livre', () => {
+    const fiche = { ...humain, skills: [], talents: [{ id: 'haine', choix: true as const }] };
+    expect(uids.flatMap((u) => talentDe(fiche, u, { talents: [{ id: 'haine', spec: 'skaven' }] })).map((x) => x.spec)).toEqual(uids.map(() => 'skaven'));
+  });
+
+  it('aucun Talent du bestiaire n’apparaît sans la spécialisation que son entrée exige', () => {
+    const nus = collectionDuCatalogue('creatures', cat).flatMap((cr) => {
+      const imprimes = new Map(cr.talents.map((x) => [x.id, x]));
+      return creatureToCombatant(cr, `${cr.id}-nu`, sourceDeLaGraine, undefined, undefined, cat).talents
+        .filter((x) => x.spec === undefined && imprimes.get(x.talentId)?.choix !== undefined).map((x) => `${cr.id} : ${x.talentId}`);
+    });
+    expect(nus).toEqual([]);
   });
 });
 

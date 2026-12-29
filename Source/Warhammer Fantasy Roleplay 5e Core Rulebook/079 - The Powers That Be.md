@@ -4,9 +4,9 @@
 
 Reikland is arguably the most powerful of the Empire's provinces; it is the seat of the emperor and a major centre of military and trading might. However, governance anywhere in the Empire is confusing and even more so in the grand province, where the various Imperial, noble, mercantile, and religious authorities vie for control.
 
-# **Ruling the Empire**
+## **Ruling the Empire**
 
-# **The Emperor**
+### **The Emperor**
 
 In 2512 IC, the Reikland is the heart of the Empire, so to understand its politics, one must start with the emperor, His Imperial Majesty Karl Franz Holswig-Schliestein. In theory he commands absolute control over the Empire, through issuing edicts, setting taxes, and raising armies. In practice, his power is checked (or frustrated, depending on your view) by other political bodies, numerous exceptions, and special privileges.
 
@@ -14,7 +14,7 @@ The emperor is also the grand prince of the Reikland and prince of Altdorf. Arou
 
 The emperor employs imperial plenipotentiaries as special representatives to courts and freistadts across the Empire. Each is chosen by Karl Franz himself, although their competence varies greatly. For example, Herr Gustav Leutze in Salzenmund is a canny diplomat, building allegiance with the ambitious Theoderic Gausser of Nordland and his allies in the coastal towns. In contrast, Lord Mattias von Emden, who is flagrantly ambitious and half-witted, was posted to Liecheburg in Stirland to keep him as far away from the emperor's court as possible.
 
-# **The Electoral Council and Prime Estates**
+### **The Electoral Council and Prime Estates**
 
 The emperor was elected by the Electoral Council, a body of the Empire's most significant leaders: the electors. Each of these is a ruler in their own right, mostly elector counts with their own grand provinces, but also representatives of the cults of Sigmar and Ulric. There are currently 15 electors, who meet infrequently in Altdorf 's Volkshalle to debate matters of great import. Electoral status has changed hands many times as borders shift, noble families rise and fall, and provinces lose or gain the right to select a new emperor.
 
@@ -22,21 +22,21 @@ Emperors are chosen from heirs nominated by each elector, with much politicking 
 
 The Prime Estates is a body of representatives of the electors who meet in Altdorf to scrutinise the emperor's edicts and decide whether they are in the interest of the Empire. In other words, do they support their provincial ruler's ambitions? They can check bad decisions by the emperor, but also delay or effectively veto important matters, such as military campaigns.
 
-# **The Council of State**
+### **The Council of State**
 
 The emperor appoints this body to oversee the running of the court and provide guidance on affairs of importance to the Empire. Members represent military, religious, fiscal, legal, and magical matters, as well as foreign relations. Several of the councillors sit on other governing bodies: the grand theogonist, the supreme law lord, and the high marshal are notable examples. The Council of State has no constitutional power, but as they control access to the emperor and choose what information to share with him (or not), few decisions are made without their support.
 
-# **Ruling the Reikland**
+## **Ruling the Reikland**
 
 The grand prince of the Reikland, currently Karl Franz, rules the province by right of birth. His land is divided into a patchwork of individual fiefs governed by dukes, counts, margraves, high priests, abbots, and other rulers. These provinces, whose lords swear directly to the grand prince, are collectively titled the Reikland Estates. Most have been ruled by the same families or institutions for uncounted generations, affording them significant influence in local politics.
 
-# **The Reikland Council**
+### **The Reikland Council**
 
 As grand prince of the Reikland, Karl Franz appoints a council to run the province on his behalf. Just as the Council of State oversees matters relating to the Empire, the Reikland Council governs the day-to-day running of the grand province. The council's ten high lords are drawn from the great families of the Reikland on the basis of political expedience, merit, and dynastic compromise.
 
 The council meets weekly in the Wilhelm Chamber of the Volkshalle in Altdorf. It is rare for more than six high lords to attend simultaneously, and almost unheard of for Karl Franz to attend in person. The various personalities on the council have their own ambitions and agendas, which do not always align with one another, or indeed with the intentions of the grand prince of the Reikland.
 
-# <span id="page-279-0" data-folio="280"></span>**The Reikland Diet**
+### <span id="page-279-0" data-folio="280"></span>**The Reikland Diet**
 
 The Reikland Diet is an assembly of the heads of the province's noble households that scrutinises and ratifies any decree made by the grand prince of the Reikland. The crown retains certain powers, however, including the right to summon and command the state army of the Reikland, the raising of emergency taxes in times of crisis, the right to authorise new coinage, and the right to call a High Lord Steward's Court should a powerful noble happen to face a criminal charge.
 
@@ -46,13 +46,13 @@ This can be a source of friction, as several noble families of the Reikland have
 
 Members of the diet are proud and do not like to feel that the grand prince is dictating the law without their due consideration. Until recently, Karl Franz had been an effective operator and the diet waved through most decrees without objection. Lately, the Emperor caused significant consternation when he issued a decree declaring Graf Sigismund von Jungfreud of Ubersreik to be a traitor. This declaration was announced after midnight to an almost empty chamber, thus securing support for Altdorf 's invasion of the Duchy of Ubersreik.
 
-# **The Reikland Estates**
+### **The Reikland Estates**
 
 Vassals of the grand prince rule the Reikland Estates. They can do as they will with their lands, parcelling out fiefs to family and friends as they wish, though the creation of new hereditary titles requires the approval of the prince of Reikland and the Reikland Diet. Each estate has a range of distinct legal and military obligations to the crown, but all must build and maintain at least one regiment for the Reikland State Army,
 
 > soldiers typically used in peacetime as watchmen, roadwardens, or guards. Most Reikland Estates are feudal, comprised of smaller fiefs ruled by vassals, many of whom hold hereditary titles that have existed for centuries.
 
-#### <span id="page-280-0" data-folio="281"></span>**THE DUCHY OF WALLENSTEIN**
+### <span id="page-280-0" data-folio="281"></span>**THE DUCHY OF WALLENSTEIN**
 
 The Duchy of Wallenstein is the ancient demesne of the von Wallenstein family. It is a hilly region, sloping down from the rolling hills of the Hägercrybs to the sodden loam of the Teufel, Ober, and Tranig river valleys.
 
@@ -64,7 +64,7 @@ The duchy is wealthy, thanks to trade through Auerswald and the mineral riches b
 
 When Emperor Karl Franz declared Graf Sigismund von Jungfreud a traitor and sent several regiments from Altdorf to occupy Ubersreik, Graf Ferdinand and Lord Adelbert were careful to keep their opinions on the matter to themselves. Rumours cover the gamut of possibilities, some suggesting that Graf Ferdinand had a hand in the downfall of the Jungfreuds, while others suggest his dismay at Karl Franz's rash overreach is leading to a rapid reconciliation between the squabbling aristocrats.
 
-#### <span id="page-281-0" data-folio="282"></span>**THE GRAF'S CHIEF VASSALS**
+### <span id="page-281-0" data-folio="282"></span>**THE GRAF'S CHIEF VASSALS**
 
 Graf Ferdinand von Wallenstein has several vassals who each hold lands under his rule. These families hold their tenure at the sufferance of the von Wallensteins, and in return for his continued favour they are conspicuous in their eagerness to support him politically and militarily.
 
@@ -84,9 +84,9 @@ Aside from these noble lords, two other figures loom large in the politics of th
 
 **Bürgermeister Halmo Eigern of Auerswald** — a fractious character, Eigern oversees the freistadt of Auerswald. While he meets with Graf Ferdinand regularly and treats him with good grace, he is deeply resentful of the nobility, and privately agitates to eliminate all influence of the Wallensteins on the town.
 
-# **Other Powers in the Reikland**
+## **Other Powers in the Reikland**
 
-#### **The Cult of Sigmar**
+### **The Cult of Sigmar**
 
 Sigmar was born and raised in the heart of the Reikland and his cult dominates the province, which is home to both the grand theogonist and the Cathedral of Sigmar in Altdorf. As head of the cult and one of the Empire's most powerful political figures, the grand theogonist's authority often overshadows that of other faiths, leading to tensions between the cults.
 
@@ -96,7 +96,7 @@ A more sinister force is the Holy Order of the Templars of Sigmar, also known as
 
 Priests and abbots of Sigmar are important political figures in the towns and cities of the Reikland. The cult's temples can raise tithes, and monasteries possess estates with tenants who must pay tribute to their landlord. While there are pious Sigmarites amongst the priesthood, there are others whose greed, personal aspirations, or comfort take precedence over any religious duties.
 
-# **THE LONG ARM OF THE LAW**
+### **THE LONG ARM OF THE LAW**
 
 The Empire's laws are a patchwork of local customs, noble privilege, religious authority, and imperial decree. Theft, murder, and the broad offence of causing mischief are illegal almost everywhere, though punishments vary from fines to execution. In the Reikland, unlicensed magic is among the gravest crimes, and witch hunters enjoy broad powers.
 
@@ -106,17 +106,17 @@ Defending yourself in court usually requires an opposed Charm or Lore (Law) Test
 
 Minor punishments should rarely interrupt an adventure. For more serious crimes, the GM should usually provide an opportunity to escape, though habitual offenders can expect the Empire's justice to catch up with them eventually.
 
-#### <span id="page-282-0" data-folio="283"></span>**The City of Altdorf**
+### <span id="page-282-0" data-folio="283"></span>**The City of Altdorf**
 
 As the largest city in the Empire, Altdorf is very much a power in its own right. While it is the capital of the Reikland, it tends to look to its own interests over those of the rest of the province. The Council of Altdorf rules the city, an ever-changing, ill-defined body of councillors, which meets in the Volkshalle to discuss an ever-changing, ill-defined range of matters. The citizens of Altdorf are proud of the Reikland, although they have a slightly condescending view of Reiklanders elsewhere and resent paying taxes to support their provincial neighbours.
 
-#### **The Freistadts**
+### **The Freistadts**
 
 Over the centuries, some towns and cities in the Reikland have become free towns through the granting of charters by the grand prince or the emperor (when they were not the same person). These are centres of commerce, ruled by a council of guildsmen and merchants. There are tensions between nobles who fear loss of influence (and tax revenue) and the upcoming burgomeisters who profit by their independence.
 
 The Reikland was foremost amongst the establishment of freistadts and there are several of note in the province. Kemperbad, Bögenhafen, and Auerswald are the largest, each with their own wider hinterland. Smaller examples include Essel, Kalegan, and Gerlbach.
 
-#### **The Guilds**
+### **The Guilds**
 
 The Reikland has a flourishing urban population and lively mercantile culture, so the dominant political force in most towns are the guilds. These represent the interests of professions and skilled workers, as well as those who profit by selling what they produce. Guildmasters of the craft, labour, and merchant guilds sit on town councils that determine local governance, although their power varies greatly, even within the Reikland. For example, the council of Kemperbad can rule the town with little interference by noble interests, while Graf Teotmar's toadies make up the entirety of the council of Tahme, and they would never
 
@@ -124,11 +124,11 @@ Guilds are a growing power in the Reikland, as success in trade can raise humble
 
 dare challenge their liege's wishes.
 
-#### **Village Councils**
+### **Village Councils**
 
 Smaller settlements have informal gatherings for the leading villagers to determine matters on behalf of their peers. This is a practice that dates back to the first tribal councils. Each village is led by a village elder or headman, who represents the villagers to the lord's bailiff and any other officials. The council is responsible for resolving local disputes, mustering the militia, and petitioning the bailiff or lord on behalf of the village.
 
-#### **The Military**
+### **The Military**
 
 The Reikland has a powerful military, and the armed forces have influence over the running of the province. The generals of the state armies are invariably nobles whose martial responsibilities considerably increase their political standing, such as General von Dabernick, who commands the Altdorf regiments that are currently occupying the town of Ubersreik.
 

@@ -88,7 +88,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
     expect(faitsDe(banc.getState().battle!.log.map((l) => l.entree)).filter((f) => f.genre === 'etat' && f.id === 'a-terre' && f.cible === gobelin.id && f.valeur === 1), 'À Terre dit une fois').toHaveLength(1);
   });
 
-  it('chute : le fait de la chute, puis la perte réelle, puis les faits de ses États, une fois chacun (LDB 15 l.80, l.84 ; MDG 13 l.684)', () => {
+  it('chute : le fait de la chute, puis la perte réelle, puis les faits de ses États, une fois chacun (LDB 15 l.80, l.84 ; MDG 13 l.682)', () => {
     const g = gobelinSaignant();
     g.station = 'greement' as never;
     const coque = combattantDeTest({ id: 'hull', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', upgrades: [{ id: 'nid-de-pie' }] });

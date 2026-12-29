@@ -347,7 +347,7 @@ bidons d'eau, Test de **Métier (Ingénieur) Accessible (+20)**, −2d10, un usa
 (EER 014 l.105). Un feu du pont qui se répand ajoute un État *En flammes* à la coque (EER 014 l.95).
 
 **Lecture du jeu** (maison, révisable, #7421). Un feu du ballon se répand au pont, à 1d10 États. Un feu qui devrait gagner une
-partie déjà en flammes s'attise de 1d10 (MDG 13 l.601), sauf du pont à la coque, où l'État s'ajoute (EER 014 l.95). La bataille
+partie déjà en flammes s'attise de 1d10 (MDG 13 l.599), sauf du pont à la coque, où l'État s'ajoute (EER 014 l.95). La bataille
 finie, le feu se joue encore au même rythme tant qu'un membre du groupe est debout à bord et qu'il reste des Blessures à
 l'appareil ; puis il est éteint. Un feu né d'un Critique du voyage se joue de même, avant que le trajet reprenne.
 

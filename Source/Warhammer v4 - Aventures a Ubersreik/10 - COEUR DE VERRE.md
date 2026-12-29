@@ -751,10 +751,10 @@ Femme pleine de vie, âgée d'un peu plus de quarante ans, Heske Glazer était a
 
 Vous trouverez plus d'informations sur Heske Glazer dans le scénario *Pendant la ronde* inclus dans la **Boîte d'Initation***.*
 
-| HESKE GLAZER – MAÎTRE ARTISAN (ARGENT 3) |    |    |    |    |    |    |     |     |    |     |    |  |
-|------------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|--|
-| M                                        | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-| 4                                        | 29 | 34 | 33 | 42 | 34 | 35 | 49  | 31  | 38 | 48  | 14 |  |
+| HESKE GLAZER – MAÎTRE ARTISAN (ARGENT 3) |    |    |    |    |    |    |     |     |    |     |    |
+|------------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| M                                        | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4                                        | 29 | 34 | 33 | 42 | 34 | 35 | 49  | 31  | 38 | 48  | 14 |
 
 **Compétences :** Marchandage 67, Métier (Souffleur de verre) 82
 
@@ -768,10 +768,10 @@ Sibylle Hagerdorn a vécu ce rêve si courant chez les gosses de rue d'Altdorf :
 
 Vingt ans plus tard, Hagerdorn est une femme de petite taille aux cheveux gris argenté et aux yeux d'un bleu surprenant. Sa peau est aussi blanche que la neige et froide au toucher. Elle porte des robes volumineuses composées de riches tissus bleu et argent.
 
-| SIBYLLE HAGERDORN – SEIGNEUR SORCIER (OR 2) |    |    |    |    |    |    |     |     |    |     |    |  |
-|---------------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|--|
-| M                                           | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-| 4                                           | 49 | 26 | 27 | 29 | 44 | 45 | 31  | 55  | 58 | 41  | 11 |  |
+| SIBYLLE HAGERDORN – SEIGNEUR SORCIER (OR 2) |    |    |    |    |    |    |     |     |    |     |    |
+|---------------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| M                                           | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4                                           | 49 | 26 | 27 | 29 | 44 | 45 | 31  | 55  | 58 | 41  | 11 |
 
 **Compétences :** Charme 56, Corps à corps (Base) 69, Esquive 65, Focalisation (*Azyr*) 78, Intuition 64, Langue (Magick) 75, Perception 64, Savoir (Magie) 75
 

@@ -2,21 +2,21 @@
 
 ### <span id="page-153-0" data-folio="151"></span>CALENDRIER DES ATTRACTIONS PRINCIPALES • •
 
-| JOUR 1<br>: WELLENTAG       |            |                                              |  |  |  |  |  |
-|-----------------------------|------------|----------------------------------------------|--|--|--|--|--|
-| Lieu                        | Heure      | Spectacle                                    |  |  |  |  |  |
-| Place des parades           | 11h – 13h  | Défis au Champion<br>du Graf                 |  |  |  |  |  |
-| Grand Parc                  | Midi – 23h | Festival des Bières                          |  |  |  |  |  |
-| Place des parades           | 14h – 16h  | Tournoi de tir à l'arc                       |  |  |  |  |  |
-| Jardins Royaux              | 14h – 16h  | Exhibition de<br>gymnastes elfes             |  |  |  |  |  |
-| Collège royal de<br>Musique | 14h – 17h  | Déclamations des<br>Bardes et des Poètes     |  |  |  |  |  |
-| Stade Bernabau              | 16h – 17h  | Combats de minotaures                        |  |  |  |  |  |
-| Jardins Royaux              | 19h– 21h   | Pièce de Théâtre, Songe<br>d'une nuit d'épée |  |  |  |  |  |
-| Collège royal de<br>Musique | 19h – 22h  | Récitals d'opéra                             |  |  |  |  |  |
+| JOUR 1<br>: WELLENTAG       |            |                                              |
+|-----------------------------|------------|----------------------------------------------|
+| Lieu                        | Heure      | Spectacle                                    |
+| Place des parades           | 11h – 13h  | Défis au Champion<br>du Graf                 |
+| Grand Parc                  | Midi – 23h | Festival des Bières                          |
+| Place des parades           | 14h – 16h  | Tournoi de tir à l'arc                       |
+| Jardins Royaux              | 14h – 16h  | Exhibition de<br>gymnastes elfes             |
+| Collège royal de<br>Musique | 14h – 17h  | Déclamations des<br>Bardes et des Poètes     |
+| Stade Bernabau              | 16h – 17h  | Combats de minotaures                        |
+| Jardins Royaux              | 19h– 21h   | Pièce de Théâtre, Songe<br>d'une nuit d'épée |
+| Collège royal de<br>Musique | 19h – 22h  | Récitals d'opéra                             |
 
-|  | PNJ principaux présents |  |
-|--|-------------------------|--|
-|--|-------------------------|--|
+| PNJ principaux présents |
+|-------------------------|
+|-------------------------|
 
 Dieter Schmiedehammer (participant), Ulrich Schutzmann, Johann Schwermutt, Petra Liebkosen, Siegfried Prunkvoll, Allavandrel Fanmaris
 
@@ -34,20 +34,19 @@ Katarina Todbringer, Hildegarde Zimperlich, Johann Schwermutt, Albrecht Helseher
 
 Josef Sparsam, Janna Eberhauer, Ar-Ulric, Emmanuelle Schlagen, Gotthard Wallenstein, Luigi Pavarotti
 
-|  | JOUR 2 |  |  | : AUBENTAG |  |
-|--|--------|--|--|------------|--|
-|  |        |  |  |            |  |
+| JOUR 2 | : AUBENTAG |
+|--------|------------|
 
-| Lieu                        | Heure      | Spectacle                                     |  |
-|-----------------------------|------------|-----------------------------------------------|--|
-| Place des parades           | 11h – 13h  | Défis au Champion<br>du Graf                  |  |
-| Grand Parc                  | Midi – 23h | Festival des Bières                           |  |
-| Jardins Royaux              | 14h – 16h  | Exhibition de gymnastes elfes                 |  |
-| Place des parades           | 14h – 16h  | Tournoi de tir à l'arc                        |  |
-| Stade Bernabau              | 16h – 17h  | Combats de<br>minotaures                      |  |
-| Collège royal de<br>Musique | 16h – 18h  | Déclamations des<br>Bardes et des Poètes      |  |
-| Collège royal de<br>Musique | 19h – 22h  | Opéra, « Le Barbare<br>de Vessile »           |  |
-| Jardins Royaux              | 20h – 22h  | Chansons galantes par<br>les ménestrels elfes |  |
+| Lieu                        | Heure      | Spectacle                                     |
+|-----------------------------|------------|-----------------------------------------------|
+| Place des parades           | 11h – 13h  | Défis au Champion<br>du Graf                  |
+| Grand Parc                  | Midi – 23h | Festival des Bières                           |
+| Jardins Royaux              | 14h – 16h  | Exhibition de gymnastes elfes                 |
+| Place des parades           | 14h – 16h  | Tournoi de tir à l'arc                        |
+| Stade Bernabau              | 16h – 17h  | Combats de<br>minotaures                      |
+| Collège royal de<br>Musique | 16h – 18h  | Déclamations des<br>Bardes et des Poètes      |
+| Collège royal de<br>Musique | 19h – 22h  | Opéra, « Le Barbare<br>de Vessile »           |
+| Jardins Royaux              | 20h – 22h  | Chansons galantes par<br>les ménestrels elfes |
 
 #### **PNJ principaux présents**
 
@@ -68,24 +67,24 @@ Katarina Todbringer, Hildegarde Zimperlich, Gotthard Wallenstein, Karl Heinz Was
 Johann Schwermutt, Janna Eberhauer, Emmanuelle Schlagen, Kirsten Jung, Petra Liebkosen, Natasha Sinnlich, Luigi Pavarotti, Joachim Hoflich
 
 
-| JOUR 3<br>: MARKTAG         |            |                                           |  |  |  |  |  |
-|-----------------------------|------------|-------------------------------------------|--|--|--|--|--|
-<span id="page-154-0" data-folio="152"></span>| Lieu                        | Heure      | Spectacle                                 |  |  |  |  |  |
-| Place des parades           | 11h – 13h  | Défis au Champion<br>du Graf              |  |  |  |  |  |
-| Grand Parc                  | Midi – 23h | Festival des Bières                       |  |  |  |  |  |
-| Stade Bernabau              | Midi – 13h | Les Cracheurs de feu<br>de Carroburg      |  |  |  |  |  |
-| Place des parades           | 14h – 16h  | Tournoi de tir à l'arc                    |  |  |  |  |  |
-| Collège royal de<br>Musique | 14h – 16h  | Chorale de la Vallée<br>des nains         |  |  |  |  |  |
-| Jardin Royaux               | 14h – 16h  | Spectacles de mimes,<br>théâtre improvisé |  |  |  |  |  |
-| Stade Bernabau              | 16h – 17h  | Combats de<br>minotaures                  |  |  |  |  |  |
-| Collège royal de<br>Musique | 16h – 18h  | Déclamations des<br>Bardes et des Poètes  |  |  |  |  |  |
-| Jardins Royaux              | 16h – 20h  | Réception en plein air                    |  |  |  |  |  |
-| Place des parades           | 17h – 19h  | Les Incroyables<br>Éléphants de Barnumbel |  |  |  |  |  |
-| Collège royal de<br>Musique | 19h – 22h  | Opéra, « Le Barbare<br>de Vessile<br>»    |  |  |  |  |  |
+| JOUR 3<br>: MARKTAG         |            |                                           |
+|-----------------------------|------------|-------------------------------------------|
+<span id="page-154-0" data-folio="152"></span>| Lieu                        | Heure      | Spectacle                                 |
+| Place des parades           | 11h – 13h  | Défis au Champion<br>du Graf              |
+| Grand Parc                  | Midi – 23h | Festival des Bières                       |
+| Stade Bernabau              | Midi – 13h | Les Cracheurs de feu<br>de Carroburg      |
+| Place des parades           | 14h – 16h  | Tournoi de tir à l'arc                    |
+| Collège royal de<br>Musique | 14h – 16h  | Chorale de la Vallée<br>des nains         |
+| Jardin Royaux               | 14h – 16h  | Spectacles de mimes,<br>théâtre improvisé |
+| Stade Bernabau              | 16h – 17h  | Combats de<br>minotaures                  |
+| Collège royal de<br>Musique | 16h – 18h  | Déclamations des<br>Bardes et des Poètes  |
+| Jardins Royaux              | 16h – 20h  | Réception en plein air                    |
+| Place des parades           | 17h – 19h  | Les Incroyables<br>Éléphants de Barnumbel |
+| Collège royal de<br>Musique | 19h – 22h  | Opéra, « Le Barbare<br>de Vessile<br>»    |
 
-|  | PNJ principaux présents |  |
-|--|-------------------------|--|
-|--|-------------------------|--|
+| PNJ principaux présents |
+|-------------------------|
+|-------------------------|
 
 Dieter Schmiedehammer (participant), Ar-Ulric, Kirsten Jung
 
@@ -144,7 +143,6 @@ Josef Sparsam, Rallane Lafarel (20h – 22h), Siegfried Prunkvoll, Luigi Pavarot
 
 <span id="page-155-0" data-folio="153"></span>| JOUR 5 | : BEZAHLTAG |
 |--------|-------------|
-|        |             |
 
 | Lieu    |                   | Heure      | Spectacle                                     |
 |---------|-------------------|------------|-----------------------------------------------|
@@ -157,7 +155,6 @@ Josef Sparsam, Rallane Lafarel (20h – 22h), Siegfried Prunkvoll, Luigi Pavarot
 |         | Place des parades | 17h – 19h  | Exposition des Arts<br>Héraldiques            |
 |         | Stade Bernabau    | 18h – 20h  | Quarts de Finale de<br>Snotball 4             |
 | Musique | Collège royal de  | 19h – 22h  | Opéra, « Le Barbare<br>de Vessile »           |
-|         |                   |            |                                               |
 
 #### **PNJ principaux présents**
 
@@ -235,12 +232,12 @@ Josef Sparsam, Katarina Todbringer, Hildegarde Zimperlich, Siegfried Prunkvoll, 
 
 Albrecht Helseher, Janna Eberhauer, Ar-Ulric, Emmanuelle Schlagen
 
-| JOUR 8                      | : FESTAG     |                                                    |  |
-|-----------------------------|--------------|----------------------------------------------------|--|
-| Lieu                        | Heure        | Spectacle                                          |  |
-| Grand Parc                  | 14h – 18h    | Parades et Joutes                                  |  |
-| Collège royal de<br>Musique | 18h – Minuit | Opéra, L'Anneau des<br>Unberogens (Partie 2)       |  |
-| Grand Parc                  | Minuit – 2h  | Illuminations du<br>Sombre Bassin<br>(Grand final) |  |
+| JOUR 8                      | : FESTAG     |                                                    |
+|-----------------------------|--------------|----------------------------------------------------|
+| Lieu                        | Heure        | Spectacle                                          |
+| Grand Parc                  | 14h – 18h    | Parades et Joutes                                  |
+| Collège royal de<br>Musique | 18h – Minuit | Opéra, L'Anneau des<br>Unberogens (Partie 2)       |
+| Grand Parc                  | Minuit – 2h  | Illuminations du<br>Sombre Bassin<br>(Grand final) |
 
 **PNJ principaux présents**
 
@@ -294,35 +291,34 @@ Il existe bien entendu d'autres groupes capables de murmurer à l'oreille du Gra
 
 Wasmeier contrôle 9 des 17 votes, ce qui lui assure la victoire, même si les autres se prononcent contre les taxes. Il a obtenu le soutien du Chancelier Sparsam (2 voix), des Seigneurs des Lois (3 voix), d'Emmanuelle et d'Ar-Ulric (3 voix) et du Champion (1 voix).
 
-| LE GRAND PARC         |             |                                                    |  |  |  |
-|-----------------------|-------------|----------------------------------------------------|--|--|--|
-|                       |             |                                                    |  |  |  |
-| Jour                  | Heure       | Spectacle                                          |  |  |  |
-| Wellentag             | Midi – 23h  | Festival des Bières                                |  |  |  |
-| Aubentag              | Midi – 23h  | Festival des Bières                                |  |  |  |
-| Marktag               | Midi – 23h  | Festival des Bières                                |  |  |  |
-| Backertag             | 14h – 18h   | Foire aux chevaux                                  |  |  |  |
-| Bezahltag             | 15h – 16h   | Démonstration de<br>figures aériennes              |  |  |  |
-| Konigstag             | 14h – 18h   | Parades et joutes                                  |  |  |  |
-| Konigstag             | 21h – 23h   | Illuminations du<br>Sombre Bassin                  |  |  |  |
-| Angestag<br>14h – 18h |             | Parades et joutes                                  |  |  |  |
-| Angestag              | 21h – 23h   | Illuminations du<br>Sombre Bassin                  |  |  |  |
-| Festag                | 14h – 18h   | Parades et joutes                                  |  |  |  |
-| Festag                | Minuit – 2h | Illuminations du<br>Sombre Bassin (Grand<br>final) |  |  |  |
+| LE GRAND PARC         |             |                                                    |
+|-----------------------|-------------|----------------------------------------------------|
+| Jour                  | Heure       | Spectacle                                          |
+| Wellentag             | Midi – 23h  | Festival des Bières                                |
+| Aubentag              | Midi – 23h  | Festival des Bières                                |
+| Marktag               | Midi – 23h  | Festival des Bières                                |
+| Backertag             | 14h – 18h   | Foire aux chevaux                                  |
+| Bezahltag             | 15h – 16h   | Démonstration de<br>figures aériennes              |
+| Konigstag             | 14h – 18h   | Parades et joutes                                  |
+| Konigstag             | 21h – 23h   | Illuminations du<br>Sombre Bassin                  |
+| Angestag<br>14h – 18h |             | Parades et joutes                                  |
+| Angestag              | 21h – 23h   | Illuminations du<br>Sombre Bassin                  |
+| Festag                | 14h – 18h   | Parades et joutes                                  |
+| Festag                | Minuit – 2h | Illuminations du<br>Sombre Bassin (Grand<br>final) |
 
-| LE STADE BERNABAU          |                          |                                      |  |  |
-|----------------------------|--------------------------|--------------------------------------|--|--|
-| Jour<br>Heure<br>Spectacle |                          |                                      |  |  |
-| Wellentag<br>16h – 17h     |                          | Combats de minotaures                |  |  |
-| Aubentag                   | 16h – 17h                | Combats de minotaures                |  |  |
-| Marktag                    | Midi – 13h               | Les Cracheurs de feu de<br>Carroburg |  |  |
-| Marktag                    | 16h – 17h                | Combats de minotaures                |  |  |
-| Backertag                  | Midi – 13h               | Les Cracheurs de feu de<br>Carroburg |  |  |
-| Backertag                  | 15h – 17h &<br>18h – 20h | Quarts de-Finale de<br>Snotball      |  |  |
-| Bezahltag                  | Midi – 13h               | Les Cracheurs de feu de<br>Carroburg |  |  |
-| Bezahltag                  | 15h – 17h &<br>18h – 20h | Quarts de Finale de<br>Snotball      |  |  |
-| Konigstag                  | 14h – 16h &<br>17h – 19h | Demi-finales de<br>Snotball          |  |  |
-| 14h – 16h<br>Angestag      |                          | Finale de la Coupe de<br>Snotball    |  |  |
+| LE STADE BERNABAU          |                          |                                      |
+|----------------------------|--------------------------|--------------------------------------|
+| Jour<br>Heure<br>Spectacle |                          |                                      |
+| Wellentag<br>16h – 17h     |                          | Combats de minotaures                |
+| Aubentag                   | 16h – 17h                | Combats de minotaures                |
+| Marktag                    | Midi – 13h               | Les Cracheurs de feu de<br>Carroburg |
+| Marktag                    | 16h – 17h                | Combats de minotaures                |
+| Backertag                  | Midi – 13h               | Les Cracheurs de feu de<br>Carroburg |
+| Backertag                  | 15h – 17h &<br>18h – 20h | Quarts de-Finale de<br>Snotball      |
+| Bezahltag                  | Midi – 13h               | Les Cracheurs de feu de<br>Carroburg |
+| Bezahltag                  | 15h – 17h &<br>18h – 20h | Quarts de Finale de<br>Snotball      |
+| Konigstag                  | 14h – 16h &<br>17h – 19h | Demi-finales de<br>Snotball          |
+| 14h – 16h<br>Angestag      |                          | Finale de la Coupe de<br>Snotball    |
 
 
 
@@ -368,22 +364,22 @@ Elle sera suivie d'une exposition de minéraux inspirants & d'un récital de vie
 
 ## **LA PLACE DES PARADES**
 
-|  | Jour      | Heure       | Spectacle                                 |
-|--|-----------|-------------|-------------------------------------------|
-|  | Wellentag | 11h – 13h   | Défis au Champion du Graf                 |
-|  | Wellentag | 14h – 16h   | Tournoi de tir à l'arc                    |
-|  | Aubentag  | 11h – 13h   | Défis au Champion du Graf                 |
-|  | Aubentag  | 14h – 16h   | Tournoi de tir à l'arc                    |
-|  | Marktag   | 11h – 13h   | Défis au Champion du Graf                 |
-|  | Marktag   | 14h – 16h   | Tournoi de tir à l'arc                    |
-|  | Marktag   | 17h – 19h   | Les Incroyables Éléphants de<br>Barnumbel |
-|  | Backertag | 11h – 13h   | Défis au Champion du Graf                 |
-|  | Backertag | 17h – 19h   | Les Incroyables Éléphants de<br>Barnumbel |
-|  | Bezahltag | 11h – 14h   | Championnat de Danse sur glace            |
-|  | Bezahltag | 17h – 19h   | Exposition des Arts Héraldiques           |
-|  | Konigstag | 11h – 14h   | Championnat de Danse sur glace            |
-|  | Konigstag | 17h – 19h   | Exposition des Arts Héraldiques           |
-|  | Angestag  | 11h – 12h30 | Tournoi de ballon-aquatique               |
+| Jour      | Heure       | Spectacle                                 |
+|-----------|-------------|-------------------------------------------|
+| Wellentag | 11h – 13h   | Défis au Champion du Graf                 |
+| Wellentag | 14h – 16h   | Tournoi de tir à l'arc                    |
+| Aubentag  | 11h – 13h   | Défis au Champion du Graf                 |
+| Aubentag  | 14h – 16h   | Tournoi de tir à l'arc                    |
+| Marktag   | 11h – 13h   | Défis au Champion du Graf                 |
+| Marktag   | 14h – 16h   | Tournoi de tir à l'arc                    |
+| Marktag   | 17h – 19h   | Les Incroyables Éléphants de<br>Barnumbel |
+| Backertag | 11h – 13h   | Défis au Champion du Graf                 |
+| Backertag | 17h – 19h   | Les Incroyables Éléphants de<br>Barnumbel |
+| Bezahltag | 11h – 14h   | Championnat de Danse sur glace            |
+| Bezahltag | 17h – 19h   | Exposition des Arts Héraldiques           |
+| Konigstag | 11h – 14h   | Championnat de Danse sur glace            |
+| Konigstag | 17h – 19h   | Exposition des Arts Héraldiques           |
+| Angestag  | 11h – 12h30 | Tournoi de ballon-aquatique               |
 
 
 A L'AID ! J'SUIS PRIZONNIAIR DES ZOME-BAITE

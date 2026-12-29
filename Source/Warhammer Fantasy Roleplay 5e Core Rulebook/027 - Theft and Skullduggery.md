@@ -8,25 +8,25 @@ Characters are likely to break the law from time to time, often for good reason.
 
 There is often no need to make a Test when time is not an issue or failure has few consequences. For example, if the players steal a locked chest, you can simply say they force it open once they have time, rather than requiring a Pick Lock Test.
 
-#### **A TIME FOR CRIME**
+### **A TIME FOR CRIME**
 
 If a Character earns their living through crime, such as a Thief or Charlatan, treat it like any other Career. Their routine work is resolved during Downtime using the *Income* Endeavour.
 
 There is no need to roleplay picking the pocket of every NPC they encounter — that would quickly become frustrating for the other players!
 
-# **Stealth and Surveillance**
+## **Stealth and Surveillance**
 
 Moving unseen and spotting danger are valuable skills throughout the Empire. Here are some common situations and how to resolve them.
 
-#### **Keeping an Eye Out**
+### **Keeping an Eye Out**
 
 If a Character is watching for threats or suspects they are being followed, make an Opposed Perception Test against the target's appropriate Stealth Skill. The GM should allow the Test even if no one is there — a little paranoia is often healthy.
 
-#### **Casing the Joint**
+### **Casing the Joint**
 
 To observe a location, make a **Challenging (+0 SL) Perception**  Test. For each +SL, the GM reveals one useful fact, such as who comes and goes, how well the location is guarded, what lies inside, ways to enter or leave unseen, or whether anyone else is watching it.
 
-#### **Sneaking Around**
+### **Sneaking Around**
 
 To move unseen, make the appropriate Stealth Test (Rural, Underground, or Urban) opposed by the Perception of whoever you are trying to avoid. If there are multiple observers, use the highest Perception.
 
@@ -57,7 +57,7 @@ A suitable distraction, such as a modest fire, a street brawl, or a blathering g
 | Hard (-2 SL)        | Lore (Law): Convince a Witch Hunter to respect your Wizard's Licence.<br>Gossip: Spread a rumour that a famous knight has one wooden leg.<br>Charm: Trick a merchant into buying a bridge from you.                |
 | Very Hard (-3 SL)   | Intimidate: Convince a Shallyan nun to abandon her patient.<br>Bribe: Convince a Captain of the Reiksguard to look the other way.<br>Charm: Convince an angry mob to calm down and hear you out.                   |
 
-#### **EXAMPLE OUTCOMES**
+### **EXAMPLE OUTCOMES**
 
 **A Stealth (Rural) Test to infiltrate a guarded manor house.**
 
@@ -77,7 +77,7 @@ A suitable distraction, such as a modest fire, a street brawl, or a blathering g
 
 **Astounding Failure (-5 SL):** A misplaced step sees you tumbling from a watch house roof and right into the path of the captain of the guards, who recognises you on the spot.
 
-#### **Silent Takedowns**
+### **Silent Takedowns**
 
 To silently subdue an unaware guard or sentry, make an Opposed Melee Test against the target's Endurance. If the attacker wins, they inflict damage equal to their Strength Bonus and the target gains the *Unconscious* Condition.
 
@@ -85,7 +85,7 @@ If the target wins, they instead gain the *Stunned* Condition and immediately ra
 
 Characters with the *Strike to Stun* Talent gain Advantage on this Test. Silent Takedowns can only be attempted outside combat against unaware targets.
 
-# **Gambling and Cheating**
+## **Gambling and Cheating**
 
 To resolve a game of chance, make an Opposed Gamble Test. The character with the highest SL wins.
 
@@ -93,17 +93,17 @@ To cheat, make a Sleight of Hand Test opposed by the highest Perception among yo
 
 Use these rules only when the outcome of the game is important to the adventure. Routine gambling for income is best handled with the *Income* Endeavour (page 199).
 
-# <span id="page-135-0" data-folio="136"></span>**Traps**
+## <span id="page-135-0" data-folio="136"></span>**Traps**
 
 From simple tripwires to pits filled with spikes, traps are laid across the Old World to hunt animals and deter unwanted interlopers. Encounters with traps may run from the mundane need to snare a brace of rabbits for dinner, to dealing with an ancient mechanism constructed to guard a Nehekharan tomb.
 
-#### **Setting a Trap**
+### **Setting a Trap**
 
 Setting and disarming simple snares while hunting for food is handled as part of an Outdoor Survival Test. Setting a trap to ensnare a specific target is done with a Set Trap Test, with a Difficulty determined by the complexity of the trap in question — see below. Failing a Set Trap Test is not usually dangerous, but if a Set Trap Test is Fumbled, there may be serious consequences as listed in the **Selection of Traps** table.
 
 Unless specified otherwise, setting a trap takes about 20 minutes.
 
-## **EXAMPLE OUTCOMES**
+### **EXAMPLE OUTCOMES**
 
 #### **A Sleight of Hand Test to cheat at cards.**
 
@@ -123,25 +123,25 @@ Unless specified otherwise, setting a trap takes about 20 minutes.
 
 **Astounding Failure (-5 SL):** A mistimed flourish sees pocketed cards spill from your coat for all to see. The bar erupts in an uproar, and a fight breaks out over who gets to gut you first.
 
-#### **Spotting a Trap**
+### **Spotting a Trap**
 
 Spotting a trap requires a Perception Test. The Difficulty is determined by the result of the Set Trap Test made to deploy the mechanism.
 
 If a Character specifically checks a small area, such as a door or hallway, for a trap, they gain Advantage on the associated Perception Test.
 
-#### **Triggering a Trap**
+### **Triggering a Trap**
 
 If a Character fails to spot a trap and moves through the area it protects, the trap is triggered. Some traps may allow a Dodge Test to avoid any ill effects, but typically the unfortunate victim simply suffers consequences. In addition to any other effects, a Character affected by a trap also suffers the *Surprised* Condition.
 
-#### **Disarming a Trap**
+### **Disarming a Trap**
 
 Once a Trap has been spotted, Disarming it requires a Set Trap Test with a Difficulty one step higher than that required to deploy it. You have Advantage on Tests to disarm a trap you set.
 
-# **Breaking and Entering**
+## **Breaking and Entering**
 
 Characters will often want something others don't want them to have, or need to get somewhere they shouldn't. Locks, barred doors, and similar obstacles may deter casual opportunists, but rarely stop a determined intruder.
 
-#### **Picking Locks**
+### **Picking Locks**
 
 Opening a lock without its key requires lockpicks (page 310). Improvised tools, such as a hairpin or nail, impose Disadvantage.
 
@@ -179,27 +179,27 @@ If time is not an issue and discovery is unlikely, a character with the Pick Loc
 
 If no Difficulty is specified, or if the trap was left long ago or by an unknown person, the Difficulty is Challenging (+0 SL). Exceedingly obvious traps, or those set in extremely barren areas or open plains with few places to hide the mechanisms involved, may only require an Average (+2 SL) or easier Perception Test.
 
-#### <span id="page-137-0" data-folio="138"></span>**Forced Entry**
+### <span id="page-137-0" data-folio="138"></span>**Forced Entry**
 
 If Characters do not mind making noise, they can force open a locked door with a **Challenging (+0 SL) Melee** Test using a suitable implement (such as a mace, hammer, or any weapon with Encumbrance 2 or more) or a **Difficult (-1 SL) Strength** Test.
 
 With appropriate tools, such as a crowbar (page 310), they can instead attempt a quiet entry with a **Challenging (+0 SL) Stealth** Test, opposed by an observer's Perception. Particularly sturdy barriers may increase the Difficulty.
 
-# **Secret Signs**
+## **Secret Signs**
 
 Many organisations use coded signs to mark opportunities, warn of danger, or claim territory. Thieves, spies, and cultists often scratch subtle symbols onto doorways, signposts, or even coins to communicate with one another.
 
 Make a **Challenging (+0 SL) Secret Signs (Thief )** Test to spot these signs, or to leave a message for others who understand the same signs.
 
-# **Theft and Scams**
+## **Theft and Scams**
 
 Relieving others of their belongings has always been a popular pursuit, and the Characters may find themselves taking part from time to time.
 
-#### **Mugging**
+### **Mugging**
 
 Intimidating a victim into handing over their valuables requires an Intimidate Test opposed by the target's Cool. The Difficulty depends on the circumstances — a lone traveller on a forest road is far easier to intimidate than three stevedores on a busy Altdorf street. Escaping before the authorities arrive is usually a Stealth or Athletics Test.
 
-#### **EXAMPLE OUTCOMES**
+### **EXAMPLE OUTCOMES**
 
 **A Secret Signs Test to gather information on local thieves**
 
@@ -219,11 +219,11 @@ Intimidating a victim into handing over their valuables requires an Intimidate T
 
 **Astounding Failure (-5 SL):** You completely misread some signs and find yourself stumbling into the den of the most notorious and least welcoming gang boss in town.
 
-#### **Picking Pockets**
+### **Picking Pockets**
 
 Picking a pocket requires a Sleight of Hand Test opposed by the victim's Perception. A Test is only required when the theft is important to the adventure, such as stealing a jailer's keys. Routine theft is best handled with the *Income* Endeavour during Downtime.
 
-#### <span id="page-138-0" data-folio="139"></span>**EXAMPLE OUTCOMES**
+### <span id="page-138-0" data-folio="139"></span>**EXAMPLE OUTCOMES**
 
 **A Charm Test to convince a merchant to invest their coin with you**
 
@@ -243,13 +243,13 @@ Picking a pocket requires a Sleight of Hand Test opposed by the victim's Percept
 
 **Astounding Failure (-5 SL):** The merchant avoids your obvious scam, but recognises your enthusiasm, if not your talent. He offers you a deal — help him con his partner, or he will report you to the city watch himself.
 
-#### **Criminal Coinage**
+### **Criminal Coinage**
 
 Counterfeit currency is common, often involving coating a base metal, such as lead, in a thin layer of gold or silver. Real currency is sometimes debased by clipping, removing a small amount of precious metal from the edges. Merchants are on the lookout for such things, and a successful Evaluate Test reveals if a payment contains any obviously dodgy currency.
 
 > When forging coinage, a **Hard (-2 SL) Art (Engraving) Test** is made to create a convincing die, followed by a Trade (Smith) Test to strike the coins. Unless relevant to the events of an adventure, this is best handled via the *Income* Endeavour (page 199).
 
-#### **Fraud and Charlatanry**
+### **Fraud and Charlatanry**
 
 Routine scams, such as selling dubious cures, are almost indistinguishable from more honest forms of commerce and usually resolved during Downtime, unless it is relevant to the adventure.
 

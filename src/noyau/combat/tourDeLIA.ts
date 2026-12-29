@@ -360,7 +360,7 @@ export function redeciderLeTour(get: Get, set: SetFn, enemy: Combatant, refus?: 
  *  (`frappeDArmeJouable`, l'attaque gratuite comprise après une Course) ; sinon « poursuivre ». LDB 15 l.41 ; LDB 21 l.33 */
 function armerLaFrappeOuPoursuivre(get: Get, set: SetFn, enemy: Combatant, mv: Extract<GesteDeSuite, { kind: 'deplacer' }>, apresDeplacement: readonly string[] | undefined): void {
   const tgt = mv.thenTargetId === undefined ? undefined : inBattleId(get().battle!, mv.thenTargetId);
-  // LDB 40 l.74
+  // LDB 40 l.71
   if (!tgt || !frappeDArmeJouable(get().battle!, enemy, get().catalogue) || refusPriereImposee(enemy) || distanceDeContact(get().scene, enemy, tgt, get().catalogue) > meleeReachTiles(enemy.weapons, echelleDe(get().scene))) {
     armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, 0, apresDeplacement);
     return;
@@ -372,7 +372,7 @@ function armerLaFrappeOuPoursuivre(get: Get, set: SetFn, enemy: Combatant, mv: E
  *  (`progresDeFocalisation`), la malepierre et le composant consumés, celui-ci porté par la réserve,
  *  ce que coûte le dé (`suitesDuTest`), et l'Action du lanceur (`payerLesActions`). Le Round d'une Activité
  *  cumule au Rituel du lanceur (`Combatant.ritual`), sans composant lié (#879). LDB 46 l.89, l.107-113, l.128-140, l.173 ; LDB 49 l.5 ; LDB 12 l.174 ;
- *  CRB 076 l.113 ; VDM 02 l.139, l.145-149, l.157-165, l.777 ; MDG 02 l.186 ; LDB 17 l.68 */
+ *  CRB 076 l.113 ; VDM 02 l.139, l.145-149, l.157-165, l.777 ; MDG 02 l.185 ; LDB 17 l.68 */
 export function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
   const caster = garanti(actorIn(get(), step.actorId ?? ''), step.id, 'lanceur de la Focalisation');
@@ -401,7 +401,7 @@ export function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep 
   if (isCritical && focalisationCritiqueImparfaite(cat)) {
     const seaMajeure = domainSeaFocusCritMiscastMajeure(auVentDuLieu(caster, spell, magieDuLieu(get(), caster), cat), atSea, cat);
     const par = sourceDeLaCapacite(caster, 'focusNoMiscastOnDouble', cat);
-    if (par) propre = seaMajeure ? 'mineure' : null; // MDG 02 l.186
+    if (par) propre = seaMajeure ? 'mineure' : null; // MDG 02 l.185
     else propre = seaMajeure ? 'majeure' : 'mineure';
     if (!propre && par && !doublesImparfaits(caster, cat)) lignes.push(entreeDeSansObjet(nomDe(caster), { motif: 'imparfaiteAbsorbee', par }));
   }
@@ -491,7 +491,7 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
     if (checkBattleOver(get, set)) return;
     if (!ciblesDeStructureIA(get().battle!, enemy, get().catalogue).length) return advanceTurn(get, set);
   }
-  // Son véhicule brûle ou coule : il le secourt, par le geste du joueur. MDG 13 l.588, l.672-676
+  // Son véhicule brûle ou coule : il le secourt, par le geste du joueur. MDG 13 l.586, l.670-674
   const secours = secoursVoulu(get, enemy);
   if (secours) {
     const avant = etatDuGeste(get, enemy);

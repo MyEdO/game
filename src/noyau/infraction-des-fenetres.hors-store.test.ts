@@ -1392,7 +1392,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
         { nom: 'la zone agrandie après le jet (LDB 47 l.28-31)', poser: jete(POUSSEE, [cible(false, true, { pos: { x: 15, y: 12 } })], () => g().jetRegler('cascade', 'surincantationZone', 1, idDeLIncantation(g()))), rejouer: () => g().jetValider('cascade'), sortir: () => {} },
         { nom: 'la zone posée sur un point (LDB 47 l.15)', poser: jete('comete-de-cassandora', [cible(false, true, { pos: { x: 16, y: 12 } })], undefined, () => castCommitZone(banc.getState, banc.setState, { x: 16, y: 12 })),
           rejouer: () => castCommitZone(banc.getState, banc.setState, { x: 16, y: 12 }), sortir: () => castCommitZone(banc.getState, banc.setState, { x: 12, y: 20 }) },
-        { nom: 'l’effet au choix qui la frappe (VDM 09 l.311)', poser: () => {
+        { nom: 'l’effet au choix qui la frappe (VDM 09 l.310)', poser: () => {
           banc = ouvrirLeBanc({ catalogue: aOptions([AIDER, SONNER]) });
           bataille(tenuPar('sigmar', 'pretre', mage('sort-a-options')), cible(false, true, { pos: { x: 15, y: 12 } }), loin());
           deDeCombat(20);
@@ -1568,7 +1568,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
         expect([!!incantationEnCours(g()), g().refus?.raison.motif, g().battle!.acted]).toEqual([true, 'castCancelLocked', false]);
       });
 
-      describe('l’issue du Test du sort se joue une fois, par quelque chemin qu’il se close (MSRC 16 l.152)', () => {
+      describe('l’issue du Test du sort se joue une fois, par quelque chemin qu’il se close (MSRC 16 l.146)', () => {
         /** Les lanceurs dont l'issue du Test d'incantation s'est jouée (`issueDuTest`), dans l'ordre. */
         let closes: string[] = [];
         /** `h`, tenu par `tenu`, a jeté et réussi `sort` sur `vise` ; `ensuite` règle la fenêtre. */
@@ -1719,7 +1719,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     const [SONNER, RALENTIR, AIDER] = [{ id: 'sonner', label: 'Sonner', flow: op({ op: 'condition', id: { id: 'sonne' } }) }, { id: 'aveugler', label: 'Aveugler', flow: op({ op: 'condition', id: { id: 'aveugle' } }) }, { id: 'aider', label: 'Aider', flow: op({ op: 'gainAdvantage', amount: 1 }) }];
     /** Le livre du seul Sort `sort-a-options`, à l'effet au choix parmi `options`. */
     const aOptions = (options: readonly object[]) => catalogueAvec({ 'spells.json': [{ ...entreeDe('spells', 'chut', CAT)!, id: 'sort-a-options', label: 'Sort', cn: 2, range: { kind: 'distance', value: 30, unite: 'm' }, effects: { kind: 'choix', invite: 'Quel effet ?', options } }] } as never, { regles: SANS_DEROUTE });
-    it.each([['toutes réprouvées : au lancer', [SONNER, RALENTIR], 'sonner', [1, 0], 2], ['une permise : au choix de l’autre', [AIDER, SONNER], 'sonner', [0, 1], 2], ['la permise retenue : jamais', [SONNER, AIDER], 'aider', [0, 0], 0]] as const)('le Sort à effet au choix, ses options %s (VDM 09 l.311)', (_nom, options, option, portes, peche) => {
+    it.each([['toutes réprouvées : au lancer', [SONNER, RALENTIR], 'sonner', [1, 0], 2], ['une permise : au choix de l’autre', [AIDER, SONNER], 'sonner', [0, 1], 2], ['la permise retenue : jamais', [SONNER, AIDER], 'aider', [0, 0], 0]] as const)('le Sort à effet au choix, ses options %s (VDM 09 l.310)', (_nom, options, option, portes, peche) => {
       banc = ouvrirLeBanc({ catalogue: aOptions(options) });
       bataille(tenuPar('sigmar', 'pretre', mage('sort-a-options')), cible(false, true, { pos: { x: 15, y: 12 } }), loin());
       deDeCombat(20);

@@ -139,7 +139,6 @@ Le vent est associé à la violence et à l'agressivité. Les effets magiques so
 |   | Brume rouge : Lorsque vous recevez un État Surpris, vous devez effectuer un Test de Calme Accessible (+20). Si          |
 | 3 | vous échouez et que vous êtes en situation de combat, vous entrez en Frénésie ; si vous ne l'êtes pas, vous subissez le |
 |   | Trait Psychologique Animosité (tout le monde) (WFJDR, page 190).                                                        |
-|   |                                                                                                                         |
 
 MARQUES ARCANIQUES D'*AQSHY*
 

@@ -26,12 +26,12 @@ import { saisonSchema } from './schemas/grammaire/valeurs/meteo';
 type CelluleAvail = [number, number];
 
 /** Les quatre colonnes, DÉRIVÉES du vocabulaire des saisons (`saisonSchema`, clés de `parSaison`). Leur ORDRE
- *  est celui des deux en-têtes imprimés (MDG 15 l.406, MSRC 13 l.75-78), ce que le premier test vérifie avant
+ *  est celui des deux en-têtes imprimés (MDG 15 l.405, MSRC 13 l.75-78), ce que le premier test vérifie avant
  *  de s'en servir. */
 const SAISONS_IMPRIMEES = saisonSchema.options;
 
 /**
- * MDG 15 l.406-418, recopié colonne par colonne :
+ * MDG 15 l.405-417, recopié colonne par colonne :
  *   « | Céréales | 01-05 | 01-09 | 01-18 | 01-09 | … | Pièces détachées de navire | 91-00 | 91-00 | 91-00 | 91-00 | »
  * Ordre des colonnes : Printemps, Été, Automne, Hiver.
  */
@@ -80,7 +80,7 @@ const lire = (voie: string): Document[] =>
 
 describe('Tableau des cargaisons : les documents disent ce que le livre imprime (#1659, #3578)', () => {
   it('les colonnes du vocabulaire des saisons sont celles des en-têtes IMPRIMÉS, dans l’ordre', () => {
-    // Les deux transcriptions ci-dessus sont POSITIONNELLES (MDG 15 l.406 « | Printemps | Été |
+    // Les deux transcriptions ci-dessus sont POSITIONNELLES (MDG 15 l.405 « | Printemps | Été |
     // Automne | Hiver | », MSRC 13 l.75-78 dans le même ordre de lignes).
     expect(SAISONS_IMPRIMEES, 'l’ordre des saisons a changé : les tables retranscrites ici sont lues par POSITION.').toEqual(['printemps', 'ete', 'automne', 'hiver']);
   });

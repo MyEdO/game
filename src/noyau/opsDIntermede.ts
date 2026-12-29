@@ -38,7 +38,7 @@ import { possessionLabel } from '../engine/possession';
 import { animauxDuHeros } from './dressageDInterlude';
 import { actorStatus } from '../engine/social';
 import { fromBrass, toBrass, toMoney } from '../engine/money';
-import { genreDArtefactDe } from '../engine/qualities/craftEconomy';
+import { genreDArtefactDe } from '../data/schemas/catalogue/objets';
 import { dayIndex, joursParSemaine } from '../engine/clock';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';

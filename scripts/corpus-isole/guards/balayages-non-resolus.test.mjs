@@ -1,37 +1,12 @@
-// CLIQUET des balayages NON RÉSOLUS (#2400) : toute valeur de site de lecture ou de listage que la dérivation du
-// périmètre de tests ne rattache à aucune racine est une lecture qui échappe à la dérivation. Elle se rend
-// résoluble, ou elle est au stock (`scripts/guards/balayages-non-resolus-stock.json`), qui ne fait que DÉCROÎTRE :
-// l'écart nominatif dans les deux sens (`ecartDuVolet`), le stock point fixe de sa régénération.
+// BALAYAGES NON RÉSOLUS (#2400) : toute valeur de site de lecture ou de listage que la dérivation du périmètre de
+// tests ne rattache à aucune racine est une lecture qui échappe à la dérivation. Tolérance ZÉRO, sans stock.
 //   node --test scripts/corpus-isole/guards/balayages-non-resolus.test.mjs   (gate `test:corpus-isole`)
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { cleDeSite, ecartDuVolet, remedeNomme } from '../../guards/lib/stock.mjs'
-import { ecartDeRegeneration, lireEntreesDeSite, texteEnPlace } from '../../guards/lib/stockDeSites.mjs'
-import { STOCK, mesure, regenerations } from '../../guards/lib/balayagesNonResolus.mjs'
+import { mesure } from '../../guards/lib/balayagesNonResolus.mjs'
 
-// Les mémos de l'arbre se lisent sans s'écrire : la gate refuse toute écriture sous l'arbre (#2732).
-const { sites } = await mesure(undefined, { lectureSeule: true })
-const stock = lireEntreesDeSite(join(fileURLToPath(new URL('../../..', import.meta.url)), STOCK))
-
-test('aucun balayage NON RÉSOLU neuf hors du stock — le rendre résoluble, jamais le stocker', () => {
-  const { neuves } = ecartDuVolet({ sites, stock, ou: STOCK })
-  assert.deepEqual(neuves, [], `balayage(s) NEUF(S) que la dérivation ne rattache à aucune racine :\n${neuves.join('\n')}`)
-})
-
-test('le stock ne peut que DÉCROÎTRE — toute entrée devenue résoluble en sort', () => {
-  const { perimees } = ecartDuVolet({ sites, stock, ou: STOCK })
-  assert.deepEqual(perimees, [], `entrée(s) soldée(s) — régénérer : npx tsx scripts/guards/lib/regenStock.mts scripts/guards/lib/balayagesNonResolus.mjs\n${perimees.join('\n')}`)
-})
-
-test('le stock committé est le point fixe de sa régénération', async () => {
-  for (const r of await regenerations(sites)) assert.equal(ecartDeRegeneration(r, texteEnPlace(r.chemin)), null)
-})
-
-test('une SUBSTITUTION à compte constant rougit des deux côtés', () => {
-  const substitue = [...stock.slice(1), { famille: 'autre', fichier: 'scripts/inexistant.mjs', ref: 'readFileSync : forme Bidon', occurrence: 1 }]
-  const ecart = ecartDuVolet({ sites, stock: substitue, ou: STOCK })
-  assert.ok(remedeNomme(ecart.neuves, cleDeSite(stock[0])), 'le site retiré du stock doit ressortir NEUF')
-  assert.ok(remedeNomme(ecart.perimees, cleDeSite(substitue[substitue.length - 1])), "l'entrée bidon doit ressortir SOLDÉE")
+test('aucun balayage NON RÉSOLU — le rendre résoluble (racine littérale, constante, `CONTRATS_DE_DERIVATION`)', async () => {
+  // Les mémos de l'arbre se lisent sans s'écrire : la gate refuse toute écriture sous l'arbre (#2732).
+  const { sites } = await mesure(undefined, { lectureSeule: true })
+  assert.deepEqual(sites.map((s) => `[${s.famille}] ${s.fichier} — ${s.ref}`), [])
 })

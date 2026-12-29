@@ -6,13 +6,13 @@ Conversations between Characters and NPCs are at the heart of **WFRP**. If a Cha
 
 A Test is only needed when the request involves risk, effort, or persuasion, or when gathering valuable or dangerous information (see **Asking Around**, page 150).
 
-#### **Difficulty Factors of Social Tests**
+### **Difficulty Factors of Social Tests**
 
 Use the following table as a guide when setting the Difficulty of a Social Test. Positive factors make a Test easier, while negative factors make it harder. These are only guidelines. The GM has the final say, and some NPCs will simply never agree to a Character's demands, no matter how charming or intimidating they may be.
 
 Add up the positive factors, and subtract the negative. If you are left with a positive number, the Test should be Average (+2 SL) or Easy (+4 SL). If you are left with a negative number, the Test should be Difficult (-1 SL), Hard (-2 SL), or Very Hard (-3 SL).
 
-# **Status and Social Standing**
+## **Status and Social Standing**
 
 Old World society is rigidly stratified. Commoners know their place, while the elite enjoy power and privilege that are rarely questioned. Everyone else is acutely aware of their social standing, and many spend their lives trying to improve it.
 
@@ -61,15 +61,15 @@ The number after your Status is your Standing, your social position relative to 
 | Costs   | It will cost very little to comply             | The request will be costly in terms of time or money                                 |
 | Risks   | There are few risks to the NPC                 | The NPC might be harmed or killed                                                       |
 
-# **Maintaining Status**
+## **Maintaining Status**
 
 Your Status can fall if you fail to look the part. If you lack the Trappings of your current Career level, most people treat you as having the Status of the highest Career level whose Trappings you possess. After all, is an Officer without a uniform, regiment, or symbol of rank really worthy of much respect?
 
-# **Changing Status**
+## **Changing Status**
 
 Your Status usually changes only when you change Career, advance to a new Career level, or lose the Trappings needed to maintain it. The GM may, however, also adjust your Status to reflect important events in the game. A Merchant with the graf 's ear might temporarily gain Status, while a Noble who loses their estate and falls from favour might see theirs reduced.
 
-# **Status and Social Tests**
+## **Status and Social Tests**
 
 Status shapes almost every social interaction in the Empire. Those of higher Status are used to giving orders, while those beneath them are expected to know their place. Crossing these social boundaries often makes Social Tests more difficult. A noble may happily enjoy a Brass Status Entertainer's performance, but be far less willing to share a drink afterwards.
 
@@ -87,7 +87,7 @@ Status also affects how much you earn from the *Income* Endeavour (page 199).
 
 It's often not what you know, but who you know. Winning over the right people can earn you money, information, or powerful allies.
 
-#### **EXAMPLE OUTCOMES**
+### **EXAMPLE OUTCOMES**
 
 **A Charm Test to make a good impression at a courtly ball.**
 
@@ -107,15 +107,15 @@ It's often not what you know, but who you know. Winning over the right people ca
 
 **Astounding Failure (-5 SL):** A careless word or scathing insult leaves many present aghast at your indiscretion. You earn a foul reputation with at least one NPC or faction present.
 
-#### **Make a Good Impression**
+### **Make a Good Impression**
 
 Making a good impression usually requires a Charm Test, though the player should describe or roleplay what their Character says or does. The Difficulty depends on factors such as the Character's reputation, recent actions, appearance, Status, and affiliations. A well-dressed diplomat with a generous purse is likely to receive a warmer welcome than a ragged Flagellant preaching doom.
 
-#### **Befriend Someone Useful**
+### **Befriend Someone Useful**
 
 Building a useful relationship usually happens naturally through roleplay, as characters get to know one another and exchange favours. If you need a contact quickly, however, you may spend some time and make a Charm Test to befriend a useful NPC, such as a member of the town watch, a successful merchant, or a well-connected criminal. On a success, you gain Advantage on future Charm Tests with that NPC. Useful contacts expect favours in return, and are unlikely to remain friendly if you let them down.
 
-#### **EXAMPLE OUTCOMES**
+### **EXAMPLE OUTCOMES**
 
 **An Intimidate Test to convince a merchant to close up shop**
 
@@ -135,15 +135,15 @@ Building a useful relationship usually happens naturally through roleplay, as ch
 
 **Astounding Failure (-5 SL):** Your half-hearted threats are seen as rank weakness, and the merchant laughs in your face, or offers to duel you right now and settle the matter outright.
 
-#### <span id="page-142-0" data-folio="143"></span>**SUCCESS AND CONSEQUENCE**
+### <span id="page-142-0" data-folio="143"></span>**SUCCESS AND CONSEQUENCE**
 
 Charm, Intimidate, and similar Skills are not mind control. A successful Test can make someone more helpful, compliant, or fearful, but most people will not risk everything for a stranger. Success also has consequences. A convincing lie falls apart when the truth comes to light, and those bullied or intimidated into helping you may later seek revenge — or simply inform the authorities.
 
-# **Getting Your Way**
+## **Getting Your Way**
 
 Most people in the Old World are out for themselves. Even so, a little flattery, a convincing argument, or an implied promise can often convince them to do what you want.
 
-#### **Charming Others**
+### **Charming Others**
 
 To persuade someone to do something they would not otherwise do, make a Charm Test. If the request is reasonable or the target is well disposed towards you, the Test is unopposed.
 
@@ -153,11 +153,11 @@ The Difficulty depends on what you are asking. Consider how inconvenient, danger
 
 On a success, you get your way — within reason. The GM is the final arbitrator of what an NPC is willing to agree to, regardless of the result.
 
-#### **Intimidation Tactics**
+### **Intimidation Tactics**
 
 When honeyed words fail, a threat can often succeed. To get your way, or simply instill Fear (page 183), describe your threat, then make an Intimidate Test opposed by the target's Cool. If you succeed, the target believes you and acts accordingly. You will get your way — for now — but the character is likely to become a future enemy.
 
-#### **EXAMPLE OUTCOMES**
+### **EXAMPLE OUTCOMES**
 
 **A Charm Test to convince a noble to support your claim to a mine**
 
@@ -177,11 +177,11 @@ When honeyed words fail, a threat can often succeed. To get your way, or simply 
 
 **Astounding Failure (-5 SL):** The noble is insulted you'd try to draw them into your petty squabble, and vows to claim the mine for themselves.
 
-#### **Negotiating a Discount**
+### **Negotiating a Discount**
 
 Most purchases are resolved by paying the prices listed in **Chapter 11: Consumer Guide**. Characters wishing to haggle can instead make an **Opposed Challenging (+0 SL) Haggle Test** against the seller. On a success, the total price is reduced by 10%, or 20% with an Astounding Success (+6 SL). Only one Haggle Test can be made per vendor, as most merchants have little patience for negotiating every individual item.
 
-#### <span id="page-143-0" data-folio="144"></span>**EXAMPLE OUTCOMES**
+### <span id="page-143-0" data-folio="144"></span>**EXAMPLE OUTCOMES**
 
 **A Hard (-2 SL) Gossip Test to spread word that an unpleasant but quite mundane merchant is actually a vampire**
 
@@ -201,11 +201,11 @@ Most purchases are resolved by paying the prices listed in **Chapter 11: Consume
 
 **Astounding Failure (-5 SL):** The rumour is not believed, and word gets back to the merchant of just who has been attempting to smear their name.
 
-#### **Gossip and Rumours**
+### **Gossip and Rumours**
 
 Gossip can be used to spread rumours as well as gather information (page 146). The Difficulty depends on how interesting and believable the rumour is — stories that reinforce existing beliefs work best of all. A good rumour can travel the length of the River Reik faster than any barge. It can sway public opinion, draw a rival into the open, or tarnish a hated foe's reputation.
 
-# **Carousing**
+## **Carousing**
 
 Coaching houses, squalid inns, and dwarf drinking halls are where many in the Old World go to forget their troubles. Business is struck, friendships forged, and rivalries begun over a tankard or three. Keeping up with your drinking companions is often a crucial component of success.
 
@@ -223,7 +223,7 @@ These effects last for two hours after you cease drinking, at which time they en
 | 7–8  | 'I'll Take Yer All On!': Gain Animosity (Everybody!) (see page 183).                                                                                                                                                                                                                           |
 | 9–10 | 'How Did I Get Here?': You wake up the next day, massively hungover, with little memory of what transpired. The GM and other players with you will fill in the embarrassing gaps if you investigate. Pass a Consume Alcohol Test or also gain a Poisoned Condition (see page 186). |
 
-#### **EXAMPLE OUTCOMES**
+### **EXAMPLE OUTCOMES**
 
 **A Hard (-2 SL) Charm Test to convince a gathered crowd to support your appointment as village alderman.**
 
@@ -243,13 +243,13 @@ These effects last for two hours after you cease drinking, at which time they en
 
 **Astounding Failure (-5 SL):** Rotten fruit, clumps of dirt, and anything else people can lay their hands on are tossed your way as you completely botch your attempt to curry favour.
 
-# **Public Speaking**
+## **Public Speaking**
 
 Whether stirring up an audience or persuading an angry mob not to hand you over to a Witch Hunter, public speaking can be a powerful tool.
 
 > Use Entertain (Acting) to garner the attention of a crowd, while Charm can persuade them to act. Crowds respond best to simple, direct messages, such as *'Burn down the tavern!'* or *'Do not trust the false prophet!'* The *Public Speaking* Talent lets you convey more complex ideas and use other appropriate Skills, such as Lore (Theology), instead of Charm. Gossip (page 112) can achieve similar results, though more slowly and with less control.
 
-# **Lies and Deception**
+## **Lies and Deception**
 
 Lies are a common tool of criminals, politicians, and anyone trying to stay out of trouble.
 

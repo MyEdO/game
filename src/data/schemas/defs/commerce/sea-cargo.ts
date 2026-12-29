@@ -1,5 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
-/** MDG 15 l.309-436 */
+/** MDG 15 l.308-435 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { cibleEtendueSchema, plageOuverteSchema } from '../../grammaire/valeurs/plages';
@@ -34,7 +34,7 @@ const prixDOffreSchema = z
   });
 
 const champs = {
-  /** MDG 15 l.436 */
+  /** MDG 15 l.435 */
   prixDuLivre: prixDuLivreSchema,
   achat: nommerChamps(z.strictObject({
     multiplicateurDeDisponibilite: z.number(),

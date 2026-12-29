@@ -74,8 +74,11 @@ describe('trappingRefSchema — branches de TrappingRef', () => {
     expect(parserSousCatalogue(trappingRefSchema, { id: 'epee-de-cour', count: { fixed: 2 } }, catalogueDuProcessus()).success).toBe(true);
   });
 
-  it('accepte {text} narratif hors catalogue', () => {
-    expect(trappingRefSchema.safeParse({ texte: 'collection d’alcool sans pareille' }).success).toBe(true);
+  it('un texte hors catalogue est une possession de créature, jamais une dotation de carrière ; un objet magique au choix, l’inverse', () => {
+    const texte = { texte: 'collection d’alcool sans pareille' };
+    const joker = { wildcard: 'objetMagique' };
+    expect([texte, joker].map((r) => parserSousCatalogue(possessionDeCreatureSchema, r, catalogueDuProcessus()).success)).toEqual([true, false]);
+    expect([texte, joker].map((r) => parserSousCatalogue(trappingRefSchema, r, catalogueDuProcessus()).success)).toEqual([false, true]);
   });
 
   it('accepte {id, type: vehicle} — dotation véhicule', () => {
@@ -539,7 +542,7 @@ describe('vehicles.json › ship.traits — foyer disjoint du bestiaire (#1463 L
  * Les quatre modes de panne, chacun avec le message qu'il doit NOMMER :
  *  - un TROU (une bande commence après la fin de la précédente) — le lookup replierait en silence ;
  *  - un CHEVAUCHEMENT (deux bandes couvrent la même valeur) — la seconde devient inatteignable ;
- *  - la dernière bande MARITIME plafonnée alors que MDG 15 l.383 écrit « 4 ou plus » ;
+ *  - la dernière bande MARITIME plafonnée alors que MDG 15 l.382 écrit « 4 ou plus » ;
  *  - la dernière bande TERRESTRE ouverte alors que MSRC 13 l.150-156 n'écrit aucun « ou plus ».
  */
 describe('prix d’offre — les bandes couvrent leur domaine d’un seul tenant (#1463 L-gram-3)', () => {

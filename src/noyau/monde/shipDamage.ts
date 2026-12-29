@@ -1,7 +1,7 @@
 /**
  * Foyer COQUE — vocabulaire UNIQUE des Dégâts/soins de coque (MSRC 7, MDG 13-15) : les Dégâts reçus (bélier,
  * échouage, collision) se déduisent du BE et des PA de la coque par l'op `wounds` (MSRC 07 l.46 ; MDG 12 l.60) ; ceux de
- * la coque même, dont la réparation temporaire cède, non (`sansDeduction` ; MSRC 07 l.117 ; MDG 13 l.651).
+ * la coque même, dont la réparation temporaire cède, non (`sansDeduction` ; MSRC 07 l.117 ; MDG 13 l.649).
  *
  * SOURCE UNIQUE de la coque : `state.vessel.wounds` (#296). Le Combattant-coque de trajet
  * (`travelPlan.vehicle`) reste une COPIE DE TRAVAIL nécessaire à `applyOps` (langue unique des effets)

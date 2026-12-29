@@ -12,7 +12,7 @@ The skaven know their survival depends upon secrecy and protect it ruthlessly. T
 
 — Kristiana Fellger, retired Sewer Jack
 
-# **Clanrat**
+## **Clanrat**
 
 Most skaven are clanrats, hailing from one of the many complex skaven clans that constantly bicker, politic, backstab, and eventually war on each other. They generally act on the orders of higher-status skaven, but are always looking for a way to secure a better position, most often by betrayal. They usually dress in mouldering leather or filthy cloth, with scraps of rusty and tarnished metal serving as makeshift armour. Clanrats are often sent out as scouts or raiders to scavenge for goods, search for warpstone, or raid for slaves.
 
@@ -52,7 +52,7 @@ Athletics 40, Climb 40, Dodge 40, Melee (Basic) 35, Perception 45, Track 50, Ste
 
 *Disease (Ratte Fever), Mutation, Skittish, Tracker*
 
-# <span id="page-351-0" data-folio="352"></span>**Stormvermin**
+## <span id="page-351-0" data-folio="352"></span>**Stormvermin**
 
 The elite fighters of the skaven are the stormvermin: bigger, stronger, tougher, and more disciplined than clanrats. They will serve as the core of any major assault and comprise the bodyguard of important skaven. Stormvermin are usually well armed and armoured, sporting weapon combinations favoured by their clan.
 
@@ -98,7 +98,7 @@ Climb 50, Cool 50, Dodge 60, Intimidate 50, Leadership 25, Melee (Basic 60, Pole
 
 *Disease (Ratte Fever), Mutation, Skittish, Tracker*
 
-# **Rat Ogre**
+## **Rat Ogre**
 
 Rat ogres are hulking brutes, bred in the dark caverns of the Under-empire by the demented ministerings of Clan Moulder's master mutators. They are stupid, but when driven by their skaven masters are fearless and unrelenting in combat. Rarely encountered on their own, they tend to accompany ranking skaven as bodyguards.
 

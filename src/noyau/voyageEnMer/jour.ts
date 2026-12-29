@@ -32,11 +32,11 @@ const dansLaZoneDeMer = (plan: TravelPlan): boolean => {
   return sea?.zone !== undefined && kmDone < sea.zone.a && kmDone + millesDuJour(plan) > sea.zone.de;
 };
 
-/** Le genre de l'étape où le navire court les risques que ses États ne mettent qu'aux Rounds de combat. MDG 13 l.716, l.762 */
+/** Le genre de l'étape où le navire court les risques que ses États ne mettent qu'aux Rounds de combat. MDG 13 l.714, l.760 */
 export const ETATS_DU_JOUR = 'mer-etat-du-jour';
 
 /** Les effets de fin de Round des États de `coque` que seuls les Rounds de combat jouent (`seJoueAuxRoundsDeCombat`) : hors bataille, un
- *  jour de route les joue une fois. MDG 13 l.716, l.762 */
+ *  jour de route les joue une fois. MDG 13 l.714, l.760 */
 export const etatsDuJour = (coque: Combatant | undefined, cat: Catalogue) =>
   (coque ? sourcesDEtats(coque, cat) : []).flatMap(({ effects, stacks }) => {
     const siens = effects.filter((e) => e.trigger === 'onRoundEnd' && seJoueAuxRoundsDeCombat(e.flow));
@@ -62,17 +62,17 @@ export function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
   if (sea.crisis) {
     const kind = sea.crisis.kind === 'poursuite' ? 'equipage-poursuite' : 'equipage-tourbillon';
     const testTypeId = sea.crisis.kind === 'poursuite' ? 'progression-poursuite' : 'manoeuvre';
-    // MDG 13 l.487-489
+    // MDG 13 l.485-487
     const aLaBarre = entreeDe('crewTestTypes', testTypeId, get().catalogue)?.steering;
     const empetre = aLaBarre ? empetrementDuNavire(plan.vehicle!, get().catalogue) : undefined;
-    // Le Test d'Évasion d'un Tourbillon (MDG 13 l.514-537) traverse des eaux dangereuses (LDB 10 l.966).
+    // Le Test d'Évasion d'un Tourbillon (MDG 13 l.512-535) traverse des eaux dangereuses (LDB 10 l.966).
     const evasion = sea.crisis.kind === 'tourbillon' ? garanti(findWhirlpool(sea.crisis.whirlpoolId, get().catalogue), sea.crisis.whirlpoolId, 'tourbillon').evasion : undefined;
     const st = etapeDEquipageOuDuMonde(get, testTypeId, kind, {
       ...(empetre?.penalite.manDR ? { surLeDR: [{ label: empetre.peril.label, famille: 'jet', dr: empetre.penalite.manDR, ref: RULE_REF['echouer-en-mer'] }] } : {}),
-      ...(evasion ? { contexte: 'perilDesEaux' as const, difficulty: evasion.difficulty } : {}), // MDG 13 l.531-535
+      ...(evasion ? { contexte: 'perilDesEaux' as const, difficulty: evasion.difficulty } : {}), // MDG 13 l.529-533
     });
     out.push(st);
-    // MDG 13 l.651
+    // MDG 13 l.649
     if (aLaBarre) pousseSi(out, reparationTemporaireDuNavire(get, get().travelPlan?.vehicle, st.id));
   }
   // « ÇA VA LÂCHER, CAPITAINE ! » (MDG 13 l.121-142, #443) : la Progression du jour a dépassé M+4
@@ -80,7 +80,7 @@ export function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
   out.push(...buildOverspeedSteps(get));
   // SALISSURES (MDG 13 l.148, #1105) : le Test de la semaine.
   pousseSi(out, buildFoulingStep(get));
-  // MDG 13 l.651
+  // MDG 13 l.649
   pousseSi(out, reparationTemporaireDuNavire(get, get().travelPlan?.vehicle, `jour-${sea.daysAtSea}`));
   // #212. Embuscade AUTHORÉE à ancrage déterministe : franchissement de l'ancrage ce jour → Test de
   // Perception PUIS abordage (applier `equipage-embuscade`, table `appliers`).
@@ -92,10 +92,10 @@ export function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
       out.push(etapeDEquipageOuDuMonde(get, 'perception', 'equipage-embuscade', opts));
     }
   }
-  // MDG 13 l.311
+  // MDG 13 l.310
   if (faitRoute(sea)) {
     // 4. Signal du port d'arrivée à portée (dernier jour de mer) → Test de Perception : lumière du phare
-    //    (MDG 13 l.337), son du clocher (MDG 13 l.351).
+    //    (MDG 13 l.336), son du clocher (MDG 13 l.350).
     const signal = signalDuPortDArrivee(get);
     const milesLeft = Math.max(1, plan.km - plan.kmDone - millesDuJour(plan));
     const clocher = signal === 'clocher';
@@ -104,10 +104,10 @@ export function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
       const st = buildVoyageCrewStep(get, 'perception', 'equipage-phare', {
         difficulty: spot,
         ...(clocher ? { sense: 'ouie' } : { sense: 'vue', distanceVueM: milesLeft * METRES_PAR_MILLE_MARIN }),
-      }); // MDG 13 l.337-351
+      }); // MDG 13 l.336-350
       pousseSi(out, st);
     }
-    // 5. Orientation quotidienne (MDG 13 l.311), + Carte marine (+DR, MDG 15 l.290), ou le Test de la zone de mer où se
+    // 5. Orientation quotidienne (MDG 13 l.310), + Carte marine (+DR, MDG 15 l.289), ou le Test de la zone de mer où se
     //    trouve le navire (SWC 02 l.49).
     out.push(...(dansLaZoneDeMer(plan) ? [etapeDeLaZoneDeMer(get)] : etapesDOrientation(get)));
     if (etatsDuJour(plan.vehicle, get().catalogue).length)
@@ -120,7 +120,7 @@ export function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
     pousseSi(out, st);
   }
   // 9a. Coque endommagée → Test d'équipage d'ENTRETIEN (remplace le Métier à −2 DR, MDG 14 l.116-124), à la Difficulté
-  //     de la réparation temporaire (règle maison `mer-reparation-temporaire-reparation-difficulte`, MDG 13 l.649).
+  //     de la réparation temporaire (règle maison `mer-reparation-temporaire-reparation-difficulte`, MDG 13 l.647).
   const hull = plan.vehicle!;
   if (hull.wounds.current < hull.wounds.max) {
     const { catalogue } = get();
@@ -130,13 +130,13 @@ export function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
     });
     pousseSi(out, st);
   }
-  // MDG 13 l.491, l.588, l.672-676
+  // MDG 13 l.489, l.586, l.670-674
   out.push(coutureStep({ id: 'mer-equipage-au-secours', kind: 'liberation', icon: 'voyage/reparer', label: t('fenetre.recuperation'), meta: { hullId: hull.id } }));
   return out;
 }
 
 /** Le reste du jour, la Progression `step` posée : ses étapes ; à bord d'un navire à moteur, derrière la panne que ce Test a
- *  pu causer. MDG 12 l.315 */
+ *  pu causer. MDG 12 l.313 */
 export function resteDuJour(get: Get, step: CascadeStep): { insert?: BuiltCascadeStep[]; suite?: Suite } | undefined {
   const { travelPlan, catalogue } = get();
   const coque = travelPlan?.vehicle;
@@ -147,7 +147,7 @@ export function resteDuJour(get: Get, step: CascadeStep): { insert?: BuiltCascad
   return insert.length ? { insert } : undefined;
 }
 
-/** Les milles du jour du trajet `plan`, l'arrêt de son navire déduit. MDG 12 l.315-354 */
+/** Les milles du jour du trajet `plan`, l'arrêt de son navire déduit. MDG 12 l.313-354 */
 export function millesDuJour({ sea, arretDuJour }: TravelPlan): number {
   const milles = sea?.milesToday ?? 0;
   return arretDuJour ? Math.round(milles * (1 - arretDuJour.perdues / MINUTES_PER_DAY)) : milles;
@@ -161,11 +161,11 @@ export function phaseDeProgressionDuJour(): BuiltCascadeStep {
   });
 }
 
-/** Le navire a-t-il voyagé ce jour : ni échoué, ni immobilisé par une avarie, ni à l'ancre. MDG 13 l.311 */
+/** Le navire a-t-il voyagé ce jour : ni échoué, ni immobilisé par une avarie, ni à l'ancre. MDG 13 l.310 */
 export const faitRoute = ({ causeDuJour }: SeaVoyageState): boolean =>
   !causeDuJour || !(causeDuJour.cause === 'echoue' || causeDuJour.cause === 'avaries' || ('ancre' in causeDuJour && causeDuJour.ancre));
 
-/** Le trajet en cours perd la part `part` des prochaines `minutes`, bornées à l'étape du jour. MDG 13 l.692 ; MDG 12 l.315-354 */
+/** Le trajet en cours perd la part `part` des prochaines `minutes`, bornées à l'étape du jour. MDG 13 l.690 ; MDG 12 l.313-354 */
 export function perdreLeTempsDuTrajet(get: Get, set: Set, minutes: number, part = 1): void {
   const { travelPlan: plan, worldMap } = get();
   if (!plan) return;

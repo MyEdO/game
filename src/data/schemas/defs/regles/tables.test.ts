@@ -1,4 +1,4 @@
-/** #1595 — couverture des Tables d'effets (VDM 12 l.435 « 11+ »), patron `structureCriticals.test.ts`. */
+/** #1595 — couverture des Tables d'effets (VDM 12 l.433 « 11+ »), patron `structureCriticals.test.ts`. */
 import { describe, expect, it } from 'vitest';
 import { validateDataset } from '../../validate';
 import tablesServi from '../../../tables.json';
