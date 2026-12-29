@@ -385,9 +385,9 @@ const ATTENDU = {
     // les entrées du principal (`cp -al`) ; le banc ne lui passe que le dépôt jetable de `depotGabarit.mjs` et son
     // worktree, sous os.tmpdir() ; l'arbre n'est jamais écrit.
     'scripts/ops/chantier.mjs',
-    // +1 le 2026-10-17 (#2586) : le banc du cliquet forge un dépôt knip (`package.json`, `knip.json`, sources)
+    // +1 le 2026-10-17 (#2586) : le banc des exports morts forge un dépôt knip (`package.json`, `knip.json`, sources)
     // sous un `mkdtempSync` d'os.tmpdir(), `rmSync` en finally ; l'arbre n'est jamais écrit.
-    'scripts/ops/knip-exports-ratchet.test.mjs',
+    'scripts/ops/exports-morts.test.mjs',
     'scripts/guards/lib/protectionWorktree.mjs',
     // #2626
     'scripts/guards/lib/superviserProcessus.mjs',
@@ -478,7 +478,6 @@ const ATTENDU = {
     // porte `import.meta.main` de `suivi.mjs`, et sous le `mkdtempSync` d'os.tmpdir() de `suivi.test.mjs` ;
     // l'arbre n'est jamais écrit.
     'scripts/test/verrou.mjs',
-    'scripts/ops/knip-exports-ratchet.mjs',
     // +2 le 2026-09-16 (#1776) : le ruleset `main` (`scripts/ops/ruleset-main.mjs`).
     // · `ruleset-main.mjs` n'écrit QUE le corps du ruleset dans un fichier d'`os.tmpdir()`, pour le
     //   passer à `gh api --input` (`executer` de ruleset-main.mjs) ; les tests appellent `executer` avec
@@ -939,7 +938,6 @@ const ATTENDU = {
     "scripts/guards/lib/purgerPerimes.mjs",
     "scripts/guards/lib/renommageResilient.mjs",
     "scripts/migrations/lib/joue.mjs",
-    "scripts/ops/knip-exports-ratchet.mjs",
     // #5573 : acquis par le banc des workflows (`scripts/test/lib/bancWorkflows.mjs`) ; `avecLivresForges` pose ses
     // livres sous un `mkdtempSync` d'os.tmpdir(), retiré par `rmSync` en finally ; l'arbre n'est jamais écrit.
     "scripts/raw/lib/livreForge.testkit.mjs",

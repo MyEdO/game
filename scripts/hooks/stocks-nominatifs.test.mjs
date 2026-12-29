@@ -163,7 +163,6 @@ test('périmètre — les porteurs de stock, et eux seuls', () => {
   assert.equal(estPorteurDeStock('scripts/raw/empty-folios-benignes-stock.json'), true, 'et son pendant bénin — DEUX fichiers, pour qu\'un reclassement soit une croissance nette (#1727 T2)')
   assert.equal(estPorteurDeStock('scripts/guards/raw-blind-refs-stock.json'), true, 'stock nominatif tenu hors du dossier `raw/` par `rawRefIntegrity.mjs`')
   assert.equal(estPorteurDeStock('scripts/guards/lib/decisions-baseline.json'), true, 'stock NOMINATIF de sites du détecteur de commentaires')
-  assert.equal(estPorteurDeStock('knip-exports-baseline.json'), true, 'gel d\'exports à clés-chemins, à la RACINE')
   assert.equal(estPorteurDeStock('src/noyau/combat/registre.ts'), false, 'un module de prod n\'est pas un stock')
   assert.equal(estPorteurDeStock('docs/architecture.md'), false)
 })
@@ -212,7 +211,7 @@ test('périmètre — tout JSON suivi dont la FORME est un stock tombe sous un m
 
 // ── BASELINES DE COMPTE (#1711 T1) : ce que le filet voit, et ce qu'il ne voit pas ───────────────
 
-const BASELINE = 'knip-exports-baseline.json'
+const BASELINE = 'scripts/guards/lib/decisions-baseline.json'
 /** Diff d'UN fichier, lignes ajoutées/retirées données telles quelles, avec le numéro de la
  *  première ligne touchée : les images réelles sont fournies à côté, c'est elles qui font foi. */
 const diffAuxLignes = (fichier, debut, ajoutees, retirees = []) =>

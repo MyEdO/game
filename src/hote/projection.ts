@@ -586,6 +586,8 @@ export interface OffreEnVue {
   /** Le geste qui joue l'offre sans argument (`Offre.geste`) ; `null` : elle s'offre par candidat, ou sa case attend un
    *  paramètre que seule la console choisit. */
   geste: GesteDuNoyau | null;
+  /** L'entité du champ qui porte l'offre sans argument (`Offre.porteurId`). */
+  porteur?: string;
   /** Les candidats d'une offre qui s'offre par candidat (le sort, l'arme, l'attaque de trait), chacun nommé, le
    *  contexte qui le désigne (`offreDesignee`), le geste qui le joue et la raison qui le refuse ; vide pour une offre
    *  sans argument. */
@@ -1250,7 +1252,10 @@ function offresEnVue(etat: Jeu, offres: readonly Offre[]): OffreEnVue[] {
     if (Object.keys(o.args).length) {
       const nom = o.candidat ?? (o.porteurId === undefined ? undefined : nomEnVue(etat, o.porteurId));
       vue.candidats.push({ nom: garanti(nom, o.actionId, 'nom du candidat de l’offre'), ...(o.porteurId === undefined ? {} : { porteur: o.porteurId }), ctx: o.args, geste: o.geste, refus, armee });
-    } else vue.geste = o.geste;
+    } else {
+      vue.geste = o.geste;
+      vue.porteur = o.porteurId;
+    }
     if (o.gate.ok) {
       vue.n++;
       vue.refus = null;
