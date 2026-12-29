@@ -194,6 +194,32 @@ describe('l’objet visé, détruit ou remis en état', () => {
   });
 });
 
+describe('un objet ou une créature, porté ou au sol', () => {
+  it.each([['objet', [undefined, 40]], ['creature', [true, 37]]] as const)('« Restauration », %s : ISS 09 l.47-49', (choix, attendu) => {
+    const banc = ouvrir([pion('mage', 'heros', 0), pion('a', 'heros', 1, [objet('epee', { destroyed: true })])]);
+    const a = lu(banc, 'a');
+    a.wounds = { ...a.wounds, current: 40 };
+    a.corruption = 3;
+    applyCast(banc.getState, banc.setState, PASSE, lu(banc, 'mage'), [a], sort(banc, { id: 'restauration' }), jet({ sl: drFixe(0) }), false, undefined, {});
+    draineCascade(banc.getState, 60, undefined, (e) => (e.options?.some((o) => o.key === choix) ? choix : undefined));
+    expect([item(banc, 'a', 'epee')?.destroyed, lu(banc, 'a').wounds.current]).toEqual(attendu);
+  });
+  it.each([['restauration', 'destroyed', true, undefined], ['preservation', 'etat', undefined, { id: 'conserve' }]] as const)('« %s » joue l’objet posé à terre : ISS 09 l.47 ; ISS 14 l.9', (id, champ, destroyed, attendu) => {
+    const banc = ouvrir([pion('mage', 'heros', 0)], false);
+    banc.setState((s) => ({ partyPos: { x: 0, y: 5 }, scene: { ...s.scene!, entities: [{ id: 'tas', kind: 'prop', decor: { id: 'chest' }, pos: { x: 1, y: 5 } }] as never }, objetsAuSol: { tas: [objet('epee', destroyed ? { destroyed } : {})] } }));
+    applyCast(banc.getState, banc.setState, PASSE, lu(banc, 'mage'), [lu(banc, 'mage')], sort(banc, { id }), jet({ sl: drFixe(0) }), false, undefined, { objetsVises: { mage: 'epee' } });
+    draineCascade(banc.getState, 60, undefined, (e) => (e.options?.some((o) => o.key === 'objet') ? 'objet' : undefined));
+    const [epee] = banc.getState().objetsAuSol.tas;
+    if (attendu === undefined) expect(epee[champ]).toBeUndefined();
+    else expect(epee[champ]).toMatchObject(attendu);
+  });
+  it('« Restauration » vise qui ne porte rien, « Préservation » non : ISS 09 l.49', () => {
+    const banc = ouvrir([pion('mage', 'heros', 0), pion('nu', 'heros', 1)]);
+    const refus = (id: string) => castTargetBlock(banc.getState, lu(banc, 'mage'), sort(banc, { id }), lu(banc, 'nu'))?.refus.motif;
+    expect([refus('restauration'), refus('preservation')]).toEqual([undefined, 'sansObjetVise']);
+  });
+});
+
 describe('`prixFeint` : ISS 13 l.37-39', () => {
   const etal = (extra: Partial<MerchantState> = {}): MerchantState => ({
     entityId: 'p', compagnie: ID_DE_LA_COMPAGNIE_DU_GROUPE, archetype: 'armurier', settlement: 'ville', resaleRate: 0.5, stock: [], cart: [], bargainLocked: false, ...extra,

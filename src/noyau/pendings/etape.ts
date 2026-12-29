@@ -8,7 +8,7 @@ import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { ActeReconnu } from '../../engine/flowCore';
 import type { SaisonDeMeteo, Weather } from '../../engine/travelStages';
 import type { RefusNonTentable, RaisonDuRefus } from '../../engine/journal';
-import type { RollBreakdown } from '../../engine/combat';
+import type { AttackComposition, RollBreakdown } from '../../engine/combat';
 import type { Scene } from '../monde/scene';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
@@ -146,6 +146,7 @@ export interface CascadeStepMeta {
     | NaissanceEnCours
     | number
     | OpposedFreeze
+    | AttackComposition
     | PendingAmorti
     | OpsCtxPorte
     | LancerRetenu
@@ -588,6 +589,8 @@ export interface CascadeStepMeta {
   jetSubi?: JetSubi;
   /** Le jet de l'étape est celui d'un coup, que l'entrée de ce coup dit au journal : l'étape ne le trace pas. #1291 */
   jetAuCoup?: true;
+  /** Ce qui a fait la cible du coup `coupDansLeDos`, tel que son jet l'a compté. LDB 15 l.63 ; LDB 12 l.40 */
+  compoDuCoup?: AttackComposition;
   /** Contexte d'attaque gratuite (Frappe réactive : la branche success porte `grantFreeAttack`) — la frappe
    *  vise le tiers `targetId` ; sans lui, elle entre en file à sa seule clé (`FileDeFrappes`). Reconstruit l'`exec` impur
    *  de l'applier. Absent ⇒ branche purement data. */

@@ -79,7 +79,7 @@ export const MOTS_DES_BLESSURES = {
       echelle: o.unitesParDR ? t('codex.op.amputer.parDR') : '',
     }) + (o.durationDays !== undefined ? t('codex.op.amputer.jours', { n: humanizeFormula(o.durationDays, cat) }) : o.passagere ? t('codex.op.temporaire') : '');
   },
-  reduceToZero: () => t('codex.op.reductionAZero'),
+  reduceToZero: (o, cat) => t('codex.op.reductionAZero') + (o.sol ? t('codex.op.reductionAZero.sol', { nom: refLabel('terrains', o.sol, undefined, cat) }) : ''),
   banish: () => t('codex.op.bannissement'),
   critTwice: (o) => t(o.auProchain ? 'codex.op.critiqueDouble.auProchain' : 'codex.op.critiqueDouble'),
   suffocate: (o, cat) => t('codex.op.asphyxie') + pendant(o, cat),

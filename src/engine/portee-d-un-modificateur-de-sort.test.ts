@@ -10,7 +10,8 @@ import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { buildActorView } from './actorView';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { combatTestPenalty, prochainesAttaquesConsommees, prochainsConsommes } from './conditions';
+import { combatTestPenalty, prochainesAttaquesConsommees } from './conditions';
+import { prochainsConsommes } from './prochainsModificateurs';
 import { avecLeContexteDEtat, evalCondition, type CompareSubject } from './flowCore';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps } from './ops';
@@ -104,7 +105,7 @@ describe('le contexte d’un Test', () => {
 
   it.each(['influence', 'localiser', 'empetre', 'frenesie', 'secondeVue', 'lieuxMagiques', 'pisteDeBlesse', 'veracite'] as const)('un bonus borné à `%s` ne pèse que là', (vise) => {
     const c = poser(hero(), { op: 'testMod', amount: 10, contexte: vise });
-    expect([{ contexte: vise }, {}].map((q) => combatTestPenalty(c, { skill: 'perception', ...q }, cat))).toEqual([10, 0]);
+    expect([{ contexte: vise }, {}].map((q) => combatTestPenalty(c, { skill: { id: 'perception' }, ...q }, cat))).toEqual([10, 0]);
   });
 });
 

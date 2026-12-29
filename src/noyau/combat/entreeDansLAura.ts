@@ -52,12 +52,12 @@ export function effrayerDuBruit(get: Get, set: SetFn, emetteur: Parameters<typeo
  *  `nombre` : combien ils sont, quand la veille les compte ; `porteur` : le combattant qui porte l'objet, d'où part le bruit. DPG 34 l.271, l.295 */
 interface Alerte { objet: PlayerText; bruyante: boolean; nombre?: number; porteur?: string; phrase?: PlayerText; graveurs: readonly string[] }
 
-/** Les alertes que les passifs `mods` donnent de la présence de `c`, une par veille sans Test qu'atteint sa Taille : les
+/** Les alertes que les passifs `mods` donnent de la présence de `c`, une par veille sans Test qu'atteint sa Taille, hors celle qui cherche une matière (`signalerLesMatieres`) : les
  *  exemplaires d'une même rune (`rune.message`) lui font dire sa phrase et prévenir son graveur. DPG 34 l.271, l.295 */
 function alertesDe(c: Combatant, mods: readonly PassiveMod[], cat: Catalogue): Alerte[] {
   const veilles = new Map<string, PassiveMod[]>();
   for (const m of mods) {
-    if (m.op.op !== 'sentinelle' || m.op.skill || SIZE_ORDER[effectiveSize(c.size)] < SIZE_ORDER[m.op.tailleMin]) continue;
+    if (m.op.op !== 'sentinelle' || m.op.skill || m.op.metalOuGemme || SIZE_ORDER[effectiveSize(c.size)] < SIZE_ORDER[m.op.tailleMin]) continue;
     const { ref, label } = passivePartLine(m, 0, cat);
     const cle = ref ? `${ref.category}/${ref.id}` : label;
     veilles.set(cle, [...(veilles.get(cle) ?? []), m]);

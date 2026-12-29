@@ -3,16 +3,15 @@ import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import type { Jeu } from '../etat';
 import type { Combatant } from '../../engine/types';
 import type { EffectOp, CibleDeRole, CibleDeVolontaires } from '../../engine/flowCore';
-import { groupeEnJeu } from '../monde/combatants';
-import { membreParId } from '../compagnies';
+import { groupeEnJeu, porteurParId } from '../monde/combatants';
 
-/** Cibles d'un EffectOp de scène (`ops` on=groupe/heros). `groupe` : le groupe engagé (`groupeEnJeu`). `heros` : celui
- *  désigné par `heroId`, sa copie en jeu ou sa place (`membreParId`) ; défaut, le premier du `groupe`. SOURCE UNIQUE. */
+/** Cibles d'un EffectOp de scène (`ops` on=groupe/heros). `groupe` : le groupe engagé (`groupeEnJeu`). `heros` : le porteur
+ *  désigné par `heroId`, où qu'il soit (`porteurParId`) ; défaut, le premier du `groupe`. SOURCE UNIQUE. */
 export function effectTargets(s: Jeu, target: 'groupe' | 'heros', heroId?: string): Combatant[] {
   const groupe = groupeEnJeu(s);
   if (target === 'groupe') return groupe;
   if (!heroId) return groupe.slice(0, 1);
-  const designe = membreParId(s, heroId);
+  const designe = porteurParId(s, heroId);
   return designe ? [designe] : [];
 }
 

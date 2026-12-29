@@ -57,6 +57,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { IdDeCompagnie } from './designations';
 import type { WorldMap } from './worldMap';
 import { pointsDesEffets } from '../engine/auStatut.testkit';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 
 const [POSTE, PRISON] = ['guerite-de-fixture', 'bagne-de-fixture'];
 const [LARRONS, GARDE] = ['larrons-de-fixture', 'garde-de-fixture'].map(factionDeTest);
@@ -218,6 +219,15 @@ describe('la geôle', () => {
     expect(peches()).toEqual([0, 0]);
     jouer(banc, 'g1', { op: 'delit', gravite: 'mineur' });
     expect(peches()).toEqual([1, 0]);
+  });
+
+  it('sous Visage oublié, son délit au grand jour n’a pas de coupable reconnu (DSLF 022 l.48)', () => {
+    const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tailleDuGroupe: 4, worldMap: carteAGeoles() } });
+    for (const id of ['g1', 'g2']) banc.getState().recruterLeHeros(engage(id));
+    const { effects } = entreeDe('spells', 'visage-oublie', CATALOGUE)! as { effects: { effet: { ops: GameOp[] } } };
+    banc.setState((s) => ecrireActeur(s, 'g1', (h) => { const c = structuredClone(h); applyOps(c, effects.effet.ops, { auteurId: null, idNeuf: idsDeTest, label: 'Visage oublié', source: { kind: 'sort', id: 'visage-oublie' }, catalogue: s.catalogue }); return c; }));
+    const casiers = ['g1', 'g2'].map((id) => { jouer(banc, id, { op: 'delit', gravite: 'mineur', flagrant: true }); return placeDuHeros(banc.getState(), id)?.heros.casier; });
+    expect(casiers).toEqual([{ gravite: 'mineur' }, { gravite: 'mineur', flagrant: true }]);
   });
 
   it('du groupe, il quitte les engagés et y revient ; son dernier héros vivant ne se prend qu’au tour de campagne (MyEdO/game#7658)', () => {

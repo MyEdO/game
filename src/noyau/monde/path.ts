@@ -180,8 +180,8 @@ function neighborsOf(scene: Scene, p: Pt, cat: Catalogue, swim?: ReadonlySet<str
  *  arête non murée) — wrapper PUBLIC de `neighborsOf`, valeur partagée. SOURCE
  *  UNIQUE de connectivité réutilisée par le pas clavier d'exploration (`exploreStepDest`) : strictement
  *  la même que celle du BFS (`pathTo`), zéro ambiguïté de z. */
-export function walkNeighbors(scene: Scene, p: Pt, cat: Catalogue = catalogueDuProcessus()): readonly Pt[] {
-  return neighborsOf(scene, p, cat);
+export function walkNeighbors(scene: Scene, p: Pt, cat: Catalogue = catalogueDuProcessus(), swim?: MoveEnv['swim']): readonly Pt[] {
+  return neighborsOf(scene, p, cat, swim);
 }
 
 /** Le rayon (m) du mobile sous `env`, celui d'un homme par défaut. */
@@ -198,17 +198,17 @@ const aDistance = (p: Pt, dx: number, dy: number, distance: number): Pt => {
 };
 
 /** Les pas d'une unité ouverts autour de `p`, au plus un par cap : ses voisines à pied (`walkNeighbors`), au déplacement
- *  libre les points où un homme va droit. */
-export function pasAutour(scene: Scene, p: Pt, cat: Catalogue = catalogueDuProcessus()): readonly Pt[] {
-  if (scene.deplacement !== 'libre') return walkNeighbors(scene, p, cat);
+ *  libre les points où un homme va droit. `swim` : les sols qui lui sont ouverts de plus (`MoveEnv.swim`). */
+export function pasAutour(scene: Scene, p: Pt, cat: Catalogue = catalogueDuProcessus(), swim?: MoveEnv['swim']): readonly Pt[] {
+  if (scene.deplacement !== 'libre') return walkNeighbors(scene, p, cat, swim);
   const marche = marcheLibre(scene, {}, cat);
   return DIR8_ORDER.flatMap((cap) => marche.trajet(p, aDistance(p, DIR8_DELTA[cap].gx, DIR8_DELTA[cap].gy, 1)) ?? []);
 }
 
 /** Va-t-on de `de` à `vers` d'un seul pas de marche : une voisine à pied (`walkNeighbors`), au déplacement libre un trajet
  *  droit ou une vis ? */
-export function dUnPas(scene: Scene, de: Pt, vers: Pt, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (scene.deplacement !== 'libre') return walkNeighbors(scene, de, cat).some((n) => n.x === vers.x && n.y === vers.y && pz(n) === pz(vers));
+export function dUnPas(scene: Scene, de: Pt, vers: Pt, cat: Catalogue = catalogueDuProcessus(), swim?: MoveEnv['swim']): boolean {
+  if (scene.deplacement !== 'libre') return walkNeighbors(scene, de, cat, swim).some((n) => n.x === vers.x && n.y === vers.y && pz(n) === pz(vers));
   const marche = marcheLibre(scene, {}, cat), bout = marche.trajet(de, vers);
   return (!!bout && memeNiveau(scene, bout, vers, cat)) || marche.cheminsDepuis(de).vers(vers)?.length === 2;
 }

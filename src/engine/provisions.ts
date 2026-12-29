@@ -123,7 +123,7 @@ export function rationCount(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   return (c.items ?? []).filter((i) => isRation(i, cat)).reduce((n, i) => n + unitesDeLObjet(i), 0);
 }
 
-/** Donne `n` rations, une par une, au membre de `membres` qui en porte le moins (le premier à égalité), sans plafond
+/** Donne `n` rations glanées (`ItemInstance.sauvage`), une par une, au membre de `membres` qui en porte le moins (le premier à égalité), sans plafond
  *  par membre ; rend le fait de possession de chaque receveur, avec ses unités de rations, dans l'ordre du premier don,
  *  sous `source`, ce qui les donne. Mute les sacs. LDB 09 l.554, l.558-560 */
 export function donnerLesRations(membres: readonly Combatant[], n: number, idNeuf: FabriqueDId, cat: Catalogue, source: SourceDuFait): Applique {
@@ -131,6 +131,7 @@ export function donnerLesRations(membres: readonly Combatant[], n: number, idNeu
   for (let i = 0; i < n && membres.length; i++) {
     const h = membres.reduce((moins, m) => (rationCount(m, cat) < rationCount(moins, cat) ? m : moins));
     const ration = itemFromGive({ trappingId: 'ration' }, idNeuf, undefined, undefined, contexteDeNaissanceDObjet(h, cat), cat);
+    ration.sauvage = true;
     recevoirLObjet(h, ration, cat);
     recues.set(h, [...(recues.get(h) ?? []), ration]);
   }
