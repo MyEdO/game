@@ -437,19 +437,19 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
   });
 
   it('un tir dévié sur l’allié en mêlée n’est voulu de personne : aucun Péché ; il vaut celui de sa visée (LDB 14 l.116)', () => {
-    const tirer = (visee: Partial<Combatant>) => {
+    const tirer = (visee: Partial<Combatant>, de: number) => {
       banc = ouvrirLeBanc({ catalogue: CAT });
       melee(pretre('shallya', { weapons: arme(), characteristics: TIREUR }), ennemi({ pos: { x: 8, y: 2 }, ...visee }), allie({ pos: { x: 9, y: 2 } }));
       engage(vif('e'), vif('a'));
-      des(55);
+      des(de);
       frapper();
       const averti = infractions();
       if (averti) repondre('persister');
       resoudre();
       return [averti, vif('a').wounds.current < 20, vif('e').wounds.current, vif().sinPoints ?? 0];
     };
-    expect(tirer({})).toEqual([0, true, 20, 0]);
-    expect(tirer({ conditions: SURPRIS })).toEqual([1, true, 20, 2]);
+    expect(tirer({}, 55)).toEqual([0, true, 20, 0]);
+    expect(tirer({ conditions: SURPRIS }, 65), 'le seuil prend l’Avantage de la Surprise (LDB 14 l.204)').toEqual([1, true, 20, 2]);
   });
 
   /** Le navire dont `h`, prêtre de Shallya, sert le canon, face à `e` surpris. */

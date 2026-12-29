@@ -20,7 +20,7 @@ import { tourEnCoursDe } from './etat';
 import type { CascadeStep, PendingCascade } from './pendings/cascade';
 import type { SauvegardeSuite } from './pendings/coup';
 import type { Combatant } from '../engine/types';
-import type { VerdictDuJet } from '../engine/tests';
+import { meilleureIssue, type VerdictDuJet } from '../engine/tests';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { malDeLaManoeuvre, spellTargetHarm } from './monde/aiSpellValue';
 import {
@@ -45,7 +45,8 @@ import {
   type VerbesDeFenetre,
   estATousLesSieges,
 } from './modalArbiter';
-import { stepReady } from './cascade';
+import { porteursDeLEtape, stepReady } from './cascade';
+import { FLOWS } from './rollFlowSpecs';
 import { stepInteraction } from './interactionDEtape';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, type FlowKey, type FluxDuVerbe, type FlowVerbs } from './flowVerbs';
 import { aiDriven, decidingSeat, detientLAutoriteDuJeu, withActingSeat } from './netOwnership';
@@ -97,7 +98,15 @@ export function jouerLeJetDeLEtape(get: Get, id: string): void {
   if (!etape) return;
   reglerSelonLaDecision(get, etape);
   if (!stepReady(etape, get())) get().jetLancer('cascade', id);
+  if (courante() && !porteursDeLEtape(etape).some((p) => tenuParUnHumain(get(), p))) inverserAuMieux(get, id);
   if (courante()) get().jetValider('cascade');
+}
+
+/** Inverse le jet de l'étape `id` qu'aucun humain ne tient, quand l'inversion offerte lui rend une meilleure issue. LDB 23 l.209 ; DPG 34 l.103 */
+function inverserAuMieux(get: Get, id: string): void {
+  const issue = FLOWS.cascade.outcomeOf(get, id);
+  const inverse = FLOWS.cascade.reverseAvailable(get, id) ? FLOWS.cascade.reversePreview(get, id) : null;
+  if (issue && inverse && meilleureIssue(inverse, { success: issue.won, sl: issue.sl })) get().jetInverser('cascade', id);
 }
 
 /** Une rangée d'une étape à plusieurs jets : l'id que ses verbes désignent (`pid`). */

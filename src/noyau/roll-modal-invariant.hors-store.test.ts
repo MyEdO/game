@@ -139,7 +139,7 @@ const DEFENDER_ROLL_SITES = new Set([
   'resolveDualSecond',    // repli non surfacé seulement (2ᵉ frappe, LDB 10 l.773 ; surfacé → la validation de l'attaque interpose, #998)
 ]);
 /** Les chemins d'attaque hors du geste d'attaque : tous passent par la couture du coup (#989, #1474). */
-const PORTEURS_DE_COUP = ['runCleaveChain', 'applyTalentFreeAttack', 'doAttack', 'jouerLeTirRapide'];
+const PORTEURS_DE_COUP = ['runCleaveChain', 'applyTalentFreeAttack', 'doAttack'];
 
 /** Nom de la fonction top-level ENGLOBANTE d'un index de caractère (déclarations `function`). */
 function enclosingFn(src: string, at: number): string {

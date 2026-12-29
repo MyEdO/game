@@ -234,7 +234,7 @@ describe('le lanceur tient sa ligne (MSRC 14 l.159)', () => {
     const apresLeTour = banc.getState().battle!;
     expect([apresLeTour.round, apresLeTour.order[apresLeTour.turn]], 'son tour est passé').not.toEqual([b.round, 'l1']);
     expect(journal.length, 'un tour passé à tenir sa ligne, sans tir').toBeGreaterThan(0);
-    expect(journal, 'rien d’autre que tenir sa ligne').toEqual(journal.map(() => ({ sorte: 'grappin', fait: { genre: 'tient', nom: 'Pirate' } })));
+    expect(journal, 'rien d’autre que tenir sa ligne').toEqual(journal.map(() => ({ sorte: 'grappin', fait: { genre: 'tient', nom: nomDe(de('l1')) } })));
     expect([de('l1').pos!.y, heros().wounds.current]).toEqual([3, pv]);
     rompre('corde-l1');
     const b2 = banc.getState().battle!;

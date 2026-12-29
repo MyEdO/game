@@ -879,7 +879,7 @@ export type RaisonDuRefus =
       | 'noBattementTarget' | 'noCoupBas' | 'noDesarmement' | 'noDistraireTarget' | 'noEntanglingWeapon' | 'runeEveillee' | 'noFreeWeaponAttack' | 'noLoadedPostes'
       | 'pasAMainsNues' | 'noMeleeSet' | 'noVisor' | 'noMoveToUndo' | 'noPushbackWeapon' | 'noRangedWeapon' | 'noShantySinger' | 'nothingToReload' | 'noTrample'
       | 'pushUndercrew' | 'shantyQuartSung' | 'singleLoadout' | 'sousLEtat' | 'spellNotFocusable' | 'stateNoRecoverTest'
-      | 'unableToAct' | 'actionSpent' | 'noExtraAction' | 'movementStarted' | 'noDistraire' | 'noDressageEnCombat' | 'noDresserTarget' | 'noEmpriseTarget' | 'noCharmerTarget' | 'influencePerdue' | 'noFrenzy'
+      | 'unableToAct' | 'actionSpent' | 'noExtraAction' | 'actionIntacte' | 'actionDejaAchetee' | 'avantageIndividuel' | 'aucunEngageABattre' | 'movementStarted' | 'noDistraire' | 'noDressageEnCombat' | 'noDresserTarget' | 'noEmpriseTarget' | 'noCharmerTarget' | 'influencePerdue' | 'noFrenzy'
       | 'noIntimiderTarget' | 'noAimTarget' | 'noMomentum' | 'noPosteManned' | 'noRank' | 'noReserveToVent' | 'noShieldsman' | 'noTeamToAid' | 'notAVehicle'
       | 'notAVessel' | 'notAtHelm' | 'notEngaged' | 'notMounted' | 'notRoundStart' | 'mainTenue' | 'personneNAgit' | 'bouclierUtilise'
       | 'sansCandidat' | 'sansCandidatDuContexte' | 'sansEntree' | 'effetSansGesteOffert' | 'gesteHorsCombat' | 'gesteOffertJoue' | 'sansMalusDIvresse' | 'loadoutSwapped' | 'hullHasNoBody' | 'alreadyEngaged' | 'cannotMove'
@@ -1197,7 +1197,7 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'focalisation'; lanceur: PlayerText; sort: { id: string }; issue: IssueDeLaFocalisation }
   | { sorte: 'fiasco'; tirage: TirageDeFiasco }
   | { sorte: 'revelation'; revele: FaitRevele }
-  | { sorte: 'plaie'; issue: 'infectee' | 'pansee' | 'traitee' | 'persiste'; nom: PlayerText }
+  | { sorte: 'plaie'; issue: 'infectee' | 'pansee' | 'traitee' | 'persiste' | 'nonSoignee'; nom: PlayerText }
   | { sorte: 'critique'; critique: CritiqueDuCombattant }
   | { sorte: 'critiqueDeNavire'; critique: CritiqueDuNavire }
   | { sorte: 'critiqueDeStructure'; critique: CritiqueDeStructure }
@@ -1451,7 +1451,7 @@ export type GesteJoue =
   | { verbe: 'seDesengager'; voie: 'plusPetits' | 'couvert' }
   | { verbe: 'seDesengager'; voie: 'fuite'; cible: Designe }
   | { verbe: 'seDesengager'; voie: 'esquive'; cible: Designe; reussi: boolean }
-  | { verbe: 'repousserAuBouclier' | 'entrainer' | 'surgir' | 'briserLEmpoignade' | 'empoigner' | 'lacherPrise' | 'poursuivre' | 'insulter' | 'toiser'; cible: Designe }
+  | { verbe: 'repousserAuBouclier' | 'entrainer' | 'surgir' | 'briserLEmpoignade' | 'empoigner' | 'lacherPrise' | 'charger' | 'poursuivre' | 'insulter' | 'toiser'; cible: Designe }
   | { verbe: 'percuter'; cible: Designe; deFront?: true }
   | { verbe: 'placerUnCritique'; cible: Designe; circonstance: 'enDefense' | 'malgreLaDefaite'; piege?: { parade: ObjetTenu; lame: ObjetTenu } }
   | { verbe: 'auContact'; cible: Designe; choix: 'contact' | 'normal' | null }

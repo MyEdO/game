@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { opsSurUnMembre, sauvegarderLaPartieDuRoguelite, TROPHEE, unitesDuTrapping } from '../noyau';
 import { charger, CLE_DE_LA_SAUVEGARDE, sauver } from '../sauvegarde';
-import { installerLeStockageDuBanc } from '../../recette/noyau.testkit';
+import { installerLeStockageDuBanc } from '../noyau.testkit';
 import { bourseDe, herosDuGroupe, nouvellePartie, partir, PROFILS, recrue } from './index';
 import { couronnes, poserLaBourse } from './bourse.testkit';
 import { auComptoir, prendreUneGraine } from './outils';

@@ -5,7 +5,7 @@ import type { CastableSpell } from './ai/contrat';
 import { emptyScene, Scene } from './scene';
 import { Combatant } from '../../engine/types';
 import { doctrines, type SpellData } from '../../data';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { FICHE_DE_TEST, blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
@@ -19,7 +19,7 @@ function castable(over: Partial<CastableSpell> & { id?: string } = {}): Castable
 }
 
 const enemy = (over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({ id: 'E', name: 'Tireur', kind: 'ennemi', characteristics: {} as any, wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], weapons: [{ name: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 60, qualities: [] }], armour: {} as any, skills: [], talents: [], movement: 4, pos: { x: 0, y: 0 }, ...over })) as unknown as Combatant;
+  (blessuresSurLeProfil({ id: 'E', name: 'Tireur', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, characteristics: {} as any, wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], weapons: [{ name: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 60, qualities: [] }], armour: {} as any, skills: [], talents: [], movement: 4, pos: { x: 0, y: 0 }, ...over })) as unknown as Combatant;
 
 const hero = (x: number): Combatant =>
   (blessuresSurLeProfil({ id: 'H', name: 'Héros', kind: 'heros', characteristics: {} as any, wounds: blessuresDeBase(10), conditions: [], pos: { x, y: 0 } })) as unknown as Combatant;

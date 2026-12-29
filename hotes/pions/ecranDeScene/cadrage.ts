@@ -43,21 +43,27 @@ const poserLesSorties = (s: SceneMontee, x: number, y: number, k: number): Cadre
   for (const { bouton, px, py, large } of [...s.seuils].sort((a, b) => a.py - b.py)) {
     const vrai = [x + px * k, y + (py + SEUIL.demi) * k + SEUIL.nom * u];
     const demi = large + BORDS_DES_SORTIES.cotes * u;
-    const x0 = Math.min(s.taille.l - demi, Math.max(demi, vrai[0]));
-    const dessus = s.devant.filter((c) => c.x < x0 + demi && x0 - demi < c.x + c.l), milieu = s.taille.h / 2;
-    const haut = Math.max(BORDS_DES_SORTIES.bord * u, ...dessus.filter((c) => c.y < milieu).map((c) => c.y + c.h + BORDS_DES_SORTIES.devant * u));
-    const bas = Math.min(s.taille.h - BORDS_DES_SORTIES.bord * u, ...dessus.filter((c) => c.y >= milieu).map((c) => c.y - BORDS_DES_SORTIES.devant * u));
-    const ou = { x: x0, y: Math.min(bas, Math.max(haut, vrai[1])) };
-    if (chef && Math.abs(chef[0] - ou.x) < large + 20 * k && ou.y > chef[1] - s.stature * k - 24 * u && ou.y < chef[1] + 44 * u) ou.y = chef[1] + 44 * u;
-    // À l'écart d'une voisine : dessous, sinon, le pied atteint, au-dessus.
-    const voisine = () => posees.find((p) => Math.abs(p.x - ou.x) < p.large + large + 12 * u && Math.abs(p.y - ou.y) < 55 * u);
-    for (let p = voisine(), sens = 1; p; p = voisine()) {
-      ou.y = p.y + sens * 56 * u;
-      if (ou.y <= bas) continue;
-      ou.y = bas;
-      sens = -1;
-    }
-    posees.push({ ...ou, large });
+    const dansLEcran = (cx: number) => Math.min(s.taille.l - demi, Math.max(demi, cx));
+    const auPlusPres = (x0: number) => {
+      const dessus = s.devant.filter((c) => c.x < x0 + demi && x0 - demi < c.x + c.l), milieu = s.taille.h / 2;
+      const haut = Math.max(BORDS_DES_SORTIES.bord * u, ...dessus.filter((c) => c.y < milieu).map((c) => c.y + c.h + BORDS_DES_SORTIES.devant * u));
+      const bas = Math.min(s.taille.h - BORDS_DES_SORTIES.bord * u, ...dessus.filter((c) => c.y >= milieu).map((c) => c.y - BORDS_DES_SORTIES.devant * u));
+      const ou = { x: x0, y: Math.min(bas, Math.max(haut, vrai[1])) };
+      if (chef && Math.abs(chef[0] - ou.x) < large + 20 * k && ou.y > chef[1] - s.stature * k - 24 * u && ou.y < chef[1] + 44 * u) ou.y = chef[1] + 44 * u;
+      // À l'écart d'une voisine : dessous, sinon, le pied atteint, au-dessus.
+      const voisine = () => posees.find((p) => Math.abs(p.x - ou.x) < p.large + large + 12 * u && Math.abs(p.y - ou.y) < 55 * u);
+      for (let p = voisine(), sens = 1; p; p = voisine()) {
+        ou.y = p.y + sens * 56 * u;
+        if (ou.y <= bas) continue;
+        ou.y = bas;
+        sens = -1;
+      }
+      return { ...ou, tient: ou.y >= haut, aCote: dansLEcran(Math.max(...dessus.map((c) => c.x + c.l)) + demi) };
+    };
+    // Sans place sous ce qui tient l'écran, à sa droite.
+    const auPlusDroit = auPlusPres(dansLEcran(vrai[0])), aCote = auPlusDroit.tient ? auPlusDroit : auPlusPres(auPlusDroit.aCote);
+    const ou = aCote.tient ? aCote : auPlusDroit;
+    posees.push({ x: ou.x, y: ou.y, large });
     const [dx, dy] = [vrai[0] - ou.x, vrai[1] - ou.y];
     bouton.classList.toggle('au-bord', Math.hypot(dx, dy) > 60 * u);
     bouton.style.setProperty('--vers', `${Math.atan2(dy, dx)}rad`);

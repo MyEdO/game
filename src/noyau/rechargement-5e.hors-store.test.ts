@@ -10,6 +10,7 @@ import { bibliothequeDe, composer, regle, type Catalogue } from '../data/schemas
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { applyShipPostes, rechargeDuTour } from './monde/shipPostes';
+import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { actionsDeRecharge } from '../engine/combatFeatures/dispatch';
 import { loadRegister, reloadProgressOf, weaponLoaded } from '../engine/weaponLoad';
 import { redigerLEntree } from '../hote/journal';
@@ -123,7 +124,7 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
       const banc = auTour(CAT_5E, tireur('h', 'heros', [chargee()], { talents, items: [munition('am1'), munition('am2')] }), tireur('e', 'ennemi', [EPEE]));
       banc.getState().approvisionnerLArme('am2', 'w-arb');
       const h = enJeu(banc, 'h');
-      return { charge: weaponLoaded(h, h.weapons[0]), coup: loadRegister(h, h.weapons[0]).loadedAmmoUid, offerte: rechargeDuTour(h, banc.getState().battle!, undefined, CAT_5E)?.arme.uid };
+      return { charge: weaponLoaded(h, h.weapons[0]), coup: loadRegister(h, h.weapons[0]).loadedAmmoUid, offerte: rechargeDuTour(objetDuNarratif(null, CAT_5E), h, banc.getState().battle!, undefined, CAT_5E)?.arme.uid };
     };
     expect(bascule([{ talentId: TALENT_RR, times: 1 }] as never)).toEqual({ charge: true, coup: 'am2', offerte: undefined });
     expect(bascule([])).toEqual({ charge: false, coup: undefined, offerte: 'w-arb' });
@@ -132,11 +133,11 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
   it('Repeater à coups restants : offert, une Action de moins (CRB 086 l.264-266, l.296) ; au 4e, rien à recharger', () => {
     const repetition = (): Weapon => arme(4, { qualities: [{ id: 'recharge', value: 4 }, { id: 'a-repetition', value: 4 }], loaded: true, chambered: 2 });
     const banc5 = auTour(CAT_5E, tireur('h', 'heros', [repetition()]), tireur('e', 'ennemi', [EPEE]));
-    expect(rechargeDuTour(enJeu(banc5, 'h'), banc5.getState().battle!, undefined, CAT_5E)?.arme.uid).toBe('w-arb');
+    expect(rechargeDuTour(objetDuNarratif(null, CAT_5E), enJeu(banc5, 'h'), banc5.getState().battle!, undefined, CAT_5E)?.arme.uid).toBe('w-arb');
     banc5.getState().rechargerLArme();
     expect(recharges(banc5)).toEqual([{ sorte: 'etendu', test: 'rechargeEnActions', porteur: 'h', objet: 'Arbalète', cumul: 1, cible: 3 }]);
     const banc4 = auTour(CAT_4E, tireur('h', 'heros', [repetition()]), tireur('e', 'ennemi', [EPEE]));
-    expect(rechargeDuTour(enJeu(banc4, 'h'), banc4.getState().battle!, undefined, CAT_4E)).toBeUndefined();
+    expect(rechargeDuTour(objetDuNarratif(null, CAT_4E), enJeu(banc4, 'h'), banc4.getState().battle!, undefined, CAT_4E)).toBeUndefined();
   });
 
   it('une blessure entre deux gestes garde le cumul au 5e, le remet à zéro au 4e (LDB 62 l.335)', () => {
@@ -164,8 +165,9 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
       characteristics: { ...CHARS, 'capacite-de-tir': 70 }, wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], fortune: 0, resilience: 0,
       skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 20 }], talents: [], weapons: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos });
+    const BOULETS: ItemInstance = { uid: 'boulets', kind: 'ammo', label: 'Boulets', subType: 'munition-de-siege', qty: 4, qualities: [], enc: 0, equipped: false };
     const recharger = (equipage: Combatant[]) => {
-      const poste = { side: 'tribord', loaded: false, reloadProgress: 0, crewIds: equipage.map((c) => c.id),
+      const poste = { side: 'tribord', loaded: false, reloadProgress: 0, crewIds: equipage.map((c) => c.id), ammo: [BOULETS],
         item: { uid: 'canon', label: 'Canon', kind: 'distance', subType: 'armes-de-siege', weaponGroup: 'poudre-noire', damage: { flat: 14, plusBF: false }, range: 75,
           qualities: [{ id: 'recharge', value: 2 }, { id: 'arme-d-equipe', value: 2 }] } } as unknown as ShipPoste;
       const navire = combattantDeTest({ id: 'ship', label: 'Frégate', kind: 'heros', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille',

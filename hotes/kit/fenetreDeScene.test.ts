@@ -120,6 +120,10 @@ describe('la fenêtre où un dé se joue', () => {
     autres[0].click();
     expect([document.querySelectorAll('.gs-appel').length, autres.map((b) => b.textContent), presses]).toEqual([1, ['Relancer 1 Chance'], [LANCER.jeu, relancer.jeu]]);
   });
+  it('le prix d’une influence, que son survol donne, s’écrit sur elle', () => {
+    auDe({}, { 'fenetre.gestes': [bouton('r', 'Relancer', 'jetRelancer', ['cascade'], { apercu: { nom: 'Relancer', lignes: [{ nom: 'Coûte', valeur: '1 Point' }] } }), LANCER] });
+    expect([...document.querySelectorAll('button:not(.gs-appel)')].map((b) => b.textContent)).toEqual(['Relancer Coûte 1 Point']);
+  });
   it('un réglage sans suite dite tient en puces, la retenue pressée', () => {
     auDe({}, { 'fenetre.reglages': [choix({ ...attaquer, detail: null }, passer)] });
     document.querySelector<HTMLElement>('.gs-puces button')!.click();
@@ -132,6 +136,16 @@ describe('la fenêtre où un dé se joue', () => {
   it('celui qui lui répond garde son visage et ses chances', () => {
     auDe({ id: 'defense/jet' }, { 'fenetre.corps': [jet({ id: 'defense/jet' }), jet({ id: 'attaque', qui: 'Ratichon', combattant: 'r', chances: { pourcent: 38, dit: '' } })] });
     expect([document.querySelector('.gs-autres-jets [data-portrait]')!.getAttribute('data-portrait'), dit('.gs-autres-jets b'), dit('.gs-autres-jets em')]).toEqual(['r', 'Ratichon', '38 %']);
+  });
+  it.each([['reussite', 'réussite', 'Échec'], ['echec', 'échec', 'Réussite']] as const)('l’échange fini en %s pour qui se défend, son adversaire finit de l’autre côté, quoi qu’ait dit son propre dé', (ton, verdict, enFace) => {
+    const tombe = { resultat: '30', verdict, ton, chances: undefined } as const;
+    auDe({}, { 'fenetre.corps': [jet({ id: 'defense/jet', ...tombe }), jet({ id: 'attaque', qui: 'Ratichon', combattant: 'r', ...tombe })], 'fenetre.gestes': [VALIDER] });
+    expect(dit('.gs-autres-jets em')).toBe(enFace);
+  });
+  it('une table qui porte le nom de la fenêtre ne le redit pas', () => {
+    const table = { type: 'entite', id: 'table', ton: 'neutre', nom: 'Les voleurs', elements: [ligne('rangee', 'Personne ne vient.')] } as never;
+    const nomme = (titre: string) => { auDe({}, { 'fenetre.titre': [ligne('titre', titre)], 'fenetre.corps': [jet(), table] }); return dit('.gs-tirage h3'); };
+    expect([nomme('Les voleurs'), nomme('La nuit')]).toEqual([undefined, 'Les voleurs']);
   });
   it.each([['sa cible', 'Cible : Ratichon', false], ['un autre que sa cible', 'Cible : Anna', true]])('un coup qui a blessé %s : son compte en bulle, que la phrase ne dit que si nul ne le lit ailleurs', (_qui, vise, enPhrase) => {
     const compte = 'Skritt touche Ratichon : 9 − 4 = 5 Blessures.';

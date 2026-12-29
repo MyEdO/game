@@ -13,7 +13,6 @@ import { loadedAmmo, unloadWeapon, weaponWithAmmo } from '../engine/items/muniti
 import { mannedPosteWeapon } from '../engine/items/postes';
 import { entreeDeNarration, entreeDeRefus } from '../engine/journal';
 import { nomDe } from '../engine/nom';
-import { tireSesMunitions } from '../engine/relations';
 import { estJete } from '../engine/tests';
 import type { Combatant, ItemInstance, ShipPoste, Weapon } from '../engine/types';
 import { effectiveWeaponDamage } from '../engine/weaponDamage';
@@ -43,10 +42,10 @@ function coupCoince(get: Get, porteur: Combatant, poste: ShipPoste): { servie: C
   return { servie, arme: munition ? weaponWithAmmo(nue, munition, cat) : nue, munition };
 }
 
-/** Le coup coincé quitte sa pièce, perdu pour qui tire ses munitions : elle se recharge. */
+/** Le coup coincé quitte sa pièce, sa munition avec lui : elle se recharge. */
 function perdreLeCoup(get: Get, porteur: Combatant, poste: ShipPoste): Applique {
   const { servie, arme, munition } = coupCoince(get, porteur, poste), perdu: Applique = [];
-  if (munition && tireSesMunitions(porteur)) consumeAmmo(servie, munition, perdu, { libelle: dataLabel(poste.item.label) }, get().catalogue);
+  if (munition) consumeAmmo(servie, munition, perdu, { libelle: dataLabel(poste.item.label) }, get().catalogue);
   unloadWeapon(servie, arme, poste);
   return perdu;
 }
