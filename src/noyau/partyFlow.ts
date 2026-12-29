@@ -2030,13 +2030,19 @@ export function releaseHeroSeats<S extends Scene | null>(scene: S): S {
  *  restent SUR LUI (il quitte le groupe avec son bien, aucun héritier vivant à défausser dessus). */
 export function renvoyerLeHeros(get: Get, set: Set, heroId: string): void {
   if (compositionRefusee(get, set, refusDeRenvoyer(get(), heroId))) return;
+  const parti = quitterEnRendant(get, set, heroId);
+  if (parti) subirLesConges(get, set, [parti.place], parti.compagnie);
+}
+
+/** Le héros `heroId` quitte sa compagnie et lui laisse ce qu'il portait pour elle (`patchDuRenvoi`) ; rend sa place d'avant, `null` sans place. */
+function quitterEnRendant(get: Get, set: Set, heroId: string): { place: PlaceDuHeros; compagnie: IdDeCompagnie } | null {
   remettreLesBiens(get, set, [heroId]);
   const s = get();
   const place = placeDuHeros(s, heroId);
-  if (!place) return;
+  if (!place) return null;
   const compagnie = compagnieDeLaPlace(s, place);
   set(patchDuRenvoi(s, s.forgerUnId, [place], compagnie));
-  subirLesConges(get, set, [place], compagnie);
+  return { place, compagnie };
 }
 
 /** Ce que le renvoi des membres à gages de `places` vaut au premier vivant de la compagnie `compagnie` qui les employait
@@ -2165,10 +2171,11 @@ export function perdreUnAllie(get: Get, set: Set, heroId: string, choisi?: strin
   return [];
 }
 
-/** Le membre à gages `h` quitte la partie pour `cause` (`laisserPartirLeHeros`) ; rend l'entrée du journal qui le dit.
- *  LDB 75 l.5 ; AA 09 l.461, l.465 */
+/** Le membre à gages `h` quitte la partie pour `cause` et laisse à sa compagnie ce qu'il portait pour elle (`quitterEnRendant`), sauf l'escroc, qui
+ *  l'emporte (`laisserPartirLeHeros`) ; rend l'entrée du journal qui le dit. LDB 75 l.5 ; AA 09 l.461, l.465 ; MyEdO/game#7976 */
 export function laisserPartirLeSalarie(get: Get, set: Set, h: Combatant, cause: CauseDuDepart): EntreeDuJournal {
-  laisserPartirLeHeros(get, set, h.id);
+  if (cause === 'escroc') laisserPartirLeHeros(get, set, h.id);
+  else quitterEnRendant(get, set, h.id);
   return entreeDeFait(h, faitDeGages(h, 0, cause));
 }
 

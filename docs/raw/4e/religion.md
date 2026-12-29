@@ -1006,7 +1006,7 @@ Les commandements sont les préceptes spécifiques à chaque culte dont la viola
 | Offre d'absolution, Pénitence achevée par l'acte | `src/noyau/triggeredEffects.ts` | `sourceDesPenitences()`, `prendreLActe()` |
 | Ce que lève une Pénitence | `src/engine/conditions.ts` | `effetsAPenitence()`, `acheverUnePenitence()`, op `penitenceAchevee` |
 | Tests envers les fidèles (136–140, 146–150) | `src/engine/magic.ts` | `groupesDesFideles()`, `difficulteEnversLesFideles()` |
-| Petits soucis (Péché d'une Prière répétée sur la même cible) | `src/engine/magic.ts`, `src/noyau/combat/resolutionDuSort.ts` | `ciblesDejaPriees()`, `consignerLaPriere()`, `applyCast()`, règle `priere-repetee-peche` |
+| Petits soucis (Péché d'une Prière répétée sur la même cible) | `src/engine/magic.ts`, `src/noyau/combat/resolutionDuSort.ts` | `pechesDeLaPriereRepetee()`, `consignerLaPriere()`, `applyCast()`, règle `priere-repetee-peche` |
 | sinPoints persisté | `src/data/types` → `Combatant.sinPoints` | — |
 | Dissipation (Miracles NON dissipables) | `src/engine/magic.ts` | `isDispellableSpell()` : `castInfoIsPrayer` → `false` |
 

@@ -6,7 +6,8 @@ import { gestesDesEffets } from '../../engine/gesteOffert';
 import type { BattleState } from '../etat';
 import { tourEnCoursDe } from '../etat';
 import type { Get } from '../flowTypes';
-import { offresDeLActif, refusDeFocalisation } from '../actionRegistry';
+import { offresDeLActif } from '../actionRegistry';
+import { refusDeFocalisation } from '../refusDeFocalisation';
 import { attaqueVoulue } from '../gestesDeLIA';
 import type { Combatant, ShipPoste, LigneDeSource } from '../../engine/types';
 import { sommeDesModificateursDR } from '../../engine/types';
@@ -51,7 +52,7 @@ import { etatDeLaJauge, jaugeDuCatalogue } from '../../engine/jauges';
 import { mouvementDeVol } from '../../engine/encumbrance';
 import { isOutOfAction } from '../../engine/conditions';
 import { attaqueDeCle, selfManeuversOf } from '../../engine/creatureAttacks';
-import { portesMagiquesPour, type PoseDeZone } from '../monde/zones';
+import { portesMagiquesPour, zonesEnJeu, type PoseDeZone } from '../monde/zones';
 import { placeDArrivee } from '../combatPlacement';
 import { surFichesFigees } from '../../engine/fichesFigees';
 import { effectiveWeapon } from '../../engine/weaponDamage';
@@ -83,7 +84,8 @@ import type { Pt } from '../monde/path';
 import { decisionNotee } from '../monde/ai';
 import { nouveauMemoDeLaDecision } from '../monde/ai/contrat';
 import type { EnemyTurnInput, CastableSpell } from '../monde/ai/contrat';
-import { chanceDuTest, drsMedians, expectedDamage, harmOfOps, bestAttackEV } from '../monde/aiSpellValue';
+import { expectedDamage, harmOfOps, bestAttackEV } from '../monde/aiSpellValue';
+import { chanceDuTest, drsMedians } from '../monde/chanceDuTest';
 import { spellIsOffensive, sortDansSaZone, spellAffinity } from '../../engine/polariteDesOps';
 import { mouvementDeSaut } from '../../engine/movement';
 import { ancreDeLaZdE } from '../../engine/spellRange';
@@ -414,6 +416,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   return {
     lieu: faitsDuLieu(get), echelleDeMarche: echelleDeMarche(battle, enemy, echelleDe(scene), get().catalogue), enemy, heroes, resolveTrapping, catalogue: get().catalogue, but: butDeLIA(get(), battle, scene, enemy, get().catalogue), ...(doitFuir(battle, enemy, get().catalogue) ? { doitFuir: true as const } : {}), ...(paire ? { paireDesDeuxArmes: paire } : {}), ...(pulsion.length ? { ciblesDePulsion: pulsion } : {}), scene, env: moveEnv(scene, battle, geom, get().catalogue), movement, spells,
     ...(mouvementDeVol(geom) == null ? { sauts: sautsDeLaScene(scene, mouvementDeSaut(geom, get().catalogue), footprintN(geom, get().catalogue), get().catalogue), sautOuvert: (arrivee: Pt) => !prudent && !('refus' in sautVersLaCase(get, enemy, arrivee)) } : {}),
+    zones: zonesEnJeu(get()),
     portes: portesMagiquesPour(battle.zones ?? [], enemy).map((p) => ({ ...p, arrivee: placeDArrivee(scene, battle, enemy, p.arrivee, get().catalogue) })),
     ...(battle.action === null && battle.reachable.size > 0 ? { zonePosee: battle.reachable } : auContact && movement > 0 ? zoneDuDesengagementAVenir(scene, battle, enemy, get().catalogue) : {}),
     // La case que le geste a refusée à une décision de ce tour, qui n'approche pas de la cible imposée, ou qui

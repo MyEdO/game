@@ -6864,7 +6864,10 @@
     },
     "appearance": {
       "species": "orc",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "habit-de-guerrier-orc"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -7935,6 +7938,9 @@
       "couleurs": {
         "yeux": {
           "id": "yeux-rouges"
+        },
+        "fourrure": {
+          "id": "fourrure-grise"
         }
       }
     },
@@ -10104,7 +10110,9 @@
     },
     "appearance": {
       "species": "humain",
-      "tenue": "mendiant"
+      "rendu": {
+        "id": "mutant"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -15076,6 +15084,7 @@
     "type": "creatures",
     "label": "Choses du Bois Mort",
     "titre": null,
+    "individu": "Chose du Bois Mort",
     "folder": "Zoo Impérial",
     "char": {
       "M": 5,
@@ -33160,6 +33169,7 @@
     "type": "creatures",
     "label": "Porteurs de pavois",
     "titre": null,
+    "individu": "Porteur de pavois",
     "folder": "Montures et bêtes de trait",
     "char": {
       "M": 3,
@@ -64099,7 +64109,15 @@
       "page": 268
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "robe-de-sorcier-du-chaos"
+      },
+      "apparencesObjets": {
+        "baton-de-combat": {
+          "id": "baton_du_chaos"
+        }
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -64286,7 +64304,15 @@
       "page": 270
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "robe-de-sorcier-du-chaos"
+      },
+      "apparencesObjets": {
+        "baton-de-combat": {
+          "id": "baton_du_chaos"
+        }
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -64498,7 +64524,15 @@
       "page": 273
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "robe-de-sorcier-du-chaos"
+      },
+      "apparencesObjets": {
+        "baton-de-combat": {
+          "id": "baton_du_chaos"
+        }
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -66275,6 +66309,7 @@
     "type": "creatures",
     "label": "Nurglings",
     "titre": null,
+    "individu": "Nurgling",
     "folder": "Démons de Nurgle",
     "char": {
       "M": 4,
@@ -71942,7 +71977,10 @@
       "page": 370
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-d-eshin"
+      }
     },
     "grantGroups": [
       "skaven",
@@ -72163,7 +72201,10 @@
       "page": 372
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-d-eshin"
+      }
     },
     "grantGroups": [
       "skaven",
@@ -72428,7 +72469,10 @@
       "page": 375
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-d-eshin"
+      }
     },
     "grantGroups": [
       "skaven",
@@ -72722,7 +72766,10 @@
       "page": 378
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-d-eshin"
+      }
     },
     "grantGroups": [
       "skaven",
@@ -78964,7 +79011,10 @@
       "page": 461
     },
     "appearance": {
-      "species": "orc"
+      "species": "orc",
+      "habit": {
+        "id": "habit-d-archer-orc"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -79156,7 +79206,10 @@
       "page": 463
     },
     "appearance": {
-      "species": "orc"
+      "species": "orc",
+      "habit": {
+        "id": "habit-d-archer-orc"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -79335,7 +79388,10 @@
       "page": 464
     },
     "appearance": {
-      "species": "orc"
+      "species": "orc",
+      "habit": {
+        "id": "habit-de-guerrier-orc"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -79572,7 +79628,10 @@
       "page": 466
     },
     "appearance": {
-      "species": "orc"
+      "species": "orc",
+      "habit": {
+        "id": "habit-de-guerrier-orc"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -79848,7 +79907,10 @@
       "page": 468
     },
     "appearance": {
-      "species": "orc"
+      "species": "orc",
+      "habit": {
+        "id": "habit-de-guerrier-orc"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -80050,7 +80112,10 @@
       "page": 470
     },
     "appearance": {
-      "species": "orc"
+      "species": "orc",
+      "habit": {
+        "id": "habit-de-chamane-orc"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -80272,7 +80337,10 @@
       "page": 474
     },
     "appearance": {
-      "species": "orc"
+      "species": "orc",
+      "habit": {
+        "id": "habit-de-chamane-orc"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -82928,7 +82996,20 @@
       "page": 516
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "robe-de-necromancien"
+      },
+      "couleurs": {
+        "peau": {
+          "id": "peau-livide"
+        }
+      },
+      "apparencesObjets": {
+        "baton-de-combat": {
+          "id": "baton_au_crane"
+        }
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -83142,7 +83223,20 @@
       "page": 518
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "robe-de-necromancien"
+      },
+      "couleurs": {
+        "peau": {
+          "id": "peau-livide"
+        }
+      },
+      "apparencesObjets": {
+        "baton-de-combat": {
+          "id": "baton_au_crane"
+        }
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -88010,6 +88104,7 @@
     "type": "creatures",
     "label": "Troglodytes",
     "titre": null,
+    "individu": "Troglodyte",
     "folder": "Les bêtes de Lustrie",
     "char": {
       "M": 5,
@@ -88109,6 +88204,7 @@
     "type": "creatures",
     "label": "Molosses à sang froid",
     "titre": null,
+    "individu": "Molosse à sang froid",
     "folder": "Les bêtes de Lustrie",
     "char": {
       "M": 4,
@@ -88198,6 +88294,7 @@
     "type": "creatures",
     "label": "Culchans",
     "titre": null,
+    "individu": "Culchan",
     "folder": "Les bêtes de Lustrie",
     "char": {
       "M": 6,
@@ -88276,6 +88373,7 @@
     "type": "creatures",
     "label": "Grenouilles géantes",
     "titre": null,
+    "individu": "Grenouille géante",
     "folder": "Les bêtes de Lustrie",
     "char": {
       "M": 3,
@@ -88368,6 +88466,7 @@
     "type": "creatures",
     "label": "Jaguars",
     "titre": null,
+    "individu": "Jaguar",
     "folder": "Les bêtes de Lustrie",
     "char": {
       "M": 6,
@@ -88549,6 +88648,7 @@
     "type": "creatures",
     "label": "Tigres à dents de sabre",
     "titre": null,
+    "individu": "Tigre à dents de sabre",
     "folder": "Les bêtes de Lustrie",
     "char": {
       "M": 5,
@@ -88635,6 +88735,7 @@
     "type": "creatures",
     "label": "Salamandres",
     "titre": null,
+    "individu": "Salamandre",
     "folder": "Les bêtes de Lustrie",
     "char": {
       "M": 6,
@@ -88820,6 +88921,7 @@
     "type": "creatures",
     "label": "Skinks",
     "titre": null,
+    "individu": "Skink",
     "folder": "Les bêtes de Lustrie",
     "char": {
       "M": 6,
@@ -88906,6 +89008,7 @@
     "type": "creatures",
     "label": "Caméléons",
     "titre": null,
+    "individu": "Caméléon",
     "folder": "Les bêtes de Lustrie",
     "char": {
       "M": 6,
@@ -89074,6 +89177,7 @@
     "type": "creatures",
     "label": "Terradons",
     "titre": null,
+    "individu": "Terradon",
     "folder": "Les bêtes de Lustrie",
     "char": {
       "M": 4,
@@ -89271,6 +89375,7 @@
     "type": "creatures",
     "label": "Abominations de Malefosse",
     "titre": null,
+    "individu": "Abomination de Malefosse",
     "folder": "Les enfants du Rat Cornu",
     "char": {
       "M": 10,
@@ -89377,6 +89482,7 @@
     "type": "creatures",
     "label": "Prêtres de la peste",
     "titre": null,
+    "individu": "Prêtre de la peste",
     "folder": "Les enfants du Rat Cornu",
     "char": {
       "M": 5,
@@ -89462,6 +89568,7 @@
     "type": "creatures",
     "label": "Mères-rats",
     "titre": null,
+    "individu": "Mère-rat",
     "folder": "Les enfants du Rat Cornu",
     "char": {
       "M": 2,
@@ -89527,6 +89634,7 @@
     "type": "creatures",
     "label": "Tirailleurs",
     "titre": null,
+    "individu": "Tirailleur",
     "folder": "Les enfants du Rat Cornu",
     "char": {
       "M": 5,
@@ -89724,6 +89832,7 @@
     "type": "creatures",
     "label": "Seigneurs de guerre",
     "titre": null,
+    "individu": "Seigneur de guerre",
     "folder": "Les enfants du Rat Cornu",
     "char": {
       "M": 6,
@@ -89817,6 +89926,7 @@
     "type": "creatures",
     "label": "Chauves-Souris Ordinaire",
     "titre": null,
+    "individu": "Chauve-souris ordinaire",
     "folder": "Créatures d'autrefois",
     "char": {
       "M": 1,
@@ -89900,6 +90010,7 @@
     "type": "creatures",
     "label": "Chauve-Souris Géantes",
     "titre": null,
+    "individu": "Chauve-souris géante",
     "folder": "Créatures d'autrefois",
     "char": {
       "M": 1,
@@ -90185,6 +90296,7 @@
     "type": "creatures",
     "label": "Chats Domestiques",
     "titre": null,
+    "individu": "Chat domestique",
     "folder": "Créatures d'autrefois",
     "char": {
       "M": 4,
@@ -90302,6 +90414,7 @@
     "type": "creatures",
     "label": "Doppelgangers",
     "titre": null,
+    "individu": "Doppelganger",
     "folder": "Créatures d'autrefois",
     "char": {
       "M": 4,
@@ -90373,6 +90486,7 @@
     "type": "creatures",
     "label": "Tortues dragon",
     "titre": null,
+    "individu": "Tortue dragon",
     "folder": "Créatures d'autrefois",
     "char": {
       "M": 6,
@@ -90789,6 +90903,7 @@
     "type": "creatures",
     "label": "Scarabées géants",
     "titre": null,
+    "individu": "Scarabée géant",
     "folder": "Créatures d'autrefois",
     "char": {
       "M": 5,
@@ -90868,6 +90983,7 @@
     "type": "creatures",
     "label": "Scorpions géants",
     "titre": null,
+    "individu": "Scorpion géant",
     "folder": "Créatures d'autrefois",
     "char": {
       "M": 5,
@@ -90959,6 +91075,7 @@
     "type": "creatures",
     "label": "Harpies",
     "titre": null,
+    "individu": "Harpie",
     "folder": "Créatures d'autrefois",
     "char": {
       "M": 4,
@@ -91195,6 +91312,7 @@
     "type": "creatures",
     "label": "Vers végétaux",
     "titre": null,
+    "individu": "Ver végétal",
     "folder": "Créatures d'autrefois",
     "char": {
       "M": 5,
@@ -91255,6 +91373,7 @@
     "type": "creatures",
     "label": "Hommes-lézards",
     "titre": null,
+    "individu": "Homme-lézard",
     "folder": "Créatures d'autrefois",
     "char": {
       "M": 4,
@@ -91333,6 +91452,7 @@
     "type": "creatures",
     "label": "Momies",
     "titre": null,
+    "individu": "Momie",
     "folder": "Créatures d'autrefois",
     "char": {
       "M": 3,
@@ -91424,6 +91544,7 @@
     "type": "creatures",
     "label": "Hiboux Ordinaire",
     "titre": null,
+    "individu": "Hibou ordinaire",
     "folder": "Créatures d'autrefois",
     "char": {
       "M": 2,
@@ -91504,6 +91625,7 @@
     "type": "creatures",
     "label": "Hiboux Géants",
     "titre": null,
+    "individu": "Hibou géant",
     "folder": "Créatures d'autrefois",
     "char": {
       "M": 2,
@@ -92510,6 +92632,7 @@
     "type": "creatures",
     "label": "Nuées",
     "titre": null,
+    "individu": "Nuée",
     "folder": "Créatures d'autrefois",
     "char": {
       "M": 4,
@@ -92713,6 +92836,7 @@
     "type": "creatures",
     "label": "Licornes",
     "titre": null,
+    "individu": "Licorne",
     "folder": "Créatures d'autrefois",
     "char": {
       "M": 8,
@@ -92792,6 +92916,7 @@
     "type": "creatures",
     "label": "Zoats",
     "titre": null,
+    "individu": "Zoat",
     "folder": "Créatures d'autrefois",
     "char": {
       "M": 7,
@@ -93021,6 +93146,7 @@
     "type": "creatures",
     "label": "Coursiers démoniaques",
     "titre": null,
+    "individu": "Coursier démoniaque",
     "folder": "Les perdus et les damnés",
     "char": {
       "M": 8,
@@ -93112,6 +93238,7 @@
     "type": "creatures",
     "label": "Diablotins",
     "titre": null,
+    "individu": "Diablotin",
     "folder": "Les perdus et les damnés",
     "char": {
       "M": 3,
@@ -93212,6 +93339,7 @@
     "type": "creatures",
     "label": "Bêtes de Nurgle",
     "titre": null,
+    "individu": "Bête de Nurgle",
     "folder": "Les perdus et les damnés",
     "char": {
       "M": 3,
@@ -93310,6 +93438,7 @@
     "type": "creatures",
     "label": "Disques de Tzeentch",
     "titre": null,
+    "individu": "Disque de Tzeentch",
     "folder": "Les perdus et les damnés",
     "char": {
       "M": 0,
@@ -93395,6 +93524,7 @@
     "type": "creatures",
     "label": "Bêtes de Slaanesh",
     "titre": null,
+    "individu": "Bête de Slaanesh",
     "folder": "Les perdus et les damnés",
     "char": {
       "M": 6,
@@ -93495,6 +93625,7 @@
     "type": "creatures",
     "label": "Chiens de Khorne",
     "titre": null,
+    "individu": "Chien de Khorne",
     "folder": "Les perdus et les damnés",
     "char": {
       "M": 6,
@@ -93593,6 +93724,7 @@
     "type": "creatures",
     "label": "Juggernautes de Khorne",
     "titre": null,
+    "individu": "Juggernaute de Khorne",
     "folder": "Les perdus et les damnés",
     "char": {
       "M": 7,
@@ -93695,6 +93827,7 @@
     "type": "creatures",
     "label": "Hurleurs de Tzeentch",
     "titre": null,
+    "individu": "Hurleur de Tzeentch",
     "folder": "Les perdus et les damnés",
     "char": {
       "M": 1,
@@ -93873,6 +94006,7 @@
     "type": "creatures",
     "label": "Démons mineurs (profil générique)",
     "titre": null,
+    "individu": "Démon mineur",
     "folder": "Les perdus et les damnés",
     "char": {
       "M": 4,
@@ -93965,6 +94099,7 @@
     "type": "creatures",
     "label": "Les Horreurs du Soufre",
     "titre": null,
+    "individu": "Horreur du Soufre",
     "folder": "Les perdus et les damnés",
     "char": {
       "M": 4,
@@ -94266,6 +94401,7 @@
     "type": "creatures",
     "label": "Démons majeurs (profil générique)",
     "titre": null,
+    "individu": "Démon majeur",
     "folder": "Les perdus et les damnés",
     "char": {
       "M": 6,
@@ -94480,6 +94616,7 @@
     "type": "creatures",
     "label": "Baalrukhs",
     "titre": null,
+    "individu": "Baalrukh",
     "folder": "Les perdus et les damnés",
     "char": {
       "M": 6,
@@ -94670,6 +94807,7 @@
     "type": "creatures",
     "label": "Mardaggs",
     "titre": null,
+    "individu": "Mardagg",
     "folder": "Les perdus et les damnés",
     "char": {
       "M": 6,
@@ -94766,6 +94904,7 @@
     "type": "creatures",
     "label": "Viydaggs",
     "titre": null,
+    "individu": "Viydagg",
     "folder": "Les perdus et les damnés",
     "char": {
       "M": 6,
@@ -94857,6 +94996,7 @@
     "type": "creatures",
     "label": "Acolytes Kairic",
     "titre": null,
+    "individu": "Acolyte Kairic",
     "folder": "Les perdus et les damnés",
     "char": {
       "M": 4,
@@ -94936,6 +95076,7 @@
     "type": "creatures",
     "label": "Tzaangors",
     "titre": null,
+    "individu": "Tzaangor",
     "folder": "Les perdus et les damnés",
     "char": {
       "M": 5,
@@ -95243,6 +95384,7 @@
     "type": "creatures",
     "label": "Gorilles",
     "titre": null,
+    "individu": "Gorille",
     "folder": "Monstres répugnants",
     "char": {
       "M": 3,
@@ -95439,6 +95581,7 @@
     "type": "creatures",
     "label": "Taureaux centaures",
     "titre": null,
+    "individu": "Taureau centaure",
     "folder": "Monstres répugnants",
     "char": {
       "M": 8,
@@ -95598,6 +95741,7 @@
     "type": "creatures",
     "label": "Centigors",
     "titre": null,
+    "individu": "Centigor",
     "folder": "Monstres répugnants",
     "char": {
       "M": 6,
@@ -95712,6 +95856,7 @@
     "type": "creatures",
     "label": "Crocodiles",
     "titre": null,
+    "individu": "Crocodile",
     "folder": "Monstres répugnants",
     "char": {
       "M": 2,
@@ -95837,6 +95982,7 @@
     "type": "creatures",
     "label": "Dryades",
     "titre": null,
+    "individu": "Dryade",
     "folder": "Monstres répugnants",
     "char": {
       "M": 5,
@@ -96006,6 +96152,7 @@
     "type": "creatures",
     "label": "Gargouilles",
     "titre": null,
+    "individu": "Gargouille",
     "folder": "Monstres répugnants",
     "char": {
       "M": 5,
@@ -96192,6 +96339,7 @@
     "type": "creatures",
     "label": "Castors géants",
     "titre": null,
+    "individu": "Castor géant",
     "folder": "Monstres répugnants",
     "char": {
       "M": 4,
@@ -96280,6 +96428,7 @@
     "type": "creatures",
     "label": "Crabes géants",
     "titre": null,
+    "individu": "Crabe géant",
     "folder": "Monstres répugnants",
     "char": {
       "M": 3,
@@ -96367,6 +96516,7 @@
     "type": "creatures",
     "label": "Escargots géants",
     "titre": null,
+    "individu": "Escargot géant",
     "folder": "Monstres répugnants",
     "char": {
       "M": 2,
@@ -96443,6 +96593,7 @@
     "type": "creatures",
     "label": "Vers lanternes",
     "titre": null,
+    "individu": "Ver lanterne",
     "folder": "Monstres répugnants",
     "char": {
       "M": 7,
@@ -96529,6 +96680,7 @@
     "type": "creatures",
     "label": "Grignoteurs",
     "titre": null,
+    "individu": "Grignoteur",
     "folder": "Monstres répugnants",
     "char": {
       "M": 7,
@@ -96619,6 +96771,7 @@
     "type": "creatures",
     "label": "Cauchemars",
     "titre": null,
+    "individu": "Cauchemar",
     "folder": "Monstres répugnants",
     "char": {
       "M": 8,
@@ -96919,6 +97072,7 @@
     "type": "creatures",
     "label": "Monstres de la pourriture",
     "titre": null,
+    "individu": "Monstre de la pourriture",
     "folder": "Monstres répugnants",
     "char": {
       "M": 5,
@@ -97019,6 +97173,7 @@
     "type": "creatures",
     "label": "Gardiens runiques",
     "titre": null,
+    "individu": "Gardien runique",
     "folder": "Monstres répugnants",
     "char": {
       "M": 2,
@@ -97091,6 +97246,7 @@
     "type": "creatures",
     "label": "Serpents de mer",
     "titre": null,
+    "individu": "Serpent de mer",
     "folder": "Monstres répugnants",
     "char": {
       "M": 6,
@@ -97188,6 +97344,7 @@
     "type": "creatures",
     "label": "Requins",
     "titre": null,
+    "individu": "Requin",
     "folder": "Monstres répugnants",
     "char": {
       "M": 7,
@@ -97291,6 +97448,7 @@
     "type": "creatures",
     "label": "Farfadets",
     "titre": null,
+    "individu": "Farfadet",
     "folder": "Monstres répugnants",
     "char": {
       "M": 2,
@@ -97563,6 +97721,7 @@
     "type": "creatures",
     "label": "Vautours",
     "titre": null,
+    "individu": "Vautour",
     "folder": "Monstres répugnants",
     "char": {
       "M": 1,
@@ -97646,6 +97805,7 @@
     "type": "creatures",
     "label": "Dragons zombies",
     "titre": null,
+    "individu": "Dragon zombie",
     "folder": "Monstres répugnants",
     "char": {
       "M": 4,
@@ -101322,7 +101482,10 @@
       "note": "Lustria 78 l.51"
     },
     "appearance": {
-      "species": "orc"
+      "species": "orc",
+      "habit": {
+        "id": "habit-de-chamane-orc"
+      }
     },
     "grantGroups": [
       "peau-verte"
@@ -101347,6 +101510,7 @@
     "type": "creatures",
     "label": "Serpents d’Anomoq",
     "titre": null,
+    "individu": "Serpent d’Anomoq",
     "folder": "Bestiaire lustrien",
     "char": {
       "M": 3,
@@ -108252,6 +108416,7 @@
     "type": "creatures",
     "label": "Serpents de Sotek",
     "titre": null,
+    "individu": "Serpent de Sotek",
     "folder": "Bestiaire lustrien",
     "char": {
       "M": 3,
@@ -113816,7 +113981,10 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "robe-de-cultiste"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [

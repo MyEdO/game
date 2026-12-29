@@ -97,7 +97,7 @@ describe('#4227 — identité du navire de campagne en combat', () => {
     const s = scene();
     Object.assign(s.encounters[0].members![0], { side: 'allie', navireDeCampagne: true });
     const { mine, foe } = combat(s);
-    expect([mine, foe].map((c) => c.label)).toEqual([findVehicleById('cogue')!.label, findVehicleById('cogue')!.label]);
+    expect([mine, foe].map((c) => c.label).sort()).toEqual([1, 2].map((n) => `${findVehicleById('cogue')!.label} ${n}`));
     expect(seaMagicContext(banc.getState()).atSea).toBe(false);
     finalizeBattle(banc.getState, banc.setState);
     expect(banc.getState().vessel!.wounds!.current).toBe(12);
@@ -114,7 +114,7 @@ describe('#4227 — identité du navire de campagne en combat', () => {
 
   it('une rencontre désignée sans navire de campagne garde ses deux coques normales', () => {
     const { mine, foe } = combat(scene(), null);
-    expect([mine, foe].map((c) => c.label)).toEqual([findVehicleById('cogue')!.label, findVehicleById('cogue')!.label]);
+    expect([mine, foe].map((c) => c.label).sort()).toEqual([1, 2].map((n) => `${findVehicleById('cogue')!.label} ${n}`));
     finalizeBattle(banc.getState, banc.setState);
     expect(banc.getState().vessel).toBeNull();
   });

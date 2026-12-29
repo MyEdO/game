@@ -332,7 +332,7 @@
     "kind": "flag",
     "default": false,
     "coeur": "4e",
-    "hint": "Avec cette option, les héros et leurs alliés alimentent une réserve d’Avantage commune, et les combattants hostiles ou neutres en alimentent une autre. En fin de Round, le camp le plus nombreux gagne 1 Avantage, pris à l’autre camp s’il lui en reste. Un combattant avec Coude-à-coude compte pour deux. Ce gain remplace la décroissance et le Surnombre du Livre de base. Les Talents et Traits qui ont une variante dans Aux Armes utilisent cette variante, indiquée dans le Compendium. Par défaut, chaque combattant conserve sa propre réserve."
+    "hint": "Avec cette option, les héros et leurs alliés alimentent une réserve d’Avantage commune, et les combattants hostiles ou neutres en alimentent une autre. L’Avantage ne donne plus de bonus aux jets : il se dépense pour Battre, tenter un Coup tordu, fournir un Effort supplémentaire, faire une Retraite stratégique ou prendre une Action supplémentaire. Un Test opposé gagné n’en rapporte qu’à celui qui l’a déclenché, une Compétence bien employée en rapporte 2, ou 3 avec 6 DR, et une Charge aide de 10 le premier Test de Corps à corps au lieu d’en rapporter. En fin de Round, le camp le plus nombreux gagne 1 Avantage, pris à l’autre camp s’il lui en reste. Un combattant avec Coude-à-coude compte pour deux. Ce gain remplace la décroissance et le Surnombre du Livre de base. Les Talents et Traits qui ont une variante dans Aux Armes utilisent cette variante, indiquée dans le Compendium. Par défaut, chaque combattant conserve sa propre réserve."
   },
   {
     "id": "combat-aa-armement",
@@ -1417,6 +1417,31 @@
     "kind": "flag",
     "default": false,
     "hint": "Les hommes en nombre d’une compagnie se paient chaque jour, la somme de leurs Statuts. À demi-solde, –10 aux Tests de Puissance ; impayés deux jours, ils partent."
+  },
+  {
+    "id": "regie-des-lieux",
+    "type": "reglesOptionnelles",
+    "label": "Les lieux s’administrent",
+    "ref": "EDOC 05 l.236-242 ; ADE II 08 l.55-56",
+    "group": "Marché",
+    "kind": "flag",
+    "default": false,
+    "hint": "Chaque lieu tenu rapporte à qui le tient, qui y bâtit ce que dit le catalogue des constructions ; où la guerre coûte aussi, il en paie la garnison. Par défaut : désactivée.",
+    "maison": "Le livre dit à quoi servent l’impôt et les droits d’une ville, et ce que coûte une armée, sans dire ce qu’un seigneur tire de ses lieux ni ce qu’il y bâtit : le trésor des factions, leur choix et les chantiers sont une adaptation. Elle ne touche pas à la croissance d’une colonie (`colonies-hors-du-nouveau-monde`)."
+  },
+  {
+    "id": "revenu-du-lieu-sous",
+    "type": "reglesOptionnelles",
+    "label": "Revenu d’un lieu (sous par jour)",
+    "ref": "EDOC 05 l.236-242",
+    "group": "Marché",
+    "kind": "param",
+    "default": 500,
+    "min": 0,
+    "max": 5000,
+    "step": 10,
+    "hint": "Ce que rapporte par jour à qui le tient un lieu qui s’administre, multiplié par sa Taille et par sa Richesse. Par défaut : 500.",
+    "maison": "Loyers, droits de marché et amendes d’un lieu, que le livre ne chiffre pas : réglé pour qu’une maison noble du Reikland paie ses garnisons à pleine solde."
   },
   {
     "id": "affamer-une-place",

@@ -11,7 +11,7 @@ import { maxBy } from '../../engine/pick';
 import { jouerLePort } from '../triggeredEffects';
 import { portDe } from '../../engine/actesReconnus';
 import type { LaissezPasser } from '../../engine/actesReconnus';
-import { enfreint, franchirLaConscience } from '../infraction';
+import { enfreint } from '../infraction';
 import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
 import { campOf } from '../../engine/relations';
@@ -74,18 +74,18 @@ export function tenirLaPanoplie(get: Get, set: SetFn, passe: LaissezPasser, c: C
   }
 }
 
-/** Set actif choisi par l'IA, sous le plafond du Tour (`refusSetDejaChange`), hors ceux que son dieu réprouve (`enfreint`) : le
+/** Le set d'armes que l'IA veut en main (`prendreLaPanoplie`), s'il n'y est pas, sous le plafond du Tour (`refusSetDejaChange`), hors ceux que son dieu réprouve (`enfreint`) : le
  *  meilleur de son genre, celui en main à valeur égale ; le genre est celui de la première arme que le set donne, les mains nues
  *  comprises, et sa valeur, le coup espéré sur l'adversaire le plus proche moins celui qu'il laisse recevoir. Entre un set de tir et
  *  un set de mêlée, la mêlée au contact, en Frénésie ou quand la porte du joueur refuse l'arme de tir pour une raison que recharger
  *  ne lève pas (`refusDeLArmeSansCible`), le tir sinon. Sans dé. MyEdO/game#7417 ; #5042 ; LDB 40 l.25-31 */
-export function aiSelectLoadout(get: Get, set: SetFn, enemy: Combatant, battle: BattleState): void {
+export function panoplieDeLIA(get: Get, enemy: Combatant, battle: BattleState): string | undefined {
   const { scene, catalogue: cat, gameTime } = get();
   const sets = enemy.loadouts ?? [];
-  if (sets.length < 2 || !enemy.pos || refusSetDejaChange(battle)) return;
+  if (sets.length < 2 || !enemy.pos || refusSetDejaChange(battle)) return undefined;
   const foes = battle.combatants.filter((c) => campOf(c) !== campOf(enemy) && !isOutOfAction(c, cat) && c.pos);
   const proche = maxBy(foes, (f) => -distanceDeContact(scene, enemy, f, cat))?.item;
-  if (!proche) return;
+  if (!proche) return undefined;
   const enMain = (lo: WeaponLoadout): Combatant => {
     const clone = structuredClone(enemy);
     loadoutSetActive(clone, lo.id);
@@ -103,7 +103,5 @@ export function aiSelectLoadout(get: Get, set: SetFn, enemy: Combatant, battle: 
   const refus = tir && refusDeLArmeSansCible(get, enemy, tir.porteur.weapons[0]);
   const auCorpsACorps = foes.some((f) => auContact(scene, enemy, f, cat)) || isFrenzied(enemy) || (!!refus && refus.motif !== 'armeARecharger');
   const voulue = auCorpsACorps ? melee ?? tir : tir ?? melee;
-  if (!voulue || voulue.id === enemy.activeLoadoutId) return;
-  const passe = franchirLaConscience(get, set, enemy, port(voulue.id));
-  if (passe) tenirLaPanoplie(get, set, passe, enemy, voulue.id);
+  return voulue?.id === enemy.activeLoadoutId ? undefined : voulue?.id;
 }

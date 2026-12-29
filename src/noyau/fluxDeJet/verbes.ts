@@ -1,6 +1,7 @@
 /** Les verbes d'un flux de jet, joués sur le slot visé. */
 import type { Get, PatchDeFlux, Set } from '../flowTypes';
 import type { FermetureDuJet } from '../../engine/journal';
+import { sourceDeLEffort } from '../combat/effort';
 import { refuserGeste, refuserGesteDuSiege } from '../refusVisible';
 import type { PendingBase, RollFlowHandlers, RollFlowSpec } from './contrat';
 import { annulationLevee, locate, pendingJouable, pendingOf, ranger, slotDe, slotLu, slotVise, touch } from './slot';
@@ -23,6 +24,7 @@ import {
   reresolveOf,
   sousLesPrises,
   verdictImpose,
+  payerLEffortDuSlot,
 } from './testDuSlot';
 import {
   ECHEC_SANS_JET,
@@ -105,13 +107,16 @@ export const forcer = <P extends PendingBase, Slot extends PendingBase>(spec: Ro
       }
     : () => spec.resolve(s, loc.slot, actor, get, {}, p);
   const reserve = garanti(actorInfluenceView(actor, undefined, undefined, catalogueDu(s)).forcerLaReussite?.reserve, actor.id, 'réserve du forçage');
-  return opForceSuccess(actor, reserve, () => auChefDeGuerre(get, loc.slot, actor, () => sousLesPrises(spec, s, loc.slot, p, get, () => forcerLeJet(spec, s, loc.slot, resolveForced))), get, set, loc.commit);
+  const force = opForceSuccess(actor, reserve, () => auChefDeGuerre(get, loc.slot, actor, () => sousLesPrises(spec, s, loc.slot, p, get, () => forcerLeJet(spec, s, loc.slot, resolveForced))), get, set, loc.commit);
+  if (force) payerLEffortDuSlot(spec, s, loc.slot, p, get, set);
+  return force;
 };
 /** Lance le slot (`RollFlowHandlers.lancer`). */
 const lancerLeSlot = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, get: Get, set: Set, pid?: string): void => {
   const s = get(); const p = pendingJouable(spec, s); if (!p) return;
   if (spec.onRoll) {
     if (fermetureDuLancer(jetPose(spec, p, s))) return;
+    payerLEffortDuSlot(spec, s, p as unknown as Slot, p, get, set);
     const { relance } = suivreLaRelanceAuDe(() => sousLesPrises(spec, s, p as unknown as Slot, p, get, () => spec.onRoll!(get, set, p)));
     const pose = relance && pendingOf(spec, get());
     if (pose) locate(spec, set, get, pose, pid)?.commit({}, { rerolled: true });
@@ -120,6 +125,7 @@ const lancerLeSlot = <P extends PendingBase, Slot extends PendingBase>(spec: Rol
   // PAS de garde `passive` : le jet INITIAL d'un témoin doit être résolu (auto-roll IA à l'ouverture).
   const loc = locate(spec, set, get, p, pid); if (!loc) return;
   const actor = spec.actor(s, loc.slot, p);
+  payerLEffortDuSlot(spec, s, loc.slot, p, get, set);
   opRoll(spec.rolled(loc.slot, s), () => auChefDeGuerre(get, loc.slot, actor, () => sousLesPrises(spec, s, loc.slot, p, get, () => spec.resolve(s, loc.slot, actor, get, undefined, p))), loc.commit);
 };
 /** Le slot qu'un verbe d'influence vise, son jet encore ouvert au geste (`pendingInfluencable`). */
@@ -180,12 +186,12 @@ export const lecturesDuFlux = <P extends PendingBase, Slot extends PendingBase>(
   prisesEnAttente(get, pid) {
     const s = get(); const p = pendingOf(spec, s); if (!p) return null;
     const slot = spec.multi ? slotDe(spec, p, s, pid) : p as unknown as Slot;
-    const actor = slot && (slot.sansMalus || slot.modificateurJoue || slot.avantageAchete) && !spec.rolled(slot, s) ? spec.actor(s, slot, p) : undefined;
+    const actor = slot && (slot.sansMalus || slot.modificateurJoue || slot.effort || slot.avantageAchete) && !spec.rolled(slot, s) ? spec.actor(s, slot, p) : undefined;
     if (!slot || !actor) return null;
     const cat = catalogueDu(s);
     const jet = slot.sansMalus && jetAVenir(spec, s, slot, actor, p, get as Get);
     const levee = jet ? leveeDuJet(actor, jet, cibleDuTest(0), cat) : null;
-    return { porteur: actor.id, sources: [...(levee ? [levee] : []), ...(slot.modificateurJoue ? [slot.modificateurJoue] : []), ...(slot.avantageAchete ? [sourceDeLAvantageAchete(cat)] : [])] };
+    return { porteur: actor.id, sources: [...(levee ? [levee] : []), ...(slot.modificateurJoue ? [slot.modificateurJoue] : []), ...(slot.effort ? [sourceDeLEffort(slot.effort, cat)] : []), ...(slot.avantageAchete ? [sourceDeLAvantageAchete(cat)] : [])] };
   },
   reverseAvailable(get, pid) {
     return fermeturesDuSlot(spec, get, pid).inverser === null;

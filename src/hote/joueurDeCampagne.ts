@@ -43,6 +43,7 @@ import {
   joueursDeLaRencontre,
   rencontreAuxDesDuMonde,
   ordresDuSiege,
+  secoursDu,
   siegeDe,
   siegesDeLaRencontre,
   compagniesDe,
@@ -110,31 +111,35 @@ export interface PersonnageDevantLOrigine { refus: string | null; selonLui: stri
 /** Les étapes d'une route dont le tirage se lit sans arrêter le groupe, un dé nu excepté : le temps qu'il y fait. */
 const LUES_EN_CHEMIN: ReadonlySet<string> = new Set(['etape-meteo']);
 
-/** La fenêtre qui tient la main sur la route demande-t-elle le joueur : un choix, une rencontre ou un coup à lire, un État que
- *  sa Détermination retire, un Test raté qu'il peut relancer ? PUR. MyEdO/game#7827 */
+/** La fenêtre qui tient la main sur la route demande-t-elle le joueur : un choix, une rencontre ou un coup à lire ? Un Test s'y joue
+ *  sans lui. PUR. MyEdO/game#7827 ; MyEdO/game#7967 */
 function decisionEnRoute(s: Partie): boolean {
   const f = fenetreDuJeu(s);
   if (!f || s.battle || f.cle !== 'cascade') return true;
   const { etape } = f;
-  if (!etape) return false;
-  const offre = (verbe: string) => fenetreADessiner(s)!.gestes.some((g) => g.verbe === verbe && g.ouvert && !g.raison);
+  if (!etape || enjeuDuTest(s, etape)) return false;
   const interaction = stepInteraction(etape);
-  if (offre(NOM_DE_VERBE.depenserLaDetermination)) return true;
-  const enjeu = enjeuDuTest(s, etape);
-  if (enjeu) return enjeu === 'aDecider';
   return !etape.de && !LUES_EN_CHEMIN.has(etape.kind) && (interaction === 'choix' || interaction === 'quantite' || interaction === 'affichage');
+}
+
+/** La fenêtre qui tient la main laisse-t-elle dépenser un point : de Chance sur un Test (`enjeuDuTest`), de Détermination contre un État ?
+ *  PUR. MyEdO/game#7827 */
+function pointADepenser(s: Partie): boolean {
+  const etape = fenetreDuJeu(s)?.etape;
+  return !!etape && (enjeuDuTest(s, etape) === 'aDecider'
+    || fenetreADessiner(s)!.gestes.some((g) => g.verbe === NOM_DE_VERBE.depenserLaDetermination && g.ouvert && !g.raison));
 }
 
 /** La fenêtre qui tient la main sur `s` n'a-t-elle rien à dire ? MyEdO/game#7875 */
 const estMuette = (s: Partie): boolean => !zonesDeLEcran(s, projeter(s, 0, 0, PROJECTION_SANS_BORNE), fenetreADessiner(s), null, null, [])['fenetre.corps'].length;
 
 /** La fenêtre qui tient la main dans un lieu ne demande-t-elle rien au joueur : des dés nus, un bilan qui ne dit rien
- *  (`estMuette`), ou ce qu'on vient de lui remettre, que son sac reçoit ? Hors d'une conversation, un jeu qui jette d'office les dés du
- *  monde (`ReglageDuTour.desDuMondeDOffice`) y joue aussi les Tests, comme sur la route (`decisionEnRoute`). PUR. MyEdO/game#7827 ; MyEdO/game#7875 */
+ *  (`estMuette`), ou ce qu'on vient de lui remettre, que son sac reçoit ? Hors d'une conversation et d'un site qu'il fouille, un jeu qui jette d'office les dés du
+ *  monde (`ReglageDuTour.desDuMondeDOffice`) y joue aussi les Tests où aucun point ne se dépense (`pointADepenser`). PUR. MyEdO/game#7827 ; MyEdO/game#7875 */
 function sansDecisionDansUnLieu(s: Partie): boolean {
   const f = fenetreDuJeu(s);
   if (s.battle) return false;
-  if (s.reglageDuTour?.desDuMondeDOffice && !s.dialogue && !decisionEnRoute(s)) return true;
+  if (s.reglageDuTour?.desDuMondeDOffice && !s.dialogue && !s.site && !decisionEnRoute(s) && !pointADepenser(s)) return true;
   return f?.cle === 'butin' || (f?.cle === 'cascade' && (f.etape ? !!f.etape.de : estMuette(s)));
 }
 
@@ -436,7 +441,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
     /** Ouvre l'interlude d'une semaine. */
     semaine: (panneau: PanneauDeLHote): CoupJoue => jouer([{ type: 'interlude', semaines: 1 }], panneau),
     /** Le tour se déroule-t-il de lui-même (`tourADerouler`), rien n'attendant le joueur. MyEdO/game#7827 */
-    tourDu: () => tourADerouler(etat()) && !etat().battle && !fenetreDuJeu(etat()),
+    tourDu: () => tourADerouler(etat()) && !etat().battle && !etat().dialogue && !fenetreDuJeu(etat()),
     /** Résout le tour de campagne (`gesteDeResoudreLeTour`) de l'écran du lieu du groupe, ses fenêtres laissées au joueur, et cède
      *  à chaque reprise de l'horloge (`resultatParReprise`) ; lève son refus. MyEdO/game#7024 ; MyEdO/game#5982 */
     *tourSuivant(panneau: PanneauDeLHote): Generator<void, CoupJoue> {
@@ -475,10 +480,11 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
     },
     /** Joue ce qui se présente sans décision du joueur : sur la route, ses dés du monde, ses Tests, leur clôture
      *  (`decisionEnRoute`) ; dans un lieu, les dés nus et les objets
-     *  remis (`sansDecisionDansUnLieu`). MyEdO/game#7827 */
+     *  remis (`sansDecisionDansUnLieu`), et les secours au groupe à terre (`secoursDu`). MyEdO/game#7827 ; MyEdO/game#7967 */
     sansDecision(panneau: PanneauDeLHote): CoupJoue {
       const resultats: CoupJoue['resultats'] = [];
       jouerLesGestesAttendus(o, [], { ecouter: (r) => { resultats.push(r); }, choisir: (f, s) => (!f.etape && sansDecisionDansUnLieu(s) ? choisirSansJoueur(f, s) : null) }, (s) => ((lieuDuGroupe(s) ? !sansDecisionDansUnLieu(s) : decisionEnRoute(s)) ? true : null));
+      if (secoursDu(etat())) resultats.push(...jouerLeJeu(o, { type: NOM_DE_VERBE.releverLeGroupe, args: [] }, panneau).resultats);
       return { panneau, journal: lignesSuivantes(o, resultats.flatMap((r) => r.journal)), resultats };
     },
     /** Joue la première affaire du tour en attente (`affaireEnAttente`) : une rencontre aux dés du monde

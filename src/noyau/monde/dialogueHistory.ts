@@ -1,5 +1,5 @@
 /** Un tour de dialogue ARCHIVÉ (#718) : ce qui a été dit + la réponse choisie, horodaté (gameTime).
- *  Verbatim — sert la relecture joueur, jamais une logique. */
+ *  Verbatim — sert la relecture joueur, et la réplique qui change une fois entendue (`repliqueDuNoeud`). */
 export interface DialogueTurn {
   /** Nom AFFICHÉ du locuteur (label d'entité résolu), absent si le dialogue n'a pas de speaker. */
   speaker?: string;

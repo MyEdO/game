@@ -90,7 +90,17 @@
     [data-theme-du-kit] .en-scene .ecran-de-la-carte .hud::before { content: ""; position: fixed; left: -90px; top: -90px; width: 620px; height: 300px; background: radial-gradient(closest-side, rgba(var(--gs-fond), .902), rgba(var(--gs-fond), .6275) 55%, transparent); pointer-events: none; }
   }
   [data-theme-du-kit] .en-scene :is(.mini-carte, .socle-compagnie:has(> .fond > .vide)) { display: none; }
+  [data-theme-du-kit] .en-scene .legende-de-la-carte { margin: 0; font: 400 16px/20px var(--police-unie); color: var(--gs-os); text-shadow: 0 0 6px rgb(var(--gs-contour)), 0 0 3px rgb(var(--gs-contour)); }
+  @media (min-width: 900px) {
+    [data-theme-du-kit] .en-scene .ecran-de-la-carte:has(.socle-compagnie > .fond > .vide) :is(.appel-de-la-carte, .ronds-du-zoom, .vues-de-la-carte) { top: auto !important; bottom: 24px; }
+    [data-theme-du-kit] .en-scene .ecran-de-la-carte:has(.socle-compagnie > .fond > .vide) :is(.ronds-du-zoom, .vues-de-la-carte) { left: 24px !important; }
+    [data-theme-du-kit] .en-scene .ecran-de-la-carte:has(.socle-compagnie > .fond > .vide) .vues-de-la-carte { bottom: 140px; }
+    [data-theme-du-kit] .en-scene .legende-de-la-carte { position: absolute; left: 92px; bottom: 28px; max-width: 340px; }
+  }
   @media (max-width: 899px) {
+    [data-theme-du-kit] .en-scene .legende-de-la-carte { grid-area: socle; max-width: 340px; font-size: 14px; line-height: 17px; }
+    [data-theme-du-kit] .en-scene .ecran-de-la-carte .scene-fixe:has(.legende-de-la-carte) { grid-template-rows: minmax(76px, auto) minmax(0, 1fr) 52px auto; }
+    @media (min-width: 560px) { [data-theme-du-kit] .en-scene .ecran-de-la-carte .scene-fixe:has(.legende-de-la-carte) { grid-template-rows: 68px minmax(0, 1fr) auto; } }
     [data-theme-du-kit] .en-scene .cadre.de-titre .n { font-size: 30px !important; line-height: 34px !important; white-space: normal; }
     [data-theme-du-kit] .en-scene .ecran-de-la-carte .hud::before { content: ""; position: absolute; inset: 0 0 auto; height: 170px; background: linear-gradient(rgba(var(--gs-fond), .94) 40%, transparent); pointer-events: none; }
     [data-theme-du-kit] .en-scene #affaire .entree > .tete { margin-bottom: 14px; }

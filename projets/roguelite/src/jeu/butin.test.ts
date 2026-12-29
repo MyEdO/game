@@ -15,7 +15,7 @@ import {
 } from './index';
 import { partieNeuve } from './salles.testkit';
 import { charger, sauver } from '../sauvegarde';
-import { installerLeStockageDuBanc } from '../../recette/noyau.testkit';
+import { installerLeStockageDuBanc } from '../noyau.testkit';
 import { auComptoir } from './outils';
 import { couronnes, gagnerEnRoute, gainEnCouronnes, poserLaBourse } from './bourse.testkit';
 

@@ -87,7 +87,7 @@ describe('composeur — canal journal: déprécié des CascadeApplier (#295, ver
  * liste (merchantFlow:206,226 ; portFlow:361,364 ; engine/magic ; engine/provisions ; engine/travel),
  * qu'un nouveau flow aurait franchi en silence. Tout nouveau fichier naît couvert. ABSOLUE : aucun
  * fichier de CODE ne re-printe un jet ; le jet est une entrée `jet`/`opposition`/`de` du journal que
- * l'hôte rédige (`redigerLEntree`, `src/hote/journal.ts` — #1262 V3 Lj, #1294, #4574), et le volet CATALOGUE
+ * l'hôte rédige (`src/hote/desAuJournal.ts` — #1262 V3 Lj, #1294, #4574), et le volet CATALOGUE
  * ci-dessous refuse le même re-print écrit par une clé (#295, #1318).
  *
  * CE QUE CE SCAN NE VOIT PAS, dit sans détour (il ne lit qu'un motif de TEXTE `${x.roll}/${x.target}`) :
@@ -106,14 +106,14 @@ const CONTENT_DIRS = porteeDeGarde(['noyau', 'engine', 'hote']);
  * compte qui décroît pour cette seule raison est une FAUSSE résorption : le texte joueur n'a pas
  * changé, seul l'endroit où il est écrit. Ce volet rend les sites visibles à nouveau.
  *
- * Seul le RÉDACTEUR des jets (`redigerLEntree`, `src/hote/journal.ts`) dit un dé et sa cible : les clés
+ * Seul le RÉDACTEUR des jets (`src/hote/desAuJournal.ts`) dit un dé et sa cible : les clés
  * qu'il nomme se DÉRIVENT de son source, aucune liste écrite à la main. Toute autre clé dont la valeur
  * porte `{roll}` et `{target}` est refusée.
  *
  * Ce que ce volet ne voit pas : un re-print recomposé au call-site à partir de deux clés,
  * ou une paraphrase du dé (« {roll} sur {target} ») — même angle mort que le compteur de code.
  */
-const REDACTEUR_FILE = 'src/hote/journal.ts';
+const REDACTEUR_FILE = 'src/hote/desAuJournal.ts';
 
 /** Une valeur de catalogue dit-elle un dé ET sa cible ? */
 const porteUnJet = (valeur: string): boolean => /\{roll\}/.test(valeur) && /\{target\}/.test(valeur);

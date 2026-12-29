@@ -32,12 +32,12 @@ import { isInanimate, ramVsNonDoor } from '../../engine/structures';
 import { inBattleId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { apercoit, demasquer } from '../../engine/perception';
-import { campOf, relationBetween, estUnHeros, tireSesMunitions } from '../../engine/relations';
+import { campOf, relationBetween } from '../../engine/relations';
 import { loadRegister, weaponLoaded, objetSourceDeLArme } from '../../engine/weaponLoad';
-import { weaponWithAmmo, loadedAmmo, porteeDeTir, libelleMunitionRequise } from '../../engine/items/munitions';
+import { weaponWithAmmo, loadedAmmo, porteeDeTir, libelleMunitionRequise, munitionQuiManque } from '../../engine/items/munitions';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { itemCapability } from '../../engine/capabilities';
-import { isOutOfAction, incomingMeleeAdvantage, COND, armeTientUnPion } from '../../engine/conditions';
+import { isOutOfAction, incomingAdvantage, COND, armeTientUnPion } from '../../engine/conditions';
 import { armeDesTentacules, attaqueNaturelle } from '../../engine/creatureAttacks';
 import { capacitesDeLArmureA } from '../../engine/pieceDArmure';
 import { peutDepenserLaChance } from '../../engine/fortune';
@@ -119,11 +119,11 @@ export function activeCombatant(battle: BattleState): Combatant | undefined {
 // Sauvegardes post-touche en registre `HitModifier` ordonné (noyau/combat/hitModifiers, module FEUILLE) : SITE UNIQUE
 // des sauvegardes de touche (applyAttackResult, applyCast), et leur prévision (`faitsAuJet`).
 
-/** L'Avantage que l'État du défenseur accorde à l'assaillant en mêlée, lu en DONNÉES (`incomingMeleeAdvantage` →
+/** L'Avantage que l'État du défenseur accorde à l'assaillant, lu en DONNÉES (`incomingAdvantage` →
  *  `passive` `incomingAdvantage`, kind `etat`), jamais par le nom de l'État. Le gain profite au jet en cours puis
- *  persiste : à appeler une seule fois par attaque, avant le 1er jet, pas sur une relance. LDB 16 l.125 */
-export function applyIncomingMeleeAdvantage(get: Get, attacker: Combatant, target: Combatant, weapon: Weapon): void {
-  const adv = weapon.type === 'melee' ? incomingMeleeAdvantage(target, get().catalogue) : 0;
+ *  persiste : à appeler une seule fois par attaque, avant le 1er jet, pas sur une relance. LDB 14 l.204 ; LDB 16 l.125 */
+export function applyIncomingAdvantage(get: Get, attacker: Combatant, target: Combatant, weapon: Weapon): void {
+  const adv = incomingAdvantage(target, weapon.type, get().catalogue);
   if (adv > 0) {
     campGain(get, attacker, adv, 'contenu');
     attacker.gainedAdvThisRound = true;
@@ -234,7 +234,7 @@ export function firedWeapon(
   // personnelle (épée du chef) ne bénéficie JAMAIS de l'allonge de la coque servie.
   const arme = pickAttackWeaponList(scene, combatants, attacker, target, weaponUid);
   const base = appliquerAtoutOptionnel(arme, loadRegister(attacker, arme).atoutEntame ?? (atoutChoisi && arme.uid === atoutChoisi.weaponUid ? atoutChoisi.id : undefined), cat);
-  const ammo = base.type === 'distance' && tireSesMunitions(attacker) ? loadedAmmo(resolveTrapping, attacker, base, cat) : undefined;
+  const ammo = base.type === 'distance' ? loadedAmmo(resolveTrapping, attacker, base, cat) : undefined;
   let w = ammo ? weaponWithAmmo(base, ammo, cat, atoutChoisi && arme.uid === atoutChoisi.weaponUid ? atoutChoisi.id : undefined) : base;
   // MDG 12 l.450-462 ; ADE II 08 l.233 ; DPG 27 l.7
   if (combatants && attacker.mannedPoste) w = armeServie(w, serviceDeLaPiece(attacker.mannedPoste, attacker, combatants, cat), cat);
@@ -361,13 +361,9 @@ export function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combat
   if (banRangedActive(b)) return { motif: 'armesADistanceBannies', arme: tir.arme };
   const piece = refusDeLaPiece(b?.combatants ?? [], w.uid, catalogueDu(get()));
   if (piece) return piece;
+  const munition = munitionQuiManque(objetDuNarratif(get().campaignNarratif, catalogueDu(get())), active, w, catalogueDu(get()));
+  if (munition !== undefined) return { motif: 'sansMunition', arme: tir.arme, munition };
   if (!weaponLoaded(active, w)) return { motif: 'armeARecharger', ...tir };
-  const resolveTrapping = objetDuNarratif(get().campaignNarratif, catalogueDu(get()));
-  const munition = libelleMunitionRequise(resolveTrapping, w, catalogueDu(get()));
-  // Un PNJ tire sans munition notée à sa fiche. LDB 85 l.9 ; MyEdO/game#7417
-  if (estUnHeros(active) && munition !== undefined && !loadedAmmo(resolveTrapping, active, w, catalogueDu(get()))) {
-    return { motif: 'sansMunition', arme: tir.arme, munition };
-  }
   return null;
 }
 

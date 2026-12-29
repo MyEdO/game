@@ -745,6 +745,22 @@
     ]
   },
   {
+    "id": "baton_au_crane",
+    "type": "apparences",
+    "label": "Bâton au crâne",
+    "shape": {
+      "id": "baton"
+    }
+  },
+  {
+    "id": "baton_du_chaos",
+    "type": "apparences",
+    "label": "Bâton du Chaos",
+    "shape": {
+      "id": "baton"
+    }
+  },
+  {
     "id": "bouclier_rectangle",
     "type": "apparences",
     "label": "Bouclier rectangulaire",
