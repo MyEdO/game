@@ -36,6 +36,9 @@ const SEXES = [['M', 'homme'], ['F', 'femme']] as const;
 const pion = (id: string, libelle: string, ent: Omit<SceneEntity, 'id' | 'kind' | 'pos'>, cat: Catalogue): PionDeLaGalerie =>
   ({ id, libelle, apparence: apparenceDuCombattant(ficheDEntite({ id: `galerie-${id}`, kind: 'personnage', pos: { x: 0, y: 0 }, ...ent }, () => undefined, sourceDeLaGraine, undefined, cat), cat) });
 
+/** L'apparence d'un personnage que rien ne pose en jeu, tel que le décrit `ent` : la troupe d'une scène animée. */
+export const figurineDe = (id: string, ent: Pick<Parameters<typeof pion>[2], 'creature' | 'appearance' | 'carrieres' | 'inventaire'>) => pion(id, id, ent, catalogueDu({})).apparence!;
+
 /** `entrees` groupées par la clé que `cle` leur donne, dans l'ordre de leur première apparition. */
 function grouper<T>(entrees: readonly T[], cle: (e: T) => string): [string, T[]][] {
   const groupes = new Map<string, T[]>();

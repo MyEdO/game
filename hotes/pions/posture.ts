@@ -4,7 +4,9 @@
  * ses pièces, qui restent coupées au corps de face.
  */
 
-type Point = readonly [x: number, y: number];
+import { segmentsDe, type Point } from '../kit/animation/trace';
+import { adoucie } from '../kit/peinture';
+
 /** Où va chaque point du dessin de face. */
 export type Deformation = (x: number, y: number) => Point;
 
@@ -32,7 +34,6 @@ interface Squelette {
 }
 
 const borne = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const adoucie = (v: number) => { const t = borne(v); return t * t * (3 - 2 * t); };
 
 /** La déformation d'un corps de squelette `s` à l'attitude `a`. */
 export function postureDe(a: Attitude, s: Squelette): Deformation {
@@ -74,37 +75,25 @@ export function deFace({ ecart, libre }: { ecart: number; libre: number }, s: Sq
 const tournee = (tourne: number, largeur: number): Deformation => (x, y) => [x + tourne * (1 - borne(x / largeur, -1, 1) ** 2), y];
 
 const n = (v: number) => +v.toFixed(2);
-const ARGUMENTS: Readonly<Record<string, number>> = { M: 2, L: 2, H: 1, V: 1, C: 6, Q: 4, A: 7, Z: 0 };
-
 /** Le tracé `d` passé par `f`, en absolu ; un segment droit de plus de 3 unités devient la courbe qui passe par
  *  l'image de son milieu. */
 function traceDeforme(d: string, f: Deformation): string {
-  const jetons = d.match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) ?? [];
-  let s = '', x = 0, y = 0, x0 = 0, y0 = 0, i = 0, commande = '';
+  let s = '', [x, y, x0, y0] = [0, 0, 0, 0];
   const image = (px: number, py: number) => { const [a, b] = f(px, py); return `${n(a)},${n(b)}`; };
   const ligne = (px: number, py: number) => {
     if (Math.hypot(px - x, py - y) > 3) {
       const [ax, ay] = f(x, y), [bx, by] = f(px, py), [mx, my] = f((x + px) / 2, (y + py) / 2);
       s += `Q${n(2 * mx - (ax + bx) / 2)},${n(2 * my - (ay + by) / 2)} ${n(bx)},${n(by)}`;
     } else s += `L${image(px, py)}`;
-    [x, y] = [px, py];
   };
-  while (i < jetons.length) {
-    if (/[a-zA-Z]/.test(jetons[i])) commande = jetons[i++];
-    const C = commande.toUpperCase(), relatif = commande !== C, v = jetons.slice(i, i + ARGUMENTS[C]).map(Number);
-    i += ARGUMENTS[C];
-    const [ox, oy] = relatif ? [x, y] : [0, 0];
-    if (C === 'Z') { if (Math.hypot(x0 - x, y0 - y) > 3) ligne(x0, y0); s += 'Z'; [x, y] = [x0, y0]; }
-    else if (C === 'M') { [x, y] = [x0, y0] = [v[0] + ox, v[1] + oy]; s += `M${image(x, y)}`; commande = relatif ? 'l' : 'L'; }
-    else if (C === 'L') ligne(v[0] + ox, v[1] + oy);
-    else if (C === 'H') ligne(v[0] + ox, y);
-    else if (C === 'V') ligne(x, v[0] + oy);
-    else if (C === 'A') { [x, y] = [v[5] + ox, v[6] + oy]; s += `A${v.slice(0, 5).join(' ')} ${image(x, y)}`; }
-    else {
-      const points = v.map((w, k) => w + (k % 2 ? oy : ox));
-      s += C + points.flatMap((w, k) => (k % 2 ? [] : [image(w, points[k + 1])])).join(' ');
-      [x, y] = points.slice(-2);
-    }
+  for (const [lettre, ...v] of segmentsDe(d)) {
+    const [px, py] = lettre === 'Z' ? [x0, y0] : v.slice(-2);
+    if (lettre === 'Z') { if (Math.hypot(px - x, py - y) > 3) ligne(px, py); s += 'Z'; }
+    else if (lettre === 'M') { [x0, y0] = [px, py]; s += `M${image(px, py)}`; }
+    else if (lettre === 'L') ligne(px, py);
+    else if (lettre === 'A') s += `A${v.slice(0, 5).join(' ')} ${image(px, py)}`;
+    else s += lettre + v.flatMap((w, k) => (k % 2 ? [] : [image(w, v[k + 1])])).join(' ');
+    [x, y] = [px, py];
   }
   return s;
 }

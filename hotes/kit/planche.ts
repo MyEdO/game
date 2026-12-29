@@ -469,7 +469,7 @@ export const planche = (icone: (id: string) => DessinDIcone) => {
 function dessinDeLaScene(el: HTMLElement, k: number, graine: number): Dessin {
   const nom = el.dataset.nom!;
   const l = el.clientWidth;
-  if (el.dataset.effet === 'visuel') return VISUELS[nom as NomDeVisuel](l / 2, 140, { couleur: TEINTES[nom as NomDeVisuel], echelle: k, graine });
+  if (el.dataset.effet === 'visuel') return VISUELS[nom as NomDeVisuel](l / 2, 140, { couleur: TEINTES[nom as NomDeVisuel], echelle: k, graine, sens: 1 });
   if (el.dataset.effet === 'geste') return vignetteDuGeste(l / 2, 140, nom, { couleur: TEINTES.fureur, echelle: k * 0.8, graine });
   if (el.dataset.effet === 'trainee') return TRAINEES[nom as NomDeTrainee]([[24, 150], [l * 0.45, 128], [l - 28, 146]], { couleur: TEINTES[nom as NomDeTrainee], echelle: k * 0.8, graine, dureeMs: 450 });
   return PROJECTILES[nom as NomDeProjectile]([24, 150], [l - 24, 150], { couleur: TEINTES[nom as NomDeProjectile], echelle: k * 0.8, graine, dureeMs: 700, cloche: 26 });

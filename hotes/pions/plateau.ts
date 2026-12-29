@@ -28,7 +28,7 @@ import {
 } from '../../src/hote/projection';
 import type { Boite } from '../kit/effets';
 import { esc } from '../kit/kit';
-import { hasard, melange } from '../kit/peinture';
+import { adoucie, hasard, melange } from '../kit/peinture';
 import type { ImmersionMontee } from '../immersion/immersion';
 
 /** Ce que l'écran de combat demande à ce qui porte ses pions : la carte à cases (`Plateau`), ou la ville 3D vue de haut
@@ -990,16 +990,10 @@ function reliefDuDessus(pente: PenteEnVue, fond: string, projete: (x: number, y:
 /** Un sol à dessiner : ses deux tons et s'il est bâti (`solDuTerrain`). */
 type SolDessine = Pick<NonNullable<TerrainEnVue['cases'][number]>, 'teintes' | 'bati'>;
 
-/** La part de `ecart` parcourue de 0 à `fin`, adoucie aux deux bouts (le `smoothstep` des shaders). */
-const adoucie = (ecart: number, fin: number) => {
-  const t = Math.max(0, Math.min(1, ecart / fin));
-  return t * t * (3 - 2 * t);
-};
-
 /** La part dont la case (x, y) est perdue dans la pénombre du hors-carte de `terrain` : nulle dans sa zone jouable,
  *  pleine à `horsCarte.fonduCases` cases de son bord. */
 const perdueHorsDeLaZone = ({ zoneJouable: z, horsCarte: { fonduCases } }: TerrainEnVue, x: number, y: number) =>
-  adoucie(Math.hypot(Math.max(0, z.x - x - 0.5, x - (z.x + z.w - 1) - 0.5), Math.max(0, z.y - y - 0.5, y - (z.y + z.h - 1) - 0.5)), fonduCases);
+  adoucie(Math.hypot(Math.max(0, z.x - x - 0.5, x - (z.x + z.w - 1) - 0.5), Math.max(0, z.y - y - 0.5, y - (z.y + z.h - 1) - 0.5)) / fonduCases);
 
 /** Les voiles de ce qui se dresse sur un plateau à la pénombre `penombre` : l'attribut qui assombrit un dessin de la
  *  part `1 - opacite` de cette pénombre, sur sa seule silhouette, sans le rendre translucide (vide à pleine opacité),

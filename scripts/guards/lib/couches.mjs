@@ -136,6 +136,8 @@ export const COUCHES = Object.freeze({
       'hotes/pions/compendium/construire.mjs': ['scripts/web/construire-une-page.mjs'],
       'hotes/pions/editeur/construire.mjs': ['scripts/web/construire-une-page.mjs'],
       'hotes/pions/galerie/construire.mjs': ['scripts/web/construire-une-page.mjs'],
+      'hotes/pions/animation/construire.mjs': ['scripts/web/construire-une-page.mjs'],
+      'hotes/pions/cinematiques/construire.mjs': ['scripts/web/construire-une-page.mjs'],
       'hotes/pions/decors/construire.mjs': ['scripts/web/construire-une-page.mjs'],
       'hotes/pions/avant-apres/construire.mjs': ['scripts/web/construire-une-page.mjs'],
       'hotes/pions/plateaux/construire.mjs': ['scripts/web/construire-une-page.mjs', 'scripts/source/projetLivre.mjs'],

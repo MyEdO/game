@@ -236,11 +236,19 @@ function bouclier(g: Gabarit): string {
 /** Le dessin d'une tête, tel quel. */
 const dessinDroit = (svg: string) => svg.replace(/<\/?svg[^>]*>/g, '');
 
+/** Les visages entre lesquels se tire celui d'une tête, `campe` de face ou non. */
+const visagesDe = (tete: TeteDessinee, campe?: boolean): readonly string[] => (campe && tete.visagesDeFace) || [tete.svg, ...(tete.visages ?? [])];
+/** Le rang du visage que `apparence` montre de face parmi ceux de sa tête, sans tête dessinée aucun. */
+export function rangDuVisage(apparence: ApparenceDePion): number | null {
+  const { tete, id } = gabaritDe(apparence);
+  return tete ? traitDe(id, 'visage', visagesDe(tete, true).map((_, i) => i)) : null;
+}
+
 /** La tête dessinée de `g` et ses coiffures, chacune imbriquée dans son repère ; les cheveux de la tête sans couleur
  *  sous une coiffure qui les rase. */
 function teteDessinee({ tete, id, deFace: campe }: Gabarit): [string, string] {
   if (!tete) return ['', ''];
-  const tournee = campe ? dessinDroit : deTroisQuarts, dessin = tournee(traitDe(id, 'visage', (campe && tete.visagesDeFace) || [tete.svg, ...(tete.visages ?? [])]));
+  const tournee = campe ? dessinDroit : deTroisQuarts, dessin = tournee(traitDe(id, 'visage', visagesDe(tete, campe)));
   return [
     tete.coiffures.some(({ rase }) => rase) ? `<g style="--cheveux:initial;--cheveux-ombre:initial">${dessin}</g>` : dessin,
     tete.coiffures.flatMap(({ svg }) => (svg ? [tournee(svg)] : [])).join(''),

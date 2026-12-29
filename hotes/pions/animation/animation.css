@@ -1,0 +1,11 @@
+/* La page d'essai du studio d'animation (`../animation.ts`) : les essais au choix, collés en haut de l'écran, puis les
+   figurines en grille sur un aplat sombre du kit (`--lit`), chacune sur sa toile. */
+body { margin: 0; background: var(--chene-nuit); color: var(--ivoire); }
+#animation { max-width: 1840px; margin: 0 auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 28px; }
+#animation [data-essais] { position: sticky; top: 0; z-index: 1; background: var(--chene-nuit); }
+.acteurs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin: 8px 0 18px; }
+.acteurs figure { max-width: 100%; margin: 0; padding: 6px; display: flex; flex-direction: column; align-items: center; background: var(--lit); }
+.acteurs figure[hidden] { display: none; }
+.acteurs canvas { max-width: 100%; }
+.acteurs figcaption { max-width: 180px; margin-top: 4px; font-size: 12px; text-align: center; }
+.acteurs code { display: block; font: 10px/13px monospace; opacity: .7; }

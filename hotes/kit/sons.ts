@@ -38,44 +38,95 @@ export interface LecteurDeSons {
   reaccorder(): void;
 }
 
+/** Un son qui joue. */
+interface Voix { couper(): void; regler(volume: number): void }
+
+let contexte: AudioContext | null | undefined;
+/** Le contexte audio de la page, que chaque geste du joueur réveille : un navigateur de téléphone n'ouvre le son que là, et
+ *  refuse ensuite un élément `Audio` joué hors d'un geste. `null` dans un hôte qui n'en a pas. */
+function contexteAudio(): AudioContext | null {
+  if (contexte !== undefined) return contexte;
+  const Contexte = globalThis.AudioContext;
+  if (typeof Contexte !== 'function') return (contexte = null);
+  const neuf = (contexte = new Contexte());
+  /** Safari : le son d'un jeu joue comme celui d'une vidéo, même quand la sonnerie est coupée. */
+  const session = (navigator as { audioSession?: { type: string } }).audioSession;
+  if (session) session.type = 'playback';
+  for (const geste of ['click', 'touchend', 'keydown']) document.addEventListener(geste, () => { if (neuf.state !== 'running') void neuf.resume(); }, { capture: true });
+  return neuf;
+}
+
+const tampons = new Map<string, Promise<AudioBuffer | null>>();
+/** Le son de `fichier`, lu et décodé une fois ; `null` s'il ne se lit pas. */
+function tampon(ctx: AudioContext, fichier: string): Promise<AudioBuffer | null> {
+  const lu = tampons.get(fichier) ?? fetch(DOSSIER_DES_SONS + fichier).then((r) => r.arrayBuffer()).then((octets) => ctx.decodeAudioData(octets)).catch(() => null);
+  tampons.set(fichier, lu);
+  return lu;
+}
+
+/** Le retard au-delà duquel un son joué une fois se tait, son geste passé, en millisecondes. */
+const TROP_TARD = 400;
+/** Un effet, joué depuis la mémoire. */
+function voixEnMemoire(ctx: AudioContext, fichier: string, volume: number, boucle: boolean, finie: () => void): Voix {
+  const gain = ctx.createGain(), source = ctx.createBufferSource(), demande = performance.now();
+  let etat: 'attend' | 'joue' | 'coupe' = 'attend';
+  gain.gain.value = volume;
+  gain.connect(ctx.destination);
+  source.loop = boucle;
+  source.connect(gain);
+  source.onended = finie;
+  void tampon(ctx, fichier).then((lu) => {
+    if (etat === 'coupe') return;
+    if (!lu || (!boucle && performance.now() - demande > TROP_TARD)) { finie(); return; }
+    source.buffer = lu;
+    source.start();
+    etat = 'joue';
+  });
+  return { couper() { if (etat === 'joue') source.stop(); etat = 'coupe'; }, regler(v) { gain.gain.value = v; } };
+}
+/** Une musique, trop longue pour la mémoire, jouée au fil de sa lecture. Le constructeur `Audio` se lit à chaque son joué. */
+function voixAuFil(fichier: string, volume: number, boucle: boolean, finie: () => void): Voix | null {
+  const Lecteur = globalThis.Audio;
+  if (typeof Lecteur !== 'function') return null;
+  const el = new Lecteur();
+  if (!el.canPlayType(TYPES[fichier.split('.').pop()!])) return null;
+  el.src = DOSSIER_DES_SONS + fichier;
+  el.volume = volume;
+  el.loop = boucle;
+  el.addEventListener('ended', finie);
+  el.addEventListener('error', finie);
+  el.play().catch(finie);
+  return { couper: () => el.pause(), regler(v) { el.volume = v; } };
+}
+
 /** Le lecteur dont chaque son joue au gain `gain(son)`, relu sur ce qui joue à chaque `reaccorder` : à un gain nul, un
- *  son joué une fois se tait sans lecteur, une boucle joue muette jusqu'à ce que son gain revienne. Le constructeur
- *  `Audio` se lit à chaque son joué. */
+ *  son joué une fois se tait sans voix, une boucle joue muette jusqu'à ce que son gain revienne. */
 export function lecteurDeSons(gain: (son: Son) => number): LecteurDeSons {
-  const enCours = new Map<HTMLAudioElement, Son>();
-  const lire = (son: Son, boucle: boolean): HTMLAudioElement | null => {
+  const enCours = new Map<Voix, Son>(), ctx = contexteAudio();
+  const lire = (son: Son, boucle: boolean): Voix | null => {
     const volume = gain(son);
-    const Lecteur = globalThis.Audio;
-    if ((volume <= 0 && !boucle) || typeof Lecteur !== 'function') return null;
-    const el = new Lecteur();
-    const fichier = varianteDuSon(son);
-    if (!el.canPlayType(TYPES[fichier.split('.').pop()!])) return null;
-    el.src = DOSSIER_DES_SONS + fichier;
-    el.volume = volume;
-    el.loop = boucle;
-    const oublier = () => enCours.delete(el);
-    el.addEventListener('ended', oublier);
-    el.addEventListener('error', oublier);
-    enCours.set(el, son);
-    el.play().catch(oublier);
-    return el;
+    if (volume <= 0 && !boucle) return null;
+    const fichier = varianteDuSon(son), finie = () => { if (voix) enCours.delete(voix); };
+    const voix: Voix | null = ctx && son.canal !== 'musique' ? voixEnMemoire(ctx, fichier, volume, boucle, finie) : voixAuFil(fichier, volume, boucle, finie);
+    if (voix) enCours.set(voix, son);
+    return voix;
   };
   return {
     jouer: (son) => void lire(son, false),
     boucler(son) {
-      const el = lire(son, true);
+      const voix = lire(son, true);
       return () => {
-        if (!el) return;
-        el.pause();
-        enCours.delete(el);
+        if (!voix) return;
+        voix.couper();
+        enCours.delete(voix);
       };
     },
     couper() {
-      for (const el of enCours.keys()) el.pause();
+      for (const voix of enCours.keys()) voix.couper();
       enCours.clear();
     },
     reaccorder() {
-      for (const [el, son] of enCours) el.volume = gain(son);
+      for (const [voix, son] of enCours) voix.regler(gain(son));
     },
   };
 }

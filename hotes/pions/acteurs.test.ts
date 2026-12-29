@@ -1,0 +1,131 @@
+// MyEdO/game#7981
+import { describe, expect, it } from 'vitest';
+import { sectionsDeLaGalerie } from '../../src/hote/galerieDesPions';
+import { porter } from '../kit/animation/gestes';
+import { bassinPose, brasPoses, hauteurDuCorps, jambesDeProfil, jambesJouees, longueurDuBras, phaseDe, portee, type Allure } from '../kit/animation/pose';
+import { jouer, POSTURES, saisir, type NomDePosture, type Temps } from '../kit/animation/postures';
+import { acteurDe } from './acteurs';
+import { troupeDuRoi } from './cinematiques/troupeDuRoi';
+
+const acteurs = sectionsDeLaGalerie().flatMap((s) => s.groupes.flatMap((g) => g.pions)).flatMap((p) => (p.apparence ? [{ id: p.id, corps: acteurDe(p.apparence) }] : []));
+const aDeuxBras = acteurs.filter(({ corps }) => corps.bras);
+const loin = ([a, b]: readonly [number, number], [c, d]: readonly [number, number]) => Math.hypot(c - a, d - b);
+/** Les ids de `liste` que `faux` retient. */
+const ids = <T extends { id: string }>(liste: readonly T[], faux: (a: T) => boolean) => liste.filter(faux).map((a) => a.id);
+
+describe('les acteurs tirés des figurines du jeu', () => {
+  it('lit chaque figurine de la galerie en tracés finis et peints', () => {
+    expect(acteurs.length).toBeGreaterThan(0);
+    expect(ids(acteurs, ({ corps }) => corps.pieces.length === 0 || corps.pieces.some((q) => q.traces.some((t) => !t.boite.every(Number.isFinite) || !/^#\w{6}$/.test(t.fond ?? t.trait ?? ''))))).toEqual([]);
+  });
+
+  it('trouve les yeux de chaque humanoïde', () => {
+    expect(ids(aDeuxBras, ({ corps }) => !corps.visage)).toEqual([]);
+  });
+
+  it('n’allonge jamais un bras au-delà de sa longueur, et porte la main où elle l’atteint', () => {
+    for (const vue of ['face', 'profil'] as const) {
+      const faux = ids(aDeuxBras, ({ corps }) => ([0, 1] as const).some((i) => [[0.4, 0.5], [0.9, 0], [-0.5, 0.6], [3, -2]].some(([u, v]) => {
+        const ou = portee(corps, i, u, v), mains: Allure['mains'] = [{ ou }, { ou }], b = brasPoses(corps, { vue, mains })![i], l = longueurDuBras(corps.bras![i]);
+        const [haut, bas] = [loin(b.epaule, b.coude), loin(b.coude, b.main)];
+        return haut > l / 2 + 1e-6 || bas > l / 2 + 1e-6 || (loin(b.epaule, ou) < l * 0.99 && loin(b.main, ou) > 1e-6);
+      })));
+      expect(faux).toEqual([]);
+    }
+  });
+
+  it('plie le coude vers l’arrière quand il marche de profil, la main devant lui', () => {
+    expect(ids(aDeuxBras, ({ corps }) => {
+      const b = brasPoses(corps, { vue: 'profil', mains: [{ ou: portee(corps, 0, 0.5, 0.4) }, { ou: portee(corps, 1, 0.5, 0.4) }] })![0];
+      return b.coude[0] >= (b.epaule[0] + b.main[0]) / 2;
+    })).toEqual([]);
+  });
+
+  it('pose toujours un pied au sol, et ne le laisse pas glisser tant qu’il est à plat', () => {
+    const marcheurs = aDeuxBras.filter(({ corps }) => corps.jambes);
+    expect(marcheurs.length).toBeGreaterThan(0);
+    expect(ids(marcheurs, ({ corps }) => {
+      const [, J] = jambesJouees(corps), unPas = (Math.PI * 100) / phaseDe(corps, { chemin: 100, ampleur: 1 });
+      const temps = Array.from({ length: 40 }, (_, i) => {
+        const chemin = (i * unPas) / 20, allure: Allure = { vue: 'profil', marche: { chemin, ampleur: 1 } }, [fond, pres] = jambesDeProfil(corps, allure)!;
+        /** La part de la foulée du pied du premier plan, qui porte à plat de 0,8 à 1,4. */
+        const part = i / 20;
+        return { x: chemin + pres.ou([(J.semelle[0] + J.semelle[1]) / 2, J.sol])[0], aPlat: part >= 0.8 && part <= 1.4, vide: hauteurDuCorps(corps, allure) - Math.max(fond.sol, pres.sol) };
+      });
+      const appui = temps.filter((q) => q.aPlat).map((q) => q.x);
+      return temps.some((q) => Math.abs(q.vide) > 1e-6) || Math.max(...appui) - Math.min(...appui) > unPas * 0.15;
+    })).toEqual([]);
+  });
+
+  it('tient la hampe d’une arme à deux mains au-dessus du sol, sans que son pied y entre', () => {
+    const armes = aDeuxBras.filter(({ corps }) => corps.arme);
+    expect(armes.length).toBeGreaterThan(0);
+    expect(ids(armes, ({ corps }) => {
+      const allure: Allure = { vue: 'profil', marche: { chemin: 20, ampleur: 0.8 } }, [gauche, { ou, angle = 0 }] = porter(corps, allure, ['hampe', ['garde', 'arme']])!;
+      const ecart = [gauche.ou[0] - ou[0], gauche.ou[1] - ou[1]], pied = ou[1] + corps.arme!.sousLePoing * Math.cos(angle);
+      return pied > hauteurDuCorps(corps, allure) + 1e-6 || Math.abs(ecart[0] * Math.cos(angle) + ecart[1] * Math.sin(angle)) > 1e-6;
+    })).toEqual([]);
+  });
+
+  it('balance le bras libre à l’opposé de la jambe de son côté', () => {
+    expect(ids(aDeuxBras.filter(({ corps }) => corps.jambes), ({ corps }) => {
+      const unPas = (Math.PI * 100) / phaseDe(corps, { chemin: 100, ampleur: 1 }), allure: Allure = { vue: 'profil', marche: { chemin: unPas / 2, ampleur: 1 } };
+      /** Ce dont chaque cheville avance sur sa pose debout. */
+      const [fond, pres] = jambesDeProfil(corps, allure)!.map((j, i) => { const { cheville } = jambesJouees(corps)[i]; return j.ou(cheville)[0] - jambesDeProfil(corps, { vue: 'profil' })![i].ou(cheville)[0]; });
+      const [gauche, droite] = porter(corps, allure, [null, null])!.map((m, i) => m.ou[0] - porter(corps, { vue: 'profil' }, [null, null])![i].ou[0]);
+      return Math.sign(gauche - droite) === Math.sign(pres - fond);
+    })).toEqual([]);
+  });
+
+  it('tient sur ses deux pieds, de la garde au genou à terre, sans allonger une jambe', () => {
+    const tenues = (Object.keys(POSTURES) as NomDePosture[]).filter((nom) => !['aGenoux', 'surLeDos', 'surLeVentre'].includes(nom));
+    expect(ids(aDeuxBras.filter(({ corps }) => corps.jambes), ({ corps }) => tenues.some((nom) => {
+      const { allure } = jouer(corps, 0, [[0, 0, nom]], { echelle: 1 }), jambes = jambesDeProfil(corps, allure)!;
+      return jambesJouees(corps).some((J, i) => {
+        const os = loin(J.hanche, J.genou) + loin(J.genou, J.cheville), [bx, by] = bassinPose(corps, allure), cheville = jambes[i].ou(J.cheville), hanche = jambes[i].ou(J.hanche);
+        const bas = Math.max(...J.semelle.map((x) => jambes[i].ou([x, J.sol])[1])), leve = allure.appuis![i].leve ?? 0;
+        return ![bx, by, ...cheville].every(Number.isFinite) || loin(hanche, cheville) > os + 0.5 || Math.abs(bas + leve) > 1.5 * J.unite;
+      });
+    }))).toEqual([]);
+  });
+
+  it('garde au sol, d’une posture à l’autre, le pied qui ne change pas de place', () => {
+    const jeu: readonly Temps[] = [[0, 0, 'garde'], [400, 0, 'garde', 'doux', { penche: 30, bassin: [0.1, 0.2] }]];
+    expect(ids(aDeuxBras.filter(({ corps }) => corps.jambes), ({ corps }) => {
+      const pieds = [0, 100, 200, 300, 400].map((ms) => { const { x, allure } = jouer(corps, ms, jeu, { echelle: 1 }); return allure.appuis!.map((a) => x + a.x); });
+      return pieds.some((p) => p.some((x, i) => Math.abs(x - pieds[0][i]) > 1e-6));
+    })).toEqual([]);
+  });
+
+  it('passe sans saut de la marche à une posture', () => {
+    const marche: Allure = { vue: 'profil', marche: { chemin: 20, ampleur: 1 }, penche: 0.2 };
+    expect(ids(aDeuxBras.filter(({ corps }) => corps.jambes && !corps.robe), ({ corps }) => {
+      const avant: Allure = { ...marche, mains: porter(corps, marche, [null, null]) }, { allure } = jouer(corps, 0, [[0, 0, 'debout', 'doux', saisir(corps, avant)]], { echelle: 1 });
+      const [chevilles, apres] = [avant, allure].map((a) => jambesDeProfil(corps, a)!.map((j, i) => { const [x, y] = j.ou(jambesJouees(corps)[i].cheville); return [x, y - hauteurDuCorps(corps, a)] as const; }));
+      const mains = [avant, allure].map((a) => brasPoses(corps, a)!.map((b) => b.main));
+      return chevilles.some((c, i) => loin(c, apres[i]) > 2.5) || mains[0].some((m, i) => loin(m, mains[1][i]) > 2.5);
+    })).toEqual([]);
+  });
+});
+
+describe('les acteurs dessinés de trois quarts', () => {
+  const T = troupeDuRoi(), troupe = [T.sigmar, T.roi, T.vagraz, ...T.captifs, ...T.unberogens, ...T.orcs].map((corps, id) => ({ id: String(id), corps }));
+
+  it('gardent les bras et l’arme de leur figurine, et leurs deux jambes', () => {
+    expect(ids(troupe, ({ corps: { deCote, ...face } }) => !deCote?.jambes || !deCote.visage?.bouche || !deCote.arme || deCote.arme.auDessus !== face.arme!.auDessus
+      || deCote.bras!.some((b, i) => b.longueurs.some((l, k) => l !== face.bras![i].longueurs[k])))).toEqual([]);
+  });
+
+  it('ne tiennent jamais leur main ni leur arme en travers du visage, en garde comme au pas', () => {
+    expect(ids(troupe, ({ corps }) => {
+      const { yeux, bouche } = corps.deCote!.visage!, pas: Allure = { vue: 'profil', marche: { chemin: 0, ampleur: 0 } };
+      const mains = [jouer(corps, 0, [[0, 0, 'garde']], { echelle: 1, objet: 'arme' }).allure.mains![1], porter(corps, pas, [null, ['garde', 'arme']])![1]];
+      return mains.some(({ ou: [x, y], angle = 0 }) => [...yeux, bouche!].some(([X, Y, l, h]) => { const u = y - (Y + h / 2); return u > 0 && Math.abs(x + Math.tan(angle) * u - (X + l / 2)) < l / 2; }));
+    })).toEqual([]);
+  });
+
+  it('écartent les pieds de l’attaque comme la figurine de face, le pied de l’arme du côté de qui regarde', () => {
+    const { allure } = jouer(T.sigmar, 0, [[0, 0, 'fente']], { echelle: 1 });
+    expect(allure.appuis![1].x).toBeGreaterThan(allure.appuis![0].x);
+  });
+});

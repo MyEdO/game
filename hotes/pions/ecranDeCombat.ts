@@ -32,6 +32,8 @@ import { combatAutomatique } from './cadence';
 import { idDuRang, montrerLaZone, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
 import { offrirLesPortes, porterLesOffresDuChamp } from './offresDuChamp';
 import { auDoigt, encore, montrerLaCase } from './toucherDesCases';
+import { AVANT_LE_CHOC_MS, confier, courir, estJoue, frapper, immobiliser, recevoir, rugir, tenir } from './figurants';
+import { RUGIT_MS } from '../kit/animation/assauts';
 import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
 import { libelleDeLaSource, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
 import { deploiementEnVue, solDuTourEnVue, type CombattantProjete, type SolDuTourEnVue, type ViseeDuSol } from '../../src/hote/projection';
@@ -113,13 +115,14 @@ export const gisant = (c: CombattantProjete): boolean => !c.sorti && c.horsDActi
  *  son porteur (`MarqueDEtat.couche`) ? */
 export const seCouche = (c: CombattantProjete, marques: Pas['marques'][string] = []): boolean => !c.sorti && (gisant(c) || marques.some((m) => m.couche));
 
-function poserLaFigurine(el: HTMLElement, c: CombattantProjete, parLeMonde: boolean): void {
+function poserLaFigurine(el: HTMLElement, c: CombattantProjete, parLeMonde: boolean, enJeu: boolean): void {
   const dessin = parLeMonde ? jeton(c) : figurine(c, c.camp === 'heros' ? 'heros' : 'ennemi');
   if (sourcesDesFigurines.get(el) === dessin) return;
   const svg = el.querySelector(':scope > svg.figurine');
   if (svg) svg.outerHTML = dessin;
   else el.insertAdjacentHTML('afterbegin', dessin);
   sourcesDesFigurines.set(el, dessin);
+  confier(el, enJeu && !parLeMonde ? c : null, c.camp === 'heros' ? 1 : -1);
 }
 
 /** Où un lanceur tient sa ligne, dans le repère de son pied : ses mains, devant lui. */
@@ -251,8 +254,9 @@ function poserAuPlan(sol: SolDuCombat, el: HTMLElement) {
  *  première pose, retiré quand le pas ne le montre plus, réduit à son jeton (`jeton`) pour un corps que le plateau
  *  montre lui-même (`TerrainEnVue.parLeMonde`), sa corde tendue s'il est une ligne tenue (`poserLaCorde`), avec son nom en bulle, sa jauge de Blessures et sa marque
  *  d'actif, sans jauge pour un corps qui n'a pas de Blessures (`pb` à 0 au plus), estompé derrière les autres à un étage que
- *  la coupe ne montre pas (`SolDuCombat.auPlan`) ; sans le dessin de la carte si `dessine` est faux ; rend le sol posé. */
-export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas, { dessine = true } = {}): SolDuCombat {
+ *  la coupe ne montre pas (`SolDuCombat.auPlan`) ; sans le dessin de la carte si `dessine` est faux ; joué par le studio
+ *  d'animation s'il le peut (`figurants.ts`) quand il est `enJeu` ; rend le sol posé. */
+export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas, { dessine = true, enJeu = false } = {}): SolDuCombat {
   let plateau = dessines.get(conteneur);
   if (plateau?.terrain !== pas.terrain && !plateau?.reprendre?.(pas.terrain)) {
     plateau = poserLeSol(conteneur, pas.terrain, plateau, dessine);
@@ -271,7 +275,7 @@ export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas, { dessine 
       el.className = `pion camp-${c.camp}`;
       calque.append(el);
     }
-    poserLaFigurine(el, c, pas.terrain.parLeMonde.includes(c.id));
+    poserLaFigurine(el, c, pas.terrain.parLeMonde.includes(c.id), enJeu);
     const [x, y, z] = c.pos!;
     const place = placeDuPion(plateau, x, y, c.empreinte, z, c.rayonM);
     el.style.transition = '';
@@ -285,6 +289,7 @@ export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas, { dessine 
     el.classList.toggle('inapercu', c.inapercu !== null);
     el.classList.toggle('couche', seCouche(c, pas.marques[c.id]));
     el.style.setProperty('--gisant', poseGisante(c.camp === 'heros' ? 1 : -1));
+    tenir(el, seCouche(c, pas.marques[c.id]), vitesseDuCombat());
     el.classList.toggle('sorti', c.sorti);
     el.classList.toggle('sans-blessures', c.pb[1] === 0 || (pas.terrain.parLeMonde.includes(c.id) && c.pb[0] === c.pb[1]));
     el.classList.toggle('actif', c.id === pas.actif);
@@ -935,7 +940,8 @@ function dureeDuPas(p: Pas, avant: Pas | null): number {
   return base / vitesseDuCombat();
 }
 
-/** Pose le pas suivant de la file à la fin de la durée du pas posé ; la file rattrapée, la rattrape (`rattraper`) ; rien
+/** Pose le pas suivant de la file à la fin de la durée du pas posé ; la file rattrapée, la rattrape (`rattraper`), le combat
+ *  fini une fois joués les effets de son dernier pas ; rien
  *  tant que la pause est posée ou que le sol se dresse. */
 function planifier() {
   const r = enCours!;
@@ -943,8 +949,12 @@ function planifier() {
   r.minuteurs.delete(r.minuteur);
   if (r.pause !== null || r.attente) return;
   menerLaPartie();
-  if (r.i >= r.pas.length - 1) return rattraper();
   const p = r.pas[r.i];
+  if (r.i >= r.pas.length - 1) {
+    if ((r.vivant && !r.vivant.close) || !r.minuteurs.size) return rattraper();
+    r.minuteur = differer(rattraper, dureeDuPas(p, r.pas[r.i - 1] ?? null));
+    return;
+  }
   r.minuteur = differer(() => {
     r.i++;
     poserDeLaFile();
@@ -1209,13 +1219,18 @@ export const dureeDesEffets = (effets: readonly Effet[], libre = false): number 
 /** Les millisecondes du vol d'un trajet, telles que le noyau les donne. */
 const dureeDuVol = (t: Trajet) => t.dureeS * 1000;
 
+/** L'instant où touche un coup sans trajet : plus tard quand le studio joue qui le porte. */
+const contactDe = (e: DuCoup): number => (e.de !== null && !e.trajet && plateau && estJoue(figureDe(e.de)) ? AVANT_LE_CHOC_MS : CONTACT_MS);
+/** De combien la figure `vers` est à l'écart de la figure `de`, aux unités de la figurine. */
+const ecartDe = (de: HTMLElement, vers: HTMLElement): Point => { const [[x0, y0], [x1, y1]] = [piedDe(de), piedDe(vers)], k = echelleDe(de); return [(x1 - x0) / k, (y1 - y0) / k]; };
+
 /** Le créneau d'un effet, à la vitesse 1 : celui d'un coup ou d'une zone allongé de son vol, celui d'un coup de son arrêt
  *  sur image, celui d'une incantation ou d'un geste, le battement d'un flottant seul ; la marche d'un déplacement sur un
  *  plan sans cases (`suivreLeChemin`), rien pour un autre, que le plateau montre en posant le pas, sa traînée avec lui, ni pour un son, dont les reprises jouent sous les effets qui
  *  le suivent. */
 function creneauDe(e: Effet, libre: boolean): number {
-  if (e.quoi === 'deplacement' && libre) return dureeDeLaMarche(e);
-  if (e.quoi === 'coup' || e.quoi === 'zone') return CRENEAU_MS + Math.max(0, (e.trajet ? dureeDuVol(e.trajet) : 0) - CONTACT_MS) + (e.quoi === 'coup' ? ARRET_MS[e.issue] : 0);
+  if (e.quoi === 'deplacement' && (libre || court(e))) return dureeDeLaMarche(e);
+  if (e.quoi === 'coup' || e.quoi === 'zone') return CRENEAU_MS + Math.max(0, (e.trajet ? dureeDuVol(e.trajet) : e.quoi === 'coup' ? contactDe(e) : 0) - CONTACT_MS) + (e.quoi === 'coup' ? ARRET_MS[e.issue] : 0);
   if (e.quoi === 'incantation' || e.quoi === 'geste') return CRENEAU_MS;
   return e.quoi === 'flottant' ? ECART_DES_FLOTTANTS_MS : 0;
 }
@@ -1304,8 +1319,8 @@ const sonner = (son: Son | null | undefined, ms: number) => {
 };
 
 /** Le visuel `nom` du rendu, peint au pied `p`, teint de `couleur`, à l'échelle `k`, dans `ms`. */
-const visuel = (nom: VisuelDuRendu, [x, y]: Point, couleur: string, k: number, ms: number, graine: number) =>
-  peindre(VISUELS[nom](x, y, { couleur, echelle: k, graine }), ms);
+const visuel = (nom: VisuelDuRendu, [x, y]: Point, couleur: string, k: number, ms: number, graine: number, sens = 1) =>
+  peindre(VISUELS[nom](x, y, { couleur, echelle: k, graine, sens }), ms);
 
 /** Les flottants d'un effet sur la figure ou la case `sur`, l'un après l'autre, dans `ms`. */
 function flottants(sur: HTMLElement | CaseDEffet | null, fs: Extract<Effet, { flottants: unknown }>['flottants'], ms: number) {
@@ -1321,25 +1336,27 @@ function jouerLeCoup(e: DuCoup, t0: number, graine: number) {
   const de = e.de === null ? null : figureDe(e.de);
   const k = aLaMesure(echelleDe(vers));
   const cible = piedDe(vers);
-  const vol = e.trajet && de ? dureeDuVol(e.trajet) : CONTACT_MS;
+  const vol = e.trajet && de ? dureeDuVol(e.trajet) : contactDe(e), part = e.trajet ? t0 : t0 + vol - CONTACT_MS;
   const sens = orienterLeCoup(de, vers, REACTION_PX[e.issue]);
   if (de) {
     const pied = piedDe(de);
-    if (e.depart?.visuel) visuel(e.depart.visuel, pied, e.couleur, k, t0, graine);
-    sonner(e.depart?.son, t0);
+    if (e.depart?.visuel) visuel(e.depart.visuel, pied, e.couleur, k, part, graine);
+    sonner(e.depart?.son, part);
     if (e.trajet) {
       peindre(PROJECTILES[e.trajet.projectile](pied, cible, { couleur: e.couleur, echelle: k, graine, dureeMs: vol, cloche: e.trajet.hauteurM * PIXELS_PAR_METRE }), t0);
     }
-    plusTard(t0, () => (e.trajet ? animer(de, 'tire') : fendre(de, sens)));
+    if (!e.trajet && estJoue(de)) frapper(de, vers, ecartDe(de, vers), t0 + vol, graine, vitesseDuCombat());
+    else plusTard(t0, () => (e.trajet ? animer(de, 'tire') : fendre(de, sens)));
   }
   const impact = t0 + vol;
+  recevoir(vers, e.issue, de ? ecartDe(vers, de)[0] : 0, impact, vitesseDuCombat());
   plusTard(t0, () => vers.classList.add('cible'));
   plusTard(impact + 500, () => vers.classList.remove('cible'));
   const touche = e.issue === 'touche' || e.issue === 'critique';
-  if (e.arrivee?.visuel) visuel(e.arrivee.visuel, cible, e.couleur, k, impact, graine + 1);
+  if (e.arrivee?.visuel) visuel(e.arrivee.visuel, cible, e.couleur, k, impact, graine + 1, sens[0] < 0 ? -1 : 1);
   sonner(e.arrivee?.son, impact);
   plusTard(impact, () => {
-    animer(vers, touche ? 'frappe' : 'esquive');
+    if (touche || !estJoue(vers)) animer(vers, touche ? 'frappe' : 'esquive');
     if (touche) arreterSurImage(ARRET_MS[e.issue]);
     if (e.issue === 'critique') secouer($('.plateau-cadre'), 7);
   });
@@ -1370,7 +1387,8 @@ function jouerLeGeste(e: Extract<Effet, { quoi: 'geste' }>, t0: number, graine: 
   const k = aLaMesure(echelleDe(de));
   const [x, pied] = piedDe(de);
   peindre(vignetteDuGeste(x, pied, libelleDeLaSource({ entite: e.entite }), { couleur: e.couleur, echelle: k / aLaMesure(1), graine }), t0);
-  if (e.rendu?.visuel) visuel(e.rendu.visuel, [x, pied], e.couleur, k, t0, graine + 1);
+  if (e.rendu?.visuel) visuel(e.rendu.visuel, [x, pied], e.couleur, k, t0 + (e.rendu.visuel === 'fureur' ? RUGIT_MS[0] : 0), graine + 1);
+  if (e.rendu?.visuel === 'fureur') rugir(de, t0, vitesseDuCombat());
   sonner(e.rendu?.son, t0);
 }
 
@@ -1410,7 +1428,11 @@ function jouerLaTrainee(e: DuDeplacement, t0: number, graine: number, dureeMs: n
 /** La marche d'un déplacement sur un plan sans cases, à la vitesse 1, au pas de `MS_PAR_METRE`. */
 const MS_PAR_METRE = 90;
 const metresDuChemin = (e: DuDeplacement) => e.cases.reduce((m, c) => m + c.metres, 0);
-const dureeDeLaMarche = (e: DuDeplacement) => Math.max(GLISSE_DU_PION_MS, metresDuChemin(e) * MS_PAR_METRE);
+/** Le pas d'un pion que joue le studio, qui court à la foulée de ses jambes, et sa plus longue course. */
+const MS_PAR_METRE_COURU = 200, COURSE_MAX_MS = 2600;
+/** Le studio joue-t-il qui se déplace ? */
+const court = (e: DuDeplacement): boolean => !!plateau && estJoue(figureDe(e.qui));
+const dureeDeLaMarche = (e: DuDeplacement) => Math.max(GLISSE_DU_PION_MS, court(e) ? Math.min(COURSE_MAX_MS, metresDuChemin(e) * MS_PAR_METRE_COURU) : metresDuChemin(e) * MS_PAR_METRE);
 
 /** Mène le pion d'un déplacement point par point le long de son chemin, à partir de `t0`, posé d'emblée à son départ s'il
  *  est le premier du pas (`depuisLeDepart`) ; l'étage montré est celui que l'actif gagne, et le
@@ -1432,6 +1454,8 @@ function suivreLeChemin(e: DuDeplacement, t0: number, depuisLeDepart: boolean) {
   }
   const duree = dureeDeLaMarche(e), metres = metresDuChemin(e) || 1;
   let parcourus = 0;
+  const pieds = e.cases.map((c) => placeDuPion(sol, c.x, c.y, 1, c.z ?? 0));
+  courir(el, e.cases.slice(1).map((c, i) => [duree * c.metres / metres, c.metres, pieds[i + 1].px - pieds[i].px]), t0, vitesseDuCombat());
   for (const c of e.cases.slice(1)) {
     const ms = duree * c.metres / metres;
     plusTard(t0 + duree * parcourus / metres, () => aller(c, ms / vitesseDuCombat()));
@@ -1441,13 +1465,13 @@ function suivreLeChemin(e: DuDeplacement, t0: number, depuisLeDepart: boolean) {
 
 /** Où porte l'effet `e` et d'où il part, `null` pour celui qui ne porte sur personne. */
 function impactDe(e: Effet): Point[] | null {
-  if (e.quoi !== 'coup' && e.quoi !== 'incantation' && e.quoi !== 'zone') return null;
+  if (e.quoi !== 'coup' && e.quoi !== 'incantation' && e.quoi !== 'zone' && e.quoi !== 'geste') return null;
   const pied = (id: string | null): Point[] => {
     const figure = id === null ? null : figureDe(id);
     return figure ? [piedDe(figure)] : [];
   };
-  const sur = e.quoi === 'zone' ? [plateau!.centre(e.centre.x, e.centre.y, 1, e.centre.z ?? 0)] : pied(e.vers);
-  return sur.length ? [...sur, ...pied(e.de)] : null;
+  const sur = e.quoi === 'zone' ? [plateau!.centre(e.centre.x, e.centre.y, 1, e.centre.z ?? 0)] : e.quoi === 'geste' ? [] : pied(e.vers), porte = [...sur, ...pied(e.de)];
+  return sur.length || e.quoi === 'geste' && porte.length ? porte : null;
 }
 
 /** Amène l'impact `impact` (`impactDe`) en vue s'il n'y est pas, tant que la vue est tenue. */
@@ -1469,9 +1493,9 @@ function jouerLesEffets(effets: readonly Effet[]) {
     else if (e.quoi === 'incantation') jouerLIncantation(e, t, graine);
     else if (e.quoi === 'zone') jouerLaZone(e, t, graine);
     else if (e.quoi === 'deplacement') {
-      if (libre) suivreLeChemin(e, t, !partis.has(e.qui));
+      if (libre || court(e)) suivreLeChemin(e, t, !partis.has(e.qui));
       partis.add(e.qui);
-      jouerLaTrainee(e, t, graine, libre ? dureeDeLaMarche(e) : GLISSE_DU_PION_MS * vitesseDuCombat());
+      jouerLaTrainee(e, t, graine, libre || court(e) ? dureeDeLaMarche(e) : GLISSE_DU_PION_MS * vitesseDuCombat());
     }
     else if (e.quoi === 'geste') jouerLeGeste(e, t, graine);
     else if (e.quoi === 'flottant') flottants(e.sur === null ? e.case : figureDe(e.sur), [e.flottant], t);
@@ -1538,7 +1562,7 @@ function poserLePasALEcran(p: Pas, anime = true) {
   const r = enCours!;
   const pions = pionsDuPlateau(p);
   const [avant, fenetre] = [plateau, plateau?.cadrage];
-  plateau = poserLePas($('.plateau'), p);
+  plateau = poserLePas($('.plateau'), p, { enJeu: true });
   if (plateau !== avant) dresserLeSol(plateau);
   else if (plateau.cadrage !== fenetre) suivreLaFenetre(fenetre!);
   if (plateau.libre) dessinerParACoups('sol', plateau.libre.peindre($('.plateau')));
@@ -1647,6 +1671,7 @@ function arreterLesEffets() {
   sons.couper();
   r.boucles.clear();
   relancer();
+  r.scene.querySelectorAll<HTMLElement>('.pion.en-jeu').forEach(immobiliser);
   r.scene.querySelectorAll('.flottant, .repere').forEach((el) => el.remove());
   r.scene.querySelectorAll('.pion.cible').forEach((el) => el.classList.remove('cible'));
   r.calque?.toile.remove();

@@ -369,7 +369,7 @@ scripts/web/                Construction de la page web d'un projet (`construire
                             écran (`complements.mjs`, `complement/`), le poids du démarrage borné (#7810),
                             lue par l'exception `outillage` de la ligne de `COUCHES` du projet ; le site
                             des pages du dépôt (`construire-le-site.mjs`, accueil sous `accueil/`, #5804 ; chaque
-                            page de `PAGES` nomme le script qui la construit, projet, guide des règles, planche du kit, galerie des pions ou planche avant/après, #5971 ;
+                            page de `PAGES` nomme le script qui la construit, projet, guide des règles, planche du kit, galerie des pions, studio d'animation, cinématiques ou planche avant/après, #5971 ;
                             les sons d'effet du registre une fois sous `sons/`, tirés par la voie des fichiers
                             épinglés, #5792 ; l'image de chaque plateau de combat une fois sous `images-des-plateaux/` ;
                             le bâti d'Ubersreik relevé et dessiné d'avance, un fichier par quartier et par vue,
@@ -833,7 +833,9 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             surface vivante plein écran, sœur de l'écran plein `lieu` qui la couvre et jamais dans sa scène
                             fixe, que la carte des pions monte (`hotes/pions/ecranDeLaCarte.ts`) ; les effets peints à l'encre : `peinture.ts` (les outils du pinceau et du lavis),
                             `effets.ts` (les visuels et projectiles des rendus, leur calque), `etats.ts` (la marque
-                            de chaque État, posée en boucle sur son porteur, `poserLesMarques`) ; `sons.ts` (#5792, le
+                            de chaque État, posée en boucle sur son porteur, `poserLesMarques`) ; `animation/` (#7981, le studio :
+                            une figurine lue en pièces, ses postures, ses gestes, ses assauts et la `Scene` qui les joue ; skill `animer-une-scene`), que
+                            `hotes/pions/acteurs.ts` branche sur les figurines et les pages `animation/` et `cinematiques/`, et `hotes/pions/figurants.ts` sur les pions du combat qui ont leur dessin de trois quarts (`troisQuarts.ts`) ; `sons.ts` (#5792, le
                             lecteur de sons de toute page web, qui lit chaque son sous le dossier `sons/` du site) ; leur pictogramme est le
                             dessin d'une icône de `src/data/schemas/icons` (`DessinDIcone`), que l'hôte passe et que
                             `picto` peint au trait de la primitive quand c'est un tracé nu, leur

@@ -67,7 +67,9 @@ const VERT_MALADIF = '#9fd040';
 /** L'ivoire d'une dent. */
 const IVOIRE = '#eee2c4';
 /** Le sable du sablier du Temps. */
-const SABLE = '#e0cfa0';
+const SABLE = '#c9b48a';
+/** Le bord d'une lueur couchée au sol. */
+const ROND = Array.from({ length: 12 }, () => 1);
 
 /** Un trait de foudre le long de `pts` : sa lueur, son encre, sa teinte et son cœur blanc, large de `largeur`, d'opacité `vie`. */
 function foudroyer(ctx: CanvasRenderingContext2D, pts: readonly Point[], largeur: number, couleur: string, vie = 1) {
@@ -80,17 +82,25 @@ function foudroyer(ctx: CanvasRenderingContext2D, pts: readonly Point[], largeur
 /** Une étincelle de foudre : un éclat brisé de trois coudes, né de `r`, de `de` vers l'angle `a` sur `long`. */
 const crepitement = (r: () => number, de: Point, a: number, long: number): Point[] => brisee(r, de, [de[0] + Math.cos(a) * long, de[1] + Math.sin(a) * long], 3, long * 0.3);
 
-/** Une bouffée de poussière claire en (`x`, `y`), de rayon `rayon`, aux bords `b`, teinte de `couleur`, d'opacité `vie` :
- *  un lavis cerné d'encre, lisible sur un sol clair comme sur un sol sombre. */
+/** Une bouffée de poussière en (`x`, `y`), de rayon `rayon`, aux bords `b`, teinte de `couleur`, d'opacité `vie` : des lavis
+ *  posés l'un sur l'autre, sans contour, plus denses en leur cœur. */
 function bouffee(ctx: CanvasRenderingContext2D, x: number, y: number, rayon: number, b: readonly number[], couleur: string, vie: number) {
   if (vie <= 0.01) return;
-  tache(ctx, x, y, rayon, b, melange(couleur, LUMIERE, 0.35, 0.7 * vie), melange(ENCRE, ENCRE, 0, 0.45 * vie));
-  hachures(ctx, x, y + rayon * 0.3, rayon * 0.6, 4, 0.15 * vie);
+  for (const [part, monte] of [[1, 0], [0.74, 0.08], [0.46, 0.16]]) tache(ctx, x, y - rayon * monte, rayon * part, b, melange(couleur, LUMIERE, 0.12, 0.24 * vie), '', 0, 0.72);
+}
+/** Le temps d'un éclair au point d'un contact : un trait de lumière franc dans l'axe `axe`, un plus court en travers. */
+function contact(ctx: CanvasRenderingContext2D, x: number, y: number, rayon: number, axe: number, vie: number) {
+  if (vie <= 0) return;
+  for (const [a, l, e] of [[axe, 1, 0.2], [axe + Math.PI / 2, 0.5, 0.16]]) {
+    const [dx, dy] = [Math.cos(a) * rayon * l, Math.sin(a) * rayon * l], pts: Point[] = [-1, -0.5, 0, 0.5, 1].map((t) => [x + dx * t, y + dy * t]);
+    pinceau(ctx, pts, rayon * e * vie, melange(LUMIERE, LUMIERE, 0, 0.95 * vie));
+  }
 }
 
 // ─── Les visuels d'une phase ──────────────────────────────────────────────────────────────────────────────────
 
-type FaiseurDeVisuel = (x: number, y: number, e: Required<Encre>) => Dessin;
+/** L'encre d'un visuel, et le côté où pousse ce qui le cause : 1 la droite de l'écran, -1 sa gauche. */
+type FaiseurDeVisuel = (x: number, y: number, e: Required<Encre> & { sens: number }) => Dessin;
 
 /** Les visuels d'une phase, chacun peint au pied de la figure ou sur la case qu'il touche, par le nom que lui donne le
  *  catalogue des rendus. */
@@ -158,26 +168,22 @@ export const VISUELS = {
       },
     };
   },
-  /** Les étincelles d'un fer qui heurte un fer. */
-  etincelles: (x, pied, { couleur, echelle: k, graine }) => {
-    const y = pied - CORPS * k;
+  /** Les étincelles d'un fer qui heurte un fer : de fins traits de feu qui jaillissent du contact, retombent et refroidissent. */
+  etincelles: (x, pied, { couleur, echelle: k, graine, sens }) => {
+    const y = pied - CORPS * k * 1.1;
     const r = hasard(graine);
-    const eclats = gerbe(r, 16, { v: [110, 240], t: [9, 18] });
+    const eclats = gerbe(r, 13, { v: [90, 260], t: [0.9, 1.7], ouverture: Math.PI * 1.1, axe: -Math.PI / 2 + sens * 0.5, d: [220, 460] });
     return {
-      dureeMs: 560,
+      dureeMs: 480,
       peindre(ctx, ms) {
-        const s = ms / 1000;
-        const vie = 1 - fenetre(ms, 220, 560) ** 2;
         for (const e of eclats) {
-          const p = placeDeLEclat(e, x, y, s, 260);
-          const q = placeDeLEclat(e, x, y, Math.max(0, s - 0.03), 260);
-          const lg = e.t * k * vie;
-          const l = Math.hypot(p[0] - q[0], p[1] - q[1]) || 1;
-          const bout: Point = [p[0] - ((p[0] - q[0]) / l) * lg, p[1] - ((p[1] - q[1]) / l) * lg];
-          pinceau(ctx, [bout, p], 6.5 * k * vie, ENCRE, true);
-          pinceau(ctx, [bout, p], 4 * k * vie, melange(couleur, '#ffd27a', 0.7), true);
+          const vie = 1 - fenetre(ms, e.d * 0.4, e.d);
+          if (vie <= 0) continue;
+          const pts = [0.045, 0.02, 0].map((t) => placeDeLEclat(e, x, y, Math.max(0, ms / 1000 - t), 420));
+          pinceau(ctx, pts, (e.t + 1.2) * k * vie, melange('#b4460f', couleur, 0.15, 0.7 * vie), true);
+          pinceau(ctx, pts, e.t * k * vie, melange('#ffb03a', LUMIERE, vie), true);
         }
-        etoile(ctx, x, y, 20 * k * (1 - fenetre(ms, 0, 140)), [1, 0.7, 1, 0.8, 1], '#ffd27a');
+        contact(ctx, x, y, 17 * k, -0.9 * sens, 1 - fenetre(ms, 30, 130));
       },
     };
   },
@@ -422,37 +428,28 @@ export const VISUELS = {
       },
     };
   },
-  /** La marque d'une touche à l'arme : une coupe d'encre rouge sang, son éclair blanc et ses gouttes. */
-  entaille: (x, pied, { echelle: k, graine }) => {
+  /** La marque d'une touche à l'arme : l'éclair du contact, puis le sang qui gicle du côté où va le coup et retombe au sol. */
+  entaille: (x, pied, { echelle: k, graine, sens }) => {
     const y = pied - CORPS * k;
     const r = hasard(graine);
-    const sens = r() < 0.5 ? 1 : -1;
-    const gouttes = gerbe(r, 9, { v: [50, 120], t: [1.4, 3], ouverture: Math.PI * 1.2, axe: -Math.PI / 2 });
+    const gouttes = gerbe(r, 12, { v: [70, 210], t: [0.8, 2.1], ouverture: Math.PI * 0.62, axe: sens > 0 ? -0.5 : Math.PI + 0.5 }).map((g) => ({ ...g, sol: pied + (r() - 0.4) * 12 * k }));
     return {
-      dureeMs: 620,
+      dureeMs: 900,
       peindre(ctx, ms) {
-        const trace = sortie(fenetre(ms, -60, 70));
-        const vie = 1 - fenetre(ms, 260, 620);
-        const eclair = 1 - fenetre(ms, 0, 90);
-        etoile(ctx, x, y, 22 * k * eclair, [1, 0.6, 1, 0.7, 1, 0.6], LUMIERE, sens);
-        const l = 26 * k;
-        const a: Point = [x - sens * l, y - l * 0.8];
-        const b: Point = [x + sens * l * (trace * 2 - 1), y - l * 0.8 + l * 1.6 * trace];
-        const pts = Array.from({ length: 6 }, (_, i): Point => [a[0] + (b[0] - a[0]) * (i / 5), a[1] + (b[1] - a[1]) * (i / 5) + Math.sin((i / 5) * Math.PI) * 4 * k * sens]);
-        pinceau(ctx, pts, 8 * k * vie, ENCRE);
-        pinceau(ctx, pts, 5 * k * vie, eclair > 0 ? LUMIERE : melange(SANG, SANG, 0, vie));
+        const seche = 1 - fenetre(ms, 560, 900);
         for (const g of gouttes) {
-          const [px, py] = placeDeLEclat(g, x, y, ms / 1000, 380);
-          tache(ctx, px, py, g.t * k * vie, g.b, melange(SANG, '#3a0802', 0.35));
+          const [p, q] = [0, 0.035].map((t) => placeDeLEclat({ ...g, v: g.v * k }, x, y, Math.max(0, ms / 1000 - t), 460 * k));
+          if (p[1] >= g.sol) tache(ctx, p[0], g.sol, g.t * 1.5 * k, g.b, melange(SANG, ENCRE, 0.3, 0.7 * seche), '', 0, 0.45);
+          else pinceau(ctx, [q, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], p], g.t * 1.7 * k, melange(SANG, ENCRE, 0.12), true);
         }
+        contact(ctx, x, y, 21 * k, 0.75 * sens, 1 - fenetre(ms, 30, 140));
       },
     };
   },
   /** Le coup qui fend l'air devant la figure : un arc de pinceau effilé et ses traits de vitesse. */
-  sillage: (x, pied, { couleur, echelle: k, graine }) => {
+  sillage: (x, pied, { couleur, echelle: k, graine, sens }) => {
     const y = pied - CORPS * k;
     const r = hasard(graine);
-    const sens = r() < 0.5 ? 1 : -1;
     const penche = (r() - 0.5) * 0.8;
     const vitesses = gerbe(r, 4, { v: [8, 18], t: [0.3, 0.55], d: [0, 50] });
     const arc = (rayon: number, de: number, a: number): Point[] =>
@@ -480,40 +477,27 @@ export const VISUELS = {
       },
     };
   },
-  /** La touche d'un coup contondant : une étoile d'encre écrasée, son éclair blanc, son onde et ses éclats, à la teinte
-   *  de la terre, quelle que soit celle du rendu. */
-  choc: (x, pied, { echelle: k, graine }) => {
+  /** La touche d'un coup contondant : l'éclair du contact, l'air qui s'écarte en rond, et la poussière que le choc fait tomber
+   *  du corps et lever à ses pieds, à la teinte de la terre, quelle que soit celle du rendu. */
+  choc: (x, pied, { echelle: k, graine, sens }) => {
     const y = pied - CORPS * k;
     const r = hasard(graine);
-    const rond = bosses(r, 9, 0.5);
-    const pointes = gerbe(r, 9, { v: [22, 40], t: [5, 8] });
-    const eclats = gerbe(r, 10, { v: [90, 190], t: [1.4, 3], ouverture: Math.PI * 1.4, axe: -Math.PI / 2 });
-    const nuees = gerbe(r, 5, { v: [30, 60], t: [6, 10] });
+    const eclats = gerbe(r, 8, { v: [80, 190], t: [0.8, 1.7], ouverture: Math.PI * 0.9, axe: -Math.PI / 2 + sens * 0.7 });
+    const nuees = gerbe(r, 5, { v: [30, 70], t: [6, 10], ouverture: Math.PI * 0.9, axe: -Math.PI / 2 });
     return {
-      dureeMs: 560,
+      dureeMs: 620,
       peindre(ctx, ms) {
-        const u = fenetre(ms, 0, 560);
+        const u = fenetre(ms, 0, 620), onde = fenetre(ms, 0, 200);
         for (const n of nuees) {
-          const [px, py] = placeDeLEclat(n, x, y, u * 0.7, -20);
-          volute(ctx, px, py, n.t * k * (0.6 + sortie(u)), n.b, TERRE, 1 - u);
+          const [px, py] = placeDeLEclat(n, x, pied, u * 0.6, 0);
+          bouffee(ctx, px, py, n.t * k * (0.6 + sortie(u)), n.b, TERRE, 1 - u);
         }
-        const onde = fenetre(ms, 20, 300);
-        if (onde > 0 && onde < 1) {
-          anneau(ctx, x, y, (14 + sortie(onde) * 30) * k, 0.6, [[2.6 * k * (1 - onde) + 0.6, melange(ENCRE, ENCRE, 0, 0.8 * (1 - onde))]]);
-        }
-        const ecrasee = sortie(fenetre(ms, 0, 50)) * (1 - fenetre(ms, 160, 440));
-        for (const [bord, fond] of [[2, ENCRE], [0, melange(TERRE, ENCRE, 0.5)]] as const) {
-          for (const p of pointes) {
-            const bout: Point = [x + Math.cos(p.a) * p.v * k * ecrasee, y + Math.sin(p.a) * p.v * k * 0.6 * ecrasee];
-            pinceau(ctx, [bout, [x, y]], (p.t * k + bord) * ecrasee, fond, true);
-          }
-          tache(ctx, x, y, (9 * k + bord) * ecrasee, rond, fond, '', graine, 0.7);
-        }
+        if (onde < 1) anneau(ctx, x, y, (6 + sortie(onde) * 20) * k, 0.8, [[2.2 * k * (1 - onde), melange(LUMIERE, LUMIERE, 0, 0.7 * (1 - onde))]]);
         for (const e of eclats) {
-          const [px, py] = placeDeLEclat(e, x, y, ms / 1000, 420);
-          tache(ctx, px, py, e.t * k * (1 - fenetre(ms, 300, 560)), e.b, melange(TERRE, ENCRE, 0.4), ENCRE);
+          const [px, py] = placeDeLEclat({ ...e, v: e.v * k }, x, y, ms / 1000, 460 * k);
+          if (py < pied + 4 * k) tache(ctx, px, py, e.t * k * (1 - fenetre(ms, 360, 620)), e.b, melange(TERRE, ENCRE, 0.45));
         }
-        if (ms < 70) etoile(ctx, x, y, 26 * k, [1, 0.7, 1, 0.8, 1, 0.7, 1], LUMIERE, graine);
+        contact(ctx, x, y, 19 * k, 0.4 * sens, 1 - fenetre(ms, 30, 150));
       },
     };
   },
@@ -610,9 +594,8 @@ export const VISUELS = {
     };
   },
   /** Une brume grise et opaque qui rampe au ras du sol, et ses vrilles sombres. VDM 08 l.124 */
-  'brume-rampante': (x, pied, { couleur, echelle: k, graine }) => {
+  'brume-rampante': (x, pied, { couleur, echelle: k, graine, sens }) => {
     const r = hasard(graine);
-    const sens = r() < 0.5 ? 1 : -1;
     const nappes = gerbe(r, 16, { v: [0, 48], t: [18, 28] }).map((n) => ({ ...n, d: ((Math.cos(n.a) * n.v * sens + 46) / 92) * 450 })).sort((a, b) => Math.sin(a.a) * a.v - Math.sin(b.a) * b.v);
     const vrilles = gerbe(r, 5, { v: [34, 62], d: [100, 400] });
     return {
@@ -642,10 +625,9 @@ export const VISUELS = {
     };
   },
   /** Trois griffes d'ambre qui lacèrent la cible, l'éclair du contact et leurs filaments rouge orangé. LDB 48 l.88, VDM 11 l.136 */
-  'griffes-d-ambre': (x, pied, { couleur, echelle: k, graine }) => {
+  'griffes-d-ambre': (x, pied, { couleur, echelle: k, graine, sens }) => {
     const y = pied - CORPS * k;
     const r = hasard(graine);
-    const sens = r() < 0.5 ? 1 : -1;
     const griffes = [-1, 0, 1].map((o) => {
       const [dx, dy] = [sens * 0.7, 0.71];
       const long = (0.85 + 0.15 * (1 - Math.abs(o)) + (r() - 0.5) * 0.12) * 66 * k;
@@ -924,28 +906,29 @@ export const VISUELS = {
       },
     };
   },
-  /** La fureur qui s'empare d'une figure : des coups de pinceau rouges, brisés, qui jaillissent autour de sa tête, sa
-   *  vapeur lavée, et l'encre qui bat comme un pouls. */
+  /** La fureur qui prend une figure : la terre rougeoie sous elle, son souffle brûlant monte de ses épaules, et son cri part de
+   *  sa tête en traits courts, deux fois. */
   fureur: (x, pied, { couleur, echelle: k, graine }) => {
-    const y = pied - CORPS * k * 1.25;
+    const tete = pied - CORPS * k * 0.85;
     const r = hasard(graine);
-    const griffes = gerbe(r, 9, { v: [30, 58], t: [5, 9], ouverture: Math.PI * 1.3, axe: -Math.PI / 2, d: [0, 260] }).map((g) => ({ ...g, coudes: Math.floor(r() * 1e6) }));
-    const vapeur = bosses(r, 9, 0.4);
-    const bord = melange(couleur, ENCRE, 0.55);
+    const souffles = gerbe(r, 6, { v: [26, 44], t: [3, 5.5], ouverture: 0.9, axe: -Math.PI / 2, d: [0, 480] }).map((g) => ({ ...g, x: (r() - 0.5) * 22 }));
+    const cris = Array.from({ length: 7 }, (_, i) => -Math.PI / 2 + (i - 3) * 0.42 + (r() - 0.5) * 0.14);
     return {
       dureeMs: 1100,
       peindre(ctx, ms) {
-        const vie = 1 - fenetre(ms, 700, 1100);
-        const pouls = 1 + 0.12 * Math.sin(ms / 55);
-        tache(ctx, x, y + 6 * k, 30 * k * sortie(fenetre(ms, 0, 220)) * pouls, vapeur, melange(couleur, couleur, 0, 0.28 * vie), melange(bord, bord, 0, 0.5 * vie));
-        hachures(ctx, x, y + 6 * k, 24 * k, 4, 0.18 * vie);
-        for (const g of griffes) {
-          const v = fenetre(ms, g.d, g.d + 420);
+        const vie = sortie(fenetre(ms, 0, 160)) * (1 - fenetre(ms, 700, 1100));
+        for (const part of [1, 0.72, 0.46]) tache(ctx, x, pied, 27 * k * part * (1 + 0.05 * Math.sin(ms / 60)), ROND, melange(couleur, couleur, 0, 0.17 * vie), '', 0, 0.5);
+        for (const g of souffles) {
+          const v = fenetre(ms, g.d, g.d + 560);
+          if (v > 0 && v < 1) bouffee(ctx, x + g.x * k + Math.cos(g.a) * g.v * k * v, pied - CORPS * k * 0.6 - g.v * k * sortie(v), g.t * k * (0.7 + v), g.b, couleur, 0.9 * cloche(v));
+        }
+        for (const depart of [90, 420]) {
+          const v = fenetre(ms, depart, depart + 260);
           if (v <= 0 || v >= 1) continue;
-          const de: Point = [x + Math.cos(g.a) * 12 * k, y + Math.sin(g.a) * 9 * k];
-          const pts = brisee(hasard(g.coudes), de, [de[0] + Math.cos(g.a) * g.v * k * sortie(v), de[1] + Math.sin(g.a) * g.v * k * sortie(v)], 3, 6 * k);
-          pinceau(ctx, pts, g.t * k * (1 - v) + 2.2, melange(ENCRE, ENCRE, 0, 0.9 * (1 - v)), true);
-          pinceau(ctx, pts, g.t * k * (1 - v), melange(couleur, LUMIERE, 0.15, 1 - v), true);
+          for (const a of cris) {
+            const [d0, d1] = [(15 + 13 * sortie(v)) * k, (15 + 22 * sortie(Math.min(1, v * 1.5))) * k], en = (l: number): Point => [x + Math.cos(a) * l, tete + Math.sin(a) * l];
+            pinceau(ctx, [en(d0), en((d0 + d1) / 2), en(d1)], 2.1 * k * (1 - v), melange(couleur, LUMIERE, 0.35));
+          }
         }
       },
     };
@@ -981,10 +964,9 @@ export const VISUELS = {
     };
   },
   /** Trois griffures parallèles qui lacèrent la cible en diagonale, l'une après l'autre, et leurs gouttes de sang. */
-  griffures: (x, pied, { couleur, echelle: k, graine }) => {
+  griffures: (x, pied, { couleur, echelle: k, graine, sens }) => {
     const y = pied - CORPS * k;
     const r = hasard(graine);
-    const sens = r() < 0.5 ? 1 : -1;
     const penche = 0.5 + r() * 0.35;
     const traits = [-1, 0, 1].map((o) => {
       const long = (52 + (r() - 0.5) * 12 - Math.abs(o) * 6) * k;
@@ -1062,10 +1044,9 @@ export const VISUELS = {
     };
   },
   /** Le large arc d'une queue qui balaie la cible à hauteur de hanche, sa traîne d'écailles et la terre qu'elle soulève. */
-  balayage: (x, pied, { couleur, echelle: k, graine }) => {
+  balayage: (x, pied, { couleur, echelle: k, graine, sens }) => {
     const y = pied - CORPS * k * 0.55;
     const r = hasard(graine);
-    const sens = r() < 0.5 ? 1 : -1;
     const ample = 0.9 + r() * 0.2;
     const arc = (de: number, a: number): Point[] =>
       Array.from({ length: 16 }, (_, i): Point => {
@@ -1103,10 +1084,9 @@ export const VISUELS = {
     };
   },
   /** Une corne qui perce la cible d'un coup sec, son éclat blanc et la gerbe de traits qui en jaillit à l'opposé. */
-  encorne: (x, pied, { couleur, echelle: k, graine }) => {
+  encorne: (x, pied, { couleur, echelle: k, graine, sens }) => {
     const y = pied - CORPS * k;
     const r = hasard(graine);
-    const sens = r() < 0.5 ? 1 : -1;
     const courbure = 10 + r() * 8;
     const axe = sens > 0 ? -0.25 : Math.PI + 0.25;
     const rayons = gerbe(r, 9, { v: [26, 48], t: [2, 3.6], ouverture: Math.PI * 0.9, axe });
@@ -1152,10 +1132,9 @@ export const VISUELS = {
     };
   },
   /** Un tentacule qui fouette la cible : une onde qui court le long de son corps ventousé jusqu'au claquement de sa pointe. */
-  fouet: (x, pied, { couleur, echelle: k, graine }) => {
+  fouet: (x, pied, { couleur, echelle: k, graine, sens }) => {
     const y = pied - CORPS * k;
     const r = hasard(graine);
-    const sens = r() < 0.5 ? 1 : -1;
     const phase = r() * Math.PI;
     const gouttes = gerbe(r, 9, { v: [50, 120], t: [1.4, 3], ouverture: Math.PI * 1.2, axe: -Math.PI / 2 });
     const corps = (u: number, onde: number): Point[] =>
@@ -1187,10 +1166,9 @@ export const VISUELS = {
     };
   },
   /** Une langue qui jaillit, claque sur la cible en l'engluant de bave et se rétracte. */
-  claquement: (x, pied, { couleur, echelle: k, graine }) => {
+  claquement: (x, pied, { couleur, echelle: k, graine, sens }) => {
     const y = pied - CORPS * k;
     const r = hasard(graine);
-    const sens = r() < 0.5 ? 1 : -1;
     const creux = 10 + r() * 14;
     const baves = gerbe(r, 10, { v: [40, 100], t: [1.6, 3.4], ouverture: Math.PI * 1.4, axe: -Math.PI / 2 });
     const CLAQUE = 150;
@@ -1385,12 +1363,12 @@ export type NomDeVisuel = keyof typeof VISUELS;
 /** La chasse moyenne d'une lettre du cartouche, en tailles de sa police. */
 const LARGEUR_D_UNE_LETTRE = 0.55;
 
-/** Le cartouche d'un geste au-dessus de la figure dont le pied est en (`x`, `pied`) : un coup de pinceau lavé de la
- *  teinte du geste, cerné d'encre, qui porte `texte` en lettres d'encre ; il se pose, monte un peu et s'efface. */
+/** Le nom d'un geste au-dessus de la figure dont le pied est en (`x`, `pied`) : `texte` en lettres claires de sa teinte, cernées
+ *  d'encre, souligné d'un coup de pinceau ; il se pose, monte un peu et s'efface. */
 export function vignetteDuGeste(x: number, pied: number, texte: string, { couleur, echelle: k = 1, graine = 1 }: Encre): Dessin {
   const r = hasard(graine);
-  const bords = [0, 1].map(() => Array.from({ length: 9 }, () => (r() - 0.5) * 3));
-  const taille = Math.round(13 * k);
+  const ecarts = Array.from({ length: 7 }, () => (r() - 0.5) * 1.6);
+  const taille = Math.round(14 * k);
   const dureeMs = 1700;
   return {
     dureeMs,
@@ -1399,23 +1377,20 @@ export function vignetteDuGeste(x: number, pied: number, texte: string, { couleu
       const vie = 1 - fenetre(ms, 1250, dureeMs);
       if (pose <= 0 || vie <= 0) return;
       const y = pied - CORPS * k * 2 - 10 * k * sortie(fenetre(ms, 0, dureeMs));
-      const demi = (texte.length * taille * LARGEUR_D_UNE_LETTRE / 2 + 10 * k) * pose;
-      const bande = (dy: number, b: readonly number[]): Point[] => b.map((d, i): Point => [x - demi + (2 * demi * i) / (b.length - 1), y + dy * k + d * k]);
-      const haut = bande(-9, bords[0]);
-      const bas = bande(9, bords[1]);
-      polygone(ctx, [...haut, ...bas.reverse()]);
-      ctx.fillStyle = melange(couleur, LUMIERE, 0.55, 0.92 * vie);
-      ctx.fill();
-      ctx.lineWidth = 1.6 * k;
-      ctx.strokeStyle = melange(ENCRE, ENCRE, 0, 0.85 * vie);
-      ctx.stroke();
-      pinceau(ctx, [[x - demi - 6 * k, y + 10 * k], [x + demi + 6 * k, y + 11 * k]], 3 * k, melange(couleur, ENCRE, 0.35, 0.8 * vie));
-      if (pose < 1) return;
-      ctx.font = `600 ${taille}px Georgia, serif`;
+      ctx.font = `600 ${taille}px Spectral, Georgia, serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = melange(ENCRE, ENCRE, 0, vie);
-      ctx.fillText(texte, x, y + 1);
+      const demi = (texte.length * taille * LARGEUR_D_UNE_LETTRE / 2 + 6 * k) * pose, trait = Array.from({ length: 7 }, (_, i): Point => [x - demi + (2 * demi * i) / 6, y + 8.5 * k + ecarts[i] * k]);
+      pinceau(ctx, trait, 4.4 * k, melange(ENCRE, ENCRE, 0, 0.8 * vie));
+      pinceau(ctx, trait, 2.2 * k, melange(couleur, LUMIERE, 0.2, vie));
+      ctx.globalAlpha = pose * vie;
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 3.6 * k;
+      ctx.strokeStyle = ENCRE;
+      ctx.strokeText(texte, x, y);
+      ctx.fillStyle = melange(couleur, LUMIERE, 0.72);
+      ctx.fillText(texte, x, y);
+      ctx.globalAlpha = 1;
     },
   };
 }
@@ -1701,89 +1676,59 @@ const troncon = (le: ReturnType<typeof leLongDe>, de: number, a: number, n: numb
 /** Le point `p` écarté de `d` sur la normale du cap `cap`. */
 const ecarte = (p: Point, cap: number, d: number): Point => [p[0] - Math.sin(cap) * d, p[1] + Math.cos(cap) * d];
 
+/** Le temps que retombe la poussière d'une foulée, en millisecondes, et l'écart de deux foulées. */
+const VIE_D_UNE_FOULEE = 620, FOULEE_MS = 210;
+/** Ce que lève chaque foulée d'un coureur le long de `chemin`, parcouru d'un pas égal en `dureeMs`, à la `force` de sa course : un peu
+ *  de poussière rejetée derrière lui, et deux mottes. */
+function sousLesPas(chemin: readonly Point[], dureeMs: number, k: number, r: () => number, force: number): Dessin['peindre'] {
+  const le = leLongDe(chemin), length = Math.max(2, Math.round(dureeMs / FOULEE_MS)), foulees = Array.from({ length }, (_, i) => {
+    const { place, cap: axe } = le((i + 0.35) / length), [x, y] = ecarte(place, axe, (i % 2 ? 4 : -4) * k), arriere = Math.atan2(Math.sin(axe) * -0.5 - 0.5, -Math.cos(axe));
+    return { ne: ((i + 0.35) / length) * dureeMs, x, y, nuees: gerbe(r, 3, { v: [24, 60], t: [3, 5.5], ouverture: 0.9, axe: arriere }), mottes: gerbe(r, 2, { v: [60, 130], t: [0.7, 1.4], ouverture: 0.8, axe: arriere }) };
+  });
+  return (ctx, ms) => {
+    for (const { ne, x, y, nuees, mottes } of foulees) {
+      const v = fenetre(ms, ne, ne + VIE_D_UNE_FOULEE), s = (v * VIE_D_UNE_FOULEE) / 1000;
+      if (v <= 0 || v >= 1) continue;
+      for (const g of nuees) {
+        const [px, py] = placeDeLEclat({ ...g, v: g.v * k * force }, x, y, s, -6 * k);
+        bouffee(ctx, px, py, g.t * k * force * (0.6 + sortie(v)), g.b, SABLE, 1 - v);
+      }
+      for (const m of mottes) {
+        const [px, py] = placeDeLEclat({ ...m, v: m.v * k * force }, x, y, s, 420 * k);
+        if (py <= y + 3 * k) tache(ctx, px, py, m.t * k * force, m.b, melange(TERRE, ENCRE, 0.5));
+      }
+    }
+  };
+}
+
 type FaiseurDeTrainee = (chemin: readonly Point[], p: Required<Parcours>) => Dessin;
 
 /** Les traînées d'un déplacement, peintes le long du chemin de la figure (de pied en pied) tant qu'elle le parcourt, par
  *  le nom que leur donne le catalogue des rendus ; chacune s'éteint après l'arrivée. */
 export const TRAINEES = {
-  /** Les bouffées de poussière que soulèvent les talons d'une Course, et ses traits de vitesse. LDB 15 l.39-41 */
-  'poussiere-de-course': (chemin, { couleur, echelle: k, graine, dureeMs }) => {
-    const r = hasard(graine);
-    const le = leLongDe(chemin);
-    const bouffees = Array.from({ length: 7 }, (_, i) => ({ u: (i + 0.2 + r() * 0.6) / 7, cote: (r() - 0.5) * 12, t: 4 + r() * 4, b: bosses(r, 7, 0.55), monte: 6 + r() * 12, vie: 380 + r() * 260 }));
-    const traits = [{ ecart: -8, long: 0.2 }, { ecart: 0, long: 0.28 }, { ecart: 8, long: 0.16 }].map((t) => ({ ...t, retard: r() * 0.04 }));
-    const fin = dureeMs + 640;
-    return {
-      dureeMs: fin,
-      peindre(ctx, ms) {
-        const u = fenetre(ms, 0, dureeMs);
-        for (const b of bouffees) {
-          const ne = b.u * dureeMs;
-          const v = fenetre(ms, ne, ne + b.vie);
-          if (v <= 0 || v >= 1) continue;
-          const { place, cap } = le(b.u);
-          const [px, py] = ecarte(place, cap, b.cote * k);
-          bouffee(ctx, px - Math.cos(cap) * 8 * k * sortie(v), py - b.monte * k * sortie(v), b.t * k * (0.5 + sortie(v) * 1.1), b.b, couleur, 1 - v);
-        }
-        const vie = 1 - fenetre(ms, dureeMs - 60, dureeMs + 160);
-        if (vie <= 0) return;
-        const cap = le(u).cap;
-        for (const t of traits) {
-          const tete = Math.max(0, u - 0.06 - t.retard);
-          const queue = Math.max(0, tete - t.long);
-          if (tete - queue < 0.03) continue;
-          const pts = troncon(le, queue, tete, 6).map((p) => ecarte([p[0], p[1] - 24 * k], cap, t.ecart * k));
-          pinceau(ctx, pts, 3 * k * vie + 1.2, melange(ENCRE, ENCRE, 0, 0.75 * vie), true);
-          pinceau(ctx, pts, 1.6 * k * vie, melange(couleur, LUMIERE, 0.5, vie), true);
-        }
-      },
-    };
+  /** La poussière que lèvent, l'un après l'autre, les talons d'une Course. LDB 15 l.39-41 */
+  'poussiere-de-course': (chemin, { echelle: k, graine, dureeMs }) => {
+    const peindre = sousLesPas(chemin, dureeMs, k, hasard(graine), 0.8);
+    return { dureeMs: dureeMs + VIE_D_UNE_FOULEE, peindre };
   },
-  /** L'élan d'une Charge : un fort trait d'encre qui pousse vers l'avant, ses chevrons appuyés, et la gerbe de poussière
-   *  qu'elle soulève à l'arrivée. LDB 15 l.33-37 */
-  'elan-de-charge': (chemin, { couleur, echelle: k, graine, dureeMs }) => {
-    const r = hasard(graine);
-    const le = leLongDe(chemin);
-    const arrivee = le(1);
-    const nuees = gerbe(r, 5, { v: [60, 130], t: [6, 9], ouverture: Math.PI * 1.1, axe: -Math.PI / 2 });
-    const cailloux = gerbe(r, 9, { v: [60, 130], t: [1.4, 2.6], ouverture: Math.PI, axe: -Math.PI / 2 });
-    const fin = dureeMs + 650;
+  /** L'élan d'une Charge : la terre qu'arrache chacun de ses pas, et celle que son arrêt pousse devant lui. LDB 15 l.33-37 */
+  'elan-de-charge': (chemin, { echelle: k, graine, dureeMs }) => {
+    const r = hasard(graine), pas = sousLesPas(chemin, dureeMs, k, r, 1.25), { place: [x, y], cap: axe } = leLongDe(chemin)(1);
+    const nuees = gerbe(r, 7, { v: [50, 130], t: [5, 9], ouverture: 1.5, axe }), mottes = gerbe(r, 8, { v: [80, 170], t: [0.9, 1.9], ouverture: 1.7, axe: axe * 0.5 - Math.PI / 4 });
     return {
-      dureeMs: fin,
+      dureeMs: dureeMs + VIE_D_UNE_FOULEE,
       peindre(ctx, ms) {
-        const u = sortie(fenetre(ms, 0, dureeMs) ** 1.4);
-        const vie = 1 - fenetre(ms, dureeMs, dureeMs + 320);
-        const queue = Math.max(0, u - 0.6) + fenetre(ms, dureeMs, dureeMs + 320) * 0.4;
-        if (u - queue > 0.02 && vie > 0) {
-          const pts = troncon(le, queue, u, 12).map((p): Point => [p[0], p[1] - 12 * k]);
-          pinceau(ctx, pts, 15 * k * vie + 2.4, melange(ENCRE, ENCRE, 0, 0.85 * vie), true);
-          pinceau(ctx, pts, 15 * k * vie, melange(couleur, '#7a3a12', 0.15, 0.9 * vie), true);
-          pinceau(ctx, pts.slice(5), 3.4 * k * vie, melange(couleur, LUMIERE, 0.6, vie), true);
-        }
-        if (ms < dureeMs) {
-          const { place, cap } = le(u);
-          [0, 1, 2].forEach((i) => {
-            const avance = (20 - i * 9) * k;
-            const pointe: Point = [place[0] + Math.cos(cap) * avance, place[1] + Math.sin(cap) * avance - 26 * k];
-            const bras = (s: number): Point => [pointe[0] - Math.cos(cap + s * 0.75) * 11 * k, pointe[1] - Math.sin(cap + s * 0.75) * 11 * k];
-            const pts = [bras(1), pointe, bras(-1)];
-            const force = 1 - i * 0.28;
-            pinceau(ctx, pts, 4 * k * force + 1.6, melange(ENCRE, ENCRE, 0, 0.85 * force));
-            pinceau(ctx, pts, 4 * k * force, melange(couleur, LUMIERE, 0.3, force));
-          });
-          return;
-        }
-        const s = (ms - dureeMs) / 1000;
-        const v = fenetre(ms, dureeMs, fin);
+        pas(ctx, ms);
+        const v = fenetre(ms, dureeMs - 40, dureeMs + VIE_D_UNE_FOULEE), s = (v * (VIE_D_UNE_FOULEE + 40)) / 1000;
+        if (v <= 0 || v >= 1) return;
         for (const g of nuees) {
-          const [px, py] = placeDeLEclat(g, arrivee.place[0], arrivee.place[1], s * 0.8, -8);
-          bouffee(ctx, px, py, g.t * k * (0.7 + sortie(v) * 1.4), g.b, SABLE, 1 - v);
+          const [px, py] = placeDeLEclat({ ...g, v: g.v * k }, x, y, s, -8 * k);
+          bouffee(ctx, px, py, g.t * k * (0.6 + sortie(v)), g.b, SABLE, 1 - v);
         }
-        for (const c of cailloux) {
-          const [px, py] = placeDeLEclat(c, arrivee.place[0], arrivee.place[1] - 4 * k, s * 0.6, 320);
-          if (py <= arrivee.place[1] + 6 * k) tache(ctx, px, py, c.t * k, c.b, melange(TERRE, ENCRE, 0.4), ENCRE);
+        for (const m of mottes) {
+          const [px, py] = placeDeLEclat({ ...m, v: m.v * k }, x, y - 2 * k, s, 420 * k);
+          if (py <= y + 5 * k) tache(ctx, px, py, m.t * k, m.b, melange(TERRE, ENCRE, 0.5));
         }
-        etoile(ctx, arrivee.place[0], arrivee.place[1] - 20 * k, 18 * k * (1 - fenetre(ms, dureeMs, dureeMs + 110)), [1, 0.6, 1, 0.7, 1, 0.6], LUMIERE, graine);
       },
     };
   },
@@ -1834,8 +1779,9 @@ export interface CalqueDEffets {
   toile: HTMLCanvasElement;
   /** Peint `dessin` à partir de maintenant, et rend ce qui le retire. Hors boucle, il se retire au bout de sa durée et
    *  rien ne se peint quand l'écran demande à réduire le mouvement ; `enBoucle`, il se peint au temps pris modulo sa
-   *  durée jusqu'à son retrait, et une fois, immobile, quand l'écran demande à réduire le mouvement. */
-  poser(dessin: Dessin, enBoucle?: boolean): () => void;
+   *  durée jusqu'à son retrait, et une fois, immobile, quand l'écran demande à réduire le mouvement. Il commence à l'âge
+   *  `depuis`, et appelle `auBout` quand sa durée l'a retiré. */
+  poser(dessin: Dessin, enBoucle?: boolean, suite?: { depuis?: number; auBout?: () => void }): () => void;
   /** Fige `ms` millisecondes les effets en cours : l'arrêt sur image d'un contact. */
   figer(ms: number): void;
   /** Le temps des effets va `vitesse` fois plus vite. */
@@ -1866,7 +1812,7 @@ export function calqueDEffets(hote: HTMLElement, { x, y, largeur, hauteur }: Boi
   toile.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${largeur}px;height:${hauteur}px;pointer-events:none;z-index:3000`;
   hote.append(toile);
   const ctx = toile.getContext('2d')!;
-  const actifs: { dessin: Dessin; debut: number; enBoucle: boolean }[] = [];
+  const actifs: { dessin: Dessin; debut: number; enBoucle: boolean; auBout?: () => void }[] = [];
   let horloge = 0;
   let vitesse = 1;
   let fige = 0;
@@ -1887,8 +1833,10 @@ export function calqueDEffets(hote: HTMLElement, { x, y, largeur, hauteur }: Boi
     ctx.clearRect(0, 0, toile.width, toile.height);
     ctx.setTransform(finesse, 0, 0, finesse, -x * finesse, -y * finesse);
     for (let i = actifs.length - 1; i >= 0; i--) {
-      const { dessin, debut, enBoucle } = actifs[i];
-      if (!enBoucle && horloge - debut > dessin.dureeMs) actifs.splice(i, 1);
+      const { dessin, debut, enBoucle, auBout } = actifs[i];
+      if (enBoucle || horloge - debut <= dessin.dureeMs) continue;
+      actifs.splice(i, 1);
+      auBout?.();
     }
     if (!actifs.length) tailler();
     for (const { dessin, debut, enBoucle } of actifs) {
@@ -1933,11 +1881,11 @@ export function calqueDEffets(hote: HTMLElement, { x, y, largeur, hauteur }: Boi
       tailler();
       if (!boucle && actifs.length) image();
     },
-    poser(dessin, enBoucle = false) {
+    poser(dessin, enBoucle = false, { depuis = 0, auBout } = {}) {
       const reduit = mouvementReduit();
       if (reduit && !enBoucle) return () => {};
       if (boucle) avancer();
-      const actif = { dessin, debut: horloge, enBoucle };
+      const actif = { dessin, debut: horloge - depuis, enBoucle, ...(auBout ? { auBout } : {}) };
       actifs.push(actif);
       if (actifs.length === 1) tailler();
       if (reduit) image();

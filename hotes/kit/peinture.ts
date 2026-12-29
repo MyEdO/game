@@ -35,6 +35,8 @@ export function melange(a: string, b: string, t: number, alpha = 1): string {
 export const borne = (t: number) => Math.max(0, Math.min(1, t));
 /** Une montée qui ralentit. */
 export const sortie = (t: number) => 1 - (1 - borne(t)) ** 3;
+/** La part `t`, bornée, adoucie aux deux bouts (le `smoothstep` des shaders). */
+export const adoucie = (t: number) => { const b = borne(t); return b * b * (3 - 2 * b); };
 /** La part de `ms` dans la fenêtre [`de`, `a`], bornée. */
 export const fenetre = (ms: number, de: number, a: number) => borne((ms - de) / (a - de));
 /** Une cloche 0 → 1 → 0 sur [0, 1]. */

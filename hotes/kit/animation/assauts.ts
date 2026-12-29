@@ -1,0 +1,74 @@
+/**
+ * LES ASSAUTS : ce que jouent l'un et l'autre quand un coup part, réglé sur l'instant où il touche. Une scène comme un combat
+ * du jeu y prend ses coups. MyEdO/game#7981
+ */
+import type { NomDePosture, Rythme, Temps } from './postures';
+
+/** Un temps d'assaut : son instant depuis le choc, où il se tient depuis sa place, en unités de la figurine vers l'autre, sa
+ *  posture, comment il y arrive. */
+type Pas = readonly [ms: number, x: number, posture: NomDePosture, rythme?: Rythme];
+interface Assaut { porte: readonly Pas[]; recoit: readonly Pas[] }
+export const ASSAUTS = {
+  /** Un coup droit, paré. */
+  taille: {
+    porte: [[-620, 0, 'garde'], [-250, -3, 'elan'], [0, 7, 'fente', 'sec'], [130, 7, 'fente'], [380, 5, 'suite', 'jete'], [760, 0, 'garde']],
+    recoit: [[-220, 0, 'garde'], [-20, -1, 'pare', 'jete'], [130, -6, 'recule', 'jete'], [640, 0, 'garde']],
+  },
+  /** Un grand coup de haut en bas, dont l'autre s'écarte. */
+  grandCoup: {
+    porte: [[-760, 0, 'garde'], [-430, -3, 'elanHaut'], [-210, -4, 'elanHaut'], [0, 9, 'abat', 'sec'], [260, 9, 'abat'], [820, 0, 'garde']],
+    recoit: [[-300, 0, 'garde'], [-60, -14, 'recule', 'jete'], [260, -14, 'garde'], [760, 0, 'garde']],
+  },
+  /** Un coup qui remonte et ouvre la garde. */
+  remontant: {
+    porte: [[-600, 0, 'garde'], [-260, 0, 'basse'], [0, 8, 'remonte', 'sec'], [150, 8, 'remonte'], [700, 0, 'garde']],
+    recoit: [[-200, 0, 'garde'], [-20, 0, 'pare', 'jete'], [150, -8, 'ouvert', 'jete'], [340, -9, 'ouvert'], [780, 0, 'garde']],
+  },
+  /** Un coup de pied au ventre, qui repousse. */
+  pied: {
+    porte: [[-480, 0, 'garde'], [-200, 2, 'genouHaut'], [0, 9, 'coupDePied', 'sec'], [150, 9, 'coupDePied'], [600, 0, 'garde']],
+    recoit: [[-140, 0, 'garde'], [70, -3, 'plie', 'jete'], [330, -18, 'recule', 'jete'], [900, 0, 'garde']],
+  },
+  /** Il s'élance, quitte le sol et retombe avec son arme ; l'autre plie dessous. */
+  bond: {
+    porte: [[-720, -26, 'garde'], [-480, -24, 'ramasse'], [-230, -10, 'bond', 'jete'], [0, 7, 'abat', 'sec'], [280, 7, 'abat'], [840, 0, 'garde']],
+    recoit: [[-260, 0, 'garde'], [-30, 0, 'pare', 'jete'], [170, -4, 'genou', 'tombe'], [560, -4, 'genou'], [1000, 0, 'garde']],
+  },
+  /** Il le percute de l'épaule et l'enlève du sol. */
+  epaule: {
+    porte: [[-520, -14, 'garde'], [-190, -8, 'epaulee'], [0, 12, 'epaulee', 'sec'], [190, 17, 'epaulee', 'jete'], [760, 0, 'garde']],
+    recoit: [[-160, 0, 'garde'], [20, 0, 'plie', 'jete'], [230, -18, 'projete', 'jete'], [430, -28, 'cede', 'tombe'], [700, -28, 'genou'], [1240, 0, 'garde']],
+  },
+} as const satisfies Record<string, Assaut>;
+export type NomDAssaut = keyof typeof ASSAUTS;
+
+/** Ce que joue qui reçoit un coup, selon ce qu'il en advient, quel que soit l'assaut. */
+export const RECEPTIONS = {
+  /** Il plie dessous, et revient en garde. */
+  touche: [[-200, 0, 'garde'], [90, -5, 'plie', 'jete'], [330, -5, 'plie'], [760, 0, 'garde']],
+  /** Il décolle, et se relève d'un genou. */
+  critique: [[-160, 0, 'garde'], [20, 0, 'plie', 'jete'], [240, -16, 'projete', 'jete'], [520, -20, 'genou', 'tombe'], [820, -20, 'genou'], [1300, 0, 'garde']],
+  pare: [[-220, 0, 'garde'], [-20, -1, 'pare', 'jete'], [110, -4, 'pare'], [640, 0, 'garde']],
+  /** Il s'écarte du coup. */
+  manque: [[-300, 0, 'garde'], [-60, -14, 'recule', 'jete'], [260, -14, 'garde'], [760, 0, 'garde']],
+} as const satisfies Record<string, readonly Pas[]>;
+/** Il prend son souffle, courbé, puis rugit deux fois ; la bouche ouverte pendant `RUGIT_MS`. */
+export const RAGE = [[0, 0, 'garde'], [260, 0, 'baisse'], [420, 0, 'rugit', 'jete'], [760, 1, 'rugit'], [860, 2, 'rugit', 'jete'], [1080, 0, 'rugit'], [1450, 0, 'garde']] as const satisfies readonly Pas[];
+export const RUGIT_MS = [330, 1150] as const;
+/** Il tombe sur le dos, depuis l'instant où ses jambes lâchent ; il se relève. */
+export const CHUTE = [[0, 0, 'garde'], [260, -6, 'cede', 'jete'], [680, -8, 'surLeDos', 'tombe']] as const satisfies readonly Pas[];
+export const RELEVE = [[0, -8, 'surLeDos'], [420, -6, 'aGenoux'], [760, -3, 'genou'], [1150, 0, 'garde']] as const satisfies readonly Pas[];
+
+/** Le jeu de qui se tient à `x`, tourné vers `sens`, et porte ou reçoit l'assaut `nom` qui touche à `choc`. `elan` : la vitesse
+ *  dont il arrive en courant, en unités de la scène par milliseconde ; son premier temps est alors à prendre à sa course. */
+export function assaut(nom: NomDAssaut, role: keyof Assaut, choc: number, { x, sens, echelle, elan = 0 }: { x: number; sens: -1 | 1; echelle: number; elan?: number }): Temps[] {
+  return (ASSAUTS[nom][role] as readonly Pas[]).map(([t, dx, posture, rythme]): Temps => [choc + t, x + sens * (dx * echelle + (elan && t < 0 ? t * elan : 0)), posture, rythme]);
+}
+
+/** De combien les assauts d'un duel s'espacent. */
+const REPRISE = 1800;
+/** Un duel de `de` à `jusqua` : les assauts de `suite` l'un après l'autre, chacun son tour, le `premier` d'abord ; un assaut qui
+ *  ne finit pas à temps ne part pas. */
+export function duel(suite: readonly NomDAssaut[], premier: boolean, [de, jusqua]: readonly [number, number], ou: { x: number; sens: -1 | 1; echelle: number }): Temps[] {
+  return Array.from({ length: Math.max(0, Math.floor((jusqua - de) / REPRISE)) }, (_, n) => assaut(suite[n % suite.length], (n % 2 === 0) === premier ? 'porte' : 'recoit', de + 760 + n * REPRISE, ou)).flat().filter(([t], i, tous) => !tous[i + 1] || tous[i + 1][0] > t);
+}

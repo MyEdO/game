@@ -3,6 +3,7 @@ import { tableTotale } from '../../src/lib/tableTotale';
 import { SLOTS } from '../../src/lib/palette';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { jouerLeCombat, type Pas } from '../../src/hote/combat';
+import { AVANT_LE_CHOC_MS, estJoue } from './figurants';
 import { teteDeLaFigurine } from './figures';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import { partieDuScenario } from './partie.testkit';
@@ -585,7 +586,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
 
   it('un coup joue le son de son départ à son départ et celui de son arrivée au contact, au gain du joueur', () => {
     ouvrir([pasAvec([{ quoi: 'coup', de: a.id, vers: b.id, issue: 'touche', couleur: '#d8d8e0', depart: phase('depart'), trajet: null, arrivee: phase('arrivee'), flottants: [] }]), pasAvec([]), pasAvec([])]);
-    vi.advanceTimersByTime(299);
+    vi.advanceTimersByTime((estJoue(ecran.querySelector(`.pion[data-id="${CSS.escape(a.id)}"]`)) ? AVANT_LE_CHOC_MS : 300) - 1);
     expect(lus()).toEqual([['depart.ogg', true]]);
     vi.advanceTimersByTime(1);
     expect(lus()).toEqual([['depart.ogg', true], ['arrivee.ogg', true]]);

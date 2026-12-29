@@ -9,7 +9,7 @@ import { glose } from '../../../hotes/kit/textes.ts';
 export interface PageDuSite { readonly dossier: string; readonly construire?: string; readonly titre: string; readonly glose: string }
 
 /** Les pages du site, dans l'ordre de l'accueil : chaque projet qui construit une page, puis le guide des règles, la planche
- *  du kit, la galerie des pions et les plateaux de combat des projets. */
+ *  du kit, la galerie des pions, le studio d'animation, sa cinématique et les plateaux de combat des projets. */
 export const PAGES: readonly PageDuSite[] = [
   { dossier: 'malepierre', construire: 'projets/malepierre/construire.mjs', titre: 'Malepierre', glose: 'Huit bandes se disputent la cité en ruines : choisissez la vôtre, recrutez, et prenez-la quartier par quartier.' },
   { dossier: 'lustrie/skeggi', titre: 'Lustrie', glose: 'Montez votre compagnie à Skeggi, équipez-la, et partez en expédition dans la jungle jusqu’à Pahuax.' },
@@ -25,6 +25,8 @@ export const PAGES: readonly PageDuSite[] = [
   { dossier: 'manuel-de-lustrie', construire: 'scripts/docs/manuel/construire.mjs', titre: 'Manuel de Lustrie', glose: 'Le livret du joueur, et la solution complète à la fin.' },
   { dossier: 'kit', construire: 'hotes/kit/construire.mjs', titre: 'Planche du kit', glose: 'Chaque effet de combat du kit, à l’encre et au lavis : coups, sorts, zones, gestes et marques.' },
   { dossier: 'pions', construire: 'hotes/pions/galerie/construire.mjs', titre: 'Galerie des pions', glose: 'Chaque race, carrière et espèce du bestiaire en pion, à sa taille en jeu et au triple.' },
+  { dossier: 'animation', construire: 'hotes/pions/animation/construire.mjs', titre: 'Studio d’animation', glose: 'Chaque pion du jeu qui marche, parle, se bat ou lève une lanterne : ce que jouent les cinématiques et les dialogues.' },
+  { dossier: 'cinematiques', construire: 'hotes/pions/cinematiques/construire.mjs', titre: 'Le sauvetage du roi nain', glose: 'Une cinématique jouée par les pions du jeu : Sigmar, le roi Kurgan et le marteau.' },
   { dossier: 'decors', construire: 'hotes/pions/decors/construire.mjs', titre: 'Galerie des décors', glose: 'Chaque décor, mur, porte et terrain du plateau, dessiné comme en jeu, et ce qui attend encore son dessin.' },
   { dossier: 'pions-avant-apres', construire: 'hotes/pions/avant-apres/construire.mjs', titre: 'Pions et décors, avant et après', glose: 'Chaque pion et chaque décor sur sa case, tels qu’ils étaient avant la refonte et tels qu’ils sont aujourd’hui.' },
   { dossier: 'plateaux', construire: 'hotes/pions/plateaux/construire.mjs', titre: 'Plateaux de combat', glose: 'Chaque plateau de combat des projets 2D, tel que le joue l’hôte 2D.' },
