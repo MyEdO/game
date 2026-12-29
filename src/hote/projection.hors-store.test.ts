@@ -45,6 +45,7 @@ import { bancDeLInterlude } from '../noyau/interlude.testkit';
 import { dayPhase, toDate } from '../engine/clock';
 import { scenario as fluvial } from '../scenes/test-scenarios/15-commerce-fluvial';
 import { testScene } from '../scenes/test-fixture';
+import { relaisCouvert } from '../scenes/fixtures/volumes.testkit';
 import { catalogueDeLaPartie } from './contenu';
 import { formeDuCombattant, porteeDuCombattant } from '../noyau/apparence/combattant';
 import { avecLaPosition } from '../noyau/compagnies';
@@ -402,6 +403,19 @@ describe('le terrain en vue (`terrainEnVue`)', () => {
       const etat = { ...depart, partyPos: { x: 2, y: 3, z: 0 }, explored: { ...depart.explored, [id]: toutes } };
       expect(entitesConnues(etat).filter((e) => e.genre === 'prop')).toHaveLength(6);
       expect(terrainEnVue(etat).decors.map((d) => d.pos)).toEqual([[10, 1, 0], [10, 4, 0], [9, 6, 0]]);
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('lève tout le toit du bâtiment devant un membre du groupe, aucun quand le groupe se tient devant lui (MyEdO/game#5004)', () => {
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'fenetre-ecuries', { graine: 1 }), () => {});
+    try {
+      const depart = partie.etat(), scene = relaisCouvert(catalogueDu(depart)), { id, layers, dimensions: { w, h } } = scene;
+      const explored = { [id]: layers.flatMap(({ z }) => Array.from({ length: w * h }, (_, i) => `${i % w},${Math.floor(i / w)},${z}`)) };
+      const toits = (y: number) => terrainEnVue({ ...depart, scene, explored, partyPos: { x: 13, y, z: 0 } }).toits.length;
+      expect(toits(16), 'devant la façade sud').toBeGreaterThan(0);
+      expect(toits(1), 'derrière, au nord').toBe(0);
     } finally {
       partie.fermer();
     }

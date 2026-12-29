@@ -39,7 +39,7 @@ export const SAUT_D_ARETE = 1 / 3;
 export const FLOTTEMENT = 0.5;
 /** L'écart de poids de chaîne, couverture moins sujet, sous lequel elle ne flotte pas plus que lui : une pièce qui
  *  emprunte les poids de celle qu'elle couvre (la feuille du sceau de cire sur la bure, #3867) en porte la même part au
- *  bruit près (3,8e-8 relevé), que Godot quantifie sur 16 bits (jusqu'à 4 × 7,6e-6 par point) ; départagés à zéro, ces
+ *  bruit près (3,8e-8 relevé), que le GLB quantifie sur 16 bits (jusqu'à 4 × 7,6e-6 par point) ; départagés à zéro, ces
  *  points retenus tout entiers ou non différaient entre l'évaluateur et la fusion (masques 156 contre 152). */
 export const EGALITE_DE_CHAINE = 1e-4;
 /** La part des poids d'un point et de sa couverture portée par les mêmes os, un os et son parent comptant pour moitié,

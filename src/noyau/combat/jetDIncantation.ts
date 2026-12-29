@@ -28,7 +28,7 @@ import type { EntreeDuJournal } from '../../engine/journal';
 import type { Get, Set } from '../flowTypes';
 import type { IncantationEnCours } from '../pendings/incantation';
 import type { Jeu } from '../etat';
-import type { RollFlowHandlers } from '../rollFlowFactory';
+import type { RollFlowHandlers } from '../fluxDeJet/contrat';
 import { makeRollFlow } from '../rollFlowFactory';
 import { TestOutcome } from '../../engine/testOutcome';
 import type { TestResult } from '../../engine/tests';

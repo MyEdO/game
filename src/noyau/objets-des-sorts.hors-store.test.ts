@@ -14,7 +14,7 @@ import { devisDeTroc, optionsDeTroc, sellGain, type DemandeDeTroc, type Merchant
 import { spellActionValue } from './monde/aiSpellValue';
 import { emptyScene } from './monde/scene';
 import { poserLObjet } from './objetsAuSol';
-import { purgeClockEffects } from './upkeep';
+import { purgeClockEffects } from './entretien/horloge';
 import { ciblesDActivite } from './verdictsDInterlude/artefact';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { sortDeTest, poserLesSorts } from './sortDeTest.testkit';

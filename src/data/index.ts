@@ -7,7 +7,6 @@ import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import { dataLabel } from './schemas/dataLabel';
 import type { TrappingData } from './schemas/trappings.types';
 import type { CreatureData } from './schemas/creatures.types';
-import type { SourceRef } from './schemas/grammaire/valeurs/source';
 import type { SpecsSource } from './schemas/grammaire/valeurs/sources';
 import {
   type FeuilleDeSpec,
@@ -85,7 +84,6 @@ import {
   advancementLabel as advancementLabelSousCatalogue,
   careerLabelFor as careerLabelForSousCatalogue,
   charAbr as charAbrSousCatalogue,
-  sourceRefLabel as sourceRefLabelSousCatalogue,
   choixLabel as choixLabelSousCatalogue,
   entryKey as entryKeySousCatalogue,
   libelleDeSpecSource,
@@ -245,10 +243,8 @@ import terrainsJson from './terrains.json';
 import type * as terrainsDef from './schemas/defs/scene/terrains';
 import buildingsJson from './buildings.json';
 import modelesDeBatimentJson from './modeles-de-batiment.json';
-import ambianceJson from './ambiance.json';
 import localisationJson from './localisation.json';
 import type * as localisationDef from './schemas/defs/combat/localisation';
-import type * as ambianceDef from './schemas/defs/scene/ambiance';
 import navalTraitsJson from './naval-traits.json';
 import navalPortsJson from './naval-ports.json';
 import lieuxServicesJson from './lieux-services.json';
@@ -940,8 +936,6 @@ export const matieresCouvrantes = (): RoofMaterialDef[] => matieresDe('roof').fi
 
 /** Les tables de Localisation des coups (`localisation.json`), par forme de corps. */
 export const tablesDeLocalisation = datasetDe<typeof localisationDef>(localisationJson);
-/** Lumière, visibilité et météo des regards Godot. */
-export const ambiance = datasetDe<typeof ambianceDef>(ambianceJson);
 
 /** Taille de navire MDG (catégorie dérivée de la LONGUEUR, tableau CARACTÉRISTIQUES DE BATEAU STANDARD,
  *  MDG 12 l.122-131 : 1-10 m Minuscule … 81 m+ Monstrueuse) — ids stables des bandes d'installation. */
@@ -1236,11 +1230,6 @@ const livreParId = indexParId('books', books);
 export function findBookById(id: string | null | undefined): BookData | undefined {
   return livreParId(id);
 }
-/** Libellé d'AFFICHAGE d'une réf de source (« Archives de l'Empire II p. 41 ») : titre du livre résolu
- *  par son `id` (l'id si inconnu), puis la page. */
-export function sourceRefLabel(ref: Pick<SourceRef, 'book' | 'page'>): PlayerText {
-  return sourceRefLabelSousCatalogue(ref, catalogueDuProcessus());
-}
 /** Culte/Dieu (LDB 41) : `id` = slug STABLE (« sigmar »), `label` = nom affiché (« Sigmar »), Bénédictions/
  *  Miracles en ids de sort, desc = lore en Markdown (Codex). Dataset éditable (Compendium). */
 export type GodData = EntreeDe<typeof godsDef>;
@@ -1359,7 +1348,7 @@ export function speciesSize(sp: SpeciesData): import('../engine/size').SizeCateg
 /** Tailles DISTINCTES (`speciesSize`) des espèces d'une race d'apparence, jointes par `species.refChar`
  *  (`races-keyspaces.test.ts`) : une seule est la Taille de la race ; aucune ou plusieurs, elle est indéterminée. */
 export function taillesDeLaRace(race: string): import('../engine/size').SizeCategory[] {
-  return [...new Set(species.filter((sp) => sp.refChar === race).map(speciesSize))];
+  return [...new Set(species.filter((sp) => sp.refChar.id === race).map(speciesSize))];
 }
 
 /** LDB 05 l.208-214, l.314-316 ; MDG 09 l.9 */

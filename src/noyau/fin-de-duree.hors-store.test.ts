@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, poseLeMaximum, tomberLesDes } from './cascade.testkit';
 import { garanti } from '../lib/garanti';
-import { purgeClockEffects } from './upkeep';
+import { purgeClockEffects } from './entretien/horloge';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { FIN, estUneFinDEffet } from '../engine/journal.testkit';

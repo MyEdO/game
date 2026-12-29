@@ -4,7 +4,6 @@ import type { RaceDuGabarit } from '../../../src/noyau/apparence/gabarit.ts';
 import { tableTotale } from '../../../src/lib/tableTotale.ts';
 import { CLES_DU_GABARIT, type BornesDuGabarit } from '../../../hotes/godot/asset/manifesteDeBase.ts';
 
-/** `hotes/godot/pont/CONTRAT.md`, « Gabarit d'une base ». */
 export function domaineDuGabarit(catalogue: {
   readonly gabarits: readonly (typeof gabarits)[number][];
   readonly races: readonly RaceDuGabarit[];

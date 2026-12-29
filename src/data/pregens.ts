@@ -20,7 +20,7 @@ const identiteDuPretire = (d: EntreeDuDataset<'pregens'>): IdentiteDeLaFiche => 
   id: idDuPretire(d.id),
   label: d.label,
   xp: d.xp,
-  motivation: d.motivation,
+  motivation: d.motivation.id,
   details: { age: d.age },
   apparence: { sex: d.sex },
 });

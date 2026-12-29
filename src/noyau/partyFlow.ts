@@ -159,6 +159,7 @@ import { politiqueDIncantation } from '../engine/politiqueDIncantation';
 import { itemCapability } from '../engine/capabilities';
 import { sansEffetEnJeu } from '../engine/traits/dispatch';
 import {
+  auDomaineDuLancement,
   domaineDuLancement,
   domainesPratiques,
   corruptionDuSort,
@@ -1165,7 +1166,7 @@ export function acheterLaComposante(get: Get, set: Set, heroId: string, spellId:
   if (!hero) return void refuserGeste(get, set, { motif: 'horsDesPlaces' });
   const refus = refusAchatDeComposant(hero, spellId, cat);
   if (refus) return void refuserGeste(get, set, refus);
-  const sp = entreeDe('spells', spellId, cat)!;
+  const sp = auDomaineDuLancement(hero, entreeDe('spells', spellId, cat)!, cat);
   const cost = coutDuComposant(hero, sp, cat);
   const objet = garanti(
     itemFromTrappingById(COMPOSANT_D_INCANTATION, etat.forgerUnId, undefined, contexteDeNaissanceDObjet(hero, cat), cat),
@@ -1199,7 +1200,7 @@ function coutDuComposant(hero: Combatant, sp: EntreeDuDataset<'spells'>, cat: Ca
  *  geste qui l'achète et son refus (`refusAchatDeComposant`, la bourse). LDB 46 l.107-113 */
 export function composantsOfferts(hero: Combatant, cat: Catalogue = catalogueDuProcessus()) {
   return (hero.spells ?? []).flatMap((id) => {
-    const sp = entreeDe('spells', id, cat);
+    const imprime = entreeDe('spells', id, cat), sp = imprime && auDomaineDuLancement(hero, imprime, cat);
     return sp && prendUnComposant(sp, cat)
       ? [{ id, prix: coutDuComposant(hero, sp, cat), geste: { verbe: 'acheterLaComposante', args: [hero.id, id] } satisfies GesteDuNoyau, refus: refusAchatDeComposant(hero, id, cat) }]
       : [];
@@ -1210,7 +1211,7 @@ export function composantsOfferts(hero: Combatant, cat: Catalogue = catalogueDuP
 function refusDuSortDuComposant(hero: Combatant, spellId: string, cat: Catalogue): RaisonDuRefus | null {
   const sp = entreeDe('spells', spellId, cat);
   if (!sp) return { motif: 'sortAbsent', id: spellId };
-  if (!prendUnComposant(sp, cat)) return { motif: 'componentArcaneOnly', sort: { id: sp.id } };
+  if (!prendUnComposant(auDomaineDuLancement(hero, sp, cat), cat)) return { motif: 'componentArcaneOnly', sort: { id: sp.id } };
   if (!(hero.spells ?? []).includes(spellId)) return { motif: 'spellUnknown', qui: nomDe(hero), sort: { id: sp.id } };
   return null;
 }

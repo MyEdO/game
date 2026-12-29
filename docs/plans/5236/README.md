@@ -14,9 +14,9 @@ Le projet fournit des données typées et les actions de jeu. L’hôte monte la
 | Atelier des PNJ | [page.ts](../../../projets/atelier-pnj/page.ts) | [pageDAtelier](../../../hotes/pions/pageDAtelier.ts) | atelier |
 | Lustrie | [page.ts](../../../projets/lustrie/page.ts) | [pageDeColonie](../../../hotes/pions/colonie.ts) | gestion |
 | Grisefosse (ancienne aventure) | [main.ts](../../../projets/roguelite/src/main.ts) et [projections](../../../projets/roguelite/src/ui) | [compositionDAventure](../../../hotes/pions/compositionDAventure.ts) | aventure |
-| Jeu de rôle | [godot.ts](../../../projets/jeu-de-role/godot.ts) | [demarrerLePont](../../../hotes/godot/pont/entree.ts) | thème natif Godot |
+| Jeu de rôle | [page.ts](../../../projets/jeu-de-role/page.ts) | [choixDeCampagne](../../../hotes/pions/choixDeCampagne.ts) puis pageDeCampagne | campagne |
 
-Le [relevé des écrans et des étalons](cibles.md) distingue les maquettes, les vues jouables et les preuves disponibles. Les deux hôtes utilisent les projections de `src/hote`. Godot les interprète dans ses scènes et ses composants natifs. Le kit web les rend dans le navigateur.
+Les pages web lisent les projections de `src/hote`, que le kit rend dans le navigateur.
 
 Exemple complet de Chroniques, à côté du module de partie du projet.
 
@@ -66,8 +66,6 @@ Depuis la racine, avec les dépendances et Chromium de Playwright installés, la
 - Colonie de Lustrie sur le scénario de contrôle du noyau, avec achat de bois et fondation d’une entreprise.
 - Lustrie avec interlude, départ, reprise dans les ruines, fouille, marché et retour au comptoir.
 - Les six recettes de Grisefosse avec comparaison aux étalons dans le parcours images.
-
-Pour inclure le projet natif, lancer `node scripts/recette/kit-commun.mjs --godot` avec les prérequis de Godot. La sonde de l’hôte et les trois parcours du jeu de rôle suivent la recette web.
 
 Les captures de revue et les étalons approuvés restent distincts. La recette ne met pas à jour le registre de validation.
 

@@ -1,6 +1,6 @@
 import { analyserCorpus } from '../guards/lib/dialecte.mjs';
 /**
- * Génère `docs/test-scenarios.md` — catalogue des scénarios de test Godot du commun — et, pour chaque projet qui
+ * Génère `docs/test-scenarios.md` — catalogue des scénarios de test du commun — et, pour chaque projet qui
  * en livre (`projets/<projet>/scenarios`), `docs/projets/<projet>/test-scenarios.md`, son catalogue seul.
  * Re-run : `node scripts/docs/build-test-scenarios.mjs` (`npm run docs:test-scenarios`, `npm run <projet>:docs`).
  * Le lanceur des dérivés applique le mode `--check` en CLI et depuis `build-all.mjs`.
@@ -188,17 +188,14 @@ function rendu(DIR = DIR_DU_COMMUN) {
     "un miroir du menu en jeu. La lecture se fait par AST, sans charger le jeu. Un scénario dont le champ `id`/`order`/",
     "`category`/`title`/`tests`/`partyNote` n'est PAS un littéral statique fait échouer le générateur : la",
     "fiche ne lit aucun dataset, ce qui se construit vit dans la fabrique `construire`. Les sections",
-    "« Vérifier une fonctionnalité dans Godot », « Ajouter un scénario » et « Conventions »",
+    "« Vérifier une fonctionnalité », « Ajouter un scénario » et « Conventions »",
     "ci-dessous sont de l'INTENTION ÉDITORIALE (comment écrire un scénario, pourquoi la densité) non",
     "dérivable d'aucune donnée — maintenue à la main DANS CE GÉNÉRATEUR, jamais dans le .md.",
     '',
-    '## Vérifier une fonctionnalité dans Godot',
+    '## Vérifier une fonctionnalité',
     '',
-    '1. Lance `npm run godot:ouvrir`, ouvre le menu **Scénarios de test**.',
-    "2. **Passe par le scénario adapté.** S'il n'en existe pas pour ce que tu vérifies, **crée-en un**.",
-    '',
-    "Une recette automatisée peut lancer le scénario avec `node hotes/godot/recette.mjs --natif --scenario <id> --captures <dossier>`.",
-    "Pour la page, construis `npm run godot:web` puis utilise `--web dist/godot` dans la même commande à la place de `--natif`.",
+    "**Passe par le scénario adapté.** S'il n'en existe pas pour ce que tu vérifies, **crée-en un**.",
+    "L’hôte texte l’ouvre par son id (`docs/hote-texte.md`).",
     '',
     "La file des attaques gratuites et l’ouverture de la défense sont vérifiées dans",
     "`src/noyau/combat-gel-tour.hors-store.test.ts`. L’ancien montage de la Morsure (#1852) reste dans l’historique.",
@@ -237,7 +234,7 @@ function rendu(DIR = DIR_DU_COMMUN) {
     '',
     '`index.ts` le ramasse via le **registre généré** (`scripts/gen-registry.mjs` → `_registry.generated.ts`,',
     'auto en dev ; après ajout/suppression d\'un fichier, lance `npm run gen`). Les scénarios sont triés par',
-    '`order`, puis **groupés par `category`** en sections dans le menu Godot (`src/hote/scenarios.ts`). Les `*.test.ts`',
+    '`order`, puis **groupés par `category`** en sections dans le menu des scénarios (`src/hote/scenarios.ts`). Les `*.test.ts`',
     'et les fichiers `_*` sont exclus.',
     '',
     '## Conventions',

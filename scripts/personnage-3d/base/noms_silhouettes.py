@@ -1,4 +1,4 @@
-"""hotes/godot/pont/CONTRAT.md, « Gabarit d'une base »."""
+"""hotes/godot/asset/gabarit.ts."""
 import json
 from pathlib import Path
 

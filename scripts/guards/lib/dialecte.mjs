@@ -9,27 +9,23 @@ const KIND_DE_SCRIPT = { ts: 'TS', mts: 'TS', cts: 'TS', tsx: 'TSX', js: 'JS', m
 /** Les EXTENSIONS d'un script du dépôt, liste UNIQUE : `fichierVitest.mjs` en compose son motif, `lintStage.mjs`
  *  et `perimetre.mjs` la consomment. */
 export const EXTENSIONS_DE_SCRIPT = Object.freeze(Object.keys(KIND_DE_SCRIPT).map((ext) => `.${ext}`));
-/** L'extension du GDScript, dialecte du dépôt que TypeScript ne lit pas. */
-export const EXTENSION_GDSCRIPT = '.gd';
-/** Les dialectes par extension ; `null` pour un dialecte du dépôt étranger à TypeScript. */
-const DIALECTE = { ...KIND_DE_SCRIPT, json: 'JSON', [EXTENSION_GDSCRIPT.slice(1)]: null };
+/** Les dialectes par extension. */
+const DIALECTE = { ...KIND_DE_SCRIPT, json: 'JSON' };
 const extensionDe = (fichier) => {
   const nom = String(fichier ?? '').replaceAll('\\', '/').split('/').pop() ?? '';
   return nom.includes('.') ? nom.split('.').pop().toLowerCase() : '';
 };
-/** Le fichier est-il d'un dialecte du dépôt étranger à TypeScript ? */
-const estEtranger = (fichier) => DIALECTE[extensionDe(fichier)] === null;
 
-/** Le `ScriptKind` du fichier : `null` pour un dialecte étranger, et pour une extension inconnue sous `inconnu: 'refus'`. */
+/** Le `ScriptKind` du fichier : `null` pour une extension inconnue sous `inconnu: 'refus'`. */
 export function scriptKindDe(fichier, { inconnu = 'TS' } = {}) {
   const ext = extensionDe(fichier);
   const dialecte = Object.hasOwn(DIALECTE, ext) ? DIALECTE[ext] : inconnu === 'refus' ? null : inconnu;
   return dialecte === null ? null : typescript().ScriptKind[dialecte];
 }
 
-/** Les analyses des fichiers `fichiers` : un fichier d'un dialecte étranger (`EXTENSION_GDSCRIPT`) n'en reçoit aucune. */
+/** Les analyses des fichiers `fichiers`. */
 export function* analyserCorpus(fichiers, options = {}) {
-  const entrees = Array.from(fichiers).filter((fichier) => !estEtranger(fichier.rel)).map((fichier) => {
+  const entrees = Array.from(fichiers).map((fichier) => {
     const kind = scriptKindDe(fichier.rel, options);
     const ext = extensionDe(fichier.rel);
     const rel = String(fichier.rel);

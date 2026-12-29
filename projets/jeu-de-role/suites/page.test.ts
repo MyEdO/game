@@ -1,0 +1,81 @@
+// @vitest-environment jsdom
+/** La page du jeu de rôle jouée au clic (MyEdO/game#5004) : le choix d'une campagne, son groupe, puis son premier lieu en
+ *  scène. */
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
+import { EN_SCENE } from '../../../hotes/pions/joueurDeCampagne.testkit';
+import { demarrer } from '../page';
+import { JEUX } from '../partie';
+import { rosterDeTest } from '../../../src/engine/idsDeTest.testkit';
+import { brouillonComplet } from '../../../src/noyau/creation/engagement.testkit';
+import { engagement } from '../../../src/noyau/creation/engagement';
+import { rosterExport } from '../../../src/noyau/persistance/roster';
+import { t } from '../../../src/i18n';
+
+/** La page neuve, et ce qu'un clic y presse ou y lit. */
+function ouvrir() {
+  const page = document.createElement('main');
+  document.body.replaceChildren(page);
+  demarrer(page);
+  const $ = (sel: string) => page.querySelector<HTMLElement>(sel);
+  const clic = (sel: string) => { expect($(sel), sel).not.toBeNull(); $(sel)!.click(); };
+  return { page, $, clic };
+}
+
+describe('la page du jeu de rôle jouée au clic (MyEdO/game#5004)', () => {
+  poserLEcranDeJsdom();
+  afterEach(() => { localStorage.clear(); vi.unstubAllGlobals(); });
+  it('offre chaque campagne, puis en ouvre une : son titre, sans monde à observer', () => {
+    const { page, $, clic } = ouvrir();
+    expect([...page.querySelectorAll<HTMLElement>('[data-campagne]')].map((b) => b.dataset.campagne)).toEqual(JEUX.map((j) => j.id));
+    clic('[data-campagne="barge-du-sel"]');
+    expect($('[data-campagne]'), 'le choix fait').toBeNull();
+    expect(page.textContent).toContain(JEUX.find((j) => j.id === 'barge-du-sel')!.titre);
+    expect($('[data-id="observer"]')).toBeNull();
+  }, 60_000);
+
+  it('un héros recruté, le groupe commence au premier lieu de sa campagne, en scène', () => {
+    const { $, clic } = ouvrir();
+    clic('[data-campagne="barge-du-sel"]');
+    clic('[data-id="jouer"]');
+    clic('[data-id^="recruter/"]');
+    for (const geste of ['jetLancer', 'fenetreFermer']) if ($(`[data-jeu*='"${geste}","args":["cascade"]']:enabled`)) clic(`[data-jeu*='"${geste}","args":["cascade"]']:enabled`);
+    clic('[data-geste="commencer"]:enabled');
+    expect($(`${EN_SCENE} .gs-lieu h1`)?.textContent).toBe('Le quai de départ');
+  }, 120_000);
+
+  it('un personnage importé se garde pour toutes ses campagnes : recruté dans l’une, exporté puis retiré dans l’autre', async () => {
+    const cat = JEUX[0].ouvrir().partie.ouvrir(1).partie.etat().catalogue;
+    const ids = rosterDeTest('session');
+    const heros = engagement(brouillonComplet('Magda', cat), ids, ids('hero'), cat);
+    const mesPersonnages = (campagne: string) => {
+      const vue = ouvrir();
+      vue.clic(`[data-campagne="${campagne}"]`);
+      vue.clic('[data-id="jouer"]');
+      return vue;
+    };
+    const importe = mesPersonnages('barge-du-sel');
+    const choisir = async (texte: string) => {
+      importe.clic('[data-id="importer"]');
+      const champ = document.querySelector<HTMLInputElement>('input[data-fichier]')!;
+      Object.defineProperty(champ, 'files', { value: [new File([texte], 'perso.json', { type: 'application/json' })] });
+      champ.dispatchEvent(new Event('change'));
+      await vi.waitFor(() => expect(document.querySelector('input[data-fichier]')).toBeNull());
+    };
+    await choisir('illisible');
+    expect(importe.page.textContent).toContain(t('refus.personnageIllisible'));
+    await choisir(rosterExport(heros));
+    importe.clic('[data-provenance="groupe.roster"]');
+    importe.clic(`[data-id="recruter/${heros.hero.id}"]`);
+    expect(importe.$(`[data-id="renvoyer/${heros.hero.id}"]`), 'au groupe').not.toBeNull();
+
+    const autre = mesPersonnages(JEUX.find((j) => j.id !== 'barge-du-sel')!.id);
+    autre.clic('[data-provenance="groupe.roster"]');
+    const remis: Blob[] = [];
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: (b: Blob) => { remis.push(b); return 'blob:perso'; }, revokeObjectURL: () => {} }));
+    autre.clic(`[data-id="exporter/${heros.hero.id}"]`);
+    expect(await remis[0].text()).toBe(rosterExport(heros));
+    autre.clic(`[data-id="retirer/${heros.hero.id}"]`);
+    expect(autre.$(`[data-id="recruter/${heros.hero.id}"]`)).toBeNull();
+  }, 120_000);
+});

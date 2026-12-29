@@ -55,8 +55,8 @@ export interface PartieDeCampagne {
   semaine: readonly string[];
   /** Une partie neuve aux dés de la graine `graine`, sous le cœur de règles `coeur` (absent : celui du jeu), sur la carte
    *  du paquet, ses scènes et ses compagnies de départ, celles des factions `humaines` à des joueurs, ouverte à l'écran de
-   *  campagne au tour 1. */
-  ouvrir(graine: number, coeur?: Coeur, humaines?: readonly string[]): PartieAuGroupe;
+   *  campagne au tour 1 ; `persisterLeHeros` garde ses héros hors de sa sauvegarde (absent : aucun). */
+  ouvrir(graine: number, coeur?: Coeur, humaines?: readonly string[], persisterLeHeros?: EntreesDeLaPartie['persisterLeHeros']): PartieAuGroupe;
   /** Joue l'ouverture du jeu dans la partie neuve `o`, les jets de ses compagnies de départ soldés, dans la scène où elle
    *  se tient, celle du lieu du groupe si elle n'en a aucune : le même début à qui la joue et à qui l'observe ; lève son
    *  refus. MyEdO/game#5215 */
@@ -66,7 +66,7 @@ export interface PartieDeCampagne {
   /** La sauvegarde de la partie `o`, datée de `date`. */
   sauver(o: PartieAuGroupe, date: string): SaveGame;
   /** La partie de la sauvegarde `save`, rouverte aux dés et sur la carte que la sauvegarde a gardés. */
-  recharger(save: SaveGame): PartieAuGroupe;
+  recharger(save: SaveGame, persisterLeHeros?: EntreesDeLaPartie['persisterLeHeros']): PartieAuGroupe;
   /** La projection de la partie `o`, sans borne. */
   projeterLaPartie(o: PartieAuGroupe): Projection;
   /** Joue le tour de campagne de la partie `o` ; rend ses rencontres jouées et le journal de ses appels au monde. */
@@ -92,7 +92,7 @@ export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, con
     prets,
     semaine,
     recrues: ouverture?.recrues,
-    ouvrir: (graine, coeur, humaines) => ouvrirLaCampagne(campagne, contenu, entreesDuJeu(graine, {}, coeur), sansPersistance, 0, ouverture, humaines),
+    ouvrir: (graine, coeur, humaines, persisterLeHeros = sansPersistance) => ouvrirLaCampagne(campagne, contenu, entreesDuJeu(graine, {}, coeur), persisterLeHeros, 0, ouverture, humaines),
     jouerLOuverture(o) {
       if (!ouverture) return;
       jouerLesGestesAttendus(o, [], {}, () => null);
@@ -102,7 +102,7 @@ export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, con
       if (raison) throw new Error(raison);
     },
     sauver: (o, date) => snapshotSave(o.partie.etat(), date),
-    recharger: (save) => rouvrirLaSauvegarde(save, contenu, sansPersistance),
+    recharger: (save, persisterLeHeros = sansPersistance) => rouvrirLaSauvegarde(save, contenu, persisterLeHeros),
     projeterLaPartie: (o) => projeter(o.partie.etat(), 0, 0, PROJECTION_SANS_BORNE),
     jouerLeTour: (o) => jouerLeTourDeCampagne(o, contenu, { choisir: choisirSansJoueur }),
   };

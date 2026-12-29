@@ -4,7 +4,7 @@ import type { AttackComposition, AttackResult, DefenseMode, LignesDeDefense, Nou
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { ReactionDeBouclier } from './test';
 import type { SuiteDeDefense } from './coup';
-import type { PendingBase } from '../rollFlowFactory';
+import type { PendingBase } from '../fluxDeJet/contrat';
 
 /** LA DÉFENSE DUE à un coup, que porte l'étape qui la joue (`CascadeStepMeta.defense`) : le jet d'attaque figé (`atk`), la
  *  réaction choisie avant le dé, et ce que le coup fera une fois opposé (`suite`). Le jet du défenseur est celui de

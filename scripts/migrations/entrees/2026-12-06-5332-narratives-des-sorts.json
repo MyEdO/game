@@ -26006,10 +26006,7 @@
                 {
                   "op": "charMod",
                   "characteristic": "endurance",
-                  "mod": 20,
-                  "durationRounds": {
-                    "bonusOf": "force-mentale"
-                  }
+                  "mod": 20
                 }
               ]
             }

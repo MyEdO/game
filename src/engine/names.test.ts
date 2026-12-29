@@ -109,11 +109,11 @@ describe('generateName — banques de noms', () => {
     // Preuve du routage par refChar : on parcourt les VRAIES espèces (les 20 variantes régionales
     // partagent la banque de leur race — `humain`, `halfling`, `nain`…).
     for (const sp of collectionDuCatalogue('species', cat).filter((e) => !e.horsDeLaCreation)) {
-      expect(entreeDe('races', sp.refChar, cat), `${sp.label} → refChar ${JSON.stringify(sp.refChar)} absent de races.json`).toBeTruthy();
+      expect(entreeDe('races', sp.refChar.id, cat), `${sp.label} → refChar ${JSON.stringify(sp.refChar.id)} absent de races.json`).toBeTruthy();
       for (const sex of sexeSchema.options) {
-        const n = tirer(sp.refChar, sex, 11);
-        expect(n, `${sp.label} (${sp.refChar}) ${sex}`).toBeTruthy();
-        if (banque(sp.refChar).firstNamePrefixes) {
+        const n = tirer(sp.refChar.id, sex, 11);
+        expect(n, `${sp.label} (${sp.refChar.id}) ${sex}`).toBeTruthy();
+        if (banque(sp.refChar.id).firstNamePrefixes) {
           expect(n).toMatch(/^\S+$/);
         } else {
           expect(n!.split(' ').length).toBeGreaterThanOrEqual(2);

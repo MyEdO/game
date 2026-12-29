@@ -56,7 +56,7 @@ const colonneDeFixture = (id: typeof COLONNE, tiree: typeof CARRIERE): NonNullab
   id, type: 'carrieres-aleatoires', kind: 'colonne', label: id, source, die: { n: 1, sides: 4 }, entries: [{ id: tiree, min: 1, max: 4 }],
 });
 const especeDeFixture = (id: typeof ESPECE, refCareer: typeof COLONNE, profilStandard?: typeof PROFIL): NonNullable<LivreDeTest['species.json']>[number] => ({
-  id, type: 'species', label: id, refChar: RACE, refCareer, movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: CHAR,
+  id, type: 'species', label: id, refChar: { id: RACE }, refCareer: { id: refCareer }, movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: CHAR,
   skills: [], talents: [], source, grantGroups: [], ...(profilStandard ? { profilStandard: { id: profilStandard } } : {}),
 });
 const profilDeFixture = (id: typeof PROFIL): NonNullable<LivreDeTest['creatures.json']>[number] => ({

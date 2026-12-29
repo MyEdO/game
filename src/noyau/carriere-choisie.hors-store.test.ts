@@ -48,7 +48,7 @@ const CATALOGUE = catalogueAvec({
     talents: { 1: talents.map((t) => ({ id: t })) }, spells: { 1: SORTS_DU_PLAN }, skills: {}, characteristics: { 1: ['endurance'] }, equipement: {},
   })),
   'species.json': [{
-    id: GUERRIERS, type: 'species', label: 'Guerriers nés', source: SOURCE, refChar: 'humain', refCareer: 'humain',
+    id: GUERRIERS, type: 'species', label: 'Guerriers nés', source: SOURCE, refChar: { id: 'humain' }, refCareer: { id: 'humain' },
     movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, skills: [], talents: [{ id: 'guerrier-ne' }], grantGroups: [],
     baseChar: { 'capacite-de-combat': 20, 'capacite-de-tir': 20, force: 20, endurance: 20, initiative: 20, agilite: 20,
       dexterite: 20, intelligence: 20, 'force-mentale': 20, sociabilite: 20 },
@@ -71,14 +71,14 @@ function engage(p: ProfilDeCompagnie<Livre>, graine = 1) {
   return effectifDeLaCompagnie(g(), id);
 }
 
-const race = (espece: string | undefined) => entreeDe('species', espece, CATALOGUE)?.refChar;
+const race = (espece: string | undefined) => entreeDe('species', espece, CATALOGUE)?.refChar.id;
 
 describe('la carrière choisie hors table (voie A)', () => {
   it('une carrière hors table que ses `races` ouvrent se recrute : profil admis, espèce tirée parmi celles qu’elle admet', () => {
     expect(refusDuProfil(profil(recrue(CHOISIE)), CATALOGUE, null)).toBeNull();
     const especes = [1, 2, 3, 4, 5].flatMap((graine) => engage(profil(recrue(CHOISIE)), graine).map((h) => [h.career, race(h.species)]));
     expect(especes).toEqual(Array.from({ length: 5 }, () => [CHOISIE, 'humain']));
-    expect(especesOffertes(newDraft(1, CATALOGUE), CATALOGUE).some((e) => e.refChar !== 'humain'), 'des espèces non humaines sont offertes').toBe(true);
+    expect(especesOffertes(newDraft(1, CATALOGUE), CATALOGUE).some((e) => e.refChar.id !== 'humain'), 'des espèces non humaines sont offertes').toBe(true);
   });
 
   it('une carrière hors table sans `races` est fermée à toute espèce : le profil est refusé', () => {

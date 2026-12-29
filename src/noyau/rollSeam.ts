@@ -1520,7 +1520,7 @@ interface MonoBase extends Pick<CascadeStep, 'annulable' | 'decideur' | 'aLaMain
  *  - `ligne` : la déclaration du jet (même forme qu'une rangée de bande), MONTÉE par le mint. Régime
  *    normal : elle nomme son `test`, ou pose une valeur d'une autre formule et dit alors son `teste` ;
  *  - `montee` : ligne DÉJÀ étalée, fournie par le producteur. Régime des jets dont le MONTAGE et
- *    l'ASSEMBLAGE ne tombent pas au même moment : les Tests d'entretien différés (`upkeep.ts` monte la
+ *    l'ASSEMBLAGE ne tombent pas au même moment : les Tests d'entretien différés (`entretien/tests.ts` monte la
  *    ligne pendant l'entretien, `restFlow.deferredUpkeepSteps` assemble l'étape après) — remonter la
  *    ligne à l'assemblage la calculerait sur un héros que l'entretien a entre-temps changé (États,
  *    Blessures), donc sur une AUTRE cible. Ce que `bandStep` admet déjà pour ses rangées.

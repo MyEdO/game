@@ -44,7 +44,7 @@ const ESPECES_DU_LIVRE = CATALOGUE['species.json'].filter((e) => e.source.book =
 
 /** Les carrières de la colonne de l'espèce `espece` (`refCareer`), telles que sa table les nomme, lues au catalogue composé. */
 const colonneNommee = (espece: string): string[] => {
-  const colonne = entreeDe('species', espece, CATALOGUE)!.refCareer;
+  const colonne = entreeDe('species', espece, CATALOGUE)!.refCareer?.id;
   return entreeDe('carrieresAleatoires', colonne, CATALOGUE)!.entries.map((r) => r.id);
 };
 /** Les carrières de la colonne de l'espèce `espece`, chacune sous l'édition de la partie (`carriereSousLEdition`).
@@ -103,7 +103,7 @@ describe('les espèces du livre Peuples du bestiaire', () => {
     const o = ouvrir(5216, undefined, RICHESSE_DU_BANC);
     try {
       const cat = o.partie.etat().catalogue;
-      const race = entreeDe('species', espece, cat)!.refChar;
+      const race = entreeDe('species', espece, cat)!.refChar.id;
       for (const carriere of colonneNommee(espece)) {
         const races = entreeDe('careers', carriere, cat)?.races;
         expect(races === undefined || races.some((r) => r === race), `${carriere} fermée à la race ${race}`).toBe(true);

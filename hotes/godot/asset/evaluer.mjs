@@ -22,8 +22,8 @@
 // écrit toujours le rapport complet (#4338). Le libellé `élément k` d'un mesh est positionnel : le témoin se compare
 // aux mêmes `<glb>` dans le même ordre, les éléments neufs à la fin. `--preset` nomme un preset de personnage
 // (`src/data/presets-de-personnage.json`) : chaque rigide qu'il range se mesure là où le jeu le range, au repos et à
-// chaque instant échantillonné, sur l'emplacement de la base ou la case de la pièce qui l'offre, posé par l'éditeur
-// Godot épinglé en un lancement (`posesDesRanges.mjs`, #4351), et la garde `rigideRange` le mesure contre ce qui est
+// chaque instant échantillonné, sur l'emplacement de la base ou la case de la pièce qui l'offre, posé par
+// `posesDesRanges.mjs` (#4351), et la garde `rigideRange` le mesure contre ce qui est
 // porté ; un élément que le preset porte plusieurs fois se donne autant de fois, chaque `<glb>` montant à son tour la
 // ligne suivante du preset. Sous `--preset`, chaque passe pose aussi les formes de la tête que le jeu pose au preset, une
 // forme que `--silhouettes` nomme gardant le poids qu'il lui donne (`silhouettesSousLePreset`).
@@ -50,8 +50,8 @@ import { chargerEvaluateur } from './charger.mjs'
 import { lireLocales, manifesteVoisin, porteeDuPreset, posesALInstant, posesDesRanges, silhouettesSousLePreset, tenueDesGlb } from './posesDesRanges.mjs'
 
 const FACTEURS = ['sl', 'legs', 'arms', 'head', 'st']
-/** Ce qu'une passe de `--porte` tient hors de son tas, en Mo : ses tableaux de sommets et l'éditeur Godot de ses poses
- *  (0,75 et 0,8 Go mesurés sur la tenue du Gladiateur, #4743). */
+/** Ce qu'une passe de `--porte` tient hors de son tas, en Mo : ses tableaux de sommets et ses poses
+ *  rangées (0,75 et 0,8 Go mesurés sur la tenue du Gladiateur, #4743). */
 const HORS_DU_TAS_MO = 2048
 /** Le tas d'une passe en Mo, sous lequel `--porte` mène moins de passes de front : la tenue du Gladiateur tient en 1,5 Go.
  *  Sans borne, chaque passe laisse grossir son tas jusqu'à 6 Go et la porte meurt faute de mémoire (#4743). */
@@ -220,7 +220,7 @@ if (values['poses-rangees']) {
   for (const [passe, poids] of [['neutre', {}], ...declarees.map((nom) => [nom, { [nom]: 1 }])]) {
     const poser = async (elements) => {
       const { elements: poses, sans } = await posesALInstant({ ...instant, elements, silhouettes: poids })
-      if (sans.length) console.error(`${passe} : ligne(s) montée(s) par le jeu sans <glb> répété : ${sans.join(', ')}`)
+      if (sans.length) console.error(`${passe} : ligne(s) de sa tenue sans <glb> répété : ${sans.join(', ')}`)
       return new Map(poses.flatMap((e) => (e ? Object.entries(e.meshes).map(([mesh, pose]) => [`${mesh} (${e.ligne})`, pose]) : [])))
     }
     const ici = await poser(positionals)
@@ -247,10 +247,10 @@ const FORMES_D_ARMES = new Set(JSON.parse(readFileSync(new URL('../../../src/dat
   .filter((t) => t.shape && ['melee', 'distance'].includes(t.categorie)).map((t) => t.shape.id))
 const arme = (glb) => FORMES_D_ARMES.has(JSON.parse(readFileSync(manifesteVoisin(glb), 'utf8')).cle?.apparence)
 /** Le rangeur de `evaluer` (`Rangeur`, `evaluateur/rangement.ts`) sous le preset de personnage `preset` : les poses
- *  que le jeu donne aux rigides rangés des `<glb>` (`posesDesRanges`) ; une ligne du preset sans `<glb>` se dit. */
-const ranger = (preset) => async (instants) => {
-  const { elements, sans } = await posesDesRanges({ base: values.base, manifeste: values.manifeste, elements: positionals, preset, instants })
-  if (sans.length) console.error(`--preset ${preset} : ligne(s) montée(s) par le jeu sans <glb> répété : ${sans.join(', ')}`)
+ *  des rigides rangés parmi les `<glb>` (`posesDesRanges`) ; une ligne du preset sans `<glb>` se dit. */
+const ranger = (preset) => async (corps, instants) => {
+  const { elements, sans } = await posesDesRanges({ base: values.base, manifeste: values.manifeste, elements: positionals, preset, corps, instants })
+  if (sans.length) console.error(`--preset ${preset} : ligne(s) de sa tenue sans <glb> répété : ${sans.join(', ')}`)
   return elements
 }
 /** Les poids `silhouettes` d'une évaluation, sous le preset `--preset` s'il est nommé (`silhouettesSousLePreset`). */

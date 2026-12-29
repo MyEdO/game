@@ -1273,7 +1273,9 @@
             ]
           }
         ],
-        "requiert": "arc"
+        "requiert": {
+          "id": "arc"
+        }
       },
       {
         "id": "monture-sanglier-de-guerre",
@@ -1767,7 +1769,9 @@
             ]
           }
         ],
-        "requiert": "arc"
+        "requiert": {
+          "id": "arc"
+        }
       },
       {
         "id": "monture-sanglier-de-guerre",
@@ -2510,7 +2514,9 @@
       "vortex-d-ames",
       "vol-de-vie"
     ],
-    "requiert": "type-troll-des-rivieres",
+    "requiert": {
+      "id": "type-troll-des-rivieres"
+    },
     "seulement": [
       "troll"
     ]
@@ -2948,7 +2954,9 @@
             ]
           }
         ],
-        "requiert": "arc"
+        "requiert": {
+          "id": "arc"
+        }
       },
       {
         "id": "monture-mournfang",
@@ -3176,7 +3184,9 @@
             ]
           }
         ],
-        "requiert": "arc"
+        "requiert": {
+          "id": "arc"
+        }
       }
     ],
     "seulement": [

@@ -1,4 +1,4 @@
-// Types du service de fichiers de l'hôte Godot : mêmes signatures que statique.mjs.
+// Types du service de fichiers sur la boucle locale : mêmes signatures que statique.mjs.
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 export const TYPES: Record<string, string>;

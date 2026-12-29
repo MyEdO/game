@@ -178,6 +178,8 @@ export const piedDeScene = (id: string, rang: Rang, d: DessinsDeLHote): string =
 
 /** La gravure `couche` en plein écran, derrière ce que la page en dit. */
 export const gravureDeScene = (couche: string, d: DessinsDeLHote): string => `<div class="gs-gravure" aria-hidden="true">${calque(d.paysage([couche]))}</div>`;
+/** Le fond d'une page qu'aucune partie ne porte : le Reik au couchant. */
+export const fondDeLEmpire = (d: DessinsDeLHote): string => gravureDeScene('accueil-couchant', d);
 
 /** Les combattants `ids` debout côte à côte, le premier devant, tournés vers la droite ou `versLaGauche` : `parRang` au plus par rang, `RANGS` rangs. */
 const RANGS = 2;
@@ -187,9 +189,12 @@ export function troupeDeScene(ids: readonly string[], d: DessinsDeLHote, { versL
   return `<div class="gs-troupe-en-pied${versLaGauche ? ' vers-la-gauche' : ''}" style="--n:${par}" aria-hidden="true">${rangs.reverse().map((rang) => `<div>${rang.map((id) => `<span>${d.figurine?.(id, versLaGauche) ?? ''}</span>`).join('')}</div>`).join('')}</div>`;
 }
 
-/** La page d'un écran en scène, de classe `classe` : son titre, son `insigne` devant lui, et la ligne `sous`, ce qui vient d'y être refusé ou fait (`dit`), ses outils, puis son corps. */
-export const pageDeScene = ({ classe, titre, insigne = '', sous = '', outils = [], refus, dit, corps }: { classe: string; titre: string; insigne?: string; sous?: string; outils?: readonly GesteDeScene[]; refus: string | null; dit?: string | null; corps: string }): string =>
+/** Le titre d'une page qui se récrit : sa valeur, ce qu'il nomme, et les attributs qui le jouent. */
+export interface TitreDeScene { valeur: string; nomme: string; attrs: string }
+
+/** La page d'un écran en scène, de classe `classe` : son titre, qui se récrit au besoin, son `insigne` devant lui, et la ligne `sous`, ce qui vient d'y être refusé ou fait (`dit`), ses outils, puis son corps. */
+export const pageDeScene = ({ classe, titre, insigne = '', sous = '', outils = [], refus, dit, corps }: { classe: string; titre: string | TitreDeScene; insigne?: string; sous?: string; outils?: readonly GesteDeScene[]; refus: string | null; dit?: string | null; corps: string }): string =>
   `<div class="gs-chrome gs-ecran ${classe}">
-    <header><h1>${insigne}${esc(titre)}</h1>${sous}${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : dit ? `<p class="gs-dit" role="status">${esc(dit)}</p>` : ''}${outilsDeScene(outils)}</header>
+    <header><h1>${insigne}${typeof titre === 'string' ? esc(titre) : `<input class="gs-titre" value="${esc(titre.valeur)}" aria-label="${esc(titre.nomme)}" ${titre.attrs}>`}</h1>${sous}${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : dit ? `<p class="gs-dit" role="status">${esc(dit)}</p>` : ''}${outilsDeScene(outils)}</header>
     ${corps}
   </div>`;

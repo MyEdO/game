@@ -307,7 +307,7 @@ const DISPATCH = new Set<string>([
   'familier-lie',
   // Familier créé (VDM 13 l.374, l.514-518, l.548-554) : capabilities `etatsDeSourceMagique` (`etatReserveALaMagie`,
   // `engine/conditions.ts` ; `contractionSansObjet`, `engine/disease.ts`), `soinMagiqueSeul` (`opSansObjet`, `engine/ops/sansObjet.ts` ;
-  // `besoinDuMode`, `engine/healing.ts`), `sansSubsistance` (`soinsDesBetes`, `noyau/upkeep.ts`),
+  // `besoinDuMode`, `engine/healing.ts`), `sansSubsistance` (`soinsDesBetes`, `noyau/entretien/journee.ts`),
   // `lienAuMaitre` (`estLieeAuMaitre`, `engine/possession.ts`).
   'familier-cree',
   // Traits offerts au Rituel « Créer un familier » (VDM 02 l.528, l.530) : `passive` `maxWeaponHands` à 0

@@ -3,7 +3,7 @@
  * et sa source `.blend` ne vivent pas dans git, mais comme fichiers des Releases du dépôt, nommés par leur SHA-256 et
  * rangés dans la Release du premier caractère de leur nom (`releaseDe`). Le dépôt commite, par modèle, le manifeste
  * (`<id>.manifeste.json`) et la provenance (`<id>.provenance.json`), qui porte l'empreinte. `recupererModeles` tire de
- * sa Release le GLB qui manque dans le cache, le vérifie et le dépose sous le nom que le projet Godot attend ;
+ * sa Release le GLB qui manque dans le cache, le vérifie et le dépose sous le nom que le dossier des modèles attend ;
  * `publierAssets` y verse ceux qui n'y sont pas. Un modèle dont la provenance
  * porte `hors_release` (`CLE_HORS_RELEASE`) vit sur le poste seulement : ni dans une Release, ni suivi par git
  * (`suivisHorsRelease`). Les textures du sol et les sons y vivent de même (`./epingles.ts`, #3476).

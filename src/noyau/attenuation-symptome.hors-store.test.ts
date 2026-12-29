@@ -20,7 +20,7 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 import { passiveTestModParts } from '../engine/trauma';
 import { applyOps } from '../engine/ops';
 import { stacks, syncDerivedConditions, projeterLesEtats } from '../engine/conditions';
-import { purgeClockEffects } from './upkeep';
+import { purgeClockEffects } from './entretien/horloge';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';

@@ -281,7 +281,7 @@ JAMAIS un choix d'agent silencieux enterré. Avant de conclure « le moteur ne s
 - Canonicaliser via \`serializeDataset\` (\`${SERIALIZE}\`) — jamais un reformatage manuel ni un
   \`JSON.stringify\` maison (le round-trip est byte-exact).
 - \`npm test\` + \`npm run typecheck\` verts.
-- Si l’élément est visible au Compendium ou dans l’éditeur Godot, jouer le geste correspondant avec \`npm run godot:recette\`.
+- Si l’élément est visible en jeu ou au Codex, le montrer dans la page du jeu qui l’emploie.
 
 ${tableauMarkdown(['Garde', 'Ce qu’elle verrouille (son propre `describe`)'], GARDES_MESUREES.map((g) => [`\`${g.p}\``, `${g.quoi}`]))}
 `

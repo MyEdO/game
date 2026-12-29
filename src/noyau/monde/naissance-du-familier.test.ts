@@ -80,7 +80,7 @@ describe.each(['4e', '5e'] as const)('la carrière du familier, cœur %s', (coeu
   });
 
   it('ferme toute autre carrière à l’animal, et la sienne à une autre espèce', () => {
-    const humain = especes.find((e) => e.refChar === 'humain')!;
+    const humain = especes.find((e) => e.refChar.id === 'humain')!;
     for (const { espece } of FICHES)
       expect(collectionDuCatalogue('careers', sous).filter((c) => carriereOuverteA(c, espece, sous))).toHaveLength(1);
     for (const id of reservees) expect(carriereOuverteA(entreeDe('careers', id, sous)!, humain, sous)).toBe(false);

@@ -30,7 +30,7 @@ import { modalOwnerOf } from './modalArbiter';
 import { testFlow } from './monde/flow';
 import { intentAllowedFor } from './netOwnership';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
-import { relanceDeLIA } from './rollFlowFactory';
+import { relanceDeLIA } from './fluxDeJet/depenses';
 import { openBand, openSequence } from './rollSeam';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { PASSE } from './laissezPasser.testkit';

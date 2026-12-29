@@ -4,8 +4,12 @@
     "type": "species",
     "label": "Humains (Reiklander)",
     "variant": "Reiklander",
-    "refChar": "humain",
-    "refCareer": "humain",
+    "refChar": {
+      "id": "humain"
+    },
+    "refCareer": {
+      "id": "humain"
+    },
     "descRef": {
       "book": "livre-de-base",
       "ch": "05",
@@ -121,8 +125,12 @@
     "type": "species",
     "label": "Humains (Altdorf — Rive Sud)",
     "variant": "Altdorf — Rive Sud",
-    "refChar": "humain",
-    "refCareer": "humain",
+    "refChar": {
+      "id": "humain"
+    },
+    "refCareer": {
+      "id": "humain"
+    },
     "movement": 4,
     "fate": {
       "fate": 2,
@@ -245,8 +253,12 @@
     "type": "species",
     "label": "Humains (Altdorf — Quartier Est)",
     "variant": "Altdorf — Quartier Est",
-    "refChar": "humain",
-    "refCareer": "humain",
+    "refChar": {
+      "id": "humain"
+    },
+    "refCareer": {
+      "id": "humain"
+    },
     "movement": 4,
     "fate": {
       "fate": 2,
@@ -380,8 +392,12 @@
     "type": "species",
     "label": "Humains (Altdorf — Hexxerbezrik)",
     "variant": "Altdorf — Hexxerbezrik",
-    "refChar": "humain",
-    "refCareer": "humain",
+    "refChar": {
+      "id": "humain"
+    },
+    "refCareer": {
+      "id": "humain"
+    },
     "movement": 4,
     "fate": {
       "fate": 2,
@@ -504,8 +520,12 @@
     "type": "species",
     "label": "Humains (Altdorf — Docks)",
     "variant": "Altdorf — Docks",
-    "refChar": "humain",
-    "refCareer": "humain",
+    "refChar": {
+      "id": "humain"
+    },
+    "refCareer": {
+      "id": "humain"
+    },
     "movement": 4,
     "fate": {
       "fate": 2,
@@ -628,8 +648,12 @@
     "type": "species",
     "label": "Humains (Middenheim)",
     "variant": "Middenheim",
-    "refChar": "humain",
-    "refCareer": "middenheim",
+    "refChar": {
+      "id": "humain"
+    },
+    "refCareer": {
+      "id": "middenheim"
+    },
     "descRef": {
       "book": "middenheim",
       "ch": "09",
@@ -746,8 +770,12 @@
     "type": "species",
     "label": "Humains (Middenland)",
     "variant": "Middenland",
-    "refChar": "humain",
-    "refCareer": "middenland",
+    "refChar": {
+      "id": "humain"
+    },
+    "refCareer": {
+      "id": "middenland"
+    },
     "descRef": {
       "book": "middenheim",
       "ch": "09",
@@ -872,8 +900,12 @@
     "type": "species",
     "label": "Humains (Nordland)",
     "variant": "Nordland",
-    "refChar": "humain",
-    "refCareer": "nordland",
+    "refChar": {
+      "id": "humain"
+    },
+    "refCareer": {
+      "id": "nordland"
+    },
     "descRef": {
       "book": "middenheim",
       "ch": "09",
@@ -1012,8 +1044,12 @@
     "type": "species",
     "label": "Humains (Tiléens)",
     "variant": "Tiléens",
-    "refChar": "humain",
-    "refCareer": "humain",
+    "refChar": {
+      "id": "humain"
+    },
+    "refCareer": {
+      "id": "humain"
+    },
     "movement": 4,
     "fate": {
       "fate": 2,
@@ -1124,8 +1160,12 @@
     "type": "species",
     "label": "Humains (Bjornling Norse)",
     "variant": "Bjornling Norse",
-    "refChar": "humain",
-    "refCareer": "norse",
+    "refChar": {
+      "id": "humain"
+    },
+    "refCareer": {
+      "id": "norse"
+    },
     "descRef": {
       "book": "mer-des-griffes",
       "ch": "07",
@@ -1257,8 +1297,12 @@
     "type": "species",
     "label": "Humains (Sarl Norse)",
     "variant": "Sarl Norse",
-    "refChar": "humain",
-    "refCareer": "norse",
+    "refChar": {
+      "id": "humain"
+    },
+    "refCareer": {
+      "id": "norse"
+    },
     "descRef": {
       "book": "mer-des-griffes",
       "ch": "07",
@@ -1391,8 +1435,12 @@
     "type": "species",
     "label": "Humains (Skaeling Norse)",
     "variant": "Skaeling Norse",
-    "refChar": "humain",
-    "refCareer": "norse",
+    "refChar": {
+      "id": "humain"
+    },
+    "refCareer": {
+      "id": "norse"
+    },
     "descRef": {
       "book": "mer-des-griffes",
       "ch": "07",
@@ -1524,8 +1572,12 @@
     "id": "halflings",
     "type": "species",
     "label": "Halflings",
-    "refChar": "halfling",
-    "refCareer": "halfling",
+    "refChar": {
+      "id": "halfling"
+    },
+    "refCareer": {
+      "id": "halfling"
+    },
     "descRef": {
       "book": "livre-de-base",
       "ch": "05",
@@ -1640,8 +1692,12 @@
     "type": "species",
     "label": "Halflings (Cendreplaine)",
     "variant": "Cendreplaine",
-    "refChar": "halfling",
-    "refCareer": "halfling",
+    "refChar": {
+      "id": "halfling"
+    },
+    "refCareer": {
+      "id": "halfling"
+    },
     "descRef": {
       "book": "archives-de-l-empire-1",
       "ch": "02",
@@ -1765,8 +1821,12 @@
     "type": "species",
     "label": "Halflings (Basseronce)",
     "variant": "Basseronce",
-    "refChar": "halfling",
-    "refCareer": "halfling",
+    "refChar": {
+      "id": "halfling"
+    },
+    "refCareer": {
+      "id": "halfling"
+    },
     "descRef": {
       "book": "archives-de-l-empire-1",
       "ch": "02",
@@ -1888,8 +1948,12 @@
     "type": "species",
     "label": "Halflings (Tuilecaramel)",
     "variant": "Tuilecaramel",
-    "refChar": "halfling",
-    "refCareer": "halfling",
+    "refChar": {
+      "id": "halfling"
+    },
+    "refCareer": {
+      "id": "halfling"
+    },
     "descRef": {
       "book": "archives-de-l-empire-1",
       "ch": "02",
@@ -2020,8 +2084,12 @@
     "type": "species",
     "label": "Halflings (Piedfoin)",
     "variant": "Piedfoin",
-    "refChar": "halfling",
-    "refCareer": "halfling",
+    "refChar": {
+      "id": "halfling"
+    },
+    "refCareer": {
+      "id": "halfling"
+    },
     "desc": "Les Piedfoin (ou « Piedsfoin », les deux graphies sont utilisées par le clan) sont un clan essentiellement mercantile d'halflings. Ils sont installés aux lieux de commerce principaux du Reikland: les villages au bord de cours d'eau, les villes aux carrefours importants et, bien sûr, Altdorf, le joyau débordant d'activité et le trésor de la couronne du Reikland. Avec un bon œil pour les affaires et le chic pour nouer des relations, les halflings Piedfoin sont mus par le profit et prêts à voyager loin à la recherche d'une bonne affaire, souvent accompagnés d'une suite de Basseronce aventureux. En théorie, le clan Piedfoin est la famille de commerçants la plus importante du Reikland, mais même si elles partagent leur nom, les entreprises du clan sont loin d'être unies. Des Piedfoin individuels, ou de petits consortiums, passent leurs propres accords commerciaux, et vont parfois jusqu'à faire concurrence à leurs proches ou à les discréditer.\n\nLa plupart des Piedfoin sont des marchands, même si beaucoup d'entre eux poursuivent des Carrières secondaires, par exemple en tant que plaideurs ou employés. Les plus aventureux se lancent dans l'espionnage industriel en tant qu'enquêteurs et espions pour dénicher les secrets de leurs concurrents. Les plus jeunes travaillent parfois comme serviteurs pour les membres plus âgés de leur famille, conduisent des chariots tirés par des poneys afin de se faire une place dans l'entreprise familiale. Les Piedfoin sont rarement mêlés à des activités illégales. Ils ont conscience que le succès dans les affaires dépend autant de la réputation que de la perspicacité, et les marchands Piedfoin ont par conséquent peu de chances de se comporter peu scrupuleusement, sous peine de ternir leur nom.",
     "movement": 3,
     "fate": {
@@ -2130,8 +2198,12 @@
     "type": "species",
     "label": "Halflings (Piedpaille)",
     "variant": "Piedpaille",
-    "refChar": "halfling",
-    "refCareer": "halfling",
+    "refChar": {
+      "id": "halfling"
+    },
+    "refCareer": {
+      "id": "halfling"
+    },
     "descRef": {
       "book": "archives-de-l-empire-1",
       "ch": "02",
@@ -2254,8 +2326,12 @@
     "type": "species",
     "label": "Halflings (Piedfoin-Piedpaille)",
     "variant": "Piedfoin-Piedpaille",
-    "refChar": "halfling",
-    "refCareer": "halfling",
+    "refChar": {
+      "id": "halfling"
+    },
+    "refCareer": {
+      "id": "halfling"
+    },
     "descRef": {
       "book": "archives-de-l-empire-1",
       "ch": "02",
@@ -2376,8 +2452,12 @@
     "type": "species",
     "label": "Halflings (Pochégarée)",
     "variant": "Pochégarée",
-    "refChar": "halfling",
-    "refCareer": "halfling",
+    "refChar": {
+      "id": "halfling"
+    },
+    "refCareer": {
+      "id": "halfling"
+    },
     "descRef": {
       "book": "archives-de-l-empire-1",
       "ch": "02",
@@ -2497,8 +2577,12 @@
     "type": "species",
     "label": "Halflings (Havrebas)",
     "variant": "Havrebas",
-    "refChar": "halfling",
-    "refCareer": "halfling",
+    "refChar": {
+      "id": "halfling"
+    },
+    "refCareer": {
+      "id": "halfling"
+    },
     "descRef": {
       "book": "archives-de-l-empire-1",
       "ch": "02",
@@ -2623,8 +2707,12 @@
     "type": "species",
     "label": "Halflings (Rumster)",
     "variant": "Rumster",
-    "refChar": "halfling",
-    "refCareer": "halfling",
+    "refChar": {
+      "id": "halfling"
+    },
+    "refCareer": {
+      "id": "halfling"
+    },
     "descRef": {
       "book": "archives-de-l-empire-1",
       "ch": "02",
@@ -2746,8 +2834,12 @@
     "type": "species",
     "label": "Halflings (Bordécharde)",
     "variant": "Bordécharde",
-    "refChar": "halfling",
-    "refCareer": "halfling",
+    "refChar": {
+      "id": "halfling"
+    },
+    "refCareer": {
+      "id": "halfling"
+    },
     "descRef": {
       "book": "archives-de-l-empire-1",
       "ch": "02",
@@ -2869,8 +2961,12 @@
     "type": "species",
     "label": "Halflings (Pavéderonces)",
     "variant": "Pavéderonces",
-    "refChar": "halfling",
-    "refCareer": "halfling",
+    "refChar": {
+      "id": "halfling"
+    },
+    "refCareer": {
+      "id": "halfling"
+    },
     "descRef": {
       "book": "archives-de-l-empire-1",
       "ch": "02",
@@ -2996,8 +3092,12 @@
     "type": "species",
     "label": "Halflings (Fraisedébois)",
     "variant": "Fraisedébois",
-    "refChar": "halfling",
-    "refCareer": "halfling",
+    "refChar": {
+      "id": "halfling"
+    },
+    "refCareer": {
+      "id": "halfling"
+    },
     "descRef": {
       "book": "archives-de-l-empire-1",
       "ch": "02",
@@ -3116,8 +3216,12 @@
     "id": "nains",
     "type": "species",
     "label": "Nains",
-    "refChar": "nain",
-    "refCareer": "nain",
+    "refChar": {
+      "id": "nain"
+    },
+    "refCareer": {
+      "id": "nain"
+    },
     "desc": "Les nains, ou Dawi, le nom qu'ils se donnent – sont légendairement bourrus et têtus. Bien que la majorité vive dans de vastes constructions à flanc de montagne, connues sous le nom de « forteresses », la plupart des grandes villes et la capitale du Reikland abritent également des populations naines. Compte tenu de leur nature clanique, les nains ont tendance à se regrouper, formant des enclaves ou des quartiers partout où ils s'installent. Beaucoup de nains vivant dans le Reikland sont les descendants de ceux qui ont été chassés de forteresses tombées il y a plusieurs siècles, mais la plupart se considèrent toujours comme des nains des Montagnes Grises, bien que certains n'aient jamais vu une colline, et encore moins une montagne.\n\nLa culture naine éprouve un profond respect pour les compétences artisanales, comme la maçonnerie, la forge, et l'ingénierie, et les forteresses naines reflètent leurs impressionnantes prouesses. Ils convoitent aussi l'or et les joyaux, minant profondément sous les Montagnes Grises à la recherche de pierres et de métaux précieux. Cependant, bien plus que ces possessions matérielles, les nains vénèrent leurs aînés, et plusieurs de leurs cultes sont centrés sur leurs si importants ancêtres. Les nains n'ont pas d'affinité avec la magie, bien que leurs forgerons de runes gravent sur des artefacts des symboles complexes leur permettant d'exploiter la magie. Cependant, leurs prouesses en ingénierie sont si impressionnantes, que certains de leurs plus ingénieux mécanismes ou engins à vapeur sont pris à tort pour de la magie par les gens simples.\n\nLes nains sont trapus, musclés, épais avec un large torse. Leurs traits sont rudes et leurs chevelures épaisses. La pilosité faciale est une marque de fierté et de statut parmi les nains, et tresses élaborées et ornements indiquent leur rang : raser un nain entraîne une honte terrible. En effet, l'honneur est un aspect fondamental de leur caractère. Compte tenu de leur longue mémoire et de leur nature fière, ils nourrissent une rancune envers ceux qui les ont offensés ou déshonorés, s'attachant à leurs griefs pendant de nombreuses années, assumant même les rancœurs héritées de leurs ancêtres, sachant que leurs aïeux les surveillent, ruminant leur amertume même après la mort. Bien qu'il puisse être difficile pour les autres de gagner l'amitié d'un nain, une fois acquise, elle est absolue. Même s'ils n'ont pas une espérance de vie aussi longue que celle des elfes presque immortels, les nains peuvent vivre plusieurs siècles. En fait, certains disent qu'aussi longtemps qu'un nain a un but, il ne mourra pas, à moins d'être tué en combat, soutenu par la force de ses convictions.\n\n### Points de vue\n\n*Sur les humains reiklanders...*\n\n« Comme mes ancêtres avant moi, j'ai vécu dans le Reikland toute ma vie. Les gens savent qu'il ne faut pas se mêler de mes affaires, et font preuve, comme il se doit, du respect que je mérite. Oui, ils ne sont pas fiables, et aussi changeants que le vent, mais ils sont aussi débrouillards et rusés. Aussi je vous recommande de faire équipe avec eux en cas de situation compliquée, car ils trouvent des solutions auxquelles je n'aurais même pas pensé. »\n\n– Garral Herraksson, joaillier d'Eilhart\n\n*Sur les halflings...*\n\n« Tout simplement pas le genre de personnes que j'apprécie. Toujours souriants. Toujours agités. Toujours la bouche ouverte. Toujours en groupes importants et qui ne veulent pas la fermer ! Quand ils viennent dans mon échoppe, je me plais à les chasser à coups de balai. Franchement, pourquoi sont-ils aussi heureux ? Je ne leur fais pas confiance, voilà. »\n\n– Helgi Galannasniz, bourgeois de Schrabwald\n\n*Sur les hauts elfes...*\n\n« Ne me parlez pas de ces salauds ! Alrug Lancecieux, mon dernier grand-oncle, a été trahi pendant la fichue Guerre de la maudite Vengeance par ces... ces... Ah ! C'est la plus ancienne rancune de notre clan ! Toujours d'actualité depuis des centaines de foutues années ! Quand je trouverai les descendants de ce satané Galanthiel Murmureux, par Grungni ! Je leur donnerai à tous, l'un après l'autre, une leçon de bonnes manières avec ma hache ! »\n\n– Snorrt Leivvusson, diplomate de Karak Ziflin\n\n*Sur les elfes sylvains...*\n\n« Mon arrière-grand-père pensait que l'exploitation des forêts de l'autre côté des Montagnes Grises serait lucrative. Ignorant tous les avertissements, il était persuadé qu'il ferait fortune. Qu'est-ce qu'une bande d'elfes maigrichons aurait bien pu lui faire à lui et à ses gars, après tout ? Beaucoup, en fin de compte. Seul mon grand- père a survécu, épargné pour transmettre le message : “Ne vous approchez pas.” Alors moi et mes hommes, on a préparé un groupe pour prendre notre revanche. »\n\n– Merig Ranvigsdottir, villageoise d'Azorn-Kalaki\n\n### Option: Animosité (Elfes)\n\nCompte tenu de l'incroyable mémoire des nains et de leur tendance à nourrir les rancunes, beaucoup entretiennent un profond ressentiment envers les elfes pour leur rôle dans la Guerre de la Barbe. De ce fait, beaucoup de nains possèdent le Trait Psychologique (voir page 190) Animosité (elfes) ; étant donné que certains groupes de WFJDR comprennent à la fois des elfes et des nains, cela pourrait créer des tensions inutiles entre les membres du groupe. Certains préféreront donc le laisser de côté.",
     "movement": 3,
     "fate": {
@@ -3230,7 +3334,9 @@
         "when": {
           "rule": "carrieres-naines-dpg"
         },
-        "refCareer": "nain-imperial"
+        "refCareer": {
+          "id": "nain-imperial"
+        }
       }
     ],
     "alsoIn": [
@@ -3247,8 +3353,12 @@
     "type": "species",
     "label": "Nains (Altdorf)",
     "variant": "Altdorf",
-    "refChar": "nain",
-    "refCareer": "nain",
+    "refChar": {
+      "id": "nain"
+    },
+    "refCareer": {
+      "id": "nain"
+    },
     "movement": 3,
     "fate": {
       "fate": 0,
@@ -3361,7 +3471,9 @@
         "when": {
           "rule": "carrieres-naines-dpg"
         },
-        "refCareer": "nain-imperial"
+        "refCareer": {
+          "id": "nain-imperial"
+        }
       }
     ],
     "alsoIn": [
@@ -3378,8 +3490,12 @@
     "type": "species",
     "label": "Nains (Norse)",
     "variant": "Norse",
-    "refChar": "nain",
-    "refCareer": "nain",
+    "refChar": {
+      "id": "nain"
+    },
+    "refCareer": {
+      "id": "nain"
+    },
     "descRef": {
       "book": "mer-des-griffes",
       "ch": "06",
@@ -3506,7 +3622,9 @@
         "when": {
           "rule": "carrieres-naines-dpg"
         },
-        "refCareer": "nain-norse"
+        "refCareer": {
+          "id": "nain-norse"
+        }
       }
     ],
     "alsoIn": [
@@ -3523,8 +3641,12 @@
     "type": "species",
     "label": "Nains (Karaz-a-Karak)",
     "variant": "Karaz-a-Karak",
-    "refChar": "nain",
-    "refCareer": "nain-karaz-a-karak",
+    "refChar": {
+      "id": "nain"
+    },
+    "refCareer": {
+      "id": "nain-karaz-a-karak"
+    },
     "movement": 3,
     "fate": {
       "fate": 0,
@@ -3653,8 +3775,12 @@
     "type": "species",
     "label": "Nains (Barak Varr)",
     "variant": "Barak Varr",
-    "refChar": "nain",
-    "refCareer": "nain-barak-varr",
+    "refChar": {
+      "id": "nain"
+    },
+    "refCareer": {
+      "id": "nain-barak-varr"
+    },
     "movement": 3,
     "fate": {
       "fate": 0,
@@ -3781,8 +3907,12 @@
     "type": "species",
     "label": "Nains (Karak Azul)",
     "variant": "Karak Azul",
-    "refChar": "nain",
-    "refCareer": "nain-karak-azul",
+    "refChar": {
+      "id": "nain"
+    },
+    "refCareer": {
+      "id": "nain-karak-azul"
+    },
     "movement": 3,
     "fate": {
       "fate": 0,
@@ -3909,8 +4039,12 @@
     "type": "species",
     "label": "Nains (Karak aux Huit Pics)",
     "variant": "Karak aux Huit Pics",
-    "refChar": "nain",
-    "refCareer": "nain-karak-aux-huit-pics",
+    "refChar": {
+      "id": "nain"
+    },
+    "refCareer": {
+      "id": "nain-karak-aux-huit-pics"
+    },
     "movement": 3,
     "fate": {
       "fate": 0,
@@ -4037,8 +4171,12 @@
     "type": "species",
     "label": "Nains (Karak Kadrin)",
     "variant": "Karak Kadrin",
-    "refChar": "nain",
-    "refCareer": "nain-karak-kadrin",
+    "refChar": {
+      "id": "nain"
+    },
+    "refCareer": {
+      "id": "nain-karak-kadrin"
+    },
     "movement": 3,
     "fate": {
       "fate": 0,
@@ -4165,8 +4303,12 @@
     "type": "species",
     "label": "Nains (Zhufbar)",
     "variant": "Zhufbar",
-    "refChar": "nain",
-    "refCareer": "nain-zhufbar",
+    "refChar": {
+      "id": "nain"
+    },
+    "refCareer": {
+      "id": "nain-zhufbar"
+    },
     "movement": 3,
     "fate": {
       "fate": 0,
@@ -4295,8 +4437,12 @@
     "type": "species",
     "label": "Nains (Karak Hirn et Montagnes Noires)",
     "variant": "Karak Hirn et Montagnes Noires",
-    "refChar": "nain",
-    "refCareer": "nain-karak-hirn",
+    "refChar": {
+      "id": "nain"
+    },
+    "refCareer": {
+      "id": "nain-karak-hirn"
+    },
     "movement": 3,
     "fate": {
       "fate": 0,
@@ -4423,8 +4569,12 @@
     "type": "species",
     "label": "Nains (Karak Izor et les Voûtes)",
     "variant": "Karak Izor et les Voûtes",
-    "refChar": "nain",
-    "refCareer": "nain-karak-izor",
+    "refChar": {
+      "id": "nain"
+    },
+    "refCareer": {
+      "id": "nain-karak-izor"
+    },
     "movement": 3,
     "fate": {
       "fate": 0,
@@ -4551,8 +4701,12 @@
     "type": "species",
     "label": "Nains (Karak Norn et Montagnes Grises)",
     "variant": "Karak Norn et Montagnes Grises",
-    "refChar": "nain",
-    "refCareer": "nain-karak-norn",
+    "refChar": {
+      "id": "nain"
+    },
+    "refCareer": {
+      "id": "nain-karak-norn"
+    },
     "movement": 3,
     "fate": {
       "fate": 0,
@@ -4678,8 +4832,12 @@
     "id": "gnomes",
     "type": "species",
     "label": "Gnomes",
-    "refChar": "gnome",
-    "refCareer": "gnome",
+    "refChar": {
+      "id": "gnome"
+    },
+    "refCareer": {
+      "id": "gnome"
+    },
     "gatedByRule": {
       "id": "creation-gnome-jouable"
     },
@@ -4825,8 +4983,12 @@
     "id": "ogres",
     "type": "species",
     "label": "Ogres",
-    "refChar": "ogre",
-    "refCareer": "ogre",
+    "refChar": {
+      "id": "ogre"
+    },
+    "refCareer": {
+      "id": "ogre"
+    },
     "desc": "Pour la plupart des habitants de l'Empire, les ogres représentent une menace obscure, mais âprement discutée, venant de terres lointaines. Dans le Vieux Monde, les ogres font presque toujours partie de compagnies de mercenaires, au sein desquelles ils sont recrutés pour leur force, leur taille et leur férocité inégalables. Ceux qui y ont déjà eu affaire ne savent que trop bien qu'il faut les aborder avec prudence.\n\nGrand, hargneux et brutal, l'ogre adulte mesure environ 2,75 m et pèse près de 450 kg. Pour faire simple, les ogres sont des montagnes de muscles, dont les os sont particulièrement épais et résistants.\n\nL'aspect le plus impressionnant cette race est certainement leur ventre, et pas seulement selon leurs propres dires. Rien ne fait plus la fierté d'un ogre que la taille de sa bedaine, qu'il ne manquera pas de tâter et de contracter afin de créer un gargouillis assourdissant. L'appétit des ogres étant légendaire, se battre et manger sont sans surprise leurs activités favorites.\n\nLes ogres sont bruyants, goulus, vantards, fougueux, colériques et belliqueux. Mais ce sont également des créatures assez frustes, qui ne comprennent pas toujours les concepts abstraits les plus élémentaires. La musique, l'art, l'imagination et la créativité sont autant de sujets éclairés qui ne signifient absolument rien pour les ogres. Il est donc préférable de leur dire les choses de manière très directe : toute tentative de subtilité ou de métaphore ne fera qu'embrouiller et frustrer les ogres. Toutefois, ils savent apprécier un bon beuglement, en particulier pendant un banquet.\n\nLes ogres sont bien connus pour leur propension à voyager, ce qui fait qu'on peut facilement les trouver aux quatre coins du monde, combattant dans des groupes de mercenaires d'une vingtaine à quelques centaines d'individus, voire plus. Contrairement à la croyance populaire, les ogres s'intègrent plutôt bien dans la plupart des sociétés qu'ils rencontrent, assimilant les coutumes et les traditions locales avec une facilité qui est probablement due à un manque d'imagination.\n\n### Point de vue\n\n*Ce que les ogres pensent des humains du Reikland...*\n\n« J'aime bien leurs chapeaux. Et leurs petites chemises tailladées. Leurs armes sont pas terribles, un peu mieux que des cure-dents ! La plupart d'entre eux te regardent bizarrement, t'insultent ou te chassent de leur boutique avec leurs petites lames. Mais si tu en trouves un riche, avec un très grand chapeau, il te paiera bien pour rester là, à jouer les durs ! Ils pensent qu'on est bêtes, mais tu sais quoi ? Je me fiche de ce qu'ils pensent, du moment que je deviens riche ! »\n\n— Brutus Torlecou, garde du corps ogre\n\n*Ce que les humains du Reikland pensent des ogres...*\n\n« Les ogres ont une mauvaise réputation, ce qui n'est absolument pas mérité ni un tant soit peu justifié. Bien sûr, leur travail est souvent bâclé par rapport à ce dont nous avons l'habitude, mais je défie n'importe quel Reiklander de créer un corset comme le fait un ogre ! Parfois, je me demande si nous méprisons les ogres de la même manière que les nains nous méprisent... Et si c'est le cas, j'ai un peu de peine pour eux, mais je suis également ravie : pensez à tout ce que nous avons accompli malgré le mépris des nains ! »\n\n— Ellena Pfinkis, ingénieure du Reikland\n\n*Ce que les ogres pensent des nains...*\n\n« Comment on appelle un humain sur lequel on vient de s'asseoir ? Un nain ! Ha ha ! T'as compris ? Parce qu'ils sont tout écrasés et grincheux. Dis ça au petit minus et tu t'en mettras plein les joues pendant plusieurs jours. »\n\n— Nathaniel Striesser, dit « Nat », « comédien » ogre\n\n*Ce que les nains pensent des ogres...*\n\n« Ma mère avait l'habitude de dire “plus grand tu es, moins tu fais preuve d'honnêteté”. Elle parlait surtout des humains et des elfes, que Valaya la préserve, et dans ces cas-là, elle avait raison. Mais cette théorie ne s'applique pas aux ogres. Je pense qu'ils sont trop stupides pour mentir. Mais ce n'est pas pour autant qu'ils sont dignes de confiance. »\n\n— Ezra Brynsdottir, brise-bouclier naine\n\n*Ce que les ogres pensent des halflings...*\n\n« Ils sont petits et délicieux si tu dois remplir ton garde-manger vide, mais il vaut mieux s'en servir pour cuisiner... Enfin, c'est eux qui font la cuisine. Ils sont très bavards, mais il y a quelque chose chez eux qui en ferait presque des membres de la famille. Mais c'est pas non plus comme les avortons que tu finis par manger. »\n\n— Ballison Grandfestin, dit « le boucher », restaurateur ogre\n\n*Ce que les halflings pensent des ogres...*\n\n« Brutaux ? Oui. Stupides ? Souvent. Dangereux ? Absolument... Et pourtant, vous ne trouverez pas amitié plus solide, littéralement ! Avez-vous déjà senti la force d'un ogre ? Ils sont certainement plus dignes de confiance que la plupart des Reiklanders, foi de halfling. »\n\n— Ferdinand Piedfoin-Piedpaille, studieux halfling\n\n*Ce que les ogres pensent des hauts elfes...*\n\n« Les minus avec les oreilles pointues, là ? Ils se croient mieux que nous. Ils parlent trop bien, ça me donne mal à la tête. À mon avis, ils ont meilleur goût que nous, c'est déjà ça. »\n\n— Tuzergoo Fracasservelle, vagabond ogre\n\n*Ce que les hauts elfes pensent des ogres...*\n\n« Lorsque l'on a vécu aussi longtemps que moi, vu autant de rivages que moi, goûté autant de cuisines que moi, assisté à autant de guerres que moi, on commence à s'accommoder du monde tel qu'il est vraiment. On commence à s'habituer au fait que le monde change, rapidement, mais toujours avec un courant sous-jacent de cohésion, de stabilité, qui maintient toute une génération dans la lignée de celle qui l'a précédée. Mais les ogres ne fonctionnent pas de cette manière : parmi leurs leurs, ils sont un peuple immuable, jusqu'à ce qu'ils commencent à errer et deviennent une tout autre personne. »\n\n— Aesenil Clairciel, explorateur haut elfe\n\n*Ce que les ogres pensent des elfes sylvains...*\n\n« Les quoi ? Ah oui, les forêts qui piquent. Oui, je vois : tu te promènes, tu cherches à manger et d'un coup, tu es couvert de flèches. C'est pas des elfes ça, juste des arbres en colère. Mais il faut bien souffrir un peu pour manger, pas vrai ? »\n\n— Varzurga, chasseur ogre\n\n*Ce que les elfes sylvains pensent des ogres...*\n\n« Peu de créatures ont le pas aussi lourd que les ogres, dont chaque mouvement laisse une nouvelle marque dans la nature. Et pourtant, contrairement aux humains ou aux nains, peu de mes semblables éprouvent de l'animosité à leur égard. Après tout, on ne déteste pas la fourmi qui se repaît du cerf déchu, ni le grondement de son estomac lorsqu'il crie famine. Les ogres sont une force naturelle de ce monde, force qui demande à être contrecarrée par la lame et les flèches, mais jamais par la haine. »\n\n— Faraoth Vaguauvent, observateur elfe sylvain",
     "movement": 6,
     "fate": {
@@ -4954,8 +5116,12 @@
     "id": "hauts-elfes",
     "type": "species",
     "label": "Hauts elfes",
-    "refChar": "haut-elfe",
-    "refCareer": "haut-elfe",
+    "refChar": {
+      "id": "haut-elfe"
+    },
+    "refCareer": {
+      "id": "haut-elfe"
+    },
     "arcaneDomainsBonusOf": "force-mentale",
     "descRef": {
       "book": "livre-de-base",
@@ -5085,8 +5251,12 @@
     "id": "elfes-sylvains",
     "type": "species",
     "label": "Elfes sylvains",
-    "refChar": "elfe-sylvain",
-    "refCareer": "elfe-sylvain",
+    "refChar": {
+      "id": "elfe-sylvain"
+    },
+    "refCareer": {
+      "id": "elfe-sylvain"
+    },
     "arcaneDomainsBonusOf": "force-mentale",
     "descRef": {
       "book": "livre-de-base",
@@ -5214,8 +5384,12 @@
     "id": "gobelins",
     "type": "species",
     "label": "Gobelins",
-    "refChar": "gobelin",
-    "refCareer": "gobelin",
+    "refChar": {
+      "id": "gobelin"
+    },
+    "refCareer": {
+      "id": "gobelin"
+    },
     "gatedByRule": {
       "id": "creation-peuples-du-bestiaire"
     },
@@ -5303,8 +5477,12 @@
     "id": "orcs",
     "type": "species",
     "label": "Orcs",
-    "refChar": "orc",
-    "refCareer": "orc",
+    "refChar": {
+      "id": "orc"
+    },
+    "refCareer": {
+      "id": "orc"
+    },
     "gatedByRule": {
       "id": "creation-peuples-du-bestiaire"
     },
@@ -5383,8 +5561,12 @@
     "id": "goules",
     "type": "species",
     "label": "Goules",
-    "refChar": "goule",
-    "refCareer": "goule",
+    "refChar": {
+      "id": "goule"
+    },
+    "refCareer": {
+      "id": "goule"
+    },
     "gatedByRule": {
       "id": "creation-peuples-du-bestiaire"
     },
@@ -5454,8 +5636,12 @@
     "id": "gors",
     "type": "species",
     "label": "Gors",
-    "refChar": "homme-bete",
-    "refCareer": "gor",
+    "refChar": {
+      "id": "homme-bete"
+    },
+    "refCareer": {
+      "id": "gor"
+    },
     "gatedByRule": {
       "id": "creation-peuples-du-bestiaire"
     },
@@ -5527,8 +5713,12 @@
     "type": "species",
     "label": "Ungors",
     "variant": "Ungor",
-    "refChar": "homme-bete",
-    "refCareer": "ungor",
+    "refChar": {
+      "id": "homme-bete"
+    },
+    "refCareer": {
+      "id": "ungor"
+    },
     "gatedByRule": {
       "id": "creation-peuples-du-bestiaire"
     },
@@ -5603,8 +5793,12 @@
     "id": "skavens",
     "type": "species",
     "label": "Skavens",
-    "refChar": "skaven",
-    "refCareer": "skaven",
+    "refChar": {
+      "id": "skaven"
+    },
+    "refCareer": {
+      "id": "skaven"
+    },
     "gatedByRule": {
       "id": "creation-peuples-du-bestiaire"
     },
@@ -5689,8 +5883,12 @@
     "type": "species",
     "label": "Hauts elfes (Caledor)",
     "variant": "Caledor",
-    "refChar": "haut-elfe",
-    "refCareer": "haut-elfe-interieurs",
+    "refChar": {
+      "id": "haut-elfe"
+    },
+    "refCareer": {
+      "id": "haut-elfe-interieurs"
+    },
     "arcaneDomainsBonusOf": "force-mentale",
     "movement": 5,
     "fate": {
@@ -5819,8 +6017,12 @@
     "type": "species",
     "label": "Hauts elfes (Ellyrion)",
     "variant": "Ellyrion",
-    "refChar": "haut-elfe",
-    "refCareer": "haut-elfe-interieurs",
+    "refChar": {
+      "id": "haut-elfe"
+    },
+    "refCareer": {
+      "id": "haut-elfe-interieurs"
+    },
     "arcaneDomainsBonusOf": "force-mentale",
     "movement": 5,
     "fate": {
@@ -5954,8 +6156,12 @@
     "type": "species",
     "label": "Hauts elfes (Avelorn)",
     "variant": "Avelorn",
-    "refChar": "haut-elfe",
-    "refCareer": "haut-elfe-avelorn",
+    "refChar": {
+      "id": "haut-elfe"
+    },
+    "refCareer": {
+      "id": "haut-elfe-avelorn"
+    },
     "arcaneDomainsBonusOf": "force-mentale",
     "movement": 5,
     "fate": {
@@ -6085,8 +6291,12 @@
     "type": "species",
     "label": "Hauts elfes (Saphery)",
     "variant": "Saphery",
-    "refChar": "haut-elfe",
-    "refCareer": "haut-elfe-interieurs",
+    "refChar": {
+      "id": "haut-elfe"
+    },
+    "refCareer": {
+      "id": "haut-elfe-interieurs"
+    },
     "arcaneDomainsBonusOf": "force-mentale",
     "movement": 5,
     "fate": {
@@ -6214,8 +6424,12 @@
     "type": "species",
     "label": "Hauts elfes (Eataine)",
     "variant": "Eataine",
-    "refChar": "haut-elfe",
-    "refCareer": "haut-elfe-interieurs",
+    "refChar": {
+      "id": "haut-elfe"
+    },
+    "refCareer": {
+      "id": "haut-elfe-interieurs"
+    },
     "arcaneDomainsBonusOf": "force-mentale",
     "movement": 5,
     "fate": {
@@ -6344,8 +6558,12 @@
     "type": "species",
     "label": "Hauts elfes (Tiranoc)",
     "variant": "Tiranoc",
-    "refChar": "haut-elfe",
-    "refCareer": "haut-elfe-exterieurs",
+    "refChar": {
+      "id": "haut-elfe"
+    },
+    "refCareer": {
+      "id": "haut-elfe-exterieurs"
+    },
     "arcaneDomainsBonusOf": "force-mentale",
     "movement": 5,
     "fate": {
@@ -6475,8 +6693,12 @@
     "type": "species",
     "label": "Hauts elfes (Nagarythe)",
     "variant": "Nagarythe",
-    "refChar": "haut-elfe",
-    "refCareer": "haut-elfe-nagarythe",
+    "refChar": {
+      "id": "haut-elfe"
+    },
+    "refCareer": {
+      "id": "haut-elfe-nagarythe"
+    },
     "arcaneDomainsBonusOf": "force-mentale",
     "movement": 5,
     "fate": {
@@ -6609,8 +6831,12 @@
     "type": "species",
     "label": "Hauts elfes (Chrace)",
     "variant": "Chrace",
-    "refChar": "haut-elfe",
-    "refCareer": "haut-elfe-exterieurs",
+    "refChar": {
+      "id": "haut-elfe"
+    },
+    "refCareer": {
+      "id": "haut-elfe-exterieurs"
+    },
     "arcaneDomainsBonusOf": "force-mentale",
     "movement": 5,
     "fate": {
@@ -6737,8 +6963,12 @@
     "type": "species",
     "label": "Hauts elfes (Cothique)",
     "variant": "Cothique",
-    "refChar": "haut-elfe",
-    "refCareer": "haut-elfe-exterieurs",
+    "refChar": {
+      "id": "haut-elfe"
+    },
+    "refCareer": {
+      "id": "haut-elfe-exterieurs"
+    },
     "arcaneDomainsBonusOf": "force-mentale",
     "movement": 5,
     "fate": {
@@ -6867,8 +7097,12 @@
     "type": "species",
     "label": "Hauts elfes (Yvresse)",
     "variant": "Yvresse",
-    "refChar": "haut-elfe",
-    "refCareer": "haut-elfe-exterieurs",
+    "refChar": {
+      "id": "haut-elfe"
+    },
+    "refCareer": {
+      "id": "haut-elfe-exterieurs"
+    },
     "arcaneDomainsBonusOf": "force-mentale",
     "movement": 5,
     "fate": {
@@ -7007,8 +7241,12 @@
     "type": "species",
     "label": "Hauts elfes (Elfes des mers)",
     "variant": "Elfes des mers",
-    "refChar": "haut-elfe",
-    "refCareer": "haut-elfe-des-mers",
+    "refChar": {
+      "id": "haut-elfe"
+    },
+    "refCareer": {
+      "id": "haut-elfe-des-mers"
+    },
     "arcaneDomainsBonusOf": "force-mentale",
     "movement": 5,
     "fate": {
@@ -7139,7 +7377,9 @@
     "id": "elfes-noirs",
     "type": "species",
     "label": "Elfes noirs",
-    "refChar": "elfe-noir",
+    "refChar": {
+      "id": "elfe-noir"
+    },
     "horsDeLaCreation": true,
     "naissance": {
       "plus5": 3,
@@ -7260,7 +7500,9 @@
     "id": "blaireaux",
     "type": "species",
     "label": "Blaireaux",
-    "refChar": "blaireau",
+    "refChar": {
+      "id": "blaireau"
+    },
     "horsDeLaCreation": true,
     "naissance": {
       "plus5": 2,
@@ -7372,7 +7614,9 @@
     "id": "chats",
     "type": "species",
     "label": "Chats",
-    "refChar": "chat-sauvage",
+    "refChar": {
+      "id": "chat-sauvage"
+    },
     "horsDeLaCreation": true,
     "naissance": {
       "plus5": 2,
@@ -7487,7 +7731,9 @@
     "id": "corbeaux",
     "type": "species",
     "label": "Corbeaux",
-    "refChar": "corbeau",
+    "refChar": {
+      "id": "corbeau"
+    },
     "horsDeLaCreation": true,
     "naissance": {
       "plus5": 2,
@@ -7602,7 +7848,9 @@
     "id": "renards",
     "type": "species",
     "label": "Renards",
-    "refChar": "renard",
+    "refChar": {
+      "id": "renard"
+    },
     "horsDeLaCreation": true,
     "naissance": {
       "plus5": 2,
@@ -7714,7 +7962,9 @@
     "id": "hiboux",
     "type": "species",
     "label": "Hiboux",
-    "refChar": "heomreth-hibou-geant",
+    "refChar": {
+      "id": "heomreth-hibou-geant"
+    },
     "horsDeLaCreation": true,
     "naissance": {
       "plus5": 2,
@@ -7827,7 +8077,9 @@
     "id": "hermines",
     "type": "species",
     "label": "Hermines",
-    "refChar": "hermine",
+    "refChar": {
+      "id": "hermine"
+    },
     "horsDeLaCreation": true,
     "naissance": {
       "plus5": 2,
@@ -7939,7 +8191,9 @@
     "id": "familiers-de-combat",
     "type": "species",
     "label": "Familiers de combat",
-    "refChar": "familier-de-combat",
+    "refChar": {
+      "id": "familier-de-combat"
+    },
     "horsDeLaCreation": true,
     "naissance": {
       "plus5": 3,
@@ -8168,7 +8422,9 @@
     "id": "familiers-de-sorts",
     "type": "species",
     "label": "Familiers de sorts",
-    "refChar": "familier-de-sorts",
+    "refChar": {
+      "id": "familier-de-sorts"
+    },
     "horsDeLaCreation": true,
     "naissance": {
       "plus5": 3,
@@ -8358,7 +8614,9 @@
     "id": "familiers-de-pouvoir",
     "type": "species",
     "label": "Familiers de pouvoir",
-    "refChar": "familier-de-pouvoir",
+    "refChar": {
+      "id": "familier-de-pouvoir"
+    },
     "horsDeLaCreation": true,
     "naissance": {
       "plus5": 3,
@@ -8557,8 +8815,12 @@
     "type": "species",
     "label": "Humains (Salzenmund)",
     "variant": "Salzenmund",
-    "refChar": "humain",
-    "refCareer": "nordland",
+    "refChar": {
+      "id": "humain"
+    },
+    "refCareer": {
+      "id": "nordland"
+    },
     "descRef": {
       "book": "salzenmund",
       "ch": "73",
@@ -8675,8 +8937,12 @@
     "type": "species",
     "label": "Nains (clan Cragforge)",
     "variant": "Clan Cragforge",
-    "refChar": "nain",
-    "refCareer": "nain",
+    "refChar": {
+      "id": "nain"
+    },
+    "refCareer": {
+      "id": "nain"
+    },
     "movement": 3,
     "fate": {
       "fate": 0,
@@ -8804,8 +9070,12 @@
     "type": "species",
     "label": "Nains (clan Grumsson)",
     "variant": "Clan Grumsson",
-    "refChar": "nain",
-    "refCareer": "nain",
+    "refChar": {
+      "id": "nain"
+    },
+    "refCareer": {
+      "id": "nain"
+    },
     "movement": 3,
     "fate": {
       "fate": 0,

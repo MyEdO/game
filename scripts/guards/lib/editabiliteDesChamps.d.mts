@@ -29,7 +29,7 @@ export interface FieldEditability {
   field: string;
   /** `fichier:ligne` de la DÉCLARATION du champ. */
   at: string;
-  /** Fichiers du chemin de l'AUTEUR qui l'écrivent : les primitives d'édition (pont Godot, `src/hote/`, modules
+  /** Fichiers du chemin de l'AUTEUR qui l'écrivent : les primitives d'édition (`src/hote/`, modules
    *  d'édition du noyau) pour les seules écritures dont la fonction porteuse est APPELÉE depuis la méthode `editer` du
    *  pont ; et `ALLER_RETOUR` pour une écriture jouée. */
   authors: string[];

@@ -86,12 +86,12 @@ test('P2 : une liaison proche masque la const externe, et la vraie const locale 
 
 test('périmètre : les scripts de production dans `src/**`', () => {
   const retenus = ['src/a.ts', 'src/a.tsx', 'src/a.mjs']
-  const horsCorpus = ['src/a.test.ts', 'src/a.testkit.ts', 'src/a.d.ts', 'src/a.gd', 'scripts/migrations/x.mjs', 'scripts/a.ts']
+  const horsCorpus = ['src/a.test.ts', 'src/a.testkit.ts', 'src/a.d.ts', 'src/a.py', 'scripts/migrations/x.mjs', 'scripts/a.ts']
   for (const rel of retenus) assert.equal(relevePerimetre(rel), true, rel)
   for (const rel of horsCorpus) assert.equal(relevePerimetre(rel), false, rel)
 
   const contenu = 'export const document = { version: 1 };'
-  assert.deepEqual(juge([f('src/document.mjs', contenu), f('src/document.gd', contenu)]).P1, [
+  assert.deepEqual(juge([f('src/document.mjs', contenu), f('src/document.py', contenu)]).P1, [
     'src/document.mjs:1 — `version: 1`',
   ])
 })

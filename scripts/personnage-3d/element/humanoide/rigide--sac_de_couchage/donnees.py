@@ -6,9 +6,9 @@ Livre de Base | 94 | certaine » (hors dépôt). Ce qu'elle montre : un rouleau 
 derrière les épaules, son bout gauche visible au-dessus de l'épaule, serré par des liens. Échelle relevée : le personnage,
 de la pointe du capuchon aux semelles, environ 960 px pour la hauteur de la base (1,82 m), soit environ 530 px/m.
 
-Repère de la prise `main` de la base, qui est aussi celui du rangement (`hotes/godot/pont/CONTRAT.md`, `bases`) : rangée,
+Repère de la prise `main` de la base, qui est aussi celui du rangement (`hotes/godot/asset/evaluateur/ranger.ts`) : rangée,
 +Y descend le long du corps, +Z sort sur la normale de l'emplacement, l'origine (la poignée) est sur l'emplacement ; la face
-arrière se pose sur ce qui est porté dessous (`MontageDeComposition._appuyer`). À `dos`, le +X de ce repère est la gauche du personnage : le rouleau
+arrière se pose sur ce qui est porté dessous (`hotes/godot/asset/evaluateur/ranger.ts`). À `dos`, le +X de ce repère est la gauche du personnage : le rouleau
 couché suit l'axe x. Mètres.
 """
 
@@ -36,7 +36,7 @@ RAYON = 0.085
 
 HAUTEUR = -0.11
 """L'axe du rouleau 11 cm au-dessus de l'emplacement `dos` (y < 0 monte) : l'illustration le pose sur le haut du dos,
-derrière les épaules. Mesuré au repos, rangé à `dos` de la base r24 (repère de rangement de `mise_en_page.gd`) : le
+derrière les épaules. Mesuré au repos, rangé à `dos` de la base r24 (repère de rangement de `hotes/godot/asset/evaluateur/ranger.ts`) : le
 rouleau ne touche ni la robe ni la capuche publiées, son dos à 4,4 cm de la robe au plus près ; plus bas (-0,04 m), ce jeu
 tombe à 2,1 cm mais le rouleau quitte les épaules."""
 

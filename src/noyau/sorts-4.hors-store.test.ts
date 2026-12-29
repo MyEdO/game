@@ -18,7 +18,7 @@ import { magieDuLieu } from './magieDuLieu';
 import { decorVise } from './monde/decorVise';
 import { emptyScene, isWalkable, leFeuBrule, type Scene, type SceneEntity } from './monde/scene';
 import { combatantLights } from './monde/vision';
-import { purgeClockEffects } from './upkeep';
+import { purgeClockEffects } from './entretien/horloge';
 import { casesContiennent, discTiles } from './monde/zones';
 import { aiDriven } from './netOwnership';
 import { auCombat, incanter, valider } from './optionsDeSurincantation.testkit';

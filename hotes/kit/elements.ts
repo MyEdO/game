@@ -1,7 +1,7 @@
 /**
  * LES ÉLÉMENTS DE LA VUE DANS LE KIT (#5205, #5236) : le renderer web des éléments communs aux hôtes (`Element`,
  * `src/hote/elements.ts`), chaque type dans les primitives du kit. Aucun libellé : chaque texte vient de l'élément. Un
- * élément qui se joue porte son `Jeu` en JSON (`data-jeu`), celui que Godot reçoit aussi ; un formulaire se lit à
+ * élément qui se joue porte son `Jeu` en JSON (`data-jeu`),  un formulaire se lit à
  * l'instant où il se joue (`jeuDuClic`). Un plan cite les dessins de ses symboles, que le projet donne
  * (`MotifsDuProjet`), posés une fois. MyEdO/game#5628, MyEdO/game#5652
  */
@@ -77,8 +77,7 @@ export const groupeDuDecor = (decor: Plan['decor'], motifs: MotifsDuProjet, L: n
 };
 
 /** Les éléments que prend une place de zones `zones` : ceux de sa `zone`, de ses `ids` s'il en nomme, un id fini par `/`
- *  nommant chaque id qui commence par lui, le seul de rang `rang` parmi eux s'il en a un (`elements_de`,
- *  `hotes/godot/projet/scripts/zone.gd`). */
+ *  nommant chaque id qui commence par lui, le seul de rang `rang` parmi eux s'il en a un. */
 export const elementsDeLaPlace = <Z extends string>(p: { zone: Z; ids?: readonly string[]; rang?: number }, zones: Partial<Record<Z, readonly Element[]>>): readonly Element[] => {
   const retenus = (zones[p.zone] ?? []).filter((e) => !p.ids || p.ids.some((i) => e.id === i || (i.endsWith('/') && e.id.startsWith(i))));
   return p.rang === undefined ? retenus : retenus.slice(p.rang, p.rang + 1);
@@ -467,7 +466,7 @@ export function bandeDuGroupe(heros: readonly Entite[], d: DessinsDeLHote, mots:
   return `<div class="bande-du-groupe">${rubrique({ texte: esc(mots.titre) })}${heros.length ? heros.map(membre).join('') : glose({ texte: esc(mots.vide), variante: 'vide' })}</div>`;
 }
 
-/** Le texte `texte` lu en JSON, `null` s'il est illisible (`JSON.parse_string`, `saisie.gd`). */
+/** Le texte `texte` lu en JSON, `null` s'il est illisible. */
 function jsonLu(texte: string): unknown {
   try {
     return JSON.parse(texte);
@@ -477,7 +476,7 @@ function jsonLu(texte: string): unknown {
 }
 
 /** La valeur lue de la saisie `place`, `undefined` laissée vide ; un champ d'une saisie `saisieObjet` laissé vide en
- *  est absent s'il est optionnel, `null` s'il est requis (`Saisie.objet`, `saisie.gd`). */
+ *  est absent s'il est optionnel, `null` s'il est requis. */
 function valeurDe(place: HTMLElement): unknown {
   switch (place.dataset.saisie as Saisie['type']) {
     case 'fixe': return JSON.parse(place.dataset.valeur!);

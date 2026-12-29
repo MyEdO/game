@@ -16,7 +16,6 @@ import { ecartsAuGlb, lireSurfaces, type CodeDEcartDeSurface, type Surface } fro
 import type { TableDeClips, TablesDeuxMains } from './clips.ts';
 
 /**
- * @contrat Gabarit d'une base
  * - `clips` du manifeste de base (#3253) : le clip du GLB de chaque rôle d'animation que la base joue, rôles de
  *   `ROLES_D_ANIMATION` (`src/noyau/animation.ts`), copié de la déclaration du corps
  *   (`scripts/personnage-3d/base/humanoide.json`) par `manifeste.mjs` ; le rôle `marche` est exigé
@@ -45,8 +44,8 @@ import type { TableDeClips, TablesDeuxMains } from './clips.ts';
  *   la main qui saisit ou manipule autre chose que l'objet tenu (coffre, torche, bouclier, siège, outil), copié de la
  *   déclaration du corps ; une liste vide ou une prise inconnue donne `forme` en `prisesOccupees.<clip>`, une table
  *   sur une base sans prises `forme` en `prisesOccupees`, un clip absent du GLB `clip-absent`. Un clip qui n'y figure
- *   pas n'en occupe aucune. Godot range l'objet tenu sous les clips qui occupent sa prise, et l'objet tenu des deux
- *   mains sous tout clip qui n'est pas dérivé à deux mains (`MontageDeComposition.poser_le_clip`).
+ *   pas n'en occupe aucune. L'hôte range l'objet tenu sous les clips qui occupent sa prise, et l'objet tenu des deux
+ *   mains sous tout clip qui n'est pas dérivé à deux mains.
  */
 export const VERSION_DU_SCHEMA_DE_BASE = 7;
 

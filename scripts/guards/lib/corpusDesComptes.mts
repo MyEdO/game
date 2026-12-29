@@ -54,7 +54,6 @@ import { tmpdir } from 'node:os';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { lierDependances } from '../../migrations/replay-head.mjs';
-import { LUS_PAR_LES_GENERATEURS } from '../../docs/build-all.mjs';
 import { scannerRedeclarations } from '../../docs/lib/structures-scan.mjs';
 import { OP_DEFS } from '../../../src/data/schemas/grammaire/mecanique/opsRecursives';
 import { OPS_NON_TYPEES } from '../../../src/data/schemas/grammaire/mecanique/regimes';
@@ -148,9 +147,9 @@ const estDuClassement = (_rel: string, texte: string): boolean => texte.startsWi
 const LIB_DU_DETECTEUR = 'src/lib';
 /** Le fichier est-il un module JavaScript de `LIB_DU_DETECTEUR` ? */
 const estModulePartage = (rel: string): boolean => rel.endsWith('.mjs');
-/** Ce que l'image apporte : `src/` (donnée ET schémas), `Source/` (les chapitres que mesure `SOURCE_FORMAT`) et ce que ses
- *  générateurs lisent hors de `src/` (`LUS_PAR_LES_GENERATEURS`). */
-const DE_L_IMAGE = ['src', 'Source', ...LUS_PAR_LES_GENERATEURS];
+/** Ce que l'image apporte : `src/` (donnée ET schémas), `Source/` (les chapitres que mesure `SOURCE_FORMAT`) ; ce que les
+ *  générateurs posés lisent hors de `src/` s'y ajoute (`poserCeQueLisentLesGenerateurs`). */
+const DE_L_IMAGE = ['src', 'Source'];
 /** Les DÉCLARATIONS de la donnée de l'image que `scripts/` porte : la liste de découpe d'un livre (son grain, `sansFolio`)
  *  dit ce que SES chapitres de `Source/` impriment (#3884). Elles se posent de l'image PAR-DESSUS le détecteur. */
 const DECLARATIONS_DE_L_IMAGE = ['scripts/raw/decoupes'];
@@ -288,10 +287,24 @@ function dossierDImage(): string {
   throw new ImageDansUnDepot(`${dossier} : l’image d’une borne se pose hors de tout dépôt git — ${gitDir} le contient`);
 }
 
-/** Les cibles de code de l'image `dossier`, produites par le `scripts/` qui y est posé (`GENERATION_DE_L_IMAGE`) sous
- *  ses `dependances`, dans un processus enfant. */
-function genererLesCibles(dossier: string, dependances: string, configuration: string): void {
+/** Les dossiers hors de `src/` que déclare le `scripts/docs/build-all.mjs` d'argv[1] (`LUS_PAR_LES_GENERATEURS`). */
+const LUS_PAR_L_IMAGE = 'const { LUS_PAR_LES_GENERATEURS } = await import(process.argv[1]); process.stdout.write(JSON.stringify(LUS_PAR_LES_GENERATEURS ?? []));';
+
+/** Pose sous `dossier`, du commit `sha`, ce que les générateurs qui y sont posés déclarent lire hors de `src/`. */
+function poserCeQueLisentLesGenerateurs(depot: Depot, sha: string, dossier: string, configuration: string): void {
+  const vu = spawnSync(process.execPath, ['--input-type=module', '-e', LUS_PAR_L_IMAGE, pathToFileURL(join(dossier, 'scripts/docs/build-all.mjs')).href], {
+    cwd: dossier, env: envDeGeneration(), encoding: 'utf8',
+  });
+  if (vu.status !== 0) throw new MesureImpossible(`${configuration} : lecture de ce que lisent ses générateurs en échec (${vu.status ?? vu.signal}) — ${premiereErreur(vu)}`);
+  const dossiers = JSON.parse(vu.stdout) as string[];
+  if (dossiers.length) ecrireDeLImage(depot, sha, dossier, dossiers);
+}
+
+/** Les cibles de code de l'image `dossier` du commit `sha`, produites par le `scripts/` qui y est posé
+ *  (`GENERATION_DE_L_IMAGE`) sous ses `dependances`, dans un processus enfant. */
+function genererLesCibles(depot: Depot, sha: string, dossier: string, dependances: string, configuration: string): void {
   relierLesDependances(dossier, dependances);
+  poserCeQueLisentLesGenerateurs(depot, sha, dossier, configuration);
   const vu = spawnSync(process.execPath, ['--input-type=module', '-e', GENERATION_DE_L_IMAGE, pathToFileURL(join(dossier, 'scripts/docs/build-all.mjs')).href], {
     cwd: dossier, env: envDeGeneration(), encoding: 'utf8', maxBuffer: 1 << 28,
   });
@@ -329,7 +342,7 @@ function imageGeneree(depot: Depot, sha: string, configuration: string): ImageGe
     const dossier = dossierDImage();
     try {
       ecrireDeLImage(depot, sha, dossier, [...DE_L_IMAGE, ...DU_DETECTEUR]);
-      genererLesCibles(dossier, dependancesDe(depot, sha), configuration);
+      genererLesCibles(depot, sha, dossier, dependancesDe(depot, sha), configuration);
       IMAGES_GENEREES.set(sha, { dossier });
     } catch (e) {
       rmSync(dossier, { recursive: true, force: true });
@@ -440,7 +453,7 @@ function mesurerSousLesCiblesDuDetecteur(depot: Depot, sha: string, detecteur: D
     detecteur.poser(dossier);
     poserLesDeclarations(depot, sha, dossier);
     poserLesDeplacements(dossier, deplacements);
-    genererLesCibles(dossier, detecteur.dependances(), configuration);
+    genererLesCibles(depot, sha, dossier, detecteur.dependances(), configuration);
     return mesurerImage(dossier, configuration);
   } finally {
     rmSync(dossier, { recursive: true, force: true });

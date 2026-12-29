@@ -5,10 +5,10 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { estObjet } from '../../../src/lib/objet.mjs';
 
-/** Le dossier des modèles du projet Godot : l'import y dépose, `recupererModeles` y tire les GLB. */
+/** Le dossier des modèles 3D : l'import y dépose, `recupererModeles` y tire les GLB. */
 export const DOSSIER_DES_MODELES = fileURLToPath(new URL('../projet/modeles', import.meta.url));
 
-/** Le dossier épinglé des textures du projet Godot (`res://textures/`, `epingles.ts`). */
+/** Le dossier épinglé des textures du monde 3D (`epingles.ts`). */
 export const DOSSIER_DES_TEXTURES = fileURLToPath(new URL('../projet/textures', import.meta.url));
 
 /** Le seul nom fixe d'un dossier de production : son manifeste, qui nomme le reste. */

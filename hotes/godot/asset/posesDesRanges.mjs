@@ -1,10 +1,7 @@
-// LES POSES DES OBJETS RANGÉS D'UNE TENUE (#4351) : le jeu range un objet sur l'emplacement que lui offre la base ou une
-// pièce (`MontageDeComposition._ranger`, `pont/CONTRAT.md`, « Atelier 3D »), et cette règle ne vit que dans Godot. Ce
-// pont la lui demande pour l'évaluateur (`evaluer.mjs --preset`) et pour le rendu de contrôle
-// (`scripts/personnage-3d/rendu.py --preset`) : la tenue se compose comme le pont la compose (`modelesDeLAtelier`,
-// `porteeDeComposition`, `composerSurLaBase`) sur les manifestes voisins des GLB donnés, hors dépôt compris, puis
-// l'éditeur épinglé la monte et rend la transformation de chaque mesh rangé à chaque instant demandé
-// (`poserLesRanges`, `construire.mjs` ; `projet/outils/poses_des_ranges.gd`).
+// LES POSES DES OBJETS RANGÉS D'UNE TENUE (#4351), pour l'évaluateur (`evaluer.mjs --preset`) et pour le rendu de
+// contrôle (`scripts/personnage-3d/rendu.py --preset`) : la tenue du preset (`tenue.ts`) sur les manifestes voisins des GLB
+// donnés, hors dépôt compris, et la transformation de chaque mesh rangé à chaque instant demandé (`posesDeLaTenue`,
+// `evaluateur/ranger.ts`).
 // La tenue d'un preset se résout aussi en GLB (`tenueDesGlb`, #4338), pour `evaluer.mjs --tenue` et `rendu.py --tenue`.
 // En ligne de commande, l'entrée standard porte
 // `{ base, manifeste, elements?, preset, tenue?, locales?, facteurs?, silhouettes?, clip?, t? }` (`tenue` : la tenue du
@@ -13,7 +10,7 @@
 // `{ elements, palettes, sans, silhouettes, palette, glbs }` pour ce seul instant (`posesALInstant`), le repos sans `clip`,
 // `silhouettes` étant celles que l'instant pose (`silhouettesSousLePreset`), `palette` la couleur `#rrggbb` de chaque
 // emplacement que le preset colore (la `palette` de sa portée), `palettes` celle de la teinte de chaque GLB posé
-// (`montageDesElements`), qui la complète pour lui comme dans le jeu, et `glbs` les GLB posés, dans l'ordre
+// (`montageDesElements`), qui la complète pour lui, et `glbs` les GLB posés, dans l'ordre
 // d'`elements` ; sans élément, aucun mesh rangé ne se pose :
 //   node hotes/godot/asset/posesDesRanges.mjs < demande.json
 import { existsSync, readFileSync } from 'node:fs'
@@ -21,7 +18,7 @@ import { basename, dirname, join, resolve } from 'node:path'
 import { text } from 'node:stream/consumers'
 import { tableTotale } from '../../../src/lib/tableTotale.ts'
 import { listage } from '../listage.mjs'
-import { chargerAssets } from './charger.mjs'
+import { chargerAssets, chargerEvaluateur } from './charger.mjs'
 
 /** Le manifeste d'élément voisin du GLB `glb` (`<id>.element.json` d'un dossier de production, `<id>.manifeste.json`
  *  d'un import), ou `undefined`. */
@@ -29,9 +26,7 @@ export const manifesteVoisin = (glb) => [glb.replace(/\.glb$/, '.element.json'),
 
 let assetsCharges = null
 const assets = () => (assetsCharges ??= chargerAssets([
-  "export { modelesDeLAtelier } from '/hotes/godot/pont/atelier.ts';",
-  "export { composerSurLaBase } from '/hotes/godot/pont/composition.ts';",
-  "export { porteeDuPreset, tenueDeLaPortee } from '/hotes/godot/asset/tenue.ts';",
+  "export { baseMontee, monterSurLaBase, porteeDuPreset, tenueDeLaPortee } from '/hotes/godot/asset/tenue.ts';",
   "export { fichiersDuModele } from '/hotes/godot/asset/modeles.ts';",
   "export { osDesRigides } from '/hotes/godot/asset/release.ts';",
   "export { poseDuGabarit } from '/hotes/godot/asset/gabarit.ts';",
@@ -55,7 +50,7 @@ export function lireLocales(paires = []) {
 }
 
 /**
- * Les ids des éléments que le jeu monte de la portée `portee` (`porteeDuPreset`) sur la base de manifeste `manifeste`
+ * Les ids des éléments que monte la portée `portee` (`porteeDuPreset`) sur la base de manifeste `manifeste`
  * (`tenueDeLaPortee`, `tenue.ts`), dans l'ordre de ses lignes, parmi les modèles du dossier de ce manifeste (`listage`),
  * chaque élément de `locales` (`lireLocales`) lu à son GLB local. Lève si le listage du dossier a une erreur (un GLB
  * non récupéré : `node hotes/godot/asset/recuperer-modeles.mjs`).
@@ -81,34 +76,33 @@ export async function tenueDesGlb({ manifeste, portee, locales = {} }) {
   return [...ids.map(glbDe), ...Object.keys(locales).filter((id) => !ids.includes(id)).map(glbDe)]
 }
 
-/** Les poids de `--silhouettes` sous le preset de personnage `preset` : les formes de la tête que le jeu pose au preset
- *  (`formesDeTete` de sa portée, versées dans les `morphes` de `composerSurLaBase`), chacune remplacée par le poids que
+/** Les poids de `--silhouettes` sous le preset de personnage `preset` : les formes de la tête du preset
+ *  (`formesDeTete` de sa portée), chacune remplacée par le poids que
  *  `silhouettes` lui donne. */
 export const silhouettesSousLePreset = async (preset, silhouettes = {}) => ({ ...(await porteeDuPreset(preset)).formesDeTete, ...silhouettes })
 
 /**
- * Le montage, par le jeu, de la portée `portee` (`porteeDuPreset`) sur la base `base` (son GLB) de manifeste `manifeste`,
- * réduite aux `elements` (leurs GLB, chacun à côté de son manifeste, hors dépôt compris), composé comme le pont le compose
- * (`modelesDeLAtelier`, `composerSurLaBase`). Un élément répété monte, à son k-ième GLB, la k-ième ligne qui le monte.
- * @returns `modeles`, `montes` et `fichiers` (le GLB de chaque fichier de `modeles.fichiers`) ; par GLB d'`elements`, sa
- *   ligne de montage (`lignes`, `undefined` sans ligne) et la palette `#rrggbb` de la teinte de cette ligne (`palettes`,
- *   `Monte.palette`, vide sans teinte) ; `sans`, les lignes que le jeu monte d'un élément donné moins de fois que la
- *   portée ne le porte.
+ * Le montage de la portée `portee` (`porteeDuPreset`) sur la base `base` (son GLB) de manifeste `manifeste`, réduite aux
+ * `elements` (leurs GLB, chacun à côté de son manifeste, hors dépôt compris). Un élément répété monte, à son k-ième GLB,
+ * la k-ième ligne qui le monte.
+ * @returns `montee` et `montes` (`tenue.ts`), `glbs` (le GLB de chaque élément par id) ; par GLB d'`elements`, sa ligne
+ *   de montage (`lignes`, `undefined` sans ligne) et la palette de la teinte de cette ligne (`palettes`, vide sans
+ *   teinte) ; `sans`, les lignes d'un élément donné moins de fois que la portée ne le porte.
  */
 export async function montageDesElements({ base, manifeste, elements, portee }) {
   const a = await assets()
   const brut = JSON.parse(readFileSync(manifeste, 'utf8'))
   const ids = elements.map((glb) => basename(glb, '.glb'))
-  const chemins = new Map([[brut.base, base]])
+  const glbs = new Map()
   const manifestes = { [brut.base]: brut }
   for (const [k, glb] of elements.entries()) {
-    if (chemins.has(ids[k]) && chemins.get(ids[k]) !== glb) throw new Error(`montage : ${ids[k]} donné par deux GLB, ${chemins.get(ids[k])} et ${glb}`)
-    chemins.set(ids[k], glb)
+    if (glbs.has(ids[k]) && glbs.get(ids[k]) !== glb) throw new Error(`montage : ${ids[k]} donné par deux GLB, ${glbs.get(ids[k])} et ${glb}`)
+    glbs.set(ids[k], glb)
     manifestes[ids[k]] = JSON.parse(readFileSync(manifesteVoisin(glb), 'utf8'))
   }
-  const modeles = a.modelesDeLAtelier(manifestes, Object.fromEntries([...chemins].map(([id, glb]) => [id, a.osDesRigides(readFileSync(glb))])))
-  if (modeles.refus.length) throw new Error(`montage : ${modeles.refus.join(' ; ')}`)
-  const { montes } = a.composerSurLaBase(modeles.bases.find((b) => b.id === brut.base), manifestes, portee)
+  const osDesRigides = Object.fromEntries([[brut.base, base], ...glbs].map(([id, glb]) => [id, a.osDesRigides(readFileSync(glb))]))
+  const montee = a.baseMontee(manifestes, osDesRigides, brut.base)
+  const montes = a.monterSurLaBase(montee, manifestes, portee)
   const parElement = new Map()
   for (const monte of montes) if (monte.element !== null) parElement.set(monte.element, [...(parElement.get(monte.element) ?? []), monte])
   const donnes = new Map()
@@ -118,8 +112,7 @@ export async function montageDesElements({ base, manifeste, elements, portee }) 
     return parElement.get(id)?.[rang]
   })
   return {
-    modeles, montes,
-    fichiers: Object.fromEntries([...chemins].map(([id, glb]) => [modeles.fichiers[id].glb, resolve(glb)])),
+    montee, montes, glbs,
     lignes: lus.map((m) => m?.ligne),
     palettes: lus.map((m) => m?.palette ?? {}),
     sans: [...parElement].flatMap(([id, lignes]) => lignes.slice(donnes.get(id) ?? 0).map((m) => m.ligne)),
@@ -128,18 +121,20 @@ export async function montageDesElements({ base, manifeste, elements, portee }) 
 
 /**
  * Les poses des objets que le preset de personnage `preset` range, sur la base `base` (son GLB) de manifeste
- * `manifeste`, parmi les `elements` (leurs GLB, chacun à côté de son manifeste), à chacun des `instants`
- * (`{ gabarit?, morphes, clip, t }` : `gabarit` et `morphes` de `composer`, `clip` vide au repos), sur leur montage
- * (`montageDesElements`).
+ * `manifeste`, parmi les `elements` (leurs GLB, chacun à côté de son manifeste), sur `corps` à chacun des `instants`
+ * (`CorpsDeRangement`, `InstantDeRangement`, `tenue.ts`), sur leur montage (`montageDesElements`).
  * @returns `elements`, par GLB de `elements`, `null` s'il n'a aucun mesh rangé, sinon `{ ligne, meshes, offrants, os }` : sa
  *   ligne de montage ; par nom de nœud, la transformation du mesh dans le repère de la base à chaque instant, en 16
- *   nombres colonne par colonne, `null` quand le jeu ne le montre pas rangé ; les rangs dans `elements` de l'élément
+ *   nombres colonne par colonne, `null` s'il n'y est pas rangé ; les rangs dans `elements` de l'élément
  *   qui offre son emplacement, aucun si la base l'offre, et l'os de cet emplacement ; `palettes` et `sans` du montage.
  */
-export async function posesDesRanges({ base, manifeste, elements, preset, instants }) {
-  const { modeles, montes, fichiers, lignes, palettes, sans } = await montageDesElements({ base, manifeste, elements, portee: await porteeDuPreset(preset) })
-  const { poserLesRanges } = await import('../construire.mjs')
-  const { pieces, poses } = await poserLesRanges({ modeles, base: JSON.parse(readFileSync(manifeste, 'utf8')).base, montes, instants, fichiers })
+export async function posesDesRanges({ base, manifeste, elements, preset, corps, instants }) {
+  const { montee, montes, glbs, lignes, palettes, sans } = await montageDesElements({ base, manifeste, elements, portee: await porteeDuPreset(preset) })
+  const { posesDeLaTenue } = await chargerEvaluateur('ranger.ts')
+  const { pieces, poses } = await posesDeLaTenue({
+    base: readFileSync(base), elements: new Map([...glbs].map(([id, glb]) => [id, readFileSync(glb)])),
+    appuis: JSON.parse(readFileSync(manifeste, 'utf8')).appuis, montee, montes,
+  }, corps, instants)
   const ids = elements.map((glb) => basename(glb, '.glb'))
   return {
     elements: lignes.map((ligne) => {
@@ -164,7 +159,7 @@ export async function posesALInstant({ base, manifeste, elements, preset, facteu
   const brut = JSON.parse(readFileSync(manifeste, 'utf8'))
   const morphes = { ...tableTotale(brut.silhouettes ?? [], () => 0), ...silhouettes }
   const gabarit = brut.gabarit ? { gabarit: a.poseDuGabarit(brut, { ...a.FACTEURS_NEUTRES, ...facteurs }, morphes) } : {}
-  const poses = await posesDesRanges({ base, manifeste, elements, preset, instants: [{ ...gabarit, morphes, clip, t }] })
+  const poses = await posesDesRanges({ base, manifeste, elements, preset, corps: { ...gabarit, morphes }, instants: [{ clip, t }] })
   return {
     elements: poses.elements.map((e) => e && { ligne: e.ligne, meshes: Object.fromEntries(Object.entries(e.meshes).map(([nom, [pose]]) => [nom, pose])) }),
     palettes: poses.palettes,

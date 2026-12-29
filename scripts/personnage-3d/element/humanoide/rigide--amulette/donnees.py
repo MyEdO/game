@@ -7,9 +7,9 @@ champ, pendu à un cordon tressé sous le devant de la ceinture, à droite de la
 emblème : elle n'est pas modelée (procédure du skill, section 2), le champ reste uni. Échelle relevée : environ
 570 px/m (1,75 m de la semelle au sommet du crâne, HYPOTHÈSE du contrat).
 
-Repère de la prise `main` de la base, qui est aussi celui du rangement (`hotes/godot/pont/CONTRAT.md`, `bases`) : rangée,
+Repère de la prise `main` de la base, qui est aussi celui du rangement (`hotes/godot/asset/evaluateur/ranger.ts`) : rangée,
 +Y descend le long du corps, +Z sort sur la normale de l'emplacement, l'origine (la poignée) est sur l'emplacement ; la face
-arrière se pose sur ce qui est porté dessous (`MontageDeComposition._appuyer`). Le médaillon pend sous l'origine (y > 0), sa face vers +Z. Mètres.
+arrière se pose sur ce qui est porté dessous (`hotes/godot/asset/evaluateur/ranger.ts`). Le médaillon pend sous l'origine (y > 0), sa face vers +Z. Mètres.
 """
 
 MANIFESTE = {

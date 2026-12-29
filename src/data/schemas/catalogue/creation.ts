@@ -11,7 +11,7 @@ import { FICHIER_DU_TABLEAU } from '../defs/personnages/races';
 export function tableDesRacesAleatoires(races: ReadonlySet<string>, cat: Catalogue) {
   const tables = collectionDuCatalogue('especesAleatoires', cat).filter((table) => {
     const racesDeLaTable = new Set<string>(table.entries.map(({ id }) =>
-      garanti(entreeDe('species', id, cat), id, 'espèce du Tableau des Races aléatoires').refChar));
+      garanti(entreeDe('species', id, cat), id, 'espèce du Tableau des Races aléatoires').refChar.id));
     return racesDeLaTable.size === races.size && [...races].every((race) => racesDeLaTable.has(race));
   });
   return garanti(tables.length === 1 ? tables[0] : undefined, [...races].join(', '), `table unique du Tableau des Races aléatoires (${tables.length} trouvée(s)) pour les races`);

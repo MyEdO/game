@@ -120,7 +120,7 @@ describe('la création destinée à une compagnie n’offre que les espèces de 
     const d = g().creation!.brouillon;
     expect(d.faction).toBe(CHAPITRE);
     const offertes = especesAdmises(d, cat);
-    expect(new Set(offertes.map((e) => e.refChar))).toEqual(new Set(['nain']));
+    expect(new Set(offertes.map((e) => e.refChar.id))).toEqual(new Set(['nain']));
     const page = rubriquesDeLaPage(d, 'species', undefined, cat);
     const famille = page.find((r) => r.genre === 'choix' && r.id === 'famille') as { options: unknown[] };
     expect(famille.options).toHaveLength(1);

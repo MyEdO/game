@@ -61,7 +61,7 @@ import { ouvrirDialogue } from './dialogue';
 import { pnjsAReveler } from './revelation';
 import { yeuxDe } from './visionState';
 import { alliesAPorteeDeVoix } from './monde/commandTeam';
-import { purgeClockEffects } from './upkeep';
+import { purgeClockEffects } from './entretien/horloge';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { incomingTestLines } from '../engine/ops/passifs';
 

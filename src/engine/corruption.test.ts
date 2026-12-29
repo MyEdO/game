@@ -23,13 +23,13 @@ import { faitsDe, type Applique } from './faits';
 import { ciblesAuxDes, mutationAuxDes } from './mutationsDeTest.testkit';
 
 type TableDeNature = NonNullable<LivreDeTest['mutation-nature.json']>[number];
-type Race = TableDeNature['race'];
+type Race = TableDeNature['race']['id'];
 const source = { book: 'livre-de-base', page: 1 } as const;
 const die = { n: 1, sides: 100 };
 
 function tableDeNature(race: Race, dernierePhysique: number): TableDeNature {
   return {
-    id: `mutation-nature-${race}`, type: 'mutation-nature', label: race, race, die,
+    id: `mutation-nature-${race}`, type: 'mutation-nature', label: race, race: { id: race }, die,
     entries: [
       ...(dernierePhysique > 0 ? [{ id: 'physique' as const, min: 1, max: dernierePhysique }] : []),
       { id: 'mentale', min: dernierePhysique + 1, max: 100 },
@@ -39,7 +39,7 @@ function tableDeNature(race: Race, dernierePhysique: number): TableDeNature {
 
 function espece(id: string, refChar: Race): NonNullable<LivreDeTest['species.json']>[number] {
   return {
-    id, type: 'species', label: id, refChar, refCareer: 'humain', movement: 4,
+    id, type: 'species', label: id, refChar: { id: refChar }, refCareer: { id: 'humain' }, movement: 4,
     fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: profilDeTest(), skills: [], talents: [], grantGroups: [], source,
   };
 }

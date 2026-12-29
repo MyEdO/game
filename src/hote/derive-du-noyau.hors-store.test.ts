@@ -3,12 +3,10 @@
  * je modifie le moteur, je n ai pas à toucher ni au mcp, ni à l hôte, sauf si je dois inventer des nouveaux tools ». Garde
  * de classe : aucun id d'une chaîne (`idsDe`, `nommes` : un verbe à toute place, une fenêtre après le `@` d'un id de geste) du code d'un hôte du noyau (le dossier de chaque zone de `HOTES_DU_NOYAU`, bâtie sur les droits d'un hôte ou d'un
  * projet, `scripts/guards/lib/couches.mjs`, hors d'une zone dont la ligne ouvre le noyau hors de sa porte : `derivantes`,
- * `ouvertures` dans `COUCHES`), TypeScript et GDScript, hors tests et cibles générées) ne nomme
+ * `ouvertures` dans `COUCHES`), hors tests et cibles générées) ne nomme
  * un verbe de la partie (`VERBES`, lus du type du noyau) ni une clé de fenêtre (`CLES_DE_FENETRE`). Un hôte les lit du
  * noyau, le verbe d'une offre compris (`OffreEnVue.geste`). Tous les projets et hôtes lisent les gestes du brouillon
- * dans les offres de la création. Aucun script GDScript ne calcule une règle
- * (`calculsDeRegle`, #2928) : il lit la vue ; l'arithmétique de la mise
- * en page vit dans un seul module, que sa structure désigne (`estMiseEnPage`).
+ * dans les offres de la création.
  */
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
@@ -18,9 +16,7 @@ import { listerArbre } from '../../scripts/guards/lib/lister.mjs';
 import { porteDeTousLesProjets } from '../../scripts/guards/lib/porteDesProjets.mjs';
 import { estFichierVitest, estKitDeTest } from '../../scripts/guards/lib/fichierVitest.mjs';
 import { COUCHES, HOTES_DU_NOYAU, dossierDe, ligneDeProjet } from '../../scripts/guards/lib/couches.mjs';
-import { calculsDeRegle, estMiseEnPage } from '../../scripts/guards/lib/gdscriptSansRegle.mjs';
-import { lexemesGdscript } from '../../scripts/guards/lib/gdscript.mjs';
-import { analyserCorpus, EXTENSION_GDSCRIPT, typescript, type FichierSource } from '../../scripts/guards/lib/dialecte.mjs';
+import { analyserCorpus, typescript, type FichierSource } from '../../scripts/guards/lib/dialecte.mjs';
 import { GENERATORS, estCiblePure } from '../../scripts/docs/build-all.mjs';
 import { VERBES } from './verbes.generated';
 import { CLES_DE_FENETRE, nomsDesGestesDuBrouillon } from '../noyau/index';
@@ -36,14 +32,12 @@ const derivantes = (zones: readonly string[], couches: Readonly<Record<string, {
 const dossiersPresents = (zones: readonly string[]): string[] => zones.map(dossierDe).filter((d) => existsSync(new URL(d, RACINE)));
 const DOSSIERS = dossiersPresents(derivantes(HOTES_DU_NOYAU, COUCHES));
 
-const estGdscript = (f: string): boolean => f.endsWith(EXTENSION_GDSCRIPT);
-
-/** Les fichiers de code des hôtes, relatifs à la racine du dépôt : TypeScript ou GDScript, ni test, ni table de test, ni
- *  cible générée, ni cible de design (`cibles/` de l'hôte Godot ou d'un projet, #4411 : des maquettes qui écrivent leurs gestes
+/** Les fichiers de code des hôtes, relatifs à la racine du dépôt : TypeScript, ni test, ni table de test, ni
+ *  cible générée, ni cible de design (`cibles/` du commun ou d'un projet, #4411 : des maquettes qui écrivent leurs gestes
  *  en donnée, pas du code d'hôte). La recette JavaScript pilote l'hôte de l'extérieur : elle nomme les gestes
  *  précis dont elle vérifie le parcours. */
 const fichiersDesHotes = (dossiers = DOSSIERS): string[] =>
-  dossiers.flatMap((d) => listerArbre(fileURLToPath(new URL(d, RACINE)), { filtre: (f) => (/\.tsx?$/.test(f) || estGdscript(f)) && !estFichierVitest(f) && !estKitDeTest(f), porte: porteDeTousLesProjets }).map((f) => `${d}/${f}`).filter((f) => !estCiblePure(f, GENERATORS)))
+  dossiers.flatMap((d) => listerArbre(fileURLToPath(new URL(d, RACINE)), { filtre: (f) => /\.tsx?$/.test(f) && !estFichierVitest(f) && !estKitDeTest(f), porte: porteDeTousLesProjets }).map((f) => `${d}/${f}`).filter((f) => !estCiblePure(f, GENERATORS)))
     .filter((f) => !/^(?:hotes\/godot|projets\/[^/]+)\/cibles\//.test(f));
 
 /** Un id d'une chaîne, et s'il suit un `@` : la fenêtre d'un id de geste (`'<verbe>@<clé>#axe'`). */
@@ -73,9 +67,6 @@ function idsDesChaines(code: string): IdDeChaine[] {
   }
   return ids;
 }
-
-/** Les ids des chaînes d'un script GDScript (`lexemesGdscript`), chacun avec sa ligne. */
-const idsDesChainesGdscript = (code: string): IdDeChaine[] => lexemesGdscript(code).chaines.flatMap(({ texte, ligne }) => idsDe(texte, ligne));
 
 const VERBES_DE_LA_PARTIE = new Set(Object.keys(VERBES));
 const CLES: ReadonlySet<string> = new Set(CLES_DE_FENETRE);
@@ -110,18 +101,6 @@ function gestesDuBrouillonNommes(fichiers: readonly FichierSource[]): string[] {
     };
     sourceFile.forEachChild(visiter);
   }
-  for (const { rel, text } of fichiers.filter(({ rel, text }) => estGdscript(rel) && /\bgeste\b/.test(text))) {
-    const { code } = lexemesGdscript(text);
-    const champs = code.matchAll(/([{,]\s*)(?:(['"])( {5})\2\s*:|geste\s*[:=])\s*(?:\(\s*)*[&r]?('''|"""|'|")( +)\4/g);
-    for (const champ of champs) {
-      const [accord, prefixe, guillemetDeCle, cleMasquee, guillemet, valeurMasquee] = champ;
-      if (cleMasquee && !text.startsWith('geste', champ.index + prefixe.length + guillemetDeCle.length)) continue;
-      const fin = champ.index + accord.length - guillemet.length;
-      const debut = fin - valeurMasquee.length;
-      const nom = text.slice(debut, fin);
-      if (noms.has(nom)) sites.push(`${rel}:${text.slice(0, debut).split('\n').length} ${nom}`);
-    }
-  }
   return sites;
 }
 
@@ -147,7 +126,6 @@ describe('l’hôte ne nomme aucun verbe ni aucune fenêtre en dur', () => {
     expect(nommes(idsDesChaines(code)), 'le verbe littéral, le verbe en segment, la fenêtre après le `@`, littérale et en gabarit').toEqual([
       { mot: verbe, ligne: 1 }, { mot: verbe, ligne: 2 }, { mot: verbe, ligne: 3 }, { mot: cle, ligne: 3 }, { mot: cle, ligne: 4 },
     ]);
-    expect(nommes(idsDesChainesGdscript(`# "${autre}"\nvar x := "${verbe}"\nvar y := "${cle}"\nvar z := "le ${autre} du jour"`))).toEqual([{ mot: verbe, ligne: 2 }]);
   });
 
   it('témoin : un hôte dont la ligne ouvre le noyau hors de sa porte est hors de portée ; un projet sans cette ouverture et un hôte y sont', () => {
@@ -159,10 +137,9 @@ describe('l’hôte ne nomme aucun verbe ni aucune fenêtre en dur', () => {
     const fichiers = fichiersDesHotes();
     for (const d of DOSSIERS) expect(fichiers.some((f) => f.startsWith(`${d}/`)), `témoin : la garde lit ${d}`).toBe(true);
     expect(DOSSIERS, 'témoin : la garde lit le module commun et l’hôte texte').toEqual(expect.arrayContaining(['src/hote', 'hotes/texte']));
-    expect(fichiers.some(estGdscript), 'témoin : la garde lit les scripts de l’hôte Godot').toBe(true);
     const trouves = fichiers.flatMap((f) => {
       const code = readFileSync(new URL(f, RACINE), 'utf8');
-      return nommes(estGdscript(f) ? idsDesChainesGdscript(code) : idsDesChaines(code)).map(({ mot, ligne }) => `${f}:${ligne} ${mot}`);
+      return nommes(idsDesChaines(code)).map(({ mot, ligne }) => `${f}:${ligne} ${mot}`);
     });
     expect(trouves, 'un verbe ou une fenêtre nommé en dur : le lire du noyau (`VERBES`, `fenetreDuJeu`)').toEqual([]);
   });
@@ -184,22 +161,8 @@ describe('l’hôte ne nomme aucun verbe ni aucune fenêtre en dur', () => {
       "const bouton = { geste: 'heros' };",
       `// { geste: '${nom}', args: [] }`,
     ].join('\n');
-    const script = 'hotes/godot/fixture.gd';
-    const gd = [
-      `var f = {"creation": {"geste": "${nom}", "args": []}}`,
-      `var g = {geste = &"${nom}", args = []}`,
-      `var h = {"autre": "${nom}"}`,
-      `# {"geste": "${nom}"}`,
-    ].join('\n');
-    expect(gestesDuBrouillonNommes([{ rel, text }, { rel: script, text: gd }])).toEqual([
-      `${rel}:1 ${nom}`, `${rel}:2 ${nom}`, `${rel}:3 ${nom}`, `${script}:1 ${nom}`, `${script}:2 ${nom}`,
+    expect(gestesDuBrouillonNommes([{ rel, text }])).toEqual([
+      `${rel}:1 ${nom}`, `${rel}:2 ${nom}`, `${rel}:3 ${nom}`,
     ]);
-  });
-
-  it('aucun script GDScript ne calcule une règle : ni hasard, ni chemin, ni arithmétique, ordre ou mesure hors de la mise en page', () => {
-    const scripts = fichiersDesHotes().filter(estGdscript).map((f) => ({ f, src: readFileSync(new URL(f, RACINE), 'utf8') }));
-    expect(scripts.filter(({ src }) => estMiseEnPage(src)).map(({ f }) => f), 'un seul module de mise en page').toHaveLength(1);
-    const trouves = scripts.flatMap(({ f, src }) => calculsDeRegle(src).map(({ famille, ligne, extrait }) => `${f}:${ligne} ${famille} ${extrait}`));
-    expect(trouves, 'une règle calculée par l’hôte : la lire de la vue du noyau ; une mise en page : dans le module de mise en page').toEqual([]);
   });
 });

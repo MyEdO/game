@@ -1,12 +1,10 @@
 // LE NAVIGATEUR ÉPINGLÉ DES OUTILS WEB (#4903 L6) : le build de Chromium que Playwright installe (`EPINGLE`), seul
-// navigateur des images comparées au pixel (étalons des planches, maquettes, recette d'images du roguelite) et des
+// navigateur des images comparées au pixel (maquettes, recette d'images du roguelite) et des
 // recettes des pages web. `lancerLeNavigateurEpingle` le lance et refuse tout autre build (`refusDuNavigateur`) ;
 // `lancerSousLesPolices` le lance sous les polices de `polices.conf`, `pageServie` y ouvre la page construite d'un
 // projet servie par interception, `polices` attend ses polices, et `jouerLaRecette` joue la recette, dont chaque page
 // ouverte laisse son signalement à l'échec.
 // Installation : `PLAYWRIGHT_BROWSERS_PATH=<dossier> npx -y playwright@<EPINGLE.playwright> install chromium`.
-// `scripts/recette/lib.mjs` pilote encore l'export Web Godot par CDP, sans Playwright (#5016) ; ses étalons passent le
-// même refus (`hotes/godot/etalons.mjs`).
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -45,8 +43,7 @@ export async function lancerLeNavigateurEpingle(options = {}) {
   return navigateur
 }
 
-/** Le navigateur épinglé d'une recette de page (`lancerLeNavigateurEpingle`, ses `options` de `chromium.launch`, dont
- *  les arguments du WebGL logiciel, `WEBGL_LOGICIEL` de `hotes/godot/servir.mjs`), celui de sa référence d'images, sous
+/** Le navigateur épinglé d'une recette de page (`lancerLeNavigateurEpingle`, ses `options` de `chromium.launch`), celui de sa référence d'images, sous
  *  les polices système et le rendu de texte de `polices.conf`, ceux de tout poste. */
 export const lancerSousLesPolices = (options = {}) =>
   lancerLeNavigateurEpingle({ ...options, env: { ...process.env, FONTCONFIG_FILE: fileURLToPath(new URL('./polices.conf', import.meta.url)) } })

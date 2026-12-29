@@ -3,7 +3,7 @@
  * « par identité » qui n'altèrent pas une caractéristique mais ouvrent un droit :
  *  - `freeReroll` : une relance gratuite, d'un Test des seules `competencesDeRelance` s'il y en a, après un échec
  *    seulement si `relanceSurEchecSeulement` (LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101), consommée au point de
- *    relance des flux de jet (`rollFlowFactory`) sauf `regimeDeRelance.cadence` (HEPG 09 l.158) ;
+ *    relance des flux de jet (`noyau/fluxDeJet`) sauf `regimeDeRelance.cadence` (HEPG 09 l.158) ;
  *  - `ignoreStatePenalties` : « ne subit aucune pénalité causée par les États »
  *    (Endurance de l'anachorète, LDB 42) ;
  *  - `mortSuspendue` : op `deathWard`, lu par les sources des morts sans nouveaux Dégâts (`inDeathCondition`,

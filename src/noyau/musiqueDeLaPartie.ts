@@ -13,12 +13,11 @@ import { isIndoor, type Scene } from './monde/scene';
  * scène la choisit (`scene.music.combat` en combat, `scene.music.ambient` hors combat : l'id d'une musique du registre,
  * ou `null` pour le silence), sinon le moment : le combat, un intérieur (`ambiance.isIndoor`) ou l'exploration ; `null`
  * au silence.
- * @contrat Musique
  */
 export interface MusiqueDeLaPartie {
   /** la sélection par sa clé (`def:<id>` ou `ctx:<contexte>`), qui ne change qu'avec elle. */
   cle: string;
-  /** ses pistes, chacune un son (`SonDEffet`, section « Effets »). */
+  /** ses pistes, chacune un son (`SonDEffet`). */
   pistes: SonDEffet[];
 }
 

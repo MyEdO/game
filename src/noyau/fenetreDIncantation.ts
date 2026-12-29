@@ -9,7 +9,7 @@
  */
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import type { FermeturesDuJet } from './rollFlowFactory';
+import type { FermeturesDuJet } from './fluxDeJet/fermetures';
 import { REGLAGE_DE_L_AXE, type ReglageDu } from './reglagesDuJet';
 import type {
   IdDeCapDePoussee,
@@ -45,7 +45,7 @@ import { castOvercastAxes, effectiveSpellOf, optionsEnTrop } from './combat/suri
 import { contreSortAttendu } from './combat/contreSort';
 import { libelleDuLancement, previewCast } from './combat/apercu';
 import { ancreDeLaZdE, choixDuLancement } from '../engine/spellRange';
-import { domaineDuLancement } from '../engine/grimoire';
+import { aUnNi, domaineDuLancement } from '../engine/grimoire';
 import { chanceDeSurmenage, surmenageEncouru } from '../engine/surmenage';
 import { libelleDuReglage } from './libelles';
 import { gesteDuReglage, type ChoixNomme, type SelectionNommee } from './reglages';
@@ -361,7 +361,7 @@ function libelleDeLOption(o: OptionDuLancement, option: string, prix: Parameters
 
 /** Le NI que `lanceur` opposera au lancement de `sort`, grimoire compris (`castingNumberOf`) ; `null` pour une Prière ou sans NI chiffré. LDB 46 l.24 */
 export function niDuSortPour(s: EtatDIncantation, lanceur: Combatant, sort: SpellData, cat: Catalogue = catalogueDu(s)): number | null {
-  if (castInfoIsPrayer(sort) || sort.cn == null) return null;
+  if (castInfoIsPrayer(sort) || !aUnNi(sort, cat)) return null;
   const effectif = effectiveSpellOf({ spellId: sort.id, ...poseDuSupport({ ...s, catalogue: cat }, lanceur, sort, undefined) }, lanceur, cat) ?? sort;
   return castingNumberOf(effectif, magieDuLieu(s, lanceur), [], lanceur, cat) ?? null;
 }

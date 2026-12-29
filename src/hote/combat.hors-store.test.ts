@@ -168,7 +168,7 @@ describe('MyEdO/game#5786 — deux camps d’entités personnage sans héros, ch
   poserLeDataset('planDeBestiaire', (livre) => [...livre,
     { id: CLE_DE_RACE, type: 'planDeBestiaire', label: 'Espèce de la fixture', omis: 'fixture', localisations: 'humanoide', source }]);
   poserLeDataset('species', (livre) => [...livre, {
-    id: ESPECE, type: 'species', label: 'Espèce de la fixture', refChar: CLE_DE_RACE, refCareer: COLONNE, movement: 4,
+    id: ESPECE, type: 'species', label: 'Espèce de la fixture', refChar: { id: CLE_DE_RACE }, refCareer: { id: COLONNE }, movement: 4,
     fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: CHAR, skills: [], talents: [], source, grantGroups: [],
   }]);
   poserLeDataset('careers', (livre) => [...livre, { id: CARRIERE, type: 'careers', label: 'Carrière de la fixture', class: { id: 'citadins' }, source }]);
@@ -366,7 +366,7 @@ describe('MyEdO/game#5794 — l’issue rend l’état de chaque combattant de l
   poserLeDataset('planDeBestiaire', (livre) => [...livre,
     { id: CLE_DE_RACE, type: 'planDeBestiaire', label: 'Espèce de la fixture', omis: 'fixture', localisations: 'humanoide', source }]);
   poserLeDataset('species', (livre) => [...livre, {
-    id: ESPECE, type: 'species', label: 'Espèce de la fixture', refChar: CLE_DE_RACE, refCareer: COLONNE, movement: 4,
+    id: ESPECE, type: 'species', label: 'Espèce de la fixture', refChar: { id: CLE_DE_RACE }, refCareer: { id: COLONNE }, movement: 4,
     fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: CHAR, skills: [], talents: [], source, grantGroups: [],
   }]);
   poserLeDataset('creatures', (livre) => [...livre, {
@@ -393,7 +393,7 @@ describe('MyEdO/game#5794 — l’issue rend l’état de chaque combattant de l
 describe('bilanDesCombats', () => {
   it('compte les issues, et par camp les engagés, ceux hors de combat vivants et les morts, sommés sur les combats (#6546)', () => {
     const issueDe = (issue: IssueDuCombat['issue'], combattants: Combatant[]): IssueDuCombat =>
-      ({ issue, bilan: [], pas: [], groupe: [], auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants, journal: [] });
+      ({ issue, bilan: [], pas: [], groupe: [], auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants, journal: [], faits: [] });
     const debout = (kind: Combatant['kind']) => combattantDeTest({ kind });
     const mort = (kind: Combatant['kind']) => combattantDeTest({ kind, dead: true });
     const sorti = (kind: Combatant['kind']) => combattantDeTest({ kind, outOfRencontre: true });

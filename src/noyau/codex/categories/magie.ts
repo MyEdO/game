@@ -383,7 +383,7 @@ export const CATEGORIES_MAGIE = {
     build: (bibliotheque, cat) => collectionDuCatalogue('spells', cat).map((s) => depuisEnveloppe(s, {
       sub: join(s.ecole, s.subType),
       meta: facts(
-        fact('NI', withReduced(s.cn ?? s.ritual?.cnFrom, s.ritual?.reduced?.cn)),
+        fact('NI', s.parts ? s.parts.map((p) => `${p.cn} (${refLabelAuCatalogue('domains', p, undefined, cat)})`).join(', ') : withReduced(s.cn ?? s.ritual?.cnFrom, s.ritual?.reduced?.cn)),
         fact(tr('codex.fiche.vents'), s.ventsDeMagie?.map((id) => refLabelAuCatalogue('domains', { id }, undefined, cat)).join(', ')),
         fact(tr('codex.fiche.pxDApprentissage'), withReduced(s.ritual?.xp, s.ritual?.reduced?.xp)),
         fact(tr('codex.fiche.portee'), s.range ? formatSpellRange(s.range) : null),

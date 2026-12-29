@@ -4,9 +4,22 @@
  *  « Annuler les changements » rend celle d'avant les réglages ; la sélection et ses gestes ; chaque geste de l'atelier à
  *  sa seule place. MyEdO/game#7507 */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { personnageDuProfil, profilsDuBestiaire, valeurDuPersonnage } from '../atelier';
+import { personnageDuProfil, profilsDuBestiaire } from '../atelier';
 import { chargerLePnjEnCours, CLE_DU_PNJ_EN_COURS, CLE_DU_STOCKAGE, ecrireLeDocument, lireLeDocument, rencontreNeuve, type PnjGarde } from '../mesPnj';
-import { choisir, garder, gardes, garderEnTroupe, ouvrir, page, pageSansPersonnage, presser, recharger, ongletOuvert } from './page.testkit';
+import {
+  choisir,
+  cocher,
+  galerie as lignes,
+  garder,
+  gardes,
+  garderEnTroupe,
+  ouvrir,
+  page,
+  pageSansPersonnage,
+  presser,
+  recharger,
+  ongletOuvert,
+} from './page.testkit';
 
 const profils = profilsDuBestiaire();
 const HORS = `${profils[0].id}-hors-du-bestiaire`;
@@ -15,8 +28,7 @@ beforeEach(() => localStorage.clear());
 /** `n` personnages gardés, nommés « Tenu <rang> ». */
 const tenus = (n: number): PnjGarde[] => Array.from({ length: n }, (_, k) => ({ entite: { ...personnageDuProfil(profils[k].id, `tenu-${k}`), label: `Tenu ${k}` } }));
 const $ = (racine: HTMLElement, sel: string) => racine.querySelector<HTMLElement>(sel);
-const lignes = (racine: HTMLElement) => [...racine.querySelectorAll<HTMLElement>('.mes-personnages [data-primitive="ligneDeListe"]')];
-const nomDeLaFiche = (racine: HTMLElement) => $(racine, '.atelier-droite .fiche [data-primitive="nom"]')?.textContent;
+const nomDeLaFiche = (racine: HTMLElement) => $(racine, '.gs-fiche header h1')?.textContent;
 const champNom = (racine: HTMLElement) => $(racine, '[data-a="nom"]') as HTMLInputElement;
 /** Les gestes que porte `zone` : ses boutons et ses champs, la création par sa sorte, une liste à choisir par la sienne. */
 const gestes = (zone: Element) => new Set([
@@ -27,16 +39,15 @@ const gestes = (zone: Element) => new Set([
 describe('l’ouverture', () => {
   it('sans personnage : de quoi en créer un et une consigne, aucune fiche, rien au document', () => {
     const racine = pageSansPersonnage();
-    expect([$(racine, '.atelier-droite .fiche'), lignes(racine).length, chargerLePnjEnCours().pnj, gardes()]).toEqual([null, 0, undefined, []]);
+    expect([$(racine, '.gs-fiche'), lignes(racine).length, chargerLePnjEnCours().pnj, gardes()]).toEqual([null, 0, undefined, []]);
     expect($(racine, '[data-attrs*="quelPnj"]')).not.toBeNull();
-    expect($(racine, '.mes-personnages')!.textContent).toContain('navigateur');
+    expect($(racine, '.gs-galerie')!.textContent).toContain('navigateur');
     expect($(racine, '[data-a="modifier"], [data-a="garder"], [data-a="choisirPlusieurs"]')).toBeNull();
   });
 
   it('des personnages gardés et rien d’ouvert au dernier passage : leurs lignes, aucune fiche', () => {
     const racine = pageSansPersonnage(ecrireLeDocument(tenus(2), []));
-    expect([lignes(racine).length, $(racine, '[aria-current]'), $(racine, '.atelier-droite .fiche')]).toEqual([2, null, null]);
-    expect(lignes(racine)[1].querySelector('em')!.textContent).toBe(Math.round(valeurDuPersonnage(tenus(2)[1].entite)!).toLocaleString('fr-FR'));
+    expect([lignes(racine).length, $(racine, '[aria-current]'), $(racine, '.gs-fiche')]).toEqual([2, null, null]);
   });
 
   it('un PNJ en cours laissé sous l’id d’un gardé qui n’est pas lui prend un id libre : le gardé reste', () => {
@@ -53,26 +64,25 @@ describe('l’ouverture', () => {
 });
 
 describe('le thème', () => {
-  it('clair d’office ; le choix s’applique aussitôt et revient au rechargement', () => {
+  it('Vieux Monde d’office ; le choix s’applique aussitôt et revient au rechargement', () => {
     const racine = pageSansPersonnage();
     const pose = () => document.documentElement.dataset.themeDuKit;
-    expect(pose()).toBe('clair');
-    const menu = () => $(racine, '.menu-de-gestes:has([data-a="theme"])') as HTMLDetailsElement;
-    menu().open = true;
+    expect(pose()).toBe('empire');
     presser(racine, 'theme', 'sombre');
     expect(pose()).toBe('sombre');
-    expect(menu().open, 'un pas laisse le menu ouvert').toBe(true);
+    expect($(racine, '[role="dialog"] [data-a="theme"][data-k="clair"]'), 'un pas laisse le dialogue ouvert').not.toBeNull();
     const relue = recharger();
-    expect([pose(), ...[...relue.querySelectorAll<HTMLElement>('[data-a="theme"]')].map((b) => b.dataset.k)]).toEqual(['sombre', 'clair', 'nuit']);
+    presser(relue, 'fichiersEtTheme');
+    expect([pose(), ...[...relue.querySelectorAll<HTMLElement>('[data-a="theme"][aria-pressed="true"]')].map((b) => b.dataset.k)]).toEqual(['sombre', 'sombre']);
   });
 });
 
 describe('neuf, puis gardé', () => {
-  it('un neuf se lit en tête de la liste, « pas encore gardé », revient au rechargement et cède la place au suivant', () => {
+  it('un neuf se lit en tête de la liste, « Pas encore gardé », revient au rechargement et cède la place au suivant', () => {
     let racine = pageSansPersonnage(ecrireLeDocument(tenus(1), []));
     presser(racine, 'auHasard');
     const nom = nomDeLaFiche(racine)!;
-    expect([lignes(racine)[0].textContent!.includes(nom), lignes(racine)[0].textContent!.includes('pas encore gardé'), gardes().length]).toEqual([true, true, 1]);
+    expect([lignes(racine)[0].textContent!.includes(nom), lignes(racine)[0].textContent!.includes('Pas encore gardé'), gardes().length]).toEqual([true, true, 1]);
     racine = recharger();
     expect([nomDeLaFiche(racine), !!$(racine, '[data-a="unAutre"]'), gardes().length]).toEqual([nom, true, 1]);
     ouvrir(racine);
@@ -84,11 +94,12 @@ describe('neuf, puis gardé', () => {
     ouvrir(racine, 1);
     choisir(racine, 'nom', 'Réglé');
     choisir(racine, 'notes', 'Note');
-    presser(racine, 'longueur', 'phrase');
+    cocher(racine, 'bourseDansLEncadre', true);
     expect($(racine, '#toast')!.textContent).toBe('');
-    expect(gardes().map((p) => [p.entite.label, p.notes, p.descriptions?.longueur])).toEqual([['Tenu 0', undefined, undefined], ['Réglé', 'Note', 'phrase']]);
+    expect(gardes().map((p) => [p.entite.label, p.notes, p.bourseDansLEncadre])).toEqual([['Tenu 0', undefined, undefined], ['Réglé', 'Note', true]]);
     racine = recharger();
-    expect([nomDeLaFiche(racine), $(racine, '[aria-current="true"]')!.dataset.i, $(racine, '[data-a="garder"]')]).toEqual(['Réglé', '1', null]);
+    expect([nomDeLaFiche(racine), $(racine, '[data-a="garder"]')]).toEqual(['Réglé', null]);
+    expect(lignes(racine).map((l) => l.getAttribute('aria-current'))).toEqual([null, 'true']);
   });
 
   it('un réglage fautif montre ses fautes, et le document garde la dernière version admise, qui revient au rechargement', () => {
@@ -96,7 +107,7 @@ describe('neuf, puis gardé', () => {
     ouvrir(racine);
     choisir(racine, 'nom', 'Admis');
     choisir(racine, 'profil', HORS);
-    expect(racine.querySelectorAll('.atelier-droite .fiche .fautes li').length).toBeGreaterThan(0);
+    expect(racine.querySelectorAll('.gs-personnages .fautes li').length).toBeGreaterThan(0);
     expect($(racine, '#toast')!.textContent).toContain('Réglage non enregistré');
     expect(gardes()).toEqual([{ entite: { ...tenus(1)[0].entite, label: 'Admis' } }]);
     racine = recharger();
@@ -105,18 +116,18 @@ describe('neuf, puis gardé', () => {
 
   it('« Annuler les changements » : fermé tant que rien n’a changé, il rend le personnage d’avant les réglages', () => {
     const racine = pageSansPersonnage(ecrireLeDocument(tenus(1), []));
-    const annuler = () => $(racine, '[data-a="annulerLesChangements"]') as HTMLButtonElement;
+    const annuler = () => $(racine, '[data-a="annulerLesChangements"]');
     const avant = gardes();
     ouvrir(racine);
     presser(racine, 'modifier');
-    expect(annuler().disabled).toBe(true);
+    expect(annuler()).toBeNull();
     champNom(racine).value = 'Changé';
     champNom(racine).dispatchEvent(new Event('change', { bubbles: true }));
-    expect([annuler().disabled, $(racine, '.zone-tete .nom-propre')!.textContent, gardes()[0].entite.label]).toEqual([false, 'Modifier Changé', 'Changé']);
+    expect([!!annuler(), $(racine, '.en-reglage h1')!.textContent, gardes()[0].entite.label]).toEqual([true, 'Changé', 'Changé']);
     presser(racine, 'onglet', 'origine');
     presser(racine, 'mode', 'heros');
-    annuler().click();
-    expect([gardes(), nomDeLaFiche(racine), annuler().disabled]).toEqual([avant, 'Tenu 0', true]);
+    annuler()!.click();
+    expect([gardes(), $(racine, '.en-reglage h1')!.textContent, annuler()]).toEqual([avant, 'Tenu 0', null]);
   });
 
   it('un import laisse ouvert le personnage de même id : un réglage suivant le change seul', async () => {
@@ -155,12 +166,12 @@ describe('« Retour » du navigateur (MyEdO/game#7800)', () => {
 
   it('quitte les réglages, puis les rencontres, sans quitter la page', async () => {
     const racine = pageSansPersonnage(ecrireLeDocument(tenus(2), [rencontreNeuve('Duel')]));
-    const chezLesPersonnages = () => !!$(racine, '.mes-personnages');
+    const chezLesPersonnages = () => !$(racine, '.vue')!.hidden;
     ouvrir(racine);
     presser(racine, 'lieu', 'rencontres');
     expect(chezLesPersonnages()).toBe(false);
     await retour();
-    expect([chezLesPersonnages(), nomDeLaFiche(racine)]).toEqual([true, 'Tenu 0']);
+    expect([chezLesPersonnages(), lignes(racine).length]).toEqual([true, 2]);
     presser(racine, 'modifier');
     expect(ongletOuvert(racine)).toBe('identite');
     await retour();
@@ -180,21 +191,26 @@ describe('« Retour » du navigateur (MyEdO/game#7800)', () => {
 });
 
 describe('la liste et sa sélection', () => {
-  it('se parcourt au clavier : Entrée ouvre la ligne', () => {
+  it('chacun s’y tient debout, sa figurine à lui, et s’ouvre d’un clic', () => {
     const racine = pageSansPersonnage(ecrireLeDocument(tenus(2), []));
-    const ligne = lignes(racine)[1];
-    expect([ligne.getAttribute('role'), ligne.tabIndex]).toEqual(['button', 0]);
-    ligne.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-    expect(nomDeLaFiche(racine)).toBe('Tenu 1');
+    expect(lignes(racine).map((l) => l.querySelectorAll('.gs-pied svg.figurine').length)).toEqual([1, 1]);
+    lignes(racine)[1].click();
+    expect([nomDeLaFiche(racine), racine.querySelectorAll('.gs-fiche .gs-pied svg.figurine').length]).toEqual(['Tenu 1', 1]);
   });
 
-  it('se filtre et se trie à partir de huit personnages', () => {
-    const filtre = (n: number) => [...gestes(pageSansPersonnage(ecrireLeDocument(tenus(n), [])))].filter((a) => a === 'recherche' || a === 'tri');
-    expect([filtre(7), filtre(8)]).toEqual([[], ['recherche', 'tri']]);
-    const document_ = ecrireLeDocument(tenus(8).reverse(), []);
-    const racine = pageSansPersonnage(document_);
-    presser(racine, 'tri', 'nom');
-    expect(lignes(racine).map((l) => l.dataset.i)).toEqual(['7', '6', '5', '4', '3', '2', '1', '0']);
+  it('un choix se prend et se rend d’un clic', () => {
+    const racine = pageSansPersonnage(ecrireLeDocument(tenus(2), []));
+    presser(racine, 'choisirPlusieurs');
+    const choisis = () => lignes(racine).map((l) => l.getAttribute('aria-pressed'));
+    lignes(racine)[1].click();
+    expect(choisis()).toEqual(['false', 'true']);
+    lignes(racine)[1].click();
+    expect(choisis()).toEqual(['false', 'false']);
+  });
+
+  it('se filtre à partir de huit personnages', () => {
+    const filtre = (n: number) => !!$(pageSansPersonnage(ecrireLeDocument(tenus(n), [])), '[data-a="recherche"]');
+    expect([filtre(7), filtre(8)]).toEqual([false, true]);
   });
 
   it('la recherche passe les mots de liaison et l’ordre des mots (MyEdO/game#7800)', () => {
@@ -206,7 +222,7 @@ describe('la liste et sa sélection', () => {
     expect(lignes(racine).map((l) => l.dataset.i)).toEqual(['0']);
   });
 
-  it('« Choisir » montre les cases ; imprimer, exporter et supprimer ne touchent que les choisis', async () => {
+  it('« Choisir plusieurs » : imprimer, exporter et supprimer ne touchent que les choisis', async () => {
     const racine = pageSansPersonnage(ecrireLeDocument(tenus(3), [rencontreNeuve('Duel')]));
     vi.stubGlobal('print', () => dispatchEvent(new Event('beforeprint')));
     let exporte: Promise<string> | undefined;
@@ -215,9 +231,9 @@ describe('la liste et sa sélection', () => {
     try {
       expect($(racine, '[data-a="choisir"]')).toBeNull();
       presser(racine, 'choisirPlusieurs');
-      expect(($(racine, '[data-a="exporterLaSelection"]') as HTMLButtonElement).disabled).toBe(true);
+      expect($(racine, '[data-a="exporterLaSelection"]'), 'fermé tant que rien n’est choisi').toBeNull();
       for (const i of [0, 2]) $(racine, `[data-a="choisir"][data-i="${i}"]`)!.click();
-      expect($(racine, '.compte-de-la-selection')!.textContent).toBe('2 choisis');
+      expect($(racine, '.gs-gardes > footer > p')!.textContent).toBe('2 choisis');
       presser(racine, 'imprimerLaSelection');
       expect(racine.querySelectorAll('.impression article')).toHaveLength(2);
       presser(racine, 'exporterLaSelection');
@@ -248,29 +264,32 @@ describe('la liste et sa sélection', () => {
 });
 
 describe('chaque geste à sa seule place', () => {
-  it('l’en-tête, la liste, la fiche neuve ou gardée, ses options et les réglages se partagent les gestes sans doublon', () => {
+  it('tous, la fiche neuve ou gardée, ses réglages et les deux dialogues se partagent les gestes sans doublon', () => {
     const racine = page();
     presser(racine, 'auHasard');
     const zone = (sel: string) => [...gestes($(racine, sel)!)];
-    expect(zone('.zone-gestes')).toEqual(['liste', 'garder', 'unAutre', 'modifier', 'imprimer', 'copierTexte', 'copierMarkdown', 'copierPourWord', 'troupe']);
-    garder(racine);
-    presser(racine, 'terminer');
-    const zones = {
-      tete: zone('.barre-d-outils'), fichiers: zone('.fichiers'), liste: zone('.atelier-gauche .zone-corps'), fiche: zone('.zone-gestes'), options: zone('.options-de-la-fiche'),
+    const dialogue = (a: string) => {
+      presser(racine, a);
+      const portes = zone('[role="dialog"]').filter((x) => x !== 'fermerDialogue');
+      presser(racine, 'fermerDialogue');
+      return portes;
     };
-    expect(zones).toEqual({
-      tete: ['lieu', 'importerFichier', 'exporterTout', 'convertirFichier', 'theme'],
-      fichiers: ['importer', 'convertir'],
-      liste: ['auHasard', 'creer pnj', 'creer pj', 'partirDeRien', 'choisirPlusieurs', 'ouvrir', 'quelPnj'],
-      fiche: ['liste', 'modifier', 'dansUneRencontre', 'imprimer', 'copierTexte', 'copierMarkdown', 'copierPourWord', 'troupe', 'supprimer'],
-      options: ['apparenceDansLEncadre', 'notesDansLEncadre', 'bourseDansLEncadre', 'descriptionDe', 'longueur'],
-    });
-    const vus: string[] = Object.values(zones).flat();
+    expect(new Set(zone('.gs-fiche'))).toEqual(new Set(['liste', 'modifier', 'unAutre', 'troupe', 'sortirLaFiche', 'garder']));
+    garder(racine);
+    const fiche = zone('.gs-fiche');
+    const sortie = dialogue('sortirLaFiche');
+    presser(racine, 'liste');
+    const [liste, fichiers] = [zone('.gs-tous'), dialogue('fichiersEtTheme')];
+    expect(new Set(liste)).toEqual(new Set(['lieu', 'fichiersEtTheme', 'quelPnj', 'creer pnj', 'creer pj', 'partirDeRien', 'auHasard', 'choisirPlusieurs', 'ouvrir']));
+    expect(fichiers).toEqual(['importerFichier', 'exporterTout', 'theme']);
+    expect(new Set(fiche)).toEqual(new Set(['liste', 'supprimer', 'modifier', 'troupe', 'sortirLaFiche', 'dansUneRencontre']));
+    expect(sortie).toEqual(['imprimer', 'copier', 'exporterPourFoundry', 'bourseDansLEncadre', 'descriptionDe', 'longueur']);
+    const vus = [...liste, ...fichiers, ...fiche, ...sortie];
     presser(racine, 'modifier');
     presser(racine, 'mode', 'heros');
     for (const k of ['identite', 'caracteristiques', 'talents', 'equipement', 'magie', 'origine']) {
       presser(racine, 'onglet', k);
-      vus.push(...zone('.atelier-gauche .zone-corps'));
+      vus.push(...zone('.gs-saisie .gs-corps'));
     }
     expect(vus.filter((a, i) => vus.indexOf(a) !== i)).toEqual([]);
     expect(vus).toEqual(expect.arrayContaining(['creer reprise', 'mode', 'espece', 'carriere', 'niveau', 'retirer', 'nom', 'sexe', 'augmCar', 'augmComp', 'rangTalent', 'ajouterPossession', 'bourse', 'domaine']));

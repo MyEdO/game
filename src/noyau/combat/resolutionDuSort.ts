@@ -70,7 +70,9 @@ import { spellIsOffensive } from '../../engine/polariteDesOps';
 import { surprendreParLInvisible } from './arme';
 import { leverParLaTrahison } from './coup';
 import { magieDuLieu } from '../magieDuLieu';
+import { garanti } from '../../lib/garanti';
 import {
+  autrePart,
   castRefused,
   ciblesDesignables,
   domaineDe,
@@ -84,7 +86,7 @@ import {
 } from './incantation';
 import { combatConditionCtx, projectileFrappe } from './flowEval';
 import { markAttacked } from '../../engine/engagement';
-import { auDomaineDuLancement, domaineDuLancement } from '../../engine/grimoire';
+import { auDomaineDuLancement, domaineDuLancement, partsDuSort } from '../../engine/grimoire';
 import { type EntreeDuJournal, entreeDEtapeDuSort, entreeDeSansObjet } from '../../engine/journal';
 import { groupesPris, optionsDuLancement } from '../../engine/optionsDuLancement';
 import { effectivelyHostile } from '../../engine/relations';
@@ -190,6 +192,9 @@ export function applyCast(
   cloreLeLancement(l, suitesAvant);
 }
 
+/** Ce dont le plus fort de deux lanceurs donne la Durée d'un Sort uni. VDM 15 l.411 */
+const BONUS_DE_DUREE = { bonusOf: 'force-mentale' } as const;
+
 /** Ouvre le lancement : il consomme l'Action gratuite, la réserve de Focalisation et la surprise, puis arrête ses cibles, son DR et sa
  *  portée. */
 function ouvrirLeLancement(
@@ -219,7 +224,10 @@ function ouvrirLeLancement(
   const contrecoups = contrecoupsDuSort(caster, spell, 'incantation', cat); // avant que la réserve ne se vide
   // La réserve est consommée au lancement, avant toute touche ; celle d'un Rituel finit avec lui. LDB 46 l.132 ; VDM 02 l.133 ; CRB 070 l.59
   if (rituel || lancerVideLaReserve(caster, spell, magieDuLieu(get(), caster), cat)) caster.focus = undefined;
-  const targets = ciblesDuSort({ get, caster, spell, ciblesDuLancer, jete, pose });
+  const uni = partsDuSort(spell, cat).length > 0;
+  const autre = autrePart(get(), caster, spell, cat);
+  const targets = uni && !autre ? [] : ciblesDuSort({ get, caster, spell, ciblesDuLancer, jete, pose });
+  const parLaDuree = autre && valeurSansTirage(BONUS_DE_DUREE, autre, cat) > valeurSansTirage(BONUS_DE_DUREE, caster, cat) ? autre : caster; // VDM 15 l.411
   const [ancre] = targets;
   const contactDe = (t: Combatant): ContactDuSort | undefined => reglages.contacts?.[t.id];
   const possibles = new Map(targets.map((t) => [t.id, objetsQueViseLeSort(get(), caster, t, spell, { issue: issueDeMarge(jete.sl), drDIncantation: jete.sl, drDOption })]));
@@ -260,7 +268,7 @@ function ouvrirLeLancement(
   const lignes: EntreeDuJournal[] = [...resistance.lignes, ...(entree ? [entree] : [])];
   const aire = aireDuSort(get, caster, spell, pose?.centre ?? centreDirect, zoneSteps);
   const sourceSpell = sourceDuSort(get(), spell, caster, zoneSteps, cat);
-  const dureeAllongee = () => dureeDuLancer(get, caster, spell, res.sl, Math.max(1, reglages.durationMult ?? 1), Math.max(0, reglages.durationBonusRounds ?? 0));
+  const dureeAllongee = () => dureeDuLancer(get, parLaDuree, spell, res.sl, Math.max(1, reglages.durationMult ?? 1), Math.max(0, reglages.durationBonusRounds ?? 0));
   const overcastDurationSteps = Math.max(0, reglages.overcastDurationSteps ?? 0); // EDOC 13 l.270-276
   const lancer = (): LancerDuSort => ({
     casterId: caster.id, spell, res, margeSurLeNi: marge, critWound: effetCritique === 'critique', // LDB 46 l.30
@@ -276,6 +284,8 @@ function ouvrirLeLancement(
     /** Le Sort est lancé, et nul Contre-sort ne l'a défait. */
     porte: res.cast && !res.dispelled,
     renonce: pose === null,
+    /** La part que l'autre lanceur a lancée, ou celle-ci qui l'attend. VDM 15 l.407 */
+    autre, partSeule: uni && !autre,
     isSort: !castInfoIsPrayer(spell) && !estUneRune(spell),
     zoneMod: (t: Combatant): number => modDeZoneContre(portee, t, cat),
     /** DR du Sort tel que le subit `t`. */
@@ -310,7 +320,13 @@ function horsDeSaPortee({ get, caster, sort }: { get: Get; caster: Combatant; so
 }
 
 /** Le Sort sans cible se dit, et les options prises se paient avant ses effets. LDB 47 l.17, l.28 */
-function payerLesOptions({ get, set, caster, spell, res, targets, renonce, groupes, lignes }: Lancement): void {
+function payerLesOptions({ get, set, cat, caster, spell, res, targets, renonce, porte, partSeule, autre, groupes, lignes }: Lancement): void {
+  if (porte && partSeule) {
+    caster.partDeSort = { sort: spell.id, domaine: garanti(domaineDuLancement(caster, spell, cat), spell.id, 'Domaine de la part'), minute: get().gameTime };
+    lignes.push(entreeDeSansObjet(dataLabel(spell.label), { motif: 'partDeSortSeule' }));
+    return;
+  }
+  if (porte && autre) autre.partDeSort = undefined;
   if (res.cast && (renonce || (!targets.length && !agitApresSaPose(spell)))) lignes.push(entreeDeSansObjet(dataLabel(spell.label), { motif: renonce ? 'sortRenonce' : 'zoneSansCible' }));
   for (const { price: prix, source } of groupes) {
     if (!prix) continue;

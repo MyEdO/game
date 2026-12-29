@@ -51,7 +51,7 @@ import {
   type NomDeVisuel,
 } from './effets';
 import { MARQUES, poserLesMarques, type MarqueAPeindre, type NomDeMarque } from './etats';
-import { lecteurDeSons, varianteDuSon, type Son } from './sons';
+import { lecteurDeMusique, lecteurDeSons, varianteDuSon, type Son } from './sons';
 import { BUSTES } from './bustes';
 import { ecu } from './ecu';
 import { figureEnScene } from './figuresEnScene';
@@ -66,7 +66,6 @@ import { installerLesSurvols } from './survols';
 import { cliquerAuClavier, flecheDeSortie, pointeDeFleche } from './elements';
 import { dialogue } from './dialogues';
 import { avisDeLaScene, ecran, fenetreAuRole, fenetreDuBas, fondDeCarton, issueAuxPlaces, menuDeGestes, rondDeFin } from './ecran';
-import { atelierDuKit } from './atelier';
 import { installerLesMenus } from './pose';
 import { encadreImprime } from './encadreImprime';
 import { entrees, titreLibre } from './ouverture';
@@ -334,20 +333,6 @@ const ecrans = (D: Dessins) => feuille('Écrans', 'bois',
       },
     }),
   })}</div></div>`, 640),
-  piece("monterLeGabarit('atelier', vue, dessins)", `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${atelierDuKit({
-    titre: 'Atelier', montre: 'gauche',
-    lieux: [{ id: 'personnages', nom: 'Personnages', compte: 12, ouvert: true }, { id: 'rencontres', nom: 'Rencontres', compte: 3 }],
-    fichiers: { nom: 'Fichiers', gestes: [{ a: 'importer', libelle: 'Importer' }] },
-    gauche: {
-      tete: { retour: { a: 'terminer', libelle: 'Terminé' }, titre: 'Modifier Greta', geste: { a: 'annuler', libelle: 'Annuler', fermee: true }, onglets: [{ id: 'identite', nom: 'Identité', ouvert: true }, { id: 'talents', nom: 'Talents' }] },
-      corps: { cle: 'identite', html: ligneDeListe({ marque: puce(), nom: 'Un réglage', fin: etiquette({ texte: '3', variante: 'compte' }) }) },
-    },
-    droite: {
-      gestes: [{ a: 'garder', libelle: 'Garder', armee: true }, { a: 'autre', libelle: 'Un autre' }], menu: { nom: 'Autres gestes', gestes: [{ a: 'imprimer', libelle: 'Imprimer' }] },
-      corps: { cle: 'greta', html: nom({ texte: 'Greta Hartmann', taille: 'grand' }) + prose(['Le texte de la chose ouverte, qui défile seul.'], 'atelier') },
-      pied: { texte: 'Ce que le pied dit', gestes: [{ a: 'poser', libelle: 'Poser' }] },
-    },
-  }, { icone: () => D.chevronGauche })}</div></div>`, 640),
   piece('compendium({ …, index })', `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({
     nom: 'Index',
     cadres: compendium({
@@ -423,10 +408,18 @@ const SONS: Record<string, Son> = {
   sort: { id: 'sort', fichiers: ['sort.ogg'], volume: 0.8, canal: 'effets' },
   hurlement: { id: 'hurlement', fichiers: ['hurlement-1.ogg', 'hurlement-2.ogg', 'hurlement-3.ogg'], volume: 0.9, canal: 'effets' },
 };
+/** Les musiques de démonstration, recopiées du même registre ; chacune relaie la précédente au clic (`data-musique`), le silence l'arrête. */
+const MUSIQUES: Record<string, Son> = {
+  taverne: { id: 'musique-taverne', fichiers: ['musique-taverne.mp3'], volume: 0.45, canal: 'musique' },
+  combat: { id: 'musique-combat', fichiers: ['musique-combat.mp3'], volume: 0.5, canal: 'musique' },
+};
 
 const sons = (D: Dessins) => feuille('Sons', 'parchemin',
   `<div data-primitive="lecteurDeSons">`,
   suite(...Object.keys(SONS).map((n) => piece(`lecteurDeSons(gain).jouer(SONS['${n}'])`, outil(D.arme, n, `data-son="${n}"`)))),
+  '</div>',
+  '<div data-primitive="lecteurDeMusique">',
+  suite(...[...Object.keys(MUSIQUES), 'silence'].map((n) => piece(`lecteurDeMusique(gain).jouer(${n in MUSIQUES ? `MUSIQUES['${n}']` : 'null'})`, outil(D.arme, n, `data-musique="${n}"`)))),
   '</div>',
   suite(piece("varianteDuSon(SONS['impact']), quatre fois", `<p class="glose" data-primitive="varianteDuSon">${[1, 2, 3, 4].map(() => varianteDuSon(SONS.impact)).join(' · ')}</p>`, 420)));
 
@@ -533,8 +526,11 @@ export function monterLaPlanche(racine: HTMLElement, icone: (id: string) => Dess
     panneau.querySelector<HTMLElement>('[data-registre], [data-recherche-domaine]')?.focus();
   });
   const lecteur = lecteurDeSons((son) => son.volume);
+  const musique = lecteurDeMusique((son) => son.volume);
   racine.addEventListener('click', (ev) => {
     const n = (ev.target as Element).closest<HTMLElement>('[data-son]')?.dataset.son;
     if (n) lecteur.jouer(SONS[n]);
+    const m = (ev.target as Element).closest<HTMLElement>('[data-musique]')?.dataset.musique;
+    if (m) musique.jouer(m in MUSIQUES ? { cle: m, pistes: [MUSIQUES[m]] } : null);
   });
 }

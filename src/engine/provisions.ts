@@ -4,7 +4,7 @@
  * `rest.ts`. LDB 18 l.336-342 ; LDB 10 l.139 ; CRB 037 l.61-67
  *
  * La nourriture vient du garde-manger (`GardeManger`) choisi par l'appelant : les objets `isRations` du sac
- * (`rationsDuSac`, LDB 66 l.20), ou la cale du navire à bord en mer (`upkeep.ts`). L'accès à l'eau aussi (`hasWater`) :
+ * (`rationsDuSac`, LDB 66 l.20), ou la cale du navire à bord en mer (`caleDuGroupe`). L'accès à l'eau aussi (`hasWater`) :
  * à sec en mer (`vessel.waterLitres`, MDG 14) ou sous la règle optionnelle `penurie-d-eau`.
  * Manger à nouveau remet les compteurs et les malus de faim à zéro (valeur maison, le canon est muet).
  *

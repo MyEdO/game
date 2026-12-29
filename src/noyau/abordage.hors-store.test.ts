@@ -381,7 +381,7 @@ describe.each([
 ])('deux ponts au contact, 1,15 m d’écart, Plat-bord $platBord (#6523)', ({ platBord, cout }) => {
   const scene = sceneEnJeu(rade(platBord, [], HAUTE), CAT);
 
-  it(`le flanc entier porte l’escalade : Godot n’en dessine rien, les pions un${platBord ? ' mur (le Plat-bord)' : 'e échelle'}`, () => {
+  it(`le flanc entier porte l’escalade : les pions en dessinent un${platBord ? ' mur (le Plat-bord)' : 'e échelle'}`, () => {
     const cles = [5, 6, 7, 8, 9].map((x) => `${x},6,N,${PONT}`);
     expect(flancs(scene)).toEqual(cles);
     expect(aretesDeLaScene(scene, CAT).filter((a) => cles.includes(a.cle))).toEqual([]);

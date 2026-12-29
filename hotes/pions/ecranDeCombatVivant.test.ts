@@ -354,6 +354,25 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     }
   });
 
+  it.each(['manuel', 'rapide'] as const)('la cadence %s choisie aux options d’un combat automatique vaut aussitôt : le round en cours rend la main au joueur (#7945)', (mode) => {
+    const t = ouvrir('auto');
+    const round = () => Number(/\d+/.exec(t.racine.querySelector('#round')!.textContent!)![0]);
+    try {
+      avancerJusquALaMain(t.ecran, t.racine);
+      presserLaFenetre(t.racine);
+      for (let n = 0; n < 6; n++) vi.advanceTimersToNextTimer();
+      const [avant, joues] = [round(), t.etat().battle!.round];
+      expect([mainPosee(t.racine), joues - avant], 'le combat se joue devant l’écran').toEqual([false, 0]);
+      cliquer(ouvrirLesOptions(t.racine).querySelector(`[data-id="preference/combat-cadence/${mode}"]`)!);
+      fermerLesOptions(t.racine);
+      avancerJusquALaMain(t.ecran, t.racine);
+      expect([mainPosee(t.racine), t.close(), t.racine.querySelector('.main .ecran-plein')], 'le combat se finit seul').toEqual([true, null, null]);
+      expect(round() - avant).toBeLessThanOrEqual(1);
+    } finally {
+      t.fermer();
+    }
+  });
+
   it('la fenêtre de victoire se monte au récit du kit, ses trois places dans la fenêtre du bas ; choisir le destinataire d’un objet le joue et le coche ; « Reprendre » la ferme et rend l’issue au projet', () => {
     installerLaPage();
     const v = ouvrir('auto', 3, { butin: ['Hache', 'Arc'] });

@@ -39,7 +39,7 @@ import {
   projeterLesEtats,
 } from '../engine/conditions';
 import { passiveMods } from '../engine/trauma';
-import { purgeClockEffects } from './upkeep';
+import { purgeClockEffects } from './entretien/horloge';
 import { determinationWindowId } from './combat/determination';
 import { rule } from '../engine/policy';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';

@@ -3,7 +3,9 @@
     "id": "mutation-nature-humain",
     "type": "mutation-nature",
     "label": "Corps ou esprit — Humain",
-    "race": "humain",
+    "race": {
+      "id": "humain"
+    },
     "die": {
       "n": 1,
       "sides": 100
@@ -32,7 +34,9 @@
     "id": "mutation-nature-halfling",
     "type": "mutation-nature",
     "label": "Corps ou esprit — Halfling",
-    "race": "halfling",
+    "race": {
+      "id": "halfling"
+    },
     "die": {
       "n": 1,
       "sides": 100
@@ -59,7 +63,9 @@
     "id": "mutation-nature-nain",
     "type": "mutation-nature",
     "label": "Corps ou esprit — Nain",
-    "race": "nain",
+    "race": {
+      "id": "nain"
+    },
     "die": {
       "n": 1,
       "sides": 100
@@ -86,7 +92,9 @@
     "id": "mutation-nature-haut-elfe",
     "type": "mutation-nature",
     "label": "Corps ou esprit — Haut-elfe",
-    "race": "haut-elfe",
+    "race": {
+      "id": "haut-elfe"
+    },
     "die": {
       "n": 1,
       "sides": 100
@@ -108,7 +116,9 @@
     "id": "mutation-nature-elfe-sylvain",
     "type": "mutation-nature",
     "label": "Corps ou esprit — Elfe sylvain",
-    "race": "elfe-sylvain",
+    "race": {
+      "id": "elfe-sylvain"
+    },
     "die": {
       "n": 1,
       "sides": 100
@@ -130,7 +140,9 @@
     "id": "mutation-nature-elfe-noir",
     "type": "mutation-nature",
     "label": "Corps ou esprit — Elfe noir",
-    "race": "elfe-noir",
+    "race": {
+      "id": "elfe-noir"
+    },
     "die": {
       "n": 1,
       "sides": 100
@@ -152,7 +164,9 @@
     "id": "mutation-nature-ogre",
     "type": "mutation-nature",
     "label": "Corps ou esprit — Ogre",
-    "race": "ogre",
+    "race": {
+      "id": "ogre"
+    },
     "die": {
       "n": 1,
       "sides": 100
@@ -179,7 +193,9 @@
     "id": "mutation-nature-gnome",
     "type": "mutation-nature",
     "label": "Corps ou esprit — Gnome",
-    "race": "gnome",
+    "race": {
+      "id": "gnome"
+    },
     "die": {
       "n": 1,
       "sides": 100
@@ -206,7 +222,9 @@
     "id": "mutation-nature-gobelin",
     "type": "mutation-nature",
     "label": "Corps ou esprit — Gobelin",
-    "race": "gobelin",
+    "race": {
+      "id": "gobelin"
+    },
     "die": {
       "n": 1,
       "sides": 100
@@ -233,7 +251,9 @@
     "id": "mutation-nature-orc",
     "type": "mutation-nature",
     "label": "Corps ou esprit — Orc",
-    "race": "orc",
+    "race": {
+      "id": "orc"
+    },
     "die": {
       "n": 1,
       "sides": 100
@@ -260,7 +280,9 @@
     "id": "mutation-nature-homme-bete",
     "type": "mutation-nature",
     "label": "Corps ou esprit — Homme-bête",
-    "race": "homme-bete",
+    "race": {
+      "id": "homme-bete"
+    },
     "die": {
       "n": 1,
       "sides": 100
@@ -287,7 +309,9 @@
     "id": "mutation-nature-goule",
     "type": "mutation-nature",
     "label": "Corps ou esprit — Goule",
-    "race": "goule",
+    "race": {
+      "id": "goule"
+    },
     "die": {
       "n": 1,
       "sides": 100
@@ -314,7 +338,9 @@
     "id": "mutation-nature-skaven",
     "type": "mutation-nature",
     "label": "Corps ou esprit — Skaven",
-    "race": "skaven",
+    "race": {
+      "id": "skaven"
+    },
     "die": {
       "n": 1,
       "sides": 100

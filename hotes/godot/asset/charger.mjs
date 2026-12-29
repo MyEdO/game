@@ -19,7 +19,7 @@ async function importerDHote(nom, exports) {
   return importer(id, greffons)
 }
 
-/** Les assets de Godot dans le graphe de l’hôte : catalogue gelé, noyau et sources de prose. */
+/** Les modèles 3D dans le graphe de l’hôte : catalogue gelé, noyau et sources de prose. */
 export function chargerAssets(exportsSupplementaires = []) {
   return importerDHote('godot-assets', [
     "export { importerPersonnage } from '/hotes/godot/asset/importer.ts';",
@@ -28,29 +28,12 @@ export function chargerAssets(exportsSupplementaires = []) {
   ])
 }
 
-const EXPORTS_DU_LISTAGE = [
+let assetsDuListageCharges = null
+/** Les fonctions de validation du listage. */
+export const assetsDuListage = () => (assetsDuListageCharges ??= importerDHote('godot-listage', [
   "export { fichiersDuModele } from '/hotes/godot/asset/modeles.ts';",
   "export { verdictsDuDossier } from '/hotes/godot/asset/release.ts';",
-]
-
-let assetsDeLHoteCharges = null
-/** Les assets préparés par les modes de `construire.mjs`. */
-export const assetsDeLHote = () => (assetsDeLHoteCharges ??= chargerAssets([
-  ...EXPORTS_DU_LISTAGE,
-  "export { figerLesDessins } from '/hotes/godot/asset/dessins.ts';",
-  "export { figerVuesDeLEcran, figerLesPlanches } from '/hotes/godot/recettes/ecran.ts';",
-  "export { figerLeVehicule } from '/hotes/godot/recettes/vehicule.ts';",
-  "export { figerLeRepos } from '/hotes/godot/recettes/atelier.ts';",
-  "export { figerLeDecor } from '/hotes/godot/recettes/decor.ts';",
-  "export { figerLeChemin } from '/hotes/godot/recettes/chemin.ts';",
-  "export { figerLEditeurDuNavire } from '/hotes/godot/recettes/editeur.ts';",
-  "export { figerLeDegagement } from '/hotes/godot/recettes/degagement.ts';",
-  "export { recupererEpingles } from '/hotes/godot/asset/epingles.ts';",
 ]))
-
-let assetsDuListageCharges = null
-/** Les fonctions de validation du listage, reprises du chargement du mode s'il a déjà commencé. */
-export const assetsDuListage = () => (assetsDuListageCharges ??= assetsDeLHoteCharges ?? importerDHote('godot-listage', EXPORTS_DU_LISTAGE))
 
 const MODULE_PAR_DEFAUT = 'evaluer.ts'
 const MODULES_DE_L_EVALUATEUR = new Set([
@@ -64,6 +47,7 @@ const MODULES_DE_L_EVALUATEUR = new Set([
   'gardes/silhouettes.ts',
   'glbFabrique.testkit.ts',
   'grilleDesAppuis.ts',
+  'ranger.ts',
   'temoin.ts',
   '../couches.ts',
   '../etatsDuGabarit.ts',

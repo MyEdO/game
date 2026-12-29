@@ -45,7 +45,7 @@ import type { Camp, Equipe, Relation } from '../engine/relations';
 import type { IssueDeLaBataille } from '../engine/massBattle';
 import type { Station } from './stations';
 import type { EffectTargeting, Flow } from '../engine/flowCore';
-import type { PendingBase, RollFlowSpec } from './rollFlowFactory';
+import type { PendingBase, RollFlowSpec } from './fluxDeJet/contrat';
 import type { MsgKey } from '../i18n';
 import type { TavernGame, VainqueurDeTaverne } from '../engine/tavernGame';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';

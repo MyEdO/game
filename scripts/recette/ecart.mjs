@@ -1,5 +1,5 @@
-// LA COMPARAISON D'IMAGES DES OUTILS WEB (#4903 L6) : `ecart`, exacte par défaut, pour les étalons des planches
-// (`hotes/godot/etalons.mjs`), les maquettes (`scripts/maquettes/pixels.mjs`) et la recette d'images du roguelite.
+// LA COMPARAISON D'IMAGES DES OUTILS WEB (#4903 L6) : `ecart`, exacte par défaut, pour
+// les maquettes (`scripts/maquettes/pixels.mjs`) et la recette d'images du roguelite.
 import { decodePng } from '../qc/lib/pngDecode.mjs'
 
 /** Les pixels qui diffèrent entre les PNG `a` et `b` de plus de `seuil` sur l'un de leurs canaux, et la boîte qui les

@@ -10,10 +10,7 @@ est de l'affichage multilangue — AGENTS.md, encadré « id STABLE ») ; **pers
 ## 1. Pipeline
 
 - **Paquet MANUSCRIT** `projets/jeu-de-role/campagnes/<campagne>/<campagne>-projet.json`, commité (fiche
-  `user-doctrine-campagne-jamais-generee-par-script`), édité dans Godot ou comme document JSON.
-  Avec `npm run jeu-de-role:editeur`, ouvre le projet livré dans l’atelier et utilise « Enregistrer ».
-  Le geste valide le document par `parseProject`, produit sa forme dépôt par `texteDuDepot`
-  et transmet le texte au service local `depot/<id>`. L’atelier affiche le résultat de l’écriture. Un paquet est
+  `user-doctrine-campagne-jamais-generee-par-script`), édité à l'éditeur ou comme document JSON. Un paquet est
   manuscrit quand aucun `generate.mjs` n'est son voisin (`estManuscrit`, `scripts/guards/lib/projetsLivres.mjs` ;
   volet couverture de `projets/jeu-de-role/suites/generateurs-byte-stables.test.ts`). Modèle :
   `projets/jeu-de-role/campagnes/diligence/`.
@@ -326,7 +323,7 @@ jamais fusionnées à une transition). Au parse du projet, un état lu ou posé 
 conforme à sa forme (`FORMES_D_ETAT`, `src/data/schemas/defs-scenes/formes-d-etat.ts`) et sa valeur
 déclarée ; la garde `projets/jeu-de-role/suites/drapeau-lu-produit.test.ts` exige qu'un drapeau, un état ou une valeur
 LU ait son producteur dans le paquet, et qu'un état déclaré y soit produit. Le registre **États** de
-la zone Logique, à l'éditeur Godot, déclare, renomme (propagé à toute référence) et retire (refusé
+la zone Logique, à l'éditeur, déclare, renomme (propagé à toute référence) et retire (refusé
 tant qu'une référence le désigne) un état et ses valeurs. Pas de compteur codé en dur.
 
 ### 9bis. Dialogues (`Dialogue`, `DialogueNode.speakerId`, #669)
@@ -505,7 +502,7 @@ en minute absolue par `scheduleAt(now, spec, cat)` sous le catalogue de la parti
 - `atDate: { annee?, jour: { mois, jour }, heure?, minute? }` — date impériale ABSOLUE ; `annee` absente = année
   courante de la partie. `jour` est le jour du calendrier (`jourDuCalendrierSchema`, `grammaire/valeurs/plages.ts`), refusé au
   parse hors du calendrier de la partie ; ⚠ `mois` est **0-based** (index dans la collection `calendarMonths` du
-  catalogue de la partie) — utiliser le formulaire de l’éditeur Godot pour la saisie.
+  catalogue de la partie) — utiliser le formulaire de l’éditeur pour la saisie.
 - `atHour`/`atMinute` seuls (aucun autre champ) — prochaine occurrence de cette heure du jour.
 
 Une échéance déjà passée à la pose (date antérieure, ou `afterDays:0` avec l'heure du jour déjà écoulée)
@@ -652,7 +649,7 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   références du catalogue, comme les choix et lots de dotation. Les effets de navire et l'opération `provisions` prennent leurs vivres dans la liste
   `longsVoyages.vivresDeCale` de `sea-navigation.json`.
   Renommer met à jour les valeurs et les clés de record à leur rang. Le retrait est refusé tant qu'une
-  référence désigne l'entrée et le refus indique ses lieux. À l'éditeur Godot, chaque
+  référence désigne l'entrée et le refus indique ses lieux. À l'éditeur, chaque
   registre créable (`RegistreCreable`, objets compris) se liste à la zone Logique, se crée par son corps neuf
   (`CORPS_NEUFS`, `src/noyau/sceneEdit/surLaCarte.ts` ; un objet naît sans `source`, que son schéma dit absente) et s'édite par
   le formulaire tiré du schéma de son entrée (`FORMULAIRES_DES_REGISTRES`, `src/noyau/sceneEditLecture.ts`).
@@ -705,7 +702,7 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   (`projets/jeu-de-role/campagnes/diligence/diligence-projet.json`, doctrine `user-doctrine-campagne-jamais-generee-par-script`) ;
   tous passent `parseProject` et `validateScene` en CI (`projets/jeu-de-role/suites/bundled-projects.test.ts`).
   Un Effect `document` désigne son entrée du registre `narratif.documents` par `{ documentId }` (#679).
-- **Éditeur.** Dans Godot, ouvrir le narratif puis les documents. Le formulaire édite le titre,
+- **Éditeur.** Ouvrir le narratif puis les documents. Le formulaire édite le titre,
   le texte Markdown et la source. Dans un stade d’indice, le champ « Document croisé » choisit le
   `documentId`. La prose du stade devient alors facultative.
 - **Renommer, retirer une entrée.** L'éditeur reçoit le PROJET entier (`ProjetEdite` : scènes, carte,
@@ -716,7 +713,7 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   l'ancien id. Retirer une entrée (ou un stade) que le projet désigne encore est
   REFUSÉ (`GatedAction`) ; la raison nomme les lieux qui la désignent (« Encore désigné par : scène
   « Le relais », indice « La lettre » — … »).
-- **Choisir une référence narrative.** Le formulaire de l’éditeur Godot présente les entrées
+- **Choisir une référence narrative.** Le formulaire de l’éditeur présente les entrées
   du registre du projet, par exemple `documentId`, `indiceId` ou `presetId`. Les propositions
   tiennent compte du contexte (`REFERENCES_NARRATIVES`). Une édition de catalogue ne propose que
   les effets que son schéma autorise.
@@ -733,8 +730,8 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   partagé par plusieurs PNJ = UN preset ; un statbloc complet porte `optionals: []` ; sa prose est une
   ADRESSE (`profil.descRef`, dérivée par `judge`, `scripts/source/derive-decoupes.mjs`) dans le livre de
   `source`, jamais le texte recopié.
-- **Tirer les Caractéristiques d'un personnage à la pose (LDB 77 l.109, #3710).** Dans l'inspecteur
-  Godot, ouvre l'onglet Combat et ajoute au besoin le rôle au combat. Le réglage « Caractéristiques aléatoires »
+- **Tirer les Caractéristiques d'un personnage à la pose (LDB 77 l.109, #3710).** Dans l'inspecteur,
+  ouvre l'onglet Combat et ajoute au besoin le rôle au combat. Le réglage « Caractéristiques aléatoires »
   écrit `combat.randomChars` sur la pose, qu'elle porte une carrière, un préréglage ou un statbloc.
   Pour convertir les réglages de pose d'un ancien export avant de le réimporter, joue
   `node scripts/campagne/migrer-caracteristiques-de-pose.mjs < ancien-projet.json > projet-migre.json`.
@@ -747,7 +744,7 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   pas. Au spawn, `ficheDuCorps` (`src/noyau/monde/spawn.ts`) applique `porterAuParcours` (`src/engine/pnjDeCarriere.ts`) :
   le +5 par Niveau, un Talent par Niveau, les dotations matérialisées en objets réels. L'inventaire d'auteur s'y ajoute,
   et ce que l'auteur fait porter ôte la dotation qui chevauche. Ce que l'auteur laisse libre est tiré de la graine,
-  l'id de l'entité. Ces champs s'éditent dans la section « Carrières » de l'inspecteur Godot (`src/hote/editeur/`).
+  l'id de l'entité. Ces champs s'éditent dans la section « Carrières » de l'inspecteur (`src/hote/editeur/`).
   Au spawn, le PNJ de carrière qui ne porte pas d'argent tire sa bourse (`argentDuPnj`, `EDO 11 l.42-46`) : les dés du
   tableau de `LDB 08 l.114-118` à son Statut (`richesseAuxFaces`), sans Test, à la graine de son id.
 - **PNJ anonyme (#3712).** Un personnage sans `label`, sans `presetId` ni `statblock`, d'une fiche du bestiaire qui n'est
@@ -773,7 +770,7 @@ sa scène d'entrée ; à `clotures` vide, elle ne se ferme jamais.
   `sousTitre?`, `chapitre?`, `pitch` (Markdown), `source?`. `chargerLeProjet` la pose dans `pendingOuverture` **après** `lancerLaScene` (qui remet
   l'état à l'init), que tient la fenêtre `ouverture` (`src/noyau/modalArbiter.ts`). Le `pitch`
   est verbatim quand `source` est posé (règle stricte 5) ; sans `source`, texte maison (fiche `user-doctrine-regle-5-campagne-repliques-et-narration-maison`) ;
-  affiché par l'écran Godot `ouverture`. Un pitch sourcé se vérifie au fichier `Source/` — garde transverse sur tout paquet livré qui déclare un `source`
+  affiché par l'écran `ouverture`. Un pitch sourcé se vérifie au fichier `Source/` — garde transverse sur tout paquet livré qui déclare un `source`
   (`projets/jeu-de-role/suites/bundled-projects.test.ts`, livre résolu par `books.json`), jamais à l'œil.
 - **`clotures`** (`ClotureBlock[]`) : les fins de la campagne, chacune `id`, `when` (`Condition`), `pendantJours?`,
   `perdue?`, `titre`, `sousTitre?` ; la première atteinte dans l'ordre de la liste s'arme et reste due, sa condition retombée (`termeDUneBande`).
@@ -796,7 +793,7 @@ sa scène d'entrée ; à `clotures` vide, elle ne se ferme jamais.
 - **`recits`** (`recitDeRangeeSchema`, `src/data/schemas/defs-scenes/narratif.ts`) : `rangee` (id d'une rangée de table),
   `prose`, `source?` ; quand le dé y tombe, la fenêtre dit ce récit à la place de la prose de la table, dont les effets
   restent les siens. Une rencontre de voyage dont le livre n'est qu'en VO y reçoit sa narration maison.
-- **Édition.** À l'éditeur Godot, narratif ouvert : l'`ouverture` à l'inspecteur, les `clotures` à la zone Logique
+- **Édition.** À l'éditeur, narratif ouvert : l'`ouverture` à l'inspecteur, les `clotures` à la zone Logique
   (« Fins de la campagne ») — le cadre est de la DONNÉE de campagne, jamais du texte au catalogue i18n.
 
 ## 10quinquies. Lien aux fiches de dossier de chapitre (`couvre` / `narratif.ecartes`, #2290)
@@ -810,11 +807,11 @@ Une fiche de dossier de chapitre (`projets/jeu-de-role/dossiers/<ABBR>/<NN>.json
   `Trigger`, `Dialogue`, `EncounterDef`, `MapPlace`, `MapRoute`, `PresetPnj`, `Indice`.
 - **`narratif.ecartes?: EcartDeFiche[]`** (`ecartSchema`, `src/data/schemas/defs-scenes/narratif.ts`) —
   `{ entree, motif }` : une entrée de fiche que l'adaptation écarte, une fois, motif non vide.
-- **Édition.** Dans l’éditeur Godot, remplir `couvre` sur l’élément porteur et les écarts dans
+- **Édition.** Dans l’éditeur, remplir `couvre` sur l’élément porteur et les écarts dans
   le narratif. Les entrées offertes viennent des fiches de dossier commitées.
 - **État des lieux.** `npm run jeu-de-role:docs` rend sur la sortie standard, par fiche et par famille,
   chaque entrée couverte (par quel élément de quel paquet du jeu de rôle), écartée (motif) ou non couverte ;
-  il lit les paquets que le script nomme dans `package.json`. Le lien posé dans l’atelier Godot y entre dès
+  il lit les paquets que le script nomme dans `package.json`. Le lien posé dans l’atelier y entre dès
   « Enregistrer » (§1). `docs/projets/jeu-de-role/dossiers-de-chapitre.md` (GÉNÉRÉ, `npm run jeu-de-role:docs`) rend le même état
   des lieux sur le seul contenu du commun (`paquetsDuCommun`, les `.json` de `src/scenes/fixtures`).
   Garde : `projets/jeu-de-role/suites/dossiers-couverture.test.ts` — tout lien résout à une entrée de fiche commitée, aucune
@@ -853,7 +850,7 @@ variantes que chaque type admet sont déclarées dans `psychology.json` (`target
 - **Personne ne lit le journal** — tout dénouement pertinent est une surface VISIBLE au moment (dialogue,
   modale, effet à l'écran), le `journal` ne fait que rappeler.
 - **Aucun texte technique dans un texte joueur** — un `node.desc`/`journal` est rendu VERBATIM par
-  l’hôte Godot. Écarter les identifiants de code et les tags d’auteur (`[INEXPRIMABLE]`), ni citation
+  l’hôte. Écarter les identifiants de code et les tags d’auteur (`[INEXPRIMABLE]`), ni citation
   RAW brute (`MDG 14 l.45`). Les constats d'authoring vont dans un journal `docs/plans/`, jamais en jeu.
 - **Prose = verbatim source, Markdown** (AGENTS.md règle 5) — jamais de reformulation ni de HTML. Exception
   du paquet de campagne : une réplique absente du livre s'authore maison, et une description destinée au MJ

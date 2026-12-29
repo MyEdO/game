@@ -6,14 +6,14 @@ type TableDeNature = NonNullable<LivreDeTest['mutation-nature.json']>[number];
 type TableDeMutations = NonNullable<LivreDeTest['mutationTables.json']>[number];
 type MutationDeTest = NonNullable<LivreDeTest['mutations.json']>[number];
 type TestDeRegle = NonNullable<NonNullable<LivreDeTest['regles.json']>[number]['tests']>[number];
-type Race = TableDeNature['race'];
+type Race = TableDeNature['race']['id'];
 
 const source = { book: 'livre-de-base', page: 1 } as const;
 const d100 = { n: 1, sides: 100 };
 
 function tableDeNature(race: Race, dernierePhysique: number): TableDeNature {
   return {
-    id: `mutation-nature-${race}`, type: 'mutation-nature', label: 'Dissolution', race, die: d100,
+    id: `mutation-nature-${race}`, type: 'mutation-nature', label: 'Dissolution', race: { id: race }, die: d100,
     entries: [
       ...(dernierePhysique > 0 ? [{ id: 'physique' as const, min: 1, max: dernierePhysique }] : []),
       { id: 'mentale', min: dernierePhysique + 1, max: 100 },
@@ -23,7 +23,7 @@ function tableDeNature(race: Race, dernierePhysique: number): TableDeNature {
 
 function espece(id: string, refChar: Race): NonNullable<LivreDeTest['species.json']>[number] {
   return {
-    id, type: 'species', label: id, refChar, refCareer: 'humain', movement: 4,
+    id, type: 'species', label: id, refChar: { id: refChar }, refCareer: { id: 'humain' }, movement: 4,
     fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: profilDeTest(), skills: [], talents: [], grantGroups: [], source,
   };
 }
@@ -89,7 +89,7 @@ export const LIVRE_DE_CORRUPTION = {
   'mutationTables.json': [
     table('physique', ['corpulent', 'ecailles-epineuses', 'cornes-asymetriques', 'sang-acide']),
     table('mentale', ['bete-interieure']),
-    table('edoc-phys-khorne', ['tete-bestiale']),
+    { ...table('edoc-phys-khorne', []), entries: [{ id: 'tete-bestiale', min: 1, max: 100, sousTable: { id: 'edoc-tete-bestiale-khorne' } }] },
     table('edoc-mental-khorne', ['visions-torturees']),
     table('edoc-phys-nurgle', ['ailes']),
     table('edoc-mental-nurgle', ['reves-chaotiques']),
@@ -101,7 +101,7 @@ export const LIVRE_DE_CORRUPTION = {
     mutation('bete-interieure', 'Bête intérieure', 'mentale'), mutation('visions-torturees', 'Visions', 'mentale'),
     mutation('ailes', 'Ailes'), mutation('reves-chaotiques', 'Rêves', 'mentale'),
     mutation('tete-bestiale-ours', 'Ours'), mutation('tete-bestiale-araignee-geante', 'Araignée'),
-    { ...mutation('tete-bestiale', 'Tête bestiale'), subTable: 'edoc-tete-bestiale' },
+    mutation('tete-bestiale', 'Tête bestiale'),
   ],
   'trappings.json': [MAINS_NUES_DE_TEST],
 } satisfies LivreDeTest;

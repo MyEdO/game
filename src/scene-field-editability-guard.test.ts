@@ -27,7 +27,7 @@ import { auChemin, estObjet } from './lib/objet.mjs';
  * GARDE #841 — « toute donnée de la scène s'édite au clic, sans dépendre d'une IA » (directive
  * utilisateur du 2026-07-26, verbatim : « Assure toi toujours qu'on doit pouvoir éditer toutes les
  * données de la scene, on ne doit pas dépendre d'une IA »). Tout champ d'une racine de `RACINES` a un chemin
- * d'écriture d'auteur : l'éditeur Godot, méthode `editer` du pont (#3508 décision 8, #4234), seule interface créditée.
+ * d'écriture d'auteur : le verbe `editer` de la session d'édition (#4234), seule interface créditée.
  *
  * Le défaut que cette garde ferme n'est pas une liste de 22 champs — c'est la CLASSE : un champ peut
  * naître au modèle, être lu par le moteur, et n'avoir pour seul écrivain le compilateur d'authoring
@@ -50,12 +50,12 @@ const ROOT = path.resolve(__dirname, '..');
 
 const ids = (rows: { id: string }[]) => rows.map((r) => r.id);
 
-/** Le pont Godot virtuel dont la méthode `editer` (`ENTREE_GODOT`) appelle chaque fonction nommée de chaque module
+/** La session d'édition virtuelle dont le verbe `editer` (`ENTREE_DE_L_AUTEUR`) appelle chaque fonction nommée de chaque module
  *  (chemin depuis la racine, sans extension) : la racine unique du crédit d'auteur. */
-const pontQuiEdite = (appels: Record<string, string[]>) => ({
-  'hotes/godot/pont/pont.ts': `${Object.entries(appels).map(([module, fonctions]) => `import { ${fonctions.join(', ')} } from '${path.posix.relative('hotes/godot/pont', module)}';`).join('\n')}
+const sessionQuiEdite = (appels: Record<string, string[]>) => ({
+  'src/noyau/edition/session.ts': `${Object.entries(appels).map(([module, fonctions]) => `import { ${fonctions.join(', ')} } from './${path.posix.relative('src/noyau/edition', module)}';`).join('\n')}
 declare const a: never[];
-export const pont = { editer() { ${Object.values(appels).flat().map((f) => `${f}(...a);`).join(' ')} } };\n`,
+export function editer() { ${Object.values(appels).flat().map((f) => `${f}(...a);`).join(' ')} }\n`,
 });
 
 describe('#841 — chaque champ du document de scène a un chemin d’écriture ATTEIGNABLE PAR L’AUTEUR', () => {
@@ -98,7 +98,7 @@ describe('#841 — chaque champ du document de scène a un chemin d’écriture 
   // 415 = mesure du 2026-11-15 (#4234 : un champ requis à un seul littéral qui ne discrimine aucune union sort par son
   // type, `CustomStatblock.type` ; `OptionalSwap.note`, discriminant de PRÉSENCE, reste).
   // 1 538 = mesure #1468 avec Condition, Flow et GameOp, leurs déclarations récursives partagées.
-  // L'audit du dépôt, les écritures que l'aller-retour de l'éditeur Godot joue comprises (`ecrituresJouees`).
+  // L'audit du dépôt, les écritures que l'aller-retour de l'éditeur joue comprises (`ecrituresJouees`).
   // 2 184 = mesure du 2026-12-17 (#7142) : 2 173 sans `Scene.emprises` (champ du type et du schéma retirés), 11 lignes
   // pour `Scene.emprises` et les champs d'`Emprise`.
   // 2 189 = mesure du 2026-12-17 (#7142) : 5 lignes pour `Emprise.label`, `Emprise.lieu` et `Emprise.pansOuverts`.
@@ -119,7 +119,7 @@ describe('#841 — chaque champ du document de scène a un chemin d’écriture 
     expect(ecrits).not.toContain('SceneEffectZone.area.radius');
   });
 
-  it('crédite ce que l’éditeur Godot écrit en jouant `editer` — sonde réelle : le Test de traversée d’une zone d’effet', { timeout: 120_000 }, () => {
+  it('crédite ce que l’éditeur écrit en jouant `editer` — sonde réelle : le Test de traversée d’une zone d’effet', { timeout: 120_000 }, () => {
     expect(auditReel().find((r) => r.id === 'SceneEffectZone.crossTest')?.authors).toContain(ALLER_RETOUR);
   });
 
@@ -324,7 +324,7 @@ export interface Scene { id: string; parts: Cellule[]; reperes: Repere[]; valeur
   it('une écriture statiquement atteinte ne crédite que la branche booléenne qu’elle produit', () => {
     const program = virtualProgram({
       'src/noyau/monde/scene.ts': 'export interface Oui { actif: true; n: number } export interface Non { actif: false; n: number } export interface Scene { variante: Oui | Non }',
-      'hotes/godot/pont/pont.ts': "import type { Scene } from '../../../src/noyau/monde/scene'; export class Pont { editer(n: number): Scene { return { variante: { actif: true, n } }; } }",
+      'src/noyau/edition/session.ts': "import type { Scene } from '../monde/scene'; export function editer(n: number): Scene { return { variante: { actif: true, n } }; }",
     });
     try {
       const rows = auditerLEditabilite(VIRTUAL_ROOT, program, { racine: RACINES.scene });
@@ -366,10 +366,10 @@ export interface Scene { id: string; parts: Cellule[]; reperes: Repere[]; valeur
         'export interface Oui { sorte: "oui"; n: number } export interface Non { sorte: "non"; n: number }',
         'export interface Scene { v: A | B; mixte: Oui | Non | string }',
       ].join('\n'),
-      'hotes/godot/pont/pont.ts': [
-        "import type { Scene } from '../../../src/noyau/monde/scene';",
+      'src/noyau/edition/session.ts': [
+        "import type { Scene } from '../monde/scene';",
         'type Source = { kind: "a"; p: number } | { kind: "b"; q: number };',
-        'export class Pont { editer(raw: Source, n: number): Scene { return { v: ' + valeur + ', mixte: { sorte: "non", n } }; } }',
+        'export function editer(raw: Source, n: number): Scene { return { v: ' + valeur + ', mixte: { sorte: "non", n } }; }',
       ].join('\n'),
     });
     for (const valeur of ['raw', '{ ...raw }']) {
@@ -458,7 +458,7 @@ export const tracerCalque = () => {
   const regions: RegionDeCalque[] = blocs.map((b) => ({ id: b.key, tiles: b.cells }));
   tracer(regions);
 };\n`,
-      ...pontQuiEdite({ 'src/noyau/edition/Zonage': ['zoner', 'empiler'], 'src/noyau/edition/Calque': ['tracerCalque'] }),
+      ...sessionQuiEdite({ 'src/noyau/edition/Zonage': ['zoner', 'empiler'], 'src/noyau/edition/Calque': ['tracerCalque'] }),
     });
     try {
       const rows = auditerLEditabilite(VIRTUAL_ROOT, program, { racine: RACINES.scene });
@@ -821,7 +821,7 @@ export interface Scene { id: string; walls: (typeof murSchema)['sortie'][]; voc:
 }\n`,
       'src/noyau/edition/Editeur.ts': `import type { Scene } from '../monde/scene';
 export const renommer = (s: Scene, v: string): Scene => ({ ...s, id: v });\n`,
-      ...pontQuiEdite({ 'src/noyau/edition/Editeur': ['renommer'] }),
+      ...sessionQuiEdite({ 'src/noyau/edition/Editeur': ['renommer'] }),
     });
     try {
       const rows = auditerLEditabilite(VIRTUAL_ROOT, program, { racine: RACINES.scene });
@@ -846,7 +846,7 @@ declare function evalCondition(ctx: ContexteDeCondition): boolean;
 export const renommer = (s: Scene, v: string): Scene => ({ ...s, id: v });
 export const visible = (flags: Record<string, boolean>, gameTime: number) =>
   evalCondition({ flags, gameTime });\n`,
-      ...pontQuiEdite({ 'src/noyau/edition/Editeur': ['renommer', 'visible'] }),
+      ...sessionQuiEdite({ 'src/noyau/edition/Editeur': ['renommer', 'visible'] }),
     });
     try {
       const rows = auditerLEditabilite(VIRTUAL_ROOT, program, { racine: RACINES.scene });
@@ -865,7 +865,7 @@ export interface Scene { id: string; armure: Record<Cote, number> }\n`,
       'src/noyau/edition/Armure.ts': `import type { Scene } from '../monde/scene';
 const COTE = 'gauche' as const;
 export const poser = (s: Scene, n: number): Scene => ({ ...s, id: s.id, armure: { ...s.armure, [COTE]: n } });\n`,
-      ...pontQuiEdite({ 'src/noyau/edition/Armure': ['poser'] }),
+      ...sessionQuiEdite({ 'src/noyau/edition/Armure': ['poser'] }),
     });
     try {
       const scope = perimetreDeLaRacine(program, VIRTUAL_ROOT, RACINES.scene);
@@ -887,7 +887,7 @@ declare function patchWall(s: Scene, i: number, patch: Partial<WallSeg>): Scene;
 declare function setScene(s: Scene): void;
 export const cocherFenetre = (s: Scene, i: number, v: boolean) => setScene(patchWall(s, i, { window: v }));
 export const poserMur = (s: Scene, x: number): Scene => ({ ...s, walls: [...s.walls, { x }] });\n`,
-      ...pontQuiEdite({ 'src/noyau/edition/Inspecteur': ['cocherFenetre', 'poserMur'] }),
+      ...sessionQuiEdite({ 'src/noyau/edition/Inspecteur': ['cocherFenetre', 'poserMur'] }),
     });
     try {
       const rows = auditerLEditabilite(VIRTUAL_ROOT, program, { racine: RACINES.scene });
@@ -921,7 +921,7 @@ import { setNotes } from '../../hote/editorState';
 declare function setScene(s: Scene): void;
 export const saisirNotes = (s: Scene, v: string) => setScene(setNotes(s, v));
 export const renommer = (s: Scene, v: string): Scene => ({ ...s, id: v });\n`,
-      ...pontQuiEdite({ 'src/noyau/edition/inspecteur': ['saisirNotes', 'renommer'] }),
+      ...sessionQuiEdite({ 'src/noyau/edition/inspecteur': ['saisirNotes', 'renommer'] }),
     });
     try {
       const rows = auditerLEditabilite(VIRTUAL_ROOT, program, { racine: RACINES.scene });
@@ -949,7 +949,7 @@ declare function setScene(s: Scene): void;
 export const saisirNotes = (s: Scene, v: string) => setScene(setNotes(s, v));
 export const basculer = (s: Scene, k: string) => setScene(setSceneFlags(s, { [k]: true }));
 export const renommer = (s: Scene, v: string): Scene => ({ ...s, id: v });\n`,
-      ...pontQuiEdite({ 'src/noyau/edition/inspecteur': ['saisirNotes', 'basculer', 'renommer'] }),
+      ...sessionQuiEdite({ 'src/noyau/edition/inspecteur': ['saisirNotes', 'basculer', 'renommer'] }),
     });
     try {
       expect(ids(orphanFields(auditerLEditabilite(VIRTUAL_ROOT, program, { racine: RACINES.scene })))).toEqual(['Scene.flags', 'Scene.flags{}']);
@@ -973,7 +973,7 @@ import { setNotes } from '../../hote/editorState';
 declare function setScene(s: Scene): void;
 export const saisirNotes = (s: Scene, v: string) => setScene(setNotes(s, v));
 export const renommer = (s: Scene, v: string): Scene => ({ ...s, id: v });\n`,
-      ...pontQuiEdite({ 'src/noyau/edition/inspecteur': ['saisirNotes', 'renommer'] }),
+      ...sessionQuiEdite({ 'src/noyau/edition/inspecteur': ['saisirNotes', 'renommer'] }),
     });
     try {
       const rows = auditerLEditabilite(VIRTUAL_ROOT, program, { racine: RACINES.scene });
@@ -983,20 +983,15 @@ export const renommer = (s: Scene, v: string): Scene => ({ ...s, id: v });\n`,
     } finally { program.dispose(); }
   });
 
-  it('le chemin Godot crédite : une primitive atteinte depuis la méthode `editer` du pont, et elle seule', () => {
-    // `setNotes` n'est appelée que par `editer`, `setSceneFlags` que par une autre méthode du pont (la partie, que
-    // l'auteur n'édite pas).
+  it('une primitive atteinte depuis le verbe `editer` crédite, et elle seule', () => {
+    // `setNotes` n'est appelée que par `editer`, `setSceneFlags` que par une autre fonction du module.
     const program = virtualProgram({
       'src/noyau/monde/scene.ts': PRIMITIVES['src/noyau/monde/scene.ts'],
       'src/noyau/sceneEdit/racine.ts': PRIMITIVES['src/noyau/sceneEdit/racine.ts'],
-      'hotes/godot/pont/pont.ts': `import type { Scene } from '../../../src/noyau/monde/scene';
-import { setNotes, setSceneFlags } from '../../../src/noyau/sceneEdit/racine';
-export function creerPont(s: Scene) {
-  return {
-    editer(v: string) { return setNotes(s, v); },
-    jouer() { return setSceneFlags(s, { vu: true }); },
-  };
-}\n`,
+      'src/noyau/edition/session.ts': `import type { Scene } from '../monde/scene';
+import { setNotes, setSceneFlags } from '../sceneEdit/racine';
+export function editer(s: Scene, v: string) { return setNotes(s, v); }
+export function jouer(s: Scene) { return setSceneFlags(s, { vu: true }); }\n`,
     });
     try {
       const rows = auditerLEditabilite(VIRTUAL_ROOT, program, { racine: RACINES.scene });
@@ -1026,7 +1021,7 @@ declare function setScene(s: Scene): void;
 export const saisirNotes = (s: Scene, v: string) => setScene(setNotes(s, v));
 export const voir = (s: Scene) => drapeaux(s);
 export const renommer = (s: Scene, v: string): Scene => ({ ...s, id: v });\n`,
-      ...pontQuiEdite({ 'src/noyau/edition/inspecteur': ['saisirNotes', 'voir', 'renommer'] }),
+      ...sessionQuiEdite({ 'src/noyau/edition/inspecteur': ['saisirNotes', 'voir', 'renommer'] }),
     });
     try {
       const rows = auditerLEditabilite(VIRTUAL_ROOT, program, { racine: RACINES.scene });
@@ -1048,7 +1043,7 @@ declare function rectTire(): Rect;
 export const redimensionner = (s: Scene): Scene => ({ ...s, parts: s.parts.map((p): Partie => ({ ...p, foot: rectTire() })) });\n`,
       'src/noyau/edition/Copie.ts': `import type { Partie } from '../monde/scene';
 export const copier = (p: Partie, modele: Partie): Partie => ({ ...p, foot: modele.foot });\n`,
-      ...pontQuiEdite({ 'src/noyau/edition/Poignee': ['redimensionner'], 'src/noyau/edition/Copie': ['copier'] }),
+      ...sessionQuiEdite({ 'src/noyau/edition/Poignee': ['redimensionner'], 'src/noyau/edition/Copie': ['copier'] }),
     });
     try {
       const rows = auditerLEditabilite(VIRTUAL_ROOT, program, { racine: RACINES.scene });

@@ -7,7 +7,7 @@ bandoulière, la feuille enroulée en spirale lisible en bout, chacun lié en so
 lisible fait ~118 px de long et ~25 px de diamètre. Échelle relevée : environ 570 px/m (1,75 m de la semelle au sommet du
 crâne, HYPOTHÈSE du contrat).
 
-Repère de la prise `main` de la base, qui est aussi celui du rangement (section « Atelier 3D » du contrat du pont) :
+Repère de la prise `main` de la base, qui est aussi celui du rangement :
 rangé, +Y suit le bas de l'emplacement, +Z sort sur sa normale, l'origine sur l'emplacement ; la face arrière se pose sur
 ce qui est porté dessous. Le rouleau est centré sur l'origine, le long de +Y, son dos sur z = 0. Mètres.
 """

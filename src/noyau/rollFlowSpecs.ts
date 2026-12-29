@@ -24,12 +24,9 @@ import type { FermetureDuJet, RaisonDuRefus } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, fluxAccepte, rangeeFacultative, viseUneRangee, type FlowKey, type FluxDuVerbe, type RollVerb } from './flowVerbs';
 import { refuserGeste } from './refusVisible';
-import {
-  deDuJet,
-  FERMETURES_DITES,
-  makeRollFlow,
-  type RollFlowHandlers,
-} from './rollFlowFactory';
+import { deDuJet, type RollFlowHandlers } from './fluxDeJet/contrat';
+import { FERMETURES_DITES } from './fluxDeJet/fermetures';
+import { makeRollFlow } from './rollFlowFactory';
 import {
   declarationDuReglage,
   declarationDuReglageNomme,

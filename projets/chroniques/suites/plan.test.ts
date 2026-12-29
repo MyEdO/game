@@ -1,5 +1,4 @@
-/** La carte du monde de la partie chroniques : la page des pions (`Projection.monde`) et l'élément `carte/plan` que le
- *  pont Godot reçoit (`planDeLaCarte`) tiennent la même composition, chaque lieu à sa position ; ses noms posés sans
+/** La carte du monde de la partie chroniques : la page des pions (`Projection.monde`) et l'élément `carte/plan` (`planDeLaCarte`) tiennent la même composition, chaque lieu à sa position ; ses noms posés sans
  *  chevauchement à chaque niveau de zoom, les villes et la capitale en cartouche. MyEdO/game#5628, MyEdO/game#5651,
  *  MyEdO/game#5652 */
 import { afterAll, describe, expect, it } from 'vitest';

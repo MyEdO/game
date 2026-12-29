@@ -188,12 +188,12 @@ export function refusDesGabarits(gabarits: readonly GabaritApplique[], creature:
     if (creature !== undefined && gabarit.admet && !admise(gabarit.admet, creature, cat)) fautes.push(t('gabarits.refus.admet', { gabarit: g.id, creature, traits: gabarit.admet.traits.join(', '), taille: gabarit.admet.tailleMax }));
     const autre = gabarit.exclusif === undefined ? undefined : gabarits.slice(0, rang).find((x) => entreeDe('creatureTemplates', x.id, cat)?.exclusif === gabarit.exclusif);
     if (autre) fautes.push(t('gabarits.refus.exclusif', { gabarit: g.id, autre: autre.id, exclusif: gabarit.exclusif! }));
-    if (gabarit.requiert !== undefined && !gabarits.slice(0, rang).some((x) => x.id === gabarit.requiert)) fautes.push(t('gabarits.refus.requiert', { gabarit: g.id, requis: gabarit.requiert }));
+    if (gabarit.requiert !== undefined && !gabarits.slice(0, rang).some((x) => x.id === gabarit.requiert?.id)) fautes.push(t('gabarits.refus.requiert', { gabarit: g.id, requis: gabarit.requiert.id }));
     const prises = g.choix?.options ?? [];
     for (const [i, id] of prises.entries()) {
       const option = gabarit.options?.find((o) => o.id === id);
       if (!option || prises.indexOf(id) !== i) fautes.push(t('gabarits.refus.option', { gabarit: g.id, option: id }));
-      else if (option.requiert !== undefined && !prises.includes(option.requiert)) fautes.push(t('gabarits.refus.optionRequise', { gabarit: g.id, option: id, requise: option.requiert }));
+      else if (option.requiert !== undefined && !prises.includes(option.requiert.id)) fautes.push(t('gabarits.refus.optionRequise', { gabarit: g.id, option: id, requise: option.requiert.id }));
       if (option && creature !== undefined && option.pour && !option.pour.some((x) => x === creature)) fautes.push(t('gabarits.refus.optionPour', { gabarit: g.id, option: id, creatures: option.pour.join(', ') }));
     }
     const montures = lesMontures(gabarits.slice(0, rang + 1), cat);

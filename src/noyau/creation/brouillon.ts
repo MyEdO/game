@@ -483,7 +483,7 @@ export function withSpecies(d: CreatorDraft, id: string, cat: Catalogue = catalo
   // au porteur de l'espèce, `draftPorteur`, variante), les jets de ses Talents compris ; changer de race (`refChar`)
   // invalide aussi le physique, ses jets et ceux du nom, tirés aux tables de la race ; le nom écrit reste.
   const { variante: _variante, ...sansVariante } = sansLesRangees(d, cat);
-  const memeRace = draftSpecies(d, cat)?.refChar === draftSpecies({ ...d, speciesId: id }, cat)?.refChar;
+  const memeRace = draftSpecies(d, cat)?.refChar.id === draftSpecies({ ...d, speciesId: id }, cat)?.refChar.id;
   return {
     ...sansVariante,
     speciesId: id,
@@ -529,7 +529,7 @@ export function varianteATirer(d: CreatorDraft): CreatorDraft {
 /** Le remplacement d'une portion de la colonne (MDG 09 l.9) s'offre-t-il à cette espèce ? Oui si une
  *  portion porte sa colonne. */
 export const coastalSwapAvailable = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): boolean => {
-  const col = draftSpecies(d, cat)?.refCareer;
+  const col = draftSpecies(d, cat)?.refCareer?.id;
   return col !== undefined && portionDeLaColonne(col, cat) !== undefined;
 };
 
@@ -1425,7 +1425,7 @@ export function choixDesYeux(d: CreatorDraft, cat: Catalogue = catalogueDuProces
   couleurs: ReferenceDeCouleur[];
   premierePourUnePaire: ReferenceDeCouleur | undefined;
 } {
-  const colonne = draftSpecies(d, cat)?.refChar;
+  const colonne = draftSpecies(d, cat)?.refChar.id;
   if (!colonne) return { couleurs: [], premierePourUnePaire: undefined };
   const yeux = documentDeRace(colonne, cat).yeux;
   const couleurs = yeux.entries.filter((rangee) => !rangee.choixLibre).map(({ id }) => ({ id, colonne }));
@@ -1485,7 +1485,7 @@ export function avecLesRangsDuNom(d: CreatorDraft, race: string, rangs: readonly
  *  `nomDEmprunt` du document de race) ; sans espèce ni banque, le brouillon est INCHANGÉ. ADE II 02 l.327 */
 export function nomATirer(d: CreatorDraft, emprunt = false, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
   const sp = draftSpecies(d, cat);
-  const race = sp && (emprunt ? documentDeRace(sp.refChar, cat).nomDEmprunt?.id : sp.refChar);
+  const race = sp && (emprunt ? documentDeRace(sp.refChar.id, cat).nomDEmprunt?.id : sp.refChar.id);
   return race && banqueDeNoms(race, d.apparence.sex, cat) ? avecLesRangsDuNom(d, race, [], cat) : d;
 }
 
@@ -1493,7 +1493,7 @@ export function nomATirer(d: CreatorDraft, emprunt = false, cat: Catalogue = cat
  *  déjà tombé) : l'âge, la taille, les yeux, les cheveux ; aucun sans espèce. L'âge d'une option prise se tire à ses dés, ou se
  *  saisit sans jet. LDB 05 l.701-768 ; HEPG 20 l.21-26 ; DPG 19 l.99 */
 export function desDuPhysique(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { trait: keyof JetsDuPhysique; de: DiceSpec }[] {
-  const race = draftSpecies(d, cat)?.refChar;
+  const race = draftSpecies(d, cat)?.refChar.id;
   if (!race) return [];
   const age = ageDesOptions(prisesDuBrouillon(d, cat));
   return (['age', 'height', 'yeux', 'cheveux'] as const).flatMap((trait) =>
@@ -1503,7 +1503,7 @@ export function desDuPhysique(d: CreatorDraft, cat: Catalogue = catalogueDuProce
  *  s'ajoute aux précédents, la face d'un trait chiffré lancé un à un aussi : il se lit à son dernier dé (`valeurDuJet`).
  *  LDB 05 l.701-768 */
 export function avecLeJetDuPhysique(d: CreatorDraft, trait: keyof JetsDuPhysique, jet: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const race = garanti(draftSpecies(d, cat), d.speciesId, 'espèce du physique').refChar;
+  const race = garanti(draftSpecies(d, cat), d.speciesId, 'espèce du physique').refChar.id;
   if (trait === 'yeux') {
     const eyes = [...(d.jetsDuPhysique?.yeux ?? []), jet];
     const [premiere, seconde] = eyes.map((j) => traitsDuPhysique.yeux.lire(race, j, cat));
@@ -1527,7 +1527,7 @@ export function withAge(d: CreatorDraft, age: number, cat: Catalogue = catalogue
  *  règle lance un à un sous la procédure du brouillon (`seLanceUnAUn`) attend ses faces dans une liste, qu'un changement
  *  de règle ne défait pas, sauf l'âge d'une option prise ; sans espèce, le brouillon est INCHANGÉ. LDB 05 l.701-768 */
 export function physiqueATirer(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const race = draftSpecies(d, cat)?.refChar;
+  const race = draftSpecies(d, cat)?.refChar.id;
   if (!race) return d;
   const ageDOption = ageDesOptions(prisesDuBrouillon(d, cat));
   const unAUn = TRAITS_CHIFFRES.filter((trait) => (trait !== 'age' || !ageDOption) && seLanceUnAUn(trait, race, d.procedure, cat));
@@ -1657,14 +1657,14 @@ export function refusDesJets(d: CreatorDraft, cat: Catalogue): RaisonDuRefus | n
     && (!d.speciesRoll || tombe(d.speciesRoll.roll, randomSpeciesTable(especesOffertes(d, cat), cat).die))
     && (!sp || d.careerRolls.every(({ id, roll, second }) => {
       const variante = second && varianteDe(id, sp, cat);
-      return tombe(roll, tableDeCarrieres(sp.refCareer, d.coastalSwap, cat).die) && (!variante || tombe(second.roll, deDeLaTableTiree(variante)));
+      return tombe(roll, tableDeCarrieres(sp.refCareer?.id, d.coastalSwap, cat).die) && (!variante || tombe(second.roll, deDeLaTableTiree(variante)));
     }))
     && (d.starRollValue === undefined || !collectionDuCatalogue('stars', cat).length || tombe(d.starRollValue, starDie(cat)))
     && talents.every(({ jets, de }) => jets.every((jet) => tombe(jet, de)))
     && desDesDotations(d, cat).every(({ adresse, de }) => d.jetsDesDotations?.[adresse] === undefined || tombe(d.jetsDesDotations[adresse], de))
     && (!banque || d.jetsDuNom!.rangs.every((rang, i) => tombe(rang, { n: 1, sides: banque.reservoirs[i]?.length ?? 0 })))
     && Object.values(d.options ?? {}).every(({ jet, vecues }) => (jet === undefined || tombe(jet, D_100))
-      && (!sp || Object.values(vecues ?? {}).every((v) => !v.jet || tombe(v.jet.roll, tableDeCarrieres(sp.refCareer, d.coastalSwap, cat).die))))
+      && (!sp || Object.values(vecues ?? {}).every((v) => !v.jet || tombe(v.jet.roll, tableDeCarrieres(sp.refCareer?.id, d.coastalSwap, cat).die))))
     && (d.jetDeLaDestinee === undefined || tombe(d.jetDeLaDestinee, D_100))
     && (!physique.length || Object.entries(d.jetsDuPhysique ?? {}).every(([trait, jets]) => {
       const des = physique.filter((x) => x.trait === trait);

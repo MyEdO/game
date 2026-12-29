@@ -58,7 +58,7 @@ import { chargeDuJet } from './jetsEnVue';
 import { batailleEntreJoueurs } from './sieges';
 import { nomEnVue, nomObserve } from './visionDuGroupe';
 import { factionDuMembre } from './compagnies';
-import { relanceAuDe } from './rollFlowFactory';
+import { relanceAuDe } from './fluxDeJet/depenses';
 import { marquerLeChefDeGuerre, setClotureDeCascade } from './cascade';
 import { dispatchCascadeDone } from './combat/clotureDeLaCascade';
 import {

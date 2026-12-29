@@ -49,7 +49,7 @@ import { snapshotSave, chargerLaSave } from './persistance/save';
 import { chancesDuJet } from './soldeDuJet';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { fermeturesDuFlux } from './verbesOuverts';
-import type { PendingBase } from './rollFlowFactory';
+import type { PendingBase } from './fluxDeJet/contrat';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, idDeLAttaque, lancerLAttaque } from './attaque.testkit';

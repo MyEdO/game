@@ -606,7 +606,7 @@
           "fichiers": [
             "merchantFamilies.json"
           ],
-          "desc": "Familles du stock marchand affichées dans l’étal Godot, dans l’ordre du registre et selon la règle de classement `match` (unité, bouclier, catégorie, repli)."
+          "desc": "Familles du stock marchand affichées dans l’étal, dans l’ordre du registre et selon la règle de classement `match` (unité, bouclier, catégorie, repli)."
         }
       ]
     },

@@ -1,0 +1,262 @@
+/** Le tour du monde : les coups posés, la semaine, les affaires, les calculs longs. */
+import {
+  type Seance,
+  type TableDeLaSession,
+  auJourLeJour,
+  commencee,
+  desDuMondeDOffice,
+  dire,
+  entamee,
+  etat,
+  quitter,
+  retenirLaBande,
+  seJoueEnScene,
+  table,
+} from './seance';
+import { type CoupJoue, jouerLeJeu, lignesSuivantes, refusDesResultats } from '../../../src/hote/jouerLeJeu';
+import { vueDeGestion } from '../partieDeGestion';
+import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
+import { groupeALaTable } from '../../../src/hote/joueurDeCampagne';
+import { fenetreADessiner } from '../../../src/hote/gestes';
+import { bandeEnScene, enScene, marcheEnScene } from '../../../src/hote/enScene';
+import { AUTO_SLOT, HALTE_SLOT, ecrireLaSauvegarde, lireLaSauvegarde } from '../../../src/hote/sauvegardes';
+import { jouerSansLeJoueur, preparerLaSemaine } from '../../../src/hote/semaine';
+import { semaineNeuve } from '../../../src/hote/bilanDeLaSemaine';
+import { combatOuvert, ouvrirLeCombat } from '../ecranDeCombat';
+import { musiqueDeLaTable } from '../../../src/hote/musique';
+import { musique } from '../musique';
+import { apresLaPeinture, dessinsDeLaPage } from '../page';
+import { rendre } from './rendu';
+import { affaireEnAttente, partieFinie } from '../../../src/hote/tour';
+
+/** Ce que dure au moins (ms) un à-coup d'un calcul long du tour : entre deux images de la page à l'écran, ou d'une page
+ *  cachée, que le navigateur ne réveille qu'une fois par seconde. */
+const A_COUP_MS = { visible: 40, hidden: 1000 };
+/** À quel intervalle un calcul long redit où en est le monde. */
+const NOUVELLES_MS = 1000;
+const recevoir = (seance: Seance, resultats: CoupJoue['resultats']) => {
+  const raison = refusDesResultats(table(seance), resultats);
+  if (raison) throw new Error(raison);
+};
+/** Rend au monde la visite en cours, dont le tour reprend. */
+export const repartir = (seance: Seance) => {
+  const close = seance.visite!;
+  seance.visite = null;
+  seance.enVisite.length = 0;
+  if (seance.tableEnLigne?.rendue) {
+    seance.ailleurs = true;
+    return seance.tableEnLigne.rendue(close.derivee);
+  }
+  poserLeCoup(seance, close.rendre(seance.panneau));
+};
+/** Joue la fermeture de la fenêtre qui tient la main ; `false` si elle n'en offre aucune. */
+const fermerLaFenetre = (seance: Seance): boolean => {
+  const fermer = vueDeGestion(table(seance), seance.panneau, () => null).zones['fenetre.gestes'].find((b) => b.type === 'bouton' && !b.refus && 'type' in b.jeu && b.jeu.type === NOM_DE_VERBE.fenetreFermer);
+  if (fermer?.type !== 'bouton') return false;
+  poserLeCoup(seance, jouerLeJeu(table(seance), fermer.jeu, seance.panneau));
+  return true;
+};
+/** Rouvre l'écran du lieu où se tient le groupe quand rien ne tient la main. */
+const seTenirAuLieu = (seance: Seance) => {
+  const s = etat(seance);
+  if (!commencee(seance) || s.partyWiped || seance.panneau || s.interlude || s.travelPlan || !groupeALaTable(table(seance)).ici) return;
+  const disposition = fenetreADessiner(s)?.disposition;
+  if (seJoueEnScene(seance)) {
+    const lieu = seance.joueur.lieu();
+    if (lieu === seance.enPlace) {
+      // L'écran du lieu ne s'ouvre que sur qui le groupe aborde.
+      if (disposition === 'ecranDuLieu' && !enScene(s, seance.aborde)?.conversation) fermerLaFenetre(seance);
+      return;
+    }
+    if (disposition && disposition !== 'ecranDuLieu') return;
+    // Une partie sauvée hors de toute scène la rejoint par l'écran de son lieu, que rien n'a ouvert.
+    if (!disposition && !s.scene) poserLeCoup(seance, seance.joueur.ouvrirLeLieu(seance.panneau));
+    if ((disposition || !s.scene) && !fermerLaFenetre(seance)) return;
+    seance.enPlace = lieu;
+    if (auJourLeJour(seance) && seance.joueur.sauvegardable()) ecrireLaSauvegarde(seance.garde, seance.projet, HALTE_SLOT, seance.campagne.sauver(seance.o, new Date().toISOString()));
+    return;
+  }
+  if (disposition) return;
+  poserLeCoup(seance, jouerLeJeu(table(seance), { type: NOM_DE_VERBE.ouvrirLeLieu, args: [] }, seance.panneau));
+};
+export const poserLeCoup = (seance: Seance, c: CoupJoue) => {
+  seance.panneau = c.panneau;
+  if (c.resultats.length) seance.sujet = null;
+  dire(seance, c.journal);
+  if (!seance.visite) seance.vecue.entrees.push(...c.resultats.flatMap((r) => r.journal.flatMap((l) => (l.de === 'journal' ? [l.entree] : []))));
+  if (seance.recusDits) { seance.recus = []; seance.recusDits = false; }
+  seance.recus.push(...c.resultats);
+  seance.chemin.push(...marcheEnScene(etat(seance), c.resultats));
+  recevoir(seance, c.resultats);
+};
+/** Joue le tour du monde, par à-coups ; le groupe en histoire en regagne sa scène. MyEdO/game#5982 ; MyEdO/game#7827 */
+export const jouerLeTour = function* (seance: Seance): Generator<void, void> {
+  const coup = yield* seance.joueur.tourSuivant(seance.panneau);
+  seance.enPlace = undefined;
+  seance.ouvert = null;
+  poserLeCoup(seance, coup);
+};
+/** Tient la semaine de la bande : la page qui la prépare quand l'interlude est ouvert, puis, passée, son tour, en ligne les ordres de ce
+ *  joueur ; `true` : la suite s'en charge. MyEdO/game#7875 */
+const suivreLaSemaine = (seance: Seance): boolean => {
+  if (!seance.semaine && etat(seance).interlude && !seance.visite) ouvrirLaSemaine(seance);
+  if (!seance.semaine?.page.lancee() || !seance.semaine.page.avancer((c) => poserLeCoup(seance, c), seance.panneau)) return false;
+  seance.semaine = null;
+  seance.bilanDu = auJourLeJour(seance);
+  if (seance.bilanDu) return false;
+  if (seance.tableEnLigne) ordonner(seance, seance.tableEnLigne);
+  else if (etat(seance).reglageDuTour?.depuisLeCamp) calculer(seance, () => jouerLeTour(seance));
+  else seance.ouvert = 'carte';
+  return seance.ouvert !== 'carte';
+};
+/** Ouvre la page de la semaine, son chef choisi. */
+export const ouvrirLaSemaine = (seance: Seance) => {
+  seance.ouvert = null;
+  seance.semaine = { page: preparerLaSemaine(seance.o, seance.campagne), choisis: bandeEnScene(etat(seance)).slice(0, 1).map((m) => m.id), volet: 'ordre' };
+};
+/** La semaine qui commence se compte de l'instant présent. */
+export const commencerLaSemaine = (seance: Seance) => {
+  seance.bilanDu = false;
+  seance.semainePassee = null;
+  retenirLaBande(seance);
+  seance.vecue = semaineNeuve(etat(seance));
+  seance.momentsLus = 0;
+  seance.tourVecu = etat(seance).tourDeCampagne?.numero ?? null;
+};
+/** Suit le tour du monde : une partie qui commence, une semaine que le monde vient de clore. */
+const suivreLeTour = (seance: Seance) => {
+  if (!commencee(seance) || auJourLeJour(seance)) return;
+  const { tourDeCampagne } = etat(seance);
+  if (seance.tourVecu === null) {
+    if (seance.reprise) seance.tourVecu = tourDeCampagne!.numero;
+    else commencerLaSemaine(seance);
+  } else seance.bilanDu ||= tourDeCampagne!.numero !== seance.tourVecu;
+};
+/** Joue la première affaire du tour en attente : une rencontre aux dés du monde ou, le groupe s'y battant, dans l'écran
+ *  de combat, qui en rend l'issue au monde ; ou la visite de site que la page ouvre. MyEdO/game#7024 */
+const jouerLAffaire = function* (seance: Seance): Generator<void, void> {
+  const r = seance.joueur.affaire(seance.panneau)!;
+  if ('siege' in r) return laisserA(seance, r.siege, 'affaire');
+  if ('sansJoueur' in r) return poserLeCoup(seance, yield* r.sansJoueur);
+  if (r.visite !== null) {
+    seance.visite = r;
+    return recevoir(seance, r.recus);
+  }
+  const { derivee, recus, joueurs, rendre: clore } = r;
+  if (seance.tableEnLigne?.partagee && joueurs.length > 1) {
+    seance.ailleurs = true;
+    return seance.tableEnLigne.partagee({ derivee, recus, rendre: (issue) => clore(issue, seance.panneau) });
+  }
+  // Le combat a la page : le calcul qui le suit la repeint.
+  seance.section.removeAttribute('aria-busy');
+  seance.grandeScene.cacher();
+  seance.voile.lever();
+  musique.jouer(musiqueDeLaTable(derivee));
+  ouvrirLeCombat(seance.combat, { vie: seance.vie, enScene: seance.reglesEnScene, partie: derivee, dessins: dessinsDeLaPage(() => derivee.partie.etat()), stockage: seance.stockage, recus, fin: ({ issue }) => seance.voile.couvrir(() => tenter(seance, () => {
+    if (!seance.tableEnLigne?.rendue) return poserLeCoup(seance, clore(issue, seance.panneau));
+    seance.ailleurs = true;
+    seance.tableEnLigne.rendue(derivee, issue);
+  })) });
+};
+/** L'affaire ou la fenêtre du monde se joue chez le joueur du siège `siege`. */
+const laisserA = (seance: Seance, siege: number, sorte: 'affaire' | 'jet') => {
+  seance.ailleurs = true;
+  seance.tableEnLigne!.ailleurs!(siege, sorte);
+};
+/** Joue `agir` et ce qui le suit sans le joueur : les fenêtres que personne ne tient, le combat ouvert, la visite rendue,
+ *  l'affaire due (`calculer`, puis de nouveau cette suite), puis sauve et dessine. MyEdO/game#7392 */
+const jouer = (seance: Seance, agir: () => void) => {
+  try {
+    agir();
+    if (seance.ailleurs) return;
+    if (seance.tableEnLigne?.sorte === 'jet') return rendre(seance);
+    if (seance.visite && partieFinie(etat(seance))) return jouer(seance, () => repartir(seance));
+    if (commencee(seance) && etat(seance).screen === 'menu') {
+      const halte = lireLaSauvegarde(seance.garde, seance.projet, HALTE_SLOT);
+      if (halte) ecrireLaSauvegarde(seance.garde, seance.projet, AUTO_SLOT, halte);
+      return quitter(seance);
+    }
+    poserLeCoup(seance, seance.joueur.sansJoueur(seance.panneau, table(seance)));
+    // Un dé lancé depuis la fiche se lance devant elle, pas derrière.
+    if (seance.panneau && 'fiche' in seance.panneau && etat(seance).pendingCascade) seance.panneau = null;
+    if ((auJourLeJour(seance) && !seance.panneau) || desDuMondeDOffice(seance)) poserLeCoup(seance, seance.joueur.sansDecision(seance.panneau));
+    suivreLeTour(seance);
+    if (seance.bilanDu && seJoueEnScene(seance) && !seance.visite && !seance.panneau && !seance.tableEnLigne?.ailleurs) jouerSansLeJoueur(seance.o, seance.panneau, (c) => poserLeCoup(seance, c));
+    if (etat(seance).battle) {
+      seance.balade?.controle.fermer();
+      seance.grandeScene.cacher();
+      seance.voile.lever();
+      musique.jouer(musiqueDeLaTable(table(seance)));
+      ouvrirLeCombat(seance.combat, { vie: seance.vie, enScene: seance.reglesEnScene, partie: table(seance), dessins: seance.dessins, stockage: seance.stockage, recus: [], fin: (f) => seance.voile.couvrir(() => tenter(seance, () => dire(seance, lignesSuivantes(table(seance), f.journal)))) });
+    }
+    if (combatOuvert()) return;
+    if (seJoueEnScene(seance) && !seance.panneau && suivreLaSemaine(seance)) return;
+    const siege = seance.tableEnLigne?.ailleurs && !seance.visite ? seance.joueur.siegeDeLaFenetre() : null;
+    if (siege !== null) return laisserA(seance, siege, 'jet');
+    if (!seance.visite && affaireEnAttente(etat(seance))) return calculer(seance, () => jouerLAffaire(seance));
+    if (auJourLeJour(seance) && !seance.panneau && seance.joueur.tourDu()) return calculer(seance, () => jouerLeTour(seance));
+    // Au jour le jour, le groupe prend ce qu'on lui remet : la scène le dit, la fiche le passe d'un héros à l'autre.
+    if (auJourLeJour(seance) && !seance.panneau && etat(seance).pendingLoot) fermerLaFenetre(seance);
+    seTenirAuLieu(seance);
+    seance.tableEnLigne?.jouee(seance.o);
+    seance.engagee ||= commencee(seance) || (seance.joueur.faction() !== undefined && entamee(seance));
+    if (!seance.tableEnLigne && seance.engagee && !seance.visite && seance.joueur.sauvegardable()) {
+      ecrireLaSauvegarde(seance.garde, seance.projet, AUTO_SLOT, seance.campagne.sauver(seance.o, new Date().toISOString()));
+    }
+  } catch (e) {
+    seance.refus = e instanceof Error ? e.message : String(e);
+  }
+  rendre(seance);
+};
+/** Joue `agir`, un calcul long du tour, une fois peinte la carte qui l'annonce : par à-coups, entre lesquels la page
+ *  reste vivante, d'une traite sans `Worker` (jsdom). MyEdO/game#7392 ; MyEdO/game#7689 */
+export const calculer = (seance: Seance, agir: () => Iterator<void, void>) => {
+  let travail: Iterator<void, void> | undefined;
+  seance.calculDu = true;
+  if (seance.section.getAttribute('aria-busy') !== 'true') rendre(seance);
+  let dessinee = performance.now();
+  const suivre = () => {
+    const fin = typeof Worker === 'undefined' ? Infinity : performance.now() + A_COUP_MS[document.visibilityState];
+    let suite: (() => void) | null = null;
+    seance.calculDu = false;
+    try {
+      travail ??= agir();
+      do if (travail.next().done) suite = () => {};
+      while (!suite && performance.now() < fin);
+    } catch (e) {
+      suite = () => { throw e; };
+    }
+    if (suite) return jouer(seance, suite);
+    seance.calculDu = true;
+    if (seance.commandes && performance.now() - dessinee > NOUVELLES_MS) {
+      rendre(seance);
+      dessinee = performance.now();
+    }
+    setTimeout(suivre);
+  };
+  void apresLaPeinture(suivre);
+};
+/** Mène le geste `geste` du joueur quand il a la main ; en ligne, ce que la table remet n'attend pas le voile. */
+export const prendre = (seance: Seance, geste: () => void) => {
+  if (combatOuvert() || seance.calculDu || (!seance.tableEnLigne && seance.voile.tenu())) return;
+  seance.refus = null;
+  seance.depuis = seance.journal.length;
+  seance.chemin = [];
+  geste();
+};
+export const tenter = (seance: Seance, agir: () => void) => prendre(seance, () => jouer(seance, agir));
+export const resoudre = (seance: Seance) => prendre(seance, () => calculer(seance, () => jouerLeTour(seance)));
+/** Donne les ordres de la semaine à la table `t` : tenir, à qui n'en a pas reçu ; rien si la partie n'a pas la main. */
+export const ordonner = (seance: Seance, t: TableDeLaSession) => {
+  if (combatOuvert() || seance.calculDu) return;
+  tenter(seance, () => {
+    seance.joueur.tenirLesAutres(seance.panneau).forEach((c) => poserLeCoup(seance, c));
+    poserLeCoup(seance, seance.joueur.ouvrirLeLieu(seance.panneau));
+    const raison = seance.joueur.refusDOrdonner();
+    if (raison) throw new Error(raison);
+  });
+  if (seance.refus !== null) return;
+  seance.ouvert = null;
+  poserLeCoup(seance, seance.joueur.ouvrirLeLieu(seance.panneau));
+  t.ordonnee();
+};

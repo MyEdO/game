@@ -34,8 +34,8 @@ afterAll(() => {
 const cat4e = partie4e.etat().catalogue;
 const cat5e = partie5e.etat().catalogue;
 
-/** Le catalogue de la composition de `cat`, recomposé après une pose au registre, comme le pont après une écriture
- *  (`remettre`, `hotes/godot/pont/pont.ts`). MyEdO/game#7212 */
+/** Le catalogue de la composition de `cat`, recomposé après une pose au registre, comme un hôte après une
+ *  écriture. MyEdO/game#7212 */
 const recomposer = (cat: typeof cat4e) => composerLeJeu({ regles: cat.composition.regles, coeur: coeurDeLaPartie(cat) });
 
 /** Les ids des règles optionnelles que les réglages de `partie` offrent. */

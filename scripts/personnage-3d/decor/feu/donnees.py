@@ -29,8 +29,7 @@ les flammes des trois bougies du chandelier et de l'applique, dont celle du mili
 
 Matières : l'écorce des bûches prend `bois-mort`, dont la texture est une écorce, et leurs bouts sciés `bois-chene`, que
 la recette nomme pour la bûche entière. Les vitres du lampadaire, du fanal et de la lanterne de poupe prennent
-`braises`, que la recette donne au corps de leur lanterne : leur nœud `emet` luit de la couleur de sa matière
-(`MontageDesModeles._allumer`). Le catalogue n'a ni cendre ni flamme : le lit du feu de camp est tout de braises, les
+`braises`, que la recette donne au corps de leur lanterne : leur nœud `emet` luit de la couleur de sa matière. Le catalogue n'a ni cendre ni flamme : le lit du feu de camp est tout de braises, les
 flammes des bougies aussi."""
 
 REFERENCES = ("aucune illustration au corpus",)

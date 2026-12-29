@@ -8,7 +8,7 @@ import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { aiOvercastPlan } from './combat/incantation';
 import { runCombatFlow } from './combat/triggeredTest';
 import { risquerLeSurmenage } from './surmenage';
-import { purgeClockEffects } from './upkeep';
+import { purgeClockEffects } from './entretien/horloge';
 import { refusDAcquerirLeTalent, refusDAugmentation } from './depenseDePx';
 import { marquesDuCombattant } from './marquesDesEtats';
 import { arcaneDomainGate } from '../engine/careerSlots';

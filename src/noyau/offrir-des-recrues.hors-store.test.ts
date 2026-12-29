@@ -130,7 +130,7 @@ describe('l’Effet `offrirDesRecrues` (MyEdO/game#5215)', () => {
     offrir(o);
     const c = deCandidats(o)[0]!;
     const { catalogue } = o.partie.etat();
-    expect(effectifDeLaCompagnie(o.partie.etat(), c.id).map((h) => entreeDe('species', h.species, catalogue)?.refChar)).toEqual(['nain', 'nain']);
+    expect(effectifDeLaCompagnie(o.partie.etat(), c.id).map((h) => entreeDe('species', h.species, catalogue)?.refChar.id)).toEqual(['nain', 'nain']);
     const { o: autre } = partieAu(E, REGLAGE, CHAPITRE);
     offrir(autre, 'flagellants');
     expect([refusDuJeu(autre), deCandidats(autre)]).toEqual([{ motif: 'recruesNonAdmises' }, []]);

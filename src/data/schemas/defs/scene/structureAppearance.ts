@@ -174,7 +174,7 @@ const doc = document(
     dessins: z.partialRecord(cleDeDessinDArete, dessinDArete).optional(),
   },
   {
-    kit: { label: 'Famille du kit 3D', hint: 'Les pièces 3D que l’hôte Godot pose sur une arête de cette apparence' },
+    kit: { label: 'Famille du kit 3D', hint: 'Les pièces 3D que l’immersion pose sur une arête de cette apparence' },
     wallHeightM: { label: 'Hauteur de mur', hint: 'En mètres' },
     detail: { label: 'Recette de détail' },
     face: { label: 'Couleur de face', hint: 'Teinte de base du pan de mur' },
@@ -203,7 +203,7 @@ const doc = document(
     codex: {
       exempt: {
         kind: 'vocabulaire-app-interne',
-        raison: "apparences de structure utilisées par la géométrie du noyau et le rendu Godot.",
+        raison: "apparences de structure utilisées par la géométrie du noyau et le rendu de l’immersion.",
       },
     },
     edit: { none: 'apparences de structure éditées au fichier' },

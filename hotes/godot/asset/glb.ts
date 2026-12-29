@@ -125,7 +125,7 @@ export function ecrireGlb(json: DocumentGltf, bin: Uint8Array | null): Uint8Arra
 const nomsDe = (liste: readonly { name?: unknown }[]): ReadonlySet<string> =>
   new Set(liste.map((e) => e.name).filter((n): n is string => typeof n === 'string'));
 
-/** Le nom de `n`, `null` absent ou vide : three.js (`GLTFLoader`, `nodeDef.name ?`) et Godot (`_assign_node_names`) tiennent un nom vide pour une absence de nom. */
+/** Le nom de `n`, `null` absent ou vide : three.js (`GLTFLoader`, `nodeDef.name ?`) tient un nom vide pour une absence de nom. */
 const nomDe = (n: { name?: unknown } | undefined): string | null => (typeof n?.name === 'string' && n.name !== '' ? n.name : null);
 
 const dans = (v: unknown, longueur: number): boolean => Number.isInteger(v) && (v as number) >= 0 && (v as number) < longueur;

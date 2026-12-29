@@ -144,7 +144,7 @@ const doc = document(
     },
     kitDEscalier: {
       label: 'Famille du kit d’escalier',
-      hint: 'Les pièces 3D (limon, rampe) que l’hôte Godot pose sur les côtés d’une volée de ce terrain — à renseigner si et seulement si le terrain est bâti sans bloc plein',
+      hint: 'Les pièces 3D (limon, rampe) que l’immersion pose sur les côtés d’une volée de ce terrain — à renseigner si et seulement si le terrain est bâti sans bloc plein',
     },
     motif: {
       label: 'Motif du plateau 2D',

@@ -8,6 +8,6 @@ description: À utiliser quand une affordance a besoin d'une icône, dès qu'on 
 
 Lire **`docs/ajouter-une-icone.md`** — registre auto-chargé (`src/data/schemas/icons/defs/` + gen-registry),
 charte de dessin (24×24, `currentColor`, lisible à 14px ; un tracé nu `trace` que la primitive qui l'affiche peint
-à son trait, ou une pièce peinte `svg`), deux rendus (`picto` du kit web, `Dessin` et `IconeDuCatalogue` de Godot,
+à son trait, ou une pièce peinte `svg`), un rendu (`picto` du kit web,
 chacun avec son trait). Toute affordance = **id d'icône EN DONNÉE** — jamais un émoji ;
 la liste d'exceptions du garde `no-emoji-affordance.test.ts` doit SE VIDER, jamais grossir.

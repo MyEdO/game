@@ -256,6 +256,8 @@ export type RaisonSansObjet =
   | { motif: 'souffleSansType' }
   /** Le lanceur renonce à diriger son Sort jeté. LDB 47 l.28 */
   | { motif: 'sortRenonce' }
+  /** La part qu'il lance attend celle d'un autre lanceur au même Round. VDM 15 l.407 */
+  | { motif: 'partDeSortSeule' }
   /** La Zone d'Effet du Sort ne touche personne. LDB 47 l.28 */
   | { motif: 'zoneSansCible' }
   /** Un héros garanti contre le temps du `volet` (froid ou chaleur) par une protection magique. */

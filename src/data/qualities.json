@@ -3,6 +3,7 @@
     "id": "a-enroulement",
     "type": "qualities",
     "label": "À Enroulement",
+    "foundry": "wrap",
     "polarite": "atout",
     "subType": "arme",
     "descRef": {
@@ -47,6 +48,7 @@
     "id": "a-poudre-noire",
     "type": "qualities",
     "label": "À Poudre noire",
+    "foundry": "blackpowder",
     "polarite": "atout",
     "subType": "arme",
     "descRef": {
@@ -239,6 +241,7 @@
     "id": "a-repetition",
     "type": "qualities",
     "label": "À Répétition",
+    "foundry": "repeater",
     "polarite": "atout",
     "subType": "arme",
     "descRef": {
@@ -279,6 +282,7 @@
     "id": "assommante",
     "type": "qualities",
     "label": "Assommante",
+    "foundry": "pummel",
     "polarite": "atout",
     "subType": "arme",
     "descRef": {
@@ -439,6 +443,7 @@
     "id": "defensive",
     "type": "qualities",
     "label": "Défensive",
+    "foundry": "defensive",
     "polarite": "atout",
     "subType": "arme",
     "descRef": {
@@ -493,6 +498,7 @@
     "id": "devastatrice",
     "type": "qualities",
     "label": "Dévastatrice",
+    "foundry": "damaging",
     "polarite": "atout",
     "subType": "arme",
     "descRef": {
@@ -584,6 +590,7 @@
     "id": "empaleuse",
     "type": "qualities",
     "label": "Empaleuse",
+    "foundry": "impale",
     "polarite": "atout",
     "subType": "arme",
     "descRef": {
@@ -725,6 +732,7 @@
     "id": "a-explosion",
     "type": "qualities",
     "label": "À Explosion",
+    "foundry": "blast",
     "polarite": "atout",
     "subType": "arme",
     "descRef": {
@@ -789,6 +797,7 @@
     "id": "immobilisante",
     "type": "qualities",
     "label": "Immobilisante",
+    "foundry": "entangle",
     "polarite": "atout",
     "subType": "arme",
     "descRef": {
@@ -1282,6 +1291,7 @@
     "id": "incassable",
     "type": "qualities",
     "label": "Incassable",
+    "foundry": "unbreakable",
     "polarite": "atout",
     "subType": "arme",
     "descRef": {
@@ -1322,6 +1332,7 @@
     "id": "percutante",
     "type": "qualities",
     "label": "Percutante",
+    "foundry": "impact",
     "polarite": "atout",
     "subType": "arme",
     "descRef": {
@@ -1370,6 +1381,7 @@
     "id": "perforante",
     "type": "qualities",
     "label": "Perforante",
+    "foundry": "penetrating",
     "polarite": "atout",
     "subType": "arme",
     "descRef": {
@@ -1440,6 +1452,7 @@
     "id": "perturbante",
     "type": "qualities",
     "label": "Perturbante",
+    "foundry": "distract",
     "polarite": "atout",
     "subType": "arme",
     "descRef": {
@@ -1481,6 +1494,7 @@
     "id": "piege-lame",
     "type": "qualities",
     "label": "Piège-lame",
+    "foundry": "trapblade",
     "polarite": "atout",
     "subType": "arme",
     "descRef": {
@@ -1567,6 +1581,7 @@
     "id": "pistolet",
     "type": "qualities",
     "label": "Pistolet",
+    "foundry": "pistol",
     "polarite": "atout",
     "subType": "arme",
     "descRef": {
@@ -1625,6 +1640,7 @@
     "id": "pointue",
     "type": "qualities",
     "label": "Pointue",
+    "foundry": "precise",
     "polarite": "atout",
     "subType": "arme",
     "descRef": {
@@ -1669,6 +1685,7 @@
     "id": "precise",
     "type": "qualities",
     "label": "Précise",
+    "foundry": "accurate",
     "polarite": "atout",
     "subType": "arme",
     "descRef": {
@@ -1714,6 +1731,7 @@
     "id": "protectrice",
     "type": "qualities",
     "label": "Protectrice",
+    "foundry": "shield",
     "polarite": "atout",
     "subType": "arme",
     "descRef": {
@@ -1780,6 +1798,7 @@
     "id": "rapide",
     "type": "qualities",
     "label": "Rapide",
+    "foundry": "fast",
     "polarite": "atout",
     "subType": "arme",
     "descRef": {
@@ -2081,6 +2100,7 @@
     "id": "taille",
     "type": "qualities",
     "label": "Taille",
+    "foundry": "hack",
     "polarite": "atout",
     "subType": "arme",
     "descRef": {
@@ -2205,6 +2225,7 @@
     "id": "dangereuse",
     "type": "qualities",
     "label": "Dangereuse",
+    "foundry": "dangerous",
     "polarite": "defaut",
     "subType": "arme",
     "descRef": {
@@ -2245,6 +2266,7 @@
     "id": "epuisante",
     "type": "qualities",
     "label": "Épuisante",
+    "foundry": "tiring",
     "polarite": "defaut",
     "subType": "arme",
     "descRef": {
@@ -2289,6 +2311,7 @@
     "id": "imprecise",
     "type": "qualities",
     "label": "Imprécise",
+    "foundry": "imprecise",
     "polarite": "defaut",
     "subType": "arme",
     "descRef": {
@@ -2339,6 +2362,7 @@
     "id": "inoffensive",
     "type": "qualities",
     "label": "Inoffensive",
+    "foundry": "undamaging",
     "polarite": "defaut",
     "subType": "arme",
     "descRef": {
@@ -2401,6 +2425,7 @@
     "id": "lente",
     "type": "qualities",
     "label": "Lente",
+    "foundry": "slow",
     "polarite": "defaut",
     "subType": "arme",
     "descRef": {
@@ -2453,6 +2478,7 @@
     "id": "recharge",
     "type": "qualities",
     "label": "Recharge",
+    "foundry": "reload",
     "polarite": "defaut",
     "subType": "arme",
     "descRef": {
@@ -2504,6 +2530,7 @@
     "id": "flexible",
     "type": "qualities",
     "label": "Flexible",
+    "foundry": "flexible",
     "polarite": "atout",
     "subType": "armure",
     "descRef": {
@@ -2544,6 +2571,7 @@
     "id": "impenetrable",
     "type": "qualities",
     "label": "Impénétrable",
+    "foundry": "impenetrable",
     "polarite": "atout",
     "subType": "armure",
     "descRef": {
@@ -2584,6 +2612,7 @@
     "id": "partielle",
     "type": "qualities",
     "label": "Partielle",
+    "foundry": "partial",
     "polarite": "defaut",
     "subType": "armure",
     "descRef": {
@@ -2671,6 +2700,7 @@
     "id": "points-faibles",
     "type": "qualities",
     "label": "Points faibles",
+    "foundry": "weakpoints",
     "polarite": "defaut",
     "subType": "armure",
     "descRef": {
@@ -2841,6 +2871,7 @@
     "id": "leger",
     "type": "qualities",
     "label": "Léger",
+    "foundry": "lightweight",
     "polarite": "atout",
     "subType": "objet",
     "descRef": {
@@ -2881,6 +2912,7 @@
     "id": "pratique",
     "type": "qualities",
     "label": "Pratique",
+    "foundry": "practical",
     "polarite": "atout",
     "subType": "objet",
     "descRef": {
@@ -2928,6 +2960,7 @@
     "id": "raffine",
     "type": "qualities",
     "label": "Raffiné",
+    "foundry": "fine",
     "polarite": "atout",
     "subType": "objet",
     "descRef": {
@@ -2969,6 +3002,7 @@
     "id": "solide",
     "type": "qualities",
     "label": "Solide",
+    "foundry": "durable",
     "polarite": "atout",
     "subType": "objet",
     "descRef": {
@@ -3012,6 +3046,7 @@
     "id": "bacle",
     "type": "qualities",
     "label": "Bâclé",
+    "foundry": "shoddy",
     "polarite": "defaut",
     "subType": "objet",
     "descRef": {
@@ -3049,6 +3084,7 @@
     "id": "laid",
     "type": "qualities",
     "label": "Laid",
+    "foundry": "ugly",
     "polarite": "defaut",
     "subType": "objet",
     "descRef": {
@@ -3153,6 +3189,7 @@
     "id": "peu-fiable",
     "type": "qualities",
     "label": "Peu Fiable",
+    "foundry": "unreliable",
     "polarite": "defaut",
     "subType": "objet",
     "descRef": {
@@ -3200,6 +3237,7 @@
     "id": "volumineux",
     "type": "qualities",
     "label": "Volumineux",
+    "foundry": "bulky",
     "polarite": "defaut",
     "subType": "objet",
     "descRef": {

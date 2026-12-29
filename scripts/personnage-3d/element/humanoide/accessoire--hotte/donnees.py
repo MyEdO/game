@@ -56,7 +56,7 @@ Z_HAUT = 1.715
 """z du bord au repos de la base. Illustration : le bord arrive au haut de la coiffe, les fioles dépassent. Base : la
 coiffe publiée culmine à z = 1,836 au repos et à 1,803 dans Idle_Loop (image 1), où le panier, pendu au haut du dos,
 monte de ~9 cm au-dessus de son repos ; un bord à 1,80 au repos passait 9 cm au-dessus de la coiffe en jeu (captures
-Godot du preset). La cote est choisie pour que le bord arrive au haut de la coiffe dans Idle_Loop."""
+du preset). La cote est choisie pour que le bord arrive au haut de la coiffe dans Idle_Loop."""
 Z_BAS = 1.22
 """z du fond. HYPOTHÈSE : caché par le dos ; le panier descend jusqu'au milieu du dos, au-dessus des basques du
 pourpoint (base : son dos s'évase sous z = 1,15)."""
@@ -145,5 +145,5 @@ l'ouverture, en fraction du demi-axe intérieur du bord, en x (positif vers la g
 vers l'arrière) ; `dz` : m du milieu de la fiole sous (négatif) ou au-dessus du bord. Illustration : une grappe serrée
 de goulots dépasse du bord sur toute l'ouverture ; les fioles de 7 cm, centrées ~1,5 cm sous le bord, y laissent
 dépasser leur bouchon et le haut de leur panse (~2 cm). HYPOTHÈSE : deux rangées de quatre, décalées, en hauteur
-irrégulière. L'axe de chaque case est celui que lui donne l'hôte (`MiseEnPage.axe_de_rangement`) : +Z sur la normale
+irrégulière. L'axe de chaque case est celui que lui donne l'hôte : +Z sur la normale
 sortante, hors de l'axe de l'os, +Y vers le haut ; la fiole y pend goulot en haut."""

@@ -4,7 +4,6 @@ import { copyFileSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os'
 import { dirname, extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { EXTENSION_GDSCRIPT } from '../../guards/lib/dialecte.mjs'
 import { parUnitesDeCode } from '../../guards/lib/lister.mjs'
 import { clotureDImports, estModule } from '../../guards/lib/importGraph.mjs'
 import { lintFixtures, directivesLint, directivesLintCiblees, porteCommentaireEslint } from '../../guards/lib/lint.testkit.mjs'
@@ -79,7 +78,7 @@ const estFichierDIgnore = (rel) => /(^|\/)\.[\w-]*ignore$/.test(rel)
 const entreeDeLaGate = (armes, suivis) => [...armes, ...suivis.filter(estFichierDIgnore)]
 
 const EXTENSIONS_DE_CODE_HORS_MODULES = new Set([
-  '.astro', '.cs', '.css', EXTENSION_GDSCRIPT, '.gdshader', '.gdshaderinc', '.html', '.ps1', '.py', '.sh', '.svelte', '.vue',
+  '.astro', '.cs', '.css', '.html', '.ps1', '.py', '.sh', '.svelte', '.vue',
 ])
 
 function refuserLesScriptsSuivisIgnores(depot) {
@@ -104,15 +103,15 @@ test('IGNORES GIT — aucun fichier de code suivi n’est couvert par un ignore 
     mkdirSync(join(dossier, '.git', 'info'))
     const donnee = 'donnee'
     const importActif = 'humanoide.glb.import'
-    const noyauGodot = 'hotes/godot/projet/scripts/noyau.generated.gd'
+    const cibleGeneree = 'genere/cible.generated.ts'
     const sousIgnore = 'ignore de racine.TS'
     const sousExclusionLocale = 'ignore-local.mjs'
     const crochet = 'pre-commit'
-    const ignoresDeRacine = [donnee, importActif, `/${noyauGodot}`, sousIgnore, 'non-suivi.ts', crochet]
+    const ignoresDeRacine = [donnee, importActif, `/${cibleGeneree}`, sousIgnore, 'non-suivi.ts', crochet]
     writeFileSync(join(dossier, '.gitignore'), `${ignoresDeRacine.join('\n')}\n`)
     writeFileSync(join(dossier, '.git', 'info', 'exclude'), `${sousExclusionLocale}\n`)
-    mkdirSync(dirname(join(dossier, noyauGodot)), { recursive: true })
-    for (const rel of [donnee, importActif, noyauGodot, 'temoin.mjs', 'non-suivi.ts', sousIgnore, sousExclusionLocale, crochet]) {
+    mkdirSync(dirname(join(dossier, cibleGeneree)), { recursive: true })
+    for (const rel of [donnee, importActif, cibleGeneree, 'temoin.mjs', 'non-suivi.ts', sousIgnore, sousExclusionLocale, crochet]) {
       writeFileSync(join(dossier, rel), '')
     }
     git('add', '--', '.gitignore', 'temoin.mjs')
@@ -121,7 +120,7 @@ test('IGNORES GIT — aucun fichier de code suivi n’est couvert par un ignore 
     assert.deepEqual(fichiersSuivisIgnoresDe(depot), [donnee, importActif])
     refuserLesScriptsSuivisIgnores(depot)
 
-    const refuses = [noyauGodot, sousIgnore, sousExclusionLocale, crochet]
+    const refuses = [cibleGeneree, sousIgnore, sousExclusionLocale, crochet]
     git('add', '-f', '--', ...refuses)
     git('update-index', '--chmod=+x', '--', crochet)
     assert.throws(() => refuserLesScriptsSuivisIgnores(depot), (erreur) => {

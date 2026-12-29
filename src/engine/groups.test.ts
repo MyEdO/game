@@ -40,7 +40,7 @@ const GROUPES: GroupData[] = [
 ];
 
 const espece = (id: string, grantGroups: string[]): NonNullable<LivreDeTest['species.json']>[number] => ({
-  id, type: 'species', label: id, refChar: 'humain', refCareer: 'humain', movement: 4,
+  id, type: 'species', label: id, refChar: { id: 'humain' }, refCareer: { id: 'humain' }, movement: 4,
   fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: profilDeTest(), skills: [], talents: [], grantGroups: groupes(...grantGroups), source,
 });
 

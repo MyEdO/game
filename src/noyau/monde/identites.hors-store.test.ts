@@ -149,8 +149,8 @@ describe('nommer — le motif', () => {
 
 it('lit la race de la même identité dans chaque catalogue privé', () => {
   const espece = entreeDe('species', 'humains-reiklander', cat)!;
-  const humain = catalogueDeTest({ 'species.json': [{ ...espece, refChar: 'humain' }] });
-  const nain = catalogueDeTest({ 'species.json': [{ ...espece, refChar: 'nain' }] });
+  const humain = catalogueDeTest({ 'species.json': [{ ...espece, refChar: { id: 'humain' } }] });
+  const nain = catalogueDeTest({ 'species.json': [{ ...espece, refChar: { id: 'nain' } }] });
   const porteur = { species: espece.id, appearance: { sex: 'F' } } as const;
   expect(coupleDIdentite(porteur, humain)).toEqual({ espece: 'humain', sexe: 'F' });
   expect(coupleDIdentite(porteur, nain)).toEqual({ espece: 'nain', sexe: 'F' });

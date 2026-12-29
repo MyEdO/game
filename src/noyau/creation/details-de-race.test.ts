@@ -36,7 +36,7 @@ const PROCEDURES: readonly (readonly [string, Catalogue])[] = [
 /** Les espèces du catalogue que la procédure de `cat` sait jouer, chacune à sa race. */
 const especesJouees = (cat: Catalogue) => collectionDuCatalogue('species', cat).filter((e) => !e.horsDeLaCreation).flatMap(({ id }) => {
   const espece = draftSpecies(withSpecies(newDraft(1, cat), id), cat);
-  return espece ? [{ id, race: espece.refChar }] : [];
+  return espece ? [{ id, race: espece.refChar.id }] : [];
 });
 
 describe('détails physiques au document de la race', () => {
@@ -60,16 +60,16 @@ describe('détails physiques au document de la race', () => {
 
   it('les deux procédures jouent à elles deux chaque race qu’une espèce de la création prend', () => {
     const jouees = new Set(PROCEDURES.flatMap(([, cat]) => especesJouees(cat).map(({ race }) => race)));
-    expect([...jouees].sort()).toEqual([...new Set(fixture['species.json']!.filter((e) => !e.horsDeLaCreation).map((e) => e.refChar))].sort());
+    expect([...jouees].sort()).toEqual([...new Set(fixture['species.json']!.filter((e) => !e.horsDeLaCreation).map((e) => e.refChar.id))].sort());
   });
 
   it('le Codex d’une espèce affiche l’Âge, la Taille et les couleurs du document de sa race', () => {
     const [, cat] = PROCEDURES[0];
     for (const espece of collectionDuCatalogue('species', cat).filter((e) => !e.horsDeLaCreation)) {
-      const k = races.indexOf(espece.refChar);
+      const k = races.indexOf(espece.refChar.id);
       const textes = raceDetailSection(espece, cat).rows.flatMap((r) => (r.t === 'text' ? [r.text] : []));
       expect(textes, espece.id).toEqual(expect.arrayContaining([
-        `1d1+${100 + k} ans`, `1d1+${200 + k} cm`, `Yeux ${espece.refChar}`, `Cheveux ${espece.refChar}`,
+        `1d1+${100 + k} ans`, `1d1+${200 + k} cm`, `Yeux ${espece.refChar.id}`, `Cheveux ${espece.refChar.id}`,
       ]));
     }
   });

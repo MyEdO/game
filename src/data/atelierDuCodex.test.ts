@@ -208,11 +208,11 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
     const especes = datasetArray('species');
     const index = especes.findIndex((e) => e.id === 'gnomes');
     const gnomes = especes[index];
-    const racesDuLdb = new Set(especes.filter((e) => e.gatedByRule === undefined && !e.horsDeLaCreation).map((e) => e.refChar));
+    const racesDuLdb = new Set(especes.filter((e) => e.gatedByRule === undefined && !e.horsDeLaCreation).map((e) => e.refChar.id));
     const table = tableDesRacesAleatoires(racesDuLdb);
     expect(table.id).toBe('races-ldb');
 
-    const issue = enregistrer('especes', { ...gnomes, refChar: 'nain' }, index);
+    const issue = enregistrer('especes', { ...gnomes, refChar: { id: 'nain' } }, index);
 
     expect(issue).toMatchObject({
       ok: false,
@@ -229,7 +229,7 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
     {
       cas: 'refuse un tableau de Races manquant quand une Espèce change de Race',
       id: 'humains-reiklander',
-      modification: { refChar: 'nain' },
+      modification: { refChar: { id: 'nain' } },
       diagnostic: 'aucun document pour le jeu de races',
     },
     {
@@ -241,7 +241,7 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
     {
       cas: 'refuse deux rangées pour la même Race quand une Espèce change de Race',
       id: 'hauts-elfes',
-      modification: { refChar: 'nain' },
+      modification: { refChar: { id: 'nain' } },
       diagnostic: 'plusieurs rangées pour la race « nain »',
     },
   ])('$cas', ({ id, modification, diagnostic }) => {

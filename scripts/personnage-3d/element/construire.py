@@ -3,7 +3,7 @@ son `modele.py`, l'exporte en GLB et écrit son dossier de production (`producti
 `npm run godot:valider -- <element.json> <base.manifeste.json> <glb>` et qu'importe `node hotes/godot/importer.mjs`.
 
 Les GLB lus viennent du cache des modèles (`CACHE_DES_MODELES` de `hotes/godot/asset/release.ts`, rempli par son
-`recupererModeles`, que joue `npm run godot:sonde`), chacun sous l'empreinte que le dépôt épingle dans
+`recupererModeles`, que joue `hotes/godot/asset/recuperer-modeles.mjs`), chacun sous l'empreinte que le dépôt épingle dans
 `hotes/godot/projet/modeles/<id>.manifeste.json` : la base, les éléments publiés qu'une pièce contourne, et l'élément
 lui-même pour une reprise. L'élément reçoit les licences des packs de la base, dont il
 emprunte le squelette.
@@ -86,7 +86,7 @@ def epingle(id_, cache):
     attendue = lire(MODELES / f"{id_}.manifeste.json")["glb"]["sha256"]
     chemin = cache / f"{attendue}.glb"
     if not chemin.exists():
-        raise ValueError(f"{chemin} : GLB de {id_} absent du cache des modèles (npm run godot:sonde)")
+        raise ValueError(f"{chemin} : GLB de {id_} absent du cache des modèles (node hotes/godot/asset/recuperer-modeles.mjs)")
     empreinte = hashlib.sha256(chemin.read_bytes()).hexdigest()
     if empreinte != attendue:
         raise ValueError(f"{chemin} : empreinte {empreinte}, {id_} épinglé est {attendue}")

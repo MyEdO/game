@@ -40,8 +40,6 @@ export const NATURES_HORS_ANNEXE = Object.freeze({
   'difficulteParDefaut.mjs': 'GARDE',
   'fermetureDuNoyau.mjs': 'GARDE',
   'fileBornee.mjs': 'OUTIL',
-  'gdscript.mjs': 'OUTIL',
-  'gdscriptSansRegle.mjs': 'GARDE',
   'gesteDeTour.mjs': 'GARDE',
   'litterauxDeSilhouettes.mjs': 'GARDE',
   'modulesSubstitues.mjs': 'GARDE',

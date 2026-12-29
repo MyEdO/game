@@ -182,8 +182,7 @@ export const step = {
   'step.jetEcarte': 'jet écarté',
   // Initiative de combat du cœur 5e (combat/initiativeDeCombat), CRB 033 l.29
   'step.initiativeDeCombat': 'Initiative de combat',
-  'step.agiliteOpposee': 'Test d’Agilité opposé',
-  'step.initiativeOpposee': 'Test d’Initiative opposé',
+  'step.departageDInitiative': 'Départage d’Initiative',
   'step.initiativeAvantApres': 'Agir avant ou après {autre}',
   // Nuit, repos, Étape
   'step.exposition': 'Exposition',

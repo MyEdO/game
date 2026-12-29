@@ -5,8 +5,7 @@
   ancêtre non latéralisé.
 - Tête portée (`tetes_portees`) : D_b − D_p = P_b(j) − P_p(j), j la tête de b, P la projection sur un axe de chair ;
   P(j) = j pour un os sans axe ou rigide ; D_b = D_p sous un parent sans axe ou rigide ; 0 à la racine.
-- Table locale (`table_locale`, `deplacements_du_manifeste`) : champ `osDesSilhouettes` du manifeste, hotes/godot/pont/CONTRAT.md,
-  « Gabarit d'une base ».
+- Table locale (`table_locale`, `deplacements_du_manifeste`) : champ `osDesSilhouettes` du manifeste (`hotes/godot/asset/gabarit.ts`).
 - Portage par silhouette (`portages_des_silhouettes`) : C = w @ D de chaque silhouette à os, repère monde ; au repère du
   mesh par `vers_le_mesh`.
 - Stockage sur l'armature (`ecrire_os_des_silhouettes`, `lire_os_des_silhouettes`) : la table qui a fait les clés.

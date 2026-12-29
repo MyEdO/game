@@ -1,7 +1,7 @@
 /**
  * La file d'écriture de l'Atelier des villes, sans DOM : elle lit la ville au dépôt servi (`GET villes/<id>`), garde la
  * base écrite, et envoie par `PUT villes/<id>` les seuls secteurs dont l'objet diffère de la base, une écriture en vol
- * à la fois (`hotes/godot/servir.mjs`, section « Villes »). La porte lui passe chaque nouvel état des secteurs dans le
+ * à la fois (`hotes/godot/servir.mjs`). La porte lui passe chaque nouvel état des secteurs dans le
  * tour du geste, puis appelle l'envoi après l'image ; la file rend son état, que la porte affiche.
  */
 import { tableTotale } from '../../src/lib/tableTotale';

@@ -40,6 +40,7 @@
 .liste-a-choisir > .tete > .champ > input { padding-right: 68px; }
 .liste-a-choisir > .tete > button { position: absolute; bottom: 0; width: 30px; height: 38px; padding: 0; border: 0; background: none; color: var(--encre-2); font: 20px/38px "Spectral", serif; }
 .liste-a-choisir > .tete > .vider { right: 30px; }
+.liste-a-choisir > .tete > .champ:has(> input:placeholder-shown) ~ .vider { display: none; }
 .liste-a-choisir > .tete > .voir { right: 2px; }
 .liste-a-choisir > .tete > button:hover { color: var(--encre); }
 .liste-a-choisir .chevron { display: inline-block; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) translate(-2px, -2px); }
@@ -86,16 +87,17 @@
 .tableau-de-saisie.centre tr{height:28px}
 .tableau-de-saisie.centre :is(th,td){padding-inline:1px;line-height:20px}
 .tableau-de-saisie.centre th[scope="row"]{width:52px;text-align:left}
-/* sur un écran étroit, un rang sans `centre` se lit sur deux lignes : son nom, puis ses cellules, chacune derrière sa tête */
+/* sur un écran étroit, un rang sans `centre` se lit sur deux lignes : son nom, sa quantité et son retrait, puis ce qui le décrit, chaque cellule derrière sa tête */
 @media (max-width:560px){
   .tableau-de-saisie:not(.centre),.tableau-de-saisie:not(.centre)>tbody{display:block}
   .tableau-de-saisie:not(.centre) tr{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:5px 2px}
   .tableau-de-saisie:not(.centre) tr+tr{border-top:1px solid var(--filet-encre)}
   .tableau-de-saisie:not(.centre) th:not(:first-child){display:none}
   .tableau-de-saisie:not(.centre) :is(th,td){width:auto;padding:0;border:0}
-  .tableau-de-saisie:not(.centre) td:first-child{flex:1 0 100%;font-family:"Fell",serif;font-size:15px}
+  .tableau-de-saisie:not(.centre) td:first-child{flex:1 1 40%;font-family:"Fell",serif;font-size:15px}
   .tableau-de-saisie:not(.centre) td:not(:first-child){display:flex;align-items:center;gap:6px;min-width:0}
-  .tableau-de-saisie:not(.centre) td:is(:empty,:last-child:not([data-tete])){margin-left:auto}
+  .tableau-de-saisie:not(.centre) tr::after{content:"";order:1;flex:0 0 100%}
+  .tableau-de-saisie:not(.centre) td[data-tete]:not(:first-child,:has(>.champ)){order:2}
   .tableau-de-saisie:not(.centre) td[data-tete]:not(:first-child,:empty)::before{content:attr(data-tete);flex:none;font-family:"Fell SC",serif;font-size:13px;color:var(--rouille)}
   .tableau-de-saisie:not(.centre) td>.champ{width:48px}
 }
