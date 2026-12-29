@@ -217,11 +217,14 @@ describe('servir, les données du Compendium (#4020)', () => {
     expect(disque()).toBe(avant);
   });
 
-  it('GET donnees/ rend chaque projet livré du dépôt, à son chemin', async () => {
+  it('GET donnees/ rend chaque projet livré du dépôt, à son chemin, avec le livre de son projet', async () => {
     const fichier = 'un-jeu/essai-projet.json';
     mkdirSync(dirname(join(dossierDesProjetsLivres(depot), fichier)), { recursive: true });
     writeFileSync(join(dossierDesProjetsLivres(depot), fichier), JSON.stringify({ id: 'essai' }));
-    expect(await (await fetch(`${url}donnees/`)).json()).toEqual([{ fichier, projet: { id: 'essai' } }]);
+    expect(await (await fetch(`${url}donnees/`)).json()).toEqual([{ fichier, projet: { id: 'essai' }, livre: {} }]);
+    const livre = { 'factions.json': [{ id: 'bande' }] };
+    writeFileSync(join(dossierDesProjetsLivres(depot), dirname(fichier), 'composition.json'), JSON.stringify({ livre }));
+    expect(await (await fetch(`${url}donnees/`)).json()).toEqual([{ fichier, projet: { id: 'essai' }, livre }]);
     expect((await fetch(`${url}donnees/`, { method: 'PUT', body: '{}' })).status).toBe(405);
   });
 
