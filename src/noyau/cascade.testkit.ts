@@ -126,9 +126,6 @@ export function jetSansEffet(tableId: string): number {
   return n;
 }
 
-/** Le geste `corps`, chaque d100 tombé sur la rangée sans effet du tableau des événements d'interlude. LDB 22 */
-export const sansEvenementDInterlude = (corps: () => void): void => lesDesA(5, jetSansEffet('tableau-des-evenements'), corps);
-
 /** Pose, sur chaque dé de table non tombé dont les rangées déclarent leurs effets (une table d'effets du catalogue), la
  *  rangée sans effet de sa table (`rangeeSansEffet`) ; le dé d'une autre table, ou d'une table dont chaque rangée a son
  *  effet, est lancé. */
