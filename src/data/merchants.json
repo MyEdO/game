@@ -492,6 +492,11 @@
       ],
       "exclusif": true
     },
-    "maison": "Le livre dit qu’un amateur paie une prise plus cher (Lustria 85 l.7), jamais qui il est : un particulier qui n’achète que ce qu’il cherche et ne vend rien."
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.7"
+    },
+    "maison": "Le livre dit qu’un amateur paie une prise plus cher, jamais qui il est : un particulier qui n’achète que ce qu’il cherche et ne vend rien."
   }
 ]
