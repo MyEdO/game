@@ -5,8 +5,8 @@ import { computeObtainability } from '../../scripts/data/lib/obtainabilityGraph'
 
 /**
  * Les 8 tables « MARQUES ARCANIQUES DE <VENT> » (1d10, une par Domaine de Couleur) — `VDM 04 l.156`,
- * `VDM 05 l.142`, `VDM 06 l.143`, `VDM 07 l.142`, `VDM 08 l.138`, `VDM 09 l.136`, `VDM 10 l.143`,
- * `VDM 11 l.144`. Tirées par l'op `rollTable` variante `tableId` sur le résultat « Marqué par la
+ * `VDM 05 l.142`, `VDM 06 l.141`, `VDM 07 l.142`, `VDM 08 l.136`, `VDM 09 l.134`, `VDM 10 l.143`,
+ * `VDM 11 l.142`. Tirées par l'op `rollTable` variante `tableId` sur le résultat « Marqué par la
  * Magie » du Tableau des Incantations Imparfaites (`VDM 02 l.238`).
  *
  * La Marque 10 de chaque Domaine est la source d'OCTROI RAW des 8 Talents *Empreint de (Vent)*
@@ -37,11 +37,20 @@ describe('Marques Arcaniques (VDM) — 8 tables d10, une par Domaine de Couleur'
         expect(r.min, `${t.id} rangée ${i + 1}`).toBe(i + 1);
         expect(r.max, `${t.id} rangée ${i + 1}`).toBe(i + 1);
         expect(r.label, `${t.id} rangée ${i + 1} sans libellé`).toBeTruthy();
-        expect(r.ops.length, `${t.id} rangée ${i + 1} sans op`).toBeGreaterThan(0);
       });
       expect(t.source?.book).toBe('vents-de-la-magie');
       expect(t.source?.page).toBeGreaterThan(0);
     }
+  });
+
+  it('chaque rangée a son id et son texte, au livre ou dans son op ; sans mécanique, elle ne joue rien', () => {
+    const rangees = marques.flatMap((t) => t.entries.map((r, i) => ({ rang: `${t.id.slice(PREFIX.length)}/${i + 1}`, r })));
+    expect(new Set(rangees.map(({ r }) => r.id)).size).toBe(80);
+    expect(rangees.filter(({ r }) => !r.id || !(r.desc ?? r.ops.find((o) => o.op === 'narrative')?.texte)).map(({ rang }) => rang)).toEqual([]);
+    const sansMecanique = ['lumiere/7', 'metal/1', 'vie/1', 'vie/4', 'feu/2', 'bete/4'];
+    const muettes = rangees.filter(({ r }) => r.ops.every((o) => o.op === 'narrative'));
+    expect(muettes.filter(({ r }) => r.ops.length === 0).every(({ rang }) => sansMecanique.includes(rang))).toBe(true);
+    expect(sansMecanique.filter((rang) => !muettes.some((m) => m.rang === rang))).toEqual([]);
   });
 
   it('la rangée 10 de chaque table octroie un Talent *Empreint* DISTINCT et existant', () => {

@@ -1034,6 +1034,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'marchandage'
   | 'marche'
   | 'marin'
+  | 'marque'
   | 'martyr'
   | 'masse'
   | 'materiaux'

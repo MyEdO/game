@@ -39,7 +39,7 @@ describe('Tableaux des Incantations Imparfaites — `VDM 02 l.218-263`', () => {
     const domains = collectionDuCatalogue('domains', cat);
     for (const [d, arcaneMark] of domains.flatMap((x) => (x.tables?.arcaneMark ? [[x, x.tables.arcaneMark] as const] : []))) {
       const ops = tirerAuDe('mineure', 88, cat, { domaine: d.id }).ops;
-      expect(ops, `${d.id} : aucune op de tirage`).toContainEqual({ op: 'rollTable', table: { id: arcaneMark } });
+      expect(ops, `${d.id} : aucune op de tirage`).toContainEqual({ op: 'rollTable', table: { id: arcaneMark }, memoriser: 'marque' });
       const marques = entreeDe('effectTables', arcaneMark, cat)!;
       expect(marques.entries).toHaveLength(facesDuDe(effectTableDie(arcaneMark, cat)));
     }

@@ -638,6 +638,7 @@ export const ecran = {
   'ecran.fiche.peutPorter': 'Ce qu’elle peut porter',
   'ecran.fiche.aventure': 'Jusqu’à la fin de l’aventure',
   'ecran.fiche.contre': 'Contre',
+  'ecran.fiche.marque': 'Marque arcanique',
   'ecran.fiche.culte': 'Culte',
   'ecran.fiche.pointsDePeche': 'Points de Péché',
   'ecran.fiche.penitenceDeLaSemaine': 'Pénitence de la semaine',

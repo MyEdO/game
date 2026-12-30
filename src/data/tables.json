@@ -1754,20 +1754,45 @@
     },
     "entries": [
       {
+        "id": "siphonnage-aucun-effet",
         "min": 1,
         "max": 2,
         "label": "Aucun effet",
-        "ops": [
-          {
-            "op": "narrative",
-            "texte": "Aucun effet : L'énergie magique s'évapore dans un éclat spectaculaire inoffensif."
-          }
-        ]
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "nouveau-trait-siphonnage-de-sort",
+              "secOcc": 1,
+              "row": "1–2",
+              "col": "Effet",
+              "sum": "f2624def649a2072"
+            }
+          ]
+        },
+        "ops": []
       },
       {
+        "id": "siphonnage-sort-siphonne",
         "min": 3,
         "max": 7,
         "label": "Sort siphonné",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "nouveau-trait-siphonnage-de-sort",
+              "secOcc": 1,
+              "row": "3–7",
+              "col": "Effet",
+              "sum": "68d5072748620dd2"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -1776,9 +1801,24 @@
         ]
       },
       {
+        "id": "siphonnage-sort-en-miroir",
         "min": 8,
         "max": 9,
         "label": "Sort en miroir",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "nouveau-trait-siphonnage-de-sort",
+              "secOcc": 1,
+              "row": "8–9",
+              "col": "Effet",
+              "sum": "e5320a2e4e2d88bb"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -1787,9 +1827,24 @@
         ]
       },
       {
+        "id": "siphonnage-fuite-d-energie",
         "min": 10,
         "max": 10,
         "label": "Fuite d'énergie",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "nouveau-trait-siphonnage-de-sort",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Effet",
+              "sum": "4abdfe31eae0387a"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -1821,6 +1876,7 @@
     },
     "entries": [
       {
+        "id": "marque-lumiere-vulnerabilite-aux-tenebres",
         "min": 1,
         "max": 1,
         "label": "Vulnérabilité aux ténèbres",
@@ -1828,10 +1884,38 @@
           {
             "op": "narrative",
             "texte": "**Vulnérabilité aux ténèbres :** Lorsque vous vous trouvez dans des endroits plongés dans le noir, les Tests de Focalisation (*Hysh*) et de Langue (Magick) subissent un malus de −1 DR."
+          },
+          {
+            "op": "tantQue",
+            "when": {
+              "kind": "eclairage",
+              "who": "target",
+              "est": [
+                "noir"
+              ]
+            },
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "focalisation",
+                    "spec": "lumiere"
+                  },
+                  {
+                    "id": "langue",
+                    "spec": "magick"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
       {
+        "id": "marque-lumiere-aura-de-lumiere",
         "min": 2,
         "max": 2,
         "label": "Aura de lumière",
@@ -1843,6 +1927,7 @@
         ]
       },
       {
+        "id": "marque-lumiere-autoluminescence",
         "min": 3,
         "max": 3,
         "label": "Autoluminescence",
@@ -1857,10 +1942,14 @@
             "tone": {
               "id": "magique"
             }
+          },
+          {
+            "op": "revele"
           }
         ]
       },
       {
+        "id": "marque-lumiere-stoicisme",
         "min": 4,
         "max": 4,
         "label": "Stoïcisme",
@@ -1870,15 +1959,20 @@
             "texte": "**Stoïcisme :** Étant donné votre sagesse, vous avez une compréhension plus approfondie de la nature du Royaume du Chaos et la manière dont les émotions peuvent nourrir son influence. Lorsque vous le pouvez, vous devez résister aux Tests de Psychologie, même si vous avez l'impression que cela n'est pas dans votre intérêt. Vous bénéficiez de +2 DR aux Tests de Calme pour résister à la Psychologie."
           },
           {
-            "op": "skillDRBonus",
-            "skill": {
-              "id": "calme"
-            },
-            "bonus": 2
+            "op": "testMod",
+            "amount": 2,
+            "unite": "dr",
+            "contexte": "psych",
+            "skills": [
+              {
+                "id": "calme"
+              }
+            ]
           }
         ]
       },
       {
+        "id": "marque-lumiere-condescendance-eclairee",
         "min": 5,
         "max": 5,
         "label": "Condescendance éclairée",
@@ -1895,6 +1989,7 @@
         ]
       },
       {
+        "id": "marque-lumiere-yeux-blancs",
         "min": 6,
         "max": 6,
         "label": "Yeux blancs",
@@ -1918,6 +2013,7 @@
         ]
       },
       {
+        "id": "marque-lumiere-decoloration",
         "min": 7,
         "max": 7,
         "label": "Décoloration",
@@ -1929,6 +2025,7 @@
         ]
       },
       {
+        "id": "marque-lumiere-souvenir-instantane",
         "min": 8,
         "max": 8,
         "label": "Souvenir instantané",
@@ -1940,6 +2037,7 @@
         ]
       },
       {
+        "id": "marque-lumiere-purification",
         "min": 9,
         "max": 9,
         "label": "Purification",
@@ -1947,10 +2045,17 @@
           {
             "op": "narrative",
             "texte": "**Purification :** Vous vous sentez baigné d'une lumière purificatrice, mais la sensation n'est pas agréable. Vous devez réussir un Test de **Résistance Difficile (−20)** ou contracter de la Fièvre (**WFJDR**, page 189) durant les 2d10 prochains jours. Cependant, cette période passée, vous vous sentez revigoré, les pouvoirs de protection et de soins de *Hysh* ayant agi. Vous bénéficiez de +1 DR à tous les Tests qui permettent de résister aux maladies."
+          },
+          {
+            "op": "testMod",
+            "amount": 1,
+            "unite": "dr",
+            "contexte": "contraction"
           }
         ]
       },
       {
+        "id": "marque-lumiere-marque-de-hysh",
         "min": 10,
         "max": 10,
         "label": "Marque de Hysh",
@@ -1985,6 +2090,7 @@
     },
     "entries": [
       {
+        "id": "marque-metal-larmes-de-vif-argent",
         "min": 1,
         "max": 1,
         "label": "Larmes de vif-argent",
@@ -1996,6 +2102,7 @@
         ]
       },
       {
+        "id": "marque-metal-mecanique",
         "min": 2,
         "max": 2,
         "label": "Mécanique",
@@ -2014,6 +2121,7 @@
         ]
       },
       {
+        "id": "marque-metal-lueur-de-la-forge",
         "min": 3,
         "max": 3,
         "label": "Lueur de la forge",
@@ -2032,6 +2140,7 @@
         ]
       },
       {
+        "id": "marque-metal-au-voleur",
         "min": 4,
         "max": 4,
         "label": "Au voleur !",
@@ -2052,6 +2161,7 @@
         ]
       },
       {
+        "id": "marque-metal-langue-de-plomb",
         "min": 5,
         "max": 5,
         "label": "Langue de plomb",
@@ -2061,22 +2171,84 @@
             "texte": "**Langue de plomb :** Votre voix prend une sonorité agressive, semblable à celle de métaux qui s'entrechoquent. Les Tests qui impliquent de parler, comme Ragot ou Divertissement (Chant), subissent un malus de −1 DR."
           },
           {
-            "op": "skillDRBonus",
-            "skill": {
-              "id": "ragot"
-            },
-            "bonus": -1
-          },
-          {
-            "op": "skillDRBonus",
-            "skill": {
-              "id": "divertissement"
-            },
-            "bonus": -1
+            "op": "testMod",
+            "amount": -1,
+            "unite": "dr",
+            "skills": [
+              {
+                "id": "ragot"
+              },
+              {
+                "id": "charme"
+              },
+              {
+                "id": "marchandage"
+              },
+              {
+                "id": "commandement"
+              },
+              {
+                "id": "langue"
+              },
+              {
+                "id": "divertissement",
+                "spec": "chant"
+              },
+              {
+                "id": "divertissement",
+                "spec": "comedie"
+              },
+              {
+                "id": "divertissement",
+                "spec": "conference"
+              },
+              {
+                "id": "divertissement",
+                "spec": "discours"
+              },
+              {
+                "id": "divertissement",
+                "spec": "interpretation"
+              },
+              {
+                "id": "divertissement",
+                "spec": "narration"
+              },
+              {
+                "id": "divertissement",
+                "spec": "prophetie"
+              },
+              {
+                "id": "divertissement",
+                "spec": "raillerie"
+              },
+              {
+                "id": "divertissement",
+                "spec": "rhetorique"
+              },
+              {
+                "id": "divertissement",
+                "spec": "voyance"
+              },
+              {
+                "id": "divertissement",
+                "spec": "beuglement"
+              },
+              {
+                "id": "divertissement",
+                "spec": "plaidoirie"
+              },
+              {
+                "id": "divertissement",
+                "spec": "anecdotes-militaires"
+              }
+            ]
           }
-        ]
+        ],
+        "maison": "VDM 05 l.142 donne deux exemples des « Tests qui impliquent de parler » (Ragot, Divertissement (Chant)) sans en finir la liste. Valeur maison, révisable : Ragot, Charme, Marchandage, Commandement, Langue et chaque Spécialisation de Divertissement qui passe par la voix."
       },
       {
+        "id": "marque-metal-juste-un-peu-raide",
         "min": 6,
         "max": 6,
         "label": "Juste un peu raide",
@@ -2097,6 +2269,7 @@
         ]
       },
       {
+        "id": "marque-metal-orbites-luisantes",
         "min": 7,
         "max": 7,
         "label": "Orbites luisantes",
@@ -2120,6 +2293,7 @@
         ]
       },
       {
+        "id": "marque-metal-solidite",
         "min": 8,
         "max": 8,
         "label": "Solidité",
@@ -2131,6 +2305,7 @@
         ]
       },
       {
+        "id": "marque-metal-affinite-metallique",
         "min": 9,
         "max": 9,
         "label": "Affinité métallique",
@@ -2148,6 +2323,7 @@
         ]
       },
       {
+        "id": "marque-metal-marque-de-chamon",
         "min": 10,
         "max": 10,
         "label": "Marque de Chamon",
@@ -2182,20 +2358,45 @@
     },
     "entries": [
       {
+        "id": "marque-vie-croissance-rapide",
         "min": 1,
         "max": 1,
         "label": "Croissance rapide",
-        "ops": [
-          {
-            "op": "narrative",
-            "texte": "Croissance rapide : Vos cheveux et vos ongles poussent à une vitesse alarmante. Chaque jour, vous devez passer un moment à les couper. D'autres manifestations provoquent la formation d'une flore, comme des plantes grimpantes qui poussent dans les cheveux ou des moisissures sous les ongles. Elles réapparaissent le lendemain si elles sont retirées."
-          }
-        ]
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "06",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-ghyran",
+              "secOcc": 1,
+              "row": "1",
+              "col": "Marque",
+              "sum": "3e194ccb88e1f8d4"
+            }
+          ]
+        },
+        "ops": []
       },
       {
+        "id": "marque-vie-nu-pieds",
         "min": 2,
         "max": 2,
         "label": "Nu-pieds",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "06",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-ghyran",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Marque",
+              "sum": "94e01547afb0db2c"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -2204,9 +2405,24 @@
         ]
       },
       {
+        "id": "marque-vie-au-c-ur-de-l-hiver",
         "min": 3,
         "max": 3,
         "label": "Au cœur de l'hiver",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "06",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-ghyran",
+              "secOcc": 1,
+              "row": "3",
+              "col": "Marque",
+              "sum": "d4a58ab85daa1e37"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -2215,25 +2431,46 @@
         ]
       },
       {
+        "id": "marque-vie-parfum-de-ghyran",
         "min": 4,
         "max": 4,
         "label": "Parfum de Ghyran",
-        "ops": [
-          {
-            "op": "narrative",
-            "texte": "Parfum de Ghyran : Vous dégagez une odeur de terre humide, de pousse verte et d'herbe fraîchement coupée."
-          }
-        ]
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "06",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-ghyran",
+              "secOcc": 1,
+              "row": "4",
+              "col": "Marque",
+              "sum": "aaef731f01233862"
+            }
+          ]
+        },
+        "ops": []
       },
       {
+        "id": "marque-vie-visage-de-ghyran",
         "min": 5,
         "max": 5,
         "label": "Visage de Ghyran",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "06",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-ghyran",
+              "secOcc": 1,
+              "row": "5",
+              "col": "Marque",
+              "sum": "49cbca2fb8b2997c"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "Visage de Ghyran : Votre peau verdit et vos yeux prennent une couleur émeraude. Vous subissez un malus de −1 DR à tous les Tests de Sociabilité."
-          },
           {
             "op": "charDRBonus",
             "characteristic": "sociabilite",
@@ -2242,20 +2479,57 @@
         ]
       },
       {
+        "id": "marque-vie-vulnerabilite-au-feu",
         "min": 6,
         "max": 6,
         "label": "Vulnérabilité au feu",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "06",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-ghyran",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Marque",
+              "sum": "260e9f4685f0b8bd"
+            }
+          ]
+        },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Vulnérabilité au feu : Lorsque vous subissez des Dégâts provenant de l'État En flammes, vous recevez 1 Dégât supplémentaire."
+            "op": "mitigateIncoming",
+            "mode": "degats",
+            "amount": -1,
+            "contre": {
+              "types": [
+                "feu"
+              ],
+              "provenance": "autre"
+            }
           }
         ]
       },
       {
+        "id": "marque-vie-ferment",
         "min": 7,
         "max": 7,
         "label": "Ferment",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "06",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-ghyran",
+              "secOcc": 1,
+              "row": "7",
+              "col": "Marque",
+              "sum": "454209e23d0e4e81"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -2264,32 +2538,92 @@
         ]
       },
       {
+        "id": "marque-vie-aura-de-croissance",
         "min": 8,
         "max": 8,
         "label": "Aura de croissance",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "06",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-ghyran",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Marque",
+              "sum": "f6fee17b1a290aa8"
+            }
+          ]
+        },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Aura de croissance : Vous émettez une aura de croissance et de vigueur. En restant à un endroit pendant un certain temps, peu importe où, vous stimulez la vie et les couleurs de la flore environnante. Tous les Tests de Survie en extérieur que vous effectuez pour trouver de la nourriture ont un bonus de +1 DR."
-          },
-          {
-            "op": "skillDRBonus",
-            "skill": {
-              "id": "survie-en-exterieur"
-            },
-            "bonus": 1
+            "op": "testMod",
+            "amount": 1,
+            "unite": "dr",
+            "skills": [
+              {
+                "id": "survie-en-exterieur"
+              }
+            ],
+            "when": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "testDActivite",
+                  "activite": {
+                    "id": "approvisionnement"
+                  }
+                },
+                {
+                  "kind": "testDActivite",
+                  "activite": {
+                    "id": "chasser-et-pecher"
+                  }
+                },
+                {
+                  "kind": "testDActivite",
+                  "activite": {
+                    "id": "fourrager-en-jungle"
+                  }
+                },
+                {
+                  "kind": "testDActivite",
+                  "activite": {
+                    "id": "chasser-en-jungle"
+                  }
+                },
+                {
+                  "kind": "testDActivite",
+                  "activite": {
+                    "id": "pieger-en-jungle"
+                  }
+                }
+              ]
+            }
           }
         ]
       },
       {
+        "id": "marque-vie-ami-des-arbres",
         "min": 9,
         "max": 9,
         "label": "Ami des arbres",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "06",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-ghyran",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Marque",
+              "sum": "ea80477adbf5ba45"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "Ami des arbres : Vous obtenez le Trait Arboricole (WFJDR, page 338)."
-          },
           {
             "op": "grantTrait",
             "trait": {
@@ -2299,14 +2633,25 @@
         ]
       },
       {
+        "id": "marque-vie-marque-de-ghyran",
         "min": 10,
         "max": 10,
         "label": "Marque de Ghyran",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "06",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-ghyran",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Marque",
+              "sum": "155cd2f4d4ce4f7b"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "Marque de Ghyran : La rune de Ghyran apparaît quelque part sur votre corps. Vous gagnez le Talent Empreint de Ghyran (voir page 186)"
-          },
           {
             "op": "grantTalent",
             "talent": {
@@ -2333,6 +2678,7 @@
     },
     "entries": [
       {
+        "id": "marque-cieux-prevision-troublante",
         "min": 1,
         "max": 1,
         "label": "Prévision troublante",
@@ -2344,6 +2690,7 @@
         ]
       },
       {
+        "id": "marque-cieux-yeux-ceruleens",
         "min": 2,
         "max": 2,
         "label": "Yeux céruléens",
@@ -2360,6 +2707,7 @@
         ]
       },
       {
+        "id": "marque-cieux-voix-murmuree",
         "min": 3,
         "max": 3,
         "label": "Voix murmurée",
@@ -2371,6 +2719,7 @@
         ]
       },
       {
+        "id": "marque-cieux-inconsistant",
         "min": 4,
         "max": 4,
         "label": "Inconsistant",
@@ -2387,6 +2736,7 @@
         ]
       },
       {
+        "id": "marque-cieux-hautement-cerebral",
         "min": 5,
         "max": 5,
         "label": "Hautement cérébral",
@@ -2408,6 +2758,7 @@
         ]
       },
       {
+        "id": "marque-cieux-aura-de-tranquillite",
         "min": 6,
         "max": 6,
         "label": "Aura de tranquillité",
@@ -2415,10 +2766,30 @@
           {
             "op": "narrative",
             "texte": "**Aura de tranquillité :** Vous émettez une aura apaisante, mais étrange, que les autres trouvent tranquillisante. Tous les Tests d'Intimidation en votre présence subissent −1 DR."
+          },
+          {
+            "op": "aura",
+            "rangeM": 10,
+            "affects": "tous",
+            "porteurCompris": true,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "intimidation"
+                  }
+                ]
+              }
+            ]
           }
-        ]
+        ],
+        "maison": "VDM 07 l.142 dit « en votre présence » sans chiffrer de distance. Valeur maison, révisable : 10 mètres, le rayon que VDM 06 l.151 donne à l’influence d’une autre Marque."
       },
       {
+        "id": "marque-cieux-conscience-vagabonde",
         "min": 7,
         "max": 7,
         "label": "Conscience vagabonde",
@@ -2435,6 +2806,7 @@
         ]
       },
       {
+        "id": "marque-cieux-inodore",
         "min": 8,
         "max": 8,
         "label": "Inodore",
@@ -2446,6 +2818,7 @@
         ]
       },
       {
+        "id": "marque-cieux-astronome",
         "min": 9,
         "max": 9,
         "label": "Astronome",
@@ -2457,6 +2830,7 @@
         ]
       },
       {
+        "id": "marque-cieux-marque-d-azyr",
         "min": 10,
         "max": 10,
         "label": "Marque d'Azyr",
@@ -2491,14 +2865,25 @@
     },
     "entries": [
       {
+        "id": "marque-ombres-confus",
         "min": 1,
         "max": 1,
         "label": "Confus",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-ulgu",
+              "secOcc": 1,
+              "row": "1",
+              "col": "Marque",
+              "sum": "8fc3c510e0a2aed3"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "Confus : Lorsque vous parlez, vous êtes souvent peu sûr de vous, pris d'hésitation et de cafouillage. Vous subissez −1 DR aux Tests de Charme et de Ragot."
-          },
           {
             "op": "skillDRBonus",
             "skill": {
@@ -2516,36 +2901,121 @@
         ]
       },
       {
+        "id": "marque-ombres-manteau-de-brume",
         "min": 2,
         "max": 2,
         "label": "Manteau de brume",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-ulgu",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Marque",
+              "sum": "3a087bb274fd6ff3"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
             "texte": "Manteau de brume : La brume, le brouillard, la fumée et d'autres vapeurs semblent être attirés par vous. Dans des endroits embrumés ou vaporeux vos Tests de Discrétion bénéficient de +1 DR. Lorsqu'ils ont lieu dans des endroits bien éclairés, ils subissent un malus de −1 DR."
+          },
+          {
+            "op": "tantQue",
+            "when": {
+              "kind": "eclairage",
+              "who": "target",
+              "est": [
+                "plein"
+              ]
+            },
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "discretion"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
       {
+        "id": "marque-ombres-vulnerabilite-a-l-ensoleillement",
         "min": 3,
         "max": 3,
         "label": "Vulnérabilité à l'ensoleillement",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-ulgu",
+              "secOcc": 1,
+              "row": "3",
+              "col": "Marque",
+              "sum": "9e8c1b198c7b05e4"
+            }
+          ]
+        },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Vulnérabilité à l'ensoleillement : Lorsque vous êtes exposé à la lumière du soleil, la difficulté des Test de Focalisation (Ulgu) et de Langue (Magick) augmente d'un cran."
+            "op": "tantQue",
+            "when": {
+              "kind": "astreVisible",
+              "astre": {
+                "id": "soleil"
+              }
+            },
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -1,
+                "unite": "cran",
+                "skills": [
+                  {
+                    "id": "focalisation",
+                    "spec": "ombres"
+                  },
+                  {
+                    "id": "langue",
+                    "spec": "magick"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
       {
+        "id": "marque-ombres-aversion-animale",
         "min": 4,
         "max": 4,
         "label": "Aversion animale",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-ulgu",
+              "secOcc": 1,
+              "row": "4",
+              "col": "Marque",
+              "sum": "7038165c9139e0df"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "Aversion animale : Une aura de mystère se dépose sur vous et les animaux la ressentent : les chevaux deviennent nerveux, les chats fuient et les chiens aboient. Les Tests de Soin aux animaux, Dressage, Emprise sur les animaux et Chevaucher subissent un malus de −1 DR."
-          },
           {
             "op": "skillDRBonus",
             "skill": {
@@ -2577,14 +3047,25 @@
         ]
       },
       {
+        "id": "marque-ombres-regard-perturbant",
         "min": 5,
         "max": 5,
         "label": "Regard perturbant",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-ulgu",
+              "secOcc": 1,
+              "row": "5",
+              "col": "Marque",
+              "sum": "f4d0c75365b08dbc"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "Regard perturbant : Vos yeux deviennent gris et une obscurité surnaturelle y tournoie. Si vous ne l'avez pas déjà, vous gagnez le Talent Vision nocturne (WFJDR, page 147), autrement augmentez-le. Vous subissez −1 DR à tous les Tests de Sociabilité."
-          },
           {
             "op": "grantTalent",
             "talent": {
@@ -2599,14 +3080,25 @@
         ]
       },
       {
+        "id": "marque-ombres-ombre-obstinee",
         "min": 6,
         "max": 6,
         "label": "Ombre obstinée",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-ulgu",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Marque",
+              "sum": "e976e32745cfcf9c"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "Ombre obstinée : Votre ombre ne reste pas en place et bouge souvent de son propre chef. Son mouvement décalé met les gens mal à l'aise. Vous subissez −1 DR à tous les Tests basés sur la Sociabilité et recevez le Talent Menaçant (WFJDR, page 141)."
-          },
           {
             "op": "charDRBonus",
             "characteristic": "sociabilite",
@@ -2621,14 +3113,25 @@
         ]
       },
       {
+        "id": "marque-ombres-fantoche",
         "min": 7,
         "max": 7,
         "label": "Fantoche",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-ulgu",
+              "secOcc": 1,
+              "row": "7",
+              "col": "Marque",
+              "sum": "fdfb8d87aa740b58"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "Fantoche : Vos traits sont moins remarquables : un nez long sera raccourci, une cicatrice moins visible… Votre visage devient moins reconnaissable et plus quelconque. Vous gagnez le Talent Insignifiant (WFJDR, page 139)."
-          },
           {
             "op": "grantTalent",
             "talent": {
@@ -2638,9 +3141,24 @@
         ]
       },
       {
+        "id": "marque-ombres-lueur-vacillante",
         "min": 8,
         "max": 8,
         "label": "Lueur vacillante",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-ulgu",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Marque",
+              "sum": "1d8141a70e9caa6c"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -2649,9 +3167,24 @@
         ]
       },
       {
+        "id": "marque-ombres-fantasmatique",
         "min": 9,
         "max": 9,
         "label": "Fantasmatique",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-ulgu",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Marque",
+              "sum": "f221d9ccfe48b975"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -2660,14 +3193,25 @@
         ]
       },
       {
+        "id": "marque-ombres-marque-d-ulgu",
         "min": 10,
         "max": 10,
         "label": "Marque d'Ulgu",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-ulgu",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Marque",
+              "sum": "59d434dc4757576b"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "Marque d'Ulgu : La rune d'Ulgu apparaît quelque part sur votre corps. Vous gagnez le Talent Empreint d'Ulgu (voir page 186)."
-          },
           {
             "op": "grantTalent",
             "talent": {
@@ -2694,14 +3238,25 @@
     },
     "entries": [
       {
+        "id": "marque-mort-ossature-squelettique",
         "min": 1,
         "max": 1,
         "label": "Ossature squelettique",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-shyish",
+              "secOcc": 1,
+              "row": "1",
+              "col": "Marque",
+              "sum": "1060de2928f4cd42"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "Ossature squelettique : Vos muscles flétrissent ; réduisez de 5 votre Force."
-          },
           {
             "op": "charMod",
             "characteristic": "force",
@@ -2710,14 +3265,25 @@
         ]
       },
       {
+        "id": "marque-mort-cataractes",
         "min": 2,
         "max": 2,
         "label": "Cataractes",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-shyish",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Marque",
+              "sum": "512531f676a26ba9"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "Cataractes : Un voile blanc couvre vos yeux. Même si vous pouvez toujours voir, votre regard est troublant. Vous subissez un malus de −1 DR à tous les Tests de Sociabilité."
-          },
           {
             "op": "charDRBonus",
             "characteristic": "sociabilite",
@@ -2726,9 +3292,24 @@
         ]
       },
       {
+        "id": "marque-mort-mains-glaciales",
         "min": 3,
         "max": 3,
         "label": "Mains glaciales",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-shyish",
+              "secOcc": 1,
+              "row": "3",
+              "col": "Marque",
+              "sum": "1b3fe81ccc8547c9"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -2737,9 +3318,24 @@
         ]
       },
       {
+        "id": "marque-mort-malediction-du-vieillissement",
         "min": 4,
         "max": 4,
         "label": "Malédiction du vieillissement",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-shyish",
+              "secOcc": 1,
+              "row": "4",
+              "col": "Marque",
+              "sum": "775b8657df3e28fc"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -2748,28 +3344,56 @@
         ]
       },
       {
+        "id": "marque-mort-voix-des-morts",
         "min": 5,
         "max": 5,
         "label": "Voix des morts",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-shyish",
+              "secOcc": 1,
+              "row": "5",
+              "col": "Marque",
+              "sum": "e6511c1c7eba1f6d"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
             "texte": "Voix des morts : Votre voix mue en un murmure rauque perturbant. Vous avez du mal à parler distinctement à un volume audible et il vous est impossible de crier. Vous subissez −1 DR aux Tests d'Incantation."
           },
           {
-            "op": "skillDRBonus",
-            "skill": {
-              "id": "langue",
-              "spec": "magick"
-            },
-            "bonus": -1
+            "op": "testMod",
+            "amount": -1,
+            "unite": "dr",
+            "contexte": "incantation"
           }
         ]
       },
       {
+        "id": "marque-mort-puanteur-de-la-tombe",
         "min": 6,
         "max": 6,
         "label": "Puanteur de la tombe",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-shyish",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Marque",
+              "sum": "a01c76a8d62d974d"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -2778,31 +3402,132 @@
         ]
       },
       {
+        "id": "marque-mort-determination-inebranlable",
         "min": 7,
         "max": 7,
         "label": "Détermination inébranlable",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-shyish",
+              "secOcc": 1,
+              "row": "7",
+              "col": "Marque",
+              "sum": "5f47b1c947317c52"
+            }
+          ]
+        },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Détermination inébranlable : Malgré votre apparence maladive, Shyish nourrit votre détermination de le voir jusqu'à votre inévitable décès. Les États Exténué (WFJDR, page 168) ne pénalisent pas vos Tests de Langue (Magick) et de Focalisation."
+            "op": "ignoreStatePenalties",
+            "etats": [
+              "extenue"
+            ],
+            "skills": [
+              "langue",
+              "focalisation"
+            ]
           }
         ]
       },
       {
+        "id": "marque-mort-j-entends-des-gens-qui-sont-morts",
         "min": 8,
         "max": 8,
         "label": "J'entends des gens qui sont morts",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-shyish",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Marque",
+              "sum": "7b5fcf70192accf9"
+            }
+          ]
+        },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "J'entends des gens qui sont morts : Les voix des morts vous suivent partout. La plupart du temps vous ignorez ce susurrement, mais si vous le souhaitez, vous pouvez choisir de vous concentrer sur elles en réussissant un Test de Perception Intermédiaire (+0). Les connaissances des défunts de la zone peuvent vous apporter des informations utiles. Si vous obtenez une Maladresse, vous subissez un effet d'Exposition Modérée à la Corruption."
+            "op": "gesteOffert",
+            "sansEcheance": true,
+            "flow": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "perception"
+                },
+                "difficulty": "intermediaire"
+              },
+              "reussite": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "reveler",
+                      "quoi": "mort",
+                      "champs": [
+                        "cause",
+                        "date",
+                        "espece"
+                      ],
+                      "radiusM": 20,
+                      "count": 12
+                    }
+                  ]
+                }
+              },
+              "echec": {
+                "kind": "si",
+                "condition": {
+                  "kind": "maladresse"
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "corruptionExposure",
+                        "niveau": "moderee",
+                        "nature": "spirituelle"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
           }
-        ]
+        ],
+        "maison": "VDM 09 l.145 parle des défunts « de la zone » et d’informations « utiles » sans rayon ni contenu. Valeur maison, révisable : les morts des douze derniers mois à 20 mètres (le rayon que VDM 08 l.147 et VDM 11 l.154 donnent à d’autres Marques), leur cause, leur date et l’espèce du défunt ; l’Exposition est spirituelle, la nature de l’Influence d’une voix."
       },
       {
+        "id": "marque-mort-siphon",
         "min": 9,
         "max": 9,
         "label": "Siphon",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-shyish",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Marque",
+              "sum": "bc1f956fdae68a54"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -2811,14 +3536,25 @@
         ]
       },
       {
+        "id": "marque-mort-marque-de-shyish",
         "min": 10,
         "max": 10,
         "label": "Marque de Shyish",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-shyish",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Marque",
+              "sum": "396474e1485ec054"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "Marque de Shyish : La rune de Shyish apparaît quelque part sur votre corps. Vous gagnez le Talent Empreint de Shyish (voir page 186)."
-          },
           {
             "op": "grantTalent",
             "talent": {
@@ -2845,6 +3581,7 @@
     },
     "entries": [
       {
+        "id": "marque-feu-cheveux-de-feu",
         "min": 1,
         "max": 1,
         "label": "Cheveux de feu",
@@ -2856,6 +3593,7 @@
         ]
       },
       {
+        "id": "marque-feu-odeur-d-aqshy",
         "min": 2,
         "max": 2,
         "label": "Odeur d'Aqshy",
@@ -2867,6 +3605,7 @@
         ]
       },
       {
+        "id": "marque-feu-brume-rouge",
         "min": 3,
         "max": 3,
         "label": "Brume rouge",
@@ -2874,10 +3613,75 @@
           {
             "op": "narrative",
             "texte": "Brume rouge : Lorsque vous recevez un État Surpris, vous devez effectuer un Test de Calme Accessible (+20). Si vous échouez et que vous êtes en situation de combat, vous entrez en Frénésie ; si vous ne l'êtes pas, vous subissez le Trait Psychologique Animosité (tout le monde) (WFJDR, page 190)."
+          },
+          {
+            "op": "effetsDeclenches",
+            "sansEcheance": true,
+            "effects": [
+              {
+                "trigger": "onGainCondition",
+                "etat": "surpris",
+                "on": "soi",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "calme"
+                    },
+                    "difficulty": "accessible"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "roundDeCombat"
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "beginPsych",
+                            "psychType": {
+                              "id": "frenesie"
+                            },
+                            "active": true
+                          }
+                        ]
+                      }
+                    },
+                    "sinon": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "beginPsych",
+                            "psychType": {
+                              "id": "animosite"
+                            },
+                            "target": {
+                              "id": "tout"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ]
           }
         ]
       },
       {
+        "id": "marque-feu-vulnerabilite-au-froid",
         "min": 4,
         "max": 4,
         "label": "Vulnérabilité au froid",
@@ -2889,6 +3693,7 @@
         ]
       },
       {
+        "id": "marque-feu-aquaphobe",
         "min": 5,
         "max": 5,
         "label": "Aquaphobe",
@@ -2900,6 +3705,7 @@
         ]
       },
       {
+        "id": "marque-feu-pyromane",
         "min": 6,
         "max": 6,
         "label": "Pyromane",
@@ -2911,6 +3717,7 @@
         ]
       },
       {
+        "id": "marque-feu-peau-luisante",
         "min": 7,
         "max": 7,
         "label": "Peau luisante",
@@ -2929,6 +3736,7 @@
         ]
       },
       {
+        "id": "marque-feu-nourrir-le-feu",
         "min": 8,
         "max": 8,
         "label": "Nourrir le feu",
@@ -2936,10 +3744,31 @@
           {
             "op": "narrative",
             "texte": "**Nourrir le feu :** Lorsque vous vous trouvez à 4 mètres ou moins d'une créature qui cumule des États *En flammes* (vous y compris), ceux-ci infligent +1 Dégât (non cumulables)."
+          },
+          {
+            "op": "aura",
+            "rangeM": 4,
+            "affects": "tous",
+            "porteurCompris": true,
+            "sourceUnique": true,
+            "passive": [
+              {
+                "op": "mitigateIncoming",
+                "mode": "degats",
+                "amount": -1,
+                "contre": {
+                  "types": [
+                    "feu"
+                  ],
+                  "provenance": "autre"
+                }
+              }
+            ]
           }
         ]
       },
       {
+        "id": "marque-feu-resistant-au-feu",
         "min": 9,
         "max": 9,
         "label": "Résistant au feu",
@@ -2947,10 +3776,23 @@
           {
             "op": "narrative",
             "texte": "**Résistant au feu :** Doublez votre Bonus d'Endurance lorsque vous calculez des Dégâts de feu, y compris pour l'État *En flammes* et les attaques de Souffle."
+          },
+          {
+            "op": "mitigateIncoming",
+            "mode": "degats",
+            "amount": {
+              "bonusOf": "endurance"
+            },
+            "contre": {
+              "types": [
+                "feu"
+              ]
+            }
           }
         ]
       },
       {
+        "id": "marque-feu-marque-d-aqshy",
         "min": 10,
         "max": 10,
         "label": "Marque d'Aqshy",
@@ -2985,9 +3827,24 @@
     },
     "entries": [
       {
+        "id": "marque-bete-regard-feroce",
         "min": 1,
         "max": 1,
         "label": "Regard féroce",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-ghur",
+              "secOcc": 1,
+              "row": "1",
+              "col": "Marque",
+              "sum": "3fe5a2402078dfaf"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -2996,9 +3853,24 @@
         ]
       },
       {
+        "id": "marque-bete-claustrophobe",
         "min": 2,
         "max": 2,
         "label": "Claustrophobe",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-ghur",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Marque",
+              "sum": "065679aaf08ed281"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -3007,9 +3879,24 @@
         ]
       },
       {
+        "id": "marque-bete-agite",
         "min": 3,
         "max": 3,
         "label": "Agité",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-ghur",
+              "secOcc": 1,
+              "row": "3",
+              "col": "Marque",
+              "sum": "3003fd87bb409658"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -3018,20 +3905,45 @@
         ]
       },
       {
+        "id": "marque-bete-sale",
         "min": 4,
         "max": 4,
         "label": "Sale",
-        "ops": [
-          {
-            "op": "narrative",
-            "texte": "Sale : Curieusement, vous attirez la saleté et vous ne pouvez jamais être totalement propre."
-          }
-        ]
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-ghur",
+              "secOcc": 1,
+              "row": "4",
+              "col": "Marque",
+              "sum": "ca30d81285e275d1"
+            }
+          ]
+        },
+        "ops": []
       },
       {
+        "id": "marque-bete-poilu",
         "min": 5,
         "max": 5,
         "label": "Poilu",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-ghur",
+              "secOcc": 1,
+              "row": "5",
+              "col": "Marque",
+              "sum": "befa47c390dfd51e"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -3040,14 +3952,25 @@
         ]
       },
       {
+        "id": "marque-bete-sauvage",
         "min": 6,
         "max": 6,
         "label": "Sauvage",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-ghur",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Marque",
+              "sum": "7403c177997987aa"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "Sauvage : Vos ongles s'épaississent et s'allongent, et vos dents poussent en pointe. Votre apparence dangereuse perturbe les autres. Vous subissez un malus de −1 DR à tous les Tests de Sociabilité."
-          },
           {
             "op": "charDRBonus",
             "characteristic": "sociabilite",
@@ -3056,9 +3979,24 @@
         ]
       },
       {
+        "id": "marque-bete-musc",
         "min": 7,
         "max": 7,
         "label": "Musc",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-ghur",
+              "secOcc": 1,
+              "row": "7",
+              "col": "Marque",
+              "sum": "cb69d553a6d2fd34"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -3067,27 +4005,73 @@
         ]
       },
       {
+        "id": "marque-bete-instincts-de-chasseur",
         "min": 8,
         "max": 8,
         "label": "Instincts de chasseur",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-ghur",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Marque",
+              "sum": "ba5e17596c3c8fb0"
+            }
+          ]
+        },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Instincts de chasseur : Vous obtenez un bonus de +1 DR lorsque vous vous servez de la Survie en extérieur pour pêcher et chasser."
-          },
-          {
-            "op": "skillDRBonus",
-            "skill": {
-              "id": "survie-en-exterieur"
-            },
-            "bonus": 1
+            "op": "testMod",
+            "amount": 1,
+            "unite": "dr",
+            "skills": [
+              {
+                "id": "survie-en-exterieur"
+              }
+            ],
+            "when": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "testDActivite",
+                  "activite": {
+                    "id": "chasser-et-pecher"
+                  }
+                },
+                {
+                  "kind": "testDActivite",
+                  "activite": {
+                    "id": "chasser-en-jungle"
+                  }
+                }
+              ]
+            }
           }
         ]
       },
       {
+        "id": "marque-bete-petits-amis",
         "min": 9,
         "max": 9,
         "label": "Petits amis",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-ghur",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Marque",
+              "sum": "1412a95518ce8062"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -3096,14 +4080,25 @@
         ]
       },
       {
+        "id": "marque-bete-marque-de-ghur",
         "min": 10,
         "max": 10,
         "label": "Marque de Ghur",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-de-ghur",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Marque",
+              "sum": "b041440bfc0f4916"
+            }
+          ]
+        },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "Marque de Ghur : La rune de Ghur apparaît quelque part sur votre corps. Vous gagnez le Talent Empreint de Ghur (voir page 186)."
-          },
           {
             "op": "grantTalent",
             "talent": {
@@ -3299,6 +4294,20 @@
         "min": 1,
         "max": 3,
         "label": "Avariée",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "12",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "catastrophes-de-brassage",
+              "secOcc": 1,
+              "row": "1–3",
+              "col": "Description",
+              "sum": "68c92d1fa933f1d6"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -3311,18 +4320,41 @@
         "min": 4,
         "max": 4,
         "label": "En fumée et enfumé",
-        "ops": [
-          {
-            "op": "narrative",
-            "texte": "En fumée et enfumé : Vous avez brûlé la potion et une fumée épaisse s'échappe des ustensiles de cuisson. Vous et votre matériel sentez fortement le souffre durant de nombreux jours après cela. De nombreux apothicaires et alchimistes considèrent que cette expérience est un rite de passage."
-          }
-        ]
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "12",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "catastrophes-de-brassage",
+              "secOcc": 1,
+              "row": "4",
+              "col": "Description",
+              "sum": "dddb9b3ba063edee"
+            }
+          ]
+        },
+        "ops": []
       },
       {
         "id": "empote",
         "min": 5,
         "max": 5,
         "label": "Empoté",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "12",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "catastrophes-de-brassage",
+              "secOcc": 1,
+              "row": "5",
+              "col": "Description",
+              "sum": "d94579d3608c158e"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -3335,6 +4367,20 @@
         "min": 6,
         "max": 6,
         "label": "Migraines",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "12",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "catastrophes-de-brassage",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Description",
+              "sum": "4eb32789f50d7d58"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -3347,6 +4393,20 @@
         "min": 7,
         "max": 7,
         "label": "Brûlures acides",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "12",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "catastrophes-de-brassage",
+              "secOcc": 1,
+              "row": "7",
+              "col": "Description",
+              "sum": "287773d725752a00"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -3370,6 +4430,20 @@
         "min": 8,
         "max": 8,
         "label": "Explosion sans importance !",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "12",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "catastrophes-de-brassage",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Description",
+              "sum": "d22d3ce08f43e34b"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -3394,6 +4468,20 @@
         "min": 9,
         "max": 9,
         "label": "Explosion !",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "12",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "catastrophes-de-brassage",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Description",
+              "sum": "dba772a2a3aa2c2d"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -3418,6 +4506,20 @@
         "min": 10,
         "max": 10,
         "label": "Au feu !",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "12",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "catastrophes-de-brassage",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Description",
+              "sum": "f3dbf64b40057ff0"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",
@@ -3430,6 +4532,20 @@
         "min": 11,
         "max": null,
         "label": "Grosse explosion !",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "12",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "catastrophes-de-brassage",
+              "secOcc": 1,
+              "row": "11+",
+              "col": "Description",
+              "sum": "3af1d6f18da109b2"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "narrative",

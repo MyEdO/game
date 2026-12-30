@@ -200,8 +200,8 @@ const NOMMES = [
   'adversaire',
   // Condition `effetDurable.who` : la personne à qui l'on parle.
   'interlocuteur',
-  // `rollTable.memoriser` (#5277) : la rangée tirée comme Destinée du héros.
-  'destinee',
+  // `rollTable.memoriser` (#5277, #6925) : la rangée tirée comme Destinée ou comme Marque arcanique du héros. VDM 02 l.238
+  'destinee|marque',
   // `destineeDuTalentSchema.succession` : ce qu'une mort conforme laisse au prochain personnage.
   'destin|px',
   'dieu|benediction|miracle',
