@@ -72,15 +72,6 @@ export const lanterne = (ms: number, vif = 1): Objet => Object.assign((ctx: Canv
   ctx.beginPath(); ctx.moveTo(0, 8); ctx.lineTo(0, 17); ctx.strokeStyle = TRAIT; ctx.lineWidth = 0.7; ctx.stroke();
 }, vif > 0 ? { lueur: (ctx: CanvasRenderingContext2D) => lueurDe(ctx, 0, 17.4, 6.6 * vif, 33 * vif, ms) } : {});
 
-/** La couronne d'un roi, du haut d'un crâne large de 10 unités. */
-export const couronne: Objet = (ctx) => {
-  ctx.save(); ctx.translate(0, -3.4);
-  plein(ctx, [[-6, 3.4], [-6.8, -3.4], [-3.4, -0.6], [0, -5.4], [3.4, -0.6], [6.8, -3.4], [6, 3.4]], '#d9a441');
-  plein(ctx, [[-6.2, 1.2], [6.2, 1.2], [6, 3.8], [-6, 3.8]], LAITON);
-  for (const [x, couleur] of [[-3.4, '#b3271e'], [0, '#5f93b8'], [3.4, '#b3271e']] as const) { ctx.beginPath(); ctx.arc(x, 2.5, 0.8, 0, 7); ctx.fillStyle = couleur; ctx.fill(); }
-  ctx.restore();
-};
-
 /** Une bourse pleine, pendue par son cordon. */
 export const bourse: Objet = Object.assign((ctx: CanvasRenderingContext2D) => {
   ctx.scale(0.65, 0.65);

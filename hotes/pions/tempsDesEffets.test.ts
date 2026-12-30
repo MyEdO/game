@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { dureeDeLaMarche, fileDesEffets, type DuDeplacement, type Effet, type Joues } from './tempsDesEffets';
 
-const jouesParLeStudio: Joues = { joue: () => true, avantLeTir: () => 500 }, figes: Joues = { joue: () => false, avantLeTir: () => 0 };
+const jouesParLeStudio: Joues = { joue: () => true, sElance: () => false, avantLeTir: () => 500 }, figes: Joues = { joue: () => false, sElance: () => false, avantLeTir: () => 0 };
 const cases = [0, 8].map((metres, x) => ({ x, y: 0, metres }));
 const marche = (allure: DuDeplacement['allure'], qui = 'a'): DuDeplacement => ({ quoi: 'deplacement', qui, cases, allure, trainee: null, emportePar: null });
 const geste = (de: string) => ({ quoi: 'geste', de, entite: { family: 'actions', id: 'charge' }, couleur: '#fff', rendu: null }) as unknown as Effet;

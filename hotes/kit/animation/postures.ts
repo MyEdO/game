@@ -74,6 +74,9 @@ export const POSTURES = {
   /** L'arme basse derrière lui, prête à remonter ; remontée, au bout du coup. */
   basse: { fond: [0.34], pres: [-0.42, 0, 14], bassin: [-0.08, 0.2], penche: 20, hoche: -8, torse: -0.8, arme: [204, 0.92, 168], libre: [110, 0.7] },
   remonte: { fond: [0.8], pres: [-0.5, 0, 30], bassin: [0.28, 0.16], penche: 2, hoche: -2, torse: 1, arme: [42, 1, 30], libre: [214, 0.86] },
+  /** Le coup porté à qui se tient derrière lui, plus loin que lui de qui regarde ; à qui se tient devant. */
+  versLeFond: { fond: [0.44], pres: [-0.36, 0, 26], bassin: [0.12, 0.16], penche: 20, hoche: -8, torse: 1, arme: [38, 0.9, -8], libre: [40, 0.9] },
+  versNous: { fond: [0.44], pres: [-0.44, 0, 20], bassin: [0.02, 0.3], penche: 26, hoche: -16, torse: 0.8, arme: [150, 0.9, 176], libre: [160, 0.8] },
   /** Sa garde ouverte par un coup, le buste offert. */
   ouvert: { fond: [0.3, 0.04, -14], pres: [-0.55], bassin: [-0.26, 0.1], penche: -24, hoche: 14, torse: -0.9, arme: [-24, 0.98, -44], libre: [70, 0.95] },
   /** Le genou qui monte, puis le pied qui frappe à la hauteur du ventre. */
@@ -216,8 +219,8 @@ export function jouer(corps: Corps, ms: number, jeu: readonly Temps[], { echelle
   };
   /** L'`angle` de son arme tenue en `ou`, son bout au-dessus du sol. */
   const horsDuSol = ([X, Y]: Point, angle: number): number => {
-    if (objet !== 'arme' || arc || B.tour) return angle;
-    const p = RAD * penche, haut = -(by * H + corps.hanche + X * Math.sin(p) + (Y - corps.hanche) * Math.cos(p)), max = Math.acos(Math.max(-1, -Math.max(0, haut - 1) / corps.arme!.auDessus));
+    if (objet !== 'arme' || arc || B.tour || !corps.arme) return angle;
+    const p = RAD * penche, haut = -(by * H + corps.hanche + X * Math.sin(p) + (Y - corps.hanche) * Math.cos(p)), max = Math.acos(Math.max(-1, -Math.max(0, haut - 1) / corps.arme.auDessus));
     return Math.max(-max, Math.min(max, angle + p)) - p;
   };
   const poing = main(1), droite: Main = { ou: poing, angle: horsDuSol(poing, RAD * (entre('arme')[2] + 2.4 * lent)), plusBas: entre('arme')[3], ...(objet ? { tient: objet } : {}), ...(parti ? { parti, lache } : {}) }, k = ecartDesMains * longueurDuBras(corps.bras![1]);

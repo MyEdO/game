@@ -594,6 +594,8 @@ export interface MarqueAPeindre {
 export interface Porteur {
   pied: Point;
   tete: Point;
+  /** Le haut de sa jauge de vie, que ses noms ne couvrent pas. */
+  jauge?: number;
   echelle?: number;
   graine: number;
   finesse: number;
@@ -612,8 +614,8 @@ const POSES = new WeakMap<HTMLElement, Pose>();
  * l'autre au-dessus de sa tête, et leurs visuels en boucle sur un calque d'effets enfant de `hote`, qui le suit.
  * Reposer les mêmes marques ne change rien ; d'autres remplacent les précédentes ; aucune retire tout.
  */
-export function poserLesMarques(hote: HTMLElement, marques: readonly MarqueAPeindre[], { pied, tete, echelle: k = 1, graine, finesse }: Porteur): void {
-  const cle = JSON.stringify([marques, pied, tete, k, graine, finesse]);
+export function poserLesMarques(hote: HTMLElement, marques: readonly MarqueAPeindre[], { pied, tete, jauge = Infinity, echelle: k = 1, graine, finesse }: Porteur): void {
+  const cle = JSON.stringify([marques, pied, tete, jauge, k, graine, finesse]);
   const avant = POSES.get(hote);
   if (avant?.cle === cle) return;
   if (avant) {
@@ -632,7 +634,7 @@ export function poserLesMarques(hote: HTMLElement, marques: readonly MarqueAPein
   }
   const noms = document.createElement('div');
   noms.className = 'marques-d-etat';
-  noms.style.cssText = `left:${tete[0]}px;top:${tete[1] - NOMS * k}px`;
+  noms.style.cssText = `left:${tete[0]}px;top:${Math.min(tete[1] - NOMS * k, jauge - 2)}px`;
   for (const { texte, couleur } of marques) {
     const nom = document.createElement('span');
     nom.className = 'marque-d-etat';

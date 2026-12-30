@@ -2,11 +2,11 @@
  * LES ASSAUTS : ce que jouent l'un et l'autre quand un coup part, réglé sur l'instant où il touche. Une scène comme un combat
  * du jeu y prend ses coups. MyEdO/game#7981
  */
-import type { NomDePosture, Rythme, Temps } from './postures';
+import type { NomDePosture, Posture, Rythme, Temps } from './postures';
 
 /** Un temps d'assaut : son instant depuis le choc, où il se tient depuis sa place, en unités de la figurine vers l'autre, sa
  *  posture, comment il y arrive. */
-type Pas = readonly [ms: number, x: number, posture: NomDePosture, rythme?: Rythme];
+type Pas = readonly [ms: number, x: number, posture: NomDePosture, rythme?: Rythme, retouches?: Partial<Posture>];
 interface Assaut { porte: readonly Pas[]; recoit: readonly Pas[] }
 export const ASSAUTS = {
   /** Un coup droit, paré. */
@@ -23,6 +23,15 @@ export const ASSAUTS = {
   remontant: {
     porte: [[-600, 0, 'garde'], [-260, 0, 'basse'], [0, 8, 'remonte', 'sec'], [150, 8, 'remonte'], [700, 0, 'garde']],
     recoit: [[-200, 0, 'garde'], [-20, 0, 'pare', 'jete'], [150, -8, 'ouvert', 'jete'], [340, -9, 'ouvert'], [780, 0, 'garde']],
+  },
+  /** Un coup à qui se tient derrière lui, plus loin que lui de qui regarde ; à qui se tient devant. */
+  versLeFond: {
+    porte: [[-600, 0, 'garde'], [-230, 0, 'elanHaut'], [0, 3, 'versLeFond', 'sec'], [170, 3, 'versLeFond'], [700, 0, 'garde']],
+    recoit: [[-200, 0, 'garde'], [-20, 0, 'pare', 'jete'], [150, -5, 'plie', 'jete'], [340, -6, 'plie'], [780, 0, 'garde']],
+  },
+  versNous: {
+    porte: [[-600, 0, 'garde'], [-230, 0, 'elanHaut'], [0, 3, 'versNous', 'sec'], [170, 3, 'versNous'], [700, 0, 'garde']],
+    recoit: [[-200, 0, 'garde'], [-20, 0, 'pare', 'jete'], [150, -5, 'plie', 'jete'], [340, -6, 'plie'], [780, 0, 'garde']],
   },
   /** Un coup de pied au ventre, qui repousse. */
   pied: {
@@ -42,10 +51,12 @@ export const ASSAUTS = {
 } as const satisfies Record<string, Assaut>;
 export type NomDAssaut = keyof typeof ASSAUTS;
 
+/** Une arme ramenée contre celui qui la tient, dressée. */
+const CONTRE_LUI = { arme: [136, 0.55, -38] } as const;
 /** Ce que joue qui reçoit un coup, selon ce qu'il en advient, quel que soit l'assaut. */
 export const RECEPTIONS = {
-  /** Il plie dessous, recule courbé, et revient en garde. */
-  touche: [[-200, 0, 'garde'], [90, -4, 'plie', 'jete'], [420, -12, 'plie'], [720, -12, 'garde'], [1180, 0, 'garde']],
+  /** Il plie dessous, recule courbé, son arme ramenée contre lui, et revient en garde. */
+  touche: [[-200, 0, 'garde'], [90, -4, 'plie', 'jete', CONTRE_LUI], [420, -12, 'plie', 'doux', CONTRE_LUI], [720, -12, 'garde'], [1180, 0, 'garde']],
   /** Il décolle, retombe sur le dos, y glisse, se relève et revient. */
   critique: [[-160, 0, 'garde'], [0, 0, 'garde'], [70, -4, 'recule', 'jete'], [200, -12, 'projete', 'vole'], [450, -26, 'surLeDos', 'vole'], [640, -30, 'surLeDos', 'jete'], [960, -30, 'assis'], [1260, -28, 'accroupi'], [1600, -22, 'garde'], [2150, 0, 'garde']],
   pare: [[-220, 0, 'garde'], [-20, 0, 'pare', 'jete'], [160, 0, 'pare'], [640, 0, 'garde']],

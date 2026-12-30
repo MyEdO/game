@@ -165,7 +165,7 @@ export function brasPoses(donne: Corps, allure: Allure): [BrasPose, BrasPose] | 
 /** De combien un `corps` en `marche` court, de 0, il va au pas, à 1, ses deux pieds quittent le sol à chaque foulée. */
 export const course = (corps: Corps, marche: Allure['marche']): number => adoucie(borne(((marche?.vitesse ?? 0) / -corps.hanche - 0.0024) / 0.0016));
 /** Le chemin d'un pas, en hauteurs de hanche, au pas puis à la course : court sous une robe et pour un corps large. */
-const pasDe = (corps: Corps, r: number): number => -corps.hanche * (corps.robe ? entre(0.6, 0.8, r) : trapu(corps) ? entre(0.66, 1.66, r) : entre(0.73, 1.72, r));
+const pasDe = (corps: Corps, r: number): number => -corps.hanche * (corps.robe ? entre(0.6, 1.15, r) : trapu(corps) ? entre(0.66, 1.66, r) : entre(0.73, 1.72, r));
 /** La phase de la marche `chemin` de `corps`, un demi-tour par pas : le pied du premier plan se pose à un quart de tour. */
 export function phaseDe(corps: Corps, marche: Allure['marche']): number {
   if (!marche || marche.ampleur <= 0) return 0;
@@ -197,7 +197,7 @@ export function talonLeve(corps: Corps, i: 0 | 1): number {
 /** Où passe en l'air, à `v` de sa foulée, le pied `i` d'un `corps` qui court, sa hanche descendue de `descend` : le talon monte derrière lui, le
  *  genou passe haut, puis la jambe se tend vers le sol, le pied d'équerre au tibia. */
 function enVol(corps: Corps, i: 0 | 1, v: number, descend: number): Required<Appui> {
-  const J = jambesJouees(corps)[i], court = corps.robe ? 0.5 : 1;
+  const J = jambesJouees(corps)[i], court = corps.robe ? 0.8 : 1;
   const cuisse = (v < 0.72 ? 0.3 - 0.7 * Math.cos((Math.PI * v) / 0.72) : 1 - 0.55 * adoucie((v - 0.72) / 0.28)) * court, plie = (0.3 + 1.35 * Math.sin(Math.PI * v ** 0.85)) * court, tibia = cuisse - plie;
   const [a, b] = osDe(J), angle = Math.min(-tibia + 0.12, (talonLeve(corps, i) + 0.3) * (1 - 0.8 * adoucie(v))), plante = rotation(angle, J.cheville, J.cheville);
   const x = ecartDeHanche(corps, i) + a * Math.sin(cuisse) + b * Math.sin(tibia), y = J.hanche[1] + descend + a * Math.cos(cuisse) + b * Math.cos(tibia);

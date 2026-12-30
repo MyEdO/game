@@ -3,7 +3,7 @@
  * une plage, la jungle, la Citadelle du Crépuscule sous ses brumes, le Château Noir, la cité-temple de Tlaxtlan et ses salles, la
  * nuit. L'horizon est à 0, le sol va jusqu'au bas de l'image. Tout s'y peint d'une graine. MyEdO/game#7981
  */
-import { adoucie, borne, brisee, ENCRE, flamme, hasard, melange, polygone, trace } from '../../kit/peinture';
+import { adoucie, borne, ENCRE, flamme, hasard, melange, polygone } from '../../kit/peinture';
 import type { Vue } from '../../kit/animation/scene';
 import type { Point } from '../../kit/animation/trace';
 import { lueur } from './campOrc';
@@ -264,8 +264,6 @@ export function peindreLaPlante(ctx: Toile, ouverte: number, gros: number, dessu
 }
 
 // La Citadelle du Crépuscule ------------------------------------------------------------------------------------------------
-/** Le créneau d'où tirent les balistes de la Citadelle. */
-export const CRENEAU: Point = [150, -196];
 export function peindreLeCap(ctx: Toile, vue: Vue, ms: number, parait: number): void {
   ciel(ctx, vue, [[0, '#5a6f94'], [0.6, '#a5b4c4'], [1, '#e3dccb']]);
   peindreLesNuages(ctx, ms, '#dfe5ea', '#b4bfcb');
@@ -331,8 +329,8 @@ export function peindreLaTable(ctx: Toile, ms: number, allume: number): void {
 }
 
 // Tlaxtlan ------------------------------------------------------------------------------------------------------------------
-/** Le haut de la volée, son pied, et combien elle a de marches. */
-export const HAUT_DU_TEMPLE: Point = [118, -286], PIED_DU_TEMPLE: Point = [118, 40];
+/** Le haut de la volée. */
+export const HAUT_DU_TEMPLE: Point = [118, -286];
 export function peindreTlaxtlan(ctx: Toile, vue: Vue, ms: number, soir: number): void {
   const T = (jour: string, crepuscule: string) => melange(jour, crepuscule, soir);
   ciel(ctx, vue, [[0, T('#3f9ad0', '#3b1b4a')], [0.55, T('#9ad8de', '#b13c3a')], [1, T('#fbeebc', '#ffb25a')]]);
@@ -390,6 +388,3 @@ export function peindreLeCoin(ctx: Toile, vue: Vue, lumiere: number): void {
   for (let i = 1; i < 6; i++) { const y = -430 + i * 88; ctx.beginPath(); ctx.moveTo(-900, -760 + i * 197); ctx.lineTo(40, y); ctx.lineTo(900, -760 + i * 197); ctx.stroke(); }
   for (const [x, s] of [[-190, 1.5], [270, 1.3]]) for (const k of [1, 0.55]) { ctx.lineWidth = 3; ctx.strokeRect(x - 34 * s * k, -190 - 34 * s * k, 68 * s * k, 68 * s * k); }
 }
-/** Des griffures et des rubans rouges : rien d'autre ne dit ce qui s'est passé. */
-export const griffures = brisee(hasard(4), [0, 0], [10, 90], 6, 5);
-export const peindreLesGriffures = (ctx: Toile, x: number, y: number, couleur: string) => { for (const i of [0, 1, 2]) place(ctx, x + i * 17, y + i * 6, () => trace(ctx, griffures, 5, couleur)); };

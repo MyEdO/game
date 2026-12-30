@@ -116,6 +116,8 @@ const VOILE_DE_L_EXPLORE = 0.45;
 
 /** Le pied d'un pion dans sa boîte (`.pion`, `pions.css`, `transform-origin`). */
 export const PIED_DU_PION = [50, 130] as const;
+/** De combien la jauge d'un pion est au-dessus de sa figurine. */
+export const JAUGE_AU_DESSUS = 14;
 
 /** La position d'un pion de `n` cases de côté posé en (x, y) à la couche `z` sur `plateau` : son centre au sol de sa
  *  case, le coin de sa boîte, son rang de profondeur (celui de sa case au plan du sol, `SolDuCombat.pied`) et son échelle, celle

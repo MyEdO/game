@@ -57,7 +57,7 @@ export interface Vol extends Encre {
 }
 
 /** La hauteur du cœur d'une figure au-dessus de son pied, à l'échelle 1 : là où frappe un coup, d'où part un tir. */
-const CORPS = 50;
+const CORPS = 27;
 /** La terre que soulève un coup. */
 const TERRE = '#9c8462';
 /** Le rouge d'une coupure, celui du dégradé de l'entaille. */
@@ -478,20 +478,15 @@ export const VISUELS = {
     };
   },
   /** La touche d'un coup contondant : l'éclair du contact, l'air qui s'écarte en rond, et la poussière que le choc fait tomber
-   *  du corps et lever à ses pieds, à la teinte de la terre, quelle que soit celle du rendu. */
+   *  du corps, à la teinte de la terre, quelle que soit celle du rendu. */
   choc: (x, pied, { echelle: k, graine, sens }) => {
     const y = pied - CORPS * k;
     const r = hasard(graine);
     const eclats = gerbe(r, 8, { v: [80, 190], t: [0.8, 1.7], ouverture: Math.PI * 0.9, axe: -Math.PI / 2 + sens * 0.7 });
-    const nuees = gerbe(r, 5, { v: [30, 70], t: [6, 10], ouverture: Math.PI * 0.9, axe: -Math.PI / 2 });
     return {
       dureeMs: 620,
       peindre(ctx, ms) {
-        const u = fenetre(ms, 0, 620), onde = fenetre(ms, 0, 200);
-        for (const n of nuees) {
-          const [px, py] = placeDeLEclat(n, x, pied, u * 0.6, 0);
-          bouffee(ctx, px, py, n.t * k * (0.6 + sortie(u)), n.b, TERRE, 1 - u);
-        }
+        const onde = fenetre(ms, 0, 200);
         if (onde < 1) anneau(ctx, x, y, (6 + sortie(onde) * 20) * k, 0.8, [[2.2 * k * (1 - onde), melange(LUMIERE, LUMIERE, 0, 0.7 * (1 - onde))]]);
         for (const e of eclats) {
           const [px, py] = placeDeLEclat({ ...e, v: e.v * k }, x, y, ms / 1000, 460 * k);
@@ -1376,7 +1371,7 @@ export function vignetteDuGeste(x: number, pied: number, texte: string, { couleu
       const pose = sortie(fenetre(ms, 0, 180));
       const vie = 1 - fenetre(ms, 1250, dureeMs);
       if (pose <= 0 || vie <= 0) return;
-      const y = pied - CORPS * k * 2 - 10 * k * sortie(fenetre(ms, 0, dureeMs));
+      const y = pied - 100 * k - 10 * k * sortie(fenetre(ms, 0, dureeMs));
       ctx.font = `600 ${taille}px Spectral, Georgia, serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -1496,11 +1491,8 @@ const jet = (goutte: Goutte, passes: number, n: number): FaiseurDeProjectile =>
     };
   };
 
-/** Le vol `f`, mené du cœur d'une figure à celui d'une autre, de pied à pied. */
-const auCorps = (f: FaiseurDeProjectile): FaiseurDeProjectile => (de, vers, v) => f([de[0], de[1] - CORPS * v.echelle], [vers[0], vers[1] - CORPS * v.echelle], v);
-
-/** Ce qui vole du pied d'une figure à celui d'une autre, par le nom que lui donne le catalogue des rendus. */
-const VOLS = {
+/** Ce qui vole d'un point à un autre, par le nom que lui donne le catalogue des rendus. */
+export const PROJECTILES = {
   fleche: trait(22, 1.5),
   carreau: trait(15, 2.2),
   balle: (de, vers, { couleur, echelle: k, dureeMs, cloche: h, graine }) => {
@@ -1530,8 +1522,7 @@ const VOLS = {
     tache(ctx, x - 2.5 * k, y - 2.5 * k, 2.4 * k, [1, 1, 1, 1], 'rgba(255,244,207,.6)');
   }, 0, true),
   pierre: corps((ctx, x, y, a, k, _c, b) => {
-    tache(ctx, x, y, 7 * k, b, '#8d8270', ENCRE, a);
-    hachures(ctx, x, y, 6 * k, 2.4, 0.5);
+    tache(ctx, x, y, 3.2 * k, b, '#8d8270', ENCRE, a);
   }, 2, false),
   'objet-lance': corps((ctx, x, y, a, k, couleur) => {
     ctx.save();
@@ -1646,8 +1637,6 @@ const VOLS = {
     else hachures(ctx, x, y - t * 0.2, t * 0.7, 4, 0.3 * fond);
   }, 3, 30),
 } satisfies Record<string, FaiseurDeProjectile>;
-export const PROJECTILES = Object.fromEntries(Object.entries(VOLS).map(([nom, f]) => [nom, auCorps(f)])) as Record<keyof typeof VOLS, FaiseurDeProjectile>;
-
 /** Le nom d'un projectile du kit. */
 export type NomDeProjectile = keyof typeof PROJECTILES;
 
@@ -1809,10 +1798,10 @@ export const densiteDeLEcran = (densite: number, aire = 0): number =>
  * de `hote` à l'écran, fois la densité de l'écran), au-dessus de ce qu'il contient. Sa boucle s'arrête quand plus rien
  * ne s'y peint ou que sa toile quitte le document.
  */
-export function calqueDEffets(hote: HTMLElement, { x, y, largeur, hauteur }: Boite, finesse: number): CalqueDEffets {
+export function calqueDEffets(hote: HTMLElement, { x, y, largeur, hauteur }: Boite, finesse: number, rang = 3000): CalqueDEffets {
   const toile = document.createElement('canvas');
   toile.className = 'calque-d-effets';
-  toile.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${largeur}px;height:${hauteur}px;pointer-events:none;z-index:3000`;
+  toile.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${largeur}px;height:${hauteur}px;pointer-events:none;z-index:${rang}`;
   hote.append(toile);
   const ctx = toile.getContext('2d')!;
   const actifs: { dessin: Dessin; debut: number; enBoucle: boolean; auBout?: () => void }[] = [];
@@ -1910,22 +1899,6 @@ export function calqueDEffets(hote: HTMLElement, { x, y, largeur, hauteur }: Boi
     },
   };
   return calque;
-}
-
-/** L'élan d'une fente, à rebours du coup, avant sa détente vers le contact, et son retour en garde après lui. */
-const ELAN_MS = 130, RETOUR_MS = 260;
-/** La fente de `el` dans le sens `[ux, uy]` : l'élan à rebours, la détente jusqu'au plus fort de la pose au contact, à `contactMs`, le
- *  retour en garde ; aucune sous mouvement réduit. */
-export function fendre(el: Element, [ux, uy]: Point, contactMs: number, vitesse: number): void {
-  if (mouvementReduit()) return;
-  const duree = contactMs + RETOUR_MS;
-  const pose = (d: number, s: number) => `translate(${ux * d}px, ${uy * d}px) scale(${s})`;
-  el.animate([
-    { offset: 0, transform: 'none', easing: 'ease-out' },
-    { offset: ELAN_MS / duree, transform: pose(-8, 0.97), easing: 'cubic-bezier(.6, 0, .9, .5)' },
-    { offset: contactMs / duree, transform: pose(26, 1.06), easing: 'ease-out' },
-    { offset: 1, transform: 'none' },
-  ], { duration: duree / vitesse });
 }
 
 /** Ébranle `el` d'une secousse de `force` pixels qui s'amortit en `dureeMs` ; immobile quand l'écran demande à réduire

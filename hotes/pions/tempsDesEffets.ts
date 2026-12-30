@@ -3,7 +3,7 @@
  * joue (`ecranDeCombat.ts`) dit lesquels de leurs auteurs le studio joue. MyEdO/game#7981
  */
 import type { Pas } from '../../src/hote/combat';
-import { AVANT_LE_CHOC_MS } from './figurants';
+import { AVANT_LE_CHOC_MS, CHOC_DE_LA_CHARGE_MS } from './figurants';
 
 /** Ce qu'un pas donne à voir (`effetsDeLAppel`). */
 export type Effet = Pas['effets'][number];
@@ -11,8 +11,8 @@ export type DuCoup = Extract<Effet, { quoi: 'coup' }>;
 export type DuDeplacement = Extract<Effet, { quoi: 'deplacement' }>;
 /** Le trajet d'un coup ou d'une zone. */
 export type Trajet = NonNullable<DuCoup['trajet']>;
-/** Le pion de cet id est-il joué par le studio, et ce qu'il prend avant que parte son tir ou son sort. */
-export interface Joues { joue(id: string): boolean; avantLeTir(id: string): number }
+/** Le pion de cet id est-il joué par le studio, finit-il sa course, et ce qu'il prend avant que parte son tir ou son sort. */
+export interface Joues { joue(id: string): boolean; sElance(id: string): boolean; avantLeTir(id: string): number }
 
 /** La place d'un effet qui part d'un coup, d'une incantation, d'une zone, dans son créneau. */
 export const CRENEAU_MS = 720;
@@ -20,6 +20,8 @@ export const CRENEAU_MS = 720;
 export const CONTACT_MS = 300;
 /** L'arrêt sur image au contact, selon l'issue du coup : aucun sans touche. */
 export const ARRET_MS: Record<DuCoup['issue'], number> = { touche: 60, critique: 180, pare: 0, manque: 0 };
+/** Ce que l'éclair du contact a joué quand l'image s'arrête sur lui. */
+export const ECLAIR_MS = 50;
 /** Le temps entre deux flottants d'un même effet. */
 export const ECART_DES_FLOTTANTS_MS = 150;
 /** Le glissé d'un pion d'une case à l'autre (`.pion`, `pions.css`), le temps que sa traînée suit son chemin. */
@@ -27,8 +29,10 @@ export const GLISSE_DU_PION_MS = 450;
 
 /** Les millisecondes du vol d'un trajet, telles que le noyau les donne. */
 export const dureeDuVol = (t: Trajet): number => t.dureeS * 1000;
-/** L'instant où touche un coup sans trajet : plus tard quand le studio joue qui le porte. */
-export const contactDe = (e: DuCoup, { joue }: Joues): number => (e.de !== null && !e.trajet && joue(e.de) ? AVANT_LE_CHOC_MS : CONTACT_MS);
+/** L'instant où touche un coup sans trajet : plus tard quand le studio joue qui le porte, moins s'il est lancé. */
+const contactDe = (e: DuCoup, { joue, sElance }: Joues): number => (e.de !== null && !e.trajet && joue(e.de) ? sElance(e.de) ? CHOC_DE_LA_CHARGE_MS : AVANT_LE_CHOC_MS : CONTACT_MS);
+/** Du départ d'un coup à son arrivée : son vol, ou sa fente. */
+export const volDe = (e: DuCoup, joues: Joues): number => (e.trajet && e.de !== null ? dureeDuVol(e.trajet) : contactDe(e, joues));
 /** Le temps que prend, avant que cela parte, un tir ou un sort dont le studio joue l'auteur. */
 export const prepareDe = (e: Effet, { avantLeTir }: Joues): number => ((e.quoi === 'coup' && e.trajet || e.quoi === 'incantation' || e.quoi === 'zone') && e.de !== null ? avantLeTir(e.de) : 0);
 
@@ -64,4 +68,11 @@ export function fileDesEffets(effets: readonly Effet[], libre: boolean, joues: J
     if (depart === undefined) t += creneauDe(e, libre, joues);
   }
   return { debuts, duree: t };
+}
+
+/** Quand arrive sur chacun le dernier des `effets` qui le vise : un coup, ou une incantation. */
+export function impactsDe(effets: readonly Effet[], libre: boolean, joues: Joues): Map<string, number> {
+  const { debuts } = fileDesEffets(effets, libre, joues), impacts = new Map<string, number>();
+  effets.forEach((e, i) => { if (e.quoi === 'coup' || e.quoi === 'incantation') impacts.set(e.vers, Math.max(impacts.get(e.vers) ?? 0, debuts[i] + prepareDe(e, joues) + (e.quoi === 'coup' ? volDe(e, joues) : CRENEAU_MS / 2))); });
+  return impacts;
 }

@@ -10,7 +10,7 @@
 /* celui qu'on peut viser le prend partout dans son contour, entre ses jambes comprises */
 .pion.ciblable .corps { pointer-events: bounding-box; }
 .plateau-sol [data-navire].glisse { transition: transform .45s ease; } /* `glisserLesNavires`, `ecranDeCombat.ts` */
-.repere { pointer-events: none; }
+.repere { pointer-events: none; z-index: 3001; }
 /* la corde tendue d'un grappin (`poserLaCorde`) : son cerne, son chanvre, ses torons */
 .pion > .corde { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .corde path { fill: none; stroke-linecap: round; stroke: #c2a26a; stroke-width: 2.6; }
@@ -148,6 +148,10 @@
 }
 .combat-ecran.recit-pose > :not(.combat-tete, .champ-de-bataille, .main, .ecran-plein, .pause),
 .combat-ecran.recit-pose .marques-d-etat { visibility: hidden; }
+.pion > :is(.marques-d-etat, .calque-d-effets), .pion.en-jeu > .figurant { transition: opacity .2s; }
+.pions.dit .marques-d-etat, .pion.dit > .calque-d-effets { opacity: 0; }
+.pion.gisant:not(:hover) > .marques-d-etat { visibility: hidden; }
+.pion.en-retrait > :is(.figurant, .figurine) { opacity: .3; }
 .combat-ecran.recit-pose > .main { inset: 0; max-height: none; }
 .combat-ecran.recit-pose > .champ-de-bataille { filter: brightness(.4); }
 .pion.tire :is(.figurine, .figurant) { animation: recul .3s ease-out; }
@@ -165,6 +169,7 @@
 .flottant.critique { font-size: 28px; }
 .flottant.sur-allie { top: -2%; font: 600 20px "Grenze Gotisch", serif; color: #ff9a3a; }
 .flottant.etat { top: 34%; font: italic 16px "Spectral", serif; color: var(--or-eclat); }
+.flottant.au-sol { top: 50%; }
 @keyframes monte { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.8); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -34px) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .pion, .pion .pv-fig i, .plateau-sol [data-navire].glisse { transition: none; } .flottant, .pion.actif::before, .pion.tire .figurine, .pion.frappe .corps, .pion.esquive .figurine { animation: none !important; } .flottant { opacity: 1; } }
 .carte-du-monde { display: block; width: 100%; height: auto; }

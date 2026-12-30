@@ -173,8 +173,8 @@ export function peindreLeFer(ctx: Toile, [x, y]: Point, aube: number): void {
   for (const [l, t] of [[8, ENCRE], [4.6, sousLaNuit('#777c85', aube, 0.35)]] as const) { ctx.beginPath(); ctx.moveTo(x, y - 7); ctx.lineTo(x, y + 7); ctx.lineWidth = l; ctx.lineCap = 'round'; ctx.strokeStyle = t; ctx.stroke(); }
 }
 
-/** Ce qui dépasse de Ghal-Maraz au-dessus de la main, et du bout du manche en dessous, la main à sa prise. */
-export const TETE = 31, BOUT = 13;
+/** Ce qui dépasse de Ghal-Maraz au-dessus de la main, à sa prise. */
+export const TETE = 31;
 const RUNES = 'M-8.6,-27.6V-21.4M-8.6,-27.6L-5.8,-25.6L-8.6,-23.9M8.6,-27.6V-21.4M8.6,-24.6L5.8,-27M8.6,-24.6L5.8,-22.2';
 /** Le marteau du roi : une masse d'acier cerclée d'or, une comète à deux queues en son milieu, ses runes de l'éclat `runes`,
  *  de 0 à 1 ; `plusHaut` : de combien la main remonte vers la tête. */

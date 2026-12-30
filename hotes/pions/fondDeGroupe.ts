@@ -2,7 +2,7 @@
 import type { TerrainEnVue } from '../../src/hote/projection';
 import { figurine, hauteurDeLaFigurine } from './figures';
 import { esc } from '../kit/kit';
-import { dessinerLePlateau, ECHELLE_DES_FIGURINES, placeDuPion } from './plateau';
+import { dessinerLePlateau, ECHELLE_DES_FIGURINES, JAUGE_AU_DESSUS, placeDuPion } from './plateau';
 
 interface MembreDuFond {
   x: number;
@@ -16,7 +16,7 @@ interface MembreDuFond {
 export function pionPose(place: ReturnType<typeof placeDuPion>, { apparence, camp, gisant = false, choisi = false, id, nom }: {
   apparence: Parameters<typeof figurine>[0]; camp: 'heros' | 'ennemi'; gisant?: boolean; choisi?: boolean; id?: string; nom?: string;
 }): string {
-  return `<div class="pion camp-${camp}${gisant ? ' gisant' : ''}${choisi ? ' actif' : ''}"${id === undefined ? '' : ` data-id="${esc(id)}"`}${nom === undefined || choisi ? '' : ` data-bulle="${esc(nom)}"`} style="left:${place.gauche}px;top:${place.haut}px;z-index:${place.rang};--s:${place.echelle};--haut:${hauteurDeLaFigurine(apparence) + 14}px">${figurine(apparence, camp)}${choisi && nom ? `<b class="nom-du-pion">${esc(nom)}</b>` : ''}</div>`;
+  return `<div class="pion camp-${camp}${gisant ? ' gisant' : ''}${choisi ? ' actif' : ''}"${id === undefined ? '' : ` data-id="${esc(id)}"`}${nom === undefined || choisi ? '' : ` data-bulle="${esc(nom)}"`} style="left:${place.gauche}px;top:${place.haut}px;z-index:${place.rang};--s:${place.echelle};--haut:${hauteurDeLaFigurine(apparence) + JAUGE_AU_DESSUS}px">${figurine(apparence, camp)}${choisi && nom ? `<b class="nom-du-pion">${esc(nom)}</b>` : ''}</div>`;
 }
 
 /** Chaque membre est placé par rapport au coin de la zone jouable. */

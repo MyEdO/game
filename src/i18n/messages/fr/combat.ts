@@ -187,7 +187,6 @@ export const combat = {
   'fx.incantationRatee': 'Incantation ratée',
   'fx.etatCumule': '{etat} {n}',
   // La marque d'une perte du prochain tour et sa cause (`hote/journal.ts`, `texteDeLaMarque`).
-  'fx.perteDue': '{perte} ({cause})',
   'fx.perte.tour': 'Tour perdu',
   'fx.perte.action': 'Action perdue',
   'fx.perte.mouvement': 'Mouvement perdu',

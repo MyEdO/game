@@ -12,20 +12,20 @@ import { t } from '../../src/i18n';
 import {
   dureeDesEffets,
   fermerLeCombat,
-  gisant,
   ouvrirLeCombat,
   pionsDu,
   poserLePas,
   type CombatDuProjet,
 } from './ecranDeCombat';
 import { combatOuvert } from './combatALEcran';
-import { ECHELLE_DES_FIGURINES, ouvertureDuPlateau, poserALEchelle, TETE } from './plateau';
+import { ECHELLE_DES_FIGURINES, ouvertureDuPlateau, PIED_DU_PION, poserALEchelle, TETE } from './plateau';
 import { TH, TW } from '../../src/geometry/iso';
 import { TRAINEES, VISUELS } from '../kit/effets';
 import { CADRES } from '../kit/ecran';
 import { MARQUES, type NomDeMarque } from '../kit/etats';
 import { toileEnregistree } from '../kit/toileEnregistree.testkit';
 import { libelleDeLaSource } from '../../src/hote/desAuJournal';
+import { gisant } from './gestesDesPions';
 import { texteDeLaMarque } from '../../src/hote/journal';
 import { chargerLesPreferences, gainDuSon, reglerUnePreference } from '../../src/hote/preferences';
 import { OPTIONAL_RULES } from '../../src/noyau/index';
@@ -221,7 +221,8 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [pasAvec(effets), pasAvec([]), pasAvec([])] }, suite: '', fin: () => {}, gloser: () => {} });
   };
   const pion = (id: string) => ecran.querySelector<HTMLElement>(`.pion[data-id="${CSS.escape(id)}"]`)!;
-  const textes = (el: ParentNode) => [...el.querySelectorAll('.flottant')].map((f) => f.textContent);
+  const repere = (id: string) => ecran.querySelector<HTMLElement>(`.repere[data-de="${CSS.escape(id)}"]`);
+  const textes = (el: ParentNode | null) => [...el?.querySelectorAll('.flottant') ?? []].map((f) => f.textContent);
 
   poserLEcranDeJsdom();
   beforeEach(() => {
@@ -232,6 +233,19 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     fermerLeCombat();
     ecran.remove();
     vi.useRealTimers();
+  });
+
+  it('ce qu’un coup fait à sa cible se montre à son arrivée, et ses textes montent l’un sous l’autre', () => {
+    const tombee = { ...base, effets: [coup({ trajet: { projectile: 'fleche', dureeS: 0.9, hauteurM: 1 }, flottants: [blessures, { ...blessures, texte: 'hors de combat' }] })], coups: [], plateau: base.plateau.map((c) => (c.id === b.id ? { ...c, horsDAction: true, pb: [0, c.pb[1]] as typeof c.pb } : c)) };
+    ecran = document.createElement('section');
+    document.body.append(ecran);
+    ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [pasAvec([]), tombee, tombee] }, suite: '', fin: () => {}, gloser: () => {} });
+    while (!pion(b.id).classList.contains('cible')) vi.advanceTimersToNextTimer();
+    vi.advanceTimersByTime(850);
+    expect([pion(b.id).classList.contains('gisant'), pion(b.id).querySelector<HTMLElement>('.pv-fig i')!.style.width]).not.toContain('0%');
+    while (textes(repere(b.id)).length < 2) vi.advanceTimersToNextTimer();
+    expect([pion(b.id).classList.contains('gisant'), pion(b.id).querySelector<HTMLElement>('.pv-fig i')!.style.width]).toEqual([true, '0%']);
+    expect([...repere(b.id)!.querySelectorAll<HTMLElement>('.flottant')].map((f) => f.dataset.rang)).toEqual(['0', '1']);
   });
 
   it('l’écran recadre son plateau quand la fenêtre change de taille, sans que le projet qui l’ouvre s’en charge (#6603)', () => {
@@ -368,16 +382,19 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     };
     const debout = tombes.map((c) => pile(c.id));
     vi.runAllTimers();
-    tombes.forEach((c, i) => {
+    /** Le haut de la pile, au-dessus de la tête couchée. */
+    const ecarts = tombes.map((c, i) => {
       expect(pion(c.id).classList.contains('gisant'), c.id).toBe(true);
       const [tx, ty, angle] = (pion(c.id).style.getPropertyValue('--gisant').match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
       const a = (angle * Math.PI) / 180;
       const [x, y] = teteDeLaFigurine(c, c.camp === 'heros' ? 'heros' : 'ennemi');
-      const [dx, dy] = [x * Math.cos(a) - y * Math.sin(a) + tx - x, x * Math.sin(a) + y * Math.cos(a) + ty - y];
+      const [dx, tete] = [x * Math.cos(a) - y * Math.sin(a) + tx - x, PIED_DU_PION[1] + x * Math.sin(a) + y * Math.cos(a) + ty];
       const [l, t] = pile(c.id);
       expect(l - debout[i][0], `${c.camp} ${c.id}`).toBeCloseTo(dx, 3);
-      expect(t - debout[i][1], `${c.camp} ${c.id}`).toBeCloseTo(dy, 3);
+      expect(t, `${c.camp} ${c.id}`).toBeLessThan(tete);
+      return tete - t;
     });
+    expect(ecarts[0]).toBeCloseTo(ecarts[1], 3);
   });
 
   it('« Passer » pendant un coup ne laisse aucune cible marquée', () => {
@@ -414,8 +431,8 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     ouvrir([coup({ de: null, flottants: [{ ...blessures, critique: true }] })]);
     vi.advanceTimersByTime(1000);
     const cible = pion(b.id);
-    expect([cible.classList.contains('frappe'), cible.style.getPropertyValue('--ux'), cible.style.getPropertyValue('--uy'), textes(cible)]).toEqual([true, '0', '0', ['-4']]);
-    expect(cible.querySelector('.flottant')!.classList.contains('critique')).toBe(true);
+    expect([cible.classList.contains('frappe'), cible.style.getPropertyValue('--ux'), cible.style.getPropertyValue('--uy'), textes(repere(b.id))]).toEqual([true, '0', '0', ['-4']]);
+    expect(repere(b.id)!.querySelector('.flottant')!.classList.contains('critique')).toBe(true);
   });
 
   it('un déplacement à traînée la peint le long de ses cases, de pied en pied (#5871)', () => {
@@ -451,9 +468,9 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     const tir = coup({ trajet: { projectile: 'fleche', dureeS, hauteurM: 0 } });
     ouvrir([tir]);
     vi.advanceTimersByTime(avantLeTir(pion(a.id)) + dureeS * 1000 - 1);
-    expect(textes(pion(b.id))).toEqual([]);
+    expect(textes(repere(b.id))).toEqual([]);
     vi.advanceTimersByTime(1);
-    expect(textes(pion(b.id))).toEqual(['-4']);
+    expect(textes(repere(b.id))).toEqual(['-4']);
     expect(dureeDesEffets([tir])).toBeGreaterThan(dureeS * 1000);
   });
 
@@ -467,9 +484,9 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     document.body.append(ecran);
     ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [pasAvec([]), pasAvec([tir]), pasAvec([])].map(loin) }, suite: '', fin: () => {}, gloser: () => {} });
     expect([auChamp(a.id), auChamp(b.id)], 'à l’ouverture').toEqual([true, false]);
-    while (!textes(pion(b.id)).length) vi.advanceTimersToNextTimer();
+    while (!textes(repere(b.id)).length) vi.advanceTimersToNextTimer();
     expect(auChamp(b.id), 'à l’impact').toBe(true);
-    while (textes(pion(b.id)).length) {
+    while (textes(repere(b.id)).length) {
       expect(auChamp(b.id), 'tant que le flottant monte').toBe(true);
       vi.advanceTimersToNextTimer();
     }

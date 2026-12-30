@@ -21,8 +21,8 @@ export interface PieceDuCorps { nom: string; parent?: string; pivot: Point; boit
 export interface Bras { epaule: Point; coude: Point; poignet: Point; longueurs: readonly [haut: number, bas: number]; angles: readonly [haut: number, bas: number] }
 /** Une jambe : ses trois articulations, les deux bouts de sa semelle, son sol, et l'unité de sa taille. */
 export interface Jambe { traces: TraceDuCorps[]; hanche: Point; genou: Point; cheville: Point; semelle: readonly [talon: number, pointe: number]; sol: number; unite: number }
-/** Une robe : la demi-largeur de son ourlet et son étoffe, qui suit la foulée des jambes. */
-export interface Robe { demi: number; traces: TraceDuCorps[] }
+/** Une robe : ses demi-largeurs, à étages égaux de la hanche au sol, et son étoffe, qui suit les jambes. */
+export interface Robe { largeurs: number[]; traces: TraceDuCorps[] }
 /** Un visage : la boîte de chacun de ses yeux, et celle de sa bouche. */
 export interface Visage { yeux: readonly Boite[]; bouche: Boite | null }
 
@@ -52,6 +52,8 @@ export interface Corps {
 
 /** La hauteur de la hanche du corps étalon, à la mesure de laquelle se règlent les jambes. */
 const HANCHE_ETALON = 44;
+/** L'écart des points d'un dessin qui plie, à l'étalon. */
+const SERRE = 1.8;
 const COTES = ['gauche', 'droite'] as const;
 
 /** Les jambes d'un seul dessin (`jambes`), séparées à l'aplomb de l'entrejambe, un pagne au bassin ; d'un bloc, une robe. */
@@ -99,7 +101,7 @@ function piecesDuCorps(pieces: readonly Piece[]): PieceDuCorps[] {
   for (const { nom, traces } of pieces) boites.set(nom, union([...(boites.has(nom) ? [boites.get(nom)!] : []), ...traces.map((t) => t.boite)]));
   const lues = pieces.map(({ nom, parent, pivot, traces }): PieceDuCorps => {
     const boite = boites.get(nom)!;
-    return { nom, ...(parent ? { parent } : {}), pivot, boite, traces: traces.map((t) => ({ ...t, lignes: lignesDe(t.segments), large: t.boite[2] / boite[2], haut: t.boite[3] / boite[3], bord: false, raccord: false })) };
+    return { nom, ...(parent ? { parent } : {}), pivot, boite, traces: traces.map((t) => ({ ...t, lignes: lignesDe(t.segments, nom === 'robe' ? SERRE * (-pivot[1] / HANCHE_ETALON) : Infinity), large: t.boite[2] / boite[2], haut: t.boite[3] / boite[3], bord: false, raccord: false })) };
   });
   for (const nom of boites.keys()) {
     const les = lues.filter((q) => q.nom === nom), aplat = plusGrandAplat(les.flatMap((q) => q.traces));
@@ -120,11 +122,13 @@ function brasDe(pieces: readonly PieceDuCorps[]): Corps['bras'] {
   return lus[0] && lus[1] ? [lus[0], lus[1]] : null;
 }
 
+/** Les étages où se mesure une robe, de la hanche au sol. */
+const ETAGES = 8;
 /** La jambe que dessinent `traces`, de hanche `hanche`, ses articulations au milieu de son dessin, chaque point serré assez
  *  pour plier. */
 function jambeDe(traces: readonly TraceDuCorps[], hanche: Point, { tibia, pied }: { tibia?: Point; pied?: Point } = {}): Jambe {
   const unite = -hanche[1] / HANCHE_ETALON, genouY = hanche[1] * 0.48, chevilleY = hanche[1] * 0.15;
-  const pliees = traces.map((t) => ({ ...t, lignes: lignesDe(t.segments, 1.8 * unite).filter((l) => l.points.length > 1) }));
+  const pliees = traces.map((t) => ({ ...t, lignes: lignesDe(t.segments, SERRE * unite).filter((l) => l.points.length > 1) }));
   const points = pliees.flatMap((t) => t.lignes.flatMap((l) => l.points));
   const axe = (y: number, pres: number) => {
     const X = points.filter((p) => Math.abs(p[1] - y) < pres * unite).map((p) => p[0]);
@@ -159,7 +163,9 @@ function jambesDe(pieces: readonly PieceDuCorps[]): Pick<Corps, 'jambes' | 'robe
   });
   if (!pieds.length) return { jambes: null, robe: null };
   const jambe = jambeDe(pieds, [union(pieds.map((t) => boiteDe(lignesDe(t.segments).flatMap((l) => l.points))))[0] + 3.2, robe.pivot[1]]);
-  return { jambes: [jambe, jambe], robe: { demi: robe.traces[etoffe].boite[2] / 2, traces: robe.traces.slice(etoffe) } };
+  const traces = robe.traces.slice(etoffe), bord = traces[0].lignes.flatMap((l) => l.points);
+  const largeurs = Array.from({ length: ETAGES + 1 }, (_, i) => Math.max(1, ...bord.filter(([, y]) => Math.abs(y - robe.pivot[1] * (1 - i / ETAGES)) < -robe.pivot[1] / ETAGES).map(([x]) => Math.abs(x))));
+  return { jambes: [jambe, jambe], robe: { largeurs, traces } };
 }
 
 function visageDe(tetes: readonly PieceDuCorps[]): Visage | null {

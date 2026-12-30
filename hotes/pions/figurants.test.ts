@@ -62,7 +62,7 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
 
   it('s’approche pour frapper, à portée au choc, puis revient à sa place', () => {
     const [el, vers] = [poser(ORC, -1), poser(ORC, 1)];
-    frapper(el, vers, [-150, 20], AVANT_LE_CHOC_MS, 0, 1);
+    frapper(el, vers, [-150, 20], 40, AVANT_LE_CHOC_MS, 0, 1);
     expect(horloges[0].duree).toBeGreaterThan(AVANT_LE_CHOC_MS);
     const [x, y] = a(el, AVANT_LE_CHOC_MS);
     expect(x).toBeLessThan(-60);
