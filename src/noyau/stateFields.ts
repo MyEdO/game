@@ -16,6 +16,7 @@
  * INVARIANT : `resetFields(scope)` reproduit EXACTEMENT le patch (clés + valeurs) que le site faisait
  * à la main. Un champ réinitialisé à une valeur ≠ `init` reste EXPLICITE hors `resetFields`, sur son site.
  */
+import { tableTotale } from '../lib/tableTotale';
 import type { EtatDeJeu } from './etat';
 
 /** Contextes de réinitialisation. `scene` = changement de scène (`quitterLaScene`) ;
@@ -127,7 +128,7 @@ function valeurInitiale(cle: ChampTransitoire): unknown {
 
 /** Les champs transitoires `cles`, chacun à sa valeur initiale. */
 export function refermer<K extends ChampTransitoire>(...cles: readonly K[]): Pick<EtatDeJeu, K> {
-  return Object.fromEntries(cles.map((k) => [k, valeurInitiale(k)])) as Pick<EtatDeJeu, K>;
+  return tableTotale(cles, valeurInitiale) as Pick<EtatDeJeu, K>;
 }
 
 /** Bloc complet `{ champ: init }` des champs transitoires — assemblé dans l'état initial du store. */

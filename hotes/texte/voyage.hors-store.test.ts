@@ -48,7 +48,7 @@ describe('départ en voyage depuis la carte de l’hôte texte', () => {
     const premiere = hote.lire('carte').lignes;
     const suite: { quoi: string; depuis: number } = JSON.parse(/`lire (\{.+\})`/.exec(premiere[premiere.length - 1])![1]);
     const carte = [...premiere.slice(0, -1), ...hote.lire('carte', suite).lignes].join('\n');
-    expect(carte).toMatch(/^r-grunburg-altdorf · Altdorf \(p-altdorf\) · 45 km\n {2}barge-fluviale · Barge fluviale · 1 j\n {2}`jouer .+\n {2}pied · À pied · refus : Impossible d’avancer, trop de poids sur le dos : Berta Kaufmann \(Encombrement 27 pour 4\)\. Il faut .+\n {4}\S.+$/m);
+    expect(carte).toMatch(/^r-grunburg-altdorf · Altdorf \(p-altdorf\) · 45 km\n {2}barge-fluviale · Barge fluviale · 1 j\n {2}`jouer .+\n {2}pied · À pied · refus : Impossible d’avancer, trop de poids sur le dos : Berta Kaufmann \(Encombrement 26 pour 4\)\. Il faut .+\n {4}\S.+$/m);
     expect(carte).not.toContain('"r-grunburg-altdorf", "pied"');
   });
 

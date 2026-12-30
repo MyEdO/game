@@ -218,7 +218,8 @@ function construireReik(cat: Catalogue): { scenes: Scene[]; carte: WorldMap } {
   const grunburgAltdorf = bargeRoute(START_ID, SELL_ID, 45, 'r-grunburg-altdorf');
   grunburgAltdorf.voie = { id: 'fluvial' };
   grunburgAltdorf.aval = { id: placeIdOf(SELL_ID) };
-  grunburgAltdorf.provenances = { ...grunburgAltdorf.provenances, courant: { maison: 'La Teufel passe à Grünburg et rejoint le Reik, qui descend vers Altdorf (LDB 53 l.11 ; LDB 52 l.100).' } };
+  // LDB 53 l.11 ; LDB 52 l.100
+  grunburgAltdorf.provenances = { ...grunburgAltdorf.provenances, courant: { maison: 'La Teufel passe à Grünburg et rejoint le Reik, qui descend vers Altdorf.' } };
   // Débris à 55 % : valeur d'ADAPTATION du scénario, la chance du péril sur cette route n'est pas au
   // Source. MSRC 7 l.125
   // Barrage à 35 % : valeur d'ADAPTATION du scénario, la chance du péril sur cette route n'est pas au

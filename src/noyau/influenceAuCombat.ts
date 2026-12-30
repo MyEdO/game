@@ -224,7 +224,7 @@ export function effrayesEnVue(battle: BattleState, scene: Scene | null, voile: V
 export function adversairesAuxOrdres(battle: BattleState, scene: Scene | null, voile: VoileDeVue, mover: Combatant, action: IdDIntimidation, resolveTrapping: TrappingResolver, cat: Catalogue): Combatant[] {
   const effet = ordreEnCombat(action, cat)?.effet;
   return effrayesEnVue(battle, scene, voile, mover, action, cat)
-    .filter((c) => (effet === 'lacherLArme' ? !!armeADesarmer(c, resolveTrapping, cat) : !stacks(c, COND.brise, cat) && !opSansObjet(c, FUITE_DE_QUI_OBEIT, { catalogue: cat })));
+    .filter((c) => (effet === 'lacherLArme' ? !!armeADesarmer(c, resolveTrapping, cat) : !stacks(c, FUITE_DE_QUI_OBEIT.id.id, cat) && !opSansObjet(c, FUITE_DE_QUI_OBEIT, { catalogue: cat })));
 }
 
 /** L'action d'intimidation qui dicte un ordre (`ordreEnCombat`), dans l'ordre des touchés d'Intimider contre des effrayés, à un

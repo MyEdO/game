@@ -169,7 +169,7 @@ export const PLACES: Readonly<Record<string, Rect>> = {
      surface d'`actions.json` en offre : `situation` sur les plaques, `gestes` sur les gestes (`ecran.test.ts`) */
   ...Object.fromEntries(Array.from({ length: 3 }, (_, k) => [`socle/onglet-${k + 1}`, [470 + 114 * k, -18, 108, 32] as Rect])),
   'socle/gestes': [470, 24, 450, 104],
-  ...Object.fromEntries(Array.from({ length: 48 }, (_, k) => [`socle/plaque-${k + 1}`, [470 + 153 * (k % 3), 24 + 46 * Math.floor(k / 3), 144, 40] as Rect])),
+  ...Object.fromEntries(Array.from({ length: 51 }, (_, k) => [`socle/plaque-${k + 1}`, [470 + 153 * (k % 3), 24 + 46 * Math.floor(k / 3), 144, 40] as Rect])),
   ...Object.fromEntries(Array.from({ length: 21 }, (_, k) => [`socle/geste-${k + 1}`, [470 + 90 * (k % 5), 24 + 76 * Math.floor(k / 5), 90, 72] as Rect])),
   /* l'actif au pied de l'ordre du tour, haut d'une ligne d'état qu'il porte ou non */
   'ordre/actif': [0, 458, 134, 158],

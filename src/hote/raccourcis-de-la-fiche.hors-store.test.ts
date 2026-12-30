@@ -48,13 +48,13 @@ describe('les emplacements rapides sur la fiche', () => {
 
   it('se garnit, s’échange et se vide, le volet restant ouvert', () => {
     presser(cases()[4]);
-    choisir('Esquive');
-    expect(noms()).toEqual(['Fléchette', 'Choc', null, null, 'Esquive', null]);
+    choisir('Défensive (Esquive)');
+    expect(noms()).toEqual(['Fléchette', 'Choc', null, null, 'Défensive (Esquive)', null]);
     choisir('Fléchette');
-    expect(noms()).toEqual(['Esquive', 'Choc', null, null, 'Fléchette', null]);
+    expect(noms()).toEqual(['Défensive (Esquive)', 'Choc', null, null, 'Fléchette', null]);
     expect(volet().page!.elements.find((e) => e.id === 'sous')).toMatchObject({ texte: 'Fléchette' });
     presser(volet().elements[0] as Bouton);
-    expect(noms()).toEqual(['Esquive', 'Choc', null, null, null, null]);
+    expect(noms()).toEqual(['Défensive (Esquive)', 'Choc', null, null, null, null]);
     expect(banc.getState().refus).toBeNull();
   });
 
@@ -74,8 +74,8 @@ describe('les emplacements rapides sur la fiche', () => {
     banc.setState({ mode: 'battle', battle, party: [h, h2] });
     presser(cases()[3]);
     expect(listes().flatMap((l) => l.valeurs).filter((v) => v.refus !== null)).toEqual([]);
-    choisir('Esquive');
-    expect(noms()[3]).toBe('Esquive');
+    choisir('Défensive (Esquive)');
+    expect(noms()[3]).toBe('Défensive (Esquive)');
     expect(zones({ porteur: 'h2' })['fiche.rapides']).toEqual([]);
   });
 });
