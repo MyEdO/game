@@ -15,6 +15,7 @@
  *  - IMMÉDIAT (`runCascadeImmediate`) — repos de plusieurs jours, reprise auto, triche de recette :
  *    on lance chaque étape (RNG, sans influence) et on applique sa conséquence, sans modale.
  */
+import type { CleCodex } from '../data/schemas/_cles-de-dataset.generated';
 import { t } from '../i18n';
 import { stepInteraction } from './interactionDEtape';
 import type { SequencePotOutcome } from '../engine/sequenceVocab';
@@ -310,7 +311,7 @@ export interface TableStepDef {
    *  même `kind` d'étape tire sur N tables (une Blessure critique se joue sur celle de SA
    *  Localisation). C'est elle qui fait DESCENDRE l'enjeu à la ligne jouée après le tirage
    *  (`stakeAtTableRow`) ; absente, l'enjeu reste au foyer du `kind`. */
-  entryCategory?: string;
+  entryCategory?: CleCodex;
   /** Sa rangée ne se lit qu'à la fenêtre qui l'a tirée : nulle révélation ne la suit. Tirée d'office (`deNuDOffice`), elle s'y arrête. */
   seLit?: true;
 }

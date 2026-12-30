@@ -109,6 +109,7 @@ import { designeGaranti } from './ligneDeJet';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import {
   chancesDuJet,
+  requeteDeLIntermede,
   seuilDuJet,
 } from './soldeDuJet';
 
@@ -187,7 +188,7 @@ const remplacerLEtape = (p: PendingCascade, etapes: CascadeStep[]): PendingCasca
  *  Psychologique qu'elle résiste, le contexte que l'étape déclare (`CascadeStepCore.contexte`), et l'intermède ouvert. LDB 23 l.5 */
 function requeteDEtape(s: Pick<Jeu, 'interlude'>, st: CascadeStep, rangee: { teste?: CeQueTeste; menace?: MenaceId; psych?: string }): ReverseQuery {
   const t = rangee.teste;
-  return { skill: t?.skill, ...(t?.characteristic ? { characteristic: t.characteristic } : {}), ...contexteDuJet({ ...st, psych: rangee.psych, menace: rangee.menace ?? st.menace }), ...(s.interlude ? { horsAventure: true as const } : {}) };
+  return { skill: t?.skill, ...(t?.characteristic ? { characteristic: t.characteristic } : {}), ...contexteDuJet({ ...st, psych: rangee.psych, menace: rangee.menace ?? st.menace }), ...requeteDeLIntermede(s) };
 }
 
 // ── Les verbes de jet du noyau : un par verbe de `VERBES_DE_JET`, le flux en premier argument ──

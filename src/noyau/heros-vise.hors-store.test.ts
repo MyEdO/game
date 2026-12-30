@@ -10,7 +10,7 @@ type EffetAuHeros = Extract<Flow, { kind: 'effet' }>['effet'];
 const EFFETS: readonly [string, (heroId?: string) => EffetAuHeros][] = [
   ['ops', (heroId) => ({ type: 'ops', on: 'heros', heroId, ops: [{ op: 'wounds', amount: 1 }] })],
   ['giveTrapping', (heroId) => ({ type: 'giveTrapping', objet: { id: 'corde' }, heroId })],
-  ['givePossession', (heroId) => ({ type: 'givePossession', nature: 'bete', ref: { id: 'mule', type: 'creature' }, heroId })],
+  ['givePossession', (heroId) => ({ type: 'givePossession', nature: 'bete', possession: { id: 'mule', type: 'creature' }, heroId })],
   ['inflictTrauma', (heroId) => ({ type: 'inflictTrauma', trauma: { id: 'dechirure-jambe-mineure' }, localisation: 'jambeG', heroId })],
   ['inflictHunger', (heroId) => ({ type: 'inflictHunger', jours: 3, target: 'heros', heroId })],
 ];

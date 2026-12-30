@@ -630,6 +630,7 @@ export {
   refusDOuvrage,
   refusDeLaValeur,
   refusDeRetrait,
+  refusDuPatch,
   refusDuRenommage,
   refusDuTirage,
   tirageOffert,

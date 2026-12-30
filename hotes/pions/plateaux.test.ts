@@ -1,5 +1,5 @@
-// MyEdO/game#6458 : sous Node, pour lire les paquets par `lireLesPaquets` ; la page se monte dans un document jsdom.
-import { JSDOM } from 'jsdom';
+// @vitest-environment jsdom
+/** MyEdO/game#6458 ; MyEdO/game#6465 */
 import { describe, expect, it } from 'vitest';
 import { PAGES } from '../../scripts/web/accueil/accueil';
 import { plateauxDesProjets } from '../../src/hote/plateauxDesProjets';
@@ -9,11 +9,9 @@ import { lireLesPaquets } from '../../scripts/source/projetLivre.mjs';
 const paquets = lireLesPaquets();
 const projets = plateauxDesProjets(paquets);
 
-const { window } = new JSDOM();
-
 /** La page montée, en mode « désigner » si `designer` est donné. */
 function monter(designer?: Parameters<typeof monterLesPlateaux>[2]) {
-  const racine = window.document.createElement('main');
+  const racine = document.createElement('main');
   monterLesPlateaux(racine, projets, designer);
   return racine;
 }
@@ -49,7 +47,7 @@ describe('la page des plateaux de combat', () => {
     const champ = racine.querySelector<HTMLInputElement>('[data-recherche]')!;
     const cherche = projets[0].plateaux[0].scene.id;
     champ.value = cherche.toUpperCase();
-    champ.dispatchEvent(new window.Event('input'));
+    champ.dispatchEvent(new Event('input'));
     const visibles = [...racine.querySelectorAll<HTMLElement>('.plateau-de-projet:not([hidden])')];
     expect(visibles.map((c) => c.dataset.scene)).toContain(cherche);
     expect(visibles.every((c) => c.dataset.cherche!.includes(cherche))).toBe(true);
@@ -59,7 +57,7 @@ describe('la page des plateaux de combat', () => {
       .toEqual(montres.map((p) => p.querySelectorAll('.plateau-de-projet:not([hidden])').length));
     expect([montres.every((p) => p.querySelector('.plateau-de-projet:not([hidden])')), racine.querySelector<HTMLElement>('[data-aucun]')!.hidden]).toEqual([true, true]);
     champ.value = 'xyzzy';
-    champ.dispatchEvent(new window.Event('input'));
+    champ.dispatchEvent(new Event('input'));
     expect([racine.querySelectorAll('.projet-des-plateaux:not([hidden])').length, racine.querySelector<HTMLElement>('[data-aucun]')!.hidden]).toEqual([0, false]);
   });
 
@@ -75,7 +73,7 @@ describe('la page des plateaux de combat', () => {
     expect(designante.textContent).not.toMatch(/Routes|Lieux/);
     expect([designante.querySelector('code'), designante.querySelector<HTMLInputElement>('[data-recherche]')!.placeholder]).toEqual([null, 'un marché, une cave, un pont…']);
     const visee = cartes[cartes.length - 1];
-    visee.querySelector('figcaption b')!.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+    visee.querySelector('figcaption b')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(designes).toEqual([visee.dataset.scene]);
   });
 
