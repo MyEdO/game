@@ -177,8 +177,6 @@ const NOMMES = [
   'verserEnArgent|verserEnHommes',
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
   'monture|animal',
-  // `incidentDeBete.deces` (#7465) : la cause dont la bête meurt sur un Échec, LDB 22 l.103.
-  'maladie',
   // `jauges.json › porteur` : qui tient la jauge.
   'navire|personnage|lieu|pays|vehicule|chef|avisDeChef|relation',
   // Le terme de Formule `reserve` : la réserve du véhicule de l'auteur, EW 18 l.7-9.

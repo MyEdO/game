@@ -11455,20 +11455,94 @@
       "note": "LDB 67 l.30"
     },
     "matiere": "metal",
-    "maison": "Le livre ne nomme pas la lame du « rasage de la tête » (MSR 08 l.70) : usage posé sur le Couteau, outil à lame (LDB 67 l.30) de la même table que le Peigne (l.46).",
+    "maison": "Le livre ne nomme pas la lame du « rasage de la tête » (MSR 08 l.70) : usage posé sur le Couteau, outil à lame (LDB 67 l.30) de la même table que le Peigne (l.46). Raser des cheveux poussés dans la bouche est « une entreprise risquée » (VDM 12 l.460) sans plus de règle : ici un Test de Dextérité Intermédiaire (+0), et 1d10 Dégâts s’il est raté, contre lesquels l’Armure ne vaut pas.",
     "consumable": {
-      "kind": "effet",
-      "effet": {
-        "type": "ops",
-        "ops": [
-          {
-            "op": "cureDisease",
-            "disease": {
-              "id": "poux"
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "cureDisease",
+                "disease": {
+                  "id": "poux"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "effet",
+            "effet": "chevelure-abondante"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "leverLEffetDurable",
+                  "effet": "chevelure-abondante"
+                }
+              ]
             }
           }
-        ]
-      }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "effet",
+            "effet": "cheveux-dans-la-bouche"
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "characteristic": "dexterite",
+              "difficulty": "intermediaire",
+              "label": "Se raser la bouche"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "leverLEffetDurable",
+                    "effet": "cheveux-dans-la-bouche"
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    "ignoreTB": false,
+                    "ignoreAP": true
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
     },
     "reutilisable": true
   },
@@ -33286,9 +33360,20 @@
                     "effet": "cheveux-dans-la-bouche"
                   },
                   {
-                    "op": "charDRBonus",
-                    "characteristic": "sociabilite",
-                    "bonus": -2
+                    "op": "tantQue",
+                    "when": {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "effet",
+                      "effet": "cheveux-dans-la-bouche"
+                    },
+                    "passive": [
+                      {
+                        "op": "charDRBonus",
+                        "characteristic": "sociabilite",
+                        "bonus": -2
+                      }
+                    ]
                   }
                 ]
               }
@@ -33297,7 +33382,7 @@
         }
       }
     ],
-    "maison": "Avalée, la lotion fait pousser des cheveux dans la bouche jusqu’à ce qu’ils tombent : le livre ne dit pas quand, ici 1d10 jours. Les raser n’est pas offert.",
+    "maison": "Avalée, la lotion fait pousser des cheveux dans la bouche jusqu’à ce qu’ils tombent : le livre ne dit pas quand, ici 1d10 jours. Un couteau les rase plus tôt, au risque de se couper.",
     "milieux": [
       "regions-cotieres"
     ],
@@ -33691,7 +33776,7 @@
         "ops": [
           {
             "op": "atExpiry",
-            "durationMinutes": {
+            "durationRounds": {
               "dice": {
                 "n": 1,
                 "sides": 10
@@ -34219,9 +34304,9 @@
                   "condition": {
                     "kind": "has",
                     "who": "target",
-                    "what": "group",
+                    "what": "maladie",
                     "ref": {
-                      "id": "maladie"
+                      "id": "infection-mineure"
                     }
                   },
                   "alors": {
@@ -34231,7 +34316,7 @@
                         "id": "resistance"
                       },
                       "difficulty": "accessible",
-                      "label": "Panacea Universalis"
+                      "label": "Panacea Universalis : Infection Mineure"
                     },
                     "reussite": {
                       "kind": "effet",
@@ -34241,7 +34326,1369 @@
                         "ops": [
                           {
                             "op": "cureDisease",
-                            "count": 1
+                            "disease": {
+                              "id": "infection-mineure"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "blessure-purulente"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Blessure Purulente"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "blessure-purulente"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "infection-du-sang"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Infection du Sang"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "infection-du-sang"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "courante-galopante"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Courante Galopante"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "courante-galopante"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "fievre-du-rongeur"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Fièvre du Rongeur"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "fievre-du-rongeur"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "flux-sanglant"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Flux Sanglant"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "flux-sanglant"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "peste-noire"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Peste Noire"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "peste-noire"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "verole-du-tanneur"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Vérole du Tanneur"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "verole-du-tanneur"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "verole-urticante"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Vérole Urticante"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "verole-urticante"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "toux-du-charancon"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Toux du charançon"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "toux-du-charancon"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "mal-de-mer"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Mal de mer"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "mal-de-mer"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "mal-de-mer-temporaire"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Mal de mer (temporaire)"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "mal-de-mer-temporaire"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "scorbut"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Scorbut"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "scorbut"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "colique"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Colique"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "colique"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "vers-de-carie"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Vers de carie"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "vers-de-carie"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "vers-du-reik"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Vers du Reik"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "vers-du-reik"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "fievre-cerebrale-pourpre"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Fièvre Cérébrale Pourpre"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "fievre-cerebrale-pourpre"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "verole-cerebrale-a-taches-vertes"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Vérole cérébrale à taches vertes"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "verole-cerebrale-a-taches-vertes"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "pneumonie"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Pneumonie"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "pneumonie"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "rhume-commun"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Rhume commun"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "rhume-commun"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "decomposoeil-sanglante"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Décomposœil sanglante"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "decomposoeil-sanglante"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "fievre-des-eaux-noires"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Fièvre des eaux noires"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "fievre-des-eaux-noires"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "fievre-cataleptique"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Fièvre cataleptique"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "fievre-cataleptique"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "pourriture-necrotique-du-pied"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Pourriture nécrotique du pied"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "pourriture-necrotique-du-pied"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "fievre-des-marais"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Fièvre des marais"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "fievre-des-marais"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "poux"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Poux"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "poux"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "fievre-bilieuse"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Fièvre bilieuse"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "fievre-bilieuse"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "toux-etouffante"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Toux étouffante"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "toux-etouffante"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "fievre-du-crane-jaune"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Fièvre du crâne jaune"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "fievre-du-crane-jaune"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "brouillard-des-pensees"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Brouillard des pensées"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "brouillard-des-pensees"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "fievre-du-ventre-noir"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Fièvre du ventre noir"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "fievre-du-ventre-noir"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "poumon-ecumant"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Poumon écumant"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "poumon-ecumant"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "fievre-des-yeux-suintants"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Fièvre des yeux suintants"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "fievre-des-yeux-suintants"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "peste-bilieuse"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Peste bilieuse"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "peste-bilieuse"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "mal-des-montagnes"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Mal des montagnes"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "mal-des-montagnes"
+                            }
                           }
                         ]
                       }
@@ -34274,7 +35721,8 @@
         "dr": -2,
         "jours": 33
       }
-    }
+    },
+    "maison": "La Pourriture de Nurgle, que rien ne guérit (LRCC 65 l.84), ne cède pas à la Panacea."
   },
   {
     "id": "potion-d-invisibilite",
@@ -34410,7 +35858,7 @@
         "ops": [
           {
             "op": "atExpiry",
-            "durationMinutes": 1,
+            "durationRounds": 1,
             "flow": {
               "kind": "test",
               "test": {
@@ -34440,12 +35888,14 @@
                         {
                           "kind": "effet",
                           "effet": {
-                            "type": "journal",
-                            "desc": "Ta vision est d’une clarté rare : deux symboles se révèlent à toi.",
-                            "adapteDe": {
-                              "book": "vents-de-la-magie",
-                              "page": 44
-                            }
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "narrative",
+                                "texte": "Ta vision est d’une clarté rare : deux symboles se révèlent à toi."
+                              }
+                            ]
                           }
                         },
                         {
@@ -34527,12 +35977,14 @@
                           {
                             "kind": "effet",
                             "effet": {
-                              "type": "journal",
-                              "desc": "Ta vision est nette : deux symboles se révèlent à toi.",
-                              "adapteDe": {
-                                "book": "vents-de-la-magie",
-                                "page": 44
-                              }
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "narrative",
+                                  "texte": "Ta vision est nette : deux symboles se révèlent à toi."
+                                }
+                              ]
                             }
                           },
                           {
@@ -34571,12 +36023,14 @@
                             {
                               "kind": "effet",
                               "effet": {
-                                "type": "journal",
-                                "desc": "Un symbole se révèle clairement à toi.",
-                                "adapteDe": {
-                                  "book": "vents-de-la-magie",
-                                  "page": 44
-                                }
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "narrative",
+                                    "texte": "Un symbole se révèle clairement à toi."
+                                  }
+                                ]
                               }
                             },
                             {
@@ -34619,12 +36073,14 @@
                             {
                               "kind": "effet",
                               "effet": {
-                                "type": "journal",
-                                "desc": "Un symbole se révèle à toi, à peine esquissé.",
-                                "adapteDe": {
-                                  "book": "vents-de-la-magie",
-                                  "page": 44
-                                }
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "narrative",
+                                    "texte": "Un symbole se révèle à toi, à peine esquissé."
+                                  }
+                                ]
                               }
                             },
                             {
@@ -34748,12 +36204,14 @@
                     {
                       "kind": "effet",
                       "effet": {
-                        "type": "journal",
-                        "desc": "Ta vision te trompe du tout au tout : trois symboles se révèlent, inversés.",
-                        "adapteDe": {
-                          "book": "vents-de-la-magie",
-                          "page": 44
-                        }
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "narrative",
+                            "texte": "Ta vision te trompe du tout au tout : trois symboles se révèlent, inversés."
+                          }
+                        ]
                       }
                     },
                     {
@@ -34798,12 +36256,14 @@
                       {
                         "kind": "effet",
                         "effet": {
-                          "type": "journal",
-                          "desc": "Ta vision t’égare : deux symboles se révèlent, inversés.",
-                          "adapteDe": {
-                            "book": "vents-de-la-magie",
-                            "page": 44
-                          }
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "narrative",
+                              "texte": "Ta vision t’égare : deux symboles se révèlent, inversés."
+                            }
+                          ]
                         }
                       },
                       {
@@ -34842,12 +36302,14 @@
                         {
                           "kind": "effet",
                           "effet": {
-                            "type": "journal",
-                            "desc": "Ta vision t’égare : un symbole se révèle, inversé.",
-                            "adapteDe": {
-                              "book": "vents-de-la-magie",
-                              "page": 44
-                            }
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "narrative",
+                                "texte": "Ta vision t’égare : un symbole se révèle, inversé."
+                              }
+                            ]
                           }
                         },
                         {
@@ -34870,12 +36332,14 @@
                     "sinon": {
                       "kind": "effet",
                       "effet": {
-                        "type": "journal",
-                        "desc": "Aucune vision ne te vient.",
-                        "adapteDe": {
-                          "book": "vents-de-la-magie",
-                          "page": 44
-                        }
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "narrative",
+                            "texte": "Aucune vision ne te vient."
+                          }
+                        ]
                       }
                     }
                   }
@@ -35055,7 +36519,8 @@
               {
                 "op": "mitigateIncoming",
                 "mode": "degats",
-                "amount": 2
+                "amount": 2,
+                "surLeBonusDEndurance": true
               }
             ]
           }

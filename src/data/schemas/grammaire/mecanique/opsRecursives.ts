@@ -599,7 +599,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     }), { ...metaDesChamps(sujetDuJetSchema, { exigees: true }), difficulty: { label: 'difficulté' } }), 'declarationsDOpsRecursives', 'testDAgir.tests')).min(1)),
     contre: contreQuiSeTesterSchema.optional(),
     echec: executeesDe(liens.op()).optional(),
-    /** Hors combat, avant un Test que le porteur entreprend. VDM 12 l.189, l.318, l.487 */
+    /** Hors combat, avant un Test que le porteur entreprend. VDM 12 l.189, l.318, l.498 */
     avantUnTest: nommerChamps(z.strictObject({ sauf: refs('skill', { min: 1 }).optional(), difficulty: difficultySchema.optional(), contexte: contexteDeTestSchema.optional() }), {
       sauf: { label: 'sauf ces Compétences', hint: 'Présentes : seuls les Tests de Compétence sont gardés' },
       difficulty: { label: 'à partir de cette Difficulté' }, contexte: { label: 'dans ce contexte' },

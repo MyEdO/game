@@ -18,11 +18,11 @@ import { entreeSansObjet, estUnDegat } from './sansObjet';
 import { paIgnoresParLaTouche } from '../items/armure';
 import { woundsFromHit } from '../woundsCalc';
 import { type Applique, faitDeChute, faitDeMartyr, nomDeSource, sourceDuLot } from '../faits';
-import { bonus, effectiveArmourAt, effectiveChar } from '../characteristics';
+import { effectiveArmourAt } from '../characteristics';
 import { LOCALISATIONS_DE_COUP, membreDeLAttaque } from '../localisations';
 import { bypassedAP } from '../armourBypass';
 import { degatsAttenues, estDeFeu, paContreLesTypes, typesDuSort } from '../typesDeDegats';
-import { blessuresApresAbsorption, blessuresInfligeesPar, bonusDeMiracle, degatsReduits, estUnMiracle } from '../mitigation';
+import { blessuresApresAbsorption, blessuresInfligeesPar, bonusContreLesDegats, bonusDeMiracle, degatsReduits, estUnMiracle } from '../mitigation';
 import { isStructure } from '../structures';
 import { consommerLAmorti } from './passifs';
 import { blessuresDExposition, releverBlessuresDExposition } from '../passifsDePrivation';
@@ -94,7 +94,7 @@ export const OPS_DE_BLESSURES = {
     // Défaut : ignore BE+PA. `ignoreTB:false` → déduit le Bonus d'Endurance ; `ignoreAP:false` → déduit les PA.
     const defenses = !martyr && ctx.victime?.id === target.id ? ctx.defenses : undefined;
     const touche = martyr?.pretre ?? target;
-    const tb = o.ignoreTB === false ? bonus(effectiveChar(touche, 'endurance', cat)) + (martyr?.ajoutAuBE ?? 0) : 0;
+    const tb = o.ignoreTB === false ? bonusContreLesDegats(touche, cat) + (martyr?.ajoutAuBE ?? 0) : 0;
     // `apFrom:'least'` → PA de la Localisation la moins protégée (En Flammes) ; `membreAttaquant` → le membre qui a
     // porté l'attaque (LRCC 23 l.245) ; la Localisation nommée, tirée (LDB 13 l.137-145) ou une jambe (DSLF 030 l.38) ; sinon celle de la touche (LDB 46 l.101).
     const de = lecteurDe(rang, desDeclaresDe(o, target, ctx));

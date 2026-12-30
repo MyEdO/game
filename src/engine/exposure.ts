@@ -16,6 +16,7 @@ import {
 import { COND, finDEffet, perteSansCritique, poserInconscientSiAbsent, poserLEtat, removeActiveEffects } from './conditions';
 import { fateSaveOrDie } from './fortune';
 import { bonusDe } from './characteristics';
+import { bonusContreLesDegats } from './mitigation';
 import { entreeDeFait, faitDeMartyr, type Applique } from './faits';
 import { campOf } from './relations';
 import { applyActiveEffect } from './effetsActifs';
@@ -231,7 +232,7 @@ export function applyExposureFailure(
     });
     log.push(penalite, ...pertes, ...extenue);
   } else {
-    wounds = degatsDePrivation(bonusDe(martyr?.pretre ?? c, 'endurance', undefined, cat) + (martyr?.ajoutAuBE ?? 0), garanti(jet, c.id, 'dé de l’Exposition')); // LDB 18 l.330, l.334
+    wounds = degatsDePrivation(bonusContreLesDegats(martyr?.pretre ?? c, cat) + (martyr?.ajoutAuBE ?? 0), garanti(jet, c.id, 'dé de l’Exposition')); // LDB 18 l.330, l.334
     const consequences: Applique = martyr ? [entreeDeFait(c, faitDeMartyr(c, martyr.pretre), { entite: source, libelle: label })] : [];
     const dues = blessuresDExposition(c, kind);
     const perdues = (sansCritique ? perteSansCritique(cat) : perdre)(martyr?.pretre ?? c, { blessures: wounds, lieu: 'corps', auteur: null, mitigation: { pa: 'ignores', be: 'deduit' }, source: { entite: source, libelle: label } }, consequences);

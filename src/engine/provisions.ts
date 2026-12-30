@@ -13,6 +13,7 @@
 import { Combatant, estLigneDeDR, ItemInstance, UpkeepDeferTest, type TestIds } from './types';
 import type { DiceSpec } from './dice';
 import { bonus, effectiveChar } from './characteristics';
+import { bonusContreLesDegats } from './mitigation';
 import { hasActiveFlag } from './activeFlags';
 import { effetsAgissants } from './suspension';
 import { itemCapability } from './capabilities';
@@ -249,7 +250,7 @@ export function appliquerLeTestDePrivation(
 ): { log: Applique; perdLEndurance?: true } {
   const log: Applique = [];
   if (c.dead) return { log };
-  const be = bonus(effectiveChar(c, 'endurance', cat));
+  const be = bonus(effectiveChar(c, 'endurance', cat)), beContreLesDegats = bonusContreLesDegats(c, cat);
   const etat = c[besoin === 'faim' ? 'hunger' : 'thirst'] ??= { days: 0, tests: 0, failures: 0 };
   if (issue === 'impose') etat.days++;
   // Une journée écoulée est une épreuve de soif, même dans un lot différé.
@@ -264,7 +265,7 @@ export function appliquerLeTestDePrivation(
     return { log };
   }
   etat.failures++;
-  const degats = deDePrivation(etat.failures) ? degatsDePrivation(martyr ? bonus(effectiveChar(martyr.pretre, 'endurance', cat)) + martyr.ajoutAuBE : be, garanti(de, besoin, 'dé de la privation')) : 0;
+  const degats = deDePrivation(etat.failures) ? degatsDePrivation(martyr ? bonusContreLesDegats(martyr.pretre, cat) + martyr.ajoutAuBE : beContreLesDegats, garanti(de, besoin, 'dé de la privation')) : 0;
   const consequences: Applique = [];
   reconcilierLesBlessures(c, consequences, cat);
   const fait = faitDePrivation(c, besoin, degats ? { valeur: 1, aggrave: true } : { valeur: 1 });

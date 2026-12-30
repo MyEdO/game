@@ -704,6 +704,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'encombrement'
   | 'endommage'
   | 'endommagee'
+  | 'endurance'
   | 'energie'
   | 'engage'
   | 'engages'
